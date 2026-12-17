@@ -260,11 +260,22 @@ def trang_thai(hs_tt, da_dang_nhap, bat, la_pns=False):
 	return "cho_hs" if da_dang_nhap else "cho_mk"
 
 
-def can_link_mk(hs_tt, da_dang_nhap):
-	"""THUẦN (v891): lời mời gửi lại hay chép Zalo có kèm link đặt mật khẩu không. Chưa từng
-	đăng nhập thì có; đã đăng nhập mà hồ sơ chưa duyệt (người mới, hay quên mật khẩu vừa đặt)
-	cũng có; hồ sơ đã duyệt là người đang làm, dùng Quên mật khẩu hay mã Zalo như mọi người."""
-	return (not da_dang_nhap) or hs_tt != "Đã duyệt"
+# Vai không bao giờ nhận link đặt mật khẩu qua lời mời (Codex #856): người mời cầm link là
+# chiếm được tài khoản. Cùng bộ vai mà đăng nhập bằng mã Zalo chặn (dang_nhap_nv.VAI_CAM).
+VAI_KHONG_LINK = ("Administrator", "System Manager", "Quản lý người dùng")
+
+
+def can_link_mk(hs_tt, da_dang_nhap, tai_khoan_moi=1, vai=()):
+	"""THUẦN (v891): lời mời gửi lại hay chép Zalo có kèm link đặt mật khẩu không.
+	- Tài khoản mang vai quản trị: KHÔNG BAO GIỜ (Codex #856, chặn người mời chiếm tài khoản).
+	- Chưa từng đăng nhập: có (như trước).
+	- Đã đăng nhập: chỉ khi tài khoản do chính lời mời này tạo và hồ sơ chưa duyệt (người mới
+	  quên mật khẩu vừa đặt). Tài khoản có từ trước đã đăng nhập thì không, như trước v891."""
+	if set(vai or ()) & set(VAI_KHONG_LINK):
+		return False
+	if not da_dang_nhap:
+		return True
+	return bool(int(tai_khoan_moi or 0)) and hs_tt != "Đã duyệt"
 
 
 def huy_duoc(hs_tt, da_dang_nhap, tai_khoan_moi):
@@ -410,6 +421,10 @@ def _dia_chi_app():
 
 
 def _lk_mk(nguoi):
+	"""Link đặt mật khẩu cho lời mời. Tài khoản mang vai quản trị thì trả rỗng ở MỌI đường gọi
+	(Codex #856): link chỉ dành cho chủ tài khoản, mà người mời là người cầm lời mời."""
+	if set(_vai(nguoi)) & set(VAI_KHONG_LINK):
+		return ""
 	from vagabond.nhan_su import _lien_ket_dat_mat_khau
 	return _lien_ket_dat_mat_khau(frappe.get_doc("User", nguoi))
 
@@ -786,7 +801,7 @@ def gui_lai(k=None):
 	# v891 (anh Việt 17/12/2026): hồ sơ chưa duyệt thì thư gửi lại LUÔN có link đặt mật khẩu, kể
 	# cả khi người đó đã đăng nhập một lần: người mới hay quên mật khẩu vừa đặt (17/12 một bạn
 	# Giao hàng gõ sai 19 lần sau lần đăng nhập đầu). Sinh link không đổi mật khẩu đang dùng.
-	kem_link = can_link_mk(doc.trang_thai, _dang_nhap(nguoi))
+	kem_link = can_link_mk(doc.trang_thai, _dang_nhap(nguoi), doc.tai_khoan_moi, _vai(nguoi))
 	# Một mẫu thư cho mọi nguồn, và lỗi gửi thì dừng có câu chữ (Codex #678), không nuốt lỗi.
 	p = {"ho_ten": doc.ho_ten, "ten_bo_phan": doc.ten_bo_phan, "ten_diem": doc.chi_nhanh, "ngay_bat_dau": doc.ngay_bat_dau}
 	doc.email_moi = _gui(doc.email, nguoi, kem_link, p, False, hs_m.DT, doc.name) or doc.email_moi
@@ -806,7 +821,7 @@ def chep_zalo(k=None):
 	if loai == "pns":
 		lk = "" if _dang_nhap(nguoi) else _lk_mk(nguoi)
 	else:
-		lk = _lk_mk(nguoi) if can_link_mk(doc.trang_thai, _dang_nhap(nguoi)) else ""
+		lk = _lk_mk(nguoi) if can_link_mk(doc.trang_thai, _dang_nhap(nguoi), doc.tai_khoan_moi, _vai(nguoi)) else ""
 	if loai == "pns":
 		return {"chu": van_ban_zalo(frappe.utils.get_fullname(nguoi), "", None, lk, _dia_chi_app(), True)}
 	from vagabond import ho_so_nhan_su as hs_m

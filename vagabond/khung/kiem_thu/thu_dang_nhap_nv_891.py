@@ -129,7 +129,20 @@ def _link():
 	la("đã đăng nhập, chờ duyệt", m.can_link_mk("Chờ duyệt", True), True)
 	la("đã duyệt và đã đăng nhập: không link", m.can_link_mk("Đã duyệt", True), False)
 	la("đã duyệt nhưng chưa từng vào (chuyển từ iPOS): có link", m.can_link_mk("Đã duyệt", False), True)
+	# Codex #856: người mời không được cầm link của tài khoản quản trị hay tài khoản có từ trước.
+	for v in ("System Manager", "Quản lý người dùng", "Administrator"):
+		la("vai %s: không link dù chưa đăng nhập" % v, m.can_link_mk("Chưa gửi", False, 1, ["Sales User", v]), False)
+	la("tài khoản có từ trước đã đăng nhập: không link (như trước v891)", m.can_link_mk("Chưa gửi", True, 0), False)
+	la("tài khoản lời mời tạo, đã đăng nhập, hồ sơ chưa gửi: có link", m.can_link_mk("Chưa gửi", True, 1, ["Sales User"]), True)
 	t = m.van_ban_zalo("Phan Gia Huy", "Giao hàng", None, "https://app.vi-du.vn/k", "https://app.vi-du.vn")
 	dung("lời mời chỉ cách đăng nhập bằng mã Zalo", "Đăng nhập bằng mã Zalo" in t)
 	e = m.thu_html("Huy", "", "", None, "https://x.vn/dat", "https://app.vi-du.vn", goc_anh="")
 	dung("email mời chỉ cách đăng nhập bằng mã Zalo", "Đăng nhập bằng mã Zalo" in e)
+
+
+@ca("v891 Codex #856: hàm sinh link của lời mời trả rỗng cho tài khoản mang vai quản trị ở MỌI đường gọi")
+def _lk_quan_tri():
+	goi = []
+	with um.patch.object(m, "_vai", lambda u=None: {"System Manager", "All"}), \
+			um.patch("vagabond.nhan_su._lien_ket_dat_mat_khau", lambda d: goi.append(d) or "https://x.vn/k", create=True):
+		la("quản trị: rỗng, không sinh link", (m._lk_mk("qt@vi-du.vn"), goi), ("", []))
