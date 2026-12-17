@@ -100,6 +100,18 @@ def _chup_so():
 		la("mẻ Bếp ghi giữ nguyên", float(d["dong"][0]["con"]["me"]), 500.0)
 		dung("dòng đã chọn bỏ dấu chờ", "can_chon" not in d["dong"][0]["con"]["dong"][2])
 
+		# v887 (Codex #845): chụp từ phiếu trống mang theo tên bánh, size Bếp đã nhập; máy đọc xong vẫn giữ.
+		r2 = ds.doc_anh(json.dumps([_jpg()]), ten_banh="Bánh Bếp gõ " + tag, sizes='["20"]')
+		for f in frappe.get_all("File", filters={"attached_to_doctype": dx.DT, "attached_to_name": r2["name"]}, pluck="name"):
+			nen._DA_TAO.append(("File", f))
+		la("phiếu chụp từ phiếu trống có sẵn tên, size", (r2["ten_banh"], r2["du_lieu"]["sizes"]), ("Bánh Bếp gõ " + tag, ["20"]))
+		with um.patch.object(ds, "_goi_ai", lambda anh: tra_loi), um.patch.object(ds, "_luot_thang", lambda: True), \
+				um.patch.object(ds, "_ung_vien", lambda viet: dx.xep_goi_y(viet, uv)):
+			ds.chay(r2["name"])
+		r2 = dx.chi_tiet(r2["name"])
+		la("đọc xong vẫn giữ tên Bếp gõ và size", (r2["ai_trang_thai"], r2["ten_banh"], r2["du_lieu"]["sizes"], len(r2["du_lieu"]["dong"])),
+			(ds.AI_XONG, "Bánh Bếp gõ " + tag, ["20"], 2))
+
 		# Kế toán xếp: Đào confit vào cấp 1, Ganache vào cấp 2, size 16.
 		d["sizes"] = ["16"]
 		d["dong"][0].update({"dich": dx.CAP1, "gram": {"16": 50}})

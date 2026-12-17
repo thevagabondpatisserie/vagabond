@@ -323,10 +323,13 @@ const PHIEU = (tt, dl, them) => Object.assign({ name: 'DXCT-26-11-0001', loai: '
     /* v887 (anh Việt 17/12): phiếu mới trống cũng có nút chụp; bấm thì mở chọn ảnh như ở danh sách. */
     await a.mo(() => a.g.dxMoi());
     chuanCham(a, ['#dxChupPhieu'], 'nút Chụp trang sổ trong phiếu trống');
-    let moChup = 0; const cu = a.g.dxChupSo; a.g.dxChupSo = () => { moChup++; };
+    /* Codex #845: tên bánh, size đã nhập đi theo sang phiếu máy đọc. */
+    await a.go('#dxTen', 'Bánh Đào Thử');
+    await a.bam('[data-dxsize="16"]');
+    const moChup = []; const cu = a.g.dxChupSo; a.g.dxChupSo = d => { moChup.push(d); };
     await a.bam('#dxChupPhieu');
     a.g.dxChupSo = cu;
-    assert.equal(moChup, 1, 'bấm nút trong phiếu trống mở chọn ảnh sổ');
+    assert.deepEqual(moChup, [{ ten_banh: 'Bánh Đào Thử', sizes: ['16'] }], 'bấm nút trong phiếu trống mở chọn ảnh, mang theo tên và size');
     await a.nut('dxThemMoi');
     assert(!a.tl.getElementById('dxChupPhieu'), 'đã có thành phần thì thôi hiện nút chụp');
     await a.mo(() => a.g.dxMo('DXCT-26-12-0001'));

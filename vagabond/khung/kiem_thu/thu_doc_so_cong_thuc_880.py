@@ -322,3 +322,15 @@ def _codex_839_v4():
 	la("Bếp chọn mã Đường mà chưa nhập lại số: vẫn là dòng chờ", x.dem(d), {"khop": 0, "cho": 1})
 	loi = dx.kiem_phieu(dx.LOAI_MOI, "B", dx.chuan_bi_luu(d), buoc=dx.BUOC_GUI)
 	dung("chưa nhập lại số: chặn gửi", any("Đường" in s and "nhập lại số" in s for s in loi))
+
+
+
+@ca("v887 Codex #845: chụp sổ từ phiếu trống giữ tên bánh, size Bếp đã nhập; máy đọc xong không xoá size")
+def _codex_845():
+	la("đầu phiếu: cắt, bỏ rỗng, bỏ trùng", x.dau_phieu("  Bánh Đào Thử ", '["16", "", "16", "20", {"x": 1}]'),
+		{"ten_banh": "Bánh Đào Thử", "sizes": ["16", "20"]})
+	la("đầu vào lạ thành rỗng", x.dau_phieu(None, "không phải json"), {"ten_banh": "", "sizes": []})
+	la("không có gì thì rỗng", x.dau_phieu("", None), {"ten_banh": "", "sizes": []})
+	d = {"sizes": [], "dong": [{"id": "s0"}]}
+	la("máy đọc xong giữ size đã có", x.giu_sizes(d, json.dumps({"sizes": ["16"], "dong": []})), {"sizes": ["16"], "dong": [{"id": "s0"}]})
+	la("phiếu chưa có size: để như máy đọc", x.giu_sizes(d, "{}")["sizes"], [])

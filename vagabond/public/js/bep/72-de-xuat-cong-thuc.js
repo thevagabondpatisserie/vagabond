@@ -71,7 +71,7 @@ async function scrDxDs() {
     go(scrDxDs, true);
   });
   var ch = document.getElementById('dxChup');
-  if (ch) ch.onclick = dxChupSo;
+  if (ch) ch.onclick = function () { dxChupSo(); };
   var tr = document.getElementById('dxTruoc'), sa = document.getElementById('dxSau');
   if (tr) tr.onclick = function () { DX.trang = Math.max(0, (DX.trang || 0) - 1); go(scrDxDs, true); };
   if (sa) sa.onclick = function () { DX.trang = (DX.trang || 0) + 1; go(scrDxDs, true); };
@@ -104,7 +104,8 @@ function dxThuNho(tep) {
   });
 }
 
-function dxChupSo() {
+function dxChupSo(dau) {
+  /* v887 (Codex #845): chụp từ phiếu mới còn trống thì mang theo tên bánh và size đã nhập. */
   var inp = document.createElement('input');
   inp.type = 'file';
   inp.accept = 'image/*';
@@ -118,7 +119,9 @@ function dxChupSo() {
     try {
       var anh = [];
       for (var i = 0; i < ds.length; i++) anh.push(await dxThuNho(ds[i]));
-      r = await api('vagabond.doc_so_cong_thuc.doc_anh', { anh: JSON.stringify(anh) });
+      var tham = { anh: JSON.stringify(anh) };
+      if (dau) { tham.ten_banh = dau.ten_banh || ''; tham.sizes = JSON.stringify(dau.sizes || []); }
+      r = await api('vagabond.doc_so_cong_thuc.doc_anh', tham);
     } catch (e) { busy(0); return toast(errMsg(e), 8000); }
     busy(0);
     dxNap(r);
@@ -407,7 +410,7 @@ function scrDxSua(name) {
 
   function dxBam(e) {
     var t;
-    if (e.target.closest('#dxChupPhieu') && sua) return dxChupSo();
+    if (e.target.closest('#dxChupPhieu') && sua) return dxChupSo({ ten_banh: f.ten_banh || '', sizes: dl.sizes.slice() });
     if ((t = e.target.closest('[data-dxsize]')) && sua) {
       var s = t.getAttribute('data-dxsize'), k = dl.sizes.indexOf(s);
       if (k >= 0) dl.sizes.splice(k, 1); else dl.sizes.push(s);
