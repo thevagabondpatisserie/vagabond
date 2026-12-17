@@ -1254,6 +1254,8 @@ website_route_rules = list(website_route_rules) + [
 	{"from_route": "/banh-si", "to_route": "web_moi/banh-si"},
 ]
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.banh_si.quet")
+# v890 giá sỉ ba tầng (gia_si.py): 08:00 nhắc Sales giá hợp đồng sắp hết hạn trong 15 ngày.
+scheduler_events.setdefault("cron", {}).setdefault("0 8 * * *", []).append("vagabond.gia_si.nhac_het_han")
 # v747 đơn chat lên thẳng ERP: khớp tiền chuyển khoản mang mã CHT (bộ máy chung ung_truoc_don.khop).
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.don_chat_erp.quet")
 # v633: giao dịch thẻ OnePay chưa có kết quả sau 15 phút thì hỏi lại OnePay (QueryDR).

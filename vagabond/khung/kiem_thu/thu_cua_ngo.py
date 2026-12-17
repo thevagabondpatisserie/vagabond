@@ -197,6 +197,10 @@ CUA_NGO = {
 	"mau_in_quay.py": ["danh_sach", "luu", "tra_mac_dinh"],
 	# v631: diem ban tu nhan theo tai khoan, bang gia rieng theo diem.
 	"diem_ban.py": ["danh_sach", "luu", "bang_gia_diem", "luu_gia", "xuat_excel_gia", "nap_excel_gia"],
+	# v890 giá sỉ ba tầng: mọi hàm kiểm vai ở máy chủ (xem: giám đốc, Sales, Kế toán; sửa
+	# bảng: giám đốc; gán bảng, gửi giá hợp đồng: Sales; duyệt, trả lại: Kế toán).
+	"gia_si.py": ["ds_bang", "xem_bang", "luu_bang", "tao_bang", "doi_bang", "xuat_excel_bang", "nap_excel_bang",
+		"gan_bac", "gui_gia_hd", "duyet_hd", "tra_lai_hd", "ds_hd"],
 	# v633: thanh toán thẻ OnePay. `tao_gd` là cửa của trang khách /tra-the
 	# (allow_guest, đòi khoá riêng của phiếu); `ipn` là điểm OnePay gọi về
 	# (allow_guest, tự kiểm chữ ký HMAC). Còn lại là hàm nội bộ.

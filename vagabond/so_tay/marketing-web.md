@@ -196,6 +196,24 @@ Từ khoá: khách sỉ, bánh sỉ, trang sỉ, thử bánh, đăng ký thử b
 **Lưu ý**
 - Trang không hứa mẫu miễn phí, số mẫu hay thời gian trả lời.
 - Đăng ký trước v770 không có chip nhu cầu.
+## Nhận bảng giá sỉ tự động qua Zalo
+Từ khoá: nhận bảng giá, bảng giá sỉ quán mới, gửi bảng giá tự động, tin Zalo bảng giá, trang bảng giá sỉ, tải bảng giá PDF
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quán mới, Sales, Kế toán | Trang web /banh-si, trang bảng giá trong tin Zalo, Cài đặt | [[Nhận bảng giá]], Tải bảng giá PDF |
+
+**Trước đây:** quán bấm Nhận bảng giá thì Sales phải tự nhắn bảng giá.
+**Từ nay (v890):** quán để lại thông tin là nhận ngay tin Zalo có link trang bảng giá của bảng cho quán mới, Sales không phải làm gì. Trang bảng giá có nút Tải bảng giá PDF, Đăng ký thử bánh và nhắn Zalo cho Sales. Menu đặt sỉ hiện giá theo mức số lượng.
+
+**Bạn cần làm:**
+- Giám đốc: điền giá bảng Sỉ chung ở màn Bảng giá sỉ. Bảng còn trống thì máy không gửi.
+- Kế toán hoặc quản trị: đăng ký mẫu tin Zalo (ZNS) có hai tham số ten_quan và link, chờ Zalo duyệt, rồi điền mã mẫu vào Cài đặt, ô "Mã mẫu ZNS gửi bảng giá sỉ cho quán mới". Chưa có mã mẫu thì máy không gửi, màn Khách sỉ web ghi lý do.
+- Sales: tin Zalo báo đăng ký có dòng "Bảng giá cho quán mới" ghi đã gửi hay chưa gửi. Chưa gửi thì nhắn quán như cũ.
+
+**Lưu ý**
+- Một số Zalo nhận tối đa 3 lần một ngày.
+- Link bảng giá chỉ mở được từ tin Zalo, không hiện trên Google.
 ## Khách dùng điểm thành viên khi đặt bánh trên web
 Từ khoá: dùng điểm web, trừ điểm online, điểm thành viên, thanh toán bằng điểm, thể lệ thành viên, điểm sắp hết hạn, mua lại, hoàn điểm
 

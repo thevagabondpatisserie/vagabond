@@ -3,7 +3,7 @@
  "name": "Vagabond Dang Ky Si",
  "module": "Vagabond",
  "engine": "InnoDB",
- "modified": "2026-12-10 12:00:00.000000",
+ "modified": "2026-12-17 16:00:00.000000",
  "field_order": [
   "ten_quan",
   "nhu_cau",
@@ -18,7 +18,9 @@
   "nguoi_duyet",
   "luc_duyet",
   "xu_ly",
-  "bam_noi_dung"
+  "bam_noi_dung",
+  "ma_xem",
+  "gui_bang"
  ],
  "fields": [
   {
@@ -116,6 +118,23 @@
    "label": "Dấu vết yêu cầu",
    "read_only": 1,
    "hidden": 1
+  },
+  {
+   "fieldname": "ma_xem",
+   "fieldtype": "Data",
+   "label": "Mã xem bảng giá",
+   "read_only": 1,
+   "hidden": 1,
+   "no_copy": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "gui_bang",
+   "fieldtype": "Data",
+   "label": "Gửi bảng giá qua Zalo",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Kết quả gửi tự động bảng giá sỉ chung khi quán chọn Nhận bảng giá."
   }
  ],
  "permissions": [

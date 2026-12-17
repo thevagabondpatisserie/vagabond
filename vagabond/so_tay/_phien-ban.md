@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v894
+- Bảng giá sỉ: bảng cho quán mới và bảng của từng nhóm quán
+- Giá khách sỉ: bảng giá của quán và giá hợp đồng
+- Giá hợp đồng sỉ: Kế toán duyệt giá thấp hơn mức sàn
+- Nhận bảng giá sỉ tự động qua Zalo
+- Đơn sỉ web: duyệt khách sỉ và giao đơn
+
 ## v893
 - Vagabond Atelier: tạo app so giá nhà cung cấp bằng một câu
 - Vagabond Atelier: mở lại, sửa, ghim và tắt app

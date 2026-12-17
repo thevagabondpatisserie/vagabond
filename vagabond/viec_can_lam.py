@@ -99,6 +99,8 @@ LOAI_PHIEU = (
 	("de_xuat_ct", "Đề xuất công thức", "📝"),
 	# v732 (anh Việt 07/12): đề xuất món mới, mọi tài khoản gửi, Kế toán duyệt là máy cấp mã.
 	("de_xuat_mon", "Món mới chờ mã", "🆕"),
+	# v890 (anh Việt 17/12): giá hợp đồng sỉ thấp hơn bảng mức sàn chờ Kế toán duyệt (gia_si.viec).
+	("gia_hd_si", "Giá hợp đồng sỉ chờ duyệt", "🤝"),
 	# v666 (anh Việt 17/11): bài đăng gửi giám đốc duyệt; bài giám đốc trả lại cho Marketing.
 	("bai_dang", "Bài đăng mạng xã hội", "📣"),
 	# v699 (nhân sự đợt 1a, #632): onboard nhân viên mới (onboard.viec).
@@ -227,6 +229,8 @@ MA_TRAN = {
 	"hoa_don_thu": VAI_THU_MUA | VAI_KE_TOAN,
 	# v656: Khải (quản lý công thức) và bếp trưởng lên mã; người lập thấy phiếu bị trả lại.
 	"de_xuat_ct": {"Manufacturing Manager", "Manufacturing User", "Bếp phó", "Quầy Bar", "VGB - Quản lý công thức"} | VAI_GIAM_DOC,
+	# v890: Kế toán duyệt giá hợp đồng sỉ thấp hơn mức sàn; giám đốc không duyệt (anh Việt 17/12/2026).
+	"gia_hd_si": set(VAI_KE_TOAN),
 	# v666: giám đốc thấy bài chờ mình duyệt; Marketing thấy bài giám đốc trả lại (bai_dang.viec).
 	"bai_dang": VAI_MKT | VAI_GIAM_DOC | {"Giám đốc", "AP Giám đốc"},
 	# v699: Kế toán, giám đốc duyệt và gửi; Phòng Nhân sự duyệt; quản lý tuyển dụng
@@ -870,6 +874,12 @@ def _viec_de_xuat_mon(nguoi, vai):
 	return de_xuat_mon.viec(set(vai), nguoi)
 
 
+def _viec_gia_hd_si(vai):
+	"""v890: giá hợp đồng sỉ chờ Kế toán duyệt (gia_si.viec)."""
+	from vagabond import gia_si
+	return gia_si.viec(set(vai))
+
+
 def _viec_onboard(vai):
 	"""v699: phiếu onboard đúng bước của người xem (onboard.viec)."""
 	from vagabond import onboard
@@ -1032,6 +1042,7 @@ def danh_sach(loai="", trang_thai=""):
 		("hoa_don_thu", lambda: _viec_hoa_don_thu(vai)),
 		("de_xuat_ct", lambda: _viec_de_xuat_ct(vai)),
 		("de_xuat_mon", lambda: _viec_de_xuat_mon(nguoi, vai)),
+		("gia_hd_si", lambda: _viec_gia_hd_si(vai)),
 		("bai_dang", lambda: _viec_bai_dang(vai)),
 		("onboard", lambda: _viec_onboard(vai)),
 		("ho_so_nv", lambda: _viec_ho_so_nv(nguoi, vai)),
