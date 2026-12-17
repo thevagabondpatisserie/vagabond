@@ -63,7 +63,7 @@ function appMoi(khoChung, sua) {
       loai: ['Tủ đông', 'Tủ mát', 'Lò đối lưu', 'Máy trộn bột', 'Cân điện tử', 'Khác'], nhom_co_hang: ['Tủ lạnh, tủ đông'],
       buoc: { 'Tủ đông': ['Bước tủ giả 1', 'Bước tủ giả 2'] }, buoc_nhom: { 'Lò nướng': ['Bước lò giả 1'], 'Máy bếp': ['Bước máy bếp giả'] },
       loi_hong: ['Không lạnh', 'Khác'], con_hang: ['Còn hàng, cần chuyển', 'Không còn hàng'],
-      bo_phan: [{ ma: 'Bếp - GIẢ', ten: 'Bếp', nhom_tin: 'Bếp', mo_ta: 'Nhóm Zalo nhận tin: Bếp' }, { ma: 'Quầy - GIẢ', ten: 'Quầy', nhom_tin: 'Bán hàng', mo_ta: 'Nhóm Zalo nhận tin: Bán hàng' }],
+      bo_phan: g.__bp || [{ ma: 'Bếp - GIẢ', ten: 'Bếp', nhom_tin: 'Bếp', mo_ta: 'Nhóm Zalo nhận tin: Bếp' }, { ma: 'Quầy - GIẢ', ten: 'Quầy', nhom_tin: 'Bán hàng', mo_ta: 'Nhóm Zalo nhận tin: Bán hàng' }],
       chu_ky: { 'Tủ đông': 30 }, sua: sua ? 1 : 0, nhac_bat: 1, hom_nay: g.__caiNgay || '2026-12-16' });
     if (m === 'vagabond.bao_tri.doc_tem') { g.__tem = a; return Promise.resolve({ ten_may: 'Tủ đông tem giả', hang: 'Hãng tem', model: 'MG-1', bao_hanh_toi: '2027-06-30' }); }
     if (m === 'vagabond.bao_tri.danh_sach') return Promise.resolve({ ds: SO, hom_nay: '2026-12-16' });
@@ -132,7 +132,7 @@ function sh(a) { const s = a.chay('window.SH'); return s[s.length - 1] || null; 
   kq.loai_moi_o = cuoi(a).indexOf('id="tbiLoaiMoi"') >= 0;
   a.chay('document.getElementById("tbiLoaiMoi").value = "Máy đánh trứng giả"');
   /* Bộ phận: đúng danh sách Nhân sự, kèm nhóm Zalo nhận tin. */
-  a.chay('document.getElementById("tbiBp").onclick()');
+  a.chay('document.getElementById("tbiBp").onclick()'); await nghi();
   s = sh(a);
   kq.sheet_bp = s.items.map(x => x.value + '|' + x.label + '|' + x.phu);
   s.onPick(s.items[1]); await nghi();
@@ -141,13 +141,21 @@ function sh(a) { const s = a.chay('window.SH'); return s[s.length - 1] || null; 
   a.chay('document.getElementById("tbiLuu").onclick()'); await nghi(); await nghi();
   const L = a.g.__luu || {};
   kq.luu = { loai: L.loai, nhom: L.nhom, bp: L.bo_phan_dung, hang: L.hang, anh_tem: L.anh_tem, bh: L.bao_hanh_toi };
+  /* Codex #846: lưu loại máy mới thì bỏ cài đặt giữ trong ngày, lần sau đọc lại có loại mới. */
+  kq.cai_bo_sau_loai_moi = a.chay('TBI.caiNgay') === '';
   /* Máy khai trước bản này: bộ phận cũ hiện để Kho chọn lại. */
   a.chay('tbiMoForm')(Object.assign({}, SO[0], { bo_phan_dung: '', ten_bo_phan: '', bo_phan_cu: 'Cửa hàng' })); await nghi();
   kq.bp_cu = cuoi(a).indexOf('Khai trước đây: Cửa hàng') >= 0;
   /* Không có bộ phận nào: báo khai ở Cài đặt chấm công, không mở hộp rỗng. */
   const so_sh = a.chay('window.SH.length');
-  a.chay('TBI.cai.bo_phan = []; document.getElementById("tbiBp").onclick()');
+  a.g.__bp = [];
+  a.chay('document.getElementById("tbiBp").onclick()'); await nghi();
   kq.bp_rong = { mo: a.chay('window.SH.length') - so_sh, toast: /Cài đặt chấm công/.test(a.chay('window.TOAST') || '') };
+  /* Codex #846: khai bộ phận ở Nhân sự rồi quay lại: bấm ô Bộ phận là thấy ngay, không tải lại app. */
+  a.g.__bp = [{ ma: 'Kho - GIẢ', ten: 'Kho mới khai', nhom_tin: 'Kho', mo_ta: 'Nhóm Zalo nhận tin: Kho' }];
+  a.chay('document.getElementById("tbiBp").onclick()'); await nghi();
+  kq.bp_moi_khai = (sh(a) && sh(a).t === 'Bộ phận dùng máy') ? sh(a).items.map(x => x.label) : [];
+  a.g.__bp = null;
   /* Lọc theo nhóm máy. */
   const loc = { tt: '', diem: '', loai: '', nhom: 'Lò nướng', han: '', tim: '' };
   kq.loc_nhom = [a.chay('tbiKhop')({ nhom: 'Lò nướng', tt: 'Đúng hạn' }, loc, '2026-12-16'), a.chay('tbiKhop')({ nhom: 'Tủ lạnh, tủ đông', tt: 'Đúng hạn' }, loc, '2026-12-16'),
@@ -170,6 +178,12 @@ function sh(a) { const s = a.chay('window.SH'); return s[s.length - 1] || null; 
     bao_hanh: vb.indexOf('Còn bảo hành tới') >= 0 && vb.indexOf('SR-GIA-1') >= 0 };
   b.chay('TBI.g.con_hang = "Còn hàng, cần chuyển"; scrTbiGhi(TBI.g.may, TBI.g.loai)'); await nghi();
   kq.bmh_zalo = /nhận tin Zalo/.test(cuoi(b)) && !/Việc cần làm/.test(cuoi(b));
+  /* Codex #846: loại tủ mới thêm sau lần tải cài đặt: nhóm máy chủ lưu trên máy là nguồn, vẫn hỏi còn hàng. */
+  const c = appMoi(khoMoi(), false);
+  c.g.__them = { loai: 'Tủ kem mới giả', nhom: 'Tủ lạnh, tủ đông' };
+  await c.chay('tbiBaoHongNhanh()'); await nghi();
+  sh(c).onPick({ value: 'TB-00004' }); await nghi(); await nghi(); await nghi();
+  kq.tu_moi_hoi_hang = cuoi(c).indexOf('Trong tủ còn hàng không?') >= 0;
   kq.no_nen = NO_NEN;
   process.stdout.write(JSON.stringify(kq));
 })().catch(function (e) { process.stdout.write(JSON.stringify({ loi: String(e && e.stack || e) })); process.exit(1); });

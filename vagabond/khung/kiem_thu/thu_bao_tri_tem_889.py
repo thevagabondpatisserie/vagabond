@@ -203,3 +203,6 @@ def _hanh_vi():
 	la("chọn máy mở Báo hỏng, tủ hỏi còn hàng, còn bảo hành có thẻ đỏ kèm số seri", k.get("bmh_mo"),
 		{"loai": "Báo hỏng", "may": "TB-00004", "con_hang": True, "bao_hanh": True})
 	la("còn hàng: nói rõ tin Zalo, không hứa Việc cần làm", k.get("bmh_zalo"), True)
+	la("Codex #846: loại tủ mới thêm sau lần tải cài đặt vẫn hỏi còn hàng (nhóm lưu trên máy là nguồn)", k.get("tu_moi_hoi_hang"), True)
+	la("Codex #846: khai bộ phận ở Nhân sự rồi bấm lại ô Bộ phận là thấy ngay, không tải lại app", k.get("bp_moi_khai"), ["Kho mới khai"])
+	la("Codex #846: lưu loại máy mới thì bỏ cài đặt giữ trong ngày", k.get("cai_bo_sau_loai_moi"), True)

@@ -1303,6 +1303,9 @@ function tbiNhomCua(loai, cai) {
   ((cai && cai.nhom) || []).forEach(function (n) { if (!ra && (n.loai || []).indexOf(loai) >= 0) ra = n.ten; });
   return ra || 'Khác';
 }
+/* Nhóm của MỘT máy: nhóm máy chủ đã lưu trên máy là nguồn; chỉ suy từ loại khi bản ghi cũ thiếu nhóm.
+   Cài đặt giữ trong ngày nên loại mới vừa thêm chưa có trong cai.nhom (Codex #846). THUẦN. */
+function tbiNhomMay(x, cai) { return (x && x.nhom) || tbiNhomCua(x && x.loai, cai); }
 /* Chip trạng thái trên từng dòng (2b điều 3): đỏ cần xử, vàng sắp tới, xanh đúng hạn, xám. */
 var TBI_TT = [['can_lam', 'Cần làm'], ['Đang hỏng', 'Đang hỏng'], ['Quá hạn', 'Quá hạn'], ['Sắp tới hạn', 'Sắp tới hạn'],
   ['Đúng hạn', 'Đúng hạn'], ['Không nhắc lịch', 'Không nhắc'], ['Ngưng dùng', 'Ngưng dùng']];
@@ -1374,6 +1377,12 @@ function tbiTrang(e) {
 async function tbiCai() {
   /* Giữ cài đặt trong ngày; app để mở qua đêm thì đọc lại (Codex #804: ngày mặc định cũ). */
   if (!TBI.cai || TBI.caiNgay !== today()) { TBI.cai = await api('vagabond.bao_tri.cai_dat', {}); TBI.caiNgay = today(); }
+  return TBI.cai;
+}
+/* Đọc lại cài đặt ngay (bỏ bản giữ trong ngày): bộ phận khai thêm ở Nhân sự, loại máy mới vừa lưu
+   phải hiện ngay mà không tải lại app (Codex #846). Lỗi mạng thì giữ bản cũ. */
+async function tbiCaiMoi() {
+  try { TBI.cai = await api('vagabond.bao_tri.cai_dat', {}); TBI.caiNgay = today(); } catch (e) { if (!TBI.cai) throw e; }
   return TBI.cai;
 }
 /* Hôm nay cho ô ngày và lần ghi mới: ngày muộn hơn giữa máy và lần đọc cài đặt, nên app để mở
@@ -1484,7 +1493,7 @@ function tbiCauHan(d) {
 /* Các bước vệ sinh: máy chủ gửi kèm chi tiết máy (d.buoc); máy cũ chưa có thì theo loại, rồi theo nhóm. THUẦN. */
 function tbiBuoc(d) {
   var c = TBI.cai || {};
-  var ra = (d.buoc && d.buoc.length) ? d.buoc : ((c.buoc || {})[d.loai] || (c.buoc_nhom || {})[d.nhom || tbiNhomCua(d.loai, c)]);
+  var ra = (d.buoc && d.buoc.length) ? d.buoc : ((c.buoc || {})[d.loai] || (c.buoc_nhom || {})[tbiNhomMay(d, c)]);
   return (ra && ra.length) ? ra : ['Lau sạch bề mặt, kiểm dây điện, ổ cắm, ghi chỗ cần sửa.'];
 }
 
@@ -1700,7 +1709,7 @@ function scrTbiSua(name) {
     tbiNhan('Loại máy', 'chọn theo nhóm') + (f.loai_moi
       ? tbiThe('tbiLoai', 'Loại mới thuộc nhóm ' + f.nhom, 'bấm để chọn lại', '') +
         '<input class="nt" id="tbiLoaiMoi" maxlength="40" placeholder="Gõ tên loại, ví dụ Máy đánh trứng" value="' + h(f.loai) + '" style="height:46px;margin-top:8px">'
-      : tbiThe('tbiLoai', f.loai, f.loai ? (f.nhom || tbiNhomCua(f.loai, cai)) : '', 'Chọn loại máy')) +
+      : tbiThe('tbiLoai', f.loai, f.loai ? tbiNhomMay(f, cai) : '', 'Chọn loại máy')) +
     tbiNhan('Điểm đặt máy') + tbiThe('tbiDiem', tenDiem, '', 'Chọn điểm') +
     tbiNhan('Bộ phận dùng máy', 'nhận tin khi máy hỏng, quá hạn') + tbiThe('tbiBp', f.ten_bo_phan || f.bo_phan_dung,
       (!f.bo_phan_dung && f.bo_phan_cu) ? 'Khai trước đây: ' + f.bo_phan_cu + '. Chọn lại theo Nhân sự' : '', 'Chọn bộ phận (theo Nhân sự)') +
@@ -1743,7 +1752,7 @@ function scrTbiSua(name) {
     var ds = [];
     (cai.nhom || []).forEach(function (n) { (n.loai || []).forEach(function (l) { ds.push({ value: l + '|' + n.ten, label: l, phu: n.ten, icon: TBI_IC[l] || TBI_IC_NHOM[n.ten] || '🔧', tim: n.ten }); }); });
     ds.push({ value: '|', label: 'Loại khác, gõ tên', phu: 'Loại chưa có trong danh sách: chọn nhóm rồi gõ tên', icon: '✏️', tim: 'khac moi' });
-    sheet('Chọn loại máy', ds, f.loai ? f.loai + '|' + (f.nhom || tbiNhomCua(f.loai, cai)) : '', function (it) {
+    sheet('Chọn loại máy', ds, f.loai ? f.loai + '|' + tbiNhomMay(f, cai) : '', function (it) {
       tbiDocMay();
       var i = it.value.indexOf('|');
       if (i > 0) { f.loai = it.value.slice(0, i); f.nhom = it.value.slice(i + 1); f.loai_moi = 0; return scrTbiSua(name); }
@@ -1752,7 +1761,12 @@ function scrTbiSua(name) {
     }, 'tim');
   };
   o = bx.querySelector('#tbiBp');
-  if (o) o.onclick = function () {
+  if (o) o.onclick = async function () {
+    tbiDocMay();
+    var dau = tbiDau(false);
+    busy(1);
+    try { cai = await tbiCaiMoi(); busy(0); } catch (e) { busy(0); return tbiConDung(dau) ? toast(errMsg(e), 5000) : null; }
+    if (!tbiConDung(dau)) return;
     if (!(cai.bo_phan || []).length) return toast('Chưa có bộ phận nào. Khai ở Cài đặt chấm công > Bộ phận rồi quay lại.', 6000);
     sheet('Bộ phận dùng máy', (cai.bo_phan || []).map(function (x) { return { value: x.ma, label: x.ten, phu: x.mo_ta || '' }; }), f.bo_phan_dung,
       function (it) { tbiDocMay(); f.bo_phan_dung = it.value; f.ten_bo_phan = it.label; scrTbiSua(name); }, 'tim');
@@ -1774,6 +1788,7 @@ function scrTbiSua(name) {
       var r = await api('vagabond.bao_tri.luu_may', { du_lieu: JSON.stringify(gui), name: f.name || null });
       busy(0);
       if (TBI.f === f) TBI.f = null;
+      if (f.loai_moi) TBI.caiNgay = '';
       if (!tbiConDung(dau)) return tbiLuuKhiDaRoi(r, f.name ? 'Đã lưu máy ' + r.ten_may + '.' : 'Đã thêm máy ' + r.ten_may + '.');
       TBI.d = r;
       toast(f.name ? 'Đã lưu máy.' : (r.loai === 'Máy lạnh' ? 'Đã thêm máy. In tem QR, rồi bấm Thêm máy để khai dàn nóng của máy này.' : 'Đã thêm máy. Bấm In tem QR để dán lên máy.'), 5000);
@@ -1852,7 +1867,7 @@ function scrTbiGhi(may, loai) {
       tbiNhan('Ảnh', 'không bắt buộc') + '<div style="display:flex">' + tbiOAnh('tbiAnhG', g.anh, 'Ảnh máy sau khi sửa', 'hoặc phiếu của thợ') + '</div>';
   }
   if (loai === 'Báo hỏng') {
-    if (tbiNhomCua(d.loai, TBI.cai) === 'Tủ lạnh, tủ đông') {
+    if (tbiNhomMay(d, TBI.cai) === 'Tủ lạnh, tủ đông') {
       b += tbiNhan('Trong tủ còn hàng không?') + tbiChipChon('con_hang', ['Còn hàng, cần chuyển', 'Không còn hàng'], g.con_hang || '');
       if (g.con_hang === 'Còn hàng, cần chuyển') {
         b += '<div style="margin-top:6px;padding:9px 11px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;font-size:13.5px;line-height:1.5;color:#7a3306">' +
