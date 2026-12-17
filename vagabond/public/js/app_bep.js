@@ -86850,7 +86850,10 @@ function qmtKhoang(k) {
 function qmtTien(r) { return (r.tien_te && r.tien_te !== 'VND') ? Number(r.so_tien || 0).toLocaleString('vi-VN', { minimumFractionDigits: 2 }) + ' ' + h(r.tien_te) : money(r.so_tien) + ' đ'; }
 function qmtGio(s) { return s ? s.slice(8, 10) + '/' + s.slice(5, 7) : ''; }
 async function qmtScr() {
-  var tieuDe = 'Quảng cáo Meta', conMan = vgbManNay(qmtScr);
+  /* Codex #850: dùng chung lượt QCM.luot với các thẻ khác: bấm Ngày, Chiến dịch khi Trừ thẻ còn
+     đang tải thì trả lời cũ về muộn tự bỏ, không vẽ đè thẻ vừa chọn. */
+  var tieuDe = 'Quảng cáo Meta', con = vgbManNay(qmtScr), luot = QCM.luot = QCM.luot + 1;
+  var conMan = function () { return con() && luot === QCM.luot && QCM.tab === 'the'; };
   frame(tieuDe, qcmTabs() + '<div class="emp"><div class="e1">⏳</div><div>Đang đọc các lần Meta trừ tiền...</div></div>').onclick = qcmBamTab;
   var kh = qmtKhoang(QMT.khoang), d, b;
   try { d = await api(QMT_P + 'danh_sach', { tu: kh[0], den: kh[1], trang_thai: QMT.tt }); }

@@ -24,7 +24,12 @@ def _hoat_dong():
 	la("extra_data hỏng vẫn không vỡ", M.doc_hoat_dong({"event_type": "ad_account_billing_charge", "event_time": "x", "extra_data": "{hong"})["so_tien"], None)
 	y = M.doc_hoat_dong(hd(currency="VND", amount="2000000"))
 	dung("không có ID thì khoá tạm", y["ma_gd"].startswith("tam-"))
-	la("khoá tạm theo giờ và tiền", y["ma_gd"], "tam-20261216140500-2000000")
+	la("khoá tạm không tài khoản", y["ma_gd"], "tam-0-20261216140500-2000000")
+	# Codex #850: hai tài khoản trừ cùng giờ cùng tiền ra hai khoá tạm khác nhau.
+	a1 = M.doc_hoat_dong(hd(currency="VND", amount="2000000"), "act_111")["ma_gd"]
+	a2 = M.doc_hoat_dong(hd(currency="VND", amount="2000000"), "act_222")["ma_gd"]
+	la("khoá tạm có tài khoản", a1, "tam-111-20261216140500-2000000")
+	dung("hai tài khoản hai khoá", a1 != a2)
 	la("dict sẵn", M.doc_hoat_dong({"event_type": "ad_account_billing_charge", "extra_data": {"currency": "VND", "new_value": 5, "payment_id": "123456789-987654321"}})["ma_gd"], "123456789-987654321")
 
 
@@ -206,3 +211,22 @@ def _doc_bu():
 	la("đổi ngày bắt đầu sớm hơn thì bù lại", str(M.tu_ngay_doc("2026-12-17", 45, "2026-01-01", "2026-06-01")), "2026-01-01")
 	la("ngày bắt đầu gần hơn 45 ngày", str(M.tu_ngay_doc("2026-12-17", 45, "2026-12-10", "2026-12-10")), "2026-12-10")
 	la("không có ngày bắt đầu", str(M.tu_ngay_doc("2026-12-17", 45, None, None)), "2026-11-02")
+
+
+@ca("v890 Codex #850: giờ thư biên lai đổi ra giờ Việt Nam theo múi giờ của thư, không đoán khi thiếu múi giờ")
+def _gio_thu():
+	la("UTC qua nửa đêm sang ngày hôm sau", M.luc_thu_vn("Wed, 16 Dec 2026 20:05:00 +0000"), "2026-12-17 03:05:00")
+	la("cuối tháng sang tháng sau", M.luc_thu_vn("Thu, 31 Dec 2026 18:30:00 +0000"), "2027-01-01 01:30:00")
+	la("đã là giờ Việt Nam", M.luc_thu_vn("Wed, 16 Dec 2026 14:05:00 +0700"), "2026-12-16 14:05:00")
+	la("giờ Thái Bình Dương", M.luc_thu_vn("Wed, 16 Dec 2026 06:05:00 -0800"), "2026-12-16 21:05:00")
+	la("thiếu múi giờ thì không đoán", M.luc_thu_vn("Wed, 16 Dec 2026 20:05:00 -0000"), "")
+	la("rỗng", M.luc_thu_vn(""), "")
+	la("hỏng", M.luc_thu_vn("không phải ngày"), "")
+
+
+@ca("v890 Codex #850: đang tải Trừ thẻ mà bấm thẻ Ngày thì trả lời cũ không vẽ đè thẻ Ngày")
+def _doi_the():
+	k = _kq()["doi_the"]
+	dung("không lỗi: %s" % k.get("loi"), "loi" not in k)
+	la("đang ở thẻ Ngày", k["tab"], "ngay")
+	la("không vẽ lại danh sách Trừ thẻ", k["de_the"], False)

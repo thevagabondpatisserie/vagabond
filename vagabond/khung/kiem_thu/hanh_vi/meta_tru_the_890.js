@@ -160,9 +160,26 @@ async function caNhap() {
   return { co_luu: !!(luu && luu.indexOf('Nháp chưa gửi') >= 0), hoi: hoi, mo_lai: mo_lai,
     gui: s.lan('vagabond.meta_tru_the.lap_ho_so').map(x => x.a.ghi_chu), con_nhap: a.g.localStorage.getItem(khoa) };
 }
+/* Codex #850: Trừ thẻ còn đang tải mà bấm thẻ Ngày: trả lời cũ về muộn không vẽ đè thẻ Ngày. */
+async function caDoiThe() {
+  let nha = null;
+  const s = { goi: [] };
+  s.goiHam = function (m, a) {
+    s.goi.push({ m: m });
+    if (m === 'vagabond.meta_tru_the.danh_sach') return new Promise(r => { nha = () => r(DS); });
+    return new Promise(() => {});
+  };
+  const a = appMoi(s);
+  await a.mo('QCM.tab = "the"; scrQcMeta()');
+  await a.bam('[data-qcmtab="ngay"]');
+  const tab = a.chay('QCM.tab');
+  if (!nha) throw new Error('chưa gọi danh_sach');
+  nha(); await nghi(); await nghi();
+  return { tab: tab, de_the: !!a.tim('#qmtDoc') };
+}
 (async () => {
   const kq = {};
-  for (const [ten, f] of [['ca_loat', caCaLoat], ['huy_ca_loat', caHuyCaLoat], ['gui', caGui], ['ke_toan', caKeToan], ['giu_ghi_chu', caGiuGhiChu], ['nhap', caNhap]]) {
+  for (const [ten, f] of [['ca_loat', caCaLoat], ['huy_ca_loat', caHuyCaLoat], ['gui', caGui], ['ke_toan', caKeToan], ['giu_ghi_chu', caGiuGhiChu], ['nhap', caNhap], ['doi_the', caDoiThe]]) {
     try { kq[ten] = await f(); } catch (e) { kq[ten] = { loi: String(e && e.stack || e) }; }
   }
   process.stdout.write(JSON.stringify(kq));

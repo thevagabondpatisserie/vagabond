@@ -27,8 +27,35 @@ def _thu(ma, tien="16.500.000 ₫"):
 		"<tr><td>Số tham chiếu: THU890ABCD</td></tr>"
 		"<tr><td>ID giao dịch</td><td>%s</td></tr></table></body></html>") % (tien, ma)
 	return {"nguoi_gui": "Meta for Business <advertise-noreply@support.facebookmail.com>",
-		"tieu_de": "Biên lai cho tài khoản quảng cáo GIẢ", "gui_luc": "2026-12-16 14:10:00",
+		"tieu_de": "Biên lai cho tài khoản quảng cáo GIẢ", "gui_luc": "2026-12-16 07:10:00",
+		"gui_goc": "Wed, 16 Dec 2026 07:10:00 +0000",
 		"message_id": "<thu-890-%s@facebookmail.com>" % ma[-4:], "than": "", "than_html": html, "tep": []}
+
+
+GD_GIA = [{"khoa": "the890:1", "ngay_gd": "2026-12-17", "dv": "FACEBK *THU890ABCD", "tien": 16500000,
+	"phan_loai": "meta", "nguon": "thu890"}]
+
+
+class _TheGia:
+	"""Codex #850: mọi lời gọi lập, xem, danh sách trong ca chỉ thấy giao dịch thẻ
+	giả của ca, không đọc sao kê thẻ hay bản ghi tháng trên site."""
+
+	def __init__(self, gd=None):
+		self.gd = GD_GIA if gd is None else gd
+
+	def __enter__(self):
+		self.goc = M._gd_the
+		self.goi = []
+
+		def gia(cac_ky, cty=None):
+			self.goi.append(list(cac_ky))
+			return [dict(x) for x in self.gd]
+		M._gd_the = gia
+		return self
+
+	def __exit__(self, *a):
+		M._gd_the = self.goc
+		return False
 
 
 def _dem(dt):
@@ -54,6 +81,7 @@ def _thu_vao():
 	la("tiền", int(d.so_tien), 16500000)
 	la("tham chiếu", d.tham_chieu, "THU890ABCD")
 	la("thẻ", d.the, "...8900")
+	la("giờ trừ theo giờ Việt Nam từ trường Date của thư (07:10 UTC)", str(d.luc_tru), "2026-12-16 14:10:00")
 	dung("đính thân thư làm biên lai", bool(d.bien_lai))
 	tep = frappe.db.get_value("File", {"attached_to_doctype": M.DT, "attached_to_name": ten}, ["is_private", "file_name"], as_dict=True)
 	la("tệp riêng tư", (tep or {}).get("is_private"), 1)
@@ -75,40 +103,42 @@ def _thu_vao():
 
 @ca("v890 Marketing gửi, kế toán duyệt hay trả lại: không sinh bút toán, không nhảy bước")
 def _luong():
-	hoa_don_thu.xu_ly_thu(_thu(MA2, "2.000.000 ₫"), "890002")
-	ten = _ten(MA2)
-	dung("có hồ sơ", bool(ten))
-	if not ten:
-		return
-	_DA_TAO.append((M.DT, ten))
-	je, gl = _dem("Journal Entry"), _dem("GL Entry")
-	try:
-		M.duyet(ten)
-		dung("chưa gửi thì không duyệt được", False)
-	except frappe.ValidationError:
-		pass
-	la("gửi", M.lap_ho_so(ten, "Chiến dịch thử 890")["trang_thai"], M.TT_CHO)
-	d = frappe.get_doc(M.DT, ten)
-	la("người lập", d.nguoi_lap, frappe.session.user)
-	la("ghi chú", d.ghi_chu, "Chiến dịch thử 890")
-	try:
-		M.tra_lai(ten, "")
-		dung("trả lại phải có lý do", False)
-	except frappe.ValidationError:
-		pass
-	la("trả lại", M.tra_lai(ten, "Thiếu biên lai PDF")["trang_thai"], M.TT_TRA)
-	la("gửi lại", M.lap_ho_so(ten)["trang_thai"], M.TT_CHO)
-	d.reload()
-	la("gửi lại giữ ghi chú cũ", d.ghi_chu, "Chiến dịch thử 890")
-	la("gửi lại xoá lý do trả", d.ly_do_tra or "", "")
-	la("duyệt", M.duyet(ten)["trang_thai"], M.TT_DUYET)
-	try:
-		M.tra_lai(ten, "muộn")
-		dung("đã duyệt thì không trả lại", False)
-	except frappe.ValidationError:
-		pass
-	la("không sinh Journal Entry", _dem("Journal Entry"), je)
-	la("không sinh GL Entry", _dem("GL Entry"), gl)
+	with _TheGia() as tg:
+		hoa_don_thu.xu_ly_thu(_thu(MA2, "2.000.000 ₫"), "890002")
+		ten = _ten(MA2)
+		dung("có hồ sơ", bool(ten))
+		if not ten:
+			return
+		_DA_TAO.append((M.DT, ten))
+		je, gl = _dem("Journal Entry"), _dem("GL Entry")
+		try:
+			M.duyet(ten)
+			dung("chưa gửi thì không duyệt được", False)
+		except frappe.ValidationError:
+			pass
+		la("gửi", M.lap_ho_so(ten, "Chiến dịch thử 890")["trang_thai"], M.TT_CHO)
+		d = frappe.get_doc(M.DT, ten)
+		la("người lập", d.nguoi_lap, frappe.session.user)
+		la("ghi chú", d.ghi_chu, "Chiến dịch thử 890")
+		try:
+			M.tra_lai(ten, "")
+			dung("trả lại phải có lý do", False)
+		except frappe.ValidationError:
+			pass
+		la("trả lại", M.tra_lai(ten, "Thiếu biên lai PDF")["trang_thai"], M.TT_TRA)
+		la("gửi lại", M.lap_ho_so(ten)["trang_thai"], M.TT_CHO)
+		d.reload()
+		la("gửi lại giữ ghi chú cũ", d.ghi_chu, "Chiến dịch thử 890")
+		la("gửi lại xoá lý do trả", d.ly_do_tra or "", "")
+		la("duyệt", M.duyet(ten)["trang_thai"], M.TT_DUYET)
+		try:
+			M.tra_lai(ten, "muộn")
+			dung("đã duyệt thì không trả lại", False)
+		except frappe.ValidationError:
+			pass
+		la("không sinh Journal Entry", _dem("Journal Entry"), je)
+		la("không sinh GL Entry", _dem("GL Entry"), gl)
+		dung("lập, duyệt chỉ đọc giao dịch thẻ giả của ca", bool(tg.goi))
 
 
 @ca("v890 Việc cần làm và màn danh sách thấy đúng hồ sơ của ca")
@@ -122,17 +152,12 @@ def _viec_va_man():
 	v = [x for x in M.viec({"Marketing"}) if x["ma"] == ten]
 	la("Marketing thấy việc lập", len(v), 1)
 	la("kế toán chưa thấy", [x for x in M.viec({"Accounts Manager"}) if x["ma"] == ten], [])
-	M.lap_ho_so(ten)
+	with _TheGia():
+		M.lap_ho_so(ten)
 	la("kế toán thấy việc duyệt", len([x for x in M.viec({"Accounts Manager"}) if x["ma"] == ten]), 1)
-	# Giao dịch thẻ giả của ca: không đọc sao kê thẻ trên site.
-	goc = M._gd_the
-	M._gd_the = lambda cac_ky, cty=None: [{"khoa": "the890:1", "ngay_gd": "2026-12-17", "dv": "FACEBK *THU890ABCD", "tien": 16500000,
-		"phan_loai": "meta", "nguon": "thu890"}]
-	try:
+	with _TheGia():
 		ds = M.danh_sach("2026-12-01", "2026-12-31")
 		x = M.xem(ten)
-	finally:
-		M._gd_the = goc
 	r = [x for x in ds["rows"] if x["name"] == ten]
 	la("màn có dòng của ca", len(r), 1)
 	la("khớp giao dịch thẻ giả theo số tham chiếu", r and r[0]["khoa_the"], "the890:1")
@@ -144,7 +169,7 @@ def _viec_va_man():
 def _hop_nhat():
 	ma3, ma4 = "89000000000000005-89000000000000006", "89000000000000007-89000000000000008"
 	nk = lambda tien, gio: M.doc_hoat_dong({"event_type": "ad_account_billing_charge", "event_time": gio,
-		"extra_data": '{"currency": "VND", "new_value": %d}' % tien})
+		"extra_data": '{"currency": "VND", "new_value": %d}' % tien}, "act_890000000000001")
 	# Nhật ký (khoá tạm) tới trước, thư (ID thật) tới sau.
 	t1, moi = M._ghi_lan(nk(8912345, "2026-12-15T03:00:00+0000"), "act_890000000000001")
 	dung("tạo hồ sơ tạm", moi and M.la_ma_tam(frappe.db.get_value(M.DT, t1, "ma_gd")))
@@ -206,3 +231,25 @@ def _doc_bu():
 		la("lượt sau: tài khoản lỗi vẫn bù", goi[1], (tb, "2026-06-01"))
 	finally:
 		Q._cau_hinh, Q._ma, Q._phien_ban, M.doc_nhat_ky, frappe.db.commit, frappe.db.rollback, frappe.log_error = cu
+
+
+@ca("v890 Codex #850: hai tài khoản trừ cùng giờ cùng tiền, không có ID thật: hai hồ sơ, kể cả khi hồ sơ đầu đã nhận ID thật từ thư")
+def _hai_tai_khoan():
+	ma5 = "89000000000000009-89000000000000010"
+	gio = "2026-12-14T02:00:00+0000"
+	nk = lambda tk: M.doc_hoat_dong({"event_type": "ad_account_billing_charge", "event_time": gio,
+		"extra_data": '{"currency": "VND", "new_value": 6543210}'}, tk)
+	t1, _ = M._ghi_lan(nk("act_890000000000001"), "act_890000000000001")
+	_DA_TAO.append((M.DT, t1))
+	thu = _thu(ma5, "6.543.210 ₫")
+	thu["gui_goc"] = "Mon, 14 Dec 2026 02:05:00 +0000"
+	hoa_don_thu.xu_ly_thu(thu, "890007")
+	la("thư nhận vào hồ sơ tài khoản 1", _ten(ma5), t1)
+	t2, moi = M._ghi_lan(nk("act_890000000000013"), "act_890000000000013")
+	_DA_TAO.append((M.DT, t2))
+	dung("tài khoản 2 có hồ sơ riêng", moi and t2 != t1)
+	la("hồ sơ 2 đúng tài khoản", frappe.db.get_value(M.DT, t2, "tai_khoan_qc"), "act_890000000000013")
+	t1b, moi = M._ghi_lan(nk("act_890000000000001"), "act_890000000000001")
+	la("đọc lại tài khoản 1 về đúng hồ sơ đã nhận ID thật", (t1b, moi), (t1, False))
+	t2b, moi = M._ghi_lan(nk("act_890000000000013"), "act_890000000000013")
+	la("đọc lại tài khoản 2 về đúng hồ sơ của nó", (t2b, moi), (t2, False))

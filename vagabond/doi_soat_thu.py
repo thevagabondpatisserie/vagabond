@@ -368,7 +368,9 @@ def doc_thu(tho, vao_long=False):
 	return dict(nguoi_gui=(tu[0] if tu else "")[:140], dia_chi=dia[0] if len(dia) == 1 else "",
 		mien=mien_cua(dia[0]) if len(dia) == 1 else "", so_from=len(dia) if len(tu) <= 1 else len(tu),
 		tieu_de=" ".join(str(msg.get("Subject") or "").split())[:140], message_id=str(msg.get("Message-ID") or "")[:140],
-		gui_luc=gui, than=re.sub(r"<[^>]+>", " ", chu or "")[:5000], tep=tep, than_html=html or "")
+		gui_luc=gui, than=re.sub(r"<[^>]+>", " ", chu or "")[:5000], tep=tep, than_html=html or "",
+		# v890 Codex #850: trường Date nguyên văn (có múi giờ) cho nơi cần đổi ra giờ Việt Nam.
+		gui_goc=str(msg.get("Date") or "")[:80])
 
 
 TEN_TEP_THAN = "than-thu.html"

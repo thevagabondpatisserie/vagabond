@@ -122,7 +122,7 @@ def doc_so_chu(chu):
 	return float(re.sub(r"[.,]", "", so)), tt
 
 
-def doc_hoat_dong(it):
+def doc_hoat_dong(it, tk=""):
 	"""Một dòng /activities thành một lần trừ tiền, hoặc None nếu không phải sự
 	kiện trừ tiền. THUẦN.
 
@@ -156,7 +156,8 @@ def doc_hoat_dong(it):
 	luc = doc_luc(it.get("event_time"))
 	if not ma:
 		# Không có ID giao dịch: dùng giờ trừ và số tiền làm khoá tạm, đánh dấu để kế toán biết.
-		ma = "tam-%s-%s" % (re.sub(r"\D", "", luc or "")[:14], int(tien or 0))
+		# Codex #850: khoá tạm có số tài khoản, hai tài khoản trừ cùng giờ cùng tiền không lẫn nhau.
+		ma = "tam-%s-%s-%s" % (re.sub(r"\D", "", str(tk or "")) or "0", re.sub(r"\D", "", luc or "")[:14], int(tien or 0))
 	return {"ma_gd": ma, "luc_tru": luc, "so_tien": tien, "tien_te": tt, "nguon": NGUON_API,
 		"du_lieu_goc": json.dumps({"event_time": it.get("event_time"), "extra_data": ex}, ensure_ascii=False)[:4000]}
 
@@ -177,6 +178,21 @@ def doc_luc(chu):
 	if re.fullmatch(r"\d{9,11}", s):
 		return (datetime.fromtimestamp(int(s), timezone.utc).replace(tzinfo=None) + timedelta(hours=7)).strftime("%Y-%m-%d %H:%M:%S")
 	return ""
+
+
+def luc_thu_vn(date_goc, gui_luc=""):
+	"""Giờ gửi thư ra giờ Việt Nam. THUẦN. date_goc là trường Date nguyên văn
+	(có múi giờ). Không đọc được múi giờ thì không đoán: trả chuỗi rỗng (lần trừ
+	lấy giờ từ nhật ký Meta). Codex #850: không lưu giờ UTC như giờ Việt Nam."""
+	from email.utils import parsedate_to_datetime
+
+	try:
+		d = parsedate_to_datetime(str(date_goc or ""))
+	except (TypeError, ValueError, IndexError):
+		d = None
+	if d is None or d.tzinfo is None:
+		return ""
+	return (d.astimezone(timezone.utc).replace(tzinfo=None) + timedelta(hours=7)).strftime("%Y-%m-%d %H:%M:%S")
 
 
 def chu_tu_html(h):
@@ -497,7 +513,7 @@ def doc_nhat_ky(tk, ma, phien, tu, den):
 	for _ in range(TOI_DA_TRANG):
 		j = Q._goi(url, params, ma)
 		for it in j.get("data") or []:
-			x = doc_hoat_dong(it)
+			x = doc_hoat_dong(it, tk)
 			if x:
 				ra.append(x)
 		nxt = ((j.get("paging") or {}).get("next") or "")
@@ -568,8 +584,9 @@ def nhan_thu(d):
 	lan = doc_thu_bien_lai(d.get("tieu_de"), chu)
 	if not lan:
 		return False
-	if d.get("gui_luc"):
-		lan.setdefault("luc_tru", str(d["gui_luc"])[:19])
+	luc = luc_thu_vn(d.get("gui_goc"))
+	if luc:
+		lan.setdefault("luc_tru", luc)
 	ten, _moi = _ghi_lan(lan)
 	if not ten:
 		return False
