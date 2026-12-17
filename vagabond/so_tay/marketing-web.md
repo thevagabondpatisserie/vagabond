@@ -1449,3 +1449,30 @@ Cần công ty chuyển tiền trước rồi mới có hoá đơn (nạp ZBS, S
 |---|---|
 | Chọn nhà cung cấp | Bấm [[Chọn nhà cung cấp]]; chưa có thì nhờ Thu mua tạo mã |
 | Đã có hoá đơn VAT | Đổi loại sang Chi phí |
+
+
+## Hồ sơ từng lần Meta trừ tiền thẻ (thẻ Trừ thẻ)
+Từ khoá: Meta trừ thẻ, hồ sơ Meta, biên lai Meta, FACEBK, trừ thẻ, hoá đơn Meta, lập hồ sơ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing lập, Kế toán duyệt | Quảng cáo Meta, thẻ Trừ thẻ | [[Lập hồ sơ]], [[Đính biên lai]], [[Gửi duyệt]] |
+
+Mỗi lần Meta trừ tiền thẻ công ty là một dòng. Máy đọc nhật ký tài khoản quảng cáo mỗi giờ và thư biên lai Meta gửi về hộp hoadon@, nên Marketing không phải gõ số tiền, mã giao dịch.
+
+1. Mở Quảng cáo Meta, bấm thẻ [[Trừ thẻ]]. Chip [[Chưa lập]] là các lần chưa có hồ sơ.
+2. Bấm [[Lập hồ sơ]] ở dòng cần lập. Thư biên lai đã về thì biên lai tự đính.
+3. Chưa có biên lai: bấm [[Mở trên Meta]], tải PDF ở dòng giao dịch, rồi bấm [[Đính biên lai]].
+4. Ghi chú chiến dịch nếu cần, bấm [[Gửi duyệt]]. Nhiều lần một lúc thì bấm [[Lập hồ sơ cho cả N lần]] ở cuối màn.
+5. Kế toán trả lại thì dòng hiện chip Trả lại kèm lý do: bổ sung rồi bấm [[Gửi duyệt lại]].
+
+Hồ sơ không ghi sổ. Chi phí Meta vẫn vào sổ bằng bút toán tháng ở Đối soát chi phí Meta.
+
+Ghi chú đang gõ dở được máy tự lưu trên máy. Rời màn rồi mở lại hồ sơ thì máy hỏi có làm tiếp không; bấm Đính biên lai giữa chừng cũng không mất chữ.
+
+| Máy báo | Cách gỡ |
+|---|---|
+| Đọc chi phí Meta đang tắt | Quản trị bật ở Cài đặt, mục Chi phí quảng cáo Meta |
+| Chưa thấy trên sao kê thẻ | Chờ sao kê thẻ về; kế toán vẫn duyệt được |
+| Không thấy lần trừ tiền nào | Bấm [[Đọc lại từ Meta]]; kiểm Business Suite gửi thư biên lai về hoadon@ |
+

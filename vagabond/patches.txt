@@ -679,3 +679,4 @@ vagabond.patches.dong_bo_cau_truc #v892
 vagabond.patches.v889_bao_tri_bo_phan
 vagabond.patches.dong_bo_cau_truc #v893
 vagabond.patches.dong_bo_cau_truc #v894
+vagabond.patches.dong_bo_cau_truc #v895

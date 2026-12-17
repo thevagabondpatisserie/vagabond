@@ -1946,3 +1946,20 @@ Từ v680 (giám đốc chốt 21/11/2026).
 **Bạn cần làm**
 1. Không cần làm gì khi lập phiếu.
 2. Kế toán: tra phiếu tháng 12 theo mã mới; ngày trong mã là ngày lập phiếu, không phải ngày chứng từ.
+
+
+## Duyệt hồ sơ trừ tiền Meta
+Từ khoá: duyệt hồ sơ Meta, Meta trừ thẻ, biên lai Meta, trả lại hồ sơ Meta
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Việc cần làm, nhóm Duyệt hồ sơ trừ tiền Meta; hoặc Quảng cáo Meta, thẻ Trừ thẻ | [[Duyệt]], [[Trả lại]] |
+
+Marketing lập một hồ sơ cho mỗi lần Meta trừ tiền thẻ. Chỉ kế toán duyệt, không qua giám đốc.
+
+1. Mở hồ sơ từ Việc cần làm, hoặc chip [[Chờ duyệt]] ở thẻ Trừ thẻ.
+2. Bấm [[Xem biên lai]] để so số tiền, ID giao dịch. Dòng Sao kê thẻ cho biết đã khớp giao dịch FACEBK nào.
+3. Đúng thì bấm [[Duyệt]]. Thiếu hay sai thì bấm [[Trả lại]] và ghi lý do.
+
+Duyệt không tạo bút toán. Chi phí vào sổ ở màn Đối soát chi phí Meta như cũ.
+
