@@ -1,0 +1,267 @@
+"""v889 Vagabond Atelier Core (#825): ca TÍCH HỢP trên ERPNext thật.
+
+Dữ liệu GIẢ của ca: một mặt hàng thử, hai nhà cung cấp thử, Báo giá nhà cung cấp thử
+(đã gửi và nháp), bảng giá mua thử trong Cài đặt mua hàng RIÊNG (singles_rieng), ba
+tài khoản thử (hai Thu mua, một Kho). Cài đặt Atelier cũng là bản RIÊNG. Lịch cảnh báo
+chỉ chạy app của ca (truyền ds_app, luật #592). Mọi thứ lùi về điểm lưu của nen.py.
+
+Chứng minh theo tiêu chí #825:
+  - tạo hai app khác nhau (so giá, theo dõi một mặt hàng) bằng câu, không sửa mã;
+  - sửa bằng câu tiếp theo, lưu, mở lại;
+  - mất quyền, truy cập chéo, yêu cầu vượt phạm vi, thiếu phí;
+  - ngưỡng đúng 5% không báo, trên 5% báo, chạy lặp không báo lại;
+  - công tắc tắt, hạn mức lượt, Desk ghi tay bị chặn, bản ghi thật giữ nguyên.
+"""
+import frappe
+from frappe.utils import add_days, nowdate
+
+from vagabond.khung.kiem_that import nen
+from vagabond.khung.kiem_that.nen import ca, cong_ty, dung, la
+
+
+def _nguoi(email, vai):
+	if not frappe.db.exists("User", email):
+		u = frappe.get_doc({"doctype": "User", "email": email, "first_name": "Kiểm thử 889",
+			"send_welcome_email": 0, "user_type": "System User", "roles": [{"role": r} for r in vai]})
+		u.flags.ignore_permissions = True
+		u.insert(ignore_permissions=True)
+		nen._DA_TAO.append(("User", u.name))
+	return email
+
+
+def _uom(ten):
+	if not frappe.db.exists("UOM", ten):
+		d = frappe.get_doc({"doctype": "UOM", "uom_name": ten})
+		d.insert(ignore_permissions=True)
+		nen._DA_TAO.append(("UOM", d.name))
+	return ten
+
+
+def _nhom():
+	for t in ("Nguyên vật liệu", "All Item Groups"):
+		if frappe.db.exists("Item Group", t):
+			return t
+	return frappe.db.get_value("Item Group", {"is_group": 0}, "name")
+
+
+def _mon(duoi):
+	it = frappe.new_doc("Item")
+	it.item_code = "ATL889-" + duoi
+	it.item_name = "Bơ kiểm Atelier %s" % duoi
+	it.item_group = _nhom()
+	it.stock_uom = _uom("Gram")
+	it.is_stock_item = 1
+	it.is_purchase_item = 1
+	it.append("uoms", {"uom": _uom("Kg"), "conversion_factor": 1000})
+	it.append("uoms", {"uom": _uom("Thùng"), "conversion_factor": 10000})
+	it.flags.ignore_permissions = True
+	it.insert(ignore_permissions=True)
+	nen._DA_TAO.append(("Item", it.name))
+	return it.name
+
+
+def _ncc(duoi):
+	d = frappe.get_doc({"doctype": "Supplier", "supplier_name": "Nhà cung cấp kiểm 889 " + duoi,
+		"supplier_group": frappe.db.get_value("Supplier Group", {"is_group": 0}, "name")})
+	d.insert(ignore_permissions=True)
+	nen._DA_TAO.append(("Supplier", d.name))
+	return d.name
+
+
+def _tk_phi():
+	cty = cong_ty()
+	return (frappe.db.get_value("Account", {"company": cty, "is_group": 0, "account_type": "Chargeable"}, "name")
+		or frappe.db.get_value("Account", {"company": cty, "is_group": 0, "root_type": "Expense",
+			"account_type": ["not in", ["Stock", "Cost of Goods Sold", "Depreciation"]]}, "name"))
+
+
+def _bao_gia(ncc, ma, gia, uom="Kg", he_so=1000, phi=None, gui=True, han=None):
+	d = frappe.get_doc({"doctype": "Supplier Quotation", "supplier": ncc, "company": cong_ty(),
+		"transaction_date": nowdate(), "valid_till": han or add_days(nowdate(), 14), "ignore_pricing_rule": 1,
+		"items": [{"item_code": ma, "qty": 1, "uom": uom, "conversion_factor": he_so, "rate": gia,
+			"price_list_rate": gia}]})
+	if phi is not None:
+		d.append("taxes", {"charge_type": "Actual", "account_head": _tk_phi(), "description": "Phí giao kiểm 889",
+			"tax_amount": phi, "category": "Total", "add_deduct_tax": "Add"})
+	d.insert(ignore_permissions=True)
+	if gui:
+		d.submit()
+	nen._DA_TAO.append(("Supplier Quotation", d.name))
+	return d.name
+
+
+def _bang_gia(ma, gia_kho):
+	ten = "Bảng giá mua kiểm 889 " + frappe.generate_hash(length=8)
+	d = frappe.get_doc({"doctype": "Price List", "price_list_name": ten, "buying": 1, "selling": 0, "enabled": 1,
+		"currency": frappe.db.get_value("Company", cong_ty(), "default_currency") or "VND"})
+	d.insert(ignore_permissions=True)
+	nen._DA_TAO.append(("Price List", d.name))
+	frappe.db.set_single_value("Buying Settings", "buying_price_list", d.name)
+	p = frappe.get_doc({"doctype": "Item Price", "item_code": ma, "price_list": d.name, "uom": "Gram",
+		"price_list_rate": gia_kho, "buying": 1})
+	p.insert(ignore_permissions=True)
+	nen._DA_TAO.append(("Item Price", p.name))
+
+
+class _La(object):
+	"""Chạy dưới tài khoản khác rồi trả lại tài khoản cũ."""
+
+	def __init__(self, email):
+		self.email = email
+
+	def __enter__(self):
+		self.cu = frappe.session.user
+		frappe.set_user(self.email)
+
+	def __exit__(self, *a):
+		frappe.set_user(self.cu)
+
+
+def _loi(ham, *a, **k):
+	try:
+		ham(*a, **k)
+	except Exception as e:  # noqa: BLE001 - ca cần đọc đúng lớp lỗi
+		return e
+	return None
+
+
+@ca("v889 bench #825: Thu mua tạo app so giá bằng câu, sửa bằng câu tiếp theo, lưu, mở lại; app theo dõi giá là app thứ hai, không sửa mã; truy cập chéo, mất quyền, ngoài phạm vi bị chặn")
+def _luong_app():
+	from vagabond import atelier as at
+
+	that = frappe.db.count(at.DT_APP)
+	h = frappe.generate_hash(length=6)
+	ma = _mon(h)
+	ten_mon = frappe.db.get_value("Item", ma, "item_name")
+	a, b, c = _ncc("A" + h), _ncc("B" + h), _ncc("C" + h)
+	_bao_gia(a, ma, 370000, phi=480000)                              # 48 kg: 18.240.000
+	_bao_gia(b, ma, 3900000, uom="Thùng", he_so=10000, phi=0)       # 5 thùng: 19.500.000
+	_bao_gia(c, ma, 300000, gui=False)                                # nháp, chưa có phí giao
+	_bang_gia(ma, 400)                                                # giá đang mua 400 đ/gram
+	tm1 = _nguoi("kiem-889-tm1@example.invalid", ["Purchase User"])
+	tm2 = _nguoi("kiem-889-tm2@example.invalid", ["Purchase User"])
+	kho = _nguoi("kiem-889-kho@example.invalid", ["Stock User"])
+
+	with _La(tm1):
+		x = at.xem_truoc(cau="So giá %s cho 48 kg, tính cả phí giao. Báo tôi khi giá giảm hơn 5%%." % ten_mon)
+		la("không hỏi lại", x["hoi_lai"], [])
+		la("đọc đúng mặt hàng và loại", (x["cau_hinh"]["mat_hang"], x["cau_hinh"]["loai"]), (ma, "so_gia"))
+		kq = x["ket_qua"]
+		la("xếp hạng tới kho: A rồi B", [d["ten_ncc"] for d in kq["dong"]],
+			[frappe.db.get_value("Supplier", a, "supplier_name"), frappe.db.get_value("Supplier", b, "supplier_name")])
+		la("A 18.240.000, B 5 thùng 19.500.000", [(d["tong"], d["so_goi"]) for d in kq["dong"]], [(18240000.0, 48), (19500000.0, 5)])
+		la("báo giá nháp chưa có phí giao không xếp", [d["ly_do"] for d in kq["loai"]], ["Báo giá chưa có phí giao"])
+		la("mốc giá đang mua, chênh đúng 5%", (kq["moc"], kq["phan_tram"], kq["vuot"]), (19200000.0, 5.0, False))
+
+		y = at.xem_truoc(cau="Đổi thành 60 kg, chỉ lấy báo giá còn hạn", cau_hinh=frappe.as_json(x["cau_hinh"]))
+		la("sửa bằng lời: cho xem thay đổi", y["thay_doi"][:2],
+			["Số lượng: 48 Kg → 60 Kg", "Hạn báo giá: Gồm cả báo giá hết hạn, có ghi hết hạn → Chỉ báo giá còn hạn"])
+		la("60 kg: A 22.680.000, B 6 thùng 23.400.000", [d["tong"] for d in y["ket_qua"]["dong"]], [22680000.0, 23400000.0])
+		app1 = at.luu(cau_hinh=frappe.as_json(y["cau_hinh"]), cau_goc="Đổi thành 60 kg")
+		m = at.mo(app1["name"])
+		la("mở lại đúng cấu hình đã lưu", (m["cau_hinh"]["so_luong"], m["cau_hinh"]["chi_con_han"], m["ket_qua"]["tot_nhat"]["tong"]),
+			(60.0, True, 22680000.0))
+		gia_cu = m["cau_hinh"]
+
+		z = at.xem_truoc(cau="Theo dõi giá %s, báo khi giá giảm hơn 5%%" % ten_mon)
+		la("app thứ hai: theo dõi giá", (z["hoi_lai"], z["cau_hinh"]["loai"], z["cau_hinh"]["moc"]), ([], "theo_doi_gia", "gia_luc_luu"))
+		z["cau_hinh"]["moc_gia"] = 1
+		app2 = at.luu(cau_hinh=frappe.as_json(z["cau_hinh"]))
+		la("mốc lúc lưu do máy chủ chốt, bỏ số máy khách gửi", (app2["cau_hinh"]["moc_gia"], app2["cau_hinh"]["moc_don_vi"]), (370.0, "Gram"))
+		la("hai app trong danh sách của mình", sorted(r.name for r in at.cua_toi()["ds"]), sorted([app1["name"], app2["name"]]))
+		# v890: trang chủ đọc ô ghim AT: qua ghim.lay, kèm tên app của chính người này (người ca kiểm giả).
+		from vagabond import ghim as gh
+		gh.luu(frappe.as_json(["AT:" + app1["name"], "AT:ATL-KHONG-CO"]))
+		kq_ghim = gh.lay()
+		la("ghim.lay giữ khoá AT: đã ghim", kq_ghim["ghim"], ["AT:" + app1["name"], "AT:ATL-KHONG-CO"])
+		la("ghim.lay kèm tên đúng app của mình, bỏ app không có", sorted(kq_ghim["atelier"]), ["AT:" + app1["name"]])
+		gh.luu("[]")
+
+		r = at.xem_truoc(cau="So giá %s rồi đặt hàng luôn nhà rẻ nhất" % ten_mon)
+		dung("ngoài phạm vi bị từ chối, không có kết quả", bool(r.get("tu_choi")) and not r.get("ket_qua"))
+		sai = dict(gia_cu, sql="select name from tabUser")
+		dung("cấu hình máy khách có khoá lạ bị chặn khi lưu", isinstance(_loi(at.luu, cau_hinh=frappe.as_json(sai)), frappe.ValidationError))
+
+	with _La(tm2):
+		dung("người khác mở app: chặn quyền", isinstance(_loi(at.mo, app1["name"]), frappe.PermissionError))
+		dung("người khác sửa app: chặn quyền", isinstance(_loi(at.luu, cau_hinh=frappe.as_json(gia_cu), name=app1["name"]), frappe.PermissionError))
+		dung("người khác tắt app: chặn quyền", isinstance(_loi(at.tat, app1["name"]), frappe.PermissionError))
+		la("danh sách của người khác không có app này", [r.name for r in at.cua_toi()["ds"]], [])
+		la("ô ghim của người khác không có app này", at.o_ghim(["AT:" + app1["name"]]), {})
+	# Codex #848 P1: quản trị (System Manager) đọc qua Desk hay /api/resource cũng không thấy app, nhật ký của người khác.
+	qt = _nguoi("kiem-889-qt@example.invalid", ["System Manager"])
+	with _La(qt):
+		la("quản trị: danh sách app qua Desk không có app người khác", frappe.get_list(at.DT_APP, filters={"name": app1["name"]}, pluck="name"), [])
+		dung("quản trị: đọc từng app bị chặn", not frappe.has_permission(at.DT_APP, "read", doc=frappe.get_doc(at.DT_APP, app1["name"])))
+		la("quản trị: nhật ký của người khác không hiện", frappe.get_list(at.DT_NK, filters={"nguoi": tm1}, pluck="name"), [])
+		dung("quản trị: đọc từng dòng nhật ký bị chặn", not frappe.has_permission(at.DT_NK, "read",
+			doc=frappe.get_doc(at.DT_NK, frappe.db.get_value(at.DT_NK, {"nguoi": tm1}, "name"))))
+	with _La(kho):
+		dung("Kho không có quyền Thu mua: không tạo được", isinstance(_loi(at.xem_truoc, cau="So giá bơ cho 48 kg"), frappe.PermissionError))
+		la("Kho: không được tạo", at.cua_toi()["duoc_tao"], False)
+
+	u = frappe.get_doc("User", tm1)
+	u.remove_roles("Purchase User")
+	frappe.clear_cache(user=tm1)
+	with _La(tm1):
+		dung("mất quyền: mở app bị chặn", isinstance(_loi(at.mo, app1["name"]), frappe.PermissionError))
+		la("mất quyền: danh sách rỗng", at.cua_toi()["ds"], [])
+		la("mất quyền: ô ghim bị bỏ", at.o_ghim(["AT:" + app1["name"]]), {})
+	la("mất quyền: lịch cảnh báo không báo", at.chay_canh_bao(ds_app=[app1["name"], app2["name"]]), 0)
+	u = frappe.get_doc("User", tm1)
+	u.add_roles("Purchase User")
+	frappe.clear_cache(user=tm1)
+
+	loi = _loi(frappe.get_doc({"doctype": at.DT_APP, "ten": "Ghi tay", "loai": "so_gia", "cau_hinh": "{}"}).insert,
+		ignore_permissions=True)
+	dung("Desk ghi tay bị chặn", isinstance(loi, frappe.ValidationError) and "chỉ tạo và sửa trên app" in str(loi))
+	dung("nhật ký có từ chối truy cập chéo", frappe.db.exists(at.DT_NK, {"nguoi": tm2, "viec": "Từ chối"}))
+	la("app thật giữ nguyên", frappe.db.count(at.DT_APP, {"name": ["not in", [app1["name"], app2["name"]]]}), that)
+
+
+@ca("v889 bench #825: cảnh báo đúng 5% không báo, trên 5% báo đúng chủ app một lần, chạy lặp không báo lại; công tắc tắt và hạn mức lượt")
+def _canh_bao():
+	from vagabond import atelier as at
+
+	h = frappe.generate_hash(length=6)
+	ma = _mon(h)
+	ten_mon = frappe.db.get_value("Item", ma, "item_name")
+	a = _ncc("A" + h)
+	_bao_gia(a, ma, 380000, phi=0)        # 48 kg: 18.240.000, đúng 5% dưới mốc 19.200.000
+	_bang_gia(ma, 400)
+	tm1 = _nguoi("kiem-889-cb@example.invalid", ["Purchase User"])
+	with _La(tm1):
+		x = at.xem_truoc(cau="So giá %s cho 48 kg. Báo tôi khi giá giảm hơn 5%%." % ten_mon)
+		app = at.luu(cau_hinh=frappe.as_json(x["cau_hinh"]))["name"]
+	tb = lambda: frappe.db.count("Notification Log", {"for_user": tm1, "document_name": app})  # noqa: E731
+	la("đúng 5%: không báo", at.chay_canh_bao(ds_app=[app]), 0)
+	_bao_gia(a, ma, 379000, phi=0)        # 18.192.000: rẻ hơn 5,25%
+	la("trên 5%: báo một lần", at.chay_canh_bao(ds_app=[app]), 1)
+	la("thông báo tới đúng chủ app", tb(), 1)
+	dung("app ghi câu cảnh báo", "rẻ hơn" in (frappe.db.get_value(at.DT_APP, app, "canh_bao_chu") or ""))
+	la("chạy lặp, dữ liệu giữ nguyên: không báo lại", (at.chay_canh_bao(ds_app=[app]), tb()), (0, 1))
+	la("danh sách rỗng: không chạy app nào", at.chay_canh_bao(ds_app=[]), 0)
+
+	frappe.db.set_single_value(at.DT_CD, "tat", 1)
+	with _La(tm1):
+		dung("tắt Atelier: xem trước bị chặn", isinstance(_loi(at.xem_truoc, cau="So giá bơ cho 48 kg"), frappe.ValidationError))
+		dung("tắt Atelier: mở bị chặn", isinstance(_loi(at.mo, app), frappe.ValidationError))
+		la("tắt Atelier: ô ghim rỗng", at.o_ghim(["AT:" + app]), {})
+	_bao_gia(a, ma, 300000, phi=0)
+	la("tắt Atelier: lịch không báo", at.chay_canh_bao(ds_app=[app]), 0)
+	frappe.db.set_single_value(at.DT_CD, "tat", 0)
+
+	frappe.db.set_single_value(at.DT_CD, "toi_da_luot_ngay", 0)
+	with _La(tm1):
+		dung("hạn mức 0: chặn xem trước", "hết" in str(_loi(at.xem_truoc, cau="So giá bơ cho 48 kg") or ""))
+	frappe.db.set_single_value(at.DT_CD, "toi_da_luot_ngay", 100)
+	frappe.db.set_single_value(at.DT_CD, "toi_da_app", 1)
+	with _La(tm1):
+		x = at.xem_truoc(cau="Theo dõi giá %s" % ten_mon)
+		dung("đủ số app: chặn tạo thêm", "tối đa" in str(_loi(at.luu, cau_hinh=frappe.as_json(x["cau_hinh"])) or ""))
+		at.tat(app)
+		la("tắt app: không còn trong danh sách", [r.name for r in at.cua_toi()["ds"]], [])
+	la("app đã tắt: lịch không chạy", at.chay_canh_bao(ds_app=[app]), 0)
+
+
+nen.cai_dat_rieng_cho_tep(__name__, "Buying Settings", "Vagabond Atelier Cai Dat")

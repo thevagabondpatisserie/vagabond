@@ -1464,7 +1464,11 @@ def _v7_logo_khach():
 		mock.patch.object(_fr.db, "get_value", lambda dt, ten, f=None, **k: _fr._dict(name=ten, customer_name="Lá Me",
 			image="/files/la-me.png") if dt == "Customer" else None),
 		mock.patch.object(bs, "gia_cua_khach", lambda k, n=None: {}), mock.patch.object(bs, "_lich_su_gia", lambda k: []),
-		mock.patch.object(bs, "_anh_xa_si", lambda: {})]
+		mock.patch.object(bs, "_anh_xa_si", lambda: {}),
+		# v890: bảng giá sỉ có ca riêng ở thu_gia_si_890; ở đây coi như site chưa có bảng nào.
+		mock.patch("vagabond.gia_si.bang_quan_moi", lambda: None), mock.patch("vagabond.gia_si.bac_cua_khach", lambda k: None),
+		mock.patch("vagabond.gia_si.ds_bang_chon", lambda: []), mock.patch("vagabond.gia_si.hd_cua_khach", lambda k, gioi_han=30: []),
+		mock.patch("vagabond.gia_si.bang_muc_san", lambda: None)]
 	with _gan(ps):
 		kq = bs.ds_don()
 		la("logo theo đơn", [r["logo"] for r in kq["rows"]], ["/files/la-me.png", "", "/files/la-me.png", ""])

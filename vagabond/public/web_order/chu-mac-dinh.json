@@ -10358,6 +10358,17 @@
     "mac_dinh": "Chúng tôi đã nhận đăng ký. Sales sẽ nhắn Zalo để trao đổi mẫu bánh và lịch phù hợp.",
     "nhieu_dong": true
   },
+  "bsi890_xong_gia": {
+    "ten": "Bánh sỉ: Câu sau khi quán nhận bảng giá qua Zalo",
+    "nhom": "banh_si",
+    "mac_dinh": "Đã gửi bảng giá vào Zalo số {sdt}. Quý khách mở tin nhắn để xem và tải bảng giá.",
+    "nhieu_dong": true
+  },
+  "bsi890_muc": {
+    "ten": "Bánh sỉ: Mức giá theo số cái dưới tên món",
+    "nhom": "banh_si",
+    "mac_dinh": "Từ {so} cái {gia}"
+  },
   "dat_banh_pt_quay": {
     "ten": "Trả tại cửa hàng",
     "nhom": "dat_banh",
@@ -10458,6 +10469,116 @@
     "ten": "Trang thành viên: câu trên ô đăng nhập khi khách vào từ lời mời Club",
     "nhom": "thanh_vien",
     "mac_dinh": "Đăng nhập để thêm ngày sinh và nhận quà sinh nhật theo hạng thành viên.",
+    "nhieu_dong": true
+  },
+  "bgs890_td_trang": {
+    "ten": "Bảng giá sỉ: Tiêu đề thẻ trình duyệt",
+    "nhom": "banh_si",
+    "mac_dinh": "Bảng giá sỉ · The Vagabond Pâtisserie"
+  },
+  "bgs890_gui_rieng": {
+    "ten": "Bảng giá sỉ: Dòng gửi riêng quán ({ten} là tên quán)",
+    "nhom": "banh_si",
+    "mac_dinh": "Gửi riêng {ten}"
+  },
+  "bgs890_nhan": {
+    "ten": "Bảng giá sỉ: Nhãn nhỏ trên tiêu đề",
+    "nhom": "banh_si",
+    "mac_dinh": "Khách sỉ"
+  },
+  "bgs890_tieu_de": {
+    "ten": "Bảng giá sỉ: Tiêu đề trang",
+    "nhom": "banh_si",
+    "mac_dinh": "Bảng giá sỉ"
+  },
+  "bgs890_tieu_de_phu": {
+    "ten": "Bảng giá sỉ: Dòng dưới tiêu đề",
+    "nhom": "banh_si",
+    "mac_dinh": "Giá mỗi cái (đồng), đã gồm VAT"
+  },
+  "bgs890_ap_tu": {
+    "ten": "Bảng giá sỉ: Ngày áp dụng ({ngay} là ngày)",
+    "nhom": "banh_si",
+    "mac_dinh": "Áp dụng từ {ngay}"
+  },
+  "bgs890_sai_link": {
+    "ten": "Bảng giá sỉ: Câu khi link không đúng",
+    "nhom": "banh_si",
+    "mac_dinh": "Link bảng giá không đúng hoặc bảng giá đang được cập nhật.",
+    "nhieu_dong": true
+  },
+  "bgs890_sai_link_mo_ta": {
+    "ten": "Bảng giá sỉ: Hướng dẫn khi link không đúng",
+    "nhom": "banh_si",
+    "mac_dinh": "Quý khách đăng ký lại ở trang Khách sỉ, hoặc nhắn Zalo The Vagabond để Sales gửi bảng giá.",
+    "nhieu_dong": true
+  },
+  "bgs890_nut_trang_si": {
+    "ten": "Bảng giá sỉ: Nút mở trang Khách sỉ",
+    "nhom": "banh_si",
+    "mac_dinh": "Mở trang Khách sỉ"
+  },
+  "bgs890_nut_zalo": {
+    "ten": "Bảng giá sỉ: Nút nhắn Sales ({zalo} là chữ nút Zalo)",
+    "nhom": "banh_si",
+    "mac_dinh": "Nhắn {zalo} cho Sales"
+  },
+  "bgs890_cot_mon": {
+    "ten": "Bảng giá sỉ: Tên cột món",
+    "nhom": "banh_si",
+    "mac_dinh": "Món"
+  },
+  "bgs890_cot_gia": {
+    "ten": "Bảng giá sỉ: Tên cột giá của bảng một giá",
+    "nhom": "banh_si",
+    "mac_dinh": "Giá"
+  },
+  "bgs890_cot_duoi": {
+    "ten": "Bảng giá sỉ: Cột mức 1 ({so} là ngưỡng mức 2)",
+    "nhom": "banh_si",
+    "mac_dinh": "Dưới {so}"
+  },
+  "bgs890_cot_khoang": {
+    "ten": "Bảng giá sỉ: Cột mức 2 ({tu}, {den} là khoảng số cái)",
+    "nhom": "banh_si",
+    "mac_dinh": "{tu} - {den}"
+  },
+  "bgs890_cot_tu": {
+    "ten": "Bảng giá sỉ: Cột mức 3 ({so} là ngưỡng mức 3)",
+    "nhom": "banh_si",
+    "mac_dinh": "Từ {so}"
+  },
+  "bgs890_ghi_chu_muc": {
+    "ten": "Bảng giá sỉ: Ghi chú giá theo số cái",
+    "nhom": "banh_si",
+    "mac_dinh": "Giá theo số cái của từng món trong một đơn.",
+    "nhieu_dong": true
+  },
+  "bgs890_ghi_chu": {
+    "ten": "Bảng giá sỉ: Ghi chú đặt và giao",
+    "nhom": "banh_si",
+    "mac_dinh": "Đặt trước 3 ngày, giao tận quán trong TP HCM. Quán ký hợp đồng lấy đều sẽ có giá riêng.",
+    "nhieu_dong": true
+  },
+  "bgs890_nut_thu": {
+    "ten": "Bảng giá sỉ: Nút đăng ký thử bánh",
+    "nhom": "banh_si",
+    "mac_dinh": "Đăng ký thử bánh"
+  },
+  "bgs890_nut_pdf": {
+    "ten": "Bảng giá sỉ: Nút tải bảng giá PDF",
+    "nhom": "banh_si",
+    "mac_dinh": "Tải bảng giá PDF"
+  },
+  "bgs890_logo_alt": {
+    "ten": "Bảng giá sỉ: Chữ thay logo",
+    "nhom": "banh_si",
+    "mac_dinh": "The Vagabond Pâtisserie"
+  },
+  "bgs890_chan": {
+    "ten": "Bảng giá sỉ: Chân trang",
+    "nhom": "banh_si",
+    "mac_dinh": "The Vagabond Pâtisserie · Bảng giá gửi riêng quán đăng ký trên trang Khách sỉ.",
     "nhieu_dong": true
   }
 }

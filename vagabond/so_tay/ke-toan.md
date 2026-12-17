@@ -1793,7 +1793,7 @@ Từ khoá: tệp zip, zip UNC, tệp quá nặng, quá 12 MB, không đính đ�
 |---|---|---|
 | Kế toán | Hồ sơ thanh toán > [[Lô chi MB: kiểm, xuất tệp, gửi UNC]] > bấm một lô | [[Đính UNC cả lô]] |
 
-BIZ MBBank tải UNC của cả lô thành một tệp zip, mỗi lệnh một tờ. Ô UNC cả lô nhận thẳng tệp zip này, tới 30 MB, không cần giải nén.
+BIZ MBBank tải UNC của cả lô thành một tệp zip, mỗi lệnh một tờ. Ô UNC cả lô nhận thẳng tệp zip này, tới 30 MB, không cần giải nén: máy tự giải nén ngay trên trình duyệt rồi gửi từng tờ, nên zip nặng hơn giới hạn tải lên của máy chủ vẫn đính được.
 
 **Các bước**
 1. Trên BIZ MBBank tải tệp zip UNC của lô về máy, giữ nguyên tệp.
@@ -1803,6 +1803,8 @@ BIZ MBBank tải UNC của cả lô thành một tệp zip, mỗi lệnh một t
 
 **Lưu ý**
 - Tệp PDF hay ảnh vẫn giới hạn 12 MB. Zip quá 30 MB thì tải UNC của lô thành nhiều phần.
+- Nút [[Tải kết quả từ MB]] cũng giải nén zip UNC trên trình duyệt như vậy.
+- Trình duyệt quá cũ không giải nén được zip thì máy báo cập nhật trình duyệt.
 - Zip không có tờ UNC nào của MB (đã giải nén rồi nén lại, ảnh chụp) thì máy từ chối.
 - Tờ UNC khác số tham chiếu lô thì máy từ chối cả tệp, không đính tờ nào.
 - Đính lại zip không đính trùng tờ đã có.
@@ -1944,3 +1946,20 @@ Từ v680 (giám đốc chốt 21/11/2026).
 **Bạn cần làm**
 1. Không cần làm gì khi lập phiếu.
 2. Kế toán: tra phiếu tháng 12 theo mã mới; ngày trong mã là ngày lập phiếu, không phải ngày chứng từ.
+
+
+## Duyệt hồ sơ trừ tiền Meta
+Từ khoá: duyệt hồ sơ Meta, Meta trừ thẻ, biên lai Meta, trả lại hồ sơ Meta
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Việc cần làm, nhóm Duyệt hồ sơ trừ tiền Meta; hoặc Quảng cáo Meta, thẻ Trừ thẻ | [[Duyệt]], [[Trả lại]] |
+
+Marketing lập một hồ sơ cho mỗi lần Meta trừ tiền thẻ. Chỉ kế toán duyệt, không qua giám đốc.
+
+1. Mở hồ sơ từ Việc cần làm, hoặc chip [[Chờ duyệt]] ở thẻ Trừ thẻ.
+2. Bấm [[Xem biên lai]] để so số tiền, ID giao dịch. Dòng Sao kê thẻ cho biết đã khớp giao dịch FACEBK nào.
+3. Đúng thì bấm [[Duyệt]]. Thiếu hay sai thì bấm [[Trả lại]] và ghi lý do.
+
+Duyệt không tạo bút toán. Chi phí vào sổ ở màn Đối soát chi phí Meta như cũ.
+

@@ -99,6 +99,8 @@ LOAI_PHIEU = (
 	("de_xuat_ct", "Đề xuất công thức", "📝"),
 	# v732 (anh Việt 07/12): đề xuất món mới, mọi tài khoản gửi, Kế toán duyệt là máy cấp mã.
 	("de_xuat_mon", "Món mới chờ mã", "🆕"),
+	# v890 (anh Việt 17/12): giá hợp đồng sỉ thấp hơn bảng mức sàn chờ Kế toán duyệt (gia_si.viec).
+	("gia_hd_si", "Giá hợp đồng sỉ chờ duyệt", "🤝"),
 	# v666 (anh Việt 17/11): bài đăng gửi giám đốc duyệt; bài giám đốc trả lại cho Marketing.
 	("bai_dang", "Bài đăng mạng xã hội", "📣"),
 	# v699 (nhân sự đợt 1a, #632): onboard nhân viên mới (onboard.viec).
@@ -113,6 +115,11 @@ LOAI_PHIEU = (
 	# v838 (anh Việt chọn hướng B 16/12/2026): máy đang hỏng, quá hạn, sắp tới hạn vệ sinh
 	# (bao_tri.viec). Chỉ có dòng khi việc "bao_tri_thiet_bi" ở Cài đặt tự động hoá đang bật.
 	("bao_tri", "Bảo trì máy", "🧊"),
+	# v889 (anh Việt 17/12/2026): tài sản giao cho mình chờ bấm nhận; Kế toán, giám đốc thấy lần trả
+	# thiếu món chưa xử lý (tai_san_ban_giao.viec, tự lọc theo người).
+	("tai_san", "Tài sản bàn giao", "📷"),
+	# v890: từng lần Meta trừ tiền thẻ: Marketing lập hồ sơ, kế toán duyệt (meta_tru_the.viec).
+	("meta_tru_the", "Hồ sơ trừ tiền Meta", "🧾"),
 )
 
 # ====================================================== CHẾ ĐỘ GIÁM ĐỐC
@@ -150,12 +157,12 @@ VIEC_DICH_DANH = ("goi_y",)
 # v701: loại việc tự lọc theo đúng người đang đăng nhập (hồ sơ của chính mình, hồ sơ
 # mình là người duyệt), không theo ma trận vai. Ai cũng "thấy được" loại này; hàm gom
 # chỉ trả đúng dòng của người đó.
-VIEC_THEO_NGUOI = ("ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon")
+VIEC_THEO_NGUOI = ("ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "tai_san")
 
 # v701: hai loại nhân sự không cần cổng bán hàng. Tài khoản Phòng Nhân sự (người ngoài
 # công ty) và người mới chưa có gói chức vụ không mang vai bán hàng, trước đây bị cổng
 # chặn hoặc chỉ thấy việc giao đích danh nên không thấy việc onboard, hồ sơ của mình.
-VIEC_KHONG_CAN_BAN_HANG = ("onboard", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "bao_tri")
+VIEC_KHONG_CAN_BAN_HANG = ("onboard", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "bao_tri", "tai_san", "meta_tru_the")
 # v732: de_xuat_mon cũng tự lọc theo người (de_xuat_mon.viec): Kế toán thấy đề xuất chờ
 # tạo mã, người đề xuất thấy phiếu của mình bị trả lại. Mọi tài khoản gửi đề xuất được
 # (anh Việt 07/12/2026), nên người không mang vai bán hàng cũng phải thấy phiếu bị trả.
@@ -224,6 +231,8 @@ MA_TRAN = {
 	"hoa_don_thu": VAI_THU_MUA | VAI_KE_TOAN,
 	# v656: Khải (quản lý công thức) và bếp trưởng lên mã; người lập thấy phiếu bị trả lại.
 	"de_xuat_ct": {"Manufacturing Manager", "Manufacturing User", "Bếp phó", "Quầy Bar", "VGB - Quản lý công thức"} | VAI_GIAM_DOC,
+	# v890: Kế toán duyệt giá hợp đồng sỉ thấp hơn mức sàn; giám đốc không duyệt (anh Việt 17/12/2026).
+	"gia_hd_si": set(VAI_KE_TOAN),
 	# v666: giám đốc thấy bài chờ mình duyệt; Marketing thấy bài giám đốc trả lại (bai_dang.viec).
 	"bai_dang": VAI_MKT | VAI_GIAM_DOC | {"Giám đốc", "AP Giám đốc"},
 	# v699: Kế toán, giám đốc duyệt và gửi; Phòng Nhân sự duyệt; quản lý tuyển dụng
@@ -232,6 +241,8 @@ MA_TRAN = {
 	# v838: Kho vệ sinh, gọi thợ; quản lý cửa hàng, quản lý bếp đôn đốc máy ở chỗ mình.
 	# Hai vai giám đốc không thấy (chế độ giám đốc): quá lâu thì tin Zalo bậc 2 lên Ban giám đốc.
 	"bao_tri": VAI_KHO | VAI_QUAN_LY | {"Manufacturing Manager"} | VAI_GIAM_DOC,
+	# v890: Marketing lập, kế toán duyệt (anh Việt 16/12/2026: không cần giám đốc).
+	"meta_tru_the": VAI_MKT | {"AP Kiểm soát (FIN)", "Accounts Manager", "System Manager"},
 }
 
 
@@ -867,6 +878,12 @@ def _viec_de_xuat_mon(nguoi, vai):
 	return de_xuat_mon.viec(set(vai), nguoi)
 
 
+def _viec_gia_hd_si(vai):
+	"""v890: giá hợp đồng sỉ chờ Kế toán duyệt (gia_si.viec)."""
+	from vagabond import gia_si
+	return gia_si.viec(set(vai))
+
+
 def _viec_onboard(vai):
 	"""v699: phiếu onboard đúng bước của người xem (onboard.viec)."""
 	from vagabond import onboard
@@ -891,10 +908,32 @@ def _viec_yeu_cau_ns(nguoi, vai):
 	return yeu_cau_ns.viec(nguoi, set(vai))
 
 
+def _viec_meta_tru_the(vai):
+	"""v890: lần Meta trừ tiền chưa lập hồ sơ, hồ sơ bị trả lại, hồ sơ chờ kế toán duyệt."""
+	from vagabond import meta_tru_the
+	return meta_tru_the.viec(set(vai))
+
+
 def _viec_bao_tri(vai):
 	"""v838: máy đang hỏng, quá hạn, sắp tới hạn vệ sinh (bao_tri.viec)."""
 	from vagabond import bao_tri
 	return bao_tri.viec(set(vai))
+
+
+def _viec_tai_san(nguoi, vai):
+	"""v889: tài sản chờ mình bấm nhận; lần trả thiếu món chờ Kế toán, giám đốc (tai_san_ban_giao.viec)."""
+	from vagabond import tai_san_ban_giao
+	return tai_san_ban_giao.viec(nguoi, set(vai))
+
+
+def _co_viec_tai_san(nguoi, vai):
+	"""v889: người không mang vai bán hàng (Marketing nhận máy ảnh) vẫn vào Việc cần làm để bấm nhận."""
+	try:
+		from vagabond import tai_san_ban_giao as ts
+		return bool(frappe.db.exists(ts.DT, {"nguoi_nhan": nguoi, "trang_thai": ts.CHO})) or ts.la_kt_gd(set(vai))
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "viec_can_lam: co viec tai san")
+		return False
 
 
 def _co_viec_nhan_su(nguoi, vai):
@@ -981,7 +1020,7 @@ def danh_sach(loai="", trang_thai=""):
 	chi_viec_giao = False
 	if not (QUYEN_BAN_HANG & set(vai)):
 		# v838: người giữ kho không mang vai bán hàng vẫn vào được để thấy việc bảo trì máy.
-		if not (_viec_goi_y(nguoi) or _co_viec_nhan_su(nguoi, vai) or thay_duoc("bao_tri", vai)):
+		if not (_viec_goi_y(nguoi) or _co_viec_nhan_su(nguoi, vai) or thay_duoc("bao_tri", vai) or _co_viec_tai_san(nguoi, vai) or thay_duoc("meta_tru_the", vai)):
 			_kiem_quyen()
 		chi_viec_giao = True
 	kho = _kho_cua(nguoi)
@@ -1013,12 +1052,15 @@ def danh_sach(loai="", trang_thai=""):
 		("hoa_don_thu", lambda: _viec_hoa_don_thu(vai)),
 		("de_xuat_ct", lambda: _viec_de_xuat_ct(vai)),
 		("de_xuat_mon", lambda: _viec_de_xuat_mon(nguoi, vai)),
+		("gia_hd_si", lambda: _viec_gia_hd_si(vai)),
 		("bai_dang", lambda: _viec_bai_dang(vai)),
 		("onboard", lambda: _viec_onboard(vai)),
 		("ho_so_nv", lambda: _viec_ho_so_nv(nguoi, vai)),
 		("thu_viec", lambda: _viec_thu_viec(nguoi, vai)),
 		("yeu_cau_ns", lambda: _viec_yeu_cau_ns(nguoi, vai)),
 		("bao_tri", lambda: _viec_bao_tri(vai)),
+		("tai_san", lambda: _viec_tai_san(nguoi, vai)),
+		("meta_tru_the", lambda: _viec_meta_tru_the(vai)),
 	]
 
 	if chi_viec_giao:

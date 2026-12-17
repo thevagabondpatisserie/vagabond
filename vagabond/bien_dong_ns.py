@@ -429,6 +429,7 @@ def _dong(r, vai, nguoi, hn):
 		cu = {k: v for k, v in cu.items() if k not in O_LUONG}
 		moi = {k: v for k, v in moi.items() if k not in O_LUONG}
 	return {"ma": r.name, "loai": r.loai, "tt": r.trang_thai, "mau": MAU.get(r.trang_thai, "x"), "ho_ten": r.ho_ten,
+		"nhan_vien": r.nhan_vien or "",
 		"bo_phan": r.bo_phan or "", "ten_bo_phan": r.ten_bo_phan or "", "chi_nhanh": r.chi_nhanh or "", "ngay": str(r.ngay_hieu_luc or "")[:10],
 		"ngay_bao": str(r.ngay_bao or "")[:10], "ly_do": r.ly_do or "", "noi_dung": noi_dung(cu, moi) if r.loai == DOI else "",
 		"bao_truoc": chu_bt, "nguoi_de_xuat": _ten_nguoi(r.nguoi_de_xuat), "luc": str(r.luc_de_xuat or r.creation or "")[:16],
@@ -451,6 +452,14 @@ def ds(tu=None, den=None):
 	nguoi = frappe.session.user
 	dong = [_dong(r, vai, nguoi, hn) for r in frappe.get_all(DT, filters=loc, fields=F, order_by="ngay_hieu_luc desc, creation desc",
 		limit_page_length=0) if _trong(pv, r.bo_phan)]
+	# v889 (ảnh duyệt bàn giao 2/4): phiếu nghỉ việc chưa xong hiện tài sản người đó còn giữ, để Kho thu
+	# về trước ngày làm cuối. Không giữ lương, giấy tờ để ép trả.
+	nghi = [x for x in dong if x["loai"] == NGHI and x["tt"] in (CHO, DUYET)]
+	if nghi:
+		from vagabond import tai_san_ban_giao
+		con = tai_san_ban_giao.con_giu_theo_nv([x["nhan_vien"] for x in nghi])
+		for x in nghi:
+			x["tai_san"] = con.get(x["nhan_vien"]) or []
 	from vagabond import onboard as ob_m
 	kt = _cc().la_ke_toan_gd(vai)
 	return {"dong": dong, "ke_toan": 1 if kt else 0, "hom_nay": str(hn), "luong": 1 if _thay_luong(vai) else 0,

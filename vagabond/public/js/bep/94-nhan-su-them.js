@@ -808,7 +808,8 @@ function bdVe() {
         return '<div role="button" tabindex="0" data-phim="1" data-bdmo="' + h(r.ma) + '" style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:64px;padding:10px 0;cursor:pointer;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' +
           '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + h(r.ho_ten) + ' · ' + h(r.loai) + '</div>' +
           '<div style="font-size:13px;color:var(--ui-text-2,#475467);overflow-wrap:anywhere">' + h(phu) + '</div>' +
-          (r.ap_ghi ? '<div style="font-size:13px;color:' + (r.tt === 'Đã duyệt' ? '#b42318' : '#067647') + ';margin-top:2px">' + h(r.ap_ghi) + '</div>' : '') + '</div>' + ccChip(r.tt, r.mau) + '</div>';
+          (r.ap_ghi ? '<div style="font-size:13px;color:' + (r.tt === 'Đã duyệt' ? '#b42318' : '#067647') + ';margin-top:2px">' + h(r.ap_ghi) + '</div>' : '') +
+          ((r.tai_san || []).length ? '<div data-bdts="1" style="font-size:13px;color:#b54708;margin-top:2px;overflow-wrap:anywhere">' + h(bdTaiSanCau(r.tai_san)) + '</div>' : '') + '</div>' + ccChip(r.tt, r.mau) + '</div>';
       }).join('') + '</div>');
   var k = frame('Biến động nhân sự', html + '<div style="height:20px"></div>', kq.ghi === 0 ? {} : { footer: '<button type="button" class="btn" data-bdmoi="1" style="min-height:48px">+ Đề xuất mới</button>' });
   var o = k.querySelector('#bd_tim');
@@ -833,6 +834,12 @@ async function bdBam(e) {
     }, true);
   }
 }
+/* v889: câu tài sản còn giữ trên dòng phiếu nghỉ việc. THUẦN. Không giữ lương, giấy tờ để ép trả. */
+function bdTaiSanCau(ds) {
+  var ten = (ds || []).map(function (x) { return x.ten_may; });
+  if (!ten.length) return '';
+  return 'Còn giữ ' + ten.length + ' tài sản: ' + ten.slice(0, 3).join(', ') + (ten.length > 3 ? ' và ' + (ten.length - 3) + ' món khác' : '') + '. Kho thu về trước ngày làm cuối.';
+}
 function bdMo(r) {
   var viec = [];
   if (+r.duyet_duoc) {
@@ -844,8 +851,13 @@ function bdMo(r) {
     r.noi_dung, r.ly_do ? 'Lý do: ' + r.ly_do : '', r.bao_truoc ? r.bao_truoc[0] : '', 'Đề xuất: ' + r.nguoi_de_xuat + ' lúc ' + r.luc,
     r.nguoi_duyet ? 'Duyệt: ' + r.nguoi_duyet : '', r.ly_do_tu_choi ? 'Từ chối: ' + r.ly_do_tu_choi : '', r.ap_ghi].filter(Boolean);
   viec.unshift({ value: '', label: r.ho_ten + ' · ' + r.tt, phu: chiTiet.join(' · '), icon: '📄' });
+  /* v889: tài sản còn giữ hoặc chờ nhận: bấm mở chi tiết máy để Kho bấm Thu về Kho. */
+  (r.tai_san || []).forEach(function (x) {
+    viec.push({ value: 'ts:' + x.may, label: x.ten_may, phu: (x.tt === 'Chờ nhận' ? 'Chưa bấm nhận' : 'Đang giữ') + ': Kho thu về trước ngày làm cuối', icon: '📷' });
+  });
   sheet(r.loai + ' · ' + r.ho_ten, viec, '', async function (it) {
     if (!it.value) return;
+    if (it.value.indexOf('ts:') === 0) return tbiMo(it.value.slice(3));
     var ly = '';
     if (it.value === 'tu_choi') { ly = await hoiChu('Từ chối phiếu', 'Lý do từ chối', '', {}); if (ly == null) return; if (!String(ly).trim()) { toast('Ghi lý do từ chối.', 3000); return; } }
     else if (!await hoiCo(it.value === 'duyet' ? 'Duyệt phiếu ' + r.loai.toLowerCase() + ' của ' + r.ho_ten + '?' : 'Huỷ phiếu này?',

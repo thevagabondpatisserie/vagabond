@@ -139,7 +139,7 @@ def _doi_chung_si():
 	for m in ("bh_si_don_moi", "bh_si_da_tt", "bep_si_don"):
 		dung("không nhận " + m, not kz.chon_nhom(nhom, "viec", "kho", m))
 	la("xem trước tin thêm", tin_gop.them_khi_tich_ca_loai("bh_si_dang_ky", kz.GOP, kz.TIN_GOP),
-		{"v5_bh": ["bh_si_don_moi", "bh_si_da_tt"]})
+		{"v5_bh": ["bh_si_don_moi", "bh_si_da_tt", "bh_si_gia_hd", "bh_si_hd_het_han"]})
 	la("đã tích cả loại thì không còn gì thêm", tin_gop.them_khi_tich_ca_loai("v5_bh", kz.GOP, kz.TIN_GOP), {})
 	la("tích đủ nguồn thì không còn gì thêm", tin_gop.them_khi_tich_ca_loai(V1_DU, kz.GOP, kz.TIN_GOP), {})
 	js = _node("var t=V.tachTinNhan(['bh_si_dang_ky']);process.stdout.write(JSON.stringify([t,"
@@ -147,9 +147,11 @@ def _doi_chung_si():
 		"V.chuMotPhan('v5_bh',t.motPhan.v5_bh)]))")
 	la("JS: loại sỉ ở trạng thái một phần, chưa tích", js[0], {"dang": [], "motPhan": {"v5_bh": ["bh_si_dang_ky"]}})
 	la("JS: không nhận đơn sỉ mới", js[1], False)
-	ten = {m: kz.TIN[m][1] for m in ("bh_si_dang_ky", "bh_si_don_moi", "bh_si_da_tt")}
+	# v890: v5_bh thêm hai tin giá hợp đồng sỉ.
+	ten = {m: kz.TIN[m][1] for m in ("bh_si_dang_ky", "bh_si_don_moi", "bh_si_da_tt", "bh_si_gia_hd", "bh_si_hd_het_han")}
 	la("JS: dòng giải thích nêu tin đang nhận và đúng các loại tin sẽ nhận thêm", js[2],
-		"Đang nhận một phần: %s. Tích thì nhận thêm: %s; %s." % (ten["bh_si_dang_ky"], ten["bh_si_don_moi"], ten["bh_si_da_tt"]))
+		"Đang nhận một phần: %s. Tích thì nhận thêm: %s; %s; %s; %s." % (ten["bh_si_dang_ky"], ten["bh_si_don_moi"],
+			ten["bh_si_da_tt"], ten["bh_si_gia_hd"], ten["bh_si_hd_het_han"]))
 
 
 @ca("v817 kiem_bo_loc nhận mã gom và mã nguồn cũ, vẫn chặn mã lạ")

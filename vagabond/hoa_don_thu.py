@@ -617,6 +617,12 @@ def xu_ly_thu(d, uid):
 	v654: thư đã đọc (cùng mã thư, quét lại) hay thư gửi lại cùng hoá đơn thì
 	chỉ bổ sung tệp còn thiếu vào dòng đã có, không tạo dòng hay tệp trùng."""
 	frappe = _frappe()
+	# v890: thư biên lai Meta trừ tiền thẻ thành hồ sơ trừ tiền Meta (meta_tru_the.py), không
+	# thành dòng Hoá đơn thư trên Việc cần làm của Thu mua.
+	from vagabond import meta_tru_the
+
+	if meta_tru_the.nhan_thu(d):
+		return 0
 	xml, pdf = phan_loai_tep(d.get("tep"))
 	hds = [(t, b, doc_xml(b)) for t, b in xml]
 	hds = [x for x in hds if x[2]]
