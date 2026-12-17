@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v893
+- Vagabond Atelier: tạo app so giá nhà cung cấp bằng một câu
+- Vagabond Atelier: mở lại, sửa, ghim và tắt app
+- Vagabond Atelier: số trên app lấy từ đâu, vì sao báo giá không xếp hạng
+
 ## v892
 - Báo máy hỏng ngay trong Kiểm kê
 - Thêm máy bằng ảnh tem, lọc theo nhóm máy, các bước vệ sinh
