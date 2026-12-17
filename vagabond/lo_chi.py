@@ -1983,6 +1983,21 @@ def _chu_pdf(b):
 		return ""
 
 
+def _byte_tep(f):
+	"""Byte gốc của tệp đã tải lên. Đọc thẳng tệp trên đĩa ở chế độ nhị phân;
+	File.get_content của Frappe có bản trả chuỗi đã giải mã cho tệp không phải
+	ảnh, mã hoá ngược làm hỏng zip (bench 17/12/2026: zip UNC MB bị báo "không
+	phải PDF hay zip"). Tệp không nằm trên đĩa thì mới dùng get_content."""
+	try:
+		with open(f.get_full_path(), "rb") as fh:
+			return fh.read()
+	except Exception:
+		b = f.get_content()
+		if isinstance(b, str):
+			b = b.encode("utf-8", "surrogateescape")
+		return b or b""
+
+
 def _pdf_trong(ten, b):
 	"""Các PDF của một tệp tải lên: chính nó, hoặc các PDF trong tệp zip MB
 	(BIZ MBBank tải UNC cả lô thành một zip, mỗi lệnh một tờ). Giới hạn số tệp
@@ -2064,10 +2079,7 @@ def nap_ket_qua_mb(ma, tep=None):
 		f = frappe.get_doc("File", ten)
 		if f.owner != frappe.session.user or (f.attached_to_doctype and (f.attached_to_doctype, f.attached_to_name) != (DT, lo.name)):
 			frappe.throw("Tệp %s không phải tệp bạn vừa tải lên cho lô. Chọn tệp rồi tải lại." % (f.file_name or ten))
-		b = f.get_content()
-		if isinstance(b, str):
-			b = b.encode("latin-1", "ignore")
-		pdfs += _pdf_trong(f.file_name or ten, b or b"")
+		pdfs += _pdf_trong(f.file_name or ten, _byte_tep(f))
 		frappe.db.set_value("File", f.name, {"attached_to_doctype": DT, "attached_to_name": lo.name, "is_private": 1}, update_modified=False)
 	bang, uncs, la = None, [], 0
 	for ten, b in pdfs:
