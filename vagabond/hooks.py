@@ -1420,3 +1420,6 @@ scheduler_events.setdefault("daily", []).append("vagabond.tro_ly_hoc.gom_cau_sua
 scheduler_events.setdefault("cron", {}).setdefault("27 * * * *", []).append("vagabond.grab_lai.quet")
 # #793 Sức khoẻ hệ thống (Hôm nay của giám đốc): máy kiểm nền mỗi 15 phút, lệch phút 7 để không chồng các lịch */15.
 scheduler_events.setdefault("cron", {}).setdefault("7,22,37,52 * * * *", []).append("vagabond.suc_khoe.quet")
+
+# v890: từng lần Meta trừ tiền thẻ (nhật ký tài khoản quảng cáo) thành dòng chờ Marketing lập hồ sơ.
+scheduler_events.setdefault("hourly", []).append("vagabond.meta_tru_the.dong_bo_tu_dong")

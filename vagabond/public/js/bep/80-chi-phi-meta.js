@@ -40,6 +40,7 @@ function qcmKhoang(k) {
 }
 
 async function scrQcMeta() {
+  if (QCM.tab === 'the') return qmtScr();
   if (QCM.tab !== 'ngay') return qcmScrMoi();
   var tieuDe = 'Quảng cáo Meta';
   frame(tieuDe, qcmTabs() + '<div class="emp"><div class="e1">⏳</div><div>Đang đọc chi phí quảng cáo...</div></div>').onclick = qcmBamTab;
@@ -113,10 +114,11 @@ function qcgTr(v) { return (Math.round((+v || 0) / 100000) / 10).toLocaleString(
 function qcgK(v) { return Math.round((+v || 0) / 1000).toLocaleString('vi-VN') + 'k'; }
 function qcmTabs() {
   var gy = QCM.soGy == null ? 'Gợi ý' : 'Gợi ý ' + QCM.soGy;
-  return '<div style="display:grid;grid-template-columns:1fr 1.3fr 1.3fr 1fr;gap:4px;padding:4px;border-radius:999px;background:rgba(18,22,25,.06);margin:0 0 10px">' +
-    [['ngay', 'Ngày'], ['cd', 'Chiến dịch'], ['gio', 'Khung giờ'], ['gy', gy]].map(function (x) {
+  /* v890: thêm thẻ Trừ thẻ (từng lần Meta trừ tiền thẻ, Marketing lập hồ sơ, kế toán duyệt). */
+  return '<div style="display:grid;grid-template-columns:.85fr 1.3fr 1.2fr 1fr 1fr;gap:3px;padding:4px;border-radius:999px;background:rgba(18,22,25,.06);margin:0 0 10px">' +
+    [['ngay', 'Ngày'], ['cd', 'Chiến dịch'], ['gio', 'Khung giờ'], ['gy', gy], ['the', 'Trừ thẻ']].map(function (x) {
       var on = QCM.tab === x[0];
-      return '<button type="button" data-qcmtab="' + x[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '" style="min-height:44px;border:0;border-radius:999px;font:inherit;font-size:14px;font-weight:' + (on ? 800 : 600) +
+      return '<button type="button" data-qcmtab="' + x[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '" style="min-height:44px;border:0;border-radius:999px;font:inherit;font-size:13px;font-weight:' + (on ? 800 : 600) +
         ';background:' + (on ? '#fff' : 'transparent') + ';color:' + (on ? '#121619' : '#475467') + (on ? ';box-shadow:0 1px 4px rgba(18,22,25,.12)' : '') + ';padding:0 4px;white-space:nowrap">' + h(x[1]) + '</button>';
     }).join('') + '</div>';
 }
@@ -669,4 +671,176 @@ function glVe() {
     if ((t = e.target.closest('[data-glqthu]'))) { return glQcTai().then(function (ok) { if (ok) glVe(); }); }
   });
   if (GLQ.mo) glQcTra();
+}
+
+/* v890 Thẻ Trừ thẻ: từng lần Meta trừ tiền thẻ công ty (anh Việt và chị Dung 16/12/2026).
+   Máy đọc nhật ký tài khoản quảng cáo mỗi giờ và thư biên lai Meta ở hộp hoadon@. Marketing bấm
+   Lập hồ sơ (đính biên lai nếu thư chưa có), kế toán Duyệt hoặc Trả lại. Hồ sơ không ghi sổ:
+   chi phí vào sổ bằng bút toán tháng ở Đối soát chi phí Meta. Máy chủ chốt mọi số (meta_tru_the.py). */
+var QMT_P = 'vagabond.meta_tru_the.';
+var QMT = { tt: '', khoang: 'thang', luot: 0 };
+var QMT_TT = { 'Chưa lập': ['#fef3f2', '#b42318'], 'Chờ duyệt': ['#fffaeb', '#b54708'], 'Đã duyệt': ['#ecfdf3', '#067647'], 'Trả lại': ['#fef3f2', '#b42318'] };
+function qmtKhoang(k) {
+  var hn = new Date();
+  if (k === 'thang_truoc') return [qcmIso(new Date(hn.getFullYear(), hn.getMonth() - 1, 1)), qcmIso(new Date(hn.getFullYear(), hn.getMonth(), 0))];
+  if (k === '3thang') return [qcmIso(new Date(hn.getFullYear(), hn.getMonth() - 2, 1)), qcmIso(hn)];
+  return [qcmIso(new Date(hn.getFullYear(), hn.getMonth(), 1)), qcmIso(hn)];
+}
+function qmtTien(r) { return (r.tien_te && r.tien_te !== 'VND') ? Number(r.so_tien || 0).toLocaleString('vi-VN', { minimumFractionDigits: 2 }) + ' ' + h(r.tien_te) : money(r.so_tien) + ' đ'; }
+function qmtGio(s) { return s ? s.slice(8, 10) + '/' + s.slice(5, 7) : ''; }
+async function qmtScr() {
+  var tieuDe = 'Quảng cáo Meta', conMan = vgbManNay(qmtScr);
+  frame(tieuDe, qcmTabs() + '<div class="emp"><div class="e1">⏳</div><div>Đang đọc các lần Meta trừ tiền...</div></div>').onclick = qcmBamTab;
+  var kh = qmtKhoang(QMT.khoang), d, b;
+  try { d = await api(QMT_P + 'danh_sach', { tu: kh[0], den: kh[1], trang_thai: QMT.tt }); }
+  catch (e) {
+    if (!conMan()) return;
+    b = frame(tieuDe, qcmTabs() + '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e) || 'Không đọc được.') + '</div><button class="btn gh" id="qcmLai" style="margin-top:12px;min-height:48px">Thử lại</button></div>');
+    b.onclick = qcmBamTab;
+    return;
+  }
+  if (!conMan()) return;
+  var dem = d.dem || {}, rows = d.rows || [];
+  var chuaLap = rows.filter(function (r) { return r.trang_thai === 'Chưa lập'; });
+  var html = qcmTabs() + '<div class="card" style="padding:12px 14px"><div style="display:flex;gap:8px;text-align:center">' +
+    '<div style="flex:1;min-width:0"><div style="font-size:13px;color:#667085">Meta trừ thẻ</div><div style="font-size:16px;font-weight:800">' + money(d.tong) + ' đ</div></div>' +
+    '<div style="flex:1;min-width:0"><div style="font-size:13px;color:#667085">Chưa có hồ sơ</div><div style="font-size:16px;font-weight:800;color:' + (dem['Chưa lập'] ? '#b42318' : '#067647') + '">' + (dem['Chưa lập'] || 0) + ' lần</div></div></div>' +
+    '<div style="font-size:13px;color:#667085;text-align:center;margin-top:6px">' + ngayNgan(d.tu) + ' tới ' + ngayNgan(d.den) + '. Máy đọc từng lần Meta trừ tiền mỗi giờ và thư biên lai ở hộp hoadon@. Hồ sơ không ghi sổ: chi phí vào sổ ở Đối soát chi phí Meta.</div></div>' +
+    (d.doc_luc ? '' : '<div style="background:#f2f4f7;color:#475467;border-radius:12px;padding:9px 12px;font-size:13.5px;margin:0 0 8px">Đọc chi phí Meta đang tắt nên máy chỉ nhận lần trừ tiền từ thư biên lai. Quản trị bật ở Cài đặt, mục Chi phí quảng cáo Meta.</div>') +
+    cp2HangChip([['', 'Tất cả'], ['Chưa lập', 'Chưa lập'], ['Chờ duyệt', 'Chờ duyệt'], ['Trả lại', 'Trả lại'], ['Đã duyệt', 'Đã duyệt']].map(function (x) {
+      return cp2Chip('data-qmttt', x[0], x[1], QMT.tt === x[0], dem[x[0]] || 0);
+    }).join('')) +
+    cp2HangChip([['thang', 'Tháng này'], ['thang_truoc', 'Tháng trước'], ['3thang', '3 tháng']].map(function (x) {
+      return cp2Chip('data-qmtkh', x[0], x[1], QMT.khoang === x[0]);
+    }).join(''));
+  if (rows.length) {
+    html += '<div class="card" style="padding:4px 12px">' + rows.map(function (r) {
+      var lap = d.duoc_lap && (r.trang_thai === 'Chưa lập' || r.trang_thai === 'Trả lại');
+      return '<div style="display:flex;gap:10px;align-items:center;min-height:64px;border-bottom:1px solid #f2f4f7;padding:8px 0">' +
+        '<button type="button" data-qmtmo="' + h(r.name) + '" style="flex:1;min-width:0;display:flex;gap:10px;align-items:center;border:0;background:none;font:inherit;text-align:left;padding:0;min-height:48px">' +
+        '<span style="flex:0 0 48px;font-size:15px;font-weight:800;line-height:1.2">' + h(qmtGio(r.luc_tru)) + '<br><span style="font-size:13px;font-weight:600;color:#667085">' + h((r.luc_tru || '').slice(11, 16)) + '</span></span>' +
+        '<span style="flex:1;min-width:0"><span style="display:block;font-size:14.5px;font-weight:700">' + qmtTien(r) + '</span>' +
+        '<span style="display:block;font-size:13px;color:#667085;line-height:1.4">' + (r.the ? 'Thẻ ' + h(r.the) + ' · ' : '') + (r.co_bien_lai ? 'Có biên lai' : 'Chưa có biên lai') + '<br>' + h(r.the_khop) + '</span></span></button>' +
+        '<span style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">' + qcmChipMau(QMT_TT, r.trang_thai) +
+        (lap ? '<button type="button" data-qmtmo="' + h(r.name) + '" style="min-height:44px;border:0;border-radius:999px;background:#121619;color:#fff;font:inherit;font-size:13px;font-weight:700;padding:0 14px">Lập hồ sơ</button>' : '') +
+        '</span></div>';
+    }).join('') + '</div>';
+  } else if (QMT.tt) {
+    html += '<div class="emp"><div class="e1">🔎</div><div>Không có lần trừ tiền nào ở trạng thái này.</div><button class="btn gh" data-qmttt="" style="margin-top:12px;min-height:48px">Xem tất cả</button></div>';
+  } else {
+    html += '<div class="emp"><div class="e1">📭</div><div>Khoảng ngày này chưa thấy lần Meta trừ tiền nào. Máy đọc mỗi giờ; thư biên lai Meta cần gửi về hộp hoadon@ (Business Suite, Cài đặt thông báo).</div></div>';
+  }
+  var nut = '';
+  if (d.duoc_lap && chuaLap.length > 1) nut = '<button class="btn gh" id="qmtCa" style="margin:0;min-height:48px;flex:1">Lập hồ sơ cho cả ' + chuaLap.length + ' lần</button>';
+  nut += '<button class="btn gh" id="qmtDoc" style="margin:0;min-height:48px;flex:1">Đọc lại từ Meta</button>';
+  b = frame(tieuDe, html, { footer: '<div style="display:flex;gap:8px">' + nut + '</div>' });
+  var ca = document.getElementById('qmtCa');
+  if (ca) ca.onclick = async function () {
+    if (!await xacNhan('Gửi kế toán duyệt hồ sơ của ' + chuaLap.length + ' lần Meta trừ tiền?\n\nLần nào chưa có biên lai thì kế toán sẽ thấy ghi Chưa có biên lai.', 'Lập hồ sơ', 'Gửi duyệt')) return;
+    ca.disabled = true;
+    try { var k = await api(QMT_P + 'lap_ca_loat', { ten_ds: JSON.stringify(chuaLap.map(function (r) { return r.name; })) }); toast('Đã gửi ' + k.so + ' hồ sơ cho kế toán.'); return qmtScr(); }
+    catch (e) { ca.disabled = false; toast(errMsg(e)); }
+  };
+  var dl = document.getElementById('qmtDoc');
+  if (dl) dl.onclick = async function () { dl.disabled = true; try { var k = await api(QMT_P + 'doc_lai', {}); toast(k.loi_nhan); return qmtScr(); } catch (e) { toast(errMsg(e)); } dl.disabled = false; };
+  b.onclick = function (ev) {
+    var n;
+    if ((n = ev.target.closest('[data-qcmtab]'))) { QCM.tab = n.getAttribute('data-qcmtab'); return scrQcMeta(); }
+    if ((n = ev.target.closest('[data-qmttt]'))) { QMT.tt = n.getAttribute('data-qmttt'); return qmtScr(); }
+    if ((n = ev.target.closest('[data-qmtkh]'))) { QMT.khoang = n.getAttribute('data-qmtkh'); return qmtScr(); }
+    if ((n = ev.target.closest('[data-qmtmo]'))) return go(function () { return qmtHoSo(n.getAttribute('data-qmtmo')); });
+  };
+}
+async function qmtUpTep(f) {
+  function ban() {
+    var fd = new FormData();
+    fd.append('file', f, f.name);
+    fd.append('is_private', '1');
+    fd.append('folder', 'Home');
+    return fetch('/api/method/upload_file', { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { 'X-Frappe-CSRF-Token': csrfTok() }, body: fd });
+  }
+  var r = await ban();
+  if (r.status === 400 || r.status === 403) { if (await refreshCsrf()) r = await ban(); }
+  var j = {};
+  try { j = await r.json(); } catch (e) { }
+  if (!r.ok || !j.message || !j.message.name) throw new Error('Máy chủ không nhận tệp (mã ' + r.status + ').');
+  return j.message.name;
+}
+async function qmtHoSo(ten) {
+  var tieuDe = 'Hồ sơ trừ tiền Meta', conMan = vgbManNay(qmtHoSo), d, b;
+  frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang mở hồ sơ...</div></div>');
+  try { d = await api(QMT_P + 'xem', { ten: ten }); }
+  catch (e) {
+    if (!conMan()) return;
+    b = frame(tieuDe, '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e) || 'Không mở được hồ sơ.') + '</div><button class="btn gh" id="qmtLai" style="margin-top:12px;min-height:48px">Thử lại</button></div>');
+    document.getElementById('qmtLai').onclick = function () { qmtHoSo(ten); };
+    return;
+  }
+  if (!conMan()) return;
+  function dong(k, v) { return '<div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #f2f4f7;font-size:14px"><span style="flex:0 0 118px;color:#667085">' + k + '</span><span style="flex:1;min-width:0;font-weight:600;word-break:break-word">' + v + '</span></div>'; }
+  var sua = d.duoc_lap;
+  var html = '<div style="display:flex;justify-content:space-between;align-items:center;margin:0 2px 8px"><b style="font-size:15px">' + h(d.name) + '</b>' + qcmChipMau(QMT_TT, d.trang_thai) + '</div>' +
+    (d.trang_thai === 'Trả lại' && d.ly_do_tra ? '<div style="background:#fef3f2;color:#b42318;border-radius:12px;padding:9px 12px;font-size:13.5px;margin:0 0 8px">Kế toán trả lại: ' + h(d.ly_do_tra) + '</div>' : '') +
+    (d.canh_bao ? '<div style="background:#fffaeb;color:#b54708;border-radius:12px;padding:9px 12px;font-size:13.5px;margin:0 0 8px">' + h(d.canh_bao) + '</div>' : '') +
+    '<div class="card" style="padding:6px 14px">' +
+    dong('Meta trừ lúc', h((d.luc_tru || '').slice(11, 16) + ' ' + ngayNgan((d.luc_tru || '').slice(0, 10)))) +
+    dong('Số tiền', qmtTien(d)) +
+    dong('Thẻ', d.the ? 'Thẻ ' + h(d.the) : 'Chưa rõ') +
+    dong('ID giao dịch', h(d.ma_gd)) +
+    (d.tham_chieu ? dong('Số tham chiếu', h(d.tham_chieu)) : '') +
+    dong('Sao kê thẻ', h(d.the_khop) + (d.tien_the ? ', ' + money(d.tien_the) + ' đ' : '')) +
+    dong('Ghi sổ', 'Vào bút toán tháng ở Đối soát chi phí Meta') +
+    dong('Máy đọc từ', h(d.nguon || 'Chưa rõ')) +
+    (d.nguoi_lap ? dong('Người lập', h(d.nguoi_lap) + (d.luc_lap ? ' · ' + h(d.luc_lap.slice(11, 16) + ' ' + ngayNgan(d.luc_lap.slice(0, 10))) : '')) : '') +
+    (d.nguoi_duyet ? dong('Kế toán', h(d.nguoi_duyet) + (d.luc_duyet ? ' · ' + h(d.luc_duyet.slice(11, 16) + ' ' + ngayNgan(d.luc_duyet.slice(0, 10))) : '')) : '') +
+    '</div>' +
+    '<div class="sec">Biên lai của Meta</div><div class="card" style="padding:10px 12px">' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+    (d.bien_lai ? '<a href="' + h(d.bien_lai) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;min-height:44px;border:1.5px solid #a7f3d0;background:#ecfdf5;border-radius:12px;padding:0 12px;font-size:13.5px;color:#067647;font-weight:700;text-decoration:none">📄 Xem biên lai</a>'
+      : '<span style="display:flex;align-items:center;min-height:44px;font-size:13.5px;color:#b42318;font-weight:700">Chưa có biên lai</span>') +
+    '<a href="' + h(d.link_meta) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;min-height:44px;border:1.5px solid #e5e7eb;background:#fff;border-radius:12px;padding:0 12px;font-size:13.5px;color:#121619;font-weight:700;text-decoration:none">Mở trên Meta</a>' +
+    (sua || d.duoc_duyet ? '<button type="button" id="qmtTep" style="min-height:44px;border:1.5px solid #e5e7eb;background:#fff;border-radius:12px;padding:0 12px;font:inherit;font-size:13.5px;font-weight:700">' + (d.bien_lai ? 'Đổi biên lai' : 'Đính biên lai') + '</button>' : '') +
+    '</div><div style="font-size:13px;color:#475467;margin-top:6px;line-height:1.45">Thư biên lai Meta về hộp hoadon@ thì máy tự đính. Chưa có thư thì bấm Mở trên Meta, tải PDF ở dòng giao dịch rồi bấm Đính biên lai.</div></div>' +
+    '<div class="sec">Ghi chú</div>' +
+    (sua ? '<textarea id="qmtGc" rows="2" placeholder="Ví dụ: chiến dịch Noel, Bûche" style="width:100%;box-sizing:border-box;min-height:56px;border:1px solid #d0d5dd;border-radius:12px;padding:10px 12px;font:inherit;font-size:14px">' + h(d.ghi_chu) + '</textarea>'
+      : '<div class="card" style="padding:11px 12px;font-size:14px;color:#374151">' + (d.ghi_chu ? h(d.ghi_chu) : 'Không có ghi chú') + '</div>');
+  var nut = '';
+  if (sua) nut = '<button class="btn" id="qmtGui" style="width:100%;min-height:50px;margin:0">' + (d.trang_thai === 'Trả lại' ? 'Gửi duyệt lại' : 'Gửi duyệt') + '</button>';
+  else if (d.duoc_duyet) nut = '<div style="display:flex;gap:8px"><button class="btn gh" id="qmtTra" style="flex:1;min-height:50px;margin:0">Trả lại</button><button class="btn" id="qmtDuyet" style="flex:2;min-height:50px;margin:0">Duyệt</button></div>';
+  b = frame(tieuDe, html, nut ? { footer: nut } : undefined);
+  var tep = document.getElementById('qmtTep');
+  if (tep) tep.onclick = function () {
+    var inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'application/pdf,image/*'; inp.style.display = 'none';
+    inp.onchange = async function () {
+      var f = inp.files && inp.files[0]; inp.remove(); if (!f) return;
+      tep.disabled = true;
+      try { var ma = await qmtUpTep(f); await api(QMT_P + 'gan_bien_lai', { ten: ten, tep: ma }); toast('Đã đính biên lai.'); return qmtHoSo(ten); }
+      catch (e) { tep.disabled = false; toast(errMsg(e)); }
+    };
+    document.body.appendChild(inp); inp.click();
+  };
+  var gui = document.getElementById('qmtGui');
+  if (gui) gui.onclick = async function () {
+    gui.disabled = true;
+    var gc = document.getElementById('qmtGc');
+    try { await api(QMT_P + 'lap_ho_so', { ten: ten, ghi_chu: gc ? gc.value : '' }); toast('Đã gửi kế toán duyệt.'); return qmtHoSo(ten); }
+    catch (e) { gui.disabled = false; toast(errMsg(e)); }
+  };
+  var du = document.getElementById('qmtDuyet');
+  if (du) du.onclick = async function () {
+    if (!d.bien_lai && !await xacNhan('Hồ sơ này chưa có biên lai. Vẫn duyệt?', 'Duyệt hồ sơ', 'Duyệt')) return;
+    du.disabled = true;
+    try { await api(QMT_P + 'duyet', { ten: ten }); toast('Đã duyệt.'); return qmtHoSo(ten); }
+    catch (e) { du.disabled = false; toast(errMsg(e)); }
+  };
+  var tr = document.getElementById('qmtTra');
+  if (tr) tr.onclick = async function () {
+    var ly = await hoiNhap('Lý do trả lại (Marketing sẽ thấy)', '', 'Trả lại hồ sơ');
+    if (ly == null) return;
+    if (!String(ly).trim()) return toast('Ghi lý do trả lại.');
+    tr.disabled = true;
+    try { await api(QMT_P + 'tra_lai', { ten: ten, ly_do: ly }); toast('Đã trả lại cho Marketing.'); return qmtHoSo(ten); }
+    catch (e) { tr.disabled = false; toast(errMsg(e)); }
+  };
 }

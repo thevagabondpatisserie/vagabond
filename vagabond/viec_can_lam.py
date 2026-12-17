@@ -113,6 +113,8 @@ LOAI_PHIEU = (
 	# v838 (anh Việt chọn hướng B 16/12/2026): máy đang hỏng, quá hạn, sắp tới hạn vệ sinh
 	# (bao_tri.viec). Chỉ có dòng khi việc "bao_tri_thiet_bi" ở Cài đặt tự động hoá đang bật.
 	("bao_tri", "Bảo trì máy", "🧊"),
+	# v890: từng lần Meta trừ tiền thẻ: Marketing lập hồ sơ, kế toán duyệt (meta_tru_the.viec).
+	("meta_tru_the", "Hồ sơ trừ tiền Meta", "🧾"),
 )
 
 # ====================================================== CHẾ ĐỘ GIÁM ĐỐC
@@ -155,7 +157,7 @@ VIEC_THEO_NGUOI = ("ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon")
 # v701: hai loại nhân sự không cần cổng bán hàng. Tài khoản Phòng Nhân sự (người ngoài
 # công ty) và người mới chưa có gói chức vụ không mang vai bán hàng, trước đây bị cổng
 # chặn hoặc chỉ thấy việc giao đích danh nên không thấy việc onboard, hồ sơ của mình.
-VIEC_KHONG_CAN_BAN_HANG = ("onboard", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "bao_tri")
+VIEC_KHONG_CAN_BAN_HANG = ("onboard", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "bao_tri", "meta_tru_the")
 # v732: de_xuat_mon cũng tự lọc theo người (de_xuat_mon.viec): Kế toán thấy đề xuất chờ
 # tạo mã, người đề xuất thấy phiếu của mình bị trả lại. Mọi tài khoản gửi đề xuất được
 # (anh Việt 07/12/2026), nên người không mang vai bán hàng cũng phải thấy phiếu bị trả.
@@ -232,6 +234,8 @@ MA_TRAN = {
 	# v838: Kho vệ sinh, gọi thợ; quản lý cửa hàng, quản lý bếp đôn đốc máy ở chỗ mình.
 	# Hai vai giám đốc không thấy (chế độ giám đốc): quá lâu thì tin Zalo bậc 2 lên Ban giám đốc.
 	"bao_tri": VAI_KHO | VAI_QUAN_LY | {"Manufacturing Manager"} | VAI_GIAM_DOC,
+	# v890: Marketing lập, kế toán duyệt (anh Việt 16/12/2026: không cần giám đốc).
+	"meta_tru_the": VAI_MKT | {"AP Kiểm soát (FIN)", "Accounts Manager", "System Manager"},
 }
 
 
@@ -891,6 +895,12 @@ def _viec_yeu_cau_ns(nguoi, vai):
 	return yeu_cau_ns.viec(nguoi, set(vai))
 
 
+def _viec_meta_tru_the(vai):
+	"""v890: lần Meta trừ tiền chưa lập hồ sơ, hồ sơ bị trả lại, hồ sơ chờ kế toán duyệt."""
+	from vagabond import meta_tru_the
+	return meta_tru_the.viec(set(vai))
+
+
 def _viec_bao_tri(vai):
 	"""v838: máy đang hỏng, quá hạn, sắp tới hạn vệ sinh (bao_tri.viec)."""
 	from vagabond import bao_tri
@@ -981,7 +991,7 @@ def danh_sach(loai="", trang_thai=""):
 	chi_viec_giao = False
 	if not (QUYEN_BAN_HANG & set(vai)):
 		# v838: người giữ kho không mang vai bán hàng vẫn vào được để thấy việc bảo trì máy.
-		if not (_viec_goi_y(nguoi) or _co_viec_nhan_su(nguoi, vai) or thay_duoc("bao_tri", vai)):
+		if not (_viec_goi_y(nguoi) or _co_viec_nhan_su(nguoi, vai) or thay_duoc("bao_tri", vai) or thay_duoc("meta_tru_the", vai)):
 			_kiem_quyen()
 		chi_viec_giao = True
 	kho = _kho_cua(nguoi)
@@ -1019,6 +1029,7 @@ def danh_sach(loai="", trang_thai=""):
 		("thu_viec", lambda: _viec_thu_viec(nguoi, vai)),
 		("yeu_cau_ns", lambda: _viec_yeu_cau_ns(nguoi, vai)),
 		("bao_tri", lambda: _viec_bao_tri(vai)),
+		("meta_tru_the", lambda: _viec_meta_tru_the(vai)),
 	]
 
 	if chi_viec_giao:
