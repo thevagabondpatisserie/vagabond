@@ -780,7 +780,7 @@ Một chương trình học chung cho mọi nhân viên, không chia theo bộ p
 **Các bước**
 1. Mở Chấm công, bấm thẻ [[Pâtisserie University]] dưới Góc tĩnh.
 2. Bấm [[Chơi lượt hôm nay]]: mỗi lượt 3 câu. Chạm một đáp án, đáp án đúng và lời giải hiện ngay.
-3. Bấm [[Câu tiếp theo]], câu cuối bấm [[Xong lượt]]. Mở lại trong ngày thì vẫn là 3 câu đó.
+3. Bấm [[Câu tiếp theo]], câu cuối bấm [[Xong lượt]]. Mở lại trong ngày thì vẫn là 3 câu đó. Trả lời hết rồi thì nút đổi thành [[Xem lại lượt hôm nay]], xem lại từng câu kèm lời giải.
 
 **Lưu ý**
 - Chưa có bài thi lên bậc, chưa có thưởng. Hiện ai cũng học bộ Dễ.

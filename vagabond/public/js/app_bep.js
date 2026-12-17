@@ -96406,14 +96406,37 @@ async function bdTaoBam(e) {
  * Chương trình học CHUNG cho mọi nhân viên: ba bộ Dễ, Vừa, Khó ứng với ba bậc Học việc, Vững nghề, Kèm người mới.
  * Mỗi ca 3 câu, trả lời xong hiện ngay đáp án và lời giải. Chuỗi ngày không phạt, không xếp hạng.
  * CHƯA có bài thi lên bậc, CHƯA có thưởng; kho câu hỏi anh Việt duyệt rồi nhập sau (Desk, Data Import), kho trống thì màn báo đang soạn.
- * Máy chủ: vagabond/dao_tao.py. Tranh nét sáp xanh cobalt và nâu ở images/pu/. Logo Vagabond nhỏ ở chân mọi màn
- * (và góc tranh) để ảnh chụp màn hình vẫn nhận ra là của tiệm. Màn Gõ mõ không có cú. */
+ * Máy chủ: vagabond/dao_tao.py. Tranh nét sáp xanh cobalt và nâu ở images/pu/ (chữ số, tiêu đề ngắn cũng là tranh, kèm alt).
+ * Logo Vagabond nhỏ ở góc trên mọi màn để ảnh chụp màn hình vẫn nhận ra là của tiệm. Màn Gõ mõ không có cú. */
 var PU_XANH = '#0A35F5', PU_NAU = '#6B3A1C', PU_GIAY = '#FAF7F0';
 var PU_BO = { de: 'Dễ', vua: 'Vừa', kho: 'Khó' };
 var PU_BAC = { de: 'Học việc', vua: 'Vững nghề', kho: 'Kèm người mới' };
-function puAnh(t) { return '/assets/vagabond/images/pu/' + t + '.webp'; }
-function puLogo(kich) {
-  return '<img src="/assets/vagabond/images/logo-vagabond-vuong.jpg" alt="The Vagabond Pâtisserie" style="width:' + kich + 'px;height:' + kich + 'px;border-radius:6px;opacity:.85;display:block">';
+function puAnh(t) { return '/assets/vagabond/images/pu/' + t + '.webp?v=' + APPVER; }
+/* Logo chữ nền trong suốt. sang: đặt trên nền đậm thì giữ trắng, trên giấy thì đổi sang đen. */
+function puLogo(rong, sang) {
+  return '<img src="/assets/vagabond/web_order/logo-trang.png" alt="The Vagabond Pâtisserie" style="width:' + rong + 'px;height:auto;display:block;flex:none;opacity:' + (sang ? '.92' : '.72;filter:brightness(0)') + '">';
+}
+function puHinh(t, kieu, chu) { return '<img src="' + puAnh(t) + '" alt="' + (chu || '') + '" style="display:block;' + kieu + '">'; }
+/* Nền và khung của cả màn. Thẻ style nằm trong thân màn nên rời màn là mất theo, không dính sang màn khác. */
+var PU_NEN = { giay: ['#FAF7F0', '', PU_NAU], nau: ['#6B2E0F', 'nen-nau', '#FAF7F0'], xanh: ['#0A35F5', 'nen-xanh', '#FAF7F0'] };
+function puMan(nen, than) {
+  var n = PU_NEN[nen], dam = nen !== 'giay';
+  return "<style>@font-face{font-family:'Pu Qualy';src:url('/assets/vagabond/mau_in/Qualy.otf');font-display:swap}" +
+    '#vgb{background:' + n[0] + (n[1] ? ' url("' + puAnh(n[1]) + '") center/cover' : '') + '!important}' +
+    '#vgb .vh,#vgb .vf{background:transparent!important;box-shadow:none!important;border:0!important}' +
+    '#vgb .vh b{color:' + n[2] + '!important}html:not(.ui-b) #vgb .vh .ic{color:' + n[2] + '!important}' +
+    '#vgb #vgbBody{padding:0!important}#vgb .vf .btn{padding:12px 20px!important;text-align:center;justify-content:center;background:' + (dam ? PU_GIAY : PU_XANH) + '!important;color:' + (nen === 'xanh' ? PU_XANH : dam ? PU_NAU : '#fff') + '!important}' +
+    '#vgb .vf .btn::after,#vgb .vf .btn::before{display:none!important}' +
+    ".pu{box-sizing:border-box;min-height:100%;max-width:430px;margin:0 auto;padding:4px 22px 16px;display:flex;flex-direction:column;color:" + n[2] + ';font-size:15px;line-height:1.45}' +
+    ".pu-cau{font-family:'Pu Qualy','Be Vietnam Pro',sans-serif;font-weight:400;color:" + PU_XANH + ';-webkit-text-stroke:.5px currentColor;line-height:1.28;overflow-wrap:anywhere}</style>' +
+    '<div class="pu" data-punen="' + nen + '">' + than + '</div>';
+}
+function puHang(trai, sang) { return '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px"><span style="min-width:0">' + trai + '</span>' + puLogo(76, sang) + '</div>'; }
+/* Chuỗi ca viết bằng số vẽ tay, 0 đến 9 mỗi số một tranh. Bốn số trở lên thì thu nhỏ cho vừa máy 360. */
+function puSo(n) {
+  var s = String(Math.max(0, Math.floor(+n || 0))), cao = s.length < 3 ? 128 : s.length < 4 ? 92 : 64;
+  return '<span role="img" data-puso="' + s + '" aria-label="' + s + ' ca liên tục" style="display:flex;align-items:flex-end;gap:' + (cao > 100 ? 4 : 2) + 'px">' +
+    s.split('').map(function (c) { return '<img src="' + puAnh('so-' + c) + '" alt="" style="height:' + cao + 'px;width:auto;display:block">'; }).join('') + '</span>';
 }
 /* Thẻ mời ở màn Chấm công, ngay dưới Góc tĩnh. */
 function puThe() {
@@ -96421,14 +96444,15 @@ function puThe() {
     '<img src="' + puAnh('cu-chi') + '" alt="" style="width:76px;height:72px;object-fit:contain;flex:none">' +
     '<span style="flex:1;min-width:0"><span style="display:block;font-size:16px;font-weight:800;color:' + PU_XANH + '">Pâtisserie University</span>' +
     '<span style="display:block;font-size:13px;color:' + PU_NAU + ';margin-top:2px">Mỗi ca 3 câu, học dần từ Dễ tới Khó</span></span>' +
-    '<span style="position:absolute;right:10px;bottom:8px">' + puLogo(18) + '</span></button>';
+    puLogo(54) + '</button>';
 }
-function puChanLogo() { return '<div style="display:flex;justify-content:center;margin:20px 0 86px">' + puLogo(40) + '</div>'; }
-function puBac(k, bo, nen, chu) {
-  return '<div style="display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 14px;border-radius:14px;background:' + nen + ';color:' + chu + '">' +
-    '<span style="font-size:17px;font-weight:800;min-width:48px">' + PU_BO[k] + '</span>' +
-    '<span style="flex:1;min-width:0"><span style="display:block;font-size:14px;font-weight:700">' + PU_BAC[k] + '</span>' +
-    '<span style="display:block;font-size:13px;opacity:.9">' + (bo.tong ? 'Đúng ' + bo.dung + '/' + bo.tong + ' câu' : 'Đang soạn câu hỏi') + '</span></span></div>';
+/* Bánh ba tầng: mỗi tầng một bộ, chữ tầng là tranh. dang: hình cú đứng trên vai bánh. */
+function puThap(dang) {
+  function o(t, trai, tren, cao, xoay) { return '<img src="' + puAnh(t) + '" alt="' + PU_BO[t] + '" style="position:absolute;left:' + trai + '%;top:' + tren + '%;height:' + cao + '%;transform:translate(-50%,-50%) rotate(' + xoay + 'deg)">'; }
+  return '<div style="position:relative;width:100%;max-width:346px;margin:8px auto 0;aspect-ratio:346/392">' +
+    puHinh('thap-banh', 'position:absolute;left:0;top:0;height:100%', 'Bánh ba tầng Dễ, Vừa, Khó') +
+    o('kho', 25.5, 12, 9, -3) + o('vua', 35, 40, 12, -3) + o('de', 54, 72, 23, -2) +
+    puHinh(dang, 'position:absolute;right:-3%;top:' + (dang === 'cu-cho' ? 21 : 23) + '%;width:' + (dang === 'cu-cho' ? 36 : 43) + '%') + '</div>';
 }
 async function scrPU() {
   var conMan = vgbManNay(scrPU);
@@ -96441,32 +96465,23 @@ async function scrPU() {
   if (!conMan()) return;
   r = r || {};
   var bo = r.bo || {}, hn = r.hom_nay || {}, cur = r.bo_hien_tai || 'de', xong = hn.tong && hn.da >= hn.tong;
-  var so = +r.chuoi || 0;
-  var dau = '<div style="display:flex;align-items:flex-end;gap:12px;padding:6px 4px 0">' +
-    '<span style="font-size:84px;line-height:.9;font-weight:900;color:' + PU_XANH + '">' + so + '</span>' +
-    '<span style="padding-bottom:8px;font-size:14px;color:' + PU_NAU + '"><b style="display:block;font-size:16px">ca liên tục</b>' +
-    (so ? 'Mỗi ca 3 câu' : 'Học một lượt để bắt đầu chuỗi') + '</span></div>';
-  var thap = '<div style="position:relative;width:330px;height:305px;margin:10px auto 0">' +
-    '<img src="' + puAnh('thap-banh') + '" alt="Bánh ba tầng Dễ, Vừa, Khó" style="position:absolute;left:0;top:0;width:240px;display:block">' +
-    '<span style="position:absolute;left:25%;top:12%;transform:translate(-50%,-50%) translateX(-14px);font-size:17px;font-weight:800;color:' + PU_NAU + '">Khó</span>' +
-    '<span style="position:absolute;left:31%;top:41%;transform:translate(-50%,-50%);font-size:18px;font-weight:800;color:#fff">Vừa</span>' +
-    '<span style="position:absolute;left:49%;top:76%;transform:translate(-50%,-50%);font-size:24px;font-weight:800;color:#fff">Dễ</span>' +
-    '<img src="' + puAnh('cu-chi') + '" alt="" style="position:absolute;left:206px;top:56px;width:118px">' +
-    '<span style="position:absolute;left:6px;top:268px">' + puLogo(26) + '</span></div>';
-  var tt = '<div style="text-align:center;font-size:14px;color:' + PU_NAU + ';margin-top:10px">Đang học bộ <b style="color:' + PU_XANH + '">' + PU_BO[cur] + '</b>' +
-    (bo[cur] && bo[cur].tong ? ' · đúng ' + bo[cur].dung + '/' + bo[cur].tong + ' câu' : '') + '</div>';
-  var ghi = r.co_cau_hoi ? '' : '<div style="margin-top:14px;padding:12px 14px;border:1.5px dashed ' + PU_NAU + ';border-radius:14px;font-size:14px;color:' + PU_NAU + '">Bộ câu hỏi đang được soạn và duyệt. Khi có câu, mỗi ca bạn sẽ có 3 câu ở đây.</div>';
-  var bac = '<div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">' +
-    puBac('de', bo.de || {}, PU_NAU, '#fff') + puBac('vua', bo.vua || {}, PU_XANH, '#fff') + puBac('kho', bo.kho || {}, '#fff', PU_NAU) + '</div>' +
-    '<div style="font-size:13px;color:' + PU_NAU + ';margin-top:10px;text-align:center">Lên bậc sẽ có sau khi mở phần thi.</div>';
-  var k = frame('Pâtisserie University', '<div style="padding:4px 16px 20px;background:' + PU_GIAY + ';min-height:100%">' + dau + thap + tt + ghi + bac + puChanLogo() + '</div>', {
-    footer: r.co_cau_hoi ? '<button type="button" class="btn" data-puchoi="1" style="margin:0;min-height:48px;background:' + PU_XANH + '">' + (xong ? 'Xem lại lượt hôm nay' : 'Chơi lượt hôm nay · ' + (hn.tong || 3) + ' câu') + '</button>' : ''
+  var co = !!r.co_cau_hoi, so = +r.chuoi || 0, cb = bo[cur] || {};
+  var dau = co ? '<div style="display:flex;align-items:flex-end;gap:14px">' + puSo(so) +
+    '<span style="padding-bottom:8px"><b style="display:block;font-size:17px">ca liên tục</b>' + (so ? 'Mỗi ca 3 câu' : 'Học một lượt để bắt đầu chuỗi') + '</span></div>' :
+    puHinh('sap-mo', 'width:100%;max-width:290px;height:auto;margin:6px 0 10px', 'Sắp mở lớp!') +
+    '<div style="font-size:16px">Bộ câu hỏi đang được soạn và duyệt. Khi có câu, mỗi ca bạn sẽ có 3 câu ở đây.</div>';
+  var tt = co ? '<div style="margin-top:12px;text-align:center">Đang học bộ <b style="color:' + PU_XANH + '">' + PU_BO[cur] + '</b>, bậc ' + PU_BAC[cur] + (cb.tong ? '<br>Đúng ' + cb.dung + '/' + cb.tong + ' câu' : '') + '</div>' : '';
+  var bac = '<div style="margin-top:' + (co ? 2 : 12) + 'px;text-align:center;font-size:14px">Ba bậc: Học việc, Vững nghề, Kèm người mới.<br>Lên bậc sẽ có sau khi mở phần thi.</div>';
+  var k = frame('Pâtisserie University', puMan('giay', puHang('Một chương trình cho cả tiệm') + dau + puThap(co ? 'cu-chi' : 'cu-cho') + tt + bac), {
+    footer: co ? '<button type="button" class="btn" data-puchoi="1" style="margin:0;min-height:52px">' + (xong ? 'Xem lại lượt hôm nay' : 'Chơi lượt hôm nay · ' + (hn.tong || 3) + ' câu') + '</button>' : ''
   });
   ccGanBam(k, function (e) { if (e.target.closest('[data-puchoi]')) go(scrPuChoi); });
 }
-var puS = { cau: [], i: 0, dung: 0 };
+/* luot: số lần mở màn chơi. Lời đáp của lần mở cũ về muộn thì bỏ, không vẽ đè và không cộng vào lượt mới. */
+var puS = { cau: [], i: 0, dung: 0, luot: 0 };
 async function scrPuChoi() {
   var conMan = vgbManNay(scrPuChoi);
+  puS.luot++;
   frame('Pâtisserie University', ccCho('Đang lấy câu hỏi...'));
   var r;
   try { r = await api('vagabond.dao_tao.luot_hom_nay', {}); } catch (e) {
@@ -96475,55 +96490,63 @@ async function scrPuChoi() {
   }
   if (!conMan()) return;
   puS.cau = (r && r.cau) || [];
+  /* Tải trước tranh của màn đáp án để bấm là thấy ngay. */
+  if (typeof Image !== 'undefined') ['nen-nau', 'dung-roi', 'cu-mung', 'chua-dung', 'cu-nghi'].forEach(function (t) { new Image().src = puAnh(t); });
   var dau = puS.cau.findIndex(function (c) { return !c.da_tra_loi; });
-  puS.i = dau < 0 ? puS.cau.length : dau;
+  /* Đã trả lời hết thì là xem lại: đi từ câu đầu, tới cuối mới hiện Xong lượt. */
+  puS.i = dau < 0 ? 0 : dau;
   puS.dung = puS.cau.filter(function (c) { return c.da_tra_loi && c.dung; }).length;
   puVeCau();
 }
 function puVeXong() {
   var tong = puS.cau.length;
-  var k = frame('Pâtisserie University', '<div style="padding:16px;background:' + PU_GIAY + ';min-height:100%;text-align:center">' +
-    '<img src="' + puAnh('cu-thien') + '" alt="" style="width:150px;display:block;margin:6px auto 0">' +
-    '<div style="font-size:26px;font-weight:900;color:' + PU_XANH + ';margin-top:8px">Xong lượt hôm nay</div>' +
-    '<div style="font-size:16px;color:' + PU_NAU + ';margin-top:6px">Đúng ' + puS.dung + '/' + tong + ' câu. Hẹn bạn ca sau.</div>' +
-    (tong ? '' : '<div style="font-size:14px;margin-top:10px;color:' + PU_NAU + '">Hôm nay chưa có câu nào cho bạn.</div>') + puChanLogo() + '</div>', {
-    footer: '<button type="button" class="btn" data-puve="1" style="margin:0;min-height:48px;background:' + PU_XANH + '">Về Pâtisserie University</button>'
+  /* Mỗi câu đúng một chiếc croissant. Chưa đúng câu nào thì có cú ngồi nghĩ cùng. */
+  var banh = '', cho = [['4%', '30%', -24, 62], ['44%', '4%', 38, 54], ['36%', '52%', 8, 60]];
+  for (var j = 0; j < Math.min(puS.dung, 3); j++) banh += '<img src="' + puAnh('croissant-' + (j + 1)) + '" alt="" data-pubanh="1" style="position:absolute;left:' + cho[j][0] + ';top:' + cho[j][1] + ';width:' + cho[j][3] + '%;transform:rotate(' + cho[j][2] + 'deg)">';
+  var k = frame('Pâtisserie University', puMan('xanh', puHang('Lượt hôm nay', 1) + puHinh('xong-luot', 'width:100%;max-width:300px;height:auto;margin:14px 0 12px', 'Xong lượt!') +
+    '<div style="font-size:18px">' + (tong ? 'Đúng ' + puS.dung + '/' + tong + ' câu. Hẹn bạn ca sau.' : 'Hôm nay chưa có câu nào cho bạn.') + '</div>' +
+    '<div style="position:relative;width:100%;max-width:340px;aspect-ratio:1;margin:auto">' + (banh || puHinh(tong ? 'cu-nghi' : 'cu-cho', 'width:74%;margin:8% auto 0')) + '</div>'), {
+    footer: '<button type="button" class="btn" data-puve="1" style="margin:0;min-height:52px">Về Pâtisserie University</button>'
   });
   ccGanBam(k, function (e) { if (e.target.closest('[data-puve]')) { go(scrPU); } });
 }
 function puVeCau() {
   if (puS.i >= puS.cau.length) { puVeXong(); return; }
   var c = puS.cau[puS.i], tra = !!c.da_tra_loi;
-  var chon = c.lua_chon.map(function (o) {
-    var la = tra && o.k === c.dap_an, sai = tra && o.k === c.chon && o.k !== c.dap_an;
-    var nen = la ? PU_NAU : '#fff', chu = la ? '#fff' : PU_NAU, vien = la ? PU_NAU : (sai ? PU_XANH : PU_NAU);
-    return '<button type="button" data-puchon="' + h(o.k) + '"' + (tra ? ' disabled' : '') + ' style="display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:56px;padding:10px 16px;border-radius:99px;border:2px ' + (sai ? 'dashed ' : 'solid ') + vien + ';background:' + nen + ';color:' + chu + ';font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer">' +
-      '<span>' + h(o.chu) + '</span>' + (la ? '<span aria-hidden="true">&#10003;</span>' : (sai ? '<span aria-hidden="true">&#10007;</span>' : '')) + '</button>';
-  }).join('');
-  var kq = '';
-  if (tra) {
-    kq = '<div style="margin-top:14px;padding:12px 14px;border-radius:14px;background:' + (c.dung ? '#eaf0ff' : '#f6ece3') + ';color:' + PU_NAU + '">' +
-      '<b style="display:block;font-size:16px;color:' + PU_XANH + '">' + (c.dung ? 'Đúng rồi!' : 'Chưa đúng, không sao') + '</b>' +
-      (c.giai_thich ? '<div style="font-size:14px;line-height:1.5;margin-top:4px">' + h(c.giai_thich) + '</div>' : '') + '</div>';
+  function chuCua(k) { var o = c.lua_chon.filter(function (z) { return z.k === k; })[0]; return o ? o.chu : ''; }
+  var dem = h(c.chu_de_ten) + ' · Bộ ' + h(PU_BO[c.do_kho] || '') + ' · ' + (puS.i + 1) + '/' + puS.cau.length, than;
+  if (!tra) {
+    var dai = String(c.cau_hoi || '').length;
+    than = puHang(dem) + '<div class="pu-cau" style="font-size:' + (dai > 110 ? 21 : dai > 60 ? 25 : 30) + 'px;margin:8px 0 18px">' + h(c.cau_hoi) + '</div>' +
+      '<div style="display:flex;flex-direction:column;gap:10px">' + c.lua_chon.map(function (o) {
+        return '<button type="button" data-puchon="' + h(o.k) + '" style="width:100%;min-height:56px;padding:12px 20px;border-radius:30px;border:2.5px solid ' + PU_NAU + ';background:transparent;color:' + PU_NAU + ';font:inherit;font-size:16px;font-weight:600;text-align:left;cursor:pointer">' + h(o.chu) + '</button>';
+      }).join('') + '</div>' +
+      /* Cú ló lên từ chân màn, hết chỗ thì thôi. */
+      '<div aria-hidden="true" data-pucu="1" style="flex:1 1 150px;min-height:0;margin:18px -22px -16px;overflow:hidden;display:flex;flex-direction:column">' + puHinh('cu-lon', 'flex:none;width:340px;height:auto;margin:auto auto -14px') + '</div>';
+  } else {
+    var dapAn = '<div style="display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 20px;border-radius:30px;background:' + (c.dung ? PU_GIAY : PU_NAU) + ';color:' + (c.dung ? PU_NAU : PU_GIAY) + ';font-size:16px;font-weight:600"><span style="flex:1;min-width:0">' + h(chuCua(c.dap_an)) + '</span><span aria-label="Đáp án đúng">&#10003;</span></div>';
+    than = puHang(dem, c.dung) + puHinh(c.dung ? 'dung-roi' : 'chua-dung', 'width:100%;max-width:290px;height:auto;margin:10px 0 8px', c.dung ? 'Đúng rồi!' : 'Chưa đúng rồi') +
+      puHinh(c.dung ? 'cu-mung' : 'cu-nghi', 'flex:0 1 auto;width:' + (c.dung ? 'min(270px,31vh)' : 'min(210px,24vh)') + ';max-width:80%;height:auto;margin:auto') +
+      '<div style="font-size:15px;margin:10px 0 8px">' + h(c.cau_hoi) + '</div>' +
+      (c.dung ? '' : '<div style="margin:0 0 8px">Bạn chọn: ' + h(chuCua(c.chon)) + '</div>') + dapAn +
+      (c.giai_thich ? '<div style="font-size:16px;margin-top:12px">' + h(c.giai_thich) + '</div>' : '');
   }
-  var k = frame('Pâtisserie University', '<div style="padding:12px 16px 20px;background:' + PU_GIAY + ';min-height:100%">' +
-    '<div style="display:flex;justify-content:space-between;font-size:13px;color:' + PU_NAU + '"><span>' + h(c.chu_de_ten) + ' · Bộ ' + h(PU_BO[c.do_kho] || '') + '</span><b>' + (puS.i + 1) + '/' + puS.cau.length + '</b></div>' +
-    '<div style="font-size:22px;line-height:1.3;font-weight:800;color:' + PU_XANH + ';margin:10px 0 16px">' + h(c.cau_hoi) + '</div>' +
-    '<div style="display:flex;flex-direction:column;gap:10px">' + chon + '</div>' + kq + puChanLogo() + '</div>', {
-    footer: tra ? '<button type="button" class="btn" data-punext="1" style="margin:0;min-height:48px;background:' + PU_XANH + '">' + (puS.i + 1 >= puS.cau.length ? 'Xong lượt' : 'Câu tiếp theo') + '</button>' : ''
+  var k = frame('Pâtisserie University', puMan(tra && c.dung ? 'nau' : 'giay', than), {
+    footer: tra ? '<button type="button" class="btn" data-punext="1" style="margin:0;min-height:52px">' + (puS.i + 1 >= puS.cau.length ? 'Xong lượt' : 'Câu tiếp theo') + '</button>' : ''
   });
   ccGanBam(k, async function (e) {
     var t;
     if (e.target.closest('[data-punext]')) { puS.i++; puVeCau(); return; }
     if ((t = e.target.closest('[data-puchon]'))) {
-      if (t.disabled || puS.dang) return;
-      puS.dang = 1;
-      var rr;
-      try { rr = await api('vagabond.dao_tao.tra_loi', { cau_hoi: c.ma, chon: t.getAttribute('data-puchon') }); } catch (er) { puS.dang = 0; toast(errMsg(er), 4000); return; }
-      puS.dang = 0;
+      if (t.disabled || c.dang || c.da_tra_loi) return;
+      c.dang = 1;
+      var rr, luot = puS.luot, conMan = vgbManNay(scrPuChoi);
+      try { rr = await api('vagabond.dao_tao.tra_loi', { cau_hoi: c.ma, chon: t.getAttribute('data-puchon') }); } catch (er) { c.dang = 0; if (conMan() && luot === puS.luot) toast(errMsg(er), 4000); return; }
+      c.dang = 0;
+      if (luot !== puS.luot) return;
       c.da_tra_loi = 1; c.chon = rr.chon; c.dung = rr.dung; c.dap_an = rr.dap_an; c.giai_thich = rr.giai_thich;
       if (rr.dung) puS.dung++;
-      puVeCau();
+      if (conMan()) puVeCau();
     }
   });
 }

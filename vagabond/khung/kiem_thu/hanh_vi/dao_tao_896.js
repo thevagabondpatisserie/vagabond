@@ -11,13 +11,13 @@ var khoi = src.slice(src.indexOf('var PU_XANH'));
 function moi(traLoi) {
   var ra = { api: [], html: '', footer: '', toast: [] };
   var g = {
-    ra: ra, console: console, Promise: Promise, JSON: JSON, Math: Math, String: String, Object: Object, Array: Array,
+    APPVER: 'thu', ra: ra, console: console, Promise: Promise, JSON: JSON, Math: Math, String: String, Object: Object, Array: Array,
     h: function (s) { return (s == null ? '' : String(s)).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); },
     errMsg: function (e) { return (e && e.message) || 'Lỗi'; },
     ccCho: function (t) { return t; }, ccLoi: function (t) { return t; }, ccGanBam: function (k, f) { ra.bam = f; },
     frame: function (t, html, o) { ra.html = html; ra.footer = (o && o.footer) || ''; return {}; },
     toast: function (m) { ra.toast.push(m); }, go: function (f) { return f(); },
-    vgbManNay: function () { return function () { return true; }; },
+    vgbManNay: function () { return function () { return !ra.roiMan; }; },
     api: function (m, a) { ra.api.push([m, a]); return traLoi(m, a); }
   };
   vm.createContext(g);
@@ -37,16 +37,16 @@ var TQ = { chuoi: 3, bo_hien_tai: 'de', co_cau_hoi: 1, hom_nay: { da: 0, tong: 2
   await g.scrPU();
   dung('kho trống báo đang soạn', g.ra.html.indexOf('đang được soạn') >= 0);
   dung('kho trống không có nút chơi', g.ra.footer.indexOf('data-puchoi') < 0);
-  dung('có logo', g.ra.html.indexOf('logo-vagabond-vuong.jpg') >= 0);
+  dung('có logo', g.ra.html.indexOf('web_order/logo-trang.png') >= 0);
   // có câu
   g = moi(function (m) { return Promise.resolve(m === 'vagabond.dao_tao.tong_quan' ? TQ : { cau: CAU, xong: 0 }); });
   await g.scrPU();
   dung('có nút chơi', g.ra.footer.indexOf('data-puchoi') >= 0 && g.ra.footer.indexOf('3') < 0 || g.ra.footer.indexOf('Chơi lượt hôm nay') >= 0);
-  dung('hiện chuỗi 3', g.ra.html.indexOf('>3</span>') >= 0);
+  dung('hiện chuỗi 3', g.ra.html.indexOf('data-puso="3"') >= 0 && g.ra.html.indexOf('/so-3.webp') >= 0);
   dung('nói rõ chưa có thi', g.ra.html.indexOf('phần thi') >= 0);
   await g.scrPuChoi();
   dung('câu 1/2 hiện, chưa lộ đáp án', g.ra.html.indexOf('Câu mẫu một?') >= 0 && g.ra.html.indexOf('Đúng rồi') < 0 && g.ra.html.indexOf('✓') < 0 && g.ra.html.indexOf('&#10003;') < 0);
-  dung('có logo ở câu hỏi', g.ra.html.indexOf('logo-vagabond-vuong.jpg') >= 0);
+  dung('có logo ở câu hỏi', g.ra.html.indexOf('web_order/logo-trang.png') >= 0);
   // bấm hai lần liên tiếp chỉ gọi một lần
   var cho = null;
   g.api = function (m, a) { g.ra.api.push([m, a]); return new Promise(function (r) { cho = r; }); };
@@ -57,18 +57,41 @@ var TQ = { chuoi: 3, bo_hien_tai: 'de', co_cau_hoi: 1, hom_nay: { da: 0, tong: 2
   await p1;
   dung('trả lời xong hiện lời giải và đáp án đúng', g.ra.html.indexOf('Tủ mát sau.') >= 0 && g.ra.html.indexOf('Chưa đúng') >= 0 && g.ra.html.indexOf('&#10003;') >= 0);
   dung('có nút Câu tiếp theo', g.ra.footer.indexOf('data-punext') >= 0);
+  dung('trả lời sai dùng cú nghĩ, không dùng cú mừng', g.ra.html.indexOf('cu-nghi.webp') >= 0 && g.ra.html.indexOf('cu-mung.webp') < 0);
+  // lời đáp về sau khi đã rời màn: không vẽ đè, không báo
+  var gm = moi(function () { return Promise.resolve({ cau: CAU.map(function (c) { return Object.assign({}, c, { da_tra_loi: 0 }); }), xong: 0 }); }), choM = [];
+  await gm.scrPuChoi();
+  gm.api = function () { return new Promise(function (ok, loi) { choM.push([ok, loi]); }); };
+  var pm = bam(gm, '[data-puchon]'); gm.ra.roiMan = 1; gm.ra.html = 'MÀN KHÁC';
+  choM[0][0]({ dung: 1, chon: 'b', dap_an: 'b', giai_thich: '' }); await pm;
+  dung('rời màn rồi thì lời đáp muộn không vẽ đè', gm.ra.html === 'MÀN KHÁC');
+  gm.ra.roiMan = 0; gm.api = function () { return Promise.resolve({ cau: CAU.map(function (c) { return Object.assign({}, c, { da_tra_loi: 0 }); }), xong: 0 }); };
+  await gm.scrPuChoi(); gm.api = function () { return new Promise(function (ok, loi) { choM.push([ok, loi]); }); };
+  var pc = bam(gm, '[data-puchon]'); gm.api = function () { return Promise.resolve({ cau: CAU.map(function (c) { return Object.assign({}, c, { da_tra_loi: 0 }); }), xong: 0 }); };
+  await gm.scrPuChoi(); var truoc = gm.ra.html; choM[1][0]({ dung: 1, chon: 'b', dap_an: 'b', giai_thich: '' }); await pc;
+  dung('mở lại màn chơi thì lời đáp của lần trước không vẽ đè, không cộng điểm', gm.ra.html === truoc && gm.puS.dung === 0);
   // mở lại giữa chừng vào đúng câu chưa trả lời
   var gd = moi(function () { return Promise.resolve({ cau: [Object.assign({}, CAU[0], { da_tra_loi: 1, chon: 'a', dap_an: 'a', dung: 1, giai_thich: 'x' }), CAU[1]], xong: 0 }); });
   await gd.scrPuChoi();
   dung('vào thẳng câu 2', gd.ra.html.indexOf('Câu mẫu hai?') >= 0);
-  // trả hết thì Xong lượt
-  var gx = moi(function () { return Promise.resolve({ cau: CAU.map(function (c) { return Object.assign({}, c, { da_tra_loi: 1, chon: 'a', dap_an: 'a', dung: 1, giai_thich: '' }); }), xong: 1 }); });
+  // trả hết rồi mở lại là xem lại từ câu đầu, chỉ xem, đi hết mới tới Xong lượt
+  var gx = moi(function () { return Promise.resolve({ cau: CAU.map(function (c) { return Object.assign({}, c, { da_tra_loi: 1, chon: 'a', dap_an: 'a', dung: 1, giai_thich: 'Lời giải ' + c.ma }); }), xong: 1 }); });
   await gx.scrPuChoi();
-  dung('Xong lượt hôm nay, đúng 2/2', gx.ra.html.indexOf('Xong lượt hôm nay') >= 0 && gx.ra.html.indexOf('Đúng 2/2') >= 0);
-  dung('có logo ở màn xong', gx.ra.html.indexOf('logo-vagabond-vuong.jpg') >= 0);
+  dung('xem lại bắt đầu từ câu đầu, có lời giải, không có nút trả lời', gx.ra.html.indexOf('Câu mẫu một?') >= 0 && gx.ra.html.indexOf('Lời giải C1') >= 0 && gx.ra.html.indexOf('data-puchon') < 0);
+  await bam(gx, '[data-punext]');
+  dung('xem lại sang câu hai', gx.ra.html.indexOf('Lời giải C2') >= 0 && gx.ra.footer.indexOf('Xong lượt') >= 0);
+  await bam(gx, '[data-punext]');
+  dung('xem lại không gửi câu trả lời nào', gx.ra.api.length === 1);
+  dung('Xong lượt, đúng 2/2, hai croissant', gx.ra.html.indexOf('Xong lượt!') >= 0 && gx.ra.html.indexOf('Đúng 2/2') >= 0 && gx.ra.html.split('data-pubanh').length === 3);
+  dung('có logo ở màn xong', gx.ra.html.indexOf('web_order/logo-trang.png') >= 0);
+  // chuỗi ca nhiều chữ số: đủ từng số, tệp tranh nào gọi tới cũng có thật
+  var gs = moi(function () { return Promise.resolve(Object.assign({}, TQ, { chuoi: 1086 })); }); await gs.scrPU();
+  dung('chuỗi 1086 vẽ đủ bốn số', ['so-1', 'so-0', 'so-8', 'so-6'].every(function (t) { return gs.ra.html.indexOf('/' + t + '.webp') >= 0; }));
+  [g, gm, gx, gs].forEach(function (z) { (z.ra.html.match(/images\/pu\/([\w-]+)\.webp/g) || []).forEach(function (x) { dung('thiếu tranh ' + x, fs.existsSync(path.join(GOC, 'vagabond/public', x))); }); });
+  for (var n = 0; n < 10; n++) dung('thiếu số ' + n, fs.existsSync(path.join(GOC, 'vagabond/public/images/pu/so-' + n + '.webp')));
   // lỗi máy chủ: báo, không treo
   var gl = moi(function () { return Promise.reject(new Error('Mất mạng')); });
   await gl.scrPU();
   dung('lỗi tải thì báo và có nút Thử lại', gl.ra.html.indexOf('Mất mạng') >= 0);
-  console.log('ca dat: 14');
+  console.log('ca dat: 24');
 })().catch(function (e) { console.error(e.message || e); process.exit(1); });

@@ -46,5 +46,7 @@ module.exports = [
   { ten: 'pu-cau-1', cho: '.gwrap', mo: moChoi, du_lieu: dl(ccToi(), TQ, null, 1) },
   { ten: 'pu-cau-dung', cho: '.gwrap', mo: async function (t) { await moChoi(t); await t.click('[data-puchon="a"]'); await t.waitForTimeout(500); }, du_lieu: dl(ccToi(), TQ, null, 1) },
   { ten: 'pu-cau-sai', cho: '.gwrap', mo: async function (t) { await moChoi(t); await t.click('[data-puchon="b"]'); await t.waitForTimeout(500); }, du_lieu: dl(ccToi(), TQ, null, 1) },
-  { ten: 'pu-xong', cho: '.gwrap', mo: moChoi, du_lieu: dl(ccToi(), TQ, [daTra(CAU[0], 'a', 'a', GT), daTra(CAU[1], 'b', 'b', 'Hỏi lại bếp trước khi trả lời khách.'), daTra(CAU[2], 'b', 'b', 'almond là hạnh nhân.')]) }
+  { ten: 'pu-cau-dai', cho: '.gwrap', mo: moChoi, du_lieu: dl(ccToi(), TQ, [Object.assign({}, CAU[0], { cau_hoi: 'Khách nhận bánh kem lúc 10 giờ, nói sẽ để trong xe tới 3 giờ chiều rồi mới về nhà. Bạn dặn khách điều gì trước khi giao bánh?', lua_chon: [{ k: 'a', chu: 'Nên cất bánh vào tủ mát ngay, hoặc hẹn giờ lấy muộn hơn' }, { k: 'b', chu: 'Để trong xe bật máy lạnh là đủ' }, { k: 'c', chu: 'Không cần dặn vì có hộp giấy' }, { k: 'd', chu: 'Hỏi lại quản lý ca rồi mới trả lời khách' }] })], 1) },
+  { ten: 'pu-chuoi-dai', cho: '.gwrap', mo: moPU, du_lieu: dl(ccToi(), Object.assign({}, TQ, { chuoi: 1086, hom_nay: { da: 3, tong: 3 } })) },
+  { ten: 'pu-xong', cho: '.gwrap', mo: async function (t) { await moChoi(t); for (var i = 0; i < 3; i++) { await t.click('[data-punext]'); await t.waitForTimeout(300); } }, du_lieu: dl(ccToi(), TQ, [daTra(CAU[0], 'a', 'a', GT), daTra(CAU[1], 'b', 'b', 'Hỏi lại bếp trước khi trả lời khách.'), daTra(CAU[2], 'b', 'b', 'almond là hạnh nhân.')]) }
 ];

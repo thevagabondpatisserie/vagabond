@@ -126,11 +126,13 @@ def _mot_nguon():
 	bac = re.search(r"var PU_BAC = \{([^}]*)\}", js).group(1)
 	la("bộ khớp", re.findall(r"(\w+): '([^']+)'", bo), list(dt.BO.items()))
 	la("bậc khớp", re.findall(r"(\w+): '([^']+)'", bac), list(dt.BAC.items()))
-	for t in ("thap-banh", "cu-chi", "cu-thien"):
+	for t in ("thap-banh", "de", "vua", "kho", "cu-chi", "cu-cho", "cu-lon", "cu-mung", "cu-nghi", "dung-roi", "chua-dung", "sap-mo", "xong-luot",
+		"nen-nau", "nen-xanh", "croissant-1", "croissant-2", "croissant-3") + tuple("so-%d" % n for n in range(10)):
 		dung("có tranh " + t, (GOC / ("vagabond/public/images/pu/%s.webp" % t)).exists())
-	dung("có logo tiệm", (GOC / "vagabond/public/images/logo-vagabond-vuong.jpg").exists())
+	dung("có logo tiệm", (GOC / "vagabond/public/web_order/logo-trang.png").exists())
 	khoi = js[js.index("var PU_XANH"):]
-	dung("mọi màn có logo ở chân", khoi.count("puChanLogo()") >= 3)
+	dung("phông chữ câu hỏi có trong app", (GOC / "vagabond/public/mau_in/Qualy.otf").exists())
+	dung("mọi màn dùng hàng trên cùng có logo: màn chính, câu hỏi, đáp án, Xong lượt", khoi.count("puHang(") >= 5 and "puLogo(76" in khoi)
 	for tu in ("thưởng 1", "Làm bài thi", "bảng xếp hạng"):
 		dung("không có " + tu, tu not in khoi)
 	dung("gọi đúng ba hàm máy chủ", all(("vagabond.dao_tao." + h) in khoi for h in ("tong_quan", "luot_hom_nay", "tra_loi")))
