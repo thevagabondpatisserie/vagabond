@@ -137,3 +137,41 @@ def _gioi_han_to():
 	dung("tờ 9 MB từ chối", "quá 8 MB" in lc.kiem_to_unc_lo(1, "to.pdf", 9 * MB, 0))
 	dung("tổng quá 80 MB từ chối", "quá 80 MB" in lc.kiem_to_unc_lo(30, "to.pdf", 3 * MB, 78 * MB))
 	dung("201 tờ từ chối", "quá 200" in lc.kiem_to_unc_lo(201, "to.pdf", MB, 0))
+
+
+@ca("v889 Codex #847 vòng 2: Tải kết quả từ MB cộng dồn giới hạn qua mọi tờ lẻ trình duyệt gửi (21 tờ 4 MB, tờ 9 MB, quá 205 tờ bị từ chối)")
+def _gom_mb():
+	nho = [("bang.pdf", b"%PDF-bang"), ("to1.pdf", b"%PDF-1"), ("unc.zip", _zip([("a.pdf", b"%PDF-a"), ("b.pdf", b"%PDF-b")]))]
+	la("bảng, tờ lẻ và zip nhỏ nhận đủ", [t for t, _b in lc._gom_pdf_mb(nho)], ["bang.pdf", "to1.pdf", "a.pdf", "b.pdf"])
+	to4 = b"%PDF" + b"x" * (4 * MB - 4)
+	for ten, ds, cau in (
+		("21 tờ 4 MB (84 MB)", [("t%d.pdf" % i, to4) for i in range(21)], "quá 80 MB"),
+		("một tờ 9 MB", [("to.pdf", b"%PDF" + b"x" * (9 * MB))], "quá 8 MB"),
+		("206 tờ", [("t%d.pdf" % i, b"%PDF-n") for i in range(206)], "hơn 205"),
+	):
+		try:
+			lc._gom_pdf_mb(ds)
+			dung(ten + " bị từ chối", False)
+		except fr.ValidationError as e:
+			dung(ten + ": báo " + cau, cau in str(e))
+	la("205 tờ nhỏ nhận", len(lc._gom_pdf_mb([("t%d.pdf" % i, b"%PDF-n") for i in range(205)])), 205)
+
+
+@ca("v889 bench #847: tệp zip gộp do máy chủ ghi không chịu trần tải lên kể cả trên Frappe v16 chưa có cờ skip_file_size_check")
+def _bo_tran():
+	class Tep:
+		def __init__(self):
+			self.flags = SimpleNamespace()
+
+		def check_max_file_size(self):
+			raise fr.ValidationError("File size exceeded")
+
+	g = Tep()
+	lc._bo_tran_tai_len(g, 12 * MB)
+	la("hàm kiểm của đúng tệp này trả cỡ tệp, không nổ", g.check_max_file_size(), 12 * MB)
+	dung("vẫn đặt cờ cho Frappe nhánh mới", g.flags.skip_file_size_check is True)
+	try:
+		Tep().check_max_file_size()
+		dung("tệp khác vẫn chịu trần", False)
+	except fr.ValidationError:
+		dung("tệp khác vẫn chịu trần", True)
