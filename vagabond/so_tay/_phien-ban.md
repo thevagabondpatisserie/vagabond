@@ -15,7 +15,8 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v889
 - Báo máy hỏng ngay trong Kiểm kê
 - Thêm máy bằng ảnh tem, lọc theo nhóm máy, các bước vệ sinh
-- Bàn giao tài sản cho nhân viên (máy ảnh, laptop) và in tem QR 3 cỡ
+- Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
+- In tem QR 3 cỡ bằng máy in tem của bếp
 - Tài sản đang giữ trong hồ sơ nhân sự và khi nghỉ việc
 
 ## v887

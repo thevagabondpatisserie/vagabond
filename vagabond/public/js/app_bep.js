@@ -63152,12 +63152,12 @@ var TBI_CO_TEM = [{ k: 'to', ten: 'Lớn 62 x 45mm', rong: 62, cao: 45, phu: 'T�
   { k: 'nho', ten: 'Nhỏ 62 x 20mm', rong: 62, cao: 20, phu: 'Máy ảnh, laptop, micro: dán dưới đáy' }];
 /* Một con tem. THUẦN (chỉ dựng chữ): svg là mã QR đã vẽ. */
 function tbiTemHtml(d, co, svg) {
-  var qr = co.k === 'to' ? 38 : (co.k === 'vua' ? 25 : 17);
-  var ten = '<div class="tn" style="font-size:' + (co.k === 'to' ? 13 : (co.k === 'vua' ? 11 : 9)) + 'pt">' + h(d.ten_may) + '</div>';
+  var qr = co.k === 'to' ? 32 : (co.k === 'vua' ? 25 : 17);
+  var ten = '<div class="tn" style="font-size:' + (co.k === 'to' ? 12 : (co.k === 'vua' ? 11 : 9)) + 'pt">' + h(d.ten_may) + '</div>';
   var phu = co.k === 'nho' ? '<div class="p">' + h(d.name) + '</div>'
     : '<div class="p">' + h(d.name) + (d.so_seri ? ' · ' + h(d.so_seri) : '') + '</div>' +
       '<div class="p">' + h([d.ten_diem, d.cho_dat].filter(Boolean).join(' · ')) + '</div>' +
-      (co.k === 'to' ? '<div class="p b">Quét mã: báo hỏng, vệ sinh, người giữ</div><div class="p">Tài sản The Vagabond. Không tự ý mang ra ngoài.</div>'
+      (co.k === 'to' ? '<div class="p b">Quét mã: báo hỏng, vệ sinh</div><div class="p">Tài sản The Vagabond</div>'
         : '<div class="p b">Quét mã báo hỏng</div>');
   return '<div class="tem" style="width:' + co.rong + 'mm;height:' + co.cao + 'mm"><div class="q" style="width:' + qr + 'mm;height:' + qr + 'mm">' + svg + '</div>' +
     '<div class="x">' + ten + phu + '</div></div>';
@@ -63167,7 +63167,7 @@ function tbiTemTo(d, co, svg) {
     '@page{size:' + co.rong + 'mm ' + co.cao + 'mm;margin:0}*{margin:0;padding:0;box-sizing:border-box}body{font-family:Arial,sans-serif;color:#000}' +
     '.tem{display:flex;align-items:center;gap:2mm;padding:1.5mm 2mm;overflow:hidden;page-break-after:always}' +
     '.q{flex:none}.q svg{width:100%;height:100%}.x{flex:1;min-width:0;overflow:hidden}' +
-    '.tn{font-weight:bold;line-height:1.15;max-height:3.6em;overflow:hidden}.p{font-size:7pt;line-height:1.25;margin-top:.4mm}.b{font-weight:bold}' +
+    '.x{max-height:100%}.tn{font-weight:bold;line-height:1.15;max-height:2.4em;overflow:hidden}.p{font-size:7pt;line-height:1.25;margin-top:.4mm}.b{font-weight:bold}' +
     '</style></head><body>' + tbiTemHtml(d, co, svg) + '</body></html>';
 }
 function tbiInTem(d) {
@@ -63215,12 +63215,12 @@ function tsKhoi(d) {
       (dang ? ' Tới lúc đó ' + h(dang.ho_ten) + ' vẫn chịu trách nhiệm.' : ' Chưa nhận thì máy vẫn tính ở Kho.') + '</div>';
   }
   var nut = [];
-  if (bg.nhan_duoc) nut.push('<button class="btn" id="tsNhan" style="flex:1;' + TBI_NUT + '">Nhận tài sản</button>');
-  if (bg.giao_duoc) nut.push('<button class="btn' + (dang ? ' gh' : '') + '" id="tsGiao" style="flex:1;' + TBI_NUT + '">' + (dang ? 'Chuyển người khác' : 'Bàn giao') + '</button>');
-  if (bg.thu_duoc) nut.push('<button class="btn gh" id="tsThu" style="flex:1;' + TBI_NUT + '">Thu về Kho</button>');
-  if (bg.huy_duoc) nut.push('<button class="btn gh" id="tsHuy" style="flex:1;' + TBI_NUT + '">Huỷ lần giao</button>');
+  if (bg.nhan_duoc) nut.push('<button class="btn" id="tsNhan" style="flex:1 1 140px;' + TBI_NUT + '">Nhận tài sản</button>');
+  if (bg.giao_duoc) nut.push('<button class="btn' + (dang ? ' gh' : '') + '" id="tsGiao" style="flex:1 1 140px;' + TBI_NUT + '">' + (dang ? 'Chuyển người khác' : 'Bàn giao') + '</button>');
+  if (bg.thu_duoc) nut.push('<button class="btn gh" id="tsThu" style="flex:1 1 140px;' + TBI_NUT + '">Thu về Kho</button>');
+  if (bg.huy_duoc) nut.push('<button class="btn gh" id="tsHuy" style="flex:1 1 140px;' + TBI_NUT + '">Huỷ lần giao</button>');
   if (nut.length) b += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' + nut.join('') + '</div>';
-  if (dang && bg.xem_bien_ban) b += '<button class="btn gh" id="tsBb" style="margin-top:8px;' + TBI_NUT + '">Xem biên bản bàn giao</button>';
+  if (dang && bg.xem_bien_ban) b += '<button class="btn gh" id="tsBb" style="' + TBI_NUT + ';margin-top:8px">Xem biên bản bàn giao</button>';
   var ls = bg.lich_su || [];
   if (ls.length) {
     b += '<div style="margin-top:10px;border-top:1px solid #f1f5f9">' + ls.map(function (r) {

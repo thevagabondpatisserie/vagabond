@@ -1022,8 +1022,8 @@ Từ khoá: ảnh tem, đọc tem, hãng, model, công suất, số seri, bảo 
 - Tin máy hỏng của từng bộ phận đi tới nhóm Zalo Bếp, Bán hàng hoặc Kho. Quản trị chỉnh ở Desk > Department, ô Nhóm Zalo nhận tin; để trống thì app chọn theo tên bộ phận.
 - Đọc tem dùng AI, mỗi tháng tối đa 300 lần; quá số thì gõ tay.
 
-## Bàn giao tài sản cho nhân viên (máy ảnh, laptop) và in tem QR 3 cỡ
-Từ khoá: bàn giao tài sản, máy ảnh, camera, laptop, cam kết, biên bản bàn giao, nhận tài sản, thu về kho, chuyển người khác, trả thiếu, tem QR, máy in tem
+## Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
+Từ khoá: bàn giao tài sản, máy ảnh, camera, laptop, cam kết, biên bản bàn giao, nhận tài sản, thu về kho, chuyển người khác, trả thiếu
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -1033,14 +1033,25 @@ Từ khoá: bàn giao tài sản, máy ảnh, camera, laptop, cam kết, biên b
 Giao máy giá trị cho nhân viên không cần làm phiếu giấy: người nhận tự bấm nhận trên app, máy tự lập biên bản.
 
 **Các bước**
-1. Khai máy như mọi máy, chọn loại trong nhóm Thiết bị văn phòng (Máy ảnh, Ống kính, Máy tính xách tay...), ghi ô Giá trị.
-2. Mở máy, bấm [[Bàn giao]]: chọn người nhận, gõ món kèm (mỗi dòng một món), chụp ít nhất 1 ảnh, hạn trả nếu mượn theo việc.
+1. Khai máy, chọn loại trong nhóm Thiết bị văn phòng, ghi ô Giá trị.
+2. Mở máy, bấm [[Bàn giao]]: chọn người nhận, gõ món kèm, chụp ảnh, hạn trả nếu có.
 3. Người nhận mở Việc cần làm > Nhận tài sản: kiểm món, đọc 5 điều cam kết, tích ô đồng ý, bấm [[Nhận tài sản]].
-4. Máy lập biên bản, gửi email người nhận và Kế toán. Từ lúc này hồ sơ nhân sự của người đó hiện máy ở thẻ Tài sản đang giữ.
-5. Đổi người dùng: Kho hoặc chính người đang giữ bấm [[Chuyển người khác]]; người mới bấm nhận thì đổi người giữ, không cần về Kho.
+4. Máy lập biên bản, gửi email người nhận và Kế toán; hồ sơ nhân sự hiện máy ở thẻ Tài sản đang giữ.
+5. Đổi người: bấm [[Chuyển người khác]]; người mới bấm nhận thì đổi người giữ.
 6. Trả máy: Kho bấm [[Thu về Kho]], bỏ tích món không có, chụp ảnh. Thiếu món thì ghi Trả thiếu, Kế toán hoặc giám đốc nhận việc xử lý.
 
-**In tem QR**
+**Lưu ý**
+- Chưa bấm Nhận thì người cũ (hoặc Kho) vẫn chịu trách nhiệm máy. Giao nhầm người thì bấm [[Huỷ lần giao]].
+- Chỉ đúng tài khoản người được giao bấm nhận được; quản lý, giám đốc không bấm thay.
+- Không giữ lương, giấy tờ của nhân viên để ép trả máy. Món thiếu xử lý theo biên bản.
+
+## In tem QR 3 cỡ bằng máy in tem của bếp
+Từ khoá: tem QR, in tem, máy in tem, tem nhỏ, tem lớn, 62mm, dán tem máy
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kho | Kiểm kê > Thiết bị và bảo trì > chi tiết máy | [[In tem QR]] |
+
 | Cỡ | Dùng cho |
 |---|---|
 | Lớn 62 x 45mm | Tủ, lò, máy lạnh, máy bếp |
@@ -1049,8 +1060,3 @@ Giao máy giá trị cho nhân viên không cần làm phiếu giấy: người 
 
 Bấm [[In tem QR]] ở chi tiết máy, chọn cỡ (app chọn sẵn theo nhóm máy). Tem in bằng máy in tem nhiệt của bếp, cùng cuộn 62mm như tem HACCP, không phải cài lại máy in.
 
-**Lưu ý**
-- Chưa bấm Nhận thì người cũ (hoặc Kho) vẫn chịu trách nhiệm máy. Giao nhầm người thì bấm [[Huỷ lần giao]].
-- Chỉ đúng tài khoản người được giao bấm nhận được; quản lý, giám đốc không bấm thay.
-- Người chưa có tài khoản app không có trong danh sách người nhận: mời tạo tài khoản trước.
-- Không giữ lương, giấy tờ của nhân viên để ép trả máy. Món thiếu xử lý theo biên bản.
