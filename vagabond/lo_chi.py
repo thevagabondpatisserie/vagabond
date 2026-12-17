@@ -2018,6 +2018,20 @@ def dinh_unc_lo(ma, tep=None, zip_ten=None):
 TEP_MB_TOI_DA = 5
 
 
+def kiem_to_unc_lo(so_to, ten, so_byte, tong_truoc):
+	"""Một tờ PDF (giải nén từ zip MB) có nhận được không. THUẦN. Trả câu lỗi
+	hoặc rỗng. Cùng giới hạn với đường đọc zip trên máy chủ (_pdf_trong): mỗi
+	tờ tới PDF_TOI_DA_BYTE, tổng giải nén tới ZIP_TOI_DA_BYTE, tối đa
+	ZIP_TOI_DA_TEP tờ (Codex #847: không áp trần tệp zip lên dữ liệu chưa nén)."""
+	if so_to > ZIP_TOI_DA_TEP:
+		return "Tệp zip có %d tờ, quá %d. Tải từng phần từ MB." % (so_to, ZIP_TOI_DA_TEP)
+	if so_byte > PDF_TOI_DA_BYTE:
+		return "Tờ %s nặng quá %d MB. Tải lại tệp zip từ MB." % (ten, PDF_TOI_DA_BYTE // 1024 // 1024)
+	if tong_truoc + so_byte > ZIP_TOI_DA_BYTE:
+		return "Các tờ trong zip giải nén ra quá %d MB. Tải UNC của lô thành nhiều phần từ BIZ MBBank." % (ZIP_TOI_DA_BYTE // 1024 // 1024)
+	return ""
+
+
 def ten_zip_unc_lo(ten, ma):
 	"""Tên tệp zip UNC cả lô gộp lại từ các tờ trình duyệt đã giải nén. THUẦN.
 	Chỉ giữ phần tên (bỏ đường dẫn), luôn đuôi .zip; tên rỗng thì theo mã lô."""
@@ -2038,8 +2052,6 @@ def _zip_tu_to(lo, ds, zip_ten):
 
 	if not ds:
 		frappe.throw("Tệp zip không có tờ uỷ nhiệm chi nào. Chọn đúng tệp zip UNC của lô.")
-	if len(ds) > ZIP_TOI_DA_TEP:
-		frappe.throw("Tệp zip có %d tờ, quá %d. Tải từng phần từ MB." % (len(ds), ZIP_TOI_DA_TEP))
 	to, tong = [], 0
 	for ten in ds:
 		f = frappe.get_doc("File", ten)
@@ -2048,9 +2060,10 @@ def _zip_tu_to(lo, ds, zip_ten):
 		b = _byte_tep(f)
 		if b[:4] != b"%PDF":
 			frappe.throw("Tờ %s không phải PDF. Chọn đúng tệp zip UNC tải từ BIZ MBBank." % (f.file_name or ten))
+		loi = kiem_to_unc_lo(len(ds), f.file_name or ten, len(b), tong)
+		if loi:
+			frappe.throw(loi)
 		tong += len(b)
-		if tong > ZIP_UNC_LO_TOI_DA_MB * 1024 * 1024:
-			frappe.throw("Các tờ trong zip cộng lại quá %d MB. Tải UNC của lô thành nhiều phần từ BIZ MBBank." % ZIP_UNC_LO_TOI_DA_MB)
 		to.append((f.name, (f.file_name or ten).replace("\\", "/").split("/")[-1], b))
 	z = io.BytesIO()
 	dung = set()
@@ -2062,6 +2075,9 @@ def _zip_tu_to(lo, ds, zip_ten):
 				t = "%d-%s" % (i, ten)
 			dung.add(t)
 			zz.writestr(t, b)
+	loi = kiem_zip_unc_lo("gop.zip", len(z.getvalue()))
+	if loi:
+		frappe.throw(loi)
 	g = frappe.get_doc({"doctype": "File", "file_name": ten_zip_unc_lo(zip_ten, lo.name), "content": z.getvalue(),
 		"is_private": 1, "attached_to_doctype": DT, "attached_to_name": lo.name})
 	g.flags.skip_file_size_check = True

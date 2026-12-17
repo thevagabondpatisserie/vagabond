@@ -47,7 +47,7 @@ def _man():
 	r = subprocess.run(["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "unc_lo_zip_886.js")],
 		capture_output=True, text=True, timeout=120)
 	dung("bộ hành vi chạy đạt:\n" + (r.stdout + r.stderr)[-1500:], r.returncode == 0)
-	dung("đủ 19 ca", "19 ca dat, 0 ca hong" in r.stdout)
+	dung("đủ 21 ca", "21 ca dat, 0 ca hong" in r.stdout)
 
 
 @ca("v886 màn và máy chủ cùng một giới hạn zip UNC cả lô")
@@ -125,3 +125,15 @@ def _ten_zip():
 	la("bỏ đường dẫn", lc.ten_zip_unc_lo("C:\\tai ve\\unc.ZIP", "LC-1"), "unc.ZIP")
 	la("thêm đuôi", lc.ten_zip_unc_lo("unc", "LC-1"), "unc.zip")
 	la("rỗng", lc.ten_zip_unc_lo("  ", "LC-1"), "UNC-lo-LC-1.zip")
+
+
+@ca("v889 Codex #847: giới hạn tờ giải nén giữ như đường zip máy chủ (mỗi tờ 8 MB, tổng 80 MB, 200 tờ), không áp trần zip 30 MB lên dữ liệu chưa nén")
+def _gioi_han_to():
+	tong, loi = 0, []
+	for i in range(8):
+		loi.append(lc.kiem_to_unc_lo(8, "to%d.pdf" % i, 4 * MB, tong))
+		tong += 4 * MB
+	la("tám tờ 4 MB (32 MB) nhận", loi, [""] * 8)
+	dung("tờ 9 MB từ chối", "quá 8 MB" in lc.kiem_to_unc_lo(1, "to.pdf", 9 * MB, 0))
+	dung("tổng quá 80 MB từ chối", "quá 80 MB" in lc.kiem_to_unc_lo(30, "to.pdf", 3 * MB, 78 * MB))
+	dung("201 tờ từ chối", "quá 200" in lc.kiem_to_unc_lo(201, "to.pdf", MB, 0))

@@ -191,6 +191,16 @@ function hop(a) {
   e4.g.lcVeLo(loGia()); await nghi(); await e4.tl.getElementById('lcUncLo').onclick(); await nghi();
   la('tờ vẫn quá trần máy chủ: báo đúng tờ, không gọi đính', [e4.goi.length, /tờ 99990001_FT2688000000001\.pdf nặng quá mức máy chủ nhận/.test(e4.tl.body.textContent)], [0, true]);
 
+  /* Codex #847: tờ hỏng một byte mà vẫn giải được (kiểu lưu thẳng và kiểu nén) thì chặn, không gửi. */
+  for (var kieu of [false, true]) {
+    var zb = taoZip([{ ten: '99990001_FT2688000000001.pdf', b: toGia(1), nen: kieu }]);
+    if (kieu) { zb = taoZip([{ ten: '99990001_FT2688000000001.pdf', b: toGia(1), nen: true }]); var o = zb.readUInt32LE(zb.length - 6); var dauCrc = o + 16; zb.writeUInt32LE((zb.readUInt32LE(dauCrc) ^ 1) >>> 0, dauCrc); }
+    else zb[30 + '99990001_FT2688000000001.pdf'.length + 20] ^= 1;
+    var e5 = napApp(new File([zb], 'hong-byte.zip'), {});
+    e5.g.lcVeLo(loGia()); await nghi(); await e5.tl.getElementById('lcUncLo').onclick(); await nghi();
+    la('tờ hỏng (' + (kieu ? 'nén, lệch CRC' : 'lưu thẳng, lệch một byte') + '): báo, không gửi gì', [e5.tai.length, e5.goi.length, /bị hỏng/.test(e5.tl.body.textContent)], [0, 0, true]);
+  }
+
   /* v889: nút Tải kết quả từ MB chọn bảng (PDF) và zip: bảng đi đường cũ, zip gửi từng tờ. */
   var m = napApp([new File([toGia(9)], 'Ket qua giao dich.pdf', { type: 'application/pdf' }), zipGia('unc.zip', [{ ten: 'rac.bin', b: Buffer.alloc(12 * MB), nen: false }])],
     { 'vagabond.ho_so_bo_sung.nen_tep': function (ts) { return { ma: ts.tep, ten: 'Ket qua giao dich.pdf', url: '/x' }; },

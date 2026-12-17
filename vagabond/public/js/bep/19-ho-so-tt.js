@@ -4637,6 +4637,16 @@ function lcKiemTepUncLo(ten, size) {
    giải bằng DecompressionStream). Trả mảng File PDF, bỏ thư mục và tệp khác PDF.
    Không chạy mã trong tệp, chỉ đọc byte. */
 var LC_ZIP_TOI_DA_TO = 200;
+var LC_CRC = null;
+function lcCrc32(b) {
+  if (!LC_CRC) {
+    LC_CRC = [];
+    for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; LC_CRC[n] = c >>> 0; }
+  }
+  var x = 0xFFFFFFFF;
+  for (var i = 0; i < b.length; i++) x = LC_CRC[(x ^ b[i]) & 0xFF] ^ (x >>> 8);
+  return (x ^ 0xFFFFFFFF) >>> 0;
+}
 async function lcGiaiZip(f) {
   var buf = new Uint8Array(await f.arrayBuffer()), dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
   var cuoi = -1;
@@ -4649,6 +4659,7 @@ async function lcGiaiZip(f) {
   for (var k = 0; k < n; k++) {
     if (p + 46 > buf.length || dv.getUint32(p, true) !== 0x02014b50) throw new Error('tệp zip hỏng, tải lại từ MB.');
     var cach = dv.getUint16(p + 10, true), co = dv.getUint16(p + 8, true), nen = dv.getUint32(p + 20, true);
+    var crc = dv.getUint32(p + 16, true), goc = dv.getUint32(p + 24, true);
     var lt = dv.getUint16(p + 28, true), lx = dv.getUint16(p + 30, true), lg = dv.getUint16(p + 32, true), dau = dv.getUint32(p + 42, true);
     var ten = td.decode(buf.subarray(p + 46, p + 46 + lt)).replace(/\\/g, '/');
     p += 46 + lt + lx + lg;
@@ -4662,6 +4673,9 @@ async function lcGiaiZip(f) {
       if (typeof DecompressionStream === 'undefined') throw new Error('trình duyệt này chưa giải nén được zip. Cập nhật trình duyệt rồi thử lại.');
       b = new Uint8Array(await new Response(new Blob([du]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
     } else throw new Error('tệp zip nén theo kiểu máy chưa đọc được.');
+    /* Codex #847: tờ hỏng mà vẫn giải được thì phải chặn ở đây, máy chủ gộp lại
+       zip mới nên không còn thấy lỗi gốc. Đối chiếu kích thước và CRC mục lục. */
+    if (b.length !== goc || lcCrc32(b) !== crc) throw new Error('tờ ' + ngan + ' trong zip bị hỏng. Tải lại tệp zip từ MB.');
     ra.push(new File([b], ngan, { type: 'application/pdf' }));
   }
   return ra;
