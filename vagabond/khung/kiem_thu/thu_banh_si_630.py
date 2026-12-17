@@ -36,6 +36,7 @@ if "frappe.rate_limiter" not in sys.modules:
 
 from vagabond import banh_si as bs  # noqa: E402
 from vagabond import ung_truoc_don as utd  # noqa: E402
+from vagabond import gia_si as gs  # noqa: E402
 
 GOC = Path(__file__).resolve().parents[3]
 HOM = "2026-11-02"
@@ -75,7 +76,9 @@ def _gia_cua_khach():
 			return [_fr._dict(name=m, item_name="Bánh " + m, image="/files/%s.jpg" % m, stock_uom="Cái", item_group="Bánh mì")
 				for m in ten if m != "BANU00009"]
 		return []
-	with mock.patch.object(_fr, "get_all", get_all):
+	# v890: tầng bảng giá (gia_si.tang_bang) có ca riêng ở thu_gia_si_890; ca này giữ tầng hợp đồng.
+	rong = mock.patch.object(gs, "tang_bang", lambda k, n: (None, {}, None, {}))
+	with mock.patch.object(_fr, "get_all", get_all), rong:
 		ra = bs.gia_cua_khach("SI00012", HOM)
 	ip = [f for dt, f in hoi if dt == "Item Price"][0]
 	la("đọc đúng bảng giá riêng", ip.get("price_list"), bs.BANG_GIA)
@@ -85,8 +88,8 @@ def _gia_cua_khach():
 	la("chỉ món đang bán, không biến thể", (it.get("disabled"), it.get("is_sales_item"), it.get("has_variants")), (0, 1, 0))
 	la("món ngừng bán không hiện", sorted(ra), ["BANU00001", "BANU00002"])
 	la("giá đúng", (ra["BANU00001"]["gia"], ra["BANU00002"]["gia"]), (28000.0, 32000.0))
-	with mock.patch.object(_fr, "get_all", lambda dt, **k: []):
-		la("khách chưa có giá riêng thì không có món nào", bs.gia_cua_khach("SI00099", HOM), {})
+	with mock.patch.object(_fr, "get_all", lambda dt, **k: []), rong:
+		la("khách chưa có giá riêng, chưa có bảng giá sỉ thì không có món nào", bs.gia_cua_khach("SI00099", HOM), {})
 	la("không có khách thì rỗng", bs.gia_cua_khach("", HOM), {})
 
 
@@ -98,8 +101,12 @@ def _mot_nguon_gia():
 	for t in ("toi", "dat", "bang_gia"):
 		dung(t + " đọc giá qua gia_cua_khach", "gia_cua_khach(" in ham[t])
 	la("chỉ _dong_gia đọc Item Price của bảng riêng", sorted(t for t, m in ham.items() if "'Item Price', filters" in m), ["_dong_gia"])
+	# v890: gia_si.py ghi giá hợp đồng vào bảng giá riêng nhưng chỉ đọc qua banh_si._dong_gia.
+	gs_ma = (GOC / "vagabond/gia_si.py").read_text(encoding="utf-8")
+	dung("gia_si.py đọc bảng giá riêng qua _dong_gia, không tự lọc Item Price", "bs._dong_gia(" in gs_ma
+		and '"Item Price", filters' not in gs_ma and "'Item Price', filters" not in gs_ma)
 	for p in (GOC / "vagabond").glob("*.py"):
-		if p.name in ("banh_si.py",):
+		if p.name in ("banh_si.py", "gia_si.py"):
 			continue
 		dung(p.name + " không chạm bảng giá riêng", "Giá sỉ theo khách" not in p.read_text(encoding="utf-8") and "BANG_GIA_SI" not in p.read_text(encoding="utf-8"))
 

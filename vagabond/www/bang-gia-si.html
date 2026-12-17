@@ -1,0 +1,52 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>{{ chu('bgs890_td_trang') | e }}</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="/assets/vagabond/web_order/nen.css">
+<link rel="stylesheet" href="/assets/vagabond/web_vue/si/si.css">
+<style>
+.bgs-tbl th{font-family:var(--sans);font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--fog-2);font-weight:400;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+.bgs-tbl th.m{text-align:left}
+.bgs-tbl td.p{font-size:14px}
+.bgs-dau{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:16px;padding-bottom:4px}
+.bgs-dau .meta{font-size:13px;text-align:right}
+@media print{
+  @page{margin:12mm}
+  body{background:#fff;color:#111}
+  .glow,.sky,.bgs-nut{display:none!important}
+  .h1,.si-tbl td.p{color:#0b6b7a!important}
+  .si-tbl td.n,.si-h1 em{color:#111!important}
+  .meta,.si-note,.bgs-tbl th,.si-tbl td.n small{color:#555!important}
+  .si-tbl td{border-color:#ddd!important}
+  .si-anh img{width:36px;height:36px}
+  .bgs-logo{filter:invert(1)}
+}
+</style></head>
+<body><div class="glow"></div><div class="si">
+<header class="wrap bgs-dau"><a href="/banh-si"><img class="bgs-logo" src="/assets/vagabond/web_order/logo-trang.png" width="78" height="32" alt="{{ chu('bgs890_logo_alt') | e }}"></a>
+{% if ten_quan %}<span class="meta">{{ chu('bgs890_gui_rieng', ten=ten_quan) | e }}</span>{% endif %}</header>
+<main class="wrap si-main">
+{% if not bang %}
+<div class="meta"><span>{{ chu('bgs890_nhan') | e }}</span></div>
+<h1 class="h1 si-h1 si-h1-nho">{{ chu('bgs890_tieu_de') | e }}</h1>
+<div class="si-the"><b>{{ chu('bgs890_sai_link') | e }}</b>
+<p class="si-note">{{ chu('bgs890_sai_link_mo_ta') | e }}</p></div>
+<a class="si-btn bgs-nut" href="/banh-si">{{ chu('bgs890_nut_trang_si') | e }}</a>
+<a class="si-btn2 bgs-nut" href="https://zalo.me/thevagabondsaigon" target="_blank" rel="noopener">{{ chu('bgs890_nut_zalo', zalo=nut_zalo) | e }}</a>
+{% else %}
+<div class="meta"><span>{{ chu('bgs890_nhan') | e }}</span>{% if bang.ap_tu %}<span>{{ chu('bgs890_ap_tu', ngay=frappe.utils.formatdate(bang.ap_tu, "dd/MM/yyyy")) | e }}</span>{% endif %}</div>
+<h1 class="h1 si-h1 si-h1-nho">{{ chu('bgs890_tieu_de') | e }}<em>{{ chu('bgs890_tieu_de_phu') | e }}</em></h1>
+<table class="si-tbl bgs-tbl"><thead><tr><th></th><th class="m">{{ chu('bgs890_cot_mon') | e }}</th>
+{% if bang.ba_muc %}<th>{{ chu('bgs890_cot_duoi', so=bang.cot[1][0]) | e }}</th><th>{{ chu('bgs890_cot_khoang', tu=bang.cot[1][0], den=bang.cot[1][1]) | e }}</th><th>{{ chu('bgs890_cot_tu', so=bang.cot[2][0]) | e }}</th>
+{% else %}<th>{{ chu('bgs890_cot_gia') | e }}</th>{% endif %}</tr></thead><tbody>
+{% for m in bang.mon %}<tr><td class="si-anh">{% if m.anh %}<img src="{{ m.anh | e }}" alt="" loading="lazy">{% else %}<span>🥐</span>{% endif %}</td>
+<td class="n">{{ m.ten | e }}{% if m.nhom %}<small>{{ m.nhom | e }}</small>{% endif %}</td>
+{% for g in m.gia %}<td class="p">{% if g %}{{ gia(g) }}{% endif %}</td>{% endfor %}</tr>
+{% endfor %}</tbody></table>
+<p class="si-note">{% if bang.ba_muc %}{{ chu('bgs890_ghi_chu_muc') | e }} {% endif %}{{ chu('bgs890_ghi_chu') | e }}</p>
+<a class="si-btn bgs-nut" href="/banh-si">{{ chu('bgs890_nut_thu') | e }}</a>
+<button class="si-btn2 bgs-nut" type="button" onclick="window.print()">{{ chu('bgs890_nut_pdf') | e }}</button>
+<a class="si-btn2 bgs-nut" href="https://zalo.me/thevagabondsaigon" target="_blank" rel="noopener">{{ chu('bgs890_nut_zalo', zalo=nut_zalo) | e }}</a>
+{% endif %}
+</main>
+<footer class="si-chan">{{ chu('bgs890_chan') | e }}</footer>
+</div></body></html>

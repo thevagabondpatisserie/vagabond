@@ -53,7 +53,9 @@ MAN_LAP_PHIEU = [
 	"scrDxSua",  # v656: phiếu đề xuất công thức (bánh mới, điều chỉnh)
 	"scrSaoKeChoTraTruoc",  # v728 Codex #670: ghi tiền khách trả trước từ dòng sao kê (21, trước 48)
 	"scrTbiSua", "scrTbiGhi",  # v838: khai, sửa máy; ghi Vệ sinh, Báo hỏng, Đã sửa (sổ Thiết bị và bảo trì)
+	"scrTsGiao", "scrTsThu",  # v889 Codex #846: Bàn giao tài sản, Thu về Kho
 	"scrHoanCoc",  # v851: yêu cầu hoàn cọc khách vào TK cá nhân Giám đốc (55, sau 48)
+	"qmtHoSo",  # v890 Codex #850: hồ sơ trừ tiền Meta, ghi chú Marketing gõ trước khi Gửi duyệt (80, sau 48)
 ]
 # Man lap phieu nam o phan SAU 48, duoc duyet tung ten (v600 Codex #486).
 # So phan 00-47 da het cho, ma man Phieu tinh gia thu thuoc 53-gia-von-tam.js.
@@ -68,6 +70,8 @@ SAU_48_DUOC_BOC = {"gvtManPhieu": "53-gia-von-tam.js",
 	"scrSoDuNap": "55-so-du-tra-truoc.js",
 	# v851: màn Hoàn cọc cho khách ở 55, cùng điều kiện như scrSoDuNap.
 	"scrHoanCoc": "55-so-du-tra-truoc.js",
+	# v890 Codex #850: hồ sơ trừ tiền Meta ở 80, cùng điều kiện như scrSoDuNap.
+	"qmtHoSo": "80-chi-phi-meta.js",
 	# v614 Codex #505: màn Chiến dịch ở 58, cùng điều kiện. Không móc sdGhep
 	# (luật phần sau 48): ghép bản nháp bằng dat() vào crmCdKhoiPhuc.
 	"scrCrmCd": "58-crm.js",
@@ -110,6 +114,8 @@ MIEN = {
 	"scrDuChiSoan": "chỉ chọn một ngày chi rồi bấm soạn, đợt soạn ra lưu ngay trên máy chủ",
 	# v780: chỉ tích chọn hồ sơ có sẵn rồi bấm Lập lô, lô lưu ngay trên máy chủ.
 	"scrLoChiTao": "chỉ tích chọn hồ sơ có sẵn rồi bấm Lập lô, lô lập ra lưu ngay trên máy chủ",
+	# v890 Vagabond Atelier (#825): màn chỉ có một ô câu ngắn; bản nháp cấu hình giữ trong ATL suốt phiên, app chỉ đọc, không lập chứng từ.
+	"scrAtelierTao": "một câu ngắn, cấu hình nháp giữ trong bộ nhớ phiên, app chỉ đọc không lập chứng từ",
 	"scrMfgNew": "danh sách lệnh do máy tính từ nhu cầu, mở lại là tính lại; bấm tạo là tạo lệnh ngay",
 	"scrPhLap": "chỉ là màn chọn loại việc và chọn đơn, form hoàn tiền phía sau đã có bản nháp",
 	"scrNhapSaoKe": "nhập tệp sao kê, không có ô gõ tay",

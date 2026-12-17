@@ -2044,13 +2044,76 @@ Quán, khách sạn đăng ký đặt sỉ trên web. Sales duyệt, đặt giá
 
 **Các bước**
 1. Khách sỉ web: xem đăng ký, bấm [[Duyệt và mở đặt sỉ]] hoặc [[Từ chối đăng ký]].
-2. Giá riêng: sửa giá từng món, bấm [[Lưu giá]]. Thôi bán món: [[Thôi bán món này cho khách]].
+2. Chọn bảng giá của quán, thêm giá hợp đồng nếu đã thương lượng (xem mục Giá khách sỉ: bảng giá của quán và giá hợp đồng).
 3. Đơn sỉ web: xem theo ngày giao, bấm một đơn.
 4. Khách chuyển khoản: [[Khách đã chuyển, kiểm tiền về]]. Giao: [[Giao hàng và xuất hoá đơn]].
 
 **Lưu ý**
 - Giá sỉ và ai được duyệt: việc này do giám đốc quyết.
 - Đơn sỉ đặt trên web không đổ về Pancake. Đơn nằm ở màn Đơn sỉ web trên app, kèm tin báo vào nhóm Zalo Bán hàng (và nhóm Sản xuất khi tới ngày làm).
+
+## Bảng giá sỉ: bảng cho quán mới và bảng của từng nhóm quán
+Từ khoá: bảng giá sỉ, sỉ chung, sỉ thường, sỉ lớn, giá sỉ theo số lượng, mua nhiều giảm nhiều, bảng giá quán mới, mức sàn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc (sửa), Sales và Kế toán (xem) | Bảng giá sỉ | [[+ Bảng giá mới]], [[Lưu]], [[Tải Excel]], [[Nạp Excel]], [[Cách dùng]] |
+
+Bánh sỉ dùng chung mã với bánh lẻ, chỉ khác giá. Mỗi bảng giá sỉ có tên, giá gõ từng món. Bảng cho quán mới có ba mức số lượng: đặt càng nhiều cái một món trong một đơn thì càng rẻ.
+
+**Các bước**
+1. Mở Bán hàng > Bánh sỉ > Bảng giá sỉ, bấm chip tên bảng (Sỉ chung, Sỉ thường, Sỉ lớn).
+2. Gõ giá từng món. Ô trống là món không có trong bảng. Xoá giá là bỏ món khỏi bảng.
+3. Bấm nút Lưu ở đáy màn (nút ghi số giá đã đổi).
+4. Nhiều món: bấm [[Tải Excel]], điền cột giá, bấm [[Nạp Excel]], xem lại rồi bấm Lưu.
+5. Bảng mới: bấm [[+ Bảng giá mới]], đặt tên, chọn kiểu giá, dùng cho ai, chép giá từ bảng nào, bấm [[Tạo bảng giá]].
+6. Đổi việc của bảng: bấm [[Cách dùng]], bật Gửi cho quán mới xin giá, Mức sàn giá hợp đồng, hoặc Ngừng dùng bảng này, bấm [[Lưu cách dùng]].
+
+**Lưu ý**
+- Chỉ giám đốc sửa được bảng, kể cả trên Desk. Sales gửi giá riêng cho quán bằng giá hợp đồng.
+- Ba bảng Sỉ chung, Sỉ thường, Sỉ lớn có sẵn nhưng còn trống giá. Giám đốc phải điền giá bảng Sỉ chung thì quán mới mới thấy món và nhận được bảng giá.
+- Mức số lượng tính theo số cái từng món trong một đơn (mặc định 50 và 200). Đơn đã đặt giữ giá cũ.
+
+## Giá khách sỉ: bảng giá của quán và giá hợp đồng
+Từ khoá: giá hợp đồng, giá riêng khách sỉ, gán bảng giá cho quán, thương lượng giá sỉ, giá sỉ lớn, quán ký hợp đồng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Khách sỉ web > một quán | [[+ Thêm giá hợp đồng]], [[Lưu giá hợp đồng]], [[Bỏ giá hợp đồng món này]] |
+
+Quán trả giá tầng cao nhất mình có: giá hợp đồng của quán, rồi tới bảng giá của quán, rồi tới bảng cho quán mới.
+
+**Các bước**
+1. Mở Khách sỉ web, bấm một quán.
+2. Thẻ Bảng giá của quán: bấm chip bảng (Sỉ thường, Sỉ lớn...). Quán mới để bảng quán mới.
+3. Thẻ Giá quán đang trả: mỗi món có chip nguồn giá (Hợp đồng hoặc tên bảng) và mức số lượng.
+4. Đã thương lượng giá riêng: bấm món hoặc [[+ Thêm giá hợp đồng]], gõ giá đã gồm VAT, số hợp đồng và ngày hết hạn nếu có, bấm [[Lưu giá hợp đồng]].
+5. Giá không thấp hơn bảng mức sàn: áp ngay. Thấp hơn: hiện Chờ Kế toán duyệt, tới lúc duyệt quán trả giá bảng.
+6. Bỏ giá riêng: bấm món, bấm [[Bỏ giá hợp đồng món này]]. Quán về giá bảng.
+
+**Lưu ý**
+- Kế toán trả lại thì thẻ Giá hợp đồng chưa áp ghi lý do; nhóm Zalo Bán hàng nhận tin (không có số tiền).
+- Hợp đồng sắp hết hạn: nhóm Zalo Bán hàng nhận tin nhắc trước 15 ngày. Hết hạn thì quán về giá bảng.
+- Giá riêng các quán đang có trước bản này giữ nguyên, coi như hợp đồng đã duyệt.
+
+## Giá hợp đồng sỉ: Kế toán duyệt giá thấp hơn mức sàn
+Từ khoá: duyệt giá hợp đồng, giá sỉ thấp, giá dưới mức sàn, trả lại giá, kế toán duyệt giá sỉ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Giá hợp đồng sỉ, Việc cần làm | Duyệt giá, [[Trả lại]] |
+
+Sales gửi giá hợp đồng thấp hơn bảng mức sàn (Sỉ lớn) thì phải chờ Kế toán duyệt. Giám đốc không duyệt việc này.
+
+**Các bước**
+1. Mở Kế toán > Công nợ > Giá hợp đồng sỉ (hoặc dòng Giá hợp đồng sỉ chờ duyệt ở Việc cần làm).
+2. Mỗi thẻ ghi quán, món, giá xin, mức sàn và số chênh.
+3. Đồng ý: bấm nút Duyệt giá, xác nhận. Quán trả giá này từ ngày áp dụng.
+4. Không đồng ý: bấm [[Trả lại]], gõ lý do để Sales sửa.
+
+**Lưu ý**
+- Nhóm Zalo kế toán nhận tin khi có giá chờ duyệt (có số tiền).
+- Hợp đồng đã hết hạn thì không duyệt được: trả lại để Sales gửi giá mới.
 
 ## Đơn sỉ web: chốt ngày giao và nhóm Đơn sỉ trên Kiểm bánh
 Từ khoá: ngày muốn nhận, ngày giao xác nhận, dời ngày giao sỉ, chờ xếp lịch, đơn sỉ theo ngày, lịch Bếp
