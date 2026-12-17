@@ -313,6 +313,7 @@ async function ccBam(e) {
   if (e.target.closest('[data-bdhchon]')) { bdhChon(); return; }
   if (e.target.closest('[data-bdhgui]')) { bdhGuiDau(); return; }
   if (e.target.closest('[data-bdhhu]')) { go(scrHuDau); return; }
+  if (e.target.closest('[data-pumo]')) { go(scrPU); return; }
   if (e.target.closest('[data-cclich]')) { go(scrLlv); return; }
   if (e.target.closest('[data-ccdk]')) { dkS.tuan = ''; go(scrDkCa); return; }
   if (e.target.closest('[data-ccvdx]')) { cvMoDaXong(); return; }
@@ -1401,7 +1402,7 @@ function bdhGocTinh(kq) {
       '<span style="font-size:14px;font-weight:700;text-align:center">' + BDH_TINH[k].ten + '</span></button>';
   }
   return '<div class="card" style="padding:12px 16px 14px">' + ccNhanHang('Góc tĩnh') +
-    '<div style="display:flex;flex-direction:row;gap:8px;margin-top:10px">' + o('chuoi') + o('mo') + '</div></div>';
+    '<div style="display:flex;flex-direction:row;gap:8px;margin-top:10px">' + o('chuoi') + o('mo') + '</div>' + (typeof puThe === 'function' ? puThe() : '') + '</div>';
 }
 /* Mở màn toàn màn hình. Mã vẽ nạp một lần rồi nhớ; mất mạng thì báo, bấm lại là nạp lại. */
 function bdhTinhTam(loai) {

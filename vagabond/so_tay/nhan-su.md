@@ -770,6 +770,29 @@ Dưới thẻ Pháp ngữ hôm nay có thẻ Góc tĩnh với hai ô. Bấm vào
 - Không ảnh hưởng chấm công.
 - Logo tiệm nằm ở góc dưới bên trái, có sẵn trong ảnh chụp màn hình.
 
+## Pâtisserie University: học 3 câu mỗi ca
+Từ khoá: pâtisserie university, patisserie university, học, đào tạo, training, câu hỏi, chuỗi ca, bộ dễ, bộ vừa, bộ khó, bánh ba tầng, chấm công
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Chấm công (/cham-cong) | [[Pâtisserie University]], [[Chơi lượt hôm nay]], [[Câu tiếp theo]], [[Xong lượt]] |
+
+Một chương trình học chung cho mọi nhân viên, không chia theo bộ phận. Có ba bộ Dễ, Vừa, Khó, ứng với ba bậc Học việc, Vững nghề, Kèm người mới. Câu hỏi trộn nhiều chủ đề: thương hiệu, công thức, bảo quản, chào khách, nghi lễ, tiếng Anh ngành bánh.
+
+**Các bước**
+1. Mở Chấm công, bấm thẻ [[Pâtisserie University]] dưới Góc tĩnh.
+2. Bấm [[Chơi lượt hôm nay]]: mỗi lượt 3 câu. Chạm một đáp án, đáp án đúng và lời giải hiện ngay.
+3. Bấm [[Câu tiếp theo]], câu cuối bấm [[Xong lượt]]. Mở lại trong ngày thì vẫn là 3 câu đó. Trả lời hết rồi thì nút đổi thành [[Xem lại lượt hôm nay]], xem lại từng câu kèm lời giải.
+
+**Lưu ý**
+- Chưa có bài thi lên bậc, chưa có thưởng. Hiện ai cũng học bộ Dễ.
+- Chuỗi không phạt: nghỉ một ngày không đứt chuỗi, bỏ lâu thì về 0 rồi bắt đầu lại. Không xếp hạng.
+- Câu đúng 14 ngày sau mới hỏi lại, câu sai được hỏi lại sớm hơn.
+- Chưa thấy câu hỏi: kho câu đang được soạn và duyệt.
+
+**Người quản lý (quyền quản trị hệ thống)**
+Câu hỏi nằm ở Desk, doctype Vagabond Cau Hoi Dao Tao, nhập bằng Data Import. Chỉ câu trạng thái dung mới ra đề, câu mới để cho_duyet tới khi người phụ trách duyệt.
+
 ## Đăng ký ca
 Từ khoá: đăng ký ca, chọn ca, ca muốn làm, đăng ký lịch, nhận đăng ký
 
