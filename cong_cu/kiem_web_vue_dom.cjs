@@ -1684,6 +1684,10 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
   });
   await test('N822 v822 tab In season: câu ngưng nhận đặt ngay dưới dòng lịch nhận; Biên tập web đổi được, nhãn trống dùng câu mặc định; mùa không có lịch thì ẩn',async()=>{
     const CAU='Bánh có thể ngưng nhận đặt do đã nhận đủ đơn hàng mà không thể báo trước';
+    /* v879: đóng trang rồi mới đóng ngữ cảnh. Lời gọi nhãn Biên tập web (p.route cong_khai) về sau khung mùa; máy CI chậm
+       thì lời gọi còn bay lúc ca đóng ngữ cảnh, route.fetch ném TargetClosedError chưa bắt và cả bộ dừng với mã 1 (ngã hai lần
+       trên PR 835, tám mươi ca trước đó đã đạt). Gỡ route trước, bỏ qua lời gọi đang bay. */
+    const dongCa=async(p,c)=>{await p.unrouteAll({behavior:'ignoreErrors'}); await c.unrouteAll({behavior:'ignoreErrors'}); await c.close();};
     const mo=async(nhan,boLuat)=>{
       const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh'});
       await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
@@ -1705,22 +1709,22 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
         co:parseFloat(getComputedStyle(n).fontSize),ngang:document.documentElement.scrollWidth};});
     assert.ok(vt.ke&&vt.duoi,'câu nằm ngay dưới dòng lịch nhận');
     assert.ok(vt.co>=13,'chữ từ 13 px: '+vt.co); assert.ok(vt.ngang<=390,'390 px không tràn: '+vt.ngang);
-    assert.deepEqual(loi,[]); await c.close();
+    assert.deepEqual(loi,[]); await dongCa(p,c);
     ({c,p,loi}=await mo({mv_ngung_bao:'Câu Marketing đổi <thử>'},false));
     await p.locator('#muaNgung').waitFor();
     /* v839: nhãn Biên tập web về sau khung mùa (hai lời gọi song song); chờ nhãn áp rồi mới đọc,
        không thì ca đọc câu mặc định khi máy CI chậm (ngã hai lần trên PR 812). */
     await p.waitForFunction(()=>{const n=document.getElementById('muaNgung');return n&&n.innerText.trim()==='Câu Marketing đổi <thử>';},null,{timeout:8000}).catch(()=>{});
     assert.equal((await p.locator('#muaNgung').innerText()).trim(),'Câu Marketing đổi <thử>','nhãn Biên tập web thắng, hiện như chữ thường');
-    await c.close();
+    await dongCa(p,c);
     ({c,p,loi}=await mo({mv_ngung_bao:'   '},false));
     await p.locator('#muaNgung').waitFor();
     assert.equal((await p.locator('#muaNgung').innerText()).trim(),CAU,'nhãn trống thì dùng câu mặc định');
-    await c.close();
+    await dongCa(p,c);
     ({c,p,loi}=await mo(null,true));
     assert.equal(await p.locator('#muaLuat').count(),0,'mùa không có lịch nhận thì không có dòng lịch');
     assert.equal(await p.locator('#muaNgung').count(),0,'và không có câu ngưng nhận');
-    assert.deepEqual(loi,[]); await c.close();
+    assert.deepEqual(loi,[]); await dongCa(p,c);
   });
   await test('L794 biên nhận trên iPhone: bảng Khác có logo ngân hàng (VPBank, HDBank) tải được, app không có logo hiện chữ viết tắt, dòng cao từ 44 px, 390 px không tràn', async()=>{
     const fs=require('node:fs');

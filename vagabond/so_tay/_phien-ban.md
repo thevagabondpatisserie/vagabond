@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v879
+- Thông báo dạng thẻ ảnh bánh trên trang đặt bánh
+
 ## v878
 - Đối soát thẻ tín dụng: dòng Meta tự nối với bút toán Chi phí Meta
 
