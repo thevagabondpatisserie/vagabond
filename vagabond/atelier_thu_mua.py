@@ -256,10 +256,11 @@ def gia_chot_moc(ch, kq):
 	if not t:
 		return None, None
 	if ch.get("loai") == "so_gia":
-		hs = kq.get("he_so_cau")
-		if not hs or not t.get("don_gia_kho"):
+		# Codex #848: chốt theo ĐÚNG số cần mua (tổng tới kho / số lượng yêu cầu), cùng cơ sở với
+		# tinh_moc nhân lại số cần mua. Chia theo lượng thực mua sau làm tròn gói thì mở lại lệch.
+		if not t.get("don_gia_cau"):
 			return None, None
-		return round(t["don_gia_kho"] * hs, 4), ch.get("don_vi")
+		return round(t["don_gia_cau"], 4), ch.get("don_vi")
 	return round(t["gia_don_vi"], 4), kq.get("don_vi")
 
 

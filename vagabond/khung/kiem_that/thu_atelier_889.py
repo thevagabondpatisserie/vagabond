@@ -181,6 +181,14 @@ def _luong_app():
 		dung("người khác tắt app: chặn quyền", isinstance(_loi(at.tat, app1["name"]), frappe.PermissionError))
 		la("danh sách của người khác không có app này", [r.name for r in at.cua_toi()["ds"]], [])
 		la("ô ghim của người khác không có app này", at.o_ghim(["AT:" + app1["name"]]), {})
+	# Codex #848 P1: quản trị (System Manager) đọc qua Desk hay /api/resource cũng không thấy app, nhật ký của người khác.
+	qt = _nguoi("kiem-889-qt@example.invalid", ["System Manager"])
+	with _La(qt):
+		la("quản trị: danh sách app qua Desk không có app người khác", frappe.get_list(at.DT_APP, filters={"name": app1["name"]}, pluck="name"), [])
+		dung("quản trị: đọc từng app bị chặn", not frappe.has_permission(at.DT_APP, "read", doc=frappe.get_doc(at.DT_APP, app1["name"])))
+		la("quản trị: nhật ký của người khác không hiện", frappe.get_list(at.DT_NK, filters={"nguoi": tm1}, pluck="name"), [])
+		dung("quản trị: đọc từng dòng nhật ký bị chặn", not frappe.has_permission(at.DT_NK, "read",
+			doc=frappe.get_doc(at.DT_NK, frappe.db.get_value(at.DT_NK, {"nguoi": tm1}, "name"))))
 	with _La(kho):
 		dung("Kho không có quyền Thu mua: không tạo được", isinstance(_loi(at.xem_truoc, cau="So giá bơ cho 48 kg"), frappe.PermissionError))
 		la("Kho: không được tạo", at.cua_toi()["duoc_tao"], False)

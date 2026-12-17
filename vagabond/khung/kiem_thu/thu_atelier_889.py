@@ -172,6 +172,19 @@ def _so_gia():
 	la("thiếu giá đang mua: không mốc, không báo", (k6["moc"], k6["vuot"]), (None, False))
 
 
+@ca("v889 Codex #848: mốc Giá lúc lưu chốt theo đúng số cần mua; lưu xong mở lại, báo giá không đổi thì chênh 0, không báo")
+def _moc_luc_luu_lam_tron_goi():
+	ch, _d = _cau_hinh("So giá bơ cho 48 kg, tính cả phí giao. Báo tôi khi giá tăng hơn 3% so với giá lúc lưu.")
+	ch, _l = ac.kiem_cau_hinh(ch)
+	ch = dict(ch, moc="gia_luc_luu", chieu="tang", nguong=3, canh_bao=1)
+	bg = [_bg("B", 3900000, uom="Thùng", he_so=10000.0, phi=0)]       # 48 kg phải mua 5 thùng = 19.500.000
+	kq = tm.so_gia(ch, bg, MON, None, 8.0, HN)
+	g, dv = tm.gia_chot_moc(ch, kq)
+	la("mốc chốt = tổng / 48 kg", (g, dv), (406250.0, "Kg"))
+	mo_lai = tm.so_gia(dict(ch, moc_gia=g, moc_don_vi=dv, moc_ngay="2026-12-17"), bg, MON, None, 8.0, HN)
+	la("mở lại cùng báo giá: mốc bằng tổng, chênh 0, không báo", (mo_lai["moc"], mo_lai["chenh"], mo_lai["vuot"]), (19500000.0, 0.0, False))
+
+
 @ca("v889 Atelier sửa 48 kg thành 60 kg đổi kết quả; theo dõi giá theo đơn vị, giá bạn đặt; chốt mốc lúc lưu")
 def _sua_va_theo_doi():
 	ch, _l = ac.kiem_cau_hinh(_cau_hinh("So giá bơ cho 48 kg, tính cả phí giao")[0])
