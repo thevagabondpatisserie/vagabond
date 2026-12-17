@@ -40,6 +40,9 @@ def _tk(ten, so9, bat=1, vai=()):
 	u.flags.ignore_permissions = True
 	u.insert(ignore_permissions=True)
 	for v in vai:
+		if not frappe.db.exists("Role", v):
+			# Bench cài mới chưa có vai riêng của site (Quản lý người dùng): dựng trong điểm lưu của ca.
+			frappe.get_doc({"doctype": "Role", "role_name": v, "desk_access": 1}).insert(ignore_permissions=True)
 		u.append("roles", {"role": v})
 	if vai:
 		u.save(ignore_permissions=True)
@@ -65,8 +68,11 @@ class _Phien(object):
 		from frappe.auth import CookieManager, LoginManager
 		from frappe.utils import set_request
 		loc = frappe.local
-		self.cu = {k: getattr(loc, k, None) for k in ("request", "session", "session_obj", "login_manager",
-			"cookie_manager", "request_ip")}
+		# Chỉ nhớ thuộc tính đang có: thuộc tính vốn vắng mà trả về None thì mã khác thấy request None (hasattr) rồi ngã.
+		self.cu = {k: getattr(loc, k) for k in ("request", "session", "session_obj", "login_manager",
+			"cookie_manager", "request_ip") if hasattr(loc, k)}
+		self.vang = [k for k in ("request", "session_obj", "login_manager", "cookie_manager", "request_ip")
+			if not hasattr(loc, k)]
 		self.nguoi = frappe.session.user
 		set_request(method="POST", path="/api/method/vagabond.dang_nhap_nv.dang_nhap")
 		loc.request_ip = "127.0.0.1"
@@ -89,6 +95,12 @@ class _Phien(object):
 		frappe.set_user(self.nguoi)
 		for k, v in self.cu.items():
 			setattr(frappe.local, k, v)
+		for k in self.vang:
+			if hasattr(frappe.local, k):
+				try:
+					delattr(frappe.local, k)
+				except Exception:
+					pass
 		return False
 
 
