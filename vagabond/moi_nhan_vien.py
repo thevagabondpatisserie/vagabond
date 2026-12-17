@@ -260,6 +260,13 @@ def trang_thai(hs_tt, da_dang_nhap, bat, la_pns=False):
 	return "cho_hs" if da_dang_nhap else "cho_mk"
 
 
+def can_link_mk(hs_tt, da_dang_nhap):
+	"""THUẦN (v891): lời mời gửi lại hay chép Zalo có kèm link đặt mật khẩu không. Chưa từng
+	đăng nhập thì có; đã đăng nhập mà hồ sơ chưa duyệt (người mới, hay quên mật khẩu vừa đặt)
+	cũng có; hồ sơ đã duyệt là người đang làm, dùng Quên mật khẩu hay mã Zalo như mọi người."""
+	return (not da_dang_nhap) or hs_tt != "Đã duyệt"
+
+
 def huy_duoc(hs_tt, da_dang_nhap, tai_khoan_moi):
 	"""THUẦN: (được huỷ không, câu lý do). Chỉ huỷ lời mời người được mời CHƯA vào app và hồ sơ
 	chưa gửi lần nào: không mất dữ liệu ai đã điền, không tắt tài khoản người đang dùng."""
@@ -300,6 +307,8 @@ def van_ban_zalo(ho_ten, ten_bo_phan, ngay_bat_dau, lien_ket_mk, dia_chi_app, la
 			dia_chi_app, "." if la_pns else ", điền hồ sơ nhân sự, bấm Gửi duyệt."))
 	if not la_pns:
 		dong.append("%d. Hồ sơ được duyệt là chấm công được ngay." % (3 if lien_ket_mk else 2))
+		# v891 (anh Việt 17/12/2026): nhân viên quên mật khẩu vào bằng mã Zalo, không chờ thư.
+		dong.append("Quên mật khẩu: mở app, bấm Đăng nhập bằng mã Zalo, nhập số điện thoại của bạn.")
 	return "\n".join(dong)
 
 
@@ -334,7 +343,8 @@ def thu_html(ho_ten, ten_bo_phan, ten_diem, ngay_bat_dau, lien_ket_mk, dia_chi, 
 		than += tk.doan("<b>Bước %d.</b> Hồ sơ được duyệt là bạn chấm công được ngay trên app." % (buoc + 1))
 	than += tk.o_kem("Mẹo: mở app trên điện thoại, bấm Chia sẻ, chọn Thêm vào Màn hình chính để lần sau "
 		"%s chỉ cần một chạm.<br>Link đặt mật khẩu chỉ dùng cho email này. Link hết hạn thì nhắn "
-		"người mời để gửi lại." % ("mở app" if la_pns else "chấm công"), goc_anh=g)
+		"người mời để gửi lại.%s" % ("mở app" if la_pns else "chấm công", "" if la_pns else
+		"<br>Quên mật khẩu: mở app, bấm Đăng nhập bằng mã Zalo, nhập số điện thoại của bạn."), goc_anh=g)
 	tieu_de = "Mời bạn vào app của công ty" if la_pns else "Mời bạn vào app nhân viên"
 	if goc_anh is None:
 		return tk.khung(tieu_de, than, chan="nhan_vien", nhan="Lời mời")
@@ -773,10 +783,13 @@ def gui_lai(k=None):
 		frappe.throw("Hồ sơ đã duyệt, người này đã vào làm. Không cần gửi lại lời mời.")
 	if not nguoi:
 		frappe.throw("Hồ sơ chưa có tài khoản app. Mở ở ô Nhân viên, bấm Mời tạo tài khoản app.")
-	moi_tao = not _dang_nhap(nguoi)
+	# v891 (anh Việt 17/12/2026): hồ sơ chưa duyệt thì thư gửi lại LUÔN có link đặt mật khẩu, kể
+	# cả khi người đó đã đăng nhập một lần: người mới hay quên mật khẩu vừa đặt (17/12 một bạn
+	# Giao hàng gõ sai 19 lần sau lần đăng nhập đầu). Sinh link không đổi mật khẩu đang dùng.
+	kem_link = can_link_mk(doc.trang_thai, _dang_nhap(nguoi))
 	# Một mẫu thư cho mọi nguồn, và lỗi gửi thì dừng có câu chữ (Codex #678), không nuốt lỗi.
 	p = {"ho_ten": doc.ho_ten, "ten_bo_phan": doc.ten_bo_phan, "ten_diem": doc.chi_nhanh, "ngay_bat_dau": doc.ngay_bat_dau}
-	doc.email_moi = _gui(doc.email, nguoi, moi_tao, p, False, hs_m.DT, doc.name) or doc.email_moi
+	doc.email_moi = _gui(doc.email, nguoi, kem_link, p, False, hs_m.DT, doc.name) or doc.email_moi
 	hs_m._ghi_nk(doc, "Gửi lại lời mời", doc.email)
 	hs_m._luu(doc)
 	return {"ok": 1}
@@ -790,7 +803,10 @@ def chep_zalo(k=None):
 	if not nguoi:
 		frappe.throw("Hồ sơ chưa có tài khoản app. Mở ở ô Nhân viên, bấm Mời tạo tài khoản app.")
 	_chan_tat(nguoi)
-	lk = "" if _dang_nhap(nguoi) else _lk_mk(nguoi)
+	if loai == "pns":
+		lk = "" if _dang_nhap(nguoi) else _lk_mk(nguoi)
+	else:
+		lk = _lk_mk(nguoi) if can_link_mk(doc.trang_thai, _dang_nhap(nguoi)) else ""
 	if loai == "pns":
 		return {"chu": van_ban_zalo(frappe.utils.get_fullname(nguoi), "", None, lk, _dia_chi_app(), True)}
 	from vagabond import ho_so_nhan_su as hs_m

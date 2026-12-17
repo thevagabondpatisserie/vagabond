@@ -30,6 +30,30 @@ Tự đặt mật khẩu mới qua thư, dùng cả khi mới được cấp tà
 - Đặt xong, mọi máy khác đang đăng nhập tài khoản này bị đăng xuất.
 - Thư không tới dù đã chờ: nhờ quản lý mở hồ sơ bạn, bấm [[Gửi lại thư mời đặt mật khẩu]].
 
+## Đăng nhập bằng mã Zalo
+Từ khoá: đăng nhập bằng mã, mã Zalo, mã OTP đăng nhập, quên mật khẩu, không nhớ mật khẩu, nhân viên mới, số điện thoại, đăng nhập không cần mật khẩu, WhatsApp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên (trừ tài khoản quản trị) | Màn đăng nhập app | [[Đăng nhập bằng mã Zalo]] |
+
+Vào app bằng số điện thoại trong hồ sơ nhân sự, không cần nhớ mật khẩu.
+
+**Các bước**
+1. Ở màn đăng nhập, bấm [[Đăng nhập bằng mã Zalo]].
+2. Gõ số điện thoại, bấm [[Gửi mã qua Zalo]].
+3. Mở tin Zalo, gõ mã 6 số vào ô Mã 6 số. Đủ 6 số là app tự đăng nhập.
+4. App giữ đăng nhập trên máy, chỉ hỏi lại khi 7 ngày không mở app hoặc bạn bấm Đăng xuất.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Số này chưa gắn với tài khoản nhân viên nào | Nhờ quản lý sửa số trong hồ sơ nhân sự |
+| Tài khoản của bạn đang tắt | Nhờ quản lý bật ở Quản lý người dùng |
+| Chưa gửi được mã | Bấm [[Gửi mã qua WhatsApp]] |
+| Đã gửi 5 mã trong 30 phút | Chờ rồi thử lại |
+| Tài khoản quản trị đăng nhập bằng email | Dùng email và mật khẩu |
+
 ## Tải lại app khi có bản mới
 Từ khoá: tải lại app, bản mới, cập nhật app, app cũ, refresh, reload, nút tải lại, chấm đỏ, bong bóng bản mới, QR in thiếu, mã QR chỉ còn một góc
 

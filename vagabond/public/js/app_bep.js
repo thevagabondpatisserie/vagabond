@@ -13919,6 +13919,92 @@ function lgPost(url, body) {
   try { if (window.frappe && frappe.csrf_token) hd['X-Frappe-CSRF-Token'] = frappe.csrf_token; } catch (e) { }
   return fetch(url, { method: 'POST', headers: hd, credentials: 'same-origin', body: JSON.stringify(body) });
 }
+/* v891 (anh Việt 17/12/2026): nhân viên đăng nhập bằng số điện thoại + mã 6 số gửi qua Zalo
+   (WhatsApp khi Zalo lỗi), không cần nhớ mật khẩu. Máy chủ: vagabond.dang_nhap_nv. Mã không bao
+   giờ về trình duyệt; câu lỗi do máy chủ trả (o "cau"). */
+var LG_SDT = '';
+function lgCauMa(r, j) {
+  if (r.status === 429) return 'Thử quá nhiều lần. Chờ vài phút rồi thử lại.';
+  var m = (j && j.message) || {};
+  return m.cau || ('Chưa đăng nhập được (mã ' + r.status + ').');
+}
+function scrLoginMa(buoc, kenh) {
+  var nhapMa = buoc === 'ma';
+  var qua = kenh === 'whatsapp' ? 'WhatsApp' : 'Zalo';
+  root.innerHTML =
+    '<div class="lgw"><div class="lgb">' +
+      '<img class="lgo" src="/files/vagabond_logo_print.png" alt="The Vagabond Pâtisserie">' +
+      '<div class="lgc" id="lgC">' +
+      '<div class="dn-t">Đăng nhập bằng mã ' + qua + '</div>' +
+      (nhapMa ?
+        '<div class="dn-m" id="lgMaCau">Mã 6 số đã gửi qua ' + qua + ' tới số <b>' + h(LG_SDT) + '</b>. Mã dùng được trong 5 phút.</div>' +
+        '<label class="lgl" for="lgMaO">Mã 6 số</label>' +
+        '<input class="lgi" id="lgMaO" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Nhập mã trong tin ' + qua + '">' +
+        '<div class="lge" id="lgE" role="alert"></div>' +
+        '<button class="btn" id="lgMaVao">Đăng nhập</button>' +
+        '<button class="btn gh" id="lgMaLai">Gửi lại mã</button>' +
+        '<button type="button" class="lgfp" id="lgMaSo">Đổi số điện thoại</button>'
+        :
+        '<div class="dn-m">Nhập số điện thoại trong hồ sơ nhân sự của bạn. App gửi mã 6 số qua Zalo, không cần mật khẩu.</div>' +
+        '<label class="lgl" for="lgSdt">Số điện thoại</label>' +
+        '<input class="lgi" id="lgSdt" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xx xxx xxx" value="' + h(LG_SDT) + '">' +
+        '<div class="lge" id="lgE" role="alert"></div>' +
+        '<button class="btn" id="lgMaGui">Gửi mã qua Zalo</button>' +
+        '<button class="btn gh" id="lgMaWa" style="display:none">Gửi mã qua WhatsApp</button>' +
+        '<button type="button" class="lgfp" id="lgMaVe">Đăng nhập bằng email và mật khẩu</button>') +
+      '</div>' +
+      '<div class="lgf">Ứng dụng nghiệp vụ nội bộ</div>' +
+    '</div></div>';
+  var ie = document.getElementById('lgE');
+  function fail(m) { ie.textContent = m || ''; }
+  var running = 0;
+  async function gui(k) {
+    if (running) return;
+    var o = document.getElementById('lgSdt');
+    if (o) LG_SDT = (o.value || '').trim();
+    if (!LG_SDT) { if (o) o.focus(); return fail('Nhập số điện thoại của bạn.'); }
+    fail(''); running = 1; busy(1);
+    try {
+      var r = await lgPost('/api/method/vagabond.dang_nhap_nv.gui_ma', { sdt: LG_SDT, kenh: k || 'zalo' });
+      var j = null; try { j = await r.json(); } catch (e) { j = null; }
+      running = 0; busy(0);
+      var m = (j && j.message) || {};
+      if (r.ok && m.ok) return scrLoginMa('ma', m.kenh || k);
+      if (m.ly_do === 'khong_gui_duoc' && !nhapMa) {
+        var wa = document.getElementById('lgMaWa'); if (wa) wa.style.display = '';
+      }
+      fail(lgCauMa(r, j));
+    } catch (e) { running = 0; busy(0); fail('Lỗi kết nối, kiểm tra mạng rồi thử lại.'); }
+  }
+  if (!nhapMa) {
+    var os = document.getElementById('lgSdt');
+    document.getElementById('lgMaGui').onclick = function () { gui('zalo'); };
+    document.getElementById('lgMaWa').onclick = function () { gui('whatsapp'); };
+    document.getElementById('lgMaVe').onclick = function () { scrLogin(); };
+    os.onkeydown = function (e) { if (e.key === 'Enter') gui('zalo'); };
+    return;
+  }
+  var om = document.getElementById('lgMaO');
+  async function vao() {
+    if (running) return;
+    var ma = (om.value || '').replace(/\D/g, '');
+    if (ma.length !== 6) { om.focus(); return fail('Nhập đủ mã 6 số.'); }
+    fail(''); running = 1; busy(1);
+    try {
+      var r = await lgPost('/api/method/vagabond.dang_nhap_nv.dang_nhap', { sdt: LG_SDT, ma: ma });
+      var j = null; try { j = await r.json(); } catch (e) { j = null; }
+      running = 0; busy(0);
+      if (r.ok && j && j.message && j.message.ok) { clearFresh(); hardNavDich(); return; }
+      fail(lgCauMa(r, j));
+    } catch (e) { running = 0; busy(0); fail('Lỗi kết nối, kiểm tra mạng rồi thử lại.'); }
+  }
+  document.getElementById('lgMaVao').onclick = vao;
+  document.getElementById('lgMaLai').onclick = function () { gui(kenh || 'zalo'); };
+  document.getElementById('lgMaSo').onclick = function () { scrLoginMa(); };
+  om.oninput = function () { if ((om.value || '').replace(/\D/g, '').length === 6) vao(); };
+  om.onkeydown = function (e) { if (e.key === 'Enter') vao(); };
+  try { om.focus(); } catch (e) { }
+}
 function scrLogin(cheDo) {
   var quen = cheDo === 'quen';
   var the = quen ?
@@ -13936,12 +14022,13 @@ function scrLogin(cheDo) {
     '<input class="lgi" id="lgP" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu">' +
     '<div class="lge" id="lgE" role="alert"></div>' +
     '<button class="btn" id="lgGo">Đăng nhập</button>' +
+    '<button class="btn gh" id="lgMa">Đăng nhập bằng mã Zalo</button>' +
     '<button type="button" class="lgfp" id="lgFp">Quên mật khẩu?</button>';
   root.innerHTML =
     '<div class="lgw"><div class="lgb">' +
       '<img class="lgo" src="/files/vagabond_logo_print.png" alt="The Vagabond Pâtisserie">' +
       '<div class="lgc" id="lgC">' + the + '</div>' +
-      '<div class="lgf">Ứng dụng nghiệp vụ nội bộ' + (quen ? '' : '<br>Chưa có mật khẩu thì bấm dòng Quên mật khẩu ở trên.') + '</div>' +
+      '<div class="lgf">Ứng dụng nghiệp vụ nội bộ' + (quen ? '' : '<br>Quên hay chưa có mật khẩu: bấm Đăng nhập bằng mã Zalo, nhập số điện thoại trong hồ sơ nhân sự.') + '</div>' +
     '</div></div>';
   var ie = document.getElementById('lgE');
   function fail(m) { ie.textContent = m || ''; }
@@ -13998,6 +14085,7 @@ function scrLogin(cheDo) {
     } catch (e) { running = 0; busy(0); fail('Lỗi kết nối, kiểm tra mạng rồi thử lại.'); }
   }
   document.getElementById('lgFp').onclick = function () { LG_EMAIL = (iu.value || '').trim(); scrLogin('quen'); };
+  document.getElementById('lgMa').onclick = function () { scrLoginMa(); };
   document.getElementById('lgGo').onclick = doLogin;
   ip.onkeydown = function (e) { if (e.key === 'Enter') doLogin(); };
   iu.onkeydown = function (e) { if (e.key === 'Enter') ip.focus(); };
@@ -29625,7 +29713,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '887';
+var APPVER = '891';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
