@@ -670,3 +670,79 @@ Từ v688 (giám đốc chốt 23/11/2026).
 **Bạn cần làm**
 1. Mỗi sáng đọc tin, nhận hoá đơn của từng phiếu trong danh sách.
 2. Phiếu cũ trước 01/11 còn treo thì Kế toán tự rà trên danh sách Phiếu nhập kho (bỏ lọc ngày), máy không nhắc nữa.
+
+## Vagabond Atelier: tạo app so giá nhà cung cấp bằng một câu
+Từ khoá: vagabond atelier, tạo app, app cá nhân, so giá nhà cung cấp, so giá ncc, báo giá, theo dõi giá, giá tới kho
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kế toán công nợ | Thu mua, nhóm Vagabond Atelier | [[+ Tạo app]], [[Xem trước]], [[Lưu và ghim]] |
+
+Gõ một câu tiếng Việt, máy dựng app cá nhân chỉ để XEM: so giá nhà cung cấp tới kho, hoặc theo dõi giá một mặt hàng. App không đặt hàng, không gửi tin, không ghi sổ.
+
+**Các bước**
+1. Trang chủ, mở Thu mua, kéo xuống nhóm Vagabond Atelier, bấm [[+ Tạo app]].
+2. Gõ câu, ví dụ: So giá bơ cho 48 kg, tính cả phí giao, chỉ lấy báo giá còn hạn. Báo tôi khi giá giảm hơn 5%.
+3. Bấm [[Xem trước]]. Bản xem trước ghi tên app, nguồn giá, hạn báo giá, quy cách, VAT, phí giao, mốc so sánh, ngưỡng cảnh báo và quyền.
+4. Máy hỏi lại (thiếu mặt hàng, thiếu mốc, nhiều mặt hàng trùng tên) thì trả lời trong ô Mô tả điều muốn sửa hoặc chọn mặt hàng trong danh sách.
+5. Muốn đổi thì gõ vào ô Mô tả điều muốn sửa, ví dụ: Đổi thành 60 kg, chỉ lấy báo giá còn hạn, rồi bấm [[Sửa bằng lời]]. Khung Thay đổi so với bản trước liệt kê từng ô đổi.
+6. Bấm [[Lưu và ghim]] để app nằm cả trong Thu mua và trên trang chủ, hoặc [[Lưu riêng]] để chỉ nằm trong Thu mua.
+
+**Lưu ý**
+- Máy đọc câu ngay trong hệ thống, không gửi dữ liệu ra ngoài.
+- Cảnh báo chỉ báo khi giá giảm HƠN ngưỡng (đúng 5% chưa báo), đến chuông thông báo của chính người tạo, và không báo lại khi số không đổi.
+- Chưa có báo giá nào thì app chưa có số: Thu mua nhập báo giá trên Desk trước.
+
+## Vagabond Atelier: mở lại, sửa, ghim và tắt app
+Từ khoá: vagabond atelier, ghim app, bỏ ghim, tắt app, sửa app, app cá nhân
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người đã tạo app | Thu mua, nhóm Vagabond Atelier, hoặc ô ghim trên trang chủ | [[Sửa bằng lời]], biểu tượng ghim, [[Tắt app]] |
+
+App chỉ chính người tạo thấy và mở được. Mỗi lần mở, máy kiểm lại quyền Thu mua và chạy lại trên báo giá mới nhất.
+
+**Các bước**
+1. Bấm tên app trong nhóm Vagabond Atelier, hoặc ô app trên trang chủ.
+2. Sửa: gõ vào ô Mô tả điều muốn sửa, bấm [[Sửa bằng lời]], xem khung Thay đổi so với bản trước, rồi bấm [[Lưu thay đổi]].
+3. Ghim hoặc bỏ ghim: bấm biểu tượng ghim cạnh tên app.
+4. Không dùng nữa: bấm [[Tắt app]], rồi [[Tắt app]] ở hộp xác nhận. App ngừng mở, ngừng cảnh báo, rời ô ghim.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Đã đủ 5 ô ghim | Chọn một ô để bỏ ghim, hoặc chọn Lưu riêng, không ghim. Máy không tự thay ô cũ |
+| Không tìm thấy app, hoặc không có quyền | App của người khác, hoặc tài khoản đã mất vai Thu mua |
+| Vagabond Atelier đang tắt | Quản trị bật lại ở Cài đặt Vagabond Atelier trên Desk |
+
+**Lưu ý**
+- Trang chủ dùng chung 5 ô ghim cho nghiệp vụ và app cá nhân.
+- Quản trị tắt cả Vagabond Atelier, tắt riêng cảnh báo, hay đổi số app và số lượt xem trước mỗi ngày ở Cài đặt Vagabond Atelier.
+
+## Vagabond Atelier: số trên app lấy từ đâu, vì sao báo giá không xếp hạng
+Từ khoá: vagabond atelier, giá tới kho, không xếp hạng, thiếu phí giao, hết hạn, báo giá nháp, giá tham khảo
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | App trong nhóm Vagabond Atelier | [[Xem trước]] |
+
+App chỉ dùng báo giá trên Desk và giá đang mua. Báo giá thiếu số nằm riêng ở dòng không xếp hạng, kèm lý do.
+
+**Số trên app lấy từ đâu**
+| Nguồn | Nhập ở đâu | App hiểu là |
+|---|---|---|
+| Báo giá nhà cung cấp đã gửi | Desk, Mua hàng, Báo giá nhà cung cấp, bấm Gửi | Báo giá xác nhận, có hạn |
+| Báo giá nhà cung cấp bản nháp | Desk, Mua hàng, Báo giá nhà cung cấp, chỉ lưu | Giá tham khảo |
+| Giá đang mua | Khai bảng giá mua | Mốc so sánh |
+
+Giá tới kho = tiền hàng theo số gói phải mua (làm tròn lên cả gói) + phí giao trên báo giá. Nhà cung cấp có hoá đơn GTGT thì so theo giá TRƯỚC VAT, trừ khi câu nói rõ "sau VAT".
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Báo giá chưa có phí giao | Báo giá chưa ghi phí giao. Thêm dòng phí giao ở bảng thuế và phí của báo giá, hoặc bỏ "tính cả phí giao" khỏi câu |
+| Báo giá hết hạn | Xin nhà cung cấp báo giá mới, hoặc bỏ "chỉ lấy báo giá còn hạn" |
+| Khác đơn vị, chưa có quy đổi về đơn vị kho | Khai hệ số quy đổi đơn vị trên mặt hàng |
+| Câu đòi đặt hàng, gửi tin, ghi sổ, sửa giá | App chỉ xem và so giá. Đặt hàng, gửi tin, sửa giá vẫn làm ở màn cũ |
+| Mỗi người giữ tối đa ... app | Tắt bớt app không dùng |
+| VAT của mặt hàng chưa rõ | Câu nói "sau VAT" mà báo giá và mặt hàng chưa có thuế: khai mẫu thuế trên mặt hàng |

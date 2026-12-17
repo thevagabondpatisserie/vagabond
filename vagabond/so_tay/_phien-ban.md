@@ -12,8 +12,43 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v891
+## v896
 - Góc tĩnh: lần chuỗi tịnh tâm, gõ mõ tịnh khẩu
+
+## v895
+- Hồ sơ từng lần Meta trừ tiền thẻ (thẻ Trừ thẻ)
+- Duyệt hồ sơ trừ tiền Meta
+
+## v894
+- Bảng giá sỉ: bảng cho quán mới và bảng của từng nhóm quán
+- Giá khách sỉ: bảng giá của quán và giá hợp đồng
+- Giá hợp đồng sỉ: Kế toán duyệt giá thấp hơn mức sàn
+- Nhận bảng giá sỉ tự động qua Zalo
+- Đơn sỉ web: duyệt khách sỉ và giao đơn
+
+## v893
+- Vagabond Atelier: tạo app so giá nhà cung cấp bằng một câu
+- Vagabond Atelier: mở lại, sửa, ghim và tắt app
+- Vagabond Atelier: số trên app lấy từ đâu, vì sao báo giá không xếp hạng
+
+## v892
+- Báo máy hỏng ngay trong Kiểm kê
+- Thêm máy bằng ảnh tem, lọc theo nhóm máy, các bước vệ sinh
+- Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
+- In tem QR 3 cỡ bằng máy in tem của bếp
+- Tài sản đang giữ trong hồ sơ nhân sự và khi nghỉ việc
+
+## v891
+- Không đổi thao tác: nền máy chủ của Vagabond Atelier (app cá nhân của Thu mua: đọc câu tiếng Việt, so giá nhà cung cấp, theo dõi giá, quyền, hạn mức, nhật ký, cảnh báo). Màn hình và mục sổ tay đi cùng bản v890.
+
+## v890
+- Lô chi MB: đính tệp zip UNC cả lô
+
+## v889
+- Chức danh, giờ làm, bảo hiểm và thực tập trên phiếu onboard
+
+## v888
+- Nhắc sinh nhật sắp tới qua Zalo
 
 ## v887
 - Chụp trang sổ công thức thành phiếu

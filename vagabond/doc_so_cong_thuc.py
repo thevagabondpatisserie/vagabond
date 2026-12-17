@@ -23,10 +23,11 @@ import json
 import re
 
 from vagabond import de_xuat_cong_thuc as dx
+from vagabond import mo_hinh_ai
 
 # ------------------------------------------------------------ phần thuần
 
-MO_HINH_DOC = "claude-haiku-5-5"
+MO_HINH_DOC = mo_hinh_ai.MO_HINH_DOC_ANH
 VIEC_AI = "doc_so_cong_thuc"
 TOKEN_TRA_LOI = 6000
 CHO_GIAY = 120

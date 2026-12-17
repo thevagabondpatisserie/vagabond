@@ -109,7 +109,7 @@ def _():
 	# hiện trên màn giảm, khoá cũ giữ để đường dẫn cũ vẫn mở được.
 	m = {x["k"]: x for x in _bang_nhom()["nhom"]}
 	# v741: thêm ô Mời nhân viên (18 khoá, chỉ Kế toán, giám đốc, Phòng Nhân sự thấy), không gom.
-	for k, so in (("NK", 3), ("KK", 4), ("NS", 20)):  # v838: KK thêm ô Thiết bị và bảo trì, bốn ô vẫn vừa một màn, không gom; v752: thêm ô Công việc (NSCV); v794: ô Biến động nhân sự (NSBD)
+	for k, so in (("NK", 3), ("KK", 5), ("NS", 20)):  # v838: KK thêm ô Thiết bị và bảo trì; v889: ô Báo máy hỏng (anh Việt 17/12), năm ô vẫn vừa một màn, không gom; v752: thêm ô Công việc (NSCV); v794: ô Biến động nhân sự (NSBD)
 		dung("phân hệ %s không khai nhóm" % k, not m[k].get("nhom"))
 		la("phân hệ %s vẫn đúng %d ô" % (k, so), len(m[k]["keys"]), so)
 

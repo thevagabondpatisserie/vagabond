@@ -15,6 +15,7 @@
 'use strict';
 var fs = require('fs'), path = require('path'), vm = require('vm');
 var dg = require('./dom_gia.js');
+var zlib = require('zlib');
 
 var BEP = path.resolve(__dirname, '..', '..', '..', 'public', 'js', 'bep');
 function doc(t) { return fs.readFileSync(path.join(BEP, t), 'utf8'); }
@@ -42,6 +43,30 @@ function la(nhan, duoc, mong) {
 async function nghi() { for (var i = 0; i < 40; i++) await new Promise(function (r) { setImmediate(r); }); }
 var MB = 1048576;
 
+/* Tệp zip thật dựng trong ca (như BIZ MBBank: mỗi lệnh một tờ PDF, nén deflate). */
+var CRC = (function () { var t = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { var c = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function taoZip(ds) {
+  var phan = [], muc = [], o = 0;
+  ds.forEach(function (x) {
+    var ten = Buffer.from(x.ten), goc = Buffer.isBuffer(x.b) ? x.b : Buffer.from(x.b), nen = x.nen === false ? goc : zlib.deflateRawSync(goc), cach = x.nen === false ? 0 : 8;
+    var dh = Buffer.alloc(30); dh.writeUInt32LE(0x04034b50, 0); dh.writeUInt16LE(20, 4); dh.writeUInt16LE(cach, 8);
+    dh.writeUInt32LE(crc32(goc), 14); dh.writeUInt32LE(nen.length, 18); dh.writeUInt32LE(x.gocKhai || goc.length, 22); dh.writeUInt16LE(ten.length, 26);
+    var ml = Buffer.alloc(46); ml.writeUInt32LE(0x02014b50, 0); ml.writeUInt16LE(20, 4); ml.writeUInt16LE(20, 6); ml.writeUInt16LE(cach, 10);
+    ml.writeUInt32LE(crc32(goc), 16); ml.writeUInt32LE(nen.length, 20); ml.writeUInt32LE(x.gocKhai || goc.length, 24); ml.writeUInt16LE(ten.length, 28); ml.writeUInt32LE(o, 42);
+    phan.push(dh, ten, nen); muc.push(ml, ten); o += 30 + ten.length + nen.length;
+  });
+  var m = Buffer.concat(muc), e = Buffer.alloc(22);
+  e.writeUInt32LE(0x06054b50, 0); e.writeUInt16LE(ds.length, 8); e.writeUInt16LE(ds.length, 10); e.writeUInt32LE(m.length, 12); e.writeUInt32LE(o, 16);
+  return Buffer.concat(phan.concat([m, e]));
+}
+function toGia(i) { return Buffer.from('%PDF-1.4 to UNC gia ' + i + ' ' + 'x'.repeat(5000)); }
+function zipGia(ten, them) {
+  var ds = [{ ten: 'LC-GIA/99990001_FT2688000000001.pdf', b: toGia(1) }, { ten: 'LC-GIA/99990001_FT2688000000002.pdf', b: toGia(2) },
+    { ten: 'LC-GIA/', b: '', nen: false }, { ten: 'doc-truoc.txt', b: 'khong phai to' }].concat(them || []);
+  return new File([taoZip(ds)], ten, { type: 'application/zip' });
+}
+
 function loGia() {
   return { ma: 'LC-GIA-886', ban: 1, so_dong: 2, tong: 4250000, trang_thai: 'Da xuat', nhan_tt: 'Đã xuất tệp',
     ke_toan_ban: 1, gd_ban: 1, xuat_ban: 1, bgd_ban: 1, quyen: { fin: true, gd: false }, mb: null, unc_lo: {},
@@ -51,7 +76,8 @@ function loGia() {
     ] };
 }
 
-function napApp(tep, traMayChu) {
+function napApp(tep, traMayChu, tuyChon) {
+  tuyChon = tuyChon || {};
   var tl = dg.taiLieuGia();
   tl.head = new dg.ElementGia('head');
   var vgb = tl.createElement('div'); vgb.id = 'vgb'; tl.body.appendChild(vgb);
@@ -62,7 +88,7 @@ function napApp(tep, traMayChu) {
     var el = taoGoc(t);
     if (String(t).toLowerCase() === 'input') {
       oChon.push(el);
-      el.click = function () { el.files = tep ? [tep] : []; if (el.onchange) el.onchange(); };
+      el.click = function () { el.files = tep ? [].concat(tep) : []; if (el.onchange) el.onchange(); };
     }
     return el;
   };
@@ -79,9 +105,15 @@ function napApp(tep, traMayChu) {
     requestAnimationFrame: function (f) { f(); },
     setTimeout: function (f) { f(); return 0; }, clearTimeout: function () {},
     FormData: function () { var d = {}; this.append = function (k, v) { d[k] = v; }; this._d = d; },
+    File: File, Blob: Blob, Response: Response, DecompressionStream: tuyChon.khongGiaiNen ? undefined : DecompressionStream,
+    TextDecoder: TextDecoder, DataView: DataView, Uint8Array: Uint8Array,
     fetch: async function (url, o) {
-      tai.push({ url: url, tep: o && o.body && o.body._d && o.body._d.file ? o.body._d.file.name : null });
-      return { ok: true, status: 200, json: async function () { return { message: { name: 'FILE-GIA-1', file_name: tep.name, file_url: '/private/files/' + tep.name } }; } };
+      var f = o && o.body && o.body._d && o.body._d.file;
+      var byte = f && f.arrayBuffer ? Buffer.from(await f.arrayBuffer()) : null;
+      tai.push({ url: url, tep: f ? f.name : null, byte: byte });
+      if (tuyChon.tran && f && f.size > tuyChon.tran) return { ok: false, status: 413, json: async function () { throw new Error('html'); } };
+      var ma = 'FILE-GIA-' + tai.length;
+      return { ok: true, status: 200, json: async function () { return { message: { name: ma, file_name: f ? f.name : '', file_url: '/private/files/' + ma } }; } };
     },
     api: async function (m, ts) {
       goi.push({ m: m, ts: JSON.parse(JSON.stringify(ts || {})) });
@@ -114,32 +146,99 @@ function hop(a) {
 }
 
 (async function () {
-  console.log('v886 hành vi: Đính UNC cả lô nhận tệp zip của BIZ MBBank');
+  console.log('v886, v889 hành vi: Đính UNC cả lô nhận tệp zip của BIZ MBBank');
   var daDinh = function (ts) {
     var lo = loGia(); lo.unc_lo = { ten: 'unc-lo.zip', url: '/private/files/unc-lo.zip', luc: '2026-12-17 09:30:00' };
     return { lo: lo, nap: { co_bang: false, thanh_cong: 0, so_dong: 2, loi: [], unc_moi: 2, unc_bo: [], khong_doc: 0, so_to: 2, chua_ref: 0 } };
   };
 
-  /* 1. Đúng tệp anh chụp: zip 13 MB. Trước v886 bị chặn 12 MB, không tải lên. */
-  var a = napApp({ name: 'UNC_LC-GIA-886.zip', size: 13 * MB, type: 'application/zip' }, { 'vagabond.lo_chi.dinh_unc_lo': daDinh });
+  /* 1. Đúng tệp anh chụp: zip 12 MB. v886 gửi nguyên zip thì máy chủ trả 413 (trần
+     tải lên của site); v889 giải nén trên máy, gửi từng tờ PDF, máy chủ gộp lại. */
+  var zip1 = zipGia('UNC_LC-GIA-886.zip', [{ ten: 'rac.bin', b: Buffer.alloc(12 * MB), nen: false }]);
+  var a = napApp(zip1, { 'vagabond.lo_chi.dinh_unc_lo': daDinh }, { tran: 10 * MB });
   a.g.lcVeLo(loGia()); await nghi();
   var nut = a.tl.getElementById('lcUncLo');
   la('màn có nút Đính UNC cả lô', !!nut, true);
   await nut.onclick(); await nghi();
   la('ô chọn tệp nhận zip', /\.zip/.test(a.oChon[0] && a.oChon[0].accept), true);
-  la('zip 13 MB được tải lên', a.tai.map(function (x) { return x.tep; }), ['UNC_LC-GIA-886.zip']);
-  la('gọi đính UNC cả lô đúng lô, đúng tệp', a.goi.map(function (x) { return [x.m, x.ts.ma, JSON.parse(x.ts.tep || '[]').map(function (t) { return t.ma; })]; }),
-    [['vagabond.lo_chi.dinh_unc_lo', 'LC-GIA-886', ['FILE-GIA-1']]]);
+  la('zip 12 MB: chỉ gửi từng tờ PDF, không gửi nguyên zip', a.tai.map(function (x) { return x.tep; }),
+    ['99990001_FT2688000000001.pdf', '99990001_FT2688000000002.pdf']);
+  la('tờ giải nén đúng từng byte', a.tai.map(function (x) { return x.byte.equals(toGia(x.tep.indexOf('01.pdf') > 0 ? 1 : 2)); }), [true, true]);
+  la('gọi đính UNC cả lô đúng lô, đủ tờ, kèm tên zip', a.goi.map(function (x) { return [x.m, x.ts.ma, JSON.parse(x.ts.tep || '[]').map(function (t) { return t.ma; }), x.ts.zip_ten]; }),
+    [['vagabond.lo_chi.dinh_unc_lo', 'LC-GIA-886', ['FILE-GIA-1', 'FILE-GIA-2'], 'UNC_LC-GIA-886.zip']]);
   la('hộp báo số tờ vừa đính', /Đính mới 2 tờ UNC/.test(hop(a)), true);
   la('màn vẽ lại có tệp zip đã đính', !!(a.tl.getElementById('lcUncLo') && /Đính lại UNC cả lô/.test(a.tl.getElementById('lcUncLo').textContent)), true);
 
   /* 2. Lô chưa có bảng kết quả: máy chủ báo chưa đính, màn chỉ cách tải bảng. */
-  var b = napApp({ name: 'unc.zip', size: 2 * MB }, { 'vagabond.lo_chi.dinh_unc_lo': function () {
+  var b = napApp(zipGia('unc.zip'), { 'vagabond.lo_chi.dinh_unc_lo': function () {
     return { lo: loGia(), nap: { co_bang: false, thanh_cong: 0, so_dong: 2, loi: [], unc_moi: 0, unc_bo: [], khong_doc: 0, so_to: 2, chua_ref: 1 } }; } });
   b.g.lcVeLo(loGia()); await nghi();
   await b.tl.getElementById('lcUncLo').onclick(); await nghi();
   la('chưa có bảng: báo đã lưu zip và chỉ nút Tải kết quả từ MB', /Đã lưu tệp zip \(2 tờ UNC\)[\s\S]*Tải kết quả từ MB/.test(hop(b)), true);
   la('chưa có bảng: không nói đã đính tờ', /Đính mới/.test(hop(b)), false);
+
+  /* v889: tờ không giải nén được, zip trống, trình duyệt cũ, tờ vẫn quá trần. */
+  var e1 = napApp(new File([Buffer.from('khong phai zip')], 'hong.zip'), {});
+  e1.g.lcVeLo(loGia()); await nghi(); await e1.tl.getElementById('lcUncLo').onclick(); await nghi();
+  la('zip hỏng: báo, không gửi gì', [e1.tai.length, e1.goi.length, /không phải tệp zip/.test(e1.tl.body.textContent)], [0, 0, true]);
+  var e2 = napApp(new File([taoZip([{ ten: 'ghi-chu.txt', b: 'x' }])], 'trong.zip'), {});
+  e2.g.lcVeLo(loGia()); await nghi(); await e2.tl.getElementById('lcUncLo').onclick(); await nghi();
+  la('zip không có tờ PDF: báo, không gửi gì', [e2.tai.length, e2.goi.length, /không có tờ PDF/.test(e2.tl.body.textContent)], [0, 0, true]);
+  var e3 = napApp(zipGia('unc.zip'), {}, { khongGiaiNen: true });
+  e3.g.lcVeLo(loGia()); await nghi(); await e3.tl.getElementById('lcUncLo').onclick(); await nghi();
+  la('trình duyệt không giải nén được: báo cập nhật, không gửi gì', [e3.tai.length, e3.goi.length, /Cập nhật trình duyệt/.test(e3.tl.body.textContent)], [0, 0, true]);
+  var e4 = napApp(zipGia('unc.zip'), {}, { tran: 1000 });
+  e4.g.lcVeLo(loGia()); await nghi(); await e4.tl.getElementById('lcUncLo').onclick(); await nghi();
+  la('tờ vẫn quá trần máy chủ: báo đúng tờ, không gọi đính', [e4.goi.length, /tờ 99990001_FT2688000000001\.pdf nặng quá mức máy chủ nhận/.test(e4.tl.body.textContent)], [0, true]);
+
+  /* Codex #847: tờ hỏng một byte mà vẫn giải được (kiểu lưu thẳng và kiểu nén) thì chặn, không gửi. */
+  for (var kieu of [false, true]) {
+    var zb = taoZip([{ ten: '99990001_FT2688000000001.pdf', b: toGia(1), nen: kieu }]);
+    if (kieu) { zb = taoZip([{ ten: '99990001_FT2688000000001.pdf', b: toGia(1), nen: true }]); var o = zb.readUInt32LE(zb.length - 6); var dauCrc = o + 16; zb.writeUInt32LE((zb.readUInt32LE(dauCrc) ^ 1) >>> 0, dauCrc); }
+    else zb[30 + '99990001_FT2688000000001.pdf'.length + 20] ^= 1;
+    var e5 = napApp(new File([zb], 'hong-byte.zip'), {});
+    e5.g.lcVeLo(loGia()); await nghi(); await e5.tl.getElementById('lcUncLo').onclick(); await nghi();
+    la('tờ hỏng (' + (kieu ? 'nén, lệch CRC' : 'lưu thẳng, lệch một byte') + '): báo, không gửi gì', [e5.tai.length, e5.goi.length, /bị hỏng/.test(e5.tl.body.textContent)], [0, 0, true]);
+  }
+
+  /* Codex #847: zip nhỏ bung ra rất lớn. Chặn theo số khai trong mục lục trước khi
+     giải, cộng dồn qua mọi zip của lượt, và cắt luồng giải khi dữ liệu thật vượt số khai. */
+  function toLon(i, mb) { var b = Buffer.alloc(mb * MB); b.write('%PDF-1.4 to ' + i); return b; }
+  var muoiHai = []; for (var q = 0; q < 12; q++) muoiHai.push({ ten: 'to' + q + '.pdf', b: toLon(q, 8) });
+  var g1 = napApp(new File([taoZip(muoiHai)], 'bom.zip'), {});
+  g1.g.lcVeLo(loGia()); await nghi(); await g1.tl.getElementById('lcUncLo').onclick(); await nghi();
+  la('12 tờ 8 MB (96 MB giải nén): báo quá 80 MB, không gửi gì', [g1.tai.length, g1.goi.length, /quá 80 MB/.test(g1.tl.body.textContent)], [0, 0, true]);
+  var g2 = napApp(new File([taoZip([{ ten: 'to.pdf', b: toLon(1, 9) }])], 'to9.zip'), {});
+  g2.g.lcVeLo(loGia()); await nghi(); await g2.tl.getElementById('lcUncLo').onclick(); await nghi();
+  la('tờ 9 MB: báo quá 8 MB, không gửi gì', [g2.tai.length, g2.goi.length, /nặng quá 8 MB/.test(g2.tl.body.textContent)], [0, 0, true]);
+  var g3 = napApp(new File([taoZip([{ ten: 'to.pdf', b: toLon(1, 6), gocKhai: 5000 }])], 'khai-sai.zip'), {});
+  g3.g.lcVeLo(loGia()); await nghi(); await g3.tl.getElementById('lcUncLo').onclick(); await nghi();
+  la('mục lục khai 5 KB mà bung 6 MB: dừng giải, báo hỏng, không gửi gì', [g3.tai.length, g3.goi.length, /bị hỏng/.test(g3.tl.body.textContent)], [0, 0, true]);
+  var nua = function (t) { var ds = []; for (var q = 0; q < 6; q++) ds.push({ ten: t + q + '.pdf', b: toLon(q, 8) }); return new File([taoZip(ds)], t + '.zip'); };
+  var g4 = napApp([nua('a'), nua('b')], {});
+  g4.g.lcVeLo(loGia()); await nghi(); await g4.tl.getElementById('lcMb').onclick(); await nghi();
+  la('Tải kết quả từ MB hai zip 48 MB: cộng dồn quá 80 MB, không gọi đọc', [g4.goi.length, /quá 80 MB/.test(g4.tl.body.textContent)], [0, true]);
+
+  /* Codex #847: mục thư mục không tính vào trần 200 tệp (như máy chủ). */
+  var haiTram = [{ ten: 'LC-GIA/', b: '', nen: false }]; for (var q = 0; q < 200; q++) haiTram.push({ ten: 'LC-GIA/to' + q + '.pdf', b: toGia(q) });
+  var h1 = napApp(new File([taoZip(haiTram)], '200to.zip'), { 'vagabond.lo_chi.dinh_unc_lo': daDinh });
+  h1.g.lcVeLo(loGia()); await nghi(); await h1.tl.getElementById('lcUncLo').onclick(); await nghi(); await nghi();
+  la('200 tờ trong một thư mục: nhận đủ 200 tờ', [h1.tai.length, h1.goi.length], [200, 1]);
+  haiTram.push({ ten: 'LC-GIA/to200.pdf', b: toGia(200) });
+  var h2 = napApp(new File([taoZip(haiTram)], '201to.zip'), {});
+  h2.g.lcVeLo(loGia()); await nghi(); await h2.tl.getElementById('lcUncLo').onclick(); await nghi();
+  la('201 tờ: báo hơn 200 tệp, không gửi gì', [h2.tai.length, h2.goi.length, /hơn 200 tệp/.test(h2.tl.body.textContent)], [0, 0, true]);
+
+  /* v889: nút Tải kết quả từ MB chọn bảng (PDF) và zip: bảng đi đường cũ, zip gửi từng tờ. */
+  var m = napApp([new File([toGia(9)], 'Ket qua giao dich.pdf', { type: 'application/pdf' }), zipGia('unc.zip', [{ ten: 'rac.bin', b: Buffer.alloc(12 * MB), nen: false }])],
+    { 'vagabond.ho_so_bo_sung.nen_tep': function (ts) { return { ma: ts.tep, ten: 'Ket qua giao dich.pdf', url: '/x' }; },
+      'vagabond.lo_chi.nap_ket_qua_mb': function () { return { lo: loGia(), nap: { co_bang: true, thanh_cong: 2, so_dong: 2, loi: [], unc_moi: 2, unc_bo: [], khong_doc: 0 } }; } },
+    { tran: 10 * MB });
+  m.g.lcVeLo(loGia()); await nghi();
+  await m.tl.getElementById('lcMb').onclick(); await nghi();
+  la('Tải kết quả từ MB: gửi bảng và từng tờ, không gửi nguyên zip', m.tai.map(function (x) { return x.tep; }),
+    ['Ket qua giao dich.pdf', '99990001_FT2688000000001.pdf', '99990001_FT2688000000002.pdf']);
+  la('Tải kết quả từ MB: gọi đọc với đủ 3 tệp', m.goi.filter(function (x) { return x.m === 'vagabond.lo_chi.nap_ket_qua_mb'; }).map(function (x) { return JSON.parse(x.ts.tep).length; }), [3]);
 
   /* 3. Zip quá 30 MB: chặn trên màn, không tải lên. */
   var c = napApp({ name: 'unc.zip', size: 31 * MB }, {});

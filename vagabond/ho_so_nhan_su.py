@@ -1012,7 +1012,20 @@ def _cho_man(doc):
 		# giao hoặc Kế toán, giám đốc; người nộp và tài khoản chỉ xem nhận câu chung.
 		"tu_kiem": _tu_kiem(doc) if xem_doi_chieu(vai, duyet_duoc) else tk.ban_cho_nguoi_nop(_tu_kiem(doc)),
 		"nguoi_duyet_chu": "Phòng Nhân sự" if _co_tk_pns() else "Kế toán hoặc giám đốc",
+		# v889 (anh Việt 17/12/2026): bàn giao tài sản xong thì hồ sơ có tài sản đang giữ, bấm sang máy.
+		"tai_san": _tai_san(doc),
 	}
+
+
+def _tai_san(doc):
+	if not doc.nhan_vien:
+		return None
+	try:
+		from vagabond import tai_san_ban_giao
+		return tai_san_ban_giao.cua_nhan_vien(doc.nhan_vien)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "ho_so_nhan_su: tai san")
+		return None
 
 
 def _ket_qua_tv(doc):

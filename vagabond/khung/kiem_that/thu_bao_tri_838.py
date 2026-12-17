@@ -18,6 +18,22 @@ from vagabond.khung.kiem_that.nen import ca, dung, la
 DIEM = {"KIEM838": "Điểm kiểm 838"}
 
 
+def bo_phan_ca():
+	"""v889: bộ phận dùng máy là Department của Nhân sự (Link). Ca dựng ba bộ phận GIẢ, tên đặt để
+	nhóm Zalo đoán theo tên ra đúng Bán hàng, Bếp, Kho; lùi theo điểm lưu của ca."""
+	import uuid
+
+	cty = frappe.defaults.get_global_default("company") or frappe.get_all("Company", pluck="name", limit=1)[0]
+	goc = (frappe.get_all("Department", filters={"is_group": 1}, order_by="lft asc", pluck="name", limit=1) or ["All Departments"])[0]
+	tag = uuid.uuid4().hex[:4].upper()
+	ra = {}
+	for k, ten in (("quay", "Quầy kiểm %s" % tag), ("bep", "Bếp kiểm %s" % tag), ("kho", "Kho kiểm %s" % tag)):
+		d = frappe.get_doc({"doctype": "Department", "department_name": ten, "company": cty, "parent_department": goc, "is_group": 0})
+		d.insert(ignore_permissions=True)
+		ra[k] = d.name
+	return ra
+
+
 @ca("v838 thật: bản vá execute() tích 5 tin bảo trì theo mốc cho nhóm giả (cả nhóm mã gom), nhóm không mốc giữ nguyên, chạy lại không đổi; nhóm thật không bị đụng")
 def _ban_va_838():
 	from vagabond.patches import v838_tin_bao_tri as vt
@@ -66,13 +82,14 @@ def _luong_may():
 		tin.append((ma_tin, khoa))
 
 	hn = nowdate()
+	bp = bo_phan_ca()
 	with patch.object(bt, "_diem", return_value=DIEM), patch.object(bt, "_kiem_anh_co", return_value=None), \
 			patch("vagabond.kenh_zalo.bao_hoac_ghi_loi", side_effect=ghi_tin):
-		a = bt.luu_may(du_lieu={"ten_may": "Tủ đông kiểm 838", "loai": "Tủ đông", "diem": "KIEM838", "bo_phan_dung": "Cửa hàng",
+		a = bt.luu_may(du_lieu={"ten_may": "Tủ đông kiểm 838", "loai": "Tủ đông", "diem": "KIEM838", "bo_phan_dung": bp["quay"],
 			"chu_ky_ngay": "", "lan_ve_sinh_truoc": add_days(hn, -40)})
 		la("máy mới: chu kỳ mặc định tủ đông 30, quá hạn 10 ngày", (a["chu_ky_ngay"], a["tt"], a["con_ngay"], a["ten_diem"]),
 			(30, bt.TT_QUA_HAN, -10, "Điểm kiểm 838"))
-		b = bt.luu_may(du_lieu={"ten_may": "Máy lạnh kiểm 838", "loai": "Máy lạnh", "diem": "KIEM838", "bo_phan_dung": "Bếp",
+		b = bt.luu_may(du_lieu={"ten_may": "Máy lạnh kiểm 838", "loai": "Máy lạnh", "diem": "KIEM838", "bo_phan_dung": bp["bep"],
 			"chu_ky_ngay": 0})
 		la("chu kỳ 0 giữ 0: không nhắc lịch", (b["chu_ky_ngay"], b["tt"]), (0, bt.TT_KHONG_NHAC))
 		ten = [a["name"], b["name"]]
@@ -102,7 +119,7 @@ def _luong_may():
 		loi = ""
 		try:
 			frappe.get_doc({"doctype": bt.DT_MAY, "ten_may": "Ghi tay Desk", "loai": "Khác", "diem": "KIEM838",
-				"bo_phan_dung": "Kho"}).insert(ignore_permissions=True)
+				"bo_phan_dung": bp["kho"]}).insert(ignore_permissions=True)
 		except frappe.ValidationError as e:
 			loi = str(e)
 		dung("Desk ghi tay bị chặn", "chỉ ghi trên app" in loi)
@@ -124,14 +141,15 @@ def _nhac():
 		tin.append(ma_tin)
 
 	hn = nowdate()
+	bp = bo_phan_ca()
 	with patch.object(bt, "_diem", return_value=DIEM), patch.object(bt, "_kiem_anh_co", return_value=None), \
 			patch("vagabond.kenh_zalo.bao_hoac_ghi_loi", side_effect=ghi_tin), \
 			patch.object(vtd, "_chua_bao", side_effect=lambda k: k not in da), \
 			patch.object(vtd, "_da_bao", side_effect=lambda k: da.add(k)), \
 			patch.object(vtd, "den_gio", return_value=True):
-		a = bt.luu_may(du_lieu={"ten_may": "Tủ mát kiểm 838", "loai": "Tủ mát", "diem": "KIEM838", "bo_phan_dung": "Bếp",
+		a = bt.luu_may(du_lieu={"ten_may": "Tủ mát kiểm 838", "loai": "Tủ mát", "diem": "KIEM838", "bo_phan_dung": bp["bep"],
 			"lan_ve_sinh_truoc": add_days(hn, -35)})
-		b = bt.luu_may(du_lieu={"ten_may": "Tủ đông kiểm 838 B", "loai": "Tủ đông", "diem": "KIEM838", "bo_phan_dung": "Kho",
+		b = bt.luu_may(du_lieu={"ten_may": "Tủ đông kiểm 838 B", "loai": "Tủ đông", "diem": "KIEM838", "bo_phan_dung": bp["kho"],
 			"lan_ve_sinh_truoc": hn})
 		ten = [a["name"], b["name"]]
 		with patch.object(bt, "cong_tac_bat", return_value=(False, {})):

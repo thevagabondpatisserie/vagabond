@@ -948,6 +948,18 @@ sdKhai('thiet_bi', 'scrTbiSua', {
   ten: 'Khai máy', lay: function () { tbiDocMay(); return TBI.f; }, dat: function (v) { tbiKhoiPhuc = v || null; },
   ma: function (a) { return a[0] || ''; }, tieuDe: sdTieuDe('#tbiTen', 'ten_may'), luu: ['vagabond.bao_tri.luu_may']
 });
+/* v889 Codex #846: Bàn giao tài sản và Thu về Kho. Màn ghép lại từ tsKhoiPhuc, tsThuKhoiPhuc lúc dựng. */
+function tsDocThu() { var t = TS.thu, o = document.getElementById('tsGcThu'); if (t && o) t.ghi_chu = o.value; }
+sdKhai('ban_giao_ts', 'scrTsGiao', {
+  ten: 'Bàn giao tài sản', lay: function () { tsDocGiao(); return TS.f; }, dat: function (v) { tsKhoiPhuc = v || null; },
+  ma: function (a) { return a[0] || ''; }, tieuDe: function (v) { return v && v.ten_nv ? 'Giao cho ' + v.ten_nv : 'Bàn giao tài sản'; },
+  luu: ['vagabond.tai_san_ban_giao.ban_giao']
+});
+sdKhai('thu_ve_ts', 'scrTsThu', {
+  ten: 'Thu tài sản về Kho', lay: function () { tsDocThu(); return TS.thu; }, dat: function (v) { tsThuKhoiPhuc = v || null; },
+  ma: function (a) { return a[0] || ''; }, tieuDe: function (v) { return v && v.r ? 'Thu từ ' + (v.r.ho_ten || '') : 'Thu về Kho'; },
+  luu: ['vagabond.tai_san_ban_giao.thu_ve']
+});
 sdKhai('bao_tri_ghi', 'scrTbiGhi', {
   ten: 'Ghi bảo trì máy', lay: function () { tbiDocGhi(); return TBI.g; }, dat: function (v) { tbiGhiKhoiPhuc = v || null; },
   ma: function (a) { return (a[0] || '') + ':' + (a[1] || ''); }, tieuDe: function (v) { return (v && v.loai) || 'Ghi bảo trì'; },
@@ -955,6 +967,13 @@ sdKhai('bao_tri_ghi', 'scrTbiGhi', {
 });
 /* v622: hai màn lập phiếu của Tuyển dụng (60-tuyen-dung.js, đứng sau 48 nên
    ghép bằng dat() vào biến khôi phục, màn tự ghép lúc dựng trạng thái). */
+/* v890 Codex #850: hồ sơ trừ tiền Meta (80-chi-phi-meta.js, đứng sau 48). Chỉ có ô ghi chú
+   #qmtGc của Marketing, đi theo số liệu ô. Gửi duyệt thành công là xong nháp. */
+sdKhai('meta_tru_the', 'qmtHoSo', {
+  ten: 'Hồ sơ trừ tiền thẻ', phat: 1, ma: function (a) { return a[0] || ''; },
+  tieuDe: function (v, o) { return (o && o['#qmtGc']) ? String(o['#qmtGc']).slice(0, 60) : 'Hồ sơ trừ tiền Meta'; },
+  luu: ['vagabond.meta_tru_the.lap_ho_so']
+});
 sdKhai('vi_tri_tuyen', 'scrTdViTri', {
   ten: 'Vị trí tuyển dụng', phat: 1, lay: function () { return tdVtTay; }, dat: function (v) { tdVtKhoiPhuc = v; },
   ma: function (a) { return a[0] || ''; }, tieuDe: sdTieuDe('tieu_de', '#tdTen'), luu: ['vagabond.tuyen_dung.luu_vi_tri']
@@ -1099,6 +1118,9 @@ scrDxSua = sdBoc('de_xuat_ct', 'scrDxSua', scrDxSua);
 scrDxmPhieu = sdBoc('de_xuat_mon', 'scrDxmPhieu', scrDxmPhieu);
 scrTbiSua = sdBoc('thiet_bi', 'scrTbiSua', scrTbiSua);
 scrTbiGhi = sdBoc('bao_tri_ghi', 'scrTbiGhi', scrTbiGhi);
+scrTsGiao = sdBoc('ban_giao_ts', 'scrTsGiao', scrTsGiao);
+scrTsThu = sdBoc('thu_ve_ts', 'scrTsThu', scrTsThu);
+qmtHoSo = sdBoc('meta_tru_the', 'qmtHoSo', qmtHoSo);
 hoanMoForm = sdBocHop('hoan_tien', 'hoanMoForm', hoanMoForm);
 hoanMoFormDu = sdBocHop('hoan_du', 'hoanMoFormDu', hoanMoFormDu);
 hoanMoFormHuy = sdBocHop('hoan_huy', 'hoanMoFormHuy', hoanMoFormHuy);

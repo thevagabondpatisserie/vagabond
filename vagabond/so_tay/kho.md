@@ -981,3 +981,82 @@ Mỗi máy một dòng, máy tự tính hạn vệ sinh kế tiếp từ lần v
 - Chu kỳ mặc định: tủ đông, tủ mát 30 ngày, máy lạnh (dàn lạnh) 60 ngày, dàn nóng 90 ngày. Sửa ở [[Sửa máy]]. Ghi 0 là không nhắc lịch.
 - Tiền trả thợ vẫn lập Đề nghị chi như cũ. Ô chi phí chỉ để xem chi phí sửa năm của từng máy.
 - Nhắc Zalo 06:00 và Việc cần làm chỉ chạy khi giám đốc bật việc Vệ sinh, sửa tủ đông, tủ mát, máy lạnh ở Cài đặt tự động hoá. Quá hạn 1 ngày nhắc nhóm bộ phận dùng máy, 3 ngày nhắc Ban giám đốc.
+
+## Báo máy hỏng ngay trong Kiểm kê
+Từ khoá: báo máy hỏng, máy hư, tủ hỏng, chuyển hàng sang tủ khác, còn bảo hành, hay hỏng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Ai thấy máy hỏng (Kho, bếp, quầy) | Kiểm kê > Báo máy hỏng | chọn máy, [[Báo hỏng]] |
+
+Không cần tìm tem QR: mở Kiểm kê, bấm ô Báo máy hỏng, chọn máy trong danh sách (có ảnh, có ô tìm), ghi máy bị gì rồi lưu.
+
+**Các bước**
+1. Kiểm kê > [[Báo máy hỏng]], chọn máy.
+2. Ghi máy bị gì, chụp ảnh nếu có.
+3. Máy là tủ lạnh, tủ đông: chọn [[Còn hàng, cần chuyển]] hoặc [[Không còn hàng]]. Chọn còn hàng thì tin Zalo gửi nhóm bộ phận dùng máy ghi rõ trong tủ còn hàng, bộ phận đó chuyển hàng sang tủ khác ngay.
+4. Bấm lưu. Kho và nhóm Zalo của bộ phận dùng máy nhận tin ngay.
+
+**Lưu ý**
+- Máy còn hạn bảo hành thì màn hiện thẻ đỏ "Còn bảo hành tới ...": gọi hãng trước khi gọi thợ ngoài. Tin Zalo cũng ghi còn bảo hành.
+- Máy hỏng từ 3 lần trong 90 ngày thì dòng máy có chip Hay hỏng; màn chi tiết máy ghi số lần hỏng và số giờ máy đứng 90 ngày gần nhất, để Kho cân nhắc thay máy.
+
+## Thêm máy bằng ảnh tem, lọc theo nhóm máy, các bước vệ sinh
+Từ khoá: ảnh tem, đọc tem, hãng, model, công suất, số seri, bảo hành, nhóm máy, lò nướng, dụng cụ làm bánh, bước vệ sinh, bộ phận dùng máy
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kho | Kiểm kê > Thiết bị và bảo trì | [[＋ Thêm máy]], chip nhóm máy |
+
+**Các bước**
+1. Bấm [[＋ Thêm máy]]. Chụp ô Ảnh máy, rồi chụp ô Ảnh tem (tem thông số dán trên máy).
+2. App tự đọc tem, điền sẵn hãng, model, công suất, số seri, bảo hành. Ô điền sẵn có viền xanh và chữ "từ tem": kiểm lại, sửa nếu sai.
+3. Chọn loại máy (theo nhóm: Tủ lạnh, tủ đông; Máy lạnh; Lò nướng; Máy bếp; Máy pha chế; Dụng cụ làm bánh; Khác). Loại chưa có thì chọn nhóm Khác và gõ tên loại.
+4. Chọn Bộ phận dùng máy: danh sách lấy đúng các bộ phận đã khai ở Nhân sự (Cài đặt chấm công > Bộ phận). Bộ phận mới khai ở đó thì hiện ở đây.
+5. Lưu, in tem QR như cũ.
+
+**Lưu ý**
+- Danh sách máy có hàng chip nhóm máy để lọc (tủ lạnh, lò nướng, máy bếp, dụng cụ làm bánh...).
+- Bấm [[Đã vệ sinh]] thì màn hiện các bước vệ sinh của loại máy đó để làm theo.
+- Máy khai trước bản này: bộ phận cũ (Cửa hàng, Bếp, Kho) được giữ để tin Zalo đi đúng nhóm. Khi sửa máy, Kho chọn lại bộ phận theo danh sách Nhân sự.
+- Tin máy hỏng của từng bộ phận đi tới nhóm Zalo Bếp, Bán hàng hoặc Kho. Quản trị chỉnh ở Desk > Department, ô Nhóm Zalo nhận tin; để trống thì app chọn theo tên bộ phận.
+- Đọc tem dùng AI, mỗi tháng tối đa 300 lần; quá số thì gõ tay.
+
+## Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
+Từ khoá: bàn giao tài sản, máy ảnh, camera, laptop, cam kết, biên bản bàn giao, nhận tài sản, thu về kho, chuyển người khác, trả thiếu
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kho | Kiểm kê > Thiết bị và bảo trì > chi tiết máy | [[Bàn giao]], [[Chuyển người khác]], [[Thu về Kho]] |
+| Người nhận | Việc cần làm, hoặc Hồ sơ nhân sự > Tài sản đang giữ | [[Nhận tài sản]] |
+
+Giao máy giá trị cho nhân viên không cần làm phiếu giấy: người nhận tự bấm nhận trên app, máy tự lập biên bản.
+
+**Các bước**
+1. Khai máy, chọn loại trong nhóm Thiết bị văn phòng, ghi ô Giá trị.
+2. Mở máy, bấm [[Bàn giao]]: chọn người nhận, gõ món kèm, chụp ảnh, hạn trả nếu có.
+3. Người nhận mở Việc cần làm > Nhận tài sản: kiểm món, đọc 5 điều cam kết, tích ô đồng ý, bấm [[Nhận tài sản]].
+4. Máy lập biên bản, gửi email người nhận và Kế toán; hồ sơ nhân sự hiện máy ở thẻ Tài sản đang giữ.
+5. Đổi người: bấm [[Chuyển người khác]]; người mới bấm nhận thì đổi người giữ.
+6. Trả máy: Kho bấm [[Thu về Kho]], bỏ tích món không có, chụp ảnh. Thiếu món thì ghi Trả thiếu, Kế toán hoặc giám đốc nhận việc xử lý.
+
+**Lưu ý**
+- Chưa bấm Nhận thì người cũ (hoặc Kho) vẫn chịu trách nhiệm máy. Giao nhầm người thì bấm [[Huỷ lần giao]].
+- Chỉ đúng tài khoản người được giao bấm nhận được; quản lý, giám đốc không bấm thay.
+- Không giữ lương, giấy tờ của nhân viên để ép trả máy. Món thiếu xử lý theo biên bản.
+
+## In tem QR 3 cỡ bằng máy in tem của bếp
+Từ khoá: tem QR, in tem, máy in tem, tem nhỏ, tem lớn, 62mm, dán tem máy
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kho | Kiểm kê > Thiết bị và bảo trì > chi tiết máy | [[In tem QR]] |
+
+| Cỡ | Dùng cho |
+|---|---|
+| Lớn 62 x 45mm | Tủ, lò, máy lạnh, máy bếp |
+| Vừa 62 x 29mm | Máy pha chế, cân, máy nhỏ |
+| Nhỏ 62 x 20mm | Máy ảnh, laptop, micro: dán dưới đáy |
+
+Bấm [[In tem QR]] ở chi tiết máy, chọn cỡ (app chọn sẵn theo nhóm máy). Tem in bằng máy in tem nhiệt của bếp, cùng cuộn 62mm như tem HACCP, không phải cài lại máy in.
+

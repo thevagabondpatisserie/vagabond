@@ -70,6 +70,7 @@ LOAI_CUA_MA = {
 	"bep_mon_moi": "v3", "mkt_mon_moi": "v3",
 	"bh_tkr_moi": "v4", "bh_tkr_da_coc": "v4", "bh_tkr_tu_van": "v4", "bep_tkr_da_coc": "v4",
 	"bh_si_dang_ky": "v5", "bh_si_don_moi": "v5", "bh_si_da_tt": "v5", "bep_si_don": "v5",
+	"bh_si_gia_hd": "v5", "bh_si_hd_het_han": "v5",
 	"bh_dat_ban": "v6", "bh_dat_ban_xac_nhan": "v6", "bh_dat_ban_huy": "v6", "bh_dat_ban_sap_toi": "v6", "bh_tiec": "v6",
 	"bh_ahamove_huy": "v7", "bh_weborder_moi": "v7", "bh_weborder_tx_huy": "v7",
 	"bh_goi_mon_tai_ban": "v8", "bh_ban_da_chuyen_khoan": "v8", "bh_khach_can_tro_giup": "v8", "bh_tang_cho_ql": "v8",
@@ -88,6 +89,8 @@ LOAI_CUA_MA = {
 	"kt_ds_thieu_thu": "v16", "bh_don_web_treo": "v16",
 	# #780 (gộp đợt #782): quầy cà thẻ cho hoá đơn trong phiếu đòi nợ, cùng loại với kt_the_onepay.
 	"kt_tnq_phieu": "v16",
+	# v890: giá hợp đồng sỉ thấp hơn mức sàn chờ Kế toán duyệt.
+	"kt_gia_hd_si_cho": "v16",
 	"bgd_lo_chi": "v17", "bgd_kiem_quy_lech": "v17", "bgd_ds_tai_tay": "v17",
 	"ns_ung_vien_moi": "v18", "ns_ung_vien_qua_han": "v18", "bgd_ung_vien_qua_han": "v18",
 	"ns_quen_cham": "v19", "ns_viec_nhac": "v19", "ns_viec_khong": "v19", "ns_viec_danh_gia": "v19", "ns_diem_lech": "v19",
