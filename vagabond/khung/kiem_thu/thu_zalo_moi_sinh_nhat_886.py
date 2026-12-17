@@ -102,13 +102,34 @@ def _quet(cau_hinh, dang_cho, tra_sql, hom_nay=D8(2026, 12, 17)):
 		sql.append((q, ts))
 		return list(tra_sql)
 
+	luc = dt.datetime.combine(hom_nay, dt.time(9, 0))
+
+	def _count(dt_, loc=None, *a, **k):
+		# Lớp giả đếm dòng chờ: số nguyên là mọi dòng còn chờ mới; danh sách là ngày tạo từng dòng.
+		if not isinstance(dang_cho, list):
+			return dang_cho
+		moc = (loc or {}).get("creation")
+		return len([x for x in dang_cho if not moc or x >= moc[1]])
+
 	with um.patch.object(zk, "_cau_hinh", lambda ma: dict(cau_hinh, ma=ma)), \
-			um.patch.object(fr.db, "count", lambda *a, **k: dang_cho, create=True), \
+			um.patch.object(zk, "_bay_gio", lambda: luc), \
+			um.patch.object(fr.db, "count", _count, create=True), \
 			um.patch.object(fr.db, "sql", _sql), \
 			um.patch.object(zk, "_la_khach_gop", _gop), \
 			um.patch.object(zk, "_ghi_cho", lambda ma, khoa, kh, **k: ghi.append((ma, khoa, kh)) or True):
 		n = zk.quet_moi_sinh_nhat(hom_nay)
 	return n, ghi, sql
+
+
+@ca("v886 Codex #844: dòng chờ quá 48 giờ (sẽ bị bỏ ngay sau bước quét) không chiếm chỗ; lượt chạy lại sau gián đoạn vẫn xếp khách mới trong ngày")
+def _quet_qua_han():
+	c = {"bat": 1, "nhac_lai_ngay": 180, "tran_ngay": 300}
+	cu = [dt.datetime(2026, 12, 14, 9, 0)] * 300  # 72 giờ trước: quá hạn chờ
+	n, ghi, sql = _quet(c, cu, [("K%03d" % i,) for i in range(400)])
+	la("300 dòng quá hạn không chặn: xếp đủ 300 chỗ", n, 300)
+	moi = [dt.datetime(2026, 12, 16, 12, 0)] * 280 + cu  # 21 giờ trước: còn hạn
+	n, ghi, sql = _quet(c, moi, [("K%03d" % i,) for i in range(400)])
+	la("chỉ dòng còn hạn chiếm chỗ", n, 20)
 
 
 @ca("v886 quét: tắt thì không đọc gì; chỉ xếp đủ chỗ còn lại của trần ngày; đúng điều kiện khách; khoá theo khách và ngày")

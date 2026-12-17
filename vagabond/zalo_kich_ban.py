@@ -1599,7 +1599,11 @@ def quet_moi_sinh_nhat(hom_nay):
 	if not int(c.get("bat") or 0):
 		return 0
 	nhac = nhac_lai_moi_sn(c.get("nhac_lai_ngay"))
-	dang_cho = frappe.db.count(DT_TIN, {"kich_ban": "moi_sinh_nhat", "trang_thai": TT_CHO})
+	# Codex #844: dòng chờ quá CHO_TOI_DA_GIO sẽ bị gui_hang_doi bỏ ngay sau bước
+	# quét, không chiếm chỗ. Đếm cả chúng thì lượt chạy lại sau gián đoạn không xếp
+	# ai mà vẫn ghi đã quét hôm nay, mất trắng một ngày.
+	dang_cho = frappe.db.count(DT_TIN, {"kich_ban": "moi_sinh_nhat", "trang_thai": TT_CHO,
+		"creation": [">=", _bay_gio() - timedelta(hours=CHO_TOI_DA_GIO)]})
 	con = max(0, so_nguyen(c.get("tran_ngay"), MAC_DINH["tran_ngay"]) - dang_cho)
 	if not con:
 		return 0
