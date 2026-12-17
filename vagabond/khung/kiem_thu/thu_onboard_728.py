@@ -20,7 +20,9 @@ def _du(**k):
 	d = {"ho_ten": "Phan Gia Huy", "sdt": "0900000318", "email": "giahuy@example.com", "bo_phan": "Giao hàng - VGB",
 		"truong_bo_phan": "Người phụ trách Giao hàng", "ngay_bat_dau": "2026-12-01", "luong_chinh_thuc": 7000000,
 		"ten_phu_cap": "", "phu_cap": None, "noi_lam": "Điểm bán Mẫu", "hinh_thuc": "Bán thời gian", "phan_loai": "Chính thức",
-		"thoi_han_hd": "12 tháng"}
+		"thoi_han_hd": "12 tháng",
+		# v888: chức danh bắt buộc khi đề xuất; lương tháng thêm giờ chuẩn và ngày nghỉ.
+		"chuc_danh": "Nhân viên giao hàng", "gio_chuan_tuan": 48, "ngay_nghi": "Nghỉ chủ nhật"}
 	d.update(k)
 	return d
 
@@ -92,12 +94,14 @@ def _email():
 	_, than2 = ob.van_ban(dict(p, cach_tinh_luong="Theo giờ", luong_gio=30000, luong_chinh_thuc=None), {})
 	dung("9. lương giờ", "9. Lương chính thức: 30.000 đ/giờ, tính theo giờ công" in than2)
 	dung("theo giờ không ghi đ/tháng ở dòng lương", "/tháng" not in [d for d in than2.split("\n") if d.startswith("9.")][0])
-	cu = {k: v for k, v in p.items() if k not in ("noi_lam", "hinh_thuc", "phan_loai", "cach_tinh_luong", "luong_gio")}
+	cu = {k: v for k, v in p.items() if k not in ("noi_lam", "hinh_thuc", "phan_loai", "cach_tinh_luong", "luong_gio",
+		"chuc_danh", "gio_chuan_tuan", "ngay_nghi")}
 	# v824: phiếu cũ chưa có thời hạn hợp đồng thì email không có mục 11, mười mục còn lại giữ nguyên.
 	cu.pop("thoi_han_hd", None)
 	_, than3 = ob.van_ban(dict(cu, hinh_thuc="Thực tập"), {})
 	so = [d.split(".")[0] for d in than3.split("\n") if re.match(r"^\d+\. ", d)]
-	la("phiếu cũ vẫn đủ 10 mục (chưa có thời hạn hợp đồng)", so, [str(i) for i in range(1, 11)])
+	# v888: mục 11 là Bảo hiểm xã hội (Thực tập không đóng); phiếu cũ không có giờ chuẩn nên không có mục giờ làm.
+	la("phiếu cũ đủ 10 mục cũ, thêm mục 11 bảo hiểm xã hội", so, [str(i) for i in range(1, 12)])
 	dung("phiếu cũ Thực tập ghi ở phân loại", "7. Phân loại nhân viên: Thực tập" in than3 and "6. Hình thức làm việc: \n" in than3 + "\n")
 	dung("phiếu cũ tính theo tháng", "7.000.000 đ/tháng" in than3)
 	html = ob.thu_html("T", than2)

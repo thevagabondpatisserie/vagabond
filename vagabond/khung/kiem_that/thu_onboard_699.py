@@ -56,7 +56,9 @@ def _du(bp, **k):
 		# v728: nơi làm lấy đúng nơi làm của vị trí tuyển giả do _ung_vien tạo.
 		"noi_lam": "Bếp thử", "hinh_thuc": "Toàn thời gian", "phan_loai": "Chính thức",
 		# v824: thời hạn hợp đồng bắt buộc khi đề xuất.
-		"thoi_han_hd": "12 tháng"}
+		"thoi_han_hd": "12 tháng",
+		# v888: chức danh bắt buộc khi đề xuất; lương tháng thêm giờ chuẩn và ngày nghỉ.
+		"chuc_danh": "Nhân viên thử", "gio_chuan_tuan": 48, "ngay_nghi": "Nghỉ chủ nhật"}
 	d.update(k)
 	return json.dumps(d)
 
@@ -280,6 +282,48 @@ def _v824_than(bp, uv):
 		pass
 	r = ob.luu(uv, _du(bp, ngay_bat_dau="2026-12-16", thang_thu_viec=0, thoi_han_hd="12 tháng"), r["ban_luu"], 1)
 	la("đổi thời hạn: về Chờ duyệt", r["trang_thai"], ob.CHO_DUYET)
+
+
+def _bo_phan_rieng():
+	"""v888: bộ phận riêng của ca, để "phiếu gần nhất của bộ phận" chỉ là phiếu của ca."""
+	goc = frappe.db.get_value("Department", {"is_group": 1}, "name") or "All Departments"
+	d = frappe.get_doc({"doctype": "Department", "department_name": "KT888 Văn phòng " + uuid.uuid4().hex[:6],
+		"parent_department": goc, "company": nen.cong_ty()})
+	d.insert(ignore_permissions=True)
+	nen._DA_TAO.append(("Department", d.name))
+	return d.name
+
+
+@ca("v888 onboard trên ERPNext thật: chức danh bắt buộc; giờ chuẩn và ngày nghỉ lưu đúng kiểu, phiếu mới cùng bộ phận điền sẵn; email có giờ làm và bảo hiểm xã hội; thực tập ghi thoả thuận thực tập")
+def _v888():
+	that_truoc = frappe.db.sql("select field, value from `tabSingles` where doctype=%s order by field", ob.DT_CD)
+	gia = ob.doc_cai_dat([("email_phong_nhan_su", "nhansu-thu@example.com")])
+	bp = _bo_phan_rieng()
+	uv, uv2, uv3 = _ung_vien(bp), _ung_vien(bp), _ung_vien(bp)
+	with um.patch.object(ob, "_cai_dat_tho", lambda: dict(gia)):
+		try:
+			ob.luu(uv, _du(bp, chuc_danh=""), 0, 1)
+			dung("thiếu chức danh phải bị chặn", False)
+		except frappe.ValidationError:
+			pass
+		la("bị chặn thì không tạo phiếu", frappe.db.count(ob.DT, {"ung_vien": uv}), 0)
+		r = ob.luu(uv, _du(bp, ngay_bat_dau="2026-12-16", thang_thu_viec=0, gio_chuan_tuan=44, ngay_nghi="Nghỉ thứ 7 và CN"), 0, 1)
+		g = frappe.db.get_value(ob.DT, r["ma"], ["chuc_danh", "gio_chuan_tuan", "ngay_nghi"], as_dict=True)
+		la("đọc lại từ ERPNext", (g.chuc_danh, float(g.gio_chuan_tuan), g.ngay_nghi), ("Nhân viên thử", 44.0, "Nghỉ thứ 7 và CN"))
+		moi = ob.xem(ung_vien=uv2)
+		la("phiếu mới cùng bộ phận điền sẵn giờ và ngày nghỉ", (moi["phieu"]["gio_chuan_tuan"], moi["phieu"]["ngay_nghi"]), (44.0, "Nghỉ thứ 7 và CN"))
+		la("màn nhận giờ của bộ phận", moi["lich_bo_phan"].get(bp), {"gio_chuan_tuan": 44.0, "ngay_nghi": "Nghỉ thứ 7 và CN"})
+		r = ob.duyet(r["ma"], r["ban_luu"])
+		than = r["xem_truoc"]["than"]
+		dung("email: chức danh cùng dòng bộ phận", ", chức danh: Nhân viên thử, trưởng bộ phận" in than)
+		dung("email: giờ làm", "12. Thời giờ làm việc: 44 giờ một tuần, nghỉ thứ 7 và chủ nhật" in than)
+		dung("email: BHXH tháng đầu hợp đồng", "13. Bảo hiểm xã hội: đóng từ tháng 12/2026, tháng đầu của hợp đồng lao động" in than)
+		r3 = ob.luu(uv3, _du(bp, phan_loai="Thực tập", ngay_bat_dau="2026-12-16", thang_thu_viec=0, thoi_han_hd="3 tháng"), 0, 1)
+		r3 = ob.duyet(r3["ma"], r3["ban_luu"])
+		than3 = r3["xem_truoc"]["than"]
+		dung("thực tập: thời hạn thực tập", "11. Thời hạn thực tập: 3 tháng, thoả thuận thực tập từ 16/12/2026 tới 15/03/2027" in than3)
+		dung("thực tập: không đóng BHXH", "13. Bảo hiểm xã hội: không đóng, thực tập sinh ký thoả thuận thực tập" in than3)
+	la("Cài đặt nhân sự thật giữ nguyên", frappe.db.sql("select field, value from `tabSingles` where doctype=%s order by field", ob.DT_CD), that_truoc)
 
 
 @ca("v699 xoá theo hạn lưu trên ERPNext thật: phiếu chưa được Phòng Nhân sự duyệt xoá lương và thông tin cá nhân")

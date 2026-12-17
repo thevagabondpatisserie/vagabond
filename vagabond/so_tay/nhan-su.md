@@ -296,6 +296,33 @@ Email gửi Phòng Nhân sự có một dòng Thử việc và một dòng Thờ
 - Phiếu gửi trước bản này chưa có thời hạn: sửa phiếu, bấm [[Đề xuất onboard]] rồi [[Gửi bản cập nhật]].
 - Thời hạn 12, 24, 36 tháng hoặc Không thời hạn được điền sẵn vào phiếu Đánh giá thử việc.
 
+## Chức danh, giờ làm, bảo hiểm và thực tập trên phiếu onboard
+Từ khoá: chức danh, giờ chuẩn, giờ làm một tuần, nghỉ thứ 7, nghỉ chủ nhật, xoay ca, bảo hiểm xã hội, BHXH, thực tập sinh, thoả thuận thực tập
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý được xem Tuyển dụng | Phiếu onboard, thẻ Giờ làm và bảo hiểm | [[Đề xuất onboard]] |
+
+Phiếu ghi đủ bốn điều hay bị hỏi lại: chức danh, giờ làm một tuần, ngày nghỉ, bảo hiểm xã hội.
+
+**Các bước**
+1. Gõ Chức danh ngay dưới Bộ phận, ví dụ Baker.
+2. Chọn Bộ phận: giờ chuẩn và ngày nghỉ điền sẵn theo phiếu gần nhất của bộ phận đó. Sửa nếu người mới khác.
+3. Chọn chip Nghỉ thứ 7 và CN, Nghỉ chủ nhật hoặc Nghỉ xoay ca.
+4. Xem dòng Bảo hiểm xã hội rồi bấm [[Đề xuất onboard]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Còn thiếu: Chức danh. | Gõ chức danh |
+| Còn thiếu: Giờ chuẩn một tuần | Lương tháng cần giờ chuẩn và ngày nghỉ |
+| Giờ chuẩn một tuần là số giờ từ 1 tới 48 | Luật cho tối đa 48 giờ |
+
+**Lưu ý**
+- Ký hợp đồng lao động thì đóng BHXH từ tháng đầu của hợp đồng (có thử việc là tháng sau khi hết thử việc).
+- Thực tập sinh ký thoả thuận thực tập, không đóng BHXH.
+- Bộ phận chưa có phiếu nào ghi giờ thì ô để trống.
+
 ## Cài đặt nhân sự: email Phòng Nhân sự và thử việc mặc định
 Từ khoá: cài đặt nhân sự, email Phòng Nhân sự, Adecco, tài khoản Phòng Nhân sự, Phòng Nhân sự duyệt trên app, tài khoản chỉ xem, lương thử việc mặc định, thời gian thử việc
 

@@ -50,7 +50,10 @@ function kqMan(tt, quyen, them) {
     xem_truoc: { tieu_de: 'Onboard nhân viên mới: Phan Gia Huy, bắt đầu 01/12/2026', than: '1. Họ và tên: Phan Gia Huy' }, nhat_ky: [],
     lua_chon: { cach_tinh_luong: ['Theo tháng', 'Theo giờ'], hinh_thuc: ['Toàn thời gian', 'Bán thời gian', 'Thời vụ'], phan_loai: ['Chính thức', 'Thực tập'],
       noi_lam: ['Điểm bán Mẫu', 'Xưởng Mẫu', 'Bếp NVT'],
-      thoi_han_hd: ['1 tháng', '3 tháng', '6 tháng', '12 tháng', '24 tháng', '36 tháng', 'Không xác định thời hạn'] } }, them || {});
+      thoi_han_hd: ['1 tháng', '3 tháng', '6 tháng', '12 tháng', '24 tháng', '36 tháng', 'Không xác định thời hạn'],
+      ngay_nghi: ['Nghỉ thứ 7 và CN', 'Nghỉ chủ nhật', 'Nghỉ xoay ca'] },
+    lich_bo_phan: { 'Văn phòng - VGB': { gio_chuan_tuan: 44, ngay_nghi: 'Nghỉ thứ 7 và CN' } },
+    bo_phan: [{ k: 'Giao hàng - VGB', ten: 'Giao hàng' }, { k: 'Văn phòng - VGB', ten: 'Văn phòng' }] }, them || {});
 }
 var XEM = null, LUU_TRA = null, CD = null;
 /* v824: bảng ngày hợp đồng đọc thẳng từ ca Python (thu_onboard_824.BANG_HD). */
@@ -58,6 +61,12 @@ var PY824 = fs.readFileSync(path.join(GOC, 'vagabond', 'khung', 'kiem_thu', 'thu
 var BANG_HD = [];
 PY824.slice(PY824.indexOf('BANG_HD = ('), PY824.indexOf(')\n\n\n', PY824.indexOf('BANG_HD = ('))).replace(/\("(\d{4}-\d{2}-\d{2})", (\d+), "([^"]*)", "([0-9-]*)", "([0-9-]*)"\)/g,
   function (_, a, b, c, d, e) { BANG_HD.push([a, +b, c, d, e]); });
+
+/* v888: bảng câu bảo hiểm xã hội đọc thẳng từ ca Python (thu_onboard_888.BANG_BHXH). */
+var PY888 = fs.readFileSync(path.join(GOC, 'vagabond', 'khung', 'kiem_thu', 'thu_onboard_888.py'), 'utf8');
+var BANG_BHXH = [];
+PY888.slice(PY888.indexOf('BANG_BHXH = ('), PY888.indexOf(')\n\n\n', PY888.indexOf('BANG_BHXH = ('))).replace(/\("([0-9-]*)", (\d+), "([^"]*)", "([^"]*)"\)/g,
+  function (_, a, b, c, d) { BANG_BHXH.push([a, +b, c, d]); });
 
 function dungMoi(vai) {
   var tai = dg.taiLieuGia();
@@ -350,6 +359,55 @@ async function mo(vai, kq) { XEM = kq; LUU_TRA = null; var m = dungMoi(vai); awa
     var c = chu(x.khung);
     dung('chỉ đọc: Không thử việc, hưởng 100%', c.indexOf('Không thử việc, hưởng 100%') >= 0 && c.indexOf('85') < 0);
     dung('chỉ đọc: thời hạn hợp đồng có ngày', c.indexOf('12 tháng, hợp đồng từ 16/12/2026 tới 15/12/2027') >= 0);
+  });
+
+  await ca('v888 câu bảo hiểm xã hội trên app trùng máy chủ trên cùng bảng (đọc từ thu_onboard_888.py)', async function () {
+    var m = dungMoi(['VGB - Tuyển dụng']);
+    dung('đọc được bảng', BANG_BHXH.length >= 6);
+    BANG_BHXH.forEach(function (x) { bang(x[0] + ' ' + x[1] + ' ' + x[2], m.g.obCauBhxh({ ngay_bat_dau: x[0], thang_thu_viec: x[1], phan_loai: x[2] }), x[3]); });
+    console.log('  bang bhxh ' + BANG_BHXH.length + ' dong');
+  });
+
+  await ca('v888 phiếu mới: gõ chức danh, chọn bộ phận thì điền giờ chuẩn và ngày nghỉ của bộ phận, chip ngày nghỉ, BHXH theo ngày gõ; Đề xuất gửi đủ ba ô', async function () {
+    var m = await mo(['VGB - Tuyển dụng'], kqMan('', { luu: 1, de_xuat: 1 }));
+    dung('có ô chức danh', !!m.g.document.getElementById('ob_chuc_danh'));
+    bang('ô giờ trống khi bộ phận chưa có phiếu', m.g.document.getElementById('ob_gio_chuan').value, '');
+    m.g.document.getElementById('ob_chuc_danh').value = 'Nhân viên kế toán';
+    bam(q(m.khung, '[data-obbp]')); await tick(); await tick();
+    bam(sheet(m).querySelectorAll('.shi')[1]); await tick(); await tick();
+    dung('bộ phận đổi', chu(q(m.khung, '[data-obbp]')).indexOf('Văn phòng') >= 0);
+    bang('giờ chuẩn của bộ phận', m.g.document.getElementById('ob_gio_chuan').value, '44');
+    bang('ngày nghỉ của bộ phận', m.g.obTay.ngay_nghi, 'Nghỉ thứ 7 và CN');
+    bang('giữ chức danh vừa gõ sau khi vẽ lại', m.g.document.getElementById('ob_chuc_danh').value, 'Nhân viên kế toán');
+    m.khung.querySelectorAll('[data-obnn]').forEach(function (x) { dung('chip ngày nghỉ cao 44', /min-height:44px/.test(x.getAttribute('style') || '')); });
+    bam(q(m.khung, '[data-obnn="Nghỉ chủ nhật"]')); await tick(); await tick();
+    var o = m.g.document.getElementById('ob_ngay_bat_dau');
+    o.value = '2026-12-01'; o.dispatchEvent(dg.suKien('input', {}, o)); await tick();
+    bang('BHXH theo ngày gõ, có thử việc 2 tháng', chu(q(m.khung, '[data-obbhxh]')), 'Đóng từ tháng 02/2027, tháng đầu của hợp đồng lao động');
+    var g = m.g.document.getElementById('ob_gio_chuan'); g.value = '40,5';
+    m.g.document.getElementById('ob_truong_bo_phan').value = 'Người phụ trách';
+    m.g.document.getElementById('ob_luong').value = '9.000.000';
+    bam(q(m.khung, '[data-obdexuat]')); await tick();
+    var du = JSON.parse(goiTen(m, 'luu')[0].ts.du_lieu);
+    bang('gửi ba ô mới', [du.chuc_danh, du.gio_chuan_tuan, du.ngay_nghi, du.bo_phan], ['Nhân viên kế toán', 40.5, 'Nghỉ chủ nhật', 'Văn phòng - VGB']);
+  });
+
+  await ca('v888 thực tập: nhãn Thời hạn thực tập, BHXH không đóng; chỉ đọc ghi chức danh, giờ làm, bảo hiểm', async function () {
+    var m = await mo(['VGB - Tuyển dụng'], kqMan('', { luu: 1, de_xuat: 1 }, { phieu: Object.assign({}, PHIEU, { phan_loai: 'Thực tập', ngay_bat_dau: '2026-12-16' }) }));
+    dung('nhãn thời hạn thực tập', chu(m.khung).indexOf('Thời hạn thực tập') >= 0 && chu(m.khung).indexOf('Thời hạn hợp đồng') < 0);
+    bang('BHXH thực tập', chu(q(m.khung, '[data-obbhxh]')), 'Không đóng, thực tập sinh ký thoả thuận thực tập');
+    bam(q(m.khung, '[data-obhd="3 tháng"]')); await tick(); await tick();
+    dung('câu thời hạn ghi thoả thuận thực tập', chu(q(m.khung, '[data-obhdngay]')).indexOf('thoả thuận thực tập sau thử việc') >= 0);
+    var ph = Object.assign({}, PHIEU, { ngay_bat_dau: '2026-12-16', thang_thu_viec: 0, thoi_han_hd: '12 tháng', chuc_danh: 'Nhân viên giao hàng', gio_chuan_tuan: 48, ngay_nghi: 'Nghỉ xoay ca' });
+    var x = await mo(['VGB - Tuyển dụng'], kqMan('Đã gửi Phòng Nhân sự', {}, { phieu: ph }));
+    var c = chu(x.khung);
+    dung('chỉ đọc có chức danh', c.indexOf('Nhân viên giao hàng') >= 0);
+    dung('chỉ đọc có giờ làm', c.indexOf('48 giờ một tuần, nghỉ một ngày theo ca xoay') >= 0);
+    dung('chỉ đọc có BHXH', c.indexOf('Đóng từ tháng 12/2026') >= 0);
+    var cu = await mo(['VGB - Tuyển dụng'], kqMan('Đã gửi Phòng Nhân sự', {}, { phieu: Object.assign({}, PHIEU) }));
+    dung('phiếu cũ không có ô mới: ghi Chưa có, không lỗi', chu(cu.khung).indexOf('Giờ làm') >= 0);
+    bang('phiếu cũ mở lại không tính là sửa', cu.g.obDoi(Object.assign({}, PHIEU, { chuc_danh: '', ngay_nghi: '' }), PHIEU), []);
+    bang('sửa chức danh, giờ, ngày nghỉ là sửa (chặn Duyệt số cũ)', cu.g.obDoi(Object.assign({}, ph, { chuc_danh: 'Baker', gio_chuan_tuan: 44, ngay_nghi: 'Nghỉ chủ nhật' }), ph), ['chuc_danh', 'gio_chuan_tuan', 'ngay_nghi']);
   });
 
   console.log('v699 Onboard app: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');

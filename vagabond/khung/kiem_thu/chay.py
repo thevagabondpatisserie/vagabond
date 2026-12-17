@@ -572,6 +572,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tro_ly_811,
 	# v824 phiếu onboard: thời hạn hợp đồng, không thử việc là 100% lương (anh Việt 15/12/2026).
 	thu_onboard_824,
+	# v888 phiếu onboard: chức danh, giờ chuẩn theo bộ phận, BHXH, thoả thuận thực tập (#793, anh Việt 17/12/2026).
+	thu_onboard_888,
 	# v835 đơn web ghi khách đến từ đâu, báo cáo BC19 (anh Việt 16/12/2026: đo đơn từ Google).
 	thu_nguon_den_835,
 	# v838 quản lý duyệt hàng tặng tại quầy trước khi giao (anh Việt 16/12/2026).

@@ -47,7 +47,9 @@ def _du(**k):
 		# v728: nơi làm, hình thức, phân loại vào email (dữ liệu giả).
 		"noi_lam": "Điểm bán Mẫu", "hinh_thuc": "Toàn thời gian", "phan_loai": "Chính thức",
 		# v824: thời hạn hợp đồng bắt buộc khi đề xuất.
-		"thoi_han_hd": "12 tháng"}
+		"thoi_han_hd": "12 tháng",
+		# v888: chức danh bắt buộc khi đề xuất; lương tháng thêm giờ chuẩn và ngày nghỉ.
+		"chuc_danh": "Nhân viên giao hàng", "gio_chuan_tuan": 48, "ngay_nghi": "Nghỉ chủ nhật"}
 	d.update(k)
 	return d
 
@@ -149,8 +151,9 @@ def _email():
 	td, than = ob.van_ban(p, {})
 	la("tiêu đề mặc định", td, "Onboard nhân viên mới: Phan Gia Huy, bắt đầu 01/12/2026")
 	dong = [d for d in than.split("\n") if re.match(r"^\d+\. ", d)]
-	la("đúng 11 mục, đúng thứ tự", [d.split(".")[0] for d in dong], [str(i) for i in range(1, 12)])
-	dung("bộ phận hiện tên, không hiện mã", "Bộ phận: Giao hàng, trưởng bộ phận" in than and "- VGB" not in than)
+	# v888 thêm mục 12 Thời giờ làm việc, 13 Bảo hiểm xã hội.
+	la("đúng 13 mục, đúng thứ tự", [d.split(".")[0] for d in dong], [str(i) for i in range(1, 14)])
+	dung("bộ phận hiện tên, không hiện mã", "Bộ phận: Giao hàng, chức danh: Nhân viên giao hàng, trưởng bộ phận" in than and "- VGB" not in than)
 	dung("lương có dấu chấm và phụ cấp", "7.000.000 đ/tháng, phụ cấp xe máy cá nhân 500.000 đ/tháng" in than)
 	dung("v824 thử việc một dòng: số tháng, ngày, 85%", "10. Thử việc: 2 tháng từ 01/12/2026 tới 31/01/2027, hưởng 85% lương chính thức" in than)
 	dung("v824 hợp đồng sau thử việc", "11. Thời hạn hợp đồng: 12 tháng, hợp đồng lao động sau thử việc từ 01/02/2027 tới 31/01/2028" in than)
@@ -262,6 +265,9 @@ def _app():
 	# v824: bảng ngày hợp đồng của thu_onboard_824 cũng chạy bên node.
 	from vagabond.khung.kiem_thu.thu_onboard_824 import BANG_HD
 	dung("node đã chạy đủ bảng ngày hợp đồng", ("bang ngay hop dong %d dong" % len(BANG_HD)) in r.stdout)
+	# v888: bảng câu bảo hiểm xã hội của thu_onboard_888 cũng chạy bên node.
+	from vagabond.khung.kiem_thu.thu_onboard_888 import BANG_BHXH
+	dung("node đã chạy đủ bảng bảo hiểm xã hội", ("bang bhxh %d dong" % len(BANG_BHXH)) in r.stdout)
 
 
 @ca("v787 kế hoạch #731 phần 5: giữ tài khoản Phòng Nhân sự, công tắc duyệt trên app mặc định tắt; một nguồn quyết người làm bước Phòng Nhân sự")

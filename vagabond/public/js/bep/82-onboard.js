@@ -77,9 +77,24 @@ function obCauHd(s) {
   var th = String((s && s.thoi_han_hd) || '').trim();
   if (!th) return '';
   var bd = obBatDauHd(s.ngay_bat_dau, s.thang_thu_viec), het = obHetHd(s.ngay_bat_dau, s.thang_thu_viec, th);
-  var ten = (+s.thang_thu_viec ? 'hợp đồng sau thử việc' : 'hợp đồng');
+  var ten = (obThucTap(s) ? 'thoả thuận thực tập' : 'hợp đồng') + (+s.thang_thu_viec ? ' sau thử việc' : '');
   if (th === OB_KHONG_XD) return th + (bd ? ', ' + ten + ' từ ' + obDmy(bd) : '');
   return th + (bd && het ? ', ' + ten + ' từ ' + obDmy(bd) + ' tới ' + obDmy(het) : '');
+}
+/* v888 (#793): cùng luật onboard.la_thuc_tap, dong_bhxh, dong_gio_lam. Thực tập sinh ký thoả
+   thuận thực tập, không đóng BHXH; ký hợp đồng lao động thì đóng từ tháng đầu của hợp đồng. */
+function obThucTap(s) { return obNangPl(s).phan_loai === 'Thực tập'; }
+function obCauBhxh(s) {
+  if (obThucTap(s)) return 'Không đóng, thực tập sinh ký thoả thuận thực tập';
+  var bd = obBatDauHd(s && s.ngay_bat_dau, s && s.thang_thu_viec);
+  var m = String(bd || '').match(/^(\d{4})-(\d{2})/);
+  return m ? 'Đóng từ tháng ' + m[2] + '/' + m[1] + ', tháng đầu của hợp đồng lao động' : '';
+}
+function obCauGio(s) {
+  var g = s && s.gio_chuan_tuan, n = String((s && s.ngay_nghi) || '').trim(), ra = [];
+  if (g != null && g !== '' && +g > 0) ra.push(String(+g).replace('.', ',') + ' giờ một tuần');
+  if (n) ra.push(n === 'Nghỉ xoay ca' ? 'nghỉ một ngày theo ca xoay' : n.replace('CN', 'chủ nhật').toLowerCase());
+  return ra.join(', ');
 }
 function obCauHdO(s) {
   return obCauHd(s) ? obCauHd(s) + '.' : (s && s.thoi_han_hd ? 'Chọn ngày bắt đầu để thấy ngày hợp đồng.' : 'Chưa chọn thời hạn hợp đồng.');
@@ -90,7 +105,8 @@ function obCauTv(s, het) {
 /* THUẦN: các ô vào email đang khác bản máy chủ (Codex #633: Kế toán vừa có quyền
    tuyển dụng vừa có quyền duyệt sửa lương rồi bấm Duyệt thì hệ thống duyệt số cũ). */
 var OB_O_KHOA = ['ho_ten', 'sdt', 'email', 'bo_phan', 'truong_bo_phan', 'noi_lam', 'hinh_thuc', 'phan_loai', 'ngay_bat_dau',
-  'cach_tinh_luong', 'luong_chinh_thuc', 'luong_gio', 'ten_phu_cap', 'phu_cap', 'ty_le_thu_viec', 'thang_thu_viec', 'thoi_han_hd'];
+  'cach_tinh_luong', 'luong_chinh_thuc', 'luong_gio', 'ten_phu_cap', 'phu_cap', 'ty_le_thu_viec', 'thang_thu_viec', 'thoi_han_hd',
+  'chuc_danh', 'gio_chuan_tuan', 'ngay_nghi'];
 /* v728: cùng luật onboard.cach_tinh và nang_phan_loai (phiếu cũ không có cách tính lương là
    Theo tháng; Thực tập ghi ở ô hình thức cũ là phân loại nhân viên). */
 function obCachTinh(v) { return v === 'Theo giờ' ? 'Theo giờ' : 'Theo tháng'; }
@@ -105,7 +121,7 @@ function obDoi(tay, goc) {
   tay.ty_le_thu_viec = obTyLeTv(tay.thang_thu_viec, tay.ty_le_thu_viec); goc.ty_le_thu_viec = obTyLeTv(goc.thang_thu_viec, goc.ty_le_thu_viec);
   var c = function (k, v) {
     if (k === 'cach_tinh_luong') return obCachTinh(v);
-    if (['luong_chinh_thuc', 'luong_gio', 'phu_cap', 'ty_le_thu_viec', 'thang_thu_viec'].indexOf(k) >= 0) return (v == null || v === '') ? '' : String(+v);
+    if (['luong_chinh_thuc', 'luong_gio', 'phu_cap', 'ty_le_thu_viec', 'thang_thu_viec', 'gio_chuan_tuan'].indexOf(k) >= 0) return (v == null || v === '') ? '' : String(+v);
     return String(v == null ? '' : v).trim().slice(0, k === 'ngay_bat_dau' ? 10 : 500);
   };
   return OB_O_KHOA.filter(function (k) { return c(k, tay[k]) !== c(k, goc[k]); });
@@ -118,13 +134,14 @@ function obDmy(s) {
 function obDocO(k) {
   var s = obTay; if (!s) return s;
   var g = function (id) { var el = k.querySelector('#' + id); return el ? el.value : null; };
-  ['ho_ten', 'sdt', 'email', 'truong_bo_phan', 'ten_phu_cap', 'ngay_bat_dau'].forEach(function (f) {
+  ['ho_ten', 'sdt', 'email', 'chuc_danh', 'truong_bo_phan', 'ten_phu_cap', 'ngay_bat_dau'].forEach(function (f) {
     var v = g('ob_' + f); if (v != null) s[f] = v.trim();
   });
   var l = g('ob_luong'); if (l != null) s.luong_chinh_thuc = obSoTien(l);
   var lg = g('ob_luong_gio'); if (lg != null) s.luong_gio = obSoTien(lg);
   var pc = g('ob_phu_cap'); if (pc != null) s.phu_cap = obSoTien(pc);
   var tl = g('ob_ty_le'); if (tl != null) s.ty_le_thu_viec = tl.trim() === '' ? null : +tl.replace(',', '.');
+  var gc = g('ob_gio_chuan'); if (gc != null) s.gio_chuan_tuan = gc.trim() === '' ? null : +gc.replace(',', '.');
   return s;
 }
 
@@ -195,6 +212,7 @@ function obVe(kq) {
       nhan('Email', 'Hệ thống gửi lời mời tạo tài khoản và hoàn thiện hồ sơ tới email này.') + o('ob_email', s.email, ' type="email" maxlength="140"') +
       nhan('Bộ phận') + '<button type="button" data-obbp="1" style="margin:0;min-height:46px;width:100%;text-align:left;padding:8px 12px;border-radius:10px;border:1.5px solid #d0d5dd;background:#fff;cursor:pointer;font-size:15px">' +
       (s.ten_bo_phan ? h(s.ten_bo_phan) : '<span style="color:var(--ui-text-3,#98a2b3)">Chọn bộ phận</span>') + ' <span style="float:right;color:var(--ui-text-3,#98a2b3)">›</span></button>' +
+      nhan('Chức danh', 'Ghi trên hợp đồng và email onboard, ví dụ Baker, Nhân viên bán hàng.') + o('ob_chuc_danh', s.chuc_danh, ' maxlength="140"') +
       nhan('Trưởng bộ phận', 'Người phụ trách trực tiếp, ghi như đang ghi trong tin onboard.') + o('ob_truong_bo_phan', s.truong_bo_phan, ' maxlength="140"') +
       nhan('Nơi làm', 'Điểm bán hoặc xưởng người mới đến làm.') + chipLc('data-obnl', lc.noi_lam, s.noi_lam, '#4338ca') +
       nhan('Hình thức làm việc', 'Điền sẵn từ vị trí tuyển, sửa nếu người mới làm khác.') + chipLc('data-obht', lc.hinh_thuc, s.hinh_thuc, '#0d9488') +
@@ -209,22 +227,28 @@ function obVe(kq) {
       nhan('Thời gian thử việc', 'Chọn Không nếu người mới làm chính thức ngay, hưởng đủ lương.') + kmHangChip(chipTh) +
       (+s.thang_thu_viec ? nhan('Lương thử việc', 'Phần trăm lương ' + (theoGio ? 'giờ' : 'chính thức') + ', từ 85 tới 100. Mặc định đặt trong Cài đặt nhân sự.') + o('ob_ty_le', s.ty_le_thu_viec, ' inputmode="decimal"') : '') +
       '<div data-obhet="1" style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:8px">' + obCauTv(s, het) + '</div>' +
-      nhan('Thời hạn hợp đồng', 'Phòng Nhân sự soạn hợp đồng lao động theo thời hạn này. Có thử việc thì hợp đồng tính từ ngày sau khi hết thử việc.') +
+      (obThucTap(s) ? nhan('Thời hạn thực tập', 'Thực tập sinh ký thoả thuận thực tập theo thời hạn này, không ký hợp đồng lao động.')
+        : nhan('Thời hạn hợp đồng', 'Hợp đồng lao động soạn theo thời hạn này. Có thử việc thì hợp đồng tính từ ngày sau khi hết thử việc.')) +
       kmHangChip((lc.thoi_han_hd || []).map(function (x) {
         return posChipNut('data-obhd="' + h(x) + '"', x === OB_KHONG_XD ? 'Không thời hạn' : h(x), s.thoi_han_hd === x, false, '#0d9488').replace('style="', 'style="min-height:44px;');
       }).join('')) +
-      '<div data-obhdngay="1" style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:8px">' + h(obCauHdO(s)) + '</div></div>';
+      '<div data-obhdngay="1" style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:8px">' + h(obCauHdO(s)) + '</div></div>' +
+      '<div class="card" style="padding:4px 16px 16px"><div style="font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--ui-text-3,#667085);margin-top:12px">GIỜ LÀM VÀ BẢO HIỂM</div>' +
+      nhan('Giờ chuẩn một tuần', 'Điền sẵn theo phiếu gần nhất của cùng bộ phận, sửa nếu khác. Tối đa 48 giờ.') + o('ob_gio_chuan', s.gio_chuan_tuan == null ? '' : String(s.gio_chuan_tuan).replace('.', ','), ' inputmode="decimal" placeholder="Ví dụ 48"') +
+      nhan('Ngày nghỉ trong tuần', 'Bộ phận văn phòng thường nghỉ thứ 7 và chủ nhật; bếp, quầy nghỉ theo ca.') + chipLc('data-obnn', lc.ngay_nghi, s.ngay_nghi, '#0d9488') +
+      nhan('Bảo hiểm xã hội') + '<div data-obbhxh="1" style="font-size:15px;color:var(--ui-ink,#101828)">' + h(obCauBhxh(s) || 'Chọn ngày bắt đầu để thấy tháng bắt đầu đóng.') + '</div></div>';
   } else {
     than = '<div class="card" style="padding:8px 16px 12px">' +
       xem('Họ và tên', s.ho_ten) + xem('Số điện thoại', s.sdt) + xem('Email', s.email) + xem('Bộ phận', s.ten_bo_phan) +
-      xem('Trưởng bộ phận', s.truong_bo_phan) + xem('Nơi làm', s.noi_lam) + xem('Hình thức làm việc', obNangPl(s).hinh_thuc) +
+      xem('Chức danh', s.chuc_danh) + xem('Trưởng bộ phận', s.truong_bo_phan) + xem('Nơi làm', s.noi_lam) + xem('Hình thức làm việc', obNangPl(s).hinh_thuc) +
       xem('Phân loại nhân viên', obNangPl(s).phan_loai) + xem('Bắt đầu tính lương', obDmy(s.ngay_bat_dau)) +
       xem('Cách tính lương', obCachTinh(s.cach_tinh_luong)) +
       (obCachTinh(s.cach_tinh_luong) === 'Theo giờ' ? xem('Lương giờ', s.luong_gio ? money(s.luong_gio) + ' đ/giờ' : '')
         : xem('Lương chính thức', s.luong_chinh_thuc ? money(s.luong_chinh_thuc) + ' đ' : '')) +
       (+s.phu_cap ? xem('Phụ cấp ' + (s.ten_phu_cap || '').toLowerCase(), money(s.phu_cap) + ' đ') : '') +
       xem('Thử việc', +s.thang_thu_viec ? s.thang_thu_viec + ' tháng, tới ' + obDmy(s.het_thu_viec || het) + ', hưởng ' + String(s.ty_le_thu_viec == null ? '' : s.ty_le_thu_viec).replace('.', ',') + '%' : 'Không thử việc, hưởng 100%') +
-      xem('Thời hạn hợp đồng', obCauHd(s)) + '</div>';
+      xem(obThucTap(s) ? 'Thời hạn thực tập' : 'Thời hạn hợp đồng', obCauHd(s)) +
+      xem('Giờ làm', obCauGio(s)) + xem('Bảo hiểm xã hội', obCauBhxh(s)) + '</div>';
   }
   /* Xem trước email: từ lúc đã duyệt (nút gửi) và sau khi gửi (đối chiếu). */
   var mail = '';
@@ -309,6 +333,8 @@ function obVe(kq) {
       if (o2) o2.textContent = obCauTv(obTay, hh);
       var o3 = k.querySelector('[data-obhdngay]');
       if (o3) o3.textContent = obCauHdO(obTay);
+      var o4 = k.querySelector('[data-obbhxh]');
+      if (o4) o4.textContent = obCauBhxh(obTay) || 'Chọn ngày bắt đầu để thấy tháng bắt đầu đóng.';
     }
   });
   /* Còn ô đã sửa chưa đề xuất lại thì không cho Duyệt, Gửi, Ghi nhận, Chép: các nút này
@@ -325,7 +351,7 @@ function obVe(kq) {
     var t;
     if (e.target.closest('[data-obduyet],[data-obgui],[data-obpns],[data-obchep]') && chanKhiSua()) return;
     if ((t = e.target.closest('[data-obthang]'))) { obDocO(k); obTay.thang_thu_viec = +t.getAttribute('data-obthang'); veLai(); return; }
-    var chipO = { 'data-obnl': 'noi_lam', 'data-obht': 'hinh_thuc', 'data-obpl': 'phan_loai', 'data-obctl': 'cach_tinh_luong', 'data-obhd': 'thoi_han_hd' };
+    var chipO = { 'data-obnl': 'noi_lam', 'data-obht': 'hinh_thuc', 'data-obpl': 'phan_loai', 'data-obctl': 'cach_tinh_luong', 'data-obhd': 'thoi_han_hd', 'data-obnn': 'ngay_nghi' };
     for (var a in chipO) {
       if ((t = e.target.closest('[' + a + ']'))) { obDocO(k); obTay[chipO[a]] = t.getAttribute(a); veLai(); return; }
     }
@@ -333,7 +359,13 @@ function obVe(kq) {
       obDocO(k);
       var bp = ((tdKq && tdKq.bo_phan) || []).map(function (x) { return { value: x.k, label: x.ten }; });
       if (!bp.length) { try { tdKq = await api('vagabond.tuyen_dung.tong_quan', {}); bp = (tdKq.bo_phan || []).map(function (x) { return { value: x.k, label: x.ten }; }); } catch (e2) { toast(errMsg(e2), 4000); return; } }
-      sheet('Chọn bộ phận', bp, obTay.bo_phan, function (it) { obTay.bo_phan = it.value; obTay.ten_bo_phan = it.label; veLai(); }, true);
+      sheet('Chọn bộ phận', bp, obTay.bo_phan, function (it) {
+        obTay.bo_phan = it.value; obTay.ten_bo_phan = it.label;
+        /* v888: giờ chuẩn theo bộ phận (anh Việt chốt 17/12): đổi bộ phận thì điền giờ, ngày nghỉ của bộ phận đó. */
+        var lich = (kq.lich_bo_phan || {})[it.value];
+        if (lich) { obTay.gio_chuan_tuan = lich.gio_chuan_tuan; obTay.ngay_nghi = lich.ngay_nghi; }
+        veLai();
+      }, true);
       return;
     }
     if ((t = e.target.closest('[data-obluu],[data-obdexuat]'))) {
