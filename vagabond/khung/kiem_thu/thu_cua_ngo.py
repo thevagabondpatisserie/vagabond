@@ -821,7 +821,11 @@ CUA_NGO = {
 	"nhan_hang.py": [
 		"chi_tiet", "danh_sach", "dong_con_lai", "go_anh_nhan",
 		"mo_lai", "tao_phieu", "ghi_phieu_nhap",
+		# v838: nhận một chuyến nhiều phiếu nháp, xác nhận một lần.
+		"ghi_nhieu_phieu",
 	],
+	# v838: điền nhanh phiếu điều chuyển (theo yêu cầu cửa hàng, món hay chuyển).
+	"chuyen_nhanh.py": ["goi_y", "dien_yeu_cau", "dien_hay_chuyen"],
 	# Kiem ke xoay vong. Bon cua them 03/09/2026 cung dot nam nut hoc tu SAP.
 	# `chan_khi_dang_kiem`, `soat_truoc_khi_chot` va `chup_ton_so` la HOOK,
 	# phai nam NGOAI danh sach: mo ra ngoai la cho phep goi thang tu trinh

@@ -600,6 +600,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_ban_dong_hanh_874,
 	# v877 món không theo dõi tồn có công thức (món nước D1) bán ra trừ thẳng nguyên liệu (Khải, anh Việt 16/12/2026).
 	thu_tru_nvl_cong_thuc_877,
+	# v883 nhận gộp theo nhà cung cấp, phiếu điều chuyển điền nhanh (anh Việt chọn A, B, C 16/12/2026).
+	thu_kho_nhan_chuyen_838,
 )
 
 

@@ -537,6 +537,69 @@ def ghi_phieu_nhap(doc, dong=None):
 	return {"phieu":pr.name, "canh_bao_han":canh, "thieu_gia":thieu_gia}
 
 
+def doc_nhieu_phieu(phieu):
+	"""THUẦN: tham số nhận gộp từ app -> [(tên phiếu, doc, dong)] xếp theo tên.
+
+	Mỗi phần tử: {doc: {doctype, name, modified, ảnh...}, dong: [...]}. Xếp theo
+	tên phiếu để hai người nhận gộp chồng nhau luôn khoá phiếu cùng một thứ tự
+	(không khoá chéo). Trùng phiếu thì báo, không ghi hai lần."""
+	if isinstance(phieu, str):
+		try:
+			phieu = json.loads(phieu or "[]")
+		except (ValueError, TypeError):
+			frappe.throw("Dữ liệu các phiếu gửi lên không đọc được, vui lòng thử lại.")
+	ra, da = [], set()
+	for x in phieu or []:
+		doc = (x or {}).get("doc")
+		if isinstance(doc, str):
+			doc = json.loads(doc or "{}")
+		ten = str((doc or {}).get("name") or "").strip()
+		if not ten:
+			continue
+		if ten in da:
+			frappe.throw("Phiếu %s bị gửi hai lần. Mở lại màn nhận hàng rồi thử lại." % ten)
+		da.add(ten)
+		ra.append((ten, doc, (x or {}).get("dong")))
+	if not ra:
+		frappe.throw("Chưa có phiếu nào có số lượng để nhập kho.")
+	ra.sort(key=lambda t: t[0])
+	return ra
+
+
+@frappe.whitelist(methods=["POST"])
+def ghi_nhieu_phieu(phieu=None):
+	"""v838 (anh Việt chọn hướng A 16/12/2026): nhận một chuyến giao của nhà
+	cung cấp gồm nhiều phiếu nháp, xác nhận MỘT lần.
+
+	Số đo 16/11 tới 16/12/2026: 124 phiếu nhập thật ra chỉ là 52 chuyến cùng nhà
+	cung cấp cùng ngày, mỗi chuyến thủ kho mở và xác nhận từng phiếu.
+
+	Ghi từng phiếu bằng đúng ghi_phieu_nhap (cùng quyền, cùng kiểm HSD, giá, lô).
+	Cả lô chạy trong một điểm lưu: phiếu nào hỏng thì lùi cả lô và báo đúng phiếu
+	đó, không để nửa chuyến đã nhập nửa chưa. Gửi lại sau khi mất phản hồi thì
+	phiếu đã ghi trả về "da_ghi", không ghi lần hai."""
+	_kiem_quyen()
+	ds = doc_nhieu_phieu(phieu)
+	moc = "nhan_gop_" + frappe.generate_hash(length=10)
+	frappe.db.savepoint(moc)
+	ra = []
+	ten = ""
+	try:
+		for ten, doc, dong in ds:
+			ra.append(ghi_phieu_nhap(doc, dong))
+	except Exception:
+		frappe.db.rollback(save_point=moc)
+		# Giữ nguyên lớp lỗi gốc (quy ước code), chỉ nói thêm phiếu nào hỏng.
+		frappe.msgprint("Chưa nhập kho phiếu nào trong chuyến này vì phiếu %s chưa ghi được. Sửa phiếu đó hoặc để số 0 rồi xác nhận lại." % ten,
+			title="Chưa nhập kho", indicator="red")
+		raise
+	canh, thieu = [], []
+	for r in ra:
+		canh += [c for c in (r.get("canh_bao_han") or []) if c not in canh]
+		thieu += [c for c in (r.get("thieu_gia") or []) if c not in thieu]
+	return {"phieu": [r.get("phieu") for r in ra], "canh_bao_han": canh, "thieu_gia": thieu}
+
+
 @frappe.whitelist()
 def tao_phieu(don, dong=None, anh1=None, anh2=None, scan=None, ghi_chu=None):
 	"""Ghi mot phieu nhap kho cho dot giao nay, dung tu DON MUA.

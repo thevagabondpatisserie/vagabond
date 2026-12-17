@@ -54,7 +54,7 @@ def dem_select(s):
 # MOC: so o <select> con lai trong tung tep tinh den 03/09/2026 (v396). Chi
 # duoc giam. Tep khong co trong bang nay phai bang 0.
 MOC_SELECT = {
-	"03-kho-chung-tu.js": 3,
+	"03-kho-chung-tu.js": 2,
 	"04-tao-phieu.js": 1,
 	"05-san-xuat.js": 2,
 	"08-doanh-so-sales.js": 1,
