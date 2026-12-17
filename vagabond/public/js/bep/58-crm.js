@@ -1213,7 +1213,7 @@ async function scrCrmHieuQua(name) {
    do: mỗi kịch bản gắn một mã mẫu, màn hiện mẫu đã duyệt chưa.
    Máy chủ: vagabond/zalo_kich_ban.py. Màn chỉ hiện số máy chủ trả (QT-19). */
 var CRM_ZL_IC = { sau_mua: '🧾', sinh_nhat: '🎂', quay_lai: '👋', quay_lai_2: '👋', den_bu_nhe: '🤝', den_bu_vua: '🤝', den_bu_nang: '🤝',
-  nhac_dip: '📅', don_thu_hai: '🔁', gioi_thieu: '💌', nhac_han: '⏳' };
+  nhac_dip: '📅', don_thu_hai: '🔁', gioi_thieu: '💌', nhac_han: '⏳', moi_sinh_nhat: '📝' };
 var crmZlDl = null;
 
 function crmZlTrangThai(k) {
@@ -1287,6 +1287,8 @@ function crmZlThe(k, sua) {
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
     (sua ? '<button class="btn gh" data-crmzlcd="' + h(k.ma) + '" style="' + nut + '">⚙️ Cài đặt</button>' : '') +
     (sua ? '<button class="btn gh" data-crmzlthu="' + h(k.ma) + '" style="' + nut + '">📨 Gửi thử</button>' : '') +
+    /* v886: kịch bản có xem trước (Mời khách thêm ngày sinh) đếm số khách sẽ nhận, không gửi gì. */
+    (+k.xem_truoc ? '<button class="btn gh" data-crmzlxt="' + h(k.ma) + '" style="' + nut + '">👀 Xem trước</button>' : '') +
     '<button class="btn gh" data-crmzlkiem="' + h(k.ma) + '" style="' + nut + '">🔄 Kiểm lại mẫu</button>' +
     '<button class="btn gh" data-crmzltin="' + h(k.ma) + '" style="' + nut + '">📋 Tin đã gửi</button></div></div>';
 }
@@ -1325,6 +1327,7 @@ async function scrCrmZalo(dl) {
     if ((t = e.target.closest('[data-crmzlgiam]'))) return kmSheetCtkm(t.getAttribute('data-crmzlgiam'));
     if ((t = e.target.closest('[data-crmzlcd]'))) return crmZlSheetCaiDat(crmZlTim(t.getAttribute('data-crmzlcd')));
     if ((t = e.target.closest('[data-crmzlthu]'))) return crmZlSheetThu(crmZlTim(t.getAttribute('data-crmzlthu')));
+    if ((t = e.target.closest('[data-crmzlxt]'))) return crmZlXemTruoc(t.getAttribute('data-crmzlxt'));
     if ((t = e.target.closest('[data-crmzltin]'))) { var ma = t.getAttribute('data-crmzltin'); crmZlTinTt = ''; crmZlTinTim = ''; crmZlTinKy = ''; crmZlTinTu = ''; crmZlTinDen = ''; return go(function () { return scrCrmZaloTin(ma); }); }
     if ((t = e.target.closest('[data-crmzlkiem]'))) {
       busy(true);
@@ -1447,6 +1450,23 @@ function crmZlSheetCaiDat(k) {
       han_ngay: 'crmZlHan', ten_uu_dai: 'crmZlTenUd', dieu_kien: 'crmZlDk', doi_chung: 'crmZlDc' };
     Object.keys(map).forEach(function (f) { var o = box.querySelector('#' + map[f]); if (o && dat[f] !== undefined) o.value = dat[f]; });
   }
+}
+
+/* v886: Xem trước số khách sẽ nhận. Câu do máy chủ soạn (cau_xem_truoc_moi_sn),
+   màn chỉ hiện; tính theo cài đặt đã lưu, không gửi tin nào. */
+async function crmZlXemTruoc(ma) {
+  busy(true);
+  var r;
+  try { r = await api('vagabond.zalo_kich_ban.xem_truoc_kich_ban', { ma: ma }); }
+  catch (e) { busy(false); return toast(errMsg(e), 5000); }
+  busy(false);
+  crmMoSheet('<div style="font-size:18px;font-weight:700;margin-bottom:4px">Xem trước: ' + h(r.ten || '') + '</div>' +
+    '<div style="font-size:13px;color:#667085;line-height:1.45;margin-bottom:10px">Đếm theo cài đặt đã lưu, chưa gửi tin nào.' +
+    (+r.bat ? '' : ' Kịch bản đang tắt: bật công tắc thì hệ thống mới bắt đầu gửi.') + '</div>' +
+    '<div data-crmzlxtso="1" style="border:1px solid #a6f4c5;background:#f6fef9;border-radius:12px;padding:12px;text-align:center;margin-bottom:10px">' +
+    '<b style="display:block;font-size:26px;font-weight:800;color:#05603a">' + money(r.se_nhan || 0) + '</b>' +
+    '<div style="font-size:13.5px;color:#344054">khách sẽ nhận tin</div></div>' +
+    (r.dong || []).map(function (d) { return '<div style="font-size:14px;color:#344054;line-height:1.5;padding:6px 0;border-top:1px solid #f0f2f6">' + h(d) + '</div>'; }).join(''));
 }
 
 function crmZlSheetThu(k) {

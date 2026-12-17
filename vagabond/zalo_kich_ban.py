@@ -158,6 +158,16 @@ KICH_BAN = (
 		"nhan_ngay": "GỬI KHÁCH CÓ TỪ (ĐIỂM)", "goi_y_ngay": "Đọc số điểm lúc gửi; khách đã dùng bớt điểm xuống dưới mức này thì không gửi.",
 		"nhan_nhac": "KHÔNG GỬI LẠI TRONG (NGÀY)",
 	},
+	# v886 (anh Việt 17/12/2026): mời khách chưa có ngày sinh vào trang thành viên
+	# thêm ngày sinh, để nhận quà sinh nhật Club. Tin chăm sóc, không voucher, chỉ
+	# khách đã đồng ý nhận tin Zalo, ngoài Danh sách không quảng cáo. Xếp sau cùng.
+	{
+		"ma": "moi_sinh_nhat",
+		"ten": "Mời khách thêm ngày sinh",
+		"giai_thich": "Gửi khách đã đồng ý nhận tin Zalo mà hồ sơ chưa có ngày sinh, mời vào trang thành viên thêm ngày sinh để nhận quà sinh nhật. Khách trong Danh sách không quảng cáo thì không gửi. Ngay trước khi gửi hệ thống xem lại hồ sơ, khách đã thêm ngày sinh thì bỏ qua.",
+		"km": 0, "kieu": "", "mau": "", "so_ngay": 0, "nhac_lai": 180, "han": 0, "doi_chung": 0, "tran_tuan": 0,
+		"nhan_nhac": "KHÔNG GỬI LẠI TRONG (NGÀY)", "xem_truoc": 1,
+	},
 )
 MA_KB = tuple(k["ma"] for k in KICH_BAN)
 
@@ -870,6 +880,9 @@ def cau_bat_kich_ban(kb, c):
 	if ma == "bao_diem":
 		return ("Máy sẽ gửi tin cho mọi khách ĐANG có từ %s điểm trở lên, kể cả khách cũ, nhiều điểm gửi trước"
 			% so_dep(nguong_bao_diem(c.get("so_ngay")))) + duoi + " Hết chỗ trong ngày thì khách còn lại gửi các ngày sau."
+	if ma == "moi_sinh_nhat":
+		return ("Hệ thống sẽ gửi lời mời thêm ngày sinh cho mọi khách ĐANG đồng ý nhận tin Zalo mà chưa có ngày sinh, kể cả khách cũ"
+			+ duoi + " Hết chỗ trong ngày thì khách còn lại gửi các ngày sau. Bấm Xem trước để biết số khách.")
 	if ma in QUET_THEO_NGAY:
 		return "Máy sẽ quét mỗi ngày và gửi tin cho khách đang đủ điều kiện, kể cả khách cũ" + duoi
 	return "Máy sẽ gửi tin cho mỗi đơn khách nhận từ bây giờ" + duoi
@@ -919,6 +932,46 @@ def chon_bao_diem(ung_vien, nguong, con, la_gop=None):
 		ds.append((d, kh))
 	ds.sort(key=lambda x: (-x[0], x[1]))
 	return [kh for _, kh in ds[:con]]
+
+
+# v886: mỗi khách tối đa một lời mời thêm ngày sinh trong ngần này ngày (anh Việt
+# 17/12/2026). Ô "Không gửi lại trong" trống hay hỏng thì về số này.
+MOI_SN_NHAC_LAI = 180
+
+
+def nhac_lai_moi_sn(v):
+	"""Ô không gửi lại của lời mời thêm ngày sinh -> số ngày. THUẦN.
+
+	Trống, chữ, số âm về 180. Người gõ 0 thì hiểu đúng là 0 (gửi lại được ngay)."""
+	return so_nguyen(v, MOI_SN_NHAC_LAI)
+
+
+def cau_xem_truoc_moi_sn(so, tran_ngay, nhac_lai):
+	"""Câu xem trước của lời mời thêm ngày sinh, từ số máy chủ đếm. THUẦN.
+
+	so: {"du": khách đủ điều kiện (đồng ý Zalo, chưa có ngày sinh, ngoài Danh sách
+	không quảng cáo, có số), "da_moi": trong số đó đã nhận lời mời trong khoảng không
+	gửi lại, "dang_cho": dòng đang chờ gửi}. Trả {"se_nhan", "so_ngay", "dong"}.
+	"""
+	du = so_nguyen((so or {}).get("du"))
+	da = min(du, so_nguyen((so or {}).get("da_moi")))
+	cho = so_nguyen((so or {}).get("dang_cho"))
+	se = max(0, du - da)
+	tran = so_nguyen(tran_ngay, MAC_DINH["tran_ngay"])
+	ngay = (-(-se // tran)) if (se and tran) else 0
+	dong = [
+		"%s khách đã đồng ý nhận tin Zalo mà chưa có ngày sinh (đã bỏ khách trong Danh sách không quảng cáo và khách không có số)." % so_dep(du),
+		"%s khách đã nhận lời mời trong %s ngày qua, chưa gửi lại." % (so_dep(da), so_dep(nhac_lai)),
+		"Sẽ nhận tin: %s khách." % so_dep(se),
+	]
+	if se and tran:
+		dong.append("Với trần %s tin mỗi ngày, gửi hết trong khoảng %s ngày." % (so_dep(tran), so_dep(ngay)))
+	elif se:
+		dong.append("Trần số tin mỗi ngày đang là 0 nên chưa gửi tin nào.")
+	if cho:
+		dong.append("Đang chờ gửi: %s tin." % so_dep(cho))
+	dong.append("Khách thêm ngày sinh trước lúc gửi thì hệ thống bỏ qua, nên số gửi thật có thể ít hơn.")
+	return {"se_nhan": se, "so_ngay": ngay, "dong": dong}
 
 
 # ================================================================ phần chạm hệ
@@ -1496,9 +1549,61 @@ def _gia_tri_hoan_diem(row, kh):
 		"tong_diem": so_dep(float(kh["diem"] or 0)), "hang": kh["hang"] or "Thành viên"}, ""
 
 
+# v886: một nguồn điều kiện cho việc quét lời mời thêm ngày sinh và màn Xem trước,
+# để số xem trước đúng là số máy sẽ xếp.
+TU_MOI_SN = """ from `tabCustomer` c join `tabVagabond Ho So CRM` h on h.name = c.name
+	where ifnull(c.disabled, 0) = 0 and c.vgb_sinh_nhat is null
+	and ifnull(h.dy_zalo, '') = 'Đồng ý' and ifnull(h.khong_quang_cao, 0) = 0 and ifnull(h.la_gop, 0) = 0
+	and (ifnull(h.sdt, '') != '' or ifnull(c.mobile_no, '') != '')"""
+# Khách đã nhận lời mời trong khoảng không gửi lại. Dòng bị bỏ vì quá hạn chờ chưa
+# từng tới tay Zalo nên không chặn (cùng luật với tin báo điểm).
+DA_MOI_SN = """ c.name in (select t.khach from `tabVagabond Tin Zalo Khach` t
+	where t.kich_ban = 'moi_sinh_nhat' and t.khach is not null and t.creation >= %s
+	and not (t.trang_thai = %s and t.loi = %s))"""
+
+
+def quet_moi_sinh_nhat(hom_nay):
+	"""v886: khách đồng ý Zalo, chưa có ngày sinh, chưa nhận lời mời trong khoảng
+	không gửi lại -> dòng chờ. Mỗi lượt chỉ xếp đủ chỗ còn lại của trần ngày (dòng
+	chờ quá CHO_TOI_DA_GIO bị bỏ). Khách mua gần nhất gửi trước."""
+	c = _cau_hinh("moi_sinh_nhat") or {}
+	if not int(c.get("bat") or 0):
+		return 0
+	nhac = nhac_lai_moi_sn(c.get("nhac_lai_ngay"))
+	dang_cho = frappe.db.count(DT_TIN, {"kich_ban": "moi_sinh_nhat", "trang_thai": TT_CHO})
+	con = max(0, so_nguyen(c.get("tran_ngay"), MAC_DINH["tran_ngay"]) - dang_cho)
+	if not con:
+		return 0
+	rows = frappe.db.sql("select c.name" + TU_MOI_SN + " and not" + DA_MOI_SN
+		+ " order by h.lan_cuoi desc, c.name limit %s",
+		(hom_nay - timedelta(days=nhac), TT_BO, LY_DO_QUA_HAN, con + 50))
+	n = 0
+	for r in rows:
+		if n >= con:
+			break
+		kh = r[0]
+		if not kh or _la_khach_gop(kh):
+			continue
+		n += 1 if _ghi_cho("moi_sinh_nhat", khoa_tin("moi_sinh_nhat", kh, moc=hom_nay), kh) else 0
+	return n
+
+
+def _gia_tri_moi_sinh_nhat(row, kh):
+	"""Xem lại ngay trước khi gửi: khách đã thêm ngày sinh, rút đồng ý nhận tin
+	Zalo hay vừa vào Danh sách không quảng cáo thì không gửi."""
+	if kh.get("sinh_nhat"):
+		return None, "Khách đã thêm ngày sinh, không cần mời."
+	if kh.get("kqc"):
+		return None, "Khách trong Danh sách không quảng cáo."
+	if not kh.get("dong_y"):
+		return None, "Khách không còn đồng ý nhận tin Zalo."
+	return {"ten_khach": kh["ten"], "ma_khach": row.khach, "tong_diem": so_dep(float(kh.get("diem") or 0)),
+		"hang": kh.get("hang") or "Thành viên"}, ""
+
+
 # Kịch bản quét một lần mỗi ngày (theo ngày), theo thứ tự ưu tiên của KICH_BAN.
 QUET_THEO_NGAY = {
-	"nhac_diem": "quet_nhac_diem", "bao_diem": "quet_bao_diem",
+	"nhac_diem": "quet_nhac_diem", "bao_diem": "quet_bao_diem", "moi_sinh_nhat": "quet_moi_sinh_nhat",
 	"sinh_nhat": "quet_sinh_nhat", "nhac_dip": "quet_nhac_dip", "don_thu_hai": "quet_don_thu_hai",
 	"quay_lai": "quet_quay_lai", "quay_lai_2": "quet_quay_lai_2", "nhac_han": "quet_nhac_han",
 }
@@ -1723,7 +1828,8 @@ def _gui_mot(c, row):
 		ten_ud, dk = mo_ta_uu_dai(km, c.get("ten_uu_dai"), c.get("dieu_kien"))
 		gt = {"ten_khach": kh["ten"], "ten_uu_dai": ten_ud, "dieu_kien": dk, "han_dung": ngay_vn(han), "ma_voucher": ma_v}
 	else:
-		gt, loi = {"nhac_diem": _gia_tri_nhac_diem, "hoan_diem": _gia_tri_hoan_diem, "bao_diem": _gia_tri_bao_diem}.get(ma_kb, _gia_tri_sau_mua)(row, kh)
+		gt, loi = {"nhac_diem": _gia_tri_nhac_diem, "hoan_diem": _gia_tri_hoan_diem, "bao_diem": _gia_tri_bao_diem,
+			"moi_sinh_nhat": _gia_tri_moi_sinh_nhat}.get(ma_kb, _gia_tri_sau_mua)(row, kh)
 		if loi:
 			_xong(row.name, TT_BO, loi)
 			return None
@@ -2048,6 +2154,7 @@ def _the(c, dem, hom_nay=None):
 		"can_ctkm": 1 if can_ctkm else 0, "muc_giam": mo_ta_muc_giam(km),
 		"cau_bat": cau_bat_kich_ban(kb, c),
 		"ten_ctkm": ((km or {}).get("ten") or (km or {}).get("name") or "") if km else "",
+		"xem_truoc": 1 if kb.get("xem_truoc") else 0,
 	}
 
 
@@ -2152,6 +2259,26 @@ def kiem_mau_zalo(ma=None):
 	kiem_mau(ma)
 	frappe.db.commit()
 	return ds_kich_ban()
+
+
+@frappe.whitelist()
+def xem_truoc_kich_ban(ma=None):
+	"""v886 nút Xem trước: đếm số khách sẽ nhận theo cài đặt ĐÃ LƯU, không gửi gì.
+	Chỉ kịch bản có xem_truoc (hiện là Mời khách thêm ngày sinh)."""
+	_quyen()
+	kb = kich_ban(ma) if ma in MA_KB else None
+	if not kb or not kb.get("xem_truoc"):
+		frappe.throw("Kịch bản này chưa có phần xem trước.")
+	_dam_bao()
+	c = _cau_hinh(ma) or {}
+	nhac = nhac_lai_moi_sn(c.get("nhac_lai_ngay"))
+	ts = (_bay_gio().date() - timedelta(days=nhac), TT_BO, LY_DO_QUA_HAN)
+	du = frappe.db.sql("select count(*)" + TU_MOI_SN)[0][0]
+	da = frappe.db.sql("select count(*)" + TU_MOI_SN + " and" + DA_MOI_SN, ts)[0][0]
+	cho = frappe.db.count(DT_TIN, {"kich_ban": ma, "trang_thai": TT_CHO})
+	ra = cau_xem_truoc_moi_sn({"du": du, "da_moi": da, "dang_cho": cho}, c.get("tran_ngay"), nhac)
+	ra.update({"ten": kb["ten"], "bat": int(c.get("bat") or 0)})
+	return ra
 
 
 def dk_loc_tin(ma, ky, tu, den, hom_nay):
