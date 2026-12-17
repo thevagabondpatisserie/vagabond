@@ -1,0 +1,108 @@
+{
+ "actions": [],
+ "creation": "2026-12-17 15:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "ten",
+  "phan_he",
+  "loai",
+  "mat_hang",
+  "trang_thai",
+  "cau_hinh",
+  "cau_goc",
+  "canh_bao_chu",
+  "canh_bao_luc",
+  "canh_bao_dau"
+ ],
+ "fields": [
+  {
+   "fieldname": "ten",
+   "fieldtype": "Data",
+   "label": "Tên app",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "phan_he",
+   "fieldtype": "Select",
+   "label": "Phân hệ",
+   "options": "thu_mua",
+   "default": "thu_mua",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "loai",
+   "fieldtype": "Select",
+   "label": "Loại app",
+   "options": "so_gia\ntheo_doi_gia",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "mat_hang",
+   "fieldtype": "Link",
+   "label": "Mặt hàng",
+   "options": "Item"
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "options": "Đang dùng\nĐã tắt",
+   "default": "Đang dùng",
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "cau_hinh",
+   "fieldtype": "Long Text",
+   "label": "Cấu hình (máy chủ kiểm, không sửa tay)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cau_goc",
+   "fieldtype": "Small Text",
+   "label": "Câu người dùng đã gõ",
+   "read_only": 1
+  },
+  {
+   "fieldname": "canh_bao_chu",
+   "fieldtype": "Small Text",
+   "label": "Cảnh báo gần nhất",
+   "read_only": 1
+  },
+  {
+   "fieldname": "canh_bao_luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc cảnh báo",
+   "read_only": 1
+  },
+  {
+   "fieldname": "canh_bao_dau",
+   "fieldtype": "Data",
+   "label": "Dấu dữ liệu lần báo",
+   "read_only": 1,
+   "hidden": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-17 15:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Atelier App",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "ATL-.#####",
+ "title_field": "ten",
+ "search_fields": "ten,mat_hang",
+ "track_changes": 1
+}

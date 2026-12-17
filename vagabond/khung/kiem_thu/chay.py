@@ -610,6 +610,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_kho_nhan_chuyen_838,
 	# v884 một nguồn giá mua (Bảng giá nhập) và vai Thu mua gom một chỗ (anh Việt chốt 16/12/2026, #825).
 	thu_gia_mua_884,
+	# v889 Vagabond Atelier Core: app cá nhân bằng tiếng Việt, thử Thu mua (anh Việt giao 17/12/2026, #825).
+	thu_atelier_889,
 )
 
 
