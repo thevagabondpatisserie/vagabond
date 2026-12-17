@@ -182,15 +182,20 @@ def _phieu_yc_cua_kho(kho_nhan, ngay):
 	)
 
 
-def _da_giao(ten_dong):
-	"""{tên dòng phiếu yêu cầu: tổng đã giao (đơn vị kho)} từ phiếu chuyển đã ghi sổ."""
+def _da_giao(ten_dong, khoa=False):
+	"""{tên dòng phiếu yêu cầu: tổng đã giao (đơn vị kho)} từ phiếu chuyển đã ghi sổ.
+
+	khoa=True (đường ghi sổ, gọi SAU khi đã khoá dòng phiếu yêu cầu): đọc bằng
+	phép đọc có khoá để thấy cả phần người khác vừa giao và đã ghi sổ trong lúc
+	mình chờ khoá. Phép SELECT thường dưới REPEATABLE READ chỉ thấy ảnh chụp mở
+	từ lần đọc đầu của giao dịch (Codex #840, sổ mẫu lỗi loại 1)."""
 	if not ten_dong:
 		return {}
 	rows = frappe.db.sql(
 		"""select material_request_item as ten, sum(transfer_qty) as sl
 		from `tabStock Entry Detail`
 		where material_request_item in %(ds)s and docstatus = 1
-		group by material_request_item""",
+		group by material_request_item""" + (" lock in share mode" if khoa else ""),
 		{"ds": tuple(ten_dong)}, as_dict=True)
 	return {r.ten: flt(r.sl) for r in rows}
 
@@ -205,10 +210,18 @@ def dong_con_yeu_cau_ch(ds_phieu, kho_nhan, khoa=False):
 	ds_phieu = doc_ds_phieu(ds_phieu)
 	if not ds_phieu:
 		return []
-	dau = {r.name: r for r in frappe.get_all(
-		"Material Request", filters={"name": ["in", ds_phieu]},
-		fields=["name", "docstatus", "material_request_type", "status", "set_warehouse", "schedule_date"],
-		limit_page_length=0)}
+	if khoa:
+		# Đường ghi sổ: đọc đầu phiếu bằng phép đọc có khoá để thấy phiếu vừa bị
+		# huỷ, dừng hay đổi kho nhận trong lúc chờ (cùng loại 1, Codex #840).
+		dau = {r.name: r for r in frappe.db.sql(
+			"""select name, docstatus, material_request_type, status, set_warehouse, schedule_date
+			from `tabMaterial Request` where name in %(ds)s lock in share mode""",
+			{"ds": tuple(ds_phieu)}, as_dict=True)}
+	else:
+		dau = {r.name: r for r in frappe.get_all(
+			"Material Request", filters={"name": ["in", ds_phieu]},
+			fields=["name", "docstatus", "material_request_type", "status", "set_warehouse", "schedule_date"],
+			limit_page_length=0)}
 	hong = [p for p in ds_phieu if p not in dau or dau[p].docstatus != 1
 		or dau[p].material_request_type != "Manufacture" or dau[p].status in ("Stopped", "Cancelled")
 		or dau[p].set_warehouse != kho_nhan]
@@ -220,7 +233,7 @@ def dong_con_yeu_cau_ch(ds_phieu, kho_nhan, khoa=False):
 		where d.parent in %(ds)s and d.warehouse = %(kho)s
 		order by m.schedule_date, m.name, d.idx""" + (" for update" if khoa else ""),
 		{"ds": tuple(ds_phieu), "kho": kho_nhan}, as_dict=True)
-	return con_cua_dong(rows, _da_giao([r.ten for r in rows]))
+	return con_cua_dong(rows, _da_giao([r.ten for r in rows], khoa=khoa))
 
 
 @frappe.whitelist()

@@ -162,3 +162,47 @@ def _():
 	la("nút + bắt đầu phiếu trống, không nối", p["nut_cong"], [[], 0])
 	la("Soạn hàng: chỉ giữ phiếu yêu cầu vừa mở, không nối phiếu cũ", p["soan_hang"], [[], "MR-GIA-DC", "Kho Cửa hàng 2 - GIA"])
 	la("vẽ lại màn (quay về từ chọn hàng) vẫn giữ nối", p["ve_lai_giu"], ["MR-GIA-1", "MR-GIA-2"])
+
+
+@ca("v838 Codex #840 P2 (loại 1): đường ghi sổ khoá dòng phiếu yêu cầu TRƯỚC, rồi đọc đầu phiếu và phần đã giao bằng phép đọc có khoá; đường xem không khoá")
+def _():
+	from vagabond.khung.kiem_thu.nen import Doi
+	nhat = []
+
+	def sql(q, v=None, as_dict=False):
+		q = " ".join(q.split())
+		nhat.append(q)
+		if "from `tabMaterial Request` where" in q:
+			return [Doi(name="MR-GIA-1", docstatus=1, material_request_type="Manufacture", status="Pending",
+				set_warehouse="Kho Nhận - GIA", schedule_date="2026-12-17")]
+		if "tabMaterial Request Item" in q:
+			return [Doi(ten="R1", phieu="MR-GIA-1", ma="CROI", sl=10)]
+		if "tabStock Entry Detail" in q:
+			return [Doi(ten="R1", sl=4)]
+		return []
+
+	def get_all(dt, **kw):
+		nhat.append("get_all " + dt)
+		return [Doi(name="MR-GIA-1", docstatus=1, material_request_type="Manufacture", status="Pending",
+			set_warehouse="Kho Nhận - GIA", schedule_date="2026-12-17")]
+
+	cu_sql, cu_ga = cn.frappe.db.sql, cn.frappe.get_all
+	cn.frappe.db.sql, cn.frappe.get_all = sql, get_all
+	try:
+		kq = cn.dong_con_yeu_cau_ch(["MR-GIA-1"], "Kho Nhận - GIA", khoa=True)
+		ghi = list(nhat)
+		del nhat[:]
+		cn.dong_con_yeu_cau_ch(["MR-GIA-1"], "Kho Nhận - GIA")
+		xem = list(nhat)
+	finally:
+		cn.frappe.db.sql, cn.frappe.get_all = cu_sql, cu_ga
+	la("còn chờ 10 - 4 = 6", [(d["ten"], d["con"]) for d in kq], [("R1", 6.0)])
+	dung("ghi sổ: không đọc đầu phiếu bằng get_all (ảnh chụp cũ)", not [q for q in ghi if q.startswith("get_all")])
+	dau = [q for q in ghi if "from `tabMaterial Request` where" in q]
+	dong = [q for q in ghi if "tabMaterial Request Item" in q]
+	giao = [q for q in ghi if "tabStock Entry Detail" in q]
+	dung("ghi sổ: đầu phiếu đọc có khoá", len(dau) == 1 and dau[0].endswith("lock in share mode"))
+	dung("ghi sổ: dòng phiếu yêu cầu for update", len(dong) == 1 and dong[0].endswith("for update"))
+	dung("ghi sổ: phần đã giao đọc có khoá, SAU khoá dòng", len(giao) == 1 and giao[0].endswith("lock in share mode")
+		and ghi.index(giao[0]) > ghi.index(dong[0]))
+	dung("đường xem: không khoá gì", not [q for q in xem if "for update" in q or "lock in share mode" in q])
