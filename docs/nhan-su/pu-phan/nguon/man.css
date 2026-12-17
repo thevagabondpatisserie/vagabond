@@ -19,10 +19,9 @@
 .tu-vung b,.tu-vung i{position:relative;z-index:1;display:block;font-weight:400;font-style:normal}.tu-vung b{padding-top:24px;font-size:20px;line-height:1;margin-bottom:8px;-webkit-text-stroke:.5px currentColor}.tu-vung i{font-size:14px;line-height:1.25}
 .dap{left:24px;right:24px;height:56px;border-radius:56px;border:2.5px solid var(--nau);text-align:left;padding:0 22px}
 .dap.chon{background:var(--nau);color:var(--giay)}.dap svg{position:absolute;right:18px;top:15px;width:24px;height:22px}
-.doi{left:50%;transform:translateX(-50%);bottom:26px;background:#fff;border-radius:60px;padding:5px;display:flex;width:252px}.doi button{flex:1;height:48px;border-radius:48px}.doi [aria-pressed=true]{background:var(--xanh);color:var(--giay)}
-.vien{background:#fff;border-radius:40px;padding:0 20px;height:44px;line-height:44px;white-space:nowrap}
 button:focus-visible,[tabindex]:focus-visible{outline:3px dashed currentColor;outline-offset:3px}
 .mang{font-size:15px;top:74px;left:24px;-webkit-text-stroke:.3px currentColor}
 .chu{display:block}.phu{font-size:13.5px}
 .giai{left:24px;right:24px;font-size:15px;line-height:1.35}
 .dap .tick{display:none}.dap.chon .tick{display:block}
+.man .logo{top:21px;right:68px;width:74px;filter:brightness(0);opacity:.72}.man .logo.mep{right:22px}.toi .logo{filter:none;opacity:.92}

@@ -13,14 +13,15 @@ Nhân vật dẫn đường là con cú, đại diện cho trí tuệ: điềm t
 | `pu-4.png` | Câu ôn về thương hiệu |
 | `pu-5.png` | Tiếng Anh ngành bánh |
 | `pu-6.png` | Xong lượt, chuỗi 13 ca |
-| `pu-7.png` | Góc tĩnh, gõ mõ |
-| `pu-7b.png` | Góc tĩnh, lần chuỗi |
 
 Chương trình học: [chuong-trinh-hoc.md](chuong-trinh-hoc.md).
 
-Mở `nguon/index.html` để bấm thử. Cá mõ, chày, hạt chuỗi và nền suối lấy từ `docs/nhan-su/ban-dong-hanh/` (nhánh `claude/nen-tinh-tam`).
+Mở `nguon/index.html` để bấm thử. Cú chỉ có ở đây, màn gõ mõ và lần chuỗi không có cú.
+Logo tiệm nằm ở hàng trên cùng mỗi màn, dùng tệp có sẵn `vagabond/public/web_order/logo-trang.png`.
+
+Hai dáng cú để dành cho màn chưa dựng: `cu-nghi.webp` khi trả lời chưa đúng, `cu-cho.webp` khi chưa có câu hỏi.
 Cú, bánh, đồ quầy, chữ số to và tiêu đề do Codex vẽ bằng công cụ tạo ảnh, cùng cách với bộ Góc tĩnh. Tiêu đề là ảnh vẽ riêng cho các câu mẫu;
 làm thật thì cần một phông chữ sáp vẽ từ cùng kiểu này để câu nào cũng hiện được.
-Tranh tham khảo không nằm trong repo. Góc tĩnh ở đây chỉ để xem hình, chưa có tiếng và chưa vuốt được hạt.
+Tranh tham khảo không nằm trong repo.
 
 Chụp lại và thử thao tác: `PU_CHROMIUM=/duong/dan/chromium node nguon/chup.cjs`.

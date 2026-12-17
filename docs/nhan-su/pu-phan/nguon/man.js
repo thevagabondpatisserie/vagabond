@@ -4,7 +4,7 @@ const A=(ten,x,y,w,xoay=0,them='')=>`<img src="hinh/${ten}.webp" alt="" style="l
 const chu=(x,y,s,lop='nhan',kieu='')=>`<p class="${lop}" style="left:${x}px;top:${y}px;${kieu}">${s}</p>`;
 const giua=(x,y,s,kieu='')=>`<p class="nhan" style="left:${x-70}px;width:140px;text-align:center;top:${y}px;${kieu}">${s}</p>`;
 const ve=s=>`<svg class="ve" viewBox="0 0 390 844" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${s}</svg>`;
-const dau=dem=>`<button class="lui" aria-label="Quay lại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5 4 12M11 4.5 3.6 12l7 7.6"/></svg></button><p class="ten">Pâtisserie University</p>${dem?`<p class="dem">${dem}</p>`:''}`;
+const dau=dem=>`<button class="lui" aria-label="Quay lại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5 4 12M11 4.5 3.6 12l7 7.6"/></svg></button><p class="ten">Pâtisserie University</p>${dem?`<p class="dem">${dem}</p>`:''}<img class="logo ${dem?'':'mep'}" src="hinh/logo-trang.png" alt="The Vagabond Pâtisserie">`;
 const nut=(s,toi)=>`<button class="nut" data-toi="${toi}">${s}</button>`;
 const H=(ten,x,y,cao,xoay=0)=>`<img src="hinh/${ten}.webp" alt="" style="left:${x}px;top:${y}px;height:${cao}px;transform:rotate(${xoay}deg)">`;
 const mang=s=>`<p class="mang nhan">${s}</p>`;
@@ -58,26 +58,14 @@ function xongLuot(){
   s+=`<span data-luot="${i+1}">`+(i===19?ve(`<path filter="url(#mep)" transform="translate(${x} ${y})" d="M2 12C3 2 27 2 29 12ZM3 16H28C28 25 4 25 3 16Z" stroke="${GIAY}" stroke-width="2.2" stroke-dasharray="3 5"/>`):A('macaron-nau',x,y,31,(i*5%7)-3))+'</span>'}
  return s+chu(24,704,'Tháng này 19/20 lượt, đúng 89%.<br>Đủ 20 lượt nhận thưởng học đều.')+nut('Vào ca thôi',1)}
 
-let goc='mo',tieng=0;
-function gocTinh(){
- let s=`<button class="vien dong" style="left:16px;top:16px">Đóng</button>`;
- if(goc==='mo') s+=`<button class="go" aria-label="Gõ mõ" style="left:0;top:90px;width:390px;height:500px">${A('ca-nghi',26,236,344)}${A('cu-thien',178,88,160,4)}${A('chay',34,128,130,0,'lat')}</button>`
-  +`<p class="vien so" aria-live="polite" style="left:50%;transform:translateX(-50%);bottom:100px">${tieng} tiếng</p>`;
- else{ const cx=195,cy=338,r=150;for(let i=0;i<18;i++){const g=Math.PI/2+.37+i*(Math.PI*2-.74)/17,x=cx+r*Math.cos(g),y=cy+r*Math.sin(g),w=i%2?40:42;s+=`<span data-hat="1">${A(i%2?'hat-sang':'hat-dam',x-w/2,y-w/2,w,i*17)}</span>`}
-  s=ve(`<circle cx="${cx}" cy="${cy}" r="${r}" stroke="${NAU}" stroke-width="3"/>`)+s+A('cai-nham',cx-40,cy+r-58,80)+A('cu-thien',cx-82,cy-118,164)
-  +`<p class="vien so" style="left:50%;transform:translateX(-50%);bottom:100px">18 hạt</p>`}
- return s+`<div class="doi"><button data-goc="chuoi" aria-pressed="${goc==='chuoi'}">Lần chuỗi</button><button data-goc="mo" aria-pressed="${goc==='mo'}">Gõ mõ</button></div>`}
-
-const MAN=[banDo,keoBanh,dungRoi,thuongHieu,tiengAnh,xongLuot,gocTinh],NEN=['nen-giay','nen-giay','nen-nau','nen-giay','nen-giay','nen-xanh','suoi'];
+const MAN=[banDo,keoBanh,dungRoi,thuongHieu,tiengAnh,xongLuot],NEN=['nen-giay','nen-giay','nen-nau','nen-giay','nen-giay','nen-xanh'];
 const toi=n=>{location.hash='man-'+n};
 function hien(){
- const n=Number((location.hash.match(/^#man-([1-7])$/)||[0,1])[1]),$=q=>document.querySelector(q);
+ const n=Number((location.hash.match(/^#man-([1-6])$/)||[0,1])[1]),$=q=>document.querySelector(q);
  $('#app').innerHTML=`<section class="man ${n===3||n===6?'toi':''}" data-man="${n}" style="background-image:url(hinh/${NEN[n-1]}.webp)">${MAN[n-1]()}</section>`;
- $('.lui')?.addEventListener('click',()=>toi({1:1,2:1,3:2,4:3,5:4,6:5}[n]));$('.dong')?.addEventListener('click',()=>toi(1));
+ $('.lui')?.addEventListener('click',()=>toi({1:1,2:1,3:2,4:3,5:4,6:5}[n]));
  $('.nut')?.addEventListener('click',e=>toi(e.currentTarget.dataset.toi));
  if(n===2)ganKeo();if(n===4||n===5)ganTu();
- if(n===7){document.querySelectorAll('[data-goc]').forEach(b=>b.onclick=()=>{goc=b.dataset.goc;hien()});
-  $('.go')?.addEventListener('click',()=>{tieng++;$('.so').textContent=tieng+' tiếng'+(tieng%5?'':', 1 chuông');const c=$('.go img'),d=$('.go img:nth-of-type(3)');c.src='hinh/ca-go.webp';d.style.transform='translateY(14px) rotate(8deg) scaleX(-1)';clearTimeout(hien.h);hien.h=setTimeout(()=>{c.src='hinh/ca-nghi.webp';d.style.transform='scaleX(-1)'},260)})}
 }
 function ganKeo(){
  const k=document.querySelector('.keo'),nhac=document.querySelector('.nhac');let d=null;
