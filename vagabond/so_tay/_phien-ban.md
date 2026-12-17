@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v896
+- Góc tĩnh: lần chuỗi tịnh tâm, gõ mõ tịnh khẩu
+
 ## v895
 - Hồ sơ từng lần Meta trừ tiền thẻ (thẻ Trừ thẻ)
 - Duyệt hồ sơ trừ tiền Meta
