@@ -602,6 +602,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tru_nvl_cong_thuc_877,
 	# v883 nhận gộp theo nhà cung cấp, phiếu điều chuyển điền nhanh (anh Việt chọn A, B, C 16/12/2026).
 	thu_kho_nhan_chuyen_838,
+	# v884 một nguồn giá mua (Bảng giá nhập) và vai Thu mua gom một chỗ (anh Việt chốt 16/12/2026, #825).
+	thu_gia_mua_884,
 )
 
 

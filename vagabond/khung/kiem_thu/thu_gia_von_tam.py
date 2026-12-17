@@ -295,7 +295,9 @@ def _frappe_gia(roles=("Accounts Manager",), gia_ban=None, gia_nhap=None, quy_do
 
 	cu = {k: getattr(frappe, k, None) for k in ("get_all", "db", "defaults", "get_roles")}
 	frappe.get_all = get_all
-	frappe.db = type("DB", (), {"get_single_value": staticmethod(lambda *a: "Standard Selling")})()
+	# #825: Bảng giá mua đọc từ Cài đặt mua hàng, bảng giá bán từ Cài đặt bán hàng.
+	frappe.db = type("DB", (), {"get_single_value": staticmethod(
+		lambda dt, *a: "Bảng giá nhập" if dt == "Buying Settings" else "Standard Selling")})()
 	frappe.defaults = type("DF", (), {"get_global_default": staticmethod(lambda k: '{"Bánh lạnh": 5}' if k == G.KHOA_HE_SO else None)})()
 	frappe.get_roles = lambda *a, **k: list(roles)
 	return cu, doc

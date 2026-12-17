@@ -31,15 +31,21 @@ import frappe
 ROLE_THU_MUA = "Thu mua"
 ROLE_GIAM_DOC = "Giám đốc"
 
+# #825 (anh Viet chot 16/12/2026: "gom thu mua lech nhau thi co, cai gi bi
+# lech thi cung nen sua lai"). NGUOI LAM viec mua hang: vai Thu mua va hai vai
+# ERPNext dang dung that. Viec can lam (ycmh, don mua, gom mua, de nghi chi
+# cho thu mua duyet...) va giao viec chung tu mua doc DUNG tap nay. Truoc
+# 16/12 viec_can_lam tu giu mot ban rieng co "Bo phan dat hang" va thieu vai
+# "Thu mua": tren site 39 tai khoan chi co Bo phan dat hang (bep, kho) thay
+# viec duyet chi, ho so thanh toan kem so tien, va nguoi giu kho bi coi la
+# thu mua nen thay phieu nhap cua moi kho.
+VAI_LAM_THU_MUA = frozenset({ROLE_THU_MUA, "Purchase Manager", "Purchase User"})
+
 # Ai duoc vao phan he Thu mua. Ap chung cho: duyet yeu cau mua, don mua
 # hang, cong no phai tra, danh muc nha cung cap, khai gia mua.
-QUYEN_THU_MUA = {
+QUYEN_THU_MUA = set(VAI_LAM_THU_MUA) | {
 	"System Manager",
-	ROLE_THU_MUA,
 	ROLE_GIAM_DOC,
-	# Hai vai ERPNext dang dung that, giu de khong ai bi mat quyen giua chung.
-	"Purchase Manager",
-	"Purchase User",
 	# Ke toan: cong no phai tra va hoa don mua vao la viec hang ngay.
 	"Accounts Manager",
 	"Accounts User",

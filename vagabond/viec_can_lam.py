@@ -36,7 +36,13 @@ from frappe.utils import cint, getdate, nowdate
 # "AP Officer", chị Dung giữ "AP Kiểm soát (FIN)", anh Việt và Dễ giữ
 # "AP Giám đốc".
 VAI_KE_TOAN = {"AP Kiểm soát (FIN)", "Accounts Manager", "Accounts User"}
-VAI_THU_MUA = {"AP Officer", "Purchase User", "Purchase Manager", "Bộ phận đặt hàng"}
+# #825 (16/12/2026): người làm thu mua lấy từ MỘT nơi (quyen_phan_he). Bản cũ
+# tự giữ một tập có "Bộ phận đặt hàng" (vai lập yêu cầu mua, bếp và kho đều có)
+# và thiếu vai "Thu mua". "AP Officer" giữ lại: đó là vai Thu mua trên luồng
+# chi (người làm thu mua giữ nó từ 19/08), như danh_muc_nen.VAI_THU_MUA_DM.
+from vagabond.quyen_phan_he import VAI_LAM_THU_MUA
+
+VAI_THU_MUA = set(VAI_LAM_THU_MUA) | {"AP Officer"}
 VAI_KHO = {"Stock User", "Stock Manager", "Kiểm kê viên", "Nhan hang dieu chuyen"}
 VAI_GIAM_DOC = {"AP Giám đốc", "System Manager"}
 from vagabond.vai_cua_hang import VAI_QLCH

@@ -91,9 +91,16 @@ def _is_sales_js():
 	dung("isSales không có Bộ phận đặt hàng", bool(m) and VAI not in m.group(1))
 
 
-@ca("v545 vai thu mua vẫn giữ Bộ phận đặt hàng (đặt hàng, kiểm kê, xuất kho)")
+@ca("v545 vai Bộ phận đặt hàng vẫn đặt hàng, kiểm kê, xuất kho; #825: không còn bị coi là thu mua ở Việc cần làm")
 def _thu_mua_giu():
-	dung("viec_can_lam.VAI_THU_MUA giữ", VAI in (_tap("viec_can_lam.py", "VAI_THU_MUA") or ""))
+	# #825 (anh Việt 16/12/2026): Việc cần làm lấy người làm thu mua từ
+	# quyen_phan_he.VAI_LAM_THU_MUA. "Bộ phận đặt hàng" chỉ là vai lập yêu cầu mua.
+	v = _doc("viec_can_lam.py")
+	dung("viec_can_lam.VAI_THU_MUA lấy từ quyen_phan_he", "VAI_THU_MUA = set(VAI_LAM_THU_MUA) | {\"AP Officer\"}" in v)
+	dung("viec_can_lam không tự khai tập thu mua có Bộ phận đặt hàng", _tap("viec_can_lam.py", "VAI_THU_MUA") is None)
+	q = _doc("quyen_phan_he.py")
+	m = re.search(r"^VAI_LAM_THU_MUA\s*=.*$", q, re.M)
+	dung("VAI_LAM_THU_MUA không có Bộ phận đặt hàng", bool(m) and VAI not in m.group(0))
 	dung("kiem_ke.VAI_DEM giữ", VAI in (_tap("kiem_ke.py", "VAI_DEM") or ""))
 	dung("xuat_kho.VAI_XUAT giữ", VAI in (_tap("xuat_kho.py", "VAI_XUAT") or ""))
 

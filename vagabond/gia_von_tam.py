@@ -30,11 +30,11 @@ import math
 import frappe
 from frappe.utils import flt, getdate, nowdate, now_datetime
 
-from vagabond import tim_kiem
+from vagabond import gia_mua, tim_kiem
 from vagabond.vai_cua_hang import VAI_QLCT
 
 BANG_GIA = "Giá vốn tạm tính"
-BANG_GIA_NHAP = "Bảng giá nhập"   # cùng tên với bang_gia_nhap.TEN_BANG_GIA
+BANG_GIA_NHAP = gia_mua.BANG_GIA_MAC_DINH   # bảng mua mặc định của Cài đặt mua hàng (#825)
 BANG_GIA_BAN_MAC_DINH = "Standard Selling"
 KHOA_HE_SO = "vgb_gia_von_tam_he_so"
 DT_THU = "Vagabond Gia Thu"
@@ -128,42 +128,9 @@ def gia_la(ton, gia_item, gia_nhap):
 	return 0.0, NGUON_THIEU
 
 
-def chon_gia_ap_dung(dong, dvt, hom_nay, he_so=None):
-	"""Chọn MỘT giá đang áp dụng trong các dòng Item Price của một mã. THUẦN.
-
-	Codex #483 vòng 1: một mã có thể có nhiều dòng (hết hạn, tương lai, giá
-	riêng khách hoặc nhà cung cấp, theo lô, đơn vị khác). Lấy đúng như
-	ERPNext v16 tự tra: bỏ dòng gắn khách, nhà cung cấp, lô; chỉ dòng còn hiệu
-	lực hôm nay; đúng đơn vị kho (dòng không ghi đơn vị xếp sau); rồi
-	`valid_from` mới nhất. Không có dòng nào thì None.
-
-	Codex #483 vòng 2: Bảng giá nhập ghi giá theo đơn vị MUA của hoá đơn
-	(100.000 mỗi Kg cho mã tính kho bằng Gram). `he_so` là {đơn vị: số đơn vị
-	kho} lấy từ UOM Conversion Detail của mã; dòng khác đơn vị kho mà có hệ
-	số thì đổi về giá một đơn vị kho, không có hệ số mới bỏ. Thứ tự ưu tiên:
-	đúng đơn vị kho, rồi đổi được qua hệ số, rồi dòng không ghi đơn vị."""
-	hn = str(hom_nay)[:10]
-	hop = []
-	for p in dong or []:
-		if p.get("customer") or p.get("supplier") or p.get("batch_no"):
-			continue
-		u = p.get("uom")
-		gia = flt(p.get("price_list_rate"))
-		hang = 2 if u else 0
-		if u and dvt and u != dvt:
-			hs = flt((he_so or {}).get(u))
-			if hs <= 0:
-				continue
-			gia, hang = gia / hs, 1
-		tu = str(p.get("valid_from") or "")[:10]
-		den = str(p.get("valid_upto") or "")[:10]
-		if (tu and tu > hn) or (den and den < hn):
-			continue
-		hop.append((hang, tu, gia))
-	if not hop:
-		return None
-	hop.sort(reverse=True)
-	return hop[0][2]
+# #825: phép chọn giá đang áp dụng chuyển về gia_mua.py, một nguồn cho mọi màn
+# đọc giá mua. Giữ tên cũ ở đây cho ca kiểm và các chỗ đang gọi G.chon_gia_ap_dung.
+chon_gia_ap_dung = gia_mua.chon_gia_ap_dung
 
 
 def chon_con(bom_no, mac_dinh, dang_chay):
@@ -760,23 +727,12 @@ def _theo_lo(doctype, truong, gia_tri, fields, them=None, lo=300, **kw):
 
 
 def _gia_ap_dung(cac_ma, bang_gia, dvt):
-	"""Mã -> giá đang áp dụng hôm nay trong một bảng giá (chon_gia_ap_dung)."""
-	theo_ma = {}
-	for p in _theo_lo("Item Price", "item_code", cac_ma,
-			["item_code", "price_list_rate", "uom", "valid_from", "valid_upto", "customer", "supplier", "batch_no"],
-			them={"price_list": bang_gia}):
-		theo_ma.setdefault(p.item_code, []).append(p)
-	he_so = {}
-	for c in _theo_lo("UOM Conversion Detail", "parent", list(theo_ma), ["parent", "uom", "conversion_factor"],
-			them={"parenttype": "Item"}):
-		he_so.setdefault(c.parent, {})[c.uom] = flt(c.conversion_factor)
-	ra = {}
-	hom_nay = nowdate()
-	for ma, dong in theo_ma.items():
-		g = chon_gia_ap_dung(dong, dvt.get(ma), hom_nay, he_so.get(ma))
-		if g is not None:
-			ra[ma] = g
-	return ra
+	"""Mã -> giá đang áp dụng hôm nay trong một bảng giá.
+
+	Codex #838 vòng 2: bản cũ tự đọc Item Price thiếu cột `modified`, nên dòng
+	cùng ngày ghi sau không thắng như ở Bảng giá mua. Nay đi qua
+	gia_mua.doc_bang, một đường đọc cho cả bảng giá mua lẫn bảng giá bán."""
+	return gia_mua.doc_bang(cac_ma, bang=bang_gia, dvt=dvt)
 
 
 def _he_so_da_luu():
@@ -810,7 +766,8 @@ def _doc(them_ma=()):
 	for b in _theo_lo("Bin", "item_code", ma_nl, ["item_code", "actual_qty", "stock_value"]):
 		ton.setdefault(b.item_code, []).append(b)
 	mat_hang = {i.name: i for i in _theo_lo("Item", "name", ma_nl, ["name", "item_name", "stock_uom", "valuation_rate"])}
-	gia_nhap = _gia_ap_dung(ma_nl, BANG_GIA_NHAP, {k: v.stock_uom for k, v in mat_hang.items()})
+	# #825: đọc đúng bảng giá mua mà đơn mua của ERPNext đọc (Cài đặt mua hàng).
+	gia_nhap = _gia_ap_dung(ma_nl, gia_mua.bang_gia_mua(), {k: v.stock_uom for k, v in mat_hang.items()})
 
 	def gia_la_cua(ma):
 		# Mã có từ hai công thức chưa chọn mặc định: KHÔNG lấy giá kho thay,

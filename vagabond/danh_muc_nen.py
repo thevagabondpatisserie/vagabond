@@ -76,7 +76,7 @@ mot lan, van khai tren Desk.
 import frappe
 
 from vagabond.khung import hop_dong as khai
-from vagabond.quyen_phan_he import QUYEN_THU_MUA, ROLE_GIAM_DOC, ROLE_THU_MUA
+from vagabond.quyen_phan_he import QUYEN_THU_MUA, ROLE_GIAM_DOC, VAI_LAM_THU_MUA
 
 QT = "System Manager"
 
@@ -91,7 +91,9 @@ QT = "System Manager"
 # Hieu baker, Han bep pho, Uyen Duyen sales, De, Kien thu kho deu co - nen
 # de no vao la mo lai dung cai cua anh Viet vua dong.
 VAI_KE_TOAN_DM = {"AP Kiểm soát (FIN)", "Accounts Manager", "Accounts User"}
-VAI_THU_MUA_DM = {ROLE_THU_MUA, "AP Officer", "Purchase Manager", "Purchase User"}
+# #825: người làm thu mua lấy từ quyen_phan_he.VAI_LAM_THU_MUA (một nơi), cộng
+# "AP Officer" của luồng chi vẫn được vào danh mục như trước.
+VAI_THU_MUA_DM = set(VAI_LAM_THU_MUA) | {"AP Officer"}
 VAI_GIAM_DOC_DM = {ROLE_GIAM_DOC, "AP Giám đốc", QT}
 
 VAO_DANH_MUC = VAI_KE_TOAN_DM | VAI_THU_MUA_DM | VAI_GIAM_DOC_DM
