@@ -679,6 +679,68 @@ Lúc Ra ca, thẻ lấy bộ 100 câu riêng về nghỉ ngơi, buông việc, t
 - Khi nút là [[Ra ca]], thẻ Việc của ca đứng trước thẻ câu, và không có dòng Thở 3 nhịp.
 - Lời Việt là bản dịch ý từ nguyên tác. Muốn góp thêm câu thì gửi Giám đốc kèm tên sách và chương.
 
+## Bạn đồng hành trên màn Chấm công
+Từ khoá: bạn đồng hành, thú cưng, nhân vật, chú tiểu, bé sen, mèo mướp, bánh sừng bò, rùa, gấu trúc, thần đèn, cánh cụt, đổi bạn, mới gặp, thân quen, tri kỷ, chấm công
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Chấm công (/cham-cong) | [[Đổi bạn]] |
+
+Đầu thẻ chấm công có một bạn nhỏ đi cùng bạn mỗi ca. Có 8 bạn: Chú tiểu, Bé Sen, Mèo mướp, Bánh Sừng Bò, Rùa Chậm Rãi, Gấu Trúc, Thần Đèn, Cánh Cụt Đầu Bếp. Bạn lớn dần qua 3 cỡ theo số ca bạn đã đi làm: Mới gặp (từ 0 ca), Thân quen (từ 20 ca), Tri kỷ (từ 60 ca). Dưới hình có thanh cho biết còn bao nhiêu ca nữa thì lên cỡ.
+
+**Các bước**
+1. Mở Chấm công. Lần đầu, bấm khung "Chọn một bạn đồng hành".
+2. Chạm một bạn trong danh sách rồi bấm nút Chọn ở dưới.
+3. Muốn đổi bạn thì bấm [[Đổi bạn]] ở góc thẻ.
+
+**Lưu ý**
+- Không phạt: nghỉ phép, ốm hay đi muộn không làm bạn tụt cỡ.
+- Đổi bạn lúc nào cũng được, số ca vẫn giữ.
+- Số ca là các ca trên lịch đã có giờ vào thật. Người chưa có hồ sơ nhân viên thì chưa thấy bạn đồng hành.
+
+## Tặng đậu tích phước cho đồng nghiệp
+Từ khoá: đậu tích phước, hạt đậu, hũ đậu, cảm ơn đồng nghiệp, tặng kèm, trà sữa, cà phê, bữa trưa mai, bánh tráng trộn, đỡ ca, món khác, đã được mời, chấm công
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Chấm công (/cham-cong), Hũ đậu của bạn | [[Tặng đậu tích phước]], [[Hũ đậu của bạn]], [[Đã được mời]] |
+
+Dưới nút chấm công có thẻ Đậu tích phước. Ai muốn có thể tặng đồng nghiệp một hạt đậu: một câu cảm ơn riêng, chỉ người nhận đọc được. Không điểm, không bảng xếp hạng.
+
+**Các bước**
+1. Mở Chấm công, bấm [[Tặng đậu tích phước]]. Lúc Ra ca thẻ hỏi "Cuối ca rồi, tặng một hạt đậu?".
+2. Chọn người nhận: người cùng ca hôm nay hiện sẵn; người khác thì bấm "Người khác…" rồi tìm theo tên.
+3. Viết lời cảm ơn, hoặc chạm một câu gợi ý.
+4. Chọn hạt đậu: Chỉ lời cảm ơn, hoặc một hạt tặng kèm: trà sữa, cà phê, bữa trưa mai, bánh tráng trộn, một lần đỡ ca bận, món khác. Chọn món khác thì ghi tên món vào ô "Món gì?".
+5. Bấm nút Tặng một hạt đậu ở dưới.
+6. Người nhận bấm [[Hũ đậu của bạn]] để đọc. Khi người tặng đã mời món tặng kèm, người nhận bấm [[Đã được mời]] trên hạt đó, chip đổi từ "Chờ mời" sang "Đã mời".
+
+**Lưu ý**
+- Tặng kèm là lời hứa giữa hai người: người tặng tự mời khi gặp, app không trừ tiền, không ghi chi phí.
+- Hũ đậu có chip Nhận được, Đã tặng; Tặng kèm Tất cả, Chờ mời, Đã mời; và khoảng ngày Tuần này, Tháng này, Tất cả.
+- Không tự tặng mình được. Mỗi người tặng tối đa 20 hạt một ngày.
+
+## Góc tĩnh: lần chuỗi tịnh tâm, gõ mõ tịnh khẩu
+Từ khoá: góc tĩnh, lần chuỗi, chuỗi hạt, tịnh tâm, gõ mõ, tịnh khẩu, bạn cá, tắt tiếng, đổi kiểu chuỗi, chánh niệm, chấm công
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Chấm công (/cham-cong) | [[Lần chuỗi tịnh tâm]], [[Gõ mõ tịnh khẩu]], [[Dây dọc]], [[Vòng tròn]], [[Vắt tay]], nút Tiếng bật, [[Đóng]] |
+
+Dưới thẻ Pháp ngữ hôm nay có thẻ Góc tĩnh với hai ô. Bấm vào là mở toàn màn hình, có tiếng.
+
+**Các bước**
+1. Mở Chấm công, bấm [[Lần chuỗi tịnh tâm]] hoặc [[Gõ mõ tịnh khẩu]].
+2. Lần chuỗi: đưa ngón tay xoay vòng chuỗi (kiểu Vòng tròn), hoặc vuốt xuống (kiểu Dây dọc, Vắt tay). Mỗi hạt một tiếng gỗ nhẹ, đủ 18 hạt thì gặp hạt cái cài hoa sen và một tiếng chuông.
+3. Đổi kiểu chuỗi bằng ba nút ở đáy màn: [[Dây dọc]], [[Vòng tròn]], [[Vắt tay]]. Điện thoại nhớ kiểu đã chọn cho lần sau.
+4. Gõ mõ: chạm bất cứ đâu trên màn, bạn cá gõ một tiếng. Cứ 5 tiếng mõ thì có thêm một tiếng chuông.
+5. Đang ở quầy thì bấm nút Tiếng bật để tắt tiếng. Bấm [[Đóng]] để quay lại Chấm công.
+
+**Lưu ý**
+- Số hạt, số tiếng chỉ đếm cho lượt đang mở: không lưu, không điểm, không cần đủ số.
+- Không nghe tiếng thì gạt điện thoại khỏi chế độ im lặng.
+- Không ảnh hưởng chấm công.
+
 ## Đăng ký ca
 Từ khoá: đăng ký ca, chọn ca, ca muốn làm, đăng ký lịch, nhận đăng ký
 

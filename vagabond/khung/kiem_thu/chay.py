@@ -588,6 +588,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_viec_dung_nguoi_839,
 	# v854 bản tin Có gì mới trong app, việc theo bộ phận, cùng nguồn _phien-ban.md (anh Việt 16/12/2026).
 	thu_ban_tin_847,
+	# v874 Bạn đồng hành, Đậu tích phước trên màn Chấm công (anh Việt duyệt 16/12/2026, PR 808).
+	thu_ban_dong_hanh_874,
 )
 
 
