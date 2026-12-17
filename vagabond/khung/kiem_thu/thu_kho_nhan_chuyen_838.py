@@ -164,7 +164,7 @@ def _():
 	la("vẽ lại màn (quay về từ chọn hàng) vẫn giữ nối", p["ve_lai_giu"], ["MR-GIA-1", "MR-GIA-2"])
 
 
-@ca("v838 Codex #840 P2 (loại 1): đường ghi sổ khoá dòng phiếu yêu cầu TRƯỚC, rồi đọc đầu phiếu và phần đã giao bằng phép đọc có khoá; đường xem không khoá")
+@ca("v838 Codex #840 P2 (loại 1): đường ghi sổ khoá độc quyền đầu phiếu rồi dòng phiếu yêu cầu, sau đó mới đọc phần đã giao bằng phép đọc có khoá; đường xem không khoá")
 def _():
 	from vagabond.khung.kiem_thu.nen import Doi
 	nhat = []
@@ -201,7 +201,8 @@ def _():
 	dau = [q for q in ghi if "from `tabMaterial Request` where" in q]
 	dong = [q for q in ghi if "tabMaterial Request Item" in q]
 	giao = [q for q in ghi if "tabStock Entry Detail" in q]
-	dung("ghi sổ: đầu phiếu đọc có khoá", len(dau) == 1 and dau[0].endswith("lock in share mode"))
+	dung("ghi sổ: đầu phiếu khoá độc quyền ngay lần đọc đầu (không khoá chia sẻ rồi nâng, tránh deadlock)",
+		len(dau) == 1 and dau[0].endswith("for update") and ghi.index(dau[0]) == 0)
 	dung("ghi sổ: dòng phiếu yêu cầu for update", len(dong) == 1 and dong[0].endswith("for update"))
 	dung("ghi sổ: phần đã giao đọc có khoá, SAU khoá dòng", len(giao) == 1 and giao[0].endswith("lock in share mode")
 		and ghi.index(giao[0]) > ghi.index(dong[0]))

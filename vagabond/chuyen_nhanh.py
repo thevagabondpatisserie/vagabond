@@ -211,11 +211,13 @@ def dong_con_yeu_cau_ch(ds_phieu, kho_nhan, khoa=False):
 	if not ds_phieu:
 		return []
 	if khoa:
-		# Đường ghi sổ: đọc đầu phiếu bằng phép đọc có khoá để thấy phiếu vừa bị
-		# huỷ, dừng hay đổi kho nhận trong lúc chờ (cùng loại 1, Codex #840).
+		# Đường ghi sổ: khoá ĐỘC QUYỀN đầu phiếu ngay từ lần đọc đầu (for update)
+		# để hai lượt giao cùng phiếu xếp hàng tuần tự, thấy phiếu vừa bị huỷ,
+		# dừng hay đổi kho nhận. Khoá chia sẻ ở đây rồi for update ở câu dưới (JOIN
+		# lại đầu phiếu) thì hai lượt cùng giữ khoá chia sẻ sẽ deadlock (Codex #840).
 		dau = {r.name: r for r in frappe.db.sql(
 			"""select name, docstatus, material_request_type, status, set_warehouse, schedule_date
-			from `tabMaterial Request` where name in %(ds)s lock in share mode""",
+			from `tabMaterial Request` where name in %(ds)s order by name for update""",
 			{"ds": tuple(ds_phieu)}, as_dict=True)}
 	else:
 		dau = {r.name: r for r in frappe.get_all(
