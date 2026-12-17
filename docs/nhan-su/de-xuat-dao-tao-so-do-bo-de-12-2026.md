@@ -40,7 +40,8 @@ Nguồn: axonify.com/why-axonify/our-method, casestudies.com (Recipe Unlimited v
 2. Câu hỏi máy soạn, người duyệt
    - Máy soạn câu hỏi trắc nghiệm từ từng nhánh của bản chuẩn. Quản lý bộ phận (hoặc anh) xem câu, đáp án, lời giải thích và nhánh nguồn, chỉ bấm Dùng hay Bỏ, sửa chữ nếu cần. Câu chưa duyệt không ra đề.
    - Câu nhớ nhánh nguồn và phiên bản. Nhánh nguồn đổi thì các câu của nhánh đó tự về Chờ duyệt, chưa dùng để xét thưởng cho tới khi duyệt lại.
-   - Mỗi câu gắn hai nhãn: chủ đề và độ khó (Dễ, Vừa, Khó). Độ khó do người duyệt chọn lúc bấm Dùng, máy chỉ gợi ý. Sau này đo tỉ lệ đúng thật của cả tiệm để chỉnh lại nhãn.
+   - Mỗi câu gắn hai nhãn: chủ đề và độ khó (Dễ, Vừa, Khó). Độ khó do người duyệt chọn lúc bấm Dùng, máy chỉ gợi ý. Câu thừa kế "Ai cần biết" từ nhánh nguồn. Sau này đo tỉ lệ đúng thật để chỉnh nhãn, nhưng chỉ đếm LƯỢT ĐẦU (chưa xem đáp án), tách theo bậc của người trả lời và theo đối tượng áp dụng; đủ mẫu (gợi ý từ 30 lượt đầu mỗi bậc) mới đề xuất đổi nhãn, và người duyệt xác nhận. Không dùng tỉ lệ đúng gộp cả tiệm, vì câu Khó chủ yếu đến người bậc cao và câu sai được hỏi lại sau khi đã xem đáp án.
+   - Cả hai kho đều LỌC THEO ĐỐI TƯỢNG trước khi trộn chủ đề: câu sinh từ nhánh gắn riêng một bộ phận chỉ vào đề của bộ phận đó (Quầy không bị hỏi thông số lò của Bếp). Sau khi lọc mà ô không đủ câu thì lấy từ ô cùng chủ đề ở độ khó kế bên; vẫn thiếu thì bỏ qua chủ đề đó trong lượt, không lấy câu của bộ phận khác.
    - Hai kho câu tách riêng:
      - kho LUYỆN cho 3 câu đầu ca, trả lời xong được xem đáp án;
      - kho THI cho bài lên bậc, là tình huống biến thể chưa từng hiện ở kho luyện, không bao giờ hiện đáp án, chỉ báo đạt hay chưa và nhánh cần ôn.
@@ -98,6 +99,10 @@ Mỗi tháng một bài thi theo bộ phận, điểm cao thì có thưởng. L�
 - Ma trận bảy chủ đề nhân ba độ khó là 21 ô. Gợi ý khởi đầu mỗi ô khoảng 3 đến 5 câu (60 đến 100 câu), tăng dần từ câu Sales và Bếp hay sai.
 - Rủi ro cần canh: câu quá chuyên làm người khác chán hoặc nản (đã xử lý bằng ô "Ai cần biết" và Công thức ở mức ai cũng biết); độ khó gắn theo cảm tính (đã xử lý bằng đo tỉ lệ đúng thật); người duyệt không đủ thời gian (đã xử lý bằng duyệt theo chủ đề, không theo bộ phận).
 - Màn chính trong app là "Chơi lượt hôm nay" cộng bảy thẻ chủ đề, mỗi thẻ có ba sao Dễ, Vừa, Khó, thay cho đường lộ trình theo nghề quầy.
+
+- Dung lượng kho luyện (Codex vòng 3): mỗi người chỉ rút câu ở độ khó hiện tại nên chỉ dùng 7 ô (khoảng 21 đến 35 câu), không phải cả 63 đến 105 câu. Chốt: mục tiêu 20 lượt không đòi 60 câu không lặp. Cho phép lặp cách quãng (câu đã đúng thì không hỏi lại trong 14 ngày, câu từng sai hỏi lại sớm hơn). Ngưỡng thưởng 85% tính trên LƯỢT ĐẦU của câu, câu hỏi lại sau khi đã xem đáp án không tính vào ngưỡng. Muốn không lặp phải có tối thiểu 60 câu luyện đã duyệt đúng đối tượng cho từng độ khó, anh chốt có đầu tư viết như vậy không.
+- Đo độ khó (Codex vòng 3): chỉ tính lượt đầu, tách theo bậc và đối tượng, đủ mẫu và có người duyệt xác nhận mới đổi nhãn (mục 3.2).
+- Ai cần biết (Codex vòng 3): kho luyện và kho thi đều lọc theo đối tượng thừa kế từ nhánh nguồn, thiếu câu thì lấy ô kế bên cùng chủ đề (mục 3.2).
 
 ## 7. Chia PR nếu anh chọn A
 
