@@ -853,8 +853,9 @@ def _ten(user):
 
 
 @frappe.whitelist()
-def ds_hd(trang_thai="", khach="", ky=""):
-	"""Màn Giá hợp đồng chờ duyệt: đếm theo trạng thái, theo quán; lọc khoảng ngày gửi."""
+def ds_hd(trang_thai="", khach="", ky="", tim=""):
+	"""Màn Giá hợp đồng chờ duyệt: đếm theo trạng thái, theo quán; lọc khoảng ngày gửi và ô tìm
+	(tên món, mã món, tên quán, số hợp đồng, không dấu). Chip đếm theo kết quả tìm."""
 	from vagabond.banh_si import QUYEN_SALES_SI
 
 	if not (duyet_hd_duoc() or set(QUYEN_SALES_SI) & _vai()):
@@ -869,6 +870,10 @@ def ds_hd(trang_thai="", khach="", ky=""):
 	goc = frappe.get_all(DT_HD, filters=loc, fields=["name", "khach", "ten_khach", "mon", "ten_mon", "gia", "gia_san",
 		"so_hd", "tep", "tu_ngay", "den_ngay", "trang_thai", "nguoi_gui", "luc_gui", "nguoi_duyet", "luc_duyet", "ly_do"],
 		order_by="luc_gui desc", limit_page_length=0)
+	if str(tim or "").strip():
+		from vagabond.tim_kiem import khop
+
+		goc = [r for r in goc if khop([r.ten_mon, r.mon, r.ten_khach, r.khach, r.so_hd], tim)]
 	dem_tt, dem_kh = {}, {}
 	for r in goc:
 		dem_tt[r.trang_thai] = dem_tt.get(r.trang_thai, 0) + 1

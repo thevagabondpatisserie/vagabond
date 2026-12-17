@@ -214,6 +214,27 @@ def _gui_gia_hd():
 	la("món chưa có ở bảng mức sàn thì chờ", kq["trang_thai"], gs.TT_CHO)
 
 
+@ca("v890 Giá hợp đồng sỉ: ô tìm lọc theo món, quán, số hợp đồng, không dấu; đếm chip theo kết quả tìm (Codex PR 851)")
+def _():
+	def dong(name, ten_mon, ten_khach, so_hd, tt=gs.TT_CHO):
+		return _fr._dict(name=name, khach="SI" + name, ten_khach=ten_khach, mon="M" + name, ten_mon=ten_mon, gia=1, gia_san=2,
+			so_hd=so_hd, tep="", tu_ngay="", den_ngay="", trang_thai=tt, nguoi_gui="", luc_gui="", nguoi_duyet="",
+			luc_duyet="", ly_do="")
+	goc = [dong("1", "Croissant bơ", "Quán A", "HĐ 01"), dong("2", "Pain suisse", "Quán B", "HĐ 02"),
+		dong("3", "Croissant hạnh nhân", "Quán B", "", gs.TT_DUYET)]
+
+	def get_all(dt, **k):
+		return list(goc) if dt == gs.DT_HD else []
+	with mock.patch.object(gs, "duyet_hd_duoc", lambda *a: True), mock.patch.object(gs, "_vai", lambda: {"Accounts User"}), \
+			mock.patch.object(gs.frappe, "get_all", get_all), mock.patch.object(gs, "_hom_nay", lambda: HOM):
+		kq = gs.ds_hd(trang_thai="", tim="croissant")
+		la("theo tên món không dấu", sorted(r.name for r in kq["rows"]), ["1", "3"])
+		la("đếm chip theo kết quả tìm", kq["dem_tt"], {gs.TT_CHO: 1, gs.TT_DUYET: 1})
+		la("theo số hợp đồng", [r.name for r in gs.ds_hd(trang_thai="", tim="HĐ 02")["rows"]], ["2"])
+		la("theo tên quán", sorted(r.name for r in gs.ds_hd(trang_thai="", tim="quan b")["rows"]), ["2", "3"])
+		la("trống là tất cả", len(gs.ds_hd(trang_thai="")["rows"]), 3)
+
+
 @ca("v890 quyền: chỉ giám đốc sửa bảng giá sỉ, kể cả lưu trên Desk; Kế toán duyệt giá hợp đồng; Sales chỉ xem")
 def _quyen():
 	la("giám đốc sửa", gs.sua_bang_duoc({"Giám đốc"}), True)

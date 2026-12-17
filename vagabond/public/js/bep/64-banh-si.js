@@ -730,6 +730,9 @@ async function scrGiaSi() {
   }
   var soHd = gia.filter(function (g) { return g.nguon === 'hop_dong'; }).length;
   html += '<div class="card" style="padding:6px 13px"><div style="font-size:13.5px;font-weight:700;margin:6px 0 2px">Giá quán đang trả · ' + gia.length + ' món' + (soHd ? ', ' + soHd + ' giá hợp đồng' : '') + '</div>' +
+    /* Codex PR 851: ô tìm món, lọc ngay trên máy (danh sách đã đủ món của quán). */
+    (gia.length ? '<input class="tin" id="bsiGiaTim" type="search" placeholder="🔎 Tìm tên món, mã món" style="width:100%;margin:4px 0 6px;height:44px">' +
+      '<div id="bsiGiaRong" hidden style="font-size:13px;color:#667085;padding:6px 0 10px">Không có món nào khớp ô tìm.</div>' : '') +
     (gia.length ? gia.map(function (g) { return bsiDongGia(g, kq); }).join('') :
       '<div style="font-size:13px;color:#b45309;padding:6px 0 10px">Chưa có món nào có giá: bảng của quán còn trống. Giám đốc điền giá ở màn Bảng giá sỉ, hoặc thêm giá hợp đồng bên dưới.</div>') + '</div>';
   if (goiY.length) {
@@ -742,6 +745,19 @@ async function scrGiaSi() {
   }
   var than = frame(tieuDe, html, { footer: '<button class="btn" id="bsiThemMon" style="margin:0">+ Thêm giá hợp đồng</button>' });
   document.getElementById('bsiThemMon').onclick = function () { bsiSheetThemMon(k.name); };
+  var oTim = document.getElementById('bsiGiaTim');
+  if (oTim) oTim.addEventListener('input', function () {
+    var con = 0;
+    gia.forEach(function (g) {
+      var d = than.querySelector('[data-bsigiamon="' + g.ma + '"]');
+      if (!d) return;
+      var khop = vgbKhop([g.ten, g.ma], oTim.value);
+      /* Dòng có style display:flex riêng nên thuộc tính hidden không đủ ẩn: đặt cả display. */
+      if (khop) { d.removeAttribute('hidden'); d.style.display = 'flex'; con++; } else { d.setAttribute('hidden', ''); d.style.display = 'none'; }
+    });
+    var rong = document.getElementById('bsiGiaRong');
+    if (con) rong.setAttribute('hidden', ''); else rong.removeAttribute('hidden');
+  });
   than.addEventListener('click', async function (e) {
     var t = e.target.closest('[data-bsict]');
     if (t) {
@@ -1145,7 +1161,7 @@ function gsSheetDung(b) {
 
 /* ================================================= Giá hợp đồng chờ duyệt */
 
-var GHD = { tt: 'Chờ Kế toán duyệt', khach: '', ky: '' };
+var GHD = { tt: 'Chờ Kế toán duyệt', khach: '', ky: '', tim: '' };
 
 async function scrGiaHdCho() {
   var tieuDe = 'Giá hợp đồng sỉ';
@@ -1153,7 +1169,7 @@ async function scrGiaHdCho() {
   frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc giá hợp đồng...</div></div>');
   var conMan = vgbManNay(scrGiaHdCho);
   var kq;
-  try { kq = await api('vagabond.gia_si.ds_hd', { trang_thai: GHD.tt, khach: GHD.khach, ky: GHD.ky }); }
+  try { kq = await api('vagabond.gia_si.ds_hd', { trang_thai: GHD.tt, khach: GHD.khach, ky: GHD.ky, tim: GHD.tim }); }
   catch (e) { if (!conMan()) return; frame(tieuDe, '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e)) + ' Kiểm tra mạng rồi mở lại màn.</div></div>'); return; }
   if (!conMan()) return;
   var rows = kq.rows || [], dem = kq.dem_tt || {};
@@ -1163,7 +1179,8 @@ async function scrGiaHdCho() {
     { k: 'tt', chon: GHD.tt, mau: '#4338ca', dem: dem, tatCa: 'Tất cả', ds: (kq.trang_thai || []).map(function (t) { return { k: t, ten: gsTtHd(t).chu }; }) },
     { k: 'kh', chon: GHD.khach, mau: '#0d9488', dem: Object.assign({ tat_ca: rows.length }, demKh), tatCa: 'Mọi quán',
       ds: Object.keys(demKh).sort().map(function (t) { return { k: t, ten: dsNhanGon(t) }; }) },
-    { k: 'ky', chon: GHD.ky, mau: '#b45309', tatCa: 'Mọi ngày', ds: [{ k: 'thang_nay', ten: 'Tháng này' }, { k: 'thang_truoc', ten: 'Tháng trước' }] }] };
+    { k: 'ky', chon: GHD.ky, mau: '#b45309', tatCa: 'Mọi ngày', ds: [{ k: 'thang_nay', ten: 'Tháng này' }, { k: 'thang_truoc', ten: 'Tháng trước' }] }],
+    tim: { gt: GHD.tim, goiY: '🔎 Tìm tên món, quán, số hợp đồng' } };
   var duyet = !!kq.duyet;
   var html = dsCongCu(cc);
   html += rows.length ? rows.map(function (r) {
@@ -1183,13 +1200,14 @@ async function scrGiaHdCho() {
         '<button class="btn gh" data-ghdtra="' + h(r.name) + '" style="margin:0;flex:1">Trả lại</button>' +
         '<button class="btn" data-ghdok="' + h(r.name) + '" style="margin:0;flex:1.4">Duyệt giá ' + money(r.gia) + ' đ</button></div>' : '') + '</div>';
   }).join('') : '<div class="card"><div class="emp" style="padding:24px"><div class="e1">🤝</div><div>' +
-    (GHD.tt === 'Chờ Kế toán duyệt' ? 'Không có giá hợp đồng nào chờ duyệt. Giá Sales gửi không thấp hơn bảng mức sàn thì áp ngay, không qua đây.' : 'Không có giá hợp đồng nào ở bộ lọc này.') + '</div></div></div>';
+    (GHD.tim ? 'Không có giá hợp đồng nào khớp ô tìm.' : GHD.tt === 'Chờ Kế toán duyệt' ? 'Không có giá hợp đồng nào chờ duyệt. Giá Sales gửi không thấp hơn bảng mức sàn thì áp ngay, không qua đây.' : 'Không có giá hợp đồng nào ở bộ lọc này.') + '</div></div></div>';
   if (!duyet) html += '<div style="font-size:13px;color:#92400e;margin:4px 16px 12px;line-height:1.5">Bạn xem được, chỉ Kế toán duyệt hoặc trả lại.</div>';
   var than = frame(tieuDe, html);
   dsCongCuNoi(than, cc, function (ho, k) {
     if (ho === 'tt') GHD.tt = k || '';
     else if (ho === 'kh') GHD.khach = k || '';
     else if (ho === 'ky') GHD.ky = k || '';
+    else if (ho === 'tim') GHD.tim = k || '';
     go(scrGiaHdCho, true);
   });
   than.addEventListener('click', async function (e) {

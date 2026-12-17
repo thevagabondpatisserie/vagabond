@@ -548,6 +548,33 @@ async function moGia() {
     } finally { GS_DUYET = 1; }
   });
 
+  await ca('v890 ô tìm (Codex PR 851): Giá hợp đồng sỉ tìm theo món, quán, số hợp đồng gửi máy chủ và giữ từ khoá khi tải lại; Giá khách sỉ lọc món tại chỗ', async function () {
+    var m = dungMoi(['Accounts User']);
+    vm.runInNewContext('GHD.tt = "Chờ Kế toán duyệt"; GHD.khach = ""; GHD.ky = ""; GHD.tim = "";', m.g);
+    await m.g.scrGiaHdCho(); await tick();
+    var o = m.g.document.getElementById('ghdDsTim');
+    dung('có ô tìm', !!o);
+    o.value = 'HĐ 01'; o.dispatchEvent(dg.suKien('change', {}, o));
+    await tick(); await tick();
+    var goi = goiGs(m, 'ds_hd');
+    bang('gửi từ khoá lên máy chủ', goi[goi.length - 1].ts.tim, 'HĐ 01');
+    var o2 = m.g.document.getElementById('ghdDsTim');
+    bang('tải lại vẫn giữ từ khoá', o2 && o2.value, 'HĐ 01');
+    bam(q(m.khung, '[data-ghdok="GHD-1"]')); await tick();
+    bam(q(sheet(m), '[data-y]')); await tick(); await tick(); await tick();
+    goi = goiGs(m, 'ds_hd');
+    bang('duyệt xong tải lại vẫn tìm', goi[goi.length - 1].ts.tim, 'HĐ 01');
+    vm.runInNewContext('GHD.tim = "";', m.g);
+    var g = await moGia();
+    var t = g.g.document.getElementById('bsiGiaTim');
+    dung('Giá khách sỉ có ô tìm món', !!t);
+    t.value = 'suisse'; t.dispatchEvent(dg.suKien('input', {}, t));
+    dung('ẩn món không khớp', q(g.khung, '[data-bsigiamon="BANU00001"]').hasAttribute('hidden'));
+    dung('giữ món khớp', !q(g.khung, '[data-bsigiamon="BANU00003"]').hasAttribute('hidden'));
+    t.value = 'khong co mon nay'; t.dispatchEvent(dg.suKien('input', {}, t));
+    dung('báo không khớp', chu(g.khung).indexOf('Không có món nào khớp ô tìm') >= 0);
+  });
+
   console.log('v630 Bánh sỉ app: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');
   if (ket.hong) process.exit(1);
 })();
