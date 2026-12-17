@@ -58,7 +58,7 @@ function dungMoi(vai) {
   var goi = [], toastDs = [], bao = [], man = [];
   var that = {
     document: tai, console: console, Math: Math, JSON: JSON, String: String, Array: Array, Object: Object,
-    RegExp: RegExp, Promise: Promise, Number: Number, Date: Date, setTimeout: function () { return 0; }, clearTimeout: function () {}, isNaN: isNaN,
+    RegExp: RegExp, Promise: Promise, Number: Number, Date: Date, URLSearchParams: URLSearchParams, setTimeout: function () { return 0; }, clearTimeout: function () {}, isNaN: isNaN,
     S: { roles: vai, stack: [] },
     hasRole: function (r) { return vai.indexOf(r) >= 0; },
     frame: function (t, html, opt) {
@@ -217,10 +217,84 @@ async function moToi(kq, vai) { TRA = { cua_toi: kq, lay_ma: { ma: '4821', link_
     TRA = { cua_toi: function () { CTX.VGB_SO_VE++; return cuaToi(); } }; LOI = {};
     var m = dungMoi([]); await m.g.scrZaloRieng(); await tick();
     bang('không lấy mã', goiTen(m, 'lay_ma').length, 0);
-    dung('không vẽ màn nối', chu(m.khung).indexOf('Mã nối của bạn') < 0 && !q(m.khung, '[data-zrmozalo]'));
+    dung('không vẽ màn nối', chu(m.khung).indexOf('Hoặc gửi mã cho bot') < 0 && !q(m.khung, '[data-zrmozalo]'));
     TRA = { danh_sach: function () { CTX.VGB_SO_VE++; return DS; } };
     var m2 = dungMoi(['Giám đốc']); await m2.g.scrZaloRiengDs(); await tick();
     dung('không vẽ danh sách', !q(m2.khung, '#zr_tim'));
+  });
+
+  /* ---------- v888: nối bằng link bot gửi ---------- */
+  var ML = 'Abc_def-1234567890xyz';
+  async function moLink(kq, xl, them) {
+    TRA = Object.assign({ cua_toi: kq, lay_ma: { ma: '4821', link_bot: '' }, xem_link: xl }, them || {}); LOI = {};
+    var m = dungMoi([]); m.g.ZR_NOI = ML; await m.g.scrZaloRieng(); await tick(); return m;
+  }
+
+  await ca('v888 chưa nối: 3 bước nhắn bot một chữ, bấm link; mã 4 số là cách dự phòng', async function () {
+    var m = await moToi(cuaToi({ link_bot: '' }));
+    var c = chu(m.khung);
+    dung('bước nhắn bot', c.indexOf('Nhắn bot một chữ bất kỳ') >= 0 && c.indexOf('Nối Zalo này') >= 0);
+    dung('không cần chép mã', c.indexOf('không cần chép mã') >= 0);
+    dung('mã dự phòng', c.indexOf('Hoặc gửi mã cho bot') >= 0 && c.indexOf('VGB 4821') >= 0);
+  });
+
+  await ca('v888 mở từ link: hỏi Nối Zalo này với tên Zalo, tên tài khoản; chưa nối gì, chưa lấy mã', async function () {
+    var m = await moLink(cuaToi(), { hop_le: 1, ten_zalo: 'Lan Kho', ten_ban: 'Nguyễn Thị Lan' });
+    var c = chu(m.khung);
+    dung('hỏi', c.indexOf('Nối Zalo này?') >= 0 && c.indexOf('Lan Kho') >= 0 && c.indexOf('Nguyễn Thị Lan') >= 0 && c.indexOf('Kho') >= 0);
+    bang('xem link đúng mã', goiTen(m, 'xem_link')[0].ts, { noi: ML });
+    bang('chưa nối', goiTen(m, 'noi_bang_link').length, 0);
+    bang('chưa lấy mã', goiTen(m, 'lay_ma').length, 0);
+    bang('mã link dùng một lần trên màn', m.g.ZR_NOI, '');
+  });
+
+  await ca('v888 bấm Nối Zalo này: gọi noi_bang_link đúng mã, màn đổi sang Đã nối', async function () {
+    var m = await moLink(cuaToi(), { hop_le: 1, ten_zalo: 'Lan Kho', ten_ban: 'Nguyễn Thị Lan' },
+      { noi_bang_link: cuaToi({ da_noi: 1, luc_noi: '2026-12-17 21:30' }) });
+    bam(q(m.khung, '[data-zrnoilink]')); await tick(); await tick();
+    bang('gọi nối', goiTen(m, 'noi_bang_link')[0].ts, { noi: ML });
+    dung('Đã nối Zalo', chu(m.khung).indexOf('Đã nối Zalo') >= 0 && chu(m.khung).indexOf('17/12 21:30') >= 0);
+    dung('báo', m.toast.join('|').indexOf('Đã nối Zalo') >= 0);
+  });
+
+  await ca('v888 bấm Không nối: không gọi nối, về màn thường có mã', async function () {
+    var m = await moLink(cuaToi(), { hop_le: 1, ten_zalo: 'Người lạ', ten_ban: 'Nguyễn Thị Lan' });
+    bam(q(m.khung, '[data-zrkhongnoi]')); await tick(); await tick();
+    bang('không nối', goiTen(m, 'noi_bang_link').length, 0);
+    dung('màn thường', chu(m.khung).indexOf('Hoặc gửi mã cho bot') >= 0);
+  });
+
+  await ca('v888 link hết hạn: màn thường kèm câu đỏ nhắn bot lấy link mới, vẫn có mã dự phòng', async function () {
+    var m = await moLink(cuaToi(), { hop_le: 0 });
+    var c = chu(m.khung);
+    dung('câu đỏ', c.indexOf('Chưa nối được') >= 0 && c.indexOf('nhận link mới') >= 0);
+    dung('có mã', c.indexOf('VGB 4821') >= 0);
+  });
+
+  await ca('v888 nối bằng link lỗi (người khác bấm trước): về màn thường kèm câu lỗi máy chủ', async function () {
+    var m = await moLink(cuaToi(), { hop_le: 1, ten_zalo: 'Lan Kho', ten_ban: 'Nguyễn Thị Lan' });
+    LOI = { noi_bang_link: 'Link này đã dùng hoặc đã quá 30 phút.' };
+    bam(q(m.khung, '[data-zrnoilink]')); await tick(); await tick(); await tick();
+    dung('câu lỗi trên màn thường', chu(m.khung).indexOf('Link này đã dùng') >= 0 && chu(m.khung).indexOf('Hoặc gửi mã cho bot') >= 0);
+  });
+
+  await ca('v888 tài khoản chưa gắn bộ phận mở link: không hỏi nối, chỉ cách gắn Phòng ban', async function () {
+    var m = await moLink(cuaToi({ bo_phan: [], phong_ban: '' }), { hop_le: 1, ten_zalo: 'Lan Kho', ten_ban: 'X' });
+    bang('không xem link', goiTen(m, 'xem_link').length, 0);
+    dung('câu', chu(m.khung).indexOf('Tài khoản chưa gắn bộ phận') >= 0);
+  });
+
+  await ca('v888 đã nối Zalo khác mà mở link mới: hỏi kèm câu tin chuyển sang Zalo này', async function () {
+    var m = await moLink(cuaToi({ da_noi: 1 }), { hop_le: 1, ten_zalo: 'Zalo mới', ten_ban: 'X' });
+    dung('câu chuyển', chu(m.khung).indexOf('Bạn đang nhận ở một Zalo khác') >= 0);
+  });
+
+  await ca('v888 zrNoiTuDiaChi chỉ nhận đúng đường màn và mã đúng dạng', async function () {
+    var m = dungMoi([]), f = m.g.zrNoiTuDiaChi;
+    bang('đúng', f('?noi=' + ML, '/nhan-tin-viec-qua-zalo'), ML);
+    bang('đường khác', f('?noi=' + ML, '/bep'), '');
+    bang('mã ngắn', f('?noi=abc', '/nhan-tin-viec-qua-zalo'), '');
+    bang('mã lạ', f('?noi=' + encodeURIComponent('<b>abcdefghijklmnop'), '/nhan-tin-viec-qua-zalo'), '');
   });
 
   console.log('\n  v870 Zalo riêng: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');

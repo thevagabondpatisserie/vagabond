@@ -24,11 +24,20 @@ Cách chạy
   quản trị tắt nhóm.
 
 Không gửi gì khi chưa ai nối: bản này chỉ thêm cửa nối, không tự bật cho ai.
+
+v888: nối bằng LINK, không chép mã (anh Việt 17/12/2026: "có cách nào kết nối luôn trong app
+được không nhỉ, đừng bắt copy rồi nhắn vào zalo"). Zalo không cho app mở sẵn khung chat bot
+hay điền sẵn tin, và bot chỉ nhắn được người đã nhắn nó trước, nên nhân viên vẫn nhắn bot một
+lần. Tin chat riêng KHÔNG phải mã, từ một Zalo chưa nối, thì bot gửi lại một link một lần
+(sống 30 phút). Bấm link mở màn Nhận tin việc qua Zalo trong app (đăng nhập nếu cần), màn hỏi
+"Nối Zalo <tên Zalo> với tài khoản của bạn?", bấm Nối Zalo này là xong. Link chỉ mang mã chat
+của Zalo đã nhắn; tài khoản là người đang đăng nhập bấm nối. Cách gửi mã 4 số vẫn giữ.
 """
 
 import json
 import random
 import re
+import secrets
 
 # ------------------------------------------------------------------ THUẦN
 
@@ -58,6 +67,13 @@ BO_PHAN_NHAN = {
 	"Ban Giám đốc": ("Ban giám đốc",),
 	"Ban giám đốc": ("Ban giám đốc",),
 }
+
+# v888: link nối gửi trong chat riêng. Mã link chỉ gồm chữ, số, gạch (token_urlsafe).
+DUONG_MAN = "/nhan-tin-viec-qua-zalo"
+MAU_LINK = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
+LINK_SONG_GIAY = 30 * 60
+# Một Zalo chưa nối nhắn liền nhiều tin thì chỉ gửi link một lần trong khoảng này.
+GUI_LINK_CACH_GIAY = 2 * 60
 
 # "VGB 4821", "vgb4821", "4821": chỉ nhận đúng 4 chữ số, có hay không chữ VGB phía trước.
 MAU_MA = re.compile(r"^\s*(?:vgb\s*[-:]?\s*)?(\d{4})\s*$", re.I)
@@ -133,6 +149,24 @@ def soan_da_noi(ten, bo_phan):
 	return ("✅ Đã nối Zalo với tài khoản %s trên hệ thống Vagabond.\n"
 		"Từ giờ việc cần làm của %s gửi riêng vào đây. Tin trong 22:00 tới 06:00 gộp lại gửi buổi sáng, "
 		"cảnh báo khẩn vẫn gửi ngay.\nMuốn ngừng: app > Cài đặt > Nhận tin việc qua Zalo." % (ten, bp))
+
+
+def soan_link_noi(link):
+	"""THUẦN (v888): tin bot gửi cho Zalo chưa nối vừa nhắn bot."""
+	return ("Chào bạn. Bấm link dưới để nối Zalo này với tài khoản của bạn trên app Vagabond, "
+		"rồi bấm Nối Zalo này:\n%s\nLink dùng một lần trong 30 phút. Chưa đăng nhập thì đăng nhập "
+		"app một lần, màn nối tự mở tiếp." % link)
+
+
+def link_noi(goc, ma_link):
+	"""THUẦN (v888): đường mở màn nối trong app."""
+	return str(goc or "").rstrip("/") + DUONG_MAN + "?noi=" + ma_link
+
+
+def ma_link_hop_le(v):
+	"""THUẦN (v888): mã link lấy từ địa chỉ, chỉ nhận đúng dạng máy sinh."""
+	v = str(v or "").strip()
+	return v if MAU_LINK.match(v) else ""
 
 
 def soan_ma_sai():
@@ -222,6 +256,25 @@ def _link_bot():
 		return ""
 
 
+def _khoa_link(ma_link):
+	return "vgb_zr_link:%s" % ma_link
+
+
+def _khoa_da_gui_link(chat_id):
+	return "vgb_zr_dagui:%s" % chat_id
+
+
+def _gianh(c, khoa):
+	"""Lấy MỘT LẦN một khoá bộ nhớ đệm: hai lượt bấm cùng lúc thì chỉ một lượt được True
+	(xoá trên Redis trả số khoá đã xoá). Bản giả không có delete thì đọc rồi xoá."""
+	try:
+		return bool(c.delete(c.make_key(khoa)))
+	except AttributeError:
+		co = c.get_value(khoa) is not None
+		c.delete_value(khoa)
+		return co
+
+
 def _khoa_ma(ma):
 	return "vgb_zr_ma:%s" % ma
 
@@ -294,6 +347,11 @@ def noi_bang_ma(chat_id, ma, bot):
 		return None, None
 	c.delete_value(_khoa_ma(ma))
 	c.delete_value(_khoa_nguoi(u))
+	return _noi_chat(u, chat_id, bot)
+
+
+def _noi_chat(u, chat_id, bot):
+	"""Nối mã chat riêng với tài khoản u (dùng chung cho nối bằng mã và nối bằng link)."""
 	chat_id = str(chat_id).strip()
 	for ten in frappe.get_all(DT, filters={"chat_id": chat_id, "user": ["!=", u]}, pluck="name"):
 		frappe.db.set_value(DT, ten, {"chat_id": "", "bat": 0})
@@ -317,6 +375,76 @@ def noi_bang_ma(chat_id, ma, bot):
 			# Zalo gửi lại cùng tin (hay hai tin sát nhau): lượt kia vừa tạo dòng của người này.
 			frappe.db.set_value(DT, frappe.db.get_value(DT, {"user": u}, "name"), gt)
 	return u, frappe.db.get_value("User", u, "full_name") or u
+
+
+def can_gui_link(chat_id):
+	"""v888: gọi từ kenh_zalo.nhan khi chat riêng nhắn bot một tin KHÔNG phải mã. True nếu nên
+	gửi link nối: bảng đã có, Zalo này chưa nối cho ai, và chưa gửi link trong 2 phút qua.
+	Ghi dấu đã gửi ngay tại đây (trước khi xếp việc) để hai tin sát nhau chỉ ra một link."""
+	chat_id = str(chat_id or "").strip()
+	if not chat_id or not _co_bang():
+		return False
+	if frappe.db.get_value(DT, {"chat_id": chat_id, "bat": 1}, "name"):
+		return False
+	c = frappe.cache()
+	if c.get_value(_khoa_da_gui_link(chat_id)):
+		return False
+	c.set_value(_khoa_da_gui_link(chat_id), 1, expires_in_sec=GUI_LINK_CACH_GIAY)
+	return True
+
+
+def gui_link(chat_id, bot=None, ten_zalo=""):
+	"""Worker (v888): tạo mã link một lần cho Zalo vừa nhắn và gửi link vào chat riêng đó."""
+	from vagabond import kenh_zalo, lien_ket_app
+	ma_link = secrets.token_urlsafe(18)
+	frappe.cache().set_value(_khoa_link(ma_link), {"chat_id": str(chat_id).strip(), "bot": str(bot or "1"),
+		"ten": str(ten_zalo or "")[:80]}, expires_in_sec=LINK_SONG_GIAY)
+	tt, loi = kenh_zalo._gui_zalo(chat_id, soan_link_noi(link_noi(lien_ket_app.goc_app(), ma_link)))
+	if tt != "Đã gửi":
+		frappe.log_error("Chưa gửi được link nối Zalo riêng %s: %s" % (kenh_zalo.ma_ngan(chat_id), loi),
+			"zalo_rieng: gui link")
+
+
+def _doc_link(noi):
+	v = ma_link_hop_le(noi)
+	d = frappe.cache().get_value(_khoa_link(v)) if v else None
+	return v, (d if isinstance(d, dict) and d.get("chat_id") else None)
+
+
+@frappe.whitelist()
+def xem_link(noi=None):
+	"""v888: màn nối hỏi lại trước khi nối: link còn dùng được không, Zalo tên gì. Không nối."""
+	_chi_dang_nhap()
+	_v, d = _doc_link(noi)
+	if not d:
+		return {"hop_le": 0}
+	u = frappe.session.user
+	return {"hop_le": 1, "ten_zalo": d.get("ten") or "", "ten_ban": frappe.db.get_value("User", u, "full_name") or u}
+
+
+@frappe.whitelist(methods=["POST"])
+def noi_bang_link(noi=None):
+	"""v888: người đang đăng nhập bấm Nối Zalo này trên màn mở từ link bot gửi. Link dùng một
+	lần: hai lượt bấm cùng lúc (hay hai người cùng mở) thì chỉ một lượt nối."""
+	_chi_dang_nhap()
+	if not _co_bang():
+		frappe.throw("Hệ thống chưa cập nhật xong phần nhận tin Zalo riêng. Thử lại sau ít phút.")
+	v, d = _doc_link(noi)
+	if not d or not _gianh(frappe.cache(), _khoa_link(v)):
+		frappe.throw("Link này đã dùng hoặc đã quá 30 phút. Nhắn bot một chữ bất kỳ để nhận link mới.")
+	u = frappe.session.user
+	c = frappe.cache()
+	cu = c.get_value(_khoa_nguoi(u))
+	if cu:
+		# Mã 4 số còn treo của người này không dùng được nữa.
+		c.delete_value(_khoa_ma(cu))
+		c.delete_value(_khoa_nguoi(u))
+	_noi_chat(u, d["chat_id"], d.get("bot"))
+	try:
+		frappe.enqueue("vagabond.zalo_rieng.tra_loi", queue="short", chat_id=d["chat_id"], user=u)
+	except Exception:
+		frappe.log_error("Chưa xếp được tin báo đã nối Zalo riêng.", "zalo_rieng: noi link")
+	return cua_toi()
 
 
 def bo_tin_cho(chat_id):
@@ -421,7 +549,7 @@ def nhac_chua_noi():
 	n = 0
 	for r in d["ds"]:
 		if r["tt"] == "chua" and r["bo_phan"]:
-			n += (thong_bao.gui(r["user"], "Nối Zalo để nhận việc", "Mở app, bấm Nhận tin việc qua Zalo, gửi mã 4 số cho bot.",
+			n += (thong_bao.gui(r["user"], "Nối Zalo để nhận việc", "Mở app, bấm Nhận tin việc qua Zalo, nhắn bot một chữ rồi bấm link bot gửi lại.",
 				"/nhan-tin-viec-qua-zalo", "zalo-rieng-moi") or {}).get("gui", 0)
 	return {"gui": n}
 

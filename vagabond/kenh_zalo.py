@@ -1875,11 +1875,22 @@ def nhan():
 	# v870: chat RIÊNG gửi đúng mã 4 số lấy trong app thì nối người đó (zalo_rieng). Chỉ đọc
 	# tin khớp mẫu mã, không lưu nội dung tin. Nối hay không, bot đều trả lời trong chat riêng.
 	noi = None
+	gui_link = None
 	if moi and str(moi.get("loai") or "").upper() == "PRIVATE":
 		from vagabond import zalo_rieng
 		cid, ma = zalo_rieng.doc_ma(goi)
 		if ma:
 			noi = (cid, zalo_rieng.noi_bang_ma(cid, ma, bot)[0])
+		else:
+			# v888: Zalo chưa nối nhắn bot bất kỳ chữ gì thì bot gửi lại link nối (không chép mã).
+			# Lỗi ở phần mới không được chặn điểm nhận (nhóm, mã nhóm vẫn chạy).
+			try:
+				if zalo_rieng.can_gui_link(cid):
+					gui_link = (cid, moi.get("nguoi") or "")
+			except Exception as e:
+				if chet_giao_dich(e):
+					raise
+				frappe.log_error("Chưa xét được gửi link nối Zalo riêng %s." % ma_ngan(cid), "kenh_zalo: link rieng loi")
 	if moi:
 		# v591: nhóm nhắc bot lần đầu (hoặc lâu rồi chưa được trả lời) thì bot trả lời
 		# mã nhóm ngay trong nhóm. Ghi mốc trước khi commit để hai lần nhắc liền nhau
@@ -1894,6 +1905,11 @@ def nhan():
 			frappe.enqueue("vagabond.zalo_rieng.tra_loi", queue="short", chat_id=noi[0], user=noi[1])
 		except Exception:
 			frappe.log_error("Chưa xếp được tin trả lời nối Zalo riêng %s." % ma_ngan(noi[0]), "kenh_zalo: noi rieng loi")
+	if gui_link:
+		try:
+			frappe.enqueue("vagabond.zalo_rieng.gui_link", queue="short", chat_id=gui_link[0], bot=bot, ten_zalo=gui_link[1])
+		except Exception:
+			frappe.log_error("Chưa xếp được link nối Zalo riêng %s." % ma_ngan(gui_link[0]), "kenh_zalo: link rieng loi")
 	if chao:
 		try:
 			frappe.enqueue("vagabond.kenh_zalo.chao_nhom", queue="short", chat_id=moi["chat_id"])

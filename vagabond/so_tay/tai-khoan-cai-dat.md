@@ -413,27 +413,32 @@ Thông báo bắn cho người phải xử lý bước kế tiếp, theo chức 
 | Trình duyệt này không có Web Push. | Dùng Safari trên iPhone hoặc Chrome trên Android |
 
 ## Nhận tin việc qua Zalo riêng
-Từ khoá: nối Zalo, nhận tin việc qua Zalo, Zalo riêng, mã nối, bot nhắc việc, không vào nhóm Zalo, tin việc của bộ phận, ngừng nhận tin Zalo
+Từ khoá: nối Zalo, nhận tin việc qua Zalo, Zalo riêng, link nối Zalo, mã nối, bot nhắc việc, không vào nhóm Zalo, tin việc của bộ phận, ngừng nhận tin Zalo
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Mọi nhân viên có bộ phận | Nhận tin việc qua Zalo (/nhan-tin-viec-qua-zalo) | [[Mở Zalo]] |
+| Mọi nhân viên có bộ phận | Nhận tin việc qua Zalo (/nhan-tin-viec-qua-zalo) | [[Nối Zalo này]] |
 
-Nối Zalo của mình với bot nhắc việc MỘT lần. Từ đó máy tự nhắn riêng việc của bộ phận mình, không cần vào nhóm Zalo, không ai phải thêm bot.
+Nối Zalo của mình với bot nhắc việc MỘT lần, không phải chép mã. Từ đó máy tự nhắn riêng việc của bộ phận mình.
 
 **Các bước**
-1. Trang chủ, ô [[Cài đặt]], bấm [[Nhận tin việc qua Zalo]].
-2. Mở chat riêng với bot: bấm [[Mở Zalo]] nếu màn có nút này. Không có nút thì trong Zalo mở một nhóm nội bộ có bot, vào Quản lý thành viên, bấm vào bot (dòng ghi Tài khoản Bot), bấm nút nhắn tin.
-3. Gõ mã 4 số trên màn (Mã nối của bạn) vào chat, bấm Gửi. Mã dùng được 30 phút.
-4. Bot trả lời "Đã nối" và màn đổi sang Đã nối Zalo. Bấm [[Gửi thử cho tôi]] để thử.
+1. Mở chat riêng với bot: trong Zalo mở một nhóm nội bộ có bot, vào Quản lý thành viên, bấm vào bot (dòng ghi Tài khoản Bot), bấm nút nhắn tin.
+2. Nhắn bot một chữ bất kỳ, ví dụ Hi. Bot gửi lại một link.
+3. Bấm link đó (chưa đăng nhập thì đăng nhập một lần). Thấy đúng tên Zalo và tài khoản của mình thì bấm [[Nối Zalo này]].
+4. Bot nhắn "Đã nối" và màn đổi sang Đã nối Zalo. Bấm [[Gửi thử cho tôi]] để thử.
 
-Đã nối thì bấm từng loại tin để tắt hay bật lại. Không muốn nhận nữa thì bấm [[Ngừng nhận]]. Zalo không gửi được thì máy báo bằng chuông app, nên nên bật cả [[Bật thông báo trên máy này]].
+Không bấm được link: mở [[Cài đặt]] > [[Nhận tin việc qua Zalo]], gõ mã 4 số trên màn vào chat với bot, bấm Gửi.
+
+Đã nối thì bấm từng loại tin để tắt, bật. Không nhận nữa thì bấm [[Ngừng nhận]]. Nên bật cả [[Bật thông báo trên máy này]].
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
 | Tài khoản chưa gắn bộ phận | Nhờ quản lý mở tài khoản, chọn ô Phòng ban |
-| Bot không trả lời "Đã nối" | Mã quá 30 phút hoặc gõ sai: bấm [[Lấy mã mới]] |
+| Link này đã dùng hoặc đã quá 30 phút | Nhắn bot một chữ bất kỳ để nhận link mới |
+| Nhắn bot mà không có link | Zalo đã nối, hoặc vừa nhận link: chờ 2 phút rồi nhắn lại |
+| Màn hiện tên Zalo lạ | Bấm [[Không nối]] |
+| Bot không trả lời "Đã nối" khi gửi mã | Mã quá 30 phút hoặc gõ sai: bấm [[Lấy mã mới]] |
 
 ## Xem ai đã nhận tin Zalo riêng
 Từ khoá: ai đã nối Zalo, ai chưa nối Zalo, nhắc nối Zalo, Zalo từ chối, đường mở bot, danh sách nhận tin Zalo
