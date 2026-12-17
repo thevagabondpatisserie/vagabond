@@ -825,9 +825,12 @@ async function qmtHoSo(ten) {
       tep.disabled = true;
       try {
         var ma = await qmtUpTep(f); await api(QMT_P + 'gan_bien_lai', { ten: ten, tep: ma }); toast('Đã đính biên lai.');
+        /* Codex #850: đã rời màn thì ô #qmtGc là của màn khác, không đọc (nháp của hồ sơ này
+           đã được tự lưu lúc rời màn). */
+        if (!conMan()) return;
         var gcO = document.getElementById('qmtGc');
         if (gcO) QMT_GC_GIU = { ten: ten, v: gcO.value };
-        if (conMan()) return qmtHoSo(ten);
+        return qmtHoSo(ten);
       }
       catch (e) { tep.disabled = false; toast(errMsg(e)); }
     };

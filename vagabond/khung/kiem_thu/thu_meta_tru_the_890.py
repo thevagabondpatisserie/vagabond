@@ -260,3 +260,11 @@ def _pham_vi():
 	nguon = inspect.getsource(M)
 	la("mọi phép đọc danh sách hồ sơ đi qua _loc", len(re.findall(r"get_all\(DT, filters=\{", nguon)), 0)
 	dung("có phép đọc qua _loc", nguon.count("get_all(DT, filters=_loc(") >= 5)
+
+
+@ca("v890 Codex #850 vòng 4: đính biên lai hồ sơ A xong muộn khi đang ở hồ sơ B thì không lấy ghi chú của B cho A")
+def _dinh_roi_man():
+	k = _kq()["dinh_roi_man"]
+	dung("không lỗi: %s" % k.get("loi"), "loi" not in k)
+	la("không giữ ghi chú nào cho A", k["giu"], None)
+	la("màn B giữ nguyên chữ đang gõ", k["man_b"], "Ghi chú của B")

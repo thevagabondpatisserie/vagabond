@@ -219,9 +219,35 @@ async function caRoiSauBam() {
   }
   return kq;
 }
+/* Codex #850 vòng 4: đính biên lai hồ sơ A còn chờ, sang hồ sơ B gõ ghi chú; trả lời của A về muộn
+   không lấy ghi chú của B làm ghi chú của A. */
+async function caDinhRoiMan() {
+  let nha = null;
+  const s = { goi: [] };
+  s.goiHam = function (m, a) {
+    s.goi.push({ m: m, a: JSON.parse(JSON.stringify(a || {})) });
+    if (m === 'vagabond.meta_tru_the.xem') { const x = hs('Chưa lập', 1, 0, false); x.name = a.ten; return Promise.resolve(x); }
+    if (m === 'vagabond.meta_tru_the.gan_bien_lai') return new Promise(r => { nha = () => r({ ok: 1 }); });
+    return new Promise(() => {});
+  };
+  const a = appMoi(s);
+  a.chay('qmtUpTep = function () { return Promise.resolve("FILE-GIA-A"); };');
+  await a.mo('go(function () { return qmtHoSo("HS-META-GIA-A"); })');
+  await a.bam('#qmtTep');
+  const cac = a.tl.body.querySelectorAll('input');
+  let inp = null;
+  for (let i = 0; i < cac.length; i++) if (String(cac[i].type) === 'file') inp = cac[i];
+  inp.files = [{ name: 'a.pdf' }];
+  const cho = inp.onchange(); await nghi();
+  await a.mo('go(function () { return qmtHoSo("HS-META-GIA-B"); })');
+  a.tim('#qmtGc').value = 'Ghi chú của B';
+  nha(); await cho; await nghi(); await nghi();
+  const giu = a.chay('QMT_GC_GIU');
+  return { giu: giu, man_b: a.tim('#qmtGc') ? a.tim('#qmtGc').value : null };
+}
 (async () => {
   const kq = {};
-  for (const [ten, f] of [['ca_loat', caCaLoat], ['huy_ca_loat', caHuyCaLoat], ['gui', caGui], ['ke_toan', caKeToan], ['giu_ghi_chu', caGiuGhiChu], ['nhap', caNhap], ['doi_the', caDoiThe], ['roi_sau_bam', caRoiSauBam]]) {
+  for (const [ten, f] of [['ca_loat', caCaLoat], ['huy_ca_loat', caHuyCaLoat], ['gui', caGui], ['ke_toan', caKeToan], ['giu_ghi_chu', caGiuGhiChu], ['nhap', caNhap], ['doi_the', caDoiThe], ['roi_sau_bam', caRoiSauBam], ['dinh_roi_man', caDinhRoiMan]]) {
     try { kq[ten] = await f(); } catch (e) { kq[ten] = { loi: String(e && e.stack || e) }; }
   }
   process.stdout.write(JSON.stringify(kq));
