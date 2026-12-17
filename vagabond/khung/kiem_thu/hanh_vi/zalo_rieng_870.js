@@ -118,7 +118,7 @@ async function moToi(kq, vai) { TRA = { cua_toi: kq, lay_ma: { ma: '4821', link_
   await ca('chưa có đường bot: không có nút Mở Zalo, bước 1 nói tìm bot; Lấy mã mới gọi lại', async function () {
     var m = await moToi(cuaToi({ link_bot: '' }));
     dung('không nút Mở Zalo', !q(m.khung, '[data-zrmozalo]'));
-    dung('câu tìm bot', chu(m.khung).indexOf('tìm bot nhắc việc') >= 0);
+    dung('câu mở bot qua thành viên nhóm', chu(m.khung).indexOf('Quản lý thành viên') >= 0 && chu(m.khung).indexOf('nhắn tin') >= 0);
     bam(q(m.khung, '[data-zrmalai]')); await tick();
     bang('lấy mã lần hai', goiTen(m, 'lay_ma').length, 2);
   });
