@@ -29660,7 +29660,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '896';
+var APPVER = '897';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -93996,13 +93996,14 @@ async function scrHuDau() {
 
 /* ---------- Góc tĩnh: Lần chuỗi tịnh tâm, Gõ mõ tịnh khẩu (anh Việt 16/12/2026, PR 808) ----------
  * Toàn màn hình, vẽ canvas 2D trong js/tinh_tam_toan_man.js (nạp khi bấm), hình webp ở images/ban_dong_hanh/toan-man/.
- * Chuỗi có 3 kiểu (Dây dọc, Vòng tròn, Vắt tay) nhân viên tự đổi, mõ là bạn cá, cứ 5 tiếng mõ kèm 1 tiếng chuông.
+ * Tranh sáp xanh nâu (anh Việt duyệt 17/12). Chuỗi có 3 kiểu (Dây dọc, Vòng tròn, Vắt tay) và 4 nền (suối, thác, chùa, ao sen)
+ * nhân viên tự đổi, mõ là bạn cá, cứ 5 tiếng mõ kèm 1 tiếng chuông.
  * Đếm hạt, tiếng chỉ cho lượt đang mở: không lưu, không điểm, không cần đủ số. */
 var BDH_TINH = {
   chuoi: { ten: 'Lần chuỗi tịnh tâm', anh: 'cai-mo' },
   mo: { ten: 'Gõ mõ tịnh khẩu', anh: 'ca-nghi' }
 };
-function bdhAnhTinh(t) { return '/assets/vagabond/images/ban_dong_hanh/toan-man/' + t + '.webp'; }
+function bdhAnhTinh(t) { return '/assets/vagabond/images/ban_dong_hanh/toan-man/' + t + '.webp?v=' + APPVER; }
 function bdhGocTinh(kq) {
   if (!kq || !kq.ban_dong_hanh) return '';
   function o(k) {
@@ -94017,6 +94018,7 @@ function bdhGocTinh(kq) {
 function bdhTinhTam(loai) {
   if (!BDH_TINH[loai]) return;
   var conMan = vgbManNay(); /* nạp chậm mà nhân viên đã chuyển màn thì không mở lớp toàn màn hình che màn mới */
+  window.VGB_TT_PHIEN = APPVER; /* hình đổi mà tên tệp giữ nguyên: số phiên bản trong địa chỉ để máy không giữ hình cũ */
   inNapJs('/assets/vagabond/js/tinh_tam_toan_man.js?v=' + APPVER).then(function () {
     if (conMan() && window.VGB_TINH_TAM) window.VGB_TINH_TAM.mo(loai);
   }).catch(function () { if (conMan()) toast('Chưa mở được Góc tĩnh, kiểm tra mạng rồi bấm lại'); });

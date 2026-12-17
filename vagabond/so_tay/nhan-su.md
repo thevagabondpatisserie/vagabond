@@ -690,7 +690,7 @@ Từ khoá: pháp ngữ hôm nay, câu cho hôm nay, câu khác, ngạn ngữ, d
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Mọi nhân viên | Chấm công (/cham-cong) | [[Câu khác]], [[Thở 3 nhịp trước khi vào ca]], [[Xong]] |
+| Mọi nhân viên | Chấm công (/cham-cong) | [[Câu khác]], [[Thở 3 nhịp trước khi vào ca]], nút Xong |
 
 Đầu thẻ chấm công có lời chào theo buổi và tên, ví dụ "Chào buổi sáng, Ngọc". Ngay dưới nút tròn là thẻ Pháp ngữ hôm nay: một câu để suy ngẫm hoặc chữa lành về tay nghề, chánh niệm, sự tử tế, chọn trong 100 câu (Làng Mai, Kinh Pháp Cú, Lão Tử, Khổng Tử, phái Khắc kỷ, Montaigne, Tagore, Gibran, Saint-Exupéry, tục ngữ Việt Nam...), ghi rõ tác giả, tác phẩm. Dòng "Ý cho ca hôm nay" nói câu đó áp vào việc ở tiệm thế nào.
 
@@ -698,7 +698,7 @@ Lúc Ra ca, thẻ lấy bộ 100 câu riêng về nghỉ ngơi, buông việc, t
 
 **Các bước**
 1. Mở Chấm công. Mỗi lần mở là một câu khác; muốn đổi ngay thì bấm [[Câu khác]].
-2. Trước khi vào ca, có thể bấm [[Thở 3 nhịp trước khi vào ca]]: vòng tròn nở ra là hít vào 4 giây, thu lại là thở ra 6 giây, ba nhịp là 30 giây. Bấm [[Xong]] để đóng bất cứ lúc nào.
+2. Trước khi vào ca, có thể bấm [[Thở 3 nhịp trước khi vào ca]]: vòng tròn nở ra là hít vào 4 giây, thu lại là thở ra 6 giây, ba nhịp là 30 giây. Bấm nút Xong để đóng bất cứ lúc nào.
 3. Bấm [[Vào ca]] như bình thường.
 
 **Lưu ý**
@@ -752,7 +752,7 @@ Từ khoá: góc tĩnh, lần chuỗi, chuỗi hạt, tịnh tâm, gõ mõ, tị
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Mọi nhân viên | Chấm công (/cham-cong) | [[Lần chuỗi tịnh tâm]], [[Gõ mõ tịnh khẩu]], [[Dây dọc]], [[Vòng tròn]], [[Vắt tay]], nút Tiếng bật, [[Đóng]] |
+| Mọi nhân viên | Chấm công (/cham-cong) | [[Lần chuỗi tịnh tâm]], [[Gõ mõ tịnh khẩu]], [[Dây dọc]], [[Vòng tròn]], [[Vắt tay]], nút Đổi nền, nút Xong, nút Tiếng bật, [[Đóng]] |
 
 Dưới thẻ Pháp ngữ hôm nay có thẻ Góc tĩnh với hai ô. Bấm vào là mở toàn màn hình, có tiếng.
 
@@ -760,13 +760,15 @@ Dưới thẻ Pháp ngữ hôm nay có thẻ Góc tĩnh với hai ô. Bấm vào
 1. Mở Chấm công, bấm [[Lần chuỗi tịnh tâm]] hoặc [[Gõ mõ tịnh khẩu]].
 2. Lần chuỗi: đưa ngón tay xoay vòng chuỗi (kiểu Vòng tròn), hoặc vuốt xuống (kiểu Dây dọc, Vắt tay). Mỗi hạt một tiếng gỗ nhẹ, đủ 18 hạt thì gặp hạt cái cài hoa sen và một tiếng chuông.
 3. Đổi kiểu chuỗi bằng ba nút ở đáy màn: [[Dây dọc]], [[Vòng tròn]], [[Vắt tay]]. Điện thoại nhớ kiểu đã chọn cho lần sau.
-4. Gõ mõ: chạm bất cứ đâu trên màn, bạn cá gõ một tiếng. Cứ 5 tiếng mõ thì có thêm một tiếng chuông.
-5. Đang ở quầy thì bấm nút Tiếng bật để tắt tiếng. Bấm [[Đóng]] để quay lại Chấm công.
+4. Đổi nền bằng nút nút Đổi nền ở giữa hàng trên cùng: Dòng suối, Thác nước, Trong chùa, Ao sen hoặc Nền trơn. Chạm vào nền nào là đổi ngay, bấm nút Xong để đóng bảng. Điện thoại nhớ nền đã chọn.
+5. Gõ mõ: chạm bất cứ đâu trên màn, bạn cá gõ một tiếng. Cứ 5 tiếng mõ thì có thêm một tiếng chuông.
+6. Đang ở quầy thì bấm nút Tiếng bật để tắt tiếng. Bấm [[Đóng]] để quay lại Chấm công.
 
 **Lưu ý**
 - Số hạt, số tiếng chỉ đếm cho lượt đang mở: không lưu, không điểm, không cần đủ số.
 - Không nghe tiếng thì gạt điện thoại khỏi chế độ im lặng.
 - Không ảnh hưởng chấm công.
+- Logo tiệm nằm ở góc dưới bên trái, có sẵn trong ảnh chụp màn hình.
 
 ## Pâtisserie University: học 3 câu mỗi ca
 Từ khoá: pâtisserie university, patisserie university, học, đào tạo, training, câu hỏi, chuỗi ca, bộ dễ, bộ vừa, bộ khó, bánh ba tầng, chấm công
