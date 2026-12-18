@@ -59,6 +59,10 @@ def _hanh_vi():
 	la("Tìm trong danh mục: tìm trên máy chủ theo chữ gõ, ra cả mặt hàng ngoài 500 dòng đầu, chọn là gửi đúng mã", k.get("tim_danh_muc"),
 		{"dau": 50, "tu_khoa": ["", "whipping"], "dong": ["Kem Whipping giả"], "chon": "MH-GIA-550", "dong_sheet": True})
 	la("tìm bị lỗi mạng: báo bằng chữ", k.get("tim_loi"), True)
+	td = k.get("tim_dong_cu") or {}
+	la("đóng ô chọn trong lúc chờ: bộ hẹn cũ không gọi tìm", td.get("goi_them"), 0)
+	la("ô mới không đứng ở Đang tìm", td.get("dang_tim"), False)
+	la("ô mới có dòng", (td.get("so_dong") or 0) > 0, True)
 	la("hàng chip trạng thái có đếm trên danh sách báo giá; bấm Không xếp hạng chỉ hiện báo giá không xếp, bấm Xếp hạng trở lại", k.get("chip_loc"),
 		{"chips": ["Xếp hạng 2", "Còn hạn 2", "Không xếp hạng 1"], "khong": "con:0,con:0,khong:1|", "tat": "con:1,con:1,khong:1|none"})
 	la("mở app vượt ngưỡng: chỉ một dòng Vượt ngưỡng, không lặp", k.get("mo_mot_vuot"), 1)
