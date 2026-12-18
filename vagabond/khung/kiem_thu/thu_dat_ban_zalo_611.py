@@ -323,8 +323,15 @@ DB = D(name="DB-1", ten="Nguyễn Minh Anh", sdt="0909123456", co_so="TCV", ten_
 @ca("v611 đặt bàn thuần: khoảng ngày bốn chip, giờ hẹn, nhắc trong 3 giờ, quá giờ, số chờ")
 def _thuan_dat_ban():
 	h = dt.date(2026, 10, 25)
-	la("bốn khoảng", [db.khoang_ngay(k, h) for k in db.KHOANG], [(h, h), (dt.date(2026, 10, 26),) * 2,
-		(h, dt.date(2026, 10, 31)), (dt.date(2026, 10, 11), dt.date(2026, 10, 24))])
+	la("năm khoảng", [db.khoang_ngay(k, h) for k in db.KHOANG], [(h, h), (dt.date(2026, 10, 26),) * 2,
+		(h, dt.date(2026, 10, 31)), (h, dt.date(2026, 11, 23)), (dt.date(2026, 10, 11), dt.date(2026, 10, 24))])
+	# v901 30 ngày tới: đủ 30 ngày kể cả hôm nay, qua tháng 2 và qua năm.
+	la("30 ngày qua 28/02", db.khoang_ngay("30_ngay", dt.date(2027, 2, 15)), (dt.date(2027, 2, 15), dt.date(2027, 3, 16)))
+	la("30 ngày qua năm", db.khoang_ngay("30_ngay", "2026-12-18"), (dt.date(2026, 12, 18), dt.date(2027, 1, 16)))
+	# Chip trên màn và khoảng máy chủ nhận phải trùng nhau, cùng thứ tự.
+	js = open(os.path.join(os.path.dirname(db.__file__), "public", "js", "bep", "57-dat-ban.js"), encoding="utf-8").read()
+	khoi = js.split("var DB_KHOANG = [", 1)[1].split("];", 1)[0]
+	la("chip màn trùng KHOANG máy chủ", tuple(re.findall(r"k: '([^']+)'", khoi)), db.KHOANG)
 	la("ngày ngắn", db.ngay_ngan("2026-10-25"), "CN 25/10")
 	rows = [DB, D(DB, name="DB-2", gio="19:00"), D(DB, name="DB-3", gio="14:59"), D(DB, name="DB-4", trang_thai="Đã xác nhận", gio="16:00"),
 		D(DB, name="DB-5", gio="16:00")]

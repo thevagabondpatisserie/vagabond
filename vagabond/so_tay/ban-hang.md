@@ -968,7 +968,7 @@ Khách gửi yêu cầu ở trang Đặt bàn trên web, máy nhắn nhóm Zalo 
 
 **Các bước**
 1. Trang chủ, nhóm Bán hàng, ô Thông tin đặt bàn.
-2. Chọn [[Hôm nay]], [[Ngày mai]], [[7 ngày tới]] hoặc [[Đã qua]]; bấm ô trạng thái để lọc, hoặc gõ tên, số điện thoại.
+2. Chọn [[Hôm nay]], [[Ngày mai]], [[7 ngày tới]], [[30 ngày tới]] hoặc [[Đã qua]]; bấm ô trạng thái để lọc, hoặc gõ tên, số điện thoại.
 3. Đọc thẻ: số khách, dịp, bánh đặt sẵn, lời khách nhắn. Cần thì bấm [[Gọi]].
 4. Giữ được bàn: bấm [[Xác nhận]], gõ lời nhắn nếu muốn, bấm [[Xác nhận và gửi email]].
 5. Không giữ được: bấm [[Huỷ]], bấm một lý do có sẵn hoặc tự ghi, bấm [[Huỷ đặt bàn]].

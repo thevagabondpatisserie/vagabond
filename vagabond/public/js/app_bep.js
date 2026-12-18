@@ -29660,7 +29660,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '897';
+var APPVER = '901';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -71307,6 +71307,7 @@ var DB_KHOANG = [
   { k: 'hom_nay', ten: 'Hôm nay' },
   { k: 'ngay_mai', ten: 'Ngày mai' },
   { k: '7_ngay', ten: '7 ngày tới' },
+  { k: '30_ngay', ten: '30 ngày tới' },
   { k: 'da_qua', ten: 'Đã qua' },
 ];
 /* Bốn trạng thái của phiếu đặt bàn, giá trị là đúng chữ lưu trên phiếu. */
@@ -71644,6 +71645,7 @@ async function scrDatBan() {
   };
   var html = dsCongCu(cc);
   html += dbTheTomTat(tatCa, dbKhoang, homNay);
+  if (kq.cat) html += '<div style="font-size:13px;color:#b45309;margin:8px 16px">Chỉ hiện ' + tatCa.length + ' đặt bàn đầu của khoảng này. Chọn khoảng ngày ngắn hơn để xem đủ.</div>';
   html += '<div id="dbDs">' + dbVeDs(tatCa, homNay) + '</div>';
   html += '<div style="font-size:12px;color:#98a2b3;margin:10px 16px 18px;line-height:1.5">Đặt bàn khách gửi từ trang web. Xác nhận hoặc huỷ thì máy gửi email cho khách (nếu bật) và nhắn nhóm Zalo Bán hàng.</div>';
   if (!conMan()) return;
