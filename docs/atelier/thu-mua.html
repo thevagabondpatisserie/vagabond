@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vagabond Atelier · Thu mua</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f5ef;color:#302722;font:15px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif;--wine:#652439;--line:#e3ddd3;--green:#235a49}
+main,header{max-width:950px;margin:auto;padding:20px}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:10px}header{border-bottom:1px solid var(--line);padding-block:16px}header b{font:23px Georgia,serif;color:var(--wine)}small,.quiet{color:#706861;font-size:13px}button,input,select,textarea{font:inherit;color:inherit;border-radius:10px;border:1px solid #d6ccc1;background:white;padding:10px 12px;min-width:0;max-width:100%}button{cursor:pointer;font-weight:550;color:var(--wine)}button:hover{box-shadow:0 0 0 2px #aa8a7355}.primary{color:white;background:var(--wine);border-color:var(--wine)}.link{background:none;border:none;padding:9px 0}.tag{font-size:12px;border-radius:6px;background:#eae4d9;padding:5px 9px;white-space:nowrap}h1,h2,p{margin:0}h1{font:normal clamp(30px,5vw,42px)/1.2 Georgia,serif;letter-spacing:-.6px;margin:12px 0 18px}h2{font-size:17px;margin:18px 0 10px}.box,.tile{padding:18px;border-radius:16px;border:1px solid var(--line);background:#fff;margin-bottom:10px}.tile{width:100%;text-align:left;font-size:16px}.tile small{display:block;font-weight:400;margin-top:3px}.tile span:last-child{font-size:23px}.hero{background:var(--wine);color:#fff9ec;border:none;padding:22px;position:relative;overflow:hidden}.hero small{color:#f5d7be}.hero strong{display:block;font:32px Georgia,serif;margin:6px 0}.hero div{position:relative;max-width:85%}.hero svg{position:absolute;right:-10px;top:0;height:100%;opacity:.45}.fields{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:14px}label{font-size:13px;color:#695e55}input,select,textarea{display:block;width:100%;font-size:16px;margin-top:4px;color:#302722}nav{font-size:14px}details{border:1px solid var(--line);background:white;border-radius:14px;margin:9px 0;overflow:hidden}summary{cursor:pointer;list-style:none;padding:15px}summary::-webkit-details-marker{display:none}summary .row{align-items:baseline;flex-wrap:wrap}.price{font-variant-numeric:tabular-nums;font-weight:650}.best{border-color:#659784}.best b,.best .price{color:var(--green)}.more{padding:14px 16px;border-top:1px solid var(--line)}.more .row{margin-bottom:6px}.more button{width:100%;margin-top:8px}.grid{display:grid;grid-template-columns:1fr 1.3fr;gap:24px}textarea{height:210px;resize:vertical}dialog{border:1px solid var(--line);border-radius:20px;width:min(460px,94vw);padding:20px}dialog::backdrop{background:#23151977}form .row{margin-top:14px}footer{border-top:1px solid var(--line);margin-top:24px;padding:16px 0;color:#706861;font-size:13px}input:invalid{border-color:#b24c31}.hint{font-size:12px;color:#726457;margin-top:5px}.home{max-width:620px;margin:auto}.home .hero{margin-top:16px}button:focus-visible,summary:focus-visible{outline:3px solid #bd8c52;outline-offset:-3px}
+@media(max-width:740px){.grid{display:block}main{padding:8px 15px}header{padding:14px 15px}header b{font-size:20px}.hero{padding:16px}.hero strong{font-size:28px}h1{margin:6px 0 14px}summary{padding:13px}.box{margin-bottom:8px}.hero div{max-width:90%}.fields{grid-template-columns:minmax(0,2fr) minmax(86px,1fr)}}
+</style>
+<header><b>Vagabond <i>Atelier</i></b><span class="tag">Dữ liệu mẫu</span></header>
+<main id="app"></main><dialog id="modal"></dialog>
+<script>
+'use strict';
+const app=document.querySelector('#app'),modal=document.querySelector('#modal');
+const products=[
+ {name:'Kem sữa 35%',unit:'lít',q:150,quotes:[
+ ['Nguồn A',6,2,948000,0,'Đang mua'],['Nguồn B',12,2,1752000,150000,'Đã xác nhận'],['Nguồn C',6,10,852000,600000,'Đã xác nhận'],['Nguồn D',1,1,130000,null,'Giá web'],['Nguồn E',6,2,780000,0,'Hết hạn']]},
+ {name:'Bột mì T55',unit:'kg',q:50,quotes:[['Nguồn B',25,1,850000,0,'Đang mua'],['Nguồn F',10,3,320000,70000,'Đã xác nhận'],['Nguồn G',25,1,750000,null,'Giá web']]},
+ {name:'Dâu tây loại 1',unit:'kg',q:8,quotes:[['Nguồn H',.5,4,110000,30000,'Đang mua'],['Nguồn A',2,5,380000,0,'Đã xác nhận'],['Nguồn I',1,2,170000,0,'Hết hạn']]}];
+let idx=0,pinned=true;
+const money=n=>Math.round(n).toLocaleString('vi-VN')+' ₫';
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const mark='<svg viewBox="0 0 150 170" aria-hidden="true" fill="none" stroke="#f5d7be" stroke-width="1.2"><g transform="rotate(26 75 85)"><path d="M75 180V12M75 65Q48 49 50 27Q73 41 75 65M75 65Q102 49 100 27Q77 41 75 65M75 92Q42 75 44 51Q73 68 75 92M75 92Q108 75 106 51Q77 68 75 92M75 119Q42 102 44 78Q73 95 75 119M75 119Q108 102 106 78Q77 95 75 119M75 143Q42 126 44 102Q73 119 75 143M75 143Q108 126 106 102Q77 119 75 143M75 44Q62 22 75 0Q88 22 75 44"/></g></svg>';
+function tile(title,note,action){return '<button class="tile row" onclick="'+action+'"><span>'+title+'<small>'+note+'</small></span><span>›</span></button>'}
+function home(){
+ app.innerHTML='<div class="home"><h1>Trang chủ</h1><small>Minh họa tài khoản Thu mua</small><h2>Đã ghim</h2>'+(pinned?tile('Tìm nguồn & so giá','Vagabond Atelier · Thu mua','studio()'):'<p>Chưa ghim công cụ nào.</p>')+'<h2>Nghiệp vụ</h2>'+tile('Thu mua','Mua hàng · Nhà cung cấp','department()')+'<footer>Bản thử chỉ mô phỏng lối vào Atelier.</footer></div>'}
+function department(){app.innerHTML='<div class="home"><button class="link" onclick="home()">‹ Trang chủ</button><h1>Thu mua</h1><h2>Nhà cung cấp</h2>'+tile('Tìm nguồn & so giá','Vagabond Atelier','studio()')+'<div class="box quiet">Danh mục nhà cung cấp · Bảng giá mua<br>Các màn ERP khác nằm ngoài bản thử.</div></div>'}
+function studio(){
+ app.innerHTML='<nav><button class="link" onclick="home()">‹ Trang chủ</button><button class="link" onclick="department()">Thu mua</button><button class="link" onclick="pinned=!pinned;studio()">'+(pinned?'★ Bỏ ghim':'☆ Ghim ra ngoài')+'</button></nav><h1>Tìm nguồn & so giá</h1><div class="grid"><section><div class="fields"><label>Nguyên liệu<select id="product" onchange="idx=+this.value;studio()">'+products.map((p,i)=>'<option value="'+i+'" '+(idx===i?'selected':'')+'>'+p.name+'</option>').join('')+'</select></label><label>Cần ('+products[idx].unit+')<input type="number" min="0.01" max="100000" step="0.01" id="qty" value="'+products[idx].q+'" oninput="render()"></label></div><div id="result"></div><button style="width:100%" onclick="addQuote()">＋ Thêm báo giá</button><p class="hint">Cùng tiêu chuẩn hàng, giá và phí đã gồm VAT. Mỗi nguồn giao một lần.</p></section><section><div class="row"><h2>Nguồn cung</h2><small id="count"></small></div><input type="search" aria-label="Tìm nhà cung cấp" placeholder="Tìm trong danh sách mẫu" id="search" oninput="render()"><div id="list"></div></section></div><footer>Chỉ mô phỏng trong phiên này. Tải lại để đặt lại dữ liệu. Chưa tìm trên Internet, gửi thư hay ghi vào ERP.</footer>';render()}
+function calc(p,q){
+ return p.quotes.map(([name,pack,min,price,ship,status],i)=>{
+ const n=Math.max(min,Math.ceil(Math.round(q*100)/Math.round(pack*100)));
+ const amount=Math.round(pack*n*100)/100;
+ const valid=ship!==null&&!['Giá web','Hết hạn'].includes(status);
+ return {name,pack,min,price,ship,status,i,n,amount,total:valid?n*price+ship:null}
+ }).sort((a,b)=>(a.total??Infinity)-(b.total??Infinity))}
+function render(){
+ const p=products[idx],q=document.getElementById('qty'),result=document.getElementById('result'),list=document.getElementById('list'),count=document.getElementById('count');
+ if(!q.value||!q.validity.valid){result.innerHTML='<p role="alert">Nhập từ 0,01 đến 100.000, tối đa hai số lẻ.</p>';list.innerHTML='';count.textContent='';return}
+ p.q=+q.value;const all=calc(p,p.q),best=all[0],diff=all.find(r=>r.i===0).total-best.total;
+ result.innerHTML='<div class="hero box" aria-live="polite">'+mark+'<div><small>THẤP NHẤT KHI GIAO TỚI KHO</small><strong>'+money(best.total)+'</strong>'+esc(best.name)+' · '+best.amount+' '+p.unit+'<br><small>'+(diff?'Giảm '+money(diff)+' so với nguồn đang mua':'Nguồn đang mua có chi phí thấp nhất')+'</small></div></div>';
+ const filter=document.getElementById('search').value.trim().toLocaleLowerCase('vi');
+ const rows=all.filter(r=>r.name.toLocaleLowerCase('vi').includes(filter));
+ count.textContent=rows.length+' / '+all.length+' nguồn';
+ list.innerHTML=rows.map(r=>{
+ const ok=r.total!==null;
+ return '<details class="'+(r===best?'best':'')+'"><summary><div class="row"><b>'+esc(r.name)+' ⌄</b><span class="price">'+(ok?money(r.total):'Chưa xếp hạng')+'</span></div><small>'+r.status+' · '+money(r.price/r.pack)+'/'+p.unit+(ok?' · Mua '+r.amount+' '+p.unit:'')+'</small></summary><div class="more"><p>'+money(r.price)+' / gói '+r.pack+' '+p.unit+' · Tối thiểu '+r.min+' gói</p>'+(ok?'<p>'+r.n+' gói + phí giao '+money(r.ship)+'</p><p>Dư '+(Math.round((r.amount-p.q)*100)/100)+' '+p.unit+' · '+money(r.total/r.amount)+'/'+p.unit+' sau giao</p>':'<p>'+(r.ship===null?'Cần xác minh giá và phí giao.':'Cần xin báo giá mới.')+'</p>')+'<button onclick="draft('+r.i+')">Soạn thư hỏi giá</button></div></details>'}).join('')||'<p>Không có nguồn phù hợp trong mẫu.</p>'}
+function draft(i){
+ const p=products[idx];modal.innerHTML='<h2>Thư hỏi giá · Bản nháp</h2><textarea aria-label="Nội dung thư"></textarea><p class="quiet">Bản thử không gửi thư.</p><button class="primary" onclick="modal.close()">Đóng</button>';
+ modal.querySelector('textarea').value='Chào '+p.quotes[i][0]+',\n\nVagabond cần mua '+p.q+' '+p.unit+' '+p.name+', giao tại TP.HCM. Nhờ anh chị báo giá gồm VAT, quy cách, số lượng tối thiểu, phí giao, hạn dùng, thời gian giao và hiệu lực báo giá.\n\nCảm ơn anh chị.';modal.showModal()}
+function addQuote(){
+ modal.innerHTML='<form><h2>Thêm báo giá đã xác nhận</h2><p>'+products[idx].name+' · Giá đã gồm VAT</p><label>Nhà cung cấp<input name="supplier" required maxlength="36" pattern=".*\\S.*"></label>'+[['pack','Mỗi gói ('+products[idx].unit+')',0.01,100000],['min','Số gói tối thiểu',1,10000],['price','Giá mỗi gói (đ)',1,100000000],['ship','Phí giao (đ)',0,100000000]].map(([k,t,m,max])=>'<label>'+t+'<input name="'+k+'" type="number" required min="'+m+'" max="'+max+'" step="'+(m||1)+'"></label>').join('')+'<div class="row"><button type="button" onclick="modal.close()">Hủy</button><button class="primary">So sánh</button></div></form>';
+ modal.querySelector('form').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));products[idx].quotes.push([d.supplier.trim(),+d.pack,+d.min,+d.price,+d.ship,'Nhập thử']);modal.close();studio()};modal.showModal()}
+if(location.hash==='#home')home();else studio()
+</script></html>
