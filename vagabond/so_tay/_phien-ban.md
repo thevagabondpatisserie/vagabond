@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v904
+- Nhận tin việc qua Zalo riêng
+Mới: Nối Zalo nhận tin việc không cần chép mã: nhắn bot một chữ, bấm link bot gửi lại. | Nhận tin việc qua Zalo riêng
+
 ## v903
 - Kế toán xem hoàn cọc khách tới đâu
 - Hoàn cọc khách đã chuyển vào TK cá nhân Giám đốc

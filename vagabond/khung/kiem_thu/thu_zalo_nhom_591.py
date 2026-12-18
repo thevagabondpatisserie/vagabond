@@ -103,7 +103,7 @@ def _cap(chat_id, loai="GROUP"):
 @ca("v591 Zalo: nhóm nhắc bot qua webhook thì xếp đúng một tin trả lời, nhắc lại ngay thì không")
 def _webhook():
 	ds, xep = _goi_nhan([], _cap("zgr-50abae45f4271d794436"), "2026-10-12 18:56:30")
-	la("xếp một việc trả lời đúng nhóm", xep, [("vagabond.kenh_zalo.chao_nhom", {"queue": "short", "chat_id": "zgr-50abae45f4271d794436"})])
+	la("xếp một việc trả lời đúng nhóm", xep, [("vagabond.kenh_zalo.chao_nhom", {"queue": "short", "chat_id": "zgr-50abae45f4271d794436", "bot": "1"})])
 	la("ghi mốc đã trả lời", ds[0].get("chao"), "2026-10-12 18:56")
 	ds2, xep2 = _goi_nhan(ds, _cap("zgr-50abae45f4271d794436"), "2026-10-12 19:05:00")
 	la("nhắc lại sau 9 phút không trả lời nữa", xep2, [])

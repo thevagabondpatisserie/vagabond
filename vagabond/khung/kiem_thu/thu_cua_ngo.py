@@ -653,7 +653,7 @@ CUA_NGO = {
 	"hoan_coc.py": ["cac_ngan_hang", "chi_tiet", "do_tien_ra", "ghi_so", "huy", "mo_form", "tao"],
 	"thong_bao.py": ["dang_ky", "khoa_cong_khai", "tinh_hinh", "thu_gui"],
 	# v870: nhân viên nối Zalo riêng nhận tin việc; quản lý xem ai đã nối (kiểm quyền trong hàm).
-	"zalo_rieng.py": ["cua_toi", "danh_sach", "gui_thu", "lay_ma", "luu", "luu_link", "ngung", "nhac_chua_noi"],
+	"zalo_rieng.py": ["cua_toi", "danh_sach", "gui_thu", "lay_ma", "luu", "luu_link", "ngung", "nhac_chua_noi", "noi_bang_link", "xem_link"],
 	# Tang doi soat SePay dung chung, them 24/08/2026. Ba cua ngo nay phuc vu
 	# MOI man co doi soat, nen thieu mot ten la mot man mat nut.
 	"doi_soat_sepay.py": ["tu_dong", "ung_vien", "khop_tay"],
