@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v906
+- Không đổi thao tác: sửa màn Hồ sơ thanh toán và các màn nhiều dấu tích bị treo, trình duyệt báo Trang không phản hồi từ bản v898 (giao diện mới canh giữa dấu tích từng cái một). Nhân viên tải lại app là xong.
+
 ## v903
 - Kế toán xem hoàn cọc khách tới đâu
 - Hoàn cọc khách đã chuyển vào TK cá nhân Giám đốc
