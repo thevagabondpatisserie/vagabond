@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v902
+- Xác nhận, huỷ đặt bàn khách gửi từ web
+
 ## v901
 - Gói quyền tự xếp khi mời nhân viên theo bộ phận
 
