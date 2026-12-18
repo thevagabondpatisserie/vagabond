@@ -287,4 +287,151 @@ def _hoi_it():
 		dung("loại app lạ bị chặn", isinstance(_loi(at.xem_truoc, cau="", loai="dat_hang"), frappe.ValidationError))
 
 
+@ca("v899 bench: tìm nhà cung cấp sỉ trên mạng (lời gọi AI giả): bấm hai lần không xếp hai việc, bỏ bán lẻ, Thu mua nhận thành báo giá nháp đúng giá và đơn vị, bấm lại không lập thêm, email gắn nhà cung cấp, người khác bị chặn")
+def _tim_tren_mang():
+	import json as _j
+	from unittest import mock
+
+	from vagabond import atelier as at
+	from vagabond import lib
+
+	h = frappe.generate_hash(length=6)
+	ma = _mon(h)
+	ten_mon = frappe.db.get_value("Item", ma, "item_name")
+	sq_that = frappe.db.count("Supplier Quotation")
+	tm = _nguoi("kiem-899-tm@example.invalid", ["Purchase User"])
+	tm2 = _nguoi("kiem-899-tm2@example.invalid", ["Purchase User"])
+	xep = []
+	gia_lap = mock.patch.object(lib, "key", lambda doc, f: "khoa-gia-899")
+	gia_xep = mock.patch.object(frappe, "enqueue", lambda *a, **k: xep.append(k))
+	with _La(tm), gia_lap, gia_xep:
+		x = at.xem_truoc(cau="So giá %s cho 48 kg" % ten_mon)
+		app = at.luu(cau_hinh=frappe.as_json(x["cau_hinh"]))["name"]
+		n0 = at.tim_nguon(app)
+		la("bấm Tìm: đang tìm, xếp một việc nền đúng app, đúng người", (n0["trang_thai"], len(xep), xep[0]["name"], xep[0]["nguoi"]),
+			("dang_tim", 1, app, tm))
+		at.tim_nguon(app)
+		la("bấm lần nữa khi đang tìm: không xếp thêm", len(xep), 1)
+	luc = xep[0]["luc"]
+	hoi = []
+
+	def ai_gia(ten, ch):
+		hoi.append((ten, ch.get("tim_ben")))
+		return "```json\n" + _j.dumps({"ben": [
+			{"ten": "Nhập khẩu giả %s" % h, "loai": "nhap_khau", "website": "https://nk-%s.example.vn" % h, "email": "sales@nk-%s.example.vn" % h,
+				"gia": 2150000, "don_vi_gia": "thùng 10 kg", "nguon_url": "https://nk-%s.example.vn/bo" % h},
+			{"ten": "Phân phối giả %s" % h, "loai": "phan_phoi", "nguon_url": "https://pp-%s.example.vn/bo" % h},
+			{"ten": "Shop lẻ giả %s" % h, "loai": "ban_le", "nguon_url": "https://shopee.vn/x"}]}, ensure_ascii=False) + "\n```"
+
+	la("việc nền cũ (lần bấm khác) bỏ qua", at.chay_tim_nguon(app, tm, luc="2000-01-01 00:00:00", goi_ai=ai_gia), "bo-qua")
+	la("việc nền chạy xong", at.chay_tim_nguon(app, tm, luc=luc, goi_ai=ai_gia), "xong")
+	la("AI chỉ nhận tên mặt hàng và tiêu chí", hoi[-1], (ten_mon, None))
+	with _La(tm):
+		ng = at.nguon(app)
+		la("bỏ bán lẻ, còn hai bên chờ duyệt", ([d["ten"] for d in ng["dong"]], ng["dem"]),
+			(["Nhập khẩu giả %s" % h, "Phân phối giả %s" % h], {"cho": 2, "nhan": 0, "bo": 0}))
+		dung("ghi chú đã bỏ kết quả bán lẻ", "bán lẻ" in ng["loi"])
+		la("đơn vị chọn được là của mặt hàng", [u["uom"] for u in ng["uom"]], ["Gram", "Kg", "Thùng"])
+		dong_a = ng["dong"][0]
+		ncc = _ncc("W" + h)
+		dung("đơn vị không thuộc mặt hàng bị chặn", isinstance(_loi(at.nhan_nguon, app, dong_a["k"], ncc, "Lít"), frappe.ValidationError))
+		at.nhan_nguon(app, dong_a["k"], ncc, "Thùng")
+		at.nhan_nguon(app, dong_a["k"], ncc, "Thùng")
+		ng = at.nguon(app)
+		bg = ng["dong"][0]["bao_gia"]
+		la("bấm Nhận hai lần: một báo giá", frappe.db.count("Supplier Quotation", {"supplier": ncc}), 1)
+		sq = frappe.get_doc("Supplier Quotation", bg)
+		it = sq.items[0]
+		la("báo giá NHÁP đúng nhà cung cấp, mặt hàng, đơn vị, hệ số, giá", (sq.docstatus, sq.supplier, it.item_code, it.uom, it.conversion_factor, it.rate),
+			(0, ncc, ma, "Thùng", 10000.0, 2150000.0))
+		dung("báo giá ghi nguồn và chưa phải báo giá chính thức", "nk-%s.example.vn/bo" % h in (sq.terms or "") and "Chưa phải báo giá" in (sq.terms or ""))
+		la("không ghi sổ", frappe.db.count("GL Entry", {"voucher_no": bg}), 0)
+		m = at.mo(app)
+		dung("app so giá có thêm dòng giá tham khảo này", bg in [d["bao_gia"] for d in (m["ket_qua"]["dong"] + m["ket_qua"]["loai"])])
+		dung("dòng đã nhận không bỏ qua được", isinstance(_loi(at.bo_nguon, app, dong_a["k"]), frappe.ValidationError))
+		at.bo_nguon(app, ng["dong"][1]["k"])
+		la("bỏ qua dòng còn lại", at.nguon(app)["dem"], {"cho": 0, "nhan": 1, "bo": 1})
+		dung("chưa nhận thì không soạn email", isinstance(_loi(at.soan_email, app, ng["dong"][1]["k"]), frappe.ValidationError))
+		ban = at.soan_email(app, dong_a["k"])
+		la("bản nháp gửi tới email trên trang", ban["toi"], "sales@nk-%s.example.vn" % h)
+		dung("bản nháp không lộ giá", "2150000" not in ban["noi_dung"] and "2.150.000" not in ban["noi_dung"])
+		dung("email sai dạng bị chặn", isinstance(_loi(at.gui_email, app, dong_a["k"], "sai", ban["tieu_de"], ban["noi_dung"]), frappe.ValidationError))
+		r = at.gui_email(app, dong_a["k"], ban["toi"], ban["tieu_de"], ban["noi_dung"])
+		la("đã xếp gửi", r.get("da_xep"), 1)
+		cm = frappe.get_all("Communication", filters={"reference_doctype": "Supplier", "reference_name": ncc}, fields=["name", "recipients", "subject"])
+		la("thư gắn vào nhà cung cấp, đúng người nhận", [(c.recipients, c.subject) for c in cm], [(ban["toi"], ban["tieu_de"])])
+		la("gửi lại trong 24 giờ: hỏi trước, chưa gửi", at.gui_email(app, dong_a["k"], ban["toi"], ban["tieu_de"], ban["noi_dung"]).get("hoi_gui_lai"), 1)
+		la("vẫn một thư", frappe.db.count("Communication", {"reference_doctype": "Supplier", "reference_name": ncc}), 1)
+
+		# Sửa bằng lời đổi tiêu chí tìm: lưu xong máy tự tìm lại (xếp việc mới).
+		y = at.xem_truoc(cau="Chỉ tìm nhà nhập khẩu", name=app, cau_hinh=frappe.as_json(at.mo(app)["cau_hinh"]))
+		la("đọc câu sửa cách tìm", y["cau_hinh"].get("tim_ben"), ["nhap_khau"])
+		so = len(xep)
+		with gia_lap, gia_xep:
+			at.luu(cau_hinh=frappe.as_json(y["cau_hinh"]), name=app)
+		la("đổi tiêu chí: tự xếp tìm lại", len(xep), so + 1)
+
+		# Codex #862: lưu tiêu chí mới trong lúc lượt trước còn chạy: thay lượt, lượt cũ trả về bị bỏ qua.
+		luc_cu = xep[-1]["luc"]
+		ch2 = dict(at.mo(app)["cau_hinh"], tim_khu_vuc="ha_noi")
+
+	def ai_loi(ten, ch):
+		# Thu mua lưu tiêu chí mới đúng lúc AI của lượt cũ đang chạy, rồi lượt cũ lỗi.
+		with _La(tm), gia_lap, gia_xep:
+			at.luu(cau_hinh=frappe.as_json(ch2), name=app)
+		raise RuntimeError("AI giả lỗi")
+
+	la("lượt cũ lỗi sau khi lượt mới đã xếp: bỏ qua, không ghi lỗi đè lượt mới",
+		(at.chay_tim_nguon(app, tm, luc=luc_cu, goi_ai=ai_loi), len(xep) - so,
+			frappe.db.get_value("Vagabond Atelier App", app, "nguon_tim_trang_thai")),
+		("bo-qua", 2, "dang_tim"))
+	la("lượt theo tiêu chí cũ trả về: bỏ qua", at.chay_tim_nguon(app, tm, luc=luc_cu, goi_ai=ai_gia), "bo-qua")
+
+	def ai_them(ten, ch):
+		hoi.append((ten, ch.get("tim_khu_vuc")))
+		return _j.dumps({"ben": [{"ten": "Nhập khẩu thêm giả %s" % h, "loai": "nhap_khau", "gia": 1990000, "don_vi_gia": "thùng 10 kg",
+			"nguon_url": "https://nkt-%s.example.vn/bo" % h}]}, ensure_ascii=False)
+
+	la("lượt thay chạy xong theo tiêu chí mới", (at.chay_tim_nguon(app, tm, luc=xep[-1]["luc"], goi_ai=ai_them), hoi[-1][1]), ("xong", "ha_noi"))
+	with _La(tm):
+		# Hết lượt tìm nên lưu tiêu chí mới không xếp được lượt thay: lượt đang chạy không được ghi "xong".
+		ch3 = dict(at.mo(app)["cau_hinh"], tim_khu_vuc="da_nang")
+		with gia_lap, gia_xep:
+			at.tim_nguon(app)
+		luc3 = xep[-1]["luc"]
+		so3 = len(xep)
+
+	def ai_doi(ten, ch):
+		# Thu mua lưu tiêu chí mới (một yêu cầu riêng) đúng lúc AI đang chạy, khi đã hết lượt tìm.
+		with _La(tm), gia_lap, gia_xep, mock.patch.object(at, "_dem_viec_hom_nay", lambda n, v: 99):
+			at.luu(cau_hinh=frappe.as_json(ch3), name=app)
+		return ai_them(ten, ch)
+
+	la("tiêu chí đổi giữa lúc tìm mà chưa xếp lại được: báo lỗi, không ghi kết quả cũ",
+		(at.chay_tim_nguon(app, tm, luc=luc3, goi_ai=ai_doi), len(xep) - so3,
+			"đã đổi" in (frappe.db.get_value("Vagabond Atelier App", app, "nguon_tim_loi") or "")),
+		("loi", 0, True))
+	with _La(tm):
+		ng = at.nguon(app)
+		cho = [d for d in ng["dong"] if d["trang_thai"] == "cho"]
+		la("còn một dòng chờ duyệt của mặt hàng hiện tại", [d["ten"] for d in cho], ["Nhập khẩu thêm giả %s" % h])
+		# Codex #862: đổi mặt hàng (bơ -> mặt hàng khác cùng đơn vị) thì dòng của bơ không lập được báo giá cho mặt hàng mới.
+		ma2 = _mon(h + "b")
+		sq_truoc = frappe.db.count("Supplier Quotation")
+		ch4 = dict(at.mo(app)["cau_hinh"], mat_hang=ma2, mat_hang_ten=frappe.db.get_value("Item", ma2, "item_name"))
+		with gia_lap, gia_xep, mock.patch.object(at, "_dem_viec_hom_nay", lambda n, v: 99):
+			at.luu(cau_hinh=frappe.as_json(ch4), name=app)
+		ng2 = at.nguon(app)
+		la("đổi mặt hàng: không còn dòng nào của mặt hàng cũ trên màn", (ng2["dong"], ng2["dem"]), ([], {"cho": 0, "nhan": 0, "bo": 0}))
+		ncc2 = _ncc("X" + h)
+		dung("Nhận dòng của mặt hàng cũ: chặn", isinstance(_loi(at.nhan_nguon, app, cho[0]["k"], ncc2, "Thùng"), frappe.ValidationError))
+		dung("xin báo giá dòng của mặt hàng cũ: chặn", isinstance(_loi(at.soan_email, app, dong_a["k"]), frappe.ValidationError))
+		la("không lập báo giá sai mặt hàng", frappe.db.count("Supplier Quotation"), sq_truoc)
+	with _La(tm2):
+		dung("người khác xem danh sách: chặn", isinstance(_loi(at.nguon, app), frappe.PermissionError))
+		dung("người khác nhận: chặn", isinstance(_loi(at.nhan_nguon, app, dong_a["k"], ncc), frappe.PermissionError))
+		dung("người khác gửi email: chặn", isinstance(_loi(at.gui_email, app, dong_a["k"], "a@example.invalid", "t", "x" * 30), frappe.PermissionError))
+	la("báo giá thật giữ nguyên", frappe.db.count("Supplier Quotation", {"supplier": ["!=", ncc]}), sq_that)
+
+
 nen.cai_dat_rieng_cho_tep(__name__, "Buying Settings", "Vagabond Atelier Cai Dat")

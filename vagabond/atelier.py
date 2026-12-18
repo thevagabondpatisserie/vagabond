@@ -173,7 +173,7 @@ def _goi_app(doc, ch=None):
 	ch = ch or _cau_hinh(doc)
 	return {"name": doc.name, "ten": doc.ten, "loai": doc.loai, "phan_he": doc.phan_he, "mat_hang": doc.mat_hang,
 		"canh_bao_chu": doc.canh_bao_chu or "", "canh_bao_luc": str(doc.canh_bao_luc or ""),
-		"cau_hinh": ch, "mo_ta": ac.mo_ta(ch)}
+		"cau_hinh": ch, "mo_ta": ac.mo_ta(ch), "nguon": _goi_nguon(doc, ch) if not doc.is_new() else None}
 
 
 # ------------------------------------------------------------------ đọc câu, xem trước
@@ -284,6 +284,12 @@ def _doi_khoa_moc(a, b):
 	return any(a.get(k) != b.get(k) for k in _KHOA_MOC)
 
 
+def _doi_tim(a, b):
+	"""v899: tiêu chí tìm trên mạng đổi (loại bên bán, khu vực, mặt hàng). Cấu hình cũ chưa có khoá
+	thì so theo mặc định, nên lưu lại không đổi gì không tính là đổi."""
+	return ac.tieu_chi_tim(a) != ac.tieu_chi_tim(b) or a.get("mat_hang") != b.get("mat_hang")
+
+
 # ------------------------------------------------------------------ lưu, mở, tắt
 
 
@@ -341,6 +347,19 @@ def luu(cau_hinh=None, cau_goc=None, name=None):
 	doc.flags.vgb_atelier = True
 	doc.save(ignore_permissions=True) if not doc.is_new() else doc.insert(ignore_permissions=True)
 	_ghi_nk("Lưu", app=doc.name, ket_qua=("Sửa" if name else "Tạo mới") + (" (đổi cấu hình)" if doi and name else ""))
+	# v899: sửa bằng lời đổi tiêu chí tìm trên mạng ("chỉ tìm nhà nhập khẩu") hay đổi mặt hàng thì máy tìm
+	# lại luôn, nếu app đã từng tìm. Hết lượt hay thiếu khoá AI thì giữ kết quả cũ, không chặn việc lưu.
+	if goc and goc.get("mat_hang") != sach.get("mat_hang") and _ds_nguon(doc):
+		# Codex #862: đổi mặt hàng thì dòng còn chờ duyệt của mặt hàng cũ bỏ ngay, kể cả khi chưa tìm lại được.
+		ds = _tw().bo_cho_khac_mat_hang(_ds_nguon(doc), sach.get("mat_hang"))
+		_ghi_nguon(doc.name, ds)
+		doc.nguon_web = json.dumps(ds, ensure_ascii=False)
+	if goc and (doc.get("nguon_tim_luc") or _ds_nguon(doc)) and _doi_tim(goc, sach):
+		try:
+			# Codex #862: lượt cũ đang chạy theo tiêu chí cũ thì thay bằng lượt mới (lượt cũ tự bỏ qua).
+			_bat_dau_tim(doc, sach, thay=True)
+		except frappe.ValidationError:
+			frappe.clear_messages()
 	return _goi_app(doc, sach)
 
 
@@ -496,3 +515,366 @@ def _luu_trang_thai(doc, dau, chu, luc):
 		update_modified=False)
 	doc.canh_bao_dau, doc.canh_bao_chu, doc.canh_bao_luc = dau, chu, luc
 
+
+
+# ------------------------------------------------------------------ v899: tìm nhà cung cấp sỉ trên mạng
+#
+# Anh Việt 18/12/2026 chọn "Máy tự tìm, Thu mua duyệt": máy tìm nhà nhập khẩu, nhà phân phối
+# sỉ trên mạng cho mặt hàng của app; mỗi dòng chờ Thu mua bấm Nhận mới thành nhà cung cấp và
+# Báo giá nhà cung cấp NHÁP (giá tham khảo có nguồn). Email xin báo giá máy chỉ soạn, Thu mua
+# bấm Gửi mới đi. Ra ngoài chỉ có tên mặt hàng, loại bên bán, khu vực. Phần thuần:
+# atelier_tim_web.py.
+
+VIEC_TIM_WEB = "Tìm trên mạng"
+VIEC_NHAN = "Nhận nguồn"
+VIEC_BO = "Bỏ nguồn"
+VIEC_EMAIL = "Gửi email"
+TT_TIM_DANG = "dang_tim"
+TT_TIM_XONG = "xong"
+TT_TIM_LOI = "loi"
+TOI_DA_EMAIL_NGAY = 20
+GIO_GUI_LAI = 24
+
+
+def _tw():
+	from vagabond import atelier_tim_web as tw
+	return tw
+
+
+def _ds_nguon(doc):
+	try:
+		ds = json.loads(doc.get("nguon_web") or "[]")
+	except ValueError:
+		ds = []
+	return [d for d in ds if isinstance(d, dict)] if isinstance(ds, list) else []
+
+
+def _ghi_nguon(name, ds=None, **o):
+	v = dict(o)
+	if ds is not None:
+		v["nguon_web"] = json.dumps(ds, ensure_ascii=False)
+	frappe.db.set_value(DT_APP, name, v, update_modified=False)
+
+
+def _dem_viec_hom_nay(nguoi, viec):
+	return frappe.db.count(DT_NK, {"nguoi": nguoi, "viec": viec, "creation": [">=", nowdate() + " 00:00:00"]})
+
+
+def _tim_ket(doc):
+	"""Đang tìm mà quá PHUT_KET phút: việc nền đã chết (máy chủ khởi động lại...), cho tìm lại."""
+	if doc.get("nguon_tim_trang_thai") != TT_TIM_DANG or not doc.get("nguon_tim_luc"):
+		return False
+	from frappe.utils import get_datetime
+	return (now_datetime() - get_datetime(doc.nguon_tim_luc)).total_seconds() > _tw().PHUT_KET * 60
+
+
+def _uom_mon(ma):
+	"""Đơn vị của mặt hàng (đơn vị kho và đơn vị quy đổi đã khai) để Thu mua chọn khi nhận giá."""
+	kho = frappe.db.get_value("Item", ma, "stock_uom")
+	ra = [{"uom": kho, "he_so": 1.0}] if kho else []
+	for r in frappe.get_all("UOM Conversion Detail", filters={"parent": ma, "parenttype": "Item"},
+			fields=["uom", "conversion_factor"], order_by="idx asc", limit_page_length=0):
+		if r.uom and r.uom != kho and float(r.conversion_factor or 0) > 0:
+			ra.append({"uom": r.uom, "he_so": float(r.conversion_factor)})
+	return ra
+
+
+def _ncc_trung_ten(ten):
+	"""Nhà cung cấp sẵn có cùng tên (không phân biệt hoa thường). Chỉ để gợi ý nối, không tự nối."""
+	ten = (ten or "").strip()
+	if not ten:
+		return None
+	r = frappe.db.sql("select name, supplier_name from `tabSupplier` where lower(supplier_name)=lower(%s) and disabled=0 limit 1",
+		ten, as_dict=True)
+	return {"ma": r[0].name, "ten": r[0].supplier_name} if r else None
+
+
+def _goi_nguon(doc, ch=None):
+	tw = _tw()
+	ch = ch or _cau_hinh(doc)
+	ds = tw.cua_mat_hang(_ds_nguon(doc), doc.mat_hang)
+	tt = doc.get("nguon_tim_trang_thai") or ""
+	loi = doc.get("nguon_tim_loi") or ""
+	if _tim_ket(doc):
+		tt, loi = TT_TIM_LOI, "Lần tìm trước chưa xong mà đã dừng. Bấm Tìm lại."
+	dong = []
+	for d in ds:
+		x = {k: d.get(k) for k in ("k", "ten", "loai", "website", "email", "dien_thoai", "dia_chi", "gia", "don_vi_gia",
+			"thuong_hieu", "nguon_url", "ghi_chu", "trang_thai", "ncc", "ncc_ten", "bao_gia", "email_luc", "email_toi")}
+		x["loai_chu"] = tw.LOAI_BEN.get(d.get("loai") or "", "")
+		if (d.get("trang_thai") or "cho") == "cho":
+			x["trung"] = _ncc_trung_ten(d.get("ten"))
+		dong.append(x)
+	nguoi = frappe.session.user
+	return {"trang_thai": tt, "luc": str(doc.get("nguon_tim_luc") or ""), "loi": loi, "tieu_chi": tw.mo_ta_tieu_chi(ch),
+		"dong": dong, "dem": tw.dem(ds), "uom": _uom_mon(doc.mat_hang) if doc.mat_hang else [],
+		"luot_con": max(0, tw.TOI_DA_TIM_NGAY - _dem_viec_hom_nay(nguoi, VIEC_TIM_WEB))}
+
+
+def _bat_dau_tim(doc, ch, thay=False):
+	"""Đặt trạng thái đang tìm và xếp việc nền. Gọi khi đã khoá dòng app. thay=True (tiêu chí vừa đổi):
+	đang có lượt chạy thì vẫn xếp lượt mới, đổi dấu nguon_tim_luc nên lượt cũ trả về sẽ bị bỏ qua."""
+	tw = _tw()
+	nguoi = frappe.session.user
+	if doc.get("nguon_tim_trang_thai") == TT_TIM_DANG and not _tim_ket(doc) and not thay:
+		return False
+	if _dem_viec_hom_nay(nguoi, VIEC_TIM_WEB) >= tw.TOI_DA_TIM_NGAY:
+		frappe.throw("Hôm nay bạn đã tìm trên mạng đủ %d lần. Mai tìm tiếp." % tw.TOI_DA_TIM_NGAY, title="Hết lượt tìm")
+	from vagabond.lib import cfg, key
+	if not key(cfg(), "tro_ly_khoa"):
+		frappe.throw("Chưa có khoá AI trong Cài đặt (ô khoá Trợ lý) nên chưa tìm trên mạng được. Báo quản trị hệ thống.")
+	luc = now_datetime()
+	_ghi_nguon(doc.name, nguon_tim_trang_thai=TT_TIM_DANG, nguon_tim_luc=luc, nguon_tim_loi="")
+	doc.nguon_tim_trang_thai, doc.nguon_tim_luc, doc.nguon_tim_loi = TT_TIM_DANG, luc, ""
+	_ghi_nk(VIEC_TIM_WEB, app=doc.name, ket_qua=tw.mo_ta_tieu_chi(ch))
+	frappe.enqueue("vagabond.atelier.chay_tim_nguon", queue="long", timeout=600, enqueue_after_commit=True,
+		name=doc.name, nguoi=nguoi, luc=str(luc))
+	return True
+
+
+@frappe.whitelist(methods=["POST"])
+def tim_nguon(name=None):
+	"""Bấm Tìm trên mạng: xếp việc nền tìm nhà cung cấp sỉ. "Đã xếp" chưa phải "đã xong": màn hỏi
+	lại bằng nguon() tới khi trạng thái là xong hoặc lỗi. Bấm hai lần khi đang tìm thì không xếp thêm."""
+	_chan_neu_tat()
+	doc = _app_cua_toi(name, khoa=True)
+	if doc.trang_thai != TT_DUNG:
+		frappe.throw("App này đã tắt.")
+	ch, loi = ac.kiem_cau_hinh(_cau_hinh(doc))
+	if loi:
+		frappe.throw("Cấu hình app không còn hợp lệ: " + " ".join(loi))
+	_khoa_nguoi(frappe.session.user)
+	_bat_dau_tim(doc, ch)
+	return _goi_nguon(doc, ch)
+
+
+@frappe.whitelist()
+def nguon(name=None):
+	"""Danh sách nhà cung cấp tìm trên mạng của app và trạng thái lần tìm."""
+	_chan_neu_tat()
+	doc = _app_cua_toi(name)
+	return _goi_nguon(doc)
+
+
+def _goi_ai_tim(ten_mat_hang, ch):
+	"""Gọi AI có công cụ tìm web. Trả chữ trả lời cuối. Lỗi thì RuntimeError câu báo."""
+	tw = _tw()
+	try:
+		import requests
+	except ImportError:
+		raise RuntimeError("Máy chủ thiếu thư viện gọi AI.")
+	from vagabond import mo_hinh_ai, tro_ly_loi
+	from vagabond.lib import cfg, key
+	c = cfg()
+	khoa = key(c, "tro_ly_khoa")
+	if not khoa:
+		raise RuntimeError("Chưa có khoá AI trong Cài đặt (ô khoá Trợ lý).")
+	mo_hinh = mo_hinh_ai.chon_mo_hinh(c.get("tro_ly_mo_hinh"))
+	truoc = None
+	for _vong in range(tw.VONG_TOI_DA):
+		r, mo_hinh = mo_hinh_ai.goi(requests, khoa, mo_hinh, lambda m: tw.than(m, ten_mat_hang, ch, truoc),
+			tw.CHO_GIAY, viec="atelier_tim_web")
+		if r.status_code >= 400:
+			try:
+				than = r.json()
+			except Exception:
+				than = getattr(r, "text", "")[:2000]
+			raise RuntimeError(tro_ly_loi.loi_mo_hinh(r.status_code, than, mo_hinh))
+		j = r.json() or {}
+		if j.get("stop_reason") == "pause_turn":
+			truoc = (truoc or []) + list(j.get("content") or [])
+			continue
+		return tw.chu_tra_loi(j)
+	raise RuntimeError("Tìm quá lâu chưa xong. Bấm Tìm lại.")
+
+
+def chay_tim_nguon(name, nguoi, luc=None, goi_ai=None):
+	"""Việc nền: tìm, đọc, gộp với danh sách cũ, ghi lại. goi_ai để ca bench thay lời gọi mạng.
+
+	Kiểm lại mọi điều kiện ở đây (công tắc, chủ app, quyền phân hệ thật của chủ app): giữa lúc
+	xếp và lúc chạy có thể đã đổi."""
+	tw = _tw()
+	try:
+		doc = frappe.get_doc(DT_APP, name)
+		if luc and str(doc.nguon_tim_luc or "") != str(luc):
+			return "bo-qua"
+		if cai_dat()["tat"] or doc.trang_thai != TT_DUNG or doc.owner != nguoi or not duoc_phan_he(doc.phan_he, nguoi):
+			raise RuntimeError("App đã tắt hoặc bạn không còn quyền Thu mua.")
+		ch, loi = ac.kiem_cau_hinh(_cau_hinh(doc))
+		if loi:
+			raise RuntimeError("Cấu hình app không còn hợp lệ.")
+		ten = frappe.db.get_value("Item", ch["mat_hang"], "item_name") or ch.get("mat_hang_ten") or ch["mat_hang"]
+		chu = (goi_ai or _goi_ai_tim)(ten, ch)
+		ds, bo = tw.doc_ket_qua(chu, ch)
+		if ds is None:
+			raise RuntimeError("Máy chưa đọc được kết quả tìm. Bấm Tìm lại.")
+		ds = tw.gan_mat_hang(ds, ch["mat_hang"])
+		frappe.db.sql("select name from `tab%s` where name=%%s for update" % DT_APP, name)
+		doc.reload()
+		if luc and str(doc.nguon_tim_luc or "") != str(luc):
+			return "bo-qua"
+		# Codex #862: tiêu chí hay mặt hàng đổi trong lúc AI chạy mà chưa xếp được lượt thay (hết lượt,
+		# thiếu khoá): không ghi kết quả theo tiêu chí cũ dưới nhãn tiêu chí mới.
+		ch_nay, _l = ac.kiem_cau_hinh(_cau_hinh(doc))
+		if _doi_tim(ch, ch_nay):
+			raise RuntimeError("Tiêu chí tìm đã đổi trong lúc máy đang tìm. Bấm Tìm lại.")
+		moi = tw.gop(_ds_nguon(doc), ds)
+		ghi = ""
+		if not ds:
+			ghi = "Chưa thấy bên bán sỉ nào đúng tiêu chí. Thử bỏ bớt điều kiện, ví dụ: tìm toàn quốc."
+		elif bo:
+			ghi = "Đã bỏ %d kết quả là bán lẻ, sàn thương mại điện tử hoặc thiếu trang nguồn." % bo
+		_ghi_nguon(name, moi, nguon_tim_trang_thai=TT_TIM_XONG, nguon_tim_loi=ghi)
+		frappe.db.commit()
+		return "xong"
+	except Exception as e:
+		frappe.db.rollback()
+		# Codex #862: lượt cũ (đã có lượt mới thay) lỗi thì không ghi lỗi đè lên trạng thái của lượt mới.
+		if luc and str(frappe.db.get_value(DT_APP, name, "nguon_tim_luc") or "") != str(luc):
+			return "bo-qua"
+		frappe.log_error(title="atelier: tim tren mang %s" % name, message=frappe.get_traceback())
+		cau = str(e) if isinstance(e, (RuntimeError, frappe.ValidationError)) else "Tìm trên mạng chưa được. Bấm Tìm lại."
+		try:
+			_ghi_nguon(name, nguon_tim_trang_thai=TT_TIM_LOI, nguon_tim_loi=cau[:300])
+			frappe.db.commit()
+		except Exception:
+			pass
+		return "loi"
+
+
+def _dong_cua_toi(name, k, khoa=True):
+	doc = _app_cua_toi(name, khoa=khoa)
+	if doc.trang_thai != TT_DUNG:
+		frappe.throw("App này đã tắt.")
+	ds = _ds_nguon(doc)
+	d = _tw().tim_dong(ds, k)
+	if not d:
+		frappe.throw("Không còn dòng này trong danh sách tìm trên mạng. Bấm làm mới.")
+	if d.get("mh") != doc.mat_hang:
+		# Codex #862: dòng tìm cho mặt hàng trước khi đổi; không lập báo giá, không xin báo giá cho mặt hàng mới.
+		frappe.throw("Dòng này tìm cho mặt hàng trước khi app đổi mặt hàng. Bấm Tìm lại cho mặt hàng mới.")
+	return doc, ds, d
+
+
+@frappe.whitelist(methods=["POST"])
+def nhan_nguon(name=None, k=None, ncc=None, uom=None):
+	"""Thu mua nhận một dòng tìm trên mạng: nối với nhà cung cấp (vừa tạo ở màn Tạo nhà cung cấp, hoặc
+	sẵn có), và nếu dòng có giá công khai và Thu mua chọn đơn vị thì lập Báo giá nhà cung cấp NHÁP
+	(giá tham khảo, ghi nguồn). Không gửi, không ghi sổ. Bấm hai lần không lập hai báo giá."""
+	_chan_neu_tat()
+	doc, ds, d = _dong_cua_toi(name, k)
+	if d.get("trang_thai") == "nhan":
+		return _goi_nguon(doc)
+	if not ncc or not frappe.db.exists("Supplier", ncc):
+		frappe.throw("Chưa có nhà cung cấp để nối. Lập hồ sơ nhà cung cấp trước.")
+	if frappe.db.get_value("Supplier", ncc, "disabled"):
+		frappe.throw("Nhà cung cấp này đang ngừng dùng.")
+	ch = _cau_hinh(doc)
+	bao_gia = None
+	if uom:
+		if not d.get("gia"):
+			frappe.throw("Dòng này không có giá công khai để lập báo giá.")
+		hs = {u["uom"]: u["he_so"] for u in _uom_mon(doc.mat_hang)}
+		if uom not in hs:
+			frappe.throw("Đơn vị %s không thuộc mặt hàng này. Chọn lại đơn vị." % uom)
+		bao_gia = _lap_bao_gia_tham_khao(ncc, doc.mat_hang, uom, hs[uom], d)
+	d.update({"trang_thai": "nhan", "ncc": ncc, "ncc_ten": frappe.db.get_value("Supplier", ncc, "supplier_name") or ncc,
+		"bao_gia": bao_gia or "", "luc_nhan": str(now_datetime())})
+	_ghi_nguon(doc.name, ds)
+	doc.nguon_web = json.dumps(ds, ensure_ascii=False)
+	_ghi_nk(VIEC_NHAN, app=doc.name, ket_qua="%s -> %s%s" % (d.get("ten"), ncc, (", báo giá nháp " + bao_gia) if bao_gia else ""))
+	return _goi_nguon(doc, ch)
+
+
+def _cong_ty():
+	return frappe.defaults.get_user_default("Company") or frappe.db.get_single_value("Global Defaults", "default_company")
+
+
+def _lap_bao_gia_tham_khao(ncc, mat_hang, uom, he_so, d):
+	"""Báo giá nhà cung cấp NHÁP một dòng, 1 đơn vị, đúng giá công khai. Nháp là giá tham khảo
+	(#825 comment 7769857733); không gửi, không ghi sổ."""
+	tw = _tw()
+	sq = frappe.get_doc({
+		"doctype": "Supplier Quotation",
+		"supplier": ncc,
+		"company": _cong_ty(),
+		"transaction_date": nowdate(),
+		"items": [{"item_code": mat_hang, "qty": 1, "uom": uom, "conversion_factor": he_so, "rate": d["gia"]}],
+		"terms": tw.ghi_nguon_bao_gia(d, nowdate()),
+	})
+	sq.insert(ignore_permissions=True)
+	return sq.name
+
+
+@frappe.whitelist(methods=["POST"])
+def bo_nguon(name=None, k=None, khoi_phuc=0):
+	"""Bỏ qua một dòng (hoặc khôi phục về chờ duyệt). Dòng đã nhận thì không đổi ở đây."""
+	_chan_neu_tat()
+	doc, ds, d = _dong_cua_toi(name, k)
+	if d.get("trang_thai") == "nhan":
+		frappe.throw("Dòng này đã nhận làm nhà cung cấp, không bỏ qua được nữa.")
+	d["trang_thai"] = "cho" if frappe.utils.cint(khoi_phuc) else "bo"
+	_ghi_nguon(doc.name, ds)
+	doc.nguon_web = json.dumps(ds, ensure_ascii=False)
+	_ghi_nk(VIEC_BO, app=doc.name, ket_qua=("Khôi phục " if d["trang_thai"] == "cho" else "Bỏ qua ") + (d.get("ten") or ""))
+	return _goi_nguon(doc)
+
+
+def _email_ncc(ncc):
+	e = frappe.db.get_value("Supplier", ncc, "email_id") if frappe.get_meta("Supplier").has_field("email_id") else None
+	return e or ""
+
+
+@frappe.whitelist()
+def soan_email(name=None, k=None):
+	"""Bản nháp email xin báo giá cho một dòng đã nhận. Chỉ soạn, không gửi."""
+	_chan_neu_tat()
+	doc, _ds, d = _dong_cua_toi(name, k, khoa=False)
+	if d.get("trang_thai") != "nhan" or not d.get("ncc"):
+		frappe.throw("Nhận dòng này làm nhà cung cấp trước rồi mới soạn email.")
+	u = frappe.db.get_value("User", frappe.session.user, ["full_name", "email"], as_dict=True) or {}
+	cty = frappe.db.get_value("Company", _cong_ty(), "company_name") or _cong_ty() or ""
+	ban = _tw().soan_email(d, _cau_hinh(doc), cty, u.get("full_name") or "", u.get("email") or "")
+	if not ban["toi"]:
+		ban["toi"] = _email_ncc(d["ncc"])
+	ban["da_gui"] = d.get("email_luc") or ""
+	return ban
+
+
+@frappe.whitelist(methods=["POST"])
+def gui_email(name=None, k=None, toi=None, tieu_de=None, noi_dung=None, gui_lai=0):
+	"""Thu mua bấm Gửi: gửi email xin báo giá (bản sao cho chính người gửi), ghi vào dòng thời gian
+	của nhà cung cấp. Email đi qua hàng đợi thư: trả "đã xếp gửi", không phải "đã tới"."""
+	_chan_neu_tat()
+	tw = _tw()
+	doc, ds, d = _dong_cua_toi(name, k)
+	if d.get("trang_thai") != "nhan" or not d.get("ncc"):
+		frappe.throw("Nhận dòng này làm nhà cung cấp trước rồi mới gửi email.")
+	nguoi = frappe.session.user
+	ds_toi, loi = tw.kiem_email(toi, tieu_de, noi_dung)
+	if loi:
+		frappe.throw(" ".join(loi))
+	if d.get("email_luc") and not frappe.utils.cint(gui_lai):
+		from frappe.utils import get_datetime
+		if (now_datetime() - get_datetime(d["email_luc"])).total_seconds() < GIO_GUI_LAI * 3600:
+			return {"hoi_gui_lai": 1, "da_gui": d["email_luc"]}
+	_khoa_nguoi(nguoi)
+	if _dem_viec_hom_nay(nguoi, VIEC_EMAIL) >= TOI_DA_EMAIL_NGAY:
+		frappe.throw("Hôm nay bạn đã gửi đủ %d email xin báo giá từ Atelier. Mai gửi tiếp." % TOI_DA_EMAIL_NGAY)
+	cc = frappe.db.get_value("User", nguoi, "email") or ""
+	_gui_thu(d["ncc"], ds_toi, str(tieu_de).strip()[:140], tw.html_email(noi_dung), cc if tw.email_dung(cc) else "")
+	d.update({"email_luc": str(now_datetime()), "email_toi": ", ".join(ds_toi)})
+	_ghi_nguon(doc.name, ds)
+	doc.nguon_web = json.dumps(ds, ensure_ascii=False)
+	_ghi_nk(VIEC_EMAIL, app=doc.name, ket_qua="%s: %s" % (d.get("ncc"), ", ".join(ds_toi)))
+	return dict(_goi_nguon(doc), da_xep=1)
+
+
+def _gui_thu(ncc, toi, tieu_de, html, cc):
+	"""Một nguồn gửi thư của Atelier: Communication gắn vào nhà cung cấp, gửi qua hàng đợi thư."""
+	try:
+		from frappe.core.doctype.communication.email import _make as lam
+	except ImportError:
+		from frappe.core.doctype.communication.email import make as lam
+	return lam(doctype="Supplier", name=ncc, content=html, subject=tieu_de, recipients=", ".join(toi), cc=cc or None,
+		sent_or_received="Sent", communication_medium="Email", send_email=True)

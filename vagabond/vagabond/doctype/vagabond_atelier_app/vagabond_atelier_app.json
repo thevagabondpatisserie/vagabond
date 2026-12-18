@@ -13,7 +13,12 @@
   "cau_goc",
   "canh_bao_chu",
   "canh_bao_luc",
-  "canh_bao_dau"
+  "canh_bao_dau",
+  "sec_nguon_web",
+  "nguon_tim_trang_thai",
+  "nguon_tim_luc",
+  "nguon_tim_loi",
+  "nguon_web"
  ],
  "fields": [
   {
@@ -83,10 +88,40 @@
    "label": "Dấu dữ liệu lần báo",
    "read_only": 1,
    "hidden": 1
+  },
+  {
+   "fieldname": "sec_nguon_web",
+   "fieldtype": "Section Break",
+   "label": "Tìm trên mạng"
+  },
+  {
+   "fieldname": "nguon_tim_trang_thai",
+   "fieldtype": "Data",
+   "label": "Trạng thái tìm trên mạng",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguon_tim_luc",
+   "fieldtype": "Datetime",
+   "label": "Lần tìm gần nhất",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguon_tim_loi",
+   "fieldtype": "Small Text",
+   "label": "Ghi chú lần tìm",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguon_web",
+   "fieldtype": "Long Text",
+   "label": "Nhà cung cấp tìm trên mạng",
+   "read_only": 1,
+   "description": "Danh sách máy tìm trên mạng, mỗi dòng chờ Thu mua duyệt. Chỉ sửa qua app."
   }
  ],
  "links": [],
- "modified": "2026-12-17 15:00:00.000000",
+ "modified": "2026-12-18 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Atelier App",

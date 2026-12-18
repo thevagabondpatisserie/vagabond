@@ -1160,7 +1160,9 @@ function atlCss() {
     '.atlmic.on{background:#d92d20;color:#fff;animation:atlNghe 1.2s ease-in-out infinite}' +
     '@keyframes atlNghe{0%,100%{box-shadow:0 0 0 0 rgba(217,45,32,.35)}50%{box-shadow:0 0 0 8px rgba(217,45,32,0)}}' +
     '.atlnghe{font-size:13px;color:#b42318;margin-top:6px;min-height:18px}' +
-    '.atlbo{font-size:14px;color:#475467;min-height:44px;display:flex;align-items:center;cursor:pointer}';
+    '.atlbo{font-size:14px;color:#475467;min-height:44px;display:flex;align-items:center;cursor:pointer}' +
+    '.atllks{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:2px}' +
+    '.atllk{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;color:#0f766e;text-decoration:none;overflow-wrap:anywhere}';
   document.head.appendChild(s);
 }
 
@@ -1331,6 +1333,237 @@ function atlLoc(nut) {
 
 function atlVeCfg(mt) {
   return '<dl class="atlcfg">' + (mt || []).map(function (x) { return '<dt>' + h(x[0]) + '</dt><dd>' + h(x[1]) + '</dd>'; }).join('') + '</dl>';
+}
+
+/* v899: nhà cung cấp sỉ tìm trên mạng. Máy tìm, Thu mua duyệt từng dòng (anh Việt chọn 18/12/2026).
+   Ra ngoài chỉ có tên mặt hàng và khu vực; giá trên mạng chỉ thành báo giá tham khảo khi bấm Nhận;
+   email xin báo giá máy chỉ soạn, Thu mua bấm Gửi mới đi. */
+var ATL_NG = { luot: 0, hen: null };
+function atlGio(s) { s = String(s || ''); return s.length >= 16 ? s.slice(11, 16) + ' ' + dmy(s).slice(0, 5) : dmy(s); }
+function atlMien(u) { var m = /^https?:\/\/(?:www\.)?([^\/:?#]+)/i.exec(String(u || '')); return m ? m[1] : ''; }
+function atlLk(href, chu, moi) {
+  return '<a class="atllk" href="' + h(href) + '"' + (moi ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + h(chu) + '</a>';
+}
+
+function atlNguonDong(d) {
+  var tt = d.trang_thai || 'cho';
+  var chip = tt === 'nhan' ? '<span class="atlchip xanh">Đã nhận</span>' : tt === 'bo' ? '<span class="atlchip xam">Bỏ qua</span>' :
+    '<span class="atlchip vang">Chờ duyệt</span>';
+  var gia = d.gia ? money(d.gia) + ' đ' : '';
+  var r = '<div class="atldong" data-atlntt="' + tt + '"><div class="atld1"><span>' + chip + h(d.ten || '') + '</span>' +
+    (gia ? '<b>' + gia + '</b>' : '') + '</div>';
+  var phu = [d.loai_chu, d.thuong_hieu, d.gia ? 'giá công khai mỗi ' + (d.don_vi_gia || '') : 'trang chưa công bố giá'];
+  r += '<div class="atld2">' + h(phu.filter(Boolean).join(' · ')) + '</div>';
+  if (d.dia_chi) r += '<div class="atld2">' + h(d.dia_chi) + '</div>';
+  if (d.ghi_chu) r += '<div class="atld2">' + h(d.ghi_chu) + '</div>';
+  var lk = [];
+  if (d.dien_thoai) lk.push(atlLk('tel:' + String(d.dien_thoai).replace(/[^\d+]/g, ''), d.dien_thoai));
+  if (d.email) lk.push(atlLk('mailto:' + d.email, d.email));
+  if (d.website) lk.push(atlLk(d.website, atlMien(d.website), 1));
+  if (d.nguon_url) lk.push(atlLk(d.nguon_url, 'Nguồn: ' + atlMien(d.nguon_url), 1));
+  if (lk.length) r += '<div class="atllks">' + lk.join('') + '</div>';
+  if (tt === 'nhan') {
+    var da = ['Nhà cung cấp: ' + (d.ncc_ten || d.ncc || '')];
+    if (d.bao_gia) da.push('báo giá tham khảo ' + d.bao_gia);
+    if (d.email_luc) da.push('đã gửi email xin báo giá ' + atlGio(d.email_luc));
+    r += '<div class="atltd" style="margin:8px 0 0">' + h(da.join(', ') + '.') + '</div>' +
+      '<div class="atlhang"><button type="button" class="atlnut atlnut-nho" data-atlemail="' + h(d.k) + '">' +
+      (d.email_luc ? 'Soạn email lần nữa' : 'Soạn email xin báo giá') + '</button></div>';
+  } else if (tt === 'bo') {
+    r += '<div class="atlhang"><button type="button" class="atlnut atlnut-vien atlnut-nho" data-atlkp="' + h(d.k) + '">Khôi phục</button></div>';
+  } else {
+    r += '<div class="atlhang"><button type="button" class="atlnut atlnut-vien atlnut-nho" data-atlbq="' + h(d.k) + '">Bỏ qua</button>' +
+      '<button type="button" class="atlnut atlnut-nho" data-atlnhan="' + h(d.k) + '">' + (d.trung ? 'Nối với nhà cung cấp sẵn có' : 'Nhận làm nhà cung cấp') + '</button></div>';
+  }
+  return r + '</div>';
+}
+
+function atlVeNguon(ng) {
+  if (!ng) return '';
+  var ds = ng.dong || [], dem = ng.dem || {}, dang = ng.trang_thai === 'dang_tim';
+  var r = '<div class="atlnhan">Nhà cung cấp sỉ trên mạng</div><div class="atlthe">' +
+    '<div class="atltom" style="margin-top:0">Tìm: ' + h(ng.tieu_chi || '') + '.</div>';
+  if (dang) r += '<div class="atltd" id="atlDangTim">Đang tìm trên mạng, thường mất 1 tới 2 phút. Rời màn này cũng được, quay lại sẽ thấy kết quả.</div>';
+  else if (ng.loi) r += '<div class="atlhoi">' + h(ng.loi) + '</div>';
+  if (ds.length) {
+    var chip = function (k, ten, n) {
+      return '<div class="chip' + (k === 'tat' ? ' on' : '') + '" data-atlnloc="' + k + '" role="button" tabindex="0" data-phim="1">' + ten +
+        ' <span style="font-weight:700">' + n + '</span></div>';
+    };
+    r += '<div class="chips" style="margin-top:10px">' + chip('tat', 'Tất cả', ds.length) + chip('cho', 'Chờ duyệt', dem.cho || 0) +
+      chip('nhan', 'Đã nhận', dem.nhan || 0) + (dem.bo ? chip('bo', 'Bỏ qua', dem.bo) : '') + '</div>';
+    r += ds.map(atlNguonDong).join('');
+  } else if (!dang) {
+    r += '<div class="atlmo" style="padding:8px 0">Chưa tìm lần nào. Bấm Tìm trên mạng: máy tìm nhà nhập khẩu, nhà phân phối sỉ ' +
+      'đang bán mặt hàng này, kèm trang nguồn để bạn kiểm.</div>';
+  }
+  r += '<div class="atlhang"><button type="button" class="atlnut" id="atlTimWeb"' + (dang ? ' disabled' : '') + '>' +
+    (dang ? 'Đang tìm...' : ds.length ? 'Tìm lại' : 'Tìm trên mạng') + '</button></div>' +
+    '<div class="atld2" style="margin-top:8px">Máy chỉ gửi tên mặt hàng và khu vực ra ngoài để tìm. Giá trên mạng chưa phải báo giá: ' +
+    'bấm Nhận thì mới thành nhà cung cấp và báo giá tham khảo. Muốn đổi cách tìm, gõ ở ô Mô tả điều muốn sửa, ví dụ: chỉ tìm nhà nhập khẩu. ' +
+    'Còn ' + (ng.luot_con == null ? 0 : ng.luot_con) + ' lần tìm hôm nay.</div></div>';
+  return r;
+}
+
+function atlNLoc(nut) {
+  var k = nut.getAttribute('data-atlnloc'), b = document.getElementById('atlNguonVo') || document;
+  Array.prototype.forEach.call(b.querySelectorAll('[data-atlnloc]'), function (c) { c.classList.toggle('on', c === nut); });
+  Array.prototype.forEach.call(b.querySelectorAll('[data-atlntt]'), function (d) {
+    d.style.display = k === 'tat' || d.getAttribute('data-atlntt') === k ? '' : 'none';
+  });
+}
+
+/* Vẽ lại riêng phần tìm trên mạng (không đụng ô Mô tả điều muốn sửa đang gõ dở). Đang tìm thì hỏi lại
+   máy chủ mỗi 5 giây, tối đa 4 phút; màn đã đổi hay lượt mới thì thôi. */
+function atlDatNguon(ng, name) {
+  ATL.ng = ng;
+  var vo = document.getElementById('atlNguonVo');
+  if (vo) vo.innerHTML = atlVeNguon(ng);
+  if (ATL_NG.hen) { clearTimeout(ATL_NG.hen); ATL_NG.hen = null; }
+  if (ng && ng.trang_thai === 'dang_tim') atlHoiNguon(name, ++ATL_NG.luot, 0);
+}
+function atlHoiNguon(name, luot, lan) {
+  if (lan >= 48) return;
+  ATL_NG.hen = setTimeout(async function () {
+    if (luot !== ATL_NG.luot || !document.getElementById('atlNguonVo')) return;
+    var ng;
+    try { ng = await api('vagabond.atelier.nguon', { name: name }); } catch (e) { return atlHoiNguon(name, luot, lan + 1); }
+    if (luot !== ATL_NG.luot || !document.getElementById('atlNguonVo')) return;
+    if (ng.trang_thai === 'dang_tim') return atlHoiNguon(name, luot, lan + 1);
+    atlDatNguon(ng, name);
+    toast(ng.trang_thai === 'loi' ? 'Tìm trên mạng chưa được.' : 'Đã tìm xong: ' + (ng.dong || []).length + ' bên bán sỉ.', 3000);
+  }, 5000);
+}
+
+function atlNguonCua(k) { return ((ATL.ng && ATL.ng.dong) || []).filter(function (d) { return d.k === k; })[0]; }
+
+/* Giá trên trang tính cho đơn vị nào trong hệ thống. Thu mua chọn; không chọn được thì chỉ lưu nhà cung cấp. */
+function atlChonDonVi(d, uom) {
+  return new Promise(function (xong) {
+    var ov = document.createElement('div'); ov.className = 'sh';
+    var box = document.createElement('div'); box.className = 'shb';
+    box.innerHTML = '<div class="shh"><b style="flex:1">Giá ' + money(d.gia) + ' đ tính cho đơn vị nào?</b>' +
+      '<div class="x" role="button" tabindex="0" aria-label="Đóng" data-phim="1">&times;</div></div>' +
+      '<div class="atlmo">Trên trang ghi: ' + h(d.don_vi_gia || 'không ghi') + '. Chọn đúng đơn vị đó trong hệ thống để máy lập báo giá tham khảo (nháp).</div>' +
+      '<div class="shl" role="listbox" aria-label="Đơn vị">' + (uom || []).map(function (u, i) {
+        return '<div class="shi" role="option" tabindex="0" data-phim="1" data-i="' + i + '"><span style="flex:1">1 ' + h(u.uom) +
+          (u.he_so !== 1 ? '<div style="color:#5a6070;font-size:13px;margin-top:2px">bằng ' + money(u.he_so) + ' ' + h(uom[0].uom) + '</div>' : '') + '</span></div>';
+      }).join('') + '<div class="shi" role="option" tabindex="0" data-phim="1" data-i="-1"><span style="flex:1">Không lập báo giá, chỉ lưu nhà cung cấp</span></div></div>';
+    ov.appendChild(box); document.body.appendChild(ov);
+    function dong(v) { ov.remove(); xong(v); }
+    ov.onclick = function (e) { if (e.target === ov) dong(null); };
+    box.querySelector('.x').onclick = function () { dong(null); };
+    box.querySelector('.shl').onclick = function (e) {
+      var r = e.target.closest('.shi'); if (!r) return;
+      var i = +r.getAttribute('data-i');
+      dong(i < 0 ? '' : (uom[i] || {}).uom || '');
+    };
+  });
+}
+
+async function atlNhanNguon(name, d, ncc) {
+  var uom = '';
+  if (d.gia && (ATL.ng.uom || []).length) {
+    uom = await atlChonDonVi(d, ATL.ng.uom);
+    if (uom === null) return false;
+  }
+  busy(1);
+  var ng;
+  try { ng = await api('vagabond.atelier.nhan_nguon', { name: name, k: d.k, ncc: ncc, uom: uom }); }
+  catch (e) { busy(0); baoTin(errMsg(e), 'Chưa nhận được'); return false; }
+  busy(0);
+  ATL.ng = ng;
+  toast(uom ? 'Đã nhận và lập báo giá tham khảo (nháp).' : 'Đã nhận làm nhà cung cấp.', 3000);
+  return true;
+}
+
+async function atlBamNhan(name, k) {
+  var d = atlNguonCua(k); if (!d) return;
+  if (d.trung) {
+    if (!await confirmSheet('Nối với ' + d.trung.ten + '?', 'Đã có nhà cung cấp cùng tên trong hệ thống. Dòng này sẽ nối vào hồ sơ đó, không lập hồ sơ mới.', 'Nối')) return;
+    if (await atlNhanNguon(name, d, d.trung.ma)) atlDatNguon(ATL.ng, name);
+    return;
+  }
+  /* Mở màn Tạo nhà cung cấp sẵn có, điền sẵn từ trang nguồn; Thu mua xem lại, chọn nhóm, bấm Lưu. */
+  nccF = nccOMoi();
+  nccF.ten = d.ten || ''; nccF.email = d.email || ''; nccF.dien_thoai = d.dien_thoai || ''; nccF.dia_chi = d.dia_chi || '';
+  nccXongThi = async function (ma) {
+    if (ma) await atlNhanNguon(name, d, ma);
+    back();
+  };
+  go(scrNccTao);
+}
+
+function atlSoanEmail(name, ban, d) {
+  var ov = document.createElement('div'); ov.className = 'sh';
+  var box = document.createElement('div'); box.className = 'shb';
+  box.innerHTML = '<div class="shh"><b style="flex:1">Email xin báo giá</b><div class="x" role="button" tabindex="0" aria-label="Đóng" data-phim="1">&times;</div></div>' +
+    '<div style="padding:12px 16px;overflow:auto">' +
+    (ban.da_gui ? '<div class="atlhoi" style="margin-top:0">Đã gửi email cho bên này lúc ' + h(atlGio(ban.da_gui)) + '.</div>' : '') +
+    '<div class="atld2">Gửi tới</div><input class="nt" id="atlEmToi" type="email" value="' + h(ban.toi || '') + '" placeholder="email nhà cung cấp" ' +
+    'style="height:46px;padding:0 12px;width:100%;box-sizing:border-box;margin:4px 0 10px">' +
+    '<div class="atld2">Tiêu đề</div><input class="nt" id="atlEmTd" value="' + h(ban.tieu_de || '') + '" ' +
+    'style="height:46px;padding:0 12px;width:100%;box-sizing:border-box;margin:4px 0 10px">' +
+    '<div class="atld2" style="margin-bottom:4px">Nội dung (sửa thoải mái trước khi gửi)</div>' +
+    atlO('atlEmNd', 'Nội dung email', '', ban.noi_dung || '') +
+    '<div class="atld2">Máy chỉ soạn. Bấm Gửi thì email mới đi, bản sao về email của bạn, thư lưu ở hồ sơ nhà cung cấp.</div>' +
+    '<div class="atlhang"><button type="button" class="atlnut atlnut-vien" id="atlEmHuy">Huỷ</button>' +
+    '<button type="button" class="atlnut" id="atlEmGui">Gửi</button></div></div>';
+  ov.appendChild(box); document.body.appendChild(ov);
+  var nd = box.querySelector('#atlEmNd');
+  nd.setAttribute('maxlength', '5000'); nd.style.minHeight = '260px';
+  function dong() { atlDungNghe(); ov.remove(); }
+  ov.onclick = function (e) { if (e.target === ov) dong(); };
+  box.querySelector('.x').onclick = dong;
+  box.querySelector('#atlEmHuy').onclick = dong;
+  box.onclick = function (e) { var m = e.target.closest('[data-atlmic]'); if (m) atlNghe(m); };
+  var guiNut = box.querySelector('#atlEmGui');
+  guiNut.onclick = async function () {
+    var toi = box.querySelector('#atlEmToi').value.trim(), td = box.querySelector('#atlEmTd').value.trim(), noi = nd.value;
+    if (!toi) return toast('Chưa có email người nhận.', 2600);
+    if (!await confirmSheet('Gửi email xin báo giá?', 'Gửi tới ' + toi + '. Bản sao về email của bạn.', 'Gửi')) return;
+    var tham = { name: name, k: d.k, toi: toi, tieu_de: td, noi_dung: noi }, r;
+    guiNut.disabled = true;
+    try {
+      r = await api('vagabond.atelier.gui_email', tham);
+      if (r && r.hoi_gui_lai) {
+        if (!await confirmSheet('Gửi lại?', 'Đã gửi email cho bên này lúc ' + atlGio(r.da_gui) + '. Gửi thêm lần nữa?', 'Gửi lại')) { guiNut.disabled = false; return; }
+        r = await api('vagabond.atelier.gui_email', Object.assign({}, tham, { gui_lai: 1 }));
+      }
+    } catch (e) { guiNut.disabled = false; return baoTin(errMsg(e), 'Chưa gửi được'); }
+    dong();
+    toast('Đã xếp gửi. Thư đi trong vài phút, bản sao về email của bạn.', 4000);
+    atlDatNguon(r, name);
+  };
+}
+
+async function atlBamNguon(e, name) {
+  var t = e.target, x;
+  if ((x = t.closest('[data-atlnloc]'))) { atlNLoc(x); return true; }
+  if (t.closest('#atlTimWeb')) {
+    var nut = t.closest('#atlTimWeb');
+    if (nut.disabled) return true;
+    nut.disabled = true;
+    try { atlDatNguon(await api('vagabond.atelier.tim_nguon', { name: name }), name); }
+    catch (e2) { nut.disabled = false; baoTin(errMsg(e2), 'Chưa tìm được'); }
+    return true;
+  }
+  if ((x = t.closest('[data-atlnhan]'))) { await atlBamNhan(name, x.getAttribute('data-atlnhan')); return true; }
+  if ((x = t.closest('[data-atlbq]')) || (x = t.closest('[data-atlkp]'))) {
+    var kp = x.hasAttribute('data-atlkp');
+    x.disabled = true;
+    try { atlDatNguon(await api('vagabond.atelier.bo_nguon', { name: name, k: x.getAttribute(kp ? 'data-atlkp' : 'data-atlbq'), khoi_phuc: kp ? 1 : 0 }), name); }
+    catch (e3) { x.disabled = false; baoTin(errMsg(e3), 'Chưa lưu được'); }
+    return true;
+  }
+  if ((x = t.closest('[data-atlemail]'))) {
+    var k = x.getAttribute('data-atlemail'), d = atlNguonCua(k), ban;
+    try { ban = await api('vagabond.atelier.soan_email', { name: name, k: k }); }
+    catch (e4) { return baoTin(errMsg(e4), 'Chưa soạn được'), true; }
+    atlSoanEmail(name, ban, d);
+    return true;
+  }
+  return false;
 }
 
 /* Màn Tạo app và sửa app bằng lời. ATL.name có giá trị là đang sửa app đã lưu. */
@@ -1522,6 +1755,7 @@ async function atlLuu(ghim, nut) {
 /* Mở lại một app đã lưu: chạy trên dữ liệu hiện tại, sửa bằng lời, ghim hoặc bỏ ghim, tắt. */
 async function scrAtelierMo(name) {
   atlDungNghe();
+  ATL_NG.luot++;
   vgbCss(); atlCss();
   frame('Vagabond Atelier', '<div class="emp"><div class="e1">⏳</div><div class="e2">Đang chạy app trên dữ liệu mới nhất...</div></div>');
   var luot = ++ATL.luot, conMan = vgbManNay();
@@ -1552,11 +1786,16 @@ async function scrAtelierMo(name) {
     atlO('atlSua', 'Mô tả điều muốn sửa', 'Mô tả điều muốn sửa...', '', 'margin-top:14px') +
     '<div class="atlhang"><button type="button" class="atlnut atlnut-vien" id="atlTat" style="border-color:#d92d20;color:#b42318">Tắt app</button>' +
     '<button type="button" class="atlnut" id="atlSuaNut">Sửa bằng lời</button></div></div>';
+  /* v899: nhà cung cấp sỉ tìm trên mạng, thẻ riêng dưới thẻ app. */
+  if (m.nguon) html += '<div id="atlNguonVo">' + atlVeNguon(m.nguon) + '</div>';
   var b = frame('Vagabond Atelier', html, { action: '&#8635;', onAction: function () { scrAtelierMo(name); } });
+  ATL.ng = m.nguon || null;
+  if (m.nguon && m.nguon.trang_thai === 'dang_tim') atlDatNguon(m.nguon, m.name);
   b.onclick = async function (e) {
     var t = e.target;
     var mic = t.closest('[data-atlmic]');
     if (mic) return atlNghe(mic);
+    if (await atlBamNguon(e, m.name)) return;
     if (t.closest('[data-atlbo]')) { var d = document.getElementById('atlBoDs'); if (d) { d.style.display = d.style.display === 'none' ? '' : 'none'; d.setAttribute('data-mo', d.style.display ? '0' : '1'); } return; }
     var loc = t.closest('[data-atlloc]');
     if (loc) return atlLoc(loc);

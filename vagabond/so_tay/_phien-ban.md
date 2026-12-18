@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v908
+- Vagabond Atelier: tìm nhà cung cấp sỉ trên mạng
+- Vagabond Atelier: email xin báo giá nhà cung cấp
+
 ## v907
 - Vagabond Atelier: nói thay gõ, chọn loại app, tìm mặt hàng
 
