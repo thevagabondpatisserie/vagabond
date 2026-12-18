@@ -272,6 +272,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_thiet_ke_rieng_630,
 	thu_banh_si_630,
 	thu_gia_si_890,
+	thu_si_ngung_ban_899,
 	thu_banh_si_thu_769,
 	thu_si_lich_770,
 	thu_si_ngay_lam_786,
@@ -609,6 +610,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_ban_dong_hanh_874,
 	# v896 Pâtisserie University: chương trình học chung, 3 câu mỗi ca, chuỗi ngày (anh Việt chốt 17/12/2026).
 	thu_dao_tao_896,
+	# v898 quản lý nhập câu hỏi Pâtisserie University trên app; dấu ✓ ✕ một mình nằm giữa ô (anh Việt 18/12/2026).
+	thu_pu_soan_898,
 	# v877 món không theo dõi tồn có công thức (món nước D1) bán ra trừ thẳng nguyên liệu (Khải, anh Việt 16/12/2026).
 	thu_tru_nvl_cong_thuc_877,
 	# v883 nhận gộp theo nhà cung cấp, phiếu điều chuyển điền nhanh (anh Việt chọn A, B, C 16/12/2026).
@@ -618,6 +621,10 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v889 Vagabond Atelier Core: app cá nhân bằng tiếng Việt, thử Thu mua (anh Việt giao 17/12/2026, #825).
 	thu_atelier_889,
 	thu_atelier_890,
+	# v898 Máy gợi ý cấp cho thành phần phiếu đề xuất công thức (anh Việt 18/12/2026).
+	thu_goi_y_cap_898,
+	# v900 mời nhân viên là máy tự xếp gói theo bộ phận; Quản lý người dùng hiện nhân viên chưa có gói (anh Việt 18/12/2026).
+	thu_goi_theo_bo_phan_900,
 )
 
 
