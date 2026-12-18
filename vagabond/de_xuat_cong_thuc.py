@@ -225,8 +225,9 @@ def kiem_phieu(loai, ten_banh, du_lieu, bom_goc=None, buoc=BUOC_TAO):
 			loi.append("Dòng %d: chọn mã có sẵn hoặc gõ tên thành phần mới." % i)
 		if x.get("dich") not in DICH and not gui:
 			loi.append("%s: chọn thành phần này vào ruột (cấp 1), khuôn (cấp 2) hay thành phẩm." % ten)
-		elif x.get("xem_cap") and not gui:
-			# v898: máy đoán cấp nhưng chưa chắc; bấm một chip Vào đâu để xác nhận.
+		elif x.get("xem_cap") and not gui and x.get("dich") == ((x.get("dich_may") or {}).get("dich") or x.get("dich")):
+			# v898: máy đoán cấp nhưng chưa chắc; bấm một chip Vào đâu để xác nhận. Người
+			# đã đổi sang cấp khác máy đoán là đã chọn, không chặn (kể cả app bản cũ).
 			loi.append("%s: máy đoán vào %s nhưng chưa chắc, bấm chọn lại ở ô Vào đâu." % (ten, TEN_DICH.get(x.get("dich"), "")))
 		if not x.get("ma"):
 			con = x.get("con") or {}

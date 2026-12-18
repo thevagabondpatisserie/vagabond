@@ -103,6 +103,11 @@ def _chan_tao():
 	dung("chưa chắc: chặn Tạo mã, nêu tên thành phần", any("Mousse đào thử" in s and "chưa chắc" in s for s in loi))
 	la("chỉ một lỗi cho dòng đó", len([s for s in loi if "Mousse đào thử" in s]), 1)
 	la("lúc Bếp gửi không bắt chọn cấp", dx.kiem_phieu(dx.LOAI_MOI, "Bánh thử", d, buoc=dx.BUOC_GUI), [])
+	d["dong"][1]["dich_may"] = {"dich": C1, "chac": 0, "ly_do": ""}
+	d["dong"][1]["dich"] = C2
+	la("đổi sang cấp khác máy đoán (app bản cũ không gỡ cờ): không chặn", dx.kiem_phieu(dx.LOAI_MOI, "Bánh thử", d), [])
+	d["dong"][1]["dich"] = C1
+	dung("giữ đúng cấp máy đoán mà không bấm: vẫn chặn", any("Mousse đào thử" in s for s in dx.kiem_phieu(dx.LOAI_MOI, "Bánh thử", d)))
 	del d["dong"][1]["xem_cap"]
 	la("gỡ cờ thì Tạo mã được", dx.kiem_phieu(dx.LOAI_MOI, "Bánh thử", d), [])
 	d["dong"][2].pop("dich")

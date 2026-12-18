@@ -60,6 +60,9 @@ def _goi_y():
 	la("Hoa trang trí: đoán vào thành phẩm, có cờ", (c["dich"], c.get("xem_cap")), (dx.THANH_PHAM, 1))
 	luu = frappe.db.get_value(dx.DT, r["name"], "du_lieu")
 	dung("mở phiếu chưa ghi gợi ý vào sổ", "dich_may" not in luu)
+	# App bấm Tạo thì lưu dữ liệu đang hiện trước (dxGoi luuTruoc), rồi mới Tạo.
+	r = dx.luu(r["name"], r["ten_banh"], json.dumps(r["du_lieu"]), dx.LOAI_MOI)
+	dung("lưu xong cờ chưa chắc còn nguyên", r["du_lieu"]["dong"][1].get("xem_cap") == 1)
 	chan = ""
 	try:
 		dx.tao_nhap(r["name"], json.dumps(w["tp"]))
@@ -67,9 +70,12 @@ def _goi_y():
 		chan = str(e)
 	dung("dòng chưa chắc chặn Tạo mã", "chưa chắc" in chan)
 	# Người duyệt bấm chip từng dòng vàng (máy chủ nhận dữ liệu đã gỡ cờ), app lưu trước rồi Tạo.
-	for x, dich in ((a, dx.CAP1), (b, dx.CAP2), (c, dx.THANH_PHAM)):
+	a, b, c = r["du_lieu"]["dong"]
+	for x, dich in ((a, dx.CAP1), (b, dx.CAP2)):
 		x["dich"] = dich
 		x.pop("xem_cap", None)
+	# App bản cũ không gỡ cờ: đổi sang cấp khác máy đoán vẫn tính là đã chọn.
+	c["dich"] = dx.CAP2
 	r = dx.luu(r["name"], r["ten_banh"], json.dumps(r["du_lieu"]), dx.LOAI_MOI)
 	r = dx.tao_nhap(r["name"], json.dumps(w["tp"]))
 	la("chọn xong thì tạo được", r["trang_thai"], dx.TT_DA_TAO)
