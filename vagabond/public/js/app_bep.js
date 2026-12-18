@@ -82368,12 +82368,14 @@ function atlTimMon() {
     'style="height:46px;padding:0 12px;width:100%;box-sizing:border-box"></div><div class="shl" role="listbox" aria-label="Mặt hàng"></div>';
   var lst = box.querySelector('.shl'), inp = box.querySelector('#atlTimO'), tre = null;
   ov.appendChild(box); document.body.appendChild(ov);
-  function dong() { ATL_TIM.luot++; ov.remove(); }
+  /* Codex #859: đóng ô thì huỷ cả bộ hẹn 250 ms, để lượt tìm của ô đã đóng không chạy sau và làm hỏng lượt của ô mới. */
+  var daDong = false;
+  function dong() { daDong = true; if (tre) { clearTimeout(tre); tre = null; } ATL_TIM.luot++; ov.remove(); }
   ov.onclick = function (e) { if (e.target === ov) dong(); };
   box.querySelector('.x').onclick = dong;
   inp.oninput = function () {
     if (tre) clearTimeout(tre);
-    tre = setTimeout(function () { atlTimMonHoi(inp.value.trim(), lst); }, 250);
+    tre = setTimeout(function () { tre = null; if (!daDong) atlTimMonHoi(inp.value.trim(), lst); }, 250);
   };
   lst.onclick = function (e) {
     var r = e.target.closest('.shi'); if (!r) return;

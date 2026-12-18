@@ -298,6 +298,21 @@ const NO_NEN = [];
   tc.g.__timLoi = true;
   tc.chay('atlTimMon()'); await nghi(); await nghi();
   kq.tim_loi = tc.chay('document.querySelector(".shl").textContent').indexOf('Chưa tìm được') >= 0;
+  /* Codex #859: gõ rồi đóng ô chọn trong lúc chờ 250 ms, mở lại ô mới: bộ hẹn của ô cũ không được chạy,
+     không làm ô mới đứng ở "Đang tìm...". */
+  const hc = appMoi({});
+  const hen = [];
+  hc.g.setTimeout = function (f) { hen.push(f); return hen.length; };
+  hc.g.clearTimeout = function (i) { if (i) hen[i - 1] = null; };
+  hc.chay('atlTimMon()'); await nghi(); await nghi();
+  hc.chay('var o = document.getElementById("atlTimO"); o.value = "whipping"; o.oninput();');
+  hc.chay('document.querySelector(".x").onclick()'); await nghi();
+  hc.chay('atlTimMon()'); await nghi(); await nghi();
+  const truocHen = goiTen(hc, 'tim_kiem.tim').length;
+  hen.forEach(function (f) { if (f) f(); }); await nghi(); await nghi();
+  kq.tim_dong_cu = { goi_them: goiTen(hc, 'tim_kiem.tim').length - truocHen,
+    dang_tim: hc.chay('document.querySelector(".shl").textContent').indexOf('Đang tìm') >= 0,
+    so_dong: hc.chay('document.querySelectorAll(".shi").length') };
   /* 15. v898: hàng chip trạng thái có đếm ở đầu danh sách báo giá, bấm để lọc. */
   const lc = appMoi({});
   lc.chay('go(scrAtelierTao)'); await nghi();
