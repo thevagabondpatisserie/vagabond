@@ -13,6 +13,7 @@ Ca chốt:
   - kéo XML M-Invoice: nhịp dừng sau 3 lần tải hỏng liền, cả nhịp một dòng tiêu đề mô-đun, nhịp sau
     trong 24 giờ không ghi thêm; tải được thì không dừng;
   - tin Zalo chưa có nhóm nhận: gọi nhiều lần chỉ một dòng;
+  - một dòng giãn vẫn giữ sự cố mở trên màn Hôm nay (Codex #869);
   - gom lỗi lặp bỏ "Session Stopped"; thư mục sao lưu rỗng không mở sự cố.
 (ban_hang kéo requests ở đầu tệp nên không nạp được ở tầng này; lệch tổng Pancake chỉ đổi
 cách gọi log_error sang tên tham số.)
@@ -93,6 +94,15 @@ def _het_so_du():
 		for _ in range(30):
 			M._ghi_het_so_du()
 	la("30 lần thấy hết số dư, cache không giữ: một dòng", [d["method"] for d in b.dong], [M.TIEU_DE_HET_SO_DU])
+	_con_su_co(b, "mo_hinh_ai")
+
+
+def _con_su_co(b, nhom):
+	"""Codex #869: máy ghi thưa còn MỘT dòng thì màn Hôm nay vẫn phải giữ sự cố mở, mức ít nhất
+	Ảnh hưởng bộ phận; không được tự đóng chỉ vì số dòng dưới ngưỡng 5."""
+	g = T.gom_loi_lap([(d["method"], d["creation"]) for d in b.dong])
+	dung("một dòng giãn vẫn là lỗi lặp nhóm %s" % nhom, nhom in g and g[nhom]["gian"])
+	la("mức sự cố nhóm %s" % nhom, T.muc_loi_lap(g[nhom]["so"], g[nhom]["gian"]), T.VUA)
 
 
 class _KhoPI(object):
@@ -138,7 +148,9 @@ def _keo_xml():
 	dung("lời nói rõ có bao nhiêu tờ và nhịp dừng sớm", "3 hoá đơn" in b.dong[0]["message"] and "dừng" in b.dong[0]["message"])
 	for _ in range(10):
 		_nhip(_KhoPI(30), b)
-	la("10 nhịp sau trong 24 giờ: không thêm dòng", len(b.dong), 1)
+	la("10 nhịp sau trong 12 giờ: không thêm dòng", len(b.dong), 1)
+	_con_su_co(b, "chu_ky_cqt")
+	dung("dòng giãn luôn nằm trong cửa sổ 24 giờ của màn Hôm nay", C.GIO_BAO_TAI_HONG < 24)
 	b2 = _BangLoi()
 	kho2 = _KhoPI(6, tai_duoc={"ACC-PINV-2026-00000"})
 	la("tờ đầu tải được: không dừng, đi hết 6 tờ", (_nhip(kho2, b2), len(kho2.goi)), (1, 6))
@@ -159,6 +171,7 @@ def _zalo():
 			kz.bao_hoac_ghi_loi("viec", "cong_no", "Dự chi", ma_tin=None)
 	la("một dòng", len(b.dong), 1)
 	dung("tiêu đề nói chưa có nhóm nhận", b.dong[0]["method"].startswith("Zalo: chưa có nhóm nhận"))
+	_con_su_co(b, "khac")
 
 
 @ca("v904 gom lỗi lặp bỏ Session Stopped lúc deploy; thư mục sao lưu rỗng không mở sự cố, có tệp cũ vẫn báo cũ")
@@ -166,6 +179,8 @@ def _gom():
 	luc = datetime.datetime(2026, 8, 15, 9, 0)
 	dong = [("Session Stopped", luc)] * 300 + [("mo_hinh_ai: het so du Anthropic", luc)] * 6
 	la("chỉ còn nhóm thật", sorted(T.gom_loi_lap(dong)), ["mo_hinh_ai"])
+	le = [("hom_nay_gd: đọc chỉ số hỏng", luc)] * 2
+	la("lỗi thường dưới 5 dòng vẫn không phải lỗi lặp", T.gom_loi_lap(le), {})
 	la("thư mục rỗng: tắt, không mở sự cố", (T.danh_gia_sao_luu(None, luc), T.la_su_co({"tt": T.TAT})), (T.TAT, False))
 	la("có tệp quá 26 giờ: vẫn cũ", T.danh_gia_sao_luu(luc - datetime.timedelta(hours=30), luc), T.CU)
 	dung("thư mục rỗng: nguồn vẫn đọc được để sự cố cũ tự đóng", T.nguon_doc_duoc([{"tt": T.TAT}]))

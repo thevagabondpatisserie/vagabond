@@ -196,24 +196,32 @@ BO_QUA_LOI_LAP = ("Session Stopped",)
 
 
 def gom_loi_lap(dong, nguong=5):
-	"""dong: [(tieu_de, lan)] của Error Log trong 24 giờ. Trả {nhom: {so, dau, cuoi}} các nhóm
-	có từ `nguong` dòng trở lên (lặp lại, không phải một lần lẻ). Bỏ qua BO_QUA_LOI_LAP."""
+	"""dong: [(tieu_de, lan)] của Error Log trong 24 giờ. Trả {nhom: {so, dau, cuoi, gian}} các
+	nhóm có từ `nguong` dòng trở lên (lặp lại, không phải một lần lẻ). Bỏ qua BO_QUA_LOI_LAP.
+
+	v904 (Codex #869): nhóm có dòng giãn của loi_gian (một dòng thay cho cả loạt) thì vẫn là lỗi
+	lặp dù chưa đủ `nguong` dòng, để sự cố không tự đóng chỉ vì máy ghi thưa lại (gian=True)."""
+	from vagabond.loi_gian import la_dong_gian
+
 	g = {}
 	for tieu_de, lan in dong or ():
 		if str(tieu_de or "").strip() in BO_QUA_LOI_LAP:
 			continue
 		n = nhom_loi(tieu_de)
-		x = g.setdefault(n, {"so": 0, "dau": lan, "cuoi": lan})
+		x = g.setdefault(n, {"so": 0, "dau": lan, "cuoi": lan, "gian": False})
 		x["so"] += 1
+		x["gian"] = x["gian"] or la_dong_gian(tieu_de)
 		if lan and (x["dau"] is None or lan < x["dau"]):
 			x["dau"] = lan
 		if lan and (x["cuoi"] is None or lan > x["cuoi"]):
 			x["cuoi"] = lan
-	return {k: v for k, v in g.items() if v["so"] >= nguong}
+	return {k: v for k, v in g.items() if v["so"] >= nguong or v["gian"]}
 
 
-def muc_loi_lap(so):
-	return NANG if so >= 200 else (VUA if so >= 30 else NHE)
+def muc_loi_lap(so, gian=False):
+	"""Mức theo số dòng. Nhóm đã giãn ít dòng mà lỗi vẫn kéo dài: ít nhất Ảnh hưởng bộ phận."""
+	m = NANG if so >= 200 else (VUA if so >= 30 else NHE)
+	return max(m, VUA) if gian else m
 
 
 # ------------------------------------------------------------ sao lưu

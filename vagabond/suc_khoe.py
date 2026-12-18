@@ -152,8 +152,9 @@ def _nguon_loi_lap(bay_gio, dong=None, tien_to=None):
 	nhom = T.gom_loi_lap([(r[0], _dt(r[1])) for r in dong])
 	if not nhom:
 		return [T.quan_sat("loi_lap", T.ON)]
-	return [T.quan_sat("loi_lap", T.LOI, pham_vi=n, nguyen_nhan=n, muc=T.muc_loi_lap(x["so"]), so=x["so"],
-		anh_huong="Một lỗi lặp %d lần trong 24 giờ." % x["so"],
+	return [T.quan_sat("loi_lap", T.LOI, pham_vi=n, nguyen_nhan=n, muc=T.muc_loi_lap(x["so"], x.get("gian")), so=x["so"],
+		anh_huong=("Một lỗi vẫn đang lặp (máy ghi thưa lại, %d dòng trong 24 giờ)." % x["so"]) if x.get("gian")
+			else "Một lỗi lặp %d lần trong 24 giờ." % x["so"],
 		hanh_dong="Báo kỹ thuật đọc Error Log theo mã bên dưới; không xoá log.") for n, x in sorted(nhom.items())]
 
 

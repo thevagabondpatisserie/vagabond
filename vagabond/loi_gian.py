@@ -11,8 +11,25 @@ M-Invoice từ chối). Lỗi của TỪNG chứng từ (một đơn không đ�
 """
 
 GIO_MAC_DINH = 6
+# Đầu tiêu đề của mọi lời ghi qua ghi(). Màn Hôm nay của giám đốc (suc_khoe_thuan.gom_loi_lap)
+# coi MỘT dòng mang đầu tiêu đề này là lỗi còn đang lặp: dòng đã giãn thì không đếm đủ 5 dòng
+# mà lỗi vẫn chưa hết (Codex #869). Thêm nơi gọi ghi() thì thêm đầu tiêu đề vào đây; ca
+# thu_loi_gian_904 chặn nơi gọi nào quên.
+TIEN_TO_GIAN = (
+	"mo_hinh_ai: het so du Anthropic",
+	"chu_ky_cqt: M-Invoice từ chối tải XML",
+	"Zalo: chưa có nhóm nhận",
+	"kenh_zalo: tin don hang lot tien",
+	"hop_thu_khach: chưa lấy được tên khách",
+)
 # Ô method của Error Log là Data 140 ký tự: so và ghi cùng một chuỗi đã cắt.
 DAI_TIEU_DE = 140
+
+
+def la_dong_gian(tieu_de):
+	"""THUẦN: dòng Error Log này do ghi() để lại (một dòng thay cho cả loạt lỗi lặp)."""
+	t = str(tieu_de or "").strip()
+	return any(t.startswith(x) for x in TIEN_TO_GIAN)
 
 
 def cat_tieu_de(tieu_de):

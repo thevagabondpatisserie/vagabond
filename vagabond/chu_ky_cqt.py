@@ -58,7 +58,9 @@ MOI_NHIP = 30
 # gặp DUNG_SAU_HONG lần tải hỏng liền mà chưa tờ nào tải được thì dừng nhịp, và lỗi tải chỉ
 # ghi MỘT dòng giãn GIO_BAO_TAI_HONG giờ thay vì mỗi tờ một dòng.
 DUNG_SAU_HONG = 3
-GIO_BAO_TAI_HONG = 24
+# 12 giờ (không 24): dòng giãn phải luôn nằm trong cửa sổ 24 giờ màn Hôm nay đọc, để sự cố
+# còn mở khi M-Invoice vẫn từ chối (Codex #869).
+GIO_BAO_TAI_HONG = 12
 TIEU_DE_TAI_HONG = "chu_ky_cqt: M-Invoice từ chối tải XML"
 DUOI_MINV = "-MINV.xml"
 TOI_DA_TEP = 8 * 1024 * 1024
