@@ -57580,7 +57580,7 @@ var TL_VAI = ['System Manager', 'Giám đốc', 'AP Giám đốc', 'Accounts Man
   'Manufacturing Manager', 'Purchase Manager', 'Sales Manager', 'Item Manager',
   'Quản lý cửa hàng'];
 
-var tlMo = 0, tlBan = 0, tlNhatKy = '';
+var tlMo = 0, tlBan = 0, tlNhatKy = '', tlLuot = 0;
 
 function tlLaQuanLy() {
   for (var i = 0; i < TL_VAI.length; i++) if (hasRole(TL_VAI[i])) return 1;
@@ -57734,6 +57734,9 @@ async function tlGui() {
   var cau = (o.value || '').trim();
   if (!cau) return;
   tlBan = 1;
+  /* Lượt gửi gắn với lần mở trợ lý và màn đang đứng: đóng trợ lý hay chuyển màn thì bỏ câu trả lời về muộn. */
+  var luot = ++tlLuot, conMan = vgbManNay();
+  var cu = function () { return luot !== tlLuot || !tlMo || !conMan(); };
   o.value = '';
   document.getElementById('tlGui').disabled = true;
   tlThemHoi(cau);
@@ -57747,6 +57750,7 @@ async function tlGui() {
     var hc = null;
     if (VGB_ATL_TAO || !tlLaQuanLy()) {
       try { hc = await api('vagabond.atelier.hieu_cau', { cau: cau }); } catch (e1) { hc = null; }
+      if (cu()) { cho.remove(); if (luot === tlLuot) { tlBan = 0; document.getElementById('tlGui').disabled = false; } return; }
     }
     if (hc && hc.tao_app && hc.duoc) {
       cho.remove();
@@ -57766,10 +57770,12 @@ async function tlGui() {
     } else {
       var r = await api('vagabond.tro_ly.hoi', { cau_hoi: cau, man: VGB_TD || '' });
       cho.remove();
+      if (luot !== tlLuot) return;
       tlThemTra((r && r.tra_loi) || '', (r && r.nhat_ky) || '', (r && r.nguon) || []);
     }
   } catch (e) {
     cho.remove();
+    if (luot !== tlLuot) return;
     tlThemTra(errMsg(e), '', []);
   }
   tlBan = 0;
@@ -57799,6 +57805,10 @@ function tlThemNutTao(cau) {
 function tlDong() {
   try { if (typeof atlDungNghe === 'function') atlDungNghe(); } catch (e) { }
   tlMo = 0;
+  /* Câu đang chờ trả lời thuộc lần mở này: đóng là bỏ, mở lại thì gửi được ngay. */
+  tlLuot++;
+  tlBan = 0;
+  var g = document.getElementById('tlGui'); if (g) g.disabled = false;
   document.getElementById('tlNen').style.display = 'none';
   document.getElementById('tlKhung').style.display = 'none';
 }
@@ -82637,7 +82647,14 @@ async function atlDoiChiaSe(m, nut) {
   if (conMan()) scrAtelierMo(m.name);
 }
 
-var ATL_APP = { kq: null, nguon: 'toi', tt: 'tat', tim: '', luot: 0 };
+var ATL_APP = { kq: null, nguon: 'toi', tt: 'tat', tim: '', luot: 0, ngay: 0 };
+
+/* Ngày ISO của máy cách hôm nay n ngày (hàng chip khoảng ngày ô App). */
+function atlNgayLui(n, goc) {
+  var d = goc ? new Date(goc + 'T00:00:00') : new Date();
+  d.setDate(d.getDate() - n);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
 
 /* Ô App trên trang chủ: chỉ người tạo được app (cờ VGB_ATL_TAO từ ghim.lay). */
 function atlOAppHtml() {
@@ -82658,13 +82675,15 @@ function atlChenOApp() {
   w.insertBefore(o, vcl ? vcl.nextSibling : w.firstChild);
 }
 
-/* Lọc danh sách ô App. THUẦN: nguồn (toi, bo_phan, goi_y), trạng thái (tat, vuot, chia), chữ tìm. */
-function atlLocApp(kq, nguon, tt, tim) {
+/* Lọc danh sách ô App. THUẦN: nguồn (toi, bo_phan, goi_y), trạng thái (tat, vuot, chia), chữ tìm,
+ * khoảng ngày tuNgay (ISO, rỗng là mọi ngày; app của tôi theo lần sửa cuối, app bộ phận theo lúc chia sẻ). */
+function atlLocApp(kq, nguon, tt, tim, tuNgay) {
   var ds = nguon === 'goi_y' ? (kq.goi_y || []) : nguon === 'bo_phan' ? (kq.bo_phan_ds || []) : (kq.cua_toi || []);
   var q = vgbBoDau(String(tim || '')).trim();
   return ds.filter(function (a) {
     if (nguon !== 'goi_y' && tt === 'vuot' && !a.canh_bao_chu) return false;
     if (nguon !== 'goi_y' && tt === 'chia' && !a.chia_se) return false;
+    if (nguon !== 'goi_y' && tuNgay && !(a.ngay && a.ngay >= tuNgay)) return false;
     if (!q) return true;
     return vgbBoDau(String(a.ten || '') + ' ' + String(a.cau || '') + ' ' + String(a.chu_ten || '')).indexOf(q) >= 0;
   });
@@ -82693,13 +82712,14 @@ function atlTenLoai(loai) { return loai === 'theo_doi_gia' ? 'Theo dõi giá' : 
 function atlVeDsApp() {
   var kq = ATL_APP.kq, o = document.getElementById('atlAppDs');
   if (!kq || !o) return;
-  var ds = atlLocApp(kq, ATL_APP.nguon, ATL_APP.tt, ATL_APP.tim);
+  var ds = atlLocApp(kq, ATL_APP.nguon, ATL_APP.tt, ATL_APP.tim, ATL_APP.ngay ? atlNgayLui(ATL_APP.ngay) : '');
   if (ds.length) { o.innerHTML = ds.map(function (a) { return atlDongApp(a, ATL_APP.nguon); }).join(''); }
   else if (ATL_APP.tim.trim()) o.innerHTML = '<div class="atlmo">Không có app nào khớp chữ "' + h(ATL_APP.tim.trim()) + '".</div>';
   else if (ATL_APP.nguon === 'bo_phan') {
     o.innerHTML = '<div class="atlmo">' + (kq.bo_phan ? 'Chưa ai trong bộ phận ' + h(kq.bo_phan) + ' chia sẻ app. Mở app của bạn, bấm Chia sẻ để cả bộ phận dùng.'
       : 'Tài khoản của bạn chưa ghi bộ phận nên chưa thấy app bộ phận. Nhờ quản trị hệ thống ghi bộ phận trong màn Quản lý người dùng.') + '</div>';
   } else if (ATL_APP.tt !== 'tat') o.innerHTML = '<div class="atlmo">Không có app nào ở trạng thái này.</div>';
+  else if (ATL_APP.ngay && ATL_APP.nguon !== 'goi_y') o.innerHTML = '<div class="atlmo">Không có app nào sửa hay chia sẻ trong ' + ATL_APP.ngay + ' ngày qua. Bấm chip Mọi ngày để xem hết.</div>';
   else o.innerHTML = '<div class="atlmo">Bạn chưa có app nào. Bấm + Tạo app, hoặc chọn một câu ở Gợi ý.</div>';
   try { if (typeof dSkin === 'function') dSkin(o); } catch (e) { }
 }
@@ -82719,6 +82739,12 @@ function atlVeChipApp() {
     r += '<div class="chips">' + chip('data-atltt', 'tat', 'Tất cả', goc.length, ATL_APP.tt === 'tat') +
       (ATL_APP.nguon === 'toi' ? chip('data-atltt', 'vuot', 'Vượt ngưỡng', nV, ATL_APP.tt === 'vuot') +
         chip('data-atltt', 'chia', 'Chia sẻ', nC, ATL_APP.tt === 'chia') : '') + '</div>';
+    /* Hàng khoảng ngày (luật 2b.3). Gợi ý là 4 mẫu cố định không có ngày, dưới 8 lựa chọn nên được miễn. */
+    r += '<div class="chips">' + [[0, 'Mọi ngày'], [7, '7 ngày'], [30, '30 ngày']].map(function (x) {
+      var tu = x[0] ? atlNgayLui(x[0]) : '';
+      var n = goc.filter(function (a) { return !tu || (a.ngay && a.ngay >= tu); }).length;
+      return chip('data-atlngay', String(x[0]), x[1], n, ATL_APP.ngay === x[0]);
+    }).join('') + '</div>';
   }
   o.innerHTML = r;
 }
@@ -82767,6 +82793,8 @@ async function scrAtelierApps() {
     if (n) { ATL_APP.nguon = n.getAttribute('data-atlnguon'); ATL_APP.tt = 'tat'; atlVeChipApp(); return atlVeDsApp(); }
     var tt = t.closest('[data-atltt]');
     if (tt) { ATL_APP.tt = tt.getAttribute('data-atltt'); atlVeChipApp(); return atlVeDsApp(); }
+    var ng = t.closest('[data-atlngay]');
+    if (ng) { ATL_APP.ngay = Number(ng.getAttribute('data-atlngay')) || 0; atlVeChipApp(); return atlVeDsApp(); }
     var gy = t.closest('[data-atlgoiy]');
     if (gy) return tlMoTaoApp(gy.getAttribute('data-atlgoiy'));
     var r = t.closest('[data-go]');

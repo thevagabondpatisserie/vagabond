@@ -473,10 +473,16 @@ def _app_bo_phan(nguoi, cac_ph):
 	ra = []
 	for a in frappe.get_all(DT_APP, filters={"chia_se": 1, "trang_thai": TT_DUNG, "owner": ["!=", nguoi],
 			"phan_he": ["in", cac_ph]}, fields=["name", "ten", "loai", "phan_he", "mat_hang", "owner", "chia_se",
-			"canh_bao_chu", "chia_se_luc"], order_by="chia_se_luc desc", limit_page_length=0):
+			"canh_bao_chu", "chia_se_luc", "modified"], order_by="chia_se_luc desc", limit_page_length=0):
 		if _cung_bo_phan(a, nguoi, bp, nho):
 			ra.append(a)
 	return ra
+
+
+def _ngay_app(a, la_chu):
+	"""Ngày cho hàng chip khoảng ngày của ô App: app của tôi theo lần sửa cuối, app bộ phận theo lúc được chia sẻ."""
+	m = (a.get("modified") if la_chu else (a.get("chia_se_luc") or a.get("modified")))
+	return str(m)[:10] if m else ""
 
 
 @frappe.whitelist()
@@ -490,7 +496,7 @@ def ds_app():
 	if cd["tat"] or not ph:
 		return ra
 	toi = frappe.get_all(DT_APP, filters={"owner": nguoi, "trang_thai": TT_DUNG, "phan_he": ["in", ph]},
-		fields=["name", "ten", "loai", "phan_he", "mat_hang", "chia_se", "canh_bao_chu"], order_by="modified desc",
+		fields=["name", "ten", "loai", "phan_he", "mat_hang", "chia_se", "canh_bao_chu", "modified"], order_by="modified desc",
 		limit_page_length=0)
 	chung = _app_bo_phan(nguoi, ph)
 	anh = _anh_mon(toi + chung)
@@ -502,7 +508,7 @@ def ds_app():
 	def dong(a, la_chu):
 		return {"name": a.name, "ten": a.ten, "loai": a.loai, "phan_he": a.phan_he, "anh": anh.get(a.mat_hang, ""),
 			"chia_se": bool(a.chia_se), "canh_bao_chu": a.canh_bao_chu or "", "cua_toi": la_chu,
-			"chu_ten": "" if la_chu else ten_chu.get(a.owner, a.owner)}
+			"chu_ten": "" if la_chu else ten_chu.get(a.owner, a.owner), "ngay": _ngay_app(a, la_chu)}
 
 	ra["cua_toi"] = [dong(a, True) for a in toi]
 	ra["bo_phan_ds"] = [dong(a, False) for a in chung]

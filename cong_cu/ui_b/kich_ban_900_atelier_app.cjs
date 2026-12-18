@@ -1,3 +1,4 @@
+function NGAY(n) { const d = new Date(); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); }
 /* v900 Vagabond Atelier: ô App trên trang chủ, màn App (Của tôi, Của bộ phận, Gợi ý), trợ lý ở mọi màn
  * nhận câu tạo app, app bộ phận chia sẻ (người khác chỉ xem), chủ app bấm Chia sẻ. Chụp ĐÚNG app_bep.js
  * với máy chủ giả. Dữ liệu bịa.
@@ -11,9 +12,9 @@ var KQ = { tot_nhat: { ten_ncc: 'Nhà phân phối Mẫu A', tong: 18240000 }, m
   dong: [{ ten_ncc: 'Nhà phân phối Mẫu A', tong: 18240000, ty_le: 0.93, so_goi: 48, uom: 'Kg', phi_giao: 480000, nguon: 'Báo giá xác nhận', han: '2026-12-31' },
     { ten_ncc: 'Nhà nhập khẩu Mẫu B', tong: 19500000, ty_le: 1, so_goi: 5, uom: 'Thùng', phi_giao: 0, nguon: 'Báo giá xác nhận', han: '2026-12-28' }], loai: [] };
 var DS = { tat: false, duoc_tao: true, bo_phan: 'Thu mua',
-  cua_toi: [{ name: 'ATL-MAU-1', ten: 'So giá bơ lạt mẫu', loai: 'so_gia', anh: '', chia_se: true, canh_bao_chu: '', cua_toi: true, chu_ten: '' },
-    { name: 'ATL-MAU-2', ten: 'Theo dõi giá kem whipping mẫu', loai: 'theo_doi_gia', anh: '', chia_se: false, canh_bao_chu: 'Giá tăng 6% so với giá đang mua', cua_toi: true, chu_ten: '' }],
-  bo_phan_ds: [{ name: 'ATL-MAU-7', ten: 'So giá bột mì mẫu', loai: 'so_gia', anh: '', chia_se: true, canh_bao_chu: '', cua_toi: false, chu_ten: 'Người Mẫu B' }],
+  cua_toi: [{ name: 'ATL-MAU-1', ten: 'So giá bơ lạt mẫu', loai: 'so_gia', anh: '', chia_se: true, canh_bao_chu: '', cua_toi: true, chu_ten: '', ngay: NGAY(2) },
+    { name: 'ATL-MAU-2', ten: 'Theo dõi giá kem whipping mẫu', loai: 'theo_doi_gia', anh: '', chia_se: false, canh_bao_chu: 'Giá tăng 6% so với giá đang mua', cua_toi: true, chu_ten: '', ngay: NGAY(45) }],
+  bo_phan_ds: [{ name: 'ATL-MAU-7', ten: 'So giá bột mì mẫu', loai: 'so_gia', anh: '', chia_se: true, canh_bao_chu: '', cua_toi: false, chu_ten: 'Người Mẫu B', ngay: NGAY(1) }],
   goi_y: [{ phan_he: 'thu_mua', loai: 'so_gia', ten: 'So giá bơ lạt', cau: 'So giá bơ lạt giữa các nhà cung cấp cho 48 kg, tính cả phí giao', mo_ta: 'Bên nào rẻ nhất khi mua đủ số cần, có phí giao và số gói tối thiểu.' },
     { phan_he: 'thu_mua', loai: 'theo_doi_gia', ten: 'Theo dõi giá whipping cream', cau: 'Theo dõi giá whipping cream, báo tôi khi giá tăng hơn 5%', mo_ta: 'Giá mới so với giá đang mua, vượt ngưỡng thì báo vào Việc cần làm.' }] };
 function mo(name, chu, chia) {

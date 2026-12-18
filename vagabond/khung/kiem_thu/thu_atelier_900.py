@@ -63,11 +63,20 @@ def _hanh_vi():
 	la("quản lý tạo được app, câu thường: hỏi hiểu câu rồi vẫn tới sổ tay", k.get("ql_tao"), {"hieu": 1, "hoi": 1})
 	m = k.get("man_app") or {}
 	la("ô App: chip nguồn và chip trạng thái có đếm, chip từng dòng, ảnh mặt hàng, ô tìm, nút Tạo app", m,
-		{"chip": ["Của tôi 2*", "Của bộ phận 1", "Gợi ý 2", "Tất cả 2*", "Vượt ngưỡng 1", "Chia sẻ 1"],
+		{"chip": ["Của tôi 2*", "Của bộ phận 1", "Gợi ý 2", "Tất cả 2*", "Vượt ngưỡng 1", "Chia sẻ 1",
+			"Mọi ngày 2*", "7 ngày 1", "30 ngày 1"],
 		"ds": ["So giá Bơ giả|Đang chia sẻ", "Theo dõi giá Kem giả|Vượt ngưỡng"], "anh": True, "tim": True, "tao": True})
+	la("hàng khoảng ngày: chip 7 ngày chỉ còn app sửa trong 7 ngày, đếm theo ngày", k.get("ngay_7"),
+		{"chip": ["Của tôi 2*", "Của bộ phận 1", "Gợi ý 2", "Tất cả 2*", "Vượt ngưỡng 1", "Chia sẻ 1",
+			"Mọi ngày 2", "7 ngày 1*", "30 ngày 1"], "ds": ["So giá Bơ giả|Đang chia sẻ"]})
+	la("7 ngày + Vượt ngưỡng không còn app: nói bằng chữ; bỏ lọc trạng thái thì lại có app", [k.get("ngay_rong"), k.get("ngay_rong2")], [True, False])
 	la("chip Vượt ngưỡng chỉ còn app vượt", k.get("loc_vuot"), ["Theo dõi giá Kem giả|Vượt ngưỡng"])
+	la("lọc ngày thuần: từ ngày, mọi ngày, gợi ý không lọc ngày, lùi ngày qua tháng", k.get("loc_ngay"), [1, 3, 1, "2026-02-24"])
+	la("đóng trợ lý, chuyển màn rồi máy mới trả lời: giữ màn App, không mở màn tạo app, trợ lý gửi tiếp được", k.get("tra_muon"),
+		{"man": True, "xem": 0, "ban": 0, "nut": False})
 	la("chip Của bộ phận: app đồng nghiệp chia sẻ, ghi người tạo", k.get("bo_phan"),
-		{"chip": ["Của tôi 2", "Của bộ phận 1*", "Gợi ý 2", "Tất cả 1*"], "ds": ["So giá Bột giả|Dùng chung"], "chu": True})
+		{"chip": ["Của tôi 2", "Của bộ phận 1*", "Gợi ý 2", "Tất cả 1*", "Mọi ngày 1*", "7 ngày 1", "30 ngày 1"],
+		"ds": ["So giá Bột giả|Dùng chung"], "chu": True})
 	la("tìm theo chữ không dấu", k.get("tim_kem"), ["Theo dõi giá Kem giả|Vượt ngưỡng"])
 	la("tìm không ra: nói bằng chữ", k.get("tim_rong"), True)
 	la("chip Gợi ý: câu mẫu có chip Gợi ý", k.get("goi_y"),

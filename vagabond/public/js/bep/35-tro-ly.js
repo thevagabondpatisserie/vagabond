@@ -20,7 +20,7 @@ var TL_VAI = ['System Manager', 'Giám đốc', 'AP Giám đốc', 'Accounts Man
   'Manufacturing Manager', 'Purchase Manager', 'Sales Manager', 'Item Manager',
   'Quản lý cửa hàng'];
 
-var tlMo = 0, tlBan = 0, tlNhatKy = '';
+var tlMo = 0, tlBan = 0, tlNhatKy = '', tlLuot = 0;
 
 function tlLaQuanLy() {
   for (var i = 0; i < TL_VAI.length; i++) if (hasRole(TL_VAI[i])) return 1;
@@ -174,6 +174,9 @@ async function tlGui() {
   var cau = (o.value || '').trim();
   if (!cau) return;
   tlBan = 1;
+  /* Lượt gửi gắn với lần mở trợ lý và màn đang đứng: đóng trợ lý hay chuyển màn thì bỏ câu trả lời về muộn. */
+  var luot = ++tlLuot, conMan = vgbManNay();
+  var cu = function () { return luot !== tlLuot || !tlMo || !conMan(); };
   o.value = '';
   document.getElementById('tlGui').disabled = true;
   tlThemHoi(cau);
@@ -187,6 +190,7 @@ async function tlGui() {
     var hc = null;
     if (VGB_ATL_TAO || !tlLaQuanLy()) {
       try { hc = await api('vagabond.atelier.hieu_cau', { cau: cau }); } catch (e1) { hc = null; }
+      if (cu()) { cho.remove(); if (luot === tlLuot) { tlBan = 0; document.getElementById('tlGui').disabled = false; } return; }
     }
     if (hc && hc.tao_app && hc.duoc) {
       cho.remove();
@@ -206,10 +210,12 @@ async function tlGui() {
     } else {
       var r = await api('vagabond.tro_ly.hoi', { cau_hoi: cau, man: VGB_TD || '' });
       cho.remove();
+      if (luot !== tlLuot) return;
       tlThemTra((r && r.tra_loi) || '', (r && r.nhat_ky) || '', (r && r.nguon) || []);
     }
   } catch (e) {
     cho.remove();
+    if (luot !== tlLuot) return;
     tlThemTra(errMsg(e), '', []);
   }
   tlBan = 0;
@@ -239,6 +245,10 @@ function tlThemNutTao(cau) {
 function tlDong() {
   try { if (typeof atlDungNghe === 'function') atlDungNghe(); } catch (e) { }
   tlMo = 0;
+  /* Câu đang chờ trả lời thuộc lần mở này: đóng là bỏ, mở lại thì gửi được ngay. */
+  tlLuot++;
+  tlBan = 0;
+  var g = document.getElementById('tlGui'); if (g) g.disabled = false;
   document.getElementById('tlNen').style.display = 'none';
   document.getElementById('tlKhung').style.display = 'none';
 }

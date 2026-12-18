@@ -31,6 +31,7 @@ const KQ = { tot_nhat: { ten_ncc: 'NCC giả A', tong: 9000000, ty_le: 1 }, moc:
     { ten_ncc: 'NCC giả B', tong: 10000000, ty_le: 1, so_goi: 5, uom: 'Thùng', phi_giao: 0, nguon: 'Giá tham khảo', han: '' }],
   loai: [{ ten_ncc: 'NCC giả C', ly_do: 'Thiếu phí giao', nguon: 'Báo giá xác nhận' }] };
 
+function ngayLui(n) { const d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function khoMoi() { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; }, key: i => Object.keys(m)[i] || null, get length() { return Object.keys(m).length; } }; }
 
 function appMoi(tuy) {
@@ -61,6 +62,7 @@ function appMoi(tuy) {
     if (m === 'vagabond.ghim.luu') return Promise.resolve({ ghim: JSON.parse(a.ghim), toi_da: 5 });
     if (m === 'vagabond.atelier.hieu_cau') {
       const c = String(a.cau || '');
+      if (tuy.treo) return new Promise(function (ok) { g.__thaHC = function () { ok({ tao_app: true, chua_co: false, duoc: true, cau: c, ly_do: '' }); }; });
       const tao = /so giá|theo dõi giá/i.test(c) && !/\?$/.test(c), chua = /mỗi sáng/i.test(c);
       return Promise.resolve({ tao_app: tao, chua_co: chua, duoc: tuy.duoc !== false, cau: tao ? c.replace(/^Tạo app\s+/i, '') : c,
         ly_do: chua ? 'Hiện Vagabond Atelier làm được hai loại app: so giá nhà cung cấp và theo dõi giá.' : (tao && tuy.duoc === false ? 'Cần quyền Thu mua.' : '') });
@@ -70,9 +72,9 @@ function appMoi(tuy) {
     if (m === 'vagabond.atelier.ds_app') {
       if (g.__dsLoi) return Promise.reject(new Error('Mất mạng giả'));
       return Promise.resolve({ tat: false, duoc_tao: true, bo_phan: tuy.bo_phan === undefined ? 'Thu mua' : tuy.bo_phan,
-        cua_toi: [{ name: 'ATL-00001', ten: 'So giá Bơ giả', loai: 'so_gia', anh: '/f/bo.jpg', chia_se: true, canh_bao_chu: '', cua_toi: true, chu_ten: '' },
-          { name: 'ATL-00002', ten: 'Theo dõi giá Kem giả', loai: 'theo_doi_gia', anh: '', chia_se: false, canh_bao_chu: 'Giá giảm 6% so với mốc', cua_toi: true, chu_ten: '' }],
-        bo_phan_ds: tuy.khong_chung ? [] : [{ name: 'ATL-00007', ten: 'So giá Bột giả', loai: 'so_gia', anh: '', chia_se: true, canh_bao_chu: '', cua_toi: false, chu_ten: 'Người giả B' }],
+        cua_toi: [{ name: 'ATL-00001', ten: 'So giá Bơ giả', loai: 'so_gia', anh: '/f/bo.jpg', chia_se: true, canh_bao_chu: '', cua_toi: true, chu_ten: '', ngay: ngayLui(2) },
+          { name: 'ATL-00002', ten: 'Theo dõi giá Kem giả', loai: 'theo_doi_gia', anh: '', chia_se: false, canh_bao_chu: 'Giá giảm 6% so với mốc', cua_toi: true, chu_ten: '', ngay: ngayLui(120) }],
+        bo_phan_ds: tuy.khong_chung ? [] : [{ name: 'ATL-00007', ten: 'So giá Bột giả', loai: 'so_gia', anh: '', chia_se: true, canh_bao_chu: '', cua_toi: false, chu_ten: 'Người giả B', ngay: ngayLui(1) }],
         goi_y: [{ phan_he: 'thu_mua', loai: 'so_gia', ten: 'So giá bơ lạt', cau: 'So giá bơ lạt giữa các nhà cung cấp cho 48 kg', mo_ta: 'Bên nào rẻ nhất.' },
           { phan_he: 'thu_mua', loai: 'theo_doi_gia', ten: 'Theo dõi giá whipping cream', cau: 'Theo dõi giá whipping cream, báo tôi khi giá tăng hơn 5%', mo_ta: 'Vượt ngưỡng thì báo.' }] });
     }
@@ -128,6 +130,7 @@ function moApp(tuy, roles) {
   b.chay('vgbNapGhim()'); await nghi(); await nghi();
   kq.khong_tao = { co: b.chay('!!document.getElementById("tlKhung")'), html: b.chay('atlOAppHtml()') };
   /* 2. Câu xin tạo app: đóng khung, mở màn Tạo app, xem trước đúng câu (đã bỏ chữ Tạo app), không hỏi sổ tay. */
+  a.chay('tlBat()');
   await goiTl(a, 'Tạo app so giá bơ giả cho 48 kg'); await nghi(); await nghi();
   kq.tao = { man: a.chay('S.stack[S.stack.length - 1] === scrAtelierTao'), cau: (goiTen(a, 'atelier.xem_truoc')[0] || { a: {} }).a.cau,
     hoi: goiTen(a, 'tro_ly.hoi').length, dong: a.chay('tlMo'), ban: cuoi(a).indexOf('Bản xem trước') >= 0, o: a.chay('document.getElementById("atlCau") ? document.getElementById("atlCau").value : null') };
@@ -141,11 +144,12 @@ function moApp(tuy, roles) {
   kq.nv_hoi = { hoi: goiTen(a, 'tro_ly.hoi').length, chu: a.chay('document.getElementById("tlThan").textContent').indexOf('chỉ mở cho quản lý') >= 0 };
   /* 5. Quản lý chưa tạo được app: không hỏi hieu_cau, đi thẳng sổ tay như cũ. Quản lý tạo được app: câu thường vẫn tới sổ tay. */
   const q = moApp({ tao: false }, ['Purchase Manager']);
-  q.chay('tlGan()');
+  q.chay('tlGan(); tlBat()');
   await goiTl(q, 'Phiếu nhập kho ở đâu?'); await nghi(); await nghi();
   kq.ql = { hieu: goiTen(q, 'atelier.hieu_cau').length, hoi: goiTen(q, 'tro_ly.hoi').length };
   const q2 = moApp({ tao: true }, ['Purchase Manager']);
   q2.chay('vgbNapGhim()'); await nghi(); await nghi();
+  q2.chay('tlBat()');
   await goiTl(q2, 'Phiếu nhập kho ở đâu?'); await nghi(); await nghi();
   kq.ql_tao = { hieu: goiTen(q2, 'atelier.hieu_cau').length, hoi: goiTen(q2, 'tro_ly.hoi').length };
   /* 6. Màn App: ba chip nguồn có đếm, chip trạng thái có đếm, chip trên từng dòng, ảnh món, lọc, tìm, gợi ý. */
@@ -155,6 +159,13 @@ function moApp(tuy, roles) {
   const dsChu = () => c.chay('Array.prototype.map.call(document.getElementById("atlAppDs").querySelectorAll(".hub"), function (x) { return x.querySelector(".h1").textContent + "|" + x.querySelector(".atlchip").textContent; })');
   kq.man_app = { chip: chipChu(), ds: dsChu(), anh: c.chay('document.getElementById("atlAppDs").innerHTML').indexOf('/f/bo.jpg') >= 0,
     tim: c.chay('!!document.getElementById("atlAppTim")'), tao: c.chay('!!document.getElementById("atlAppTao")') };
+  bam(c, '[data-atlngay="7"]');
+  kq.ngay_7 = { chip: chipChu(), ds: dsChu() };
+  bam(c, '[data-atltt="vuot"]');
+  kq.ngay_rong = c.chay('document.getElementById("atlAppDs").textContent').indexOf('Không có app nào ở trạng thái này') >= 0;
+  bam(c, '[data-atltt="tat"]');
+  kq.ngay_rong2 = c.chay('document.getElementById("atlAppDs").textContent').indexOf('Không có app nào ở trạng thái này') >= 0;
+  bam(c, '[data-atlngay="0"]');
   bam(c, '[data-atltt="vuot"]');
   kq.loc_vuot = dsChu();
   bam(c, '[data-atlnguon="bo_phan"]');
@@ -194,6 +205,18 @@ function moApp(tuy, roles) {
   /* 10. Phép lọc thuần. */
   kq.loc = f.chay('(function () { var k = { cua_toi: [{ ten: "A", chia_se: true, canh_bao_chu: "" }, { ten: "Bơ", chia_se: false, canh_bao_chu: "x" }], bo_phan_ds: [{ ten: "C", chu_ten: "Lan" }], goi_y: [{ ten: "G", cau: "So giá bơ" }] };' +
     ' return [atlLocApp(k, "toi", "chia", "").length, atlLocApp(k, "toi", "vuot", "").length, atlLocApp(k, "toi", "tat", "bo").length, atlLocApp(k, "bo_phan", "tat", "lan").length, atlLocApp(k, "goi_y", "vuot", "bo").length]; })()');
+  kq.loc_ngay = f.chay('(function () { var k = { cua_toi: [{ ten: "A", ngay: "2026-12-10" }, { ten: "B", ngay: "2026-11-01" }, { ten: "C", ngay: "" }], goi_y: [{ ten: "G" }] };' +
+    ' return [atlLocApp(k, "toi", "tat", "", "2026-12-01").length, atlLocApp(k, "toi", "tat", "", "").length, atlLocApp(k, "goi_y", "tat", "", "2026-12-01").length, atlNgayLui(7, "2026-03-03")]; })()');
+  /* 11. Gửi câu tạo app rồi đóng trợ lý, chuyển sang màn App trước khi máy trả lời: giữ nguyên màn người dùng chọn. */
+  const h2 = moApp({ tao: true, treo: true });
+  h2.chay('vgbNapGhim()'); await nghi(); await nghi();
+  h2.chay('tlBat()');
+  goiTl(h2, 'Tạo app so giá bơ giả cho 48 kg'); await nghi();
+  h2.chay('tlDong()');
+  h2.chay('vgbGo("ATAPP")'); await nghi(); await nghi();
+  h2.g.__thaHC(); await nghi(); await nghi(); await nghi();
+  kq.tra_muon = { man: h2.chay('S.stack[S.stack.length - 1] === scrAtelierApps'), xem: goiTen(h2, 'atelier.xem_truoc').length, ban: h2.chay('tlBan'),
+    nut: h2.chay('document.getElementById("tlGui").disabled') };
   kq.no_nen = NO_NEN;
   console.log(JSON.stringify(kq));
 })().catch(function (e) { console.log(JSON.stringify({ loi: String(e && e.stack || e) })); });
