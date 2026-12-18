@@ -621,13 +621,10 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v889 Vagabond Atelier Core: app cá nhân bằng tiếng Việt, thử Thu mua (anh Việt giao 17/12/2026, #825).
 	thu_atelier_889,
 	thu_atelier_890,
-<<<<<<< HEAD
 	# v898 Máy gợi ý cấp cho thành phần phiếu đề xuất công thức (anh Việt 18/12/2026).
 	thu_goi_y_cap_898,
-=======
 	# v900 mời nhân viên là máy tự xếp gói theo bộ phận; Quản lý người dùng hiện nhân viên chưa có gói (anh Việt 18/12/2026).
 	thu_goi_theo_bo_phan_900,
->>>>>>> origin/claude/moi-nv-gan-goi
 )
 
 
