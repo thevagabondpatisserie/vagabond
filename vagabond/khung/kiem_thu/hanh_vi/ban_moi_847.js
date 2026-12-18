@@ -14,6 +14,11 @@ var TIN = {
       'Bếp / Kho': [{ chu: 'Việc bếp một.', muc: 'Mục B' }], 'Kế toán / Thu mua': [], 'Marketing': [] } }]
 };
 
+/* Màn Các bản đã lên (dữ liệu giả): bản 848 đang xem và hai bản cũ hơn. */
+var CAC_BAN = { den: 848, nhom: 'Bếp / Kho', cac_nhom: TIN.cac_nhom, ban: [TIN.ban[0],
+  { so: 846, ngay: '2026-11-10 21:00', moi: [{ chu: 'Bản cũ A.', muc: '' }], viec: { 'Bếp / Kho': [{ chu: 'Việc cũ.', muc: 'Mục C' }] } },
+  { so: 845, ngay: '2026-11-08 21:00', moi: [{ chu: 'Bản cũ B.', muc: '' }], viec: {} }] };
+
 function moi(o) {
   var doc = dg.taiLieuGia();
   doc.head = new dg.ElementGia('head');
@@ -31,7 +36,8 @@ function moi(o) {
     fetch: function (url) {
       goi.push(url);
       if (o.loiMang) return Promise.reject(new Error('mất mạng'));
-      return Promise.resolve({ ok: true, json: function () { return Promise.resolve({ message: o.tin || TIN }); } });
+      var tl = url.indexOf('cac_ban') >= 0 ? (o.cacBan || CAC_BAN) : (o.tin || TIN);
+      return Promise.resolve({ ok: true, json: function () { return Promise.resolve({ message: tl }); } });
     },
     h: function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); },
     uiBSvg: function (t) { return '<svg class="uii" data-ten="' + t + '"></svg>'; },
@@ -122,22 +128,50 @@ function thuTu(vh) { return vh.children.map(function (x) { return x.getAttribute
   k.banMoiXuLy(848); await choLau();
   kq.deSau = [!!k.document.getElementById('vgbBmBang'), k.ls.vgb_bm_da_xem || '', !!k.document.getElementById('vgbBmBb'), !!k.document.getElementById('vgbBanMoiNut')];
 
-  // Tải xong ở trang chủ: bảng Đã lên hiện MỘT lần, Đã đọc ghi số.
+  // v903: tải xong (máy chưa đọc bản nào): hỏi cả đợt deploy, không tự mở
+  // bảng; nút tròn và bong bóng nhấp nháy tới khi mở xem.
   var t = moi({ appver: '848', S: { stack: [], draft: null, user: 'nv@vd.vn', me: { bo_phan: '' } }, trangChu: 1 });
   kq.sauTai1 = await t.bmSauTai();
+  kq.sauTaiHoi = t.goi[0] || '';
+  var nut = t.document.getElementById('vgbBanMoiNut'), bbT = t.document.getElementById('vgbBmBb');
+  kq.sauTaiBao = [!!t.document.getElementById('vgbBmBang'), !!nut && nut.getAttribute('class'), !!bbT && bbT.getAttribute('class'), chu(bbT)];
+  // Bấm Xem trên bong bóng: bảng mở, thôi nhấp nháy, dưới có Các bản trước.
+  bam(bbT.querySelector('[data-bmbb="xem"]'));
+  await choLau();
   var b2 = t.document.getElementById('vgbBmBang');
   kq.sauTaiChu = chu(b2);
   kq.sauTaiNhom = b2.querySelectorAll('[data-bmnhom]').length;
+  kq.thoiNhay = [nut.getAttribute('class'), t.ss.vgb_bm_mo];
+  kq.cacBanTruoc = b2.querySelectorAll('[data-bmso]').map(function (x) { return x.getAttribute('data-bmso'); });
+  kq.hoiCacBan = t.goi.filter(function (u) { return u.indexOf('cac_ban') >= 0; })[0] || '';
   bam(b2.querySelector('[data-bmb="doc"]'));
   kq.sauTaiDoc = t.ls.vgb_bm_da_xem;
+  kq.sauDocNut = [!!t.document.getElementById('vgbBanMoiNut'), !!t.document.getElementById('vgbBmBb')];
   kq.sauTai2 = await t.bmSauTai();
+  // Đã đọc tới 846: chỉ hỏi từ 846, không hỏi cả đợt.
+  var tq = moi({ appver: '848', S: { stack: [], draft: null, user: 'nv@vd.vn' }, trangChu: 1 });
+  tq.ls.vgb_bm_da_xem = '846';
+  await tq.bmSauTai();
+  kq.hoiTuDaDoc = tq.goi[0] || '';
+  // Nút tròn: bấm mở bảng; bản trước trong bảng bấm vào mở đúng bản đó.
+  var tn = moi({ appver: '848', S: { stack: [], draft: null, user: 'nv@vd.vn' }, trangChu: 1 });
+  await tn.bmSauTai();
+  bam(tn.document.getElementById('vgbBmBb').querySelector('[data-bmbb="dong"]'));
+  var nutN = tn.document.getElementById('vgbBanMoiNut');
+  kq.gonBb = [!!tn.document.getElementById('vgbBmBb'), nutN.getAttribute('class')];
+  bam(nutN);
+  await choLau();
+  bam(tn.document.getElementById('vgbBmBang').querySelector('[data-bmso="846"]'));
+  await choLau();
+  var bx = tn.document.getElementById('vgbBmBang');
+  kq.moBanCu = [chu(bx).indexOf('Đã lên bản v846') >= 0, chu(bx).indexOf('Bản cũ A.') >= 0, tn.ls.vgb_bm_da_xem || ''];
   // Bản sửa ngầm (không có gì mới): không mở bảng, vẫn ghi đã đọc.
   var r = moi({ appver: '848', S: { stack: [], draft: null, user: 'nv@vd.vn' }, trangChu: 1,
     tin: { den: 848, nhom: '', cac_nhom: TIN.cac_nhom, ban: [{ so: 848, moi: [], viec: {} }] } });
   kq.ngam = [await r.bmSauTai(), !!r.document.getElementById('vgbBmBang'), r.ls.vgb_bm_da_xem];
-  // Đang làm dở thì chờ, không mở bảng.
+  // Đang làm dở: chỉ báo bằng nút và bong bóng, không mở bảng đè lên.
   var c2 = moi({ appver: '848', S: { stack: [function () {}, function () {}], draft: null, user: 'nv@vd.vn' } });
-  kq.cho = await c2.bmSauTai();
+  kq.cho = [await c2.bmSauTai(), !!c2.document.getElementById('vgbBmBang'), !!c2.document.getElementById('vgbBanMoiNut')];
   // Mất mạng lúc mở bảng: báo bằng chữ, vẫn có nút Tải lại ngay.
   var m = moi({ appver: '847', loiMang: 1, S: { stack: [function () {}, function () {}], draft: null } });
   m.banMoiXuLy(848); await choLau();
@@ -173,10 +207,10 @@ function thuTu(vh) { return vh.children.map(function (x) { return x.getAttribute
   var ln = { appver: '848', loiMang: 1, S: { stack: [], draft: null, user: 'nv@vd.vn' }, trangChu: 1 };
   var lm = moi(ln);
   lm.bmSauTaiNhip(); await choLau();
-  var sauLoi = [lm.BM_SAU_TAI.xong, !!lm.document.getElementById('vgbBmBang')];
+  var sauLoi = [lm.BM_SAU_TAI.xong, !!lm.document.getElementById('vgbBmBb')];
   ln.loiMang = 0;
   lm.bmSauTaiNhip(); await choLau();
-  kq.thuLaiSauLoi = sauLoi.concat([lm.BM_SAU_TAI.xong, !!lm.document.getElementById('vgbBmBang')]);
+  kq.thuLaiSauLoi = sauLoi.concat([lm.BM_SAU_TAI.xong, !!lm.document.getElementById('vgbBmBb')]);
 
   // Lọc màn Các bản đã lên.
   var ds = [

@@ -61,7 +61,7 @@ Từ khoá: tải lại app, bản mới, cập nhật app, app cũ, refresh, re
 |---|---|---|
 | Mọi nhân viên, nhất là máy quầy mở app cả ngày | Mọi màn của app | [[Tải lại ngay]] |
 
-Vài phút một lần app hỏi hệ thống có bản mới chưa. Đang ở trang chủ, không soạn dở phiếu nào thì app tự tải lại. Đang làm dở một màn thì trên đầu trang hiện nút tròn xanh đậm có chấm đỏ (cạnh nút Trang chủ), kèm bong bóng nói bản mới có mấy điều mới, mấy việc cho bộ phận của bạn.
+Vài phút một lần app hỏi hệ thống có bản mới chưa. Đang ở trang chủ, không soạn dở phiếu nào thì app tự tải lại. Đang làm dở một màn thì trên đầu trang hiện nút tròn xanh đậm có chấm đỏ (cạnh nút Trang chủ), kèm bong bóng nói bản mới có mấy điều mới, mấy việc cho bộ phận của bạn. Nút và bong bóng nhấp nháy nhẹ tới khi bạn mở xem.
 
 **Các bước**
 1. Thấy nút tròn có chấm đỏ và bong bóng "Bản mới vNNN đã lên", lưu xong việc đang làm (đơn, phiếu).
@@ -79,20 +79,21 @@ Từ khoá: có gì mới, bản tin phát hành, việc cần làm sau cập nh
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Mọi nhân viên | Bảng Bản mới, màn Các bản đã lên | [[Đã đọc]], [[Xem các bản trước ›]] |
+| Mọi nhân viên | Nút tròn trên đầu trang, bảng Bản mới, màn Các bản đã lên | [[Xem bản mới và các bản trước]], [[Đã đọc]] |
 
-Mỗi bản mới lên app có vài dòng Có gì mới và việc cần làm theo bốn bộ phận: Sales / Quầy, Bếp / Kho, Kế toán / Thu mua, Marketing. Bạn chỉ thấy mở sẵn việc của bộ phận mình (theo ô Bộ phận trên tài khoản); bộ phận khác gọn thành một dòng đếm số việc, bấm mới mở.
+Mỗi bản có Có gì mới và việc của bốn bộ phận. Việc của bộ phận bạn (ô Bộ phận trên tài khoản) mở sẵn, bộ phận khác bấm mới mở.
 
 **Các bước**
-1. Tải lại xong (hay app tự tải ở trang chủ), bảng "Đã lên bản vNNN" hiện một lần. Đọc Việc của bạn.
-2. Bấm "Xem hướng dẫn" dưới một việc để mở đúng mục sổ tay của việc đó.
-3. Bấm [[Đã đọc]]. Bảng không hiện lại cho bản này trên máy này.
-4. Xem lại các bản trước: bấm [[Xem các bản trước ›]] cuối bảng, hoặc lúc nào cũng vào được từ Sổ tay, ô Các bản đã lên ở đầu danh sách chương. Màn Các bản đã lên lọc được Có việc, theo bộ phận và 7 ngày, 30 ngày.
+1. Sau deploy, nút tròn chấm đỏ trên đầu trang và bong bóng "Bản mới vNNN đã lên" nhấp nháy tới khi bạn mở xem.
+2. Bấm [[Xem bản mới và các bản trước]] hoặc nút tròn. Bảng hiện Có gì mới, Việc của bạn, dưới cùng là Các bản trước (bấm một dòng để đọc bản đó).
+3. Bấm "Xem hướng dẫn" dưới một việc để mở đúng mục sổ tay.
+4. Bấm [[Đã đọc]]: nút và bong bóng tắt cho bản này trên máy này.
+5. Xem lại lúc nào cũng được: Sổ tay, ô Các bản đã lên (lọc Có việc, bộ phận, 7 ngày, 30 ngày).
 
 **Lưu ý**
-- Giám đốc, Vận hành và tài khoản chưa ghi bộ phận thấy việc của cả bốn bộ phận.
-- Sai bộ phận: nhờ quản trị hệ thống sửa ô Bộ phận trên tài khoản.
-- Bản chỉ sửa lỗi ngầm thì bảng không hiện.
+- Tài khoản chưa ghi bộ phận thấy việc cả bốn bộ phận. Sai bộ phận: nhờ quản trị sửa ô Bộ phận.
+- Bản chỉ sửa lỗi ngầm thì không báo. Bấm x trên bong bóng thì bong bóng gọn, nút vẫn nhấp nháy.
+- Máy bật Giảm chuyển động thì không nhấp nháy, chỉ có vòng đỏ đứng yên.
 
 ## Đổi mật khẩu khi đang đăng nhập
 Từ khoá: đổi mật khẩu, thay mật khẩu, change password, update password, mật khẩu cũ, mật khẩu mới, đổi pass, update-password
