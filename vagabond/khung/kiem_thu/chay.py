@@ -40,7 +40,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_chon_luong,
 	thu_man_danh_sach_hoso,
 	thu_cua_ngo, thu_cuon_va_o_tim,
-	thu_de_nghi_chi, thu_ttnb_317, thu_duyet_chi_truoc_871, thu_dien_giai, thu_dinh_kem_go,
+	thu_de_nghi_chi, thu_ttnb_317, thu_duyet_chi_truoc_871, thu_meta_tru_the_890, thu_dien_giai, thu_dinh_kem_go,
 	thu_diem_ban_va_chiem,
 	thu_dinh_tuyen_ngan_hang, thu_sepay_mb_247,
 	thu_phi_book_app,
@@ -271,6 +271,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_onepay_dat_637,
 	thu_thiet_ke_rieng_630,
 	thu_banh_si_630,
+	thu_gia_si_890,
+	thu_si_ngung_ban_899,
 	thu_banh_si_thu_769,
 	thu_si_lich_770,
 	thu_si_ngay_lam_786,
@@ -481,6 +483,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_chon_tien_ve_673, thu_can_tru_phi_673,
 	# v726 tin Zalo Báo điểm Club đang có; mẫu nhắc điểm đủ tham số ma_khach.
 	thu_zalo_bao_diem_726,
+	# v888 tin Zalo Nhắc sinh nhật sắp tới, không voucher, chạy riêng tin chúc mừng (anh Việt 17/12/2026).
+	thu_zalo_nhac_sinh_nhat_888,
 	# v803 tin cảm ơn báo điểm chỉ gửi người đặt, không gửi số người nhận quà (anh Việt 13/12/2026).
 	thu_cam_on_nguoi_dat_803,
 	# v727 nhãn đã gỡ không chặn việc lưu ở Biên tập web (anh Việt 07/12/2026).
@@ -572,6 +576,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tro_ly_811,
 	# v824 phiếu onboard: thời hạn hợp đồng, không thử việc là 100% lương (anh Việt 15/12/2026).
 	thu_onboard_824,
+	# v888 phiếu onboard: chức danh, giờ chuẩn theo bộ phận, BHXH, thoả thuận thực tập (#793, anh Việt 17/12/2026).
+	thu_onboard_888,
 	# v835 đơn web ghi khách đến từ đâu, báo cáo BC19 (anh Việt 16/12/2026: đo đơn từ Google).
 	thu_nguon_den_835,
 	# v838 quản lý duyệt hàng tặng tại quầy trước khi giao (anh Việt 16/12/2026).
@@ -584,8 +590,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_hoan_coc_851,
 	# v870 tin việc qua Zalo riêng từng người, chuông app dự phòng (anh Việt chọn A+B 16/12/2026).
 	thu_zalo_rieng_870,
-	# v888 nối Zalo riêng bằng link bot gửi, không chép mã (anh Việt chọn 17/12/2026).
-	thu_zalo_noi_link_888,
+	# v903 nối Zalo riêng bằng link bot gửi, không chép mã (anh Việt chọn 17/12/2026).
+	thu_zalo_noi_link_903,
 	# v858 hồ sơ APP trả trước NCC: gắn hoá đơn đến sau, ngày chi theo sao kê (chị Dung 16/12/2026).
 	thu_app_hd_sau_851,
 	# v859 Kế hoạch mua hàng bánh theo mùa, nhập công thức từ Excel (Thu mua đề xuất 16/12/2026).
@@ -596,18 +602,31 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_ke_hoach_mua_881,
 	# v838 sổ Thiết bị và bảo trì: tủ đông, tủ mát, máy lạnh của Kho (anh Việt chọn hướng B 16/12/2026, #804).
 	thu_bao_tri_838,
+	thu_bao_tri_tem_889,
+	thu_tai_san_ban_giao_889,
 	# v839 Việc cần làm: người mới, onboard bị trả lại chỉ tới người đề xuất; hồ sơ của bạn (Thu mua báo 16/12/2026).
 	thu_viec_dung_nguoi_839,
 	# v854 bản tin Có gì mới trong app, việc theo bộ phận, cùng nguồn _phien-ban.md (anh Việt 16/12/2026).
 	thu_ban_tin_847,
 	# v874 Bạn đồng hành, Đậu tích phước trên màn Chấm công (anh Việt duyệt 16/12/2026, PR 808).
 	thu_ban_dong_hanh_874,
+	# v896 Pâtisserie University: chương trình học chung, 3 câu mỗi ca, chuỗi ngày (anh Việt chốt 17/12/2026).
+	thu_dao_tao_896,
+	# v898 quản lý nhập câu hỏi Pâtisserie University trên app; dấu ✓ ✕ một mình nằm giữa ô (anh Việt 18/12/2026).
+	thu_pu_soan_898,
 	# v877 món không theo dõi tồn có công thức (món nước D1) bán ra trừ thẳng nguyên liệu (Khải, anh Việt 16/12/2026).
 	thu_tru_nvl_cong_thuc_877,
 	# v883 nhận gộp theo nhà cung cấp, phiếu điều chuyển điền nhanh (anh Việt chọn A, B, C 16/12/2026).
 	thu_kho_nhan_chuyen_838,
 	# v884 một nguồn giá mua (Bảng giá nhập) và vai Thu mua gom một chỗ (anh Việt chốt 16/12/2026, #825).
 	thu_gia_mua_884,
+	# v889 Vagabond Atelier Core: app cá nhân bằng tiếng Việt, thử Thu mua (anh Việt giao 17/12/2026, #825).
+	thu_atelier_889,
+	thu_atelier_890,
+	# v898 Máy gợi ý cấp cho thành phần phiếu đề xuất công thức (anh Việt 18/12/2026).
+	thu_goi_y_cap_898,
+	# v900 mời nhân viên là máy tự xếp gói theo bộ phận; Quản lý người dùng hiện nhân viên chưa có gói (anh Việt 18/12/2026).
+	thu_goi_theo_bo_phan_900,
 )
 
 

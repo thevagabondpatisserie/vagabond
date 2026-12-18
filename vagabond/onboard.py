@@ -67,7 +67,8 @@ MAC_DINH = {
 # Các ô vào email. Đổi một ô trong số này sau khi đã duyệt thì phiếu về Chờ duyệt.
 O_KHOA = ("ho_ten", "sdt", "email", "bo_phan", "truong_bo_phan", "noi_lam", "hinh_thuc", "phan_loai",
 	"ngay_bat_dau", "cach_tinh_luong", "luong_chinh_thuc", "luong_gio",
-	"ten_phu_cap", "phu_cap", "ty_le_thu_viec", "thang_thu_viec", "thoi_han_hd")
+	"ten_phu_cap", "phu_cap", "ty_le_thu_viec", "thang_thu_viec", "thoi_han_hd",
+	"chuc_danh", "gio_chuan_tuan", "ngay_nghi")
 TEN_O = {
 	"ho_ten": "Họ và tên", "sdt": "Số điện thoại", "email": "Email", "bo_phan": "Bộ phận",
 	"truong_bo_phan": "Trưởng bộ phận", "ngay_bat_dau": "Ngày bắt đầu tính lương",
@@ -75,7 +76,20 @@ TEN_O = {
 	"ty_le_thu_viec": "Lương thử việc", "thang_thu_viec": "Thời gian thử việc",
 	"noi_lam": "Nơi làm", "hinh_thuc": "Hình thức làm việc", "phan_loai": "Phân loại nhân viên",
 	"cach_tinh_luong": "Cách tính lương", "luong_gio": "Lương giờ", "thoi_han_hd": "Thời hạn hợp đồng",
+	"chuc_danh": "Chức danh", "gio_chuan_tuan": "Giờ chuẩn một tuần", "ngay_nghi": "Ngày nghỉ trong tuần",
 }
+
+# v888 (#793, anh Việt chốt 17/12/2026): bốn câu Phòng Nhân sự từng hỏi lại.
+# 1. Chức danh là ô gõ. 2. Giờ chuẩn theo bộ phận, có bộ phận không nghỉ thứ 7: phiếu ghi giờ
+# một tuần và ngày nghỉ, phiếu mới điền sẵn theo phiếu gần nhất của cùng bộ phận.
+# 3. Ký hợp đồng lao động thì đóng bảo hiểm xã hội từ tháng đầu của hợp đồng.
+# 4. Thực tập sinh ký thoả thuận thực tập (không phải hợp đồng lao động, không đóng BHXH).
+# Bộ luật Lao động 2019 Điều 105: giờ làm bình thường không quá 48 giờ một tuần.
+NGAY_NGHI = ("Nghỉ thứ 7 và CN", "Nghỉ chủ nhật", "Nghỉ xoay ca")
+GIO_TUAN_TOI_DA = 48
+# Phiếu đã qua người duyệt mới làm mẫu giờ chuẩn cho bộ phận (_lich_cac_bo_phan).
+TT_LAM_MAU_LICH = ("Đã duyệt", "Đã gửi Phòng Nhân sự", "Phòng Nhân sự đã duyệt")
+THUC_TAP = "Thực tập"
 
 # v824 (anh Việt 15/12/2026): Phòng Nhân sự phải hỏi lại "ký hợp đồng bao lâu" và "không thử việc
 # mà lương thử việc 85%". Phiếu ghi thời hạn hợp đồng lao động; không thử việc thì lương 100%.
@@ -261,11 +275,62 @@ def dong_hd(p):
 		return ""
 	tv = int(p.get("thang_thu_viec") or 0)
 	bd = bat_dau_hd(p.get("ngay_bat_dau"), tv)
-	ten = "hợp đồng lao động sau thử việc" if tv else "hợp đồng lao động"
+	ten = giay_ky(p) + (" sau thử việc" if tv else "")
 	if th == KHONG_XD:
 		return "%s, %s%s" % (th, ten, (" từ " + _dmy(bd)) if bd else "")
 	het = het_hd(p.get("ngay_bat_dau"), tv, th)
 	return "%s, %s%s" % (th, ten, (" từ %s tới %s" % (_dmy(bd), _dmy(het))) if bd and het else "")
+
+
+def la_thuc_tap(p):
+	"""THUẦN: phiếu thực tập (kể cả phiếu cũ ghi Thực tập ở ô hình thức)."""
+	return nang_phan_loai(p)["phan_loai"] == THUC_TAP
+
+
+def giay_ky(p):
+	"""THUẦN: giấy tờ người mới ký (v888): thực tập sinh ký thoả thuận thực tập, còn lại ký
+	hợp đồng lao động."""
+	return "thoả thuận thực tập" if la_thuc_tap(p) else "hợp đồng lao động"
+
+
+def dong_bhxh(p):
+	"""THUẦN: câu bảo hiểm xã hội (v888, anh Việt chốt 17/12/2026): ký hợp đồng lao động thì
+	đóng từ tháng đầu của hợp đồng (có thử việc là tháng sau khi hết thử việc); thực tập sinh
+	ký thoả thuận thực tập thì không đóng. Chưa có ngày bắt đầu thì chuỗi rỗng."""
+	if la_thuc_tap(p):
+		return "không đóng, thực tập sinh ký thoả thuận thực tập"
+	bd = bat_dau_hd(p.get("ngay_bat_dau"), int(p.get("thang_thu_viec") or 0))
+	if not bd:
+		return ""
+	return "đóng từ tháng %02d/%d, tháng đầu của hợp đồng lao động" % (bd.month, bd.year)
+
+
+def dong_gio_lam(p):
+	"""THUẦN: câu thời giờ làm việc (v888). Phiếu cũ chưa ghi là chuỗi rỗng."""
+	gio = p.get("gio_chuan_tuan")
+	nghi = str(p.get("ngay_nghi") or "").strip()
+	phan = []
+	if gio not in (None, "") and float(gio or 0) > 0:
+		phan.append("%s giờ một tuần" % _so_dep(gio))
+	if nghi:
+		phan.append(nghi.replace("CN", "chủ nhật").lower() if nghi != NGAY_NGHI[2] else "nghỉ một ngày theo ca xoay")
+	return ", ".join(phan)
+
+
+def lich_theo_bo_phan(rows):
+	"""THUẦN: giờ chuẩn và ngày nghỉ của từng bộ phận lấy từ phiếu onboard gần nhất có ghi
+	(rows đã xếp mới trước). Anh chốt giờ chuẩn theo bộ phận: phiếu mới điền sẵn, vẫn sửa được."""
+	ra = {}
+	for r in rows or []:
+		bp = r.get("bo_phan")
+		if not bp or bp in ra:
+			continue
+		gio = r.get("gio_chuan_tuan")
+		nghi = str(r.get("ngay_nghi") or "").strip()
+		if gio in (None, "") or not float(gio or 0) or nghi not in NGAY_NGHI:
+			continue
+		ra[bp] = {"gio_chuan_tuan": float(gio), "ngay_nghi": nghi}
+	return ra
 
 
 def het_thu_viec(ngay_bat_dau, thang):
@@ -290,7 +355,8 @@ def chuan_phieu(du_lieu, cai_dat, de_xuat=False):
 	cd = lay_cai_dat(cai_dat)
 	ra = {}
 	for k, toi_da in (("ho_ten", 140), ("sdt", 20), ("bo_phan", 140), ("truong_bo_phan", 140),
-			("ten_phu_cap", 140), ("noi_lam", 140), ("hinh_thuc", 60), ("phan_loai", 60), ("cach_tinh_luong", 20)):
+			("ten_phu_cap", 140), ("noi_lam", 140), ("hinh_thuc", 60), ("phan_loai", 60), ("cach_tinh_luong", 20),
+			("chuc_danh", 140), ("ngay_nghi", 40)):
 		ra[k] = str(d.get(k) or "").strip()[:toi_da]
 	ra.update(nang_phan_loai(ra))
 	if ra["hinh_thuc"] and ra["hinh_thuc"] not in HINH_THUC_LAM:
@@ -339,9 +405,21 @@ def chuan_phieu(du_lieu, cai_dat, de_xuat=False):
 	ra["thoi_han_hd"] = hd
 	if ra["phu_cap"] and not ra["ten_phu_cap"]:
 		return "Ghi tên phụ cấp (ví dụ Xe máy cá nhân).", {}
+	if ra["ngay_nghi"] and ra["ngay_nghi"] not in NGAY_NGHI:
+		return "Ngày nghỉ trong tuần chọn một trong: %s." % ", ".join(NGAY_NGHI), {}
+	gio = _so(d.get("gio_chuan_tuan"))
+	# ERPNext lưu ô Float trống thành 0 (Codex #852): 0 giờ một tuần là "chưa điền", không phải giờ sai.
+	if gio == 0:
+		gio = None
+	if gio == "loi" or (gio is not None and (gio < 0 or gio > GIO_TUAN_TOI_DA)):
+		return "Giờ chuẩn một tuần là số giờ từ 1 tới %d (luật lao động)." % GIO_TUAN_TOI_DA, {}
+	ra["gio_chuan_tuan"] = gio
 	if de_xuat:
-		thieu = [TEN_O[k] for k in ("ho_ten", "sdt", "email", "bo_phan", "truong_bo_phan", "noi_lam",
+		thieu = [TEN_O[k] for k in ("ho_ten", "sdt", "email", "bo_phan", "chuc_danh", "truong_bo_phan", "noi_lam",
 			"hinh_thuc", "phan_loai", "ngay_bat_dau", "thoi_han_hd") if not ra.get(k)]
+		# Lương tháng chia theo giờ chuẩn: phải có giờ chuẩn và ngày nghỉ. Lương giờ tính theo giờ công.
+		if ra["cach_tinh_luong"] == THEO_THANG:
+			thieu += [TEN_O[k] for k in ("gio_chuan_tuan", "ngay_nghi") if not ra.get(k)]
 		if ra["cach_tinh_luong"] == THEO_GIO and not ra.get("luong_gio"):
 			thieu.append("Lương giờ")
 		if ra["cach_tinh_luong"] == THEO_THANG and not ra.get("luong_chinh_thuc"):
@@ -374,7 +452,7 @@ def doi_khoa(cu, moi):
 	def chuan(k, v):
 		if k == "cach_tinh_luong":
 			return cach_tinh(v)
-		if k in ("luong_chinh_thuc", "phu_cap", "ty_le_thu_viec", "luong_gio"):
+		if k in ("luong_chinh_thuc", "phu_cap", "ty_le_thu_viec", "luong_gio", "gio_chuan_tuan"):
 			try:
 				return round(float(v or 0), 2)
 			except (TypeError, ValueError):
@@ -509,14 +587,19 @@ def van_ban(p, cai_dat, doi=None, lan=1):
 		"1. Họ và tên: %s" % (p.get("ho_ten") or ""),
 		"2. Số điện thoại: %s" % (p.get("sdt") or ""),
 		"3. Email: %s" % (p.get("email") or ""),
-		"4. Bộ phận: %s, trưởng bộ phận: %s" % (p.get("ten_bo_phan") or p.get("bo_phan") or "", p.get("truong_bo_phan") or ""),
+		"4. Bộ phận: %s%s, trưởng bộ phận: %s" % (p.get("ten_bo_phan") or p.get("bo_phan") or "",
+			(", chức danh: " + str(p.get("chuc_danh")).strip()) if str(p.get("chuc_danh") or "").strip() else "", p.get("truong_bo_phan") or ""),
 		"5. Nơi làm: %s" % (p.get("noi_lam") or ""),
 		"6. Hình thức làm việc: %s" % (pl["hinh_thuc"] or ""),
 		"7. Phân loại nhân viên: %s" % (pl["phan_loai"] or ""),
 		"8. Ngày bắt đầu tính lương: %s" % _dmy(p.get("ngay_bat_dau")),
 		"9. Lương chính thức: %s" % luong,
 		"10. Thử việc: %s" % dong_tv(p),
-	] + (["11. Thời hạn hợp đồng: %s" % hd] if hd else [])
+	]
+	them = ([("Thời hạn thực tập" if la_thuc_tap(p) else "Thời hạn hợp đồng", hd)] if hd else [])
+	# v888: thời giờ làm việc và bảo hiểm xã hội đánh số nối tiếp (phiếu cũ thiếu ô thì bỏ dòng).
+	them += [(t, v) for t, v in (("Thời giờ làm việc", dong_gio_lam(p)), ("Bảo hiểm xã hội", dong_bhxh(p))) if v]
+	dong += ["%d. %s: %s" % (11 + i, t, v) for i, (t, v) in enumerate(them)]
 	dau = [str(cd["loi_mo_dau"] or "").strip()] if str(cd["loi_mo_dau"] or "").strip() else []
 	if lan > 1 and doi:
 		dau.append("Bản cập nhật: đổi %s." % ", ".join(TEN_O.get(k, k).lower() for k in doi))
@@ -696,7 +779,22 @@ def _dien_san(ung_vien):
 		"hinh_thuc": nang_phan_loai(vt)["hinh_thuc"] or "", "phan_loai": nang_phan_loai(vt)["phan_loai"] or "Chính thức",
 		"ngay_bat_dau": None, "cach_tinh_luong": THEO_THANG, "luong_chinh_thuc": None, "luong_gio": None, "ten_phu_cap": "", "phu_cap": None,
 		"ty_le_thu_viec": float(cd["ty_le_thu_viec"]), "thang_thu_viec": int(cd["thang_thu_viec"]),
-		"het_thu_viec": None, "thoi_han_hd": "", "ten_vi_tri": uv.get("ten_vi_tri") or ""}
+		"het_thu_viec": None, "thoi_han_hd": "", "ten_vi_tri": uv.get("ten_vi_tri") or "",
+		"chuc_danh": uv.get("ten_vi_tri") or "", **_lich_bp(vt.get("bo_phan"))}
+
+
+def _lich_cac_bo_phan():
+	"""Giờ chuẩn, ngày nghỉ theo bộ phận từ phiếu onboard gần nhất ĐÃ ĐƯỢC DUYỆT (tối đa 500 phiếu
+	mới nhất, đủ cho mọi bộ phận của tiệm). Phiếu nháp, chờ duyệt, bị trả lại chưa qua Kế toán hay
+	giám đốc nên không làm mẫu cho phiếu sau (Codex #852: số gõ nhầm lan sang phiếu khác)."""
+	return lich_theo_bo_phan(frappe.get_all(DT, filters={"gio_chuan_tuan": [">", 0], "bo_phan": ["is", "set"],
+		"trang_thai": ["in", list(TT_LAM_MAU_LICH)]},
+		fields=["bo_phan", "gio_chuan_tuan", "ngay_nghi"], order_by="modified desc", limit_page_length=500))
+
+
+def _lich_bp(bp):
+	x = _lich_cac_bo_phan().get(bp) if bp else None
+	return dict(x) if x else {"gio_chuan_tuan": None, "ngay_nghi": ""}
 
 
 def _ten_bp(bp):
@@ -738,6 +836,10 @@ def _cho_man(doc=None, ung_vien=None):
 	p["cach_tinh_luong"] = cach_tinh(p.get("cach_tinh_luong"))
 	p["ty_le_thu_viec"] = ty_le_tv(p.get("thang_thu_viec"), p.get("ty_le_thu_viec"))
 	p["thoi_han_hd"] = p.get("thoi_han_hd") or ""
+	p["chuc_danh"] = p.get("chuc_danh") or ""
+	p["ngay_nghi"] = p.get("ngay_nghi") or ""
+	# Ô Float trống lưu thành 0 (cả phiếu tạo trước v888): trả màn là trống để app không gửi lại 0.
+	p["gio_chuan_tuan"] = p.get("gio_chuan_tuan") or None
 	for k in ("ngay_bat_dau", "het_thu_viec"):
 		if p.get(k):
 			p[k] = str(p[k])[:10]
@@ -761,7 +863,9 @@ def _cho_man(doc=None, ung_vien=None):
 			for x in (doc.nhat_ky if doc else [])],
 		"ho_so": _ho_so_tom_tat(doc),
 		"lua_chon": {"cach_tinh_luong": list(CACH_TINH_LUONG), "hinh_thuc": list(HINH_THUC_LAM),
-			"phan_loai": list(PHAN_LOAI), "thoi_han_hd": list(THOI_HAN_HD), "noi_lam": ds_noi_lam(_noi_lam_mau(), p.get("noi_lam"))},
+			"phan_loai": list(PHAN_LOAI), "thoi_han_hd": list(THOI_HAN_HD), "noi_lam": ds_noi_lam(_noi_lam_mau(), p.get("noi_lam")),
+			"ngay_nghi": list(NGAY_NGHI)},
+		"lich_bo_phan": _lich_cac_bo_phan() if not (doc and doc.da_an_danh) else {},
 	}
 
 

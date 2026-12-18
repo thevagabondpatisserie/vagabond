@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v888 (anh Việt chọn 17/12/2026): nối Zalo riêng bằng LINK bot gửi, không chép mã.
+"""v903 (anh Việt chọn 17/12/2026): nối Zalo riêng bằng LINK bot gửi, không chép mã.
 
 Anh Việt: "có cách nào kết nối luôn trong app được không nhỉ, đừng bắt copy rồi nhắn vào zalo".
 Zalo chưa nối nhắn bot một chữ bất kỳ thì bot gửi lại link một lần; mở link là màn app hỏi
@@ -38,7 +38,7 @@ class _CacheRedis(_Cache):
 		return 1 if self.d.pop(k, None) is not None else 0
 
 
-@ca("v888 phép thuần: link nối, câu bot, mã link chỉ nhận đúng dạng máy sinh")
+@ca("v903 phép thuần: link nối, câu bot, mã link chỉ nhận đúng dạng máy sinh")
 def _thuan():
 	la("link", zr.link_noi("https://app.vi-du.vn/", MA_LINK), "https://app.vi-du.vn/nhan-tin-viec-qua-zalo?noi=" + MA_LINK)
 	dung("câu bot có link và bước bấm", "https://x/y" in zr.soan_link_noi("https://x/y") and "Nối Zalo này" in zr.soan_link_noi("https://x/y"))
@@ -50,7 +50,7 @@ def _thuan():
 	dung("không có gạch dài trong câu bot", "\u2014" not in zr.soan_link_noi("x") and "\u2013" not in zr.soan_link_noi("x"))
 
 
-@ca("v888 can_gui_link: Zalo chưa nối thì gửi; đã nối thì không; nhắn liền chỉ một link trong 2 phút")
+@ca("v903 can_gui_link: Zalo chưa nối thì gửi; đã nối thì không; nhắn liền chỉ một link trong 2 phút")
 def _can_gui():
 	bang, c = _Bang([{"name": "ZR-1", "user": "a@vi-du.vn", "chat_id": "u-da-noi", "bat": 1},
 		{"name": "ZR-2", "user": "b@vi-du.vn", "chat_id": "u-da-ngung", "bat": 0}]), _Cache()
@@ -63,7 +63,7 @@ def _can_gui():
 	la("bảng chưa có", _voi(ps() + [patch.object(zr, "_co_bang", lambda: False)], lambda: zr.can_gui_link("u-khac")), False)
 
 
-@ca("v888 gui_link: lưu mã link 30 phút với mã chat, bot, tên Zalo; tin gửi đúng chat có link màn nối")
+@ca("v903 gui_link: lưu mã link 30 phút với mã chat, bot, tên Zalo; tin gửi đúng chat có link màn nối")
 def _gui():
 	c, gui = _Cache(), []
 	from vagabond import lien_ket_app
@@ -86,7 +86,7 @@ def _noi_link(bang, c, user, ma, xep):
 			lambda: zr.noi_bang_link(ma))
 
 
-@ca("v888 Codex #854: chat chưa nối đã rời danh sách 20 chat mới: link, mã sai, mã nhóm vẫn gửi bằng ĐÚNG bot đã nhận tin, không đoán bot chính")
+@ca("v903 Codex #854: chat chưa nối đã rời danh sách 20 chat mới: link, mã sai, mã nhóm vẫn gửi bằng ĐÚNG bot đã nhận tin, không đoán bot chính")
 def _dung_bot():
 	goi = []
 	f = kz.frappe
@@ -103,7 +103,7 @@ def _dung_bot():
 	la("bot đúng từng tin", goi, [("u-ngoai-ds", "2"), ("u-ngoai-ds", "3"), ("g-ngoai-ds", "2"), ("g-co-dong", "1")])
 
 
-@ca("v888 noi_bang_link: nối người đang đăng nhập với Zalo của link, đúng bot; link dùng một lần; bỏ mã 4 số còn treo")
+@ca("v903 noi_bang_link: nối người đang đăng nhập với Zalo của link, đúng bot; link dùng một lần; bỏ mã 4 số còn treo")
 def _noi():
 	for c in (_Cache(), _CacheRedis()):
 		bang, xep = _Bang([]), []
@@ -128,7 +128,7 @@ def _noi():
 			dung("link sai báo lỗi", "đã dùng" in str(e))
 
 
-@ca("v888 _gianh: hai lượt lấy cùng một khoá thì chỉ lượt đầu được")
+@ca("v903 _gianh: hai lượt lấy cùng một khoá thì chỉ lượt đầu được")
 def _gianh():
 	for c in (_Cache(), _CacheRedis()):
 		c.set_value("k", {"x": 1})
@@ -136,7 +136,7 @@ def _gianh():
 		la("lượt hai", zr._gianh(c, "k"), False)
 
 
-@ca("v888 xem_link: link còn dùng được trả tên Zalo và tên tài khoản, không nối; link hết hạn trả hop_le 0")
+@ca("v903 xem_link: link còn dùng được trả tên Zalo và tên tài khoản, không nối; link hết hạn trả hop_le 0")
 def _xem():
 	c, bang = _Cache(), _Bang([])
 	c.set_value("vgb_zr_link:" + MA_LINK, {"chat_id": "u-moi", "bot": "1", "ten": "Lan Kho"})
@@ -149,7 +149,7 @@ def _xem():
 		la("hết hạn", _voi(_gia(bang, c) + [patch.object(zr, "_chi_dang_nhap", lambda: None)], lambda: zr.xem_link("Zzz_khong_co_1234567")), {"hop_le": 0})
 
 
-@ca("v888 điểm nhận của bot: chat riêng không phải mã thì xếp gửi link (bot, tên Zalo); mã vẫn nối; nhóm không; lỗi phần mới không chặn nhóm")
+@ca("v903 điểm nhận của bot: chat riêng không phải mã thì xếp gửi link (bot, tên Zalo); mã vẫn nối; nhóm không; lỗi phần mới không chặn nhóm")
 def _nhan():
 	f = kz.frappe
 	goi, xep = [], []

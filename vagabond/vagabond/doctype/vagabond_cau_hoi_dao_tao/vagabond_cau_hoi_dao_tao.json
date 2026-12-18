@@ -1,0 +1,122 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "autoname": "CHDT-.#####",
+ "creation": "2026-12-17 23:30:00.000000",
+ "description": "Câu hỏi Pâtisserie University (dao_tao.py). Chỉ câu trạng thái dung mới ra đề. Nhập bằng Data Import.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "cau_hoi",
+  "chu_de",
+  "do_kho",
+  "trang_thai",
+  "lua_chon_a",
+  "lua_chon_b",
+  "lua_chon_c",
+  "lua_chon_d",
+  "dap_an",
+  "giai_thich",
+  "nguon"
+ ],
+ "fields": [
+  {
+   "fieldname": "cau_hoi",
+   "fieldtype": "Small Text",
+   "label": "Câu hỏi",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "chu_de",
+   "fieldtype": "Select",
+   "label": "Chủ đề",
+   "options": "thuong_hieu\ncong_thuc\nbao_quan\nchao_khach\nnghi_le\ntieng_anh\nchung",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "do_kho",
+   "fieldtype": "Select",
+   "label": "Độ khó",
+   "options": "de\nvua\nkho",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "options": "cho_duyet\ndung\nbo",
+   "default": "cho_duyet",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "lua_chon_a",
+   "fieldtype": "Data",
+   "label": "Lựa chọn A",
+   "reqd": 1
+  },
+  {
+   "fieldname": "lua_chon_b",
+   "fieldtype": "Data",
+   "label": "Lựa chọn B",
+   "reqd": 1
+  },
+  {
+   "fieldname": "lua_chon_c",
+   "fieldtype": "Data",
+   "label": "Lựa chọn C"
+  },
+  {
+   "fieldname": "lua_chon_d",
+   "fieldtype": "Data",
+   "label": "Lựa chọn D"
+  },
+  {
+   "fieldname": "dap_an",
+   "fieldtype": "Select",
+   "label": "Đáp án đúng",
+   "options": "a\nb\nc\nd",
+   "reqd": 1
+  },
+  {
+   "fieldname": "giai_thich",
+   "fieldtype": "Small Text",
+   "label": "Lời giải (hiện sau khi trả lời)"
+  },
+  {
+   "fieldname": "nguon",
+   "fieldtype": "Data",
+   "label": "Nguồn (nhánh sơ đồ hoặc tài liệu)"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-17 23:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Cau Hoi Dao Tao",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "import": 1,
+   "export": 1,
+   "report": 1
+  }
+ ],
+ "search_fields": "cau_hoi",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "cau_hoi",
+ "track_changes": 1
+}

@@ -280,7 +280,7 @@ var zrHen = 0;
 var ZR_TT = [
   { k: '', t: 'Tất cả', m: 'x' }, { k: 'noi', t: 'Đã nối', m: 'g' }, { k: 'chua', t: 'Chưa nối', m: 'y' }, { k: 'loi', t: 'Zalo từ chối', m: 'r' }
 ];
-/* v888 (anh Việt 17/12/2026: "đừng bắt copy rồi nhắn vào zalo"): Zalo chưa nối nhắn bot một chữ bất kỳ
+/* v903 (anh Việt 17/12/2026: "đừng bắt copy rồi nhắn vào zalo"): Zalo chưa nối nhắn bot một chữ bất kỳ
    thì bot gửi lại link /nhan-tin-viec-qua-zalo?noi=<mã link>. Mở link là màn này hỏi "Nối Zalo này?"
    rồi nối cho người đang đăng nhập. Chỉ nhận đúng đường màn này và mã đúng dạng máy sinh. */
 function zrNoiTuDiaChi(tim, duong) {
@@ -337,7 +337,7 @@ async function scrZaloRieng() {
   /* Người đã rời màn (lùi, Trang chủ) trước khi máy chủ trả lời thì không vẽ đè màn mới (#793). */
   if (!conMan()) return;
   zrKq = kq;
-  /* v888: mở từ link bot gửi. Link dùng một lần nên bỏ khỏi địa chỉ ngay (tải lại không hỏi lần hai). */
+  /* v903: mở từ link bot gửi. Link dùng một lần nên bỏ khỏi địa chỉ ngay (tải lại không hỏi lần hai). */
   if (ZR_NOI && kq.san_sang && kq.bo_phan.length) {
     var noi = ZR_NOI, xl;
     ZR_NOI = ''; zrBoNoiDiaChi();
@@ -355,7 +355,7 @@ async function scrZaloRieng() {
   zrVe();
 }
 
-/* v888: hỏi lại trước khi nối Zalo mở từ link (link chuyển tiếp nhầm người thì người nhận thấy tên Zalo lạ). */
+/* v903: hỏi lại trước khi nối Zalo mở từ link (link chuyển tiếp nhầm người thì người nhận thấy tên Zalo lạ). */
 function zrHoiNoi(noi, xl) {
   var kq = zrKq || {}, td = 'Nhận tin việc qua Zalo', bp = (kq.bo_phan || []).join(', ');
   clearTimeout(zrHen);
@@ -434,7 +434,7 @@ function zrVe() {
       : '<div style="font-size:14px;color:#b3261e;line-height:1.5">' + h(kq.loi_ma || 'Chưa lấy được mã.') + '</div>';
     var buoc1 = kq.link_bot ? 'Bấm <b>Mở Zalo</b> ở dưới' : /* v882: anh Việt thử 16/12, link zalo.me theo tên bot không mở được; đường chắc chắn là qua danh sách thành viên nhóm. */
       'Trong Zalo, mở một nhóm nội bộ có bot của tiệm, vào <b>Quản lý thành viên</b>, bấm vào bot (dòng ghi Tài khoản Bot), bấm nút <b>nhắn tin</b>';
-    /* v888: lối chính là nhắn bot một chữ rồi bấm link bot gửi lại; mã 4 số là cách dự phòng. */
+    /* v903: lối chính là nhắn bot một chữ rồi bấm link bot gửi lại; mã 4 số là cách dự phòng. */
     var loiLink = zrLoiLink ? '<div class="card" style="padding:12px 14px;border:1.5px solid #fecaca;background:#fef2f2;font-size:14px;line-height:1.5;color:#b3261e">' +
       '<b>Chưa nối được.</b> ' + h(zrLoiLink) + '</div>' : '';
     zrLoiLink = '';

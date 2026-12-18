@@ -25,7 +25,7 @@ Cách chạy
 
 Không gửi gì khi chưa ai nối: bản này chỉ thêm cửa nối, không tự bật cho ai.
 
-v888: nối bằng LINK, không chép mã (anh Việt 17/12/2026: "có cách nào kết nối luôn trong app
+v903: nối bằng LINK, không chép mã (anh Việt 17/12/2026: "có cách nào kết nối luôn trong app
 được không nhỉ, đừng bắt copy rồi nhắn vào zalo"). Zalo không cho app mở sẵn khung chat bot
 hay điền sẵn tin, và bot chỉ nhắn được người đã nhắn nó trước, nên nhân viên vẫn nhắn bot một
 lần. Tin chat riêng KHÔNG phải mã, từ một Zalo chưa nối, thì bot gửi lại một link một lần
@@ -68,7 +68,7 @@ BO_PHAN_NHAN = {
 	"Ban giám đốc": ("Ban giám đốc",),
 }
 
-# v888: link nối gửi trong chat riêng. Mã link chỉ gồm chữ, số, gạch (token_urlsafe).
+# v903: link nối gửi trong chat riêng. Mã link chỉ gồm chữ, số, gạch (token_urlsafe).
 DUONG_MAN = "/nhan-tin-viec-qua-zalo"
 MAU_LINK = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 LINK_SONG_GIAY = 30 * 60
@@ -152,19 +152,19 @@ def soan_da_noi(ten, bo_phan):
 
 
 def soan_link_noi(link):
-	"""THUẦN (v888): tin bot gửi cho Zalo chưa nối vừa nhắn bot."""
+	"""THUẦN (v903): tin bot gửi cho Zalo chưa nối vừa nhắn bot."""
 	return ("Chào bạn. Bấm link dưới để nối Zalo này với tài khoản của bạn trên app Vagabond, "
 		"rồi bấm Nối Zalo này:\n%s\nLink dùng một lần trong 30 phút. Chưa đăng nhập thì đăng nhập "
 		"app một lần, màn nối tự mở tiếp." % link)
 
 
 def link_noi(goc, ma_link):
-	"""THUẦN (v888): đường mở màn nối trong app."""
+	"""THUẦN (v903): đường mở màn nối trong app."""
 	return str(goc or "").rstrip("/") + DUONG_MAN + "?noi=" + ma_link
 
 
 def ma_link_hop_le(v):
-	"""THUẦN (v888): mã link lấy từ địa chỉ, chỉ nhận đúng dạng máy sinh."""
+	"""THUẦN (v903): mã link lấy từ địa chỉ, chỉ nhận đúng dạng máy sinh."""
 	v = str(v or "").strip()
 	return v if MAU_LINK.match(v) else ""
 
@@ -378,7 +378,7 @@ def _noi_chat(u, chat_id, bot):
 
 
 def can_gui_link(chat_id):
-	"""v888: gọi từ kenh_zalo.nhan khi chat riêng nhắn bot một tin KHÔNG phải mã. True nếu nên
+	"""v903: gọi từ kenh_zalo.nhan khi chat riêng nhắn bot một tin KHÔNG phải mã. True nếu nên
 	gửi link nối: bảng đã có, Zalo này chưa nối cho ai, và chưa gửi link trong 2 phút qua.
 	Ghi dấu đã gửi ngay tại đây (trước khi xếp việc) để hai tin sát nhau chỉ ra một link."""
 	chat_id = str(chat_id or "").strip()
@@ -394,7 +394,7 @@ def can_gui_link(chat_id):
 
 
 def gui_link(chat_id, bot=None, ten_zalo=""):
-	"""Worker (v888): tạo mã link một lần cho Zalo vừa nhắn và gửi link vào chat riêng đó."""
+	"""Worker (v903): tạo mã link một lần cho Zalo vừa nhắn và gửi link vào chat riêng đó."""
 	from vagabond import kenh_zalo, lien_ket_app
 	ma_link = secrets.token_urlsafe(18)
 	frappe.cache().set_value(_khoa_link(ma_link), {"chat_id": str(chat_id).strip(), "bot": str(bot or "1"),
@@ -414,7 +414,7 @@ def _doc_link(noi):
 
 @frappe.whitelist()
 def xem_link(noi=None):
-	"""v888: màn nối hỏi lại trước khi nối: link còn dùng được không, Zalo tên gì. Không nối."""
+	"""v903: màn nối hỏi lại trước khi nối: link còn dùng được không, Zalo tên gì. Không nối."""
 	_chi_dang_nhap()
 	_v, d = _doc_link(noi)
 	if not d:
@@ -425,7 +425,7 @@ def xem_link(noi=None):
 
 @frappe.whitelist(methods=["POST"])
 def noi_bang_link(noi=None):
-	"""v888: người đang đăng nhập bấm Nối Zalo này trên màn mở từ link bot gửi. Link dùng một
+	"""v903: người đang đăng nhập bấm Nối Zalo này trên màn mở từ link bot gửi. Link dùng một
 	lần: hai lượt bấm cùng lúc (hay hai người cùng mở) thì chỉ một lượt nối."""
 	_chi_dang_nhap()
 	if not _co_bang():

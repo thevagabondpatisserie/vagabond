@@ -69,7 +69,9 @@ CUA_NGO = {
 		# khách (trần lượt, chỉ đơn của khách phiên, đúng ngày đang đề xuất).
 		"xep_lich", "dong_y_lich",
 		# v786: xep_ngay_lam (Bếp xếp ngày làm trên Kiểm bánh, QUYEN_XEM_SI).
-		"xep_ngay_lam"],
+		"xep_ngay_lam",
+		# v899: ngung_ban, ban_lai (Sales ngừng hay bán lại một món cho quán, QUYEN_SALES_SI).
+		"ngung_ban", "ban_lai"],
 	# v630 bánh thiết kế riêng: dat, tai_anh_mau, trang_thai_don, nho_tu_van mở
 	# cho khách vãng lai (có trần lượt, trang_thai_don cần khoá riêng của đơn);
 	# sáu hàm màn Đơn đặt trước chặn vai QUYEN_TKR ở máy chủ, ghi_so_phieu
@@ -101,6 +103,9 @@ CUA_NGO = {
 	"bo_phan_ns.py": ["ds", "luu"],
 	"ban_dong_hanh.py": ["chon"],
 	"dau_tich_phuoc.py": ["gui", "hu_dau", "da_moi"],
+	# v896 Pâtisserie University: đề hôm nay, trả lời, tổng quan (chỉ đọc hoặc ghi của chính mình).
+	"dao_tao.py": ["luot_hom_nay", "tra_loi", "tong_quan"],
+	"dao_tao_soan.py": ["danh_sach", "luu", "doi_trang_thai", "nhap_nhieu"],
 	"cham_cong.py": ["cai_dat_xem", "cai_dat_luu", "ap_goi_y_diem", "cua_toi", "dong_y", "cham", "xem_anh", "anh_dang_ky", "lich_toi", "dong_nghiep",
 		"ds_nguoi", "xep_lich_xem", "xep_them", "xep_bo", "chep_tuan_truoc", "gui_lich", "bang_cong", "sua_gio", "chi_tiet_ca", "khoa_ky", "xuat", "dang_ky_xem", "dang_ky_gui", "xep_nhan", "xep_nhan_het",
 		"luu_mau_lich", "xoa_mau_lich", "xep_theo_mau"],
@@ -197,6 +202,10 @@ CUA_NGO = {
 	"mau_in_quay.py": ["danh_sach", "luu", "tra_mac_dinh"],
 	# v631: diem ban tu nhan theo tai khoan, bang gia rieng theo diem.
 	"diem_ban.py": ["danh_sach", "luu", "bang_gia_diem", "luu_gia", "xuat_excel_gia", "nap_excel_gia"],
+	# v890 giá sỉ ba tầng: mọi hàm kiểm vai ở máy chủ (xem: giám đốc, Sales, Kế toán; sửa
+	# bảng: giám đốc; gán bảng, gửi giá hợp đồng: Sales; duyệt, trả lại: Kế toán).
+	"gia_si.py": ["ds_bang", "xem_bang", "luu_bang", "tao_bang", "doi_bang", "xuat_excel_bang", "nap_excel_bang",
+		"gan_bac", "gui_gia_hd", "duyet_hd", "tra_lai_hd", "ds_hd"],
 	# v633: thanh toán thẻ OnePay. `tao_gd` là cửa của trang khách /tra-the
 	# (allow_guest, đòi khoá riêng của phiếu); `ipn` là điểm OnePay gọi về
 	# (allow_guest, tự kiểm chữ ký HMAC). Còn lại là hàm nội bộ.
@@ -446,7 +455,11 @@ CUA_NGO = {
 	# v732 (anh Việt 07/12): đề xuất món mới, mọi tài khoản gửi, Kế toán duyệt là máy cấp mã.
 	"de_xuat_mon.py": ["cai_dat", "chi_tiet", "danh_sach", "duyet", "goi_y", "gui", "huy", "ma_du_kien", "tra_lai"],
 	# v838 sổ Thiết bị và bảo trì (hướng B #804): ghi, luu_may kiểm vai trong hàm, Báo hỏng mở cho mọi nhân viên.
-	"bao_tri.py": ["cai_dat", "chi_tiet", "danh_sach", "ds_de_nghi_chi", "ds_tho", "ghi", "luu_may"],
+	"bao_tri.py": ["cai_dat", "chi_tiet", "danh_sach", "ds_de_nghi_chi", "ds_tho", "doc_tem", "ghi", "luu_may"],
+	# #825 Vagabond Atelier: app cá nhân, máy chủ kiểm quyền chủ app và phân hệ ở mọi cửa.
+	"atelier.py": ["cua_toi", "luu", "mo", "tat", "xem_truoc"],
+	# v889 bàn giao tài sản cho nhân viên (anh Việt 17/12/2026).
+	"tai_san_ban_giao.py": ["ban_giao", "bien_ban", "cua_toi", "ds_nhan_vien", "huy", "nhan", "thu_ve", "xu_ly_thieu"],
 	"de_xuat_cong_thuc.py": ["chi_tiet", "danh_sach", "duyet_dieu_chinh", "ghi_so_tat_ca", "gia_ma", "goi_y_ma", "goi_y_size_dong",
 		"gui", "huy", "luu", "tao_nhap", "tra_lai", "tu_cong_thuc"],
 	# Loi ke toan mua hang, them 21/08/2026. `giu_tk_theo_phieu_nhap` la hook
@@ -899,6 +912,7 @@ CUA_NGO = {
 	# dong_bo_tai_khoan đọc mã bí mật: KHÔNG mở ra ngoài.
 	"quang_cao_meta.py": ["chi_tiet_ngay", "doc_lai_ngay", "tong_quan"],
 	"quang_cao_meta_gio.py": ["ap_dung", "danh_dau", "tong_hop"],
+	"meta_tru_the.py": ["danh_sach", "doc_lai", "duyet", "gan_bien_lai", "lap_ca_loat", "lap_ho_so", "tra_lai", "xem"],
 	# v805 (#760): bản tin sáng. `nhip` là điểm nhịp công khai (allow_guest, chỉ trả
 	# ngày và trạng thái) cho máy giám sát ngoài; còn lại đòi quyền xem.
 	"bao_cao_sang_meta.py": ["nhip", "tai_bang", "xem_truoc"],

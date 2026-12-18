@@ -1,0 +1,59 @@
+{
+ "actions": [],
+ "creation": "2026-12-17 15:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "app",
+  "nguoi",
+  "viec",
+  "ket_qua"
+ ],
+ "fields": [
+  {
+   "fieldname": "app",
+   "fieldtype": "Link",
+   "label": "App",
+   "options": "Vagabond Atelier App",
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "nguoi",
+   "fieldtype": "Link",
+   "label": "Người dùng",
+   "options": "User",
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "viec",
+   "fieldtype": "Select",
+   "label": "Việc",
+   "options": "Xem trước\nSửa bằng lời\nLưu\nMở\nTắt\nCảnh báo\nTừ chối",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ket_qua",
+   "fieldtype": "Small Text",
+   "label": "Kết quả"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-17 15:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Atelier Nhat Ky",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "hash"
+}

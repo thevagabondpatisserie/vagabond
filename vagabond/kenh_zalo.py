@@ -127,6 +127,9 @@ TIN = {
 	# v732 (anh Việt 07/12/2026): đề xuất món mới thay nhóm Zalo tạo code (de_xuat_mon.py).
 	"kt_mon_moi_cho": ("Hoá đơn, kế toán", "Đề xuất món mới chờ tạo mã",
 		"Một nhân viên gửi đề xuất món mới (tên, nhóm, giá, thành phần), chờ Kế toán duyệt và tạo mã.", "viec", "ban_hang"),
+	# v890: giá sỉ ba tầng (gia_si.py). Giá hợp đồng thấp hơn mức sàn chờ Kế toán duyệt.
+	"kt_gia_hd_si_cho": ("Hoá đơn, kế toán", "Giá hợp đồng sỉ chờ duyệt",
+		"Sales gửi giá hợp đồng thấp hơn bảng mức sàn cho một quán sỉ, chờ Kế toán duyệt hoặc trả lại.", "viec", "cong_no"),
 	"kt_hoan_tien": ("Hoá đơn, kế toán", "Yêu cầu hoàn tiền chờ chi",
 		"Sales gửi yêu cầu hoàn tiền cho khách, chờ kế toán chuyển khoản.", "viec", "cong_no"),
 	"kt_de_nghi_chi": ("Hoá đơn, kế toán", "Đề nghị chi chờ duyệt hoặc bị trả lại",
@@ -235,6 +238,11 @@ TIN = {
 		"Khách sỉ vừa đặt trên web: mã đơn, ngày giao, món và số lượng; trả cuối kỳ hay chờ chuyển khoản.", "viec", "don_web"),
 	"bh_si_da_tt": ("Bán hàng, cửa hàng", "Đơn sỉ web đã nhận tiền",
 		"Tiền đơn sỉ trả trước đã về, máy lập phiếu thu chờ kế toán ghi sổ; Sales xác nhận ngày giao.", "viec", "don_web"),
+	# v890: kết quả duyệt giá hợp đồng và nhắc hợp đồng sắp hết hạn (không mang số tiền).
+	"bh_si_gia_hd": ("Bán hàng, cửa hàng", "Giá hợp đồng sỉ đã duyệt hoặc bị trả lại",
+		"Kế toán đã duyệt hoặc trả lại giá hợp đồng Sales gửi cho một quán sỉ.", "viec", "don_web"),
+	"bh_si_hd_het_han": ("Bán hàng, cửa hàng", "Giá hợp đồng sỉ sắp hết hạn",
+		"15 ngày trước khi giá hợp đồng của quán hết hạn; hết hạn thì quán trả giá bảng được gán.", "viec", "don_web"),
 	"bh_pancake_lech_tong": ("Bán hàng, cửa hàng", "Đơn web lệch tổng tiền trên Pancake",
 		"Tổng tiền trên Pancake khác số máy chủ chốt; Sales kiểm trước khi gửi mã QR.", "canh_bao", "don_web"),
 	"bh_ahamove_phi": ("Bán hàng, cửa hàng", "Không lấy được phí giao Ahamove",
@@ -1363,7 +1371,7 @@ def goi_gui(chat_id, tin, anh=None):
 
 
 def _gui_zalo(chat_id, tin, anh=None, bot=None):
-	# v888 (Codex #854): tin trả lời ngay trong chat riêng (link nối, mã sai, đã nối) truyền
+	# v903 (Codex #854): tin trả lời ngay trong chat riêng (link nối, mã sai, đã nối) truyền
 	# thẳng bot vừa nhận tin. Chat chưa nối không có dòng nơi nhận và có thể đã rời danh
 	# sách 20 chat mới, khi đó _bot_chat đoán bot chính, mà người đó chưa từng nhắn bot chính.
 	# v606: mọi đường gửi (gửi ngay, xả giờ im, trả lời mã nhóm, gửi thử) đi qua
@@ -1885,7 +1893,7 @@ def nhan():
 		if ma:
 			noi = (cid, zalo_rieng.noi_bang_ma(cid, ma, bot)[0])
 		else:
-			# v888: Zalo chưa nối nhắn bot bất kỳ chữ gì thì bot gửi lại link nối (không chép mã).
+			# v903: Zalo chưa nối nhắn bot bất kỳ chữ gì thì bot gửi lại link nối (không chép mã).
 			# Lỗi ở phần mới không được chặn điểm nhận (nhóm, mã nhóm vẫn chạy).
 			try:
 				if zalo_rieng.can_gui_link(cid):
@@ -1924,7 +1932,7 @@ def nhan():
 def chao_nhom(chat_id, bot=None):
 	"""Worker (v591): trả lời nhóm vừa @nhắc bot bằng mã nhóm. Lỗi chỉ ghi mã ngắn,
 	không ghi mã chat đầy đủ hay token."""
-	# v888 (Codex #854, cùng loại): trả lời bằng đúng bot vừa được @nhắc trong nhóm.
+	# v903 (Codex #854, cùng loại): trả lời bằng đúng bot vừa được @nhắc trong nhóm.
 	tt, loi = _gui_zalo(chat_id, soan_chao(ma_ngan(chat_id)), bot=bot)
 	if tt != "Đã gửi":
 		frappe.log_error("Chưa gửi được tin trả lời mã nhóm Zalo %s: %s" % (ma_ngan(chat_id), loi), "kenh_zalo: chao loi")

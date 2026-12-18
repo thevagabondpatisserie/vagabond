@@ -296,6 +296,33 @@ Email gửi Phòng Nhân sự có một dòng Thử việc và một dòng Thờ
 - Phiếu gửi trước bản này chưa có thời hạn: sửa phiếu, bấm [[Đề xuất onboard]] rồi [[Gửi bản cập nhật]].
 - Thời hạn 12, 24, 36 tháng hoặc Không thời hạn được điền sẵn vào phiếu Đánh giá thử việc.
 
+## Chức danh, giờ làm, bảo hiểm và thực tập trên phiếu onboard
+Từ khoá: chức danh, giờ chuẩn, giờ làm một tuần, nghỉ thứ 7, nghỉ chủ nhật, xoay ca, bảo hiểm xã hội, BHXH, thực tập sinh, thoả thuận thực tập
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý được xem Tuyển dụng | Phiếu onboard, thẻ Giờ làm và bảo hiểm | [[Đề xuất onboard]] |
+
+Phiếu ghi đủ bốn điều hay bị hỏi lại: chức danh, giờ làm một tuần, ngày nghỉ, bảo hiểm xã hội.
+
+**Các bước**
+1. Gõ Chức danh ngay dưới Bộ phận, ví dụ Baker.
+2. Chọn Bộ phận: giờ chuẩn và ngày nghỉ điền sẵn theo phiếu đã duyệt gần nhất của bộ phận đó. Sửa nếu người mới khác.
+3. Chọn chip Nghỉ thứ 7 và CN, Nghỉ chủ nhật hoặc Nghỉ xoay ca.
+4. Xem dòng Bảo hiểm xã hội rồi bấm [[Đề xuất onboard]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Còn thiếu: Chức danh. | Gõ chức danh |
+| Còn thiếu: Giờ chuẩn một tuần | Lương tháng cần giờ chuẩn và ngày nghỉ |
+| Giờ chuẩn một tuần là số giờ từ 1 tới 48 | Luật cho tối đa 48 giờ |
+
+**Lưu ý**
+- Ký hợp đồng lao động thì đóng BHXH từ tháng đầu của hợp đồng (có thử việc là tháng sau khi hết thử việc).
+- Thực tập sinh ký thoả thuận thực tập, không đóng BHXH.
+- Bộ phận chưa có phiếu đã duyệt nào ghi giờ thì ô để trống.
+
 ## Cài đặt nhân sự: email Phòng Nhân sự và thử việc mặc định
 Từ khoá: cài đặt nhân sự, email Phòng Nhân sự, Adecco, tài khoản Phòng Nhân sự, Phòng Nhân sự duyệt trên app, tài khoản chỉ xem, lương thử việc mặc định, thời gian thử việc
 
@@ -335,6 +362,7 @@ Mời từng người bằng email có link riêng: đặt mật khẩu, điền
 1. Nhân sự, ô Mời nhân viên, bấm [[Mời nhân viên]], chọn Mời thủ công.
 2. Điền Họ và tên, Email, Ngày gia nhập công ty, Chi nhánh, Bộ phận, Chức vụ, Loại nhân viên. Bấm [[Gửi lời mời]].
 3. Không có ô lương: lương nhân viên cũ Phòng Nhân sự giữ.
+4. Máy tự xếp gói quyền theo bộ phận đã chọn (xem mục Gói quyền tự xếp khi mời nhân viên theo bộ phận).
 
 **Tài khoản Phòng Nhân sự** (chỉ Kế toán, giám đốc): bấm [[Mời nhân viên]], chọn Tài khoản Phòng Nhân sự; rồi chọn tài khoản ở Cài đặt nhân sự.
 
@@ -663,7 +691,7 @@ Từ khoá: pháp ngữ hôm nay, câu cho hôm nay, câu khác, ngạn ngữ, d
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Mọi nhân viên | Chấm công (/cham-cong) | [[Câu khác]], [[Thở 3 nhịp trước khi vào ca]], [[Xong]] |
+| Mọi nhân viên | Chấm công (/cham-cong) | [[Câu khác]], [[Thở 3 nhịp trước khi vào ca]], nút Xong |
 
 Đầu thẻ chấm công có lời chào theo buổi và tên, ví dụ "Chào buổi sáng, Ngọc". Ngay dưới nút tròn là thẻ Pháp ngữ hôm nay: một câu để suy ngẫm hoặc chữa lành về tay nghề, chánh niệm, sự tử tế, chọn trong 100 câu (Làng Mai, Kinh Pháp Cú, Lão Tử, Khổng Tử, phái Khắc kỷ, Montaigne, Tagore, Gibran, Saint-Exupéry, tục ngữ Việt Nam...), ghi rõ tác giả, tác phẩm. Dòng "Ý cho ca hôm nay" nói câu đó áp vào việc ở tiệm thế nào.
 
@@ -671,7 +699,7 @@ Lúc Ra ca, thẻ lấy bộ 100 câu riêng về nghỉ ngơi, buông việc, t
 
 **Các bước**
 1. Mở Chấm công. Mỗi lần mở là một câu khác; muốn đổi ngay thì bấm [[Câu khác]].
-2. Trước khi vào ca, có thể bấm [[Thở 3 nhịp trước khi vào ca]]: vòng tròn nở ra là hít vào 4 giây, thu lại là thở ra 6 giây, ba nhịp là 30 giây. Bấm [[Xong]] để đóng bất cứ lúc nào.
+2. Trước khi vào ca, có thể bấm [[Thở 3 nhịp trước khi vào ca]]: vòng tròn nở ra là hít vào 4 giây, thu lại là thở ra 6 giây, ba nhịp là 30 giây. Bấm nút Xong để đóng bất cứ lúc nào.
 3. Bấm [[Vào ca]] như bình thường.
 
 **Lưu ý**
@@ -725,7 +753,7 @@ Từ khoá: góc tĩnh, lần chuỗi, chuỗi hạt, tịnh tâm, gõ mõ, tị
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Mọi nhân viên | Chấm công (/cham-cong) | [[Lần chuỗi tịnh tâm]], [[Gõ mõ tịnh khẩu]], [[Dây dọc]], [[Vòng tròn]], [[Vắt tay]], nút Tiếng bật, [[Đóng]] |
+| Mọi nhân viên | Chấm công (/cham-cong) | [[Lần chuỗi tịnh tâm]], [[Gõ mõ tịnh khẩu]], [[Dây dọc]], [[Vòng tròn]], [[Vắt tay]], nút Đổi nền, nút Xong, nút Tiếng bật, [[Đóng]] |
 
 Dưới thẻ Pháp ngữ hôm nay có thẻ Góc tĩnh với hai ô. Bấm vào là mở toàn màn hình, có tiếng.
 
@@ -733,13 +761,55 @@ Dưới thẻ Pháp ngữ hôm nay có thẻ Góc tĩnh với hai ô. Bấm vào
 1. Mở Chấm công, bấm [[Lần chuỗi tịnh tâm]] hoặc [[Gõ mõ tịnh khẩu]].
 2. Lần chuỗi: đưa ngón tay xoay vòng chuỗi (kiểu Vòng tròn), hoặc vuốt xuống (kiểu Dây dọc, Vắt tay). Mỗi hạt một tiếng gỗ nhẹ, đủ 18 hạt thì gặp hạt cái cài hoa sen và một tiếng chuông.
 3. Đổi kiểu chuỗi bằng ba nút ở đáy màn: [[Dây dọc]], [[Vòng tròn]], [[Vắt tay]]. Điện thoại nhớ kiểu đã chọn cho lần sau.
-4. Gõ mõ: chạm bất cứ đâu trên màn, bạn cá gõ một tiếng. Cứ 5 tiếng mõ thì có thêm một tiếng chuông.
-5. Đang ở quầy thì bấm nút Tiếng bật để tắt tiếng. Bấm [[Đóng]] để quay lại Chấm công.
+4. Đổi nền bằng nút nút Đổi nền ở giữa hàng trên cùng: Dòng suối, Thác nước, Trong chùa, Ao sen hoặc Nền trơn. Chạm vào nền nào là đổi ngay, bấm nút Xong để đóng bảng. Điện thoại nhớ nền đã chọn.
+5. Gõ mõ: chạm bất cứ đâu trên màn, bạn cá gõ một tiếng. Cứ 5 tiếng mõ thì có thêm một tiếng chuông.
+6. Đang ở quầy thì bấm nút Tiếng bật để tắt tiếng. Bấm [[Đóng]] để quay lại Chấm công.
 
 **Lưu ý**
 - Số hạt, số tiếng chỉ đếm cho lượt đang mở: không lưu, không điểm, không cần đủ số.
 - Không nghe tiếng thì gạt điện thoại khỏi chế độ im lặng.
 - Không ảnh hưởng chấm công.
+- Logo tiệm nằm ở góc dưới bên trái, có sẵn trong ảnh chụp màn hình.
+
+## Pâtisserie University: học 3 câu mỗi ca
+Từ khoá: pâtisserie university, patisserie university, học, đào tạo, training, câu hỏi, chuỗi ca, bộ dễ, bộ vừa, bộ khó, bánh ba tầng, chấm công
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Chấm công (/cham-cong) | [[Pâtisserie University]], [[Chơi lượt hôm nay]], [[Câu tiếp theo]], [[Xong lượt]] |
+
+Một chương trình học chung cho mọi nhân viên, không chia theo bộ phận. Có ba bộ Dễ, Vừa, Khó, ứng với ba bậc Học việc, Vững nghề, Kèm người mới. Câu hỏi trộn nhiều chủ đề: thương hiệu, công thức, bảo quản, chào khách, nghi lễ, tiếng Anh ngành bánh.
+
+**Các bước**
+1. Mở Chấm công, bấm thẻ [[Pâtisserie University]] dưới Góc tĩnh.
+2. Bấm [[Chơi lượt hôm nay]]: mỗi lượt 3 câu. Chạm một đáp án, đáp án đúng và lời giải hiện ngay.
+3. Bấm [[Câu tiếp theo]], câu cuối bấm [[Xong lượt]]. Mở lại trong ngày thì vẫn là 3 câu đó. Trả lời hết rồi thì nút đổi thành [[Xem lại lượt hôm nay]], xem lại từng câu kèm lời giải.
+
+**Lưu ý**
+- Chưa có bài thi lên bậc, chưa có thưởng. Hiện ai cũng học bộ Dễ.
+- Chuỗi không phạt: nghỉ một ngày không đứt chuỗi, bỏ lâu thì về 0 rồi bắt đầu lại. Không xếp hạng.
+- Câu đúng 14 ngày sau mới hỏi lại, câu sai được hỏi lại sớm hơn.
+- Chưa thấy câu hỏi: kho câu đang được soạn và duyệt.
+
+**Người quản lý**
+Câu hỏi nhập ngay trên app, xem mục Nhập câu hỏi Pâtisserie University.
+
+## Nhập câu hỏi Pâtisserie University
+Từ khoá: nhập câu hỏi, thêm câu hỏi, soạn câu hỏi, duyệt câu hỏi, dán nhiều câu, đáp án, pâtisserie university, đào tạo, cài đặt nhân sự
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc, người có vai Cài đặt nhân sự | Nhân sự, Cài đặt nhân sự, nhóm Pâtisserie University, Câu hỏi và đáp án | [[+ Thêm câu hỏi]], [[Dán nhiều câu cùng lúc]], [[Lưu, gửi duyệt]], [[Lưu và cho dùng]], [[Bỏ câu]] |
+
+**Các bước**
+1. Mở Cài đặt nhân sự, nhóm Pâtisserie University, bấm Câu hỏi và đáp án.
+2. Bấm [[+ Thêm câu hỏi]]: gõ câu hỏi, điền lựa chọn A, B (C, D nếu cần), chạm vòng tròn bên trái để chọn đáp án đúng, chọn chủ đề, độ khó, viết lời giải.
+3. Nhiều câu một lúc: bấm [[Dán nhiều câu cùng lúc]], mỗi câu một khối cách nhau một dòng trống, dấu * trước đáp án đúng. App báo đọc được bao nhiêu câu, câu nào lỗi; có câu lỗi thì chưa thêm câu nào.
+
+**Lưu ý**
+- Quản lý lưu thì câu vào Chờ duyệt. Kế toán hoặc giám đốc mở câu, bấm [[Lưu và cho dùng]] thì câu mới ra đề cho các bạn.
+- Sửa câu đang dùng mà không có quyền duyệt thì câu về Chờ duyệt.
+- Câu không dùng nữa bấm [[Bỏ câu]], câu vẫn giữ để xem lại ở chip Đã bỏ.
 
 ## Đăng ký ca
 Từ khoá: đăng ký ca, chọn ca, ca muốn làm, đăng ký lịch, nhận đăng ký
@@ -1182,3 +1252,22 @@ Từ khoá: giám đốc tự duyệt, hồ sơ giám đốc, hồ sơ chủ, t�
 - Chỉ áp cho hồ sơ của chính tài khoản có vai giám đốc hoặc quản trị. Hồ sơ người khác vẫn chờ Kế toán, giám đốc duyệt.
 - Máy kiểm hồ sơ vẫn chạy: còn dòng đỏ thì chưa gửi được.
 - Hồ sơ của tài khoản có vai Giám đốc không bắt buộc bằng tốt nghiệp THPT và sơ yếu lý lịch (có thì vẫn tải lên được). Nhân viên khác vẫn theo Cài đặt nhân sự.
+
+## Tài sản đang giữ trong hồ sơ nhân sự và khi nghỉ việc
+Từ khoá: tài sản đang giữ, máy ảnh, laptop, bàn giao, nghỉ việc, trả tài sản, nhận tài sản
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Nhân viên, Kế toán, giám đốc | Hồ sơ nhân sự > thẻ Tài sản đang giữ | bấm từng dòng |
+| Quản lý, Kế toán | Biến động nhân sự > phiếu Nghỉ việc | bấm tên máy |
+
+Máy Kho bàn giao (máy ảnh, laptop...) hiện trong hồ sơ nhân sự của người đang giữ, kèm tổng giá trị.
+
+**Các bước**
+1. Mở hồ sơ nhân sự: thẻ Tài sản đang giữ liệt kê máy, ngày nhận, hạn trả. Bấm một dòng để mở chi tiết máy.
+2. Dòng Chờ nhận của chính mình: bấm để kiểm món và bấm [[Nhận tài sản]].
+3. Phiếu Nghỉ việc ghi "Còn giữ N tài sản". Bấm phiếu, chọn tên máy để mở máy, Kho bấm [[Thu về Kho]] trước ngày làm cuối.
+
+**Lưu ý**
+- Thẻ chỉ hiện khi người đó đã từng được giao tài sản.
+- Không giữ lương, giấy tờ để ép trả; món thiếu Kế toán hoặc giám đốc xử lý theo biên bản.

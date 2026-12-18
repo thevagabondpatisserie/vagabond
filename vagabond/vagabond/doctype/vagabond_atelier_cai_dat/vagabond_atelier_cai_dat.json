@@ -1,0 +1,66 @@
+{
+ "actions": [],
+ "creation": "2026-12-17 15:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "tat",
+  "tat_canh_bao",
+  "toi_da_app",
+  "toi_da_luot_ngay"
+ ],
+ "fields": [
+  {
+   "fieldname": "tat",
+   "fieldtype": "Check",
+   "label": "Tắt Vagabond Atelier",
+   "default": "0",
+   "description": "Tích là mọi app cá nhân ngừng mở, ngừng xem trước, ngừng cảnh báo. Cấu hình đã lưu giữ nguyên."
+  },
+  {
+   "fieldname": "tat_canh_bao",
+   "fieldtype": "Check",
+   "label": "Tắt riêng lịch cảnh báo",
+   "default": "0",
+   "description": "App vẫn mở được, chỉ ngừng báo khi giá vượt ngưỡng."
+  },
+  {
+   "fieldname": "toi_da_app",
+   "fieldtype": "Int",
+   "label": "Số app tối đa mỗi người",
+   "default": "20",
+   "description": "Để trống là 20. Số 0 là không ai tạo thêm được."
+  },
+  {
+   "fieldname": "toi_da_luot_ngay",
+   "fieldtype": "Int",
+   "label": "Lượt xem trước và sửa bằng lời mỗi người mỗi ngày",
+   "default": "100",
+   "description": "Để trống là 100. Số 0 là chặn."
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-17 15:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Atelier Cai Dat",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1
+  },
+  {
+   "role": "Giám đốc",
+   "read": 1,
+   "write": 1,
+   "create": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "issingle": 1
+}
