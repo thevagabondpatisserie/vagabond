@@ -117,7 +117,8 @@ function dungMoi(vai) {
         bac: '', bang_moi: 'Sỉ chung', san: 'Sỉ lớn', san_mon: { BANU00001: 26000, BANU00002: 29000 },
         ds_bang: [{ ten: 'Sỉ chung', cho_quan_moi: 1 }, { ten: 'Sỉ thường', cho_quan_moi: 0 }, { ten: 'Sỉ lớn', cho_quan_moi: 0, la_muc_san: 1 }],
         hd: [{ name: 'GHD-1', mon: 'BANU00002', ten_mon: 'Pain au chocolat', gia: 27000, gia_san: 29000, trang_thai: 'Chờ Kế toán duyệt', luc_gui: '2026-12-17 09:00:00' }],
-        goi_y: [{ ma: 'BANU00002', ten: 'Pain au chocolat', gia: 31000, ngay: '2026-10-20', hoa_don: 'HD-5', tu_ma: 'BAWS00011', anh: '', dvt: 'Cái' }] });
+        goi_y: [{ ma: 'BANU00002', ten: 'Pain au chocolat', gia: 31000, ngay: '2026-10-20', hoa_don: 'HD-5', tu_ma: 'BAWS00011', anh: '', dvt: 'Cái' }],
+        ngung: [{ ma: 'BANU00009', ten: 'Bánh mì đen', anh: '', ly_do: 'Quán đổi nhà cung cấp', nguon: 'Sales bấm Ngừng bán', luc: '2026-12-10 09:00:00' }] });
       if (duong === 'vagabond.gia_si.ds_bang') return Promise.resolve({ sua: GS_SUA, rows: [
         { name: 'Sỉ chung', kieu: 'Ba mức số lượng', cho_quan_moi: 1, la_muc_san: 0, so_mon: 1, so_quan: 0, tat: 0 },
         { name: 'Sỉ lớn', kieu: 'Một giá mỗi món', cho_quan_moi: 0, la_muc_san: 1, so_mon: 1, so_quan: 2, tat: 0 }] });
@@ -573,6 +574,52 @@ async function moGia() {
     dung('giữ món khớp', !q(g.khung, '[data-bsigiamon="BANU00003"]').hasAttribute('hidden'));
     t.value = 'khong co mon nay'; t.dispatchEvent(dg.suKien('input', {}, t));
     dung('báo không khớp', chu(g.khung).indexOf('Không có món nào khớp ô tìm') >= 0);
+  });
+
+  await ca('v899 Ngừng bán tách khỏi Bỏ giá hợp đồng: nút Ngừng bán hỏi lại rồi gọi ngung_ban; mục Món đã ngừng bán có Bán lại hỏi lại rồi gọi ban_lai', async function () {
+    var m = await moGia();
+    bam(q(m.khung, '[data-bsigiamon="BANU00003"]'));
+    var s = sheet(m);
+    dung('món giá bảng vẫn có Ngừng bán', !!q(s, '[data-bsingung]'));
+    dung('món giá bảng không có Bỏ giá hợp đồng', !q(s, '[data-bsibo]'));
+    bam(q(s, '[data-bsingung]')); await tick();
+    var xn = sheet(m);
+    dung('hỏi lại nói hậu quả', chu(xn).indexOf('Ngừng bán') >= 0);
+    bang('chưa gửi khi chưa xác nhận', goiTen(m, 'ngung_ban').length, 0);
+    bam(q(xn, '[data-y]')); await tick(); await tick();
+    bang('gửi ngừng bán', goiTen(m, 'ngung_ban').map(function (x) { return [x.ts.khach, x.ts.ma]; }), [['SI00012', 'BANU00003']]);
+    bang('không gọi bỏ giá', goiTen(m, 'bo_gia').length, 0);
+    var g = await moGia();
+    var dong = q(g.khung, '[data-bsingungmon="BANU00009"]');
+    dung('mục Món đã ngừng bán có dòng', !!dong && chu(g.khung).indexOf('Món đã ngừng bán') >= 0);
+    dung('dòng có tên món và lý do', chu(dong).indexOf('Bánh mì đen') >= 0 && chu(dong).indexOf('Quán đổi nhà cung cấp') >= 0);
+    dung('món ngừng không nằm trong danh sách giá', !q(g.khung, '[data-bsigiamon="BANU00009"]'));
+    bam(q(dong, '[data-bsibanlai]')); await tick();
+    bang('chưa gửi bán lại', goiTen(g, 'ban_lai').length, 0);
+    bam(q(sheet(g), '[data-y]')); await tick(); await tick();
+    bang('gửi bán lại', goiTen(g, 'ban_lai').map(function (x) { return x.ts; }), [{ khach: 'SI00012', ma: 'BANU00009' }]);
+  });
+
+  await ca('v899 ô tìm (Codex PR 863): thẻ Món đã ngừng bán và thẻ Gợi ý có ô tìm riêng, lọc theo tên hoặc mã, không khớp thì báo', async function () {
+    var g = await moGia();
+    var d = g.g.document;
+    function go(o, v) { o.value = v; o.dispatchEvent(dg.suKien('input', {}, o)); }
+    var tn = d.getElementById('bsiNgungTim');
+    dung('thẻ Món đã ngừng bán có ô tìm', !!tn);
+    go(tn, 'banh mi den');
+    dung('giữ món khớp không dấu', !q(g.khung, '[data-bsingungmon="BANU00009"]').hasAttribute('hidden'));
+    go(tn, 'BANU00009');
+    dung('khớp theo mã', !q(g.khung, '[data-bsingungmon="BANU00009"]').hasAttribute('hidden'));
+    go(tn, 'croissant');
+    dung('ẩn món không khớp', q(g.khung, '[data-bsingungmon="BANU00009"]').hasAttribute('hidden'));
+    dung('báo không khớp', !d.getElementById('bsiNgungRong').hasAttribute('hidden'));
+    dung('ô tìm giá đang trả không bị ảnh hưởng', !q(g.khung, '[data-bsigiamon="BANU00001"]').hasAttribute('hidden'));
+    var ty = d.getElementById('bsiGoiYTim');
+    dung('thẻ Gợi ý có ô tìm', !!ty);
+    go(ty, 'xyz');
+    dung('gợi ý ẩn khi không khớp', q(g.khung, '[data-bsigoiy="BANU00002"]').hasAttribute('hidden'));
+    go(ty, 'pain au');
+    dung('gợi ý hiện khi khớp', !q(g.khung, '[data-bsigoiy="BANU00002"]').hasAttribute('hidden'));
   });
 
   console.log('v630 Bánh sỉ app: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');

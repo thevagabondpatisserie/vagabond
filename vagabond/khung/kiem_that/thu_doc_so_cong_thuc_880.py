@@ -116,6 +116,9 @@ def _chup_so():
 		d["sizes"] = ["16"]
 		d["dong"][0].update({"dich": dx.CAP1, "gram": {"16": 50}})
 		d["dong"][1].update({"dich": dx.CAP2, "gram": {"16": 120}})
+		# v898: bấm chip Vào đâu trên app gỡ dấu máy chưa chắc (xem_cap).
+		for x in d["dong"]:
+			x.pop("xem_cap", None)
 		dx.luu(name, r["ten_banh"], json.dumps(d), dx.LOAI_MOI)
 		r = dx.tao_nhap(name, json.dumps({"16": tp}))
 	la("Tạo mã xong", r["trang_thai"], dx.TT_DA_TAO)

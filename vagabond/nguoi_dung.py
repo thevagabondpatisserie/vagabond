@@ -268,7 +268,7 @@ for _g in GOI:
 	VAI_QUAN_LY |= set(_g["vai"])
 
 
-def trong_pham_vi_quan_ly(loai_tk, vai_nguoi):
+def trong_pham_vi_quan_ly(loai_tk, vai_nguoi, la_nhan_vien=False):
 	"""Người này có thuộc phạm vi màn Quản lý người dùng không.
 
 	PHÉP THUẦN, không chạm Frappe, để hai màn dùng chung một điều kiện.
@@ -282,10 +282,34 @@ def trong_pham_vi_quan_ly(loai_tk, vai_nguoi):
 	cả khách hàng vào màn quản lý nhân sự, và người quản lý có thể vô tình
 	tắt tài khoản hay đổi quyền của khách. Cổng đặt hàng cho khách đang
 	được dựng nên đây là chuyện sắp xảy ra, không phải chuyện xa.
+
+	v900 (anh Việt 18/12/2026): tài khoản web mà là NHÂN VIÊN (có bộ phận,
+	hồ sơ nhân sự hay hồ sơ Nhân viên, la_nhan_vien) cũng thuộc. Người được
+	mời mà chưa có gói nào thì khung tự xếp loại tài khoản web, nên bản cũ
+	giấu đúng người cần xếp gói nhất: anh tìm không ra người mới để mở quyền.
 	"""
-	if str(loai_tk or "") == "System User":
+	if str(loai_tk or "") == "System User" or la_nhan_vien:
 		return True
 	return bool(set(vai_nguoi or ()) & VAI_QUAN_LY)
+
+
+def _email_nhan_vien():
+	"""Tài khoản là nhân viên của tiệm: có bộ phận trên tài khoản, có hồ sơ
+	nhân sự, hoặc gắn với hồ sơ Nhân viên. Khách hàng không có ba thứ này."""
+	from vagabond.ho_so_nhan_su import DT as DT_HS
+
+	ra = set()
+	if _co_o_bo_phan():
+		ra |= set(frappe.get_all(
+			"User", filters={"custom_phong_ban": ["is", "set"]}, pluck="name",
+			limit_page_length=0))
+	ra |= set(frappe.get_all(
+		DT_HS, filters={"nguoi_dung": ["is", "set"]}, pluck="nguoi_dung",
+		limit_page_length=0))
+	ra |= set(frappe.get_all(
+		"Employee", filters={"user_id": ["is", "set"]}, pluck="user_id",
+		limit_page_length=0))
+	return ra
 
 
 def _vai_toi(nguoi=None):
@@ -395,12 +419,20 @@ def doc_khoa_da_luu(v):
 	return ra
 
 
-def _luu_goi(email, cac_goi):
+def _luu_goi(email, cac_goi, tu_dong=False):
 	"""Ghi danh sach goi da chon. Luu trong Mac dinh cua nguoi dung, khong
-	them cot vao bang User."""
+	them cot vao bang User.
+
+	v900: tu_dong=True la goi may tu xep luc moi (danh dau de huy loi moi go
+	dung goi do). Moi lan luu khac (nguoi quan ly chon goi) bo dau nay.
+	"""
 	frappe.defaults.set_user_default(
 		KHOA_GOI_DA_LUU, ",".join(g["k"] for g in cac_goi), email
 	)
+	if tu_dong and cac_goi:
+		frappe.defaults.set_user_default(KHOA_GOI_TU_DONG, cac_goi[0]["k"], email)
+	else:
+		frappe.defaults.clear_user_default(KHOA_GOI_TU_DONG, email)
 
 
 def ten_cac_goi(cac_goi):
@@ -477,6 +509,7 @@ def danh_sach(tu_khoa=None, chip=None, goi=None):
 		limit_page_length=0,
 	)
 	co_that = _vai_co_that()
+	nhan_vien = _email_nhan_vien()
 	tim_dung_email = (tu_khoa or "").strip().lower()
 	rows = []
 	dem = {"dang_lam": 0, "da_tat": 0, "chua_dang_nhap": 0, "chua_gan": 0, "tuy_chinh": 0}
@@ -487,7 +520,7 @@ def danh_sach(tu_khoa=None, chip=None, goi=None):
 		# Tài khoản web chỉ hiện khi giữ vai thuộc một gói chức vụ, tức là
 		# người của tiệm. Dùng chung phép với màn Quản lý quyền để hai màn
 		# không bao giờ đếm khác nhau.
-		trong = trong_pham_vi_quan_ly(u.user_type, vai)
+		trong = trong_pham_vi_quan_ly(u.user_type, vai, u.name in nhan_vien)
 		# NGOẠI LỆ: gõ đúng nguyên email thì luôn tìm ra, kể cả người ngoài
 		# phạm vi. Không có lối này thì câu báo "email đã có tài khoản rồi,
 		# anh chị tìm trong danh sách" lại chỉ tới chỗ không tìm được, đúng
@@ -602,12 +635,13 @@ def danh_sach_goi():
 	)
 	dem = {}
 	nguoi_theo_goi = {}
+	nhan_vien = _email_nhan_vien()
 	for row in users:
 		u = row.name
 		if u in BO_QUA_USER:
 			continue
 		vai_u = _vai_cua(u)
-		if not trong_pham_vi_quan_ly(row.user_type, vai_u):
+		if not trong_pham_vi_quan_ly(row.user_type, vai_u, u in nhan_vien):
 			continue
 		cg = doan_cac_goi(vai_u, co_that, _goi_da_luu(u))
 		ten_u = frappe.db.get_value("User", u, "full_name") or u
@@ -950,6 +984,186 @@ def _doc_goi_hoac_bao(goi):
 		frappe.throw("Không có gói chức vụ %s." % e)
 
 
+# ------------------------------------------------- gói theo bộ phận (v900)
+#
+# Anh Việt 18/12/2026: shipper và Sales mới được mời vào app mà không thấy
+# Giao hàng, chỉ thấy mấy phân hệ ai cũng thấy (Xuất kho, Kiểm kê...). Lý do:
+# đường mời tạo tài khoản, ghi bộ phận, nhưng KHÔNG xếp gói nào, chờ quản trị
+# xếp tay. Nay mời xong máy tự xếp gói theo bộ phận, chỉ các gói bậc thấp
+# (bậc <= 3: Shipper, Quầy, Bếp, Marketing, Sales). Gói cao hơn (Kho, Thu mua,
+# Kế toán, quản lý) vẫn do người có quyền Quản lý người dùng xếp tay.
+
+KHOA_GOI_TU_DONG = "vgb_goi_tu_dong"
+BAC_TU_DONG = 3
+GOI_TU_DONG = tuple(g["k"] for g in GOI if g["bac"] <= BAC_TU_DONG)
+
+# Chữ trong tên bộ phận (đã bỏ dấu, viết thường) -> gói. Đọc theo thứ tự,
+# khớp nguyên từ. Chỉ dùng khi bộ phận chưa có ai đang giữ gói nào.
+TU_KHOA_GOI = (
+	("giao hang", "shipper"),
+	("shipper", "shipper"),
+	("van chuyen", "shipper"),
+	("marketing", "marketing"),
+	("sales", "sales"),
+	("ban si", "sales"),
+	("kinh doanh", "sales"),
+	("cua hang", "quay"),
+	("quay", "quay"),
+	("thu ngan", "quay"),
+	("phuc vu", "quay"),
+	("bep", "bep"),
+	("pastry", "bep"),
+	("baker", "bep"),
+	("san xuat", "bep"),
+	("lab", "bep"),
+)
+
+
+def _bo_dau_thuong(s):
+	"""PHÉP THUẦN: bỏ dấu tiếng Việt, viết thường, chữ và số cách nhau một dấu cách."""
+	import re
+	import unicodedata
+
+	t = unicodedata.normalize("NFD", str(s or "")).replace("đ", "d").replace("Đ", "D")
+	t = "".join(c for c in t if unicodedata.category(c) != "Mn").lower()
+	return " ".join(re.sub(r"[^0-9a-z]+", " ", t).split())
+
+
+def ten_goc_bo_phan(ten):
+	"""PHÉP THUẦN: "Giao hàng - TV" -> "Giao hàng" (bỏ đuôi viết tắt công ty)."""
+	t = " ".join(str(ten or "").split())
+	if " - " in t:
+		t = t.rsplit(" - ", 1)[0]
+	return t
+
+
+def goi_goi_y(ten_bo_phan, dem=None):
+	"""PHÉP THUẦN. Gói tự xếp cho người mới của một bộ phận: (khoá gói, nguồn).
+
+	dem: {khoá gói: số người đang làm của bộ phận giữ gói đó}, mọi gói. Bộ
+	phận đã có người giữ gói thì theo số đông (hoà thì gói bậc thấp hơn, tức
+	ít quyền hơn); số đông giữ gói bậc cao (Kho, Thu mua...) thì KHÔNG tự xếp,
+	để người quản lý xếp tay. Chưa có ai giữ gói thì đoán theo tên bộ phận.
+	Không đoán được thì trả ("", ""). Gói bậc cao không bao giờ tự xếp.
+	"""
+	so = {}
+	for k, v in (dem or {}).items():
+		try:
+			n = int(v or 0)
+		except (TypeError, ValueError):
+			n = 0
+		if k in GOI_THEO_KEY and n > 0:
+			so[k] = n
+	if so:
+		thu_tu = [g["k"] for g in GOI]
+		k = max(so, key=lambda x: (so[x], -GOI_THEO_KEY[x]["bac"], -thu_tu.index(x)))
+		if k in GOI_TU_DONG:
+			return k, "dong_bo_phan"
+		return "", ""
+	t = " %s " % _bo_dau_thuong(ten_goc_bo_phan(ten_bo_phan))
+	for tu, k in TU_KHOA_GOI:
+		if " %s " % tu in t and k in GOI_TU_DONG:
+			return k, "ten_bo_phan"
+	return "", ""
+
+
+def cau_xep_goi(ten_bo_phan, k, nguon):
+	"""PHÉP THUẦN: câu báo cho người mời, đúng chữ trên app."""
+	bp = ten_goc_bo_phan(ten_bo_phan) or "chưa ghi"
+	if not k:
+		return (
+			"Bộ phận %s chưa có gói quyền mặc định nên tài khoản chưa vào được "
+			"phân hệ nào. Người có quyền Quản lý người dùng xếp gói ở Cài đặt, "
+			"Quản lý người dùng, chip Chưa gán quyền." % bp
+		)
+	ten = GOI_THEO_KEY[k]["ten"]
+	vi = "như phần đông người bộ phận %s" % bp if nguon == "dong_bo_phan" else "theo bộ phận %s" % bp
+	return "Đã xếp gói %s %s. Đổi được ở Cài đặt, Quản lý người dùng." % (ten, vi)
+
+
+def _dem_goi_bo_phan(bo_phan, tru=None):
+	"""Số người ĐANG LÀM của bộ phận giữ từng gói (mọi gói). Chỉ đọc."""
+	if not bo_phan or not _co_o_bo_phan():
+		return {}
+	ds = frappe.get_all(
+		"User",
+		filters={"enabled": 1, "custom_phong_ban": bo_phan, "name": ["!=", tru or ""]},
+		pluck="name",
+		limit_page_length=0,
+	)
+	co_that = _vai_co_that()
+	dem = {}
+	for u in ds:
+		for g in doan_cac_goi(_vai_cua(u), co_that, _goi_da_luu(u)):
+			dem[g["k"]] = dem.get(g["k"], 0) + 1
+	return dem
+
+
+def xep_goi_nguoi_moi(email, bo_phan):
+	"""Xếp gói theo bộ phận cho người vừa được mời. Trả (khoá gói, câu báo).
+
+	Gọi từ mọi đường tạo tài khoản nhân viên (ho_so_nhan_su._xep_goi). Không
+	phải hàm whitelist: người mời đã qua cửa quyền mời của đường đó, và chỉ
+	gói bậc thấp được xếp. Người đã có vai thuộc gói nào, hoặc đã có gói lưu,
+	thì KHÔNG đụng (câu báo rỗng): đó là quyền người quản lý đã chọn.
+
+	Xếp hỏng thì lùi về điểm lưu, lời mời vẫn đi, câu báo nói rõ phải xếp tay.
+	"""
+	if not email or not frappe.db.exists("User", email):
+		return "", ""
+	if (_vai_cua(email) & VAI_QUAN_LY) or _goi_da_luu(email):
+		return "", ""
+	k, nguon = goi_goi_y(bo_phan, _dem_goi_bo_phan(bo_phan, tru=email))
+	if not k:
+		return "", cau_xep_goi(bo_phan, "", "")
+	g = GOI_THEO_KEY[k]
+	moc = "vgb_goi_moi_" + frappe.generate_hash(length=10)
+	frappe.db.savepoint(moc)
+	so_tb = len(frappe.local.message_log or [])
+	try:
+		_dat_vai(email, set(g["vai"]), VAI_QUAN_LY)
+		_luu_goi(email, [g], tu_dong=True)
+	except frappe.ValidationError:
+		frappe.db.rollback(save_point=moc)
+		if frappe.local.message_log:
+			del frappe.local.message_log[so_tb:]
+		return "", (
+			"Chưa xếp được gói %s cho tài khoản này. Người có quyền Quản lý "
+			"người dùng xếp gói ở Cài đặt, Quản lý người dùng." % g["ten"]
+		)
+	return k, cau_xep_goi(bo_phan, k, nguon)
+
+
+def cau_goi_sau_moi(email, bo_phan):
+	"""Câu báo gói sau khi đường mời đã xếp (đường mời từ onboard không trả câu của
+	xep_goi_nguoi_moi ra ngoài). Chỉ đọc."""
+	if not email:
+		return ""
+	k = frappe.defaults.get_user_default(KHOA_GOI_TU_DONG, email) or ""
+	if k in GOI_THEO_KEY:
+		return cau_xep_goi(bo_phan, k, "ten_bo_phan")
+	if not (_vai_cua(email) & VAI_QUAN_LY):
+		return cau_xep_goi(bo_phan, "", "")
+	return ""
+
+
+def thu_goi_tu_dong(email):
+	"""Gỡ gói máy tự xếp lúc mời (huỷ lời mời, đổi email người mới). Gói đã
+	được người quản lý đổi hoặc lưu lại thì giữ nguyên. Trả câu báo."""
+	if not email:
+		return ""
+	k = frappe.defaults.get_user_default(KHOA_GOI_TU_DONG, email) or ""
+	if not k:
+		return ""
+	if k not in GOI_THEO_KEY or _goi_da_luu(email) != [k]:
+		frappe.defaults.clear_user_default(KHOA_GOI_TU_DONG, email)
+		return ""
+	g = GOI_THEO_KEY[k]
+	_dat_vai(email, set(), set(g["vai"]))
+	_luu_goi(email, [])
+	return "Gỡ gói %s máy đã xếp lúc mời." % g["ten"]
+
+
 @frappe.whitelist()
 def dat_goi(email, goi):
 	"""Xep mot nguoi vao MOT HAY NHIEU goi chuc vu, quyen cong don.
@@ -965,6 +1179,7 @@ def dat_goi(email, goi):
 	if not frappe.db.exists("User", email):
 		frappe.throw("Không thấy tài khoản %s." % email)
 	them, go = _dat_vai(email, vai_cua_cac_goi(cac), VAI_QUAN_LY)
+	# _luu_goi bỏ dấu gói máy tự xếp: người quản lý đã chọn gói.
 	_luu_goi(email, cac)
 	ten = ten_cac_goi(cac)
 	_ghi_vet("Xếp %s vào gói %s" % (email, ten))
@@ -992,6 +1207,7 @@ def sua_quyen_le(email, vai):
 	co_that = _vai_co_that()
 	cham_vao = (co_that - VAI_NEN)
 	them, go = _dat_vai(email, vai, cham_vao)
+	frappe.defaults.clear_user_default(KHOA_GOI_TU_DONG, email)
 	_ghi_vet("Sửa quyền lẻ cho %s" % email)
 	return {"ok": 1, "them": them, "go": go, "loi_nhan": "Đã lưu quyền cho %s." % email}
 

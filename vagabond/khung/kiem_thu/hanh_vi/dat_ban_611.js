@@ -91,7 +91,7 @@ function dungMoi(vai, loi) {
     api: function (duong, ts) {
       goi.push({ duong: duong, ts: ts });
       if (duong === 'vagabond.dat_ban.ds_dat_ban') {
-        return Promise.resolve({ rows: rows(), dem: { hom_nay: 0, ngay_mai: 3, '7_ngay': 3, da_qua: 2 },
+        return Promise.resolve({ rows: rows(), dem: { hom_nay: 0, ngay_mai: 3, '7_ngay': 3, '30_ngay': 7, da_qua: 2 },
           hom_nay: ngayCong(0), khoang: ts.khoang, ly_do_mau: LY_DO });
       }
       if (loi) return Promise.reject(new Error(loi));
@@ -139,8 +139,8 @@ async function mo(vai, loi, dat) {
     bang('tiêu đề', m.g._t, 'Thông tin đặt bàn');
     bang('hỏi đúng khoảng', goiTen(m, 'ds_dat_ban')[0].ts, { khoang: '7_ngay' });
     var chip = m.khung.querySelectorAll('[data-dscc]').map(function (x) { return x.getAttribute('data-dscc') + '=' + chu(x); });
-    bang('bốn chip luôn hiện, có số bàn còn giữ', chip, ['khoang|hom_nay=Hôm nay', 'khoang|ngay_mai=Ngày mai 3',
-      'khoang|7_ngay=7 ngày tới 3', 'khoang|da_qua=Đã qua']);
+    bang('năm chip luôn hiện, có số bàn còn giữ', chip, ['khoang|hom_nay=Hôm nay', 'khoang|ngay_mai=Ngày mai 3',
+      'khoang|7_ngay=7 ngày tới 3', 'khoang|30_ngay=30 ngày tới 7', 'khoang|da_qua=Đã qua']);
     var tom = chu(m.khung.querySelectorAll('[data-dbtom]')[0]);
     dung('tổng bàn còn giữ và khách: ' + tom, tom.indexOf('5 bàn · 15 khách') >= 0);
     bang('bốn ô số', m.khung.querySelectorAll('[data-dbtt]').map(function (x) { return x.getAttribute('data-dbtt') + ':' + chu(x).match(/(\d+) bàn/)[1]; }),
@@ -197,6 +197,18 @@ async function mo(vai, loi, dat) {
     await choDen(function () { return goiTen(m, 'ds_dat_ban').length === 2; });
     bang('khoảng', goiTen(m, 'ds_dat_ban')[1].ts, { khoang: 'ngay_mai' });
     bang('bỏ lọc cũ', vm.runInNewContext('[dbTt, dbTim]', m.g), ['', '']);
+  });
+
+  await ca('v901 bấm chip 30 ngày tới (Felix D1): hỏi máy chủ khoảng 30_ngay, thẻ tóm tắt ghi đúng khoảng, nút Xác nhận vẫn có', async function () {
+    var m = await mo(QLCH, null, 'dbKhoang = "hom_nay"; dbTt = ""; dbTim = "";');
+    bam(m, m.khung.querySelectorAll('[data-dscc="khoang|30_ngay"]')[0]);
+    await choDen(function () { return goiTen(m, 'ds_dat_ban').length === 2; });
+    await tick();
+    bang('khoảng', goiTen(m, 'ds_dat_ban')[1].ts, { khoang: '30_ngay' });
+    var tom = chu(m.khung.querySelectorAll('[data-dbtom]')[0]);
+    dung('thẻ tóm tắt ghi 30 NGÀY TỚI: ' + tom, tom.indexOf('ĐẶT BÀN 30 NGÀY TỚI') >= 0);
+    dung('bàn chờ xác nhận vẫn có nút Xác nhận', !!nutTrong(the(m, 'DB-1'), 'data-dbxn'));
+    dung('không báo cắt khi máy chủ không cắt', chu(m.khung).indexOf('Chỉ hiện') < 0);
   });
 
   await ca('Xác nhận: bảng có thông tin bàn, lời nhắn, công tắc email bật sẵn; gửi đúng tham số rồi tải lại', async function () {
