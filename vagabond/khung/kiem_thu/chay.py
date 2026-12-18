@@ -258,6 +258,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_dem_nhom_769,
 	thu_giam_sat_may_836,
 	thu_loi_lap_872,
+	# v904 lỗi lặp giãn theo bảng Error Log, kéo XML M-Invoice dừng sớm, sao lưu kho ngoài (anh Việt hỏi 18/12/2026).
+	thu_loi_gian_904,
 	thu_cache_ai_874,
 	# v771 Hoá đơn chưa trừ kho đếm chip và Xuất Excel trên tập đủ (Khải 10/12/2026).
 	thu_tru_kho_xuat_du_771,
@@ -502,6 +504,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# Trợ lý hiểu "gởi" là "gửi", "mail" là "email" (anh Việt 08/12/2026, câu onboard).
 	thu_tro_ly_bien_the,
 	thu_moi_nhan_vien_741,
+	# v891 nhân viên đăng nhập bằng số điện thoại + mã Zalo; lời mời luôn kèm link khi hồ sơ chưa duyệt (anh Việt 17/12/2026).
+	thu_dang_nhap_nv_891,
 	# v745 tên mô hình AI một nguồn; Sonnet 4.5 đã ngừng (anh Việt 08/12/2026, Hồ sơ ứng viên).
 	thu_mo_hinh_ai_745,
 	# v746 ô chọn mô hình AI, tự thay khi mô hình bị ngừng (anh Việt 08/12/2026).
@@ -590,6 +594,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_hoan_coc_851,
 	# v870 tin việc qua Zalo riêng từng người, chuông app dự phòng (anh Việt chọn A+B 16/12/2026).
 	thu_zalo_rieng_870,
+	# v903 nối Zalo riêng bằng link bot gửi, không chép mã (anh Việt chọn 17/12/2026).
+	thu_zalo_noi_link_903,
 	# v858 hồ sơ APP trả trước NCC: gắn hoá đơn đến sau, ngày chi theo sao kê (chị Dung 16/12/2026).
 	thu_app_hd_sau_851,
 	# v859 Kế hoạch mua hàng bánh theo mùa, nhập công thức từ Excel (Thu mua đề xuất 16/12/2026).
@@ -621,6 +627,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v889 Vagabond Atelier Core: app cá nhân bằng tiếng Việt, thử Thu mua (anh Việt giao 17/12/2026, #825).
 	thu_atelier_889,
 	thu_atelier_890,
+	thu_atelier_tim_web_899,
+	thu_atelier_900,
 	# v898 Máy gợi ý cấp cho thành phần phiếu đề xuất công thức (anh Việt 18/12/2026).
 	thu_goi_y_cap_898,
 	# v900 mời nhân viên là máy tự xếp gói theo bộ phận; Quản lý người dùng hiện nhân viên chưa có gói (anh Việt 18/12/2026).

@@ -280,6 +280,22 @@ var zrHen = 0;
 var ZR_TT = [
   { k: '', t: 'Tất cả', m: 'x' }, { k: 'noi', t: 'Đã nối', m: 'g' }, { k: 'chua', t: 'Chưa nối', m: 'y' }, { k: 'loi', t: 'Zalo từ chối', m: 'r' }
 ];
+/* v903 (anh Việt 17/12/2026: "đừng bắt copy rồi nhắn vào zalo"): Zalo chưa nối nhắn bot một chữ bất kỳ
+   thì bot gửi lại link /nhan-tin-viec-qua-zalo?noi=<mã link>. Mở link là màn này hỏi "Nối Zalo này?"
+   rồi nối cho người đang đăng nhập. Chỉ nhận đúng đường màn này và mã đúng dạng máy sinh. */
+function zrNoiTuDiaChi(tim, duong) {
+  if (String(duong || '').replace(/\/+$/, '') !== '/nhan-tin-viec-qua-zalo') return '';
+  var v = '';
+  try { v = new URLSearchParams(String(tim || '')).get('noi') || ''; } catch (e) { return ''; }
+  v = String(v).trim();
+  return /^[A-Za-z0-9_-]{16,64}$/.test(v) ? v : '';
+}
+var ZR_NOI = '';
+try { ZR_NOI = zrNoiTuDiaChi(location.search, location.pathname); } catch (eZrNoi) { ZR_NOI = ''; }
+var zrLoiLink = '';
+function zrBoNoiDiaChi() {
+  try { if (/[?&]noi=/.test(location.search)) history.replaceState(history.state, '', location.pathname); } catch (e) { }
+}
 var ZR_NGAY = [{ k: '', t: 'Mọi lúc' }, { k: '1', t: 'Hôm nay' }, { k: '7', t: '7 ngày' }, { k: '30', t: '30 ngày' }];
 
 function zrGan(than, bam) {
@@ -321,12 +337,56 @@ async function scrZaloRieng() {
   /* Người đã rời màn (lùi, Trang chủ) trước khi máy chủ trả lời thì không vẽ đè màn mới (#793). */
   if (!conMan()) return;
   zrKq = kq;
+  /* v903: mở từ link bot gửi. Link dùng một lần nên bỏ khỏi địa chỉ ngay (tải lại không hỏi lần hai). */
+  if (ZR_NOI && kq.san_sang && kq.bo_phan.length) {
+    var noi = ZR_NOI, xl;
+    ZR_NOI = ''; zrBoNoiDiaChi();
+    try { xl = await api('vagabond.zalo_rieng.xem_link', { noi: noi }); }
+    catch (e) { xl = { hop_le: 0, loi: errMsg(e) }; }
+    if (!conMan()) return;
+    if (xl.hop_le) { zrHoiNoi(noi, xl); return; }
+    zrLoiLink = xl.loi || 'Link này đã dùng hoặc đã quá 30 phút. Nhắn bot một chữ bất kỳ để nhận link mới.';
+  }
   if (!zrKq.da_noi && zrKq.san_sang && zrKq.bo_phan.length && !zrKq.ma) {
     try { var m = await api('vagabond.zalo_rieng.lay_ma', {}); zrKq.ma = m.ma; zrKq.link_bot = m.link_bot || zrKq.link_bot; }
     catch (e) { zrKq.loi_ma = errMsg(e); }
     if (!conMan()) return;
   }
   zrVe();
+}
+
+/* v903: hỏi lại trước khi nối Zalo mở từ link (link chuyển tiếp nhầm người thì người nhận thấy tên Zalo lạ). */
+function zrHoiNoi(noi, xl) {
+  var kq = zrKq || {}, td = 'Nhận tin việc qua Zalo', bp = (kq.bo_phan || []).join(', ');
+  clearTimeout(zrHen);
+  var tenZ = xl.ten_zalo ? '<b>' + h(xl.ten_zalo) + '</b>' : 'vừa nhắn bot';
+  var html = '<div class="card" style="padding:16px 18px;color:#fff;background:linear-gradient(135deg,#2a2c6b 0%,#33508c 60%,#3c7fa8 100%)">' +
+    '<div style="font-size:21px;font-weight:700">Nối Zalo này?</div><div style="font-size:14px;line-height:1.45;margin-top:4px;opacity:.92">Còn một bước. Bấm Nối Zalo này ở dưới.</div></div>' +
+    '<div class="card" style="padding:4px 14px">' +
+    zrDong('<span aria-hidden="true" style="font-size:22px">💬</span>', 'Zalo ' + tenZ + zrPhu('Zalo vừa nhắn bot của tiệm')).replace('border-top:1px solid #f2f4f7', 'border-top:0') +
+    zrDong('<span aria-hidden="true" style="font-size:22px">👤</span>', 'Tài khoản <b>' + h(xl.ten_ban || '') + '</b>' + zrPhu('Bộ phận ' + h(bp) + ', máy gửi việc của bộ phận này')) +
+    (kq.da_noi ? zrDong('<span aria-hidden="true" style="font-size:22px">🔁</span>', 'Bạn đang nhận ở một Zalo khác' + zrPhu('Nối Zalo này thì tin chuyển sang Zalo này')) : '') +
+    '</div>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.5;padding:4px 4px 16px">Không phải Zalo của bạn thì bấm <b>Không nối</b>. Link dùng một lần trong 30 phút.</div>';
+  var ft = '<div style="display:flex;gap:8px"><button type="button" class="btn gh" data-zrkhongnoi="1" style="margin:0;flex:0 0 40%;min-height:48px">Không nối</button>' +
+    '<button type="button" class="btn" data-zrnoilink="1" style="margin:0;flex:1;min-height:48px">Nối Zalo này</button></div>';
+  var k = frame(td, html, { footer: ft });
+  zrGan(k, async function (e) {
+    var conMan = vgbManNay();
+    if (e.target.closest('[data-zrkhongnoi]')) { go(scrZaloRieng, true); return; }
+    if (!e.target.closest('[data-zrnoilink]')) return;
+    busy(true);
+    try {
+      var r = await api('vagabond.zalo_rieng.noi_bang_link', { noi: noi });
+      busy(false);
+      if (!conMan()) return;
+      zrKq = r; toast('Đã nối Zalo. Bot sẽ nhắn xác nhận.', 3000); zrVe();
+    } catch (er) {
+      busy(false);
+      zrLoiLink = errMsg(er);
+      if (conMan()) go(scrZaloRieng, true);
+    }
+  });
 }
 
 function zrVe() {
@@ -374,12 +434,18 @@ function zrVe() {
       : '<div style="font-size:14px;color:#b3261e;line-height:1.5">' + h(kq.loi_ma || 'Chưa lấy được mã.') + '</div>';
     var buoc1 = kq.link_bot ? 'Bấm <b>Mở Zalo</b> ở dưới' : /* v882: anh Việt thử 16/12, link zalo.me theo tên bot không mở được; đường chắc chắn là qua danh sách thành viên nhóm. */
       'Trong Zalo, mở một nhóm nội bộ có bot của tiệm, vào <b>Quản lý thành viên</b>, bấm vào bot (dòng ghi Tài khoản Bot), bấm nút <b>nhắn tin</b>';
-    html = hero('Nhận tin việc qua Zalo', 'Nối một lần. Máy tự gửi việc của bộ phận ' + h(bp) + ' vào Zalo riêng của bạn.') +
-      '<div class="sec">3 bước, khoảng 30 giây</div><div class="card" style="padding:0 14px">' +
+    /* v903: lối chính là nhắn bot một chữ rồi bấm link bot gửi lại; mã 4 số là cách dự phòng. */
+    var loiLink = zrLoiLink ? '<div class="card" style="padding:12px 14px;border:1.5px solid #fecaca;background:#fef2f2;font-size:14px;line-height:1.5;color:#b3261e">' +
+      '<b>Chưa nối được.</b> ' + h(zrLoiLink) + '</div>' : '';
+    zrLoiLink = '';
+    html = hero('Nhận tin việc qua Zalo', 'Nối một lần. Máy tự gửi việc của bộ phận ' + h(bp) + ' vào Zalo riêng của bạn.') + loiLink +
+      '<div class="sec">3 bước, không cần chép mã</div><div class="card" style="padding:0 14px">' +
       zrDong(zrSo(1), buoc1).replace('border-top:1px solid #f2f4f7', 'border-top:0') +
-      zrDong(zrSo(2), 'Trong khung chat với bot, gõ mã ở dưới rồi bấm <b>Gửi</b>') +
-      zrDong(zrSo(3), 'Bot trả lời "Đã nối" là xong. Màn này tự đổi sang Đã nối') + '</div>' +
-      '<div class="sec">Mã nối của bạn</div><div class="card" style="padding:12px 14px">' + ma + '</div>' + loai + chuong + '<div style="height:16px"></div>';
+      zrDong(zrSo(2), 'Nhắn bot một chữ bất kỳ, ví dụ <b>Hi</b>. Bot gửi lại một link') +
+      zrDong(zrSo(3), 'Bấm link đó, rồi bấm <b>Nối Zalo này</b>. Xong') + '</div>' +
+      '<div class="sec">Hoặc gửi mã cho bot</div><div class="card" style="padding:12px 14px">' +
+      '<div style="font-size:14px;color:var(--ui-text-2,#475467);line-height:1.5;margin-bottom:6px">Không bấm được link thì gõ mã này vào khung chat với bot rồi bấm <b>Gửi</b>. Bot trả lời "Đã nối" là xong.</div>' + ma + '</div>' +
+      loai + chuong + '<div style="height:16px"></div>';
     ft = kq.link_bot ? '<div style="display:flex;gap:8px"><button type="button" class="btn gh" data-zrmalai="1" style="margin:0;flex:0 0 40%;min-height:48px">Lấy mã mới</button>' +
       '<a class="btn" data-zrmozalo="1" href="' + h(kq.link_bot) + '" target="_blank" rel="noopener" style="margin:0;flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;background:#0068ff;text-decoration:none">Mở Zalo</a></div>'
       : '<button type="button" class="btn gh" data-zrmalai="1" style="margin:0;min-height:48px">Lấy mã mới</button>';
@@ -427,7 +493,7 @@ async function zrBam(e) {
     return;
   }
   if (e.target.closest('[data-zrngung]')) {
-    var ok = await confirmSheet('Ngừng nhận tin Zalo?', 'Bot không gửi việc cho bạn nữa. Việc vẫn hiện trong app và chuông app. Muốn nhận lại thì nối lại bằng mã mới.', 'Ngừng nhận', true);
+    var ok = await confirmSheet('Ngừng nhận tin Zalo?', 'Bot không gửi việc cho bạn nữa. Việc vẫn hiện trong app và chuông app. Muốn nhận lại thì nhắn bot để nối lại.', 'Ngừng nhận', true);
     if (!ok) return;
     busy(true);
     try { await api('vagabond.zalo_rieng.ngung', {}); busy(false); toast('Đã ngừng nhận tin Zalo.', 3000); go(scrZaloRieng, true); }

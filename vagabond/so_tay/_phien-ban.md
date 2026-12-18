@@ -12,6 +12,39 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v911
+- Không đổi thao tác: sửa màn Hồ sơ thanh toán và các màn nhiều dấu tích bị treo, trình duyệt báo Trang không phản hồi từ bản v898 (giao diện mới canh giữa dấu tích từng cái một). Nhân viên tải lại app là xong.
+
+## v910
+- Không đổi thao tác: máy ghi lỗi lặp thưa lại trên Error Log (hết số dư AI, tin Zalo chưa có nhóm nhận, chưa đọc được tên khách Facebook: 6 giờ một dòng), thôi gọi M-Invoice liên tục khi đường tải XML hoá đơn mua đang hỏng, màn Hôm nay của giám đốc không tính dòng "Session Stopped" lúc cập nhật và không báo sai "chưa thấy bản sao lưu" (Frappe Cloud cất bản ở kho ngoài).
+
+## v909
+- Vagabond Atelier: tạo app bằng lời từ nút trợ lý ở mọi màn
+- Vagabond Atelier: ô App trên trang chủ và chia sẻ cho bộ phận
+- Vagabond Atelier: mở lại, sửa, ghim và tắt app
+
+## v908
+- Vagabond Atelier: tìm nhà cung cấp sỉ trên mạng
+- Vagabond Atelier: email xin báo giá nhà cung cấp
+
+## v907
+- Vagabond Atelier: nói thay gõ, chọn loại app, tìm mặt hàng
+
+## v906
+- Xem Có gì mới và việc của bộ phận sau mỗi bản
+Mới: Sau mỗi lần deploy, nút tròn và bong bóng bản mới nhấp nháy tới khi bạn mở xem; lần đầu thấy cả đợt deploy. | Xem Có gì mới và việc của bộ phận sau mỗi bản
+Mới: Bảng Bản mới có thêm Các bản trước ngay dưới, bấm một dòng để đọc bản đó. | Xem Có gì mới và việc của bộ phận sau mỗi bản
+Mới: Đợt 16/12: Kế hoạch mua hàng cho bánh theo mùa, Quản lý đơn hàng đặt trước theo ngày nhận và điểm bán. | Kế hoạch mua hàng cho bánh theo mùa
+Mới: Đợt 16/12: Thiết bị và bảo trì, Lô chi MB khai tài khoản ngay trên lô, gỡ hoá đơn nối nhầm vào phiếu chi. | Thiết bị và bảo trì: vệ sinh, báo hỏng, sửa tủ đông, tủ mát, máy lạnh
+Mới: Đợt 16/12: Nhận tin việc qua Zalo riêng, ca phát sinh và nhật ký sửa giờ, Pháp ngữ hôm nay trên Chấm công. | Nhận tin việc qua Zalo riêng
+
+## v905
+- Đăng nhập bằng mã Zalo
+
+## v904
+- Nhận tin việc qua Zalo riêng
+Mới: Nối Zalo nhận tin việc không cần chép mã: nhắn bot một chữ, bấm link bot gửi lại. | Nhận tin việc qua Zalo riêng
+
 ## v903
 - Kế toán xem hoàn cọc khách tới đâu
 - Hoàn cọc khách đã chuyển vào TK cá nhân Giám đốc

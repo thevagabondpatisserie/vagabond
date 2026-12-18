@@ -45,3 +45,24 @@ def _hanh_vi():
 	la("Xem trước chậm, mở lại Tạo app gõ câu mới: lời đáp cũ bị bỏ, câu mới còn nguyên", k.get("mo_lai_tao"),
 		{"kq": True, "ve_them": 0, "cau": "Câu mới đang gõ"})
 	la("không nhận ra mặt hàng: có nút Tìm trong danh mục mặt hàng", k.get("khong_thay_mon"), {"hoi": True, "nut_tim": True})
+	# v898 nói thay gõ.
+	la("micro cạnh ô Tạo app: nghe tiếng Việt, hiện chữ đang nói, bấm lại thì dừng, chữ chốt vào ô, nút hết đỏ", k.get("noi_tao"),
+		{"mic": True, "lang": "vi-VN", "bat": 1, "dang_nghe": True, "tam": "So giá bơ", "dung": 1,
+		"gia_tri": "So giá bơ cho 48 kg", "tat_den": False})
+	la("nói tiếp nối vào sau chữ cũ, Xem trước gửi đúng câu đã nói, ô sửa cũng có micro", k.get("noi_noi"),
+		{"gia_tri": "So giá bơ cho 48 kg tính cả phí giao", "gui": "So giá bơ cho 48 kg tính cả phí giao", "mic_sua": True})
+	la("bị chặn micro thì chỉ cách cho phép; máy không nghe được thì chỉ micro bàn phím", k.get("noi_loi"),
+		{"chan": ["Chưa dùng được micro"], "sua_tat": False, "khong_co": ["Nói thay vì gõ"]})
+	la("màn app đã lưu: micro ghi vào ô Mô tả điều muốn sửa", k.get("noi_mo"), "Đổi thành 60 kg")
+	la("máy hỏi loại app: có hai nút, bấm Theo dõi giá là gửi loại, không bắt gõ", k.get("chip_loai"),
+		{"co_chip": True, "loai": "theo_doi_gia", "cau": "", "het_chip": True})
+	la("Tìm trong danh mục: tìm trên máy chủ theo chữ gõ, ra cả mặt hàng ngoài 500 dòng đầu, chọn là gửi đúng mã", k.get("tim_danh_muc"),
+		{"dau": 50, "tu_khoa": ["", "whipping"], "dong": ["Kem Whipping giả"], "chon": "MH-GIA-550", "dong_sheet": True})
+	la("tìm bị lỗi mạng: báo bằng chữ", k.get("tim_loi"), True)
+	td = k.get("tim_dong_cu") or {}
+	la("đóng ô chọn trong lúc chờ: bộ hẹn cũ không gọi tìm", td.get("goi_them"), 0)
+	la("ô mới không đứng ở Đang tìm", td.get("dang_tim"), False)
+	la("ô mới có dòng", (td.get("so_dong") or 0) > 0, True)
+	la("hàng chip trạng thái có đếm trên danh sách báo giá; bấm Không xếp hạng chỉ hiện báo giá không xếp, bấm Xếp hạng trở lại", k.get("chip_loc"),
+		{"chips": ["Xếp hạng 2", "Còn hạn 2", "Không xếp hạng 1"], "khong": "con:0,con:0,khong:1|", "tat": "con:1,con:1,khong:1|none"})
+	la("mở app vượt ngưỡng: chỉ một dòng Vượt ngưỡng, không lặp", k.get("mo_mot_vuot"), 1)

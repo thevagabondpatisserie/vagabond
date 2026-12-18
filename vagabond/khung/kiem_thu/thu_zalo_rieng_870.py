@@ -203,7 +203,7 @@ def _nhan():
 			return kz.nhan()
 	chay({"message": {"chat": {"id": "u-9", "chat_type": "PRIVATE"}, "text": "VGB 4821", "from": {"display_name": "A"}}})
 	la("gọi nối đúng mã chat, mã, bot", goi, [("u-9", "4821", "1")])
-	la("xếp tin trả lời", xep, [("vagabond.zalo_rieng.tra_loi", {"queue": "short", "chat_id": "u-9", "user": "nv@vi-du.vn"})])
+	la("xếp tin trả lời", xep, [("vagabond.zalo_rieng.tra_loi", {"queue": "short", "chat_id": "u-9", "user": "nv@vi-du.vn", "bot": "1"})])
 	chay({"message": {"chat": {"id": "g-9", "chat_type": "GROUP"}, "text": "4821", "from": {"display_name": "A"}}})
 	la("tin nhóm không gọi nối", goi, [])
 	dung("tin nhóm vẫn trả lời mã nhóm như cũ", [m for m, _ in xep] == ["vagabond.kenh_zalo.chao_nhom"])

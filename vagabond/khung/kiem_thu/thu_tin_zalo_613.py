@@ -86,7 +86,7 @@ def _cua_ghi():
 		def insert(self, **k):
 			ghi.append(dict(self))
 	fr = types.SimpleNamespace(generate_hash=lambda length=8: "h" * length, db=types.SimpleNamespace(savepoint=lambda *a: None,
-		rollback=lambda **k: None), get_doc=lambda d: Tin(d), log_error=lambda *a, **k: loi.append(a), DuplicateEntryError=KeyError)
+		rollback=lambda **k: None), get_doc=lambda d: Tin(d), log_error=lambda *a, **k: loi.append(a or (k.get("message"), k.get("title"))), DuplicateEntryError=KeyError)
 	nhom = [{"ten_nhom": "VH Đơn hàng", "chat_id": "c1", "bat": 1, "tin_nhan": "bh_don_web_moi, kt_hoan_tien"}]
 	with um.patch.object(kz, "frappe", fr), um.patch.object(kz, "_cac_nhom", lambda: nhom):
 		kz._ghi_hop_thu({"loai": "thong_bao", "chu_de": "don_web", "tieu_de": "Đơn web mới", "ma_tin": "bh_don_web_moi",

@@ -575,6 +575,7 @@ function uiBQuet(goc) {
     uiBQuetChu(goc);
     uiBChon(goc);
   } catch (e) { }
+  uiBCanhGiuaXong();
 }
 
 /* v691 (#614, anh Viet 24/11 "con nhieu emoji cu bi lan"): may quet chi phu o mot bieu tuong
@@ -696,17 +697,39 @@ function uiBKieuCanh(display) {
   if (d.indexOf('flex') >= 0 || d.indexOf('grid') >= 0) return d;
   return d.indexOf('inline') === 0 ? 'inline-flex' : 'flex';
 }
+/* v904 (chị Dung 18/12 16:54 "vào phần APP không được", trình duyệt báo Trang không phản hồi): bản v898
+   đọc getComputedStyle NGAY sau mỗi lần thay một dấu ✓, rồi ghi style, rồi tới dấu sau lại đọc. Mỗi lần
+   đọc sau một lần ghi buộc trình duyệt tính lại kiểu cả trang, nên màn nhiều dấu (Hồ sơ thanh toán, mỗi
+   dòng 3, 4 vòng ✓ tiến trình) tốn bình phương số dòng: 200 dòng 16 giây thay vì 0,17 giây, danh sách
+   thật dài hơn thì treo hẳn. Nay chỉ XẾP ô vào hàng chờ; uiBCanhGiuaXong đọc hết kiểu một lượt rồi mới
+   ghi một lượt, gọi ở cuối mỗi lần quét (uiBQuet). Ca: kiem_thu/hanh_vi/dau_mot_minh_898.js. */
+var UIB_CANH_CHO = [];
 function uiBCanhGiua(el) {
-  try {
-    var cs = window.getComputedStyle ? window.getComputedStyle(el) : null;
-    var kieu = uiBKieuCanh(cs ? cs.display : (el.style && el.style.display));
-    if (!kieu) return;
-    if (kieu.indexOf('grid') >= 0) { el.style.placeItems = 'center'; return; }
-    el.style.display = kieu;
-    el.style.alignItems = 'center';
-    var ta = cs ? cs.textAlign : '';
-    el.style.justifyContent = (ta === 'left' || ta === 'start') ? 'flex-start' : ((ta === 'right' || ta === 'end') ? 'flex-end' : 'center');
-  } catch (e) { }
+  if (el && UIB_CANH_CHO.indexOf(el) < 0) UIB_CANH_CHO.push(el);
+}
+function uiBCanhGiuaXong() {
+  var ds = UIB_CANH_CHO;
+  if (!ds.length) return;
+  UIB_CANH_CHO = [];
+  var doc = [];
+  /* Lượt ĐỌC: chưa ghi gì nên trình duyệt tính kiểu nhiều nhất một lần. */
+  for (var i = 0; i < ds.length; i++) {
+    try {
+      var cs = window.getComputedStyle ? window.getComputedStyle(ds[i]) : null;
+      doc.push({ el: ds[i], kieu: uiBKieuCanh(cs ? cs.display : (ds[i].style && ds[i].style.display)), ta: cs ? cs.textAlign : '' });
+    } catch (e) { }
+  }
+  /* Lượt GHI. */
+  for (var j = 0; j < doc.length; j++) {
+    var el = doc[j].el, kieu = doc[j].kieu, ta = doc[j].ta;
+    if (!kieu) continue;
+    try {
+      if (kieu.indexOf('grid') >= 0) { el.style.placeItems = 'center'; continue; }
+      el.style.display = kieu;
+      el.style.alignItems = 'center';
+      el.style.justifyContent = (ta === 'left' || ta === 'start') ? 'flex-start' : ((ta === 'right' || ta === 'end') ? 'flex-end' : 'center');
+    } catch (e) { }
+  }
 }
 function uiBGoiY(o) {
   if (o.getAttribute('data-uib-goi')) return;
@@ -1039,7 +1062,9 @@ var UIB_MAU = {
 var UIB_HOA = ['10c', '10d', '14b', '14f'];
 var UIB_NHOM = {
   DH: 'robin', SX: 'mari', NK: 'verm', XK: 'emer', KK: 'indi', BH: 'gold',
-  KHG: 'robin', GH: 'mari', BC: 'indi', TM: 'emer', KT: 'robin', TC: 'gold'
+  KHG: 'robin', GH: 'mari', BC: 'indi', TM: 'emer', KT: 'robin', TC: 'gold',
+  /* v900 ô App của Vagabond Atelier trên trang chủ. */
+  ATAPP: 'indi'
 };
 var UIB_VONG = ['robin', 'mari', 'verm', 'emer', 'indi', 'gold'];
 

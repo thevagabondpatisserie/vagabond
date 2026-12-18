@@ -87,7 +87,12 @@ def gui_ma(sdt=None, kenh=None):
 	s = _chuan_sdt(sdt)
 	if not re.match(r"^84\d{9}$", s):
 		return {"ok": 0, "ly_do": "so_dien_thoai_khong_dung"}
+	return phat_ma(s, kenh)
 
+
+def phat_ma(s, kenh=None):
+	"""Sinh và gửi mã cho số s (dạng 84...). Dùng chung cho khách và nhân viên đăng nhập
+	bằng mã (v891, dang_nhap_nv): một bảng mã, một bộ đếm lượt gửi theo số điện thoại."""
 	tu = now_datetime() - timedelta(minutes=30)
 	da_gui = frappe.db.count("Vagabond OTP", {"sdt": s, "creation": [">", tu]})
 	if da_gui >= OTP_MOI_30_PHUT:
@@ -134,7 +139,15 @@ def xac_thuc(sdt=None, ma=None):
 	ma = _so(ma)
 	if not (re.match(r"^84\d{9}$", s) and len(ma) == 6):
 		return {"ok": 0, "ly_do": "thieu_du_lieu"}
+	ly_do = kiem_ma(s, ma)
+	if ly_do:
+		return {"ok": 0, "ly_do": ly_do}
+	return {"ok": 1, "token": _tao_phien(s), "sdt": _sdt_noi_dia(s)}
 
+
+def kiem_ma(s, ma):
+	"""Đối mã với mã còn hạn mới nhất của số s. Đúng thì đánh dấu đã dùng và trả chuỗi
+	rỗng; sai trả lý do. Dùng chung cho khách và nhân viên (v891)."""
 	ds = frappe.get_all(
 		"Vagabond OTP",
 		filters={"sdt": s, "da_dung": 0, "het_han": [">", now_datetime()]},
@@ -143,25 +156,25 @@ def xac_thuc(sdt=None, ma=None):
 		limit_page_length=1,
 	)
 	if not ds:
-		return {"ok": 0, "ly_do": "ma_het_han"}
+		return "ma_het_han"
 	# Khóa rồi đọc lại: hai lượt xác thực đồng thời không dùng cùng OTP,
 	# và các lần sai không ghi đè bộ đếm của nhau.
 	da_khoa = frappe.db.sql(
 		"select name, ma_bam, so_lan_sai, da_dung, het_han from `tabVagabond OTP` where name=%s for update",
 		(ds[0]["name"],), as_dict=True)
 	if not da_khoa or da_khoa[0].da_dung or da_khoa[0].het_han <= now_datetime():
-		return {"ok": 0, "ly_do": "ma_het_han"}
+		return "ma_het_han"
 	o = da_khoa[0]
 	if (o.get("so_lan_sai") or 0) >= OTP_SAI_TOI_DA:
-		return {"ok": 0, "ly_do": "sai_qua_nhieu"}
+		return "sai_qua_nhieu"
 	if o["ma_bam"] != _bam(ma):
 		frappe.db.set_value("Vagabond OTP", o["name"], "so_lan_sai", (o.get("so_lan_sai") or 0) + 1)
 		frappe.db.commit()
-		return {"ok": 0, "ly_do": "ma_khong_dung"}
+		return "ma_khong_dung"
 
 	frappe.db.set_value("Vagabond OTP", o["name"], "da_dung", 1)
 	frappe.db.commit()
-	return {"ok": 1, "token": _tao_phien(s), "sdt": _sdt_noi_dia(s)}
+	return ""
 
 
 def _phien(token):

@@ -47,6 +47,23 @@ MOC = {
 CHIEU = {"giam": "giảm", "tang": "tăng", "ca_hai": "đổi"}
 VAT = {"truoc_vat": "So trước VAT", "sau_vat": "So sau VAT"}
 
+# v899: tìm nhà cung cấp sỉ trên mạng. Loại bên bán; ban_le chỉ để nhận ra và loại, mặc định không lấy.
+LOAI_BEN = {
+	"nhap_khau": "Nhà nhập khẩu",
+	"phan_phoi": "Nhà phân phối sỉ",
+	"hang": "Hãng sản xuất",
+	"ban_le": "Cửa hàng bán lẻ",
+}
+BEN_MAC_DINH = ["nhap_khau", "phan_phoi", "hang"]
+# Khu vực chọn từ danh sách cố định: chữ này đi ra ngoài trong câu hỏi AI, không nhận chữ tự do.
+KHU_VUC = {
+	"hcm": "TP Hồ Chí Minh",
+	"ha_noi": "Hà Nội",
+	"da_nang": "Đà Nẵng",
+	"toan_quoc": "Toàn quốc",
+}
+KHU_MAC_DINH = "hcm"
+
 # Mỗi loại app là một bộ thành phần cố định: nguồn nào được đọc, mốc nào được
 # so. Tạo app mới là chọn và điền thành phần, không viết mã mới.
 LOAI = {
@@ -72,7 +89,7 @@ LOAI = {
 
 KHOA = ("phan_he", "loai", "ten", "mat_hang", "mat_hang_ten", "so_luong", "don_vi", "nguon",
 	"chi_con_han", "phi_giao", "vat", "moc", "moc_gia", "moc_don_vi", "moc_ngay", "nguong",
-	"chieu", "canh_bao")
+	"chieu", "canh_bao", "tim_ben", "tim_khu_vuc")
 
 DAI_TEN = 60
 DAI_CAU = 400
@@ -110,7 +127,7 @@ _MAU_TIEN = re.compile(_MAU_SO + r"\s*(trieu|tr|nghin|ngan|k|dong|vnd|d)\b(?:\s*
 _MAU_SL = re.compile(_MAU_SO + r"\s*" + _MAU_DON_VI + r"\b")
 _MAU_PT = re.compile(r"(?<!\w)(\d+(?:[.,]\d+)?)\s*(?:%|phan tram)")
 _KET_THUC_MAT_HANG = re.compile(
-	r"(\s(?:cho|voi|tu|tinh|bao|chi|va|khi|de|neu|so voi|trong|tai|o|lay|gom|kem|truoc|sau|duoi|tren)\s"
+	r"(\s(?:cho|voi|tu|tinh|bao|chi|va|khi|de|neu|so voi|trong|tai|o|lay|gom|kem|truoc|sau|duoi|tren|thoi|re nhat|giua|o dau|cac nha|nha cung cap|ncc)(?=\s|$)"
 	r"|\s\d[\d.,]*\s*(?:" + _MAU_DON_VI[1:-1] + r"|%|k|d|dong|nghin|trieu)\b|[,;:!?\n(]|\.\s|\.$|$)")
 
 
@@ -175,6 +192,8 @@ def _cat_mat_hang(goc, kd, sau):
 	"""Cắt cụm tên mặt hàng đứng sau vị trí `sau` trên chuỗi bỏ dấu `kd`."""
 	m = _KET_THUC_MAT_HANG.search(kd, sau)
 	den = m.start() if m else len(kd)
+	# v899: phần cuối đã đọc và xoá (khu vực, loại bên bán) không thuộc tên mặt hàng.
+	den = sau + len(kd[sau:den].rstrip())
 	ten = goc[sau:den].strip(" -:,.")
 	for dau in ("cua ", "mat hang ", "mon "):
 		if bo_dau(ten).startswith(dau):
@@ -210,6 +229,10 @@ def doc_cau(cau, cu=None):
 		doi["loai"] = "theo_doi_gia"
 	elif re.search(r"\b(so gia|so sanh|re nhat|nha cung cap nao|ncc nao)\b", kd):
 		doi["loai"] = "so_gia"
+	elif not cu.get("loai") and re.search(r"\b(gia|bao gia|nha cung cap|ncc)\b", kd):
+		# v898 (anh Việt thử 18/12): câu nói tới giá hay nhà cung cấp mà không nói "so giá"
+		# thì hiểu là so giá, khỏi hỏi lại loại app. Chỉ khi chưa có loại, không đổi loại app đang sửa.
+		doi["loai"] = "so_gia"
 
 	# Tên.
 	m = re.search(r"\b(?:dat ten(?: la)?|ten app(?: la)?|goi la|doi ten(?: thanh)?)\s+", kd)
@@ -221,10 +244,16 @@ def doc_cau(cau, cu=None):
 			doi["ten"] = ten[:DAI_TEN]
 		kd = kd[:m.start()] + " " * (den - m.start()) + kd[den:]
 
+	# v899: loại bên bán và khu vực tìm trên mạng ("chỉ tìm nhà nhập khẩu", "bỏ bán lẻ", "tìm ở Hà Nội").
+	# Đọc trước mặt hàng và xoá cụm đã đọc, để "nhà nhập khẩu" không bị hiểu là tên mặt hàng.
+	kd = _doc_tieu_chi_tim(kd, cu, doi, ra)
+
 	# Mặt hàng.
 	m = (re.search(r"\b(?:doi mat hang(?: thanh| sang)?|doi sang|chuyen sang|thay bang)\s+", kd)
 		or re.search(r"\bso sanh gia(?: cua)?\s+", kd) or re.search(r"\bso gia(?: cua)?\s+", kd)
-		or re.search(r"\btheo doi gia(?: cua)?\s+", kd) or re.search(r"\btheo doi\s+", kd))
+		or re.search(r"\btheo doi gia(?: cua)?\s+", kd) or re.search(r"\btheo doi\s+", kd)
+		or (None if cu.get("mat_hang") else re.search(r"\b(?:tim(?: gia)?(?: cua)?|(?<!dang )(?<!dang )mua(?! hien tai)|mat hang(?: la)?)\s+(?!\d)",
+			re.sub(r"\b(?:gia )?(?:hien )?dang mua\b|\bgia mua hien tai\b", lambda x: " " * len(x.group(0)), kd))))
 	if m:
 		ten = _cat_mat_hang(goc, kd, m.end())
 		if ten and bo_dau(ten) not in ("nha cung cap", "gia"):
@@ -313,7 +342,107 @@ def doc_cau(cau, cu=None):
 		doi["nguon"] = list(dict.fromkeys(nguon))
 	if re.search(r"\b(tat canh bao|khong can bao|bo canh bao|dung bao|thoi bao)\b", kd):
 		doi["canh_bao"] = False
+	if not ra["mat_hang_chu"] and not cu.get("mat_hang"):
+		# Codex #859: cụm chỉ nguồn giá hay mốc ("bỏ giá đang mua", "thêm giá tham khảo") không phải tên mặt hàng.
+		kd2 = _MAU_CUM_NGUON.sub(lambda x: " " * len(x.group(0)), kd)
+		ra["mat_hang_chu"] = cum_mat_hang_con_lai(goc, kd2)
 	return ra
+
+
+_MAU_BEN = re.compile(r"\b(?:(?:cac|nhung) )?(?:"
+	r"(?P<nhap_khau>nha nhap khau|ben nhap khau|cong ty nhap khau|nhap khau)"
+	r"|(?P<phan_phoi>(?:nha phan phoi|ben phan phoi|phan phoi|dai ly)(?: si)?|nha si|ben si|ban si|mua si|nguon si)"
+	r"|(?P<hang>hang san xuat|nha san xuat|nha may|chinh hang)"
+	r"|(?P<ban_le>cua hang ban le|ban le|cua hang|sieu thi|san thuong mai dien tu|san tmdt|shop)"
+	r")\b")
+_MAU_BEN_TRUOC = re.compile(r"(?:\b(?P<bo>bo|khong lay|khong tim|khong can|tru|loai|dung tim|dung lay)"
+	r"|\b(?P<chi>chi)|\b(?P<them>them|lay ca|tim ca|tim them|ca))"
+	r"(?:\s+(?:tim|lay|kiem|tim kiem|can))?(?:\s+(?:o|cua|tu))?\s*$")
+_MAU_KHU = re.compile(r"\b(?:(?:tim |chi tim )?(?:o|tai|khu vuc|quanh|trong|vung) )?"
+	r"(?:(?P<hcm>tp hcm|tp\.? ho chi minh|thanh pho ho chi minh|ho chi minh|hcm|sai gon)"
+	r"|(?P<ha_noi>ha noi)|(?P<da_nang>da nang)|(?P<toan_quoc>toan quoc|ca nuoc|khap viet nam|toan viet nam))\b")
+
+
+def _doc_tieu_chi_tim(kd, cu, doi, ra):
+	"""v899: đọc loại bên bán và khu vực tìm trên mạng, ghi vào doi, trả kd đã xoá cụm đã đọc. THUẦN.
+
+	"chỉ tìm X (và Y)" đặt đúng X, Y; "bỏ X", "không lấy X" bớt X; "thêm X", "tìm cả X" thêm X;
+	câu chỉ nêu X (vd. "tìm nhà nhập khẩu và nhà phân phối") đặt đúng những bên đã nêu."""
+	cu_ben = [x for x in (cu.get("tim_ben") or BEN_MAC_DINH) if x in LOAI_BEN]
+	dat, them, bo, co_chi = [], [], [], False
+	tim = list(_MAU_BEN.finditer(kd))
+	che = []
+	for m in tim:
+		loai = next(k for k in LOAI_BEN if m.group(k))
+		truoc = _MAU_BEN_TRUOC.search(kd[max(0, m.start() - 30):m.start()])
+		dau = m.start()
+		if truoc:
+			dau = m.start() - (len(kd[max(0, m.start() - 30):m.start()]) - truoc.start())
+		if truoc and truoc.group("bo"):
+			bo.append(loai)
+		elif truoc and truoc.group("chi"):
+			co_chi = True
+			dat.append(loai)
+		elif truoc and truoc.group("them"):
+			them.append(loai)
+		else:
+			dat.append(loai)
+		che.append((dau, m.end()))
+	for a, b in che:
+		kd = kd[:a] + " " * (b - a) + kd[b:]
+	if tim:
+		if co_chi or (dat and not them and not bo):
+			ben = list(dict.fromkeys(dat))
+		else:
+			ben = list(dict.fromkeys([x for x in cu_ben + dat + them if x not in bo]))
+		if not ben:
+			ra["hoi_lai"].append("Bỏ hết loại bên bán thì không còn gì để tìm. Bạn muốn tìm nhà nhập khẩu, nhà phân phối sỉ hay hãng sản xuất?")
+		else:
+			doi["tim_ben"] = ben
+	mk = None
+	for mk in _MAU_KHU.finditer(kd):
+		doi["tim_khu_vuc"] = next(k for k in KHU_VUC if mk.group(k))
+	if mk is not None:
+		kd = _MAU_KHU.sub(lambda x: " " * len(x.group(0)), kd)
+	return kd
+
+
+# Chữ không phải tên mặt hàng: từ khoá của câu lệnh, từ đệm, đơn vị (bỏ dấu).
+_TU_LENH = set((
+	"so gia sanh re nhat nha cung cap ncc nao theo doi tim mua mat hang la cho toi minh anh chi giup "
+	"thoi nhe nha a oi lay xem voi cac nhung tinh ca phi giao ship bao khi giam tang hon duoi tren va cua "
+	"app tao mot de vat truoc sau con han het tham khao xac nhan dang hien tai ngay hom nay moc canh "
+	"trong o tu den ten dat gom theo muon vao nguon da roi nua doi thanh sang chuyen thay dau can hay hoac nen lam the nhu nao dum giup bang thi duoc "
+	"kilogam kilo kg gram gam gr g lit ml l thung hop cai chai goi tui lon hu khay qua trung k d dong nghin trieu"
+).split())
+
+
+_MAU_CUM_NGUON = re.compile(r"\b(?:(?:bo|them|ca|lay ca|khong lay|khong can|chi lay)\s+)?(?:gia |bao gia )?(?:hien )?"
+	r"(?:dang mua|mua hien tai|tham khao|nhap|xac nhan|chinh thuc|da gui)\b")
+_SO_RIENG = re.compile(r"\d[\d.,]*(?:" + _MAU_DON_VI[1:-1] + r"|%|k)?")
+
+
+def cum_mat_hang_con_lai(goc, kd):
+	"""v898: câu không có cụm "so giá X", "theo dõi X" (vd. "Chỉ tìm whipping thôi", "whipping rẻ nhất")
+	thì lấy cụm chữ dài nhất còn lại sau khi bỏ từ lệnh, từ đệm, số và đơn vị làm tên mặt hàng
+	để máy tìm trong danh mục. Một tới năm tiếng; số đứng riêng (48, 48kg, 5%) không tính,
+	mã dính chữ trong tên (a3f9d) vẫn giữ. THUẦN."""
+	if len(goc) != len(kd):
+		return ""
+	cum, tot = [], []
+	for m in re.finditer(r"[^\s,.;:!?()\"']+", kd):
+		w = m.group(0)
+		if w in _TU_LENH or _SO_RIENG.fullmatch(w):
+			if len(cum) > len(tot):
+				tot = cum
+			cum = []
+			continue
+		cum.append(m)
+	if len(cum) > len(tot):
+		tot = cum
+	if not tot or len(tot) > 5:
+		return ""
+	return goc[tot[0].start():tot[-1].end()].strip()
 
 
 def _so_gon(v):
@@ -347,7 +476,7 @@ def gop(cu, doi):
 	if loai != cu.get("loai"):
 		moi = mac_dinh(loai, cu.get("phan_he") or "thu_mua")
 		for k in ("mat_hang", "mat_hang_ten", "so_luong", "don_vi", "ten", "nguong", "chieu", "canh_bao",
-				"phi_giao", "vat", "chi_con_han"):
+				"phi_giao", "vat", "chi_con_han", "tim_ben", "tim_khu_vuc"):
 			if cu.get(k) is not None and k in cu:
 				moi[k] = cu[k]
 		if cu.get("moc") in LOAI[loai]["moc"]:
@@ -487,7 +616,42 @@ def kiem_cau_hinh(ch):
 			ra["nguong"] = f
 	if ra["canh_bao"] and ra["nguong"] is None:
 		loi.append("Bật cảnh báo cần ngưỡng, ví dụ: báo khi giá giảm hơn 5%.")
+
+	# v899: tiêu chí tìm trên mạng. Cấu hình cũ chưa có thì để None (đọc theo mặc định).
+	tb = ch.get("tim_ben")
+	if tb is not None:
+		if not isinstance(tb, (list, tuple)) or not tb or any(x not in LOAI_BEN for x in tb):
+			loi.append("Loại bên bán cần tìm không được phép.")
+		else:
+			ra["tim_ben"] = list(dict.fromkeys(tb))
+	kv = ch.get("tim_khu_vuc")
+	if kv is not None:
+		if kv not in KHU_VUC:
+			loi.append("Khu vực tìm không có trong danh sách.")
+		else:
+			ra["tim_khu_vuc"] = kv
 	return ra, loi
+
+
+def tieu_chi_tim(ch):
+	"""(loại bên, khu vực) đã chuẩn để tìm trên mạng. Cấu hình cũ chưa có thì mặc định. THUẦN."""
+	ben = [x for x in (ch or {}).get("tim_ben") or [] if x in LOAI_BEN]
+	if not ben:
+		ben = list(BEN_MAC_DINH)
+	khu = (ch or {}).get("tim_khu_vuc")
+	if khu not in KHU_VUC:
+		khu = KHU_MAC_DINH
+	return list(dict.fromkeys(ben)), khu
+
+
+def mo_ta_tieu_chi(ch):
+	"""Một dòng chữ tiêu chí tìm trên mạng. THUẦN."""
+	ben, khu = tieu_chi_tim(ch)
+	chu = ", ".join(LOAI_BEN[x].lower() if i else LOAI_BEN[x] for i, x in enumerate(ben))
+	chu += "; " + KHU_VUC[khu]
+	if "ban_le" not in ben:
+		chu += "; không lấy cửa hàng bán lẻ, sàn thương mại điện tử"
+	return chu
 
 
 def hoi_lai(ch, loi=None):
@@ -553,8 +717,10 @@ def mo_ta(ch):
 		ra.append(("Cảnh báo", chu + ". Chỉ báo bạn trong hệ thống, dữ liệu giữ nguyên thì không báo lại"))
 	else:
 		ra.append(("Cảnh báo", "Tắt"))
+	ra.append(("Tìm trên mạng", mo_ta_tieu_chi(ch)))
 	ra.append(("Quyền", "Chỉ bạn xem và sửa. Chỉ đọc dữ liệu Thu mua theo quyền của bạn; "
-		"không đặt hàng, không ghi sổ, không gửi ra ngoài"))
+		"không đặt hàng, không ghi sổ. Tìm trên mạng chỉ gửi tên mặt hàng và khu vực ra ngoài; "
+		"email xin báo giá chỉ đi khi bạn bấm Gửi"))
 	return ra
 
 
@@ -604,3 +770,76 @@ def con_luot(da_dung, toi_da):
 	if toi_da is None:
 		return True
 	return int(da_dung or 0) < int(toi_da)
+
+
+# ------------------------------------------------------------------ trợ lý ở mọi màn (v900)
+
+# Câu xin TẠO app nói rõ: "tạo app", "làm một ứng dụng", "dựng app".
+_MAU_XIN_APP = re.compile(r"\b(?:tao|lam|dung|lap|mo)\s+(?:(?:cho\s+(?:toi|minh)\s+)?(?:mot|1|cai)\s+)?(?:app|ung dung)\b")
+# Câu nói việc app làm được (so giá, theo dõi giá) mà không cần chữ "tạo app".
+_MAU_VIEC_APP = re.compile(r"\b(?:so gia|so sanh gia|theo doi gia|bao toi khi gia|bao khi gia|re nhat|nha cung cap nao|ncc nao)\b")
+# Câu xin app có nói tới giá hay nhà cung cấp: hai loại app Atelier làm được ở đợt 1.
+_MAU_GIA = re.compile(r"\b(?:gia|bao gia|nha cung cap|ncc)\b")
+# Câu hỏi cách dùng app: để trợ lý hướng dẫn trả lời, không mở màn tạo app.
+_MAU_HOI_CACH = re.compile(r"\b(?:cach|lam sao|lam the nao|o dau|huong dan|la gi|tai sao|vi sao|nhu the nao|the nao|co duoc khong|duoc khong)\b")
+
+
+def la_cau_tao_app(cau):
+	"""Câu gõ hay nói vào trợ lý có phải xin tạo app không. THUẦN.
+
+	Đúng khi câu nói rõ "tạo app", hoặc nói thẳng việc app làm được (so giá, theo dõi giá,
+	báo khi giá...) mà không phải câu hỏi cách dùng. "Cách tạo app thế nào?" là câu hỏi,
+	để trợ lý hướng dẫn trả lời."""
+	kd = bo_dau(unicodedata.normalize("NFC", str(cau or ""))).strip()
+	if not kd or len(kd) > DAI_CAU:
+		return False
+	if _MAU_HOI_CACH.search(kd) or kd.endswith("?"):
+		return False
+	return bool(_MAU_VIEC_APP.search(kd) or (_MAU_XIN_APP.search(kd) and _MAU_GIA.search(kd)))
+
+
+# Xin app tự canh, tự nhắc theo giờ ("mỗi sáng báo tôi...", "nhắc tôi khi..."): loại app này chưa có ở đợt 1.
+_MAU_XIN_TU_NHAC = re.compile(r"\b(?:moi (?:sang|ngay|tuan|toi|chieu|thang)|(?:bao|nhac) (?:cho )?(?:toi|minh|chung toi)|tu (?:dong )?(?:bao|nhac|canh))\b")
+
+
+def xin_app_chua_co(cau):
+	"""Câu xin một app tự canh, tự nhắc mà Atelier chưa làm được (không phải so giá, theo dõi giá).
+	Trợ lý nói thật là loại này chưa có, không đưa sang hướng dẫn dùng app. THUẦN."""
+	kd = bo_dau(unicodedata.normalize("NFC", str(cau or ""))).strip()
+	if not kd or la_cau_tao_app(cau) or _MAU_HOI_CACH.search(kd) or kd.endswith("?"):
+		return False
+	return bool(_MAU_XIN_TU_NHAC.search(kd) or _MAU_XIN_APP.search(kd))
+
+
+def bo_chu_tao_app(cau):
+	"""Bỏ cụm "Tạo app" ở đầu câu để màn tạo app hiện câu gọn. THUẦN."""
+	goc = unicodedata.normalize("NFC", str(cau or "")).strip()
+	kd = bo_dau(goc)
+	m = re.match(r"\s*(?:(?:hay|giup|giup toi|nho)\s+)?" + _MAU_XIN_APP.pattern[2:] + r"\s*(?:de\s+)?[:,-]?\s*", kd)
+	if not m or len(goc) != len(kd):
+		return goc
+	con = goc[m.end():].strip()
+	return (con[:1].upper() + con[1:]) if con else goc
+
+
+# Câu gợi ý ở ô App > Gợi ý: bấm là mở màn tạo app với câu này, người dùng chọn mặt hàng rồi lưu.
+GOI_Y = (
+	{"phan_he": "thu_mua", "loai": "so_gia", "ten": "So giá bơ lạt",
+		"cau": "So giá bơ lạt giữa các nhà cung cấp cho 48 kg, tính cả phí giao",
+		"mo_ta": "Bên nào rẻ nhất khi mua đủ số cần, có phí giao và số gói tối thiểu."},
+	{"phan_he": "thu_mua", "loai": "theo_doi_gia", "ten": "Theo dõi giá whipping cream",
+		"cau": "Theo dõi giá whipping cream, báo tôi khi giá tăng hơn 5%",
+		"mo_ta": "Giá mới so với giá đang mua, vượt ngưỡng thì báo vào Việc cần làm."},
+	{"phan_he": "thu_mua", "loai": "so_gia", "ten": "So giá bột mì",
+		"cau": "So giá bột mì giữa các nhà cung cấp, chỉ lấy báo giá còn hạn",
+		"mo_ta": "Chỉ so báo giá còn hạn, bỏ báo giá đã hết hạn."},
+	{"phan_he": "thu_mua", "loai": "theo_doi_gia", "ten": "Theo dõi giá socola",
+		"cau": "Theo dõi giá socola đen, báo khi giá giảm hơn 5% so với giá đang mua",
+		"mo_ta": "Giá giảm thì biết ngay để mua thêm."},
+)
+
+
+def goi_y(cac_phan_he):
+	"""Câu gợi ý cho các phân hệ người này dùng được. THUẦN."""
+	ph = set(cac_phan_he or ())
+	return [dict(g) for g in GOI_Y if g["phan_he"] in ph]

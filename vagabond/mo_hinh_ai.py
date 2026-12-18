@@ -305,6 +305,7 @@ KHOA_HET_SO_DU = "vgb_ai_het_so_du"
 KHOA_DA_BAO_HET_SO_DU = "vgb_ai_het_so_du_da_bao"
 NGHI_HET_SO_DU = 15 * 60
 BAO_LAI_HET_SO_DU = 6 * 3600
+TIEU_DE_HET_SO_DU = "mo_hinh_ai: het so du Anthropic"
 CAU_NGAN_HET_SO_DU = "Tài khoản AI của tiệm hết số dư, quản trị nạp thêm; trong lúc chờ Sales trả lời tay."
 
 
@@ -349,10 +350,13 @@ def _ghi_het_so_du():
 		if ca.get_value(KHOA_DA_BAO_HET_SO_DU):
 			return
 		ca.set_value(KHOA_DA_BAO_HET_SO_DU, 1, expires_in_sec=BAO_LAI_HET_SO_DU)
-		frappe.log_error(
-			title="mo_hinh_ai: het so du Anthropic", message="Tài khoản Anthropic hết số dư (API trả 'credit balance is too low'). Máy nghỉ gọi AI %d phút "
+		# v904: cờ trong cache không đủ (site 18/12: 141 dòng/24 giờ), nên giãn thêm theo chính
+		# bảng Error Log: đã có dòng cùng tiêu đề trong BAO_LAI_HET_SO_DU giây thì thôi ghi.
+		from vagabond import loi_gian
+
+		loi_gian.ghi(TIEU_DE_HET_SO_DU, "Tài khoản Anthropic hết số dư (API trả 'credit balance is too low'). Máy nghỉ gọi AI %d phút "
 			"mỗi lần rồi tự thử lại; nạp thêm ở console.anthropic.com, mục Billing. Dòng này ghi tối đa "
-			"một lần mỗi %d giờ." % (NGHI_HET_SO_DU // 60, BAO_LAI_HET_SO_DU // 3600))
+			"một lần mỗi %d giờ." % (NGHI_HET_SO_DU // 60, BAO_LAI_HET_SO_DU // 3600), gio=BAO_LAI_HET_SO_DU // 3600, fr=frappe)
 	except Exception:
 		pass
 
@@ -442,7 +446,7 @@ def _ghi_canh_bao(cu, moi):
 	try:
 		import frappe
 		frappe.cache().set_value(KHOA_CANH_BAO, {"cu": cu, "moi": moi}, expires_in_sec=GIU_CANH_BAO)
-		frappe.log_error("Mô hình %s không còn, hệ thống tự dùng %s." % (cu, moi), "mo_hinh_ai: tu doi mo hinh")
+		frappe.log_error(title="mo_hinh_ai: tu doi mo hinh", message="Mô hình %s không còn, hệ thống tự dùng %s." % (cu, moi))
 	except Exception:
 		pass
 

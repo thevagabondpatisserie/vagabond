@@ -96,6 +96,9 @@ CUA_NGO = {
 		"loai_phep", "chay_thu_phep", "nhap_phep"],
 	"anh_dai_dien.py": ["doi_anh", "anh_toi"],
 	"moi_nhan_vien.py": ["danh_sach", "moi", "gui_lai", "chep_zalo", "huy"],
+	# v891 nhân viên đăng nhập bằng số điện thoại + mã Zalo (allow_guest, rate_limit, chặn tài
+	# khoản quản trị và tài khoản tắt; mã đối bằng dang_nhap.kiem_ma).
+	"dang_nhap_nv.py": ["gui_ma", "dang_nhap"],
 	# v802 màn Việc được nhắc: mở tập việc trong tin Zalo Việc cần làm, chỉ đọc, lọc quyền ở máy chủ.
 	"nhac_viec.py": ["tap"],
 	"cong_viec.py": ["danh_dau", "danh_sach", "chi_tiet", "xem_tep", "cham_diem", "diem_hoan_thanh", "xuat_diem", "dua_vao_danh_gia",
@@ -457,7 +460,7 @@ CUA_NGO = {
 	# v838 sổ Thiết bị và bảo trì (hướng B #804): ghi, luu_may kiểm vai trong hàm, Báo hỏng mở cho mọi nhân viên.
 	"bao_tri.py": ["cai_dat", "chi_tiet", "danh_sach", "ds_de_nghi_chi", "ds_tho", "doc_tem", "ghi", "luu_may"],
 	# #825 Vagabond Atelier: app cá nhân, máy chủ kiểm quyền chủ app và phân hệ ở mọi cửa.
-	"atelier.py": ["cua_toi", "luu", "mo", "tat", "xem_truoc"],
+	"atelier.py": ["bo_nguon", "chia_se", "cua_toi", "ds_app", "gui_email", "hieu_cau", "luu", "mo", "nguon", "nhan_nguon", "soan_email", "tat", "tim_nguon", "xem_truoc"],
 	# v889 bàn giao tài sản cho nhân viên (anh Việt 17/12/2026).
 	"tai_san_ban_giao.py": ["ban_giao", "bien_ban", "cua_toi", "ds_nhan_vien", "huy", "nhan", "thu_ve", "xu_ly_thieu"],
 	"de_xuat_cong_thuc.py": ["chi_tiet", "danh_sach", "duyet_dieu_chinh", "ghi_so_tat_ca", "gia_ma", "goi_y_ma", "goi_y_size_dong",
@@ -653,7 +656,7 @@ CUA_NGO = {
 	"hoan_coc.py": ["cac_ngan_hang", "chi_tiet", "do_tien_ra", "ghi_so", "huy", "mo_form", "tao"],
 	"thong_bao.py": ["dang_ky", "khoa_cong_khai", "tinh_hinh", "thu_gui"],
 	# v870: nhân viên nối Zalo riêng nhận tin việc; quản lý xem ai đã nối (kiểm quyền trong hàm).
-	"zalo_rieng.py": ["cua_toi", "danh_sach", "gui_thu", "lay_ma", "luu", "luu_link", "ngung", "nhac_chua_noi"],
+	"zalo_rieng.py": ["cua_toi", "danh_sach", "gui_thu", "lay_ma", "luu", "luu_link", "ngung", "nhac_chua_noi", "noi_bang_link", "xem_link"],
 	# Tang doi soat SePay dung chung, them 24/08/2026. Ba cua ngo nay phuc vu
 	# MOI man co doi soat, nen thieu mot ten la mot man mat nut.
 	"doi_soat_sepay.py": ["tu_dong", "ung_vien", "khop_tay"],

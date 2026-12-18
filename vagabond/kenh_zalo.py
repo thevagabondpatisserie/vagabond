@@ -1373,14 +1373,17 @@ def goi_gui(chat_id, tin, anh=None):
 	return "sendMessage", {"chat_id": str(chat_id), "text": tin}
 
 
-def _gui_zalo(chat_id, tin, anh=None):
+def _gui_zalo(chat_id, tin, anh=None, bot=None):
+	# v903 (Codex #854): tin trả lời ngay trong chat riêng (link nối, mã sai, đã nối) truyền
+	# thẳng bot vừa nhận tin. Chat chưa nối không có dòng nơi nhận và có thể đã rời danh
+	# sách 20 chat mới, khi đó _bot_chat đoán bot chính, mà người đó chưa từng nhắn bot chính.
 	# v606: mọi đường gửi (gửi ngay, xả giờ im, trả lời mã nhóm, gửi thử) đi qua
 	# đây, nên chọn bot ở đây theo một nguồn duy nhất bot_cua_chat.
 	# Codex #492 (P2): chưa đọc được bot của nhóm thì chưa gửi gì, trả MANG_LOI để
 	# hàng đợi gửi lại sau, không gửi bằng bot khác (bot không ở trong nhóm thì Zalo
 	# từ chối, tin ghi Lỗi và mất). Lỗi làm chết giao dịch vẫn đi lên như mọi chỗ khác.
 	try:
-		bot = _bot_chat(chat_id)
+		bot = ma_bot(bot) if bot is not None and str(bot).strip() else _bot_chat(chat_id)
 	except Exception as e:
 		if chet_giao_dich(e):
 			raise
@@ -1461,10 +1464,11 @@ def bao_hoac_ghi_loi(loai, chu_de, tieu_de, dong=None, **kw):
 		if co_nhom_nhan(loai, chu_de, kw.get("ma_tin")):
 			return ten
 		t, loi = chu_chua_nhom(loai, chu_de, kw.get("nguon"), kw.get("ma_tin"))
-		try:
-			frappe.log_error(title=t, message=loi)
-		except Exception:
-			pass
+		# v904: cùng một tin chưa có nhóm nhận thì 6 giờ một dòng (site 18/12: 60 dòng/ngày
+		# cho cùng tin Dự chi công nợ); việc cần làm là tích tin cho nhóm, không phải đọc từng dòng.
+		from vagabond import loi_gian
+
+		loi_gian.ghi(t, loi, fr=frappe)
 	return ten
 
 
@@ -1485,8 +1489,12 @@ def _ghi_hop_thu(tin):
 		noi_dung, bo = bo_dong_tien(noi_dung)
 		if bo:
 			# Nơi phát soạn lọt số tiền: tin vẫn đi (đã lọc), kỹ thuật biết để sửa nơi phát.
-			frappe.log_error("Tin %s mang số tiền, đã bỏ %s chỗ trước khi gửi." % (tin.get("ma_tin"), bo),
-				"kenh_zalo: tin don hang lot tien")
+			# v904: giãn 6 giờ (site 18/12: 60 dòng/ngày cho cùng tin tm_du_chi). Tiêu đề giữ nguyên
+			# để nhóm lỗi lặp đúng mô-đun; mã tin nằm trong lời.
+			from vagabond import loi_gian
+
+			loi_gian.ghi("kenh_zalo: tin don hang lot tien",
+				"Tin %s mang số tiền, đã bỏ %s chỗ trước khi gửi." % (tin.get("ma_tin"), bo), fr=frappe)
 	ra = []
 	chi = str(tin.get("chi_chat") or "").strip()
 	for n in chon_nhom(_cac_nhom(), tin.get("loai"), tin.get("chu_de"), tin.get("ma_tin")):
@@ -1886,11 +1894,22 @@ def nhan():
 	# v870: chat RIÊNG gửi đúng mã 4 số lấy trong app thì nối người đó (zalo_rieng). Chỉ đọc
 	# tin khớp mẫu mã, không lưu nội dung tin. Nối hay không, bot đều trả lời trong chat riêng.
 	noi = None
+	gui_link = None
 	if moi and str(moi.get("loai") or "").upper() == "PRIVATE":
 		from vagabond import zalo_rieng
 		cid, ma = zalo_rieng.doc_ma(goi)
 		if ma:
 			noi = (cid, zalo_rieng.noi_bang_ma(cid, ma, bot)[0])
+		else:
+			# v903: Zalo chưa nối nhắn bot bất kỳ chữ gì thì bot gửi lại link nối (không chép mã).
+			# Lỗi ở phần mới không được chặn điểm nhận (nhóm, mã nhóm vẫn chạy).
+			try:
+				if zalo_rieng.can_gui_link(cid):
+					gui_link = (cid, moi.get("nguoi") or "")
+			except Exception as e:
+				if chet_giao_dich(e):
+					raise
+				frappe.log_error("Chưa xét được gửi link nối Zalo riêng %s." % ma_ngan(cid), "kenh_zalo: link rieng loi")
 	if moi:
 		# v591: nhóm nhắc bot lần đầu (hoặc lâu rồi chưa được trả lời) thì bot trả lời
 		# mã nhóm ngay trong nhóm. Ghi mốc trước khi commit để hai lần nhắc liền nhau
@@ -1902,21 +1921,27 @@ def nhan():
 		frappe.db.commit()
 	if noi:
 		try:
-			frappe.enqueue("vagabond.zalo_rieng.tra_loi", queue="short", chat_id=noi[0], user=noi[1])
+			frappe.enqueue("vagabond.zalo_rieng.tra_loi", queue="short", chat_id=noi[0], user=noi[1], bot=bot)
 		except Exception:
 			frappe.log_error("Chưa xếp được tin trả lời nối Zalo riêng %s." % ma_ngan(noi[0]), "kenh_zalo: noi rieng loi")
+	if gui_link:
+		try:
+			frappe.enqueue("vagabond.zalo_rieng.gui_link", queue="short", chat_id=gui_link[0], bot=bot, ten_zalo=gui_link[1])
+		except Exception:
+			frappe.log_error("Chưa xếp được link nối Zalo riêng %s." % ma_ngan(gui_link[0]), "kenh_zalo: link rieng loi")
 	if chao:
 		try:
-			frappe.enqueue("vagabond.kenh_zalo.chao_nhom", queue="short", chat_id=moi["chat_id"])
+			frappe.enqueue("vagabond.kenh_zalo.chao_nhom", queue="short", chat_id=moi["chat_id"], bot=bot)
 		except Exception:
 			frappe.log_error("Chưa xếp được tin trả lời mã nhóm Zalo %s." % ma_ngan(moi["chat_id"]), "kenh_zalo: chao loi")
 	return {"ok": True}
 
 
-def chao_nhom(chat_id):
+def chao_nhom(chat_id, bot=None):
 	"""Worker (v591): trả lời nhóm vừa @nhắc bot bằng mã nhóm. Lỗi chỉ ghi mã ngắn,
 	không ghi mã chat đầy đủ hay token."""
-	tt, loi = _gui_zalo(chat_id, soan_chao(ma_ngan(chat_id)))
+	# v903 (Codex #854, cùng loại): trả lời bằng đúng bot vừa được @nhắc trong nhóm.
+	tt, loi = _gui_zalo(chat_id, soan_chao(ma_ngan(chat_id)), bot=bot)
 	if tt != "Đã gửi":
 		frappe.log_error("Chưa gửi được tin trả lời mã nhóm Zalo %s: %s" % (ma_ngan(chat_id), loi), "kenh_zalo: chao loi")
 

@@ -783,6 +783,7 @@ MIEN = {
 	"scrTbiGhi": "v838 form ghi Vệ sinh, Báo hỏng, Đã sửa; chỉ đọc vài Đề nghị chi của chính người ghi để liên kết, không phải sổ để tra",
 	"scrPuKho": "v898 kho câu hỏi Pâtisserie University, vài trăm câu đọc một lần; ba hàng chip có đếm (trạng thái, độ khó, chủ đề) và ô tìm riêng như màn Giao việc tự động",
 	"scrTsGiao": "v889 form Bàn giao tài sản; ds_nhan_vien chỉ mở ô chọn có tìm để chọn người nhận, không phải sổ để tra",
+	"scrAtelierApps": "v900 ô App: app Vagabond Atelier của một người và bộ phận (mỗi người tối đa 20 app), có hai hàng chip có đếm và ô tìm riêng; không phải sổ chứng từ để tra",
 }
 DOT1 = ("scrCongNo", "scrDuyetTang")
 

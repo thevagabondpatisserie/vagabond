@@ -9,11 +9,18 @@
   "loai",
   "mat_hang",
   "trang_thai",
+  "chia_se",
+  "chia_se_luc",
   "cau_hinh",
   "cau_goc",
   "canh_bao_chu",
   "canh_bao_luc",
-  "canh_bao_dau"
+  "canh_bao_dau",
+  "sec_nguon_web",
+  "nguon_tim_trang_thai",
+  "nguon_tim_luc",
+  "nguon_tim_loi",
+  "nguon_web"
  ],
  "fields": [
   {
@@ -54,6 +61,20 @@
    "search_index": 1
   },
   {
+   "fieldname": "chia_se",
+   "fieldtype": "Check",
+   "label": "Chia sẻ cho bộ phận",
+   "default": "0",
+   "read_only": 1,
+   "description": "Chủ app bấm Chia sẻ trên app: người cùng bộ phận, có quyền phân hệ, mở và ghim được app; chỉ chủ app sửa, tắt."
+  },
+  {
+   "fieldname": "chia_se_luc",
+   "fieldtype": "Datetime",
+   "label": "Chia sẻ lúc",
+   "read_only": 1
+  },
+  {
    "fieldname": "cau_hinh",
    "fieldtype": "Long Text",
    "label": "Cấu hình (máy chủ kiểm, không sửa tay)",
@@ -83,10 +104,40 @@
    "label": "Dấu dữ liệu lần báo",
    "read_only": 1,
    "hidden": 1
+  },
+  {
+   "fieldname": "sec_nguon_web",
+   "fieldtype": "Section Break",
+   "label": "Tìm trên mạng"
+  },
+  {
+   "fieldname": "nguon_tim_trang_thai",
+   "fieldtype": "Data",
+   "label": "Trạng thái tìm trên mạng",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguon_tim_luc",
+   "fieldtype": "Datetime",
+   "label": "Lần tìm gần nhất",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguon_tim_loi",
+   "fieldtype": "Small Text",
+   "label": "Ghi chú lần tìm",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguon_web",
+   "fieldtype": "Long Text",
+   "label": "Nhà cung cấp tìm trên mạng",
+   "read_only": 1,
+   "description": "Danh sách máy tìm trên mạng, mỗi dòng chờ Thu mua duyệt. Chỉ sửa qua app."
   }
  ],
  "links": [],
- "modified": "2026-12-17 15:00:00.000000",
+ "modified": "2026-12-18 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Atelier App",

@@ -7,7 +7,9 @@ var VAI = {
   'quan-tri': ['System Manager', 'Giám đốc', 'Accounts Manager', 'Accounts User', 'Stock Manager', 'Stock User', 'Sales User', 'Sales Manager',
     'Purchase User', 'Purchase Manager', 'Manufacturing User', 'Manufacturing Manager', 'Quản lý cửa hàng', 'Quầy', 'Bếp', 'Kho', 'Marketing', 'AP Giám đốc'],
   'quay': ['Quầy', 'Sales User', 'Stock User'],
-  'bep': ['Bếp', 'Manufacturing User', 'Stock User']
+  'bep': ['Bếp', 'Manufacturing User', 'Stock User'],
+  // v900: nhân viên Thu mua (không phải quản lý), dùng cho ảnh trợ lý tạo app.
+  'thu-mua': ['Purchase User', 'Stock User']
 };
 exports.dat = function (o) { ghiDe = o || {}; };
 exports.tra = function (duong, than, vai) {

@@ -684,14 +684,75 @@ Gõ một câu tiếng Việt, máy dựng app cá nhân chỉ để XEM: so gi�
 1. Trang chủ, mở Thu mua, kéo xuống nhóm Vagabond Atelier, bấm [[+ Tạo app]].
 2. Gõ câu, ví dụ: So giá bơ cho 48 kg, tính cả phí giao, chỉ lấy báo giá còn hạn. Báo tôi khi giá giảm hơn 5%.
 3. Bấm [[Xem trước]]. Bản xem trước ghi tên app, nguồn giá, hạn báo giá, quy cách, VAT, phí giao, mốc so sánh, ngưỡng cảnh báo và quyền.
-4. Máy hỏi lại (thiếu mặt hàng, thiếu mốc, nhiều mặt hàng trùng tên) thì trả lời trong ô Mô tả điều muốn sửa hoặc chọn mặt hàng trong danh sách.
+4. Máy hỏi lại thì bấm nút trả lời có sẵn (loại app, mặt hàng) hoặc gõ vào ô Mô tả điều muốn sửa.
 5. Muốn đổi thì gõ vào ô Mô tả điều muốn sửa, ví dụ: Đổi thành 60 kg, chỉ lấy báo giá còn hạn, rồi bấm [[Sửa bằng lời]]. Khung Thay đổi so với bản trước liệt kê từng ô đổi.
 6. Bấm [[Lưu và ghim]] để app nằm cả trong Thu mua và trên trang chủ, hoặc [[Lưu riêng]] để chỉ nằm trong Thu mua.
 
 **Lưu ý**
-- Máy đọc câu ngay trong hệ thống, không gửi dữ liệu ra ngoài.
+- Máy đọc câu ngay trong hệ thống, không gửi dữ liệu Thu mua ra ngoài. Bấm micro thì điện thoại đổi lời nói thành chữ.
 - Cảnh báo chỉ báo khi giá giảm HƠN ngưỡng (đúng 5% chưa báo), đến chuông thông báo của chính người tạo, và không báo lại khi số không đổi.
 - Chưa có báo giá nào thì app chưa có số: Thu mua nhập báo giá trên Desk trước.
+
+## Vagabond Atelier: nói thay gõ, chọn loại app, tìm mặt hàng
+Từ khoá: vagabond atelier, micro, nói, giọng nói, đọc chính tả, tìm mặt hàng, không tìm thấy, chọn mặt hàng, loại app
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Thu mua, nhóm Vagabond Atelier, Tạo app | nút micro, [[So giá nhà cung cấp]], [[Theo dõi giá]], [[Tìm trong danh mục mặt hàng]] |
+
+Không cần gõ đúng mẫu: nói hoặc gõ tự nhiên, máy hỏi gì thì bấm nút trả lời.
+
+**Các bước**
+1. Bấm nút micro ở góc ô Tạo app (hoặc ô Mô tả điều muốn sửa), nói câu, ví dụ: So giá whipping cho 12 hộp. Bấm micro lần nữa để dừng. Chữ hiện vào ô, đọc lại rồi bấm [[Xem trước]].
+2. Máy hỏi muốn so giá hay theo dõi giá: bấm [[So giá nhà cung cấp]] hoặc [[Theo dõi giá]].
+3. Máy chưa nhận ra mặt hàng: bấm [[Tìm trong danh mục mặt hàng]], gõ vài chữ trong tên (có dấu hay không đều được), bấm đúng dòng.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Chưa dùng được micro | iPhone: Cài đặt, Safari, Micro, chọn Cho phép. Hoặc bấm vào ô chữ rồi dùng nút micro trên bàn phím |
+| Máy này chưa cho app nghe giọng nói trực tiếp | Bấm vào ô chữ, dùng nút micro trên bàn phím iPhone |
+| Không có mặt hàng mua vào nào khớp | Mặt hàng chưa có trong danh mục, hoặc chưa bật cho mua: báo người quản lý danh mục mặt hàng khai trên Desk |
+
+## Vagabond Atelier: tìm nhà cung cấp sỉ trên mạng
+Từ khoá: vagabond atelier, tìm nhà cung cấp, nhà nhập khẩu, nhà phân phối, bán sỉ, tìm trên mạng, nguồn hàng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Thu mua, nhóm Vagabond Atelier, mở một app | [[Tìm trên mạng]], [[Nhận làm nhà cung cấp]], [[Bỏ qua]] |
+
+Máy tìm nhà nhập khẩu, nhà phân phối sỉ, hãng sản xuất đang bán mặt hàng của app (mặc định TP Hồ Chí Minh, không lấy bán lẻ, sàn). Chỉ tên mặt hàng và khu vực đi ra ngoài.
+
+**Các bước**
+1. Mở app, ở thẻ Nhà cung cấp sỉ trên mạng bấm [[Tìm trên mạng]]. Chờ 1 tới 2 phút, rời màn cũng được.
+2. Bấm Nguồn để mở trang gốc kiểm lại. Không hợp thì bấm [[Bỏ qua]].
+3. Hợp thì bấm [[Nhận làm nhà cung cấp]]: màn Tạo nhà cung cấp mở sẵn tên, email, điện thoại; chọn nhóm rồi Lưu. Trùng tên nhà cung cấp sẵn có thì nút là [[Nối với nhà cung cấp sẵn có]].
+4. Dòng có giá: chọn đơn vị đúng với đơn vị trên trang. Máy lập Báo giá nhà cung cấp nháp (giá tham khảo có nguồn).
+5. Đổi cách tìm: gõ ở ô Mô tả điều muốn sửa, ví dụ "chỉ tìm nhà nhập khẩu", "tìm cả cửa hàng bán lẻ", "tìm ở Hà Nội", rồi Lưu. Máy tự tìm lại. Đổi mặt hàng của app thì danh sách cũ ẩn đi và máy tìm lại cho mặt hàng mới.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Chưa có khoá AI trong Cài đặt | Báo quản trị điền khoá Trợ lý |
+| Tài khoản AI hết số dư | Quản trị nạp tiền ở console Anthropic, mục Billing |
+| Chưa thấy bên bán sỉ nào | Sửa bằng lời bỏ bớt điều kiện, ví dụ: tìm toàn quốc |
+
+## Vagabond Atelier: email xin báo giá nhà cung cấp
+Từ khoá: vagabond atelier, xin báo giá, email báo giá, gửi email nhà cung cấp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Thu mua, nhóm Vagabond Atelier, mở một app, dòng Đã nhận | [[Soạn email xin báo giá]], [[Gửi]] |
+
+**Các bước**
+1. Ở dòng đã nhận, bấm [[Soạn email xin báo giá]]. Máy soạn thư hỏi đơn giá trước VAT, số lượng tối thiểu, phí giao, hoá đơn, hạn báo giá.
+2. Đọc lại, sửa (gõ hoặc bấm micro), rồi bấm [[Gửi]] và xác nhận.
+3. Bản sao về email của bạn, thư lưu ở hồ sơ nhà cung cấp.
+
+**Lưu ý**
+- Máy không tự gửi email nào. Gửi lại cùng một bên trong 24 giờ thì máy hỏi trước.
+- Giá trên mạng chưa phải báo giá: đặt hàng theo báo giá chính thức nhà cung cấp gửi lại.
+- Mỗi người tìm tối đa 10 lần, gửi tối đa 20 email một ngày từ Atelier.
 
 ## Vagabond Atelier: mở lại, sửa, ghim và tắt app
 Từ khoá: vagabond atelier, ghim app, bỏ ghim, tắt app, sửa app, app cá nhân
@@ -700,7 +761,7 @@ Từ khoá: vagabond atelier, ghim app, bỏ ghim, tắt app, sửa app, app cá
 |---|---|---|
 | Người đã tạo app | Thu mua, nhóm Vagabond Atelier, hoặc ô ghim trên trang chủ | [[Sửa bằng lời]], biểu tượng ghim, [[Tắt app]] |
 
-App chỉ chính người tạo thấy và mở được. Mỗi lần mở, máy kiểm lại quyền Thu mua và chạy lại trên báo giá mới nhất.
+Chỉ người tạo app sửa, tắt, chia sẻ được. App đã bấm Chia sẻ thì người cùng bộ phận mở và ghim được, không sửa được. Mỗi lần mở, máy kiểm lại quyền Thu mua và chạy lại trên báo giá mới nhất.
 
 **Các bước**
 1. Bấm tên app trong nhóm Vagabond Atelier, hoặc ô app trên trang chủ.
@@ -746,3 +807,40 @@ Giá tới kho = tiền hàng theo số gói phải mua (làm tròn lên cả g�
 | Câu đòi đặt hàng, gửi tin, ghi sổ, sửa giá | App chỉ xem và so giá. Đặt hàng, gửi tin, sửa giá vẫn làm ở màn cũ |
 | Mỗi người giữ tối đa ... app | Tắt bớt app không dùng |
 | VAT của mặt hàng chưa rõ | Câu nói "sau VAT" mà báo giá và mặt hàng chưa có thuế: khai mẫu thuế trên mặt hàng |
+
+## Vagabond Atelier: tạo app bằng lời từ nút trợ lý ở mọi màn
+Từ khoá: tạo app, trợ lý, nói tạo app, app bằng lời, vagabond atelier, micro
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên tạo được app (hiện cần quyền Thu mua) | Bất kỳ màn nào, nút trợ lý ở đầu màn | Nút micro, [[Gửi]] |
+
+Không cần vào phân hệ rồi bấm dấu cộng: đang ở màn nào cũng tạo được app.
+
+**Các bước**
+1. Bấm nút trợ lý (hình bong bóng chat) ở đầu màn.
+2. Bấm micro rồi nói, hoặc gõ việc muốn app làm, ví dụ: Tạo app so giá bơ lạt cho 48 kg, tính cả phí giao. Hoặc: Theo dõi giá whipping cream, báo tôi khi tăng hơn 5%.
+3. Bấm [[Gửi]]. Màn Tạo app mở sẵn bản xem trước của câu đó. Chọn mặt hàng nếu máy hỏi, rồi bấm [[Lưu và ghim]] hoặc [[Lưu riêng]].
+
+**Lưu ý**
+- Hiện có hai loại app: so giá nhà cung cấp và theo dõi giá. App tự canh, tự nhắc mỗi ngày (ví dụ hàng sắp hết mà chưa có đơn mua) có ở đợt sau; nói loại đó thì trợ lý báo chưa có.
+- Câu hỏi cách dùng app (có chữ cách, làm sao, ở đâu, dấu hỏi) vẫn đi vào trợ lý hướng dẫn, phần này chỉ mở cho quản lý.
+- Máy đọc câu bằng luật trong hệ thống, không gửi câu ra ngoài.
+
+## Vagabond Atelier: ô App trên trang chủ và chia sẻ cho bộ phận
+Từ khoá: ô app, app của tôi, app bộ phận, chia sẻ app, gợi ý app, dùng chung app
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người tạo được app | Trang chủ, ô App (dưới Việc cần làm) | Chip [[Của tôi]], [[Của bộ phận]], [[Gợi ý]]; [[Chia sẻ]] trong app |
+
+**Các bước**
+1. Bấm ô App trên trang chủ. Chip Của tôi là app bạn tạo, Của bộ phận là app đồng nghiệp cùng bộ phận chia sẻ, Gợi ý là câu mẫu bấm vào là tạo app.
+2. Chia sẻ: mở app của bạn, bấm [[Chia sẻ]]. Người cùng bộ phận dùng được ngay, thấy chữ App của bạn chia sẻ, ghim được, không sửa, không tắt được.
+3. Thôi chia sẻ: mở app, bấm [[Thôi chia sẻ]].
+
+**Lưu ý**
+- Bộ phận đọc theo ô Bộ phận của tài khoản. Tài khoản chưa ghi bộ phận thì chưa chia sẻ được: nhờ quản trị ghi trong Quản lý người dùng.
+- Người dùng chung cũng phải có quyền của phân hệ app (app Thu mua cần quyền Thu mua).
+- Cảnh báo vượt ngưỡng, tìm nhà cung cấp trên mạng, email xin báo giá chỉ chủ app thấy và làm.
+- Ô App chỉ hiện với người tạo được app.

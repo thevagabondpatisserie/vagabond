@@ -394,7 +394,11 @@ def lay_ten(ht):
 			ten = d.get("display_name") or ""
 			anh = (d.get("avatars") or {}).get("240") or d.get("avatar") or ""
 	except Exception:
-		frappe.log_error(title="Chat tư vấn khách: chưa lấy được tên khách", message=frappe.get_traceback())
+		# v904: việc nền chạy cho mỗi khách mới; Facebook từ chối đọc tên thì cùng một lỗi
+		# lặp cả trăm lần một ngày (site 18/12: 105 dòng). Giãn 6 giờ một dòng.
+		from vagabond import loi_gian
+
+		loi_gian.ghi("hop_thu_khach: chưa lấy được tên khách", frappe.get_traceback(), fr=frappe)
 		return
 	cap = {}
 	if ten:

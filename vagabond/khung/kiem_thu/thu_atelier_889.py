@@ -250,3 +250,33 @@ def _phu():
 		tm.he_so_don_vi("Hộp", "Gram", {})), (1000.0, 0.001, 10000.0, None))
 	la("số kiểu Việt", (ac.so_vn("48,5"), ac.so_vn("1.000"), ac.so_vn("2.5"), ac.so_vn("abc")), (48.5, 1000.0, 2.5, None))
 	la("làm tròn gói", (tm.lam_tron_goi(48000, 10000), tm.lam_tron_goi(50000, 10000), tm.lam_tron_goi(1, 0)), (5, 5, None))
+
+
+@ca("v898 anh Việt thử 18/12: câu không nói \"so giá X\" vẫn lấy ra tên mặt hàng; câu nói tới giá mà chưa có loại thì hiểu là so giá")
+def _cau_khong_tu_khoa():
+	bang = [
+		("Chỉ tìm whipping thôi", None, "whipping"),
+		("Whipping cream rẻ nhất", "so_gia", "Whipping cream"),
+		("Giá kem whipping 10 lít", "so_gia", "kem whipping"),
+		("Tìm giá whipping cream Anchor giữa các nhà cung cấp", "so_gia", "whipping cream Anchor"),
+		("Mua whipping 48kg", None, "whipping"),
+		("Chỉ tìm Bơ kiểm Atelier a3f9d thôi", None, "Bơ kiểm Atelier a3f9d"),
+		("Đổi thành 60 kg", None, ""),
+		("So giá bơ cho 48 kg, tính cả phí giao.", "so_gia", "bơ"),
+	]
+	for cau, loai, mh in bang:
+		d = ac.doc_cau(cau, {})
+		la(cau, (d["doi"].get("loai"), d["mat_hang_chu"], d["hoi_lai"]), (loai, mh, []))
+	# Đang sửa app đã có mặt hàng và loại: câu nói tới giá không đổi loại, không đoán mặt hàng mới.
+	d = ac.doc_cau("báo khi giá giảm hơn 5%", {"loai": "theo_doi_gia", "mat_hang": "MH-GIA-1"})
+	la("app theo dõi giá giữ loại, không đoán mặt hàng", ("loai" in d["doi"], d["mat_hang_chu"]), (False, ""))
+	# Codex #859: câu sửa nguồn giá không bị hiểu là tên mặt hàng, cả khi app đã có mặt hàng lẫn khi chưa có.
+	cu = {"loai": "so_gia", "mat_hang": "MH-GIA-1", "nguon": ["bao_gia_xac_nhan", "gia_dang_mua"]}
+	for cau in ("Bỏ giá đang mua và chỉ lấy báo giá còn hạn", "Thêm giá đang mua vào nguồn", "So với giá đang mua",
+			"Chỉ lấy báo giá đã xác nhận", "Bỏ giá tham khảo"):
+		la("sửa nguồn, app có mặt hàng: " + cau, ac.doc_cau(cau, cu)["mat_hang_chu"], "")
+		la("sửa nguồn, chưa có mặt hàng: " + cau, ac.doc_cau(cau, {})["mat_hang_chu"], "")
+	d = ac.doc_cau("Bỏ giá đang mua và chỉ lấy báo giá còn hạn", cu)
+	la("sửa nguồn vẫn đổi đúng nguồn và hạn", (d["doi"].get("nguon"), d["doi"].get("chi_con_han")), (["bao_gia_xac_nhan"], True))
+	la("câu toàn từ lệnh: không đoán tên", ac.cum_mat_hang_con_lai("so giá cho tôi nhé", ac.bo_dau("so giá cho tôi nhé")), "")
+	la("quá năm tiếng: không đoán", ac.cum_mat_hang_con_lai("trái cây tươi miền nam đặc biệt", ac.bo_dau("trái cây tươi miền nam đặc biệt")), "")
