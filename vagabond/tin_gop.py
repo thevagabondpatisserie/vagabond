@@ -65,7 +65,7 @@ LOAI_CUA_MA = {
 	# Việc cần làm
 	"bgd_app_cho_duyet": "v1", "kt_de_nghi_chi": "v1", "kt_app_da_duyet": "v1", "kt_app_tra_lai": "v1",
 	"kt_app_da_chi": "v1", "kt_de_nghi_chi_da_chi": "v1",
-	"kt_hoan_tien": "v2", "bh_hoan_tien_xong": "v2",
+	"kt_hoan_tien": "v2", "bh_hoan_tien_xong": "v2", "kt_hoan_coc_xong": "v2",
 	"kt_cong_thuc_cho": "v3", "kt_mon_moi_cho": "v3", "bh_mon_moi": "v3", "bep_cong_thuc_tra_lai": "v3",
 	"bep_mon_moi": "v3", "mkt_mon_moi": "v3",
 	"bh_tkr_moi": "v4", "bh_tkr_da_coc": "v4", "bh_tkr_tu_van": "v4", "bep_tkr_da_coc": "v4",

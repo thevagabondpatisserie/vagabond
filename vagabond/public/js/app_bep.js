@@ -29671,7 +29671,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '905';
+var APPVER = '906';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -70955,7 +70955,7 @@ async function scrHoanCoc() {
       catch (e) { busy(false); return baoTin(errMsg(e), 'Chưa tải được danh sách ngân hàng'); }
     }
     sheet('Ngân hàng nhận của khách', (HC_NH || []).map(function (x) { return { value: x, label: x }; }), f.ngan_hang,
-      function (v) { f.ngan_hang = v; f.tk_cu = 0; go(scrHoanCoc, true); }, true);
+      function (it) { f.ngan_hang = it && it.value; f.tk_cu = 0; go(scrHoanCoc, true); }, true); /* v903: sheet() trả cả dòng {value,label}, lấy value (lỗi "[object Object]" 18/12). */
   };
   var btGui = document.getElementById('hcGui');
   btGui.onclick = async function () {
