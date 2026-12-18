@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v911
+- Không đổi thao tác: sửa màn Hồ sơ thanh toán và các màn nhiều dấu tích bị treo, trình duyệt báo Trang không phản hồi từ bản v898 (giao diện mới canh giữa dấu tích từng cái một). Nhân viên tải lại app là xong.
+
 ## v910
 - Không đổi thao tác: máy ghi lỗi lặp thưa lại trên Error Log (hết số dư AI, tin Zalo chưa có nhóm nhận, chưa đọc được tên khách Facebook: 6 giờ một dòng), thôi gọi M-Invoice liên tục khi đường tải XML hoá đơn mua đang hỏng, màn Hôm nay của giám đốc không tính dòng "Session Stopped" lúc cập nhật và không báo sai "chưa thấy bản sao lưu" (Frappe Cloud cất bản ở kho ngoài).
 

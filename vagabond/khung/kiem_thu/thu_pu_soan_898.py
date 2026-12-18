@@ -113,7 +113,7 @@ def _doc_dan():
 def _dau():
 	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/dau_mot_minh_898.js"], cwd=GOC, capture_output=True, text=True, timeout=60)
 	la("node xanh", (r.returncode, r.stderr[-400:]), (0, ""))
-	dung("đủ ca", "10 ca dat" in r.stdout)
+	dung("đủ ca (v906 thêm ca không treo màn nhiều dấu)", "11 ca dat" in r.stdout)
 
 
 @ca("v898 quyền: màn mới nằm trong Cài đặt nhân sự, quyền cho dùng câu cùng bộ vai duyệt của máy chủ")
