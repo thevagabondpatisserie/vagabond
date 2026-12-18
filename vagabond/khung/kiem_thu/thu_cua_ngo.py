@@ -69,7 +69,9 @@ CUA_NGO = {
 		# khách (trần lượt, chỉ đơn của khách phiên, đúng ngày đang đề xuất).
 		"xep_lich", "dong_y_lich",
 		# v786: xep_ngay_lam (Bếp xếp ngày làm trên Kiểm bánh, QUYEN_XEM_SI).
-		"xep_ngay_lam"],
+		"xep_ngay_lam",
+		# v899: ngung_ban, ban_lai (Sales ngừng hay bán lại một món cho quán, QUYEN_SALES_SI).
+		"ngung_ban", "ban_lai"],
 	# v630 bánh thiết kế riêng: dat, tai_anh_mau, trang_thai_don, nho_tu_van mở
 	# cho khách vãng lai (có trần lượt, trang_thai_don cần khoá riêng của đơn);
 	# sáu hàm màn Đơn đặt trước chặn vai QUYEN_TKR ở máy chủ, ghi_so_phieu
