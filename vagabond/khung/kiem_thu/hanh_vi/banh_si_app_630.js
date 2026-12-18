@@ -600,6 +600,28 @@ async function moGia() {
     bang('gửi bán lại', goiTen(g, 'ban_lai').map(function (x) { return x.ts; }), [{ khach: 'SI00012', ma: 'BANU00009' }]);
   });
 
+  await ca('v899 ô tìm (Codex PR 863): thẻ Món đã ngừng bán và thẻ Gợi ý có ô tìm riêng, lọc theo tên hoặc mã, không khớp thì báo', async function () {
+    var g = await moGia();
+    var d = g.g.document;
+    function go(o, v) { o.value = v; o.dispatchEvent(dg.suKien('input', {}, o)); }
+    var tn = d.getElementById('bsiNgungTim');
+    dung('thẻ Món đã ngừng bán có ô tìm', !!tn);
+    go(tn, 'banh mi den');
+    dung('giữ món khớp không dấu', !q(g.khung, '[data-bsingungmon="BANU00009"]').hasAttribute('hidden'));
+    go(tn, 'BANU00009');
+    dung('khớp theo mã', !q(g.khung, '[data-bsingungmon="BANU00009"]').hasAttribute('hidden'));
+    go(tn, 'croissant');
+    dung('ẩn món không khớp', q(g.khung, '[data-bsingungmon="BANU00009"]').hasAttribute('hidden'));
+    dung('báo không khớp', !d.getElementById('bsiNgungRong').hasAttribute('hidden'));
+    dung('ô tìm giá đang trả không bị ảnh hưởng', !q(g.khung, '[data-bsigiamon="BANU00001"]').hasAttribute('hidden'));
+    var ty = d.getElementById('bsiGoiYTim');
+    dung('thẻ Gợi ý có ô tìm', !!ty);
+    go(ty, 'xyz');
+    dung('gợi ý ẩn khi không khớp', q(g.khung, '[data-bsigoiy="BANU00002"]').hasAttribute('hidden'));
+    go(ty, 'pain au');
+    dung('gợi ý hiện khi khớp', !q(g.khung, '[data-bsigoiy="BANU00002"]').hasAttribute('hidden'));
+  });
+
   console.log('v630 Bánh sỉ app: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');
   if (ket.hong) process.exit(1);
 })();

@@ -708,6 +708,27 @@ function bsiTheHd(r) {
     '<div style="font-size:13px;color:#475467;margin-top:2px">' + money(r.gia) + 'đ' + (r.gia_san ? ' · mức sàn ' + money(r.gia_san) + 'đ' : '') + (r.so_hd ? ' · ' + h(r.so_hd) : '') + ' · gửi ' + h(bsiDdMm(r.luc_gui)) + '</div>' +
     (r.ly_do ? '<div style="font-size:13px;color:#b42318;margin-top:2px">' + h(r.ly_do) + '</div>' : '') + '</div>';
 }
+/* Ô tìm món đặt trên đầu một danh sách của màn Giá khách sỉ, lọc ngay trên máy. */
+function bsiOTim(id, idRong) {
+  return '<input class="tin" id="' + id + '" type="search" placeholder="🔎 Tìm tên món, mã món" style="width:100%;margin:4px 0 6px;height:44px">' +
+    '<div id="' + idRong + '" hidden style="font-size:13px;color:#667085;padding:6px 0 10px">Không có món nào khớp ô tìm.</div>';
+}
+function bsiGanTim(than, id, idRong, ds, thuocTinh) {
+  var o = document.getElementById(id);
+  if (!o) return;
+  o.addEventListener('input', function () {
+    var con = 0;
+    ds.forEach(function (g) {
+      var d = than.querySelector('[' + thuocTinh + '="' + g.ma + '"]');
+      if (!d) return;
+      /* Dòng có style display:flex riêng nên thuộc tính hidden không đủ ẩn: đặt cả display. */
+      if (vgbKhop([g.ten, g.ma], o.value)) { d.removeAttribute('hidden'); d.style.display = 'flex'; con++; } else { d.setAttribute('hidden', ''); d.style.display = 'none'; }
+    });
+    var rong = document.getElementById(idRong);
+    if (con) rong.setAttribute('hidden', ''); else rong.removeAttribute('hidden');
+  });
+}
+
 async function scrGiaSi() {
   var tieuDe = 'Giá khách sỉ';
   if (!coQuyenBsiSales() || !bsiKhMo) { go(scrKhachSiWeb, true); return; }
@@ -741,14 +762,13 @@ async function scrGiaSi() {
   var soHd = gia.filter(function (g) { return g.nguon === 'hop_dong'; }).length;
   html += '<div class="card" style="padding:6px 13px"><div style="font-size:13.5px;font-weight:700;margin:6px 0 2px">Giá quán đang trả · ' + gia.length + ' món' + (soHd ? ', ' + soHd + ' giá hợp đồng' : '') + '</div>' +
     /* Codex PR 851: ô tìm món, lọc ngay trên máy (danh sách đã đủ món của quán). */
-    (gia.length ? '<input class="tin" id="bsiGiaTim" type="search" placeholder="🔎 Tìm tên món, mã món" style="width:100%;margin:4px 0 6px;height:44px">' +
-      '<div id="bsiGiaRong" hidden style="font-size:13px;color:#667085;padding:6px 0 10px">Không có món nào khớp ô tìm.</div>' : '') +
+    (gia.length ? bsiOTim('bsiGiaTim', 'bsiGiaRong') : '') +
     (gia.length ? gia.map(function (g) { return bsiDongGia(g, kq); }).join('') :
       '<div style="font-size:13px;color:#b45309;padding:6px 0 10px">Chưa có món nào có giá: bảng của quán còn trống. Giám đốc điền giá ở màn Bảng giá sỉ, hoặc thêm giá hợp đồng bên dưới.</div>') + '</div>';
   /* v899: món Sales đã Ngừng bán cho quán (kể cả chuyển từ nút Thôi bán cũ), có nút Bán lại. */
   if (ngung.length) {
     html += '<div class="card" style="padding:6px 13px"><div style="font-size:13.5px;font-weight:700;margin:6px 0 2px">Món đã ngừng bán · ' + ngung.length + '</div>' +
-      '<div style="font-size:13px;color:#667085">Quán không thấy các món này trên trang Bánh sỉ.</div>' +
+      '<div style="font-size:13px;color:#667085">Quán không thấy các món này trên trang Bánh sỉ.</div>' + bsiOTim('bsiNgungTim', 'bsiNgungRong') +
       ngung.map(function (r) {
         return '<div data-bsingungmon="' + h(r.ma) + '" style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #eef0f3;min-height:44px">' + anhMon(r.anh) +
           '<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14.5px">' + h(r.ten) + '</div><div style="font-size:13px;color:#667085">' +
@@ -757,7 +777,7 @@ async function scrGiaSi() {
       }).join('') + '</div>';
   }
   if (goiY.length) {
-    html += '<div class="card" style="padding:6px 13px"><div style="font-size:13.5px;font-weight:700;margin:6px 0 2px">Gợi ý từ hoá đơn 180 ngày · ' + goiY.length + ' món</div>' +
+    html += '<div class="card" style="padding:6px 13px"><div style="font-size:13.5px;font-weight:700;margin:6px 0 2px">Gợi ý từ hoá đơn 180 ngày · ' + goiY.length + ' món</div>' + bsiOTim('bsiGoiYTim', 'bsiGoiYRong') +
       goiY.map(function (g) {
         return '<div data-bsigoiy="' + h(g.ma) + '" role="button" tabindex="0" data-phim="1" style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #eef0f3;min-height:44px;cursor:pointer">' + anhMon(g.anh) +
           '<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14.5px">' + h(g.ten) + '</div><div style="font-size:13px;color:#667085">Đã trả ' + h(bsiDdMm(g.ngay)) + (g.tu_ma ? ' · mã sỉ ' + h(g.tu_ma) : '') + '</div></div>' +
@@ -766,19 +786,10 @@ async function scrGiaSi() {
   }
   var than = frame(tieuDe, html, { footer: '<button class="btn" id="bsiThemMon" style="margin:0">+ Thêm giá hợp đồng</button>' });
   document.getElementById('bsiThemMon').onclick = function () { bsiSheetThemMon(k.name); };
-  var oTim = document.getElementById('bsiGiaTim');
-  if (oTim) oTim.addEventListener('input', function () {
-    var con = 0;
-    gia.forEach(function (g) {
-      var d = than.querySelector('[data-bsigiamon="' + g.ma + '"]');
-      if (!d) return;
-      var khop = vgbKhop([g.ten, g.ma], oTim.value);
-      /* Dòng có style display:flex riêng nên thuộc tính hidden không đủ ẩn: đặt cả display. */
-      if (khop) { d.removeAttribute('hidden'); d.style.display = 'flex'; con++; } else { d.setAttribute('hidden', ''); d.style.display = 'none'; }
-    });
-    var rong = document.getElementById('bsiGiaRong');
-    if (con) rong.setAttribute('hidden', ''); else rong.removeAttribute('hidden');
-  });
+  /* Ô tìm cho từng danh sách món (Codex PR 851, PR 863): giá đang trả, món đã ngừng bán, gợi ý. */
+  bsiGanTim(than, 'bsiGiaTim', 'bsiGiaRong', gia, 'data-bsigiamon');
+  bsiGanTim(than, 'bsiNgungTim', 'bsiNgungRong', ngung, 'data-bsingungmon');
+  bsiGanTim(than, 'bsiGoiYTim', 'bsiGoiYRong', goiY, 'data-bsigoiy');
   than.addEventListener('click', async function (e) {
     var t = e.target.closest('[data-bsict]');
     if (t) {
