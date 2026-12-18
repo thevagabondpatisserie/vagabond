@@ -29660,7 +29660,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '897';
+var APPVER = '899';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -77768,7 +77768,11 @@ function bsiSheetGia(khach, mon, giaGoiY, coSan, san) {
     '<label style="flex:1;font-size:13px;color:#475467">Hết hạn<input class="nt" id="bsiDen" type="date" style="height:46px;padding:0 8px;width:100%;box-sizing:border-box;margin-top:4px"></label></div>' +
     '<div style="font-size:13px;color:#667085;margin-top:4px">Để trống: áp từ hôm nay, không hết hạn. Hết hạn thì quán về giá bảng.</div>' +
     '<button class="btn" data-bsigiaok="1" style="margin:12px 0 0">Lưu giá hợp đồng</button>' +
-    (coSan ? '<button class="btn gh" data-bsibo="1" style="margin-top:9px;border:1.5px solid #f04438;color:#d92d20">Bỏ giá hợp đồng món này</button>' : '') +
+    (coSan ? '<button class="btn gh" data-bsibo="1" style="margin-top:9px;border:1.5px solid #f04438;color:#d92d20">Bỏ giá hợp đồng món này</button>' +
+      '<div style="font-size:13px;color:#667085;margin-top:4px">Bỏ giá hợp đồng: quán vẫn đặt được món, trả giá bảng của quán.</div>' : '') +
+    /* v899 (anh Việt 18/12): Ngừng bán tách khỏi Bỏ giá hợp đồng, món biến khỏi trang Bánh sỉ của quán dù bảng chung có giá. */
+    (mon.dang_ban ? '<button class="btn gh" data-bsingung="1" style="margin-top:9px;border:1.5px solid #f04438;color:#d92d20">Ngừng bán món này cho quán</button>' +
+      '<div style="font-size:13px;color:#667085;margin-top:4px">Ngừng bán: món không còn trên trang Bánh sỉ của quán, kể cả giá bảng. Bán lại ở mục Món đã ngừng bán.</div>' : '') +
     '<button class="btn gh" data-bsidong="1" style="margin-top:9px">Để sau</button>');
   ov.addEventListener('click', async function (e) {
     if (e.target.closest('[data-bsidong]')) { ov.remove(); return; }
@@ -77776,6 +77780,12 @@ function bsiSheetGia(khach, mon, giaGoiY, coSan, san) {
       if (!(await confirmSheet('Bỏ giá hợp đồng ' + (mon.ten || mon.ma) + '?', 'Từ hôm nay quán trả giá theo bảng giá của quán. Đơn đã đặt giữ nguyên giá.', 'Bỏ giá hợp đồng', true))) return;
       var okb = await bsiGoi('vagabond.banh_si.bo_gia', { khach: khach, ma: mon.ma }, 'Đã bỏ giá hợp đồng ' + (mon.ten || mon.ma), scrGiaSi);
       if (okb) ov.remove();
+      return;
+    }
+    if (e.target.closest('[data-bsingung]')) {
+      if (!(await confirmSheet('Ngừng bán ' + (mon.ten || mon.ma) + ' cho quán?', 'Món biến khỏi trang Bánh sỉ của quán từ bây giờ, kể cả khi bảng giá chung có giá. Đơn đã đặt giữ nguyên. Bán lại được ở mục Món đã ngừng bán.', 'Ngừng bán', true))) return;
+      var okn = await bsiGoi('vagabond.banh_si.ngung_ban', { khach: khach, ma: mon.ma }, 'Đã ngừng bán ' + (mon.ten || mon.ma) + ' cho quán', scrGiaSi);
+      if (okn) ov.remove();
       return;
     }
     var t = e.target.closest('[data-bsigiaok]');
@@ -77854,7 +77864,7 @@ async function scrGiaSi() {
   var kq;
   try { kq = await api('vagabond.banh_si.bang_gia', { khach: bsiKhMo }); }
   catch (e) { frame(tieuDe, '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e)) + ' Bấm quay lại rồi mở lại khách.</div></div>'); return; }
-  var k = kq.khach || {}, gia = kq.gia || [], goiY = kq.goi_y || [], dsBang = kq.ds_bang || [], hd = kq.hd || [];
+  var k = kq.khach || {}, gia = kq.gia || [], goiY = kq.goi_y || [], dsBang = kq.ds_bang || [], hd = kq.hd || [], ngung = kq.ngung || [];
   bsiSanMon = kq.san_mon || {};
   var html = '<div class="card" data-bsigiakh="' + h(k.name) + '" style="padding:12px 13px">' +
     '<div style="display:flex;align-items:center;gap:10px">' + bsiLogo(k.logo) +
@@ -77884,6 +77894,17 @@ async function scrGiaSi() {
       '<div id="bsiGiaRong" hidden style="font-size:13px;color:#667085;padding:6px 0 10px">Không có món nào khớp ô tìm.</div>' : '') +
     (gia.length ? gia.map(function (g) { return bsiDongGia(g, kq); }).join('') :
       '<div style="font-size:13px;color:#b45309;padding:6px 0 10px">Chưa có món nào có giá: bảng của quán còn trống. Giám đốc điền giá ở màn Bảng giá sỉ, hoặc thêm giá hợp đồng bên dưới.</div>') + '</div>';
+  /* v899: món Sales đã Ngừng bán cho quán (kể cả chuyển từ nút Thôi bán cũ), có nút Bán lại. */
+  if (ngung.length) {
+    html += '<div class="card" style="padding:6px 13px"><div style="font-size:13.5px;font-weight:700;margin:6px 0 2px">Món đã ngừng bán · ' + ngung.length + '</div>' +
+      '<div style="font-size:13px;color:#667085">Quán không thấy các món này trên trang Bánh sỉ.</div>' +
+      ngung.map(function (r) {
+        return '<div data-bsingungmon="' + h(r.ma) + '" style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #eef0f3;min-height:44px">' + anhMon(r.anh) +
+          '<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14.5px">' + h(r.ten) + '</div><div style="font-size:13px;color:#667085">' +
+          gsChip({ chu: 'Ngừng bán', mau: '#475467', nen: '#f2f4f7' }) + ' từ ' + h(bsiDdMm(r.luc)) + (r.ly_do ? ' · ' + h(r.ly_do) : '') + '</div></div>' +
+          '<button class="btn gh" data-bsibanlai="' + h(r.ma) + '" style="margin:0;width:auto;min-height:44px;padding:0 14px">Bán lại</button></div>';
+      }).join('') + '</div>';
+  }
   if (goiY.length) {
     html += '<div class="card" style="padding:6px 13px"><div style="font-size:13.5px;font-weight:700;margin:6px 0 2px">Gợi ý từ hoá đơn 180 ngày · ' + goiY.length + ' món</div>' +
       goiY.map(function (g) {
@@ -77933,8 +77954,16 @@ async function scrGiaSi() {
       var g = gia.filter(function (x) { return x.ma === t.getAttribute('data-bsigiamon'); })[0];
       if (g) {
         var laHd = g.nguon === 'hop_dong';
-        bsiSheetGia(k.name, laHd ? g : { ma: g.ma, ten: g.ten, anh: g.anh, dvt: g.dvt, gia_bang: g.gia }, laHd ? g.gia : '', laHd, bsiSanMon[g.ma] || 0);
+        bsiSheetGia(k.name, Object.assign(laHd ? Object.assign({}, g) : { ma: g.ma, ten: g.ten, anh: g.anh, dvt: g.dvt, gia_bang: g.gia }, { dang_ban: 1 }), laHd ? g.gia : '', laHd, bsiSanMon[g.ma] || 0);
       }
+      return;
+    }
+    t = e.target.closest('[data-bsibanlai]');
+    if (t) {
+      var nr = ngung.filter(function (x) { return x.ma === t.getAttribute('data-bsibanlai'); })[0];
+      if (!nr || !(await confirmSheet('Bán lại ' + nr.ten + ' cho quán?', 'Món hiện lại trên trang Bánh sỉ của quán với giá hợp đồng còn hạn, không thì giá bảng của quán.', 'Bán lại'))) return;
+      t.disabled = true;
+      if (!(await bsiGoi('vagabond.banh_si.ban_lai', { khach: k.name, ma: nr.ma }, 'Đã bán lại ' + nr.ten + ' cho quán', scrGiaSi))) t.disabled = false;
       return;
     }
     t = e.target.closest('[data-bsigoiy]');

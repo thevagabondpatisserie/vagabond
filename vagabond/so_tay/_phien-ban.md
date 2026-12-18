@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v899
+- Giá khách sỉ: bảng giá của quán và giá hợp đồng
+- Nhận bảng giá sỉ tự động qua Zalo
+
 ## v897
 - Pâtisserie University: học 3 câu mỗi ca
 
