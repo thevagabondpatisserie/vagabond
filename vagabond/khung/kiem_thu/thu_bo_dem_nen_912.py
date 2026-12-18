@@ -206,7 +206,7 @@ def _pancake_nho_loi():
 		la("bản nhớ đọc được", json.loads(kho["vgb:sp:BANH001"][0]), {"anhs": [], "mo_ta": ""})
 
 
-@ca("v912 bảng Chọn món Tính tiền: bấm món chỉ vẽ lại dòng đó, combo vẽ lại cả bảng; hộp quét nút đóng một lần mỗi lượt vẽ (chạy posSheetMon, hopGan thật)")
+@ca("v912 bảng Chọn món Tính tiền: bấm món chỉ vẽ lại dòng đó, lần chọn đổi số dòng khác (combo, KMCB) vẽ lại cả bảng; hộp quét nút đóng một lần mỗi lượt vẽ (chạy posSheetMon, hopGan thật)")
 def _chon_mon_node():
 	"""Bẫy: mỗi lần bấm món vẽ lại cả danh sách hàng trăm món, và bộ theo dõi hộp quét cả hộp cho TỪNG dòng
 	thêm vào (bình phương số dòng). Mã cũ: 0 dòng giữ nguyên, quét 30 lần (hanh_vi/chon_mon_912.js)."""
@@ -220,4 +220,5 @@ def _chon_mon_node():
 		k["mot_mon"], {"so_dong": 30, "dong_khac_giu": 29, "dong_bam_moi": 1, "dong_bam_ma": "3", "dong_bam_so": "1", "thu_tu": 1})
 	la("bấm lần hai: số 2, dòng khác giữ", k["lan_hai"], {"so": "2", "dong_khac_giu": 29})
 	la("combo: vẽ lại cả bảng, món thành phần hiện số", k["combo"], {"ve_lai_ca_bang": 1, "so_thanh_phan": "1"})
+	la("combo qua mã hàng KMCB (Codex #872): vẽ lại cả bảng, món thành phần hiện số", k["kmcb"], {"ve_lai_ca_bang": 1, "so_thanh_phan": "1"})
 	la("gõ tìm 30 dòng: quét nút đóng một lần", k["quet_nut_dong"], {"lan": 1, "so_dong": 30})

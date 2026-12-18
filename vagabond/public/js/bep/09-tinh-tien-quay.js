@@ -1498,8 +1498,12 @@ function posSheetMon(items, onPick, onDong, demSo) {
       if (posNhomChon && it.nhom !== posNhomChon) return false;
       return vgbKhop([it.label, it.tim, it.value], q); /* v583: tim theo tung tu, bo dau, bo dau cau (vgbKhop). */
     });
+    dangHien = f;
     lst.innerHTML = f.length ? f.map(dongHtml).join('') : '<div class="emp"><div class="e2">Không tìm thấy trong nhóm này</div></div>';
   }
+  /* v912 (Codex #872): số đang hiện của mọi dòng trên bảng, để biết lần chọn vừa rồi đổi số ở dòng nào. */
+  var dangHien = [];
+  function soCacDong() { return dangHien.map(function (it) { return demSo ? (demSo(it.value) || 0) : 0; }); }
   function dongHtml(it) {
       var dc = demSo ? (demSo(it.value) || 0) : 0;
       return '<div class="shi" data-i="' + items.indexOf(it) + '"' + (it.khong_dung ? ' style="background:#f3f4f6;color:#6b7280"' : (dc ? ' style="background:#f0fdfa"' : '')) + '>' +
@@ -1530,6 +1534,7 @@ function posSheetMon(items, onPick, onDong, demSo) {
   box.querySelector('#shXong').onclick = close;
   lst.onclick = function (e) {
     var r = e.target.closest('.shi'); if (!r) return;
+    var soTruoc = soCacDong();
     var kq = onPick(items[+r.dataset.i]);
     /* Ham chon tra ve so luong moi cua mon do (0 = khong them duoc, vi du
        mon chua co gia). Sheet van mo, chi ve lai dong cho thay so. */
@@ -1538,10 +1543,13 @@ function posSheetMon(items, onPick, onDong, demSo) {
       r.style.background = '#ccfbf1';
       /* v912 (nhân viên 18/12 "thêm món 15-20 giây"): chỉ vẽ lại DÒNG vừa bấm để hiện số mới, không vẽ lại
          cả danh sách hàng trăm món mỗi lần bấm (mỗi lần vẽ lại cả bảng, giao diện mới quét lại mọi dòng).
-         Combo cộng số vào nhiều món thành phần nên vẫn vẽ lại cả bảng. */
-      var it = items[+r.dataset.i];
+         Lần chọn đổi số ở dòng khác (combo cộng vào món thành phần, kể cả chọn combo qua mã hàng KMCB,
+         Codex #872) thì vẽ lại cả bảng: so số của MỌI dòng trước và sau, không đoán theo loại dòng. */
+      var it = items[+r.dataset.i], viTri = dangHien.indexOf(it);
       setTimeout(function () {
-        if (it.combo || !r.isConnected) { draw(inp.value); return; }
+        var soSau = soCacDong(), khacDong = soSau.length !== soTruoc.length ||
+          soSau.some(function (n, k) { return k !== viTri && n !== soTruoc[k]; });
+        if (khacDong || viTri < 0 || !r.isConnected) { draw(inp.value); return; }
         var tam = document.createElement('div');
         tam.innerHTML = dongHtml(it);
         var moi = tam.firstElementChild || tam.firstChild;

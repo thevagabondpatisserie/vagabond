@@ -30,14 +30,16 @@ var taoGoc = tai.createElement;
 tai.createElement = function (t) { return require('./moi_truong_hop.js').boQuaHauDue(taoGoc.call(tai, t)); };
 var SO = 30;
 
-function moBang(coCombo) {
+function moBang(coCombo, kmcb) {
   tai.querySelectorAll('.sh').forEach(function (o) { o.remove(); });
   mt.chayHen();
   var items = [], dem = {};
   for (var i = 0; i < SO; i++) items.push({ value: 'MON-' + i, label: 'Bánh mẫu ' + i, gia: 45000, nhom: 'Bánh', phu: '45.000 đ' });
   if (coCombo) items[0] = { value: '@CB@CB1', label: 'Combo mẫu', gia: 90000, nhom: 'Bánh', combo: { name: 'CB1' } };
+  /* Codex #872: combo cố định chọn qua dòng mã hàng KMCB (dòng danh mục, không mang thuộc tính combo). */
+  if (kmcb) items[0] = { value: 'KMCB001', label: 'Combo theo mã hàng', gia: 90000, nhom: 'Bánh' };
   ham.posSheetMon(items, function (o) {
-    if (o.combo) { dem['MON-1'] = (dem['MON-1'] || 0) + 1; dem[o.value] = (dem[o.value] || 0) + 1; return 1; }
+    if (o.combo || /^KMCB/.test(o.value)) { dem['MON-1'] = (dem['MON-1'] || 0) + 1; dem[o.value] = (dem[o.value] || 0) + 1; return 1; }
     dem[o.value] = (dem[o.value] || 0) + 1; return dem[o.value];
   }, null, function (m) { return dem[m] || 0; });
   mt.chayHen();
@@ -75,6 +77,14 @@ c.lst.onclick({ target: t2[0] });
 mt.chayHen();
 var s2 = dong(c.lst);
 kq.combo = { ve_lai_ca_bang: s2[2] !== t2[2] ? 1 : 0, so_thanh_phan: (s2[1].querySelector('b') || { textContent: '' }).textContent };
+
+/* 2b. Combo qua mã hàng KMCB (Codex #872): dòng thành phần đổi số nên vẽ lại cả bảng. */
+var k = moBang(false, true);
+var t3 = dong(k.lst);
+k.lst.onclick({ target: t3[0] });
+mt.chayHen();
+var s3 = dong(k.lst);
+kq.kmcb = { ve_lai_ca_bang: s3[2] !== t3[2] ? 1 : 0, so_thanh_phan: (s3[1].querySelector('b') || { textContent: '' }).textContent };
 
 /* 3. Gõ tìm (vẽ lại cả danh sách): bộ theo dõi hộp quét nút đóng của hộp MỘT lần, không một lần mỗi dòng. */
 var d = moBang(false);
