@@ -1429,7 +1429,7 @@ def tao_tu_onboard(ob):
 	_ghi_nk(doc, "Tạo hồ sơ sau khi Phòng Nhân sự duyệt onboard",
 		"Tạo tài khoản app mới" if moi else "Dùng tài khoản app đã có")
 	if goi:
-		_ghi_nk(doc, "Xếp gói quyền theo bộ phận", goi)
+		_ghi_nk(doc, "Gói quyền theo bộ phận", goi)
 	doc.flags.vgb_ho_so = True
 	doc.insert(ignore_permissions=True)
 	_gui_thu_moi(doc, moi)

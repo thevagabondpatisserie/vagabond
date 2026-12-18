@@ -203,7 +203,9 @@ def _v900_goi_theo_bo_phan():
 		dung("%s: câu báo nói gói hoặc chỗ xếp tay" % ten,
 			(nd.GOI_THEO_KEY[mong]["ten"] in r["loi_nhan"]) if mong else ("chưa có gói quyền mặc định" in r["loi_nhan"]))
 		nk = frappe.db.get_value(hs.DT, r["k"], "nhat_ky") or ""
-		dung("%s: nhật ký hồ sơ ghi xếp gói" % ten, ("Xếp gói quyền theo bộ phận" in nk) == bool(mong))
+		# Có gói hay không, nhật ký hồ sơ đều ghi câu báo gói (Kho: chưa có gói mặc định, xếp tay).
+		dung("%s: nhật ký hồ sơ ghi câu báo gói" % ten, "Gói quyền theo bộ phận" in nk
+			and ((nd.GOI_THEO_KEY[mong]["ten"] in nk) if mong else ("chưa có gói quyền mặc định" in nk)))
 	# Gói Sales có vai vào Desk: khung đổi tài khoản thành nội bộ. Shipper không có vai Desk.
 	la("Sales: tài khoản nội bộ", frappe.db.get_value("User", ket["sales"][0], "user_type"), "System User")
 	# Huỷ lời mời: gỡ gói máy xếp, tài khoản vừa tạo bị tắt như trước v900.

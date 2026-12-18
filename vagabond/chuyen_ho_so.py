@@ -622,7 +622,7 @@ def moi_tai_khoan(ma=None):
 	hs_m._ghi_nk(doc, "Mời tạo tài khoản app", doc.email)
 	goi = hs_m._xep_goi(nguoi, doc.bo_phan)
 	if goi:
-		hs_m._ghi_nk(doc, "Xếp gói quyền theo bộ phận", goi)
+		hs_m._ghi_nk(doc, "Gói quyền theo bộ phận", goi)
 	hs_m._luu(doc)
 	hs_m._gui_thu_moi(doc, moi)
 	return {"ok": 1, "moi": 1 if moi else 0, "goi": goi}

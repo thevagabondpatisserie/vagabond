@@ -573,7 +573,7 @@ def _moi_nv(p):
 		"chuc_vu": TEN_CV[p["chuc_vu"]], "loai_nv": p["loai_nv"]})
 	hs_m._ghi_nk(doc, "Mời nhân viên vào app", "Tạo tài khoản app mới" if moi_tao else "Dùng tài khoản app đã có")
 	if goi:
-		hs_m._ghi_nk(doc, "Xếp gói quyền theo bộ phận", goi)
+		hs_m._ghi_nk(doc, "Gói quyền theo bộ phận", goi)
 	doc.flags.vgb_ho_so = True
 	doc.insert(ignore_permissions=True)
 	bao = _cap_quyen(nguoi, p["chuc_vu"], p["bo_phan"], p["diem"])
