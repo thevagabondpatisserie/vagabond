@@ -187,10 +187,20 @@ def doc_du_lieu(s):
 	return {"sizes": sizes, "dong": dong}
 
 
-def kiem_phieu(loai, ten_banh, du_lieu, bom_goc=None):
-	"""Các lỗi phải sửa trước khi Gửi Kế toán, câu nói việc cần làm. THUẦN."""
+BUOC_GUI = "gui"
+BUOC_TAO = "tao"
+
+
+def kiem_phieu(loai, ten_banh, du_lieu, bom_goc=None, buoc=BUOC_TAO):
+	"""Các lỗi phải sửa, câu nói việc cần làm. THUẦN.
+
+	v880 (Khải 16/12: Bếp khai, Kế toán duyệt): buoc=BUOC_GUI là lúc Bếp gửi. Bếp chỉ
+	cần tên bánh, thành phần và công thức con đủ mã, đủ số; KHÔNG phải chọn cấp, không
+	bắt gram từng size (Kế toán xếp lúc lên mã). buoc=BUOC_TAO (mặc định) là lúc Kế
+	toán Tạo mã: đủ mọi điều như trước."""
 	d = doc_du_lieu(du_lieu)
 	loi = []
+	gui = buoc == BUOC_GUI
 	if loai == LOAI_DIEU_CHINH:
 		if not bom_goc:
 			loi.append("Phiếu điều chỉnh phải gắn với một công thức đang dùng.")
@@ -204,7 +214,7 @@ def kiem_phieu(loai, ten_banh, du_lieu, bom_goc=None):
 		return loi
 	if not (ten_banh or "").strip():
 		loi.append("Chưa ghi tên bánh.")
-	if not d["sizes"]:
+	if not d["sizes"] and not gui:
 		loi.append("Chọn ít nhất một size.")
 	if not d["dong"]:
 		loi.append("Chưa có thành phần nào.")
@@ -213,16 +223,30 @@ def kiem_phieu(loai, ten_banh, du_lieu, bom_goc=None):
 		ten = (x.get("ten") or "").strip() or ("dòng %d" % i)
 		if not x.get("ma") and not (x.get("ten") or "").strip():
 			loi.append("Dòng %d: chọn mã có sẵn hoặc gõ tên thành phần mới." % i)
-		if x.get("dich") not in DICH:
+		if x.get("dich") not in DICH and not gui:
 			loi.append("%s: chọn thành phần này vào ruột (cấp 1), khuôn (cấp 2) hay thành phẩm." % ten)
+		elif x.get("xem_cap") and not gui and x.get("dich") == ((x.get("dich_may") or {}).get("dich") or x.get("dich")):
+			# v898: máy đoán cấp nhưng chưa chắc; bấm một chip Vào đâu để xác nhận. Người
+			# đã đổi sang cấp khác máy đoán là đã chọn, không chặn (kể cả app bản cũ).
+			loi.append("%s: máy đoán vào %s nhưng chưa chắc, bấm chọn lại ở ô Vào đâu." % (ten, TEN_DICH.get(x.get("dich"), "")))
 		if not x.get("ma"):
 			con = x.get("con") or {}
-			if _so(con.get("me")) <= 0:
+			dc0 = [y for y in (con.get("dong") or []) if isinstance(y, dict)]
+			# v880: còn dòng chờ chọn hay cần nhập lại số thì báo các dòng đó; mẻ ra máy cộng sau.
+			cho_dong = any((y.get("can_chon") and not y.get("ma")) or y.get("xem_so") for y in dc0)
+			if _so(con.get("me")) <= 0 and not cho_dong:
 				loi.append("%s là thành phần mới: ghi một mẻ ra được bao nhiêu gram." % ten)
 			dc = [y for y in (con.get("dong") or []) if isinstance(y, dict)]
 			if not dc:
 				loi.append("%s là thành phần mới: ghi công thức con (nguyên liệu làm ra nó)." % ten)
 			for y in dc:
+				if y.get("can_chon") and not y.get("ma"):
+					loi.append("%s: sổ ghi \"%s\", chọn đúng nguyên liệu." % (ten, y.get("viet") or y.get("ten") or ""))
+					continue
+				if y.get("xem_so"):
+					# Codex #839: số trên sổ chưa đọc được hoặc đơn vị không đổi được sang mã.
+					loi.append("%s: dòng \"%s\" cần nhập lại số. %s" % (ten, y.get("viet") or y.get("ten") or "", y["xem_so"]))
+					continue
 				if not y.get("ma") and y.get("dong_id") not in moi:
 					loi.append("%s: dòng con phải là mã có sẵn hoặc một thành phần mới trong phiếu." % ten)
 				elif y.get("dong_id") == x.get("id"):
@@ -232,9 +256,50 @@ def kiem_phieu(loai, ten_banh, du_lieu, bom_goc=None):
 	if not loi and _co_vong(d["dong"]):
 		loi.append("Các thành phần mới đang dùng lẫn nhau thành vòng, kiểm lại công thức con.")
 	for s in d["sizes"]:
-		if not any(_so((x.get("gram") or {}).get(s)) > 0 for x in d["dong"]):
+		if not any(_so((x.get("gram") or {}).get(s)) > 0 for x in d["dong"]) and not gui:
 			loi.append("Size %s chưa có thành phần nào có gram." % s)
 	return loi
+
+
+def chuan_bi_luu(d):
+	"""Trước khi lưu phiếu Mới (v880): dòng con đã có mã thì bỏ dấu chờ chọn; thành
+	phần mới chưa ghi mẻ ra thì lấy tổng các dòng gram của công thức con (bếp ít khi
+	ghi mẻ ra trong sổ). Sửa tại chỗ, trả lại d. THUẦN."""
+	for x in d.get("dong") or []:
+		con = x.get("con")
+		if x.get("ma") or not isinstance(con, dict):
+			continue
+		for y in con.get("dong") or []:
+			if isinstance(y, dict) and y.get("ma"):
+				y.pop("can_chon", None)
+				y.pop("chon", None)
+		cho = any(isinstance(y, dict) and ((y.get("can_chon") and not y.get("ma")) or y.get("xem_so")) for y in con.get("dong") or ())
+		# Mẻ do máy cộng (me_tu) tính lại MỖI lần lưu theo số dòng mới; mẻ Bếp tự nhập
+		# (không có me_tu, me > 0) thì giữ nguyên (Codex #839 vòng 2).
+		tu = bool(con.get("me_tu")) or _so(con.get("me")) <= 0
+		if not tu:
+			con.pop("me_tu", None)
+			continue
+		# Còn dòng chờ chọn hay cần nhập lại số thì chưa cộng: tổng lúc đó là số chưa đúng.
+		# Mẻ máy cộng lần trước thì xoá về trống, không giữ tổng cũ.
+		if cho:
+			if con.pop("me_tu", None):
+				con["me"] = 0
+			continue
+		t = tong_gram_con(con.get("dong"))
+		if t > 0:
+			con["me"] = t
+			con["me_tu"] = 1
+		elif con.pop("me_tu", None):
+			con["me"] = 0
+	return d
+
+
+def tong_gram_con(dong_con):
+	"""Mẻ ra mặc định của một công thức con: cộng số lượng các dòng tính bằng gram.
+	Một nguồn cho lúc lưu phiếu và lúc máy đọc sổ (v880). THUẦN."""
+	t = sum(_so(y.get("sl")) for y in dong_con or () if isinstance(y, dict) and (y.get("dvt") or "Gram") == "Gram")
+	return round(t, 3)
 
 
 def _co_vong(dong):
@@ -554,6 +619,11 @@ def _bang_gia(du_lieu):
 
 def _cho_man(doc):
 	d = doc_du_lieu(doc.du_lieu)
+	if doc.loai == LOAI_MOI and doc.trang_thai == TT_CHO and _la_duyet():
+		# v898: máy gợi ý cấp cho dòng chưa có cấp; lưu khi người duyệt Lưu hay Tạo mã.
+		from vagabond.goi_y_cap import goi_y_phieu
+
+		goi_y_phieu(d)
 	gv = gia_von(d, _bang_gia(d))
 	ma_tp = _doc_json(doc.ma_thanh_pham)
 	gia = {}
@@ -566,6 +636,7 @@ def _cho_man(doc):
 		"du_lieu": d, "bom_goc": doc.bom_goc or "", "ly_do": doc.ly_do or "", "ghi_chu_khai": doc.ghi_chu_khai or "",
 		"nguoi_de_xuat": doc.nguoi_de_xuat or "", "ten_nguoi_de_xuat": _ten(doc.nguoi_de_xuat),
 		"ket_qua": _doc_json(doc.ket_qua), "gia": gia, "thieu_gia": gv["thieu"],
+		"anh_so": _ds_json(doc.get("anh_so")), "ai_trang_thai": doc.get("ai_trang_thai") or "", "ai_loi": doc.get("ai_loi") or "",
 		"quyen": {"sua": 1 if _sua_duoc(doc) else 0, "duyet": 1 if _la_duyet() else 0},
 	}
 	if doc.loai == LOAI_DIEU_CHINH and doc.bom_goc:
@@ -600,6 +671,22 @@ def _doc_json(s):
 	except (TypeError, ValueError):
 		v = {}
 	return v if isinstance(v, dict) else {}
+
+
+def _ds_json(s):
+	try:
+		v = json.loads(s or "[]")
+	except (TypeError, ValueError):
+		v = []
+	return [x for x in v if isinstance(x, str)] if isinstance(v, list) else []
+
+
+AI_DANG = "Đang đọc"
+
+
+def _chan_dang_doc(doc):
+	if (doc.get("ai_trang_thai") or "") == AI_DANG:
+		frappe.throw("Máy đang đọc ảnh sổ của phiếu này. Chờ đọc xong rồi sửa.")
 
 
 def _sua_duoc(doc):
@@ -664,6 +751,7 @@ def luu(name=None, ten_banh=None, du_lieu=None, loai=None, bom_goc=None, ly_do=N
 		doc = _doc_khoa(name)
 		if not _sua_duoc(doc):
 			frappe.throw("Phiếu %s đang %s, không sửa được nữa." % (doc.name, doc.trang_thai.lower()))
+		_chan_dang_doc(doc)
 	else:
 		doc = frappe.new_doc(DT)
 		doc.loai = LOAI_DIEU_CHINH if loai == LOAI_DIEU_CHINH else LOAI_MOI
@@ -678,6 +766,8 @@ def luu(name=None, ten_banh=None, du_lieu=None, loai=None, bom_goc=None, ly_do=N
 		doc.ten_banh = (ten_banh or "").strip()[:140]
 	if ly_do is not None:
 		doc.ly_do = ly_do
+	if doc.loai == LOAI_MOI:
+		chuan_bi_luu(d)
 	doc.du_lieu = json.dumps(d, ensure_ascii=False)
 	if ma_thanh_pham is not None:
 		mtp = _doc_json(ma_thanh_pham) if isinstance(ma_thanh_pham, str) else (ma_thanh_pham or {})
@@ -710,7 +800,8 @@ def gui(name):
 		frappe.throw("Phiếu %s đang %s, không gửi lại được." % (doc.name, doc.trang_thai.lower()))
 	if doc.nguoi_de_xuat != frappe.session.user and not _la_duyet():
 		frappe.throw("Phiếu này của người khác.", frappe.PermissionError)
-	loi = kiem_phieu(doc.loai, doc.ten_banh, doc.du_lieu, doc.bom_goc)
+	_chan_dang_doc(doc)
+	loi = kiem_phieu(doc.loai, doc.ten_banh, doc.du_lieu, doc.bom_goc, buoc=BUOC_GUI)
 	if loi:
 		frappe.throw("Phiếu còn thiếu:<br>" + "<br>".join(loi[:8]))
 	doc.trang_thai = TT_CHO
@@ -774,6 +865,11 @@ def goi_y_ma(ten):
 	"""Mã có sẵn gần giống một tên thành phần: tìm theo TỪNG chữ (không cần đúng
 	thứ tự), bỏ dấu, rồi xếp theo số chữ trùng."""
 	_kiem_lap()
+	return ung_vien_ma(ten)
+
+
+def ung_vien_ma(ten):
+	"""Một nguồn tìm mã gần giống (nút gợi ý của phiếu và máy đọc sổ v880)."""
 	chu = tach_chu(ten)
 	if not chu:
 		return []

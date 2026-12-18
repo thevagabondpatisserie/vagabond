@@ -940,6 +940,88 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     bang('trống hoặc trùng thì im', [m.g.cdcGioCa('', '08:00').chu, m.g.cdcGioCa('08:00', '08:00').chu], ['', '']);
   });
 
+  /* ---------------- v876 (Test chấm công 16/12/2026): mạng đổi, ghim lệch, đơn của chính mình ---------------- */
+  await ca('v876 Cài đặt chấm công: thẻ MÁY THẤY CẦN SỬA ở Điểm làm, không lộ địa chỉ mạng; Thêm mạng này gọi đúng gợi ý và phiên bản, xong thì thẻ biến mất', async function () {
+    var co = CD6();
+    co.tinh_trang = { diem: ['Cần xem 2 gợi ý', 'y'] };
+    co.goi_y_diem = [{ ma: 'd1', ten: 'Điểm Mẫu', loai: 'mang_moi', ip: '192.0.2.44', so_luot: 9, so_nguoi: 4 },
+      { ma: 'd1', ten: 'Điểm Mẫu', loai: 'ghim_lech', vi_do: 10.7801, kinh_do: 106.7012, cach_m: 360, so_luot: 6, so_nguoi: 3 }];
+    var sau = CD6(); sau.ban = 6; sau.goi_y_diem = [];
+    TRA_THEO = { 'vagabond.cham_cong.cai_dat_xem': co, 'vagabond.cham_cong.ap_goi_y_diem': sau };
+    var m = dungMoi(['Accounts Manager']);
+    m.g.go(m.g.scrCdCc); await tick();
+    dung('chip vàng ở tổng quan', chu(m.khung).indexOf('Cần xem 2 gợi ý') >= 0);
+    bam(q(m, '[data-cdcnhom="diem"]')); await tick();
+    var c = chu(m.khung);
+    dung('thẻ gợi ý', c.indexOf('MÁY THẤY CẦN SỬA') >= 0 && c.indexOf('Điểm Mẫu: mạng Wifi có vẻ đã đổi') >= 0 && c.indexOf('ghim vị trí lệch khoảng 360 m') >= 0);
+    dung('có số lượt và người', c.indexOf('9 lượt của 4 người') >= 0);
+    dung('không lộ địa chỉ mạng, toạ độ gợi ý', c.indexOf('192.0.2.44') < 0 && c.indexOf('10.7801') < 0);
+    dung('hai nút sửa', chu(q(m, '[data-cdcgy="0"]')) === 'Thêm mạng này' && chu(q(m, '[data-cdcgy="1"]')) === 'Dời ghim về chỗ này');
+    bam(q(m, '[data-cdcgy="0"]')); await tick(); await tick(); await tick();
+    var g = goiCua(m, 'vagabond.cham_cong.ap_goi_y_diem');
+    bang('gọi đúng gợi ý', [g.length, g[0].ts.ma, g[0].ts.loai, g[0].ts.ip, g[0].ts.ban], [1, 'd1', 'mang_moi', '192.0.2.44', 5]);
+    dung('báo đã thêm', m.toast.join('|').indexOf('Đã thêm mạng mới cho Điểm Mẫu') >= 0);
+    dung('thẻ biến mất sau khi sửa', chu(m.khung).indexOf('MÁY THẤY CẦN SỬA') < 0);
+    bang('vẫn ở nhóm Điểm làm', m.g._t, 'Điểm làm');
+  });
+
+  await ca('v876 Cài đặt chấm công: gợi ý không còn đúng thì báo lỗi, nút bấm lại được; không có gợi ý thì không có thẻ', async function () {
+    var co = CD6();
+    co.goi_y_diem = [{ ma: 'd1', ten: 'Điểm Mẫu', loai: 'ghim_lech', vi_do: 10.7801, kinh_do: 106.7012, cach_m: 360, so_luot: 6, so_nguoi: 3 }];
+    TRA_THEO = { 'vagabond.cham_cong.cai_dat_xem': co, 'vagabond.cham_cong.ap_goi_y_diem': new Error('Gợi ý này không còn đúng nữa') };
+    var m = dungMoi(['Accounts Manager']);
+    m.g.go(m.g.scrCdCc); await tick();
+    bam(q(m, '[data-cdcnhom="diem"]')); await tick();
+    bam(q(m, '[data-cdcgy="0"]')); await tick(); await tick();
+    dung('báo lỗi', m.toast.join('|').indexOf('không còn đúng') >= 0);
+    dung('nút bấm lại được', !q(m, '[data-cdcgy="0"]').disabled);
+    TRA_THEO = { 'vagabond.cham_cong.cai_dat_xem': CD6() };
+    m = dungMoi(['Accounts Manager']);
+    m.g.go(m.g.scrCdCc); await tick();
+    bam(q(m, '[data-cdcnhom="diem"]')); await tick();
+    dung('không thẻ', chu(m.khung).indexOf('MÁY THẤY CẦN SỬA') < 0 && !q(m, '[data-cdcgy]'));
+  });
+
+  await ca('v876 Chấm công: chip Wifi xám (không X, không câu đỏ) khi máy chủ trả ok null; vẫn bấm được', async function () {
+    var kq = { co_ho_so: 1, dong_y: { anh: 0, vi_tri: 1, thiet_bi: 1 }, nut: { viec: 'vao', chu: 'Vào ca' }, bay_gio: '2026-12-01 05:52', chup_anh: 0, kiem: 'wifi_dinh_vi',
+      dk: [{ k: 'wifi', ok: null, chu: 'Wifi công ty', cach: 'Mạng đang dùng chưa có trong danh sách Wifi của điểm làm. Máy xét định vị khi bấm.' },
+        { k: 'vi_tri', ok: null, chu: 'Đúng vị trí', cach: '' }, { k: 'thiet_bi', ok: 1, chu: 'Thiết bị đúng' }], gan_day: [] };
+    TRA_THEO = { 'vagabond.cham_cong.cua_toi': kq };
+    var m = dungMoi([]);
+    await m.g.scrCc(); await tick();
+    var c = chu(m.khung);
+    dung('không dấu X', c.indexOf('✕') < 0);
+    dung('không câu bảo kết nối lại', c.indexOf('Kết nối rồi bấm lại') < 0 && c.indexOf('chưa có trong danh sách') < 0);
+    dung('nút còn bấm', !!m.khung.querySelectorAll('[data-cccham]')[0]);
+  });
+
+  await ca('v876 Duyệt: đơn của chính mình không có nút Duyệt mà có câu giải thích; đơn người khác không có câu đó', async function () {
+    var dy = { hom_nay: HN, dong: [
+      { ma: 'Y9', loai: 'xac_nhan', nhom: 'cham_cong', ten_loai: 'Xác nhận lượt chấm', ten_ngay: 'Thứ Ba 01/12', ngay: '2026-12-01', ho_ten: 'Quản Lý Mẫu', tt: 'Chờ duyệt', mau: 'y', ly_do: 'Ra ca lúc 16:46: chấm ngoài vị trí', duyet: 0, cua_minh: 1, co_anh: 1, luot_cham: 'L9' },
+      { ma: 'Y8', loai: 'xac_nhan', nhom: 'cham_cong', ten_loai: 'Xác nhận lượt chấm', ten_ngay: 'Thứ Ba 01/12', ngay: '2026-12-01', ho_ten: 'Nhân Viên Hai', tt: 'Chờ duyệt', mau: 'y', duyet: 1, cua_minh: 0 }] };
+    TRA_THEO = { 'vagabond.yeu_cau_ns.ds_duyet': dy };
+    var m = dungMoi(['Accounts Manager']);
+    m.g.dyS = { tt: 'cho', nhom: '', khoang: '' };
+    await m.g.scrNsDuyet(); await tick();
+    var c = chu(m.khung);
+    bang('một câu giải thích', c.split('Yêu cầu của chính bạn').length - 1, 1);
+    dung('đơn của mình không có nút', !q(m, '[data-dyok="Y9"]') && !!q(m, '[data-dyok="Y8"]'));
+  });
+
+  await ca('v876 định vị: lượt chính xác cao hỏng (trong nhà) thì hỏi lại kiểu thường và lấy được vị trí; cả hai hỏng thì trả rỗng', async function () {
+    var m = dungMoi([]), hoi = [];
+    m.g.navigator.geolocation = { getCurrentPosition: function (ok, loi, tc) {
+      hoi.push(tc.enableHighAccuracy);
+      if (tc.enableHighAccuracy) setTimeout(function () { loi({ code: 3 }); }, 1);
+      else setTimeout(function () { ok({ coords: { latitude: 10.7701, longitude: 106.6902 } }); }, 1);
+    } };
+    var v = await m.g.ccViTri();
+    bang('hỏi hai lượt, lượt hai kiểu thường', hoi, [true, false]);
+    bang('ra vị trí', v, { vi_do: 10.7701, kinh_do: 106.6902 });
+    m.g.navigator.geolocation = { getCurrentPosition: function (ok, loi) { setTimeout(function () { loi({ code: 1 }); }, 1); } };
+    bang('cả hai hỏng', await m.g.ccViTri(), null);
+  });
+
   console.log('\n  v703 Chấm công: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');
   process.exit(ket.hong ? 1 : 0);
 })();

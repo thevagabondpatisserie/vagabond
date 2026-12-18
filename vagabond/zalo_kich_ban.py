@@ -96,6 +96,16 @@ KICH_BAN = (
 		"km": 1, "kieu": "phat", "mau": "659377", "so_ngay": 3, "nhac_lai": 0, "han": 14, "doi_chung": 0, "tran_tuan": 1,
 		"nhan_ngay": "GỬI TRƯỚC SINH NHẬT (NGÀY)", "goi_y_ngay": "Để 0 là gửi đúng ngày sinh nhật.",
 	},
+	# v888 (anh Việt 17/12/2026): nhắc sinh nhật sắp tới, chạy riêng với tin chúc
+	# mừng kèm voucher. Tin chăm sóc, không voucher, mỗi khách một tin mỗi năm, chỉ
+	# khách đã đồng ý nhận tin Zalo, ngoài Danh sách không quảng cáo.
+	{
+		"ma": "nhac_sinh_nhat",
+		"ten": "Nhắc sinh nhật sắp tới",
+		"giai_thich": "Gửi trước sinh nhật khách số ngày đã đặt (mặc định 7 ngày) một lời nhắc, không kèm voucher, để khách đặt bánh sớm. Mỗi khách một tin mỗi năm, chạy riêng với tin chúc mừng sinh nhật kèm voucher. Chỉ khách đã đồng ý nhận tin Zalo, không nằm trong Danh sách không quảng cáo.",
+		"km": 0, "kieu": "", "mau": "", "so_ngay": 7, "nhac_lai": 0, "han": 0, "doi_chung": 0, "tran_tuan": 0,
+		"nhan_ngay": "GỬI TRƯỚC SINH NHẬT (NGÀY)", "goi_y_ngay": "Để 0 là gửi đúng ngày sinh nhật.",
+	},
 	{
 		"ma": "nhac_dip",
 		"ten": "Nhắc dịp năm sau",
@@ -870,6 +880,9 @@ def cau_bat_kich_ban(kb, c):
 	if ma == "bao_diem":
 		return ("Máy sẽ gửi tin cho mọi khách ĐANG có từ %s điểm trở lên, kể cả khách cũ, nhiều điểm gửi trước"
 			% so_dep(nguong_bao_diem(c.get("so_ngay")))) + duoi + " Hết chỗ trong ngày thì khách còn lại gửi các ngày sau."
+	if ma == "nhac_sinh_nhat":
+		return ("Hệ thống sẽ gửi lời nhắc, không kèm voucher, cho khách đã đồng ý nhận tin Zalo, trước sinh nhật %s ngày, mỗi khách một tin mỗi năm"
+			% so_dep(so_nguyen(c.get("so_ngay"), 7))) + duoi
 	if ma in QUET_THEO_NGAY:
 		return "Máy sẽ quét mỗi ngày và gửi tin cho khách đang đủ điều kiện, kể cả khách cũ" + duoi
 	return "Máy sẽ gửi tin cho mỗi đơn khách nhận từ bây giờ" + duoi
@@ -1279,12 +1292,15 @@ def quet_gioi_thieu():
 	return n
 
 
-def quet_sinh_nhat(hom_nay):
-	"""Khách đã đồng ý Zalo, sinh nhật đúng `so_ngay` ngày nữa -> dòng chờ."""
-	c = _cau_hinh("sinh_nhat") or {}
+def quet_sinh_nhat(hom_nay, ma="sinh_nhat"):
+	"""Khách đã đồng ý Zalo, sinh nhật đúng `so_ngay` ngày nữa -> dòng chờ.
+
+	v888: dùng chung cho tin nhắc sinh nhật (ma="nhac_sinh_nhat"): cùng điều kiện
+	khách, khoá riêng theo kịch bản và năm sinh nhật nên hai tin chạy độc lập."""
+	c = _cau_hinh(ma) or {}
 	if not int(c.get("bat") or 0):
 		return 0
-	dich = hom_nay + timedelta(days=so_nguyen(c.get("so_ngay"), 3))
+	dich = hom_nay + timedelta(days=so_nguyen(c.get("so_ngay"), (kich_ban(ma) or {}).get("so_ngay", 3)))
 	cap = ngay_sinh_can_quet(dich)
 	if not cap:
 		return 0
@@ -1296,8 +1312,13 @@ def quet_sinh_nhat(hom_nay):
 		and ifnull(h.dy_zalo, '') = 'Đồng ý' and ifnull(h.khong_quang_cao, 0) = 0""" % dk, ts, as_dict=True)
 	n = 0
 	for r in rows:
-		n += 1 if _ghi_cho("sinh_nhat", khoa_tin("sinh_nhat", r.khach, moc=dich.year), r.khach) else 0
+		n += 1 if _ghi_cho(ma, khoa_tin(ma, r.khach, moc=dich.year), r.khach) else 0
 	return n
+
+
+def quet_nhac_sinh_nhat(hom_nay):
+	"""v888: nhắc sinh nhật trước `so_ngay` ngày (mặc định 7), một tin mỗi năm."""
+	return quet_sinh_nhat(hom_nay, "nhac_sinh_nhat")
 
 
 def quet_quay_lai(hom_nay, ma="quay_lai"):
@@ -1496,10 +1517,23 @@ def _gia_tri_hoan_diem(row, kh):
 		"tong_diem": so_dep(float(kh["diem"] or 0)), "hang": kh["hang"] or "Thành viên"}, ""
 
 
+def _gia_tri_nhac_sinh_nhat(row, kh):
+	"""v888: xem lại lúc gửi: rút đồng ý, vào Danh sách không quảng cáo, xoá ngày
+	sinh hay sinh nhật đã qua (dòng chờ kẹt quá ngày) thì không gửi."""
+	if kh.get("kqc"):
+		return None, "Khách trong Danh sách không quảng cáo."
+	if not kh.get("dong_y"):
+		return None, "Khách không còn đồng ý nhận tin Zalo."
+	if qua_sinh_nhat(kh.get("sinh_nhat"), str(row.khoa or "").rsplit(":", 1)[-1], _bay_gio().date()):
+		return None, "Khách đã qua sinh nhật hoặc không còn ngày sinh, không gửi lời nhắc muộn."
+	return {"ten_khach": kh["ten"], "hang": kh.get("hang") or "Thành viên", "tong_diem": so_dep(float(kh.get("diem") or 0)),
+		"ma_khach": row.khach}, ""
+
+
 # Kịch bản quét một lần mỗi ngày (theo ngày), theo thứ tự ưu tiên của KICH_BAN.
 QUET_THEO_NGAY = {
 	"nhac_diem": "quet_nhac_diem", "bao_diem": "quet_bao_diem",
-	"sinh_nhat": "quet_sinh_nhat", "nhac_dip": "quet_nhac_dip", "don_thu_hai": "quet_don_thu_hai",
+	"sinh_nhat": "quet_sinh_nhat", "nhac_sinh_nhat": "quet_nhac_sinh_nhat", "nhac_dip": "quet_nhac_dip", "don_thu_hai": "quet_don_thu_hai",
 	"quay_lai": "quet_quay_lai", "quay_lai_2": "quet_quay_lai_2", "nhac_han": "quet_nhac_han",
 }
 
@@ -1723,7 +1757,8 @@ def _gui_mot(c, row):
 		ten_ud, dk = mo_ta_uu_dai(km, c.get("ten_uu_dai"), c.get("dieu_kien"))
 		gt = {"ten_khach": kh["ten"], "ten_uu_dai": ten_ud, "dieu_kien": dk, "han_dung": ngay_vn(han), "ma_voucher": ma_v}
 	else:
-		gt, loi = {"nhac_diem": _gia_tri_nhac_diem, "hoan_diem": _gia_tri_hoan_diem, "bao_diem": _gia_tri_bao_diem}.get(ma_kb, _gia_tri_sau_mua)(row, kh)
+		gt, loi = {"nhac_diem": _gia_tri_nhac_diem, "hoan_diem": _gia_tri_hoan_diem, "bao_diem": _gia_tri_bao_diem,
+			"nhac_sinh_nhat": _gia_tri_nhac_sinh_nhat}.get(ma_kb, _gia_tri_sau_mua)(row, kh)
 		if loi:
 			_xong(row.name, TT_BO, loi)
 			return None

@@ -42,7 +42,13 @@ async function scrDxDs() {
   var cc = { ma: 'dx', tim: { gt: DX.tim || '', goiY: 'Tìm mã phiếu hoặc tên bánh' },
     chang: { ds: DX_TT.slice(1).map(function (c) { return { k: c[0], ten: c[1] }; }),
       dem: Object.assign({ '': (kq.dem || {}).tat_ca || 0 }, kq.dem || {}), chon: DX.tt || '', tatCa: 'Tất cả' } };
-  var body = '<div class="mut" style="font-size:13px;line-height:1.5;margin-bottom:9px">Bếp ghi công thức bánh mới hoặc đề xuất sửa công thức đang dùng; Kế toán lên mã và ghi sổ.</div>' +
+  /* v880 (Khải 16/12, anh Việt chọn A): Bếp viết sổ như cũ, chụp trang sổ, máy đọc thành phiếu. */
+  var body = '<button id="dxChup" style="display:flex;gap:14px;align-items:center;width:100%;min-height:84px;padding:14px 16px;border:0;border-radius:22px;' +
+    'background:linear-gradient(135deg,#2a2c6b,#3c7fa8);color:#fff;text-align:left;font:inherit;margin-bottom:12px;cursor:pointer">' +
+    '<span style="flex:none;width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:26px">📷</span>' +
+    '<span style="flex:1;min-width:0"><b style="font-size:17px;display:block">Chụp trang sổ công thức</b>' +
+    '<span style="font-size:13.5px;line-height:1.4;opacity:.92">Chụp 1 đến 5 trang. Máy đọc thành phiếu nháp, bạn chọn dòng máy chưa chắc rồi gửi Kế toán.</span></span></button>' +
+    '<div class="mut" style="font-size:13px;line-height:1.5;margin-bottom:9px">Bếp ghi công thức bánh mới hoặc đề xuất sửa công thức đang dùng; Kế toán lên mã và ghi sổ.</div>' +
     dsCongCu(cc) +
     (DX.ds.length ? '<div class="lst">' + DX.ds.map(function (x) {
       return '<div class="li" data-dxmo="' + h(x.name) + '" style="min-height:44px;cursor:pointer"><div class="lt">' +
@@ -64,9 +70,74 @@ async function scrDxDs() {
     DX.trang = 0;
     go(scrDxDs, true);
   });
+  var ch = document.getElementById('dxChup');
+  if (ch) ch.onclick = function () { dxChupSo(); };
   var tr = document.getElementById('dxTruoc'), sa = document.getElementById('dxSau');
   if (tr) tr.onclick = function () { DX.trang = Math.max(0, (DX.trang || 0) - 1); go(scrDxDs, true); };
   if (sa) sa.onclick = function () { DX.trang = (DX.trang || 0) + 1; go(scrDxDs, true); };
+}
+
+/* v887 (anh Việt 17/12: mở phiếu trống không thấy chỗ chụp): phiếu mới chưa có thành phần cũng có nút chụp sổ. */
+function dxNutChupPhieu() {
+  return '<button id="dxChupPhieu" style="display:flex;gap:12px;align-items:center;width:100%;min-height:64px;padding:12px 14px;border:0;border-radius:18px;' +
+    'background:linear-gradient(135deg,#2a2c6b,#3c7fa8);color:#fff;text-align:left;font:inherit;margin:4px 0 10px;cursor:pointer">' +
+    '<span style="flex:none;font-size:24px">📷</span><span style="flex:1;min-width:0"><b style="font-size:15.5px;display:block">Chụp trang sổ công thức</b>' +
+    '<span style="font-size:13px;line-height:1.4;opacity:.92">Máy đọc sổ thành phiếu nháp. Hoặc thêm thành phần bằng các nút dưới.</span></span></button>';
+}
+
+/* v880: thu nhỏ ảnh ở điện thoại (cạnh dài tối đa DX_ANH_CANH, JPEG) cho rẻ tiền AI và nhanh tải lên. */
+var DX_ANH_CANH = 1600;
+var DX_ANH_TOI_DA = 5;
+function dxThuNho(tep) {
+  return new Promise(function (ok, hong) {
+    var url = URL.createObjectURL(tep), im = new Image();
+    im.onload = function () {
+      var k = Math.min(1, DX_ANH_CANH / Math.max(im.naturalWidth, im.naturalHeight));
+      var cv = document.createElement('canvas');
+      cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k);
+      cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      ok(cv.toDataURL('image/jpeg', 0.82));
+    };
+    im.onerror = function () { URL.revokeObjectURL(url); hong(new Error('Không mở được ảnh ' + (tep.name || ''))); };
+    im.src = url;
+  });
+}
+
+function dxChupSo(dau) {
+  /* v887 (Codex #845): chụp từ phiếu mới còn trống thì mang theo tên bánh và size đã nhập. */
+  var inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = 'image/*';
+  inp.multiple = true;
+  inp.onchange = async function () {
+    var ds = Array.prototype.slice.call(inp.files || []);
+    if (!ds.length) return;
+    if (ds.length > DX_ANH_TOI_DA) return toast('Mỗi lần tối đa ' + DX_ANH_TOI_DA + ' trang sổ. Chọn bớt rồi chụp lại.', 6000);
+    var r;
+    busy(1);
+    try {
+      var anh = [];
+      for (var i = 0; i < ds.length; i++) anh.push(await dxThuNho(ds[i]));
+      var tham = { anh: JSON.stringify(anh) };
+      if (dau) { tham.ten_banh = dau.ten_banh || ''; tham.sizes = JSON.stringify(dau.sizes || []); }
+      r = await api('vagabond.doc_so_cong_thuc.doc_anh', tham);
+    } catch (e) { busy(0); return toast(errMsg(e), 8000); }
+    busy(0);
+    dxNap(r);
+    DX.goiY = {}; DX.ds = null;
+    go(function () { return scrDxSua(r.name); });
+  };
+  inp.click();
+}
+
+/* THUẦN: số dòng con đã có mã và số dòng còn chờ Bếp chọn (cùng phép với doc_so_cong_thuc.dem). */
+function dxDem(dl) {
+  var khop = 0, cho = 0;
+  (dl.dong || []).forEach(function (x) {
+    ((x.con || {}).dong || []).forEach(function (y) { if ((y.can_chon && !y.ma) || y.xem_so) cho++; else khop++; });
+  });
+  return { khop: khop, cho: cho };
 }
 
 function dxMoi() {
@@ -114,14 +185,37 @@ function scrDxSua(name) {
   var thanNay = null;
   function conMan() { return DX.luot === luot && DX.f === f && !!thanNay && document.getElementById('vgbBody') === thanNay; }
   var dc = f.loai === 'Điều chỉnh';
-  var sua = dxSuaDuoc();
+  /* v880: máy đang đọc ảnh sổ thì chưa sửa được (máy chủ cũng chặn). */
+  var dangDoc = f.ai_trang_thai === 'Đang đọc';
+  var sua = dxSuaDuoc() && !dangDoc;
   var dl = f.du_lieu;
+  /* v880 (Khải 16/12: Bếp khai, Kế toán duyệt): Bếp không chọn cấp; Kế toán xếp cấp lúc lên mã. */
+  var xepCap = !dc && !!(f.quyen || {}).duyet && f.trang_thai === 'Chờ Kế toán';
 
   function oGram(x, s) {
     var v = (x.gram || {})[s];
     return '<label style="display:block;flex:1;min-width:84px"><div class="lb" style="font-size:13px">' + (dc ? 'Số lượng' : 'Size ' + h(s)) +
       ' (' + h(x.dvt || 'Gram') + ')</div><input class="nt" type="number" inputmode="decimal" data-dxg="' + h(x.id) + '|' + h(s) + '" value="' +
       (v == null ? '' : h(String(v))) + '"' + (sua ? '' : ' disabled') + ' style="height:44px;font-size:15px;width:100%"></label>';
+  }
+
+  /* v898: dòng chú thích máy gợi ý cấp. Chưa chắc: nền vàng, bấm một chip (kể cả chip
+     đang sáng) mới Tạo mã được. Người đã chọn khác máy thì không hiện nữa. */
+  function dxCapMay(x) {
+    var m = x.dich_may;
+    if (!m || (!x.xem_cap && m.dich !== x.dich)) return '';
+    return '<div style="font-size:13px;line-height:1.45;margin-top:6px;color:' + (x.xem_cap ? '#8a5a00' : '#5f6b6d') + '">' +
+      (x.xem_cap ? (m.dich ? '⚠️ Máy đoán, chưa chắc: bấm chọn lại cho đúng. ' : '⚠️ ') : '✓ Máy chọn sẵn. ') + h(m.ly_do || '') + '</div>';
+  }
+
+  /* v898: một dòng tóm tắt đầu mục Thành phần cho người duyệt. */
+  function dxTomCap() {
+    var may = 0, vang = 0;
+    dl.dong.forEach(function (x) { if (x.dich_may) may++; if (x.xem_cap || !x.dich) vang++; });
+    if (!may && !vang) return '';
+    return '<div class="card" style="padding:10px 13px;margin-bottom:10px;font-size:13px;line-height:1.45;background:' + (vang ? '#fff7e6' : '#eef8f1') + '">' +
+      (may ? 'Máy đã xếp cấp sẵn ' + may + ' thành phần theo công thức cũ. ' : '') +
+      (vang ? '<b>Còn ' + vang + ' dòng nền vàng cần chọn cấp.</b>' : 'Xem lại rồi bấm Tạo mã và công thức.') + '</div>';
   }
 
   function theDong(x, i) {
@@ -139,14 +233,16 @@ function scrDxSua(name) {
         }).join('') +
         '<button class="btn gh" data-dxboqua="' + h(x.id) + '" style="' + DX_NUT + ';margin-top:6px">Không phải, vẫn tạo mới</button></div>'
       : '';
-    var chip = dc ? '' : '<div class="lb" style="font-size:13px;margin-top:9px">Vào đâu</div><div class="chips" style="margin-top:4px">' + DX_DICH.map(function (c) {
+    var chip = !xepCap ? '' : '<div' + (x.xem_cap ? ' data-dxxemcap="1" style="background:#fff7e6;border-radius:8px;padding:2px 8px 8px;margin:9px -8px 0"' : '') + '>' +
+      '<div class="lb" style="font-size:13px;margin-top:9px">Vào đâu</div><div class="chips" style="margin-top:4px">' + DX_DICH.map(function (c) {
       return '<div class="chip' + (x.dich === c[0] ? ' on' : '') + '" data-dxdich="' + h(x.id) + '|' + c[0] + '" style="' + DX_NUT + '">' +
         '<div>' + h(c[1]) + '<div style="font-size:13px;font-weight:400;opacity:.8">' + h(c[2]) + '</div></div></div>';
-    }).join('') + '</div>';
+    }).join('') + '</div>' + dxCapMay(x) + '</div>';
     var sizes = dc ? [''] : dl.sizes;
     var gram = '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' + sizes.map(function (s) { return oGram(x, s); }).join('') + '</div>' +
       (!dc && sua && dl.sizes.length > 1 ? '<button class="btn gh" data-dxgy="' + h(x.id) + '" style="' + DX_NUT + ';margin-top:8px">Gợi ý các size còn trống</button>' : '');
     var con = (!x.ma && !dc) ? dxCon(x, sua) : '';
+    if (x.cot && x.cot.length) con = '<div class="l2" style="margin-top:6px">Sổ có thêm cột ' + h(x.cot.join(', ')) + ': số từng cột ghi dưới mỗi dòng.</div>' + con;
     return '<div class="card" style="padding:12px 13px;margin-bottom:10px"><div style="display:flex;gap:8px;align-items:flex-start">' +
       '<div style="flex:1;min-width:0">' + dau + '</div>' +
       (sua ? '<button class="btn gh" data-dxbo="' + h(x.id) + '" style="width:44px;min-height:44px;flex:0 0 44px;color:#b3261e">&times;</button>' : '') +
@@ -246,31 +342,57 @@ function scrDxSua(name) {
       (f.ghi_chu_khai && f.trang_thai === 'Trả lại bếp' ? '<div style="background:#fff7e6;border-radius:8px;padding:8px 10px;margin-top:8px;font-size:14px;line-height:1.45"><b>Kế toán hỏi lại:</b> ' + h(f.ghi_chu_khai) + '</div>' : '') +
       (dc ? '<div class="lb" style="font-size:13px;margin-top:9px">Lý do sửa</div><textarea class="nt" id="dxLyDo" rows="2"' + (sua ? '' : ' disabled') +
         ' style="width:100%;min-height:64px;font-size:14.5px">' + h(f.ly_do || '') + '</textarea>' : '') + '</div>';
+    body += dxKhoiSo(f, dl, sua);
+    if (dangDoc) {
+      var bf = frame('Đề xuất công thức', body);
+      thanNay = bf;
+      bf.onclick = dxBam;
+      dxHoiLai();
+      return;
+    }
     /* Khải đến để bấm: khối hành động nằm ngay dưới đầu phiếu, trong màn đầu ở
        390x844 (AGENTS 2b.17, Codex #564). */
     var khai = phanKhai();
     body += khai;
     if (!dc) {
-      body += '<div class="sec">Size</div><div class="chips">' + DX_SIZE.concat(dl.sizes.filter(function (s) { return DX_SIZE.indexOf(s) < 0; })).map(function (s) {
+      body += '<div class="sec">' + (xepCap ? 'Size' : 'Size, không bắt buộc') + '</div><div class="chips">' + DX_SIZE.concat(dl.sizes.filter(function (s) { return DX_SIZE.indexOf(s) < 0; })).map(function (s) {
         return '<div class="chip' + (dl.sizes.indexOf(s) >= 0 ? ' on' : '') + '" data-dxsize="' + h(s) + '" style="' + DX_NUT + '">' + h(/^\d/.test(s) ? s + 'cm' : s) + '</div>';
       }).join('') + (sua ? '<div class="chip" id="dxSizeKhac" style="' + DX_NUT + '">+ Size khác</div>' : '') + '</div>';
     }
-    body += '<div class="sec">Thành phần</div>' + (dl.dong.length ? dl.dong.map(theDong).join('')
-      : '<div class="emp" style="padding:20px"><div class="e2">Chưa có thành phần nào</div></div>') +
+    body += '<div class="sec">Thành phần</div>' + (xepCap ? dxTomCap() : '') + (dl.dong.length ? dl.dong.map(theDong).join('')
+      : (!dc && !f.name && sua ? dxNutChupPhieu()
+        : '<div class="emp" style="padding:20px"><div class="e2">Chưa có thành phần nào</div></div>')) +
       (sua ? '<div class="row2"><button class="btn gh" id="dxThemCo" style="' + DX_NUT + '">+ Mã có sẵn</button>' +
         (dc ? '' : '<button class="btn gh" id="dxThemMoi" style="' + DX_NUT + '">+ Thành phần mới</button>') + '</div>' +
         /* v859: người làm công thức tính thử trên bảng tính rồi nhập cả tệp, khỏi gõ từng dòng. */
         (dc ? '' : '<div class="row2" style="margin-top:8px"><button class="btn gh" id="dxExcel" style="' + DX_NUT + '">⬆️ Nhập từ Excel</button>' +
           '<button class="btn gh" id="dxMau" style="' + DX_NUT + '">⬇️ Tải tệp mẫu</button></div>') : '');
     body += '<div class="sec">Giá vốn dự kiến</div><div class="card" style="padding:12px 13px">' + hopGia() + '</div>' + thieuGia() + ketQua();
+    var demSo = dxDem(dl);
+    /* v880: còn dòng vàng thì nút Gửi mờ đi; bấm thì đưa tới dòng vàng đầu tiên (máy chủ cũng chặn). */
     var nut = sua ? '<div class="row2"><button class="btn gh" id="dxLuu" style="' + DX_NUT + '">💾 Lưu nháp</button>' +
-      '<button class="btn gr" id="dxGui" style="' + DX_NUT + '">📤 Gửi Kế toán</button></div>' +
+      '<button class="btn gr" id="dxGui" style="' + DX_NUT + (demSo.cho ? ';opacity:.45' : '') + '">📤 Gửi Kế toán</button></div>' +
       (f.name ? '<button class="btn gh" id="dxHuy" style="' + DX_NUT + ';margin-top:8px;color:#b3261e">Huỷ phiếu</button>' : '') : '';
+    if (sua && demSo.cho) body += '<div style="color:#92400e;font-size:13.5px;margin-top:9px">⚠️ Còn ' + demSo.cho + ' dòng cần bạn chọn đúng nguyên liệu (nền vàng) mới gửi được.</div>';
     var b = frame(dc ? 'Đề xuất điều chỉnh' : 'Đề xuất công thức', body, nut ? { footer: nut } : {});
     thanNay = b;
     b.oninput = dxGo;
     b.onclick = dxBam;
     dxNoi();
+  }
+
+  /* Máy đang đọc ảnh sổ: hỏi lại mỗi 3 giây tới khi xong. Đã sang màn khác thì thôi. */
+  function dxHoiLai() {
+    setTimeout(async function () {
+      if (!conMan()) return;
+      var r;
+      try { r = await api('vagabond.de_xuat_cong_thuc.chi_tiet', { name: f.name }); }
+      catch (e) { if (conMan()) dxHoiLai(); return; }
+      if (!conMan()) return;
+      if (r.ai_trang_thai === 'Đang đọc') return dxHoiLai();
+      dxNap(r);
+      veLai();
+    }, 3000);
   }
 
   function timDong(id) { return dl.dong.filter(function (x) { return x.id === id; })[0]; }
@@ -299,20 +421,23 @@ function scrDxSua(name) {
       return;
     }
     var cm = t.getAttribute('data-dxme');
-    if (cm) { var z = timDong(cm); if (z) { z.con = z.con || { me: 0, dong: [] }; z.con.me = dxSo(t.value); } return; }
+    if (cm) { var z = timDong(cm); if (z) { z.con = z.con || { me: 0, dong: [] }; z.con.me = dxSo(t.value); delete z.con.me_tu; } return; }
     var cs = t.getAttribute('data-dxcsl');
-    if (cs) { var q = cs.split('|'), w = timDong(q[0]); if (w && w.con && w.con.dong[+q[1]]) w.con.dong[+q[1]].sl = dxSo(t.value); }
+    if (cs) { var q = cs.split('|'), w = timDong(q[0]); var yy = w && w.con && w.con.dong[+q[1]];
+      /* v880: Bếp nhập lại số thì bỏ dấu "cần nhập lại số" (Codex #839). */
+      if (yy) { yy.sl = dxSo(t.value); if (yy.xem_so && yy.sl > 0) delete yy.xem_so; } }
   }
 
   function dxBam(e) {
     var t;
+    if (e.target.closest('#dxChupPhieu') && sua) return dxChupSo({ ten_banh: f.ten_banh || '', sizes: dl.sizes.slice() });
     if ((t = e.target.closest('[data-dxsize]')) && sua) {
       var s = t.getAttribute('data-dxsize'), k = dl.sizes.indexOf(s);
       if (k >= 0) dl.sizes.splice(k, 1); else dl.sizes.push(s);
       return draw();
     }
     if ((t = e.target.closest('[data-dxdich]')) && sua) {
-      var p = t.getAttribute('data-dxdich').split('|'), x = timDong(p[0]); if (x) x.dich = p[1];
+      var p = t.getAttribute('data-dxdich').split('|'), x = timDong(p[0]); if (x) { x.dich = p[1]; delete x.xem_cap; }
       return draw();
     }
     if ((t = e.target.closest('[data-dxbo]'))) {
@@ -331,6 +456,29 @@ function scrDxSua(name) {
       var c = t.getAttribute('data-dxcbo').split('|'), w = timDong(c[0]); if (w && w.con) w.con.dong.splice(+c[1], 1);
       return draw();
     }
+    if ((t = e.target.closest('[data-dxcchon]')) && sua) {
+      var k = t.getAttribute('data-dxcchon').split('|'), xk = timDong(k[0]), yk = xk && xk.con && xk.con.dong[+k[1]];
+      var ck = yk && (yk.chon || []).filter(function (g) { return g.ma === k[2]; })[0];
+      if (yk && ck) dxDatMa(yk, ck.ma, ck.ten, ck.dvt);
+      return draw();
+    }
+    if ((t = e.target.closest('[data-dxcnoi]')) && sua) {
+      /* v880 Codex #839 vòng 3: dòng sổ trùng tên nhiều thành phần trong phiếu thì Bếp chọn đúng thành phần. */
+      var kn = t.getAttribute('data-dxcnoi').split('|'), xn = timDong(kn[0]), yn = xn && xn.con && xn.con.dong[+kn[1]], zn = timDong(kn[2]);
+      if (yn && zn && (yn.chon_trong || []).some(function (g) { return g.id === zn.id; })) dxNoiTrong(yn, zn);
+      return draw();
+    }
+    if ((t = e.target.closest('[data-dxctim]')) && sua) {
+      var q2 = t.getAttribute('data-dxctim').split('|'), xq = timDong(q2[0]), yq = xq && xq.con && xq.con.dong[+q2[1]];
+      if (!yq) return;
+      return mfgPickItem('Sổ ghi "' + (yq.viet || yq.ten || '') + '"', leavesUnder(['Mua vào', 'Sản xuất']), async function (code) {
+        try { var it = await api('frappe.client.get', { doctype: 'Item', name: code }); dxDatMa(yq, code, it.item_name || code, it.stock_uom); }
+        catch (er) { return toast(errMsg(er), 5000); }
+        if (conMan()) draw();
+      });
+    }
+    if ((t = e.target.closest('#dxDocLai'))) return dxGoi('doc_lai', { name: f.name }, 'Máy đang đọc lại ảnh sổ.', false, 'vagabond.doc_so_cong_thuc.');
+    if ((t = e.target.closest('[data-dxanh]'))) return window.open(t.getAttribute('data-dxanh'), '_blank');
     if ((t = e.target.closest('[data-dxcco]'))) return dxThemCon(timDong(t.getAttribute('data-dxcco')), 'co');
     if ((t = e.target.closest('[data-dxcmoi]'))) return dxThemCon(timDong(t.getAttribute('data-dxcmoi')), 'moi');
     if ((t = e.target.closest('[data-dxtp]'))) {
@@ -369,13 +517,13 @@ function scrDxSua(name) {
       mfgPickItem('Thành phần có sẵn', leavesUnder(['Mua vào', 'Sản xuất']), async function (code) {
         if (dl.dong.some(function (y) { return y.ma === code; })) return toast('Thành phần này đã có trong phiếu');
         try { var it = await api('frappe.client.get', { doctype: 'Item', name: code });
-          dl.dong.push({ id: dxId(), ma: code, ten: it.item_name || code, dvt: it.stock_uom, dich: dc ? '' : 'cap2', gram: {} }); }
+          dl.dong.push({ id: dxId(), ma: code, ten: it.item_name || code, dvt: it.stock_uom, dich: '', gram: {} }); }
         catch (er) { return toast(errMsg(er), 5000); }
         draw();
       });
     };
     var tm = document.getElementById('dxThemMoi');
-    if (tm) tm.onclick = function () { dl.dong.push({ id: dxId(), ten: '', dvt: 'Gram', dich: 'cap2', gram: {}, con: { me: 0, dong: [] } }); draw(); };
+    if (tm) tm.onclick = function () { dl.dong.push({ id: dxId(), ten: '', dvt: 'Gram', dich: '', gram: {}, con: { me: 0, dong: [] } }); draw(); };
     var sk = document.getElementById('dxSizeKhac');
     if (sk) sk.onclick = async function () {
       var v = await promptSheet('Thêm size', 'Ví dụ: 14 hoặc Khuôn vuông 20');
@@ -410,7 +558,16 @@ function scrDxSua(name) {
     var lu = document.getElementById('dxLuu');
     if (lu) lu.onclick = function () { dxLuu(false); };
     var gu = document.getElementById('dxGui');
-    if (gu) gu.onclick = function () { dxLuu(true); };
+    if (gu) gu.onclick = function () {
+      var con = dxDem(DX.f.du_lieu || {}).cho;
+      if (con) {
+        var v = document.querySelector('[data-dxcchon],[data-dxctim]');
+        if (v && v.scrollIntoView) v.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        toast('Còn ' + con + ' dòng nền vàng: chọn đúng nguyên liệu rồi mới gửi được.', 5000);
+        return;
+      }
+      dxLuu(true);
+    };
     var hu = document.getElementById('dxHuy');
     if (hu) hu.onclick = async function () {
       if (!await confirmSheet('Huỷ phiếu?', 'Phiếu ' + f.name + ' sẽ chuyển sang Đã huỷ, không gửi Kế toán nữa.', 'Huỷ phiếu')) return;
@@ -423,6 +580,13 @@ function scrDxSua(name) {
     };
     var ta = document.getElementById('dxTao');
     if (ta) ta.onclick = async function () {
+      var vang = dl.dong.filter(function (x) { return x.xem_cap || !x.dich; }).length;
+      if (vang) {
+        var v = document.querySelector('[data-dxxemcap]');
+        if (v && v.scrollIntoView) v.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        toast('Còn ' + vang + ' thành phần chưa chắc cấp: bấm chọn ở ô Vào đâu rồi mới tạo được.', 5000);
+        return;
+      }
       if (!await confirmSheet('Tạo mã và công thức?', 'Máy tạo mã thành phần mới, mã cấp 1, cấp 2 từng size và công thức nháp. Chưa ghi sổ: xem lại rồi bấm Ghi sổ tất cả.', 'Tạo')) return;
       var m = {}; Object.keys(f.ma_tp || {}).forEach(function (s) { m[s] = f.ma_tp[s].ma; });
       dxGoi('tao_nhap', { name: f.name, ma_thanh_pham: JSON.stringify(m) }, 'Đã tạo mã và công thức nháp.', true);
@@ -448,7 +612,7 @@ function scrDxSua(name) {
 
   /* luuTruoc: Khải sửa số trên phiếu Chờ Kế toán rồi bấm Tạo, Duyệt, Hỏi lại thì
      lưu phần sửa TRƯỚC, máy chủ mới làm theo đúng số đang hiện (Codex #563). */
-  async function dxGoi(ham, args, xong, luuTruoc) {
+  async function dxGoi(ham, args, xong, luuTruoc, goc) {
     busy(1);
     try {
       if (luuTruoc && dxSuaDuoc()) {
@@ -456,7 +620,7 @@ function scrDxSua(name) {
         dxNap(s0);
         args.name = s0.name;
       }
-      var r = await api('vagabond.de_xuat_cong_thuc.' + ham, args);
+      var r = await api((goc || 'vagabond.de_xuat_cong_thuc.') + ham, args);
       busy(0); dxNap(r); toast(xong, 5000);
     } catch (er) {
       busy(0); toast(errMsg(er), 8000);
@@ -525,16 +689,86 @@ function dxCon(x, sua) {
   var c = x.con || { me: 0, dong: [] };
   return '<div style="background:#f6f8fa;border-radius:8px;padding:9px 10px;margin-top:9px">' +
     '<div style="font-size:13.5px;font-weight:700">Công thức con của thành phần mới</div>' +
-    '<label style="display:block;margin-top:6px"><div class="lb" style="font-size:13px">Một mẻ ra được (gram)</div>' +
+    '<label style="display:block;margin-top:6px"><div class="lb" style="font-size:13px">Một mẻ ra được (gram), để trống thì máy cộng các dòng gram</div>' +
     '<input class="nt" type="number" inputmode="decimal" data-dxme="' + h(x.id) + '" value="' + (c.me ? h(String(c.me)) : '') + '"' + (sua ? '' : ' disabled') +
     ' style="height:44px;font-size:15px;width:100%"></label>' +
     (c.dong || []).map(function (y, i) {
-      return '<div style="display:flex;gap:8px;align-items:flex-end;margin-top:7px"><div style="flex:1;min-width:0;font-size:14px">' + h(y.ten || y.ma || '') +
-        '<div class="l2">' + (y.ma ? h(y.ma) : 'thành phần mới trong phiếu') + '</div></div>' +
+      if (y.can_chon && !y.ma) return dxDongCho(x, y, i, sua);
+      var soGhi = (y.viet && y.viet !== y.ten) ? ' · sổ ghi "' + h(y.viet) + '"' : '';
+      var cot = (y.sl_cot && y.sl_cot.length) ? ' · cột sau: ' + h(y.sl_cot.join(' · ')) : '';
+      var xem = y.xem_so ? '<div style="font-size:13px;color:#92400e">⚠️ ' + h(y.xem_so) + '</div>' : '';
+      return (y.xem_so ? '<div style="background:#fff7e0;border-radius:10px;padding:2px 10px 8px;margin-top:7px">' : '') +
+        '<div style="display:flex;gap:8px;align-items:flex-end;margin-top:7px"><div style="flex:1;min-width:0;font-size:14px">' + h(y.ten || y.ma || '') +
+        '<div class="l2">' + (y.ma ? h(y.ma) : 'thành phần mới trong phiếu') + soGhi + cot + '</div>' + xem + '</div>' +
         '<input class="nt" type="number" inputmode="decimal" data-dxcsl="' + h(x.id) + '|' + i + '" value="' + (y.sl ? h(String(y.sl)) : '') + '" placeholder="' + h(y.dvt || 'Gram') + '"' +
         (sua ? '' : ' disabled') + ' style="height:44px;width:96px;font-size:15px">' +
-        (sua ? '<button class="btn gh" data-dxcbo="' + h(x.id) + '|' + i + '" style="width:44px;min-height:44px;flex:0 0 44px;color:#b3261e">&times;</button>' : '') + '</div>';
+        (sua ? '<button class="btn gh" data-dxcbo="' + h(x.id) + '|' + i + '" style="width:44px;min-height:44px;flex:0 0 44px;color:#b3261e">&times;</button>' : '') + '</div>' + (y.xem_so ? '</div>' : '');
     }).join('') +
     (sua ? '<div class="row2" style="margin-top:8px"><button class="btn gh" data-dxcco="' + h(x.id) + '" style="' + DX_NUT + '">+ Nguyên liệu</button>' +
       '<button class="btn gh" data-dxcmoi="' + h(x.id) + '" style="' + DX_NUT + '">+ Thành phần mới</button></div>' : '') + '</div>';
+}
+
+/* v880: dòng máy đọc sổ chưa chắc là nguyên liệu nào. Nền vàng, chip gợi ý, Tìm mã khác. */
+function dxDongCho(x, y, i, sua) {
+  var k = h(x.id) + '|' + i;
+  return '<div style="background:#fff7e0;border-radius:10px;padding:8px 10px;margin-top:7px">' +
+    '<div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1;min-width:0;font-size:14px;line-height:1.4">' +
+    '<b>Sổ ghi "' + h(y.viet || y.ten || '') + '"</b> · ' + h(num(y.sl || 0)) + ' ' + h(y.dvt || 'Gram') +
+    '<div style="font-size:13px;color:#92400e">' + ((y.chon_trong || []).length ? 'Trùng tên nhiều thành phần trong phiếu: chọn đúng thành phần' : 'Chọn đúng nguyên liệu') + '</div></div>' +
+    (sua ? '<button class="btn gh" data-dxcbo="' + k + '" style="width:44px;min-height:44px;flex:0 0 44px;color:#b3261e">&times;</button>' : '') + '</div>' +
+    (sua ? '<div class="chips" style="margin-top:6px;flex-wrap:wrap;overflow:visible">' + (y.chon_trong || []).map(function (g) {
+      /* Hai thành phần có thể cùng tên: ghi thứ tự trong phiếu để Bếp phân biệt. */
+      var tt = ((DX.f && DX.f.du_lieu && DX.f.du_lieu.dong) || []).map(function (z) { return z.id; }).indexOf(g.id) + 1;
+      return '<div class="chip" data-dxcnoi="' + k + '|' + h(g.id) + '" style="' + DX_NUT + '">' + h(g.ten || '') + (tt ? ' (thứ ' + tt + ')' : '') + '</div>';
+    }).join('') + (y.chon || []).map(function (g) {
+      return '<div class="chip" data-dxcchon="' + k + '|' + h(g.ma) + '" style="' + DX_NUT + '">' + h(g.ten || g.ma) + '</div>';
+    }).join('') + '<div class="chip" data-dxctim="' + k + '" style="' + DX_NUT + '">🔍 Tìm mã khác</div></div>' : '') + '</div>';
+}
+
+/* v880 (Codex #839): đổi đơn vị theo mã thì đổi cả số (1 Kg thành 1000 Gram); không đổi
+   được (Ml sang Gram) thì giữ số nhưng bắt Bếp nhập lại, không coi là đã khớp. */
+var DX_HE_SO = { 'Kg|Gram': 1000, 'Lít|Ml': 1000 };
+function dxQuyDoi(sl, tu, den) {
+  if (!tu || tu === den) return sl;
+  if (DX_HE_SO[tu + '|' + den]) return Math.round(sl * DX_HE_SO[tu + '|' + den] * 10000) / 10000;
+  if (DX_HE_SO[den + '|' + tu]) return Math.round(sl / DX_HE_SO[den + '|' + tu] * 1000000) / 1000000;
+  return null;
+}
+function dxNoiTrong(y, z) {
+  var tu = y.dvt_so === undefined ? y.dvt : y.dvt_so, q = y.sl ? dxQuyDoi(y.sl, tu || 'Gram', 'Gram') : y.sl;
+  y.dong_id = z.id; y.ten = z.ten; y.dvt = 'Gram'; y.dvt_so = 'Gram';
+  if (q === null) y.xem_so = 'Sổ ghi ' + y.sl + ' ' + tu + ', thành phần trong phiếu tính bằng gram: nhập lại số.';
+  else y.sl = q;
+  delete y.can_chon; delete y.chon; delete y.chon_trong;
+}
+function dxDatMa(y, ma, ten, dvt) {
+  var den = dvt || y.dvt || 'Gram', tu = y.dvt_so === undefined ? (y.can_chon ? y.dvt : den) : y.dvt_so;
+  var q = y.sl ? dxQuyDoi(y.sl, tu, den) : y.sl;
+  if (q === null) y.xem_so = 'Sổ ghi ' + y.sl + ' ' + tu + ', mã tính bằng ' + den + ': nhập lại số.';
+  else y.sl = q;
+  y.ma = ma; y.ten = ten || ma; y.dvt = den; y.dvt_so = den;
+  delete y.can_chon; delete y.chon; delete y.dong_id; delete y.chon_trong;
+}
+
+/* v880: khối ảnh sổ đầu phiếu: ảnh thu nhỏ (chạm mở to), trạng thái máy đọc, đếm dòng. */
+function dxKhoiSo(f, dl, sua) {
+  var anh = f.anh_so || [];
+  if (!anh.length) return '';
+  var dem = dxDem(dl);
+  var tt = '';
+  if (f.ai_trang_thai === 'Đang đọc') {
+    tt = '<div style="display:flex;gap:10px;align-items:center;margin-top:10px;font-size:14.5px"><span style="flex:none;width:22px;height:22px;border:3px solid #cdd5e6;border-top-color:#0FB5CE;border-radius:50%;animation:sp .8s linear infinite;display:inline-block"></span>' +
+      '<span>Máy đang đọc ' + anh.length + ' trang sổ, thường dưới một phút. Cứ để màn này mở.</span></div>';
+  } else if (f.ai_trang_thai === 'Lỗi') {
+    tt = '<div style="color:#b3261e;font-size:14px;line-height:1.45;margin-top:10px">⚠️ ' + h(f.ai_loi || 'Máy chưa đọc được.') + '</div>' +
+      (sua && !dl.dong.length ? '<button class="btn gh" id="dxDocLai" style="' + DX_NUT + ';margin-top:8px">Đọc lại ảnh này</button>' : '');
+  } else if (dl.dong.length) {
+    tt = '<div class="chips" style="margin-top:10px">' +
+      '<span class="st g">' + dem.khop + ' dòng đã có mã</span>' +
+      (dem.cho ? '<span class="st w">' + dem.cho + ' dòng cần chọn</span>' : '') + '</div>';
+  }
+  return '<div class="card" style="padding:12px 13px;margin-top:10px"><div class="lb" style="font-size:13px">Ảnh sổ (chạm để xem to)</div>' +
+    '<div style="display:flex;gap:8px;overflow-x:auto;margin-top:6px">' + anh.map(function (u) {
+      return '<img data-dxanh="' + h(u) + '" src="' + h(u) + '" alt="Trang sổ" style="height:120px;min-width:80px;border-radius:10px;object-fit:cover;cursor:pointer">';
+    }).join('') + '</div>' + tt + '</div>';
 }

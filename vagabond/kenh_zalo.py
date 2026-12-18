@@ -127,6 +127,9 @@ TIN = {
 	# v732 (anh Việt 07/12/2026): đề xuất món mới thay nhóm Zalo tạo code (de_xuat_mon.py).
 	"kt_mon_moi_cho": ("Hoá đơn, kế toán", "Đề xuất món mới chờ tạo mã",
 		"Một nhân viên gửi đề xuất món mới (tên, nhóm, giá, thành phần), chờ Kế toán duyệt và tạo mã.", "viec", "ban_hang"),
+	# v890: giá sỉ ba tầng (gia_si.py). Giá hợp đồng thấp hơn mức sàn chờ Kế toán duyệt.
+	"kt_gia_hd_si_cho": ("Hoá đơn, kế toán", "Giá hợp đồng sỉ chờ duyệt",
+		"Sales gửi giá hợp đồng thấp hơn bảng mức sàn cho một quán sỉ, chờ Kế toán duyệt hoặc trả lại.", "viec", "cong_no"),
 	"kt_hoan_tien": ("Hoá đơn, kế toán", "Yêu cầu hoàn tiền chờ chi",
 		"Sales gửi yêu cầu hoàn tiền cho khách, chờ kế toán chuyển khoản.", "viec", "cong_no"),
 	"kt_de_nghi_chi": ("Hoá đơn, kế toán", "Đề nghị chi chờ duyệt hoặc bị trả lại",
@@ -235,6 +238,11 @@ TIN = {
 		"Khách sỉ vừa đặt trên web: mã đơn, ngày giao, món và số lượng; trả cuối kỳ hay chờ chuyển khoản.", "viec", "don_web"),
 	"bh_si_da_tt": ("Bán hàng, cửa hàng", "Đơn sỉ web đã nhận tiền",
 		"Tiền đơn sỉ trả trước đã về, máy lập phiếu thu chờ kế toán ghi sổ; Sales xác nhận ngày giao.", "viec", "don_web"),
+	# v890: kết quả duyệt giá hợp đồng và nhắc hợp đồng sắp hết hạn (không mang số tiền).
+	"bh_si_gia_hd": ("Bán hàng, cửa hàng", "Giá hợp đồng sỉ đã duyệt hoặc bị trả lại",
+		"Kế toán đã duyệt hoặc trả lại giá hợp đồng Sales gửi cho một quán sỉ.", "viec", "don_web"),
+	"bh_si_hd_het_han": ("Bán hàng, cửa hàng", "Giá hợp đồng sỉ sắp hết hạn",
+		"15 ngày trước khi giá hợp đồng của quán hết hạn; hết hạn thì quán trả giá bảng được gán.", "viec", "don_web"),
 	"bh_pancake_lech_tong": ("Bán hàng, cửa hàng", "Đơn web lệch tổng tiền trên Pancake",
 		"Tổng tiền trên Pancake khác số máy chủ chốt; Sales kiểm trước khi gửi mã QR.", "canh_bao", "don_web"),
 	"bh_ahamove_phi": ("Bán hàng, cửa hàng", "Không lấy được phí giao Ahamove",
@@ -375,6 +383,9 @@ TIN = {
 		"Nhân viên bấm Không làm được kèm lý do: tên việc, người báo, ca, lý do để quản lý xét.", "viec", "tuyen_dung"),
 	"ns_viec_danh_gia": ("Nhân sự", "Điểm hoàn thành việc dưới mức",
 		"Quản lý bấm Đưa vào đánh giá trên màn Điểm hoàn thành việc: danh sách người dưới mức điểm tháng.", "viec", "tuyen_dung"),
+	# v876 (Test chấm công 16/12/2026): nhà mạng đổi địa chỉ, ghim điểm làm lệch (cham_cong.bao_soat_diem).
+	"ns_diem_lech": ("Nhân sự", "Điểm làm cần sửa mạng hoặc vị trí (08:15)",
+		"08:15 mỗi sáng: Wifi điểm làm đổi địa chỉ, hoặc ghim vị trí lệch chỗ nhân viên chấm. Mỗi vấn đề báo một lần.", "viec", "tuyen_dung"),
 	# v794 (anh Việt chốt 11/12/2026): tự khoá kỳ công, gửi tệp tính lương, phiếu biến động nhân sự.
 	"ns_khoa_ky": ("Nhân sự", "Kỳ công chưa tự khoá được",
 		"Tới ngày tự khoá mà còn dòng Cần sửa, yêu cầu chờ duyệt: tên người, mỗi ngày một tin tới khi khoá.", "viec", "tuyen_dung"),

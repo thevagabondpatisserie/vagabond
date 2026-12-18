@@ -16,6 +16,12 @@
   không đụng tên hàm của phần khác.
 - **Không dùng dấu em dash hay en dash** trong bất kỳ nội dung nào, kể cả
   chú thích và chuỗi hiển thị. Chỉ dùng dấu gạch ngang thường.
+- **Bộ phận luôn lấy từ Nhân sự, không hard-code (anh Việt 17/12/2026).**
+  Danh sách bộ phận là Department khai ở Cài đặt chấm công > Bộ phận, đọc qua
+  MỘT nguồn `vagabond/bo_phan_chung.py` (`ds_bo_phan`, `ma_hop_le`,
+  `nhom_tin`). Không viết danh sách bộ phận cứng ("Cửa hàng", "Bếp", "Kho")
+  trong mã mới. Ô chọn bộ phận là Link Department, đường ghi kiểm mã bằng
+  `ma_hop_le()`. Ca chốt `thu_bao_tri_tem_889.py` chặn tệp mới tự đọc Department.
 
 ---
 

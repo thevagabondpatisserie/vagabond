@@ -403,14 +403,16 @@ function inMoCuaSoNeuCan(vaiTro) {
   return w || 'chan';
 }
 
-async function inTo(vaiTro, tieuDe, tepHtml, rongMm, chamMs, w) {
+/* caoEp (v889, tem tài sản): tem có chiều cao riêng khác khổ tem đã khai (cùng cuộn 62mm, cắt
+   45, 29 hay 20mm). Để trống thì như cũ: theo khổ tem của điểm bán. */
+async function inTo(vaiTro, tieuDe, tepHtml, rongMm, chamMs, w, caoEp) {
   if (w === 'chan') return 'chan';
   if (w) {
     w.document.write(inThemLenhIn(tepHtml, chamMs));
     w.document.close();
     return 'trinh-duyet';
   }
-  return await inGiay(vaiTro, tieuDe, tepHtml, rongMm, chamMs);
+  return await inGiay(vaiTro, tieuDe, tepHtml, rongMm, chamMs, caoEp);
 }
 
 /* IN: duong duy nhat moi man goi vao.
@@ -428,7 +430,7 @@ async function inTo(vaiTro, tieuDe, tepHtml, rongMm, chamMs, w) {
    Ca hai duong dung CHUNG mot to HTML: in ngam la chup chinh to do thanh
    anh. Nen sua mot dong trong mau bill la ca hai duong doi theo, khong
    bao gio lech nhau. */
-async function inGiay(vaiTro, tieuDe, tepHtml, rongMm, chamMs) {
+async function inGiay(vaiTro, tieuDe, tepHtml, rongMm, chamMs, caoEp) {
   /* Chua do xong QZ thi KHONG cho doi: mo cua so trinh duyet ngay trong
      cu cham nay, roi do QZ trong nen cho lan in sau. */
   if (!IN_QZ.do_roi || !IN_QZ.co) {
@@ -452,8 +454,8 @@ async function inGiay(vaiTro, tieuDe, tepHtml, rongMm, chamMs) {
        khong con trung nhau, cat theo bo cuc se cat trung vao giua chu. Kho
        xoay la truong hop hiem, cu in mot dai nhu cu, khong lam hong them. */
     var k = (typeof inKho === 'function') ? inKho(vaiTro) : null;
-    var caoMm = (k && !k.cuon && Number(k.cao) > 0) ? Number(k.cao) : 0;
-    var xoay = !!(k && Number(k.xoay) === 90);
+    var caoMm = Number(caoEp) > 0 ? Number(caoEp) : ((k && !k.cuon && Number(k.cao) > 0) ? Number(k.cao) : 0);
+    var xoay = !(Number(caoEp) > 0) && !!(k && Number(k.xoay) === 90);
     var catTheo = (vaiTro === 'tem' && caoMm > 0 && !xoay) ? '.tem' : '';
     var anh = await inChupRaster(tepHtml, rongMm, dpi, null, catTheo);
     var cfg = inCauHinh(may, rongMm, catTheo ? caoMm : 0, dpi);

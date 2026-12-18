@@ -38,7 +38,9 @@ def _du(**k):
 	d = {"ho_ten": "Người Mới Giả", "sdt": "0900000824", "email": "nguoimoi@example.com", "bo_phan": "Bán hàng - VGB",
 		"truong_bo_phan": "Người phụ trách Bán hàng", "ngay_bat_dau": "2026-12-16", "cach_tinh_luong": "Theo giờ",
 		"luong_gio": 28000, "noi_lam": "Xưởng Mẫu", "hinh_thuc": "Thời vụ", "phan_loai": "Chính thức",
-		"ty_le_thu_viec": 85, "thang_thu_viec": 0, "thoi_han_hd": "6 tháng"}
+		"ty_le_thu_viec": 85, "thang_thu_viec": 0, "thoi_han_hd": "6 tháng",
+		# v888: chức danh bắt buộc khi đề xuất.
+		"chuc_danh": "Nhân viên bán hàng"}
 	d.update(k)
 	return d
 
@@ -85,7 +87,8 @@ def _phieu_cu():
 	_, than = ob.van_ban(cu, {})
 	dung("email không còn 85%", "85%" not in than)
 	dung("dòng thử việc 100% lương giờ", "10. Thử việc: không thử việc, hưởng 100% lương giờ từ ngày bắt đầu" in than)
-	dung("phiếu cũ chưa chọn thời hạn thì không có mục 11", "11." not in than)
+	# v888: mục 11 nay là Bảo hiểm xã hội khi phiếu chưa chọn thời hạn.
+	dung("phiếu cũ chưa chọn thời hạn thì không có dòng thời hạn", "Thời hạn hợp đồng" not in than)
 
 
 @ca("v824 email đủ hai câu Phòng Nhân sự từng hỏi: thử việc một dòng kèm tiền một giờ, thời hạn hợp đồng có ngày")
@@ -100,7 +103,7 @@ def _email():
 	dung("có thử việc: số tháng, ngày, tỷ lệ và tiền một giờ",
 		"10. Thử việc: 2 tháng từ 16/12/2026 tới 15/02/2027, hưởng 85% lương giờ (23.800 đ/giờ)" in than2)
 	dung("không xác định thời hạn, sau thử việc", "11. Thời hạn hợp đồng: Không xác định thời hạn, hợp đồng lao động sau thử việc từ 16/02/2027" in than2)
-	p3 = ob.chuan_phieu(_du(cach_tinh_luong="Theo tháng", luong_chinh_thuc=8000000, thang_thu_viec=1), {}, de_xuat=True)[1]
+	p3 = ob.chuan_phieu(_du(cach_tinh_luong="Theo tháng", luong_chinh_thuc=8000000, thang_thu_viec=1, gio_chuan_tuan=48, ngay_nghi="Nghỉ chủ nhật"), {}, de_xuat=True)[1]
 	dung("theo tháng ghi lương chính thức, không ghi tiền giờ", "hưởng 85% lương chính thức\n" in ob.van_ban(p3, {})[1] + "\n")
 	html = ob.thu_html(*ob.van_ban(p, {}))
 	dung("thư HTML có hai nhãn mới", "Thử việc" in html and "Thời hạn hợp đồng" in html)

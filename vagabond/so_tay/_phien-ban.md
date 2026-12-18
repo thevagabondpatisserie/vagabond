@@ -12,13 +12,119 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v885
+## v903
 - Xem Có gì mới và việc của bộ phận sau mỗi bản
 Mới: Sau mỗi lần deploy, nút tròn và bong bóng bản mới nhấp nháy tới khi bạn mở xem; lần đầu thấy cả đợt deploy. | Xem Có gì mới và việc của bộ phận sau mỗi bản
 Mới: Bảng Bản mới có thêm Các bản trước ngay dưới, bấm một dòng để đọc bản đó. | Xem Có gì mới và việc của bộ phận sau mỗi bản
 Mới: Đợt 16/12: Kế hoạch mua hàng cho bánh theo mùa, Quản lý đơn hàng đặt trước theo ngày nhận và điểm bán. | Kế hoạch mua hàng cho bánh theo mùa
 Mới: Đợt 16/12: Thiết bị và bảo trì, Lô chi MB khai tài khoản ngay trên lô, gỡ hoá đơn nối nhầm vào phiếu chi. | Thiết bị và bảo trì: vệ sinh, báo hỏng, sửa tủ đông, tủ mát, máy lạnh
 Mới: Đợt 16/12: Nhận tin việc qua Zalo riêng, ca phát sinh và nhật ký sửa giờ, Pháp ngữ hôm nay trên Chấm công. | Nhận tin việc qua Zalo riêng
+
+## v902
+- Xác nhận, huỷ đặt bàn khách gửi từ web
+
+## v901
+- Gói quyền tự xếp khi mời nhân viên theo bộ phận
+
+## v900
+- Giá khách sỉ: bảng giá của quán và giá hợp đồng
+- Nhận bảng giá sỉ tự động qua Zalo
+
+## v899
+- Nhập câu hỏi Pâtisserie University
+
+## v898
+- Máy gợi ý cấp cho thành phần
+- Kế toán lên mã và ghi sổ phiếu đề xuất
+
+## v897
+- Pâtisserie University: học 3 câu mỗi ca
+
+## v896
+- Góc tĩnh: lần chuỗi tịnh tâm, gõ mõ tịnh khẩu
+
+## v895
+- Hồ sơ từng lần Meta trừ tiền thẻ (thẻ Trừ thẻ)
+- Duyệt hồ sơ trừ tiền Meta
+
+## v894
+- Bảng giá sỉ: bảng cho quán mới và bảng của từng nhóm quán
+- Giá khách sỉ: bảng giá của quán và giá hợp đồng
+- Giá hợp đồng sỉ: Kế toán duyệt giá thấp hơn mức sàn
+- Nhận bảng giá sỉ tự động qua Zalo
+- Đơn sỉ web: duyệt khách sỉ và giao đơn
+
+## v893
+- Vagabond Atelier: tạo app so giá nhà cung cấp bằng một câu
+- Vagabond Atelier: mở lại, sửa, ghim và tắt app
+- Vagabond Atelier: số trên app lấy từ đâu, vì sao báo giá không xếp hạng
+
+## v892
+- Báo máy hỏng ngay trong Kiểm kê
+- Thêm máy bằng ảnh tem, lọc theo nhóm máy, các bước vệ sinh
+- Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
+- In tem QR 3 cỡ bằng máy in tem của bếp
+- Tài sản đang giữ trong hồ sơ nhân sự và khi nghỉ việc
+
+## v891
+- Không đổi thao tác: nền máy chủ của Vagabond Atelier (app cá nhân của Thu mua: đọc câu tiếng Việt, so giá nhà cung cấp, theo dõi giá, quyền, hạn mức, nhật ký, cảnh báo). Màn hình và mục sổ tay đi cùng bản v890.
+
+## v890
+- Lô chi MB: đính tệp zip UNC cả lô
+
+## v889
+- Chức danh, giờ làm, bảo hiểm và thực tập trên phiếu onboard
+
+## v888
+- Nhắc sinh nhật sắp tới qua Zalo
+
+## v887
+- Chụp trang sổ công thức thành phiếu
+
+## v886
+- Lô chi MB: đính tệp zip UNC cả lô
+
+## v884
+- Khai bảng giá mua
+- Một giá mua chung cho Bảng giá, Gom yêu cầu mua và Kế hoạch mua hàng
+- Việc mua hàng chỉ tới người làm Thu mua
+
+## v883
+- Điền nhanh phiếu điều chuyển
+- Nhận một chuyến hàng gồm nhiều phiếu nhập kho
+- Xuất điều chuyển hàng sang kho khác
+
+## v882
+- Nhận tin việc qua Zalo riêng
+- Xem ai đã nhận tin Zalo riêng
+
+## v881
+- Hao sơ chế của nguyên liệu trong kế hoạch mua hàng
+- Kế hoạch mua hàng cho bánh theo mùa
+
+## v880
+- Chụp trang sổ công thức thành phiếu
+- Đề xuất công thức bánh mới
+- Kế toán lên mã và ghi sổ phiếu đề xuất
+
+## v879
+- Thông báo dạng thẻ ảnh bánh trên trang đặt bánh
+
+## v878
+- Đối soát thẻ tín dụng: dòng Meta tự nối với bút toán Chi phí Meta
+
+## v877
+- Món nước pha tại quầy trừ nguyên liệu theo công thức
+- Xuất kho phục vụ bán hàng: chốt bao bì, nguyên liệu tại điểm bán
+
+## v876
+- Mạng Wifi đổi, ghim điểm làm lệch
+- Duyệt yêu cầu nhân sự
+
+## v875
+- Bạn đồng hành trên màn Chấm công
+- Tặng đậu tích phước cho đồng nghiệp
+- Góc tĩnh: lần chuỗi tịnh tâm, gõ mõ tịnh khẩu
 
 ## v874
 - Không đổi thao tác: máy gửi AI phần không đổi (luật, sổ tay trả lời khách, danh sách món) theo cách Anthropic đọc lại từ bộ nhớ đệm với giá thấp, để trợ lý trả lời khách, Gợi ý cho Sales và Điền từ chat tốn ít tiền hơn. Gợi ý cho Sales không đọc lại hội thoại khi khách chưa nhắn thêm. Chi phí AI tính đúng giá đọc, ghi bộ nhớ đệm.

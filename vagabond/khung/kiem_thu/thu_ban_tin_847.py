@@ -161,7 +161,7 @@ def _tin():
 	dung("nhóm không có việc ghi rõ", "[Marketing]\n- Không có việc." in tin)
 
 
-@ca("v885 bản tin: máy chưa đọc bản nào thì lấy cả đợt deploy chứa bản đang cài")
+@ca("v903 bản tin: máy chưa đọc bản nào thì lấy cả đợt deploy chứa bản đang cài")
 def _dot():
 	# Giờ lên giả: đợt 16/12 gồm v10, v11, v12 lên cùng lượt cập nhật; v9 lên đợt trước.
 	ngay = {9: "2026-12-15 22:29", 10: "2026-12-16 23:40", 11: "2026-12-16 23:41", 12: "2026-12-16 23:41"}

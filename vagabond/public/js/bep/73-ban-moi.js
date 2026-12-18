@@ -23,7 +23,7 @@
    với nút Đã đọc. Nội dung đọc từ mục `## vNNN` của so_tay/_phien-ban.md qua
    vagabond.phien_ban_app.ban_tin: một nguồn với sổ tay và tin phát hành.
 
-   v885 (anh Việt 17/12/2026, sau deploy đợt v859-v874 không thấy gì):
+   v903 (anh Việt 17/12/2026, sau deploy đợt v859-v874 không thấy gì):
    - Máy chưa đọc bản nào thì chỉ hỏi bản cuối (v874, bản sửa ngầm), thấy
      rỗng nên tính cả đợt là đã đọc, không báo gì. Nay hỏi cả đợt deploy
      chứa bản đang chạy (ban_tin dot=1).
@@ -202,7 +202,7 @@ function bmCss() {
     'html.ui-b .vh .ic.bmNut::before{background:linear-gradient(135deg,#2a2c6b,#3c7fa8);border-color:transparent;box-shadow:0 6px 16px rgba(42,44,107,.35)}' +
     '.vh .bmNut .uii{stroke:#fff}' +
     '.vh .bmNut>.bmCham,html.ui-b .vh .ic.bmNut>.bmCham{position:absolute;top:1px;right:1px;width:12px;height:12px;border-radius:50%;background:#e5484d;border:2px solid #fff;box-sizing:border-box}' +
-    /* v885: nhấp nháy dịu tới khi mở xem: vòng đỏ loang ra rồi tan, 1,8 giây
+    /* v903: nhấp nháy dịu tới khi mở xem: vòng đỏ loang ra rồi tan, 1,8 giây
        một nhịp; máy đặt giảm chuyển động thì vòng đỏ đứng yên. */
     '@keyframes bmVong{0%{box-shadow:0 0 0 0 rgba(229,72,77,.55)}70%{box-shadow:0 0 0 10px rgba(229,72,77,0)}100%{box-shadow:0 0 0 0 rgba(229,72,77,0)}}' +
     '@keyframes bmSang{0%,100%{box-shadow:0 14px 40px rgba(20,24,60,.22),0 0 0 2px rgba(229,72,77,.15)}50%{box-shadow:0 14px 40px rgba(20,24,60,.22),0 0 0 4px rgba(229,72,77,.45)}}' +

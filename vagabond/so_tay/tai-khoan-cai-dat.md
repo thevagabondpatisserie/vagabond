@@ -224,6 +224,31 @@ Gói chức vụ là cụm quyền chọn sẵn theo công việc: Bán hàng (S
 - Đổi gói tự gỡ ô Hồ sơ vai trò trên Desk của người đó. Đừng gắn lại Hồ sơ vai trò trên Desk: nó ghi đè gói chức vụ mỗi lần lưu, quyền mất mà không báo (đã xảy ra 05/09/2026).
 - Ai được cấp gói nào là việc giám đốc quyết.
 
+## Gói quyền tự xếp khi mời nhân viên theo bộ phận
+Từ khoá: nhân viên mới không thấy phân hệ, không thấy Giao hàng, không thấy Vận đơn, shipper mới, Sales mới, chưa xếp gói, gói theo bộ phận, tài khoản web
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người mời nhân viên, người quản lý người dùng | Mời nhân viên, Quản lý người dùng | [[Gửi lời mời]] [[Đổi gói chức vụ]] |
+
+Mời xong, máy tự xếp gói theo bộ phận, người mới mở app là thấy đúng phân hệ (shipper thấy Giao hàng).
+
+**Máy chọn gói thế nào**
+1. Theo gói phần đông người đang làm của bộ phận, nếu đó là Shipper, Quầy, Bếp, Marketing hay Sales. Hoà thì lấy gói ít quyền hơn.
+2. Bộ phận chưa ai có gói: theo tên (Giao hàng ra Shipper, Sales ra Sales, Cửa hàng ra Quầy, Bếp ra Bếp).
+3. Kho, Thu mua, Kế toán, gói quản lý KHÔNG tự xếp: câu báo nói "chưa có gói quyền mặc định", xếp tay.
+4. Người đã có gói thì máy không đụng.
+
+**Kiểm và đổi**
+1. Câu báo sau [[Gửi lời mời]] nói đã xếp gói nào.
+2. Sai gói: Quản lý người dùng, bấm tên, [[Đổi gói chức vụ]].
+3. Chip Chưa gán quyền: dòng ghi "chưa vào được phân hệ nào" là người cần xếp.
+
+**Lưu ý**
+- Nhân viên chưa có gói nay hiện ở Quản lý người dùng.
+- Huỷ lời mời thì gói máy xếp được gỡ theo.
+- Người mời trước bản này mà chưa có gói thì xếp tay một lần.
+
 ## Tắt tài khoản nhân viên nghỉ việc
 Từ khoá: tắt tài khoản, khoá tài khoản, vô hiệu hoá, disable user, nhân viên nghỉ, nghỉ việc, bật lại tài khoản, mở khoá tài khoản
 
@@ -424,7 +449,7 @@ Nối Zalo của mình với bot nhắc việc MỘT lần. Từ đó máy tự 
 
 **Các bước**
 1. Trang chủ, ô [[Cài đặt]], bấm [[Nhận tin việc qua Zalo]].
-2. Bấm [[Mở Zalo]] để mở chat với bot nhắc việc.
+2. Mở chat riêng với bot: bấm [[Mở Zalo]] nếu màn có nút này. Không có nút thì trong Zalo mở một nhóm nội bộ có bot, vào Quản lý thành viên, bấm vào bot (dòng ghi Tài khoản Bot), bấm nút nhắn tin.
 3. Gõ mã 4 số trên màn (Mã nối của bạn) vào chat, bấm Gửi. Mã dùng được 30 phút.
 4. Bot trả lời "Đã nối" và màn đổi sang Đã nối Zalo. Bấm [[Gửi thử cho tôi]] để thử.
 
@@ -450,7 +475,7 @@ Xem từng nhân viên đã nối Zalo riêng chưa, lần gửi gần nhất c�
 2. Lọc bằng chip Đã nối, Chưa nối, Zalo từ chối, chip bộ phận và chip ngày.
 3. Bấm [[Nhắc người chưa nối]]: máy gửi chuông app cho người có bộ phận mà chưa nối.
 
-Quản trị hệ thống dán đường mở chat với bot (dạng https://zalo.me/...) một lần ở ô cuối màn, bấm [[Lưu đường mở bot]]. Chưa dán thì nút Mở Zalo của nhân viên không mở được bot.
+Quản trị hệ thống dán đường mở chat với bot (dạng https://zalo.me/...) một lần ở ô cuối màn, bấm [[Lưu đường mở bot]]. Chưa dán thì màn của nhân viên không có nút Mở Zalo, chỉ hướng dẫn mở bot qua Quản lý thành viên của nhóm. Link dạng zalo.me/bot.xxx (theo tên bot) KHÔNG mở được chat, đừng dán link này.
 
 ## Chọn tin Zalo cho từng nhóm nhận tin
 Từ khoá: nhóm Zalo, nhóm nhận tin, chọn tin nhận, tìm tin Zalo, tin Zalo nội bộ, 34 loại tin, giờ im, mã nhóm, thêm nhóm Zalo, không nhận được tin Zalo

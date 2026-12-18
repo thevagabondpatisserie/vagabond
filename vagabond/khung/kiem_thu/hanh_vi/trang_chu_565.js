@@ -848,7 +848,7 @@ function go(m, chu) {
     m.g.vgbGomNhom();
     m.g.scrNhom(m.g.vgbNhomTheoKhoa('KK'));
     bang('khong co nhan nhom', m.khung.el.querySelectorAll('.sec').length, 0);
-    bang('du bon o (v838 them o Thiet bi va bao tri)', m.khung.el.querySelectorAll('[data-go]').length, 4);
+    bang('du nam o (v838 them o Thiet bi va bao tri, v889 them o Bao may hong)', m.khung.el.querySelectorAll('[data-go]').length, 5);
   });
 
   await ca('khoa danh may sai trong bang nhom KHONG lot vao man khac', async function () {

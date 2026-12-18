@@ -4429,7 +4429,8 @@ async function lcGoi(phuong, ts, cauXong) {
     } else if (r && r.nap) {
       var n = r.nap, dongs = [];
       if (n.co_bang) dongs.push(n.thanh_cong + '/' + n.so_dong + ' lệnh MB báo thành công, đã trừ tiền.');
-      dongs.push('Đính mới ' + n.unc_moi + ' tờ UNC vào hồ sơ.');
+      if (n.chua_ref) dongs.push('Đã lưu tệp zip (' + n.so_to + ' tờ UNC). Lô chưa có bảng kết quả MB nên máy chưa đính tờ nào vào hồ sơ: bấm "Tải kết quả từ MB" chọn bảng kết quả lô (PDF), máy đính từ zip này.');
+      else dongs.push('Đính mới ' + n.unc_moi + ' tờ UNC vào hồ sơ.');
       (n.loi || []).concat(n.unc_bo || []).slice(0, 10).forEach(function (x) { dongs.push('✕ ' + x); });
       if (n.khong_doc) dongs.push(n.khong_doc + ' tệp không đọc được, máy bỏ qua.');
       baoTin(dongs.join('\n'), cauXong || 'Đã đọc kết quả MB');
@@ -4506,7 +4507,7 @@ function lcVeLo(lo) {
       '<div style="font-size:13px;color:#0f766e;font-weight:800">UNC CẢ LÔ · LƯU NỘI BỘ</div>' +
       (ul.ten ? '<a href="' + h(ul.url) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:10px;margin-top:8px;min-height:44px;color:inherit;text-decoration:none">' +
         '<span style="font-size:24px">📄</span><span style="font-size:14px;line-height:1.45"><b>' + h(ul.ten) + '</b><br><span style="color:#4b5563">Đính ' + h(String(ul.luc).slice(11, 16)) + ' · bấm để mở</span></span></a>'
-        : '<div style="font-size:13.5px;color:#4b5563;margin-top:6px">Chưa đính. Tải bảng kê UNC cả lô từ MB Biz rồi đính ở đây.</div>') +
+        : '<div style="font-size:13.5px;color:#4b5563;margin-top:6px;line-height:1.5">Chưa đính. Tải tệp zip UNC của lô từ BIZ MBBank rồi đính ở đây (không cần giải nén); máy đính luôn từng tờ vào hồ sơ.</div>') +
       '<div style="font-size:13px;color:#92400e;margin-top:6px">Không gửi tệp này cho nhà cung cấp.</div>' +
       (Q.fin ? '<button class="btn gh" id="lcUncLo" style="min-height:44px;margin:8px 0 0">' + (ul.ten ? 'Đính lại UNC cả lô' : 'Đính UNC cả lô') + '</button>' : '') + '</div>';
   }
@@ -4544,12 +4545,26 @@ function lcVeLo(lo) {
   g('lcKiem', function () { lcGoi('kiem_lai', { ma: lo.ma }, 'Đã kiểm lại'); });
   g('lcBgd', function () { go(function () { scrLoChiBgd(lo.ma); }); });
   g('lcUncLo', async function () {
-    var fu = await huChonTep();
+    var fu = await lcChonTepUncLo();
     if (!fu) return;
-    if (fu.size > 12 * 1024 * 1024) return baoTin('Tệp nặng quá 12 MB nên máy không nhận. Vui lòng xuất lại bản PDF nhỏ hơn.', 'Tệp quá nặng');
+    var loiTep = lcKiemTepUncLo(fu.name, fu.size);
+    if (loiTep) return baoTin(loiTep, 'Tệp quá nặng');
     busy(true);
     var tu;
-    try { tu = await huUpTep(fu); } catch (e) { busy(false); return baoTin('Không tải tệp lên được: ' + ((e && e.message) || '')); }
+    try {
+      /* v889: máy chủ chặn tệp tải lên quá trần Cài đặt hệ thống (mã 413, zip 12 MB
+         của anh Việt 17/12/2026). Zip thì giải nén ngay trên máy, gửi từng tờ PDF;
+         máy chủ gộp lại thành UNC cả lô. */
+      if (/\.zip$/i.test(String(fu.name || '').trim())) {
+        var to = await lcGiaiZip(fu);
+        if (!to.length) { busy(false); return baoTin('Tệp zip không có tờ PDF nào. Chọn đúng tệp zip UNC tải từ BIZ MBBank.', 'Tệp zip trống'); }
+        tu = [];
+        for (var i = 0; i < to.length; i++) tu.push(await lcUpTho(to[i]));
+        busy(false);
+        return lcGoi('dinh_unc_lo', { ma: lo.ma, tep: JSON.stringify(tu), zip_ten: fu.name }, 'Đã đính UNC cả lô');
+      }
+      tu = await huUpTep(fu);
+    } catch (e) { busy(false); return baoTin('Không tải tệp lên được: ' + ((e && e.message) || '')); }
     busy(false);
     lcGoi('dinh_unc_lo', { ma: lo.ma, tep: JSON.stringify([tu]) }, 'Đã đính UNC cả lô');
   });
@@ -4560,8 +4575,16 @@ function lcVeLo(lo) {
     var nang = ds.filter(function (f) { return f.size > 30 * 1024 * 1024; })[0];
     if (nang) return baoTin('Tệp ' + nang.name + ' nặng quá 30 MB nên máy không nhận. Tải từng phần từ MB.', 'Tệp quá nặng');
     busy(true);
-    var tu = [];
-    try { for (var i = 0; i < ds.length; i++) tu.push(await huUpTep(ds[i])); } catch (e) { busy(false); return baoTin('Không tải tệp lên được: ' + ((e && e.message) || '')); }
+    var tu = [], dem = { tong: 0 };
+    try {
+      for (var i = 0; i < ds.length; i++) {
+        /* v889: zip UNC giải nén trên máy, gửi từng tờ (tránh trần tải lên mã 413). */
+        if (/\.zip$/i.test(String(ds[i].name || '').trim())) {
+          var to = await lcGiaiZip(ds[i], dem);
+          for (var j = 0; j < to.length; j++) tu.push(await lcUpTho(to[j]));
+        } else tu.push(await huUpTep(ds[i]));
+      }
+    } catch (e) { busy(false); return baoTin('Không tải tệp lên được: ' + ((e && e.message) || '')); }
     busy(false);
     lcGoi('nap_ket_qua_mb', { ma: lo.ma, tep: JSON.stringify(tu) }, 'Đã đọc kết quả MB');
   });
@@ -4598,6 +4621,119 @@ function lcTheMb(mb, Q) {
       /* Codex #815: danh sách việc cần xem dài thì bấm mới mở, đặt dưới nút (quy tắc 17). */
       (mb && mb.loi.length > 2 ? '<details data-lcmbdu="1" style="margin-top:8px"><summary style="min-height:44px;display:flex;align-items:center;font-size:13.5px;font-weight:700;color:#1d4ed8;cursor:pointer">Xem đủ ' + mb.loi.length + ' việc cần xem</summary>' +
         '<div style="font-size:13px;color:#b3261e;line-height:1.55">' + mb.loi.map(h).join('<br>') + '</div></details>' : '') + '</div>';
+}
+
+/* v886 (anh Việt 17/12/2026): BIZ MBBank tải UNC cả lô thành một tệp zip, thường
+   quá 12 MB. Ô UNC cả lô nhận zip tới 30 MB (máy chủ đọc từng tờ, đính vào từng
+   hồ sơ); PDF, ảnh vẫn 12 MB như UNC từng hồ sơ. Cùng số với lo_chi.kiem_zip_unc_lo. */
+var LC_ZIP_UNC_LO_MB = 30;
+function lcKiemTepUncLo(ten, size) {
+  if (/\.zip$/i.test(String(ten || '').trim())) {
+    return size > LC_ZIP_UNC_LO_MB * 1024 * 1024 ? 'Tệp zip nặng quá ' + LC_ZIP_UNC_LO_MB + ' MB nên máy không nhận. Tải UNC của lô thành nhiều phần từ BIZ MBBank.' : '';
+  }
+  return size > 12 * 1024 * 1024 ? 'Tệp nặng quá 12 MB nên máy không nhận. Chọn tệp zip UNC tải từ BIZ MBBank (nhận tới ' + LC_ZIP_UNC_LO_MB + ' MB) hoặc xuất lại bản PDF nhỏ hơn.' : '';
+}
+/* v889: giải nén tệp zip ngay trên máy (đọc mục lục cuối tệp zip, nén deflate thì
+   giải bằng DecompressionStream). Trả mảng File PDF, bỏ thư mục và tệp khác PDF.
+   Không chạy mã trong tệp, chỉ đọc byte. */
+var LC_ZIP_TOI_DA_TO = 200;
+/* Cùng giới hạn với máy chủ (lo_chi.PDF_TOI_DA_BYTE, ZIP_TOI_DA_BYTE): mỗi tờ
+   tới 8 MB, các tờ giải nén cộng lại (qua mọi zip của một lượt) tới 80 MB.
+   Kiểm theo kích thước khai trong mục lục TRƯỚC khi giải, và dừng luồng giải
+   ngay khi dữ liệu thật vượt số khai (Codex #847: zip nhỏ bung ra rất lớn). */
+var LC_PDF_TOI_DA_MB = 8;
+var LC_ZIP_GIAI_TOI_DA_MB = 80;
+async function lcGiaiDeflate(du, toiDa, ngan) {
+  var doc = new Blob([du]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(), phan = [], co = 0;
+  for (;;) {
+    var x = await doc.read();
+    if (x.done) break;
+    co += x.value.length;
+    if (co > toiDa) { try { await doc.cancel(); } catch (e) { } throw new Error('tờ ' + ngan + ' trong zip bị hỏng. Tải lại tệp zip từ MB.'); }
+    phan.push(x.value);
+  }
+  var b = new Uint8Array(co), o = 0;
+  for (var i = 0; i < phan.length; i++) { b.set(phan[i], o); o += phan[i].length; }
+  return b;
+}
+var LC_CRC = null;
+function lcCrc32(b) {
+  if (!LC_CRC) {
+    LC_CRC = [];
+    for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; LC_CRC[n] = c >>> 0; }
+  }
+  var x = 0xFFFFFFFF;
+  for (var i = 0; i < b.length; i++) x = LC_CRC[(x ^ b[i]) & 0xFF] ^ (x >>> 8);
+  return (x ^ 0xFFFFFFFF) >>> 0;
+}
+async function lcGiaiZip(f, dem) {
+  dem = dem || { tong: 0 };
+  var buf = new Uint8Array(await f.arrayBuffer()), dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  var cuoi = -1;
+  for (var i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { cuoi = i; break; }
+  }
+  if (cuoi < 0) throw new Error('tệp ' + f.name + ' không phải tệp zip hay đã hỏng.');
+  var n = dv.getUint16(cuoi + 10, true), p = dv.getUint32(cuoi + 16, true), ra = [], td = new TextDecoder(), soTep = 0;
+  for (var k = 0; k < n; k++) {
+    if (p + 46 > buf.length || dv.getUint32(p, true) !== 0x02014b50) throw new Error('tệp zip hỏng, tải lại từ MB.');
+    var cach = dv.getUint16(p + 10, true), co = dv.getUint16(p + 8, true), nen = dv.getUint32(p + 20, true);
+    var crc = dv.getUint32(p + 16, true), goc = dv.getUint32(p + 24, true);
+    var lt = dv.getUint16(p + 28, true), lx = dv.getUint16(p + 30, true), lg = dv.getUint16(p + 32, true), dau = dv.getUint32(p + 42, true);
+    var ten = td.decode(buf.subarray(p + 46, p + 46 + lt)).replace(/\\/g, '/');
+    p += 46 + lt + lx + lg;
+    /* Như máy chủ (_pdf_trong bỏ i.is_dir() trước khi đếm): mục thư mục không tính
+       vào trần số tệp (Codex #847). */
+    if (/\/$/.test(ten)) continue;
+    if (++soTep > LC_ZIP_TOI_DA_TO) throw new Error('tệp zip có hơn ' + LC_ZIP_TOI_DA_TO + ' tệp. Tải từng phần từ MB.');
+    var ngan = ten.split('/').pop();
+    if (!ngan || !/\.pdf$/i.test(ngan)) continue;
+    if (co & 1) throw new Error('tệp zip có mật khẩu, máy chưa mở được.');
+    if (goc > LC_PDF_TOI_DA_MB * 1024 * 1024) throw new Error('tờ ' + ngan + ' trong zip nặng quá ' + LC_PDF_TOI_DA_MB + ' MB. Tải lại tệp zip từ MB.');
+    if (dem.tong + goc > LC_ZIP_GIAI_TOI_DA_MB * 1024 * 1024) throw new Error('các tờ trong zip giải nén ra quá ' + LC_ZIP_GIAI_TOI_DA_MB + ' MB. Tải UNC của lô thành nhiều phần từ BIZ MBBank.');
+    if (dau + 30 > buf.length || dv.getUint32(dau, true) !== 0x04034b50) throw new Error('tệp zip hỏng, tải lại từ MB.');
+    var tu = dau + 30 + dv.getUint16(dau + 26, true) + dv.getUint16(dau + 28, true), du = buf.subarray(tu, tu + nen), b;
+    if (cach === 0) b = du;
+    else if (cach === 8) {
+      if (typeof DecompressionStream === 'undefined') throw new Error('trình duyệt này chưa giải nén được zip. Cập nhật trình duyệt rồi thử lại.');
+      b = await lcGiaiDeflate(du, goc, ngan);
+    } else throw new Error('tệp zip nén theo kiểu máy chưa đọc được.');
+    /* Codex #847: tờ hỏng mà vẫn giải được thì phải chặn ở đây, máy chủ gộp lại
+       zip mới nên không còn thấy lỗi gốc. Đối chiếu kích thước và CRC mục lục. */
+    if (b.length !== goc || lcCrc32(b) !== crc) throw new Error('tờ ' + ngan + ' trong zip bị hỏng. Tải lại tệp zip từ MB.');
+    dem.tong += b.length;
+    ra.push(new File([b], ngan, { type: 'application/pdf' }));
+  }
+  return ra;
+}
+/* v889: tải nguyên một tờ lên (không nén lại PDF như huUpTep: giữ đúng tờ MB). */
+async function lcUpTho(f) {
+  function ban() {
+    var fd = new FormData();
+    fd.append('file', f, f.name);
+    fd.append('is_private', '1');
+    fd.append('folder', 'Home');
+    return fetch('/api/method/upload_file', {
+      method: 'POST', credentials: 'same-origin', cache: 'no-store',
+      headers: { 'X-Frappe-CSRF-Token': csrfTok() }, body: fd
+    });
+  }
+  var r = await ban();
+  if (r.status === 400 || r.status === 403) { if (await refreshCsrf()) r = await ban(); }
+  if (r.status === 413) throw new Error('tờ ' + f.name + ' nặng quá mức máy chủ nhận.');
+  var j = {};
+  try { j = await r.json(); } catch (e) { }
+  if (!r.ok || !j.message || !j.message.file_url) throw new Error('máy chủ không nhận tờ ' + f.name + ' (mã ' + r.status + ')');
+  return { ma: j.message.name, ten: j.message.file_name || f.name, url: j.message.file_url };
+}
+function lcChonTepUncLo() {
+  return new Promise(function (res) {
+    var inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'application/zip,.zip,application/pdf,.pdf,image/*';
+    inp.onchange = function () { res(inp.files && inp.files[0] ? inp.files[0] : null); };
+    inp.click();
+  });
 }
 
 /* v861: chọn nhiều tệp kết quả MB (PDF, zip UNC). Trả mảng File. */

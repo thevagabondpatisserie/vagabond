@@ -17,6 +17,9 @@
   "col_cd_2",
   "trang_thanh_toan",
   "zns_template_thanh_toan",
+  "zns_template_bang_gia_si",
+  "bang_gia_si_tu_gui",
+  "bang_gia_si_so_thu",
   "pancake_qr_provider",
   "pancake_qr_account_id",
   "sec_onepay",
@@ -354,6 +357,26 @@
    "fieldname": "zns_template_thanh_toan",
    "fieldtype": "Data",
    "label": "Mã mẫu ZNS cho tin yêu cầu thanh toán"
+  },
+  {
+   "description": "Quán bấm Nhận bảng giá trên trang Bánh sỉ thì nhận tin Zalo mẫu này ngay, kèm link xem bảng giá sỉ cho quán mới. Mẫu cần hai tham số ten_quan và link. Trống thì chưa gửi, Sales gửi tay như cũ.",
+   "fieldname": "zns_template_bang_gia_si",
+   "fieldtype": "Data",
+   "label": "Mã mẫu ZNS gửi bảng giá sỉ cho quán mới"
+  },
+  {
+   "default": "Tắt",
+   "description": "Tắt: quán bấm Nhận bảng giá thì Sales gửi tay như cũ. Chỉ gửi số thử: chỉ gửi Zalo cho các số ở ô Số Zalo thử, để thử trước. Bật: gửi mọi quán. Bật khi giám đốc đã duyệt bảng giá và gửi thử thành công.",
+   "fieldname": "bang_gia_si_tu_gui",
+   "fieldtype": "Select",
+   "label": "Tự gửi bảng giá sỉ qua Zalo",
+   "options": "Tắt\nChỉ gửi số thử\nBật"
+  },
+  {
+   "description": "Các số Zalo nhận bảng giá khi chọn Chỉ gửi số thử, cách nhau bằng dấu phẩy.",
+   "fieldname": "bang_gia_si_so_thu",
+   "fieldtype": "Small Text",
+   "label": "Số Zalo thử bảng giá sỉ"
   },
   {
    "default": "mbbank",
@@ -1852,7 +1875,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-15 20:00:00.000000",
+ "modified": "2026-12-18 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Settings",

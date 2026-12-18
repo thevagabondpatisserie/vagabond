@@ -1265,3 +1265,28 @@ html body .tv-hai-nut-ma{display:grid;grid-template-columns:1fr 1fr;gap:10px;mar
 html body .tv-hai-nut-ma .tv-nut{margin-top:0;min-height:48px;padding:6px 10px;line-height:1.25;letter-spacing:.04em;font-size:13px;white-space:normal;text-align:center}
 /* Sheet gọi món tại bàn: nút có mũi tên tròn bên phải nên xếp hai nút chồng nhau. */
 .gb-hai-nut-ma{display:grid;grid-template-columns:1fr;gap:10px}
+
+/* ---------- khối Thông báo kiểu thẻ ảnh (anh Việt chọn A, 16/12/2026) ---------- */
+.web-thong-the{max-width:1200px;margin:0 auto;width:calc(100% - 32px);padding:18px 0 20px;color:var(--paper,#fff)}
+.vgb-xem-thu .web-thong-the{cursor:pointer}
+.tbt-the{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr;align-items:center;gap:14px;padding:12px;border:1px solid rgba(219,126,42,.55);border-radius:20px;background:linear-gradient(135deg,#140b04 0%,#000 60%)}
+.tbt-the.co-anh{grid-template-columns:128px 1fr}
+.tbt-anh{display:block;width:128px;height:128px;object-fit:cover;border-radius:14px}
+.tbt-chu{min-width:0;padding:2px 6px}
+.tbt-nhan{margin:0;font:600 13px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--amber,#DB7E2A)}
+.tbt-tieu-de{margin:6px 0 4px;font:400 31px/1.02 'Vagabond Sans',var(--sans);text-transform:uppercase;color:var(--cyan,#4FDBF2);letter-spacing:.01em}
+.tbt-doan{margin:0;font:15px/1.35 var(--qualy);color:var(--paper,#fff);opacity:.92}
+.tbt-nut{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;margin-top:14px;padding:0 22px;border-radius:99px;background:var(--cyan,#4FDBF2);color:#061214;font:700 14px var(--sans);letter-spacing:.16em;text-transform:uppercase;text-decoration:none}
+.tbt-nut svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2}
+a.tbt-nut:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.tbt-nut::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:tbt-luot 6s ease-in-out infinite}
+@keyframes tbt-luot{0%,70%{left:-60%}88%,100%{left:130%}}
+.tbt-sao{position:absolute;width:10px;height:10px;pointer-events:none;animation:tbt-lap 3.2s ease-in-out infinite}
+.tbt-sao::before,.tbt-sao::after{content:"";position:absolute;left:50%;top:0;width:1.5px;height:100%;background:var(--cyan-bright,#8EEAF8);transform:translateX(-50%)}
+.tbt-sao::after{transform:translateX(-50%) rotate(90deg)}
+.tbt-sao-1{right:16px;top:14px}.tbt-sao-2{left:20px;bottom:16px;animation-delay:1.4s}
+.tbt-the:not(.co-anh) .tbt-sao-2{display:none}
+@keyframes tbt-lap{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.tbt-nut::after,.tbt-sao{animation:none!important}.tbt-nut::after{display:none}.tbt-sao{opacity:.5}}
+@media (max-width:360px){.tbt-the.co-anh{grid-template-columns:104px 1fr}.tbt-anh{width:104px;height:104px}.tbt-tieu-de{font-size:26px}}
+@media (min-width:900px){.tbt-the.co-anh{grid-template-columns:168px 1fr}.tbt-anh{width:168px;height:168px}.tbt-tieu-de{font-size:40px}.tbt-nut{max-width:360px;margin-inline:auto}}

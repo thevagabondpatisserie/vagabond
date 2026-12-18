@@ -1254,6 +1254,8 @@ website_route_rules = list(website_route_rules) + [
 	{"from_route": "/banh-si", "to_route": "web_moi/banh-si"},
 ]
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.banh_si.quet")
+# v890 giá sỉ ba tầng (gia_si.py): 08:00 nhắc Sales giá hợp đồng sắp hết hạn trong 15 ngày.
+scheduler_events.setdefault("cron", {}).setdefault("0 8 * * *", []).append("vagabond.gia_si.nhac_het_han")
 # v747 đơn chat lên thẳng ERP: khớp tiền chuyển khoản mang mã CHT (bộ máy chung ung_truoc_don.khop).
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.don_chat_erp.quet")
 # v633: giao dịch thẻ OnePay chưa có kết quả sau 15 phút thì hỏi lại OnePay (QueryDR).
@@ -1379,6 +1381,8 @@ scheduler_events.setdefault("cron", {}).setdefault("40 6 * * *", []).append("vag
 scheduler_events.setdefault("cron", {}).setdefault("20 3 * * *", []).append("vagabond.cham_cong.xoa_anh_cu")
 # v712: nhắc quên chấm công qua nhóm Zalo (mặc định tắt, bật ở Cài đặt chấm công).
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.cham_cong.nhac_quen_cham")
+# v876: soát điểm làm (mạng đổi, ghim lệch) mỗi sáng 08:15 giờ site.
+scheduler_events.setdefault("cron", {}).setdefault("15 8 * * *", []).append("vagabond.cham_cong.bao_soat_diem")
 # v752: Công việc của ca (cong_viec.py): dựng việc hôm qua, hôm nay; xoá video quá hạn giữ; nhắc trước hạn.
 scheduler_events.setdefault("cron", {}).setdefault("40 3 * * *", []).extend(["vagabond.cong_viec.dung_hang_ngay", "vagabond.cong_viec.xoa_video_cu"])
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.cong_viec.nhac_truoc_han")
@@ -1418,3 +1422,18 @@ scheduler_events.setdefault("daily", []).append("vagabond.tro_ly_hoc.gom_cau_sua
 scheduler_events.setdefault("cron", {}).setdefault("27 * * * *", []).append("vagabond.grab_lai.quet")
 # #793 Sức khoẻ hệ thống (Hôm nay của giám đốc): máy kiểm nền mỗi 15 phút, lệch phút 7 để không chồng các lịch */15.
 scheduler_events.setdefault("cron", {}).setdefault("7,22,37,52 * * * *", []).append("vagabond.suc_khoe.quet")
+# #825 Vagabond Atelier: app cá nhân bật cảnh báo, mỗi giờ phút 41 kiểm và báo riêng chủ app (chỉ đọc).
+scheduler_events.setdefault("cron", {}).setdefault("41 * * * *", []).append("vagabond.atelier.chay_canh_bao")
+
+# v889 Vagabond Atelier (#825, Codex #848): app và nhật ký chỉ chủ app đọc được, kể cả qua Desk, /api/resource.
+permission_query_conditions = {
+	"Vagabond Atelier App": "vagabond.atelier.dieu_kien_doc_app",
+	"Vagabond Atelier Nhat Ky": "vagabond.atelier.dieu_kien_doc_nk",
+}
+has_permission = {
+	"Vagabond Atelier App": "vagabond.atelier.co_quyen_doc_app",
+	"Vagabond Atelier Nhat Ky": "vagabond.atelier.co_quyen_doc_nk",
+}
+
+# v890: từng lần Meta trừ tiền thẻ (nhật ký tài khoản quảng cáo) thành dòng chờ Marketing lập hồ sơ.
+scheduler_events.setdefault("hourly", []).append("vagabond.meta_tru_the.dong_bo_tu_dong")

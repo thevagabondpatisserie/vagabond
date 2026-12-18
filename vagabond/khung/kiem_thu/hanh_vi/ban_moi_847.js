@@ -128,7 +128,7 @@ function thuTu(vh) { return vh.children.map(function (x) { return x.getAttribute
   k.banMoiXuLy(848); await choLau();
   kq.deSau = [!!k.document.getElementById('vgbBmBang'), k.ls.vgb_bm_da_xem || '', !!k.document.getElementById('vgbBmBb'), !!k.document.getElementById('vgbBanMoiNut')];
 
-  // v885: tải xong (máy chưa đọc bản nào): hỏi cả đợt deploy, không tự mở
+  // v903: tải xong (máy chưa đọc bản nào): hỏi cả đợt deploy, không tự mở
   // bảng; nút tròn và bong bóng nhấp nháy tới khi mở xem.
   var t = moi({ appver: '848', S: { stack: [], draft: null, user: 'nv@vd.vn', me: { bo_phan: '' } }, trangChu: 1 });
   kq.sauTai1 = await t.bmSauTai();

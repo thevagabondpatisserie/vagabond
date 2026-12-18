@@ -307,9 +307,9 @@ Chuyển hàng từ kho này sang kho khác. Phiếu ghi sổ ngay.
 
 **Các bước**
 1. Mở Xuất điều chuyển, bấm nút +.
-2. Chuyển theo phiếu yêu cầu thì chọn ở ô "Theo phiếu yêu cầu điều chuyển", máy tự điền. Phiếu bếp xin nguyên liệu (máy gửi khi bếp thiếu lúc hoàn tất lệnh) cũng hiện ở đây. Giao thực tế bao nhiêu thì sửa số bấy nhiêu: giao nguyên chai, nguyên bao nhiều hơn số xin vẫn ghi được, phần dư vẫn vào kho bếp.
-3. Chọn Kho xuất và Kho nhận.
-4. Bấm [[+ Thêm hàng]], chọn món (chỉ hiện mã còn tồn ở kho xuất), sửa số lượng.
+2. Chạm ô Kho xuất và ô Kho nhận để chọn kho (máy nhớ lựa chọn lần trước).
+3. Dùng khối Điền nhanh nếu có (xem mục "Điền nhanh phiếu điều chuyển"), hoặc chạm chip một phiếu ở "Yêu cầu điều chuyển chờ giao".
+4. Bấm [[+ Thêm hàng]] cho món ngoài phần điền sẵn, chọn món (chỉ hiện mã còn tồn ở kho xuất), sửa số lượng.
 5. Ghi chú nếu cần, bấm [[Ghi sổ phiếu chuyển]].
 
 **Vì sao bị chặn**
@@ -454,6 +454,7 @@ Màn này là bảng đếm: bạn gõ số CÒN LẠI của từng mã, máy t�
 **Lưu ý**
 - Bấm là tồn trừ ngay, không chờ kế toán.
 - Bánh và đồ uống thành phẩm không có trong bảng vì đã trừ kho theo hoá đơn bán. Khai ở đây là trừ hai lần.
+- Nguyên liệu món nước đã trừ theo công thức (từ ngày bật trong Cài đặt) thì không khai ở đây.
 - Dòng số còn lại lớn hơn tồn bị tô đỏ, sửa trước khi lưu.
 
 ## Xuất trả hàng cho nhà cung cấp
@@ -752,6 +753,31 @@ Hoá đơn bán lúc kho điểm bán chưa có hàng vẫn ghi sổ doanh thu. 
 - Chip trạng thái: Chưa trừ kho, Đã trừ một phần, Đã trừ bù, Phiếu bù bị gỡ tay. Chip tồn: Kho đủ để trừ bù, Kho đủ một phần, Kho chưa có hàng.
 - Trang đặt bánh web không trừ thêm lần nữa vì đã giữ hàng lúc lưu hoá đơn.
 
+## Món nước pha tại quầy trừ nguyên liệu theo công thức
+Từ khoá: món nước, đồ uống, pha chế, trừ nguyên liệu theo công thức, công thức món, BOM, không theo dõi tồn kho, NU, cheesefoam, bán thành phẩm pha tại quầy, trừ thẳng nguyên liệu
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Desk: Vagabond Settings, công thức (BOM) của món | [[Lưu]] |
+
+Món không theo dõi tồn kho mà có công thức thì bấm Bill bán là máy trừ thẳng nguyên liệu theo công thức, không cần lệnh sản xuất.
+
+**Các bước (kế toán làm một lần)**
+1. Mở công thức mặc định của món, ô Kho nguồn mặc định chọn kho điểm bán pha món (ví dụ Kho D1), bấm [[Lưu]].
+2. Mở Vagabond Settings, mục Hạch toán kho, ô Trừ nguyên liệu theo công thức từ ngày, chọn ngày bắt đầu.
+3. Từ ngày đó, ngừng phiếu xuất gộp nguyên liệu pha chế cuối tháng của điểm bán đó.
+
+**Hạch toán**
+| Nợ | Có | Khi nào |
+|---|---|---|
+| 632 Giá vốn hàng bán | Tài khoản kho điểm bán | Khi hoá đơn ghi sổ (máy lập phiếu PXD gắn hoá đơn) |
+
+**Lưu ý**
+- Bán thành phẩm pha tại quầy (tắt theo dõi tồn, có công thức) được bung tiếp ra nguyên liệu.
+- Bán thành phẩm nhận từ Lab (có theo dõi tồn) thì trừ bán thành phẩm.
+- Nước lọc không theo dõi tồn nên không trừ.
+- Thiếu nguyên liệu vẫn bán; hoá đơn hiện ở Hoá đơn chưa trừ kho và tự trừ bù khi hàng về.
+
 ## Lô hàng và hạn sử dụng khi nhập, xuất kho
 Từ khoá: lô, lô hàng, batch, mẻ, quản lý theo mẻ, hạn sử dụng, HSD, hết hạn, cận hạn, FEFO, gói số seri và lô, lô quá hạn, hạn dùng tối thiểu
 
@@ -842,6 +868,60 @@ Tiệm không cho tồn âm, nên mọi phiếu kho đều kiểm tồn trước
 | Phiếu chưa có dòng hàng nào có số lượng lớn hơn 0 | Gõ số lượng cho ít nhất một dòng |
 | ... chưa đủ hàng để chuyển: ... | Xem mục "Nhận hàng điều chuyển không được vì kho xuất chưa đủ hàng" |
 
+## Điền nhanh phiếu điều chuyển
+Từ khoá: điền nhanh, điền theo yêu cầu, yêu cầu sản xuất cửa hàng, món hay chuyển, chuyển bánh ra cửa hàng, bếp giao cửa hàng, 307 chuyển bếp, tự điền phiếu chuyển
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp, Kho | Xuất điều chuyển (/xuat-dieu-chuyen), nút + | [[Điền theo yêu cầu của cửa hàng]] |
+
+Chọn kho xong, máy điền sẵn món cần chuyển thay cho việc tìm và gõ từng món.
+
+**Các bước**
+1. Mở Xuất điều chuyển, bấm nút +, chọn Kho xuất và Kho nhận.
+2. Bếp giao cửa hàng: chọn chip ngày, bấm [[Điền theo yêu cầu của cửa hàng]]. Máy cộng phần chưa giao của các Phiếu yêu cầu sản xuất, theo món.
+3. Kho 307 chuyển bếp: bấm nút Thêm ... món hay chuyển. Máy thêm món đã chuyển từ hai lần giữa hai kho trong 30 ngày, số để 0.
+4. Sửa số theo hàng thực giao. Món để 0 tự bỏ khi ghi sổ.
+5. Bấm [[Ghi sổ phiếu chuyển]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Không thấy nút Điền theo yêu cầu của cửa hàng | Cửa hàng chưa lập Phiếu yêu cầu sản xuất cho kho nhận này vào ngày đã chọn, hoặc các phiếu đã giao đủ |
+| Các món cửa hàng xin chưa có tồn ở kho xuất | Hoàn tất lệnh sản xuất trước, hoặc chọn đúng kho thành phẩm |
+| Có món vượt tồn | Sửa số lượng bằng tồn hiện có |
+
+**Lưu ý**
+- Phiếu chuyển nối với các phiếu yêu cầu: ghi sổ xong phần đã giao tự trừ. Bấm [[Bỏ nối]] nếu không muốn nối.
+- Nút chỉ hiện khi đã có dữ liệu: cửa hàng lập Phiếu yêu cầu sản xuất ở màn Đặt hàng, và món phải từng chuyển từ hai lần trong 30 ngày.
+
+## Nhận một chuyến hàng gồm nhiều phiếu nhập kho
+Từ khoá: nhận gộp, nhiều phiếu, một chuyến, theo nhà cung cấp, gom phiếu, xác nhận một lần, phiếu nháp quá hạn, quá hạn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thủ kho | Nhập kho (/nhap-kho), thẻ Chờ nhận | [[Xác nhận nhập kho]] |
+
+Nhà cung cấp giao một chuyến cho nhiều đơn mua thì đếm và xác nhận một lần cho tất cả phiếu.
+
+**Các bước**
+1. Mở Nhập kho, thẻ [[Chờ nhận]], chip [[Theo nhà cung cấp]] (mặc định). Mỗi dòng là một nhà cung cấp, ghi số phiếu và số món.
+2. Chạm dòng nhà cung cấp. Màn đếm hiện các phiếu nối nhau, mỗi phiếu có đầu mục và nút [[Có trong chuyến]].
+3. Phiếu không giao lần này thì bấm nút đó thành [[Không về lần này]].
+4. Đếm, sửa số, đánh dấu Đã đếm như nhận một phiếu. Món không về thì để 0.
+5. Bấm [[Xác nhận nhập kho]] một lần. Máy ghi từng phiếu có số; phiếu nào lỗi thì chưa phiếu nào được nhập.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Chưa nhập kho phiếu nào trong chuyến này vì phiếu ... chưa ghi được | Sửa dòng của phiếu đó, hoặc để 0, hoặc bấm Không về lần này, rồi xác nhận lại |
+| Phiếu vừa được sửa | Quay lại, mở lại chuyến |
+
+**Lưu ý**
+- Phiếu nháp lập quá 7 ngày có chip đỏ Quá hạn. Ở màn nhận gộp, phiếu quá hạn mặc định Không về lần này. Thu mua lọc bằng chip [[Quá 7 ngày]] để dọn.
+- Ảnh hàng và biên bản đính một lần, gắn cho mọi phiếu của chuyến.
+- Muốn mở từng phiếu như cũ thì chọn chip [[Từng phiếu]].
+
 ## Nhận hàng điều chuyển không được vì kho xuất chưa đủ hàng
 Từ khoá: nhận hàng không được, kho xuất chưa đủ hàng, chưa đủ hàng để chuyển, Đã nhận hàng, yêu cầu điều chuyển nội bộ, chưa có giá nhập, Tỷ giá định giá, valuation rate
 
@@ -901,3 +981,82 @@ Mỗi máy một dòng, máy tự tính hạn vệ sinh kế tiếp từ lần v
 - Chu kỳ mặc định: tủ đông, tủ mát 30 ngày, máy lạnh (dàn lạnh) 60 ngày, dàn nóng 90 ngày. Sửa ở [[Sửa máy]]. Ghi 0 là không nhắc lịch.
 - Tiền trả thợ vẫn lập Đề nghị chi như cũ. Ô chi phí chỉ để xem chi phí sửa năm của từng máy.
 - Nhắc Zalo 06:00 và Việc cần làm chỉ chạy khi giám đốc bật việc Vệ sinh, sửa tủ đông, tủ mát, máy lạnh ở Cài đặt tự động hoá. Quá hạn 1 ngày nhắc nhóm bộ phận dùng máy, 3 ngày nhắc Ban giám đốc.
+
+## Báo máy hỏng ngay trong Kiểm kê
+Từ khoá: báo máy hỏng, máy hư, tủ hỏng, chuyển hàng sang tủ khác, còn bảo hành, hay hỏng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Ai thấy máy hỏng (Kho, bếp, quầy) | Kiểm kê > Báo máy hỏng | chọn máy, [[Báo hỏng]] |
+
+Không cần tìm tem QR: mở Kiểm kê, bấm ô Báo máy hỏng, chọn máy trong danh sách (có ảnh, có ô tìm), ghi máy bị gì rồi lưu.
+
+**Các bước**
+1. Kiểm kê > [[Báo máy hỏng]], chọn máy.
+2. Ghi máy bị gì, chụp ảnh nếu có.
+3. Máy là tủ lạnh, tủ đông: chọn [[Còn hàng, cần chuyển]] hoặc [[Không còn hàng]]. Chọn còn hàng thì tin Zalo gửi nhóm bộ phận dùng máy ghi rõ trong tủ còn hàng, bộ phận đó chuyển hàng sang tủ khác ngay.
+4. Bấm lưu. Kho và nhóm Zalo của bộ phận dùng máy nhận tin ngay.
+
+**Lưu ý**
+- Máy còn hạn bảo hành thì màn hiện thẻ đỏ "Còn bảo hành tới ...": gọi hãng trước khi gọi thợ ngoài. Tin Zalo cũng ghi còn bảo hành.
+- Máy hỏng từ 3 lần trong 90 ngày thì dòng máy có chip Hay hỏng; màn chi tiết máy ghi số lần hỏng và số giờ máy đứng 90 ngày gần nhất, để Kho cân nhắc thay máy.
+
+## Thêm máy bằng ảnh tem, lọc theo nhóm máy, các bước vệ sinh
+Từ khoá: ảnh tem, đọc tem, hãng, model, công suất, số seri, bảo hành, nhóm máy, lò nướng, dụng cụ làm bánh, bước vệ sinh, bộ phận dùng máy
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kho | Kiểm kê > Thiết bị và bảo trì | [[＋ Thêm máy]], chip nhóm máy |
+
+**Các bước**
+1. Bấm [[＋ Thêm máy]]. Chụp ô Ảnh máy, rồi chụp ô Ảnh tem (tem thông số dán trên máy).
+2. App tự đọc tem, điền sẵn hãng, model, công suất, số seri, bảo hành. Ô điền sẵn có viền xanh và chữ "từ tem": kiểm lại, sửa nếu sai.
+3. Chọn loại máy (theo nhóm: Tủ lạnh, tủ đông; Máy lạnh; Lò nướng; Máy bếp; Máy pha chế; Dụng cụ làm bánh; Khác). Loại chưa có thì chọn nhóm Khác và gõ tên loại.
+4. Chọn Bộ phận dùng máy: danh sách lấy đúng các bộ phận đã khai ở Nhân sự (Cài đặt chấm công > Bộ phận). Bộ phận mới khai ở đó thì hiện ở đây.
+5. Lưu, in tem QR như cũ.
+
+**Lưu ý**
+- Danh sách máy có hàng chip nhóm máy để lọc (tủ lạnh, lò nướng, máy bếp, dụng cụ làm bánh...).
+- Bấm [[Đã vệ sinh]] thì màn hiện các bước vệ sinh của loại máy đó để làm theo.
+- Máy khai trước bản này: bộ phận cũ (Cửa hàng, Bếp, Kho) được giữ để tin Zalo đi đúng nhóm. Khi sửa máy, Kho chọn lại bộ phận theo danh sách Nhân sự.
+- Tin máy hỏng của từng bộ phận đi tới nhóm Zalo Bếp, Bán hàng hoặc Kho. Quản trị chỉnh ở Desk > Department, ô Nhóm Zalo nhận tin; để trống thì app chọn theo tên bộ phận.
+- Đọc tem dùng AI, mỗi tháng tối đa 300 lần; quá số thì gõ tay.
+
+## Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
+Từ khoá: bàn giao tài sản, máy ảnh, camera, laptop, cam kết, biên bản bàn giao, nhận tài sản, thu về kho, chuyển người khác, trả thiếu
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kho | Kiểm kê > Thiết bị và bảo trì > chi tiết máy | [[Bàn giao]], [[Chuyển người khác]], [[Thu về Kho]] |
+| Người nhận | Việc cần làm, hoặc Hồ sơ nhân sự > Tài sản đang giữ | [[Nhận tài sản]] |
+
+Giao máy giá trị cho nhân viên không cần làm phiếu giấy: người nhận tự bấm nhận trên app, máy tự lập biên bản.
+
+**Các bước**
+1. Khai máy, chọn loại trong nhóm Thiết bị văn phòng, ghi ô Giá trị.
+2. Mở máy, bấm [[Bàn giao]]: chọn người nhận, gõ món kèm, chụp ảnh, hạn trả nếu có.
+3. Người nhận mở Việc cần làm > Nhận tài sản: kiểm món, đọc 5 điều cam kết, tích ô đồng ý, bấm [[Nhận tài sản]].
+4. Máy lập biên bản, gửi email người nhận và Kế toán; hồ sơ nhân sự hiện máy ở thẻ Tài sản đang giữ.
+5. Đổi người: bấm [[Chuyển người khác]]; người mới bấm nhận thì đổi người giữ.
+6. Trả máy: Kho bấm [[Thu về Kho]], bỏ tích món không có, chụp ảnh. Thiếu món thì ghi Trả thiếu, Kế toán hoặc giám đốc nhận việc xử lý.
+
+**Lưu ý**
+- Chưa bấm Nhận thì người cũ (hoặc Kho) vẫn chịu trách nhiệm máy. Giao nhầm người thì bấm [[Huỷ lần giao]].
+- Chỉ đúng tài khoản người được giao bấm nhận được; quản lý, giám đốc không bấm thay.
+- Không giữ lương, giấy tờ của nhân viên để ép trả máy. Món thiếu xử lý theo biên bản.
+
+## In tem QR 3 cỡ bằng máy in tem của bếp
+Từ khoá: tem QR, in tem, máy in tem, tem nhỏ, tem lớn, 62mm, dán tem máy
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kho | Kiểm kê > Thiết bị và bảo trì > chi tiết máy | [[In tem QR]] |
+
+| Cỡ | Dùng cho |
+|---|---|
+| Lớn 62 x 45mm | Tủ, lò, máy lạnh, máy bếp |
+| Vừa 62 x 29mm | Máy pha chế, cân, máy nhỏ |
+| Nhỏ 62 x 20mm | Máy ảnh, laptop, micro: dán dưới đáy |
+
+Bấm [[In tem QR]] ở chi tiết máy, chọn cỡ (app chọn sẵn theo nhóm máy). Tem in bằng máy in tem nhiệt của bếp, cùng cuộn 62mm như tem HACCP, không phải cài lại máy in.
+

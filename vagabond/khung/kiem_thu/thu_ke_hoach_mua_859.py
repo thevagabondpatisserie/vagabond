@@ -115,16 +115,16 @@ def _vong():
 @ca("v859: nguyên liệu trừ tồn, chờ về, yêu cầu mua đang chờ; số mua làm tròn LÊN theo đơn vị mua; chưa có giá thì tiền để trống")
 def _mua():
 	dv = {"dvt": "Gram", "dvt_mua": "Bao", "he_so": 25000, "gia_mua": 462500}
-	d = k.dong_mua("BOT", 52300, {"ton_tat_ca": 12500, "cho_ve": 0, "cho_duyet": 0}, dv)
+	d = k.dong_mua("BOT", 52300, {"ton": 12500, "cho_ve": 0, "cho_duyet": 0}, dv)
 	la("thiếu 39.800 g là 2 bao (1,592 làm tròn lên)", (d["thieu"], d["so_mua"], d["tien"], d["trang_thai"]), (39800.0, 2.0, 925000, "thieu"))
-	d = k.dong_mua("BOT", 50000, {"ton_tat_ca": 0}, dv)
+	d = k.dong_mua("BOT", 50000, {"ton": 0}, dv)
 	la("đúng 2 bao thì là 2, không nhảy lên 3 vì sai số máy", d["so_mua"], 2.0)
 	la("0,1 + 0,2 bao vẫn là 1 bao", k.lam_tron_len((0.1 + 0.2) * 25000 / 25000 * 1.0), 1.0)
 	la("3 bao tính bằng số thực 3.0000000001 vẫn là 3", k.lam_tron_len(3.0000000001), 3.0)
-	d = k.dong_mua("X", 1000, {"ton_tat_ca": 200, "cho_ve": 500, "cho_duyet": 300}, dv)
+	d = k.dong_mua("X", 1000, {"ton": 200, "cho_ve": 500, "cho_duyet": 300}, dv)
 	la("đủ nhờ hàng chờ về và yêu cầu mua đang chờ: vàng, không mua", (d["thieu"], d["so_mua"], d["trang_thai"]), (0.0, 0.0, "cho"))
-	la("tồn đủ: xanh", k.dong_mua("X", 1000, {"ton_tat_ca": 1000}, dv)["trang_thai"], "du")
-	la("tồn âm trên sổ coi như 0, không làm số thiếu phồng lên", k.dong_mua("X", 1000, {"ton_tat_ca": -500}, dv)["thieu"], 1000.0)
+	la("tồn đủ: xanh", k.dong_mua("X", 1000, {"ton": 1000}, dv)["trang_thai"], "du")
+	la("tồn âm trên sổ coi như 0, không làm số thiếu phồng lên", k.dong_mua("X", 1000, {"ton": -500}, dv)["thieu"], 1000.0)
 	d = k.dong_mua("X", 1200, {}, {"dvt": "Gram", "dvt_mua": "", "he_so": 0, "gia_mua": None})
 	la("chưa khai đơn vị mua: mua theo đơn vị kho; chưa có giá: tiền None chứ không phải 0", (d["dvt_mua"], d["he_so"], d["so_mua"], d["tien"], d["gia_mua"]), ("Gram", 1.0, 1200.0, None, None))
 	la("giá 0 đồng người khai là giá, khác với chưa có giá", k.dong_mua("X", 10, {}, {"dvt": "Cái", "gia_mua": 0})["tien"], 0)
@@ -183,7 +183,7 @@ def _soat():
 
 
 def _kq():
-	nvl = k.dong_mua("N1", 52300, {"ton_tat_ca": 12500}, {"dvt": "Gram", "dvt_mua": "Bao", "he_so": 25000, "gia_mua": 462500})
+	nvl = k.dong_mua("N1", 52300, {"ton": 12500}, {"dvt": "Gram", "dvt_mua": "Bao", "he_so": 25000, "gia_mua": 462500})
 	nvl.update({"ten": "Bột mẫu", "dung_cho": ["Bánh một"]})
 	return {
 		"nvl": [nvl],
@@ -366,7 +366,7 @@ def _node_trang():
 
 	goc = os.path.dirname(os.path.abspath(__file__))
 	r = subprocess.run(["node", os.path.join(goc, "hanh_vi", "ke_hoach_mua_trang_859.js")], capture_output=True, text=True)
-	la("ke_hoach_mua_trang_859.js", (r.returncode, r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr[-300:]), (0, "24 ca dat, 0 ca hong, tong 24 ca."))
+	la("ke_hoach_mua_trang_859.js", (r.returncode, r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr[-300:]), (0, "30 ca dat, 0 ca hong, tong 30 ca."))
 
 
 @ca("v859 app: màn Kế hoạch mua hàng và nút Nhập từ Excel của phiếu Đề xuất công thức chạy bộ kiểm hành vi node")

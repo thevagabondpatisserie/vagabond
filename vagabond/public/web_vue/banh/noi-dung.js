@@ -26,6 +26,7 @@ export const KhoiNoiDung = {
     const hn = ngayVN();
     return ds.map(k => {
       if (k.loai === 'banner') return k.kieu === 'moi_club' ? BannerMoiClub(k, hn) : BannerAnh(k, hn);
+      if (k.loai === 'thong_bao') return ThongBaoThe(k);
       if (k.loai === 'hoi_dap') {
         return h('details', {class: 'web-khoi web-hoi-dap' + lopChon(k), 'data-khoi': k.id, onClick: bamKhoi(k)},
           [h('summary', null, k.tieu_de), h('p', {class: 'web-doan'}, k.noi_dung)]);
@@ -54,6 +55,32 @@ export function BannerAnh(k, homNay) {
   const chung = {class: 'web-banner' + lopChon(k), 'data-khoi': k.id, 'data-banner': k.vi_tri};
   if (anToan(k.lien_ket) && !ND.xemThu) return h('a', Object.assign(chung, {href: k.lien_ket}), [anh]);
   return h('div', Object.assign(chung, {onClick: bamKhoi(k)}), [anh]);
+}
+
+/* ---------- khối Thông báo kiểu thẻ ảnh (anh Việt chọn A, 16/12/2026) ----------
+   Ảnh bánh vuông bên trái, nhãn cam, tiêu đề, câu phụ; nút Đặt bánh to bên dưới, thỉnh
+   thoảng có vệt sáng lướt qua (tắt khi máy bật Giảm chuyển động). Marketing sửa chữ, ảnh,
+   nút, link ở Biên tập web > Nâng cao (khối Thông báo, ô Tải ảnh từ máy). Không có ảnh thì
+   thẻ chỉ còn chữ. Ảnh và link qua anToan. Chữ người soạn luôn là chữ (Vue tự thoát). */
+export function ThongBaoThe(k) {
+  const coAnh = !!k.anh && anToan(k.anh);
+  const chuThe = [];
+  if (k.nhan) chuThe.push(h('p', {class: 'tbt-nhan'}, k.nhan));
+  if (k.tieu_de) chuThe.push(h('h2', {class: 'tbt-tieu-de'}, k.tieu_de));
+  if (k.noi_dung) chuThe.push(h('p', {class: 'tbt-doan'}, k.noi_dung));
+  const the = h('div', {class: 'tbt-the' + (coAnh ? ' co-anh' : '')}, [
+    coAnh ? h('img', {class: 'tbt-anh', src: k.anh, alt: k.mo_ta_anh || '', loading: k.vi_tri === 'dau_trang' ? 'eager' : 'lazy', decoding: 'async'}) : null,
+    h('div', {class: 'tbt-chu'}, chuThe),
+    h('span', {class: 'tbt-sao tbt-sao-1', 'aria-hidden': 'true'}), h('span', {class: 'tbt-sao tbt-sao-2', 'aria-hidden': 'true'})
+  ]);
+  const lk = anToan(k.lien_ket) ? k.lien_ket : '';
+  const nut = k.nut ? (lk && !ND.xemThu
+    ? h('a', {class: 'tbt-nut', href: lk}, [k.nut, tbtMuiTen()])
+    : h('span', {class: 'tbt-nut'}, [k.nut, tbtMuiTen()])) : null;
+  return h('section', {class: 'web-thong-the' + lopChon(k), 'data-khoi': k.id, 'aria-label': k.tieu_de || 'Thông báo', onClick: bamKhoi(k)}, [the, nut]);
+}
+function tbtMuiTen() {
+  return h('svg', {viewBox: '0 0 24 24', 'aria-hidden': 'true'}, [h('path', {d: 'M7 17L17 7M9 7h8v8'})]);
 }
 
 /* ---------- banner chữ Mời vào Club (v821, anh Việt chọn A 15/12/2026) ----------

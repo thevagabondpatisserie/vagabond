@@ -1,0 +1,68 @@
+{
+ "actions": [],
+ "creation": "2026-12-17 16:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "mon",
+  "ten_mon",
+  "gia_1",
+  "gia_2",
+  "gia_3"
+ ],
+ "fields": [
+  {
+   "fieldname": "mon",
+   "fieldtype": "Link",
+   "label": "Món",
+   "options": "Item",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "ten_mon",
+   "fieldtype": "Data",
+   "label": "Tên món",
+   "fetch_from": "mon.item_name",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "gia_1",
+   "fieldtype": "Currency",
+   "label": "Giá (mức 1)",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 1,
+   "description": "Đã gồm VAT."
+  },
+  {
+   "fieldname": "gia_2",
+   "fieldtype": "Currency",
+   "label": "Giá mức 2",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "gia_3",
+   "fieldtype": "Currency",
+   "label": "Giá mức 3",
+   "in_list_view": 1,
+   "columns": 1
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-17 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Bang Gia Si Dong",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

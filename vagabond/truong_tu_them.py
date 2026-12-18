@@ -51,6 +51,9 @@ def dung():
 	# để Kiểm kho, Kiểm bánh không đếm một cái bánh hai ngày.
 	from vagabond import ngay_ban
 	_dung_nhom(ngay_ban.TRUONG_MOI, "ngay_ban")
+	# v889: ô Nhóm Zalo nhận tin trên Department (bo_phan_chung, anh Việt 17/12/2026).
+	from vagabond import bo_phan_chung
+	_dung_nhom(bo_phan_chung.TRUONG_MOI, "bo_phan_chung")
 
 	# Hien HO TEN thay cho dia chi thu o moi o Link tro toi User, trong toan
 	# bo ERPNext ban may tinh. Anh Viet chot 02/09/2026. Mot dong, va moi o
@@ -324,6 +327,15 @@ def dung():
 		banh_si.dam_bao()
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "truong_tu_them: bảng giá sỉ theo khách")
+	# v890 giá sỉ ba tầng: ô "Bảng giá sỉ của quán" trên Customer (neo sau ô số Zalo
+	# của nhóm banh_si), gieo ba bảng trống Sỉ chung, Sỉ thường, Sỉ lớn một lần.
+	from vagabond import gia_si
+
+	_dung_nhom(gia_si.TRUONG_MOI, "gia_si")
+	try:
+		gia_si.dam_bao()
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "truong_tu_them: bảng giá sỉ ba tầng")
 	# v747 đơn chat lên thẳng ERP: mã CHT trên phiếu đặt (neo sau ô đơn sỉ nên
 	# đứng sau nhóm banh_si), tên ngân hàng nhận trên yêu cầu thanh toán.
 	from vagabond import don_chat_erp
@@ -475,6 +487,10 @@ def dung():
 	from vagabond import thu_tien
 
 	_dung_nhom(thu_tien.TRUONG_MOI, "thu_tien")
+	# v881 Kế hoạch mua hàng: ô Hao sơ chế (%) trên mã hàng.
+	from vagabond import ke_hoach_mua
+
+	_dung_nhom(ke_hoach_mua.TRUONG_MOI, "ke_hoach_mua")
 	# Duong duyet phieu chi: tach buoc duyet ra khoi buoc ghi so.
 	try:
 		duyet_chi.dung_workflow()

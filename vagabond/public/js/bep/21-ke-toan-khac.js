@@ -1482,6 +1482,8 @@ async function scrBangGia() {
         ? '<div class="t2">' + money(r.gia_mua) + ' đ mỗi ' + h(r.dvt_mua) +
           (r.gia_kho && r.dvt_mua !== r.dvt_kho ? ' · ' + money(Math.round(r.gia_kho)) + ' đ mỗi ' + h(r.dvt_kho) : '') + '</div>'
         : '<div class="t2" style="color:#98a2b3">Chưa khai giá</div>') +
+      /* #825 v884: giá chưa có trong bảng giá mua mà đơn mua đọc, máy đang lấy giá đơn mua gần nhất. */
+      (r.gia_mua && r.nguon === 'Giá mua lần cuối' ? '<div class="t2" style="color:#92400e">Chưa có trong bảng giá, đang lấy giá mua lần cuối. Bấm để khai.</div>' : '') +
       (r.canh_bao ? '<div class="t2" style="color:#b45309">' + h(r.canh_bao) + '</div>' : '') +
       '</div></div>';
   });

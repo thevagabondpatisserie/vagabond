@@ -48,6 +48,8 @@ TEN_VIEC = {
 	"ho_so_ung_vien": "Đọc hồ sơ ứng viên",
 	"tro_ly_huong_dan": "Trợ lý hướng dẫn",
 	"bo_de": "Bộ đề thử trợ lý",
+	"doc_so_cong_thuc": "Đọc sổ công thức",
+	"doc_tem_may": "Đọc tem máy",
 	"khac": "Việc khác",
 }
 # Việc vẫn chạy khi đã chạm trần: khách đang chờ câu trả lời thì không để khách chờ vì trần.

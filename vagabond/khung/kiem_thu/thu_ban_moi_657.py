@@ -113,7 +113,7 @@ def _bang():
 	dung("khi đang tìm trong Sổ tay thì không chen ô này", not k["soTayKhiTim"])
 
 
-@ca("v885 sau khi tải: hỏi cả đợt deploy, nút và bong bóng nhấp nháy tới khi mở, bảng có Các bản trước")
+@ca("v903 sau khi tải: hỏi cả đợt deploy, nút và bong bóng nhấp nháy tới khi mở, bảng có Các bản trước")
 def _sau_tai():
 	k = _chay()
 	if not k:
