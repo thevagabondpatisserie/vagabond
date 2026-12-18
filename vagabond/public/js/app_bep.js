@@ -81950,7 +81950,7 @@ function atlVeKq(kq, ch) {
   if (tot) {
     var tom = loai === 'theo_doi_gia'
       ? 'Giá tốt nhất ' + money(tot.gia_don_vi) + ' đ/' + (kq.don_vi || '') + ' (' + (tot.ten_ncc || '') + ').'
-      : 'Rẻ nhất ' + (tot.ten_ncc || '') + ': ' + money(tot.tong) + ' đ tới kho.';
+      : 'Rẻ nhất ' + (tot.ten_ncc || '') + ': ' + money(tot.tong) + ' đ ' + (ch.phi_giao === false || ch.phi_giao === 0 ? 'tiền hàng, chưa gồm phí giao.' : 'tới kho.');
     if (kq.moc != null && kq.phan_tram != null) {
       var pt = Math.abs(Math.round(kq.phan_tram * 100) / 100).toLocaleString('vi-VN');
       tom += ' ' + (kq.phan_tram >= 0 ? 'Rẻ hơn' : 'Đắt hơn') + ' ' + money(Math.abs(kq.chenh || 0)) + ' đ (' + pt + '%) so với ' +
@@ -82211,7 +82211,8 @@ async function scrAtelierMo(name) {
     '<div class="atlten"><div class="hi">' + vgbUiKy(atlIc(m.loai), 24) + '</div><b style="flex:1">' + h(m.ten) + '</b>' +
     '<span class="vgbgb atlghim' + (da ? ' on' : '') + '" id="atlGhimNut" role="button" tabindex="0" data-phim="1" aria-label="' + (da ? 'Bỏ ghim' : 'Ghim lên trang chủ') + '">' +
     vgbUiKy('📌', 20) + '</span></div>';
-  if (m.canh_bao_chu) html += '<div class="atltom"><span class="atlchip do">Vượt ngưỡng</span>' + h(m.canh_bao_chu) + '</div>';
+  /* v898: kết quả mới đã ghi Vượt ngưỡng kèm số thì không lặp dòng cảnh báo đã lưu. */
+  if (m.canh_bao_chu && !(m.ket_qua && m.ket_qua.vuot)) html += '<div class="atltom"><span class="atlchip do">Vượt ngưỡng</span>' + h(m.canh_bao_chu) + '</div>';
   if ((m.loi || []).length) html += '<div class="atlhoi">' + m.loi.map(function (t) { return '<div>' + h(t) + '</div>'; }).join('') + '</div>';
   html += atlVeKq(m.ket_qua, m.cau_hinh) + atlVeCfg(m.mo_ta) +
     atlO('atlSua', 'Mô tả điều muốn sửa', 'Mô tả điều muốn sửa...', '', 'margin-top:14px') +

@@ -76,7 +76,7 @@ function appMoi(tuy) {
     }
     if (m === 'vagabond.atelier.luu' && g.__chamLuu) return new Promise(function (ok) { g.__nhaLuu = function () { ok({ name: 'ATL-00010', ten: 'So giá Bơ giả', loai: 'so_gia', canh_bao_chu: '', cau_hinh: CH, mo_ta: [] }); }; });
     if (m === 'vagabond.atelier.luu') return Promise.resolve({ name: a.name || 'ATL-00009', ten: 'So giá Bơ giả', loai: 'so_gia', canh_bao_chu: '', cau_hinh: CH, mo_ta: [] });
-    if (m === 'vagabond.atelier.mo') return Promise.resolve({ name: a.name, ten: 'App ' + a.name, loai: 'so_gia', canh_bao_chu: '', cau_hinh: CH, mo_ta: [['Tên app', 'App ' + a.name]], ket_qua: KQ });
+    if (m === 'vagabond.atelier.mo') return Promise.resolve({ name: a.name, ten: 'App ' + a.name, loai: 'so_gia', canh_bao_chu: 'Giá giảm 5,26% so với mốc', cau_hinh: CH, mo_ta: [['Tên app', 'App ' + a.name]], ket_qua: KQ });
     if (m === 'vagabond.atelier.tat') return Promise.resolve({ name: a.name, trang_thai: 'Đã tắt' });
     if (m === 'vagabond.tim_kiem.tim') {
       /* 600 mặt hàng giả; mặt hàng whipping ở dòng 551, ngoài 500 dòng đầu (lỗi anh Việt gặp 18/12). */
@@ -175,6 +175,7 @@ const NO_NEN = [];
   d.chay('VGB_GHIM = ["AT:ATL-00002"];');
   d.chay('vgbGo("AT:ATL-00002")'); await nghi(); await nghi();
   kq.mo_ghim = { mo: goiTen(d, 'atelier.mo').map(x => x.a.name), ten: cuoi(d).indexOf('App ATL-00002') >= 0, nut_tat: cuoi(d).indexOf('id="atlTat"') >= 0 };
+  kq.mo_mot_vuot = (cuoi(d).match(/Vượt ngưỡng<\/span>/g) || []).length;
   bam(d, '#atlTat'); await nghi(); await nghi(); await nghi();
   kq.tat = { goi: goiTen(d, 'atelier.tat').map(x => x.a.name), ghim: d.g.__ghim.slice(), hub: !!d.chay('VGB_HUB["AT:ATL-00002"]') };
   /* 8. Người không có vai Thu mua (vd. Kế toán thấy phân hệ qua Công nợ): không có nút + Tạo app. */
