@@ -506,7 +506,7 @@ Từ khoá: duyệt phiếu đề xuất công thức, tạo mã và công thứ
 
 **Các bước**
 1. Mở phiếu Chờ Kế toán từ Việc cần làm (dòng 📝 Đề xuất công thức). Phiếu chụp từ sổ có ảnh sổ ở đầu, chạm để xem to.
-2. Thêm size và gram từng size nếu bếp chưa ghi. Máy đã chọn sẵn chip Vào đâu (Ruột cấp 1, Khuôn cấp 2, Thành phẩm) cho từng thành phần; dòng nền vàng thì bấm chọn lại (xem mục "Máy gợi ý cấp cho thành phần").
+2. Thêm size và gram nếu bếp chưa ghi. Máy chọn sẵn chip Vào đâu; dòng nền vàng thì bấm chọn lại.
 3. Từng size bấm [[Chọn mã]], chọn mã thành phẩm bán ra của size đó.
 4. Bấm [[Tạo mã và công thức]]: máy tạo mã thành phần mới (BTPB), mã cấp 1, cấp 2 từng size (NBTP) và công thức nháp. Chưa ghi sổ.
 5. Bấm từng công thức ở mục Đã tạo để xem lại.
