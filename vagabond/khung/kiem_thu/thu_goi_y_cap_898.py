@@ -114,3 +114,13 @@ def _chan_tao():
 	d["dong"][2]["xem_cap"] = 1
 	loi = dx.kiem_phieu(dx.LOAI_MOI, "Bánh thử", d)
 	la("dòng trống cấp có cờ: báo chọn cấp, không báo trùng", len([s for s in loi if "Bơ lạt" in s]), 1)
+
+
+@ca("v898 màn chạy thật trong node: dòng vàng chặn Tạo, bấm chip gỡ cờ, lưu trước tạo và payload sạch cờ (Codex #860)")
+def _man():
+	import os
+	import subprocess
+
+	goc = os.path.dirname(os.path.abspath(__file__))
+	r = subprocess.run(["node", os.path.join(goc, "hanh_vi", "goi_y_cap_898.js")], capture_output=True, text=True, timeout=120)
+	la("goi_y_cap_898.js chạy xanh", (r.returncode, (r.stderr or "")[-400:]), (0, ""))
