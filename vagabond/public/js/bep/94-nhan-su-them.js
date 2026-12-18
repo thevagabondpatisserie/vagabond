@@ -38,6 +38,8 @@ var NSG_NHOM = [
     { t: 'Mẫu công việc', p: 'Lưu bộ việc hay dùng: mở cửa, đóng cửa, vệ sinh tuần', tu: 'mau cong viec', moi: 1, mo: function () { go(scrCvCai); } },
     { t: 'Điểm hoàn thành việc', p: 'Thang 10, mức đạt mỗi tháng, giữ video bằng chứng', tu: 'diem danh gia thang muc dat video', moi: 1, mo: function () { go(scrCvCai); } },
     { t: 'Xong việc mới được Ra ca', p: 'Bật thì nút Ra ca khoá tới khi xong việc của ca', tu: 'ra ca checkout bat buoc', moi: 1, mo: function () { go(scrCvCai); } }] },
+  { k: 'dt', i: '🎓', t: 'Pâtisserie University', muc: [
+    { t: 'Câu hỏi và đáp án', p: 'Thêm, sửa, duyệt câu hỏi cho các bạn học mỗi ca', tu: 'dao tao pastry university cau hoi dap an hoc', moi: 1, mo: function () { go(scrPuSoan); } }] },
   { k: 'hh', i: '💰', t: 'Hoa hồng và thưởng', muc: [
     { t: 'Bảng chỉ tiêu KPI', p: 'Trọng số từng vai, sàn, mốc và ô thử tính', tu: 'kpi chi tieu trong so thu tinh', mo: function () { go(scrKPICau); } }] }
 ];
@@ -1082,4 +1084,174 @@ function puVeCau() {
       if (conMan()) puVeCau();
     }
   });
+}
+
+
+/* ==================== v898 Pâtisserie University: quản lý nhập câu hỏi ngay trên app ====================
+   Cài đặt nhân sự, nhóm Pâtisserie University. Quản lý lưu câu thì vào Chờ duyệt; Giám đốc, Kế toán bấm cho dùng.
+   Máy chủ: dao_tao_soan.py (danh_sach, luu, doi_trang_thai, nhap_nhieu). */
+var PS_TT = { cho_duyet: ['Chờ duyệt', 'y'], dung: ['Đang dùng', 'g'], bo: ['Đã bỏ', 'x'] };
+var PS_KHO = { de: 'Dễ', vua: 'Vừa', kho: 'Khó' };
+var PS_DE = { thuong_hieu: 'Thương hiệu', cong_thuc: 'Công thức', bao_quan: 'Bảo quản', chao_khach: 'Chào khách', nghi_le: 'Nghi lễ', tieng_anh: 'Tiếng Anh Pastry', chung: 'Kiến thức chung' };
+var psS = { tt: '', kho: '', de: '', tim: '', kq: null }, psC = null, psDang = 0;
+function psCoDuyet() { return !!(hasRole('System Manager') || hasRole('Giám đốc') || hasRole('Accounts Manager')); }
+/* THUẦN: lọc danh sách câu theo chip và chữ tìm. */
+function psLoc(ds, s) {
+  var q = nsgBoDau(s.tim).trim();
+  return (ds || []).filter(function (c) {
+    if (s.tt && c.trang_thai !== s.tt) return false;
+    if (s.kho && c.do_kho !== s.kho) return false;
+    if (s.de && c.chu_de !== s.de) return false;
+    return !q || nsgBoDau(c.cau_hoi).indexOf(q) >= 0;
+  });
+}
+/* THUẦN: kiểm một câu trước khi gửi máy chủ. Trả câu báo lỗi hoặc ''. */
+function psKiem(c) {
+  if (!String(c.cau_hoi || '').trim()) return 'Chưa nhập câu hỏi.';
+  var co = ['a', 'b', 'c', 'd'].filter(function (k) { return String(c['lua_chon_' + k] || '').trim(); });
+  if (co.length < 2) return 'Cần ít nhất 2 lựa chọn.';
+  if (!c.dap_an || co.indexOf(c.dap_an) < 0) return 'Chạm vòng tròn để chọn đáp án đúng.';
+  if (!c.chu_de) return 'Chọn chủ đề.';
+  if (!c.do_kho) return 'Chọn độ khó.';
+  return '';
+}
+/* THUẦN: đọc nhiều câu dán một lần. Các câu cách nhau một dòng trống; dòng đầu là câu hỏi; A. B. C. D. là lựa chọn,
+   dấu * trước chữ cái là đáp án đúng; "Giải thích:", "Chủ đề:", "Độ khó:" là dòng riêng. Trả { cau: [...], loi: [...] }. */
+function psDocDan(text) {
+  var kho = { 'dễ': 'de', 'de': 'de', 'vừa': 'vua', 'vua': 'vua', 'khó': 'kho', 'kho': 'kho' }, de = {};
+  Object.keys(PS_DE).forEach(function (k) { de[nsgBoDau(PS_DE[k])] = k; });
+  var kq = { cau: [], loi: [] };
+  String(text || '').split(/\n\s*\n/).forEach(function (khoi, i) {
+    var dong = khoi.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+    if (!dong.length) return;
+    var c = { cau_hoi: '', dap_an: '', giai_thich: '', chu_de: '', do_kho: '' }, m;
+    dong.forEach(function (d) {
+      if ((m = d.match(/^(\*?)\s*([A-Da-d])[.)]\s*(.+)$/))) { var k = m[2].toLowerCase(); c['lua_chon_' + k] = m[3].trim(); if (m[1]) c.dap_an = k; }
+      else if ((m = d.match(/^giải thích\s*:\s*(.+)$/i))) c.giai_thich = m[1].trim();
+      else if ((m = d.match(/^chủ đề\s*:\s*(.+)$/i))) c.chu_de = de[nsgBoDau(m[1]).trim()] || '';
+      else if ((m = d.match(/^độ khó\s*:\s*(.+)$/i))) c.do_kho = kho[m[1].trim().toLowerCase()] || '';
+      else if (!c.cau_hoi) c.cau_hoi = d;
+    });
+    var e = psKiem(c);
+    if (e) kq.loi.push('Câu ' + (i + 1) + ': ' + e); else kq.cau.push(c);
+  });
+  return kq;
+}
+async function scrPuSoan() {
+  var td = 'Câu hỏi Pâtisserie University';
+  if (!coMoCaiDatNs()) { frame(td, '<div class="emp"><div class="e1">🔒</div><div>Chỉ Kế toán, giám đốc và người có vai Cài đặt nhân sự nhập được câu hỏi.</div></div>'); return; }
+  frame(td, ccCho('Đang đọc câu hỏi...'));
+  try { psS.kq = await api('vagabond.dao_tao_soan.danh_sach', {}); }
+  catch (e) { var k0 = frame(td, ccLoi(errMsg(e), 'data-psthu="1"')); k0.onclick = function (ev) { if (ev.target.closest('[data-psthu]')) go(scrPuSoan, true); }; return; }
+  psVeDs();
+}
+function psDsHtml() {
+  var ds = (psS.kq || {}).cau || [], hien = psLoc(ds, psS);
+  if (!ds.length) return '<div class="emp"><div class="e1">🦉</div><div class="e2">Chưa có câu hỏi nào</div><div class="e3">Bấm + Thêm câu hỏi, hoặc Dán nhiều câu để đưa cả loạt lên một lần.</div></div>';
+  if (!hien.length) return '<div class="emp"><div class="e1">🔎</div><div class="e2">Không có câu nào khớp bộ lọc</div><div class="e3">Bấm chip Tất cả để xem đủ.</div></div>';
+  return '<div class="card" style="padding:4px 16px">' + hien.map(function (c, i) {
+    var t = PS_TT[c.trang_thai] || PS_TT.bo;
+    return '<div role="button" tabindex="0" data-phim="1" data-psmo="' + h(c.ma) + '" style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:68px;padding:9px 0;cursor:pointer;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' +
+      '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">' + h(c.cau_hoi) + '</div>' +
+      '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:2px">' + h((PS_DE[c.chu_de] || '') + ' · ' + (PS_KHO[c.do_kho] || '')) + '</div></div>' + ccChip(t[0], t[1]) + '</div>';
+  }).join('') + '</div>';
+}
+function psVeDs() {
+  var kq = psS.kq || {}, dem = kq.dem || {}, ds = kq.cau || [];
+  var dauTrang = '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' +
+    '<input class="nt" id="psTim" type="search" placeholder="Tìm câu hỏi" value="' + h(psS.tim) + '" style="height:46px;text-align:left;font-size:15px;font-weight:400;padding:0 14px">' +
+    ccNhanHang('Trạng thái') + ccHang(ccNutChip('data-pstt=""', 'Tất cả', ds.length, !psS.tt, '#0d9488') + ccNutChip('data-pstt="cho_duyet"', 'Chờ duyệt', dem.cho_duyet || 0, psS.tt === 'cho_duyet', '#b54708') +
+      ccNutChip('data-pstt="dung"', 'Đang dùng', dem.dung || 0, psS.tt === 'dung', '#15803d') + ccNutChip('data-pstt="bo"', 'Đã bỏ', dem.bo || 0, psS.tt === 'bo', '#475467')) +
+    ccNhanHang('Độ khó') + ccHang(ccNutChip('data-pskho=""', 'Tất cả', null, !psS.kho, '#4338ca') + Object.keys(PS_KHO).map(function (k) { return ccNutChip('data-pskho="' + k + '"', PS_KHO[k], null, psS.kho === k, '#4338ca'); }).join('')) +
+    ccNhanHang('Chủ đề') + ccHang(ccNutChip('data-psde=""', 'Tất cả', null, !psS.de, '#0f2b46') + Object.keys(PS_DE).map(function (k) { return ccNutChip('data-psde="' + k + '"', PS_DE[k], null, psS.de === k, '#0f2b46'); }).join('')) + '</div>';
+  var dan = '<div role="button" tabindex="0" data-phim="1" data-psdan="1" class="card" style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:60px;padding:8px 16px;cursor:pointer"><span aria-hidden="true" style="font-size:22px">📋</span>' +
+    '<div style="flex:1"><div style="font-size:15px;font-weight:700">Dán nhiều câu cùng lúc</div><div style="font-size:13px;color:var(--ui-text-2,#475467)">Soạn sẵn ở Ghi chú hay Zalo rồi dán vào đây</div></div><span aria-hidden="true" style="font-size:18px;color:#475467">›</span></div>';
+  var k = frame('Câu hỏi Pâtisserie University', dauTrang + dan + '<div id="psDs">' + psDsHtml() + '</div><div style="height:20px"></div>', {
+    footer: '<button type="button" class="btn" data-psmoi="1" style="min-height:48px">+ Thêm câu hỏi</button>' });
+  var o = k.querySelector('#psTim');
+  if (o) o.oninput = function () { psS.tim = o.value; var d = document.getElementById('psDs'); if (d) d.innerHTML = psDsHtml(); };
+  ccGanBam(k, function (e) {
+    var t;
+    if ((t = e.target.closest('[data-pstt]'))) { psS.tt = t.getAttribute('data-pstt'); psVeDs(); return; }
+    if ((t = e.target.closest('[data-pskho]'))) { psS.kho = t.getAttribute('data-pskho'); psVeDs(); return; }
+    if ((t = e.target.closest('[data-psde]'))) { psS.de = t.getAttribute('data-psde'); psVeDs(); return; }
+    if (e.target.closest('[data-psdan]')) { go(scrPuDan); return; }
+    if (e.target.closest('[data-psmoi]')) { psC = { ma: '', cau_hoi: '', dap_an: '', giai_thich: '', chu_de: '', do_kho: '', trang_thai: 'cho_duyet', lua_chon_a: '', lua_chon_b: '', lua_chon_c: '', lua_chon_d: '' }; go(scrPuCau); return; }
+    if ((t = e.target.closest('[data-psmo]'))) {
+      var c = ((psS.kq || {}).cau || []).filter(function (x) { return x.ma === t.getAttribute('data-psmo'); })[0];
+      if (c) { psC = Object.assign({}, c); go(scrPuCau); }
+    }
+  });
+}
+function scrPuCau() {
+  var c = psC || {}, moi = !c.ma, duyet = psCoDuyet();
+  var nhan = function (t) { return '<div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#667085);margin:14px 0 4px">' + t + '</div>'; };
+  var lc = ['a', 'b', 'c', 'd'].map(function (k) {
+    var dung = c.dap_an === k;
+    return '<div style="display:flex;flex-direction:row;align-items:center;gap:8px;margin-top:8px">' +
+      '<button type="button" aria-label="Chọn ' + k.toUpperCase() + ' là đáp án đúng" aria-pressed="' + (dung ? 'true' : 'false') + '" data-psdap="' + k + '" style="flex:none;width:48px;height:48px;border-radius:50%;border:2px solid ' + (dung ? '#067647' : '#d0d5dd') + ';background:' + (dung ? '#ecfdf3' : '#fff') + ';font-size:16px;font-weight:700;color:' + (dung ? '#067647' : '#475467') + '">' + (dung ? '✓' : k.toUpperCase()) + '</button>' +
+      '<input class="nt" data-pslc="' + k + '" value="' + h(c['lua_chon_' + k] || '') + '" placeholder="' + (k === 'c' || k === 'd' ? 'Lựa chọn ' + k.toUpperCase() + ' (không bắt buộc)' : 'Lựa chọn ' + k.toUpperCase()) + '" style="flex:1;min-width:0;height:48px;text-align:left;font-size:15px;font-weight:400;padding:0 12px"></div>';
+  }).join('');
+  var than = '<div class="card" style="padding:4px 16px 16px">' +
+    nhan('Câu hỏi') + '<textarea class="nt" id="psCauHoi" rows="3" placeholder="Ví dụ: Bánh kem lạnh đã bày ở quầy đủ 4 giờ, cất ở đâu?" style="min-height:88px;text-align:left">' + h(c.cau_hoi || '') + '</textarea>' +
+    nhan('Lựa chọn (chạm vòng tròn bên trái để chọn đáp án đúng)') + lc +
+    nhan('Chủ đề') + '<div style="display:flex;flex-direction:row;flex-wrap:wrap;gap:7px">' + Object.keys(PS_DE).map(function (k) { return ccNutChip('data-psfde="' + k + '"', PS_DE[k], null, c.chu_de === k, '#0f2b46'); }).join('') + '</div>' +
+    nhan('Độ khó') + '<div style="display:flex;flex-direction:row;flex-wrap:wrap;gap:7px">' + Object.keys(PS_KHO).map(function (k) { return ccNutChip('data-psfkho="' + k + '"', PS_KHO[k] + (k === 'de' ? ' · Học việc' : k === 'vua' ? ' · Vững nghề' : ' · Kèm người mới'), null, c.do_kho === k, '#4338ca'); }).join('') + '</div>' +
+    nhan('Giải thích (hiện sau khi trả lời)') + '<textarea class="nt" id="psGt" rows="3" placeholder="Một hai câu cho bạn nhớ vì sao đáp án đó đúng" style="min-height:88px;text-align:left">' + h(c.giai_thich || '') + '</textarea></div>' +
+    (moi ? '' : '<div class="card" style="padding:10px 16px;display:flex;flex-direction:row;align-items:center;gap:10px;min-height:56px"><div style="flex:1;font-size:14px">Trạng thái hiện tại</div>' + ccChip((PS_TT[c.trang_thai] || PS_TT.bo)[0], (PS_TT[c.trang_thai] || PS_TT.bo)[1]) + '</div>') +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:6px 16px 20px;line-height:1.5">' + (duyet ? 'Bạn có quyền duyệt: bấm Lưu và cho dùng thì câu hiện cho các bạn ngay hôm sau.' : 'Câu lưu xong vào Chờ duyệt, giám đốc hoặc kế toán duyệt rồi mới hiện cho các bạn.') + '</div>';
+  var foot = '<div style="display:flex;flex-direction:row;gap:8px">' +
+    (!moi && c.trang_thai !== 'bo' ? '<button type="button" class="btn gh" data-psbo="1" style="min-height:48px;flex:0 0 auto;width:auto;padding:0 16px;margin:0">Bỏ câu</button>' : '') +
+    '<button type="button" class="btn" data-psluu="' + (duyet ? 'dung' : 'cho_duyet') + '" style="min-height:48px;flex:1;margin:0">' + (duyet ? 'Lưu và cho dùng' : 'Lưu, gửi duyệt') + '</button></div>';
+  var k = frame(moi ? 'Thêm câu hỏi' : 'Sửa câu hỏi', than, { footer: foot });
+  var doc = function () {
+    var q = k.querySelector('#psCauHoi'), g = k.querySelector('#psGt'); if (q) c.cau_hoi = q.value; if (g) c.giai_thich = g.value;
+    k.querySelectorAll('[data-pslc]').forEach(function (i) { c['lua_chon_' + i.getAttribute('data-pslc')] = i.value; });
+  };
+  ccGanBam(k, async function (e) {
+    var t;
+    if ((t = e.target.closest('[data-psdap]'))) { doc(); c.dap_an = t.getAttribute('data-psdap'); scrPuCau(); return; }
+    if ((t = e.target.closest('[data-psfde]'))) { doc(); c.chu_de = t.getAttribute('data-psfde'); scrPuCau(); return; }
+    if ((t = e.target.closest('[data-psfkho]'))) { doc(); c.do_kho = t.getAttribute('data-psfkho'); scrPuCau(); return; }
+    var luu = e.target.closest('[data-psluu]'), bo = e.target.closest('[data-psbo]');
+    if (!luu && !bo) return;
+    doc();
+    if (psDang) return;
+    if (luu) { var er = psKiem(c); if (er) { toast(er, 4500); return; } }
+    psDang = 1;
+    try {
+      if (bo) await api('vagabond.dao_tao_soan.doi_trang_thai', { ma: c.ma, trang_thai: 'bo' });
+      else await api('vagabond.dao_tao_soan.luu', { du_lieu: JSON.stringify(Object.assign({}, c, { trang_thai: luu.getAttribute('data-psluu') })) });
+      toast(bo ? 'Đã bỏ câu hỏi.' : 'Đã lưu câu hỏi.', 3000);
+      psDang = 0; back(); scrPuSoan();
+    } catch (er2) { psDang = 0; toast(errMsg(er2), 6000); }
+  });
+}
+var psDanChu = '';
+function scrPuDan() {
+  var kq = psDocDan(psDanChu), duyet = psCoDuyet();
+  var mau = 'Bánh kem lạnh bày quầy đủ 4 giờ thì cất ở đâu?\nA. Tủ mát sau, 2 đến 6 độ\nB. Tủ trưng bày\n*C. Kệ thường\nGiải thích: Quá 4 giờ phải về tủ mát sau.\nChủ đề: Bảo quản\nĐộ khó: Dễ';
+  var than = '<div class="card" style="padding:12px 16px 16px">' +
+    '<div style="font-size:14px;line-height:1.5">Mỗi câu một khối, cách nhau <b>một dòng trống</b>. Đặt dấu <b>*</b> trước đáp án đúng.</div>' +
+    '<pre style="margin:10px 0;padding:12px;border-radius:12px;background:#f8fafc;font-size:13px;line-height:1.5;white-space:pre-wrap;font-family:inherit">' + h(mau.replace('*C.', '*C.')) + '</pre>' +
+    '<textarea class="nt" id="psDanO" rows="9" placeholder="Dán các câu hỏi vào đây" style="min-height:200px;text-align:left;font-size:14px">' + h(psDanChu) + '</textarea>' +
+    '<div id="psDanKq" style="margin-top:10px">' + psDanKqHtml(kq) + '</div></div>';
+  var k = frame('Dán nhiều câu hỏi', than, { footer: '<button type="button" class="btn" data-psdanluu="1" style="min-height:48px">' + (duyet ? 'Thêm vào và cho dùng' : 'Thêm vào, gửi duyệt') + '</button>' });
+  var o = k.querySelector('#psDanO');
+  if (o) o.oninput = function () { psDanChu = o.value; var d = document.getElementById('psDanKq'); if (d) d.innerHTML = psDanKqHtml(psDocDan(psDanChu)); };
+  ccGanBam(k, async function (e) {
+    if (!e.target.closest('[data-psdanluu]') || psDang) return;
+    var r = psDocDan(psDanChu);
+    if (!r.cau.length) { toast('Chưa có câu nào đọc được.', 4000); return; }
+    psDang = 1;
+    try {
+      var x = await api('vagabond.dao_tao_soan.nhap_nhieu', { cau: JSON.stringify(r.cau), trang_thai: duyet ? 'dung' : 'cho_duyet' });
+      toast('Đã thêm ' + x.so + ' câu.', 3500); psDang = 0; psDanChu = ''; back(); scrPuSoan();
+    } catch (er) { psDang = 0; toast(errMsg(er), 6000); }
+  });
+}
+function psDanKqHtml(r) {
+  if (!r.cau.length && !r.loi.length) return '<div style="font-size:13px;color:var(--ui-text-2,#475467)">Chưa có chữ nào.</div>';
+  return ccHang(ccChip('Đọc được ' + r.cau.length + ' câu', 'g') + (r.loi.length ? ccChip(r.loi.length + ' câu lỗi', 'r') : '')) +
+    r.loi.map(function (x) { return '<div style="font-size:13px;color:#b42318;margin-top:6px;line-height:1.4">' + h(x) + '</div>'; }).join('');
 }
