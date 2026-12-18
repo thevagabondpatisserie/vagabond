@@ -374,9 +374,17 @@ def _tim_tren_mang():
 		# Codex #862: lưu tiêu chí mới trong lúc lượt trước còn chạy: thay lượt, lượt cũ trả về bị bỏ qua.
 		luc_cu = xep[-1]["luc"]
 		ch2 = dict(at.mo(app)["cau_hinh"], tim_khu_vuc="ha_noi")
-		with gia_lap, gia_xep:
+
+	def ai_loi(ten, ch):
+		# Thu mua lưu tiêu chí mới đúng lúc AI của lượt cũ đang chạy, rồi lượt cũ lỗi.
+		with _La(tm), gia_lap, gia_xep:
 			at.luu(cau_hinh=frappe.as_json(ch2), name=app)
-		la("đổi tiêu chí khi đang tìm: xếp lượt thay", len(xep), so + 2)
+		raise RuntimeError("AI giả lỗi")
+
+	la("lượt cũ lỗi sau khi lượt mới đã xếp: bỏ qua, không ghi lỗi đè lượt mới",
+		(at.chay_tim_nguon(app, tm, luc=luc_cu, goi_ai=ai_loi), len(xep) - so,
+			frappe.db.get_value("Vagabond Atelier App", app, "nguon_tim_trang_thai")),
+		("bo-qua", 2, "dang_tim"))
 	la("lượt theo tiêu chí cũ trả về: bỏ qua", at.chay_tim_nguon(app, tm, luc=luc_cu, goi_ai=ai_gia), "bo-qua")
 
 	def ai_them(ten, ch):

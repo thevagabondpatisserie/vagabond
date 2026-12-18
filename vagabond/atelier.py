@@ -729,6 +729,9 @@ def chay_tim_nguon(name, nguoi, luc=None, goi_ai=None):
 		return "xong"
 	except Exception as e:
 		frappe.db.rollback()
+		# Codex #862: lượt cũ (đã có lượt mới thay) lỗi thì không ghi lỗi đè lên trạng thái của lượt mới.
+		if luc and str(frappe.db.get_value(DT_APP, name, "nguon_tim_luc") or "") != str(luc):
+			return "bo-qua"
 		frappe.log_error(title="atelier: tim tren mang %s" % name, message=frappe.get_traceback())
 		cau = str(e) if isinstance(e, (RuntimeError, frappe.ValidationError)) else "Tìm trên mạng chưa được. Bấm Tìm lại."
 		try:
