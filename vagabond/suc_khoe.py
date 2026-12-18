@@ -131,7 +131,7 @@ def _nguon_tac_vu(bay_gio, viec=None, nhat_ky=None, chi_ten=None):
 
 def _doc_loi(bay_gio, tien_to=None):
 	"""Error Log 24 giờ qua, tối đa 5000 dòng mới nhất. tien_to (ca bench): chỉ dòng của ca."""
-	# v903: bỏ dòng hạ tầng ngay trong câu đọc, để vài trăm dòng lúc deploy không chiếm chỗ
+	# v904: bỏ dòng hạ tầng ngay trong câu đọc, để vài trăm dòng lúc deploy không chiếm chỗ
 	# của dòng thật dưới trần 5000 (sổ mẫu lỗi loại 2).
 	sql = "select method, creation from `tabError Log` where creation >= %(tu)s and method not in %(bo)s"
 	tham = {"tu": frappe.utils.add_to_date(bay_gio, hours=-24), "bo": list(T.BO_QUA_LOI_LAP)}

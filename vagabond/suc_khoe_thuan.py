@@ -190,7 +190,7 @@ def nhom_loi(tieu_de):
 	return m.group(1) if m else "khac"
 
 
-# v903: dòng Frappe tự ghi khi site đang cập nhật (bật chế độ bảo trì lúc deploy): mỗi lần
+# v904: dòng Frappe tự ghi khi site đang cập nhật (bật chế độ bảo trì lúc deploy): mỗi lần
 # deploy vài trăm dòng, không có gì hỏng để sửa (site 18/12: 268 dòng lúc deploy v902).
 BO_QUA_LOI_LAP = ("Session Stopped",)
 
@@ -223,7 +223,7 @@ def danh_gia_sao_luu(lan_cuoi, bay_gio, doc_duoc=True):
 	"""Bản sao lưu gần nhất thấy trên máy chủ. Không đọc được thư mục là THIẾU NGUỒN (không xanh);
 	quá 26 giờ là CŨ.
 
-	v903: đọc được mà không có tệp nào là TẮT (không kiểm tại chỗ), KHÔNG phải chưa chạy:
+	v904: đọc được mà không có tệp nào là TẮT (không kiểm tại chỗ), KHÔNG phải chưa chạy:
 	Frappe Cloud chép bản sao lưu ra kho ngoài rồi xoá bản trên máy chủ site (18/12/2026: mục
 	Backups có bản thành công mỗi ngày, thư mục site rỗng). Chỉ nhìn được ở Frappe Cloud."""
 	if not doc_duoc:

@@ -394,7 +394,7 @@ def lay_ten(ht):
 			ten = d.get("display_name") or ""
 			anh = (d.get("avatars") or {}).get("240") or d.get("avatar") or ""
 	except Exception:
-		# v903: việc nền chạy cho mỗi khách mới; Facebook từ chối đọc tên thì cùng một lỗi
+		# v904: việc nền chạy cho mỗi khách mới; Facebook từ chối đọc tên thì cùng một lỗi
 		# lặp cả trăm lần một ngày (site 18/12: 105 dòng). Giãn 6 giờ một dòng.
 		from vagabond import loi_gian
 

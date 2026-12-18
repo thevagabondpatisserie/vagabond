@@ -53,7 +53,7 @@ CK_DAT = (CK_CO, CK_MTT, CK_KHONG_MA)
 _HANG = {CK_CHUA: 0, CK_THIEU: 1, CK_KHONG_MA: 2, CK_MTT: 2, CK_CO: 3}
 LOI_TOI_DA = 5
 MOI_NHIP = 30
-# v903 (site 18/12/2026): đường tải XML của M-Invoice trả HTTP 400 cho MỌI tờ (4.104 tờ hỏng đủ
+# v904 (site 18/12/2026): đường tải XML của M-Invoice trả HTTP 400 cho MỌI tờ (4.104 tờ hỏng đủ
 # 5 lần, chưa tờ nào tải được), mỗi lần một dòng Error Log: 1.899 dòng/24 giờ. Nay một nhịp
 # gặp DUNG_SAU_HONG lần tải hỏng liền mà chưa tờ nào tải được thì dừng nhịp, và lỗi tải chỉ
 # ghi MỘT dòng giãn GIO_BAO_TAI_HONG giờ thay vì mỗi tờ một dòng.
@@ -301,7 +301,7 @@ def xu_ly(pi, mi):
 	"""Một hoá đơn mua: đánh giá XML đang có; chưa đủ thì kéo XML từ M-Invoice,
 	kiểm đúng hoá đơn rồi đính. Trả dict {tt, keo, vet, tai_hong}. Hỏng thì nâng số lần.
 
-	tai_hong (v903): M-Invoice không trả được XML. Lỗi này KHÔNG ghi Error Log từng tờ;
+	tai_hong (v904): M-Invoice không trả được XML. Lỗi này KHÔNG ghi Error Log từng tờ;
 	quet() gom thành một dòng giãn. Lỗi khác (sai hoá đơn, thiếu chữ ký) vẫn ghi từng tờ."""
 	from vagabond.hoa_don_thu import DT_HD, _dinh, _mst_cong_ty, ten_xml
 

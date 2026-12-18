@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v903 (anh Việt hỏi 18/12/2026 trên màn Hôm nay của giám đốc): lỗi lặp trên máy chủ.
+"""v904 (anh Việt hỏi 18/12/2026 trên màn Hôm nay của giám đốc): lỗi lặp trên máy chủ.
 
 Site 18/12 trong 24 giờ: 1.899 dòng "https://...invoice.xml -> HTTP 400" (M-Invoice từ chối tải XML
 hoá đơn mua, chưa tờ nào tải được, mỗi tờ một dòng và tiêu đề là đường dẫn vì log_error gọi theo vị
@@ -53,7 +53,7 @@ class _BangLoi(object):
 		return types.SimpleNamespace(db=types.SimpleNamespace(exists=self.exists), log_error=self.log_error)
 
 
-@ca("v903 loi_gian: cùng tiêu đề trong 6 giờ chỉ một dòng; quá 6 giờ, tiêu đề khác thì ghi; bảng hỏng thì vẫn ghi")
+@ca("v904 loi_gian: cùng tiêu đề trong 6 giờ chỉ một dòng; quá 6 giờ, tiêu đề khác thì ghi; bảng hỏng thì vẫn ghi")
 def _gian():
 	b = _BangLoi()
 	fr = b.fr()
@@ -75,7 +75,7 @@ def _gian():
 	la("không đọc được bảng: thà ghi thừa", log, ["mo_dun: viec"])
 
 
-@ca("v903 hết số dư AI: cache quên giữa các tiến trình vẫn chỉ MỘT dòng Error Log trong 6 giờ")
+@ca("v904 hết số dư AI: cache quên giữa các tiến trình vẫn chỉ MỘT dòng Error Log trong 6 giờ")
 def _het_so_du():
 	from vagabond import mo_hinh_ai as M
 
@@ -126,7 +126,7 @@ def _nhip(kho, b):
 			v.stop()
 
 
-@ca("v903 kéo XML M-Invoice hỏng chung: nhịp dừng sau 3 lần hỏng liền, một dòng tiêu đề mô-đun, nhịp sau không thêm dòng")
+@ca("v904 kéo XML M-Invoice hỏng chung: nhịp dừng sau 3 lần hỏng liền, một dòng tiêu đề mô-đun, nhịp sau không thêm dòng")
 def _keo_xml():
 	la("thuần: 3 lần hỏng liền chưa kéo được thì dừng", (C.nen_dung(3, 0), C.nen_dung(2, 0), C.nen_dung(5, 1)), (True, False, False))
 	b = _BangLoi()
@@ -144,7 +144,7 @@ def _keo_xml():
 	la("tờ đầu tải được: không dừng, đi hết 6 tờ", (_nhip(kho2, b2), len(kho2.goi)), (1, 6))
 
 
-@ca("v903 tin Zalo chưa có nhóm nhận: gọi 20 lần chỉ một dòng Error Log cho mỗi tin")
+@ca("v904 tin Zalo chưa có nhóm nhận: gọi 20 lần chỉ một dòng Error Log cho mỗi tin")
 def _zalo():
 	# Bản Frappe giả chung chưa có get_url khi chạy lẻ tệp này (cùng cách thu_tin_zalo_604).
 	if not hasattr(frappe.utils, "get_url"):
@@ -161,7 +161,7 @@ def _zalo():
 	dung("tiêu đề nói chưa có nhóm nhận", b.dong[0]["method"].startswith("Zalo: chưa có nhóm nhận"))
 
 
-@ca("v903 gom lỗi lặp bỏ Session Stopped lúc deploy; thư mục sao lưu rỗng không mở sự cố, có tệp cũ vẫn báo cũ")
+@ca("v904 gom lỗi lặp bỏ Session Stopped lúc deploy; thư mục sao lưu rỗng không mở sự cố, có tệp cũ vẫn báo cũ")
 def _gom():
 	luc = datetime.datetime(2026, 8, 15, 9, 0)
 	dong = [("Session Stopped", luc)] * 300 + [("mo_hinh_ai: het so du Anthropic", luc)] * 6

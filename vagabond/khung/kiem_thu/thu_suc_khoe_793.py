@@ -89,10 +89,10 @@ def _loi_lap():
 	la("mức theo số", (T.muc_loi_lap(5), T.muc_loi_lap(30), T.muc_loi_lap(200)), (T.NHE, T.VUA, T.NANG))
 
 
-@ca("#793 sao lưu: không đọc được thư mục là chưa kiểm được, không có tệp là không kiểm tại chỗ (v903), quá 26 giờ là cũ")
+@ca("#793 sao lưu: không đọc được thư mục là chưa kiểm được, không có tệp là không kiểm tại chỗ (v904), quá 26 giờ là cũ")
 def _sao_luu():
 	la("đọc hỏng", T.danh_gia_sao_luu(None, LUC, doc_duoc=False), T.THIEU_NGUON)
-	# v903: Frappe Cloud cất bản sao lưu ở kho ngoài, thư mục site rỗng là bình thường: không mở sự cố.
+	# v904: Frappe Cloud cất bản sao lưu ở kho ngoài, thư mục site rỗng là bình thường: không mở sự cố.
 	la("không có tệp", T.danh_gia_sao_luu(None, LUC), T.TAT)
 	dung("không có tệp: không mở sự cố", not T.la_su_co({"tt": T.danh_gia_sao_luu(None, LUC)}))
 	la("25 giờ", T.danh_gia_sao_luu(LUC - timedelta(hours=25), LUC), T.ON)

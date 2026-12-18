@@ -433,7 +433,7 @@ def _lech_pancake(o, rows, giam_don=0):
 		return 0.0
 	d = flt(gia_pancake.lech_tong(_tong_niem_yet(o), tong_pk, nguong=1.0))
 	if d:
-		# v903: gọi bằng tên tham số. Gọi theo vị trí (lời, tiêu đề) thì Frappe lấy LỜI làm tiêu đề
+		# v904: gọi bằng tên tham số. Gọi theo vị trí (lời, tiêu đề) thì Frappe lấy LỜI làm tiêu đề
 		# khi lời không xuống dòng, nên mỗi đơn lệch thành một tiêu đề riêng trên Error Log.
 		frappe.log_error(
 			title="ban_hang: lech tong don Pancake",

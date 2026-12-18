@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Ghi Error Log giãn: cùng tiêu đề tối đa một dòng trong N giờ (v903, 18/12/2026).
+"""Ghi Error Log giãn: cùng tiêu đề tối đa một dòng trong N giờ (v904, 18/12/2026).
 
 Màn Hôm nay của giám đốc đếm 141 dòng "mo_hinh_ai: het so du Anthropic" trong 24 giờ dù
 mã chỉ định ghi 6 giờ một lần: cờ giãn để trong bộ nhớ đệm (cache) không giữ được giữa

@@ -350,7 +350,7 @@ def _ghi_het_so_du():
 		if ca.get_value(KHOA_DA_BAO_HET_SO_DU):
 			return
 		ca.set_value(KHOA_DA_BAO_HET_SO_DU, 1, expires_in_sec=BAO_LAI_HET_SO_DU)
-		# v903: cờ trong cache không đủ (site 18/12: 141 dòng/24 giờ), nên giãn thêm theo chính
+		# v904: cờ trong cache không đủ (site 18/12: 141 dòng/24 giờ), nên giãn thêm theo chính
 		# bảng Error Log: đã có dòng cùng tiêu đề trong BAO_LAI_HET_SO_DU giây thì thôi ghi.
 		from vagabond import loi_gian
 

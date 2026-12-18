@@ -99,6 +99,7 @@ TIN = {
 	"bgd_ds_tai_tay": ("Ban giám đốc", "Tệp đối soát tải tay chờ giám đốc duyệt",
 		"Ngay khi có người tải tay tệp đối soát, hoặc thư đối tác không chữ ký số đang chờ duyệt.", "viec", "cong_no"),
 	# v646 Cài đặt tự động hoá (viec_tu_dong.py): việc máy soạn sẵn, quá hạn mới báo.
+	# 18/12/2026 (kế toán phải hỏi "hoàn cọc xong chưa"): hoan_coc.py báo kế toán khi đã ghi sổ (mã kt_hoan_coc_xong bên dưới).
 	"bgd_kiem_ke_qua_han": ("Ban giám đốc", "Phiếu kiểm kê chờ duyệt quá lâu (bậc 2)",
 		"Phiếu kiểm kê Chờ duyệt quá bậc hai (mặc định 72 giờ, tức 3 ngày) mà quản lý kho chưa ghi sổ.", "viec", "kho"),
 	# v817 (anh Việt chốt bậc nhắc 14/12/2026: tới hạn nhắc người làm, sau 1 ngày lên quản lý,
@@ -132,6 +133,8 @@ TIN = {
 		"Sales gửi giá hợp đồng thấp hơn bảng mức sàn cho một quán sỉ, chờ Kế toán duyệt hoặc trả lại.", "viec", "cong_no"),
 	"kt_hoan_tien": ("Hoá đơn, kế toán", "Yêu cầu hoàn tiền chờ chi",
 		"Sales gửi yêu cầu hoàn tiền cho khách, chờ kế toán chuyển khoản.", "viec", "cong_no"),
+	"kt_hoan_coc_xong": ("Hoá đơn, kế toán", "Đã hoàn cọc cho khách, đã ghi sổ",
+		"Giám đốc đã chuyển trả cọc từ TK cá nhân, máy hoặc kế toán đã ghi sổ phiếu hoàn cọc.", "thong_bao", "cong_no"),
 	"kt_de_nghi_chi": ("Hoá đơn, kế toán", "Đề nghị chi chờ duyệt hoặc bị trả lại",
 		"Đề nghị chi chuyển sang bước duyệt kế tiếp, hoặc bị trả về người lập.", "viec", "cong_no"),
 	"kt_tra_truoc_kiem": ("Hoá đơn, kế toán", "Phiếu trả trước chờ kiểm",
@@ -1458,7 +1461,7 @@ def bao_hoac_ghi_loi(loai, chu_de, tieu_de, dong=None, **kw):
 		if co_nhom_nhan(loai, chu_de, kw.get("ma_tin")):
 			return ten
 		t, loi = chu_chua_nhom(loai, chu_de, kw.get("nguon"), kw.get("ma_tin"))
-		# v903: cùng một tin chưa có nhóm nhận thì 6 giờ một dòng (site 18/12: 60 dòng/ngày
+		# v904: cùng một tin chưa có nhóm nhận thì 6 giờ một dòng (site 18/12: 60 dòng/ngày
 		# cho cùng tin Dự chi công nợ); việc cần làm là tích tin cho nhóm, không phải đọc từng dòng.
 		from vagabond import loi_gian
 
@@ -1483,7 +1486,7 @@ def _ghi_hop_thu(tin):
 		noi_dung, bo = bo_dong_tien(noi_dung)
 		if bo:
 			# Nơi phát soạn lọt số tiền: tin vẫn đi (đã lọc), kỹ thuật biết để sửa nơi phát.
-			# v903: giãn 6 giờ (site 18/12: 60 dòng/ngày cho cùng tin tm_du_chi). Tiêu đề giữ nguyên
+			# v904: giãn 6 giờ (site 18/12: 60 dòng/ngày cho cùng tin tm_du_chi). Tiêu đề giữ nguyên
 			# để nhóm lỗi lặp đúng mô-đun; mã tin nằm trong lời.
 			from vagabond import loi_gian
 
