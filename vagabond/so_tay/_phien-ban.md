@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v898
+- Máy gợi ý cấp cho thành phần
+- Kế toán lên mã và ghi sổ phiếu đề xuất
+
 ## v897
 - Pâtisserie University: học 3 câu mỗi ca
 
