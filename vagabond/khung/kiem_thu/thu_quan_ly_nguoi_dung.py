@@ -447,7 +447,8 @@ def _dung_chung_phep():
 
 @ca("man hien ro nguoi lot vao chi vi tim dung email")
 def _nhan_tren_man():
-	dung("co nhan tai khoan web", "tài khoản web" in JS)
+	# v900 (anh Viet 18/12/2026): bo chu "tai khoan web" voi nhan vien, dong chua co goi noi viec can lam.
+	dung("dong chua co goi noi viec can lam", "chưa vào được phân hệ nào" in JS)
 	dung("co nhan ngoai danh sach", "ngoai_pham_vi" in JS)
 
 

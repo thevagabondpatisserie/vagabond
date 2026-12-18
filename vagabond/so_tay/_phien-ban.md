@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v901
+- Gói quyền tự xếp khi mời nhân viên theo bộ phận
+
 ## v900
 - Giá khách sỉ: bảng giá của quán và giá hợp đồng
 - Nhận bảng giá sỉ tự động qua Zalo

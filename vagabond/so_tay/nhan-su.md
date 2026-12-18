@@ -362,6 +362,7 @@ Mời từng người bằng email có link riêng: đặt mật khẩu, điền
 1. Nhân sự, ô Mời nhân viên, bấm [[Mời nhân viên]], chọn Mời thủ công.
 2. Điền Họ và tên, Email, Ngày gia nhập công ty, Chi nhánh, Bộ phận, Chức vụ, Loại nhân viên. Bấm [[Gửi lời mời]].
 3. Không có ô lương: lương nhân viên cũ Phòng Nhân sự giữ.
+4. Máy tự xếp gói quyền theo bộ phận đã chọn (xem mục Gói quyền tự xếp khi mời nhân viên theo bộ phận).
 
 **Tài khoản Phòng Nhân sự** (chỉ Kế toán, giám đốc): bấm [[Mời nhân viên]], chọn Tài khoản Phòng Nhân sự; rồi chọn tài khoản ở Cài đặt nhân sự.
 

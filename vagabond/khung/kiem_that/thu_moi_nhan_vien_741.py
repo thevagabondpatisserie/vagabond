@@ -60,6 +60,10 @@ def _moi_nv():
 	# Codex #678 vòng 3: khoá email còn giữ sau khi hàm trả về (nhả lúc giao dịch kết thúc), để lượt
 	# mời thứ hai đợi tới khi hồ sơ của lượt đầu đã commit.
 	la("khoá email giữ tới hết giao dịch", frappe.db.sql("select is_used_lock(%s) = connection_id()", ("vgb_moi_nv:" + email,))[0][0], 1)
+	# v900 (Codex #864): bộ phận riêng của ca (_bo_phan), tên không gợi gói nào nên máy không tự
+	# xếp gói; ca gói theo bộ phận ở cuối tệp dựng bộ phận riêng có tên gợi gói.
+	from vagabond import nguoi_dung as nd
+	la("bộ phận riêng không ai thuộc: không tự xếp gói", nd._goi_da_luu(email), [])
 	la("tài khoản không có vai nào", _vai(email), [])
 	la("đúng một hồ sơ", frappe.db.count(hs.DT, {"email": email}), 1)
 	_bi_chan("mời lại cùng email", lambda: mnv.moi(json.dumps({"loai": "nhan_vien", "ho_ten": "Lần hai", "email": email, "bo_phan": bp, "loai_nv": "Toàn thời gian"})),
@@ -166,3 +170,53 @@ def _quyen():
 			_bi_chan("người lạ gọi %s" % ten, goi)
 	finally:
 		frappe.set_user(goc)
+
+
+def _bo_phan_ten(ten):
+	"""v900: bộ phận riêng của ca theo tên (không ai thuộc), để máy đoán gói theo tên."""
+	goc = frappe.db.get_value("Department", {"is_group": 1}, "name") or "All Departments"
+	d = frappe.get_doc({"doctype": "Department", "department_name": "%s %s" % (ten, uuid.uuid4().hex[:6]),
+		"parent_department": goc, "company": nen.cong_ty()})
+	d.insert(ignore_permissions=True)
+	nen._DA_TAO.append(("Department", d.name))
+	return d.name
+
+
+@ca("v900 mời nhân viên trên ERPNext thật: bộ phận Giao hàng tự xếp gói Shipper, Sales tự xếp gói Sales (vào Desk), "
+	"Kho không tự xếp; huỷ lời mời gỡ gói máy xếp rồi tắt tài khoản")
+def _v900_goi_theo_bo_phan():
+	from vagabond import nguoi_dung as nd
+	tag = uuid.uuid4().hex[:8]
+	co_that = nd._vai_co_that()
+	ket = {}
+	for ten, mong in (("KT900 Giao hàng", "shipper"), ("KT900 Sales", "sales"), ("KT900 Kho", "")):
+		bp = _bo_phan_ten(ten)
+		email = "g900%s%s@example.com" % (mong or "kho", tag)
+		r = mnv.moi(json.dumps({"loai": "nhan_vien", "ho_ten": "Kiểm Thử Gói %s" % tag, "email": email, "bo_phan": bp,
+			"loai_nv": "Toàn thời gian"}))
+		nen._DA_TAO.append((hs.DT, r["k"]))
+		nen._DA_TAO.append(("User", email))
+		ket[mong] = (email, r)
+		la("%s: gói đã lưu" % ten, nd._goi_da_luu(email), [mong] if mong else [])
+		vai_mong = sorted(set(nd.GOI_THEO_KEY[mong]["vai"]) & co_that) if mong else []
+		la("%s: vai trên ERPNext thật đúng vai gói" % ten, _vai(email), vai_mong)
+		dung("%s: câu báo nói gói hoặc chỗ xếp tay" % ten,
+			(nd.GOI_THEO_KEY[mong]["ten"] in r["loi_nhan"]) if mong else ("chưa có gói quyền mặc định" in r["loi_nhan"]))
+		nk = frappe.db.get_value(hs.DT, r["k"], "nhat_ky") or ""
+		# Có gói hay không, nhật ký hồ sơ đều ghi câu báo gói (Kho: chưa có gói mặc định, xếp tay).
+		dung("%s: nhật ký hồ sơ ghi câu báo gói" % ten, "Gói quyền theo bộ phận" in nk
+			and ((nd.GOI_THEO_KEY[mong]["ten"] in nk) if mong else ("chưa có gói quyền mặc định" in nk)))
+	# Gói Sales có vai vào Desk: khung đổi tài khoản thành nội bộ. Shipper không có vai Desk.
+	la("Sales: tài khoản nội bộ", frappe.db.get_value("User", ket["sales"][0], "user_type"), "System User")
+	# Huỷ lời mời: gỡ gói máy xếp, tài khoản vừa tạo bị tắt như trước v900.
+	email, r = ket["shipper"]
+	mnv.huy(r["k"])
+	la("huỷ: gỡ vai gói", _vai(email), [])
+	la("huỷ: bỏ gói lưu", nd._goi_da_luu(email), [])
+	la("huỷ: tắt tài khoản vừa tạo", int(frappe.db.get_value("User", email, "enabled")), 0)
+	# Người quản lý đổi gói trước khi huỷ thì huỷ không gỡ gói người quản lý chọn.
+	email, r = ket["sales"]
+	nd.dat_goi(email, "quay")
+	mnv.huy(r["k"])
+	la("đổi gói rồi huỷ: giữ gói người quản lý chọn", nd._goi_da_luu(email), ["quay"])
+	dung("đổi gói rồi huỷ: tài khoản không bị tắt vì còn vai", int(frappe.db.get_value("User", email, "enabled")) == 1)
