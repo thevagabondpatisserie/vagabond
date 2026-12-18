@@ -487,3 +487,29 @@ def _():
 	for m, bp, gom in (("kt_hoan_coc_xong", "Hoá đơn, kế toán", "v2"),):
 		dung("danh mục %s thuộc %s" % (m, bp), re.search(r'"%s": \("%s"' % (m, bp), nguon) is not None)
 		dung("mã gom %s là %s" % (m, gom), '"%s": "%s"' % (m, gom) in gop)
+
+
+@ca("v901 form Hoàn cọc: chọn ngân hàng trong hộp thì lưu TÊN ngân hàng, không phải cả dòng (lỗi [object Object] 18/12)")
+def _():
+	import json
+	import os
+	import shutil
+	import subprocess
+	from pathlib import Path
+
+	if not shutil.which("node"):
+		dung("máy kiểm có node", False)
+		return
+	goc = Path(hc.__file__).parent
+	bep = goc / "public" / "js" / "bep"
+	js = goc / "khung" / "kiem_thu" / "hanh_vi" / "hoan_coc_ngan_hang_901.js"
+	r = subprocess.run(["node", str(js), str(bep / "00-nen.js"), str(bep / "55-so-du-tra-truoc.js")],
+		capture_output=True, text=True, timeout=60, env=dict(os.environ))
+	dung("node chạy được: " + r.stderr[-400:], r.returncode == 0)
+	kq = json.loads(r.stdout or "{}")
+	la("không lỗi khi chạy màn", kq.get("loi"), None)
+	la("ô ngân hàng giữ chuỗi", kq.get("loai"), "string")
+	la("đúng tên ngân hàng đã bấm", kq.get("ngan_hang"), "TCB - Ngân hàng thử B")
+	dung("nút không hiện [object Object]", kq.get("co_object") is False)
+	dung("nút hiện tên ngân hàng đã chọn", kq.get("nut_dung") is True)
+	la("gửi lên máy chủ đúng tên ngân hàng", kq.get("gui_ngan_hang"), "TCB - Ngân hàng thử B")
