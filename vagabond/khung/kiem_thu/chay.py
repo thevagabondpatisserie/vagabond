@@ -619,6 +619,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_atelier_889,
 	thu_atelier_890,
 	thu_atelier_tim_web_899,
+	thu_atelier_900,
 )
 
 

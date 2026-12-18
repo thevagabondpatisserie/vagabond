@@ -122,6 +122,46 @@ def _app_cua_toi(name, khoa=False):
 	return doc
 
 
+def bo_phan_cua(nguoi):
+	"""Bộ phận đang ghi của một tài khoản (User.custom_phong_ban, rồi custom_bo_phan), đọc mỗi lần gọi."""
+	from vagabond import nguoi_dung
+	return nguoi_dung._bo_phan_cua(nguoi) or ""
+
+
+def _cung_bo_phan(doc, nguoi, bp_nguoi=None, nho=None):
+	"""App đang chia sẻ và người này cùng bộ phận với chủ app (bộ phận đọc lúc này, không lưu sẵn)."""
+	if not doc.get("chia_se"):
+		return False
+	bp = bo_phan_cua(nguoi) if bp_nguoi is None else bp_nguoi
+	if not bp:
+		return False
+	nho = {} if nho is None else nho
+	if doc.owner not in nho:
+		nho[doc.owner] = bo_phan_cua(doc.owner)
+	return nho[doc.owner] == bp
+
+
+def _app_dung_duoc(name):
+	"""App người đang đăng nhập MỞ được: app của chính mình, hoặc app đang chia sẻ cho bộ phận của mình
+	(v900, anh Việt chọn 18/12: chủ app bấm Chia sẻ là cả bộ phận dùng ngay, người khác chỉ dùng, không sửa).
+	Trả (doc, la_chu). Sửa, tắt, tìm nguồn, gửi email vẫn chỉ qua _app_cua_toi."""
+	if not name or not frappe.db.exists(DT_APP, name):
+		frappe.throw("Không tìm thấy app này. Có thể app đã bị tắt.", frappe.DoesNotExistError)
+	doc = frappe.get_doc(DT_APP, name)
+	if doc.owner == frappe.session.user:
+		_chan_quyen(doc.phan_he)
+		return doc, True
+	if doc.trang_thai != TT_DUNG or not _cung_bo_phan(doc, frappe.session.user):
+		_ghi_nk("Từ chối", ket_qua="Mở app của tài khoản khác, không chia sẻ cho bộ phận này")
+		frappe.throw("App này là app của tài khoản khác và không chia sẻ cho bộ phận của bạn.", frappe.PermissionError)
+	_chan_quyen(doc.phan_he)
+	return doc, False
+
+
+def _ten_nguoi(nguoi):
+	return frappe.db.get_value("User", nguoi, "full_name") or nguoi
+
+
 def _cau_hinh(doc):
 	try:
 		ch = json.loads(doc.cau_hinh or "{}")
@@ -169,11 +209,11 @@ def _chay(ch):
 	return ph["chay"](ch)
 
 
-def _goi_app(doc, ch=None):
+def _goi_app(doc, ch=None, nguon=True):
 	ch = ch or _cau_hinh(doc)
 	return {"name": doc.name, "ten": doc.ten, "loai": doc.loai, "phan_he": doc.phan_he, "mat_hang": doc.mat_hang,
 		"canh_bao_chu": doc.canh_bao_chu or "", "canh_bao_luc": str(doc.canh_bao_luc or ""),
-		"cau_hinh": ch, "mo_ta": ac.mo_ta(ch), "nguon": _goi_nguon(doc, ch) if not doc.is_new() else None}
+		"cau_hinh": ch, "mo_ta": ac.mo_ta(ch), "nguon": _goi_nguon(doc, ch) if (nguon and not doc.is_new()) else None}
 
 
 # ------------------------------------------------------------------ đọc câu, xem trước
@@ -367,17 +407,127 @@ def luu(cau_hinh=None, cau_goc=None, name=None):
 def mo(name=None):
 	"""Mở lại một app đã lưu: kiểm quyền, chạy trên dữ liệu hiện tại."""
 	_chan_neu_tat()
-	doc = _app_cua_toi(name)
+	doc, la_chu = _app_dung_duoc(name)
 	if doc.trang_thai != TT_DUNG:
 		frappe.throw("App này đã tắt.", frappe.DoesNotExistError)
 	ch = _cau_hinh(doc)
 	sach, loi = ac.kiem_cau_hinh(ch)
+	# v900: người dùng chung chỉ xem kết quả; nguồn tìm trên mạng, Nhận, email xin báo giá là việc của chủ app.
+	chung = {"cua_toi": la_chu, "chia_se": bool(doc.chia_se), "chu_ten": "" if la_chu else _ten_nguoi(doc.owner),
+		"bo_phan": bo_phan_cua(doc.owner) if (la_chu or doc.chia_se) else ""}
 	if loi:
 		_ghi_nk("Mở", app=doc.name, ket_qua="Cấu hình không còn hợp lệ")
-		return dict(_goi_app(doc, ch), loi=loi, ket_qua=None)
-	kq = _chay(sach)
-	_ghi_nk("Mở", app=doc.name)
-	return dict(_goi_app(doc, sach), ket_qua=_goi_ket_qua(kq))
+		ra = dict(_goi_app(doc, ch, nguon=la_chu), loi=loi, ket_qua=None)
+	else:
+		kq = _chay(sach)
+		_ghi_nk("Mở", app=doc.name, ket_qua="" if la_chu else "App chia sẻ của " + doc.owner)
+		ra = dict(_goi_app(doc, sach, nguon=la_chu), ket_qua=_goi_ket_qua(kq))
+	ra.update(chung)
+	return ra
+
+
+@frappe.whitelist(methods=["POST"])
+def chia_se(name=None, bat=1):
+	"""Chủ app bật hoặc tắt chia sẻ cho bộ phận của mình. Chỉ chủ app; app phải đang dùng."""
+	_chan_neu_tat()
+	bat = str(bat).strip().lower() not in ("0", "false", "")
+	doc = _app_cua_toi(name, khoa=True)
+	if doc.trang_thai != TT_DUNG:
+		frappe.throw("App này đã tắt, không chia sẻ được.")
+	bp = bo_phan_cua(doc.owner)
+	if bat and not bp:
+		frappe.throw("Tài khoản của bạn chưa ghi bộ phận nên chưa chia sẻ được. Nhờ quản trị hệ thống ghi bộ phận "
+			"trong màn Quản lý người dùng rồi bấm Chia sẻ lại.", title="Chưa có bộ phận")
+	if bool(doc.chia_se) != bat:
+		doc.chia_se = 1 if bat else 0
+		doc.chia_se_luc = now_datetime() if bat else None
+		doc.flags.vgb_atelier = True
+		doc.save(ignore_permissions=True)
+		_ghi_nk("Chia sẻ" if bat else "Thôi chia sẻ", app=doc.name, ket_qua=bp if bat else "")
+	return {"name": doc.name, "chia_se": bool(doc.chia_se), "bo_phan": bp}
+
+
+def _phan_he_duoc(nguoi=None):
+	return [p for p in PHAN_HE_CHAY if duoc_phan_he(p, nguoi)]
+
+
+def duoc_tao(nguoi=None):
+	"""Người này tạo được app Atelier không (Atelier bật, có ít nhất một phân hệ). Trang chủ, trợ lý đọc."""
+	return bool(not cai_dat()["tat"] and _phan_he_duoc(nguoi))
+
+
+def _anh_mon(ds):
+	ma = list({a.mat_hang for a in ds if a.get("mat_hang")})
+	if not ma:
+		return {}
+	return {r.name: r.image or "" for r in frappe.get_all("Item", filters={"name": ["in", ma]}, fields=["name", "image"],
+		limit_page_length=0)}
+
+
+def _app_bo_phan(nguoi, cac_ph):
+	"""App người khác đang chia sẻ cho bộ phận của người này, trong phân hệ người này có quyền."""
+	bp = bo_phan_cua(nguoi)
+	if not bp or not cac_ph:
+		return []
+	nho = {}
+	ra = []
+	for a in frappe.get_all(DT_APP, filters={"chia_se": 1, "trang_thai": TT_DUNG, "owner": ["!=", nguoi],
+			"phan_he": ["in", cac_ph]}, fields=["name", "ten", "loai", "phan_he", "mat_hang", "owner", "chia_se",
+			"canh_bao_chu", "chia_se_luc"], order_by="chia_se_luc desc", limit_page_length=0):
+		if _cung_bo_phan(a, nguoi, bp, nho):
+			ra.append(a)
+	return ra
+
+
+@frappe.whitelist()
+def ds_app():
+	"""Ô App trên trang chủ (v900): app của tôi, app bộ phận chia sẻ, câu gợi ý. Mỗi dòng có chủ, trạng thái."""
+	cd = cai_dat()
+	nguoi = frappe.session.user
+	ph = _phan_he_duoc(nguoi)
+	ra = {"tat": cd["tat"], "duoc_tao": bool(ph and not cd["tat"]), "bo_phan": bo_phan_cua(nguoi),
+		"cua_toi": [], "bo_phan_ds": [], "goi_y": []}
+	if cd["tat"] or not ph:
+		return ra
+	toi = frappe.get_all(DT_APP, filters={"owner": nguoi, "trang_thai": TT_DUNG, "phan_he": ["in", ph]},
+		fields=["name", "ten", "loai", "phan_he", "mat_hang", "chia_se", "canh_bao_chu"], order_by="modified desc",
+		limit_page_length=0)
+	chung = _app_bo_phan(nguoi, ph)
+	anh = _anh_mon(toi + chung)
+	ten_chu = {}
+	for a in chung:
+		if a.owner not in ten_chu:
+			ten_chu[a.owner] = _ten_nguoi(a.owner)
+
+	def dong(a, la_chu):
+		return {"name": a.name, "ten": a.ten, "loai": a.loai, "phan_he": a.phan_he, "anh": anh.get(a.mat_hang, ""),
+			"chia_se": bool(a.chia_se), "canh_bao_chu": a.canh_bao_chu or "", "cua_toi": la_chu,
+			"chu_ten": "" if la_chu else ten_chu.get(a.owner, a.owner)}
+
+	ra["cua_toi"] = [dong(a, True) for a in toi]
+	ra["bo_phan_ds"] = [dong(a, False) for a in chung]
+	ra["goi_y"] = ac.goi_y(ph)
+	return ra
+
+
+@frappe.whitelist()
+def hieu_cau(cau=None):
+	"""Trợ lý ở mọi màn (v900): câu gõ hay nói có phải xin tạo app không, người này tạo được không.
+	Chỉ đọc câu bằng luật trong hệ thống, không gửi câu ra ngoài, không ghi gì."""
+	cau = str(cau or "").strip()[:ac.DAI_CAU]
+	cd = cai_dat()
+	tao = ac.la_cau_tao_app(cau)
+	chua = (not tao) and ac.xin_app_chua_co(cau)
+	duoc = bool(not cd["tat"] and _phan_he_duoc())
+	ly_do = ""
+	if (tao or chua) and not duoc:
+		ly_do = ("Vagabond Atelier đang tắt. Quản trị hệ thống bật lại ở Cài đặt Vagabond Atelier." if cd["tat"] else
+			"Hai loại app hiện có là so giá nhà cung cấp và theo dõi giá, đều đọc giá mua nên cần quyền Thu mua. "
+			"Cần dùng thì báo quản trị hệ thống cấp chức vụ Thu mua.")
+	elif chua:
+		ly_do = ("Hiện Vagabond Atelier làm được hai loại app: so giá nhà cung cấp và theo dõi giá. "
+			"App tự canh, tự nhắc mỗi ngày (ví dụ hàng sắp hết mà chưa có đơn mua) đang làm ở đợt sau.")
+	return {"tao_app": tao, "chua_co": chua, "duoc": duoc, "cau": ac.bo_chu_tao_app(cau) if tao else cau, "ly_do": ly_do}
 
 
 @frappe.whitelist()
@@ -410,16 +560,28 @@ def tat(name=None):
 
 def o_ghim(cac_khoa, nguoi=None):
 	"""Ô ghim "AT:<app>" còn dùng được của một người: {khoá: {ten, loai, canh_bao}}.
-	App của người khác, app đã tắt, mất quyền phân hệ, Atelier tắt: không trả."""
+	App đã tắt, mất quyền phân hệ, Atelier tắt, app người khác không (còn) chia sẻ cho bộ phận này: không trả.
+	v900: app bộ phận chia sẻ ghim được; cảnh báo vượt ngưỡng chỉ hiện trên ô của chủ app."""
 	nguoi = nguoi or frappe.session.user
 	ten = [k[3:] for k in cac_khoa or [] if isinstance(k, str) and k.startswith("AT:")]
 	if not ten or cai_dat()["tat"]:
 		return {}
 	ra = {}
-	for a in frappe.get_all(DT_APP, filters={"name": ["in", ten], "owner": nguoi, "trang_thai": TT_DUNG},
-			fields=["name", "ten", "loai", "phan_he", "canh_bao_chu"], limit_page_length=0):
+	nho = {}
+	bp = None
+	for a in frappe.get_all(DT_APP, filters={"name": ["in", ten], "trang_thai": TT_DUNG},
+			fields=["name", "ten", "loai", "phan_he", "canh_bao_chu", "owner", "chia_se"], limit_page_length=0):
+		la_chu = a.owner == nguoi
+		if not la_chu:
+			if not a.chia_se:
+				continue
+			if bp is None:
+				bp = bo_phan_cua(nguoi)
+			if not _cung_bo_phan(a, nguoi, bp, nho):
+				continue
 		if duoc_phan_he(a.phan_he, nguoi):
-			ra["AT:" + a.name] = {"ten": a.ten, "loai": a.loai, "canh_bao": a.canh_bao_chu or ""}
+			ra["AT:" + a.name] = {"ten": a.ten, "loai": a.loai, "canh_bao": (a.canh_bao_chu or "") if la_chu else "",
+				"chung": 0 if la_chu else 1}
 	return ra
 
 

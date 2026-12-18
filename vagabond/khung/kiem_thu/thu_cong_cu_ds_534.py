@@ -782,6 +782,7 @@ MIEN = {
 	"scrThuDonWeb": KHONG_PHAI,
 	"scrTbiGhi": "v838 form ghi Vệ sinh, Báo hỏng, Đã sửa; chỉ đọc vài Đề nghị chi của chính người ghi để liên kết, không phải sổ để tra",
 	"scrTsGiao": "v889 form Bàn giao tài sản; ds_nhan_vien chỉ mở ô chọn có tìm để chọn người nhận, không phải sổ để tra",
+	"scrAtelierApps": "v900 ô App: app Vagabond Atelier của một người và bộ phận (mỗi người tối đa 20 app), có hai hàng chip có đếm và ô tìm riêng; không phải sổ chứng từ để tra",
 }
 DOT1 = ("scrCongNo", "scrDuyetTang")
 

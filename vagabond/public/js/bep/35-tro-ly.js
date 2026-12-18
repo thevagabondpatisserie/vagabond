@@ -22,9 +22,43 @@ var TL_VAI = ['System Manager', 'Giám đốc', 'AP Giám đốc', 'Accounts Man
 
 var tlMo = 0, tlBan = 0, tlNhatKy = '';
 
-function tlDuocDung() {
+function tlLaQuanLy() {
   for (var i = 0; i < TL_VAI.length; i++) if (hasRole(TL_VAI[i])) return 1;
   return 0;
+}
+
+/* v900 (anh Việt chọn 18/12): mọi nhân viên tạo được app Vagabond Atelier thì thấy nút trợ lý ở mọi màn,
+   nói hoặc gõ việc muốn app làm. Cờ VGB_ATL_TAO do máy chủ trả trong ghim.lay. Hỏi cách dùng app vẫn chỉ quản lý. */
+var VGB_ATL_TAO = false;
+function tlDuocDung() {
+  return tlLaQuanLy() || (VGB_ATL_TAO ? 1 : 0);
+}
+
+/* Lời mở đầu khung trợ lý theo việc người này làm được. */
+function tlLoiGoi() {
+  var app = VGB_ATL_TAO ? 'Muốn có app riêng thì nói hoặc gõ việc app làm, ví dụ: Tạo app so giá bơ lạt cho 48 kg, ' +
+    'hoặc: Theo dõi giá whipping cream, báo tôi khi tăng hơn 5%. Hệ thống mở bản xem trước để bạn chọn mặt hàng rồi lưu.' : '';
+  if (!tlLaQuanLy()) return app;
+  return 'Hệ thống trả lời dựa trên tài liệu của chính phần mềm này, về cách dùng từng màn hình và ý nghĩa các câu ' +
+    'chặn.<br><br>Hệ thống chưa đọc dữ liệu thật của tiệm, nên không trả lời được tồn kho hay tình trạng đơn. ' +
+    'Việc cần quyết thì hỏi giám đốc.' + (app ? '<br><br>' + app : '');
+}
+
+/* Máy chủ báo người này tạo được app: bật cờ, gắn khung trợ lý và thêm nút trợ lý vào đầu màn đang mở. */
+function tlBatChoApp(co) {
+  if (!co || VGB_ATL_TAO) return;
+  VGB_ATL_TAO = true;
+  try { tlGan(); } catch (e) { }
+  try {
+    var vh = document.querySelector('.vh');
+    if (!vh || vh.querySelector('#vgbTl') || typeof uiBSvg !== 'function') return;
+    var nut = document.createElement('button');
+    nut.className = 'ic'; nut.id = 'vgbTl'; nut.setAttribute('aria-label', 'Trợ lý');
+    nut.innerHTML = uiBSvg('message-circle', 20);
+    nut.onclick = function () { try { tlMo ? tlDong() : tlBat(); } catch (e) { } };
+    var sau = vh.querySelector('#vgbAct') || vh.querySelector('#vgbAcc');
+    vh.insertBefore(nut, sau || null);
+  } catch (e) { }
 }
 
 function tlCss() {
@@ -67,6 +101,11 @@ function tlCss() {
     '#tlGui{flex:0 0 auto;padding:0 16px;border:0;border-radius:10px;background:#05323C;' +
     'color:#fff;font-size:15px;font-weight:600;cursor:pointer}' +
     '#tlGui:disabled{opacity:.5}' +
+    '#tlMic{flex:0 0 auto;width:44px;height:44px;border:1.5px solid #e5e7eb;border-radius:10px;background:#fff;' +
+    'color:#05323C;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}' +
+    '#tlMic svg{width:22px;height:22px}#tlMic.on{background:#d92d20;border-color:#d92d20;color:#fff}' +
+    '.tlTao{display:block;min-height:44px;padding:0 16px;margin:0 0 14px;border:0;border-radius:10px;' +
+    'background:#05323C;color:#fff;font-size:14.5px;font-weight:600;cursor:pointer}' +
     '.tlH{background:#e8f7fb;color:#05323C;border-radius:12px;padding:10px 12px;' +
     'margin:0 0 10px auto;max-width:88%;font-size:14.5px;line-height:1.5;width:fit-content}' +
     '.tlT{background:#f7f8fa;border-radius:12px;padding:11px 13px;margin:0 0 6px;' +
@@ -144,9 +183,31 @@ async function tlGui() {
   document.getElementById('tlThan').appendChild(cho);
   document.getElementById('tlThan').scrollTop = 9e9;
   try {
-    var r = await api('vagabond.tro_ly.hoi', { cau_hoi: cau, man: VGB_TD || '' });
-    cho.remove();
-    tlThemTra((r && r.tra_loi) || '', (r && r.nhat_ky) || '', (r && r.nguon) || []);
+    /* v900: câu xin tạo app thì mở màn tạo app với câu đó, không hỏi sổ tay. */
+    var hc = null;
+    if (VGB_ATL_TAO || !tlLaQuanLy()) {
+      try { hc = await api('vagabond.atelier.hieu_cau', { cau: cau }); } catch (e1) { hc = null; }
+    }
+    if (hc && hc.tao_app && hc.duoc) {
+      cho.remove();
+      tlBan = 0;
+      document.getElementById('tlGui').disabled = false;
+      tlDong();
+      return tlMoTaoApp(hc.cau || cau);
+    }
+    if (hc && hc.ly_do) {
+      cho.remove();
+      tlThemTra(hc.ly_do, '', []);
+      if (hc.chua_co && hc.duoc) tlThemNutTao(cau);
+    } else if (!tlLaQuanLy()) {
+      cho.remove();
+      tlThemTra('Trợ lý hướng dẫn cách dùng app hiện chỉ mở cho quản lý. Bạn vẫn tạo được app riêng: nói hoặc gõ việc app làm, ' +
+        'ví dụ: So giá bơ lạt giữa các nhà cung cấp cho 48 kg. Cần hướng dẫn thì mở Sổ tay.', '', []);
+    } else {
+      var r = await api('vagabond.tro_ly.hoi', { cau_hoi: cau, man: VGB_TD || '' });
+      cho.remove();
+      tlThemTra((r && r.tra_loi) || '', (r && r.nhat_ky) || '', (r && r.nguon) || []);
+    }
   } catch (e) {
     cho.remove();
     tlThemTra(errMsg(e), '', []);
@@ -155,13 +216,46 @@ async function tlGui() {
   document.getElementById('tlGui').disabled = false;
 }
 
+/* Mở màn tạo app với câu vừa nói, chạy xem trước luôn (Vagabond Atelier, 70-gom-mua.js). */
+function tlMoTaoApp(cau) {
+  atlMoi();
+  ATL.cau = [cau];
+  go(scrAtelierTao);
+  return atlGoi({ cau: cau }, null);
+}
+
+/* Câu xin loại app chưa có: vẫn cho một nút mở màn tạo app để chọn so giá hay theo dõi giá. */
+function tlThemNutTao(cau) {
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'tlTao';
+  b.textContent = 'Tạo app so giá hoặc theo dõi giá';
+  b.onclick = function () { tlDong(); atlMoi(); ATL.cau = []; go(scrAtelierTao); };
+  var t = document.getElementById('tlThan');
+  t.appendChild(b);
+  t.scrollTop = 9e9;
+}
+
 function tlDong() {
+  try { if (typeof atlDungNghe === 'function') atlDungNghe(); } catch (e) { }
   tlMo = 0;
   document.getElementById('tlNen').style.display = 'none';
   document.getElementById('tlKhung').style.display = 'none';
 }
 
+/* Lời mở đầu và chữ gợi ý trong ô đọc lại mỗi lần mở: cờ tạo app có thể về sau khi khung đã gắn. */
+function tlVeGoi() {
+  var g = document.getElementById('tlGoi');
+  if (g && g.parentNode && g.parentNode.children.length === 1) g.innerHTML = tlLoiGoi();
+  var ten = document.getElementById('tlTen');
+  if (ten) ten.textContent = tlLaQuanLy() ? 'Trợ lý hướng dẫn' : 'Trợ lý tạo app';
+  var o = document.getElementById('tlO');
+  if (o) o.placeholder = tlLaQuanLy() ? (VGB_ATL_TAO ? 'Hỏi cách dùng app, hoặc nói việc muốn app làm' : 'Nhập câu hỏi về cách dùng app') :
+    'Nói hoặc gõ việc muốn app làm';
+}
+
 function tlBat() {
+  try { tlVeGoi(); } catch (e) { }
   tlMo = 1;
   document.getElementById('tlNen').style.display = 'block';
   document.getElementById('tlKhung').style.display = 'flex';
@@ -286,15 +380,13 @@ function tlGan() {
   var k = document.createElement('div');
   k.id = 'tlKhung';
   k.innerHTML =
-    '<div id="tlDau"><b>Trợ lý hướng dẫn</b>' +
+    '<div id="tlDau"><b id="tlTen">Trợ lý hướng dẫn</b>' +
     '<button id="tlSoTay">Sổ tay</button>' +
     '<button id="tlDong" aria-label="Đóng">&#10005;</button></div>' +
-    '<div id="tlThan"><div class="tlGoi">Hệ thống trả lời dựa trên tài liệu ' +
-    'của chính phần mềm này, về cách dùng từng màn hình và ý nghĩa các câu ' +
-    'chặn.<br><br>Hệ thống chưa đọc dữ liệu thật của tiệm, nên không trả lời ' +
-    'được tồn kho hay tình trạng đơn. Việc cần quyết thì hỏi giám đốc.</div></div>' +
+    '<div id="tlThan"><div class="tlGoi" id="tlGoi"></div></div>' +
     '<div id="tlChan">' +
-    '<textarea id="tlO" placeholder="Nhập câu hỏi về cách dùng app"></textarea>' +
+    '<textarea id="tlO" maxlength="400"></textarea>' +
+    '<button type="button" id="tlMic" data-atlmic="tlO" aria-label="Nói thay vì gõ"></button>' +
     '<button id="tlGui">Gửi</button></div>';
   document.body.appendChild(k);
 
@@ -303,6 +395,11 @@ function tlGan() {
      qua vgbGo vi do la cua duy nhat dat dia chi /so-tay. */
   document.getElementById('tlSoTay').onclick = function () { tlDong(); vgbGo('SOTAY'); };
   document.getElementById('tlGui').onclick = tlGui;
+  /* v900: nút micro dùng chung bộ nghe của Vagabond Atelier (atlNghe, 70-gom-mua.js). */
+  var mic = document.getElementById('tlMic');
+  if (typeof ATL_MIC === 'string') mic.innerHTML = ATL_MIC;
+  mic.onclick = function () { if (typeof atlNghe === 'function') atlNghe(mic); };
+  tlVeGoi();
   document.getElementById('tlO').addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); tlGui(); }
   });

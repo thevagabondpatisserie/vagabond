@@ -770,3 +770,76 @@ def con_luot(da_dung, toi_da):
 	if toi_da is None:
 		return True
 	return int(da_dung or 0) < int(toi_da)
+
+
+# ------------------------------------------------------------------ trợ lý ở mọi màn (v900)
+
+# Câu xin TẠO app nói rõ: "tạo app", "làm một ứng dụng", "dựng app".
+_MAU_XIN_APP = re.compile(r"\b(?:tao|lam|dung|lap|mo)\s+(?:(?:cho\s+(?:toi|minh)\s+)?(?:mot|1|cai)\s+)?(?:app|ung dung)\b")
+# Câu nói việc app làm được (so giá, theo dõi giá) mà không cần chữ "tạo app".
+_MAU_VIEC_APP = re.compile(r"\b(?:so gia|so sanh gia|theo doi gia|bao toi khi gia|bao khi gia|re nhat|nha cung cap nao|ncc nao)\b")
+# Câu xin app có nói tới giá hay nhà cung cấp: hai loại app Atelier làm được ở đợt 1.
+_MAU_GIA = re.compile(r"\b(?:gia|bao gia|nha cung cap|ncc)\b")
+# Câu hỏi cách dùng app: để trợ lý hướng dẫn trả lời, không mở màn tạo app.
+_MAU_HOI_CACH = re.compile(r"\b(?:cach|lam sao|lam the nao|o dau|huong dan|la gi|tai sao|vi sao|nhu the nao|the nao|co duoc khong|duoc khong)\b")
+
+
+def la_cau_tao_app(cau):
+	"""Câu gõ hay nói vào trợ lý có phải xin tạo app không. THUẦN.
+
+	Đúng khi câu nói rõ "tạo app", hoặc nói thẳng việc app làm được (so giá, theo dõi giá,
+	báo khi giá...) mà không phải câu hỏi cách dùng. "Cách tạo app thế nào?" là câu hỏi,
+	để trợ lý hướng dẫn trả lời."""
+	kd = bo_dau(unicodedata.normalize("NFC", str(cau or ""))).strip()
+	if not kd or len(kd) > DAI_CAU:
+		return False
+	if _MAU_HOI_CACH.search(kd) or kd.endswith("?"):
+		return False
+	return bool(_MAU_VIEC_APP.search(kd) or (_MAU_XIN_APP.search(kd) and _MAU_GIA.search(kd)))
+
+
+# Xin app tự canh, tự nhắc theo giờ ("mỗi sáng báo tôi...", "nhắc tôi khi..."): loại app này chưa có ở đợt 1.
+_MAU_XIN_TU_NHAC = re.compile(r"\b(?:moi (?:sang|ngay|tuan|toi|chieu|thang)|(?:bao|nhac) (?:cho )?(?:toi|minh|chung toi)|tu (?:dong )?(?:bao|nhac|canh))\b")
+
+
+def xin_app_chua_co(cau):
+	"""Câu xin một app tự canh, tự nhắc mà Atelier chưa làm được (không phải so giá, theo dõi giá).
+	Trợ lý nói thật là loại này chưa có, không đưa sang hướng dẫn dùng app. THUẦN."""
+	kd = bo_dau(unicodedata.normalize("NFC", str(cau or ""))).strip()
+	if not kd or la_cau_tao_app(cau) or _MAU_HOI_CACH.search(kd) or kd.endswith("?"):
+		return False
+	return bool(_MAU_XIN_TU_NHAC.search(kd) or _MAU_XIN_APP.search(kd))
+
+
+def bo_chu_tao_app(cau):
+	"""Bỏ cụm "Tạo app" ở đầu câu để màn tạo app hiện câu gọn. THUẦN."""
+	goc = unicodedata.normalize("NFC", str(cau or "")).strip()
+	kd = bo_dau(goc)
+	m = re.match(r"\s*(?:(?:hay|giup|giup toi|nho)\s+)?" + _MAU_XIN_APP.pattern[2:] + r"\s*(?:de\s+)?[:,-]?\s*", kd)
+	if not m or len(goc) != len(kd):
+		return goc
+	con = goc[m.end():].strip()
+	return (con[:1].upper() + con[1:]) if con else goc
+
+
+# Câu gợi ý ở ô App > Gợi ý: bấm là mở màn tạo app với câu này, người dùng chọn mặt hàng rồi lưu.
+GOI_Y = (
+	{"phan_he": "thu_mua", "loai": "so_gia", "ten": "So giá bơ lạt",
+		"cau": "So giá bơ lạt giữa các nhà cung cấp cho 48 kg, tính cả phí giao",
+		"mo_ta": "Bên nào rẻ nhất khi mua đủ số cần, có phí giao và số gói tối thiểu."},
+	{"phan_he": "thu_mua", "loai": "theo_doi_gia", "ten": "Theo dõi giá whipping cream",
+		"cau": "Theo dõi giá whipping cream, báo tôi khi giá tăng hơn 5%",
+		"mo_ta": "Giá mới so với giá đang mua, vượt ngưỡng thì báo vào Việc cần làm."},
+	{"phan_he": "thu_mua", "loai": "so_gia", "ten": "So giá bột mì",
+		"cau": "So giá bột mì giữa các nhà cung cấp, chỉ lấy báo giá còn hạn",
+		"mo_ta": "Chỉ so báo giá còn hạn, bỏ báo giá đã hết hạn."},
+	{"phan_he": "thu_mua", "loai": "theo_doi_gia", "ten": "Theo dõi giá socola",
+		"cau": "Theo dõi giá socola đen, báo khi giá giảm hơn 5% so với giá đang mua",
+		"mo_ta": "Giá giảm thì biết ngay để mua thêm."},
+)
+
+
+def goi_y(cac_phan_he):
+	"""Câu gợi ý cho các phân hệ người này dùng được. THUẦN."""
+	ph = set(cac_phan_he or ())
+	return [dict(g) for g in GOI_Y if g["phan_he"] in ph]
