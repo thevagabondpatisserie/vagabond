@@ -29660,7 +29660,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '897';
+var APPVER = '900';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -47419,11 +47419,11 @@ async function scrNguoiDung() {
       '<div class="hub-t"><div class="t1">' + h(r.ten) + '</div>' +
       '<div class="t2">' + h(r.email) + (r.sdt ? ' · ' + h(r.sdt) : '') + '</div>' +
       '<div class="t2">' + h(r.goi_ten) +
-      /* Tai khoan web (shipper) truoc day khong hien o man nay ma van chan
-         duong tao moi, nen anh Viet thay "chua co tai khoan" roi tao thi bao
-         "da co roi". Nay hien ra, va noi ro la loai gi de khong ai tuong minh
-         nhin nham. */
-      (r.la_tk_web ? ' <span style="color:#0369a1">· tài khoản web</span>' : '') +
+      /* v900 (anh Viet 18/12/2026 "tai khoan nhan vien ma keu la tai khoan
+         web"): loai tai khoan web la chuyen ben trong cua khung (nguoi chua
+         co vai vao Desk), khong noi voi nguoi dung. Nhan vien chua co goi thi
+         noi dung viec can lam: xep goi. */
+      (!r.vai || !r.vai.length ? ' <span style="color:#b91c1c">· chưa vào được phân hệ nào, bấm để xếp gói</span>' : '') +
       /* Nguoi lot vao chi vi go dung nguyen email: khong thuoc pham vi
          man nay, hien ra de con duong xep goi cho ho, nhung phai noi ro
          keo tuong ho la nhan su cua tiem. */

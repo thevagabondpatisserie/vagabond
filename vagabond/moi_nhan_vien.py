@@ -564,6 +564,7 @@ def _moi_nv(p):
 	p["ten_bo_phan"] = _ten_bp(p["bo_phan"])
 	co_ban = {"ho_ten": p["ho_ten"], "bo_phan": p["bo_phan"]}
 	nguoi, moi_tao = hs_m._tai_khoan(p["email"], co_ban)
+	goi = hs_m._xep_goi(nguoi, p["bo_phan"])
 	doc = frappe.new_doc(hs_m.DT)
 	doc.update({"onboard": None, "nguon": NGUON_MOI, "ho_ten": p["ho_ten"], "ten_khong_dau": hs_m.slug(p["ho_ten"]),
 		"email": p["email"], "sdt": p["sdt"], "nguoi_dung": nguoi, "tai_khoan_moi": 1 if moi_tao else 0,
@@ -571,6 +572,8 @@ def _moi_nv(p):
 		"ngay_bat_dau": p["ngay_bat_dau"], "trang_thai": hs_m.CHUA_GUI, "ban_luu": 0,
 		"chuc_vu": TEN_CV[p["chuc_vu"]], "loai_nv": p["loai_nv"]})
 	hs_m._ghi_nk(doc, "Mời nhân viên vào app", "Tạo tài khoản app mới" if moi_tao else "Dùng tài khoản app đã có")
+	if goi:
+		hs_m._ghi_nk(doc, "Xếp gói quyền theo bộ phận", goi)
 	doc.flags.vgb_ho_so = True
 	doc.insert(ignore_permissions=True)
 	bao = _cap_quyen(nguoi, p["chuc_vu"], p["bo_phan"], p["diem"])
@@ -581,7 +584,7 @@ def _moi_nv(p):
 	frappe.db.set_value(hs_m.DT, doc.name, "email_moi", q, update_modified=False)
 	return {"ok": 1, "k": doc.name, "tai_khoan_moi": 1 if moi_tao else 0,
 		"loi_nhan": " ".join(x for x in ("Đã gửi lời mời tới %s." % p["email"],
-			"" if moi_tao else "Email này đã có tài khoản app nên thư không có nút đặt mật khẩu.", bao) if x)}
+			"" if moi_tao else "Email này đã có tài khoản app nên thư không có nút đặt mật khẩu.", bao, goi) if x)}
 
 
 def _kiem_cap_chuc_vu(cv):
@@ -713,7 +716,12 @@ def _moi_tu_onboard(d):
 	ob_m._ghi_nk(ob, "Mời người mới vào app", email)
 	ob_m._luu(ob)
 	return {"ok": 1, "k": ma, "tai_khoan_moi": int(doc.tai_khoan_moi or 0),
-		"loi_nhan": " ".join(x for x in ("Đã gửi lời mời tới %s." % email, bao) if x)}
+		"loi_nhan": " ".join(x for x in ("Đã gửi lời mời tới %s." % email, bao, _cau_goi(doc.nguoi_dung, doc.bo_phan)) if x)}
+
+
+def _cau_goi(nguoi, bo_phan):
+	from vagabond.nguoi_dung import cau_goi_sau_moi
+	return cau_goi_sau_moi(nguoi, bo_phan)
 
 
 def _moi_pns(p):
@@ -829,6 +837,9 @@ def huy(k=None):
 	# Codex #686: thu lại quyền chức vụ quản lý lời mời đã cấp; tài khoản có sẵn vẫn bật nên không
 	# thu thì người bị huỷ lời mời vẫn duyệt đơn, xem nhân viên được.
 	cau = " ".join(x for x in (cau, _thu_quyen(nguoi)) if x)
+	# v900: gỡ gói máy tự xếp lúc mời, để tài khoản vừa tạo còn tắt được như trước.
+	from vagabond.nguoi_dung import thu_goi_tu_dong
+	cau = " ".join(x for x in (cau, thu_goi_tu_dong(nguoi)) if x)
 	if nguoi and int(doc.tai_khoan_moi or 0) and not _vai_nghiep_vu(nguoi):
 		frappe.db.set_value("User", nguoi, "enabled", 0)
 	frappe.delete_doc(hs_m.DT, doc.name, ignore_permissions=True, force=True)

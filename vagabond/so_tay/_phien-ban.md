@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v900
+- Gói quyền tự xếp khi mời nhân viên theo bộ phận
+
 ## v897
 - Pâtisserie University: học 3 câu mỗi ca
 

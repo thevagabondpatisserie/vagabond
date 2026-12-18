@@ -1421,12 +1421,15 @@ def tao_tu_onboard(ob):
 	if not email:
 		frappe.throw("Phiếu onboard chưa có email người mới nên chưa tạo được tài khoản app.")
 	nguoi, moi = _tai_khoan(email, co_ban)
+	goi = _xep_goi(nguoi, co_ban["bo_phan"])
 	doc = frappe.new_doc(DT)
 	doc.update(co_ban)
 	doc.update({"onboard": ob.name, "email": email, "nguoi_dung": nguoi, "trang_thai": CHUA_GUI,
 		"ten_khong_dau": slug(co_ban["ho_ten"]), "tai_khoan_moi": 1 if moi else 0, "ban_luu": 0})
 	_ghi_nk(doc, "Tạo hồ sơ sau khi Phòng Nhân sự duyệt onboard",
 		"Tạo tài khoản app mới" if moi else "Dùng tài khoản app đã có")
+	if goi:
+		_ghi_nk(doc, "Xếp gói quyền theo bộ phận", goi)
 	doc.flags.vgb_ho_so = True
 	doc.insert(ignore_permissions=True)
 	_gui_thu_moi(doc, moi)
@@ -1453,6 +1456,12 @@ def _doi_email(doc, email, co_ban):
 	doc.tai_khoan_moi = 1 if moi else 0
 	doc.email_moi = ""
 	_ghi_nk(doc, "Đổi email người mới, gửi lại email mời", email)
+	# v900: gói máy tự xếp cho email sai được gỡ (để bước dưới còn tắt được tài khoản đó), email
+	# đúng được xếp gói theo bộ phận như lúc mời.
+	from vagabond.nguoi_dung import thu_goi_tu_dong
+	for cau in (thu_goi_tu_dong(cu) if cu and cu != nguoi else "", _xep_goi(nguoi, co_ban.get("bo_phan") or doc.bo_phan)):
+		if cau:
+			_ghi_nk(doc, "Gói quyền theo bộ phận", cau)
 	# Codex #686: quyền chức vụ quản lý cấp lúc mời đi theo tài khoản đúng.
 	from vagabond.moi_nhan_vien import chuyen_quyen
 	bao = chuyen_quyen(cu, nguoi, doc.get("chuc_vu"), doc.bo_phan)
@@ -1473,9 +1482,19 @@ def chan_doi_email(onboard, email_moi):
 		"Cần đổi thì báo Phòng Nhân sự." % (r.email or ""))
 
 
+def _xep_goi(nguoi, bo_phan):
+	"""v900 (anh Việt 18/12/2026): mời xong máy tự xếp gói quyền theo bộ phận (chỉ gói bậc thấp),
+	để người mới mở app là thấy đúng phân hệ của mình. Người đã có gói thì không đụng. Trả câu báo
+	để ghi nhật ký hồ sơ và báo người mời (rỗng khi không làm gì)."""
+	if not nguoi:
+		return ""
+	from vagabond.nguoi_dung import xep_goi_nguoi_moi
+	return xep_goi_nguoi_moi(nguoi, bo_phan)[1]
+
+
 def _tai_khoan(email, co_ban):
 	"""Tài khoản app cho người mới. Email đã có tài khoản thì dùng tài khoản đó, không tạo
-	thêm. Không gán chức vụ: quản trị hệ thống xếp gói chức vụ sau như mọi nhân viên."""
+	thêm. Gói quyền do _xep_goi xếp theo bộ phận ngay sau đó (v900)."""
 	if frappe.db.exists("User", email):
 		return email, False
 	phan = str(co_ban["ho_ten"] or "").split()
