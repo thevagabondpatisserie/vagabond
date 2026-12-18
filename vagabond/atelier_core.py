@@ -229,7 +229,8 @@ def doc_cau(cau, cu=None):
 	m = (re.search(r"\b(?:doi mat hang(?: thanh| sang)?|doi sang|chuyen sang|thay bang)\s+", kd)
 		or re.search(r"\bso sanh gia(?: cua)?\s+", kd) or re.search(r"\bso gia(?: cua)?\s+", kd)
 		or re.search(r"\btheo doi gia(?: cua)?\s+", kd) or re.search(r"\btheo doi\s+", kd)
-		or re.search(r"\b(?:tim(?: gia)?(?: cua)?|mua|mat hang(?: la)?)\s+", kd))
+		or (None if cu.get("mat_hang") else re.search(r"\b(?:tim(?: gia)?(?: cua)?|(?<!dang )(?<!dang )mua(?! hien tai)|mat hang(?: la)?)\s+(?!\d)",
+			re.sub(r"\b(?:gia )?(?:hien )?dang mua\b|\bgia mua hien tai\b", lambda x: " " * len(x.group(0)), kd))))
 	if m:
 		ten = _cat_mat_hang(goc, kd, m.end())
 		if ten and bo_dau(ten) not in ("nha cung cap", "gia"):
@@ -319,7 +320,9 @@ def doc_cau(cau, cu=None):
 	if re.search(r"\b(tat canh bao|khong can bao|bo canh bao|dung bao|thoi bao)\b", kd):
 		doi["canh_bao"] = False
 	if not ra["mat_hang_chu"] and not cu.get("mat_hang"):
-		ra["mat_hang_chu"] = cum_mat_hang_con_lai(goc, kd)
+		# Codex #859: cụm chỉ nguồn giá hay mốc ("bỏ giá đang mua", "thêm giá tham khảo") không phải tên mặt hàng.
+		kd2 = _MAU_CUM_NGUON.sub(lambda x: " " * len(x.group(0)), kd)
+		ra["mat_hang_chu"] = cum_mat_hang_con_lai(goc, kd2)
 	return ra
 
 
@@ -328,11 +331,13 @@ _TU_LENH = set((
 	"so gia sanh re nhat nha cung cap ncc nao theo doi tim mua mat hang la cho toi minh anh chi giup "
 	"thoi nhe nha a oi lay xem voi cac nhung tinh ca phi giao ship bao khi giam tang hon duoi tren va cua "
 	"app tao mot de vat truoc sau con han het tham khao xac nhan dang hien tai ngay hom nay moc canh "
-	"trong o tu den ten dat gom theo muon doi thanh sang chuyen thay dau can hay hoac nen lam the nhu nao dum giup bang thi duoc "
+	"trong o tu den ten dat gom theo muon vao nguon da roi nua doi thanh sang chuyen thay dau can hay hoac nen lam the nhu nao dum giup bang thi duoc "
 	"kilogam kilo kg gram gam gr g lit ml l thung hop cai chai goi tui lon hu khay qua trung k d dong nghin trieu"
 ).split())
 
 
+_MAU_CUM_NGUON = re.compile(r"\b(?:(?:bo|them|ca|lay ca|khong lay|khong can|chi lay)\s+)?(?:gia |bao gia )?(?:hien )?"
+	r"(?:dang mua|mua hien tai|tham khao|nhap|xac nhan|chinh thuc|da gui)\b")
 _SO_RIENG = re.compile(r"\d[\d.,]*(?:" + _MAU_DON_VI[1:-1] + r"|%|k)?")
 
 

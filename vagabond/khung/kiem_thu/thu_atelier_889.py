@@ -270,5 +270,13 @@ def _cau_khong_tu_khoa():
 	# Đang sửa app đã có mặt hàng và loại: câu nói tới giá không đổi loại, không đoán mặt hàng mới.
 	d = ac.doc_cau("báo khi giá giảm hơn 5%", {"loai": "theo_doi_gia", "mat_hang": "MH-GIA-1"})
 	la("app theo dõi giá giữ loại, không đoán mặt hàng", ("loai" in d["doi"], d["mat_hang_chu"]), (False, ""))
+	# Codex #859: câu sửa nguồn giá không bị hiểu là tên mặt hàng, cả khi app đã có mặt hàng lẫn khi chưa có.
+	cu = {"loai": "so_gia", "mat_hang": "MH-GIA-1", "nguon": ["bao_gia_xac_nhan", "gia_dang_mua"]}
+	for cau in ("Bỏ giá đang mua và chỉ lấy báo giá còn hạn", "Thêm giá đang mua vào nguồn", "So với giá đang mua",
+			"Chỉ lấy báo giá đã xác nhận", "Bỏ giá tham khảo"):
+		la("sửa nguồn, app có mặt hàng: " + cau, ac.doc_cau(cau, cu)["mat_hang_chu"], "")
+		la("sửa nguồn, chưa có mặt hàng: " + cau, ac.doc_cau(cau, {})["mat_hang_chu"], "")
+	d = ac.doc_cau("Bỏ giá đang mua và chỉ lấy báo giá còn hạn", cu)
+	la("sửa nguồn vẫn đổi đúng nguồn và hạn", (d["doi"].get("nguon"), d["doi"].get("chi_con_han")), (["bao_gia_xac_nhan"], True))
 	la("câu toàn từ lệnh: không đoán tên", ac.cum_mat_hang_con_lai("so giá cho tôi nhé", ac.bo_dau("so giá cho tôi nhé")), "")
 	la("quá năm tiếng: không đoán", ac.cum_mat_hang_con_lai("trái cây tươi miền nam đặc biệt", ac.bo_dau("trái cây tươi miền nam đặc biệt")), "")

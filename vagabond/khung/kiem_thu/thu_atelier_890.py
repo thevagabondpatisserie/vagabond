@@ -59,3 +59,5 @@ def _hanh_vi():
 	la("Tìm trong danh mục: tìm trên máy chủ theo chữ gõ, ra cả mặt hàng ngoài 500 dòng đầu, chọn là gửi đúng mã", k.get("tim_danh_muc"),
 		{"dau": 50, "tu_khoa": ["", "whipping"], "dong": ["Kem Whipping giả"], "chon": "MH-GIA-550", "dong_sheet": True})
 	la("tìm bị lỗi mạng: báo bằng chữ", k.get("tim_loi"), True)
+	la("hàng chip trạng thái có đếm trên danh sách báo giá; bấm Không xếp hạng chỉ hiện báo giá không xếp, bấm Xếp hạng trở lại", k.get("chip_loc"),
+		{"chips": ["Xếp hạng 2", "Còn hạn 2", "Không xếp hạng 1"], "khong": "con:0,con:0,khong:1|", "tat": "con:1,con:1,khong:1|none"})

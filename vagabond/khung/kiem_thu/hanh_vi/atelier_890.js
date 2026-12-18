@@ -297,6 +297,17 @@ const NO_NEN = [];
   tc.g.__timLoi = true;
   tc.chay('atlTimMon()'); await nghi(); await nghi();
   kq.tim_loi = tc.chay('document.querySelector(".shl").textContent').indexOf('Chưa tìm được') >= 0;
+  /* 15. v898: hàng chip trạng thái có đếm ở đầu danh sách báo giá, bấm để lọc. */
+  const lc = appMoi({});
+  lc.chay('go(scrAtelierTao)'); await nghi();
+  lc.chay('document.getElementById("atlCau").value = "So giá bơ giả cho 48 kg"');
+  bam(lc, '#atlXem'); await nghi(); await nghi();
+  const chips = lc.chay('Array.prototype.map.call(document.querySelectorAll("[data-atlloc]"), function (c) { return c.textContent; })');
+  const hien = function () { return lc.chay('Array.prototype.map.call(document.querySelectorAll(".atldong"), function (d) { return d.getAttribute("data-atlnhom") + ":" + (d.style.display === "none" ? 0 : 1); }).join(",") + "|" + document.getElementById("atlBoDs").style.display'); };
+  bam(lc, '[data-atlloc="khong"]');
+  const khong = hien();
+  bam(lc, '[data-atlloc="tat"]');
+  kq.chip_loc = { chips: chips, khong: khong, tat: hien() };
   kq.no_nen = NO_NEN;
   process.stdout.write(JSON.stringify(kq));
 })().catch(function (e) { process.stdout.write(JSON.stringify({ loi: String(e && e.stack || e) })); });
