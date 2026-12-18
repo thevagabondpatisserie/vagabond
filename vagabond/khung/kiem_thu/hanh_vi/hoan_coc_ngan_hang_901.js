@@ -1,4 +1,4 @@
-/* v901: ô chọn ngân hàng trên form Hoàn cọc cho khách. Chạy THẬT scrHoanCoc (55-so-du-tra-truoc.js),
+/* v903: ô chọn ngân hàng trên form Hoàn cọc cho khách. Chạy THẬT scrHoanCoc (55-so-du-tra-truoc.js),
    dùng hàm sheet() lấy từ 00-nen.js để onPick nhận đúng dạng thật ({value,label}), bấm chọn một ngân hàng,
    rồi bấm Gửi: tên ngân hàng gửi lên máy chủ phải là chuỗi, chữ trên nút không được là "[object Object]".
    Dùng bởi thu_hoan_coc_851.py. Đối số: đường dẫn 00-nen.js, 55-so-du-tra-truoc.js. Dữ liệu giả. */

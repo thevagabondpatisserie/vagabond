@@ -24,11 +24,11 @@ from vagabond.khung.kiem_that.nen import ca, dung, la
 
 
 def _bo_phan():
-	bp = frappe.db.get_value("Department", {"is_group": 0, "disabled": 0}, "name")
-	if bp:
-		return bp
+	"""Bộ phận RIÊNG của ca, không ai thuộc (Codex #864): từ v900 mời nhân viên đọc người cùng bộ
+	phận để xếp gói, nên ca không được dùng bộ phận có sẵn trên site. Tên không khớp chữ nào của
+	nguoi_dung.TU_KHOA_GOI, để mời trong ca không tự xếp gói (ca gói theo bộ phận dựng bộ phận riêng)."""
 	goc = frappe.db.get_value("Department", {"is_group": 1}, "name") or "All Departments"
-	d = frappe.get_doc({"doctype": "Department", "department_name": "KT699 Giao hàng " + uuid.uuid4().hex[:4],
+	d = frappe.get_doc({"doctype": "Department", "department_name": "KT699 Văn phòng " + uuid.uuid4().hex[:6],
 		"parent_department": goc, "company": nen.cong_ty()})
 	d.insert(ignore_permissions=True)
 	nen._DA_TAO.append(("Department", d.name))

@@ -13,7 +13,7 @@ from unittest.mock import patch
 
 from vagabond.khung.kiem_thu.nen import ca, dung, la
 from vagabond import cham_cong as cc
-from vagabond import onboard, bo_phan_ns, cong_viec, bao_cao_ns, vai_cua_hang
+from vagabond import onboard, bo_phan_ns, cong_viec, bao_cao_ns, vai_cua_hang, dao_tao_soan
 
 GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 VAI_MOI = "VGB - Cài đặt nhân sự"
@@ -64,6 +64,8 @@ CUA_CAI_DAT = (
 	("bo_phan_ns.ds", lambda: bo_phan_ns.ds()),
 	("cong_viec.cai_dat_xem", lambda: cong_viec.cai_dat_xem()),
 	("bao_cao_ns.cai_dat_tong_quan", lambda: bao_cao_ns.cai_dat_tong_quan()),
+	# v898 kho câu hỏi Pâtisserie University (dao_tao_soan.py) mở cho vai Cài đặt nhân sự.
+	("dao_tao_soan.danh_sach", lambda: dao_tao_soan.danh_sach()),
 )
 
 
@@ -107,7 +109,7 @@ def _app_that():
 	kq = json.loads(r.stdout or "{}")
 	la("node chạy xong", kq.get("loi"), None)
 	v, q, kt = kq.get("vai_rieng") or {}, kq.get("quan_ly") or {}, kq.get("ke_toan") or {}
-	NHOM = ["chung", "ho_so", "thu_viec", "diem", "ca", "cham", "yc", "bp", "quyen", "viec"]
+	NHOM = ["chung", "ho_so", "thu_viec", "diem", "ca", "cham", "yc", "bp", "quyen", "viec", "dt"]
 	la("vai riêng: có ô trên trang chủ", v.get("o_trang_chu"), True)
 	la("vai riêng: không khoá", v.get("khoa"), False)
 	dung("vai riêng: gọi tình trạng nhóm", "vagabond.bao_cao_ns.cai_dat_tong_quan" in (v.get("goi") or []))

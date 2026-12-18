@@ -993,7 +993,7 @@ Khách gửi yêu cầu ở trang Đặt bàn trên web, máy nhắn nhóm Zalo 
 
 **Các bước**
 1. Trang chủ, nhóm Bán hàng, ô Thông tin đặt bàn.
-2. Chọn [[Hôm nay]], [[Ngày mai]], [[7 ngày tới]] hoặc [[Đã qua]]; bấm ô trạng thái để lọc, hoặc gõ tên, số điện thoại.
+2. Chọn [[Hôm nay]], [[Ngày mai]], [[7 ngày tới]], [[30 ngày tới]] hoặc [[Đã qua]]; bấm ô trạng thái để lọc, hoặc gõ tên, số điện thoại.
 3. Đọc thẻ: số khách, dịp, bánh đặt sẵn, lời khách nhắn. Cần thì bấm [[Gọi]].
 4. Giữ được bàn: bấm [[Xác nhận]], gõ lời nhắn nếu muốn, bấm [[Xác nhận và gửi email]].
 5. Không giữ được: bấm [[Huỷ]], bấm một lý do có sẵn hoặc tự ghi, bấm [[Huỷ đặt bàn]].
@@ -2100,26 +2100,29 @@ Bánh sỉ dùng chung mã với bánh lẻ, chỉ khác giá. Mỗi bảng giá
 - Mức số lượng tính theo số cái từng món trong một đơn (mặc định 50 và 200). Đơn đã đặt giữ giá cũ.
 
 ## Giá khách sỉ: bảng giá của quán và giá hợp đồng
-Từ khoá: giá hợp đồng, giá riêng khách sỉ, gán bảng giá cho quán, thương lượng giá sỉ, giá sỉ lớn, quán ký hợp đồng
+Từ khoá: giá hợp đồng, giá riêng khách sỉ, gán bảng giá cho quán, thương lượng giá sỉ, ngừng bán món cho quán
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Khách sỉ web > một quán | [[+ Thêm giá hợp đồng]], [[Lưu giá hợp đồng]], [[Bỏ giá hợp đồng món này]] |
+| Sales | Khách sỉ web > một quán | [[+ Thêm giá hợp đồng]], [[Lưu giá hợp đồng]], [[Bỏ giá hợp đồng món này]], [[Ngừng bán món này cho quán]], [[Bán lại]] |
 
-Quán trả giá tầng cao nhất mình có: giá hợp đồng của quán, rồi tới bảng giá của quán, rồi tới bảng cho quán mới.
+Quán trả giá tầng cao nhất mình có: giá hợp đồng, rồi bảng giá của quán, rồi bảng cho quán mới.
 
 **Các bước**
 1. Mở Khách sỉ web, bấm một quán.
-2. Thẻ Bảng giá của quán: bấm chip bảng (Sỉ thường, Sỉ lớn...). Quán mới để bảng quán mới.
-3. Thẻ Giá quán đang trả: mỗi món có chip nguồn giá (Hợp đồng hoặc tên bảng) và mức số lượng.
-4. Đã thương lượng giá riêng: bấm món hoặc [[+ Thêm giá hợp đồng]], gõ giá đã gồm VAT, số hợp đồng và ngày hết hạn nếu có, bấm [[Lưu giá hợp đồng]].
-5. Giá không thấp hơn bảng mức sàn: áp ngay. Thấp hơn: hiện Chờ Kế toán duyệt, tới lúc duyệt quán trả giá bảng.
-6. Bỏ giá riêng: bấm món, bấm [[Bỏ giá hợp đồng món này]]. Quán về giá bảng.
+2. Thẻ Bảng giá của quán: bấm chip bảng (Sỉ thường, Sỉ lớn...).
+3. Thẻ Giá quán đang trả: mỗi món có chip nguồn giá và mức số lượng; ô tìm lọc theo tên, mã món.
+4. Giá riêng: bấm món hoặc [[+ Thêm giá hợp đồng]], gõ giá đã gồm VAT, số hợp đồng, ngày hết hạn nếu có, bấm [[Lưu giá hợp đồng]].
+5. Không thấp hơn bảng mức sàn thì áp ngay; thấp hơn thì Chờ Kế toán duyệt, trong lúc chờ quán trả giá bảng.
+6. Bỏ giá riêng: bấm món, bấm [[Bỏ giá hợp đồng món này]]. Quán vẫn đặt được món, trả giá bảng.
+7. Thôi bán món cho quán: bấm món, bấm [[Ngừng bán món này cho quán]]. Món biến khỏi trang Bánh sỉ của quán, kể cả khi bảng chung có giá.
+8. Bán lại: thẻ Món đã ngừng bán, bấm [[Bán lại]] cạnh món.
 
 **Lưu ý**
-- Kế toán trả lại thì thẻ Giá hợp đồng chưa áp ghi lý do; nhóm Zalo Bán hàng nhận tin (không có số tiền).
-- Hợp đồng sắp hết hạn: nhóm Zalo Bán hàng nhận tin nhắc trước 15 ngày. Hết hạn thì quán về giá bảng.
-- Giá riêng các quán đang có trước bản này giữ nguyên, coi như hợp đồng đã duyệt.
+- Kế toán trả lại thì thẻ Giá hợp đồng chưa áp ghi lý do; nhóm Zalo Bán hàng nhận tin.
+- Hợp đồng sắp hết hạn: nhóm Zalo Bán hàng nhận tin trước 15 ngày; hết hạn thì quán về giá bảng.
+- Giá riêng có từ trước giữ nguyên, coi như hợp đồng đã duyệt.
+- Món bấm Thôi bán ở bản cũ đã nằm sẵn ở thẻ Món đã ngừng bán. Món bấm Bỏ giá hợp đồng từ 17/12 vẫn bán giá bảng.
 
 ## Giá hợp đồng sỉ: Kế toán duyệt giá thấp hơn mức sàn
 Từ khoá: duyệt giá hợp đồng, giá sỉ thấp, giá dưới mức sàn, trả lại giá, kế toán duyệt giá sỉ

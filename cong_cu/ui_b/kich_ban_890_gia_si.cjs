@@ -1,4 +1,4 @@
-/* v890: giá sỉ ba tầng. Chụp ĐÚNG app_bep.js, máy chủ giả, dữ liệu bịa cùng dạng (không lấy từ site).
+/* v890: giá sỉ ba tầng; v899 thêm Ngừng bán món cho quán. Chụp ĐÚNG app_bep.js, máy chủ giả, dữ liệu bịa cùng dạng (không lấy từ site).
  *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_890_gia_si.cjs --che-do bat --khung 390x844 --ra /tmp/anh890
  */
 'use strict';
@@ -38,7 +38,9 @@ var DU = {
       { ma: 'BANU00003', ten: 'Pain suisse', gia: 36000, anh: '', dvt: 'Cái', nguon: 'chung', muc: [[1, 36000], [200, 33000]] }],
     goi_y: [], bac: 'Sỉ thường', bang_moi: 'Sỉ chung', san: 'Sỉ lớn', san_mon: { BANU00001: 25000, BANU00002: 29000, BANU00003: 32000 },
     ds_bang: [{ ten: 'Sỉ chung', cho_quan_moi: 1 }, { ten: 'Sỉ thường', cho_quan_moi: 0 }, { ten: 'Sỉ lớn', cho_quan_moi: 0, la_muc_san: 1 }],
-    hd: [HD[0]] } }
+    hd: [HD[0]],
+    ngung: [{ ma: 'BANU00004', ten: 'Tart trứng Bồ Đào Nha', anh: '', ly_do: 'Quán tự làm tart', nguon: 'Sales bấm Ngừng bán', luc: '2026-12-18 09:00:00' },
+      { ma: 'BANU00005', ten: 'Bánh mì sourdough', anh: '', ly_do: '', nguon: 'Chuyển từ nút Thôi bán cũ (trước v890)', luc: '2026-12-05 23:59:59' }] } }
 };
 async function moThe(t, nhom, key, cho) {
   await t.click('.gt[data-nhom="' + nhom + '"]');
@@ -47,6 +49,9 @@ async function moThe(t, nhom, key, cho) {
   await t.waitForSelector(cho, { timeout: 10000 });
   await t.waitForTimeout(400);
 }
+var GIA = async function (t) {
+    await moThe(t, 'BH', 'BSIKH', '[data-dscc="tab|kh"]'); await t.click('[data-dscc="tab|kh"]');
+    await t.waitForSelector('[data-bsikh="SI00012"]'); await t.click('[data-bsikh="SI00012"]'); await t.waitForSelector('[data-bsibac]'); await t.waitForTimeout(400); };
 module.exports = [
   { ten: 'v890-1-bang-gia-si', cho: '.gwrap', du_lieu: DU, mo: function (t) { return moThe(t, 'BH', 'BGSI', '[data-gsgia]'); } },
   { ten: 'v890-2-bang-moi', cho: '.gwrap', du_lieu: DU, mo: async function (t) {
@@ -58,5 +63,12 @@ module.exports = [
     await moThe(t, 'BH', 'BSIKH', '[data-dscc="tab|kh"]'); await t.click('[data-dscc="tab|kh"]');
     await t.waitForSelector('[data-bsikh="SI00012"]'); await t.click('[data-bsikh="SI00012"]'); await t.waitForSelector('[data-bsibac]');
     await t.click('[data-bsigiamon="BANU00003"]'); await t.waitForSelector('#bsiSoHd'); await t.waitForTimeout(300); } },
-  { ten: 'v890-5-gia-hd-cho-duyet', cho: '.gwrap', du_lieu: DU, mo: function (t) { return moThe(t, 'KT', 'GHDSI', '[data-ghdok]'); } }
+  { ten: 'v890-5-gia-hd-cho-duyet', cho: '.gwrap', du_lieu: DU, mo: function (t) { return moThe(t, 'KT', 'GHDSI', '[data-ghdok]'); } },
+  { ten: 'v899-1-mon-da-ngung', cho: '.gwrap', du_lieu: DU, mo: async function (t) {
+    await GIA(t); await t.evaluate(function () { var e = document.querySelector('[data-bsingungmon]'); if (e) e.scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(300); } },
+  { ten: 'v899-2-sheet-ngung-ban', cho: '.gwrap', du_lieu: DU, mo: async function (t) {
+    await GIA(t); await t.click('[data-bsigiamon="BANU00001"]'); await t.waitForSelector('[data-bsingung]'); await t.waitForTimeout(300);
+    await t.evaluate(function () { var e = document.querySelector('[data-bsingung]'); if (e) e.scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(200); } },
+  { ten: 'v899-3-hoi-lai-ngung', cho: '.gwrap', du_lieu: DU, mo: async function (t) {
+    await GIA(t); await t.click('[data-bsigiamon="BANU00001"]'); await t.waitForSelector('[data-bsingung]'); await t.click('[data-bsingung]'); await t.waitForSelector('[data-y]'); await t.waitForTimeout(300); } }
 ];

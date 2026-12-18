@@ -489,7 +489,7 @@ def _():
 		dung("mã gom %s là %s" % (m, gom), '"%s": "%s"' % (m, gom) in gop)
 
 
-@ca("v901 form Hoàn cọc: chọn ngân hàng trong hộp thì lưu TÊN ngân hàng, không phải cả dòng (lỗi [object Object] 18/12)")
+@ca("v903 form Hoàn cọc: chọn ngân hàng trong hộp thì lưu TÊN ngân hàng, không phải cả dòng (lỗi [object Object] 18/12)")
 def _():
 	import json
 	import os

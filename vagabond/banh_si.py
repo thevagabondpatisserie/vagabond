@@ -259,6 +259,36 @@ def chon_gia(rows, ngay):
 	return ra
 
 
+def thoi_ban_cu(rows, ngay, den_hd=(), truoc=None):
+	"""v899: các món một khách đã bị nút Thôi bán cũ (trước v890) ngừng bán. THUẦN.
+
+	Nút cũ khoá hạn dòng giá riêng tới hôm qua, không xoá. Món tính là đã thôi
+	bán khi: không còn dòng nào đang áp hay sắp áp, và dòng hết hạn muộn nhất
+	KHÔNG trùng ngày hết hạn của một giá hợp đồng (`den_hd`: {(mã, ngày)}), vì
+	hợp đồng có hạn hết thì quán về giá bảng chứ không phải thôi bán.
+
+	`truoc` (mốc giờ v890 chạy trên site): từ v890 nút đó đổi thành Bỏ giá hợp
+	đồng (quán về giá bảng, vẫn bán), nên chỉ tính dòng hết hạn muộn nhất được
+	sửa TRƯỚC mốc này. None là không giới hạn (site chưa từng chạy v890)."""
+	n = ngay_iso(ngay)
+	theo_mon = {}
+	for r in rows or []:
+		theo_mon.setdefault(r.get("item_code"), []).append(r)
+	ra = set()
+	for ma, ds in theo_mon.items():
+		con = [r for r in ds if not ngay_iso(r.get("valid_upto")) or ngay_iso(r.get("valid_upto")) >= n]
+		if con:
+			continue
+		cuoi = max(ds, key=lambda r: (ngay_iso(r.get("valid_upto")), str(r.get("modified") or "")))
+		muon = ngay_iso(cuoi.get("valid_upto"))
+		if (ma, str(muon)) in set((m, str(d)) for m, d in (den_hd or ())):
+			continue
+		if truoc is not None and str(cuoi.get("modified") or "") >= str(truoc):
+			continue
+		ra.add(ma)
+	return ra
+
+
 def chuan_dong(dong, bang_gia):
 	"""Các dòng khách gửi -> dòng sạch, GIÁ LẤY TỪ `bang_gia` của máy chủ. THUẦN.
 
@@ -946,6 +976,9 @@ def gia_cua_khach(khach, ngay=None):
 	dang = chon_gia(_dong_gia(khach), hn)
 	_bac, muc_bac, _moi, muc_moi = gia_si.tang_bang(khach, hn)
 	gop = gia_si.chon_tang({ma: r.price_list_rate for ma, r in dang.items()}, muc_bac, muc_moi)
+	# v899: món Sales đã Ngừng bán cho quán thì không bán, kể cả khi bảng giá chung có giá.
+	for ma in mon_ngung(khach):
+		gop.pop(ma, None)
 	if not gop:
 		return {}
 	mon = {r.name: r for r in frappe.get_all("Item", filters={"name": ["in", list(gop)], "disabled": 0,
@@ -960,6 +993,22 @@ def gia_cua_khach(khach, ngay=None):
 			"anh": mon[ma].image or "", "dvt": mon[ma].stock_uom or "", "nhom": mon[ma].item_group or "",
 			"ip": r.name if r else "", "tu": str(r.valid_from or "") if r else ""}
 	return ra
+
+
+DT_NGUNG = "Vagabond Si Ngung Ban"
+
+
+def mon_ngung(khach):
+	"""Mã các món đang ngừng bán cho một khách (một nguồn cho gia_cua_khach)."""
+	if not khach:
+		return set()
+	return set(frappe.get_all(DT_NGUNG, filters={"khach": khach, "dang_ngung": 1}, pluck="mon", limit_page_length=0))
+
+
+def chan_neu_ngung(khach, ma):
+	"""Chặn gửi giá hợp đồng cho món đang ngừng bán: phải Bán lại trước."""
+	if ma in mon_ngung(khach):
+		frappe.throw("Món này đang ngừng bán cho quán. Bấm Bán lại ở mục Món đã ngừng bán rồi mới gửi giá hợp đồng.")
 
 
 # ------------------------------------------------------------- phiên khách
@@ -1581,8 +1630,10 @@ def bang_gia(khach):
 	gia = gia_cua_khach(khach)
 	from vagabond import gia_si
 
-	# Gợi ý bỏ qua món đã có giá hợp đồng; món chỉ có giá bảng vẫn gợi ý được.
-	goi_y = goi_y_gia(_lich_su_gia(khach), _anh_xa_si(), {m for m, v in gia.items() if v["nguon"] == gia_si.NGUON_HD})
+	# Gợi ý bỏ qua món đã có giá hợp đồng và món đang ngừng bán; món chỉ có giá bảng vẫn gợi ý được.
+	ngung = _ds_ngung(khach)
+	goi_y = goi_y_gia(_lich_su_gia(khach), _anh_xa_si(),
+		{m for m, v in gia.items() if v["nguon"] == gia_si.NGUON_HD} | {r["ma"] for r in ngung})
 	ten = {r.name: r for r in frappe.get_all("Item", filters={"name": ["in", [g["ma"] for g in goi_y] or ["__"]],
 		"disabled": 0, "is_sales_item": 1, "has_variants": 0}, fields=["name", "item_name", "image", "stock_uom"],
 		limit_page_length=0)}
@@ -1592,7 +1643,18 @@ def bang_gia(khach):
 	moi = gia_si.bang_quan_moi()
 	return {"khach": kh, "gia": [dict(v, ma=k) for k, v in sorted(gia.items(), key=lambda x: x[1]["ten"])],
 		"goi_y": goi_y, "bac": bac or "", "bang_moi": moi or "", "ds_bang": gia_si.ds_bang_chon(),
-		"hd": gia_si.hd_cua_khach(khach), "san": gia_si.bang_muc_san() or "", "san_mon": gia_si.san_tung_mon()}
+		"hd": gia_si.hd_cua_khach(khach), "san": gia_si.bang_muc_san() or "", "san_mon": gia_si.san_tung_mon(),
+		"ngung": ngung}
+
+
+def _ds_ngung(khach):
+	"""Món đang ngừng bán của một khách cho màn Giá khách sỉ: tên, ảnh, lúc, lý do."""
+	ds = frappe.get_all(DT_NGUNG, filters={"khach": khach, "dang_ngung": 1},
+		fields=["mon", "ten_mon", "ly_do", "nguon", "luc_ngung"], order_by="luc_ngung desc", limit_page_length=0)
+	anh = {i.name: i.image or "" for i in frappe.get_all("Item", filters={"name": ["in", [r.mon for r in ds] or ["__"]]},
+		fields=["name", "image"], limit_page_length=0)}
+	return [{"ma": r.mon, "ten": r.ten_mon or r.mon, "anh": anh.get(r.mon, ""), "ly_do": r.ly_do or "",
+		"nguon": r.nguon or "", "luc": str(r.luc_ngung or "")} for r in ds]
 
 
 @frappe.whitelist()
@@ -1624,8 +1686,43 @@ def luu_gia(khach, ma, gia, so_hd="", tu_ngay=None, den_ngay=None):
 
 
 @frappe.whitelist(methods=["POST"])
+def ngung_ban(khach, ma, ly_do=""):
+	"""v899: Ngừng bán một món cho một quán. Món biến khỏi trang Bánh sỉ của quán
+	(gia_cua_khach), kể cả khi bảng giá chung có giá; giá hợp đồng giữ nguyên để
+	Bán lại thì áp lại. Bấm hai lần không tạo hai dòng."""
+	_kiem_quyen_sales()
+	if not frappe.db.exists("Customer", khach):
+		frappe.throw("Không tìm thấy khách %s." % khach)
+	if not frappe.db.exists("Item", ma):
+		frappe.throw("Không tìm thấy món %s." % ma)
+	# Khoá hàng khách trước khi đọc: hai lần bấm cùng lúc thì lần sau thấy dòng của lần trước.
+	frappe.db.sql("select name from `tabCustomer` where name=%s for update", (khach,))
+	if frappe.db.exists(DT_NGUNG, {"khach": khach, "mon": ma, "dang_ngung": 1}):
+		return {"ok": 1, "da_co": 1}
+	frappe.get_doc({"doctype": DT_NGUNG, "khach": khach, "mon": ma, "dang_ngung": 1,
+		"ly_do": re.sub(r"\s+", " ", str(ly_do or "")).strip()[:300], "nguon": "Sales bấm Ngừng bán",
+		"nguoi_ngung": frappe.session.user, "luc_ngung": frappe.utils.now_datetime()}).insert(ignore_permissions=True)
+	frappe.db.commit()
+	return {"ok": 1}
+
+
+@frappe.whitelist(methods=["POST"])
+def ban_lai(khach, ma):
+	"""v899: bán lại món đã ngừng bán cho quán; giữ dòng cũ làm lịch sử."""
+	_kiem_quyen_sales()
+	frappe.db.sql("select name from `tabCustomer` where name=%s for update", (khach,))
+	ds = frappe.get_all(DT_NGUNG, filters={"khach": khach, "mon": ma, "dang_ngung": 1}, pluck="name")
+	for n in ds:
+		frappe.db.set_value(DT_NGUNG, n, {"dang_ngung": 0, "nguoi_ban_lai": frappe.session.user,
+			"luc_ban_lai": frappe.utils.now_datetime()})
+	frappe.db.commit()
+	return {"ok": 1, "so": len(ds)}
+
+
+@frappe.whitelist(methods=["POST"])
 def bo_gia(khach, ma):
-	"""Thôi bán một món cho khách: khoá hạn dòng giá tới hôm qua, không xoá."""
+	"""Bỏ giá hợp đồng một món của khách: khoá hạn dòng giá tới hôm qua, không
+	xoá; quán trả giá bảng của quán. Muốn thôi bán hẳn thì dùng ngung_ban (v899)."""
 	_kiem_quyen_sales()
 	hn = _hom_nay()
 	dang = chon_gia([r for r in _dong_gia(khach) if r.item_code == ma], hn).get(ma)
