@@ -781,6 +781,10 @@ def gui_gia_hd(khach, ma, gia, so_hd="", tu_ngay=None, den_ngay=None, tep=""):
 	so_hd = re.sub(r"\s+", " ", str(so_hd or "")).strip()[:60]
 	# Khoá hàng khách: hai lần bấm gửi cùng lúc thì lần sau thấy phiếu chờ của lần trước.
 	frappe.db.sql("select name from `tabCustomer` where name=%s for update", (khach,))
+	# v899: món đang ngừng bán cho quán thì phải Bán lại trước (đọc sau khoá hàng khách).
+	from vagabond.banh_si import chan_neu_ngung
+
+	chan_neu_ngung(khach, ma)
 	cho = frappe.get_all(DT_HD, filters={"khach": khach, "mon": ma, "trang_thai": TT_CHO}, pluck="name")
 	for n in cho:
 		frappe.db.set_value(DT_HD, n, {"trang_thai": TT_HUY, "ly_do": "Sales gửi giá mới cho món này."})
@@ -959,6 +963,28 @@ def _so_lan_gui(sdt, hn):
 	return frappe.db.count(DT_DK, {"sdt": sdt, "creation": [">=", str(hn)], "gui_bang": ["like", "Đã gửi%"]})
 
 
+TU_GUI_TAT, TU_GUI_THU, TU_GUI_BAT = "Tắt", "Chỉ gửi số thử", "Bật"
+
+
+def _duoi_so(s):
+	so = re.sub(r"\D", "", str(s or ""))
+	return so[-9:] if len(so) >= 9 else ""
+
+
+def duoc_tu_gui(che_do, sdt, so_thu=""):
+	"""v899 (anh Việt 18/12: chưa bật gửi Zalo tự động khi anh chưa duyệt). THUẦN.
+
+	Ô Cài đặt "Tự gửi bảng giá sỉ qua Zalo": Tắt (mặc định, kể cả ô trống hay
+	giá trị lạ) thì không gửi; Chỉ gửi số thử thì chỉ gửi khi số quán để lại nằm
+	trong ô Số Zalo thử (so 9 số cuối); Bật thì gửi mọi quán."""
+	if che_do == TU_GUI_BAT:
+		return True
+	if che_do == TU_GUI_THU:
+		d = _duoi_so(sdt)
+		return bool(d) and d in {_duoi_so(x) for x in re.split(r"[,;\n]+", str(so_thu or "")) if x.strip()}
+	return False
+
+
 def gui_bang_gia(dk_name, sdt, ten_quan, ma):
 	"""Quán chọn Nhận bảng giá: gửi tin Zalo có link trang bảng giá ngay, không
 	qua Sales. Trả (đã gửi, câu kết quả). Không làm hỏng việc đăng ký khi Zalo lỗi."""
@@ -971,6 +997,8 @@ def gui_bang_gia(dk_name, sdt, ten_quan, ma):
 		kq = (False, "Chưa gửi: chưa có bảng giá cho quán mới")
 	elif not con_gui_duoc(_so_lan_gui(sdt, ngay(_hom_nay()))):
 		kq = (False, "Chưa gửi: số này đã nhận %d lần hôm nay" % GUI_TOI_DA_NGAY)
+	elif not duoc_tu_gui(cfg().get("bang_gia_si_tu_gui"), sdt, cfg().get("bang_gia_si_so_thu")):
+		kq = (False, "Chưa gửi: chưa bật tự gửi bảng giá sỉ, Sales gửi tay")
 	else:
 		c = cfg()
 		mau = (c.get("zns_template_bang_gia_si") or "").strip()
