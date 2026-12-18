@@ -790,8 +790,25 @@ Một chương trình học chung cho mọi nhân viên, không chia theo bộ p
 - Câu đúng 14 ngày sau mới hỏi lại, câu sai được hỏi lại sớm hơn.
 - Chưa thấy câu hỏi: kho câu đang được soạn và duyệt.
 
-**Người quản lý (quyền quản trị hệ thống)**
-Câu hỏi nằm ở Desk, doctype Vagabond Cau Hoi Dao Tao, nhập bằng Data Import. Chỉ câu trạng thái dung mới ra đề, câu mới để cho_duyet tới khi người phụ trách duyệt.
+**Người quản lý**
+Câu hỏi nhập ngay trên app, xem mục Nhập câu hỏi Pâtisserie University.
+
+## Nhập câu hỏi Pâtisserie University
+Từ khoá: nhập câu hỏi, thêm câu hỏi, soạn câu hỏi, duyệt câu hỏi, dán nhiều câu, đáp án, pâtisserie university, đào tạo, cài đặt nhân sự
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc, người có vai Cài đặt nhân sự | Nhân sự, Cài đặt nhân sự, nhóm Pâtisserie University, Câu hỏi và đáp án | [[+ Thêm câu hỏi]], [[Dán nhiều câu cùng lúc]], [[Lưu, gửi duyệt]], [[Lưu và cho dùng]], [[Bỏ câu]] |
+
+**Các bước**
+1. Mở Cài đặt nhân sự, nhóm Pâtisserie University, bấm Câu hỏi và đáp án.
+2. Bấm [[+ Thêm câu hỏi]]: gõ câu hỏi, điền lựa chọn A, B (C, D nếu cần), chạm vòng tròn bên trái để chọn đáp án đúng, chọn chủ đề, độ khó, viết lời giải.
+3. Nhiều câu một lúc: bấm [[Dán nhiều câu cùng lúc]], mỗi câu một khối cách nhau một dòng trống, dấu * trước đáp án đúng. App báo đọc được bao nhiêu câu, câu nào lỗi; có câu lỗi thì chưa thêm câu nào.
+
+**Lưu ý**
+- Quản lý lưu thì câu vào Chờ duyệt. Kế toán hoặc giám đốc mở câu, bấm [[Lưu và cho dùng]] thì câu mới ra đề cho các bạn.
+- Sửa câu đang dùng mà không có quyền duyệt thì câu về Chờ duyệt.
+- Câu không dùng nữa bấm [[Bỏ câu]], câu vẫn giữ để xem lại ở chip Đã bỏ.
 
 ## Đăng ký ca
 Từ khoá: đăng ký ca, chọn ca, ca muốn làm, đăng ký lịch, nhận đăng ký

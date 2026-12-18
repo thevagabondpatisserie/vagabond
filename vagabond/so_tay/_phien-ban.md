@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v898
+- Nhập câu hỏi Pâtisserie University
+
 ## v897
 - Pâtisserie University: học 3 câu mỗi ca
 
