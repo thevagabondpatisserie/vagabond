@@ -3826,6 +3826,10 @@ function hopGan() {
   if (typeof MutationObserver === 'undefined' || !document.body || hopGan.da) return;
   hopGan.da = 1;
   new MutationObserver(function (ds) {
+    /* v912 (nhân viên 18/12 "thêm món 15-20 giây"): trước đây gọi hopTenNutDong(hộp) cho TỪNG nút thêm
+       vào trong hộp, mỗi lần quét cả hộp: bảng Chọn món vẽ lại 800 dòng là 800 lần quét 800 dòng. Nay gom
+       các hộp có nút mới, quét mỗi hộp một lần sau vòng lặp. */
+    var hopMoi = [];
     for (var i = 0; i < ds.length; i++) {
       var them = ds[i].addedNodes, bot = ds[i].removedNodes, j;
       for (j = 0; j < them.length; j++) {
@@ -3837,11 +3841,12 @@ function hopGan() {
           var t = n.querySelectorAll('.sh');
           for (var k = 0; k < t.length; k++) hopDanhDau(t[k]);
           var ov = n.closest && n.closest('.sh');
-          if (ov) hopTenNutDong(ov);
+          if (ov && hopMoi.indexOf(ov) < 0) hopMoi.push(ov);
         }
       }
       for (j = 0; j < bot.length; j++) if (bot[j].nodeType === 1 && bot[j].getAttribute && bot[j].getAttribute('data-hop')) hopDaDong(bot[j]);
     }
+    for (var h2 = 0; h2 < hopMoi.length; h2++) hopTenNutDong(hopMoi[h2]);
   }).observe(document.body, { childList: true, subtree: true });
   document.addEventListener('keydown', hopPhim, true);
   document.addEventListener('pointerdown', function (e) { vgbGiuTieuDiem.lan = (vgbGiuTieuDiem.lan || 0) + 1; HOP_BAM = e.target && e.target.nodeType === 1 ? e.target : null; }, true);
@@ -19850,7 +19855,9 @@ function posSheetMon(items, onPick, onDong, demSo) {
       if (posNhomChon && it.nhom !== posNhomChon) return false;
       return vgbKhop([it.label, it.tim, it.value], q); /* v583: tim theo tung tu, bo dau, bo dau cau (vgbKhop). */
     });
-    lst.innerHTML = f.length ? f.map(function (it) {
+    lst.innerHTML = f.length ? f.map(dongHtml).join('') : '<div class="emp"><div class="e2">Không tìm thấy trong nhóm này</div></div>';
+  }
+  function dongHtml(it) {
       var dc = demSo ? (demSo(it.value) || 0) : 0;
       return '<div class="shi" data-i="' + items.indexOf(it) + '"' + (it.khong_dung ? ' style="background:#f3f4f6;color:#6b7280"' : (dc ? ' style="background:#f0fdfa"' : '')) + '>' +
         (it.img ? '<img src="' + it.img + '" style="width:36px;height:36px;object-fit:cover;border-radius:8px;flex:none;border:1px solid #e5e7eb" loading="lazy">' : '<span>' + (it.icon || '🎂') + '</span>') +
@@ -19858,7 +19865,6 @@ function posSheetMon(items, onPick, onDong, demSo) {
         (dc ? '<b style="flex:none;background:#0d9488;color:#fff;border-radius:999px;min-width:26px;height:26px;' +
           'display:flex;align-items:center;justify-content:center;font-size:13px;padding:0 8px">' + money(dc) + '</b>' : '') +
         '</div>';
-    }).join('') : '<div class="emp"><div class="e2">Không tìm thấy trong nhóm này</div></div>';
   }
   veNhom(); draw(''); 
   ov.appendChild(box); document.body.appendChild(ov);
@@ -19887,7 +19893,17 @@ function posSheetMon(items, onPick, onDong, demSo) {
     if (kq) {
       soLanChon += 1;
       r.style.background = '#ccfbf1';
-      setTimeout(function () { draw(inp.value); }, 130);
+      /* v912 (nhân viên 18/12 "thêm món 15-20 giây"): chỉ vẽ lại DÒNG vừa bấm để hiện số mới, không vẽ lại
+         cả danh sách hàng trăm món mỗi lần bấm (mỗi lần vẽ lại cả bảng, giao diện mới quét lại mọi dòng).
+         Combo cộng số vào nhiều món thành phần nên vẫn vẽ lại cả bảng. */
+      var it = items[+r.dataset.i];
+      setTimeout(function () {
+        if (it.combo || !r.isConnected) { draw(inp.value); return; }
+        var tam = document.createElement('div');
+        tam.innerHTML = dongHtml(it);
+        var moi = tam.firstElementChild || tam.firstChild;
+        if (moi && r.parentNode) { r.parentNode.insertBefore(moi, r); r.remove(); }
+      }, 130);
     }
     veDem();
   };
@@ -29759,7 +29775,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '911';
+var APPVER = '912';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }

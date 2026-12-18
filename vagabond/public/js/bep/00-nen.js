@@ -1480,6 +1480,10 @@ function hopGan() {
   if (typeof MutationObserver === 'undefined' || !document.body || hopGan.da) return;
   hopGan.da = 1;
   new MutationObserver(function (ds) {
+    /* v912 (nhân viên 18/12 "thêm món 15-20 giây"): trước đây gọi hopTenNutDong(hộp) cho TỪNG nút thêm
+       vào trong hộp, mỗi lần quét cả hộp: bảng Chọn món vẽ lại 800 dòng là 800 lần quét 800 dòng. Nay gom
+       các hộp có nút mới, quét mỗi hộp một lần sau vòng lặp. */
+    var hopMoi = [];
     for (var i = 0; i < ds.length; i++) {
       var them = ds[i].addedNodes, bot = ds[i].removedNodes, j;
       for (j = 0; j < them.length; j++) {
@@ -1491,11 +1495,12 @@ function hopGan() {
           var t = n.querySelectorAll('.sh');
           for (var k = 0; k < t.length; k++) hopDanhDau(t[k]);
           var ov = n.closest && n.closest('.sh');
-          if (ov) hopTenNutDong(ov);
+          if (ov && hopMoi.indexOf(ov) < 0) hopMoi.push(ov);
         }
       }
       for (j = 0; j < bot.length; j++) if (bot[j].nodeType === 1 && bot[j].getAttribute && bot[j].getAttribute('data-hop')) hopDaDong(bot[j]);
     }
+    for (var h2 = 0; h2 < hopMoi.length; h2++) hopTenNutDong(hopMoi[h2]);
   }).observe(document.body, { childList: true, subtree: true });
   document.addEventListener('keydown', hopPhim, true);
   document.addEventListener('pointerdown', function (e) { vgbGiuTieuDiem.lan = (vgbGiuTieuDiem.lan || 0) + 1; HOP_BAM = e.target && e.target.nodeType === 1 ? e.target : null; }, true);
