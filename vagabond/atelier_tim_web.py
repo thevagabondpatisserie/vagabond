@@ -261,7 +261,9 @@ def gop(cu, moi):
 		o = theo_k.get(d["k"])
 		n = dict(d)
 		n["trang_thai"] = "cho"
-		if o:
+		# Codex #862: dòng cũ của mặt hàng KHÁC (trước khi đổi mặt hàng) không truyền trạng thái, mã
+		# nhà cung cấp hay báo giá sang dòng mới, dù cùng một bên bán.
+		if o and o.get("mh") == n.get("mh"):
 			for k in ("trang_thai", "ncc", "ncc_ten", "bao_gia", "email_luc", "email_toi", "luc_nhan"):
 				if o.get(k):
 					n[k] = o[k]
@@ -271,6 +273,22 @@ def gop(cu, moi):
 		if o["k"] not in da and o.get("trang_thai") in ("nhan", "bo"):
 			ra.append(o)
 	return ra
+
+
+def gan_mat_hang(ds, mh):
+	"""Mỗi dòng nhớ mặt hàng đã dùng để tìm ra nó, và khoá dòng gồm cả mặt hàng (Codex #862): cùng một bên
+	tìm cho hai mặt hàng là hai dòng, không ghi đè trạng thái, báo giá của nhau. THUẦN."""
+	return [dict(d, mh=mh, k=hashlib.sha1(("%s|%s" % (mh, d.get("k") or "")).encode("utf-8")).hexdigest()[:12]) for d in ds or []]
+
+
+def cua_mat_hang(ds, mh):
+	"""Chỉ các dòng tìm cho đúng mặt hàng hiện tại của app. THUẦN."""
+	return [d for d in ds or [] if d.get("mh") == mh]
+
+
+def bo_cho_khac_mat_hang(ds, mh):
+	"""Đổi mặt hàng: bỏ các dòng còn chờ duyệt của mặt hàng cũ; dòng đã nhận, đã bỏ giữ làm dấu. THUẦN."""
+	return [d for d in ds or [] if d.get("mh") == mh or (d.get("trang_thai") or "cho") != "cho"]
 
 
 def dem(ds):

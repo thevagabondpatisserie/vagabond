@@ -728,7 +728,7 @@ Máy tìm nhà nhập khẩu, nhà phân phối sỉ, hãng sản xuất đang b
 2. Bấm Nguồn để mở trang gốc kiểm lại. Không hợp thì bấm [[Bỏ qua]].
 3. Hợp thì bấm [[Nhận làm nhà cung cấp]]: màn Tạo nhà cung cấp mở sẵn tên, email, điện thoại; chọn nhóm rồi Lưu. Trùng tên nhà cung cấp sẵn có thì nút là [[Nối với nhà cung cấp sẵn có]].
 4. Dòng có giá: chọn đơn vị đúng với đơn vị trên trang. Máy lập Báo giá nhà cung cấp nháp (giá tham khảo có nguồn).
-5. Đổi cách tìm: gõ ở ô Mô tả điều muốn sửa, ví dụ "chỉ tìm nhà nhập khẩu", "tìm cả cửa hàng bán lẻ", "tìm ở Hà Nội", rồi Lưu. Máy tự tìm lại.
+5. Đổi cách tìm: gõ ở ô Mô tả điều muốn sửa, ví dụ "chỉ tìm nhà nhập khẩu", "tìm cả cửa hàng bán lẻ", "tìm ở Hà Nội", rồi Lưu. Máy tự tìm lại. Đổi mặt hàng của app thì danh sách cũ ẩn đi và máy tìm lại cho mặt hàng mới.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |

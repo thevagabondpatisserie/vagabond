@@ -349,9 +349,15 @@ def luu(cau_hinh=None, cau_goc=None, name=None):
 	_ghi_nk("Lưu", app=doc.name, ket_qua=("Sửa" if name else "Tạo mới") + (" (đổi cấu hình)" if doi and name else ""))
 	# v899: sửa bằng lời đổi tiêu chí tìm trên mạng ("chỉ tìm nhà nhập khẩu") hay đổi mặt hàng thì máy tìm
 	# lại luôn, nếu app đã từng tìm. Hết lượt hay thiếu khoá AI thì giữ kết quả cũ, không chặn việc lưu.
+	if goc and goc.get("mat_hang") != sach.get("mat_hang") and _ds_nguon(doc):
+		# Codex #862: đổi mặt hàng thì dòng còn chờ duyệt của mặt hàng cũ bỏ ngay, kể cả khi chưa tìm lại được.
+		ds = _tw().bo_cho_khac_mat_hang(_ds_nguon(doc), sach.get("mat_hang"))
+		_ghi_nguon(doc.name, ds)
+		doc.nguon_web = json.dumps(ds, ensure_ascii=False)
 	if goc and (doc.get("nguon_tim_luc") or _ds_nguon(doc)) and _doi_tim(goc, sach):
 		try:
-			_bat_dau_tim(doc, sach)
+			# Codex #862: lượt cũ đang chạy theo tiêu chí cũ thì thay bằng lượt mới (lượt cũ tự bỏ qua).
+			_bat_dau_tim(doc, sach, thay=True)
 		except frappe.ValidationError:
 			frappe.clear_messages()
 	return _goi_app(doc, sach)
@@ -586,7 +592,7 @@ def _ncc_trung_ten(ten):
 def _goi_nguon(doc, ch=None):
 	tw = _tw()
 	ch = ch or _cau_hinh(doc)
-	ds = _ds_nguon(doc)
+	ds = tw.cua_mat_hang(_ds_nguon(doc), doc.mat_hang)
 	tt = doc.get("nguon_tim_trang_thai") or ""
 	loi = doc.get("nguon_tim_loi") or ""
 	if _tim_ket(doc):
@@ -605,11 +611,12 @@ def _goi_nguon(doc, ch=None):
 		"luot_con": max(0, tw.TOI_DA_TIM_NGAY - _dem_viec_hom_nay(nguoi, VIEC_TIM_WEB))}
 
 
-def _bat_dau_tim(doc, ch):
-	"""Đặt trạng thái đang tìm và xếp việc nền. Gọi khi đã khoá dòng app."""
+def _bat_dau_tim(doc, ch, thay=False):
+	"""Đặt trạng thái đang tìm và xếp việc nền. Gọi khi đã khoá dòng app. thay=True (tiêu chí vừa đổi):
+	đang có lượt chạy thì vẫn xếp lượt mới, đổi dấu nguon_tim_luc nên lượt cũ trả về sẽ bị bỏ qua."""
 	tw = _tw()
 	nguoi = frappe.session.user
-	if doc.get("nguon_tim_trang_thai") == TT_TIM_DANG and not _tim_ket(doc):
+	if doc.get("nguon_tim_trang_thai") == TT_TIM_DANG and not _tim_ket(doc) and not thay:
 		return False
 	if _dem_viec_hom_nay(nguoi, VIEC_TIM_WEB) >= tw.TOI_DA_TIM_NGAY:
 		frappe.throw("Hôm nay bạn đã tìm trên mạng đủ %d lần. Mai tìm tiếp." % tw.TOI_DA_TIM_NGAY, title="Hết lượt tìm")
@@ -701,10 +708,16 @@ def chay_tim_nguon(name, nguoi, luc=None, goi_ai=None):
 		ds, bo = tw.doc_ket_qua(chu, ch)
 		if ds is None:
 			raise RuntimeError("Máy chưa đọc được kết quả tìm. Bấm Tìm lại.")
+		ds = tw.gan_mat_hang(ds, ch["mat_hang"])
 		frappe.db.sql("select name from `tab%s` where name=%%s for update" % DT_APP, name)
 		doc.reload()
 		if luc and str(doc.nguon_tim_luc or "") != str(luc):
 			return "bo-qua"
+		# Codex #862: tiêu chí hay mặt hàng đổi trong lúc AI chạy mà chưa xếp được lượt thay (hết lượt,
+		# thiếu khoá): không ghi kết quả theo tiêu chí cũ dưới nhãn tiêu chí mới.
+		ch_nay, _l = ac.kiem_cau_hinh(_cau_hinh(doc))
+		if _doi_tim(ch, ch_nay):
+			raise RuntimeError("Tiêu chí tìm đã đổi trong lúc máy đang tìm. Bấm Tìm lại.")
 		moi = tw.gop(_ds_nguon(doc), ds)
 		ghi = ""
 		if not ds:
@@ -734,6 +747,9 @@ def _dong_cua_toi(name, k, khoa=True):
 	d = _tw().tim_dong(ds, k)
 	if not d:
 		frappe.throw("Không còn dòng này trong danh sách tìm trên mạng. Bấm làm mới.")
+	if d.get("mh") != doc.mat_hang:
+		# Codex #862: dòng tìm cho mặt hàng trước khi đổi; không lập báo giá, không xin báo giá cho mặt hàng mới.
+		frappe.throw("Dòng này tìm cho mặt hàng trước khi app đổi mặt hàng. Bấm Tìm lại cho mặt hàng mới.")
 	return doc, ds, d
 
 

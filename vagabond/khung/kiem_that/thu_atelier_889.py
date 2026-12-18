@@ -370,6 +370,57 @@ def _tim_tren_mang():
 		with gia_lap, gia_xep:
 			at.luu(cau_hinh=frappe.as_json(y["cau_hinh"]), name=app)
 		la("đổi tiêu chí: tự xếp tìm lại", len(xep), so + 1)
+
+		# Codex #862: lưu tiêu chí mới trong lúc lượt trước còn chạy: thay lượt, lượt cũ trả về bị bỏ qua.
+		luc_cu = xep[-1]["luc"]
+		ch2 = dict(at.mo(app)["cau_hinh"], tim_khu_vuc="ha_noi")
+		with gia_lap, gia_xep:
+			at.luu(cau_hinh=frappe.as_json(ch2), name=app)
+		la("đổi tiêu chí khi đang tìm: xếp lượt thay", len(xep), so + 2)
+	la("lượt theo tiêu chí cũ trả về: bỏ qua", at.chay_tim_nguon(app, tm, luc=luc_cu, goi_ai=ai_gia), "bo-qua")
+
+	def ai_them(ten, ch):
+		hoi.append((ten, ch.get("tim_khu_vuc")))
+		return _j.dumps({"ben": [{"ten": "Nhập khẩu thêm giả %s" % h, "loai": "nhap_khau", "gia": 1990000, "don_vi_gia": "thùng 10 kg",
+			"nguon_url": "https://nkt-%s.example.vn/bo" % h}]}, ensure_ascii=False)
+
+	la("lượt thay chạy xong theo tiêu chí mới", (at.chay_tim_nguon(app, tm, luc=xep[-1]["luc"], goi_ai=ai_them), hoi[-1][1]), ("xong", "ha_noi"))
+	with _La(tm):
+		# Hết lượt tìm nên lưu tiêu chí mới không xếp được lượt thay: lượt đang chạy không được ghi "xong".
+		ch3 = dict(at.mo(app)["cau_hinh"], tim_khu_vuc="da_nang")
+		with gia_lap, gia_xep:
+			at.tim_nguon(app)
+		luc3 = xep[-1]["luc"]
+		so3 = len(xep)
+	frappe.db.commit()
+
+	def ai_doi(ten, ch):
+		# Thu mua lưu tiêu chí mới (một yêu cầu riêng, đã commit) đúng lúc AI đang chạy, khi đã hết lượt tìm.
+		with _La(tm), gia_lap, gia_xep, mock.patch.object(at, "_dem_viec_hom_nay", lambda n, v: 99):
+			at.luu(cau_hinh=frappe.as_json(ch3), name=app)
+		frappe.db.commit()
+		return ai_them(ten, ch)
+
+	la("tiêu chí đổi giữa lúc tìm mà chưa xếp lại được: báo lỗi, không ghi kết quả cũ",
+		(at.chay_tim_nguon(app, tm, luc=luc3, goi_ai=ai_doi), len(xep) - so3,
+			"đã đổi" in (frappe.db.get_value("Vagabond Atelier App", app, "nguon_tim_loi") or "")),
+		("loi", 0, True))
+	with _La(tm):
+		ng = at.nguon(app)
+		cho = [d for d in ng["dong"] if d["trang_thai"] == "cho"]
+		la("còn một dòng chờ duyệt của mặt hàng hiện tại", [d["ten"] for d in cho], ["Nhập khẩu thêm giả %s" % h])
+		# Codex #862: đổi mặt hàng (bơ -> mặt hàng khác cùng đơn vị) thì dòng của bơ không lập được báo giá cho mặt hàng mới.
+		ma2 = _mon(h + "b")
+		sq_truoc = frappe.db.count("Supplier Quotation")
+		ch4 = dict(at.mo(app)["cau_hinh"], mat_hang=ma2, mat_hang_ten=frappe.db.get_value("Item", ma2, "item_name"))
+		with gia_lap, gia_xep, mock.patch.object(at, "_dem_viec_hom_nay", lambda n, v: 99):
+			at.luu(cau_hinh=frappe.as_json(ch4), name=app)
+		ng2 = at.nguon(app)
+		la("đổi mặt hàng: không còn dòng nào của mặt hàng cũ trên màn", (ng2["dong"], ng2["dem"]), ([], {"cho": 0, "nhan": 0, "bo": 0}))
+		ncc2 = _ncc("X" + h)
+		dung("Nhận dòng của mặt hàng cũ: chặn", isinstance(_loi(at.nhan_nguon, app, cho[0]["k"], ncc2, "Thùng"), frappe.ValidationError))
+		dung("xin báo giá dòng của mặt hàng cũ: chặn", isinstance(_loi(at.soan_email, app, dong_a["k"]), frappe.ValidationError))
+		la("không lập báo giá sai mặt hàng", frappe.db.count("Supplier Quotation"), sq_truoc)
 	with _La(tm2):
 		dung("người khác xem danh sách: chặn", isinstance(_loi(at.nguon, app), frappe.PermissionError))
 		dung("người khác nhận: chặn", isinstance(_loi(at.nhan_nguon, app, dong_a["k"], ncc), frappe.PermissionError))

@@ -131,6 +131,19 @@ def _gop():
 	la("lấy thông tin mới", g[0]["ten"], "A2")
 	la("dòng mới chờ duyệt", g[1]["trang_thai"], "cho")
 	la("đếm", tw.dem(g), {"cho": 1, "nhan": 2, "bo": 1})
+	# Codex #862: đổi mặt hàng (bơ -> bột), cùng một bên bán ra lại: không mang trạng thái, nhà cung cấp,
+	# báo giá của dòng bơ sang dòng bột.
+	cu2 = tw.gan_mat_hang([dict(_ben("A"), k="ka", trang_thai="nhan", ncc="NCC-A", bao_gia="SQ-BO")], "MH-BO")
+	g2 = tw.gop(cu2, tw.gan_mat_hang([dict(_ben("A"), k="ka")], "MH-BOT"))
+	la("khác mặt hàng: dòng mới chờ duyệt, không mang báo giá cũ", (g2[0]["mh"], g2[0]["trang_thai"], g2[0].get("bao_gia")),
+		("MH-BOT", "cho", None))
+	la("dòng đã nhận của mặt hàng cũ vẫn giữ làm dấu", [(d["mh"], d["trang_thai"]) for d in g2], [("MH-BOT", "cho"), ("MH-BO", "nhan")])
+	dung("cùng bên, khác mặt hàng: hai khoá khác nhau", g2[0]["k"] != g2[1]["k"])
+	la("cùng bên, cùng mặt hàng: cùng khoá giữa hai lần tìm", tw.gan_mat_hang([{"k": "ka"}], "MH-BO")[0]["k"], cu2[0]["k"])
+	la("chỉ hiện dòng của mặt hàng hiện tại", [d["mh"] for d in tw.cua_mat_hang(g2, "MH-BOT")], ["MH-BOT"])
+	tron = [dict(k="1", mh="MH-BO", trang_thai="cho"), dict(k="2", mh="MH-BO", trang_thai="bo"),
+		dict(k="3", mh="MH-BO", trang_thai="nhan"), dict(k="4", mh="MH-BOT")]
+	la("đổi mặt hàng: bỏ dòng chờ của mặt hàng cũ", [d["k"] for d in tw.bo_cho_khac_mat_hang(tron, "MH-BOT")], ["2", "3", "4"])
 
 
 @ca("v899 Atelier email xin báo giá: chỉ soạn, không lộ giá, kiểm người nhận, thoát HTML; ghi nguồn báo giá tham khảo")
