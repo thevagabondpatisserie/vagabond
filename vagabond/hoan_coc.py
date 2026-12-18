@@ -221,12 +221,21 @@ def soan_tin_ke_toan(ten, ten_khach, so_tien, ly_do, dien_giai, can_cu, nguoi_gu
 		"Lý do: %s" % ly]
 	if chuoi(can_cu):
 		dong.append("Căn cứ: %s" % chuoi(can_cu))
-	dong += ["Chuyển từ: TK cá nhân Giám đốc (công ty không chi)",
+	dong += ["Kế toán chuyển trả từ TK cá nhân Giám đốc (công ty không chi)",
 		"Nội dung CK: %s" % noi_dung_ck(ten),
 		"Người gửi: %s" % chuoi(nguoi_gui),
 		"Mở app, Số dư trả trước của khách, sổ của khách để xem tài khoản nhận. "
 		"Máy thấy tiền ra trên sao kê thì tự ghi sổ; chưa nối sao kê thì kế toán đính ảnh chuyển khoản và bấm Đã chuyển, ghi sổ."]
 	return "Yêu cầu hoàn cọc %s đ chờ chuyển: %s" % (vnd(so_tien), chuoi(ten)), dong
+
+
+def soan_tin_ke_toan_xong(ten, ten_khach, so_tien, phieu, cach):
+	"""Tin nhóm kế toán khi đã hoàn xong và ghi sổ. THUẦN (18/12/2026)."""
+	return ("Đã hoàn cọc %s đ cho khách: %s" % (vnd(so_tien), chuoi(ten)),
+		["Khách: %s" % chuoi(ten_khach),
+			"Bút toán: %s (Nợ 131 khách / Có Tài khoản phải thu Giám đốc thu hộ)" % chuoi(phieu),
+			"Cách ghi sổ: %s" % chuoi(cach),
+			"Không cần làm gì thêm. Xem lại ở Số dư trả trước của khách, sổ của khách."])
 
 
 def soan_tin_sales(ten, ten_khach):
@@ -472,6 +481,23 @@ def _bao_ke_toan(d):
 		frappe.log_error(frappe.get_traceback(), "hoan_coc: bao ke toan loi")
 
 
+def _bao_ke_toan_xong(d):
+	"""Báo nhóm kế toán phiếu đã hoàn xong, đã ghi sổ. Không bao giờ ném lỗi."""
+	try:
+		from vagabond import kenh_zalo
+
+		tieu, dong = soan_tin_ke_toan_xong(d.name, d.ten_khach or d.khach, d.so_tien,
+			d.phieu_ghi_so, d.cach_ghi_so)
+		kenh_zalo.bao_hoac_ghi_loi("thong_bao", "cong_no", tieu, dong, link=frappe.utils.get_url("/bep"),
+			khoa="hoan-coc-xong-kt:" + d.name, nguon=d.name, ma_tin="kt_hoan_coc_xong")
+	except Exception as e:
+		from vagabond.loi_csdl import chet_giao_dich
+
+		if chet_giao_dich(e):
+			raise
+		frappe.log_error(frappe.get_traceback(), "hoan_coc: bao ke toan xong loi")
+
+
 def _bao_sales(ten, ten_khach):
 	try:
 		from vagabond import kenh_zalo
@@ -674,6 +700,7 @@ def ghi_so_mot(ten, cach=""):
 	finally:
 		frappe.db.sql("select release_lock(%s)", (khoa,))
 	_bao_sales(d.name, d.ten_khach or d.khach)
+	_bao_ke_toan_xong(d)
 	return je
 
 

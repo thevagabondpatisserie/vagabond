@@ -438,3 +438,78 @@ def _():
 		hc.do_mot("HC-2026-00001", {"MB GD"})
 	la("đánh dấu Đã chuyển đúng dòng", (ghi[0]["trang_thai"], ghi[0]["gd_ra"]), (hc.TT_DA_CHUYEN, "BT-1"))
 	la("gọi ghi sổ một lần", goi_ghi_so, ["HC-2026-00001"])
+
+
+@ca("hoàn cọc 18/12: tin kế toán ghi rõ kế toán chuyển từ TK cá nhân Giám đốc, không số tài khoản; tin đã xong có bút toán")
+def _():
+	import re
+	tieu, dong = hc.soan_tin_ke_toan("HC-2026-00003", "Công ty Mẫu", 17760000, "tra_du", "", "", "sales@mau.vn")
+	chu = tieu + " " + " ".join(dong)
+	dung("có số tiền", "17.760.000" in tieu)
+	dung("có nội dung CK đúng mã", hc.noi_dung_ck("HC-2026-00003") in chu)
+	dung("kế toán chuyển từ TK cá nhân Giám đốc", "Kế toán chuyển trả từ TK cá nhân Giám đốc" in chu)
+	dung("không có số tài khoản nhận", not re.search(r"\d{6,}", chu.replace("202600003", "")))
+	tieu, dong = hc.soan_tin_ke_toan_xong("HC-2026-00003", "Công ty Mẫu", 17760000, "PKT-2026-00999", "Máy thấy tiền ra trên sao kê BT-1")
+	chu = tieu + " " + " ".join(dong)
+	dung("kế toán: có số tiền, bút toán, cách ghi", "17.760.000" in tieu and "PKT-2026-00999" in chu and "BT-1" in chu)
+
+
+@ca("hoàn cọc 18/12: gửi yêu cầu thì báo kế toán; ghi sổ xong thì báo cả Sales lẫn kế toán, đúng mã tin")
+def _():
+	goi = []
+	kz = NS(bao_hoac_ghi_loi=lambda loai, chu_de, tieu, dong, **kw: goi.append((kw.get("ma_tin"), kw.get("khoa"))))
+	import sys
+	d = D(name="HC-2026-00003", khach="KH-MAU", ten_khach="Công ty Mẫu", so_tien=5000000, ly_do="tra_du",
+		dien_giai="", can_cu="", nguoi_gui="sales@mau.vn", phieu_ghi_so="PKT-1", cach_ghi_so="tay")
+	fr = NS(utils=NS(get_url=lambda u: "https://mau.vn" + u), log_error=lambda *a, **k: goi.append(("LOI", a)),
+		get_traceback=lambda: "")
+	with patch.dict(sys.modules, {"vagabond.kenh_zalo": kz}), patch.object(hc, "frappe", fr):
+		import vagabond
+		cu = getattr(vagabond, "kenh_zalo", None)
+		vagabond.kenh_zalo = kz
+		try:
+			hc._bao_ke_toan(d)
+			hc._bao_sales(d.name, d.ten_khach)
+			hc._bao_ke_toan_xong(d)
+		finally:
+			if cu is not None:
+				vagabond.kenh_zalo = cu
+			else:
+				delattr(vagabond, "kenh_zalo")
+	la("đủ ba tin, đúng mã, khoá riêng từng tin", goi, [
+		("kt_hoan_tien", "hoan-coc:HC-2026-00003"),
+		("bh_hoan_tien_xong", "hoan-coc-xong:HC-2026-00003"), ("kt_hoan_coc_xong", "hoan-coc-xong-kt:HC-2026-00003")])
+	import re
+	from pathlib import Path
+
+	nguon = (Path(hc.__file__).parent / "kenh_zalo.py").read_text(encoding="utf-8")
+	gop = (Path(hc.__file__).parent / "tin_gop.py").read_text(encoding="utf-8")
+	for m, bp, gom in (("kt_hoan_coc_xong", "Hoá đơn, kế toán", "v2"),):
+		dung("danh mục %s thuộc %s" % (m, bp), re.search(r'"%s": \("%s"' % (m, bp), nguon) is not None)
+		dung("mã gom %s là %s" % (m, gom), '"%s": "%s"' % (m, gom) in gop)
+
+
+@ca("v903 form Hoàn cọc: chọn ngân hàng trong hộp thì lưu TÊN ngân hàng, không phải cả dòng (lỗi [object Object] 18/12)")
+def _():
+	import json
+	import os
+	import shutil
+	import subprocess
+	from pathlib import Path
+
+	if not shutil.which("node"):
+		dung("máy kiểm có node", False)
+		return
+	goc = Path(hc.__file__).parent
+	bep = goc / "public" / "js" / "bep"
+	js = goc / "khung" / "kiem_thu" / "hanh_vi" / "hoan_coc_ngan_hang_901.js"
+	r = subprocess.run(["node", str(js), str(bep / "00-nen.js"), str(bep / "55-so-du-tra-truoc.js")],
+		capture_output=True, text=True, timeout=60, env=dict(os.environ))
+	dung("node chạy được: " + r.stderr[-400:], r.returncode == 0)
+	kq = json.loads(r.stdout or "{}")
+	la("không lỗi khi chạy màn", kq.get("loi"), None)
+	la("ô ngân hàng giữ chuỗi", kq.get("loai"), "string")
+	la("đúng tên ngân hàng đã bấm", kq.get("ngan_hang"), "TCB - Ngân hàng thử B")
+	dung("nút không hiện [object Object]", kq.get("co_object") is False)
+	dung("nút hiện tên ngân hàng đã chọn", kq.get("nut_dung") is True)
+	la("gửi lên máy chủ đúng tên ngân hàng", kq.get("gui_ngan_hang"), "TCB - Ngân hàng thử B")
