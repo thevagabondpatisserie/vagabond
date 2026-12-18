@@ -210,6 +210,7 @@ Từ khoá: nhận bảng giá, bảng giá sỉ quán mới, gửi bảng giá 
 - Giám đốc: điền giá bảng Sỉ chung ở màn Bảng giá sỉ. Bảng còn trống thì máy không gửi.
 - Kế toán hoặc quản trị: đăng ký mẫu tin Zalo (ZNS) có hai tham số ten_quan và link, chờ Zalo duyệt, rồi điền mã mẫu vào Cài đặt, ô "Mã mẫu ZNS gửi bảng giá sỉ cho quán mới". Chưa có mã mẫu thì máy không gửi, màn Khách sỉ web ghi lý do.
 - Sales: tin Zalo báo đăng ký có dòng "Bảng giá cho quán mới" ghi đã gửi hay chưa gửi. Chưa gửi thì nhắn quán như cũ.
+- Bật dần (từ v899): Cài đặt, ô "Tự gửi bảng giá sỉ qua Zalo" mặc định Tắt, máy không gửi. Chọn "Chỉ gửi số thử" và điền ô "Số Zalo thử bảng giá sỉ", rồi đăng ký trên /banh-si bằng số thử để xem tin và trang bảng giá. Giám đốc duyệt xong mới chọn "Bật".
 
 **Lưu ý**
 - Một số Zalo nhận tối đa 3 lần một ngày.

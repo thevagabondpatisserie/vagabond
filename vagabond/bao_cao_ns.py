@@ -15,10 +15,10 @@ from vagabond import cham_cong as cc
 
 # ------------------------------------------------------------- thuần: tình trạng nhóm cài đặt
 
-NHOM_CD = ("chung", "ho_so", "thu_viec", "diem", "ca", "cham", "yc", "bp", "quyen", "viec", "hh")
+NHOM_CD = ("chung", "ho_so", "thu_viec", "diem", "ca", "cham", "yc", "bp", "quyen", "viec", "dt", "hh")
 
 
-def tinh_trang_gom(cd, tho, so_mau=0, hh=None, viec=None):
+def tinh_trang_gom(cd, tho, so_mau=0, hh=None, viec=None, dt=None):
 	"""THUẦN: nhãn (chữ, màu) của 11 nhóm (v752 thêm Công việc; viec: khối cong_viec đã gộp mặc định) trong ô Cài đặt nhân sự. cd: cài đặt chấm công đã gộp mặc
 	định; tho: các ô Cài đặt nhân sự đã lưu (ô chưa lưu là None); hh: nhãn nhóm hoa hồng đã tính sẵn.
 	Màu: g đã khai (kể cả đang dùng mặc định), r còn thiếu, x chưa khai."""
@@ -39,8 +39,20 @@ def tinh_trang_gom(cd, tho, so_mau=0, hh=None, viec=None):
 		"bp": tt["bo_phan"],
 		"quyen": ("Đã gán %d tài khoản" % quyen, "g") if quyen else ("Chưa gán ai", "x"),
 		"viec": nhan_cong_viec(viec),
+		"dt": nhan_dao_tao(dt),
 		"hh": tuple(hh) if hh else ("Chưa khai", "x"),
 	}
+
+
+def nhan_dao_tao(dem):
+	"""THUẦN (v898): nhãn nhóm Pâtisserie University theo số câu hỏi từng trạng thái {cho_duyet, dung, bo}."""
+	dem = dem or {}
+	dung, cho = int(dem.get("dung") or 0), int(dem.get("cho_duyet") or 0)
+	if cho:
+		return ("%d câu chờ duyệt" % cho, "y")
+	if dung:
+		return ("%d câu đang dùng" % dung, "g")
+	return ("Chưa có câu hỏi", "x")
 
 
 def nhan_cong_viec(viec):
@@ -264,7 +276,12 @@ def cai_dat_tong_quan():
 		viec = cong_viec.cai_dat()
 	except Exception:
 		viec = None
-	tinh = tinh_trang_gom(cc._cd(), onboard._cai_dat_tho(), len(cc._mau_tho()), hh, viec)
+	try:
+		from vagabond import dem_nhom
+		dt = dem_nhom.dem_theo("Vagabond Cau Hoi Dao Tao", "trang_thai")
+	except Exception:
+		dt = None
+	tinh = tinh_trang_gom(cc._cd(), onboard._cai_dat_tho(), len(cc._mau_tho()), hh, viec, dt)
 	return {"tinh": {k: list(v) for k, v in tinh.items()}}
 
 

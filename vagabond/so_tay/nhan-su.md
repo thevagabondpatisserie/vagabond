@@ -362,6 +362,7 @@ Mời từng người bằng email có link riêng: đặt mật khẩu, điền
 1. Nhân sự, ô Mời nhân viên, bấm [[Mời nhân viên]], chọn Mời thủ công.
 2. Điền Họ và tên, Email, Ngày gia nhập công ty, Chi nhánh, Bộ phận, Chức vụ, Loại nhân viên. Bấm [[Gửi lời mời]].
 3. Không có ô lương: lương nhân viên cũ Phòng Nhân sự giữ.
+4. Máy tự xếp gói quyền theo bộ phận đã chọn (xem mục Gói quyền tự xếp khi mời nhân viên theo bộ phận).
 
 **Tài khoản Phòng Nhân sự** (chỉ Kế toán, giám đốc): bấm [[Mời nhân viên]], chọn Tài khoản Phòng Nhân sự; rồi chọn tài khoản ở Cài đặt nhân sự.
 
@@ -769,6 +770,46 @@ Dưới thẻ Pháp ngữ hôm nay có thẻ Góc tĩnh với hai ô. Bấm vào
 - Không nghe tiếng thì gạt điện thoại khỏi chế độ im lặng.
 - Không ảnh hưởng chấm công.
 - Logo tiệm nằm ở góc dưới bên trái, có sẵn trong ảnh chụp màn hình.
+
+## Pâtisserie University: học 3 câu mỗi ca
+Từ khoá: pâtisserie university, patisserie university, học, đào tạo, training, câu hỏi, chuỗi ca, bộ dễ, bộ vừa, bộ khó, bánh ba tầng, chấm công
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Chấm công (/cham-cong) | [[Pâtisserie University]], [[Chơi lượt hôm nay]], [[Câu tiếp theo]], [[Xong lượt]] |
+
+Một chương trình học chung cho mọi nhân viên, không chia theo bộ phận. Có ba bộ Dễ, Vừa, Khó, ứng với ba bậc Học việc, Vững nghề, Kèm người mới. Câu hỏi trộn nhiều chủ đề: thương hiệu, công thức, bảo quản, chào khách, nghi lễ, tiếng Anh ngành bánh.
+
+**Các bước**
+1. Mở Chấm công, bấm thẻ [[Pâtisserie University]] dưới Góc tĩnh.
+2. Bấm [[Chơi lượt hôm nay]]: mỗi lượt 3 câu. Chạm một đáp án, đáp án đúng và lời giải hiện ngay.
+3. Bấm [[Câu tiếp theo]], câu cuối bấm [[Xong lượt]]. Mở lại trong ngày thì vẫn là 3 câu đó. Trả lời hết rồi thì nút đổi thành [[Xem lại lượt hôm nay]], xem lại từng câu kèm lời giải.
+
+**Lưu ý**
+- Chưa có bài thi lên bậc, chưa có thưởng. Hiện ai cũng học bộ Dễ.
+- Chuỗi không phạt: nghỉ một ngày không đứt chuỗi, bỏ lâu thì về 0 rồi bắt đầu lại. Không xếp hạng.
+- Câu đúng 14 ngày sau mới hỏi lại, câu sai được hỏi lại sớm hơn.
+- Chưa thấy câu hỏi: kho câu đang được soạn và duyệt.
+
+**Người quản lý**
+Câu hỏi nhập ngay trên app, xem mục Nhập câu hỏi Pâtisserie University.
+
+## Nhập câu hỏi Pâtisserie University
+Từ khoá: nhập câu hỏi, thêm câu hỏi, soạn câu hỏi, duyệt câu hỏi, dán nhiều câu, đáp án, pâtisserie university, đào tạo, cài đặt nhân sự
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc, người có vai Cài đặt nhân sự | Nhân sự, Cài đặt nhân sự, nhóm Pâtisserie University, Câu hỏi và đáp án | [[+ Thêm câu hỏi]], [[Dán nhiều câu cùng lúc]], [[Lưu, gửi duyệt]], [[Lưu và cho dùng]], [[Bỏ câu]] |
+
+**Các bước**
+1. Mở Cài đặt nhân sự, nhóm Pâtisserie University, bấm Câu hỏi và đáp án.
+2. Bấm [[+ Thêm câu hỏi]]: gõ câu hỏi, điền lựa chọn A, B (C, D nếu cần), chạm vòng tròn bên trái để chọn đáp án đúng, chọn chủ đề, độ khó, viết lời giải.
+3. Nhiều câu một lúc: bấm [[Dán nhiều câu cùng lúc]], mỗi câu một khối cách nhau một dòng trống, dấu * trước đáp án đúng. App báo đọc được bao nhiêu câu, câu nào lỗi; có câu lỗi thì chưa thêm câu nào.
+
+**Lưu ý**
+- Quản lý lưu thì câu vào Chờ duyệt. Kế toán hoặc giám đốc mở câu, bấm [[Lưu và cho dùng]] thì câu mới ra đề cho các bạn.
+- Sửa câu đang dùng mà không có quyền duyệt thì câu về Chờ duyệt.
+- Câu không dùng nữa bấm [[Bỏ câu]], câu vẫn giữ để xem lại ở chip Đã bỏ.
 
 ## Đăng ký ca
 Từ khoá: đăng ký ca, chọn ca, ca muốn làm, đăng ký lịch, nhận đăng ký

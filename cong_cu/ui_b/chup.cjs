@@ -123,7 +123,7 @@ async function moTrang(trinh, khung, bat, thieu, taiHong) {
 function doTrongTrang(thamSo) {
   var bat = thamSo.bat, chiDau = thamSo.chiDau;
   var r = { tran: false, nhoNut: [], nhoChu: [], che: [], phong: {}, phongDung: [], phongMat: [], emoji: [], tuongPhan: [], xemAnh: 0,
-    chongSo: [], cat: [], xuongDong: [], tenDong: [], mauVo: '' };
+    chongSo: [], cat: [], xuongDong: [], tenDong: [], lechTam: [], mauVo: '' };
   var meta = document.querySelector('meta[name="theme-color"]');
   r.mauVo = meta ? String(meta.content || '').toUpperCase() : '';
   var daGhiPhong = {};
@@ -281,6 +281,38 @@ function doTrongTrang(thamSo) {
     var ten = x.getAttribute('aria-label') || '';
     if (!vaiTro || ten !== 'Đóng') r.tenDong.push((x.id || x.className) + ' vai trò ' + (vaiTro ? 'nút' : 'không') + ', tên "' + ten + '"');
   });
+  /* v898 (anh Việt 18/12 "dấu tick vẫn lệch"): biểu tượng ĐỨNG MỘT MÌNH trong một ô (✓ trong vòng tròn,
+     ✕ ở nút đóng) phải nằm giữa vùng nội dung của ô, lệch tối đa 1,5 điểm mỗi chiều. Ký tự ✓ ✕ còn là
+     chữ (chưa thành hình) trong một ô cũng báo, vì nét chữ không canh giữa được. */
+  (function () {
+    function o(e) {
+      var b = e.getBoundingClientRect(), cs = getComputedStyle(e);
+      if (!b.width || !b.height || cs.display === 'inline' || cs.visibility === 'hidden') return null;
+      if (b.width > 96 || b.height > 96) return null;
+      var pl = parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth), pr = parseFloat(cs.paddingRight) + parseFloat(cs.borderRightWidth);
+      var pt = parseFloat(cs.paddingTop) + parseFloat(cs.borderTopWidth), pb = parseFloat(cs.paddingBottom) + parseFloat(cs.borderBottomWidth);
+      return { x: b.left + pl + (b.width - pl - pr) / 2, y: b.top + pt + (b.height - pt - pb) / 2, ta: cs.textAlign };
+    }
+    function ten(e) { return (e.getAttribute('aria-label') || e.getAttribute('data-psdap') || e.className || e.tagName).toString().slice(0, 30); }
+    var daXet = [];
+    document.querySelectorAll('#vgb svg, body > .sheet svg, body > .hop svg').forEach(function (sv) {
+      var e = sv.parentElement;
+      while (e && e.classList && (e.classList.contains('uik') || e.classList.contains('uichu'))) e = e.parentElement;
+      if (!e || daXet.indexOf(e) >= 0 || e.querySelectorAll('svg').length !== 1 || e.querySelector('img')) return;
+      var chu = Array.prototype.map.call(e.childNodes, function (n) { return n.nodeType === 3 ? n.nodeValue : (n.classList && n.classList.contains('uisr') ? '' : n.textContent); }).join('');
+      if (/\S/.test(chu)) return;
+      daXet.push(e);
+      var c = o(e); if (!c || c.ta === 'left' || c.ta === 'start' || c.ta === 'right' || c.ta === 'end') return;
+      var r2 = sv.getBoundingClientRect(), dx = r2.left + r2.width / 2 - c.x, dy = r2.top + r2.height / 2 - c.y;
+      if (Math.abs(dx) > 1.5 || Math.abs(dy) > 1.5) r.lechTam.push(ten(e) + ' lệch ' + dx.toFixed(1) + ',' + dy.toFixed(1));
+    });
+    document.querySelectorAll('#vgb *').forEach(function (e) {
+      if (e.children.length) return;
+      var t = (e.textContent || '').trim();
+      if (!/^[✓✔✕✗✘×]$/.test(t)) return;
+      if (o(e)) r.lechTam.push(ten(e) + ' còn ký tự chữ ' + t);
+    });
+  })();
   /* Lớp vẽ: số thẻ bảng kiểu, nội dung, các nhóm đang hiện trên màn. */
   var the = document.querySelectorAll('style#vgbUiB');
   r.lopVe = { soThe: the.length, css: the.length ? the[0].textContent : '', nhom: [] };
@@ -361,6 +393,7 @@ async function chay() {
         if (d.nhoChu.length) dong.loi.push('chữ dưới 13: ' + d.nhoChu.slice(0, 4).join('; ') + (d.nhoChu.length > 4 ? ' (+' + (d.nhoChu.length - 4) + ')' : ''));
         if (d.che.length) dong.loi.push('bị che: ' + d.che.slice(0, 3).join('; '));
         if (d.emoji.length) dong.loi.push('còn emoji: ' + d.emoji.slice(0, 4).join('; ') + (d.emoji.length > 4 ? ' (+' + (d.emoji.length - 4) + ')' : ''));
+        if (d.lechTam.length) dong.loi.push('biểu tượng lệch tâm ô: ' + d.lechTam.slice(0, 4).join('; ') + (d.lechTam.length > 4 ? ' (+' + (d.lechTam.length - 4) + ')' : ''));
         if (d.chongSo.length) dong.loi.push('số chồng: ' + d.chongSo.slice(0, 4).join('; '));
         if (d.cat.length) dong.loi.push('chữ bị cắt: ' + d.cat.slice(0, 4).join('; ') + (d.cat.length > 4 ? ' (+' + (d.cat.length - 4) + ')' : ''));
         if (d.xuongDong.length) dong.loi.push('nhãn ngắn xuống dòng: ' + d.xuongDong.slice(0, 4).join('; '));

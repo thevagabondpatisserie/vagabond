@@ -392,21 +392,27 @@ def bao_dat_ban_moi(doc, method=None):
 # Nhắc Zalo khi yêu cầu còn chờ xác nhận mà chỉ còn GIO_NHAC giờ tới giờ hẹn.
 
 QUYEN_DAT_BAN = ('Sales User', 'Sales Manager', 'System Manager', 'VGB - Quản lý cửa hàng')
-KHOANG = ('hom_nay', 'ngay_mai', '7_ngay', 'da_qua')
+KHOANG = ('hom_nay', 'ngay_mai', '7_ngay', '30_ngay', 'da_qua')
 NGAY_DA_QUA = 14
+# Trần số phiếu một lần đọc. Chip 30 ngày tới đọc nhiều hơn 7 ngày; quá trần thì
+# màn báo "chỉ hiện N phiếu đầu" thay vì cắt lặng lẽ.
+TRAN_DONG = 2000
 GIO_NHAC = 3
 THU_NGAN = ('CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7')
 LY_DO_MAU = ('Hết chỗ khung giờ này', 'Khách xin huỷ', 'Không liên lạc được khách', 'Tiệm đóng cửa hôm đó')
 
 
 def khoang_ngay(khoang, hom_nay):
-    """THUẦN: (từ, đến) của một chip ngày. 7_ngay là hôm nay tới 6 ngày sau."""
+    """THUẦN: (từ, đến) của một chip ngày. 7_ngay là hôm nay tới 6 ngày sau,
+    30_ngay là hôm nay tới 29 ngày sau (Felix D1 18/12: booking xa ngày)."""
     from datetime import date
     h = hom_nay if isinstance(hom_nay, date) else datetime.strptime(str(hom_nay)[:10], '%Y-%m-%d').date()
     if khoang == 'ngay_mai':
         return h + timedelta(days=1), h + timedelta(days=1)
     if khoang == '7_ngay':
         return h, h + timedelta(days=6)
+    if khoang == '30_ngay':
+        return h, h + timedelta(days=29)
     if khoang == 'da_qua':
         return h - timedelta(days=NGAY_DA_QUA), h - timedelta(days=1)
     return h, h
@@ -511,7 +517,7 @@ def ds_dat_ban(khoang='7_ngay'):
     truong = ['name', 'ten', 'sdt', 'co_so', 'ngay', 'gio', 'so_khach', 'tre_em', 'dip', 'khu_vuc', 'email',
               'banh_kem_theo', 'ghi_chu', 'trang_thai', 'xu_ly', 'xu_ly_boi', 'xu_ly_luc', 'ly_do_huy', 'thu_khach']
     rows = frappe.get_all(DOCTYPE, filters={'ngay': ['between', [str(tu), str(den)]]}, fields=truong,
-                          order_by='ngay asc, gio asc', limit_page_length=500)
+                          order_by='ngay asc, gio asc', limit_page_length=TRAN_DONG)
     ten = {}
     for r in rows:
         if r.co_so not in ten:
@@ -525,7 +531,8 @@ def ds_dat_ban(khoang='7_ngay'):
     for k in KHOANG:
         a, b = khoang_ngay(k, hom_nay)
         dem[k] = frappe.db.count(DOCTYPE, {'ngay': ['between', [str(a), str(b)]], 'trang_thai': ['!=', 'Đã hủy']})
-    return {'rows': rows, 'dem': dem, 'hom_nay': str(hom_nay), 'khoang': khoang, 'ly_do_mau': list(LY_DO_MAU)}
+    return {'rows': rows, 'dem': dem, 'hom_nay': str(hom_nay), 'khoang': khoang, 'ly_do_mau': list(LY_DO_MAU),
+            'cat': len(rows) >= TRAN_DONG}
 
 
 @frappe.whitelist()
