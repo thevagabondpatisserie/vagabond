@@ -1217,7 +1217,7 @@ function scrPuCau() {
     (moi ? '' : '<div class="card" style="padding:10px 16px;display:flex;flex-direction:row;align-items:center;gap:10px;min-height:56px"><div style="flex:1;font-size:14px">Trạng thái hiện tại</div>' + ccChip((PS_TT[c.trang_thai] || PS_TT.bo)[0], (PS_TT[c.trang_thai] || PS_TT.bo)[1]) + '</div>') +
     '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:6px 16px 20px;line-height:1.5">' + (duyet ? 'Bạn có quyền duyệt: bấm Lưu và cho dùng thì câu hiện cho các bạn ngay hôm sau.' : 'Câu lưu xong vào Chờ duyệt, giám đốc hoặc kế toán duyệt rồi mới hiện cho các bạn.') + '</div>';
   var foot = '<div style="display:flex;flex-direction:row;gap:8px">' +
-    (!moi && c.trang_thai !== 'bo' ? '<button type="button" class="btn gh" data-psbo="1" style="min-height:48px;flex:0 0 auto;width:auto;padding:0 16px;margin:0">Bỏ câu</button>' : '') +
+    (!moi && c.trang_thai !== 'bo' ? '<button type="button" class="btn gh" data-psbo="1" style="min-height:48px;flex:0 0 auto;width:auto;padding:0 16px;margin:0;color:#b42318;border-color:#fda29b">Bỏ câu</button>' : '') +
     '<button type="button" class="btn" data-psluu="' + (duyet ? 'dung' : 'cho_duyet') + '" style="min-height:48px;flex:1;margin:0">' + (duyet ? 'Lưu và cho dùng' : 'Lưu, gửi duyệt') + '</button></div>';
   var k = frame(moi ? 'Thêm câu hỏi' : 'Sửa câu hỏi', than, { footer: foot });
   var doc = function () {
@@ -1234,6 +1234,13 @@ function scrPuCau() {
     doc();
     if (psDang) return;
     if (luu) { var er = psKiem(c); if (er) { toast(er, 4500); return; } }
+    /* Codex #861: bỏ câu đang dùng làm câu rời khỏi đề, người đang trả lời câu đó bị từ chối: hỏi trước. */
+    if (bo) {
+      psDang = 1;
+      var dongY = await confirmSheet('Bỏ câu hỏi này?', 'Câu không còn ra đề cho các bạn. Câu vẫn giữ ở chip Đã bỏ để xem lại.', 'Bỏ câu', true);
+      psDang = 0;
+      if (!dongY) return;
+    }
     psDang = 1;
     try {
       if (bo) await api('vagabond.dao_tao_soan.doi_trang_thai', { ma: c.ma, trang_thai: 'bo' });
@@ -1259,6 +1266,8 @@ function scrPuDan() {
     if (!e.target.closest('[data-psdanluu]') || psDang) return;
     var r = psDocDan(psDanChu);
     if (!r.cau.length) { toast('Chưa có câu nào đọc được.', 4000); return; }
+    /* Codex #861: còn câu lỗi thì không thêm câu nào và giữ nguyên chữ đã dán để sửa. */
+    if (r.loi.length) { toast('Còn ' + r.loi.length + ' câu lỗi, sửa xong rồi bấm lại. Chưa thêm câu nào.', 5000); return; }
     psDang = 1;
     try {
       var x = await api('vagabond.dao_tao_soan.nhap_nhieu', { cau: JSON.stringify(r.cau), trang_thai: duyet ? 'dung' : 'cho_duyet' });

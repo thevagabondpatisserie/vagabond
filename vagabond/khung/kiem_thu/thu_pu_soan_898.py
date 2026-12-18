@@ -126,3 +126,10 @@ def _quyen():
 	import re
 	m = re.search(r"var OB_VAI_CAI_DAT = \[([^\]]*)\]", ob)
 	la("cùng bộ vai", set(re.findall(r"'([^']+)'", m.group(1))), set(cc.VAI_DUYET))
+
+
+@ca("v898 Codex #861: chạy bộ bấm thật (hanh_vi/pu_soan_898.js): dán còn câu lỗi thì không gọi máy chủ, giữ chữ đã dán; Bỏ câu hỏi confirmSheet, nút đỏ")
+def _bam_that():
+	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/pu_soan_898.js"], cwd=GOC, capture_output=True, text=True, timeout=60)
+	la("node xanh", (r.returncode, r.stderr[-400:]), (0, ""))
+	dung("đủ ca", "6 ca dat" in r.stdout)
