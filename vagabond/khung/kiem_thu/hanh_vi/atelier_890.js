@@ -63,6 +63,8 @@ function appMoi(tuy) {
       ds: tuy.duoc === false ? [] : [{ name: 'ATL-00001', ten: 'So giá Bơ giả', loai: 'so_gia', canh_bao_chu: '' },
         { name: 'ATL-00002', ten: 'Theo dõi giá Kem giả', loai: 'theo_doi_gia', canh_bao_chu: 'Giá giảm 6% so với mốc' }] });
     if (m === 'vagabond.atelier.xem_truoc') {
+      if (g.__khongLoai) return Promise.resolve({ cau_hinh: { phan_he: 'thu_mua' }, hoi_lai: ['Bạn muốn so giá nhiều nhà cung cấp, hay theo dõi giá một mặt hàng?'],
+        lua_chon: [], thay_doi: [], mo_ta: [], ket_qua: null, luot_con: 97 });
       if (g.__khongThay) return Promise.resolve({ cau_hinh: { phan_he: 'thu_mua', loai: 'so_gia', so_luong: 48, don_vi: 'Kg' },
         hoi_lai: ['Không thấy mặt hàng mua vào nào tên "bơ lạ". Bạn gõ tên khác hoặc chọn trong danh mục.'], lua_chon: [], thay_doi: [], mo_ta: [], ket_qua: null, luot_con: 90 });
       const sua = !!a.cau_hinh;
@@ -76,6 +78,14 @@ function appMoi(tuy) {
     if (m === 'vagabond.atelier.luu') return Promise.resolve({ name: a.name || 'ATL-00009', ten: 'So giá Bơ giả', loai: 'so_gia', canh_bao_chu: '', cau_hinh: CH, mo_ta: [] });
     if (m === 'vagabond.atelier.mo') return Promise.resolve({ name: a.name, ten: 'App ' + a.name, loai: 'so_gia', canh_bao_chu: '', cau_hinh: CH, mo_ta: [['Tên app', 'App ' + a.name]], ket_qua: KQ });
     if (m === 'vagabond.atelier.tat') return Promise.resolve({ name: a.name, trang_thai: 'Đã tắt' });
+    if (m === 'vagabond.tim_kiem.tim') {
+      /* 600 mặt hàng giả; mặt hàng whipping ở dòng 551, ngoài 500 dòng đầu (lỗi anh Việt gặp 18/12). */
+      const ds = [];
+      for (let i = 0; i < 600; i++) ds.push({ name: 'MH-GIA-' + i, item_name: i === 550 ? 'Kem Whipping giả' : 'Mặt hàng giả ' + i, stock_uom: 'Gram', image: '' });
+      const q = String(a.tu_khoa || '').toLowerCase();
+      if (g.__timLoi) return Promise.reject(new Error('Mất mạng giả'));
+      return Promise.resolve(ds.filter(x => !q || x.item_name.toLowerCase().indexOf(q) >= 0).slice(0, +a.gioi_han || 100));
+    }
     if (m === 'frappe.client.get_list' || m === 'vagabond.khung.ds.danh_ba') return Promise.resolve([]);
     return Promise.resolve({});
   };
@@ -204,6 +214,89 @@ const NO_NEN = [];
   t.chay('document.getElementById("atlCau").value = "So giá bơ lạ cho 48 kg"');
   bam(t, '#atlXem'); await nghi(); await nghi();
   kq.khong_thay_mon = { hoi: cuoi(t).indexOf('chọn trong danh mục') >= 0, nut_tim: cuoi(t).indexOf('data-atltim') >= 0 };
+  /* 12. v898 nói thay gõ: micro cạnh ô Tạo app và ô sửa, nghe tiếng Việt, ghi nối chữ vào ô, bấm lại thì dừng.
+   * Máy không có nhận giọng nói hoặc bị chặn micro: chỉ cách dùng micro trên bàn phím. */
+  function srGia(g) {
+    g.__sr = [];
+    g.webkitSpeechRecognition = function () { this.dung = 0; this.huy = 0; g.__sr.push(this); };
+    g.webkitSpeechRecognition.prototype.start = function () { this.batDau = 1; };
+    g.webkitSpeechRecognition.prototype.stop = function () { this.dung++; if (this.onend) this.onend(); };
+    g.webkitSpeechRecognition.prototype.abort = function () { this.huy++; };
+  }
+  function kq1(chu, xong) { const r = [{ transcript: chu }]; r.isFinal = !!xong; return { resultIndex: 0, results: [r] }; }
+  const n = appMoi({});
+  srGia(n.g);
+  n.chay('window.BT = []; baoTin = function (a, b) { window.BT.push(b); return Promise.resolve(); };');
+  n.chay('go(scrAtelierTao)'); await nghi();
+  const mic1 = cuoi(n).indexOf('data-atlmic="atlCau"') >= 0;
+  bam(n, '[data-atlmic="atlCau"]'); await nghi();
+  const r1 = n.g.__sr[0] || {};
+  const dangNghe = n.chay('document.querySelector("[data-atlmic=atlCau]").classList.contains("on")');
+  r1.onresult(kq1('so giá bơ', false));
+  const tam = n.chay('document.getElementById("atlCau").value');
+  r1.onresult(kq1('so giá bơ cho 48 kg', true));
+  bam(n, '[data-atlmic="atlCau"]'); await nghi();
+  kq.noi_tao = { mic: mic1, lang: r1.lang, bat: r1.batDau, dang_nghe: dangNghe, tam: tam, dung: r1.dung,
+    gia_tri: n.chay('document.getElementById("atlCau").value'),
+    tat_den: n.chay('document.querySelector("[data-atlmic=atlCau]").classList.contains("on")') };
+  /* Nói tiếp vào ô đã có chữ: nối vào sau, không xoá chữ cũ. Xem trước gửi đúng câu đã nói. */
+  bam(n, '[data-atlmic="atlCau"]'); await nghi();
+  const r2 = n.g.__sr[1] || {};
+  r2.onresult(kq1('tính cả phí giao', true)); r2.onend();
+  const cauNoi = n.chay('document.getElementById("atlCau").value');
+  bam(n, '#atlXem'); await nghi(); await nghi();
+  kq.noi_noi = { gia_tri: cauNoi, gui: (goiTen(n, 'atelier.xem_truoc')[0] || { a: {} }).a.cau,
+    mic_sua: cuoi(n).indexOf('data-atlmic="atlSua"') >= 0 };
+  /* Bị chặn micro: báo cách cho phép; máy không có nhận giọng nói: chỉ micro bàn phím. */
+  bam(n, '[data-atlmic="atlSua"]'); await nghi();
+  const r3 = n.g.__sr[2] || {};
+  r3.onerror({ error: 'not-allowed' });
+  const chan = n.chay('window.BT.slice()');
+  const m2 = appMoi({});
+  m2.chay('window.BT = []; baoTin = function (a, b) { window.BT.push(b); return Promise.resolve(); };');
+  m2.chay('go(scrAtelierTao)'); await nghi();
+  bam(m2, '[data-atlmic="atlCau"]'); await nghi();
+  kq.noi_loi = { chan: chan, sua_tat: n.chay('document.querySelector("[data-atlmic=atlSua]").classList.contains("on")'),
+    khong_co: m2.chay('window.BT.slice()') };
+  /* Màn app đã lưu cũng có micro cạnh ô Mô tả điều muốn sửa. */
+  const o2 = appMoi({});
+  srGia(o2.g);
+  o2.chay('scrAtelierMo("ATL-00002")'); await nghi(); await nghi();
+  bam(o2, '[data-atlmic="atlSua"]'); await nghi();
+  (o2.g.__sr[0] || {}).onresult(kq1('đổi thành 60 kg', true)); (o2.g.__sr[0] || {}).onend();
+  kq.noi_mo = o2.chay('document.getElementById("atlSua").value');
+  /* 13. v898: máy hỏi loại app thì có hai nút trả lời; bấm là gửi loại, không cần gõ. */
+  const lp = appMoi({});
+  lp.g.__khongLoai = true;
+  lp.chay('go(scrAtelierTao)'); await nghi();
+  lp.chay('document.getElementById("atlCau").value = "whipping"');
+  bam(lp, '#atlXem'); await nghi(); await nghi();
+  const coChip = /data-atlloai="so_gia"/.test(cuoi(lp)) && /data-atlloai="theo_doi_gia"/.test(cuoi(lp));
+  lp.g.__khongLoai = false;
+  bam(lp, '[data-atlloai="theo_doi_gia"]'); await nghi(); await nghi();
+  const gl = goiTen(lp, 'atelier.xem_truoc')[1] || { a: {} };
+  kq.chip_loai = { co_chip: coChip, loai: gl.a.loai, cau: gl.a.cau, het_chip: !/data-atlloai=/.test(cuoi(lp)) };
+  /* 14. v898: Tìm trong danh mục hỏi máy chủ theo chữ gõ, tìm ra cả mặt hàng ngoài 500 dòng đầu; chọn là gửi mã. */
+  const tc = appMoi({});
+  tc.g.setTimeout = function (f) { f(); return 0; };
+  tc.g.__khongThay = true;
+  tc.chay('go(scrAtelierTao)'); await nghi();
+  tc.chay('document.getElementById("atlCau").value = "So giá bơ lạ cho 48 kg"');
+  bam(tc, '#atlXem'); await nghi(); await nghi();
+  tc.g.__khongThay = false;
+  bam(tc, '[data-atltim]'); await nghi(); await nghi();
+  const dau = tc.chay('document.querySelectorAll(".shi").length');
+  tc.chay('var o = document.getElementById("atlTimO"); o.value = "whipping"; o.oninput();'); await nghi(); await nghi();
+  const tim = goiTen(tc, 'tim_kiem.tim');
+  const dongs = tc.chay('Array.prototype.map.call(document.querySelectorAll(".shi"), function (x) { return x.textContent; })');
+  tc.chay('(function () { var r = document.querySelector(".shi"); r.parentNode.onclick({ target: r }); })()'); await nghi(); await nghi();
+  const gm = goiTen(tc, 'atelier.xem_truoc').pop() || { a: {} };
+  kq.tim_danh_muc = { dau: dau, tu_khoa: tim.map(x => x.a.tu_khoa), dong: dongs.map(x => x.split('Tính kho')[0].replace(/^[^A-Za-zÀ-ỹ]+/, '')), chon: gm.a.mat_hang,
+    dong_sheet: tc.chay('document.getElementById("atlTimO")') === null };
+  /* Lỗi mạng khi tìm: báo bằng chữ trong danh sách, không im lặng. */
+  tc.g.__timLoi = true;
+  tc.chay('atlTimMon()'); await nghi(); await nghi();
+  kq.tim_loi = tc.chay('document.querySelector(".shl").textContent').indexOf('Chưa tìm được') >= 0;
   kq.no_nen = NO_NEN;
   process.stdout.write(JSON.stringify(kq));
 })().catch(function (e) { process.stdout.write(JSON.stringify({ loi: String(e && e.stack || e) })); });

@@ -684,14 +684,35 @@ Gõ một câu tiếng Việt, máy dựng app cá nhân chỉ để XEM: so gi�
 1. Trang chủ, mở Thu mua, kéo xuống nhóm Vagabond Atelier, bấm [[+ Tạo app]].
 2. Gõ câu, ví dụ: So giá bơ cho 48 kg, tính cả phí giao, chỉ lấy báo giá còn hạn. Báo tôi khi giá giảm hơn 5%.
 3. Bấm [[Xem trước]]. Bản xem trước ghi tên app, nguồn giá, hạn báo giá, quy cách, VAT, phí giao, mốc so sánh, ngưỡng cảnh báo và quyền.
-4. Máy hỏi lại (thiếu mặt hàng, thiếu mốc, nhiều mặt hàng trùng tên) thì trả lời trong ô Mô tả điều muốn sửa hoặc chọn mặt hàng trong danh sách.
+4. Máy hỏi lại thì bấm nút trả lời có sẵn (loại app, mặt hàng) hoặc gõ vào ô Mô tả điều muốn sửa.
 5. Muốn đổi thì gõ vào ô Mô tả điều muốn sửa, ví dụ: Đổi thành 60 kg, chỉ lấy báo giá còn hạn, rồi bấm [[Sửa bằng lời]]. Khung Thay đổi so với bản trước liệt kê từng ô đổi.
 6. Bấm [[Lưu và ghim]] để app nằm cả trong Thu mua và trên trang chủ, hoặc [[Lưu riêng]] để chỉ nằm trong Thu mua.
 
 **Lưu ý**
-- Máy đọc câu ngay trong hệ thống, không gửi dữ liệu ra ngoài.
+- Máy đọc câu ngay trong hệ thống, không gửi dữ liệu Thu mua ra ngoài. Bấm micro thì điện thoại đổi lời nói thành chữ.
 - Cảnh báo chỉ báo khi giá giảm HƠN ngưỡng (đúng 5% chưa báo), đến chuông thông báo của chính người tạo, và không báo lại khi số không đổi.
 - Chưa có báo giá nào thì app chưa có số: Thu mua nhập báo giá trên Desk trước.
+
+## Vagabond Atelier: nói thay gõ, chọn loại app, tìm mặt hàng
+Từ khoá: vagabond atelier, micro, nói, giọng nói, đọc chính tả, tìm mặt hàng, không tìm thấy, chọn mặt hàng, loại app
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Thu mua, nhóm Vagabond Atelier, Tạo app | nút micro, [[So giá nhà cung cấp]], [[Theo dõi giá]], [[Tìm trong danh mục mặt hàng]] |
+
+Không cần gõ đúng mẫu: nói hoặc gõ tự nhiên, máy hỏi gì thì bấm nút trả lời.
+
+**Các bước**
+1. Bấm nút micro ở góc ô Tạo app (hoặc ô Mô tả điều muốn sửa), nói câu, ví dụ: So giá whipping cho 12 hộp. Bấm micro lần nữa để dừng. Chữ hiện vào ô, đọc lại rồi bấm [[Xem trước]].
+2. Máy hỏi muốn so giá hay theo dõi giá: bấm [[So giá nhà cung cấp]] hoặc [[Theo dõi giá]].
+3. Máy chưa nhận ra mặt hàng: bấm [[Tìm trong danh mục mặt hàng]], gõ vài chữ trong tên (có dấu hay không đều được), bấm đúng dòng.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Chưa dùng được micro | iPhone: Cài đặt, Safari, Micro, chọn Cho phép. Hoặc bấm vào ô chữ rồi dùng nút micro trên bàn phím |
+| Máy này chưa cho app nghe giọng nói trực tiếp | Bấm vào ô chữ, dùng nút micro trên bàn phím iPhone |
+| Không có mặt hàng mua vào nào khớp | Mặt hàng chưa có trong danh mục, hoặc chưa bật cho mua: báo người quản lý danh mục mặt hàng khai trên Desk |
 
 ## Vagabond Atelier: mở lại, sửa, ghim và tắt app
 Từ khoá: vagabond atelier, ghim app, bỏ ghim, tắt app, sửa app, app cá nhân

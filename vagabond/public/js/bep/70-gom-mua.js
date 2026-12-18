@@ -1153,8 +1153,108 @@ function atlCss() {
     '.atltom{font-size:14px;line-height:1.5;color:#344054;margin:10px 0 2px}' +
     '.atlghim,.atlghim.on{background:transparent!important;border:0!important;box-shadow:none!important;color:#98a2b3;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}' +
     '.atlghim.on{color:#121619!important}.atlghim.on *{color:#121619!important;stroke:#121619!important}' +
+    '.atlov{position:relative}.atlov .atlo{padding-right:60px}' +
+    '.atlmic{position:absolute;right:8px;bottom:10px;width:44px;height:44px;border-radius:50%;border:0;background:#f2f4f7;color:#121619;' +
+    'display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}' +
+    '.atlmic svg{width:22px;height:22px}' +
+    '.atlmic.on{background:#d92d20;color:#fff;animation:atlNghe 1.2s ease-in-out infinite}' +
+    '@keyframes atlNghe{0%,100%{box-shadow:0 0 0 0 rgba(217,45,32,.35)}50%{box-shadow:0 0 0 8px rgba(217,45,32,0)}}' +
+    '.atlnghe{font-size:13px;color:#b42318;margin-top:6px;min-height:18px}' +
     '.atlbo{font-size:14px;color:#475467;min-height:44px;display:flex;align-items:center;cursor:pointer}';
   document.head.appendChild(s);
+}
+
+/* Ô chữ của Atelier kèm nút micro: bấm một lần để nói, chữ nói được ghi nối vào ô. */
+var ATL_MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>';
+function atlO(id, nhan, goiY, giaTri, kieu) {
+  return '<div class="atlov"' + (kieu ? ' style="' + kieu + '"' : '') + '>' +
+    '<textarea id="' + id + '" class="atlo" maxlength="400" aria-label="' + h(nhan) + '" placeholder="' + h(goiY) + '"' +
+    (id === 'atlSua' ? ' style="min-height:72px"' : '') + '>' + h(giaTri || '') + '</textarea>' +
+    '<button type="button" class="atlmic" data-atlmic="' + id + '" aria-label="Nói thay vì gõ">' + ATL_MIC + '</button></div>' +
+    '<div class="atlnghe" id="' + id + 'Nghe" aria-live="polite"></div>';
+}
+
+var ATL_NGHE = null;
+
+/* Nối chữ vừa nói vào chữ đã có trong ô (phép thuần, có ca kiểm). */
+function atlNoiTho(cu, moi) {
+  cu = String(cu || '').replace(/\s+$/, '');
+  moi = String(moi || '').trim();
+  if (!moi) return cu;
+  return cu ? cu + ' ' + moi : moi;
+}
+function atlNoiChu(cu, moi) {
+  var r = atlNoiTho(cu, moi);
+  return String(cu || '').trim() ? r : r.charAt(0).toUpperCase() + r.slice(1);
+}
+
+function atlDungNghe() {
+  var n = ATL_NGHE;
+  ATL_NGHE = null;
+  if (!n) return;
+  try { n.rec.abort(); } catch (e) { }
+  if (n.nut) { n.nut.classList.remove('on'); n.nut.setAttribute('aria-label', 'Nói thay vì gõ'); }
+  var dong = document.getElementById(n.id + 'Nghe');
+  if (dong) dong.textContent = '';
+}
+
+function atlHuongDanBanPhim(o) {
+  baoTin('Máy này chưa cho app nghe giọng nói trực tiếp. Cách nói thay gõ: bấm vào ô chữ, rồi bấm nút micro trên bàn phím iPhone ' +
+    '(góc dưới bên phải) và nói. Chưa thấy nút micro thì vào Cài đặt, Cài đặt chung, Bàn phím, bật Đọc chính tả.', 'Nói thay vì gõ');
+  if (o) { try { o.focus(); } catch (e) { } }
+}
+
+function atlNghe(nut) {
+  var id = nut.getAttribute('data-atlmic'), o = document.getElementById(id);
+  if (!o) return;
+  if (ATL_NGHE && ATL_NGHE.nut === nut) { try { ATL_NGHE.rec.stop(); } catch (e) { atlDungNghe(); } return; }
+  atlDungNghe();
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return atlHuongDanBanPhim(o);
+  var rec;
+  try { rec = new SR(); } catch (e) { return atlHuongDanBanPhim(o); }
+  rec.lang = 'vi-VN';
+  rec.interimResults = true;
+  rec.continuous = false;
+  rec.maxAlternatives = 1;
+  var goc = o.value, chot = '', n = { rec: rec, nut: nut, id: id, coChu: false };
+  ATL_NGHE = n;
+  var dong = document.getElementById(id + 'Nghe');
+  rec.onresult = function (ev) {
+    if (ATL_NGHE !== n || !document.body.contains(o)) return;
+    var tam = '';
+    for (var i = ev.resultIndex; i < ev.results.length; i++) {
+      var r = ev.results[i], chu = (r[0] && r[0].transcript) || '';
+      if (r.isFinal) chot = atlNoiTho(chot, chu); else tam += chu;
+    }
+    if (chot) n.coChu = true;
+    o.value = atlNoiChu(goc, atlNoiTho(chot, tam)).slice(0, 400);
+    if (dong) dong.textContent = 'Đang nghe... bấm micro lần nữa để dừng.';
+  };
+  rec.onerror = function (ev) {
+    if (ATL_NGHE !== n) return;
+    var loi = ev && ev.error;
+    atlDungNghe();
+    if (loi === 'not-allowed' || loi === 'service-not-allowed') {
+      return baoTin('App chưa được dùng micro. Trên iPhone: vào Cài đặt, Safari, Micro, chọn Cho phép (hoặc bấm aA trên thanh địa chỉ, Cài đặt trang web, Micro). ' +
+        'Hoặc bấm vào ô chữ và dùng nút micro trên bàn phím.', 'Chưa dùng được micro');
+    }
+    if (loi === 'no-speech') return toast('Chưa nghe thấy gì. Bấm micro rồi nói gần máy hơn.', 3000);
+    if (loi === 'aborted') return;
+    atlHuongDanBanPhim(o);
+  };
+  rec.onend = function () {
+    if (ATL_NGHE !== n) return;
+    var co = n.coChu;
+    o.value = atlNoiChu(goc, chot).slice(0, 400);
+    atlDungNghe();
+    if (co) toast('Đã ghi lời nói vào ô. Xem lại chữ rồi bấm nút bên dưới.', 2600);
+  };
+  try { rec.start(); } catch (e) { atlDungNghe(); return atlHuongDanBanPhim(o); }
+  nut.classList.add('on');
+  nut.setAttribute('aria-label', 'Dừng nghe');
+  if (dong) dong.textContent = 'Đang nghe... bấm micro lần nữa để dừng.';
 }
 
 /* Một dòng nhà cung cấp: tên, tổng tới kho, thanh dài đúng tỷ lệ, dòng phụ quy cách, nguồn, hạn. */
@@ -1214,15 +1314,16 @@ function atlVeCfg(mt) {
 
 /* Màn Tạo app và sửa app bằng lời. ATL.name có giá trị là đang sửa app đã lưu. */
 function scrAtelierTao() {
+  atlDungNghe();
   vgbCss(); atlCss();
   var x = ATL.kq, ch = (x && x.cau_hinh) || ATL.nhap || {};
   var html = '<div class="atlnhan">Thu mua</div>';
   if (!ATL.name) {
     html += '<div class="atlthe"><h3>Tạo app</h3>' +
-      '<textarea id="atlCau" class="atlo" maxlength="400" aria-label="Mô tả app muốn tạo" placeholder="Ví dụ: So giá bơ cho 48 kg, tính cả phí giao. Báo tôi khi giá giảm hơn 5%.">' +
-      h(x ? '' : (ATL.cau[0] || '')) + '</textarea>' +
+      atlO('atlCau', 'Mô tả app muốn tạo', 'Ví dụ: So giá bơ cho 48 kg, tính cả phí giao. Báo tôi khi giá giảm hơn 5%.', x ? '' : (ATL.cau[0] || '')) +
       '<div class="atlhang"><button type="button" class="atlnut" id="atlXem">Xem trước</button></div>' +
-      '<div class="atld2" style="margin-top:8px">Máy đọc câu ngay trong hệ thống, không gửi ra ngoài. App chỉ đọc dữ liệu Thu mua, không đặt hàng, không gửi tin.</div></div>';
+      '<div class="atld2" style="margin-top:8px">Gõ hoặc bấm micro để nói. Máy đọc câu ngay trong hệ thống, không gửi dữ liệu Thu mua ra ngoài; ' +
+      'lời nói do điện thoại đổi thành chữ. App chỉ đọc dữ liệu Thu mua, không đặt hàng, không gửi tin.</div></div>';
   }
   if (x) {
     html += '<div class="atlnhan">Bản xem trước</div><div class="atlthe">';
@@ -1232,18 +1333,24 @@ function scrAtelierTao() {
     }
     if ((x.thay_doi || []).length) html += '<div class="atltd"><b>Thay đổi so với bản trước</b>' + x.thay_doi.map(function (t) { return '<div>' + h(t) + '</div>'; }).join('') + '</div>';
     if ((x.hoi_lai || []).length) html += '<div class="atlhoi">' + x.hoi_lai.map(function (t) { return '<div>' + h(t) + '</div>'; }).join('') + '</div>';
+    /* v898: máy hỏi loại app thì có sẵn hai nút trả lời, không bắt gõ lại. */
+    if (!ch.loai && !x.tu_choi) {
+      html += '<div class="atlhang" style="justify-content:flex-start;margin-top:4px">' +
+        '<button type="button" class="atlnut atlnut-vien" data-atlloai="so_gia">So giá nhà cung cấp</button>' +
+        '<button type="button" class="atlnut atlnut-vien" data-atlloai="theo_doi_gia">Theo dõi giá</button></div>';
+    }
     var canChonMon = (x.lua_chon || []).length || (ch.loai && !ch.mat_hang) || (!ch.loai && !x.tu_choi);
     if (canChonMon) {
       html += (x.lua_chon || []).map(function (m) {
         return '<div class="atlchon" data-atlmon="' + h(m.ma) + '" role="button" tabindex="0" data-phim="1">' + anhMon(m.anh) +
           '<span style="flex:1"><b>' + h(m.ten) + '</b><div class="atld2">Tính kho theo ' + h(m.dvt_kho || '') + '</div></span>' +
-          '<span style="color:#98a2b3;font-size:22px">&#8250;</span></div>';
+          '<span style="color:#667085;font-size:22px">&#8250;</span></div>';
       }).join('');
-      html += '<div class="atlchon" data-atltim="1" role="button" tabindex="0" data-phim="1"><span style="flex:1">Tìm trong danh mục mặt hàng</span><span style="color:#98a2b3;font-size:22px">&#8250;</span></div>';
+      html += '<div class="atlchon" data-atltim="1" role="button" tabindex="0" data-phim="1"><span style="flex:1">Tìm trong danh mục mặt hàng</span><span style="color:#667085;font-size:22px">&#8250;</span></div>';
     }
     if (x.ket_qua) html += atlVeKq(x.ket_qua, ch);
     if ((x.mo_ta || []).length) html += atlVeCfg(x.mo_ta);
-    html += '<textarea id="atlSua" class="atlo" style="margin-top:14px;min-height:72px" maxlength="400" aria-label="Mô tả điều muốn sửa" placeholder="Mô tả điều muốn sửa..."></textarea>' +
+    html += atlO('atlSua', 'Mô tả điều muốn sửa', 'Mô tả điều muốn sửa...', '', 'margin-top:14px') +
       '<div class="atlhang"><button type="button" class="atlnut atlnut-vien" id="atlSuaNut">Sửa bằng lời</button>';
     var duoc = ch.loai && !(x.hoi_lai || []).length && !x.tu_choi && x.ket_qua;
     if (ATL.name) html += '<button type="button" class="atlnut" id="atlLuu"' + (duoc ? '' : ' disabled') + '>Lưu thay đổi</button>';
@@ -1257,6 +1364,8 @@ function scrAtelierTao() {
 
 async function atlBamTao(e) {
   var t = e.target;
+  var mic = t.closest('[data-atlmic]');
+  if (mic) return atlNghe(mic);
   if (t.closest('[data-atlbo]')) { var d = document.getElementById('atlBoDs'); if (d) d.style.display = d.style.display === 'none' ? '' : 'none'; return; }
   if (t.closest('#atlXem')) {
     var c = (document.getElementById('atlCau') || {}).value || '';
@@ -1270,6 +1379,8 @@ async function atlBamTao(e) {
     ATL.cau.push(s.trim());
     return atlGoi({ cau: s.trim(), cau_hinh: JSON.stringify(atlNhap()) }, t.closest('#atlSuaNut'));
   }
+  var lo = t.closest('[data-atlloai]');
+  if (lo) return atlGoi({ cau: '', cau_hinh: JSON.stringify(atlNhap()), loai: lo.getAttribute('data-atlloai') }, null);
   var m = t.closest('[data-atlmon]');
   if (m) return atlGoi({ cau: '', cau_hinh: JSON.stringify(atlNhap()), mat_hang: m.getAttribute('data-atlmon') }, null);
   if (t.closest('[data-atltim]')) return atlTimMon();
@@ -1297,16 +1408,57 @@ async function atlGoi(tham, nut) {
   scrAtelierTao();
 }
 
-async function atlTimMon() {
+/* v898 (anh Việt thử 18/12, gõ "Whipping" không ra): trước đây tải sẵn 500 mặt hàng đầu rồi lọc trên máy,
+   mặt hàng nằm ngoài 500 dòng đó không bao giờ tìm ra. Nay mỗi lần gõ hỏi máy chủ tìm trên toàn danh mục. */
+var ATL_TIM = { luot: 0 };
+async function atlTimMonHoi(q, lst) {
+  var luot = ++ATL_TIM.luot;
+  lst.innerHTML = '<div class="emp"><div class="e2">Đang tìm...</div></div>';
   var ds;
-  try { ds = await api('vagabond.tim_kiem.tim', { doctype: 'Item', tu_khoa: '', cot: JSON.stringify(['name', 'item_name']),
-    fields: JSON.stringify(['name', 'item_name', 'stock_uom', 'image']), filters: JSON.stringify({ disabled: 0, is_purchase_item: 1 }), gioi_han: 500 }); }
-  catch (e) { return baoTin(errMsg(e), 'Chưa tải được danh mục'); }
-  sheet('Chọn mặt hàng', (ds || []).map(function (m) {
-    return { value: m.name, label: m.item_name || m.name, phu: 'Tính kho theo ' + (m.stock_uom || ''), img: m.image || '' };
-  }), null, function (it) {
-    atlGoi({ cau: '', cau_hinh: JSON.stringify(atlNhap()), mat_hang: it.value }, null);
-  }, 'tim');
+  try {
+    ds = await api('vagabond.tim_kiem.tim', { doctype: 'Item', tu_khoa: q || '', cot: JSON.stringify(['name', 'item_name']),
+      fields: JSON.stringify(['name', 'item_name', 'stock_uom', 'image']),
+      filters: JSON.stringify({ disabled: 0, is_purchase_item: 1, has_variants: 0 }), gioi_han: 50, order_by: 'item_name asc' });
+  } catch (e) {
+    if (luot !== ATL_TIM.luot) return;
+    lst.innerHTML = '<div class="emp"><div class="e2">Chưa tìm được: ' + h(errMsg(e)) + '. Gõ lại để thử lần nữa.</div></div>';
+    return;
+  }
+  if (luot !== ATL_TIM.luot) return;
+  ds = ds || [];
+  lst._ds = ds;
+  lst.innerHTML = ds.length ? ds.map(function (m, i) {
+    return '<div class="shi" role="option" tabindex="0" data-phim="1" data-i="' + i + '">' + anhMon(m.image || '') +
+      '<span style="flex:1;min-width:0">' + h(m.item_name || m.name) + '<div style="color:#5a6070;font-size:13px;margin-top:2px">Tính kho theo ' +
+      h(m.stock_uom || '') + '</div></span></div>';
+  }).join('') + (ds.length >= 50 ? '<div class="emp"><div class="e2">Còn nhiều mặt hàng khác, gõ thêm chữ để thu hẹp.</div></div>' : '') :
+    '<div class="emp"><div class="e2">' + (q ? 'Không có mặt hàng mua vào nào khớp "' + h(q) + '". Thử gõ một chữ trong tên, có dấu hay không dấu đều được.' :
+      'Danh mục chưa có mặt hàng mua vào nào.') + '</div></div>';
+}
+
+function atlTimMon() {
+  var ov = document.createElement('div'); ov.className = 'sh';
+  var box = document.createElement('div'); box.className = 'shb';
+  box.innerHTML = '<div class="shh"><b>Chọn mặt hàng</b><div class="x" role="button" tabindex="0" aria-label="Đóng" data-phim="1">&times;</div></div>' +
+    '<div style="padding:10px 14px 4px"><input class="nt" id="atlTimO" placeholder="Gõ tên mặt hàng, ví dụ: whipping" ' +
+    'style="height:46px;padding:0 12px;width:100%;box-sizing:border-box"></div><div class="shl" role="listbox" aria-label="Mặt hàng"></div>';
+  var lst = box.querySelector('.shl'), inp = box.querySelector('#atlTimO'), tre = null;
+  ov.appendChild(box); document.body.appendChild(ov);
+  function dong() { ATL_TIM.luot++; ov.remove(); }
+  ov.onclick = function (e) { if (e.target === ov) dong(); };
+  box.querySelector('.x').onclick = dong;
+  inp.oninput = function () {
+    if (tre) clearTimeout(tre);
+    tre = setTimeout(function () { atlTimMonHoi(inp.value.trim(), lst); }, 250);
+  };
+  lst.onclick = function (e) {
+    var r = e.target.closest('.shi'); if (!r) return;
+    var m = (lst._ds || [])[+r.getAttribute('data-i')]; if (!m) return;
+    dong();
+    atlGoi({ cau: '', cau_hinh: JSON.stringify(atlNhap()), mat_hang: m.name }, null);
+  };
+  atlTimMonHoi('', lst);
+  try { inp.focus(); } catch (e) { }
 }
 
 async function atlLuu(ghim, nut) {
@@ -1344,6 +1496,7 @@ async function atlLuu(ghim, nut) {
 
 /* Mở lại một app đã lưu: chạy trên dữ liệu hiện tại, sửa bằng lời, ghim hoặc bỏ ghim, tắt. */
 async function scrAtelierMo(name) {
+  atlDungNghe();
   vgbCss(); atlCss();
   frame('Vagabond Atelier', '<div class="emp"><div class="e1">⏳</div><div class="e2">Đang chạy app trên dữ liệu mới nhất...</div></div>');
   var luot = ++ATL.luot, conMan = vgbManNay();
@@ -1370,12 +1523,14 @@ async function scrAtelierMo(name) {
   if (m.canh_bao_chu) html += '<div class="atltom"><span class="atlchip do">Vượt ngưỡng</span>' + h(m.canh_bao_chu) + '</div>';
   if ((m.loi || []).length) html += '<div class="atlhoi">' + m.loi.map(function (t) { return '<div>' + h(t) + '</div>'; }).join('') + '</div>';
   html += atlVeKq(m.ket_qua, m.cau_hinh) + atlVeCfg(m.mo_ta) +
-    '<textarea id="atlSua" class="atlo" style="margin-top:14px;min-height:72px" maxlength="400" aria-label="Mô tả điều muốn sửa" placeholder="Mô tả điều muốn sửa..."></textarea>' +
+    atlO('atlSua', 'Mô tả điều muốn sửa', 'Mô tả điều muốn sửa...', '', 'margin-top:14px') +
     '<div class="atlhang"><button type="button" class="atlnut atlnut-vien" id="atlTat" style="border-color:#d92d20;color:#b42318">Tắt app</button>' +
     '<button type="button" class="atlnut" id="atlSuaNut">Sửa bằng lời</button></div></div>';
   var b = frame('Vagabond Atelier', html, { action: '&#8635;', onAction: function () { scrAtelierMo(name); } });
   b.onclick = async function (e) {
     var t = e.target;
+    var mic = t.closest('[data-atlmic]');
+    if (mic) return atlNghe(mic);
     if (t.closest('[data-atlbo]')) { var d = document.getElementById('atlBoDs'); if (d) d.style.display = d.style.display === 'none' ? '' : 'none'; return; }
     if (t.closest('#atlGhimNut')) { await atlGhim(k, !atlDaGhim(k)); return scrAtelierMo(name); }
     if (t.closest('#atlTat')) {
