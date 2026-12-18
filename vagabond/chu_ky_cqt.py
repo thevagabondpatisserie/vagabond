@@ -53,6 +53,13 @@ CK_DAT = (CK_CO, CK_MTT, CK_KHONG_MA)
 _HANG = {CK_CHUA: 0, CK_THIEU: 1, CK_KHONG_MA: 2, CK_MTT: 2, CK_CO: 3}
 LOI_TOI_DA = 5
 MOI_NHIP = 30
+# v903 (site 18/12/2026): đường tải XML của M-Invoice trả HTTP 400 cho MỌI tờ (4.104 tờ hỏng đủ
+# 5 lần, chưa tờ nào tải được), mỗi lần một dòng Error Log: 1.899 dòng/24 giờ. Nay một nhịp
+# gặp DUNG_SAU_HONG lần tải hỏng liền mà chưa tờ nào tải được thì dừng nhịp, và lỗi tải chỉ
+# ghi MỘT dòng giãn GIO_BAO_TAI_HONG giờ thay vì mỗi tờ một dòng.
+DUNG_SAU_HONG = 3
+GIO_BAO_TAI_HONG = 24
+TIEU_DE_TAI_HONG = "chu_ky_cqt: M-Invoice từ chối tải XML"
 DUOI_MINV = "-MINV.xml"
 TOI_DA_TEP = 8 * 1024 * 1024
 KHOA = "vgb_chu_ky_cqt"
@@ -292,19 +299,23 @@ def _tai_xml(hid):
 
 def xu_ly(pi, mi):
 	"""Một hoá đơn mua: đánh giá XML đang có; chưa đủ thì kéo XML từ M-Invoice,
-	kiểm đúng hoá đơn rồi đính. Trả dict {tt, keo, vet}. Hỏng thì nâng số lần."""
+	kiểm đúng hoá đơn rồi đính. Trả dict {tt, keo, vet, tai_hong}. Hỏng thì nâng số lần.
+
+	tai_hong (v903): M-Invoice không trả được XML. Lỗi này KHÔNG ghi Error Log từng tờ;
+	quet() gom thành một dòng giãn. Lỗi khác (sai hoá đơn, thiếu chữ ký) vẫn ghi từng tờ."""
 	from vagabond.hoa_don_thu import DT_HD, _dinh, _mst_cong_ty, ten_xml
 
 	frappe = _frappe()
 	tt = danh_gia(pi)
 	if tt in CK_DAT or not mi:
-		return {"tt": tt, "keo": 0, "vet": ""}
+		return {"tt": tt, "keo": 0, "vet": "", "tai_hong": False}
 	hd = frappe.db.get_value(DT_HD, mi, ["name", "ky_hieu", "so_hd", "mst_doi_tac"], as_dict=True)
-	vet = ""
+	vet, tai_hong = "", False
 	if not hd:
 		vet = "Không có hoá đơn M-Invoice %s trong hệ." % mi
 	else:
 		b, vet = _tai_xml(mi)
+		tai_hong = not b
 		if b:
 			x = doc_chu_ky(b)
 			vet = khop_hd(x, hd, _mst_cong_ty()) or ""
@@ -319,7 +330,7 @@ def xu_ly(pi, mi):
 					tt = danh_gia(pi)
 				if tt in CK_DAT:
 					_ghi(pi, {TRUONG: tt, TRUONG_LAN: 0})
-					return {"tt": tt, "keo": 1, "vet": ""}
+					return {"tt": tt, "keo": 1, "vet": "", "tai_hong": False}
 				# Bản M-Invoice cũng thiếu chữ ký CQT (hay tải được mà không lưu được
 				# tệp): vẫn tính một lần hỏng, để tờ này thôi chiếm chỗ của tờ mới sau
 				# LOI_TOI_DA lượt (sổ mẫu lỗi loại 2).
@@ -327,8 +338,25 @@ def xu_ly(pi, mi):
 					else "Bản XML trên M-Invoice cũng chưa có mã hoặc chữ ký CQT; xin nhà cung cấp bản XML đã có mã CQT.")
 	lan = int(frappe.db.get_value("Purchase Invoice", pi, TRUONG_LAN) or 0) + 1
 	_ghi(pi, {TRUONG: tt, TRUONG_LAN: lan})
-	frappe.log_error(vet, "chu_ky_cqt: kéo XML %s (%s) lần %d" % (pi, mi, lan))
-	return {"tt": tt, "keo": 0, "vet": vet}
+	if not tai_hong:
+		frappe.log_error(title="chu_ky_cqt: kéo XML %s (%s) lần %d" % (pi, mi, lan), message=vet)
+	return {"tt": tt, "keo": 0, "vet": vet, "tai_hong": tai_hong}
+
+
+def nen_dung(hong_lien, da_keo, nguong=DUNG_SAU_HONG):
+	"""THUẦN: nhịp có nên dừng gọi M-Invoice chưa. Dừng khi đã hỏng tải `nguong` lần liền
+	mà trong nhịp chưa tờ nào kéo được (đường tải đang hỏng chung, gọi tiếp chỉ thêm lỗi)."""
+	return not da_keo and hong_lien >= nguong
+
+
+def loi_bao_tai_hong(so_to, vi_du, dung_som):
+	"""THUẦN: lời Error Log gom cho lỗi tải XML của một nhịp."""
+	chu = ("M-Invoice không trả được XML cho %d hoá đơn mua trong nhịp này. Ví dụ: %s. "
+		"Hoá đơn có XML gửi qua email vẫn được đính bình thường. Dòng này ghi tối đa một lần "
+		"mỗi %d giờ." % (so_to, (vi_du or "")[:300], GIO_BAO_TAI_HONG))
+	if dung_som:
+		chu += " Nhịp dừng sau %d lần hỏng liền, nhịp sau thử lại." % DUNG_SAU_HONG
+	return chu
 
 
 def _co_truong():
@@ -379,13 +407,28 @@ def quet():
 				danh_gia(d.name)
 			frappe.db.commit()
 			return 0
+		hong_lien, hong, vi_du, dung_som = 0, 0, "", False
 		for d in ung_vien():
+			if nen_dung(hong_lien, n):
+				dung_som = True
+				break
 			try:
-				n += xu_ly(d.name, d.custom_minvoice_id)["keo"]
+				kq = xu_ly(d.name, d.custom_minvoice_id)
 				frappe.db.commit()
 			except Exception:
 				frappe.db.rollback()
-				frappe.log_error(frappe.get_traceback(), "chu_ky_cqt: %s" % d.name)
+				frappe.log_error(title="chu_ky_cqt: %s" % d.name, message=frappe.get_traceback())
+				continue
+			n += kq["keo"]
+			if kq.get("tai_hong"):
+				hong_lien, hong, vi_du = hong_lien + 1, hong + 1, vi_du or kq.get("vet") or ""
+			else:
+				hong_lien = 0
+		if hong:
+			from vagabond import loi_gian
+
+			loi_gian.ghi(TIEU_DE_TAI_HONG, loi_bao_tai_hong(hong, vi_du, dung_som), gio=GIO_BAO_TAI_HONG, fr=frappe)
+			frappe.db.commit()
 	finally:
 		frappe.db.sql("select release_lock(%s)", (KHOA,))
 	return n

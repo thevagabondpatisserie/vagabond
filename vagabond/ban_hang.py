@@ -433,15 +433,17 @@ def _lech_pancake(o, rows, giam_don=0):
 		return 0.0
 	d = flt(gia_pancake.lech_tong(_tong_niem_yet(o), tong_pk, nguong=1.0))
 	if d:
+		# v903: gọi bằng tên tham số. Gọi theo vị trí (lời, tiêu đề) thì Frappe lấy LỜI làm tiêu đề
+		# khi lời không xuống dòng, nên mỗi đơn lệch thành một tiêu đề riêng trên Error Log.
 		frappe.log_error(
-			"Đơn %s lệch %s đồng. Tổng theo giá niêm yết của hệ thống %s, "
+			title="ban_hang: lech tong don Pancake",
+			message="Đơn %s lệch %s đồng. Tổng theo giá niêm yết của hệ thống %s, "
 			"tổng bên Pancake %s. Phụ thu Pancake %s, giảm cấp đơn %s."
 			% (
 				(o or {}).get("display_id") or (o or {}).get("id") or "?",
 				d, _tong_niem_yet(o), tong_pk,
 				flt((o or {}).get("surcharge") or 0), flt(giam_don or 0),
 			),
-			"ban_hang: lech tong don Pancake",
 		)
 	return d
 

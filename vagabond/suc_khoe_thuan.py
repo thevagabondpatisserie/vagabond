@@ -190,11 +190,18 @@ def nhom_loi(tieu_de):
 	return m.group(1) if m else "khac"
 
 
+# v903: dòng Frappe tự ghi khi site đang cập nhật (bật chế độ bảo trì lúc deploy): mỗi lần
+# deploy vài trăm dòng, không có gì hỏng để sửa (site 18/12: 268 dòng lúc deploy v902).
+BO_QUA_LOI_LAP = ("Session Stopped",)
+
+
 def gom_loi_lap(dong, nguong=5):
 	"""dong: [(tieu_de, lan)] của Error Log trong 24 giờ. Trả {nhom: {so, dau, cuoi}} các nhóm
-	có từ `nguong` dòng trở lên (lặp lại, không phải một lần lẻ)."""
+	có từ `nguong` dòng trở lên (lặp lại, không phải một lần lẻ). Bỏ qua BO_QUA_LOI_LAP."""
 	g = {}
 	for tieu_de, lan in dong or ():
+		if str(tieu_de or "").strip() in BO_QUA_LOI_LAP:
+			continue
 		n = nhom_loi(tieu_de)
 		x = g.setdefault(n, {"so": 0, "dau": lan, "cuoi": lan})
 		x["so"] += 1
@@ -214,11 +221,15 @@ def muc_loi_lap(so):
 
 def danh_gia_sao_luu(lan_cuoi, bay_gio, doc_duoc=True):
 	"""Bản sao lưu gần nhất thấy trên máy chủ. Không đọc được thư mục là THIẾU NGUỒN (không xanh);
-	đọc được mà không có tệp nào là CHƯA CHẠY; quá 26 giờ là CŨ."""
+	quá 26 giờ là CŨ.
+
+	v903: đọc được mà không có tệp nào là TẮT (không kiểm tại chỗ), KHÔNG phải chưa chạy:
+	Frappe Cloud chép bản sao lưu ra kho ngoài rồi xoá bản trên máy chủ site (18/12/2026: mục
+	Backups có bản thành công mỗi ngày, thư mục site rỗng). Chỉ nhìn được ở Frappe Cloud."""
 	if not doc_duoc:
 		return THIEU_NGUON
 	if not lan_cuoi:
-		return CHUA_CHAY
+		return TAT
 	if bay_gio - lan_cuoi > timedelta(hours=26):
 		return CU
 	return ON

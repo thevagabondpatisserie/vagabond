@@ -131,8 +131,10 @@ def _nguon_tac_vu(bay_gio, viec=None, nhat_ky=None, chi_ten=None):
 
 def _doc_loi(bay_gio, tien_to=None):
 	"""Error Log 24 giờ qua, tối đa 5000 dòng mới nhất. tien_to (ca bench): chỉ dòng của ca."""
-	sql = "select method, creation from `tabError Log` where creation >= %(tu)s"
-	tham = {"tu": frappe.utils.add_to_date(bay_gio, hours=-24)}
+	# v903: bỏ dòng hạ tầng ngay trong câu đọc, để vài trăm dòng lúc deploy không chiếm chỗ
+	# của dòng thật dưới trần 5000 (sổ mẫu lỗi loại 2).
+	sql = "select method, creation from `tabError Log` where creation >= %(tu)s and method not in %(bo)s"
+	tham = {"tu": frappe.utils.add_to_date(bay_gio, hours=-24), "bo": list(T.BO_QUA_LOI_LAP)}
 	if tien_to is not None:
 		sql += " and method like %(tt)s"
 		tham["tt"] = tien_to + "%"
@@ -191,7 +193,8 @@ def _nguon_sao_luu(bay_gio, cac_tep=None, thu_muc=None):
 	cuoi = max(cac_tep) if cac_tep else None
 	tt = T.danh_gia_sao_luu(cuoi, bay_gio, doc_duoc)
 	ra = [T.quan_sat("sao_luu", tt, nguyen_nhan=tt, muc=T.NHE, so=1 if T.la_su_co({"tt": tt}) else None,
-		anh_huong="Chưa thấy bản sao lưu dữ liệu trong 26 giờ qua trên máy chủ site." if tt != T.ON else "",
+		anh_huong=("Site không giữ bản sao lưu tại chỗ: Frappe Cloud cất bản ở kho ngoài, xem ở mục Backups." if tt == T.TAT
+			else ("Chưa thấy bản sao lưu dữ liệu trong 26 giờ qua trên máy chủ site." if tt != T.ON else "")),
 		hanh_dong="Kiểm mục Backups của site trên Frappe Cloud (bản có thể chỉ nằm ở kho ngoài).", thanh_cong=cuoi)]
 	# Bản sao lưu thành công KHÁC đã phục hồi thử: chưa có nguồn ghi lần phục hồi thử (#411).
 	ra.append(T.quan_sat("phuc_hoi_thu", T.THIEU_NGUON))
