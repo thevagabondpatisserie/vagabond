@@ -60,13 +60,11 @@ def _moi_nv():
 	# Codex #678 vòng 3: khoá email còn giữ sau khi hàm trả về (nhả lúc giao dịch kết thúc), để lượt
 	# mời thứ hai đợi tới khi hồ sơ của lượt đầu đã commit.
 	la("khoá email giữ tới hết giao dịch", frappe.db.sql("select is_used_lock(%s) = connection_id()", ("vgb_moi_nv:" + email,))[0][0], 1)
-	# v900: mời xong máy tự xếp gói theo bộ phận (chỉ gói bậc thấp). Bộ phận của ca lấy từ danh
-	# mục có sẵn trên bench nên gói tuỳ tên; chốt đúng vai của gói máy chọn (rỗng khi không có gói).
+	# v900 (Codex #864): bộ phận riêng của ca (_bo_phan), tên không gợi gói nào nên máy không tự
+	# xếp gói; ca gói theo bộ phận ở cuối tệp dựng bộ phận riêng có tên gợi gói.
 	from vagabond import nguoi_dung as nd
-	k = nd._goi_da_luu(email)
-	la("tài khoản chỉ mang vai của gói máy tự xếp", _vai(email),
-		sorted(set(nd.GOI_THEO_KEY[k[0]]["vai"]) & nd._vai_co_that()) if k else [])
-	la("gói máy xếp là gói bậc thấp", [x for x in k if x not in nd.GOI_TU_DONG], [])
+	la("bộ phận riêng không ai thuộc: không tự xếp gói", nd._goi_da_luu(email), [])
+	la("tài khoản không có vai nào", _vai(email), [])
 	la("đúng một hồ sơ", frappe.db.count(hs.DT, {"email": email}), 1)
 	_bi_chan("mời lại cùng email", lambda: mnv.moi(json.dumps({"loai": "nhan_vien", "ho_ten": "Lần hai", "email": email, "bo_phan": bp, "loai_nv": "Toàn thời gian"})),
 		frappe.ValidationError)
