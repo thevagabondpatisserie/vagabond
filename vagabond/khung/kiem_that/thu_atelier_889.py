@@ -264,4 +264,27 @@ def _canh_bao():
 	la("app đã tắt: lịch không chạy", at.chay_canh_bao(ds_app=[app]), 0)
 
 
+@ca("v898 bench: câu không nói loại app vẫn ra app so giá; bấm chip loại hay chọn mặt hàng trong danh mục không bị hỏi lại câu thừa")
+def _hoi_it():
+	from vagabond import atelier as at
+
+	h = frappe.generate_hash(length=6)
+	ma = _mon(h)
+	ten_mon = frappe.db.get_value("Item", ma, "item_name")
+	tm = _nguoi("kiem-898-tm@example.invalid", ["Purchase User"])
+	with _La(tm):
+		x = at.xem_truoc(cau="Chỉ tìm %s thôi" % ten_mon)
+		la("câu không có chữ so giá: hiểu là so giá, đúng mặt hàng", (x["cau_hinh"].get("loai"), x["cau_hinh"].get("mat_hang")), ("so_gia", ma))
+		la("chỉ còn hỏi số lượng, không hỏi loại app", x["hoi_lai"], ["Cần mua bao nhiêu, đơn vị gì? Ví dụ: 48 kg."])
+		y = at.xem_truoc(cau="", loai="theo_doi_gia", cau_hinh=frappe.as_json(x["cau_hinh"]))
+		la("bấm chip Theo dõi giá: đổi loại, giữ mặt hàng", (y["cau_hinh"].get("loai"), y["cau_hinh"].get("mat_hang")), ("theo_doi_gia", ma))
+		dung("bấm chip: không hỏi câu thừa", not [t for t in y["hoi_lai"] if "mô tả app" in t or "chưa hiểu" in t])
+		z = at.xem_truoc(cau="", mat_hang=ma)
+		la("chọn mặt hàng trong danh mục khi chưa có loại: so giá, chỉ hỏi số lượng", (z["cau_hinh"].get("loai"), z["cau_hinh"].get("mat_hang"), z["hoi_lai"]),
+			("so_gia", ma, ["Cần mua bao nhiêu, đơn vị gì? Ví dụ: 48 kg."]))
+		k = at.xem_truoc(cau="", mat_hang=ma, cau_hinh=frappe.as_json(dict(z["cau_hinh"], so_luong=48, don_vi="Kg")))
+		dung("đủ mặt hàng và số lượng: chạy ra kết quả, không hỏi", k["hoi_lai"] == [] and k["ket_qua"] is not None)
+		dung("loại app lạ bị chặn", isinstance(_loi(at.xem_truoc, cau="", loai="dat_hang"), frappe.ValidationError))
+
+
 nen.cai_dat_rieng_cho_tep(__name__, "Buying Settings", "Vagabond Atelier Cai Dat")

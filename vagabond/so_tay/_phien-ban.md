@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v907
+- Vagabond Atelier: nói thay gõ, chọn loại app, tìm mặt hàng
+
 ## v906
 - Xem Có gì mới và việc của bộ phận sau mỗi bản
 Mới: Sau mỗi lần deploy, nút tròn và bong bóng bản mới nhấp nháy tới khi bạn mở xem; lần đầu thấy cả đợt deploy. | Xem Có gì mới và việc của bộ phận sau mỗi bản

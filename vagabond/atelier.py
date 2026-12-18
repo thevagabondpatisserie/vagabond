@@ -199,11 +199,12 @@ def _giai_mat_hang(ch, chu, chon):
 
 
 @frappe.whitelist()
-def xem_truoc(cau=None, cau_hinh=None, mat_hang=None, name=None):
+def xem_truoc(cau=None, cau_hinh=None, mat_hang=None, name=None, loai=None):
 	"""Đọc câu thành cấu hình, kiểm, chạy thử trên dữ liệu thật của người có quyền.
 
 	cau_hinh: bản nháp đang xem (máy khách giữ giữa hai lần sửa); name: app đang
-	sửa. Không lưu gì ngoài một dòng nhật ký tính hạn mức."""
+	sửa; loai: người bấm chip chọn loại app (v898). Không lưu gì ngoài một dòng nhật ký
+	tính hạn mức."""
 	cd = _chan_neu_tat()
 	nguoi = frappe.session.user
 	goc = None
@@ -219,7 +220,14 @@ def xem_truoc(cau=None, cau_hinh=None, mat_hang=None, name=None):
 	nhap = _doc_json(cau_hinh)
 	cu = nhap if isinstance(nhap, dict) else (goc or {})
 	viec = "Sửa bằng lời" if (cu.get("loai") or name) else "Xem trước"
-	doc_c = ac.doc_cau(cau, cu)
+	if loai and loai not in ac.LOAI:
+		frappe.throw("Loại app không có trong Vagabond Atelier.")
+	# v898: bấm chip loại app hay chọn mặt hàng trong danh mục thì không có câu: không hỏi
+	# "Bạn mô tả app..." và không báo "Máy chưa hiểu điều muốn sửa".
+	chi_bam = not (cau or "").strip() and bool(loai or mat_hang)
+	doc_c = {"doi": {}, "mat_hang_chu": "", "hoi_lai": [], "tu_choi": ""} if chi_bam else ac.doc_cau(cau, cu)
+	if loai:
+		doc_c["doi"]["loai"] = loai
 	if doc_c["tu_choi"]:
 		_ghi_nk("Từ chối", app=name, ket_qua=doc_c["tu_choi"])
 		return {"tu_choi": doc_c["tu_choi"], "cau_hinh": cu, "mo_ta": ac.mo_ta(cu) if cu.get("loai") else []}
@@ -231,9 +239,13 @@ def xem_truoc(cau=None, cau_hinh=None, mat_hang=None, name=None):
 	cu_mh = cu.get("mat_hang")
 	h2, lua_chon = _giai_mat_hang(moi, doc_c["mat_hang_chu"], mat_hang)
 	hoi += h2
+	if not moi.get("loai") and moi.get("mat_hang"):
+		# v898: đã biết mặt hàng mà câu không nói loại thì so giá nhà cung cấp (việc chính của Thu mua),
+		# khỏi hỏi lại. Muốn theo dõi giá thì bấm chip hoặc nói "theo dõi".
+		moi = ac.gop(moi, {"loai": "so_gia"})
 	if moi.get("loai") and (not moi.get("ten") or (cu_mh and cu_mh != moi.get("mat_hang") and moi.get("ten") == ac.ten_mac_dinh(cu))):
 		moi["ten"] = ac.ten_mac_dinh(moi)
-	if cu.get("loai") and not doc_c["doi"] and not doc_c["mat_hang_chu"] and not mat_hang:
+	if not chi_bam and cu.get("loai") and not doc_c["doi"] and not doc_c["mat_hang_chu"] and not mat_hang:
 		hoi.append("Máy chưa hiểu điều muốn sửa. Ví dụ: Đổi thành 60 kg; chỉ lấy báo giá còn hạn; "
 			"tính cả phí giao; báo khi giá giảm hơn 5%; đặt tên là So giá bơ.")
 	ra = {"cau_hinh": moi, "hoi_lai": [], "lua_chon": lua_chon, "thay_doi": [], "mo_ta": [], "ket_qua": None,

@@ -110,7 +110,7 @@ _MAU_TIEN = re.compile(_MAU_SO + r"\s*(trieu|tr|nghin|ngan|k|dong|vnd|d)\b(?:\s*
 _MAU_SL = re.compile(_MAU_SO + r"\s*" + _MAU_DON_VI + r"\b")
 _MAU_PT = re.compile(r"(?<!\w)(\d+(?:[.,]\d+)?)\s*(?:%|phan tram)")
 _KET_THUC_MAT_HANG = re.compile(
-	r"(\s(?:cho|voi|tu|tinh|bao|chi|va|khi|de|neu|so voi|trong|tai|o|lay|gom|kem|truoc|sau|duoi|tren)\s"
+	r"(\s(?:cho|voi|tu|tinh|bao|chi|va|khi|de|neu|so voi|trong|tai|o|lay|gom|kem|truoc|sau|duoi|tren|thoi|re nhat|giua|o dau|cac nha|nha cung cap|ncc)(?=\s|$)"
 	r"|\s\d[\d.,]*\s*(?:" + _MAU_DON_VI[1:-1] + r"|%|k|d|dong|nghin|trieu)\b|[,;:!?\n(]|\.\s|\.$|$)")
 
 
@@ -210,6 +210,10 @@ def doc_cau(cau, cu=None):
 		doi["loai"] = "theo_doi_gia"
 	elif re.search(r"\b(so gia|so sanh|re nhat|nha cung cap nao|ncc nao)\b", kd):
 		doi["loai"] = "so_gia"
+	elif not cu.get("loai") and re.search(r"\b(gia|bao gia|nha cung cap|ncc)\b", kd):
+		# v898 (anh Việt thử 18/12): câu nói tới giá hay nhà cung cấp mà không nói "so giá"
+		# thì hiểu là so giá, khỏi hỏi lại loại app. Chỉ khi chưa có loại, không đổi loại app đang sửa.
+		doi["loai"] = "so_gia"
 
 	# Tên.
 	m = re.search(r"\b(?:dat ten(?: la)?|ten app(?: la)?|goi la|doi ten(?: thanh)?)\s+", kd)
@@ -224,7 +228,9 @@ def doc_cau(cau, cu=None):
 	# Mặt hàng.
 	m = (re.search(r"\b(?:doi mat hang(?: thanh| sang)?|doi sang|chuyen sang|thay bang)\s+", kd)
 		or re.search(r"\bso sanh gia(?: cua)?\s+", kd) or re.search(r"\bso gia(?: cua)?\s+", kd)
-		or re.search(r"\btheo doi gia(?: cua)?\s+", kd) or re.search(r"\btheo doi\s+", kd))
+		or re.search(r"\btheo doi gia(?: cua)?\s+", kd) or re.search(r"\btheo doi\s+", kd)
+		or (None if cu.get("mat_hang") else re.search(r"\b(?:tim(?: gia)?(?: cua)?|(?<!dang )(?<!dang )mua(?! hien tai)|mat hang(?: la)?)\s+(?!\d)",
+			re.sub(r"\b(?:gia )?(?:hien )?dang mua\b|\bgia mua hien tai\b", lambda x: " " * len(x.group(0)), kd))))
 	if m:
 		ten = _cat_mat_hang(goc, kd, m.end())
 		if ten and bo_dau(ten) not in ("nha cung cap", "gia"):
@@ -313,7 +319,49 @@ def doc_cau(cau, cu=None):
 		doi["nguon"] = list(dict.fromkeys(nguon))
 	if re.search(r"\b(tat canh bao|khong can bao|bo canh bao|dung bao|thoi bao)\b", kd):
 		doi["canh_bao"] = False
+	if not ra["mat_hang_chu"] and not cu.get("mat_hang"):
+		# Codex #859: cụm chỉ nguồn giá hay mốc ("bỏ giá đang mua", "thêm giá tham khảo") không phải tên mặt hàng.
+		kd2 = _MAU_CUM_NGUON.sub(lambda x: " " * len(x.group(0)), kd)
+		ra["mat_hang_chu"] = cum_mat_hang_con_lai(goc, kd2)
 	return ra
+
+
+# Chữ không phải tên mặt hàng: từ khoá của câu lệnh, từ đệm, đơn vị (bỏ dấu).
+_TU_LENH = set((
+	"so gia sanh re nhat nha cung cap ncc nao theo doi tim mua mat hang la cho toi minh anh chi giup "
+	"thoi nhe nha a oi lay xem voi cac nhung tinh ca phi giao ship bao khi giam tang hon duoi tren va cua "
+	"app tao mot de vat truoc sau con han het tham khao xac nhan dang hien tai ngay hom nay moc canh "
+	"trong o tu den ten dat gom theo muon vao nguon da roi nua doi thanh sang chuyen thay dau can hay hoac nen lam the nhu nao dum giup bang thi duoc "
+	"kilogam kilo kg gram gam gr g lit ml l thung hop cai chai goi tui lon hu khay qua trung k d dong nghin trieu"
+).split())
+
+
+_MAU_CUM_NGUON = re.compile(r"\b(?:(?:bo|them|ca|lay ca|khong lay|khong can|chi lay)\s+)?(?:gia |bao gia )?(?:hien )?"
+	r"(?:dang mua|mua hien tai|tham khao|nhap|xac nhan|chinh thuc|da gui)\b")
+_SO_RIENG = re.compile(r"\d[\d.,]*(?:" + _MAU_DON_VI[1:-1] + r"|%|k)?")
+
+
+def cum_mat_hang_con_lai(goc, kd):
+	"""v898: câu không có cụm "so giá X", "theo dõi X" (vd. "Chỉ tìm whipping thôi", "whipping rẻ nhất")
+	thì lấy cụm chữ dài nhất còn lại sau khi bỏ từ lệnh, từ đệm, số và đơn vị làm tên mặt hàng
+	để máy tìm trong danh mục. Một tới năm tiếng; số đứng riêng (48, 48kg, 5%) không tính,
+	mã dính chữ trong tên (a3f9d) vẫn giữ. THUẦN."""
+	if len(goc) != len(kd):
+		return ""
+	cum, tot = [], []
+	for m in re.finditer(r"[^\s,.;:!?()\"']+", kd):
+		w = m.group(0)
+		if w in _TU_LENH or _SO_RIENG.fullmatch(w):
+			if len(cum) > len(tot):
+				tot = cum
+			cum = []
+			continue
+		cum.append(m)
+	if len(cum) > len(tot):
+		tot = cum
+	if not tot or len(tot) > 5:
+		return ""
+	return goc[tot[0].start():tot[-1].end()].strip()
 
 
 def _so_gon(v):
