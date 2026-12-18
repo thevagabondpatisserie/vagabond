@@ -81,13 +81,16 @@ def lay():
 	v890 (#825): kèm tên app Vagabond Atelier đang ghim, chỉ app của chính
 	người này còn dùng được, để trang chủ vẽ ô mà không phải mở nhóm Thu mua."""
 	ghim = doc_chuoi(frappe.defaults.get_user_default(KHOA, frappe.session.user))
+	tao = False
 	try:
 		from vagabond import atelier
 		o_atl = atelier.o_ghim(ghim)
+		# v900: trang chủ hiện ô App và trợ lý ở mọi màn cho người tạo được app Atelier.
+		tao = atelier.duoc_tao()
 	except Exception:
 		frappe.log_error(title="Vagabond Atelier: đọc ô ghim", message=frappe.get_traceback())
 		o_atl = {}
-	return {"ghim": ghim, "toi_da": TOI_DA, "atelier": o_atl}
+	return {"ghim": ghim, "toi_da": TOI_DA, "atelier": o_atl, "atelier_tao": tao}
 
 
 @frappe.whitelist()

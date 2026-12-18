@@ -1494,7 +1494,9 @@ function vgbGomNhom() {
     '<span class="gb" id="vgbSoVCL" style="display:none"></span>' +
     '<div class="gi">' + VGB_O_RIENG[0].ic + '</div>' +
     '<div><div class="gn">' + h(VGB_O_RIENG[0].ten) + '</div>' +
-    '<div class="gs">' + h(VGB_O_RIENG[0].mo) + '</div></div></div>';
+    '<div class="gs">' + h(VGB_O_RIENG[0].mo) + '</div></div></div>' +
+    /* v900 ô App (anh Việt chọn 18/12): một ô cho mọi app Vagabond Atelier, đứng dưới Việc cần làm. */
+    (typeof atlOAppHtml === 'function' ? atlOAppHtml() : '');
   for (var j = 0; j < VGB_NHOM.length; j++) {
     var nh = VGB_NHOM[j];
     var co = 0;
@@ -1564,6 +1566,7 @@ function vgbGomNhom() {
     if (t.dataset.nhom === 'VCL') return vgbGo('VCL');
     if (t.dataset.nhom === 'HNGD') return vgbGo('HNGD');
     if (t.dataset.nhom === 'SOTAY') return vgbGo('SOTAY');
+    if (t.dataset.nhom === 'ATAPP') return vgbGo('ATAPP');
     if (nh) vgbGo('PH:' + nh.k);
   };
   vgbDemVCL();
@@ -1723,6 +1726,11 @@ function vgbNapGhim() {
       if (kq && kq.atelier && typeof VGB_ATL === 'object') {
         for (var ak in kq.atelier) VGB_ATL[ak] = kq.atelier[ak];
         vgbAtlHub();
+      }
+      /* v900: người tạo được app Atelier thì có ô App trên trang chủ và nút trợ lý ở mọi màn. */
+      if (kq && kq.atelier_tao && typeof tlBatChoApp === 'function') {
+        tlBatChoApp(true);
+        if (typeof atlChenOApp === 'function') atlChenOApp();
       }
       VGB_GHIM = vgbLocGhim((kq && kq.ghim) || []);
       return VGB_GHIM;
@@ -2257,6 +2265,7 @@ function scrNhom(nh) {
    Sua tay o day thi ca kiem thu_duong_app.py do ngay. */
 var VGB_DUONG = {
   'ai-da-nhan-tin-zalo': 'CDZRDS',
+  'app-atelier': 'ATAPP',
   'atelier-tao-app': 'ATTAO',
   'bai-dang-mang-xa-hoi': 'BAIDANG',
   'ban-tai-quay': 'POS',
@@ -2569,6 +2578,8 @@ function vgbGo(k) {
   /* v890 Vagabond Atelier (#825): ô ghim của app cá nhân. Máy chủ kiểm lại chủ app và quyền khi mở. */
   if (k && k.indexOf('AT:') === 0) return go(function () { scrAtelierMo(k.slice(3)); });
   if (k === 'ATTAO') return go(scrAtelierTao);
+  /* v900 ô App trên trang chủ (70-gom-mua.js). */
+  if (k === 'ATAPP') return go(scrAtelierApps);
   if (k === 'VCL') return go(scrVclList);
   /* v822 Hôm nay của giám đốc (58-crm.js, anh Việt chọn phương án B 15/12/2026). */
   if (k === 'HNGD') return go(scrHomNayGd);

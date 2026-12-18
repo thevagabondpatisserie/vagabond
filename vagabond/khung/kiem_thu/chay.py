@@ -626,6 +626,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_atelier_889,
 	thu_atelier_890,
 	thu_atelier_tim_web_899,
+	thu_atelier_900,
 	# v898 Máy gợi ý cấp cho thành phần phiếu đề xuất công thức (anh Việt 18/12/2026).
 	thu_goi_y_cap_898,
 	# v900 mời nhân viên là máy tự xếp gói theo bộ phận; Quản lý người dùng hiện nhân viên chưa có gói (anh Việt 18/12/2026).

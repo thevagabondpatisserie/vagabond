@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v909
+- Vagabond Atelier: tạo app bằng lời từ nút trợ lý ở mọi màn
+- Vagabond Atelier: ô App trên trang chủ và chia sẻ cho bộ phận
+- Vagabond Atelier: mở lại, sửa, ghim và tắt app
+
 ## v908
 - Vagabond Atelier: tìm nhà cung cấp sỉ trên mạng
 - Vagabond Atelier: email xin báo giá nhà cung cấp

@@ -761,7 +761,7 @@ Từ khoá: vagabond atelier, ghim app, bỏ ghim, tắt app, sửa app, app cá
 |---|---|---|
 | Người đã tạo app | Thu mua, nhóm Vagabond Atelier, hoặc ô ghim trên trang chủ | [[Sửa bằng lời]], biểu tượng ghim, [[Tắt app]] |
 
-App chỉ chính người tạo thấy và mở được. Mỗi lần mở, máy kiểm lại quyền Thu mua và chạy lại trên báo giá mới nhất.
+Chỉ người tạo app sửa, tắt, chia sẻ được. App đã bấm Chia sẻ thì người cùng bộ phận mở và ghim được, không sửa được. Mỗi lần mở, máy kiểm lại quyền Thu mua và chạy lại trên báo giá mới nhất.
 
 **Các bước**
 1. Bấm tên app trong nhóm Vagabond Atelier, hoặc ô app trên trang chủ.
@@ -807,3 +807,40 @@ Giá tới kho = tiền hàng theo số gói phải mua (làm tròn lên cả g�
 | Câu đòi đặt hàng, gửi tin, ghi sổ, sửa giá | App chỉ xem và so giá. Đặt hàng, gửi tin, sửa giá vẫn làm ở màn cũ |
 | Mỗi người giữ tối đa ... app | Tắt bớt app không dùng |
 | VAT của mặt hàng chưa rõ | Câu nói "sau VAT" mà báo giá và mặt hàng chưa có thuế: khai mẫu thuế trên mặt hàng |
+
+## Vagabond Atelier: tạo app bằng lời từ nút trợ lý ở mọi màn
+Từ khoá: tạo app, trợ lý, nói tạo app, app bằng lời, vagabond atelier, micro
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên tạo được app (hiện cần quyền Thu mua) | Bất kỳ màn nào, nút trợ lý ở đầu màn | Nút micro, [[Gửi]] |
+
+Không cần vào phân hệ rồi bấm dấu cộng: đang ở màn nào cũng tạo được app.
+
+**Các bước**
+1. Bấm nút trợ lý (hình bong bóng chat) ở đầu màn.
+2. Bấm micro rồi nói, hoặc gõ việc muốn app làm, ví dụ: Tạo app so giá bơ lạt cho 48 kg, tính cả phí giao. Hoặc: Theo dõi giá whipping cream, báo tôi khi tăng hơn 5%.
+3. Bấm [[Gửi]]. Màn Tạo app mở sẵn bản xem trước của câu đó. Chọn mặt hàng nếu máy hỏi, rồi bấm [[Lưu và ghim]] hoặc [[Lưu riêng]].
+
+**Lưu ý**
+- Hiện có hai loại app: so giá nhà cung cấp và theo dõi giá. App tự canh, tự nhắc mỗi ngày (ví dụ hàng sắp hết mà chưa có đơn mua) có ở đợt sau; nói loại đó thì trợ lý báo chưa có.
+- Câu hỏi cách dùng app (có chữ cách, làm sao, ở đâu, dấu hỏi) vẫn đi vào trợ lý hướng dẫn, phần này chỉ mở cho quản lý.
+- Máy đọc câu bằng luật trong hệ thống, không gửi câu ra ngoài.
+
+## Vagabond Atelier: ô App trên trang chủ và chia sẻ cho bộ phận
+Từ khoá: ô app, app của tôi, app bộ phận, chia sẻ app, gợi ý app, dùng chung app
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người tạo được app | Trang chủ, ô App (dưới Việc cần làm) | Chip [[Của tôi]], [[Của bộ phận]], [[Gợi ý]]; [[Chia sẻ]] trong app |
+
+**Các bước**
+1. Bấm ô App trên trang chủ. Chip Của tôi là app bạn tạo, Của bộ phận là app đồng nghiệp cùng bộ phận chia sẻ, Gợi ý là câu mẫu bấm vào là tạo app.
+2. Chia sẻ: mở app của bạn, bấm [[Chia sẻ]]. Người cùng bộ phận dùng được ngay, thấy chữ App của bạn chia sẻ, ghim được, không sửa, không tắt được.
+3. Thôi chia sẻ: mở app, bấm [[Thôi chia sẻ]].
+
+**Lưu ý**
+- Bộ phận đọc theo ô Bộ phận của tài khoản. Tài khoản chưa ghi bộ phận thì chưa chia sẻ được: nhờ quản trị ghi trong Quản lý người dùng.
+- Người dùng chung cũng phải có quyền của phân hệ app (app Thu mua cần quyền Thu mua).
+- Cảnh báo vượt ngưỡng, tìm nhà cung cấp trên mạng, email xin báo giá chỉ chủ app thấy và làm.
+- Ô App chỉ hiện với người tạo được app.

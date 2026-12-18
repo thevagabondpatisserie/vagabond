@@ -157,6 +157,8 @@ MAN = (
 	("HNGD", "Hôm nay của giám đốc", "hom-nay-giam-doc"),
 	# v890 Vagabond Atelier (#825): màn Tạo app của Thu mua. App đã lưu mở bằng ô ghim, không có slug riêng.
 	("ATTAO", "Tạo app Vagabond Atelier", "atelier-tao-app"),
+	# v900 ô App trên trang chủ: app của tôi, app bộ phận chia sẻ, gợi ý (70-gom-mua.js).
+	("ATAPP", "App", "app-atelier"),
 	("TRUKHO", "Hoá đơn chưa trừ kho", None),
 	# --- Nhan su (HRM). Anh Viet chot 01/09/2026, lam trong app Vagabond
 	# chu chua cai phan he HR cua Frappe.

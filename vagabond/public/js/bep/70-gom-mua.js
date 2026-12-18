@@ -1009,7 +1009,7 @@ function vgbAtlHub() {
     var a = VGB_ATL[k];
     if (!a) continue;
     VGB_HUB[k] = { cnt: a.canh_bao ? 1 : 0, rieng: 1, ten: a.ten, mo: 'Vagabond Atelier', ic: atlIc(a.loai),
-      html: vgbODong(k, atlIc(a.loai), a.ten, a.canh_bao || 'App cá nhân, Vagabond Atelier') };
+      html: vgbODong(k, atlIc(a.loai), a.ten, a.canh_bao || (a.chung ? 'App bộ phận chia sẻ, Vagabond Atelier' : 'App cá nhân, Vagabond Atelier')) };
   }
 }
 
@@ -1162,7 +1162,9 @@ function atlCss() {
     '.atlnghe{font-size:13px;color:#b42318;margin-top:6px;min-height:18px}' +
     '.atlbo{font-size:14px;color:#475467;min-height:44px;display:flex;align-items:center;cursor:pointer}' +
     '.atllks{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:2px}' +
-    '.atllk{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;color:#0f766e;text-decoration:none;overflow-wrap:anywhere}';
+    '.atlchia{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #eaecf0}' +
+    '.atlanh .imm{width:40px;height:40px;border-radius:10px}' +
+        '.atllk{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;color:#0f766e;text-decoration:none;overflow-wrap:anywhere}';
   document.head.appendChild(s);
 }
 
@@ -1770,7 +1772,9 @@ async function scrAtelierMo(name) {
   }
   if (luot !== ATL.luot || !conMan()) return;
   ATL.mo = m;
-  VGB_ATL['AT:' + m.name] = { ten: m.ten, loai: m.loai, canh_bao: m.canh_bao_chu || '' };
+  /* v900: app bộ phận chia sẻ thì người khác chỉ xem, ghim; chủ app mới sửa, tắt, chia sẻ, tìm nguồn. */
+  var chu = m.cua_toi !== false;
+  VGB_ATL['AT:' + m.name] = { ten: m.ten, loai: m.loai, canh_bao: chu ? (m.canh_bao_chu || '') : '', chung: chu ? 0 : 1 };
   vgbAtlHub();
   if (!VGB_GHIM) { try { await vgbNapGhim(); } catch (e) { } }
   if (luot !== ATL.luot || !conMan()) return;
@@ -1781,11 +1785,15 @@ async function scrAtelierMo(name) {
     vgbUiKy('📌', 20) + '</span></div>';
   /* v898: kết quả mới đã ghi Vượt ngưỡng kèm số thì không lặp dòng cảnh báo đã lưu. */
   if (m.canh_bao_chu && !(m.ket_qua && m.ket_qua.vuot)) html += '<div class="atltom"><span class="atlchip do">Vượt ngưỡng</span>' + h(m.canh_bao_chu) + '</div>';
+  html += atlVeChiaSe(m, chu);
   if ((m.loi || []).length) html += '<div class="atlhoi">' + m.loi.map(function (t) { return '<div>' + h(t) + '</div>'; }).join('') + '</div>';
-  html += atlVeKq(m.ket_qua, m.cau_hinh) + atlVeCfg(m.mo_ta) +
-    atlO('atlSua', 'Mô tả điều muốn sửa', 'Mô tả điều muốn sửa...', '', 'margin-top:14px') +
-    '<div class="atlhang"><button type="button" class="atlnut atlnut-vien" id="atlTat" style="border-color:#d92d20;color:#b42318">Tắt app</button>' +
-    '<button type="button" class="atlnut" id="atlSuaNut">Sửa bằng lời</button></div></div>';
+  html += atlVeKq(m.ket_qua, m.cau_hinh) + atlVeCfg(m.mo_ta);
+  if (chu) {
+    html += atlO('atlSua', 'Mô tả điều muốn sửa', 'Mô tả điều muốn sửa...', '', 'margin-top:14px') +
+      '<div class="atlhang"><button type="button" class="atlnut atlnut-vien" id="atlTat" style="border-color:#d92d20;color:#b42318">Tắt app</button>' +
+      '<button type="button" class="atlnut" id="atlSuaNut">Sửa bằng lời</button></div>';
+  }
+  html += '</div>';
   /* v899: nhà cung cấp sỉ tìm trên mạng, thẻ riêng dưới thẻ app. */
   if (m.nguon) html += '<div id="atlNguonVo">' + atlVeNguon(m.nguon) + '</div>';
   var b = frame('Vagabond Atelier', html, { action: '&#8635;', onAction: function () { scrAtelierMo(name); } });
@@ -1800,6 +1808,8 @@ async function scrAtelierMo(name) {
     var loc = t.closest('[data-atlloc]');
     if (loc) return atlLoc(loc);
     if (t.closest('#atlGhimNut')) { await atlGhim(k, !atlDaGhim(k)); return scrAtelierMo(name); }
+    var cs = t.closest('#atlChiaSe');
+    if (cs) return atlDoiChiaSe(m, cs);
     if (t.closest('#atlTat')) {
       if (!await confirmSheet('Tắt app ' + m.ten, 'App ngừng mở và ngừng cảnh báo, bỏ khỏi ô ghim. Cấu hình và nhật ký vẫn giữ.', 'Tắt app', true)) return;
       try { await api('vagabond.atelier.tat', { name: m.name }); } catch (e2) { return baoTin(errMsg(e2), 'Chưa tắt được'); }
@@ -1816,5 +1826,198 @@ async function scrAtelierMo(name) {
       go(scrAtelierTao);
       return atlGoi({ cau: s.trim(), cau_hinh: JSON.stringify(m.cau_hinh) }, null);
     }
+  };
+}
+
+/* ===== v900: chia sẻ cho bộ phận, ô App trên trang chủ =====
+   Anh Việt chọn 18/12/2026 ("A và A"): mọi nhân viên tạo app bằng lời; chủ app bấm Chia sẻ là cả bộ phận
+   dùng ngay, người khác chỉ dùng, không sửa. Máy chủ kiểm lại bộ phận và quyền mỗi lần mở (atelier.mo). */
+
+function atlVeChiaSe(m, chu) {
+  var bp = m.bo_phan || '';
+  if (!chu) {
+    return '<div class="atltd">App của ' + h(m.chu_ten || '') + ' chia sẻ cho bộ phận ' + h(bp) +
+      '. Bạn xem và ghim được; chỉ chủ app sửa hoặc tắt.</div>';
+  }
+  return '<div class="atlchia"><div style="flex:1;min-width:0">' +
+    (m.chia_se ? '<span class="atlchip xanh">Đang chia sẻ</span>' : '<span class="atlchip xam">Chỉ mình tôi</span>') +
+    '<div class="atld2">' + (m.chia_se ? 'Người cùng bộ phận ' + h(bp) + ' mở và ghim được app này. Chỉ bạn sửa, tắt.'
+      : 'Bấm Chia sẻ thì người cùng bộ phận' + (bp ? ' ' + h(bp) : '') + ' dùng được ngay, không sửa được.') + '</div></div>' +
+    '<button type="button" class="atlnut atlnut-vien atlnut-nho" id="atlChiaSe">' + (m.chia_se ? 'Thôi chia sẻ' : 'Chia sẻ') + '</button></div>';
+}
+
+async function atlDoiChiaSe(m, nut) {
+  if (nut.disabled) return;
+  nut.disabled = true;
+  nut.textContent = 'Đang lưu...';
+  var conMan = vgbManNay(), r;
+  try { r = await api('vagabond.atelier.chia_se', { name: m.name, bat: m.chia_se ? 0 : 1 }); }
+  catch (e) {
+    nut.disabled = false;
+    nut.textContent = m.chia_se ? 'Thôi chia sẻ' : 'Chia sẻ';
+    return baoTin(errMsg(e), 'Chưa chia sẻ được');
+  }
+  toast(r.chia_se ? 'Đã chia sẻ cho bộ phận ' + (r.bo_phan || '') + '.' : 'Đã thôi chia sẻ. App chỉ còn mình bạn dùng.', 3000);
+  if (conMan()) scrAtelierMo(m.name);
+}
+
+var ATL_APP = { kq: null, nguon: 'toi', tt: 'tat', tim: '', luot: 0, ngay: 0 };
+
+/* Ngày ISO của máy cách hôm nay n ngày (hàng chip khoảng ngày ô App). */
+function atlNgayLui(n, goc) {
+  var d = goc ? new Date(goc + 'T00:00:00') : new Date();
+  d.setDate(d.getDate() - n);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+/* Ô App trên trang chủ: chỉ người tạo được app (cờ VGB_ATL_TAO từ ghim.lay). */
+function atlOAppHtml() {
+  if (typeof VGB_ATL_TAO === 'undefined' || !VGB_ATL_TAO) return '';
+  return '<div class="gt" data-nhom="ATAPP"><div class="gi">\ud83e\udde9</div>' +
+    '<div><div class="gn">App</div><div class="gs">App của bạn, app bộ phận chia sẻ, gợi ý tạo app</div></div></div>';
+}
+
+/* Cờ về sau khi trang chủ đã vẽ: chèn ô App ngay dưới ô Việc cần làm. */
+function atlChenOApp() {
+  var w = document.querySelector('.gwrap');
+  if (!w || w.querySelector('[data-nhom="ATAPP"]')) return;
+  var t = document.createElement('div');
+  t.innerHTML = atlOAppHtml();
+  var o = t.firstChild;
+  if (!o) return;
+  var vcl = w.querySelector('[data-nhom="VCL"]');
+  w.insertBefore(o, vcl ? vcl.nextSibling : w.firstChild);
+}
+
+/* Lọc danh sách ô App. THUẦN: nguồn (toi, bo_phan, goi_y), trạng thái (tat, vuot, chia), chữ tìm,
+ * khoảng ngày tuNgay (ISO, rỗng là mọi ngày; app của tôi theo lần sửa cuối, app bộ phận theo lúc chia sẻ). */
+function atlLocApp(kq, nguon, tt, tim, tuNgay) {
+  var ds = nguon === 'goi_y' ? (kq.goi_y || []) : nguon === 'bo_phan' ? (kq.bo_phan_ds || []) : (kq.cua_toi || []);
+  var q = vgbBoDau(String(tim || '')).trim();
+  return ds.filter(function (a) {
+    if (nguon !== 'goi_y' && tt === 'vuot' && !a.canh_bao_chu) return false;
+    if (nguon !== 'goi_y' && tt === 'chia' && !a.chia_se) return false;
+    if (nguon !== 'goi_y' && tuNgay && !(a.ngay && a.ngay >= tuNgay)) return false;
+    if (!q) return true;
+    return vgbBoDau(String(a.ten || '') + ' ' + String(a.cau || '') + ' ' + String(a.chu_ten || '')).indexOf(q) >= 0;
+  });
+}
+
+function atlDongApp(a, nguon) {
+  var chip, phu;
+  if (nguon === 'goi_y') {
+    chip = '<span class="atlchip vang">Gợi ý</span>';
+    phu = a.mo_ta || '';
+    return '<div class="hub" data-atlgoiy="' + h(a.cau) + '" role="button" tabindex="0" data-phim="1"><div class="hi">' + vgbUiKy(atlIc(a.loai), 24) + '</div>' +
+      '<div class="ht"><div class="h1">' + h(a.ten) + '</div><div class="h2">' + chip + h(phu) + '</div></div>' +
+      '<span class="fc" style="color:#c3c8d4;font-size:22px">&#8250;</span></div>';
+  }
+  if (a.canh_bao_chu && a.cua_toi) { chip = '<span class="atlchip do">Vượt ngưỡng</span>'; phu = a.canh_bao_chu; }
+  else if (!a.cua_toi) { chip = '<span class="atlchip xanh">Dùng chung</span>'; phu = 'Của ' + (a.chu_ten || ''); }
+  else if (a.chia_se) { chip = '<span class="atlchip xanh">Đang chia sẻ</span>'; phu = atlTenLoai(a.loai); }
+  else { chip = '<span class="atlchip xam">Chỉ mình tôi</span>'; phu = atlTenLoai(a.loai); }
+  return '<div class="hub" data-go="AT:' + h(a.name) + '"><div class="hi atlanh">' + anhMon(a.anh) + '</div>' +
+    '<div class="ht"><div class="h1">' + h(a.ten) + '</div><div class="h2">' + chip + h(phu) + '</div></div>' +
+    '<span class="fc" style="color:#c3c8d4;font-size:22px">&#8250;</span></div>';
+}
+
+function atlTenLoai(loai) { return loai === 'theo_doi_gia' ? 'Theo dõi giá' : 'So giá nhà cung cấp'; }
+
+function atlVeDsApp() {
+  var kq = ATL_APP.kq, o = document.getElementById('atlAppDs');
+  if (!kq || !o) return;
+  var ds = atlLocApp(kq, ATL_APP.nguon, ATL_APP.tt, ATL_APP.tim, ATL_APP.ngay ? atlNgayLui(ATL_APP.ngay) : '');
+  if (ds.length) { o.innerHTML = ds.map(function (a) { return atlDongApp(a, ATL_APP.nguon); }).join(''); }
+  else if (ATL_APP.tim.trim()) o.innerHTML = '<div class="atlmo">Không có app nào khớp chữ "' + h(ATL_APP.tim.trim()) + '".</div>';
+  /* Phân biệt nguồn thật sự chưa có app với nguồn có app nhưng bộ lọc loại hết (Codex #865 vòng 2). */
+  else if (ATL_APP.nguon === 'bo_phan' && !(kq.bo_phan_ds || []).length) {
+    o.innerHTML = '<div class="atlmo">' + (kq.bo_phan ? 'Chưa ai trong bộ phận ' + h(kq.bo_phan) + ' chia sẻ app. Mở app của bạn, bấm Chia sẻ để cả bộ phận dùng.'
+      : 'Tài khoản của bạn chưa ghi bộ phận nên chưa thấy app bộ phận. Nhờ quản trị hệ thống ghi bộ phận trong màn Quản lý người dùng.') + '</div>';
+  } else if (ATL_APP.nguon === 'toi' && !(kq.cua_toi || []).length) o.innerHTML = '<div class="atlmo">Bạn chưa có app nào. Bấm + Tạo app, hoặc chọn một câu ở Gợi ý.</div>';
+  else if (ATL_APP.nguon !== 'goi_y' && (ATL_APP.tt !== 'tat' || ATL_APP.ngay)) {
+    var bo = [];
+    if (ATL_APP.tt !== 'tat') bo.push('Tất cả');
+    if (ATL_APP.ngay) bo.push('Mọi ngày');
+    o.innerHTML = '<div class="atlmo">Không có app nào khớp bộ lọc đang chọn' + (ATL_APP.ngay ? ' (sửa hay chia sẻ trong ' + ATL_APP.ngay + ' ngày qua)' : '') +
+      '. Bấm chip ' + bo.join(' và ') + ' để xem hết.</div>';
+  } else o.innerHTML = '<div class="atlmo">Chưa có gợi ý nào cho phân hệ của bạn.</div>';
+  try { if (typeof dSkin === 'function') dSkin(o); } catch (e) { }
+}
+
+function atlVeChipApp() {
+  var kq = ATL_APP.kq, o = document.getElementById('atlAppChip');
+  if (!kq || !o) return;
+  var chip = function (attr, k, ten, n, on) {
+    return '<div class="chip' + (on ? ' on' : '') + '" ' + attr + '="' + k + '" role="button" tabindex="0" data-phim="1">' + ten + ' <span style="font-weight:700">' + n + '</span></div>';
+  };
+  var r = '<div class="chips">' + chip('data-atlnguon', 'toi', 'Của tôi', (kq.cua_toi || []).length, ATL_APP.nguon === 'toi') +
+    chip('data-atlnguon', 'bo_phan', 'Của bộ phận', (kq.bo_phan_ds || []).length, ATL_APP.nguon === 'bo_phan') +
+    chip('data-atlnguon', 'goi_y', 'Gợi ý', (kq.goi_y || []).length, ATL_APP.nguon === 'goi_y') + '</div>';
+  if (ATL_APP.nguon !== 'goi_y') {
+    var goc = ATL_APP.nguon === 'bo_phan' ? (kq.bo_phan_ds || []) : (kq.cua_toi || []);
+    var nV = goc.filter(function (a) { return a.canh_bao_chu; }).length, nC = goc.filter(function (a) { return a.chia_se; }).length;
+    r += '<div class="chips">' + chip('data-atltt', 'tat', 'Tất cả', goc.length, ATL_APP.tt === 'tat') +
+      (ATL_APP.nguon === 'toi' ? chip('data-atltt', 'vuot', 'Vượt ngưỡng', nV, ATL_APP.tt === 'vuot') +
+        chip('data-atltt', 'chia', 'Chia sẻ', nC, ATL_APP.tt === 'chia') : '') + '</div>';
+    /* Hàng khoảng ngày (luật 2b.3). Gợi ý là 4 mẫu cố định không có ngày, dưới 8 lựa chọn nên được miễn. */
+    r += '<div class="chips">' + [[0, 'Mọi ngày'], [7, '7 ngày'], [30, '30 ngày']].map(function (x) {
+      var tu = x[0] ? atlNgayLui(x[0]) : '';
+      var n = goc.filter(function (a) { return !tu || (a.ngay && a.ngay >= tu); }).length;
+      return chip('data-atlngay', String(x[0]), x[1], n, ATL_APP.ngay === x[0]);
+    }).join('') + '</div>';
+  }
+  o.innerHTML = r;
+}
+
+async function scrAtelierApps() {
+  atlDungNghe();
+  vgbCss(); atlCss();
+  var luot = ++ATL_APP.luot, conMan = vgbManNay();
+  frame('App', '<div class="emp"><div class="e1">⏳</div><div class="e2">Đang tải app...</div></div>');
+  var kq;
+  try { kq = await api('vagabond.atelier.ds_app', {}); }
+  catch (e) {
+    if (luot !== ATL_APP.luot || !conMan()) return;
+    var b0 = frame('App', '<div class="emp"><div class="e1">⚠️</div><div class="e2">Chưa tải được app: ' + h(errMsg(e)) + '</div>' +
+      '<button class="btn gh" id="atlAppLai" style="margin-top:12px;min-height:44px">Thử lại</button></div>');
+    var tl = b0.querySelector('#atlAppLai'); if (tl) tl.onclick = scrAtelierApps;
+    return;
+  }
+  if (luot !== ATL_APP.luot || !conMan()) return;
+  ATL_APP.kq = kq;
+  if (kq.tat || !kq.duoc_tao) {
+    frame('App', '<div class="emp"><div class="e1">🧩</div><div class="e2">' + (kq.tat ? 'Vagabond Atelier đang tắt. Quản trị hệ thống bật lại ở Cài đặt Vagabond Atelier.'
+      : 'Hai loại app hiện có (so giá nhà cung cấp, theo dõi giá) đọc giá mua nên cần quyền Thu mua. Cần dùng thì báo quản trị hệ thống.') + '</div></div>');
+    return;
+  }
+  if (ATL_APP.nguon === 'toi' && !(kq.cua_toi || []).length && (kq.bo_phan_ds || []).length) ATL_APP.nguon = 'bo_phan';
+  atlNapO((kq.cua_toi || []).concat(kq.bo_phan_ds || []).map(function (a) {
+    return { name: a.name, ten: a.ten, loai: a.loai, canh_bao_chu: a.cua_toi ? a.canh_bao_chu : '' };
+  }));
+  (kq.bo_phan_ds || []).forEach(function (a) { var x = VGB_ATL['AT:' + a.name]; if (x) x.chung = 1; });
+  vgbAtlHub();
+  var html = '<div class="atlthe"><div class="atlsec"><b style="font-size:17px">App làm việc</b>' +
+    '<button type="button" class="atlnut atlnut-nho" id="atlAppTao">+ Tạo app</button></div>' +
+    '<div class="atld2" style="margin-top:6px">Hoặc bấm nút trợ lý ở đầu mọi màn, nói việc muốn app làm. App bộ phận chia sẻ thì bạn dùng được ngay.</div></div>' +
+    '<div style="margin:0 12px 10px"><input id="atlAppTim" class="vgbtim" type="search" autocomplete="off" placeholder="Tìm app theo tên, mặt hàng, người tạo" value="' + h(ATL_APP.tim) + '"></div>' +
+    '<div id="atlAppChip" style="margin:0 4px"></div><div class="card" id="atlAppDs"></div>';
+  var b = frame('App', html, { action: '&#8635;', onAction: scrAtelierApps });
+  atlVeChipApp();
+  atlVeDsApp();
+  var oTim = document.getElementById('atlAppTim');
+  if (oTim) oTim.oninput = function () { ATL_APP.tim = oTim.value; atlVeDsApp(); };
+  b.onclick = function (e) {
+    var t = e.target;
+    if (t.closest('#atlAppTao')) { atlMoi(); return vgbGo('ATTAO'); }
+    var n = t.closest('[data-atlnguon]');
+    if (n) { ATL_APP.nguon = n.getAttribute('data-atlnguon'); ATL_APP.tt = 'tat'; atlVeChipApp(); return atlVeDsApp(); }
+    var tt = t.closest('[data-atltt]');
+    if (tt) { ATL_APP.tt = tt.getAttribute('data-atltt'); atlVeChipApp(); return atlVeDsApp(); }
+    var ng = t.closest('[data-atlngay]');
+    if (ng) { ATL_APP.ngay = Number(ng.getAttribute('data-atlngay')) || 0; atlVeChipApp(); return atlVeDsApp(); }
+    var gy = t.closest('[data-atlgoiy]');
+    if (gy) return tlMoTaoApp(gy.getAttribute('data-atlgoiy'));
+    var r = t.closest('[data-go]');
+    if (r) return vgbGo(r.getAttribute('data-go'));
   };
 }

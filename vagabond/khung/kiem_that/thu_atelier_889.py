@@ -435,3 +435,84 @@ def _tim_tren_mang():
 
 
 nen.cai_dat_rieng_cho_tep(__name__, "Buying Settings", "Vagabond Atelier Cai Dat")
+
+
+@ca("v900 bench: chủ app bấm Chia sẻ thì người cùng bộ phận có quyền Thu mua mở, ghim, thấy trong ô App; không sửa, tắt, chia sẻ, tìm nguồn được; khác bộ phận, mất quyền, thôi chia sẻ, chủ đổi bộ phận, app tắt đều bị chặn")
+def _chia_se_bo_phan():
+	from unittest import mock
+
+	from vagabond import atelier as at
+	from vagabond import ghim as gh
+
+	that = frappe.db.count(at.DT_APP)
+	h = frappe.generate_hash(length=6)
+	ma = _mon(h)
+	ten_mon = frappe.db.get_value("Item", ma, "item_name")
+	_bao_gia(_ncc("A" + h), ma, 370000, phi=480000)
+	tm1 = _nguoi("kiem-900-tm1@example.invalid", ["Purchase User"])
+	tm2 = _nguoi("kiem-900-tm2@example.invalid", ["Purchase User"])
+	tm3 = _nguoi("kiem-900-tm3@example.invalid", ["Purchase User"])
+	kho = _nguoi("kiem-900-kho@example.invalid", ["Stock User"])
+	# Bộ phận đọc từ ô Custom Field trên site (bench cài mới chưa có ô): ca đặt bộ phận giả qua một chỗ đọc duy nhất.
+	bp = {tm1: "BP kiểm A", tm2: "BP kiểm A", tm3: "BP kiểm B", kho: "BP kiểm A"}
+	with mock.patch.object(at, "bo_phan_cua", lambda n: bp.get(n, "")):
+		with _La(tm1):
+			x = at.xem_truoc(cau="Tạo app so giá %s cho 48 kg, tính cả phí giao" % ten_mon)
+			la("câu có chữ Tạo app vẫn đọc đúng mặt hàng", x["cau_hinh"].get("mat_hang"), ma)
+			app = at.luu(cau_hinh=frappe.as_json(x["cau_hinh"]))["name"]
+			hc = at.hieu_cau("Tạo app so giá %s cho 48 kg" % ten_mon)
+			la("hiểu câu: xin tạo app, tạo được, bỏ chữ Tạo app", (hc["tao_app"], hc["duoc"], hc["cau"].startswith("So giá")), (True, True, True))
+			la("trang chủ: người Thu mua có ô App", gh.lay()["atelier_tao"], True)
+			la("chưa chia sẻ: ô App của tôi có app, chưa chia sẻ", [(r["name"], r["chia_se"], r["cua_toi"]) for r in at.ds_app()["cua_toi"]],
+				[(app, False, True)])
+		with _La(tm2):
+			dung("chưa chia sẻ: đồng nghiệp mở bị chặn", isinstance(_loi(at.mo, app), frappe.PermissionError))
+			la("chưa chia sẻ: ô App của bộ phận rỗng", at.ds_app()["bo_phan_ds"], [])
+		with _La(tm1):
+			r = at.chia_se(app, 1)
+			la("chủ app bấm Chia sẻ", (r["chia_se"], r["bo_phan"]), (True, "BP kiểm A"))
+			la("bấm lại không ghi thêm nhật ký", (at.chia_se(app, 1)["chia_se"], frappe.db.count(at.DT_NK, {"app": app, "viec": "Chia sẻ"})), (True, 1))
+		with _La(tm2):
+			m = at.mo(app)
+			la("đồng nghiệp cùng bộ phận mở được, chỉ xem", (m["cua_toi"], m["chia_se"], bool(m["chu_ten"]), m["nguon"], m["ket_qua"]["tot_nhat"]["tong"]),
+				(False, True, True, None, 18240000.0))
+			ds = at.ds_app()
+			la("ô App của bộ phận có app, ghi người tạo", [(r["name"], r["cua_toi"], bool(r["chu_ten"])) for r in ds["bo_phan_ds"]], [(app, False, True)])
+			la("ô App của tôi không lẫn app của người khác", ds["cua_toi"], [])
+			la("ghim được app bộ phận, không kèm cảnh báo của chủ", at.o_ghim(["AT:" + app]), {"AT:" + app: {"ten": m["ten"], "loai": "so_gia", "canh_bao": "", "chung": 1}})
+			for ten, ham, k in (("sửa", at.luu, {"cau_hinh": frappe.as_json(m["cau_hinh"]), "name": app}), ("tắt", at.tat, {"name": app}),
+					("chia sẻ", at.chia_se, {"name": app, "bat": 0}), ("tìm nguồn", at.tim_nguon, {"name": app}),
+					("xem nguồn", at.nguon, {"name": app}), ("sửa bằng lời", at.xem_truoc, {"cau": "Đổi thành 60 kg", "name": app})):
+				dung("đồng nghiệp " + ten + ": chặn quyền", isinstance(_loi(ham, **k), frappe.PermissionError))
+		with _La(tm3):
+			dung("khác bộ phận: mở bị chặn", isinstance(_loi(at.mo, app), frappe.PermissionError))
+			la("khác bộ phận: ô App không có", at.ds_app()["bo_phan_ds"], [])
+			la("khác bộ phận: ô ghim không có", at.o_ghim(["AT:" + app]), {})
+		with _La(kho):
+			dung("cùng bộ phận nhưng không có quyền Thu mua: mở bị chặn", isinstance(_loi(at.mo, app), frappe.PermissionError))
+			la("không quyền Thu mua: ô ghim không có", at.o_ghim(["AT:" + app]), {})
+			hk = at.hieu_cau("So giá bơ cho 48 kg")
+			la("không quyền Thu mua: trợ lý nói rõ cần quyền", (hk["tao_app"], hk["duoc"], "Thu mua" in hk["ly_do"]), (True, False, True))
+			la("không quyền Thu mua: không ô App", gh.lay()["atelier_tao"], False)
+		bp[tm1] = "BP kiểm C"
+		with _La(tm2):
+			dung("chủ app đổi bộ phận: đồng nghiệp cũ bị chặn (đọc bộ phận lúc mở)", isinstance(_loi(at.mo, app), frappe.PermissionError))
+		bp[tm1] = "BP kiểm A"
+		with _La(tm1):
+			la("thôi chia sẻ", at.chia_se(app, 0)["chia_se"], False)
+		with _La(tm2):
+			dung("thôi chia sẻ: đồng nghiệp bị chặn", isinstance(_loi(at.mo, app), frappe.PermissionError))
+			la("thôi chia sẻ: ô ghim bỏ", at.o_ghim(["AT:" + app]), {})
+		bp[tm1] = ""
+		with _La(tm1):
+			loi = _loi(at.chia_se, app, 1)
+			dung("chủ app chưa có bộ phận: không chia sẻ được, nói rõ", isinstance(loi, frappe.ValidationError) and "bộ phận" in str(loi))
+		bp[tm1] = "BP kiểm A"
+		with _La(tm1):
+			at.chia_se(app, 1)
+			at.tat(app)
+		with _La(tm2):
+			dung("app đã tắt: đồng nghiệp mở bị chặn", isinstance(_loi(at.mo, app), frappe.PermissionError))
+			la("app đã tắt: không còn trong ô App, ô ghim", (at.ds_app()["bo_phan_ds"], at.o_ghim(["AT:" + app])), ([], {}))
+	dung("nhật ký có chia sẻ và thôi chia sẻ", frappe.db.exists(at.DT_NK, {"app": app, "viec": "Thôi chia sẻ"}))
+	la("app thật giữ nguyên", frappe.db.count(at.DT_APP, {"name": ["!=", app]}), that)
