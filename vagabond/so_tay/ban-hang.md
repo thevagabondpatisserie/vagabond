@@ -517,7 +517,7 @@ Từ khoá: hoàn cọc, trả lại cọc, cọc thừa, cọc thành tiền d�
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales (gửi); Giám đốc (chuyển tiền) | Số dư trả trước của khách (/so-du-tra-truoc), sổ của khách | [[↩ Hoàn cọc cho khách]] |
+| Sales (gửi); Kế toán (chuyển từ TK cá nhân Giám đốc) | Số dư trả trước của khách (/so-du-tra-truoc), sổ của khách | [[↩ Hoàn cọc cho khách]] |
 
 **Các bước**
 1. Mở sổ của khách. Hợp đồng đã thu đủ mà cọc còn thì sổ hiện khung vàng "Cọc đã thành tiền dư".
@@ -525,8 +525,8 @@ Từ khoá: hoàn cọc, trả lại cọc, cọc thừa, cọc thành tiền d�
 3. Chọn Hoàn hết số dư hoặc Nhập số khác; chọn lý do (Khác thì gõ Diễn giải).
 4. Bấm [[Chọn ngân hàng]], gõ Số tài khoản, Tên chủ tài khoản của khách.
 5. Bấm [[Gửi yêu cầu hoàn cọc]]. Máy báo nhóm Zalo kế toán.
-6. Giám đốc chuyển trả từ TK cá nhân, gõ đúng nội dung trên phiếu (THE VAGABOND HOAN COC kèm mã phiếu).
-7. Máy dò sao kê mỗi giờ ([[🔍 Dò lại sao kê]] để dò ngay), thấy tiền ra thì ghi sổ và báo Sales.
+6. Kế toán chuyển trả từ TK cá nhân Giám đốc, gõ đúng nội dung trên phiếu (THE VAGABOND HOAN COC kèm mã phiếu).
+7. Máy dò sao kê mỗi giờ ([[🔍 Dò lại sao kê]] để dò ngay), thấy tiền ra thì ghi sổ và báo Sales, kế toán.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -537,6 +537,31 @@ Từ khoá: hoàn cọc, trả lại cọc, cọc thừa, cọc thành tiền d�
 **Lưu ý**
 - Từ lúc gửi, phần tiền này không trừ vào đơn mới được. Chip Chờ hoàn cọc đếm khách đang chờ.
 - Còn Chờ chuyển thì bấm [[Huỷ yêu cầu]] trên phiếu, ghi lý do. Sao kê đã có dòng tiền ra mang mã phiếu thì máy không cho huỷ.
+
+## Kế toán xem hoàn cọc khách tới đâu
+Từ khoá: hoàn cọc xong chưa, hoàn tiền cọc xong chưa, theo dõi hoàn cọc, chờ hoàn cọc, đã hoàn cọc, chuyển trả cọc
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Số dư trả trước của khách (/so-du-tra-truoc) | chip Chờ hoàn cọc |
+
+**Các bước**
+1. Mở Số dư trả trước của khách, bấm chip [[Chờ hoàn cọc]] để thấy mọi khách đang chờ.
+2. Bấm tên khách, bấm dòng hoàn cọc (mục Đang hoàn cọc hoặc Sổ chi tiết) để mở Phiếu hoàn cọc.
+3. Xem chip trạng thái trên phiếu:
+   - Chờ chuyển: chưa thấy tiền ra. Kế toán chuyển từ TK cá nhân Giám đốc, đúng nội dung trên phiếu.
+   - Đã thấy tiền ra: máy thấy tiền ra trên sao kê, đang ghi sổ.
+   - Đã ghi sổ: xong, có tên bút toán. Nhóm kế toán nhận tin "Đã hoàn cọc cho khách".
+   - Đã huỷ: Sales huỷ, có lý do.
+
+**Vì sao không thấy phiếu**
+| Gặp | Cách gỡ |
+|---|---|
+| Khách không có trong chip Chờ hoàn cọc | Sales chưa gửi yêu cầu. Nhắc Sales bấm [[↩ Hoàn cọc cho khách]] trên sổ của khách |
+| Sổ khách không có cọc nên Sales không gửi được | Tiền cọc vào TK cá nhân Giám đốc chưa được nạp: bấm [[＋ Nạp thêm]], chọn Tài khoản cá nhân Giám đốc, đính ảnh cọc |
+
+**Lưu ý**
+- Máy tự ghi sổ khi đã chọn ô Tài khoản ngân hàng cá nhân Giám đốc trong Cài đặt, mục Khách nạp tiền trả trước.
 
 ## Kế toán ghi sổ hoàn cọc khi TK cá nhân chưa nối sao kê
 Từ khoá: ghi sổ hoàn cọc, đính ảnh hoàn cọc, đã chuyển ghi sổ, hoàn cọc chưa thấy sao kê, bút toán hoàn cọc, phải thu Giám đốc
