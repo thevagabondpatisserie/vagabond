@@ -236,7 +236,11 @@ def _sai():
 		la(nhan + ": không đính tệp nào", kho.tep, [])
 		la(nhan + ": ô ghi chưa có XML, lần hỏng 1", (kho.pi[PI]["vgb_chu_ky_cqt"], kho.pi[PI]["vgb_xml_lan_keo"]), (c.CK_CHUA, 1))
 		dung(nhan + ": lý do nói rõ", chu in kq["vet"])
-		dung(nhan + ": ghi Error Log cho kỹ thuật", len(kho.loi) == 1)
+		if tra is None:
+			# v904: tải hỏng không ghi Error Log từng tờ; quet() gom một dòng giãn (thu_loi_gian_903).
+			dung(nhan + ": báo tải hỏng cho nhịp, không ghi Error Log từng tờ", kq["tai_hong"] and kho.loi == [])
+		else:
+			dung(nhan + ": ghi Error Log cho kỹ thuật", len(kho.loi) == 1 and not kq["tai_hong"])
 	kho = Kho()
 	kho.tra = None
 	for _ in range(3):

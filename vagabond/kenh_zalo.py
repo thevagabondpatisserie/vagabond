@@ -1464,10 +1464,11 @@ def bao_hoac_ghi_loi(loai, chu_de, tieu_de, dong=None, **kw):
 		if co_nhom_nhan(loai, chu_de, kw.get("ma_tin")):
 			return ten
 		t, loi = chu_chua_nhom(loai, chu_de, kw.get("nguon"), kw.get("ma_tin"))
-		try:
-			frappe.log_error(title=t, message=loi)
-		except Exception:
-			pass
+		# v904: cùng một tin chưa có nhóm nhận thì 6 giờ một dòng (site 18/12: 60 dòng/ngày
+		# cho cùng tin Dự chi công nợ); việc cần làm là tích tin cho nhóm, không phải đọc từng dòng.
+		from vagabond import loi_gian
+
+		loi_gian.ghi(t, loi, fr=frappe)
 	return ten
 
 
@@ -1488,8 +1489,12 @@ def _ghi_hop_thu(tin):
 		noi_dung, bo = bo_dong_tien(noi_dung)
 		if bo:
 			# Nơi phát soạn lọt số tiền: tin vẫn đi (đã lọc), kỹ thuật biết để sửa nơi phát.
-			frappe.log_error("Tin %s mang số tiền, đã bỏ %s chỗ trước khi gửi." % (tin.get("ma_tin"), bo),
-				"kenh_zalo: tin don hang lot tien")
+			# v904: giãn 6 giờ (site 18/12: 60 dòng/ngày cho cùng tin tm_du_chi). Tiêu đề giữ nguyên
+			# để nhóm lỗi lặp đúng mô-đun; mã tin nằm trong lời.
+			from vagabond import loi_gian
+
+			loi_gian.ghi("kenh_zalo: tin don hang lot tien",
+				"Tin %s mang số tiền, đã bỏ %s chỗ trước khi gửi." % (tin.get("ma_tin"), bo), fr=frappe)
 	ra = []
 	chi = str(tin.get("chi_chat") or "").strip()
 	for n in chon_nhom(_cac_nhom(), tin.get("loai"), tin.get("chu_de"), tin.get("ma_tin")):
