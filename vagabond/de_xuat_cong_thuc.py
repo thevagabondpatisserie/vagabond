@@ -225,6 +225,9 @@ def kiem_phieu(loai, ten_banh, du_lieu, bom_goc=None, buoc=BUOC_TAO):
 			loi.append("Dòng %d: chọn mã có sẵn hoặc gõ tên thành phần mới." % i)
 		if x.get("dich") not in DICH and not gui:
 			loi.append("%s: chọn thành phần này vào ruột (cấp 1), khuôn (cấp 2) hay thành phẩm." % ten)
+		elif x.get("xem_cap") and not gui:
+			# v898: máy đoán cấp nhưng chưa chắc; bấm một chip Vào đâu để xác nhận.
+			loi.append("%s: máy đoán vào %s nhưng chưa chắc, bấm chọn lại ở ô Vào đâu." % (ten, TEN_DICH.get(x.get("dich"), "")))
 		if not x.get("ma"):
 			con = x.get("con") or {}
 			dc0 = [y for y in (con.get("dong") or []) if isinstance(y, dict)]
@@ -615,6 +618,11 @@ def _bang_gia(du_lieu):
 
 def _cho_man(doc):
 	d = doc_du_lieu(doc.du_lieu)
+	if doc.loai == LOAI_MOI and doc.trang_thai == TT_CHO and _la_duyet():
+		# v898: máy gợi ý cấp cho dòng chưa có cấp; lưu khi người duyệt Lưu hay Tạo mã.
+		from vagabond.goi_y_cap import goi_y_phieu
+
+		goi_y_phieu(d)
 	gv = gia_von(d, _bang_gia(d))
 	ma_tp = _doc_json(doc.ma_thanh_pham)
 	gia = {}

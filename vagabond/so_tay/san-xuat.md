@@ -506,7 +506,7 @@ Từ khoá: duyệt phiếu đề xuất công thức, tạo mã và công thứ
 
 **Các bước**
 1. Mở phiếu Chờ Kế toán từ Việc cần làm (dòng 📝 Đề xuất công thức). Phiếu chụp từ sổ có ảnh sổ ở đầu, chạm để xem to.
-2. Thêm size và gram từng size nếu bếp chưa ghi. Từng thành phần bấm chip Vào đâu: Ruột (cấp 1), Khuôn (cấp 2) hoặc Thành phẩm.
+2. Thêm size và gram từng size nếu bếp chưa ghi. Máy đã chọn sẵn chip Vào đâu (Ruột cấp 1, Khuôn cấp 2, Thành phẩm) cho từng thành phần; dòng nền vàng thì bấm chọn lại (xem mục "Máy gợi ý cấp cho thành phần").
 3. Từng size bấm [[Chọn mã]], chọn mã thành phẩm bán ra của size đó.
 4. Bấm [[Tạo mã và công thức]]: máy tạo mã thành phần mới (BTPB), mã cấp 1, cấp 2 từng size (NBTP) và công thức nháp. Chưa ghi sổ.
 5. Bấm từng công thức ở mục Đã tạo để xem lại.
@@ -524,6 +524,39 @@ Từ khoá: duyệt phiếu đề xuất công thức, tạo mã và công thứ
 
 **Lưu ý**
 - Giá vốn từng size và % giá bán hiện khi đã chọn mã thành phẩm có giá bán.
+
+## Máy gợi ý cấp cho thành phần
+Từ khoá: gợi ý cấp, xếp cấp, cấp 1, cấp 2, ruột bánh, khuôn bánh, thành phẩm, Vào đâu, dòng vàng, máy chọn sẵn, chưa chắc cấp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán giá thành, bếp trưởng, giám đốc | Phiếu đề xuất công thức đang Chờ Kế toán | Chip Vào đâu |
+
+Bếp không cần biết cấp. Mở phiếu Chờ Kế toán là máy đã chọn sẵn Vào đâu cho từng thành phần.
+
+**Máy dựa vào đâu**
+| Máy ghi dưới chip | Nghĩa |
+|---|---|
+| ✓ Máy chọn sẵn. Mã này nằm ở ... trong N/M công thức đang dùng | Chắc: ít nhất 2 công thức, 80% cùng cấp |
+| ⚠️ Máy đoán, chưa chắc ... mã tên gần giống ... | Thành phần mới, lấy theo mã có tên gần giống |
+| ⚠️ Máy đoán, chưa chắc ... Đoán theo tên | Chưa có công thức cũ, đoán theo chữ như mousse, glaze, confit |
+| ⚠️ Máy chưa đoán được, chọn tay | Không có gì để dựa |
+
+**Các bước**
+1. Đọc dòng tóm tắt đầu mục Thành phần: máy đã xếp sẵn bao nhiêu, còn bao nhiêu dòng vàng.
+2. Dòng nền vàng: bấm đúng chip, kể cả chip đang sáng nếu máy đoán đúng.
+3. Dòng không vàng: liếc qua, sai thì bấm chip khác.
+4. Bấm [[Tạo mã và công thức]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Còn N thành phần chưa chắc cấp | Bấm chip ở các dòng vàng |
+| ...: máy đoán vào ... nhưng chưa chắc, bấm chọn lại ở ô Vào đâu | Bấm một chip ở dòng đó |
+
+**Lưu ý**
+- Máy không đổi cấp người đã chọn.
+- Máy chỉ chọn trên màn, bấm Lưu nháp hoặc Tạo mã mới lưu vào phiếu.
 
 ## Nhập phiếu đề xuất công thức từ Excel
 Từ khoá: nhập công thức từ Excel, tệp mẫu công thức, tính thử công thức, import công thức, đề xuất công thức Excel
