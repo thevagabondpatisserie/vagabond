@@ -13,7 +13,8 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 
 ## v899
-- Vagabond Atelier: tìm nhà cung cấp sỉ trên mạng và email xin báo giá
+- Vagabond Atelier: tìm nhà cung cấp sỉ trên mạng
+- Vagabond Atelier: email xin báo giá nhà cung cấp
 
 ## v898
 - Vagabond Atelier: nói thay gõ, chọn loại app, tìm mặt hàng

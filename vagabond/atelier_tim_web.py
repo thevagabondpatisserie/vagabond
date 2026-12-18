@@ -360,4 +360,4 @@ def kiem_email(toi, tieu_de, noi_dung):
 def html_email(noi_dung):
 	"""Chữ thường -> HTML giữ xuống dòng, đã thoát ký tự. THUẦN."""
 	t = str(noi_dung or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-	return "<div style=\"font-family:Arial,sans-serif;font-size:14px;line-height:1.5\">" + t.replace("\n", "<br>") + "</div>"
+	return "<div style=\"font-size:14px;line-height:1.5\">" + t.replace("\n", "<br>") + "</div>"

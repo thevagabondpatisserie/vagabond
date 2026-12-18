@@ -714,35 +714,45 @@ Không cần gõ đúng mẫu: nói hoặc gõ tự nhiên, máy hỏi gì thì 
 | Máy này chưa cho app nghe giọng nói trực tiếp | Bấm vào ô chữ, dùng nút micro trên bàn phím iPhone |
 | Không có mặt hàng mua vào nào khớp | Mặt hàng chưa có trong danh mục, hoặc chưa bật cho mua: báo người quản lý danh mục mặt hàng khai trên Desk |
 
-## Vagabond Atelier: tìm nhà cung cấp sỉ trên mạng và email xin báo giá
-Từ khoá: vagabond atelier, tìm nhà cung cấp, nhà nhập khẩu, nhà phân phối, bán sỉ, tìm trên mạng, xin báo giá, email báo giá, nguồn hàng
+## Vagabond Atelier: tìm nhà cung cấp sỉ trên mạng
+Từ khoá: vagabond atelier, tìm nhà cung cấp, nhà nhập khẩu, nhà phân phối, bán sỉ, tìm trên mạng, nguồn hàng
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Thu mua | Thu mua, nhóm Vagabond Atelier, mở một app | [[Tìm trên mạng]], [[Nhận làm nhà cung cấp]], [[Bỏ qua]], [[Soạn email xin báo giá]], [[Gửi]] |
+| Thu mua | Thu mua, nhóm Vagabond Atelier, mở một app | [[Tìm trên mạng]], [[Nhận làm nhà cung cấp]], [[Bỏ qua]] |
 
-Máy tìm nhà nhập khẩu, nhà phân phối sỉ, hãng sản xuất đang bán mặt hàng của app, mặc định ở TP Hồ Chí Minh, không lấy cửa hàng bán lẻ và sàn thương mại điện tử. Máy chỉ gửi ra ngoài tên mặt hàng và khu vực. Mỗi dòng ghi trang nguồn để bạn bấm vào kiểm.
+Máy tìm nhà nhập khẩu, nhà phân phối sỉ, hãng sản xuất đang bán mặt hàng của app (mặc định TP Hồ Chí Minh, không lấy bán lẻ, sàn). Chỉ tên mặt hàng và khu vực đi ra ngoài.
 
 **Các bước**
-1. Mở app, kéo xuống thẻ Nhà cung cấp sỉ trên mạng, bấm [[Tìm trên mạng]]. Chờ 1 tới 2 phút, rời màn cũng được.
-2. Đọc từng dòng, bấm Nguồn để mở trang gốc kiểm lại. Không hợp thì bấm [[Bỏ qua]].
-3. Hợp thì bấm [[Nhận làm nhà cung cấp]]: màn Tạo nhà cung cấp mở sẵn tên, email, điện thoại, địa chỉ; chọn nhóm, xem lại rồi bấm Lưu. Đã có nhà cung cấp cùng tên thì nút là [[Nối với nhà cung cấp sẵn có]].
-4. Dòng có giá công khai: chọn đơn vị trong hệ thống đúng với đơn vị ghi trên trang. Máy lập Báo giá nhà cung cấp NHÁP (giá tham khảo, ghi nguồn), app so giá sẽ có thêm dòng này.
-5. Bấm [[Soạn email xin báo giá]]. Máy soạn sẵn thư hỏi đơn giá trước VAT, số lượng tối thiểu, phí giao, hoá đơn, hạn báo giá. Đọc lại, sửa, rồi bấm [[Gửi]]. Bản sao về email của bạn, thư lưu ở hồ sơ nhà cung cấp.
-6. Muốn đổi cách tìm: gõ ở ô Mô tả điều muốn sửa, ví dụ "chỉ tìm nhà nhập khẩu", "tìm cả cửa hàng bán lẻ", "tìm ở Hà Nội", "tìm toàn quốc", bấm Sửa bằng lời rồi Lưu. Máy tự tìm lại.
-
-**Lưu ý**
-- Giá trên mạng chưa phải báo giá: chưa rõ đã gồm VAT, phí giao. Đặt hàng theo báo giá chính thức nhà cung cấp gửi lại.
-- Máy không tự gửi email nào. Gửi lại cho cùng một bên trong 24 giờ máy hỏi lại trước khi gửi.
-- Mỗi người tìm tối đa 10 lần một ngày, gửi tối đa 20 email một ngày từ Atelier.
+1. Mở app, ở thẻ Nhà cung cấp sỉ trên mạng bấm [[Tìm trên mạng]]. Chờ 1 tới 2 phút, rời màn cũng được.
+2. Bấm Nguồn để mở trang gốc kiểm lại. Không hợp thì bấm [[Bỏ qua]].
+3. Hợp thì bấm [[Nhận làm nhà cung cấp]]: màn Tạo nhà cung cấp mở sẵn tên, email, điện thoại; chọn nhóm rồi Lưu. Trùng tên nhà cung cấp sẵn có thì nút là [[Nối với nhà cung cấp sẵn có]].
+4. Dòng có giá: chọn đơn vị đúng với đơn vị trên trang. Máy lập Báo giá nhà cung cấp nháp (giá tham khảo có nguồn).
+5. Đổi cách tìm: gõ ở ô Mô tả điều muốn sửa, ví dụ "chỉ tìm nhà nhập khẩu", "tìm cả cửa hàng bán lẻ", "tìm ở Hà Nội", rồi Lưu. Máy tự tìm lại.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Chưa có khoá AI trong Cài đặt | Báo quản trị hệ thống điền khoá Trợ lý trong Cài đặt |
-| Tài khoản AI hết số dư | Quản trị nạp tiền ở console Anthropic, mục Billing, rồi bấm Tìm lại |
-| Chưa thấy bên bán sỉ nào đúng tiêu chí | Sửa bằng lời bỏ bớt điều kiện, ví dụ: tìm toàn quốc |
-| Nhận dòng này làm nhà cung cấp trước rồi mới soạn email | Bấm Nhận làm nhà cung cấp trước |
+| Chưa có khoá AI trong Cài đặt | Báo quản trị điền khoá Trợ lý |
+| Tài khoản AI hết số dư | Quản trị nạp tiền ở console Anthropic, mục Billing |
+| Chưa thấy bên bán sỉ nào | Sửa bằng lời bỏ bớt điều kiện, ví dụ: tìm toàn quốc |
+
+## Vagabond Atelier: email xin báo giá nhà cung cấp
+Từ khoá: vagabond atelier, xin báo giá, email báo giá, gửi email nhà cung cấp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Thu mua, nhóm Vagabond Atelier, mở một app, dòng Đã nhận | [[Soạn email xin báo giá]], [[Gửi]] |
+
+**Các bước**
+1. Ở dòng đã nhận, bấm [[Soạn email xin báo giá]]. Máy soạn thư hỏi đơn giá trước VAT, số lượng tối thiểu, phí giao, hoá đơn, hạn báo giá.
+2. Đọc lại, sửa (gõ hoặc bấm micro), rồi bấm [[Gửi]] và xác nhận.
+3. Bản sao về email của bạn, thư lưu ở hồ sơ nhà cung cấp.
+
+**Lưu ý**
+- Máy không tự gửi email nào. Gửi lại cùng một bên trong 24 giờ thì máy hỏi trước.
+- Giá trên mạng chưa phải báo giá: đặt hàng theo báo giá chính thức nhà cung cấp gửi lại.
+- Mỗi người tìm tối đa 10 lần, gửi tối đa 20 email một ngày từ Atelier.
 
 ## Vagabond Atelier: mở lại, sửa, ghim và tắt app
 Từ khoá: vagabond atelier, ghim app, bỏ ghim, tắt app, sửa app, app cá nhân
