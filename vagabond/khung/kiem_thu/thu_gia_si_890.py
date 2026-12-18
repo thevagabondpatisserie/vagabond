@@ -254,14 +254,15 @@ def _gui_bang_gia():
 	zalo = types.ModuleType("vagabond.zalo")
 	zalo.gui_tin = lambda c, so, mau, ts, dau_vet=None: gui.append((so, mau, ts)) or (True, "")
 
-	def chay(lan=0, mau="MAU1", bang="Sỉ chung", kiem=False):
+	def chay(lan=0, mau="MAU1", bang="Sỉ chung", kiem=False, che_do="Bật", so_thu=""):
 		gui.clear()
 		with mock.patch.dict(sys.modules, {"vagabond.zalo": zalo}), mock.patch.object(vagabond, "zalo", zalo, create=True), \
 				mock.patch.object(gs, "bang_cong_khai", lambda: bang), \
 				mock.patch.object(gs, "_so_lan_gui", lambda s, n: lan), \
 				mock.patch.object(gs, "_hom_nay", lambda: HOM), \
 				mock.patch.object(gs, "link_xem", lambda ma: "https://khach.example/bang-gia-si?k=" + ma), \
-				mock.patch("vagabond.lib.cfg", lambda: {"zns_template_bang_gia_si": mau}), \
+				mock.patch("vagabond.lib.cfg", lambda: {"zns_template_bang_gia_si": mau, "bang_gia_si_tu_gui": che_do,
+					"bang_gia_si_so_thu": so_thu}), \
 				mock.patch("vagabond.lib.sdt84", lambda s: "84" + s[1:]), \
 				mock.patch.object(_fr, "flags", _fr._dict(vagabond_kiem_that=kiem)), \
 				mock.patch.object(_fr.db, "set_value", lambda dt, n, k, v, **kw: ghi.__setitem__(n, v)):
@@ -284,6 +285,14 @@ def _gui_bang_gia():
 	ok, cau = chay(kiem=True)
 	dung("ca bench không gửi Zalo thật", not ok and not gui)
 	la("còn gửi được", [gs.con_gui_duoc(n) for n in (0, 2, 3, 9)], [True, True, False, False])
+	# v899 (anh Việt 18/12): chưa bật tự gửi thì không gửi, Sales gửi tay như cũ.
+	for cd in (None, "", "Tắt", "bat"):
+		ok, cau = chay(che_do=cd)
+		dung("chế độ %r không gửi" % (cd,), not ok and not gui and "chưa bật tự gửi" in ghi["DK-1"])
+	ok, cau = chay(che_do="Chỉ gửi số thử", so_thu="0911 111 111, 0900000002")
+	dung("số thử: số lạ không gửi", not ok and not gui)
+	ok, cau = chay(che_do="Chỉ gửi số thử", so_thu="0911111111,+84 900 000 001")
+	la("số thử: đúng số thì gửi (so 9 số cuối, có +84)", (ok, len(gui)), (True, 1))
 
 
 @ca("v890 trang bảng giá: mọi chữ khách thấy đi qua sổ nhãn chu-mac-dinh.json, Marketing sửa được (Codex PR 851)")

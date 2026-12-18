@@ -12,8 +12,25 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v898
+## v903
 - Vagabond Atelier: nói thay gõ, chọn loại app, tìm mặt hàng
+
+## v902
+- Xác nhận, huỷ đặt bàn khách gửi từ web
+
+## v901
+- Gói quyền tự xếp khi mời nhân viên theo bộ phận
+
+## v900
+- Giá khách sỉ: bảng giá của quán và giá hợp đồng
+- Nhận bảng giá sỉ tự động qua Zalo
+
+## v899
+- Nhập câu hỏi Pâtisserie University
+
+## v898
+- Máy gợi ý cấp cho thành phần
+- Kế toán lên mã và ghi sổ phiếu đề xuất
 
 ## v897
 - Pâtisserie University: học 3 câu mỗi ca
