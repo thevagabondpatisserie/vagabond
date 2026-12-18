@@ -392,13 +392,11 @@ def _tim_tren_mang():
 			at.tim_nguon(app)
 		luc3 = xep[-1]["luc"]
 		so3 = len(xep)
-	frappe.db.commit()
 
 	def ai_doi(ten, ch):
-		# Thu mua lưu tiêu chí mới (một yêu cầu riêng, đã commit) đúng lúc AI đang chạy, khi đã hết lượt tìm.
+		# Thu mua lưu tiêu chí mới (một yêu cầu riêng) đúng lúc AI đang chạy, khi đã hết lượt tìm.
 		with _La(tm), gia_lap, gia_xep, mock.patch.object(at, "_dem_viec_hom_nay", lambda n, v: 99):
 			at.luu(cau_hinh=frappe.as_json(ch3), name=app)
-		frappe.db.commit()
 		return ai_them(ten, ch)
 
 	la("tiêu chí đổi giữa lúc tìm mà chưa xếp lại được: báo lỗi, không ghi kết quả cũ",
