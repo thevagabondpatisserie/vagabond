@@ -84,6 +84,8 @@ def _hanh_vi():
 	la("bấm gợi ý: mở màn Tạo app, xem trước đúng câu mẫu", k.get("bam_goi_y"),
 		{"man": True, "cau": "So giá bơ lạt giữa các nhà cung cấp cho 48 kg"})
 	la("chưa ghi bộ phận: nói rõ nhờ quản trị ghi", k.get("rong_bo_phan"), True)
+	la("bộ phận có app nhưng ngoài khoảng ngày: chỉ cách bỏ lọc, không nói chưa ai chia sẻ; bỏ lọc thấy lại app", k.get("bo_phan_loc"),
+		{"loc": True, "chua_ai": False, "het_loc": 1})
 	la("lỗi tải: câu chữ và nút Thử lại", k.get("loi_tai"), {"chu": True, "nut": True})
 	la("mở app người khác chia sẻ: không Sửa, Tắt, Chia sẻ; có dòng App của ai chia sẻ; vẫn ghim; ô ghim ghi app bộ phận", k.get("xem_chung"),
 		{"sua": False, "tat": False, "chia": False, "chu": True, "ghim": True, "hub": 1})

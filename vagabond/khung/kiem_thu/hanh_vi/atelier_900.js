@@ -74,7 +74,7 @@ function appMoi(tuy) {
       return Promise.resolve({ tat: false, duoc_tao: true, bo_phan: tuy.bo_phan === undefined ? 'Thu mua' : tuy.bo_phan,
         cua_toi: [{ name: 'ATL-00001', ten: 'So giá Bơ giả', loai: 'so_gia', anh: '/f/bo.jpg', chia_se: true, canh_bao_chu: '', cua_toi: true, chu_ten: '', ngay: ngayLui(2) },
           { name: 'ATL-00002', ten: 'Theo dõi giá Kem giả', loai: 'theo_doi_gia', anh: '', chia_se: false, canh_bao_chu: 'Giá giảm 6% so với mốc', cua_toi: true, chu_ten: '', ngay: ngayLui(120) }],
-        bo_phan_ds: tuy.khong_chung ? [] : [{ name: 'ATL-00007', ten: 'So giá Bột giả', loai: 'so_gia', anh: '', chia_se: true, canh_bao_chu: '', cua_toi: false, chu_ten: 'Người giả B', ngay: ngayLui(1) }],
+        bo_phan_ds: tuy.khong_chung ? [] : [{ name: 'ATL-00007', ten: 'So giá Bột giả', loai: 'so_gia', anh: '', chia_se: true, canh_bao_chu: '', cua_toi: false, chu_ten: 'Người giả B', ngay: ngayLui(tuy.chung_cu ? 60 : 1) }],
         goi_y: [{ phan_he: 'thu_mua', loai: 'so_gia', ten: 'So giá bơ lạt', cau: 'So giá bơ lạt giữa các nhà cung cấp cho 48 kg', mo_ta: 'Bên nào rẻ nhất.' },
           { phan_he: 'thu_mua', loai: 'theo_doi_gia', ten: 'Theo dõi giá whipping cream', cau: 'Theo dõi giá whipping cream, báo tôi khi giá tăng hơn 5%', mo_ta: 'Vượt ngưỡng thì báo.' }] });
     }
@@ -162,9 +162,9 @@ function moApp(tuy, roles) {
   bam(c, '[data-atlngay="7"]');
   kq.ngay_7 = { chip: chipChu(), ds: dsChu() };
   bam(c, '[data-atltt="vuot"]');
-  kq.ngay_rong = c.chay('document.getElementById("atlAppDs").textContent').indexOf('Không có app nào ở trạng thái này') >= 0;
+  kq.ngay_rong = c.chay('document.getElementById("atlAppDs").textContent').indexOf('Không có app nào khớp bộ lọc đang chọn (sửa hay chia sẻ trong 7 ngày qua). Bấm chip Tất cả và Mọi ngày') >= 0;
   bam(c, '[data-atltt="tat"]');
-  kq.ngay_rong2 = c.chay('document.getElementById("atlAppDs").textContent').indexOf('Không có app nào ở trạng thái này') >= 0;
+  kq.ngay_rong2 = c.chay('document.getElementById("atlAppDs").textContent').indexOf('Không có app nào khớp bộ lọc') >= 0;
   bam(c, '[data-atlngay="0"]');
   bam(c, '[data-atltt="vuot"]');
   kq.loc_vuot = dsChu();
@@ -185,6 +185,15 @@ function moApp(tuy, roles) {
   d.chay('vgbGo("ATAPP")'); await nghi(); await nghi();
   bam(d, '[data-atlnguon="bo_phan"]');
   kq.rong_bo_phan = d.chay('document.getElementById("atlAppDs").textContent').indexOf('chưa ghi bộ phận') >= 0;
+  /* 7b. Bộ phận CÓ app chia sẻ nhưng ngoài khoảng ngày: nói bộ lọc loại hết, chỉ bấm Mọi ngày, không nói chưa ai chia sẻ. */
+  const d2 = moApp({ tao: true, chung_cu: true });
+  d2.chay('ATL_APP.ngay = 0; ATL_APP.tt = "tat"; vgbGo("ATAPP")'); await nghi(); await nghi();
+  bam(d2, '[data-atlnguon="bo_phan"]');
+  bam(d2, '[data-atlngay="30"]');
+  const t2 = d2.chay('document.getElementById("atlAppDs").textContent');
+  kq.bo_phan_loc = { loc: t2.indexOf('Bấm chip Mọi ngày để xem hết') >= 0, chua_ai: t2.indexOf('Chưa ai') >= 0 };
+  bam(d2, '[data-atlngay="0"]');
+  kq.bo_phan_loc.het_loc = d2.chay('document.getElementById("atlAppDs").querySelectorAll(".hub").length');
   const e = moApp({ tao: true });
   e.g.__dsLoi = true;
   e.chay('vgbGo("ATAPP")'); await nghi(); await nghi();

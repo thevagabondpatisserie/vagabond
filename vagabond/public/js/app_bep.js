@@ -82715,12 +82715,18 @@ function atlVeDsApp() {
   var ds = atlLocApp(kq, ATL_APP.nguon, ATL_APP.tt, ATL_APP.tim, ATL_APP.ngay ? atlNgayLui(ATL_APP.ngay) : '');
   if (ds.length) { o.innerHTML = ds.map(function (a) { return atlDongApp(a, ATL_APP.nguon); }).join(''); }
   else if (ATL_APP.tim.trim()) o.innerHTML = '<div class="atlmo">Không có app nào khớp chữ "' + h(ATL_APP.tim.trim()) + '".</div>';
-  else if (ATL_APP.nguon === 'bo_phan') {
+  /* Phân biệt nguồn thật sự chưa có app với nguồn có app nhưng bộ lọc loại hết (Codex #865 vòng 2). */
+  else if (ATL_APP.nguon === 'bo_phan' && !(kq.bo_phan_ds || []).length) {
     o.innerHTML = '<div class="atlmo">' + (kq.bo_phan ? 'Chưa ai trong bộ phận ' + h(kq.bo_phan) + ' chia sẻ app. Mở app của bạn, bấm Chia sẻ để cả bộ phận dùng.'
       : 'Tài khoản của bạn chưa ghi bộ phận nên chưa thấy app bộ phận. Nhờ quản trị hệ thống ghi bộ phận trong màn Quản lý người dùng.') + '</div>';
-  } else if (ATL_APP.tt !== 'tat') o.innerHTML = '<div class="atlmo">Không có app nào ở trạng thái này.</div>';
-  else if (ATL_APP.ngay && ATL_APP.nguon !== 'goi_y') o.innerHTML = '<div class="atlmo">Không có app nào sửa hay chia sẻ trong ' + ATL_APP.ngay + ' ngày qua. Bấm chip Mọi ngày để xem hết.</div>';
-  else o.innerHTML = '<div class="atlmo">Bạn chưa có app nào. Bấm + Tạo app, hoặc chọn một câu ở Gợi ý.</div>';
+  } else if (ATL_APP.nguon === 'toi' && !(kq.cua_toi || []).length) o.innerHTML = '<div class="atlmo">Bạn chưa có app nào. Bấm + Tạo app, hoặc chọn một câu ở Gợi ý.</div>';
+  else if (ATL_APP.nguon !== 'goi_y' && (ATL_APP.tt !== 'tat' || ATL_APP.ngay)) {
+    var bo = [];
+    if (ATL_APP.tt !== 'tat') bo.push('Tất cả');
+    if (ATL_APP.ngay) bo.push('Mọi ngày');
+    o.innerHTML = '<div class="atlmo">Không có app nào khớp bộ lọc đang chọn' + (ATL_APP.ngay ? ' (sửa hay chia sẻ trong ' + ATL_APP.ngay + ' ngày qua)' : '') +
+      '. Bấm chip ' + bo.join(' và ') + ' để xem hết.</div>';
+  } else o.innerHTML = '<div class="atlmo">Chưa có gợi ý nào cho phân hệ của bạn.</div>';
   try { if (typeof dSkin === 'function') dSkin(o); } catch (e) { }
 }
 
