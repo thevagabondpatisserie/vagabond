@@ -931,21 +931,40 @@ def _moi_tu_onboard(d):
 		"loi_nhan": " ".join(x for x in ("Đã gửi lời mời tới %s." % email, bao, _cau_goi(doc.nguoi_dung, doc.bo_phan)) if x)}
 
 
+def tu_moi_duoc(ma_ob, email):
+	"""v917: duyệt đề xuất này thì máy tự mời (đề xuất không email, chưa có hồ sơ) hoặc tự cập nhật
+	hồ sơ đã mời bằng số (duyệt lại)."""
+	from vagabond import ho_so_nhan_su as hs_m
+	co = frappe.db.get_value(hs_m.DT, {"onboard": ma_ob}, "nguoi_dung")
+	if co is not None:
+		return la_email_ao(co)
+	return not str(email or "").strip()
+
+
 def tu_moi_sau_duyet(ma_ob):
 	"""v917 (anh Việt 19/12/2026, kế toán bớt bấm): Kế toán hoặc giám đốc duyệt đề xuất onboard xong
 	thì máy mời người mới luôn, chức vụ Nhân viên. Mời hỏng (số trùng, email sai...) KHÔNG làm hỏng
 	việc duyệt: lùi điểm lưu, trả câu để ghi nhật ký đề xuất, đề xuất còn ở mục "Onboard đã duyệt,
 	chờ mời" của màn Mời nhân viên để mời tay. Gọi từ onboard.duyet sau khi đã lưu phiếu."""
+	from vagabond import ho_so_nhan_su as hs_m
+	from vagabond import onboard as ob_m
 	moc = "vgb_tu_moi_" + frappe.generate_hash(length=10)
 	frappe.db.savepoint(moc)
 	so_tb = len(frappe.local.message_log or [])
+	co = frappe.db.get_value(hs_m.DT, {"onboard": ma_ob}, "name")
 	try:
+		if co:
+			# Duyệt lại: cập nhật hồ sơ đã mời bằng số theo phiếu (sửa số thì đổi tài khoản).
+			hs_m.tao_tu_onboard(ob_m._doc_khoa(ma_ob))
+			return "Đã cập nhật hồ sơ nhân sự đã mời theo đề xuất."
 		kq = _moi_tu_onboard({"onboard": ma_ob, "chuc_vu": "nhan_vien"})
 		return kq.get("loi_nhan") or "Đã mời người mới."
 	except frappe.ValidationError as e:
 		frappe.db.rollback(save_point=moc)
 		if frappe.local.message_log:
 			del frappe.local.message_log[so_tb:]
+		if co:
+			return "Chưa tự cập nhật được hồ sơ đã mời: %s" % frappe.utils.strip_html(str(e)).strip()
 		return "Chưa tự mời được: %s Mời tay ở màn Mời nhân viên." % frappe.utils.strip_html(str(e)).strip()
 
 

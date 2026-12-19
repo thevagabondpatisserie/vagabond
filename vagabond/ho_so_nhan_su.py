@@ -1557,15 +1557,29 @@ def tao_tu_onboard(ob):
 	if ma:
 		doc = _doc_khoa(ma)
 		if doc.trang_thai != DA_DUYET:
+			# v917 Codex #882: hồ sơ mời bằng số mà phiếu sửa số thì chuyển tài khoản (như đổi email),
+			# không chỉ ghi số mới lên hồ sơ: đăng nhập mã Zalo tin số trong User, nên ghi số mới mà
+			# giữ tài khoản cũ thì số mới không vào được còn số cũ vẫn mở hồ sơ.
+			from vagabond.moi_nhan_vien import la_email_ao
+			so_moi = doi_so_onboard(doc.nguoi_dung, doc.tai_khoan_moi, doc.sdt, ob.sdt) if not email else ""
+			doi_so = bool(so_moi) and doi_email_duoc(doc.trang_thai)
+			if la_email_ao(doc.nguoi_dung):
+				# Số của tài khoản theo số chỉ đổi qua _doi_so (đi cùng tài khoản), không ghi thẳng.
+				co_ban["sdt"] = doc.sdt
 			doc.update(co_ban)
 			doc.ten_khong_dau = slug(doc.ho_ten)
 			_ghi_nk(doc, "Cập nhật theo onboard duyệt lại")
 			doi = bool(email) and email != (doc.email or "") and doi_email_duoc(doc.trang_thai)
 			if doi:
 				_doi_email(doc, email, co_ban)
+			elif doi_so:
+				_doi_so(doc, so_moi, co_ban)
 			_luu(doc)
 			if doi:
 				_gui_thu_moi(doc, bool(doc.tai_khoan_moi))
+			elif doi_so:
+				from vagabond.moi_nhan_vien import _gui_zalo_moi
+				_gui_zalo_moi(doc)
 		return doc.name
 	theo_so = not email
 	if theo_so:
@@ -1607,6 +1621,18 @@ def _doi_email(doc, email, co_ban):
 	tài khoản cũ (có thể không phải người mới), bỏ lời đồng ý cũ, gửi email mời tới địa chỉ
 	mới. Tài khoản cũ do chính luồng này tạo và chưa có chức vụ thì tắt đi."""
 	cu, cu_moi = doc.nguoi_dung, int(doc.tai_khoan_moi or 0)
+	_xoa_da_dien(doc)
+	nguoi, moi = _tai_khoan(email, co_ban)
+	doc.email = email
+	doc.nguoi_dung = nguoi
+	doc.tai_khoan_moi = 1 if moi else 0
+	doc.email_moi = ""
+	_ghi_nk(doc, "Đổi email người mới, gửi lại email mời", email)
+	_chuyen_tai_khoan(doc, cu, cu_moi, nguoi, co_ban)
+
+
+def _xoa_da_dien(doc):
+	"""Xoá mọi thông tin và tệp đã điền bằng tài khoản cũ (có thể không phải người mới), bỏ lời đồng ý."""
 	for muc in _j(doc.get("tep"), {}).values():
 		_xoa_file(muc)
 	for p in O_PHAN.values():
@@ -1615,12 +1641,42 @@ def _doi_email(doc, email, co_ban):
 	doc.tep = "{}"
 	doc.dong_y_luc = None
 	doc.dong_y_phien_ban = ""
-	nguoi, moi = _tai_khoan(email, co_ban)
-	doc.email = email
+
+
+def doi_so_onboard(nguoi_dung, tai_khoan_moi, sdt_ho_so, sdt_phieu):
+	"""THUẦN (v917, Codex #882): số mới (dạng 10 số) khi hồ sơ là lời mời bằng số (tài khoản theo
+	số do lời mời tạo) và phiếu onboard đã sửa sang số khác; rỗng là không đổi."""
+	from vagabond.moi_nhan_vien import la_email_ao, so_10
+	if not (la_email_ao(nguoi_dung) and int(tai_khoan_moi or 0)):
+		return ""
+	moi = so_10(sdt_phieu)
+	return moi if moi and moi != so_10(sdt_ho_so) else ""
+
+
+def _doi_so(doc, sdt, co_ban):
+	"""v917 Codex #882: số người mới bị nhập sai rồi sửa ở onboard và duyệt lại, hồ sơ chưa gửi lần
+	nào. Chuyển sang tài khoản của số đúng như _doi_email: xoá phần đã điền, tài khoản số cũ tắt và
+	gỡ số để số cũ không còn đăng nhập được."""
+	from vagabond import moi_nhan_vien as mnv
+	mnv._giu_khoa("vgb_moi_nv:so:" + sdt, "Đang gửi lời mời cho số này. Đợi một chút rồi duyệt lại.")
+	chan = mnv._so_da_co(sdt)
+	if chan:
+		frappe.throw(chan)
+	cu, cu_moi = doc.nguoi_dung, int(doc.tai_khoan_moi or 0)
+	_xoa_da_dien(doc)
+	nguoi = mnv._tai_khoan_so(sdt, co_ban.get("ho_ten") or doc.ho_ten)
+	doc.sdt = sdt
 	doc.nguoi_dung = nguoi
-	doc.tai_khoan_moi = 1 if moi else 0
-	doc.email_moi = ""
-	_ghi_nk(doc, "Đổi email người mới, gửi lại email mời", email)
+	doc.tai_khoan_moi = 1
+	doc.zalo_moi = ""
+	_ghi_nk(doc, "Đổi số điện thoại người mới, gửi lại lời mời Zalo", sdt)
+	_chuyen_tai_khoan(doc, cu, cu_moi, nguoi, co_ban)
+	if cu and cu != nguoi and mnv.la_email_ao(cu):
+		frappe.db.set_value("User", cu, "mobile_no", None)
+
+
+def _chuyen_tai_khoan(doc, cu, cu_moi, nguoi, co_ban):
+	"""Gói quyền, quyền chức vụ đi theo tài khoản đúng; tài khoản cũ do luồng này tạo thì tắt."""
 	# v900: gói máy tự xếp cho email sai được gỡ (để bước dưới còn tắt được tài khoản đó), email
 	# đúng được xếp gói theo bộ phận như lúc mời.
 	from vagabond.nguoi_dung import thu_goi_tu_dong
@@ -1638,9 +1694,14 @@ def _doi_email(doc, email, co_ban):
 		_ghi_nk(doc, "Tắt tài khoản tạo theo email cũ", cu)
 
 
-def chan_doi_email(onboard, email_moi):
-	"""Gọi từ onboard.luu: hồ sơ đã gửi duyệt thì không cho đổi email (câu lỗi), còn lại rỗng."""
-	r = frappe.db.get_value(DT, {"onboard": onboard}, ["email", "trang_thai"], as_dict=True)
+def chan_doi_email(onboard, email_moi, sdt_moi=None):
+	"""Gọi từ onboard.luu: hồ sơ đã gửi duyệt thì không cho đổi email, hay đổi số của hồ sơ mời bằng
+	số (v917, Codex #882) (câu lỗi), còn lại rỗng."""
+	r = frappe.db.get_value(DT, {"onboard": onboard}, ["email", "trang_thai", "nguoi_dung", "tai_khoan_moi", "sdt"], as_dict=True)
+	if r and sdt_moi is not None and not doi_email_duoc(r.trang_thai) and \
+			doi_so_onboard(r.nguoi_dung, r.tai_khoan_moi, r.sdt, sdt_moi):
+		return ("Hồ sơ nhân sự của người mới đã gửi duyệt bằng số %s nên không đổi số ở phiếu onboard được. "
+			"Cần đổi thì báo Kế toán." % (r.sdt or ""))
 	if not r or not email_moi or str(email_moi).strip().lower() == (r.email or "") or doi_email_duoc(r.trang_thai):
 		return ""
 	return ("Hồ sơ nhân sự của người mới đã gửi duyệt bằng email %s nên không đổi email ở phiếu onboard được. "

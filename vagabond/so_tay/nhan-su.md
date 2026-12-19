@@ -386,8 +386,8 @@ Từ khoá: mời từ onboard, onboard đã duyệt chờ mời, mời người
 | Kế toán, giám đốc, Phòng Nhân sự | Mời nhân viên, mục Onboard đã duyệt, chờ mời | [[Mời]] [[Gửi lời mời]] |
 
 **Các bước**
-1. Kế toán hoặc giám đốc duyệt [[Đề xuất onboard]] xong là máy mời luôn (từ v917): tin Zalo tới số trên đề xuất, chức vụ Nhân viên. Mời chưa được (số trùng...) thì người đó hiện ở mục Onboard đã duyệt, chờ mời.
-2. Mời tay: bấm [[Mời]]. Tên, email, ngày vào, chi nhánh, bộ phận, loại nhân viên, lương, thử việc lấy từ đề xuất, không nhập lại.
+1. Đề xuất không có email: Kế toán hoặc giám đốc duyệt [[Đề xuất onboard]] xong là máy mời luôn (từ v917): tin Zalo tới số trên đề xuất, chức vụ Nhân viên. Mời chưa được (số trùng...) thì người đó hiện ở mục Onboard đã duyệt, chờ mời. Sửa số trên đề xuất rồi duyệt lại khi người mới chưa gửi hồ sơ thì máy đổi sang tài khoản của số đúng.
+2. Đề xuất có email, hoặc mời chưa được: bấm [[Mời]]. Tên, email, ngày vào, chi nhánh, bộ phận, loại nhân viên, lương, thử việc lấy từ đề xuất, không nhập lại.
 3. Chọn Chức vụ, bấm [[Gửi lời mời]]. Phòng Nhân sự duyệt onboard sau thì không gửi thư mời lần hai.
 
 **Chức vụ khi gửi lời mời**

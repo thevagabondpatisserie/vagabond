@@ -952,7 +952,7 @@ def luu(ung_vien=None, du_lieu=None, ban_luu=None, de_xuat=0):
 	if doc:
 		# v701 Codex #635: hồ sơ nhân sự đã gửi duyệt bằng email cũ thì không nhận đổi email.
 		from vagabond import ho_so_nhan_su
-		loi = ho_so_nhan_su.chan_doi_email(doc.name, gt.get("email"))
+		loi = ho_so_nhan_su.chan_doi_email(doc.name, gt.get("email"), gt.get("sdt"))
 		if loi:
 			frappe.throw(loi)
 	doi = doi_khoa({k: doc.get(k) for k in O_KHOA} if doc else {}, gt) if doc else list(O_KHOA)
@@ -1016,13 +1016,15 @@ def duyet(ma=None, ban_luu=None):
 	doc.luc_duyet = _bay_gio()
 	_ghi_nk(doc, "Duyệt đề xuất")
 	_luu(doc)
-	# v917 (anh Việt 19/12/2026): duyệt xong máy mời người mới luôn (tin Zalo tới số trên phiếu), kế
-	# toán không phải mở màn Mời nhân viên bấm Mời. Hồ sơ đã có (duyệt lại) thì không mời lần hai.
-	from vagabond import ho_so_nhan_su, moi_nhan_vien
-	if moi in moi_nhan_vien.OB_MOI_DUOC and not frappe.db.exists(ho_so_nhan_su.DT, {"onboard": doc.name}):
+	# v917 (anh Việt 19/12/2026): đề xuất không email (mời bằng số) duyệt xong thì máy mời người mới
+	# luôn (tin Zalo tới số trên phiếu), kế toán không phải mở màn Mời nhân viên bấm Mời. Duyệt lại
+	# thì cập nhật hồ sơ đã mời bằng số (Codex #882: sửa số đổi luôn tài khoản), không mời lần hai.
+	# Đề xuất có email giữ cách v750: Kế toán mời ở màn Mời nhân viên, chọn chức vụ.
+	from vagabond import moi_nhan_vien
+	if moi in moi_nhan_vien.OB_MOI_DUOC and moi_nhan_vien.tu_moi_duoc(doc.name, doc.email):
 		cau = moi_nhan_vien.tu_moi_sau_duyet(doc.name)
 		doc = _doc_khoa(doc.name)
-		if cau.startswith("Chưa tự mời"):
+		if cau.startswith("Chưa tự"):
 			_ghi_nk(doc, "Chưa tự mời được người mới", cau)
 			_luu(doc)
 		ra = _cho_man(doc)

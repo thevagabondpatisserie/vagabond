@@ -132,3 +132,13 @@ def _con_thieu():
 	la("cộng đủ", len(du), len(goc) + 3)
 	du = hs.con_thieu_du({}, md, True, {})
 	dung("đã đồng ý thì Công việc đứng đầu", du[0].startswith("Công việc ở tiệm: "))
+
+
+@ca("v917 Codex #882: phiếu onboard sửa số của lời mời bằng số thì đổi tài khoản; số giống, số sai, tài khoản email thì không")
+def _doi_so_onboard():
+	tk = m.email_ao("0900000412")
+	la("sửa số", hs.doi_so_onboard(tk, 1, "0900000412", "+84 900 000 413"), "0900000413")
+	la("cùng số khác dạng", hs.doi_so_onboard(tk, 1, "0900000412", "84900000412"), "")
+	la("số mới sai dạng", hs.doi_so_onboard(tk, 1, "0900000412", "0900"), "")
+	la("tài khoản email", hs.doi_so_onboard("a@vi-du.vn", 1, "0900000412", "0900000413"), "")
+	la("tài khoản có sẵn", hs.doi_so_onboard(tk, 0, "0900000412", "0900000413"), "")

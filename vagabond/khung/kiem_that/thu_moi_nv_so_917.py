@@ -76,8 +76,10 @@ def _moi_so():
 		"bo_phan"], as_dict=True)
 	la("hồ sơ", (h.nguon, h.nguoi_dung, int(h.tai_khoan_moi), int(h.nv_tu_dien), h.trang_thai, h.sdt, h.zalo_moi, h.bo_phan),
 		(mnv.NGUON_MOI, tk, 1, 1, hs.CHUA_GUI, sdt, "chua", None))
-	u = frappe.db.get_value("User", tk, ["enabled", "mobile_no", "user_type"], as_dict=True)
-	la("tài khoản bật, có số, System User", (int(u.enabled), u.mobile_no, u.user_type), (1, sdt, "System User"))
+	# Loại tài khoản do Frappe tự đặt theo vai (chưa vai thì Website User, như mời bằng email); gói
+	# quyền lúc duyệt thêm vai vào Desk.
+	u = frappe.db.get_value("User", tk, ["enabled", "mobile_no"], as_dict=True)
+	la("tài khoản bật, có số", (int(u.enabled), u.mobile_no), (1, sdt))
 	from vagabond import nguoi_dung as nd
 	la("chưa có gói quyền nào", nd._goi_da_luu(tk), [])
 	# Đăng nhập mã Zalo đọc đúng nguồn thật: số mọi dạng tìm thấy đúng tài khoản này.
@@ -134,3 +136,43 @@ def _huy():
 	la("mời lại dùng đúng tài khoản cũ", frappe.db.get_value(hs.DT, r2["k"], "nguoi_dung"), tk)
 	u = frappe.db.get_value("User", tk, ["enabled", "mobile_no"], as_dict=True)
 	la("bật lại, có số", (int(u.enabled), u.mobile_no), (1, sdt))
+
+
+@ca("v917 Codex #882 trên ERPNext thật: đề xuất onboard không email mời bằng số; sửa số rồi duyệt lại thì hồ sơ sang tài khoản số đúng, "
+	"số cũ không còn đăng nhập; hồ sơ đã gửi duyệt thì không sửa số được")
+def _onboard_doi_so():
+	from vagabond import onboard as ob
+	from vagabond.khung.kiem_that.thu_onboard_699 import _bo_phan as bp_ca, _du, _ung_vien
+	ob.cai_dat_luu(json.dumps({"email_phong_nhan_su": "nhansu-thu@example.com", "dong_gui_ke_toan": 0}))
+	bp = bp_ca()
+	so_a, so_b = _so_trong(), None
+	while not so_b or so_b == so_a:
+		so_b = _so_trong()
+	uv = _ung_vien(bp)
+	r = ob.luu(uv, _du(bp, email="", sdt="0" + so_a), 0, 1)
+	r = ob.duyet(r["ma"], r["ban_luu"])
+	ma_ob = r["ma"]
+	ma = frappe.db.get_value(hs.DT, {"onboard": ma_ob}, "name")
+	dung("duyệt đề xuất không email tự mời bằng số: %s" % r.get("moi_nhan_vien"), bool(ma))
+	tk_a, tk_b = mnv.email_ao("0" + so_a), mnv.email_ao("0" + so_b)
+	nen._DA_TAO.append((hs.DT, ma))
+	nen._DA_TAO.append(("User", tk_a))
+	la("hồ sơ theo số A", frappe.db.get_value(hs.DT, ma, ["nguoi_dung", "sdt"]), (tk_a, "0" + so_a))
+	r = ob.luu(uv, _du(bp, email="", sdt="0" + so_b), frappe.db.get_value(ob.DT, ma_ob, "ban_luu"), 1)
+	r = ob.duyet(ma_ob, r["ban_luu"])
+	nen._DA_TAO.append(("User", tk_b))
+	la("vẫn một hồ sơ", frappe.db.count(hs.DT, {"onboard": ma_ob}), 1)
+	la("hồ sơ sang số B", frappe.db.get_value(hs.DT, ma, ["nguoi_dung", "sdt"]), (tk_b, "0" + so_b))
+	cap = nv._cap_so_tai_khoan()
+	la("số B đăng nhập đúng tài khoản B", nv.tai_khoan_theo_so(so_b, cap), {tk_b})
+	la("số A không còn đăng nhập", nv.tai_khoan_theo_so(so_a, cap), set())
+	la("tài khoản A tắt", int(frappe.db.get_value("User", tk_a, "enabled")), 0)
+	frappe.db.set_value(hs.DT, ma, "trang_thai", hs.CHO_DUYET, update_modified=False)
+	_bi_chan("hồ sơ đã gửi duyệt: sửa số ở phiếu", lambda: ob.luu(uv, _du(bp, email="", sdt="0" + so_a),
+		frappe.db.get_value(ob.DT, ma_ob, "ban_luu"), 1))
+	la("số giữ nguyên", frappe.db.get_value(hs.DT, ma, "sdt"), "0" + so_b)
+
+
+# Cài đặt nhân sự RIÊNG của ca (#793 P0, loại 15): ca onboard ghi Cài đặt nhân sự.
+from vagabond import onboard as _ob  # noqa: E402
+nen.cai_dat_rieng_cho_tep(__name__, _ob.DT_CD)
