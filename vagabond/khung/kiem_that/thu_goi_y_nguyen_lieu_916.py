@@ -37,7 +37,14 @@ def _ma(ma, ten, nhom):
 	it.stock_uom = "Gram"
 	it.is_stock_item = 1
 	it.flags.ignore_permissions = True
-	it.insert(ignore_permissions=True)
+	from vagabond import ccdc_dung_ngay as cd
+	if nhom in cd.NHOM_CCDC:
+		# Mã mới nhóm công cụ tự tick "Đi 242"; công ty bench không có TK 242 nên hook dừng.
+		# Ca này chỉ cần mã nằm trong nhóm công cụ, không ghi sổ: bỏ phần gán tài khoản.
+		with um.patch.object(cd, "tk_theo_cong_ty", lambda nem=False: {}):
+			it.insert(ignore_permissions=True)
+	else:
+		it.insert(ignore_permissions=True)
 	nen._DA_TAO.append(("Item", it.name))
 	return it.name
 
