@@ -146,6 +146,8 @@ def _hanh_vi():
 	la("bấm chip khoá không gọi máy chủ", k.get("khoa_khong_goi"), True)
 	la("bỏ chip Nhà cung cấp giữ chữ đang gõ", k.get("bo_ncc"), {"cc": ["mat_hang", "web"], "ten": "Tên tôi gõ", "dan": "Lời dặn tôi gõ", "o": "Lời dặn tôi gõ"})
 	la("chọn lịch tháng", [k.get("lich"), k.get("lich_on")], ["thang", True])
+	la("bấm lịch lúc mạng chậm rồi gõ thêm: chữ vừa gõ còn nguyên, lịch đổi", k.get("go_cho"),
+		{"dan": "Lời dặn gõ thêm lúc chờ", "ten": "Tên tôi gõ", "lich": True})
 	l = k.get("luu") or {}
 	la("lưu và chạy thử: bấm hai lần một lần lưu, chạy đúng app, mở màn app đang chạy, nút khoá, hẹn hỏi lại",
 		[l.get("luu"), l.get("chay"), l.get("mo"), l.get("dang"), l.get("khoa"), (l.get("hen") or 0) >= 1], [1, ["ATL-AI1"], 1, True, True, True])

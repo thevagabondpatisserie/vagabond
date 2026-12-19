@@ -63,6 +63,7 @@ function appMoi(tuy) {
     if (m === 'vagabond.atelier.xem_truoc') return Promise.resolve({ app_ai: { cau: a.cau } });
     if (m === 'vagabond.atelier_ai.xem_truoc') {
       const ch = a.cau_hinh ? JSON.parse(a.cau_hinh) : chMoi({ loi_dan: a.cau });
+      if (g.__treoXem) return new Promise(function (ok) { g.__thaXem = function () { ok(goiCh(ch)); }; });
       return Promise.resolve(goiCh(ch));
     }
     if (m === 'vagabond.atelier_ai.luu') {
@@ -130,6 +131,14 @@ process.on('unhandledRejection', function (e) { NO_NEN.push(String(e && e.messag
   bam(a, '[data-ailich="thang"]'); await nghi(); await nghi();
   kq.lich = JSON.parse(goiTen(a, 'atelier_ai.xem_truoc').slice(-1)[0].a.cau_hinh).lich;
   kq.lich_on = cuoi(a).indexOf('class="aic on" data-ailich="thang"') >= 0;
+  /* 2b. Bấm lịch khi mạng chậm, gõ thêm vào lời dặn trong lúc chờ: trả lời về không xoá chữ vừa gõ (Codex #881). */
+  a.g.__treoXem = true;
+  bam(a, '[data-ailich="sang"]'); await nghi();
+  a.chay('document.getElementById("aiDan").value = "Lời dặn gõ thêm lúc chờ"');
+  a.g.__treoXem = false; a.g.__thaXem(); await nghi(); await nghi();
+  kq.go_cho = { dan: a.chay('document.getElementById("aiDan").value'), ten: a.chay('document.getElementById("aiTen").value'),
+    lich: cuoi(a).indexOf('class="aic on" data-ailich="sang"') >= 0 };
+  bam(a, '[data-ailich="thang"]'); await nghi(); await nghi();
   /* 3. Lưu và chạy thử: bấm hai lần chỉ một lần lưu, rồi chạy, mở màn app thấy AI đang làm, nút Chạy ngay khoá. */
   bam(a, '#aiLuuChay'); bam(a, '#aiLuuChay'); await nghi(); await nghi(); await nghi(); await nghi();
   const v3 = cuoi(a);

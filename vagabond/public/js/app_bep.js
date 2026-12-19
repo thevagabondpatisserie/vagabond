@@ -83104,9 +83104,15 @@ function atlAiDocO() {
   return ch;
 }
 
+/* Chữ trong ô tên, ô lời dặn đang có trên màn (null khi màn chưa có ô). */
+function atlAiChuO() {
+  var t = document.getElementById('aiTen'), d = document.getElementById('aiDan');
+  return (t && d) ? { ten: t.value, dan: d.value } : null;
+}
+
 /* Hỏi máy chủ bản xem trước (không gọi AI, không lưu). Màn cũ trả lời muộn thì không vẽ đè (số lượt). */
 async function atlAiXem(tham) {
-  var luot = ++ATLAI.luot, conMan = vgbManNay();
+  var luot = ++ATLAI.luot, conMan = vgbManNay(), chu0 = atlAiChuO();
   var kq;
   try { kq = await api('vagabond.atelier_ai.xem_truoc', tham); }
   catch (e) {
@@ -83122,6 +83128,12 @@ async function atlAiXem(tham) {
   if (luot !== ATLAI.luot || !conMan() || S.stack[S.stack.length - 1] !== scrAtlAiTao) return;
   /* Giữ tên, giờ chạy kế, chủ app của app đang sửa: bản xem trước chỉ trả phần cấu hình. */
   if (ATLAI.kq && ATLAI.name) { kq.name = ATLAI.name; kq.ten = ATLAI.kq.ten; }
+  /* Người dùng gõ (hay nói) thêm vào tên, lời dặn trong lúc chờ: giữ chữ đang có trên màn, không vẽ lại chữ lúc bấm. */
+  var chu1 = atlAiChuO();
+  if (chu0 && chu1 && kq.cau_hinh) {
+    if (chu1.ten !== chu0.ten) kq.cau_hinh.ten = chu1.ten;
+    if (chu1.dan !== chu0.dan) kq.cau_hinh.loi_dan = chu1.dan;
+  }
   ATLAI.kq = kq; ATLAI.ch = kq.cau_hinh;
   scrAtlAiTao();
 }
