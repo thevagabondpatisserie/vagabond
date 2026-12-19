@@ -102,8 +102,80 @@ def xep_goi_y(ten, ung_vien, toi_da=8):
 		d = diem_khop(chu, u.get("ten"))
 		if d > 0:
 			ra.append(dict(u, diem=d))
-	ra.sort(key=lambda x: (-x["diem"], len(x.get("ten") or ""), x.get("ma") or ""))
+	ra.sort(key=_khoa_xep)
 	return ra[:toi_da]
+
+
+def _khoa_xep(x):
+	"""Nhiều chữ trùng trước; hoà thì mã mua gần đây trước (uu, v916), tên ngắn, mã."""
+	return (-x["diem"], -(x.get("uu") or 0), len(x.get("ten") or ""), x.get("ma") or "")
+
+
+# Anh Việt 19/12/2026: nguyên liệu hay đứt hàng (chocolate), chỉ gợi ý mã CÒN MUA. Nguyên
+# liệu không có hoá đơn hay phiếu nhập mua trong NGAY_MUA_GAN ngày thì không lên chip gợi ý
+# (vẫn tìm được ở Tìm mã khác). Bán thành phẩm tự làm, không mua, luôn giữ.
+NGAY_MUA_GAN = 180
+NHOM_NVL = ("Nguyên vật liệu Thô", "Nguyên vật liệu Sonneto")
+
+
+def uu_tien_mua(xep, ngay_mua, hom_nay, ngay=NGAY_MUA_GAN):
+	"""Lọc và xếp ứng viên theo lần mua gần nhất. THUẦN.
+
+	xep: [{"ma", "ten", "diem", "nvl": True nếu là nguyên liệu mua}], ngay_mua: {mã: date}.
+	Bỏ nguyên liệu không mua trong `ngay` ngày; không mã nào còn mua thì giữ cả (Bếp vẫn có
+	gợi ý). Cùng điểm thì mã mua gần hơn đứng trước."""
+	ra = []
+	for u in xep or ():
+		d = ngay_mua.get(u["ma"])
+		gan = bool(d) and 0 <= (hom_nay - d).days <= ngay
+		ra.append(dict(u, uu=d.toordinal() if gan else 0, mua_gan=gan))
+	con = [u for u in ra if u["mua_gan"] or not u.get("nvl")]
+	ra = con or ra
+	ra.sort(key=_khoa_xep)
+	return ra
+
+
+# LUẬT LÕI (anh Việt 19/12/2026, AGENTS.md mục Viết code): công thức chỉ gồm NGUYÊN LIỆU và
+# BÁN THÀNH PHẨM. Máy không bao giờ gợi ý công cụ dụng cụ (cây đánh trứng, túi đá gel), tài sản,
+# văn phòng phẩm, dịch vụ vào công thức. Bao bì chỉ được ở dòng thành phần của bánh thành phẩm
+# (hộp, đế), không bao giờ trong công thức con (nhân, kem, cốt). Một nguồn cho máy chủ
+# (ung_vien_ma) và màn (DX_NHOM_NL, DX_NHOM_BAO_BI trong 72-de-xuat-cong-thuc.js); ca
+# thu_goi_y_nguyen_lieu_916 chốt hai bên khớp. Nhóm con trên cây được nhận theo lft, rgt.
+NHOM_NL_CONG_THUC = (
+	"Nguyên vật liệu Thô", "Nguyên vật liệu Sonneto",
+	"Bán thành phẩm Bánh", "Bán thành phẩm Nước", "Nhân bán thành phẩm",
+)
+NHOM_BAO_BI = ("Bao bì",)
+
+# Chữ viết tắt của Bếp trên sổ (cả tên viết, đã bỏ dấu) -> các cách gọi đầy đủ để tìm mã.
+# Chỉ áp khi CẢ tên viết đúng bằng chữ tắt: "Raspberry gel" vẫn là gel, "Gel" là gel mass.
+# Thêm chữ mới vào đây; chữ Bếp đã chọn mã thì máy tự nhớ (bảng Ký hiệu viết tắt, ky_hieu_bep).
+VIET_TAT = {
+	"whip": ("whipping cream", "kem whipping"),
+	"whipping": ("whipping cream", "kem whipping"),
+	# Bếp xác nhận 19/12: "Gel" trong mọi công thức là gel mass (gelatin 1 : 5 nước).
+	"gel": ("gel mass", "gelatin mass", "gelatine mass"),
+	"gel mass": ("gel mass", "gelatin mass", "gelatine mass"),
+	"white c": ("white chocolate", "chocolate trắng"),
+	"whitec": ("white chocolate", "chocolate trắng"),
+	"white choco": ("white chocolate", "chocolate trắng"),
+	"wc": ("white chocolate", "chocolate trắng"),
+	"dark c": ("dark chocolate", "chocolate đen"),
+	"dark choco": ("dark chocolate", "chocolate đen"),
+	"milk c": ("milk chocolate", "chocolate sữa"),
+	"milk choco": ("milk chocolate", "chocolate sữa"),
+	"mas": ("mascarpone",),
+	"masc": ("mascarpone",),
+	"mascar": ("mascarpone",),
+	"cc": ("cream cheese",),
+}
+
+
+def mo_rong(ten):
+	"""Các cách gọi để tìm mã cho một tên viết trên sổ. Chữ tắt của Bếp thì đổi sang tên
+	đầy đủ; còn lại giữ nguyên. THUẦN."""
+	k = chuan_hoa(ten)
+	return list(VIET_TAT.get(k) or (ten,))
 
 
 def so_size(s):
@@ -528,7 +600,7 @@ def ma_viec(trang_thai, la_duyet, la_nguoi_lap):
 # ------------------------------------------------------------ phần chạm hệ
 
 import frappe  # noqa: E402
-from frappe.utils import cint, flt  # noqa: E402
+from frappe.utils import cint, flt, getdate  # noqa: E402
 
 NHOM_THANH_PHAN = "Bán thành phẩm Bánh"
 NHOM_CAP = "Nhân bán thành phẩm"
@@ -768,6 +840,7 @@ def luu(name=None, ten_banh=None, du_lieu=None, loai=None, bom_goc=None, ly_do=N
 		doc.ly_do = ly_do
 	if doc.loai == LOAI_MOI:
 		chuan_bi_luu(d)
+	chan_ngoai_nhom(kiem_nhom_phieu(doc.loai, d, doc.bom_goc))
 	doc.du_lieu = json.dumps(d, ensure_ascii=False)
 	if ma_thanh_pham is not None:
 		mtp = _doc_json(ma_thanh_pham) if isinstance(ma_thanh_pham, str) else (ma_thanh_pham or {})
@@ -802,12 +875,27 @@ def gui(name):
 		frappe.throw("Phiếu này của người khác.", frappe.PermissionError)
 	_chan_dang_doc(doc)
 	loi = kiem_phieu(doc.loai, doc.ten_banh, doc.du_lieu, doc.bom_goc, buoc=BUOC_GUI)
+	loi += kiem_nhom_phieu(doc.loai, doc.du_lieu, doc.bom_goc)
 	if loi:
 		frappe.throw("Phiếu còn thiếu:<br>" + "<br>".join(loi[:8]))
 	doc.trang_thai = TT_CHO
 	_luu_doc(doc)
+	_ghi_ky_hieu(doc)
 	_bao_khai(doc)
 	return _cho_man(doc)
+
+
+def _ghi_ky_hieu(doc):
+	"""v916: mã Bếp đã chọn cho từng chữ viết trên sổ vào bảng Ký hiệu viết tắt (Máy nhớ).
+	Lỗi ghi nhớ không chặn gửi phiếu: lùi riêng phần ghi nhớ, ghi Error Log cho kỹ thuật."""
+	from vagabond import ky_hieu_bep
+	sp = "ky_hieu_" + frappe.generate_hash(length=6)
+	frappe.db.savepoint(sp)
+	try:
+		ky_hieu_bep.ghi_nho(doc)
+	except Exception:
+		frappe.db.rollback(save_point=sp)
+		frappe.log_error(title="Ghi nhớ ký hiệu viết tắt phiếu %s" % doc.name)
 
 
 def _url(duong):
@@ -861,34 +949,170 @@ def huy(name):
 
 
 @frappe.whitelist()
-def goi_y_ma(ten):
+def goi_y_ma(ten, bao_bi=None):
 	"""Mã có sẵn gần giống một tên thành phần: tìm theo TỪNG chữ (không cần đúng
-	thứ tự), bỏ dấu, rồi xếp theo số chữ trùng."""
+	thứ tự), bỏ dấu, rồi xếp theo số chữ trùng. bao_bi=1 chỉ cho dòng thành phần
+	của bánh thành phẩm (hộp, đế)."""
 	_kiem_lap()
-	return ung_vien_ma(ten)
+	from vagabond import ky_hieu_bep as kh
+	return ung_vien_ma(ten, bao_bi=str(bao_bi or "") in ("1", "true", "True"), cach=kh.cach_cua(kh.tu_dien_site(), ten))
 
 
-def ung_vien_ma(ten):
-	"""Một nguồn tìm mã gần giống (nút gợi ý của phiếu và máy đọc sổ v880)."""
-	chu = tach_chu(ten)
-	if not chu:
+def ung_vien_ma(ten, bao_bi=False, cach=None):
+	"""Một nguồn tìm mã gần giống (nút gợi ý của phiếu và máy đọc sổ v880).
+
+	Chỉ mã trong nhóm nguyên liệu, bán thành phẩm và nhóm con (luật lõi 19/12/2026);
+	bao_bi=True thêm nhóm Bao bì cho dòng thành phần của bánh thành phẩm. Chữ tắt của
+	Bếp (Whip, Gel, White-C) tìm theo tên đầy đủ: cach lấy từ bảng Ký hiệu viết tắt
+	(ky_hieu_bep.cach_cua), không truyền thì chữ có sẵn (mo_rong)."""
+	cach = [c for c in (cach or mo_rong(ten)) if tach_chu(c)]
+	if not cach:
 		return []
 	# Ứng viên: khớp BẤT KỲ chữ nào (gần giống, không cần đủ chữ); mẫu like lấy
 	# của tim_kiem.cac_mau để "duong" vẫn ra "Đường" (CSDL coi d, đ khác nhau).
 	from vagabond import tim_kiem
 
-	tham, hoac = {}, []
+	goc = list(NHOM_NL_CONG_THUC) + (list(NHOM_BAO_BI) if bao_bi else [])
+	tham, hoac = {"goc": tuple(goc)}, []
+	chu = []
+	for c in cach:
+		chu.extend(t for t in tach_chu(c) if t not in chu)
 	for i, t in enumerate(chu):
 		for j, m in enumerate(tim_kiem.cac_mau(t)):
 			k = "gy%d_%d" % (i, j)
 			tham[k] = m
-			hoac.append("item_name like %%(%s)s or name like %%(%s)s" % (k, k))
+			hoac.append("i.item_name like %%(%s)s or i.name like %%(%s)s" % (k, k))
+	tham["nvl"] = NHOM_NVL
 	rows = frappe.db.sql(
-		"select name, item_name, stock_uom from `tabItem` where disabled=0 and (%s) order by modified desc limit 400" % " or ".join(hoac),
+		"""select i.name, i.item_name, i.stock_uom, %s as nvl from `tabItem` i
+		join `tabItem Group` g on g.name = i.item_group
+		where i.disabled=0 and (%s) and %s
+		order by i.modified desc limit 400""" % (_DK_NHOM.replace("%(goc)s", "%(nvl)s"), " or ".join(hoac), _DK_NHOM),
 		tham, as_dict=True)
 	# CSDL so có dấu theo bảng mã của nó; xếp lại bằng tên đã bỏ dấu cho chắc.
-	uv = [{"ma": r.name, "ten": r.item_name, "dvt": r.stock_uom} for r in rows]
-	return xep_goi_y(ten, uv)
+	uv = [{"ma": r.name, "ten": r.item_name, "dvt": r.stock_uom, "nvl": bool(r.nvl)} for r in rows]
+	xep = xep_nhieu_cach(cach, uv, toi_da=60)
+	return uu_tien_mua(xep, ngay_mua_gan([u["ma"] for u in xep]), getdate())[:8]
+
+
+def ngay_mua_gan(cac_ma):
+	"""Ngày mua gần nhất của từng mã: hoá đơn mua hoặc phiếu nhập mua đã ghi sổ."""
+	if not cac_ma:
+		return {}
+	ra = {}
+	for bang, cha in (("Purchase Invoice Item", "Purchase Invoice"), ("Purchase Receipt Item", "Purchase Receipt")):
+		for ma, ngay in frappe.db.sql(
+				"""select c.item_code, max(p.posting_date) from `tab%s` c join `tab%s` p on p.name = c.parent
+				where p.docstatus = 1 and c.item_code in %%(ma)s group by c.item_code""" % (bang, cha),
+				{"ma": tuple(cac_ma)}):
+			d = getdate(ngay) if ngay else None
+			if d and (ma not in ra or d > ra[ma]):
+				ra[ma] = d
+	return ra
+
+
+# Điều kiện "mã thuộc nhóm được vào công thức" (g là Item Group của mã, %(goc)s là nhóm gốc).
+_DK_NHOM = """exists (select 1 from `tabItem Group` r
+			where r.name in %(goc)s and g.lft >= r.lft and g.rgt <= r.rgt)"""
+
+
+def ma_trong_nhom(cac_ma, bao_bi=False):
+	"""Các mã (trong cac_ma) còn dùng và thuộc nhóm được vào công thức, kèm tên, đơn vị.
+	Mã Bếp từng chọn mà nay ngoài nhóm (vd công cụ chọn nhầm trước 19/12) bị bỏ."""
+	cac_ma = [m for m in cac_ma or () if m]
+	if not cac_ma:
+		return []
+	goc = list(NHOM_NL_CONG_THUC) + (list(NHOM_BAO_BI) if bao_bi else [])
+	rows = frappe.db.sql(
+		"""select i.name, i.item_name, i.stock_uom from `tabItem` i
+		join `tabItem Group` g on g.name = i.item_group
+		where i.disabled=0 and i.name in %%(ma)s and %s""" % _DK_NHOM,
+		{"goc": tuple(goc), "ma": tuple(cac_ma)}, as_dict=True)
+	return [{"ma": r.name, "ten": r.item_name, "dvt": r.stock_uom} for r in rows]
+
+
+def ma_cua_phieu(loai, du_lieu):
+	"""Mã danh mục trong phiếu, chia theo chỗ đứng. THUẦN.
+
+	{"con": mã trong công thức con và dòng vào cấp 1, cấp 2 (chỉ nguyên liệu, bán thành phẩm),
+	"tp": mã dòng vào thành phẩm hoặc chưa chọn đích (được thêm bao bì), "dc": mã các dòng phiếu
+	điều chỉnh}."""
+	d = doc_du_lieu(du_lieu)
+	ra = {"con": set(), "tp": set(), "dc": set()}
+	for x in d["dong"]:
+		if loai == LOAI_DIEU_CHINH:
+			if x.get("ma"):
+				ra["dc"].add(x["ma"])
+			continue
+		if x.get("ma"):
+			# Bao bì chỉ ở dòng vào thành phẩm (Codex #877 vòng 3). Dòng vào ruột, khuôn (cấp 1,
+			# cấp 2) thành công thức bán thành phẩm nên như công thức con. Dòng chưa chọn đích
+			# (Bếp gửi, chưa xếp cấp) xét như thành phẩm; lúc Tạo mã đích đã bắt buộc.
+			ra["tp" if x.get("dich") in (None, "", THANH_PHAM) else "con"].add(x["ma"])
+		for y in (x.get("con") or {}).get("dong") or []:
+			if isinstance(y, dict) and y.get("ma"):
+				ra["con"].add(y["ma"])
+	return ra
+
+
+def cau_ngoai_nhom(ten_ma, bao_bi):
+	"""Câu báo cho các mã ngoài nhóm công thức (QT-32). THUẦN. ten_ma: [(mã, tên)]."""
+	if not ten_ma:
+		return []
+	cho = "nguyên liệu, bán thành phẩm" + (" hoặc bao bì" if bao_bi else "")
+	return ["%s không vào công thức được: chỉ chọn %s (không công cụ dụng cụ, tài sản, dịch vụ)."
+		% (ten or ma, cho) for ma, ten in ten_ma]
+
+
+def ngoai_nhom(cac_ma, bao_bi=False):
+	"""[(mã, tên)] các mã không thuộc nhóm được vào công thức. Mã đã tắt vẫn xét theo nhóm."""
+	cac_ma = sorted({m for m in cac_ma or () if m})
+	if not cac_ma:
+		return []
+	goc = list(NHOM_NL_CONG_THUC) + (list(NHOM_BAO_BI) if bao_bi else [])
+	trong = set(frappe.db.sql_list(
+		"""select i.name from `tabItem` i join `tabItem Group` g on g.name = i.item_group
+		where i.name in %%(ma)s and %s""" % _DK_NHOM, {"goc": tuple(goc), "ma": tuple(cac_ma)}))
+	ten = dict(frappe.db.sql("select name, item_name from `tabItem` where name in %(ma)s", {"ma": tuple(cac_ma)}))
+	return [(m, ten.get(m)) for m in cac_ma if m not in trong]
+
+
+def la_mon_thanh_pham(ma):
+	"""Món đầu ra không thuộc nhóm nguyên liệu, bán thành phẩm: công thức của nó được có bao bì."""
+	return bool(ma) and bool(ngoai_nhom([ma]))
+
+
+def kiem_nhom_phieu(loai, du_lieu, bom_goc=None):
+	"""Câu lỗi cho mã ngoài nhóm trong phiếu Đề xuất công thức, ở mọi đường ghi (lưu, gửi,
+	tạo mã, duyệt). Phiếu điều chỉnh: dòng đã có trong công thức gốc giữ nguyên, chỉ xét mã mới."""
+	m = ma_cua_phieu(loai, du_lieu)
+	if loai == LOAI_DIEU_CHINH:
+		if not m["dc"]:
+			return []
+		giu, mon = set(), None
+		if bom_goc:
+			giu = set(frappe.get_all("BOM Item", filters={"parent": bom_goc, "parenttype": "BOM"}, pluck="item_code"))
+			mon = frappe.db.get_value("BOM", bom_goc, "item")
+		bb = la_mon_thanh_pham(mon)
+		return cau_ngoai_nhom(ngoai_nhom(m["dc"] - giu, bao_bi=bb), bb)
+	return (cau_ngoai_nhom(ngoai_nhom(m["con"]), False)
+		+ cau_ngoai_nhom(ngoai_nhom(m["tp"] - m["con"], bao_bi=True), True))
+
+
+def chan_ngoai_nhom(loi):
+	if loi:
+		frappe.throw("<br>".join(loi[:8]), title="Công thức chỉ gồm nguyên liệu, bán thành phẩm")
+
+
+def xep_nhieu_cach(cach, ung_vien, toi_da=8):
+	"""xep_goi_y cho nhiều cách gọi một tên: mỗi mã lấy điểm cao nhất. THUẦN."""
+	tot = {}
+	for c in cach:
+		for u in xep_goi_y(c, ung_vien, toi_da=len(ung_vien or ()) or 1):
+			if u["ma"] not in tot or u["diem"] > tot[u["ma"]]["diem"]:
+				tot[u["ma"]] = u
+	ra = sorted(tot.values(), key=_khoa_xep)
+	return ra[:toi_da]
 
 
 @frappe.whitelist()
@@ -1009,7 +1233,7 @@ def tao_nhap(name, ma_thanh_pham=None):
 		mtp = _doc_json(ma_thanh_pham) if isinstance(ma_thanh_pham, str) else (ma_thanh_pham or {})
 		doc.ma_thanh_pham = json.dumps({k: v for k, v in mtp.items() if v}, ensure_ascii=False)
 	d = doc_du_lieu(doc.du_lieu)
-	loi = kiem_phieu(doc.loai, doc.ten_banh, d)
+	loi = kiem_phieu(doc.loai, doc.ten_banh, d) + kiem_nhom_phieu(doc.loai, d)
 	mtp = _doc_json(doc.ma_thanh_pham)
 	for s in d["sizes"]:
 		if not mtp.get(s) or not frappe.db.exists("Item", mtp.get(s)):
@@ -1109,7 +1333,7 @@ def duyet_dieu_chinh(name):
 	if doc.trang_thai != TT_CHO:
 		frappe.throw("Phiếu %s đang %s, không duyệt được." % (doc.name, doc.trang_thai.lower()))
 	d = doc_du_lieu(doc.du_lieu)
-	loi = kiem_phieu(doc.loai, doc.ten_banh, d, doc.bom_goc)
+	loi = kiem_phieu(doc.loai, doc.ten_banh, d, doc.bom_goc) + kiem_nhom_phieu(doc.loai, d, doc.bom_goc)
 	frappe.db.sql("select name from `tabBOM` where name=%s for update", doc.bom_goc)
 	cu = frappe.get_doc("BOM", doc.bom_goc)
 	if cint(cu.docstatus) != 1 or not cint(cu.is_default):

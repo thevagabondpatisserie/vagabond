@@ -457,8 +457,14 @@ function scrCongThucSua() {
       if (t.dataset && t.dataset.m != null) { var i = +t.dataset.m; st.dong[i].sl = Math.max(0, r3(st.dong[i].sl - 1)); return draw(); }
       if (t.dataset && t.dataset.p != null) { var j = +t.dataset.p; st.dong[j].sl = r3(st.dong[j].sl + 1); return draw(); }
     };
-    document.getElementById('ctThem').onclick = function () {
-      mfgPickItem('Thêm nguyên liệu', leavesUnder(['Mua vào', 'Sản xuất']), async function (code) {
+    document.getElementById('ctThem').onclick = async function () {
+      /* Luật lõi QT-32 (Codex #877): bao bì chỉ vào công thức bánh thành phẩm. Món đầu ra
+         nằm trong nhóm nguyên liệu, bán thành phẩm (nhân, kem, cốt) thì không mở Bao bì. */
+      var nhomRa = null;
+      try { nhomRa = ((await api('frappe.client.get_value', { doctype: 'Item', filters: { name: st.ma }, fieldname: 'item_group' })) || {}).item_group; } catch (e) { }
+      if (!nhomRa) return toast('Chưa đọc được nhóm của món này, thử lại.');
+      var baoBi = dxNhomChon(false).indexOf(nhomRa) < 0;
+      mfgPickItem('Thêm nguyên liệu', dxNhomChon(baoBi), async function (code) {
         if (st.dong.some(function (x) { return x.ma === code; })) return toast('Nguyên liệu này đã có trong công thức');
         busy(1);
         try {

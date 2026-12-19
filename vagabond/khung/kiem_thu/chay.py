@@ -603,6 +603,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_ke_hoach_mua_859,
 	# v880 Chụp trang sổ công thức thành phiếu đề xuất (anh Việt chọn 16/12/2026).
 	thu_doc_so_cong_thuc_880,
+	# v916 Luật lõi: gợi ý công thức chỉ nguyên liệu, bán thành phẩm; chữ tắt Bếp; máy nhớ lựa chọn (anh Việt 19/12/2026).
+	thu_goi_y_nguyen_lieu_916,
 	# v881 Kế hoạch mua hàng: cộng hao sơ chế, nguyên liệu chỉ trừ tồn Kho tổng (giám đốc chốt 16/12/2026).
 	thu_ke_hoach_mua_881,
 	# v838 sổ Thiết bị và bảo trì: tủ đông, tủ mát, máy lạnh của Kho (anh Việt chọn hướng B 16/12/2026, #804).
