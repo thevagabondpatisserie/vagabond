@@ -1563,13 +1563,14 @@ def tao_tu_onboard(ob):
 			from vagabond.moi_nhan_vien import la_email_ao
 			so_moi = doi_so_onboard(doc.nguoi_dung, doc.tai_khoan_moi, doc.sdt, ob.sdt) if not email else ""
 			doi_so = bool(so_moi) and doi_email_duoc(doc.trang_thai)
-			if la_email_ao(doc.nguoi_dung):
-				# Số của tài khoản theo số chỉ đổi qua _doi_so (đi cùng tài khoản), không ghi thẳng.
+			doi = bool(email) and email != (doc.email or "") and doi_email_duoc(doc.trang_thai)
+			if la_email_ao(doc.nguoi_dung) and not doi:
+				# Hồ sơ còn ở tài khoản theo số: số chỉ đổi qua _doi_so (đi cùng tài khoản), không ghi
+				# thẳng. Chuyển sang tài khoản email thì lấy số trên phiếu (Codex #882 vòng 2).
 				co_ban["sdt"] = doc.sdt
 			doc.update(co_ban)
 			doc.ten_khong_dau = slug(doc.ho_ten)
 			_ghi_nk(doc, "Cập nhật theo onboard duyệt lại")
-			doi = bool(email) and email != (doc.email or "") and doi_email_duoc(doc.trang_thai)
 			if doi:
 				_doi_email(doc, email, co_ban)
 			elif doi_so:
@@ -1671,8 +1672,6 @@ def _doi_so(doc, sdt, co_ban):
 	doc.zalo_moi = ""
 	_ghi_nk(doc, "Đổi số điện thoại người mới, gửi lại lời mời Zalo", sdt)
 	_chuyen_tai_khoan(doc, cu, cu_moi, nguoi, co_ban)
-	if cu and cu != nguoi and mnv.la_email_ao(cu):
-		frappe.db.set_value("User", cu, "mobile_no", None)
 
 
 def _chuyen_tai_khoan(doc, cu, cu_moi, nguoi, co_ban):
@@ -1692,6 +1691,11 @@ def _chuyen_tai_khoan(doc, cu, cu_moi, nguoi, co_ban):
 			and not (set(frappe.get_roles(cu)) - {"All", "Guest"}):
 		frappe.db.set_value("User", cu, "enabled", 0)
 		_ghi_nk(doc, "Tắt tài khoản tạo theo email cũ", cu)
+	# v917 Codex #882: tài khoản theo số cũ (do lời mời tạo) gỡ số khi hồ sơ rời khỏi nó, dù sang số
+	# khác hay sang email, để số cũ không còn đăng nhập bằng mã Zalo.
+	from vagabond.moi_nhan_vien import la_email_ao
+	if cu and cu != nguoi and cu_moi and la_email_ao(cu):
+		frappe.db.set_value("User", cu, "mobile_no", None)
 
 
 def chan_doi_email(onboard, email_moi, sdt_moi=None):

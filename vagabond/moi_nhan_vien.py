@@ -515,13 +515,18 @@ def _gui(email, nguoi, moi, p, la_pns, ref_dt, ref_name):
 			"vẫn lỗi thì báo quản trị xem hộp thư gửi đi." % email)
 
 
+# Hồ sơ hiện trên danh sách Mời nhân viên: đã gửi email mời, mời ở màn này, hoặc (v917, Codex #882)
+# đã gửi hay thử gửi tin Zalo mời (lời mời bằng số từ đề xuất onboard), để Chép lời mời, Gửi lại được.
+LOC_DANH_SACH = [["email_moi", "is", "set"], ["nguon", "=", NGUON_MOI], ["zalo_moi", "is", "set"]]
+
+
 @frappe.whitelist()
 def danh_sach():
 	"""Danh sách lời mời cho màn Mời nhân viên. Không có giấy tờ, lương, số tài khoản."""
 	_kiem()
 	from vagabond import ho_so_nhan_su as hs_m
 	from vagabond.onboard import VAI_PNS
-	hs = frappe.get_all(hs_m.DT, or_filters=[["email_moi", "is", "set"], ["nguon", "=", NGUON_MOI]],
+	hs = frappe.get_all(hs_m.DT, or_filters=LOC_DANH_SACH,
 		fields=["name", "ho_ten", "email", "bo_phan", "ten_bo_phan", "chi_nhanh", "ngay_bat_dau", "trang_thai", "nguoi_dung",
 			"nguon", "onboard", "tai_khoan_moi", "email_moi", "creation", "sdt", "nv_tu_dien", "zalo_moi"], limit_page_length=0)
 	nguoi = {r.nguoi_dung for r in hs if r.nguoi_dung}

@@ -142,3 +142,9 @@ def _doi_so_onboard():
 	la("số mới sai dạng", hs.doi_so_onboard(tk, 1, "0900000412", "0900"), "")
 	la("tài khoản email", hs.doi_so_onboard("a@vi-du.vn", 1, "0900000412", "0900000413"), "")
 	la("tài khoản có sẵn", hs.doi_so_onboard(tk, 0, "0900000412", "0900000413"), "")
+
+
+@ca("v917 Codex #882 vòng 2: danh sách Mời nhân viên lấy cả lời mời bằng số từ đề xuất onboard (có dấu tin Zalo mời)")
+def _loc_danh_sach():
+	dung("có ô zalo_moi", ["zalo_moi", "is", "set"] in m.LOC_DANH_SACH)
+	dung("giữ hai điều kiện cũ", ["email_moi", "is", "set"] in m.LOC_DANH_SACH and ["nguon", "=", m.NGUON_MOI] in m.LOC_DANH_SACH)

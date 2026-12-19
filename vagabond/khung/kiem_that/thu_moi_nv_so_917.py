@@ -158,6 +158,9 @@ def _onboard_doi_so():
 	nen._DA_TAO.append((hs.DT, ma))
 	nen._DA_TAO.append(("User", tk_a))
 	la("hồ sơ theo số A", frappe.db.get_value(hs.DT, ma, ["nguoi_dung", "sdt"]), (tk_a, "0" + so_a))
+	# Codex #882 vòng 2: lời mời bằng số từ đề xuất hiện trên danh sách Mời nhân viên (đúng bộ lọc
+	# của danh_sach, giới hạn vào hồ sơ của ca), để Chép lời mời, Gửi lại được.
+	la("hiện trên danh sách đã mời", frappe.get_all(hs.DT, filters={"name": ma}, or_filters=mnv.LOC_DANH_SACH, pluck="name"), [ma])
 	r = ob.luu(uv, _du(bp, email="", sdt="0" + so_b), frappe.db.get_value(ob.DT, ma_ob, "ban_luu"), 1)
 	r = ob.duyet(ma_ob, r["ban_luu"])
 	nen._DA_TAO.append(("User", tk_b))
@@ -171,6 +174,37 @@ def _onboard_doi_so():
 	_bi_chan("hồ sơ đã gửi duyệt: sửa số ở phiếu", lambda: ob.luu(uv, _du(bp, email="", sdt="0" + so_a),
 		frappe.db.get_value(ob.DT, ma_ob, "ban_luu"), 1))
 	la("số giữ nguyên", frappe.db.get_value(hs.DT, ma, "sdt"), "0" + so_b)
+
+
+@ca("v917 Codex #882 vòng 2 trên ERPNext thật: hồ sơ mời bằng số mà phiếu đổi số VÀ thêm email rồi duyệt lại: hồ sơ sang tài khoản "
+	"email, mang số mới; số cũ không còn đăng nhập")
+def _onboard_sang_email():
+	from vagabond import onboard as ob
+	from vagabond.khung.kiem_that.thu_onboard_699 import _bo_phan as bp_ca, _du, _ung_vien
+	ob.cai_dat_luu(json.dumps({"email_phong_nhan_su": "nhansu-thu@example.com", "dong_gui_ke_toan": 0}))
+	bp = bp_ca()
+	so_a, so_b = _so_trong(), None
+	while not so_b or so_b == so_a:
+		so_b = _so_trong()
+	email = "kt917%s@example.com" % uuid.uuid4().hex[:8]
+	uv = _ung_vien(bp)
+	r = ob.luu(uv, _du(bp, email="", sdt="0" + so_a), 0, 1)
+	r = ob.duyet(r["ma"], r["ban_luu"])
+	ma_ob = r["ma"]
+	ma = frappe.db.get_value(hs.DT, {"onboard": ma_ob}, "name")
+	tk_a = mnv.email_ao("0" + so_a)
+	nen._DA_TAO.append((hs.DT, ma))
+	nen._DA_TAO.append(("User", tk_a))
+	r = ob.luu(uv, _du(bp, email=email, sdt="0" + so_b), frappe.db.get_value(ob.DT, ma_ob, "ban_luu"), 1)
+	r = ob.duyet(ma_ob, r["ban_luu"])
+	# Đề xuất có email: duyệt không tự cập nhật nữa (cách v750); bước cập nhật của hồ sơ đã có chạy ở
+	# hàm chung tao_tu_onboard, như lúc Phòng Nhân sự duyệt.
+	hs.tao_tu_onboard(ob._doc_khoa(ma_ob))
+	nen._DA_TAO.append(("User", email))
+	la("hồ sơ sang email, mang số mới", frappe.db.get_value(hs.DT, ma, ["nguoi_dung", "sdt"]), (email, "0" + so_b))
+	cap = nv._cap_so_tai_khoan()
+	la("số cũ không còn đăng nhập", nv.tai_khoan_theo_so(so_a, cap), set())
+	la("tài khoản số cũ gỡ số", frappe.db.get_value("User", tk_a, "mobile_no") or "", "")
 
 
 # Cài đặt nhân sự RIÊNG của ca (#793 P0, loại 15): ca onboard ghi Cài đặt nhân sự.
