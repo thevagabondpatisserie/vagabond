@@ -497,6 +497,10 @@ def _cap_nhat_chay_that():
 		def commit(self):
 			nhat_ky.append("commit")
 
+		def get_value(self, dt, ten, truong):
+			# v914: đồng bộ đơn hỏi dịp của đợt trước (đợt Món mới không phải đợt tặng); đợt thử là đợt tặng.
+			return "Giang sinh" if (dt, ten, truong) == (d.DT_DOT, "DOT-GIA", "dip") else None
+
 	def hoi(phieu, co_hoa_don):
 		nhat_ky.append("hoi:" + ",".join(sorted(co_hoa_don)))
 		return {"P1", "P2"}  # Pancake báo đơn 90001 và 90002 đã huỷ; P3 còn sống
