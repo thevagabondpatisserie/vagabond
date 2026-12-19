@@ -215,6 +215,10 @@ def _ma_cua_phieu():
 	m = dx.ma_cua_phieu(dx.LOAI_MOI, json.dumps(d))
 	la("công thức con", sorted(m["con"]), ["NL1"])
 	la("thành phần bánh", sorted(m["tp"]), ["HOP1"])
+	# Codex #877 vòng 3: dòng vào ruột, khuôn là công thức bán thành phẩm, không được bao bì.
+	for dich, cho in ((dx.CAP1, "con"), (dx.CAP2, "con"), (dx.THANH_PHAM, "tp"), (None, "tp")):
+		m = dx.ma_cua_phieu(dx.LOAI_MOI, {"sizes": [], "dong": [{"id": "a", "ma": "HOP1", "dich": dich}]})
+		la("dòng đích %s xét ở nhóm %s" % (dich, cho), sorted(m[cho]), ["HOP1"])
 	m = dx.ma_cua_phieu(dx.LOAI_DIEU_CHINH, {"sizes": [], "dong": [{"ma": "NL2"}, {"ma": ""}]})
 	la("phiếu điều chỉnh", (sorted(m["dc"]), sorted(m["con"]), sorted(m["tp"])), (["NL2"], [], []))
 	c = dx.cau_ngoai_nhom([("CCDC1", "Cây đánh trứng")], False)

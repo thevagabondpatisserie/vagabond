@@ -1034,8 +1034,9 @@ def ma_trong_nhom(cac_ma, bao_bi=False):
 def ma_cua_phieu(loai, du_lieu):
 	"""Mã danh mục trong phiếu, chia theo chỗ đứng. THUẦN.
 
-	{"con": mã trong công thức con (chỉ nguyên liệu, bán thành phẩm), "tp": mã thành phần
-	của bánh (phiếu Mới: được thêm bao bì), "dc": mã các dòng phiếu điều chỉnh}."""
+	{"con": mã trong công thức con và dòng vào cấp 1, cấp 2 (chỉ nguyên liệu, bán thành phẩm),
+	"tp": mã dòng vào thành phẩm hoặc chưa chọn đích (được thêm bao bì), "dc": mã các dòng phiếu
+	điều chỉnh}."""
 	d = doc_du_lieu(du_lieu)
 	ra = {"con": set(), "tp": set(), "dc": set()}
 	for x in d["dong"]:
@@ -1044,7 +1045,10 @@ def ma_cua_phieu(loai, du_lieu):
 				ra["dc"].add(x["ma"])
 			continue
 		if x.get("ma"):
-			ra["tp"].add(x["ma"])
+			# Bao bì chỉ ở dòng vào thành phẩm (Codex #877 vòng 3). Dòng vào ruột, khuôn (cấp 1,
+			# cấp 2) thành công thức bán thành phẩm nên như công thức con. Dòng chưa chọn đích
+			# (Bếp gửi, chưa xếp cấp) xét như thành phẩm; lúc Tạo mã đích đã bắt buộc.
+			ra["tp" if x.get("dich") in (None, "", THANH_PHAM) else "con"].add(x["ma"])
 		for y in (x.get("con") or {}).get("dong") or []:
 			if isinstance(y, dict) and y.get("ma"):
 				ra["con"].add(y["ma"])

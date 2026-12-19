@@ -176,6 +176,10 @@ def _chan_moi_duong():
 	dung("công thức con có bao bì: báo", bool(dx.kiem_nhom_phieu(dx.LOAI_MOI, phieu([hop]))))
 	la("thành phần bánh là bao bì: được", dx.kiem_nhom_phieu(dx.LOAI_MOI, phieu([], tp_ma=hop)), [])
 	dung("thành phần bánh là công cụ: báo", bool(dx.kiem_nhom_phieu(dx.LOAI_MOI, phieu([], tp_ma=cay))))
+	cap1 = {"sizes": [], "dong": [{"id": "a", "ma": hop, "ten": "Hộp", "dich": dx.CAP1}]}
+	dung("bao bì vào ruột (cấp 1): báo", bool(dx.kiem_nhom_phieu(dx.LOAI_MOI, cap1)))
+	cap1["dong"][0]["dich"] = dx.THANH_PHAM
+	la("bao bì vào thành phẩm: được", dx.kiem_nhom_phieu(dx.LOAI_MOI, cap1), [])
 	dung("điều chỉnh thêm công cụ: báo", bool(dx.kiem_nhom_phieu(dx.LOAI_DIEU_CHINH, {"sizes": [], "dong": [{"ma": cay}]})))
 
 	# Đường lưu thật: phiếu có mã công cụ (quét mã vạch, app cũ) không lưu được, không sinh phiếu.
