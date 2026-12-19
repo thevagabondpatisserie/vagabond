@@ -127,6 +127,14 @@ async function moToi(kq, vai) { TRA = { cua_toi: kq, lay_ma: { ma: '4821', link_
     var m = await moToi(cuaToi({ bo_phan: [], phong_ban: '' }));
     bang('không lấy mã', goiTen(m, 'lay_ma').length, 0);
     dung('câu', chu(m.khung).indexOf('Tài khoản chưa gắn bộ phận') >= 0 && chu(m.khung).indexOf('Phòng ban') >= 0);
+    dung('v913 chỉ đúng màn gắn bộ phận', chu(m.khung).indexOf('Bộ phận và người phụ trách') >= 0 && chu(m.khung).indexOf('Quản lý người dùng') < 0);
+  });
+
+  await ca('v913 bộ phận đã gắn nhưng chưa có tin Zalo: không báo chưa gắn', async function () {
+    var m = await moToi(cuaToi({ bo_phan: [], phong_ban: 'Bảo vệ' }));
+    bang('không lấy mã', goiTen(m, 'lay_ma').length, 0);
+    dung('không nói chưa gắn', chu(m.khung).indexOf('chưa gắn bộ phận') < 0);
+    dung('nói rõ bộ phận và chưa có tin', chu(m.khung).indexOf('Bảo vệ') >= 0 && chu(m.khung).indexOf('chưa có tin') >= 0);
   });
 
   await ca('đã nối: tắt một loại gửi đúng danh sách tắt; bật lại gửi rỗng', async function () {

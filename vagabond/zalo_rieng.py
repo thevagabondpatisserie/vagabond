@@ -64,6 +64,11 @@ BO_PHAN_NHAN = {
 	"Marketing": ("Marketing",),
 	"Vận hành": ("Bán hàng, cửa hàng", "Kho"),
 	"Nhân sự": ("Nhân sự",),
+	# v913 (anh Việt 18/12/2026, ảnh "Tài khoản chưa gắn bộ phận"): ba bộ phận trên site chưa có trong bảng
+	# nên người đã gắn vẫn bị báo chưa gắn. Bảo vệ, Tạp vụ chưa có loại tin riêng, màn nói rõ.
+	"Giám đốc": ("Ban giám đốc",),
+	"Phục vụ": ("Bán hàng, cửa hàng",),
+	"Giao hàng": ("Bán hàng, cửa hàng",),
 	"Ban Giám đốc": ("Ban giám đốc",),
 	"Ban giám đốc": ("Ban giám đốc",),
 }
