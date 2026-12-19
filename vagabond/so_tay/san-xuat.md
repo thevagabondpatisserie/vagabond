@@ -508,7 +508,7 @@ Từ khoá: duyệt phiếu đề xuất công thức, tạo mã và công thứ
 1. Mở phiếu Chờ Kế toán từ Việc cần làm (dòng 📝 Đề xuất công thức). Phiếu chụp từ sổ có ảnh sổ ở đầu, chạm để xem to.
 2. Thêm size và gram nếu bếp chưa ghi. Máy chọn sẵn chip Vào đâu; dòng nền vàng thì bấm chọn lại.
 3. Từng size bấm [[Chọn mã]], chọn mã thành phẩm bán ra của size đó.
-4. Bấm [[Tạo mã và công thức]]: máy tạo mã thành phần mới (BTPB), mã cấp 1, cấp 2 từng size (NBTP) và công thức nháp. Chưa ghi sổ.
+4. Bấm [[Tạo mã và công thức]]: máy tạo mã thành phần, mã cấp 1, cấp 2 (đầu BTPB, bếp và kho như mã cùng bếp) và công thức nháp. Mã cấp đã có thì dùng lại.
 5. Bấm từng công thức ở mục Đã tạo để xem lại.
 6. Bấm [[Ghi sổ tất cả]]: máy ghi sổ từ thành phần lên thành phẩm.
 7. Cần bếp sửa: bấm [[Hỏi lại bếp]], gõ câu hỏi.
@@ -668,7 +668,7 @@ Bốn chữ đầu của mã cho biết loại món. Mã chuẩn là đầu mã 
 | BPKG, CCDC, VVPP | Bao bì, công cụ dụng cụ, văn phòng phẩm | Nguyên liệu |
 | BTPB | Bán thành phẩm bánh | Bán thành phẩm |
 | BTPN | Bán thành phẩm nước (quầy bar) | Bán thành phẩm |
-| NBTP | Bán thành phẩm bánh ổ | Bán thành phẩm |
+| NBTP | Bán thành phẩm bánh ổ, mã cấp 1, cấp 2 cũ (mã mới từ 19/12/2026 dùng BTPB) | Bán thành phẩm |
 | BAWC | Bánh ổ (sinh nhật) | Thành phẩm |
 | BAWS | Bánh sỉ | Thành phẩm |
 | BAEN, BACF | Bánh lạnh, bánh khô (bánh lẻ) | Thành phẩm |

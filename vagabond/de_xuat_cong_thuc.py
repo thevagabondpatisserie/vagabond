@@ -468,14 +468,51 @@ def co_thay_doi(bang):
 
 
 def ten_cap(cap, ten_banh, size):
-	"""Tên mã cấp 1, cấp 2 theo nếp đang có trên site ("BTP Cấp 2 Bánh Ổ Very
-	Berry size 16cm"). Trả (tên mặt hàng, quy cách). THUẦN."""
+	"""Tên mã cấp 1, cấp 2 theo nếp Khải đặt từ 10/2026 ("BTP CAP2 Roman size
+	12", "BTP CAP2 Candle Size 16"; mã NBTP cũ ghi "BTP Cấp 2 ..., size 16cm").
+	Trả (tên mặt hàng, quy cách). Tên đầy đủ: ten_day_du_cap. THUẦN."""
 	so = "1" if cap == CAP1 else "2"
 	qc = ""
 	if size:
 		d = so_size(size)
-		qc = ("size %scm" % (int(d) if d == int(d) else d)) if d else str(size)
-	return ("BTP Cấp %s %s" % (so, (ten_banh or "").strip())).strip(), qc
+		qc = ("Size %s" % (int(d) if d == int(d) else d)) if d else str(size)
+	return ("BTP CAP%s %s" % (so, (ten_banh or "").strip())).strip(), qc
+
+
+def ten_day_du_cap(cap, ten_banh, size):
+	"""Tên món đầy đủ của mã cấp: tên và quy cách nối bằng dấu cách như Khải gõ. THUẦN."""
+	return " ".join(p for p in ten_cap(cap, ten_banh, size) if p)
+
+
+def ten_banh_tu_thanh_pham(ten):
+	"""Tên bánh lấy từ tên mã thành phẩm ("Bánh Ổ MONSOON, size 12cm" ra
+	"Monsoon"): bỏ quy cách sau dấu phẩy, bỏ chữ "Bánh Ổ"/"Bánh" ở đầu, chữ
+	in hoa hết thì viết hoa đầu chữ. THUẦN."""
+	t = " ".join(str(ten or "").split(",")[0].split())
+	t = re.sub(r"^(?:b[aá]nh\s+[oổ]\s+|b[aá]nh\s+)", "", t, flags=re.IGNORECASE).strip()
+	return t.title() if t and t.isupper() else t
+
+
+def khoa_ten_cap(ten):
+	"""Khoá so tên mã cấp 1, cấp 2: bỏ dấu, hoa thường, "Cấp 2" và "CAP2" như
+	nhau, "size 12cm" và "Size 12" như nhau. THUẦN."""
+	k = chuan_hoa(ten)
+	k = re.sub(r"^[a-z]{4}\d{5} ", "", k)  # Desk ghép mã vào đầu tên ("BTPB00286 BTP CAP2 ...")
+	k = re.sub(r"\bcap (\d)\b", r"cap\1", k)
+	return re.sub(r"\b(\d+(?: \d+)?) ?cm\b", r"\1", k)
+
+
+def ma_cap_co_san(cap, cac_ten_banh, size, ung_vien):
+	"""Mã cấp 1, cấp 2 đã có trên hệ cho đúng bánh, đúng size (#19/12: Khải tạo
+	tay BTPB00286 "BTP CAP2 Monsoon Size 12" rồi phiếu tạo thêm mã thứ hai).
+	So nguyên tên sau khi chuẩn hoá, không so lỏng: tên khác một chữ là bánh
+	khác. cac_ten_banh: tên bánh trên phiếu và tên mặt hàng của mã thành phẩm.
+	ung_vien: [{"ma", "ten"}]. Trả danh sách mã khớp, đã sắp. THUẦN."""
+	khoa = set()
+	for t in cac_ten_banh or ():
+		if t and str(t).strip():
+			khoa.add(khoa_ten_cap(ten_day_du_cap(cap, str(t).strip(), size)))
+	return sorted({u.get("ma") for u in ung_vien or () if u.get("ma") and khoa_ten_cap(u.get("ten")) in khoa})
 
 
 def ma_tiep(tien_to, ma_lon_nhat):
@@ -531,9 +568,13 @@ import frappe  # noqa: E402
 from frappe.utils import cint, flt  # noqa: E402
 
 NHOM_THANH_PHAN = "Bán thành phẩm Bánh"
-NHOM_CAP = "Nhân bán thành phẩm"
+# Anh Việt chốt 19/12/2026 theo Khải: mã cấp 1, cấp 2 máy tạo cũng vào nhóm
+# BTP bánh, đầu BTPB, như mã kế toán đang dùng ở danh mục món và tồn kho.
+# Nhóm cũ "Nhân bán thành phẩm" (NBTP) giữ nguyên cho các mã đã có.
+NHOM_CAP = NHOM_THANH_PHAN
+NHOM_CAP_CU = "Nhân bán thành phẩm"
 # Tiền tố mã khi nhóm hàng chưa khai ô Mã master (bench kiểm thử, site mới).
-TIEN_TO_MAC_DINH = {NHOM_THANH_PHAN: "BTPB", NHOM_CAP: "NBTP"}
+TIEN_TO_MAC_DINH = {NHOM_THANH_PHAN: "BTPB", NHOM_CAP_CU: "NBTP"}
 
 
 def _ct():
@@ -911,7 +952,7 @@ def gia_ma(ma, dvt=None):
 
 # --------------------------------------------- Khải tạo mã và công thức nháp
 
-def _tao_ma(nhom, ten_mat_hang, quy_cach, dvt, ton_kho, chang_ma):
+def _tao_ma(nhom, ten_mat_hang, quy_cach, dvt, ton_kho, chang_ma, ten_day_du=None, cai_dat=None):
 	tien_to = ""
 	if frappe.get_meta("Item Group").has_field("custom_ma_master"):
 		tien_to = (frappe.db.get_value("Item Group", nhom, "custom_ma_master") or "").strip().upper()
@@ -927,7 +968,7 @@ def _tao_ma(nhom, ten_mat_hang, quy_cach, dvt, ton_kho, chang_ma):
 		ma = ma_tiep(tien_to, lon)
 		it = frappe.new_doc("Item")
 		it.item_code = ma
-		it.item_name = ghep_ten(ten_mat_hang, quy_cach)[:140]
+		it.item_name = (ten_day_du or ghep_ten(ten_mat_hang, quy_cach))[:140]
 		it.item_group = nhom
 		it.stock_uom = dvt
 		it.is_stock_item = 1 if ton_kho else 0
@@ -937,10 +978,73 @@ def _tao_ma(nhom, ten_mat_hang, quy_cach, dvt, ton_kho, chang_ma):
 				("custom_loai_hang", "Bán thành phẩm"), ("custom_chang_btp", chang_ma)):
 			if v and meta.has_field(f):
 				it.set(f, v)
+		cd = cai_dat or {}
+		for f in ("custom_bep_phu_trach", "custom_kho_nguyen_lieu_sx"):
+			if cd.get(f) and meta.has_field(f):
+				it.set(f, cd[f])
+		if cd.get("kho_mac_dinh"):
+			it.append("item_defaults", {"company": frappe.db.get_single_value("Global Defaults", "default_company"),
+				"default_warehouse": cd["kho_mac_dinh"]})
 		it.insert(ignore_permissions=True)
 		return it.name
 	finally:
 		frappe.db.sql("select release_lock(%s)", ("vgb_ma_" + tien_to,))
+
+
+def _ung_vien_cap():
+	"""Mọi mã BTP bánh đang dùng ở cả nhóm mới và nhóm cũ, không giới hạn số dòng."""
+	return frappe.get_all("Item", filters={"disabled": 0, "item_group": ["in", [NHOM_THANH_PHAN, NHOM_CAP_CU]]},
+		fields=["name as ma", "item_name as ten"], limit_page_length=0)
+
+
+def _ten_banh_thanh_pham(ma_tp):
+	"""Tên bánh của mã thành phẩm (ten_banh_tu_thanh_pham)."""
+	if not ma_tp:
+		return ""
+	t = ""
+	if frappe.get_meta("Item").has_field("custom_ten_mat_hang"):
+		t = frappe.db.get_value("Item", ma_tp, "custom_ten_mat_hang") or ""
+	return ten_banh_tu_thanh_pham(t.strip() or frappe.db.get_value("Item", ma_tp, "item_name"))
+
+
+def _cai_dat_cap(ma_tp):
+	"""Cài đặt sản xuất cho mã cấp mới, như Khải cài tay (19/12/2026): bếp phụ
+	trách theo mã thành phẩm; đơn vị, kho lấy nguyên liệu và kho mặc định chép
+	từ mã BTP tồn kho Khải tạo gần nhất của cùng bếp. Không đoán tên kho."""
+	meta = frappe.get_meta("Item")
+	if not (meta.has_field("custom_bep_phu_trach") and meta.has_field("custom_kho_nguyen_lieu_sx")):
+		return {}
+	bep = frappe.db.get_value("Item", ma_tp, "custom_bep_phu_trach") if ma_tp else None
+	if not bep:
+		return {}
+	mau = frappe.get_all("Item", filters={"item_group": NHOM_THANH_PHAN, "disabled": 0, "is_stock_item": 1,
+		"custom_bep_phu_trach": bep, "custom_kho_nguyen_lieu_sx": ["is", "set"]},
+		fields=["name", "stock_uom", "custom_kho_nguyen_lieu_sx"], order_by="creation desc", limit_page_length=1)
+	cd = {"custom_bep_phu_trach": bep}
+	if mau:
+		cd["custom_kho_nguyen_lieu_sx"] = mau[0].custom_kho_nguyen_lieu_sx
+		cd["dvt"] = mau[0].stock_uom
+		cd["kho_mac_dinh"] = frappe.db.get_value("Item Default", {"parent": mau[0].name, "parenttype": "Item"},
+			"default_warehouse") or mau[0].custom_kho_nguyen_lieu_sx
+	return cd
+
+
+def _ma_cap(cap, ten_banh, size, ma_tp, ung_vien):
+	"""Mã cấp cho một size: dùng lại mã đã có đúng tên, không có thì tạo mã mới
+	đầu BTPB, cài bếp, kho như Khải. Nhiều mã cùng tên thì dừng để kế toán tắt
+	mã thừa, không tự chọn. Trả (mã, đơn vị kho, có phải mã có sẵn)."""
+	ten_tp = _ten_banh_thanh_pham(ma_tp)
+	co = ma_cap_co_san(cap, (ten_banh, ten_tp), size, ung_vien)
+	if len(co) > 1:
+		frappe.throw("Size %s: đã có %d mã %s cùng tên (%s). Tắt mã thừa trên Desk (Disabled) rồi bấm lại." % (
+			size, len(co), "cấp 1" if cap == CAP1 else "cấp 2", ", ".join(co)))
+	if co:
+		return co[0], frappe.db.get_value("Item", co[0], "stock_uom") or "Cái", True
+	ten = ten_tp or ten_banh
+	ten_mh, qc = ten_cap(cap, ten, size)
+	cd = _cai_dat_cap(ma_tp)
+	dvt = cd.get("dvt") or "Cái"
+	return _tao_ma(NHOM_CAP, ten_mh, qc, dvt, True, CHANG_MA[cap], ten_day_du_cap(cap, ten, size), cd), dvt, False
 
 
 def _tao_bom(ma, so_luong, dvt, dong, chang):
@@ -1018,7 +1122,8 @@ def tao_nhap(name, ma_thanh_pham=None):
 		frappe.throw("Chưa tạo được:<br>" + "<br>".join(loi[:8]))
 	kh = ke_hoach(d)
 	by_id = {x.get("id"): x for x in d["dong"]}
-	kq = {"ma_moi": {}, "bom": [], "cap": {}}
+	kq = {"ma_moi": {}, "bom": [], "cap": {}, "dung_lai": []}
+	ung_vien = _ung_vien_cap()
 	# 1. Thành phần mới (theo thứ tự: cái được dùng trong công thức con tạo trước).
 	for i in kh["moi"]:
 		x = by_id[i]
@@ -1038,24 +1143,27 @@ def tao_nhap(name, ma_thanh_pham=None):
 	# 2. Cấp 1, cấp 2 từng size, rồi thành phẩm.
 	for s, n in kh["size"].items():
 		kq["cap"][s] = {}
+		dvt_cap = {}
 		for cap, bac in ((CAP1, 1), (CAP2, 2)):
 			if not n[cap]:
 				continue
-			ten, qc = ten_cap(cap, doc.ten_banh, s)
-			ma = _tao_ma(NHOM_CAP, ten, qc, "Cái", True, CHANG_MA[cap])
+			ma, dvt, co_san = _ma_cap(cap, doc.ten_banh, s, mtp[s], ung_vien)
+			if co_san:
+				kq["dung_lai"].append(ma)
 			kq["cap"][s][cap] = ma
+			dvt_cap[cap] = dvt
 			dong = []
 			for k in n[cap]:
 				if k[0] == "cap":
-					dong.append((kq["cap"][s][k[1]], 1, "Cái"))
+					dong.append((kq["cap"][s][k[1]], 1, dvt_cap[k[1]]))
 				else:
 					m, u = ma_dong(k[1])
 					dong.append((m, k[2], u))
-			kq["bom"].append({"bom": _tao_bom(ma, 1, "Cái", dong, CHANG_BOM[cap]), "ma": ma, "bac": bac})
+			kq["bom"].append({"bom": _tao_bom(ma, 1, dvt, dong, CHANG_BOM[cap]), "ma": ma, "bac": bac})
 		dong = []
 		for k in n["tp"]:
 			if k[0] == "cap":
-				dong.append((kq["cap"][s][k[1]], 1, "Cái"))
+				dong.append((kq["cap"][s][k[1]], 1, dvt_cap[k[1]]))
 			else:
 				m, u = ma_dong(k[1])
 				dong.append((m, k[2], u))

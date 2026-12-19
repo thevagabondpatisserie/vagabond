@@ -40,7 +40,6 @@ def _chup_so():
 	_uom("Gram"); _uom("Cái")
 	tag = uuid.uuid4().hex[:4].upper()
 	_nhom(dx.NHOM_THANH_PHAN, "KSA" + tag)
-	_nhom(dx.NHOM_CAP, "KSB" + tag)
 	dao_hop, dao_tuoi, duong = _mon_thu("KT880-DAOH-" + tag), _mon_thu("KT880-DAOT-" + tag), _mon_thu("KT880-DUONG-" + tag)
 	tp = _mon_thu("KT880-TP16-" + tag)
 	for m in (dao_hop, dao_tuoi, duong):
