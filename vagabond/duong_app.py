@@ -118,7 +118,9 @@ MAN = (
 	# v611: đặt bàn khách gửi từ web (dat_ban.py, 57-dat-ban.js).
 	("DATBAN", "Thông tin đặt bàn", "thong-tin-dat-ban"),
 	# v630: bánh thiết kế riêng đặt và cọc trên web (thiet_ke_rieng.py, 63-don-dat-truoc.js).
-	("DDT", "Đơn bánh thiết kế riêng", None),
+	# v914 đổi tên màn (trùng chữ với Quản lý đơn hàng đặt trước) nhưng GIỮ slug
+	# cũ: đường dẫn /don-dat-truoc đã chạy thật từ v630, nhân viên đã lưu.
+	("DDT", "Đơn bánh thiết kế riêng", "don-dat-truoc"),
 	# v630: bánh sỉ trên web (banh_si.py, 64-banh-si.js): đơn sỉ theo ngày giao,
 	# và màn Sales duyệt đăng ký, bật công nợ, khai giá riêng từng khách.
 	("BSI", "Đơn sỉ web", None),
