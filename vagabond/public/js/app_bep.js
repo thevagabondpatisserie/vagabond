@@ -29783,7 +29783,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '912';
+var APPVER = '916';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -53449,7 +53449,7 @@ function scrCongThucSua() {
       if (t.dataset && t.dataset.p != null) { var j = +t.dataset.p; st.dong[j].sl = r3(st.dong[j].sl + 1); return draw(); }
     };
     document.getElementById('ctThem').onclick = function () {
-      mfgPickItem('Thêm nguyên liệu', leavesUnder(['Mua vào', 'Sản xuất']), async function (code) {
+      mfgPickItem('Thêm nguyên liệu', dxNhomChon(true), async function (code) {
         if (st.dong.some(function (x) { return x.ma === code; })) return toast('Nguyên liệu này đã có trong công thức');
         busy(1);
         try {
@@ -84093,6 +84093,13 @@ async function scrLichGoiY() {
    điều chỉnh) có bảng trước và sau. Máy chủ: vagabond/de_xuat_cong_thuc.py. */
 
 var DX = { ds: null, tt: '', f: null, goiY: {} };
+/* LUẬT LÕI (anh Việt 19/12/2026): công thức chỉ gồm nguyên liệu và bán thành phẩm, không bao
+   giờ công cụ dụng cụ, tài sản, văn phòng phẩm, dịch vụ. Bao bì chỉ ở thành phần của bánh
+   thành phẩm, không trong công thức con. Cùng danh sách với de_xuat_cong_thuc.NHOM_NL_CONG_THUC
+   và NHOM_BAO_BI (ca thu_goi_y_nguyen_lieu_916 chốt khớp). */
+var DX_NHOM_NL = ['Nguyên vật liệu Thô', 'Nguyên vật liệu Sonneto', 'Bán thành phẩm Bánh', 'Bán thành phẩm Nước', 'Nhân bán thành phẩm'];
+var DX_NHOM_BAO_BI = ['Bao bì'];
+function dxNhomChon(baoBi) { return leavesUnder(DX_NHOM_NL.concat(baoBi ? DX_NHOM_BAO_BI : [])); }
 var dxKhoiPhuc = null;
 var DX_SIZE = ['12', '16', '18', '20', 'Slice'];
 var DX_DICH = [
@@ -84492,7 +84499,7 @@ function scrDxSua(name) {
       clearTimeout(tmr[tn]);
       tmr[tn] = setTimeout(async function () {
         if ((y.ten || '').trim().length < 3) { DX.goiY[tn] = []; return; }
-        try { DX.goiY[tn] = await api('vagabond.de_xuat_cong_thuc.goi_y_ma', { ten: y.ten }); } catch (er) { DX.goiY[tn] = []; }
+        try { DX.goiY[tn] = await api('vagabond.de_xuat_cong_thuc.goi_y_ma', { ten: y.ten, bao_bi: 1 }); } catch (er) { DX.goiY[tn] = []; }
         if (!(DX.goiY[tn] || []).length || !conMan()) return;
         draw();
         /* Vẽ lại để hiện mã gần giống: trả con trỏ về ô đang gõ. */
@@ -84552,7 +84559,7 @@ function scrDxSua(name) {
     if ((t = e.target.closest('[data-dxctim]')) && sua) {
       var q2 = t.getAttribute('data-dxctim').split('|'), xq = timDong(q2[0]), yq = xq && xq.con && xq.con.dong[+q2[1]];
       if (!yq) return;
-      return mfgPickItem('Sổ ghi "' + (yq.viet || yq.ten || '') + '"', leavesUnder(['Mua vào', 'Sản xuất']), async function (code) {
+      return mfgPickItem('Sổ ghi "' + (yq.viet || yq.ten || '') + '"', dxNhomChon(false), async function (code) {
         try { var it = await api('frappe.client.get', { doctype: 'Item', name: code }); dxDatMa(yq, code, it.item_name || code, it.stock_uom); }
         catch (er) { return toast(errMsg(er), 5000); }
         if (conMan()) draw();
@@ -84579,7 +84586,7 @@ function scrDxSua(name) {
     if (!x) return;
     x.con = x.con || { me: 0, dong: [] };
     if (kieu === 'co') {
-      return mfgPickItem('Nguyên liệu của ' + (x.ten || 'thành phần'), leavesUnder(['Mua vào', 'Sản xuất']), async function (code) {
+      return mfgPickItem('Nguyên liệu của ' + (x.ten || 'thành phần'), dxNhomChon(false), async function (code) {
         try { var it = await api('frappe.client.get', { doctype: 'Item', name: code }); x.con.dong.push({ ma: code, ten: it.item_name || code, sl: 0, dvt: it.stock_uom }); }
         catch (er) { return toast(errMsg(er), 5000); }
         draw();
@@ -84595,7 +84602,7 @@ function scrDxSua(name) {
   function dxNoi() {
     var tc = document.getElementById('dxThemCo');
     if (tc) tc.onclick = function () {
-      mfgPickItem('Thành phần có sẵn', leavesUnder(['Mua vào', 'Sản xuất']), async function (code) {
+      mfgPickItem('Thành phần có sẵn', dxNhomChon(true), async function (code) {
         if (dl.dong.some(function (y) { return y.ma === code; })) return toast('Thành phần này đã có trong phiếu');
         try { var it = await api('frappe.client.get', { doctype: 'Item', name: code });
           dl.dong.push({ id: dxId(), ma: code, ten: it.item_name || code, dvt: it.stock_uom, dich: '', gram: {} }); }

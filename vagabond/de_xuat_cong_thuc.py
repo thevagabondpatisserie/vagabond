@@ -102,8 +102,80 @@ def xep_goi_y(ten, ung_vien, toi_da=8):
 		d = diem_khop(chu, u.get("ten"))
 		if d > 0:
 			ra.append(dict(u, diem=d))
-	ra.sort(key=lambda x: (-x["diem"], len(x.get("ten") or ""), x.get("ma") or ""))
+	ra.sort(key=_khoa_xep)
 	return ra[:toi_da]
+
+
+def _khoa_xep(x):
+	"""Nhiều chữ trùng trước; hoà thì mã mua gần đây trước (uu, v916), tên ngắn, mã."""
+	return (-x["diem"], -(x.get("uu") or 0), len(x.get("ten") or ""), x.get("ma") or "")
+
+
+# Anh Việt 19/12/2026: nguyên liệu hay đứt hàng (chocolate), chỉ gợi ý mã CÒN MUA. Nguyên
+# liệu không có hoá đơn hay phiếu nhập mua trong NGAY_MUA_GAN ngày thì không lên chip gợi ý
+# (vẫn tìm được ở Tìm mã khác). Bán thành phẩm tự làm, không mua, luôn giữ.
+NGAY_MUA_GAN = 180
+NHOM_NVL = ("Nguyên vật liệu Thô", "Nguyên vật liệu Sonneto")
+
+
+def uu_tien_mua(xep, ngay_mua, hom_nay, ngay=NGAY_MUA_GAN):
+	"""Lọc và xếp ứng viên theo lần mua gần nhất. THUẦN.
+
+	xep: [{"ma", "ten", "diem", "nvl": True nếu là nguyên liệu mua}], ngay_mua: {mã: date}.
+	Bỏ nguyên liệu không mua trong `ngay` ngày; không mã nào còn mua thì giữ cả (Bếp vẫn có
+	gợi ý). Cùng điểm thì mã mua gần hơn đứng trước."""
+	ra = []
+	for u in xep or ():
+		d = ngay_mua.get(u["ma"])
+		gan = bool(d) and 0 <= (hom_nay - d).days <= ngay
+		ra.append(dict(u, uu=d.toordinal() if gan else 0, mua_gan=gan))
+	con = [u for u in ra if u["mua_gan"] or not u.get("nvl")]
+	ra = con or ra
+	ra.sort(key=_khoa_xep)
+	return ra
+
+
+# LUẬT LÕI (anh Việt 19/12/2026, AGENTS.md mục Viết code): công thức chỉ gồm NGUYÊN LIỆU và
+# BÁN THÀNH PHẨM. Máy không bao giờ gợi ý công cụ dụng cụ (cây đánh trứng, túi đá gel), tài sản,
+# văn phòng phẩm, dịch vụ vào công thức. Bao bì chỉ được ở dòng thành phần của bánh thành phẩm
+# (hộp, đế), không bao giờ trong công thức con (nhân, kem, cốt). Một nguồn cho máy chủ
+# (ung_vien_ma) và màn (DX_NHOM_NL, DX_NHOM_BAO_BI trong 72-de-xuat-cong-thuc.js); ca
+# thu_goi_y_nguyen_lieu_916 chốt hai bên khớp. Nhóm con trên cây được nhận theo lft, rgt.
+NHOM_NL_CONG_THUC = (
+	"Nguyên vật liệu Thô", "Nguyên vật liệu Sonneto",
+	"Bán thành phẩm Bánh", "Bán thành phẩm Nước", "Nhân bán thành phẩm",
+)
+NHOM_BAO_BI = ("Bao bì",)
+
+# Chữ viết tắt của Bếp trên sổ (cả tên viết, đã bỏ dấu) -> các cách gọi đầy đủ để tìm mã.
+# Chỉ áp khi CẢ tên viết đúng bằng chữ tắt: "Raspberry gel" vẫn là gel, "Gel" là gel mass.
+# Thêm chữ mới vào đây; chữ Bếp đã chọn mã thì máy tự nhớ (doc_so_cong_thuc.hoc_lua_chon).
+VIET_TAT = {
+	"whip": ("whipping cream", "kem whipping"),
+	"whipping": ("whipping cream", "kem whipping"),
+	# Bếp xác nhận 19/12: "Gel" trong mọi công thức là gel mass (gelatin 1 : 5 nước).
+	"gel": ("gel mass", "gelatin mass", "gelatine mass"),
+	"gel mass": ("gel mass", "gelatin mass", "gelatine mass"),
+	"white c": ("white chocolate", "chocolate trang"),
+	"whitec": ("white chocolate", "chocolate trang"),
+	"white choco": ("white chocolate", "chocolate trang"),
+	"wc": ("white chocolate", "chocolate trang"),
+	"dark c": ("dark chocolate", "chocolate den"),
+	"dark choco": ("dark chocolate", "chocolate den"),
+	"milk c": ("milk chocolate", "chocolate sua"),
+	"milk choco": ("milk chocolate", "chocolate sua"),
+	"mas": ("mascarpone",),
+	"masc": ("mascarpone",),
+	"mascar": ("mascarpone",),
+	"cc": ("cream cheese",),
+}
+
+
+def mo_rong(ten):
+	"""Các cách gọi để tìm mã cho một tên viết trên sổ. Chữ tắt của Bếp thì đổi sang tên
+	đầy đủ; còn lại giữ nguyên. THUẦN."""
+	k = chuan_hoa(ten)
+	return list(VIET_TAT.get(k) or (ten,))
 
 
 def so_size(s):
@@ -528,7 +600,7 @@ def ma_viec(trang_thai, la_duyet, la_nguoi_lap):
 # ------------------------------------------------------------ phần chạm hệ
 
 import frappe  # noqa: E402
-from frappe.utils import cint, flt  # noqa: E402
+from frappe.utils import cint, flt, getdate  # noqa: E402
 
 NHOM_THANH_PHAN = "Bán thành phẩm Bánh"
 NHOM_CAP = "Nhân bán thành phẩm"
@@ -861,34 +933,95 @@ def huy(name):
 
 
 @frappe.whitelist()
-def goi_y_ma(ten):
+def goi_y_ma(ten, bao_bi=None):
 	"""Mã có sẵn gần giống một tên thành phần: tìm theo TỪNG chữ (không cần đúng
-	thứ tự), bỏ dấu, rồi xếp theo số chữ trùng."""
+	thứ tự), bỏ dấu, rồi xếp theo số chữ trùng. bao_bi=1 chỉ cho dòng thành phần
+	của bánh thành phẩm (hộp, đế)."""
 	_kiem_lap()
-	return ung_vien_ma(ten)
+	return ung_vien_ma(ten, bao_bi=str(bao_bi or "") in ("1", "true", "True"))
 
 
-def ung_vien_ma(ten):
-	"""Một nguồn tìm mã gần giống (nút gợi ý của phiếu và máy đọc sổ v880)."""
-	chu = tach_chu(ten)
-	if not chu:
+def ung_vien_ma(ten, bao_bi=False):
+	"""Một nguồn tìm mã gần giống (nút gợi ý của phiếu và máy đọc sổ v880).
+
+	Chỉ mã trong nhóm nguyên liệu, bán thành phẩm và nhóm con (luật lõi 19/12/2026);
+	bao_bi=True thêm nhóm Bao bì cho dòng thành phần của bánh thành phẩm. Chữ tắt của
+	Bếp (Whip, Gel, White-C) tìm theo tên đầy đủ (mo_rong)."""
+	cach = [c for c in mo_rong(ten) if tach_chu(c)]
+	if not cach:
 		return []
 	# Ứng viên: khớp BẤT KỲ chữ nào (gần giống, không cần đủ chữ); mẫu like lấy
 	# của tim_kiem.cac_mau để "duong" vẫn ra "Đường" (CSDL coi d, đ khác nhau).
 	from vagabond import tim_kiem
 
-	tham, hoac = {}, []
+	goc = list(NHOM_NL_CONG_THUC) + (list(NHOM_BAO_BI) if bao_bi else [])
+	tham, hoac = {"goc": tuple(goc)}, []
+	chu = []
+	for c in cach:
+		chu.extend(t for t in tach_chu(c) if t not in chu)
 	for i, t in enumerate(chu):
 		for j, m in enumerate(tim_kiem.cac_mau(t)):
 			k = "gy%d_%d" % (i, j)
 			tham[k] = m
-			hoac.append("item_name like %%(%s)s or name like %%(%s)s" % (k, k))
+			hoac.append("i.item_name like %%(%s)s or i.name like %%(%s)s" % (k, k))
+	tham["nvl"] = NHOM_NVL
 	rows = frappe.db.sql(
-		"select name, item_name, stock_uom from `tabItem` where disabled=0 and (%s) order by modified desc limit 400" % " or ".join(hoac),
+		"""select i.name, i.item_name, i.stock_uom, %s as nvl from `tabItem` i
+		join `tabItem Group` g on g.name = i.item_group
+		where i.disabled=0 and (%s) and %s
+		order by i.modified desc limit 400""" % (_DK_NHOM.replace("%(goc)s", "%(nvl)s"), " or ".join(hoac), _DK_NHOM),
 		tham, as_dict=True)
 	# CSDL so có dấu theo bảng mã của nó; xếp lại bằng tên đã bỏ dấu cho chắc.
-	uv = [{"ma": r.name, "ten": r.item_name, "dvt": r.stock_uom} for r in rows]
-	return xep_goi_y(ten, uv)
+	uv = [{"ma": r.name, "ten": r.item_name, "dvt": r.stock_uom, "nvl": bool(r.nvl)} for r in rows]
+	xep = xep_nhieu_cach(cach, uv, toi_da=60)
+	return uu_tien_mua(xep, ngay_mua_gan([u["ma"] for u in xep]), getdate())[:8]
+
+
+def ngay_mua_gan(cac_ma):
+	"""Ngày mua gần nhất của từng mã: hoá đơn mua hoặc phiếu nhập mua đã ghi sổ."""
+	if not cac_ma:
+		return {}
+	ra = {}
+	for bang, cha in (("Purchase Invoice Item", "Purchase Invoice"), ("Purchase Receipt Item", "Purchase Receipt")):
+		for ma, ngay in frappe.db.sql(
+				"""select c.item_code, max(p.posting_date) from `tab%s` c join `tab%s` p on p.name = c.parent
+				where p.docstatus = 1 and c.item_code in %%(ma)s group by c.item_code""" % (bang, cha),
+				{"ma": tuple(cac_ma)}):
+			d = getdate(ngay) if ngay else None
+			if d and (ma not in ra or d > ra[ma]):
+				ra[ma] = d
+	return ra
+
+
+# Điều kiện "mã thuộc nhóm được vào công thức" (g là Item Group của mã, %(goc)s là nhóm gốc).
+_DK_NHOM = """exists (select 1 from `tabItem Group` r
+			where r.name in %(goc)s and g.lft >= r.lft and g.rgt <= r.rgt)"""
+
+
+def ma_trong_nhom(cac_ma, bao_bi=False):
+	"""Các mã (trong cac_ma) còn dùng và thuộc nhóm được vào công thức, kèm tên, đơn vị.
+	Mã Bếp từng chọn mà nay ngoài nhóm (vd công cụ chọn nhầm trước 19/12) bị bỏ."""
+	cac_ma = [m for m in cac_ma or () if m]
+	if not cac_ma:
+		return []
+	goc = list(NHOM_NL_CONG_THUC) + (list(NHOM_BAO_BI) if bao_bi else [])
+	rows = frappe.db.sql(
+		"""select i.name, i.item_name, i.stock_uom from `tabItem` i
+		join `tabItem Group` g on g.name = i.item_group
+		where i.disabled=0 and i.name in %%(ma)s and %s""" % _DK_NHOM,
+		{"goc": tuple(goc), "ma": tuple(cac_ma)}, as_dict=True)
+	return [{"ma": r.name, "ten": r.item_name, "dvt": r.stock_uom} for r in rows]
+
+
+def xep_nhieu_cach(cach, ung_vien, toi_da=8):
+	"""xep_goi_y cho nhiều cách gọi một tên: mỗi mã lấy điểm cao nhất. THUẦN."""
+	tot = {}
+	for c in cach:
+		for u in xep_goi_y(c, ung_vien, toi_da=len(ung_vien or ()) or 1):
+			if u["ma"] not in tot or u["diem"] > tot[u["ma"]]["diem"]:
+				tot[u["ma"]] = u
+	ra = sorted(tot.values(), key=_khoa_xep)
+	return ra[:toi_da]
 
 
 @frappe.whitelist()

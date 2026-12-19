@@ -458,7 +458,7 @@ function scrCongThucSua() {
       if (t.dataset && t.dataset.p != null) { var j = +t.dataset.p; st.dong[j].sl = r3(st.dong[j].sl + 1); return draw(); }
     };
     document.getElementById('ctThem').onclick = function () {
-      mfgPickItem('Thêm nguyên liệu', leavesUnder(['Mua vào', 'Sản xuất']), async function (code) {
+      mfgPickItem('Thêm nguyên liệu', dxNhomChon(true), async function (code) {
         if (st.dong.some(function (x) { return x.ma === code; })) return toast('Nguyên liệu này đã có trong công thức');
         busy(1);
         try {
