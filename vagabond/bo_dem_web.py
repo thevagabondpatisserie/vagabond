@@ -40,6 +40,13 @@ NEN = {
 	"co_the_ban_hom_nay": "vagabond.kiem_banh._co_the_ban_hom_nay_tinh",
 }
 CHO_LANH = 2.0     # chờ tối đa khi chưa có bản nào và request khác đang tính
+# v913 (đo site sau deploy v912, 19/12 07:31-07:40): trang mở thưa hơn 5 phút thì bản cũ
+# hết hạn GIAY_GIU, request kế tiếp lại tính 10-11 giây ngay trong request; hai request sát
+# nhau thì request sau chờ CHO_LANH 2 giây rồi tự tính thêm lần nữa. Hàm có việc nền giữ
+# bản cũ lâu hơn (lượt đọc bản cũ đã xếp việc nền tính lại ngay, nên khách chỉ thấy bản cũ
+# một lượt), và request sau chờ request đang tính thay vì tính chồng.
+GIAY_GIU_NEN = 3 * 3600
+CHO_LANH_NEN = 12.0
 BUOC_CHO = 0.1
 
 
@@ -60,9 +67,14 @@ def _doc(c, khoa):
 	return None, True
 
 
-def _ghi(c, khoa, gt, luc):
+def giay_giu(ten):
+	"""THUẦN. Redis giữ bản cũ của hàm này bao lâu."""
+	return GIAY_GIU_NEN if ten in NEN else GIAY_GIU
+
+
+def _ghi(c, khoa, gt, luc, ten=None):
 	try:
-		c.set_value(khoa, {"luc": luc, "gt": gt}, expires_in_sec=GIAY_GIU)
+		c.set_value(khoa, {"luc": luc, "gt": gt}, expires_in_sec=giay_giu(ten))
 	except Exception:
 		pass
 
@@ -101,8 +113,9 @@ def qua_bo_dem(ten, tinh, giay=GIAY_DEM, bay=None, ngu=None):
 		return tinh()
 	if goi and bay() - goi["luc"] < giay:
 		return goi["gt"]
-	nen = bool(goi) and ten in NEN
-	if _giu_khoa(c, khoa, GIAY_KHOA_NEN if nen else GIAY_KHOA):
+	co_nen = ten in NEN
+	nen = bool(goi) and co_nen
+	if _giu_khoa(c, khoa, GIAY_KHOA_NEN if co_nen else GIAY_KHOA):
 		giao_nen = False
 		try:
 			# Codex #622: giữa lúc đọc bản cũ và lúc giành khoá, request khác có thể
@@ -116,17 +129,17 @@ def qua_bo_dem(ten, tinh, giay=GIAY_DEM, bay=None, ngu=None):
 				giao_nen = True
 				return goi["gt"]
 			ra = tinh()
-			_ghi(c, khoa, ra, bay())
+			_ghi(c, khoa, ra, bay(), ten)
 			return ra
 		finally:
 			if not giao_nen:
 				_tha_khoa(c, khoa)
 	if goi:
 		return goi["gt"]
-	da_cho = 0.0
-	while da_cho < CHO_LANH:
+	tran_cho = CHO_LANH_NEN if co_nen else CHO_LANH
+	# Đếm bước nguyên: cộng dồn 0,1 bằng số thực có thể lố thêm một bước.
+	for _ in range(int(round(tran_cho / BUOC_CHO))):
 		ngu(BUOC_CHO)
-		da_cho += BUOC_CHO
 		goi, _ = _doc(c, khoa)
 		if goi:
 			return goi["gt"]
@@ -157,7 +170,7 @@ def tinh_nen(ten, khoa, bay=None):
 		if not duong:
 			return
 		ra = frappe.get_attr(duong)()
-		_ghi(c, khoa, ra, bay())
+		_ghi(c, khoa, ra, bay(), ten)
 	except Exception:
 		pass
 	finally:

@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v913
+- Không đổi thao tác: tiếp v912, máy chủ giữ số tab In store lâu hơn nên lúc trang đặt bánh mở thưa (sáng sớm, giữa buổi) không còn lượt tính 10 giây chiếm chỗ của app; hai khách mở cùng lúc thì chỉ tính một lần.
+
 ## v912
 - Không đổi thao tác: app nhanh hơn lúc đông khách. Máy chủ thôi tính tab In store của trang đặt bánh ngay trong lời gọi của khách (mỗi lượt 2-20 giây, chiếm chỗ làm các nút trên app phải chờ), nay tính bằng việc nền; bảng Chọn món ở Tính tiền bấm món chỉ vẽ lại dòng vừa bấm. Nhân viên tải lại app là xong.
 
