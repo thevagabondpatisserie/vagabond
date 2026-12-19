@@ -468,8 +468,17 @@ Bếp vẫn viết công thức vào sổ như cũ. Chụp trang sổ, máy đ�
 
 **Lưu ý**
 - Ảnh sổ đi kèm phiếu, Kế toán xem được để đối chiếu.
-- Máy chỉ gợi ý nguyên liệu và bán thành phẩm, không bao giờ gợi ý công cụ dụng cụ (cây đánh trứng, túi đá gel). Bao bì (hộp, đế) chỉ chọn được ở thành phần của bánh thành phẩm, không có trong công thức con (nhân, kem, cốt).
-- Máy hiểu chữ viết tắt của Bếp: Whip là whipping cream, Gel là gel mass (gelatin 1 : 5 nước), White C là white chocolate, Dark-C là dark chocolate, Mas là mascarpone. Chữ tắt khác: Bếp chọn đúng mã một lần, máy nhớ và đưa mã đó lên đầu lần sau; đã chọn cùng một mã ở 2 phiếu gửi đi thì lần sau máy tự điền.
+
+## Máy gợi ý nguyên liệu cho dòng sổ
+Từ khoá: gợi ý nguyên liệu, chữ viết tắt, Whip, Gel, gel mass, White C, công cụ dụng cụ, đứt hàng, máy nhớ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp, Lab, Kế toán | Sản xuất, ô [[Đề xuất công thức]] | Chip gợi ý trong ô vàng, [[🔍 Tìm mã khác]] |
+
+- Máy chỉ gợi ý nguyên liệu và bán thành phẩm, không bao giờ công cụ dụng cụ (cây đánh trứng, túi đá gel). Bao bì (hộp, đế) chỉ chọn được ở thành phần của bánh thành phẩm, không có trong công thức con (nhân, kem, cốt).
+- Chữ tắt máy hiểu: Whip là whipping cream, Gel là gel mass (gelatin 1 : 5 nước), White C là white chocolate, Dark-C là dark chocolate, Mas là mascarpone.
+- Chữ tắt khác: chọn đúng mã một lần, máy nhớ và đưa mã đó lên đầu lần sau. Cùng một mã ở 2 phiếu đã gửi thì lần sau máy tự điền.
 - Nguyên liệu không có hoá đơn hay phiếu nhập mua trong 180 ngày (hãng cũ đứt hàng) không lên chip gợi ý; vẫn tìm được ở [[🔍 Tìm mã khác]]. Bán thành phẩm luôn được gợi ý.
 
 ## Đề xuất công thức bánh mới
