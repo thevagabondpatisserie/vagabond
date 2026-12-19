@@ -152,8 +152,10 @@ def _tien():
 	frappe.db.set_single_value(at.DT_CD, "tran_app_ai", int(da) + 1)
 	with _La(tm), p[0], p[1], _xep_gia(xep):
 		l2 = aa.chay(app)["lan"]
+	n_goi = len(gia.than)
+	dung("lần đầu có gọi AI thật (bước công cụ rồi trả lời)", n_goi >= 2)
 	with p[0], p[1]:
-		la("trần app không đủ cho lần gọi: dừng trước khi gọi", (aa.chay_nen(l2, goi_ai=gia), len(gia.than)), ("dung", 1))
+		la("trần app không đủ cho lần gọi: dừng trước khi gọi", (aa.chay_nen(l2, goi_ai=gia), len(gia.than)), ("dung", n_goi))
 	r2 = frappe.get_doc(aa.DT_LAN, l2)
 	la("lần chạy tạm dừng có câu báo trần app, không giữ tiền", (r2.trang_thai, "App này" in r2.loi, r2.giu), ("Tạm dừng", True, 0))
 	frappe.db.set_single_value(at.DT_CD, "tran_app_ai", None)
@@ -183,7 +185,7 @@ def _tien():
 		l5 = aa.chay(app)["lan"]
 		at.tat(app)
 	with p[0], p[1]:
-		la("tắt app sau khi xếp: việc nền dừng, không gọi AI", (aa.chay_nen(l5, goi_ai=gia), len(gia.than)), ("dung", 1))
+		la("tắt app sau khi xếp: việc nền dừng, không gọi AI", (aa.chay_nen(l5, goi_ai=gia), len(gia.than)), ("dung", n_goi))
 
 
 @ca("v917 bench: chia sẻ chỉ chia sẻ cách làm (đồng nghiệp chạy bằng quyền mình, kết quả chỉ người chạy xem); lịch mỗi kỳ một lần bằng quyền chủ app")
