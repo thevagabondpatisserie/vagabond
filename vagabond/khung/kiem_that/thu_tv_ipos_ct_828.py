@@ -75,7 +75,8 @@ def _ghi_hang_loat():
 		(None, "Đang thử việc"))
 	dung("nhật ký hồ sơ", "Ghi chính thức hàng loạt" in (frappe.db.get_value(hs_m.DT, h_a, "nhat_ky") or ""))
 	la("bấm lại không ghi hai lần", tv.lam_ghi_ct(chi_hs=hs)["da_ghi"], 0)
-	la("dòng việc nhắc chỉ còn người chưa đủ", [(x["ma"], x["mo"]) for x in tv.viec_tv_ipos(chi_hs=hs)], [(h_b, "ghi_ct")])
+	# v914 (anh Việt 19/12/2026): người chưa tới ngày chính thức không có dòng việc chờ duyệt.
+	la("không còn dòng việc: người còn lại chưa tới hạn", [(x["ma"], x["mo"]) for x in tv.viec_tv_ipos(chi_hs=hs)], [])
 
 
 @ca("v828 quyền với vai thật: Sales không xem trước, không ghi chính thức hàng loạt")
