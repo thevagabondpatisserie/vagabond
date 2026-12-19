@@ -191,15 +191,19 @@ def tu_dien_site():
 
 
 def _luu(name, gia_tri):
-	if frappe.db.exists(DT, name):
+	# Quyết định thêm hay sửa theo bảng, không theo doc.is_new(): Document dựng từ dict có sẵn
+	# name thì is_new() là False trên Frappe thật, save() đi đường sửa rồi báo không thấy.
+	co = bool(frappe.db.exists(DT, name))
+	if co:
 		doc = frappe.get_doc(DT, name)
 		doc.update(gia_tri)
 	else:
-		doc = frappe.get_doc(dict(gia_tri, doctype=DT))
+		doc = frappe.new_doc(DT)
+		doc.update(gia_tri)
 		doc.name = name
 	doc.flags.vgb_ky_hieu = True
 	doc.flags.ignore_permissions = True
-	if doc.is_new():
+	if not co:
 		try:
 			doc.insert(ignore_permissions=True, set_name=name)
 		except frappe.DuplicateEntryError:

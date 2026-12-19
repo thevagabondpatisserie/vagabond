@@ -14,10 +14,10 @@ var KH = [
   kh('Mas', 'Máy nhớ', { ma: 'NVLT90104', ten_ma: 'Mascarpone Mẫu 500g', so_phieu: 3 }),
   kh('Nors', 'Bếp thêm', { ten_day: 'mascarpone' }),
   kh('Gạo R', 'Máy nhớ', { ma: 'NVLT90106', ten_ma: 'Gạo rang Mẫu', so_phieu: 1 }),
-  kh('Dark C', 'Có sẵn', { name: '', ten_day: 'dark chocolate, chocolate den' }),
+  kh('Dark C', 'Có sẵn', { name: '', ten_day: 'dark chocolate, chocolate đen' }),
   kh('Gel', 'Có sẵn', { name: '', ten_day: 'gel mass, gelatin mass, gelatine mass' }),
   kh('Whip', 'Có sẵn', { name: '', ten_day: 'whipping cream, kem whipping' }),
-  kh('White C', 'Có sẵn', { name: '', ten_day: 'white chocolate, chocolate trang' })];
+  kh('White C', 'Có sẵn', { name: '', ten_day: 'white chocolate, chocolate trắng' })];
 var DEM = { tat_ca: 8, tat: 1, 'Bếp thêm': 2, 'Máy nhớ': 2, 'Có sẵn': 4 };
 function du(ds) {
   return { 'vagabond.de_xuat_cong_thuc.danh_sach': DS, 'vagabond.ky_hieu_bep.danh_sach': { message: { ds: ds, dem: DEM, sua: 1 } } };
