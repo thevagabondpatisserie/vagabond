@@ -84140,7 +84140,7 @@ async function scrDxDs() {
     /* v916 (anh Việt 19/12): danh sách chữ viết tắt của Bếp, thêm được, máy tự ghi nhớ. */
     '<button id="dxKyHieu" style="display:flex;gap:12px;align-items:center;width:100%;min-height:60px;padding:10px 14px;border:1.5px solid #d7dce5;border-radius:18px;' +
     'background:#fff;color:#20242e;text-align:left;font:inherit;margin:0 0 12px;cursor:pointer">' +
-    '<span style="flex:none;font-size:22px">🔤</span><span style="flex:1;min-width:0"><b style="font-size:15px;display:block">Ký hiệu viết tắt của Bếp</b>' +
+    '<span style="flex:none;font-size:22px">📝</span><span style="flex:1;min-width:0"><b style="font-size:15px;display:block">Ký hiệu viết tắt của Bếp</b>' +
     '<span style="font-size:13px;line-height:1.4;color:#4b5563">Whip, Gel, White C... máy đọc sổ hiểu là nguyên liệu nào</span></span>' +
     '<span style="flex:none;color:#6b7280;font-size:18px">›</span></button>' +
     dsCongCu(cc) +
@@ -84185,15 +84185,15 @@ function dxKhTinhTrang(x) {
   return ['w', 'Gợi ý đầu'];
 }
 async function scrDxKyHieu() {
-  var lan = DX.lanKh = (DX.lanKh || 0) + 1, kq;
+  var conMan = vgbManNay(scrDxKyHieu), lan = DX.lanKh = (DX.lanKh || 0) + 1, kq;
   var TUA = 'Ký hiệu viết tắt';
   frame(TUA, '<div class="emp"><div class="e1">⏳</div><div class="e2">Đang đọc danh sách ký hiệu...</div></div>');
   try { kq = await api('vagabond.ky_hieu_bep.danh_sach', { nguon: DX.khNguon || '', tim: DX.khTim || '' }); }
   catch (e) {
-    if (lan !== DX.lanKh) return;
+    if (lan !== DX.lanKh || !conMan()) return;
     frame(TUA, '<div class="emp"><div class="e1">🔒</div><div class="e2">Chưa đọc được danh sách: ' + h(errMsg(e)) + '</div></div>'); return;
   }
-  if (lan !== DX.lanKh) return;
+  if (lan !== DX.lanKh || !conMan()) return;
   var ds = kq.ds || [], dem = kq.dem || {};
   var cc = { ma: 'dxkh', tim: { gt: DX.khTim || '', goiY: 'Tìm chữ viết, tên nguyên liệu' },
     chang: { ds: DX_KH_NGUON.slice(1).map(function (c) { return { k: c[0], ten: c[1] }; }),
@@ -84204,11 +84204,11 @@ async function scrDxKyHieu() {
     (ds.length ? '<div class="lst">' + ds.map(function (x, i) {
       var tt = dxKhTinhTrang(x), chi = x.ma ? (x.ten_ma || x.ma) : x.ten_day;
       var phu = (DX_KH_MO_TA[x.nguon] || x.nguon) + (x.nguon === 'Máy nhớ' ? ' từ ' + x.so_phieu + ' phiếu đã gửi' : '') + (x.ma ? '' : ' · máy tìm mã có chữ này');
-      return '<div class="li" data-dxkh="' + i + '" role="button" tabindex="0" style="min-height:44px;cursor:pointer"><div class="lt">' +
+      return '<div class="li" data-dxkh="' + i + '" role="button" tabindex="0" data-phim="1" style="min-height:44px;cursor:pointer"><div class="lt">' +
         '<div class="l1">' + h(x.viet) + ' → ' + h(chi || '') + '</div>' +
         '<div class="l2">' + h(phu) + '</div></div>' +
         '<div style="text-align:right"><div class="st ' + tt[0] + '">' + h(tt[1]) + '</div></div></div>';
-    }).join('') + '</div>' : '<div class="emp"><div class="e1">🔤</div><div class="e2">' +
+    }).join('') + '</div>' : '<div class="emp"><div class="e1">📝</div><div class="e2">' +
       (DX.khTim || DX.khNguon ? 'Không có ký hiệu khớp bộ lọc. Bấm Tất cả hoặc xoá ô tìm.' : 'Chưa có ký hiệu nào. Bấm nút tròn dấu cộng để thêm chữ Bếp hay viết.') + '</div></div>');
   var b = frame(TUA, body, { fab: true, onFab: dxKhThem });
   b.addEventListener('click', function (e) {
