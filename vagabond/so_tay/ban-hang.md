@@ -2579,6 +2579,26 @@ Từ khoá: đợt tặng quà hết hạn, Khách VIP chưa ai liên hệ, tr�
 **Lưu ý**
 - Phiếu tặng quà VIP không phải Hàng tặng tại quầy: duyệt Hàng tặng hằng ngày không làm hết các dòng này.
 
+## Tặng quà khách VIP: đợt Món mới, nhắn khách qua Zalo của tiệm
+Từ khoá: món mới, nhắn Zalo, Zalo cá nhân, Zalo của tiệm, khách VIP lớn tuổi, giới thiệu món, chăm khách, câu chào, nhắn lại
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, người giữ quan hệ khách | Bán hàng, ô Tặng quà khách VIP (/tang-qua-khach-vip) | [[Nhắn Zalo]], [[Đã nhắn xong]] |
+
+Zalo cá nhân không cho phần mềm tự gửi tin: hệ thống soạn sẵn câu chào và ảnh món, người cầm điện thoại của tiệm gửi cho từng khách.
+
+**Các bước**
+1. Bấm nút cộng, chọn dịp Món mới, đặt tên đợt, bấm [[Lưu]].
+2. Thêm khách VIP và món như đợt tặng quà, giao mỗi khách một Sales (chip Của tôi).
+3. Trên điện thoại của tiệm, bấm [[Nhắn Zalo]] ở dòng khách. Đọc lại câu chào, sửa nếu cần, bấm [[Gửi qua Zalo]], chọn Zalo rồi chọn đúng khách. Máy tính: nút này chép câu, lưu ảnh, mở khung chat Zalo của khách.
+4. Gửi xong bấm [[Đã nhắn xong]]: dòng đổi sang Đã liên hệ. Khách muốn đặt thì bấm chip trên dòng cho tới Khách đã xác nhận, nút [[Lên đơn]] hiện ra.
+
+**Lưu ý**
+- Nhắn từng người, không gửi một lúc nhiều người: Zalo có thể hạn chế tài khoản của tiệm.
+- Hệ thống chỉ dùng số của chính khách (ô SĐT khách VIP), không bao giờ nhắn vào số người nhận thay. Phiếu chưa có số đó thì vẫn chép được câu, rồi tìm khách trong Zalo.
+- Xưng hô lấy theo chức danh riêng, rồi theo nhóm khách. Muốn câu riêng cho cả đợt thì chọn mẫu lời chúc ở [[Sửa đợt]].
+
 ## Tài xế GreenSM huỷ đơn giao: tìm tài xế mới
 Từ khoá: tài xế huỷ, GreenSM huỷ, tìm tài xế mới, gọi xe lại, đơn giao của quầy, weborder, tài xế báo huỷ
 

@@ -136,7 +136,9 @@ async function scrTqDot() {
       '<div class="t3">' +
       '<div><b>' + (d.tong || 0) + '</b>khách</div>' +
       '<div><b>' + (d.da_lh || 0) + '</b>đã liên hệ</div>' +
-      '<div><b>' + (d.da_tang || 0) + '</b>đã tặng</div>' +
+      /* v914: đợt Món mới không tặng gì, cột ba đếm khách đã đồng ý đặt. */
+      (d.dip === 'Mon moi' ? '<div><b>' + (d.da_xn || 0) + '</b>đồng ý</div>'
+        : '<div><b>' + (d.da_tang || 0) + '</b>đã tặng</div>') +
       '</div>' +
       '<div class="t2" style="margin-top:8px">' + tqCauNganSach(d, d.ngan_sach) + '</div>' +
       /* Nut nhan ban nam TRONG the nhung tach data rieng. Bam vao the la mo
@@ -214,11 +216,18 @@ async function scrTqDs() {
   tqVeDs(kq);
 }
 
+/* v914 (anh Việt chọn A, 19/12/2026): đợt dịp Món mới dùng lại danh sách VIP để Sales nhắn món mới qua Zalo
+   cá nhân của tiệm. Không có quà nên bỏ hai chip tặng và chip Chờ lên đơn; nút chính là Nhắn Zalo. */
+function tqLaMonMoi(dot) { return !!dot && dot.dip === 'Mon moi'; }
+var TQ_CHIP_BO_MON_MOI = { chua_tang: 1, da_tang: 1 };
+
 function tqVeDs(kq) {
   var dem = kq.dem || {};
+  tq.monMoi = tqLaMonMoi(kq.dot);
   var chip = '<div class="vtb">' + TQ_CHIP.map(function (c) {
     var so = dem[c[0]] || 0;
     if (c[0] === 'da_huy' && !so) return '';
+    if (tq.monMoi && TQ_CHIP_BO_MON_MOI[c[0]]) return '';
     return '<span class="vt' + (kq.loc === c[0] ? ' on' : '') + '" data-loc="' + c[0] + '">' +
       h(c[1]) + '<b>' + so + '</b></span>';
   }).join('') + '</div>';
@@ -239,7 +248,10 @@ function tqVeDs(kq) {
       h(c[1]) + (c[0] ? '<b>' + (dn[c[0]] || 0) + '</b>' : '') + '</span>';
   }).join('') + '</div>';
 
-  var tomTat = '<div class="tqtk">' + tqCauNganSach(kq.tong, (kq.dot || {}).ngan_sach) + '</div>';
+  var tomTat = '<div class="tqtk">' + (tq.monMoi
+    ? '<b>' + (dem.tat_ca || 0) + '</b> khách · còn <b>' + (dem.chua_lien_he || 0) + '</b> khách chưa nhắn · đã lên đơn <b>' +
+      ((kq.tong || {}).da_len_don || 0) + '</b>'
+    : tqCauNganSach(kq.tong, (kq.dot || {}).ngan_sach)) + '</div>';
 
   var otim = '<div style="padding:8px 12px 4px">' +
     '<input class="vxi" id="tqTim" placeholder="Tìm theo tên khách, đơn vị hoặc số điện thoại" value="' +
@@ -285,6 +297,8 @@ function tqVeDs(kq) {
     var nut = e.target.closest('[data-truc]');
     if (nut) return tqBamTrangThai(nut);
     /* v714: ba nut nam TRONG the mang data-ma, nen soi truoc data-ma. */
+    var zl = e.target.closest('[data-tqzl]');
+    if (zl) return tqNhanZalo(zl.dataset.tqzl);
     var bl = e.target.closest('[data-tqlen]');
     if (bl) { tq.form = { ma: bl.dataset.tqlen }; return go(scrTqLenDon); }
     var bs = e.target.closest('[data-tqsc]');
@@ -332,10 +346,10 @@ function tqDong(x) {
     '<span class="tqb ' + (xn ? 'xong' : daLh ? 'di' : 'cho') + '" data-truc="lien_he" role="button" tabindex="0" data-phim="1" ' +
     'data-ma="' + h(x.name) + '" data-moi="' + h(TQ_LH_KE[x.tt_lien_he] || 'Da lien he') + '">' +
     h(x.ten_tt_lien_he || '') + '</span>' +
-    '<span class="tqb ' + (tang ? 'xong' : dangXl ? 'di' : 'cho') + '" data-truc="tang" role="button" tabindex="0" data-phim="1" ' +
+    (tq.monMoi ? '' : '<span class="tqb ' + (tang ? 'xong' : dangXl ? 'di' : 'cho') + '" data-truc="tang" role="button" tabindex="0" data-phim="1" ' +
     'data-ma="' + h(x.name) + '" data-moi="' + h(tang ? 'Chua tang' : dangXl ? 'Da tang' : 'Dang xu ly') + '">' +
-    h(x.ten_tt_tang || '') + '</span>' +
-    tqChipDon(x) +
+    h(x.ten_tt_tang || '') + '</span>') +
+    (tq.monMoi && !x.don_pancake && !+x.huy ? '' : tqChipDon(x)) +
     /* v714: dong chu xam bi cat nua (anh Viet khoanh do 04/12/2026) doi thanh chip ngan. Cau day du van
        nam trong phieu. */
     (!khongSo && x.chua_sdt_rieng ? '<span class="tqng xam" style="align-self:center">Chưa có SĐT riêng</span>'
@@ -360,6 +374,7 @@ function tqChipDon(x) {
    khach da nhan. Sao chep don tang luon co, ke ca phieu da huy (chep lai cho khach khac). */
 function tqNutDong(x) {
   var ma = h(x.name);
+  if (tq.monMoi) return tqNutMonMoi(x);
   var conTang = !+x.huy && x.tt_tang !== 'Da tang';
   var len = conTang && !x.don_pancake && x.don_trang_thai !== 'Dang gui'
     ? '<div class="tqnut"><button class="btn" data-tqlen="' + ma + '">🚚 Lên đơn Pancake</button></div>' : '';
@@ -368,6 +383,95 @@ function tqNutDong(x) {
     (conTang ? '<button class="btn gh" data-tqhuy="' + ma + '" data-ten="' + h(x.ten_khach || '') + '"' +
       (x.don_pancake ? ' data-don="' + h(x.don_pancake) + '"' : '') + '>✖ Huỷ tặng</button>' : '') +
     '</div>';
+}
+
+/* v914: nút trên dòng của đợt Món mới. Nhắn Zalo là nút chính; Lên đơn chỉ hiện khi khách đã đồng ý (chip
+   Khách đã xác nhận), vì phần lớn khách chỉ đọc tin chứ chưa đặt. */
+function tqNutMonMoi(x) {
+  var ma = h(x.name);
+  if (+x.huy) return '';
+  var nhan = x.tt_lien_he === 'Chua lien he' ? '💬 Nhắn Zalo' : '💬 Nhắn lại Zalo';
+  var len = x.tt_lien_he === 'Khach xac nhan' && !x.don_pancake && x.don_trang_thai !== 'Dang gui'
+    ? '<button class="btn gh" data-tqlen="' + ma + '">🚚 Lên đơn</button>' : '';
+  return '<div class="tqnut"><button class="btn" data-tqzl="' + ma + '">' + nhan + '</button>' + len + '</div>';
+}
+
+/* v914: hộp Nhắn Zalo. Zalo cá nhân không cho phần mềm gửi tin, nên máy chỉ soạn sẵn câu chào và ảnh món,
+   người cầm điện thoại tiệm gửi cho đúng khách. Điện thoại: mở bảng chia sẻ (ảnh + câu) rồi chọn Zalo, chọn
+   khách. Máy tính: chép câu, tải ảnh, mở khung chat Zalo theo số của chính khách. Máy không biết tin tới nơi
+   chưa, nên Sales bấm Đã nhắn xong mới đổi chip Đã liên hệ. Tải ảnh TRƯỚC, nút bấm mới gọi chia sẻ (Safari
+   đòi gọi ngay trong cú bấm), cùng cách Chia sẻ UNC. */
+async function tqNhanZalo(ma) {
+  var k = hopKhung('Nhắn Zalo cho khách', '<div data-zlth style="font-size:14px;color:#374151">Đang soạn tin...</div>', '');
+  k.box.style.maxWidth = '100%';
+  var q = function (sel) { return k.box.querySelector(sel); };
+  q('.x').onclick = function () { k.dong(); };
+  k.ov.onclick = function (e) { if (e.target === k.ov) k.dong(); };
+  var d;
+  try { d = await api('vagabond.tang_qua.tin_zalo', { ma: ma }); }
+  catch (e) { q('[data-zlth]').innerHTML = '<div style="color:#b42318;min-height:44px">' + h(errMsg(e) || 'Chưa soạn được tin.') + '</div>'; return; }
+  var anh = d.anh || [];
+  var khongSo = !d.sdt;
+  q('[data-zlth]').innerHTML =
+    '<div style="font-size:15px;font-weight:700">' + h(d.ten_khach || '') + '</div>' +
+    '<div style="font-size:13px;color:#6b7280;margin-top:2px">' + (khongSo
+      ? '<span style="color:#b42318">Phiếu chưa có số Zalo của chính khách. Vẫn chép được câu, rồi tìm khách trong Zalo.</span>'
+      : 'Số Zalo của khách: ' + h(d.sdt)) + '</div>' +
+    '<div style="font-size:13px;color:#6b7280;margin:10px 0 4px">Câu chào (sửa được trước khi gửi)</div>' +
+    '<textarea data-zlchu class="vxi" rows="6" style="width:100%;box-sizing:border-box;font-size:15px;line-height:1.5;min-height:132px">' + h(d.chu || '') + '</textarea>' +
+    (anh.length ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' + anh.map(function (a) {
+      return '<div style="width:64px;text-align:center">' + anhMon(a.url) + '</div>';
+    }).join('') + '</div>' : '<div style="font-size:13px;color:#6b7280;margin-top:8px">Món chưa có ảnh trong danh mục, tin chỉ có chữ.</div>') +
+    '<div data-zltt style="font-size:13px;color:#374151;margin-top:10px;min-height:20px"></div>' +
+    '<div style="display:flex;gap:8px;margin-top:12px">' +
+    '<button class="btn gh" data-zlchep style="flex:1;margin:0;min-height:44px">📋 Chép câu</button>' +
+    '<button class="btn" data-zlgui style="flex:1.5;margin:0;min-height:44px" disabled>💬 Gửi qua Zalo</button></div>' +
+    '<button class="btn gh" data-zlxong style="width:100%;margin:10px 0 0;min-height:44px">✓ Đã nhắn xong</button>';
+  var tt = q('[data-zltt]'), gui = q('[data-zlgui]');
+  var chu = function () { return (q('[data-zlchu]') || {}).value || ''; };
+  q('[data-zlchep]').onclick = async function () {
+    tt.textContent = (await bdChepChu(chu())) ? 'Đã chép câu chào. Dán vào khung chat Zalo của khách.' : 'Máy không cho chép tự động; giữ ngón tay trên câu để chép.';
+  };
+  q('[data-zlxong]').onclick = async function () {
+    k.dong();
+    if (d.tt_lien_he !== 'Chua lien he') return scrTqDs();
+    busy(1);
+    try { await api('vagabond.tang_qua.doi_trang_thai', { ma: ma, truc: 'lien_he', gia_tri: 'Da lien he' }); }
+    catch (e) { busy(0); return toast(errMsg(e), 4600); }
+    busy(0);
+    toast('Đã ghi: đã nhắn khách');
+    scrTqDs();
+  };
+  /* Tải ảnh thành tệp để đưa vào bảng chia sẻ. Ảnh nào lỗi thì bỏ ảnh đó, tin vẫn gửi được bằng chữ. */
+  var tep = [];
+  for (var i = 0; i < anh.length; i++) {
+    try {
+      var r = await fetch(anh[i].url, { credentials: 'same-origin' });
+      if (!r.ok) continue;
+      var b = await r.blob();
+      tep.push(new File([b], 'vagabond-mon-' + (i + 1) + '.jpg', { type: b.type || 'image/jpeg' }));
+    } catch (e2) { }
+  }
+  var chiaSe = !!(navigator.share && (tep.length ? navigator.canShare && navigator.canShare({ files: tep }) : true));
+  gui.disabled = false;
+  if (!chiaSe && khongSo) { gui.style.display = 'none'; tt.textContent = 'Chép câu, rồi tìm khách trong Zalo của tiệm.'; return; }
+  gui.onclick = async function () {
+    var daChep = await bdChepChu(chu());
+    if (chiaSe) {
+      try {
+        await navigator.share(tep.length ? { files: tep, text: chu() } : { text: chu() });
+        tt.textContent = 'Gửi xong trong Zalo thì bấm Đã nhắn xong.' + (daChep ? ' Câu đã được chép sẵn nếu Zalo không tự điền.' : '');
+        return;
+      } catch (e3) { if (e3 && e3.name === 'AbortError') return; }
+    }
+    tep.forEach(function (f) {
+      var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name;
+      document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    });
+    if (d.link) { try { window.open(d.link, '_blank', 'noopener'); } catch (e4) { } }
+    tt.textContent = (daChep ? 'Đã chép câu' : 'Chưa chép được câu') + (tep.length ? ', đã lưu ' + tep.length + ' ảnh' : '') +
+      (d.link ? '. Zalo đã mở đúng khách: dán câu, gửi ảnh.' : '. Mở Zalo của tiệm, tìm khách, dán câu.') + ' Xong thì bấm Đã nhắn xong.';
+  };
 }
 
 async function tqBamTrangThai(nut) {
