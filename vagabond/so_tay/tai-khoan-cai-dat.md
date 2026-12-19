@@ -272,6 +272,7 @@ Mời xong, máy tự xếp gói theo bộ phận, người mới mở app là t
 - Nhân viên chưa có gói nay hiện ở Quản lý người dùng.
 - Huỷ lời mời thì gói máy xếp được gỡ theo.
 - Người mời trước bản này mà chưa có gói thì xếp tay một lần.
+- Mời bằng số điện thoại (v917): gói xếp khi người duyệt bấm Duyệt hồ sơ, theo bộ phận người mới tự chọn.
 
 ## Tắt tài khoản nhân viên nghỉ việc
 Từ khoá: tắt tài khoản, khoá tài khoản, vô hiệu hoá, disable user, nhân viên nghỉ, nghỉ việc, bật lại tài khoản, mở khoá tài khoản
