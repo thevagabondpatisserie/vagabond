@@ -15,6 +15,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v914
 - Phân hệ Bán hàng: năm nhóm theo người làm
 - Đơn bánh thiết kế riêng: cọc, thẻ OnePay, giao bánh
+- Thẻ hai màn ở đầu màn Bán hàng: Bánh mùa, Thu tại quầy, Bảng giá, QR tại bàn
+- Thu tiền đơn web khách trả tại quầy
+- Bảng giá sỉ: bảng cho quán mới và bảng của từng nhóm quán
+- In mã QR bàn theo khu
 
 ## v912
 - Không đổi thao tác: app nhanh hơn lúc đông khách. Máy chủ thôi tính tab In store của trang đặt bánh ngay trong lời gọi của khách (mỗi lượt 2-20 giây, chiếm chỗ làm các nút trên app phải chờ), nay tính bằng việc nền; bảng Chọn món ở Tính tiền bấm món chỉ vẽ lại dòng vừa bấm. Nhân viên tải lại app là xong.

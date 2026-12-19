@@ -201,6 +201,9 @@ header, .navbar, .web-footer, footer {display:none!important}
 body{background:linear-gradient(180deg,#EAF4F3 0,#F3EFE7 320px) fixed,#F3EFE7}
 #kb{color:#121619;font-family:"Be Vietnam Pro",-apple-system,"Segoe UI",Roboto,sans-serif}
 #kb .kb-back{display:inline-flex;align-items:center;min-height:44px;font-size:13px;color:#4B5359}
+#kb .kb-cap{display:flex;gap:6px;background:#fff;padding:6px;border-radius:14px;margin:4px 0 12px;max-width:420px}
+#kb .kb-cap>*{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;font-size:14px;font-weight:700;text-decoration:none;color:#4a5061}
+#kb .kb-cap .kb-cap-on{background:#E4F9FD;color:#075E70}
 #kb h1{font-size:22px;font-weight:700;color:#121619}
 #kb h1 #kb-ngay-to{color:#0A7186}
 #kb .kb-chip{background:#fff;border:1px solid rgba(18,22,25,.12);color:#121619;border-radius:999px;font-size:13.5px;font-weight:600}
@@ -319,6 +322,8 @@ body{background:linear-gradient(180deg,#EAF4F3 0,#F3EFE7 320px) fixed,#F3EFE7}
 </style>
 <div id="kb">
   <a class="kb-back" href="/phan-he-ban-hang">‹ Phân hệ Bán hàng</a>
+  <!-- v914: Kiểm bánh theo mùa gộp thành thẻ thứ hai của Kiểm bánh (VGB_CAP trong app /bep). -->
+  <div class="kb-cap"><span class="kb-cap-on" aria-current="page">Hôm nay</span><a href="/kiem-banh-theo-mua">Bánh mùa</a></div>
   <div class="kb-tabs" id="kb-tabs"></div>
   <div id="kb-goc">
   <h1>Kiểm bánh ngày <span id="kb-ngay-to"></span></h1>

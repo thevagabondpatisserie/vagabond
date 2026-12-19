@@ -582,7 +582,7 @@ async function scrKhachSiWeb() {
       (bsiKhTim ? 'Không có khách nào khớp ô tìm.' : 'Chưa có khách nào mở đặt sỉ trên web. Duyệt một đăng ký ở thẻ Đăng ký.') + '</div></div></div>';
   }
   if (!conMan()) return;
-  var than = frame(tieuDe, html);
+  var than = frame(tieuDe, (typeof vgbCapMan === 'function' ? vgbCapMan('BSIKH') : '') + html);
   dsCongCuNoi(than, cc, function (ho, k) {
     if (ho === 'tab') bsiKhTab = k || 'dk';
     else if (ho === 'tt') bsiDkTt = k || 'Chờ duyệt';
@@ -947,7 +947,7 @@ async function scrBangGiaSi(ten) {
 function gsVe() {
   var ds = (GS.ds && GS.ds.rows) || [], sua = !!(GS.ds && GS.ds.sua);
   if (!GS.kq) {
-    var rong = frame('Bảng giá sỉ', '<div class="emp"><div class="e1">📋</div><div>Chưa có bảng giá sỉ nào.' +
+    var rong = frame('Bảng giá sỉ', (typeof vgbCapMan === 'function' ? vgbCapMan('BGSI') : '') + '<div class="emp"><div class="e1">📋</div><div>Chưa có bảng giá sỉ nào.' +
       (sua ? ' Bấm Bảng giá mới để tạo bảng đầu tiên.' : ' Giám đốc tạo bảng ở màn này.') + '</div></div>',
       sua ? { footer: '<button class="btn" data-gsmoi="1" style="margin:0">+ Bảng giá mới</button>' } : null);
     var bm = document.querySelectorAll('[data-gsmoi]')[0];
@@ -1011,7 +1011,7 @@ function gsVe() {
   }
   html += '<div style="font-size:13px;color:#667085;margin:10px 16px 18px;line-height:1.5">Ô trống là món không có trong bảng: quán dùng bảng này không thấy món đó, trừ khi có giá hợp đồng. Đơn đã đặt giữ giá cũ.</div>';
   var soDoi = gsDsDoi().length;
-  var than = frame('Bảng giá sỉ', html, sua ? { footer: '<button class="btn" data-gsluu="1" style="margin:0"' + (soDoi ? '' : ' disabled') + '>' +
+  var than = frame('Bảng giá sỉ', (typeof vgbCapMan === 'function' ? vgbCapMan('BGSI') : '') + html, sua ? { footer: '<button class="btn" data-gsluu="1" style="margin:0"' + (soDoi ? '' : ' disabled') + '>' +
     (soDoi ? 'Lưu ' + soDoi + ' giá đã đổi' : 'Chưa đổi giá nào') + '</button>' } : null);
   var tim = document.getElementById('gsTim');
   if (tim) tim.oninput = function () {

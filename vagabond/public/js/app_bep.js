@@ -4039,7 +4039,12 @@ function roiPhieuDo(dich) {
      trong luong soan -> roi di la mat ban nhap, phai hoi mot cau. */
   return !!(S.draft && (S.draft.items || []).length) && manSoan(S.stack[S.stack.length - 1]) && !manSoan(dich);
 }
+/* v914: thanh chuyển giữa hai màn cùng việc (vgbCapDoi, 02-trang-chu.js) đặt cờ
+   này để lượt mở kế tiếp THAY nấc đang đứng thay vì chồng thêm: bấm qua lại
+   hai thẻ rồi bấm lùi là về phân hệ, không phải lùi qua từng lần bấm. */
+var VGB_THAY_NAC = false;
 function go(fn, replace) {
+  if (VGB_THAY_NAC) { replace = true; VGB_THAY_NAC = false; }
   /* Khoa man sap mo do vgbGo dat, doc mot lan roi xoa. Man nao khong di qua
      vgbGo, vi du man chi tiet mo tu mot danh sach, thi khong co khoa va se
      thua dia chi cua nac cha. */
@@ -4721,7 +4726,7 @@ async function tcDungHtml(can) {
       card('📝', 'Đề xuất công thức', 'Chụp trang sổ công thức, máy đọc thành phiếu, gửi Kế toán duyệt', 0, 'DXCT') + '</div>';
   }
   html += '<div class="sec">Bán hàng</div><div class="card">' +
-    card('\uD83C\uDF82', 'Kiểm bánh hôm nay', 'Tồn - bếp làm - đã đặt - bán được, đồng bộ Pancake', 0, 'KBD') +
+    card('\uD83C\uDF82', 'Kiểm bánh hôm nay', 'Tồn - bếp làm - đã đặt - bán được, đồng bộ Pancake; thẻ Bánh mùa cho bánh trung thu, Tết', 0, 'KBD') +
     /* Kiem banh theo MUA dat ngay duoi kiem banh theo ngay (anh Viet
        17/08/2026). Hai bang tra loi hai cau hoi khac han: bang ngay hoi
        "hom nay con bao nhieu", bang mua hoi "ca mua con bao nhieu". */
@@ -4802,9 +4807,9 @@ async function tcDungHtml(can) {
       /* v638: mã QR dán bàn để khách tự gọi món (66-goi-mon-tai-ban.js). */
       (coQuyenGmbQr() ? card('🔳', 'In QR tại bàn', 'Mỗi bàn một mã QR, khách quét để gọi món; in khổ A6', 0, 'GMBQR') : '') +
       /* v640: menu theo điểm bán cho trang bàn và màn Tính tiền (68-bien-tap-menu.js). */
-      (coQuyenGmbQr() ? card('📋', 'Biên tập menu', 'Thứ tự nhóm và món, đá đường, topping cho món nước, ẩn hiện trên web', 0, 'BTM') : '') +
+      (coQuyenGmbQr() ? card('📋', 'Biên tập menu', 'Thứ tự nhóm và món, đá đường, topping, ẩn hiện trên web; thẻ QR tại bàn in mã cho khách gọi món', 0, 'BTM') : '') +
       /* v662: đơn khách đặt qua tab Tại quầy trên trang chủ, quầy giao (69-don-giao-quay.js). */
-      card('🛵', 'Đơn giao của quầy', 'Khách đặt giao hoặc tự lấy trên web, đã trả trước: xác nhận, gọi xe GreenSM', 0, 'DGQ') +
+      card('🛵', 'Đơn giao của quầy', 'Đơn web đã trả trước: xác nhận, gọi xe GreenSM; thẻ Thu tại quầy cho đơn bánh web trả tiền mặt, quẹt thẻ', 0, 'DGQ') +
       /* v801: khách đặt bánh web mà trả tại quầy: quầy thu hộ cho Sales (76-don-giao-quay.js). */
       card('🧾', 'Thu tiền đơn web', 'Khách đặt bánh trên web, trả tiền mặt hoặc quẹt thẻ tại quầy: tiền vào két quầy, đơn vẫn của Sales', 0, 'TDW') +
       card('🎫', 'Chương trình khuyến mãi - combo', 'Bảy cách thức khuyến mãi, combo rã món, mã voucher, báo cáo tiền đã giảm', 0, 'KM') +
@@ -4825,7 +4830,7 @@ async function tcDungHtml(can) {
       (coQuyenSk() ? card('🎟️', 'Khách sự kiện', 'Danh sách khách từng sự kiện, tìm mã vé, đánh dấu đã vào cửa', 0, 'KSK') : '') +
       /* v630: bánh sỉ trên web (64-banh-si.js): đơn theo ngày giao, duyệt quán đăng ký và giá riêng từng khách. */
       (coQuyenBsiXem() ? card('🏢', 'Đơn sỉ web', 'Quán, khách sạn đặt sỉ trên web: xem theo ngày giao, giao hàng và xuất hoá đơn', 0, 'BSI') : '') +
-      (coQuyenBsiSales() ? card('🤝', 'Khách sỉ web', 'Duyệt quán đăng ký, bật trả cuối kỳ 15 ngày, gán bảng giá, gửi giá hợp đồng', 0, 'BSIKH') : '') +
+      (coQuyenBsiSales() ? card('🤝', 'Khách sỉ web', 'Duyệt quán đăng ký, bật trả cuối kỳ 15 ngày, gán bảng giá, gửi giá hợp đồng; thẻ Bảng giá sửa giá từng món', 0, 'BSIKH') : '') +
       /* v890: bảng giá sỉ có tên (Sỉ chung, Sỉ thường, Sỉ lớn), giám đốc sửa, Sales và Kế toán xem. */
       (coQuyenGiaSiXem() ? card('📋', 'Bảng giá sỉ', 'Bảng giá cho quán mới và bảng của từng nhóm quán, giá từng món, tải và nạp Excel', 0, 'BGSI') : '') +
       /* Don treo phai co mot cua rieng, khong nap trong man Doanh thu Sales:
@@ -5332,16 +5337,18 @@ var VGB_NHOM = [
   /* v914 (anh Việt 19/12/2026, ảnh hai ô trùng tên "đặt trước"): 8 nhóm
      chia lẫn (nhóm "Khách hàng" chứa cả đặt bàn, công nợ sỉ, sổ hàng tặng)
      xếp lại thành 5 nhóm theo NGƯỜI làm. Bỏ ô Đề xuất món mới khỏi Bán
-     hàng: ô đó vẫn ở Sản xuất (ai cũng thấy) và Khách hàng & Marketing. */
+     hàng: ô đó vẫn ở Sản xuất (ai cũng thấy) và Khách hàng & Marketing.
+     v914: KBM, TDW, BGSI, GMBQR thành thẻ thứ hai trong màn của KBD, DGQ,
+     BSIKH, BTM (VGB_CAP), phân hệ còn 22 ô. */
   {
     k: 'BH', ten: 'Bán hàng', icon: '🎂',
-    keys: ['HTK', 'QLDT', 'DDT', 'TQV', 'POS', 'KBD', 'KBM', 'DGQ', 'TDW', 'DATBAN', 'KSK', 'BNTM', 'OTP', 'BSI', 'BSIKH', 'BGSI', 'CN', 'HDG', 'DTREO', 'DSCK', 'PHHUY', 'SODU', 'SOTANG', 'BTM', 'GMBQR', 'KM'],
+    keys: ['HTK', 'QLDT', 'DDT', 'TQV', 'POS', 'KBD', 'DGQ', 'DATBAN', 'KSK', 'BNTM', 'OTP', 'BSI', 'BSIKH', 'CN', 'HDG', 'DTREO', 'DSCK', 'PHHUY', 'SODU', 'SOTANG', 'BTM', 'KM'],
     nhom: [
       { t: 'Đơn khách', p: 'Sales nhận và theo dõi đơn', keys: ['HTK', 'QLDT', 'DDT', 'TQV'] },
-      { t: 'Tại quầy', p: 'việc hằng ngày của quầy', keys: ['POS', 'KBD', 'KBM', 'DGQ', 'TDW', 'DATBAN', 'KSK', 'BNTM', 'OTP'] },
-      { t: 'Bánh sỉ', p: 'quán, khách sạn, khách trả sau', keys: ['BSI', 'BSIKH', 'BGSI', 'CN', 'HDG'] },
+      { t: 'Tại quầy', p: 'việc hằng ngày của quầy', keys: ['POS', 'KBD', 'DGQ', 'DATBAN', 'KSK', 'BNTM', 'OTP'] },
+      { t: 'Bánh sỉ', p: 'quán, khách sạn, khách trả sau', keys: ['BSI', 'BSIKH', 'CN', 'HDG'] },
       { t: 'Tiền cần xử lý', p: 'tra soát, hoàn tiền, số dư', keys: ['DTREO', 'DSCK', 'PHHUY', 'SODU', 'SOTANG'] },
-      { t: 'Menu và khuyến mãi', p: 'web và quầy', keys: ['BTM', 'GMBQR', 'KM'] }
+      { t: 'Menu và khuyến mãi', p: 'web và quầy', keys: ['BTM', 'KM'] }
     ]
   },
   /* v614 phân hệ Khách hàng (CRM). Đứng ngay sau Bán hàng, anh Việt duyệt
@@ -5604,6 +5611,15 @@ function vgbDanhBaNghiepVu() {
       da[k] = 1;
       ra.push({ k: k, ten: o.ten, mo: o.mo || '', phanHe: nh.ten });
     }
+  }
+  /* v914: ô đã gộp thành thẻ của ô bạn (VGB_CAP) không còn trong bảng nhóm
+     nhưng vẫn tìm được, ghim được, ghi cùng phân hệ với ô bạn. */
+  for (var c = 0; c < VGB_CAP.length; c++) {
+    var ck = VGB_CAP[c][2], co = VGB_HUB[ck];
+    if (da[ck] || !co || !co.ten) continue;
+    var ban = ra.filter(function (x) { return x.k === VGB_CAP[c][0]; })[0];
+    da[ck] = 1;
+    ra.push({ k: ck, ten: co.ten, mo: co.mo || '', phanHe: ban ? ban.phanHe : 'B\u00e1n h\u00e0ng' });
   }
   return ra;
 }
@@ -7089,6 +7105,58 @@ window.vgbLayDich = vgbLayDich;
    trong app, phan lon la man chi tiet khong co khoa rieng. Them mot doi so
    la sua hang tram cho goi, va cho nao quen sua thi lang le mat dia chi. */
 var VGB_KHOA_MO = '';
+
+/* v914 (anh Việt chọn 19/12/2026, gộp 4 cặp ô Bán hàng): hai màn làm cùng một
+   việc cho cùng người thôi là hai ô trên phân hệ, mà là MỘT ô có thanh hai thẻ ở
+   đầu màn. Màn và quyền giữ nguyên: thẻ kia chỉ hiện khi người này có ô đó trong
+   VGB_HUB (máy chủ vẫn chặn thật). Ô thứ hai vẫn tìm được và ghim được
+   (vgbDanhBaNghiepVu thêm vào sau bảng nhóm). Kiểm bánh hôm nay là trang riêng
+   /kiem-banh nên thẻ của nó đi bằng địa chỉ. */
+var VGB_CAP = [
+  ['KBD', 'Hôm nay', 'KBM', 'Bánh mùa'],
+  ['DGQ', 'Đơn đã trả', 'TDW', 'Thu tại quầy'],
+  ['BSIKH', 'Khách sỉ', 'BGSI', 'Bảng giá'],
+  ['BTM', 'Menu', 'GMBQR', 'QR tại bàn']
+];
+function vgbCapCua(k) {
+  for (var i = 0; i < VGB_CAP.length; i++) if (VGB_CAP[i][0] === k || VGB_CAP[i][2] === k) return VGB_CAP[i];
+  return null;
+}
+/* Thanh hai thẻ đặt đầu thân màn. Rỗng khi khoá không có cặp hoặc người này
+   không vào được màn kia (một thẻ thì không cần thanh). */
+function vgbCapMan(k) {
+  var p = vgbCapCua(k);
+  if (!p) return '';
+  var kia = p[0] === k ? p[2] : p[0];
+  if (!VGB_HUB[kia]) return '';
+  var nut = function (kk, chu) {
+    var on = kk === k;
+    return '<button type="button" ' + (on ? 'aria-current="page" data-vgbcapon="1"' : 'data-vgbcap="' + kk + '"') +
+      ' style="flex:1;min-height:44px;border:0;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;background:' +
+      (on ? '#E4F9FD' : 'transparent') + ';color:' + (on ? '#075E70' : '#4a5061') + '">' + h(chu) + '</button>';
+  };
+  return '<div class="vgbcap" style="display:flex;gap:6px;background:#fff;padding:6px;border-radius:14px;margin-bottom:12px">' +
+    nut(p[0], p[1]) + nut(p[2], p[3]) + '</div>';
+}
+function vgbCapDoi(k) {
+  if (k === 'KBD') { location.href = '/kiem-banh'; return; }
+  var lam = function () { VGB_THAY_NAC = true; vgbGo(k); };
+  var cau = vgbCauRoi(S.stack.length - 2);
+  if (cau) {
+    confirmSheet('Chưa lưu', cau, 'Rời đi, bỏ thay đổi', true).then(function (ok) { if (ok) { vgbBoChuaLuu(); lam(); } });
+    return;
+  }
+  lam();
+}
+/* Bắt ở pha capture: các màn tự gắn bộ bấm lên thân màn (dqBam, tdwBam...) không
+   thấy cú bấm vào thẻ. */
+document.addEventListener('click', function (e) {
+  var t = e.target && e.target.closest ? e.target.closest('[data-vgbcap]') : null;
+  if (!t) return;
+  e.preventDefault();
+  e.stopPropagation();
+  vgbCapDoi(t.getAttribute('data-vgbcap'));
+}, true);
 function vgbSlugSapMo() {
   var k = VGB_KHOA_MO;
   VGB_KHOA_MO = '';
@@ -26549,7 +26617,7 @@ async function scrMuaVuDs() {
   }
 
   if (!conMan()) return;
-  var b = frame('Kiểm bánh theo mùa', html, { footer: '<button class="btn" id="mvMoi" style="margin:0">➕ Lập mùa vụ mới</button>' });
+  var b = frame('Kiểm bánh theo mùa', (typeof vgbCapMan === 'function' ? vgbCapMan('KBM') : '') + html, { footer: '<button class="btn" id="mvMoi" style="margin:0">➕ Lập mùa vụ mới</button>' });
   b.querySelectorAll('[data-mv]').forEach(function (n) {
     n.onclick = function () { MV.mua = n.getAttribute('data-mv'); go(scrMuaVu); };
   });
@@ -78031,7 +78099,7 @@ async function scrKhachSiWeb() {
       (bsiKhTim ? 'Không có khách nào khớp ô tìm.' : 'Chưa có khách nào mở đặt sỉ trên web. Duyệt một đăng ký ở thẻ Đăng ký.') + '</div></div></div>';
   }
   if (!conMan()) return;
-  var than = frame(tieuDe, html);
+  var than = frame(tieuDe, (typeof vgbCapMan === 'function' ? vgbCapMan('BSIKH') : '') + html);
   dsCongCuNoi(than, cc, function (ho, k) {
     if (ho === 'tab') bsiKhTab = k || 'dk';
     else if (ho === 'tt') bsiDkTt = k || 'Chờ duyệt';
@@ -78396,7 +78464,7 @@ async function scrBangGiaSi(ten) {
 function gsVe() {
   var ds = (GS.ds && GS.ds.rows) || [], sua = !!(GS.ds && GS.ds.sua);
   if (!GS.kq) {
-    var rong = frame('Bảng giá sỉ', '<div class="emp"><div class="e1">📋</div><div>Chưa có bảng giá sỉ nào.' +
+    var rong = frame('Bảng giá sỉ', (typeof vgbCapMan === 'function' ? vgbCapMan('BGSI') : '') + '<div class="emp"><div class="e1">📋</div><div>Chưa có bảng giá sỉ nào.' +
       (sua ? ' Bấm Bảng giá mới để tạo bảng đầu tiên.' : ' Giám đốc tạo bảng ở màn này.') + '</div></div>',
       sua ? { footer: '<button class="btn" data-gsmoi="1" style="margin:0">+ Bảng giá mới</button>' } : null);
     var bm = document.querySelectorAll('[data-gsmoi]')[0];
@@ -78460,7 +78528,7 @@ function gsVe() {
   }
   html += '<div style="font-size:13px;color:#667085;margin:10px 16px 18px;line-height:1.5">Ô trống là món không có trong bảng: quán dùng bảng này không thấy món đó, trừ khi có giá hợp đồng. Đơn đã đặt giữ giá cũ.</div>';
   var soDoi = gsDsDoi().length;
-  var than = frame('Bảng giá sỉ', html, sua ? { footer: '<button class="btn" data-gsluu="1" style="margin:0"' + (soDoi ? '' : ' disabled') + '>' +
+  var than = frame('Bảng giá sỉ', (typeof vgbCapMan === 'function' ? vgbCapMan('BGSI') : '') + html, sua ? { footer: '<button class="btn" data-gsluu="1" style="margin:0"' + (soDoi ? '' : ' disabled') + '>' +
     (soDoi ? 'Lưu ' + soDoi + ' giá đã đổi' : 'Chưa đổi giá nào') + '</button>' } : null);
   var tim = document.getElementById('gsTim');
   if (tim) tim.oninput = function () {
@@ -79616,7 +79684,7 @@ function gmbVeInQr(ds) {
   }
   var coTo = !gqSua && gqTo && gqTo.diem === gqDiem && gqTo.to.length && GMB_KHUON_SVG && gmbKtHopLe(kt.w, kt.h);
   var soTrang = coTo && xep.n ? Math.ceil(gqTo.to.length / xep.n) : 0;
-  var b = frame('In QR tại bàn', html, { footer: gqSua ? '' : (coTo
+  var b = frame('In QR tại bàn', (typeof vgbCapMan === 'function' ? vgbCapMan('GMBQR') : '') + html, { footer: gqSua ? '' : (coTo
     ? '<button class="btn" id="gqIn">In ' + gqTo.to.length + ' miếng trên ' + soTrang + ' trang A4</button>'
     : '<button class="btn" id="gqTao">Tạo ' + chon.length + ' mã QR</button>') });
   b.addEventListener('click', function (e) {
@@ -80309,7 +80377,7 @@ function btmVe() {
   if (BTM_TAB === 'tuy_chon') html += btmTabTuyChon();
   else if (BTM_TAB === 'topping') html += btmTabTopping();
   else html += btmTabThuTu();
-  var b = frame('Biên tập menu · ' + d.ten_diem, html);
+  var b = frame('Biên tập menu · ' + d.ten_diem, (typeof vgbCapMan === 'function' ? vgbCapMan('BTM') : '') + html);
   b.addEventListener('click', btmBamChinh);
   var ds = b.querySelector('#btmDsNhom');
   if (ds) btmGanKeo(ds, '[data-btmhang]', function (tu, den) { d.nhap.nhom = btmDoiCho(d.nhap.nhom, tu, den); btmDoi(); });
@@ -87605,7 +87673,7 @@ function dqVe() {
       '<div id="dqDs">' + dqDanhSach() + '</div>';
   }
   /* v664: nút Chọn chuông cạnh Tải lại, mở bảng chọn tiếng chuông của máy này (77-chuong-mau.js). */
-  var b = frame('Đơn giao của quầy · ' + h((DQ && DQ.ten_diem) || DQ_DIEM), html, { footer: '<div style="display:flex;gap:8px">' +
+  var b = frame('Đơn giao của quầy · ' + h((DQ && DQ.ten_diem) || DQ_DIEM), (typeof vgbCapMan === 'function' ? vgbCapMan('DGQ') : '') + html, { footer: '<div style="display:flex;gap:8px">' +
     '<button class="btn gh" id="dqTai" style="flex:1">Tải lại</button><button class="btn gh" id="dqChuong" style="flex:1">🎵 Chọn chuông</button></div>' });
   b.addEventListener('click', dqBam);
   b.addEventListener('input', function (e) {
@@ -87825,7 +87893,7 @@ function tdwVe() {
       (TDW_MA ? '<div style="margin:0 0 8px">' + tdwChip('data-tdwbomama="1"', 'Bỏ tìm mã ' + h(TDW_MA), true) + '</div>' : '') +
       '<div id="tdwDs">' + tdwDanhSach() + '</div>';
   }
-  var b = frame('Thu tiền đơn web · ' + h(TDW_DIEM), html, { footer: '<button class="btn gh" id="tdwTai">Tải lại</button>' });
+  var b = frame('Thu tiền đơn web · ' + h(TDW_DIEM), (typeof vgbCapMan === 'function' ? vgbCapMan('TDW') : '') + html, { footer: '<button class="btn gh" id="tdwTai">Tải lại</button>' });
   b.addEventListener('click', tdwBam);
   b.addEventListener('input', function (e) {
     if (!e.target || e.target.id !== 'tdwTim') return;
