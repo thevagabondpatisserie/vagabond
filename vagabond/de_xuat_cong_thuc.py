@@ -840,6 +840,7 @@ def luu(name=None, ten_banh=None, du_lieu=None, loai=None, bom_goc=None, ly_do=N
 		doc.ly_do = ly_do
 	if doc.loai == LOAI_MOI:
 		chuan_bi_luu(d)
+	chan_ngoai_nhom(kiem_nhom_phieu(doc.loai, d, doc.bom_goc))
 	doc.du_lieu = json.dumps(d, ensure_ascii=False)
 	if ma_thanh_pham is not None:
 		mtp = _doc_json(ma_thanh_pham) if isinstance(ma_thanh_pham, str) else (ma_thanh_pham or {})
@@ -874,6 +875,7 @@ def gui(name):
 		frappe.throw("Phiếu này của người khác.", frappe.PermissionError)
 	_chan_dang_doc(doc)
 	loi = kiem_phieu(doc.loai, doc.ten_banh, doc.du_lieu, doc.bom_goc, buoc=BUOC_GUI)
+	loi += kiem_nhom_phieu(doc.loai, doc.du_lieu, doc.bom_goc)
 	if loi:
 		frappe.throw("Phiếu còn thiếu:<br>" + "<br>".join(loi[:8]))
 	doc.trang_thai = TT_CHO
@@ -1029,6 +1031,75 @@ def ma_trong_nhom(cac_ma, bao_bi=False):
 	return [{"ma": r.name, "ten": r.item_name, "dvt": r.stock_uom} for r in rows]
 
 
+def ma_cua_phieu(loai, du_lieu):
+	"""Mã danh mục trong phiếu, chia theo chỗ đứng. THUẦN.
+
+	{"con": mã trong công thức con (chỉ nguyên liệu, bán thành phẩm), "tp": mã thành phần
+	của bánh (phiếu Mới: được thêm bao bì), "dc": mã các dòng phiếu điều chỉnh}."""
+	d = doc_du_lieu(du_lieu)
+	ra = {"con": set(), "tp": set(), "dc": set()}
+	for x in d["dong"]:
+		if loai == LOAI_DIEU_CHINH:
+			if x.get("ma"):
+				ra["dc"].add(x["ma"])
+			continue
+		if x.get("ma"):
+			ra["tp"].add(x["ma"])
+		for y in (x.get("con") or {}).get("dong") or []:
+			if isinstance(y, dict) and y.get("ma"):
+				ra["con"].add(y["ma"])
+	return ra
+
+
+def cau_ngoai_nhom(ten_ma, bao_bi):
+	"""Câu báo cho các mã ngoài nhóm công thức (QT-32). THUẦN. ten_ma: [(mã, tên)]."""
+	if not ten_ma:
+		return []
+	cho = "nguyên liệu, bán thành phẩm" + (" hoặc bao bì" if bao_bi else "")
+	return ["%s không vào công thức được: chỉ chọn %s (không công cụ dụng cụ, tài sản, dịch vụ)."
+		% (ten or ma, cho) for ma, ten in ten_ma]
+
+
+def ngoai_nhom(cac_ma, bao_bi=False):
+	"""[(mã, tên)] các mã không thuộc nhóm được vào công thức. Mã đã tắt vẫn xét theo nhóm."""
+	cac_ma = sorted({m for m in cac_ma or () if m})
+	if not cac_ma:
+		return []
+	goc = list(NHOM_NL_CONG_THUC) + (list(NHOM_BAO_BI) if bao_bi else [])
+	trong = set(frappe.db.sql_list(
+		"""select i.name from `tabItem` i join `tabItem Group` g on g.name = i.item_group
+		where i.name in %%(ma)s and %s""" % _DK_NHOM, {"goc": tuple(goc), "ma": tuple(cac_ma)}))
+	ten = dict(frappe.db.sql("select name, item_name from `tabItem` where name in %(ma)s", {"ma": tuple(cac_ma)}))
+	return [(m, ten.get(m)) for m in cac_ma if m not in trong]
+
+
+def la_mon_thanh_pham(ma):
+	"""Món đầu ra không thuộc nhóm nguyên liệu, bán thành phẩm: công thức của nó được có bao bì."""
+	return bool(ma) and bool(ngoai_nhom([ma]))
+
+
+def kiem_nhom_phieu(loai, du_lieu, bom_goc=None):
+	"""Câu lỗi cho mã ngoài nhóm trong phiếu Đề xuất công thức, ở mọi đường ghi (lưu, gửi,
+	tạo mã, duyệt). Phiếu điều chỉnh: dòng đã có trong công thức gốc giữ nguyên, chỉ xét mã mới."""
+	m = ma_cua_phieu(loai, du_lieu)
+	if loai == LOAI_DIEU_CHINH:
+		if not m["dc"]:
+			return []
+		giu, mon = set(), None
+		if bom_goc:
+			giu = set(frappe.get_all("BOM Item", filters={"parent": bom_goc, "parenttype": "BOM"}, pluck="item_code"))
+			mon = frappe.db.get_value("BOM", bom_goc, "item")
+		bb = la_mon_thanh_pham(mon)
+		return cau_ngoai_nhom(ngoai_nhom(m["dc"] - giu, bao_bi=bb), bb)
+	return (cau_ngoai_nhom(ngoai_nhom(m["con"]), False)
+		+ cau_ngoai_nhom(ngoai_nhom(m["tp"] - m["con"], bao_bi=True), True))
+
+
+def chan_ngoai_nhom(loi):
+	if loi:
+		frappe.throw("<br>".join(loi[:8]), title="Công thức chỉ gồm nguyên liệu, bán thành phẩm")
+
+
 def xep_nhieu_cach(cach, ung_vien, toi_da=8):
 	"""xep_goi_y cho nhiều cách gọi một tên: mỗi mã lấy điểm cao nhất. THUẦN."""
 	tot = {}
@@ -1158,7 +1229,7 @@ def tao_nhap(name, ma_thanh_pham=None):
 		mtp = _doc_json(ma_thanh_pham) if isinstance(ma_thanh_pham, str) else (ma_thanh_pham or {})
 		doc.ma_thanh_pham = json.dumps({k: v for k, v in mtp.items() if v}, ensure_ascii=False)
 	d = doc_du_lieu(doc.du_lieu)
-	loi = kiem_phieu(doc.loai, doc.ten_banh, d)
+	loi = kiem_phieu(doc.loai, doc.ten_banh, d) + kiem_nhom_phieu(doc.loai, d)
 	mtp = _doc_json(doc.ma_thanh_pham)
 	for s in d["sizes"]:
 		if not mtp.get(s) or not frappe.db.exists("Item", mtp.get(s)):
@@ -1258,7 +1329,7 @@ def duyet_dieu_chinh(name):
 	if doc.trang_thai != TT_CHO:
 		frappe.throw("Phiếu %s đang %s, không duyệt được." % (doc.name, doc.trang_thai.lower()))
 	d = doc_du_lieu(doc.du_lieu)
-	loi = kiem_phieu(doc.loai, doc.ten_banh, d, doc.bom_goc)
+	loi = kiem_phieu(doc.loai, doc.ten_banh, d, doc.bom_goc) + kiem_nhom_phieu(doc.loai, d, doc.bom_goc)
 	frappe.db.sql("select name from `tabBOM` where name=%s for update", doc.bom_goc)
 	cu = frappe.get_doc("BOM", doc.bom_goc)
 	if cint(cu.docstatus) != 1 or not cint(cu.is_default):

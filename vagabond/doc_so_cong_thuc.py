@@ -177,25 +177,28 @@ def khop_ma(viet, ung_vien, chac=True, cach=None):
 		return {"ma": "", "chon": chon}
 	if not xep or not chac:
 		return {"ma": "", "chon": chon}
-	for c in cach:
-		k = _khop_mot(c, viet, [u for u in ung_vien if not u.get("hoc")])
-		if k:
-			return {"ma": k, "chon": []}
+	# Xét mọi cách gọi rồi mới chốt (Codex #877): "Whip" khớp đủ "Whipping cream A" qua cách
+	# này và "Kem whipping B" qua cách kia thì còn hai mã, để Bếp chọn, không lấy mã đầu.
+	khop = {k for k in (_khop_mot(c, viet, [u for u in ung_vien if not u.get("hoc")]) for c in cach) if k}
+	if len(khop) == 1:
+		return {"ma": khop.pop(), "chon": []}
 	return {"ma": "", "chon": chon}
 
 
 def _khop_mot(ten, viet, ung_vien):
 	"""Mã chắc cho một cách gọi (ten) của chữ viết, không có thì "". THUẦN."""
-	xep = dx.xep_goi_y(ten, ung_vien, toi_da=6)
+	# Số trong tên (Kem vani 2, Bơ 82) phải có trong tên mã: tach_chu bỏ số nên không tự
+	# khớp "Kem vani 2" vào mã "Kem vani 1" (Codex #839 vòng 3). Xét cả số của tên đầy đủ
+	# Bếp khai cho chữ tắt ("B82" là "Bơ 82" thì không tự lấy "Bơ 60", Codex #877 vòng 2).
+	# Mã thiếu số bị loại TRƯỚC khi xét ai đứng đầu, nên "Bơ 82" vẫn tự khớp khi có cả Bơ 60.
+	so_can = _so_ten(viet) | _so_ten(ten)
+	xep = [u for u in dx.xep_goi_y(ten, ung_vien, toi_da=len(ung_vien or ()) or 1)
+		if not so_can - _so_ten(u.get("ten"))][:6]
 	chu = dx.tach_chu(ten)
 	if not xep or not chu:
 		return ""
 	dau = xep[0]
 	hoa = [u for u in xep if u["diem"] == dau["diem"]]
-	# Số trong tên (Kem vani 2, Bơ 82) phải có trong tên mã: tach_chu bỏ số nên không tự
-	# khớp "Kem vani 2" vào mã "Kem vani 1" (Codex #839 vòng 3).
-	if _so_ten(viet) - _so_ten(dau.get("ten")):
-		return ""
 	if dau["diem"] == len(chu) and (len(hoa) == 1 or dx.chuan_hoa(dau.get("ten")) == dx.chuan_hoa(ten)):
 		return dau["ma"]
 	return ""

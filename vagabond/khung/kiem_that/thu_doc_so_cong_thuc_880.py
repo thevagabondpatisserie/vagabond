@@ -22,6 +22,7 @@ from vagabond import doc_so_cong_thuc as ds
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, la
 from vagabond.khung.kiem_that.thu_de_xuat_cong_thuc_656 import _dong, _nhom, _uom
+from vagabond.khung.kiem_that.thu_de_xuat_cong_thuc_656 import vao_nhom_nl
 from vagabond.khung.kiem_that.thu_ma_cap_so import _mon_thu
 
 
@@ -45,6 +46,7 @@ def _chup_so():
 	tp = _mon_thu("KT880-TP16-" + tag)
 	for m in (dao_hop, dao_tuoi, duong):
 		frappe.db.set_value("Item", m, "valuation_rate", 100, update_modified=False)
+	vao_nhom_nl(dao_hop, dao_tuoi, duong)
 	dvt = frappe.db.get_value("Item", duong, "stock_uom")
 	uv = [{"ma": dao_hop, "ten": "Đào ngâm hộp", "dvt": dvt}, {"ma": dao_tuoi, "ten": "Đào tươi", "dvt": dvt},
 		{"ma": duong, "ten": "Đường cát trắng", "dvt": dvt}]

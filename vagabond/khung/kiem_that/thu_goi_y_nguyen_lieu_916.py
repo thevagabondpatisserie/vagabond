@@ -91,6 +91,7 @@ def _loc_nhom():
 	# Bảng Ký hiệu viết tắt: hai phiếu đã gửi chọn whipping cho chữ "Wh <tag>", một phiếu cũ
 	# chọn nhầm cây đánh trứng cho "Wh <tag> x": mã nhầm không vào bảng, không gợi ý lại.
 	viet = "Wh %s" % tag
+	co_san = set(frappe.get_all(kh.DT, pluck="name"))
 	cac = []
 	for i, m in enumerate((w, w, cay)):
 		doc = frappe.new_doc(dx.DT)
@@ -144,5 +145,61 @@ def _loc_nhom():
 	la("chữ có sẵn đã tắt", kh.cach_cua(kh.tu_dien_site(), "Whip"), ["Whip"])
 	man = kh.danh_sach("tat")
 	dung("màn: chip Đã tắt có chữ whip", any(x["khoa"] == "whip" for x in man["ds"]) and man["dem"]["tat"] >= 1)
-	for n in frappe.get_all(kh.DT, filters={"modified": [">=", nay]}, pluck="name"):
+	# Chỉ ghi các dòng chính ca này tạo (Codex #877 vòng 2): dòng có sẵn trên site sửa trong
+	# ngày không vào danh sách dọn; điểm lưu của nen.py lùi phần ca đã sửa.
+	for n in set(frappe.get_all(kh.DT, pluck="name")) - co_san:
 		nen._DA_TAO.append((kh.DT, n))
+
+
+@ca("v916 Codex #877 luật lõi ở mọi đường ghi: lưu, gửi phiếu và sửa công thức chặn mã công cụ; bao bì chỉ ở công thức bánh thành phẩm")
+def _chan_moi_duong():
+	from vagabond import cong_thuc as ct
+	_uom("Gram")
+	tag = uuid.uuid4().hex[:5].upper()
+	nl = _nhom("Nguyên vật liệu Thô")
+	btp = _nhom("Bán thành phẩm Bánh")
+	cc = _nhom("Công cụ Dụng cụ")
+	bb = _nhom("Bao bì")
+	tp = _nhom("KT916 Bánh bán " + tag)
+	sua = _ma("KT916-SUA-" + tag, "Sữa tươi thử %s" % tag, nl)
+	cay = _ma("KT916-CAY2-" + tag, "Cây đánh trứng thử %s" % tag, cc)
+	hop = _ma("KT916-HOP2-" + tag, "Hộp bánh thử %s" % tag, bb)
+	kem = _ma("KT916-KEM-" + tag, "BTP Kem thử %s" % tag, btp)
+	banh = _ma("KT916-BANH-" + tag, "Bánh thử %s" % tag, tp)
+
+	def phieu(con, tp_ma=None):
+		return {"sizes": [], "dong": [{"id": "a", "ma": tp_ma, "ten": "Hộp"} if tp_ma else
+			{"id": "a", "ten": "Kem", "con": {"me": 100, "dong": [{"ma": m, "ten": m, "sl": 10, "dvt": "Gram"} for m in con]}}]}
+
+	la("công thức con chỉ nguyên liệu: không lỗi", dx.kiem_nhom_phieu(dx.LOAI_MOI, phieu([sua])), [])
+	dung("công thức con có công cụ: báo đúng tên", any("Cây đánh trứng" in c for c in dx.kiem_nhom_phieu(dx.LOAI_MOI, phieu([sua, cay]))))
+	dung("công thức con có bao bì: báo", bool(dx.kiem_nhom_phieu(dx.LOAI_MOI, phieu([hop]))))
+	la("thành phần bánh là bao bì: được", dx.kiem_nhom_phieu(dx.LOAI_MOI, phieu([], tp_ma=hop)), [])
+	dung("thành phần bánh là công cụ: báo", bool(dx.kiem_nhom_phieu(dx.LOAI_MOI, phieu([], tp_ma=cay))))
+	dung("điều chỉnh thêm công cụ: báo", bool(dx.kiem_nhom_phieu(dx.LOAI_DIEU_CHINH, {"sizes": [], "dong": [{"ma": cay}]})))
+
+	# Đường lưu thật: phiếu có mã công cụ (quét mã vạch, app cũ) không lưu được, không sinh phiếu.
+	truoc = frappe.db.count(dx.DT)
+	try:
+		dx.luu(ten_banh="Bánh thử %s" % tag, du_lieu=json.dumps(phieu([sua, cay])))
+		dung("lưu phiếu có công cụ bị chặn", False)
+	except frappe.ValidationError as e:
+		dung("lưu phiếu có công cụ bị chặn, câu nói tên mã", "Cây đánh trứng" in str(e))
+	la("không sinh phiếu", frappe.db.count(dx.DT), truoc)
+
+	# Màn Công thức: món BTP không được thêm bao bì, món thành phẩm thì được; công cụ thì không bao giờ.
+	dung("món BTP là món nguyên liệu, bán thành phẩm", not dx.la_mon_thanh_pham(kem))
+	dung("món bán là thành phẩm", dx.la_mon_thanh_pham(banh))
+	for mon, ma_, chan in ((kem, hop, True), (kem, cay, True), (banh, cay, True), (banh, hop, False), (kem, sua, False)):
+		try:
+			ct._chan_nhom(mon, [ma_])
+			bi = False
+		except frappe.ValidationError:
+			bi = True
+		la("sửa công thức %s thêm %s" % (mon, ma_), bi, chan)
+	try:
+		ct.tao_moi(kem, 100, dong=json.dumps([{"ma": hop, "sl": 1}]))
+		dung("tạo công thức BTP có bao bì bị chặn", False)
+	except frappe.ValidationError:
+		dung("tạo công thức BTP có bao bì bị chặn", True)
+	la("không sinh công thức nháp", frappe.db.count("BOM", {"item": kem}), 0)

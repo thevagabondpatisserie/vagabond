@@ -190,3 +190,80 @@ def _mua_gan():
 		[dict(u, diem=1, nvl=True) for u in ({"ma": "W1", "ten": "White chocolate 30% Hãng Một"}, {"ma": "W2", "ten": "White chocolate 28% Hãng Hai"})],
 		{"W2": datetime.date(2026, 12, 10)}, nay)))
 	la("chocolate hãng cũ đứt hàng: chỉ còn hãng đang mua, tự khớp", k["ma"], "W2")
+
+
+@ca("v916 Codex #877: chữ tắt khớp đủ HAI mã qua hai cách gọi thì để Bếp chọn, không tự lấy mã đầu")
+def _nhap_nhang_cach():
+	uv = [{"ma": "NVLT92001", "ten": "Whipping cream Gia Lập A", "dvt": "Gram"},
+		{"ma": "NVLT92002", "ten": "Kem whipping Gia Lập B", "dvt": "Gram"}]
+	k = x.khop_ma("Whip", uv)
+	la("hai mã khớp đủ hai cách gọi: chưa chắc", k["ma"], "")
+	dung("cả hai mã nằm trong gợi ý", {"NVLT92001", "NVLT92002"} <= {c["ma"] for c in k["chon"]})
+	k = x.khop_ma("Whip", uv[:1])
+	la("chỉ một mã khớp: vẫn tự điền", k["ma"], "NVLT92001")
+	# Codex #877 vòng 2: số nằm trong tên đầy đủ Bếp khai cho chữ tắt.
+	bo = [{"ma": "NVLT92060", "ten": "Bơ Gia Lập 60", "dvt": "Gram"}]
+	la("B82 là Bơ 82: không tự lấy Bơ 60", x.khop_ma("B82", bo, cach=["Bơ 82"])["ma"], "")
+	la("B82 là Bơ 82, có mã Bơ 82: tự điền", x.khop_ma("B82", bo + [{"ma": "NVLT92082", "ten": "Bơ Gia Lập 82", "dvt": "Gram"}], cach=["Bơ 82"])["ma"], "NVLT92082")
+
+
+@ca("v916 Codex #877: mã trong phiếu chia theo chỗ đứng (công thức con, thành phần bánh, điều chỉnh) và câu báo mã ngoài nhóm")
+def _ma_cua_phieu():
+	d = {"sizes": [], "dong": [
+		{"id": "a", "ma": "HOP1", "ten": "Hộp"},
+		{"id": "b", "ten": "Kem", "con": {"me": 0, "dong": [{"ma": "NL1", "sl": 1}, {"ma": "", "dong_id": "a"}, "rac"]}}]}
+	m = dx.ma_cua_phieu(dx.LOAI_MOI, json.dumps(d))
+	la("công thức con", sorted(m["con"]), ["NL1"])
+	la("thành phần bánh", sorted(m["tp"]), ["HOP1"])
+	m = dx.ma_cua_phieu(dx.LOAI_DIEU_CHINH, {"sizes": [], "dong": [{"ma": "NL2"}, {"ma": ""}]})
+	la("phiếu điều chỉnh", (sorted(m["dc"]), sorted(m["con"]), sorted(m["tp"])), (["NL2"], [], []))
+	c = dx.cau_ngoai_nhom([("CCDC1", "Cây đánh trứng")], False)
+	dung("câu báo nói tên và không cho bao bì", len(c) == 1 and "Cây đánh trứng" in c[0] and "bao bì" not in c[0])
+	dung("dòng thành phẩm: câu nhắc được bao bì", "bao bì" in dx.cau_ngoai_nhom([("X", "")], True)[0])
+	la("không có mã ngoài nhóm: không câu nào", dx.cau_ngoai_nhom([], True), [])
+
+
+def _chay_quet(nhom_cua_ma, groups):
+	"""Nạp mfgPickItem thật từ 05-san-xuat.js vào node, bấm nút quét mã. Trả {chon, bao}."""
+	import subprocess
+	with open(os.path.join(BEP, "05-san-xuat.js"), encoding="utf-8") as f:
+		s = f.read()
+	a = s.index("function mfgPickItem(")
+	b = s.index("\n}\n", a) + 3
+	js = r"""
+const vm = require('vm');
+const el = {};
+function nut(id) { return el[id] || (el[id] = { id: id, style: {}, focus() {}, querySelector: q, appendChild() {}, remove() {} }); }
+function q(sel) { return nut(sel); }
+const ghi = { chon: null, bao: [] };
+const ctx = {
+  document: { createElement: function () { return nut('el' + Object.keys(el).length); }, body: { appendChild() {} } },
+  h: function (s) { return String(s); }, busy: function () {}, setTimeout: function () {}, clearTimeout: function () {},
+  scanBarcode: async function () { return '893000'; }, itemByBarcode: async function () { return 'MA1'; },
+  api: async function (m, a) { return { item_group: NHOM }; },
+  toast: function (s) { ghi.bao.push(s); }, timList: async function () { return []; },
+};
+vm.createContext(ctx);
+vm.runInContext(SRC, ctx);
+(async function () {
+  ctx.mfgPickItem('Chọn', GROUPS, function (c) { ghi.chon = c; });
+  await el['#mpsc'].onclick();
+  process.stdout.write(JSON.stringify(ghi));
+})();
+""".replace("SRC", json.dumps(s[a:b])).replace("NHOM", json.dumps(nhom_cua_ma)).replace("GROUPS", json.dumps(groups))
+	r = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=60)
+	if r.returncode:
+		raise AssertionError(r.stderr[-800:])
+	return json.loads(r.stdout)
+
+
+@ca("v916 Codex #877: quét mã vạch ở ô chọn nguyên liệu cũng chặn mã ngoài nhóm (công cụ dụng cụ)")
+def _quet_ma_vach():
+	g = ["Nguyên vật liệu Thô", "Bán thành phẩm Bánh"]
+	r = _chay_quet("Công cụ Dụng cụ", g)
+	la("quét mã công cụ: không chọn", r["chon"], None)
+	dung("quét mã công cụ: báo vì sao", any("không thuộc nhóm" in b for b in r["bao"]))
+	r = _chay_quet("Nguyên vật liệu Thô", g)
+	la("quét mã nguyên liệu: chọn được", r["chon"], "MA1")
+	r = _chay_quet("Công cụ Dụng cụ", None)
+	la("ô chọn không giới hạn nhóm (màn khác): quét vẫn chọn như cũ", r["chon"], "MA1")
