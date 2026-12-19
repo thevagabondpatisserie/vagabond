@@ -17,10 +17,14 @@ from vagabond import tai_chinh as tc
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, la
 
-VAI_NGOAI_GOI = "Blogger"
+VAI_NGOAI_GOI = "KT914 Vai ngoài gói"
 
 
 def _vai_co_that():
+	# Vai ngoài gói của riêng ca (bench cài mới không có sẵn vai nào ngoài gói chắc chắn có, 19/12).
+	if not frappe.db.exists("Role", VAI_NGOAI_GOI):
+		frappe.get_doc({"doctype": "Role", "role_name": VAI_NGOAI_GOI, "desk_access": 1}).insert(ignore_permissions=True)
+		nen._DA_TAO.append(("Role", VAI_NGOAI_GOI))
 	return set(frappe.get_all("Role", pluck="name"))
 
 
@@ -37,7 +41,7 @@ def _user(email, vai):
 def _gdvh():
 	co = _vai_co_that()
 	dau = (set(nd.GOI_THEO_KEY["qlch"]["vai"]) | set(nd.GOI_THEO_KEY["kho"]["vai"]) | {"AP Giám đốc", VAI_NGOAI_GOI}) & co
-	dung("ca có vai AP Giám đốc trên site thử", "AP Giám đốc" in dau)
+	dung("ca có vai AP Giám đốc và vai ngoài gói trên site thử", {"AP Giám đốc", VAI_NGOAI_GOI} <= dau)
 	email = _user("gdvh%s@example.com" % uuid.uuid4().hex[:8], sorted(dau))
 	that_truoc = {r.name: r.enabled for r in frappe.get_all("User", filters={"name": ["not like", "gdvh%@example.com"]},
 		fields=["name", "enabled"], limit_page_length=0)}
