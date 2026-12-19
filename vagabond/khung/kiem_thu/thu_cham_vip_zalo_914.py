@@ -37,6 +37,17 @@ def _khong_tang():
 	la("hoá đơn quà tay: phiếu đợt Món mới bị chặn, chỉ đường lên đơn bán", (len(loi), "Chat tư vấn khách" in (loi or [""])[0]), (1, True))
 
 
+@ca("v914: số Zalo chỉ khi là số chính chủ của khách; số trợ lý thì không trả số, không link, có cảnh báo")
+def _chinh_chu():
+	gia_lap()
+	from vagabond.tang_qua import CANH_BAO_KHONG_CHINH_CHU, so_zalo_khach
+	la("số chính chủ", so_zalo_khach({"sdt_khach": " 0900000914 ", "chinh_chu": 1}), ("0900000914", ""))
+	la("số trợ lý (chinh_chu 0): không số, có cảnh báo", so_zalo_khach({"sdt_khach": "0900000914", "chinh_chu": 0}),
+		("", CANH_BAO_KHONG_CHINH_CHU))
+	la("cờ để trống coi như chưa chắc", so_zalo_khach({"sdt_khach": "0900000914", "chinh_chu": None})[0], "")
+	la("chưa có số: không cảnh báo thêm", so_zalo_khach({"sdt_khach": "", "chinh_chu": 0}), ("", ""))
+
+
 @ca("v914: câu chào món mới đúng xưng hô, tên có sẵn xưng hô thì không ghép thêm, nhiều món thì đếm")
 def _cau():
 	gia_lap()

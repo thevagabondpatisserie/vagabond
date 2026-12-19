@@ -56474,7 +56474,7 @@ async function tqNhanZalo(ma) {
   q('[data-zlth]').innerHTML =
     '<div style="font-size:15px;font-weight:700">' + h(d.ten_khach || '') + '</div>' +
     '<div style="font-size:13px;color:#6b7280;margin-top:2px">' + (khongSo
-      ? '<span style="color:#b42318">Phiếu chưa có số Zalo của chính khách. Vẫn chép được câu, rồi tìm khách trong Zalo.</span>'
+      ? '<span data-zlcb style="color:#b42318">' + h(d.canh_bao || 'Phiếu chưa có số Zalo của chính khách. Vẫn chép được câu, rồi tìm khách trong Zalo.') + '</span>'
       : 'Số Zalo của khách: ' + h(d.sdt)) + '</div>' +
     '<div style="font-size:13px;color:#6b7280;margin:10px 0 4px">Câu chào (sửa được trước khi gửi)</div>' +
     '<textarea data-zlchu class="vxi" rows="6" style="width:100%;box-sizing:border-box;font-size:15px;line-height:1.5;min-height:132px">' + h(d.chu || '') + '</textarea>' +

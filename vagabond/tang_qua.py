@@ -347,6 +347,24 @@ def duoc_gui_zns(p, bat_zns=0):
 	return 1, ""
 
 
+CANH_BAO_KHONG_CHINH_CHU = ("Số trên phiếu có thể không phải của chính khách (ví dụ số trợ lý), nên máy không "
+	"mở Zalo theo số này. Tìm đúng khách trong Zalo của tiệm.")
+
+
+def so_zalo_khach(p):
+	"""Số để mở Zalo nhắn khách VIP. THUẦN. Trả về (số, câu cảnh báo).
+
+	v914 (Codex #875 P2): cùng cửa `chinh_chu` với tin Zalo tặng quà: số bóc được mà không phải chính chủ
+	(trợ lý, người nhà) thì KHÔNG trả số, không trả link, để Sales tự tìm đúng khách.
+	"""
+	sdt = str(p.get("sdt_khach") or "").strip()
+	if not sdt:
+		return "", ""
+	if not int(p.get("chinh_chu") or 0):
+		return "", CANH_BAO_KHONG_CHINH_CHU
+	return sdt, ""
+
+
 def cau_chan_zns(vi_sao):
 	"""Câu hiện dưới nút gửi tin khi cổng đóng. THUẦN. Theo QT-24."""
 	if not vi_sao:
@@ -883,7 +901,7 @@ def tin_zalo(ma=None):
 	xh = xung_ho_cua(doc.get("title_rieng"), xh_nhom)
 	chu = loi_chuc_in(doc) or cau_mon_moi(
 		xh, doc.get("ten_khach"), [m.ten_mon or m.mon for m in cac_mon])
-	sdt = (doc.get("sdt_khach") or "").strip()
+	sdt, canh_bao = so_zalo_khach(doc)
 	return {
 		"ma": doc.name,
 		"ten_khach": doc.get("ten_khach") or "",
@@ -891,6 +909,7 @@ def tin_zalo(ma=None):
 		"anh": ds_anh,
 		"sdt": sdt,
 		"link": link_zalo(sdt),
+		"canh_bao": canh_bao,
 		"tt_lien_he": doc.tt_lien_he,
 	}
 

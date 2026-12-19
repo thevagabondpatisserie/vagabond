@@ -105,4 +105,22 @@ def _mon_moi():
 	ph.update(don_pancake="", don_trang_thai="")
 	la("hoá đơn quà tay chặn phiếu đợt Món mới", (ph["dot_dip"],
 		any("Chat tư vấn khách" in x for x in qua_tang_hoa_don.loi_phieu(ph, ph.get("khach")))), ("Mon moi", True))
+
+	# Codex #875 P2: số kèm ghi chú trợ lý bóc ra vẫn vào sdt_khach nhưng không chính chủ: không trả số, không link.
+	p2 = frappe.new_doc("Vagabond Tang Qua VIP")
+	p2.dot = d1["ma"]
+	p2.phan_loai = nhom.name
+	p2.ten_khach = "Khách Giả V914 Hai"
+	p2.bo_phan_lam = "Sales"
+	p2.tt_tang = "Chua tang"
+	p2.tt_lien_he = "Chua lien he"
+	p2.sdt_khach_tho = "0900000915 - Na (Trợ Lý)"
+	p2.append("mon", {"mon": mon, "so_luong": 1})
+	p2.insert(ignore_permissions=True)
+	nen._DA_TAO.append((p2.doctype, p2.name))
+	t2 = tang_qua.tin_zalo(ma=p2.name)
+	la("số trợ lý: phiếu đánh dấu không chính chủ, cửa Zalo không trả số, không link, có cảnh báo",
+		(frappe.db.get_value(p2.doctype, p2.name, "chinh_chu"), t2["sdt"], t2["link"], t2["canh_bao"], "0900000915" in str(t2)),
+		(0, "", "", tang_qua.CANH_BAO_KHONG_CHINH_CHU, False))
+	la("số chính chủ không có cảnh báo", t["canh_bao"], "")
 	la("phiếu thật ngoài đợt thử giữ nguyên", that(), truoc)
