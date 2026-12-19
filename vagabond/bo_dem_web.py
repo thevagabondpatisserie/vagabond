@@ -29,6 +29,16 @@ import frappe
 GIAY_DEM = 30      # tuổi tối đa của bản trả ngay
 GIAY_GIU = 300     # Redis giữ bản cũ để phục vụ trong lúc một request tính lại
 GIAY_KHOA = 15     # khoá tính lại tự nhả nếu request giữ khoá chết giữa chừng
+# v912 (nhân viên 18/12 "bấm nút, thêm món 15-20 giây"): Frappe Cloud ghi tab In store
+# (con_tren_quay_web) tính lại mất 2-20 giây NGAY TRONG request khách (17:00-22:30 ngày
+# 18/12: 94 lượt, 1.041 giây). Mỗi lượt giữ chỗ một luồng web của máy chủ, nên thao tác
+# của nhân viên trên app phải xếp hàng chờ. Nay bản đã cũ thì request trả bản cũ ngay và
+# xếp VIỆC NỀN tính lại; khoá giữ tới khi việc nền xong (tối đa GIAY_KHOA_NEN).
+GIAY_KHOA_NEN = 120
+NEN = {
+	"con_tren_quay_web": "vagabond.kiem_kho._con_tren_quay_web_tinh",
+	"co_the_ban_hom_nay": "vagabond.kiem_banh._co_the_ban_hom_nay_tinh",
+}
 CHO_LANH = 2.0     # chờ tối đa khi chưa có bản nào và request khác đang tính
 BUOC_CHO = 0.1
 
@@ -57,10 +67,10 @@ def _ghi(c, khoa, gt, luc):
 		pass
 
 
-def _giu_khoa(c, khoa):
+def _giu_khoa(c, khoa, ex=GIAY_KHOA):
 	"""True khi request này được quyền tính lại. Redis lỗi thì cho tính."""
 	try:
-		return bool(c.set(c.make_key(khoa + ":dang_tinh"), 1, nx=True, ex=GIAY_KHOA))
+		return bool(c.set(c.make_key(khoa + ":dang_tinh"), 1, nx=True, ex=ex))
 	except Exception:
 		return True
 
@@ -91,7 +101,9 @@ def qua_bo_dem(ten, tinh, giay=GIAY_DEM, bay=None, ngu=None):
 		return tinh()
 	if goi and bay() - goi["luc"] < giay:
 		return goi["gt"]
-	if _giu_khoa(c, khoa):
+	nen = bool(goi) and ten in NEN
+	if _giu_khoa(c, khoa, GIAY_KHOA_NEN if nen else GIAY_KHOA):
+		giao_nen = False
 		try:
 			# Codex #622: giữa lúc đọc bản cũ và lúc giành khoá, request khác có thể
 			# vừa tính xong, ghi bản mới và nhả khoá. Đọc lại SAU khoá; còn tươi thì
@@ -99,11 +111,16 @@ def qua_bo_dem(ten, tinh, giay=GIAY_DEM, bay=None, ngu=None):
 			moi, _ = _doc(c, khoa)
 			if moi and bay() - moi["luc"] < giay:
 				return moi["gt"]
+			# v912: có bản cũ thì trả ngay, việc nền tính lại và nhả khoá.
+			if nen and _xep_nen(ten, khoa):
+				giao_nen = True
+				return goi["gt"]
 			ra = tinh()
 			_ghi(c, khoa, ra, bay())
 			return ra
 		finally:
-			_tha_khoa(c, khoa)
+			if not giao_nen:
+				_tha_khoa(c, khoa)
 	if goi:
 		return goi["gt"]
 	da_cho = 0.0
@@ -114,3 +131,34 @@ def qua_bo_dem(ten, tinh, giay=GIAY_DEM, bay=None, ngu=None):
 		if goi:
 			return goi["gt"]
 	return tinh()
+
+
+def _xep_nen(ten, khoa):
+	"""Xếp việc nền tính lại. True khi đã xếp; lỗi thì False để request tự tính như cũ."""
+	try:
+		frappe.enqueue("vagabond.bo_dem_web.tinh_nen", queue="short", timeout=GIAY_KHOA_NEN,
+			ten=ten, khoa=khoa)
+		return True
+	except Exception:
+		return False
+
+
+def tinh_nen(ten, khoa, bay=None):
+	"""Việc nền: tính lại một hàm trang khách, ghi bản mới vào bộ đệm rồi nhả khoá.
+	Lỗi thì bỏ qua lượt này (bản cũ còn dùng tới GIAY_GIU; hết hạn thì request tự tính
+	và lỗi hiện ra ở đó), không ghi Error Log mỗi 30 giây."""
+	bay = bay or time.time
+	try:
+		c = frappe.cache()
+	except Exception:
+		return
+	try:
+		duong = NEN.get(ten)
+		if not duong:
+			return
+		ra = frappe.get_attr(duong)()
+		_ghi(c, khoa, ra, bay())
+	except Exception:
+		pass
+	finally:
+		_tha_khoa(c, khoa)

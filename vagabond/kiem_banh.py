@@ -1509,6 +1509,7 @@ def _tach_ten_size(ten):
 # hay sua mo ta ben do thi web doi theo trong vong nua tieng (Minh Vu bao
 # 10/08/2026: anh banh Hannari doi roi ma web van anh cu).
 CACHE_SP_GIAY = 1800
+CACHE_SP_LOI_GIAY = 600
 
 
 def _sach_html(s):
@@ -1602,7 +1603,14 @@ def _sp_pancake(c, k, ma):
 				ra["mo_ta"] = _mo_ta_san_pham(c, k, sp.get("id") or v.get("product_id"))
 			break
 	except Exception:
-		return {"anhs": [], "mo_ta": ""}
+		# v912: Pancake lỗi hay quá giờ (TIMEOUT 12 giây) thì nhớ "chưa có" 10 phút. Trước
+		# đây không nhớ gì, nên mỗi lượt tính tab In store lại hỏi Pancake và chờ hết giờ.
+		loi = {"anhs": [], "mo_ta": ""}
+		try:
+			cache_set(ck, json.dumps(loi), CACHE_SP_LOI_GIAY)
+		except Exception:
+			pass
+		return loi
 	ra["anhs"] = ra["anhs"][:5]
 	cache_set(ck, json.dumps(ra), CACHE_SP_GIAY)
 	return ra

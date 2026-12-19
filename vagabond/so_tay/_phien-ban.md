@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v912
+- Không đổi thao tác: app nhanh hơn lúc đông khách. Máy chủ thôi tính tab In store của trang đặt bánh ngay trong lời gọi của khách (mỗi lượt 2-20 giây, chiếm chỗ làm các nút trên app phải chờ), nay tính bằng việc nền; bảng Chọn món ở Tính tiền bấm món chỉ vẽ lại dòng vừa bấm. Nhân viên tải lại app là xong.
+
 ## v911
 - Không đổi thao tác: sửa màn Hồ sơ thanh toán và các màn nhiều dấu tích bị treo, trình duyệt báo Trang không phản hồi từ bản v898 (giao diện mới canh giữa dấu tích từng cái một). Nhân viên tải lại app là xong.
 

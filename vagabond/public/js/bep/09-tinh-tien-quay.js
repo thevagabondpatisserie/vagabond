@@ -1498,7 +1498,13 @@ function posSheetMon(items, onPick, onDong, demSo) {
       if (posNhomChon && it.nhom !== posNhomChon) return false;
       return vgbKhop([it.label, it.tim, it.value], q); /* v583: tim theo tung tu, bo dau, bo dau cau (vgbKhop). */
     });
-    lst.innerHTML = f.length ? f.map(function (it) {
+    dangHien = f;
+    lst.innerHTML = f.length ? f.map(dongHtml).join('') : '<div class="emp"><div class="e2">Không tìm thấy trong nhóm này</div></div>';
+  }
+  /* v912 (Codex #872): số đang hiện của mọi dòng trên bảng, để biết lần chọn vừa rồi đổi số ở dòng nào. */
+  var dangHien = [];
+  function soCacDong() { return dangHien.map(function (it) { return demSo ? (demSo(it.value) || 0) : 0; }); }
+  function dongHtml(it) {
       var dc = demSo ? (demSo(it.value) || 0) : 0;
       return '<div class="shi" data-i="' + items.indexOf(it) + '"' + (it.khong_dung ? ' style="background:#f3f4f6;color:#6b7280"' : (dc ? ' style="background:#f0fdfa"' : '')) + '>' +
         (it.img ? '<img src="' + it.img + '" style="width:36px;height:36px;object-fit:cover;border-radius:8px;flex:none;border:1px solid #e5e7eb" loading="lazy">' : '<span>' + (it.icon || '🎂') + '</span>') +
@@ -1506,7 +1512,6 @@ function posSheetMon(items, onPick, onDong, demSo) {
         (dc ? '<b style="flex:none;background:#0d9488;color:#fff;border-radius:999px;min-width:26px;height:26px;' +
           'display:flex;align-items:center;justify-content:center;font-size:13px;padding:0 8px">' + money(dc) + '</b>' : '') +
         '</div>';
-    }).join('') : '<div class="emp"><div class="e2">Không tìm thấy trong nhóm này</div></div>';
   }
   veNhom(); draw(''); 
   ov.appendChild(box); document.body.appendChild(ov);
@@ -1529,13 +1534,27 @@ function posSheetMon(items, onPick, onDong, demSo) {
   box.querySelector('#shXong').onclick = close;
   lst.onclick = function (e) {
     var r = e.target.closest('.shi'); if (!r) return;
+    var soTruoc = soCacDong();
     var kq = onPick(items[+r.dataset.i]);
     /* Ham chon tra ve so luong moi cua mon do (0 = khong them duoc, vi du
        mon chua co gia). Sheet van mo, chi ve lai dong cho thay so. */
     if (kq) {
       soLanChon += 1;
       r.style.background = '#ccfbf1';
-      setTimeout(function () { draw(inp.value); }, 130);
+      /* v912 (nhân viên 18/12 "thêm món 15-20 giây"): chỉ vẽ lại DÒNG vừa bấm để hiện số mới, không vẽ lại
+         cả danh sách hàng trăm món mỗi lần bấm (mỗi lần vẽ lại cả bảng, giao diện mới quét lại mọi dòng).
+         Lần chọn đổi số ở dòng khác (combo cộng vào món thành phần, kể cả chọn combo qua mã hàng KMCB,
+         Codex #872) thì vẽ lại cả bảng: so số của MỌI dòng trước và sau, không đoán theo loại dòng. */
+      var it = items[+r.dataset.i], viTri = dangHien.indexOf(it);
+      setTimeout(function () {
+        var soSau = soCacDong(), khacDong = soSau.length !== soTruoc.length ||
+          soSau.some(function (n, k) { return k !== viTri && n !== soTruoc[k]; });
+        if (khacDong || viTri < 0 || !r.isConnected) { draw(inp.value); return; }
+        var tam = document.createElement('div');
+        tam.innerHTML = dongHtml(it);
+        var moi = tam.firstElementChild || tam.firstChild;
+        if (moi && r.parentNode) { r.parentNode.insertBefore(moi, r); r.remove(); }
+      }, 130);
     }
     veDem();
   };
