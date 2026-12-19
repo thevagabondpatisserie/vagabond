@@ -83160,7 +83160,7 @@ function scrAtlAiTao() {
     '<div class="atlten"><div class="hi">' + vgbUiKy(atlIc('app_ai'), 24) + '</div><b style="flex:1">App AI</b></div>' +
     '<div class="aink">Tên app</div><input id="aiTen" class="aiten" maxlength="60" aria-label="Tên app" placeholder="Ví dụ: Nguồn trái cây theo mùa" value="' + h(ch.ten || '') + '">' +
     '<div class="aink">Lời dặn</div>' +
-    '<div class="atlov"><textarea id="aiDan" class="atlo" maxlength="600" aria-label="Lời dặn" placeholder="Viết hoặc nói việc app cần làm, ví dụ: Đầu mỗi tháng tìm nguồn trái cây theo mùa ở TP HCM và Đà Lạt cho tiệm bánh.">' +
+    '<div class="atlov"><textarea id="aiDan" class="atlo" maxlength="600" style="min-height:140px" aria-label="Lời dặn" placeholder="Viết hoặc nói việc app cần làm, ví dụ: Đầu mỗi tháng tìm nguồn trái cây theo mùa ở TP HCM và Đà Lạt cho tiệm bánh.">' +
     h(ch.loi_dan || '') + '</textarea><button type="button" class="atlmic" data-atlmic="aiDan" aria-label="Nói thay vì gõ">' + ATL_MIC + '</button></div>' +
     '<div class="atlnghe" id="aiDanNghe" aria-live="polite"></div>' +
     '<div class="aink">AI được đọc (chỉ đọc)</div>' + atlAiChipCc(kq, ch) +
