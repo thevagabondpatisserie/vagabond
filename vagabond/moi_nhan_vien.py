@@ -180,10 +180,21 @@ def van_ban_zalo_so(ho_ten, sdt, dia_chi_app):
 	))
 
 
-def tham_so_zns_moi(ho_ten, link):
-	"""THUẦN: tham số mẫu tin Zalo Mời nhân viên (hai tham số ten và link, Zalo giới hạn 30 ký tự
-	một tham số chữ)."""
-	return {"ten": (" ".join(str(ho_ten or "").split()) or "bạn")[:30], "link": str(link or "")}
+def tham_so_zns_moi(ho_ten, link, ngay=None):
+	"""THUẦN: tham số mẫu tin Zalo Mời nhân viên (mẫu 686797, 19/12/2026): ten_nhan_vien (tối đa 30 ký tự),
+	ngay_moi (dd/mm/yyyy, Zalo bắt mẫu giao dịch có tham số định danh) và link là PHẦN SAU tên miền:
+	nút của mẫu ghi sẵn https://app.thevagabondpatisserie.com/<link> (Zalo chỉ cho tham số URL nối sau
+	một địa chỉ cố định, như mẫu Xác nhận đơn đặt bánh)."""
+	from urllib.parse import urlsplit
+	p = urlsplit(str(link or ""))
+	duong = (p.path or "").lstrip("/") + ("?" + p.query if p.query else "")
+	nm = ""
+	if ngay:
+		nm = ngay.strftime("%d/%m/%Y") if hasattr(ngay, "strftime") else str(ngay)
+		if re.match(r"^\d{4}-\d{2}-\d{2}$", nm):
+			nm = "%s/%s/%s" % (nm[8:10], nm[5:7], nm[0:4])
+	return {"ten_nhan_vien": (" ".join(str(ho_ten or "").split()) or "bạn")[:30], "ngay_moi": nm[:20],
+		"link": duong[:200]}
 
 
 def loai_nv_tu_onboard(cach_tinh_luong, hinh_thuc=None):
@@ -773,7 +784,8 @@ def _gui_zalo_moi(doc):
 			from vagabond import zalo
 			from vagabond.lib import sdt84
 			try:
-				xong, loi = zalo.gui_tin(c, sdt84(doc.sdt), mau, tham_so_zns_moi(doc.ho_ten, _dia_chi_app() + "/ho-so-nhan-su"),
+				xong, loi = zalo.gui_tin(c, sdt84(doc.sdt), mau, tham_so_zns_moi(doc.ho_ten, _dia_chi_app() + "/ho-so-nhan-su",
+					frappe.utils.nowdate()),
 					dau_vet="vgb-mnv-%s" % str(doc.name)[-12:])
 				kq = (True, "Đã gửi tin Zalo mời") if xong else (False, "Chưa gửi Zalo: %s" % (loi or "Zalo từ chối")[:100])
 			except Exception as e:

@@ -62,10 +62,15 @@ def _loi_moi():
 	dung("nói Gửi duyệt", "Gửi duyệt" in t)
 	dung("không tên vẫn có lời chào", "Chào bạn" in m.van_ban_zalo_so("", "", "x"))
 	p = m.tham_so_zns_moi("  Nguyễn   Văn " + "A" * 40, "https://app.vi-du.vn/ho-so-nhan-su")
-	la("tên 30 ký tự", len(p["ten"]), 30)
-	dung("tên gọn khoảng trắng", p["ten"].startswith("Nguyễn Văn A"))
-	la("link giữ nguyên", p["link"], "https://app.vi-du.vn/ho-so-nhan-su")
-	la("không tên", m.tham_so_zns_moi(None, None), {"ten": "bạn", "link": ""})
+	la("tên 30 ký tự", len(p["ten_nhan_vien"]), 30)
+	dung("tên gọn khoảng trắng", p["ten_nhan_vien"].startswith("Nguyễn Văn A"))
+	la("link chỉ phần sau tên miền (nút mẫu ghi sẵn tên miền)", p["link"], "ho-so-nhan-su")
+	la("giữ tham số truy vấn", m.tham_so_zns_moi("A", "https://app.vi-du.vn/bep?x=1")["link"], "bep?x=1")
+	la("không tên", m.tham_so_zns_moi(None, None), {"ten_nhan_vien": "bạn", "ngay_moi": "", "link": ""})
+	la("ngày mời dạng dd/mm/yyyy từ chuỗi", m.tham_so_zns_moi("A", "", "2026-02-28")["ngay_moi"], "28/02/2026")
+	import datetime
+	la("ngày mời từ date", m.tham_so_zns_moi("A", "", datetime.date(2026, 12, 31))["ngay_moi"], "31/12/2026")
+	la("đủ đúng 3 khoá như mẫu Zalo", sorted(p), ["link", "ngay_moi", "ten_nhan_vien"])
 
 
 @ca("v917 tài khoản theo số mở được bằng mã Zalo khi lời mời tạo tài khoản; tài khoản có sẵn thì không")
