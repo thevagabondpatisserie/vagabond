@@ -69,8 +69,12 @@ Tìm trên mạng và đọc dữ liệu nội bộ KHÔNG nằm chung một ng�
 ## 6. Tiền AI
 
 - Mỗi app có trần mỗi tháng (mặc định 50.000 đ), cả tiệm có trần App AI mỗi tháng (mặc định 300.000 đ), Giám đốc đổi trong Cài đặt Vagabond Atelier. Trần chi AI theo ngày sẵn có vẫn áp (trần mềm, không thay được trần này).
-- Số ước hiển thị tách khỏi khoản giữ (góp ý Codex vòng 1). Mỗi lần gọi AI có mức tối đa cứng tính từ `max_tokens`, giá mô hình đang chọn và `max_uses` của web_search. Trước MỖI lần gọi, máy giữ đúng mức tối đa đó; gọi xong ghi số thật theo usage và trả phần dư. Không đủ chỗ giữ thì dừng lượt, ghi "tạm dừng vì chạm trần".
-- Kiểm và giữ cho CẢ trần app lẫn trần tiệm là một thao tác nguyên tử dưới MỘT khoá chung (`SELECT ... FOR UPDATE` trên một dòng sổ tiền App AI của tháng), số dư tính cả các khoản đang giữ chưa trả. Khoản giữ của lượt chết giữa chừng tự hết hạn sau 10 phút.
+- Số ước hiển thị tách khỏi khoản giữ (góp ý Codex vòng 1). Trước MỖI lần gọi AI, máy tính mức tối đa cứng của chính lần gọi đó rồi giữ đúng số đó:
+  - token VÀO: đếm toàn bộ yêu cầu (lời dặn, kết quả công cụ, lịch sử các lượt trước) bằng `count_tokens` của Anthropic, tính giá đầu vào đầy đủ, không trừ cache. Mỗi bước có trần ngữ cảnh (ví dụ 60.000 token); kết quả công cụ bị cắt bớt trước khi đưa vào để không vượt trần đó (góp ý Codex vòng 2);
+  - token RA: `max_tokens` nhân giá đầu ra;
+  - công cụ: `max_uses` của web_search nhân giá mỗi lần tìm.
+  Gọi xong ghi số thật theo usage (cùng hàm `chi_phi_ai_thuan.tinh_usd`) và trả phần dư. Không đủ chỗ giữ thì dừng lượt, ghi "tạm dừng vì chạm trần".
+- Kiểm và giữ cho CẢ trần app lẫn trần tiệm là một thao tác nguyên tử dưới MỘT khoá chung (`SELECT ... FOR UPDATE` trên một dòng sổ tiền App AI của tháng), số dư tính cả các khoản đang giữ chưa trả. Khoản giữ có hai trạng thái (góp ý Codex vòng 2): "chưa gửi" (chưa gọi Anthropic) thì hết hạn sau 10 phút là trả lại; "đã gửi" (đánh dấu ngay TRƯỚC khi gọi mạng) mà mất kết quả thì KHÔNG tự trả, tính đủ mức đã giữ vào trần tháng và hiện trên sổ tiền là "chưa rõ số thật".
 - Chạm trần: app tạm nghỉ tới tháng sau, Việc cần làm báo chủ app.
 - Ước mỗi lần chạy: khoảng 3.500 đ với Sonnet 5.5 và 5 lần tìm web (số thật ghi theo usage).
 
