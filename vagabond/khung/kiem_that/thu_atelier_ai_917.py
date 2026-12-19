@@ -21,7 +21,7 @@ import frappe
 
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, la
-from vagabond.khung.kiem_that.thu_atelier_889 import _La, _loi, _mon, _ncc, _nguoi
+from vagabond.khung.kiem_that.thu_atelier_889 import _La, _bao_gia, _loi, _mon, _ncc, _nguoi
 
 
 def _tra_loi(chu, tim=0, khoi=None, dung_lai="end_turn", usage=True):
@@ -60,8 +60,13 @@ def _xep_gia(xep):
 
 
 def _chung():
+	"""Patch chung của ca: không cần khoá AI thật, mô hình cố định, và THÁNG RIÊNG của ca (luật cách ly
+	khoá tháng bằng hậu tố riêng): dòng khoá tháng và tiền đã dùng chỉ là của ca, không chạm tháng thật."""
 	from vagabond import atelier_ai as aa
-	return [mock.patch.object(aa, "_can_khoa_ai", lambda: None), mock.patch.object(aa, "_mo_hinh", lambda: "claude-sonnet-5-5")]
+	duoi = "-k917" + frappe.generate_hash(length=6)
+	thang_cu = aa.ai.thang_cua
+	return [mock.patch.object(aa, "_can_khoa_ai", lambda: None), mock.patch.object(aa, "_mo_hinh", lambda: "claude-sonnet-5-5"),
+		mock.patch.object(aa.ai, "thang_cua", lambda luc: thang_cu(luc) + duoi)]
 
 
 @ca("v917 bench: câu tự do thành App AI không đòi mặt hàng; chạy hai lượt tách web và nội bộ, công cụ theo quyền người chạy, link chỉ từ trang đã tìm, tiền giữ rồi quyết toán")
@@ -78,7 +83,7 @@ def _luong():
 	kho = _nguoi("kiem-917-kho@example.invalid", ["Stock User"])
 	xep = []
 	p = _chung()
-	with _La(tm), p[0], p[1], _xep_gia(xep):
+	with _La(tm), p[0], p[1], p[2], _xep_gia(xep):
 		r = at.xem_truoc(cau="Tìm trên internet nguồn trái cây tươi theo mùa giả %s" % h)
 		la("câu tự do: chuyển App AI, không hỏi mặt hàng", list(r), ["app_ai"])
 		x = aa.xem_truoc(cau=r["app_ai"]["cau"])
@@ -92,7 +97,7 @@ def _luong():
 		c2 = aa.chay(app)
 		la("bấm Chạy ngay hai lần: một lần chạy, một việc nền", (c2["lan"], c2["da_co"], len(xep), xep[0]["lan"]), (c1["lan"], True, 1, c1["lan"]))
 	gia = _AiGia(h)
-	with p[0], p[1]:
+	with p[0], p[1], p[2]:
 		la("việc nền chạy xong", aa.chay_nen(c1["lan"], goi_ai=gia), "xong")
 	web = [t for t in gia.than if any(c.get("name") == "web_search" for c in t.get("tools") or [])]
 	noi = [t for t in gia.than if t not in web]
@@ -132,16 +137,20 @@ def _tien():
 	from vagabond import atelier_ai as aa
 	from vagabond import atelier_ai_thuan as ai
 
+	from frappe.utils import now_datetime
+
 	h = frappe.generate_hash(length=6)
+	thang_that = ai.thang_cua(now_datetime())
+	goc_that = (frappe.db.exists(aa.DT_THANG, thang_that), frappe.db.count(aa.DT_LAN, {"thang": thang_that}))
 	tm = _nguoi("kiem-917-tm@example.invalid", ["Purchase User"])
 	xep = []
 	p = _chung()
 	ch = {"ten": "App tiền %s" % h, "loi_dan": "Đọc danh mục nhà cung cấp", "cong_cu": ["ncc"], "lich": "tay"}
-	with _La(tm), p[0], p[1], _xep_gia(xep):
+	with _La(tm), p[0], p[1], p[2], _xep_gia(xep):
 		app = aa.luu(cau_hinh=frappe.as_json(ch))["name"]
 		l1 = aa.chay(app)["lan"]
 	gia = _AiGia(h, usage=False)
-	with p[0], p[1]:
+	with p[0], p[1], p[2]:
 		la("không usage vẫn xong", aa.chay_nen(l1, goi_ai=gia), "xong")
 	lan = frappe.get_doc(aa.DT_LAN, l1)
 	from vagabond import chi_phi_ai_thuan as cp
@@ -150,19 +159,19 @@ def _tien():
 	thang = lan.thang
 	da = aa._da_dung(thang, app=app)
 	frappe.db.set_single_value(at.DT_CD, "tran_app_ai", int(da) + 1)
-	with _La(tm), p[0], p[1], _xep_gia(xep):
+	with _La(tm), p[0], p[1], p[2], _xep_gia(xep):
 		l2 = aa.chay(app)["lan"]
 	n_goi = len(gia.than)
 	dung("lần đầu có gọi AI thật (bước công cụ rồi trả lời)", n_goi >= 2)
-	with p[0], p[1]:
+	with p[0], p[1], p[2]:
 		la("trần app không đủ cho lần gọi: dừng trước khi gọi", (aa.chay_nen(l2, goi_ai=gia), len(gia.than)), ("dung", n_goi))
 	r2 = frappe.get_doc(aa.DT_LAN, l2)
 	la("lần chạy tạm dừng có câu báo trần app, không giữ tiền", (r2.trang_thai, "App này" in r2.loi, r2.giu), ("Tạm dừng", True, 0))
 	frappe.db.set_single_value(at.DT_CD, "tran_app_ai", None)
 	frappe.db.set_single_value(at.DT_CD, "tran_tiem_ai", 0)
-	with _La(tm), p[0], p[1], _xep_gia(xep):
+	with _La(tm), p[0], p[1], p[2], _xep_gia(xep):
 		l3 = aa.chay(app)["lan"]
-	with p[0], p[1]:
+	with p[0], p[1], p[2]:
 		aa.chay_nen(l3, goi_ai=gia)
 	la("trần tiệm 0 (người chọn) chặn hẳn, không bị coi là ô trống", "Cả tiệm" in (frappe.db.get_value(aa.DT_LAN, l3, "loi") or ""), True)
 	frappe.db.set_single_value(at.DT_CD, "tran_tiem_ai", None)
@@ -175,17 +184,70 @@ def _tien():
 	def gia_loi(than):
 		raise RuntimeError("Mạng giả đứt")
 
-	with _La(tm), p[0], p[1], _xep_gia(xep):
+	with _La(tm), p[0], p[1], p[2], _xep_gia(xep):
 		l4 = aa.chay(app)["lan"]
-	with p[0], p[1]:
+	with p[0], p[1], p[2]:
 		la("gọi mạng lỗi: lần chạy Lỗi", aa.chay_nen(l4, goi_ai=gia_loi), "loi")
 	r4 = frappe.get_doc(aa.DT_LAN, l4)
 	la("đã gửi rồi lỗi: khoản giữ vẫn đứng, đánh dấu đã gửi", (r4.trang_thai, r4.giu > 0, r4.giu_tt), ("Lỗi", True, ai.GIU_DA))
-	with _La(tm), p[0], p[1], _xep_gia(xep):
+	with _La(tm), p[0], p[1], p[2], _xep_gia(xep):
 		l5 = aa.chay(app)["lan"]
 		at.tat(app)
-	with p[0], p[1]:
+	with p[0], p[1], p[2]:
 		la("tắt app sau khi xếp: việc nền dừng, không gọi AI", (aa.chay_nen(l5, goi_ai=gia), len(gia.than)), ("dung", n_goi))
+	dung("ca dùng tháng riêng", lan.thang != thang_that and lan.thang.startswith(thang_that))
+	la("tháng thật: dòng khoá và lần chạy giữ nguyên", (frappe.db.exists(aa.DT_THANG, thang_that),
+		frappe.db.count(aa.DT_LAN, {"thang": thang_that})), goc_that)
+
+
+@ca("v917 bench: công cụ báo giá chỉ đưa báo giá người chạy được xem; trần ngày chặn tại máy chủ thì trả khoản giữ; mở app thì hết nhãn Có kết quả mới dù có nhiều lần chưa xem")
+def _quyen_hoan_xem():
+	from vagabond import atelier as at
+	from vagabond import atelier_ai as aa
+	from vagabond import mo_hinh_ai
+
+	h = frappe.generate_hash(length=6)
+	ma = _mon("917" + h)
+	a, b = _ncc("917a" + h), _ncc("917b" + h)
+	_bao_gia(a, ma, 200000)
+	_bao_gia(b, ma, 180000)
+	tm = _nguoi("kiem-917-tm3@example.invalid", ["Purchase User"])
+	up = frappe.get_doc({"doctype": "User Permission", "user": tm, "allow": "Supplier", "for_value": a, "apply_to_all_doctypes": 1})
+	up.insert(ignore_permissions=True)
+	nen._DA_TAO.append(("User Permission", up.name))
+	ch = {"cong_cu": ["bao_gia"]}
+	with _La(tm):
+		v = aa._chay_cong_cu("doc_bao_gia", {"ma": ma}, ch, tm)
+	ten_a, ten_b = (frappe.db.get_value("Supplier", x, "supplier_name") for x in (a, b))
+	la("báo giá: chỉ nhà cung cấp người chạy được xem", sorted(d["ten_ncc"] for d in v["dong"]), [ten_a])
+	dung("báo giá ngoài phạm vi không lọt vào kết quả công cụ", ten_b not in json.dumps(v, ensure_ascii=False))
+
+	tm1 = _nguoi("kiem-917-tm@example.invalid", ["Purchase User"])
+	xep = []
+	p = _chung()
+	app_ch = {"ten": "App hoàn %s" % h, "loi_dan": "Đọc nhà cung cấp", "cong_cu": ["ncc"], "lich": "tay"}
+	with _La(tm1), p[0], p[1], p[2], _xep_gia(xep):
+		app = aa.luu(cau_hinh=frappe.as_json(app_ch))["name"]
+		l1 = aa.chay(app)["lan"]
+	vuot = mo_hinh_ai.TraLoiVuotTran("Hôm nay đã chạm trần chi AI giả.")
+	with p[0], p[1], p[2], mock.patch.object(mo_hinh_ai, "goi", lambda *x, **k: (vuot, "claude-sonnet-5-5")), \
+			mock.patch("vagabond.lib.key", lambda doc, f: "khoa-gia-917"):
+		la("trần ngày chặn tại máy chủ: lần chạy tạm dừng", aa.chay_nen(l1), "dung")
+	r1 = frappe.get_doc(aa.DT_LAN, l1)
+	la("chưa gửi đi: khoản giữ trả lại, không tính tiền", (r1.trang_thai, r1.giu, r1.giu_tt, float(r1.tien_that or 0)), ("Tạm dừng", 0, "", 0.0))
+	la("tháng của app không bị tính tiền", aa._da_dung(r1.thang, app=app), 0)
+	gia = _AiGia(h)
+	lan = []
+	for _i in range(2):
+		with _La(tm1), p[0], p[1], p[2], _xep_gia(xep):
+			lan.append(aa.chay(app)["lan"])
+		with p[0], p[1], p[2]:
+			la("chạy xong", aa.chay_nen(lan[-1], goi_ai=gia), "xong")
+	la("hai lần xong chưa xem: có nhãn", at._app_ai_co_ket_qua_moi(tm1, [app]), {app})
+	with _La(tm1), p[0], p[1], p[2]:
+		aa.mo_app(app)
+	la("mở app: mọi lần đã xem, hết nhãn", ([frappe.db.get_value(aa.DT_LAN, x, "da_xem") for x in lan], at._app_ai_co_ket_qua_moi(tm1, [app])),
+		([1, 1], set()))
 
 
 @ca("v917 bench: chia sẻ chỉ chia sẻ cách làm (đồng nghiệp chạy bằng quyền mình, kết quả chỉ người chạy xem); lịch mỗi kỳ một lần bằng quyền chủ app")
@@ -202,7 +264,7 @@ def _chia_se_lich():
 	xep = []
 	p = _chung()
 	ch = {"ten": "App chia sẻ %s" % h, "loi_dan": "Đọc nhà cung cấp mới", "cong_cu": ["ncc"], "lich": "sang"}
-	with mock.patch.object(at, "bo_phan_cua", lambda n: bp.get(n, "")), p[0], p[1]:
+	with mock.patch.object(at, "bo_phan_cua", lambda n: bp.get(n, "")), p[0], p[1], p[2]:
 		with _La(tm1), _xep_gia(xep):
 			app = aa.luu(cau_hinh=frappe.as_json(ch))["name"]
 			dung("lịch mỗi sáng có giờ chạy kế", bool(frappe.db.get_value(at.DT_APP, app, "chay_tiep")))

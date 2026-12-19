@@ -172,8 +172,10 @@ def mo_app(name=None):
 	ch, loi = ai.kiem_cau_hinh(at._cau_hinh(doc), duoc=cong_cu_duoc(nguoi))
 	lan = _lan_cua(doc.name, nguoi)
 	moi = lan[0] if lan else None
-	if moi and moi.trang_thai == ai.TT_XONG and not moi.da_xem:
-		frappe.db.set_value(DT_LAN, moi.name, "da_xem", 1, update_modified=False)
+	if moi and moi.trang_thai == ai.TT_XONG:
+		# Mở app là đã thấy kết quả mới nhất, kết quả cũ hơn đã bị thay: đánh dấu MỌI lần xong chưa xem
+		# của người này, để nhãn "Có kết quả mới" (atelier._app_ai_co_ket_qua_moi) cùng điều kiện với màn.
+		_xem_het(doc.name, nguoi)
 		moi.da_xem = 1
 	tran_app, _t = _tran()
 	ra = _goi_cau_hinh(ch, nguoi)
@@ -195,9 +197,18 @@ def lan_chay(name=None):
 		frappe.throw("Lần chạy này của tài khoản khác.", frappe.PermissionError)
 	_ket_neu_chet(r)
 	if r.trang_thai == ai.TT_XONG and not r.da_xem:
-		frappe.db.set_value(DT_LAN, r.name, "da_xem", 1, update_modified=False)
+		_xem_het(r.app, r.nguoi, toi=r.creation)
 		r.da_xem = 1
 	return _goi_lan(r)
+
+
+def _xem_het(app, nguoi, toi=None):
+	"""Đánh dấu đã xem mọi lần xong của người này trên app (tới lần `toi` nếu có: lần mới hơn chưa thấy)."""
+	loc = {"app": app, "nguoi": nguoi, "trang_thai": ai.TT_XONG, "da_xem": 0}
+	if toi:
+		loc["creation"] = ["<=", toi]
+	for n in frappe.get_all(DT_LAN, filters=loc, pluck="name", limit_page_length=0):
+		frappe.db.set_value(DT_LAN, n, "da_xem", 1, update_modified=False)
 
 
 def _ket_neu_chet(r):
@@ -314,6 +325,18 @@ class DungLai(Exception):
 	"""Dừng lượt có chủ ý (chạm trần, mất quyền): ghi Tạm dừng, không phải lỗi máy."""
 
 
+class ChuaGui(DungLai):
+	"""Dừng mà CHẮC CHẮN chưa có gì ra mạng (thiếu khoá, thiếu thư viện, trần ngày chặn tại máy chủ):
+	khoản giữ của lần gọi này được trả lại. Lỗi mạng không rõ kết quả KHÔNG dùng lớp này."""
+
+
+def _tra_giu(lan):
+	r = frappe.db.get_value(DT_LAN, lan, ["thang"], as_dict=True)
+	_khoa_thang(r.thang)
+	frappe.db.set_value(DT_LAN, lan, {"giu": 0, "giu_tt": ""}, update_modified=False)
+	frappe.db.commit()
+
+
 def _goi_mot(lan, than, so_tim, goi_ai=None):
 	"""Một lần gọi /v1/messages có giữ tiền. Trả JSON câu trả lời. goi_ai(than) để ca bench thay mạng
 	(trả (json, mo_hinh))."""
@@ -327,10 +350,14 @@ def _goi_mot(lan, than, so_tim, goi_ai=None):
 	if ly_do:
 		raise DungLai(ly_do)
 	_da_gui(lan)
-	if goi_ai:
-		j, mo_hinh = goi_ai(than)
-	else:
-		j, mo_hinh = _goi_that(than)
+	try:
+		if goi_ai:
+			j, mo_hinh = goi_ai(than)
+		else:
+			j, mo_hinh = _goi_that(than)
+	except ChuaGui:
+		_tra_giu(lan)
+		raise
 	usage = j.get("usage") if isinstance(j, dict) else None
 	usd = cp.tinh_usd(mo_hinh, usage) if isinstance(usage, dict) and usage else None
 	tim = 0
@@ -346,12 +373,12 @@ def _goi_that(than):
 	try:
 		import requests
 	except ImportError:
-		raise RuntimeError("Máy chủ thiếu thư viện gọi AI.")
+		raise ChuaGui("Máy chủ thiếu thư viện gọi AI. Báo quản trị hệ thống.")
 	from vagabond import mo_hinh_ai, tro_ly_loi
 	from vagabond.lib import cfg, key
 	khoa = key(cfg(), "tro_ly_khoa")
 	if not khoa:
-		raise DungLai("Chưa có khoá AI trong Cài đặt (ô khoá Trợ lý).")
+		raise ChuaGui("Chưa có khoá AI trong Cài đặt (ô khoá Trợ lý).")
 
 	def dung(m):
 		t = dict(than)
@@ -359,6 +386,9 @@ def _goi_that(than):
 		return t
 
 	r, mo_hinh = mo_hinh_ai.goi(requests, khoa, than["model"], dung, 180, viec=VIEC_AI)
+	if getattr(r, "vuot_tran", False):
+		# Trần chi AI mỗi ngày chặn ngay tại máy chủ, không gọi mạng: trả khoản giữ.
+		raise ChuaGui(tro_ly_loi.loi_mo_hinh(r.status_code, r.json(), mo_hinh))
 	if r.status_code >= 400:
 		try:
 			t = r.json()
@@ -424,11 +454,22 @@ def _chay_cong_cu(ten, dau_vao, ch, nguoi):
 		if not ma or not frappe.db.exists("Item", ma) or not frappe.has_permission("Item", "read", doc=ma, user=nguoi):
 			return {"loi": "Không có mặt hàng mã này. Tìm mã bằng doc_mat_hang trước."}
 		dl = at.tm.doc_du_lieu(ma) or {}
-		bg = sorted(dl.get("bao_gia") or [], key=lambda d: d.get("ngay") or "", reverse=True)[:15]
+		bg = _bao_gia_duoc_xem(dl.get("bao_gia") or [])
+		bg = sorted(bg, key=lambda d: d.get("ngay") or "", reverse=True)[:15]
 		return {"mat_hang": (dl.get("mon") or {}).get("ten"), "don_vi_kho": (dl.get("mon") or {}).get("dvt_kho"),
 			"gia_dang_mua_mot_don_vi_kho": dl.get("gia_dang_mua"), "vat_phan_tram": dl.get("vat"),
 			"dong": [{k2: d.get(k2) for k2 in ("ten_ncc", "ngay", "han", "xac_nhan", "uom", "he_so", "gia", "phi_giao")} for d in bg]}
 	return {"loi": "Công cụ không có."}
+
+
+def _bao_gia_duoc_xem(dong):
+	"""Chỉ giữ dòng của báo giá mà NGƯỜI CHẠY đọc được (quyền từng chứng từ, User Permission theo
+	nhà cung cấp, công ty). frappe.get_list lọc theo người đang đăng nhập: chay_nen đã đổi sang người chạy."""
+	ten = sorted({d.get("bao_gia") for d in dong if d.get("bao_gia")})
+	if not ten:
+		return []
+	duoc = set(frappe.get_list("Supplier Quotation", filters={"name": ["in", ten]}, pluck="name", limit_page_length=0))
+	return [d for d in dong if d.get("bao_gia") in duoc]
 
 
 def _buoc_noi_bo(lan, ch, ghi_chep, cho_phep, nguoi, goi_ai=None):
