@@ -401,9 +401,11 @@ function zrVe() {
     return;
   }
   if (!kq.bo_phan.length) {
-    frame(td, hero('Tài khoản chưa gắn bộ phận', 'Máy gửi việc theo bộ phận, nên cần biết bạn ở bộ phận nào.') +
-      '<div class="card" style="padding:14px;font-size:15px;line-height:1.55">Nhờ quản lý mở <b>Quản lý người dùng</b>, chọn tài khoản của bạn, ' +
-      'chọn <b>Phòng ban</b>, rồi mở lại màn này.' + (kq.phong_ban ? '<br>Phòng ban đang ghi: ' + h(kq.phong_ban) + ' (chưa có loại tin riêng).' : '') + '</div>');
+    frame(td, (kq.phong_ban ? hero('Bộ phận chưa có tin Zalo', 'Máy chỉ gửi qua Zalo việc của các bộ phận đã có loại tin.')
+      : hero('Tài khoản chưa gắn bộ phận', 'Máy gửi việc theo bộ phận, nên cần biết bạn ở bộ phận nào.')) +
+      '<div class="card" style="padding:14px;font-size:15px;line-height:1.55">' + (kq.phong_ban
+        ? 'Bộ phận của bạn: <b>' + h(kq.phong_ban) + '</b>. Bộ phận này chưa có tin việc gửi qua Zalo, nên bạn chưa cần nối.'
+        : 'Nhờ Kế toán hoặc quản lý mở <b>Nhân sự</b>, <b>Cài đặt nhân sự</b>, <b>Bộ phận và người phụ trách</b>, thêm bạn vào đúng bộ phận (Phòng ban), rồi mở lại màn này.') + '</div>');
     return;
   }
   var bp = kq.bo_phan.join(', ');
