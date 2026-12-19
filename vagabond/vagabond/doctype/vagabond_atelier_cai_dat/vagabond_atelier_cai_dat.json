@@ -7,7 +7,9 @@
   "tat",
   "tat_canh_bao",
   "toi_da_app",
-  "toi_da_luot_ngay"
+  "toi_da_luot_ngay",
+  "tran_app_ai",
+  "tran_tiem_ai"
  ],
  "fields": [
   {
@@ -37,10 +39,24 @@
    "label": "Lượt xem trước và sửa bằng lời mỗi người mỗi ngày",
    "default": "100",
    "description": "Để trống là 100. Số 0 là chặn."
+  },
+  {
+   "fieldname": "tran_app_ai",
+   "fieldtype": "Int",
+   "label": "Trần tiền AI mỗi App AI mỗi tháng (đ)",
+   "default": "50000",
+   "description": "Để trống là 50.000 đ. Số 0 là App AI không chạy."
+  },
+  {
+   "fieldname": "tran_tiem_ai",
+   "fieldtype": "Int",
+   "label": "Trần tiền App AI cả tiệm mỗi tháng (đ)",
+   "default": "300000",
+   "description": "Để trống là 300.000 đ. Số 0 là mọi App AI không chạy."
   }
  ],
  "links": [],
- "modified": "2026-12-17 15:00:00.000000",
+ "modified": "2026-12-19 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Atelier Cai Dat",

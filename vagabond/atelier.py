@@ -18,6 +18,7 @@ import json
 import frappe
 from frappe.utils import now_datetime, nowdate
 
+from vagabond import atelier_ai_thuan as aith
 from vagabond import atelier_core as ac
 from vagabond import atelier_thu_mua as tm
 
@@ -271,6 +272,10 @@ def xem_truoc(cau=None, cau_hinh=None, mat_hang=None, name=None, loai=None):
 	if doc_c["tu_choi"]:
 		_ghi_nk("Từ chối", app=name, ket_qua=doc_c["tu_choi"])
 		return {"tu_choi": doc_c["tu_choi"], "cau_hinh": cu, "mo_ta": ac.mo_ta(cu) if cu.get("loai") else []}
+	if not name and not cu.get("loai") and not chi_bam and not loai and not mat_hang and _la_app_ai(cau, doc_c):
+		# v917 (anh Việt 19/12): câu không nói so giá hay theo dõi giá của một mặt hàng có trong danh mục là
+		# việc tự do của App AI, không đòi chọn mặt hàng nữa. Màn chuyển sang bản xem trước App AI.
+		return {"app_ai": {"cau": str(cau or "").strip()[:aith.DAI_LOI_DAN]}}
 	_ghi_nk(viec, app=name, ket_qua=json.dumps(doc_c["doi"], ensure_ascii=False, default=str)[:500])
 	moi = ac.gop(cu, doc_c["doi"])
 	if not moi.get("loai") and (mat_hang or doc_c["mat_hang_chu"]) and moi.get("so_luong") is not None:
@@ -317,6 +322,15 @@ def xem_truoc(cau=None, cau_hinh=None, mat_hang=None, name=None, loai=None):
 	return ra
 
 
+def _la_app_ai(cau, doc_c):
+	"""Câu tạo app mới là việc của App AI: không nói thẳng so giá, theo dõi giá, và cụm mặt hàng (nếu có)
+	không khớp mặt hàng mua vào nào trong danh mục."""
+	if aith.la_viec_gia_ro(cau):
+		return False
+	chu = (doc_c.get("mat_hang_chu") or "").strip()
+	return not (chu and tm.tim_mon(chu))
+
+
 _KHOA_MOC = ("loai", "mat_hang", "so_luong", "don_vi", "vat", "phi_giao", "nguon", "chi_con_han")
 
 
@@ -353,6 +367,8 @@ def luu(cau_hinh=None, cau_goc=None, name=None):
 		doc = _app_cua_toi(name, khoa=True)
 		if doc.trang_thai != TT_DUNG:
 			frappe.throw("App này đã tắt, không sửa được nữa. Bạn tạo app mới.")
+		if doc.loai == aith.LOAI:
+			frappe.throw("App AI sửa ở màn App AI.")
 		goc = _cau_hinh(doc)
 	elif not ac.con_luot(_so_app(nguoi), cd["toi_da_app"]):
 		frappe.throw("Mỗi người giữ tối đa %d app. Tắt bớt app không dùng rồi tạo app mới." % cd["toi_da_app"],
@@ -407,6 +423,9 @@ def luu(cau_hinh=None, cau_goc=None, name=None):
 def mo(name=None):
 	"""Mở lại một app đã lưu: kiểm quyền, chạy trên dữ liệu hiện tại."""
 	_chan_neu_tat()
+	if name and frappe.db.get_value(DT_APP, name, "loai") == aith.LOAI:
+		from vagabond import atelier_ai
+		return atelier_ai.mo_app(name)
 	doc, la_chu = _app_dung_duoc(name)
 	if doc.trang_thai != TT_DUNG:
 		frappe.throw("App này đã tắt.", frappe.DoesNotExistError)
@@ -473,7 +492,7 @@ def _app_bo_phan(nguoi, cac_ph):
 	ra = []
 	for a in frappe.get_all(DT_APP, filters={"chia_se": 1, "trang_thai": TT_DUNG, "owner": ["!=", nguoi],
 			"phan_he": ["in", cac_ph]}, fields=["name", "ten", "loai", "phan_he", "mat_hang", "owner", "chia_se",
-			"canh_bao_chu", "chia_se_luc", "modified"], order_by="chia_se_luc desc", limit_page_length=0):
+			"canh_bao_chu", "chia_se_luc", "modified", "lich"], order_by="chia_se_luc desc", limit_page_length=0):
 		if _cung_bo_phan(a, nguoi, bp, nho):
 			ra.append(a)
 	return ra
@@ -483,6 +502,14 @@ def _ngay_app(a, la_chu):
 	"""Ngày cho hàng chip khoảng ngày của ô App: app của tôi theo lần sửa cuối, app bộ phận theo lúc được chia sẻ."""
 	m = (a.get("modified") if la_chu else (a.get("chia_se_luc") or a.get("modified")))
 	return str(m)[:10] if m else ""
+
+
+def _app_ai_co_ket_qua_moi(nguoi, cac_app):
+	"""App AI có lần chạy xong của CHÍNH người này mà người này chưa mở xem."""
+	if not cac_app:
+		return set()
+	return {r.app for r in frappe.get_all("Vagabond Atelier Lan Chay", filters={"app": ["in", cac_app], "nguoi": nguoi,
+		"trang_thai": aith.TT_XONG, "da_xem": 0}, fields=["app"], limit_page_length=0)}
 
 
 @frappe.whitelist()
@@ -496,7 +523,7 @@ def ds_app():
 	if cd["tat"] or not ph:
 		return ra
 	toi = frappe.get_all(DT_APP, filters={"owner": nguoi, "trang_thai": TT_DUNG, "phan_he": ["in", ph]},
-		fields=["name", "ten", "loai", "phan_he", "mat_hang", "chia_se", "canh_bao_chu", "modified"], order_by="modified desc",
+		fields=["name", "ten", "loai", "phan_he", "mat_hang", "chia_se", "canh_bao_chu", "modified", "lich"], order_by="modified desc",
 		limit_page_length=0)
 	chung = _app_bo_phan(nguoi, ph)
 	anh = _anh_mon(toi + chung)
@@ -505,10 +532,14 @@ def ds_app():
 		if a.owner not in ten_chu:
 			ten_chu[a.owner] = _ten_nguoi(a.owner)
 
+	moi = _app_ai_co_ket_qua_moi(nguoi, [a.name for a in toi + chung if a.loai == aith.LOAI])
+
 	def dong(a, la_chu):
 		return {"name": a.name, "ten": a.ten, "loai": a.loai, "phan_he": a.phan_he, "anh": anh.get(a.mat_hang, ""),
 			"chia_se": bool(a.chia_se), "canh_bao_chu": a.canh_bao_chu or "", "cua_toi": la_chu,
-			"chu_ten": "" if la_chu else ten_chu.get(a.owner, a.owner), "ngay": _ngay_app(a, la_chu)}
+			"chu_ten": "" if la_chu else ten_chu.get(a.owner, a.owner), "ngay": _ngay_app(a, la_chu),
+			"lich": aith.LICH.get(a.get("lich") or "", {}).get("ten", "") if a.loai == aith.LOAI else "",
+			"moi": a.name in moi}
 
 	ra["cua_toi"] = [dong(a, True) for a in toi]
 	ra["bo_phan_ds"] = [dong(a, False) for a in chung]
@@ -522,18 +553,17 @@ def hieu_cau(cau=None):
 	Chỉ đọc câu bằng luật trong hệ thống, không gửi câu ra ngoài, không ghi gì."""
 	cau = str(cau or "").strip()[:ac.DAI_CAU]
 	cd = cai_dat()
-	tao = ac.la_cau_tao_app(cau)
-	chua = (not tao) and ac.xin_app_chua_co(cau)
+	tao = ac.la_cau_tao_app(cau) or ac.xin_app_chua_co(cau)
+	# v917: câu xin app không nói thẳng so giá, theo dõi giá thì là App AI tự do (trước đây báo "chưa có").
+	app_ai = tao and not aith.la_viec_gia_ro(cau)
 	duoc = bool(not cd["tat"] and _phan_he_duoc())
 	ly_do = ""
-	if (tao or chua) and not duoc:
+	if tao and not duoc:
 		ly_do = ("Vagabond Atelier đang tắt. Quản trị hệ thống bật lại ở Cài đặt Vagabond Atelier." if cd["tat"] else
-			"Hai loại app hiện có là so giá nhà cung cấp và theo dõi giá, đều đọc giá mua nên cần quyền Thu mua. "
-			"Cần dùng thì báo quản trị hệ thống cấp chức vụ Thu mua.")
-	elif chua:
-		ly_do = ("Hiện Vagabond Atelier làm được hai loại app: so giá nhà cung cấp và theo dõi giá. "
-			"App tự canh, tự nhắc mỗi ngày (ví dụ hàng sắp hết mà chưa có đơn mua) đang làm ở đợt sau.")
-	return {"tao_app": tao, "chua_co": chua, "duoc": duoc, "cau": ac.bo_chu_tao_app(cau) if tao else cau, "ly_do": ly_do}
+			"Tạo app hiện mở cho người có quyền Thu mua, đợt sau mở cho mọi bộ phận. "
+			"Cần dùng ngay thì báo quản trị hệ thống cấp chức vụ Thu mua.")
+	return {"tao_app": tao, "chua_co": False, "duoc": duoc, "loai": aith.LOAI if app_ai else "",
+		"cau": ac.bo_chu_tao_app(cau) if tao else cau, "ly_do": ly_do}
 
 
 @frappe.whitelist()
@@ -635,7 +665,7 @@ def chay_canh_bao(ds_app=None):
 	cd = cai_dat()
 	if cd["tat"] or cd["tat_canh_bao"]:
 		return 0
-	loc = {"trang_thai": TT_DUNG}
+	loc = {"trang_thai": TT_DUNG, "loai": ["!=", aith.LOAI]}
 	if ds_app is not None:
 		if not ds_app:
 			return 0
