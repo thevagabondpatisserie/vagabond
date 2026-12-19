@@ -56443,15 +56443,16 @@ function tqNutDong(x) {
     '</div>';
 }
 
-/* v914: nút trên dòng của đợt Món mới. Nhắn Zalo là nút chính; Lên đơn chỉ hiện khi khách đã đồng ý (chip
-   Khách đã xác nhận), vì phần lớn khách chỉ đọc tin chứ chưa đặt. */
+/* v914: nút trên dòng của đợt Món mới. Chỉ có Nhắn Zalo. Khách đồng ý mua là đơn BÁN, khách trả tiền: không có
+   nút Lên đơn tặng ở đây (Codex #875 P1: luồng đơn tặng gắn Hàng tặng, gạt công nợ sang chi phí biếu tặng). Dòng
+   khách đã xác nhận nhắc Sales lên đơn bán ở Chat tư vấn khách. */
 function tqNutMonMoi(x) {
   var ma = h(x.name);
   if (+x.huy) return '';
   var nhan = x.tt_lien_he === 'Chua lien he' ? '💬 Nhắn Zalo' : '💬 Nhắn lại Zalo';
-  var len = x.tt_lien_he === 'Khach xac nhan' && !x.don_pancake && x.don_trang_thai !== 'Dang gui'
-    ? '<button class="btn gh" data-tqlen="' + ma + '">🚚 Lên đơn</button>' : '';
-  return '<div class="tqnut"><button class="btn" data-tqzl="' + ma + '">' + nhan + '</button>' + len + '</div>';
+  var nhac = x.tt_lien_he === 'Khach xac nhan' && !x.don_pancake
+    ? '<div data-tqban style="font-size:13px;color:#374151;margin-top:6px">Khách muốn mua: lên đơn bán ở Chat tư vấn khách, thẻ Tạo đơn.</div>' : '';
+  return '<div class="tqnut"><button class="btn" data-tqzl="' + ma + '">' + nhan + '</button></div>' + nhac;
 }
 
 /* v914: hộp Nhắn Zalo. Zalo cá nhân không cho phần mềm gửi tin, nên máy chỉ soạn sẵn câu chào và ảnh món,
@@ -56718,6 +56719,10 @@ function tqVeForm(dm, p) {
    da len don; con thieu (liet ke het de sua mot luot); du dieu kien (nut). */
 function tqKhoiDon(p, moi) {
   var dau = '<div class="vxl" style="margin-top:18px">7. ĐƠN TẶNG</div>';
+  if (tq.monMoi && !p.don_pancake) {
+    return '<div class="vxl" style="margin-top:18px">7. ĐƠN</div>' +
+      '<div class="tqwarn" data-tqban>Đợt Món mới: khách mua, không phải quà tặng. Lên đơn bán ở Chat tư vấn khách, thẻ Tạo đơn.</div>';
+  }
   if (moi) return dau + '<div class="tqwarn">Lưu phiếu trước, rồi mở lại để lên đơn tặng.</div>';
   if (p.don_pancake) {
     return dau + '<div class="tqok">Đã lên đơn ' + h(p.don_pancake) + ' trên Pancake' +

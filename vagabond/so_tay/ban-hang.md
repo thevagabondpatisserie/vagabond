@@ -2592,7 +2592,7 @@ Zalo cá nhân không cho phần mềm tự gửi tin: hệ thống soạn sẵn
 1. Bấm nút cộng, chọn dịp Món mới, đặt tên đợt, bấm [[Lưu]].
 2. Thêm khách VIP và món như đợt tặng quà, giao mỗi khách một Sales (chip Của tôi).
 3. Trên điện thoại của tiệm, bấm [[Nhắn Zalo]] ở dòng khách. Đọc lại câu chào, sửa nếu cần, bấm [[Gửi qua Zalo]], chọn Zalo rồi chọn đúng khách. Máy tính: nút này chép câu, lưu ảnh, mở khung chat Zalo của khách.
-4. Gửi xong bấm [[Đã nhắn xong]]: dòng đổi sang Đã liên hệ. Khách muốn đặt thì bấm chip trên dòng cho tới Khách đã xác nhận, nút [[Lên đơn]] hiện ra.
+4. Gửi xong bấm [[Đã nhắn xong]]: dòng đổi sang Đã liên hệ. Khách muốn mua thì bấm chip trên dòng cho tới Khách đã xác nhận, rồi lên đơn bán ở Chat tư vấn khách, thẻ [[Tạo đơn]]. Đợt Món mới không lên đơn tặng, vì khách trả tiền.
 
 **Lưu ý**
 - Nhắn từng người, không gửi một lúc nhiều người: Zalo có thể hạn chế tài khoản của tiệm.

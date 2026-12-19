@@ -129,6 +129,9 @@ def loi_phieu(phieu, khach_don, hoa_don_dang_lam=None):
 	# v714: MỘT luật trạng thái đợt với nút lên đơn (`tang_qua_don.dot_dang_chay`): chỉ đợt Đã đóng dừng.
 	if not tang_qua_don.dot_dang_chay(p.get("dot_trang_thai")):
 		ra.append("Đợt tặng quà %s đã đóng nên không xuất quà được nữa." % (p.get("dot") or ""))
+	# v914: đợt Món mới là khách mua, không lập hoá đơn quà tặng (gạt công nợ sang chi phí biếu tặng).
+	if not tang_qua_don.dot_la_tang(p.get("dot_dip")):
+		ra.append(tang_qua_don.LOI_KHONG_TANG % (p.get("name") or ""))
 
 	k_phieu = str(p.get("khach") or "").strip()
 	k_don = str(khach_don or "").strip()
@@ -366,9 +369,10 @@ def _nap_phieu(ma):
 	if not r:
 		return None
 	r = dict(r)
-	r["dot_trang_thai"] = (
-		frappe.db.get_value(DT_DOT, r.get("dot"), "trang_thai_dot") or ""
-	) if r.get("dot") else ""
+	dot = frappe.db.get_value(DT_DOT, r.get("dot"), ["trang_thai_dot", "dip"], as_dict=True) \
+		if r.get("dot") else None
+	r["dot_trang_thai"] = (dot or {}).get("trang_thai_dot") or ""
+	r["dot_dip"] = (dot or {}).get("dip") or ""
 	return r
 
 

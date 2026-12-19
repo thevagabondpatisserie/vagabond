@@ -107,12 +107,13 @@ const NO_NEN = [];
 process.on('unhandledRejection', function (e) { NO_NEN.push(String(e && e.message)); });
 (async function () {
   const kq = {};
-  /* 1. Đợt Món mới: nút Nhắn Zalo trên mọi dòng, Lên đơn chỉ khi khách đồng ý và chưa có đơn, không chip tặng. */
+  /* 1. Đợt Món mới: nút Nhắn Zalo trên mọi dòng, không nút Lên đơn tặng (khách mua), dòng khách đồng ý nhắc lên đơn bán. */
   let a = await moDs('Mon moi');
   let html = cuoi(a).html, the = theCua(html);
   kq.mon_moi = {
     zalo: the.map(t => (t.match(/data-tqzl="[^"]+">([^<]+)</) || [])[1] || ''),
     len: the.map(t => /data-tqlen=/.test(t)),
+    nhac_ban: the.map(t => /data-tqban/.test(t)),
     chip_tang: the.map(t => /data-truc="tang"/.test(t)),
     sao_huy: the.some(t => /data-tqsc=|data-tqhuy=/.test(t)),
     chip_cho_len: the.map(t => /Chờ lên đơn/.test(t)),

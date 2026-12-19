@@ -24,6 +24,19 @@ def _node():
 	return json.loads(r.stdout.decode("utf-8"))
 
 
+@ca("v914: đợt Món mới không phải đợt tặng: không lên đơn tặng, không gắn Hàng tặng, không lập hoá đơn quà")
+def _khong_tang():
+	gia_lap()
+	from vagabond import qua_tang_hoa_don as q
+	from vagabond.tang_qua_don import dot_la_tang
+	la("chỉ Món mới không phải tặng", [dot_la_tang(d) for d in ("Mon moi", " Mon moi ", "Giang sinh", "Khac", "", None)],
+		[False, False, True, True, True, True])
+	p = {"name": "TQV-GIA-9", "dot": "MONMOI-GIA", "dot_trang_thai": "Dang chay", "khach": "KH-GIA", "tt_tang": "Chua tang"}
+	la("hoá đơn quà tay: phiếu đợt thường hợp lệ", q.loi_phieu(dict(p, dot_dip="Giang sinh"), "KH-GIA"), [])
+	loi = q.loi_phieu(dict(p, dot_dip="Mon moi"), "KH-GIA")
+	la("hoá đơn quà tay: phiếu đợt Món mới bị chặn, chỉ đường lên đơn bán", (len(loi), "Chat tư vấn khách" in (loi or [""])[0]), (1, True))
+
+
 @ca("v914: câu chào món mới đúng xưng hô, tên có sẵn xưng hô thì không ghép thêm, nhiều món thì đếm")
 def _cau():
 	gia_lap()
@@ -74,7 +87,9 @@ def _man():
 	la("không nổ ngầm", k["no_nen"], [])
 	m = k["mon_moi"]
 	la("Nhắn Zalo trên mọi dòng, dòng đã nhắn ghi Nhắn lại", m["zalo"], ["💬 Nhắn Zalo"] + ["💬 Nhắn lại Zalo"] * 3)
-	la("Lên đơn chỉ khi khách đồng ý và chưa có đơn", m["len"], [False, False, True, False])
+	# Codex #875 P1: khách mua món mới là đơn bán; nút Lên đơn tặng đi luồng Hàng tặng, gạt công nợ sang chi phí.
+	la("không nút Lên đơn tặng; dòng khách đồng ý nhắc lên đơn bán ở Chat tư vấn khách", (m["len"], m["nhac_ban"]),
+		([False] * 4, [False, False, True, False]))
 	la("không chip tặng, không Sao chép đơn tặng, Huỷ tặng, Chờ lên đơn", (m["chip_tang"], m["sao_huy"], m["chip_cho_len"]),
 		([False] * 4, False, [False] * 4))
 	la("phiếu đã lên đơn vẫn có chip đơn; không chip lọc tặng; tóm tắt đếm khách chưa nhắn",

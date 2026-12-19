@@ -75,4 +75,34 @@ def _mon_moi():
 	r2 = tang_qua.da_nhan_zalo(ma=p.name)
 	la("bấm lại khi khách đã xác nhận: không lùi trạng thái", (r2["da_doi"], frappe.db.get_value(p.doctype, p.name, "tt_lien_he")),
 		(0, "Khach xac nhan"))
+
+	# Codex #875 P1: khách đồng ý mua là đơn bán. Ba đường của đơn tặng đều phải từ chối phiếu đợt Món mới,
+	# để không đường nào gạt công nợ phải thu của khách mua sang chi phí biếu tặng.
+	from vagabond import qua_tang_hoa_don, tang_qua_don
+	try:
+		tang_qua_don.len_don(ma=p.name)
+		loi = ""
+	except frappe.ValidationError as e:
+		loi = str(e)
+	la("Lên đơn tặng bị chặn, chỉ đường lên đơn bán", ("Chat tư vấn khách" in loi,
+		tuple(x or "" for x in frappe.db.get_value(p.doctype, p.name, ["don_trang_thai", "don_pancake"]))), (True, ("", "")))
+	frappe.db.set_value(p.doctype, p.name, {"don_trang_thai": tang_qua_don.TT_DON_DA_LEN, "don_pancake": "GIA914"},
+		update_modified=False)
+	goc_get_all, doc_phieu = tang_qua_don.frappe.get_all, []
+
+	def dem_get_all(dt, *a, **k):
+		if dt == tang_qua_don.DT:
+			doc_phieu.append(dt)
+		return goc_get_all(dt, *a, **k)
+
+	tang_qua_don.frappe.get_all = dem_get_all
+	try:
+		kq = tang_qua_don._cap_nhat_dot(d1["ma"])
+	finally:
+		tang_qua_don.frappe.get_all = goc_get_all
+	la("đồng bộ đơn bỏ qua đợt Món mới: không đọc phiếu, không gắn Hàng tặng", (kq, doc_phieu), ({"doi": 0, "gan_tang": 0}, []))
+	ph = qua_tang_hoa_don._nap_phieu(p.name)
+	ph.update(don_pancake="", don_trang_thai="")
+	la("hoá đơn quà tay chặn phiếu đợt Món mới", (ph["dot_dip"],
+		any("Chat tư vấn khách" in x for x in qua_tang_hoa_don.loi_phieu(ph, ph.get("khach")))), ("Mon moi", True))
 	la("phiếu thật ngoài đợt thử giữ nguyên", that(), truoc)
