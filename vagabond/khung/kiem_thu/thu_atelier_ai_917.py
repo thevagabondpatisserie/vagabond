@@ -91,6 +91,21 @@ def _dang_tinh():
 	la("trần 0 chặn mọi lần gọi", bool(ai.ly_do_khong_giu(0, 0, 1, 0, 300000)), True)
 
 
+@ca("v917 App AI: lần chạy chết tính từ lúc máy nhận (Codex #881), chờ hàng đợi lâu chưa phải chết")
+def _lan_chet():
+	t0 = datetime(2026, 12, 19, 7, 0)
+
+	def sau(giay):
+		return datetime.fromtimestamp(t0.timestamp() + giay)
+
+	la("chờ hàng đợi 20 phút, máy chưa nhận: chưa chết", ai.lan_chet(ai.TT_CHAY, t0, None, sau(1200)), "")
+	la("máy nhận lúc phút 20, chạy 10 phút: chưa chết", ai.lan_chet(ai.TT_CHAY, t0, sau(1200), sau(1800)), "")
+	la("máy nhận rồi chạy quá 15 phút: chết", ai.lan_chet(ai.TT_CHAY, t0, sau(1200), sau(1200 + 901)), ai.CAU_CHET)
+	la("đúng 15 phút: chưa chết", ai.lan_chet(ai.TT_CHAY, t0, sau(0), sau(900)), "")
+	la("chờ hàng đợi quá 2 giờ: báo kẹt", ai.lan_chet(ai.TT_CHAY, t0, None, sau(7201)), ai.CAU_KET_HANG)
+	la("đã xong thì không bao giờ chết", ai.lan_chet(ai.TT_XONG, t0, sau(0), sau(99999)), "")
+
+
 @ca("v917 App AI: bước web chỉ có lời dặn; bước nội bộ không có công cụ tìm web; link kết quả chỉ từ trang công cụ tìm trả về")
 def _tach_buoc_va_link():
 	la("câu bước web không chứa gì ngoài lời dặn", ai.cau_web("Tìm nguồn"), "Lời dặn của nhân viên:\nTìm nguồn")

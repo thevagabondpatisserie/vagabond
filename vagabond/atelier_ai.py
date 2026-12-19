@@ -212,11 +212,13 @@ def _xem_het(app, nguoi, toi=None):
 
 
 def _ket_neu_chet(r):
-	"""Đang chạy quá 15 phút: việc nền đã chết. Ghi lỗi để người bấm chạy lại (khoản giữ vẫn theo luật giữ)."""
-	if r.trang_thai == ai.TT_CHAY and r.bat_dau and (now_datetime() - get_datetime(r.bat_dau)).total_seconds() > 900:
-		frappe.db.set_value(DT_LAN, r.name, {"trang_thai": ai.TT_LOI, "loi": "Lần chạy dừng giữa chừng. Bấm Chạy ngay để chạy lại."},
-			update_modified=False)
-		r.trang_thai, r.loi = ai.TT_LOI, "Lần chạy dừng giữa chừng. Bấm Chạy ngay để chạy lại."
+	"""Việc nền đã chết (chạy quá 15 phút từ lúc máy nhận, hoặc chờ hàng đợi quá 2 giờ): ghi lỗi để người
+	bấm chạy lại (khoản giữ vẫn theo luật giữ). Chờ hàng đợi lâu chưa phải chết (Codex #881)."""
+	cau = ai.lan_chet(r.trang_thai, get_datetime(r.bat_dau) if r.bat_dau else None,
+		get_datetime(r.chay_luc) if r.get("chay_luc") else None, now_datetime())
+	if cau:
+		frappe.db.set_value(DT_LAN, r.name, {"trang_thai": ai.TT_LOI, "loi": cau}, update_modified=False)
+		r.trang_thai, r.loi = ai.TT_LOI, cau
 
 
 def _dem_chay_hom_nay(nguoi):
@@ -237,7 +239,7 @@ def chay(name=None):
 		frappe.throw("Chưa chạy được: " + " ".join(loi))
 	at._khoa_nguoi(nguoi)
 	for r in frappe.get_all(DT_LAN, filters={"app": doc.name, "nguoi": nguoi, "trang_thai": ai.TT_CHAY},
-			fields=["name", "trang_thai", "bat_dau", "loi"], limit_page_length=5):
+			fields=["name", "trang_thai", "bat_dau", "chay_luc", "loi"], limit_page_length=5):
 		_ket_neu_chet(r)
 		if r.trang_thai == ai.TT_CHAY:
 			return {"lan": r.name, "da_co": True}
@@ -517,8 +519,14 @@ def chay_nen(lan, goi_ai=None):
 	nguoi_cu = frappe.session.user
 	try:
 		r = frappe.get_doc(DT_LAN, lan)
-		if r.trang_thai != ai.TT_CHAY:
+		if r.trang_thai != ai.TT_CHAY or r.chay_luc:
 			return "bo-qua"
+		# Nhận lần chạy: từ đây mới tính hạn chạy. Chỉ một việc nền nhận được (chay_luc còn trống).
+		k = frappe.db.sql("select trang_thai, chay_luc from `tab%s` where name=%%s for update" % DT_LAN, (lan,), as_dict=True)
+		if not k or k[0].trang_thai != ai.TT_CHAY or k[0].chay_luc:
+			return "bo-qua"
+		frappe.db.set_value(DT_LAN, lan, "chay_luc", now_datetime(), update_modified=False)
+		frappe.db.commit()
 		frappe.set_user(r.nguoi)
 		doc = frappe.get_doc(at.DT_APP, r.app)
 		if at.cai_dat()["tat"] or doc.trang_thai != at.TT_DUNG or doc.loai != ai.LOAI:

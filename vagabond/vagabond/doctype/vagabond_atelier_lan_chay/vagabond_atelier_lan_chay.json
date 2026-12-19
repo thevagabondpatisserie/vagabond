@@ -11,6 +11,7 @@
   "theo_lich",
   "khoa",
   "bat_dau",
+  "chay_luc",
   "xong_luc",
   "da_xem",
   "sec_tien",
@@ -71,6 +72,12 @@
    "label": "Bắt đầu"
   },
   {
+   "fieldname": "chay_luc",
+   "fieldtype": "Datetime",
+   "label": "Máy bắt đầu chạy",
+   "description": "Lúc việc nền thật sự nhận lần chạy. Trống là còn chờ trong hàng đợi."
+  },
+  {
    "fieldname": "xong_luc",
    "fieldtype": "Datetime",
    "label": "Xong lúc"
@@ -127,7 +134,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-19 15:00:00.000000",
+ "modified": "2026-12-19 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Atelier Lan Chay",

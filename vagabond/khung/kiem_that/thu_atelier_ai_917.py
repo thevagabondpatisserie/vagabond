@@ -244,10 +244,21 @@ def _quyen_hoan_xem():
 		with p[0], p[1], p[2]:
 			la("chạy xong", aa.chay_nen(lan[-1], goi_ai=gia), "xong")
 	la("hai lần xong chưa xem: có nhãn", at._app_ai_co_ket_qua_moi(tm1, [app]), {app})
+	# Hàng đợi chậm 30 phút: lần chạy chưa được máy nhận không bị coi là chết (Codex #881 vòng 2).
+	with _La(tm1), p[0], p[1], p[2], _xep_gia(xep):
+		l4 = aa.chay(app)["lan"]
+	frappe.db.set_value(aa.DT_LAN, l4, "bat_dau", frappe.utils.add_to_date(frappe.utils.now_datetime(), minutes=-30), update_modified=False)
+	with _La(tm1):
+		la("chờ hàng đợi 30 phút: vẫn Đang chạy", aa.lan_chay(l4)["trang_thai"], "Đang chạy")
+	with p[0], p[1], p[2]:
+		la("máy nhận muộn vẫn chạy xong", aa.chay_nen(l4, goi_ai=gia), "xong")
+		la("việc nền thứ hai cùng lần chạy: bỏ qua", aa.chay_nen(l4, goi_ai=gia), "bo-qua")
+	dung("có giờ máy nhận", bool(frappe.db.get_value(aa.DT_LAN, l4, "chay_luc")))
+	lan.append(l4)
 	with _La(tm1), p[0], p[1], p[2]:
 		aa.mo_app(app)
 	la("mở app: mọi lần đã xem, hết nhãn", ([frappe.db.get_value(aa.DT_LAN, x, "da_xem") for x in lan], at._app_ai_co_ket_qua_moi(tm1, [app])),
-		([1, 1], set()))
+		([1, 1, 1], set()))
 
 
 @ca("v917 bench: chia sẻ chỉ chia sẻ cách làm (đồng nghiệp chạy bằng quyền mình, kết quả chỉ người chạy xem); lịch mỗi kỳ một lần bằng quyền chủ app")

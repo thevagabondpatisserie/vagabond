@@ -232,6 +232,24 @@ def ky_cua(lich, luc):
 	return ""
 
 
+HAN_CHAY_GIAY = 900
+HAN_CHO_GIAY = 7200
+CAU_CHET = "Lần chạy dừng giữa chừng. Bấm Chạy ngay để chạy lại."
+CAU_KET_HANG = "Máy chưa nhận lần chạy sau 2 giờ chờ. Bấm Chạy ngay để chạy lại."
+
+
+def lan_chet(trang_thai, bat_dau, chay_luc, bay_gio):
+	"""Câu lỗi nếu một lần Đang chạy đã chết, '' nếu chưa. Hạn chạy tính từ lúc việc nền THẬT SỰ nhận
+	(chay_luc), không tính thời gian chờ trong hàng đợi; chưa nhận thì chỉ coi là kẹt sau HAN_CHO_GIAY."""
+	if trang_thai != TT_CHAY:
+		return ""
+	if chay_luc:
+		return CAU_CHET if (bay_gio - chay_luc).total_seconds() > HAN_CHAY_GIAY else ""
+	if bat_dau and (bay_gio - bat_dau).total_seconds() > HAN_CHO_GIAY:
+		return CAU_KET_HANG
+	return ""
+
+
 def thang_cua(luc):
 	return luc.strftime("%Y-%m")
 
