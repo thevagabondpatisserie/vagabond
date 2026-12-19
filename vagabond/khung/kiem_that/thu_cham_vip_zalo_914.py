@@ -69,6 +69,10 @@ def _mon_moi():
 	la("chỉ đọc: phiếu không đổi trạng thái, không đổi mốc sửa",
 		frappe.db.get_value(p.doctype, p.name, ["tt_lien_he", "modified"]), ("Chua lien he", moc))
 
-	tang_qua.doi_trang_thai(p.name, "lien_he", "Da lien he")
-	la("Đã nhắn xong đổi đúng trục liên hệ", frappe.db.get_value(p.doctype, p.name, "tt_lien_he"), "Da lien he")
+	r1 = tang_qua.da_nhan_zalo(ma=p.name)
+	la("Đã nhắn xong: Chưa liên hệ thành Đã liên hệ", (r1["da_doi"], frappe.db.get_value(p.doctype, p.name, "tt_lien_he")), (1, "Da lien he"))
+	tang_qua.doi_trang_thai(p.name, "lien_he", "Khach xac nhan")
+	r2 = tang_qua.da_nhan_zalo(ma=p.name)
+	la("bấm lại khi khách đã xác nhận: không lùi trạng thái", (r2["da_doi"], frappe.db.get_value(p.doctype, p.name, "tt_lien_he")),
+		(0, "Khach xac nhan"))
 	la("phiếu thật ngoài đợt thử giữ nguyên", that(), truoc)

@@ -896,6 +896,31 @@ def tin_zalo(ma=None):
 
 
 @frappe.whitelist(methods=["POST"])
+def da_nhan_zalo(ma=None):
+	"""Sales bấm Đã nhắn xong: phiếu Chưa liên hệ thành Đã liên hệ.
+
+	Không dùng `doi_trang_thai` với giá trị app gửi lên: hộp Nhắn Zalo mở
+	từ lâu, trong lúc đó người khác có thể đã bấm Khách đã xác nhận, ghi đè
+	thì lùi trạng thái. Nên khoá phiếu, đọc trạng thái SAU khoá, và chỉ đổi
+	khi phiếu còn Chưa liên hệ (loại 1 và 4 trong sổ mẫu lỗi).
+	"""
+	_kiem_quyen("sửa phiếu tặng quà")
+	ma = str(ma or "").strip()
+	if not ma or not frappe.db.exists(DT, ma):
+		frappe.throw("Không tìm thấy phiếu này. Nhờ anh chị mở lại danh sách.")
+	frappe.db.get_value(DT, ma, "name", for_update=True)
+	doc = frappe.get_doc(DT, ma)
+	if cint(doc.huy):
+		frappe.throw("Phiếu này đã huỷ nên không ghi đã nhắn được.")
+	doi = doc.tt_lien_he == "Chua lien he"
+	if doi:
+		doc.tt_lien_he = "Da lien he"
+		doc.save(ignore_permissions=True)
+		frappe.db.commit()
+	return {"ma": doc.name, "tt_lien_he": doc.tt_lien_he, "da_doi": 1 if doi else 0}
+
+
+@frappe.whitelist(methods=["POST"])
 def luu_mau(ten_mau=None, dip=None, noi_dung=None):
 	"""Thêm một mẫu lời chúc ngay từ ô chọn mẫu trên app (#644).
 

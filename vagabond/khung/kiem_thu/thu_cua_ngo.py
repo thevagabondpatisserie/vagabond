@@ -572,7 +572,8 @@ CUA_NGO = {
 		"doi_trang_thai", "ds_dot", "khach_co_hang", "luu", "luu_dot", "luu_mau",
 		"nap_dan", "nhan_ban_dot", "them_hang_loat", "thu_boc_sdt",
 		# v914: tin_zalo chỉ đọc, soạn câu chào và ảnh món để Sales nhắn khách qua Zalo cá nhân của tiệm.
-		"tin_zalo", "xem_truoc_dan", "xem_truoc_loi_chuc"],
+		# da_nhan_zalo: Đã nhắn xong, chỉ đổi phiếu còn Chưa liên hệ (khoá, đọc sau khoá).
+		"da_nhan_zalo", "tin_zalo", "xem_truoc_dan", "xem_truoc_loi_chuc"],
 	# v709 (#644): nút Lên đơn tặng. `len_don` tạo đơn Pancake cho một phiếu,
 	# `cap_nhat_tu_don` đưa phiếu về chờ lên đơn khi đơn bị huỷ.
 	"tang_qua_don.py": ["cap_nhat_tu_don", "huy_tang", "len_don"],

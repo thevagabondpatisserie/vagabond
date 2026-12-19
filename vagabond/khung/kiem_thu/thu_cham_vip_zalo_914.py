@@ -84,8 +84,9 @@ def _man():
 	la("hộp đọc tin đúng phiếu, hiện câu sửa được, đủ hai nút", (k["hop"]["goi"], k["hop"]["ma"], k["hop"]["chu"], k["hop"]["nut"]),
 		(["tang_qua.tin_zalo"], "TQV-GIA-1", "Dạ em chào Cô Khách Giả Một ạ.", True))
 	la("điện thoại: bảng chia sẻ có ảnh món và câu", k["chia_se"], [{"so_tep": 1, "text": "Dạ em chào Cô Khách Giả Một ạ."}])
-	la("Đã nhắn xong: đổi liên hệ sang Đã liên hệ, vẽ lại danh sách", (k["xong"]["doi"], k["xong"]["ve_lai"]),
-		(["TQV-GIA-1", "lien_he", "Da lien he"], True))
-	la("máy tính: mở khung chat Zalo đúng số khách; khách đã nhắn thì không đổi trạng thái",
-		(k["may_tinh"]["mo"], k["may_tinh"]["doi"]), (["https://zalo.me/0900000002"], 0))
+	la("Đã nhắn xong: gọi cửa da_nhan_zalo (máy chủ khoá, chỉ đổi phiếu còn Chưa liên hệ), không gửi giá trị trạng thái, vẽ lại",
+		(k["xong"]["doi"], k["xong"]["khong_doi_truc"], k["xong"]["ve_lai"], k["xong"]["bao"]),
+		(["TQV-GIA-1"], 0, True, "Đã ghi: đã nhắn khách"))
+	la("máy tính: mở khung chat Zalo đúng số khách; phiếu máy chủ không đổi thì không báo đã ghi",
+		(k["may_tinh"]["mo"], k["may_tinh"]["goi"], k["may_tinh"]["bao"]), (["https://zalo.me/0900000002"], ["TQV-GIA-2"], 0))
 	la("thẻ đợt: Món mới đếm khách đồng ý, đợt thường đếm đã tặng", k["dot"], ["dong_y", "da_tang"])

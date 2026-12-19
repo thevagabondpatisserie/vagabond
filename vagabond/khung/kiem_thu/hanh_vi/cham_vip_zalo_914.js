@@ -66,6 +66,7 @@ function appMoi(dip, chiaSe) {
     a = a || {};
     goi.push({ m: m, a: JSON.parse(JSON.stringify(a)) });
     if (m === 'vagabond.tang_qua.danh_sach') return Promise.resolve({ ds: DONG, dem: DEM, tong: { da_len_don: 1 }, dot: { name: 'DOT-GIA', dip: dip }, loc: 'tat_ca' });
+    if (m === 'vagabond.tang_qua.da_nhan_zalo') return Promise.resolve({ ma: a.ma, da_doi: a.ma === 'TQV-GIA-1' ? 1 : 0 });
     if (m === 'vagabond.tang_qua.tin_zalo') return Promise.resolve(JSON.parse(JSON.stringify(TIN[a.ma])));
     if (m === 'vagabond.tang_qua.ds_dot') return Promise.resolve({ ds: [
       { name: 'DOT-GIA-1', ten_dot: 'Món mới giả', dip: 'Mon moi', ten_dip: 'Món mới', tong: 5, da_lh: 3, da_xn: 2, da_tang: 0 },
@@ -133,8 +134,9 @@ process.on('unhandledRejection', function (e) { NO_NEN.push(String(e && e.messag
   kq.chia_se = a.chiaSeDa;
   a.goi.length = 0;
   bam(a, '[data-zlxong]'); await nghi();
-  const dt = a.goi.filter(x => x.m === 'vagabond.tang_qua.doi_trang_thai')[0];
-  kq.xong = { doi: dt ? [dt.a.ma, dt.a.truc, dt.a.gia_tri] : null, ve_lai: ten(a).indexOf('tang_qua.danh_sach') >= 0 };
+  const dt = a.goi.filter(x => x.m === 'vagabond.tang_qua.da_nhan_zalo')[0];
+  kq.xong = { doi: dt ? [dt.a.ma] : null, khong_doi_truc: a.goi.filter(x => x.m === 'vagabond.tang_qua.doi_trang_thai').length,
+    ve_lai: ten(a).indexOf('tang_qua.danh_sach') >= 0, bao: a.chay('window.TOAST').slice(-1)[0] || '' };
   /* 4. Máy tính không có bảng chia sẻ: mở đúng khung chat Zalo theo số của khách. Khách đã nhắn rồi thì Đã
      nhắn xong không đổi trạng thái (không lùi Khách đã xác nhận). */
   a = await moDs('Mon moi', false);
@@ -142,7 +144,7 @@ process.on('unhandledRejection', function (e) { NO_NEN.push(String(e && e.messag
   bam(a, '[data-zlgui]'); await nghi();
   a.goi.length = 0;
   bam(a, '[data-zlxong]'); await nghi();
-  kq.may_tinh = { mo: a.mo, doi: a.goi.filter(x => x.m === 'vagabond.tang_qua.doi_trang_thai').length, chu_nut: (a.tl.querySelectorAll('[data-tqzl="TQV-GIA-2"]')[0] || {}).textContent || '' };
+  kq.may_tinh = { mo: a.mo, goi: a.goi.filter(x => x.m === 'vagabond.tang_qua.da_nhan_zalo').map(x => x.a.ma), bao: a.chay('window.TOAST').filter(x => /đã nhắn khách/.test(x)).length };
   /* 5. Thẻ đợt: đợt Món mới đếm khách đồng ý, đợt thường đếm đã tặng. */
   a = appMoi('Mon moi');
   a.chay('go')(a.chay('scrTqDot')); await nghi();

@@ -434,12 +434,14 @@ async function tqNhanZalo(ma) {
   };
   q('[data-zlxong]').onclick = async function () {
     k.dong();
-    if (d.tt_lien_he !== 'Chua lien he') return scrTqDs();
+    /* Máy chủ khoá phiếu và chỉ đổi phiếu còn Chưa liên hệ: hộp mở lâu mà người khác đã bấm Khách đã xác
+       nhận thì không bị lùi về Đã liên hệ. */
     busy(1);
-    try { await api('vagabond.tang_qua.doi_trang_thai', { ma: ma, truc: 'lien_he', gia_tri: 'Da lien he' }); }
+    var r;
+    try { r = await api('vagabond.tang_qua.da_nhan_zalo', { ma: ma }); }
     catch (e) { busy(0); return toast(errMsg(e), 4600); }
     busy(0);
-    toast('Đã ghi: đã nhắn khách');
+    if (r && r.da_doi) toast('Đã ghi: đã nhắn khách');
     scrTqDs();
   };
   /* Tải ảnh thành tệp để đưa vào bảng chia sẻ. Ảnh nào lỗi thì bỏ ảnh đó, tin vẫn gửi được bằng chữ. */
