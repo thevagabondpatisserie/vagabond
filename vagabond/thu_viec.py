@@ -1030,8 +1030,16 @@ def ds_tv_ipos(chi_hs=None):
 
 def viec_tv_ipos(chi_hs=None):
 	from vagabond import viec_tu_dong as vtd
+	ds = ds_tv_ipos(chi_hs)
+	# v914 (anh Việt 19/12/2026): người chưa tới ngày chính thức thì chưa có việc, không hiện dòng
+	# chờ duyệt. Cùng luật ngày với màn Ghi chính thức hàng loạt (ke_hoach_ct), nên hai nơi không lệch.
+	kh = ke_hoach_ct([{"ho_so": h.name, "tv_ipos": h.tv_ipos, "ngay_bat_dau": h.get("ngay_bat_dau"),
+		"het_thu_viec": h.get("het_thu_viec")} for h in ds], _hom_nay())
+	chua_toi = {d["ho_so"] for d in kh["dong"] if d["kq"] == CT_CHUA_TOI}
 	ra = []
-	for h in ds_tv_ipos(chi_hs):
+	for h in ds:
+		if h.name in chua_toi:
+			continue
 		d = vtd.dong_viec("thu_viec", h.name, "Ghi chính thức người thử việc từ iPOS",
 			" · ".join(x for x in (h.ho_ten, h.ten_bo_phan, "iPOS ghi " + ("đang thử việc" if h.tv_ipos == "Đang thử việc" else "chưa có dữ liệu thử việc")) if x),
 			str(h.ngay_bat_dau or "")[:10], False)

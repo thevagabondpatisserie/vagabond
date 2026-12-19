@@ -137,7 +137,7 @@ def _viec():
 	import vagabond
 	vtd = types.ModuleType("vagabond.viec_tu_dong")
 	vtd.dong_viec = lambda l, ma, tieu, phu, ngay, qh: {"loai": l, "ma": ma, "tieu_de": tieu, "phu": phu}
-	ds = [types.SimpleNamespace(name="A", ho_ten="Người A", ten_bo_phan="Bếp", tv_ipos="Chưa rõ", ngay_bat_dau="2026-05-01")]
+	ds = [frappe._dict(name="A", ho_ten="Người A", ten_bo_phan="Bếp", tv_ipos="Chưa rõ", ngay_bat_dau="2026-05-01")]
 	with um.patch.object(TV, "ds_tv_ipos", lambda chi_hs=None: ds), um.patch.dict(sys.modules, {"vagabond.viec_tu_dong": vtd}), \
 			um.patch.object(vagabond, "viec_tu_dong", vtd, create=True):
 		v = TV.viec_tv_ipos()
@@ -154,6 +154,30 @@ def _viec():
 		r = TV.ds_tv_ipos()
 	la("bỏ người đã nghỉ và người đã có ngày chính thức trên Employee (Codex #800)", [x["ho_so"] for x in r], ["A"])
 	la("lọc Employee đang làm trong một lần đọc", goi[1], ("Employee", {"name": ["in", ["E1", "E2", "E3"]], "status": "Active"}))
+
+
+@ca("v914 dòng việc chỉ hiện người đã tới ngày chính thức; thiếu ngày vẫn hiện để ghi tay")
+def _viec_toi_han():
+	import sys
+	import vagabond
+	vtd = types.ModuleType("vagabond.viec_tu_dong")
+	vtd.dong_viec = lambda l, ma, tieu, phu, ngay, qh: {"loai": l, "ma": ma, "tieu_de": tieu, "phu": phu}
+	r = lambda ma, bd=None, het=None: frappe._dict(name=ma, ho_ten="Người " + ma, ten_bo_phan="Bếp", tv_ipos="Đang thử việc",
+		ngay_bat_dau=bd, het_thu_viec=het)
+	ds = [
+		r("DU", bd="2026-06-01"),            # 01/06 + 60 = 31/07, đã qua
+		r("MOC", bd="2026-06-16"),           # 16/06 + 60 = 15/08, đúng hôm nay
+		r("CHUA", bd="2026-07-01"),          # 01/07 + 60 = 30/08, chưa tới
+		r("HET_IPOS", bd="2026-07-20", het="2026-08-20"),  # iPOS ghi hết 20/08, chưa tới
+		r("THIEU"),                          # thiếu ngày: vẫn nhắc để ghi tay
+	]
+	with um.patch.object(TV, "ds_tv_ipos", lambda chi_hs=None: ds), um.patch.object(TV, "_hom_nay", lambda: TV._ngay("2026-08-15")), \
+			um.patch.dict(sys.modules, {"vagabond.viec_tu_dong": vtd}), um.patch.object(vagabond, "viec_tu_dong", vtd, create=True):
+		v = TV.viec_tv_ipos()
+	la("chỉ người tới hạn và người thiếu ngày", [x["ma"] for x in v], ["DU", "MOC", "THIEU"])
+	la("cùng luật với xem trước", sorted(d["ho_so"] for d in TV.ke_hoach_ct(
+		[{"ho_so": h.name, "tv_ipos": h.tv_ipos, "ngay_bat_dau": h.ngay_bat_dau, "het_thu_viec": h.het_thu_viec} for h in ds],
+		"2026-08-15")["dong"] if d["kq"] != TV.CT_CHUA_TOI), ["DU", "MOC", "THIEU"])
 
 
 @ca("v828 màn app: vgbGo mở màn từ dòng việc, nút ở ô Nhân viên, lọc ba hàng chip (chạy thật tctLoc bằng node)")

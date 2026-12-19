@@ -94,7 +94,8 @@ def _thu_viec_ipos():
 	from vagabond import thu_viec as tv
 	tag = uuid.uuid4().hex[:6]
 	bp = _bo_phan()
-	vao = (frappe.utils.getdate() - datetime.timedelta(days=50)).strftime("%d/%m/%Y")
+	# v914: dòng việc chỉ hiện khi đã tới ngày chính thức (vào làm + 60 ngày), nên lấy người vào 70 ngày trước.
+	vao = (frappe.utils.getdate() - datetime.timedelta(days=70)).strftime("%d/%m/%Y")
 	d_tv = _dong("TV%s" % tag, "Kiểm Thử Thử Việc %s" % tag, "tv%s@example.com" % tag)
 	d_tv[8], d_tv[12] = vao, "Đang thử việc"
 	d_ct = _dong("CT%s" % tag, "Kiểm Thử Chính Thức %s" % tag, "ct%s@example.com" % tag)
