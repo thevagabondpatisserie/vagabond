@@ -393,7 +393,9 @@ def _doi_email():
 	t = ham["tao_tu_onboard"]
 	dung("nhánh hồ sơ đã có xét email mới", "_doi_email(doc, email, co_ban)" in t and "doi_email_duoc(doc.trang_thai)" in t)
 	dung("đổi email thì gửi lại email mời sau khi lưu", t.find("_luu(doc)") < t.find("_gui_thu_moi(doc, bool(doc.tai_khoan_moi))"))
-	d = ham["_doi_email"]
+	# v917: phần xoá đã điền và chuyển tài khoản tách thành _xoa_da_dien, _chuyen_tai_khoan (dùng chung với đổi số).
+	d = "\n".join(ham[k] for k in ("_doi_email", "_xoa_da_dien", "_chuyen_tai_khoan"))
+	dung("đổi email gọi đủ hai phần chung", "_xoa_da_dien(doc)" in ham["_doi_email"] and "_chuyen_tai_khoan(doc, cu, cu_moi, nguoi, co_ban)" in ham["_doi_email"])
 	for x in ("_xoa_file(muc)", 'doc.tep = "{}"', "doc.dong_y_luc = None", "_tai_khoan(email, co_ban)", '"enabled", 0'):
 		dung("đổi email: %s" % x, x in d)
 	dung("chỉ tắt tài khoản do luồng này tạo, chưa có chức vụ, không hồ sơ khác dùng",

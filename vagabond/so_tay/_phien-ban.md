@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v917
+- Mời nhân viên và tài khoản Phòng Nhân sự
+- Mời người mới từ đề xuất onboard và chức vụ
+- Gói quyền tự xếp khi mời nhân viên theo bộ phận
+- Công việc ở tiệm trong hồ sơ người mời bằng số
+
 ## v912
 - Không đổi thao tác: app nhanh hơn lúc đông khách. Máy chủ thôi tính tab In store của trang đặt bánh ngay trong lời gọi của khách (mỗi lượt 2-20 giây, chiếm chỗ làm các nút trên app phải chờ), nay tính bằng việc nền; bảng Chọn món ở Tính tiền bấm món chỉ vẽ lại dòng vừa bấm. Nhân viên tải lại app là xong.
 
@@ -536,6 +542,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 ## v750
 - Mời nhân viên và tài khoản Phòng Nhân sự
 - Mời người mới từ đề xuất onboard và chức vụ
+- Gói quyền tự xếp khi mời nhân viên theo bộ phận
 - Chấm công: vào ca, ra ca
 
 ## v749
