@@ -2038,17 +2038,17 @@ Khách gõ số điện thoại của nhân viên ở ô Mã giới thiệu (web
 - Số của khách thường (không phải nhân viên) ở ô Mã giới thiệu thì khách đó nhận mã cảm ơn qua Zalo (kịch bản Cảm ơn khách giới thiệu bạn), không có hoa hồng.
 - Tỉ lệ hoa hồng: việc này do giám đốc quyết.
 
-## Đơn đặt trước tại quầy và bánh thiết kế riêng: cọc, thẻ OnePay, giao bánh
-Từ khoá: đơn đặt trước, bánh thiết kế riêng, cọc 50%, thu phần còn lại, thẻ OnePay, giao bánh, xuất hoá đơn, custom cake
+## Đơn bánh thiết kế riêng: cọc, thẻ OnePay, giao bánh
+Từ khoá: đơn bánh thiết kế riêng, đơn đặt trước, bánh thiết kế riêng, cọc 50%, thu phần còn lại, thẻ OnePay, giao bánh, xuất hoá đơn, custom cake
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Thu ngân, Sales | Đơn đặt trước | [[Thu phần còn lại]], [[Giao bánh và xuất hoá đơn]] |
+| Thu ngân, Sales | Đơn bánh thiết kế riêng | [[Thu phần còn lại]], [[Giao bánh và xuất hoá đơn]] |
 
-Theo dõi cọc, thu phần còn lại, giao bánh của đơn bánh thiết kế riêng và đơn đặt trước tại quầy.
+Theo dõi cọc, thu phần còn lại, giao bánh của đơn bánh thiết kế riêng khách đặt và cọc trên web. Ô nằm ở phân hệ Bán hàng, nhóm Đơn khách (bản v914 đổi tên từ "Đơn đặt trước" cho khỏi trùng với Quản lý đơn hàng đặt trước). Mọi đơn khác theo ngày nhận xem ở màn Quản lý đơn hàng đặt trước.
 
 **Các bước**
-1. Mở Đơn đặt trước, bấm một đơn để xem Chi tiết đơn đặt trước.
+1. Mở Đơn bánh thiết kế riêng, bấm một đơn để xem Chi tiết đơn đặt trước.
 2. Bấm [[Thu phần còn lại]], chọn cách trả: tiền mặt, chuyển khoản QR hoặc Thẻ OnePay.
 3. Thẻ: khách quét mã bằng điện thoại, bấm Thanh toán bằng thẻ trên trang OnePay. OnePay báo thành công là tự ghi tiền.
 4. Khách chuyển khoản: bấm [[Khách đã chuyển, kiểm tiền về]].
@@ -3222,3 +3222,24 @@ Khách đặt bánh trên web ngay tại quầy (để được ưu đãi đơn 
 - Số nhân viên nhập vào ô Mã giới thiệu được tính là giới thiệu như mọi đơn có mã giới thiệu (hoa hồng theo chính sách).
 - Số không phải nhân viên hay bỏ trống ô Mã giới thiệu thì đơn tự về Chuyển khoản.
 - Đơn giao tận nơi: quầy thu đủ trước khi bàn giao cho Sales gọi xe, để người giao không thu lần hai.
+
+## Phân hệ Bán hàng: năm nhóm theo người làm
+Từ khoá: phân hệ bán hàng, nhóm ô, tìm ô, đơn khách, tại quầy, bánh sỉ, tiền cần xử lý, menu và khuyến mãi, đơn bánh thiết kế riêng, đơn đặt trước
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi bộ phận | Phân hệ Bán hàng | các ô trong năm nhóm |
+
+Từ bản v914 các ô trong phân hệ Bán hàng xếp thành năm nhóm theo người làm. Mỗi người chỉ thấy ô đúng quyền của mình.
+
+| Nhóm | Ô |
+|---|---|
+| Đơn khách | Chat tư vấn khách, Quản lý đơn hàng đặt trước, Đơn bánh thiết kế riêng, Tặng quà khách VIP |
+| Tại quầy | Tính tiền, Kiểm bánh hôm nay, Kiểm bánh theo mùa, Đơn giao của quầy, Thu tiền đơn web, Thông tin đặt bàn, Khách sự kiện, Biên nhận nộp tiền mặt, Mã OTP quản lý |
+| Bánh sỉ | Đơn sỉ web, Khách sỉ web, Bảng giá sỉ, Công nợ phải thu, Quản lý hợp đồng mua bán |
+| Tiền cần xử lý | Đơn còn treo, Đối soát chuyển khoản, Danh sách phiếu hoàn tiền, Số dư trả trước của khách, Sổ hàng tặng |
+| Menu và khuyến mãi | Biên tập menu, In QR tại bàn, Chương trình khuyến mãi - combo |
+
+**Lưu ý**
+- Ô "Đơn đặt trước" cũ nay tên là Đơn bánh thiết kế riêng: chỉ có đơn bánh thiết kế riêng khách cọc trên web.
+- Đề xuất món mới không còn trong Bán hàng: mở ở phân hệ Sản xuất, nhóm Công thức (ai cũng vào được) hoặc Khách hàng & Marketing.

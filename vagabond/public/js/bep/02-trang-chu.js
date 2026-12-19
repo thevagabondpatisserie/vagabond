@@ -276,7 +276,7 @@ async function tcDungHtml(can) {
       /* v611: đặt bàn khách gửi từ web, xác nhận hoặc huỷ kèm email khách và tin Zalo (57-dat-ban.js). */
       (coQuyenDatBan() ? card('🪑', 'Thông tin đặt bàn', 'Khách đặt bàn trên web: xác nhận, huỷ kèm lý do, ghi khách đã đến', dbn, 'DATBAN') : '') +
       /* v630: bánh thiết kế riêng khách đặt và cọc trên web (63-don-dat-truoc.js). */
-      (coQuyenDdt() ? card('🎂', 'Đơn đặt trước', 'Bánh thiết kế riêng: theo dõi cọc, thu phần còn lại, giao bánh và xuất hoá đơn', 0, 'DDT') : '') +
+      (coQuyenDdt() ? card('🎂', 'Đơn bánh thiết kế riêng', 'Khách đặt và cọc trên web: theo dõi cọc, thu phần còn lại, giao bánh và xuất hoá đơn', 0, 'DDT') : '') +
       /* v658: vé sự kiện khách đăng ký trên web (74-khach-su-kien.js). */
       (coQuyenSk() ? card('🎟️', 'Khách sự kiện', 'Danh sách khách từng sự kiện, tìm mã vé, đánh dấu đã vào cửa', 0, 'KSK') : '') +
       /* v630: bánh sỉ trên web (64-banh-si.js): đơn theo ngày giao, duyệt quán đăng ký và giá riêng từng khách. */
@@ -785,18 +785,19 @@ var VGB_NHOM = [
     ]
   },
   { k: 'KK', ten: 'Kiểm kê', icon: '🧮', keys: ['KK', 'STOCK', 'TONCHANG', 'BMH', 'TBI'] },
+  /* v914 (anh Việt 19/12/2026, ảnh hai ô trùng tên "đặt trước"): 8 nhóm
+     chia lẫn (nhóm "Khách hàng" chứa cả đặt bàn, công nợ sỉ, sổ hàng tặng)
+     xếp lại thành 5 nhóm theo NGƯỜI làm. Bỏ ô Đề xuất món mới khỏi Bán
+     hàng: ô đó vẫn ở Sản xuất (ai cũng thấy) và Khách hàng & Marketing. */
   {
     k: 'BH', ten: 'Bán hàng', icon: '🎂',
-    keys: ['KBD', 'KBM', 'POS', 'HDG', 'OTP', 'KM', 'CN', 'SOTANG', 'SODU', 'DATBAN', 'DDT', 'KSK', 'BSI', 'BSIKH', 'BGSI', 'DTREO', 'DSCK', 'PHHUY', 'BNTM', 'GMBQR', 'BTM', 'DGQ', 'TDW', 'TQV', 'DXMON', 'HTK', 'QLDT'],
+    keys: ['HTK', 'QLDT', 'DDT', 'TQV', 'POS', 'KBD', 'KBM', 'DGQ', 'TDW', 'DATBAN', 'KSK', 'BNTM', 'OTP', 'BSI', 'BSIKH', 'BGSI', 'CN', 'HDG', 'DTREO', 'DSCK', 'PHHUY', 'SODU', 'SOTANG', 'BTM', 'GMBQR', 'KM'],
     nhom: [
-      { t: 'Tin nhắn khách', p: 'Facebook, Instagram, Zalo, WhatsApp', keys: ['HTK', 'QLDT'] },
-      { t: 'Bán và thu tiền', p: 'việc của quầy', keys: ['POS', 'DGQ', 'TDW', 'DTREO', 'DSCK', 'BNTM'] },
-      { t: 'Menu', p: 'món, nhóm, tuỳ chọn trên web và quầy', keys: ['BTM', 'DXMON'] },
-      { t: 'Bánh và tồn', p: 'đầu ngày', keys: ['KBD', 'KBM'] },
-      { t: 'Khách hàng', p: 'đặt bàn, đặt trước, sự kiện và công nợ', keys: ['DATBAN', 'DDT', 'KSK', 'CN', 'SOTANG', 'SODU', 'TQV'] },
-      { t: 'Bánh sỉ', p: 'quán, khách sạn đặt trên web', keys: ['BSI', 'BSIKH', 'BGSI'] },
-      { t: 'Chương trình và hợp đồng', p: '', keys: ['KM', 'HDG'] },
-      { t: 'Quản lý', p: 'ít dùng', keys: ['OTP', 'PHHUY', 'GMBQR'] }
+      { t: 'Đơn khách', p: 'Sales nhận và theo dõi đơn', keys: ['HTK', 'QLDT', 'DDT', 'TQV'] },
+      { t: 'Tại quầy', p: 'việc hằng ngày của quầy', keys: ['POS', 'KBD', 'KBM', 'DGQ', 'TDW', 'DATBAN', 'KSK', 'BNTM', 'OTP'] },
+      { t: 'Bánh sỉ', p: 'quán, khách sạn, khách trả sau', keys: ['BSI', 'BSIKH', 'BGSI', 'CN', 'HDG'] },
+      { t: 'Tiền cần xử lý', p: 'tra soát, hoàn tiền, số dư', keys: ['DTREO', 'DSCK', 'PHHUY', 'SODU', 'SOTANG'] },
+      { t: 'Menu và khuyến mãi', p: 'web và quầy', keys: ['BTM', 'GMBQR', 'KM'] }
     ]
   },
   /* v614 phân hệ Khách hàng (CRM). Đứng ngay sau Bán hàng, anh Việt duyệt
@@ -1422,8 +1423,9 @@ function vgbGomNhom() {
      nghẽn ở khâu nhận hàng"). Không khoá theo vai: ai có khai Kho phụ trách
      thì thấy hàng về kho mình, ai chưa khai thì màn tự nói phải làm gì. */
   /* v732 (anh Việt 07/12/2026): mọi tài khoản gửi đề xuất món mới, không khoá
-     theo vai. Ô nằm ở Bán hàng mục Menu, Sản xuất mục Công thức, Khách hàng &
-     Marketing mục Web đặt bánh: người ra món ở bộ phận nào cũng thấy. */
+     theo vai. Ô nằm ở Sản xuất mục Công thức, Khách hàng & Marketing mục Web
+     đặt bánh: người ra món ở bộ phận nào cũng thấy. v914 bỏ khỏi Bán hàng
+     vì Sản xuất ai cũng vào được. */
   VGB_HUB.DXMON = {
     cnt: 0,
     html: vgbODong('DXMON', '🆕', 'Đề xuất món mới', 'Gửi Kế toán tên món, nhóm, giá, ảnh; Kế toán duyệt là hệ thống cấp mã')
@@ -2312,10 +2314,10 @@ var VGB_DUONG = {
   'doi-soat-chuyen-khoan': 'DSCK',
   'doi-soat-cod': 'DSCOD',
   'doi-soat-nha-cung-cap': 'DSVN',
+  'don-banh-thiet-ke-rieng': 'DDT',
   'don-chung-tu-thu': 'PTDON',
   'don-con-treo': 'DTREO',
   'don-da-huy': 'DHUY',
-  'don-dat-truoc': 'DDT',
   'don-mua-hang': 'PO',
   'don-si-web': 'BSI',
   'don-tiec': 'TIEC',

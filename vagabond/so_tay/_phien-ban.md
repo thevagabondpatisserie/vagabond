@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v914
+- Phân hệ Bán hàng: năm nhóm theo người làm
+- Đơn bánh thiết kế riêng: cọc, thẻ OnePay, giao bánh
+
 ## v912
 - Không đổi thao tác: app nhanh hơn lúc đông khách. Máy chủ thôi tính tab In store của trang đặt bánh ngay trong lời gọi của khách (mỗi lượt 2-20 giây, chiếm chỗ làm các nút trên app phải chờ), nay tính bằng việc nền; bảng Chọn món ở Tính tiền bấm món chỉ vẽ lại dòng vừa bấm. Nhân viên tải lại app là xong.
 
@@ -1068,7 +1072,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Đơn web khách trả thẻ OnePay ghi lên Pancake
 
 ## v637
-- Đơn đặt trước tại quầy và bánh thiết kế riêng: cọc, thẻ OnePay, giao bánh
+- Đơn bánh thiết kế riêng: cọc, thẻ OnePay, giao bánh
 
 ## v636
 - Đơn sỉ web: duyệt khách sỉ và giao đơn
@@ -1086,5 +1090,5 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Điểm bán tự nhận theo tài khoản và bảng giá riêng từng điểm
 
 ## v631
-- Đơn đặt trước tại quầy và bánh thiết kế riêng: cọc, thẻ OnePay, giao bánh
+- Đơn bánh thiết kế riêng: cọc, thẻ OnePay, giao bánh
 - Đơn sỉ web: duyệt khách sỉ và giao đơn
