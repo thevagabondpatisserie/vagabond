@@ -14,6 +14,7 @@ import frappe
 
 from vagabond import de_xuat_cong_thuc as dx
 from vagabond import doc_so_cong_thuc as ds
+from vagabond import ky_hieu_bep as kh
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, la
 from vagabond.khung.kiem_that.thu_de_xuat_cong_thuc_656 import _uom
@@ -80,9 +81,10 @@ def _loc_nhom():
 		r = ma(dx.ung_vien_ma("Gel mass thử %s" % tag))
 		dung("gel mass chưa mua lần nào mà có mã khác còn mua (whipping cùng chữ thử): không gợi ý", gel not in r and w in r)
 
-	# Máy nhớ: hai phiếu đã gửi chọn whipping cho chữ "Whip", một phiếu cũ chọn nhầm cây
-	# đánh trứng cho "Wh-x": mã nhầm bị lọc, không gợi ý lại.
+	# Bảng Ký hiệu viết tắt: hai phiếu đã gửi chọn whipping cho chữ "Wh <tag>", một phiếu cũ
+	# chọn nhầm cây đánh trứng cho "Wh <tag> x": mã nhầm không vào bảng, không gợi ý lại.
 	viet = "Wh %s" % tag
+	cac = []
 	for i, m in enumerate((w, w, cay)):
 		doc = frappe.new_doc(dx.DT)
 		doc.loai = dx.LOAI_MOI
@@ -95,9 +97,45 @@ def _loc_nhom():
 		doc.flags.vgb_de_xuat_ct = True
 		doc.insert(ignore_permissions=True)
 		nen._DA_TAO.append((dx.DT, doc.name))
+		cac.append(doc)
+	for doc in cac:
+		kh.ghi_nho(doc)
+	kh.ghi_nho(cac[0])  # phiếu bị trả lại rồi gửi lần nữa: không đếm trùng
+	ten_w = kh.ten_ban_ghi(kh.khoa(viet), w)
+	la("máy nhớ: một dòng, 2 phiếu", frappe.db.get_value(kh.DT, ten_w, ["nguon", "so_phieu", "tat"]), (kh.NGUON_MAY, 2, 0))
+	dung("mã công cụ không vào bảng", not frappe.db.exists(kh.DT, kh.ten_ban_ghi(kh.khoa(viet + " x"), cay)))
 	with um.patch.object(dx, "ngay_mua_gan", lambda cac: {m: nay for m in cac if "KT916-" in m}):
 		tim = ds._bo_nho()
 		k = ds.khop_ma(viet, tim(viet))
 		la("hai phiếu đã gửi cùng chọn whipping: lần sau tự khớp", k["ma"], w)
 		r = tim(viet + " x")
-		dung("mã nhớ nhầm vào công cụ bị lọc lại", cay not in ma(r))
+		dung("mã công cụ không được gợi ý lại", cay not in ma(r))
+
+	# Bếp tắt dòng máy nhớ thì máy thôi tự điền; bật lại thì điền lại.
+	kh.doi_tat(1, name=ten_w)
+	k = ds.khop_ma(viet, ds._bo_nho()(viet))
+	dung("dòng đã tắt: không tự điền", k["ma"] != w or not k["ma"])
+	kh.doi_tat(0, name=ten_w)
+	# Bếp thêm chữ với tên đầy đủ, và chữ với mã: khớp luôn từ lần đầu.
+	viet2, viet3 = "Kx%s" % tag, "Gm%s" % tag
+	kh.them(viet2, ten_day="Gel mass thử %s" % tag)
+	kh.them(viet3, ma=gel)
+	kh.them(viet3, ma=gel)  # bấm hai lần: vẫn một dòng
+	la("bấm Thêm hai lần vẫn một dòng", frappe.db.count(kh.DT, {"khoa": kh.khoa(viet3)}), 1)
+	td = kh.tu_dien_site()
+	la("Bếp thêm tên đầy đủ: cách tìm", kh.cach_cua(td, viet2), ["Gel mass thử %s" % tag])
+	with um.patch.object(dx, "ngay_mua_gan", lambda cac: {m: nay for m in cac if "KT916-" in m}):
+		k = ds.khop_ma(viet3, ds._bo_nho(td)(viet3))
+		la("Bếp thêm mã: khớp luôn", k["ma"], gel)
+	try:
+		kh.them("Cay%s" % tag, ma=cay)
+		dung("thêm ký hiệu trỏ mã công cụ bị chặn", False)
+	except frappe.ValidationError:
+		dung("thêm ký hiệu trỏ mã công cụ bị chặn", True)
+	# Tắt một chữ có sẵn: máy thôi đổi Whip sang whipping cream.
+	kh.doi_tat(1, khoa_san="whip")
+	la("chữ có sẵn đã tắt", kh.cach_cua(kh.tu_dien_site(), "Whip"), ["Whip"])
+	man = kh.danh_sach("tat")
+	dung("màn: chip Đã tắt có chữ whip", any(x["khoa"] == "whip" for x in man["ds"]) and man["dem"]["tat"] >= 1)
+	for n in frappe.get_all(kh.DT, filters={"modified": [">=", nay]}, pluck="name"):
+		nen._DA_TAO.append((kh.DT, n))

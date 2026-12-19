@@ -149,7 +149,7 @@ NHOM_BAO_BI = ("Bao bì",)
 
 # Chữ viết tắt của Bếp trên sổ (cả tên viết, đã bỏ dấu) -> các cách gọi đầy đủ để tìm mã.
 # Chỉ áp khi CẢ tên viết đúng bằng chữ tắt: "Raspberry gel" vẫn là gel, "Gel" là gel mass.
-# Thêm chữ mới vào đây; chữ Bếp đã chọn mã thì máy tự nhớ (doc_so_cong_thuc.hoc_lua_chon).
+# Thêm chữ mới vào đây; chữ Bếp đã chọn mã thì máy tự nhớ (bảng Ký hiệu viết tắt, ky_hieu_bep).
 VIET_TAT = {
 	"whip": ("whipping cream", "kem whipping"),
 	"whipping": ("whipping cream", "kem whipping"),
@@ -878,8 +878,22 @@ def gui(name):
 		frappe.throw("Phiếu còn thiếu:<br>" + "<br>".join(loi[:8]))
 	doc.trang_thai = TT_CHO
 	_luu_doc(doc)
+	_ghi_ky_hieu(doc)
 	_bao_khai(doc)
 	return _cho_man(doc)
+
+
+def _ghi_ky_hieu(doc):
+	"""v916: mã Bếp đã chọn cho từng chữ viết trên sổ vào bảng Ký hiệu viết tắt (Máy nhớ).
+	Lỗi ghi nhớ không chặn gửi phiếu: lùi riêng phần ghi nhớ, ghi Error Log cho kỹ thuật."""
+	from vagabond import ky_hieu_bep
+	sp = "ky_hieu_" + frappe.generate_hash(length=6)
+	frappe.db.savepoint(sp)
+	try:
+		ky_hieu_bep.ghi_nho(doc)
+	except Exception:
+		frappe.db.rollback(save_point=sp)
+		frappe.log_error(title="Ghi nhớ ký hiệu viết tắt phiếu %s" % doc.name)
 
 
 def _url(duong):
@@ -938,16 +952,18 @@ def goi_y_ma(ten, bao_bi=None):
 	thứ tự), bỏ dấu, rồi xếp theo số chữ trùng. bao_bi=1 chỉ cho dòng thành phần
 	của bánh thành phẩm (hộp, đế)."""
 	_kiem_lap()
-	return ung_vien_ma(ten, bao_bi=str(bao_bi or "") in ("1", "true", "True"))
+	from vagabond import ky_hieu_bep as kh
+	return ung_vien_ma(ten, bao_bi=str(bao_bi or "") in ("1", "true", "True"), cach=kh.cach_cua(kh.tu_dien_site(), ten))
 
 
-def ung_vien_ma(ten, bao_bi=False):
+def ung_vien_ma(ten, bao_bi=False, cach=None):
 	"""Một nguồn tìm mã gần giống (nút gợi ý của phiếu và máy đọc sổ v880).
 
 	Chỉ mã trong nhóm nguyên liệu, bán thành phẩm và nhóm con (luật lõi 19/12/2026);
 	bao_bi=True thêm nhóm Bao bì cho dòng thành phần của bánh thành phẩm. Chữ tắt của
-	Bếp (Whip, Gel, White-C) tìm theo tên đầy đủ (mo_rong)."""
-	cach = [c for c in mo_rong(ten) if tach_chu(c)]
+	Bếp (Whip, Gel, White-C) tìm theo tên đầy đủ: cach lấy từ bảng Ký hiệu viết tắt
+	(ky_hieu_bep.cach_cua), không truyền thì chữ có sẵn (mo_rong)."""
+	cach = [c for c in (cach or mo_rong(ten)) if tach_chu(c)]
 	if not cach:
 		return []
 	# Ứng viên: khớp BẤT KỲ chữ nào (gần giống, không cần đủ chữ); mẫu like lấy

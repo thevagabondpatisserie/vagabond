@@ -91,8 +91,10 @@
     `de_xuat_cong_thuc.NHOM_NL_CONG_THUC`, `NHOM_BAO_BI`, màn dùng `dxNhomChon()`.
     Ca chốt: `thu_goi_y_nguyen_lieu_916` (khung và bench).
   - Chữ viết tắt của Bếp (Whip là whipping cream, Gel là gel mass tức gelatin 1 : 5 nước, White C, Mas)
-    đổi sang tên đầy đủ trước khi tìm (`VIET_TAT`), chỉ khi cả tên viết là chữ tắt.
-    Mã Bếp đã chọn cho một chữ viết thì máy nhớ từ các phiếu đã gửi.
+    đổi sang tên đầy đủ trước khi tìm, chỉ khi cả tên viết là chữ tắt. Một nguồn là
+    màn Ký hiệu viết tắt của Bếp (bảng `Vagabond Ky Hieu Bep` cộng chữ có sẵn
+    `VIET_TAT`, `vagabond/ky_hieu_bep.py`): Bếp thêm được; gửi phiếu thì máy ghi mã
+    Bếp đã chọn (Máy nhớ); dòng sai thì Tắt, không xoá.
   - Nguyên liệu không có hoá đơn hay phiếu nhập mua trong 180 ngày không lên chip
     gợi ý (`uu_tien_mua`, anh Việt 19/12: chocolate hay đứt hàng); bán thành phẩm luôn giữ.
   - Thêm màn mới có chọn nguyên liệu cho công thức thì dùng đúng nguồn trên.

@@ -17,12 +17,13 @@ import json
 import os
 import re
 
-from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
+from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la, nem
 
 gia_lap()
 
 from vagabond import de_xuat_cong_thuc as dx  # noqa: E402
 from vagabond import doc_so_cong_thuc as x  # noqa: E402
+from vagabond import ky_hieu_bep as kh  # noqa: E402
 
 GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BEP = os.path.join(GOC, "public", "js", "bep")
@@ -72,39 +73,80 @@ def _so_kem_gao_rang():
 	la("Whip không ra cây đánh trứng", (k["ma"], [u["ma"] for u in k["chon"]]), ("NVLT91001", []))
 
 
-@ca("v916: máy nhớ mã Bếp đã chọn: 2 phiếu cùng mã thì tự khớp, 1 phiếu hay lệch thì đứng đầu gợi ý")
-def _hoc():
+@ca("v916 Ký hiệu viết tắt: cặp chữ viết, mã trong phiếu; phiếu gửi lại không đếm trùng; đầu vào Thêm ký hiệu")
+def _ky_hieu_vao():
 	def phieu(viet, ma, o_con=True):
 		y = {"viet": viet, "ten": "x", "ma": ma, "sl": 10, "dvt": "Gram"}
 		if o_con:
-			return json.dumps({"sizes": [], "dong": [{"id": "s0", "ten": "Kem", "con": {"me": 0, "dong": [y]}}]})
+			return json.dumps({"sizes": [], "dong": [{"id": "s0", "ten": "Kem", "con": {"me": 0, "dong": [y, dict(y)]}}]})
 		return json.dumps({"sizes": [], "dong": [dict(y, id="s0")]})
-	hoc = x.hoc_lua_chon([phieu("Bông icing", "NVLT91007"), phieu("bông  icing", "NVLT91007", False), "hỏng{",
-		phieu("Nors", "NVLT91004"), phieu("Dài", "NVLT91008"), phieu("Dài", "NVLT91009")])
-	la("đếm theo chữ bỏ dấu, mỗi phiếu một lần", hoc["bong icing"], {"NVLT91007": 2})
-	la("phiếu hỏng bị bỏ qua, chữ lệch giữ cả hai", hoc["dai"], {"NVLT91008": 1, "NVLT91009": 1})
+	la("cặp trong công thức con, mỗi cặp một lần", kh.cap_trong_phieu(phieu("Bông icing", "NVLT91007")), [("bong icing", "Bông icing", "NVLT91007")])
+	la("cặp ở dòng thành phần", kh.cap_trong_phieu(phieu("Mas", "NVLT91004", False)), [("mas", "Mas", "NVLT91004")])
+	la("phiếu hỏng: không cặp nào", kh.cap_trong_phieu("hỏng{"), [])
 	cho = json.dumps({"dong": [{"id": "s0", "con": {"dong": [{"viet": "Gel", "ma": "NVLT91002", "can_chon": 1}]}}]})
-	la("dòng còn chờ chọn không học", x.hoc_lua_chon([cho]), {})
+	la("dòng còn chờ chọn không ghi nhớ", kh.cap_trong_phieu(cho), [])
+	la("phiếu mới thêm vào", kh.them_phieu('["DXCT-1"]', "DXCT-2"), ["DXCT-1", "DXCT-2"])
+	la("phiếu trả lại rồi gửi lần nữa không đếm trùng", kh.them_phieu('["DXCT-1"]', "DXCT-1"), ["DXCT-1"])
+	la("ô phiếu hỏng thì bắt đầu lại", kh.them_phieu("x", "DXCT-3"), ["DXCT-3"])
+	la("cùng cặp cùng tên bản ghi (hai người thêm cùng lúc không ra hai dòng)", kh.ten_ban_ghi("whip", "A"), kh.ten_ban_ghi("whip", "A"))
+	dung("khác mã khác tên", kh.ten_ban_ghi("whip", "A") != kh.ten_ban_ghi("whip", "B"))
+	la("White-C và white c cùng khoá", kh.khoa("White-C"), kh.khoa("white  C"))
+	nem("thiếu chữ viết", lambda: kh.kiem_them("  ", "A"), ValueError)
+	nem("vừa mã vừa tên đầy đủ", lambda: kh.kiem_them("Whip", "A", "whipping cream"), ValueError)
+	nem("không mã không tên", lambda: kh.kiem_them("Whip"), ValueError)
+	nem("chữ viết dài quá", lambda: kh.kiem_them("x" * 41, "A"), ValueError)
+	la("đầu vào sạch", kh.kiem_them(" Nors ", None, " mascarpone "), {"viet": "Nors", "khoa": "nors", "ma": "", "ten_day": "mascarpone"})
+
+
+@ca("v916 Ký hiệu viết tắt: bảng tra cho máy (Bếp thêm khớp luôn, máy nhớ đếm phiếu, tắt thì bỏ) và danh sách trên màn")
+def _ky_hieu_tra():
+	rows = [
+		{"name": "KH-1", "khoa": "bong icing", "viet": "Bông icing", "nguon": kh.NGUON_BEP, "ma": "NVLT91007", "ten_day": "", "so_phieu": 0, "tat": 0},
+		{"name": "KH-2", "khoa": "nors", "viet": "Nors", "nguon": kh.NGUON_BEP, "ma": "", "ten_day": "mascarpone", "so_phieu": 0, "tat": 0},
+		{"name": "KH-3", "khoa": "dai", "viet": "Dài", "nguon": kh.NGUON_MAY, "ma": "NVLT91008", "ten_day": "", "so_phieu": 1, "tat": 0},
+		{"name": "KH-4", "khoa": "whip", "viet": "Whip", "nguon": kh.NGUON_MAY, "ma": "CCDC91101", "ten_day": "", "so_phieu": 3, "tat": 1},
+		{"name": "KH-5", "khoa": "cc", "viet": "cc", "nguon": kh.NGUON_CO_SAN, "ma": "", "ten_day": "", "so_phieu": 0, "tat": 1},
+	]
+	td = kh.tu_dien(rows)
+	la("Bếp thêm mã: điểm đủ để khớp luôn", td["ma"]["bong icing"], {"NVLT91007": kh.HOC_CHAC})
+	la("máy nhớ 1 phiếu: điểm 1", td["ma"]["dai"], {"NVLT91008": 1})
+	dung("dòng máy nhớ đã tắt không tính", "whip" not in td["ma"])
+	la("Bếp thêm tên đầy đủ", kh.cach_cua(td, "NORS"), ["mascarpone"])
+	la("chữ có sẵn vẫn có", kh.cach_cua(td, "Whip")[0], "whipping cream")
+	la("chữ có sẵn đã tắt thì thôi đổi", kh.cach_cua(td, "CC"), ["CC"])
+	la("chữ lạ giữ nguyên", kh.cach_cua(td, "Gạo rang"), ["Gạo rang"])
+	ds = kh.gop_man(rows, {"NVLT91007": "Đường icing Gia Lập"})
+	la("dòng có tên mã", [x["ten_ma"] for x in ds if x["name"] == "KH-1"], ["Đường icing Gia Lập"])
+	dung("chữ có sẵn chưa có dòng vẫn hiện để tắt được", any(x["khoa"] == "whip" and x["nguon"] == kh.NGUON_CO_SAN for x in ds))
+	dung("chữ có sẵn đã có dòng tắt thì không hiện bản thứ hai", sum(1 for x in ds if x["khoa"] == "cc") == 1)
+	kq = kh.loc_man(ds, "", "")
+	la("Tất cả không gồm dòng tắt", kq["dem"]["tat_ca"], len(ds) - 2)
+	la("đếm Đã tắt", kq["dem"]["tat"], 2)
+	la("chip Bếp thêm", [x["name"] for x in kh.loc_man(ds, kh.NGUON_BEP, "")["ds"]], ["KH-1", "KH-2"])
+	la("tìm theo tên mã, không dấu", [x["name"] for x in kh.loc_man(ds, "", "duong icing")["ds"]], ["KH-1"])
+	la("chip Đã tắt", sorted(x["khoa"] for x in kh.loc_man(ds, "tat", "")["ds"]), ["cc", "whip"])
 
 	dg = {"ma": "NVLT91007", "ten": "Đường icing Gia Lập", "dvt": "Gram"}
-	k = x.khop_ma("Bông icing", [dict(dg, hoc=2)] + tim("Bông icing"))
-	la("2 phiếu cùng mã: tự khớp", k, {"ma": "NVLT91007", "chon": []})
+	k = x.khop_ma("Bông icing", [dict(dg, hoc=td["ma"]["bong icing"]["NVLT91007"])] + tim("Bông icing"))
+	la("Bếp thêm mã: tự khớp", k, {"ma": "NVLT91007", "chon": []})
 	k = x.khop_ma("Bông icing", [dict(dg, hoc=2)], chac=False)
 	la("AI đọc không rõ: không tự khớp, mã đã học đứng đầu", (k["ma"], [u["ma"] for u in k["chon"]]), ("", ["NVLT91007"]))
 	k = x.khop_ma("Gel", [dict(NL[4], hoc=1)] + tim("Gel"))
-	la("1 phiếu: chưa tự khớp, mã đã học đứng đầu", (k["ma"], [u["ma"] for u in k["chon"]][:2]), ("", ["BTPB91005", "BTPB91009"]))
+	la("máy nhớ 1 phiếu: chưa tự khớp, mã đã học đứng đầu", (k["ma"], [u["ma"] for u in k["chon"]][:2]), ("", ["BTPB91005", "BTPB91009"]))
 	k = x.khop_ma("Dài", [dict(NL[0], hoc=3), dict(NL[1], hoc=3)])
-	la("Bếp từng chọn hai mã khác nhau: để chọn", (k["ma"], len(k["chon"])), ("", 2))
+	la("chữ có hai mã: để chọn", (k["ma"], len(k["chon"])), ("", 2))
+	k = x.khop_ma("Nors", dx.xep_nhieu_cach(kh.cach_cua(td, "Nors"), NL), cach=kh.cach_cua(td, "Nors"))
+	la("Bếp thêm Nors = mascarpone: khớp mã mascarpone", k["ma"], "NVLT91004")
 
 
-@ca("v916: dựng phiếu từ sổ: mã đã học tự điền dòng vàng thành xanh")
+@ca("v916: dựng phiếu từ sổ: mã trong bảng ký hiệu tự điền dòng vàng thành xanh")
 def _dung_nhap():
 	kq = {"ten_banh": "", "cong_thuc": [{"ten": "Kem Gạo Rang", "me": 1052, "cot": [], "dong": [
 		{"viet": "Whip", "sl": 400.0, "dvt": "", "sl_cot": [], "chac": True},
 		{"viet": "Gel", "sl": 76.0, "dvt": "", "sl_cot": [], "chac": True},
 		{"viet": "Bông icing", "sl": 30.0, "dvt": "", "sl_cot": [], "chac": True}]}]}
 	dg = {"ma": "NVLT91007", "ten": "Đường icing Gia Lập", "dvt": "Gram", "hoc": 2}
-	d = x.dung_nhap(kq, lambda viet: ([dg] if viet == "Bông icing" else []) + tim(viet))
+	d = x.dung_nhap(kq, lambda viet: ([dg] if viet == "Bông icing" else []) + tim(viet), None, lambda v: kh.cach_cua(kh.tu_dien([]), v))
 	con = d["dong"][0]["con"]["dong"]
 	la("mã từng dòng", [y.get("ma") for y in con], ["NVLT91001", "BTPB91009", "NVLT91007"])
 	la("không dòng nào chờ chọn", [y.get("can_chon") for y in con], [None, None, None])

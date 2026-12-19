@@ -72,7 +72,7 @@ def _chup_so():
 			dung("đang đọc thì không lưu đè được", True)
 
 		with um.patch.object(ds, "_goi_ai", lambda anh: tra_loi), um.patch.object(ds, "_luot_thang", lambda: True), \
-				um.patch.object(ds, "_ung_vien", lambda viet: dx.xep_goi_y(viet, uv)):
+				um.patch.object(ds, "_ung_vien", lambda viet, cach=None: dx.xep_goi_y(viet, uv)):
 			ds.chay(name)
 		r = dx.chi_tiet(name)
 		la("đọc xong", (r["ai_trang_thai"], r["ten_banh"]), (ds.AI_XONG, "Bánh thử " + tag))
@@ -106,7 +106,7 @@ def _chup_so():
 			nen._DA_TAO.append(("File", f))
 		la("phiếu chụp từ phiếu trống có sẵn tên, size", (r2["ten_banh"], r2["du_lieu"]["sizes"]), ("Bánh Bếp gõ " + tag, ["20"]))
 		with um.patch.object(ds, "_goi_ai", lambda anh: tra_loi), um.patch.object(ds, "_luot_thang", lambda: True), \
-				um.patch.object(ds, "_ung_vien", lambda viet: dx.xep_goi_y(viet, uv)):
+				um.patch.object(ds, "_ung_vien", lambda viet, cach=None: dx.xep_goi_y(viet, uv)):
 			ds.chay(r2["name"])
 		r2 = dx.chi_tiet(r2["name"])
 		la("đọc xong vẫn giữ tên Bếp gõ và size", (r2["ai_trang_thai"], r2["ten_banh"], r2["du_lieu"]["sizes"], len(r2["du_lieu"]["dong"])),

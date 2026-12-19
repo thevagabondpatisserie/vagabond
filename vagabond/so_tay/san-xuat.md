@@ -470,16 +470,34 @@ Bếp vẫn viết công thức vào sổ như cũ. Chụp trang sổ, máy đ�
 - Ảnh sổ đi kèm phiếu, Kế toán xem được để đối chiếu.
 
 ## Máy gợi ý nguyên liệu cho dòng sổ
-Từ khoá: gợi ý nguyên liệu, chữ viết tắt, Whip, Gel, gel mass, White C, công cụ dụng cụ, đứt hàng, máy nhớ
+Từ khoá: gợi ý nguyên liệu, công cụ dụng cụ, đứt hàng, chọn đúng nguyên liệu, chip vàng
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Bếp, Lab, Kế toán | Sản xuất, ô [[Đề xuất công thức]] | Chip gợi ý trong ô vàng, [[🔍 Tìm mã khác]] |
 
 - Máy chỉ gợi ý nguyên liệu và bán thành phẩm, không bao giờ công cụ dụng cụ (cây đánh trứng, túi đá gel). Bao bì (hộp, đế) chỉ chọn được ở thành phần của bánh thành phẩm, không có trong công thức con (nhân, kem, cốt).
-- Chữ tắt máy hiểu: Whip là whipping cream, Gel là gel mass (gelatin 1 : 5 nước), White C là white chocolate, Dark-C là dark chocolate, Mas là mascarpone.
-- Chữ tắt khác: chọn đúng mã một lần, máy nhớ và đưa mã đó lên đầu lần sau. Cùng một mã ở 2 phiếu đã gửi thì lần sau máy tự điền.
 - Nguyên liệu không có hoá đơn hay phiếu nhập mua trong 180 ngày (hãng cũ đứt hàng) không lên chip gợi ý; vẫn tìm được ở [[🔍 Tìm mã khác]]. Bán thành phẩm luôn được gợi ý.
+- Chữ viết tắt (Whip, Gel) máy hiểu theo danh sách Ký hiệu viết tắt của Bếp, xem mục dưới.
+
+## Ký hiệu viết tắt của Bếp
+Từ khoá: ký hiệu viết tắt, chữ tắt, Whip, Gel, gel mass, White C, Mas, máy nhớ, thêm ký hiệu, tắt ký hiệu
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp, Lab, Kế toán | Sản xuất, ô [[Đề xuất công thức]], nút [[Ký hiệu viết tắt của Bếp]] | Nút tròn dấu cộng, bấm một dòng để Tắt |
+
+Danh sách chữ Bếp viết tắt trên sổ và nguyên liệu nó chỉ. Máy đọc sổ dùng danh sách này.
+
+**Có sẵn**: Whip là whipping cream, Gel là gel mass (gelatin 1 : 5 nước), White C là white chocolate, Dark-C, Milk-C, Mas là mascarpone.
+
+**Các bước thêm**
+1. Bấm nút tròn dấu cộng, gõ chữ Bếp viết (ví dụ Nors).
+2. Chọn [[Chọn mã nguyên liệu]] (máy điền luôn mã đó) hoặc [[Gõ tên đầy đủ để máy tìm]].
+
+**Máy tự nhớ**: Bếp chọn mã cho một dòng sổ rồi gửi phiếu thì máy ghi vào đây (chip Máy nhớ). Cùng một mã ở 2 phiếu thì lần sau máy tự điền; dòng ghi Gợi ý đầu là mới 1 phiếu.
+
+**Ghi sai**: bấm dòng đó, chọn [[Tắt ký hiệu này]]. Không xoá, bật lại được ở chip Đã tắt.
 
 ## Đề xuất công thức bánh mới
 Từ khoá: phiếu đề xuất công thức, bánh mới, recipe mới, gửi kế toán, gửi Khải, nhiều size, giá vốn dự kiến, mã gần giống
