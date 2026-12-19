@@ -29,6 +29,7 @@ class _Redis:
 
 	def __init__(self, mat=False):
 		self.kho, self.mat, self.khoa_giu = {}, mat, set()
+		self.han, self.han_khoa = {}, {}
 
 	def make_key(self, k):
 		return ("db|" + k).encode()
@@ -41,6 +42,7 @@ class _Redis:
 	def set_value(self, k, v, expires_in_sec=None):
 		if not self.mat:
 			self.kho[k] = v
+			self.han[k] = expires_in_sec
 
 	def set(self, ten, v, nx=False, ex=None):
 		if self.mat:
@@ -48,6 +50,7 @@ class _Redis:
 		if nx and ten in self.khoa_giu:
 			return None
 		self.khoa_giu.add(ten)
+		self.han_khoa[ten] = ex
 		return True
 
 	def delete(self, ten):
@@ -152,7 +155,8 @@ def _dau_ngay():
 	r2.khoa_giu.add(r2.make_key(k + ":dang_tinh"))
 	d2, tinh2 = _dem()
 	la("không ai ghi: hết giờ chờ thì tự tính", _goi(bd, r2, m2, tinh2), {"lan": 1})
-	dung("chờ không quá trần", abs(m2.ngu_tong - bd.CHO_LANH) < 1e-6)
+	# v913: hàm có việc nền (co_the_ban_hom_nay) chờ CHO_LANH_NEN; hàm khác vẫn CHO_LANH (ca v913).
+	dung("chờ không quá trần", abs(m2.ngu_tong - bd.CHO_LANH_NEN) < 1e-6)
 
 
 @ca("v693 bộ đệm: Redis mất kết nối hay hàm cache lỗi thì vẫn tính và trả số")
