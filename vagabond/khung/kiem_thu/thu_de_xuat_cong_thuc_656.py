@@ -182,6 +182,12 @@ def _ma_cap_btpb():
 	la("tên bánh lấy từ mã thành phẩm", x.ten_banh_tu_thanh_pham("Bánh Ổ MONSOON, size 12cm"), "Monsoon")
 	la("tên thành phẩm thường giữ nguyên chữ", x.ten_banh_tu_thanh_pham("Bánh Candle, size 16cm"), "Candle")
 	la("tên không có chữ Bánh", x.ten_banh_tu_thanh_pham("Griotte"), "Griotte")
+	la("cài đặt như Khải: Bếp Pastry, kho nguyên liệu Pastry làm kho mặc định, đơn vị PCS",
+		x.cai_dat_cap("pastry", "Pastry - Nguyên liệu - TV", "PCS"),
+		{"dvt": "PCS", "custom_bep_phu_trach": "Bếp Pastry", "custom_kho_nguyen_lieu_sx": "Pastry - Nguyên liệu - TV",
+			"kho_mac_dinh": "Pastry - Nguyên liệu - TV"})
+	la("chưa biết bếp: không gán bếp, không gán kho", x.cai_dat_cap(None, "Pastry - Nguyên liệu - TV", None), {})
+	la("biết bếp mà kho chưa có thật: có bếp, không kho", x.cai_dat_cap("baker", None, None), {"custom_bep_phu_trach": "Bếp Baker"})
 
 
 @ca("v656 màn chạy thật trong node: bếp lập phiếu (mã gần giống, gợi ý size, thiếu giá), Khải lên mã, đề xuất điều chỉnh")

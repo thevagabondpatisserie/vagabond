@@ -1007,26 +1007,59 @@ def _ten_banh_thanh_pham(ma_tp):
 	return ten_banh_tu_thanh_pham(t.strip() or frappe.db.get_value("Item", ma_tp, "item_name"))
 
 
-def _cai_dat_cap(ma_tp):
-	"""Cài đặt sản xuất cho mã cấp mới, như Khải cài tay (19/12/2026): bếp phụ
-	trách theo mã thành phẩm; đơn vị, kho lấy nguyên liệu và kho mặc định chép
-	từ mã BTP tồn kho Khải tạo gần nhất của cùng bếp. Không đoán tên kho."""
-	meta = frappe.get_meta("Item")
-	if not (meta.has_field("custom_bep_phu_trach") and meta.has_field("custom_kho_nguyen_lieu_sx")):
-		return {}
-	bep = frappe.db.get_value("Item", ma_tp, "custom_bep_phu_trach") if ma_tp else None
+def cai_dat_cap(bep, kho_nguyen_lieu, dvt_mau):
+	"""Cài đặt sản xuất cho mã cấp mới, như Khải cài tay (19/12/2026): Bếp
+	Pastry, kho mặc định và kho lấy nguyên liệu là "Pastry - Nguyên liệu".
+	bep: mã bếp ("pastry") đã phân giải theo món rồi theo nhóm hàng; kho chỉ
+	nhận khi kho đó có thật. THUẦN."""
+	cd = {}
+	if dvt_mau:
+		cd["dvt"] = dvt_mau
 	if not bep:
-		return {}
-	mau = frappe.get_all("Item", filters={"item_group": NHOM_THANH_PHAN, "disabled": 0, "is_stock_item": 1,
-		"custom_bep_phu_trach": bep, "custom_kho_nguyen_lieu_sx": ["is", "set"]},
-		fields=["name", "stock_uom", "custom_kho_nguyen_lieu_sx"], order_by="creation desc", limit_page_length=1)
-	cd = {"custom_bep_phu_trach": bep}
-	if mau:
-		cd["custom_kho_nguyen_lieu_sx"] = mau[0].custom_kho_nguyen_lieu_sx
-		cd["dvt"] = mau[0].stock_uom
-		cd["kho_mac_dinh"] = frappe.db.get_value("Item Default", {"parent": mau[0].name, "parenttype": "Item"},
-			"default_warehouse") or mau[0].custom_kho_nguyen_lieu_sx
+		return cd
+	from vagabond.kho_san_xuat import BEP
+	b = BEP.get(str(bep).lower())
+	if b:
+		cd["custom_bep_phu_trach"] = "Bếp " + b["ten"]
+	if kho_nguyen_lieu:
+		cd["custom_kho_nguyen_lieu_sx"] = kho_nguyen_lieu
+		cd["kho_mac_dinh"] = kho_nguyen_lieu
 	return cd
+
+
+def _bep_cua_thanh_pham(ma_tp):
+	"""Bếp của mã thành phẩm theo đúng luật kho_san_xuat._bep_cua_mon (ô trên
+	món, chưa khai thì leo nhóm hàng), Codex #878. Site chưa có ô bếp trên món
+	thì chỉ leo nhóm hàng."""
+	from vagabond import kho_san_xuat as ksx
+	if not ma_tp:
+		return None
+	if frappe.get_meta("Item").has_field("custom_bep_phu_trach"):
+		return ksx._bep_cua_mon(ma_tp)
+	nhom = frappe.db.get_value("Item", ma_tp, "item_group")
+	bep_cua, cha_cua = ksx._cay_nhom_hang()
+	return ksx.bep_theo_nhom(nhom, bep_cua, cha_cua) if nhom else None
+
+
+def _cai_dat_cap(ma_tp):
+	"""Cài đặt cho mã cấp mới (cai_dat_cap): kho nguyên liệu của bếp đặt tên theo
+	ten_kho_cua, hậu tố công ty; đơn vị chép từ mã cấp tồn kho gần nhất."""
+	from vagabond import kho_san_xuat as ksx
+	bep = _bep_cua_thanh_pham(ma_tp)
+	kho = None
+	if bep:
+		cty = frappe.db.get_single_value("Global Defaults", "default_company")
+		abbr = frappe.get_cached_value("Company", cty, "abbr") if cty else None
+		kho = ksx.ten_kho_cua(bep, ksx.NGUYEN_LIEU, " - " + abbr if abbr else " - TV")
+		if kho and not frappe.db.exists("Warehouse", {"name": kho, "is_group": 0, "disabled": 0}):
+			kho = None
+	dvt = None
+	if frappe.get_meta("Item").has_field("custom_chang_btp"):
+		mau = frappe.get_all("Item", filters={"item_group": NHOM_THANH_PHAN, "disabled": 0, "is_stock_item": 1,
+			"custom_chang_btp": ["in", [CHANG_MA[CAP1], CHANG_MA[CAP2]]]},
+			fields=["stock_uom"], order_by="creation desc", limit_page_length=1)
+		dvt = mau[0].stock_uom if mau else None
+	return cai_dat_cap(bep, kho, dvt)
 
 
 def _ma_cap(cap, ten_banh, size, ma_tp, ung_vien):

@@ -174,6 +174,33 @@ def _ma_cap_co_kho():
 	dung("tên theo nếp Khải: BTP CAP2 ... Size 16", it.item_name.startswith("BTP CAP2 ") and it.item_name.endswith(" Size 16"))
 
 
+@ca("Codex #878: thành phẩm chỉ khai bếp qua nhóm hàng, mã cấp mới vẫn lấy kho nguyên liệu của bếp đó")
+def _bep_qua_nhom():
+	from vagabond import kho_san_xuat as ksx
+	w = _the_gioi()
+	cty = nen.cong_ty()
+	abbr = frappe.get_cached_value("Company", cty, "abbr")
+	kho = ksx.ten_kho_cua("pastry", ksx.NGUYEN_LIEU, " - " + abbr)
+	if not frappe.db.exists("Warehouse", kho):
+		g = frappe.get_doc({"doctype": "Warehouse", "warehouse_name": kho[:-len(" - " + abbr)], "company": cty,
+			"parent_warehouse": frappe.db.get_value("Warehouse", {"company": cty, "is_group": 1}, "name", order_by="lft asc")})
+		g.insert(ignore_permissions=True)
+		nen._DA_TAO.append(("Warehouse", g.name))
+	la("kho thử đúng tên luật kho bếp", frappe.db.exists("Warehouse", kho), kho)
+	nhom_tp = frappe.db.get_value("Item", w["tp"]["16"], "item_group")
+	if frappe.get_meta("Item").has_field("custom_bep_phu_trach"):
+		frappe.db.set_value("Item", w["tp"]["16"], "custom_bep_phu_trach", None, update_modified=False)
+	with um.patch.object(dx, "_bao_khai", lambda doc: None), \
+			um.patch.object(ksx, "_cay_nhom_hang", lambda: ({nhom_tp: "Bếp Pastry"}, {})):
+		r = dx.luu(None, "Bánh thử " + w["tag"], json.dumps(w["du_lieu"]), dx.LOAI_MOI)
+		r = dx.gui(r["name"])
+		r = dx.tao_nhap(r["name"], json.dumps(w["tp"]))
+	it = frappe.get_doc("Item", r["ket_qua"]["cap"]["16"][dx.CAP2])
+	la("kho mặc định là kho nguyên liệu của bếp suy từ nhóm hàng", [d.default_warehouse for d in it.item_defaults], [kho])
+	if it.meta.has_field("custom_kho_nguyen_lieu_sx"):
+		la("kho lấy nguyên liệu khi sản xuất", it.custom_kho_nguyen_lieu_sx, kho)
+
+
 @ca("19/12 hai mã cấp 2 cùng tên thì dừng, không tự chọn, không tạo mã")
 def _hai_ma_trung_dung():
 	w = _the_gioi()
