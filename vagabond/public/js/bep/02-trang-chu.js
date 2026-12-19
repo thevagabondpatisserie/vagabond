@@ -177,7 +177,7 @@ async function tcDungHtml(can) {
       card('📝', 'Đề xuất công thức', 'Chụp trang sổ công thức, máy đọc thành phiếu, gửi Kế toán duyệt', 0, 'DXCT') + '</div>';
   }
   html += '<div class="sec">Bán hàng</div><div class="card">' +
-    card('\uD83C\uDF82', 'Kiểm bánh hôm nay', 'Tồn - bếp làm - đã đặt - bán được, đồng bộ Pancake', 0, 'KBD') +
+    card('\uD83C\uDF82', 'Kiểm bánh hôm nay', 'Tồn - bếp làm - đã đặt - bán được, đồng bộ Pancake; thẻ Bánh mùa cho bánh trung thu, Tết', 0, 'KBD') +
     /* Kiem banh theo MUA dat ngay duoi kiem banh theo ngay (anh Viet
        17/08/2026). Hai bang tra loi hai cau hoi khac han: bang ngay hoi
        "hom nay con bao nhieu", bang mua hoi "ca mua con bao nhieu". */
@@ -258,9 +258,9 @@ async function tcDungHtml(can) {
       /* v638: mã QR dán bàn để khách tự gọi món (66-goi-mon-tai-ban.js). */
       (coQuyenGmbQr() ? card('🔳', 'In QR tại bàn', 'Mỗi bàn một mã QR, khách quét để gọi món; in khổ A6', 0, 'GMBQR') : '') +
       /* v640: menu theo điểm bán cho trang bàn và màn Tính tiền (68-bien-tap-menu.js). */
-      (coQuyenGmbQr() ? card('📋', 'Biên tập menu', 'Thứ tự nhóm và món, đá đường, topping cho món nước, ẩn hiện trên web', 0, 'BTM') : '') +
+      (coQuyenGmbQr() ? card('📋', 'Biên tập menu', 'Thứ tự nhóm và món, đá đường, topping, ẩn hiện trên web; thẻ QR tại bàn in mã cho khách gọi món', 0, 'BTM') : '') +
       /* v662: đơn khách đặt qua tab Tại quầy trên trang chủ, quầy giao (69-don-giao-quay.js). */
-      card('🛵', 'Đơn giao của quầy', 'Khách đặt giao hoặc tự lấy trên web, đã trả trước: xác nhận, gọi xe GreenSM', 0, 'DGQ') +
+      card('🛵', 'Đơn giao của quầy', 'Đơn web đã trả trước: xác nhận, gọi xe GreenSM; thẻ Thu tại quầy cho đơn bánh web trả tiền mặt, quẹt thẻ', 0, 'DGQ') +
       /* v801: khách đặt bánh web mà trả tại quầy: quầy thu hộ cho Sales (76-don-giao-quay.js). */
       card('🧾', 'Thu tiền đơn web', 'Khách đặt bánh trên web, trả tiền mặt hoặc quẹt thẻ tại quầy: tiền vào két quầy, đơn vẫn của Sales', 0, 'TDW') +
       card('🎫', 'Chương trình khuyến mãi - combo', 'Bảy cách thức khuyến mãi, combo rã món, mã voucher, báo cáo tiền đã giảm', 0, 'KM') +
@@ -276,12 +276,12 @@ async function tcDungHtml(can) {
       /* v611: đặt bàn khách gửi từ web, xác nhận hoặc huỷ kèm email khách và tin Zalo (57-dat-ban.js). */
       (coQuyenDatBan() ? card('🪑', 'Thông tin đặt bàn', 'Khách đặt bàn trên web: xác nhận, huỷ kèm lý do, ghi khách đã đến', dbn, 'DATBAN') : '') +
       /* v630: bánh thiết kế riêng khách đặt và cọc trên web (63-don-dat-truoc.js). */
-      (coQuyenDdt() ? card('🎂', 'Đơn đặt trước', 'Bánh thiết kế riêng: theo dõi cọc, thu phần còn lại, giao bánh và xuất hoá đơn', 0, 'DDT') : '') +
+      (coQuyenDdt() ? card('🎂', 'Đơn bánh thiết kế riêng', 'Khách đặt và cọc trên web: theo dõi cọc, thu phần còn lại, giao bánh và xuất hoá đơn', 0, 'DDT') : '') +
       /* v658: vé sự kiện khách đăng ký trên web (74-khach-su-kien.js). */
       (coQuyenSk() ? card('🎟️', 'Khách sự kiện', 'Danh sách khách từng sự kiện, tìm mã vé, đánh dấu đã vào cửa', 0, 'KSK') : '') +
       /* v630: bánh sỉ trên web (64-banh-si.js): đơn theo ngày giao, duyệt quán đăng ký và giá riêng từng khách. */
       (coQuyenBsiXem() ? card('🏢', 'Đơn sỉ web', 'Quán, khách sạn đặt sỉ trên web: xem theo ngày giao, giao hàng và xuất hoá đơn', 0, 'BSI') : '') +
-      (coQuyenBsiSales() ? card('🤝', 'Khách sỉ web', 'Duyệt quán đăng ký, bật trả cuối kỳ 15 ngày, gán bảng giá, gửi giá hợp đồng', 0, 'BSIKH') : '') +
+      (coQuyenBsiSales() ? card('🤝', 'Khách sỉ web', 'Duyệt quán đăng ký, bật trả cuối kỳ 15 ngày, gán bảng giá, gửi giá hợp đồng; thẻ Bảng giá sửa giá từng món', 0, 'BSIKH') : '') +
       /* v890: bảng giá sỉ có tên (Sỉ chung, Sỉ thường, Sỉ lớn), giám đốc sửa, Sales và Kế toán xem. */
       (coQuyenGiaSiXem() ? card('📋', 'Bảng giá sỉ', 'Bảng giá cho quán mới và bảng của từng nhóm quán, giá từng món, tải và nạp Excel', 0, 'BGSI') : '') +
       /* Don treo phai co mot cua rieng, khong nap trong man Doanh thu Sales:
@@ -785,18 +785,21 @@ var VGB_NHOM = [
     ]
   },
   { k: 'KK', ten: 'Kiểm kê', icon: '🧮', keys: ['KK', 'STOCK', 'TONCHANG', 'BMH', 'TBI'] },
+  /* v914 (anh Việt 19/12/2026, ảnh hai ô trùng tên "đặt trước"): 8 nhóm
+     chia lẫn (nhóm "Khách hàng" chứa cả đặt bàn, công nợ sỉ, sổ hàng tặng)
+     xếp lại thành 5 nhóm theo NGƯỜI làm. Bỏ ô Đề xuất món mới khỏi Bán
+     hàng: ô đó vẫn ở Sản xuất (ai cũng thấy) và Khách hàng & Marketing.
+     v914: KBM, TDW, BGSI, GMBQR thành thẻ thứ hai trong màn của KBD, DGQ,
+     BSIKH, BTM (VGB_CAP), phân hệ còn 22 ô. */
   {
     k: 'BH', ten: 'Bán hàng', icon: '🎂',
-    keys: ['KBD', 'KBM', 'POS', 'HDG', 'OTP', 'KM', 'CN', 'SOTANG', 'SODU', 'DATBAN', 'DDT', 'KSK', 'BSI', 'BSIKH', 'BGSI', 'DTREO', 'DSCK', 'PHHUY', 'BNTM', 'GMBQR', 'BTM', 'DGQ', 'TDW', 'TQV', 'DXMON', 'HTK', 'QLDT'],
+    keys: ['HTK', 'QLDT', 'DDT', 'TQV', 'POS', 'KBD', 'DGQ', 'DATBAN', 'KSK', 'BNTM', 'OTP', 'BSI', 'BSIKH', 'CN', 'HDG', 'DTREO', 'DSCK', 'PHHUY', 'SODU', 'SOTANG', 'BTM', 'KM'],
     nhom: [
-      { t: 'Tin nhắn khách', p: 'Facebook, Instagram, Zalo, WhatsApp', keys: ['HTK', 'QLDT'] },
-      { t: 'Bán và thu tiền', p: 'việc của quầy', keys: ['POS', 'DGQ', 'TDW', 'DTREO', 'DSCK', 'BNTM'] },
-      { t: 'Menu', p: 'món, nhóm, tuỳ chọn trên web và quầy', keys: ['BTM', 'DXMON'] },
-      { t: 'Bánh và tồn', p: 'đầu ngày', keys: ['KBD', 'KBM'] },
-      { t: 'Khách hàng', p: 'đặt bàn, đặt trước, sự kiện và công nợ', keys: ['DATBAN', 'DDT', 'KSK', 'CN', 'SOTANG', 'SODU', 'TQV'] },
-      { t: 'Bánh sỉ', p: 'quán, khách sạn đặt trên web', keys: ['BSI', 'BSIKH', 'BGSI'] },
-      { t: 'Chương trình và hợp đồng', p: '', keys: ['KM', 'HDG'] },
-      { t: 'Quản lý', p: 'ít dùng', keys: ['OTP', 'PHHUY', 'GMBQR'] }
+      { t: 'Đơn khách', p: 'Sales nhận và theo dõi đơn', keys: ['HTK', 'QLDT', 'DDT', 'TQV'] },
+      { t: 'Tại quầy', p: 'việc hằng ngày của quầy', keys: ['POS', 'KBD', 'DGQ', 'DATBAN', 'KSK', 'BNTM', 'OTP'] },
+      { t: 'Bánh sỉ', p: 'quán, khách sạn, khách trả sau', keys: ['BSI', 'BSIKH', 'CN', 'HDG'] },
+      { t: 'Tiền cần xử lý', p: 'tra soát, hoàn tiền, số dư', keys: ['DTREO', 'DSCK', 'PHHUY', 'SODU', 'SOTANG'] },
+      { t: 'Menu và khuyến mãi', p: 'web và quầy', keys: ['BTM', 'KM'] }
     ]
   },
   /* v614 phân hệ Khách hàng (CRM). Đứng ngay sau Bán hàng, anh Việt duyệt
@@ -1059,6 +1062,15 @@ function vgbDanhBaNghiepVu() {
       da[k] = 1;
       ra.push({ k: k, ten: o.ten, mo: o.mo || '', phanHe: nh.ten });
     }
+  }
+  /* v914: ô đã gộp thành thẻ của ô bạn (VGB_CAP) không còn trong bảng nhóm
+     nhưng vẫn tìm được, ghim được, ghi cùng phân hệ với ô bạn. */
+  for (var c = 0; c < VGB_CAP.length; c++) {
+    var ck = VGB_CAP[c][2], co = VGB_HUB[ck];
+    if (da[ck] || !co || !co.ten) continue;
+    var ban = ra.filter(function (x) { return x.k === VGB_CAP[c][0]; })[0];
+    da[ck] = 1;
+    ra.push({ k: ck, ten: co.ten, mo: co.mo || '', phanHe: ban ? ban.phanHe : 'B\u00e1n h\u00e0ng' });
   }
   return ra;
 }
@@ -1422,8 +1434,9 @@ function vgbGomNhom() {
      nghẽn ở khâu nhận hàng"). Không khoá theo vai: ai có khai Kho phụ trách
      thì thấy hàng về kho mình, ai chưa khai thì màn tự nói phải làm gì. */
   /* v732 (anh Việt 07/12/2026): mọi tài khoản gửi đề xuất món mới, không khoá
-     theo vai. Ô nằm ở Bán hàng mục Menu, Sản xuất mục Công thức, Khách hàng &
-     Marketing mục Web đặt bánh: người ra món ở bộ phận nào cũng thấy. */
+     theo vai. Ô nằm ở Sản xuất mục Công thức, Khách hàng & Marketing mục Web
+     đặt bánh: người ra món ở bộ phận nào cũng thấy. v914 bỏ khỏi Bán hàng
+     vì Sản xuất ai cũng vào được. */
   VGB_HUB.DXMON = {
     cnt: 0,
     html: vgbODong('DXMON', '🆕', 'Đề xuất món mới', 'Gửi Kế toán tên món, nhóm, giá, ảnh; Kế toán duyệt là hệ thống cấp mã')
@@ -1456,15 +1469,7 @@ function vgbGomNhom() {
   /* v890 Vagabond Atelier (#825): app cá nhân đã biết cũng vào VGB_HUB để ô ghim "AT:..." vẽ được. */
   if (typeof vgbAtlHub === 'function') vgbAtlHub();
 
-  var daXep = {};
-  for (var a = 0; a < VGB_NHOM.length; a++) {
-    for (var c = 0; c < VGB_NHOM[a].keys.length; c++) daXep[VGB_NHOM[a].keys[c]] = 1;
-  }
-  var khac = VGB_NHOM[VGB_NHOM.length - 1];
-  for (var kk in VGB_HUB) {
-    if (VGB_HUB[kk] && VGB_HUB[kk].rieng) continue;
-    if (!daXep[kk] && khac.keys.indexOf(kk) < 0) khac.keys.push(kk);
-  }
+  vgbGomKhac(VGB_HUB, VGB_NHOM);
 
   /* O "Viec can lam" PHAI deo con so, y het moi o khac.
 
@@ -2543,6 +2548,73 @@ window.vgbLayDich = vgbLayDich;
    trong app, phan lon la man chi tiet khong co khoa rieng. Them mot doi so
    la sua hang tram cho goi, va cho nao quen sua thi lang le mat dia chi. */
 var VGB_KHOA_MO = '';
+
+/* v914 (anh Việt chọn 19/12/2026, gộp 4 cặp ô Bán hàng): hai màn làm cùng một
+   việc cho cùng người thôi là hai ô trên phân hệ, mà là MỘT ô có thanh hai thẻ ở
+   đầu màn. Màn và quyền giữ nguyên: thẻ kia chỉ hiện khi người này có ô đó trong
+   VGB_HUB (máy chủ vẫn chặn thật). Ô thứ hai vẫn tìm được và ghim được
+   (vgbDanhBaNghiepVu thêm vào sau bảng nhóm). Kiểm bánh hôm nay là trang riêng
+   /kiem-banh nên thẻ của nó đi bằng địa chỉ. */
+var VGB_CAP = [
+  ['KBD', 'Hôm nay', 'KBM', 'Bánh mùa'],
+  ['DGQ', 'Đơn đã trả', 'TDW', 'Thu tại quầy'],
+  ['BSIKH', 'Khách sỉ', 'BGSI', 'Bảng giá'],
+  ['BTM', 'Menu', 'GMBQR', 'QR tại bàn']
+];
+function vgbCapCua(k) {
+  for (var i = 0; i < VGB_CAP.length; i++) if (VGB_CAP[i][0] === k || VGB_CAP[i][2] === k) return VGB_CAP[i];
+  return null;
+}
+/* Thanh hai thẻ đặt đầu thân màn. Rỗng khi khoá không có cặp hoặc người này
+   không vào được màn kia (một thẻ thì không cần thanh). */
+function vgbCapMan(k) {
+  var p = vgbCapCua(k);
+  if (!p) return '';
+  var kia = p[0] === k ? p[2] : p[0];
+  if (!VGB_HUB[kia]) return '';
+  var nut = function (kk, chu) {
+    var on = kk === k;
+    return '<button type="button" ' + (on ? 'aria-current="page" data-vgbcapon="1"' : 'data-vgbcap="' + kk + '"') +
+      ' style="flex:1;min-height:44px;border:0;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;background:' +
+      (on ? '#E4F9FD' : 'transparent') + ';color:' + (on ? '#075E70' : '#4a5061') + '">' + h(chu) + '</button>';
+  };
+  return '<div class="vgbcap" style="display:flex;gap:6px;background:#fff;padding:6px;border-radius:14px;margin-bottom:12px">' +
+    nut(p[0], p[1]) + nut(p[2], p[3]) + '</div>';
+}
+/* Ô chưa xếp vào phân hệ nào thì rơi xuống phân hệ cuối (Cài đặt) chứ không
+   biến mất. Codex #876 vòng 2: ô thứ hai của cặp VGB_CAP đã có chỗ là thẻ
+   trong màn ô bạn, không được rơi xuống Cài đặt thành ô riêng. */
+function vgbGomKhac(hub, nhom) {
+  var daXep = {};
+  for (var a = 0; a < nhom.length; a++) {
+    for (var c = 0; c < nhom[a].keys.length; c++) daXep[nhom[a].keys[c]] = 1;
+  }
+  for (var p = 0; p < VGB_CAP.length; p++) daXep[VGB_CAP[p][2]] = 1;
+  var khac = nhom[nhom.length - 1];
+  for (var kk in hub) {
+    if (hub[kk] && hub[kk].rieng) continue;
+    if (!daXep[kk] && khac.keys.indexOf(kk) < 0) khac.keys.push(kk);
+  }
+}
+function vgbCapDoi(k) {
+  if (k === 'KBD') { location.href = '/kiem-banh'; return; }
+  var lam = function () { VGB_THAY_NAC = true; vgbGo(k); };
+  var cau = vgbCauRoi(S.stack.length - 2);
+  if (cau) {
+    confirmSheet('Chưa lưu', cau, 'Rời đi, bỏ thay đổi', true).then(function (ok) { if (ok) { vgbBoChuaLuu(); lam(); } });
+    return;
+  }
+  lam();
+}
+/* Bắt ở pha capture: các màn tự gắn bộ bấm lên thân màn (dqBam, tdwBam...) không
+   thấy cú bấm vào thẻ. */
+document.addEventListener('click', function (e) {
+  var t = e.target && e.target.closest ? e.target.closest('[data-vgbcap]') : null;
+  if (!t) return;
+  e.preventDefault();
+  e.stopPropagation();
+  vgbCapDoi(t.getAttribute('data-vgbcap'));
+}, true);
 function vgbSlugSapMo() {
   var k = VGB_KHOA_MO;
   VGB_KHOA_MO = '';

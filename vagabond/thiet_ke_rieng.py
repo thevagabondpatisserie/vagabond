@@ -430,7 +430,7 @@ def _khai_doi_soat():
 	from vagabond import doi_soat_sepay as dss
 
 	def _chan():
-		frappe.throw("Tiền của đơn thiết kế riêng và đơn bánh sỉ trả trước khớp ở màn Đơn đặt trước, "
+		frappe.throw("Tiền của đơn thiết kế riêng và đơn bánh sỉ trả trước khớp ở màn Đơn bánh thiết kế riêng, "
 			"Đơn sỉ web, không khớp ở đây.")
 
 	# v630 Bánh sỉ: phiếu thu đơn sỉ trả trước dùng CHUNG ô `vgb_gd_tkr` và luồng
@@ -458,7 +458,7 @@ def _hom_nay():
 
 def _kiem_quyen():
 	if not set(QUYEN_TKR) & set(frappe.get_roles()):
-		frappe.throw("Màn Đơn đặt trước mở cho Sales, quản lý cửa hàng, kế toán và giám đốc.")
+		frappe.throw("Màn Đơn bánh thiết kế riêng mở cho Sales, quản lý cửa hàng, kế toán và giám đốc.")
 
 
 def _ban():

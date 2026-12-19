@@ -60,6 +60,8 @@ def _():
 	b = bang_duong()
 	for slug, khoa in sorted(SLUG_DA_CHAY.items()):
 		la("/%s vẫn trỏ vào %s" % (slug, khoa), b.get(slug), khoa)
+	# v914: màn Đơn đặt trước đổi tên Đơn bánh thiết kế riêng, địa chỉ cũ giữ nguyên.
+	la("/don-dat-truoc vẫn trỏ vào DDT", b.get("don-dat-truoc"), "DDT")
 
 
 @ca("đường app: không hai màn nào dùng chung một slug")

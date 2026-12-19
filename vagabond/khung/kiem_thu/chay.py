@@ -129,6 +129,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tem_lenh_560,
 	thu_goi_y_tk_561,
 	thu_gom_nhom_565,
+	thu_gop_o_ban_hang_914,
 	thu_trang_chu_nhanh_pr_b,
 	thu_don_treo_mot_nguon,
 	thu_thong_ke_ui_nghe_si,

@@ -111,12 +111,12 @@ function ddtVeDs(kq) {
 }
 
 async function scrDonDatTruoc() {
-  var tieuDe = 'Đơn đặt trước';
+  var tieuDe = 'Đơn bánh thiết kế riêng';
   if (!coQuyenDdt()) {
     frame(tieuDe, '<div class="emp"><div class="e1">🔒</div><div>Màn này mở cho Sales, quản lý cửa hàng, kế toán và giám đốc.</div></div>');
     return;
   }
-  frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc đơn đặt trước...</div></div>');
+  frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc đơn thiết kế riêng...</div></div>');
   var conMan = vgbManNay(scrDonDatTruoc);
   var kq;
   try { kq = await api('vagabond.thiet_ke_rieng.ds_don', {}); }
@@ -740,7 +740,7 @@ function sddXemMon(rows) {
     }).join(''));
 }
 /* THUẦN: tên màn gốc theo khoá điều hướng. */
-var SDD_TEN_MAN = { HTK: 'Chat tư vấn khách', VD: 'Vận đơn', DGQ: 'Đơn giao của quầy', DDT: 'Đơn đặt trước', BSI: 'Đơn sỉ web' };
+var SDD_TEN_MAN = { HTK: 'Chat tư vấn khách', VD: 'Vận đơn', DGQ: 'Đơn giao của quầy', DDT: 'Đơn bánh thiết kế riêng', BSI: 'Đơn sỉ web' };
 function sddMo(r) {
   if (r.man === 'HTK') return go(function () { return scrHoiThoai(r.mo); });
   if (r.man === 'DGQ') return go(function () { return scrDonGiaoQuay(r.diem); });
@@ -757,7 +757,7 @@ var SDD_KHOA_SUA = {
   chat: 'Đơn chat lên Pancake: sửa trên Pancake POS.',
   web: 'Đơn khách đặt trên web: sửa ở màn Vận đơn.',
   quay: 'Đơn web tại quầy: sửa ở màn Đơn giao của quầy.',
-  dat_truoc: 'Bánh thiết kế riêng: sửa ở màn Đơn đặt trước.',
+  dat_truoc: 'Bánh thiết kế riêng: sửa ở màn Đơn bánh thiết kế riêng.',
   si: 'Đơn sỉ: sửa ở màn Đơn sỉ web.'
 };
 /* THUẦN: câu vì sao đơn không sửa trên màn này, rỗng là sửa được. */
