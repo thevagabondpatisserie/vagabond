@@ -495,23 +495,31 @@ def ten_banh_tu_thanh_pham(ten):
 
 def khoa_ten_cap(ten):
 	"""Khoá so tên mã cấp 1, cấp 2: bỏ dấu, hoa thường, "Cấp 2" và "CAP2" như
-	nhau, "size 12cm" và "Size 12" như nhau. THUẦN."""
+	nhau, "size 12cm" và "Size 12" như nhau, bỏ chữ "Bánh Ổ"/"Bánh" đầu tên
+	bánh. THUẦN."""
 	k = chuan_hoa(ten)
 	k = re.sub(r"^[a-z]{4}\d{5} ", "", k)  # Desk ghép mã vào đầu tên ("BTPB00286 BTP CAP2 ...")
 	k = re.sub(r"\bcap (\d)\b", r"cap\1", k)
+	# Mã NBTP cũ ghi "BTP Cấp 2 Bánh Ổ Roman size 16": bỏ chữ Bánh Ổ/Bánh đầu
+	# tên bánh, cùng luật với ten_banh_tu_thanh_pham (Codex #878 vòng 2).
+	k = re.sub(r"^(btp cap\d )(?:banh o |banh )", r"\1", k)
 	return re.sub(r"\b(\d+(?: \d+)?) ?cm\b", r"\1", k)
 
 
-def ma_cap_co_san(cap, cac_ten_banh, size, ung_vien):
+def ma_cap_co_san(cap, cac_ten_banh, size, ung_vien, mot_size=False):
 	"""Mã cấp 1, cấp 2 đã có trên hệ cho đúng bánh, đúng size (#19/12: Khải tạo
 	tay BTPB00286 "BTP CAP2 Monsoon Size 12" rồi phiếu tạo thêm mã thứ hai).
 	So nguyên tên sau khi chuẩn hoá, không so lỏng: tên khác một chữ là bánh
 	khác. cac_ten_banh: tên bánh trên phiếu và tên mặt hàng của mã thành phẩm.
-	ung_vien: [{"ma", "ten"}]. Trả danh sách mã khớp, đã sắp. THUẦN."""
+	ung_vien: [{"ma", "ten"}]. mot_size: phiếu chỉ có một size, khi đó mã cũ
+	của bánh một cỡ không ghi size ("BTP CAP2 Griotte") cũng khớp. Trả danh
+	sách mã khớp, đã sắp. THUẦN."""
 	khoa = set()
 	for t in cac_ten_banh or ():
 		if t and str(t).strip():
 			khoa.add(khoa_ten_cap(ten_day_du_cap(cap, str(t).strip(), size)))
+			if mot_size and size:
+				khoa.add(khoa_ten_cap(ten_day_du_cap(cap, str(t).strip(), "")))
 	return sorted({u.get("ma") for u in ung_vien or () if u.get("ma") and khoa_ten_cap(u.get("ten")) in khoa})
 
 
@@ -1062,12 +1070,12 @@ def _cai_dat_cap(ma_tp):
 	return cai_dat_cap(bep, kho, dvt)
 
 
-def _ma_cap(cap, ten_banh, size, ma_tp, ung_vien):
+def _ma_cap(cap, ten_banh, size, ma_tp, ung_vien, mot_size=False):
 	"""Mã cấp cho một size: dùng lại mã đã có đúng tên, không có thì tạo mã mới
 	đầu BTPB, cài bếp, kho như Khải. Nhiều mã cùng tên thì dừng để kế toán tắt
 	mã thừa, không tự chọn. Trả (mã, đơn vị kho, có phải mã có sẵn)."""
 	ten_tp = _ten_banh_thanh_pham(ma_tp)
-	co = ma_cap_co_san(cap, (ten_banh, ten_tp), size, ung_vien)
+	co = ma_cap_co_san(cap, (ten_banh, ten_tp), size, ung_vien, mot_size)
 	if len(co) > 1:
 		frappe.throw("Size %s: đã có %d mã %s cùng tên (%s). Tắt mã thừa trên Desk (Disabled) rồi bấm lại." % (
 			size, len(co), "cấp 1" if cap == CAP1 else "cấp 2", ", ".join(co)))
@@ -1180,7 +1188,7 @@ def tao_nhap(name, ma_thanh_pham=None):
 		for cap, bac in ((CAP1, 1), (CAP2, 2)):
 			if not n[cap]:
 				continue
-			ma, dvt, co_san = _ma_cap(cap, doc.ten_banh, s, mtp[s], ung_vien)
+			ma, dvt, co_san = _ma_cap(cap, doc.ten_banh, s, mtp[s], ung_vien, len(kh["size"]) == 1)
 			if co_san:
 				kq["dung_lai"].append(ma)
 			kq["cap"][s][cap] = ma

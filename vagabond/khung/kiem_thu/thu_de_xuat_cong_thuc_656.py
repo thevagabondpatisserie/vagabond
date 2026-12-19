@@ -179,6 +179,17 @@ def _ma_cap_btpb():
 		x.ma_cap_co_san("cap2", ("Monsoon",), "12", [{"ma": "BTPB09286", "ten": "BTPB09286 BTP CAP2 Monsoon Size 12"}]), ["BTPB09286"])
 	la("mã NBTP cũ tên Cấp 2 ..., size 12cm vẫn nhận ra", x.ma_cap_co_san("cap2", ("Monsoon",), "12",
 		[{"ma": "NBTP09070", "ten": "BTP Cấp 2 Monsoon, size 12cm"}]), ["NBTP09070"])
+	# Codex #878 vòng 2: mã NBTP cũ mang chữ "Bánh Ổ" trong tên (gia_von_tam_482.js).
+	cu = [{"ma": "NBTP09012", "ten": "BTP Cấp 2 Bánh Ổ Roman size 16"}, {"ma": "NBTP09013", "ten": "BTP Cấp 1 Bánh Roman, size 16cm"}]
+	la("mã cũ tên có Bánh Ổ vẫn khớp tên bánh rút từ thành phẩm", x.ma_cap_co_san("cap2", ("Roman",), "16", cu), ["NBTP09012"])
+	la("mã cũ tên có Bánh vẫn khớp, cấp 1", x.ma_cap_co_san("cap1", ("Roman",), "16", cu), ["NBTP09013"])
+	la("phiếu ghi đủ Bánh Ổ Roman cũng khớp mã BTPB mới",
+		x.ma_cap_co_san("cap2", ("Bánh Ổ Roman",), "16", [{"ma": "BTPB09230", "ten": "BTP CAP2 Roman size 16"}]), ["BTPB09230"])
+	la("mã cũ và mã mới cùng bánh, size thì trả cả hai để dừng",
+		x.ma_cap_co_san("cap2", ("Roman",), "16", cu + [{"ma": "BTPB09230", "ten": "BTPB09230 BTP CAP2 Roman size 16"}]), ["BTPB09230", "NBTP09012"])
+	mot = [{"ma": "BTPB09207", "ten": "BTPB09207 BTP CAP2 Griotte"}]
+	la("bánh một cỡ: mã không ghi size khớp khi phiếu chỉ một size", x.ma_cap_co_san("cap2", ("Griotte",), "Slice", mot, True), ["BTPB09207"])
+	la("phiếu nhiều size thì mã không ghi size không khớp", x.ma_cap_co_san("cap2", ("Griotte",), "16", mot, False), [])
 	la("tên bánh lấy từ mã thành phẩm", x.ten_banh_tu_thanh_pham("Bánh Ổ MONSOON, size 12cm"), "Monsoon")
 	la("tên thành phẩm thường giữ nguyên chữ", x.ten_banh_tu_thanh_pham("Bánh Candle, size 16cm"), "Candle")
 	la("tên không có chữ Bánh", x.ten_banh_tu_thanh_pham("Griotte"), "Griotte")
