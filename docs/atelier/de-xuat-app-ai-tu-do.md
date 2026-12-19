@@ -44,12 +44,18 @@ Mỗi chip là một công cụ Python trả JSON gọn, có trần số dòng, 
 | `doc_so_tay` | mục sổ tay | ai cũng đọc |
 | `web_search` | tìm trên mạng (công cụ máy chủ Anthropic) | bật mới có |
 
-Quyền kiểm theo NGƯỜI CHẠY tại lúc chạy (không theo lúc lưu). App chạy theo lịch thì người chạy là chủ app; chủ app mất quyền thì công cụ đó trả "không có quyền", app báo chủ.
+Quyền và phạm vi (kho, điểm bán) kiểm theo NGƯỜI CHẠY tại lúc chạy, không theo lúc lưu. App chạy theo lịch thì người chạy là chủ app; chủ app mất quyền thì công cụ đó trả "không có quyền", app báo chủ.
+
+Tìm trên mạng và đọc dữ liệu nội bộ KHÔNG nằm chung một ngữ cảnh AI (góp ý Codex vòng 1), để trang web độc không dụ được AI đưa số nội bộ vào câu tìm:
+
+- Bước 1, tìm web: AI chỉ có `web_search` và lời dặn (cộng tên mặt hàng, khu vực như đường Tìm nhà cung cấp sỉ hiện nay). Không có công cụ nội bộ.
+- Bước 2, đọc nội bộ: AI có các công cụ nội bộ, nhận kết quả bước 1 dưới dạng chữ đã lọc, KHÔNG có `web_search`, không có công cụ gửi ra ngoài.
+- Link trên trang kết quả chỉ lấy từ link mà web_search trả về (máy đối chiếu), không lấy link do AI tự viết, để không có link mang số nội bộ.
 
 ## 4. Vòng chạy
 
 - Chạy nền (`frappe.enqueue`), không chạy trong yêu cầu của người dùng. "Đã xếp" khác "đã xong": trang kết quả hiện Đang chạy.
-- Vòng gọi công cụ tối đa 8 lượt, thời gian tối đa 3 phút, `mo_hinh_ai.goi(..., viec="atelier_app")` để dùng chung ô chọn mô hình, trần chi theo ngày và cách xử hết số dư sẵn có.
+- Mỗi bước tối đa 8 lượt gọi, thời gian tối đa 3 phút, `mo_hinh_ai.goi(..., viec="atelier_app")` để dùng chung ô chọn mô hình, trần chi theo ngày và cách xử hết số dư sẵn có.
 - Mỗi lần chạy là một bản ghi mới (doctype `Vagabond Atelier Lan Chay`: app, kỳ, trạng thái, tiền, nội dung kết quả, nguồn). Khoá `app + kỳ` chống chạy trùng khi lịch và nút bấm đè nhau.
 - Lịch: một job mỗi giờ quét app tới hạn, trần số app mỗi lượt, app không xử kịp để lượt sau, không chặn app mới.
 
@@ -57,13 +63,14 @@ Quyền kiểm theo NGƯỜI CHẠY tại lúc chạy (không theo lúc lưu). A
 
 - Trang kết quả: phần chữ có cấu trúc (mục, dòng, nguồn có link). AI phải trả JSON theo khuôn, máy vẽ; không cho AI trả HTML.
 - Việc cần làm: một dòng nhóm "App AI có kết quả mới" tới chủ app (hoặc bộ phận nếu app đang chia sẻ). Đóng khi người mở trang kết quả.
-- Zalo nhóm bộ phận: chỉ tin tóm tắt + link, qua đường gom tin Zalo nội bộ sẵn có. Không bao giờ gửi tin ra ngoài tiệm.
+- Zalo nhóm bộ phận: chỉ tin "có kết quả mới" + link, không chép số, qua đường gom tin Zalo nội bộ sẵn có. Không bao giờ gửi tin ra ngoài tiệm.
 - Hành động đề xuất (soạn email xin báo giá, thêm NCC tham khảo) chỉ mở màn sẵn có ở trạng thái nháp; người bấm Gửi / Lưu. Máy không tự gửi email, không tự tạo chứng từ, không ghi sổ.
 
 ## 6. Tiền AI
 
-- Mỗi app có trần mỗi tháng (mặc định 50.000 đ), cả tiệm có trần App AI mỗi tháng (mặc định 300.000 đ), Giám đốc đổi trong Cài đặt Vagabond Atelier. Trần chi AI theo ngày sẵn có vẫn áp.
-- Giữ tiền TRƯỚC khi gọi (ước theo lần chạy trước, khoá theo app), trả lại phần dư sau khi gọi, để hai lượt chạy cùng lúc không vượt trần.
+- Mỗi app có trần mỗi tháng (mặc định 50.000 đ), cả tiệm có trần App AI mỗi tháng (mặc định 300.000 đ), Giám đốc đổi trong Cài đặt Vagabond Atelier. Trần chi AI theo ngày sẵn có vẫn áp (trần mềm, không thay được trần này).
+- Số ước hiển thị tách khỏi khoản giữ (góp ý Codex vòng 1). Mỗi lần gọi AI có mức tối đa cứng tính từ `max_tokens`, giá mô hình đang chọn và `max_uses` của web_search. Trước MỖI lần gọi, máy giữ đúng mức tối đa đó; gọi xong ghi số thật theo usage và trả phần dư. Không đủ chỗ giữ thì dừng lượt, ghi "tạm dừng vì chạm trần".
+- Kiểm và giữ cho CẢ trần app lẫn trần tiệm là một thao tác nguyên tử dưới MỘT khoá chung (`SELECT ... FOR UPDATE` trên một dòng sổ tiền App AI của tháng), số dư tính cả các khoản đang giữ chưa trả. Khoản giữ của lượt chết giữa chừng tự hết hạn sau 10 phút.
 - Chạm trần: app tạm nghỉ tới tháng sau, Việc cần làm báo chủ app.
 - Ước mỗi lần chạy: khoảng 3.500 đ với Sonnet 5.5 và 5 lần tìm web (số thật ghi theo usage).
 
@@ -77,7 +84,9 @@ Quyền kiểm theo NGƯỜI CHẠY tại lúc chạy (không theo lúc lưu). A
 
 - Anh đã chọn: Đợt 2 mở tạo app cho mọi bộ phận. Mỗi người chỉ thấy chip công cụ mình có quyền.
 - Chia sẻ giữ như v909: chủ app bấm Chia sẻ, cả bộ phận dùng, người khác chỉ chạy và xem kết quả, không sửa.
-- Người xem app chia sẻ chỉ thấy kết quả của lần chạy; lần chạy theo lịch dùng quyền chủ app, nên chủ app chỉ chia sẻ được app có công cụ mà cả bộ phận được đọc (máy kiểm khi bấm Chia sẻ).
+- Kết quả chạy theo quyền của ai thì chỉ người đó xem (góp ý Codex vòng 1). Chia sẻ app là chia sẻ CÁCH LÀM (lời dặn, công cụ, lịch), không chia sẻ kết quả: người cùng bộ phận bấm Chạy thì máy chạy bằng quyền và phạm vi của chính họ, ra kết quả riêng.
+- Lần chạy theo lịch chạy bằng quyền chủ app, kết quả chỉ chủ app thấy; Việc cần làm và Zalo chỉ báo "có kết quả mới" kèm link, không chép số. Mở link vẫn kiểm quyền người mở mỗi lần đọc.
+- Muốn cả bộ phận cùng nhận kết quả theo lịch thì để PR sau, khi đã có cách kiểm phạm vi dữ liệu của từng người nhận.
 
 ## 9. Chia PR
 
