@@ -32,7 +32,7 @@ def _chay(than):
 	"""Nạp đúng đoạn VGB_CAP..vgbCapDoi và vgbDanhBaNghiepVu của 02-trang-chu.js vào node."""
 	s = _doc("02-trang-chu.js")
 	a = s.index("var VGB_CAP = [")
-	b = s.index("function vgbCapDoi(")
+	b = s.index("function vgbCapDoi(")  # gồm cả vgbGomKhac
 	c = s.index("function vgbDanhBaNghiepVu(")
 	d = s.index("\n}\n", c) + 3
 	nen = _doc("00-nen.js")
@@ -87,6 +87,21 @@ def _():
 	dung("KBM có ten thì vẫn vào danh bạ dù chưa có ô bạn KBD", "KBM" in theo)
 	dung("TDW không có quyền thì không vào danh bạ", "TDW" not in theo)
 	la("không ô nào lặp hai lần", len(kq), len(theo))
+
+
+@ca("v914 Codex #876 vòng 2: bốn ô đã gộp KHÔNG rơi xuống Cài đặt thành ô riêng, ô lạ vẫn rơi xuống như cũ")
+def _():
+	kq = _chay(
+		"['KBD','KBM','DGQ','TDW','BSIKH','BGSI','BTM','GMBQR','OLAMOI'].forEach(function (k) { VGB_HUB[k] = {ten: k}; });"
+		"vgbGomKhac(VGB_HUB, VGB_NHOM);"
+		"return {cuoi: VGB_NHOM[VGB_NHOM.length - 1].keys, db: vgbDanhBaNghiepVu()};")
+	for k in GOP:
+		dung("%s không thành ô của phân hệ cuối" % k, k not in kq["cuoi"])
+	dung("ô lạ chưa xếp vẫn rơi xuống phân hệ cuối", "OLAMOI" in kq["cuoi"])
+	theo = dict((x["k"], x) for x in kq["db"])
+	for ban, gop in zip(BAN, GOP):
+		la("%s tìm ra dưới phân hệ của %s" % (gop, ban), theo.get(gop, {}).get("phanHe"), theo.get(ban, {}).get("phanHe"))
+	la("ô bạn ở Bán hàng", theo.get("BTM", {}).get("phanHe"), "Bán hàng")
 
 
 @ca("v914 mọi màn của bốn cặp đặt thanh thẻ ở đầu thân màn")

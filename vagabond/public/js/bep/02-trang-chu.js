@@ -1469,15 +1469,7 @@ function vgbGomNhom() {
   /* v890 Vagabond Atelier (#825): app cá nhân đã biết cũng vào VGB_HUB để ô ghim "AT:..." vẽ được. */
   if (typeof vgbAtlHub === 'function') vgbAtlHub();
 
-  var daXep = {};
-  for (var a = 0; a < VGB_NHOM.length; a++) {
-    for (var c = 0; c < VGB_NHOM[a].keys.length; c++) daXep[VGB_NHOM[a].keys[c]] = 1;
-  }
-  var khac = VGB_NHOM[VGB_NHOM.length - 1];
-  for (var kk in VGB_HUB) {
-    if (VGB_HUB[kk] && VGB_HUB[kk].rieng) continue;
-    if (!daXep[kk] && khac.keys.indexOf(kk) < 0) khac.keys.push(kk);
-  }
+  vgbGomKhac(VGB_HUB, VGB_NHOM);
 
   /* O "Viec can lam" PHAI deo con so, y het moi o khac.
 
@@ -2588,6 +2580,21 @@ function vgbCapMan(k) {
   };
   return '<div class="vgbcap" style="display:flex;gap:6px;background:#fff;padding:6px;border-radius:14px;margin-bottom:12px">' +
     nut(p[0], p[1]) + nut(p[2], p[3]) + '</div>';
+}
+/* Ô chưa xếp vào phân hệ nào thì rơi xuống phân hệ cuối (Cài đặt) chứ không
+   biến mất. Codex #876 vòng 2: ô thứ hai của cặp VGB_CAP đã có chỗ là thẻ
+   trong màn ô bạn, không được rơi xuống Cài đặt thành ô riêng. */
+function vgbGomKhac(hub, nhom) {
+  var daXep = {};
+  for (var a = 0; a < nhom.length; a++) {
+    for (var c = 0; c < nhom[a].keys.length; c++) daXep[nhom[a].keys[c]] = 1;
+  }
+  for (var p = 0; p < VGB_CAP.length; p++) daXep[VGB_CAP[p][2]] = 1;
+  var khac = nhom[nhom.length - 1];
+  for (var kk in hub) {
+    if (hub[kk] && hub[kk].rieng) continue;
+    if (!daXep[kk] && khac.keys.indexOf(kk) < 0) khac.keys.push(kk);
+  }
 }
 function vgbCapDoi(k) {
   if (k === 'KBD') { location.href = '/kiem-banh'; return; }
