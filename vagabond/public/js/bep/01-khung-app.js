@@ -127,7 +127,12 @@ function roiPhieuDo(dich) {
      trong luong soan -> roi di la mat ban nhap, phai hoi mot cau. */
   return !!(S.draft && (S.draft.items || []).length) && manSoan(S.stack[S.stack.length - 1]) && !manSoan(dich);
 }
+/* v914: thanh chuyển giữa hai màn cùng việc (vgbCapDoi, 02-trang-chu.js) đặt cờ
+   này để lượt mở kế tiếp THAY nấc đang đứng thay vì chồng thêm: bấm qua lại
+   hai thẻ rồi bấm lùi là về phân hệ, không phải lùi qua từng lần bấm. */
+var VGB_THAY_NAC = false;
 function go(fn, replace) {
+  if (VGB_THAY_NAC) { replace = true; VGB_THAY_NAC = false; }
   /* Khoa man sap mo do vgbGo dat, doc mot lan roi xoa. Man nao khong di qua
      vgbGo, vi du man chi tiet mo tu mot danh sach, thi khong co khoa va se
      thua dia chi cua nac cha. */

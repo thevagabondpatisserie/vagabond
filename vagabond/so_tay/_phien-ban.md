@@ -12,6 +12,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v918
+- Phân hệ Bán hàng: năm nhóm theo người làm
+- Đơn bánh thiết kế riêng: cọc, thẻ OnePay, giao bánh
+- Thẻ hai màn ở đầu màn Bán hàng: Bánh mùa, Thu tại quầy, Bảng giá, QR tại bàn
+- Thu tiền đơn web khách trả tại quầy
+- Bảng giá sỉ: bảng cho quán mới và bảng của từng nhóm quán
+- In mã QR bàn theo khu
+
 ## v917
 - Tặng quà khách VIP: đợt Món mới, nhắn khách qua Zalo của tiệm
 Mới: Đợt Món mới trong Tặng quà khách VIP: nút Nhắn Zalo soạn sẵn câu chào đúng xưng hô và ảnh món để Sales nhắn khách VIP qua Zalo của tiệm. | Tặng quà khách VIP: đợt Món mới, nhắn khách qua Zalo của tiệm

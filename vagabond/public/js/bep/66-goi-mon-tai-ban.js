@@ -680,7 +680,7 @@ function gmbVeInQr(ds) {
   }
   var coTo = !gqSua && gqTo && gqTo.diem === gqDiem && gqTo.to.length && GMB_KHUON_SVG && gmbKtHopLe(kt.w, kt.h);
   var soTrang = coTo && xep.n ? Math.ceil(gqTo.to.length / xep.n) : 0;
-  var b = frame('In QR tại bàn', html, { footer: gqSua ? '' : (coTo
+  var b = frame('In QR tại bàn', (typeof vgbCapMan === 'function' ? vgbCapMan('GMBQR') : '') + html, { footer: gqSua ? '' : (coTo
     ? '<button class="btn" id="gqIn">In ' + gqTo.to.length + ' miếng trên ' + soTrang + ' trang A4</button>'
     : '<button class="btn" id="gqTao">Tạo ' + chon.length + ' mã QR</button>') });
   b.addEventListener('click', function (e) {
