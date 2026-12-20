@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v914
+- Nhận tin việc qua Zalo riêng
+
 ## v913
 - Không đổi thao tác: tiếp v912, máy chủ giữ số tab In store lâu hơn nên lúc trang đặt bánh mở thưa (sáng sớm, giữa buổi) không còn lượt tính 10 giây chiếm chỗ của app; hai khách mở cùng lúc thì chỉ tính một lần.
 

@@ -41,6 +41,10 @@ def _bo_phan():
 	la("Thu mua không kèm Kho (khác chuông app)", zr.bo_phan_nhan("Thu mua - TV"), ("Thu mua",))
 	la("Marketing nhận việc Marketing", zr.bo_phan_nhan("Marketing - TV"), ("Marketing",))
 	la("Ban Giám đốc chỉ việc giám đốc", zr.bo_phan_nhan("Ban Giám đốc - TV"), ("Ban giám đốc",))
+	# v913: ba bộ phận có trên site mà trước đây báo "chưa gắn bộ phận" dù người đã được gắn.
+	la("Giám đốc (tên trên site) nhận việc giám đốc", zr.bo_phan_nhan("Giám đốc - TV"), ("Ban giám đốc",))
+	la("Phục vụ nhận việc cửa hàng", zr.bo_phan_nhan("Phục vụ - TV"), ("Bán hàng, cửa hàng",))
+	la("Giao hàng nhận việc cửa hàng", zr.bo_phan_nhan("Giao hàng - TV"), ("Bán hàng, cửa hàng",))
 	la("chưa gắn", zr.bo_phan_nhan(""), ())
 	la("phòng lạ", zr.bo_phan_nhan("Phòng lạ"), ())
 	for pb, bp in zr.BO_PHAN_NHAN.items():
