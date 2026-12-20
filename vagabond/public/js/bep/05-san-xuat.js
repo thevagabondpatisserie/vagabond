@@ -616,6 +616,13 @@ function mfgPickItem(title, groups, onPick) {
     try { ic = await itemByBarcode(code); } catch (e) { }
     busy(0);
     if (!ic) return toast('Không tìm thấy hàng hoá có mã vạch này');
+    /* Codex #877: quét mã cũng phải nằm trong nhóm đã giới hạn (luật lõi công thức QT-32),
+       không thì mã công cụ lọt qua đường quét dù ô tìm đã lọc. */
+    if (groups && groups.length) {
+      var ng = null;
+      try { ng = ((await api('frappe.client.get_value', { doctype: 'Item', filters: { name: ic }, fieldname: 'item_group' })) || {}).item_group; } catch (e) { }
+      if (groups.indexOf(ng) < 0) return toast('Mã vừa quét không thuộc nhóm được chọn ở đây');
+    }
     onPick(ic);
   };
   setTimeout(function () { try { inp.focus(); } catch (e) { } }, 160);

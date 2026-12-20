@@ -44,6 +44,28 @@ def _nhom(ten, tien_to):
 	return dx.TIEN_TO_MAC_DINH[ten]
 
 
+def vao_nhom_nl(*cac_ma):
+	"""v916 luật lõi QT-32: dòng công thức chỉ nhận mã nhóm nguyên liệu, bán thành phẩm. Mã thử
+	của ca (mặc định ở nhóm chung của bench) đưa vào nhóm "Nguyên vật liệu Thô" của ca."""
+	ten = "Nguyên vật liệu Thô"
+	if not frappe.db.exists("Item Group", ten):
+		g = frappe.get_doc({"doctype": "Item Group", "item_group_name": ten, "is_group": 0,
+			"parent_item_group": frappe.db.get_value("Item Group", {"is_group": 1}, "name", order_by="lft asc")})
+		g.insert(ignore_permissions=True)
+		nen._DA_TAO.append(("Item Group", g.name))
+	elif frappe.db.get_value("Item Group", ten, "is_group"):
+		con = frappe.db.get_value("Item Group", {"parent_item_group": ten, "is_group": 0}, "name")
+		if not con:
+			g = frappe.get_doc({"doctype": "Item Group", "item_group_name": "KT916 NVL thử", "is_group": 0,
+				"parent_item_group": ten})
+			g.insert(ignore_permissions=True)
+			nen._DA_TAO.append(("Item Group", g.name))
+			con = g.name
+		ten = con
+	for m in cac_ma:
+		frappe.db.set_value("Item", m, "item_group", ten, update_modified=False)
+
+
 def _the_gioi():
 	_uom("Gram"); _uom("Cái")
 	tag = uuid.uuid4().hex[:4].upper()
@@ -56,6 +78,7 @@ def _the_gioi():
 	tp = {s: _mon_thu("KT656-TP%s-%s" % (s, tag)) for s in ("16", "20")}
 	for m in (bo, duong, hoa):
 		frappe.db.set_value("Item", m, "valuation_rate", 100, update_modified=False)
+	vao_nhom_nl(bo, duong, hoa)
 	dvt = frappe.db.get_value("Item", bo, "stock_uom")
 	du_lieu = {"sizes": ["16", "20"], "dong": [
 		{"id": "a", "ma": bo, "ten": "Bơ", "dvt": dvt, "dich": dx.CAP1, "gram": {"16": 100, "20": 156}},

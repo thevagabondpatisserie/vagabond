@@ -12,6 +12,13 @@
    điều chỉnh) có bảng trước và sau. Máy chủ: vagabond/de_xuat_cong_thuc.py. */
 
 var DX = { ds: null, tt: '', f: null, goiY: {} };
+/* LUẬT LÕI (anh Việt 19/12/2026): công thức chỉ gồm nguyên liệu và bán thành phẩm, không bao
+   giờ công cụ dụng cụ, tài sản, văn phòng phẩm, dịch vụ. Bao bì chỉ ở thành phần của bánh
+   thành phẩm, không trong công thức con. Cùng danh sách với de_xuat_cong_thuc.NHOM_NL_CONG_THUC
+   và NHOM_BAO_BI (ca thu_goi_y_nguyen_lieu_916 chốt khớp). */
+var DX_NHOM_NL = ['Nguyên vật liệu Thô', 'Nguyên vật liệu Sonneto', 'Bán thành phẩm Bánh', 'Bán thành phẩm Nước', 'Nhân bán thành phẩm'];
+var DX_NHOM_BAO_BI = ['Bao bì'];
+function dxNhomChon(baoBi) { return leavesUnder(DX_NHOM_NL.concat(baoBi ? DX_NHOM_BAO_BI : [])); }
 var dxKhoiPhuc = null;
 var DX_SIZE = ['12', '16', '18', '20', 'Slice'];
 var DX_DICH = [
@@ -49,6 +56,12 @@ async function scrDxDs() {
     '<span style="flex:1;min-width:0"><b style="font-size:17px;display:block">Chụp trang sổ công thức</b>' +
     '<span style="font-size:13.5px;line-height:1.4;opacity:.92">Chụp 1 đến 5 trang. Máy đọc thành phiếu nháp, bạn chọn dòng máy chưa chắc rồi gửi Kế toán.</span></span></button>' +
     '<div class="mut" style="font-size:13px;line-height:1.5;margin-bottom:9px">Bếp ghi công thức bánh mới hoặc đề xuất sửa công thức đang dùng; Kế toán lên mã và ghi sổ.</div>' +
+    /* v916 (anh Việt 19/12): danh sách chữ viết tắt của Bếp, thêm được, máy tự ghi nhớ. */
+    '<button id="dxKyHieu" style="display:flex;gap:12px;align-items:center;width:100%;min-height:60px;padding:10px 14px;border:1.5px solid #d7dce5;border-radius:18px;' +
+    'background:#fff;color:#20242e;text-align:left;font:inherit;margin:0 0 12px;cursor:pointer">' +
+    '<span style="flex:none;font-size:22px">📝</span><span style="flex:1;min-width:0"><b style="font-size:15px;display:block">Ký hiệu viết tắt của Bếp</b>' +
+    '<span style="font-size:13px;line-height:1.4;color:#4b5563">Whip, Gel, White C... máy đọc sổ hiểu là nguyên liệu nào</span></span>' +
+    '<span style="flex:none;color:#6b7280;font-size:18px">›</span></button>' +
     dsCongCu(cc) +
     (DX.ds.length ? '<div class="lst">' + DX.ds.map(function (x) {
       return '<div class="li" data-dxmo="' + h(x.name) + '" style="min-height:44px;cursor:pointer"><div class="lt">' +
@@ -72,9 +85,88 @@ async function scrDxDs() {
   });
   var ch = document.getElementById('dxChup');
   if (ch) ch.onclick = function () { dxChupSo(); };
+  var kyh = document.getElementById('dxKyHieu');
+  if (kyh) kyh.onclick = function () { go(scrDxKyHieu); };
   var tr = document.getElementById('dxTruoc'), sa = document.getElementById('dxSau');
   if (tr) tr.onclick = function () { DX.trang = Math.max(0, (DX.trang || 0) - 1); go(scrDxDs, true); };
   if (sa) sa.onclick = function () { DX.trang = (DX.trang || 0) + 1; go(scrDxDs, true); };
+}
+
+/* v916 Ký hiệu viết tắt của Bếp (anh Việt 19/12/2026): chữ Bếp viết trên sổ (Whip, Gel) và
+   nguyên liệu nó chỉ. Bếp thêm được; gửi phiếu thì máy tự ghi mã Bếp đã chọn (Máy nhớ); dòng
+   sai thì Tắt. Máy đọc sổ và ô gợi ý mã dùng chính danh sách này (vagabond/ky_hieu_bep.py). */
+var DX_KH_NGUON = [['', 'Tất cả'], ['Bếp thêm', 'Bếp thêm'], ['Máy nhớ', 'Máy nhớ'], ['Có sẵn', 'Có sẵn'], ['tat', 'Đã tắt']];
+var DX_KH_MO_TA = { 'Bếp thêm': 'Bếp thêm', 'Máy nhớ': 'Máy nhớ', 'Có sẵn': 'Có sẵn trong máy' };
+function dxKhTinhTrang(x) {
+  if (x.tat) return ['n', 'Đã tắt'];
+  if (!x.ma) return ['g', 'Tìm theo tên'];
+  if (x.nguon === 'Bếp thêm' || x.so_phieu >= 2) return ['g', 'Tự điền'];
+  return ['w', 'Gợi ý đầu'];
+}
+async function scrDxKyHieu() {
+  var conMan = vgbManNay(scrDxKyHieu), lan = DX.lanKh = (DX.lanKh || 0) + 1, kq;
+  var TUA = 'Ký hiệu viết tắt';
+  frame(TUA, '<div class="emp"><div class="e1">⏳</div><div class="e2">Đang đọc danh sách ký hiệu...</div></div>');
+  try { kq = await api('vagabond.ky_hieu_bep.danh_sach', { nguon: DX.khNguon || '', tim: DX.khTim || '' }); }
+  catch (e) {
+    if (lan !== DX.lanKh || !conMan()) return;
+    frame(TUA, '<div class="emp"><div class="e1">🔒</div><div class="e2">Chưa đọc được danh sách: ' + h(errMsg(e)) + '</div></div>'); return;
+  }
+  if (lan !== DX.lanKh || !conMan()) return;
+  var ds = kq.ds || [], dem = kq.dem || {};
+  var cc = { ma: 'dxkh', tim: { gt: DX.khTim || '', goiY: 'Tìm chữ viết, tên nguyên liệu' },
+    chang: { ds: DX_KH_NGUON.slice(1).map(function (c) { return { k: c[0], ten: c[1] }; }),
+      dem: Object.assign({ '': dem.tat_ca || 0 }, dem), chon: DX.khNguon || '', tatCa: 'Tất cả' } };
+  var body = '<div class="mut" style="font-size:13px;line-height:1.5;margin-bottom:9px">Chữ Bếp viết tắt trên sổ và nguyên liệu nó chỉ. ' +
+    'Máy đọc sổ dùng danh sách này. Bếp chọn mã cho một dòng sổ rồi gửi phiếu thì máy tự ghi vào đây; cùng một mã ở 2 phiếu thì lần sau máy tự điền.</div>' +
+    dsCongCu(cc) +
+    (ds.length ? '<div class="lst">' + ds.map(function (x, i) {
+      var tt = dxKhTinhTrang(x), chi = x.ma ? (x.ten_ma || x.ma) : x.ten_day;
+      var phu = (DX_KH_MO_TA[x.nguon] || x.nguon) + (x.nguon === 'Máy nhớ' ? ' từ ' + x.so_phieu + ' phiếu đã gửi' : '') + (x.ma ? '' : ' · máy tìm mã có chữ này');
+      return '<div class="li" data-dxkh="' + i + '" role="button" tabindex="0" data-phim="1" style="min-height:44px;cursor:pointer"><div class="lt">' +
+        '<div class="l1">' + h(x.viet) + ' → ' + h(chi || '') + '</div>' +
+        '<div class="l2">' + h(phu) + '</div></div>' +
+        '<div style="text-align:right"><div class="st ' + tt[0] + '">' + h(tt[1]) + '</div></div></div>';
+    }).join('') + '</div>' : '<div class="emp"><div class="e1">📝</div><div class="e2">' +
+      (DX.khTim || DX.khNguon ? 'Không có ký hiệu khớp bộ lọc. Bấm Tất cả hoặc xoá ô tìm.' : 'Chưa có ký hiệu nào. Bấm nút tròn dấu cộng để thêm chữ Bếp hay viết.') + '</div></div>');
+  var b = frame(TUA, body, { fab: true, onFab: dxKhThem });
+  b.addEventListener('click', function (e) {
+    var r = e.target.closest('[data-dxkh]');
+    if (r) dxKhBam(ds[+r.getAttribute('data-dxkh')]);
+  });
+  dsCongCuNoi(b, cc, function (k, v) {
+    if (k === 'chang') DX.khNguon = v || '';
+    if (k === 'tim') DX.khTim = v || '';
+    go(scrDxKyHieu, true);
+  });
+}
+async function dxKhBam(x) {
+  if (!x) return;
+  var chon = await hoiChon(x.viet, h(x.ma ? (x.ten_ma || x.ma) : x.ten_day), [x.tat
+    ? { k: 'bat', nhan: 'Bật lại', mo_ta: 'Máy đọc sổ dùng lại ký hiệu này.' }
+    : { k: 'tat', nhan: 'Tắt ký hiệu này', mo_ta: 'Máy thôi dùng ký hiệu này khi đọc sổ và gợi ý mã. Không xoá, bật lại được.' }]);
+  if (!chon) return;
+  try {
+    await api('vagabond.ky_hieu_bep.doi_tat', x.name ? { tat: chon === 'tat' ? 1 : 0, name: x.name } : { tat: chon === 'tat' ? 1 : 0, khoa_san: x.khoa });
+    toast(chon === 'tat' ? 'Đã tắt ký hiệu ' + x.viet : 'Đã bật lại ký hiệu ' + x.viet);
+  } catch (e) { return toast(errMsg(e), 5000); }
+  go(scrDxKyHieu, true);
+}
+async function dxKhThem() {
+  var viet = await hoiChu('Thêm ký hiệu', 'Chữ Bếp viết trên sổ, ví dụ Whip, Gel, White C.', '', { bat_buoc: true, goi_y: 'Whip', nut: 'Tiếp' });
+  if (!viet) return;
+  var kieu = await hoiChon('"' + viet + '" là gì?', '', [
+    { k: 'ma', nhan: 'Chọn mã nguyên liệu', mo_ta: 'Máy điền luôn mã này mỗi khi sổ ghi "' + viet + '".' },
+    { k: 'ten', nhan: 'Gõ tên đầy đủ để máy tìm', mo_ta: 'Ví dụ whipping cream. Máy gợi ý các mã có chữ này, Bếp chọn.' }]);
+  if (!kieu) return;
+  var luu = async function (tham) {
+    try { await api('vagabond.ky_hieu_bep.them', Object.assign({ viet: viet }, tham)); toast('Đã thêm ký hiệu ' + viet); }
+    catch (e) { return toast(errMsg(e), 5000); }
+    go(scrDxKyHieu, true);
+  };
+  if (kieu === 'ma') return mfgPickItem('Mã cho "' + viet + '"', dxNhomChon(false), function (code) { luu({ ma: code }); });
+  var ten = await hoiChu('Tên đầy đủ của "' + viet + '"', 'Gõ như tên nguyên liệu trên hệ thống, không cần dấu.', '', { bat_buoc: true, goi_y: 'whipping cream' });
+  if (ten) luu({ ten_day: ten });
 }
 
 /* v887 (anh Việt 17/12: mở phiếu trống không thấy chỗ chụp): phiếu mới chưa có thành phần cũng có nút chụp sổ. */
@@ -411,7 +503,7 @@ function scrDxSua(name) {
       clearTimeout(tmr[tn]);
       tmr[tn] = setTimeout(async function () {
         if ((y.ten || '').trim().length < 3) { DX.goiY[tn] = []; return; }
-        try { DX.goiY[tn] = await api('vagabond.de_xuat_cong_thuc.goi_y_ma', { ten: y.ten }); } catch (er) { DX.goiY[tn] = []; }
+        try { DX.goiY[tn] = await api('vagabond.de_xuat_cong_thuc.goi_y_ma', { ten: y.ten, bao_bi: 1 }); } catch (er) { DX.goiY[tn] = []; }
         if (!(DX.goiY[tn] || []).length || !conMan()) return;
         draw();
         /* Vẽ lại để hiện mã gần giống: trả con trỏ về ô đang gõ. */
@@ -471,7 +563,7 @@ function scrDxSua(name) {
     if ((t = e.target.closest('[data-dxctim]')) && sua) {
       var q2 = t.getAttribute('data-dxctim').split('|'), xq = timDong(q2[0]), yq = xq && xq.con && xq.con.dong[+q2[1]];
       if (!yq) return;
-      return mfgPickItem('Sổ ghi "' + (yq.viet || yq.ten || '') + '"', leavesUnder(['Mua vào', 'Sản xuất']), async function (code) {
+      return mfgPickItem('Sổ ghi "' + (yq.viet || yq.ten || '') + '"', dxNhomChon(false), async function (code) {
         try { var it = await api('frappe.client.get', { doctype: 'Item', name: code }); dxDatMa(yq, code, it.item_name || code, it.stock_uom); }
         catch (er) { return toast(errMsg(er), 5000); }
         if (conMan()) draw();
@@ -498,7 +590,7 @@ function scrDxSua(name) {
     if (!x) return;
     x.con = x.con || { me: 0, dong: [] };
     if (kieu === 'co') {
-      return mfgPickItem('Nguyên liệu của ' + (x.ten || 'thành phần'), leavesUnder(['Mua vào', 'Sản xuất']), async function (code) {
+      return mfgPickItem('Nguyên liệu của ' + (x.ten || 'thành phần'), dxNhomChon(false), async function (code) {
         try { var it = await api('frappe.client.get', { doctype: 'Item', name: code }); x.con.dong.push({ ma: code, ten: it.item_name || code, sl: 0, dvt: it.stock_uom }); }
         catch (er) { return toast(errMsg(er), 5000); }
         draw();
@@ -514,7 +606,7 @@ function scrDxSua(name) {
   function dxNoi() {
     var tc = document.getElementById('dxThemCo');
     if (tc) tc.onclick = function () {
-      mfgPickItem('Thành phần có sẵn', leavesUnder(['Mua vào', 'Sản xuất']), async function (code) {
+      mfgPickItem('Thành phần có sẵn', dxNhomChon(true), async function (code) {
         if (dl.dong.some(function (y) { return y.ma === code; })) return toast('Thành phần này đã có trong phiếu');
         try { var it = await api('frappe.client.get', { doctype: 'Item', name: code });
           dl.dong.push({ id: dxId(), ma: code, ten: it.item_name || code, dvt: it.stock_uom, dich: '', gram: {} }); }

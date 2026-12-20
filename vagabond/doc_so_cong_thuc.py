@@ -23,6 +23,7 @@ import json
 import re
 
 from vagabond import de_xuat_cong_thuc as dx
+from vagabond import ky_hieu_bep as kh
 from vagabond import mo_hinh_ai
 
 # ------------------------------------------------------------ phần thuần
@@ -54,7 +55,9 @@ HOI = (
 	'"me": <tổng gram một mẻ nếu sổ ghi, không thì null>, "cot": ["<nhãn cột thứ 2>", ...], '
 	'"dong": [{"viet": "<tên đúng như viết>", "sl": <số ở cột đầu, dấu phẩy đổi thành chấm>, '
 	'"dvt": "<g, kg, ml, cái... nếu có, không thì rỗng>", "sl_cot": [<số ở các cột sau>], "chac": <true nếu đọc rõ cả tên và số>}]}]}\n'
-	"Ghi chú cách làm (nấu, xay, để lạnh) thì bỏ qua. Một nguyên liệu ghi hai lần thì giữ hai dòng.")
+	"Ghi chú cách làm (nấu, xay, để lạnh) thì bỏ qua. Một nguyên liệu ghi hai lần thì giữ hai dòng.\n"
+	"Chữ bếp hay viết (để đọc nét chữ cho đúng, vẫn chép đúng như viết, không viết đầy đủ ra): "
+	"Đường, Đường icing, Bơ, Trứng, Bột, Sữa, Kem, Whip, Gel, Mas, White-C, Dark-C.")
 
 
 def _so(x):
@@ -149,26 +152,56 @@ def doc_tra_loi(chu):
 	return ra
 
 
-def khop_ma(viet, ung_vien, chac=True):
+def khop_ma(viet, ung_vien, chac=True, cach=None):
 	"""Chọn mã cho một tên viết trên sổ. THUẦN.
 
-	ung_vien: [{"ma", "ten", "dvt"}] (đã lấy theo chữ). Trả {"ma": mã chắc hoặc "",
-	"chon": [tối đa 3 mã gợi ý khi chưa chắc]}. Chắc khi: AI đọc rõ, có đúng một mã đứng
-	đầu, và mã đó chứa ĐỦ mọi chữ của tên viết. Còn lại để Bếp chọn."""
-	xep = dx.xep_goi_y(viet, ung_vien, toi_da=6)
-	chu = dx.tach_chu(viet)
-	chon = [{"ma": u["ma"], "ten": u.get("ten") or u["ma"], "dvt": u.get("dvt") or "Gram"} for u in xep[:3]]
-	if not xep or not chu or not chac:
+	ung_vien: [{"ma", "ten", "dvt"}] (đã lấy theo chữ, đã lọc nhóm nguyên liệu), mã Bếp
+	từng chọn cho đúng chữ viết này có thêm "hoc": số phiếu. Trả {"ma": mã chắc hoặc "",
+	"chon": [tối đa 3 mã gợi ý khi chưa chắc]}.
+	- Bảng Ký hiệu viết tắt (19/12): chữ này có đúng một mã với điểm từ kh.HOC_CHAC (Bếp
+	  thêm, hoặc máy nhớ từ chừng ấy phiếu đã gửi) thì khớp luôn; điểm thấp hơn hay nhiều
+	  mã thì các mã đó đứng đầu gợi ý.
+	- cach: các cách gọi chữ viết (kh.cach_cua), không truyền thì chữ có sẵn (dx.mo_rong).
+	- Còn lại chắc khi: AI đọc rõ, có đúng một mã đứng đầu, và mã đó chứa ĐỦ mọi chữ
+	  của tên viết (hoặc của tên đầy đủ khi Bếp viết tắt: Whip, Gel). Còn lại để Bếp chọn."""
+	ung_vien = list(ung_vien or ())
+	hoc = sorted([u for u in ung_vien if u.get("hoc")], key=lambda u: (-u["hoc"], u["ma"]))
+	ma_hoc = {u["ma"] for u in hoc}
+	cach = cach or dx.mo_rong(viet)
+	xep = dx.xep_nhieu_cach(cach, [u for u in ung_vien if not u.get("hoc")], toi_da=6)
+	chon = [{"ma": u["ma"], "ten": u.get("ten") or u["ma"], "dvt": u.get("dvt") or "Gram"}
+		for u in (hoc + [x for x in xep if x["ma"] not in ma_hoc])[:3]]
+	if hoc:
+		if chac and len(hoc) == 1 and hoc[0]["hoc"] >= kh.HOC_CHAC:
+			return {"ma": hoc[0]["ma"], "chon": []}
 		return {"ma": "", "chon": chon}
+	if not xep or not chac:
+		return {"ma": "", "chon": chon}
+	# Xét mọi cách gọi rồi mới chốt (Codex #877): "Whip" khớp đủ "Whipping cream A" qua cách
+	# này và "Kem whipping B" qua cách kia thì còn hai mã, để Bếp chọn, không lấy mã đầu.
+	khop = {k for k in (_khop_mot(c, viet, [u for u in ung_vien if not u.get("hoc")]) for c in cach) if k}
+	if len(khop) == 1:
+		return {"ma": khop.pop(), "chon": []}
+	return {"ma": "", "chon": chon}
+
+
+def _khop_mot(ten, viet, ung_vien):
+	"""Mã chắc cho một cách gọi (ten) của chữ viết, không có thì "". THUẦN."""
+	# Số trong tên (Kem vani 2, Bơ 82) phải có trong tên mã: tach_chu bỏ số nên không tự
+	# khớp "Kem vani 2" vào mã "Kem vani 1" (Codex #839 vòng 3). Xét cả số của tên đầy đủ
+	# Bếp khai cho chữ tắt ("B82" là "Bơ 82" thì không tự lấy "Bơ 60", Codex #877 vòng 2).
+	# Mã thiếu số bị loại TRƯỚC khi xét ai đứng đầu, nên "Bơ 82" vẫn tự khớp khi có cả Bơ 60.
+	so_can = _so_ten(viet) | _so_ten(ten)
+	xep = [u for u in dx.xep_goi_y(ten, ung_vien, toi_da=len(ung_vien or ()) or 1)
+		if not so_can - _so_ten(u.get("ten"))][:6]
+	chu = dx.tach_chu(ten)
+	if not xep or not chu:
+		return ""
 	dau = xep[0]
 	hoa = [u for u in xep if u["diem"] == dau["diem"]]
-	# Số trong tên (Kem vani 2, Bơ 82) phải có trong tên mã: tach_chu bỏ số nên không tự
-	# khớp "Kem vani 2" vào mã "Kem vani 1" (Codex #839 vòng 3).
-	if _so_ten(viet) - _so_ten(dau.get("ten")):
-		return {"ma": "", "chon": chon}
-	if dau["diem"] == len(chu) and (len(hoa) == 1 or dx.chuan_hoa(dau.get("ten")) == dx.chuan_hoa(viet)):
-		return {"ma": dau["ma"], "chon": []}
-	return {"ma": "", "chon": chon}
+	if dau["diem"] == len(chu) and (len(hoa) == 1 or dx.chuan_hoa(dau.get("ten")) == dx.chuan_hoa(ten)):
+		return dau["ma"]
+	return ""
 
 
 XEM_SO_CHUA_CHAC = "Máy đọc dòng này chưa chắc: so với sổ rồi nhập lại số."
@@ -195,7 +228,7 @@ def _noi_trong(viet, ct, i):
 	return dung or [j for j in khac if _cung_ten(viet, ct[j]["ten"])]
 
 
-def dung_nhap(kq, tim_ung_vien, id_moi=None):
+def dung_nhap(kq, tim_ung_vien, id_moi=None, cach_cua=None):
 	"""Kết quả đọc sổ thành du_lieu của phiếu Mới (de_xuat_cong_thuc.doc_du_lieu). THUẦN.
 
 	tim_ung_vien(viet) -> [{"ma", "ten", "dvt"}] (phần chạm hệ đưa vào).
@@ -240,7 +273,7 @@ def dung_nhap(kq, tim_ung_vien, id_moi=None):
 				elif d["sl"]:
 					y["sl"] = quy_doi(d["sl"], so, "Gram")
 			else:
-				k = khop_ma(d["viet"], tim_ung_vien(d["viet"]), d.get("chac", True))
+				k = khop_ma(d["viet"], tim_ung_vien(d["viet"]), d.get("chac", True), cach_cua(d["viet"]) if cach_cua else None)
 				u = [x for x in tim_ung_vien(d["viet"]) if x["ma"] == k["ma"]][:1] if k["ma"] else []
 				dv = (u[0].get("dvt") or "Gram") if u else ""
 				q = quy_doi(d["sl"], so, dv) if u and d["sl"] else None
@@ -354,18 +387,25 @@ def giai_anh(ds):
 import frappe  # noqa: E402
 
 
-def _ung_vien(viet):
-	"""Mã có sẵn gần với một tên viết: một nguồn với nút gợi ý mã gần giống của phiếu."""
-	return dx.ung_vien_ma(viet)
+def _ung_vien(viet, cach=None):
+	"""Mã có sẵn gần với một tên viết: một nguồn với nút gợi ý mã gần giống của phiếu
+	(chỉ nhóm nguyên liệu, bán thành phẩm; dòng sổ là công thức con nên không có bao bì)."""
+	return dx.ung_vien_ma(viet, cach=cach)
 
 
-def _bo_nho():
+def _bo_nho(td=None):
+	"""tim_ung_vien cho một lượt đọc: mã trong bảng Ký hiệu viết tắt (lọc lại nhóm nguyên
+	liệu, gắn điểm "hoc") đứng trước, rồi mã tìm theo chữ."""
+	td = kh.tu_dien_site() if td is None else td
 	cache = {}
 
 	def tim(viet):
 		k = dx.chuan_hoa(viet)
 		if k not in cache:
-			cache[k] = _ung_vien(viet)
+			da = td["ma"].get(k) or {}
+			uv = [dict(u, hoc=da[u["ma"]]) for u in dx.ma_trong_nhom(list(da))]
+			co = {u["ma"] for u in uv}
+			cache[k] = uv + [u for u in _ung_vien(viet, kh.cach_cua(td, viet)) if u["ma"] not in co]
 		return cache[k]
 	return tim
 
@@ -506,7 +546,8 @@ def chay(name):
 			_ghi(name, {"ai_trang_thai": AI_LOI, "ai_loi": "Đã dùng đủ %d lượt đọc sổ trong tháng. Báo quản trị hệ thống." % TRAN_THANG})
 			return
 		kq = doc_tra_loi(_goi_ai(anh))
-		d = dung_nhap(kq, _bo_nho(), lambda i: "s%d%s" % (i, frappe.generate_hash(length=4)))
+		td = kh.tu_dien_site()
+		d = dung_nhap(kq, _bo_nho(td), lambda i: "s%d%s" % (i, frappe.generate_hash(length=4)), lambda v: kh.cach_cua(td, v))
 		frappe.db.sql("select name from `tab%s` where name=%%s for update" % dx.DT, (name,))
 		doc = frappe.get_doc(dx.DT, name)
 		if doc.ai_trang_thai != AI_DANG:

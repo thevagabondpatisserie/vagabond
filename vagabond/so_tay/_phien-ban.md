@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v920
+- Chụp trang sổ công thức thành phiếu
+- Máy gợi ý nguyên liệu cho dòng sổ
+- Ký hiệu viết tắt của Bếp
+
 ## v919
 - Kế toán lên mã và ghi sổ phiếu đề xuất
 - Đầu mã món NVLT, BTPB, BTPN, BAWC nghĩa là gì

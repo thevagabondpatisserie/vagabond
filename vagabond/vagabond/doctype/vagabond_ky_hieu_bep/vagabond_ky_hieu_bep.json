@@ -1,0 +1,35 @@
+{
+ "actions": [],
+ "autoname": "prompt",
+ "creation": "2026-12-19 11:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": ["viet", "khoa", "nguon", "ma", "ten_day", "so_phieu", "phieu", "tat", "nguoi_them"],
+ "fields": [
+  {"fieldname": "viet", "fieldtype": "Data", "label": "Bếp viết", "in_list_view": 1, "read_only": 1},
+  {"fieldname": "khoa", "fieldtype": "Data", "label": "Chữ đã bỏ dấu", "read_only": 1, "search_index": 1},
+  {"fieldname": "nguon", "fieldtype": "Select", "label": "Nguồn", "options": "Có sẵn\nBếp thêm\nMáy nhớ", "in_list_view": 1, "read_only": 1, "in_standard_filter": 1},
+  {"fieldname": "ma", "fieldtype": "Link", "label": "Mã nguyên liệu", "options": "Item", "in_list_view": 1, "read_only": 1},
+  {"fieldname": "ten_day", "fieldtype": "Data", "label": "Tên đầy đủ để tìm", "read_only": 1},
+  {"fieldname": "so_phieu", "fieldtype": "Int", "label": "Số phiếu đã chọn", "read_only": 1},
+  {"fieldname": "phieu", "fieldtype": "Small Text", "label": "Các phiếu đã chọn (JSON)", "read_only": 1},
+  {"fieldname": "tat", "fieldtype": "Check", "label": "Đã tắt", "read_only": 1, "in_standard_filter": 1},
+  {"fieldname": "nguoi_them", "fieldtype": "Link", "label": "Người thêm", "options": "User", "read_only": 1}
+ ],
+ "links": [],
+ "modified": "2026-12-19 11:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Ky Hieu Bep",
+ "owner": "Administrator",
+ "permissions": [
+  {"role": "System Manager", "read": 1, "write": 1, "create": 1, "report": 1, "export": 1, "delete": 1},
+  {"role": "Manufacturing Manager", "read": 1, "report": 1, "export": 1},
+  {"role": "VGB - Quản lý công thức", "read": 1, "report": 1, "export": 1}
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "viet",
+ "track_changes": 1
+}
