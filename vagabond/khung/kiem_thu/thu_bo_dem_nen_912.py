@@ -87,7 +87,7 @@ def _tra_cu_xep_nen():
 	la("vẫn không tính trong request", len(d), 0)
 
 
-@ca("v912 bộ đệm: khoá giữ cho việc nền đặt hạn dài hơn thời gian tính (120 giây), lượt tính trong request giữ hạn 15 giây")
+@ca("v912 bộ đệm: khoá giữ cho việc nền đặt hạn dài hơn thời gian tính (120 giây), lượt tính đầu ngày cũng vậy (v913)")
 def _han_khoa():
 	from vagabond import bo_dem_web as bd
 	r, m = _Redis(), _Moc()
@@ -111,7 +111,9 @@ def _han_khoa():
 		return goc2(ten, v, nx=nx, ex=ex)
 	r2.set = set_ghi2
 	_goi(bd, _Frappe(r2), m2, _dem()[1])
-	la("đầu ngày tính trong request: hạn cũ", han, [bd.GIAY_KHOA])
+	# v913: lượt tính đầu ngày của In store có thể 20-35 giây, khoá 15 giây hết giữa chừng
+	# làm request khác tính chồng; nay dùng chung hạn GIAY_KHOA_NEN (ca v913 kiểm hàm khác vẫn 15 giây).
+	la("đầu ngày tính trong request: hạn khoá dài", han, [bd.GIAY_KHOA_NEN])
 
 
 @ca("v912 việc nền: tính, ghi bản mới, nhả khoá; request sau nhận bản mới")

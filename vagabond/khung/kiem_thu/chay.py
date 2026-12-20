@@ -35,6 +35,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bao_cao_don_nhap,
 	thu_bo_doctype, thu_bom_note_va_nut_huong_dan, thu_bom_excel_lich_su_593, thu_bo_sao_ke_469, thu_phan_con_595,
 	thu_bo_dem_nen_912,
+	thu_bo_dem_giu_913,
 	thu_ca_moi_diem, thu_cai_dat_web_va_in_store, thu_card_khong_la_flex, thu_chan_man, thu_chi_loi_qz, thu_chot_ca_tien_mat_296,
 	thu_chon_pt_moi_man,
 	thu_chon_ncc,
@@ -636,6 +637,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_goi_theo_bo_phan_900,
 	# v912 app chậm 15-20 giây: tab In store tính lại bằng việc nền, Pancake lỗi nhớ 10 phút (nhân viên 18/12/2026).
 	thu_bo_dem_nen_912,
+	thu_bo_dem_giu_913,
 )
 
 
