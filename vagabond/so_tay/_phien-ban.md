@@ -581,6 +581,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 ## v750
 - Mời nhân viên và tài khoản Phòng Nhân sự
 - Mời người mới từ đề xuất onboard và chức vụ
+- Gói quyền tự xếp khi mời nhân viên theo bộ phận
 - Chấm công: vào ca, ra ca
 
 ## v749
@@ -1113,7 +1114,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Đơn web khách trả thẻ OnePay ghi lên Pancake
 
 ## v637
-- Đơn đặt trước tại quầy và bánh thiết kế riêng: cọc, thẻ OnePay, giao bánh
+- Đơn bánh thiết kế riêng: cọc, thẻ OnePay, giao bánh
 
 ## v636
 - Đơn sỉ web: duyệt khách sỉ và giao đơn
@@ -1131,5 +1132,5 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Điểm bán tự nhận theo tài khoản và bảng giá riêng từng điểm
 
 ## v631
-- Đơn đặt trước tại quầy và bánh thiết kế riêng: cọc, thẻ OnePay, giao bánh
+- Đơn bánh thiết kế riêng: cọc, thẻ OnePay, giao bánh
 - Đơn sỉ web: duyệt khách sỉ và giao đơn

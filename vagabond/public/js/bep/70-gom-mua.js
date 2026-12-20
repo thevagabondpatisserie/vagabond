@@ -2228,7 +2228,7 @@ async function atlAiLuu(chayLuon, nut) {
   /* Đã rời màn hoặc đã mở bản nháp khác trong lúc chờ: app vẫn lưu, không kéo người dùng về. */
   if (luot !== ATLAI.luot || !conMan()) return;
   ATLAI.luot++;
-  go(function () { scrAtelierMo(m.name); }, true);
+  go(function () { return scrAtelierMo(m.name); }, true);
 }
 
 /* Màn một App AI (scrAtelierMo gọi khi máy chủ trả loai app_ai). */
