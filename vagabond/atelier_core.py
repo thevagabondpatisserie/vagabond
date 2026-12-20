@@ -836,6 +836,10 @@ GOI_Y = (
 	{"phan_he": "thu_mua", "loai": "theo_doi_gia", "ten": "Theo dõi giá socola",
 		"cau": "Theo dõi giá socola đen, báo khi giá giảm hơn 5% so với giá đang mua",
 		"mo_ta": "Giá giảm thì biết ngay để mua thêm."},
+	# v917: App AI tự do (anh Việt chọn 19/12). Câu không gắn mặt hàng nên đi màn App AI, không đòi chọn mặt hàng.
+	{"phan_he": "thu_mua", "loai": "app_ai", "ten": "Nguồn trái cây theo mùa",
+		"cau": "Đầu mỗi tháng tìm nguồn trái cây theo mùa ở TP HCM và Đà Lạt cho tiệm bánh, so với nhà cung cấp đang mua",
+		"mo_ta": "AI tìm trên mạng rồi đối chiếu nhà cung cấp trong danh mục, kết quả là bản nháp."},
 )
 
 

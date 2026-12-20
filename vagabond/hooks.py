@@ -1424,15 +1424,19 @@ scheduler_events.setdefault("cron", {}).setdefault("27 * * * *", []).append("vag
 scheduler_events.setdefault("cron", {}).setdefault("7,22,37,52 * * * *", []).append("vagabond.suc_khoe.quet")
 # #825 Vagabond Atelier: app cá nhân bật cảnh báo, mỗi giờ phút 41 kiểm và báo riêng chủ app (chỉ đọc).
 scheduler_events.setdefault("cron", {}).setdefault("41 * * * *", []).append("vagabond.atelier.chay_canh_bao")
+# v917 App AI tự do (#825 đợt 2): mỗi giờ phút 47 xếp App AI tới lịch (mỗi kỳ một lần, chạy bằng quyền chủ app).
+scheduler_events.setdefault("cron", {}).setdefault("47 * * * *", []).append("vagabond.atelier_ai.chay_lich")
 
 # v889 Vagabond Atelier (#825, Codex #848): app và nhật ký chỉ chủ app đọc được, kể cả qua Desk, /api/resource.
 permission_query_conditions = {
 	"Vagabond Atelier App": "vagabond.atelier.dieu_kien_doc_app",
 	"Vagabond Atelier Nhat Ky": "vagabond.atelier.dieu_kien_doc_nk",
+	"Vagabond Atelier Lan Chay": "vagabond.atelier_ai.dieu_kien_doc_lan",
 }
 has_permission = {
 	"Vagabond Atelier App": "vagabond.atelier.co_quyen_doc_app",
 	"Vagabond Atelier Nhat Ky": "vagabond.atelier.co_quyen_doc_nk",
+	"Vagabond Atelier Lan Chay": "vagabond.atelier_ai.co_quyen_doc_lan",
 }
 
 # v890: từng lần Meta trừ tiền thẻ (nhật ký tài khoản quảng cáo) thành dòng chờ Marketing lập hồ sơ.

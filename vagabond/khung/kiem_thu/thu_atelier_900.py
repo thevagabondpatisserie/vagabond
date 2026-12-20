@@ -35,6 +35,9 @@ def _hieu_cau():
 @ca("v900 Atelier: mỗi câu gợi ý đọc ra đúng loại app và mặt hàng, không hỏi lại, chỉ hiện cho phân hệ có quyền")
 def _goi_y():
 	for g in ac.GOI_Y:
+		if g["loai"] == "app_ai":
+			# v917: gợi ý App AI đi thẳng màn App AI (data-atlloai), không qua đọc câu so giá.
+			continue
 		r = ac.doc_cau(g["cau"])
 		la("gợi ý " + g["ten"], [r["doi"].get("loai"), bool(r["mat_hang_chu"]), r["hoi_lai"], r["tu_choi"], ac.la_cau_tao_app(g["cau"])],
 			[g["loai"], True, [], "", True])

@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v921
+- Vagabond Atelier: App AI tự làm việc theo lời dặn
+- Vagabond Atelier: tạo app bằng lời từ nút trợ lý ở mọi màn
+
 ## v920
 - Chụp trang sổ công thức thành phiếu
 - Máy gợi ý nguyên liệu cho dòng sổ

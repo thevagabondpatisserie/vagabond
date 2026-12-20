@@ -1,0 +1,153 @@
+{
+ "actions": [],
+ "creation": "2026-12-19 15:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "app",
+  "nguoi",
+  "thang",
+  "trang_thai",
+  "theo_lich",
+  "khoa",
+  "bat_dau",
+  "chay_luc",
+  "xong_luc",
+  "da_xem",
+  "sec_tien",
+  "tien_that",
+  "giu",
+  "giu_tt",
+  "giu_luc",
+  "sec_kq",
+  "ket_qua",
+  "loi"
+ ],
+ "fields": [
+  {
+   "fieldname": "app",
+   "fieldtype": "Link",
+   "label": "App",
+   "options": "Vagabond Atelier App",
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "nguoi",
+   "fieldtype": "Link",
+   "label": "Người chạy",
+   "options": "User",
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "thang",
+   "fieldtype": "Data",
+   "label": "Tháng",
+   "search_index": 1
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "options": "Đang chạy\nXong\nLỗi\nTạm dừng",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "theo_lich",
+   "fieldtype": "Check",
+   "label": "Chạy theo lịch",
+   "default": "0"
+  },
+  {
+   "fieldname": "khoa",
+   "fieldtype": "Data",
+   "label": "Khoá kỳ lịch",
+   "unique": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "bat_dau",
+   "fieldtype": "Datetime",
+   "label": "Bắt đầu"
+  },
+  {
+   "fieldname": "chay_luc",
+   "fieldtype": "Datetime",
+   "label": "Máy bắt đầu chạy",
+   "description": "Lúc việc nền thật sự nhận lần chạy. Trống là còn chờ trong hàng đợi."
+  },
+  {
+   "fieldname": "xong_luc",
+   "fieldtype": "Datetime",
+   "label": "Xong lúc"
+  },
+  {
+   "fieldname": "da_xem",
+   "fieldtype": "Check",
+   "label": "Người chạy đã xem",
+   "default": "0"
+  },
+  {
+   "fieldname": "sec_tien",
+   "fieldtype": "Section Break",
+   "label": "Tiền AI"
+  },
+  {
+   "fieldname": "tien_that",
+   "fieldtype": "Float",
+   "label": "Tiền AI thật (đ)",
+   "default": "0"
+  },
+  {
+   "fieldname": "giu",
+   "fieldtype": "Float",
+   "label": "Đang giữ (đ)",
+   "default": "0"
+  },
+  {
+   "fieldname": "giu_tt",
+   "fieldtype": "Data",
+   "label": "Trạng thái khoản giữ",
+   "read_only": 1
+  },
+  {
+   "fieldname": "giu_luc",
+   "fieldtype": "Datetime",
+   "label": "Giữ lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_kq",
+   "fieldtype": "Section Break",
+   "label": "Kết quả"
+  },
+  {
+   "fieldname": "ket_qua",
+   "fieldtype": "Long Text",
+   "label": "Kết quả (JSON)"
+  },
+  {
+   "fieldname": "loi",
+   "fieldtype": "Small Text",
+   "label": "Lỗi"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-19 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Atelier Lan Chay",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "hash"
+}
