@@ -29913,7 +29913,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '918';
+var APPVER = '919';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -84652,7 +84652,7 @@ function scrDxSua(name) {
     if (!(kq.bom || []).length) return '';
     return '<div class="sec">Đã tạo</div><div class="lst">' + kq.bom.map(function (b) {
       return '<div class="li" data-dxbom="' + h(b.bom) + '" style="min-height:44px;cursor:pointer"><div class="lt"><div class="l1">' + h(b.ma) + '</div>' +
-        '<div class="l2">' + h(b.bom) + '</div></div></div>';
+        '<div class="l2">' + h(b.bom) + ((kq.dung_lai || []).indexOf(b.ma) >= 0 ? ' · dùng mã có sẵn' : '') + '</div></div></div>';
     }).join('') + '</div>';
   }
 

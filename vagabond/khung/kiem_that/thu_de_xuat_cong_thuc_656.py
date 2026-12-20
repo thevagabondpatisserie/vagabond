@@ -48,7 +48,8 @@ def _the_gioi():
 	_uom("Gram"); _uom("Cái")
 	tag = uuid.uuid4().hex[:4].upper()
 	tt_thanh_phan = _nhom(dx.NHOM_THANH_PHAN, "KTA" + tag)
-	tt_cap = _nhom(dx.NHOM_CAP, "KTB" + tag)
+	# 19/12: mã cấp cùng nhóm BTP bánh (BTPB) với thành phần mới.
+	tt_cap = tt_thanh_phan
 	bo = _mon_thu("KT656-BO-" + tag)
 	duong = _mon_thu("KT656-DUONG-" + tag)
 	hoa = _mon_thu("KT656-HOA-" + tag)
@@ -87,6 +88,9 @@ def _banh_moi():
 		la("%s là nháp" % b["bom"], frappe.db.get_value("BOM", b["bom"], "docstatus"), 0)
 	c1, c2 = kq["cap"]["16"][dx.CAP1], kq["cap"]["16"][dx.CAP2]
 	dung("mã cấp theo tiền tố nhóm cấp", c1.startswith(w["tt"][1]) and c2.startswith(w["tt"][1]))
+	la("mã cấp 1, cấp 2 nằm nhóm BTP bánh (đầu BTPB)", [frappe.db.get_value("Item", m, "item_group") for m in (c1, c2)],
+		[dx.NHOM_THANH_PHAN, dx.NHOM_THANH_PHAN])
+	la("không mã nào vào nhóm cũ NBTP", frappe.db.count("Item", {"name": ["in", [c1, c2]], "item_group": dx.NHOM_CAP_CU}), 0)
 	theo_ma = {b["ma"]: b["bom"] for b in kq["bom"]}
 	la("công thức thành phần mới: 400 đường cho mẻ 500", (_dong(theo_ma[ma_moi]), frappe.db.get_value("BOM", theo_ma[ma_moi], "quantity")),
 		([(w["duong"], 400.0)], 500.0))
@@ -122,6 +126,99 @@ def _banh_moi():
 		dung("bấm Ghi sổ tất cả lần hai bị chặn", False)
 	except frappe.ValidationError:
 		dung("bấm Ghi sổ tất cả lần hai bị chặn", True)
+
+
+@ca("19/12 mã cấp 2 kế toán đã tạo tay (tên kiểu BTP CAP2 ... Size 16) được dùng lại, không tạo mã thứ hai")
+def _dung_lai_ma_ke_toan():
+	w = _the_gioi()
+	ten = "Bánh thử " + w["tag"]
+	co_san = frappe.get_doc({"doctype": "Item", "item_code": "KT19-CAP2-" + w["tag"],
+		"item_name": "BTP CAP2 %s Size 16" % ten, "item_group": dx.NHOM_THANH_PHAN, "stock_uom": "Cái",
+		"is_stock_item": 1, "include_item_in_manufacturing": 1})
+	co_san.insert(ignore_permissions=True)
+	nen._DA_TAO.append(("Item", co_san.name))
+	truoc = frappe.db.count("Item", {"item_group": dx.NHOM_THANH_PHAN})
+	with um.patch.object(dx, "_bao_khai", lambda doc: None):
+		r = dx.luu(None, ten, json.dumps(w["du_lieu"]), dx.LOAI_MOI)
+		r = dx.gui(r["name"])
+	r = dx.tao_nhap(r["name"], json.dumps(w["tp"]))
+	kq = r["ket_qua"]
+	la("cấp 2 size 16 dùng lại mã kế toán đã tạo", kq["cap"]["16"][dx.CAP2], co_san.name)
+	la("phiếu ghi lại mã dùng lại", kq["dung_lai"], [co_san.name])
+	dung("cấp 2 size 20 chưa có mã thì vẫn tạo mã mới", kq["cap"]["20"][dx.CAP2] != co_san.name)
+	# Mới: 1 thành phần + cấp 1 hai size + cấp 2 size 20 = 4 mã, không phải 5.
+	la("chỉ tạo 4 mã mới, không tạo trùng cấp 2 size 16", frappe.db.count("Item", {"item_group": dx.NHOM_THANH_PHAN}) - truoc, 4)
+	theo_ma = {b["ma"]: b["bom"] for b in kq["bom"]}
+	la("thành phẩm size 16 gồm một cái mã kế toán đã tạo",
+		[q for m, q in _dong(theo_ma[w["tp"]["16"]]) if m == co_san.name], [1.0])
+	r = dx.ghi_so_tat_ca(r["name"])
+	la("ghi sổ xong", r["trang_thai"], dx.TT_XONG)
+	la("công thức của mã có sẵn đã ghi sổ và là bản đang dùng",
+		frappe.db.get_value("BOM", theo_ma[co_san.name], ["docstatus", "is_default"]), (1, 1))
+
+
+@ca("19/12 mã cấp mới mang kho lấy nguyên liệu, kho mặc định, đơn vị như mã Khải cài, qua được ERPNext thật")
+def _ma_cap_co_kho():
+	w = _the_gioi()
+	kho = frappe.db.get_value("Warehouse", {"company": nen.cong_ty(), "is_group": 0}, "name")
+	cd = {"custom_kho_nguyen_lieu_sx": kho, "kho_mac_dinh": kho, "dvt": "Cái"}
+	with um.patch.object(dx, "_bao_khai", lambda doc: None), um.patch.object(dx, "_cai_dat_cap", lambda ma_tp: dict(cd)):
+		r = dx.luu(None, "Bánh thử " + w["tag"], json.dumps(w["du_lieu"]), dx.LOAI_MOI)
+		r = dx.gui(r["name"])
+		r = dx.tao_nhap(r["name"], json.dumps(w["tp"]))
+	c2 = r["ket_qua"]["cap"]["16"][dx.CAP2]
+	it = frappe.get_doc("Item", c2)
+	la("kho mặc định của mã cấp 2", [d.default_warehouse for d in it.item_defaults], [kho])
+	if it.meta.has_field("custom_kho_nguyen_lieu_sx"):
+		la("kho lấy nguyên liệu khi sản xuất", it.custom_kho_nguyen_lieu_sx, kho)
+	dung("tên theo nếp Khải: BTP CAP2 ... Size 16", it.item_name.startswith("BTP CAP2 ") and it.item_name.endswith(" Size 16"))
+
+
+@ca("Codex #878: thành phẩm chỉ khai bếp qua nhóm hàng, mã cấp mới vẫn lấy kho nguyên liệu của bếp đó")
+def _bep_qua_nhom():
+	from vagabond import kho_san_xuat as ksx
+	w = _the_gioi()
+	cty = nen.cong_ty()
+	abbr = frappe.get_cached_value("Company", cty, "abbr")
+	kho = ksx.ten_kho_cua("pastry", ksx.NGUYEN_LIEU, " - " + abbr)
+	if not frappe.db.exists("Warehouse", kho):
+		g = frappe.get_doc({"doctype": "Warehouse", "warehouse_name": kho[:-len(" - " + abbr)], "company": cty,
+			"parent_warehouse": frappe.db.get_value("Warehouse", {"company": cty, "is_group": 1}, "name", order_by="lft asc")})
+		g.insert(ignore_permissions=True)
+		nen._DA_TAO.append(("Warehouse", g.name))
+	la("kho thử đúng tên luật kho bếp", frappe.db.exists("Warehouse", kho), kho)
+	nhom_tp = frappe.db.get_value("Item", w["tp"]["16"], "item_group")
+	if frappe.get_meta("Item").has_field("custom_bep_phu_trach"):
+		frappe.db.set_value("Item", w["tp"]["16"], "custom_bep_phu_trach", None, update_modified=False)
+	with um.patch.object(dx, "_bao_khai", lambda doc: None), \
+			um.patch.object(ksx, "_cay_nhom_hang", lambda: ({nhom_tp: "Bếp Pastry"}, {})):
+		r = dx.luu(None, "Bánh thử " + w["tag"], json.dumps(w["du_lieu"]), dx.LOAI_MOI)
+		r = dx.gui(r["name"])
+		r = dx.tao_nhap(r["name"], json.dumps(w["tp"]))
+	it = frappe.get_doc("Item", r["ket_qua"]["cap"]["16"][dx.CAP2])
+	la("kho mặc định là kho nguyên liệu của bếp suy từ nhóm hàng", [d.default_warehouse for d in it.item_defaults], [kho])
+	if it.meta.has_field("custom_kho_nguyen_lieu_sx"):
+		la("kho lấy nguyên liệu khi sản xuất", it.custom_kho_nguyen_lieu_sx, kho)
+
+
+@ca("19/12 hai mã cấp 2 cùng tên thì dừng, không tự chọn, không tạo mã")
+def _hai_ma_trung_dung():
+	w = _the_gioi()
+	ten = "Bánh thử " + w["tag"]
+	for i, tt in enumerate(("BTP CAP2 %s Size 16", "BTP Cấp 2 %s, size 16cm")):
+		it = frappe.get_doc({"doctype": "Item", "item_code": "KT19-TRUNG%d-%s" % (i, w["tag"]),
+			"item_name": tt % ten, "item_group": dx.NHOM_THANH_PHAN, "stock_uom": "Cái", "is_stock_item": 1})
+		it.insert(ignore_permissions=True)
+		nen._DA_TAO.append(("Item", it.name))
+	with um.patch.object(dx, "_bao_khai", lambda doc: None):
+		r = dx.luu(None, ten, json.dumps(w["du_lieu"]), dx.LOAI_MOI)
+		r = dx.gui(r["name"])
+	try:
+		dx.tao_nhap(r["name"], json.dumps(w["tp"]))
+		dung("bị chặn vì hai mã cùng tên", False)
+	except frappe.ValidationError as e:
+		dung("câu chặn nêu đủ hai mã", "2 mã cấp 2" in str(e))
+	la("phiếu vẫn Chờ Kế toán", frappe.db.get_value(dx.DT, r["name"], "trang_thai"), dx.TT_CHO)
 
 
 @ca("v656 đề xuất điều chỉnh: Khải duyệt ra phiên bản mới, bản cũ lui về, lịch sử ghi người đề xuất, người duyệt, lý do")

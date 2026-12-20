@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v919
+- Kế toán lên mã và ghi sổ phiếu đề xuất
+- Đầu mã món NVLT, BTPB, BTPN, BAWC nghĩa là gì
+
 ## v918
 - Phân hệ Bán hàng: năm nhóm theo người làm
 - Đơn bánh thiết kế riêng: cọc, thẻ OnePay, giao bánh
