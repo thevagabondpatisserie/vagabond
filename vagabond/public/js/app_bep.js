@@ -29920,7 +29920,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '921';
+var APPVER = '922';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -92198,8 +92198,8 @@ function obVe(kq) {
     var theoGio = obCachTinh(s.cach_tinh_luong) === 'Theo giờ';
     than = '<div class="card" style="padding:4px 16px 16px"><div style="font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--ui-text-3,#667085);margin-top:12px">ĐIỀN SẴN TỪ HỒ SƠ VÀ VỊ TRÍ TUYỂN</div>' +
       nhan('Họ và tên') + o('ob_ho_ten', s.ho_ten, ' maxlength="140"') +
-      nhan('Số điện thoại') + o('ob_sdt', s.sdt, ' inputmode="tel" maxlength="20"') +
-      nhan('Email', 'Hệ thống gửi lời mời tạo tài khoản và hoàn thiện hồ sơ tới email này.') + o('ob_email', s.email, ' type="email" maxlength="140"') +
+      nhan('Số điện thoại', 'Người mới đăng nhập bằng mã Zalo gửi về số này. Không có email thì duyệt xong máy tự mời qua Zalo.') + o('ob_sdt', s.sdt, ' inputmode="tel" maxlength="20"') +
+      nhan('Email', 'Không bắt buộc. Bỏ trống thì máy tự mời bằng số điện thoại; có email thì mời ở màn Mời nhân viên.') + o('ob_email', s.email, ' type="email" maxlength="140"') +
       nhan('Bộ phận') + '<button type="button" data-obbp="1" style="margin:0;min-height:46px;width:100%;text-align:left;padding:8px 12px;border-radius:10px;border:1.5px solid #d0d5dd;background:#fff;cursor:pointer;font-size:15px">' +
       (s.ten_bo_phan ? h(s.ten_bo_phan) : '<span style="color:var(--ui-text-3,#98a2b3)">Chọn bộ phận</span>') + ' <span style="float:right;color:var(--ui-text-3,#98a2b3)">›</span></button>' +
       nhan('Chức danh', 'Ghi trên hợp đồng và email onboard, ví dụ Baker, Nhân viên bán hàng.') + o('ob_chuc_danh', s.chuc_danh, ' maxlength="140"') +
@@ -92306,7 +92306,7 @@ function obVe(kq) {
     busy(false);
     if (moi && +moi.xung_dot) toast('Phiếu vừa được người khác cập nhật. Đã mở bản mới nhất.', 4500);
     else if (moi && +moi.da_xu_ly) toast('Phiếu đã được người khác xử lý trước.', 4500);
-    else toast(xong, 3500);
+    else toast(moi && moi.moi_nhan_vien ? xong + ' ' + moi.moi_nhan_vien : xong, moi && moi.moi_nhan_vien ? 6000 : 3500);
     obKhoiPhuc = null;
     obVe(moi);
   };
@@ -92372,7 +92372,7 @@ function obVe(kq) {
       return goi('vagabond.onboard.luu', { ung_vien: kq.ung_vien, du_lieu: JSON.stringify(obTay), de_xuat: dx ? 1 : 0 },
         dx ? 'Đã gửi đề xuất onboard. Kế toán hoặc giám đốc duyệt trong Việc cần làm.' : 'Đã lưu nháp phiếu onboard.');
     }
-    if (e.target.closest('[data-obduyet]')) return goi('vagabond.onboard.duyet', { ma: kq.ma }, 'Đã duyệt. Bấm Gửi Phòng Nhân sự để gửi email.');
+    if (e.target.closest('[data-obduyet]')) return goi('vagabond.onboard.duyet', { ma: kq.ma }, 'Đã duyệt.');
     if ((t = e.target.closest('[data-obtralai]'))) {
       var ld = await promptSheet('Lý do trả lại', 'Ví dụ: lương chưa đúng bậc, sai ngày bắt đầu');
       if (ld == null) return;
@@ -92733,11 +92733,11 @@ function hsVe(kq) {
   var nhan = kq.nhan || ['Chưa gửi', 'y'];
   var dau = '<div class="card" style="padding:16px;display:flex;flex-direction:row;gap:12px;align-items:center">' +
     '<div style="width:46px;height:46px;border-radius:50%;background:#e0f2fe;color:#075985;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none">' +
-    h(String(kq.ho_ten || '?').trim().split(/\s+/).slice(-2).map(function (x) { return x.charAt(0); }).join('').toUpperCase()) + '</div>' +
-    '<div style="flex:1;min-width:0"><div style="font-size:17px;font-weight:700;color:var(--ui-ink,#101828);overflow-wrap:anywhere">' + h(kq.ho_ten) + '</div>' +
+    h(String(kq.ho_ten || kq.sdt || '?').trim().split(/\s+/).slice(-2).map(function (x) { return x.charAt(0); }).join('').toUpperCase()) + '</div>' +
+    '<div style="flex:1;min-width:0"><div style="font-size:17px;font-weight:700;color:var(--ui-ink,#101828);overflow-wrap:anywhere">' + h(kq.ho_ten || 'Người mới ' + (kq.sdt || '')) + '</div>' +
     '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px">' + h([kq.ten_bo_phan, kq.ngay_bat_dau ? 'đi làm ' + hsDmy(kq.ngay_bat_dau) : ''].filter(Boolean).join(' · ')) + '</div>' +
     '<div style="margin-top:8px;display:flex;flex-direction:row;flex-wrap:wrap;gap:8px">' + hsChip(nhan[0], nhan[1]) +
-    hsChip(kq.xong + ' / ' + kq.tong + ' phần', kq.xong >= kq.tong ? 'g' : 'y') +
+    hsChip(hsSoPhan(kq).xong + ' / ' + hsSoPhan(kq).tong + ' phần', hsSoPhan(kq).xong >= hsSoPhan(kq).tong ? 'g' : 'y') +
     (kq.email_tt === 'loi' ? hsChip('Email mời chưa gửi được', 'r') : '') + '</div></div></div>';
   if (tt === 'Trả lại' && kq.ly_do_tra_lai) {
     dau += '<div class="card" style="padding:12px 16px;background:#fef3f2;border:1px solid #fecdca"><div style="font-size:13px;color:#b42318;font-weight:700">' + h(ndc) + ' trả lại, cần sửa phần có nhãn đỏ</div>' +
@@ -92765,7 +92765,7 @@ function hsVe(kq) {
       '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px;overflow-wrap:anywhere">' + h(phu) + '</div></div>' +
       hsChip(n[0], n[1]) + '<span style="color:var(--ui-text-3,#98a2b3);font-size:20px">›</span></div>';
   }).join('');
-  var than = '<div class="card" style="padding:4px 16px">' + dong + '</div>' + (tt !== 'Đã duyệt' ? hsTuKiemHtml(kq.tu_kiem) : '');
+  var than = '<div class="card" style="padding:4px 16px">' + hsCongViecDong(kq) + dong + '</div>' + (tt !== 'Đã duyệt' ? hsTuKiemHtml(kq.tu_kiem) : '');
   than += hsTaiSanHtml(kq.tai_san, +kq.la_chu);
   var ghiChu = '';
   var nut = [];
@@ -92814,6 +92814,7 @@ function hsVe(kq) {
   };
   var bam = async function (e) {
     var t;
+    if (e.target.closest('[data-hscv]')) { hsCvTay = null; return go(function () { hsCongViecVe(hsKq); }); }
     if ((t = e.target.closest('[data-hsphan]'))) return go(function () { hsPhanVe(hsKq, t.getAttribute('data-hsphan')); });
     if ((t = e.target.closest('[data-hstsnhan]'))) return tsMoNhan({ ma: t.getAttribute('data-hstsnhan') }, null);
     if ((t = e.target.closest('[data-hsts]'))) return tbiMo(t.getAttribute('data-hsts'));
@@ -92826,7 +92827,8 @@ function hsVe(kq) {
       return goi('vagabond.ho_so_nhan_su.gui', {}, 'Đã gửi hồ sơ. ' + ndc + ' duyệt trong Việc cần làm.');
     }
     if (e.target.closest('[data-hsduyet]')) {
-      if (!(await confirmSheet('Duyệt hồ sơ ' + (kq.ho_ten || '') + '?', 'Hồ sơ khoá lại, hệ thống tạo hồ sơ Nhân viên.', 'Duyệt hồ sơ'))) return;
+      var moQuyen = kq.cong_viec && kq.cong_viec.gt.ten_bo_phan ? ' Tài khoản được mở phân hệ của bộ phận ' + kq.cong_viec.gt.ten_bo_phan + ' (người mới tự chọn, xem kỹ trước khi duyệt).' : '';
+      if (!(await confirmSheet('Duyệt hồ sơ ' + (kq.ho_ten || '') + '?', 'Hồ sơ khoá lại, hệ thống tạo hồ sơ Nhân viên.' + moQuyen, 'Duyệt hồ sơ'))) return;
       return goi('vagabond.ho_so_nhan_su.duyet', {}, 'Đã duyệt hồ sơ nhân sự.');
     }
     if (e.target.closest('[data-hstra]')) {
@@ -92843,6 +92845,104 @@ function hsVe(kq) {
   hsGanBam(k, bam);
 }
 
+/* ==================== v917 phần Công việc ở tiệm (anh Việt 19/12/2026) ====================
+   Hồ sơ mời bằng số điện thoại: người mời chỉ nhập số, người mới tự điền họ tên, bộ phận, nơi làm,
+   ngày bắt đầu, loại nhân viên, email. Bộ phận chọn ở đây chưa cấp quyền; người duyệt xem rồi bấm
+   Duyệt hồ sơ thì máy mới xếp gói quyền theo bộ phận (máy chủ ho_so_nhan_su.luu_cong_viec, duyet). */
+var HS_LOAI_NV_PHU = { 'Toàn thời gian': 'Làm theo ca cố định, lương theo tháng.', 'Bán thời gian': 'Làm theo giờ đăng ký, lương theo giờ.' };
+var hsCvTay = null;
+
+/* THUẦN: số phần đã xong và tổng, tính cả phần Công việc ở tiệm khi hồ sơ có phần này. */
+function hsSoPhan(kq) {
+  var xong = +kq.xong || 0, tong = +kq.tong || 0, cv = kq.cong_viec;
+  if (cv) { tong += 1; if (!(cv.thieu || []).length) xong += 1; }
+  return { xong: xong, tong: tong };
+}
+
+/* THUẦN: dòng tóm tắt phần Công việc ở tiệm (bộ phận, nơi làm, ngày bắt đầu). */
+function hsCvTomTat(gt) {
+  gt = gt || {};
+  return [gt.ten_bo_phan, gt.chi_nhanh, gt.ngay_bat_dau ? 'từ ' + hsDmy(gt.ngay_bat_dau) : '', gt.loai_nv].filter(Boolean).join(' · ');
+}
+
+function hsCongViecDong(kq) {
+  var cv = kq.cong_viec;
+  if (!cv) return '';
+  var thieu = cv.thieu || [];
+  var n = +cv.bi_tra ? ['Cần sửa', 'r'] : (!thieu.length ? ['Xong', 'g'] : (hsCvTomTat(cv.gt) || cv.gt.ho_ten ? ['Đang điền', 'y'] : ['Chưa điền', 'r']));
+  var phu = thieu.length ? 'Còn thiếu: ' + thieu.join(', ').toLowerCase() : hsCvTomTat(cv.gt);
+  return '<div role="button" tabindex="0" data-phim="1" data-hscv="1" style="display:flex;flex-direction:row;align-items:center;gap:12px;min-height:56px;padding:12px 0;cursor:pointer">' +
+    '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">' + h(cv.ten) + '</div>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px;overflow-wrap:anywhere">' + h(phu) + '</div></div>' +
+    hsChip(n[0], n[1]) + '<span style="color:var(--ui-text-3,#98a2b3);font-size:20px">›</span></div>';
+}
+
+function hsCongViecVe(kq) {
+  hsKq = kq;
+  var cv = kq.cong_viec;
+  if (!cv) return hsVe(kq);
+  var sua = !!+cv.sua, chon = cv.chon || {};
+  if (!hsCvTay) {
+    var dsDiem = chon.diem || [];
+    var diem = (dsDiem.filter(function (x) { return x.ten === cv.gt.chi_nhanh; })[0] || {}).k || '';
+    hsCvTay = { ho_ten: cv.gt.ho_ten || '', bo_phan: cv.gt.bo_phan || '', ten_bo_phan: cv.gt.ten_bo_phan || '', diem: diem,
+      chi_nhanh: cv.gt.chi_nhanh || '', ngay_bat_dau: cv.gt.ngay_bat_dau || '', loai_nv: cv.gt.loai_nv || '', email: cv.gt.email || '' };
+  }
+  var s = hsCvTay;
+  var nhan = function (t, phu, tuy) {
+    return '<div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#344054);margin:14px 0 4px">' + t +
+      (tuy ? ' <span style="font-weight:600;color:var(--ui-text-3,#667085)">(không bắt buộc)</span>' : '') + '</div>' +
+      (phu ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:-2px 0 6px;line-height:1.45">' + phu + '</div>' : '');
+  };
+  var o = function (id, gt, them) { return '<input class="nt" data-hscvo="' + id + '" style="height:46px" value="' + h(gt || '') + '"' + (them || '') + (sua ? '' : ' disabled') + '>'; };
+  var chips = function (attr, ds, dang) {
+    return kmHangChip(ds.map(function (x) {
+      return posChipNut(attr + '="' + h(x.k) + '"' + (sua ? '' : ' disabled'), h(x.t), dang === x.k, false, '#0d9488').replace('style="', 'style="min-height:44px;');
+    }).join(''));
+  };
+  var dsDiem = (chon.diem || []).map(function (x) { return { k: x.k, t: x.ten }; });
+  var dsLoai = (chon.loai_nv || ['Toàn thời gian', 'Bán thời gian']).map(function (x) { return { k: x, t: x }; });
+  var than = '<div class="card" style="padding:4px 16px 16px">' +
+    nhan('Họ và tên', 'Ghi đúng như trên căn cước.') + o('ho_ten', s.ho_ten, ' maxlength="140" autocomplete="name"') +
+    nhan('Bộ phận', 'Bộ phận bạn làm. Người duyệt hồ sơ xem lại trước khi mở quyền.') +
+    '<button type="button" data-hscvbp="1"' + (sua ? '' : ' disabled') + ' style="margin:0;min-height:46px;width:100%;text-align:left;padding:8px 12px;border-radius:10px;border:1.5px solid #d0d5dd;background:#fff;cursor:pointer;font-size:15px;color:var(--ui-ink,#101828)">' +
+      (s.ten_bo_phan ? h(s.ten_bo_phan) : '<span style="color:var(--ui-text-3,#98a2b3)">Chọn bộ phận</span>') + ' <span style="float:right;color:var(--ui-text-3,#98a2b3)">›</span></button>' +
+    (dsDiem.length ? nhan('Nơi làm', 'Chi nhánh bạn chấm công.', true) + chips('data-hscvdiem', [{ k: '', t: 'Chưa chọn' }].concat(dsDiem), s.diem) :
+      (s.chi_nhanh ? nhan('Nơi làm') + '<div style="font-size:15px">' + h(s.chi_nhanh) + '</div>' : '')) +
+    nhan('Ngày bắt đầu làm', 'Ngày đầu tiên đi làm ở tiệm.') + o('ngay_bat_dau', s.ngay_bat_dau, ' type="date"') +
+    nhan('Loại nhân viên', HS_LOAI_NV_PHU[s.loai_nv] || 'Toàn thời gian lương tháng, bán thời gian lương giờ.') + chips('data-hscvlnv', dsLoai, s.loai_nv) +
+    nhan('Email', 'Để nhận phiếu lương và thông báo nếu cần.', true) + o('email', s.email, ' type="email" inputmode="email" maxlength="140" autocomplete="email"') +
+    '</div>';
+  var ghi = sua ? '' : (kq.trang_thai === 'Đã duyệt' ? 'Hồ sơ đã duyệt. Cần đổi bộ phận, nơi làm thì báo Kế toán.' : 'Phần này đang khoá vì hồ sơ đã gửi duyệt.');
+  var html = (+cv.bi_tra ? '<div class="card" style="padding:12px 16px;background:#fef3f2;border:1px solid #fecdca;font-size:15px;color:#b42318">' + h(kq.nguoi_duyet_chu || 'Kế toán') + ' trả lại phần này: ' + h(kq.ly_do_tra_lai) + '</div>' : '') +
+    than + (ghi ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:4px 16px 12px;line-height:1.5">' + h(ghi) + '</div>' : '') + '<div style="height:20px"></div>';
+  var el = frame(cv.ten, html, sua ? { footer: '<button type="button" class="btn" data-hscvluu="1" style="margin:0;min-height:48px">Lưu phần này</button>' } : {});
+  var docO = function () { el.querySelectorAll('[data-hscvo]').forEach(function (x) { s[x.getAttribute('data-hscvo')] = x.value; }); };
+  var bam = async function (e) {
+    var t;
+    if (!sua) return;
+    if ((t = e.target.closest('[data-hscvdiem]'))) { docO(); s.diem = t.getAttribute('data-hscvdiem'); return hsCongViecVe(kq); }
+    if ((t = e.target.closest('[data-hscvlnv]'))) { docO(); s.loai_nv = t.getAttribute('data-hscvlnv'); return hsCongViecVe(kq); }
+    if (e.target.closest('[data-hscvbp]')) {
+      docO();
+      var bp = (chon.bo_phan || []).map(function (x) { return { value: x.k, label: x.ten }; });
+      if (!bp.length) { toast('Chưa có bộ phận nào. Báo Kế toán thêm bộ phận ở Cài đặt nhân sự.', 4500); return; }
+      sheet('Chọn bộ phận', bp, s.bo_phan, function (it) { s.bo_phan = it.value; s.ten_bo_phan = it.label; hsCongViecVe(kq); }, true);
+      return;
+    }
+    if (e.target.closest('[data-hscvluu]')) {
+      docO();
+      busy(true);
+      try {
+        var moi = await api('vagabond.ho_so_nhan_su.luu_cong_viec', { ma: kq.ma, ban_luu: kq.ban_luu,
+          du_lieu: JSON.stringify({ ho_ten: s.ho_ten, bo_phan: s.bo_phan, diem: s.diem, ngay_bat_dau: s.ngay_bat_dau, loai_nv: s.loai_nv, email: s.email }) });
+        hsTraVe(moi, 'Đã lưu phần Công việc ở tiệm.'); hsCvTay = null; hsVe(moi);
+      } catch (er) { busy(false); toast(errMsg(er), 5500); }
+    }
+  };
+  hsGanBam(el, bam);
+}
+
 /* Gắn một hàm bấm cho thân màn và thanh đáy của khung (thanh đáy nằm ngoài thân màn).
    Gán bằng onclick trên phần tử vừa vẽ nên vẽ lại màn không chồng thêm bộ nghe. */
 function hsGanBam(than, bam) {
@@ -92856,7 +92956,7 @@ function hsTraLaiSheet(kq) {
   return new Promise(function (res) {
     var chon = [];
     var ov = document.createElement('div'); ov.className = 'sh';
-    var dsPhan = (kq.phan || []).filter(function (p) { return p.tt !== 'an'; });
+    var dsPhan = (kq.cong_viec ? [{ k: 'cong_viec', ten: kq.cong_viec.ten }] : []).concat((kq.phan || []).filter(function (p) { return p.tt !== 'an'; }));
     var ve = function () {
       ov.innerHTML = '<div class="shb" style="padding:20px 16px calc(env(safe-area-inset-bottom,0px) + 16px)">' +
         '<div style="font-size:17px;font-weight:700;margin-bottom:8px">Trả lại hồ sơ</div>' +
@@ -102277,10 +102377,14 @@ mật khẩu, hoàn thiện hồ sơ nhân sự, được duyệt là chấm cô
 
 Ba hàng chip: trạng thái có đếm, bộ phận, ngày mời. Chip trạng thái trên từng dòng. Chạm một
 dòng: Gửi lại lời mời, Chép lời mời để dán Zalo, Huỷ lời mời. Form mời không lưu nháp trên máy (có email, số
-điện thoại người mới, máy quầy dùng chung): năm ô gửi một lần, chữ đã gõ giữ trong bộ nhớ khi vẽ lại. */
+điện thoại người mới, máy quầy dùng chung): năm ô gửi một lần, chữ đã gõ giữ trong bộ nhớ khi vẽ lại.
+v917 (anh Việt 19/12/2026): mời nhân viên chỉ bằng SỐ ĐIỆN THOẠI (họ tên tuỳ chọn). Máy tạo tài khoản đăng
+nhập bằng mã Zalo, gửi tin Zalo có link; chưa gửi được thì mở ngay màn chép lời mời dán Zalo. Người mới
+tự điền bộ phận, nơi làm, ngày bắt đầu, loại nhân viên trong hồ sơ (83-ho-so-nhan-su.js). Mời Phòng
+Nhân sự vẫn bằng email. */
 
 var MNV_TT = [
-  { k: '', t: 'Tất cả' }, { k: 'cho_mk', t: 'Chờ đặt mật khẩu', m: 'y' }, { k: 'cho_hs', t: 'Chờ hồ sơ', m: 'y' },
+  { k: '', t: 'Tất cả' }, { k: 'cho_mk', t: 'Chưa vào app', m: 'y' }, { k: 'cho_hs', t: 'Chờ hồ sơ', m: 'y' },
   { k: 'cho_duyet', t: 'Chờ duyệt', m: 'r' }, { k: 'vao_lam', t: 'Đã vào làm', m: 'g' }, { k: 'tat', t: 'Tài khoản tắt', m: 'x' }
 ];
 var MNV_NGAY = [{ k: '', t: 'Mọi lúc' }, { k: '7', t: '7 ngày' }, { k: '30', t: '30 ngày' }, { k: '90', t: '90 ngày' }];
@@ -102312,7 +102416,7 @@ function coQuyenMoiNv() { return !!(coQuyenCaiDatNs() || hasRole('VGB - Phòng N
 function mnvLoc(rows, loc, homNay, bo) {
   loc = loc || {};
   return (rows || []).filter(function (r) {
-    if (loc.tim && !vgbKhop([r.ho_ten, r.email, r.ten_bo_phan], loc.tim)) return false;
+    if (loc.tim && !vgbKhop([r.ho_ten, r.email, r.sdt, r.ten_bo_phan], loc.tim)) return false;
     if (bo !== 'tt' && loc.tt && r.tt !== loc.tt) return false;
     if (bo !== 'bp' && loc.bp && (r.loai === 'pns' ? 'pns' : r.bo_phan) !== loc.bp) return false;
     if (bo !== 'ngay' && loc.ngay) {
@@ -102331,6 +102435,11 @@ function mnvDem(rows, loc, homNay) {
   bp[''] = dsB.length;
   MNV_NGAY.forEach(function (x) { ngay[x.k] = mnvLoc(dsD, { ngay: x.k }, homNay).length; });
   return { tt: tt, bp: bp, ngay: ngay };
+}
+/* v917: chip tin Zalo mời của lời mời bằng số. */
+function mnvChipZalo(r) {
+  if (!+r.theo_so || r.tt === 'vao_lam' || r.tt === 'tat') return '';
+  return r.zalo_tt === 'da' ? dgChip('Đã gửi Zalo', 'g') : dgChip('Chưa gửi Zalo', 'y');
 }
 function mnvChipTt(k) {
   var x = MNV_TT.filter(function (y) { return y.k === k; })[0];
@@ -102370,7 +102479,7 @@ function mnvVe() {
   }).map(function (b) { return chip('data-mnvbp="' + h(b) + '"', h(bpTen[b]), dem.bp[b] || 0, loc.bp === b, '#4338ca'); })).join('');
   var hangNgay = MNV_NGAY.map(function (x) { return chip('data-mnvngay="' + x.k + '"', x.t, dem.ngay[x.k], (loc.ngay || '') === x.k, '#075985'); }).join('');
   var nut = '<div style="margin:0 12px 8px"><button type="button" class="btn" data-mnvmoi="1" style="margin:0;min-height:48px">✉️ Mời nhân viên</button></div>';
-  var tim = '<div style="margin:0 12px 8px"><input class="nt" id="mnv_tim" type="search" style="height:46px" placeholder="Tìm theo tên, email, bộ phận" value="' + h(loc.tim || '') + '" aria-label="Tìm lời mời"></div>';
+  var tim = '<div style="margin:0 12px 8px"><input class="nt" id="mnv_tim" type="search" style="height:46px" placeholder="Tìm theo tên, số điện thoại, bộ phận" value="' + h(loc.tim || '') + '" aria-label="Tìm lời mời"></div>';
   var loc3 = '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' +
     nhanHang('Trạng thái') + hang(hangTt) + nhanHang('Bộ phận') + hang(hangBp) + nhanHang('Ngày mời') + hang(hangNgay) + '</div>';
   var dong;
@@ -102385,11 +102494,11 @@ function mnvVe() {
       return '<div role="button" tabindex="0" data-phim="1" data-mnvdong="' + i + '" style="display:flex;flex-direction:row;align-items:center;gap:12px;min-height:64px;padding:12px 0;' +
         (i ? 'border-top:1px solid #f2f4f7;' : '') + 'cursor:pointer">' +
         '<span aria-hidden="true" style="flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#ccfbf1;color:#115e59;font-weight:700;font-size:15px">' + h(tdChuCai(r.ho_ten)) + '</span>' +
-        '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828);overflow-wrap:anywhere">' + h(r.ho_ten) + '</div>' +
-        '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:2px;overflow-wrap:anywhere">' + h([r.ten_bo_phan, r.email].filter(Boolean).join(' · ')) + '</div>' +
+        '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828);overflow-wrap:anywhere">' + h(r.ho_ten || 'Người mới, chưa ghi tên') + '</div>' +
+        '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:2px;overflow-wrap:anywhere">' + h([r.ten_bo_phan, +r.theo_so ? r.sdt : r.email].filter(Boolean).join(' · ')) + '</div>' +
         '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:2px">' + h(['mời ' + obDmy(r.ngay_moi), r.nguon].filter(Boolean).join(' · ')) + '</div>' +
         '<div style="margin-top:6px;display:flex;flex-direction:row;flex-wrap:wrap;gap:6px">' + mnvChipTt(r.tt) +
-          (r.email_tt === 'loi' ? dgChip('Email gửi chưa được', 'r') : '') + '</div></div>' +
+          (r.email_tt === 'loi' ? dgChip('Email gửi chưa được', 'r') : '') + mnvChipZalo(r) + '</div></div>' +
         '<span style="color:var(--ui-text-3,#98a2b3);font-size:20px">›</span></div>';
     }).join('') + '</div>';
   }
@@ -102402,8 +102511,8 @@ function mnvVe() {
       '<div style="margin-top:6px">' + dgChip(r.nhan_tt || 'Kế toán đã duyệt', 'g') + '</div></div>' +
       '<button type="button" class="btn" data-mnvob="' + i + '" style="flex:none;width:auto;margin:0;min-height:44px;padding:0 18px">Mời</button></div>';
   }).join('') + '</div><div class="sec">Đã mời</div>' : '';
-  var html = '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:0 16px 8px;line-height:1.5">Mời từng người bằng email có link riêng. ' +
-    'Người được mời đặt mật khẩu, hoàn thiện hồ sơ nhân sự, được duyệt là chấm công được.</div>' + nut + choHtml + tim + loc3 + dong + '<div style="height:20px"></div>';
+  var html = '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:0 16px 8px;line-height:1.5">Mời bằng số điện thoại: máy gửi tin Zalo có link vào app. ' +
+    'Người được mời đăng nhập bằng mã Zalo, tự điền hồ sơ, được duyệt là chấm công được.</div>' + nut + choHtml + tim + loc3 + dong + '<div style="height:20px"></div>';
   var k = frame('Mời nhân viên', html);
   var o = k.querySelector('#mnv_tim');
   if (o) {
@@ -102428,7 +102537,7 @@ function mnvVe() {
 /* Ba cách mời: từ đề xuất onboard đã duyệt (điền sẵn), thủ công cho nhân viên cũ, Phòng Nhân sự. */
 function mnvChonCach(cho) {
   var ds = [{ value: 'ob', icon: '📋', label: 'Từ đề xuất onboard đã duyệt', phu: cho.length ? cho.length + ' người chờ mời, thông tin điền sẵn' : 'Chưa có đề xuất nào đã duyệt mà chưa mời' },
-    { value: 'tay', icon: '✍️', label: 'Mời thủ công', phu: 'Nhân viên cũ, không có đề xuất onboard' }];
+    { value: 'tay', icon: '📱', label: 'Mời bằng số điện thoại', phu: 'Chỉ nhập số, người được mời tự điền hồ sơ' }];
   if (+(mnvKq || {}).moi_pns) ds.push({ value: 'pns', icon: '🏢', label: 'Tài khoản Phòng Nhân sự', phu: 'Đơn vị dịch vụ nhân sự bên ngoài' });
   sheet('Mời nhân viên', ds, '', function (it) {
     if (it.value === 'ob') {
@@ -102460,8 +102569,13 @@ function mnvMo(r) {
   if (!r) return;
   var viec = [];
   if (r.tt !== 'vao_lam' && r.tt !== 'tat') {
-    viec.push({ value: 'lai', label: 'Gửi lại lời mời', phu: r.tt === 'cho_mk' ? 'Email mới có link đặt mật khẩu mới' : 'Gửi lại email mời tới ' + r.email, icon: '✉️' });
-    viec.push({ value: 'zalo', label: 'Chép lời mời để dán Zalo', phu: r.tt === 'cho_mk' ? 'Kèm link đặt mật khẩu mới; link trong email cũ hết dùng được' : 'Lời mời dạng chữ', icon: '💬' });
+    if (+r.theo_so) {
+      viec.push({ value: 'lai', label: 'Gửi lại tin Zalo mời', phu: 'Tin Zalo có link vào app tới ' + r.sdt, icon: '📱' });
+      viec.push({ value: 'zalo', label: 'Chép lời mời để dán Zalo', phu: 'Link app và cách đăng nhập bằng mã Zalo', icon: '💬' });
+    } else {
+      viec.push({ value: 'lai', label: 'Gửi lại lời mời', phu: r.tt === 'cho_mk' ? 'Email mới có link đặt mật khẩu mới' : 'Gửi lại email mời tới ' + r.email, icon: '✉️' });
+      viec.push({ value: 'zalo', label: 'Chép lời mời để dán Zalo', phu: r.tt === 'cho_mk' ? 'Kèm link đặt mật khẩu mới; link trong email cũ hết dùng được' : 'Lời mời dạng chữ', icon: '💬' });
+    }
   }
   if (r.tt === 'cho_mk' && (r.loai === 'pns' || r.nguon === 'Mời trực tiếp')) {
     viec.push({ value: 'huy', label: 'Huỷ lời mời', phu: 'Mời nhầm: xoá lời mời, tắt tài khoản vừa tạo', icon: '⛔' });
@@ -102478,14 +102592,21 @@ function mnvMo(r) {
 }
 
 async function mnvGuiLai(r) {
-  if (!await hoiCo('Gửi lại lời mời cho ' + r.ho_ten + '?', 'Email mời gửi lại tới ' + r.email + '.', 'Gửi lại')) return;
+  var ten = r.ho_ten || r.sdt;
+  if (!await hoiCo('Gửi lại lời mời cho ' + ten + '?', +r.theo_so ? 'Tin Zalo mời gửi lại tới ' + r.sdt + '.' : 'Email mời gửi lại tới ' + r.email + '.', 'Gửi lại')) return;
   busy(true);
-  try { await api('vagabond.moi_nhan_vien.gui_lai', { k: r.k }); busy(false); toast('Đã gửi lại lời mời.', 3500); mnvKq = null; go(scrMoiNv, true); }
+  try {
+    var kq = await api('vagabond.moi_nhan_vien.gui_lai', { k: r.k }); busy(false);
+    var chuaGui = !!(kq && kq.cau && !+kq.da_gui);
+    toast((kq && kq.cau) || 'Đã gửi lại lời mời.', chuaGui ? 5500 : 3500);
+    if (chuaGui) { go(function () { return scrMoiNvZalo(r); }); return; }
+    mnvKq = null; go(scrMoiNv, true);
+  }
   catch (e) { busy(false); toast(errMsg(e), 5000); }
 }
 
 async function mnvHuy(r) {
-  if (!await hoiCo('Huỷ lời mời ' + r.ho_ten + '?', 'Xoá lời mời và tắt tài khoản vừa tạo cho ' + r.email + '. Người đó chưa vào app nên không mất gì đã điền.', 'Huỷ lời mời', true)) return;
+  if (!await hoiCo('Huỷ lời mời ' + (r.ho_ten || r.sdt) + '?', 'Xoá lời mời và tắt tài khoản vừa tạo cho ' + (+r.theo_so ? r.sdt : r.email) + '. Người đó chưa vào app nên không mất gì đã điền.', 'Huỷ lời mời', true)) return;
   busy(true);
   try { await api('vagabond.moi_nhan_vien.huy', { k: r.k }); busy(false); toast('Đã huỷ lời mời.', 3500); mnvKq = null; go(scrMoiNv, true); }
   catch (e) { busy(false); toast(errMsg(e), 5000); }
@@ -102493,14 +102614,18 @@ async function mnvHuy(r) {
 
 /* Màn chữ để dán Zalo. Chép bằng nút ngay trên màn (iPhone chỉ cho chép trong lúc bấm, không
    chép được sau khi chờ máy chủ trả lời). */
-async function scrMoiNvZalo(r) {
+async function scrMoiNvZalo(r, chuSan) {
   var td = 'Lời mời để dán Zalo';
-  frame(td, '<div class="emp"><div class="e1">⏳</div><div>Đang soạn lời mời...</div></div>');
   var kq;
-  try { kq = await api('vagabond.moi_nhan_vien.chep_zalo', { k: r.k }); }
-  catch (e) { frame(td, '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e)) + '</div></div>'); return; }
+  if (chuSan) kq = { chu: chuSan };
+  else {
+    frame(td, '<div class="emp"><div class="e1">⏳</div><div>Đang soạn lời mời...</div></div>');
+    try { kq = await api('vagabond.moi_nhan_vien.chep_zalo', { k: r.k }); }
+    catch (e) { frame(td, '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e)) + '</div></div>'); return; }
+  }
   var k = frame(td, '<div class="card" style="padding:12px 16px"><div style="font-size:13px;color:var(--ui-text-2,#475467);margin-bottom:8px;line-height:1.5">' +
-    'Gửi riêng cho ' + h(r.ho_ten) + ', không dán vào nhóm: link đặt mật khẩu chỉ dành cho người này.</div>' +
+    (+r.theo_so ? 'Gửi riêng cho ' + h(r.ho_ten || r.sdt) + ' qua Zalo số ' + h(r.sdt) + '. Người này đăng nhập bằng mã Zalo gửi về đúng số đó.</div>' :
+      'Gửi riêng cho ' + h(r.ho_ten) + ', không dán vào nhóm: link đặt mật khẩu chỉ dành cho người này.</div>') +
     '<textarea class="nt" id="mnv_zalo" readonly style="width:100%;min-height:180px;font-size:15px;line-height:1.5;padding:10px">' + h(kq.chu || '') + '</textarea></div>',
     { footer: '<button type="button" class="btn" data-mnvchep="1" style="margin:0;min-height:48px">Chép lời mời</button>' });
   var bam = function (e) {
@@ -102512,6 +102637,21 @@ async function scrMoiNvZalo(r) {
     } catch (er) { if (o) { o.focus(); o.select(); } toast('Máy không cho chép tự động. Bấm giữ vào khung chữ để chép.', 4500); }
   };
   mnvGan(k, bam);
+}
+
+/* THUẦN (v917): số di động 10 số bắt đầu bằng 0 (cùng cách đọc với máy chủ moi_nhan_vien.so_10), sai là rỗng. */
+function mnvSo10(v) {
+  var so = String(v || '').replace(/[^0-9]/g, '');
+  if (so.length === 11 && so.indexOf('84') === 0) so = so.slice(2);
+  else if (so.length === 10 && so.charAt(0) === '0') so = so.slice(1);
+  return so.length === 9 ? '0' + so : '';
+}
+/* Sau khi mời: chưa gửi được tin Zalo thì mở ngay màn chép lời mời để dán Zalo. */
+function mnvSauMoi(kq, r) {
+  toast((kq && kq.loi_nhan) || 'Đã gửi lời mời.', 5500);
+  mnvForm = null; mnvKq = null;
+  if (kq && kq.chu && r) { go(function () { return scrMoiNvZalo(r, kq.chu); }); return; }
+  go(scrMoiNv, true);
 }
 
 /* Form mời: năm ô. Mã danh mục (bộ phận, điểm làm) chọn từ danh sách, máy chủ kiểm lại. */
@@ -102551,9 +102691,23 @@ function scrMoiNvForm() {
       dong('Bộ phận', r.ten_bo_phan) + dong('Loại nhân viên', loaiNv ? loaiNv.t + ' (' + loaiNv.p.replace('.', '').toLowerCase() + ')' : r.hinh_thuc) +
       dong('Phân loại', r.phan_loai) + dong('Mức lương chính thức', r.luong ? money(r.luong) + (r.cach_tinh_luong === 'Theo giờ' ? ' đ/giờ' : ' đ/tháng') : '') +
       dong('Thử việc', r.thang_thu_viec ? r.thang_thu_viec + ' tháng, ' + r.ty_le_thu_viec + '% lương' : 'Không thử việc') + '</div>' +
-      (r.email ? '' : '<div class="card" style="padding:12px 16px;border:1.5px solid #fecaca;background:#fef2f2;font-size:14px;line-height:1.45;color:#991b1b">' +
-        'Đề xuất chưa có email người mới nên chưa gửi được thư mời. Mở đề xuất onboard ở Tuyển dụng, thêm email rồi duyệt lại.</div>') +
+      (r.email || mnvSo10(r.sdt) ? '' : '<div class="card" style="padding:12px 16px;border:1.5px solid #fecaca;background:#fef2f2;font-size:14px;line-height:1.45;color:#991b1b">' +
+        'Đề xuất chưa có số điện thoại đúng của người mới nên chưa mời được. Mở đề xuất onboard ở Tuyển dụng, sửa số rồi duyệt lại.</div>') +
+      (!r.email && mnvSo10(r.sdt) ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:0 16px 8px;line-height:1.5">Đề xuất không có email: máy gửi tin Zalo mời tới số ' +
+        h(mnvSo10(r.sdt)) + ', người mới đăng nhập bằng mã Zalo.</div>' : '') +
       '<div class="card" style="padding:4px 16px 16px">' + chucVu + '</div>';
+  } else if (!laPns) {
+    /* v917 (anh Việt 19/12/2026): mời chỉ bằng số điện thoại. Bộ phận, nơi làm, ngày bắt đầu, loại
+       nhân viên người mới tự điền trong hồ sơ; gói quyền theo bộ phận xếp khi duyệt hồ sơ. */
+    than = '<div class="card" style="padding:4px 16px 16px">' +
+      nhan('Số điện thoại', 'Máy gửi tin Zalo có link vào app tới số này. Người được mời đăng nhập bằng mã Zalo gửi về số đó.') +
+      o('mnv_sdt', s.sdt, ' type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="Ví dụ 0901 234 567"') +
+      nhan('Họ và tên', 'Không bắt buộc. Để nhận ra trong danh sách; người mới tự ghi lại đúng như giấy tờ.') +
+      o('mnv_ho_ten', s.ho_ten, ' maxlength="140" autocomplete="off"') + '</div>' +
+      '<div class="card" style="padding:12px 16px;font-size:13px;color:var(--ui-text-2,#475467);line-height:1.55">' +
+      '<div style="font-size:14px;font-weight:700;color:var(--ui-ink,#101828);margin-bottom:4px">Người được mời tự điền</div>' +
+      'Họ tên, bộ phận, nơi làm, ngày bắt đầu, loại nhân viên, căn cước, tài khoản nhận lương. Máy soát căn cước, tên chủ tài khoản; ' +
+      'người duyệt hồ sơ xem lại rồi bấm Duyệt, lúc đó tài khoản mới được mở đúng phân hệ của bộ phận.</div>';
   } else {
     than = '<div class="card" style="padding:4px 16px 16px">' +
       (laPns ? '<div style="font-size:14px;font-weight:700;margin:14px 0 2px">Tài khoản Phòng Nhân sự</div>' :
@@ -102574,7 +102728,8 @@ function scrMoiNvForm() {
   var doc = function () {
     var g = function (id) { var x = document.querySelector('#' + id); return x ? x.value : ''; };
     if (tuOb) return;
-    s.email = g('mnv_email'); s.ho_ten = g('mnv_ho_ten'); s.sdt = g('mnv_sdt');
+    s.ho_ten = g('mnv_ho_ten'); s.sdt = g('mnv_sdt');
+    if (laPns) s.email = g('mnv_email');
     if (!laPns) s.ngay_bat_dau = g('mnv_ngay');
   };
   var bam = async function (e) {
@@ -102591,8 +102746,18 @@ function scrMoiNvForm() {
     }
     if (e.target.closest('[data-mnvgui]')) {
       doc();
-      if (tuOb && !s.ob.email) { toast('Đề xuất onboard chưa có email người mới. Thêm email ở đề xuất rồi duyệt lại.', 5000); return; }
-      var thieu = !String(s.ho_ten).trim() ? 'Chưa nhập họ tên.' : (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(String(s.email).trim()) ? 'Email chưa đúng.' :
+      if (tuOb && !s.ob.email && !mnvSo10(s.ob.sdt)) { toast('Đề xuất onboard chưa có số điện thoại đúng của người mới. Sửa số ở đề xuất rồi duyệt lại.', 5000); return; }
+      if (!tuOb && !laPns) {
+        if (!mnvSo10(s.sdt)) { toast('Số điện thoại chưa đúng. Nhập số di động 10 số.', 3500); return; }
+        if (!await hoiCo('Mời số ' + mnvSo10(s.sdt) + '?', 'Máy tạo tài khoản đăng nhập bằng số này và gửi tin Zalo có link vào app. Người được mời tự điền hồ sơ.', 'Gửi lời mời')) return;
+        busy(true);
+        try {
+          var kqs = await api('vagabond.moi_nhan_vien.moi', { du_lieu: JSON.stringify({ loai: 'nhan_vien', sdt: s.sdt, ho_ten: s.ho_ten }) });
+          busy(false); mnvSauMoi(kqs, { k: kqs.k, ho_ten: String(s.ho_ten || '').trim(), sdt: mnvSo10(s.sdt), theo_so: 1 });
+        } catch (er1) { busy(false); toast(errMsg(er1), 5500); }
+        return;
+      }
+      var thieu = !String(s.ho_ten).trim() ? 'Chưa nhập họ tên.' : ((laPns || (tuOb && s.email)) && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(String(s.email).trim()) ? 'Email chưa đúng.' :
         (!laPns && !s.bo_phan ? 'Chưa chọn bộ phận.' : (!laPns && !tuOb && !s.loai_nv ? 'Chưa chọn loại nhân viên.' :
         (!laPns && !tuOb && s.chuc_vu === 'ql_diem' && !s.diem ? 'Quản lý điểm bán cần chọn chi nhánh.' : ''))));
       if (thieu) { toast(thieu, 3500); return; }
@@ -102605,8 +102770,7 @@ function scrMoiNvForm() {
           chuc_vu: laPns ? '' : s.chuc_vu, loai_nv: laPns ? '' : s.loai_nv };
         var kq2 = await api('vagabond.moi_nhan_vien.moi', { du_lieu: JSON.stringify(gui) });
         busy(false);
-        toast(kq2.loi_nhan || 'Đã gửi lời mời.', 5000);
-        mnvForm = null; mnvKq = null; go(scrMoiNv, true);
+        mnvSauMoi(kq2, tuOb ? { k: kq2.k, ho_ten: s.ob.ho_ten, sdt: mnvSo10(s.ob.sdt), theo_so: s.ob.email ? 0 : 1 } : null);
       } catch (er) { busy(false); toast(errMsg(er), 5000); }
     }
   };

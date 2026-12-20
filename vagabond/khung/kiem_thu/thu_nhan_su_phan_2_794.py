@@ -378,7 +378,8 @@ def _tu_duyet():
 	la("nhân viên chính chủ", hs_m.tu_duyet_chu({"Sales User"}, True), False)
 	src = (GOC / "vagabond/ho_so_nhan_su.py").read_text()
 	g = src[src.index("def gui(ma=None"):src.index("def _chuyen(")]
-	dung("vẫn kiểm thiếu (kể cả lời đồng ý) trước khi duyệt", g.index("con_thieu(") < g.index("tu_duyet_chu("))
+	# v917: danh sách thiếu đi qua MỘT hàm _thieu_cua (con_thieu_du, cộng phần Công việc ở tiệm).
+	dung("vẫn kiểm thiếu (kể cả lời đồng ý) trước khi duyệt", g.index("_thieu_cua(doc)") < g.index("tu_duyet_chu("))
 	dung("tạo hồ sơ Nhân viên như nút Duyệt", "_tao_nhan_vien(doc)" in g)
 	js = (GOC / "vagabond/public/js/bep/83-ho-so-nhan-su.js").read_text()
 	dung("bỏ dòng tự nén ảnh ở màn Căn cước", "tự nén ảnh và tự đặt tên" not in js)

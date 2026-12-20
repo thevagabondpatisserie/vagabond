@@ -131,6 +131,72 @@ def kiem_chuc_vu(v):
 	return "", cv
 
 
+# v917 (anh Việt 19/12/2026): "cứ nhập số điện thoại thôi thì bot tự gửi link onboard, thông tin
+# thì nhân viên tự điền, mình soát lại". Người mời chỉ nhập SỐ ĐIỆN THOẠI (họ tên tuỳ chọn để nhận
+# ra trong danh sách). Tài khoản đăng nhập bằng số và mã Zalo (dang_nhap_nv, v891), không có mật
+# khẩu, không có email thật: tên tài khoản là một địa chỉ máy đặt theo số, không nhận thư.
+# Bộ phận, nơi làm, ngày bắt đầu, loại nhân viên do người mới tự điền trong hồ sơ (phần Công việc
+# ở tiệm); gói quyền theo bộ phận chỉ xếp khi người duyệt bấm Duyệt hồ sơ, nên cầm link không tự
+# cấp quyền được.
+DUOI_EMAIL_AO = "nv.thevagabondpatisserie.com"
+
+
+def so_10(sdt):
+	"""THUẦN: số di động Việt Nam dạng 10 số bắt đầu bằng 0, không đọc được thì rỗng. Cùng
+	cách đọc với đăng nhập bằng mã Zalo (dang_nhap_nv.chin_so) để mời và đăng nhập khớp nhau."""
+	from vagabond.dang_nhap_nv import chin_so
+	s = chin_so(sdt)
+	return "0" + s if s else ""
+
+
+def email_ao(sdt):
+	"""THUẦN: tên tài khoản của người mời bằng số (Frappe bắt tài khoản có dạng email)."""
+	s = so_10(sdt)
+	return "%s@%s" % (s, DUOI_EMAIL_AO) if s else ""
+
+
+def la_email_ao(email):
+	"""THUẦN: tài khoản này là tài khoản mời bằng số (không nhận thư)."""
+	return str(email or "").strip().lower().endswith("@" + DUOI_EMAIL_AO)
+
+
+def kiem_moi_so(du_lieu):
+	"""THUẦN: đọc form mời bằng số. Trả (câu lỗi, {"sdt", "ho_ten"})."""
+	d = du_lieu if isinstance(du_lieu, dict) else {}
+	sdt = so_10(d.get("sdt"))
+	if not sdt:
+		return "Số điện thoại chưa đúng. Nhập số di động 10 số của người được mời.", None
+	return "", {"sdt": sdt, "ho_ten": _chu(d.get("ho_ten"), 140)}
+
+
+def van_ban_zalo_so(ho_ten, sdt, dia_chi_app):
+	"""THUẦN: lời mời dạng chữ cho tài khoản mời bằng số (dán Zalo khi chưa có mẫu tin Zalo)."""
+	return "\n".join((
+		"Chào %s, The Vagabond Pâtisserie mời bạn vào app nhân viên." % (ho_ten or "bạn"),
+		"1. Mở %s" % dia_chi_app,
+		"2. Bấm Đăng nhập bằng mã Zalo, nhập số %s, nhập mã 6 số Zalo gửi về." % (sdt or "điện thoại của bạn"),
+		"3. Điền hồ sơ nhân sự (bộ phận, ngày bắt đầu, căn cước, tài khoản nhận lương), bấm Gửi duyệt.",
+		"Hồ sơ được duyệt là chấm công được ngay.",
+	))
+
+
+def tham_so_zns_moi(ho_ten, link, ngay=None):
+	"""THUẦN: tham số mẫu tin Zalo Mời nhân viên (mẫu 686797, 19/12/2026): ten_nhan_vien (tối đa 30 ký tự),
+	ngay_moi (dd/mm/yyyy, Zalo bắt mẫu giao dịch có tham số định danh) và link là PHẦN SAU tên miền:
+	nút của mẫu ghi sẵn https://app.thevagabondpatisserie.com/<link> (Zalo chỉ cho tham số URL nối sau
+	một địa chỉ cố định, như mẫu Xác nhận đơn đặt bánh)."""
+	from urllib.parse import urlsplit
+	p = urlsplit(str(link or ""))
+	duong = (p.path or "").lstrip("/") + ("?" + p.query if p.query else "")
+	nm = ""
+	if ngay:
+		nm = ngay.strftime("%d/%m/%Y") if hasattr(ngay, "strftime") else str(ngay)
+		if re.match(r"^\d{4}-\d{2}-\d{2}$", nm):
+			nm = "%s/%s/%s" % (nm[8:10], nm[5:7], nm[0:4])
+	return {"ten_nhan_vien": (" ".join(str(ho_ten or "").split()) or "bạn")[:30], "ngay_moi": nm[:20],
+		"link": duong[:200]}
+
+
 def loai_nv_tu_onboard(cach_tinh_luong, hinh_thuc=None):
 	"""THUẦN: loại nhân viên của người mời từ đề xuất onboard. Lương theo giờ là bán thời gian,
 	lương theo tháng là toàn thời gian (như iPOS HRM); phiếu cũ chưa có cách tính lương thì đọc
@@ -460,15 +526,20 @@ def _gui(email, nguoi, moi, p, la_pns, ref_dt, ref_name):
 			"vẫn lỗi thì báo quản trị xem hộp thư gửi đi." % email)
 
 
+# Hồ sơ hiện trên danh sách Mời nhân viên: đã gửi email mời, mời ở màn này, hoặc (v917, Codex #882)
+# đã gửi hay thử gửi tin Zalo mời (lời mời bằng số từ đề xuất onboard), để Chép lời mời, Gửi lại được.
+LOC_DANH_SACH = [["email_moi", "is", "set"], ["nguon", "=", NGUON_MOI], ["zalo_moi", "is", "set"]]
+
+
 @frappe.whitelist()
 def danh_sach():
 	"""Danh sách lời mời cho màn Mời nhân viên. Không có giấy tờ, lương, số tài khoản."""
 	_kiem()
 	from vagabond import ho_so_nhan_su as hs_m
 	from vagabond.onboard import VAI_PNS
-	hs = frappe.get_all(hs_m.DT, or_filters=[["email_moi", "is", "set"], ["nguon", "=", NGUON_MOI]],
+	hs = frappe.get_all(hs_m.DT, or_filters=LOC_DANH_SACH,
 		fields=["name", "ho_ten", "email", "bo_phan", "ten_bo_phan", "chi_nhanh", "ngay_bat_dau", "trang_thai", "nguoi_dung",
-			"nguon", "onboard", "tai_khoan_moi", "email_moi", "creation"], limit_page_length=0)
+			"nguon", "onboard", "tai_khoan_moi", "email_moi", "creation", "sdt", "nv_tu_dien", "zalo_moi"], limit_page_length=0)
 	nguoi = {r.nguoi_dung for r in hs if r.nguoi_dung}
 	pns = frappe.get_all("Has Role", filters={"role": VAI_PNS, "parenttype": "User"}, pluck="parent", limit_page_length=0)
 	nguoi |= set(pns)
@@ -481,11 +552,13 @@ def danh_sach():
 		x = u.get(r.nguoi_dung) or {}
 		bat = int(x.get("enabled") or 0) if r.nguoi_dung else 1
 		tt = trang_thai(r.trang_thai, bool(x.get("last_login") or x.get("last_active")), bat)
-		dong.append({"k": r.name, "loai": "nhan_vien", "ho_ten": r.ho_ten or "", "email": r.email or "",
+		so = la_email_ao(r.nguoi_dung)
+		dong.append({"k": r.name, "loai": "nhan_vien", "ho_ten": r.ho_ten or "", "email": r.email or "", "sdt": r.sdt or "",
+			"theo_so": 1 if so else 0, "zalo_tt": (r.zalo_moi or "chua") if so else "",
 			"bo_phan": r.bo_phan or "", "ten_bo_phan": r.ten_bo_phan or "", "diem": r.chi_nhanh or "",
 			"ngay_moi": str(r.creation)[:10], "ngay_bat_dau": str(r.ngay_bat_dau or "")[:10],
 			"nguon": "Mời trực tiếp" if r.nguon == NGUON_MOI else ("Onboard" if r.onboard else (r.nguon or "")),
-			"tt": tt, "email_tt": email_tt(r.nguon, r.email_moi, eq.get(r.email_moi))})
+			"tt": tt, "email_tt": "" if so else email_tt(r.nguon, r.email_moi, eq.get(r.email_moi))})
 	for p in sorted(set(pns)):
 		x = u.get(p)
 		if not x:
@@ -542,6 +615,13 @@ def moi(du_lieu=None):
 	_kiem(pns=isinstance(d, dict) and d.get("loai") == "pns")
 	if isinstance(d, dict) and d.get("onboard"):
 		return _moi_tu_onboard(d)
+	if not isinstance(d, dict) or (d.get("loai") != "pns" and not d.get("email")):
+		# v917: mời nhân viên chỉ bằng số điện thoại (màn app chỉ còn đường này). Đường mời bằng
+		# email kèm bộ phận, chức vụ giữ nguyên cho lời gọi cũ và cho Phòng Nhân sự.
+		loi, p = kiem_moi_so(d)
+		if loi:
+			frappe.throw(loi)
+		return _moi_theo_so(p)
 	loi, p = kiem_moi(d, _bo_phan_co(), _diem_co())
 	if loi:
 		frappe.throw(loi)
@@ -610,6 +690,114 @@ def _moi_nv(p):
 	return {"ok": 1, "k": doc.name, "tai_khoan_moi": 1 if moi_tao else 0,
 		"loi_nhan": " ".join(x for x in ("Đã gửi lời mời tới %s." % p["email"],
 			"" if moi_tao else "Email này đã có tài khoản app nên thư không có nút đặt mật khẩu.", bao, goi) if x)}
+
+
+def _giu_khoa(khoa, cau):
+	"""Khoá tên giữ tới khi giao dịch KẾT THÚC (cùng lý do với _khoa_email, Codex #678 vòng 3)."""
+	if not frappe.db.sql("select get_lock(%s, 10)", (khoa,))[0][0]:
+		frappe.throw(cau)
+
+	def nha():
+		try:
+			frappe.db.sql("select release_lock(%s)", (khoa,))
+		except Exception:
+			pass
+	frappe.db.after_commit.add(nha)
+	frappe.db.after_rollback.add(nha)
+
+
+def _so_da_co(sdt):
+	"""Câu chặn khi số đã có hồ sơ nhân sự hoặc đã gắn tài khoản app; rỗng là mời được. Đọc đủ
+	mọi dòng (sổ mẫu lỗi loại 2) và so 9 số cuối vì số lưu nhiều dạng (dấu cách, +84)."""
+	from vagabond import ho_so_nhan_su as hs_m
+	from vagabond.dang_nhap_nv import _cap_so_tai_khoan, chin_so, tai_khoan_theo_so
+	so9 = chin_so(sdt)
+	for r in frappe.get_all(hs_m.DT, filters={"sdt": ["is", "set"]}, fields=["name", "ho_ten", "trang_thai", "sdt"],
+			limit_page_length=0):
+		if chin_so(r.sdt) == so9:
+			return "Số %s đã có hồ sơ nhân sự của %s (%s). Mở ở ô Nhân viên, không mời lại." % (
+				sdt, r.ho_ten or "người chưa ghi tên", (r.trang_thai or "").lower())
+	tk = sorted(tai_khoan_theo_so(so9, _cap_so_tai_khoan()))
+	if tk:
+		return ("Số %s đã gắn tài khoản app %s. Người này đăng nhập bằng mã Zalo được luôn, không cần mời. "
+			"Mời nhầm số thì kiểm lại số." % (sdt, ", ".join(tk)))
+	return ""
+
+
+def _tai_khoan_so(sdt, ho_ten):
+	"""Tài khoản đăng nhập bằng số cho lời mời bằng số. Tài khoản cùng tên đã có (lời mời cũ bị
+	huỷ, máy đã tắt và gỡ số) thì bật lại; tài khoản đó chưa từng vào app (huy_duoc)."""
+	email = email_ao(sdt)
+	r = frappe.db.sql("select enabled from `tabUser` where name=%s for update", (email,))
+	if r:
+		if int(r[0][0] or 0):
+			frappe.throw("Tài khoản %s đang bật nhưng chưa gắn số này. Báo quản trị kiểm Quản lý người dùng." % email)
+		frappe.db.set_value("User", email, {"enabled": 1, "mobile_no": sdt})
+		return email
+	phan = str(ho_ten or "").split()
+	u = frappe.get_doc({"doctype": "User", "email": email, "first_name": " ".join(phan[:-1]) or ho_ten or "Người mới",
+		"last_name": phan[-1] if len(phan) > 1 else sdt[-4:], "user_type": "System User", "enabled": 1,
+		"send_welcome_email": 0, "mobile_no": sdt})
+	u.flags.ignore_permissions = True
+	u.insert(ignore_permissions=True)
+	return email
+
+
+def _moi_theo_so(p):
+	"""v917: mời bằng số điện thoại. Tạo tài khoản đăng nhập bằng số, hồ sơ nhân sự để người mới
+	tự điền (nv_tu_dien), gửi tin Zalo có link. Bấm hai lần chỉ ra một lời mời: khoá theo số, đọc
+	lại sau khoá."""
+	from vagabond import ho_so_nhan_su as hs_m
+	sdt = p["sdt"]
+	_giu_khoa("vgb_moi_nv:so:" + sdt, "Đang gửi lời mời cho số này. Đợi một chút rồi mở lại danh sách.")
+	chan = _so_da_co(sdt)
+	if chan:
+		frappe.throw(chan)
+	nguoi = _tai_khoan_so(sdt, p["ho_ten"])
+	doc = frappe.new_doc(hs_m.DT)
+	doc.update({"onboard": None, "nguon": NGUON_MOI, "ho_ten": p["ho_ten"], "ten_khong_dau": hs_m.slug(p["ho_ten"]),
+		"email": "", "sdt": sdt, "nguoi_dung": nguoi, "tai_khoan_moi": 1, "nv_tu_dien": 1,
+		"trang_thai": hs_m.CHUA_GUI, "ban_luu": 0})
+	hs_m._ghi_nk(doc, "Mời nhân viên bằng số điện thoại", "Người mới tự điền bộ phận, nơi làm, ngày bắt đầu")
+	doc.flags.vgb_ho_so = True
+	doc.insert(ignore_permissions=True)
+	da_gui, cau = _gui_zalo_moi(doc)
+	return {"ok": 1, "k": doc.name, "tai_khoan_moi": 1, "da_gui": 1 if da_gui else 0,
+		"loi_nhan": ("Đã gửi tin Zalo mời tới %s." % sdt) if da_gui else ("%s. Chép lời mời để dán Zalo cho %s." % (cau, sdt)),
+		"chu": "" if da_gui else van_ban_zalo_so(p["ho_ten"], sdt, _dia_chi_app())}
+
+
+def _gui_zalo_moi(doc):
+	"""Gửi tin Zalo mời (mẫu ZNS ở Cài đặt, ô Mã mẫu ZNS mời nhân viên). Trả (đã gửi, câu). Zalo lỗi
+	hay chưa khai mẫu thì KHÔNG làm hỏng lời mời: tài khoản và hồ sơ vẫn tạo, người mời chép lời mời
+	dán Zalo. Ghi kết quả vào ô zalo_moi để danh sách hiện chip."""
+	from vagabond import ho_so_nhan_su as hs_m
+	if frappe.flags.get("vagabond_kiem_that"):
+		kq = (False, "Chưa gửi Zalo: đang chạy kiểm thử")
+	else:
+		from vagabond.lib import cfg
+		c = cfg()
+		mau = (c.get("zns_template_moi_nv") or "").strip()
+		if not mau:
+			kq = (False, "Chưa gửi Zalo: chưa khai mã mẫu tin Zalo mời nhân viên ở Cài đặt")
+		else:
+			from vagabond import zalo
+			from vagabond.lib import sdt84
+			try:
+				xong, loi = zalo.gui_tin(c, sdt84(doc.sdt), mau, tham_so_zns_moi(doc.ho_ten, _dia_chi_app() + "/ho-so-nhan-su",
+					frappe.utils.nowdate()),
+					dau_vet="vgb-mnv-%s" % str(doc.name)[-12:])
+				kq = (True, "Đã gửi tin Zalo mời") if xong else (False, "Chưa gửi Zalo: %s" % (loi or "Zalo từ chối")[:100])
+			except Exception as e:
+				from vagabond.loi_csdl import chet_giao_dich
+				if chet_giao_dich(e):
+					raise
+				frappe.log_error(frappe.get_traceback(), "moi_nhan_vien: gửi tin Zalo mời")
+				kq = (False, "Chưa gửi Zalo: lỗi kết nối Zalo")
+	doc.zalo_moi = "da" if kq[0] else "chua"
+	hs_m._ghi_nk(doc, kq[1], doc.sdt)
+	hs_m._luu(doc)
+	return kq
 
 
 def _kiem_cap_chuc_vu(cv):
@@ -703,21 +891,30 @@ def _moi_tu_onboard(d):
 		frappe.throw("Đề xuất onboard %s đang %s, chưa được Kế toán hoặc giám đốc duyệt nên chưa mời được." % (
 			ob.name, ob.trang_thai or "Nháp"))
 	email = str(ob.email or "").strip().lower()
-	if not RE_EMAIL.match(email):
-		frappe.throw("Đề xuất onboard chưa có email đúng của người mới. Sửa email ở đề xuất onboard rồi mời.")
-	_khoa_email(email)
+	# v917: email người mới không bắt buộc nữa; không có email thì mời bằng số trên đề xuất.
+	theo_so = not email
+	if theo_so:
+		sdt = so_10(ob.sdt)
+		if not sdt:
+			frappe.throw("Đề xuất onboard chưa có số điện thoại đúng của người mới. Sửa số ở đề xuất onboard rồi mời.")
+		_giu_khoa("vgb_moi_nv:so:" + sdt, "Đang gửi lời mời cho số này. Đợi một chút rồi mở lại danh sách.")
+	elif not RE_EMAIL.match(email):
+		frappe.throw("Email trên đề xuất onboard chưa đúng. Sửa email (hoặc xoá để mời bằng số điện thoại) rồi mời.")
+	else:
+		_khoa_email(email)
 	co = frappe.db.get_value(hs_m.DT, {"onboard": ob.name}, ["name", "ho_ten"], as_dict=True)
 	if co:
 		frappe.throw("Người này đã được mời (hồ sơ %s). Gửi lại lời mời trong danh sách Đã mời." % (co.ho_ten or co.name))
-	khac = frappe.db.sql("select name, ho_ten, trang_thai from `tab%s` where email=%%s or nguoi_dung=%%s limit 1 for update" % hs_m.DT,
-		(email, email), as_dict=True)
-	if khac:
-		frappe.throw("Email %s đã có hồ sơ nhân sự của %s (%s). Mở ở ô Nhân viên, không mời lại." % (
-			email, khac[0].ho_ten or "", khac[0].trang_thai or ""))
-	r = frappe.db.sql("select enabled from `tabUser` where name=%s for update", (email,))
-	if r and int(r[0][0] or 0) == 0:
-		frappe.throw("Tài khoản %s đang tắt nên người được mời không đăng nhập được. Bật lại ở Quản lý người dùng "
-			"rồi gửi lời mời lại." % email)
+	if not theo_so:
+		khac = frappe.db.sql("select name, ho_ten, trang_thai from `tab%s` where email=%%s or nguoi_dung=%%s limit 1 for update" % hs_m.DT,
+			(email, email), as_dict=True)
+		if khac:
+			frappe.throw("Email %s đã có hồ sơ nhân sự của %s (%s). Mở ở ô Nhân viên, không mời lại." % (
+				email, khac[0].ho_ten or "", khac[0].trang_thai or ""))
+		r = frappe.db.sql("select enabled from `tabUser` where name=%s for update", (email,))
+		if r and int(r[0][0] or 0) == 0:
+			frappe.throw("Tài khoản %s đang tắt nên người được mời không đăng nhập được. Bật lại ở Quản lý người dùng "
+				"rồi gửi lời mời lại." % email)
 	diem = ""
 	if cv == "ql_diem":
 		diem = diem_theo_ten(ob.noi_lam, _diem_co())
@@ -729,7 +926,7 @@ def _moi_tu_onboard(d):
 	# Codex #686: tao_tu_onboard ghi lỗi gửi thư rồi đi tiếp (đúng cho bước Phòng Nhân sự duyệt).
 	# Ở đây thư chưa vào hàng đợi thì DỪNG cả lượt như mời thủ công: không lưu hồ sơ, không cấp
 	# quyền, không báo đã gửi; đề xuất còn ở mục chờ mời để bấm lại.
-	if not doc.email_moi and not frappe.flags.vagabond_kiem_that:
+	if not theo_so and not doc.email_moi and not frappe.flags.vagabond_kiem_that:
 		frappe.throw("Chưa gửi được email mời tới %s nên chưa tạo lời mời. Kiểm email ở đề xuất onboard rồi bấm Mời "
 			"lại; vẫn lỗi thì báo quản trị xem hộp thư gửi đi." % email)
 	doc.chuc_vu = TEN_CV[cv]
@@ -738,10 +935,54 @@ def _moi_tu_onboard(d):
 	if bao:
 		hs_m._ghi_nk(doc, "Cấp quyền theo chức vụ " + TEN_CV[cv], bao)
 	hs_m._luu(doc)
-	ob_m._ghi_nk(ob, "Mời người mới vào app", email)
+	ob_m._ghi_nk(ob, "Mời người mới vào app", email or doc.sdt)
 	ob_m._luu(ob)
+	if theo_so:
+		da_gui = doc.get("zalo_moi") == "da"
+		dau = ("Đã gửi tin Zalo mời tới %s." % doc.sdt) if da_gui else (
+			"Đã tạo tài khoản đăng nhập bằng số %s nhưng chưa gửi được tin Zalo. Chép lời mời để dán Zalo." % doc.sdt)
+		return {"ok": 1, "k": ma, "tai_khoan_moi": 1, "da_gui": 1 if da_gui else 0,
+			"chu": "" if da_gui else van_ban_zalo_so(doc.ho_ten, doc.sdt, _dia_chi_app()),
+			"loi_nhan": " ".join(x for x in (dau, bao, _cau_goi(doc.nguoi_dung, doc.bo_phan)) if x)}
 	return {"ok": 1, "k": ma, "tai_khoan_moi": int(doc.tai_khoan_moi or 0),
 		"loi_nhan": " ".join(x for x in ("Đã gửi lời mời tới %s." % email, bao, _cau_goi(doc.nguoi_dung, doc.bo_phan)) if x)}
+
+
+def tu_moi_duoc(ma_ob, email):
+	"""v917: duyệt đề xuất này thì máy tự mời (đề xuất không email, chưa có hồ sơ) hoặc tự cập nhật
+	hồ sơ đã mời bằng số (duyệt lại)."""
+	from vagabond import ho_so_nhan_su as hs_m
+	co = frappe.db.get_value(hs_m.DT, {"onboard": ma_ob}, "nguoi_dung")
+	if co is not None:
+		return la_email_ao(co)
+	return not str(email or "").strip()
+
+
+def tu_moi_sau_duyet(ma_ob):
+	"""v917 (anh Việt 19/12/2026, kế toán bớt bấm): Kế toán hoặc giám đốc duyệt đề xuất onboard xong
+	thì máy mời người mới luôn, chức vụ Nhân viên. Mời hỏng (số trùng, email sai...) KHÔNG làm hỏng
+	việc duyệt: lùi điểm lưu, trả câu để ghi nhật ký đề xuất, đề xuất còn ở mục "Onboard đã duyệt,
+	chờ mời" của màn Mời nhân viên để mời tay. Gọi từ onboard.duyet sau khi đã lưu phiếu."""
+	from vagabond import ho_so_nhan_su as hs_m
+	from vagabond import onboard as ob_m
+	moc = "vgb_tu_moi_" + frappe.generate_hash(length=10)
+	frappe.db.savepoint(moc)
+	so_tb = len(frappe.local.message_log or [])
+	co = frappe.db.get_value(hs_m.DT, {"onboard": ma_ob}, "name")
+	try:
+		if co:
+			# Duyệt lại: cập nhật hồ sơ đã mời bằng số theo phiếu (sửa số thì đổi tài khoản).
+			hs_m.tao_tu_onboard(ob_m._doc_khoa(ma_ob))
+			return "Đã cập nhật hồ sơ nhân sự đã mời theo đề xuất."
+		kq = _moi_tu_onboard({"onboard": ma_ob, "chuc_vu": "nhan_vien"})
+		return kq.get("loi_nhan") or "Đã mời người mới."
+	except frappe.ValidationError as e:
+		frappe.db.rollback(save_point=moc)
+		if frappe.local.message_log:
+			del frappe.local.message_log[so_tb:]
+		if co:
+			return "Chưa tự cập nhật được hồ sơ đã mời: %s" % frappe.utils.strip_html(str(e)).strip()
+		return "Chưa tự mời được: %s Mời tay ở màn Mời nhân viên." % frappe.utils.strip_html(str(e)).strip()
 
 
 def _cau_goi(nguoi, bo_phan):
@@ -806,6 +1047,11 @@ def gui_lai(k=None):
 		frappe.throw("Hồ sơ đã duyệt, người này đã vào làm. Không cần gửi lại lời mời.")
 	if not nguoi:
 		frappe.throw("Hồ sơ chưa có tài khoản app. Mở ở ô Nhân viên, bấm Mời tạo tài khoản app.")
+	if la_email_ao(nguoi):
+		# v917: tài khoản mời bằng số không nhận thư: gửi lại tin Zalo.
+		da_gui, cau = _gui_zalo_moi(doc)
+		return {"ok": 1, "da_gui": 1 if da_gui else 0, "cau": "Đã gửi lại tin Zalo mời." if da_gui else
+			cau + ". Chép lời mời để dán Zalo."}
 	# v891 (anh Việt 17/12/2026): hồ sơ chưa duyệt thì thư gửi lại LUÔN có link đặt mật khẩu, kể
 	# cả khi người đó đã đăng nhập một lần: người mới hay quên mật khẩu vừa đặt (17/12 một bạn
 	# Giao hàng gõ sai 19 lần sau lần đăng nhập đầu). Sinh link không đổi mật khẩu đang dùng.
@@ -826,6 +1072,12 @@ def chep_zalo(k=None):
 	if not nguoi:
 		frappe.throw("Hồ sơ chưa có tài khoản app. Mở ở ô Nhân viên, bấm Mời tạo tài khoản app.")
 	_chan_tat(nguoi)
+	if loai != "pns" and la_email_ao(nguoi):
+		# v917: tài khoản mời bằng số đăng nhập bằng mã Zalo, không có link đặt mật khẩu.
+		from vagabond import ho_so_nhan_su as hs_m
+		hs_m._ghi_nk(doc, "Chép lời mời để dán Zalo")
+		hs_m._luu(doc)
+		return {"chu": van_ban_zalo_so(doc.ho_ten, doc.sdt, _dia_chi_app())}
 	if loai == "pns":
 		lk = "" if _dang_nhap(nguoi) else _lk_mk(nguoi)
 	else:
@@ -873,5 +1125,8 @@ def huy(k=None):
 	cau = " ".join(x for x in (cau, thu_goi_tu_dong(nguoi)) if x)
 	if nguoi and int(doc.tai_khoan_moi or 0) and not _vai_nghiep_vu(nguoi):
 		frappe.db.set_value("User", nguoi, "enabled", 0)
+		if la_email_ao(nguoi):
+			# v917: gỡ số khỏi tài khoản đã tắt để số đó mời lại được và không còn khớp đăng nhập.
+			frappe.db.set_value("User", nguoi, "mobile_no", None)
 	frappe.delete_doc(hs_m.DT, doc.name, ignore_permissions=True, force=True)
 	return {"ok": 1, "cau": cau}

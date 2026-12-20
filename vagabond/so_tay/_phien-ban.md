@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v922
+- Mời nhân viên và tài khoản Phòng Nhân sự
+- Mời người mới từ đề xuất onboard và chức vụ
+- Gói quyền tự xếp khi mời nhân viên theo bộ phận
+- Công việc ở tiệm trong hồ sơ người mời bằng số
+
 ## v921
 - Vagabond Atelier: App AI tự làm việc theo lời dặn
 - Vagabond Atelier: tạo app bằng lời từ nút trợ lý ở mọi màn

@@ -350,28 +350,33 @@ Một chỗ đặt nơi nhận email onboard và số mặc định của phiế
 - Đổi số mặc định chỉ áp cho phiếu mới, phiếu đã lập giữ số của nó.
 
 ## Mời nhân viên và tài khoản Phòng Nhân sự
-Từ khoá: mời nhân viên, mời tài khoản, mời tài khoản Phòng Nhân sự, link đăng ký, tài khoản chấm công, gửi lại lời mời, mời Phòng Nhân sự, tài khoản Adecco, VGB - Phòng Nhân sự, mời thủ công, nhân viên cũ, loại nhân viên
+Từ khoá: mời nhân viên, mời bằng số điện thoại, link đăng ký, tài khoản chấm công, tin Zalo mời, link vào app, mời tài khoản Phòng Nhân sự, gửi lại lời mời, mời thủ công, nhân viên cũ, chưa vào app
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Kế toán, giám đốc, Phòng Nhân sự | Mời nhân viên (/moi-nhan-vien) | [[Mời nhân viên]] [[Gửi lời mời]] |
 
-Mời từng người bằng email có link riêng: đặt mật khẩu, điền hồ sơ, được duyệt là chấm công. Người mới tuyển thì mời từ đề xuất onboard (mục dưới).
+Từ v917 chỉ cần SỐ ĐIỆN THOẠI. Người được mời tự điền mọi thứ khác.
 
-**Nhân viên cũ: mời thủ công**
-1. Nhân sự, ô Mời nhân viên, bấm [[Mời nhân viên]], chọn Mời thủ công.
-2. Điền Họ và tên, Email, Ngày gia nhập công ty, Chi nhánh, Bộ phận, Chức vụ, Loại nhân viên. Bấm [[Gửi lời mời]].
-3. Không có ô lương: lương nhân viên cũ Phòng Nhân sự giữ.
-4. Máy tự xếp gói quyền theo bộ phận đã chọn (xem mục Gói quyền tự xếp khi mời nhân viên theo bộ phận).
+**Mời bằng số điện thoại**
+1. Nhân sự, ô Mời nhân viên, bấm [[Mời nhân viên]], chọn Mời bằng số điện thoại.
+2. Nhập Số điện thoại (bắt buộc), Họ và tên nếu muốn. Bấm [[Gửi lời mời]].
+3. Máy gửi tin Zalo có link vào app. Chưa gửi được thì màn chép lời mời mở ra: bấm [[Chép lời mời]], dán Zalo riêng cho người đó.
+4. Người được mời mở link, bấm Đăng nhập bằng mã Zalo, nhập số, điền hồ sơ, bấm Gửi duyệt.
+5. Bộ phận chỉ mở quyền khi người duyệt bấm [[Duyệt hồ sơ]].
 
-**Tài khoản Phòng Nhân sự** (chỉ Kế toán, giám đốc): bấm [[Mời nhân viên]], chọn Tài khoản Phòng Nhân sự; rồi chọn tài khoản ở Cài đặt nhân sự.
+**Tài khoản Phòng Nhân sự** (chỉ Kế toán, giám đốc): chọn Tài khoản Phòng Nhân sự, vẫn mời bằng email.
 
 **Trên từng dòng đã mời**
 | Nút | Khi nào |
 |---|---|
-| [[Gửi lại lời mời]] | Chưa nhận thư, link hết hạn |
-| [[Chép lời mời để dán Zalo]] | Gửi riêng qua Zalo; tạo link mới, link email cũ hết dùng |
-| [[Huỷ lời mời]] | Mời nhầm, người đó chưa vào app |
+| [[Gửi lại tin Zalo mời]] | Chip Chưa gửi Zalo, người đó chưa nhận tin |
+| [[Chép lời mời để dán Zalo]] | Gửi tay qua Zalo |
+| [[Huỷ lời mời]] | Mời nhầm số, người đó chưa vào app |
+
+**Lưu ý**
+- Số đã có hồ sơ hoặc đã gắn tài khoản thì máy chặn: người đó đăng nhập bằng mã Zalo được luôn.
+- Tin Zalo cần quản trị khai Mã mẫu ZNS mời nhân viên ở Cài đặt. Chưa khai thì dùng nút chép lời mời.
 
 ## Mời người mới từ đề xuất onboard và chức vụ
 Từ khoá: mời từ onboard, onboard đã duyệt chờ mời, mời người mới, chức vụ, quản lý bộ phận, quản lý điểm bán, quản lý nhân sự, cấp quyền
@@ -381,8 +386,8 @@ Từ khoá: mời từ onboard, onboard đã duyệt chờ mời, mời người
 | Kế toán, giám đốc, Phòng Nhân sự | Mời nhân viên, mục Onboard đã duyệt, chờ mời | [[Mời]] [[Gửi lời mời]] |
 
 **Các bước**
-1. Kế toán hoặc giám đốc duyệt [[Đề xuất onboard]] xong là người đó hiện ở mục Onboard đã duyệt, chờ mời.
-2. Bấm [[Mời]]. Tên, email, ngày vào, chi nhánh, bộ phận, loại nhân viên, lương, thử việc lấy từ đề xuất, không nhập lại.
+1. Đề xuất không có email: Kế toán hoặc giám đốc duyệt [[Đề xuất onboard]] xong là máy mời luôn (từ v917): tin Zalo tới số trên đề xuất, chức vụ Nhân viên. Mời chưa được (số trùng...) thì người đó hiện ở mục Onboard đã duyệt, chờ mời. Sửa số trên đề xuất rồi duyệt lại khi người mới chưa gửi hồ sơ thì máy đổi sang tài khoản của số đúng.
+2. Đề xuất có email, hoặc mời chưa được: bấm [[Mời]]. Tên, email, ngày vào, chi nhánh, bộ phận, loại nhân viên, lương, thử việc lấy từ đề xuất, không nhập lại.
 3. Chọn Chức vụ, bấm [[Gửi lời mời]]. Phòng Nhân sự duyệt onboard sau thì không gửi thư mời lần hai.
 
 **Chức vụ khi gửi lời mời**
@@ -396,7 +401,7 @@ Từ khoá: mời từ onboard, onboard đã duyệt chờ mời, mời người
 **Lưu ý**
 - Chức vụ quản lý chỉ Kế toán, giám đốc chọn được. Chỉ thêm quyền, không bớt.
 - Chi nhánh đã có người phụ trách thì giữ người cũ, sửa ở Cài đặt chấm công.
-- Đề xuất chưa có email thì màn báo đỏ: thêm email ở đề xuất rồi duyệt lại.
+- Email trên đề xuất không bắt buộc. Không có email thì mời bằng số điện thoại, người mới đăng nhập bằng mã Zalo.
 
 ## Ai nhận việc nhắc người mới chưa gửi hồ sơ
 Từ khoá: người mới chưa gửi hồ sơ, onboard bị trả lại, việc cần làm hồ sơ, hồ sơ của bạn còn thiếu
@@ -411,6 +416,29 @@ Từ v839 (Thu mua báo 16/12/2026). Trước đây thẻ "Người mới chưa 
 - Hai thẻ đó chỉ tới người đã đề xuất onboard người mới đó.
 - Phiếu onboard không ghi người đề xuất thì tới Kế toán hoặc giám đốc.
 - Hồ sơ của chính bạn đã duyệt mà còn thiếu (tài khoản nhận lương, bằng cấp...) hiện thẻ "Hồ sơ của bạn còn thiếu". Chạm thẻ, bổ sung, bấm Gửi.
+
+## Công việc ở tiệm trong hồ sơ người mời bằng số
+Từ khoá: công việc ở tiệm, tự chọn bộ phận, ngày bắt đầu làm, nơi làm, loại nhân viên, người mới tự điền, mở quyền khi duyệt
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người được mời bằng số, người duyệt hồ sơ | Hồ sơ nhân sự, phần Công việc ở tiệm | [[Lưu phần này]] [[Duyệt hồ sơ]] |
+
+Chỉ hồ sơ mời bằng số điện thoại có phần này (v917). Người mời đi đường onboard đã có sẵn.
+
+**Người mới điền**
+1. Mở Hồ sơ nhân sự, chạm Công việc ở tiệm.
+2. Điền Họ và tên (đúng căn cước), chọn Bộ phận, Nơi làm, Ngày bắt đầu làm, Loại nhân viên. Email không bắt buộc.
+3. Bấm [[Lưu phần này]], điền các phần còn lại, bấm Gửi duyệt.
+
+**Người duyệt**
+1. Xem dòng Công việc ở tiệm: bộ phận, nơi làm, ngày bắt đầu.
+2. Sai thì [[Trả lại]], chọn Công việc ở tiệm. Đúng thì [[Duyệt hồ sơ]].
+3. Duyệt xong máy mới xếp gói quyền theo bộ phận, người mới mở app là thấy đúng phân hệ.
+
+**Lưu ý**
+- Trước khi duyệt, người mới chỉ điền hồ sơ, chưa vào phân hệ nào.
+- Chức vụ quản lý: cấp sau ở Quyền nhân sự.
 
 ## Hoàn thiện hồ sơ nhân sự của người mới
 Từ khoá: hồ sơ nhân sự, người mới, căn cước, CCCD, tài khoản nhận lương, bằng THPT, sơ yếu lý lịch, giấy khám sức khoẻ
