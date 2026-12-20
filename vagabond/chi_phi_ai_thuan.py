@@ -54,8 +54,14 @@ TEN_VIEC = {
 	"atelier_app_ai": "App AI của Vagabond Atelier",
 	"khac": "Việc khác",
 }
-# Việc vẫn chạy khi đã chạm trần: khách đang chờ câu trả lời thì không để khách chờ vì trần.
-UU_TIEN = frozenset(["tra_loi_khach"])
+# v923 (anh Việt 20/12/2026 "đã bao nhiêu lần sửa rồi mà vẫn nuốt hết tiền"): bỏ miễn trần cho
+# Trả lời khách. Đo 19-20/12: việc này ăn 85% tiền (16,3/19,3 USD) mà trước đây lại là việc duy nhất
+# không bị trần chặn. Trợ lý chỉ soạn nháp, chạm trần thì Sales trả lời tay, khách không bị bỏ.
+UU_TIEN = frozenset()
+# v923: việc TỰ CHẠY theo tin khách hay hồ sơ mới (không ai bấm). Các việc này dừng ở MUC_TU_DONG
+# phần trăm của trần, phần còn lại để dành cho việc người bấm (soạn bài, đọc tem, Điền từ chat...).
+TU_DONG = frozenset(["tra_loi_khach", "goi_y_sales", "ho_so_ung_vien"])
+MUC_TU_DONG = 80
 # Báo trước khi tới mức này (phần trăm của trần).
 MUC_BAO = 80
 
@@ -139,17 +145,46 @@ def tran_hieu_luc(bat, tran):
 	return t if t >= 0 else None
 
 
+# v923: trần mặc định bật một lần trên site chưa từng đặt trần (bản vá v923_bat_tran_ai).
+TRAN_MAC_DINH = 5.0
+
+
+def can_bat_mac_dinh(bat, tran):
+	"""THUẦN: bản vá v923 có bật trần mặc định không. Chỉ khi trần đang TẮT và ô số chưa từng điền
+	(trống hay 0 của mặc định doctype). Giám đốc đã đặt số rồi tự tắt (ô số > 0) thì giữ nguyên lựa
+	chọn đó; trần đang bật thì không đụng."""
+	try:
+		if int(float(bat or 0)):
+			return False
+	except (TypeError, ValueError):
+		return False
+	if tran is None or str(tran).strip() == "":
+		return True
+	try:
+		return float(tran) == 0
+	except (TypeError, ValueError):
+		return False
+
+
 def bi_chan(viec, da_chi, tran):
 	"""THUẦN: câu báo nếu lần gọi này bị chặn vì trần, chuỗi rỗng nếu được gọi.
 
-	tran là kết quả tran_hieu_luc (None = không áp). Việc ưu tiên không bao giờ bị chặn."""
-	if tran is None or ma_viec(viec) in UU_TIEN:
+	tran là kết quả tran_hieu_luc (None = không áp). v923: việc tự chạy (TU_DONG) dừng ở
+	MUC_TU_DONG phần trăm của trần để chừa phần cho việc người bấm; việc khác dừng ở đủ trần."""
+	ma = ma_viec(viec)
+	if tran is None or ma in UU_TIEN:
 		return ""
-	if float(da_chi or 0) < tran:
+	tu_dong = ma in TU_DONG
+	muc = tran * MUC_TU_DONG / 100.0 if tu_dong else tran
+	if float(da_chi or 0) < muc:
 		return ""
+	if tu_dong:
+		return ("Hôm nay máy đã dùng %s USD cho AI, tới %d%% trần %s USD giám đốc đặt. %s tự chạy tạm "
+			"dừng tới ngày mai để chừa phần cho việc người bấm; Sales trả lời tay. Giám đốc nâng trần ở màn "
+			"Hôm nay của giám đốc, mục Chi phí AI." % (chu_usd(da_chi), MUC_TU_DONG, chu_usd(tran), TEN_VIEC[ma]))
 	return ("Hôm nay máy đã dùng %s USD cho AI, chạm trần %s USD giám đốc đặt. %s tạm dừng tới "
-		"ngày mai; Trợ lý trả lời khách vẫn chạy. Giám đốc nâng trần ở màn Hôm nay của giám đốc, "
-		"mục Chi phí AI." % (chu_usd(da_chi), chu_usd(tran), TEN_VIEC[ma_viec(viec)]))
+		"ngày mai. Giám đốc nâng trần ở màn Hôm nay của giám đốc, mục Chi phí AI."
+		% (chu_usd(da_chi), chu_usd(tran), TEN_VIEC[ma]))
 
 
 def chu_usd(v):

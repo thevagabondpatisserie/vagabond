@@ -1701,7 +1701,7 @@ function hngdAi(a) {
       '<div style="font-size:13px;color:#667085">' + h(v.luot + ' lượt' + (v.chua_gia ? ', ' + v.chua_gia + ' lượt chưa có giá' : '')) + '</div></div><div style="font-size:14px;font-weight:700;white-space:nowrap">' + h(hngdUsd(v.usd) + ' USD') + '</div></div>';
   }).join('') : '<div style="font-size:14px;color:#475467;border-top:1px solid #f2f4f7;padding-top:8px">Hôm nay máy chưa gọi AI lần nào.</div>';
   var dat = a.duoc_dat ? '<div style="border-top:1px solid #f2f4f7;margin-top:4px">' +
-    ccCongTac('data-hngdtran="1"', a.bat, 'Trần chi mỗi ngày', 'Chạm trần thì các việc AI tạm dừng tới ngày mai. Trợ lý trả lời khách vẫn chạy để khách không phải chờ.') +
+    ccCongTac('data-hngdtran="1"', a.bat, 'Trần chi mỗi ngày', 'Chạm trần thì mọi việc AI tạm dừng tới ngày mai. Việc tự chạy (trả lời khách, Gợi ý cho Sales) dừng sớm ở 80% để chừa phần cho việc người bấm.') +
     '<div style="display:flex;flex-direction:row;align-items:center;gap:8px;padding:6px 0 10px"><label for="hngdUsd" style="flex:1;min-width:0;font-size:14px;color:#344054">Số USD mỗi ngày</label>' +
     '<input id="hngdUsd" type="number" inputmode="decimal" min="0" step="0.5" value="' + h(a.tran_o == null ? '' : String(a.tran_o)) + '" placeholder="Ví dụ 5" style="width:110px;min-height:44px;font-size:16px;padding:0 10px;border:1px solid #d0d5dd;border-radius:12px">' +
     '<button type="button" class="btn" data-hngdluu="1" style="min-height:44px">Lưu</button></div>' +

@@ -1171,11 +1171,14 @@ Mỗi lần máy gọi AI (trợ lý trả lời khách, gợi ý cho Sales, đi
 | Máy báo | Cách gỡ |
 |---|---|
 | Hôm nay máy đã dùng ... USD cho AI, chạm trần ... | Giám đốc nâng trần ở Chi phí AI hôm nay, hoặc chờ sang ngày mai |
+| Hôm nay máy đã dùng ... USD cho AI, tới 80% trần ... | Việc tự chạy dừng để chừa phần cho việc người bấm. Sales trả lời tay |
 | ... lượt chưa có giá | Mô hình mới chưa có trong bảng giá, báo quản trị cập nhật |
 
 **Lưu ý**
-- Trợ lý trả lời khách vẫn chạy khi chạm trần, để khách không phải chờ.
-- Đặt 0 là dừng mọi việc AI trừ Trợ lý trả lời khách.
+- Trần áp cho MỌI việc AI, kể cả Trợ lý trả lời khách. Dừng thì Sales trả lời tay.
+- Việc tự chạy (trả lời khách, Gợi ý, hồ sơ ứng viên) dừng ở 80% trần, chừa phần cho việc người bấm.
+- Trần mặc định 5 USD mỗi ngày.
+- Đặt 0 là dừng mọi việc AI.
 - Hai việc gọi cùng lúc có thể làm tổng vượt trần một chút.
 - Số tiền tính theo bảng giá API Anthropic, gần đúng hoá đơn thật; hoá đơn thật xem ở console.anthropic.com.
 

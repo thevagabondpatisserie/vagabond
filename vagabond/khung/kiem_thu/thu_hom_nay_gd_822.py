@@ -52,7 +52,8 @@ def _tran():
 	la("dưới trần được gọi", T.bi_chan("soan_bai", 4.99, 5.0), "")
 	cau = T.bi_chan("soan_bai", 5.0, 5.0)
 	dung("đúng trần thì chặn và nói việc nào dừng", "AI soạn bài đăng tạm dừng" in cau and "5,00 USD" in cau)
-	la("trả lời khách không bao giờ bị chặn", T.bi_chan("tra_loi_khach", 99, 0.0), "")
+	# v923 (#885): bỏ miễn trần cho trả lời khách; việc tự chạy dừng ở 80% trần.
+	dung("trả lời khách bị chặn khi trần 0", T.bi_chan("tra_loi_khach", 0, 0.0) != "")
 	dung("trần 0 chặn việc khác", T.bi_chan("goi_y_sales", 0, 0.0) != "")
 	la("không áp trần", T.bi_chan("soan_bai", 99, None), "")
 	la("việc lạ ghi vào Việc khác", T.ma_viec("xyz"), "khac")
@@ -120,7 +121,7 @@ def _goi():
 		la("mô hình thật", m, "claude-sonnet-5-5")
 		la("ghi theo mô hình thật", ghi, [("tro_ly_huong_dan", "claude-sonnet-5-5", {"input_tokens": 10, "output_tokens": 5})])
 	del ghi[:]
-	with um.patch.object(C, "kiem_tran", lambda v: "Hôm nay máy đã dùng 5,00 USD" if v != "tra_loi_khach" else ""), \
+	with um.patch.object(C, "kiem_tran", lambda v: "Hôm nay máy đã dùng 5,00 USD" if v != "dien_don" else ""), \
 			um.patch.object(C, "ghi", lambda *a: ghi.append(a)), um.patch.object(M, "doc_canh_bao", lambda: None):
 		rq = _Rq(ok)
 		r, m = M.goi(rq, "k", "claude-sonnet-5-5", _than, 5, viec="goi_y_sales")
@@ -128,8 +129,8 @@ def _goi():
 		la("mã 429 để người gọi đi đường lỗi sẵn có", r.status_code, 429)
 		la("câu báo tới tay người dùng qua tro_ly_loi", tro_ly_loi.loi_mo_hinh(r.status_code, r.json(), m), "Hôm nay máy đã dùng 5,00 USD")
 		rq2 = _Rq(ok)
-		M.goi(rq2, "k", "claude-sonnet-5-5", _than, 5, viec="tra_loi_khach")
-		la("trả lời khách vẫn gọi", rq2.post_goi, ["claude-sonnet-5-5"])
+		M.goi(rq2, "k", "claude-sonnet-5-5", _than, 5, viec="dien_don")
+		la("việc kiem_tran cho qua thì gọi", rq2.post_goi, ["claude-sonnet-5-5"])
 	with um.patch.object(C, "kiem_tran", lambda v: (_ for _ in ()).throw(RuntimeError("hỏng"))), \
 			um.patch.object(C, "ghi", lambda *a: (_ for _ in ()).throw(RuntimeError("hỏng"))), um.patch.object(M, "doc_canh_bao", lambda: None):
 		rq = _Rq(ok)
@@ -259,7 +260,7 @@ def _doc_o():
 	frappe.db.sql = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("Table doesn't exist"))
 	la("bảng chưa có thì tổng 0", C.da_chi(), 0.0)
 	dung("trần 0: việc khác bị chặn", C.kiem_tran("soan_bai") != "")
-	la("trả lời khách không bị chặn", C.kiem_tran("tra_loi_khach"), "")
+	dung("v923: trần 0 chặn cả trả lời khách", C.kiem_tran("tra_loi_khach") != "")
 	frappe.db.get_single_value = lambda dt, o: (_ for _ in ()).throw(RuntimeError("x"))
 	la("đọc Cài đặt hỏng thì cho gọi", C.kiem_tran("soan_bai"), "")
 	frappe.db.sql = lambda *a, **k: []
@@ -311,7 +312,7 @@ def _dem_nhanh():
 		la("việc ghi đã xếp, chưa chạy", len(xep), 1)
 		la("bộ đếm cộng ngay", C.dem_nhanh(), 1.0)
 		dung("lần sau bị chặn dù bảng chưa có dòng", C.kiem_tran("goi_y_sales") != "")
-		la("trả lời khách vẫn gọi", C.kiem_tran("tra_loi_khach"), "")
+		dung("v923: trả lời khách cũng bị chặn", C.kiem_tran("tra_loi_khach") != "")
 		dung("khoá giữ có hạn", list(r.han.values()) == [C.GIAY_GIU_DEM])
 		dung("khoá theo ngày", "site|vgb_chi_phi_ai_dem:2026-12-15" in r.d)
 		C.ghi("bo_de", "muse-ember-1.1", {"input_tokens": 10})

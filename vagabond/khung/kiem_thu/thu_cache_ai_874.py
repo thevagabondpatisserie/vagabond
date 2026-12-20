@@ -124,7 +124,14 @@ def _soan():
 		if not goi:
 			continue
 		dung("HaiPhan (bật=%d)" % bat, isinstance(goi[0], M.HaiPhan))
-		la("phần đầu là sổ tay (bật=%d)" % bat, goi[0][0], TL.phan_so_tay("Mục giả mới." if bat else "Mục giả cũ."))
+		if bat:
+			la("phần đầu là sổ tay (bật=1)", goi[0][0], TL.phan_so_tay("Mục giả mới."))
+		else:
+			# v923 (#885): tư liệu mới tắt thì bảng món cũng ở phần đầu (đọc cache), thứ tự sổ tay rồi món.
+			dung("phần đầu là sổ tay rồi bảng món (bật=0)", goi[0][0].startswith(TL.phan_so_tay("Mục giả cũ."))
+				and "MÓN (mã | tên | giá):" in goi[0][0])
+			dung("phần sau không còn bảng món (bật=0)", "MÓN (" not in goi[0][1])
+		dung("phần đầu không có giờ phút (bật=%d)" % bat, "Hôm nay" not in goi[0][0])
 		dung("giờ ở phần sau, hội thoại ở phần sau (bật=%d)" % bat, "Hôm nay" in goi[0][1] and "HỘI THOẠI" in goi[0][1])
 
 

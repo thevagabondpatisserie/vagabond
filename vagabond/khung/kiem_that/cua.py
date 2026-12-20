@@ -211,6 +211,8 @@ from vagabond.khung.kiem_that import thu_grab_lai_829  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_grab_qc_830  # noqa: F401,E402
 # v822 sổ chi phí AI trên doctype thật, quyền màn Hôm nay của giám đốc với vai thật.
 from vagabond.khung.kiem_that import thu_hom_nay_gd_822  # noqa: F401,E402
+# v923 (#885) bản vá bật Trần chi AI mặc định, cổng trần đọc Cài đặt thật.
+from vagabond.khung.kiem_that import thu_tran_ai_923  # noqa: F401,E402
 # #793 Sức khoẻ hệ thống: sự cố trên doctype thật, nguồn đọc bảng thật, quyền Đã xem.
 from vagabond.khung.kiem_that import thu_suc_khoe_793  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_sao_ke_but_toan_718  # noqa: F401,E402
