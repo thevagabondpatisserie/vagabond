@@ -49,3 +49,17 @@ def _khong_con_boc_bo_promise():
 				sot.append("%s:%d" % (p.name, i))
 	la("không còn hàm bọc bỏ promise", sot[:10], [])
 	dung("render() gắn lớp bắt lỗi", "vgbManHong(e, lan)" in (BEP / "01-khung-app.js").read_text(encoding="utf-8"))
+
+
+@ca("v913 (Codex #883) NGUYÊN app_bep.js: bấm ô Phiếu yêu cầu sản xuất ở trang chủ, máy chủ trả 403 thiếu quyền qua fetch thật thì hiện thẻ lỗi, không còn đồng hồ cát; Thử lại khi đã có quyền thì vẽ danh sách")
+def _man_treo_ca_app():
+	"""Đi đúng đường người dùng: vgbGo('Manufacture') -> hàm bọc go(...) -> render() -> scrMRList, lỗi qua
+	rawCall, srvErr, api thật (hanh_vi/man_treo_913_app.js). App trên main cũ: còn đồng hồ cát, không thẻ lỗi.
+	Trả hàm bọc của ô này về dạng cũ (bỏ return): cũng đỏ."""
+	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/man_treo_913_app.js"], cwd=GOC, capture_output=True, text=True, timeout=120)
+	la("node chạy được " + r.stderr[-600:], r.returncode, 0)
+	k = json.loads(r.stdout)
+	la("thiếu quyền: đã hỏi máy chủ, hết đồng hồ cát, thẻ lỗi nói quyền kèm câu máy chủ", k.get("thieu_quyen"),
+		{"da_hoi_may_chu": 1, "con_dong_ho": 0, "co_the_loi": 1, "noi_quyen": 1, "cau_may_chu": 1})
+	la("có nút Thử lại", k.get("co_nut_thu_lai"), 1)
+	la("Thử lại khi đã có quyền: vẽ danh sách phiếu", k.get("thu_lai"), {"het_the_loi": 1, "co_phieu": 1})
