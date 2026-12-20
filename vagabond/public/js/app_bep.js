@@ -2572,7 +2572,7 @@ label.lgl{display:block}
 .buoc .b{flex:1 1 0;display:flex;flex-direction:column;align-items:center;position:relative;min-width:0}
 .buoc .b:before{content:'';position:absolute;top:15px;right:50%;width:100%;height:3px;background:#e4e7ec}
 .buoc .b:first-child:before{display:none}
-.buoc .b.xong:before,.buoc .b.dang:before{background:#12a150}
+.buoc .b.lien:before{background:#12a150}
 .buoc .so{width:32px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;background:#fff;border:2px solid #d0d5dd;color:#98a2b3;position:relative;z-index:1}
 .buoc .xong .so{background:#12a150;border-color:#12a150;color:#fff}
 .buoc .dang .so{background:#0B7C93;border-color:#0B7C93;color:#fff;box-shadow:0 0 0 4px #d5f5fb}
@@ -29920,7 +29920,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '922';
+var APPVER = '923';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -34665,13 +34665,22 @@ function dsccHang(ho, ds, dem, chon, tatCa, mau, hienDu, cuon, them) {
    đang ở; các bước trước là xong, bước sau là chờ. hienTai >= số bước thì mọi
    bước đã xong. Mỗi màn có một hàm THUẦN tính hienTai (buocChienDich,
    buocVanDon, buocGoi...) để ca kiểm gọi thẳng. */
+/* v923 (anh Việt 20/12, màn Nguồn đối soát: bước 2 đang chờ duyệt mà bước 3, 4, 5 máy đã làm xong vẫn
+   xám số, trong khi danh sách Tiến độ ngay dưới có dấu xanh): bước có thể xong KHÔNG theo thứ tự. Khai
+   xong: true trên bước đó thì bước vẽ dấu xanh dù nằm sau bước đang ở. Đoạn nối giữa hai bước chỉ xanh
+   khi bước TRƯỚC nó đã xong (lớp lien), nên không vẽ một đường xanh liền qua bước còn chờ.
+   Giữ trọn trong một hàm: nhiều ca kiểm nạp riêng veBuoc. */
 function veBuoc(buoc, hienTai, nhan) {
   buoc = buoc || [];
   var i0 = Math.max(0, Math.min(buoc.length, +hienTai || 0));
+  var tts = buoc.map(function (b, i) {
+    b = b || {};
+    return b.loi ? 'loi' : (i < i0 || (i !== i0 && b.xong === true)) ? 'xong' : i === i0 ? 'dang' : 'cho';
+  });
   return '<div class="buoc" role="list" data-buoc="' + i0 + '"' + (nhan ? ' aria-label="' + h(nhan) + '"' : '') + '>' +
     buoc.map(function (b, i) {
-      var tt = b.loi ? 'loi' : i < i0 ? 'xong' : i === i0 ? 'dang' : 'cho';
-      return '<div class="b ' + tt + '" role="listitem" data-buocso="' + (i + 1) + '"' + (i === i0 ? ' aria-current="step"' : '') + '>' +
+      var tt = tts[i], lien = i > 0 && tts[i - 1] === 'xong' && (tt === 'xong' || tt === 'dang');
+      return '<div class="b ' + tt + (lien ? ' lien' : '') + '" role="listitem" data-buocso="' + (i + 1) + '"' + (i === i0 ? ' aria-current="step"' : '') + '>' +
         '<span class="so">' + (tt === 'xong' ? '✓' : tt === 'loi' ? '!' : (i + 1)) + '</span>' +
         '<span class="t">' + h(b.ten) + '</span>' +
         (b.n != null ? '<span class="n">' + money(b.n) + '</span>' : '') + '</div>';
@@ -69031,7 +69040,7 @@ async function scrDsvnCt() {
     '<div style="font-size:24px;font-weight:800">' + money(n.thuc_nhan) + ' đ</div>' + dsvnChip(n.trang_thai) + '</div>' +
     '<div style="font-size:13px;color:#667085">' + dsvnNhan(n.nhom) + ' · ' + money(n.so_dong) + ' dòng</div>' +
     '<div style="margin-top:6px">' + dsvnDuongChip(kq.duong || dsvnDuongCua(n)) + '</div>' +
-    (typeof veBuoc === 'function' ? veBuoc(DSVN_BUOC.map(function (ten, i) { return { ten: ten, loi: bc.tt.charAt(i) === 'd' }; }),
+    (typeof veBuoc === 'function' ? veBuoc(DSVN_BUOC.map(function (ten, i) { return { ten: ten, loi: bc.tt.charAt(i) === 'd', xong: bc.tt.charAt(i) === 'x' }; }),
       bc.hien - 1, 'Tiến độ đối soát') : dsvnThanhBuoc(bc.tt, bc.ghi)) + '</div>';
   /* v641: sáu bước, mỗi bước một dòng kết quả do máy chủ viết. */
   var them = { 4: (t.tien_ve ? t.tien_ve : '') + (n.giao_dich_ngan_hang ? ' (' + n.giao_dich_ngan_hang.split('\n').join(', ') + ')' : ''),
@@ -91075,20 +91084,41 @@ function uiBCanhGiuaXong() {
   for (var i = 0; i < ds.length; i++) {
     try {
       var cs = window.getComputedStyle ? window.getComputedStyle(ds[i]) : null;
-      doc.push({ el: ds[i], kieu: uiBKieuCanh(cs ? cs.display : (ds[i].style && ds[i].style.display)), ta: cs ? cs.textAlign : '' });
+      doc.push({ el: ds[i], ghi: uiBCachCanh(cs || { display: ds[i].style && ds[i].style.display }) });
     } catch (e) { }
   }
   /* Lượt GHI. */
   for (var j = 0; j < doc.length; j++) {
-    var el = doc[j].el, kieu = doc[j].kieu, ta = doc[j].ta;
-    if (!kieu) continue;
-    try {
-      if (kieu.indexOf('grid') >= 0) { el.style.placeItems = 'center'; continue; }
-      el.style.display = kieu;
-      el.style.alignItems = 'center';
-      el.style.justifyContent = (ta === 'left' || ta === 'start') ? 'flex-start' : ((ta === 'right' || ta === 'end') ? 'flex-end' : 'center');
-    } catch (e) { }
+    var el = doc[j].el, ghi = doc[j].ghi;
+    for (var k in ghi) { try { el.style[k] = ghi[k]; } catch (e) { } }
   }
+}
+/* THUẦN (v923, anh Việt 20/12 "em bảo đã sửa hết dấu tick xanh bị lệch"): từ kiểu đã tính của ô chứa MỘT
+   biểu tượng, trả các thuộc tính style cần ghi để biểu tượng nằm giữa. Bản v898-v922 ghi đè justify-content
+   theo text-align cho CẢ ô đã tự canh giữa bằng flex: vòng bước (.buoc .so, thanh bước dùng chung veBuoc)
+   khai display:flex;justify-content:center nhưng text-align thừa hưởng "left" từ thẻ, nên máy ghi
+   justify-content:flex-start và dấu ✓ dạt sang trái 6 điểm trong vòng 32 điểm (đo trên site 20/12, màn
+   Nguồn đối soát). Nay: ô đã là flex/grid thì GIỮ cách canh tác giả đã khai, chỉ bổ sung trục còn để mặc
+   định (normal/stretch). Ô chưa là flex thì như cũ: thành flex, canh dọc giữa, canh ngang theo text-align.
+   Ca: kiem_thu/hanh_vi/dau_mot_minh_898.js. */
+function uiBCachCanh(cs) {
+  cs = cs || {};
+  var kieu = uiBKieuCanh(cs.display), ra = {};
+  if (!kieu) return ra;
+  var tuDo = function (v) { v = String(v || ''); return !v || v === 'normal' || v === 'stretch' || v === 'legacy' || v.indexOf('normal') === 0 || v.indexOf('stretch') === 0; };
+  var daCo = kieu === String(cs.display || '');
+  if (kieu.indexOf('grid') >= 0) {
+    if (tuDo(cs.alignItems)) ra.alignItems = 'center';
+    if (tuDo(cs.justifyItems)) ra.justifyItems = 'center';
+    return ra;
+  }
+  if (!daCo) ra.display = kieu;
+  if (tuDo(cs.alignItems)) ra.alignItems = 'center';
+  if (!daCo || tuDo(cs.justifyContent)) {
+    var ta = cs.textAlign;
+    ra.justifyContent = (ta === 'left' || ta === 'start') ? 'flex-start' : ((ta === 'right' || ta === 'end') ? 'flex-end' : 'center');
+  }
+  return ra;
 }
 function uiBGoiY(o) {
   if (o.getAttribute('data-uib-goi')) return;
@@ -100884,7 +100914,7 @@ async function htkThongTin(kb, ht, o, sangTaoDon) {
   }).join('') + (k ? '<div class="hk-nh" style="padding-top:8px">Kênh khác của khách tự hiện khi Sales nối hội thoại đó vào cùng hồ sơ.</div>' : '') + '</div>';
   var gds = ['Mới hỏi', 'Tư vấn', 'Lên đơn', 'Thanh toán', 'Đã nhận'], cur = gds.indexOf(x.giai_doan || 'Mới hỏi');
   html += '<div class="sec">Giai đoạn lần hỏi này</div><div class="card" style="padding:12px 8px"><div class="buoc hk-buoc">' + gds.map(function (g, i) {
-    return '<div class="b' + (i < cur ? ' xong' : i === cur ? ' dang' : '') + '" data-gd="' + h(g) + '" role="button" tabindex="0" data-phim="1"><div class="so">' + (i < cur ? '✓' : i + 1) + '</div><div class="t">' + h(g) + '</div></div>';
+    return '<div class="b' + (i < cur ? ' xong' : i === cur ? ' dang' : '') + (i > 0 && i <= cur ? ' lien' : '') + '" data-gd="' + h(g) + '" role="button" tabindex="0" data-phim="1"><div class="so">' + (i < cur ? '✓' : i + 1) + '</div><div class="t">' + h(g) + '</div></div>';
   }).join('') + '</div></div>';
   html += '<div class="sec">Ghi chú của Sales</div><div class="card">' + (d.ghi_chu || []).map(function (g) {
     return '<div class="hk-gc">' + h(g.noi_dung) + '<small>' + h([g.nguon === 'Hệ thống' ? 'Hệ thống' : (g.ten_nguoi || ''), htkGio(g.luc)].filter(Boolean).join(' · ')) + '</small></div>';

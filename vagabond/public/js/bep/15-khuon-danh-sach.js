@@ -591,13 +591,22 @@ function dsccHang(ho, ds, dem, chon, tatCa, mau, hienDu, cuon, them) {
    đang ở; các bước trước là xong, bước sau là chờ. hienTai >= số bước thì mọi
    bước đã xong. Mỗi màn có một hàm THUẦN tính hienTai (buocChienDich,
    buocVanDon, buocGoi...) để ca kiểm gọi thẳng. */
+/* v923 (anh Việt 20/12, màn Nguồn đối soát: bước 2 đang chờ duyệt mà bước 3, 4, 5 máy đã làm xong vẫn
+   xám số, trong khi danh sách Tiến độ ngay dưới có dấu xanh): bước có thể xong KHÔNG theo thứ tự. Khai
+   xong: true trên bước đó thì bước vẽ dấu xanh dù nằm sau bước đang ở. Đoạn nối giữa hai bước chỉ xanh
+   khi bước TRƯỚC nó đã xong (lớp lien), nên không vẽ một đường xanh liền qua bước còn chờ.
+   Giữ trọn trong một hàm: nhiều ca kiểm nạp riêng veBuoc. */
 function veBuoc(buoc, hienTai, nhan) {
   buoc = buoc || [];
   var i0 = Math.max(0, Math.min(buoc.length, +hienTai || 0));
+  var tts = buoc.map(function (b, i) {
+    b = b || {};
+    return b.loi ? 'loi' : (i < i0 || (i !== i0 && b.xong === true)) ? 'xong' : i === i0 ? 'dang' : 'cho';
+  });
   return '<div class="buoc" role="list" data-buoc="' + i0 + '"' + (nhan ? ' aria-label="' + h(nhan) + '"' : '') + '>' +
     buoc.map(function (b, i) {
-      var tt = b.loi ? 'loi' : i < i0 ? 'xong' : i === i0 ? 'dang' : 'cho';
-      return '<div class="b ' + tt + '" role="listitem" data-buocso="' + (i + 1) + '"' + (i === i0 ? ' aria-current="step"' : '') + '>' +
+      var tt = tts[i], lien = i > 0 && tts[i - 1] === 'xong' && (tt === 'xong' || tt === 'dang');
+      return '<div class="b ' + tt + (lien ? ' lien' : '') + '" role="listitem" data-buocso="' + (i + 1) + '"' + (i === i0 ? ' aria-current="step"' : '') + '>' +
         '<span class="so">' + (tt === 'xong' ? '✓' : tt === 'loi' ? '!' : (i + 1)) + '</span>' +
         '<span class="t">' + h(b.ten) + '</span>' +
         (b.n != null ? '<span class="n">' + money(b.n) + '</span>' : '') + '</div>';
