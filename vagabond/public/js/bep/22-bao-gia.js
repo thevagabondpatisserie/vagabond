@@ -353,7 +353,7 @@ async function scrBaoGia() {
     if (ct) { bgTT = (bgTT === ct.getAttribute('data-bgt')) ? null : ct.getAttribute('data-bgt'); bgLoc = null; return go(scrBaoGia, true); }
     var r = e.target.closest('[data-bg]'); if (!r) return;
     var nm = r.getAttribute('data-bg');
-    go(function () { scrBgXem(nm); });
+    go(function () { return scrBgXem(nm); });
   });
 }
 
@@ -476,14 +476,14 @@ async function scrBgXem(name) {
   if (bx2) bx2.onclick = function () { bgTay = null; bgXemTruoc(name); };
 
   var bm = document.getElementById('bgToiMoi');
-  if (bm) bm.onclick = function () { go(function () { scrBgXem(d.thay_the_boi); }); };
+  if (bm) bm.onclick = function () { go(function () { return scrBgXem(d.thay_the_boi); }); };
   var bs = document.getElementById('bgSua');
-  if (bs) bs.onclick = function () { bgTay = null; go(function () { scrBgSua(name); }); };
+  if (bs) bs.onclick = function () { bgTay = null; go(function () { return scrBgSua(name); }); };
   var bv = document.getElementById('bgVong');
   if (bv) bv.onclick = function () { bgTaoPhienBan(d); };
   b.addEventListener('click', function (e) {
     var vn = e.target.closest('[data-vong]');
-    if (vn) { var t = vn.getAttribute('data-vong'); go(function () { scrBgXem(t); }); }
+    if (vn) { var t = vn.getAttribute('data-vong'); go(function () { return scrBgXem(t); }); }
   });
 
   document.getElementById('bgPdf').onclick = async function () {
@@ -498,7 +498,7 @@ async function scrBgXem(name) {
       busy(true);
       try { await api('vagabond.bao_gia.doi_trang_thai', { name: name, trang_thai: o.value }); busy(false); }
       catch (e) { busy(false); baoTin((e && e.message) || 'Lỗi'); }
-      go(function () { scrBgXem(name); }, true);
+      go(function () { return scrBgXem(name); }, true);
     });
   };
   var mn = document.getElementById('bgMenu');
@@ -520,10 +520,10 @@ async function scrBgXem(name) {
     sheet('Việc với báo giá ' + name, muc, null, async function (o) {
       if (o.value === 'vong') return bgTaoPhienBan(d);
       if (o.value === 'mau') return bgLuuMau(name);
-      if (o.value === 'sua') { bgTay = null; return go(function () { scrBgSua(name); }); }
+      if (o.value === 'sua') { bgTay = null; return go(function () { return scrBgSua(name); }); }
       if (o.value === 'copy') {
         busy(true);
-        try { var nm = await api('vagabond.bao_gia.nhan_ban', { name: name }); busy(false); toast('Đã nhân bản thành ' + nm); bgTay = null; go(function () { scrBgSua(nm); }); }
+        try { var nm = await api('vagabond.bao_gia.nhan_ban', { name: name }); busy(false); toast('Đã nhân bản thành ' + nm); bgTay = null; go(function () { return scrBgSua(nm); }); }
         catch (e) { busy(false); baoTin((e && e.message) || 'Lỗi'); }
         return;
       }
@@ -555,7 +555,7 @@ async function bgTaoPhienBan(d) {
   busy(false);
   toast('Đã mở vòng ' + kq.phien_ban + ': ' + kq.name + '. Bản ' + kq.cu + ' đã đóng băng.', 5000);
   bgTay = null; bgMoRong = {};
-  go(function () { scrBgSua(kq.name); });
+  go(function () { return scrBgSua(kq.name); });
 }
 
 /* Hop thoai chon cau goi y roi moi go them.
@@ -723,7 +723,7 @@ async function bgGuiMail(d) {
     var r = await api('vagabond.bao_gia.gui_email', { name: d.name, email: em, loi_nhan: loi || '' });
     busy(false);
     toast('Đã gửi tới ' + (r.toi || []).length + ' địa chỉ' + ((r.cc || []).length ? ' và CC ' + r.cc.length + ' nội bộ' : ''), 4500);
-    go(function () { scrBgXem(d.name); }, true);
+    go(function () { return scrBgXem(d.name); }, true);
   }
   catch (e) { busy(false); baoTin((e && e.message) || 'Gửi thư lỗi'); }
 }
@@ -820,7 +820,7 @@ async function bgTaoKhach(name, dangSoan) {
     hop.dong();
     baoTin(r.ghi_chu, r.moi ? 'Đã tạo hồ sơ khách' : 'Đã gắn khách');
     bgTay = null; bgMoRong = {};
-    go(function () { scrBgXem(ma); }, true);
+    go(function () { return scrBgXem(ma); }, true);
   };
 }
 
@@ -1032,7 +1032,7 @@ async function bgChotHopDong(d) {
   busy(false);
   if (loiTep) baoTin('Hợp đồng ' + nm + ' đã tạo xong, nhưng bản scan phụ lục chưa lên được: ' + loiTep + '.\n\nAnh chị mở hợp đồng rồi bấm Đính kèm bản scan để thử lại nhé.', 'Đã tạo hợp đồng, thiếu phụ lục');
   else toast('Đã tạo hợp đồng ' + nm, 4000);
-  go(function () { scrHdView(nm); }, true);
+  go(function () { return scrHdView(nm); }, true);
 }
 
 /* ---------- Soan bao gia: moi dong nhap thang tai cho ---------- */
@@ -1265,7 +1265,7 @@ async function bgMoi(nameMau) {
   bgMoRong = {};
   if (nameMau) toast('Đã điền sẵn theo mẫu "' + (bgTay.tu_mau || '') + '", giờ chỉ cần chọn khách và sửa số lượng', 5200);
   /* Bo cuc to in di theo mau, sales khong phai chon lan hai. */
-  go(function () { scrBgSua(''); });
+  go(function () { return scrBgSua(''); });
 }
 
 /* Bam dau cong o man danh sach: co mau thi hoi lap theo mau nao truoc.
@@ -1401,7 +1401,7 @@ async function scrBgSua(name) {
     if (bgTay.khoa) {
       var td = bgTay;
       bgTay = null;
-      return go(function () { scrBgXem(td.name); });
+      return go(function () { return scrBgXem(td.name); });
     }
   }
   bgTinh();
@@ -1614,20 +1614,20 @@ async function scrBgSua(name) {
 
   b.addEventListener('click', async function (e) {
     var el;
-    if ((el = e.target.closest('[data-hl]'))) { bgDoc(); bgTay.hieu_luc_ngay = Number(el.getAttribute('data-hl')); return go(function () { scrBgSua(name); }, true); }
-    if (e.target.closest('[data-t="songngu"]')) { bgDoc(); bgTay.song_ngu = bgTay.song_ngu ? 0 : 1; return go(function () { scrBgSua(name); }, true); }
-    if (e.target.closest('[data-t="vat"]')) { bgDoc(); bgTay.gia_da_gom_vat = bgTay.gia_da_gom_vat ? 0 : 1; return go(function () { scrBgSua(name); }, true); }
+    if ((el = e.target.closest('[data-hl]'))) { bgDoc(); bgTay.hieu_luc_ngay = Number(el.getAttribute('data-hl')); return go(function () { return scrBgSua(name); }, true); }
+    if (e.target.closest('[data-t="songngu"]')) { bgDoc(); bgTay.song_ngu = bgTay.song_ngu ? 0 : 1; return go(function () { return scrBgSua(name); }, true); }
+    if (e.target.closest('[data-t="vat"]')) { bgDoc(); bgTay.gia_da_gom_vat = bgTay.gia_da_gom_vat ? 0 : 1; return go(function () { return scrBgSua(name); }, true); }
     if (e.target.closest('[data-t="khach"]')) return bgChonKhach(name);
     if (e.target.closest('[data-t="tramst"]')) return bgTraMst(name, true);
-    if ((el = e.target.closest('[data-mo]'))) { bgDoc(); var k = el.getAttribute('data-mo'); bgMoRong[k] = !bgMoRong[k]; return go(function () { scrBgSua(name); }, true); }
-    if ((el = e.target.closest('[data-loai]'))) { bgDoc(); var j = +el.getAttribute('data-loai'); bgTay.dong[j].loai = bgTay.dong[j].loai === 'Phí' ? 'Món' : 'Phí'; return go(function () { scrBgSua(name); }, true); }
+    if ((el = e.target.closest('[data-mo]'))) { bgDoc(); var k = el.getAttribute('data-mo'); bgMoRong[k] = !bgMoRong[k]; return go(function () { return scrBgSua(name); }, true); }
+    if ((el = e.target.closest('[data-loai]'))) { bgDoc(); var j = +el.getAttribute('data-loai'); bgTay.dong[j].loai = bgTay.dong[j].loai === 'Phí' ? 'Món' : 'Phí'; return go(function () { return scrBgSua(name); }, true); }
     if ((el = e.target.closest('[data-hq]'))) return hqMo(+el.getAttribute('data-hq'), name);
-    if ((el = e.target.closest('[data-xoa]'))) { bgDoc(); bgTay.dong.splice(+el.getAttribute('data-xoa'), 1); bgMoRong = {}; return go(function () { scrBgSua(name); }, true); }
-    if ((el = e.target.closest('[data-xdv]'))) { bgDoc(); bgTay.dich_vu.splice(+el.getAttribute('data-xdv'), 1); return go(function () { scrBgSua(name); }, true); }
-    if ((el = e.target.closest('[data-xmc]'))) { bgDoc(); bgTay.moc.splice(+el.getAttribute('data-xmc'), 1); return go(function () { scrBgSua(name); }, true); }
+    if ((el = e.target.closest('[data-xoa]'))) { bgDoc(); bgTay.dong.splice(+el.getAttribute('data-xoa'), 1); bgMoRong = {}; return go(function () { return scrBgSua(name); }, true); }
+    if ((el = e.target.closest('[data-xdv]'))) { bgDoc(); bgTay.dich_vu.splice(+el.getAttribute('data-xdv'), 1); return go(function () { return scrBgSua(name); }, true); }
+    if ((el = e.target.closest('[data-xmc]'))) { bgDoc(); bgTay.moc.splice(+el.getAttribute('data-xmc'), 1); return go(function () { return scrBgSua(name); }, true); }
     if ((el = e.target.closest('[data-tn]'))) {
       bgDoc(); var p = el.getAttribute('data-tn').split('|');
-      bgTay.moc[+p[0]].trach_nhiem = p[1]; return go(function () { scrBgSua(name); }, true);
+      bgTay.moc[+p[0]].trach_nhiem = p[1]; return go(function () { return scrBgSua(name); }, true);
     }
     if ((el = e.target.closest('[data-anh]'))) return bgDoiAnh(+el.getAttribute('data-anh'), name);
     if ((el = e.target.closest('[data-vat]'))) {
@@ -1637,7 +1637,7 @@ async function scrBgSua(name) {
       var pv = String(el.getAttribute('data-vat')).split(':');
       var dgv = bgTay.dong[+pv[0]];
       if (dgv) dgv.thue_pt = Number(pv[1]) || 0;
-      return go(function () { scrBgSua(name); }, true);
+      return go(function () { return scrBgSua(name); }, true);
     }
     if ((el = e.target.closest('[data-ckd]'))) {
       bgDoc();
@@ -1649,7 +1649,7 @@ async function scrBgSua(name) {
         dck.kieu_ck = pk[1] === 'So tien' ? 'So tien' : '';
         dck.chiet_khau = 0;
       }
-      return go(function () { scrBgSua(name); }, true);
+      return go(function () { return scrBgSua(name); }, true);
     }
     if ((el = e.target.closest('[data-luutv]'))) return bgLuuThuVien(+el.getAttribute('data-luutv'), name);
     if ((el = e.target.closest('[data-dich]'))) return bgDichDong(+el.getAttribute('data-dich'), name);
@@ -1662,7 +1662,7 @@ async function scrBgSua(name) {
       if (v === null) return;
       bgTay.kieu_ck = 'Phan tram';
       bgTay.chiet_khau_pt = Math.min(100, Math.max(0, v));
-      return go(function () { scrBgSua(name); }, true);
+      return go(function () { return scrBgSua(name); }, true);
     }
     if (e.target.closest('[data-t="ck-tien"]')) {
       bgDoc();
@@ -1678,25 +1678,25 @@ async function scrBgSua(name) {
       if (v2 === null) return;
       bgTay.kieu_ck = 'So tien';
       bgTay.chiet_khau_pt = Math.max(0, Math.min(tam0, v2));
-      return go(function () { scrBgSua(name); }, true);
+      return go(function () { return scrBgSua(name); }, true);
     }
     if (e.target.closest('[data-t="phi"]')) {
       bgDoc();
       var p2 = await hoiSo('Phí giao hàng', 'Số tiền phí giao cộng thêm vào tổng.', bgTay.phi_giao || 0);
       if (p2 === null) return; bgTay.phi_giao = p2;
-      return go(function () { scrBgSua(name); }, true);
+      return go(function () { return scrBgSua(name); }, true);
     }
     if (e.target.closest('[data-t="coc"]')) {
       bgDoc();
       var c2 = await hoiSo('Đặt cọc', 'Phần trăm đặt cọc. Số tiền cọc in lên tờ và mã QR sinh đúng số đó.', bgTay.dat_coc_pt || 0);
       if (c2 === null) return; bgTay.dat_coc_pt = Math.min(100, Math.max(0, c2));
-      return go(function () { scrBgSua(name); }, true);
+      return go(function () { return scrBgSua(name); }, true);
     }
     if (e.target.closest('[data-t="vatpt"]')) {
       bgDoc();
       var v2 = await hoiSo('Thuế GTGT', 'Phần trăm thuế cộng lên tổng.', bgTay.thue_pt || 8);
       if (v2 === null) return; bgTay.thue_pt = Math.min(100, Math.max(0, v2));
-      return go(function () { scrBgSua(name); }, true);
+      return go(function () { return scrBgSua(name); }, true);
     }
   });
 
@@ -1718,20 +1718,20 @@ async function scrBgSua(name) {
       });
     });
     toast('Đã thêm ' + ds.length + ' dòng, giờ chỉ cần gõ số lượng', 3500);
-    go(function () { scrBgSua(name); }, true);
+    go(function () { return scrBgSua(name); }, true);
   };
   document.getElementById('bgThemTay').onclick = function () {
     bgDoc();
     bgTay.dong.push({ loai: 'Món', ma_mon: '', ma_tv: '', ten_mon: '', ten_en: '', dvt: '', dvt_en: '', hinh: '', kich_thuoc: '', mo_ta: '', mo_ta_en: '', di_ung_vi: '', di_ung_en: '', danh_muc_vi: '', danh_muc_en: '', so_luong: 1, don_gia: 0, chiet_khau: 0, thue_pt: bgMucThueMacDinh(), thanh_tien: 0 });
-    go(function () { scrBgSua(name); }, true);
+    go(function () { return scrBgSua(name); }, true);
   };
   document.getElementById('bgThemDv').onclick = function () {
     bgDoc(); bgTay.dich_vu.push({ ten_vi: '', ten_en: '', gia_vi: '', gia_en: '' });
-    go(function () { scrBgSua(name); }, true);
+    go(function () { return scrBgSua(name); }, true);
   };
   document.getElementById('bgThemMoc').onclick = function () {
     bgDoc(); bgTay.moc.push({ moc_vi: '', moc_en: '', noi_dung_vi: '', noi_dung_en: '', trach_nhiem: 'Vagabond / Seller' });
-    go(function () { scrBgSua(name); }, true);
+    go(function () { return scrBgSua(name); }, true);
   };
   document.getElementById('bgLuu').onclick = function () { bgLuu(false); };
   document.getElementById('bgXemPdf').onclick = function () { bgLuu(true); };
@@ -1751,7 +1751,7 @@ async function bgDichDong(i, name) {
   viec.forEach(function (v, k) { v.o[v.b] = ra[k] || ''; });
   bgMoRong[i] = true;
   toast('Đã dịch ' + viec.length + ' ô của dòng này, đọc lại rồi sửa nếu cần', 4200);
-  go(function () { scrBgSua(name); }, true);
+  go(function () { return scrBgSua(name); }, true);
 }
 
 /* Dich ca to mot lan: tieu de, cau chu khung to, tung dong, dich vu them
@@ -1774,7 +1774,7 @@ async function bgDichTo(name) {
   busy(false);
   viec.forEach(function (v, k) { v.o[v.b] = ra[k] || ''; });
   toast('Đã dịch ' + viec.length + ' ô', 4500);
-  go(function () { scrBgSua(name); }, true);
+  go(function () { return scrBgSua(name); }, true);
 }
 
 async function bgDoiAnh(i, name) {
@@ -1786,23 +1786,23 @@ async function bgDoiAnh(i, name) {
     { value: 'url', label: 'Dán đường dẫn hình', icon: '🔗' },
     { value: 'bo', label: 'Bỏ hình', icon: '🚫' }
   ], null, async function (o) {
-    if (o.value === 'bo') { x.hinh = ''; return go(function () { scrBgSua(name); }, true); }
+    if (o.value === 'bo') { x.hinh = ''; return go(function () { return scrBgSua(name); }, true); }
     if (o.value === 'tai') {
       var u2 = await vgbTaiAnh();
       if (!u2) return;
       x.hinh = u2;
-      return go(function () { scrBgSua(name); }, true);
+      return go(function () { return scrBgSua(name); }, true);
     }
     if (o.value === 'url') {
       var u = await hoiChu('Đường dẫn hình', 'Dán đường dẫn hình, vd /files/sp-bacf00001.jpg', x.hinh || '');
       if (u === null) return; x.hinh = u;
-      return go(function () { scrBgSua(name); }, true);
+      return go(function () { return scrBgSua(name); }, true);
     }
     var ds = await vgbChonMon({ tieu_de: 'Lấy hình từ món nào?', nhieu: false, ke_thu_vien: 1 });
     if (!ds.length) return;
     x.hinh = ds[0].hinh || '';
     if (!x.hinh) baoTin('Món này chưa có hình trên hệ.');
-    go(function () { scrBgSua(name); }, true);
+    go(function () { return scrBgSua(name); }, true);
   });
 }
 
@@ -1896,7 +1896,7 @@ async function bgChonKhach(name) {
     var ma = r.getAttribute('data-kh');
     dong();
     if (ma === '_tao') { bgTaoKhach(name, true); return; }
-    if (!ma) { bgTay.khach_hang = ''; return go(function () { scrBgSua(name); }, true); }
+    if (!ma) { bgTay.khach_hang = ''; return go(function () { return scrBgSua(name); }, true); }
     bgTay.khach_hang = ma;
     busy(true);
     try {
@@ -1906,7 +1906,7 @@ async function bgChonKhach(name) {
       });
     } catch (e2) { }
     busy(false);
-    go(function () { scrBgSua(name); }, true);
+    go(function () { return scrBgSua(name); }, true);
   };
   setTimeout(function () { try { inp.focus(); } catch (e) { } }, 120);
 }
@@ -1931,7 +1931,7 @@ async function bgTraMst(name, tuNut) {
     /* KHONG chan viec nhap: ho kinh doanh thuong khong co tren cong, ma
        chan o day thi nguoi nhap tuong minh go sai so. */
     bgTay._mst_bao = 'Không tra được mã số thuế này. Anh chị vui lòng điền tay.';
-    return go(function () { scrBgSua(name); }, true);
+    return go(function () { return scrBgSua(name); }, true);
   }
   var ten = kq.ten || '';
   var dc = kq.dia_chi || '';
@@ -1946,7 +1946,7 @@ async function bgTraMst(name, tuNut) {
   if (dc && !String(bgTay.dia_chi || '').trim()) bgTay.dia_chi = dc;
   if (kq.ma_so_thue) bgTay.ma_so_thue = kq.ma_so_thue;
   bgTay._mst_bao = 'Đã lấy từ Cổng thông tin doanh nghiệp.';
-  go(function () { scrBgSua(name); }, true);
+  go(function () { return scrBgSua(name); }, true);
 }
 
 async function bgLuu(raPdf) {
@@ -1965,7 +1965,7 @@ async function bgLuu(raPdf) {
     try { var fl = await api('vagabond.bao_gia.xuat_pdf', { name: kq.name }); busy(false); bcTaiVe(fl.ten_file, fl.b64, fl.kieu); toast('Đã lưu ' + kq.name + ' và tải PDF', 4500); }
     catch (e) { busy(false); toast('Đã lưu ' + kq.name + ' nhưng xuất PDF lỗi: ' + ((e && e.message) || ''), 5000); }
   } else { busy(false); toast('Đã lưu ' + kq.name); }
-  go(function () { scrBgXem(kq.name); }, true);
+  go(function () { return scrBgXem(kq.name); }, true);
 }
 
 /* ---------- Thu vien bao gia ---------- */
@@ -1991,14 +1991,14 @@ async function scrThuVien() {
       '<b style="white-space:nowrap;font-size:13px">' + (r.don_gia ? money(r.don_gia) + ' đ' : h(r.gia_chu_vi || '-')) + '</b></div>';
   });
   html += '</div>';
-  var b = frame('Thư viện báo giá', html, ci.duoc_sua ? { action: '➕', onAction: function () { tvTay = null; go(function () { scrTvSua(''); }); } } : {});
+  var b = frame('Thư viện báo giá', html, ci.duoc_sua ? { action: '➕', onAction: function () { tvTay = null; go(function () { return scrTvSua(''); }); } } : {});
   b.addEventListener('click', function (e) {
     var cl = e.target.closest('[data-tvl]');
     if (cl) { tvLoai = cl.getAttribute('data-tvl') || null; return go(scrThuVien, true); }
     var r = e.target.closest('[data-tv]'); if (!r) return;
     tvTay = null;
     var nm = r.getAttribute('data-tv');
-    go(function () { scrTvSua(nm); });
+    go(function () { return scrTvSua(nm); });
   });
 }
 
@@ -2061,7 +2061,7 @@ async function scrTvSua(name) {
 
   b.addEventListener('click', async function (e) {
     var el;
-    if ((el = e.target.closest('[data-tvk]'))) { tvDoc(); tvTay.loai = el.getAttribute('data-tvk'); return go(function () { scrTvSua(name); }, true); }
+    if ((el = e.target.closest('[data-tvk]'))) { tvDoc(); tvTay.loai = el.getAttribute('data-tvk'); return go(function () { return scrTvSua(name); }, true); }
     if (e.target.closest('[data-t="item"]')) {
       tvDoc();
       var ds = await vgbChonMon({ tieu_de: 'Nối với món nào trong danh mục?', nhieu: false });
@@ -2071,7 +2071,7 @@ async function scrTvSua(name) {
       if (!tvTay.ten_vi) tvTay.ten_vi = ds[0].ten;
       if (!tvTay.don_gia) tvTay.don_gia = ds[0].gia || 0;
       if (!tvTay.dvt_vi) tvTay.dvt_vi = ds[0].dvt || '';
-      return go(function () { scrTvSua(name); }, true);
+      return go(function () { return scrTvSua(name); }, true);
     }
   });
   document.getElementById('tvAnh').onclick = async function () {
@@ -2080,14 +2080,14 @@ async function scrTvSua(name) {
     if (!ds.length) return;
     if (!ds[0].hinh) return baoTin('Món này chưa có hình trên hệ.');
     tvTay.hinh = ds[0].hinh;
-    go(function () { scrTvSua(name); }, true);
+    go(function () { return scrTvSua(name); }, true);
   };
   document.getElementById('tvTai').onclick = async function () {
     tvDoc();
     var u = await vgbTaiAnh();
     if (!u) return;
     tvTay.hinh = u;
-    go(function () { scrTvSua(name); }, true);
+    go(function () { return scrTvSua(name); }, true);
   };
   document.getElementById('tvDich').onclick = async function () {
     tvDoc();
@@ -2101,7 +2101,7 @@ async function scrTvSua(name) {
     busy(false);
     viec.forEach(function (v, k) { v.o[v.b] = ra[k] || ''; });
     toast('Đã dịch ' + viec.length + ' ô, đọc lại rồi sửa nếu cần', 4200);
-    go(function () { scrTvSua(name); }, true);
+    go(function () { return scrTvSua(name); }, true);
   };
   document.getElementById('tvLuu').onclick = async function () {
     tvDoc();

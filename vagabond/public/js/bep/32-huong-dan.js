@@ -88,7 +88,7 @@ async function scrHuongDan() {
   var b = frame('Hướng dẫn chế biến', body);
   b.onclick = function (e) {
     var t = e.target.closest('[data-m]');
-    if (t) { var m = t.dataset.m; return go(function () { scrHuongDanSoan(m, ''); }); }
+    if (t) { var m = t.dataset.m; return go(function () { return scrHuongDanSoan(m, ''); }); }
   };
 }
 

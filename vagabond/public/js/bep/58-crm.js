@@ -546,7 +546,7 @@ function crmNhomVe(tieuDe) {
       return crmSheetXemLoc(x.loc, x.ten, x);
     }
     if (e.target.closest('[data-crmblmoi]')) return crmSheetBoLoc(null, function () { scrCrmNhom(); });
-    if (e.target.closest('[data-crmlapnhom]')) { crmCdMoi = { loc: { nhom: [crmNhomChon] } }; return go(function () { scrCrmCd(''); }); }
+    if (e.target.closest('[data-crmlapnhom]')) { crmCdMoi = { loc: { nhom: [crmNhomChon] } }; return go(function () { return scrCrmCd(''); }); }
   };
 }
 
@@ -585,7 +585,7 @@ async function crmSheetXemLoc(loc, ten, boLoc, tim) {
     if (e.target.closest('[data-crmxlap]')) {
       ov.remove();
       crmCdMoi = { loc: loc, bo_loc: boLoc ? boLoc.name : '', ten_loc: ten };
-      return go(function () { scrCrmCd(''); });
+      return go(function () { return scrCrmCd(''); });
     }
     if (e.target.closest('[data-crmxan]')) {
       busy(true);
@@ -800,8 +800,8 @@ async function scrCrmCdDs(them) {
   b.onclick = function (e) {
     if (e.target.closest('[data-crmcdthem]')) return scrCrmCdDs(true);
     var m = e.target.closest('[data-crmcdmo]');
-    if (m) { var ten = m.getAttribute('data-crmcdmo'); return go(function () { scrCrmCd(ten); }); }
-    if (e.target.closest('[data-crmcdnew]')) { crmCdMoi = null; return go(function () { scrCrmCd(''); }); }
+    if (m) { var ten = m.getAttribute('data-crmcdmo'); return go(function () { return scrCrmCd(ten); }); }
+    if (e.target.closest('[data-crmcdnew]')) { crmCdMoi = null; return go(function () { return scrCrmCd(''); }); }
   };
 }
 
@@ -1087,7 +1087,7 @@ async function crmCdBam(e) {
     if (ok) return crmCdGoi('vagabond.crm.chot_chien_dich', 'Đã chốt danh sách, Sales đã thấy khách của mình');
     return;
   }
-  if (e.target.closest('[data-crmcdhq]')) { var n = c.name; return go(function () { scrCrmHieuQua(n); }); }
+  if (e.target.closest('[data-crmcdhq]')) { var n = c.name; return go(function () { return scrCrmHieuQua(n); }); }
   if (e.target.closest('[data-crmcdkt]')) {
     if (await confirmSheet('Kết thúc chiến dịch?', 'Danh sách gọi không còn hiện cho Sales. Số liệu hiệu quả vẫn giữ.')) {
       busy(true);
@@ -1164,7 +1164,7 @@ async function scrCrmHqDs(them) {
   b.onclick = function (e) {
     if (e.target.closest('[data-crmhqthem]')) return scrCrmHqDs(true);
     var m = e.target.closest('[data-crmhqmo]');
-    if (m) { var n = m.getAttribute('data-crmhqmo'); return go(function () { scrCrmHieuQua(n); }); }
+    if (m) { var n = m.getAttribute('data-crmhqmo'); return go(function () { return scrCrmHieuQua(n); }); }
   };
 }
 

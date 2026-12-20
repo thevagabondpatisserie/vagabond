@@ -65,7 +65,7 @@ async function scrDoiChieuMua() {
     t = e.target.closest('[data-dcmnhom]');
     if (t) { dcmNhom = t.getAttribute('data-dcmnhom'); return go(scrDoiChieuMua, true); }
     t = e.target.closest('[data-dcm]');
-    if (t) { var nm = t.getAttribute('data-dcm'); dcmPhieu = []; dcmSs = null; return go(function () { scrDcmXem(nm); }); }
+    if (t) { var nm = t.getAttribute('data-dcm'); dcmPhieu = []; dcmSs = null; return go(function () { return scrDcmXem(nm); }); }
   };
   var o = document.getElementById('dcmTim');
   if (o) o.onchange = function () { dcmTim = o.value; go(scrDoiChieuMua, true); };
@@ -355,7 +355,7 @@ async function scrDcmXem(name) {
     var bDc = frame('Đối chiếu ' + name, html, footDc ? { footer: footDc } : {});
     bDc.onclick = function (e) {
       var t = e.target.closest('[data-dcmgoc]');
-      if (t) { var ten = t.getAttribute('data-dcmgoc'); dcmPhieu = []; dcmSs = null; return go(function () { scrDcmXem(ten); }); }
+      if (t) { var ten = t.getAttribute('data-dcmgoc'); dcmPhieu = []; dcmSs = null; return go(function () { return scrDcmXem(ten); }); }
     };
     var nDc = document.getElementById('dcmGhiDc');
     if (nDc) nDc.onclick = async function () {
@@ -370,7 +370,7 @@ async function scrDcmXem(name) {
       if (ht && (ht.dong || []).some(function (x) { return x.sua_duoc; })) {
         toast('Tờ điều chỉnh có dòng chi phí: chọn tài khoản cho từng dòng rồi ghi sổ.', 5000);
         dcmHt = null;
-        return go(function () { scrDcmHachToan(name); });
+        return go(function () { return scrDcmHachToan(name); });
       }
       var ok = await confirmSheet('Ghi sổ hoá đơn điều chỉnh',
         'Ghi sổ ' + name + ' (' + money(dc.tien) + ' đ) vào tờ gốc ' + (g ? g.name : '') + '.\nCông nợ tờ gốc giảm theo, tồn kho không đổi.',
@@ -498,7 +498,7 @@ async function scrDcmXem(name) {
     var ma = t.getAttribute('data-dcmp');
     var i = dcmPhieu.indexOf(ma);
     if (i >= 0) dcmPhieu.splice(i, 1); else dcmPhieu.push(ma);
-    go(function () { scrDcmXem(name); }, true);
+    go(function () { return scrDcmXem(name); }, true);
   };
   dcmGanDungLai(name);
   veSoSanh();
@@ -516,7 +516,7 @@ async function scrDcmXem(name) {
       busy(false);
       toast((r && r.loi_nhan) || 'Đã bỏ nối.', 4500);
       dcmPhieu = []; dcmSs = null;
-      go(function () { scrDcmXem(name); }, true);
+      go(function () { return scrDcmXem(name); }, true);
     } catch (e2) { busy(false); baoTin((e2 && e2.message) || 'Không bỏ nối được'); }
   });
 
@@ -539,7 +539,7 @@ async function scrDcmXem(name) {
     if (ghiSo && !(r.con_lai || []).length) {
       toast((r.loi_nhan || ('Đã nối phiếu ' + name + '.')) + ' Chọn tài khoản cho dòng chi phí rồi ghi sổ.', 5000);
       dcmHt = null;
-      return go(function () { scrDcmHachToan(name); });
+      return go(function () { return scrDcmHachToan(name); });
     }
     /* Tu v362 phep noi khong con la duoc-het-hoac-khong-gi. No noi duoc dong
        nao thi noi dong do va tra ve mot cau ke ro: da noi may dong, may dong
@@ -560,7 +560,7 @@ async function scrDcmXem(name) {
                         : ' Tờ này đang chờ kế toán ghi sổ.'), 5000);
     }
     if (r.da_ghi_so) { dcmPhieu = []; dcmSs = null; return go(scrDoiChieuMua, true); }
-    go(function () { scrDcmXem(name); }, true);
+    go(function () { return scrDcmXem(name); }, true);
   }
   var n1 = document.getElementById('dcmNoi');
   if (n1) n1.onclick = function () { chay(0); };
@@ -568,7 +568,7 @@ async function scrDcmXem(name) {
   /* v526 (chi Dung 24/09/2026): khong ghi so ngay nua. Mo man HACH TOAN,
      moi dong chi phi chon tai khoan roi moi ghi. Hoa don xang HDM-26-09-00335
      ghi thang roi vao 632 vi man cu khong cho xem dong nao di dau. */
-  if (n3) n3.onclick = function () { dcmHt = null; go(function () { scrDcmHachToan(name); }); };
+  if (n3) n3.onclick = function () { dcmHt = null; go(function () { return scrDcmHachToan(name); }); };
   var n2 = document.getElementById('dcmXong');
   if (n2) n2.onclick = function () { chay(1); };
 }
@@ -664,7 +664,7 @@ async function scrDcmHachToan(name) {
       var c = await huChonTaiKhoan('Tài khoản Nợ dòng ' + (d.idx || ''), dcmHt.chon[ten] || '');
       if (c === null) return;
       dcmHt.chon[ten] = c;
-      go(function () { scrDcmHachToan(name); }, true);
+      go(function () { return scrDcmHachToan(name); }, true);
     };
   });
   var nut = document.getElementById('dcmHtGhi');
@@ -1676,7 +1676,7 @@ async function scrDonTreo() {
     el.onclick = function () { dtLoc = el.getAttribute('data-dtloc'); go(scrDonTreo, true); };
   });
   Array.prototype.forEach.call(document.querySelectorAll('[data-dtsi]'), function (el) {
-    el.onclick = function () { var nm = el.getAttribute('data-dtsi'); go(function () { scrDsView(nm, false); }); };
+    el.onclick = function () { var nm = el.getAttribute('data-dtsi'); go(function () { return scrDsView(nm, false); }); };
   });
   var nk = document.querySelector('[data-dt="keo"]');
   if (nk) nk.onclick = async function () { await dtKeo(); };
@@ -1782,7 +1782,7 @@ async function dcmDoiDonVi(name, idx, dvt, quyDoi) {
        dong hang va don vi vua doi bi tra ve nhu cu (04/09/2026). */
     if (kq && kq.khong_giu_duoc) baoTin(kq.loi_nhan || 'Chưa giữ được đơn vị vừa đổi.');
     else toast('Đã đổi đơn vị dòng ' + idx + ' thành ' + dvt + '.', 3200);
-    go(function () { scrDcmXem(name); }, true);
+    go(function () { return scrDcmXem(name); }, true);
   } catch (e) { busy(false); baoTin((e && e.message) || 'Không đổi được đơn vị'); }
 }
 
@@ -1818,7 +1818,7 @@ async function dcmKhaiDonVi(name, itemCode, dvt, slHd, slPnk, hsPnk, dvtKho) {
       { item_code: itemCode, dvt: dvt, he_so: parseFloat(d) });
     busy(false);
     baoTin((kq && kq.loi_nhan) || 'Đã khai đơn vị.');
-    go(function () { scrDcmXem(name); }, true);
+    go(function () { return scrDcmXem(name); }, true);
   } catch (e) { busy(false); baoTin((e && e.message) || 'Không khai được đơn vị'); }
 }
 
@@ -1982,7 +1982,7 @@ async function dcmGanXong(name, idx, itemCode, doi, heSo, dvtKhai) {
       return dcmGanXong(name, idx, itemCode, doi, parseFloat(hs));
     }
     baoTin((kq && kq.loi_nhan) || 'Đã gắn mã hàng.');
-    go(function () { scrDcmXem(name); }, true);
+    go(function () { return scrDcmXem(name); }, true);
   } catch (e) { busy(false); baoTin((e && e.message) || 'Không gắn được mã hàng'); }
 }
 
@@ -2004,7 +2004,7 @@ function dcmGanDungLai(name) {
       var kq = await api('vagabond.dung_lai_hddt.dung_lai', { name: name });
       busy(false);
       toast((kq && kq.loi_nhan) || 'Đã dựng lại.', 4500);
-      go(function () { scrDcmXem(name); }, true);
+      go(function () { return scrDcmXem(name); }, true);
     } catch (e) { busy(false); baoTin((e && e.message) || 'Không dựng lại được'); }
   };
 }

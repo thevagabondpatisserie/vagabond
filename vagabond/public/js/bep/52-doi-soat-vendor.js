@@ -400,7 +400,7 @@ async function scrDsvnBill() {
     t = e.target.closest('[data-dsvnbill-si]');
     if (t) {
       var ten = t.getAttribute('data-dsvnbill-si');
-      return go(function () { scrDsView(ten, 0); });
+      return go(function () { return scrDsView(ten, 0); });
     }
   });
 }

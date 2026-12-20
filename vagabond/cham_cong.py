@@ -593,6 +593,8 @@ def soan_nhac(dau, ds):
 # ------------------------------------------------------------- thuần: điều kiện chấm
 
 CAU_MANG_LECH = "Mạng đang dùng chưa có trong danh sách Wifi của điểm làm. Máy xét định vị khi bấm."
+CAU_TB_MOI = "Thiết bị mới. Bấm chấm công để gửi quản lý duyệt thiết bị."
+CAU_TB_CHO = "Thiết bị mới đang chờ quản lý duyệt."
 
 def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y):
 	"""THUẦN: ba điều kiện trước khi bấm. diem_ds: các điểm làm đang được chấm (điểm của ca, hoặc
@@ -646,11 +648,11 @@ def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y):
 		elif tb_tt == "dung":
 			dk.append({"k": "thiet_bi", "ok": 1, "chu": "Thiết bị đúng", "cach": ""})
 		elif tb_tt == "cho":
-			dk.append({"k": "thiet_bi", "ok": 0, "chu": "Thiết bị đúng", "cach": "Thiết bị mới đang chờ quản lý duyệt."})
+			dk.append({"k": "thiet_bi", "ok": 0, "chu": "Thiết bị đúng", "cach": CAU_TB_CHO})
 		elif tb_tt == "tu_choi":
 			dk.append({"k": "thiet_bi", "ok": 0, "chu": "Thiết bị đúng", "cach": "Quản lý đã từ chối thiết bị này. Dùng điện thoại đã đăng ký."})
 		else:
-			dk.append({"k": "thiet_bi", "ok": 0, "chu": "Thiết bị đúng", "cach": "Thiết bị mới. Bấm chấm công để gửi quản lý duyệt thiết bị."})
+			dk.append({"k": "thiet_bi", "ok": 0, "chu": "Thiết bị đúng", "cach": CAU_TB_MOI})
 	# Chặn hay cho chấm chờ duyệt
 	sai_mang_vt = [x for x in dk if x["k"] in ("wifi", "vi_tri") and not x["ok"]]
 	if dung_wifi and dung_dv and not khong_dong_y_vt:
@@ -667,6 +669,17 @@ def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y):
 	if tb and (dong_y or {}).get("thiet_bi") and not chan:
 		chan = tb[0]["cach"]
 	return {"dk": dk, "diem": diem_khop, "cho_duyet": 1 if ly_do_duyet else 0, "ly_do_duyet": ", ".join(ly_do_duyet), "chan": chan}
+
+
+def chan_luc_mo_man(chan, tb_tt):
+	"""THUẦN. v913 (Codex #883): câu chặn gửi app lúc MỞ màn Chấm công. App thấy "chan" là không gọi máy
+	chủ khi bấm. Điện thoại mới (chưa có trong danh sách) mà lý do chặn chỉ là thiết bị thì KHÔNG chặn ở
+	app: lượt bấm phải tới máy chủ để ghi thiết bị chờ duyệt và gửi yêu cầu cho quản lý (_cham vẫn không
+	ghi lượt chấm). Trước v913 app chặn ngay, yêu cầu duyệt không bao giờ được gửi (Test chấm công 20/12).
+	Trả {"chan": câu hoặc "", "gui_tb": 1 khi bấm sẽ gửi duyệt thiết bị}."""
+	if tb_tt == "moi" and chan == CAU_TB_MOI:
+		return {"chan": "", "gui_tb": 1}
+	return {"chan": chan or "", "gui_tb": 0}
 
 
 def dk_luc_mo_man(dk):
@@ -1596,6 +1609,7 @@ def cua_toi(tb=None):
 	diem_ds = _diem_cham(cd, nut["ca"], hs)
 	dk = kiem_dieu_kien(cd, diem_ds, _ip(), None, None, "dung" if tb_tt == "dau" else tb_tt, dy or {})
 	dk_luc_mo_man(dk["dk"])
+	cm = chan_luc_mo_man(dk["chan"], tb_tt)
 	gan = dong_lich({"nhan_vien": hs.nhan_vien, "ngay": ["between", [hn - datetime.timedelta(days=7), hn]],
 		"trang_thai": ["in", [DA_GUI, CHO_DUYET]]})
 	tinh = tinh_nhieu(gan, cd, bg)
@@ -1606,7 +1620,7 @@ def cua_toi(tb=None):
 		"ca": {"ma": ca.name, "ten_ca": ca.ten_ca, "gio": "%s - %s" % (ca.gio_vao, ca.gio_ra), "ten_ngay": ten_ngay(ca.ngay, hn),
 			"vao": str(luc(ca.vao_luc) or "")[11:16], "diem": ca.diem, "phat_sinh": int(ca.phat_sinh or 0)} if ca else None,
 		"gio_chuan_ps": gio_mot_cong_ps(cd), "ps_thang": ps_thang_cua(hs.nhan_vien, hn, cd, bg),
-		"dk": dk["dk"], "chan": dk["chan"], "cho_duyet": dk["cho_duyet"],
+		"dk": dk["dk"], "chan": cm["chan"], "gui_tb": cm["gui_tb"], "cho_duyet": dk["cho_duyet"],
 		"dong_y": dy, "phien_ban_dong_y": PHIEN_BAN_DONG_Y, "chup_anh": cd["chup_anh"] and bool((dy or {}).get("anh")),
 		"anh_dang_ky": anh_dk.get("anh_dang_ky_tt") or "",
 		"gan_day": [_cho_man_dong(r, t, hn) for r, t in reversed(tinh) if t["k"] not in ("sap_toi",)][:7],
@@ -1693,6 +1707,7 @@ def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None):
 	ma_tb = ma_thiet_bi(tb)
 	ds_tb = frappe.get_all(DT_TB, filters={"nhan_vien": hs.nhan_vien}, fields=["name", "ma", "trang_thai"], limit_page_length=0)
 	tb_tt = tinh_trang_tb(ma_tb, ds_tb)
+	vua_gui_tb = False
 	if tb_tt in ("dau", "moi") and ma_tb and dy.get("thiet_bi"):
 		tbd = frappe.get_doc({"doctype": DT_TB, "nhan_vien": hs.nhan_vien, "ho_ten": hs.ho_ten, "ma": ma_tb,
 			"ten": str(ten_tb or "")[:140], "trang_thai": "Đã duyệt" if tb_tt == "dau" else "Chờ duyệt",
@@ -1702,6 +1717,7 @@ def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None):
 		if tb_tt == "moi":
 			from vagabond import yeu_cau_ns as yc
 			yc.tao_thiet_bi(tbd.name, hs)
+			vua_gui_tb = True
 		tb_tt = "dung" if tb_tt == "dau" else "cho"
 	try:
 		vd = float(vi_do) if vi_do not in (None, "") else None
@@ -1713,6 +1729,14 @@ def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None):
 	ip = _ip() if dy.get("vi_tri") else ""
 	dk = kiem_dieu_kien(cd, _diem_cham(cd, r, hs), ip, vd, kd, tb_tt, dy)
 	if dk["chan"]:
+		if vua_gui_tb:
+			# v913 (Test chấm công 20/12/2026): frappe.throw lùi CẢ giao dịch của lượt gọi, nên thiết bị
+			# chờ duyệt và yêu cầu duyệt vừa ghi ở trên mất theo. Trên site chưa từng có thiết bị nào
+			# "Chờ duyệt": quản lý không có gì để duyệt, người chấm bấm mãi vẫn "Thiết bị mới". Trả lời
+			# thường (không ném) để hai bản ghi đó được lưu; lượt chấm vẫn KHÔNG ghi.
+			# Còn lý do chặn khác (mạng, vị trí) thì nói luôn để người chấm xử trong lúc chờ duyệt.
+			chu = CAU_DA_GUI_TB if dk["chan"] == CAU_TB_CHO else CAU_DA_GUI_TB + " " + dk["chan"]
+			return {"ok": 0, "cho_tb": 1, "chu": chu}
 		frappe.throw(dk["chan"])
 	if cd["chup_anh"] and dy.get("anh") and not anh:
 		frappe.throw("Chụp một ảnh khuôn mặt để chấm công.")
@@ -1752,6 +1776,9 @@ def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None):
 		yc.tao_xac_nhan_luot(luot, hs)
 	return {"ok": 1, "loai": luot.loai, "lich_ca": lich, "luc": str(bg)[11:16], "cho_xac_nhan": 1 if cho_xn else 0,
 		"noi_tiep": 1 if r2 else 0}
+
+
+CAU_DA_GUI_TB = "Đã gửi quản lý duyệt điện thoại này. Quản lý duyệt xong, bấm chấm công lại."
 
 
 def bien_nhan_lap(v, bg):

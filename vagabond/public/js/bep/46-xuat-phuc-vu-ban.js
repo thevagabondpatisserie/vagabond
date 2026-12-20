@@ -459,7 +459,7 @@ async function scrXkPvNew() {
       /* 20/09/2026: quay lap la tru kho ngay (phuong an 1 anh Viet chot). */
       st.tab = 'xong';
       toast('Đã ghi sổ ' + r.name + ' với ' + r.so_dong + ' mã, tồn kho đã trừ.' + (r.thay_phieu_cu ? ' Phiếu nháp cũ ' + r.thay_phieu_cu + ' đã bỏ.' : ''), 5000);
-      go(function () { scrXkPvView(r.name); }, true);
+      go(function () { return scrXkPvView(r.name); }, true);
     } catch (e) {
       this.disabled = false;
       toast(errMsg(e) || 'Không lưu được phiếu.');
@@ -552,7 +552,7 @@ async function scrXkPvView(name) {
       try {
         await api('vagabond.xuat_phuc_vu_ban.ghi_so', { name: d.name });
         toast('Đã ghi sổ ' + d.name + '.');
-        go(function () { scrXkPvView(d.name); }, true);
+        go(function () { return scrXkPvView(d.name); }, true);
       } catch (e) {
         this.disabled = false;
         toast(errMsg(e) || 'Không ghi sổ được.');
@@ -572,7 +572,7 @@ async function scrXkPvView(name) {
       try {
         await api('vagabond.xuat_phuc_vu_ban.bo_phieu', { name: d.name, ly_do: ly });
         toast('Đã bỏ phiếu ' + d.name + '.');
-        go(function () { scrXkPvView(d.name); }, true);
+        go(function () { return scrXkPvView(d.name); }, true);
       } catch (e) {
         toast(errMsg(e) || 'Không bỏ được phiếu.');
       }

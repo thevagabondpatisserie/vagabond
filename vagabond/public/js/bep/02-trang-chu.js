@@ -2024,10 +2024,10 @@ function vclLaPhieuChi(x) {
 function vclMo(x) {
   if (!x) return;
   var l = x.loai;
-  if (l === 'chuyen_kho') return go(function () { scrMRView(x.ma, typeOf('Material Transfer')); });
-  if (l === 'san_xuat') return go(function () { scrMRView(x.ma, typeOf('Manufacture')); });
-  if (l === 'nhap_kho') return go(function () { scrRecvDoc(x.ma); });
-  if (l === 'xuat_kho') return go(function () { scrXkView(x.ma); });
+  if (l === 'chuyen_kho') return go(function () { return scrMRView(x.ma, typeOf('Material Transfer')); });
+  if (l === 'san_xuat') return go(function () { return scrMRView(x.ma, typeOf('Manufacture')); });
+  if (l === 'nhap_kho') return go(function () { return scrRecvDoc(x.ma); });
+  if (l === 'xuat_kho') return go(function () { return scrXkView(x.ma); });
   if (l === 'kiem_ke') return go(scrKkList);
   /* v512 y 4: hang nam sai kho mo thang man Ton kho theo chang, loc chip Sai kho. */
   if (l === 'sai_kho') return go(function () { tch.chang = 'sai_kho'; tch.tim = x.ma || ''; tch.d = null; return scrTonChang(); });
@@ -2043,7 +2043,7 @@ function vclMo(x) {
   /* v839: dòng "Đợt tặng quà hết hạn, chưa đóng" (la_dot) mở màn đợt để đóng, không mở phiếu. */
   if (l === 'tang_qua' && +x.la_dot) return go(scrTqDot);
   if (l === 'tang_qua') return go(function () { tq.form = { ma: x.ma }; return scrTqSua(); });
-  if (l === 'ycmh') return go(function () { scrDuyetYcXem(x.ma); });
+  if (l === 'ycmh') return go(function () { return scrDuyetYcXem(x.ma); });
   /* Hai duong khac nhau duoi cung mot nhan.
      Dong co co phieu_chi la mot PAYMENT ENTRY tra truoc NCC (ten dang
      APP-26-08-534, dau gach), khong phai mot Ho so TT (APP.26.08.027, dau
@@ -2078,7 +2078,7 @@ function vclMo(x) {
   /* v839: màn thư trong app thay form Desk (vai Thu mua không đọc được doctype trên Desk). */
   if (l === 'hoa_don_thu') return go(function () { return scrHdThu(x.ma); });
   if (l === 'du_chi') return go(function () { DCN.d = null; DCN.sua = {}; DCN.mo = {}; if (x.ma) { DCN.ma = x.ma; return scrDuChiXem(); } return scrDuChi(); });
-  if (l === 'ycmh_nhap') return go(function () { scrMRView(x.ma, typeOf('Purchase')); });
+  if (l === 'ycmh_nhap') return go(function () { return scrMRView(x.ma, typeOf('Purchase')); });
   /* v656: phiếu đề xuất công thức chờ Khải, hoặc bị trả về bếp: mở thẳng phiếu. */
   if (l === 'de_xuat_ct') return dxMo(x.ma);
   if (l === 'de_xuat_mon') return dxmMo(x.ma);
@@ -2573,10 +2573,10 @@ function vgbGo(k) {
   if (k && k.indexOf('PH:') === 0) {
     var nhx = vgbNhomTheoKhoa(k.slice(3));
     if (!nhx) return;
-    return go(function () { scrNhom(nhx); });
+    return go(function () { return scrNhom(nhx); });
   }
   /* v890 Vagabond Atelier (#825): ô ghim của app cá nhân. Máy chủ kiểm lại chủ app và quyền khi mở. */
-  if (k && k.indexOf('AT:') === 0) return go(function () { scrAtelierMo(k.slice(3)); });
+  if (k && k.indexOf('AT:') === 0) return go(function () { return scrAtelierMo(k.slice(3)); });
   if (k === 'ATTAO') return go(scrAtelierTao);
   /* v900 ô App trên trang chủ (70-gom-mua.js). */
   if (k === 'ATAPP') return go(scrAtelierApps);
@@ -2647,8 +2647,8 @@ function vgbGo(k) {
   if (k === 'DXMON') return go(scrDxMon);
   if (k === 'TBI') return go(scrTbi);
   if (k === 'BMH') return tbiBaoHongNhanh();
-  if (k === 'DGQ') return go(function () { scrDonGiaoQuay(); });
-  if (k === 'TDW') return go(function () { scrThuDonWeb(); });
+  if (k === 'DGQ') return go(function () { return scrDonGiaoQuay(); });
+  if (k === 'TDW') return go(function () { return scrThuDonWeb(); });
   if (k === 'TQV') return go(scrTqDot);
   /* v614 phân hệ Khách hàng (58-crm.js). */
   if (k === 'CRMGOI') return go(scrCrmGoi);
@@ -2771,7 +2771,7 @@ function vgbGo(k) {
   if (k === 'XKD') return go(scrXkCkList);
   if (k === 'XKTRA') return go(scrXkTraList);
   if (k === 'XKSI') return go(scrXkSiList);
-  go(function () { scrMRList(TYPES[k]); });
+  go(function () { return scrMRList(TYPES[k]); });
   } finally {
     /* XOA KHOA DU NHANH NAO CHAY. Nhanh nao khong goi go() - vi du nhanh
        toast bao man chua dung - thi khoa con nguyen, va lan go() ke tiep,

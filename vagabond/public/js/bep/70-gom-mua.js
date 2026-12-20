@@ -1751,7 +1751,7 @@ async function atlLuu(ghim, nut) {
   if (luot !== ATL.luot || S.stack[S.stack.length - 1] !== scrAtelierTao) return;
   atlMoi();
   ATL.mo = null;
-  go(function () { scrAtelierMo(a.name); }, true);
+  go(function () { return scrAtelierMo(a.name); }, true);
 }
 
 /* Mở lại một app đã lưu: chạy trên dữ liệu hiện tại, sửa bằng lời, ghim hoặc bỏ ghim, tắt. */

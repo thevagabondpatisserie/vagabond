@@ -641,7 +641,7 @@ async function saveDraft(submitIt) {
     toast('Đã lưu phiếu ' + saved.name, 3200);
     S.draft = null;
     reset(scrHome);
-    go(function () { scrMRList(T); });
+    go(function () { return scrMRList(T); });
   } catch (err) { busy(0); toast(errMsg(err), 4200); }
 }
 
@@ -782,7 +782,7 @@ async function scrPayList() {
     b.onclick = function (e) {
       var c = e.target.closest('[data-s]'); if (c) { payTab = c.dataset.s; return draw(); }
       if (e.target.closest('[data-hstt]')) return vgbGo('APPTT');
-      var r = e.target.closest('[data-n]'); if (r) go(function () { scrPayView(r.dataset.n); });
+      var r = e.target.closest('[data-n]'); if (r) go(function () { return scrPayView(r.dataset.n); });
     };
   }
   draw();
@@ -945,7 +945,7 @@ function pvKhoiTraTruoc(tt) {
 }
 
 function pvNoiTraTruoc(tt, name) {
-  var veLai = function () { go(function () { scrPayView(name); }, true); };
+  var veLai = function () { go(function () { return scrPayView(name); }, true); };
   var k = document.getElementById('pvKhopSk');
   if (k) k.onclick = function () { hsNoiSaoKeCoc(tt.ncc, name, veLai); };
   var khung = document.getElementById('pvUncSau');
@@ -1040,7 +1040,7 @@ async function pvHoiGoHd(nut, ds, name) {
     var kq = await api('vagabond.coc_app.go_hoa_don_da_noi', { payment_entry: name, hoa_don: ma, ly_do: lyDo, ma_lan: nut._maLan });
     busy(false);
     toast('Đã gỡ ' + kq.hoa_don + ' (' + money(kq.tien) + ' đ). Hoá đơn quay lại còn nợ.', 5000);
-    go(function () { scrPayView(name); }, true);
+    go(function () { return scrPayView(name); }, true);
   } catch (e) { busy(false); nut._dang = false; nut.disabled = false; baoTin(errMsg(e) || 'Chưa gỡ được. Bấm lại để kiểm kết quả.'); }
 }
 
@@ -1144,7 +1144,7 @@ function pvNoiThemCT(name) {
       busy(false); toast('Đã thêm ' + r.so_tep + ' chứng từ vào phiếu.', 3500);
     } catch (e) { busy(false); nut._dang = false; return baoTin(errMsg(e) || 'Chưa lưu được chứng từ.'); }
     tdkNap('pvctthem', []);
-    go(function () { scrPayView(name); }, true);
+    go(function () { return scrPayView(name); }, true);
   };
 }
 function pvGon(tieu_de, than, id) {

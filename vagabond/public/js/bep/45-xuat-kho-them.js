@@ -617,7 +617,7 @@ async function scrXkNbNew() {
          site that: chon mon xong ve man van "Chua co mon nao". */
       XK.gio = st.gio.slice();
       st.dangChon = true;
-      go(function () { scrXkChonHang(kho2, null); });
+      go(function () { return scrXkChonHang(kho2, null); });
     };
     body.querySelector('#nbluu').onclick = luu;
   }
@@ -675,7 +675,7 @@ async function scrXkNbNew() {
       });
       st.gio = []; st.anh = ''; st.ghiChu = ''; st.tab = 'cho'; st.cachPb = null; st.soKy = null;
       toast('Đã lưu ' + r.name + ', phiếu chờ quản lý ghi sổ.');
-      go(function () { scrXkNbView(r.name); }, true);
+      go(function () { return scrXkNbView(r.name); }, true);
     } catch (e) {
       this.disabled = false;
       toast(errMsg(e) || 'Không lưu được phiếu.');
@@ -724,7 +724,7 @@ async function scrXkNbView(name) {
     try {
       await api('vagabond.xuat_noi_bo.ghi_so', { name: d.name });
       busy(false); toast('Đã ghi sổ ' + d.name);
-      go(function () { scrXkNbView(d.name); }, true);
+      go(function () { return scrXkNbView(d.name); }, true);
     } catch (e) { busy(false); baoTin(errMsg(e) || 'Không ghi sổ được'); }
   };
   var bo = body.querySelector('#nbbo');
@@ -910,7 +910,7 @@ async function scrXkTraNew() {
       });
       st.dong = []; st.anh = ''; st.ghiChu = '';
       toast('Đã ghi sổ phiếu trả ' + r.name);
-      go(function () { scrXkTraView(r.name); }, true);
+      go(function () { return scrXkTraView(r.name); }, true);
     } catch (e) {
       this.disabled = false;
       baoTin(errMsg(e) || 'Không ghi sổ được phiếu trả.');
@@ -1089,7 +1089,7 @@ async function scrXkSiNew() {
       var kho2 = st.kho;
       XK.gio = st.gio.slice();
       st.dangChon = true;
-      go(function () { scrXkChonHang(kho2, null); });
+      go(function () { return scrXkChonHang(kho2, null); });
     };
     body.querySelector('#siluu').onclick = luu;
   }
@@ -1121,7 +1121,7 @@ async function scrXkSiNew() {
       });
       st.gio = []; st.ghiChu = '';
       toast('Đã ghi sổ phiếu giao ' + r.name);
-      go(function () { scrXkSiView(r.name); }, true);
+      go(function () { return scrXkSiView(r.name); }, true);
     } catch (e) {
       this.disabled = false;
       baoTin(errMsg(e) || 'Không ghi sổ được phiếu giao.');

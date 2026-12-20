@@ -270,7 +270,7 @@ async function scrKitchen() {
         return scrKitchen();
       }
       var rw = e.target.closest('[data-n]');
-      if (rw) return go(function () { scrMRView(rw.dataset.n, TYPES.Manufacture); });
+      if (rw) return go(function () { return scrMRView(rw.dataset.n, TYPES.Manufacture); });
       var gc = e.target.closest('[data-g]');
       if (!gc) return;
       var k = gc.dataset.g, g = groups[k];
@@ -791,7 +791,7 @@ async function scrMfgList() {
       var g = e.target.closest('[data-g]');
       if (g) { var k = g.dataset.g; mfgMo[k] = mfgMo[k] ? 0 : 1; return draw(); }
       var r = e.target.closest('[data-n]');
-      if (r) { var nm = r.dataset.n; return go(function () { scrMfgView(nm); }); }
+      if (r) { var nm = r.dataset.n; return go(function () { return scrMfgView(nm); }); }
     };
     document.getElementById('mQuet').onclick = async function () {
       var code = await scanBarcode();
@@ -802,7 +802,7 @@ async function scrMfgList() {
       catch (err) { busy(0); return toast(errMsg(err), 6000); }
       busy(0);
       if (!r || !r.ok) return toast((r && r.ghi_chu) || 'Không tìm thấy gì với mã này', 6000);
-      if (r.lenh) { toast(r.ghi_chu, 3500); return go(function () { scrMfgView(r.lenh); }); }
+      if (r.lenh) { toast(r.ghi_chu, 3500); return go(function () { return scrMfgView(r.lenh); }); }
       /* Khong ra duoc MOT lenh thi loc danh sach theo mon, va mo het bo loc
          trang thai ra: mon vua quet co the dang o tab khac, loc xong van
          trong tron thi bep tuong may hong. */
@@ -1213,7 +1213,7 @@ async function scrMfgNew() {
       toast('Đã tạo ' + made.length + ' lệnh sản xuất');
       mfgN.rows = null;
       mfgN.q = '';
-      go(function () { scrMfgBtp(made, 1); }, true);
+      go(function () { return scrMfgBtp(made, 1); }, true);
     };
   }
 
@@ -1498,7 +1498,7 @@ async function scrMfgBtp(woNames, depth) {
       if (errs.length) toast(errs[0], 6000);
       if (!made.length) return;
       toast('Đã tạo ' + made.length + ' lệnh bán thành phẩm');
-      if (depth < 4) return go(function () { scrMfgBtp(made, depth + 1); }, true);
+      if (depth < 4) return go(function () { return scrMfgBtp(made, depth + 1); }, true);
       go(scrMfgList, true);
     };
   }
@@ -1799,7 +1799,7 @@ async function scrMfgView(name) {
     try {
       var r = await api('vagabond.ke_hoach_sx.sua_so_lenh', { ten: d.name, so_luong: v });
       toast(r.ghi_chu, 6000);
-      if (r.ok) return go(function () { scrMfgView(d.name); });
+      if (r.ok) return go(function () { return scrMfgView(d.name); });
     } catch (err) { toast(errMsg(err), 6000); } finally { busy(0); }
   };
   var nDel = document.getElementById('mDel');
