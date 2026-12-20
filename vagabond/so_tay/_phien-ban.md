@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v916
+- Đổi gói chức vụ và phân quyền cho nhân viên
+- Ghi nhận hết thử việc của người chuyển từ iPOS
+
 ## v915
 - Không đổi thao tác: màn nào hỏi máy chủ mà gặp lỗi (chưa có quyền, mạng chập, máy chủ chậm) thì hiện câu lỗi và nút Thử lại, không còn đứng mãi ở đồng hồ cát. Chấm công trên điện thoại mới: bấm chấm công là yêu cầu duyệt điện thoại thật sự tới quản lý ở Duyệt, nhóm Thiết bị, khuôn mặt (trước đây yêu cầu không lưu được nên quản lý không có gì để duyệt). Nhân viên tải lại app là xong.
 

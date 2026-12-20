@@ -37,6 +37,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bo_dem_nen_912,
 	thu_bo_dem_giu_913,
 	thu_man_treo_913,
+	thu_goi_gdvh_914,
 	thu_ca_moi_diem, thu_cai_dat_web_va_in_store, thu_card_khong_la_flex, thu_chan_man, thu_chi_loi_qz, thu_chot_ca_tien_mat_296,
 	thu_chon_pt_moi_man,
 	thu_chon_ncc,
@@ -641,6 +642,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bo_dem_giu_913,
 	# v913 màn đứng mãi ở đồng hồ cát khi máy chủ báo lỗi (Test chấm công 20/12/2026).
 	thu_man_treo_913,
+	# v914 gói Giám đốc vận hành: vận hành không tài chính, không duyệt chi (anh Việt 19/12/2026).
+	thu_goi_gdvh_914,
 )
 
 

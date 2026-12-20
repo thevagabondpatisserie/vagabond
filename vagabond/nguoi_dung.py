@@ -212,6 +212,21 @@ GOI = [
 		],
 	},
 	{
+		# v914 (anh Việt 19/12/2026): người điều hành cửa hàng, bếp, kho, thu mua,
+		# marketing, nhân sự mà không xem tài chính, không duyệt chi. Vai điền ở dưới.
+		"k": "gdvh",
+		"bac": 7,
+		"ten": "Giám đốc vận hành",
+		"icon": "🧭",
+		"mo_ta": "Điều hành cửa hàng, bếp, kho, thu mua, marketing, nhân sự. Không xem tài chính, không duyệt chi.",
+		"lam_duoc": [
+			"Mọi quyền của Quản lý cửa hàng, Quản lý sản xuất, Kho, Thu mua, Marketing",
+			"Quản lý người dùng",
+			"Không ghi sổ, không xem tài chính, không duyệt chi hồ sơ thanh toán",
+		],
+		"vai": [],
+	},
+	{
 		"k": "nhansu",
 		"bac": 5,
 		"ten": "Quản lý người dùng",
@@ -258,6 +273,26 @@ for _g in GOI:
 		for _v in _g["vai"]:
 			if _v not in GOI[-2]["vai"]:
 				GOI[-2]["vai"].append(_v)
+
+# Giám đốc vận hành = hợp các gói vận hành, bỏ mọi vai tài chính (một nguồn: đổi gói con thì gói này đổi theo).
+GOI_GDVH = ("qlch", "bepql", "kho", "muahang", "marketing", "nhansu")
+VAI_TAI_CHINH = frozenset({
+	"Accounts Manager", "Accounts User", "AP Kiểm soát (FIN)", "AP Giám đốc", ROLE_GIAM_DOC, "System Manager",
+})
+
+
+def vai_gdvh(goi):
+	"""PHÉP THUẦN: vai gói Giám đốc vận hành từ danh sách gói."""
+	theo = {g["k"]: g for g in goi}
+	ra = []
+	for k in GOI_GDVH:
+		for v in theo[k]["vai"]:
+			if v not in VAI_TAI_CHINH and v not in ra:
+				ra.append(v)
+	return ra
+
+
+[g for g in GOI if g["k"] == "gdvh"][0]["vai"].extend(vai_gdvh(GOI))
 
 GOI_THEO_KEY = {g["k"]: g for g in GOI}
 

@@ -229,7 +229,7 @@ Từ khoá: phân quyền, cấp quyền, gói chức vụ, vai trò, role, role
 |---|---|---|
 | Người giữ quyền quản lý người dùng | Người dùng (/nguoi-dung), Phân quyền (/phan-quyen) | [[Đổi gói chức vụ]] |
 
-Gói chức vụ là cụm quyền chọn sẵn theo công việc: Bán hàng (Sales), Quản lý bán hàng, Bếp và Sản xuất, Kho và Nhận hàng, Quản lý kho, Shipper, Thu mua, Kế toán, Kế toán trưởng, Giám đốc, Chủ công ty.
+Gói chức vụ là cụm quyền chọn sẵn theo công việc (Quầy, Sales, Bếp, Kho, Thu mua, Kế toán, Giám đốc...). Giám đốc vận hành: điều hành mọi mảng, không xem tài chính, không duyệt chi.
 
 **Các bước**
 1. Mở [[Quản lý người dùng]], bấm tên nhân viên.

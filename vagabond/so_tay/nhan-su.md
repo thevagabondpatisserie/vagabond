@@ -596,7 +596,7 @@ Từ khoá: thử việc iPOS, ghi nhận chính thức, hết thử việc, ng�
 | Phòng Nhân sự (không duyệt trên app thì Kế toán, giám đốc) | Nhân sự, Nhân viên, chip Thử việc | [[Ghi nhận đã chính thức]], [[Ghi nhận đã nghỉ việc]] |
 
 **Các bước**
-1. Việc cần làm có dòng Ghi chính thức người thử việc từ iPOS cho từng người. Nhiều người đã đi làm lâu thì dùng [[Ghi chính thức hàng loạt]] (mục bên dưới); từng người riêng thì làm tiếp bước 2.
+1. Việc cần làm có dòng Ghi chính thức người thử việc từ iPOS cho từng người đã tới ngày chính thức (người chưa tới ngày chưa hiện dòng). Nhiều người đã đi làm lâu thì dùng [[Ghi chính thức hàng loạt]] (mục bên dưới); từng người riêng thì làm tiếp bước 2.
 2. Khi iPOS hết kỳ: mở Nhân viên, chạm tên người có chip Thử việc iPOS.
 3. Chọn [[Ghi nhận đã chính thức]] (hoặc [[Ghi nhận đã nghỉ việc]]), chọn ngày theo iPOS, xác nhận.
 
