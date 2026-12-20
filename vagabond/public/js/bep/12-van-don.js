@@ -63,7 +63,7 @@ async function vdGoAnh(d, truong) {
     await api('vagabond.van_don.go_anh', { name: d.name, truong: truong });
     busy(false);
     toast('Đã gỡ ' + ten, 3000);
-    go(function () { scrVdView(d.name); }, true);
+    go(function () { return scrVdView(d.name); }, true);
   } catch (e) { busy(false); baoTin(errMsg(e) || 'Không gỡ được', 'Lỗi'); }
 }
 
@@ -313,7 +313,7 @@ async function scrVanDon() {
       if (g2) g2.textContent = (window.vdChonDe === 'in' ? '🖨️ In ' : '✅ Gán ') + Object.keys(window.vdChon).length + ' đơn';
       return;
     }
-    go(function () { scrVdView(nm); });
+    go(function () { return scrVdView(nm); });
   });
 }
 
@@ -425,7 +425,7 @@ function scrVdKy(name, d) {
         await api('vagabond.van_don.luu_chu_ky', { name: name, anh: cv.toDataURL('image/png'), nguoi_ky: ten });
         busy(false); toast('Đã lưu chữ ký');
       } catch (er) { busy(false); return baoTin((er && er.message) || 'Lưu chữ ký lỗi'); }
-      go(function () { scrVdView(name); }, true);
+      go(function () { return scrVdView(name); }, true);
     };
   }, 0);
 }
@@ -587,34 +587,34 @@ async function scrVdView(name) {
           var kq = await vdGanNguoiGiao(name, o);
           busy(false);
           if (kq.app) {
-            if (kq.goiXe) { go(function () { scrVdGoiXe(name, kq.app); }); return; }
+            if (kq.goiXe) { go(function () { return scrVdGoiXe(name, kq.app); }); return; }
             toast('Đã ghi nhận đơn đi ' + kq.app);
-          go(function () { scrVdView(name); }, true);
+          go(function () { return scrVdView(name); }, true);
             return;
           }
           toast(kq.boDiem ? 'Đã bỏ điểm. Đơn quay lại giao tận nơi cho khách.'
             : kq.diem
             ? 'Đơn để khách ra ' + vdDiemNgan(kq.diem) + ' lấy. Quầy đó thấy đơn ở tab Khách tự lấy.'
             : (o.value ? 'Đã phân công cho ' + o.label : 'Đã gỡ người chở khỏi đơn'));
-          go(function () { scrVdView(name); }, true);
+          go(function () { return scrVdView(name); }, true);
         } catch (e8) { busy(false); baoTin((e8 && e8.message) || 'Phân công lỗi'); }
       });
       return;
     }
-    if (k === 'ky') { return go(function () { scrVdKy(name, d); }); }
+    if (k === 'ky') { return go(function () { return scrVdKy(name, d); }); }
     if (k === 'khongky') {
       var lk = await hoiNhap('Vì sao khách không ký? (gửi bảo vệ, giao qua cửa, khách bận tay...)', 'Khách không ký');
       if (!lk) return;
       busy(true);
       try { await api('vagabond.van_don.khach_khong_ky', { name: name, ly_do: lk }); busy(false); toast('Đã ghi nhận'); }
       catch (er) { busy(false); baoTin((er && er.message) || 'Lỗi'); }
-      return go(function () { scrVdView(name); }, true);
+      return go(function () { return scrVdView(name); }, true);
     }
     if (k === 'nhan') {
       busy(true);
       try { await api('vagabond.van_don.nhan_don', { name: name }); busy(false); toast('Đã nhận đơn'); }
       catch (er) { busy(false); baoTin((er && er.message) || 'Lỗi'); }
-      return go(function () { scrVdView(name); }, true);
+      return go(function () { return scrVdView(name); }, true);
     }
     if (k === 'phi_book') {
       var phi = await hoiNhap('Chi phí book app thực tế (đồng)', String(d.phi_giao || 0));
@@ -626,7 +626,7 @@ async function scrVdView(name) {
       try { await api('vagabond.van_don.luu_phi_book', { name: name, phi: Number(phi) }); toast('Đã lưu phí book app'); }
       catch (er) { baoTin((er && er.message) || 'Chưa lưu được phí'); }
       finally { busy(false); }
-      return go(function () { scrVdView(name); }, true);
+      return go(function () { return scrVdView(name); }, true);
     }
     if (k === 'giao') {
       var hoanTat = async function (blob) {
@@ -639,7 +639,7 @@ async function scrVdView(name) {
             : kq.da_bao_pancake ? 'Đã giao + báo Pancake ✅' : 'Đã giao (Pancake chưa nhận được, sales kiểm lại)', 4000);
         } catch (er) { baoTin((er && er.message) || 'Chưa lưu được kết quả giao'); }
         finally { busy(false); }
-        go(function () { scrVdView(name); }, true);
+        go(function () { return scrVdView(name); }, true);
       };
       if (vdCanAnhGiao(d)) return vdChupAnh(hoanTat);
       return hoanTat(null);
@@ -650,7 +650,7 @@ async function scrVdView(name) {
       busy(true);
       try { await api('vagabond.van_don.giao_loi', { name: name, ly_do: ld }); busy(false); }
       catch (er) { busy(false); baoTin((er && er.message) || 'Lỗi'); }
-      return go(function () { scrVdView(name); }, true);
+      return go(function () { return scrVdView(name); }, true);
     }
     if (k === 'book') {
       return sheet('Book xe qua app', [
@@ -659,14 +659,14 @@ async function scrVdView(name) {
         { value: 'BE', label: 'BE Delivery (chờ API)', icon: '🟡' }
       ], null, async function (o) {
         // v612: GreenSM bắt xem giá trước (giá gắn mã fee_id), nên mở màn gọi xe.
-        if (o.value === 'GreenSM') return go(function () { scrVdGoiXe(name, 'GreenSM'); });
+        if (o.value === 'GreenSM') return go(function () { return scrVdGoiXe(name, 'GreenSM'); });
         busy(true);
         try {
           var kq = await api('vagabond.van_don.book_xe', { name: name, kenh: o.value });
           busy(false);
           toast('Đã book ' + o.value + (kq.booking_id ? ' · mã ' + kq.booking_id : '') + (kq.phi_giao ? ' · phí ' + money(kq.phi_giao) : ''), 4000);
         } catch (er) { busy(false); baoTin((er && er.message) || 'Book lỗi'); }
-        go(function () { scrVdView(name); }, true);
+        go(function () { return scrVdView(name); }, true);
       });
     }
   });
@@ -781,7 +781,7 @@ async function scrVdTao() {
         ngay_giao: vdTay.ngay, gio_giao: vdTay.gio, tag_gio: vdTay.gio, lat: vdTay.lat || 0, lng: vdTay.lng || 0, kenh: vdTay.kenh, tien_thu_ho: parseFloat(vdTay.cod || 0) || 0
       });
       busy(false); toast('Đã tạo vận đơn'); vdTay = null;
-      go(function () { scrVdView(nm); }, true);
+      go(function () { return scrVdView(nm); }, true);
     } catch (er) { busy(false); baoTin((er && er.message) || 'Lưu lỗi'); }
   };
 }
@@ -960,7 +960,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '912';
+var APPVER = '913';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -1090,7 +1090,7 @@ async function vdSuaDieuChuyen(d) {
         nguoi_nhan: g('dcNn'), sdt_nhan: g('dcSn')
       });
       busy(false); toast('Đã lưu');
-      go(function () { scrVdView(d.name); }, true);
+      go(function () { return scrVdView(d.name); }, true);
     } catch (e) { busy(false); baoTin((e && e.message) || 'Lưu lỗi'); }
   };
 }
@@ -1415,7 +1415,7 @@ async function scrVdGoiXe(name, kenh) {
            đặt theo bản giá người khác vừa xem lại cho cùng đơn. */
         await api('vagabond.van_don.book_xe', { name: name, kenh: kenh, service_id: chonDv, requests_them: JSON.stringify(addChon()), ma_gia: giaChot.ma_gia || '' });
         busy(false); toast('Đã gọi xe, ' + kenh + ' đang tìm tài xế');
-        go(function () { scrVdView(name); }, true);
+        go(function () { return scrVdView(name); }, true);
       } catch (e3) { busy(false); baoTin((e3 && e3.message) || 'Gọi xe lỗi'); }
     };
   }
@@ -1498,7 +1498,7 @@ async function vdChonShipper(name) {
       var kq = await vdGanNguoiGiao(name, o);
       busy(false);
       if (kq.app) {
-        if (kq.goiXe) { go(function () { scrVdGoiXe(name, kq.app); }); return; }
+        if (kq.goiXe) { go(function () { return scrVdGoiXe(name, kq.app); }); return; }
         toast('Đã ghi nhận đơn đi ' + kq.app);
       go(scrVanDon, true);
         return;
@@ -2024,7 +2024,7 @@ async function scrVdTuyen() {
       if (S && S.stack && S.stack.length === 1 && root && (root.innerHTML || '').length > 400) {
         clearInterval(hen);
         history.replaceState({ vgbD: 0 }, '', location.pathname);
-        go(function () { scrVdView(vdQR); });
+        go(function () { return scrVdView(vdQR); });
       }
     } catch (e1) {}
   }, 400);

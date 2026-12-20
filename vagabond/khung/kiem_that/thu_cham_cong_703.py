@@ -209,13 +209,28 @@ def _cham():
 		# v823 (anh Việt 15/12/2026): Ca phát sinh ghi nhận ngay, không tạo đơn chờ duyệt.
 		la("ca phát sinh ghi nhận ngay", (x.phat_sinh, x.trang_thai), (1, cc.DA_GUI))
 		dung("không có yêu cầu duyệt ca phát sinh", not frappe.db.get_value(yc.DT, {"lich_ca": ps, "loai": "phat_sinh"}, "name"))
-		# Máy khác: bị chặn và có yêu cầu duyệt thiết bị.
+		# Máy khác: lượt chấm không ghi, có yêu cầu duyệt thiết bị.
+		# v913 (Test chấm công 20/12/2026): bản cũ ném lỗi sau khi ghi thiết bị chờ duyệt. Trong ca bench lỗi bị
+		# bắt ngay trong cùng giao dịch nên yêu cầu vẫn thấy, còn trên site lượt gọi HTTP ném lỗi thì Frappe lùi
+		# cả giao dịch: 41 thiết bị trên site đều "Đã duyệt", chưa từng có yêu cầu duyệt thiết bị nào. Nay phải
+		# là trả lời thường (không ném), thì giao dịch mới được lưu.
+		so_luot = frappe.db.count(cc.DT_LUOT, {"nhan_vien": nv[0]})
 		try:
-			cc._cham(ho, dy, cd, "c" * 30, None, None, None, "Máy khác", bay_gio="%s 10:00:00" % mai)
-			dung("máy thứ hai phải bị chặn", False)
+			r = cc._cham(ho, dy, cd, "c" * 30, None, None, None, "Máy khác", bay_gio="%s 10:00:00" % mai)
+		except frappe.ValidationError as e:
+			frappe.clear_messages()
+			r = {"loi": str(e)}
+		la("máy thứ hai: trả lời thường, không ném (giao dịch được lưu)", (r.get("ok"), r.get("cho_tb"), r.get("chu")), (0, 1, cc.CAU_DA_GUI_TB))
+		la("máy thứ hai: lượt chấm không ghi", frappe.db.count(cc.DT_LUOT, {"nhan_vien": nv[0]}), so_luot)
+		dung("thiết bị mới chờ duyệt", bool(frappe.db.get_value(yc.DT, {"nhan_vien": nv[0], "loai": "thiet_bi", "trang_thai": yc.CHO_DUYET}, "name")))
+		la("thiết bị ghi Chờ duyệt", frappe.db.count(cc.DT_TB, {"nhan_vien": nv[0], "trang_thai": "Chờ duyệt"}), 1)
+		# Bấm lại khi còn chờ duyệt: chặn, không gửi thêm yêu cầu.
+		try:
+			cc._cham(ho, dy, cd, "c" * 30, None, None, None, "Máy khác", bay_gio="%s 10:02:00" % mai)
+			dung("máy chờ duyệt phải bị chặn", False)
 		except frappe.ValidationError:
 			frappe.clear_messages()
-		dung("thiết bị mới chờ duyệt", bool(frappe.db.get_value(yc.DT, {"nhan_vien": nv[0], "loai": "thiet_bi", "trang_thai": yc.CHO_DUYET}, "name")))
+		la("không gửi thêm yêu cầu", frappe.db.count(yc.DT, {"nhan_vien": nv[0], "loai": "thiet_bi"}), 1)
 		# Mạng khác: chặn.
 		with patch.object(cc, "_ip", lambda: "198.51.100.77"):
 			try:

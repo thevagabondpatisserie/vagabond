@@ -600,7 +600,7 @@ def _():
 		"12-van-don.js"), encoding="utf-8").read()
 
 	dung("render trả về promise của hàm màn hình, không nuốt đi",
-		"if (f) return f();" in khung)
+		"if (f) return f();" in khung or ("try { p = f(); }" in khung and "\n  return p;\n}" in khung))
 	dung("reset trả lại kết quả của render", "return render();" in khung)
 	# CA HAI nhanh vao man chinh deu phai cho, bo mot nhanh la nguoi dang
 	# nhap kieu do van bi vang ve trang chu.

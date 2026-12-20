@@ -575,7 +575,7 @@ async function scrPosDs() {
     if (e.target.closest('#posDsMoi')) return go(scrPosQuay);
     if (e.target.closest('#posDsChotCa')) return go(scrPosChotCa);
     var r = e.target.closest('[data-bill]');
-    if (r) go(function () { scrPosBill(r.dataset.bill); });
+    if (r) go(function () { return scrPosBill(r.dataset.bill); });
   };
 }
 /* Chi tiet hoa don quay. Anh Viet 09/08/2026: hoa don la tien that da thu
@@ -592,7 +592,7 @@ var posSua = null; /* {name, otp, mon[], giam, pt, mtc, ghi_chu, so_ban, xh, doi
 function pbXongKhoiRieng(name) {
   posHomNayTxt = null;
   if (posSua && posSua.name === name) { posSua.pt = ''; posSua.doiPt = 0; }
-  go(function () { scrPosBill(name); }, true);
+  go(function () { return scrPosBill(name); }, true);
 }
 /* Khoi "Hang tang khong thu tien" tren man bill.
 
@@ -1226,7 +1226,7 @@ async function scrPosBill(name) {
 
   var b = frame('Hoá đơn ' + (maBill || d.name), html, { footer: foot });
   tkNapKhoi(b);
-  pbNoiTv(d, function () { go(function () { scrPosBill(d.name); }, true); });
+  pbNoiTv(d, function () { go(function () { return scrPosBill(d.name); }, true); });
   var nutLinkXhd = document.getElementById('pbLinkXhd');
   if (nutLinkXhd) nutLinkXhd.onclick = async function () {
     nutLinkXhd.disabled = true;
@@ -1251,7 +1251,7 @@ async function scrPosBill(name) {
 
   hdGanBind();
   var nCt = document.getElementById('pbChiTiet');
-  if (nCt) nCt.onclick = function () { go(function () { scrDsView(d.name, 1); }); };
+  if (nCt) nCt.onclick = function () { go(function () { return scrDsView(d.name, 1); }); };
   if (!nhap && !d.vgb_huy) tnqKhoi(d.name, (typeof posQuay !== 'undefined' && posQuay && posQuay.ma) || d.vgb_quay || '');
 
   /* --- THE THANH VIEN CUA KHACH TREN BILL ---
@@ -1453,7 +1453,7 @@ async function scrPosBill(name) {
       busy(false);
       toast('Đã lưu phương thức thanh toán: ' + PB_PT);
       posHomNayTxt = null;
-      go(function () { scrPosBill(name); }, true);
+      go(function () { return scrPosBill(name); }, true);
     } catch (e) { busy(false); toast((e && e.message) || 'Lỗi, thử lại.', 5000); }
   };
   var ng = document.getElementById('pbLuuDon');
@@ -1473,7 +1473,7 @@ async function scrPosBill(name) {
     try {
       await api('vagabond.chung_tu.bo_danh_dau_huy', { doctype: 'Sales Invoice', name: d.name });
       busy(false); toast('Đã gỡ dấu huỷ.'); posHomNayTxt = null;
-      go(function () { scrPosBill(name); }, true);
+      go(function () { return scrPosBill(name); }, true);
     } catch (e) { busy(false); toast((e && e.message) || 'Không gỡ được', 5000); }
   };
 
@@ -1539,23 +1539,23 @@ async function scrPosBill(name) {
         return { ten: tenTh, mst: d.vgb_xhd_mst || '', dc: d.vgb_xhd_dia_chi || '', email: d.vgb_xhd_email || '' };
       })()
     };
-    go(function () { scrPosBill(name); }, true);
+    go(function () { return scrPosBill(name); }, true);
   };
   var nhs = document.getElementById('pbHuySua');
-  if (nhs) nhs.onclick = function () { posSua = null; go(function () { scrPosBill(name); }, true); };
+  if (nhs) nhs.onclick = function () { posSua = null; go(function () { return scrPosBill(name); }, true); };
 
   /* ----- sua so luong / xoa mon / them mon ----- */
   b.onclick = async function (e) {
     if (!posSua) return;
     var t = e.target.closest('[data-scong]');
-    if (t) { hutSua(); if (posSua.mon[+t.getAttribute('data-scong')].combo_tien != null) return toast('Xóa bộ này rồi chọn lại combo để đổi số lượng.'); posSua.mon[+t.getAttribute('data-scong')].qty++; return go(function () { scrPosBill(name); }, true); }
+    if (t) { hutSua(); if (posSua.mon[+t.getAttribute('data-scong')].combo_tien != null) return toast('Xóa bộ này rồi chọn lại combo để đổi số lượng.'); posSua.mon[+t.getAttribute('data-scong')].qty++; return go(function () { return scrPosBill(name); }, true); }
     t = e.target.closest('[data-sbot]');
     if (t) {
       hutSua();
       var i = +t.getAttribute('data-sbot');
       if (posSua.mon[i].combo_tien != null) return toast('Xóa bộ này rồi chọn lại combo để đổi số lượng.');
       if (posSua.mon[i].qty > 1) posSua.mon[i].qty--;
-      return go(function () { scrPosBill(name); }, true);
+      return go(function () { return scrPosBill(name); }, true);
     }
     t = e.target.closest('[data-sxoa]');
     if (t) {
@@ -1569,7 +1569,7 @@ async function scrPosBill(name) {
         if (viTri < 0) return;
       }
       posSua.mon = posBoMonSua(posSua.mon, viTri);
-      return go(function () { scrPosBill(name); }, true);
+      return go(function () { return scrPosBill(name); }, true);
     }
   };
   var ntm = document.getElementById('pbThemMon');
@@ -1599,7 +1599,7 @@ async function scrPosBill(name) {
           posSua.mon.forEach(function (m, k) { if (posLaPhiGiao(m.item_code)) c = k; });
           if (c >= 0) { if (n) { posSua.mon[c].rate = n; posSua.mon[c].qty = 1; } else posSua.mon.splice(c, 1); }
           else if (n) posSua.mon.push({ item_code: POS_MA_PHI_GIAO, ten: o.label, qty: 1, rate: n, nhom: o.nhom, tc: [], gc: '' });
-          go(function () { scrPosBill(name); }, true);
+          go(function () { return scrPosBill(name); }, true);
         });
         return 0;
       }
@@ -1609,7 +1609,7 @@ async function scrPosBill(name) {
       if (vt >= 0) { posSua.mon[vt].qty += 1; return posSua.mon[vt].qty; }
       posSua.mon.push({ item_code: o.value, ten: o.label, qty: 1, rate: o.gia, nhom: o.nhom, tc: [], gc: '' });
       return 1;
-    }, function () { go(function () { scrPosBill(name); }, true); }, function (ma) {
+    }, function () { go(function () { return scrPosBill(name); }, true); }, function (ma) {
       var q = 0;
       (posSua ? posSua.mon : []).forEach(function (m) { if (m.item_code === ma) q = m.qty; });
       return q;
@@ -1671,7 +1671,7 @@ async function scrPosBill(name) {
     } catch (e) {
       busy(false);
       var loi = (e && e.message) || 'Lưu thay đổi lỗi';
-      if (await posSuaGiaVuaDoi(e, d.vgb_quay)) return go(function () { scrPosBill(name); }, true);
+      if (await posSuaGiaVuaDoi(e, d.vgb_quay)) return go(function () { return scrPosBill(name); }, true);
       // May chu moi la noi quyet dinh co can OTP hay khong. App khong tu
       // doan: cu gui len, may chu doi ma thi luc do moi hoi quan ly.
       if (loi.indexOf('OTP') < 0) return toast(loi, 5000);
@@ -1685,7 +1685,7 @@ async function scrPosBill(name) {
     busy(false);
     posSua = null; posHomNayTxt = null;
     toast('Đã lưu thay đổi hoá đơn ' + (maBill || d.name));
-    go(function () { scrPosBill(name); }, true);
+    go(function () { return scrPosBill(name); }, true);
   };
 
   var nbu = document.getElementById('pbBoUd');
@@ -1697,7 +1697,7 @@ async function scrPosBill(name) {
     catch (e) { busy(false); return toast((e && e.message) || 'Chưa bỏ được, thử lại.', 5000); }
     busy(false);
     toast('Đã bỏ ưu đãi, bill về số trước ưu đãi.');
-    go(function () { scrPosBill(name); }, true);
+    go(function () { return scrPosBill(name); }, true);
   };
 
   /* v678: quầy áp khuyến mãi trên bill tạm tính (uu_dai_ban.ap_quay). */
@@ -1711,7 +1711,7 @@ async function scrPosBill(name) {
       busy(false);
       if (r && r.ok) {
         toast('Đã áp ' + (r.ten || ma) + (r.tang ? ', thêm món tặng ' + r.tang : '') + ', giảm ' + money(r.giam) + ' đ.');
-        return go(function () { scrPosBill(name); }, true);
+        return go(function () { return scrPosBill(name); }, true);
       }
       if (r && r.can_otp && !otp) {
         otp = await promptSheet('Mã OTP của quản lý', ((r.cau || 'Cần quản lý duyệt.') + ' Nhập mã OTP 6 số').trim());

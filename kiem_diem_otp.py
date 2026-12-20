@@ -5966,7 +5966,7 @@ _duyet47 = _mh47.split("async function scrDuyetYcXem(")[1].split("\n/* ---------
 # ---------- 47.1 RANH GIOI: man khong duoc tu ghi de cai nguoi ta vua go ----------
 la("man duyet nhan co giu man", "async function scrDuyetYcXem(name, giuMan)" in _mh47, True)
 la("ve lai mac dinh la GIU, khong tai lai",
-   "function veLai(taiLai) { go(function () { scrDuyetYcXem(name, !taiLai); }, true); }" in _duyet47, True)
+   "function veLai(taiLai) { go(function () { return scrDuyetYcXem(name, !taiLai); }, true); }" in _duyet47, True)
 la("co duong dung lai du lieu dang co", "if (dungLai) {" in _duyet47, True)
 # Sau khi LUU hoac GO DUYET tren may chu thi PHAI tai lai - luc do ban may
 # chu moi la ban dung.

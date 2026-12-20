@@ -189,10 +189,10 @@ async function scrCongThuc() {
       var g = e.target.closest('[data-hdm]');
       if (g) {
         var mm = g.dataset.hdm, mt = g.dataset.hdt || mm;
-        return go(function () { scrHuongDanSoan(mm, mt); });
+        return go(function () { return scrHuongDanSoan(mm, mt); });
       }
       var r = e.target.closest('[data-n]');
-      if (r) { var nm = r.dataset.n; return go(function () { scrCongThucXem(nm); }); }
+      if (r) { var nm = r.dataset.n; return go(function () { return scrCongThucXem(nm); }); }
     };
     var nx = document.getElementById('ctExcel');
     if (nx) nx.onclick = function () { ctXuatExcel(); };
@@ -324,10 +324,10 @@ async function scrCongThucXem(name) {
   var b = frame('Công thức', html, nut ? { footer: nut } : {});
   b.onclick = function (e) {
     var v = e.target.closest('[data-v]');
-    if (v) return go(function () { scrCongThucXem(v.dataset.v); });
+    if (v) return go(function () { return scrCongThucXem(v.dataset.v); });
   };
   var nhd = document.getElementById('ctHd');
-  if (nhd) nhd.onclick = function () { go(function () { scrHuongDanSoan(d.ma, d.ten); }); };
+  if (nhd) nhd.onclick = function () { go(function () { return scrHuongDanSoan(d.ma, d.ten); }); };
   var nxm = document.getElementById('ctExcelMot');
   if (nxm) nxm.onclick = function () { ctXuatExcel(d.bom); };
   var sua = document.getElementById('ctSua');
@@ -364,7 +364,7 @@ async function scrCongThucXem(name) {
     toast(r.ghi_chu, 5500);
     var d2;
     try { busy(1); d2 = await api('vagabond.cong_thuc.chi_tiet', { name: r.bom_nhap }); }
-    catch (e2) { busy(0); return go(function () { scrCongThucXem(r.bom_nhap); }, true); }
+    catch (e2) { busy(0); return go(function () { return scrCongThucXem(r.bom_nhap); }, true); }
     busy(0);
     ctNapSua(d2);
   };

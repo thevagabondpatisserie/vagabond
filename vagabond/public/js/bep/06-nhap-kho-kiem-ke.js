@@ -216,14 +216,14 @@ async function scrRecvList() {
     var rg = e.target.closest('[data-g]');
     if (rg) {
       var ten = rg.dataset.g.split(',').filter(Boolean);
-      return go(function () { scrRecvDoc(ten.length > 1 ? ten : ten[0]); });
+      return go(function () { return scrRecvDoc(ten.length > 1 ? ten : ten[0]); });
     }
     var rp = e.target.closest('[data-po]');
-    if (rp) { var pn = rp.dataset.po; return go(function () { scrNhpDon(pn); }); }
+    if (rp) { var pn = rp.dataset.po; return go(function () { return scrNhpDon(pn); }); }
     var r = e.target.closest('[data-p]');
     if (r) {
       var nm = r.dataset.p;
-      if (rcv.tab === 'cho') return go(function () { scrRecvDoc(nm); });
+      if (rcv.tab === 'cho') return go(function () { return scrRecvDoc(nm); });
       return go(function () { rcvXemXong(nm); });
     }
   };
@@ -304,7 +304,7 @@ async function rcvScanOpen() {
   if (!r.length) return toast('Không thấy phiếu ' + code + ' trong hệ thống');
   if (r[0].docstatus === 1) return toast('Phiếu ' + code + ' đã nhập máy xong rồi');
   if (r[0].docstatus === 2) return toast('Phiếu ' + code + ' đã bị huỷ');
-  go(function () { scrRecvDoc(code); });
+  go(function () { return scrRecvDoc(code); });
 }
 
 var rcvD = null;
@@ -1420,7 +1420,7 @@ async function scrKkList() {
     var dh = e.target.closest('[data-dh]');
     if (dh) return kkMoHomNay(dh.dataset.dh, dh);
     var r = e.target.closest('[data-p]'); if (!r) return;
-    go(function () { scrKkDoc(r.dataset.p); });
+    go(function () { return scrKkDoc(r.dataset.p); });
   };
 }
 
@@ -1460,7 +1460,7 @@ async function kkMoHomNay(kho, el) {
   try {
     var r = (await api('vagabond.kiem_ke.mo_phieu_hom_nay', { kho: kho })) || {};
     if (!r.name) { toast(r.ly_do || 'Hôm nay kho này không có món nào đến hạn đếm.'); return; }
-    go(function () { scrKkDoc(r.name); });
+    go(function () { return scrKkDoc(r.name); });
   } catch (e) { toast(errMsg(e)); }
   finally { if (el) delete el.dataset.dang; }
 }
@@ -1534,7 +1534,7 @@ async function kkCreate() {
       var ok = await confirmSheet('Kho này đang có phiếu kiểm dở',
         'Phiếu ' + dup[0].name + ' (' + (dup[0].nguoi_kiem || 'chưa rõ người kiểm') + ', ' + (dup[0].so_mon || 0) + ' món) vẫn đang kiểm cùng kho, cùng nhóm hàng.\n\nNên kiểm tiếp phiếu đó thay vì tạo phiếu mới, tránh đếm trùng.',
         'Mở phiếu đang kiểm');
-      if (ok) return go(function () { scrKkDoc(dup[0].name); }, true);
+      if (ok) return go(function () { return scrKkDoc(dup[0].name); }, true);
     }
     busy(1);
     var d = await api('frappe.client.insert', {
@@ -1549,7 +1549,7 @@ async function kkCreate() {
     busy(0);
     if (!d || !d.name) return toast('Không tạo được phiếu, thử lại giúp');
     toast('Đã tạo phiếu ' + d.name);
-    go(function () { scrKkDoc(d.name); }, true);
+    go(function () { return scrKkDoc(d.name); }, true);
   } catch (e) { busy(0); toast(errMsg(e)); }
 }
 
@@ -1742,7 +1742,7 @@ function kkDraw(keepScroll) {
   if (bs) bs.onclick = kkScanTick;
   var s1 = document.getElementById('kksave'); if (s1) s1.onclick = function () { kkSave(1); };
   var s2 = document.getElementById('kkdone'); if (s2) s2.onclick = kkFinish;
-  var s3 = document.getElementById('kkpost'); if (s3) s3.onclick = function () { go(function () { scrKkPost(kk.doc.name); }); };
+  var s3 = document.getElementById('kkpost'); if (s3) s3.onclick = function () { go(function () { return scrKkPost(kk.doc.name); }); };
   var s4 = document.getElementById('kkreopen'); if (s4) s4.onclick = kkReopen;
   var s5 = document.getElementById('kkcancel'); if (s5) s5.onclick = kkCancel;
 

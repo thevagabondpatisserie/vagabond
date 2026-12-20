@@ -1693,6 +1693,7 @@ def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None):
 	ma_tb = ma_thiet_bi(tb)
 	ds_tb = frappe.get_all(DT_TB, filters={"nhan_vien": hs.nhan_vien}, fields=["name", "ma", "trang_thai"], limit_page_length=0)
 	tb_tt = tinh_trang_tb(ma_tb, ds_tb)
+	vua_gui_tb = False
 	if tb_tt in ("dau", "moi") and ma_tb and dy.get("thiet_bi"):
 		tbd = frappe.get_doc({"doctype": DT_TB, "nhan_vien": hs.nhan_vien, "ho_ten": hs.ho_ten, "ma": ma_tb,
 			"ten": str(ten_tb or "")[:140], "trang_thai": "Đã duyệt" if tb_tt == "dau" else "Chờ duyệt",
@@ -1702,6 +1703,7 @@ def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None):
 		if tb_tt == "moi":
 			from vagabond import yeu_cau_ns as yc
 			yc.tao_thiet_bi(tbd.name, hs)
+			vua_gui_tb = True
 		tb_tt = "dung" if tb_tt == "dau" else "cho"
 	try:
 		vd = float(vi_do) if vi_do not in (None, "") else None
@@ -1713,6 +1715,12 @@ def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None):
 	ip = _ip() if dy.get("vi_tri") else ""
 	dk = kiem_dieu_kien(cd, _diem_cham(cd, r, hs), ip, vd, kd, tb_tt, dy)
 	if dk["chan"]:
+		if vua_gui_tb:
+			# v913 (Test chấm công 20/12/2026): frappe.throw lùi CẢ giao dịch của lượt gọi, nên thiết bị
+			# chờ duyệt và yêu cầu duyệt vừa ghi ở trên mất theo. Trên site chưa từng có thiết bị nào
+			# "Chờ duyệt": quản lý không có gì để duyệt, người chấm bấm mãi vẫn "Thiết bị mới". Trả lời
+			# thường (không ném) để hai bản ghi đó được lưu; lượt chấm vẫn KHÔNG ghi.
+			return {"ok": 0, "cho_tb": 1, "chu": CAU_DA_GUI_TB}
 		frappe.throw(dk["chan"])
 	if cd["chup_anh"] and dy.get("anh") and not anh:
 		frappe.throw("Chụp một ảnh khuôn mặt để chấm công.")
@@ -1752,6 +1760,9 @@ def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None):
 		yc.tao_xac_nhan_luot(luot, hs)
 	return {"ok": 1, "loai": luot.loai, "lich_ca": lich, "luc": str(bg)[11:16], "cho_xac_nhan": 1 if cho_xn else 0,
 		"noi_tiep": 1 if r2 else 0}
+
+
+CAU_DA_GUI_TB = "Đã gửi quản lý duyệt điện thoại này. Quản lý duyệt xong, bấm chấm công lại."
 
 
 def bien_nhan_lap(v, bg):

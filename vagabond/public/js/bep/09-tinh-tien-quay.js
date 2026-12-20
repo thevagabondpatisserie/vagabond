@@ -2382,7 +2382,7 @@ async function posLuuDon() {
   if (posBillVua.pt === 'Hàng tặng' && posBillVua.name) {
     toast('Đơn hàng tặng: khai loại tặng và lý do để giám đốc duyệt.', 4500);
     var tenTang = posBillVua.name;
-    return go(function () { scrPosBill(tenTang); }, true);
+    return go(function () { return scrPosBill(tenTang); }, true);
   }
   var ov = document.createElement('div'); ov.className = 'sh';
   ov.innerHTML = '<div class="shb" style="padding:22px 16px calc(env(safe-area-inset-bottom,0px) + 16px);text-align:center">' +

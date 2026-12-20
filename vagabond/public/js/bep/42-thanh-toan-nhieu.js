@@ -160,7 +160,7 @@ function ttnSheet() {
         ov.remove();
         toast('Đã lưu cách chia tiền. Ô phương thức giờ mang ' +
           (r.pt_chinh || 'dòng lớn nhất') + '.', 5000);
-        go(function () { scrDsView(st.si, 0); }, true);
+        go(function () { return scrDsView(st.si, 0); }, true);
       } catch (err) { busy(0); toast(errMsg(err), 8000); }
     }
   };

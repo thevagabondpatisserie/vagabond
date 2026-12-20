@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v913
+- Không đổi thao tác: màn nào hỏi máy chủ mà gặp lỗi (chưa có quyền, mạng chập, máy chủ chậm) thì hiện câu lỗi và nút Thử lại, không còn đứng mãi ở đồng hồ cát. Chấm công trên điện thoại mới: bấm chấm công là yêu cầu duyệt điện thoại thật sự tới quản lý ở Duyệt, nhóm Thiết bị, khuôn mặt (trước đây yêu cầu không lưu được nên quản lý không có gì để duyệt). Nhân viên tải lại app là xong.
+
 ## v912
 - Không đổi thao tác: app nhanh hơn lúc đông khách. Máy chủ thôi tính tab In store của trang đặt bánh ngay trong lời gọi của khách (mỗi lượt 2-20 giây, chiếm chỗ làm các nút trên app phải chờ), nay tính bằng việc nền; bảng Chọn món ở Tính tiền bấm món chỉ vẽ lại dòng vừa bấm. Nhân viên tải lại app là xong.
 
