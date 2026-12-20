@@ -38,6 +38,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bo_dem_giu_913,
 	thu_man_treo_913,
 	thu_goi_gdvh_914,
+	thu_cham_vip_zalo_914,
 	thu_ca_moi_diem, thu_cai_dat_web_va_in_store, thu_card_khong_la_flex, thu_chan_man, thu_chi_loi_qz, thu_chot_ca_tien_mat_296,
 	thu_chon_pt_moi_man,
 	thu_chon_ncc,
@@ -270,6 +271,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v772 WhatsApp dự phòng cho tin xác nhận đơn web và tin chăm sóc (anh Việt chọn 10/12/2026).
 	thu_wa_du_phong_772,
 	thu_tang_qua_v714,
+	# v914 đợt Món mới: Sales nhắn món mới cho khách VIP qua Zalo cá nhân của tiệm (anh Việt chọn A, 19/12/2026).
+	thu_cham_vip_zalo_914,
 	thu_tim_cai_dat_721,
 	thu_diem_ban_631,
 	thu_onepay_633,

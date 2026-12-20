@@ -102,6 +102,8 @@ TEN_TT_LIEN_HE = {
 TEN_DIP = {
 	"Tet": "Tết", "Trung thu": "Trung thu", "Giang sinh": "Giáng sinh",
 	"Sinh nhat": "Sinh nhật", "Tri an": "Tri ân", "Khac": "Dịp khác",
+	# v914: đợt nhắn món mới cho khách VIP qua Zalo cá nhân của tiệm (anh Việt chọn A, 19/12/2026).
+	"Mon moi": "Món mới",
 }
 
 
@@ -247,6 +249,81 @@ def bien_con_thieu(mau):
 	return sorted(co - set(BIEN_MAU))
 
 
+# ---------------------------------------------- nhắn món mới qua Zalo (v914)
+#
+# Anh Việt 19/12/2026: khách VIP lớn tuổi ít vào web, Sales phải chủ động
+# nhắn giới thiệu món mới bằng Zalo CÁ NHÂN của tiệm. Zalo cá nhân không có
+# cổng cho phần mềm gửi tin, nên máy chỉ SOẠN SẴN câu chào và ảnh món, người
+# cầm điện thoại tiệm bấm gửi cho từng khách. Không gửi hàng loạt: Zalo hạn
+# chế tài khoản cá nhân gửi một lúc nhiều người.
+
+# Chữ đầu tên khách đã là xưng hô ("Anh Bình", "Cô Lan") thì không ghép thêm.
+XUNG_HO_DAU_TEN = ("anh", "chị", "chi", "cô", "co", "chú", "bác", "bà", "ông",
+	"em", "madame", "mr", "mrs", "ms", "miss")
+
+
+def goi_ten(xung_ho, ten_khach):
+	"""Cụm gọi khách trong tin nhắn. THUẦN.
+
+	Tên trong danh sách VIP nhiều dòng đã có sẵn xưng hô ("Anh Bình"). Ghép
+	thêm thì thành "Anh/Chị Anh Bình". Nên tên đã mở đầu bằng xưng hô thì
+	dùng nguyên tên.
+	"""
+	ten = str(ten_khach or "").strip()
+	xh = str(xung_ho or "").strip() or XUNG_HO_MD
+	if not ten:
+		return xh
+	dau = ten.split()[0].lower().strip(".,")
+	if dau in XUNG_HO_DAU_TEN:
+		return ten
+	return "%s %s" % (xh, ten)
+
+
+def ten_cac_mon(ds_ten):
+	"""Tên các món cho câu chào: tối đa ba tên, còn lại đếm số. THUẦN."""
+	ten = [str(x or "").strip() for x in (ds_ten or []) if str(x or "").strip()]
+	if not ten:
+		return ""
+	if len(ten) <= 3:
+		return ", ".join(ten)
+	return "%s và %d món nữa" % (", ".join(ten[:3]), len(ten) - 3)
+
+
+# Câu SALES GỬI KHÁCH: tiệm tự xưng "em" với khách là đúng phép (cùng lý do
+# LOI_NHAN_MAU trong bao_gia.py), ca thu_xung_ho chừa hằng số này.
+CAU_MON_MOI_MAU = (
+	"Dạ em chào %s ạ.\n"
+	"%s, em gửi %s xem ảnh trước ạ.\n"
+	"%s thích thì nhắn em giữ bánh, tiệm giao tận nơi cho %s nhé."
+)
+
+
+def cau_mon_moi(xung_ho, ten_khach, ds_ten_mon):
+	"""Câu chào soạn sẵn khi đợt Món mới chưa chọn mẫu lời chúc. THUẦN.
+
+	Ngắn, lễ phép, kết bằng một câu hỏi để khách dễ trả lời. Sales vẫn sửa
+	được trước khi gửi.
+	"""
+	xh = str(xung_ho or "").strip() or XUNG_HO_MD
+	mon = ten_cac_mon(ds_ten_mon)
+	ra_mon = ("Vagabond vừa ra " + mon) if mon else "Vagabond vừa ra món mới"
+	return CAU_MON_MOI_MAU % (goi_ten(xh, ten_khach), ra_mon, xh, xh, xh)
+
+
+def link_zalo(sdt):
+	"""Link mở khung chat Zalo theo số di động Việt Nam. THUẦN.
+
+	Chỉ nhận số di động 10 số (0xxxxxxxxx, hay +84 đổi về 0). Số bàn hay số
+	sai thì trả rỗng để màn hình báo, không mở một khung chat lạ.
+	"""
+	d = re.sub(r"\D", "", str(sdt or ""))
+	if d.startswith("84") and len(d) == 11:
+		d = "0" + d[2:]
+	if re.fullmatch(r"0[35789]\d{8}", d):
+		return "https://zalo.me/" + d
+	return ""
+
+
 def duoc_gui_zns(p, bat_zns=0):
 	"""Phiếu này có được gửi tin Zalo không. THUẦN. Trả về (được, vì sao không).
 
@@ -268,6 +345,24 @@ def duoc_gui_zns(p, bat_zns=0):
 	if p.get("zns_da_gui"):
 		return 0, "phiếu này đã gửi tin rồi"
 	return 1, ""
+
+
+CANH_BAO_KHONG_CHINH_CHU = ("Số trên phiếu có thể không phải của chính khách (ví dụ số trợ lý), nên máy không "
+	"mở Zalo theo số này. Tìm đúng khách trong Zalo của tiệm.")
+
+
+def so_zalo_khach(p):
+	"""Số để mở Zalo nhắn khách VIP. THUẦN. Trả về (số, câu cảnh báo).
+
+	v914 (Codex #875 P2): cùng cửa `chinh_chu` với tin Zalo tặng quà: số bóc được mà không phải chính chủ
+	(trợ lý, người nhà) thì KHÔNG trả số, không trả link, để Sales tự tìm đúng khách.
+	"""
+	sdt = str(p.get("sdt_khach") or "").strip()
+	if not sdt:
+		return "", ""
+	if not int(p.get("chinh_chu") or 0):
+		return "", CANH_BAO_KHONG_CHINH_CHU
+	return sdt, ""
 
 
 def cau_chan_zns(vi_sao):
@@ -529,21 +624,23 @@ def ds_dot():
 		DT, filters={"dot": ["in", [d["name"] for d in dot]], "huy": 0},
 		fields=["name", "dot", "tt_tang", "tt_lien_he", "don_pancake"], limit_page_length=0,
 	):
-		o = dem.setdefault(p["dot"], {"tong": 0, "da_tang": 0, "da_lh": 0, "phieu": []})
+		o = dem.setdefault(p["dot"], {"tong": 0, "da_tang": 0, "da_lh": 0, "da_xn": 0, "phieu": []})
 		o["tong"] += 1
 		o["phieu"].append({"name": p["name"], "huy": 0, "don_pancake": p.get("don_pancake")})
 		if p["tt_tang"] == "Da tang":
 			o["da_tang"] += 1
 		if da_lien_he(p["tt_lien_he"]):
 			o["da_lh"] += 1
+		if p["tt_lien_he"] == "Khach xac nhan":
+			o["da_xn"] += 1
 
 	# Ngân sách đợt (#644): số bánh và giá trị theo giá bán, đếm lại từ phiếu.
 	tat_ca_phieu = [x["name"] for o in dem.values() for x in o["phieu"]]
 	mon = _mon_theo_phieu(tat_ca_phieu)
 	gia = _gia_ban({m["mon"] for ds in mon.values() for m in ds if m.get("mon")})
 	for d in dot:
-		o = dem.get(d["name"], {"tong": 0, "da_tang": 0, "da_lh": 0, "phieu": []})
-		d.update({"tong": o["tong"], "da_tang": o["da_tang"], "da_lh": o["da_lh"]})
+		o = dem.get(d["name"], {"tong": 0, "da_tang": 0, "da_lh": 0, "da_xn": 0, "phieu": []})
+		d.update({"tong": o["tong"], "da_tang": o["da_tang"], "da_lh": o["da_lh"], "da_xn": o["da_xn"]})
 		t = tong_dot(o["phieu"], mon, gia)
 		t.pop("theo_mon", None)
 		d.update(t)
@@ -717,7 +814,7 @@ def danh_sach(dot=None, loc="", nhom="", tim="", cua="", ngay=""):
 		"chip_nhom": [{"k": a, "so": b} for a, b in
 			sorted(dem_nhom.items(), key=lambda i: -i[1])],
 		"dot": frappe.db.get_value(
-			DT_DOT, ma_dot, ["name", "ten_dot", "trang_thai_dot", "ngan_sach"], as_dict=1),
+			DT_DOT, ma_dot, ["name", "ten_dot", "trang_thai_dot", "ngan_sach", "dip"], as_dict=1),
 		"tong": tong_dot(con, mon_theo_phieu,
 			_gia_ban({m["mon"] for ds in mon_theo_phieu.values() for m in ds if m.get("mon")})),
 	}
@@ -774,6 +871,72 @@ def doi_trang_thai(ma, truc, gia_tri):
 	frappe.db.commit()
 	return {"ma": doc.name, "tt_tang": doc.tt_tang, "tt_lien_he": doc.tt_lien_he,
 		"ngay_tang": str(doc.ngay_tang or "")[:10]}
+
+
+@frappe.whitelist()
+def tin_zalo(ma=None):
+	"""Câu chào và ảnh món để Sales nhắn khách qua Zalo cá nhân của tiệm.
+
+	Chỉ ĐỌC, không gửi gì và không đổi trạng thái: gửi là việc của người
+	cầm điện thoại, xong thì bấm Đã nhắn trên app (đổi trục liên hệ qua
+	`doi_trang_thai`). Chỉ dùng số của CHÍNH khách (`sdt_khach`), không bao
+	giờ số người nhận thay, theo quyết định hai ô số ở đầu tệp.
+	"""
+	_kiem_quyen("nhắn khách qua Zalo")
+	ma = str(ma or "").strip()
+	if not ma or not frappe.db.exists(DT, ma):
+		frappe.throw("Không tìm thấy phiếu này. Nhờ anh chị mở lại danh sách.")
+	doc = frappe.get_doc(DT, ma)
+	if cint(doc.huy):
+		frappe.throw("Phiếu này đã huỷ nên không nhắn khách được.")
+	cac_mon = [m for m in (doc.get("mon") or []) if m.get("mon")]
+	anh = _anh_mon([m.mon for m in cac_mon])
+	ds_anh, da_co = [], set()
+	for m in cac_mon:
+		u = anh.get(m.mon) or ""
+		if u and u not in da_co:
+			da_co.add(u)
+			ds_anh.append({"url": u, "ten": (m.ten_mon or m.mon)})
+	xh_nhom = frappe.db.get_value(DT_NHOM, doc.phan_loai, "xung_ho") if doc.get("phan_loai") else ""
+	xh = xung_ho_cua(doc.get("title_rieng"), xh_nhom)
+	chu = loi_chuc_in(doc) or cau_mon_moi(
+		xh, doc.get("ten_khach"), [m.ten_mon or m.mon for m in cac_mon])
+	sdt, canh_bao = so_zalo_khach(doc)
+	return {
+		"ma": doc.name,
+		"ten_khach": doc.get("ten_khach") or "",
+		"chu": chu,
+		"anh": ds_anh,
+		"sdt": sdt,
+		"link": link_zalo(sdt),
+		"canh_bao": canh_bao,
+		"tt_lien_he": doc.tt_lien_he,
+	}
+
+
+@frappe.whitelist(methods=["POST"])
+def da_nhan_zalo(ma=None):
+	"""Sales bấm Đã nhắn xong: phiếu Chưa liên hệ thành Đã liên hệ.
+
+	Không dùng `doi_trang_thai` với giá trị app gửi lên: hộp Nhắn Zalo mở
+	từ lâu, trong lúc đó người khác có thể đã bấm Khách đã xác nhận, ghi đè
+	thì lùi trạng thái. Nên khoá phiếu, đọc trạng thái SAU khoá, và chỉ đổi
+	khi phiếu còn Chưa liên hệ (loại 1 và 4 trong sổ mẫu lỗi).
+	"""
+	_kiem_quyen("sửa phiếu tặng quà")
+	ma = str(ma or "").strip()
+	if not ma or not frappe.db.exists(DT, ma):
+		frappe.throw("Không tìm thấy phiếu này. Nhờ anh chị mở lại danh sách.")
+	frappe.db.get_value(DT, ma, "name", for_update=True)
+	doc = frappe.get_doc(DT, ma)
+	if cint(doc.huy):
+		frappe.throw("Phiếu này đã huỷ nên không ghi đã nhắn được.")
+	doi = doc.tt_lien_he == "Chua lien he"
+	if doi:
+		doc.tt_lien_he = "Da lien he"
+		doc.save(ignore_permissions=True)
+		frappe.db.commit()
+	return {"ma": doc.name, "tt_lien_he": doc.tt_lien_he, "da_doi": 1 if doi else 0}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -1373,6 +1536,7 @@ TIEN_TO_DIP = {
 	"Giang sinh": "GIANGSINH",
 	"Sinh nhat": "SINHNHAT",
 	"Tri an": "TRIAN",
+	"Mon moi": "MONMOI",
 	"Khac": "DOT",
 }
 
@@ -1392,12 +1556,32 @@ def ma_dot_tu_dip(dip, nam):
 	return (tien_to + "-" + n) if n else tien_to
 
 
+DIP_MON_MOI = "Mon moi"
+
+
+def ma_dot_mon_moi(ngay, da_co=()):
+	"""Mã đợt Món mới. THUẦN.
+
+	Dịp khác mỗi năm một đợt nên mã là dịp + năm. Món mới thì một năm ra
+	nhiều lần, mã theo năm là lần thứ hai trong năm bị chặn "Đã có đợt".
+	Nên mã theo NGÀY lập, trùng ngày thì thêm -2, -3. `da_co` là các mã đã có.
+	"""
+	goc = "%s-%s" % (TIEN_TO_DIP[DIP_MON_MOI], str(ngay or "")[:10].replace("-", ""))
+	co = set(da_co or ())
+	if goc not in co:
+		return goc
+	i = 2
+	while "%s-%d" % (goc, i) in co:
+		i += 1
+	return "%s-%d" % (goc, i)
+
+
 def ten_dot_goi_y(dip, nam):
 	"""Tên đợt gợi ý sẵn cho người lập, vẫn sửa được. THUẦN."""
 	d = str(dip or "").strip()
 	ten = {
 		"Tet": "Tết", "Trung thu": "Trung thu", "Giang sinh": "Giáng sinh",
-		"Sinh nhat": "Sinh nhật", "Tri an": "Tri ân",
+		"Sinh nhat": "Sinh nhật", "Tri an": "Tri ân", "Mon moi": "Món mới",
 	}.get(d, "Đợt tặng quà")
 	n = cint(nam)
 	return ("%s %s" % (ten, n)) if n else ten
@@ -1436,6 +1620,10 @@ def luu_dot(ma=None, du_lieu=None):
 	else:
 		doc = frappe.new_doc(DT_DOT)
 		doc.ma_dot = ma_dot_tu_dip(dip or "Khac", nam)
+		if dip == DIP_MON_MOI:
+			goc = ma_dot_mon_moi(nowdate())
+			doc.ma_dot = ma_dot_mon_moi(nowdate(), frappe.get_all(
+				DT_DOT, filters={"name": ["like", goc + "%"]}, pluck="name"))
 		if frappe.db.exists(DT_DOT, doc.ma_dot):
 			frappe.throw(
 				"Đã có đợt %s rồi. Mở đợt đó ra dùng tiếp, hoặc đổi năm."

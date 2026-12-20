@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v917
+- Tặng quà khách VIP: đợt Món mới, nhắn khách qua Zalo của tiệm
+Mới: Đợt Món mới trong Tặng quà khách VIP: nút Nhắn Zalo soạn sẵn câu chào đúng xưng hô và ảnh món để Sales nhắn khách VIP qua Zalo của tiệm. | Tặng quà khách VIP: đợt Món mới, nhắn khách qua Zalo của tiệm
+Việc Sales / Quầy: Có món mới thì mở Tặng quà khách VIP, bấm + lập đợt dịp Món mới, thêm khách VIP và món, rồi bấm Nhắn Zalo trên từng khách bằng điện thoại của tiệm. | Tặng quà khách VIP: đợt Món mới, nhắn khách qua Zalo của tiệm
+
 ## v916
 - Đổi gói chức vụ và phân quyền cho nhân viên
 - Ghi nhận hết thử việc của người chuyển từ iPOS

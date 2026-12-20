@@ -88,6 +88,23 @@ def dot_dang_chay(tt):
 	return str(tt or "").strip() != TT_DOT_DONG
 
 
+DIP_KHONG_TANG = ("Mon moi",)
+
+
+def dot_la_tang(dip):
+	"""Đợt này có phải đợt TẶNG không. THUẦN.
+
+	v914 (Codex #875 P1): đợt Món mới là Sales chào khách mua, khách trả tiền. Đơn của khách phải đi luồng đơn
+	bán, giữ công nợ phải thu. Ba đường của đơn tặng (nút Lên đơn tặng, gắn Hàng tặng cho hoá đơn nháp khi đơn
+	về, hoá đơn quà tặng tay) đều hỏi hàm này, để không đường nào gạt tiền khách mua sang chi phí biếu tặng.
+	"""
+	return str(dip or "").strip() not in DIP_KHONG_TANG
+
+
+LOI_KHONG_TANG = ("Phiếu %s thuộc đợt Món mới: khách mua, không phải quà tặng. Lên đơn bán cho khách ở "
+	"Chat tư vấn khách (thẻ Tạo đơn), không lên đơn tặng.")
+
+
 def dia_chi_giao(p):
 	"""Địa chỉ gửi Pancake: ô địa chỉ, nối tên phường nếu đã chọn. THUẦN.
 
@@ -452,6 +469,10 @@ def _dot(ma_dot):
 	return frappe.db.get_value(DT_DOT, ma_dot, ["ten_dot", "trang_thai_dot"], as_dict=True) or {}
 
 
+def _dip_dot(ma_dot):
+	return (frappe.db.get_value(DT_DOT, ma_dot, "dip") or "") if ma_dot else ""
+
+
 def chan_sua_sau_don(doc):
 	"""Gọi từ hook validate của phiếu: đã lên đơn thì không đổi ngày, giờ, địa chỉ, món.
 
@@ -532,6 +553,9 @@ def len_don(ma=None):
 	ma = str(ma or "").strip()
 	if not ma or not frappe.db.exists(DT, ma):
 		frappe.throw("Không tìm thấy phiếu tặng quà %s." % ma)
+	# v914: đợt Món mới là đơn bán, chặn trước mọi bước gửi Pancake (đợt của phiếu không đổi sau khi tạo).
+	if not dot_la_tang(_dip_dot(frappe.db.get_value(DT, ma, "dot"))):
+		frappe.throw(LOI_KHONG_TANG % ma, title="Đợt Món mới")
 
 	c = cfg()
 	k = key(c, "pancake_api_key")
@@ -689,7 +713,11 @@ def _cap_nhat_dot(ma_dot):
 	3. Hoá đơn nháp của đơn tặng chưa mang Hàng tặng: gắn Hàng tặng, lý do mang mã phiếu, để vào hàng
 	   chờ giám đốc duyệt. KHÔNG ghi sổ ở đây: ghi sổ và hoá đơn điện tử chỉ chạy sau khi giám đốc bấm
 	   Duyệt (`hang_tang.duyet`), như mọi đơn Hàng tặng.
+
+	v914: đợt Món mới không phải đợt tặng, bỏ qua cả đợt: không gắn Hàng tặng cho hoá đơn của khách mua.
 	"""
+	if not dot_la_tang(_dip_dot(ma_dot)):
+		return {"doi": 0, "gan_tang": 0}
 	phieu = frappe.get_all(
 		DT, filters={"dot": ma_dot, "huy": 0, "don_trang_thai": TT_DON_DA_LEN},
 		fields=["name", "ten_khach", "tt_tang", "don_pancake", "don_pancake_id"],
