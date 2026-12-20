@@ -387,6 +387,13 @@ def nap_bom_thu_vien(chay_that=0):
 			bo_qua.append({"khoi": ten_go,
 				"vi_sao": "nguyên liệu %s không có trên hệ" % thieu_nvl[:3]})
 			continue
+		# Luật lõi QT-32: công thức chỉ nguyên liệu, bán thành phẩm (bao bì khi là thành phẩm).
+		from vagabond import de_xuat_cong_thuc as dx
+		ngoai = dx.ngoai_nhom([d["ma"] for d in khoi["dong"]], bao_bi=dx.la_mon_thanh_pham(ma))
+		if ngoai:
+			bo_qua.append({"khoi": ten_go,
+				"vi_sao": "mã %s không phải nguyên liệu, bán thành phẩm" % [m for m, _t in ngoai][:3]})
+			continue
 		se_nap.append(khoi)
 	ke = {"chay_that": that, "se_nap": [k["ma_btp"] for k in se_nap],
 		"bo_qua": bo_qua}

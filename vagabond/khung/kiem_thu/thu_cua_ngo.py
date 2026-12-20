@@ -88,7 +88,7 @@ CUA_NGO = {
 	# v699: onboard nhân viên mới và Cài đặt nhân sự (nhân sự đợt 1a, #632).
 	"onboard.py": ["xem", "luu", "duyet", "tra_lai", "gui", "pns_duyet", "pns_tra_lai", "cai_dat_xem", "cai_dat_luu"],
 	# v701: hồ sơ nhân sự người mới tự hoàn thiện (nhân sự đợt 1b).
-	"ho_so_nhan_su.py": ["cua_toi", "xem", "dong_y", "luu_phan", "tai_tep", "xoa_tep", "xem_tep", "gui", "duyet", "tra_lai",
+	"ho_so_nhan_su.py": ["cua_toi", "xem", "dong_y", "luu_phan", "luu_cong_viec", "tai_tep", "xoa_tep", "xem_tep", "gui", "duyet", "tra_lai",
 		"ngan_hang_chon", "gui_lai_thu_moi"],
 	# v702: đánh giá thử việc, báo Phòng Nhân sự ký hợp đồng và ô Nhân viên (nhân sự đợt 1c).
 	"thu_viec.py": ["mo", "xem", "luu", "duyet", "tra_lai", "gui", "pns_xong", "pns_tra_lai", "nhan_vien", "ghi_nhan_tv", "chay_thu_ct", "ghi_ct"],
@@ -461,6 +461,7 @@ CUA_NGO = {
 	"bao_tri.py": ["cai_dat", "chi_tiet", "danh_sach", "ds_de_nghi_chi", "ds_tho", "doc_tem", "ghi", "luu_may"],
 	# #825 Vagabond Atelier: app cá nhân, máy chủ kiểm quyền chủ app và phân hệ ở mọi cửa.
 	"atelier.py": ["bo_nguon", "chia_se", "cua_toi", "ds_app", "gui_email", "hieu_cau", "luu", "mo", "nguon", "nhan_nguon", "soan_email", "tat", "tim_nguon", "xem_truoc"],
+	"atelier_ai.py": ["chay", "lan_chay", "luu", "mo_app", "xem_truoc"],
 	# v889 bàn giao tài sản cho nhân viên (anh Việt 17/12/2026).
 	"tai_san_ban_giao.py": ["ban_giao", "bien_ban", "cua_toi", "ds_nhan_vien", "huy", "nhan", "thu_ve", "xu_ly_thieu"],
 	"de_xuat_cong_thuc.py": ["chi_tiet", "danh_sach", "duyet_dieu_chinh", "ghi_so_tat_ca", "gia_ma", "goi_y_ma", "goi_y_size_dong",
@@ -571,7 +572,9 @@ CUA_NGO = {
 	"tang_qua.py": ["chi_tiet", "danh_muc", "danh_muc_dot", "danh_sach",
 		"doi_trang_thai", "ds_dot", "khach_co_hang", "luu", "luu_dot", "luu_mau",
 		"nap_dan", "nhan_ban_dot", "them_hang_loat", "thu_boc_sdt",
-		"xem_truoc_dan", "xem_truoc_loi_chuc"],
+		# v914: tin_zalo chỉ đọc, soạn câu chào và ảnh món để Sales nhắn khách qua Zalo cá nhân của tiệm.
+		# da_nhan_zalo: Đã nhắn xong, chỉ đổi phiếu còn Chưa liên hệ (khoá, đọc sau khoá).
+		"da_nhan_zalo", "tin_zalo", "xem_truoc_dan", "xem_truoc_loi_chuc"],
 	# v709 (#644): nút Lên đơn tặng. `len_don` tạo đơn Pancake cho một phiếu,
 	# `cap_nhat_tu_don` đưa phiếu về chờ lên đơn khi đơn bị huỷ.
 	"tang_qua_don.py": ["cap_nhat_tu_don", "huy_tang", "len_don"],
@@ -614,6 +617,8 @@ CUA_NGO = {
 	"de_xuat_cong_thuc_excel.py": ["doc_excel", "mau_excel"],
 	# v880 chụp trang sổ công thức: lưu ảnh vào phiếu nháp rồi máy đọc nền; đọc lại khi lỗi.
 	"doc_so_cong_thuc.py": ["doc_anh", "doc_lai"],
+	# v916 Ký hiệu viết tắt của Bếp (anh Việt 19/12/2026): cả ba cửa kiểm vai lập phiếu đề xuất.
+	"ky_hieu_bep.py": ["danh_sach", "doi_tat", "them"],
 	# v653: Dự chi công nợ, đợt trả nhà cung cấp ngày 10 và 20.
 	# v653: WhatsApp đường phụ cho mã xác thực và ưu đãi.
 	# v653: hộp thư hoá đơn nhà cung cấp hoadon@.

@@ -119,7 +119,7 @@ async function scrDonTiec() {
     var l = e.target.closest('[data-l]');
     if (l) { tcD.loc = l.dataset.l; tcD.ds = null; return scrDonTiec(); }
     var t = e.target.closest('[data-t]');
-    if (t) { var hd = t.dataset.t; return go(function () { scrTiecXem(hd); }); }
+    if (t) { var hd = t.dataset.t; return go(function () { return scrTiecXem(hd); }); }
   };
 }
 
@@ -207,7 +207,7 @@ async function tcHuyPhieu(phieu, hopDong) {
     toast(r.ghi_chu, 6000);
   } catch (e) { busy(0); return toast(errMsg(e), 8000); }
   tcD.ds = null;
-  go(function () { scrTiecXem(hopDong); }, true);
+  go(function () { return scrTiecXem(hopDong); }, true);
 }
 
 /* ------------------------------------------------------ form xuat kho */
@@ -398,5 +398,5 @@ async function tcGhiSo() {
   tcD.ds = null;
   var hd = d.hop_dong;
   tcX = null;
-  go(function () { scrTiecXem(hd); }, true);
+  go(function () { return scrTiecXem(hd); }, true);
 }

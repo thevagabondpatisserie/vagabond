@@ -116,6 +116,8 @@ MIEN = {
 	"scrLoChiTao": "chỉ tích chọn hồ sơ có sẵn rồi bấm Lập lô, lô lập ra lưu ngay trên máy chủ",
 	# v890 Vagabond Atelier (#825): màn chỉ có một ô câu ngắn; bản nháp cấu hình giữ trong ATL suốt phiên, app chỉ đọc, không lập chứng từ.
 	"scrAtelierTao": "một câu ngắn, cấu hình nháp giữ trong bộ nhớ phiên, app chỉ đọc không lập chứng từ",
+	# v917 App AI: lời dặn ngắn, cấu hình nháp giữ trong ATLAI suốt phiên, app chỉ đọc không lập chứng từ.
+	"scrAtlAiTao": "lời dặn ngắn, cấu hình nháp giữ trong bộ nhớ phiên, app chỉ đọc không lập chứng từ",
 	"scrMfgNew": "danh sách lệnh do máy tính từ nhu cầu, mở lại là tính lại; bấm tạo là tạo lệnh ngay",
 	"scrPhLap": "chỉ là màn chọn loại việc và chọn đơn, form hoàn tiền phía sau đã có bản nháp",
 	"scrNhapSaoKe": "nhập tệp sao kê, không có ô gõ tay",

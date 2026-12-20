@@ -3,7 +3,7 @@
  "name": "Vagabond Ho So Nhan Su",
  "module": "Vagabond",
  "engine": "InnoDB",
- "modified": "2026-12-16 20:00:00.000000",
+ "modified": "2026-12-19 12:00:00.000000",
  "autoname": "HSNS-.YY.-.MM.-.####",
  "track_changes": 0,
  "title_field": "ho_ten",
@@ -74,6 +74,21 @@
    "fieldname": "tai_khoan_moi",
    "fieldtype": "Check",
    "label": "Tạo tài khoản mới",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "description": "Mời bằng số điện thoại (v917): người mới tự điền bộ phận, nơi làm, ngày bắt đầu, loại nhân viên. Gói quyền theo bộ phận xếp khi duyệt hồ sơ.",
+   "fieldname": "nv_tu_dien",
+   "fieldtype": "Check",
+   "label": "Người mới tự điền công việc",
+   "read_only": 1
+  },
+  {
+   "description": "Tin Zalo mời: da là đã gửi, chua là chưa gửi được (người mời chép lời mời dán Zalo).",
+   "fieldname": "zalo_moi",
+   "fieldtype": "Data",
+   "label": "Tin Zalo mời",
    "read_only": 1
   },
   {
@@ -456,6 +471,8 @@
   "sdt",
   "nguoi_dung",
   "tai_khoan_moi",
+  "nv_tu_dien",
+  "zalo_moi",
   "email_moi",
   "nhan_vien",
   "sec_cv",

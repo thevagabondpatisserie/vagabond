@@ -412,7 +412,7 @@ function btmVe() {
   if (BTM_TAB === 'tuy_chon') html += btmTabTuyChon();
   else if (BTM_TAB === 'topping') html += btmTabTopping();
   else html += btmTabThuTu();
-  var b = frame('Biên tập menu · ' + d.ten_diem, html);
+  var b = frame('Biên tập menu · ' + d.ten_diem, (typeof vgbCapMan === 'function' ? vgbCapMan('BTM') : '') + html);
   b.addEventListener('click', btmBamChinh);
   var ds = b.querySelector('#btmDsNhom');
   if (ds) btmGanKeo(ds, '[data-btmhang]', function (tu, den) { d.nhap.nhom = btmDoiCho(d.nhap.nhom, tu, den); btmDoi(); });

@@ -60,6 +60,16 @@ PHAN = (
 	("them", "Thông tin thêm", "Liên hệ khẩn cấp, mã số thuế"),
 )
 TEN_PHAN = {k: t for k, t, _ in PHAN}
+# v917 (anh Việt 19/12/2026): hồ sơ mời bằng số điện thoại (nv_tu_dien) có thêm phần Công việc ở
+# tiệm do chính người mới điền: người mời chỉ nhập số. Phần này không thuộc MUC (không cài Bắt
+# buộc/Ẩn ở Cài đặt nhân sự): bốn ô BB_CONG_VIEC luôn bắt buộc vì hồ sơ Nhân viên, chấm công và gói
+# quyền cần. Hồ sơ đi đường onboard hay chuyển từ iPOS không có phần này (người mời đã điền).
+PHAN_CV = "cong_viec"
+TEN_PHAN[PHAN_CV] = "Công việc ở tiệm"
+TEN_CONG_VIEC = {"ho_ten": "Họ và tên", "bo_phan": "Bộ phận", "chi_nhanh": "Nơi làm", "ngay_bat_dau": "Ngày bắt đầu làm",
+	"loai_nv": "Loại nhân viên", "email": "Email"}
+BB_CONG_VIEC = ("ho_ten", "bo_phan", "ngay_bat_dau", "loai_nv")
+RE_EMAIL_CV = re.compile(r"^[^@\s]+@[^@\s]+\.[a-z]{2,}$")
 
 # Mục hồ sơ cài được Bắt buộc / Không bắt buộc / Ẩn (Cài đặt nhân sự, nhóm Hồ sơ).
 # (khoá, phần, tên, mặc định, các ô). Ô "tep:khe" là tệp đã tải ở khe đó.
@@ -461,6 +471,58 @@ def _ds(v):
 		except ValueError:
 			return None
 	return v if isinstance(v, list) else None
+
+
+def kiem_cong_viec(du_lieu, bo_phan_co, diem_co, loai_nv_co, hom_nay=None):
+	"""THUẦN (v917): đọc phần Công việc ở tiệm người mới tự điền. Trả (câu lỗi, giá trị). Lưu dở
+	được: ô trống hợp lệ. Mã bộ phận, nơi làm người dùng chọn được kiểm lại ở đây (sổ mẫu lỗi loại
+	12). diem_co: {mã điểm: tên}; chi_nhanh lưu TÊN điểm như lời mời cũ."""
+	d = dict(du_lieu or {})
+	hom_nay = _ngay(hom_nay) or date.today()
+	ra = {"ho_ten": _chu(d.get("ho_ten"), 140)}
+	bp = str(d.get("bo_phan") or "").strip()
+	if bp and bp not in set(bo_phan_co or ()):
+		return "Bộ phận đã chọn không còn trong danh mục. Chọn lại bộ phận.", {}
+	ra["bo_phan"] = bp
+	diem = str(d.get("diem") or "").strip()
+	if diem and diem not in (diem_co or {}):
+		return "Nơi làm đã chọn không còn trong danh sách. Chọn lại nơi làm.", {}
+	ra["chi_nhanh"] = (diem_co or {}).get(diem, "") if diem else ""
+	tho = str(d.get("ngay_bat_dau") or "").strip()
+	ngay = _ngay(tho)
+	if tho and not ngay:
+		return "Ngày bắt đầu làm chưa đúng.", {}
+	# Nhân viên cũ được mời lại có thể vào làm từ nhiều năm trước; ngày quá xa tương lai là gõ nhầm.
+	if ngay and (ngay.year < 2000 or (ngay - hom_nay).days > 366):
+		return "Ngày bắt đầu làm chưa đúng: chọn ngày từ năm 2000 tới trong vòng một năm tới.", {}
+	ra["ngay_bat_dau"] = str(ngay) if ngay else ""
+	lnv = str(d.get("loai_nv") or "").strip()
+	if lnv and lnv not in tuple(loai_nv_co or ()):
+		return "Chọn loại nhân viên trong danh sách.", {}
+	ra["loai_nv"] = lnv
+	email = str(d.get("email") or "").strip().lower()
+	if email and (not RE_EMAIL_CV.match(email) or len(email) > 140):
+		return "Email chưa đúng. Bỏ trống được.", {}
+	ra["email"] = email
+	return "", ra
+
+
+def thieu_cong_viec(gt):
+	"""THUẦN (v917): tên ô bắt buộc của phần Công việc ở tiệm còn trống."""
+	gt = gt or {}
+	return [TEN_CONG_VIEC[k] for k in BB_CONG_VIEC if not str(gt.get(k) or "").strip()]
+
+
+def con_thieu_du(hs, che_do, da_dong_y, cong_viec=None):
+	"""THUẦN (v917): con_thieu cộng phần Công việc ở tiệm khi hồ sơ có phần đó (cong_viec không
+	None). MỘT nơi tính danh sách còn thiếu cho màn, Gửi duyệt và Việc cần làm."""
+	thieu = con_thieu(hs, che_do, da_dong_y)
+	if cong_viec is None:
+		return thieu
+	cv = ["%s: %s" % (TEN_PHAN[PHAN_CV], t.lower()) for t in thieu_cong_viec(cong_viec)]
+	if thieu and thieu[0] == "Đồng ý cho dùng thông tin hồ sơ":
+		return thieu[:1] + cv + thieu[1:]
+	return cv + thieu
 
 
 def chuan_phan(phan, du_lieu, hom_nay=None, ds_cu=None):
@@ -940,8 +1002,17 @@ def _xung_dot(doc, ban_luu):
 		return True
 
 
+def _cong_viec(doc):
+	"""v917: giá trị phần Công việc ở tiệm, hoặc None khi hồ sơ không có phần này."""
+	if not int(doc.get("nv_tu_dien") or 0):
+		return None
+	return {"ho_ten": doc.ho_ten or "", "bo_phan": doc.bo_phan or "", "ten_bo_phan": doc.ten_bo_phan or "",
+		"chi_nhanh": doc.chi_nhanh or "", "ngay_bat_dau": str(doc.ngay_bat_dau or "")[:10], "loai_nv": doc.get("loai_nv") or "",
+		"email": doc.email or ""}
+
+
 def _thieu_cua(doc):
-	return con_thieu(_hs(doc), muc_cua(doc), _da_dong_y(doc))
+	return con_thieu_du(_hs(doc), muc_cua(doc), _da_dong_y(doc), _cong_viec(doc))
 
 
 def _bo_sung(doc):
@@ -999,7 +1070,7 @@ def _cho_man(doc):
 		"nhan_vien": doc.nhan_vien or "", "phan": phan, "xong": xong, "tong": tong, "che_do": muc,
 		"ho_so": hs, "da_dong_y": 1 if da else 0, "bo_sung": 1 if bo_sung else 0, "dong_y_luc": str(doc.dong_y_luc or "")[:16],
 		"loi_dong_y": LOI_DONG_Y.format(ngay=cd["giu_giay_to_ngay"]), "phien_ban_dong_y": PHIEN_BAN_DONG_Y,
-		"thieu": con_thieu(hs, muc, da), "phan_tra_lai": tra, "ly_do_tra_lai": doc.ly_do_tra_lai or "",
+		"thieu": con_thieu_du(hs, muc, da, _cong_viec(doc)), "phan_tra_lai": tra, "ly_do_tra_lai": doc.ly_do_tra_lai or "",
 		"email_tt": _email_tt(doc), "da_xoa_giay_to": int(doc.da_xoa_giay_to or 0), "nguon": doc.get("nguon") or "",
 		"nen": {"canh_dai": cd["nen_canh_dai"], "kb": cd["nen_kb"]},
 		"chon": {"trinh_do": TRINH_DO, "gioi_tinh": GIOI_TINH, "hon_nhan": HON_NHAN},
@@ -1014,7 +1085,23 @@ def _cho_man(doc):
 		"nguoi_duyet_chu": "Phòng Nhân sự" if _co_tk_pns() else "Kế toán hoặc giám đốc",
 		# v889 (anh Việt 17/12/2026): bàn giao tài sản xong thì hồ sơ có tài sản đang giữ, bấm sang máy.
 		"tai_san": _tai_san(doc),
+		# v917: phần Công việc ở tiệm của hồ sơ mời bằng số (None khi không có).
+		"cong_viec": _cong_viec_cho_man(doc, tt, tra, la_chu),
 	}
+
+
+def _cong_viec_cho_man(doc, tt, tra, la_chu):
+	gt = _cong_viec(doc)
+	if gt is None:
+		return None
+	from vagabond import moi_nhan_vien as mnv
+	sua = 1 if la_chu and phan_sua_duoc(tt, PHAN_CV, tra) else 0
+	ra = {"gt": gt, "thieu": thieu_cong_viec(gt), "sua": sua, "bi_tra": 1 if tt == TRA_LAI and PHAN_CV in tra else 0,
+		"ten": TEN_PHAN[PHAN_CV]}
+	if sua:
+		ra["chon"] = {"bo_phan": mnv._ds_bo_phan(), "diem": [{"k": k, "ten": t} for k, t in mnv._diem_co().items()],
+			"loai_nv": list(mnv.LOAI_NV)}
+	return ra
 
 
 def _tai_san(doc):
@@ -1125,6 +1212,49 @@ def luu_phan(ma=None, phan=None, du_lieu=None, ban_luu=None):
 	_ghi_nk(doc, ("Bổ sung phần %s" if doc.flags.get("vgb_bo_sung") else "Lưu phần %s") % TEN_PHAN.get(phan, phan))
 	_luu(doc)
 	return _cho_man(doc)
+
+
+@frappe.whitelist(methods=["POST"])
+def luu_cong_viec(ma=None, du_lieu=None, ban_luu=None):
+	"""v917: người mới tự lưu phần Công việc ở tiệm (chỉ hồ sơ mời bằng số). Bộ phận chọn ở đây
+	CHƯA cấp quyền: gói quyền theo bộ phận chỉ xếp khi người duyệt bấm Duyệt hồ sơ."""
+	if isinstance(du_lieu, str):
+		du_lieu = json.loads(du_lieu or "{}")
+	doc, ra = _mo_de_sua(ma, ban_luu)
+	if ra:
+		return ra
+	if _cong_viec(doc) is None:
+		frappe.throw("Hồ sơ này không có phần Công việc ở tiệm: bộ phận, ngày bắt đầu do người mời đã ghi.")
+	if not phan_sua_duoc(doc.trang_thai, PHAN_CV, _j(doc.get("phan_tra_lai"), [])):
+		frappe.throw("Phần này không mở để sửa.")
+	from vagabond import moi_nhan_vien as mnv
+	loi, gt = kiem_cong_viec(du_lieu, mnv._bo_phan_co(), mnv._diem_co(), mnv.LOAI_NV, _hom_nay())
+	if loi:
+		frappe.throw(loi)
+	from vagabond.onboard import _ten_bp
+	doc.ho_ten = gt["ho_ten"]
+	doc.ten_khong_dau = slug(gt["ho_ten"])
+	doc.bo_phan = gt["bo_phan"] or None
+	doc.ten_bo_phan = _ten_bp(gt["bo_phan"]) if gt["bo_phan"] else ""
+	doc.chi_nhanh = gt["chi_nhanh"]
+	doc.ngay_bat_dau = gt["ngay_bat_dau"] or None
+	doc.loai_nv = gt["loai_nv"]
+	doc.email = gt["email"]
+	_ghi_nk(doc, "Lưu phần %s" % TEN_PHAN[PHAN_CV])
+	_luu(doc)
+	_doi_ten_tai_khoan(doc)
+	return _cho_man(doc)
+
+
+def _doi_ten_tai_khoan(doc):
+	"""Tài khoản mời bằng số mang tên tạm lúc mời: người mới ghi họ tên thì đổi tên hiện của tài
+	khoản theo (chỉ tài khoản do lời mời tạo, không đụng tài khoản có sẵn)."""
+	from vagabond.moi_nhan_vien import la_email_ao
+	if not (doc.ho_ten and doc.nguoi_dung and int(doc.tai_khoan_moi or 0) and la_email_ao(doc.nguoi_dung)):
+		return
+	phan = doc.ho_ten.split()
+	frappe.db.set_value("User", doc.nguoi_dung, {"first_name": " ".join(phan[:-1]) or doc.ho_ten,
+		"last_name": phan[-1] if len(phan) > 1 else "", "full_name": doc.ho_ten}, update_modified=False)
 
 
 def _xoa_file(muc):
@@ -1279,7 +1409,7 @@ def gui(ma=None, ban_luu=None):
 	doc, ra = _mo_de_sua(ma, ban_luu, "gui")
 	if ra:
 		return ra
-	thieu = con_thieu(_hs(doc), muc_cua(doc), _da_dong_y(doc))
+	thieu = _thieu_cua(doc)
 	if thieu:
 		frappe.throw("Còn thiếu: %s." % "; ".join(thieu[:6]))
 	chan = tk.chan_gui(_tu_kiem(doc))
@@ -1298,6 +1428,9 @@ def gui(ma=None, ban_luu=None):
 		doc.luc_duyet = _bay_gio()
 		doc.ly_do_tra_lai = ""
 		_ghi_nk(doc, "Tự duyệt hồ sơ của giám đốc", "Nhân viên %s" % doc.nhan_vien)
+		goi = _goi_khi_duyet(doc)
+		if goi:
+			_ghi_nk(doc, "Gói quyền theo bộ phận", goi)
 	else:
 		doc.trang_thai = CHO_DUYET
 	_luu(doc)
@@ -1330,8 +1463,22 @@ def duyet(ma=None, ban_luu=None):
 	doc.phan_tra_lai = "[]"
 	doc.ly_do_tra_lai = ""
 	_ghi_nk(doc, "Duyệt hồ sơ", "Nhân viên %s" % doc.nhan_vien)
+	goi = _goi_khi_duyet(doc)
+	if goi:
+		_ghi_nk(doc, "Gói quyền theo bộ phận", goi)
 	_luu(doc)
 	return _cho_man(doc)
+
+
+def _goi_khi_duyet(doc):
+	"""v917: hồ sơ mời bằng số: bộ phận do người mới tự chọn, người duyệt vừa xác nhận khi bấm Duyệt,
+	nên tới đây mới ghi bộ phận lên tài khoản và xếp gói quyền bậc thấp theo bộ phận (cùng hàm của mọi
+	đường mời, ho_so_nhan_su._xep_goi). Hồ sơ đường khác đã xếp lúc mời: không làm gì."""
+	if not int(doc.get("nv_tu_dien") or 0) or not doc.nguoi_dung or not doc.bo_phan:
+		return ""
+	if frappe.get_meta("User").has_field("custom_phong_ban"):
+		frappe.db.set_value("User", doc.nguoi_dung, "custom_phong_ban", doc.bo_phan, update_modified=False)
+	return _xep_goi(doc.nguoi_dung, doc.bo_phan)
 
 
 @frappe.whitelist(methods=["POST"])
@@ -1344,6 +1491,8 @@ def tra_lai(ma=None, phan=None, ly_do=None, ban_luu=None):
 	doc, ra = _chuyen(ma, ban_luu, "tra_lai")
 	if ra:
 		return ra
+	if PHAN_CV in phan and _cong_viec(doc) is None:
+		frappe.throw("Hồ sơ này không có phần Công việc ở tiệm. Chọn phần khác.")
 	doc.trang_thai = TRA_LAI
 	doc.phan_tra_lai = json.dumps(phan)
 	doc.ly_do_tra_lai = str(ly_do).strip()[:500]
@@ -1408,19 +1557,46 @@ def tao_tu_onboard(ob):
 	if ma:
 		doc = _doc_khoa(ma)
 		if doc.trang_thai != DA_DUYET:
+			# v917 Codex #882: hồ sơ mời bằng số mà phiếu sửa số thì chuyển tài khoản (như đổi email),
+			# không chỉ ghi số mới lên hồ sơ: đăng nhập mã Zalo tin số trong User, nên ghi số mới mà
+			# giữ tài khoản cũ thì số mới không vào được còn số cũ vẫn mở hồ sơ.
+			from vagabond.moi_nhan_vien import la_email_ao
+			so_moi = doi_so_onboard(doc.nguoi_dung, doc.tai_khoan_moi, doc.sdt, ob.sdt) if not email else ""
+			doi_so = bool(so_moi) and doi_email_duoc(doc.trang_thai)
+			doi = bool(email) and email != (doc.email or "") and doi_email_duoc(doc.trang_thai)
+			if la_email_ao(doc.nguoi_dung) and not doi:
+				# Hồ sơ còn ở tài khoản theo số: số chỉ đổi qua _doi_so (đi cùng tài khoản), không ghi
+				# thẳng. Chuyển sang tài khoản email thì lấy số trên phiếu (Codex #882 vòng 2).
+				co_ban["sdt"] = doc.sdt
 			doc.update(co_ban)
 			doc.ten_khong_dau = slug(doc.ho_ten)
 			_ghi_nk(doc, "Cập nhật theo onboard duyệt lại")
-			doi = bool(email) and email != (doc.email or "") and doi_email_duoc(doc.trang_thai)
 			if doi:
 				_doi_email(doc, email, co_ban)
+			elif doi_so:
+				_doi_so(doc, so_moi, co_ban)
 			_luu(doc)
 			if doi:
 				_gui_thu_moi(doc, bool(doc.tai_khoan_moi))
+			elif doi_so:
+				from vagabond.moi_nhan_vien import _gui_zalo_moi
+				_gui_zalo_moi(doc)
 		return doc.name
-	if not email:
-		frappe.throw("Phiếu onboard chưa có email người mới nên chưa tạo được tài khoản app.")
-	nguoi, moi = _tai_khoan(email, co_ban)
+	theo_so = not email
+	if theo_so:
+		# v917 (anh Việt 19/12/2026): email người mới không bắt buộc nữa. Không có email thì tạo tài
+		# khoản đăng nhập bằng số điện thoại trên phiếu (mã Zalo) và gửi tin Zalo mời.
+		from vagabond import moi_nhan_vien as mnv
+		sdt = mnv.so_10(ob.sdt)
+		if not sdt:
+			frappe.throw("Phiếu onboard chưa có số điện thoại đúng của người mới nên chưa tạo được tài khoản app.")
+		chan = mnv._so_da_co(sdt)
+		if chan:
+			frappe.throw(chan)
+		co_ban["sdt"] = sdt
+		nguoi, moi = mnv._tai_khoan_so(sdt, co_ban["ho_ten"]), True
+	else:
+		nguoi, moi = _tai_khoan(email, co_ban)
 	goi = _xep_goi(nguoi, co_ban["bo_phan"])
 	doc = frappe.new_doc(DT)
 	doc.update(co_ban)
@@ -1432,7 +1608,11 @@ def tao_tu_onboard(ob):
 		_ghi_nk(doc, "Gói quyền theo bộ phận", goi)
 	doc.flags.vgb_ho_so = True
 	doc.insert(ignore_permissions=True)
-	_gui_thu_moi(doc, moi)
+	if theo_so:
+		from vagabond.moi_nhan_vien import _gui_zalo_moi
+		_gui_zalo_moi(doc)
+	else:
+		_gui_thu_moi(doc, moi)
 	return doc.name
 
 
@@ -1442,6 +1622,18 @@ def _doi_email(doc, email, co_ban):
 	tài khoản cũ (có thể không phải người mới), bỏ lời đồng ý cũ, gửi email mời tới địa chỉ
 	mới. Tài khoản cũ do chính luồng này tạo và chưa có chức vụ thì tắt đi."""
 	cu, cu_moi = doc.nguoi_dung, int(doc.tai_khoan_moi or 0)
+	_xoa_da_dien(doc)
+	nguoi, moi = _tai_khoan(email, co_ban)
+	doc.email = email
+	doc.nguoi_dung = nguoi
+	doc.tai_khoan_moi = 1 if moi else 0
+	doc.email_moi = ""
+	_ghi_nk(doc, "Đổi email người mới, gửi lại email mời", email)
+	_chuyen_tai_khoan(doc, cu, cu_moi, nguoi, co_ban)
+
+
+def _xoa_da_dien(doc):
+	"""Xoá mọi thông tin và tệp đã điền bằng tài khoản cũ (có thể không phải người mới), bỏ lời đồng ý."""
 	for muc in _j(doc.get("tep"), {}).values():
 		_xoa_file(muc)
 	for p in O_PHAN.values():
@@ -1450,12 +1642,40 @@ def _doi_email(doc, email, co_ban):
 	doc.tep = "{}"
 	doc.dong_y_luc = None
 	doc.dong_y_phien_ban = ""
-	nguoi, moi = _tai_khoan(email, co_ban)
-	doc.email = email
+
+
+def doi_so_onboard(nguoi_dung, tai_khoan_moi, sdt_ho_so, sdt_phieu):
+	"""THUẦN (v917, Codex #882): số mới (dạng 10 số) khi hồ sơ là lời mời bằng số (tài khoản theo
+	số do lời mời tạo) và phiếu onboard đã sửa sang số khác; rỗng là không đổi."""
+	from vagabond.moi_nhan_vien import la_email_ao, so_10
+	if not (la_email_ao(nguoi_dung) and int(tai_khoan_moi or 0)):
+		return ""
+	moi = so_10(sdt_phieu)
+	return moi if moi and moi != so_10(sdt_ho_so) else ""
+
+
+def _doi_so(doc, sdt, co_ban):
+	"""v917 Codex #882: số người mới bị nhập sai rồi sửa ở onboard và duyệt lại, hồ sơ chưa gửi lần
+	nào. Chuyển sang tài khoản của số đúng như _doi_email: xoá phần đã điền, tài khoản số cũ tắt và
+	gỡ số để số cũ không còn đăng nhập được."""
+	from vagabond import moi_nhan_vien as mnv
+	mnv._giu_khoa("vgb_moi_nv:so:" + sdt, "Đang gửi lời mời cho số này. Đợi một chút rồi duyệt lại.")
+	chan = mnv._so_da_co(sdt)
+	if chan:
+		frappe.throw(chan)
+	cu, cu_moi = doc.nguoi_dung, int(doc.tai_khoan_moi or 0)
+	_xoa_da_dien(doc)
+	nguoi = mnv._tai_khoan_so(sdt, co_ban.get("ho_ten") or doc.ho_ten)
+	doc.sdt = sdt
 	doc.nguoi_dung = nguoi
-	doc.tai_khoan_moi = 1 if moi else 0
-	doc.email_moi = ""
-	_ghi_nk(doc, "Đổi email người mới, gửi lại email mời", email)
+	doc.tai_khoan_moi = 1
+	doc.zalo_moi = ""
+	_ghi_nk(doc, "Đổi số điện thoại người mới, gửi lại lời mời Zalo", sdt)
+	_chuyen_tai_khoan(doc, cu, cu_moi, nguoi, co_ban)
+
+
+def _chuyen_tai_khoan(doc, cu, cu_moi, nguoi, co_ban):
+	"""Gói quyền, quyền chức vụ đi theo tài khoản đúng; tài khoản cũ do luồng này tạo thì tắt."""
 	# v900: gói máy tự xếp cho email sai được gỡ (để bước dưới còn tắt được tài khoản đó), email
 	# đúng được xếp gói theo bộ phận như lúc mời.
 	from vagabond.nguoi_dung import thu_goi_tu_dong
@@ -1471,11 +1691,21 @@ def _doi_email(doc, email, co_ban):
 			and not (set(frappe.get_roles(cu)) - {"All", "Guest"}):
 		frappe.db.set_value("User", cu, "enabled", 0)
 		_ghi_nk(doc, "Tắt tài khoản tạo theo email cũ", cu)
+	# v917 Codex #882: tài khoản theo số cũ (do lời mời tạo) gỡ số khi hồ sơ rời khỏi nó, dù sang số
+	# khác hay sang email, để số cũ không còn đăng nhập bằng mã Zalo.
+	from vagabond.moi_nhan_vien import la_email_ao
+	if cu and cu != nguoi and cu_moi and la_email_ao(cu):
+		frappe.db.set_value("User", cu, "mobile_no", None)
 
 
-def chan_doi_email(onboard, email_moi):
-	"""Gọi từ onboard.luu: hồ sơ đã gửi duyệt thì không cho đổi email (câu lỗi), còn lại rỗng."""
-	r = frappe.db.get_value(DT, {"onboard": onboard}, ["email", "trang_thai"], as_dict=True)
+def chan_doi_email(onboard, email_moi, sdt_moi=None):
+	"""Gọi từ onboard.luu: hồ sơ đã gửi duyệt thì không cho đổi email, hay đổi số của hồ sơ mời bằng
+	số (v917, Codex #882) (câu lỗi), còn lại rỗng."""
+	r = frappe.db.get_value(DT, {"onboard": onboard}, ["email", "trang_thai", "nguoi_dung", "tai_khoan_moi", "sdt"], as_dict=True)
+	if r and sdt_moi is not None and not doi_email_duoc(r.trang_thai) and \
+			doi_so_onboard(r.nguoi_dung, r.tai_khoan_moi, r.sdt, sdt_moi):
+		return ("Hồ sơ nhân sự của người mới đã gửi duyệt bằng số %s nên không đổi số ở phiếu onboard được. "
+			"Cần đổi thì báo Kế toán." % (r.sdt or ""))
 	if not r or not email_moi or str(email_moi).strip().lower() == (r.email or "") or doi_email_duoc(r.trang_thai):
 		return ""
 	return ("Hồ sơ nhân sự của người mới đã gửi duyệt bằng email %s nên không đổi email ở phiếu onboard được. "

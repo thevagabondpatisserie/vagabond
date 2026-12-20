@@ -650,6 +650,14 @@ def dieu_chinh(bom_cu):
 			"Ghi sổ, bản cũ tự lui về làm bản lưu." % (moi.name, cu.name)}
 
 
+def _chan_nhom(mon, cac_ma):
+	"""Luật lõi QT-32 (Codex #877): công thức chỉ nguyên liệu, bán thành phẩm; bao bì chỉ khi
+	món đầu ra là thành phẩm. Một nguồn nhóm: de_xuat_cong_thuc.NHOM_NL_CONG_THUC."""
+	from vagabond import de_xuat_cong_thuc as dx
+	bb = dx.la_mon_thanh_pham(mon)
+	dx.chan_ngoai_nhom(dx.cau_ngoai_nhom(dx.ngoai_nhom(cac_ma, bao_bi=bb), bb))
+
+
 @frappe.whitelist()
 def tao_moi(ma_item, so_luong, dvt=None, dong=None):
 	"""Tạo công thức nháp mới cho một món chưa có, hoặc thêm bản đầu tiên."""
@@ -666,6 +674,7 @@ def tao_moi(ma_item, so_luong, dvt=None, dong=None):
 		dong = _json.loads(dong or "[]")
 	if not dong:
 		frappe.throw("Công thức phải có ít nhất một dòng nguyên liệu.")
+	_chan_nhom(ma_item, [d.get("ma") for d in dong])
 	doc = frappe.new_doc("BOM")
 	doc.item = ma_item
 	doc.company = frappe.db.get_single_value("Global Defaults", "default_company")
@@ -698,6 +707,9 @@ def sua_nhap(bom_nhap, so_luong=None, dong=None):
 	if dong is not None:
 		if not dong:
 			frappe.throw("Công thức phải còn ít nhất một dòng nguyên liệu.")
+		# Dòng đã có trong bản nháp giữ nguyên; chỉ xét mã mới thêm (luật lõi QT-32).
+		cu = {r.item_code for r in doc.items or []}
+		_chan_nhom(doc.item, [d.get("ma") for d in dong if d.get("ma") not in cu])
 		doc.set("items", [])
 		for d in dong:
 			doc.append("items", {"item_code": d.get("ma"),

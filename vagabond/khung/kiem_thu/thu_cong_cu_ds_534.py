@@ -147,7 +147,12 @@ def _tang_chung():
 	js = io.open(os.path.join(BEP, "41-duyet-don-tang.js"), encoding="utf-8").read()
 	dung("nút xem lại bill", "data-dtgbill" in js and "scrPosBill(maB)" in js)
 	tc = io.open(os.path.join(BEP, "02-trang-chu.js"), encoding="utf-8").read()
-	dung("lối vào Sổ hàng tặng ở nhóm Bán hàng", "'CN', 'SOTANG'" in tc)
+	# v914 xếp lại nhóm Bán hàng: đọc THẬT bảng nhóm bằng node thay vì dò
+	# chuỗi hai khoá đứng cạnh nhau (thứ tự khoá đổi là ca đỏ oan).
+	from vagabond.khung.kiem_thu import thu_gom_nhom_565
+	bh = [nh for nh in thu_gom_nhom_565._bang_nhom()["nhom"] if nh["k"] == "BH"]
+	dung("lối vào Sổ hàng tặng ở nhóm Bán hàng", bool(bh) and "SOTANG" in bh[0]["keys"]
+		and any("SOTANG" in g["keys"] for g in bh[0].get("nhom") or []))
 	dung("lối vào mở sẵn chặng Hoàn tất", "if (k === 'SOTANG') { dtgChang = 'hoan_tat';" in tc)
 
 

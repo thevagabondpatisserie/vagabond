@@ -264,7 +264,7 @@ async function hqApDung() {
   hqDong();
   toast((kq.mo_ta ? ('Đã ghi: ' + kq.mo_ta) : 'Đã lưu ruột hộp vào dòng.') +
     (kq.nhac_phu_thu ? ' - ' + kq.nhac_phu_thu : ''), 5000);
-  return go(function () { scrBgSua(ten); }, true);
+  return go(function () { return scrBgSua(ten); }, true);
 }
 
 /* Doi mot mon trong hop sang mon khac, hoac them mon moi.

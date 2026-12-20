@@ -167,7 +167,7 @@ function dqVe() {
       '<div id="dqDs">' + dqDanhSach() + '</div>';
   }
   /* v664: nút Chọn chuông cạnh Tải lại, mở bảng chọn tiếng chuông của máy này (77-chuong-mau.js). */
-  var b = frame('Đơn giao của quầy · ' + h((DQ && DQ.ten_diem) || DQ_DIEM), html, { footer: '<div style="display:flex;gap:8px">' +
+  var b = frame('Đơn giao của quầy · ' + h((DQ && DQ.ten_diem) || DQ_DIEM), (typeof vgbCapMan === 'function' ? vgbCapMan('DGQ') : '') + html, { footer: '<div style="display:flex;gap:8px">' +
     '<button class="btn gh" id="dqTai" style="flex:1">Tải lại</button><button class="btn gh" id="dqChuong" style="flex:1">🎵 Chọn chuông</button></div>' });
   b.addEventListener('click', dqBam);
   b.addEventListener('input', function (e) {
@@ -246,7 +246,7 @@ async function dqBam(e) {
     if (!(await confirmSheet('Gọi xe GreenSM', 'Cước tiệm trả: ' + dqTien(g.tong) + (g.km ? ' · ' + g.km + ' km' : '') + '. Gọi xe cho đơn ' + ma4 + '?', 'Gọi xe'))) return;
     return dqGoi('goi_xe', { ma: ma4, ma_gia: g.ma_gia }, 'Đã gọi xe. Link theo dõi tài xế hiện trên thẻ đơn.');
   }
-  if ((x = e.target.closest('[data-dqbill]'))) { var bill = x.getAttribute('data-dqbill'); return go(function () { scrPosBill(bill); }); }
+  if ((x = e.target.closest('[data-dqbill]'))) { var bill = x.getAttribute('data-dqbill'); return go(function () { return scrPosBill(bill); }); }
 }
 
 /* ---------- v801 Thu tiền đơn web (quầy thu hộ cho Sales, anh Việt chọn 13/12/2026) ----------
@@ -387,7 +387,7 @@ function tdwVe() {
       (TDW_MA ? '<div style="margin:0 0 8px">' + tdwChip('data-tdwbomama="1"', 'Bỏ tìm mã ' + h(TDW_MA), true) + '</div>' : '') +
       '<div id="tdwDs">' + tdwDanhSach() + '</div>';
   }
-  var b = frame('Thu tiền đơn web · ' + h(TDW_DIEM), html, { footer: '<button class="btn gh" id="tdwTai">Tải lại</button>' });
+  var b = frame('Thu tiền đơn web · ' + h(TDW_DIEM), (typeof vgbCapMan === 'function' ? vgbCapMan('TDW') : '') + html, { footer: '<button class="btn gh" id="tdwTai">Tải lại</button>' });
   b.addEventListener('click', tdwBam);
   b.addEventListener('input', function (e) {
     if (!e.target || e.target.id !== 'tdwTim') return;

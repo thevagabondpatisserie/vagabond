@@ -469,6 +469,36 @@ Bếp vẫn viết công thức vào sổ như cũ. Chụp trang sổ, máy đ�
 **Lưu ý**
 - Ảnh sổ đi kèm phiếu, Kế toán xem được để đối chiếu.
 
+## Máy gợi ý nguyên liệu cho dòng sổ
+Từ khoá: gợi ý nguyên liệu, công cụ dụng cụ, đứt hàng, chọn đúng nguyên liệu, chip vàng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp, Lab, Kế toán | Sản xuất, ô [[Đề xuất công thức]] | Chip gợi ý trong ô vàng, [[🔍 Tìm mã khác]] |
+
+- Máy chỉ gợi ý nguyên liệu và bán thành phẩm, không bao giờ công cụ dụng cụ (cây đánh trứng, túi đá gel). Bao bì (hộp, đế) chỉ chọn được ở thành phần của bánh thành phẩm, không có trong công thức con (nhân, kem, cốt).
+- Nguyên liệu không có hoá đơn hay phiếu nhập mua trong 180 ngày (hãng cũ đứt hàng) không lên chip gợi ý; vẫn tìm được ở [[🔍 Tìm mã khác]]. Bán thành phẩm luôn được gợi ý.
+- Chữ viết tắt (Whip, Gel) máy hiểu theo danh sách Ký hiệu viết tắt của Bếp, xem mục dưới.
+
+## Ký hiệu viết tắt của Bếp
+Từ khoá: ký hiệu viết tắt, chữ tắt, Whip, Gel, gel mass, White C, Mas, máy nhớ, thêm ký hiệu, tắt ký hiệu
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp, Lab, Kế toán | Sản xuất, ô [[Đề xuất công thức]], nút [[Ký hiệu viết tắt của Bếp]] | Nút tròn dấu cộng, bấm một dòng để Tắt |
+
+Danh sách chữ Bếp viết tắt trên sổ và nguyên liệu nó chỉ. Máy đọc sổ dùng danh sách này.
+
+**Có sẵn**: Whip là whipping cream, Gel là gel mass (gelatin 1 : 5 nước), White C là white chocolate, Dark-C, Milk-C, Mas là mascarpone.
+
+**Các bước thêm**
+1. Bấm nút tròn dấu cộng, gõ chữ Bếp viết (ví dụ Nors).
+2. Chọn [[Chọn mã nguyên liệu]] (máy điền luôn mã đó) hoặc [[Gõ tên đầy đủ để máy tìm]].
+
+**Máy tự nhớ**: Bếp chọn mã cho một dòng sổ rồi gửi phiếu thì máy ghi vào đây (chip Máy nhớ). Cùng một mã ở 2 phiếu thì lần sau máy tự điền; dòng ghi Gợi ý đầu là mới 1 phiếu.
+
+**Ghi sai**: bấm dòng đó, chọn [[Tắt ký hiệu này]]. Không xoá, bật lại được ở chip Đã tắt.
+
 ## Đề xuất công thức bánh mới
 Từ khoá: phiếu đề xuất công thức, bánh mới, recipe mới, gửi kế toán, gửi Khải, nhiều size, giá vốn dự kiến, mã gần giống
 
@@ -508,7 +538,7 @@ Từ khoá: duyệt phiếu đề xuất công thức, tạo mã và công thứ
 1. Mở phiếu Chờ Kế toán từ Việc cần làm (dòng 📝 Đề xuất công thức). Phiếu chụp từ sổ có ảnh sổ ở đầu, chạm để xem to.
 2. Thêm size và gram nếu bếp chưa ghi. Máy chọn sẵn chip Vào đâu; dòng nền vàng thì bấm chọn lại.
 3. Từng size bấm [[Chọn mã]], chọn mã thành phẩm bán ra của size đó.
-4. Bấm [[Tạo mã và công thức]]: máy tạo mã thành phần mới (BTPB), mã cấp 1, cấp 2 từng size (NBTP) và công thức nháp. Chưa ghi sổ.
+4. Bấm [[Tạo mã và công thức]]: máy tạo mã thành phần, mã cấp 1, cấp 2 (đầu BTPB, bếp và kho như mã cùng bếp) và công thức nháp. Mã cấp đã có thì dùng lại.
 5. Bấm từng công thức ở mục Đã tạo để xem lại.
 6. Bấm [[Ghi sổ tất cả]]: máy ghi sổ từ thành phần lên thành phẩm.
 7. Cần bếp sửa: bấm [[Hỏi lại bếp]], gõ câu hỏi.
@@ -668,7 +698,7 @@ Bốn chữ đầu của mã cho biết loại món. Mã chuẩn là đầu mã 
 | BPKG, CCDC, VVPP | Bao bì, công cụ dụng cụ, văn phòng phẩm | Nguyên liệu |
 | BTPB | Bán thành phẩm bánh | Bán thành phẩm |
 | BTPN | Bán thành phẩm nước (quầy bar) | Bán thành phẩm |
-| NBTP | Bán thành phẩm bánh ổ | Bán thành phẩm |
+| NBTP | Bán thành phẩm bánh ổ, mã cấp 1, cấp 2 cũ (mã mới từ 19/12/2026 dùng BTPB) | Bán thành phẩm |
 | BAWC | Bánh ổ (sinh nhật) | Thành phẩm |
 | BAWS | Bánh sỉ | Thành phẩm |
 | BAEN, BACF | Bánh lạnh, bánh khô (bánh lẻ) | Thành phẩm |

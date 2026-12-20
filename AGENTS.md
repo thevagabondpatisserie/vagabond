@@ -62,6 +62,7 @@ grep APPVER vagabond/public/js/bep/12-van-don.js && tail -3 vagabond/patches.txt
 - Thêm `@frappe.whitelist()` thì thêm tên vào `vagabond/khung/kiem_thu/thu_cua_ngo.py`.
 - Cùng một con số tính ở nhiều nơi thì gom về một hàm.
 - Giá trị 0, chuỗi rỗng, False người dùng chọn đọc bằng `is None`, không bằng `or mặc định`.
+- LUẬT LÕI công thức (anh Việt 19/12/2026, QT-32): công thức chỉ gồm nguyên liệu và bán thành phẩm. Không bao giờ gợi ý hay cho chọn công cụ dụng cụ, tài sản, văn phòng phẩm, dịch vụ vào công thức; bao bì chỉ ở thành phần của bánh thành phẩm. Lọc ở máy chủ theo một nguồn `de_xuat_cong_thuc.NHOM_NL_CONG_THUC`.
 - Quy ước đầy đủ: [quy-uoc-code.md](docs/van-hanh-agent/quy-uoc-code.md). Quy tắc nghiệp vụ đã chốt: [docs/nghiep-vu/](docs/nghiep-vu/quy-tac-da-chot.md).
 
 ## Cổng kiểm trước bàn giao

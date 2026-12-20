@@ -18,6 +18,7 @@
   "trang_thanh_toan",
   "zns_template_thanh_toan",
   "zns_template_bang_gia_si",
+  "zns_template_moi_nv",
   "bang_gia_si_tu_gui",
   "bang_gia_si_so_thu",
   "pancake_qr_provider",
@@ -363,6 +364,12 @@
    "fieldname": "zns_template_bang_gia_si",
    "fieldtype": "Data",
    "label": "Mã mẫu ZNS gửi bảng giá sỉ cho quán mới"
+  },
+  {
+   "description": "Mời nhân viên bằng số điện thoại: máy gửi tin Zalo mẫu này tới số người được mời, kèm link mở app điền hồ sơ. Mẫu cần hai tham số ten và link. Trống thì chưa gửi, người mời chép lời mời dán Zalo.",
+   "fieldname": "zns_template_moi_nv",
+   "fieldtype": "Data",
+   "label": "Mã mẫu ZNS mời nhân viên"
   },
   {
    "default": "Tắt",
@@ -1875,7 +1882,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-18 10:00:00.000000",
+ "modified": "2026-12-19 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Settings",

@@ -145,14 +145,60 @@ def _kiem():
 def _ma_ten_viec():
 	la("mã kế tiếp sau NBTP00069", x.ma_tiep("NBTP", "NBTP00069"), "NBTP00070")
 	la("nhóm chưa có mã nào", x.ma_tiep("BTPB", None), "BTPB00001")
-	la("tên cấp 2 size 16", x.ten_cap("cap2", "Bánh Ổ Very Berry", "16"), ("BTP Cấp 2 Bánh Ổ Very Berry", "size 16cm"))
-	la("tên cấp 1 slice", x.ten_cap("cap1", "Pinkpom", "Slice"), ("BTP Cấp 1 Pinkpom", "Slice"))
+	la("tên cấp 2 size 16 theo nếp Khải", x.ten_cap("cap2", "Very Berry", "16"), ("BTP CAP2 Very Berry", "Size 16"))
+	la("tên cấp 1 slice", x.ten_cap("cap1", "Pinkpom", "Slice"), ("BTP CAP1 Pinkpom", "Slice"))
+	la("tên đầy đủ nối dấu cách như Khải gõ", x.ten_day_du_cap("cap2", "Monsoon", "12"), "BTP CAP2 Monsoon Size 12")
+	la("bánh một cỡ không có size", x.ten_day_du_cap("cap2", "Griotte", ""), "BTP CAP2 Griotte")
 	la("ghép tên như Desk", x.ghep_ten("BTP Cấp 2 Pinkpom", "size 16cm", ""), "BTP Cấp 2 Pinkpom, size 16cm")
 	la("Khải thấy Chờ Kế toán và Đã tạo nháp",
 		[x.ma_viec(t, True, False) for t in (x.TT_NHAP, x.TT_CHO, x.TT_DA_TAO, x.TT_TRA, x.TT_XONG)], [False, True, True, False, False])
 	la("người đề xuất chỉ thấy phiếu mình bị trả lại",
 		[x.ma_viec(t, False, True) for t in (x.TT_NHAP, x.TT_CHO, x.TT_TRA)], [False, False, True])
 	la("người khác không thấy phiếu trả lại của người ta", x.ma_viec(x.TT_TRA, False, False), False)
+
+
+@ca("19/12: mã cấp 1, cấp 2 vào nhóm BTP bánh (BTPB) và dùng lại mã kế toán đã tạo, không tạo trùng")
+def _ma_cap_btpb():
+	la("nhóm mã cấp là nhóm BTP bánh", x.NHOM_CAP, x.NHOM_THANH_PHAN)
+	la("nhóm BTP bánh đầu BTPB", x.TIEN_TO_MAC_DINH[x.NHOM_CAP], "BTPB")
+	la("tên Khải gõ tay và tên máy ghép ra cùng một khoá",
+		x.khoa_ten_cap("BTP CAP2 Monsoon Size 12"), x.khoa_ten_cap("BTP Cấp 2 Monsoon, size 12cm"))
+	la("size lẻ 12.5cm", x.khoa_ten_cap("BTP Cấp 1 Thử, size 12.5cm"), x.khoa_ten_cap("BTP CAP1 Thử Size 12.5"))
+	uv = [{"ma": "BTPB09286", "ten": "BTP CAP2 Monsoon Size 12"}, {"ma": "BTPB09287", "ten": "BTP CAP2 Monsoon Size 16"},
+		{"ma": "BTPB09290", "ten": "BTP CAP1 Monsoon Size 12"}, {"ma": "NBTP09001", "ten": "BTP Cấp 2 Monsoon Mini, size 12cm"}]
+	la("phiếu ghi tên tắt, tên mã thành phẩm đủ: vẫn ra đúng mã cấp 2 size 12",
+		x.ma_cap_co_san("cap2", ("Mons", "Monsoon"), "12", uv), ["BTPB09286"])
+	la("cấp 1 không lấy nhầm mã cấp 2", x.ma_cap_co_san("cap1", ("Monsoon",), "12", uv), ["BTPB09290"])
+	la("size khác không khớp", x.ma_cap_co_san("cap2", ("Monsoon",), "18", uv), [])
+	la("tên chỉ khác một chữ là bánh khác, không khớp lỏng", x.ma_cap_co_san("cap2", ("Mons",), "12", uv), [])
+	la("hai mã cùng tên thì trả cả hai để máy dừng, không tự chọn mã đầu",
+		x.ma_cap_co_san("cap2", ("Monsoon",), "12", uv + [{"ma": "NBTP09070", "ten": "BTP Cấp 2 Monsoon, size 12cm"}]),
+		["BTPB09286", "NBTP09070"])
+	la("tên bánh trống không khớp gì", x.ma_cap_co_san("cap2", ("", None), "12", uv), [])
+	la("Desk ghép mã vào đầu tên vẫn khớp",
+		x.ma_cap_co_san("cap2", ("Monsoon",), "12", [{"ma": "BTPB09286", "ten": "BTPB09286 BTP CAP2 Monsoon Size 12"}]), ["BTPB09286"])
+	la("mã NBTP cũ tên Cấp 2 ..., size 12cm vẫn nhận ra", x.ma_cap_co_san("cap2", ("Monsoon",), "12",
+		[{"ma": "NBTP09070", "ten": "BTP Cấp 2 Monsoon, size 12cm"}]), ["NBTP09070"])
+	# Codex #878 vòng 2: mã NBTP cũ mang chữ "Bánh Ổ" trong tên (gia_von_tam_482.js).
+	cu = [{"ma": "NBTP09012", "ten": "BTP Cấp 2 Bánh Ổ Roman size 16"}, {"ma": "NBTP09013", "ten": "BTP Cấp 1 Bánh Roman, size 16cm"}]
+	la("mã cũ tên có Bánh Ổ vẫn khớp tên bánh rút từ thành phẩm", x.ma_cap_co_san("cap2", ("Roman",), "16", cu), ["NBTP09012"])
+	la("mã cũ tên có Bánh vẫn khớp, cấp 1", x.ma_cap_co_san("cap1", ("Roman",), "16", cu), ["NBTP09013"])
+	la("phiếu ghi đủ Bánh Ổ Roman cũng khớp mã BTPB mới",
+		x.ma_cap_co_san("cap2", ("Bánh Ổ Roman",), "16", [{"ma": "BTPB09230", "ten": "BTP CAP2 Roman size 16"}]), ["BTPB09230"])
+	la("mã cũ và mã mới cùng bánh, size thì trả cả hai để dừng",
+		x.ma_cap_co_san("cap2", ("Roman",), "16", cu + [{"ma": "BTPB09230", "ten": "BTPB09230 BTP CAP2 Roman size 16"}]), ["BTPB09230", "NBTP09012"])
+	mot = [{"ma": "BTPB09207", "ten": "BTPB09207 BTP CAP2 Griotte"}]
+	la("bánh một cỡ: mã không ghi size khớp khi phiếu chỉ một size", x.ma_cap_co_san("cap2", ("Griotte",), "Slice", mot, True), ["BTPB09207"])
+	la("phiếu nhiều size thì mã không ghi size không khớp", x.ma_cap_co_san("cap2", ("Griotte",), "16", mot, False), [])
+	la("tên bánh lấy từ mã thành phẩm", x.ten_banh_tu_thanh_pham("Bánh Ổ MONSOON, size 12cm"), "Monsoon")
+	la("tên thành phẩm thường giữ nguyên chữ", x.ten_banh_tu_thanh_pham("Bánh Candle, size 16cm"), "Candle")
+	la("tên không có chữ Bánh", x.ten_banh_tu_thanh_pham("Griotte"), "Griotte")
+	la("cài đặt như Khải: Bếp Pastry, kho nguyên liệu Pastry làm kho mặc định, đơn vị PCS",
+		x.cai_dat_cap("pastry", "Pastry - Nguyên liệu - TV", "PCS"),
+		{"dvt": "PCS", "custom_bep_phu_trach": "Bếp Pastry", "custom_kho_nguyen_lieu_sx": "Pastry - Nguyên liệu - TV",
+			"kho_mac_dinh": "Pastry - Nguyên liệu - TV"})
+	la("chưa biết bếp: không gán bếp, không gán kho", x.cai_dat_cap(None, "Pastry - Nguyên liệu - TV", None), {})
+	la("biết bếp mà kho chưa có thật: có bếp, không kho", x.cai_dat_cap("baker", None, None), {"custom_bep_phu_trach": "Bếp Baker"})
 
 
 @ca("v656 màn chạy thật trong node: bếp lập phiếu (mã gần giống, gợi ý size, thiếu giá), Khải lên mã, đề xuất điều chỉnh")

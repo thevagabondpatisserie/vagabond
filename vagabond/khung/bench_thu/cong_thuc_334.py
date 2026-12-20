@@ -15,9 +15,18 @@ def chay():
         from vagabond import cong_thuc as ct
         nhom = frappe.db.get_value('Item Group', {'is_group': 0}, 'name')
         dvt = frappe.db.get_value('UOM', {}, 'name')
-        for ma in ('CI334-TP', 'CI334-NVL'):
+        # v916 luật lõi QT-32: dòng công thức chỉ nhận nguyên liệu, bán thành phẩm, nên mã
+        # nguyên liệu thử phải nằm trong nhóm "Nguyên vật liệu Thô" (lùi hết ở rollback cuối).
+        nl = 'Nguyên vật liệu Thô'
+        if not frappe.db.exists('Item Group', nl):
+            frappe.get_doc({'doctype': 'Item Group', 'item_group_name': nl, 'is_group': 0,
+                'parent_item_group': frappe.db.get_value('Item Group', {'is_group': 1}, 'name', order_by='lft asc')}).insert(ignore_permissions=True)
+        elif frappe.db.get_value('Item Group', nl, 'is_group'):
+            nl = frappe.get_doc({'doctype': 'Item Group', 'item_group_name': 'CI334 NVL', 'is_group': 0,
+                'parent_item_group': nl}).insert(ignore_permissions=True).name
+        for ma, ng in (('CI334-TP', nhom), ('CI334-NVL', nl)):
             frappe.get_doc({'doctype': 'Item', 'item_code': ma, 'item_name': ma,
-                'item_group': nhom, 'stock_uom': dvt, 'is_stock_item': 1}).insert(ignore_permissions=True)
+                'item_group': ng, 'stock_uom': dvt, 'is_stock_item': 1}).insert(ignore_permissions=True)
         for so, vai in enumerate(('Bếp phó', 'Quầy Bar')):
             if not frappe.db.exists('Role', vai):
                 frappe.get_doc({'doctype': 'Role', 'role_name': vai}).insert(ignore_permissions=True)

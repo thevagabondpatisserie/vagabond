@@ -509,7 +509,7 @@ async function scrRndList() {
   var b = frame('Mua hàng phát sinh', body, { fab: true, onFab: function () { rnd.newf = null; go(scrRndNew); } });
   b.onclick = function (e) {
     var r = e.target.closest('[data-p]'); if (!r) return;
-    go(function () { scrRndDoc(r.dataset.p); });
+    go(function () { return scrRndDoc(r.dataset.p); });
   };
 }
 
@@ -593,7 +593,7 @@ async function rndCreate() {
     if (!d || !d.name) return toast('Không tạo được phiếu, thử lại giúp');
     rnd.newf = null;
     toast('Đã gửi yêu cầu ' + d.name);
-    go(function () { scrRndDoc(d.name); }, true);
+    go(function () { return scrRndDoc(d.name); }, true);
   } catch (e) { busy(0); toast(errMsg(e), 5000); }
 }
 

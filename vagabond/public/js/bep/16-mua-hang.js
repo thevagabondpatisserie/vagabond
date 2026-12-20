@@ -231,7 +231,7 @@ async function scrDuyetYc() {
   b.onclick = function (e) {
     var r = e.target.closest('[data-dy]'); if (!r) return;
     var nm = r.getAttribute('data-dy');
-    go(function () { scrDuyetYcXem(nm); });
+    go(function () { return scrDuyetYcXem(nm); });
   };
 }
 
@@ -284,7 +284,7 @@ async function scrDuyetYcXem(name, giuMan) {
 
   /* Ve lai man. Mac dinh GIU nguyen nhung gi dang go; truyen taiLai = 1 khi
      du lieu tren may chu vua doi that (luu xong, go duyet xong). */
-  function veLai(taiLai) { go(function () { scrDuyetYcXem(name, !taiLai); }, true); }
+  function veLai(taiLai) { go(function () { return scrDuyetYcXem(name, !taiLai); }, true); }
 
   /* Dat so duyet cho mot dong. Moi duong sua so deu di qua day, de khong
      con cho nao quen dat co `moi` - chinh cai co do quyet dinh dong nao
@@ -1137,7 +1137,7 @@ async function cntBoTruocErp(je) {
 }
 function cntMoTruocErp(r) {
   if (r.currency !== 'VND' || r.account_currency !== 'VND') return cntXuLy(r);
-  go(function () { scrCntTruocErp(r.name); });
+  go(function () { return scrCntTruocErp(r.name); });
 }
 /* Codex #403: màn có bản nháp tự lưu (48-ban-soan-do.js, loại tra_truoc_erp).
    Trạng thái nằm ở cntTe để bản nháp giữ được MÃ LẦN: tải lại trang sau khi
@@ -1150,7 +1150,7 @@ async function scrCntTruocErp(hoaDon) {
   try { tt = await api('vagabond.cong_no_ncc.xem_truoc_erp', {hoa_don: hoaDon}); }
   catch (e) {
     var l = frame('Đã trả trước khi lên ERP', '<div class="card">' + h(e.message || 'Chưa mở được.') + '<button class="btn" id="cntTeLai">Tải lại</button></div>');
-    l.querySelector('#cntTeLai').onclick = function () { go(function () { scrCntTruocErp(hoaDon); }, true); };
+    l.querySelector('#cntTeLai').onclick = function () { go(function () { return scrCntTruocErp(hoaDon); }, true); };
     return;
   }
   var id = 'cnttruoc', opt = {nhan: '📎 Đính UNC / phiếu chi', goi_y: 'Chứng từ của lần trả trước khi lên ERP.'};
@@ -1227,7 +1227,7 @@ async function scrHdBan() {
     t = e.target.closest('[data-ktbquay]');
     if (t) { ktBanQuay = t.getAttribute('data-ktbquay'); return go(scrHdBan, true); }
     t = e.target.closest('[data-hdb]');
-    if (t) return go(function () { scrDsView(t.getAttribute('data-hdb'), true); });
+    if (t) return go(function () { return scrDsView(t.getAttribute('data-hdb'), true); });
   };
   var o = document.getElementById('ktBanTim');
   if (o) o.onchange = function () { ktBanTim = o.value; go(scrHdBan, true); };

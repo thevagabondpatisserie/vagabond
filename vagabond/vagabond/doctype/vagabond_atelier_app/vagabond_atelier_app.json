@@ -16,6 +16,8 @@
   "canh_bao_chu",
   "canh_bao_luc",
   "canh_bao_dau",
+  "lich",
+  "chay_tiep",
   "sec_nguon_web",
   "nguon_tim_trang_thai",
   "nguon_tim_luc",
@@ -42,7 +44,7 @@
    "fieldname": "loai",
    "fieldtype": "Select",
    "label": "Loại app",
-   "options": "so_gia\ntheo_doi_gia",
+   "options": "so_gia\ntheo_doi_gia\napp_ai",
    "in_list_view": 1
   },
   {
@@ -106,6 +108,19 @@
    "hidden": 1
   },
   {
+   "fieldname": "lich",
+   "fieldtype": "Data",
+   "label": "Lịch App AI",
+   "read_only": 1
+  },
+  {
+   "fieldname": "chay_tiep",
+   "fieldtype": "Datetime",
+   "label": "Lần chạy kế (App AI)",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
    "fieldname": "sec_nguon_web",
    "fieldtype": "Section Break",
    "label": "Tìm trên mạng"
@@ -137,7 +152,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-18 15:00:00.000000",
+ "modified": "2026-12-19 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Atelier App",

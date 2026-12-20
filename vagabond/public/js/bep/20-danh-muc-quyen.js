@@ -80,7 +80,7 @@ async function scrNcc() {
   b.addEventListener('click', function (e) {
     var r = e.target.closest('[data-ncc]'); if (!r) return;
     var m = r.getAttribute('data-ncc');
-    go(function () { scrNccXem(m); });
+    go(function () { return scrNccXem(m); });
   });
   document.getElementById('nccGan').onclick = function () { nccGanChon = {}; go(scrNccGan); };
   document.getElementById('nccXuat').onclick = async function () {
@@ -214,7 +214,7 @@ async function scrNccXem(ma) {
       busy(true);
       try { await api('vagabond.ncc.bo_gan', { mon: mon, ncc: ma }); busy(false); toast('Đã gỡ'); }
       catch (er) { busy(false); return baoTin((er && er.message) || 'Gỡ lỗi'); }
-      return go(function () { scrNccXem(ma); }, true);
+      return go(function () { return scrNccXem(ma); }, true);
     }
   });
   var tkNh = tk.ngan_hang || '';
@@ -246,7 +246,7 @@ async function scrNccXem(ma) {
       busy(false);
       toast('Đã lưu tài khoản nhận tiền');
     } catch (er) { busy(false); return baoTin((er && er.message) || 'Lưu lỗi', 'Tài khoản nhận tiền'); }
-    go(function () { scrNccXem(ma); }, true);
+    go(function () { return scrNccXem(ma); }, true);
   };
   var gh = document.getElementById('nccGanHet');
   if (gh) gh.onclick = async function () {
@@ -258,7 +258,7 @@ async function scrNccXem(ma) {
       toast('Đã gán ' + kq.da_gan + ' món' + (kq.so_loi ? ', ' + kq.so_loi + ' món lỗi' : ''), 4000);
       if (kq.so_loi) baoTin('Có ' + kq.so_loi + ' món không gán được:\n' + (kq.loi || []).join('\n'), 'Gán nhà cung cấp');
     } catch (er) { busy(false); return baoTin((er && er.message) || 'Gán lỗi'); }
-    go(function () { scrNccXem(ma); }, true);
+    go(function () { return scrNccXem(ma); }, true);
   };
 }
 
@@ -457,7 +457,7 @@ async function scrNguoiDung() {
   b.addEventListener('click', function (e) {
     var r = e.target.closest('[data-qnd]'); if (!r) return;
     var m = r.getAttribute('data-qnd');
-    go(function () { scrNguoiDungXem(m); });
+    go(function () { return scrNguoiDungXem(m); });
   });
   document.getElementById('qndMoi').onclick = function () { qndMoi(); };
   document.getElementById('qndQuyen').onclick = function () { go(scrQuyen); };
@@ -548,7 +548,7 @@ async function scrNguoiDungXem(email) {
       var kq = await api('vagabond.nguoi_dung.dat_goi', { email: d.email, goi: chon.join(',') });
       busy(false); toast(kq.loi_nhan, 4500);
     } catch (er) { busy(false); return baoTin((er && er.message) || 'Đổi gói lỗi'); }
-    go(function () { scrNguoiDungXem(d.email); }, true);
+    go(function () { return scrNguoiDungXem(d.email); }, true);
   };
 
   var nutBp = document.getElementById('qndDoiBp');
@@ -565,7 +565,7 @@ async function scrNguoiDungXem(email) {
       var kq = await api('vagabond.nguoi_dung.dat_bo_phan', { email: d.email, bo_phan: chon });
       busy(false); toast(kq.loi_nhan, 4500);
     } catch (er) { busy(false); return baoTin((er && er.message) || 'Đổi bộ phận lỗi'); }
-    go(function () { scrNguoiDungXem(d.email); }, true);
+    go(function () { return scrNguoiDungXem(d.email); }, true);
   };
 
   var nutKho = document.getElementById('qndDoiKho');
@@ -584,7 +584,7 @@ async function scrNguoiDungXem(email) {
       var kq = await api('vagabond.nguoi_dung.dat_kho_phu_trach', { email: d.email, kho: JSON.stringify(kho) });
       busy(false); toast(kq.loi_nhan, 4500);
     } catch (er) { busy(false); return baoTin((er && er.message) || 'Đổi kho lỗi'); }
-    go(function () { scrNguoiDungXem(d.email); }, true);
+    go(function () { return scrNguoiDungXem(d.email); }, true);
   };
 
   document.getElementById('qndThu').onclick = async function () {
@@ -606,7 +606,7 @@ async function scrNguoiDungXem(email) {
     busy(true);
     try { var kq = await api('vagabond.nguoi_dung.bat_tat', { email: d.email, bat: tat ? 0 : 1 }); busy(false); toast(kq.loi_nhan, 4000); }
     catch (er) { busy(false); return baoTin((er && er.message) || 'Không đổi được'); }
-    go(function () { scrNguoiDungXem(d.email); }, true);
+    go(function () { return scrNguoiDungXem(d.email); }, true);
   };
 }
 
@@ -634,7 +634,7 @@ function qndSuaLe(d) {
   });
   html += '</div><button class="btn" id="qvlLuu">💾 Lưu quyền</button>';
 
-  frame('Chỉnh từng quyền', html, { back: function () { go(function () { scrNguoiDungXem(d.email); }); } });
+  frame('Chỉnh từng quyền', html, { back: function () { go(function () { return scrNguoiDungXem(d.email); }); } });
 
   Array.prototype.forEach.call(document.querySelectorAll('[data-qvl]'), function (el) {
     var inp = el.querySelector('input');
@@ -648,7 +648,7 @@ function qndSuaLe(d) {
       var kq = await api('vagabond.nguoi_dung.sua_quyen_le', { email: d.email, vai: JSON.stringify(vai) });
       busy(false); toast(kq.loi_nhan, 4000);
     } catch (er) { busy(false); return baoTin((er && er.message) || 'Lưu lỗi'); }
-    go(function () { scrNguoiDungXem(d.email); }, true);
+    go(function () { return scrNguoiDungXem(d.email); }, true);
   };
 }
 
@@ -732,7 +732,7 @@ async function scrQuyen() {
     var k = r.getAttribute('data-qgo');
     var g = (d.goi || []).filter(function (x) { return x.k === k; })[0];
     if (!g) return;
-    go(function () { scrQuyenXem(g); });
+    go(function () { return scrQuyenXem(g); });
   });
 }
 

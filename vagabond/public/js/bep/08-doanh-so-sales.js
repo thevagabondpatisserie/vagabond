@@ -226,7 +226,7 @@ async function scrDoanhSo() {
   b.addEventListener('click', function (e) {
     var r = e.target.closest('[data-si]'); if (!r) return;
     var nm = r.getAttribute('data-si'), can = r.getAttribute('data-can') === '1';
-    go(function () { scrDsView(nm, can); });
+    go(function () { return scrDsView(nm, can); });
   });
 }
 var dsDangDongBo = false;
@@ -426,7 +426,7 @@ async function timDonChay(tu) {
       var ten = el.getAttribute('data-td');
       hop.dong();
       /* Mo thang man chi tiet don, khong bat nguoi ta quay lai chon ngay. */
-      go(function () { scrDsView(ten, 0); });
+      go(function () { return scrDsView(ten, 0); });
     };
   });
 }
@@ -769,7 +769,7 @@ async function scrDsView(name, can) {
     try {
       await api('vagabond.ban_hang.pos_xoa', { name: d.name, otp: otp, ly_do: ly_do });
       busy(false); toast('Đã huỷ đơn. Đơn vẫn còn trong danh sách.', 4000);
-      go(function () { scrDsView(name, can); }, true);
+      go(function () { return scrDsView(name, can); }, true);
     } catch (e) { busy(false); toast((e && e.message) || 'Huỷ lỗi', 5000); }
   };
   var DSV_PT = d.vgb_pt_thanh_toan || '';
@@ -801,13 +801,13 @@ async function scrDsView(name, can) {
     if (ot) ot.style.display = DSV_PT === 'Hàng tặng' ? 'block' : 'none';
     if (ot && DSV_PT === 'Hàng tặng' && !dsvTangDaGan) {
       dsvTangDaGan = true;
-      tangGan('dsv', d, null, function () { go(function () { scrDsView(name, can); }, true); });
+      tangGan('dsv', d, null, function () { go(function () { return scrDsView(name, can); }, true); });
     }
     var os = document.getElementById('dsvSoDu');
     if (os) {
       os.style.display = DSV_PT === 'Số dư trả trước' ? 'block' : 'none';
       if (DSV_PT === 'Số dư trả trước') sdtKhoiDon('dsv', d, PTDS.map(function (p) { return p.v; }), function () {
-        go(function () { scrDsView(name, can); }, true);
+        go(function () { return scrDsView(name, can); }, true);
       });
     }
   }

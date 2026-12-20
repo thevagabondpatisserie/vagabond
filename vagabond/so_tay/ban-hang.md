@@ -1985,7 +1985,7 @@ Từ khoá: in QR bàn, sơ đồ bàn, tên bàn, khu A, bàn A1, VIP, standee,
 Mỗi điểm khai sơ đồ bàn một lần: khu và khoảng số, máy ghép tên bàn A1, B1, VIP1. Màn Tính tiền dùng chung sơ đồ này để chia chip Số bàn theo khu.
 
 **Các bước**
-1. Mở In QR tại bàn, chọn điểm bán.
+1. Mở Bán hàng > Biên tập menu, bấm thẻ [[QR tại bàn]] ở đầu màn, chọn điểm bán.
 2. Bấm [[Sửa sơ đồ bàn]]: mỗi dòng gõ khu (A, B, VIP), từ số, đến số. Gõ địa chỉ in dưới standee. Bấm [[Lưu sơ đồ bàn]].
 3. Tích các bàn cần in, hoặc bấm [[Chọn cả khu]].
 4. Chọn kích thước: Mica 7 x 7 cm, A6, A5, hoặc Tự nhập rộng và cao (mm). Khổ quá dẹt (ví dụ 200 x 40 mm) không đủ chỗ cho mã QR từ 2 cm nên máy báo chiều cao cần và không cho in.
@@ -2038,17 +2038,17 @@ Khách gõ số điện thoại của nhân viên ở ô Mã giới thiệu (web
 - Số của khách thường (không phải nhân viên) ở ô Mã giới thiệu thì khách đó nhận mã cảm ơn qua Zalo (kịch bản Cảm ơn khách giới thiệu bạn), không có hoa hồng.
 - Tỉ lệ hoa hồng: việc này do giám đốc quyết.
 
-## Đơn đặt trước tại quầy và bánh thiết kế riêng: cọc, thẻ OnePay, giao bánh
-Từ khoá: đơn đặt trước, bánh thiết kế riêng, cọc 50%, thu phần còn lại, thẻ OnePay, giao bánh, xuất hoá đơn, custom cake
+## Đơn bánh thiết kế riêng: cọc, thẻ OnePay, giao bánh
+Từ khoá: đơn bánh thiết kế riêng, đơn đặt trước, bánh thiết kế riêng, cọc 50%, thu phần còn lại, thẻ OnePay, giao bánh, xuất hoá đơn, custom cake
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Thu ngân, Sales | Đơn đặt trước | [[Thu phần còn lại]], [[Giao bánh và xuất hoá đơn]] |
+| Thu ngân, Sales | Đơn bánh thiết kế riêng | [[Thu phần còn lại]], [[Giao bánh và xuất hoá đơn]] |
 
-Theo dõi cọc, thu phần còn lại, giao bánh của đơn bánh thiết kế riêng và đơn đặt trước tại quầy.
+Theo dõi cọc, thu phần còn lại, giao bánh của đơn bánh thiết kế riêng khách đặt và cọc trên web. Ô nằm ở phân hệ Bán hàng, nhóm Đơn khách (bản v914 đổi tên từ "Đơn đặt trước" cho khỏi trùng với Quản lý đơn hàng đặt trước). Mọi đơn khác theo ngày nhận xem ở màn Quản lý đơn hàng đặt trước.
 
 **Các bước**
-1. Mở Đơn đặt trước, bấm một đơn để xem Chi tiết đơn đặt trước.
+1. Mở Đơn bánh thiết kế riêng, bấm một đơn để xem Chi tiết đơn đặt trước.
 2. Bấm [[Thu phần còn lại]], chọn cách trả: tiền mặt, chuyển khoản QR hoặc Thẻ OnePay.
 3. Thẻ: khách quét mã bằng điện thoại, bấm Thanh toán bằng thẻ trên trang OnePay. OnePay báo thành công là tự ghi tiền.
 4. Khách chuyển khoản: bấm [[Khách đã chuyển, kiểm tiền về]].
@@ -2087,7 +2087,7 @@ Từ khoá: bảng giá sỉ, sỉ chung, sỉ thường, sỉ lớn, giá sỉ 
 Bánh sỉ dùng chung mã với bánh lẻ, chỉ khác giá. Mỗi bảng giá sỉ có tên, giá gõ từng món. Bảng cho quán mới có ba mức số lượng: đặt càng nhiều cái một món trong một đơn thì càng rẻ.
 
 **Các bước**
-1. Mở Bán hàng > Bánh sỉ > Bảng giá sỉ, bấm chip tên bảng (Sỉ chung, Sỉ thường, Sỉ lớn).
+1. Mở Bán hàng > Bánh sỉ > Khách sỉ web, bấm thẻ [[Bảng giá]] ở đầu màn, bấm chip tên bảng (Sỉ chung, Sỉ thường, Sỉ lớn).
 2. Gõ giá từng món. Ô trống là món không có trong bảng. Xoá giá là bỏ món khỏi bảng.
 3. Bấm nút Lưu ở đáy màn (nút ghi số giá đã đổi).
 4. Nhiều món: bấm [[Tải Excel]], điền cột giá, bấm [[Nạp Excel]], xem lại rồi bấm Lưu.
@@ -2578,6 +2578,26 @@ Từ khoá: đợt tặng quà hết hạn, Khách VIP chưa ai liên hệ, tr�
 
 **Lưu ý**
 - Phiếu tặng quà VIP không phải Hàng tặng tại quầy: duyệt Hàng tặng hằng ngày không làm hết các dòng này.
+
+## Tặng quà khách VIP: đợt Món mới, nhắn khách qua Zalo của tiệm
+Từ khoá: món mới, nhắn Zalo, Zalo cá nhân, Zalo của tiệm, khách VIP lớn tuổi, giới thiệu món, chăm khách, câu chào, nhắn lại
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, người giữ quan hệ khách | Bán hàng, ô Tặng quà khách VIP (/tang-qua-khach-vip) | [[Nhắn Zalo]], [[Đã nhắn xong]] |
+
+Zalo cá nhân không cho phần mềm tự gửi tin: hệ thống soạn sẵn câu chào và ảnh món, người cầm điện thoại của tiệm gửi cho từng khách.
+
+**Các bước**
+1. Bấm nút cộng, chọn dịp Món mới, đặt tên đợt, bấm [[Lưu]].
+2. Thêm khách VIP và món như đợt tặng quà, giao mỗi khách một Sales (chip Của tôi).
+3. Trên điện thoại của tiệm, bấm [[Nhắn Zalo]] ở dòng khách. Đọc lại câu chào, sửa nếu cần, bấm [[Gửi qua Zalo]], chọn Zalo rồi chọn đúng khách. Máy tính: nút này chép câu, lưu ảnh, mở khung chat Zalo của khách.
+4. Gửi xong bấm [[Đã nhắn xong]]: dòng đổi sang Đã liên hệ. Khách muốn mua thì bấm chip trên dòng cho tới Khách đã xác nhận, rồi lên đơn bán ở Chat tư vấn khách, thẻ [[Tạo đơn]]. Đợt Món mới không lên đơn tặng, vì khách trả tiền.
+
+**Lưu ý**
+- Nhắn từng người, không gửi một lúc nhiều người: Zalo có thể hạn chế tài khoản của tiệm.
+- Hệ thống chỉ dùng số của chính khách (ô SĐT khách VIP), không bao giờ nhắn vào số người nhận thay. Phiếu chưa có số đó thì vẫn chép được câu, rồi tìm khách trong Zalo.
+- Xưng hô lấy theo chức danh riêng, rồi theo nhóm khách. Muốn câu riêng cho cả đợt thì chọn mẫu lời chúc ở [[Sửa đợt]].
 
 ## Tài xế GreenSM huỷ đơn giao: tìm tài xế mới
 Từ khoá: tài xế huỷ, GreenSM huỷ, tìm tài xế mới, gọi xe lại, đơn giao của quầy, weborder, tài xế báo huỷ
@@ -3159,13 +3179,13 @@ Từ khoá: thu hộ, đơn web trả tại quầy, khách đặt web trả ti�
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Thu ngân quầy | Bán hàng > Thu tiền đơn web | [[Thu ... tại quầy]] |
+| Thu ngân quầy | Bán hàng > Đơn giao của quầy, thẻ Thu tại quầy | [[Thu ... tại quầy]] |
 
 Khách tới quầy, đặt bánh trên web (để được ưu đãi đơn đầu) rồi đưa tiền mặt hoặc quẹt thẻ ở quầy. Đơn vẫn của Sales, quầy chỉ cầm tiền hộ. Bấm thu trên màn này thì tiền vào két quầy ở màn Chốt ca, ca Sales không còn bị báo thiếu, hoá đơn Sales tự mang đúng cách khách trả.
 
 **Các bước**
 1. Mở ca ở màn Tính tiền nếu quầy chưa mở.
-2. Mở Bán hàng > [[Thu tiền đơn web]]. Đơn khách vừa đặt nằm ở chip [[Đặt 24 giờ qua]]; đơn cũ hơn thì gõ mã DW hoặc số Pancake rồi bấm [[Tìm đơn ... ngoài khoảng ngày]].
+2. Mở Đơn giao của quầy, thẻ [[Thu tại quầy]]. Đơn khách vừa đặt nằm ở chip [[Đặt 24 giờ qua]]; đơn cũ hơn thì gõ mã DW hoặc số Pancake rồi bấm [[Tìm đơn ... ngoài khoảng ngày]].
 3. Bấm [[Thu ... tại quầy]] ở đúng đơn, chọn [[Tiền mặt]] hoặc nút quẹt thẻ (ví dụ "Quẹt ShinhanBank"). Quẹt thẻ thì gõ mã chuẩn chi 6 ký tự trên bill.
 4. Bấm [[Đã nhận ...]]. Nhóm Sales nhận tin đơn đã được quầy thu hộ; trang đơn của khách chuyển sang Đã thanh toán.
 
@@ -3215,10 +3235,52 @@ Khách đặt bánh trên web ngay tại quầy (để được ưu đãi đơn 
 1. Trên trang đặt bánh, gõ số điện thoại của mình vào ô "Mã giới thiệu" rồi chạm ra ngoài ô. Trang hiện "Nhân viên giới thiệu: <tên>".
 2. Ở mục 10 Thanh toán, ô "Trả tại cửa hàng" hiện ra dưới Thẻ ATM nội địa. Chọn ô này rồi gửi đơn.
 3. Trang đơn của khách ghi "TRẢ TẠI CỬA HÀNG" kèm số tiền, không có nút OnePay hay mã QR.
-4. Thu tiền như mục "Thu tiền đơn web khách trả tại quầy": mở [[Thu tiền đơn web]], bấm thu ở đúng đơn.
+4. Thu tiền như mục "Thu tiền đơn web khách trả tại quầy": mở Đơn giao của quầy, thẻ [[Thu tại quầy]], bấm thu ở đúng đơn.
 
 **Lưu ý**
 - Ô "Trả tại cửa hàng" chỉ hiện khi số ở ô Mã giới thiệu là số nhân viên đang làm. Khách tự đặt ở nhà không thấy ô này, vẫn phải trả trước.
 - Số nhân viên nhập vào ô Mã giới thiệu được tính là giới thiệu như mọi đơn có mã giới thiệu (hoa hồng theo chính sách).
 - Số không phải nhân viên hay bỏ trống ô Mã giới thiệu thì đơn tự về Chuyển khoản.
 - Đơn giao tận nơi: quầy thu đủ trước khi bàn giao cho Sales gọi xe, để người giao không thu lần hai.
+
+## Phân hệ Bán hàng: năm nhóm theo người làm
+Từ khoá: phân hệ bán hàng, nhóm ô, tìm ô, đơn khách, tại quầy, bánh sỉ, tiền cần xử lý, menu và khuyến mãi, đơn bánh thiết kế riêng, đơn đặt trước
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi bộ phận | Phân hệ Bán hàng | các ô trong năm nhóm |
+
+Từ bản v914 các ô trong phân hệ Bán hàng xếp thành năm nhóm theo người làm. Mỗi người chỉ thấy ô đúng quyền của mình.
+
+| Nhóm | Ô |
+|---|---|
+| Đơn khách | Chat tư vấn khách, Quản lý đơn hàng đặt trước, Đơn bánh thiết kế riêng, Tặng quà khách VIP |
+| Tại quầy | Tính tiền, Kiểm bánh hôm nay (thẻ Bánh mùa), Đơn giao của quầy (thẻ Thu tại quầy), Thông tin đặt bàn, Khách sự kiện, Biên nhận nộp tiền mặt, Mã OTP quản lý |
+| Bánh sỉ | Đơn sỉ web, Khách sỉ web (thẻ Bảng giá), Công nợ phải thu, Quản lý hợp đồng mua bán |
+| Tiền cần xử lý | Đơn còn treo, Đối soát chuyển khoản, Danh sách phiếu hoàn tiền, Số dư trả trước của khách, Sổ hàng tặng |
+| Menu và khuyến mãi | Biên tập menu (thẻ QR tại bàn), Chương trình khuyến mãi - combo |
+
+**Lưu ý**
+- Ô "Đơn đặt trước" cũ nay tên là Đơn bánh thiết kế riêng: chỉ có đơn bánh thiết kế riêng khách cọc trên web.
+- Đề xuất món mới không còn trong Bán hàng: mở ở phân hệ Sản xuất, nhóm Công thức (ai cũng vào được) hoặc Khách hàng & Marketing.
+
+## Thẻ hai màn ở đầu màn Bán hàng: Bánh mùa, Thu tại quầy, Bảng giá, QR tại bàn
+Từ khoá: không thấy ô Kiểm bánh theo mùa, không thấy ô Thu tiền đơn web, không thấy ô Bảng giá sỉ, không thấy ô In QR tại bàn, thẻ đầu màn, gộp ô
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân, Sales, quản lý cửa hàng | Kiểm bánh, Đơn giao của quầy, Khách sỉ web, Biên tập menu | [[Bánh mùa]], [[Thu tại quầy]], [[Bảng giá]], [[QR tại bàn]] |
+
+Từ bản v914 bốn ô của phân hệ Bán hàng thành thẻ thứ hai ở đầu màn bạn của nó, nên phân hệ còn 22 ô. Việc bên trong và quyền không đổi.
+
+| Trước đây bấm ô | Nay mở | Rồi bấm thẻ |
+|---|---|---|
+| Kiểm bánh theo mùa | Kiểm bánh hôm nay | [[Bánh mùa]] |
+| Thu tiền đơn web | Đơn giao của quầy | [[Thu tại quầy]] |
+| Bảng giá sỉ | Khách sỉ web | [[Bảng giá]] |
+| In QR tại bàn | Biên tập menu | [[QR tại bàn]] |
+
+**Lưu ý**
+- Gõ tên màn cũ vào ô tìm trên trang chủ vẫn ra đúng màn; ô đã ghim vẫn mở được.
+- Bấm qua lại hai thẻ rồi bấm lùi là về phân hệ Bán hàng.
+- Người không có quyền vào màn thứ hai thì không thấy thanh thẻ.

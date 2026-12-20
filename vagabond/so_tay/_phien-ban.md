@@ -12,6 +12,51 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v922
+- Mời nhân viên và tài khoản Phòng Nhân sự
+- Mời người mới từ đề xuất onboard và chức vụ
+- Gói quyền tự xếp khi mời nhân viên theo bộ phận
+- Công việc ở tiệm trong hồ sơ người mời bằng số
+
+## v921
+- Vagabond Atelier: App AI tự làm việc theo lời dặn
+- Vagabond Atelier: tạo app bằng lời từ nút trợ lý ở mọi màn
+
+## v920
+- Chụp trang sổ công thức thành phiếu
+- Máy gợi ý nguyên liệu cho dòng sổ
+- Ký hiệu viết tắt của Bếp
+
+## v919
+- Kế toán lên mã và ghi sổ phiếu đề xuất
+- Đầu mã món NVLT, BTPB, BTPN, BAWC nghĩa là gì
+
+## v918
+- Phân hệ Bán hàng: năm nhóm theo người làm
+- Đơn bánh thiết kế riêng: cọc, thẻ OnePay, giao bánh
+- Thẻ hai màn ở đầu màn Bán hàng: Bánh mùa, Thu tại quầy, Bảng giá, QR tại bàn
+- Thu tiền đơn web khách trả tại quầy
+- Bảng giá sỉ: bảng cho quán mới và bảng của từng nhóm quán
+- In mã QR bàn theo khu
+
+## v917
+- Tặng quà khách VIP: đợt Món mới, nhắn khách qua Zalo của tiệm
+Mới: Đợt Món mới trong Tặng quà khách VIP: nút Nhắn Zalo soạn sẵn câu chào đúng xưng hô và ảnh món để Sales nhắn khách VIP qua Zalo của tiệm. | Tặng quà khách VIP: đợt Món mới, nhắn khách qua Zalo của tiệm
+Việc Sales / Quầy: Có món mới thì mở Tặng quà khách VIP, bấm + lập đợt dịp Món mới, thêm khách VIP và món, rồi bấm Nhắn Zalo trên từng khách bằng điện thoại của tiệm. | Tặng quà khách VIP: đợt Món mới, nhắn khách qua Zalo của tiệm
+
+## v916
+- Đổi gói chức vụ và phân quyền cho nhân viên
+- Ghi nhận hết thử việc của người chuyển từ iPOS
+
+## v915
+- Không đổi thao tác: màn nào hỏi máy chủ mà gặp lỗi (chưa có quyền, mạng chập, máy chủ chậm) thì hiện câu lỗi và nút Thử lại, không còn đứng mãi ở đồng hồ cát. Chấm công trên điện thoại mới: bấm chấm công là yêu cầu duyệt điện thoại thật sự tới quản lý ở Duyệt, nhóm Thiết bị, khuôn mặt (trước đây yêu cầu không lưu được nên quản lý không có gì để duyệt). Nhân viên tải lại app là xong.
+
+## v914
+- Nhận tin việc qua Zalo riêng
+
+## v913
+- Không đổi thao tác: tiếp v912, máy chủ giữ số tab In store lâu hơn nên lúc trang đặt bánh mở thưa (sáng sớm, giữa buổi) không còn lượt tính 10 giây chiếm chỗ của app; hai khách mở cùng lúc thì chỉ tính một lần.
+
 ## v912
 - Không đổi thao tác: app nhanh hơn lúc đông khách. Máy chủ thôi tính tab In store của trang đặt bánh ngay trong lời gọi của khách (mỗi lượt 2-20 giây, chiếm chỗ làm các nút trên app phải chờ), nay tính bằng việc nền; bảng Chọn món ở Tính tiền bấm món chỉ vẽ lại dòng vừa bấm. Nhân viên tải lại app là xong.
 
@@ -536,6 +581,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 ## v750
 - Mời nhân viên và tài khoản Phòng Nhân sự
 - Mời người mới từ đề xuất onboard và chức vụ
+- Gói quyền tự xếp khi mời nhân viên theo bộ phận
 - Chấm công: vào ca, ra ca
 
 ## v749
@@ -1068,7 +1114,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Đơn web khách trả thẻ OnePay ghi lên Pancake
 
 ## v637
-- Đơn đặt trước tại quầy và bánh thiết kế riêng: cọc, thẻ OnePay, giao bánh
+- Đơn bánh thiết kế riêng: cọc, thẻ OnePay, giao bánh
 
 ## v636
 - Đơn sỉ web: duyệt khách sỉ và giao đơn
@@ -1086,5 +1132,5 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Điểm bán tự nhận theo tài khoản và bảng giá riêng từng điểm
 
 ## v631
-- Đơn đặt trước tại quầy và bánh thiết kế riêng: cọc, thẻ OnePay, giao bánh
+- Đơn bánh thiết kế riêng: cọc, thẻ OnePay, giao bánh
 - Đơn sỉ web: duyệt khách sỉ và giao đơn

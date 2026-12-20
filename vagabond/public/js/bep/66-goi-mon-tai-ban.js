@@ -185,7 +185,7 @@ function gmbVeDai() {
     if (e.target.closest('[data-gmbchon]')) { gmbMoChonChuong(); return; }
     if (e.target.closest('[data-gmbmo]')) {
       /* Chỉ có đơn giao chờ: mở thẳng màn Đơn giao của quầy. */
-      if ((GMB_WEB || GMB_WH) && !GMB_DS.length && !GMB_TG.length) return go(function () { scrDonGiaoQuay(GMB_DIEM); });
+      if ((GMB_WEB || GMB_WH) && !GMB_DS.length && !GMB_TG.length) return go(function () { return scrDonGiaoQuay(GMB_DIEM); });
       gmbMoDs();
     }
   };
@@ -289,7 +289,7 @@ function gmbMoDs() {
   document.body.appendChild(ov);
   ov.onclick = async function (e) {
     if (e.target === ov || e.target.closest('[data-gmbdong]')) return ov.remove();
-    if (e.target.closest('[data-gmbweb]')) { ov.remove(); return go(function () { scrDonGiaoQuay(GMB_DIEM); }); }
+    if (e.target.closest('[data-gmbweb]')) { ov.remove(); return go(function () { return scrDonGiaoQuay(GMB_DIEM); }); }
     var n = e.target.closest('[data-gmbnhan]');
     if (n) return gmbNhan(n.getAttribute('data-gmbnhan'), ov);
     var t = e.target.closest('[data-gmbtuchoi]');
@@ -297,7 +297,7 @@ function gmbMoDs() {
     var x = e.target.closest('[data-gmbxong]');
     if (x) return gmbXongTroGiup(x.getAttribute('data-gmbxong'), ve);
     var b = e.target.closest('[data-gmbbill]');
-    if (b) { ov.remove(); return go(function () { scrPosBill(b.getAttribute('data-gmbbill')); }); }
+    if (b) { ov.remove(); return go(function () { return scrPosBill(b.getAttribute('data-gmbbill')); }); }
     /* v837: chọn tiếng chuông mở bảng riêng (gmbMoChonChuong), bảng đơn gọn lại. */
     if (e.target.closest('[data-gmbchon]')) return gmbMoChonChuong();
   };
@@ -337,7 +337,7 @@ async function gmbNhan(ma, ov) {
   if (w !== 'khong' && w !== 'chan') await posInPhieuMon(kq.phieu, w, true);
   else if (w === 'chan') toast('Chưa in được phiếu pha chế: trình duyệt chặn cửa sổ in. Mở phiếu tạm tính bàn ' + kq.ban + ' và bấm in phiếu món.', 6000);
   toast((kq.them_vao ? 'Đã thêm món vào phiếu tạm tính bàn ' : 'Đã lập phiếu tạm tính bàn ') + kq.ban + ' (' + (kq.bill || '') + ').', 4000);
-  go(function () { scrPosBill(kq.hoa_don); });
+  go(function () { return scrPosBill(kq.hoa_don); });
 }
 
 function gmbTuChoi(ma, ov, veLai) {
@@ -680,7 +680,7 @@ function gmbVeInQr(ds) {
   }
   var coTo = !gqSua && gqTo && gqTo.diem === gqDiem && gqTo.to.length && GMB_KHUON_SVG && gmbKtHopLe(kt.w, kt.h);
   var soTrang = coTo && xep.n ? Math.ceil(gqTo.to.length / xep.n) : 0;
-  var b = frame('In QR tại bàn', html, { footer: gqSua ? '' : (coTo
+  var b = frame('In QR tại bàn', (typeof vgbCapMan === 'function' ? vgbCapMan('GMBQR') : '') + html, { footer: gqSua ? '' : (coTo
     ? '<button class="btn" id="gqIn">In ' + gqTo.to.length + ' miếng trên ' + soTrang + ' trang A4</button>'
     : '<button class="btn" id="gqTao">Tạo ' + chon.length + ' mã QR</button>') });
   b.addEventListener('click', function (e) {

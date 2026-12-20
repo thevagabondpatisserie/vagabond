@@ -127,7 +127,12 @@ function roiPhieuDo(dich) {
      trong luong soan -> roi di la mat ban nhap, phai hoi mot cau. */
   return !!(S.draft && (S.draft.items || []).length) && manSoan(S.stack[S.stack.length - 1]) && !manSoan(dich);
 }
+/* v914: thanh chuyển giữa hai màn cùng việc (vgbCapDoi, 02-trang-chu.js) đặt cờ
+   này để lượt mở kế tiếp THAY nấc đang đứng thay vì chồng thêm: bấm qua lại
+   hai thẻ rồi bấm lùi là về phân hệ, không phải lùi qua từng lần bấm. */
+var VGB_THAY_NAC = false;
 function go(fn, replace) {
+  if (VGB_THAY_NAC) { replace = true; VGB_THAY_NAC = false; }
   /* Khoa man sap mo do vgbGo dat, doc mot lan roi xoa. Man nao khong di qua
      vgbGo, vi du man chi tiet mo tu mot danh sach, thi khong co khoa va se
      thua dia chi cua nac cha. */
@@ -243,7 +248,60 @@ function reset(fn) {
    Ngay 23/08/2026 dinh dung loi do: __boot goi reset(scrHome) roi mo ngay
    man theo dia chi, nhung scrHome ve THAT muon hon va de len man vua mo,
    nen F5 tai /don-da-huy van ra trang chu. */
-function render() { var f = S.stack[S.stack.length - 1]; VGB_SO_VE++; if (f) return f(); }
+function render() {
+  var f = S.stack[S.stack.length - 1]; VGB_SO_VE++;
+  if (!f) return;
+  var lan = VGB_SO_VE, p;
+  try { p = f(); } catch (e) { vgbManHong(e, lan); return; }
+  /* v913: van tra NGUYEN promise cho nguoi goi (__boot con await), chi gan them
+     mot lop bat loi de man khong dung mai o dong ho cat. */
+  if (p && typeof p.then === 'function') p.then(null, function (e) { vgbManHong(e, lan); });
+  return p;
+}
+
+/* v913 MAN KHONG DUOC DUNG MAI O DONG HO CAT (Test cham cong 20/12/2026: Phieu
+   yeu cau san xuat hien dong ho cat, khong xem duoc don).
+
+   Man async ve khung cho roi `await` may chu. Loi chuyen thanh Error co cau
+   (het gio, mat mang, thieu quyen) nhung truoc day khong ai bat: render()
+   tra promise ra ngoai, go() bo di, va man dung o dong ho cat mai mai, nguoi
+   dung khong biet vi sao. Nay render() bat loi cua MOI man:
+   - man da sang man khac (bam lui, mo man moi) thi bo qua;
+   - than man con la khung cho thi thay bang the loi co cau va nut Thu lai;
+   - man da ve noi dung that thi chi ghi console, khong che noi dung. */
+function vgbDangCho(html) {
+  /* THUAN: than man chi con khung cho (dong ho cat, co the kem mot dong "Dang ..."). */
+  var s = String(html == null ? '' : html);
+  if (s.indexOf('⏳') < 0) return false;
+  if (/<(button|input|select|textarea|a)\b/i.test(s)) return false;
+  var chu = s.replace(/<[^>]*>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/⏳/g, ' ').replace(/\s+/g, ' ').trim();
+  return chu === '' || (chu.length <= 80 && /^(Đang|Dang)\b/.test(chu));
+}
+function vgbCauManHong(e) {
+  /* THUAN: cau bao cho nguoi dung. Thieu quyen thi noi ro can lam gi. */
+  var goc = errMsg(e);
+  var ex = String((e && e.exc_type) || '');
+  if ((e && e.status === 403) || ex.indexOf('PermissionError') >= 0) {
+    return 'Tài khoản của bạn chưa có quyền xem mục này. Báo quản lý bộ phận để cấp quyền.' + (goc ? '\nMáy chủ báo: ' + goc : '');
+  }
+  return goc || 'Chưa mở được màn này.';
+}
+function vgbTheManHong(cau) {
+  /* THUAN: the loi thay cho khung cho. */
+  return '<div class="emp" data-vgbmanhong="1"><div class="e1">⚠️</div>' +
+    '<div class="e2">Chưa mở được màn này</div>' +
+    '<div style="font-size:14px;line-height:1.5;color:var(--ui-text-2,#475467);white-space:pre-line;margin:6px 0 0">' + h(cau) + '</div>' +
+    '<button type="button" class="btn" data-vgbthulai="1" style="min-height:44px;margin:14px auto 0;padding:0 24px">Thử lại</button></div>';
+}
+function vgbManHong(e, lan) {
+  try { console.error('[vgb] man loi', e); } catch (x) { }
+  if (lan !== VGB_SO_VE) return;
+  var ob = document.getElementById('vgbBody');
+  if (!ob || !vgbDangCho(ob.innerHTML)) return;
+  ob.innerHTML = vgbTheManHong(vgbCauManHong(e));
+  var nut = ob.querySelector('[data-vgbthulai]');
+  if (nut) nut.onclick = function () { render(); };
+}
 
 /* PR B (vòng 2 kiểm giao diện, 22/11/2026): MÀN CŨ KHÔNG ĐƯỢC VẼ ĐÈ MÀN MỚI.
 

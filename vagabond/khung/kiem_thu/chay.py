@@ -35,6 +35,10 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bao_cao_don_nhap,
 	thu_bo_doctype, thu_bom_note_va_nut_huong_dan, thu_bom_excel_lich_su_593, thu_bo_sao_ke_469, thu_phan_con_595,
 	thu_bo_dem_nen_912,
+	thu_bo_dem_giu_913,
+	thu_man_treo_913,
+	thu_goi_gdvh_914,
+	thu_cham_vip_zalo_914,
 	thu_ca_moi_diem, thu_cai_dat_web_va_in_store, thu_card_khong_la_flex, thu_chan_man, thu_chi_loi_qz, thu_chot_ca_tien_mat_296,
 	thu_chon_pt_moi_man,
 	thu_chon_ncc,
@@ -129,6 +133,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tem_lenh_560,
 	thu_goi_y_tk_561,
 	thu_gom_nhom_565,
+	thu_gop_o_ban_hang_914,
 	thu_trang_chu_nhanh_pr_b,
 	thu_don_treo_mot_nguon,
 	thu_thong_ke_ui_nghe_si,
@@ -267,6 +272,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v772 WhatsApp dự phòng cho tin xác nhận đơn web và tin chăm sóc (anh Việt chọn 10/12/2026).
 	thu_wa_du_phong_772,
 	thu_tang_qua_v714,
+	# v914 đợt Món mới: Sales nhắn món mới cho khách VIP qua Zalo cá nhân của tiệm (anh Việt chọn A, 19/12/2026).
+	thu_cham_vip_zalo_914,
 	thu_tim_cai_dat_721,
 	thu_diem_ban_631,
 	thu_onepay_633,
@@ -507,6 +514,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_moi_nhan_vien_741,
 	# v891 nhân viên đăng nhập bằng số điện thoại + mã Zalo; lời mời luôn kèm link khi hồ sơ chưa duyệt (anh Việt 17/12/2026).
 	thu_dang_nhap_nv_891,
+	# v917 mời nhân viên chỉ bằng số điện thoại, người được mời tự điền Công việc ở tiệm (anh Việt 19/12/2026).
+	thu_moi_nv_so_917,
 	# v745 tên mô hình AI một nguồn; Sonnet 4.5 đã ngừng (anh Việt 08/12/2026, Hồ sơ ứng viên).
 	thu_mo_hinh_ai_745,
 	# v746 ô chọn mô hình AI, tự thay khi mô hình bị ngừng (anh Việt 08/12/2026).
@@ -603,6 +612,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_ke_hoach_mua_859,
 	# v880 Chụp trang sổ công thức thành phiếu đề xuất (anh Việt chọn 16/12/2026).
 	thu_doc_so_cong_thuc_880,
+	# v916 Luật lõi: gợi ý công thức chỉ nguyên liệu, bán thành phẩm; chữ tắt Bếp; máy nhớ lựa chọn (anh Việt 19/12/2026).
+	thu_goi_y_nguyen_lieu_916,
 	# v881 Kế hoạch mua hàng: cộng hao sơ chế, nguyên liệu chỉ trừ tồn Kho tổng (giám đốc chốt 16/12/2026).
 	thu_ke_hoach_mua_881,
 	# v838 sổ Thiết bị và bảo trì: tủ đông, tủ mát, máy lạnh của Kho (anh Việt chọn hướng B 16/12/2026, #804).
@@ -630,12 +641,18 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_atelier_890,
 	thu_atelier_tim_web_899,
 	thu_atelier_900,
+	thu_atelier_ai_917,
 	# v898 Máy gợi ý cấp cho thành phần phiếu đề xuất công thức (anh Việt 18/12/2026).
 	thu_goi_y_cap_898,
 	# v900 mời nhân viên là máy tự xếp gói theo bộ phận; Quản lý người dùng hiện nhân viên chưa có gói (anh Việt 18/12/2026).
 	thu_goi_theo_bo_phan_900,
 	# v912 app chậm 15-20 giây: tab In store tính lại bằng việc nền, Pancake lỗi nhớ 10 phút (nhân viên 18/12/2026).
 	thu_bo_dem_nen_912,
+	thu_bo_dem_giu_913,
+	# v913 màn đứng mãi ở đồng hồ cát khi máy chủ báo lỗi (Test chấm công 20/12/2026).
+	thu_man_treo_913,
+	# v914 gói Giám đốc vận hành: vận hành không tài chính, không duyệt chi (anh Việt 19/12/2026).
+	thu_goi_gdvh_914,
 )
 
 

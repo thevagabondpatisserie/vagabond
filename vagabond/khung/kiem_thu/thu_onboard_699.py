@@ -119,7 +119,9 @@ def _chuan_phieu():
 	la("Cài đặt đã điền thì dùng", (gt["ty_le_thu_viec"], gt["thang_thu_viec"]), (90.0, 1))
 	dung("thiếu lương thì không đề xuất", "Lương chính thức" in ob.chuan_phieu(_du(luong_chinh_thuc=None), {}, True)[0])
 	dung("thiếu trưởng bộ phận", "Trưởng bộ phận" in ob.chuan_phieu(_du(truong_bo_phan=" "), {}, True)[0])
-	dung("thiếu email", "Email" in ob.chuan_phieu(_du(email=""), {}, True)[0])
+	# v917 (anh Việt 19/12/2026): email người mới không bắt buộc, mời bằng số điện thoại.
+	la("thiếu email vẫn đề xuất được", ob.chuan_phieu(_du(email=""), {}, True)[0], "")
+	dung("thiếu số điện thoại bị chặn", "Số điện thoại" in ob.chuan_phieu(_du(sdt=""), {}, True)[0])
 	la("lưu nháp cho thiếu", ob.chuan_phieu(_du(luong_chinh_thuc=None, email=""), {}, False)[0], "")
 	dung("email sai bị chặn", ob.chuan_phieu(_du(email="gia huy@"), {}, False)[0])
 	dung("lương âm bị chặn", ob.chuan_phieu(_du(luong_chinh_thuc=-1), {}, False)[0])

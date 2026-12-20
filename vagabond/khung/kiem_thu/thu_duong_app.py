@@ -60,6 +60,8 @@ def _():
 	b = bang_duong()
 	for slug, khoa in sorted(SLUG_DA_CHAY.items()):
 		la("/%s vẫn trỏ vào %s" % (slug, khoa), b.get(slug), khoa)
+	# v914: màn Đơn đặt trước đổi tên Đơn bánh thiết kế riêng, địa chỉ cũ giữ nguyên.
+	la("/don-dat-truoc vẫn trỏ vào DDT", b.get("don-dat-truoc"), "DDT")
 
 
 @ca("đường app: không hai màn nào dùng chung một slug")
@@ -600,7 +602,7 @@ def _():
 		"12-van-don.js"), encoding="utf-8").read()
 
 	dung("render trả về promise của hàm màn hình, không nuốt đi",
-		"if (f) return f();" in khung)
+		"if (f) return f();" in khung or ("try { p = f(); }" in khung and "\n  return p;\n}" in khung))
 	dung("reset trả lại kết quả của render", "return render();" in khung)
 	# CA HAI nhanh vao man chinh deu phai cho, bo mot nhanh la nguoi dang
 	# nhap kieu do van bi vang ve trang chu.

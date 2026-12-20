@@ -229,7 +229,7 @@ Từ khoá: phân quyền, cấp quyền, gói chức vụ, vai trò, role, role
 |---|---|---|
 | Người giữ quyền quản lý người dùng | Người dùng (/nguoi-dung), Phân quyền (/phan-quyen) | [[Đổi gói chức vụ]] |
 
-Gói chức vụ là cụm quyền chọn sẵn theo công việc: Bán hàng (Sales), Quản lý bán hàng, Bếp và Sản xuất, Kho và Nhận hàng, Quản lý kho, Shipper, Thu mua, Kế toán, Kế toán trưởng, Giám đốc, Chủ công ty.
+Gói chức vụ là cụm quyền chọn sẵn theo công việc (Quầy, Sales, Bếp, Kho, Thu mua, Kế toán, Giám đốc...). Giám đốc vận hành: điều hành mọi mảng, không xem tài chính, không duyệt chi.
 
 **Các bước**
 1. Mở [[Quản lý người dùng]], bấm tên nhân viên.
@@ -272,6 +272,7 @@ Mời xong, máy tự xếp gói theo bộ phận, người mới mở app là t
 - Nhân viên chưa có gói nay hiện ở Quản lý người dùng.
 - Huỷ lời mời thì gói máy xếp được gỡ theo.
 - Người mời trước bản này mà chưa có gói thì xếp tay một lần.
+- Mời bằng số điện thoại (v917): gói xếp khi người duyệt bấm Duyệt hồ sơ, theo bộ phận người mới tự chọn.
 
 ## Tắt tài khoản nhân viên nghỉ việc
 Từ khoá: tắt tài khoản, khoá tài khoản, vô hiệu hoá, disable user, nhân viên nghỉ, nghỉ việc, bật lại tài khoản, mở khoá tài khoản
@@ -479,14 +480,14 @@ Nối Zalo của mình với bot nhắc việc MỘT lần, không phải chép 
 
 Không bấm được link: mở [[Cài đặt]] > [[Nhận tin việc qua Zalo]], gõ mã 4 số trên màn vào chat với bot, bấm Gửi.
 
-Đã nối thì bấm từng loại tin để tắt, bật. Không nhận nữa thì bấm [[Ngừng nhận]]. Nên bật cả [[Bật thông báo trên máy này]].
+Đã nối thì bấm từng loại tin để tắt, bật. Không nhận nữa: [[Ngừng nhận]]. Nên bật [[Bật thông báo trên máy này]].
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Tài khoản chưa gắn bộ phận | Nhờ quản lý mở tài khoản, chọn ô Phòng ban |
+| Tài khoản chưa gắn bộ phận | Nhờ Kế toán thêm bạn ở Cài đặt nhân sự > Bộ phận |
 | Link này đã dùng hoặc đã quá 30 phút | Nhắn bot một chữ bất kỳ để nhận link mới |
-| Nhắn bot mà không có link | Zalo đã nối, hoặc vừa nhận link: chờ 2 phút rồi nhắn lại |
+| Nhắn bot mà không có link | Zalo đã nối hoặc vừa nhận link: chờ 2 phút |
 | Màn hiện tên Zalo lạ | Bấm [[Không nối]] |
 | Bot không trả lời "Đã nối" khi gửi mã | Mã quá 30 phút hoặc gõ sai: bấm [[Lấy mã mới]] |
 

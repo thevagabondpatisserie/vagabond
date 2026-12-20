@@ -189,10 +189,10 @@ async function scrCongThuc() {
       var g = e.target.closest('[data-hdm]');
       if (g) {
         var mm = g.dataset.hdm, mt = g.dataset.hdt || mm;
-        return go(function () { scrHuongDanSoan(mm, mt); });
+        return go(function () { return scrHuongDanSoan(mm, mt); });
       }
       var r = e.target.closest('[data-n]');
-      if (r) { var nm = r.dataset.n; return go(function () { scrCongThucXem(nm); }); }
+      if (r) { var nm = r.dataset.n; return go(function () { return scrCongThucXem(nm); }); }
     };
     var nx = document.getElementById('ctExcel');
     if (nx) nx.onclick = function () { ctXuatExcel(); };
@@ -324,10 +324,10 @@ async function scrCongThucXem(name) {
   var b = frame('Công thức', html, nut ? { footer: nut } : {});
   b.onclick = function (e) {
     var v = e.target.closest('[data-v]');
-    if (v) return go(function () { scrCongThucXem(v.dataset.v); });
+    if (v) return go(function () { return scrCongThucXem(v.dataset.v); });
   };
   var nhd = document.getElementById('ctHd');
-  if (nhd) nhd.onclick = function () { go(function () { scrHuongDanSoan(d.ma, d.ten); }); };
+  if (nhd) nhd.onclick = function () { go(function () { return scrHuongDanSoan(d.ma, d.ten); }); };
   var nxm = document.getElementById('ctExcelMot');
   if (nxm) nxm.onclick = function () { ctXuatExcel(d.bom); };
   var sua = document.getElementById('ctSua');
@@ -364,7 +364,7 @@ async function scrCongThucXem(name) {
     toast(r.ghi_chu, 5500);
     var d2;
     try { busy(1); d2 = await api('vagabond.cong_thuc.chi_tiet', { name: r.bom_nhap }); }
-    catch (e2) { busy(0); return go(function () { scrCongThucXem(r.bom_nhap); }, true); }
+    catch (e2) { busy(0); return go(function () { return scrCongThucXem(r.bom_nhap); }, true); }
     busy(0);
     ctNapSua(d2);
   };
@@ -457,8 +457,14 @@ function scrCongThucSua() {
       if (t.dataset && t.dataset.m != null) { var i = +t.dataset.m; st.dong[i].sl = Math.max(0, r3(st.dong[i].sl - 1)); return draw(); }
       if (t.dataset && t.dataset.p != null) { var j = +t.dataset.p; st.dong[j].sl = r3(st.dong[j].sl + 1); return draw(); }
     };
-    document.getElementById('ctThem').onclick = function () {
-      mfgPickItem('Thêm nguyên liệu', leavesUnder(['Mua vào', 'Sản xuất']), async function (code) {
+    document.getElementById('ctThem').onclick = async function () {
+      /* Luật lõi QT-32 (Codex #877): bao bì chỉ vào công thức bánh thành phẩm. Món đầu ra
+         nằm trong nhóm nguyên liệu, bán thành phẩm (nhân, kem, cốt) thì không mở Bao bì. */
+      var nhomRa = null;
+      try { nhomRa = ((await api('frappe.client.get_value', { doctype: 'Item', filters: { name: st.ma }, fieldname: 'item_group' })) || {}).item_group; } catch (e) { }
+      if (!nhomRa) return toast('Chưa đọc được nhóm của món này, thử lại.');
+      var baoBi = dxNhomChon(false).indexOf(nhomRa) < 0;
+      mfgPickItem('Thêm nguyên liệu', dxNhomChon(baoBi), async function (code) {
         if (st.dong.some(function (x) { return x.ma === code; })) return toast('Nguyên liệu này đã có trong công thức');
         busy(1);
         try {
