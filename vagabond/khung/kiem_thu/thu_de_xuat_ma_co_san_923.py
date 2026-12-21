@@ -1,0 +1,117 @@
+# -*- coding: utf-8 -*-
+"""v923 Phiếu Đề xuất công thức (Linh báo 21/12/2026, anh Việt chọn sửa cả ba điểm).
+
+1. Kế toán tạo mã BTP trước (BTPB00290-293, chưa có công thức). Bếp bấm mã gần giống
+   thì công thức con bị xoá, Bếp đành tạo mã trùng. Nay dòng mã có sẵn mang cờ
+   ct_cho_ma giữ công thức con, được kiểm, tính giá vốn và tạo trước như thành phần mới.
+2. Kế toán chọn tay mã cấp 1, cấp 2 từng size (ma_cap): một mã một chỗ, không trùng
+   mã thành phẩm hay mã thành phần.
+3. Bếp chỉ ghi gram một size; máy tính các size tròn còn lại theo diện tích khuôn mỗi
+   lần lưu (gram_may), người gõ vào ô nào thì ô đó thôi là của máy.
+Dữ liệu là mã, số bịa cùng dạng.
+"""
+
+from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
+
+gia_lap()
+
+from vagabond import de_xuat_cong_thuc as x  # noqa: E402
+
+
+def _dl_ct():
+	return {"sizes": ["16"], "dong": [
+		{"id": "a", "ma": "BTPB90293", "ten": "BTP Banana cremeux", "dvt": "Gram", "dich": x.CAP2, "gram": {"16": 200},
+			"ct_cho_ma": 1, "con": {"me": 1000, "dong": [{"ma": "NVL-CHUOI", "ten": "Chuối", "sl": 600, "dvt": "Gram"}]}},
+		{"id": "b", "ma": "BTPB90200", "ten": "BTP Banana jam", "dvt": "Gram", "dich": x.CAP2, "gram": {"16": 50}},
+	]}
+
+
+@ca("v923: mã có sẵn chưa có công thức (ct_cho_ma) giữ công thức con, được kiểm như thành phần mới")
+def _kiem_ct_cho_ma():
+	d = _dl_ct()
+	la("đủ thông tin thì không lỗi", x.kiem_phieu(x.LOAI_MOI, "Bánh chuối", d), [])
+	dung("can_cong_thuc: dòng có cờ", x.can_cong_thuc(d["dong"][0]))
+	dung("can_cong_thuc: mã có sẵn thường thì không", not x.can_cong_thuc(d["dong"][1]))
+	d["dong"][0]["con"]["dong"] = []
+	la("thiếu công thức con thì báo, nói đúng là mã có sẵn",
+		x.kiem_phieu(x.LOAI_MOI, "Bánh chuối", d, buoc=x.BUOC_GUI),
+		["BTP Banana cremeux là mã có sẵn chưa có công thức: ghi công thức con (nguyên liệu làm ra nó)."])
+	d = _dl_ct()
+	d["dong"].append(dict(d["dong"][0], id="c"))
+	dung("hai dòng ghi công thức cho một mã thì chặn",
+		"Mã BTPB90293 có hai dòng ghi công thức con: giữ một dòng." in x.kiem_phieu(x.LOAI_MOI, "Bánh chuối", d))
+
+
+@ca("v923: kế hoạch tạo và giá vốn tính dòng ct_cho_ma từ công thức con, không đòi giá của mã")
+def _ke_hoach_gia():
+	d = _dl_ct()
+	kh = x.ke_hoach(d)
+	la("dòng ct_cho_ma vào danh sách tạo công thức trước", kh["moi"], ["a"])
+	gv = x.gia_von(d, {"NVL-CHUOI": 10, "BTPB90200": 20})
+	# 200 g cremeux x (600 x 10 / 1000) + 50 g jam x 20 = 1200 + 1000
+	la("giá vốn size 16 tính cremeux theo công thức con", gv["size"]["16"], 2200)
+	la("không kêu thiếu giá mã chưa có công thức", gv["thieu"], [])
+	d["dong"][0]["con"]["dong"].append({"dong_id": "a", "sl": 1})
+	dung("tự dùng chính nó vẫn bị chặn", any("không được dùng lại chính nó" in s for s in x.kiem_phieu(x.LOAI_MOI, "B", d)))
+
+
+@ca("v923: chuẩn bị lưu cộng mẻ ra cho dòng ct_cho_ma như thành phần mới")
+def _me_ct_cho_ma():
+	d = _dl_ct()
+	d["dong"][0]["con"]["me"] = 0
+	x.chuan_bi_luu(d)
+	la("mẻ máy cộng 600", (d["dong"][0]["con"]["me"], d["dong"][0]["con"].get("me_tu")), (600, 1))
+
+
+@ca("v923: mã cấp chọn tay: một mã một chỗ, không trùng mã thành phẩm, mã thành phần; đọc bỏ size lạ")
+def _ma_cap_chon():
+	la("đọc bỏ size không còn, khoá lạ, mã rỗng",
+		x.doc_ma_cap('{"16": {"cap2": " M1 ", "cap3": "X"}, "99": {"cap1": "M2"}, "20": {"cap1": ""}}', ["16", "20"]),
+		{"16": {"cap2": "M1"}})
+	la("JSON hỏng thì rỗng", x.doc_ma_cap("{hỏng", ["16"]), {})
+	la("hợp lệ thì không lỗi", x.kiem_ma_cap_chon({"16": {"cap2": "M1"}, "20": {"cap2": "M2"}}, {"16": "TP16"}, []), [])
+	la("một mã hai size thì chặn",
+		x.kiem_ma_cap_chon({"16": {"cap2": "M1"}, "20": {"cap2": "M1"}}, {}, []),
+		["Size 20 cấp 2: mã M1 đã chọn cho Size 16 cấp 2. Mỗi size, mỗi cấp một mã riêng."])
+	la("trùng mã thành phẩm thì chặn", len(x.kiem_ma_cap_chon({"16": {"cap1": "TP16"}}, {"16": "TP16"}, [])), 1)
+	la("trùng mã thành phần thì chặn", len(x.kiem_ma_cap_chon({"16": {"cap1": "NL1"}}, {}, [{"ma": "NL1"}])), 1)
+
+
+@ca("v923: Bếp ghi một size, máy tính size tròn còn lại; tính lại khi gốc đổi; ô người gõ giữ; Slice không tính")
+def _dien_size():
+	d = {"sizes": ["16", "12", "20", "Slice"], "dong": [
+		{"id": "a", "dich": "", "gram": {"16": 100}},
+		{"id": "b", "dich": x.THANH_PHAM, "gram": {"16": 3}},
+		{"id": "c", "dich": "", "gram": {}},
+	]}
+	x.dien_size_may(d)
+	la("size 12, 20 theo diện tích khuôn từ 16", (d["dong"][0]["gram"], d["dong"][0]["gram_may"]),
+		({"16": 100, "12": 56, "20": 156}, ["12", "20"]))
+	la("dòng thành phẩm giữ nguyên số", d["dong"][1]["gram"], {"16": 3, "12": 3, "20": 3})
+	dung("dòng trống thì không đánh dấu", "gram_may" not in d["dong"][2])
+	d["dong"][0]["gram"]["16"] = 200
+	x.dien_size_may(d)
+	la("gốc đổi thì ô máy tính lại", d["dong"][0]["gram"]["20"], 312)
+	d["dong"][0]["gram"]["20"] = 300
+	d["dong"][0]["gram_may"] = ["12"]
+	x.dien_size_may(d)
+	la("ô người gõ (bỏ khỏi gram_may) giữ nguyên", (d["dong"][0]["gram"]["20"], d["dong"][0]["gram_may"]), (300, ["12"]))
+	d["dong"][0]["dich"] = x.THANH_PHAM
+	x.dien_size_may(d)
+	la("Vào đâu đổi sang thành phẩm thì ô máy theo số gốc", d["dong"][0]["gram"]["12"], 200)
+	d["dong"][0]["gram"]["16"] = None
+	x.dien_size_may(d)
+	la("mất gốc 16 thì gốc là ô người gõ kế tiếp (20)", d["dong"][0]["gram"].get("12"), 300)
+	d2 = {"sizes": ["16", "20"], "dong": [{"id": "a", "dich": "", "gram": {"20": 156}, "gram_may": ["20"]}]}
+	x.dien_size_may(d2)
+	la("không còn gốc người ghi thì xoá ô máy", (d2["dong"][0]["gram"], "gram_may" in d2["dong"][0]), ({}, False))
+
+
+@ca("v923: lưu phiếu (chuan_bi_luu) có bước tự điền size; phiếu cũ đủ size không đổi")
+def _luu_dien_size():
+	d = {"sizes": ["16", "20"], "dong": [{"id": "a", "ma": "NL", "gram": {"16": 100}}]}
+	x.chuan_bi_luu(d)
+	la("lưu xong có size 20", d["dong"][0]["gram"].get("20"), 156)
+	d = {"sizes": ["16", "20"], "dong": [{"id": "a", "ma": "NL", "gram": {"16": 100, "20": 150}}]}
+	x.chuan_bi_luu(d)
+	la("phiếu cũ Bếp ghi đủ: giữ số, không đánh dấu", (d["dong"][0]["gram"], "gram_may" in d["dong"][0]), ({"16": 100, "20": 150}, False))

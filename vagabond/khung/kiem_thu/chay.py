@@ -644,6 +644,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_atelier_ai_917,
 	# v898 Máy gợi ý cấp cho thành phần phiếu đề xuất công thức (anh Việt 18/12/2026).
 	thu_goi_y_cap_898,
+	# v923 phiếu đề xuất công thức: ghi công thức cho mã BTP có sẵn, chọn mã cấp, Bếp ghi một size (Linh báo 21/12/2026).
+	thu_de_xuat_ma_co_san_923,
 	# v900 mời nhân viên là máy tự xếp gói theo bộ phận; Quản lý người dùng hiện nhân viên chưa có gói (anh Việt 18/12/2026).
 	thu_goi_theo_bo_phan_900,
 	# v912 app chậm 15-20 giây: tab In store tính lại bằng việc nền, Pancake lỗi nhớ 10 phút (nhân viên 18/12/2026).

@@ -30,6 +30,18 @@ var DX_TT = [['', 'Tất cả'], ['Nháp', 'Nháp'], ['Chờ Kế toán', 'Chờ
   ['Đã tạo nháp', 'Đã tạo nháp'], ['Đã ghi sổ', 'Đã ghi sổ'], ['Đã huỷ', 'Đã huỷ']];
 var DX_MAU_TT = { 'Nháp': 'n', 'Chờ Kế toán': 'w', 'Trả lại bếp': 'r', 'Đã tạo nháp': 'w', 'Đã ghi sổ': 'g', 'Đã huỷ': 'n' };
 var DX_NUT = 'min-height:44px;font-size:14px';
+/* 21/12: nhóm mã cấp 1, cấp 2 Kế toán chọn tay (cùng de_xuat_cong_thuc.NHOM_THANH_PHAN, NHOM_CAP_CU). */
+var DX_NHOM_CAP = ['Bán thành phẩm Bánh', 'Nhân bán thành phẩm'];
+/* Size tròn đo bằng cm (cùng luật so_size của máy chủ): máy tính được theo diện tích khuôn. */
+function dxSizeTron(s) { return /^\s*(size\s*)?\d{1,2}([.,]\d)?\s*(cm)?\s*$/i.test(String(s || '')) && parseFloat(String(s).replace(/[^\d.,]/g, '').replace(',', '.')) > 0; }
+/* 21/12 (anh Việt chọn): Bếp chỉ ghi gram một size. Màn Bếp hiện các size tròn Bếp đã tự ghi
+   (không phải ô máy tính), các size không tròn (Slice), và size tròn đầu tiên nếu Bếp chưa ghi size tròn nào. */
+function dxSizeBep(x, sizes) {
+  var may = x.gram_may || [], g = x.gram || {};
+  var tu = sizes.filter(function (s) { return dxSizeTron(s) && may.indexOf(s) < 0 && dxSo(g[s]) > 0; });
+  if (!tu.length) tu = sizes.filter(dxSizeTron).slice(0, 1);
+  return sizes.filter(function (s) { return tu.indexOf(s) >= 0 || !dxSizeTron(s); });
+}
 
 function dxSo(v) { var n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(n) ? n : 0; }
 function dxId() { return 'd' + Date.now().toString(36) + Math.floor(Math.random() * 1000); }
@@ -259,9 +271,13 @@ async function dxDieuChinh(bom) {
 }
 
 function dxNap(r) {
-  var mtp = {};
+  var mtp = {}, mc = {};
   Object.keys(r.gia || {}).forEach(function (s) { if (r.gia[s].ma_tp) mtp[s] = { ma: r.gia[s].ma_tp, ten: r.gia[s].ten_tp }; });
-  DX.f = Object.assign({}, r, { ma_tp: mtp });
+  /* 21/12: mã cấp Kế toán đã chọn tay (máy chủ trả trong ma_cap từng size). */
+  Object.keys(r.ma_cap || {}).forEach(function (s) {
+    Object.keys(r.ma_cap[s] || {}).forEach(function (c) { var v = r.ma_cap[s][c] || {}; if (v.chon) { mc[s] = mc[s] || {}; mc[s][c] = { ma: v.chon, ten: v.ten_chon || v.chon }; } });
+  });
+  DX.f = Object.assign({}, r, { ma_tp: mtp, ma_cap_chon: mc });
 }
 
 function dxSuaDuoc() { var f = DX.f; return !!(f && f.quyen && f.quyen.sua); }
@@ -286,9 +302,11 @@ function scrDxSua(name) {
 
   function oGram(x, s) {
     var v = (x.gram || {})[s];
+    var may = !dc && (x.gram_may || []).indexOf(s) >= 0;
     return '<label style="display:block;flex:1;min-width:84px"><div class="lb" style="font-size:13px">' + (dc ? 'Số lượng' : 'Size ' + h(s)) +
       ' (' + h(x.dvt || 'Gram') + ')</div><input class="nt" type="number" inputmode="decimal" data-dxg="' + h(x.id) + '|' + h(s) + '" value="' +
-      (v == null ? '' : h(String(v))) + '"' + (sua ? '' : ' disabled') + ' style="height:44px;font-size:15px;width:100%"></label>';
+      (v == null ? '' : h(String(v))) + '"' + (sua ? '' : ' disabled') + ' style="height:44px;font-size:15px;width:100%">' +
+      (may ? '<div data-dxmay="1" style="font-size:13px;color:#5f6b6d;margin-top:2px">máy tính theo khuôn</div>' : '') + '</label>';
   }
 
   /* v898: dòng chú thích máy gợi ý cấp. Chưa chắc: nền vàng, bấm một chip (kể cả chip
@@ -313,7 +331,8 @@ function scrDxSua(name) {
   function theDong(x, i) {
     var gy = DX.goiY[x.id] || [];
     var dau = x.ma
-      ? '<div class="l1">' + h(x.ten || x.ma) + '</div><div class="l2">' + h(x.ma) + ' · mã có sẵn</div>'
+      ? '<div class="l1">' + h(x.ten || x.ma) + '</div><div class="l2">' + h(x.ma) + ' · mã có sẵn' +
+        (x.ct_cho_ma && !dc ? ', chưa có công thức: ghi công thức bên dưới' : '') + '</div>'
       : '<input class="nt" data-dxten="' + h(x.id) + '" placeholder="Tên thành phần mới" value="' + h(x.ten || '') + '"' + (sua ? '' : ' disabled') +
         ' style="height:44px;font-size:15px;width:100%"><div class="l2" style="margin-top:4px">Thành phần mới · Kế toán sẽ tạo mã</div>';
     var goiY = (!x.ma && sua && gy.length && !x.bo_goi_y)
@@ -330,10 +349,15 @@ function scrDxSua(name) {
       return '<div class="chip' + (x.dich === c[0] ? ' on' : '') + '" data-dxdich="' + h(x.id) + '|' + c[0] + '" style="' + DX_NUT + '">' +
         '<div>' + h(c[1]) + '<div style="font-size:13px;font-weight:400;opacity:.8">' + h(c[2]) + '</div></div></div>';
     }).join('') + '</div>' + dxCapMay(x) + '</div>';
-    var sizes = dc ? [''] : dl.sizes;
+    /* 21/12: Bếp chỉ ghi một size, máy tính các size tròn còn lại lúc lưu; Kế toán thấy đủ size để chỉnh. */
+    var sizes = dc ? [''] : (xepCap ? dl.sizes : dxSizeBep(x, dl.sizes));
+    var conLai = dc || xepCap ? [] : dl.sizes.filter(function (s) { return sizes.indexOf(s) < 0; });
     var gram = '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' + sizes.map(function (s) { return oGram(x, s); }).join('') + '</div>' +
-      (!dc && sua && dl.sizes.length > 1 ? '<button class="btn gh" data-dxgy="' + h(x.id) + '" style="' + DX_NUT + ';margin-top:8px">Gợi ý các size còn trống</button>' : '');
-    var con = (!x.ma && !dc) ? dxCon(x, sua) : '';
+      (conLai.length ? '<div class="l2" style="margin-top:6px;line-height:1.45">Chỉ cần ghi một size. Size ' + h(conLai.join(', ')) +
+        ' máy tính theo diện tích khuôn lúc lưu, Kế toán chỉnh nếu lệch.</div>' : '') +
+      (xepCap && sua && dl.sizes.length > 1 ? '<button class="btn gh" data-dxgy="' + h(x.id) + '" style="' + DX_NUT + ';margin-top:8px">Gợi ý các size còn trống</button>' : '');
+    var con = (!dc && (!x.ma || x.ct_cho_ma)) ? dxCon(x, sua) : '';
+    if (con && x.ma && sua) con += '<button class="btn gh" data-dxboct="' + h(x.id) + '" style="' + DX_NUT + ';margin-top:8px">Mã này đã có cách làm, không ghi công thức ở đây</button>';
     if (x.cot && x.cot.length) con = '<div class="l2" style="margin-top:6px">Sổ có thêm cột ' + h(x.cot.join(', ')) + ': số từng cột ghi dưới mỗi dòng.</div>' + con;
     return '<div class="card" style="padding:12px 13px;margin-bottom:10px"><div style="display:flex;gap:8px;align-items:flex-start">' +
       '<div style="flex:1;min-width:0">' + dau + '</div>' +
@@ -391,6 +415,26 @@ function scrDxSua(name) {
       '<div class="mut" style="font-size:13px;margin-top:6px">Giá vốn dự kiến, tính lại mỗi lần Lưu nháp. % giá bán hiện khi Kế toán đã chọn mã thành phẩm.</div>';
   }
 
+  /* 21/12: dòng mã cấp 1, cấp 2 của một size trong phần Kế toán lên mã. Máy chủ báo
+     trước mã sẽ dùng (ma_cap: chọn tay, tìm theo tên), Kế toán chọn được mã có sẵn. */
+  function dxDongCap(s) {
+    var xem = (f.ma_cap || {})[s] || {};
+    return [['cap1', 'Ruột (cấp 1)'], ['cap2', 'Khuôn (cấp 2)']].filter(function (c) {
+      return dl.dong.some(function (x) { return x.dich === c[0]; });
+    }).map(function (c) {
+      var chon = ((f.ma_cap_chon || {})[s] || {})[c[0]], v = xem[c[0]] || {}, may = v.may || [], ta, mau = '#5f6b6d';
+      if (chon) ta = '<b>' + h(chon.ten || chon.ma) + '</b> · ' + h(chon.ma) + ' · Kế toán chọn';
+      else if (may.length === 1) ta = '<b>' + h(may[0].ten) + '</b> · ' + h(may[0].ma) + ' · máy dùng mã có sẵn cùng tên';
+      else if (may.length > 1) { ta = 'Có ' + may.length + ' mã cùng tên (' + h(may.map(function (m) { return m.ma; }).join(', ')) + '): chọn một'; mau = '#b3261e'; }
+      else ta = 'Máy sẽ tạo mã mới';
+      var luuY = (chon ? (chon.ma === v.chon && v.co_ct) : (!chon && may.length === 1 && v.co_ct)) ? '<div style="color:#92400e">Mã này đã có công thức: Ghi sổ tất cả sẽ thay bản cũ.</div>' : '';
+      return '<div style="display:flex;gap:8px;align-items:center;margin:0 0 8px 10px"><div style="flex:1;min-width:0;font-size:13.5px;line-height:1.45;color:' + mau + '">' +
+        h(c[1]) + ': ' + ta + luuY + '</div>' +
+        (chon ? '<button class="btn gh" data-dxcapbo="' + h(s) + '|' + c[0] + '" style="' + DX_NUT + ';width:auto;padding:0 10px">Bỏ chọn</button>' : '') +
+        '<button class="btn gh" data-dxcap="' + h(s) + '|' + c[0] + '" style="' + DX_NUT + ';width:auto;padding:0 10px">' + (chon || may.length === 1 ? 'Đổi mã' : 'Chọn mã có sẵn') + '</button></div>';
+    }).join('');
+  }
+
   function phanKhai() {
     if (!f.name || !(f.quyen || {}).duyet) return '';
     if (f.trang_thai === 'Chờ Kế toán' && !dc) {
@@ -399,9 +443,9 @@ function scrDxSua(name) {
           var m = (f.ma_tp || {})[s];
           return '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><div style="flex:1;font-size:14px">Size ' + h(s) + ': ' +
             (m ? '<b>' + h(m.ten || m.ma) + '</b> · ' + h(m.ma) : '<span style="color:#b3261e">chưa chọn mã thành phẩm</span>') + '</div>' +
-            '<button class="btn gh" data-dxtp="' + h(s) + '" style="' + DX_NUT + ';width:auto;padding:0 12px">Chọn mã</button></div>';
+            '<button class="btn gh" data-dxtp="' + h(s) + '" style="' + DX_NUT + ';width:auto;padding:0 12px">Chọn mã</button></div>' + dxDongCap(s);
         }).join('') +
-        '<div class="mut" style="font-size:13px;line-height:1.45">Mã thành phẩm là mã bán ra của từng size. Máy tạo mã thành phần mới, mã cấp 1, cấp 2 rồi công thức nháp; chưa ghi sổ.</div>' +
+        '<div class="mut" style="font-size:13px;line-height:1.45">Mã thành phẩm là mã bán ra của từng size. Mã cấp 1, cấp 2: máy dùng mã đã chọn hoặc mã có sẵn cùng tên, không có thì tạo mới. Rồi máy tạo công thức nháp; chưa ghi sổ.</div>' +
         '<div class="row2" style="margin-top:9px"><button class="btn gh" id="dxTra" style="' + DX_NUT + '">Hỏi lại bếp</button>' +
         '<button class="btn gr" id="dxTao" style="' + DX_NUT + '">Tạo mã và công thức</button></div></div>';
     }
@@ -495,7 +539,15 @@ function scrDxSua(name) {
     if (t.id === 'dxTen') { f.ten_banh = t.value; return; }
     if (t.id === 'dxLyDo') { f.ly_do = t.value; return; }
     var g = t.getAttribute('data-dxg');
-    if (g) { var p = g.split('|'), x = timDong(p[0]); if (x) { x.gram = x.gram || {}; x.gram[p[1]] = t.value === '' ? null : dxSo(t.value); } return; }
+    if (g) {
+      var p = g.split('|'), x = timDong(p[0]);
+      if (x) {
+        x.gram = x.gram || {}; x.gram[p[1]] = t.value === '' ? null : dxSo(t.value);
+        /* 21/12: người gõ vào ô máy tính thì ô đó thôi là của máy. */
+        if (x.gram_may) { x.gram_may = x.gram_may.filter(function (s) { return s !== p[1]; }); if (!x.gram_may.length) delete x.gram_may; }
+      }
+      return;
+    }
     var tn = t.getAttribute('data-dxten');
     if (tn) {
       var y = timDong(tn); if (!y) return;
@@ -541,7 +593,32 @@ function scrDxSua(name) {
     if ((t = e.target.closest('[data-dxboqua]'))) { var bq = timDong(t.getAttribute('data-dxboqua')); if (bq) bq.bo_goi_y = 1; return draw(); }
     if ((t = e.target.closest('[data-dxdung]'))) {
       var q = t.getAttribute('data-dxdung').split('|'), d = timDong(q[0]), gy = (DX.goiY[q[0]] || []).filter(function (g) { return g.ma === q[1]; })[0];
-      if (d && gy) { d.ma = gy.ma; d.ten = gy.ten; d.dvt = gy.dvt === 'Gram' ? 'Gram' : (gy.dvt || 'Gram'); delete d.con; }
+      if (d && gy) {
+        d.ma = gy.ma; d.ten = gy.ten; d.dvt = gy.dvt === 'Gram' ? 'Gram' : (gy.dvt || 'Gram');
+        /* 21/12: mã bán thành phẩm chưa có công thức (Kế toán tạo mã trước): giữ công thức con
+           Bếp đang ghi, lúc Tạo mã máy gắn công thức vào đúng mã này, không tạo mã mới. */
+        if (gy.chua_ct) { d.ct_cho_ma = 1; d.con = d.con || { me: 0, dong: [] }; }
+        else { delete d.con; delete d.ct_cho_ma; }
+      }
+      return draw();
+    }
+    if ((t = e.target.closest('[data-dxboct]')) && sua) {
+      var bc = timDong(t.getAttribute('data-dxboct'));
+      if (bc) { delete bc.ct_cho_ma; delete bc.con; }
+      return draw();
+    }
+    if ((t = e.target.closest('[data-dxcap]'))) {
+      var kc = t.getAttribute('data-dxcap').split('|');
+      return mfgPickItem('Mã ' + (kc[1] === 'cap1' ? 'cấp 1' : 'cấp 2') + ' size ' + kc[0], leavesUnder(DX_NHOM_CAP), function (code) {
+        f.ma_cap_chon = f.ma_cap_chon || {}; f.ma_cap_chon[kc[0]] = f.ma_cap_chon[kc[0]] || {};
+        f.ma_cap_chon[kc[0]][kc[1]] = { ma: code, ten: code };
+        api('frappe.client.get_value', { doctype: 'Item', filters: { name: code }, fieldname: 'item_name' })
+          .then(function (r) { if (r && r.item_name && conMan()) { f.ma_cap_chon[kc[0]][kc[1]].ten = r.item_name; draw(); } }, function () { if (conMan()) draw(); });
+      });
+    }
+    if ((t = e.target.closest('[data-dxcapbo]'))) {
+      var kb = t.getAttribute('data-dxcapbo').split('|');
+      if (f.ma_cap_chon && f.ma_cap_chon[kb[0]]) delete f.ma_cap_chon[kb[0]][kb[1]];
       return draw();
     }
     if ((t = e.target.closest('[data-dxcbo]'))) {
@@ -608,9 +685,15 @@ function scrDxSua(name) {
     if (tc) tc.onclick = function () {
       mfgPickItem('Thành phần có sẵn', dxNhomChon(true), async function (code) {
         if (dl.dong.some(function (y) { return y.ma === code; })) return toast('Thành phần này đã có trong phiếu');
-        try { var it = await api('frappe.client.get', { doctype: 'Item', name: code });
-          dl.dong.push({ id: dxId(), ma: code, ten: it.item_name || code, dvt: it.stock_uom, dich: '', gram: {} }); }
+        try {
+          var it = await api('vagabond.de_xuat_cong_thuc.gia_ma', { ma: code });
+          var dm = { id: dxId(), ma: code, ten: it.ten || code, dvt: it.dvt_kho, dich: '', gram: {} };
+          /* 21/12: bán thành phẩm chưa có công thức: mở sẵn phần công thức con để Bếp ghi. */
+          if (!dc && it.chua_ct) { dm.ct_cho_ma = 1; dm.con = { me: 0, dong: [] }; toast('Mã này chưa có công thức: ghi nguyên liệu làm ra nó ngay dưới dòng.', 5000); }
+          dl.dong.push(dm);
+        }
         catch (er) { return toast(errMsg(er), 5000); }
+        if (!conMan()) return;
         draw();
       });
     };
@@ -681,7 +764,7 @@ function scrDxSua(name) {
       }
       if (!await confirmSheet('Tạo mã và công thức?', 'Máy tạo mã thành phần mới, mã cấp 1, cấp 2 từng size và công thức nháp. Chưa ghi sổ: xem lại rồi bấm Ghi sổ tất cả.', 'Tạo')) return;
       var m = {}; Object.keys(f.ma_tp || {}).forEach(function (s) { m[s] = f.ma_tp[s].ma; });
-      dxGoi('tao_nhap', { name: f.name, ma_thanh_pham: JSON.stringify(m) }, 'Đã tạo mã và công thức nháp.', true);
+      dxGoi('tao_nhap', { name: f.name, ma_thanh_pham: JSON.stringify(m), ma_cap: dxMaCapGui() }, 'Đã tạo mã và công thức nháp.', true);
     };
     var gs = document.getElementById('dxGhiSo');
     if (gs) gs.onclick = async function () {
@@ -695,10 +778,20 @@ function scrDxSua(name) {
     };
   }
 
+  function dxMaCapGui() {
+    var m = {};
+    Object.keys(f.ma_cap_chon || {}).forEach(function (s) {
+      Object.keys(f.ma_cap_chon[s] || {}).forEach(function (c) { var v = f.ma_cap_chon[s][c]; if (v && v.ma) { m[s] = m[s] || {}; m[s][c] = v.ma; } });
+    });
+    return JSON.stringify(m);
+  }
   function thamLuu() {
     var m = {}; Object.keys(f.ma_tp || {}).forEach(function (s) { m[s] = f.ma_tp[s].ma; });
-    return { name: f.name || null, ten_banh: f.ten_banh || '', du_lieu: JSON.stringify(dl),
+    var r = { name: f.name || null, ten_banh: f.ten_banh || '', du_lieu: JSON.stringify(dl),
       loai: f.loai, bom_goc: f.bom_goc || null, ly_do: f.ly_do || '', ma_thanh_pham: JSON.stringify(m) };
+    /* 21/12: chỉ người duyệt gửi mã cấp chọn tay (máy chủ cũng chỉ nhận của người duyệt). */
+    if (xepCap) r.ma_cap = dxMaCapGui();
+    return r;
   }
   function veLai() { DX.ds = null; go(function () { return scrDxSua(DX.f.name); }, true); }
 
@@ -780,7 +873,7 @@ function dxChonTep(xong) {
 function dxCon(x, sua) {
   var c = x.con || { me: 0, dong: [] };
   return '<div style="background:#f6f8fa;border-radius:8px;padding:9px 10px;margin-top:9px">' +
-    '<div style="font-size:13.5px;font-weight:700">Công thức con của thành phần mới</div>' +
+    '<div style="font-size:13.5px;font-weight:700">Công thức con của ' + (x.ma ? 'mã này' : 'thành phần mới') + '</div>' +
     '<label style="display:block;margin-top:6px"><div class="lb" style="font-size:13px">Một mẻ ra được (gram), để trống thì máy cộng các dòng gram</div>' +
     '<input class="nt" type="number" inputmode="decimal" data-dxme="' + h(x.id) + '" value="' + (c.me ? h(String(c.me)) : '') + '"' + (sua ? '' : ' disabled') +
     ' style="height:44px;font-size:15px;width:100%"></label>' +
