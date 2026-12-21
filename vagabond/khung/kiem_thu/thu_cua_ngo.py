@@ -920,7 +920,7 @@ CUA_NGO = {
 	# dong_bo_tai_khoan đọc mã bí mật: KHÔNG mở ra ngoài.
 	"quang_cao_meta.py": ["chi_tiet_ngay", "doc_lai_ngay", "tong_quan"],
 	"quang_cao_meta_gio.py": ["ap_dung", "danh_dau", "tong_hop"],
-	"meta_tru_the.py": ["danh_sach", "doc_lai", "duyet", "gan_bien_lai", "lap_ca_loat", "lap_ho_so", "tra_lai", "xem"],
+	"meta_tru_the.py": ["danh_sach", "doc_lai", "duyet", "gan_bien_lai", "duyet_may_soat_du", "lap_ca_loat", "lap_ho_so", "tai_bien_lai", "tra_lai", "xem"],
 	# v805 (#760): bản tin sáng. `nhip` là điểm nhịp công khai (allow_guest, chỉ trả
 	# ngày và trạng thái) cho máy giám sát ngoài; còn lại đòi quyền xem.
 	"bao_cao_sang_meta.py": ["nhip", "tai_bang", "xem_truoc"],

@@ -226,7 +226,7 @@ label.lgl{display:block}
 .buoc .b{flex:1 1 0;display:flex;flex-direction:column;align-items:center;position:relative;min-width:0}
 .buoc .b:before{content:'';position:absolute;top:15px;right:50%;width:100%;height:3px;background:#e4e7ec}
 .buoc .b:first-child:before{display:none}
-.buoc .b.xong:before,.buoc .b.dang:before{background:#12a150}
+.buoc .b.lien:before{background:#12a150}
 .buoc .so{width:32px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;background:#fff;border:2px solid #d0d5dd;color:#98a2b3;position:relative;z-index:1}
 .buoc .xong .so{background:#12a150;border-color:#12a150;color:#fff}
 .buoc .dang .so{background:#0B7C93;border-color:#0B7C93;color:#fff;box-shadow:0 0 0 4px #d5f5fb}

@@ -9,9 +9,10 @@ var GOC = path.resolve(__dirname, '..', '..', '..', '..');
 var src = fs.readFileSync(path.join(GOC, 'vagabond/public/js/bep/81-ui-b.js'), 'utf8');
 function Text(v) { this.nodeType = 3; this.nodeValue = v; this.previousSibling = null; }
 Object.defineProperty(Text.prototype, 'textContent', { get: function () { return this.nodeValue; } });
-function El(tag, display, ta) {
+function El(tag, display, ta, jc) {
   this.nodeType = 1; this.tagName = tag; this.children = []; this.childNodes = []; this.style = {}; this.attr = {};
-  this._cs = { display: display, textAlign: ta || 'center' }; this.className = '';
+  /* Kiểu đã tính như Chromium trả: ô chưa khai thì justify-content, align-items là "normal". */
+  this._cs = { display: display, textAlign: ta || 'center', justifyContent: jc || 'normal', alignItems: 'normal', justifyItems: 'normal' }; this.className = '';
 }
 El.prototype.closest = function (sel) { return this.tagName === 'BUTTON' && /(^|, *)button/.test(sel) ? this : null; };
 El.prototype.hasAttribute = function (k) { return k in this.attr; };
@@ -31,7 +32,7 @@ g.document = {
 vm.createContext(g);
 vm.runInContext(src, g, { filename: '81-ui-b.js' });
 function dung(mo, dk) { if (!dk) { console.error('HỎNG: ' + mo); process.exit(1); } }
-function o(tag, display, chu, ta) { var e = new El(tag, display, ta), t = new Text(chu); t.parentNode = e; e.childNodes = [t]; return { e: e, t: t }; }
+function o(tag, display, chu, ta, jc) { var e = new El(tag, display, ta, jc), t = new Text(chu); t.parentNode = e; e.childNodes = [t]; return { e: e, t: t }; }
 var so = 0;
 function ca(ten, f) { f(); so++; }
 
@@ -55,9 +56,32 @@ ca('✕ một mình có khoảng trắng hai bên trong ô khối: vẫn là m�
 });
 ca('ô đã là grid thì chỉ canh giữa, ô flex giữ kiểu', function () {
   var x = o('DIV', 'grid', '✓'); g.uiBThayChu(x.t); g.uiBCanhGiuaXong();
-  dung('grid canh giữa', x.e.style.placeItems === 'center' && !x.e.style.display);
+  dung('grid canh giữa', x.e.style.alignItems === 'center' && x.e.style.justifyItems === 'center' && !x.e.style.display);
   var y = o('DIV', 'flex', '✓'); g.uiBThayChu(y.t); g.uiBCanhGiuaXong();
-  dung('flex giữ flex', y.e.style.display === 'flex' && y.e.style.alignItems === 'center');
+  dung('flex giữ flex (không ghi lại display)', !y.e.style.display && y.e.style.alignItems === 'center');
+});
+ca('v923 vòng bước đã tự canh giữa bằng flex mà chữ thừa hưởng canh trái: GIỮ giữa (ảnh anh Việt 20/12)', function () {
+  /* .buoc .so: display:flex;justify-content:center, text-align thừa hưởng "left" từ thẻ. Bản v898-v922 ghi
+     justify-content:flex-start, dấu ✓ dạt trái 6 điểm trong vòng 32 điểm (đo site 20/12, Nguồn đối soát). */
+  var x = o('SPAN', 'flex', '✓', 'left', 'center'); x.e._cs.alignItems = 'center';
+  g.uiBThayChu(x.t); g.uiBCanhGiuaXong();
+  dung('không ghi đè justify-content của ô đã canh giữa (' + x.e.style.justifyContent + ')', x.e.style.justifyContent === undefined);
+  dung('không ghi đè align-items đã khai', x.e.style.alignItems === undefined);
+  /* Ô grid đã place-items:center (dải sáu bước của danh sách Nguồn đối soát): không ghi gì. */
+  var y = o('SPAN', 'inline-grid', '✓', 'left'); y.e._cs.alignItems = 'center'; y.e._cs.justifyItems = 'center';
+  g.uiBThayChu(y.t); g.uiBCanhGiuaXong();
+  dung('grid đã canh giữa: không ghi', Object.keys(y.e.style).length === 0);
+  /* Ô flex KHAI canh trái thật (flex-start) thì cũng giữ: đó là ý tác giả. */
+  var z = o('DIV', 'flex', '✓', 'center', 'flex-start'); g.uiBThayChu(z.t); g.uiBCanhGiuaXong();
+  dung('giữ flex-start đã khai', z.e.style.justifyContent === undefined);
+});
+ca('v923 bảng quyết định uiBCachCanh (thuần)', function () {
+  var C = g.uiBCachCanh;
+  dung('flex + center: không ghi gì', JSON.stringify(C({ display: 'flex', justifyContent: 'center', alignItems: 'center', textAlign: 'left' })) === '{}');
+  dung('flex + normal + text-align center: canh giữa', C({ display: 'flex', justifyContent: 'normal', alignItems: 'normal', textAlign: 'center' }).justifyContent === 'center');
+  dung('inline-block: thành inline-flex canh theo text-align', JSON.stringify(C({ display: 'inline-block', textAlign: 'center' })) === JSON.stringify({ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }));
+  dung('block canh phải: flex-end', C({ display: 'block', textAlign: 'right' }).justifyContent === 'flex-end');
+  dung('inline: không ghi', JSON.stringify(C({ display: 'inline' })) === '{}');
 });
 ca('chữ canh trái thì dấu ở đầu trái, không kéo ra giữa', function () {
   var x = o('DIV', 'block', '✓', 'left'); g.uiBThayChu(x.t); g.uiBCanhGiuaXong();
