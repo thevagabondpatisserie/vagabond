@@ -28,5 +28,6 @@ def _thong_tin_may():
 		{"chua_co": 0, "seri": True, "model": True, "cs": True, "bh": True, "gt": True, "anh_tem": True, "nut": False, "thieu": False})
 	la("người không sửa được: chưa có + câu nhắc Kho, không nút", k.get("khong_sua"), {"chua_co": 6, "nut": False, "nhac": True})
 	la("có ảnh tem mà còn thiếu: nút Bổ sung thông tin", k.get("co_tem_thieu"), True)
+	la("mã TB hiện trên màn chi tiết và mọi dòng danh sách (anh Việt 21/12)", k.get("ma_tb"), {"ct": True, "ds": True})
 	la("phép thuần: giá trị 0 là thiếu, bảo hành hết hạn vẫn hiện", k.get("thuan"),
 		"Hãng:H|Model:-|Số seri:-|Công suất:-|Bảo hành:Hết bảo hành từ 15/12/2026|Giá trị:-")

@@ -134,6 +134,11 @@ function chuoi(v, re) { return (v.match(re) || []).length; }
   kq.co_tem_thieu = cuoi(e).indexOf('>Bổ sung thông tin</button>') >= 0;
   /* Phép thuần: giá trị 0 và bảo hành rỗng là thiếu; thứ tự dòng cố định. */
   const dong = e.chay('tbiDongThongTin')({ hang: 'H', gia_tri: 0, bao_hanh_toi: '2026-12-15' }, '2026-12-16');
+  /* Anh Việt 21/12: mã TB hiện ngay dưới tên máy trên màn chi tiết và trên từng dòng danh sách. */
+  kq.ma_tb = { ct: /<b[^>]*>TB-00004<\/b> · /.test(cuoi(e)) };
+  await e.chay('scrTbi()'); await nghi(); await nghi();
+  const dsV = cuoi(e), dongs = (dsV.match(/data-tbimo="[^"]+"/g) || []).map(x => x.slice(12, -1));
+  kq.ma_tb.ds = dongs.length > 0 && dongs.every(m => new RegExp('<b[^>]*>' + m + '<\\/b> · ').test(dsV));
   kq.thuan = dong.map(x => x.nhan + (x.thieu ? ':-' : ':' + x.gt)).join('|');
   kq.no_nen = NO_NEN;
   process.stdout.write(JSON.stringify(kq));

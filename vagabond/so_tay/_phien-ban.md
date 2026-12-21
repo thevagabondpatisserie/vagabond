@@ -13,7 +13,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 
 ## v926
-- Xem số seri, model, bảo hành của một máy
+- Xem mã máy, số seri, model, bảo hành của một máy
 
 ## v922
 - Mời nhân viên và tài khoản Phòng Nhân sự

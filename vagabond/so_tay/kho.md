@@ -1022,8 +1022,8 @@ Từ khoá: ảnh tem, đọc tem, hãng, model, công suất, số seri, bảo 
 - Tin máy hỏng của từng bộ phận đi tới nhóm Zalo Bếp, Bán hàng hoặc Kho. Quản trị chỉnh ở Desk > Department, ô Nhóm Zalo nhận tin; để trống thì app chọn theo tên bộ phận.
 - Đọc tem dùng AI, mỗi tháng tối đa 300 lần; quá số thì gõ tay.
 
-## Xem số seri, model, bảo hành của một máy
-Từ khoá: số seri, số series, model, hãng, công suất, bảo hành, giá trị, ảnh tem, thông tin máy, chưa có
+## Xem mã máy, số seri, model, bảo hành của một máy
+Từ khoá: mã máy, mã TB, số seri, số series, model, hãng, công suất, bảo hành, giá trị, ảnh tem, thông tin máy, chưa có
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -1036,6 +1036,7 @@ Từ khoá: số seri, số series, model, hãng, công suất, bảo hành, gi�
 4. Máy có ảnh tem thì bấm dòng **Ảnh tem** để xem ảnh to, đọc lại số seri khi gọi thợ hay bảo hành.
 
 **Lưu ý**
+- Mã máy (dạng TB-00001) hiện in đậm ngay dưới tên máy, và trên từng dòng danh sách máy. Mã này cũng in trên tem QR, gõ vào ô tìm là ra đúng máy.
 - Người không có quyền sửa máy chỉ thấy câu nhắc Kho hoặc quản lý bổ sung.
 - Máy khai trước khi có ô ảnh tem (trước 17/12/2026) thường chỉ có tên và hãng: Kho nên đi một vòng chụp tem bổ sung.
 
