@@ -12,6 +12,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v931
+- Lên đơn event, tea break có chi tiết gói
+- Xem event sắp tới và khách đổi gì
+Mới: Đơn event, khách công ty mới gõ Mã số thuế là máy tự tra Tên công ty và tạo hồ sơ khách khi lưu; cùng mã số thuế thì nối hồ sơ cũ. | Lên đơn event, tea break có chi tiết gói
+Mới: Danh sách Phiếu yêu cầu sản xuất hiện luôn đơn event chưa qua, chip Event để lọc, bấm dòng mở đơn. | Xem event sắp tới và khách đổi gì
+Việc Sales / Quầy: Khách công ty mới thì gõ Mã số thuế ở mục Khách, không cần tạo hồ sơ khách trước. | Lên đơn event, tea break có chi tiết gói
+Việc Bếp / Kho: Mở Phiếu yêu cầu sản xuất là thấy cả đơn event, không cần mở thêm Event sắp tới. | Xem event sắp tới và khách đổi gì
+
 ## v930
 - Lên đơn event, tea break có chi tiết gói
 - Xem event sắp tới và khách đổi gì

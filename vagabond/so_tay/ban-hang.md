@@ -994,7 +994,7 @@ Từ khoá: đơn event, event nhanh, tea break, teabreak, catering, bánh thi�
 **Các bước**
 1. Bán hàng, ô Đơn event, bấm nút + ở góc dưới.
 2. Gõ Tên event, chọn loại, Ngày giao, Giờ giao, Số khách, Giá gói, Địa điểm giao.
-3. Mục Khách: bấm ô hồ sơ khách để tìm khách doanh nghiệp (khách lẻ bỏ qua), gõ người liên hệ, số điện thoại.
+3. Mục Khách: bấm ô Hồ sơ khách để tìm khách có sẵn. Khách công ty mới: gõ Mã số thuế, máy tự tra Tên công ty (tra không được thì ghi tay). Khách lẻ: ghi số điện thoại. Khi lưu, máy nối hồ sơ có sẵn hoặc tạo hồ sơ mới.
 4. Bấm [[+ Thêm món có mã (tìm tên, có ảnh)]], bấm từng món; món chưa có mã bấm [[+ Thêm món làm riêng (gõ tên)]].
 5. Bấm [[Lên đơn event]]. Máy cấp mã EV (ví dụ EV2612-015).
 6. Khách đổi: mở đơn, bấm [[Sửa, lưu bản]], sửa rồi lưu. Khách huỷ: bấm [[Huỷ đơn event]], ghi lý do.
@@ -1005,6 +1005,8 @@ Từ khoá: đơn event, event nhanh, tea break, teabreak, catering, bánh thi�
 | Đơn vừa được lưu bản N ở máy khác | Mở lại đơn, sửa tiếp trên bản mới |
 | Món đã ngừng bán hoặc không phải món bán | Thêm lại ở mục Món làm riêng |
 | Bếp đã xuất nguyên liệu cho đơn này | Nhờ bếp huỷ phiếu xuất trước |
+| Mã số thuế phải 10 số, 12 số hoặc 13 số | Gõ lại đúng mã số thuế, hoặc để trống và ghi số điện thoại |
+| Mã số thuế chưa có hồ sơ khách. Ghi tên công ty | Ghi ô Tên công ty rồi lưu lại |
 
 **Lưu ý**
 - Dưới 24 giờ tới giờ giao thì bản đổi chờ bếp trưởng bấm [[Đồng ý đổi]]; tới lúc đó đơn giữ bản cũ.

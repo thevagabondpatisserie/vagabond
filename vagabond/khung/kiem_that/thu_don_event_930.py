@@ -39,12 +39,12 @@ def _khach_ca():
 	return KH_CA["ma"]
 
 
-def _don(ma1, ngay, gio="08:00", sl=60, them=None, khach=True, sdt=""):
+def _don(ma1, ngay, gio="08:00", sl=60, them=None, khach=True, sdt="", mst="", ten_cty=""):
 	mon = [{"ma": ma1, "sl": sl}, {"ten": "Bánh mặn kiểm làm riêng", "sl": 40, "ghi_chu": "ít cay"}]
 	mon += them or []
 	return json.dumps({"ten": "Tea break kiểm 930", "loai": "Teabreak", "ngay": ngay, "gio": gio, "dia_diem": "Địa điểm giả",
 		"so_khach": 0, "gia_tri": 0, "ten_khach": "Khách giả 930", "khach_hang": _khach_ca() if khach else "",
-		"sdt_khach": sdt, "mon": mon}, ensure_ascii=False)
+		"sdt_khach": sdt, "mst": mst, "ten_cty": ten_cty, "mon": mon}, ensure_ascii=False)
 
 
 def _nem(ham):
@@ -114,6 +114,21 @@ def _luong_don():
 		la("chỉ có số: máy nối đúng hồ sơ khách theo số", (goi_noi, frappe.db.get_value("Hop Dong Ban Hang", r0["ten"], "khach_hang")),
 			(["0909000930"], _khach_ca()))
 		de.huy(r0["ten"], "Đơn thử nối khách")
+		# v931 (anh Việt 21/12 trên canvas): khách công ty mới ghi mã số thuế. Mã giả, chỉ trong điểm lưu của ca.
+		mst_gia = "0000000931"
+		loi = _nem(lambda: de.luu(_don(ma1, xa, khach=False, mst="12345")))
+		dung("mã số thuế sai dạng bị chặn: %s" % loi, "10 số" in loi)
+		loi = _nem(lambda: de.luu(_don(ma1, xa, khach=False, mst=mst_gia)))
+		dung("mã số thuế chưa có hồ sơ, thiếu tên công ty: chặn, bảo ghi tên: %s" % loi, "tên công ty" in loi)
+		r1 = de.luu(_don(ma1, xa, khach=False, mst=mst_gia, ten_cty="Công ty giả 931"))
+		kh1 = frappe.db.get_value("Hop Dong Ban Hang", r1["ten"], "khach_hang")
+		la("tạo hồ sơ công ty mang mã số thuế", frappe.db.get_value("Customer", kh1, ["customer_name", "tax_id", "customer_type"]),
+			("Công ty giả 931", mst_gia, "Company"))
+		r2 = de.luu(_don(ma1, xa, khach=False, mst=mst_gia + " "))
+		la("đơn sau cùng mã số thuế nối đúng hồ sơ cũ, không tạo thêm", (frappe.db.get_value("Hop Dong Ban Hang", r2["ten"], "khach_hang"),
+			frappe.db.count("Customer", {"tax_id": mst_gia})), (kh1, 1))
+		de.huy(r1["ten"], "Đơn thử mã số thuế")
+		de.huy(r2["ten"], "Đơn thử mã số thuế")
 		r = de.luu(_don(ma1, xa))
 		ten = r["ten"]
 		doc = frappe.get_doc("Hop Dong Ban Hang", ten)

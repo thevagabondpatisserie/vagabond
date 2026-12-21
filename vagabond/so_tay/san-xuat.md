@@ -933,7 +933,7 @@ Từ khoá: event sắp tới, đơn event, tea break, teabreak, catering, khác
 Mỗi đơn event Sales lên trên app hiện ở đây kèm từng món, số lượng. Tin Zalo Bếp có link mở thẳng đúng đơn.
 
 **Các bước**
-1. Trang chủ, nhóm Sản xuất, ô Event sắp tới (hoặc bấm link trong tin Zalo).
+1. Trang chủ, nhóm Sản xuất, ô Event sắp tới (hoặc bấm link trong tin Zalo). Đơn event chưa qua cũng hiện ngay trong danh sách Phiếu yêu cầu sản xuất, chip [[Event]], bấm dòng là mở đơn.
 2. Chip [[Bếp chưa xem]] là đơn mới hoặc khách vừa đổi: phần đổi tô vàng (ví dụ +20 Su kem vani (80 → 100)).
 3. Bấm [[Xem chi tiết]], đọc lại món, ghi chú, bấm [[Bếp đã xem bản]] ở đáy.
 4. Chip [[Khách xin đổi]] là Sales xin đổi khi còn dưới 24 giờ tới giờ giao. Bếp trưởng mở đơn, bấm [[Đồng ý đổi]] hoặc [[Không đồng ý]].

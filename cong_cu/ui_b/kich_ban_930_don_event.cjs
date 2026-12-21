@@ -44,6 +44,7 @@ var DU_LIEU = {
     { ma: 'BANH-MAU-1', ten: 'Croissant bơ mini', gia: 25000, anh: '', nhom: 'Bánh mì' },
     { ma: 'BANH-MAU-2', ten: 'Su kem vani', gia: 30000, anh: '', nhom: 'Pastry' },
     { ma: 'BANH-MAU-3', ten: 'Tart chanh mini', gia: 35000, anh: '', nhom: 'Pastry' }] },
+  'vagabond.api.tra_mst': { message: { ok: 1, ten: 'CÔNG TY TNHH MẪU GIẢ 931', dia_chi: 'Q.1, TP.HCM' } },
   'vagabond.don_event.tim_khach': { message: [{ name: 'KH-MAU-01', customer_name: 'Công ty Mẫu A', mobile_no: '0900 000 000' }] }
 };
 async function moO(t, nhom, khoa, cho) {
@@ -69,6 +70,14 @@ module.exports = [
     await t.evaluate(function () { var x = document.getElementById('evThemMa'); if (x) x.scrollIntoView({ block: 'center' }); });
     await t.waitForTimeout(300);
   } },
+  { ten: 'v931-form-mst', cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) {
+    await moO(t, 'BH', 'EVT', '.ev-dong'); await t.click('.fab'); await t.waitForSelector('#evTen');
+    await t.fill('#evTen', 'Tea break hội thảo 80 khách'); await t.fill('#evNgay', ngay(2)); await t.fill('#evGio', '08:00');
+    await t.fill('#evMst', '0000000931'); await t.click('#evTenKh'); await t.waitForTimeout(500);
+    await t.evaluate(function () { var x = document.getElementById('evMst'); if (x) x.scrollIntoView({ block: 'start' }); });
+    await t.waitForTimeout(300);
+  } },
+  { ten: 'v931-ycsx', cho: '.gwrap', du_lieu: DU_LIEU, mo: function (t) { return moO(t, 'SX', 'Manufacture', '[data-evxem]'); } },
   { ten: 'v930-2b-form-dau', cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) {
     await moO(t, 'BH', 'EVT', '.ev-dong'); await t.click('.fab'); await t.waitForSelector('#evTen');
     await t.fill('#evTen', 'Tea break hội thảo 80 khách'); await t.fill('#evNgay', ngay(2)); await t.fill('#evGio', '08:00');
