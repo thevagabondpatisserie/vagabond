@@ -26,6 +26,10 @@ from vagabond.khung.kiem_thu import thu_bai_dang_666 as t6  # noqa: E402
 from vagabond.khung.kiem_thu.thu_zalo_645_sql import Kho  # noqa: E402
 
 fr = zk.frappe
+# kenh_zalo nạp get_url lúc import; bản giả chưa có thì thêm (như thu_bao_tri_838), để ca
+# chạy riêng lẻ được.
+if not hasattr(fr.utils, "get_url"):
+	fr.utils.get_url = lambda *a, **k: "https://vagabond.test"
 
 
 class _Dong(object):
@@ -142,7 +146,7 @@ def _mua_sau_tin_sql():
 		grand_total=tien, creation=LUC - dt.timedelta(days=truoc), is_return=k.get("tra", 0), vgb_huy=k.get("huy", 0))
 	gui("T1", "K1", 9)
 	hd("H1", "K1", 6, 500000)      # mua ngày thứ 3 sau tin: tính
-	hd("H1b", "K1", 5, 200000)     # đơn thứ hai cùng khách: một khách, cộng doanh thu
+	hd("H1b", "K1", 5, 200000)     # đơn thứ hai cùng khách: vẫn một khách
 	gui("T2", "K2", 8)
 	hd("H2", "K2", 10, 300000)     # mua 2 ngày TRƯỚC tin: chỉ vào cột trước tin
 	gui("T3", "K3", 10)
@@ -157,7 +161,7 @@ def _mua_sau_tin_sql():
 	gui("T7", "K7", 40)            # quá 30 ngày: không tính
 	# Codex PR 898: K8 nhận hai tin nhắc hạn (19 và 9 ngày trước), mua một lần 6 ngày trước
 	# (chỉ trong cửa sổ tin sau): một khách, đã mua. K9 nhận hai tin cách 2 ngày, một đơn nằm
-	# trong cửa sổ cả hai tin: một khách, doanh thu cộng một lần.
+	# trong cửa sổ cả hai tin: một khách.
 	gui("T8a", "K8", 19, kb="nhac_han")
 	gui("T8b", "K8", 9, kb="nhac_han")
 	hd("H8", "K8", 6, 250000)
@@ -171,13 +175,13 @@ def _mua_sau_tin_sql():
 	hd("H10", "K10", 12, 100000)
 	with um.patch.object(fr.db, "sql", kho.sql):
 		so = zk._so_mua_sau_tin(LUC)
-	la("Báo điểm: 3 khách đủ 7 ngày, 1 mua sau, 1 mua trước", so.get("bao_diem"), {"n": 3, "sau": 1, "truoc": 1, "dt": 700000.0})
+	la("Báo điểm: 3 khách đủ 7 ngày, 1 mua sau, 1 mua trước", so.get("bao_diem"), {"n": 3, "sau": 1, "truoc": 1})
 	la("không đo tin cảm ơn", "sau_mua" in so, False)
-	la("hai khách nhận nhiều tin đếm hai khách, cả hai đã mua, đơn giao cửa sổ cộng một lần",
-		so.get("nhac_han"), {"n": 3, "sau": 3, "truoc": 0, "dt": 500000.0})
+	la("khách nhận nhiều tin đếm một khách, mua sau bất kỳ tin nào là đã mua, trước tin theo tin đầu",
+		so.get("nhac_han"), {"n": 3, "sau": 3, "truoc": 0})
 	with um.patch.object(fr.db, "sql", kho.sql):
 		tin = zk.soan_bao_cao_tuan(zk._so_bao_cao_tuan(LUC), LUC.date())
-	dung("câu có dòng mua sau tin", "Báo điểm Club đang có: 3 khách, 1 khách mua (33%), doanh thu 700.000đ; 7 ngày trước tin 1 khách mua (33%)" in tin)
+	dung("câu có dòng mua sau tin", "Báo điểm Club đang có: 3 khách, 1 khách mua (33%); 7 ngày trước tin 1 khách mua (33%)" in tin)
 	dung("nói rõ không có nhóm đối chứng", "không có nhóm đối chứng" in tin)
 	dung("không gạch dài", "\u2014" not in tin and "\u2013" not in tin)
 
@@ -189,3 +193,23 @@ def _cau_chua_du():
 	dung("không có dòng mua sau tin", "sau tin" not in tin)
 	la("thẻ đo mua sau tin không có thẻ có đối chứng", [k for k in zk.KB_MUA_SAU_TIN if k in zk.KB_DO_HIEU_QUA], [])
 	dung("Báo điểm có trong danh sách đo", "bao_diem" in zk.KB_MUA_SAU_TIN)
+
+
+@ca("v926 Codex PR 905: báo cáo ưu đãi đi qua đúng bộ lọc tiền của tin Marketing lúc gửi mà không mất dòng nào; số khách mua sau tin, số mã vẫn tới nhóm")
+def _qua_bo_loc_tien():
+	from vagabond import kenh_zalo
+
+	so = {"gui": {"bao_diem": 1095}, "loi": 1, "ma_phat": 30, "ma_dung": 12, "giam": 1200000, "doanh_thu": 9800000,
+		"hq": {"nhan": [0, 0], "dc": [0, 0]}, "sau_tin": {"bao_diem": {"n": 900, "sau": 45, "truoc": 20}}}
+	goi = []
+	with um.patch.object(zk, "_bay_gio", lambda: LUC), um.patch.object(zk, "_so_bao_cao_tuan", lambda luc: so), \
+			um.patch.object(kenh_zalo, "bao_hoac_ghi_loi", lambda *a, **k: goi.append(k) or ["x"]), \
+			um.patch.object(fr.db, "commit", lambda: None, create=True):
+		zk.bao_cao_tuan()
+	ma_tin, tin = goi[0]["ma_tin"], goi[0]["noi_dung"]
+	dung("tin Marketing bị cấm hiện tiền (bộ lọc chạy lúc gửi)", kenh_zalo.khong_duoc_tien(ma_tin))
+	sach, bo = kenh_zalo.bo_dong_tien(tin)
+	la("bộ lọc không phải bỏ chỗ nào", bo, 0)
+	dung("dòng mua sau tin còn sau bộ lọc", "Báo điểm Club đang có: 900 khách, 45 khách mua (5%); 7 ngày trước tin 20 khách mua (2%)" in sach)
+	dung("số mã còn sau bộ lọc", "Mã ưu đãi: phát 30, khách đã dùng 12" in sach)
+	la("đủ số dòng", len(sach.split("\n")), len(tin.split("\n")))
