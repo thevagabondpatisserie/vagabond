@@ -63,7 +63,8 @@ class Kho:
 
 	def sql(self, q, ts=None, as_dict=False, **k):
 		self.cau.append(q)
-		q = re.sub(r"date_add\(([^,]+), interval (\d+) day\)", r"datetime(\1, '+\2 days')", q)
+		# v926: nhận cả số ngày âm (date_add(x, interval -7 day)).
+		q = re.sub(r"date_add\(([^,]+), interval (-?\d+) day\)", lambda m: "datetime(%s, '%+d days')" % (m.group(1), int(m.group(2))), q)
 		gia = []
 
 		def thay(m, nguon):

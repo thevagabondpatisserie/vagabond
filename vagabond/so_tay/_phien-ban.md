@@ -14,6 +14,32 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v929
 - In giấy cho bếp
+Mới: Màn In giấy cho bếp in sẵn bảy mẫu A4 theo dữ liệu mới nhất: sổ lệnh sản xuất (bánh thành phẩm), sổ kho bếp, phiếu xuất làm event, danh mục bán thành phẩm, danh mục nguyên liệu, phiếu cân mẻ in sẵn công thức, phiếu công thức món mới. | In giấy cho bếp
+Việc Bếp / Kho: Mỗi mẻ BTP ghi một tờ phiếu cân mẻ, bánh thành phẩm ghi Sổ lệnh sản xuất, tên nguyên liệu chép đúng Danh mục nguyên liệu; cuối ngày chụp gửi quản lý. | In giấy cho bếp
+
+## v927
+- Đề xuất công thức bánh mới
+- Chụp trang sổ công thức thành phiếu
+- Đề xuất điều chỉnh công thức đang dùng
+Mới: Phiếu Đề xuất công thức bắt buộc ghi Một mẻ ra được (cân phần dùng được sau cắt rìa, bỏ phần); máy không tự cộng tổng nguyên liệu nữa. | Đề xuất công thức bánh mới
+Mới: Đề xuất điều chỉnh sửa được Một mẻ ra được, bảng trước sau báo giá vốn mỗi đơn vị. | Đề xuất điều chỉnh công thức đang dùng
+Việc Bếp / Kho: Nguyên liệu ghi số cân lúc lấy ra, Một mẻ ra được ghi số cân phần dùng được. Công thức cũ chưa trừ rìa cắt: bấm Đề xuất điều chỉnh, sửa mẻ ra. | Đề xuất điều chỉnh công thức đang dùng
+
+## v926
+- Duyệt hồ sơ trừ tiền Meta
+- Hồ sơ từng lần Meta trừ tiền thẻ (thẻ Trừ thẻ)
+- Sao kê chưa có chứng từ: ngân hàng tự trừ nợ thẻ tín dụng
+
+## v925
+- Xem mã máy, số seri, model, bảo hành của một máy
+
+## v924
+- Zalo OA báo đang xử lý ảnh: bài vẫn lên
+- Đọc dòng Mua trong 7 ngày sau tin của báo cáo ưu đãi
+
+## v923
+- Không đổi thao tác: dấu tích trong vòng bước nằm giữa vòng (giao diện mới), thanh bước Nguồn đối soát tô xanh cả bước máy đã xong trước bước đang chờ duyệt.
+>>>>>>> origin/main
 
 ## v922
 - Mời nhân viên và tài khoản Phòng Nhân sự

@@ -311,6 +311,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_zalo_uu_dai_645,
 	# Codex PR 548 b4b18d5: câu SQL thật của zalo_kich_ban chạy trên sqlite.
 	thu_zalo_645_sql,
+	# v926: Zalo OA -214 đang xử lý ảnh không báo lỗi; báo cáo tuần có mua sau tin.
+	thu_zalo_oa_926,
 	# Anh Việt 08/11/2026: mỗi bản deploy phải kèm mục sổ tay.
 	thu_so_tay_phien_ban_645,
 	# v646 bếp Pastry: Đếm hôm nay chia lặp 10 món khi phiếu chờ duyệt.
@@ -370,7 +372,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v718 gắn sao kê cho bút toán tay và màn Sao kê chưa có chứng từ (anh Việt 04/12/2026).
 	thu_sao_ke_but_toan_718,
 	# v728 duyệt một nút: tiền đối tác về, duyệt cả loạt, tiền khách trả trước (anh Việt 07/12/2026).
-	thu_sao_ke_duyet_728,
+	thu_sao_ke_duyet_728, thu_tra_no_the_925,
 	thu_the_banh_tru_giu_719,  # v719 thẻ bánh trừ đơn web đang giữ, đối chiếu đơn Pancake
 	# 22/11/2026 chốt chặn tự động và luật ba tầng (#607).
 	thu_chot_chan,
@@ -613,6 +615,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_ke_hoach_mua_859,
 	# v880 Chụp trang sổ công thức thành phiếu đề xuất (anh Việt chọn 16/12/2026).
 	thu_doc_so_cong_thuc_880,
+	# v927 Một mẻ ra được bắt buộc, không tự cộng tổng gram (anh Việt 21/12/2026).
+	thu_me_ra_927,
 	# v916 Luật lõi: gợi ý công thức chỉ nguyên liệu, bán thành phẩm; chữ tắt Bếp; máy nhớ lựa chọn (anh Việt 19/12/2026).
 	thu_goi_y_nguyen_lieu_916,
 	# v881 Kế hoạch mua hàng: cộng hao sơ chế, nguyên liệu chỉ trừ tồn Kho tổng (giám đốc chốt 16/12/2026).
@@ -620,6 +624,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v838 sổ Thiết bị và bảo trì: tủ đông, tủ mát, máy lạnh của Kho (anh Việt chọn hướng B 16/12/2026, #804).
 	thu_bao_tri_838,
 	thu_bao_tri_tem_889,
+	# v926 chi tiết máy hiện đủ Thông tin máy, dòng trống ghi chưa có (anh Việt 21/12/2026).
+	thu_thong_tin_may_926,
 	thu_tai_san_ban_giao_889,
 	# v839 Việc cần làm: người mới, onboard bị trả lại chỉ tới người đề xuất; hồ sơ của bạn (Thu mua báo 16/12/2026).
 	thu_viec_dung_nguoi_839,

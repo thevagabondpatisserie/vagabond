@@ -53,7 +53,7 @@ async function chay() {
   var bang = [], thieu = {};
   for (var i = 0; i < ma.length; i++) {
     var o = await C.moTrang(trinh, KHUNG, true, thieu, []);
-    var dong = { ma: ma[i], tieu_de: '', emoji: [], xuong_dong: [], cat: [], nho_nut: [], loi_js: [] };
+    var dong = { ma: ma[i], tieu_de: '', emoji: [], xuong_dong: [], cat: [], nho_nut: [], lech_tam: [], loi_js: [] };
     try {
       /* Hàm máy chủ chưa có dữ liệu thử thì trả "rỗng vô hạn" thay cho null: đọc trường nào
          cũng được, danh sách nào cũng rỗng, số là 0, chữ là rỗng. Nhờ vậy màn đi tới trạng
@@ -109,6 +109,8 @@ async function chay() {
         return r;
       });
       dong.xuong_dong = d.xuongDong; dong.cat = d.cat; dong.nho_nut = d.nhoNut;
+      /* v923: biểu tượng một mình lệch tâm ô vuông (vòng bước, ô tích, nút tròn). */
+      dong.lech_tam = d.lechTam || [];
       /* Test live #614 UI99: chip, nút đủ cao 44 mà chữ bên trong bị co cắt (rộng nội dung lớn hơn
          rộng hộp). Đo chữ trong từng hộp, không chỉ trang có tràn ngang hay không. */
       dong.chip_cat = await o.trang.evaluate(function () {
@@ -125,7 +127,7 @@ async function chay() {
     if (o.loi.length) dong.loi_js = dong.loi_js.concat(o.loi.slice(0, 3));
     bang.push(dong);
     console.log((dong.emoji.length ? 'EMOJI ' + dong.emoji.length : 'sạch   ') + '  ' + ma[i] + '  ' + dong.tieu_de.slice(0, 40) +
-      (dong.xuong_dong.length ? '  | xuống dòng ' + dong.xuong_dong.length : '') + (dong.nho_nut.length ? '  | nút nhỏ ' + dong.nho_nut.length : '') + (dong.chip_cat && dong.chip_cat.length ? '  | chữ bị cắt ' + dong.chip_cat.length : '') + (dong.tran_ngang ? '  | TRÀN NGANG' : '') +
+      (dong.xuong_dong.length ? '  | xuống dòng ' + dong.xuong_dong.length : '') + (dong.nho_nut.length ? '  | nút nhỏ ' + dong.nho_nut.length : '') + (dong.chip_cat && dong.chip_cat.length ? '  | chữ bị cắt ' + dong.chip_cat.length : '') + (dong.tran_ngang ? '  | TRÀN NGANG' : '') + (dong.lech_tam && dong.lech_tam.length ? '  | LỆCH TÂM ' + dong.lech_tam.slice(0, 2).join('; ') : '') +
       (dong.loi_js.length ? '  | LỖI ' + dong.loi_js[0].slice(0, 80) : ''));
     await o.ctx.close();
   }
