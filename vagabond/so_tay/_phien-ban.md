@@ -15,6 +15,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v930
 - Soạn hướng dẫn chế biến
 - Chọn hạn dùng, bảo quản, dị ứng của món
+- In tem cho mẻ bánh
 
 ## v929
 - Đề xuất công thức bánh mới

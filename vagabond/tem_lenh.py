@@ -49,7 +49,7 @@ def chu_bao_quan(bq):
 
 
 def han_dung(nsx, han_gio=0, han_ngay=0):
-	"""Hạn dùng tính từ lúc in, CÙNG LUẬT với màn xem trước trong app.
+	"""Hạn dùng tính từ mốc `nsx` (moc_tem), CÙNG LUẬT với màn xem trước trong app.
 
 	Có số giờ hạn dùng thì cộng giờ (ghi cả giờ). Không có thì cộng ngày,
 	giữ giờ của NSX. Không khai gì thì trả None (tem in dấu gạch).
@@ -67,6 +67,36 @@ def han_dung(nsx, han_gio=0, han_ngay=0):
 	if han_ngay > 0:
 		return nsx + datetime.timedelta(days=han_ngay)
 	return None
+
+
+def moc_tem(bay_gio, luc_sx=None):
+	"""THUẦN. Mốc tính NSX và HSD trên tem (Codex #914, v930).
+
+	Hạn dùng tính từ lúc sản xuất (Ra lò, Hoàn thiện... Bếp chọn ở Hướng dẫn
+	chế biến), không phải từ lúc in. Tem in theo lệnh đã hoàn tất thì lấy giờ
+	lệnh được ghi sản xuất xong; in trước khi hoàn tất, in theo món, hay giờ
+	ghi nằm sau lúc in (đồng hồ lệch) thì lấy lúc in.
+	"""
+	if not luc_sx:
+		return bay_gio
+	if isinstance(luc_sx, str):
+		try:
+			luc_sx = datetime.datetime.strptime(luc_sx[:19], "%Y-%m-%d %H:%M:%S")
+		except ValueError:
+			return bay_gio
+	if luc_sx > bay_gio:
+		return bay_gio
+	return luc_sx
+
+
+def luc_san_xuat(lenh):
+	"""Giờ lệnh được ghi sản xuất xong: phiếu Manufacture đã duyệt mới nhất của lệnh."""
+	if not lenh:
+		return None
+	r = frappe.db.sql(
+		"""select max(timestamp(posting_date, posting_time)) from `tabStock Entry`
+		where work_order=%s and purpose='Manufacture' and docstatus=1""", (lenh,))
+	return r[0][0] if r and r[0] else None
 
 
 def ma_vach_svg(chuoi):
@@ -222,5 +252,22 @@ def trang(ma=None, lenh=None, n=1):
 	meta = frappe.get_meta("Item")
 	mon = frappe.db.get_value("Item", ma, truong_doc_duoc(meta.has_field), as_dict=True) or {}
 	mon.update(an_toan_tem(ma))
-	d = du_lieu_tem(mon, now_datetime(), lenh or "", n)
+	moc = moc_tem(now_datetime(), luc_san_xuat(lenh) if lenh else None)
+	d = du_lieu_tem(mon, moc, lenh or "", n)
 	return Response(html_tem(d), mimetype="text/html")
+
+
+@frappe.whitelist()
+def gio_tem(lenh=None):
+	"""Màn xem trước tem trong app hỏi giờ sản xuất của lệnh, để số trên màn
+	trùng số in ra (cùng moc_tem ở phía máy chủ)."""
+	from frappe.utils import now_datetime
+
+	if not lenh:
+		return {"luc": None}
+	if not frappe.has_permission("Work Order", "read", lenh):
+		frappe.throw("Không có quyền xem lệnh %s." % lenh, frappe.PermissionError)
+	luc = luc_san_xuat(lenh)
+	if not luc:
+		return {"luc": None}
+	return {"luc": moc_tem(now_datetime(), luc).strftime("%Y-%m-%d %H:%M:%S")}

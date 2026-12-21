@@ -13107,7 +13107,18 @@ function scrMfgLabel() {
   if (!L) return go(scrMfgList, true);
   if (!L.n) L.n = Math.max(1, Math.ceil(L.qty || 1));
   var m = L.meta || {};
-  var nw = new Date();
+  /* v930 (Codex #914): tem in theo lenh da hoan tat tinh NSX, HSD tu gio lenh
+     ghi san xuat xong, khong tu luc in. Hoi may chu (tem_lenh.gio_tem, cung
+     moc_tem voi trang in) de so tren man trung so in ra. */
+  if (L.lenh && L.luc === undefined) {
+    L.luc = null;
+    api('vagabond.tem_lenh.gio_tem', { lenh: L.lenh }).then(function (r) {
+      if (mfgL !== L) return;
+      L.luc = (r && r.luc) || null;
+      if (L.luc && S.stack[S.stack.length - 1] === scrMfgLabel) scrMfgLabel();
+    }).catch(function () { });
+  }
+  var nw = L.luc ? new Date(String(L.luc).replace(' ', 'T')) : new Date();
   var nsx = ymdOf(nw), gsx = hmOf(nw).slice(0, 5), hsd = '', ghh = '';
   if (m.custom_han_dung_gio > 0) {
     var ex = new Date(nw.getTime() + m.custom_han_dung_gio * 3600000);
@@ -55717,7 +55728,7 @@ function hdGan(b) {
   }
 
   /* Ô Khác của phần an toàn: ghi thẳng vào hdE.an_toan, không vẽ lại (giữ con trỏ). */
-  var ks = b.querySelectorAll('.hd-khac:not(.hd-in)');
+  var ks = b.querySelectorAll('.hd-khac-at');
   for (var j = 0; j < ks.length; j++) {
     (function (o) {
       o.oninput = function () {
@@ -55915,7 +55926,7 @@ function hdGon(khoa, nhan, tom, giai, chips, buoc, them) {
 function hdChipKhac(attr, on) { return hdChonChip('Khác', attr, on, 'tự gõ'); }
 
 function hdOKhac(attr, gt, goiY, so) {
-  return '<input class="tin hd-khac" ' + attr + (so ? ' type="number" inputmode="numeric" min="1"' : ' maxlength="' + ((hdDm && hdDm.khac_toi_da) || 120) + '"') +
+  return '<input class="tin hd-khac hd-khac-at" ' + attr + (so ? ' type="number" inputmode="numeric" min="1"' : ' maxlength="' + ((hdDm && hdDm.khac_toi_da) || 120) + '"') +
     ' value="' + h(gt == null ? '' : gt) + '" placeholder="' + h(goiY) + '">';
 }
 

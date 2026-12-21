@@ -74,3 +74,10 @@ def _ngung_dung():
 	if at._co_o(at.O_GIO):
 		la("ô giờ của tem", frappe.db.get_value("Item", tp, at.O_GIO), 48)
 		la("đọc lại đúng giờ chính", doc["chang"]["chinh"], 48)
+
+
+@ca("v930 tem: câu đọc giờ lệnh sản xuất xong chạy trên Stock Entry thật; lệnh chưa có phiếu thì None")
+def _gio_lenh_tem():
+	from vagabond import tem_lenh as tl
+	la("lệnh không có phiếu Manufacture", tl.luc_san_xuat("WO-GIA-KHONG-CO-930"), None)
+	la("không lệnh", tl.luc_san_xuat(""), None)

@@ -374,3 +374,91 @@ def _danh_muc():
 	la("bơ lạt", A.goi_y_di_ung_nl("Bơ lạt Président"), ["sua"])
 	la("bột hạnh nhân", A.goi_y_di_ung_nl("Bột hạnh nhân"), ["hanh_nhan"])
 	la("đường", A.goi_y_di_ung_nl("Đường cát trắng"), [])
+
+
+@ca("v930 Codex #914: bấm thật trên màn (gộp dòng, Khác, gắn và sửa nhãn, QC), lưu, mở lại, dữ liệu gửi đi qua được cửa ghi")
+def _hanh_vi_man():
+	import json
+	import subprocess
+	import tempfile
+	with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as f:
+		json.dump(A.danh_muc(), f, ensure_ascii=False)
+		dm = f.name
+	try:
+		goi = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "huong_dan_an_toan_930.js")
+		r = subprocess.run(["node", goi, dm], capture_output=True, timeout=60)
+	finally:
+		os.unlink(dm)
+	ra = r.stdout.decode("utf-8").strip().splitlines()
+	la("node chạy được: " + r.stderr.decode("utf-8")[-400:], r.returncode, 0)
+	dung("node báo đạt", any(d.startswith("PASS") for d in ra))
+	gui = json.loads(ra[-1])
+	tt = A.chuan_hoa(gui["an_toan"])
+	la("mốc, giờ chính, trưng bày Khác 5 giờ qua cửa ghi", (tt["moc"], tt["chang"]["chinh"], tt["chang"]["trung_bay"]), ("ra_lo", 72, 5))
+	la("bảo quản Khác giữ chữ đã gõ", (tt["bao_quan"], tt["khac"]["bao_quan"]), ("khac", "Tủ 10°C, tránh gió"))
+	la("vết Khác giữ chữ", tt["khac"]["vet"], "Hạt thông")
+	d = A.chuan_tieu_chi(gui["tieu_chi"][0])
+	la("QC: chip + Khác ghép đúng thứ tự", d["xu_ly"], "Làm lại, Báo bếp trưởng, đổ bỏ")
+
+
+@ca("v930 Codex #914: tem tính hạn từ giờ lệnh sản xuất xong (ra lò 08:00, 4 giờ, in 10:00 thì 12:00), không từ lúc in")
+def _tem_theo_gio_san_xuat():
+	import datetime as dt
+	import frappe
+	in_luc = dt.datetime(2026, 12, 21, 10, 0)
+	ra_lo = dt.datetime(2026, 12, 21, 8, 0)
+	la("có giờ lệnh xong thì lấy giờ đó", T.moc_tem(in_luc, ra_lo), ra_lo)
+	la("giờ dạng chuỗi từ SQL", T.moc_tem(in_luc, "2026-12-21 08:00:00"), ra_lo)
+	la("chưa hoàn tất (in trước) thì lúc in", T.moc_tem(in_luc, None), in_luc)
+	la("giờ ghi sau lúc in (đồng hồ lệch) thì lúc in", T.moc_tem(in_luc, dt.datetime(2026, 12, 21, 11, 0)), in_luc)
+	la("chuỗi rác thì lúc in", T.moc_tem(in_luc, "hôm qua"), in_luc)
+	d = T.du_lieu_tem({"name": "TP", "custom_han_dung_gio": 4}, T.moc_tem(in_luc, ra_lo))
+	la("tem: NSX 08:00, HSD 12:00", (d["nsx_gio"], d["hsd_gio"], d["hsd_ngay"]), ("08:00", "12:00", "21/12/2026"))
+	# trang() thật: lệnh có phiếu Manufacture lúc 08:00 thì tem in 12:00.
+	import sys
+	import types
+	bat = []
+	KHONG = object()
+	gia_wz = types.ModuleType("werkzeug.wrappers")
+	gia_wz.Response = lambda html, mimetype=None: html
+	gia_fu = sys.modules.get("frappe.utils") or types.ModuleType("frappe.utils")
+	thay = [
+		(sys.modules, "werkzeug.wrappers", gia_wz),
+		(sys.modules, "frappe.utils", gia_fu),
+		(gia_fu, "now_datetime", lambda: in_luc),
+		(T, "luc_san_xuat", lambda lenh: bat.append(lenh) or ra_lo),
+		(T, "an_toan_tem", lambda ma: {}),
+		(frappe, "has_permission", lambda *a, **k: True),
+		(frappe, "session", types.SimpleNamespace(user="bep@vd.test")),
+		(frappe.db, "exists", lambda *a, **k: True),
+		(frappe, "get_meta", lambda dt_: types.SimpleNamespace(has_field=lambda f: True)),
+		(frappe.db, "get_value", lambda dt_, ma, f=None, as_dict=False, **k: (
+			"TP" if dt_ == "Work Order" else {"name": "TP", "item_name": "Bánh thử", "custom_han_dung_gio": 4})),
+	]
+	cu = []
+	for o, k, v in thay:
+		if o is sys.modules:
+			cu.append((o, k, o.get(k, KHONG)))
+			o[k] = v
+		else:
+			cu.append((o, k, getattr(o, k, KHONG)))
+			setattr(o, k, v)
+	try:
+		html = T.trang(lenh="WO-GIA-1")
+		la("trang() hỏi giờ của đúng lệnh", bat, ["WO-GIA-1"])
+		dung("trang() in HSD 12:00, không 14:00", "12:00" in html and "14:00" not in html)
+		bat[:] = []
+		html = T.trang(ma="TP")
+		la("in theo món (không lệnh) thì không hỏi giờ lệnh", bat, [])
+		dung("in theo món: HSD tính từ lúc in", "14:00" in html)
+	finally:
+		for o, k, v in reversed(cu):
+			if o is sys.modules:
+				if v is KHONG:
+					o.pop(k, None)
+				else:
+					o[k] = v
+			elif v is KHONG:
+				delattr(o, k)
+			else:
+				setattr(o, k, v)

@@ -262,7 +262,7 @@ function hdGan(b) {
   }
 
   /* Ô Khác của phần an toàn: ghi thẳng vào hdE.an_toan, không vẽ lại (giữ con trỏ). */
-  var ks = b.querySelectorAll('.hd-khac:not(.hd-in)');
+  var ks = b.querySelectorAll('.hd-khac-at');
   for (var j = 0; j < ks.length; j++) {
     (function (o) {
       o.oninput = function () {
@@ -460,7 +460,7 @@ function hdGon(khoa, nhan, tom, giai, chips, buoc, them) {
 function hdChipKhac(attr, on) { return hdChonChip('Khác', attr, on, 'tự gõ'); }
 
 function hdOKhac(attr, gt, goiY, so) {
-  return '<input class="tin hd-khac" ' + attr + (so ? ' type="number" inputmode="numeric" min="1"' : ' maxlength="' + ((hdDm && hdDm.khac_toi_da) || 120) + '"') +
+  return '<input class="tin hd-khac hd-khac-at" ' + attr + (so ? ' type="number" inputmode="numeric" min="1"' : ' maxlength="' + ((hdDm && hdDm.khac_toi_da) || 120) + '"') +
     ' value="' + h(gt == null ? '' : gt) + '" placeholder="' + h(goiY) + '">';
 }
 

@@ -96,5 +96,35 @@ function moiTruong() {
   q = await chayQz({ rong: 80, cuon: 1 });
   assert.strictEqual(q.trang[0].n, 1, 'giay cuon giu mot dai');
   assert.strictEqual(q.trang[0].cao, 0);
-  console.log('PASS 4 ca tem khong lo: man tem dong Ngay, giu duong co lo, in ca nhom theo lenh, QZ moi tem mot trang');
+  // 5. v930 Codex #914: lenh da hoan tat luc 08:00, han 4 gio, in luc 10:00 thi man xem
+  //    truoc ghi NSX 08:00, HSD 12:00 (cung moc_tem cua trang in), khong tinh tu luc in.
+  m = moiTruong();
+  function hai(n) { return (n < 10 ? '0' : '') + n; }
+  m.ctx.ymdOf = function (d) { return d.getFullYear() + '-' + hai(d.getMonth() + 1) + '-' + hai(d.getDate()); };
+  m.ctx.hmOf = function (d) { return hai(d.getHours()) + ':' + hai(d.getMinutes()) + ':00'; };
+  m.ctx.S = { stack: [] };
+  m.ctx.api = async function (mm, p) { m.ghi.api.push([mm, p]); return mm === 'vagabond.tem_lenh.gio_tem' ? { luc: '2026-10-03 08:00:00' } : {}; };
+  vm.runInContext("mfgL = { batch: '', lenh: 'WO-9', item: 'TP001', name: 'Bánh', qty: 1, meta: { custom_han_dung_gio: 4 } };", m.ctx);
+  m.ctx.S.stack.push(m.ctx.scrMfgLabel);
+  m.ctx.scrMfgLabel();
+  assert.deepStrictEqual(m.ghi.api.filter(function (c) { return c[0] === 'vagabond.tem_lenh.gio_tem'; }).map(function (c) { return c[1].lenh; }), ['WO-9'], 'hoi gio san xuat cua dung lenh');
+  await new Promise(function (r) { setTimeout(r, 0); });
+  assert(m.ghi.body.indexOf('<b>NSX</b> 2026-10-03 08:00') >= 0, 'NSX theo gio lenh xong: ' + m.ghi.body);
+  assert(m.ghi.body.indexOf('<b>HSD</b> 2026-10-03 12:00') >= 0, 'HSD = gio lenh xong + 4 gio: ' + m.ghi.body);
+  assert.strictEqual(m.ghi.api.filter(function (c) { return c[0] === 'vagabond.tem_lenh.gio_tem'; }).length, 1, 've lai khong hoi lan hai');
+  // 5b. Tem in theo mon (khong lenh): khong hoi, dung luc in
+  m.ghi.api = [];
+  vm.runInContext("mfgL = { batch: '', lenh: '', item: 'TP001', name: 'Bánh', qty: 1, meta: {} };", m.ctx);
+  m.ctx.scrMfgLabel();
+  assert.strictEqual(m.ghi.api.length, 0, 'khong lenh thi khong hoi gio');
+  // 5c. Tra loi muon khi da roi man tem: khong ve de man khac
+  m.ghi.body = 'MAN KHAC';
+  m.ctx.S.stack = [function khac() {}];
+  vm.runInContext("mfgL = { batch: '', lenh: 'WO-8', item: 'TP001', name: 'Bánh', qty: 1, meta: {} };", m.ctx);
+  var L8 = vm.runInContext('mfgL', m.ctx);
+  m.ctx.scrMfgLabel(); m.ghi.body = 'MAN KHAC';
+  await new Promise(function (r) { setTimeout(r, 0); });
+  assert.strictEqual(m.ghi.body, 'MAN KHAC', 'tra loi muon khong ve de man khac');
+  assert.strictEqual(L8.luc, '2026-10-03 08:00:00');
+  console.log('PASS 5 ca tem khong lo: man tem dong Ngay, giu duong co lo, in ca nhom theo lenh, QZ moi tem mot trang, gio tem theo lenh xong');
 })().catch(function (e) { console.error(e); process.exitCode = 1; });
