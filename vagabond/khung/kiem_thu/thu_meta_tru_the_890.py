@@ -355,3 +355,56 @@ def _man_duyet_ca():
 	dung("hỏi lại trước khi duyệt", "máy đã soát đủ" in k["hoi"])
 	dung("dòng thiếu nói lý do", "Máy soát: Chưa có biên lai" in k["chu_man"])
 	la("Marketing không có nút duyệt cả loạt", k["mkt_co_nut"], False)
+
+
+@ca("v925 Codex #888: giao dịch thẻ của hồ sơ đã duyệt không bị ghép lại cho hồ sơ khác cùng tiền, ở cả Việc cần làm, danh sách và xem")
+def _giu_gd_da_duyet():
+	import frappe
+
+	class D(dict):
+		__getattr__ = dict.get
+
+	a = D(name="HS-GIA-A", ma_gd="GIA-A", luc_tru="2026-12-16 10:00:00", so_tien=5000000, tien_te="VND", the="", tham_chieu="",
+		trang_thai=M.TT_DUYET, bien_lai="/private/files/a.pdf", khoa_the="gia:1", canh_bao="", tai_khoan_qc="", ly_do_tra="")
+	b = D(a, name="HS-GIA-B", ma_gd="GIA-B", luc_tru="2026-12-16 11:00:00", trang_thai=M.TT_CHUA, bien_lai="/private/files/b.pdf", khoa_the="")
+	gd = [{"khoa": "gia:1", "ngay_gd": "2026-12-17", "dv": "FACEBK *GIA", "tien": 5000000, "phan_loai": "meta"}]
+
+	def get_all(dt, filters=None, **k):
+		tt = (filters or {}).get("trang_thai")
+		return [x for x in (a, b) if not tt or x.trang_thai in tt[1]]
+	import sys
+	import types
+	vtd = types.ModuleType("vagabond.viec_tu_dong")
+	vtd.dong_viec = lambda loai, ma, nhom, phu, ngay, qh: {"loai": loai, "ma": ma, "nhom": nhom}
+	vtd_cu = sys.modules.get("vagabond.viec_tu_dong")
+	sys.modules["vagabond.viec_tu_dong"] = vtd
+	import vagabond
+	goi_cu = getattr(vagabond, "viec_tu_dong", None)
+	vagabond.viec_tu_dong = vtd
+	cu = (frappe.get_all, M._gd_the, M._vai, M._kiem, frappe.get_doc)
+	frappe.get_all, M._gd_the = get_all, (lambda cac_ky, cty=None: [dict(x) for x in gd])
+	M._vai, M._kiem = (lambda: {"Accounts Manager"}), (lambda vai: None)
+	frappe.get_doc = lambda dt, ten: {"HS-GIA-A": a, "HS-GIA-B": b}[ten]
+	sv_cu = getattr(frappe.db, "get_single_value", None)
+	frappe.db.get_single_value = lambda *x, **k: 1
+	try:
+		v = [x for x in M.viec({"Accounts Manager"}) if x["ma"] == "HS-GIA-B"]
+		la("Việc cần làm: B không thành máy soát đủ", [x["nhom"] for x in v], [])
+		ds = {r["name"]: r for r in M.danh_sach("2026-12-01", "2026-12-31")["rows"]}
+		la("danh sách: A giữ giao dịch", ds["HS-GIA-A"]["khoa_the"], "gia:1")
+		la("danh sách: B chưa thấy thẻ", ds["HS-GIA-B"]["soat"], ["Chưa thấy trên sao kê thẻ"])
+		la("xem B khớp danh sách", M.xem("HS-GIA-B")["soat"], ["Chưa thấy trên sao kê thẻ"])
+	finally:
+		frappe.get_all, M._gd_the, M._vai, M._kiem, frappe.get_doc = cu
+		if sv_cu is None:
+			delattr(frappe.db, "get_single_value")
+		else:
+			frappe.db.get_single_value = sv_cu
+		if vtd_cu is None:
+			sys.modules.pop("vagabond.viec_tu_dong", None)
+		else:
+			sys.modules["vagabond.viec_tu_dong"] = vtd_cu
+		if goi_cu is None:
+			delattr(vagabond, "viec_tu_dong")
+		else:
+			vagabond.viec_tu_dong = goi_cu

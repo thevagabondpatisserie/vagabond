@@ -693,6 +693,21 @@ def _gd_the(cac_ky, cty=None):
 	return ra
 
 
+def _khop_quanh(rows):
+	"""Ghép giao dịch thẻ cho các hồ sơ đang xét, MỘT nguồn cho danh sách, xem và Việc cần làm
+	(Codex #888). Hồ sơ mọi trạng thái quanh khoảng ngày (cả hồ sơ đã duyệt giữ khoá thẻ) cùng dự
+	ghép, để giao dịch đã thuộc hồ sơ khác không bị ghép lại cho hồ sơ đang xét. Trả {ma_gd: gd}."""
+	if not rows:
+		return {}
+	ngay = sorted(str(r.luc_tru or nowdate())[:10] for r in rows)
+	tu, den = add_days(ngay[0], -SO_NGAY_KHOP - 2), add_days(ngay[-1], SO_NGAY_KHOP + 2)
+	quanh = frappe.get_all(DT, filters=_loc({"luc_tru": ["between", [str(tu), str(den) + " 23:59:59"]]}),
+		fields=TRUONG_DS, limit_page_length=0)
+	co = {r.name for r in quanh}
+	cac = list(quanh) + [r for r in rows if r.name not in co]
+	return khop_ca_loat(cac, _gd_the(khoang_ky(add_days(ngay[0], -1), add_days(ngay[-1], SO_NGAY_KHOP))))
+
+
 def _dong(r, g):
 	ra = _dong_tho(r, g)
 	ra["soat"] = soat(ra)
@@ -716,8 +731,7 @@ def danh_sach(tu=None, den=None, trang_thai=None):
 	tu = getdate(tu or add_days(den, -30))
 	rows = frappe.get_all(DT, filters=_loc({"luc_tru": ["between", [str(tu) + " 00:00:00", str(den) + " 23:59:59"]]}),
 		fields=TRUONG_DS, order_by="luc_tru desc", limit_page_length=0)
-	gd = _gd_the(khoang_ky(add_days(tu, -1), add_days(den, SO_NGAY_KHOP)))
-	khop = khop_ca_loat(rows, gd)
+	khop = _khop_quanh(rows)
 	dem = dem_trang_thai(rows)
 	tong = sum(float(r.so_tien or 0) for r in rows if (r.tien_te or "VND") == "VND")
 	ds = [_dong(r, khop.get(r.ma_gd)) for r in rows if not trang_thai or r.trang_thai == trang_thai]
@@ -731,11 +745,7 @@ def danh_sach(tu=None, den=None, trang_thai=None):
 def xem(ten):
 	_kiem(VAI_LAP | VAI_DUYET | {"Accounts User"})
 	r = frappe.get_doc(DT, ten)
-	ngay = str(r.luc_tru or nowdate())[:10]
-	gd = _gd_the(khoang_ky(add_days(ngay, -1), add_days(ngay, SO_NGAY_KHOP)))
-	cac = frappe.get_all(DT, filters=_loc({"luc_tru": ["between", [str(add_days(ngay, -SO_NGAY_KHOP - 2)), str(add_days(ngay, SO_NGAY_KHOP + 2)) + " 23:59:59"]]}),
-		fields=TRUONG_DS, limit_page_length=0)
-	g = khop_ca_loat(cac, gd).get(r.ma_gd)
+	g = _khop_quanh([r]).get(r.ma_gd)
 	ra = _dong(r, g)
 	v = _vai()
 	ra.update({"ghi_chu": r.ghi_chu or "", "ly_do_tra": r.ly_do_tra or "", "bien_lai": r.bien_lai or "", "nguon": r.nguon or "",
@@ -919,8 +929,7 @@ def viec(vai):
 		fields=TRUONG_DS + ["ly_do_tra"], order_by="luc_tru desc", limit_page_length=0)
 	if not rows:
 		return []
-	ngay = sorted(str(r.luc_tru or nowdate())[:10] for r in rows)
-	khop = khop_ca_loat(rows, _gd_the(khoang_ky(add_days(ngay[0], -1), add_days(ngay[-1], SO_NGAY_KHOP))))
+	khop = _khop_quanh(rows)
 	ra = []
 	for r in rows:
 		d = _dong(r, khop.get(r.ma_gd))
