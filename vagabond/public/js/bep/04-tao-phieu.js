@@ -97,6 +97,16 @@ async function scrStep2() {
 }
 
 /* dung danh sach hang hoa day du tu [{item_code, qty, uom, note, time}] */
+/* v930: món Hàng cân (trái cây giao theo thùng nặng khác nhau) chỉ xin theo
+   Kg hoặc Gram. Máy chủ chặn đúng luật này (vagabond/hang_can.py); ở đây chỉ
+   bỏ Thùng, Rổ khỏi ô chọn để người xin không chọn nhầm rồi mới bị chặn. */
+function hcLaCan(u) { var k = String(u || '').trim().toLowerCase(); return k === 'kg' || k === 'gram'; }
+function hcLocDvt(us, hangCan) {
+  if (!hangCan) return us;
+  var can = (us || []).filter(function (u) { return hcLaCan(u.uom); });
+  return can.length ? can : us;
+}
+
 async function buildItems(reqs, existing) {
   var d = S.draft;
   existing = existing || [];
@@ -105,7 +115,7 @@ async function buildItems(reqs, existing) {
   var have = keep.map(function (it) { return it.item_code; });
   var need = codes.filter(function (c) { return have.indexOf(c) < 0; });
   if (need.length) {
-    var meta = await getList('Item', { fields: ['name', 'item_name', 'stock_uom', 'purchase_uom', 'item_group', 'image', 'custom_bep_phu_trach'], filters: { name: ['in', need] }, limit_page_length: 500 });
+    var meta = await getList('Item', { fields: ['name', 'item_name', 'stock_uom', 'purchase_uom', 'item_group', 'image', 'custom_bep_phu_trach', 'vgb_hang_can'], filters: { name: ['in', need] }, limit_page_length: 500 });
     var conv = await getList('UOM Conversion Detail', { parent: 'Item', fields: ['parent', 'uom', 'conversion_factor'], filters: { parent: ['in', need], parenttype: 'Item' }, limit_page_length: 500 });
     var bins = await getList('Bin', { fields: ['item_code', 'actual_qty'], filters: { item_code: ['in', need], warehouse: 'Kho tổng 307 - TV' }, limit_page_length: 500 });
     var bm = {}; bins.forEach(function (x) { bm[x.item_code] = x.actual_qty; });
@@ -113,14 +123,16 @@ async function buildItems(reqs, existing) {
     meta.forEach(function (m) {
       var us = conv.filter(function (c) { return c.parent === m.name; }).map(function (c) { return { uom: c.uom, cf: c.conversion_factor }; });
       if (!us.some(function (u) { return u.uom === m.stock_uom; })) us.unshift({ uom: m.stock_uom, cf: 1 });
+      us = hcLocDvt(us, m.vgb_hang_can);
       var r = rq[m.name] || {};
-      var dfl = (m.purchase_uom && us.some(function (u) { return u.uom === m.purchase_uom; })) ? m.purchase_uom : m.stock_uom;
+      var dfl = (m.purchase_uom && us.some(function (u) { return u.uom === m.purchase_uom; })) ? m.purchase_uom
+        : (m.vgb_hang_can && us.some(function (u) { return u.uom === 'Kg'; }) ? 'Kg' : m.stock_uom);
       var uom = (r.uom && us.some(function (u) { return u.uom === r.uom; })) ? r.uom : dfl;
       var cf = (us.filter(function (u) { return u.uom === uom; })[0] || { cf: 1 }).cf;
       keep.push({
         item_code: m.name, item_name: m.item_name, image: m.image || '',
         item_group: m.item_group || '', bep: m.custom_bep_phu_trach || '',
-        stock_uom: m.stock_uom, uom: uom, cf: cf, uoms: us,
+        stock_uom: m.stock_uom, uom: uom, cf: cf, uoms: us, hc: m.vgb_hang_can ? 1 : 0,
         qty: (r.qty > 0 ? r.qty : 1), time: hm(r.time || d.time), note: r.note || '', ton: bm[m.name] || 0
       });
     });
@@ -444,7 +456,8 @@ function scrStep3() {
       '<div class="del" data-x="' + i + '" title="Xoá món này">&times;</div></div>' +
       '<div class="stk"><div><div class="s1">Tồn kho tổng 307</div><div class="s2">' + num(it.ton) + ' ' + h(it.stock_uom) + '</div></div>' +
       '<div><div class="s1">Quy đổi</div><div class="s2">' + qd + '</div></div></div>' +
-      '<div class="qw"><div style="flex:1;min-width:0"><div class="lb">Số lượng đặt</div>' +
+      '<div class="qw"><div style="flex:1;min-width:0"><div class="lb">Số lượng đặt' +
+      (it.hc ? ' <b class="lbw">hàng cân, xin theo kí</b>' : '') + '</div>' +
       '<div class="qr"><div class="stp"><button data-m="' + i + '">&minus;</button>' +
       '<input type="number" inputmode="decimal" data-q="' + i + '" value="' + it.qty + '"><button data-p="' + i + '">+</button></div>' + uomSel + '</div></div></div>' +
       (T.hasTime ?
