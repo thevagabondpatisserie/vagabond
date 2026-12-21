@@ -1,0 +1,118 @@
+"""v930 ca TÍCH HỢP: chặn đặt trùng khi nhà cung cấp chưa giao (anh Việt họp Kho 21/12/2026).
+
+Dựng đơn mua THẬT của nhà cung cấp giả, món giả, kho riêng: đơn cũ quá hẹn chưa giao thì
+ERPNext không ghi sổ được đơn mới cho cùng món (hook before_submit), tới khi Thu mua hẹn lại
+ngày giao hoặc huỷ phần chưa giao. Gọi thật execute() của bản vá tích tin trên nhóm Zalo giả.
+Mọi thứ lùi về điểm lưu (nen.py), không đụng đơn mua thật.
+"""
+
+import uuid
+from unittest.mock import patch
+
+import frappe
+from frappe.utils import add_days, today
+
+from vagabond import don_mua_cho, nhan_hang
+from vagabond.khung.kiem_that.nen import ca, cong_ty, dung, khong_nem, la
+from vagabond.khung.kiem_that.thu_ma_cap_so import _mon_thu
+from vagabond.khung.kiem_that.thu_tra_thieu_639 import _luu
+
+
+def _po(ct, ncc, ma, kho, ngay, hen, so=4):
+	return _luu(frappe.get_doc(dict(doctype="Purchase Order", company=ct, supplier=ncc, currency="VND", conversion_rate=1,
+		transaction_date=ngay, schedule_date=hen,
+		items=[dict(item_code=ma, qty=so, rate=1000, warehouse=kho, schedule_date=hen)])))
+
+
+def _bi_chan(nhan, po):
+	try:
+		po.submit()
+	except frappe.ValidationError as e:
+		dung("%s: câu rõ: %s" % (nhan, str(e)[:140]), "đơn cũ quá hẹn" in str(e))
+		la("%s: đơn mới vẫn nháp" % nhan, frappe.db.get_value("Purchase Order", po.name, "docstatus"), 0)
+	else:
+		raise AssertionError("%s: đơn mới phải bị chặn" % nhan)
+
+
+@ca("v930 thật: món còn đơn cũ quá hẹn thì không ghi sổ được đơn mới; hẹn lại hay huỷ phần chưa giao thì được; món khác không dính")
+def _chan_that():
+	from vagabond.khung.kiem_that.gram_bom_252 import _kho_rieng
+
+	ct = cong_ty()
+	kho, _tk = _kho_rieng(ct, "930-DAT")
+	ncc = _luu(frappe.get_doc(dict(doctype="Supplier", supplier_name="KT930 NCC giả " + frappe.generate_hash(length=8),
+		supplier_group=frappe.db.get_value("Supplier Group", {"is_group": 0}, "name"), supplier_type="Company"))).name
+	a = _mon_thu("KT930-A-" + uuid.uuid4().hex[:8])
+	b = _mon_thu("KT930-B-" + uuid.uuid4().hex[:8])
+	la("site có ô Hẹn giao lại", don_mua_cho.co_o_hen_lai(), True)
+	cu = _po(ct, ncc, a, kho, add_days(today(), -12), add_days(today(), -5))
+	if khong_nem("ghi sổ đơn cũ (chưa có đơn nào trước)", cu.submit) is None and cu.docstatus != 1:
+		return
+	theo = don_mua_cho.mon_da_dat('["%s", "%s"]' % (a, b))["mon"]
+	la("màn xin mua thấy món đã đặt, trễ 5 ngày", [(x["don"], x["qua_hen"], x["tre_ngay"], x["con_lai"]) for x in theo.get(a) or []],
+		[(cu.name, 1, 5, 4.0)])
+	la("món chưa đặt không có dòng", theo.get(b), None)
+	_bi_chan("đặt lại khi đơn cũ trễ", _po(ct, ncc, a, kho, today(), add_days(today(), 2)))
+	khac = _po(ct, ncc, b, kho, today(), add_days(today(), 2))
+	khong_nem("món khác không dính", khac.submit)
+	# Đơn còn trong hẹn không chặn: đặt thêm khi hàng cũ đang trên đường là việc thường.
+	them = _po(ct, ncc, b, kho, today(), add_days(today(), 3))
+	khong_nem("đơn cũ còn trong hẹn không chặn", them.submit)
+	# Hẹn lại: đơn cũ ra khỏi quá hẹn tới ngày đó.
+	r = khong_nem("hẹn lại ngày giao", lambda: don_mua_cho.hen_lai(cu.name, add_days(today(), 3), "NCC hứa giao"))
+	la("ghi ô hẹn lại", (r or {}).get("hen_lai"), add_days(today(), 3))
+	la("ô hẹn lại trên đơn", str(frappe.db.get_value("Purchase Order", cu.name, don_mua_cho.O_HEN_LAI)), add_days(today(), 3))
+	moi = _po(ct, ncc, a, kho, today(), add_days(today(), 2))
+	khong_nem("hẹn lại xong thì đặt thêm được", moi.submit)
+	moi.cancel()
+	# NCC lại trễ hẹn lại: chặn tiếp; Thu mua huỷ phần chưa giao thì được.
+	frappe.db.set_value("Purchase Order", cu.name, don_mua_cho.O_HEN_LAI, add_days(today(), -1), update_modified=False)
+	_bi_chan("trễ cả hẹn lại", _po(ct, ncc, a, kho, today(), add_days(today(), 2)))
+	khong_nem("huỷ phần chưa giao", lambda: nhan_hang.dong_con_lai(cu.name, "NCC báo hết hàng giả"))
+	la("đơn cũ đã đóng", frappe.db.get_value("Purchase Order", cu.name, "status"), "Closed")
+	sau = _po(ct, ncc, a, kho, today(), add_days(today(), 2))
+	khong_nem("huỷ phần chưa giao xong thì đặt được", sau.submit)
+	try:
+		don_mua_cho.hen_lai(cu.name, add_days(today(), 3))
+	except frappe.ValidationError as e:
+		dung("đơn đã đóng không hẹn lại được: " + str(e)[:100], "không còn chờ giao" in str(e))
+	else:
+		raise AssertionError("Đơn đã đóng phải không hẹn lại được")
+	ds = [x["name"] for x in don_mua_cho.ds_qua_hen() if x["name"] in (cu.name, sau.name)]
+	la("tin 08:00 không còn đơn đã đóng, đơn mới trong hẹn", ds, [])
+	for p in (sau, them, khac):
+		p.reload()
+		p.cancel()
+
+
+@ca("v930 thật: bản vá execute() tích ba tin mới theo mốc cho nhóm Zalo giả; chạy lại không đổi; nhóm thật giữ nguyên")
+def _ban_va_930():
+	from vagabond.patches import v930_tin_hang_cho_ve as vt
+
+	that = {r.name: r.tin_nhan for r in frappe.get_all("Vagabond Kenh Zalo",
+		filters={"parenttype": "Vagabond Settings", "parentfield": "zalo_nhom"}, fields=["name", "tin_nhan"], limit_page_length=0)}
+	ten = []
+	for i, tn in enumerate(("tm_yeu_cau_mua", "bep_ycsx_moi", "bh_dat_ban")):
+		d = frappe.get_doc(dict(doctype="Vagabond Kenh Zalo", parent="Vagabond Settings", parenttype="Vagabond Settings",
+			parentfield="zalo_nhom", idx=930 + i, ten_nhom="Nhóm kiểm 930 số %d" % i, tin_nhan=tn, bat=0))
+		d.name = "KIEM930-" + frappe.generate_hash(length=8)
+		d.db_insert()
+		ten.append(d.name)
+	goc = frappe.get_all
+
+	def chi_nhom_ca(dt, *a, **k):
+		if dt == "Vagabond Kenh Zalo":
+			k = dict(k, filters=dict(k.get("filters") or {}, name=["in", ten]))
+		return goc(dt, *a, **k)
+
+	with patch.object(frappe, "get_all", side_effect=chi_nhom_ca):
+		la("lần đầu đổi hai nhóm", vt.execute(), 2)
+		la("chạy lại không đổi", vt.execute(), 0)
+	doc = {n: frappe.db.get_value("Vagabond Kenh Zalo", n, "tin_nhan") for n in ten}
+	dung("nhóm Thu mua nhận tin bộ phận hỏi hàng: " + str(doc[ten[0]]), "tm_bo_phan_hoi_hang" in (doc[ten[0]] or ""))
+	dung("nhóm Bếp nhận tin hàng trễ hẹn: " + str(doc[ten[1]]), "bep_hang_cho_ve" in (doc[ten[1]] or ""))
+	la("nhóm không nhận mốc giữ nguyên", doc[ten[2]], "bh_dat_ban")
+	sau = {r.name: r.tin_nhan for r in frappe.get_all("Vagabond Kenh Zalo",
+		filters={"parenttype": "Vagabond Settings", "parentfield": "zalo_nhom", "name": ["not in", ten]},
+		fields=["name", "tin_nhan"], limit_page_length=0)}
+	dung("nhóm thật giữ nguyên", sau == that)

@@ -30,6 +30,23 @@ Bộ phận xin thu mua đặt hàng từ nhà cung cấp về kho. Thu mua duy�
 - Món chưa có mã hàng thì ghi vào Ghi chú chung.
 - Mua cho nghiên cứu phát triển: xem chương Sản xuất.
 
+## Món đã đặt mà nhà cung cấp chưa giao khi xin mua
+Từ khoá: món đã đặt, chưa về, nhà cung cấp chưa giao, quên giao, xin thêm, đặt trùng, Nhắc Thu mua, hàng trễ hẹn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi bộ phận xin mua | Yêu cầu mua hàng, bước nhập số lượng | [[Nhắc Thu mua]] |
+
+Món Thu mua đã đặt nhà cung cấp mà chưa về thì thẻ món hiện khối vàng (còn trong hẹn) hoặc đỏ (trễ hẹn): đặt nhà cung cấp nào, hẹn ngày nào, còn chờ bao nhiêu.
+
+**Các bước**
+1. Thấy khối đỏ: đừng xin thêm, bấm [[Nhắc Thu mua]]. Thu mua nhận tin Zalo để hỏi nhà cung cấp.
+2. Thấy khối vàng: chỉ xin thêm nếu số đang chờ không đủ dùng.
+
+**Lưu ý**
+- Mỗi người mỗi món mỗi ngày nhắc một lần.
+- 08:00 mỗi sáng, nhóm Zalo của Bếp và cửa hàng nhận tin món mình đã xin, đặt rồi mà trễ hẹn.
+
 ## Lấy món từ mẫu đã lưu và lưu danh sách thành mẫu
 Từ khoá: mẫu đơn, mẫu đặt hàng, đơn hàng tuần, danh sách cố định, lưu mẫu, xoá mẫu, đổi tên mẫu, ghi đè mẫu, template
 
@@ -337,6 +354,25 @@ Xem đơn đã gửi nhà cung cấp, đã nhận bao nhiêu, đã lên hoá đ�
 **Lưu ý**
 - Tháng 8/2026 từng có 26 thư đơn mua không đi mà màn vẫn báo xong. Thấy Gửi lỗi thì báo quản trị hệ thống, đừng gửi lại liên tục.
 - Đơn còn món chưa về: kho nhận tiếp ở màn Nhập kho, thẻ [[Còn phải nhận]] (xem chương Kho).
+
+## Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
+Từ khoá: đơn cũ quá hẹn, trễ hẹn, nhà cung cấp quên giao, không giao, đặt trùng, giao gộp, kho nhận dư, hẹn lại, huỷ phần chưa giao, đóng đơn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Đơn mua hàng (bấm vào đơn), Gom yêu cầu mua | [[Huỷ phần chưa giao]], [[Hẹn lại ngày giao]] |
+
+Món còn đơn cũ quá ngày hẹn mà nhà cung cấp chưa giao thì máy không cho ghi sổ đơn mới cho món đó (cả trên app lẫn Desk), để nhà cung cấp không giao gộp hai đơn làm kho nhận dư.
+
+**Các bước**
+1. Hỏi nhà cung cấp còn giao không.
+2. Không giao nữa: bấm [[Huỷ phần chưa giao]], ghi lý do. Kho không nhận phần đó nữa; số đã nhận giữ nguyên.
+3. Hứa giao: bấm [[Hẹn lại ngày giao]], chọn ngày (tới 60 ngày). Hết ngày đó mà chưa giao thì bị chặn lại.
+4. Ở Gom yêu cầu mua, món có chip đỏ Đơn cũ quá hẹn có hai nút ngay dưới tên món. Chip lọc Đơn cũ quá hẹn gom các món này.
+
+**Lưu ý**
+- Đơn còn trong hẹn không chặn: đặt thêm khi hàng cũ đang trên đường vẫn được.
+- Tin 08:00 đơn mua trễ hẹn ghi "cần chọn" khi đơn trễ từ 3 ngày mà chưa về món nào.
 
 ## Tạo nhà cung cấp mới
 Từ khoá: tạo nhà cung cấp, thêm NCC, nhà cung cấp mới, mở hồ sơ NCC, mã số thuế, MST, tra cứu MST, người bán, supplier

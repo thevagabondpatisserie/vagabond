@@ -85,6 +85,8 @@ function gmChipMon(m, homNay, daSua) {
     : ton + 0.0001 >= xin ? { t: 'Kho tổng đủ ' + kl(ton, m.dvt), c: 'g' }
       : { t: 'Kho tổng còn ' + kl(ton, m.dvt), c: 'w' });
   if ((Number(m.cho_ve) || 0) > 0) ra.push({ t: 'Đang chờ về ' + kl(m.cho_ve, m.dvt), c: 'w' });
+  /* v930: còn đơn cũ quá hẹn chưa giao thì chưa chốt được món này (don_mua_cho.py). */
+  if ((m.don_qua_hen || []).length) ra.push({ t: 'Đơn cũ quá hẹn', c: 'r' });
   ra.push(m.thue == null ? { t: 'Món chưa khai VAT', c: 'w' } : { t: 'VAT ' + num(m.thue) + '%', c: 'b' });
   if (daSua) ra.push({ t: 'Đã sửa số mua', c: 'b' });
   return ra;
@@ -93,6 +95,7 @@ function gmChipMon(m, homNay, daSua) {
 /* THUẦN: món có hợp chip lọc đang chọn không. */
 function gmHopLoc(m, g, loc, homNay) {
   if (loc === 'gap') return gmGap(m, homNay);
+  if (loc === 'cu') return (m.don_qua_hen || []).length > 0;
   if (loc === 'kho') return (Number(m.ton) || 0) > 0;
   if (loc === 'ncc') return !g.ncc;
   if (loc === 'sua') return GM.sua[m.ma] != null && Math.abs((Number(GM.sua[m.ma]) || 0) - m.xin) > 0.0001;
@@ -122,6 +125,7 @@ function gmMon(m, i) {
     '<input class="tin" data-gmsl="' + h(m.ma) + '" inputmode="decimal" value="' + h(gmSoMua(m)) + '" ' +
     'style="width:84px;margin:0;text-align:center;flex:none' + (lech ? ';border-color:#0B7C93;font-weight:700' : '') + '" aria-label="Số mua ' + h(m.ten) + '">' +
     '</div>' +
+    ((m.don_qua_hen || []).length ? '<div style="padding:0 14px 10px 14px">' + dcKhoi(m.don_qua_hen) + '</div>' : '') +
     (mo ? '<div style="padding:0 14px 10px 14px;font-size:13px;color:#5a6070;line-height:1.7">' +
       m.phieu.map(function (p) {
         return '• ' + h(p.phieu) + ' · ' + h(p.bo_phan || 'bộ phận chưa ghi') + ' · ' + kl(p.xin, m.dvt) + (p.ngay ? ' · cần ' + h(dmy(p.ngay)) : '');
@@ -157,13 +161,13 @@ function gmTienDo() {
 
 /* Chip lọc đầu màn, bấm được. Đếm theo món. */
 function gmChipLoc(nhom) {
-  var hn = today(), dem = { '': 0, gap: 0, kho: 0, ncc: 0, sua: 0 };
+  var hn = today(), dem = { '': 0, gap: 0, cu: 0, kho: 0, ncc: 0, sua: 0 };
   nhom.forEach(function (g) {
     (g.mon || []).forEach(function (m) {
-      ['', 'gap', 'kho', 'ncc', 'sua'].forEach(function (k) { if (gmHopLoc(m, g, k, hn)) dem[k]++; });
+      ['', 'gap', 'cu', 'kho', 'ncc', 'sua'].forEach(function (k) { if (gmHopLoc(m, g, k, hn)) dem[k]++; });
     });
   });
-  var ds = [['', 'Tất cả'], ['gap', '🔴 Cần gấp'], ['kho', '📦 Kho tổng còn hàng'], ['ncc', '⚠️ Chưa có nhà cung cấp'], ['sua', '✏️ Đã sửa số']];
+  var ds = [['', 'Tất cả'], ['gap', '🔴 Cần gấp'], ['cu', '⏰ Đơn cũ quá hẹn'], ['kho', '📦 Kho tổng còn hàng'], ['ncc', '⚠️ Chưa có nhà cung cấp'], ['sua', '✏️ Đã sửa số']];
   return '<div class="chips" style="flex-wrap:wrap;overflow:visible">' + ds.filter(function (x) { return !x[0] || dem[x[0]]; }).map(function (x) {
     return '<button type="button" class="chip' + (GM.loc === x[0] ? ' on' : '') + '" data-gmloc="' + x[0] + '">' + h(x[1]) + ' ' + dem[x[0]] + '</button>';
   }).join('') + '</div>';
@@ -228,6 +232,9 @@ async function scrGomMua(giu) {
     };
   });
   b.onclick = async function (e) {
+    /* v930: hai nút của khối đơn cũ quá hẹn; xong thì đọc lại danh sách (số chờ về đổi). */
+    var xong = await dcBam(e);
+    if (xong !== null) { if (xong) { GM.d = null; await scrGomMua(); } return; }
     var lc = e.target.closest('[data-gmloc]');
     if (lc) { GM.loc = lc.getAttribute('data-gmloc') || ''; return scrGomMua(1); }
     var c = e.target.closest('[data-gmchot]');
@@ -263,6 +270,11 @@ async function gmChot(g) {
   var dong = gmDongChot(g);
   var hong = dong.filter(function (x) { return x.sl == null || isNaN(Number(x.sl)) || Number(x.sl) < 0; });
   if (hong.length) return toast('Còn ô số mua để trống hoặc gõ sai, gõ 0 nếu chưa mua đợt này', 5000);
+  /* v930: máy chủ chặn món còn đơn cũ quá hẹn; báo ngay tại đây, nói rõ món nào và bấm gì. */
+  var cu = (g.mon || []).filter(function (m) { return (m.don_qua_hen || []).length && Number(gmSoMua(m)) > 0; });
+  if (cu.length) {
+    return toast((cu.length === 1 ? cu[0].ten : cu.length + ' món') + ' còn đơn cũ quá hẹn chưa giao. Bấm Huỷ phần chưa giao hoặc Hẹn lại ngày giao ngay dưới tên món, hoặc gõ 0 nếu chưa mua đợt này.', 8000);
+  }
   var ncc = '', tenNcc = g.ten_ncc;
   if (!g.ncc) {
     var c = await gmChonNcc();

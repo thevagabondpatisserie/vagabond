@@ -24,6 +24,83 @@ function thuChip(tt) {
     m[2] + ' ' + h(tt) + '</span>';
 }
 
+/* ---------- v930 Chặn đặt trùng khi nhà cung cấp chưa giao (anh Việt họp Kho 21/12/2026) ----------
+
+   Nhà cung cấp quên giao, bộ phận không biết lại xin, Thu mua đặt thêm đơn, nhà cung
+   cấp giao gộp cả hai và kho nhận dư. Máy chủ (vagabond/don_mua_cho.py) không cho ghi
+   sổ đơn mới cho món còn đơn cũ quá hẹn, tới khi Thu mua chọn một trong hai nút dưới.
+   Dùng chung ở màn Đơn mua hàng (chi tiết đơn) và Gom yêu cầu mua (thẻ món).
+
+   Tiền tố dc = đơn cũ. */
+
+/* THUẦN: một dòng mô tả đơn cũ còn nợ hàng. */
+function dcCau(x) {
+  return 'Đơn ' + x.don + ' · ' + (x.ten_ncc || '') + ' · hẹn ' + dmy(x.hen).slice(0, 5) +
+    (x.qua_hen ? ', trễ ' + x.tre_ngay + ' ngày' : '') + ' · còn chờ ' + kl(x.con_lai, x.dvt);
+}
+
+/* Khối đơn cũ quá hẹn kèm hai nút. ds: [{don, ten_ncc, hen, tre_ngay, con_lai, dvt, qua_hen}]. */
+function dcKhoi(ds) {
+  if (!ds || !ds.length) return '';
+  return '<div data-dckhoi style="margin:8px 0 2px;background:#fff1f0;border:1.5px solid #fecdca;border-radius:10px;padding:10px 12px">' +
+    '<div style="font-size:13px;color:#7a271a;font-weight:700;line-height:1.5">Còn đơn cũ quá hẹn chưa giao. Chọn một nút trước khi đặt thêm, kẻo nhà cung cấp giao gộp, kho nhận dư.</div>' +
+    ds.map(function (x) {
+      return '<div style="margin-top:8px;font-size:13px;color:#374151;line-height:1.5">' + h(dcCau(x)) + '</div>' +
+        '<div style="display:flex;gap:8px;margin-top:6px">' +
+        '<button type="button" class="btn gh" data-dchuy="' + h(x.don) + '" style="flex:1;margin:0;min-height:44px;font-size:13px;color:#b3261e;border-color:#fecdca">Huỷ phần chưa giao</button>' +
+        '<button type="button" class="btn gh" data-dchen="' + h(x.don) + '" style="flex:1;margin:0;min-height:44px;font-size:13px">Hẹn lại ngày giao</button></div>';
+    }).join('') + '</div>';
+}
+
+/* Nhà cung cấp báo không giao nữa: đóng phần còn nợ (nhan_hang.dong_con_lai, mở lại được). */
+async function dcHuy(don) {
+  var ly = await promptSheet('Huỷ phần chưa giao của đơn ' + don,
+    'Vì sao? Ví dụ: nhà cung cấp báo hết hàng, quên giao nên đã đặt nơi khác.');
+  if (ly === null) return false;
+  if (!String(ly).trim()) { toast('Phải ghi lý do thì sau này còn biết vì sao đơn không nhận đủ.', 5000); return false; }
+  if (!await confirmSheet('Huỷ phần chưa giao?',
+    'Kho sẽ không nhận hàng của đơn ' + don + ' nữa. Nhà cung cấp mang tới thì trả lại. Số đã đặt, đã nhận giữ nguyên; mở lại được ở Desk nếu huỷ nhầm.',
+    'Huỷ phần chưa giao', true)) return false;
+  busy(1);
+  try { await api('vagabond.nhan_hang.dong_con_lai', { don: don, ly_do: String(ly).trim() }); toast('Đã huỷ phần chưa giao của đơn ' + don, 5000); return true; }
+  catch (e) { toast(errMsg(e), 7000); return false; }
+  finally { busy(0); }
+}
+
+/* Nhà cung cấp hứa giao ngày khác: ghi ngày hẹn lại (don_mua_cho.hen_lai). */
+async function dcHen(don) {
+  var ngay = await hoiNgay(addDays(today(), 1), 'Nhà cung cấp hứa giao ngày nào?');
+  if (!ngay) return false;
+  busy(1);
+  try {
+    var r = await api('vagabond.don_mua_cho.hen_lai', { don: don, ngay: ngay, ly_do: 'nhà cung cấp hứa giao' });
+    toast('Đã hẹn lại đơn ' + don + ' ngày ' + dmy(r.hen_lai), 5000); return true;
+  } catch (e) { toast(errMsg(e), 7000); return false; }
+  finally { busy(0); }
+}
+
+/* Chi tiết một đơn còn nợ hàng: trễ hẹn thì nói rõ, kèm hai nút. Đơn đã đóng, đã huỷ, nháp thì thôi. */
+function dcDonNay(d) {
+  if (!(d.con_nhan > 0.0001) || d.docstatus !== 1 || ['huy', 'dong', 'nhap'].indexOf(d.nhom) >= 0) return '';
+  var tre = (d.tre_ngay || 0) > 0;
+  return '<div data-dckhoi style="margin-top:9px;background:' + (tre ? '#fff1f0;border:1.5px solid #fecdca' : '#f7f8fa;border:1.5px solid #e5e7eb') +
+    ';border-radius:10px;padding:10px 12px">' +
+    '<div style="font-size:13px;line-height:1.55;color:' + (tre ? '#7a271a' : '#374151') + '">' +
+    (tre ? '<b>Trễ hẹn ' + d.tre_ngay + ' ngày.</b> Hỏi nhà cung cấp rồi chọn: không giao nữa thì Huỷ phần chưa giao; hứa giao thì Hẹn lại ngày giao. Chưa chọn thì không đặt thêm được món của đơn này.'
+      : 'Nhà cung cấp báo không giao nữa thì Huỷ phần chưa giao; đổi ngày giao thì Hẹn lại ngày giao.') + '</div>' +
+    '<div style="display:flex;gap:8px;margin-top:8px">' +
+    '<button type="button" class="btn gh" data-dchuy="' + h(d.name) + '" style="flex:1;margin:0;min-height:44px;font-size:13px;color:#b3261e;border-color:#fecdca">Huỷ phần chưa giao</button>' +
+    '<button type="button" class="btn gh" data-dchen="' + h(d.name) + '" style="flex:1;margin:0;min-height:44px;font-size:13px">Hẹn lại ngày giao</button></div></div>';
+}
+
+/* Bấm trong khối đơn cũ. Trả true nếu đã xử lý xong (nơi gọi vẽ lại màn). null nếu không phải nút của khối. */
+async function dcBam(e) {
+  var t = e.target.closest('[data-dchuy],[data-dchen]');
+  if (!t) return null;
+  e.stopPropagation();
+  return t.hasAttribute('data-dchuy') ? dcHuy(t.getAttribute('data-dchuy')) : dcHen(t.getAttribute('data-dchen'));
+}
+
 async function scrDonMua() {
   frame('Đơn mua hàng', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc đơn mua hàng...</div></div>');
   var kq;
@@ -57,7 +134,7 @@ async function scrDonMua() {
         '<div style="flex:1;min-width:0">' +
         '<b style="font-size:14.5px">' + h(d.supplier_name || d.supplier) + '</b>' +
         '<div style="font-size:12px;color:#98a2b3">' + h(d.name) + ' · đặt ' + ngayNgan(d.ngay) +
-        (d.hen ? ' · hẹn ' + ngayNgan(d.hen) : '') + '</div>' +
+        (d.hen ? ' · hẹn ' + (d.hen_lai ? 'lại ' : '') + ngayNgan(d.hen) : '') + '</div>' +
         '<div style="font-size:12px;color:' + mau + ';font-weight:600;margin-top:3px">' + h(ten) +
         (d.tre_ngay ? ' ' + d.tre_ngay + ' ngày' : '') +
         (d.nhom === 'nhan_mot_phan' ? ' · đã nhận ' + Math.round(d.per_received) + '%' : '') +
@@ -90,12 +167,13 @@ async function scrDonMuaXem() {
   var html = '<div class="card" style="padding:13px 14px;line-height:1.7">' +
     '<b style="font-size:15px">' + h(d.ten_ncc || d.ncc) + '</b>' +
     '<div style="font-size:12.5px;color:#6b7280">' + h(d.name) + ' · đặt ngày ' + ngayNgan(d.ngay) +
-    (d.hen ? ' · hẹn giao ' + ngayNgan(d.hen) : '') + '</div>' +
+    (d.hen ? ' · hẹn giao ' + ngayNgan(d.hen) : '') + (d.hen_lai ? ' · hẹn lại ' + ngayNgan(d.hen_lai) : '') + '</div>' +
     '<div style="font-size:13px;margin-top:6px">Đã nhận <b>' + Math.round(d.da_nhan) + '%</b> · đã lên hoá đơn <b>' + Math.round(d.da_hoa_don) + '%</b></div>' +
     (d.con_nhan > 0.0001
       ? '<div style="margin-top:9px;background:#fff6e5;border:1.5px solid #fde3a7;border-radius:9px;padding:10px 12px;font-size:13px;color:#8a5b00">' +
         'Đơn này còn nợ <b>' + money(d.con_nhan) + '</b> đơn vị của <b>' + d.so_mon_con + ' món</b>. Kho vào màn Nhập kho, tab "Còn phải nhận" để nhận đợt tiếp theo.</div>'
       : '') +
+    dcDonNay(d) +
     '</div>';
 
   html += '<div class="sec">Mặt hàng</div><div class="card" style="padding:6px 14px">' +
@@ -149,7 +227,9 @@ async function scrDonMuaXem() {
     '</div>';
 
   var bx = frame('Đơn mua hàng', html);
-  bx.onclick = function (e) {
+  bx.onclick = async function (e) {
+    var xong = await dcBam(e);
+    if (xong !== null) { if (xong) go(scrDonMuaXem, true); return; }
     if (!e.target.closest('[data-thugiaithich]')) return;
     var n = document.getElementById('thuNhac');
     if (n) n.style.display = n.style.display === 'none' ? 'block' : 'none';

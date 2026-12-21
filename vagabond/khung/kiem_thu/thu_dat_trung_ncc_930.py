@@ -1,0 +1,303 @@
+# -*- coding: utf-8 -*-
+"""v930: chặn đặt trùng khi nhà cung cấp chưa giao (anh Việt họp Kho 21/12/2026).
+
+A. Món còn đơn cũ QUÁ HẸN chưa giao thì không ghi sổ được đơn mới, tới khi Thu
+   mua bấm Huỷ phần chưa giao hoặc Hẹn lại ngày giao.
+B. Bộ phận xin mua thấy món đã đặt mà chưa về, có nút Nhắc Thu mua; 08:00 bộ
+   phận đã xin nhận tin món trễ hẹn.
+
+Phần thuần của vagabond/don_mua_cho.py, hàng rào before_submit với cơ sở dữ liệu
+giả, một nguồn cho chữ "quá hẹn", và hành vi màn app (nạp nguyên app_bep.js vào
+node). Dữ liệu giả.
+"""
+import io
+import json
+import os
+import re
+import subprocess
+import sys
+
+from vagabond.khung.kiem_thu.nen import ca, dung, la, nem, gia_lap
+
+gia_lap()
+
+if not hasattr(sys.modules["frappe"].utils, "get_url"):
+	sys.modules["frappe"].utils.get_url = lambda *a, **k: "https://vagabond.test"
+
+from vagabond import don_mua_cho as dm  # noqa: E402
+
+GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+def _doc(ten):
+	return io.open(os.path.join(GOC, ten), encoding="utf-8").read()
+
+
+def _dong(**k):
+	d = {"ma": "NL-1", "ten_mon": "Bột giả", "don": "PO-1", "ncc": "NCC-1", "ten_ncc": "NCC giả", "ngay": "2026-12-01",
+		"hen": "2026-12-10", "hen_lai": None, "con_lai": 5, "dvt": "Kg", "da_nhan_don": 0}
+	d.update(k)
+	return d
+
+
+@ca("v930 hẹn hiệu lực: lấy ngày muộn hơn giữa hẹn trên đơn và hẹn lại; trống bên nào lấy bên kia")
+def _hen():
+	la("chỉ hẹn trên đơn", dm.hen_hieu_luc("2026-12-10", None), "2026-12-10")
+	la("hẹn lại muộn hơn", dm.hen_hieu_luc("2026-12-10", "2026-12-24"), "2026-12-24")
+	la("hẹn lại sớm hơn không kéo lùi", dm.hen_hieu_luc("2026-12-10", "2026-12-05"), "2026-12-10")
+	la("chỉ hẹn lại", dm.hen_hieu_luc("", "2026-12-24"), "2026-12-24")
+	la("không có gì", dm.hen_hieu_luc(None, None), "")
+	import datetime
+	la("nhận kiểu ngày và giờ", dm.hen_hieu_luc(datetime.date(2026, 12, 10), datetime.datetime(2026, 12, 11, 23, 59)), "2026-12-11")
+
+
+@ca("v930 quá hẹn: hôm nay còn trong hẹn; 28/02, cuối tháng, cuối năm; hẹn lại kéo dài hẹn")
+def _qua_hen():
+	la("đúng ngày hẹn chưa quá", dm.la_qua_hen("2026-12-21", None, "2026-12-21"), False)
+	la("qua một ngày là quá", dm.la_qua_hen("2026-12-20", None, "2026-12-21"), True)
+	la("hẹn lại tới 24 thì chưa quá", dm.la_qua_hen("2026-12-10", "2026-12-24", "2026-12-21"), False)
+	la("hẹn lại cũng trễ", dm.la_qua_hen("2026-12-10", "2026-12-15", "2026-12-21"), True)
+	la("không hẹn thì không quá", dm.la_qua_hen(None, None, "2026-12-21"), False)
+	la("28/02 qua 01/03 trễ 1 ngày", dm.so_ngay_tre("2027-02-28", None, "2027-03-01"), 1)
+	la("31/12 qua 02/01 trễ 2 ngày", dm.so_ngay_tre("2026-12-31", None, "2027-01-02"), 2)
+	la("30/11 qua 01/12", dm.so_ngay_tre("2026-11-30", None, "2026-12-01"), 1)
+	la("chưa trễ là 0", dm.so_ngay_tre("2026-12-25", None, "2026-12-21"), 0)
+	la("trễ tính từ hẹn lại", dm.so_ngay_tre("2026-12-01", "2026-12-18", "2026-12-21"), 3)
+
+
+@ca("v930 gom đơn mở theo món: cộng hai dòng cùng đơn, bỏ dòng hết nợ, xếp hẹn sớm trước, cờ chưa về gì")
+def _gom():
+	t = dm.gom_don_mo([
+		_dong(don="PO-2", hen="2026-12-18", con_lai=2, da_nhan_don=40),
+		_dong(don="PO-1", con_lai=3),
+		_dong(don="PO-1", con_lai=2),
+		_dong(don="PO-3", con_lai=0),
+		_dong(ma="NL-2", don="PO-4", hen="2026-12-25", hen_lai=None),
+		_dong(ma="", don="PO-5"),
+	], "2026-12-21")
+	la("hai món", sorted(t), ["NL-1", "NL-2"])
+	la("NL-1: PO-1 hẹn sớm trước, cộng 5; bỏ PO-3 hết nợ", [(x["don"], x["con_lai"]) for x in t["NL-1"]], [("PO-1", 5.0), ("PO-2", 2.0)])
+	la("PO-1 trễ 11 ngày chưa về gì", (t["NL-1"][0]["qua_hen"], t["NL-1"][0]["tre_ngay"], t["NL-1"][0]["chua_ve_gi"]), (1, 11, 1))
+	la("PO-2 đã nhận một phần", t["NL-1"][1]["chua_ve_gi"], 0)
+	la("NL-2 còn trong hẹn", t["NL-2"][0]["qua_hen"], 0)
+	la("rỗng", dm.gom_don_mo(None, "2026-12-21"), {})
+
+
+@ca("v930 chặn: chỉ đơn QUÁ HẸN của món sắp đặt; không chặn đơn đang ghi sổ; đơn trong hẹn không chặn")
+def _don_chan():
+	t = dm.gom_don_mo([_dong(don="PO-1"), _dong(don="PO-2", hen="2026-12-25"), _dong(ma="NL-9", don="PO-9")], "2026-12-21")
+	la("NL-1: chỉ PO-1 quá hẹn", [x["don"] for x in dm.don_chan(t, ["NL-1"])], ["PO-1"])
+	la("đơn đang ghi sổ không chặn chính nó", dm.don_chan(t, ["NL-1"], "PO-1"), [])
+	la("món khác không dính", dm.don_chan(t, ["NL-5"]), [])
+	la("món trùng trong danh sách không lặp", len(dm.don_chan(t, ["NL-1", "NL-1"])), 1)
+	c = dm.cau_chan(dm.don_chan(t, ["NL-1", "NL-9"]))
+	dung("câu chặn nói đơn, NCC, hẹn, trễ", "đơn PO-1 của NCC giả, hẹn 10/12 (trễ 11 ngày), còn chờ 5 Kg" in c)
+	dung("câu chặn chỉ đúng hai nút", "Huỷ phần chưa giao" in c and "Hẹn lại ngày giao" in c)
+	nhieu = dm.gom_don_mo([_dong(ma="NL-%d" % i, don="PO-%d" % i) for i in range(7)], "2026-12-21")
+	c7 = dm.cau_chan(dm.don_chan(nhieu, ["NL-%d" % i for i in range(7)]))
+	dung("7 dòng: kể 5, còn lại gom", "và 2 dòng nữa" in c7 and c7.count("- Bột giả") == 5)
+	la("không chặn thì không có câu", dm.cau_chan([]), "")
+
+
+@ca("v930 hẹn lại: từ hôm nay tới 60 ngày; ngày trống, ngày cũ, ngày sai bị chặn")
+def _ngay_hen_lai():
+	la("hôm nay được", dm.kiem_ngay_hen_lai("2026-12-21", "2026-12-21"), ("2026-12-21", None))
+	la("60 ngày được", dm.kiem_ngay_hen_lai("2027-02-19", "2026-12-21")[1], None)
+	dung("61 ngày bị chặn", dm.kiem_ngay_hen_lai("2027-02-20", "2026-12-21")[1])
+	dung("hôm qua bị chặn", dm.kiem_ngay_hen_lai("2026-12-20", "2026-12-21")[1])
+	dung("trống bị chặn", dm.kiem_ngay_hen_lai("", "2026-12-21")[1])
+	dung("ngày sai bị chặn", dm.kiem_ngay_hen_lai("2026-02-30", "2026-12-21")[1])
+
+
+@ca("v930 tin 08:00 cho bộ phận đã xin: Bếp và Bán hàng mỗi nhóm một mã, Kho không, không lặp, không có giá")
+def _tin_bo_phan():
+	la("mã tin", [dm.nhom_ma_tin(x) for x in ("Bếp", "Bán hàng", "Kho", None)], ["bep_hang_cho_ve", "bh_hang_cho_ve", None, None])
+	x = dict(dm.gom_don_mo([_dong()], "2026-12-21")["NL-1"][0])
+	ra = dm.soan_tin_bo_phan([dict(x, bo_phan="Pastry", nhom="Bếp"), dict(x, bo_phan="Pastry", nhom="Bếp"),
+		dict(x, bo_phan="Cửa hàng Q1", nhom="Bán hàng"), dict(x, bo_phan="Kho tổng", nhom="Kho")])
+	la("hai mã, mỗi bộ phận một dòng", {k: len(v) for k, v in ra.items()}, {"bep_hang_cho_ve": 1, "bh_hang_cho_ve": 1})
+	la("dòng tin", ra["bep_hang_cho_ve"][0], "Pastry xin Bột giả: NCC giả hẹn 10/12, trễ 11 ngày, còn chờ 5 Kg")
+	la("dòng màn xin mua", dm.dong_bao_bep(x), "Đã đặt NCC giả, hẹn 10/12, trễ 11 ngày, còn chờ 5 Kg")
+
+
+class _Db(object):
+	"""Cơ sở dữ liệu giả: trả dòng đơn mở theo câu SQL, ghi lại tham số."""
+
+	def __init__(self, dong, co_cot=True):
+		self.dong, self.co_cot, self.goi = dong, co_cot, []
+
+	def has_column(self, dt, cot):
+		return self.co_cot
+
+	def sql(self, q, ts=None, as_dict=False):
+		self.goi.append((q, ts))
+		if "tabPurchase Order Item" in q and "group by" in q:
+			ds = ts.get("ds")
+			return [d for d in self.dong if (ds is None or d["ma"] in ds) and d["don"] != ts.get("bo_qua")]
+		return []
+
+
+def _voi_db(db, ham):
+	frappe = dm.frappe
+
+	cu = (frappe.db, getattr(frappe.utils, "nowdate", None))
+	frappe.db = db
+	frappe.utils.nowdate = lambda: "2026-12-21"
+	try:
+		return ham()
+	finally:
+		frappe.db = cu[0]
+		if cu[1] is None:
+			del frappe.utils.nowdate
+		else:
+			frappe.utils.nowdate = cu[1]
+
+
+class _Po(object):
+	def __init__(self, name, ma):
+		self.name, self.items = name, [{"item_code": m} for m in ma]
+
+	def get(self, k):
+		return getattr(self, k)
+
+
+@ca("v930 hàng rào before_submit: món có đơn cũ quá hẹn thì chặn; đơn trong hẹn, đơn đang ghi sổ, món khác thì cho")
+def _hang_rao():
+	db = _Db([_dong(don="PO-1"), _dong(ma="NL-2", don="PO-2", hen="2026-12-25")])
+	nem("đặt NL-1 khi PO-1 trễ", lambda: _voi_db(db, lambda: dm.chan_dat_trung(_Po("PO-NEW", ["NL-1", "NL-3"]))))
+	la("SQL lọc đúng món sắp đặt và bỏ đơn đang ghi sổ", (db.goi[-1][1]["ds"], db.goi[-1][1]["bo_qua"]), (["NL-1", "NL-3"], "PO-NEW"))
+	dung("SQL bỏ đơn đã đóng, đã huỷ mềm", "not in ('Closed', 'Completed')" in db.goi[-1][0] and "vgb_huy" in db.goi[-1][0])
+	dung("SQL đọc ô hẹn lại khi có cột", "po.vgb_hen_lai as hen_lai" in db.goi[-1][0])
+	_voi_db(db, lambda: dm.chan_dat_trung(_Po("PO-NEW", ["NL-2"])))
+	_voi_db(db, lambda: dm.chan_dat_trung(_Po("PO-1", ["NL-1"])))
+	_voi_db(db, lambda: dm.chan_dat_trung(_Po("PO-NEW", [])))
+	db2 = _Db([_dong(don="PO-1", hen_lai="2026-12-24")])
+	_voi_db(db2, lambda: dm.chan_dat_trung(_Po("PO-NEW", ["NL-1"])))
+	db3 = _Db([_dong(don="PO-1")], co_cot=False)
+	nem("site chưa có ô hẹn lại vẫn chặn", lambda: _voi_db(db3, lambda: dm.chan_dat_trung(_Po("PO-NEW", ["NL-1"]))))
+	dung("chưa có cột thì đọc null", "null as hen_lai" in db3.goi[-1][0])
+
+
+@ca("v930 một nguồn chữ quá hẹn: màn Đơn mua hàng, tin 08:00, Gom mua gọi don_mua_cho; hook gắn before_submit")
+def _mot_nguon():
+	mh = _doc("mua_hang.py")
+	dung("mua_hang._xep_po dùng la_qua_hen", re.search(r"def _xep_po[\s\S]{0,1500}_cho\.la_qua_hen\(", mh))
+	dung("mua_hang không còn tự so schedule_date < hom_nay", not re.search(r"schedule_date[^\n]{0,40}<\s*hom_nay", mh))
+	tk = _doc("tin_kho.py")
+	dung("tin_kho.nhac_don_mua_tre_hen dùng ds_qua_hen", re.search(r"def nhac_don_mua_tre_hen[\s\S]{0,1500}don_mua_cho\.ds_qua_hen\(", tk))
+	gm = _doc("gom_mua.py")
+	dung("Gom mua chốt kiểm trước", re.search(r"def chot[\s\S]{0,4000}don_mua_cho\.kiem_dat_trung\(", gm))
+	from vagabond import hooks
+
+	la("hook before_submit của Purchase Order", hooks.doc_events["Purchase Order"]["before_submit"][-1],
+		"vagabond.don_mua_cho.chan_dat_trung")
+	dung("lịch 08:00 tin bộ phận", "vagabond.don_mua_cho.nhac_bo_phan_tre_hen" in hooks.scheduler_events["cron"]["0 8 * * *"])
+	dung("ô Hẹn giao lại được dựng", "don_mua_cho.TRUONG_MOI" in _doc("truong_tu_them.py"))
+	o = dm.TRUONG_MOI["Purchase Order"][0]
+	la("ô hẹn lại: ngày, sửa sau ghi sổ, không chép sang đơn mới, có insert_after",
+		(o["fieldtype"], o["allow_on_submit"], o["no_copy"], bool(o.get("insert_after"))), ("Date", 1, 1, True))
+	p = _doc("patches.txt").splitlines()
+	dung("bản vá tick tin nằm sau dòng #v930", "vagabond.patches.v930_tin_hang_cho_ve" in p
+		and p.index("vagabond.patches.v930_tin_hang_cho_ve") > p.index("vagabond.patches.dong_bo_cau_truc #v930"))
+
+
+@ca("v930 hẹn lại: chặn người không phải Thu mua, đơn đã đóng, đã nhận đủ; ghi vết khi được")
+def _hen_lai_he():
+	from vagabond import nhan_hang, quyen_phan_he
+
+	frappe = dm.frappe
+
+	vet, ghi = [], []
+	cu = (quyen_phan_he.chan_neu_khong_thu_mua, nhan_hang._ghi_vet, frappe.db, getattr(frappe.db, "set_value", None))
+
+	class Db(_Db):
+		def __init__(self, don):
+			_Db.__init__(self, [])
+			self.don = don
+
+		def sql(self, q, ts=None, as_dict=False):
+			if "for update" in q:
+				return [self.don] if self.don else []
+			return []
+
+		def set_value(self, *a, **k):
+			ghi.append(a)
+
+		def commit(self):
+			pass
+
+	nhan_hang._ghi_vet = lambda dt, ten, cau: vet.append(cau)
+	try:
+		quyen_phan_he.chan_neu_khong_thu_mua = lambda *a: (_ for _ in ()).throw(frappe.PermissionError("không quyền"))
+		nem("không phải Thu mua", lambda: _voi_db(Db({}), lambda: dm.hen_lai("PO-1", "2026-12-24")))
+		quyen_phan_he.chan_neu_khong_thu_mua = lambda *a: None
+		mo = {"name": "PO-1", "docstatus": 1, "status": "To Receive and Bill", "per_received": 0, "huy": 0}
+		nem("ngày đã qua", lambda: _voi_db(Db(mo), lambda: dm.hen_lai("PO-1", "2026-12-01")))
+		nem("đơn đã đóng", lambda: _voi_db(Db(dict(mo, status="Closed")), lambda: dm.hen_lai("PO-1", "2026-12-24")))
+		nem("đơn huỷ mềm", lambda: _voi_db(Db(dict(mo, huy=1)), lambda: dm.hen_lai("PO-1", "2026-12-24")))
+		nem("đã nhận đủ", lambda: _voi_db(Db(dict(mo, per_received=100)), lambda: dm.hen_lai("PO-1", "2026-12-24")))
+		la("chưa ghi gì khi bị chặn", ghi, [])
+		r = _voi_db(Db(mo), lambda: dm.hen_lai("PO-1", "2026-12-24", "NCC hứa giao"))
+		la("ghi ô hẹn lại", (r, ghi), ({"ok": 1, "hen_lai": "2026-12-24"}, [("Purchase Order", "PO-1", "vgb_hen_lai", "2026-12-24")]))
+		la("ghi vết", vet, ["Hẹn giao lại 24/12. Lý do: NCC hứa giao"])
+	finally:
+		quyen_phan_he.chan_neu_khong_thu_mua, nhan_hang._ghi_vet, frappe.db = cu[0], cu[1], cu[2]
+
+
+@ca("v930 màn app: khối món đã đặt khi xin mua, Nhắc Thu mua, Gom mua chặn trước khi chốt, hai nút trên đơn cũ")
+def _hanh_vi():
+	goi = os.path.normpath(os.path.join(os.path.dirname(__file__), "hanh_vi", "dat_trung_930.js"))
+	r = subprocess.run(["node", goi], capture_output=True)
+	la("node chạy được: " + r.stderr.decode("utf-8")[:300], r.returncode, 0)
+	k = json.loads(r.stdout.decode("utf-8") or "{}")
+	la("không lỗi", k.get("loi"), None)
+	la("không nổ ngầm", k.get("no_nen"), [])
+	dd = k.get("dd") or {}
+	la("phiếu chuyển kho không hiện khối", dd.get("khong_mua"), "")
+	la("món chưa đặt không hiện khối", dd.get("khong_co"), "")
+	la("món trễ hẹn: nút Nhắc Thu mua, câu trễ", dd.get("tre"), {"nhac": True, "tre": True, "cau": True})
+	la("món còn trong hẹn: chỉ nhắc xin thêm nếu thiếu", dd.get("dung_hen"), {"tre": False, "them": True})
+	la("bốn đơn: kể 3, gom 1", dd.get("bon_don"), "3|true")
+	la("chữ máy chủ được thoát mã", dd.get("chen_ma"), False)
+	la("đọc món đã đặt một lần mỗi món, phiếu chuyển kho không đọc", (k.get("tai") or {}).get("goi"), [["NL-1", "NL-2", "NL-5"], ["NL-6"]])
+	la("nhớ món có đơn chờ", (k.get("tai") or {}).get("co"), ["NL-1", "NL-2"])
+	la("Nhắc Thu mua gọi máy chủ rồi tắt nút", k.get("nhac"), {"goi": ["NL-1"], "tat": True, "toast": "Đã nhắc Thu mua qua Zalo."})
+	la("chip đỏ Đơn cũ quá hẹn", k.get("chip"), ["Đơn cũ quá hẹn/r"])
+	la("chip lọc Đơn cũ quá hẹn", k.get("loc"), [True, False])
+	ch = k.get("chot") or {}
+	dung("chốt bị chặn tại máy, nói tên món: " + str(ch.get("toast")), (ch.get("toast") or "").startswith("Bột giả còn đơn cũ quá hẹn"))
+	la("chốt bị chặn không gọi máy chủ", ch.get("goi"), [])
+	la("gõ 0 thì đi tiếp tới hộp xác nhận", k.get("chot_0"), [])
+	la("thẻ món Gom mua có hai nút", k.get("gm_mon"), {"huy": True, "hen": True})
+	dn = k.get("don") or {}
+	la("chi tiết đơn trễ: câu trễ, hai nút", dn.get("tre"), {"cau": True, "huy": True, "hen": True})
+	la("đơn còn trong hẹn vẫn có nút", dn.get("dung_hen"), True)
+	la("đơn đóng, nháp, đã nhận đủ không có nút", [dn.get("dong"), dn.get("nhap"), dn.get("du")], ["", "", ""])
+	la("bấm chỗ khác không phải nút của khối", k.get("bam_khac"), None)
+	la("hẹn lại xong, bỏ chọn ngày thì thôi", [k.get("hen"), k.get("hen_bo")], [True, False])
+	la("huỷ: lý do trống, không xác nhận thì thôi; đủ thì xong",
+		[k.get("huy_trong"), k.get("huy_khong_xn"), k.get("huy")], [False, False, True])
+	la("chỉ hai lần gọi máy chủ đúng đơn, đúng ngày, đúng lý do", k.get("goi_nut"),
+		["don_mua_cho.hen_lai:PO-7:2026-12-24", "nhan_hang.dong_con_lai:PO-7:NCC báo hết hàng"])
+
+
+@ca("v930 lịch 08:00: Bếp và Cửa hàng mỗi bên một tin, mỗi ngày một khoá; không có món trễ thì không gửi")
+def _lich_bo_phan():
+	from vagabond import bo_phan_chung, kenh_zalo
+
+	gui = []
+	cu = (dm.doc_dong_mo, dm._bo_phan_xin, kenh_zalo.bao, bo_phan_chung.nhom_tin_goi_y)
+	dm._bo_phan_xin = lambda ds: {("PO-1", "NL-1"): ["Pastry", "Cửa hàng Q1"]}
+	kenh_zalo.bao = lambda *a, **k: gui.append((k.get("ma_tin"), k.get("khoa"), len(a[3]))) or "tin"
+	bo_phan_chung.nhom_tin_goi_y = lambda b: "Bếp" if b == "Pastry" else "Bán hàng"
+	try:
+		dm.doc_dong_mo = lambda *a: [_dong(don="PO-1"), _dong(ma="NL-2", don="PO-2", hen="2026-12-25")]
+		_voi_db(_Db([]), dm.nhac_bo_phan_tre_hen)
+		la("hai tin, đúng mã, khoá theo ngày", sorted(gui),
+			[("bep_hang_cho_ve", "hang-cho-ve:bep:2026-12-21", 1), ("bh_hang_cho_ve", "hang-cho-ve:bh:2026-12-21", 1)])
+		del gui[:]
+		dm.doc_dong_mo = lambda *a: [_dong(don="PO-2", hen="2026-12-25")]
+		_voi_db(_Db([]), dm.nhac_bo_phan_tre_hen)
+		la("không món trễ thì không gửi", gui, [])
+	finally:
+		dm.doc_dong_mo, dm._bo_phan_xin, kenh_zalo.bao, bo_phan_chung.nhom_tin_goi_y = cu

@@ -394,7 +394,9 @@ doc_events = {
 			# va nhung duong minh chua biet cung bi chan luon.
 			"vagabond.he_so_chung_tu.kiem",
 		],
-		"before_submit": "vagabond.he_so_chung_tu.kiem",
+		# v930 (anh Việt họp Kho 21/12/2026): món còn đơn cũ quá hẹn chưa giao thì
+		# không ghi sổ được đơn mới, mọi đường lập đơn (don_mua_cho.py).
+		"before_submit": ["vagabond.he_so_chung_tu.kiem", "vagabond.don_mua_cho.chan_dat_trung"],
 	},
 	# Tu chon lo cho nguyen lieu bi tru. Xem dau tep lo_hang.py: bep khong
 	# the go so lo tren dien thoai, va ba luong khac nhau cua app cung sinh
@@ -1171,6 +1173,8 @@ scheduler_events.setdefault("cron", {}).setdefault("40 5 * * *", []).append("vag
 scheduler_events.setdefault("cron", {}).setdefault("20 0 * * *", []).append("vagabond.refill.chot_dot_da_qua_nen")
 scheduler_events.setdefault("cron", {}).setdefault("40 5 * * *", []).append("vagabond.tin_kho.nhac_ton_duoi_muc")
 scheduler_events.setdefault("cron", {}).setdefault("0 8 * * *", []).append("vagabond.tin_kho.nhac_don_mua_tre_hen")
+# v930: bộ phận đã xin (Bếp, Bán hàng) biết món mình xin đã đặt mà trễ hẹn (don_mua_cho.py).
+scheduler_events.setdefault("cron", {}).setdefault("0 8 * * *", []).append("vagabond.don_mua_cho.nhac_bo_phan_tre_hen")
 scheduler_events.setdefault("cron", {}).setdefault("25 8 * * *", []).append("vagabond.tin_kho.nhac_hang_ve_chua_hoa_don")
 scheduler_events.setdefault("hourly", []).append("vagabond.tin_kho.nhac_chuyen_chua_nhan")
 

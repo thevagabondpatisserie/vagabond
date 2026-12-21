@@ -36,7 +36,8 @@ def _danh_muc():
 	# v838: thêm C7 "Máy hỏng, quá hạn vệ sinh" (sổ Thiết bị và bảo trì, bao_tri.py).
 	la("đúng 35 loại gom", len({g.split("_")[0] for g in kz.TIN_GOP}), 35)
 	la("đủ 35 loại của kế hoạch", sorted({g.split("_")[0] for g in kz.TIN_GOP}), sorted(tin_gop.LOAI_MOI))
-	dung("ít dòng tích hơn hẳn 138", len(kz.TIN_GOP) <= 60)
+	# v930: thêm V14 cho Bếp, Bán hàng (hàng bộ phận đã xin, đặt rồi mà trễ hẹn): 62 dòng.
+	dung("ít dòng tích hơn hẳn 138", len(kz.TIN_GOP) <= 62)
 	la("mã gom không trùng mã nguồn", sorted(set(kz.TIN_GOP) & set(kz.TIN)), [])
 	for g, v in kz.TIN_GOP.items():
 		la("dòng %s cùng một bộ phận" % g, sorted({kz.TIN[m][0] for m in v[4]}), [v[0]])

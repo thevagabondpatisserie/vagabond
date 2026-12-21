@@ -321,14 +321,16 @@ def nhac_don_mua_tre_hen():
 	"""Lịch 08:00: đơn mua đã quá ngày hẹn mà chưa về đủ."""
 	try:
 		hom_nay = nowdate()
-		ds = frappe.get_all("Purchase Order", filters={"docstatus": 1, "status": ["not in", ("Closed", "Completed")],
-			"per_received": ["<", 99.99], "schedule_date": ["<", hom_nay], "vgb_huy": ["!=", 1]},
-			fields=["name", "supplier_name", "schedule_date", "per_received"],
-			order_by="schedule_date asc", limit_page_length=0)
+		# v930: một nguồn chữ "quá hẹn" với màn Đơn mua hàng (don_mua_cho): đơn Thu mua đã
+		# hẹn lại ngày giao thì không nhắc tới ngày đó.
+		from vagabond import don_mua_cho
+
+		ds = don_mua_cho.ds_qua_hen(hom_nay)
 		if not ds:
 			return
-		dong = ["%s: %s, hẹn %s, về %s%%" % (d.name, d.supplier_name or "", ngay_vn(d.schedule_date),
-			so(d.per_received)) for d in ds]
+		dong = ["%s: %s, hẹn %s, về %s%%%s" % (d.name, d.supplier_name or "", ngay_vn(d.hen),
+			so(d.per_received), ", trễ %d ngày chưa về gì, cần chọn Huỷ phần chưa giao hoặc Hẹn lại ngày giao"
+			% d.tre_ngay if d.can_chon else "") for d in ds]
 		dong = kenh_zalo.cat_dong(dong, 8, "đơn")
 		kenh_zalo.bao_hoac_ghi_loi("viec", "kho", "%d đơn mua trễ hẹn chưa về đủ" % len(ds), dong,
 			link=_url("/app/purchase-order?status=To%20Receive%20and%20Bill"), khoa="dmh-tre:%s" % hom_nay,

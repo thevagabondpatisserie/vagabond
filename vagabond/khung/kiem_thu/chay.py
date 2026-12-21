@@ -616,6 +616,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_doc_so_cong_thuc_880,
 	# v927 Một mẻ ra được bắt buộc, không tự cộng tổng gram (anh Việt 21/12/2026).
 	thu_me_ra_927,
+	# v930 Chặn đặt trùng khi nhà cung cấp chưa giao, bộ phận thấy món đã đặt chưa về (anh Việt họp Kho 21/12/2026).
+	thu_dat_trung_ncc_930,
 	# v916 Luật lõi: gợi ý công thức chỉ nguyên liệu, bán thành phẩm; chữ tắt Bếp; máy nhớ lựa chọn (anh Việt 19/12/2026).
 	thu_goi_y_nguyen_lieu_916,
 	# v881 Kế hoạch mua hàng: cộng hao sơ chế, nguyên liệu chỉ trừ tồn Kho tổng (giám đốc chốt 16/12/2026).
