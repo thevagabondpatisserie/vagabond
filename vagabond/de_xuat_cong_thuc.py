@@ -340,6 +340,7 @@ def kiem_phieu(loai, ten_banh, du_lieu, bom_goc=None, buoc=BUOC_TAO):
 			if _so((x.get("gram") or {}).get("")) <= 0:
 				loi.append("Dòng %d (%s): chưa nhập số lượng." % (i, x.get("ten") or x.get("ma") or ""))
 		return loi
+	ma_ct_phieu = ma_ct_trong_phieu(d["dong"])
 	if not (ten_banh or "").strip():
 		loi.append("Chưa ghi tên bánh.")
 	if not d["sizes"] and not gui:
@@ -378,7 +379,7 @@ def kiem_phieu(loai, ten_banh, du_lieu, bom_goc=None, buoc=BUOC_TAO):
 					continue
 				if not y.get("ma") and y.get("dong_id") not in moi:
 					loi.append("%s: dòng con phải là mã có sẵn hoặc một thành phần mới trong phiếu." % ten)
-				elif y.get("dong_id") == x.get("id"):
+				elif nguon_con(y, ma_ct_phieu) == x.get("id"):
 					loi.append("%s: công thức con không được dùng lại chính nó." % ten)
 				if _so(y.get("sl")) <= 0:
 					loi.append("%s: dòng con %s chưa có số lượng." % (ten, y.get("ten") or y.get("ma") or ""))
@@ -464,10 +465,27 @@ def _co_vong(dong):
 		return True
 
 
+def ma_ct_trong_phieu(dong):
+	"""{mã: id dòng} của các mã có sẵn được ghi công thức ngay trong phiếu (ct_cho_ma).
+	Dòng con khác chọn mã đó (lưu bằng mã, không bằng dong_id) là đang dùng công thức
+	của dòng này (Codex #900 vòng 3). THUẦN."""
+	return {x["ma"]: x.get("id") for x in dong or () if isinstance(x, dict) and x.get("ma") and can_cong_thuc(x)}
+
+
+def nguon_con(y, ma_ct):
+	"""Id dòng trong phiếu mà dòng con y dùng: dong_id, hoặc mã có sẵn đang được ghi
+	công thức trong phiếu. Không có thì None. THUẦN."""
+	if not isinstance(y, dict):
+		return None
+	return y.get("dong_id") or (ma_ct or {}).get(y.get("ma")) or None
+
+
 def thu_tu_tao(dong):
 	"""Thứ tự tạo thành phần mới: thành phần được dùng trong công thức con của
-	thành phần khác phải tạo trước. Có vòng thì ValueError. THUẦN."""
+	thành phần khác phải tạo trước (theo dong_id hoặc theo mã ct_cho_ma). Có vòng
+	thì ValueError. THUẦN."""
 	moi = {x.get("id"): x for x in dong or () if can_cong_thuc(x)}
+	ma_ct = ma_ct_trong_phieu(dong)
 	ra, dang, xong = [], set(), set()
 
 	def tham(i):
@@ -477,7 +495,7 @@ def thu_tu_tao(dong):
 			raise ValueError("vong")
 		dang.add(i)
 		for y in ((moi[i].get("con") or {}).get("dong") or []):
-			j = isinstance(y, dict) and y.get("dong_id")
+			j = nguon_con(y, ma_ct)
 			if j and j in moi:
 				tham(j)
 		dang.discard(i)
@@ -536,6 +554,7 @@ def gia_von(du_lieu, gia):
 	[tên], "don_gia_moi": {id: đơn giá}}."""
 	d = doc_du_lieu(du_lieu)
 	by_id = {x.get("id"): x for x in d["dong"]}
+	ma_ct = ma_ct_trong_phieu(d["dong"])
 	thieu, dg = [], {}
 	try:
 		thu_tu = thu_tu_tao(d["dong"])
@@ -548,12 +567,12 @@ def gia_von(du_lieu, gia):
 		for y in (con.get("dong") or []):
 			if not isinstance(y, dict):
 				continue
-			if y.get("ma"):
+			if y.get("ma") and y["ma"] not in ma_ct:
 				p = _so((gia or {}).get(y["ma"]))
 				if p <= 0:
 					_them(thieu, y.get("ten") or y["ma"])
 			else:
-				p = _so(dg.get(y.get("dong_id")))
+				p = _so(dg.get(nguon_con(y, ma_ct)))
 			tong += _so(y.get("sl")) * p
 		me = _so(con.get("me"))
 		dg[i] = tong / me if me > 0 else 0.0

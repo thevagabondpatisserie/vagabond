@@ -149,6 +149,26 @@ def _trung_may_va_chon():
 	la("hai mã máy tìm cùng tên thì không tự chọn", x.ma_cap_se_dung({}, {"16": {x.CAP2: ["A", "B"]}}), {})
 
 
+@ca("v929 (Codex #900 vòng 3): công thức con dùng mã có sẵn B mà B được ghi công thức ngay trong phiếu: B tạo trước, giá B tính từ công thức B, B tự dùng chính nó thì chặn")
+def _tham_chieu_ma_ct():
+	d = {"sizes": ["16"], "dong": [
+		{"id": "a", "ten": "Kem A", "dvt": "Gram", "dich": x.CAP2, "gram": {"16": 100},
+			"con": {"me": 100, "dong": [{"ma": "BTPB9B", "ten": "Mứt B", "sl": 50, "dvt": "Gram"},
+				{"ma": "NVL-Y", "ten": "Y", "sl": 50, "dvt": "Gram"}]}},
+		{"id": "b", "ma": "BTPB9B", "ten": "Mứt B", "dvt": "Gram", "dich": x.CAP2, "gram": {"16": 100}, "ct_cho_ma": 1,
+			"con": {"me": 100, "dong": [{"ma": "NVL-X", "ten": "X", "sl": 100, "dvt": "Gram"}]}},
+	]}
+	la("B tạo trước A", x.thu_tu_tao(d["dong"]), ["b", "a"])
+	gv = x.gia_von(d, {"NVL-X": 10, "NVL-Y": 20})
+	la("giá vốn: A 15 đ/g, B 10 đ/g, size 16 = 2.500, không báo thiếu giá B", (gv["don_gia_moi"], gv["size"]["16"], gv["thieu"]),
+		({"b": 10.0, "a": 15.0}, 2500, []))
+	d["dong"][1]["con"]["dong"].append({"ma": "BTPB9B", "ten": "Mứt B", "sl": 1, "dvt": "Gram"})
+	dung("B dùng chính B thì chặn", "Mứt B: công thức con không được dùng lại chính nó." in x.kiem_phieu(x.LOAI_MOI, "Bánh thử", d))
+	d["dong"][1]["con"]["dong"].pop()
+	d["dong"][1]["con"]["dong"].append({"dong_id": "a", "ten": "Kem A", "sl": 1, "dvt": "Gram"})
+	dung("A dùng B, B dùng A thành vòng thì chặn", any("vòng" in l for l in x.kiem_phieu(x.LOAI_MOI, "Bánh thử", d)))
+
+
 @ca("v923: lưu phiếu (chuan_bi_luu) có bước tự điền size; phiếu cũ đủ size không đổi")
 def _luu_dien_size():
 	d = {"sizes": ["16", "20"], "dong": [{"id": "a", "ma": "NL", "gram": {"16": 100}}]}
