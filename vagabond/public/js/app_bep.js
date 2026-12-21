@@ -85166,6 +85166,12 @@ function scrDxSua(name) {
 
   function timDong(id) { return dl.dong.filter(function (x) { return x.id === id; })[0]; }
 
+  /* v927 Codex #899: câu nhắc mẻ ra tính lại mỗi khi sửa ô mẻ ra HOẶC số lượng một dòng con. */
+  function dxMeCanhLai(id) {
+    var z = timDong(id), mc = document.querySelector('[data-dxmecanh="' + id + '"]');
+    if (z && mc) mc.innerHTML = dxMeCanh(z.con);
+  }
+
   var tmr = {};
   function dxGo(e) {
     var t = e.target;
@@ -85194,7 +85200,7 @@ function scrDxSua(name) {
       var z = timDong(cm);
       if (z) {
         z.con = z.con || { me: 0, dong: [] }; z.con.me = dxSo(t.value); delete z.con.me_tu;
-        var mc = document.querySelector('[data-dxmecanh="' + cm + '"]'); if (mc) mc.innerHTML = dxMeCanh(z.con);
+        dxMeCanhLai(cm);
       }
       return;
     }
@@ -85202,7 +85208,7 @@ function scrDxSua(name) {
     var cs = t.getAttribute('data-dxcsl');
     if (cs) { var q = cs.split('|'), w = timDong(q[0]); var yy = w && w.con && w.con.dong[+q[1]];
       /* v880: Bếp nhập lại số thì bỏ dấu "cần nhập lại số" (Codex #839). */
-      if (yy) { yy.sl = dxSo(t.value); if (yy.xem_so && yy.sl > 0) delete yy.xem_so; } }
+      if (yy) { yy.sl = dxSo(t.value); if (yy.xem_so && yy.sl > 0) delete yy.xem_so; dxMeCanhLai(q[0]); } }
   }
 
   function dxBam(e) {

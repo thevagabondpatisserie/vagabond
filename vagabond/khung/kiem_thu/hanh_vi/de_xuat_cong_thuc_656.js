@@ -445,6 +445,11 @@ const PHIEU = (tt, dl, them) => Object.assign({ name: 'DXCT-26-11-0001', loai: '
     const canh = () => a.tl.querySelector('[data-dxmecanh="s0"]').innerHTML;
     await a.go('[data-dxme="s0"]', '130');
     assert(/Bằng đúng tổng nguyên liệu \(130 g\)/.test(canh()), 'bằng tổng 100 + 30: nhắc không hao gram nào');
+    /* Codex #899: sửa số lượng nguyên liệu thì câu nhắc tính lại theo tổng mới. */
+    await a.go('[data-dxcsl="s0|0"]', '150');
+    assert.equal(canh(), '', 'dòng 100 thành 150 (tổng 180): hết nhắc bằng tổng');
+    await a.go('[data-dxcsl="s0|0"]', '100');
+    assert(/Bằng đúng tổng nguyên liệu \(130 g\)/.test(canh()), 'sửa về 100 (tổng lại 130): nhắc lại');
     await a.go('[data-dxme="s0"]', '101.4');
     assert.equal(canh(), '', 'cân 101,4 g: hết nhắc');
     await a.nut('dxLuu');
