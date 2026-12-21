@@ -50,6 +50,14 @@ NHOM_RA = (
 		# v680: mã chuẩn chung APP-261201-000099 (ma_chung_tu), có gạch, khoảng trắng hay viết liền.
 		re.compile(r"TT\s*HD\s*NCC|\bAPP[\s.\-]*(?:\d{6}[\s.\-]*\d{6}|\d{2}[\s.\-]*\d{2}[\s.\-]*\d{3})", re.I)),
 )
+# v925 (anh Việt chọn 21/12/2026, "Bỏ APP, máy soát hồ sơ và ghi sổ"): thẻ tín dụng Shinhan tự trừ nợ
+# từ tài khoản ngân hàng vào ngày đến hạn, không lập hồ sơ thanh toán. Khoản tiền ra đúng số
+# "Đến hạn thanh toán" của MỘT kỳ sao kê thẻ, trong khoảng từ ngày sao kê tới SO_NGAY_SAU_HAN ngày
+# sau ngày đến hạn, là ngân hàng tự trừ: máy soạn Nợ phải trả thẻ (3411) / Có tài khoản ngân hàng.
+# Nhận theo số liệu sao kê thẻ chứ không theo chữ trên sao kê ngân hàng (chưa có mẫu chữ thật).
+NHOM_TRA_NO_THE = ("tra_no_the", "Ngân hàng tự trừ nợ thẻ tín dụng",
+	"Máy soạn sẵn bút toán trả nợ thẻ theo sao kê thẻ: kế toán mở Sao kê chưa có chứng từ, kiểm rồi bấm Duyệt và ghi sổ.")
+SO_NGAY_SAU_HAN = 5
 KHAC_VAO = ("khac", "Chưa rõ nguồn", "Kế toán xác định từng khoản; đã lập bút toán thì mở bút toán, bấm Gắn sao kê:")
 KHAC_RA = ("khac", "Chưa rõ nội dung", "Kế toán xác định từng khoản; đã lập bút toán thì mở bút toán, bấm Gắn sao kê:")
 
@@ -89,6 +97,51 @@ def but_toan_doi_tac(tk_ngan_hang, tk_cho, tien):
 	if not tk_ngan_hang or not tk_cho or tien <= 0 or tk_ngan_hang == tk_cho:
 		return []
 	return [{"tk": tk_ngan_hang, "no": tien, "co": 0}, {"tk": tk_cho, "no": 0, "co": tien}]
+
+
+def ky_tra_no_khop(ngay, tien, cac_ky):
+	"""Kỳ sao kê thẻ mà khoản tiền ra này trả đúng số Đến hạn thanh toán, hoặc None. THUẦN.
+
+	cac_ky: [{"ma", "den_han", "tu", "den", ...}], tu = ngày sao kê, den = ngày đến hạn cộng
+	SO_NGAY_SAU_HAN (cua_so_tra_no). Một kỳ đọc ở hai bản (thư và tải tay) cùng ngày, cùng số là
+	một kỳ. Khớp hai kỳ khác nhau thì không đoán: trả None, kế toán tự lập."""
+	ngay = str(ngay or "")[:10]
+	t = round(_f(tien))
+	if t <= 0 or len(ngay) < 10:
+		return None
+	ung, da = [], set()
+	for k in cac_ky or []:
+		dh = round(_f(k.get("den_han")))
+		tu, den = str(k.get("tu") or "")[:10], str(k.get("den") or "")[:10]
+		if dh <= 0 or dh != t or len(tu) < 10 or len(den) < 10 or not (tu <= ngay <= den):
+			continue
+		khoa = (tu, den, dh)
+		if khoa in da:
+			continue
+		da.add(khoa)
+		ung.append(k)
+	return ung[0] if len(ung) == 1 else None
+
+
+def cua_so_tra_no(ngay_sao_ke, ngay_den_han, so_ngay=SO_NGAY_SAU_HAN):
+	"""(từ, đến) của khoản ngân hàng tự trừ nợ một kỳ sao kê thẻ. THUẦN. Thiếu ngày thì (None, None)."""
+	from datetime import date, timedelta
+
+	try:
+		y, m, d = str(ngay_den_han or "")[:10].split("-")
+		den = str(date(int(y), int(m), int(d)) + timedelta(days=int(so_ngay)))
+	except (TypeError, ValueError):
+		return None, None
+	tu = str(ngay_sao_ke or "")[:10]
+	return (tu, den) if len(tu) == 10 and tu <= den else (None, None)
+
+
+def but_toan_tra_no_the(tk_the, tk_ngan_hang, tien):
+	"""Hai dòng bút toán ngân hàng tự trừ nợ thẻ: Nợ phải trả thẻ / Có tài khoản ngân hàng. THUẦN."""
+	tien = round(_f(tien))
+	if not tk_the or not tk_ngan_hang or tien <= 0 or tk_the == tk_ngan_hang:
+		return []
+	return [{"tk": tk_the, "no": tien, "co": 0}, {"tk": tk_ngan_hang, "no": 0, "co": tien}]
 
 
 def _f(x):
@@ -210,10 +263,12 @@ def _ten_nhom(chieu):
 	bang, khac = (NHOM_VAO, KHAC_VAO) if chieu == "vao" else (NHOM_RA, KHAC_RA)
 	ten = {k: (t, v) for k, t, v, _m in bang}
 	ten[khac[0]] = (khac[1], khac[2].split(";")[0].rstrip(":") + ".")
+	if chieu != "vao":
+		ten[NHOM_TRA_NO_THE[0]] = NHOM_TRA_NO_THE[1:]
 	return bang, ten
 
 
-def dong_man(g, chieu, tien_con, nhan_tk=None, tk_cho=None, bang_va=None):
+def dong_man(g, chieu, tien_con, nhan_tk=None, tk_cho=None, bang_va=None, no_the=None):
 	"""Một dòng của màn, từ một khoản do sao_ke_cho đọc. THUẦN.
 
 	nhan_tk: {Bank Account: (nhãn gọn, tài khoản sổ cái)}.
@@ -229,6 +284,26 @@ def dong_man(g, chieu, tien_con, nhan_tk=None, tk_cho=None, bang_va=None):
 		"but_toan_duoc": 1 if k in NHOM_BUT_TOAN and nh[1] else 0,
 		"doi_tac": "", "hinh_thuc": "", "may_soan": 0, "soan": [],
 		"nguon_tien": nguon_tien(g.get("mo_ta"), bang_va) if chieu == "vao" else ""}
+	# v925: khoản tiền ra đúng số Đến hạn của một kỳ sao kê thẻ là ngân hàng tự trừ nợ thẻ.
+	# no_the: {"ky": [...] (ky_tra_no_khop), "tk_the", "nhan_the", "je": [{"ma","tien","ngay"}]
+	# bút toán đã ghi Nợ phải trả thẻ}. Đã có bút toán cùng số trong cửa sổ kỳ thì không soạn
+	# thêm (kế toán đã ghi tay): chỉ nhắc gắn sao kê, khỏi ghi sổ hai lần.
+	kn = ky_tra_no_khop(g.get("ngay"), tien_con, (no_the or {}).get("ky")) if chieu == "ra" else None
+	if kn:
+		ra.update({"nhom": NHOM_TRA_NO_THE[0], "ten_nhom": NHOM_TRA_NO_THE[1], "viec": NHOM_TRA_NO_THE[2],
+			"ky_the": kn.get("ma") or "", "nhan_ky_the": kn.get("nhan") or ""})
+		t = round(_f(tien_con))
+		cu = [j for j in (no_the or {}).get("je") or [] if round(_f(j.get("tien"))) == t
+			and str(kn.get("tu") or "")[:10] <= str(j.get("ngay") or "")[:10] <= str(kn.get("den") or "")[:10]]
+		if cu:
+			ra["but_toan_co_san"] = cu[0].get("ma") or ""
+			ra["viec"] = "Đã có bút toán %s trả nợ thẻ cùng số tiền: mở bút toán đó, bấm Gắn sao kê." % ra["but_toan_co_san"]
+		else:
+			soan = but_toan_tra_no_the((no_the or {}).get("tk_the"), nh[1], tien_con)
+			if soan:
+				soan[0]["nhan"], soan[1]["nhan"] = (no_the or {}).get("nhan_the") or "Phải trả thẻ tín dụng", nh[0]
+				ra["may_soan"], ra["soan"] = 1, soan
+		return ra
 	dt = doi_tac_cua(g.get("mo_ta")) if chieu == "vao" else None
 	if dt:
 		ra["doi_tac"] = dt

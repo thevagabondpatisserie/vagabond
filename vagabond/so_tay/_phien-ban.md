@@ -15,6 +15,33 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v930
 - Lên đơn event, tea break có chi tiết gói
 - Xem event sắp tới và khách đổi gì
+Mới: Ô Đơn event ở Bán hàng: lên event, tea break, bánh thiết kế riêng kèm từng món trong gói, món làm riêng không cần mã; mỗi lần khách sửa là Lưu bản mới, có lịch sử đổi. | Lên đơn event, tea break có chi tiết gói
+Mới: Ô Event sắp tới ở Sản xuất: bếp thấy event 7 ngày tới, bản khách vừa đổi tô vàng, bấm Bếp đã xem bản N. | Xem event sắp tới và khách đổi gì
+Việc Sales / Quầy: Đơn event mới lên ở ô Đơn event trên app, không lên mã gói trên Pancake nữa. Sửa sát giờ giao dưới 24 giờ cần bếp trưởng đồng ý. | Lên đơn event, tea break có chi tiết gói
+Việc Bếp / Kho: Mở Event sắp tới mỗi ngày, bấm Bếp đã xem bản N sau khi đọc phần khách đổi; xuất nguyên liệu bằng nút Xuất cho event. | Xem event sắp tới và khách đổi gì
+
+## v927
+- Đề xuất công thức bánh mới
+- Chụp trang sổ công thức thành phiếu
+- Đề xuất điều chỉnh công thức đang dùng
+Mới: Phiếu Đề xuất công thức bắt buộc ghi Một mẻ ra được (cân phần dùng được sau cắt rìa, bỏ phần); máy không tự cộng tổng nguyên liệu nữa. | Đề xuất công thức bánh mới
+Mới: Đề xuất điều chỉnh sửa được Một mẻ ra được, bảng trước sau báo giá vốn mỗi đơn vị. | Đề xuất điều chỉnh công thức đang dùng
+Việc Bếp / Kho: Nguyên liệu ghi số cân lúc lấy ra, Một mẻ ra được ghi số cân phần dùng được. Công thức cũ chưa trừ rìa cắt: bấm Đề xuất điều chỉnh, sửa mẻ ra. | Đề xuất điều chỉnh công thức đang dùng
+
+## v926
+- Duyệt hồ sơ trừ tiền Meta
+- Hồ sơ từng lần Meta trừ tiền thẻ (thẻ Trừ thẻ)
+- Sao kê chưa có chứng từ: ngân hàng tự trừ nợ thẻ tín dụng
+
+## v925
+- Xem mã máy, số seri, model, bảo hành của một máy
+
+## v924
+- Zalo OA báo đang xử lý ảnh: bài vẫn lên
+- Đọc dòng Mua trong 7 ngày sau tin của báo cáo ưu đãi
+
+## v923
+- Không đổi thao tác: dấu tích trong vòng bước nằm giữa vòng (giao diện mới), thanh bước Nguồn đối soát tô xanh cả bước máy đã xong trước bước đang chờ duyệt.
 
 ## v922
 - Mời nhân viên và tài khoản Phòng Nhân sự

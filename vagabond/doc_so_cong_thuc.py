@@ -286,8 +286,8 @@ def dung_nhap(kq, tim_ung_vien, id_moi=None, cach_cua=None):
 					y["can_chon"] = 1
 					y["chon"] = k["chon"] or [{"ma": x["ma"], "ten": x.get("ten") or x["ma"], "dvt": x.get("dvt") or "Gram"} for x in u]
 			con.append(y)
-		# Sổ không ghi mẻ ra thì để trống: lúc lưu máy cộng các dòng gram theo số Bếp đã sửa
-		# (chuan_bi_luu), không chốt tổng từ số máy vừa đọc.
+		# Sổ không ghi mẻ ra thì để trống: Bếp cân phần dùng được rồi ghi (v927 bỏ việc
+		# máy cộng tổng gram, vì tổng đó nghĩa là không hao gram nào).
 		me = c.get("me") or 0
 		x = {"id": ids[i], "ten": c["ten"], "viet": c["ten"], "dvt": "Gram", "dich": "", "gram": {},
 			"con": {"me": me, "dong": con}}
@@ -322,7 +322,7 @@ def giu_sizes(d, du_lieu_cu):
 
 
 def tong_gram(dong_con):
-	"""Mẻ ra mặc định: một nguồn với lúc lưu phiếu (de_xuat_cong_thuc.tong_gram_con). THUẦN."""
+	"""Tổng gram các dòng con: một nguồn với de_xuat_cong_thuc.tong_gram_con. THUẦN."""
 	return dx.tong_gram_con(dong_con)
 
 

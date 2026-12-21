@@ -716,20 +716,41 @@ function uiBCanhGiuaXong() {
   for (var i = 0; i < ds.length; i++) {
     try {
       var cs = window.getComputedStyle ? window.getComputedStyle(ds[i]) : null;
-      doc.push({ el: ds[i], kieu: uiBKieuCanh(cs ? cs.display : (ds[i].style && ds[i].style.display)), ta: cs ? cs.textAlign : '' });
+      doc.push({ el: ds[i], ghi: uiBCachCanh(cs || { display: ds[i].style && ds[i].style.display }) });
     } catch (e) { }
   }
   /* Lượt GHI. */
   for (var j = 0; j < doc.length; j++) {
-    var el = doc[j].el, kieu = doc[j].kieu, ta = doc[j].ta;
-    if (!kieu) continue;
-    try {
-      if (kieu.indexOf('grid') >= 0) { el.style.placeItems = 'center'; continue; }
-      el.style.display = kieu;
-      el.style.alignItems = 'center';
-      el.style.justifyContent = (ta === 'left' || ta === 'start') ? 'flex-start' : ((ta === 'right' || ta === 'end') ? 'flex-end' : 'center');
-    } catch (e) { }
+    var el = doc[j].el, ghi = doc[j].ghi;
+    for (var k in ghi) { try { el.style[k] = ghi[k]; } catch (e) { } }
   }
+}
+/* THUẦN (v923, anh Việt 20/12 "em bảo đã sửa hết dấu tick xanh bị lệch"): từ kiểu đã tính của ô chứa MỘT
+   biểu tượng, trả các thuộc tính style cần ghi để biểu tượng nằm giữa. Bản v898-v922 ghi đè justify-content
+   theo text-align cho CẢ ô đã tự canh giữa bằng flex: vòng bước (.buoc .so, thanh bước dùng chung veBuoc)
+   khai display:flex;justify-content:center nhưng text-align thừa hưởng "left" từ thẻ, nên máy ghi
+   justify-content:flex-start và dấu ✓ dạt sang trái 6 điểm trong vòng 32 điểm (đo trên site 20/12, màn
+   Nguồn đối soát). Nay: ô đã là flex/grid thì GIỮ cách canh tác giả đã khai, chỉ bổ sung trục còn để mặc
+   định (normal/stretch). Ô chưa là flex thì như cũ: thành flex, canh dọc giữa, canh ngang theo text-align.
+   Ca: kiem_thu/hanh_vi/dau_mot_minh_898.js. */
+function uiBCachCanh(cs) {
+  cs = cs || {};
+  var kieu = uiBKieuCanh(cs.display), ra = {};
+  if (!kieu) return ra;
+  var tuDo = function (v) { v = String(v || ''); return !v || v === 'normal' || v === 'stretch' || v === 'legacy' || v.indexOf('normal') === 0 || v.indexOf('stretch') === 0; };
+  var daCo = kieu === String(cs.display || '');
+  if (kieu.indexOf('grid') >= 0) {
+    if (tuDo(cs.alignItems)) ra.alignItems = 'center';
+    if (tuDo(cs.justifyItems)) ra.justifyItems = 'center';
+    return ra;
+  }
+  if (!daCo) ra.display = kieu;
+  if (tuDo(cs.alignItems)) ra.alignItems = 'center';
+  if (!daCo || tuDo(cs.justifyContent)) {
+    var ta = cs.textAlign;
+    ra.justifyContent = (ta === 'left' || ta === 'start') ? 'flex-start' : ((ta === 'right' || ta === 'end') ? 'flex-end' : 'center');
+  }
+  return ra;
 }
 function uiBGoiY(o) {
   if (o.getAttribute('data-uib-goi')) return;
