@@ -1,0 +1,156 @@
+# -*- coding: utf-8 -*-
+"""v926 (anh Việt 21/12/2026): Zalo OA báo lỗi ảo, và đo tin mời mua không có nhóm đối chứng.
+
+Ca chốt:
+  - đăng Bài viết Zalo OA: hỏi mã bài gặp -214 "Media is being processed" là Zalo còn xử
+    lý ảnh, hỏi tiếp tới khi có mã bài, không báo lỗi; lỗi khác vẫn "chưa rõ" như cũ;
+  - -214 tới hết trần chờ: đọc danh sách bài OA, thấy bài vừa tạo (đúng tiêu đề, tạo sau
+    mốc) thì Đã đăng; không thấy thì câu báo nói Zalo đang xử lý ảnh, "chưa rõ";
+  - bài cũ trùng tiêu đề (tạo trước mốc) không được nhận là bài vừa tạo;
+  - báo cáo tuần có dòng "Mua trong 7 ngày sau tin" cho Báo điểm và các thẻ không có
+    nhóm đối chứng, chạy câu SQL thật trên sqlite: chỉ tin đã đủ 7 ngày, đơn huỷ, trả
+    hàng không tính, so với 7 ngày trước tin;
+  - câu "chưa đủ dữ liệu" nói rõ chỉ đo cho thẻ có nhóm đối chứng.
+"""
+
+import datetime as dt
+import unittest.mock as um
+
+from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
+
+gia_lap()
+
+from vagabond import mxh as m  # noqa: E402
+from vagabond import zalo_kich_ban as zk  # noqa: E402
+from vagabond.khung.kiem_thu import thu_bai_dang_666 as t6  # noqa: E402
+from vagabond.khung.kiem_thu.thu_zalo_645_sql import Kho  # noqa: E402
+
+fr = zk.frappe
+
+
+class _Dong(object):
+	"""Đồng hồ giả thay mô đun time của mxh: mỗi lần đọc giờ trôi 3 giây, để vòng hỏi chạy
+	hết trần chờ mà không đợi thật (t6._zl vá sleep thành không làm gì)."""
+
+	def __init__(self):
+		self.t = 1_766_000_000.0
+
+	def time(self):
+		self.t += 3
+		return self.t
+
+	def sleep(self, s):
+		pass
+
+
+def _zl(mang):
+	with um.patch.object(m, "time", _Dong()):
+		return t6._zl(mang)
+
+
+@ca("v926 Zalo OA: -214 lúc hỏi mã bài là đang xử lý ảnh, hỏi tiếp tới khi có mã bài, không báo lỗi")
+def _dang_xu_ly_roi_xong():
+	lan = {"v": 0}
+
+	def mang(pt, url, than):
+		if url.endswith("create"):
+			return t6._Tra({"error": 0, "data": {"token": "T1"}})
+		lan["v"] += 1
+		if lan["v"] <= 4:
+			return t6._Tra({"error": -214, "message": "Media is being processed. Please wait for a moment"})
+		return t6._Tra({"error": 0, "data": {"id": "A7"}})
+	ra, n = _zl(mang)
+	la("Đã đăng với mã bài", ra, ("A7", ""))
+	la("tạo đúng một lần", [g[1] for g in n].count("create"), 1)
+
+
+@ca("v926 Zalo OA: -214 tới hết trần chờ, danh sách bài OA có bài vừa tạo thì Đã đăng; không có thì báo đang xử lý ảnh, chưa rõ")
+def _het_tran():
+	def mang_co_bai(pt, url, than):
+		if url.endswith("create"):
+			return t6._Tra({"error": 0, "data": {"token": "T1"}})
+		if url.endswith("getslice"):
+			return t6._Tra({"error": 0, "data": {"medias": [
+				{"id": "CU", "title": "Tiêu đề", "create_date": 1000},
+				{"id": "MOI", "title": " Tiêu  đề ", "create_date": int(1_766_000_000 * 1000)}]}})
+		return t6._Tra({"error": -214, "message": "Media is being processed"})
+	ra, n = _zl(mang_co_bai)
+	la("nhận bài vừa tạo, bỏ bài cũ trùng tiêu đề", ra, ("MOI", ""))
+	dung("chờ quá trần 90 giây cũ", sum(1 for g in n if g[1] == "verify") > 2 * m.CHO_XU_LY_GIAY // m.NHIP_HOI_GIAY)
+
+	def mang_chua_co(pt, url, than):
+		if url.endswith("create"):
+			return t6._Tra({"error": 0, "data": {"token": "T1"}})
+		if url.endswith("getslice"):
+			return t6._Tra({"error": 0, "data": {"medias": [{"id": "CU", "title": "Tiêu đề", "create_date": 1000}]}})
+		return t6._Tra({"error": -214, "message": "Media is being processed"})
+	ra, n = _zl(mang_chua_co)
+	dung("chưa rõ, nói Zalo đang xử lý ảnh", isinstance(ra, m.LoiDang) and ra.ro is False and "đang xử lý ảnh" in ra.chu)
+	dung("không còn câu 'từ chối bài'", isinstance(ra, m.LoiDang) and "từ chối" not in ra.chu)
+	la("không tạo lại", [g[1] for g in n].count("create"), 1)
+
+
+@ca("v926 Zalo OA: lỗi khác -214 lúc hỏi mã bài vẫn là chưa rõ ngay, không chờ thêm")
+def _loi_khac():
+	def mang(pt, url, than):
+		if url.endswith("create"):
+			return t6._Tra({"error": 0, "data": {"token": "T1"}})
+		return t6._Tra({"error": -201, "message": "x"})
+	ra, n = _zl(mang)
+	dung("chưa rõ, giữ câu cũ", isinstance(ra, m.LoiDang) and ra.ro is False and "chưa xác nhận" in ra.chu)
+	la("hỏi một lần", [g[1] for g in n].count("verify"), 1)
+
+
+@ca("v926 tìm bài vừa tạo: đúng tiêu đề và tạo sau mốc; thiếu giờ tạo hay dữ liệu lạ thì không nhận")
+def _tim_bai():
+	ds = [None, {"id": "A", "title": "T", "create_date": "x"}, {"id": "B", "title": "T", "create_date": 50},
+		{"id": "", "title": "T", "create_date": 500}, {"id": "C", "title": "T", "create_date": 500}]
+	la("bài đúng", m.tim_bai_vua_tao(ds, "T", 100), "C")
+	la("khác tiêu đề", m.tim_bai_vua_tao(ds, "K", 100), "")
+	la("danh sách rỗng", m.tim_bai_vua_tao(None, "T", 0), "")
+	la("mã lỗi số", (m.ma_loi_zalo({"error": "-214"}), m.ma_loi_zalo({"error": "x"}), m.ma_loi_zalo(None)), (-214, None, None))
+
+
+LUC = dt.datetime(2026, 12, 21, 9, 7)
+
+
+@ca("v926 báo cáo tuần: Mua trong 7 ngày sau tin (câu SQL thật trên sqlite): chỉ tin đã đủ 7 ngày, bỏ đơn huỷ, trả hàng, so với 7 ngày trước tin")
+def _mua_sau_tin_sql():
+	kho = Kho()
+	gui = lambda ma, kh, truoc, kb="bao_diem", tt=zk.TT_GUI: kho.them("tabVagabond Tin Zalo Khach", name=ma, khoa=ma, kich_ban=kb,
+		khach=kh, trang_thai=tt, creation=LUC - dt.timedelta(days=truoc), luc_gui=LUC - dt.timedelta(days=truoc))
+	hd = lambda ma, kh, truoc, tien, **k: kho.them("tabSales Invoice", name=ma, customer=kh, docstatus=k.get("ds", 1),
+		grand_total=tien, creation=LUC - dt.timedelta(days=truoc), is_return=k.get("tra", 0), vgb_huy=k.get("huy", 0))
+	gui("T1", "K1", 9)
+	hd("H1", "K1", 6, 500000)      # mua ngày thứ 3 sau tin: tính
+	hd("H1b", "K1", 5, 200000)     # đơn thứ hai cùng khách: một khách, cộng doanh thu
+	gui("T2", "K2", 8)
+	hd("H2", "K2", 10, 300000)     # mua 2 ngày TRƯỚC tin: chỉ vào cột trước tin
+	gui("T3", "K3", 10)
+	hd("H3", "K3", 7, 900000, huy=1)   # đơn huỷ: không tính
+	hd("H3b", "K3", 6, 100000, tra=1)  # trả hàng: không tính
+	hd("H3c", "K3", 8, 100000, ds=0)   # nháp: không tính
+	gui("T4", "K4", 3)             # mới 3 ngày: chưa đủ 7 ngày, không vào mẫu số
+	hd("H4", "K4", 1, 400000)
+	gui("T5", "K5", 9, tt=zk.TT_BO)    # bỏ qua: không tính
+	gui("T6", "K6", 9, kb="sau_mua")  # tin cảm ơn: không đo ở đây
+	hd("H6", "K6", 6, 100000)
+	gui("T7", "K7", 40)            # quá 30 ngày: không tính
+	with um.patch.object(fr.db, "sql", kho.sql):
+		so = zk._so_mua_sau_tin(LUC)
+	la("Báo điểm: 3 khách đủ 7 ngày, 1 mua sau, 1 mua trước", so.get("bao_diem"), {"n": 3, "sau": 1, "truoc": 1, "dt": 700000.0})
+	la("không đo tin cảm ơn", "sau_mua" in so, False)
+	with um.patch.object(fr.db, "sql", kho.sql):
+		tin = zk.soan_bao_cao_tuan(zk._so_bao_cao_tuan(LUC), LUC.date())
+	dung("câu có dòng mua sau tin", "Báo điểm Club đang có: 3 khách, 1 khách mua (33%), doanh thu 700.000đ; 7 ngày trước tin 1 khách mua (33%)" in tin)
+	dung("nói rõ không có nhóm đối chứng", "không có nhóm đối chứng" in tin)
+	dung("không gạch dài", "\u2014" not in tin and "\u2013" not in tin)
+
+
+@ca("v926 báo cáo tuần: chưa đủ dữ liệu đối chứng thì nói thẻ nào mới đo được; không có tin đủ 7 ngày thì không in dòng mua sau tin")
+def _cau_chua_du():
+	tin = zk.soan_bao_cao_tuan({"gui": {"bao_diem": 5}}, LUC.date())
+	dung("chưa đủ dữ liệu, kể thẻ có đối chứng", "chưa đủ dữ liệu" in tin and "Mời khách lâu chưa quay lại" in tin and "Đơn thứ hai" in tin)
+	dung("không có dòng mua sau tin", "sau tin" not in tin)
+	la("thẻ đo mua sau tin không có thẻ có đối chứng", [k for k in zk.KB_MUA_SAU_TIN if k in zk.KB_DO_HIEU_QUA], [])
+	dung("Báo điểm có trong danh sách đo", "bao_diem" in zk.KB_MUA_SAU_TIN)

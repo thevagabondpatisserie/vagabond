@@ -400,6 +400,26 @@ Từ khoá: báo cáo ưu đãi, báo cáo tuần, hiệu quả voucher, mã đ�
 - Nhóm nhận tin quay lại cao hơn hẳn nhóm đối chứng thì kịch bản đáng giữ. Ngang nhau thì xem lại mức ưu đãi.
 - Muốn nhóm nào nhận tin: Cài đặt lõi, nhóm Zalo, ô Tin nhận, tích Báo cáo ưu đãi Zalo.
 
+## Đọc dòng Mua trong 7 ngày sau tin của báo cáo ưu đãi
+Từ khoá: mua sau tin, hiệu quả Báo điểm, đo tin Zalo, chưa đủ dữ liệu, nhóm đối chứng, báo cáo thứ Hai, Marketing
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, Ban giám đốc | Tin Zalo nhóm Marketing, báo cáo ưu đãi thứ Hai | Không có, máy tự gửi |
+
+Báo điểm Club, nhắc sinh nhật, nhắc dịp, nhắc mã, nhắc điểm, cảm ơn giới thiệu không giữ nhóm đối chứng, nên báo cáo đo bằng dòng Mua trong 7 ngày sau tin.
+
+| Số | Nghĩa |
+|---|---|
+| Khách | Khách nhận tin trong 30 ngày qua, đã đủ 7 ngày sau tin |
+| Khách mua, doanh thu | Khách mua trong 7 ngày sau tin, tổng tiền các đơn đó |
+| 7 ngày trước tin | Trong chính các khách đó, bao nhiêu người mua trong 7 ngày trước tin, để so |
+
+**Lưu ý**
+- Đơn huỷ, trả hàng không tính.
+- Không có nhóm so sánh nên chưa phải hiệu quả thuần: mua sau tin cao hơn hẳn trước tin là dấu hiệu tốt.
+- Hiệu quả 30 ngày ghi "chưa đủ dữ liệu" khi Đơn thứ hai, Mời khách lâu chưa quay lại (các thẻ có nhóm đối chứng) chưa có tin nào gửi đủ 30 ngày, thường vì đang tắt.
+
 ## Xem tin Zalo đã gửi cho khách và vì sao tin không đi
 Từ khoá: sổ tin Zalo, tin đã gửi, tin chờ gửi, tin lỗi, bỏ qua, khách không nhận được tin, Zalo báo lỗi, hết hạn mức, hết tiền Zalo, khách từ chối nhận tin
 

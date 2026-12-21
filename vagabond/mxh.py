@@ -73,6 +73,11 @@ ZL_ANH_TOI_DA_BYTE = 1000 * 1000
 # -216, -124, -14010: token hỏng hay hết hạn.
 ZL_LOI_CHUA_DUYET = (-212,)
 ZL_LOI_TOKEN = (-216, -124, -14010, -220)
+# v926 (anh Việt 21/12/2026): -214 "Media is being processed" lúc hỏi mã bài là Zalo
+# còn đang xử lý ảnh, KHÔNG phải từ chối: bài vẫn tự lên sau đó. Hỏi tiếp tới trần
+# chờ riêng; hết trần thì đọc danh sách bài của OA tìm bài vừa tạo.
+ZL_DANG_XU_LY = (-214,)
+CHO_ZL_XU_LY_ANH_GIAY = 300
 
 # Mã lỗi Graph hay gặp -> việc cần làm. Nguồn: tài liệu lỗi Graph API (190 token
 # hỏng, 10 và 200 thiếu quyền, 368 bị chặn tạm, 4, 17, 32, 613 quá nhịp gọi).
@@ -85,10 +90,12 @@ class LoiDang(Exception):
 	"""Đăng một kênh không được. ro=False: bước công bố đã gửi đi mà mất mạng, không
 	biết bài đã lên chưa."""
 
-	def __init__(self, chu, ro=True):
+	def __init__(self, chu, ro=True, ma=None):
 		Exception.__init__(self, chu)
 		self.chu = chu
 		self.ro = ro
+		# Mã lỗi gốc của kênh (Zalo), để người gọi phân biệt "đang xử lý" với "từ chối".
+		self.ma = ma
 
 
 def loi_de_hieu(ten_kenh, tra):
@@ -818,8 +825,41 @@ def _goi_zl(phuong_thuc, duong, tok, than=None, params=None, cong_bo=False):
 		tra = {}
 	tra = tra if isinstance(tra, dict) else {}
 	if r.status_code >= 400 or tra.get("error"):
-		raise LoiDang(loi_zalo_de_hieu(tra))
+		raise LoiDang(loi_zalo_de_hieu(tra), ma=ma_loi_zalo(tra))
 	return tra
+
+
+def ma_loi_zalo(tra):
+	"""Mã lỗi số trong câu Zalo trả về, không đọc được thì None. THUẦN."""
+	try:
+		return int((tra or {}).get("error")) if isinstance(tra, dict) else None
+	except (TypeError, ValueError):
+		return None
+
+
+def tim_bai_vua_tao(ds, tieu_de, tu_ms):
+	"""Mã bài trong danh sách bài Zalo OA (getslice) có đúng tiêu đề và tạo từ mốc
+	tu_ms (mili giây) trở đi; không có thì "". Bài cũ trùng tiêu đề không tính. THUẦN."""
+	td = " ".join(str(tieu_de or "").split())
+	for b in ds or []:
+		if not isinstance(b, dict):
+			continue
+		try:
+			luc = int(b.get("create_date") or 0)
+		except (TypeError, ValueError):
+			luc = 0
+		if luc >= int(tu_ms) and " ".join(str(b.get("title") or "").split()) == td and b.get("id"):
+			return str(b.get("id"))
+	return ""
+
+
+def _zl_tim_bai(tok, tieu_de, tu_ms):
+	"""Đọc 20 bài mới nhất của OA tìm bài vừa tạo. Lỗi đọc thì coi như chưa thấy."""
+	try:
+		tra = _goi_zl("GET", "getslice", tok, params={"offset": 0, "limit": 20, "type": "normal"})
+	except LoiDang:
+		return ""
+	return tim_bai_vua_tao(((tra.get("data") or {}).get("medias")) or [], tieu_de, tu_ms)
 
 
 def dang_zl(ma_bai, tieu_de, chu, anh):
@@ -830,21 +870,34 @@ def dang_zl(ma_bai, tieu_de, chu, anh):
 	tok = _zl_token(c)
 	urls = [url_cong_khai(ma_bai, anh_jpeg(a["url"], a["khung"] if a.get("cat") else None, ZL_ANH_TOI_DA_BYTE)) for a in (anh or [])]
 	than = than_bai_zalo(tieu_de, chu, urls)
+	# Mốc trước lúc tạo (lùi 2 phút cho lệch đồng hồ hai máy) để nhận ra bài vừa tạo.
+	tu_ms = int((time.time() - 120) * 1000)
 	tao = _goi_zl("POST", "create", tok, than=than, cong_bo=True)
 	tien_trinh = str(((tao.get("data") or {}).get("token")) or "")
 	if not tien_trinh:
+		ma = _zl_tim_bai(tok, than["title"], tu_ms)
+		if ma:
+			return ma, ""
 		raise LoiDang("Zalo OA đã nhận bài nhưng không trả mã tiến trình, chưa rõ bài đã lên chưa. Mở trang Zalo OA kiểm trước khi đăng lại.", ro=False)
-	het = time.time() + CHO_XU_LY_GIAY
+	bat_dau, dang_xu_ly = time.time(), False
 	while True:
 		try:
 			v = _goi_zl("POST", "verify", tok, than={"token": tien_trinh})
 		except LoiDang as e:
-			raise LoiDang("Zalo OA đã nhận bài nhưng chưa xác nhận (%s). Mở trang Zalo OA kiểm trước khi đăng lại." % e.chu, ro=False)
+			if e.ma not in ZL_DANG_XU_LY:
+				raise LoiDang("Zalo OA đã nhận bài nhưng chưa xác nhận (%s). Mở trang Zalo OA kiểm trước khi đăng lại." % e.chu, ro=False)
+			# -214: Zalo còn xử lý ảnh. Không phải lỗi, hỏi tiếp.
+			dang_xu_ly, v = True, {}
 		ma = str(((v.get("data") or {}).get("id")) or "")
 		if ma:
 			return ma, ""
-		if time.time() > het:
-			raise LoiDang("Zalo OA xử lý bài quá lâu, chưa rõ bài đã lên chưa. Mở trang Zalo OA kiểm trước khi đăng lại.", ro=False)
+		if time.time() - bat_dau > (CHO_ZL_XU_LY_ANH_GIAY if dang_xu_ly else CHO_XU_LY_GIAY):
+			ma = _zl_tim_bai(tok, than["title"], tu_ms)
+			if ma:
+				return ma, ""
+			raise LoiDang("Zalo OA vẫn đang xử lý ảnh sau %d phút, bài thường tự lên ngay sau đó. Mở trang Zalo OA kiểm:"
+				" đã có bài thì bấm Đã đăng, chưa có thì Thử lại." % (CHO_ZL_XU_LY_ANH_GIAY // 60) if dang_xu_ly else
+				"Zalo OA xử lý bài quá lâu, chưa rõ bài đã lên chưa. Mở trang Zalo OA kiểm trước khi đăng lại.", ro=False)
 		time.sleep(NHIP_HOI_GIAY)
 
 
