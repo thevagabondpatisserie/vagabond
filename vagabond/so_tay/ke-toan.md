@@ -703,6 +703,25 @@ Màn bày các khoản hai tin 08:00 của nhóm Kế toán đang nhắc, cộng
 - Chip Khác số tiền: bấm để mở bút toán, chọn đủ dòng.
 - Chỉ tính khoản từ 01/11/2026 ở tài khoản chính công ty; không tính quỹ tạm ứng và tài khoản ảo của điểm bán.
 
+## Sao kê chưa có chứng từ: ngân hàng tự trừ nợ thẻ tín dụng
+Từ khoá: trả nợ thẻ, thẻ tín dụng Shinhan, tự trừ ngày 10, 3411, dư nợ thẻ, đến hạn thanh toán
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Sao kê chưa có chứng từ (/sao-ke-chua-co-chung-tu), chip Ngân hàng tự trừ nợ thẻ tín dụng | [[Duyệt và ghi sổ]] |
+
+Ngân hàng tự trừ nợ thẻ tín dụng từ tài khoản công ty vào ngày đến hạn. Khoản tiền ra nào đúng số Đến hạn thanh toán trên sao kê thẻ đã về, trong khoảng từ ngày sao kê tới 5 ngày sau hạn, được máy soạn sẵn bút toán Nợ 3411 / Có tài khoản ngân hàng.
+
+1. Mở Kế toán, bấm Sao kê chưa có chứng từ, chip [[Tiền ra]].
+2. Bấm khoản có chip Trả nợ thẻ. Xem kỳ sao kê thẻ và bút toán máy soạn.
+3. Đúng thì bấm [[Duyệt và ghi sổ]]: hệ thống ghi sổ và gắn luôn dòng sao kê. Nhiều khoản thì dùng màn duyệt cả loạt như tiền đối tác.
+
+**Vì sao không thấy**
+| Hệ thống báo | Cách gỡ |
+|---|---|
+| Khoản nằm ở nhóm Chưa rõ | Sao kê thẻ kỳ đó chưa về hoặc chưa được duyệt ở Đối soát, hoặc số tiền khác số Đến hạn: lập bút toán tay như mục trên |
+| Đã có bút toán ... trả nợ thẻ cùng số tiền | Mở bút toán đó, bấm Gắn sao kê |
+
 ## Sao kê chưa có chứng từ: tiền đơn web và chữ VAGABOND1
 Từ khoá: VAGABOND1, tài khoản ảo chung, tài khoản ảo mặc định, đơn web, DW, nội dung chuyển khoản lạ, tiền của Sales hay D1, nguồn tiền
 
@@ -1900,7 +1919,7 @@ Ghi chi phí đúng số trừ thẻ theo ngày giao dịch: thẻ Shinhan từ 
 | 6417 chi quảng cáo (hoàn tiền ghi giảm) | 3411 | Khi kế toán ghi sổ bút toán tháng |
 | 6427 phí thẻ đi kèm quảng cáo | 3411 | Cùng bút toán |
 | 6417, 6427 phần thẻ Visa MB | 1121 MB | Cùng bút toán; máy tự đối chiếu sao kê |
-| 3411 | 112 | Kế toán tự làm khi trả nợ thẻ |
+| 3411 | 112 | Máy soạn khi ngân hàng tự trừ nợ thẻ |
 
 **Lưu ý**
 - Giao dịch có ở cả PDF và bảng gõ tay tính một lần.
@@ -1949,17 +1968,17 @@ Từ v680 (giám đốc chốt 21/11/2026).
 
 
 ## Duyệt hồ sơ trừ tiền Meta
-Từ khoá: duyệt hồ sơ Meta, Meta trừ thẻ, biên lai Meta, trả lại hồ sơ Meta
+Từ khoá: duyệt hồ sơ Meta, Meta trừ thẻ, biên lai Meta, trả lại hồ sơ Meta, máy soát hồ sơ Meta
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Kế toán | Việc cần làm, nhóm Duyệt hồ sơ trừ tiền Meta; hoặc Quảng cáo Meta, thẻ Trừ thẻ | [[Duyệt]], [[Trả lại]] |
+| Kế toán | Việc cần làm; hoặc Quảng cáo Meta, thẻ Trừ thẻ | [[Duyệt N hồ sơ máy soát đủ]], [[Duyệt]], [[Trả lại]] |
 
-Marketing lập một hồ sơ cho mỗi lần Meta trừ tiền thẻ. Chỉ kế toán duyệt, không qua giám đốc.
+Mỗi lần Meta trừ tiền thẻ là một hồ sơ. Máy tự soát từng hồ sơ: có biên lai chưa, đã thấy trên sao kê thẻ chưa, số tiền nhật ký Meta và biên lai có khớp không. Kế toán chỉ cần xem kỹ hồ sơ máy báo thiếu. Chỉ kế toán duyệt, không qua giám đốc.
 
-1. Mở hồ sơ từ Việc cần làm, hoặc chip [[Chờ duyệt]] ở thẻ Trừ thẻ.
-2. Bấm [[Xem biên lai]] để so số tiền, ID giao dịch. Dòng Sao kê thẻ cho biết đã khớp giao dịch FACEBK nào.
-3. Đúng thì bấm [[Duyệt]]. Thiếu hay sai thì bấm [[Trả lại]] và ghi lý do.
+1. Mở Quảng cáo Meta, thẻ [[Trừ thẻ]]. Dưới mỗi dòng có chữ Máy soát: xanh là đủ, cam là còn thiếu gì.
+2. Các hồ sơ máy soát đủ: bấm [[Duyệt N hồ sơ máy soát đủ]] ở cuối màn, xác nhận một lần.
+3. Hồ sơ máy báo thiếu (Việc cần làm, nhóm Hồ sơ trừ tiền Meta cần kế toán xem): mở hồ sơ, bấm [[Xem biên lai]], so số tiền và dòng Sao kê thẻ. Đúng thì bấm [[Duyệt]]; thiếu hay sai thì bấm [[Trả lại]] và ghi lý do.
 
-Duyệt không tạo bút toán. Chi phí vào sổ ở màn Đối soát chi phí Meta như cũ.
+Duyệt không tạo bút toán. Chi phí vào sổ ở màn Đối soát chi phí Meta như cũ. Tiền trả nợ thẻ khi ngân hàng tự trừ ngày 10 ghi ở Sao kê chưa có chứng từ (mục Sao kê chưa có chứng từ: ngân hàng tự trừ nợ thẻ tín dụng).
 

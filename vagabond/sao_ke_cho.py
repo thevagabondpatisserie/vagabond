@@ -162,7 +162,66 @@ def dong_cua(g, chieu, nhan=None, cty_tk=None, cho=None, bang_va=None):
 	cty = cty_tk.get(g.get("tk")) or ""
 	if chieu == VAO and cty not in cho:
 		cho[cty] = tk_cho_doi_tac(cty)
-	return tcc.dong_man(g, chieu, g["con"], nhan, cho.get(cty) if chieu == VAO else None, bang_va)
+	if chieu == RA and ("no_the", cty) not in cho:
+		cho[("no_the", cty)] = no_the_cong_ty(cty)
+	return tcc.dong_man(g, chieu, g["con"], nhan, cho.get(cty) if chieu == VAO else None, bang_va,
+		no_the=cho.get(("no_the", cty)) if chieu == RA else None)
+
+
+NHOM_THE = "Thẻ tín dụng"
+
+
+def ky_sao_ke_the(cty):
+	"""Các kỳ sao kê thẻ tín dụng đã nhận của công ty, có số Đến hạn thanh toán (v925).
+
+	Bản gõ tay không có ô Đến hạn nên không vào. Nguồn chờ duyệt hay bị từ chối không vào.
+	Trả [{"ma","den_han","tu","den","nhan"}] cho tcc.ky_tra_no_khop."""
+	import json
+
+	ra = []
+	for n in frappe.get_all("Vagabond Doi Soat Nguon", filters={"company": cty, "nhom": NHOM_THE, "trang_thai": "Đã nhận"},
+			fields=["name", "du_lieu", "duong_vao"], limit_page_length=0):
+		if (n.duong_vao or "") in ("Chờ duyệt", "Từ chối"):
+			continue
+		try:
+			d = json.loads(n.du_lieu or "{}")
+		except ValueError:
+			continue
+		them, tong = d.get("them") or {}, d.get("tong") or {}
+		tu, den = tcc.cua_so_tra_no(them.get("ngay_sao_ke"), them.get("ngay_den_han"))
+		if not tu or not tong.get("den_han"):
+			continue
+		ra.append({"ma": n.name, "den_han": tong.get("den_han"), "tu": tu, "den": den,
+			"nhan": "Sao kê thẻ ngày %s, hạn %s" % (tcc.ngay_dm(them.get("ngay_sao_ke")), tcc.ngay_dm(them.get("ngay_den_han")))})
+	return ra
+
+
+def tk_phai_tra_the(cty):
+	"""Tài khoản phải trả thẻ tín dụng (3411) của công ty, cùng nguồn với bút toán Chi phí Meta.
+	Chưa có tài khoản dùng được thì None (máy không soạn, kế toán lập tay)."""
+	from vagabond import chi_phi_meta as C
+
+	try:
+		return C._tk(cty, C.TK_THE)
+	except Exception:
+		frappe.clear_messages()
+		return None
+
+
+def no_the_cong_ty(cty):
+	"""Số liệu để nhận khoản ngân hàng tự trừ nợ thẻ (v925): kỳ sao kê thẻ, tài khoản phải trả thẻ,
+	và các bút toán đã ghi Nợ tài khoản đó (kế toán ghi tay) để không soạn trùng."""
+	ky = ky_sao_ke_the(cty) if cty else []
+	tk = tk_phai_tra_the(cty) if ky else None
+	if not tk:
+		return {"ky": ky, "tk_the": None, "nhan_the": "", "je": []}
+	je = frappe.db.sql(
+		"""select je.name ma, je.posting_date ngay, sum(a.debit_in_account_currency) tien
+		from `tabJournal Entry Account` a join `tabJournal Entry` je on je.name = a.parent
+		where je.docstatus = 1 and a.account = %s and a.debit_in_account_currency > 0 and je.posting_date >= %s
+		group by je.name, je.posting_date""", (tk, tcc.MOC_NHAC), as_dict=True)
+	return {"ky": ky, "tk_the": tk, "nhan_the": frappe.db.get_value("Account", tk, "account_name") or tk,
+		"je": [{"ma": j.ma, "ngay": str(j.ngay), "tien": j.tien} for j in je]}
 
 
 @frappe.whitelist()

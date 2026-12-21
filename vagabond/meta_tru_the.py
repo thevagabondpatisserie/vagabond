@@ -229,11 +229,9 @@ def doc_thu_bien_lai(tieu_de, chu):
 	m = MAU_THAM_CHIEU.search(s)
 	if m:
 		ra["tham_chieu"] = chuan_tham_chieu(m.group(1))
-	m = MAU_TIEN_NHAN.search(s)
-	if m:
-		so, tt = doc_so_chu(m.group(1))
-		if so is not None:
-			ra["so_tien"], ra["tien_te"] = so, tt
+	tien = chon_tong_tien(MAU_TIEN_NHAN.findall(s))
+	if tien:
+		ra["so_tien"], ra["tien_te"] = tien
 	m = MAU_THE.search(s)
 	if m:
 		ra["the"] = "...%s" % m.group(1)
@@ -241,6 +239,23 @@ def doc_thu_bien_lai(tieu_de, chu):
 	if m:
 		ra["tai_khoan_qc"] = "act_" + m.group(1)
 	return ra
+
+
+def chon_tong_tien(cac_chuoi):
+	"""Chọn số tiền đã trừ trong thư biên lai. THUẦN.
+
+	Biên lai Meta ghi nhiều dòng tiền (tiền quảng cáo trước thuế, thuế GTGT,
+	tổng đã trả). Lấy dòng đầu tiên là lấy nhầm số trước thuế (HS-META-10015
+	21/12/2026: thư 15.000.000, thẻ bị trừ 16.500.000). Tổng đã trả luôn là số
+	lớn nhất, nên chọn số lớn nhất trong cùng một tiền tệ (tiền tệ của dòng đầu).
+	Trả (số, tiền tệ) hoặc None."""
+	doc = [doc_so_chu(c) for c in cac_chuoi or []]
+	doc = [(so, tt) for so, tt in doc if so is not None]
+	if not doc:
+		return None
+	tt0 = doc[0][1]
+	cung = [x for x in doc if x[1] == tt0]
+	return max(cung, key=lambda x: x[0])
 
 
 def gop(cu, moi):
@@ -377,12 +392,41 @@ def khop_ca_loat(cac_lan, gd_the):
 def chuyen(tt, hanh_dong):
 	"""Trạng thái sau một thao tác, hoặc None nếu không được. THUẦN.
 	lap: Marketing gửi kế toán; duyet, tra: kế toán; lap lại được sau Trả lại."""
+	# v925 (anh Việt 21/12/2026): Marketing không bắt buộc bấm Lập hồ sơ; máy tự soát, kế toán duyệt
+	# hay trả lại thẳng từ Chưa lập.
 	bang = {
 		"lap": {TT_CHUA: TT_CHO, TT_TRA: TT_CHO},
-		"duyet": {TT_CHO: TT_DUYET},
-		"tra": {TT_CHO: TT_TRA},
+		"duyet": {TT_CHUA: TT_DUYET, TT_CHO: TT_DUYET},
+		"tra": {TT_CHUA: TT_TRA, TT_CHO: TT_TRA},
 	}
 	return (bang.get(hanh_dong) or {}).get(tt)
+
+
+def soat(dong):
+	"""Máy soát một hồ sơ trừ tiền Meta (v925, anh Việt 21/12/2026: "máy tự soát những hồ sơ này để kế
+	toán chỉ việc duyệt hay không duyệt"). THUẦN. dong: một dòng của màn (_dong). Trả các điều còn
+	thiếu; rỗng là đủ: có biên lai, khớp sao kê thẻ, số tiền nhật ký Meta và thư biên lai không lệch."""
+	thieu = []
+	if not dong.get("co_bien_lai"):
+		thieu.append("Chưa có biên lai")
+	if not str(dong.get("the_khop") or "").startswith("Khớp"):
+		thieu.append("Chưa thấy trên sao kê thẻ")
+	if dong.get("canh_bao") or (str(dong.get("the_khop") or "").startswith("Khớp") and not tien_the_khop(dong)):
+		thieu.append("Số tiền cần kế toán xem")
+	return thieu
+
+
+def tien_the_khop(dong):
+	"""Tiền giao dịch FACEBK trên sao kê thẻ đúng bằng tiền Meta trừ (Codex #888). THUẦN.
+	Khớp theo số tham chiếu không so tiền, nên máy soát phải so ở đây. Meta trừ ngoại tệ thì sao kê
+	thẻ là tiền đã quy đổi, máy không so được: để kế toán xem."""
+	if (dong.get("tien_te") or "VND") != "VND":
+		return False
+	try:
+		meta, the = round(float(dong.get("so_tien") or 0)), round(float(dong.get("tien_the") or 0))
+	except (TypeError, ValueError):
+		return False
+	return meta > 0 and meta == the
 
 
 def dem_trang_thai(ds):
@@ -649,10 +693,31 @@ def _gd_the(cac_ky, cty=None):
 	return ra
 
 
+def _khop_quanh(rows):
+	"""Ghép giao dịch thẻ cho các hồ sơ đang xét, MỘT nguồn cho danh sách, xem và Việc cần làm
+	(Codex #888). Hồ sơ mọi trạng thái quanh khoảng ngày (cả hồ sơ đã duyệt giữ khoá thẻ) cùng dự
+	ghép, để giao dịch đã thuộc hồ sơ khác không bị ghép lại cho hồ sơ đang xét. Trả {ma_gd: gd}."""
+	if not rows:
+		return {}
+	ngay = sorted(str(r.luc_tru or nowdate())[:10] for r in rows)
+	tu, den = add_days(ngay[0], -SO_NGAY_KHOP - 2), add_days(ngay[-1], SO_NGAY_KHOP + 2)
+	quanh = frappe.get_all(DT, filters=_loc({"luc_tru": ["between", [str(tu), str(den) + " 23:59:59"]]}),
+		fields=TRUONG_DS, limit_page_length=0)
+	co = {r.name for r in quanh}
+	cac = list(quanh) + [r for r in rows if r.name not in co]
+	return khop_ca_loat(cac, _gd_the(khoang_ky(add_days(ngay[0], -1), add_days(ngay[-1], SO_NGAY_KHOP))))
+
+
 def _dong(r, g):
+	ra = _dong_tho(r, g)
+	ra["soat"] = soat(ra)
+	return ra
+
+
+def _dong_tho(r, g):
 	return {"name": r.name, "ma_gd": r.ma_gd, "luc_tru": str(r.luc_tru or ""), "so_tien": r.so_tien, "tien_te": r.tien_te or "VND",
 		"the": r.the or "", "tham_chieu": r.tham_chieu or "", "trang_thai": r.trang_thai, "co_bien_lai": 1 if r.bien_lai else 0,
-		"the_khop": ghi_chu_the(g), "khoa_the": (g or {}).get("khoa") or r.khoa_the or "", "canh_bao": r.canh_bao or ""}
+		"the_khop": ghi_chu_the(g), "khoa_the": (g or {}).get("khoa") or r.khoa_the or "", "canh_bao": r.canh_bao or "", "tien_the": (g or {}).get("tien") or 0}
 
 
 TRUONG_DS = ["name", "ma_gd", "luc_tru", "so_tien", "tien_te", "the", "tham_chieu", "trang_thai", "bien_lai", "khoa_the",
@@ -666,8 +731,7 @@ def danh_sach(tu=None, den=None, trang_thai=None):
 	tu = getdate(tu or add_days(den, -30))
 	rows = frappe.get_all(DT, filters=_loc({"luc_tru": ["between", [str(tu) + " 00:00:00", str(den) + " 23:59:59"]]}),
 		fields=TRUONG_DS, order_by="luc_tru desc", limit_page_length=0)
-	gd = _gd_the(khoang_ky(add_days(tu, -1), add_days(den, SO_NGAY_KHOP)))
-	khop = khop_ca_loat(rows, gd)
+	khop = _khop_quanh(rows)
 	dem = dem_trang_thai(rows)
 	tong = sum(float(r.so_tien or 0) for r in rows if (r.tien_te or "VND") == "VND")
 	ds = [_dong(r, khop.get(r.ma_gd)) for r in rows if not trang_thai or r.trang_thai == trang_thai]
@@ -681,18 +745,14 @@ def danh_sach(tu=None, den=None, trang_thai=None):
 def xem(ten):
 	_kiem(VAI_LAP | VAI_DUYET | {"Accounts User"})
 	r = frappe.get_doc(DT, ten)
-	ngay = str(r.luc_tru or nowdate())[:10]
-	gd = _gd_the(khoang_ky(add_days(ngay, -1), add_days(ngay, SO_NGAY_KHOP)))
-	cac = frappe.get_all(DT, filters=_loc({"luc_tru": ["between", [str(add_days(ngay, -SO_NGAY_KHOP - 2)), str(add_days(ngay, SO_NGAY_KHOP + 2)) + " 23:59:59"]]}),
-		fields=TRUONG_DS, limit_page_length=0)
-	g = khop_ca_loat(cac, gd).get(r.ma_gd)
+	g = _khop_quanh([r]).get(r.ma_gd)
 	ra = _dong(r, g)
 	v = _vai()
 	ra.update({"ghi_chu": r.ghi_chu or "", "ly_do_tra": r.ly_do_tra or "", "bien_lai": r.bien_lai or "", "nguon": r.nguon or "",
 		"tai_khoan_qc": r.tai_khoan_qc or "", "nguoi_lap": r.nguoi_lap or "", "luc_lap": str(r.luc_lap or ""),
 		"nguoi_duyet": r.nguoi_duyet or "", "luc_duyet": str(r.luc_duyet or ""), "link_meta": link_meta(r.tai_khoan_qc),
 		"duoc_lap": 1 if (v & VAI_LAP and chuyen(r.trang_thai, "lap")) else 0,
-		"duoc_duyet": 1 if (v & VAI_DUYET and r.trang_thai == TT_CHO) else 0,
+		"duoc_duyet": 1 if (v & VAI_DUYET and chuyen(r.trang_thai, "duyet")) else 0,
 		"ngay_the": (g or {}).get("ngay_gd") or "", "tien_the": (g or {}).get("tien") or 0})
 	return ra
 
@@ -713,6 +773,7 @@ def _doi(ten, hanh_dong, **gt):
 def lap_ho_so(ten, ghi_chu=None):
 	"""Marketing gửi kế toán duyệt. Giữ khoá giao dịch thẻ đã khớp lúc gửi."""
 	_kiem(VAI_LAP)
+	_khoa(ten)
 	x = xem(ten)
 	tt = _doi(ten, "lap", ghi_chu=(ghi_chu or "").strip()[:500] if ghi_chu is not None else frappe.db.get_value(DT, ten, "ghi_chu"),
 		nguoi_lap=frappe.session.user, luc_lap=now_datetime(), ly_do_tra="", khoa_the=x.get("khoa_the") or "")
@@ -737,7 +798,45 @@ def lap_ca_loat(ten_ds):
 @frappe.whitelist(methods=["POST"])
 def duyet(ten):
 	_kiem(VAI_DUYET)
-	return {"trang_thai": _doi(ten, "duyet", nguoi_duyet=frappe.session.user, luc_duyet=now_datetime())}
+	_khoa(ten)
+	return {"trang_thai": _duyet_mot(ten, xem(ten))}
+
+
+def _khoa(ten):
+	frappe.db.sql("select name from `tab%s` where name=%%s for update" % DT, (ten,))
+
+
+def _duyet_mot(ten, x):
+	"""Duyệt một hồ sơ đã khoá (Codex #888): lưu luôn khoá giao dịch thẻ máy đã soát, để giao dịch
+	này thuộc hẳn hồ sơ đã duyệt, không bị ghép sang hồ sơ khác cùng tiền về sau. Chưa khớp thẻ
+	thì giữ khoá cũ (nếu có)."""
+	gt = {"nguoi_duyet": frappe.session.user, "luc_duyet": now_datetime()}
+	if x.get("khoa_the"):
+		gt["khoa_the"] = x["khoa_the"]
+	return _doi(ten, "duyet", **gt)
+
+
+@frappe.whitelist(methods=["POST"])
+def duyet_may_soat_du(ten_ds):
+	"""Nút "Duyệt N hồ sơ máy soát đủ" của kế toán (v925). Mỗi hồ sơ khoá rồi soát lại; hồ sơ nào
+	không còn đủ hay đã đổi trạng thái thì bỏ qua, không duyệt."""
+	_kiem(VAI_DUYET)
+	ds = json.loads(ten_ds) if isinstance(ten_ds, str) else list(ten_ds or [])
+	so = 0
+	ten_ds = sorted({str(x) for x in ds[:200] if x})
+	for ten in ten_ds:
+		_khoa(ten)
+	# Khoá hết rồi mới đọc và ghép sao kê thẻ MỘT lần cho cả loạt (cùng nguồn _khop_quanh với màn).
+	rows = frappe.get_all(DT, filters=_loc({"name": ["in", ten_ds]}), fields=TRUONG_DS, limit_page_length=0) if ten_ds else []
+	rows = [r for r in rows if r.name in set(ten_ds)]
+	khop = _khop_quanh(rows)
+	for r in rows:
+		d = _dong(r, khop.get(r.ma_gd))
+		if not chuyen(r.trang_thai, "duyet") or d["soat"]:
+			continue
+		_duyet_mot(r.name, d)
+		so += 1
+	return {"so": so, "bo": len(ten_ds) - so}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -762,7 +861,40 @@ def gan_bien_lai(ten, tep):
 		frappe.throw("Không thấy tệp vừa tải. Tải lại tệp rồi thử lại.")
 	frappe.db.set_value("File", f.name, {"attached_to_doctype": DT, "attached_to_name": ten, "attached_to_field": "bien_lai"})
 	frappe.db.set_value(DT, ten, "bien_lai", f.file_url)
+	if tt == TT_TRA:
+		# v925: kế toán trả lại vì thiếu biên lai, Marketing đính xong là hồ sơ về lại chờ kế toán.
+		frappe.db.set_value(DT, ten, "trang_thai", TT_CHUA)
 	return {"bien_lai": f.file_url}
+
+
+@frappe.whitelist()
+def tai_bien_lai(ten):
+	"""Ruột tệp biên lai của một hồ sơ, base64, cho nút Xem biên lai.
+
+	Vì sao không đưa thẳng đường /private/files (anh Việt 21/12/2026: bấm Xem
+	biên lai ra trang "Forbidden - Bạn không có quyền truy cập tệp này"):
+	Frappe chỉ cho tải tệp riêng khi trình duyệt mở link còn phiên đăng nhập VÀ
+	người đó có quyền đọc doctype của hồ sơ. App trên màn hình chính iPhone mở
+	link ở khung trình duyệt khác, không mang phiên đăng nhập; vai Giám đốc,
+	AP Giám đốc lập được hồ sơ nhưng không có quyền đọc doctype. Đường này kiểm
+	quyền theo đúng bộ vai của màn hồ sơ rồi máy đọc tệp hộ.
+
+	Chống đọc chùi: chỉ đọc tệp đang đính vào ĐÚNG hồ sơ này."""
+	from vagabond.hoan_tien import ruot_tep_b64
+
+	_kiem(VAI_LAP | VAI_DUYET | {"Accounts User"})
+	ten = (ten or "").strip()
+	url = frappe.db.get_value(DT, ten, "bien_lai") if ten else None
+	if not url:
+		frappe.throw("Hồ sơ %s chưa có biên lai. Tải lại màn rồi thử lại." % (ten or ""))
+	f = frappe.db.get_value("File", {"file_url": url, "attached_to_doctype": DT, "attached_to_name": ten},
+		["name", "file_name", "file_url"], as_dict=True)
+	if not f:
+		frappe.throw("Không thấy tệp biên lai đính vào hồ sơ %s. Bấm Đính biên lai để đính lại." % ten)
+	ra = ruot_tep_b64(f, co="lon", ten_lui="bien-lai-meta")
+	if str(f.file_name or f.file_url or "").lower().endswith((".html", ".htm")):
+		ra["mime"] = "text/html"
+	return ra
 
 
 @frappe.whitelist(methods=["POST"])
@@ -779,24 +911,55 @@ def doc_lai():
 	return {"loi_nhan": ("; ".join(str(x) for x in loi if x)) or ("Đã đọc xong, có %d lần trừ tiền mới." % moi), "moi": moi}
 
 
+NV_DUYET = "Duyệt hồ sơ trừ tiền Meta (máy soát đủ)"
+NV_XEM = "Hồ sơ trừ tiền Meta cần kế toán xem"
+NV_BIEN_LAI = "Đính biên lai Meta"
+NV_TRA = "Hồ sơ Meta bị trả lại"
+
+
+def nhom_viec(dong, la_lap, la_duyet):
+	"""Nhóm Việc cần làm của một hồ sơ, theo kết quả máy soát (v925). THUẦN. Trả danh sách tên nhóm.
+
+	Marketing chỉ còn việc khi hồ sơ thiếu biên lai hay bị trả lại. Kế toán thấy hồ sơ máy soát đủ để
+	duyệt, và hồ sơ có điều cần xem (lệch tiền, hay Marketing đã gửi mà máy chưa soát đủ). Hồ sơ Chưa lập
+	chỉ chờ sao kê thẻ về thì chưa ai phải làm gì."""
+	tt, thieu = dong.get("trang_thai"), dong.get("soat") or []
+	ra = []
+	if la_lap:
+		if tt == TT_TRA:
+			ra.append(NV_TRA)
+		elif tt in (TT_CHUA, TT_CHO) and "Chưa có biên lai" in thieu:
+			ra.append(NV_BIEN_LAI)
+	if la_duyet and tt in (TT_CHUA, TT_CHO):
+		if not thieu:
+			ra.append(NV_DUYET)
+		elif tt == TT_CHO or "Số tiền cần kế toán xem" in thieu:
+			ra.append(NV_XEM)
+	return ra
+
+
 def viec(vai):
-	"""Việc cần làm: Marketing thấy lần trừ tiền Chưa lập và hồ sơ bị Trả lại;
-	kế toán thấy hồ sơ Chờ duyệt."""
+	"""Việc cần làm theo máy soát (v925): Marketing đính biên lai còn thiếu, sửa hồ sơ bị trả lại;
+	kế toán duyệt hồ sơ máy soát đủ, xem hồ sơ có điều cần xem."""
 	from vagabond import viec_tu_dong as vtd
 
 	vai = set(vai or ())
+	la_lap, la_duyet = bool(vai & VAI_LAP), bool(vai & VAI_DUYET)
+	if not (la_lap or la_duyet):
+		return []
+	rows = frappe.get_all(DT, filters=_loc({"trang_thai": ["in", [TT_CHUA, TT_CHO, TT_TRA]]}),
+		fields=TRUONG_DS + ["ly_do_tra"], order_by="luc_tru desc", limit_page_length=0)
+	if not rows:
+		return []
+	khop = _khop_quanh(rows)
 	ra = []
-	nhom = []
-	if vai & VAI_LAP:
-		nhom += [(TT_CHUA, "Lập hồ sơ trừ tiền Meta"), (TT_TRA, "Hồ sơ Meta bị trả lại")]
-	if vai & VAI_DUYET:
-		nhom += [(TT_CHO, "Duyệt hồ sơ trừ tiền Meta")]
-	for tt, ten_nhom in nhom:
-		for r in frappe.get_all(DT, filters=_loc({"trang_thai": tt}), fields=["name", "luc_tru", "so_tien", "tien_te", "ly_do_tra"],
-				order_by="luc_tru desc", limit_page_length=0):
+	for r in rows:
+		d = _dong(r, khop.get(r.ma_gd))
+		for ten_nhom in nhom_viec(d, la_lap, la_duyet):
 			phu = "Meta trừ %s %s" % ("{:,.0f}".format(float(r.so_tien or 0)).replace(",", "."), "đ" if (r.tien_te or "VND") == "VND" else r.tien_te)
-			if tt == TT_TRA and r.ly_do_tra:
+			if ten_nhom == NV_TRA and r.ly_do_tra:
 				phu += ". Lý do: " + r.ly_do_tra
-			d = vtd.dong_viec("meta_tru_the", r.name, ten_nhom, phu, str(r.luc_tru or "")[:10], False)
-			ra.append(d)
+			elif ten_nhom == NV_XEM:
+				phu += ". " + ", ".join(d["soat"] or ["Marketing đã gửi"])
+			ra.append(vtd.dong_viec("meta_tru_the", r.name, ten_nhom, phu, str(r.luc_tru or "")[:10], False))
 	return ra

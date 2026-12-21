@@ -1453,19 +1453,17 @@ Cần công ty chuyển tiền trước rồi mới có hoá đơn (nạp ZBS, S
 
 
 ## Hồ sơ từng lần Meta trừ tiền thẻ (thẻ Trừ thẻ)
-Từ khoá: Meta trừ thẻ, hồ sơ Meta, biên lai Meta, FACEBK, trừ thẻ, hoá đơn Meta, lập hồ sơ
+Từ khoá: Meta trừ thẻ, hồ sơ Meta, biên lai Meta, FACEBK, trừ thẻ, hoá đơn Meta, lập hồ sơ, đính biên lai
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Marketing lập, Kế toán duyệt | Quảng cáo Meta, thẻ Trừ thẻ | [[Lập hồ sơ]], [[Đính biên lai]], [[Gửi duyệt]] |
+| Marketing đính biên lai, Kế toán duyệt | Quảng cáo Meta, thẻ Trừ thẻ | [[Đính biên lai]], [[Sửa hồ sơ]] |
 
-Mỗi lần Meta trừ tiền thẻ công ty là một dòng. Máy đọc nhật ký tài khoản quảng cáo mỗi giờ và thư biên lai Meta gửi về hộp hoadon@, nên Marketing không phải gõ số tiền, mã giao dịch.
+Mỗi lần Meta trừ tiền thẻ công ty là một dòng. Máy đọc nhật ký tài khoản quảng cáo mỗi giờ và thư biên lai Meta gửi về hộp hoadon@, tự đính biên lai và tự soát hồ sơ. Marketing chỉ còn việc khi dòng thiếu biên lai hoặc bị kế toán trả lại.
 
-1. Mở Quảng cáo Meta, bấm thẻ [[Trừ thẻ]]. Chip [[Chưa lập]] là các lần chưa có hồ sơ.
-2. Bấm [[Lập hồ sơ]] ở dòng cần lập. Thư biên lai đã về thì biên lai tự đính.
-3. Chưa có biên lai: bấm [[Mở trên Meta]], tải PDF ở dòng giao dịch, rồi bấm [[Đính biên lai]].
-4. Ghi chú chiến dịch nếu cần, bấm [[Gửi duyệt]]. Nhiều lần một lúc thì bấm [[Lập hồ sơ cho cả N lần]] ở cuối màn.
-5. Kế toán trả lại thì dòng hiện chip Trả lại kèm lý do: bổ sung rồi bấm [[Gửi duyệt lại]].
+1. Mở Quảng cáo Meta, bấm thẻ [[Trừ thẻ]]. Dòng có nút [[Đính biên lai]] là dòng thư biên lai chưa về.
+2. Bấm [[Đính biên lai]], bấm [[Mở trên Meta]], tải PDF ở dòng giao dịch, rồi đính vào hồ sơ. Ghi chú chiến dịch nếu cần, bấm [[Gửi duyệt]].
+3. Kế toán trả lại thì dòng có nút [[Sửa hồ sơ]] kèm lý do: bổ sung rồi bấm [[Gửi duyệt lại]].
 
 Hồ sơ không ghi sổ. Chi phí Meta vẫn vào sổ bằng bút toán tháng ở Đối soát chi phí Meta.
 

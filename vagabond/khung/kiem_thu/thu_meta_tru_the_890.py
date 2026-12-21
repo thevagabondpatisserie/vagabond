@@ -115,7 +115,10 @@ def _chuyen():
 	la("lập lại sau trả", M.chuyen(M.TT_TRA, "lap"), M.TT_CHO)
 	la("duyệt", M.chuyen(M.TT_CHO, "duyet"), M.TT_DUYET)
 	la("trả", M.chuyen(M.TT_CHO, "tra"), M.TT_TRA)
-	for tt, hd_ in ((M.TT_CHUA, "duyet"), (M.TT_DUYET, "lap"), (M.TT_DUYET, "tra"), (M.TT_CHO, "lap"), (M.TT_TRA, "duyet"), (M.TT_CHUA, "x")):
+	# v925: kế toán duyệt, trả lại thẳng từ Chưa lập (Marketing không bắt buộc bấm Lập hồ sơ).
+	la("duyệt từ Chưa lập", M.chuyen(M.TT_CHUA, "duyet"), M.TT_DUYET)
+	la("trả từ Chưa lập", M.chuyen(M.TT_CHUA, "tra"), M.TT_TRA)
+	for tt, hd_ in ((M.TT_DUYET, "lap"), (M.TT_DUYET, "tra"), (M.TT_CHO, "lap"), (M.TT_TRA, "duyet"), (M.TT_CHUA, "x")):
 		la("chặn %s %s" % (tt, hd_), M.chuyen(tt, hd_), None)
 	la("đếm", M.dem_trang_thai([{"trang_thai": M.TT_CHUA}, {"trang_thai": M.TT_CHUA}, {"trang_thai": M.TT_CHO}])[M.TT_CHUA], 2)
 	la("kế toán duyệt, không giám đốc", "Giám đốc" in M.VAI_DUYET or "AP Giám đốc" in M.VAI_DUYET, False)
@@ -268,3 +271,180 @@ def _dinh_roi_man():
 	dung("không lỗi: %s" % k.get("loi"), "loi" not in k)
 	la("không giữ ghi chú nào cho A", k["giu"], None)
 	la("màn B giữ nguyên chữ đang gõ", k["man_b"], "Ghi chú của B")
+
+
+@ca("v925 thư biên lai có tiền trước thuế, thuế, tổng: lấy tổng đã trả, không lấy dòng đầu")
+def _thu_tong_gom_thue():
+	chu = ("Biên lai\nID giao dịch: " + MA + "\nSố tiền: 15.000.000 ₫\nThuế GTGT (10%): 1.500.000 ₫\n"
+		"Tổng số tiền đã thanh toán: 16.500.000 ₫\nPhương thức thanh toán: Visa ···· 1234")
+	x = M.doc_thu_bien_lai("Biên lai cho tài khoản quảng cáo", chu)
+	la("tổng gồm thuế", (x["so_tien"], x["tien_te"]), (16500000, "VND"))
+	en = M.doc_thu_bien_lai("Your Meta ads receipt", "Transaction ID: " + MA + "\nAmount: ₫15,000,000\nVAT: ₫1,500,000\nPaid: ₫16,500,000 VND")
+	la("tiếng Anh tổng gồm thuế", en["so_tien"], 16500000)
+	la("chỉ một dòng tiền", M.chon_tong_tien(["16.500.000 ₫"]), (16500000, "VND"))
+	la("không có dòng tiền", M.chon_tong_tien([]), None)
+	la("khác tiền tệ không so", M.chon_tong_tien(["$25.00", "16.500.000 ₫"]), (25.0, "USD"))
+
+
+@ca("v925 màn thật: Xem biên lai hỏi máy chủ đúng hồ sơ, không còn link thẳng /private/files, thư HTML hiện trong khung khoá script")
+def _man_xem_bl():
+	k = _kq()["xem_bl"]
+	dung("không lỗi: %s" % k.get("loi"), "loi" not in k)
+	dung("có nút Xem biên lai", k["co_nut"])
+	la("không còn link thẳng tệp riêng", k["link_tho"], False)
+	la("gọi đúng hồ sơ một lần", k["goi"], ["HS-META-GIA-1"])
+	dung("có khung xem", k["co_khung"])
+	la("khung khoá hết (sandbox rỗng)", k["sandbox"], "")
+	dung("ruột thư hiện trong khung", "Biên lai giả 16.500.000" in k["srcdoc"])
+	la("script trong thư không chạy ở app", k["script_chay"], 0)
+
+
+@ca("v925 Codex #888: biên lai PDF giữ cửa sổ ngay lúc bấm, tải xong mới gán; bị chặn cửa sổ thì có nút Mở PDF")
+def _man_xem_pdf():
+	k = _kq()["pdf_mo"]
+	dung("không lỗi: %s" % k.get("loi"), "loi" not in k)
+	la("mở cửa sổ trước khi gọi máy chủ", k["truoc"], ["mo", "goi"])
+	la("tải xong gán địa chỉ PDF", k["gan"], "blob:gia-1")
+	la("không cần nút Mở PDF", k["nut_mo"], None)
+	c = _kq()["pdf_chan"]
+	dung("không lỗi: %s" % c.get("loi"), "loi" not in c)
+	la("bị chặn cửa sổ thì có nút Mở PDF", c["nut_mo"], "blob:gia-1")
+
+
+@ca("v925 máy soát hồ sơ Meta: đủ khi có biên lai, khớp sao kê thẻ, không lệch tiền; còn thiếu thì nói từng điều")
+def _soat():
+	du = {"co_bien_lai": 1, "the_khop": "Khớp sao kê thẻ 20/12", "canh_bao": "", "so_tien": 16500000, "tien_te": "VND", "tien_the": 16500000}
+	la("đủ", M.soat(du), [])
+	# Codex #888: khớp theo số tham chiếu mà tiền thẻ khác tiền Meta thì không được máy soát đủ.
+	la("tiền thẻ khác tiền Meta", M.soat(dict(du, tien_the=17000000)), ["Số tiền cần kế toán xem"])
+	la("khớp mà thiếu tiền thẻ", M.soat(dict(du, tien_the=0)), ["Số tiền cần kế toán xem"])
+	la("Meta trừ ngoại tệ: kế toán xem", M.soat(dict(du, tien_te="USD", so_tien=650, tien_the=16500000)), ["Số tiền cần kế toán xem"])
+	la("lệch tiền và lệch thẻ chỉ một dòng", M.soat(dict(du, tien_the=1, canh_bao="x")), ["Số tiền cần kế toán xem"])
+	la("thiếu biên lai", M.soat(dict(du, co_bien_lai=0)), ["Chưa có biên lai"])
+	la("chưa khớp thẻ", M.soat(dict(du, the_khop="Chưa thấy trên sao kê thẻ")), ["Chưa thấy trên sao kê thẻ"])
+	la("lệch tiền", M.soat(dict(du, canh_bao="Số tiền ở nhật ký Meta và thư biên lai khác nhau")), ["Số tiền cần kế toán xem"])
+	la("thiếu cả ba", len(M.soat({"canh_bao": "x"})), 3)
+
+
+@ca("v925 Việc cần làm theo máy soát: kế toán duyệt hồ sơ đủ, xem hồ sơ lệch; Marketing chỉ đính biên lai thiếu, sửa hồ sơ trả lại; chờ sao kê thẻ thì không ai phải làm")
+def _nhom_viec():
+	du, thieu_bl, cho_the, lech = [], ["Chưa có biên lai"], ["Chưa thấy trên sao kê thẻ"], ["Số tiền cần kế toán xem"]
+	def nv(tt, soat, lap, duyet):
+		return M.nhom_viec({"trang_thai": tt, "soat": soat}, lap, duyet)
+	la("kế toán: Chưa lập đủ", nv(M.TT_CHUA, du, False, True), [M.NV_DUYET])
+	la("kế toán: Chờ duyệt đủ", nv(M.TT_CHO, du, False, True), [M.NV_DUYET])
+	la("kế toán: lệch tiền", nv(M.TT_CHUA, lech, False, True), [M.NV_XEM])
+	# Codex #888 vòng 2: lệch tiền kèm chưa thấy sao kê thẻ vẫn là việc kế toán xem, không chìm.
+	la("kế toán: lệch tiền và chưa thấy thẻ", nv(M.TT_CHUA, cho_the + lech, False, True), [M.NV_XEM])
+	la("kế toán: lệch tiền, thiếu biên lai, chưa thấy thẻ", nv(M.TT_CHUA, thieu_bl + cho_the + lech, True, True), [M.NV_BIEN_LAI, M.NV_XEM])
+	la("kế toán: Chưa lập chờ sao kê thẻ", nv(M.TT_CHUA, cho_the, False, True), [])
+	la("kế toán: Marketing đã gửi mà chưa đủ", nv(M.TT_CHO, cho_the, False, True), [M.NV_XEM])
+	la("kế toán: đã duyệt, trả lại", (nv(M.TT_DUYET, du, False, True), nv(M.TT_TRA, du, False, True)), ([], []))
+	la("Marketing: thiếu biên lai", nv(M.TT_CHUA, thieu_bl + cho_the, True, False), [M.NV_BIEN_LAI])
+	la("Marketing: đủ thì không việc", nv(M.TT_CHUA, du, True, False), [])
+	la("Marketing: bị trả lại", nv(M.TT_TRA, du, True, False), [M.NV_TRA])
+	la("Marketing: chờ sao kê thẻ không việc", nv(M.TT_CHUA, cho_the, True, False), [])
+
+
+@ca("v925 màn thật: kế toán thấy nút Duyệt N hồ sơ máy soát đủ, bấm hỏi lại rồi gửi đúng các hồ sơ đủ; Marketing không thấy nút đó")
+def _man_duyet_ca():
+	k = _kq()["duyet_ca"]
+	dung("không lỗi: %s" % k.get("loi"), "loi" not in k)
+	la("chữ nút", k["chu"], "Duyệt 1 hồ sơ máy soát đủ")
+	la("gửi đúng hồ sơ đủ", k["gui"], [["HS-META-GIA-1"]])
+	dung("hỏi lại trước khi duyệt", "máy đã soát đủ" in k["hoi"])
+	dung("dòng thiếu nói lý do", "Máy soát: Chưa có biên lai" in k["chu_man"])
+	la("Marketing không có nút duyệt cả loạt", k["mkt_co_nut"], False)
+
+
+@ca("v925 Codex #888: giao dịch thẻ của hồ sơ đã duyệt không bị ghép lại cho hồ sơ khác cùng tiền, ở cả Việc cần làm, danh sách và xem")
+def _giu_gd_da_duyet():
+	import frappe
+
+	class D(dict):
+		__getattr__ = dict.get
+
+	a = D(name="HS-GIA-A", ma_gd="GIA-A", luc_tru="2026-12-16 10:00:00", so_tien=5000000, tien_te="VND", the="", tham_chieu="",
+		trang_thai=M.TT_DUYET, bien_lai="/private/files/a.pdf", khoa_the="gia:1", canh_bao="", tai_khoan_qc="", ly_do_tra="")
+	b = D(a, name="HS-GIA-B", ma_gd="GIA-B", luc_tru="2026-12-16 11:00:00", trang_thai=M.TT_CHUA, bien_lai="/private/files/b.pdf", khoa_the="")
+	gd = [{"khoa": "gia:1", "ngay_gd": "2026-12-17", "dv": "FACEBK *GIA", "tien": 5000000, "phan_loai": "meta"}]
+
+	def get_all(dt, filters=None, **k):
+		tt = (filters or {}).get("trang_thai")
+		return [x for x in (a, b) if not tt or x.trang_thai in tt[1]]
+	import sys
+	import types
+	vtd = types.ModuleType("vagabond.viec_tu_dong")
+	vtd.dong_viec = lambda loai, ma, nhom, phu, ngay, qh: {"loai": loai, "ma": ma, "nhom": nhom}
+	vtd_cu = sys.modules.get("vagabond.viec_tu_dong")
+	sys.modules["vagabond.viec_tu_dong"] = vtd
+	import vagabond
+	goi_cu = getattr(vagabond, "viec_tu_dong", None)
+	vagabond.viec_tu_dong = vtd
+	cu = (frappe.get_all, M._gd_the, M._vai, M._kiem, frappe.get_doc)
+	frappe.get_all, M._gd_the = get_all, (lambda cac_ky, cty=None: [dict(x) for x in gd])
+	M._vai, M._kiem = (lambda: {"Accounts Manager"}), (lambda vai: None)
+	frappe.get_doc = lambda dt, ten: {"HS-GIA-A": a, "HS-GIA-B": b}[ten]
+	sv_cu = getattr(frappe.db, "get_single_value", None)
+	frappe.db.get_single_value = lambda *x, **k: 1
+	try:
+		v = [x for x in M.viec({"Accounts Manager"}) if x["ma"] == "HS-GIA-B"]
+		la("Việc cần làm: B không thành máy soát đủ", [x["nhom"] for x in v], [])
+		ds = {r["name"]: r for r in M.danh_sach("2026-12-01", "2026-12-31")["rows"]}
+		la("danh sách: A giữ giao dịch", ds["HS-GIA-A"]["khoa_the"], "gia:1")
+		la("danh sách: B chưa thấy thẻ", ds["HS-GIA-B"]["soat"], ["Chưa thấy trên sao kê thẻ"])
+		la("xem B khớp danh sách", M.xem("HS-GIA-B")["soat"], ["Chưa thấy trên sao kê thẻ"])
+	finally:
+		frappe.get_all, M._gd_the, M._vai, M._kiem, frappe.get_doc = cu
+		if sv_cu is None:
+			delattr(frappe.db, "get_single_value")
+		else:
+			frappe.db.get_single_value = sv_cu
+		if vtd_cu is None:
+			sys.modules.pop("vagabond.viec_tu_dong", None)
+		else:
+			sys.modules["vagabond.viec_tu_dong"] = vtd_cu
+		if goi_cu is None:
+			delattr(vagabond, "viec_tu_dong")
+		else:
+			vagabond.viec_tu_dong = goi_cu
+
+
+@ca("v925 Codex #888: duyệt thẳng hay duyệt cả loạt đều lưu khoá giao dịch thẻ máy đã soát; chưa khớp thẻ thì không xoá khoá cũ")
+def _duyet_luu_khoa():
+	import frappe
+	ghi, xem_tra = [], {"HS-1": {"khoa_the": "gia:1", "soat": []}, "HS-2": {"khoa_the": "", "soat": []}}
+	cu = (M._doi, M.xem, M._kiem, M._vai, getattr(frappe.db, "sql", None), getattr(frappe.db, "exists", None), getattr(frappe.db, "get_value", None))
+	M._doi = lambda ten, hd, **gt: ghi.append((ten, hd, gt.get("khoa_the", "<giữ>"))) or M.TT_DUYET
+	M.xem = lambda ten: dict(xem_tra[ten])
+	M._kiem, M._vai = (lambda vai: None), (lambda: {"Accounts Manager"})
+	frappe.db.sql = lambda *a, **k: []
+	frappe.db.exists = lambda *a, **k: True
+	frappe.db.get_value = lambda *a, **k: M.TT_CHUA
+	try:
+		M.duyet("HS-1")
+		la("duyệt thẳng lưu khoá", ghi[-1], ("HS-1", "duyet", "gia:1"))
+		M.duyet("HS-2")
+		la("chưa khớp thẻ thì giữ khoá cũ", ghi[-1], ("HS-2", "duyet", "<giữ>"))
+		del ghi[:]
+
+		class D(dict):
+			__getattr__ = dict.get
+		hs = [D(name=n, ma_gd="GD-" + n, luc_tru="2026-12-16 10:00:00", so_tien=5000000, tien_te="VND", trang_thai=M.TT_CHUA,
+			bien_lai="/private/files/x.pdf", khoa_the="", canh_bao="") for n in ("HS-1", "HS-3", "HS-NGOAI")]
+		gd = {"khoa": "gia:1", "ngay_gd": "2026-12-17", "tien": 5000000}
+		get_all_cu, kq_cu = frappe.get_all, M._khop_quanh
+		frappe.get_all = lambda dt, **k: list(hs)
+		M._khop_quanh = lambda rows: {"GD-HS-1": gd} if [r.name for r in rows] == ["HS-1", "HS-3"] else {}
+		try:
+			la("duyệt cả loạt: chỉ hồ sơ máy soát đủ, không đụng hồ sơ ngoài danh sách", M.duyet_may_soat_du(json.dumps(["HS-3", "HS-1"])), {"so": 1, "bo": 1})
+		finally:
+			frappe.get_all, M._khop_quanh = get_all_cu, kq_cu
+		la("duyệt cả loạt lưu khoá", ghi, [("HS-1", "duyet", "gia:1")])
+	finally:
+		M._doi, M.xem, M._kiem, M._vai = cu[:4]
+		for ten, ham in zip(("sql", "exists", "get_value"), cu[4:]):
+			if ham is None:
+				delattr(frappe.db, ten)
+			else:
+				setattr(frappe.db, ten, ham)

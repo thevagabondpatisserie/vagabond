@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v924
+- Duyệt hồ sơ trừ tiền Meta
+- Hồ sơ từng lần Meta trừ tiền thẻ (thẻ Trừ thẻ)
+- Sao kê chưa có chứng từ: ngân hàng tự trừ nợ thẻ tín dụng
+
 ## v923
 - Không đổi thao tác: dấu tích trong vòng bước nằm giữa vòng (giao diện mới), thanh bước Nguồn đối soát tô xanh cả bước máy đã xong trước bước đang chờ duyệt.
 
