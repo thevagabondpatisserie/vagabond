@@ -54,6 +54,9 @@ def dung():
 	# v889: ô Nhóm Zalo nhận tin trên Department (bo_phan_chung, anh Việt 17/12/2026).
 	from vagabond import bo_phan_chung
 	_dung_nhom(bo_phan_chung.TRUONG_MOI, "bo_phan_chung")
+	# v928: nhãn dị ứng nguyên liệu, hạn dùng theo chặng trên Món (an_toan_mon).
+	from vagabond import an_toan_mon
+	_dung_nhom(an_toan_mon.TRUONG_MOI, "an_toan_mon")
 
 	# Hien HO TEN thay cho dia chi thu o moi o Link tro toi User, trong toan
 	# bo ERPNext ban may tinh. Anh Viet chot 02/09/2026. Mot dong, va moi o

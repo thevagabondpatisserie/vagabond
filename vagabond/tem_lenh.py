@@ -94,8 +94,10 @@ def du_lieu_tem(mon, bay_gio, lenh="", n=1):
 		"ten": mon.get("item_name") or mon.get("name") or "",
 		"ma": mon.get("name") or "",
 		"klt": mon.get("custom_khoi_luong_tinh") or "",
-		"di_ung": mon.get("custom_chat_gay_di_ung") or "",
-		"bao_quan": chu_bao_quan(mon.get("custom_dieu_kien_bao_quan")),
+		# v928: "_di_ung_tem", "_bao_quan_tem" do trang() đọc từ nguồn chung
+		# an_toan_mon (Bếp chọn ở Hướng dẫn chế biến); chưa chọn thì ô cũ.
+		"di_ung": mon.get("_di_ung_tem") or mon.get("custom_chat_gay_di_ung") or "",
+		"bao_quan": mon.get("_bao_quan_tem") or chu_bao_quan(mon.get("custom_dieu_kien_bao_quan")),
 		"nsx_gio": bay_gio.strftime("%H:%M"),
 		"nsx_ngay": bay_gio.strftime("%d/%m/%Y"),
 		"hsd_gio": hsd.strftime("%H:%M") if (hsd and co_gio) else "",
@@ -185,6 +187,25 @@ def truong_doc_duoc(co_truong):
 	return [f for f in TRUONG_MON if f in TRUONG_CHUAN or co_truong(f)]
 
 
+def an_toan_tem(ma):
+	"""Dòng dị ứng và bảo quản cho tem từ nguồn chung (v928). Lỗi thì rỗng:
+	in tem không bao giờ được hỏng vì phần này."""
+	from vagabond import an_toan_mon as at
+
+	try:
+		d = at.doc_mon(ma)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "tem_lenh: doc an toan %s" % ma)
+		return {}
+	ra = {}
+	tt = d["tt"]
+	if tt.get("bao_quan"):
+		ra["_bao_quan_tem"] = at.chu_tem_bao_quan(tt)
+	if tt.get("moc") and not d["di_ung"]["chua_gan"]:
+		ra["_di_ung_tem"] = at.chu_di_ung(d["di_ung"]["co"], tt.get("vet"), vet_khac=at.vet_khac(tt)) or "Không có"
+	return ra
+
+
 @frappe.whitelist()
 def trang(ma=None, lenh=None, n=1):
 	from frappe.utils import now_datetime
@@ -200,5 +221,6 @@ def trang(ma=None, lenh=None, n=1):
 		frappe.throw("Không tìm thấy món để in tem.")
 	meta = frappe.get_meta("Item")
 	mon = frappe.db.get_value("Item", ma, truong_doc_duoc(meta.has_field), as_dict=True) or {}
+	mon.update(an_toan_tem(ma))
 	d = du_lieu_tem(mon, now_datetime(), lenh or "", n)
 	return Response(html_tem(d), mimetype="text/html")
