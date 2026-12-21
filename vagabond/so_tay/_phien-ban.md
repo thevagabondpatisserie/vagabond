@@ -15,6 +15,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v929
 - Chiến dịch theo danh sách số điện thoại và gọi khách chưa được hỏi
 
+## v928
+- Mời đặt sớm hộp Tết Eau de Mùi qua Zalo
+
 ## v927
 - Đề xuất công thức bánh mới
 - Chụp trang sổ công thức thành phiếu
