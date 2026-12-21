@@ -155,7 +155,7 @@ function hdVe() {
     return '<div class="chip' + (d.trang_thai === t ? ' on' : '') + '" data-tt="' + h(t) + '">' + h(t) + '</div>';
   }).join('') + '</div>' +
     (sua ? '<div style="padding:0 12px 12px"><button class="btn gh" id="hdChep">📋 Chép từ món khác</button>' +
-      '<div class="hd-giai" style="margin-top:6px">Món làm gần giống món đã soạn thì chép các bước, hạn dùng, tiêu chí QC sang rồi sửa. Dị ứng không chép.</div></div>' : '') +
+      '<div class="hd-giai" style="margin-top:6px">Chép bước, hạn dùng, QC từ món gần giống. Không chép dị ứng.</div></div>' : '') +
     '</div>';
 
   /* --- me va thoi gian --- */
@@ -796,21 +796,35 @@ function hdMoGanNhan() {
    khác". Máy chủ quyết phần nào chép được (huong_dan_che_bien.PHAN_CHEP,
    ban_chep); màn chỉ đặt vào bản đang soạn, KHÔNG lưu. Bếp soát rồi bấm Lưu như
    thường. Dị ứng, lẫn vết, ăn kiêng, định lượng, mẻ chuẩn, ảnh giữ của món này. */
+var HD_CHEP_NGAY = [['', 'Mọi lúc'], ['30', '30 ngày qua'], ['90', '90 ngày qua']];
+
+/* THUẦN. Lọc danh sách nguồn theo ba hàng chip và ô tìm (2b.3). Đếm trạng
+   thái tính trên các bộ lọc KHÁC trạng thái, để số trên chip là số sẽ ra khi bấm. */
+function hdLocNguon(ds, loc, tim, bayGio) {
+  var moc = loc.ngay ? (bayGio - (+loc.ngay) * 86400000) : 0;
+  var hop = (ds || []).filter(function (x) {
+    if (loc.nhom && (x.nhom_mon || '') !== loc.nhom) return false;
+    if (moc && new Date(String(x.modified || '').replace(' ', 'T')).getTime() < moc) return false;
+    return vgbKhop([x.ten_mon, x.ma_mon], tim);
+  });
+  var dem = { '': hop.length };
+  HD_TT.forEach(function (t) { dem[t] = 0; });
+  hop.forEach(function (x) { dem[x.trang_thai] = (dem[x.trang_thai] || 0) + 1; });
+  return { ds: hop.filter(function (x) { return !loc.tt || x.trang_thai === loc.tt; }), dem: dem };
+}
+
 async function hdMoChep() {
   var ov = document.createElement('div'); ov.className = 'sh';
   var box = document.createElement('div'); box.className = 'shb';
   ov.appendChild(box); document.body.appendChild(ov);
-  var st = { tai: 1, loi: '', ds: [], phan: [], chon: '', bat: {}, tim: '' };
+  var st = { tai: 1, loi: '', ds: [], phan: [], chon: '', bat: {}, tim: '', loc: { tt: '', nhom: '', ngay: '' }, giai: 0 };
   function dong() { ov.remove(); }
-  function luoi() {
-    return st.ds.filter(function (x) { return vgbKhop([x.ten_mon, x.ma_mon], st.tim); });
-  }
   function veDs() {
     if (st.tai) return '<div class="emp"><div class="e1">⏳</div><div>Đang tải các hướng dẫn đã soạn...</div></div>';
     if (st.loi) return '<div class="emp"><div class="e1">⚠️</div><div>' + h(st.loi) + '</div></div>';
     if (!st.ds.length) return '<div class="emp"><div class="e1">📖</div><div>Chưa có hướng dẫn của món nào khác để chép. Soạn một món trước đã.</div></div>';
-    var ds = luoi();
-    if (!ds.length) return '<div class="emp"><div class="e1">🔎</div><div>Không thấy món nào khớp chữ đã gõ.</div></div>';
+    var ds = hdLocNguon(st.ds, st.loc, st.tim, Date.now()).ds;
+    if (!ds.length) return '<div class="emp"><div class="e1">🔎</div><div>Không thấy món nào khớp chữ và bộ lọc đã chọn.</div></div>';
     return ds.map(function (x) {
       return '<div class="li hd-nguon' + (st.chon === x.name ? ' on' : '') + '" data-cn="' + h(x.name) + '" style="min-height:56px">' +
         anhMon(x.anh) + '<div class="lt"><div class="l1">' + h(x.ten_mon || x.ma_mon) + '</div>' +
@@ -818,22 +832,39 @@ async function hdMoChep() {
         '<div class="st ' + (HD_MAU_TT[x.trang_thai] || 'n') + '">' + h(x.trang_thai || '') + '</div></div>';
     }).join('');
   }
+  function veLoc() {
+    if (st.tai || st.loi || !st.ds.length) return '';
+    var dem = hdLocNguon(st.ds, { tt: '', nhom: st.loc.nhom, ngay: st.loc.ngay }, st.tim, Date.now()).dem;
+    var nhom = [];
+    st.ds.forEach(function (x) { if (x.nhom_mon && nhom.indexOf(x.nhom_mon) < 0) nhom.push(x.nhom_mon); });
+    function hang(chips) { return '<div class="hd-luoi hd-cuon" style="padding:4px 14px 0">' + chips + '</div>'; }
+    return hang([['', 'Tất cả']].concat(HD_TT.map(function (t) { return [t, t]; })).map(function (t) {
+      return hdChonChip(t[1] + ' ' + (dem[t[0]] || 0), 'data-clt="' + h(t[0]) + '"', st.loc.tt === t[0]);
+    }).join('')) +
+      (nhom.length ? hang(hdChonChip('Mọi nhóm', 'data-cln=""', !st.loc.nhom) + nhom.map(function (n) {
+        return hdChonChip(n, 'data-cln="' + h(n) + '"', st.loc.nhom === n);
+      }).join('')) : '') +
+      hang(HD_CHEP_NGAY.map(function (d) { return hdChonChip(d[1], 'data-clg="' + d[0] + '"', st.loc.ngay === d[0]); }).join(''));
+  }
   function ve() {
     var soPhan = st.phan.filter(function (p) { return st.bat[p.ma]; }).length;
     box.innerHTML = '<div class="shh"><b>Chép từ món khác</b><div class="x" role="button" tabindex="0" aria-label="Đóng" data-phim="1" data-dongc>&times;</div></div>' +
-      '<div style="padding:4px 14px 8px"><input class="tin" id="hdChepTim" placeholder="Tìm món đã soạn hướng dẫn" value="' + h(st.tim) + '" style="min-height:44px;font-size:15px"></div>' +
-      '<div class="shl lst" id="hdChepDs" style="padding:0 14px;max-height:38vh;overflow-y:auto">' + veDs() + '</div>' +
-      (st.phan.length ? '<div style="padding:10px 14px 0;font-weight:700;font-size:14px">Chép phần nào</div>' +
-        '<div class="hd-luoi" style="padding:6px 14px 0">' + st.phan.map(function (p) {
-          return hdChonChip(p.ten, 'data-cp="' + h(p.ma) + '"', !!st.bat[p.ma], '', '');
-        }).join('') + '</div>' +
-        '<div class="hd-giai" style="padding:6px 14px 0">' + st.phan.map(function (p) { return '<b>' + h(p.ten) + '</b>: ' + h(p.giai) + '.'; }).join('<br>') + '</div>' : '') +
-      '<div style="padding:10px 14px calc(env(safe-area-inset-bottom,0px) + 12px)"><button class="btn" id="hdChepGo"' +
-      (st.chon && soPhan ? '' : ' disabled') + '>📋 ' + (st.chon ? 'Chép ' + soPhan + ' phần vào món này' : 'Chọn một món ở trên') + '</button></div>';
+      '<div style="padding:4px 14px 4px"><input class="tin" id="hdChepTim" placeholder="Tìm món đã soạn hướng dẫn" value="' + h(st.tim) + '" style="min-height:44px;font-size:15px"></div>' +
+      '<div id="hdChepLoc">' + veLoc() + '</div>' +
+      '<div class="shl lst" id="hdChepDs" style="padding:6px 14px 0;max-height:34vh;overflow-y:auto">' + veDs() + '</div>' +
+      (st.phan.length ? '<div class="hd-luoi" style="padding:10px 14px 0">' + st.phan.map(function (p) {
+        return hdChonChip(p.ten, 'data-cp="' + h(p.ma) + '"', !!st.bat[p.ma], '', '');
+      }).join('') + '</div>' : '') +
+      '<div style="padding:10px 14px 0"><button class="btn" id="hdChepGo"' +
+      (st.chon && soPhan ? '' : ' disabled') + '>📋 ' + (st.chon ? 'Chép ' + soPhan + ' phần vào món này' : 'Chọn một món ở trên') + '</button></div>' +
+      (st.phan.length ? '<div class="hd-giai" role="button" tabindex="0" data-phim="1" data-cgiai style="padding:8px 14px calc(env(safe-area-inset-bottom,0px) + 12px);min-height:44px">' +
+        'Không chép dị ứng, định lượng, ảnh. <u>' + (st.giai ? 'Ẩn bớt' : 'Mỗi phần chép gì') + '</u>' +
+        (st.giai ? '<br>' + st.phan.map(function (p) { return '<b>' + h(p.ten) + '</b>: ' + h(p.giai) + '.'; }).join('<br>') : '') + '</div>' : '');
     var o = box.querySelector('#hdChepTim');
     if (o) o.oninput = function () {
       st.tim = o.value;
       var l = box.querySelector('#hdChepDs'); if (l) l.innerHTML = veDs();
+      var c = box.querySelector('#hdChepLoc'); if (c) c.innerHTML = veLoc();
     };
   }
   ve();
@@ -842,8 +873,12 @@ async function hdMoChep() {
     var t;
     if ((t = e.target.closest('[data-cn]'))) { st.chon = t.dataset.cn; return ve(); }
     if ((t = e.target.closest('[data-cp]'))) { st.bat[t.dataset.cp] = !st.bat[t.dataset.cp]; return ve(); }
+    if ((t = e.target.closest('[data-clt]'))) { st.loc.tt = t.dataset.clt; return ve(); }
+    if ((t = e.target.closest('[data-cln]'))) { st.loc.nhom = t.dataset.cln; return ve(); }
+    if ((t = e.target.closest('[data-clg]'))) { st.loc.ngay = t.dataset.clg; return ve(); }
+    if (e.target.closest('[data-cgiai]')) { st.giai = !st.giai; return ve(); }
     if (e.target.closest('#hdChepGo')) {
-      var phan = st.phan.filter(function (p) { return st.bat[p.ma]; }).map(function (p) { return p.ma; });
+      var phan = st.phan.filter(function (p) { return st.bat[p.ma]; });
       if (!st.chon || !phan.length) return;
       var ten = (st.ds.filter(function (x) { return x.name === st.chon; })[0] || {});
       var thay = hdChepSeThay(phan);
@@ -851,7 +886,7 @@ async function hdMoChep() {
         'Sẽ thay phần ' + thay.join(', ') + ' đang có của món này. Chưa lưu gì cho tới khi bấm Lưu.', 'Chép')) return;
       busy(1);
       var r;
-      try { r = await api('vagabond.huong_dan_che_bien.lay_ban_chep', { nguon: st.chon, phan: JSON.stringify(phan) }); }
+      try { r = await api('vagabond.huong_dan_che_bien.lay_ban_chep', { nguon: st.chon, phan: JSON.stringify(phan.map(function (p) { return p.ma; })) }); }
       catch (e2) { busy(0); return toast(errMsg(e2), 7000); }
       busy(0);
       dong();
@@ -869,14 +904,22 @@ async function hdMoChep() {
   ve();
 }
 
-/* Các phần đang có chữ của món này sẽ bị thay (để hỏi lại trước khi chép). */
+/* THUẦN. Giá trị có chữ hay số người đã nhập không (rỗng: null, '', mảng
+   rỗng, đối tượng mà mọi ô đều rỗng). Số 0 là giá trị đã nhập. */
+function hdCoChu(v, bo) {
+  if (v == null || v === '' || v === false) return false;
+  if (Array.isArray(v)) return v.some(function (x) { return hdCoChu(x); });
+  if (typeof v === 'object') return Object.keys(v).some(function (k) { return (bo || []).indexOf(k) < 0 && hdCoChu(v[k], bo); });
+  return true;
+}
+
+/* Các phần đang có chữ của món này sẽ bị thay (để hỏi lại trước khi chép).
+   Xét MỌI ô của phần (máy chủ gửi danh sách ô, huong_dan_che_bien.o_cua_phan),
+   trừ lẫn vết, ăn kiêng vì hai thứ đó giữ của món này (Codex #916). */
 function hdChepSeThay(phan) {
-  var ra = [];
-  if (phan.indexOf('buoc') >= 0 && (hdE.buoc || []).length) ra.push('Các bước làm');
-  var at = hdE.an_toan || {};
-  if (phan.indexOf('an_toan') >= 0 && (at.moc || at.bao_quan)) ra.push('Hạn dùng, bảo quản');
-  if (phan.indexOf('tieu_chi') >= 0 && (hdE.tieu_chi || []).length) ra.push('Tiêu chí QC');
-  return ra;
+  return phan.filter(function (p) {
+    return (p.o || []).some(function (k) { return hdCoChu(hdE[k], p.bo); });
+  }).map(function (p) { return p.ten; });
 }
 
 /* Đặt bản chép vào bản đang soạn. Phần an toàn giữ lẫn vết, ăn kiêng của món

@@ -27,17 +27,19 @@ function layHam(src, ten) {
 
 const document = taiLieuGia(), calls = [];
 let luuCuoi = null, hoi = [], traLoiHoi = true, nguonLoi = null, nguonDs = null;
-const PHAN = [
-  { ma: 'buoc', ten: 'Các bước làm', giai: 'Các bước' },
-  { ma: 'an_toan', ten: 'Hạn dùng, bảo quản', giai: 'Mốc, giờ' },
-  { ma: 'tieu_chi', ten: 'Tiêu chí QC', giai: 'Tiêu chí' }
-];
+// Danh sách phần lấy từ máy chủ thật (ca Python ghi vào argv[3]) để ô "sẽ thay" là một nguồn.
+const PHAN = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
+const ngayTruoc = n => { const d = new Date(Date.now() - n * 86400000); return d.toISOString().slice(0, 19).replace('T', ' '); };
 const DS = [
-  { name: 'HDCB-A', ma_mon: 'TP1', ten_mon: 'Bánh Su Mẫu', trang_thai: 'Đang dùng', anh: '/files/su.jpg', so_buoc: 2, so_tieu_chi: 1 },
-  { name: 'HDCB-B', ma_mon: 'TP3', ten_mon: 'Tart Chanh Mẫu', trang_thai: 'Nháp', anh: '', so_buoc: 5, so_tieu_chi: 0 }
+  { name: 'HDCB-A', ma_mon: 'TP1', ten_mon: 'Bánh Su Mẫu', nhom_mon: 'Bánh su', trang_thai: 'Đang dùng', modified: ngayTruoc(2), anh: '/files/su.jpg', so_buoc: 2, so_tieu_chi: 1 },
+  { name: 'HDCB-B', ma_mon: 'TP3', ten_mon: 'Tart Chanh Mẫu', nhom_mon: 'Tart', trang_thai: 'Nháp', modified: ngayTruoc(40), anh: '', so_buoc: 5, so_tieu_chi: 0 }
 ];
+// 9 nguồn để kiểm ba hàng chip (2b.3: từ 8 lựa chọn phải có bộ lọc).
+const DS9 = DS.concat([3, 4, 5, 6, 7, 8, 9].map(i => ({ name: 'HDCB-' + i, ma_mon: 'TP' + (10 + i), ten_mon: 'Bánh Mẫu ' + i,
+  nhom_mon: i % 2 ? 'Bánh su' : 'Cake', trang_thai: i < 6 ? 'Đang dùng' : (i < 9 ? 'Nháp' : 'Ngừng dùng'), modified: ngayTruoc(i * 15), anh: '', so_buoc: 1, so_tieu_chi: 0 })));
+let chiTiet = null;
 const MAY = {
-  'vagabond.huong_dan_che_bien.chi_tiet': () => ({
+  'vagabond.huong_dan_che_bien.chi_tiet': () => chiTiet ? JSON.parse(JSON.stringify(chiTiet)) : ({
     name: 'HDCB-2', ma_mon: 'TP2', ten_mon: 'Bánh Su Trà Xanh Mẫu', trang_thai: 'Nháp', phien_ban: 1,
     dinh_luong: [{ ten: 'Bột mì Mẫu', so_luong: 100, dvt: 'Gram' }],
     buoc: [{ cong_doan: 'Bước cũ', mo_ta: 'cũ' }], tieu_chi: [{ tieu_chi: 'Màu vỏ', xu_ly: 'Làm lại' }],
@@ -142,6 +144,54 @@ const goi = u => calls.filter(c => c.url.endsWith(u));
   /* Lưu như thường */
   than().querySelector('#hdLuu').onclick(); await nghi();
   assert(luuCuoi, 'bấm Lưu thì gửi');
-  console.log('PASS chep huong dan: hop chon co anh, tim, tat nut; bo tich, hoi lai, huy; chep dung phan, giu phan rieng, khong tu luu; ba trang thai phu');
+  /* 5. Codex #916 P1 2b.3: từ 8 nguồn có ba hàng chip; đếm đúng; lọc đúng */
+  nguonDs = DS9;
+  await than().querySelector('#hdChep').onclick(); await nghi();
+  sh = sheet();
+  const soDong = () => sheet().querySelectorAll('[data-cn]').length;
+  assert.strictEqual(soDong(), 9);
+  const chu = sel => sheet().querySelector(sel).innerHTML;
+  assert(/Tất cả 9/.test(chu('[data-clt=""]')) && /Đang dùng 4/.test(chu('[data-clt="Đang dùng"]')) && /Nháp 4/.test(chu('[data-clt="Nháp"]')) && /Ngừng dùng 1/.test(chu('[data-clt="Ngừng dùng"]')), 'chip trạng thái có đếm');
+  await bamSh('[data-clt="Đang dùng"]'); assert.strictEqual(soDong(), 4, 'lọc Đang dùng');
+  await bamSh('[data-cln="Cake"]'); assert.strictEqual(soDong(), 1, 'lọc nhóm Cake + Đang dùng (chỉ Bánh Mẫu 4)');
+  assert(/Tất cả 3/.test(chu('[data-clt=""]')), 'đếm trạng thái theo nhóm đang chọn');
+  await bamSh('[data-clt=""]'); await bamSh('[data-cln=""]');
+  await bamSh('[data-clg="30"]'); assert.strictEqual(soDong(), 1, 'trong 30 ngày chỉ còn món sửa 2 ngày trước');
+  dongSheet(); nguonDs = null;
+
+  /* 6. Codex #916 P1 2b.17: giải thích gọn một dòng, nằm DƯỚI nút Chép, bấm mới mở */
+  await than().querySelector('#hdChep').onclick(); await nghi();
+  let html = sheet().innerHTML;
+  assert(html.indexOf('data-cgiai') > html.indexOf('id="hdChepGo"'), 'giải thích nằm dưới nút Chép');
+  assert(!/Mốc tính hạn/.test(html), 'chưa bấm thì chưa hiện giải thích dài');
+  await bamSh('[data-cgiai]'); assert(/Mốc tính hạn/.test(sheet().innerHTML), 'bấm thì mở');
+  dongSheet();
+
+  /* 7. Codex #916 P2: món đích chưa có bước, mốc, bảo quản nhưng đã gõ thời gian,
+        dụng cụ, số giờ: vẫn hỏi lại trước khi thay */
+  chiTiet = MAY['vagabond.huong_dan_che_bien.chi_tiet']();
+  chiTiet = Object.assign(JSON.parse(JSON.stringify(chiTiet)), { buoc: [], tieu_chi: [], tg_lam: 45, dung_cu: 'Khuôn 18cm' });
+  chiTiet.an_toan.tt = { chang: { chinh: 72 }, vet: ['sua'] };
+  chiTiet.dm = DM;
+  await box.scrHuongDanSoan('TP2', 'Bánh Su Trà Xanh Mẫu');
+  hoi = []; traLoiHoi = false;
+  await than().querySelector('#hdChep').onclick(); await nghi();
+  await bamSh('[data-cn="HDCB-A"]');
+  await bamSh('#hdChepGo'); await nghi();
+  assert.strictEqual(hoi.length, 1, 'có thời gian, dụng cụ, số giờ thì phải hỏi');
+  assert(/Các bước làm/.test(hoi[0]) && /Hạn dùng, bảo quản/.test(hoi[0]) && !/Tiêu chí QC/.test(hoi[0]), hoi[0]);
+  assert.strictEqual(box.hdE.tg_lam, 45, 'Huỷ thì giữ thời gian');
+  dongSheet();
+  // Chỉ có lẫn vết (giữ của món này) thì phần hạn dùng không tính là sẽ thay.
+  chiTiet.tg_lam = null; chiTiet.dung_cu = ''; chiTiet.an_toan.tt = { chang: {}, vet: ['sua'], khac: { vet: 'Hạt thông' } };
+  await box.scrHuongDanSoan('TP2', 'Bánh Su Trà Xanh Mẫu');
+  hoi = []; traLoiHoi = true;
+  await than().querySelector('#hdChep').onclick(); await nghi();
+  await bamSh('[data-cn="HDCB-A"]');
+  await bamSh('#hdChepGo'); await nghi();
+  assert.strictEqual(hoi.length, 0, 'chỉ có lẫn vết thì không hỏi (không bị thay)');
+  chiTiet = null;
+
+  console.log('PASS chep huong dan: hop chon co anh, tim, ba hang chip loc co dem, giai thich gon duoi nut, hoi lai khi thay moi o, huy, chep dung phan, giu phan rieng, khong tu luu, ba trang thai phu');
   console.log(JSON.stringify({ an_toan: luuCuoi.an_toan, buoc: luuCuoi.buoc, tieu_chi: luuCuoi.tieu_chi }));
 })().catch(e => { console.error(e); process.exitCode = 1; });

@@ -174,6 +174,18 @@ AT_KHONG_CHEP = ("vet", "an_kieng")
 TRAN_NGUON_CHEP = 2000
 
 
+def o_cua_phan(phan):
+	"""THUẦN. Các ô của bản đang soạn mà phần `phan` sẽ thay. Một nguồn cho
+	ban_chep (chép gì) và màn (hỏi lại trước khi thay gì, Codex #916)."""
+	return {"buoc": ["buoc"] + list(O_THOI_GIAN), "an_toan": ["an_toan"], "tieu_chi": ["tieu_chi"]}[phan]
+
+
+def phan_cho_man():
+	"""THUẦN. Danh sách phần chép gửi màn: mã, tên chip, giải thích, ô sẽ thay,
+	khoá an toàn không chép (màn bỏ qua khi xét có chữ hay không)."""
+	return [{"ma": k, "ten": t, "giai": g, "o": o_cua_phan(k), "bo": list(AT_KHONG_CHEP)} for k, t, g in PHAN_CHEP]
+
+
 def ban_chep(hd, tt, phan):
 	"""THUẦN. Dựng phần sẽ chép từ hướng dẫn `hd` (dict) và phần an toàn `tt`
 	(đã chuẩn hoá) của món nguồn. `phan` là các khoá trong PHAN_CHEP.
@@ -188,7 +200,7 @@ def ban_chep(hd, tt, phan):
 	ra = {}
 	if "buoc" in phan:
 		ra["buoc"] = [{o: (b or {}).get(o) for o in O_BUOC} for b in (hd.get("buoc") or [])]
-		for o in O_THOI_GIAN:
+		for o in o_cua_phan("buoc")[1:]:
 			ra[o] = hd.get(o)
 	if "tieu_chi" in phan:
 		ra["tieu_chi"] = [{o: (x or {}).get(o) for o in O_TIEU_CHI} for x in (hd.get("tieu_chi") or [])]
@@ -493,7 +505,7 @@ def nguon_chep(ma_mon=None, tu_khoa=None):
 	loc = {"ma_mon": ["!=", ma_mon or ""]}
 	ds = frappe.get_all(
 		DT, filters=tim_kiem.them_loc(loc, DT, tu_khoa, ["name", "ma_mon", "ten_mon"]),
-		fields=["name", "ma_mon", "ten_mon", "trang_thai", "modified"],
+		fields=["name", "ma_mon", "ten_mon", "nhom_mon", "trang_thai", "modified"],
 		order_by="modified desc", limit_page_length=TRAN_NGUON_CHEP,
 	)
 	anh, dem = {}, {"buoc": {}, "qc": {}}
@@ -513,7 +525,7 @@ def nguon_chep(ma_mon=None, tu_khoa=None):
 		d["anh"] = anh.get(d["ma_mon"], "")
 		d["so_buoc"] = dem["buoc"].get(d["name"], 0)
 		d["so_tieu_chi"] = dem["qc"].get(d["name"], 0)
-	return {"ds": ds, "phan": [{"ma": k, "ten": t, "giai": g} for k, t, g in PHAN_CHEP]}
+	return {"ds": ds, "phan": phan_cho_man()}
 
 
 @frappe.whitelist()

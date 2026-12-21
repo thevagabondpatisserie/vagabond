@@ -75,18 +75,24 @@ def _phu_o():
 	la("bảng Bước", _o_bang("vagabond_hdcb_buoc"), set(H.O_BUOC) | set(H.O_BUOC_BO))
 	la("bảng Tiêu chí QC", _o_bang("vagabond_hdcb_qc"), set(H.O_TIEU_CHI) | set(H.O_TIEU_CHI_BO))
 	la("ba phần chép", [k for k, _t, _g in H.PHAN_CHEP], ["buoc", "an_toan", "tieu_chi"])
+	# Ô màn xét "sẽ thay" (o_cua_phan) phải đúng là các ô ban_chep trả về: một nguồn.
+	for k, _t, _g in H.PHAN_CHEP:
+		la("phần %s: ô sẽ thay = ô chép" % k, sorted(H.o_cua_phan(k)), sorted(H.ban_chep(HD, TT, [k])))
 
 
 @ca("v931 chép: bấm thật trên màn (hộp chọn có ảnh, tìm, bỏ tích, hỏi lại, Huỷ, chép, không tự lưu), bản lưu qua cửa ghi")
 def _hanh_vi():
-	with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as f:
-		json.dump(A.danh_muc(), f, ensure_ascii=False)
-		dm = f.name
+	tep = []
+	for du in (A.danh_muc(), H.phan_cho_man()):
+		with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as f:
+			json.dump(du, f, ensure_ascii=False)
+			tep.append(f.name)
 	try:
 		goi = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "chep_huong_dan_931.js")
-		r = subprocess.run(["node", goi, dm], capture_output=True, timeout=60)
+		r = subprocess.run(["node", goi] + tep, capture_output=True, timeout=60)
 	finally:
-		os.unlink(dm)
+		for t in tep:
+			os.unlink(t)
 	ra = r.stdout.decode("utf-8").strip().splitlines()
 	la("node chạy được: " + r.stderr.decode("utf-8")[-400:], r.returncode, 0)
 	dung("node báo đạt", any(d.startswith("PASS") for d in ra))

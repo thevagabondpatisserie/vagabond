@@ -84,6 +84,8 @@ label.lgl{display:block}
 .hd-dong{padding:12px 14px;margin-bottom:9px}
 .hd-so{font-size:12.5px;font-weight:700;color:#0b6bcb;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center}
 .hd-luoi{display:flex;flex-wrap:wrap;gap:8px}
+.hd-luoi.hd-cuon{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.hd-luoi.hd-cuon .hd-chip{flex:0 0 auto}
 .hd-nguon{cursor:pointer;border-radius:10px}
 .hd-nguon.on{background:#e6f6f4;box-shadow:inset 0 0 0 2px #1c8a8a}
 .hd-luoi .hd-chip{min-height:44px;display:inline-flex;flex-direction:column;justify-content:center;align-items:flex-start;line-height:1.2;padding:8px 14px;font-size:14px}

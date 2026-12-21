@@ -933,9 +933,9 @@ Từ khoá: chép hướng dẫn, sao chép, copy, mẫu hướng dẫn, món t�
 
 **Các bước**
 1. Mở hướng dẫn của món mới, bấm [[Chép từ món khác]] dưới các chip trạng thái.
-2. Gõ tên vào ô tìm, bấm món làm gần giống (chỉ hiện món đã soạn hướng dẫn).
+2. Gõ tên vào ô tìm hoặc bấm chip lọc (trạng thái, nhóm món, ngày sửa), bấm món làm gần giống (chỉ hiện món đã soạn hướng dẫn).
 3. Bấm bỏ chip phần không muốn chép: Các bước làm, Hạn dùng bảo quản, Tiêu chí QC.
-4. Bấm [[Chép N phần vào món này]]. Món đang có chữ ở phần đó thì máy hỏi lại trước khi thay.
+4. Bấm [[Chép N phần vào món này]]. Món đang có chữ hay số ở phần đó (kể cả thời gian, dụng cụ, số giờ hạn dùng) thì máy hỏi lại trước khi thay. Bấm [[Mỗi phần chép gì]] để xem từng phần gồm những gì.
 5. Soát và sửa cho đúng món này, bấm [[Lưu]].
 
 **Lưu ý**
