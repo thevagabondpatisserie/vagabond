@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v931
+- Chép hướng dẫn chế biến từ món khác
+- Soạn hướng dẫn chế biến
+
 ## v930
 - Soạn hướng dẫn chế biến
 - Chọn hạn dùng, bảo quản, dị ứng của món

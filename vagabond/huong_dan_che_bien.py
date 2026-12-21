@@ -152,6 +152,74 @@ def buoc_toi_han(buoc):
 	return ra
 
 
+# Chép hướng dẫn từ món khác (anh Việt 21/12/2026 chọn "Chép từ món khác").
+# Chỉ chép phần làm giống nhau giữa các món; định lượng, mẻ chuẩn, ảnh món đạt
+# thuộc riêng từng món. Dị ứng KHÔNG BAO GIỜ chép: máy suy từ công thức của
+# chính món đích; "có thể lẫn vết" và "phù hợp ăn kiêng" cũng là của từng món.
+PHAN_CHEP = (
+	("buoc", "Các bước làm", "Các bước, thời gian chuẩn bị, làm, nghỉ, dụng cụ"),
+	("an_toan", "Hạn dùng, bảo quản", "Mốc tính hạn, số giờ từng chặng, rã đông, cách bảo quản, dặn khách. Không chép dị ứng"),
+	("tieu_chi", "Tiêu chí QC", "Tiêu chí kiểm, cách đo, cách xử lý khi không đạt"),
+)
+O_BUOC = ("cong_doan", "mo_ta", "thong_so", "thoi_gian_phut", "nhiet_do", "diem_toi_han", "bieu_mau", "ghi_chu")
+# Ảnh chụp là của chính món nguồn: không chép (ca kiểm chốt mọi ô của bảng con
+# phải nằm ở một trong hai danh sách, thêm ô mới là phải chọn).
+O_BUOC_BO = ("anh",)
+O_THOI_GIAN = ("tg_chuan_bi", "tg_lam", "tg_nghi", "dung_cu")
+O_TIEU_CHI = ("tieu_chi", "dat_khi", "khong_dat_khi", "loai_do", "do_tu", "do_den", "don_vi", "xu_ly")
+O_TIEU_CHI_BO = ("anh_dat", "anh_khong_dat")
+# Phần an toàn chép được: mọi khoá trừ dị ứng của riêng món.
+AT_KHONG_CHEP = ("vet", "an_kieng")
+# Màn lọc tìm tại máy; số hướng dẫn cả tiệm còn dưới vài trăm nên lấy một lượt.
+TRAN_NGUON_CHEP = 2000
+
+
+def o_cua_phan(phan):
+	"""THUẦN. Các ô của bản đang soạn mà phần `phan` sẽ thay. Một nguồn cho
+	ban_chep (chép gì) và màn (hỏi lại trước khi thay gì, Codex #916)."""
+	return {"buoc": ["buoc"] + list(O_THOI_GIAN), "an_toan": ["an_toan"], "tieu_chi": ["tieu_chi"]}[phan]
+
+
+def phan_cho_man():
+	"""THUẦN. Danh sách phần chép gửi màn: mã, tên chip, giải thích, ô sẽ thay,
+	khoá an toàn không chép (màn bỏ qua khi xét có chữ hay không)."""
+	return [{"ma": k, "ten": t, "giai": g, "o": o_cua_phan(k), "bo": list(AT_KHONG_CHEP)} for k, t, g in PHAN_CHEP]
+
+
+def ban_chep(hd, tt, phan):
+	"""THUẦN. Dựng phần sẽ chép từ hướng dẫn `hd` (dict) và phần an toàn `tt`
+	(đã chuẩn hoá) của món nguồn. `phan` là các khoá trong PHAN_CHEP.
+
+	Trả dict chỉ gồm phần được chọn, mỗi dòng bảng là dòng mới (không mang
+	name, parent, idx của món nguồn)."""
+	hop_le = {k for k, _t, _g in PHAN_CHEP}
+	phan = [p for p in (phan or []) if p in hop_le]
+	if not phan:
+		raise ValueError("Chưa chọn phần nào để chép.")
+	hd = hd or {}
+	ra = {}
+	if "buoc" in phan:
+		ra["buoc"] = [{o: (b or {}).get(o) for o in O_BUOC} for b in (hd.get("buoc") or [])]
+		for o in o_cua_phan("buoc")[1:]:
+			ra[o] = hd.get(o)
+	if "tieu_chi" in phan:
+		ra["tieu_chi"] = [{o: (x or {}).get(o) for o in O_TIEU_CHI} for x in (hd.get("tieu_chi") or [])]
+	if "an_toan" in phan:
+		at = {}
+		for k, v in (tt or {}).items():
+			if k in AT_KHONG_CHEP:
+				continue
+			if k == "khac":
+				v = {kk: vv for kk, vv in (v or {}).items() if kk not in AT_KHONG_CHEP}
+			elif k == "chang":
+				v = dict(v or {})
+			elif isinstance(v, list):
+				v = list(v)
+			at[k] = v
+		ra["an_toan"] = at
+	return ra
+
+
 # ------------------------------------------------------- phan can Frappe
 
 import frappe
@@ -425,3 +493,64 @@ def dung_mau_in():
 		# Khong bao gio duoc lam hong after_migrate.
 		frappe.log_error(frappe.get_traceback(), "huong_dan_che_bien: dung mau in")
 		return 0
+
+
+@frappe.whitelist()
+def nguon_chep(ma_mon=None, tu_khoa=None):
+	"""Các hướng dẫn đã soạn để chép sang món `ma_mon` (bỏ chính nó), kèm ảnh
+	món và số bước, số tiêu chí để Bếp chọn đúng món gần giống."""
+	_vai_sua()
+	from vagabond import tim_kiem
+
+	loc = {"ma_mon": ["!=", ma_mon or ""]}
+	ds = frappe.get_all(
+		DT, filters=tim_kiem.them_loc(loc, DT, tu_khoa, ["name", "ma_mon", "ten_mon"]),
+		fields=["name", "ma_mon", "ten_mon", "nhom_mon", "trang_thai", "modified"],
+		order_by="modified desc", limit_page_length=TRAN_NGUON_CHEP,
+	)
+	anh, dem = {}, {"buoc": {}, "qc": {}}
+	ma = [d["ma_mon"] for d in ds if d.get("ma_mon")]
+	ten = [d["name"] for d in ds]
+	if ma:
+		for r in frappe.get_all("Item", filters={"name": ["in", ma]}, fields=["name", "image"]):
+			anh[r["name"]] = r.get("image") or ""
+	if ten:
+		# Đếm một câu cho cả danh sách, không một câu mỗi dòng.
+		for k, bang in (("buoc", "Vagabond HDCB Buoc"), ("qc", "Vagabond HDCB QC")):
+			for p, n in frappe.db.sql(
+					"select parent, count(*) from `tab%s` where parenttype=%%s and parent in %%s group by parent" % bang,
+					(DT, tuple(ten))):
+				dem[k][p] = n
+	for d in ds:
+		d["anh"] = anh.get(d["ma_mon"], "")
+		d["so_buoc"] = dem["buoc"].get(d["name"], 0)
+		d["so_tieu_chi"] = dem["qc"].get(d["name"], 0)
+	return {"ds": ds, "phan": phan_cho_man()}
+
+
+@frappe.whitelist()
+def lay_ban_chep(nguon=None, phan=None):
+	"""Phần sẽ chép từ hướng dẫn `nguon`. Không ghi gì: màn đặt vào bản đang
+	soạn, Bếp soát lại rồi bấm Lưu như thường."""
+	_vai_sua()
+	import json as _json
+
+	if isinstance(phan, str):
+		try:
+			phan = _json.loads(phan)
+		except ValueError:
+			phan = [p.strip() for p in phan.split(",")]
+	if not nguon or not frappe.db.exists(DT, nguon):
+		frappe.throw("Không thấy hướng dẫn nguồn để chép.")
+	doc = frappe.get_doc(DT, nguon)
+	tt = {}
+	if "an_toan" in (phan or []):
+		from vagabond import an_toan_mon as at
+
+		tt = at.doc_mon(doc.ma_mon)["tt"]
+	try:
+		ra = ban_chep(doc.as_dict(), tt, phan)
+	except ValueError as e:
+		frappe.throw(str(e))
+	ra["ten_nguon"] = doc.ten_mon or doc.ma_mon
+	return ra
