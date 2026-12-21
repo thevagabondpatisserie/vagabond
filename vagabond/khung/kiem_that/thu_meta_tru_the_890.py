@@ -129,11 +129,8 @@ def _luong():
 			return
 		_DA_TAO.append((M.DT, ten))
 		je, gl = _dem("Journal Entry"), _dem("GL Entry")
-		try:
-			M.duyet(ten)
-			dung("chưa gửi thì không duyệt được", False)
-		except frappe.ValidationError:
-			pass
+		# v925 (anh Việt 21/12/2026): kế toán duyệt được ngay từ Chưa lập khi máy đã soát (ca riêng
+		# trong thu_meta_tru_the_890 tầng khung); ở đây đi đường Marketing gửi rồi kế toán quyết.
 		la("gửi", M.lap_ho_so(ten, "Chiến dịch thử 890")["trang_thai"], M.TT_CHO)
 		d = frappe.get_doc(M.DT, ten)
 		la("người lập", d.nguoi_lap, frappe.session.user)
@@ -169,11 +166,13 @@ def _viec_va_man():
 		return
 	_DA_TAO.append((M.DT, ten))
 	v = [x for x in M.viec({"Marketing"}) if x["ma"] == ten]
-	la("Marketing thấy việc lập", len(v), 1)
+	# v925: thư đã đính biên lai nên Marketing không còn việc; hồ sơ chỉ chờ sao kê thẻ thì chưa ai phải làm.
+	la("Marketing không có việc khi biên lai đã tự đính", len(v), 0)
 	la("kế toán chưa thấy", [x for x in M.viec({"Accounts Manager"}) if x["ma"] == ten], [])
 	with _TheGia():
 		M.lap_ho_so(ten)
-	la("kế toán thấy việc duyệt", len([x for x in M.viec({"Accounts Manager"}) if x["ma"] == ten]), 1)
+		la("máy soát đủ: kế toán thấy việc duyệt", len([x for x in M.viec({"Accounts Manager"}) if x["ma"] == ten]), 1)
+	la("Marketing đã gửi mà chưa thấy sao kê thẻ: kế toán thấy việc xem", len([x for x in M.viec({"Accounts Manager"}) if x["ma"] == ten]), 1)
 	with _TheGia():
 		ds = M.danh_sach("2026-12-01", "2026-12-31")
 		x = M.xem(ten)

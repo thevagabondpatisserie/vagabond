@@ -168,6 +168,17 @@ KICH_BAN = (
 		"nhan_ngay": "GỬI KHÁCH CÓ TỪ (ĐIỂM)", "goi_y_ngay": "Đọc số điểm lúc gửi; khách đã dùng bớt điểm xuống dưới mức này thì không gửi.",
 		"nhan_nhac": "KHÔNG GỬI LẠI TRONG (NGÀY)",
 	},
+	# v928 (anh Việt 21/12/2026): mời đặt sớm hộp Tết Eau de Mùi. Tin chăm sóc, không
+	# voucher; chỉ khách đã đồng ý nhận tin Zalo, ngoài Danh sách không quảng cáo; mỗi
+	# khách một tin trong mùa Tết (MUA_TET), tự ngừng từ mùng 1. Ô "so_ngay" là số
+	# ngày tính lần mua cuối (0 là mọi khách). Xếp sau cùng.
+	{
+		"ma": "dat_som_tet",
+		"ten": "Đặt sớm hộp Tết Eau de Mùi",
+		"giai_thich": "Mời khách đặt sớm hộp Tết Eau de Mùi, tặng kèm khăn bandana, không kèm voucher. Quà tặng ghi trong mẫu tin. Chỉ khách đã đồng ý nhận tin Zalo, không nằm trong Danh sách không quảng cáo. Mỗi khách một tin trong cả mùa Tết, khách mua gần nhất gửi trước, tự ngừng gửi từ mùng 1 Tết.",
+		"km": 0, "kieu": "", "mau": "", "so_ngay": 365, "nhac_lai": 0, "han": 0, "doi_chung": 0, "tran_tuan": 0,
+		"nhan_ngay": "CHỈ GỬI KHÁCH CÓ MUA TRONG (NGÀY)", "goi_y_ngay": "Tính từ lần mua cuối. Để 0 là gửi mọi khách đã đồng ý nhận tin Zalo.",
+	},
 )
 MA_KB = tuple(k["ma"] for k in KICH_BAN)
 
@@ -186,6 +197,11 @@ GIOI_THIEU_TOI_DA_THANG = 5
 NGUONG_DIP = 300000
 # v645: khách mua lại trong ngần này ngày trước ngày gửi thì không nhắc dịp.
 DIP_DA_MUA_GAN = 14
+# v928: mùa Tết của tin đặt sớm hộp Tết: năm Tết -> (ngày bắt đầu mùa, mùng 1 Tết).
+# Mỗi khách một tin trong mùa; từ mùng 1 không gửi nữa. Mùa sau thêm một dòng.
+MUA_TET = {2027: (date(2026, 11, 1), date(2027, 2, 6))}
+# v928: mặc định số ngày tính lần mua cuối của tin đặt sớm hộp Tết.
+DAT_SOM_MUA_TRONG = 365
 # v726: mức điểm mặc định của tin báo điểm khi ô cài đặt hỏng.
 NGUONG_BAO_DIEM = 50000
 # Lý do Bỏ qua của nhóm đối chứng bắt đầu bằng chữ này (báo cáo đếm theo nó).
@@ -848,6 +864,20 @@ def ngay_sinh_can_quet(dich):
 	return ra
 
 
+def mua_tet(hom_nay, bang=None):
+	"""v928: mùa Tết đang chạy của ngày `hom_nay`. THUẦN.
+
+	Trả (năm Tết, ngày bắt đầu mùa, mùng 1) khi bắt đầu mùa <= hom_nay < mùng 1;
+	ngoài mùa (chưa tới, đã tới Tết, năm chưa khai) trả None."""
+	hn = ngay_cua(hom_nay)
+	if not hn:
+		return None
+	for nam, (tu, tet) in sorted((bang if bang is not None else MUA_TET).items()):
+		if tu <= hn < tet:
+			return nam, tu, tet
+	return None
+
+
 def che_sdt(s):
 	"""0901486556 -> '•••• 6556'. THUẦN."""
 	x = re.sub(r"\D", "", str(s or ""))
@@ -880,6 +910,12 @@ def cau_bat_kich_ban(kb, c):
 	if ma == "bao_diem":
 		return ("Máy sẽ gửi tin cho mọi khách ĐANG có từ %s điểm trở lên, kể cả khách cũ, nhiều điểm gửi trước"
 			% so_dep(nguong_bao_diem(c.get("so_ngay")))) + duoi + " Hết chỗ trong ngày thì khách còn lại gửi các ngày sau."
+	if ma == "dat_som_tet":
+		n = so_nguyen(c.get("so_ngay"), DAT_SOM_MUA_TRONG)
+		ai = ("khách đã đồng ý nhận tin Zalo, có mua trong %s ngày qua" % so_dep(n)) if n else "mọi khách đã đồng ý nhận tin Zalo"
+		return ("Hệ thống sẽ gửi lời mời đặt sớm hộp Tết, tặng kèm khăn bandana, không kèm voucher, cho " + ai
+			+ ", mỗi khách một tin trong mùa Tết, khách mua gần nhất gửi trước, tự ngừng từ mùng 1 Tết") + duoi \
+			+ " Hết chỗ trong ngày thì khách còn lại gửi các ngày sau."
 	if ma == "nhac_sinh_nhat":
 		return ("Hệ thống sẽ gửi lời nhắc, không kèm voucher, cho khách đã đồng ý nhận tin Zalo, trước sinh nhật %s ngày, mỗi khách một tin mỗi năm"
 			% so_dep(so_nguyen(c.get("so_ngay"), 7))) + duoi
@@ -1530,11 +1566,73 @@ def _gia_tri_nhac_sinh_nhat(row, kh):
 		"ma_khach": row.khach}, ""
 
 
+def quet_dat_som_tet(hom_nay):
+	"""v928: khách đồng ý Zalo, ngoài Danh sách không quảng cáo, có mua trong số ngày
+	đã đặt (0 là mọi khách), chưa nhận lời mời trong mùa Tết này -> dòng chờ.
+
+	Mỗi lượt chỉ xếp đủ chỗ còn lại của trần ngày (dòng chờ quá CHO_TOI_DA_GIO bị bỏ);
+	dòng chờ đã quá hạn không chiếm chỗ (gui_hang_doi bỏ chúng ngay sau bước quét) và
+	không chặn khách (chưa từng tới tay Zalo). Khách mua gần nhất gửi trước."""
+	c = _cau_hinh("dat_som_tet") or {}
+	if not int(c.get("bat") or 0):
+		return 0
+	mua = mua_tet(hom_nay)
+	if not mua:
+		return 0
+	nam, tu_mua, _tet = mua
+	luc = _bay_gio()
+	dang_cho = frappe.db.count(DT_TIN, {"kich_ban": "dat_som_tet", "trang_thai": TT_CHO,
+		"creation": [">=", luc - timedelta(hours=CHO_TOI_DA_GIO)]})
+	con = max(0, so_nguyen(c.get("tran_ngay"), MAC_DINH["tran_ngay"]) - dang_cho)
+	if not con:
+		return 0
+	n_ngay = so_nguyen(c.get("so_ngay"), DAT_SOM_MUA_TRONG)
+	# Dòng Chờ gửi quá 48 giờ (tác vụ dừng lâu, gui_hang_doi chưa kịp chuyển Bỏ qua)
+	# cũng không chặn khách, khớp với phép đếm dang_cho ở trên.
+	dk_mua, ts = "", [tu_mua, TT_BO, LY_DO_QUA_HAN, TT_CHO, luc - timedelta(hours=CHO_TOI_DA_GIO)]
+	if n_ngay:
+		dk_mua = " and h.lan_cuoi >= %s"
+		ts.insert(0, hom_nay - timedelta(days=n_ngay))
+	ts.append(con + 50)
+	rows = frappe.db.sql("""select h.name from `tabVagabond Ho So CRM` h join `tabCustomer` c on c.name = h.name
+		where ifnull(c.disabled, 0) = 0 and ifnull(h.dy_zalo, '') = 'Đồng ý'
+		and ifnull(h.khong_quang_cao, 0) = 0 and ifnull(h.la_gop, 0) = 0
+		and (ifnull(h.sdt, '') != '' or ifnull(c.mobile_no, '') != '')""" + dk_mua + """
+		and h.name not in (select t.khach from `tabVagabond Tin Zalo Khach` t
+			where t.kich_ban = 'dat_som_tet' and t.khach is not null and t.creation >= %s
+			and not (t.trang_thai = %s and t.loi = %s)
+			and not (t.trang_thai = %s and t.creation < %s))
+		order by h.lan_cuoi desc, h.name limit %s""", tuple(ts))
+	n = 0
+	for r in rows:
+		if n >= con:
+			break
+		kh = r[0]
+		if not kh or _la_khach_gop(kh):
+			continue
+		n += 1 if _ghi_cho("dat_som_tet", khoa_tin("dat_som_tet", kh, moc=hom_nay), kh) else 0
+	return n
+
+
+def _gia_tri_dat_som_tet(row, kh):
+	"""v928: xem lại lúc gửi: rút đồng ý, vào Danh sách không quảng cáo, hay đã tới
+	mùng 1 Tết (dòng chờ kẹt qua Tết) thì không gửi."""
+	if kh.get("kqc"):
+		return None, "Khách trong Danh sách không quảng cáo."
+	if not kh.get("dong_y"):
+		return None, "Khách không còn đồng ý nhận tin Zalo."
+	if not mua_tet(_bay_gio().date()):
+		return None, "Đã hết mùa đặt sớm hộp Tết, không gửi lời mời."
+	return {"ten_khach": kh["ten"], "hang": kh.get("hang") or "Thành viên", "tong_diem": so_dep(float(kh.get("diem") or 0)),
+		"ma_khach": row.khach}, ""
+
+
 # Kịch bản quét một lần mỗi ngày (theo ngày), theo thứ tự ưu tiên của KICH_BAN.
 QUET_THEO_NGAY = {
 	"nhac_diem": "quet_nhac_diem", "bao_diem": "quet_bao_diem",
 	"sinh_nhat": "quet_sinh_nhat", "nhac_sinh_nhat": "quet_nhac_sinh_nhat", "nhac_dip": "quet_nhac_dip", "don_thu_hai": "quet_don_thu_hai",
 	"quay_lai": "quet_quay_lai", "quay_lai_2": "quet_quay_lai_2", "nhac_han": "quet_nhac_han",
+	"dat_som_tet": "quet_dat_som_tet",
 }
 
 
@@ -1758,7 +1856,7 @@ def _gui_mot(c, row):
 		gt = {"ten_khach": kh["ten"], "ten_uu_dai": ten_ud, "dieu_kien": dk, "han_dung": ngay_vn(han), "ma_voucher": ma_v}
 	else:
 		gt, loi = {"nhac_diem": _gia_tri_nhac_diem, "hoan_diem": _gia_tri_hoan_diem, "bao_diem": _gia_tri_bao_diem,
-			"nhac_sinh_nhat": _gia_tri_nhac_sinh_nhat}.get(ma_kb, _gia_tri_sau_mua)(row, kh)
+			"nhac_sinh_nhat": _gia_tri_nhac_sinh_nhat, "dat_som_tet": _gia_tri_dat_som_tet}.get(ma_kb, _gia_tri_sau_mua)(row, kh)
 		if loi:
 			_xong(row.name, TT_BO, loi)
 			return None
@@ -1949,6 +2047,23 @@ def chay_tu_dong():
 
 # v645 (anh Việt 08/11/2026): thứ Hai Marketing nhận một tin tổng kết ưu đãi Zalo.
 KB_DO_HIEU_QUA = tuple(k["ma"] for k in KICH_BAN if k.get("doi_chung"))
+# v926 (anh Việt 21/12/2026): tin mời mua mà KHÔNG giữ nhóm đối chứng (Báo điểm,
+# nhắc sinh nhật, nhắc dịp...) vẫn cần một con số: bao nhiêu khách mua trong 7 ngày
+# sau tin, so với chính các khách đó 7 ngày trước tin. Không phải hiệu quả thuần
+# (không có nhóm so sánh), câu báo cáo nói rõ điều đó. Tin cảm ơn sau đơn, báo hoàn
+# điểm, đền bù không nằm đây vì không nhằm mời mua.
+KB_MUA_SAU_TIN = tuple(k["ma"] for k in KICH_BAN if not k.get("doi_chung")
+	and k["ma"] in ("bao_diem", "nhac_diem", "nhac_sinh_nhat", "sinh_nhat", "nhac_dip", "nhac_han", "gioi_thieu"))
+NGAY_MUA_SAU_TIN = 7
+# Mốc MUA của hoá đơn `si` cho mọi số "khách mua sau tin" của báo cáo tuần (Codex PR 898
+# 711df07): bill quầy lưu nháp rồi ghi sổ sau thì si.creation là lúc tạo nháp; lúc khách
+# mua thật là lúc ghi sổ, đọc ở dòng tích điểm hook cộng điểm ghi đúng lúc đó (cùng luật
+# _don_da_nhan). Đơn giao Pancake LUÔN lấy lúc tạo (đồng bộ dựng hoá đơn khi Đã nhận, tích
+# điểm có thể muộn hơn; Codex PR 898 2bafe2a), như _don_da_nhan chỉ đọc dòng tích điểm cho
+# bill không có custom_pancake_id. Bill không tích điểm thì cũng lấy lúc tạo.
+MOC_MUA_SQL = """(case when ifnull(si.custom_pancake_id, '') != '' then si.creation
+				else coalesce((select min(d.creation) from `tabVagabond So Diem` d where d.hoa_don = si.name
+				and d.loai = 'Tich tu hoa don'), si.creation) end)"""
 
 
 def ty_le(a, b):
@@ -1967,8 +2082,11 @@ def soan_bao_cao_tuan(so, den_ngay):
 	dong = ["Ưu đãi qua Zalo, 7 ngày tới %s" % ngay_vn(den_ngay)]
 	co = [(k["ten"], so_nguyen(gui.get(k["ma"]))) for k in KICH_BAN if so_nguyen(gui.get(k["ma"]))]
 	dong.append("Tin đã gửi: " + ("; ".join("%s %d" % x for x in co) if co else "chưa có tin nào"))
-	dong.append("Mã ưu đãi: phát %d, khách đã dùng %d, giảm %s, doanh thu các đơn có mã %s" % (
-		so_nguyen(so.get("ma_phat")), so_nguyen(so.get("ma_dung")), tien_vn(so.get("giam") or 0), tien_vn(so.get("doanh_thu") or 0)))
+	# v926 (Codex PR 905): tin này của Marketing nên cửa gửi (kenh_zalo.bo_dong_tien) bỏ
+	# CẢ DÒNG có số tiền (luật anh Việt 27/10/2026: tin ngoài Ban giám đốc, kế toán không
+	# hiện tiền). Dòng cũ ghép số mã với tiền giảm, doanh thu nên mất luôn số mã. Nơi
+	# phát soạn không tiền: chỉ giữ số đếm.
+	dong.append("Mã ưu đãi: phát %d, khách đã dùng %d" % (so_nguyen(so.get("ma_phat")), so_nguyen(so.get("ma_dung"))))
 	hq = so.get("hq") or {}
 	nhan, dc = hq.get("nhan") or [0, 0], hq.get("dc") or [0, 0]
 	a, b = ty_le(nhan[0], nhan[1]), ty_le(dc[0], dc[1])
@@ -1977,10 +2095,69 @@ def soan_bao_cao_tuan(so, den_ngay):
 			"khách nhận tin quay lại mua %d%% (%d/%d), nhóm đối chứng không nhận tin %d%% (%d/%d)"
 			% (a, nhan[0], nhan[1], b, dc[0], dc[1]))
 	else:
-		dong.append("Hiệu quả 30 ngày: chưa đủ dữ liệu để so với nhóm đối chứng")
+		ten_dc = ", ".join(k["ten"] for k in KICH_BAN if k["ma"] in KB_DO_HIEU_QUA)
+		dong.append("Hiệu quả 30 ngày so với nhóm đối chứng: chưa đủ dữ liệu. Chỉ đo cho thẻ có nhóm đối chứng (%s);"
+			" chưa có tin nào của các thẻ này gửi đủ 30 ngày" % ten_dc)
+	dong.extend(cau_mua_sau_tin(so.get("sau_tin")))
 	if so_nguyen(so.get("loi")):
 		dong.append("Lỗi gửi: %d tin. Xem Chăm sóc khách, Tin Zalo tự động." % so_nguyen(so.get("loi")))
 	return "\n".join(dong)
+
+
+def cau_mua_sau_tin(sau_tin):
+	"""Các dòng "Mua sau tin" của báo cáo tuần. THUẦN.
+
+	sau_tin: {ma: {"n": khách đủ ngày quan sát, "sau": khách mua sau tin, "truoc": khách
+	mua trong số ngày bằng vậy trước tin}}. Kịch bản chưa có khách đủ ngày thì bỏ qua.
+	Không có số tiền: tin Marketing, cửa gửi bỏ cả dòng có tiền (Codex PR 905)."""
+	sau_tin = sau_tin or {}
+	co = []
+	for k in KICH_BAN:
+		d = sau_tin.get(k["ma"]) or {}
+		n = so_nguyen(d.get("n"))
+		if not n:
+			continue
+		sau, truoc = so_nguyen(d.get("sau")), so_nguyen(d.get("truoc"))
+		co.append("%s: %d khách, %d khách mua (%d%%); %d ngày trước tin %d khách mua (%d%%)" % (
+			k["ten"], n, sau, ty_le(sau, n), NGAY_MUA_SAU_TIN, truoc, ty_le(truoc, n)))
+	if not co:
+		return []
+	return ["Mua trong %d ngày sau tin (thẻ không có nhóm đối chứng nên chỉ so với chính các khách đó trước tin;"
+		" tính khách nhận tin đã đủ %d ngày): %s" % (NGAY_MUA_SAU_TIN, NGAY_MUA_SAU_TIN, " | ".join(co))]
+
+
+def _so_mua_sau_tin(luc):
+	"""Số "Mua sau tin" cho KB_MUA_SAU_TIN: khách nhận tin Đã gửi trong 30 ngày qua mà đã
+	đủ 7 ngày quan sát (tin gửi 37 tới 7 ngày trước). Đếm theo KHÁCH trong từng kịch bản
+	(Codex PR 898: nhắc hạn gửi theo từng voucher nên một khách có thể nhận nhiều tin):
+	khách mua trong 7 ngày sau BẤT KỲ tin nào của khách trong kỳ là đã mua sau tin, đếm
+	một lần dù cửa sổ các tin giao nhau; "trước tin" là 7 ngày trước tin
+	đầu tiên của khách trong kỳ. Đọc đủ, không LIMIT."""
+	if not KB_MUA_SAU_TIN:
+		return {}
+	ra = {}
+	ky = "interval %d day" % NGAY_MUA_SAU_TIN
+	moc = MOC_MUA_SQL
+	dk_don = """si.customer = t.khach and si.docstatus = 1 and ifnull(si.is_return, 0) = 0 and ifnull(si.vgb_huy, 0) = 0"""
+	dk_tin = """kich_ban in %(kb)s and trang_thai = %(tt)s and luc_gui >= %(tu)s and luc_gui < %(den)s"""
+	# Đơn nằm trong 7 ngày sau một tin nào đó của đúng khách, đúng kịch bản, trong kỳ.
+	sau_tin = """exists(select 1 from `tabVagabond Tin Zalo Khach` t2 where t2.kich_ban = t.kich_ban and t2.khach = t.khach
+				and t2.trang_thai = %(tt)s and t2.luc_gui >= %(tu)s and t2.luc_gui < %(den)s
+				and """ + moc + """ > t2.luc_gui and """ + moc + """ < date_add(t2.luc_gui, """ + ky + """))"""
+	for r in frappe.db.sql("""select t.kich_ban,
+			exists(select 1 from `tabSales Invoice` si where """ + dk_don + """ and """ + sau_tin + """) sau,
+			exists(select 1 from `tabSales Invoice` si where """ + dk_don + """
+				and """ + moc + """ < t.moc and """ + moc + """ >= t.moc_truoc) truoc
+		from (select kich_ban, khach, min(luc_gui) moc,
+				date_add(min(luc_gui), interval -""" + str(NGAY_MUA_SAU_TIN) + """ day) moc_truoc from `tabVagabond Tin Zalo Khach`
+			where """ + dk_tin + """ and ifnull(khach, '') != '' group by kich_ban, khach) t""",
+			{"kb": KB_MUA_SAU_TIN, "tt": TT_GUI,
+			"tu": luc - timedelta(days=30 + NGAY_MUA_SAU_TIN), "den": luc - timedelta(days=NGAY_MUA_SAU_TIN)}, as_dict=True):
+		d = ra.setdefault(r.kich_ban, {"n": 0, "sau": 0, "truoc": 0})
+		d["n"] += 1
+		d["sau"] += 1 if int(r.sau or 0) else 0
+		d["truoc"] += 1 if int(r.truoc or 0) else 0
+	return ra
 
 
 def _so_bao_cao_tuan(luc):
@@ -2007,7 +2184,7 @@ def _so_bao_cao_tuan(luc):
 		rows = frappe.db.sql("""select t.trang_thai, ifnull(t.loi, '') loi,
 				exists(select 1 from `tabSales Invoice` si where si.customer = t.khach and si.docstatus = 1
 					and ifnull(si.is_return, 0) = 0 and ifnull(si.vgb_huy, 0) = 0
-					and si.creation > t.creation and si.creation < date_add(t.creation, interval 30 day)) mua
+					and """ + MOC_MUA_SQL + """ > t.creation and """ + MOC_MUA_SQL + """ < date_add(t.creation, interval 30 day)) mua
 			from `tabVagabond Tin Zalo Khach` t
 			where t.kich_ban in %s and t.creation >= %s and t.creation < %s""",
 			(KB_DO_HIEU_QUA, luc - timedelta(days=37), luc - timedelta(days=30)), as_dict=True)
@@ -2021,7 +2198,8 @@ def _so_bao_cao_tuan(luc):
 			hq[k][1] += 1
 			hq[k][0] += 1 if int(r.mua or 0) else 0
 	return {"gui": gui, "loi": loi, "ma_phat": int(ma_phat or 0), "ma_dung": int(d.get("n") or 0),
-		"giam": float(d.get("giam") or 0), "doanh_thu": float(d.get("dt") or 0), "hq": hq}
+		"giam": float(d.get("giam") or 0), "doanh_thu": float(d.get("dt") or 0), "hq": hq,
+		"sau_tin": _so_mua_sau_tin(luc)}
 
 
 def bao_cao_tuan():

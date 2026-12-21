@@ -127,7 +127,7 @@ def _kiem():
 	p = _phieu()
 	p["dong"][1]["con"] = {"me": 0, "dong": []}
 	e = x.kiem_phieu(x.LOAI_MOI, "Pinkpom", p)
-	dung("thành phần mới thiếu mẻ và công thức con", any("bao nhiêu gram" in s for s in e) and any("công thức con" in s for s in e))
+	dung("thành phần mới thiếu mẻ và công thức con", any("Một mẻ ra được" in s for s in e) and any("công thức con" in s for s in e))
 	p = _phieu()
 	p["dong"][2]["con"]["dong"].append({"dong_id": "b", "ten": "Confit", "sl": 10})
 	dung("vòng công thức con", any("thành vòng" in s for s in x.kiem_phieu(x.LOAI_MOI, "Pinkpom", p)))

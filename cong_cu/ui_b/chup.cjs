@@ -291,7 +291,7 @@ function doTrongTrang(thamSo) {
       if (b.width > 96 || b.height > 96) return null;
       var pl = parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth), pr = parseFloat(cs.paddingRight) + parseFloat(cs.borderRightWidth);
       var pt = parseFloat(cs.paddingTop) + parseFloat(cs.borderTopWidth), pb = parseFloat(cs.paddingBottom) + parseFloat(cs.borderBottomWidth);
-      return { x: b.left + pl + (b.width - pl - pr) / 2, y: b.top + pt + (b.height - pt - pb) / 2, ta: cs.textAlign };
+      return { x: b.left + pl + (b.width - pl - pr) / 2, y: b.top + pt + (b.height - pt - pb) / 2, ta: cs.textAlign, vuong: Math.abs(b.width - b.height) <= 4 };
     }
     function ten(e) { return (e.getAttribute('aria-label') || e.getAttribute('data-psdap') || e.className || e.tagName).toString().slice(0, 30); }
     var daXet = [];
@@ -302,7 +302,10 @@ function doTrongTrang(thamSo) {
       var chu = Array.prototype.map.call(e.childNodes, function (n) { return n.nodeType === 3 ? n.nodeValue : (n.classList && n.classList.contains('uisr') ? '' : n.textContent); }).join('');
       if (/\S/.test(chu)) return;
       daXet.push(e);
-      var c = o(e); if (!c || c.ta === 'left' || c.ta === 'start' || c.ta === 'right' || c.ta === 'end') return;
+      /* v923: ô VUÔNG (vòng bước, ô tích, nút tròn) chứa một biểu tượng thì luôn phải nằm giữa, kể cả khi
+         text-align thừa hưởng canh trái từ thẻ. Bản trước bỏ qua mọi ô canh trái nên không thấy dấu ✓ dạt trái
+         6 điểm trong vòng bước 32 điểm (ảnh anh Việt 20/12, Nguồn đối soát). */
+      var c = o(e); if (!c || (!c.vuong && (c.ta === 'left' || c.ta === 'start' || c.ta === 'right' || c.ta === 'end'))) return;
       var r2 = sv.getBoundingClientRect(), dx = r2.left + r2.width / 2 - c.x, dy = r2.top + r2.height / 2 - c.y;
       if (Math.abs(dx) > 1.5 || Math.abs(dy) > 1.5) r.lechTam.push(ten(e) + ' lệch ' + dx.toFixed(1) + ',' + dy.toFixed(1));
     });
