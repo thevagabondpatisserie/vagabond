@@ -10,7 +10,10 @@ Câu SQL chạy thật trên sqlite (ifnull, replace có sẵn) để chốt m�
 và mệnh đề đồng ý trả đúng khách, không chỉ so chuỗi.
 """
 
+import re
 import sqlite3
+import types
+import unittest.mock as um
 
 from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
 
@@ -77,6 +80,65 @@ def _duyet():
 	la("mất duyệt khi bật cờ", crm.duyet_sau_sua(a, 1, b, 1, False), 0)
 	la("cờ tắt giữ nguyên chuỗi cũ", a, "KB\n\nTin")
 	la("chưa có chữ thì vẫn rỗng", crm.noi_dung_duyet({"goi_chua_hoi": 1}), "")
+
+
+class D(dict):
+	__getattr__ = dict.get
+
+	def __setattr__(self, k, v):
+		self[k] = v
+
+
+# ------------------------------------------------------------ đường duyệt và danh sách gọi (Codex PR #907)
+
+@ca("v929 Codex #907: giám đốc duyệt bản nháp đã bật gọi khách chưa hỏi thì giữ duyệt; đổi cờ sau duyệt thì mất")
+def _duyet_hook():
+	fr = crm.frappe
+	tren_so = {"trang_thai": "Nháp", "kich_ban": "Kịch bản gọi khách hộp Tết", "noi_dung_zalo": "Chào {ten}",
+		"kich_ban_duyet": 0, "goi_chua_hoi": 1}
+
+	def get_value(dt_, name, cot, as_dict=False):
+		# Trả đúng các cột hàm xin đọc, như cơ sở dữ liệu thật.
+		return D({c: tren_so.get(c) for c in cot})
+
+	doc = D(name="CD-1", trang_thai="Nháp", kich_ban=tren_so["kich_ban"], noi_dung_zalo=tren_so["noi_dung_zalo"],
+		goi_chua_hoi=1, kich_ban_duyet=1, duyet_boi="gd", duyet_luc="x")
+	doc.is_new = lambda: False
+	with um.patch.object(fr.db, "get_value", get_value), um.patch.object(fr, "get_roles", lambda *a: ["Giám đốc", "System Manager"]):
+		crm.kiem_sua_chien_dich(doc)
+	la("duyệt giữ nguyên", doc.kich_ban_duyet, 1)
+	tren_so.update(kich_ban_duyet=1, goi_chua_hoi=0)
+	doc2 = D(doc, kich_ban_duyet=1)
+	doc2.is_new = lambda: False
+	with um.patch.object(fr.db, "get_value", get_value), um.patch.object(fr, "get_roles", lambda *a: ["Sales Manager"]):
+		crm.kiem_sua_chien_dich(doc2)
+	la("bật cờ sau khi duyệt bản tắt: mất duyệt", doc2.kich_ban_duyet, 0)
+
+
+@ca("v929 Codex #907: danh sách gọi của Sales đọc cờ chiến dịch; khách chưa hỏi có nút Gọi, Từ chối vẫn không")
+def _ds_goi():
+	fr = crm.frappe
+	chung = dict(chien_dich="CD-1", ten_chien_dich="Tết", trang_thai="Chưa gọi", kenh_duoc="Gọi điện",
+		noi_dung_zalo="", kich_ban="KB", mua_cuoi=None, nhom="Mới", hang="", kqc=0, kenh_goi=1, kenh_zalo=0,
+		goi_chua_hoi=1)
+	dong = [
+		dict(chung, name="L1", khach="K1", ten_khach="An", sdt="0900000001", dy_goi="", dy_zalo=""),
+		dict(chung, name="L2", khach="K2", ten_khach="Bình", sdt="0900000002", dy_goi="Từ chối", dy_zalo=""),
+	]
+
+	def sql(q, ts=None, **k):
+		# Cột chỉ có trong dòng trả về khi câu SELECT có lấy nó.
+		co = set(re.findall(r"\b(?:\w+\.)?(\w+)\s*(?:,|\n|$)", q.split("from")[0])) | set(re.findall(r"\)\s+(\w+)", q))
+		return [D({c: v for c, v in r.items() if c in co or c in ("name",)}) for r in dong]
+
+	meta = types.SimpleNamespace(get_valid_columns=lambda: [])
+	with um.patch.object(fr, "get_roles", lambda *a: ["Sales User"]), um.patch.object(fr.db, "sql", sql), \
+			um.patch.object(fr, "get_meta", lambda dt_: meta, create=True):
+		kq = crm.ds_goi_cua_toi()
+	r = {x["name"]: x for x in kq["dong"]}
+	la("chưa hỏi: có nút Gọi", (r["L1"]["kenh_duoc"], r["L1"]["ngung"]), ("Gọi điện", 0))
+	la("từ chối: không gọi", (r["L2"]["kenh_duoc"], r["L2"]["ngung"]), ("", 1))
+	dung("không trả cờ ra màn", "goi_chua_hoi" not in r["L1"])
 
 
 # ------------------------------------------------------------ câu SQL chạy thật

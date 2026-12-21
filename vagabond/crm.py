@@ -1212,7 +1212,7 @@ def kiem_sua_chien_dich(doc):
 	đối chứng sau khi chốt là làm hỏng phép đo. Mọi thay đổi đi qua app.
 	"""
 	cu = None if doc.is_new() else frappe.db.get_value(
-		DT_CD, doc.name, ["trang_thai", "kich_ban", "noi_dung_zalo", "kich_ban_duyet"], as_dict=True)
+		DT_CD, doc.name, ["trang_thai", "kich_ban", "noi_dung_zalo", "kich_ban_duyet", "goi_chua_hoi"], as_dict=True)
 	cu = cu or {}
 	if not frappe.flags.get("crm_ghi") and cu.get("trang_thai") and cu.get("trang_thai") != "Nháp":
 		frappe.throw("Chiến dịch %s đã chốt danh sách nên không sửa trên Desk được. "
@@ -1596,7 +1596,7 @@ def ds_goi_cua_toi(chien_dich=None):
 		"""
 		select k.name, k.chien_dich, d.ten ten_chien_dich, k.khach, k.ten_khach, k.sdt, k.trang_thai,
 		       k.ket_qua, k.ghi_chu, k.lan_cuoi, k.so_lan, k.kenh_duoc, d.noi_dung_zalo, d.kich_ban,
-		       d.kenh_goi, d.kenh_zalo, h.dy_goi, h.dy_zalo, ifnull(h.khong_quang_cao, 0) kqc, k.ma_uu_dai, d.ma_uu_dai ma_cd,
+		       d.kenh_goi, d.kenh_zalo, ifnull(d.goi_chua_hoi, 0) goi_chua_hoi, h.dy_goi, h.dy_zalo, ifnull(h.khong_quang_cao, 0) kqc, k.ma_uu_dai, d.ma_uu_dai ma_cd,
 		       h.lan_cuoi mua_cuoi, h.nhom, %s hang
 		from `tab%s` k join `tab%s` d on d.name = k.chien_dich
 		left join `tab%s` h on h.name = k.khach
@@ -1612,7 +1612,7 @@ def ds_goi_cua_toi(chien_dich=None):
 		# Codex PR #510: mã riêng của khách đứng trước, không có thì mã chung của
 		# chiến dịch (chương trình mã cố định).
 		r["tin_zalo"] = tin_zalo_khach(r.noi_dung_zalo, r.ten_khach, r.ma_uu_dai or r.get("ma_cd") or "") if "Zalo" in kenh else ""
-		for c in ("noi_dung_zalo", "dy_goi", "dy_zalo", "kqc", "kenh_goi", "kenh_zalo", "ma_cd"):
+		for c in ("noi_dung_zalo", "dy_goi", "dy_zalo", "kqc", "kenh_goi", "kenh_zalo", "goi_chua_hoi", "ma_cd"):
 			r.pop(c, None)
 	return {"dong": rows, "ket_qua": list(KET_QUA)}
 
