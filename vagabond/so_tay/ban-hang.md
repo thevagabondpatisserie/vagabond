@@ -1007,7 +1007,7 @@ Từ khoá: đơn event, event nhanh, tea break, teabreak, catering, bánh thi�
 | Bếp đã xuất nguyên liệu cho đơn này | Nhờ bếp huỷ phiếu xuất trước |
 
 **Lưu ý**
-- Dưới 24 giờ tới giờ giao thì bản đổi chờ bếp trưởng bấm [[Đồng ý đổi]]; tới lúc đó đơn giữ bản cũ.
+- Dưới 24 giờ tới giờ giao thì bản đổi chờ bếp trưởng bấm [[Đồng ý đổi]]; tới lúc đó đơn giữ bản cũ. Chỉ đổi giá gói thì lưu thẳng, không chờ bếp trưởng; tin Zalo cho Bếp không bao giờ ghi giá.
 - Đề nghị thanh toán, QR, in báo giá, hợp đồng từ đơn làm ở đợt sau.
 
 ## Xác nhận, huỷ đặt bàn khách gửi từ web

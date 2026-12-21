@@ -140,6 +140,16 @@ def _tin():
 	td, dong = t.tin_bep(don, "doi", ["d%d" % i for i in range(11)])
 	la("tiêu đề đổi", td, "Khách đổi đơn event EV2612-015 (bản 3)")
 	la("8 dòng đổi rồi gộp", dong[-1], "và 3 thay đổi nữa")
+	# Codex #913 vòng 5: tin đổi, xin đổi không mang giá gói (bộ lọc tiền của Zalo không nhận "18.500.000" trơn).
+	cu = dict(_ban())
+	moi = dict(cu, gia_tri=19000000, so_khach=90)
+	td_doi = t.so_sanh(cu, moi)
+	dung("so_sanh có dòng giá cho lịch sử Sales", any(x.startswith("Giá gói ") for x in td_doi))
+	for kieu in ("doi", "xin_doi"):
+		_td, dong = t.tin_bep(don, kieu, td_doi)
+		dung("tin %s không lộ giá cũ, mới" % kieu, not any("18.500.000" in x or "19.000.000" in x or "Giá gói" in x for x in dong))
+		dung("tin %s vẫn báo số khách" % kieu, any("Số khách" in x for x in dong))
+	la("chỉ đổi giá: không có gì cho Bếp", t.cho_bep(t.so_sanh(cu, dict(cu, gia_tri=19000000))), [])
 	la("tóm tắt món dài", t.tom_tat_mon([{"ten": "M%d" % i, "sl": 1} for i in range(7)], 2), "M0 1, M1 1 và 5 món nữa")
 
 
