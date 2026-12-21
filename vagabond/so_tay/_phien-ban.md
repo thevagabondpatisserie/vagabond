@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v940
+- Tin Zalo đề nghị chi, hoàn tiền và cảnh báo kế toán tới đúng người
+Việc Kế toán / Thu mua: Giám đốc chọn người giữ mảng Tiền, Hoá đơn ở Cài đặt > Ai đã nhận tin Zalo; người lập đề nghị chi nối Zalo riêng. | Tin Zalo đề nghị chi, hoàn tiền và cảnh báo kế toán tới đúng người
+
 ## v939
 - Chiến dịch theo danh sách số điện thoại và gọi khách chưa được hỏi
 

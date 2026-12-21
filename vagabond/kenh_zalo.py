@@ -1452,7 +1452,7 @@ def cat_dong(ds, toi_da=12, don_vi="đơn"):
 
 def bao(loai, chu_de, tieu_de, dong=None, link=None, khoa=None, nguoi=None, han=None, kiem=None, nguon=None,
 		ma_tin=None, noi_dung=None, anh=None, dau=None, chi_chat=None, nguoi_giu=None, mang=None, vai_giu=None,
-		tru_giu=None):
+		tru_giu=None, chuong_giu=1):
 	"""Điểm gọi DUY NHẤT cho mọi nơi trong app. Không ném lỗi ra ngoài, TRỪ lỗi làm chết
 	cả giao dịch (deadlock, chờ khoá quá hạn): khi đó chứng từ phải dừng, không được báo
 	thành công trong khi cơ sở dữ liệu đã rollback (Codex #428 vòng 12).
@@ -1473,6 +1473,7 @@ def bao(loai, chu_de, tieu_de, dong=None, link=None, khoa=None, nguoi=None, han=
 	nguoi_giu, mang, vai_giu, tru_giu (v930, nguoi_giu.py): gửi Zalo riêng ĐÚNG người giữ việc thay
 	vì cả bộ phận. nguoi_giu: user, danh sách user (một bậc) hay danh sách bậc; mang: mã mảng
 	(nguoi_giu.MANG) làm bậc sau cùng; vai_giu: vai phải còn có; tru_giu: user không được nhận.
+	chuong_giu=0 (v940): nơi phát đã giao việc kèm chuông app thì người giữ chưa nối Zalo không bị rung lần hai.
 	Không bậc nào có người hợp lệ nhận Zalo thì gửi cả bộ phận như cũ.
 
 	Codex #425: ghi tin vào sổ ("Chờ gửi") NGAY TRONG giao dịch của chứng từ,
@@ -1484,10 +1485,19 @@ def bao(loai, chu_de, tieu_de, dong=None, link=None, khoa=None, nguoi=None, han=
 		tin = {"loai": loai, "chu_de": chu_de, "tieu_de": tieu_de, "dong": list(dong or []),
 			"link": link, "khoa": khoa, "nguoi": nguoi, "han": han, "kiem": kiem, "nguon": nguon,
 			"ma_tin": ma_tin, "noi_dung": noi_dung, "anh": anh, "dau": dau, "chi_chat": chi_chat}
+		if not nguoi_giu and not mang and not chi_chat:
+			# v940: tin kế toán chưa có người giữ riêng thì đi theo người giữ mảng (một nguồn
+			# nguoi_giu.MANG_CUA_MA); mảng trống thì cả phòng như cũ.
+			from vagabond import nguoi_giu as ng
+
+			mang = ng.mang_cua(ma_tin)
 		if nguoi_giu or mang:
 			from vagabond import nguoi_giu as ng
 
 			tin["bac"] = ng.bac_hop_le(nguoi_giu, mang, vai_giu, tru_giu)
+			if not chuong_giu:
+				# v940: nơi phát đã tự giao việc kèm chuông (giao_viec) thì không rung lần hai.
+				tin["khong_chuong"] = 1
 		ten = _ghi_hop_thu(tin)
 		if ten:
 			frappe.db.after_commit.add(lambda: _xep(ten))
@@ -1560,7 +1570,7 @@ def _ghi_hop_thu(tin):
 		from vagabond import nguoi_giu as ng
 
 		nhan, chuong, _ = ng.chon(nhan, [n for n in tat_ca if n.get("rieng")], tin["bac"], tin.get("ma_tin"), GOP)
-		if chuong:
+		if chuong and not tin.get("khong_chuong"):
 			lk, td, kh = link, tin.get("tieu_de"), tin.get("khoa")
 			frappe.db.after_commit.add(lambda: ng.bao_chuong(chuong, td, lk, kh))
 	for n in nhan:

@@ -4069,6 +4069,15 @@ function roiPhieuDo(dich) {
    này để lượt mở kế tiếp THAY nấc đang đứng thay vì chồng thêm: bấm qua lại
    hai thẻ rồi bấm lùi là về phân hệ, không phải lùi qua từng lần bấm. */
 var VGB_THAY_NAC = false;
+/* v940: THUẦN. Mã phiếu trong link tin Zalo `<đường màn>?mo=<mã>`; null nếu link không phải của màn đó
+   hoặc mã lạ. Mỗi màn đọc một lần lúc nạp trang (TTNB_MO, HT_MO), mở thẳng phiếu rồi bỏ. */
+function vgbMoTuDiaChi(tim, duong, duongMan) {
+  if (String(duong || '').replace(/\/+$/, '') !== duongMan) return null;
+  var q;
+  try { q = new URLSearchParams(String(tim || '')); } catch (e) { return null; }
+  var mo = String(q.get('mo') || '').trim();
+  return /^[A-Za-z0-9-]{3,40}$/.test(mo) ? mo : null;
+}
 function go(fn, replace) {
   if (VGB_THAY_NAC) { replace = true; VGB_THAY_NAC = false; }
   /* Khoa man sap mo do vgbGo dat, doc mot lan roi xoa. Man nao khong di qua
@@ -25769,7 +25778,14 @@ async function hdGuiMail(hd) {
 }
 
 
+/* v940: link tin Zalo hoàn tiền mở thẳng phiếu (/hoan-tien?mo=<mã>), một lần; lùi về là danh sách. */
+var HT_MO = null;
+try { HT_MO = vgbMoTuDiaChi(location.search, location.pathname, '/hoan-tien'); } catch (eHtMo) { HT_MO = null; }
 async function scrHoanTien() {
+  if (HT_MO) {
+    var moHt = HT_MO; HT_MO = null;
+    return go(function () { return htChiTiet(moHt); });
+  }
   frame('Phiếu hoàn tiền (Cash-back)', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc phiếu hoàn tiền...</div></div>');
   try { htDsData = await api('vagabond.hoan_tien.ds', { trang_thai: htDsLoc, tim: htDsTim }); }
   catch (e) {
@@ -30303,7 +30319,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '939';
+var APPVER = '940';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -37323,8 +37339,16 @@ Chip trạng thái GOM chuỗi duyệt ba cấp lại cho dễ nhìn, chứ khô
 thái bên dưới: chuỗi mua hàng, giám đốc từ 2 triệu, kế toán là thứ anh Việt
 chốt hôm 19/08 và đang chạy đúng. Đổi trạng thái là đổi cả chuỗi đó. */
 var ttnbLoc = { chip: 'tat_ca', so_ngay: 30, tim: '' };
+/* v940: link tin Zalo đề nghị chi mở thẳng phiếu (/danh-sach-thanh-toan-noi-bo?mo=<mã>). */
+var TTNB_MO = null;
+try { TTNB_MO = vgbMoTuDiaChi(location.search, location.pathname, '/danh-sach-thanh-toan-noi-bo'); } catch (eTtnbMo) { TTNB_MO = null; }
 
 async function scrTTNB() {
+  /* v940: mở từ tin Zalo thì vào thẳng phiếu, một lần; lùi về là danh sách. */
+  if (TTNB_MO) {
+    var moTtnb = TTNB_MO; TTNB_MO = null;
+    return go(function () { return ttnbCt(moTtnb); });
+  }
   frame('Thanh toán nội bộ', '<div class="emp"><div class="e1">⏳</div><div>Đang mở...</div></div>');
   var kq;
   try { kq = await api('vagabond.de_nghi_chi.ds_man', ttnbLoc); }

@@ -131,6 +131,15 @@ function roiPhieuDo(dich) {
    này để lượt mở kế tiếp THAY nấc đang đứng thay vì chồng thêm: bấm qua lại
    hai thẻ rồi bấm lùi là về phân hệ, không phải lùi qua từng lần bấm. */
 var VGB_THAY_NAC = false;
+/* v940: THUẦN. Mã phiếu trong link tin Zalo `<đường màn>?mo=<mã>`; null nếu link không phải của màn đó
+   hoặc mã lạ. Mỗi màn đọc một lần lúc nạp trang (TTNB_MO, HT_MO), mở thẳng phiếu rồi bỏ. */
+function vgbMoTuDiaChi(tim, duong, duongMan) {
+  if (String(duong || '').replace(/\/+$/, '') !== duongMan) return null;
+  var q;
+  try { q = new URLSearchParams(String(tim || '')); } catch (e) { return null; }
+  var mo = String(q.get('mo') || '').trim();
+  return /^[A-Za-z0-9-]{3,40}$/.test(mo) ? mo : null;
+}
 function go(fn, replace) {
   if (VGB_THAY_NAC) { replace = true; VGB_THAY_NAC = false; }
   /* Khoa man sap mo do vgbGo dat, doc mot lan roi xoa. Man nao khong di qua
