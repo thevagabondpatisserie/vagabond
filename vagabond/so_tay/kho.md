@@ -1022,6 +1022,23 @@ Từ khoá: ảnh tem, đọc tem, hãng, model, công suất, số seri, bảo 
 - Tin máy hỏng của từng bộ phận đi tới nhóm Zalo Bếp, Bán hàng hoặc Kho. Quản trị chỉnh ở Desk > Department, ô Nhóm Zalo nhận tin; để trống thì app chọn theo tên bộ phận.
 - Đọc tem dùng AI, mỗi tháng tối đa 300 lần; quá số thì gõ tay.
 
+## Xem số seri, model, bảo hành của một máy
+Từ khoá: số seri, số series, model, hãng, công suất, bảo hành, giá trị, ảnh tem, thông tin máy, chưa có
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi người xem; Kho, quản lý bổ sung | Kiểm kê > Thiết bị và bảo trì > bấm vào một máy | [[Chụp tem để bổ sung]], [[Bổ sung thông tin]] |
+
+**Các bước**
+1. Bấm vào máy trong danh sách. Kéo xuống khung **Thông tin máy**: Hãng, Model, Số seri, Công suất, Bảo hành, Giá trị.
+2. Dòng nào ghi "chưa có" (chữ xám) là sổ chưa có thông tin đó, không phải app lỗi. Tiêu đề khung ghi rõ còn thiếu mấy dòng.
+3. Kho hoặc quản lý bấm [[Chụp tem để bổ sung]] ngay dưới khung, chụp tem nhãn sau máy: app tự điền các ô còn trống. Máy đã có ảnh tem thì nút là [[Bổ sung thông tin]] để gõ thêm hoặc chụp lại tem rõ hơn.
+4. Máy có ảnh tem thì bấm dòng **Ảnh tem** để xem ảnh to, đọc lại số seri khi gọi thợ hay bảo hành.
+
+**Lưu ý**
+- Người không có quyền sửa máy chỉ thấy câu nhắc Kho hoặc quản lý bổ sung.
+- Máy khai trước khi có ô ảnh tem (trước 17/12/2026) thường chỉ có tên và hãng: Kho nên đi một vòng chụp tem bổ sung.
+
 ## Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
 Từ khoá: bàn giao tài sản, máy ảnh, camera, laptop, cam kết, biên bản bàn giao, nhận tài sản, thu về kho, chuyển người khác, trả thiếu
 

@@ -29920,7 +29920,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '922';
+var APPVER = '926';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -63707,6 +63707,45 @@ async function tbiBaoHongNhanh() {
   }, 'tim');
 }
 
+/* v926 (anh Việt 21/12/2026: "bấm vào máy không xem được số seri"): khung Thông tin máy luôn hiện đủ dòng,
+   dòng chưa có ghi "chưa có" thay vì giấu, nên người xem biết là sổ còn thiếu chứ không phải màn hỏng.
+   THUẦN: trả danh sách dòng { nhan, gt, mau, thieu } từ dữ liệu chi_tiet. */
+function tbiDongThongTin(d, homNay) {
+  d = d || {};
+  var bh = tbiBaoHanh(d, homNay);
+  var gt = +d.gia_tri ? money(d.gia_tri) + ' đ' : '';
+  return [
+    { k: 'hang', nhan: 'Hãng', gt: d.hang || '' },
+    { k: 'model', nhan: 'Model', gt: d.model || '' },
+    { k: 'so_seri', nhan: 'Số seri', gt: d.so_seri || '' },
+    { k: 'cong_suat', nhan: 'Công suất', gt: d.cong_suat || '' },
+    { k: 'bao_hanh_toi', nhan: 'Bảo hành', gt: bh ? bh.cau : '', mau: bh ? (bh.con ? '#05603a' : '#4b5563') : '' },
+    { k: 'gia_tri', nhan: 'Giá trị', gt: gt }
+  ].map(function (x) { x.thieu = !x.gt; return x; });
+}
+function tbiKhoiThongTin(d) {
+  var dong = tbiDongThongTin(d), thieu = dong.filter(function (x) { return x.thieu; }).length;
+  var b = '<div class="sec">Thông tin máy' + (thieu ? ' · thiếu ' + thieu + ' dòng' : '') + '</div>' +
+    '<div class="card" style="padding:4px 13px 12px">' + dong.map(function (x, i) {
+      return '<div style="display:flex;gap:10px;align-items:baseline;padding:9px 0;min-height:24px' + (i ? ';border-top:1px solid #f1f5f9' : '') + '">' +
+        '<div style="flex:none;width:86px;font-size:13.5px;color:#4b5563">' + h(x.nhan) + '</div>' +
+        '<div style="flex:1;min-width:0;font-size:14.5px;overflow-wrap:anywhere;' + (x.thieu ? 'color:#6b7280">chưa có' :
+          'font-weight:700;color:' + (x.mau || '#111827') + '">' + h(x.gt)) + '</div></div>';
+    }).join('');
+  if (d.anh_tem) {
+    b += '<a href="' + h(d.anh_tem) + '" target="_blank" rel="noopener" style="display:flex;gap:10px;align-items:center;min-height:48px;margin-top:4px;padding-top:8px;border-top:1px solid #f1f5f9;text-decoration:none;color:#1f2937">' +
+      '<img src="' + h(d.anh_tem) + '" loading="lazy" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:8px;border:1px solid #e5e7eb">' +
+      '<div style="font-size:14px"><b>Ảnh tem</b><div style="font-size:13px;color:#4b5563">bấm để xem to, đọc lại số seri</div></div></a>';
+  }
+  if (thieu) {
+    b += d.sua
+      ? '<button class="btn gh" id="tbiBoSung" style="width:100%;margin-top:10px;' + TBI_NUT + '">' + (d.anh_tem ? 'Bổ sung thông tin' : 'Chụp tem để bổ sung') + '</button>' +
+        '<div style="font-size:13px;color:#4b5563;margin-top:6px;line-height:1.45">' + (d.anh_tem ? 'Gõ thêm ô còn trống, hoặc chụp lại tem rõ hơn.' : 'Chụp tem nhãn sau máy, app tự điền hãng, model, số seri, công suất.') + '</div>'
+      : '<div style="font-size:13px;color:#4b5563;margin-top:8px;line-height:1.45">Kho hoặc quản lý bổ sung ở nút Sửa máy (chụp tem nhãn sau máy).</div>';
+  }
+  return b + '</div>';
+}
+
 function scrTbiCt() {
   var d = TBI.d;
   if (!d) return go(scrTbi, true);
@@ -63728,11 +63767,8 @@ function scrTbiCt() {
       (d.hay_hong ? '<b>Hay hỏng.</b> ' : '') + 'Hỏng ' + d.lan_hong_90 + ' lần trong 90 ngày, máy đứng tổng ' + d.gio_dung_90 + ' giờ' +
       (d.gio_dung_gan ? ', lần gần nhất ' + d.gio_dung_gan + ' giờ' : '') + '.</div>';
   }
-  var bh = tbiBaoHanh(d);
+  b += tbiKhoiThongTin(d);
   b += '<div class="card" style="padding:11px 13px;font-size:14px;line-height:1.7;color:#374151">' +
-    ([d.hang, d.model].filter(Boolean).length ? 'Hãng, model: <b>' + h([d.hang, d.model].filter(Boolean).join(' ')) + '</b><br>' : '') +
-    (d.cong_suat ? 'Công suất: ' + h(d.cong_suat) + (d.so_seri ? ' · số seri ' + h(d.so_seri) : '') + '<br>' : (d.so_seri ? 'Số seri: ' + h(d.so_seri) + '<br>' : '')) +
-    (bh ? '<span style="color:' + (bh.con ? '#05603a' : '#4b5563') + ';font-weight:' + (bh.con ? 700 : 400) + '">' + h(bh.cau) + '</span><br>' : '') +
     'Bộ phận dùng: <b>' + h(d.ten_bo_phan || d.bo_phan_dung) + '</b> · vệ sinh ' + (d.chu_ky_ngay ? d.chu_ky_ngay + ' ngày một lần' : 'không nhắc lịch') +
     (d.ten_tho ? '<br>Thợ quen: <b>' + h(d.ten_tho) + '</b>' : '') +
     '<br>Chi phí sửa năm ' + d.nam + ': <b>' + money(d.chi_phi_nam) + ' đ</b> · ' + d.lan_sua_nam + ' lần' +
@@ -63763,6 +63799,7 @@ function scrTbiCt() {
   nut('tbiHong', function () { tbiMoGhi('Báo hỏng'); });
   nut('tbiSua', function () { tbiMoGhi('Đã sửa'); });
   nut('tbiSuaMay', function () { tbiMoForm(d); });
+  nut('tbiBoSung', function () { tbiMoForm(d); });
   nut('tbiQr', function () { tbiInTem(d); });
   tsGan(bx, d);
 }
