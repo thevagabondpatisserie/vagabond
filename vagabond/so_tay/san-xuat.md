@@ -599,7 +599,7 @@ Dưới mỗi size có dòng Ruột (cấp 1), Khuôn (cấp 2) báo trước m�
 | Máy báo | Cách gỡ |
 |---|---|
 | Size ...: đã có N mã cấp 2 cùng tên | Bấm [[Chọn mã có sẵn]] ở dòng cấp đó, chọn một mã |
-| Size ... cấp 2: mã ... đã chọn cho ... | Mỗi size, mỗi cấp một mã riêng |
+| Size ... cấp 2: mã ... đã dùng cho ... | Mỗi size, mỗi cấp một mã riêng; mã máy tìm theo tên cũng tính, bấm Chọn mã có sẵn chọn mã khác |
 | ... không phải mã bán thành phẩm bánh đang dùng | Chọn mã nhóm Bán thành phẩm Bánh |
 
 **Lưu ý**

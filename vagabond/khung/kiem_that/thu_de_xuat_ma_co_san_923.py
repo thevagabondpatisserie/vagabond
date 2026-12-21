@@ -114,6 +114,14 @@ def _chon_ma_cap():
 		dung("mã nguyên liệu làm mã cấp bị chặn", False)
 	except frappe.ValidationError as e:
 		dung("mã nguyên liệu làm mã cấp bị chặn", "không phải mã bán thành phẩm bánh" in str(e) or "thành phần của phiếu" in str(e))
+	# Codex #900 vòng 2: chọn cho size 20 đúng mã máy tự tìm cho size 16 thì chặn, không tạo hai công thức trên một mã.
+	bom_truoc = frappe.db.count("BOM", {"item": cung_ten})
+	try:
+		dx.tao_nhap(r["name"], json.dumps(w["tp"]), json.dumps({"20": {dx.CAP2: cung_ten}}))
+		dung("mã tự tìm size 16 chọn lại cho size 20 bị chặn", False)
+	except frappe.ValidationError as e:
+		dung("mã tự tìm size 16 chọn lại cho size 20 bị chặn", "đã dùng cho" in str(e) and cung_ten in str(e))
+	la("không công thức nào được tạo cho mã đó", frappe.db.count("BOM", {"item": cung_ten}), bom_truoc)
 	r = dx.luu(r["name"], None, json.dumps(w["du_lieu"]), dx.LOAI_MOI, ma_cap=json.dumps({"20": {dx.CAP2: chon}}))
 	la("lưu xong phiếu báo mã đã chọn", r["ma_cap"]["20"][dx.CAP2]["chon"], chon)
 	truoc = frappe.db.count("Item", {"item_group": dx.NHOM_THANH_PHAN})

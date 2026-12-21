@@ -72,7 +72,7 @@ def _ma_cap_chon():
 	la("hợp lệ thì không lỗi", x.kiem_ma_cap_chon({"16": {"cap2": "M1"}, "20": {"cap2": "M2"}}, {"16": "TP16"}, []), [])
 	la("một mã hai size thì chặn",
 		x.kiem_ma_cap_chon({"16": {"cap2": "M1"}, "20": {"cap2": "M1"}}, {}, []),
-		["Size 20 cấp 2: mã M1 đã chọn cho Size 16 cấp 2. Mỗi size, mỗi cấp một mã riêng."])
+		["Size 20 cấp 2: mã M1 đã dùng cho Size 16 cấp 2. Mỗi size, mỗi cấp một mã riêng."])
 	la("trùng mã thành phẩm thì chặn", len(x.kiem_ma_cap_chon({"16": {"cap1": "TP16"}}, {"16": "TP16"}, [])), 1)
 	la("trùng mã thành phần thì chặn", len(x.kiem_ma_cap_chon({"16": {"cap1": "NL1"}}, {}, [{"ma": "NL1"}])), 1)
 
@@ -119,6 +119,31 @@ def _so_khong_giu():
 	d = {"sizes": ["16", "20"], "dong": [{"id": "a", "dich": x.THANH_PHAM, "gram": {"16": 3, "20": "0"}}]}
 	x.dien_size_may(d)
 	la("dòng thành phẩm: 0 dạng chữ cũng giữ", d["dong"][0]["gram"]["20"], "0")
+
+
+@ca("v923 (Codex #900 vòng 2): bỏ một size rồi lưu thì số máy tính của size đó cũng bỏ; thêm lại size thì máy tính lại theo gốc mới")
+def _bo_size_xoa_o_may():
+	d = {"sizes": ["16", "20"], "dong": [{"id": "a", "dich": "", "gram": {"16": 100}}]}
+	x.dien_size_may(d)
+	la("size 20 máy tính", d["dong"][0]["gram"]["20"], 156)
+	d["sizes"] = ["16"]
+	x.dien_size_may(d)
+	la("bỏ size 20: không còn số máy, không còn dấu", (d["dong"][0]["gram"], "gram_may" in d["dong"][0]), ({"16": 100}, False))
+	d["dong"][0]["gram"]["16"] = 200
+	d["sizes"] = ["16", "20"]
+	x.dien_size_may(d)
+	la("thêm lại size 20: tính theo gốc mới", (d["dong"][0]["gram"]["20"], d["dong"][0]["gram_may"]), (312, ["20"]))
+
+
+@ca("v923 (Codex #900 vòng 2): mã cấp máy tự tìm và mã Kế toán chọn cùng một mã ở hai chỗ thì chặn")
+def _trung_may_va_chon():
+	mc = {"20": {x.CAP2: "BTPB9"}}
+	may = {"16": {x.CAP2: ["BTPB9"]}, "20": {x.CAP2: ["BTPB8"]}}
+	se = x.ma_cap_se_dung(mc, may)
+	la("chọn tay thắng mã máy tìm; mã máy tìm duy nhất thì dùng", se, {"16": {x.CAP2: "BTPB9"}, "20": {x.CAP2: "BTPB9"}})
+	loi = x.kiem_ma_cap_chon(se, {}, [])
+	dung("báo trùng giữa size 16 (máy tìm) và size 20 (chọn tay)", len(loi) == 1 and "BTPB9" in loi[0])
+	la("hai mã máy tìm cùng tên thì không tự chọn", x.ma_cap_se_dung({}, {"16": {x.CAP2: ["A", "B"]}}), {})
 
 
 @ca("v923: lưu phiếu (chuan_bi_luu) có bước tự điền size; phiếu cũ đủ size không đổi")

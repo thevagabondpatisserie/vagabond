@@ -258,8 +258,9 @@ def dien_size_may(d):
 		if not isinstance(x, dict):
 			continue
 		gram = x.get("gram") if isinstance(x.get("gram"), dict) else {}
-		may = [s for s in (x.get("gram_may") or []) if s in sizes]
-		for s in may:
+		# Bỏ MỌI ô máy điền, kể cả size vừa bị bỏ: để lại thì thêm lại size đó số cũ
+		# bị coi là người ghi (Codex #900 vòng 2).
+		for s in x.get("gram_may") or []:
 			gram.pop(s, None)
 		goc = next((s for s in sizes if so_size(s) and _so(gram.get(s)) > 0), None)
 		moi = []
@@ -680,13 +681,31 @@ def kiem_ma_cap_chon(ma_cap, ma_tp, dong):
 		for c, m in cap.items():
 			ten = "Size %s %s" % (s, "cấp 1" if c == CAP1 else "cấp 2")
 			if m in gap:
-				loi.append("%s: mã %s đã chọn cho %s. Mỗi size, mỗi cấp một mã riêng." % (ten, m, gap[m]))
+				loi.append("%s: mã %s đã dùng cho %s. Mỗi size, mỗi cấp một mã riêng." % (ten, m, gap[m]))
 			gap.setdefault(m, ten)
 			if m in tp:
 				loi.append("%s: %s là mã thành phẩm bán ra, chọn mã bán thành phẩm cấp." % (ten, m))
 			elif m in tphan:
 				loi.append("%s: %s đang là một thành phần của phiếu, chọn mã khác." % (ten, m))
 	return loi
+
+
+def ma_cap_se_dung(ma_cap, may):
+	"""Mã cấp Tạo mã sẽ dùng từng size, từng cấp: mã Kế toán chọn tay thắng, không
+	thì mã máy tìm theo tên nếu chỉ có đúng một (nhiều mã thì _ma_cap dừng, không tự
+	chọn), không có thì máy tạo mới (không ghi). may = {size: {cấp: [mã]}}. Đưa kết
+	quả vào kiem_ma_cap_chon để chặn một mã đứng hai chỗ giữa mã tự tìm và mã chọn
+	tay (Codex #900 vòng 2). THUẦN."""
+	ra = {}
+	for s in set(may or {}) | set(ma_cap or {}):
+		for c in (CAP1, CAP2):
+			m = ((ma_cap or {}).get(s) or {}).get(c)
+			if not m:
+				co = ((may or {}).get(s) or {}).get(c) or []
+				m = co[0] if len(co) == 1 else ""
+			if m:
+				ra.setdefault(s, {})[c] = m
+	return ra
 
 
 def trung_ct_cho_ma(dong):
@@ -1586,12 +1605,19 @@ def tao_nhap(name, ma_thanh_pham=None, ma_cap=None):
 	for s in d["sizes"]:
 		if not mtp.get(s) or not frappe.db.exists("Item", mtp.get(s)):
 			loi.append("Size %s: chọn mã thành phẩm (mã bán ra) cho size này." % s)
+	kh = ke_hoach(d)
+	ung_vien = _ung_vien_cap()
+	if not loi:
+		# Mã tự tìm và mã chọn tay cùng một mã ở hai size thì hai công thức đè nhau trên
+		# một mã: kiểm trên mã SẼ DÙNG, không chỉ mã chọn tay (Codex #900 vòng 2).
+		may = {s: {c: ma_cap_co_san(c, (doc.ten_banh, _ten_banh_thanh_pham(mtp[s])), s, ung_vien, len(kh["size"]) == 1)
+			for c in (CAP1, CAP2) if n[c] and not (mc.get(s) or {}).get(c)} for s, n in kh["size"].items()}
+		se = ma_cap_se_dung({s: {c: m for c, m in (mc.get(s) or {}).items() if kh["size"].get(s, {}).get(c)} for s in mc}, may)
+		loi += [l for l in kiem_ma_cap_chon(se, mtp, d["dong"]) if l not in loi]
 	if loi:
 		frappe.throw("Chưa tạo được:<br>" + "<br>".join(loi[:8]))
-	kh = ke_hoach(d)
 	by_id = {x.get("id"): x for x in d["dong"]}
 	kq = {"ma_moi": {}, "bom": [], "cap": {}, "dung_lai": []}
-	ung_vien = _ung_vien_cap()
 	# 1. Thành phần mới (theo thứ tự: cái được dùng trong công thức con tạo trước).
 	for i in kh["moi"]:
 		x = by_id[i]
