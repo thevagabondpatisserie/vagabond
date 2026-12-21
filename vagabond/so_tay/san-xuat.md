@@ -878,21 +878,23 @@ Từ khoá: hạn dùng, hạn sử dụng, số giờ, bảo quản, rã đông
 | Bếp trưởng, bếp phó, quản lý sản xuất | Hướng dẫn chế biến (/huong-dan-che-bien) | [[Lưu]] |
 
 **Các bước**
-1. Hạn dùng (tính bằng giờ): bấm chip Bắt đầu tính từ lúc, rồi chip số giờ từng chặng (Ở điều kiện bảo quản chính, Trưng tủ quầy, Trữ đông tối đa, Sau rã đông dùng trong, Ngon nhất trong...). Chặng không dùng thì bấm Không áp dụng.
-2. Bảo quản: chọn một Điều kiện bảo quản, chọn Cách đựng và Cách dùng cho khách.
-3. Dị ứng: máy tự suy từ nhãn nguyên liệu trong công thức. Còn nguyên liệu chưa gắn nhãn thì bấm [[Gắn nhãn dị ứng]], bấm chip từng nguyên liệu rồi [[Lưu nhãn]].
-4. Chọn thêm Có thể lẫn vết, Lưu ý ăn kiêng nếu có, bấm [[Lưu]].
+1. Mỗi nhóm là một dòng: tên bên trái, lựa chọn hiện tại bên phải (vàng "Chưa chọn" là bắt buộc). Bấm dòng để xổ chip, chọn xong tự gộp lại.
+2. Hạn dùng (tính bằng giờ): chọn Bắt đầu tính từ lúc, rồi số giờ từng chặng. Chặng không dùng thì bấm Không áp dụng.
+3. Bảo quản: chọn Điều kiện bảo quản, Cách đựng, Cách dùng cho khách.
+4. Dị ứng: máy tự suy từ nhãn nguyên liệu. Còn nguyên liệu chưa gắn nhãn thì bấm [[Gắn nhãn dị ứng]], bấm chip rồi [[Lưu nhãn]].
+5. Danh mục chưa có thì bấm chip Khác rồi gõ (số giờ, số phút, chữ). Bấm [[Lưu]].
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Chưa chọn mốc / số giờ / điều kiện bảo quản | Bấm đủ chip ở phần Hạn dùng và Bảo quản |
+| Chưa chọn mốc / số giờ / điều kiện bảo quản, hoặc chọn Khác mà chưa gõ | Bấm đủ ở phần Hạn dùng và Bảo quản |
 | Còn N nguyên liệu chưa gắn nhãn dị ứng | Bấm [[Gắn nhãn dị ứng]] rồi [[Lưu nhãn]] |
 
 **Lưu ý**
-- Không còn ô gõ tay. Chữ gõ trước đây hiện mờ để đối chiếu.
+- Chỉ gõ khi chọn Khác. Chữ gõ trước đây hiện mờ để đối chiếu.
 - Lưu một chỗ trên món: tem (số giờ hạn chính), trang bánh web, báo giá, bản in A4 cùng đọc.
-- Nhãn gắn trên nguyên liệu, dùng chung cho mọi món có nguyên liệu đó.
+- Nhãn gắn trên nguyên liệu, dùng chung cho mọi món có nguyên liệu đó. Gắn nhầm thì bấm [[Xem, sửa nhãn]] để sửa lại.
+- Hạn trên web và tin giao tính từ mốc Bếp chọn (ra lò...), khách xem giờ hết hạn trên tem.
 
 ## Xuất nguyên liệu cho đơn tiệc
 Từ khoá: đơn tiệc, tiệc, B2B, catering, teabreak, bánh thiết kế, bán sỉ, xuất nguyên liệu cho tiệc, xuất kho theo hợp đồng, giá vốn tiệc

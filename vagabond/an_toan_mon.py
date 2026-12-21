@@ -239,6 +239,31 @@ def _chu(tap, ma, cot=1):
 	return ""
 
 
+# "Khác" (anh Việt 21/12/2026, sau bản chip đầu): mỗi nhóm có một lựa chọn
+# Khác để Bếp tự gõ khi danh mục chưa có. Chữ Khác nằm riêng trong ô khac,
+# không bao giờ lẫn vào mã danh mục; chặng giờ thì Khác là số giờ tự gõ.
+KHAC = "khac"
+NHOM_KHAC = ("moc", "bao_quan", "dung", "khach", "vet", "an_kieng")
+KHAC_TOI_DA = 120
+GIO_TOI_DA = 8760
+
+
+def chu_khac(s):
+	"""Chữ Bếp gõ ở ô Khác, đã dọn: một dòng, tối đa KHAC_TOI_DA ký tự. THUẦN."""
+	s = " ".join(str(s or "").replace("\u2013", "-").replace("\u2014", "-").split())
+	return s[:KHAC_TOI_DA].strip()
+
+
+def ten_moc(tt):
+	"""Chữ của mốc tính hạn (cả Khác). THUẦN."""
+	moc = (tt or {}).get("moc")
+	if moc == KHAC:
+		t = ((tt or {}).get("khac") or {}).get("moc") or ""
+		# Câu dùng là "tính từ lúc <mốc>": Bếp gõ "Lúc ..." thì bỏ chữ lúc thừa.
+		return t[4:].strip() if t.lower().startswith("lúc ") else t
+	return _chu(MOC_HAN, moc) if moc else ""
+
+
 def chuan_hoa(du_lieu):
 	"""Kiểm và chuẩn hoá phần an toàn Bếp gửi lên. THUẦN.
 
@@ -248,10 +273,16 @@ def chuan_hoa(du_lieu):
 	Sai thì ValueError với câu tiếng Việt."""
 	d = du_lieu or {}
 	ra = {}
+	kv = d.get("khac") if isinstance(d.get("khac"), dict) else {}
+	ra["khac"] = {}
+	for k in NHOM_KHAC:
+		t = chu_khac(kv.get(k))
+		if t:
+			ra["khac"][k] = t
 	moc = d.get("moc")
 	if moc in (None, ""):
 		ra["moc"] = None
-	elif moc in [x[0] for x in MOC_HAN]:
+	elif moc in [x[0] for x in MOC_HAN] or moc == KHAC:
 		ra["moc"] = moc
 	else:
 		raise ValueError("Mốc tính hạn không có lựa chọn \"%s\"." % moc)
@@ -267,11 +298,13 @@ def chuan_hoa(du_lieu):
 			v = int(v)
 		except (TypeError, ValueError):
 			raise ValueError("%s: \"%s\" không phải số giờ." % (ten, v))
-		hop = set(chip) | {0} | ({-1} if chu_am else set())
-		if ma == "chinh":
-			hop.discard(0)
-		if v not in hop:
-			raise ValueError("%s: %s giờ không có trong các lựa chọn." % (ten, v))
+		# Ngoài chip, Bếp gõ được số giờ Khác (1 tới GIO_TOI_DA).
+		if v == 0 and ma == "chinh":
+			raise ValueError("%s: phải có số giờ." % ten)
+		if v == -1 and not chu_am:
+			raise ValueError("%s: không có lựa chọn này." % ten)
+		if v < -1 or v > GIO_TOI_DA:
+			raise ValueError("%s: %s giờ nằm ngoài 1 tới %d giờ." % (ten, v, GIO_TOI_DA))
 		ra["chang"][ma] = v
 
 	ro = d.get("ra_dong_o")
@@ -289,8 +322,8 @@ def chuan_hoa(du_lieu):
 			rp = int(rp)
 		except (TypeError, ValueError):
 			raise ValueError("Thời gian rã đông \"%s\" không phải số phút." % rp)
-		if rp not in RA_DONG_PHUT:
-			raise ValueError("Thời gian rã đông %s phút không có trong các lựa chọn." % rp)
+		if not 1 <= rp <= 2880:
+			raise ValueError("Thời gian rã đông %s phút nằm ngoài 1 tới 2880 phút." % rp)
 		ra["ra_dong_phut"] = rp
 	cd = d.get("cap_dong_lai")
 	ra["cap_dong_lai"] = None if cd is None else bool(cd)
@@ -298,7 +331,7 @@ def chuan_hoa(du_lieu):
 	bq = d.get("bao_quan")
 	if bq in (None, ""):
 		ra["bao_quan"] = None
-	elif bq in [x[0] for x in BAO_QUAN]:
+	elif bq in [x[0] for x in BAO_QUAN] or bq == KHAC:
 		ra["bao_quan"] = bq
 	else:
 		raise ValueError("Điều kiện bảo quản không có lựa chọn \"%s\"." % bq)
@@ -332,12 +365,17 @@ def thieu(tt, co_di_ung=None, chua_gan=None):
 	tt = tt or {}
 	chang = tt.get("chang") or {}
 	nhac = []
+	khac = tt.get("khac") or {}
 	if not tt.get("moc"):
 		nhac.append("Chưa chọn mốc bắt đầu tính hạn dùng.")
+	elif tt.get("moc") == KHAC and not khac.get("moc"):
+		nhac.append("Chọn Khác ở mốc tính hạn thì phải gõ mốc đó.")
 	if not chang.get("chinh"):
 		nhac.append("Chưa chọn số giờ hạn dùng ở điều kiện bảo quản chính (số in lên tem).")
 	if not tt.get("bao_quan"):
 		nhac.append("Chưa chọn điều kiện bảo quản.")
+	elif tt.get("bao_quan") == KHAC and not khac.get("bao_quan"):
+		nhac.append("Chọn Khác ở điều kiện bảo quản thì phải gõ điều kiện đó.")
 	if (chang.get("dong") or 0) > 0 and chang.get("sau_ra_dong") is None:
 		nhac.append("Có trữ đông thì phải chọn sau rã đông dùng trong bao nhiêu giờ.")
 	if chua_gan:
@@ -348,18 +386,22 @@ def thieu(tt, co_di_ung=None, chua_gan=None):
 	return nhac
 
 
-def chu_di_ung(co, vet, en=False):
-	"""Dòng dị ứng in tem, trang web, báo giá. THUẦN."""
+def chu_di_ung(co, vet, en=False, vet_khac=""):
+	"""Dòng dị ứng in tem, trang web, báo giá. THUẦN. vet_khac: chữ Khác Bếp gõ."""
 	cot = 2 if en else 1
 	co = [m for m in MA_DI_UNG if m in (co or [])]
 	vet = [m for m in MA_DI_UNG if m in (vet or []) and m not in co]
+	ten_vet = [_chu(DI_UNG, m, cot) for m in vet] + ([vet_khac] if vet_khac else [])
 	phan = []
 	if co:
 		phan.append(", ".join(_chu(DI_UNG, m, cot) for m in co))
-	if vet:
-		phan.append(("May contain traces of: " if en else "Có thể lẫn vết: ") +
-			", ".join(_chu(DI_UNG, m, cot) for m in vet))
+	if ten_vet:
+		phan.append(("May contain traces of: " if en else "Có thể lẫn vết: ") + ", ".join(ten_vet))
 	return ". ".join(phan)
+
+
+def vet_khac(tt):
+	return ((tt or {}).get("khac") or {}).get("vet") or ""
 
 
 def chu_bao_quan_khach(tt, han_gio=None):
@@ -367,12 +409,20 @@ def chu_bao_quan_khach(tt, han_gio=None):
 	tt = tt or {}
 	chang = tt.get("chang") or {}
 	cau = []
+	khac = tt.get("khac") or {}
 	bq = tt.get("bao_quan")
-	if bq:
+	if bq == KHAC:
+		if khac.get("bao_quan"):
+			cau.append(khac["bao_quan"].rstrip(".") + ".")
+	elif bq:
 		cau.append(BAO_QUAN_KHACH.get(bq, ""))
 	gio = han_gio if han_gio is not None else chang.get("chinh")
-	if gio and gio > 0:
-		cau.append("Dùng trong %d giờ%s kể từ lúc nhận." % (gio, (" (" + gio_ra_chu(gio) + ")") if gio_ra_chu(gio) else ""))
+	moc = ten_moc(tt)
+	# Hạn tính từ mốc sản xuất Bếp chọn, không phải từ lúc khách nhận: bánh giao
+	# muộn thì phần còn lại ngắn hơn (Codex #904). Khách xem giờ hết hạn trên tem.
+	if gio and gio > 0 and moc:
+		cau.append("Hạn dùng %d giờ%s tính từ lúc %s, xem giờ hết hạn in trên tem." % (
+			gio, (" (" + gio_ra_chu(gio) + ")") if gio_ra_chu(gio) else "", moc.lower()))
 	nt = chang.get("ngoai_tu")
 	if nt == -1:
 		pass
@@ -383,13 +433,19 @@ def chu_bao_quan_khach(tt, han_gio=None):
 		cau.append("Ngon nhất trong %d giờ đầu." % nn)
 	for m in tt.get("khach") or []:
 		cau.append(_chu(CACH_DUNG_KHACH, m) + ".")
+	if khac.get("khach"):
+		cau.append(khac["khach"].rstrip(".") + ".")
 	return " ".join(cau)
 
 
 def chu_tem_bao_quan(tt, cu=None):
 	"""Chữ bảo quản in tem: chọn mới trước, ô cũ Freeze/Chill/Room Temp sau. THUẦN."""
 	bq = (tt or {}).get("bao_quan")
-	if bq:
+	if bq == KHAC:
+		t = ((tt or {}).get("khac") or {}).get("bao_quan")
+		if t:
+			return ("BẢO QUẢN " + t).upper()
+	elif bq:
 		return _chu(BAO_QUAN, bq, 2)
 	return {"Freeze": "BẢO QUẢN ĐÔNG -18°C", "Chill": "BẢO QUẢN MÁT 0 - 5°C",
 		"Room Temp": "NƠI KHÔ RÁO, THOÁNG MÁT"}.get(cu or "", "")
@@ -397,7 +453,8 @@ def chu_tem_bao_quan(tt, cu=None):
 
 def gia_tri_o_cu(bq):
 	"""Giá trị ô cũ custom_dieu_kien_bao_quan ứng với lựa chọn mới. THUẦN."""
-	return _chu(BAO_QUAN, bq, 3) if bq else None
+	# Khác không ứng với Freeze/Chill/Room Temp nào: giữ nguyên ô cũ.
+	return _chu(BAO_QUAN, bq, 3) if bq and bq != KHAC else None
 
 
 def suy_di_ung(ma_goc, cong_thuc, nhan, la_nl):
@@ -439,6 +496,7 @@ def danh_muc():
 		"di_ung": [{"ma": a, "ten": b} for a, b, _ in DI_UNG],
 		"an_kieng": [{"ma": a, "ten": b} for a, b, _ in AN_KIENG],
 		"moc": [{"ma": a, "ten": b} for a, b in MOC_HAN],
+		"khac": KHAC, "khac_toi_da": KHAC_TOI_DA, "gio_toi_da": GIO_TOI_DA,
 		"bao_quan": [{"ma": a, "ten": b} for a, b, _, _ in BAO_QUAN],
 		"dung": [{"ma": a, "ten": b} for a, b in CACH_DUNG],
 		"khach": [{"ma": a, "ten": b} for a, b, _ in CACH_DUNG_KHACH],
@@ -479,9 +537,13 @@ def chuan_tieu_chi(dong):
 		d["do_tu"] = d["do_den"] = None
 	d["don_vi"] = _chu(SO_DO, loai, 2) if loai else ""
 	xl = d.get("xu_ly_chon")
+	khac = chu_khac(d.get("xu_ly_khac"))
 	if xl is not None:
-		d["xu_ly"] = ", ".join(_ma_hop_le(xl, list(XU_LY), "Không đạt thì làm gì"))
+		d["xu_ly"] = ", ".join(_ma_hop_le(xl, list(XU_LY), "Không đạt thì làm gì") + ([khac] if khac else []))
 	d.pop("xu_ly_chon", None)
+	d.pop("xu_ly_khac", None)
+	if d.get("tieu_chi") is not None:
+		d["tieu_chi"] = chu_khac(d.get("tieu_chi"))
 	return d
 
 
@@ -556,19 +618,61 @@ def doc_cong_thuc(ma_goc, toi_da=400):
 	return {k: v for k, v in ra.items() if v is not None}
 
 
-def di_ung_mon(ma):
-	"""Dị ứng suy từ công thức của một món, kèm tên nguyên liệu nguồn."""
+def la_can_nhan(la, thuc_pham, bao_bi):
+	"""Lá của cây công thức phải có nhãn dị ứng. THUẦN.
+
+	Chỉ bỏ bao bì (nhóm Bao bì, không phải thực phẩm). Mã đã ngưng dùng hay nằm
+	ngoài nhóm nguyên liệu mà công thức vẫn trỏ tới thì VẪN phải có nhãn: bỏ
+	qua âm thầm là kết luận sai "không có dị ứng" (Codex #904)."""
+	bo = set(bao_bi or ()) - set(thuc_pham or ())
+	return set(la or ()) - bo
+
+
+def la_cua_mon(ma, ct=None):
+	"""(công thức, {mã lá cần nhãn: {ma, ten}}) của một món. Một nguồn cho màn
+	đọc dị ứng và cửa ghi nhãn (luu_nhan_nl)."""
 	import frappe
 	from vagabond import de_xuat_cong_thuc as dx
 
-	ct = doc_cong_thuc(ma)
+	if ct is None:
+		ct = doc_cong_thuc(ma)
 	la = set()
 	for con in ct.values():
 		la.update(c for c in con if c not in ct)
-	nl = {x["ma"]: x for x in dx.ma_trong_nhom(sorted(la))} if la else {}
 	if not ct.get(ma):
-		ten = frappe.db.get_value("Item", ma, "item_name") or ma
-		nl[ma] = {"ma": ma, "ten": ten}
+		la.add(ma)
+	if not la:
+		return ct, {}
+	ds = sorted(la)
+	tp = {x["ma"] for x in dx.ma_trong_nhom(ds, ca_ngung=True)}
+	bb = {x["ma"] for x in dx.ma_trong_nhom(ds, bao_bi=True, ca_ngung=True)}
+	can = la_can_nhan(la, tp, bb)
+	if not ct.get(ma):
+		can.add(ma)
+	ten = {}
+	if can:
+		for r in frappe.get_all("Item", filters={"name": ["in", sorted(can)]}, fields=["name", "item_name"],
+				limit_page_length=0):
+			ten[r.name] = r.item_name
+	return ct, {m: {"ma": m, "ten": ten.get(m) or m} for m in can}
+
+
+def ds_la_nhan(nl, nhan):
+	"""Danh sách lá cho hộp Gắn nhãn: chưa gắn lên đầu, kèm nhãn hiện tại và
+	gợi ý theo tên. THUẦN. nl: {mã: {ma, ten}}; nhan: {mã: None|[mã nhóm]}."""
+	ra = []
+	for m, x in nl.items():
+		n = nhan.get(m)
+		ra.append({"ma": m, "ten": x.get("ten") or m, "nhan": n, "goi_y": goi_y_di_ung_nl(x.get("ten") or m)})
+	ra.sort(key=lambda x: (x["nhan"] is not None, x["ten"]))
+	return ra
+
+
+def di_ung_mon(ma):
+	"""Dị ứng suy từ công thức của một món, kèm tên nguyên liệu nguồn."""
+	import frappe
+
+	ct, nl = la_cua_mon(ma)
 	nhan = {}
 	if nl and _co_o(O_NL):
 		for r in frappe.get_all("Item", filters={"name": ["in", list(nl)]}, fields=["name", O_NL], limit_page_length=0):
@@ -578,6 +682,7 @@ def di_ung_mon(ma):
 	kq["chua_gan"] = [{"ma": m, "ten": (nl.get(m) or {}).get("ten") or m,
 		"goi_y": goi_y_di_ung_nl((nl.get(m) or {}).get("ten") or m)} for m in kq["chua_gan"]]
 	kq["nguon"] = {g: [(nl.get(m) or {}).get("ten") or m for m in ds] for g, ds in kq["nguon"].items()}
+	kq["la"] = ds_la_nhan(nl, nhan)
 	return kq
 
 
@@ -635,18 +740,24 @@ def chu_in_tu(tt, du):
 		if v is None or v == 0:
 			continue
 		phan.append("%s: %s" % (ten, chu_am if v == -1 else ("%d giờ" % v + (" (" + gio_ra_chu(v) + ")" if gio_ra_chu(v) else ""))))
-	han = "Tính từ lúc %s. %s" % (_chu(MOC_HAN, tt["moc"]).lower(), "; ".join(phan))
+	khac = tt.get("khac") or {}
+	han = "Tính từ lúc %s. %s" % (ten_moc(tt).lower(), "; ".join(phan))
 	if du.get("chua_gan"):
 		di = "còn %d nguyên liệu chưa gắn nhãn" % len(du["chua_gan"])
 	else:
-		di = chu_di_ung(du.get("co"), tt.get("vet")) or "không có nhóm nào"
-	kieng = ", ".join(_chu(AN_KIENG, m) for m in tt.get("an_kieng") or [])
+		di = chu_di_ung(du.get("co"), tt.get("vet"), vet_khac=vet_khac(tt)) or "không có nhóm nào"
+	kieng = ", ".join([_chu(AN_KIENG, m) for m in tt.get("an_kieng") or []] + ([khac["an_kieng"]] if khac.get("an_kieng") else []))
 	if kieng:
 		di += ". " + kieng
 	bq = []
-	if tt.get("bao_quan"):
+	if tt.get("bao_quan") == KHAC:
+		if khac.get("bao_quan"):
+			bq.append(khac["bao_quan"])
+	elif tt.get("bao_quan"):
 		bq.append(_chu(BAO_QUAN, tt["bao_quan"]))
 	bq.extend(_chu(CACH_DUNG, m) for m in tt.get("dung") or [])
+	if khac.get("dung"):
+		bq.append(khac["dung"])
 	g = chang.get("chinh")
 	han_chinh = ("%d giờ" % g + (" (" + gio_ra_chu(g) + ")" if gio_ra_chu(g) else "")) if g else ""
 	return {"han": han, "han_chinh": han_chinh, "di_ung": di, "bao_quan": ", ".join(bq)}
@@ -675,7 +786,7 @@ def chu_cho_khach(ma, en=False):
 	tt = d["tt"]
 	if not tt.get("moc"):
 		return {"di_ung": "", "bao_quan": ""}
-	di = chu_di_ung(d["di_ung"]["co"], tt.get("vet"), en=en) if not d["di_ung"]["chua_gan"] else ""
+	di = chu_di_ung(d["di_ung"]["co"], tt.get("vet"), en=en, vet_khac=vet_khac(tt)) if not d["di_ung"]["chua_gan"] else ""
 	if not di and not d["di_ung"]["chua_gan"] and not en:
 		di = "Không có nhóm chất dễ gây dị ứng."
 	return {"di_ung": di, "bao_quan": "" if en else chu_bao_quan_khach(tt)}

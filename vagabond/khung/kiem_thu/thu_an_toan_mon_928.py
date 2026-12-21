@@ -50,12 +50,16 @@ def _chan_chu_tu_do():
 	la("-1 của trưng tủ là Bán hết trong ngày", tt["chang"]["trung_bay"], -1)
 	dung("chữ tự do ở bảo quản bị chặn", "không có lựa chọn" in _loi(A.chuan_hoa, dict(DU, bao_quan="mát 4 độ")))
 	dung("mã dị ứng lạ ở lẫn vết bị chặn", _loi(A.chuan_hoa, dict(DU, vet=["trứng gà"])) != "")
-	dung("số giờ ngoài chip bị chặn", "không có trong các lựa chọn" in _loi(A.chuan_hoa, dict(DU, chang={"chinh": 60})))
+	# Anh Việt 21/12 (sau bản chip đầu): có ô Khác, số giờ tự gõ được nhận trong 1 tới 8760.
+	la("số giờ Khác (ngoài chip) được nhận", A.chuan_hoa(dict(DU, chang={"chinh": 60}))["chang"]["chinh"], 60)
+	dung("số giờ quá một năm bị chặn", "nằm ngoài" in _loi(A.chuan_hoa, dict(DU, chang={"chinh": 9000})))
+	dung("số giờ âm bị chặn", "nằm ngoài" in _loi(A.chuan_hoa, dict(DU, chang={"dong": -5})))
 	dung("chặng chính không có Không áp dụng", _loi(A.chuan_hoa, dict(DU, chang={"chinh": 0})) != "")
 	dung("-1 không dùng được ở chặng không có lựa chọn chữ", _loi(A.chuan_hoa, dict(DU, chang={"dong": -1})) != "")
 	dung("chữ ở ô giờ bị chặn", "không phải số giờ" in _loi(A.chuan_hoa, dict(DU, chang={"chinh": "3 ngày"})))
 	dung("mốc lạ bị chặn", _loi(A.chuan_hoa, dict(DU, moc="hôm qua")) != "")
-	dung("phút rã đông ngoài chip bị chặn", _loi(A.chuan_hoa, dict(DU, ra_dong_phut=45)) != "")
+	la("phút rã đông Khác được nhận", A.chuan_hoa(dict(DU, ra_dong_phut=45))["ra_dong_phut"], 45)
+	dung("phút rã đông quá 2 ngày bị chặn", _loi(A.chuan_hoa, dict(DU, ra_dong_phut=3000)) != "")
 	tr = A.chuan_hoa({})
 	la("gửi rỗng là chưa chọn gì", (tr["moc"], tr["chang"]["chinh"], tr["cap_dong_lai"], tr["dung"]), (None, None, None, []))
 
@@ -193,6 +197,108 @@ def _chua_gan_khong_in():
 		la("web: đủ nhãn, không nhóm nào", A.chu_cho_khach("TP")["di_ung"], "Không có nhóm chất dễ gây dị ứng.")
 	finally:
 		A.doc_mon = goc
+
+
+@ca("v928 Codex #904: hạn cho khách tính từ mốc sản xuất Bếp chọn, không từ lúc nhận")
+def _han_khach_theo_moc():
+	tt = A.chuan_hoa(DU)
+	tt["chang"]["chinh"] = 24
+	c = A.chu_bao_quan_khach(tt)
+	dung("không nói kể từ lúc nhận", "lúc nhận" not in c)
+	moc = dict(A.MOC_HAN)[tt["moc"]].lower()
+	dung("nói đúng mốc đã chọn (%s)" % moc, ("tính từ lúc " + moc) in c)
+	dung("trỏ khách xem giờ hết hạn trên tem", "trên tem" in c)
+	t2 = dict(tt, moc=None)
+	dung("chưa chọn mốc thì không nói số giờ", "24 giờ" not in A.chu_bao_quan_khach(t2))
+
+
+@ca("v928 Codex #904: nguyên liệu ngưng dùng, ngoài nhóm vẫn phải có nhãn; chỉ bỏ bao bì")
+def _la_ngung_dung():
+	la("bao bì bị bỏ, mã ngưng/ngoài nhóm giữ", sorted(A.la_can_nhan({"SUA", "HOP", "LA"}, {"SUA"}, {"HOP"})), ["LA", "SUA"])
+	la("mã vừa thực phẩm vừa trong tập bao bì vẫn giữ", sorted(A.la_can_nhan({"X"}, {"X"}, {"X"})), ["X"])
+	import frappe
+	from vagabond import de_xuat_cong_thuc as dx
+	# Cây giả: TP -> [SUA (đã ngưng dùng), HOP (bao bì)]. Hàm lọc nhóm giả trả mã
+	# ngưng dùng CHỈ khi được xin ca_ngung, đúng như câu SQL thật.
+	goi = []
+
+	def nhom_gia(ds, bao_bi=False, ca_ngung=False):
+		goi.append(ca_ngung)
+		ra = [{"ma": "SUA", "ten": "Sữa ngưng"}] if ca_ngung and "SUA" in ds else []
+		if bao_bi and "HOP" in ds:
+			ra.append({"ma": "HOP", "ten": "Hộp"})
+		return ra
+
+	class R(dict):
+		__getattr__ = dict.get
+
+	def get_all_gia(dt, filters=None, fields=None, **k):
+		ma = filters["name"][1]
+		if A.O_NL in (fields or []):
+			return [R(name=m, **{A.O_NL: "sua" if m == "SUA" else ""}) for m in ma]
+		return [R(name=m, item_name="Tên " + m) for m in ma]
+
+	cu = (A.doc_cong_thuc, dx.ma_trong_nhom, frappe.get_all, A._co_o)
+	try:
+		A.doc_cong_thuc = lambda ma: {"TP": ["SUA", "HOP"]}
+		dx.ma_trong_nhom = nhom_gia
+		frappe.get_all = get_all_gia
+		A._co_o = lambda o: True
+		kq = A.di_ung_mon("TP")
+		la("sữa của mã ngưng dùng vẫn được tính", kq["co"], ["sua"])
+		dung("đã xin cả mã ngưng dùng", all(goi))
+		la("hộp không vào danh sách nhãn", [x["ma"] for x in kq["la"]], ["SUA"])
+		la("nhãn hiện tại có trong danh sách để sửa lại", kq["la"][0]["nhan"], ["sua"])
+		ct, nl = A.la_cua_mon("TP")
+		la("cửa ghi nhãn dùng cùng tập lá", sorted(nl), ["SUA"])
+	finally:
+		A.doc_cong_thuc, dx.ma_trong_nhom, frappe.get_all, A._co_o = cu
+
+
+@ca("v928 Codex #904: hộp nhãn liệt kê mọi nguyên liệu, chưa gắn lên đầu, đã gắn hiện nhãn đang lưu")
+def _ds_la_nhan():
+	ds = A.ds_la_nhan({"A": {"ten": "Bơ lạt"}, "B": {"ten": "Bột mì"}, "C": {"ten": "Đường"}},
+		{"A": [], "B": None, "C": ["sua"]})
+	la("chưa gắn lên đầu", [x["ma"] for x in ds], ["B", "A", "C"])
+	la("đã xác nhận không có giữ là rỗng (không bị gợi ý đè)", ds[1]["nhan"], [])
+	la("chưa gắn có gợi ý", ds[0]["goi_y"], ["gluten"])
+	js = _doc("public", "js", "bep", "32-huong-dan.js")
+	dung("hộp nhãn đọc toàn bộ lá, không chỉ chưa gắn", "hdDu.la" in js and "(hdDu && hdDu.chua_gan) || []).slice" not in js)
+	dung("đủ nhãn vẫn có nút mở lại", "Xem, sửa nhãn" in js)
+
+
+@ca("v928 ô Khác: chữ tự gõ nằm riêng, không lẫn vào mã; tem, web, bản in đọc được")
+def _o_khac():
+	tt = A.chuan_hoa(dict(DU, moc="khac", bao_quan="khac", khac={
+		"moc": "  Lúc phết\nkem xong ", "bao_quan": "Tủ mát 10 - 12°C", "vet": "Hạt thông",
+		"khach": "Cắt bằng dao nóng", "dung": "Khay inox", "an_kieng": "Có cà phê", "la": "bỏ"}))
+	la("mốc Khác", (tt["moc"], tt["khac"]["moc"]), ("khac", "Lúc phết kem xong"))
+	dung("nhóm không có Khác bị bỏ", "la" not in tt["khac"])
+	la("chữ Khác cắt ở 120 ký tự", len(A.chuan_hoa({"khac": {"vet": "x" * 300}})["khac"]["vet"]), 120)
+	dung("mốc Khác vẫn không nhận mã lạ khác", _loi(A.chuan_hoa, dict(DU, moc="hôm qua")) != "")
+	la("bảo quản Khác không đổi ô cũ của tem", A.gia_tri_o_cu("khac"), None)
+	la("tem in chữ Khác", A.chu_tem_bao_quan(tt, "Chill"), "BẢO QUẢN TỦ MÁT 10 - 12°C")
+	tt["chang"]["chinh"] = 24
+	c = A.chu_bao_quan_khach(tt)
+	dung("web: bảo quản Khác", "Tủ mát 10 - 12°C." in c)
+	dung("web: mốc Khác", "tính từ lúc phết kem xong" in c)
+	dung("web: dặn khách Khác", "Cắt bằng dao nóng." in c)
+	la("dị ứng có lẫn vết Khác", A.chu_di_ung(["trung"], ["sua"], vet_khac=A.vet_khac(tt)), "Trứng. Có thể lẫn vết: Sữa, Hạt thông")
+	p = A.chu_in_tu(tt, {"co": [], "chua_gan": []})
+	dung("bản in: cách đựng Khác", "Khay inox" in p["bao_quan"] and "Tủ mát 10 - 12°C" in p["bao_quan"])
+	dung("bản in: ăn kiêng Khác", "Có cà phê" in p["di_ung"])
+	dung("bản in: mốc Khác", "từ lúc phết kem xong" in p["han"])
+	t2 = A.chuan_hoa(dict(DU, moc="khac", bao_quan="khac"))
+	t2["chang"]["chinh"] = 24
+	nhac = " ".join(A.thieu(t2, [], []))
+	dung("chọn Khác mà chưa gõ thì nhắc (mốc)", "gõ mốc" in nhac)
+	dung("chọn Khác mà chưa gõ thì nhắc (bảo quản)", "gõ điều kiện" in nhac)
+	d = A.chuan_tieu_chi({"tieu_chi": "Độ dẻo của vỏ", "xu_ly_chon": ["Làm lại"], "xu_ly_khac": "Đưa ra bán giảm giá"})
+	la("tiêu chí QC: xử lý Khác ghép sau chip", d["xu_ly"], "Làm lại, Đưa ra bán giảm giá")
+	dung("tiêu chí QC: không giữ ô phụ", "xu_ly_khac" not in d and "xu_ly_chon" not in d)
+	la("tiêu chí QC: tiêu chí Khác giữ chữ", d["tieu_chi"], "Độ dẻo của vỏ")
+	js = _doc("public", "js", "bep", "32-huong-dan.js")
+	dung("màn gộp nhóm một dòng, bấm mới xổ", "data-hdmo" in js and "function hdGon" in js)
 
 
 @ca("v928: trang bánh web lấy chữ của Bếp khi có, chưa có thì chữ Marketing")

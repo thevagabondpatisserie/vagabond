@@ -349,15 +349,9 @@ def luu_nhan_nl(ma_mon=None, nhan=None):
 		frappe.throw("Không thấy món đang soạn.")
 	if not at._co_o(at.O_NL):
 		frappe.throw("Hệ thống chưa dựng ô nhãn dị ứng. Báo quản trị hệ thống chạy cập nhật.")
-	ct = at.doc_cong_thuc(ma_mon)
-	trong = {ma_mon} if not ct.get(ma_mon) else set()
-	for con in ct.values():
-		trong.update(c for c in con if c not in ct)
-	from vagabond import de_xuat_cong_thuc as dx
-
-	duoc = {x["ma"] for x in dx.ma_trong_nhom(sorted(trong - {ma_mon}))} if trong - {ma_mon} else set()
-	if not ct.get(ma_mon):
-		duoc.add(ma_mon)
+	# Một nguồn với màn đọc dị ứng: cùng tập lá (gồm mã đã ngưng dùng mà công
+	# thức vẫn trỏ tới), nên nhãn nào màn hiện thì cửa ghi nhận đúng nhãn đó.
+	duoc = set(at.la_cua_mon(ma_mon)[1])
 	ghi = {}
 	for ma, ds in nhan.items():
 		if ma not in duoc:

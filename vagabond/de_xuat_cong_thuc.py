@@ -1065,9 +1065,10 @@ _DK_NHOM = """exists (select 1 from `tabItem Group` r
 			where r.name in %(goc)s and g.lft >= r.lft and g.rgt <= r.rgt)"""
 
 
-def ma_trong_nhom(cac_ma, bao_bi=False):
+def ma_trong_nhom(cac_ma, bao_bi=False, ca_ngung=False):
 	"""Các mã (trong cac_ma) còn dùng và thuộc nhóm được vào công thức, kèm tên, đơn vị.
-	Mã Bếp từng chọn mà nay ngoài nhóm (vd công cụ chọn nhầm trước 19/12) bị bỏ."""
+	Mã Bếp từng chọn mà nay ngoài nhóm (vd công cụ chọn nhầm trước 19/12) bị bỏ.
+	ca_ngung: lấy cả mã đã ngưng dùng (công thức đang chạy vẫn trỏ tới, v928 suy dị ứng)."""
 	cac_ma = [m for m in cac_ma or () if m]
 	if not cac_ma:
 		return []
@@ -1075,8 +1076,8 @@ def ma_trong_nhom(cac_ma, bao_bi=False):
 	rows = frappe.db.sql(
 		"""select i.name, i.item_name, i.stock_uom from `tabItem` i
 		join `tabItem Group` g on g.name = i.item_group
-		where i.disabled=0 and i.name in %%(ma)s and %s""" % _DK_NHOM,
-		{"goc": tuple(goc), "ma": tuple(cac_ma)}, as_dict=True)
+		where (i.disabled=0 or %%(ca_ngung)s=1) and i.name in %%(ma)s and %s""" % _DK_NHOM,
+		{"goc": tuple(goc), "ma": tuple(cac_ma), "ca_ngung": 1 if ca_ngung else 0}, as_dict=True)
 	return [{"ma": r.name, "ten": r.item_name, "dvt": r.stock_uom} for r in rows]
 
 
