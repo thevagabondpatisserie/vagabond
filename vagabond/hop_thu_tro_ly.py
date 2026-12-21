@@ -309,7 +309,8 @@ def cach_goi(xung):
 	"""Câu dặn trợ lý cách gọi khách (v757, anh Việt 09/12: xưng anh/chị, không gọi "mình")."""
 	if xung in ("anh", "chị"):
 		return 'gọi khách là "%s".' % xung
-	return 'gọi khách theo cách khách tự xưng (anh hoặc chị); không rõ thì gọi "anh/chị".'
+	# v930 (anh Việt 21/12/2026): không bao giờ gọi khách là "anh/chị".
+	return 'gọi khách theo cách khách tự xưng (anh hoặc chị); không rõ thì gọi "quý khách", không bao giờ viết "anh/chị".'
 
 
 def _gui_cau_hen(ht, c, bay_gio):

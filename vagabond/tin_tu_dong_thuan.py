@@ -23,6 +23,8 @@ from vagabond import hop_thu_thuan as t
 TRAN_CHU = 1000
 
 O_XUNG = "[anh/chị]"
+# v930: cách gọi khi chưa rõ khách là anh hay chị.
+GOI_KHI_CHUA_RO = "quý khách"
 
 # Mã tin, tên, khi nào gửi, kiểu ("tu_dong": máy gửi theo sự kiện, có công tắc;
 # "sales": gửi khi Sales bấm nút, chỉ sửa chữ), bật mặc định, ô bắt buộc, ô dùng được, chữ mặc định.
@@ -68,11 +70,25 @@ MAU = (
 		"tu_dong", 0, (), ("[Mã đơn]", "[Hãng xe]"),
 		"Dạ tài xế vừa huỷ chuyến giao đơn [Mã đơn], tiệm đang gọi xe mới cho [anh/chị] ngay ạ. "
 		"Có tài xế mới tiệm gửi link theo dõi liền nha."),
+	# v930 (anh Việt 21/12/2026): link theo dõi giao hàng của tiệm
+	# delivery.thevagabondpatisserie.com/<mã> gửi khách khi bánh rời tiệm.
+	("dang_giao", "Bánh đã rời tiệm, kèm link theo dõi",
+		"Tự gửi khi nhân viên giao hàng của tiệm bấm Bắt đầu giao (đã lấy bánh) cho đơn lên từ chat. "
+		"Đơn gọi Ahamove, GreenSM dùng tin Đã gọi xe.",
+		"tu_dong", 1, ("[Link theo dõi]",), ("[Mã đơn]", "[Link theo dõi]"),
+		"Dạ bánh đơn [Mã đơn] đã rời tiệm, nhân viên giao hàng đang mang tới [anh/chị] ạ. "
+		"[anh/chị] theo dõi đơn tại đây: [Link theo dõi]"),
+	("sap_toi", "Bánh sắp tới",
+		"Tự gửi khi nhân viên giao hàng giao xong điểm trước và đơn này là điểm kế tiếp.",
+		"tu_dong", 1, (), ("[Mã đơn]", "[Link theo dõi]"),
+		"Dạ bánh đơn [Mã đơn] sắp tới rồi ạ, nhân viên giao hàng đang trên đường tới chỗ [anh/chị]. "
+		"[anh/chị] để ý điện thoại giúp tiệm nha: [Link theo dõi]"),
 	("giao_xong", "Đã giao xong",
 		"Tự gửi khi tài xế hoặc quầy bấm Giao xong trên Vận đơn của đơn lên từ chat.",
-		"tu_dong", 0, (), ("[Mã đơn]",),
-		"Dạ bánh đơn [Mã đơn] đã giao tới [anh/chị] rồi ạ. Chúc [anh/chị] ngon miệng, có góp ý gì cứ nhắn tiệm nha. "
-		"Cảm ơn [anh/chị] đã chọn The Vagabond ❤️"),
+		"tu_dong", 0, (), ("[Mã đơn]", "[Link theo dõi]"),
+		"Dạ bánh đơn [Mã đơn] đã giao tới [anh/chị] rồi ạ. "
+		"Chúc [anh/chị] ngon miệng, có góp ý gì cứ nhắn tiệm nha. Cảm ơn [anh/chị] đã chọn The Vagabond ❤️\n"
+		"Ảnh giao hàng thành công: [Link theo dõi]"),
 	("san_sang", "Bánh sẵn sàng tại cửa hàng",
 		"Tự gửi khi đơn khách tự lấy đã tới quầy (Vận đơn chuyển sang Chờ khách lấy).",
 		"tu_dong", 0, (), ("[Mã đơn]", "[Cửa hàng]", "[Giờ nhận]"),
@@ -93,7 +109,7 @@ MAU_THU = {
 	"[Link QR]": "https://order.thevagabondpatisserie.com/tt?m=thu", "[Link thẻ]": "https://order.thevagabondpatisserie.com/tt?m=thu",
 	"[Danh sách món]": "- 2 x Panettone Classic\n- 1 x Bûche Noël", "[Cách nhận]": "Giao tận nơi", "[Giờ nhận]": "14:00-16:00",
 	"[Ngày nhận]": "24/12", "[Địa chỉ]": "12 đường Số 3, phường Bến Thành", "[Thanh toán]": "Chuyển khoản QR",
-	"[Cửa hàng]": "The Vagabond Quận 1", "[Hãng xe]": "Ahamove", "[Link theo dõi]": "https://ahamove.com/s/thu",
+	"[Cửa hàng]": "The Vagabond Quận 1", "[Hãng xe]": "Ahamove", "[Link theo dõi]": "https://delivery.thevagabondpatisserie.com/thu2k7m9pq",
 	"[Link đánh giá]": "https://g.page/r/thu/review",
 	"[Link form]": "https://order.thevagabondpatisserie.com/banh?f=thu", "[Hạn link]": "24 giờ",
 }
@@ -247,13 +263,16 @@ def _hoa_dau(s):
 def dien(chu, gia_tri, xung="anh/chị"):
 	"""Điền ô vào chữ mẫu. THUẦN.
 
-	- [anh/chị] thành cách gọi khách; đầu câu (đầu tin, sau dấu chấm, chấm than, hỏi,
+	- [anh/chị] thành cách gọi khách ("quý khách" khi chưa rõ); đầu câu (đầu tin, sau dấu chấm, chấm than, hỏi,
 	  hai chấm hay xuống dòng) thì viết hoa.
 	- Ô khác lấy trong `gia_tri` ({"[Mã đơn]": "..."}); ô trống thì bỏ ô; dòng chỉ còn
 	  nhãn (kết thúc bằng dấu hai chấm) hoặc trống sau khi bỏ ô thì bỏ cả dòng.
 	- Ô lạ (không có trong gia_tri) cũng bỏ: chữ trong ngoặc vuông không lọt tới khách."""
 	gt = dict((str(k).lower(), "" if v is None else str(v)) for k, v in (gia_tri or {}).items())
-	x = xung if xung in ("anh", "chị", "anh/chị") else "anh/chị"
+	# v930 (anh Việt 21/12/2026): chưa rõ anh hay chị thì gọi "quý khách", không bao
+	# giờ ghi "anh/chị" tới khách (thiếu tôn trọng). "anh/chị" chỉ còn là dấu "chưa rõ"
+	# bên trong máy (xung_ho trả về, trợ lý dùng để hỏi khách).
+	x = xung if xung in ("anh", "chị") else GOI_KHI_CHUA_RO
 	ra = []
 	for dong in str(chu or "").replace("\r\n", "\n").split("\n"):
 		co_trong = [False]
