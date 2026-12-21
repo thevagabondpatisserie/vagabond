@@ -853,7 +853,7 @@ async function scrSaoKeCho() {
 
 /* THUẦN: nhãn gọn của nhóm việc cho chip (tối đa khoảng 16 ký tự); tên đầy đủ ở title và màn chi tiết. */
 function skcNhanNhom(ma, ten) {
-  return { noi_bo: 'Chuyển nội bộ', doi_tac: 'Đối tác', pancake: 'Đơn Pancake', meta_the: 'Meta thẻ Visa', the: 'Thẻ Visa', thue: 'Thuế, phí', ncc: 'Nhà cung cấp', khac: 'Chưa rõ' }[ma] || String(ten || '').slice(0, 16);
+  return { noi_bo: 'Chuyển nội bộ', doi_tac: 'Đối tác', pancake: 'Đơn Pancake', meta_the: 'Meta thẻ Visa', the: 'Thẻ Visa', tra_no_the: 'Trả nợ thẻ', thue: 'Thuế, phí', ncc: 'Nhà cung cấp', khac: 'Chưa rõ' }[ma] || String(ten || '').slice(0, 16);
 }
 
 function scrSaoKeChoXem(r) {
@@ -890,7 +890,9 @@ function scrSaoKeChoXem(r) {
         '<span class="vxtag ' + (+x.no ? 'd">Nợ' : 'c2">Có') + '</span>' +
         '<div style="flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere">' + h(x.nhan || x.tk) + '<div style="font-size:13px;color:#475467">' + h(x.tk) + '</div></div>' +
         '<b style="white-space:nowrap">' + money(+x.no || +x.co) + ' đ</b></div>';
-    }).join('') + '<div style="font-size:13px;color:#475467;padding:10px 0">Phí đối tác giữ lại (nếu có) cấn sau ở Công nợ phải trả, Phí đối tác đã giữ lại.</div></div>';
+    }).join('') + (r.nhom === 'tra_no_the'
+      ? '<div style="font-size:13px;color:#475467;padding:10px 0">Ngân hàng tự trừ đúng số Đến hạn thanh toán của ' + h(r.nhan_ky_the || 'kỳ sao kê thẻ') + '. Không lập hồ sơ thanh toán cho khoản này.</div></div>'
+      : '<div style="font-size:13px;color:#475467;padding:10px 0">Phí đối tác giữ lại (nếu có) cấn sau ở Công nợ phải trả, Phí đối tác đã giữ lại.</div></div>');
   } else if (r.doi_tac) {
     html += '<div class="card" style="padding:12px 14px;font-size:13px;color:#b54708">Hình thức thanh toán của đối tác này chưa khai tài khoản chờ tiền về nên máy chưa soạn bút toán. Quản trị hệ thống khai ở Desk, Mode of Payment, bảng Accounts.</div>';
   }
@@ -924,14 +926,14 @@ function scrSaoKeChoXem(r) {
    trong điểm lưu riêng, khoản lỗi giữ nguyên và báo lý do. Mỗi lượt gửi tối đa 50 khoản. */
 async function scrSaoKeChoLoat(ds, tongSo) {
   var td = 'Duyệt khoản máy soạn sẵn', tien = ds.reduce(function (a, r) { return a + (+r.tien || 0); }, 0);
-  var html = '<div class="card" style="padding:12px 14px"><div style="font-size:13px;color:#475467">Máy soạn sẵn bút toán Nợ tài khoản ngân hàng, Có tài khoản chờ tiền về của đối tác, đúng số tiền sao kê.</div>' +
+  var html = '<div class="card" style="padding:12px 14px"><div style="font-size:13px;color:#475467">Máy soạn sẵn bút toán đúng số tiền sao kê: tiền đối tác về ghi Nợ ngân hàng, Có chờ tiền về; ngân hàng tự trừ nợ thẻ ghi Nợ phải trả thẻ, Có ngân hàng.</div>' +
     '<div style="font-size:17px;font-weight:700;margin-top:6px">' + ds.length + ' khoản · ' + money(tien) + ' đ</div>' +
     (tongSo > ds.length ? '<div style="font-size:13px;color:#b54708;margin-top:4px">Màn đang bày ' + ds.length + ' trên ' + tongSo + ' khoản. Duyệt xong, quay lại để duyệt tiếp.</div>' : '') + '</div><div class="card">';
   ds.forEach(function (r) {
-    html += '<div class="hub" style="align-items:flex-start;min-height:44px"><div class="hub-i" aria-hidden="true" style="background:#f5f7fa">⬇️</div>' +
+    html += '<div class="hub" style="align-items:flex-start;min-height:44px"><div class="hub-i" aria-hidden="true" style="background:#f5f7fa">' + (r.chieu === 'ra' ? '⬆️' : '⬇️') + '</div>' +
       '<div class="hub-t" style="flex:1;min-width:0"><div class="t1" style="white-space:normal;overflow-wrap:anywhere">' + h(r.mo_ta || '') + '</div>' +
       '<div class="t2">' + h(hsNgayVn(r.ngay)) + ' · ' + h(r.nhan_ngan_hang) + '</div>' +
-      '<div class="t2" style="overflow-wrap:anywhere">Có ' + h(((r.soan || [])[1] || {}).nhan || '') + '</div>' +
+      '<div class="t2" style="overflow-wrap:anywhere">' + (r.chieu === 'ra' ? 'Nợ ' + h(((r.soan || [])[0] || {}).nhan || '') : 'Có ' + h(((r.soan || [])[1] || {}).nhan || '')) + '</div>' +
       '<div class="t2" data-skcl="1" id="skcL_' + h(r.name) + '"><span class="vxtag c">Chờ duyệt</span></div></div>' +
       '<b style="white-space:nowrap;margin-left:auto;padding-left:10px">' + money(r.tien) + ' đ</b></div>';
   });

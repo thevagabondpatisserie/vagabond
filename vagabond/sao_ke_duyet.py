@@ -84,7 +84,9 @@ def _khoa_dong(giao_dich):
 
 
 def _con_lai(g):
-	return flt(g.unallocated_amount) if g.unallocated_amount is not None else flt(g.deposit)
+	if g.unallocated_amount is not None:
+		return flt(g.unallocated_amount)
+	return flt(g.withdrawal) if flt(g.withdrawal) > 0 else flt(g.deposit)
 
 
 def _gan_cua(g, doctype):
@@ -147,7 +149,71 @@ def _dong_man(g):
 	from vagabond import sao_ke_cho as skc
 
 	return skc.dong_cua({"ten": g.name, "tk": g.bank_account, "mo_ta": g.description or "", "ngay": str(g.date),
-		"con": _con_lai(g), "tham_chieu": (g.reference_number or "").strip()}, skc.VAO)
+		"con": _con_lai(g), "tham_chieu": (g.reference_number or "").strip()}, skc.RA if flt(g.withdrawal) > 0 else skc.VAO)
+
+
+def _kiem_dong_ra(g):
+	"""Dòng tiền ra khỏi tài khoản chính công ty, đã xác nhận, VND, còn tiền, chưa thuộc chứng từ nào (v925)."""
+	from vagabond import but_toan_sao_ke as bsk
+	from vagabond import sao_ke_cho as skc
+
+	if g.docstatus != 1:
+		frappe.throw("Dòng sao kê %s chưa xác nhận nên chưa ghi sổ được." % g.name)
+	if flt(g.withdrawal) <= 0 or flt(g.deposit) > 0:
+		frappe.throw("Dòng sao kê %s không phải khoản tiền ra." % g.name)
+	if (g.currency or "VND") != "VND":
+		frappe.throw("Dòng sao kê %s không phải tiền đồng, lập bút toán tay ở màn Bút toán." % g.name)
+	if g.bank_account not in (skc.tk_cong_ty() or ()):
+		frappe.throw("Dòng sao kê %s không thuộc tài khoản chính của công ty." % g.name)
+	if _con_lai(g) <= 0.5:
+		frappe.throw("Dòng sao kê %s đã có chứng từ. Tải lại màn." % g.name)
+	chu = bsk._chu_toan_he([{"name": g.name, "description": g.description, "reference_number": g.reference_number}]).get(g.name)
+	if chu:
+		frappe.throw("Khoản này đã thuộc về %s. Một khoản tiền chỉ thuộc về một chứng từ." % chu)
+
+
+def _duyet_tra_no_the(g):
+	"""v925: ngân hàng tự trừ nợ thẻ tín dụng. Bút toán Nợ phải trả thẻ / Có tài khoản ngân hàng,
+	đúng số dòng sao kê, chỉ khi dòng khớp đúng một kỳ sao kê thẻ (sao_ke_cho.dong_cua, cùng hàm với màn).
+	Gọi sau khoá dòng."""
+	from vagabond import but_toan_sao_ke as bsk
+
+	_kiem_dong_ra(g)
+	r = _dong_man(g)
+	if r.get("ky_the"):
+		# Hai dòng sao kê cùng số của cùng một kỳ duyệt cùng lúc: khoá kỳ sao kê thẻ rồi đọc lại, người
+		# sau thấy bút toán người trước vừa ghi (but_toan_co_san) và dừng, không trả nợ một kỳ hai lần.
+		frappe.db.sql("select name from `tabVagabond Doi Soat Nguon` where name = %s for update", (r["ky_the"],))
+		r = _dong_man(g)
+	if r.get("nhom") != "tra_no_the":
+		frappe.throw("Khoản tiền ra này không khớp số Đến hạn thanh toán của kỳ sao kê thẻ nào nên máy không soạn bút toán. "
+			"Lập bút toán tay ở màn Bút toán.")
+	if r.get("but_toan_co_san"):
+		frappe.throw("Đã có bút toán %s trả nợ thẻ cùng số tiền. Mở bút toán đó, bấm Gắn sao kê; không lập thêm để khỏi ghi sổ hai lần."
+			% r["but_toan_co_san"])
+	if not r.get("may_soan"):
+		if not r.get("tk"):
+			frappe.throw("Tài khoản ngân hàng của khoản này chưa nối tài khoản kế toán. Báo quản trị hệ thống.")
+		frappe.throw("Công ty chưa có tài khoản phải trả thẻ tín dụng 3411 dùng được nên máy chưa soạn bút toán. Kế toán kiểm bảng tài khoản.")
+	tien = flt(r["soan"][0]["no"])
+	cty = frappe.db.get_value("Account", r["tk"], "company")
+	je = frappe.get_doc({
+		"doctype": JE, "voucher_type": "Journal Entry", "company": cty, "posting_date": g.date,
+		"cheque_no": g.name, "cheque_date": g.date,
+		"user_remark": ("Ngân hàng tự trừ nợ thẻ tín dụng theo %s (%s), sao kê ngân hàng %s ngày %s. %s" % (
+			r.get("nhan_ky_the") or "sao kê thẻ", r.get("ky_the") or "", (g.reference_number or g.name), str(g.date),
+			(g.description or "").strip()))[:500],
+		"accounts": [{"account": x["tk"], "debit_in_account_currency": flt(x["no"]),
+			"credit_in_account_currency": flt(x["co"])} for x in r["soan"]],
+	})
+	je.flags.ignore_permissions = True
+	je.insert(ignore_permissions=True)
+	je.submit()
+	bsk.gan(je.name, r["tk"], json.dumps([{"name": g.name, "phan_bo": tien}]))
+	je.add_comment("Comment", "Máy soạn từ dòng sao kê %s (ngân hàng tự trừ nợ thẻ, %s), kế toán duyệt và ghi sổ, gắn sao kê %s đ." % (
+		g.name, r.get("ky_the") or "", _tien_vn(tien)))
+	return {"ok": 1, "ma": je.name,
+		"loi_nhan": "Đã ghi sổ bút toán trả nợ thẻ %s và gắn dòng sao kê, %s đ." % (je.name, _tien_vn(tien))}
 
 
 # ------------------------------------------------------------ tiền đối tác về
@@ -170,6 +236,8 @@ def _duyet_doi_tac(giao_dich):
 			"loi_nhan": "Khoản này đã ghi sổ ở bút toán %s rồi, không lập thêm." % cu}
 	if cu:
 		_bao_da_co(g, cu, "bút toán")
+	if flt(g.withdrawal) > 0:
+		return _duyet_tra_no_the(g)
 	_kiem_dong_vao(g)
 	r = _dong_man(g)
 	if not r.get("doi_tac"):

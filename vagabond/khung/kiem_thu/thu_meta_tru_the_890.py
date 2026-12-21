@@ -115,7 +115,10 @@ def _chuyen():
 	la("lập lại sau trả", M.chuyen(M.TT_TRA, "lap"), M.TT_CHO)
 	la("duyệt", M.chuyen(M.TT_CHO, "duyet"), M.TT_DUYET)
 	la("trả", M.chuyen(M.TT_CHO, "tra"), M.TT_TRA)
-	for tt, hd_ in ((M.TT_CHUA, "duyet"), (M.TT_DUYET, "lap"), (M.TT_DUYET, "tra"), (M.TT_CHO, "lap"), (M.TT_TRA, "duyet"), (M.TT_CHUA, "x")):
+	# v925: kế toán duyệt, trả lại thẳng từ Chưa lập (Marketing không bắt buộc bấm Lập hồ sơ).
+	la("duyệt từ Chưa lập", M.chuyen(M.TT_CHUA, "duyet"), M.TT_DUYET)
+	la("trả từ Chưa lập", M.chuyen(M.TT_CHUA, "tra"), M.TT_TRA)
+	for tt, hd_ in ((M.TT_DUYET, "lap"), (M.TT_DUYET, "tra"), (M.TT_CHO, "lap"), (M.TT_TRA, "duyet"), (M.TT_CHUA, "x")):
 		la("chặn %s %s" % (tt, hd_), M.chuyen(tt, hd_), None)
 	la("đếm", M.dem_trang_thai([{"trang_thai": M.TT_CHUA}, {"trang_thai": M.TT_CHUA}, {"trang_thai": M.TT_CHO}])[M.TT_CHUA], 2)
 	la("kế toán duyệt, không giám đốc", "Giám đốc" in M.VAI_DUYET or "AP Giám đốc" in M.VAI_DUYET, False)
@@ -306,3 +309,41 @@ def _man_xem_pdf():
 	c = _kq()["pdf_chan"]
 	dung("không lỗi: %s" % c.get("loi"), "loi" not in c)
 	la("bị chặn cửa sổ thì có nút Mở PDF", c["nut_mo"], "blob:gia-1")
+
+
+@ca("v925 máy soát hồ sơ Meta: đủ khi có biên lai, khớp sao kê thẻ, không lệch tiền; còn thiếu thì nói từng điều")
+def _soat():
+	du = {"co_bien_lai": 1, "the_khop": "Khớp sao kê thẻ 20/12", "canh_bao": ""}
+	la("đủ", M.soat(du), [])
+	la("thiếu biên lai", M.soat(dict(du, co_bien_lai=0)), ["Chưa có biên lai"])
+	la("chưa khớp thẻ", M.soat(dict(du, the_khop="Chưa thấy trên sao kê thẻ")), ["Chưa thấy trên sao kê thẻ"])
+	la("lệch tiền", M.soat(dict(du, canh_bao="Số tiền ở nhật ký Meta và thư biên lai khác nhau")), ["Số tiền cần kế toán xem"])
+	la("thiếu cả ba", len(M.soat({"canh_bao": "x"})), 3)
+
+
+@ca("v925 Việc cần làm theo máy soát: kế toán duyệt hồ sơ đủ, xem hồ sơ lệch; Marketing chỉ đính biên lai thiếu, sửa hồ sơ trả lại; chờ sao kê thẻ thì không ai phải làm")
+def _nhom_viec():
+	du, thieu_bl, cho_the, lech = [], ["Chưa có biên lai"], ["Chưa thấy trên sao kê thẻ"], ["Số tiền cần kế toán xem"]
+	def nv(tt, soat, lap, duyet):
+		return M.nhom_viec({"trang_thai": tt, "soat": soat}, lap, duyet)
+	la("kế toán: Chưa lập đủ", nv(M.TT_CHUA, du, False, True), [M.NV_DUYET])
+	la("kế toán: Chờ duyệt đủ", nv(M.TT_CHO, du, False, True), [M.NV_DUYET])
+	la("kế toán: lệch tiền", nv(M.TT_CHUA, lech, False, True), [M.NV_XEM])
+	la("kế toán: Chưa lập chờ sao kê thẻ", nv(M.TT_CHUA, cho_the, False, True), [])
+	la("kế toán: Marketing đã gửi mà chưa đủ", nv(M.TT_CHO, cho_the, False, True), [M.NV_XEM])
+	la("kế toán: đã duyệt, trả lại", (nv(M.TT_DUYET, du, False, True), nv(M.TT_TRA, du, False, True)), ([], []))
+	la("Marketing: thiếu biên lai", nv(M.TT_CHUA, thieu_bl + cho_the, True, False), [M.NV_BIEN_LAI])
+	la("Marketing: đủ thì không việc", nv(M.TT_CHUA, du, True, False), [])
+	la("Marketing: bị trả lại", nv(M.TT_TRA, du, True, False), [M.NV_TRA])
+	la("Marketing: chờ sao kê thẻ không việc", nv(M.TT_CHUA, cho_the, True, False), [])
+
+
+@ca("v925 màn thật: kế toán thấy nút Duyệt N hồ sơ máy soát đủ, bấm hỏi lại rồi gửi đúng các hồ sơ đủ; Marketing không thấy nút đó")
+def _man_duyet_ca():
+	k = _kq()["duyet_ca"]
+	dung("không lỗi: %s" % k.get("loi"), "loi" not in k)
+	la("chữ nút", k["chu"], "Duyệt 1 hồ sơ máy soát đủ")
+	la("gửi đúng hồ sơ đủ", k["gui"], [["HS-META-GIA-1"]])
+	dung("hỏi lại trước khi duyệt", "máy đã soát đủ" in k["hoi"])
+	dung("dòng thiếu nói lý do", "Máy soát: Chưa có biên lai" in k["chu_man"])
+	la("Marketing không có nút duyệt cả loạt", k["mkt_co_nut"], False)

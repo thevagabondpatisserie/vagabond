@@ -13,7 +13,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 
 ## v925
-- Không đổi thao tác: nút Xem biên lai ở Hồ sơ trừ tiền Meta mở được biên lai (hết trang Forbidden), thư biên lai đọc đúng tổng đã trả gồm thuế.
+- Duyệt hồ sơ trừ tiền Meta
+- Hồ sơ từng lần Meta trừ tiền thẻ (thẻ Trừ thẻ)
+- Sao kê chưa có chứng từ: ngân hàng tự trừ nợ thẻ tín dụng
 
 ## v922
 - Mời nhân viên và tài khoản Phòng Nhân sự

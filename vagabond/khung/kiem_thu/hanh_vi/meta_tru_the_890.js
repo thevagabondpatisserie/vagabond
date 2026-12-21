@@ -264,6 +264,30 @@ async function caXemBl() {
   return { co_nut: htmlMan.indexOf('qmtXemBl') >= 0, link_tho: conLinkTho, goi: l.map(x => x.a.ten),
     co_khung: !!kh, sandbox: kh ? kh.getAttribute('sandbox') : null, srcdoc: kh ? String(kh.srcdoc || '') : '', script_chay: a.g.__chay || 0 };
 }
+/* v925: kế toán duyệt một lần các hồ sơ máy soát đủ; hồ sơ thiếu thì không gửi. */
+async function caDuyetCa() {
+  const rows = [Object.assign(r(1, 'Chưa lập', 1), { soat: [] }), Object.assign(r(2, 'Chưa lập', 0), { soat: ['Chưa có biên lai'] }),
+    Object.assign(r(3, 'Đã duyệt', 1), { soat: [] })];
+  const ds = Object.assign({}, DS, { duoc_lap: 0, duoc_duyet: 1, rows: rows });
+  const s = { goi: [] };
+  s.goiHam = function (m, a) {
+    s.goi.push({ m: m, a: JSON.parse(JSON.stringify(a || {})) });
+    if (m === 'vagabond.meta_tru_the.danh_sach') return Promise.resolve(ds);
+    if (m === 'vagabond.meta_tru_the.duyet_may_soat_du') return Promise.resolve({ so: 1, bo: 0 });
+    return Promise.resolve({});
+  };
+  s.lan = m => s.goi.filter(x => x.m === m);
+  const a = appMoi(s);
+  await a.mo('QCM.tab = "the"; scrQcMeta()');
+  const nut = a.tim('#qmtDuyetCa');
+  const chu = nut ? String(nut.innerHTML) : '';
+  const chuMan = a.tl.body.innerHTML;
+  await a.bam('#qmtDuyetCa');
+  const s2 = mayChu(hs('Chưa lập', 1, 0, true)), a2 = appMoi(s2);
+  await a2.mo('QCM.tab = "the"; scrQcMeta()');
+  return { chu: chu, chu_man: chuMan, gui: s.lan('vagabond.meta_tru_the.duyet_may_soat_du').map(x => JSON.parse(x.a.ten_ds)),
+    hoi: (a.g.__hoi[0] || {}).t || '', mkt_co_nut: !!a2.tim('#qmtDuyetCa') };
+}
 /* Codex #888: biên lai PDF phải giữ cửa sổ NGAY lúc bấm (trước khi máy chủ trả), tải xong
    mới gán địa chỉ; trình duyệt chặn cửa sổ thì hiện nút Mở PDF. */
 async function caXemPdf(choMo) {
@@ -287,7 +311,7 @@ async function caXemPdf(choMo) {
 }
 (async () => {
   const kq = {};
-  for (const [ten, f] of [['ca_loat', caCaLoat], ['huy_ca_loat', caHuyCaLoat], ['gui', caGui], ['ke_toan', caKeToan], ['giu_ghi_chu', caGiuGhiChu], ['nhap', caNhap], ['doi_the', caDoiThe], ['roi_sau_bam', caRoiSauBam], ['dinh_roi_man', caDinhRoiMan], ['xem_bl', caXemBl], ['pdf_mo', () => caXemPdf(true)], ['pdf_chan', () => caXemPdf(false)]]) {
+  for (const [ten, f] of [['ca_loat', caCaLoat], ['huy_ca_loat', caHuyCaLoat], ['gui', caGui], ['ke_toan', caKeToan], ['giu_ghi_chu', caGiuGhiChu], ['nhap', caNhap], ['doi_the', caDoiThe], ['roi_sau_bam', caRoiSauBam], ['dinh_roi_man', caDinhRoiMan], ['xem_bl', caXemBl], ['pdf_mo', () => caXemPdf(true)], ['pdf_chan', () => caXemPdf(false)], ['duyet_ca', caDuyetCa]]) {
     try { kq[ten] = await f(); } catch (e) { kq[ten] = { loi: String(e && e.stack || e) }; }
   }
   process.stdout.write(JSON.stringify(kq));
