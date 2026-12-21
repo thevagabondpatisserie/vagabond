@@ -22,7 +22,7 @@
 | Đề xuất món mới, đề xuất công thức chờ tạo mã | Kế toán | Màn chung | Không mở đúng phiếu |
 | Giá hợp đồng sỉ dưới sàn chờ duyệt | Kế toán | Không có link | Không biết bấm vào đâu |
 | Kiểm quỹ lệch quá 2 triệu, tệp đối soát tải tay, lô chi | Giám đốc | Màn chung hoặc không | GĐ duyệt xong kế toán không được báo lại |
-| Dự chi đợt 10, 20 đã soạn | Nhóm Kho (lệch bộ phận) | Màn chung | Bước kế toán soát, GĐ duyệt đợt không có tin |
+| Dự chi đợt 10, 20 đã soạn | Thu mua (mã `tm_du_chi`; chủ đề ghi `kho` chỉ ảnh hưởng nhóm cũ lọc theo chủ đề) | Màn chung | Bước kế toán soát, GĐ duyệt đợt không có tin |
 | Tiền vào, ra chưa gắn chứng từ, nộp NH chưa khớp, đối soát (gộp 09:00) | Kế toán | Màn chung | Mỗi dòng không bấm được vào đúng giao dịch |
 | Cảnh báo hoá đơn (kẹt ghi sổ, HĐĐT sót, giữ ngày cũ, trùng) | Kế toán | Có tin không link, tin trùng mở Doanh số | Không mở đúng danh sách đơn cần xử |
 | Khách trả OnePay, quầy cà thẻ cho phiếu đòi nợ | Kế toán | Không có link | Trả dư cần hoàn mà không có nút |
@@ -49,7 +49,7 @@ Link: `https://app.thevagabondpatisserie.com/<màn>?mo=<mã hồ sơ>`. Mở ra 
 | A2 | Hồ sơ chờ giám đốc duyệt | Kế toán bấm Xác nhận hợp lệ | Giám đốc | Đúng hồ sơ | Duyệt, Từ chối |
 | A3 | Giám đốc đã duyệt, chờ chuyển tiền | GĐ bấm Duyệt | Kế toán đã kiểm hồ sơ | Đúng hồ sơ | Thêm vào lô chi, Đính uỷ nhiệm chi |
 | A4 | Hồ sơ bị trả lại hoặc từ chối | Kế toán hoặc GĐ bấm | Người lập (Thu mua) | Đúng hồ sơ, lý do ở đầu | Sửa và gửi lại |
-| A5 | Đã chuyển tiền, khớp sao kê | Máy khớp SePay | Người lập (Thu mua) | Đúng hồ sơ | Gửi thư báo nhà cung cấp |
+| A5 | Đã chuyển tiền, khớp sao kê | Máy khớp SePay | Người lập (Thu mua) | Đúng hồ sơ | Bản tin khi máy đã tự gửi thư báo nhà cung cấp; Việc cần làm kèm nút Gửi lại thư CHỈ khi thư chưa gửi hoặc gửi lỗi (`_tu_gui_thu_bao`) |
 | A6 | Hồ sơ chờ quá hạn | Chờ kế toán hoặc GĐ quá 1 ngày, hoặc tới ngày đợt chi 10, 20 mà chưa duyệt | Bậc nhắc như mục 2 | Danh sách đúng các hồ sơ đó | Duyệt từng dòng |
 
 Phiếu chi APP đi đường Desk dùng chung A2 tới A5, đổi link sang app.
@@ -61,7 +61,8 @@ Phiếu chi APP đi đường Desk dùng chung A2 tới A5, đổi link sang app
 | B1 | Đề nghị chi chờ bạn duyệt | Phiếu sang bước duyệt kế tiếp | Đúng người duyệt bước đó (quản lý, kế toán, GĐ) | Đúng phiếu | Duyệt, Trả lại |
 | B2 | Đề nghị chi bị trả lại | Người duyệt bấm Trả lại | Người lập | Đúng phiếu, lý do ở đầu | Sửa và gửi lại |
 | B3 | Đề nghị chi đã chi | Khớp sao kê | Người lập (thay vì kế toán) | Đúng phiếu | Không cần nút |
-| B4 | Yêu cầu hoàn tiền khách chờ chi | Sales gửi, hoặc quầy từ chối đơn web đã trả, hoặc hoàn cọc | Người giữ mảng Tiền | Đúng yêu cầu | Đính uỷ nhiệm chi, Xác nhận đã hoàn |
+| B4 | Yêu cầu hoàn tiền khách chờ chi (tiền tiệm chi) | Sales gửi, quầy từ chối đơn web đã trả, hoặc hoàn cọc mà cọc nằm ở tài khoản công ty | Người giữ mảng Tiền | Đúng yêu cầu | Đính uỷ nhiệm chi, Xác nhận đã hoàn |
+| B4b | Hoàn cọc từ tài khoản cá nhân giám đốc đã chuyển, chờ ghi sổ | Giám đốc bấm Đã chuyển trả (D4) | Người giữ mảng Tiền | Đúng phiếu hoàn cọc | Ghi sổ (máy tự ghi được thì chỉ là bản tin, như `kt_hoan_coc_xong` hiện nay) |
 | B5 | Phiếu trả trước nhà cung cấp chờ kiểm | Thu mua gửi | Người giữ mảng Công nợ | Đúng phiếu | Xác nhận hợp lệ, Trả lại |
 | B6 | Kiểm quỹ lệch quá 2 triệu chờ GĐ | Kế toán lưu kiểm quỹ | Giám đốc | Đúng phiếu kiểm quỹ | Duyệt, Yêu cầu kiểm lại |
 | B7 | GĐ đã duyệt hoặc trả lại kiểm quỹ, tệp đối soát tải tay | GĐ bấm | Người lập phiếu đó | Đúng phiếu | Không cần nút |
@@ -142,14 +143,14 @@ Mở hồ sơ: https://app.thevagabondpatisserie.com/ho-so-thanh-toan?mo=APP-261
 Mở hồ sơ: https://app.thevagabondpatisserie.com/ho-so-thanh-toan?mo=APP-261221-000031
 ```
 
-**A5** (gửi người lập)
+**A5** (gửi người lập; máy đã tự gửi thư)
 ```
-✅ VIỆC CẦN LÀM: Hồ sơ APP-261221-000031 đã chuyển tiền
+📊 BẢN TIN: Hồ sơ APP-261221-000031 đã chuyển tiền
 - 12.450.000 đ cho nhà cung cấp Mẫu A, sao kê khớp lúc 15:05
-- Gửi thư báo nhà cung cấp đã thanh toán
+- Thư báo thanh toán đã tự gửi tới nhà cung cấp lúc 15:06
 Mở hồ sơ: https://app.thevagabondpatisserie.com/ho-so-thanh-toan?mo=APP-261221-000031
 ```
-(Nút: Gửi thư báo nhà cung cấp.)
+Khi thư gửi lỗi hoặc nhà cung cấp chưa có email thì đổi thành ✅ VIỆC CẦN LÀM, ghi lý do lỗi, nút Gửi lại thư.
 
 **A6** (quá hạn, gửi kế toán trưởng)
 ```
@@ -191,6 +192,13 @@ Hạn: trong ngày
 Mở yêu cầu: https://app.thevagabondpatisserie.com/hoan-tien?mo=HT-2026-00112
 ```
 (Nút: Đính uỷ nhiệm chi, Xác nhận đã hoàn.)
+
+**B4b**
+```
+📊 BẢN TIN: Giám đốc đã chuyển trả cọc HC-26-12-0006, đã ghi sổ
+- 1.500.000 đ từ tài khoản cá nhân giám đốc, đơn VGB2612T0012
+Mở phiếu: https://app.thevagabondpatisserie.com/hoan-coc?mo=HC-26-12-0006
+```
 
 **B5**
 ```

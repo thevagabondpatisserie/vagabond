@@ -32,7 +32,7 @@
 | D1 | Hồ sơ thanh toán, phiếu chi chờ duyệt | Kế toán xác nhận hợp lệ | Giám đốc duyệt chi | Đúng hồ sơ | Duyệt, Từ chối |
 | D2 | Lô chi chờ duyệt lệnh MB | Kế toán bấm Gửi BGĐ | Giám đốc duyệt chi | Đúng lô | Đã duyệt trên MB |
 | D3 | Đợt dự chi chờ duyệt | Kế toán soát xong | Giám đốc duyệt chi | Đúng đợt | Duyệt cả đợt, Trả lại |
-| D4 | Hoàn cọc cần chuyển trả | Sales, kế toán gửi | Giám đốc giữ tài khoản cá nhân nhận cọc | Đúng phiếu hoàn cọc | Đã chuyển trả, đính ảnh |
+| D4 | Hoàn cọc cần chuyển trả (chỉ cọc nằm ở tài khoản cá nhân giám đốc; kế toán không nhận việc chi, chỉ nhận B4b ghi sổ sau đó) | Sales, kế toán gửi | Giám đốc giữ tài khoản cá nhân nhận cọc | Đúng phiếu hoàn cọc | Đã chuyển trả, đính ảnh |
 | D5 | Kiểm quỹ lệch, tệp đối soát tải tay | Ngay | Giám đốc | Đúng phiếu | Duyệt, Yêu cầu kiểm lại |
 | D6 | Phiếu biến động nhân sự, hồ sơ nhân sự chờ duyệt | Người lập gửi | Giám đốc (thay Phòng Nhân sự) | Đúng phiếu | Duyệt, Trả lại |
 | D7 | Bài đăng chờ giám đốc duyệt | Marketing gửi | Giám đốc | Đúng bài | Duyệt, Trả lại |
