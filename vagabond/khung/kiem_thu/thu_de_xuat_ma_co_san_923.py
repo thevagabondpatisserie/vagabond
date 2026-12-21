@@ -55,12 +55,15 @@ def _ke_hoach_gia():
 	dung("tự dùng chính nó vẫn bị chặn", any("không được dùng lại chính nó" in s for s in x.kiem_phieu(x.LOAI_MOI, "B", d)))
 
 
-@ca("v923: chuẩn bị lưu cộng mẻ ra cho dòng ct_cho_ma như thành phần mới")
+@ca("v929 (gộp v927): dòng ct_cho_ma theo luật mẻ ra bắt buộc: trống thì chặn, câu nói đúng là mã có sẵn; mẻ máy cộng cũ xoá về trống")
 def _me_ct_cho_ma():
 	d = _dl_ct()
 	d["dong"][0]["con"]["me"] = 0
+	la("trống thì chặn, nói mã có sẵn", x.kiem_phieu(x.LOAI_MOI, "Bánh chuối", d, buoc=x.BUOC_GUI), [x.CAU_ME_RA_MA % "BTP Banana cremeux"])
+	dung("câu nói mã có sẵn, cân phần dùng được", "là mã có sẵn chưa có công thức" in x.CAU_ME_RA_MA and "Một mẻ ra được" in x.CAU_ME_RA_MA)
+	d["dong"][0]["con"].update(me=600, me_tu=1)
 	x.chuan_bi_luu(d)
-	la("mẻ máy cộng 600", (d["dong"][0]["con"]["me"], d["dong"][0]["con"].get("me_tu")), (600, 1))
+	la("mẻ máy cộng bản cũ xoá về trống", (d["dong"][0]["con"]["me"], d["dong"][0]["con"].get("me_tu")), (0, None))
 
 
 @ca("v923: mã cấp chọn tay: một mã một chỗ, không trùng mã thành phẩm, mã thành phần; đọc bỏ size lạ")

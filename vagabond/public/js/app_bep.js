@@ -2572,7 +2572,7 @@ label.lgl{display:block}
 .buoc .b{flex:1 1 0;display:flex;flex-direction:column;align-items:center;position:relative;min-width:0}
 .buoc .b:before{content:'';position:absolute;top:15px;right:50%;width:100%;height:3px;background:#e4e7ec}
 .buoc .b:first-child:before{display:none}
-.buoc .b.xong:before,.buoc .b.dang:before{background:#12a150}
+.buoc .b.lien:before{background:#12a150}
 .buoc .so{width:32px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;background:#fff;border:2px solid #d0d5dd;color:#98a2b3;position:relative;z-index:1}
 .buoc .xong .so{background:#12a150;border-color:#12a150;color:#fff}
 .buoc .dang .so{background:#0B7C93;border-color:#0B7C93;color:#fff;box-shadow:0 0 0 4px #d5f5fb}
@@ -29920,7 +29920,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '923';
+var APPVER = '929';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -34665,13 +34665,22 @@ function dsccHang(ho, ds, dem, chon, tatCa, mau, hienDu, cuon, them) {
    đang ở; các bước trước là xong, bước sau là chờ. hienTai >= số bước thì mọi
    bước đã xong. Mỗi màn có một hàm THUẦN tính hienTai (buocChienDich,
    buocVanDon, buocGoi...) để ca kiểm gọi thẳng. */
+/* v923 (anh Việt 20/12, màn Nguồn đối soát: bước 2 đang chờ duyệt mà bước 3, 4, 5 máy đã làm xong vẫn
+   xám số, trong khi danh sách Tiến độ ngay dưới có dấu xanh): bước có thể xong KHÔNG theo thứ tự. Khai
+   xong: true trên bước đó thì bước vẽ dấu xanh dù nằm sau bước đang ở. Đoạn nối giữa hai bước chỉ xanh
+   khi bước TRƯỚC nó đã xong (lớp lien), nên không vẽ một đường xanh liền qua bước còn chờ.
+   Giữ trọn trong một hàm: nhiều ca kiểm nạp riêng veBuoc. */
 function veBuoc(buoc, hienTai, nhan) {
   buoc = buoc || [];
   var i0 = Math.max(0, Math.min(buoc.length, +hienTai || 0));
+  var tts = buoc.map(function (b, i) {
+    b = b || {};
+    return b.loi ? 'loi' : (i < i0 || (i !== i0 && b.xong === true)) ? 'xong' : i === i0 ? 'dang' : 'cho';
+  });
   return '<div class="buoc" role="list" data-buoc="' + i0 + '"' + (nhan ? ' aria-label="' + h(nhan) + '"' : '') + '>' +
     buoc.map(function (b, i) {
-      var tt = b.loi ? 'loi' : i < i0 ? 'xong' : i === i0 ? 'dang' : 'cho';
-      return '<div class="b ' + tt + '" role="listitem" data-buocso="' + (i + 1) + '"' + (i === i0 ? ' aria-current="step"' : '') + '>' +
+      var tt = tts[i], lien = i > 0 && tts[i - 1] === 'xong' && (tt === 'xong' || tt === 'dang');
+      return '<div class="b ' + tt + (lien ? ' lien' : '') + '" role="listitem" data-buocso="' + (i + 1) + '"' + (i === i0 ? ' aria-current="step"' : '') + '>' +
         '<span class="so">' + (tt === 'xong' ? '✓' : tt === 'loi' ? '!' : (i + 1)) + '</span>' +
         '<span class="t">' + h(b.ten) + '</span>' +
         (b.n != null ? '<span class="n">' + money(b.n) + '</span>' : '') + '</div>';
@@ -48878,7 +48887,7 @@ async function scrSaoKeCho() {
 
 /* THUẦN: nhãn gọn của nhóm việc cho chip (tối đa khoảng 16 ký tự); tên đầy đủ ở title và màn chi tiết. */
 function skcNhanNhom(ma, ten) {
-  return { noi_bo: 'Chuyển nội bộ', doi_tac: 'Đối tác', pancake: 'Đơn Pancake', meta_the: 'Meta thẻ Visa', the: 'Thẻ Visa', thue: 'Thuế, phí', ncc: 'Nhà cung cấp', khac: 'Chưa rõ' }[ma] || String(ten || '').slice(0, 16);
+  return { noi_bo: 'Chuyển nội bộ', doi_tac: 'Đối tác', pancake: 'Đơn Pancake', meta_the: 'Meta thẻ Visa', the: 'Thẻ Visa', tra_no_the: 'Trả nợ thẻ', thue: 'Thuế, phí', ncc: 'Nhà cung cấp', khac: 'Chưa rõ' }[ma] || String(ten || '').slice(0, 16);
 }
 
 function scrSaoKeChoXem(r) {
@@ -48915,7 +48924,9 @@ function scrSaoKeChoXem(r) {
         '<span class="vxtag ' + (+x.no ? 'd">Nợ' : 'c2">Có') + '</span>' +
         '<div style="flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere">' + h(x.nhan || x.tk) + '<div style="font-size:13px;color:#475467">' + h(x.tk) + '</div></div>' +
         '<b style="white-space:nowrap">' + money(+x.no || +x.co) + ' đ</b></div>';
-    }).join('') + '<div style="font-size:13px;color:#475467;padding:10px 0">Phí đối tác giữ lại (nếu có) cấn sau ở Công nợ phải trả, Phí đối tác đã giữ lại.</div></div>';
+    }).join('') + (r.nhom === 'tra_no_the'
+      ? '<div style="font-size:13px;color:#475467;padding:10px 0">Ngân hàng tự trừ đúng số Đến hạn thanh toán của ' + h(r.nhan_ky_the || 'kỳ sao kê thẻ') + '. Không lập hồ sơ thanh toán cho khoản này.</div></div>'
+      : '<div style="font-size:13px;color:#475467;padding:10px 0">Phí đối tác giữ lại (nếu có) cấn sau ở Công nợ phải trả, Phí đối tác đã giữ lại.</div></div>');
   } else if (r.doi_tac) {
     html += '<div class="card" style="padding:12px 14px;font-size:13px;color:#b54708">Hình thức thanh toán của đối tác này chưa khai tài khoản chờ tiền về nên máy chưa soạn bút toán. Quản trị hệ thống khai ở Desk, Mode of Payment, bảng Accounts.</div>';
   }
@@ -48949,14 +48960,14 @@ function scrSaoKeChoXem(r) {
    trong điểm lưu riêng, khoản lỗi giữ nguyên và báo lý do. Mỗi lượt gửi tối đa 50 khoản. */
 async function scrSaoKeChoLoat(ds, tongSo) {
   var td = 'Duyệt khoản máy soạn sẵn', tien = ds.reduce(function (a, r) { return a + (+r.tien || 0); }, 0);
-  var html = '<div class="card" style="padding:12px 14px"><div style="font-size:13px;color:#475467">Máy soạn sẵn bút toán Nợ tài khoản ngân hàng, Có tài khoản chờ tiền về của đối tác, đúng số tiền sao kê.</div>' +
+  var html = '<div class="card" style="padding:12px 14px"><div style="font-size:13px;color:#475467">Máy soạn sẵn bút toán đúng số tiền sao kê: tiền đối tác về ghi Nợ ngân hàng, Có chờ tiền về; ngân hàng tự trừ nợ thẻ ghi Nợ phải trả thẻ, Có ngân hàng.</div>' +
     '<div style="font-size:17px;font-weight:700;margin-top:6px">' + ds.length + ' khoản · ' + money(tien) + ' đ</div>' +
     (tongSo > ds.length ? '<div style="font-size:13px;color:#b54708;margin-top:4px">Màn đang bày ' + ds.length + ' trên ' + tongSo + ' khoản. Duyệt xong, quay lại để duyệt tiếp.</div>' : '') + '</div><div class="card">';
   ds.forEach(function (r) {
-    html += '<div class="hub" style="align-items:flex-start;min-height:44px"><div class="hub-i" aria-hidden="true" style="background:#f5f7fa">⬇️</div>' +
+    html += '<div class="hub" style="align-items:flex-start;min-height:44px"><div class="hub-i" aria-hidden="true" style="background:#f5f7fa">' + (r.chieu === 'ra' ? '⬆️' : '⬇️') + '</div>' +
       '<div class="hub-t" style="flex:1;min-width:0"><div class="t1" style="white-space:normal;overflow-wrap:anywhere">' + h(r.mo_ta || '') + '</div>' +
       '<div class="t2">' + h(hsNgayVn(r.ngay)) + ' · ' + h(r.nhan_ngan_hang) + '</div>' +
-      '<div class="t2" style="overflow-wrap:anywhere">Có ' + h(((r.soan || [])[1] || {}).nhan || '') + '</div>' +
+      '<div class="t2" style="overflow-wrap:anywhere">' + (r.chieu === 'ra' ? 'Nợ ' + h(((r.soan || [])[0] || {}).nhan || '') : 'Có ' + h(((r.soan || [])[1] || {}).nhan || '')) + '</div>' +
       '<div class="t2" data-skcl="1" id="skcL_' + h(r.name) + '"><span class="vxtag c">Chờ duyệt</span></div></div>' +
       '<b style="white-space:nowrap;margin-left:auto;padding-left:10px">' + money(r.tien) + ' đ</b></div>';
   });
@@ -63600,7 +63611,7 @@ async function scrTbi() {
     ho: [{ k: 'diem', ds: (TBI.cai.diem || []).map(function (d) { return { k: d.ma, ten: dsNhanGon(d.ten) }; }), dem: demDiem, chon: TBI.diem, tatCa: 'Mọi điểm' },
       { k: 'nhom', ds: (TBI.cai.nhom || []).map(function (n) { return { k: n.ten, ten: n.ten }; }), dem: demNhom, chon: TBI.nhom, tatCa: 'Mọi nhóm máy', mau: '#0f766e' },
       { k: 'han', ds: dsKhoangToi().map(function (x) { return { k: x.k, ten: x.k === 'da_qua' ? 'Hạn đã qua' : 'Hạn ' + x.ten.toLowerCase() }; }), dem: demHan, chon: TBI.han, tatCa: 'Mọi hạn', mau: '#b45309' }],
-    tim: { gt: TBI.tim, goiY: 'Tìm tên máy, hãng, model, chỗ đặt' } };
+    tim: { gt: TBI.tim, goiY: 'Tìm mã TB, tên máy, hãng, model' } };
   var hien = TBI.ds.filter(function (x) { return tbiKhop(x, loc, hn); }).sort(tbiXep);
   var coLoc = (TBI.tt && TBI.tt !== 'can_lam') || TBI.diem || TBI.nhom || TBI.han || TBI.tim;
   var body = '';
@@ -63614,7 +63625,7 @@ async function scrTbi() {
       var phu = x.tt === 'Đang hỏng' ? 'báo hỏng ' + dxmNgay(x.hong_luc) : x.cau_han + (x.han ? ' (hạn ' + dxmNgay(x.han) + ')' : '');
       return '<div class="li" data-tbimo="' + h(x.name) + '" role="button" tabindex="0" data-phim="1" style="min-height:56px;cursor:pointer;gap:12px">' + tbiAnh(x) +
         '<div class="lt" style="flex:1;min-width:0"><div class="l1">' + h(x.ten_may) + '</div>' +
-        '<div class="l2" style="font-size:13px;color:#4b5563">' + h(x.ten_diem) + (x.cho_dat ? ' · ' + h(x.cho_dat) : '') + '</div>' +
+        '<div class="l2" style="font-size:13px;color:#4b5563"><b style="color:#1f2937">' + h(x.name) + '</b> · ' + h(x.ten_diem) + (x.cho_dat ? ' · ' + h(x.cho_dat) : '') + '</div>' +
         '<div class="l2" style="font-size:13px;color:#4b5563">' + h(phu) + '</div>' +
         (x.hay_hong ? '<div class="l2" style="font-size:13px;color:#a1201a;font-weight:700">Hỏng ' + x.lan_hong_90 + ' lần trong 90 ngày</div>' : '') + '</div>' +
         '<div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end">' + tbiChip(x) + (x.hay_hong ? tbiChipChu('r', 'Hay hỏng') : '') + '</div></div>';
@@ -63707,13 +63718,52 @@ async function tbiBaoHongNhanh() {
   }, 'tim');
 }
 
+/* v926 (anh Việt 21/12/2026: "bấm vào máy không xem được số seri"): khung Thông tin máy luôn hiện đủ dòng,
+   dòng chưa có ghi "chưa có" thay vì giấu, nên người xem biết là sổ còn thiếu chứ không phải màn hỏng.
+   THUẦN: trả danh sách dòng { nhan, gt, mau, thieu } từ dữ liệu chi_tiet. */
+function tbiDongThongTin(d, homNay) {
+  d = d || {};
+  var bh = tbiBaoHanh(d, homNay);
+  var gt = +d.gia_tri ? money(d.gia_tri) + ' đ' : '';
+  return [
+    { k: 'hang', nhan: 'Hãng', gt: d.hang || '' },
+    { k: 'model', nhan: 'Model', gt: d.model || '' },
+    { k: 'so_seri', nhan: 'Số seri', gt: d.so_seri || '' },
+    { k: 'cong_suat', nhan: 'Công suất', gt: d.cong_suat || '' },
+    { k: 'bao_hanh_toi', nhan: 'Bảo hành', gt: bh ? bh.cau : '', mau: bh ? (bh.con ? '#05603a' : '#4b5563') : '' },
+    { k: 'gia_tri', nhan: 'Giá trị', gt: gt }
+  ].map(function (x) { x.thieu = !x.gt; return x; });
+}
+function tbiKhoiThongTin(d) {
+  var dong = tbiDongThongTin(d), thieu = dong.filter(function (x) { return x.thieu; }).length;
+  var b = '<div class="sec">Thông tin máy' + (thieu ? ' · thiếu ' + thieu + ' dòng' : '') + '</div>' +
+    '<div class="card" style="padding:4px 13px 12px">' + dong.map(function (x, i) {
+      return '<div style="display:flex;gap:10px;align-items:baseline;padding:9px 0;min-height:24px' + (i ? ';border-top:1px solid #f1f5f9' : '') + '">' +
+        '<div style="flex:none;width:86px;font-size:13.5px;color:#4b5563">' + h(x.nhan) + '</div>' +
+        '<div style="flex:1;min-width:0;font-size:14.5px;overflow-wrap:anywhere;' + (x.thieu ? 'color:#6b7280">chưa có' :
+          'font-weight:700;color:' + (x.mau || '#111827') + '">' + h(x.gt)) + '</div></div>';
+    }).join('');
+  if (d.anh_tem) {
+    b += '<a href="' + h(d.anh_tem) + '" target="_blank" rel="noopener" style="display:flex;gap:10px;align-items:center;min-height:48px;margin-top:4px;padding-top:8px;border-top:1px solid #f1f5f9;text-decoration:none;color:#1f2937">' +
+      '<img src="' + h(d.anh_tem) + '" loading="lazy" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:8px;border:1px solid #e5e7eb">' +
+      '<div style="font-size:14px"><b>Ảnh tem</b><div style="font-size:13px;color:#4b5563">bấm để xem to, đọc lại số seri</div></div></a>';
+  }
+  if (thieu) {
+    b += d.sua
+      ? '<button class="btn gh" id="tbiBoSung" style="width:100%;margin-top:10px;' + TBI_NUT + '">' + (d.anh_tem ? 'Bổ sung thông tin' : 'Chụp tem để bổ sung') + '</button>' +
+        '<div style="font-size:13px;color:#4b5563;margin-top:6px;line-height:1.45">' + (d.anh_tem ? 'Gõ thêm ô còn trống, hoặc chụp lại tem rõ hơn.' : 'Chụp tem nhãn sau máy, app tự điền hãng, model, số seri, công suất.') + '</div>'
+      : '<div style="font-size:13px;color:#4b5563;margin-top:8px;line-height:1.45">Kho hoặc quản lý bổ sung ở nút Sửa máy (chụp tem nhãn sau máy).</div>';
+  }
+  return b + '</div>';
+}
+
 function scrTbiCt() {
   var d = TBI.d;
   if (!d) return go(scrTbi, true);
   var mau = { r: ['#fef2f2', '#fecaca', '#b3261e'], w: ['#fffbeb', '#fde68a', '#92400e'], g: ['#ecfdf5', '#a7f3d0', '#047857'], n: ['#f3f4f6', '#e5e7eb', '#374151'] }[d.mau] || ['#f3f4f6', '#e5e7eb', '#374151'];
   var b = '<div class="card" style="padding:12px 13px"><div style="display:flex;gap:12px;align-items:center">' + tbiAnh(d, 56) +
     '<div style="flex:1;min-width:0"><div style="font-size:17px;font-weight:700">' + h(d.ten_may) + '</div>' +
-    '<div style="font-size:13px;color:#4b5563">' + h(d.loai) + ' · ' + h(d.ten_diem) + (d.cho_dat ? ' · ' + h(d.cho_dat) : '') + '</div></div>' + tbiChip(d) + '</div>' +
+    '<div style="font-size:13px;color:#4b5563"><b style="color:#1f2937">' + h(d.name) + '</b> · ' + h(d.loai) + ' · ' + h(d.ten_diem) + (d.cho_dat ? ' · ' + h(d.cho_dat) : '') + '</div></div>' + tbiChip(d) + '</div>' +
     '<div style="margin-top:10px;padding:9px 11px;background:' + mau[0] + ';border:1px solid ' + mau[1] + ';border-radius:10px;font-size:14px;color:' + mau[2] + ';line-height:1.5">' + tbiCauHan(d) + '</div>';
   if (!d.ngung) {
     b += '<div style="display:flex;gap:8px;margin-top:10px">' +
@@ -63728,11 +63778,8 @@ function scrTbiCt() {
       (d.hay_hong ? '<b>Hay hỏng.</b> ' : '') + 'Hỏng ' + d.lan_hong_90 + ' lần trong 90 ngày, máy đứng tổng ' + d.gio_dung_90 + ' giờ' +
       (d.gio_dung_gan ? ', lần gần nhất ' + d.gio_dung_gan + ' giờ' : '') + '.</div>';
   }
-  var bh = tbiBaoHanh(d);
+  b += tbiKhoiThongTin(d);
   b += '<div class="card" style="padding:11px 13px;font-size:14px;line-height:1.7;color:#374151">' +
-    ([d.hang, d.model].filter(Boolean).length ? 'Hãng, model: <b>' + h([d.hang, d.model].filter(Boolean).join(' ')) + '</b><br>' : '') +
-    (d.cong_suat ? 'Công suất: ' + h(d.cong_suat) + (d.so_seri ? ' · số seri ' + h(d.so_seri) : '') + '<br>' : (d.so_seri ? 'Số seri: ' + h(d.so_seri) + '<br>' : '')) +
-    (bh ? '<span style="color:' + (bh.con ? '#05603a' : '#4b5563') + ';font-weight:' + (bh.con ? 700 : 400) + '">' + h(bh.cau) + '</span><br>' : '') +
     'Bộ phận dùng: <b>' + h(d.ten_bo_phan || d.bo_phan_dung) + '</b> · vệ sinh ' + (d.chu_ky_ngay ? d.chu_ky_ngay + ' ngày một lần' : 'không nhắc lịch') +
     (d.ten_tho ? '<br>Thợ quen: <b>' + h(d.ten_tho) + '</b>' : '') +
     '<br>Chi phí sửa năm ' + d.nam + ': <b>' + money(d.chi_phi_nam) + ' đ</b> · ' + d.lan_sua_nam + ' lần' +
@@ -63763,6 +63810,7 @@ function scrTbiCt() {
   nut('tbiHong', function () { tbiMoGhi('Báo hỏng'); });
   nut('tbiSua', function () { tbiMoGhi('Đã sửa'); });
   nut('tbiSuaMay', function () { tbiMoForm(d); });
+  nut('tbiBoSung', function () { tbiMoForm(d); });
   nut('tbiQr', function () { tbiInTem(d); });
   tsGan(bx, d);
 }
@@ -69031,7 +69079,7 @@ async function scrDsvnCt() {
     '<div style="font-size:24px;font-weight:800">' + money(n.thuc_nhan) + ' đ</div>' + dsvnChip(n.trang_thai) + '</div>' +
     '<div style="font-size:13px;color:#667085">' + dsvnNhan(n.nhom) + ' · ' + money(n.so_dong) + ' dòng</div>' +
     '<div style="margin-top:6px">' + dsvnDuongChip(kq.duong || dsvnDuongCua(n)) + '</div>' +
-    (typeof veBuoc === 'function' ? veBuoc(DSVN_BUOC.map(function (ten, i) { return { ten: ten, loi: bc.tt.charAt(i) === 'd' }; }),
+    (typeof veBuoc === 'function' ? veBuoc(DSVN_BUOC.map(function (ten, i) { return { ten: ten, loi: bc.tt.charAt(i) === 'd', xong: bc.tt.charAt(i) === 'x' }; }),
       bc.hien - 1, 'Tiến độ đối soát') : dsvnThanhBuoc(bc.tt, bc.ghi)) + '</div>';
   /* v641: sáu bước, mỗi bước một dòng kết quả do máy chủ viết. */
   var them = { 4: (t.tien_ve ? t.tien_ve : '') + (n.giao_dich_ngan_hang ? ' (' + n.giao_dich_ngan_hang.split('\n').join(', ') + ')' : ''),
@@ -85041,6 +85089,18 @@ function scrDxSua(name) {
         (mo ? 'Thu gọn' : 'Xem đủ ' + t.length + ' nguyên liệu thiếu giá') + '</button>' : '');
   }
 
+  /* v927: phiếu điều chỉnh sửa được Một mẻ ra được (Bếp cân lại phần dùng được sau
+     cắt rìa, bỏ phần). Phiếu lập trước bản này chưa có ô: hiện mẻ ra đang dùng. */
+  function dxMeDc() {
+    var dcj = f.doi_chieu || {};
+    var me = dl.me != null ? dl.me : (f.me != null ? f.me : dcj.me);
+    var dvt = f.dvt_me || dcj.dvt || 'Gram';
+    return '<label style="display:block;margin-top:9px"><div class="lb" style="font-size:13px">Một mẻ ra được (' + h(dvt) + ')</div>' +
+      '<div class="l2" style="font-size:13px;line-height:1.45">Phần dùng được sau khi làm, đã trừ rìa cắt, phần bỏ, bay hơi. Sai thì cân lại và sửa.</div>' +
+      '<input class="nt" type="number" inputmode="decimal" id="dxMeDc" value="' + (me > 0 ? h(String(me)) : '') + '"' + (sua ? '' : ' disabled') +
+      ' style="height:44px;font-size:15px;width:100%"></label>';
+  }
+
   function hopGia() {
     if (dc) {
       var d = f.doi_chieu;
@@ -85063,6 +85123,10 @@ function scrDxSua(name) {
         }).join('') + '</table>' +
         (an > 0 || moBang ? '<button class="btn gh" data-dxmobang="1" style="' + DX_NUT + ';margin-top:6px">' +
           (moBang ? 'Chỉ xem dòng đổi' : 'Xem cả ' + d.bang.length + ' dòng (' + an + ' dòng đang ẩn)') + '</button>' : '') +
+        (d.me_moi != null && Math.abs(d.me_moi - d.me) > 1e-9 ? '<div style="font-size:14px;margin-top:8px;color:#b45309">Một mẻ ra được: ' +
+          num(d.me) + ' → <b>' + num(d.me_moi) + '</b> ' + h(d.dvt || '') +
+          '</div>' + (d.me > 0 && d.me_moi > 0 ? '<div style="font-size:14px;margin-top:4px;color:#b45309">Giá vốn mỗi ' + h(d.dvt || 'đơn vị') + ': ' +
+          money(d.von_cu / d.me) + ' đ → <b>' + money(d.von_moi / d.me_moi) + ' đ</b></div>' : '') : '') +
         '<div style="font-size:14px;margin-top:8px">Giá vốn: <b>' + money(d.von_cu) + ' đ</b> → <b>' + money(d.von_moi) + ' đ</b> (' +
         (cl >= 0 ? '+' : '') + money(cl) + ' đ)</div>';
     }
@@ -85138,6 +85202,7 @@ function scrDxSua(name) {
           (sua ? '' : ' disabled') + ' style="height:44px;font-size:15px;width:100%">') +
       '<div style="margin-top:8px">' + tt + (f.ten_nguoi_de_xuat ? ' <span class="l2">· ' + h(f.ten_nguoi_de_xuat) + '</span>' : '') + '</div>' +
       (f.ghi_chu_khai && f.trang_thai === 'Trả lại bếp' ? '<div style="background:#fff7e6;border-radius:8px;padding:8px 10px;margin-top:8px;font-size:14px;line-height:1.45"><b>Kế toán hỏi lại:</b> ' + h(f.ghi_chu_khai) + '</div>' : '') +
+      (dc ? dxMeDc() : '') +
       (dc ? '<div class="lb" style="font-size:13px;margin-top:9px">Lý do sửa</div><textarea class="nt" id="dxLyDo" rows="2"' + (sua ? '' : ' disabled') +
         ' style="width:100%;min-height:64px;font-size:14.5px">' + h(f.ly_do || '') + '</textarea>' : '') + '</div>';
     body += dxKhoiSo(f, dl, sua);
@@ -85195,6 +85260,12 @@ function scrDxSua(name) {
 
   function timDong(id) { return dl.dong.filter(function (x) { return x.id === id; })[0]; }
 
+  /* v927 Codex #899: câu nhắc mẻ ra tính lại mỗi khi sửa ô mẻ ra HOẶC số lượng một dòng con. */
+  function dxMeCanhLai(id) {
+    var z = timDong(id), mc = document.querySelector('[data-dxmecanh="' + id + '"]');
+    if (z && mc) mc.innerHTML = dxMeCanh(z.con);
+  }
+
   var tmr = {};
   function dxGo(e) {
     var t = e.target;
@@ -85227,11 +85298,19 @@ function scrDxSua(name) {
       return;
     }
     var cm = t.getAttribute('data-dxme');
-    if (cm) { var z = timDong(cm); if (z) { z.con = z.con || { me: 0, dong: [] }; z.con.me = dxSo(t.value); delete z.con.me_tu; } return; }
+    if (cm) {
+      var z = timDong(cm);
+      if (z) {
+        z.con = z.con || { me: 0, dong: [] }; z.con.me = dxSo(t.value); delete z.con.me_tu;
+        dxMeCanhLai(cm);
+      }
+      return;
+    }
+    if (t.id === 'dxMeDc') { dl.me = dxSo(t.value); return; }
     var cs = t.getAttribute('data-dxcsl');
     if (cs) { var q = cs.split('|'), w = timDong(q[0]); var yy = w && w.con && w.con.dong[+q[1]];
       /* v880: Bếp nhập lại số thì bỏ dấu "cần nhập lại số" (Codex #839). */
-      if (yy) { yy.sl = dxSo(t.value); if (yy.xem_so && yy.sl > 0) delete yy.xem_so; } }
+      if (yy) { yy.sl = dxSo(t.value); if (yy.xem_so && yy.sl > 0) delete yy.xem_so; dxMeCanhLai(q[0]); } }
   }
 
   function dxBam(e) {
@@ -85532,13 +85611,33 @@ function dxChonTep(xong) {
   inp.click();
 }
 
+/* v927: câu dưới ô Một mẻ ra được. Trống: nhắc bắt buộc. Bằng đúng tổng các dòng gram:
+   món không hao gram nào, nhắc cân lại (một nguồn với me_bang_tong ở máy chủ). */
+function dxMeCanh(c) {
+  c = c || {};
+  var dong = (c.dong || []).filter(function (y) { return y && typeof y === 'object'; });
+  var me = c.me_tu ? 0 : (+c.me || 0);
+  if (!(me > 0)) return '<span style="color:#b3261e">Chưa ghi: phải cân và ghi số này mới gửi được.</span>';
+  var gram = dong.length && dong.every(function (y) { return (y.dvt || 'Gram') === 'Gram'; });
+  if (!gram) return '';
+  var tong = dong.reduce(function (t, y) { return t + (+y.sl || 0); }, 0);
+  if (Math.abs(me - tong) < 0.5) {
+    return '<span style="color:#92400e">⚠️ Bằng đúng tổng nguyên liệu (' + num(Math.round(tong * 1000) / 1000) + ' g), tức không hao gram nào. ' +
+      'Có cắt rìa, bỏ phần, bay hơi thì cân lại phần dùng được.</span>';
+  }
+  return '';
+}
+
 function dxCon(x, sua) {
   var c = x.con || { me: 0, dong: [] };
   return '<div style="background:#f6f8fa;border-radius:8px;padding:9px 10px;margin-top:9px">' +
     '<div style="font-size:13.5px;font-weight:700">Công thức con của ' + (x.ma ? 'mã này' : 'thành phần mới') + '</div>' +
-    '<label style="display:block;margin-top:6px"><div class="lb" style="font-size:13px">Một mẻ ra được (gram), để trống thì máy cộng các dòng gram</div>' +
-    '<input class="nt" type="number" inputmode="decimal" data-dxme="' + h(x.id) + '" value="' + (c.me ? h(String(c.me)) : '') + '"' + (sua ? '' : ' disabled') +
-    ' style="height:44px;font-size:15px;width:100%"></label>' +
+    '<label style="display:block;margin-top:6px"><div class="lb" style="font-size:13px">Một mẻ ra được (gram), bắt buộc</div>' +
+    '<div class="l2" style="font-size:13px;line-height:1.45">Cân phần dùng được sau khi làm: đã trừ rìa cắt, phần bỏ, phần bay hơi khi nướng nấu.</div>' +
+    /* v927 (anh Việt 21/12): mẻ máy cộng ở bản cũ (me_tu) hiện trống để Bếp cân lại. */
+    '<input class="nt" type="number" inputmode="decimal" data-dxme="' + h(x.id) + '" value="' + (c.me && !c.me_tu ? h(String(c.me)) : '') + '"' + (sua ? '' : ' disabled') +
+    ' placeholder="Gram cân được" style="height:44px;font-size:15px;width:100%"></label>' +
+    '<div data-dxmecanh="' + h(x.id) + '" style="font-size:13px;line-height:1.45;margin-top:4px">' + dxMeCanh(c) + '</div>' +
     (c.dong || []).map(function (y, i) {
       if (y.can_chon && !y.ma) return dxDongCho(x, y, i, sua);
       var soGhi = (y.viet && y.viet !== y.ten) ? ' · sổ ghi "' + h(y.viet) + '"' : '';
@@ -90279,6 +90378,12 @@ function qmtKhoang(k) {
   return [qcmIso(new Date(hn.getFullYear(), hn.getMonth(), 1)), qcmIso(hn)];
 }
 function qmtTien(r) { return (r.tien_te && r.tien_te !== 'VND') ? Number(r.so_tien || 0).toLocaleString('vi-VN', { minimumFractionDigits: 2 }) + ' ' + h(r.tien_te) : money(r.so_tien) + ' đ'; }
+/* v925: một dòng chữ kết quả máy soát dưới mỗi lần trừ tiền (xanh đủ, cam còn thiếu). */
+function qmtSoatChu(r) {
+  if (r.trang_thai === 'Đã duyệt' || !r.soat) return '';
+  return r.soat.length ? '<span style="display:block;font-size:13px;color:#b54708;line-height:1.4">Máy soát: ' + h(r.soat.join(', ')) + '</span>'
+    : '<span style="display:block;font-size:13px;color:#067647;line-height:1.4">Máy soát đủ, chờ kế toán duyệt</span>';
+}
 function qmtGio(s) { return s ? s.slice(8, 10) + '/' + s.slice(5, 7) : ''; }
 async function qmtScr() {
   /* Codex #850: dùng chung lượt QCM.luot với các thẻ khác: bấm Ngày, Chiến dịch khi Trừ thẻ còn
@@ -90297,10 +90402,14 @@ async function qmtScr() {
   if (!conMan()) return;
   var dem = d.dem || {}, rows = d.rows || [];
   var chuaLap = rows.filter(function (r) { return r.trang_thai === 'Chưa lập'; });
+  /* v925 (anh Việt 21/12/2026): máy tự soát từng hồ sơ (biên lai, sao kê thẻ, số tiền); kế toán duyệt
+     một lần các hồ sơ máy soát đủ, Marketing chỉ còn việc đính biên lai còn thiếu. */
+  var soatDu = rows.filter(function (r) { return (r.trang_thai === 'Chưa lập' || r.trang_thai === 'Chờ duyệt') && !(r.soat || []).length; });
+  var chuaDuyet = (dem['Chưa lập'] || 0) + (dem['Chờ duyệt'] || 0);
   var html = qcmTabs() + '<div class="card" style="padding:12px 14px"><div style="display:flex;gap:8px;text-align:center">' +
     '<div style="flex:1;min-width:0"><div style="font-size:13px;color:#667085">Meta trừ thẻ</div><div style="font-size:16px;font-weight:800">' + money(d.tong) + ' đ</div></div>' +
-    '<div style="flex:1;min-width:0"><div style="font-size:13px;color:#667085">Chưa có hồ sơ</div><div style="font-size:16px;font-weight:800;color:' + (dem['Chưa lập'] ? '#b42318' : '#067647') + '">' + (dem['Chưa lập'] || 0) + ' lần</div></div></div>' +
-    '<div style="font-size:13px;color:#667085;text-align:center;margin-top:6px">' + ngayNgan(d.tu) + ' tới ' + ngayNgan(d.den) + '. Máy đọc từng lần Meta trừ tiền mỗi giờ và thư biên lai ở hộp hoadon@. Hồ sơ không ghi sổ: chi phí vào sổ ở Đối soát chi phí Meta.</div></div>' +
+    '<div style="flex:1;min-width:0"><div style="font-size:13px;color:#667085">Chưa duyệt</div><div style="font-size:16px;font-weight:800;color:' + (chuaDuyet ? '#b42318' : '#067647') + '">' + chuaDuyet + ' lần</div></div></div>' +
+    '<div style="font-size:13px;color:#667085;text-align:center;margin-top:6px">' + ngayNgan(d.tu) + ' tới ' + ngayNgan(d.den) + '. Máy đọc từng lần Meta trừ tiền mỗi giờ và thư biên lai ở hộp hoadon@, rồi tự soát biên lai, sao kê thẻ, số tiền. Hồ sơ không ghi sổ: chi phí vào sổ ở Đối soát chi phí Meta.</div></div>' +
     (d.doc_luc ? '' : '<div style="background:#f2f4f7;color:#475467;border-radius:12px;padding:9px 12px;font-size:13.5px;margin:0 0 8px">Đọc chi phí Meta đang tắt nên máy chỉ nhận lần trừ tiền từ thư biên lai. Quản trị bật ở Cài đặt, mục Chi phí quảng cáo Meta.</div>') +
     cp2HangChip([['', 'Tất cả'], ['Chưa lập', 'Chưa lập'], ['Chờ duyệt', 'Chờ duyệt'], ['Trả lại', 'Trả lại'], ['Đã duyệt', 'Đã duyệt']].map(function (x) {
       return cp2Chip('data-qmttt', x[0], x[1], QMT.tt === x[0], dem[x[0]] || 0);
@@ -90310,14 +90419,15 @@ async function qmtScr() {
     }).join(''));
   if (rows.length) {
     html += '<div class="card" style="padding:4px 12px">' + rows.map(function (r) {
-      var lap = d.duoc_lap && (r.trang_thai === 'Chưa lập' || r.trang_thai === 'Trả lại');
+      /* v925: Marketing chỉ còn việc khi thiếu biên lai hay bị trả lại. */
+      var lap = d.duoc_lap && !d.duoc_duyet && (r.trang_thai === 'Trả lại' || (r.trang_thai === 'Chưa lập' && !r.co_bien_lai));
       return '<div style="display:flex;gap:10px;align-items:center;min-height:64px;border-bottom:1px solid #f2f4f7;padding:8px 0">' +
         '<button type="button" data-qmtmo="' + h(r.name) + '" style="flex:1;min-width:0;display:flex;gap:10px;align-items:center;border:0;background:none;font:inherit;text-align:left;padding:0;min-height:48px">' +
         '<span style="flex:0 0 48px;font-size:15px;font-weight:800;line-height:1.2">' + h(qmtGio(r.luc_tru)) + '<br><span style="font-size:13px;font-weight:600;color:#667085">' + h((r.luc_tru || '').slice(11, 16)) + '</span></span>' +
         '<span style="flex:1;min-width:0"><span style="display:block;font-size:14.5px;font-weight:700">' + qmtTien(r) + '</span>' +
-        '<span style="display:block;font-size:13px;color:#667085;line-height:1.4">' + (r.the ? 'Thẻ ' + h(r.the) + ' · ' : '') + (r.co_bien_lai ? 'Có biên lai' : 'Chưa có biên lai') + '<br>' + h(r.the_khop) + '</span></span></button>' +
+        '<span style="display:block;font-size:13px;color:#667085;line-height:1.4">' + (r.the ? 'Thẻ ' + h(r.the) + ' · ' : '') + (r.co_bien_lai ? 'Có biên lai' : 'Chưa có biên lai') + '<br>' + h(r.the_khop) + '</span>' + qmtSoatChu(r) + '</span></button>' +
         '<span style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">' + qcmChipMau(QMT_TT, r.trang_thai) +
-        (lap ? '<button type="button" data-qmtmo="' + h(r.name) + '" style="min-height:44px;border:0;border-radius:999px;background:#121619;color:#fff;font:inherit;font-size:13px;font-weight:700;padding:0 14px">Lập hồ sơ</button>' : '') +
+        (lap ? '<button type="button" data-qmtmo="' + h(r.name) + '" style="min-height:44px;border:0;border-radius:999px;background:#121619;color:#fff;font:inherit;font-size:13px;font-weight:700;padding:0 14px">' + (r.trang_thai === 'Trả lại' ? 'Sửa hồ sơ' : 'Đính biên lai') + '</button>' : '') +
         '</span></div>';
     }).join('') + '</div>';
   } else if (QMT.tt) {
@@ -90326,7 +90436,8 @@ async function qmtScr() {
     html += '<div class="emp"><div class="e1">📭</div><div>Khoảng ngày này chưa thấy lần Meta trừ tiền nào. Máy đọc mỗi giờ; thư biên lai Meta cần gửi về hộp hoadon@ (Business Suite, Cài đặt thông báo).</div></div>';
   }
   var nut = '';
-  if (d.duoc_lap && chuaLap.length > 1) nut = '<button class="btn gh" id="qmtCa" style="margin:0;min-height:48px;flex:1">Lập hồ sơ cho cả ' + chuaLap.length + ' lần</button>';
+  if (d.duoc_duyet && soatDu.length) nut += '<button class="btn" id="qmtDuyetCa" style="margin:0;min-height:48px;flex:2">Duyệt ' + soatDu.length + ' hồ sơ máy soát đủ</button>';
+  if (d.duoc_lap && !d.duoc_duyet && chuaLap.length > 1) nut = '<button class="btn gh" id="qmtCa" style="margin:0;min-height:48px;flex:1">Lập hồ sơ cho cả ' + chuaLap.length + ' lần</button>';
   nut += '<button class="btn gh" id="qmtDoc" style="margin:0;min-height:48px;flex:1">Đọc lại từ Meta</button>';
   b = frame(tieuDe, html, { footer: '<div style="display:flex;gap:8px">' + nut + '</div>' });
   var ca = document.getElementById('qmtCa');
@@ -90335,6 +90446,14 @@ async function qmtScr() {
     ca.disabled = true;
     try { var k = await api(QMT_P + 'lap_ca_loat', { ten_ds: JSON.stringify(chuaLap.map(function (r) { return r.name; })) }); toast('Đã gửi ' + k.so + ' hồ sơ cho kế toán.'); if (conMan()) return qmtScr(); }
     catch (e) { ca.disabled = false; toast(errMsg(e)); }
+  };
+  var dc = document.getElementById('qmtDuyetCa');
+  if (dc) dc.onclick = async function () {
+    if (!await xacNhan('Duyệt ' + soatDu.length + ' hồ sơ máy đã soát đủ biên lai, sao kê thẻ và số tiền?', 'Duyệt hồ sơ Meta', 'Duyệt')) return;
+    dc.disabled = true;
+    try { var k = await api(QMT_P + 'duyet_may_soat_du', { ten_ds: JSON.stringify(soatDu.map(function (r) { return r.name; })) });
+      toast('Đã duyệt ' + k.so + ' hồ sơ' + (k.bo ? ', bỏ qua ' + k.bo + ' hồ sơ vừa đổi' : '') + '.'); if (conMan()) return qmtScr(); }
+    catch (e) { dc.disabled = false; toast(errMsg(e)); }
   };
   var dl = document.getElementById('qmtDoc');
   if (dl) dl.onclick = async function () { dl.disabled = true; try { var k = await api(QMT_P + 'doc_lai', {}); toast(k.loi_nhan); if (conMan()) return qmtScr(); return; } catch (e) { toast(errMsg(e)); } dl.disabled = false; };
@@ -90376,7 +90495,9 @@ async function qmtHoSo(ten) {
   }
   if (!conMan()) return;
   function dong(k, v) { return '<div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #f2f4f7;font-size:14px"><span style="flex:0 0 118px;color:#667085">' + k + '</span><span style="flex:1;min-width:0;font-weight:600;word-break:break-word">' + v + '</span></div>'; }
-  var sua = d.duoc_lap;
+  /* Codex #903: người có cả hai vai (kế toán kiêm lập, quản trị) thì màn là màn duyệt: có Duyệt, Trả lại;
+     không thay bằng Gửi duyệt. Cùng luật với nút trên dòng danh sách (duoc_lap && !duoc_duyet). */
+  var sua = d.duoc_lap && !d.duoc_duyet;
   var gcGiu = (QMT_GC_GIU && QMT_GC_GIU.ten === ten) ? QMT_GC_GIU.v : null;
   QMT_GC_GIU = null;
   var html = '<div style="display:flex;justify-content:space-between;align-items:center;margin:0 2px 8px"><b style="font-size:15px">' + h(d.name) + '</b>' + qcmChipMau(QMT_TT, d.trang_thai) + '</div>' +
@@ -90389,6 +90510,7 @@ async function qmtHoSo(ten) {
     dong('ID giao dịch', h(d.ma_gd)) +
     (d.tham_chieu ? dong('Số tham chiếu', h(d.tham_chieu)) : '') +
     dong('Sao kê thẻ', h(d.the_khop) + (d.tien_the ? ', ' + money(d.tien_the) + ' đ' : '')) +
+    dong('Máy soát', (d.soat || []).length ? '<span style="color:#b54708">' + h(d.soat.join(', ')) + '</span>' : '<span style="color:#067647">Đủ biên lai, khớp sao kê thẻ, số tiền khớp</span>') +
     dong('Ghi sổ', 'Vào bút toán tháng ở Đối soát chi phí Meta') +
     dong('Máy đọc từ', h(d.nguon || 'Chưa rõ')) +
     (d.nguoi_lap ? dong('Người lập', h(d.nguoi_lap) + (d.luc_lap ? ' · ' + h(d.luc_lap.slice(11, 16) + ' ' + ngayNgan(d.luc_lap.slice(0, 10))) : '')) : '') +
@@ -90396,7 +90518,7 @@ async function qmtHoSo(ten) {
     '</div>' +
     '<div class="sec">Biên lai của Meta</div><div class="card" style="padding:10px 12px">' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-    (d.bien_lai ? '<a href="' + h(d.bien_lai) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;min-height:44px;border:1.5px solid #a7f3d0;background:#ecfdf5;border-radius:12px;padding:0 12px;font-size:13.5px;color:#067647;font-weight:700;text-decoration:none">📄 Xem biên lai</a>'
+    (d.bien_lai ? '<button type="button" id="qmtXemBl" style="display:flex;align-items:center;min-height:44px;border:1.5px solid #a7f3d0;background:#ecfdf5;border-radius:12px;padding:0 12px;font:inherit;font-size:13.5px;color:#067647;font-weight:700">📄 Xem biên lai</button>'
       : '<span style="display:flex;align-items:center;min-height:44px;font-size:13.5px;color:#b42318;font-weight:700">Chưa có biên lai</span>') +
     '<a href="' + h(d.link_meta) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;min-height:44px;border:1.5px solid #e5e7eb;background:#fff;border-radius:12px;padding:0 12px;font-size:13.5px;color:#121619;font-weight:700;text-decoration:none">Mở trên Meta</a>' +
     (sua || d.duoc_duyet ? '<button type="button" id="qmtTep" style="min-height:44px;border:1.5px solid #e5e7eb;background:#fff;border-radius:12px;padding:0 12px;font:inherit;font-size:13.5px;font-weight:700">' + (d.bien_lai ? 'Đổi biên lai' : 'Đính biên lai') + '</button>' : '') +
@@ -90408,6 +90530,8 @@ async function qmtHoSo(ten) {
   if (sua) nut = '<button class="btn" id="qmtGui" style="width:100%;min-height:50px;margin:0">' + (d.trang_thai === 'Trả lại' ? 'Gửi duyệt lại' : 'Gửi duyệt') + '</button>';
   else if (d.duoc_duyet) nut = '<div style="display:flex;gap:8px"><button class="btn gh" id="qmtTra" style="flex:1;min-height:50px;margin:0">Trả lại</button><button class="btn" id="qmtDuyet" style="flex:2;min-height:50px;margin:0">Duyệt</button></div>';
   b = frame(tieuDe, html, nut ? { footer: nut } : undefined);
+  var xemBl = document.getElementById('qmtXemBl');
+  if (xemBl) xemBl.onclick = function () { qmtXemBienLai(ten, xemBl, /\.pdf$/i.test(String(d.bien_lai || ''))); };
   var tep = document.getElementById('qmtTep');
   if (tep) tep.onclick = function () {
     var inp = document.createElement('input');
@@ -90437,7 +90561,8 @@ async function qmtHoSo(ten) {
   };
   var du = document.getElementById('qmtDuyet');
   if (du) du.onclick = async function () {
-    if (!d.bien_lai && !await xacNhan('Hồ sơ này chưa có biên lai. Vẫn duyệt?', 'Duyệt hồ sơ', 'Duyệt')) return;
+    if ((d.soat || []).length && !await xacNhan('Máy soát hồ sơ này còn: ' + d.soat.join(', ') + '. Vẫn duyệt?', 'Duyệt hồ sơ', 'Duyệt')) return;
+    if (!(d.soat || []).length && !d.bien_lai && !await xacNhan('Hồ sơ này chưa có biên lai. Vẫn duyệt?', 'Duyệt hồ sơ', 'Duyệt')) return;
     du.disabled = true;
     try { await api(QMT_P + 'duyet', { ten: ten }); toast('Đã duyệt.'); if (conMan()) return qmtHoSo(ten); }
     catch (e) { du.disabled = false; toast(errMsg(e)); }
@@ -90450,6 +90575,61 @@ async function qmtHoSo(ten) {
     tr.disabled = true;
     try { await api(QMT_P + 'tra_lai', { ten: ten, ly_do: ly }); toast('Đã trả lại cho Marketing.'); if (conMan()) return qmtHoSo(ten); }
     catch (e) { tr.disabled = false; toast(errMsg(e)); }
+  };
+}
+
+/* Xem biên lai qua máy chủ (anh Việt 21/12/2026: link thẳng /private/files ra trang
+   Forbidden vì app trên màn hình chính iPhone mở link ở khung không có phiên đăng nhập,
+   và vai Giám đốc không có quyền đọc doctype). Máy kiểm quyền theo hồ sơ rồi trả ruột tệp:
+   PDF mở thẻ mới, thư biên lai HTML hiện trong khung khoá chặt (không chạy script). */
+async function qmtXemBienLai(ten, nut, laPdf) {
+  /* Codex #888: Safari iPhone chỉ cho mở cửa sổ ngay trong lúc chạm (xem 27-in-ngam.js).
+     Biên lai PDF thì giữ cửa sổ NGAY khi bấm, tải xong mới gán địa chỉ. Trình duyệt vẫn
+     chặn thì hiện sheet có nút Mở PDF (lần chạm mới). */
+  var cua = null;
+  if (laPdf) { try { cua = window.open('', '_blank'); } catch (e0) { cua = null; } }
+  var dongCua = function () { try { if (cua && !cua.closed) cua.close(); } catch (e1) { /* bỏ qua */ } };
+  if (nut) nut.disabled = true;
+  var r;
+  try { r = await api(QMT_P + 'tai_bien_lai', { ten: ten }); }
+  catch (e) { if (nut) nut.disabled = false; dongCua(); return toast(errMsg(e), 6000); }
+  if (nut) nut.disabled = false;
+  if (!r || !r.b64) { dongCua(); return toast('Máy không đọc được tệp biên lai này.', 5000); }
+  var nhi = atob(r.b64), mang = new Uint8Array(nhi.length);
+  for (var i = 0; i < nhi.length; i++) mang[i] = nhi.charCodeAt(i);
+  var ov = document.createElement('div'); ov.className = 'sh';
+  if (r.mime === 'application/pdf') {
+    var url = URL.createObjectURL(new Blob([mang], { type: r.mime }));
+    setTimeout(function () { URL.revokeObjectURL(url); }, 600000);
+    if (cua && !cua.closed) { cua.location.href = url; return; }
+    ov.innerHTML = '<div class="shb" style="padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 12px)">' +
+      '<b style="display:block;font-size:15px;margin-bottom:8px">Biên lai của Meta đã tải xong</b>' +
+      '<a id="qmtMoPdf" href="' + url + '" target="_blank" rel="noopener" class="btn" style="display:flex;align-items:center;justify-content:center;min-height:48px;margin:0 0 8px;text-decoration:none">Mở PDF</a>' +
+      '<button type="button" class="btn gh" data-n style="margin:0;width:100%;min-height:44px">Đóng</button></div>';
+    document.body.appendChild(ov);
+    ov.onclick = function (e) { if (e.target === ov || e.target.hasAttribute('data-n')) ov.remove(); };
+    return;
+  }
+  dongCua();
+  var dau = '<div style="display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">' +
+    '<b style="font-size:15px;overflow-wrap:anywhere">Biên lai của Meta</b>' +
+    '<button type="button" class="btn gh" data-n style="margin:0;width:auto;min-height:44px;padding:0 16px">Đóng</button></div>';
+  var anhUrl = '';
+  var than;
+  if (r.mime === 'text/html') {
+    than = '<iframe sandbox="" referrerpolicy="no-referrer" title="Biên lai của Meta" style="width:100%;height:75vh;border:1px solid #e5e7eb;border-radius:12px;background:#fff"></iframe>';
+  } else if (/^image\//.test(r.mime || '')) {
+    anhUrl = URL.createObjectURL(new Blob([mang], { type: r.mime }));
+    than = '<img src="' + anhUrl + '" alt="Biên lai của Meta" style="width:100%;max-height:75vh;object-fit:contain;border-radius:12px;background:#f2f4f7">';
+  } else {
+    return toast('Tệp biên lai không phải PDF hay ảnh. Bấm Đổi biên lai để đính lại PDF.', 6000);
+  }
+  ov.innerHTML = '<div class="shb" style="padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 12px)">' + dau + than + '</div>';
+  document.body.appendChild(ov);
+  var khung = ov.querySelector('iframe');
+  if (khung) khung.srcdoc = new TextDecoder('utf-8').decode(mang);
+  ov.onclick = function (e) {
+    if (e.target === ov || e.target.hasAttribute('data-n')) { ov.remove(); if (anhUrl) URL.revokeObjectURL(anhUrl); }
   };
 }
 /* ---------- 81. GIAO DIEN MOI "NGHE SI CONG NGHE" (ui-b), PR 1 nen ----------
@@ -91170,20 +91350,41 @@ function uiBCanhGiuaXong() {
   for (var i = 0; i < ds.length; i++) {
     try {
       var cs = window.getComputedStyle ? window.getComputedStyle(ds[i]) : null;
-      doc.push({ el: ds[i], kieu: uiBKieuCanh(cs ? cs.display : (ds[i].style && ds[i].style.display)), ta: cs ? cs.textAlign : '' });
+      doc.push({ el: ds[i], ghi: uiBCachCanh(cs || { display: ds[i].style && ds[i].style.display }) });
     } catch (e) { }
   }
   /* Lượt GHI. */
   for (var j = 0; j < doc.length; j++) {
-    var el = doc[j].el, kieu = doc[j].kieu, ta = doc[j].ta;
-    if (!kieu) continue;
-    try {
-      if (kieu.indexOf('grid') >= 0) { el.style.placeItems = 'center'; continue; }
-      el.style.display = kieu;
-      el.style.alignItems = 'center';
-      el.style.justifyContent = (ta === 'left' || ta === 'start') ? 'flex-start' : ((ta === 'right' || ta === 'end') ? 'flex-end' : 'center');
-    } catch (e) { }
+    var el = doc[j].el, ghi = doc[j].ghi;
+    for (var k in ghi) { try { el.style[k] = ghi[k]; } catch (e) { } }
   }
+}
+/* THUẦN (v923, anh Việt 20/12 "em bảo đã sửa hết dấu tick xanh bị lệch"): từ kiểu đã tính của ô chứa MỘT
+   biểu tượng, trả các thuộc tính style cần ghi để biểu tượng nằm giữa. Bản v898-v922 ghi đè justify-content
+   theo text-align cho CẢ ô đã tự canh giữa bằng flex: vòng bước (.buoc .so, thanh bước dùng chung veBuoc)
+   khai display:flex;justify-content:center nhưng text-align thừa hưởng "left" từ thẻ, nên máy ghi
+   justify-content:flex-start và dấu ✓ dạt sang trái 6 điểm trong vòng 32 điểm (đo trên site 20/12, màn
+   Nguồn đối soát). Nay: ô đã là flex/grid thì GIỮ cách canh tác giả đã khai, chỉ bổ sung trục còn để mặc
+   định (normal/stretch). Ô chưa là flex thì như cũ: thành flex, canh dọc giữa, canh ngang theo text-align.
+   Ca: kiem_thu/hanh_vi/dau_mot_minh_898.js. */
+function uiBCachCanh(cs) {
+  cs = cs || {};
+  var kieu = uiBKieuCanh(cs.display), ra = {};
+  if (!kieu) return ra;
+  var tuDo = function (v) { v = String(v || ''); return !v || v === 'normal' || v === 'stretch' || v === 'legacy' || v.indexOf('normal') === 0 || v.indexOf('stretch') === 0; };
+  var daCo = kieu === String(cs.display || '');
+  if (kieu.indexOf('grid') >= 0) {
+    if (tuDo(cs.alignItems)) ra.alignItems = 'center';
+    if (tuDo(cs.justifyItems)) ra.justifyItems = 'center';
+    return ra;
+  }
+  if (!daCo) ra.display = kieu;
+  if (tuDo(cs.alignItems)) ra.alignItems = 'center';
+  if (!daCo || tuDo(cs.justifyContent)) {
+    var ta = cs.textAlign;
+    ra.justifyContent = (ta === 'left' || ta === 'start') ? 'flex-start' : ((ta === 'right' || ta === 'end') ? 'flex-end' : 'center');
+  }
+  return ra;
 }
 function uiBGoiY(o) {
   if (o.getAttribute('data-uib-goi')) return;
@@ -100979,7 +101180,7 @@ async function htkThongTin(kb, ht, o, sangTaoDon) {
   }).join('') + (k ? '<div class="hk-nh" style="padding-top:8px">Kênh khác của khách tự hiện khi Sales nối hội thoại đó vào cùng hồ sơ.</div>' : '') + '</div>';
   var gds = ['Mới hỏi', 'Tư vấn', 'Lên đơn', 'Thanh toán', 'Đã nhận'], cur = gds.indexOf(x.giai_doan || 'Mới hỏi');
   html += '<div class="sec">Giai đoạn lần hỏi này</div><div class="card" style="padding:12px 8px"><div class="buoc hk-buoc">' + gds.map(function (g, i) {
-    return '<div class="b' + (i < cur ? ' xong' : i === cur ? ' dang' : '') + '" data-gd="' + h(g) + '" role="button" tabindex="0" data-phim="1"><div class="so">' + (i < cur ? '✓' : i + 1) + '</div><div class="t">' + h(g) + '</div></div>';
+    return '<div class="b' + (i < cur ? ' xong' : i === cur ? ' dang' : '') + (i > 0 && i <= cur ? ' lien' : '') + '" data-gd="' + h(g) + '" role="button" tabindex="0" data-phim="1"><div class="so">' + (i < cur ? '✓' : i + 1) + '</div><div class="t">' + h(g) + '</div></div>';
   }).join('') + '</div></div>';
   html += '<div class="sec">Ghi chú của Sales</div><div class="card">' + (d.ghi_chu || []).map(function (g) {
     return '<div class="hk-gc">' + h(g.noi_dung) + '<small>' + h([g.nguon === 'Hệ thống' ? 'Hệ thống' : (g.ten_nguoi || ''), htkGio(g.luc)].filter(Boolean).join(' · ')) + '</small></div>';

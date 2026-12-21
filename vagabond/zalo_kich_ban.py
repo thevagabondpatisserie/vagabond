@@ -1949,6 +1949,23 @@ def chay_tu_dong():
 
 # v645 (anh Việt 08/11/2026): thứ Hai Marketing nhận một tin tổng kết ưu đãi Zalo.
 KB_DO_HIEU_QUA = tuple(k["ma"] for k in KICH_BAN if k.get("doi_chung"))
+# v926 (anh Việt 21/12/2026): tin mời mua mà KHÔNG giữ nhóm đối chứng (Báo điểm,
+# nhắc sinh nhật, nhắc dịp...) vẫn cần một con số: bao nhiêu khách mua trong 7 ngày
+# sau tin, so với chính các khách đó 7 ngày trước tin. Không phải hiệu quả thuần
+# (không có nhóm so sánh), câu báo cáo nói rõ điều đó. Tin cảm ơn sau đơn, báo hoàn
+# điểm, đền bù không nằm đây vì không nhằm mời mua.
+KB_MUA_SAU_TIN = tuple(k["ma"] for k in KICH_BAN if not k.get("doi_chung")
+	and k["ma"] in ("bao_diem", "nhac_diem", "nhac_sinh_nhat", "sinh_nhat", "nhac_dip", "nhac_han", "gioi_thieu"))
+NGAY_MUA_SAU_TIN = 7
+# Mốc MUA của hoá đơn `si` cho mọi số "khách mua sau tin" của báo cáo tuần (Codex PR 898
+# 711df07): bill quầy lưu nháp rồi ghi sổ sau thì si.creation là lúc tạo nháp; lúc khách
+# mua thật là lúc ghi sổ, đọc ở dòng tích điểm hook cộng điểm ghi đúng lúc đó (cùng luật
+# _don_da_nhan). Đơn giao Pancake LUÔN lấy lúc tạo (đồng bộ dựng hoá đơn khi Đã nhận, tích
+# điểm có thể muộn hơn; Codex PR 898 2bafe2a), như _don_da_nhan chỉ đọc dòng tích điểm cho
+# bill không có custom_pancake_id. Bill không tích điểm thì cũng lấy lúc tạo.
+MOC_MUA_SQL = """(case when ifnull(si.custom_pancake_id, '') != '' then si.creation
+				else coalesce((select min(d.creation) from `tabVagabond So Diem` d where d.hoa_don = si.name
+				and d.loai = 'Tich tu hoa don'), si.creation) end)"""
 
 
 def ty_le(a, b):
@@ -1967,8 +1984,11 @@ def soan_bao_cao_tuan(so, den_ngay):
 	dong = ["Ưu đãi qua Zalo, 7 ngày tới %s" % ngay_vn(den_ngay)]
 	co = [(k["ten"], so_nguyen(gui.get(k["ma"]))) for k in KICH_BAN if so_nguyen(gui.get(k["ma"]))]
 	dong.append("Tin đã gửi: " + ("; ".join("%s %d" % x for x in co) if co else "chưa có tin nào"))
-	dong.append("Mã ưu đãi: phát %d, khách đã dùng %d, giảm %s, doanh thu các đơn có mã %s" % (
-		so_nguyen(so.get("ma_phat")), so_nguyen(so.get("ma_dung")), tien_vn(so.get("giam") or 0), tien_vn(so.get("doanh_thu") or 0)))
+	# v926 (Codex PR 905): tin này của Marketing nên cửa gửi (kenh_zalo.bo_dong_tien) bỏ
+	# CẢ DÒNG có số tiền (luật anh Việt 27/10/2026: tin ngoài Ban giám đốc, kế toán không
+	# hiện tiền). Dòng cũ ghép số mã với tiền giảm, doanh thu nên mất luôn số mã. Nơi
+	# phát soạn không tiền: chỉ giữ số đếm.
+	dong.append("Mã ưu đãi: phát %d, khách đã dùng %d" % (so_nguyen(so.get("ma_phat")), so_nguyen(so.get("ma_dung"))))
 	hq = so.get("hq") or {}
 	nhan, dc = hq.get("nhan") or [0, 0], hq.get("dc") or [0, 0]
 	a, b = ty_le(nhan[0], nhan[1]), ty_le(dc[0], dc[1])
@@ -1977,10 +1997,69 @@ def soan_bao_cao_tuan(so, den_ngay):
 			"khách nhận tin quay lại mua %d%% (%d/%d), nhóm đối chứng không nhận tin %d%% (%d/%d)"
 			% (a, nhan[0], nhan[1], b, dc[0], dc[1]))
 	else:
-		dong.append("Hiệu quả 30 ngày: chưa đủ dữ liệu để so với nhóm đối chứng")
+		ten_dc = ", ".join(k["ten"] for k in KICH_BAN if k["ma"] in KB_DO_HIEU_QUA)
+		dong.append("Hiệu quả 30 ngày so với nhóm đối chứng: chưa đủ dữ liệu. Chỉ đo cho thẻ có nhóm đối chứng (%s);"
+			" chưa có tin nào của các thẻ này gửi đủ 30 ngày" % ten_dc)
+	dong.extend(cau_mua_sau_tin(so.get("sau_tin")))
 	if so_nguyen(so.get("loi")):
 		dong.append("Lỗi gửi: %d tin. Xem Chăm sóc khách, Tin Zalo tự động." % so_nguyen(so.get("loi")))
 	return "\n".join(dong)
+
+
+def cau_mua_sau_tin(sau_tin):
+	"""Các dòng "Mua sau tin" của báo cáo tuần. THUẦN.
+
+	sau_tin: {ma: {"n": khách đủ ngày quan sát, "sau": khách mua sau tin, "truoc": khách
+	mua trong số ngày bằng vậy trước tin}}. Kịch bản chưa có khách đủ ngày thì bỏ qua.
+	Không có số tiền: tin Marketing, cửa gửi bỏ cả dòng có tiền (Codex PR 905)."""
+	sau_tin = sau_tin or {}
+	co = []
+	for k in KICH_BAN:
+		d = sau_tin.get(k["ma"]) or {}
+		n = so_nguyen(d.get("n"))
+		if not n:
+			continue
+		sau, truoc = so_nguyen(d.get("sau")), so_nguyen(d.get("truoc"))
+		co.append("%s: %d khách, %d khách mua (%d%%); %d ngày trước tin %d khách mua (%d%%)" % (
+			k["ten"], n, sau, ty_le(sau, n), NGAY_MUA_SAU_TIN, truoc, ty_le(truoc, n)))
+	if not co:
+		return []
+	return ["Mua trong %d ngày sau tin (thẻ không có nhóm đối chứng nên chỉ so với chính các khách đó trước tin;"
+		" tính khách nhận tin đã đủ %d ngày): %s" % (NGAY_MUA_SAU_TIN, NGAY_MUA_SAU_TIN, " | ".join(co))]
+
+
+def _so_mua_sau_tin(luc):
+	"""Số "Mua sau tin" cho KB_MUA_SAU_TIN: khách nhận tin Đã gửi trong 30 ngày qua mà đã
+	đủ 7 ngày quan sát (tin gửi 37 tới 7 ngày trước). Đếm theo KHÁCH trong từng kịch bản
+	(Codex PR 898: nhắc hạn gửi theo từng voucher nên một khách có thể nhận nhiều tin):
+	khách mua trong 7 ngày sau BẤT KỲ tin nào của khách trong kỳ là đã mua sau tin, đếm
+	một lần dù cửa sổ các tin giao nhau; "trước tin" là 7 ngày trước tin
+	đầu tiên của khách trong kỳ. Đọc đủ, không LIMIT."""
+	if not KB_MUA_SAU_TIN:
+		return {}
+	ra = {}
+	ky = "interval %d day" % NGAY_MUA_SAU_TIN
+	moc = MOC_MUA_SQL
+	dk_don = """si.customer = t.khach and si.docstatus = 1 and ifnull(si.is_return, 0) = 0 and ifnull(si.vgb_huy, 0) = 0"""
+	dk_tin = """kich_ban in %(kb)s and trang_thai = %(tt)s and luc_gui >= %(tu)s and luc_gui < %(den)s"""
+	# Đơn nằm trong 7 ngày sau một tin nào đó của đúng khách, đúng kịch bản, trong kỳ.
+	sau_tin = """exists(select 1 from `tabVagabond Tin Zalo Khach` t2 where t2.kich_ban = t.kich_ban and t2.khach = t.khach
+				and t2.trang_thai = %(tt)s and t2.luc_gui >= %(tu)s and t2.luc_gui < %(den)s
+				and """ + moc + """ > t2.luc_gui and """ + moc + """ < date_add(t2.luc_gui, """ + ky + """))"""
+	for r in frappe.db.sql("""select t.kich_ban,
+			exists(select 1 from `tabSales Invoice` si where """ + dk_don + """ and """ + sau_tin + """) sau,
+			exists(select 1 from `tabSales Invoice` si where """ + dk_don + """
+				and """ + moc + """ < t.moc and """ + moc + """ >= t.moc_truoc) truoc
+		from (select kich_ban, khach, min(luc_gui) moc,
+				date_add(min(luc_gui), interval -""" + str(NGAY_MUA_SAU_TIN) + """ day) moc_truoc from `tabVagabond Tin Zalo Khach`
+			where """ + dk_tin + """ and ifnull(khach, '') != '' group by kich_ban, khach) t""",
+			{"kb": KB_MUA_SAU_TIN, "tt": TT_GUI,
+			"tu": luc - timedelta(days=30 + NGAY_MUA_SAU_TIN), "den": luc - timedelta(days=NGAY_MUA_SAU_TIN)}, as_dict=True):
+		d = ra.setdefault(r.kich_ban, {"n": 0, "sau": 0, "truoc": 0})
+		d["n"] += 1
+		d["sau"] += 1 if int(r.sau or 0) else 0
+		d["truoc"] += 1 if int(r.truoc or 0) else 0
+	return ra
 
 
 def _so_bao_cao_tuan(luc):
@@ -2007,7 +2086,7 @@ def _so_bao_cao_tuan(luc):
 		rows = frappe.db.sql("""select t.trang_thai, ifnull(t.loi, '') loi,
 				exists(select 1 from `tabSales Invoice` si where si.customer = t.khach and si.docstatus = 1
 					and ifnull(si.is_return, 0) = 0 and ifnull(si.vgb_huy, 0) = 0
-					and si.creation > t.creation and si.creation < date_add(t.creation, interval 30 day)) mua
+					and """ + MOC_MUA_SQL + """ > t.creation and """ + MOC_MUA_SQL + """ < date_add(t.creation, interval 30 day)) mua
 			from `tabVagabond Tin Zalo Khach` t
 			where t.kich_ban in %s and t.creation >= %s and t.creation < %s""",
 			(KB_DO_HIEU_QUA, luc - timedelta(days=37), luc - timedelta(days=30)), as_dict=True)
@@ -2021,7 +2100,8 @@ def _so_bao_cao_tuan(luc):
 			hq[k][1] += 1
 			hq[k][0] += 1 if int(r.mua or 0) else 0
 	return {"gui": gui, "loi": loi, "ma_phat": int(ma_phat or 0), "ma_dung": int(d.get("n") or 0),
-		"giam": float(d.get("giam") or 0), "doanh_thu": float(d.get("dt") or 0), "hq": hq}
+		"giam": float(d.get("giam") or 0), "doanh_thu": float(d.get("dt") or 0), "hq": hq,
+		"sau_tin": _so_mua_sau_tin(luc)}
 
 
 def bao_cao_tuan():

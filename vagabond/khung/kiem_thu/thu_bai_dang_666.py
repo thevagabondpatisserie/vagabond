@@ -93,13 +93,16 @@ def _dang_zl():
 	def mang(pt, url, than):
 		if url.endswith("create"):
 			return _Tra({"error": 0, "data": {"token": "T1"}})
+		if url.endswith("getslice"):
+			return _Tra({"error": 0, "data": {"medias": []}})
 		lan["v"] += 1
 		return _Tra({"error": 0, "data": {} if lan["v"] < 3 else {"id": "A9"}})
 	ra, n = _zl(mang)
 	la("kết quả", ra, ("A9", ""))
-	la("chuỗi gọi", [(g[0], g[1]) for g in n], [("POST", "create"), ("POST", "verify"), ("POST", "verify"), ("POST", "verify")])
-	la("ảnh bìa là ảnh đầu đã công khai", n[0][2]["cover"]["photo_url"], "https://pub//f/1.jpg")
-	la("hỏi bằng mã tiến trình, gửi mã OA", (n[1][2], n[0][3]), ({"token": "T1"}, "TOK"))
+	# v926: đọc danh sách bài OA trước khi tạo (để sau này không nhận nhầm bài cũ trùng tiêu đề).
+	la("chuỗi gọi", [(g[0], g[1]) for g in n], [("GET", "getslice"), ("POST", "create"), ("POST", "verify"), ("POST", "verify"), ("POST", "verify")])
+	la("ảnh bìa là ảnh đầu đã công khai", n[1][2]["cover"]["photo_url"], "https://pub//f/1.jpg")
+	la("hỏi bằng mã tiến trình, gửi mã OA", (n[2][2], n[1][3]), ({"token": "T1"}, "TOK"))
 
 	def dut(pt, url, than):
 		raise IOError("mất mạng")
