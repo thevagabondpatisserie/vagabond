@@ -917,7 +917,7 @@ function mot(el, chon) { return el.querySelectorAll(chon)[0]; }
     bang('cùng mốc: ghép', m2.tai.getElementById('crmCdTen').getAttribute('value'), 'Tên soạn dở');
   });
 
-  await ca('v929 tấm Bộ lọc mới: dán danh sách số điện thoại, Đếm thử và Lưu gửi đúng danh sách', async function () {
+  await ca('v931 tấm Bộ lọc mới: dán danh sách số điện thoại, Đếm thử và Lưu gửi đúng danh sách', async function () {
     var m = dungMoi(QL, { ds_khach_loc: { so: 2, mo_ta: 'Trong danh sách 3 số điện thoại', ds: [] }, luu_bo_loc: { ok: 1, name: 'BL-9' } });
     m.g.crmSheetBoLoc(null, function () {});
     dung('có ô dán số và dòng giải thích', !!mot(sheet(m), '#crmBlSdt') && chu(sheet(m)).indexOf('Hệ thống bỏ số trùng') >= 0);
@@ -932,7 +932,7 @@ function mot(el, chon) { return el.querySelectorAll(chon)[0]; }
     bang('Lưu gửi tên và danh sách số', [ts.ten, JSON.parse(ts.loc).sdt], ['Khách hộp Tết 2026', ['0909123456', '84912345678', '0987654321']]);
   });
 
-  await ca('v929 chiến dịch: công tắc Gọi cả khách chưa được hỏi chỉ hiện khi có kênh Gọi điện; Lưu gửi đúng cờ', async function () {
+  await ca('v931 chiến dịch: công tắc Gọi cả khách chưa được hỏi chỉ hiện khi có kênh Gọi điện; Lưu gửi đúng cờ', async function () {
     var m = await moCd(QL, cdMau({ modified: '2026-12-21 09:00:00.000001' }), { luu_chien_dich: function (ts) { return cdMau({ goi_chua_hoi: JSON.parse(ts.dat).goi_chua_hoi }); } });
     var sw = mot(m.khung, '[data-crmcdchuahoi]');
     dung('có công tắc, mặc định tắt', !!sw && sw.getAttribute('aria-checked') === 'false');

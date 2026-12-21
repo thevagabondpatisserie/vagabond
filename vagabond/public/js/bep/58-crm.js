@@ -623,7 +623,7 @@ function crmSheetBoLoc(cu, xong) {
       (loc.mon ? '<button class="btn gh" data-crmblbomon="1" style="margin:6px 0 0;padding:9px;font-size:13px">Bỏ điều kiện món</button>' : '') +
       '<div style="font-size:12px;color:#0B7C93;font-weight:600;margin:12px 0 6px">CHỈ KHÁCH ĐÃ ĐỒNG Ý (không chọn là không xét)</div>' +
       kmHangChip(['Gọi điện', 'Zalo'].map(function (k) { return posChipNut('data-crmbldy="' + h(k) + '"', CRM_IC_KENH[k] + ' ' + h(k), loc.dong_y.indexOf(k) >= 0); }).join('')) +
-      /* v929 (anh Việt 21/12/2026): khách mua hộp Tết cũ chỉ có trên Fabi, Fabi không để lại món
+      /* v931 (anh Việt 21/12/2026): khách mua hộp Tết cũ chỉ có trên Fabi, Fabi không để lại món
          nên lọc theo danh sách số điện thoại xuất từ Fabi. */
       '<div style="font-size:12px;color:#0B7C93;font-weight:600;margin:12px 0 6px">CHỈ KHÁCH TRONG DANH SÁCH SỐ ĐIỆN THOẠI (để trống là không xét)</div>' +
       '<textarea class="nt" id="crmBlSdt" rows="4" placeholder="Dán số điện thoại, mỗi dòng một số hoặc cách nhau bằng dấu phẩy. Nhận cả dạng 84...">' + h((loc.sdt || []).join('\n')) + '</textarea>' +
@@ -915,7 +915,7 @@ function crmCdVe() {
     }).join('')) +
     '<div data-crmcdkenhgiai="1" style="font-size:12.5px;color:#667085;line-height:1.45;margin-top:2px">' + CRM_CD_KENH.map(function (x) {
       return '<div>' + x[1] + ': ' + x[2] + '</div>'; }).join('') + '</div>' +
-    /* v929 (anh Việt 21/12/2026): gọi cả khách chưa được hỏi đồng ý, mặc định tắt, chỉ khi có kênh Gọi điện. */
+    /* v931 (anh Việt 21/12/2026): gọi cả khách chưa được hỏi đồng ý, mặc định tắt, chỉ khi có kênh Gọi điện. */
     (+c.kenh_goi ? '<div style="display:flex;align-items:center;gap:10px;margin-top:10px">' +
       '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600">Gọi cả khách chưa được hỏi đồng ý</div>' +
       '<div style="font-size:12.5px;color:#667085;line-height:1.45">Bật: Sales gọi cả khách chưa từng được hỏi, hỏi luôn khách có đồng ý nhận tin không. Khách đã từ chối và khách trong Danh sách không quảng cáo vẫn bị loại. Tắt: chỉ gọi khách đã đồng ý. Bật hay tắt đều phải duyệt lại.</div></div>' +

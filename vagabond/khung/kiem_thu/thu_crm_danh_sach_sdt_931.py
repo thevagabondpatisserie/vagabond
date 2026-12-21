@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v929: chiến dịch lọc theo danh sách số điện thoại và tuỳ chọn gọi cả khách
+"""v931: chiến dịch lọc theo danh sách số điện thoại và tuỳ chọn gọi cả khách
 chưa được hỏi đồng ý.
 
 Anh Việt 21/12/2026: khách mua hộp Tết cũ chỉ còn số điện thoại trên Fabi
@@ -26,7 +26,7 @@ HN = "2026-12-21"
 
 # ------------------------------------------------------------ phần thuần
 
-@ca("v929 số điện thoại dán vào: đọc 84, +84, 0084, dấu chấm, khoảng trắng; số hỏng bỏ")
+@ca("v931 số điện thoại dán vào: đọc 84, +84, 0084, dấu chấm, khoảng trắng; số hỏng bỏ")
 def _sdt_loc():
 	la("đã chuẩn", crm.sdt_loc("0900000001"), "0900000001")
 	la("84", crm.sdt_loc("84900000001"), "0900000001")
@@ -40,7 +40,7 @@ def _sdt_loc():
 	la("rỗng", crm.sdt_loc(None), "")
 
 
-@ca("v929 danh sách số: tách dòng, phẩy, chấm phẩy; bỏ trùng giữ thứ tự; có trần")
+@ca("v931 danh sách số: tách dòng, phẩy, chấm phẩy; bỏ trùng giữ thứ tự; có trần")
 def _ds_sdt():
 	la("chuỗi nhiều dòng", crm.ds_sdt("0900000002\n84900000001, 0900000002;\n\nabc"),
 		["0900000002", "0900000001"])
@@ -50,7 +50,7 @@ def _ds_sdt():
 	la("trần", len(crm.ds_sdt(nhieu)), crm.SDT_TOI_DA)
 
 
-@ca("v929 bộ lọc giữ danh sách số và mô tả nói số lượng; không số thì không có khoá")
+@ca("v931 bộ lọc giữ danh sách số và mô tả nói số lượng; không số thì không có khoá")
 def _loc_sach():
 	loc = crm.loc_sach({"sdt": "0900000001\n0900000002\n0900000001", "nhom": ["Trung thành"]})
 	la("số đã chuẩn", loc.get("sdt"), ["0900000001", "0900000002"])
@@ -67,7 +67,7 @@ def _loc_sach():
 	dung("chỉ có số vẫn là bộ lọc", bool(crm.loc_sach({"sdt": ["0900000001"]})))
 
 
-@ca("v929 gọi cả khách chưa hỏi: chỉ kênh Gọi điện mở rộng, Từ chối vẫn loại, Zalo không đổi")
+@ca("v931 gọi cả khách chưa hỏi: chỉ kênh Gọi điện mở rộng, Từ chối vẫn loại, Zalo không đổi")
 def _kenh():
 	k = ["Gọi điện", "Zalo"]
 	la("tắt: chưa hỏi không được gọi", crm.kenh_duoc_lien_he({"dy_goi": "", "dy_zalo": ""}, k), [])
@@ -80,7 +80,7 @@ def _kenh():
 		{"dy_goi": "", "khong_quang_cao": 1}, {"kenh_goi": 1, "goi_chua_hoi": 1}), [])
 
 
-@ca("v929 bật hay tắt gọi cả khách chưa hỏi đều đổi nội dung duyệt, phải duyệt lại")
+@ca("v931 bật hay tắt gọi cả khách chưa hỏi đều đổi nội dung duyệt, phải duyệt lại")
 def _duyet():
 	a = crm.noi_dung_duyet({"kich_ban": "KB", "noi_dung_zalo": "Tin"})
 	b = crm.noi_dung_duyet({"kich_ban": "KB", "noi_dung_zalo": "Tin", "goi_chua_hoi": 1})
@@ -99,7 +99,7 @@ class D(dict):
 
 # ------------------------------------------------------------ đường duyệt và danh sách gọi (Codex PR #907)
 
-@ca("v929 Codex #907: giám đốc duyệt bản nháp đã bật gọi khách chưa hỏi thì giữ duyệt; đổi cờ sau duyệt thì mất")
+@ca("v931 Codex #907: giám đốc duyệt bản nháp đã bật gọi khách chưa hỏi thì giữ duyệt; đổi cờ sau duyệt thì mất")
 def _duyet_hook():
 	fr = crm.frappe
 	tren_so = {"trang_thai": "Nháp", "kich_ban": "Kịch bản gọi khách hộp Tết", "noi_dung_zalo": "Chào {ten}",
@@ -123,7 +123,7 @@ def _duyet_hook():
 	la("bật cờ sau khi duyệt bản tắt: mất duyệt", doc2.kich_ban_duyet, 0)
 
 
-@ca("v929 Codex #907: danh sách gọi của Sales đọc cờ chiến dịch; khách chưa hỏi có nút Gọi, Từ chối vẫn không")
+@ca("v931 Codex #907: danh sách gọi của Sales đọc cờ chiến dịch; khách chưa hỏi có nút Gọi, Từ chối vẫn không")
 def _ds_goi():
 	fr = crm.frappe
 	chung = dict(chien_dich="CD-1", ten_chien_dich="Tết", trang_thai="Chưa gọi", kenh_duoc="Gọi điện",
@@ -181,7 +181,7 @@ def _chay(db, where, ts, them=""):
 	return [r[0] for r in db.execute(sql.replace("%s", "?"), ts)]
 
 
-@ca("v929 lọc theo danh sách số chạy trên sqlite: khớp số hồ sơ; số Customer chỉ dùng khi hồ sơ trống số")
+@ca("v931 lọc theo danh sách số chạy trên sqlite: khớp số hồ sơ; số Customer chỉ dùng khi hồ sơ trống số")
 def _sql_loc():
 	db = _db()
 	w, ts = crm.dieu_kien_loc(crm.loc_sach({"sdt": "84900000001\n0900000002\n0900000003\n0900000004"}), HN)
@@ -192,7 +192,7 @@ def _sql_loc():
 	la("dán toàn số hỏng: không khách nào", _chay(db, w, ts), [])
 
 
-@ca("v929 Codex #907: lưu bộ lọc có ô số mà không số nào đọc được thì báo, không lưu")
+@ca("v931 Codex #907: lưu bộ lọc có ô số mà không số nào đọc được thì báo, không lưu")
 def _luu_bo_loc():
 	fr = crm.frappe
 	da_luu = []
@@ -212,7 +212,7 @@ def _luu_bo_loc():
 		la("số đọc được thì lưu", crm.luu_bo_loc("Khách hộp Tết", {"sdt": ["0900000001"]}), {"ok": 1, "name": "BL-1"})
 
 
-@ca("v929 mệnh đề đồng ý chạy trên sqlite: bật cờ thì gọi cả khách chưa hỏi, Từ chối vẫn loại, Zalo không đổi")
+@ca("v931 mệnh đề đồng ý chạy trên sqlite: bật cờ thì gọi cả khách chưa hỏi, Từ chối vẫn loại, Zalo không đổi")
 def _sql_dong_y():
 	db = _db()
 	w, ts = crm.dieu_kien_loc(crm.loc_sach({"sdt": "0900000001\n0900000002\n0900000003\n0900000004"}), HN)

@@ -250,7 +250,7 @@ def doi_dong_y(cu, moi):
 def kenh_duoc_lien_he(ho_so, kenh_chon, goi_chua_hoi=0):
 	"""Những kênh trong kenh_chon mà khách đã đồng ý. THUẦN.
 
-	goi_chua_hoi (v929, anh Việt 21/12/2026): chiến dịch bật "Gọi cả khách chưa
+	goi_chua_hoi (v931, anh Việt 21/12/2026): chiến dịch bật "Gọi cả khách chưa
 	được hỏi" thì kênh Gọi điện nhận cả khách Chưa hỏi; khách đã Từ chối vẫn loại.
 
 	kenh_chon: danh sách tên kênh ("Gọi điện", "Zalo", "Zalo OA"). Zalo OA cần
@@ -372,7 +372,7 @@ def loc_sach(loc):
 	  mon           mã món đã mua trên ERP (từ 08/2026)
 	  dong_y        danh sách kênh đã đồng ý (khớp MỘT kênh là đủ)
 	  sdt_hong      1 khi đã dán số mà không số nào đọc được: không khớp ai
-	  sdt           danh sách số điện thoại dán vào (v929), ví dụ khách mua hộp Tết
+	  sdt           danh sách số điện thoại dán vào (v931), ví dụ khách mua hộp Tết
 	                trên Fabi: Fabi không để lại món nên chỉ lọc được theo số
 	"""
 	if isinstance(loc, str):
@@ -415,7 +415,7 @@ def loc_sach(loc):
 	return ra
 
 
-# v929: trần số điện thoại trong một bộ lọc, đủ cho danh sách một mùa lễ mà câu
+# v931: trần số điện thoại trong một bộ lọc, đủ cho danh sách một mùa lễ mà câu
 # SQL vẫn gọn.
 SDT_TOI_DA = 5000
 
@@ -590,7 +590,7 @@ def noi_dung_duyet(cd):
 	"""
 	cd = cd or {}
 	ra = ((cd.get("kich_ban") or "").strip() + "\n\n" + (cd.get("noi_dung_zalo") or "").strip()).strip()
-	# v929: gọi cả khách chưa được hỏi là quyết định của giám đốc, bật hay tắt
+	# v931: gọi cả khách chưa được hỏi là quyết định của giám đốc, bật hay tắt
 	# đều phải duyệt lại.
 	if ra and int(cd.get("goi_chua_hoi") or 0):
 		ra += "\n\n[Gọi cả khách chưa được hỏi đồng ý]"
@@ -1392,7 +1392,7 @@ def luu_chien_dich(dat=None):
 	doc.kenh_goi = 1 if cint(dat.get("kenh_goi")) else 0
 	doc.kenh_zalo = 1 if cint(dat.get("kenh_zalo")) else 0
 	doc.kenh_oa = 1 if cint(dat.get("kenh_oa")) else 0
-	# v929: chỉ có nghĩa khi có kênh Gọi điện; đổi cờ là đổi ai được gọi nên
+	# v931: chỉ có nghĩa khi có kênh Gọi điện; đổi cờ là đổi ai được gọi nên
 	# phải duyệt lại (noi_dung_duyet tính cả cờ này).
 	doc.goi_chua_hoi = 1 if doc.kenh_goi and cint(dat.get("goi_chua_hoi")) else 0
 	doc.tieu_de_oa = (dat.get("tieu_de_oa") or "").strip()[:100]
