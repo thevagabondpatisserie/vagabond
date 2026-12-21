@@ -53,6 +53,32 @@ def tien(v):
 	return "{:,.0f}".format(flt(v)).replace(",", ".")
 
 
+def phai_chuyen(hs):
+	"""THUẦN: số tiền ngân hàng phải chuyển. Cùng luật ho_so_tt (v445, Codex #225 R4): số còn lại 0 là 0
+	(đã trừ hết tạm ứng), chỉ khi ô còn lại TRỐNG (chưa tính) mới lấy tổng đề nghị."""
+	con = hs.get("con_lai")
+	return flt(hs.get("tong_tien")) if con is None else flt(con)
+
+
+def dong_so_tien(hs):
+	"""THUẦN: dòng số tiền cho tin kế toán, giám đốc. Có trừ tạm ứng thì ghi cả tổng và số còn phải chuyển."""
+	tong = flt(hs.get("tong_tien"))
+	con = phai_chuyen(hs)
+	if abs(con - tong) < 1:
+		return ["Số tiền: %s đ" % tien(tong)]
+	return ["Tổng đề nghị: %s đ" % tien(tong), "Còn phải chuyển sau trừ tạm ứng: %s đ" % tien(con)]
+
+
+def dong_can_chuyen(hs):
+	"""THUẦN: dòng cho tin "đã duyệt, chờ chuyển tiền". Còn 0 thì không bảo chuyển khoản."""
+	con = phai_chuyen(hs)
+	if con < 1:
+		return ["Không còn tiền phải chuyển: tạm ứng đã trừ đủ tổng đề nghị %s đ." % tien(hs.get("tong_tien")),
+			"Bấm link rồi bấm Ghi nhận đã thanh toán để hoàn tất quyết toán, không chuyển khoản."]
+	return ["Số tiền cần chuyển: %s đ" % tien(con),
+		"Bấm link, chuyển khoản hoặc thêm vào lô chi, rồi bấm Ghi nhận đã thanh toán."]
+
+
 def ke_hoach(cu, moi, hs):
 	"""THUẦN: tin cần phát khi hồ sơ đổi từ `cu` sang `moi`. hs: dict các ô của hồ sơ
 	(name, ncc_ten, loai, tong_tien, con_lai, nguoi_tao, fin_boi, gd_boi, ly_do_tu_choi).
@@ -63,25 +89,26 @@ def ke_hoach(cu, moi, hs):
 	ten = hs.get("ncc_ten") or hs.get("ncc") or ""
 	loai = LOAI_TEN.get(hs.get("loai") or "", "")
 	dau = "Hồ sơ %s%s" % (ma, (" (" + loai + ")") if loai else "")
-	so = tien(hs.get("con_lai") if flt(hs.get("con_lai")) > 0 else hs.get("tong_tien"))
+	dong_tien = dong_so_tien(hs)
 	chung = {"link": duong_mo(ma, moi), "nguon": ma, "khoa": "hstt:%s:%s:%s" % (ma, moi, hs.get("lan") or "")}
 	lap = hs.get("nguoi_tao") or ""
 	if moi == TT_CHO_FIN:
 		return dict(chung, loai="viec", chu_de="cong_no", ma_tin="kt_hstt_cho_kiem", kiem="hstt_cho_ke_toan",
 			tieu_de="%s chờ kế toán kiểm" % dau,
-			dong=["Nhà cung cấp: %s" % ten, "Số tiền: %s đ" % so, "Bấm link, kiểm hoá đơn rồi bấm Kế toán duyệt hoặc Từ chối."],
+			dong=["Nhà cung cấp: %s" % ten] + dong_tien + ["Bấm link, kiểm hoá đơn rồi bấm Kế toán duyệt hoặc Từ chối."],
 			mang="kt_cong_no", vai_giu=VAI_FIN, tru_giu=[lap])
 	if moi == TT_CHO_GD:
+		ky_lai = ["Tài khoản nhận tiền vừa đổi sau khi giám đốc đã duyệt: kiểm tên, số tài khoản, ngân hàng mới."] \
+			if hs.get("ky_lai") else []
 		return dict(chung, loai="viec", chu_de="cong_no", ma_tin="bgd_hstt_cho_duyet", kiem="hstt_cho_giam_doc",
-			tieu_de="%s chờ giám đốc duyệt" % dau,
-			dong=["Nhà cung cấp: %s" % ten, "Số tiền: %s đ" % so,
-				"Kế toán đã kiểm: %s" % (hs.get("fin_ten") or "chưa ghi"), "Bấm link rồi bấm Giám đốc duyệt hoặc Từ chối."],
+			tieu_de="%s chờ giám đốc %s" % (dau, "duyệt lại (đã đổi tài khoản nhận)" if ky_lai else "duyệt"),
+			dong=["Nhà cung cấp: %s" % ten] + dong_tien + ky_lai +
+				["Kế toán đã kiểm: %s" % (hs.get("fin_ten") or "chưa ghi"), "Bấm link rồi bấm Giám đốc duyệt hoặc Từ chối."],
 			nguoi_giu=[list(hs.get("gd_ds") or [])], vai_giu=VAI_GD, tru_giu=[lap, hs.get("fin_boi") or ""])
 	if moi == TT_DA_DUYET:
 		return dict(chung, loai="viec", chu_de="cong_no", ma_tin="kt_hstt_da_duyet", kiem="hstt_da_duyet",
 			tieu_de="%s giám đốc đã duyệt, chờ chuyển tiền" % dau,
-			dong=["Nhà cung cấp: %s" % ten, "Số tiền cần chuyển: %s đ" % so,
-				"Bấm link, chuyển khoản hoặc thêm vào lô chi, rồi bấm Ghi nhận đã thanh toán."],
+			dong=["Nhà cung cấp: %s" % ten] + dong_can_chuyen(hs),
 			nguoi_giu=[[hs.get("fin_boi") or ""]], mang="kt_cong_no", vai_giu=VAI_FIN)
 	if moi == TT_TU_CHOI:
 		ly = (hs.get("ly_do_tu_choi") or "").strip() or "chưa ghi lý do"
@@ -147,6 +174,25 @@ def bao_doi_buoc(doc):
 		if chet_giao_dich(e):
 			raise
 		frappe.log_error(frappe.get_traceback(), "tin_ho_so_tt: bao doi buoc loi")
+
+
+def bao_ky_lai(doc):
+	"""Gọi từ ho_so_tt._doi_tk_thi_ky_lai: đổi tài khoản nhận sau khi đã duyệt hạ hồ sơ về Chờ giám đốc
+	bằng db_set (không chạy on_update), nên phải báo ở đây. Khoá mang mốc giờ của lần đổi: tin duyệt lần
+	trước (cùng bước Chờ giám đốc, cùng mốc sửa vì db_set không đổi modified) không được chặn trùng."""
+	try:
+		hs = _hs(doc)
+		hs["ky_lai"] = 1
+		hs["lan"] = "doi_tk:" + str(frappe.utils.now())
+		kh = ke_hoach(TT_DA_DUYET, TT_CHO_GD, hs)
+		if kh:
+			_phat(kh)
+	except Exception as e:
+		from vagabond.kenh_zalo import chet_giao_dich
+
+		if chet_giao_dich(e):
+			raise
+		frappe.log_error(frappe.get_traceback(), "tin_ho_so_tt: bao ky lai loi")
 
 
 def bao_thu_loi(doc, vi_sao):

@@ -3817,6 +3817,11 @@ def _doi_tk_thi_ky_lai(doc):
 	doc.db_set("trang_thai", TT_CHO_GD, update_modified=False)
 	doc.db_set("gd_boi", "", update_modified=False)
 	doc.db_set("gd_luc", None, update_modified=False)
+	# v930 (Codex #915): db_set không chạy on_update nên tin "chờ giám đốc duyệt lại" báo thẳng ở đây,
+	# cùng giao dịch với lần đổi (hai cửa sua_tk_nhan, doi_tk_nhan đều qua hàm này rồi mới commit).
+	from vagabond.tin_ho_so_tt import bao_ky_lai
+
+	bao_ky_lai(doc)
 	return cu
 
 

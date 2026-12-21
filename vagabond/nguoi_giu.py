@@ -256,18 +256,21 @@ def luu_mang(mang=None, nguoi=None):
 	except ValueError as e:
 		frappe.throw(str(e))
 	# Loại 1 (đọc trước khoá): hai người lưu hai mảng cùng lúc không được làm mất mảng của nhau.
-	# Khoá tên rồi đọc bảng THẲNG từ sổ (không qua bộ nhớ đệm), ghi, nhả khoá.
+	# Khoá tên; đọc bảng bằng LOCKING READ (for update đọc bản đã commit mới nhất, không theo ảnh
+	# chụp đầu giao dịch); ghi; COMMIT rồi mới nhả khoá (Codex #915: nhả trước commit thì người sau
+	# lấy được khoá mà vẫn đọc bảng cũ, ghi đè mất mảng vừa lưu).
 	if not frappe.db.sql("select get_lock(%s, 10)", (KHOA,))[0][0]:
 		frappe.throw("Đang có người sửa người giữ việc. Đợi vài giây rồi bấm lại.")
 	try:
 		cu = frappe.db.sql("""select defvalue from `tabDefaultValue`
-			where parent='__default' and defkey=%s order by modified desc limit 1""", (KHOA,))
+			where parent='__default' and defkey=%s order by modified desc limit 1 for update""", (KHOA,))
 		bang = doc_bang(cu[0][0] if cu else "")
 		if ds:
 			bang[m] = ds
 		else:
 			bang.pop(m, None)
 		frappe.defaults.set_global_default(KHOA, json.dumps(bang, ensure_ascii=False))
+		frappe.db.commit()
 	finally:
 		frappe.db.sql("select release_lock(%s)", (KHOA,))
 	return danh_sach_mang()

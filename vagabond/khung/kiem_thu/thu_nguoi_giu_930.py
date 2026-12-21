@@ -280,3 +280,90 @@ def _js_mo():
 	dung("scrHoSoTT mở thẳng hồ sơ khi có HS_MO", "if (HS_MO) {" in nguon and "return go(function () { return scrHoSoTTView(moNgay.mo); });" in nguon)
 	dung("đường màn có trong VGB_DUONG", "'ho-so-thanh-toan': 'APPTT'" in (GOI / "public/js/bep/02-trang-chu.js").read_text(encoding="utf-8"))
 	dung("hồ sơ gọi báo ở on_update", "bao_doi_buoc(self)" in (GOI / "vagabond/doctype/vagabond_ho_so_tt/vagabond_ho_so_tt.py").read_text(encoding="utf-8"))
+
+
+@ca("v930 (Codex #915) số còn phải chuyển 0 là 0: tin đã duyệt không bảo chuyển tổng tiền; ô còn lại trống mới lấy tổng")
+def _so_du_khong():
+	k = th.ke_hoach("Cho giam doc", "Da duyet", HS)
+	nd = " | ".join(k["dong"])
+	dung("còn 0: không ghi cần chuyển tổng", "Số tiền cần chuyển: 1.250.000" not in nd)
+	dung("còn 0: báo hoàn tất quyết toán, không chuyển khoản", "Không còn tiền phải chuyển" in nd and "không chuyển khoản" in nd)
+	dung("còn 0: không có câu chuyển khoản hoặc lô chi", "chuyển khoản hoặc thêm vào lô chi" not in nd)
+	k = th.ke_hoach("Cho giam doc", "Da duyet", dict(HS, con_lai=None))
+	dung("ô trống: lấy tổng", "Số tiền cần chuyển: 1.250.000 đ" in k["dong"])
+	k = th.ke_hoach("Cho giam doc", "Da duyet", dict(HS, con_lai=400000))
+	dung("trừ một phần: số còn lại", "Số tiền cần chuyển: 400.000 đ" in k["dong"])
+	k = th.ke_hoach("Nhap", "Cho ke toan", dict(HS, con_lai=400000))
+	la("kế toán thấy cả tổng và số còn phải chuyển", [d for d in k["dong"] if d.endswith(" đ")],
+		["Tổng đề nghị: 1.250.000 đ", "Còn phải chuyển sau trừ tạm ứng: 400.000 đ"])
+	k = th.ke_hoach("Nhap", "Cho ke toan", dict(HS, con_lai=1250000))
+	la("không trừ tạm ứng: một dòng số tiền", [d for d in k["dong"] if d.endswith(" đ")], ["Số tiền: 1.250.000 đ"])
+	la("phai_chuyen 0 giữ 0", th.phai_chuyen({"tong_tien": 5, "con_lai": 0}), 0.0)
+
+
+class _HsGia:
+	def __init__(self):
+		self.trang_thai = "Da duyet"
+		self.name = "APP-261221-000007"
+		self.ten_nhan = self.stk_nhan = self.ngan_hang_nhan = "-"
+		self.ghi = []
+
+	def get(self, k, d=None):
+		return getattr(self, k, d)
+
+	def db_set(self, k, v, update_modified=True):
+		setattr(self, k, v)
+		self.ghi.append(k)
+
+
+@ca("v930 (Codex #915) đổi tài khoản nhận sau khi đã duyệt: hồ sơ về Chờ giám đốc VÀ có tin duyệt lại, khoá mới không trùng tin cũ")
+def _ky_lai():
+	from vagabond import ho_so_tt as hst
+
+	phat = []
+	doc = _HsGia()
+	with patch.object(th, "_hs", lambda d: dict(HS)), patch.object(th, "_phat", lambda kh: phat.append(kh)), \
+			patch.object(th.frappe.utils, "now", lambda: "2026-12-22 09:00:00.123456", create=True):
+		hst._doi_tk_thi_ky_lai(doc)
+	la("hạ về chờ giám đốc", doc.trang_thai, "Cho giam doc")
+	la("đúng một tin", len(phat), 1)
+	k = phat[0]
+	la("mã tin giám đốc", k["ma_tin"], "bgd_hstt_cho_duyet")
+	dung("tiêu đề ghi duyệt lại", "duyệt lại" in k["tieu_de"])
+	dung("có dòng đổi tài khoản", any("Tài khoản nhận tiền vừa đổi" in d for d in k["dong"]))
+	dung("khoá khác tin chờ giám đốc lần trước", k["khoa"] != th.ke_hoach("Cho ke toan", "Cho giam doc", HS)["khoa"])
+	phat.clear()
+	doc2 = _HsGia()
+	doc2.trang_thai = "Cho ke toan"
+	with patch.object(th, "_hs", lambda d: dict(HS)), patch.object(th, "_phat", lambda kh: phat.append(kh)):
+		hst._doi_tk_thi_ky_lai(doc2)
+	la("đối chứng: chưa duyệt thì không hạ bước, không tin", (doc2.trang_thai, phat), ("Cho ke toan", []))
+	nguon = (GOI / "ho_so_tt.py").read_text(encoding="utf-8")
+	la("hai cửa đổi tài khoản đều qua _doi_tk_thi_ky_lai", nguon.count("cu_tk = _doi_tk_thi_ky_lai(doc)"), 2)
+
+
+@ca("v930 (Codex #915) lưu người giữ: khoá, đọc bằng for update, ghi, COMMIT rồi mới nhả khoá")
+def _luu_thu_tu():
+	f = ng.frappe
+	vet = []
+
+	def sql(q, a=None):
+		q1 = " ".join(q.split())
+		if "get_lock" in q1:
+			vet.append("khoa")
+			return [[1]]
+		if "release_lock" in q1:
+			vet.append("nha")
+			return [[1]]
+		vet.append("doc_for_update" if q1.endswith("for update") else "doc")
+		return [['{"kt_tien": ["kt2@vi-du.vn"]}']]
+	luu = {}
+	with patch.object(ng, "_sua_duoc", lambda: True), patch.object(ng, "danh_sach_mang", lambda: "ok"), \
+			patch.object(f, "get_all", lambda *a, **k: ["kt1@vi-du.vn", "kt2@vi-du.vn"], create=True), \
+			patch.object(f.db, "sql", sql, create=True), \
+			patch.object(f.db, "commit", lambda: vet.append("commit"), create=True), \
+			patch.object(f, "defaults", type("D", (), {"set_global_default": staticmethod(
+				lambda k, v: (vet.append("ghi"), luu.update({k: v})))}), create=True):
+		ng.luu_mang("kt_cong_no", json.dumps(["kt1@vi-du.vn"]))
+	la("thứ tự", vet, ["khoa", "doc_for_update", "ghi", "commit", "nha"])
+	la("giữ mảng người khác vừa lưu", json.loads(luu[ng.KHOA]), {"kt_tien": ["kt2@vi-du.vn"], "kt_cong_no": ["kt1@vi-du.vn"]})
