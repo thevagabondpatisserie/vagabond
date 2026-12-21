@@ -171,8 +171,7 @@ def _ap(doc, b):
 	doc.ten_khach = b["ten_khach"]
 	doc.sdt_khach = b["sdt_khach"]
 	# Màn Đơn tiệc / B2B đọc ô Mô tả làm thực đơn: giữ một nguồn là bảng món.
-	doc.mo_ta = "\n".join("- %s x %s%s" % (m["ten"], t.so_gon(m["sl"]), (" (%s)" % m["ghi_chu"]) if m["ghi_chu"] else "")
-		for m in b["mon"])
+	doc.mo_ta = t.mo_ta_thuc_don(b["mon"])
 	doc.set("mon_event", [])
 	for m in b["mon"]:
 		doc.append("mon_event", {"item_code": m["ma"] or None, "ten": m["ten"], "sl": m["sl"], "dvt": m["dvt"],
@@ -210,7 +209,13 @@ def _bao_bep(doc, kieu, thay_doi=None, ma_yc=None):
 		kenh_zalo.bao_hoac_ghi_loi("thong_bao", "san_xuat", tieu_de, dong,
 			link=vtd._url("/event-sap-toi?mo=%s" % doc.name),
 			khoa=t.khoa_tin_bep(doc.name, kieu, cint(doc.ban_so), ma_yc), nguon=doc.name, ma_tin="bep_event")
-	except Exception:
+	except Exception as e:
+		# Deadlock, chờ khoá quá hạn: MariaDB đã rollback cả giao dịch (kể cả đơn vừa lưu),
+		# nên phải để lỗi đi lên, không báo lưu thành công (Codex #913 vòng 4).
+		from vagabond.loi_csdl import chet_giao_dich
+
+		if chet_giao_dich(e):
+			raise
 		frappe.log_error(frappe.get_traceback(), "don_event: báo bếp %s" % doc.name)
 
 

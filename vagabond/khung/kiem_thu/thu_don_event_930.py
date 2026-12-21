@@ -184,3 +184,55 @@ def _hanh_vi():
 	la("link Zalo mở thẳng đơn, bếp trưởng có Đồng ý đổi", k.get("zalo"), {"goi": ["HDBH-2026-0003"], "dong_y": True})
 	la("mạng chậm: lùi rồi trả lời về không vẽ đè", k.get("cham"), {"ve_them": 0})
 	la("nháp đơn event mở lại đúng chữ", k.get("nhap"), {"so": 1, "loai": "don_event", "ten": "Tiệc giả nháp"})
+
+
+@ca("v930 Codex vòng 4: thực đơn ở ô Mô tả giữ đơn vị; tin Zalo lỗi làm chết giao dịch thì để lỗi đi lên, lỗi khác không chặn lưu")
+def _vong4():
+	a = t.mo_ta_thuc_don([{"ten": "Trà giả", "sl": 4, "dvt": "bình", "ghi_chu": ""}])
+	b = t.mo_ta_thuc_don([{"ten": "Trà giả", "sl": 4, "dvt": "lít", "ghi_chu": "ít ngọt"}])
+	la("4 bình", a, "- Trà giả x 4 bình")
+	la("4 lít kèm ghi chú", b, "- Trà giả x 4 lít (ít ngọt)")
+	la("tóm tắt món trên danh sách, tin Zalo cũng giữ đơn vị", t.tom_tat_mon([{"ten": "Trà giả", "sl": 4, "dvt": "bình"}]), "Trà giả 4 bình")
+	la("không đơn vị vẫn như cũ", t.mo_ta_thuc_don([{"ten": "Su", "sl": 2.5, "dvt": "", "ghi_chu": ""}]), "- Su x 2,5")
+
+	import sys
+	import types
+	from unittest import mock
+
+	from vagabond.khung.kiem_thu import nen
+
+	nen.gia_lap()
+	import vagabond
+	from vagabond import don_event as de
+
+	class Deadlock(Exception):
+		pass
+
+	Deadlock.__name__ = "QueryDeadlockError"
+	nhat = []
+
+	def _goi_tin(loi):
+		kz = types.ModuleType("vagabond.kenh_zalo")
+
+		def bao(*a, **k):
+			raise loi
+		kz.bao_hoac_ghi_loi = bao
+		vt = types.ModuleType("vagabond.viec_tu_dong")
+		vt._url = lambda u: u
+		doc = types.SimpleNamespace(name="HDBH-GIA-1", ma_event="EV2612-001", ban_so=1)
+		with mock.patch.dict(sys.modules, {"vagabond.kenh_zalo": kz, "vagabond.viec_tu_dong": vt}), \
+			mock.patch.object(vagabond, "kenh_zalo", kz, create=True), \
+			mock.patch.object(vagabond, "viec_tu_dong", vt, create=True), \
+			mock.patch.object(de, "_cho_tin", lambda d: {}), \
+			mock.patch.object(de.t, "tin_bep", lambda *a: ("td", [])), \
+			mock.patch.object(de.frappe, "flags", types.SimpleNamespace(), create=True), \
+			mock.patch.object(de.frappe, "log_error", lambda *a, **k: nhat.append(1), create=True):
+			try:
+				de._bao_bep(doc, "moi")
+				return "nuot"
+			except Deadlock:
+				return "di_len"
+
+	la("deadlock khi ghi tin: lỗi đi lên", _goi_tin(Deadlock("deadlock")), "di_len")
+	la("lỗi gửi tin thường: ghi Error Log, không chặn", _goi_tin(RuntimeError("mạng")), "nuot")
+	la("ghi Error Log đúng một lần", len(nhat), 1)

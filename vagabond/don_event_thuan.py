@@ -134,6 +134,12 @@ def _sl_dv(d):
 	return so_gon(d["sl"]) + (" " + d["dvt"] if d.get("dvt") else "")
 
 
+def mo_ta_thuc_don(mon):
+	"""THUẦN. Ô Mô tả mà màn Đơn tiệc / Xuất cho event đọc làm thực đơn: giữ đơn vị (4 bình khác 4 lít)."""
+	return "\n".join("- %s x %s%s" % (m["ten"], _sl_dv(m), (" (%s)" % m["ghi_chu"]) if m.get("ghi_chu") else "")
+		for m in mon)
+
+
 def so_gon(x):
 	"""1.0 -> '1', 1.5 -> '1,5'. THUẦN."""
 	f = float(x or 0)
@@ -294,7 +300,7 @@ def dem_tt(rows):
 def tom_tat_mon(mon, toi_da=6):
 	"""'Croissant 160, Su kem 100 và 3 món nữa'. THUẦN (2b điều 17: không nối dài vô hạn)."""
 	mon = list(mon or [])
-	chu = ", ".join("%s %s" % (m["ten"], so_gon(m["sl"])) for m in mon[:toi_da])
+	chu = ", ".join("%s %s" % (m["ten"], _sl_dv(m)) for m in mon[:toi_da])
 	if len(mon) > toi_da:
 		chu += " và %d món nữa" % (len(mon) - toi_da)
 	return chu
