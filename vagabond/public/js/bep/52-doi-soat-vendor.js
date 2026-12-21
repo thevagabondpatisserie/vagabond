@@ -716,7 +716,7 @@ async function scrDsvnCt() {
     '<div style="font-size:24px;font-weight:800">' + money(n.thuc_nhan) + ' đ</div>' + dsvnChip(n.trang_thai) + '</div>' +
     '<div style="font-size:13px;color:#667085">' + dsvnNhan(n.nhom) + ' · ' + money(n.so_dong) + ' dòng</div>' +
     '<div style="margin-top:6px">' + dsvnDuongChip(kq.duong || dsvnDuongCua(n)) + '</div>' +
-    (typeof veBuoc === 'function' ? veBuoc(DSVN_BUOC.map(function (ten, i) { return { ten: ten, loi: bc.tt.charAt(i) === 'd' }; }),
+    (typeof veBuoc === 'function' ? veBuoc(DSVN_BUOC.map(function (ten, i) { return { ten: ten, loi: bc.tt.charAt(i) === 'd', xong: bc.tt.charAt(i) === 'x' }; }),
       bc.hien - 1, 'Tiến độ đối soát') : dsvnThanhBuoc(bc.tt, bc.ghi)) + '</div>';
   /* v641: sáu bước, mỗi bước một dòng kết quả do máy chủ viết. */
   var them = { 4: (t.tien_ve ? t.tien_ve : '') + (n.giao_dich_ngan_hang ? ' (' + n.giao_dich_ngan_hang.split('\n').join(', ') + ')' : ''),

@@ -380,6 +380,27 @@ Từ khoá: nhắc sinh nhật, sinh nhật sắp tới, trước sinh nhật 7 
 - Lúc gửi hệ thống xem lại: khách rút đồng ý, vào Danh sách không quảng cáo hay sinh nhật đã qua thì bỏ qua.
 - Hai tin chạy độc lập. Đặt cùng số ngày thì khách nhận hai tin trong cùng một ngày.
 
+## Mời đặt sớm hộp Tết Eau de Mùi qua Zalo
+Từ khoá: đặt sớm hộp Tết, Eau de Mùi, Tết Đinh Mùi, mời đặt Tết, tin Zalo Tết, hộp quà Tết
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý Sales, Marketing | Tin Zalo tự động (/tin-zalo-tu-dong) | [[Cài đặt]], [[Gửi thử]] |
+
+**Trước đây:** muốn mời khách đặt sớm hộp Tết phải tự nhắn từng khách hay đăng bài.
+
+**Từ nay:** kịch bản Đặt sớm hộp Tết Eau de Mùi gửi khách đã đồng ý nhận tin Zalo, không nằm trong Danh sách không quảng cáo, một lời mời đặt sớm, tặng kèm khăn bandana, không kèm voucher. Mỗi khách một tin trong cả mùa Tết, khách mua gần nhất gửi trước. Tự ngừng gửi từ mùng 1 Tết (06/02/2027). Mặc định TẮT.
+
+**Bạn cần làm**
+1. Marketing đăng ký mẫu Zalo mời đặt sớm hộp Tết, chờ duyệt, lấy ID mẫu. Mẫu ghi rõ quà tặng kèm khăn bandana, dùng các tham số ten_khach, hang, tong_diem.
+2. Bấm [[Tin Zalo tự động]], thẻ Đặt sớm hộp Tết Eau de Mùi, bấm [[Cài đặt]], dán mã mẫu.
+3. Ô CHỈ GỬI KHÁCH CÓ MUA TRONG (NGÀY): mặc định 365, để 0 là gửi mọi khách đã đồng ý. Chọn trần tin mỗi ngày, bấm [[Lưu cài đặt]].
+4. Bấm [[Gửi thử]] về số của mình rồi mới bật công tắc. Hết đợt đặt sớm thì tắt công tắc.
+
+**Lưu ý**
+- Lúc gửi hệ thống xem lại: khách rút đồng ý hay vào Danh sách không quảng cáo thì bỏ qua.
+- Hết chỗ trong ngày thì khách còn lại gửi các ngày sau.
+
 ## Đọc báo cáo ưu đãi Zalo thứ Hai
 Từ khoá: báo cáo ưu đãi, báo cáo tuần, hiệu quả voucher, mã đã dùng, doanh thu từ mã, nhóm đối chứng, Marketing
 
@@ -392,13 +413,33 @@ Từ khoá: báo cáo ưu đãi, báo cáo tuần, hiệu quả voucher, mã đ�
 | Dòng | Đọc thế nào |
 |---|---|
 | Tin đã gửi | Số tin từng kịch bản |
-| Mã ưu đãi | Mã đã phát, khách đã dùng, tiền giảm, doanh thu các đơn có mã |
+| Mã ưu đãi | Mã đã phát, khách đã dùng. Tin nhóm Marketing không hiện số tiền |
 | Hiệu quả 30 ngày | Tỉ lệ khách quay lại mua trong 30 ngày: nhóm nhận tin so với nhóm đối chứng không nhận. Chỉ tính khách nhận tin 30 tới 37 ngày trước, tức đã đủ 30 ngày để mua lại |
 | Lỗi gửi | Số tin lỗi, xem ở màn Tin Zalo tự động, nút [[Tin đã gửi]] |
 
 **Lưu ý**
 - Nhóm nhận tin quay lại cao hơn hẳn nhóm đối chứng thì kịch bản đáng giữ. Ngang nhau thì xem lại mức ưu đãi.
 - Muốn nhóm nào nhận tin: Cài đặt lõi, nhóm Zalo, ô Tin nhận, tích Báo cáo ưu đãi Zalo.
+
+## Đọc dòng Mua trong 7 ngày sau tin của báo cáo ưu đãi
+Từ khoá: mua sau tin, hiệu quả Báo điểm, đo tin Zalo, chưa đủ dữ liệu, nhóm đối chứng, báo cáo thứ Hai, Marketing
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, Ban giám đốc | Tin Zalo nhóm Marketing, báo cáo ưu đãi thứ Hai | Không có, máy tự gửi |
+
+Báo điểm Club, nhắc sinh nhật, nhắc dịp, nhắc mã, nhắc điểm, cảm ơn giới thiệu không giữ nhóm đối chứng, nên báo cáo đo bằng dòng Mua trong 7 ngày sau tin.
+
+| Số | Nghĩa |
+|---|---|
+| Khách | Khách nhận tin trong 30 ngày qua, đã đủ 7 ngày sau tin |
+| Khách mua | Khách mua trong 7 ngày sau tin (khách nhận nhiều tin tính một lần) |
+| 7 ngày trước tin | Trong chính các khách đó, bao nhiêu người mua trong 7 ngày trước tin, để so |
+
+**Lưu ý**
+- Đơn huỷ, trả hàng không tính.
+- Không có nhóm so sánh nên chưa phải hiệu quả thuần: mua sau tin cao hơn hẳn trước tin là dấu hiệu tốt.
+- Hiệu quả 30 ngày ghi "chưa đủ dữ liệu" khi Đơn thứ hai, Mời khách lâu chưa quay lại (các thẻ có nhóm đối chứng) chưa có tin nào gửi đủ 30 ngày, thường vì đang tắt.
 
 ## Xem tin Zalo đã gửi cho khách và vì sao tin không đi
 Từ khoá: sổ tin Zalo, tin đã gửi, tin chờ gửi, tin lỗi, bỏ qua, khách không nhận được tin, Zalo báo lỗi, hết hạn mức, hết tiền Zalo, khách từ chối nhận tin

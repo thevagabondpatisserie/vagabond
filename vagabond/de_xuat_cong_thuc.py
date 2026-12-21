@@ -146,6 +146,9 @@ NHOM_NL_CONG_THUC = (
 	"Bán thành phẩm Bánh", "Bán thành phẩm Nước", "Nhân bán thành phẩm",
 )
 NHOM_BAO_BI = ("Bao bì",)
+# Bán thành phẩm (cùng cây nhóm): mã nhóm này chưa có công thức thì Bếp ghi công thức
+# cho nó ngay trên phiếu (21/12, ct_cho_ma).
+NHOM_BTP = ("Bán thành phẩm Bánh", "Bán thành phẩm Nước", "Nhân bán thành phẩm")
 
 # Chữ viết tắt của Bếp trên sổ (cả tên viết, đã bỏ dấu) -> các cách gọi đầy đủ để tìm mã.
 # Chỉ áp khi CẢ tên viết đúng bằng chữ tắt: "Raspberry gel" vẫn là gel, "Gel" là gel mass.
@@ -236,6 +239,52 @@ def goi_y_cac_size(dong, sizes):
 	return {"goc": goc, "gram": goi_y_dong(dong, sizes, goc)}
 
 
+def can_cong_thuc(x):
+	"""Dòng có công thức con viết trong phiếu: thành phần mới (chưa có mã), hoặc mã
+	BTP có sẵn chưa có công thức mà Bếp ghi công thức cho nó (cờ ct_cho_ma, 21/12:
+	Khải tạo mã trước, Bếp chưa gắn được công thức vào mã đó). THUẦN."""
+	return not x.get("ma") or bool(x.get("ct_cho_ma"))
+
+
+def dien_size_may(d):
+	"""Bếp chỉ ghi gram một size (21/12, anh Việt chọn): các size tròn còn lại máy
+	tự tính theo diện tích khuôn từ size tròn ĐẦU TIÊN người đã ghi (goi_y_dong,
+	dòng thành phẩm giữ nguyên số). Ô máy điền ghi trong x["gram_may"] và tính lại
+	MỖI lần lưu (gốc đổi, Vào đâu đổi thì số theo); người gõ vào ô nào thì ô đó
+	thôi là của máy. Không còn gốc thì xoá các ô máy điền. Slice, khuôn vuông
+	không tính. Sửa tại chỗ, trả lại d. THUẦN."""
+	sizes = list(d.get("sizes") or [])
+	for x in d.get("dong") or []:
+		if not isinstance(x, dict):
+			continue
+		gram = x.get("gram") if isinstance(x.get("gram"), dict) else {}
+		# Bỏ MỌI ô máy điền, kể cả size vừa bị bỏ: để lại thì thêm lại size đó số cũ
+		# bị coi là người ghi (Codex #900 vòng 2).
+		for s in x.get("gram_may") or []:
+			gram.pop(s, None)
+		goc = next((s for s in sizes if so_size(s) and _so(gram.get(s)) > 0), None)
+		moi = []
+		if goc:
+			tinh = goi_y_dong({"dich": x.get("dich"), "gram": gram}, sizes, goc)
+			for s in sizes:
+				# Chỉ ô TRỐNG (chưa có, None, chuỗi rỗng) là của máy; số 0 người ghi là chọn bỏ
+				# dòng khỏi size đó, phải giữ (Codex #900, sổ mẫu lỗi loại 14).
+				if s != goc and so_size(s) and o_trong(gram.get(s)) and _so(tinh.get(s)) > 0:
+					gram[s] = tinh[s]
+					moi.append(s)
+		x["gram"] = gram
+		if moi:
+			x["gram_may"] = moi
+		else:
+			x.pop("gram_may", None)
+	return d
+
+
+def o_trong(v):
+	"""Ô gram người chưa ghi gì: không có, None hoặc chuỗi rỗng. Số 0 KHÔNG trống. THUẦN."""
+	return v is None or (isinstance(v, str) and not v.strip())
+
+
 def _so(x):
 	try:
 		return float(x or 0)
@@ -256,7 +305,12 @@ def doc_du_lieu(s):
 		d = {}
 	sizes = [str(x).strip() for x in (d.get("sizes") or []) if str(x).strip()]
 	dong = [x for x in (d.get("dong") or []) if isinstance(x, dict)]
-	return {"sizes": sizes, "dong": dong}
+	ra = {"sizes": sizes, "dong": dong}
+	# v927: phiếu điều chỉnh mang "Một mẻ ra được" mới (Bếp cân lại phần dùng được).
+	# Chỉ giữ khoá khi phiếu có ghi, để phiếu cũ và phiếu Mới không đổi hình.
+	if "me" in d:
+		ra["me"] = _so(d.get("me"))
+	return ra
 
 
 BUOC_GUI = "gui"
@@ -278,19 +332,22 @@ def kiem_phieu(loai, ten_banh, du_lieu, bom_goc=None, buoc=BUOC_TAO):
 			loi.append("Phiếu điều chỉnh phải gắn với một công thức đang dùng.")
 		if not d["dong"]:
 			loi.append("Công thức phải còn ít nhất một dòng.")
+		if "me" in d and d["me"] <= 0:
+			loi.append("Chưa ghi Một mẻ ra được: cân phần dùng được sau khi làm rồi ghi vào.")
 		for i, x in enumerate(d["dong"], 1):
 			if not x.get("ma"):
 				loi.append("Dòng %d: chọn mã có sẵn. Thành phần mới thì lập phiếu Đề xuất công thức mới." % i)
 			if _so((x.get("gram") or {}).get("")) <= 0:
 				loi.append("Dòng %d (%s): chưa nhập số lượng." % (i, x.get("ten") or x.get("ma") or ""))
 		return loi
+	ma_ct_phieu = ma_ct_trong_phieu(d["dong"])
 	if not (ten_banh or "").strip():
 		loi.append("Chưa ghi tên bánh.")
 	if not d["sizes"] and not gui:
 		loi.append("Chọn ít nhất một size.")
 	if not d["dong"]:
 		loi.append("Chưa có thành phần nào.")
-	moi = {x.get("id") for x in d["dong"] if not x.get("ma")}
+	moi = {x.get("id") for x in d["dong"] if can_cong_thuc(x)}
 	for i, x in enumerate(d["dong"], 1):
 		ten = (x.get("ten") or "").strip() or ("dòng %d" % i)
 		if not x.get("ma") and not (x.get("ten") or "").strip():
@@ -301,16 +358,17 @@ def kiem_phieu(loai, ten_banh, du_lieu, bom_goc=None, buoc=BUOC_TAO):
 			# v898: máy đoán cấp nhưng chưa chắc; bấm một chip Vào đâu để xác nhận. Người
 			# đã đổi sang cấp khác máy đoán là đã chọn, không chặn (kể cả app bản cũ).
 			loi.append("%s: máy đoán vào %s nhưng chưa chắc, bấm chọn lại ở ô Vào đâu." % (ten, TEN_DICH.get(x.get("dich"), "")))
-		if not x.get("ma"):
+		if can_cong_thuc(x):
 			con = x.get("con") or {}
 			dc0 = [y for y in (con.get("dong") or []) if isinstance(y, dict)]
 			# v880: còn dòng chờ chọn hay cần nhập lại số thì báo các dòng đó; mẻ ra máy cộng sau.
 			cho_dong = any((y.get("can_chon") and not y.get("ma")) or y.get("xem_so") for y in dc0)
-			if _so(con.get("me")) <= 0 and not cho_dong:
-				loi.append("%s là thành phần mới: ghi một mẻ ra được bao nhiêu gram." % ten)
+			if not me_da_can(con) and not cho_dong:
+				# v929: dòng mã có sẵn chưa có công thức (v923) nói đúng là mã có sẵn.
+				loi.append((CAU_ME_RA_MA if x.get("ma") else CAU_ME_RA) % ten)
 			dc = [y for y in (con.get("dong") or []) if isinstance(y, dict)]
 			if not dc:
-				loi.append("%s là thành phần mới: ghi công thức con (nguyên liệu làm ra nó)." % ten)
+				loi.append("%s %s: ghi công thức con (nguyên liệu làm ra nó)." % (ten, _la_gi(x)))
 			for y in dc:
 				if y.get("can_chon") and not y.get("ma"):
 					loi.append("%s: sổ ghi \"%s\", chọn đúng nguyên liệu." % (ten, y.get("viet") or y.get("ten") or ""))
@@ -321,10 +379,11 @@ def kiem_phieu(loai, ten_banh, du_lieu, bom_goc=None, buoc=BUOC_TAO):
 					continue
 				if not y.get("ma") and y.get("dong_id") not in moi:
 					loi.append("%s: dòng con phải là mã có sẵn hoặc một thành phần mới trong phiếu." % ten)
-				elif y.get("dong_id") == x.get("id"):
+				elif nguon_con(y, ma_ct_phieu) == x.get("id"):
 					loi.append("%s: công thức con không được dùng lại chính nó." % ten)
 				if _so(y.get("sl")) <= 0:
 					loi.append("%s: dòng con %s chưa có số lượng." % (ten, y.get("ten") or y.get("ma") or ""))
+	loi += trung_ct_cho_ma(d["dong"])
 	if not loi and _co_vong(d["dong"]):
 		loi.append("Các thành phần mới đang dùng lẫn nhau thành vòng, kiểm lại công thức con.")
 	for s in d["sizes"]:
@@ -333,43 +392,67 @@ def kiem_phieu(loai, ten_banh, du_lieu, bom_goc=None, buoc=BUOC_TAO):
 	return loi
 
 
+def _la_gi(x):
+	return "là mã có sẵn chưa có công thức" if x.get("ma") else "là thành phần mới"
+
+
 def chuan_bi_luu(d):
-	"""Trước khi lưu phiếu Mới (v880): dòng con đã có mã thì bỏ dấu chờ chọn; thành
-	phần mới chưa ghi mẻ ra thì lấy tổng các dòng gram của công thức con (bếp ít khi
-	ghi mẻ ra trong sổ). Sửa tại chỗ, trả lại d. THUẦN."""
+	"""Trước khi lưu phiếu Mới (v880): dòng con đã có mã thì bỏ dấu chờ chọn. Sửa tại
+	chỗ, trả lại d. THUẦN.
+
+	v927 (anh Việt 21/12): KHÔNG còn tự lấy tổng các dòng gram làm mẻ ra. Tổng đó
+	nghĩa là món không hao gram nào (rìa cắt, phần bỏ, bay hơi), làm giá vốn thấp giả
+	và kho trừ thiếu. Bếp phải cân phần dùng được rồi ghi. Mẻ máy cộng ở bản cũ (dấu
+	me_tu) xoá về trống để Bếp cân lại."""
 	for x in d.get("dong") or []:
 		con = x.get("con")
-		if x.get("ma") or not isinstance(con, dict):
+		if not can_cong_thuc(x) or not isinstance(con, dict):
 			continue
 		for y in con.get("dong") or []:
 			if isinstance(y, dict) and y.get("ma"):
 				y.pop("can_chon", None)
 				y.pop("chon", None)
-		cho = any(isinstance(y, dict) and ((y.get("can_chon") and not y.get("ma")) or y.get("xem_so")) for y in con.get("dong") or ())
-		# Mẻ do máy cộng (me_tu) tính lại MỖI lần lưu theo số dòng mới; mẻ Bếp tự nhập
-		# (không có me_tu, me > 0) thì giữ nguyên (Codex #839 vòng 2).
-		tu = bool(con.get("me_tu")) or _so(con.get("me")) <= 0
-		if not tu:
-			con.pop("me_tu", None)
-			continue
-		# Còn dòng chờ chọn hay cần nhập lại số thì chưa cộng: tổng lúc đó là số chưa đúng.
-		# Mẻ máy cộng lần trước thì xoá về trống, không giữ tổng cũ.
-		if cho:
-			if con.pop("me_tu", None):
-				con["me"] = 0
-			continue
-		t = tong_gram_con(con.get("dong"))
-		if t > 0:
-			con["me"] = t
-			con["me_tu"] = 1
-		elif con.pop("me_tu", None):
+		if con.pop("me_tu", None):
 			con["me"] = 0
+	# 21/12: Bếp chỉ ghi một size, máy tính các size tròn còn lại (sau phần mẻ ra).
+	dien_size_may(d)
 	return d
 
 
+CAU_ME_RA = ("%s là thành phần mới: cân phần dùng được sau khi làm (đã trừ rìa cắt, "
+	"phần bỏ, bay hơi) rồi ghi vào ô Một mẻ ra được.")
+CAU_ME_RA_MA = CAU_ME_RA.replace("là thành phần mới", "là mã có sẵn chưa có công thức", 1)
+
+
+def me_da_can(con):
+	"""Ô Một mẻ ra được của công thức con có số Bếp ghi chưa. Số máy cộng ở bản cũ
+	(me_tu) không tính là đã cân (v927). THUẦN."""
+	con = con if isinstance(con, dict) else {}
+	return _so(con.get("me")) > 0 and not con.get("me_tu")
+
+
+def me_bang_tong(con):
+	"""Mẻ ra bằng đúng tổng nguyên liệu, tức không hao gram nào: đáng nhắc Bếp cân lại.
+	Chỉ xét khi mọi dòng con tính bằng gram (đơn vị khác không cộng được). THUẦN."""
+	con = con if isinstance(con, dict) else {}
+	dc = [y for y in con.get("dong") or () if isinstance(y, dict)]
+	if not dc or any((y.get("dvt") or "Gram") != "Gram" for y in dc):
+		return False
+	me = _so(con.get("me"))
+	return me > 0 and abs(me - tong_gram_con(dc)) < 0.5
+
+
+def me_moi_dc(d, me_cu):
+	"""Mẻ ra của bản mới khi duyệt phiếu điều chỉnh: số Bếp ghi trên phiếu, phiếu cũ
+	chưa có ô này thì giữ mẻ ra của công thức đang dùng (v927). THUẦN."""
+	if isinstance(d, dict) and "me" in d and _so(d.get("me")) > 0:
+		return _so(d.get("me"))
+	return _so(me_cu)
+
+
 def tong_gram_con(dong_con):
-	"""Mẻ ra mặc định của một công thức con: cộng số lượng các dòng tính bằng gram.
-	Một nguồn cho lúc lưu phiếu và lúc máy đọc sổ (v880). THUẦN."""
+	"""Tổng số lượng các dòng con tính bằng gram. Từ v927 KHÔNG dùng làm mẻ ra mặc định,
+	chỉ để so (mẻ ra bằng tổng tức không hao). THUẦN."""
 	t = sum(_so(y.get("sl")) for y in dong_con or () if isinstance(y, dict) and (y.get("dvt") or "Gram") == "Gram")
 	return round(t, 3)
 
@@ -382,10 +465,27 @@ def _co_vong(dong):
 		return True
 
 
+def ma_ct_trong_phieu(dong):
+	"""{mã: id dòng} của các mã có sẵn được ghi công thức ngay trong phiếu (ct_cho_ma).
+	Dòng con khác chọn mã đó (lưu bằng mã, không bằng dong_id) là đang dùng công thức
+	của dòng này (Codex #900 vòng 3). THUẦN."""
+	return {x["ma"]: x.get("id") for x in dong or () if isinstance(x, dict) and x.get("ma") and can_cong_thuc(x)}
+
+
+def nguon_con(y, ma_ct):
+	"""Id dòng trong phiếu mà dòng con y dùng: dong_id, hoặc mã có sẵn đang được ghi
+	công thức trong phiếu. Không có thì None. THUẦN."""
+	if not isinstance(y, dict):
+		return None
+	return y.get("dong_id") or (ma_ct or {}).get(y.get("ma")) or None
+
+
 def thu_tu_tao(dong):
 	"""Thứ tự tạo thành phần mới: thành phần được dùng trong công thức con của
-	thành phần khác phải tạo trước. Có vòng thì ValueError. THUẦN."""
-	moi = {x.get("id"): x for x in dong or () if not x.get("ma")}
+	thành phần khác phải tạo trước (theo dong_id hoặc theo mã ct_cho_ma). Có vòng
+	thì ValueError. THUẦN."""
+	moi = {x.get("id"): x for x in dong or () if can_cong_thuc(x)}
+	ma_ct = ma_ct_trong_phieu(dong)
 	ra, dang, xong = [], set(), set()
 
 	def tham(i):
@@ -395,7 +495,7 @@ def thu_tu_tao(dong):
 			raise ValueError("vong")
 		dang.add(i)
 		for y in ((moi[i].get("con") or {}).get("dong") or []):
-			j = isinstance(y, dict) and y.get("dong_id")
+			j = nguon_con(y, ma_ct)
 			if j and j in moi:
 				tham(j)
 		dang.discard(i)
@@ -439,8 +539,9 @@ def ke_hoach(du_lieu):
 
 def don_gia_dong(x, gia, don_gia_moi):
 	"""Đơn giá một đơn vị của một dòng: mã có sẵn lấy từ bảng giá (gia[ma]),
-	thành phần mới lấy từ công thức con đã tính (don_gia_moi[id]). THUẦN."""
-	if x.get("ma"):
+	thành phần mới lấy từ công thức con đã tính (don_gia_moi[id]). Mã có sẵn chưa
+	có công thức mà Bếp ghi công thức (ct_cho_ma) tính như thành phần mới. THUẦN."""
+	if not can_cong_thuc(x):
 		return _so((gia or {}).get(x["ma"]))
 	return _so((don_gia_moi or {}).get(x.get("id")))
 
@@ -453,6 +554,7 @@ def gia_von(du_lieu, gia):
 	[tên], "don_gia_moi": {id: đơn giá}}."""
 	d = doc_du_lieu(du_lieu)
 	by_id = {x.get("id"): x for x in d["dong"]}
+	ma_ct = ma_ct_trong_phieu(d["dong"])
 	thieu, dg = [], {}
 	try:
 		thu_tu = thu_tu_tao(d["dong"])
@@ -465,12 +567,12 @@ def gia_von(du_lieu, gia):
 		for y in (con.get("dong") or []):
 			if not isinstance(y, dict):
 				continue
-			if y.get("ma"):
+			if y.get("ma") and y["ma"] not in ma_ct:
 				p = _so((gia or {}).get(y["ma"]))
 				if p <= 0:
 					_them(thieu, y.get("ten") or y["ma"])
 			else:
-				p = _so(dg.get(y.get("dong_id")))
+				p = _so(dg.get(nguon_con(y, ma_ct)))
 			tong += _so(y.get("sl")) * p
 		me = _so(con.get("me"))
 		dg[i] = tong / me if me > 0 else 0.0
@@ -482,7 +584,7 @@ def gia_von(du_lieu, gia):
 			if g <= 0:
 				continue
 			p = don_gia_dong(x, gia, dg)
-			if p <= 0 and x.get("ma"):
+			if p <= 0 and not can_cong_thuc(x):
 				_them(thieu, x.get("ten") or x.get("ma"))
 			t += g * p
 		ra[s] = round(t)
@@ -593,6 +695,74 @@ def ma_cap_co_san(cap, cac_ten_banh, size, ung_vien, mot_size=False):
 			if mot_size and size:
 				khoa.add(khoa_ten_cap(ten_day_du_cap(cap, str(t).strip(), "")))
 	return sorted({u.get("ma") for u in ung_vien or () if u.get("ma") and khoa_ten_cap(u.get("ten")) in khoa})
+
+
+def doc_ma_cap(s, sizes=None):
+	"""Ô ma_cap của phiếu: mã cấp 1, cấp 2 Kế toán tự chọn từng size, {size: {"cap1":
+	mã, "cap2": mã}}. Bỏ size không còn trên phiếu, khoá lạ, mã rỗng. THUẦN."""
+	v = s if isinstance(s, dict) else None
+	if v is None:
+		try:
+			v = json.loads(s or "{}")
+		except (TypeError, ValueError):
+			v = {}
+	ra = {}
+	for k, cap in (v if isinstance(v, dict) else {}).items():
+		if sizes is not None and k not in sizes or not isinstance(cap, dict):
+			continue
+		c = {c: str(cap[c]).strip() for c in (CAP1, CAP2) if cap.get(c) and str(cap[c]).strip()}
+		if c:
+			ra[k] = c
+	return ra
+
+
+def kiem_ma_cap_chon(ma_cap, ma_tp, dong):
+	"""Mã cấp Kế toán chọn tay: một mã chỉ đứng một chỗ (một size, một cấp), không
+	trùng mã thành phẩm hay mã một dòng thành phần. Trả câu lỗi. THUẦN."""
+	loi, gap = [], {}
+	tp = {m for m in (ma_tp or {}).values() if m}
+	tphan = {x.get("ma") for x in dong or () if isinstance(x, dict) and x.get("ma")}
+	for s, cap in (ma_cap or {}).items():
+		for c, m in cap.items():
+			ten = "Size %s %s" % (s, "cấp 1" if c == CAP1 else "cấp 2")
+			if m in gap:
+				loi.append("%s: mã %s đã dùng cho %s. Mỗi size, mỗi cấp một mã riêng." % (ten, m, gap[m]))
+			gap.setdefault(m, ten)
+			if m in tp:
+				loi.append("%s: %s là mã thành phẩm bán ra, chọn mã bán thành phẩm cấp." % (ten, m))
+			elif m in tphan:
+				loi.append("%s: %s đang là một thành phần của phiếu, chọn mã khác." % (ten, m))
+	return loi
+
+
+def ma_cap_se_dung(ma_cap, may):
+	"""Mã cấp Tạo mã sẽ dùng từng size, từng cấp: mã Kế toán chọn tay thắng, không
+	thì mã máy tìm theo tên nếu chỉ có đúng một (nhiều mã thì _ma_cap dừng, không tự
+	chọn), không có thì máy tạo mới (không ghi). may = {size: {cấp: [mã]}}. Đưa kết
+	quả vào kiem_ma_cap_chon để chặn một mã đứng hai chỗ giữa mã tự tìm và mã chọn
+	tay (Codex #900 vòng 2). THUẦN."""
+	ra = {}
+	for s in set(may or {}) | set(ma_cap or {}):
+		for c in (CAP1, CAP2):
+			m = ((ma_cap or {}).get(s) or {}).get(c)
+			if not m:
+				co = ((may or {}).get(s) or {}).get(c) or []
+				m = co[0] if len(co) == 1 else ""
+			if m:
+				ra.setdefault(s, {})[c] = m
+	return ra
+
+
+def trung_ct_cho_ma(dong):
+	"""Hai dòng cùng ghi công thức cho một mã có sẵn thì máy không biết lấy công
+	thức nào. Trả câu lỗi. THUẦN."""
+	gap, loi = set(), []
+	for x in dong or ():
+		if isinstance(x, dict) and x.get("ma") and x.get("ct_cho_ma"):
+			if x["ma"] in gap:
+				loi.append("Mã %s có hai dòng ghi công thức con: giữ một dòng." % x["ma"])
+			gap.add(x["ma"])
+	return loi
 
 
 def ma_tiep(tien_to, ma_lon_nhat):
@@ -738,6 +908,56 @@ def _bang_gia(du_lieu):
 	return ra
 
 
+def _dat_ma_cap(doc, d, ma_cap):
+	"""Ghi mã cấp Kế toán chọn tay (chỉ người duyệt, phiếu Mới). Site chưa có ô thì bỏ qua."""
+	if ma_cap is None or doc.loai != LOAI_MOI or not _la_duyet() or not doc.meta.has_field("ma_cap"):
+		return
+	doc.ma_cap = json.dumps(doc_ma_cap(ma_cap, d["sizes"]), ensure_ascii=False)
+
+
+def _kiem_ma_cap(mc, mtp, d):
+	"""Câu lỗi cho mã cấp chọn tay: luật thuần (kiem_ma_cap_chon) cộng mã phải có
+	thật, đang dùng, thuộc nhóm bán thành phẩm bánh (mới hoặc cũ)."""
+	loi = kiem_ma_cap_chon(mc, mtp, d["dong"])
+	cac = sorted({m for cap in mc.values() for m in cap.values()})
+	if cac:
+		duoc = set(frappe.db.sql_list(
+			"""select i.name from `tabItem` i join `tabItem Group` g on g.name = i.item_group
+			where i.name in %%(ma)s and i.disabled = 0 and %s""" % _DK_NHOM,
+			{"goc": (NHOM_THANH_PHAN, NHOM_CAP_CU), "ma": tuple(cac)}))
+		loi += ["%s không phải mã bán thành phẩm bánh đang dùng: chọn mã khác." % m for m in cac if m not in duoc]
+	return loi
+
+
+def _xem_ma_cap(doc, d):
+	"""Cho Kế toán thấy trước mã cấp 1, cấp 2 từng size: mã đã chọn tay, hoặc mã máy
+	tìm được theo tên (ma_cap_co_san), không có thì máy sẽ tạo mới."""
+	ung = _ung_vien_cap()
+	ten = {u.ma: u.ten for u in ung}
+	mtp = _doc_json(doc.ma_thanh_pham)
+	mc = doc_ma_cap(doc.get("ma_cap"), d["sizes"])
+	co_ct = set()
+	cac = [m for cap in mc.values() for m in cap.values()]
+	ra = {}
+	for s in d["sizes"]:
+		ten_tp = _ten_banh_thanh_pham(mtp.get(s)) if mtp.get(s) and frappe.db.exists("Item", mtp.get(s)) else ""
+		ra[s] = {}
+		for cap in (CAP1, CAP2):
+			may = ma_cap_co_san(cap, (doc.ten_banh, ten_tp), s, ung, len(d["sizes"]) == 1)
+			cac += may
+			chon = (mc.get(s) or {}).get(cap) or ""
+			ra[s][cap] = {"chon": chon, "ten_chon": ten.get(chon) or frappe.db.get_value("Item", chon, "item_name") if chon else "",
+				# Codex #900 (2b.17): gửi tối đa 3 mã máy tìm, kèm số đếm; danh sách đủ ở ô chọn.
+				"may": [{"ma": m, "ten": ten.get(m) or m} for m in may[:3]], "so_may": len(may)}
+	if cac:
+		co_ct = set(frappe.get_all("BOM", filters={"item": ["in", sorted(set(cac))], "docstatus": 1}, pluck="item", limit_page_length=0))
+	for s in ra:
+		for cap in ra[s].values():
+			dung = cap["chon"] or (cap["may"][0]["ma"] if cap["so_may"] == 1 else "")
+			cap["co_ct"] = 1 if dung and dung in co_ct else 0
+	return ra
+
+
 def _cho_man(doc):
 	d = doc_du_lieu(doc.du_lieu)
 	if doc.loai == LOAI_MOI and doc.trang_thai == TT_CHO and _la_duyet():
@@ -760,6 +980,8 @@ def _cho_man(doc):
 		"anh_so": _ds_json(doc.get("anh_so")), "ai_trang_thai": doc.get("ai_trang_thai") or "", "ai_loi": doc.get("ai_loi") or "",
 		"quyen": {"sua": 1 if _sua_duoc(doc) else 0, "duyet": 1 if _la_duyet() else 0},
 	}
+	if doc.loai == LOAI_MOI and doc.trang_thai == TT_CHO and _la_duyet():
+		ra["ma_cap"] = _xem_ma_cap(doc, d)
 	if doc.loai == LOAI_DIEU_CHINH and doc.bom_goc:
 		ra["doi_chieu"] = _doi_chieu_dc(doc, d)
 		# Phiếu điều chỉnh không có size: dòng thiếu giá lấy theo bảng trước sau.
@@ -776,7 +998,7 @@ def _doi_chieu_dc(doc, d):
 	q = flt(b.quantity) or 1
 	return {"bang": doi_chieu(cu, moi), "von_cu": round(flt(b.total_cost)), "von_moi": round(von_moi),
 		"thieu": thieu_gia_dong(moi, gia),
-		"me": q, "dvt": b.uom, "ma": b.item, "ten": frappe.db.get_value("Item", b.item, "item_name") or b.item,
+		"me": q, "me_moi": me_moi_dc(d, q), "dvt": b.uom, "ma": b.item, "ten": frappe.db.get_value("Item", b.item, "item_name") or b.item,
 		"gia_ban": _gia_ban(b.item)}
 
 
@@ -863,7 +1085,7 @@ def chi_tiet(name):
 
 
 @frappe.whitelist()
-def luu(name=None, ten_banh=None, du_lieu=None, loai=None, bom_goc=None, ly_do=None, ma_thanh_pham=None):
+def luu(name=None, ten_banh=None, du_lieu=None, loai=None, bom_goc=None, ly_do=None, ma_thanh_pham=None, ma_cap=None):
 	"""Lưu nháp (tạo mới nếu chưa có). Bếp sửa được lúc Nháp và Trả lại bếp; Khải
 	sửa được cả lúc Chờ Kế toán."""
 	_kiem_lap()
@@ -894,6 +1116,7 @@ def luu(name=None, ten_banh=None, du_lieu=None, loai=None, bom_goc=None, ly_do=N
 	if ma_thanh_pham is not None:
 		mtp = _doc_json(ma_thanh_pham) if isinstance(ma_thanh_pham, str) else (ma_thanh_pham or {})
 		doc.ma_thanh_pham = json.dumps({k: v for k, v in mtp.items() if v}, ensure_ascii=False)
+	_dat_ma_cap(doc, d, ma_cap)
 	if doc.is_new():
 		doc.flags.vgb_de_xuat_ct = True
 		doc.insert(ignore_permissions=True)
@@ -910,7 +1133,7 @@ def tu_cong_thuc(bom):
 	dong = [{"id": "d%d" % i, "ma": r.item_code, "ten": r.item_name, "dvt": r.uom, "gram": {"": flt(r.qty)}}
 		for i, r in enumerate(b.items, 1)]
 	return {"ten_banh": frappe.db.get_value("Item", b.item, "item_name") or b.item,
-		"du_lieu": {"sizes": [], "dong": dong}, "me": flt(b.quantity), "dvt": b.uom}
+		"du_lieu": {"sizes": [], "dong": dong, "me": flt(b.quantity)}, "me": flt(b.quantity), "dvt": b.uom}
 
 
 @frappe.whitelist()
@@ -925,6 +1148,8 @@ def gui(name):
 	_chan_dang_doc(doc)
 	loi = kiem_phieu(doc.loai, doc.ten_banh, doc.du_lieu, doc.bom_goc, buoc=BUOC_GUI)
 	loi += kiem_nhom_phieu(doc.loai, doc.du_lieu, doc.bom_goc)
+	if doc.loai == LOAI_MOI:
+		loi += kiem_ct_cho_ma(doc.du_lieu)
 	if loi:
 		frappe.throw("Phiếu còn thiếu:<br>" + "<br>".join(loi[:8]))
 	doc.trang_thai = TT_CHO
@@ -1004,7 +1229,38 @@ def goi_y_ma(ten, bao_bi=None):
 	của bánh thành phẩm (hộp, đế)."""
 	_kiem_lap()
 	from vagabond import ky_hieu_bep as kh
-	return ung_vien_ma(ten, bao_bi=str(bao_bi or "") in ("1", "true", "True"), cach=kh.cach_cua(kh.tu_dien_site(), ten))
+	ra = ung_vien_ma(ten, bao_bi=str(bao_bi or "") in ("1", "true", "True"), cach=kh.cach_cua(kh.tu_dien_site(), ten))
+	# 21/12: mã bán thành phẩm chưa có công thức thì bấm dùng vẫn giữ công thức con Bếp đang ghi.
+	chua = ma_chua_ct([u["ma"] for u in ra])
+	for u in ra:
+		u["chua_ct"] = 1 if u["ma"] in chua else 0
+	return ra
+
+
+def ma_chua_ct(cac_ma):
+	"""Các mã trong cac_ma thuộc nhóm bán thành phẩm (NHOM_BTP và nhóm con), đang
+	dùng, tính bằng Gram và chưa có công thức đã ghi sổ: Bếp ghi công thức cho
+	chúng được ngay trên phiếu. Đọc đủ, không giới hạn dòng."""
+	cac_ma = sorted({m for m in cac_ma or () if m})
+	if not cac_ma:
+		return set()
+	return set(frappe.db.sql_list(
+		"""select i.name from `tabItem` i join `tabItem Group` g on g.name = i.item_group
+		where i.name in %%(ma)s and i.disabled = 0 and i.stock_uom = 'Gram' and %s
+		and not exists (select 1 from `tabBOM` b where b.item = i.name and b.docstatus = 1)""" % _DK_NHOM,
+		{"goc": NHOM_BTP, "ma": tuple(cac_ma)}))
+
+
+def kiem_ct_cho_ma(du_lieu):
+	"""Dòng ghi công thức cho mã có sẵn (ct_cho_ma): mã phải còn là bán thành phẩm
+	tính bằng Gram, chưa có công thức đã ghi sổ. Trả câu lỗi, ở mọi đường gửi và tạo."""
+	d = doc_du_lieu(du_lieu)
+	ma = [x["ma"] for x in d["dong"] if x.get("ma") and x.get("ct_cho_ma")]
+	if not ma:
+		return []
+	duoc = ma_chua_ct(ma)
+	return ["%s đã có công thức hoặc không phải bán thành phẩm tính bằng gram: bỏ công thức con ở dòng này "
+		"(muốn sửa công thức đang dùng thì lập Đề xuất điều chỉnh)." % m for m in ma if m not in duoc]
 
 
 def ung_vien_ma(ten, bao_bi=False, cach=None):
@@ -1179,7 +1435,9 @@ def goi_y_size_dong(dong, sizes):
 def gia_ma(ma, dvt=None):
 	"""Đơn giá một mã để phiếu tính giá vốn dự kiến ngay lúc chọn."""
 	_kiem_lap()
-	return {"ma": ma, "don_gia": don_gia_ma(ma, dvt), "dvt_kho": frappe.db.get_value("Item", ma, "stock_uom")}
+	it = frappe.db.get_value("Item", ma, ["stock_uom", "item_name"], as_dict=True) or {}
+	return {"ma": ma, "don_gia": don_gia_ma(ma, dvt), "dvt_kho": it.get("stock_uom"), "ten": it.get("item_name") or ma,
+		"chua_ct": 1 if ma in ma_chua_ct([ma]) else 0}
 
 
 # --------------------------------------------- Khải tạo mã và công thức nháp
@@ -1294,15 +1552,19 @@ def _cai_dat_cap(ma_tp):
 	return cai_dat_cap(bep, kho, dvt)
 
 
-def _ma_cap(cap, ten_banh, size, ma_tp, ung_vien, mot_size=False):
-	"""Mã cấp cho một size: dùng lại mã đã có đúng tên, không có thì tạo mã mới
-	đầu BTPB, cài bếp, kho như Khải. Nhiều mã cùng tên thì dừng để kế toán tắt
-	mã thừa, không tự chọn. Trả (mã, đơn vị kho, có phải mã có sẵn)."""
+def _ma_cap(cap, ten_banh, size, ma_tp, ung_vien, mot_size=False, chon=None):
+	"""Mã cấp cho một size: Kế toán đã chọn tay (chon, đã kiểm ở _kiem_ma_cap) thì
+	dùng mã đó; không thì dùng lại mã đã có đúng tên, không có nữa thì tạo mã mới
+	đầu BTPB, cài bếp, kho như Khải. Nhiều mã cùng tên thì dừng để kế toán chọn một,
+	không tự chọn. Trả (mã, đơn vị kho, có phải mã có sẵn)."""
+	if chon:
+		return chon, frappe.db.get_value("Item", chon, "stock_uom") or "Cái", True
 	ten_tp = _ten_banh_thanh_pham(ma_tp)
 	co = ma_cap_co_san(cap, (ten_banh, ten_tp), size, ung_vien, mot_size)
 	if len(co) > 1:
-		frappe.throw("Size %s: đã có %d mã %s cùng tên (%s). Tắt mã thừa trên Desk (Disabled) rồi bấm lại." % (
-			size, len(co), "cấp 1" if cap == CAP1 else "cấp 2", ", ".join(co)))
+		frappe.throw("Size %s: đã có %d mã %s cùng tên (%s). Bấm Chọn mã có sẵn ở dòng %s của size này để chọn một, "
+			"hoặc tắt mã thừa trên Desk (Disabled) rồi bấm lại." % (
+			size, len(co), "cấp 1" if cap == CAP1 else "cấp 2", ", ".join(co), "cấp 1" if cap == CAP1 else "cấp 2"))
 	if co:
 		return co[0], frappe.db.get_value("Item", co[0], "stock_uom") or "Cái", True
 	ten = ten_tp or ten_banh
@@ -1364,7 +1626,7 @@ def _dat_co_dong(ten_bom):
 
 
 @frappe.whitelist()
-def tao_nhap(name, ma_thanh_pham=None):
+def tao_nhap(name, ma_thanh_pham=None, ma_cap=None):
 	"""Khải bấm Tạo mã và công thức: máy tạo mã thành phần mới, mã cấp 1, cấp 2
 	từng size, rồi công thức NHÁP cho từng cấp và thành phẩm từng size. Chưa ghi
 	sổ: Khải xem lại rồi bấm Ghi sổ."""
@@ -1378,21 +1640,44 @@ def tao_nhap(name, ma_thanh_pham=None):
 		mtp = _doc_json(ma_thanh_pham) if isinstance(ma_thanh_pham, str) else (ma_thanh_pham or {})
 		doc.ma_thanh_pham = json.dumps({k: v for k, v in mtp.items() if v}, ensure_ascii=False)
 	d = doc_du_lieu(doc.du_lieu)
-	loi = kiem_phieu(doc.loai, doc.ten_banh, d) + kiem_nhom_phieu(doc.loai, d)
+	# 21/12: ô size máy điền tính lại theo Vào đâu đang lưu (dòng thành phẩm giữ số).
+	dien_size_may(d)
+	doc.du_lieu = json.dumps(d, ensure_ascii=False)
+	_dat_ma_cap(doc, d, ma_cap)
+	loi = kiem_phieu(doc.loai, doc.ten_banh, d) + kiem_nhom_phieu(doc.loai, d) + kiem_ct_cho_ma(d)
 	mtp = _doc_json(doc.ma_thanh_pham)
+	mc = doc_ma_cap(doc.get("ma_cap"), d["sizes"])
+	loi += _kiem_ma_cap(mc, mtp, d)
 	for s in d["sizes"]:
 		if not mtp.get(s) or not frappe.db.exists("Item", mtp.get(s)):
 			loi.append("Size %s: chọn mã thành phẩm (mã bán ra) cho size này." % s)
+	kh = ke_hoach(d)
+	ung_vien = _ung_vien_cap()
+	if not loi:
+		# Mã tự tìm và mã chọn tay cùng một mã ở hai size thì hai công thức đè nhau trên
+		# một mã: kiểm trên mã SẼ DÙNG, không chỉ mã chọn tay (Codex #900 vòng 2).
+		may = {s: {c: ma_cap_co_san(c, (doc.ten_banh, _ten_banh_thanh_pham(mtp[s])), s, ung_vien, len(kh["size"]) == 1)
+			for c in (CAP1, CAP2) if n[c] and not (mc.get(s) or {}).get(c)} for s, n in kh["size"].items()}
+		se = ma_cap_se_dung({s: {c: m for c, m in (mc.get(s) or {}).items() if kh["size"].get(s, {}).get(c)} for s in mc}, may)
+		loi += [l for l in kiem_ma_cap_chon(se, mtp, d["dong"]) if l not in loi]
 	if loi:
 		frappe.throw("Chưa tạo được:<br>" + "<br>".join(loi[:8]))
-	kh = ke_hoach(d)
 	by_id = {x.get("id"): x for x in d["dong"]}
 	kq = {"ma_moi": {}, "bom": [], "cap": {}, "dung_lai": []}
-	ung_vien = _ung_vien_cap()
 	# 1. Thành phần mới (theo thứ tự: cái được dùng trong công thức con tạo trước).
 	for i in kh["moi"]:
 		x = by_id[i]
-		ma = _tao_ma(NHOM_THANH_PHAN, "BTP " + (x.get("ten") or "").strip(), "", "Gram", False, CHANG_MA["thanh_phan"])
+		if x.get("ma"):
+			# 21/12: mã có sẵn chưa có công thức (Khải tạo trước): công thức gắn vào đúng mã đó.
+			ma = x["ma"]
+			# Khoá mã rồi đọc lại: hai phiếu cùng ghi công thức cho một mã thì phiếu sau thấy
+			# công thức đã có và dừng (sổ mẫu lỗi loại 1).
+			frappe.db.sql("select name from `tabItem` where name=%s for update", (ma,))
+			if ma not in ma_chua_ct([ma]):
+				frappe.throw("%s vừa có công thức (phiếu khác vừa tạo). Mở lại phiếu, bỏ công thức con ở dòng này." % ma)
+			kq.setdefault("ct_cho_ma", []).append(ma)
+		else:
+			ma = _tao_ma(NHOM_THANH_PHAN, "BTP " + (x.get("ten") or "").strip(), "", "Gram", False, CHANG_MA["thanh_phan"])
 		kq["ma_moi"][i] = ma
 		con = x.get("con") or {}
 		dong = []
@@ -1412,7 +1697,7 @@ def tao_nhap(name, ma_thanh_pham=None):
 		for cap, bac in ((CAP1, 1), (CAP2, 2)):
 			if not n[cap]:
 				continue
-			ma, dvt, co_san = _ma_cap(cap, doc.ten_banh, s, mtp[s], ung_vien, len(kh["size"]) == 1)
+			ma, dvt, co_san = _ma_cap(cap, doc.ten_banh, s, mtp[s], ung_vien, len(kh["size"]) == 1, (mc.get(s) or {}).get(cap))
 			if co_san:
 				kq["dung_lai"].append(ma)
 			kq["cap"][s][cap] = ma
@@ -1489,13 +1774,14 @@ def duyet_dieu_chinh(name):
 		loi.append("Công thức %s không còn là bản đang dùng. Lập phiếu mới từ bản đang dùng." % cu.name)
 	bang = doi_chieu([{"ma": i.item_code, "sl": i.qty} for i in cu.items],
 		[{"ma": x.get("ma"), "sl": _so((x.get("gram") or {}).get(""))} for x in d["dong"]])
-	if not co_thay_doi(bang):
+	me_moi = me_moi_dc(d, cu.quantity)
+	if not co_thay_doi(bang) and abs(me_moi - flt(cu.quantity)) < 1e-9:
 		loi.append("Phiếu không đổi dòng nào so với công thức đang dùng.")
 	if loi:
 		frappe.throw("Chưa duyệt được:<br>" + "<br>".join(loi[:8]))
 	dvt_cu = {i.item_code: i.uom for i in cu.items}
 	dong = [(x["ma"], _so((x.get("gram") or {}).get("")), x.get("dvt") or dvt_cu.get(x["ma"])) for x in d["dong"]]
-	ten_bom = _tao_bom(cu.item, cu.quantity, cu.uom, dong, cu.get("custom_chang"))
+	ten_bom = _tao_bom(cu.item, me_moi, cu.uom, dong, cu.get("custom_chang"))
 	_ct().ghi_so(ten_bom)
 	frappe.get_doc("BOM", ten_bom).add_comment("Comment", "Điều chỉnh theo phiếu %s. Đề xuất: %s. Duyệt: %s. Lý do: %s" % (
 		doc.name, _ten(doc.nguoi_de_xuat), _ten(frappe.session.user), doc.ly_do or "không ghi"))

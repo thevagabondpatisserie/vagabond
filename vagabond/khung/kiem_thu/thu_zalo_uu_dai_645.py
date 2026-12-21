@@ -90,7 +90,7 @@ def _dip():
 def _uu_tien():
 	# v652: báo hoàn điểm đơn web ngay sau cảm ơn (tin giao dịch), nhắc điểm sắp hết hạn sau cùng.
 	la("thứ tự", [k["ma"] for k in zk.KICH_BAN], ["sau_mua", "hoan_diem", "den_bu_nhe", "den_bu_vua", "den_bu_nang", "sinh_nhat", "nhac_sinh_nhat", "nhac_dip",
-		"don_thu_hai", "gioi_thieu", "quay_lai", "quay_lai_2", "nhac_han", "nhac_diem", "bao_diem"])
+		"don_thu_hai", "gioi_thieu", "quay_lai", "quay_lai_2", "nhac_han", "nhac_diem", "bao_diem", "dat_som_tet"])
 	la("tính trần tuần", [k["ma"] for k in zk.KICH_BAN if k.get("tran_tuan")],
 		["sinh_nhat", "nhac_dip", "don_thu_hai", "gioi_thieu", "quay_lai", "quay_lai_2", "nhac_han"])
 	la("đo hiệu quả (có đối chứng)", zk.KB_DO_HIEU_QUA, ("don_thu_hai", "quay_lai", "quay_lai_2"))
@@ -120,7 +120,8 @@ def _bao_cao_cau():
 		"giam": 1200000, "doanh_thu": 9800000, "hq": {"nhan": [9, 50], "dc": [1, 10]}}, D8(2026, 11, 9))
 	dung("tiêu đề ngày", tin.startswith("Ưu đãi qua Zalo, 7 ngày tới 09/11/2026"))
 	dung("tin theo tên kịch bản, theo thứ tự ưu tiên", "Cảm ơn khi khách nhận đơn, báo điểm 120; Đền bù sự cố mức vừa 1; Chúc mừng sinh nhật kèm voucher 5" in tin)
-	dung("mã và tiền", "phát 30, khách đã dùng 12, giảm 1.200.000đ, doanh thu các đơn có mã 9.800.000đ" in tin)
+	# v926 (Codex PR 905): tin Marketing không mang tiền (cửa gửi bỏ cả dòng có tiền), chỉ giữ số mã.
+	dung("số mã, không tiền", "\nMã ưu đãi: phát 30, khách đã dùng 12\n" in tin and "1.200.000" not in tin and "9.800.000" not in tin)
 	dung("so đối chứng", "quay lại mua 18% (9/50)" in tin and "không nhận tin 10% (1/10)" in tin)
 	dung("lỗi chỉ chỗ xem", "Lỗi gửi: 3 tin. Xem Chăm sóc khách, Tin Zalo tự động." in tin)
 	trong = zk.soan_bao_cao_tuan({}, D8(2026, 11, 9))

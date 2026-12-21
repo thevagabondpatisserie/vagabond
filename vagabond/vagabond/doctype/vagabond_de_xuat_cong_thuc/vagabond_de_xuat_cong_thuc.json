@@ -18,6 +18,7 @@
   "sb2",
   "du_lieu",
   "ma_thanh_pham",
+  "ma_cap",
   "ket_qua",
   "sb3",
   "anh_so",
@@ -111,6 +112,13 @@
    "read_only": 1
   },
   {
+   "fieldname": "ma_cap",
+   "fieldtype": "Small Text",
+   "label": "Mã cấp Kế toán chọn (JSON)",
+   "read_only": 1,
+   "description": "Mã cấp 1, cấp 2 Kế toán chọn tay từng size, {size: {cap1, cap2}}. Trống thì máy tìm theo tên hoặc tạo mới."
+  },
+  {
    "fieldname": "ket_qua",
    "fieldtype": "Long Text",
    "label": "Mã và công thức đã tạo (JSON)",
@@ -141,7 +149,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-16 22:30:00.000000",
+ "modified": "2026-12-21 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond De Xuat Cong Thuc",

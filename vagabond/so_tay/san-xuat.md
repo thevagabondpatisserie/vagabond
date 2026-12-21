@@ -452,7 +452,7 @@ Bếp vẫn viết công thức vào sổ như cũ. Chụp trang sổ, máy đ�
 **Các bước**
 1. Mở Sản xuất, bấm ô [[Đề xuất công thức]], bấm [[Chụp trang sổ công thức]] (nút có ở danh sách và trong phiếu mới còn trống).
 2. Chụp hoặc chọn 1 đến 5 trang sổ (đủ sáng, thẳng trang, thấy rõ số).
-3. Chờ máy đọc, thường dưới một phút. Sổ ghi kg, lít thì máy đổi theo đơn vị của mã. Mẻ ra để trống thì lúc lưu máy cộng các dòng gram.
+3. Chờ máy đọc, thường dưới một phút. Sổ ghi kg, lít thì máy đổi theo đơn vị của mã. Sổ không ghi mẻ ra thì cân rồi gõ ô Một mẻ ra được.
 4. Dòng nền vàng: bấm đúng nguyên liệu, hoặc [[🔍 Tìm mã khác]]. Dòng vàng ghi "nhập lại số" (máy không đọc được số, hoặc đơn vị như ml, muỗng không đổi được): gõ lại số.
 5. Gõ Tên bánh, xem lại số. Size và gram từng size ghi nếu biết, không bắt buộc.
 6. Bấm [[Gửi Kế toán]].
@@ -513,19 +513,21 @@ Bếp ghi công thức bánh mới; Kế toán xếp cấp, lên mã và công t
 2. Gõ Tên bánh. Biết size thì bấm chip size (12cm, 16cm, 18cm, 20cm, Slice, [[+ Size khác]]).
 3. Bấm [[+ Mã có sẵn]] hoặc [[+ Thành phần mới]] (thứ chưa có mã).
 4. Gõ tên thành phần mới: máy báo mã gần giống thì bấm mã đó, hoặc [[Không phải, vẫn tạo mới]].
-5. Có size thì gõ gram một size, bấm [[Gợi ý các size còn trống]] (theo diện tích khuôn), sửa ô nào lệch.
-6. Thành phần mới: thêm nguyên liệu của nó. Một mẻ ra được để trống thì máy cộng các dòng gram.
+5. Có size thì chỉ gõ gram một size: size tròn còn lại máy tính theo diện tích khuôn lúc lưu.
+6. Thành phần mới: thêm nguyên liệu (số cân lúc lấy ra). Ô Một mẻ ra được bắt buộc: cân phần dùng được sau cắt rìa, bỏ phần.
 7. Bấm [[Lưu nháp]] để xem Giá vốn dự kiến, rồi [[Gửi Kế toán]].
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
 | ... là thành phần mới: ghi công thức con | Thêm nguyên liệu của nó |
+| ... cân phần dùng được ... | Cân, gõ ô Một mẻ ra được |
 | ... đang dùng lẫn nhau thành vòng | Hai thành phần mới không lấy lẫn nhau |
 
 **Lưu ý**
 - Chữ đỏ Thiếu giá: nguyên liệu chưa có giá, vẫn gửi được.
-- Kế toán hỏi lại thì phiếu về Trả lại bếp (ở Việc cần làm). Sửa rồi gửi lại.
+- Kế toán hỏi lại thì phiếu về Trả lại bếp (Việc cần làm).
+- Lấy 100 g cốt, cắt rìa còn 78 g: nguyên liệu ghi 100, mẻ ra 78.
 
 ## Kế toán lên mã và ghi sổ phiếu đề xuất
 Từ khoá: duyệt phiếu đề xuất công thức, tạo mã và công thức, ghi sổ tất cả, hỏi lại bếp, mã thành phẩm từng size, BTPB, NBTP
@@ -538,7 +540,7 @@ Từ khoá: duyệt phiếu đề xuất công thức, tạo mã và công thứ
 1. Mở phiếu Chờ Kế toán từ Việc cần làm (dòng 📝 Đề xuất công thức). Phiếu chụp từ sổ có ảnh sổ ở đầu, chạm để xem to.
 2. Thêm size và gram nếu bếp chưa ghi. Máy chọn sẵn chip Vào đâu; dòng nền vàng thì bấm chọn lại.
 3. Từng size bấm [[Chọn mã]], chọn mã thành phẩm bán ra của size đó.
-4. Bấm [[Tạo mã và công thức]]: máy tạo mã thành phần, mã cấp 1, cấp 2 (đầu BTPB, bếp và kho như mã cùng bếp) và công thức nháp. Mã cấp đã có thì dùng lại.
+4. Bấm [[Tạo mã và công thức]]: máy tạo mã thành phần, mã cấp 1, cấp 2 (đầu BTPB) và công thức nháp. Mã cấp đã chọn hay cùng tên thì dùng lại.
 5. Bấm từng công thức ở mục Đã tạo để xem lại.
 6. Bấm [[Ghi sổ tất cả]]: máy ghi sổ từ thành phần lên thành phẩm.
 7. Cần bếp sửa: bấm [[Hỏi lại bếp]], gõ câu hỏi.
@@ -554,6 +556,56 @@ Từ khoá: duyệt phiếu đề xuất công thức, tạo mã và công thứ
 
 **Lưu ý**
 - Giá vốn từng size và % giá bán hiện khi đã chọn mã thành phẩm có giá bán.
+
+## Ghi công thức cho mã bán thành phẩm đã có mã
+Từ khoá: mã BTP Kế toán tạo trước, chưa có công thức, không chọn được mã, mã gần giống mất công thức, tạo mã trùng, BTPB
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp, Lab | Sản xuất, ô [[Đề xuất công thức]], phiếu bánh mới | Chip mã gần giống, [[+ Mã có sẵn]] |
+
+Kế toán đã tạo mã bán thành phẩm (ví dụ BTP Banana cremeux) nhưng chưa có công thức: Bếp ghi công thức cho đúng mã đó, máy không tạo mã mới.
+
+**Các bước**
+1. Bấm [[+ Thành phần mới]], ghi nguyên liệu, gõ tên. Máy báo mã gần giống thì bấm đúng mã Kế toán đã tạo: công thức con vẫn giữ.
+2. Hoặc bấm [[+ Mã có sẵn]], chọn mã đó: phiếu mở sẵn phần công thức con để ghi.
+3. Dòng ghi "mã có sẵn, chưa có công thức". Gửi Kế toán như thường.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| ... là mã có sẵn chưa có công thức: ghi công thức con | Thêm nguyên liệu, hoặc bấm [[Mã này đã có cách làm, không ghi công thức ở đây]] |
+| ... đã có công thức hoặc không phải bán thành phẩm tính bằng gram | Bấm [[Mã này đã có cách làm, không ghi công thức ở đây]]; sửa công thức đang dùng thì lập Đề xuất điều chỉnh |
+| Mã ... có hai dòng ghi công thức con | Xoá một dòng |
+| ... vừa có công thức (phiếu khác vừa tạo) | Mở lại phiếu, bỏ công thức con ở dòng đó |
+
+**Lưu ý**
+- Mã đã có công thức thì bấm vào như cũ: dùng nguyên, không ghi công thức con.
+
+## Kế toán chọn mã cấp 1, cấp 2 có sẵn và chỉnh gram từng size
+Từ khoá: chọn mã cấp, mã cấp 2 có sẵn, BTP CAP2, máy tạo mã cấp trùng, hai mã cùng tên, gram từng size, máy tính, diện tích khuôn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán giá thành, bếp trưởng, giám đốc | Phiếu đề xuất công thức Chờ Kế toán, phần Kế toán lên mã | [[Chọn mã có sẵn]], [[Đổi mã]], [[Bỏ chọn]] |
+
+Dưới mỗi size có dòng Ruột (cấp 1), Khuôn (cấp 2) báo trước mã máy sẽ dùng: mã Kế toán chọn, mã có sẵn cùng tên, hay Máy sẽ tạo mã mới.
+
+**Các bước**
+1. Đã tạo mã cấp trước: bấm [[Chọn mã có sẵn]] (hoặc [[Đổi mã]]) ở dòng cấp đó, chọn mã.
+2. Muốn máy tìm lại theo tên: bấm [[Bỏ chọn]].
+3. Ô gram có chữ "máy tính theo khuôn" là máy suy từ size Bếp ghi. Sửa ô nào lệch thì ô đó giữ số đã sửa.
+4. Bấm [[Tạo mã và công thức]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Size ...: đã có N mã cấp 2 cùng tên | Bấm [[Chọn mã có sẵn]] ở dòng cấp đó, chọn một mã |
+| Size ... cấp 2: mã ... đã dùng cho ... | Mỗi size, mỗi cấp một mã riêng; mã máy tìm theo tên cũng tính, bấm Chọn mã có sẵn chọn mã khác |
+| ... không phải mã bán thành phẩm bánh đang dùng | Chọn mã nhóm Bán thành phẩm Bánh |
+
+**Lưu ý**
+- Mã đã chọn có công thức thì màn ghi "Ghi sổ tất cả sẽ thay bản cũ": bản cũ lui về làm bản lưu.
 
 ## Máy gợi ý cấp cho thành phần
 Từ khoá: gợi ý cấp, xếp cấp, cấp 1, cấp 2, ruột bánh, khuôn bánh, thành phẩm, Vào đâu, dòng vàng, máy chọn sẵn, chưa chắc cấp
@@ -628,15 +680,16 @@ Bếp muốn đổi định lượng công thức đang dùng thì gửi phiếu
 
 **Các bước**
 1. Mở công thức đang dùng, bấm [[Đề xuất điều chỉnh]].
-2. Sửa số lượng, bấm dấu × để bỏ dòng, [[+ Mã có sẵn]] để thêm.
-3. Gõ Lý do sửa, bấm [[Lưu nháp]]: máy hiện bảng Trước, Sau và giá vốn chênh.
+2. Sửa số lượng, bấm dấu × để bỏ dòng, [[+ Mã có sẵn]] để thêm. Ô Một mẻ ra được ghi sai (chưa trừ rìa cắt, phần bỏ) thì cân lại phần dùng được rồi sửa.
+3. Gõ Lý do sửa, bấm [[Lưu nháp]]: máy hiện bảng Trước, Sau, mẻ ra đổi và giá vốn chênh.
 4. Bấm [[Gửi Kế toán]].
 5. Kế toán mở phiếu, bấm [[Duyệt và ghi sổ]] hoặc [[Hỏi lại bếp]].
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Phiếu không đổi dòng nào so với công thức đang dùng | Sửa ít nhất một dòng |
+| Phiếu không đổi dòng nào so với công thức đang dùng | Sửa ít nhất một dòng hoặc Một mẻ ra được |
+| Chưa ghi Một mẻ ra được | Cân phần dùng được rồi gõ vào |
 | Công thức ... không còn là bản đang dùng | Có người đã ra bản mới; mở bản mới, đề xuất lại |
 | Dòng ...: chọn mã có sẵn | Thành phần chưa có mã thì lập phiếu đề xuất bánh mới |
 
