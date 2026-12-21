@@ -29,7 +29,8 @@ KH_CA = {}
 
 def _khach_ca():
 	"""Khách giả của ca (đơn event bắt buộc gắn hồ sơ khách từ v930)."""
-	if not KH_CA.get("ma"):
+	# Mỗi ca bench lùi điểm lưu khi xong: khách ca trước tạo đã mất, phải dựng lại.
+	if not KH_CA.get("ma") or not frappe.db.exists("Customer", KH_CA["ma"]):
 		d = frappe.get_doc({"doctype": "Customer", "customer_name": "Khách giả 930 " + frappe.generate_hash(length=6),
 			"customer_type": "Company", "customer_group": frappe.db.get_value("Customer Group", {"is_group": 0}, "name"),
 			"territory": frappe.db.get_value("Territory", {"is_group": 0}, "name")})
