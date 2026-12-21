@@ -389,6 +389,18 @@ def _dang_nhan():
 			in q and "pri.item_code = poi.item_code" in q and "pr.docstatus = 0" in q
 			and "ifnull(pr.vgb_huy, 0) = 0" in q)
 		la("mốc phiếu nháp", ts["moc_nhap"], "2026-12-14")
+		db0 = _Db([_dong(don="PO-1")], co_cot=False)
+		_voi_db(db0, lambda: dm.doc_dong_mo(["NL-1"]))
+		dung("site chưa có ô huỷ mềm trên phiếu nhập: câu đọc không nhắc pr.vgb_huy (bench 21/12 ngã vì thiếu cột)",
+			"pr.vgb_huy" not in db0.goi[-1][0] and "as dang_nhan" in db0.goi[-1][0])
+		del goi[:]
+
+		class Db0(Db):
+			def has_column(self, dt, cot):
+				return False
+
+		_voi_db(Db0([]), lambda: dm.don_dang_nhan(["PO-1"]))
+		dung("don_dang_nhan cũng bỏ điều kiện khi thiếu cột", "pr.vgb_huy" not in goi[-1][0])
 	finally:
 		if cu is None:
 			del frappe.utils.add_days

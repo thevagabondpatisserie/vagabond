@@ -101,9 +101,15 @@ def _chan_that():
 	# Chứng từ không xoá được (chung_tu.chan_xoa): phiếu nháp bỏ đi là huỷ mềm. Phiếu huỷ mềm không che đơn ma.
 	from vagabond import chung_tu
 
-	chung_tu.danh_dau_huy(frappe.get_doc("Purchase Receipt", pn.name), "Phiếu nhập thử của ca")
-	la("phiếu nhập nháp đã huỷ mềm thì đơn cũ lại tính chưa giao", don_mua_cho.tinh_trang(cu.name)["dang_nhan"], 0)
-	_bi_chan("phiếu nhập nháp đã huỷ thì chặn lại", _po(ct, ncc, a, kho, today(), add_days(today(), 2)))
+	if frappe.db.has_column("Purchase Receipt", "vgb_huy"):
+		chung_tu.danh_dau_huy(frappe.get_doc("Purchase Receipt", pn.name), "Phiếu nhập thử của ca")
+		la("phiếu nhập nháp đã huỷ mềm thì đơn cũ lại tính chưa giao", don_mua_cho.tinh_trang(cu.name)["dang_nhan"], 0)
+		_bi_chan("phiếu nhập nháp đã huỷ thì chặn lại", _po(ct, ncc, a, kho, today(), add_days(today(), 2)))
+	else:
+		# Không có ô huỷ mềm thì phiếu nháp không bỏ được; dời ngày tạo ra ngoài 7 ngày để đơn cũ lại bị chặn.
+		frappe.db.set_value("Purchase Receipt", pn.name, "creation", add_days(today(), -8), update_modified=False)
+		la("phiếu nhập nháp cũ hơn 7 ngày thì đơn cũ lại tính chưa giao", don_mua_cho.tinh_trang(cu.name)["dang_nhan"], 0)
+		_bi_chan("phiếu nhập nháp cũ thì chặn lại", _po(ct, ncc, a, kho, today(), add_days(today(), 2)))
 	# Codex #912: người chỉ có vai Thu mua (không vai kho, không Purchase/Stock) huỷ được phần chưa giao.
 	email = _nguoi_thu_mua()
 	goc = frappe.session.user
