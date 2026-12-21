@@ -84,7 +84,7 @@ def _don_phieu():
 
 	po = _chung_tu("Purchase Order", "Thùng", 1, 18000, 450000)
 	c = _bi_chan(lambda: po.insert(ignore_permissions=True))
-	dung("đơn mua Thùng bị chặn đúng câu (%s)" % c[:120], "Hàng cân" in c and "Dòng 1" in c)
+	dung("đơn mua Thùng bị chặn đúng câu (%s)" % c[:120], "hàng cân" in c.lower() and "Dòng 1" in c)
 
 	po = _chung_tu("Purchase Order", "Kg", 18, 1000, 25000)
 	po.insert(ignore_permissions=True)
@@ -93,7 +93,7 @@ def _don_phieu():
 
 	pr = _chung_tu("Purchase Receipt", "Thùng", 1, 18000, 450000)
 	c = _bi_chan(lambda: pr.insert(ignore_permissions=True))
-	dung("phiếu nhập Thùng bị chặn (%s)" % c[:120], "Hàng cân" in c and "Cân hàng" in c)
+	dung("phiếu nhập Thùng bị chặn (%s)" % c[:120], "hàng cân" in c.lower() and "Cân hàng" in c)
 
 	pr = _chung_tu("Purchase Receipt", "Kg", 16.4, 1000, 25000)
 	pr.insert(ignore_permissions=True)
@@ -112,7 +112,7 @@ def _hoa_don():
 	_DA_TAO.append((pi.doctype, pi.name))
 	dung("hoá đơn Thùng lưu nháp được", bool(pi.name))
 	c = _bi_chan(lambda: pi.submit())
-	dung("ghi sổ hoá đơn Thùng bị chặn, nhắc xuất lại theo kí (%s)" % c[:160], "Hàng cân" in c and "theo kí" in c)
+	dung("ghi sổ hoá đơn Thùng bị chặn, nhắc xuất lại theo kí (%s)" % c[:160], "hàng cân" in c.lower() and "theo kí" in c)
 	la("hoá đơn vẫn nháp", frappe.db.get_value("Purchase Invoice", pi.name, "docstatus"), 0)
 
 	from vagabond import hang_can
