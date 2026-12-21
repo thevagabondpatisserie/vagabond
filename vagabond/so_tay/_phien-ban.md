@@ -20,6 +20,12 @@ Mới: Ô Event sắp tới ở Sản xuất: bếp thấy event 7 ngày tới, 
 Việc Sales / Quầy: Đơn event mới lên ở ô Đơn event trên app, không lên mã gói trên Pancake nữa. Sửa sát giờ giao dưới 24 giờ cần bếp trưởng đồng ý. | Lên đơn event, tea break có chi tiết gói
 Việc Bếp / Kho: Mở Event sắp tới mỗi ngày, bấm Bếp đã xem bản N sau khi đọc phần khách đổi; xuất nguyên liệu bằng nút Xuất cho event. | Xem event sắp tới và khách đổi gì
 
+## v929
+- Đề xuất công thức bánh mới
+- Kế toán lên mã và ghi sổ phiếu đề xuất
+- Ghi công thức cho mã bán thành phẩm đã có mã
+- Kế toán chọn mã cấp 1, cấp 2 có sẵn và chỉnh gram từng size
+
 ## v928
 - Mời đặt sớm hộp Tết Eau de Mùi qua Zalo
 
