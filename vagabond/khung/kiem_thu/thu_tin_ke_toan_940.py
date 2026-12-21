@@ -201,6 +201,63 @@ def _hoan_tien():
 	la("mảng Tiền", ng.mang_cua(goi[0]["ma_tin"]), "kt_tien")
 
 
+BEP = GOI / "public/js/bep"
+
+# Chạy ĐÚNG mã hai màn trong node: dòng đọc ?mo= lúc nạp trang (TTNB_MO, HT_MO), hàm màn danh sách,
+# hàm màn chi tiết; chỉ giả frame, api, go (ngăn xếp có nút lùi). Màn chi tiết chạy thật tới lời gọi
+# API chi tiết; API giả trả lỗi nên màn vẽ câu lỗi, không cần dựng cả bố cục.
+CHAY_MAN = r"""
+var fs=require('fs');
+function doc(t){return fs.readFileSync(process.argv[1]+'/'+t,'utf8');}
+function lay(src,t){var d=src.search(new RegExp('(?:async )?function '+t+'\\('));if(d<0)throw new Error('thieu '+t);
+  var i=src.indexOf('{',d),s=0;for(var j=i;j<src.length;j++){if(src[j]==='{')s++;else if(src[j]==='}'){s--;if(!s)return src.slice(d,j+1);}}}
+function dong(src,dau){var i=src.indexOf(dau);if(i<0)throw new Error('thieu '+dau);var j=src.indexOf('\n',i);j=src.indexOf('\n',j+1);return src.slice(i,j);}
+var KHUNG=doc('01-khung-app.js'),MH=doc('16-mua-hang.js'),KH=doc('11-khach-ca-hop-dong.js');
+async function chay(duong, tim){
+  var location={pathname:duong,search:tim};
+  var goi=[],ve=[],ngan=[];
+  function api(m,a){goi.push([m,a]);return Promise.reject(new Error('API giả'));}
+  function frame(t){ve.push(t);return {querySelectorAll:function(){return [];}};}
+  function h(x){return String(x==null?'':x);}
+  function go(fn){ngan.push(fn);return fn();}
+  async function lui(){ngan.pop();return ngan[ngan.length-1]();}
+  function ttnbGanNutVe(){} function ttnbVe(){ve.push('DS_TTNB');} function htDsVe(){ve.push('DS_HT');} function htCtVe(){}
+  var ttnbLoc={chip:'tat_ca',so_ngay:30,tim:''};
+  var htDsData=null,htDsLoc='tat_ca',htDsTim='',htCtData=null;
+  eval(lay(KHUNG,'vgbMoTuDiaChi')+dong(MH,'var TTNB_MO = null;')+dong(KH,'var HT_MO = null;')+
+    lay(MH,'scrTTNB')+lay(MH,'ttnbCt')+lay(KH,'scrHoanTien')+lay(KH,'htChiTiet'));
+  var man=duong.indexOf('hoan-tien')>=0?scrHoanTien:scrTTNB;
+  await go(man);
+  var mo=goi.slice();
+  if(ngan.length>1) await lui();
+  var sauLui=goi.slice(mo.length);
+  return {mo:mo, sau_lui:sauLui, ve:ve, tang:ngan.length};
+}
+(async function(){
+  var r=[];
+  r.push(await chay('/danh-sach-thanh-toan-noi-bo','?mo=TTNB-26-12-00045'));
+  r.push(await chay('/hoan-tien','?mo=HT-2026-00112'));
+  r.push(await chay('/danh-sach-thanh-toan-noi-bo',''));
+  r.push(await chay('/hoan-tien','?mo=TTNB-1&x=1'.replace('mo','khac')));
+  process.stdout.write(JSON.stringify(r));
+})().catch(function(e){console.error(e.stack);process.exit(1);});
+"""
+
+
+@ca("v940 (Codex #920) mở link ?mo= chạy thật: màn danh sách vào thẳng phiếu, API chi tiết nhận đúng mã, lùi về danh sách và không mở lại phiếu")
+def _mo_chay_that():
+	r = subprocess.run(["node", "-e", CHAY_MAN, str(BEP)], capture_output=True, text=True, timeout=60)
+	if r.returncode:
+		raise AssertionError(r.stderr[-1200:])
+	tt, hti, khong, sai = json.loads(r.stdout)
+	la("TTNB: gọi đúng API chi tiết với đúng mã", tt["mo"], [["vagabond.de_nghi_chi.chi_tiet", {"ma_phieu": "TTNB-26-12-00045"}]])
+	la("TTNB: lùi về danh sách, không mở lại phiếu", [m for m, a in tt["sau_lui"]], ["vagabond.de_nghi_chi.ds_man"])
+	la("hoàn tiền: gọi đúng API chi tiết với đúng mã", hti["mo"], [["vagabond.hoan_tien.chi_tiet", {"ho_so": "HT-2026-00112"}]])
+	la("hoàn tiền: lùi về danh sách", [m for m, a in hti["sau_lui"]], ["vagabond.hoan_tien.ds"])
+	la("đối chứng: không có ?mo= thì mở danh sách", [m for m, a in khong["mo"]], ["vagabond.de_nghi_chi.ds_man"])
+	la("đối chứng: tham số khác không mở phiếu", [m for m, a in sai["mo"]], ["vagabond.hoan_tien.ds"])
+
+
 def _node(ma):
 	r = subprocess.run(["node", "-e", ma, str(GOI / "public/js/bep/01-khung-app.js")], capture_output=True, text=True,
 		timeout=30)
@@ -217,7 +274,7 @@ LAY = (
 )
 
 
-@ca("v940 link ?mo= mở thẳng phiếu: đọc đúng mã của đúng màn, mã lạ và màn khác không nhận; hai màn nối vào hàm chung")
+@ca("v940 link ?mo= đọc đúng mã của đúng màn, mã lạ và màn khác không nhận; hai đường màn có trong bảng đường")
 def _js_mo():
 	r = _node(LAY + "process.stdout.write(JSON.stringify(["
 		"vgbMoTuDiaChi('?mo=TTNB-26-12-00045','/danh-sach-thanh-toan-noi-bo','/danh-sach-thanh-toan-noi-bo'),"
@@ -230,9 +287,6 @@ def _js_mo():
 	la("màn khác không nhận", r[2], None)
 	la("mã lạ không nhận", r[3], None)
 	la("không có mã", r[4], None)
-	mh = (GOI / "public/js/bep/16-mua-hang.js").read_text(encoding="utf-8")
-	dung("scrTTNB mở thẳng phiếu khi có TTNB_MO", "return go(function () { return ttnbCt(moTtnb); });" in mh)
-	kh = (GOI / "public/js/bep/11-khach-ca-hop-dong.js").read_text(encoding="utf-8")
-	dung("scrHoanTien mở thẳng phiếu khi có HT_MO", "return go(function () { return htChiTiet(moHt); });" in kh)
+	# Đường mở thẳng phiếu chạy thật ở ca _mo_chay_that (Codex #920: dò chuỗi không phải kiểm thử).
 	tc = (GOI / "public/js/bep/02-trang-chu.js").read_text(encoding="utf-8")
 	dung("hai đường màn có trong VGB_DUONG", "'danh-sach-thanh-toan-noi-bo': 'DSTTNB'" in tc and "'hoan-tien': 'HT'" in tc)
