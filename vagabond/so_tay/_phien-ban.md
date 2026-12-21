@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v929
+- Đề xuất công thức bánh mới
+- Kế toán lên mã và ghi sổ phiếu đề xuất
+- Ghi công thức cho mã bán thành phẩm đã có mã
+- Kế toán chọn mã cấp 1, cấp 2 có sẵn và chỉnh gram từng size
+
 ## v928
 - Mời đặt sớm hộp Tết Eau de Mùi qua Zalo
 
