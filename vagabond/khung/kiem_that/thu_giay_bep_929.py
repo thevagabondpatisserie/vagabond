@@ -120,14 +120,15 @@ def _ycsx():
 		return mr
 
 	_mr([(mon, 4), (mon_trong, 2)])
-	_mr([(mon, 4)])
+	_mr([(mon, 4), (btp, 1000)])
 	_mr([(mon, 100)], gui=False)
 	t = giay_bep.tom_tat_ycsx(ngay)
 	la("tóm tắt: 2 phiếu đã gửi, 2 món, 1 BTP chắc làm, 1 món chưa công thức, 1 tờ trống",
-		(t["so_phieu"], t["so_mon"], t["chac"], t["nho"], t["khong"], t["trong"]), (2, 2, 1, 0, 1, 1))
+		(t["so_phieu"], t["so_mon"], t["chac"], t["nho"], t["khong"], t["trong"]), (2, 3, 1, 0, 1, 1))
 	h = giay_bep.tep_ycsx(ngay, "danh_sach")["html"]
 	dung("danh sách có BTP thử", ">%s<" % btp in h)
-	dung("cần 8 x 0,15 kg = 1.200 g (quy về đơn vị kho), không cộng phiếu nháp", '<td class="s">1.200</td>' in h)
+	dung("cần 8 x 0,15 kg = 1.200 g (quy về đơn vị kho) + 1.000 g đặt thẳng BTP (Codex #919), không cộng phiếu nháp",
+		'<td class="s">2.200</td>' in h)
 	dung("món chưa công thức có tên", "Bánh thử chưa công thức " + tag in h)
 	r = giay_bep.tep_ycsx(ngay, "chac")
 	la("phiếu chắc làm 1 tờ", (r["so_to"], r["html"].count('<div class="trang">')), (1, 1))

@@ -206,6 +206,12 @@ def _bung_ycsx():
 	can2, _ = g.bung_ycsx({"BTPB90901": 1}, bom)
 	dung("công thức tự gọi vòng vẫn dừng", can2["BTPB90901"]["can"] > 0 and len(can2) == 2)
 	la("rỗng", g.bung_ycsx({}, bom), ({}, []))
+	# Codex #919: phiếu đặt thẳng một BTP (1.000 g kem) thì chính BTP đó vào danh sách, cộng với phần đến từ bánh.
+	can3, khong3 = g.bung_ycsx({"BTPB90022": 1000, "BAEN90002": 6, "BTPB90555": 50}, bom)
+	la("BTP đặt thẳng: 1.000 + 6 x 100 / 2", round(can3["BTPB90022"]["can"], 6), 1300.0)
+	la("BTP đặt thẳng ghi chính nó là món dùng tới", sorted(can3["BTPB90022"]["mon"]), ["BAEN90002", "BTPB90022"])
+	la("tầng con của BTP đặt thẳng vẫn bung", round(can3["BTPB90059"]["can"], 4), round(1300 * 20 / 282, 4))
+	la("BTP đặt thẳng chưa công thức vào danh sách thiếu, không vào danh sách cần", (khong3, "BTPB90555" in can3), (["BTPB90555"], False))
 
 
 @ca("v929 máy soạn từ Yêu cầu sản xuất: chia chắc làm / lượng nhỏ đúng ngưỡng 30%, danh sách in đủ ba phần, chữ được thoát; phiếu trống đủ tờ")
