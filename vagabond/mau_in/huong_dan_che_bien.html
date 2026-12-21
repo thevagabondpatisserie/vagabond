@@ -95,6 +95,7 @@
 
 {% set ten_mon = doc.ten_mon or doc.ma_mon %}
 {% set tong_phut = (doc.tg_chuan_bi or 0) + (doc.tg_lam or 0) + (doc.tg_nghi or 0) %}
+{% set at = chu_in(doc.ma_mon) %}
 
 <div class="hd">
 
@@ -136,7 +137,7 @@
       <td><span class="n">Chuẩn bị</span><span class="v">{{ doc.tg_chuan_bi or 0 }} phút</span></td>
       <td><span class="n">Làm</span><span class="v">{{ doc.tg_lam or 0 }} phút</span></td>
       <td><span class="n">Nghỉ, ủ, đông</span><span class="v">{{ doc.tg_nghi or 0 }} phút</span></td>
-      <td><span class="n">Hạn sử dụng</span><span class="v">{{ doc.han_su_dung or "-" }}</span></td>
+      <td><span class="n">Hạn dùng chính</span><span class="v">{{ at.han_chinh or doc.han_su_dung or "-" }}</span></td>
     </tr>
   </table>
 
@@ -211,7 +212,7 @@
       {% for t in doc.tieu_chi %}
       <tr>
         <td><b>{{ t.tieu_chi or "" }}</b></td>
-        <td>{{ t.dat_khi or "" }}</td>
+        <td>{% if t.loai_do %}<b>{{ t.do_tu|float|round(2) }} - {{ t.do_den|float|round(2) }} {{ t.don_vi or "" }}</b>{% if t.dat_khi %}<br>{% endif %}{% endif %}{{ t.dat_khi or "" }}</td>
         <td>{{ t.khong_dat_khi or "" }}</td>
         <td>{{ t.xu_ly or "" }}</td>
       </tr>
@@ -221,8 +222,9 @@
   {% endif %}
 
   <div class="hd-at">
-    <div class="du">DỊ ỨNG: {{ doc.di_ung or "chưa khai" }}</div>
-    {% if doc.bao_quan %}<div style="margin-top:4pt">Bảo quản: {{ doc.bao_quan }}</div>{% endif %}
+    <div class="du">DỊ ỨNG: {{ at.di_ung or doc.di_ung or "chưa khai" }}</div>
+    {% if at.bao_quan or doc.bao_quan %}<div style="margin-top:4pt">Bảo quản: {{ at.bao_quan or doc.bao_quan }}</div>{% endif %}
+    {% if at.han %}<div style="margin-top:4pt">Hạn dùng: {{ at.han }}</div>{% endif %}
   </div>
 
   {% if doc.ghi_chu %}

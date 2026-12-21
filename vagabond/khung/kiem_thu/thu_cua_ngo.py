@@ -506,7 +506,7 @@ CUA_NGO = {
 		"dong_khoa_mot_to", "xem_truoc_huy_ghi_so", "huy_ghi_so_hang_loat",
 	],
 	# v560: tem HACCP khong can lo, trang HTML in cho ca trinh duyet lan QZ.
-	"tem_lenh.py": ["trang"],
+	"tem_lenh.py": ["trang", "xem_tem"],
 	# v564: bo ao mot ma hang tren app va Desk.
 	"bo_ao.py": ["chay", "xem"],
 	"thu_tien.py": ["chan_doan_ghi_so", "ghi_so_phieu_thu", "nhan_tien_ve", "soat_hinh_thuc_chua_khai", "soat_thieu_chung_tu", "tom_tat", "ung_vien_tien_ve"],
@@ -889,7 +889,7 @@ CUA_NGO = {
 	"tro_ly_so_tay.py": ["doc_so_tay"],
 	# Huong dan che bien di kem moi BOM (them 25/08/2026, v301).
 	"huong_dan_che_bien.py": [
-		"chi_tiet", "danh_sach", "luu", "soat_cong_thuc_da_doi",
+		"chi_tiet", "danh_sach", "luu", "luu_nhan_nl", "soat_cong_thuc_da_doi",
 	],
 	# Mang B2B va Tiec, lam theo don khong dinh muc (them 25/08/2026).
 	# `xuat_nvl` va `huy_xuat_nvl` GHI THANG vao so kho va so cai, nen

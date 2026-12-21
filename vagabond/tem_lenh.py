@@ -49,7 +49,7 @@ def chu_bao_quan(bq):
 
 
 def han_dung(nsx, han_gio=0, han_ngay=0):
-	"""Hạn dùng tính từ lúc in, CÙNG LUẬT với màn xem trước trong app.
+	"""Hạn dùng tính từ mốc `nsx` (moc_tem), CÙNG LUẬT với màn xem trước trong app.
 
 	Có số giờ hạn dùng thì cộng giờ (ghi cả giờ). Không có thì cộng ngày,
 	giữ giờ của NSX. Không khai gì thì trả None (tem in dấu gạch).
@@ -67,6 +67,36 @@ def han_dung(nsx, han_gio=0, han_ngay=0):
 	if han_ngay > 0:
 		return nsx + datetime.timedelta(days=han_ngay)
 	return None
+
+
+def moc_tem(bay_gio, luc_sx=None):
+	"""THUẦN. Mốc tính NSX và HSD trên tem (Codex #914, v930).
+
+	Hạn dùng tính từ lúc sản xuất (Ra lò, Hoàn thiện... Bếp chọn ở Hướng dẫn
+	chế biến), không phải từ lúc in. Tem in theo lệnh đã hoàn tất thì lấy giờ
+	lệnh được ghi sản xuất xong; in trước khi hoàn tất, in theo món, hay giờ
+	ghi nằm sau lúc in (đồng hồ lệch) thì lấy lúc in.
+	"""
+	if not luc_sx:
+		return bay_gio
+	if isinstance(luc_sx, str):
+		try:
+			luc_sx = datetime.datetime.strptime(luc_sx[:19], "%Y-%m-%d %H:%M:%S")
+		except ValueError:
+			return bay_gio
+	if luc_sx > bay_gio:
+		return bay_gio
+	return luc_sx
+
+
+def luc_san_xuat(lenh):
+	"""Giờ lệnh được ghi sản xuất xong: phiếu Manufacture đã duyệt mới nhất của lệnh."""
+	if not lenh:
+		return None
+	r = frappe.db.sql(
+		"""select max(timestamp(posting_date, posting_time)) from `tabStock Entry`
+		where work_order=%s and purpose='Manufacture' and docstatus=1""", (lenh,))
+	return r[0][0] if r and r[0] else None
 
 
 def ma_vach_svg(chuoi):
@@ -94,8 +124,10 @@ def du_lieu_tem(mon, bay_gio, lenh="", n=1):
 		"ten": mon.get("item_name") or mon.get("name") or "",
 		"ma": mon.get("name") or "",
 		"klt": mon.get("custom_khoi_luong_tinh") or "",
-		"di_ung": mon.get("custom_chat_gay_di_ung") or "",
-		"bao_quan": chu_bao_quan(mon.get("custom_dieu_kien_bao_quan")),
+		# v928: "_di_ung_tem", "_bao_quan_tem" do trang() đọc từ nguồn chung
+		# an_toan_mon (Bếp chọn ở Hướng dẫn chế biến); chưa chọn thì ô cũ.
+		"di_ung": mon.get("_di_ung_tem") or mon.get("custom_chat_gay_di_ung") or "",
+		"bao_quan": mon.get("_bao_quan_tem") or chu_bao_quan(mon.get("custom_dieu_kien_bao_quan")),
 		"nsx_gio": bay_gio.strftime("%H:%M"),
 		"nsx_ngay": bay_gio.strftime("%d/%m/%Y"),
 		"hsd_gio": hsd.strftime("%H:%M") if (hsd and co_gio) else "",
@@ -185,10 +217,32 @@ def truong_doc_duoc(co_truong):
 	return [f for f in TRUONG_MON if f in TRUONG_CHUAN or co_truong(f)]
 
 
-@frappe.whitelist()
-def trang(ma=None, lenh=None, n=1):
-	from frappe.utils import now_datetime
-	from werkzeug.wrappers import Response
+def an_toan_tem(ma):
+	"""Dòng dị ứng và bảo quản cho tem từ nguồn chung (v928). Lỗi thì rỗng:
+	in tem không bao giờ được hỏng vì phần này."""
+	from vagabond import an_toan_mon as at
+
+	try:
+		d = at.doc_mon(ma)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "tem_lenh: doc an toan %s" % ma)
+		return {}
+	ra = {}
+	tt = d["tt"]
+	if tt.get("bao_quan"):
+		ra["_bao_quan_tem"] = at.chu_tem_bao_quan(tt)
+	if tt.get("moc") and not d["di_ung"]["chua_gan"]:
+		ra["_di_ung_tem"] = at.chu_di_ung(d["di_ung"]["co"], tt.get("vet"), vet_khac=at.vet_khac(tt)) or "Không có"
+	return ra
+
+
+def du_lieu_trang(ma=None, lenh=None, n=1, truoc=0):
+	"""MỘT đường dựng dữ liệu tem cho trang in và màn xem trước (v930).
+
+	`truoc` = in trước phần còn lại của lệnh (chưa Hoàn tất): NSX là lúc in,
+	kể cả khi lệnh đã có đợt sản xuất trước đó (Codex #904).
+	"""
+	from frappe.utils import cint, now_datetime
 
 	if frappe.session.user == "Guest":
 		frappe.throw("Đăng nhập rồi mới in tem.", frappe.PermissionError)
@@ -200,5 +254,25 @@ def trang(ma=None, lenh=None, n=1):
 		frappe.throw("Không tìm thấy món để in tem.")
 	meta = frappe.get_meta("Item")
 	mon = frappe.db.get_value("Item", ma, truong_doc_duoc(meta.has_field), as_dict=True) or {}
-	d = du_lieu_tem(mon, now_datetime(), lenh or "", n)
+	mon.update(an_toan_tem(ma))
+	luc = luc_san_xuat(lenh) if (lenh and not cint(truoc)) else None
+	moc = moc_tem(now_datetime(), luc)
+	d = du_lieu_tem(mon, moc, lenh or "", n)
+	d["moc"] = moc.strftime("%Y-%m-%d %H:%M:%S")
+	return d
+
+
+@frappe.whitelist()
+def trang(ma=None, lenh=None, n=1, truoc=0):
+	from werkzeug.wrappers import Response
+
+	d = du_lieu_trang(ma, lenh, n, truoc)
 	return Response(html_tem(d), mimetype="text/html")
+
+
+@frappe.whitelist()
+def xem_tem(ma=None, lenh=None, truoc=0):
+	"""Màn xem trước tem trong app đọc đúng giờ và dòng bảo quản sẽ in, để số
+	và chữ trên màn trùng tem in ra (cùng du_lieu_trang)."""
+	d = du_lieu_trang(ma, lenh, 1, truoc)
+	return {"luc": d["moc"], "bao_quan": d["bao_quan"]}

@@ -2650,7 +2650,19 @@ function scrMfgLabel() {
   if (!L) return go(scrMfgList, true);
   if (!L.n) L.n = Math.max(1, Math.ceil(L.qty || 1));
   var m = L.meta || {};
-  var nw = new Date();
+  /* v930 (Codex #914, #904): tem khong lo in qua tem_lenh.trang. Man xem
+     truoc hoi may chu (tem_lenh.xem_tem, cung du_lieu_trang voi trang in) gio
+     NSX va dong bao quan, de so va chu tren man trung tem in ra: lenh da xong
+     thi NSX la gio lenh ghi xong; in truoc phan con lai thi lay luc in. */
+  if (!L.batch && L.xem === undefined) {
+    L.xem = null;
+    api('vagabond.tem_lenh.xem_tem', { ma: L.item || '', lenh: L.lenh || '', truoc: L.pre ? 1 : 0 }).then(function (r) {
+      if (mfgL !== L) return;
+      L.xem = r || {};
+      if (S.stack[S.stack.length - 1] === scrMfgLabel) scrMfgLabel();
+    }).catch(function () { });
+  }
+  var nw = (L.xem && L.xem.luc) ? new Date(String(L.xem.luc).replace(' ', 'T')) : new Date();
   var nsx = ymdOf(nw), gsx = hmOf(nw).slice(0, 5), hsd = '', ghh = '';
   if (m.custom_han_dung_gio > 0) {
     var ex = new Date(nw.getTime() + m.custom_han_dung_gio * 3600000);
@@ -2658,7 +2670,7 @@ function scrMfgLabel() {
   } else if (m.shelf_life_in_days > 0) {
     hsd = addDays(nsx, m.shelf_life_in_days); ghh = gsx;
   }
-  var bq = mfgBqText(m.custom_dieu_kien_bao_quan);
+  var bq = L.xem ? (L.xem.bao_quan || '') : mfgBqText(m.custom_dieu_kien_bao_quan);
 
   function draw() {
     var body = '<div class="rcvh">' + (L.pre
@@ -2690,15 +2702,15 @@ function scrMfgLabel() {
 }
 /* v560: tem khong can lo. May chu dung tem tu ho so Mon (va ma lenh neu
    co), dong lo thanh "Ngay: ..." cho bep dien tay. Xem vagabond/tem_lenh.py. */
-function mfgTemLenhUrl(ma, lenh, n) {
+function mfgTemLenhUrl(ma, lenh, n, truoc) {
   return '/api/method/vagabond.tem_lenh.trang?ma=' + encodeURIComponent(ma || '') +
-    (lenh ? '&lenh=' + encodeURIComponent(lenh) : '') + '&n=' + (n || 1) + '&trigger_print=1';
+    (lenh ? '&lenh=' + encodeURIComponent(lenh) : '') + '&n=' + (n || 1) + (truoc ? '&truoc=1' : '') + '&trigger_print=1';
 }
 function mfgInTem(L, n) {
   if (L.batch) return mfgPrint(L.batch, n);
   var w = inMoCuaSoNeuCan('tem');
   if (w === 'chan') return;
-  inToTuDuongDan('tem', 'Tem HACCP', mfgTemLenhUrl(L.item, L.lenh, n), inKho('tem').rong, w);
+  inToTuDuongDan('tem', 'Tem HACCP', mfgTemLenhUrl(L.item, L.lenh, n, L.pre), inKho('tem').rong, w);
 }
 function mfgTemUrl(batch, n) {
   var fmt = n > 1 ? 'Vagabond - Tem HACCP nhieu tem' : 'Vagabond - Tem HACCP';

@@ -23,6 +23,8 @@ jinja = {
 		"vagabond.ma_vach.code39_img",
 		"vagabond.ma_vach.code39_svg",
 		"vagabond.mau_in.phieu_nhap.pnk_so_in",
+		# v928: dị ứng, hạn dùng, bảo quản từ nguồn chung cho bản in Hướng dẫn chế biến.
+		"vagabond.an_toan_mon.chu_in",
 	]
 }
 
