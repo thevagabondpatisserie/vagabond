@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v936
+- In giấy cho bếp
+Mới: Màn In giấy cho bếp: máy soạn phiếu cân mẻ theo Yêu cầu sản xuất của ngày chọn, cùng sổ lệnh, danh mục BTP, nguyên liệu, phiếu xuất event. | In giấy cho bếp
+Việc Bếp / Kho: Mỗi mẻ BTP ghi một tờ phiếu cân, bánh ghi Sổ lệnh sản xuất, tên nguyên liệu chép theo Danh mục nguyên liệu. | In giấy cho bếp
+
 ## v935
 - Chép hướng dẫn chế biến từ món khác
 - Soạn hướng dẫn chế biến
