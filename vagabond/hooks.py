@@ -1132,12 +1132,16 @@ scheduler_events.setdefault("cron", {}).setdefault("30 7 * * *", []).append("vag
 
 # 17/10/2026: /banh phát bản Vue khi bật công tắc "Dùng trang đặt bánh bản mới"
 # (Cài đặt > Web & quảng cáo). Tắt là về Web Page "banh" cũ, không cần deploy.
-page_renderer = ["vagabond.trang_banh_vue.TrangBanhVue"]
+# v930 (anh Việt 21/12/2026): trang theo dõi giao hàng cho khách,
+# delivery.thevagabondpatisserie.com/<mã> và đường dự phòng /theo-doi/<mã>, đặt TRƯỚC
+# bộ dựng trang đặt bánh. Xem vagabond/theo_doi_giao.py.
+page_renderer = ["vagabond.theo_doi_giao.TrangTheoDoi", "vagabond.trang_banh_vue.TrangBanhVue"]
 
 # v605 (anh Việt 18/10/2026): tên miền chính thevagabondpatisserie.com phát
 # trang đặt bánh, order. và www. chuyển 301 về đó. Chạy ở before_request để
 # không bị bộ đệm trang nuốt mất; chỉ chạy khi công tắc "Dùng tên miền chính"
 # trong Cài đặt bật. Xem vagabond/ten_mien.py mục v605.
+# v930: cùng hàm này lo tên miền delivery (chỉ phát trang theo dõi giao hàng).
 before_request = ["vagabond.ten_mien.truoc_request"]
 
 # v609: tin Zalo cho kho, thu mua, sản xuất, đơn web (anh Việt duyệt mẫu 22/10/2026).

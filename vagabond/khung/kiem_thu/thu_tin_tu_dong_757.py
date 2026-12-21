@@ -21,6 +21,14 @@ import unittest.mock as um
 from vagabond.khung.kiem_thu.nen import ca, dung, la, nem
 from vagabond.khung.kiem_thu.thu_hop_thu_729 import BAY_GIO, CD_BAT, Kho, Moi, _ht_mo, frappe
 
+import sys  # noqa: E402
+import types  # noqa: E402
+
+# Frappe giả không có frappe.rate_limiter (theo_doi_giao dùng): dựng tạm như thu_banh_si_630.
+if "frappe.rate_limiter" not in sys.modules:
+	sys.modules["frappe.rate_limiter"] = types.ModuleType("frappe.rate_limiter")
+	sys.modules["frappe.rate_limiter"].rate_limit = lambda **k: (lambda f: f)
+
 from vagabond import hop_thu_thuan as t  # noqa: E402
 from vagabond import tin_tu_dong_thuan as T  # noqa: E402
 
@@ -33,12 +41,12 @@ LINK = "https://g.page/r/thu-q3/review"
 
 @ca("v757 chữ mặc định: mười tin đều lưu được, không tin nào gọi khách là \"mình\", tin có link bắt buộc ô link")
 def _mac_dinh():
-	la("đủ mười một tin (v761 thêm tin Gửi form đặt bánh)", len(T.MAU), 11)
+	la("đủ mười ba tin (v761 thêm tin Gửi form đặt bánh, v930 thêm Bánh đã rời tiệm, Bánh sắp tới)", len(T.MAU), 13)
 	for m in T.MAU:
 		la("chữ mặc định lưu được: " + m[1], T.kiem_chu(m[0], m[7]), [])
 		dung("không gọi mình: " + m[1], "mình" not in m[7].lower())
 	la("tin Sales bấm không có công tắc", sorted(m[0] for m in T.MAU if m[3] == "sales"), ["danh_gia", "form", "qr", "the"])
-	la("chỉ câu hẹn bật sẵn, tin mới tắt", [m[0] for m in T.MAU if m[4]], ["hen"])
+	la("bật sẵn: câu hẹn và hai tin theo dõi giao hàng v930 (anh duyệt 21/12), tin khác tắt", [m[0] for m in T.MAU if m[4]], ["hen", "dang_giao", "sap_toi"])
 
 
 @ca("v757 điền ô: [anh/chị] theo cách gọi, đầu câu viết hoa; ô trống bỏ cả dòng nhãn; ngoặc rỗng không lọt; ô lạ không tới khách")
@@ -47,7 +55,7 @@ def _dien():
 		"[Giờ nhận]": "14:00-16:00", "[Ngày nhận]": "24/12", "[Địa chỉ]": "", "[Tổng tiền]": "780.000", "[Thanh toán]": ""}, "chị")
 	la("xác nhận đơn tại quầy", chu, "Dạ tiệm xác nhận đơn CHT2612D0042 của chị ạ:\n- 2 x Bánh Thử\nNhận tại Cửa hàng Ba lúc 14:00-16:00 ngày 24/12\n"
 		"Tổng: 780.000 đ.\nChị kiểm giúp tiệm, cần đổi gì cứ nhắn tiệm nha.")
-	la("không rõ gọi anh/chị, đầu tin viết hoa", T.dien("[anh/chị] ơi, tiệm gửi [anh/chị] nha.", {}), "Anh/chị ơi, tiệm gửi anh/chị nha.")
+	la("không rõ gọi quý khách (anh Việt 21/12), đầu tin viết hoa", T.dien("[anh/chị] ơi, tiệm gửi [anh/chị] nha.", {}), "Quý khách ơi, tiệm gửi quý khách nha.")
 	la("ô lạ bỏ", T.dien("Mã [Mã lạ] nè", {}), "Mã nè")
 
 
@@ -203,24 +211,38 @@ def _don(k, ten="DON-1", pid="P-77", ma="CHT2612D0003", p=None):
 		"du_lieu": json.dumps(p or {"cua_hang": "Q3", "khung_gio": "14:00-16:00"}), "tong": 780000}
 
 
-@ca("v757 Vận đơn: tìm hội thoại theo mã đơn Pancake rồi theo mã CHT; gọi xe không có link theo dõi thì không gửi; Vận đơn không từ chat thì thôi; tin tắt không xếp")
+@ca("v757 Vận đơn: tìm hội thoại theo mã đơn Pancake rồi theo mã CHT; gọi xe không có link theo dõi thì không gửi; Vận đơn không từ chat thì thôi; tin tắt không xếp. v930: link là trang theo dõi của tiệm, tạo mã lỗi thì dùng link hãng")
 def _van_don():
+	import re
+
+	from vagabond import theo_doi_giao as G
 	from vagabond import tin_tu_dong as td
 	from vagabond.khung.kiem_thu.nen import Doi
 
+	def _loi(vd):
+		raise RuntimeError("gia lap")
+
 	k = _kho({"goi_xe": {"bat": 1}, "san_sang": {"bat": 1}})
+	k.bang["Van Don"] = {"VD-1": {"name": "VD-1"}}
 	_don(k)
 	_don(k, "DON-2", "", "CHT2612D0009")
 	with MoiTd(k):
 		vd = Doi({"name": "VD-1", "pancake_id": "P-77", "kenh": "Ahamove", "tracking_url": "https://ahamove.com/s/thu", "booking_id": "AHA-123"})
 		la("gọi xe theo mã Pancake", td.sau_van_don(vd, "goi_xe"), 1)
-		la("gọi xe chưa có link", td.sau_van_don(Doi(vd, tracking_url=""), "goi_xe"), 0)
+		with um.patch.object(G, "link_cua", _loi):
+			la("tạo mã lỗi vẫn gửi bằng link hãng", td.sau_van_don(Doi(vd, name="VD-4", booking_id="AHA-4"), "goi_xe"), 1)
+		with um.patch.object(G, "link_cua", lambda v: ""):
+			la("gọi xe chưa có link", td.sau_van_don(Doi(vd, tracking_url=""), "goi_xe"), 0)
 		la("theo mã CHT", td.sau_van_don(Doi({"name": "VD-2", "ma_don": "CHT2612D0009", "diem_pickup": "Q3"}), "san_sang"), 1)
 		la("không từ chat", td.sau_van_don(Doi({"name": "VD-3", "pancake_id": "P-khac"}), "san_sang"), 0)
 		la("tin tắt", td.sau_van_don(vd, "giao_xong"), 0)
 	x = [a[1] for a in k.hang_doi]
-	la("hai việc nền", [(v["ma"], v["ht"], v["khoa"]) for v in x], [("goi_xe", "HT-1", "td:gx:VD-1:AHA-123"), ("san_sang", "HT-1", "td:ss:VD-2")])
-	la("ô link, hãng, cửa hàng", (x[0]["gia_tri"]["[Link theo dõi]"], x[0]["gia_tri"]["[Hãng xe]"], x[1]["gia_tri"]["[Cửa hàng]"]),
+	la("ba việc nền", [(v["ma"], v["ht"], v["khoa"]) for v in x],
+		[("goi_xe", "HT-1", "td:gx:VD-1:AHA-123"), ("goi_xe", "HT-1", "td:gx:VD-4:AHA-4"), ("san_sang", "HT-1", "td:ss:VD-2")])
+	lk = x[0]["gia_tri"]["[Link theo dõi]"]
+	dung("link là trang theo dõi của tiệm: " + lk, re.fullmatch(r"https://delivery\.thevagabondpatisserie\.com/[2-9a-z]{10}", lk))
+	la("mã ghi vào Vận đơn, gọi lại bằng bản Vận đơn cũ (chưa có mã) không tạo mã mới đè link đã gửi", k.bang["Van Don"]["VD-1"].get("ma_theo_doi"), lk.rsplit("/", 1)[1])
+	la("ô link hãng khi tạo mã lỗi, hãng, cửa hàng", (x[1]["gia_tri"]["[Link theo dõi]"], x[0]["gia_tri"]["[Hãng xe]"], x[2]["gia_tri"]["[Cửa hàng]"]),
 		("https://ahamove.com/s/thu", "Ahamove", "Cửa hàng Ba"))
 	dung("xếp sau commit, không trùng việc", all(v.get("enqueue_after_commit") and v.get("deduplicate") for v in x))
 
@@ -258,7 +280,7 @@ def _cau_hen():
 	with MoiTd(k) as hk, um.patch.object(hk, "_gui_kenh", lambda h, c: goi.append(c) or "mid"):
 		tl._gui_cau_hen("HT-1", hk.cd(), BAY_GIO)
 		tl._gui_cau_hen("HT-1", hk.cd(), BAY_GIO)
-	la("câu cũ đã sửa, một lần mỗi ngày", goi, ["Dạ tiệm nghỉ rồi, mai em trả lời anh/chị nha."])
+	la("câu cũ đã sửa, một lần mỗi ngày", goi, ["Dạ tiệm nghỉ rồi, mai em trả lời quý khách nha."])
 	k = _kho(cau_hen=t.CAU_HEN_MAC_DINH)
 	with MoiTd(k) as hk:
 		x = td.cai(hk.cd())["tin"]["hen"]

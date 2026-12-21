@@ -38,6 +38,8 @@ CUA_NGO = {
 	"blog.py": ["ds_bien_tap", "luu_bai", "xoa_bai", "luu_chu_de", "xoa_chu_de"],
 	# v684: phí giao theo địa chỉ của trang đặt bánh (chốt danh sách cửa ngõ của mô đun).
 	"giao_hang.py": ["phi_giao"],
+	# v930: trang theo dõi giao hàng cho khách (trang_thai cho khách vãng lai, có giới hạn lượt).
+	"theo_doi_giao.py": ["bao_vi_tri", "bat_dau_giao", "lay_link", "trang_thai"],
 	# v716 IndexNow cho Bing: hai nút ở Cài đặt Vagabond, máy chủ kiểm vai Quản trị hệ thống.
 	"indexnow.py": ["gui_toan_bo", "tao_khoa_moi"],
 	"bo_sao_ke_cap.py": ["ung_vien"],

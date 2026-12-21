@@ -664,6 +664,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_man_treo_913,
 	# v914 gói Giám đốc vận hành: vận hành không tài chính, không duyệt chi (anh Việt 19/12/2026).
 	thu_goi_gdvh_914,
+	# v930 trang theo dõi giao hàng cho khách delivery.thevagabondpatisserie.com (anh Việt 21/12/2026).
+	thu_theo_doi_giao_930,
 )
 
 

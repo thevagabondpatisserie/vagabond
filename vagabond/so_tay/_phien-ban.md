@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v932
+- Gửi khách link theo dõi giao hàng
+Mới: Mỗi đơn giao có link theo dõi riêng cho khách, delivery.thevagabondpatisserie.com. | Gửi khách link theo dõi giao hàng
+Việc Sales / Quầy: Nhân viên giao hàng lấy bánh xong bấm Đã lấy bánh, bắt đầu giao. Đơn Pancake: Sales bấm Chép link theo dõi gửi khách rồi dán vào tin nhắn. | Gửi khách link theo dõi giao hàng
+
 ## v931
 - Tin Zalo hồ sơ thanh toán tới đúng người
 - Chọn người giữ việc theo mảng cho tin Zalo

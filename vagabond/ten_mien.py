@@ -32,6 +32,8 @@ MIEN_DESK = "erp.thevagabondpatisserie.com"
 MIEN_KHACH = "order.thevagabondpatisserie.com"
 # Sẵn sàng nhận apex/www; chỉ đổi link phát ra sau khi DNS và SSL được kiểm.
 MIEN_CHINH = "thevagabondpatisserie.com"
+# v930 (anh Việt 21/12/2026): link theo dõi giao hàng gửi khách. Xem theo_doi_giao.py.
+MIEN_GIAO = "delivery.thevagabondpatisserie.com"  # trùng theo_doi_giao_thuan.MIEN_GIAO, ca thu_theo_doi_giao_930 chốt
 CAC_MIEN_KHACH = (MIEN_KHACH, MIEN_CHINH, "www." + MIEN_CHINH)
 
 # Trang chu cua tung mien.
@@ -322,15 +324,18 @@ def truoc_request():
 	try:
 		req = getattr(frappe.local, "request", None)
 		m = _mien(req.host) if req else ""
-		if m not in (MIEN_KHACH, MIEN_CHINH, MIEN_WWW):
+		if m == MIEN_GIAO:
+			# v930: tên miền delivery chỉ phát trang theo dõi giao hàng; đường khác về trang chủ tiệm.
+			if str(req.method or "").upper() not in ("GET", "HEAD"):
+				return
+			from vagabond import theo_doi_giao_thuan
+
+			kq = theo_doi_giao_thuan.chuyen_mien_giao(req.host, req.path)
+			kq = (kq, 302) if kq else None
+		elif m not in (MIEN_KHACH, MIEN_CHINH, MIEN_WWW):
 			return
-		qs = req.query_string.decode("utf-8", "ignore") if isinstance(req.query_string, bytes) else str(req.query_string or "")
-		# Chỉ order. cần công tắc; đọc Cài đặt đúng lúc đó.
-		vue = 1
-		if m == MIEN_CHINH:
-			# v692: "/" phát trang đặt bánh bản Vue khi công tắc bản mới bật, tắt thì về /banh cũ.
-			vue = int(frappe.db.get_single_value("Vagabond Settings", "web_ban_vue", cache=True) or 0)
-		kq = chuyen_ten_mien(req.host, req.path, req.method, qs, cong_tac_mien_chinh() if m == MIEN_KHACH else 0, vue)
+		else:
+			kq = _kq_mien_khach(req, m)
 		if not kq:
 			return
 		dich, ma = kq
@@ -344,3 +349,16 @@ def truoc_request():
 			return redirect(dich, ma)
 
 	raise ChuyenHuong()
+
+
+def _kq_mien_khach(req, m):
+	"""Phần v605 cũ của truoc_request, tách ra nguyên văn (v930)."""
+	import frappe
+
+	qs = req.query_string.decode("utf-8", "ignore") if isinstance(req.query_string, bytes) else str(req.query_string or "")
+	# Chỉ order. cần công tắc; đọc Cài đặt đúng lúc đó.
+	vue = 1
+	if m == MIEN_CHINH:
+		# v692: "/" phát trang đặt bánh bản Vue khi công tắc bản mới bật, tắt thì về /banh cũ.
+		vue = int(frappe.db.get_single_value("Vagabond Settings", "web_ban_vue", cache=True) or 0)
+	return chuyen_ten_mien(req.host, req.path, req.method, qs, cong_tac_mien_chinh() if m == MIEN_KHACH else 0, vue)

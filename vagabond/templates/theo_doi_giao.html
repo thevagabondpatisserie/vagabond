@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Theo dõi đơn - The Vagabond Pâtisserie</title>
+<link rel="icon" href="/assets/vagabond/web_order/logo-trang.png">
+<style>
+@font-face{font-family:"Vagabond Sans";src:url("/assets/vagabond/mau_in/VagabondSans-Regular.otf") format("opentype");font-display:swap}
+@font-face{font-family:"Qualy Text";src:url("/assets/vagabond/mau_in/Qualy.otf") format("opentype");font-display:swap}
+:root{--bg:#000;--card:#0B0B0B;--cyan:#4FDBF2;--cyan-bright:#8EEAF8;--ink:#1A1A1A;--amber:#DB7E2A;--paper:#fff;
+--fog:rgba(255,255,255,.62);--fog-2:rgba(255,255,255,.52);--line:rgba(255,255,255,.16);--line-2:rgba(255,255,255,.08);
+--qualy:'Qualy Text',-apple-system,sans-serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--qualy);background:radial-gradient(120% 60% at 80% 0%,#06222a 0%,#000 55%);color:var(--paper);font-size:16px;line-height:1.6;text-wrap:pretty;min-height:100vh}
+.hd{display:flex;align-items:center;justify-content:flex-start;height:64px;padding:0 20px;border-bottom:1px solid var(--line-2)}
+.hd img{height:30px}
+.hd a{display:flex;align-items:center;min-height:44px}
+
+.w{padding:0 20px}
+.nhan{font-family:var(--sans);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin-top:26px}
+h1{font-family:'Vagabond Sans',var(--sans);font-weight:400;text-transform:uppercase;color:var(--cyan);font-size:46px;line-height:.98;margin-top:8px;letter-spacing:.01em}
+.phu{color:var(--fog);margin-top:10px}
+.phu b{color:var(--paper);font-weight:400}
+.the{border:1.5px solid rgba(79,219,242,.35);border-radius:26px;background:rgba(11,11,11,.8);margin-top:20px;overflow:hidden}
+.ban-do{position:relative;height:250px;background:#061015}
+.ban-do iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:invert(.92) hue-rotate(180deg) saturate(.6)}
+
+.cap{position:absolute;z-index:2;left:14px;bottom:12px;font-size:13px;color:var(--fog);background:rgba(0,0,0,.7);border-radius:999px;padding:6px 12px}
+.cap i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--cyan);margin-right:6px;box-shadow:0 0 10px var(--cyan)}
+.sp{display:flex;align-items:center;gap:14px;padding:16px 18px}
+.av{width:48px;height:48px;border-radius:50%;background:var(--cyan);color:var(--ink);display:flex;align-items:center;justify-content:center;font-family:var(--sans);font-weight:600;font-size:20px;flex:none}
+.sp .t{flex:1}
+.sp .t div:first-child{font-size:16px}
+.sp .nhan2{display:block;color:var(--fog);font-size:13px}
+.sp .t div+div{font-size:13px;color:var(--fog)}
+
+
+
+
+
+.sec{display:flex;align-items:baseline;gap:14px;margin-top:34px}
+.sec .n{font-family:var(--sans);font-size:13px;letter-spacing:.1em;color:var(--cyan)}
+.sec h2{font-family:var(--sans);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--fog);font-weight:400}
+.sec .r{flex:1;height:1px;background:var(--line-2)}
+.buoc{list-style:none;margin-top:14px}
+.buoc li{display:flex;gap:14px;position:relative;padding-bottom:20px}
+.buoc li:not(:last-child)::after{content:'';position:absolute;left:13px;top:30px;bottom:2px;width:1.5px;background:var(--line)}
+.buoc li.xong:not(:last-child)::after{background:rgba(79,219,242,.6)}
+.cham{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--ink)}
+.xong .cham{background:var(--cyan);border-color:var(--cyan)}
+.dang .cham{border-color:var(--cyan);box-shadow:0 0 0 5px rgba(79,219,242,.15)}
+.dang .cham::after{content:'';width:10px;height:10px;border-radius:50%;background:var(--cyan)}
+.buoc .t{padding-top:1px}
+.buoc .t div:first-child{font-size:16px}
+.buoc .t div+div{font-size:13px;color:var(--fog)}
+.buoc .cho .t div:first-child{color:var(--fog-2)}
+
+
+
+.chuc{margin-top:14px;border-left:1.5px solid var(--cyan);padding-left:14px;color:var(--fog);font-style:normal}
+.dia{margin-top:14px;color:var(--fog);font-size:16px}
+.dia b{color:var(--paper);font-weight:400;display:block}
+.nut{text-decoration:none;display:flex;align-items:center;gap:8px;border:1.5px solid rgba(79,219,242,.55);border-radius:999px;padding:6px;margin-top:22px}
+.nut span{flex:1;background:var(--cyan);color:var(--ink);border-radius:999px;text-align:center;font-family:var(--sans);font-weight:600;font-size:16px;letter-spacing:.1em;text-transform:uppercase;padding:14px 10px}
+.nut em{width:48px;height:48px;border-radius:50%;background:var(--cyan);color:var(--ink);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:20px}
+.nut.phu2{border-color:var(--line)}
+.nut.phu2 span{background:transparent;color:var(--cyan);border:0}
+.nut.phu2 em{background:transparent;border:1.5px solid rgba(79,219,242,.45);color:var(--cyan)}
+.anh-giao{width:100%;height:260px;object-fit:cover;display:block}
+.chu-nho{font-size:13px;color:var(--fog-2);margin-top:10px;text-align:center}
+.ft{margin-top:28px;padding:16px 20px 20px;border-top:1px solid var(--line-2);font-size:13px;color:var(--fog-2);text-align:center}
+.buoc li:last-child{padding-bottom:0}
+/* Giỏ bánh: chép nguyên lớp .cart/.dg của web (banh.css + nut-ve-tinh.css), bỏ nút sửa, bỏ, +/- vì chỉ xem */
+.cart{list-style:none;margin-top:14px;border-top:1px solid var(--line-2)}
+.cart li.dg{display:block;padding:16px 0;border-bottom:1px solid var(--line-2)}
+.cart .dg-tren{display:grid;grid-template-columns:66px minmax(0,1fr);gap:12px;align-items:center}
+.cart .im{width:66px;height:66px;overflow:hidden;background:var(--card)}
+.cart .im img{width:100%;height:100%;object-fit:cover}
+.cart .bd{min-width:0;overflow-wrap:anywhere}
+.cart .t{font-size:15px;letter-spacing:.01em}
+.cart .s{font-size:13px;color:var(--fog-2);margin-top:3px}
+.cart .ex{font-size:13px;color:var(--fog);margin-top:6px;line-height:1.65}
+.cart .dg-duoi{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.cart .sl{font-size:13px;color:var(--fog)}.cart .sl b{font-size:17px;font-weight:600;color:#fff;margin-left:6px}
+
+.an{display:none}
+.trong{padding:60px 0 20px}
+.trong p{color:var(--fog);margin-top:12px}
+</style></head>
+<body>
+<div class="hd"><a href="https://thevagabondpatisserie.com"><img src="/assets/vagabond/web_order/logo-trang.png" alt="The Vagabond Pâtisserie"></a></div>
+<div class="w" id="w"></div>
+<div class="ft">delivery.thevagabondpatisserie.com ·<br>Link riêng của đơn này, hết hạn 24 giờ sau khi giao.</div>
+<script>
+/* v930 Trang theo dõi giao hàng (theo_doi_giao.py). Dữ liệu dựng sẵn ở máy chủ,
+   tự làm mới mỗi 30 giây khi đơn chưa giao. Chữ khách thấy đều do máy chủ soạn. */
+var D = __DU_LIEU__, MA = "__MA__", ZALO = "https://zalo.me/thevagabondsaigon";
+function e(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]; }); }
+function sec(n, t) { return '<div class="sec"><span class="n">' + n + '</span><h2>' + e(t) + '</h2><span class="r"></span></div>'; }
+function trong(t, p) { return '<div class="trong"><h1>' + e(t) + '</h1><p>' + e(p) + '</p></div>'; }
+function ve(d) {
+  var w = document.getElementById("w");
+  if (d.khong_co) { w.innerHTML = trong("Không tìm thấy đơn", "Link này không đúng hoặc đã bị đổi. Quý khách nhắn The Vagabond để được gửi lại link."); return; }
+  if (d.het_han) { w.innerHTML = trong("Link đã hết hạn", "Link theo dõi chỉ mở được tới 24 giờ sau khi giao. Quý khách nhắn The Vagabond nếu cần hỗ trợ về đơn hàng."); return; }
+  if (d.loi) { w.innerHTML = trong("Chưa tải được đơn", "Quý khách thử mở lại sau ít phút."); return; }
+  var h = '<div class="nhan">' + e(d.nhan) + '</div><h1>' + e(d.tieu_de) + '</h1><p class="phu">' + d.phu + '</p>';
+  var t = d.the;
+  if (t && t.loai === "anh_giao") {
+    h += '<div class="the"><img class="anh-giao" src="/theo-doi/' + MA + '/anh" alt="Ảnh chụp giao hàng thành công">' +
+      '<div class="sp"><div class="t"><div>Ảnh chụp giao hàng thành công</div><div>' + e(t.phu) + '</div></div></div></div>';
+  } else if (t && t.loai === "hang_xe") {
+    h += '<div class="the"><div class="sp"><div class="av">' + e(t.hang.slice(0, 1)) + '</div><div class="t"><div>Tài xế ' + e(t.hang) + '</div>' +
+      '<div>Bấm nút dưới để xem tài xế trên bản đồ của ' + e(t.hang) + '.</div></div></div></div>';
+  } else if (t && t.loai === "nguoi") {
+    h += '<div class="the">';
+    if (t.ban_do) {
+      h += '<div class="ban-do"><iframe loading="lazy" referrerpolicy="no-referrer" title="Vị trí nhân viên giao hàng" src="https://maps.google.com/maps?q=' +
+        t.ban_do.lat + ',' + t.ban_do.lng + '&z=15&output=embed"></iframe><div class="cap"><i></i>Vị trí cập nhật lúc ' + e(t.ban_do.luc) + '</div></div>';
+    }
+    h += '<div class="sp"><div class="av">' + e(t.chu_cai) + '</div><div class="t"><div>' + e(t.ten) +
+      '<span class="nhan2">' + e(t.nhan) + '</span></div>' + (t.phu ? '<div>' + e(t.phu) + '</div>' : '') + '</div></div></div>';
+  }
+  h += sec("01", "Hành trình đơn") + '<ul class="buoc">' + (d.buoc || []).map(function (b) {
+    return '<li class="' + e(b.kieu) + '"><span class="cham">' + (b.kieu === "xong" ? "&#10003;" : "") + '</span><div class="t"><div>' +
+      e(b.ten) + '</div><div>' + e(b.phu) + '</div></div></li>';
+  }).join("") + '</ul>';
+  if ((d.mon || []).length) {
+    h += sec("02", "Bánh của quý khách") + '<ul class="cart">' + d.mon.map(function (m) {
+      return '<li class="dg"><div class="dg-tren"><div class="im">' + (m.anh ? '<img src="' + e(m.anh) + '" alt="">' : '') + '</div>' +
+        '<div class="bd"><div class="t">' + e(m.ten) + '</div>' + (m.phu ? '<div class="s">' + e(m.phu) + '</div>' : '') +
+        (m.ex ? '<div class="ex">' + e(m.ex) + '</div>' : '') + '</div></div>' +
+        '<div class="dg-duoi"><div class="sl">Số lượng<b>' + e(m.so_luong) + '</b></div></div></li>';
+    }).join("") + '</ul>';
+  }
+  if (d.dia_chi) h += '<p class="dia"><b>Giao tới</b>' + e(d.dia_chi) + '</p>';
+  if (t && t.loai === "hang_xe" && t.link) h += '<a class="nut phu2" href="' + e(t.link) + '" target="_blank" rel="noopener"><span>Xem tài xế ' + e(t.hang) + '</span><em>&#8599;</em></a>';
+  if (d.nhan_tiem) h += '<a class="nut" href="' + ZALO + '" target="_blank" rel="noopener"><span>Nhắn tiệm qua Zalo</span><em>&#8599;</em></a><p class="chu-nho">' + e(d.chu_nhan_tiem) + '</p>';
+  w.innerHTML = h;
+}
+ve(D);
+if (D.lam_moi) setInterval(function () {
+  if (document.hidden || !D.lam_moi) return;
+  fetch("/api/method/vagabond.theo_doi_giao.trang_thai?ma=" + MA, {credentials: "omit"}).then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) { if (j && j.message) { D = j.message; ve(D); } }).catch(function () {});
+}, 30000);
+</script>
+</body></html>
