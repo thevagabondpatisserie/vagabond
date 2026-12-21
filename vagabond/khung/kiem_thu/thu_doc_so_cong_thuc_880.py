@@ -128,11 +128,16 @@ def _kiem():
 	d["dong"][0]["con"]["dong"][2].update({"ma": "NVLT90004", "ten": "Đào tươi"})
 	d["dong"][1]["con"]["dong"][0].update({"ma": "NVLT90005", "ten": "Kem sữa béo Gia Lập", "dvt": "Ml"})
 	# Codex #839 vòng 4: Kem máy đọc chưa chắc; chọn mã chưa đủ, phải nhập lại số.
+	# v927: Đào confit sổ không ghi mẻ ra nên còn câu cân mẻ ra (không còn máy cộng).
 	la("chọn mã rồi vẫn chờ nhập lại số chưa chắc", dx.kiem_phieu(dx.LOAI_MOI, "Bánh Đào Thử", dx.chuan_bi_luu(d), buoc=dx.BUOC_GUI),
-		['Ganache đào: dòng "Kem sữa béo" cần nhập lại số. ' + x.XEM_SO_CHUA_CHAC])
+		[dx.CAU_ME_RA % "Đào confit", 'Ganache đào: dòng "Kem sữa béo" cần nhập lại số. ' + x.XEM_SO_CHUA_CHAC])
 	d["dong"][1]["con"]["dong"][0].pop("xem_so")
-	la("chọn hết: gửi được dù chưa cấp, chưa size", dx.kiem_phieu(dx.LOAI_MOI, "Bánh Đào Thử", dx.chuan_bi_luu(d), buoc=dx.BUOC_GUI), [])
-	la("chọn hết thì lưu cộng mẻ (300.5 + 80 + 50, bỏ 2 quả)", d["dong"][0]["con"]["me"], 430.5)
+	# v927: sổ không ghi mẻ ra thì máy KHÔNG cộng tổng; Bếp phải cân rồi ghi mới gửi được.
+	la("chọn hết mà chưa cân mẻ ra: chặn gửi", dx.kiem_phieu(dx.LOAI_MOI, "Bánh Đào Thử", dx.chuan_bi_luu(d), buoc=dx.BUOC_GUI),
+		[dx.CAU_ME_RA % "Đào confit"])
+	la("lưu không tự cộng mẻ", d["dong"][0]["con"]["me"], 0)
+	d["dong"][0]["con"]["me"] = 380
+	la("cân xong ghi 380: gửi được dù chưa cấp, chưa size", dx.kiem_phieu(dx.LOAI_MOI, "Bánh Đào Thử", dx.chuan_bi_luu(d), buoc=dx.BUOC_GUI), [])
 	tao = dx.kiem_phieu(dx.LOAI_MOI, "Bánh Đào Thử", d)
 	dung("Tạo mã vẫn bắt chọn size", "Chọn ít nhất một size." in tao)
 	dung("Tạo mã vẫn bắt chọn cấp", any("chọn thành phần này vào ruột" in s for s in tao))
@@ -145,7 +150,7 @@ def _kiem():
 		["Chưa ghi tên bánh.", "Chưa có thành phần nào."])
 
 
-@ca("v880: lưu phiếu: dòng đã chọn mã bỏ dấu chờ; mẻ trống lấy tổng gram; mẻ đã ghi giữ nguyên")
+@ca("v880: lưu phiếu: dòng đã chọn mã bỏ dấu chờ; v927 mẻ trống để trống (không lấy tổng gram); mẻ đã ghi giữ nguyên")
 def _luu():
 	d = {"dong": [{"id": "a", "ten": "Kem", "con": {"me": "", "dong": [
 		{"viet": "Bơ", "ma": "NVLT90001", "sl": 100, "dvt": "Gram", "can_chon": 1, "chon": [{"ma": "NVLT90001"}]},
@@ -160,7 +165,7 @@ def _luu():
 	la("còn dòng Kem chờ chọn: chưa cộng mẻ", d["dong"][0]["con"]["me"], "")
 	y.pop(1)
 	dx.chuan_bi_luu(d)
-	la("hết dòng chờ: mẻ trống = 100 + 30", d["dong"][0]["con"]["me"], 130.0)
+	la("hết dòng chờ: v927 mẻ trống vẫn trống, không lấy 100 + 30", d["dong"][0]["con"]["me"], "")
 	d["dong"][0]["con"]["me"] = 0
 	y.append({"viet": "Muối", "ma": "NVLT90010", "sl": 0, "xem_so": "Máy không đọc được số trên sổ: nhập số."})
 	dx.chuan_bi_luu(d)
@@ -218,10 +223,13 @@ def _codex_839():
 	for y in (c[2], c[4]):
 		y["sl"] = 30
 		y.pop("xem_so")
-	la("nhập lại số xong thì gửi được", dx.kiem_phieu(dx.LOAI_MOI, "B", dx.chuan_bi_luu(d), buoc=dx.BUOC_GUI), [])
+	la("nhập lại số xong mà chưa cân mẻ ra: còn chặn mẻ ra", dx.kiem_phieu(dx.LOAI_MOI, "B", dx.chuan_bi_luu(d), buoc=dx.BUOC_GUI),
+		[dx.CAU_ME_RA % "Kem bơ"])
+	d["dong"][0]["con"]["me"] = 1300
+	la("cân mẻ ra 1300 xong thì gửi được", dx.kiem_phieu(dx.LOAI_MOI, "B", dx.chuan_bi_luu(d), buoc=dx.BUOC_GUI), [])
 	la("quy đổi: không đổi được Ml sang Gram", [x.quy_doi(1, "Kg", "Gram"), x.quy_doi(500, "Gram", "Kg"), x.quy_doi(5, "Ml", "Gram"), x.quy_doi(5, "", "Quả")],
 		[1000, 0.5, None, 5])
-	la("lưu: mẻ cộng số Bếp đã sửa (1000 + 380 + 30 + 30)", dx.chuan_bi_luu(d)["dong"][0]["con"]["me"], 1440.0)
+	la("lưu: mẻ Bếp cân giữ nguyên, không thay bằng tổng 1440", dx.chuan_bi_luu(d)["dong"][0]["con"]["me"], 1300)
 	la("dòng đơn vị lạ chỉ có mã khi khớp chắc", c4.get("ma"), "NVLT90001")
 
 
@@ -240,27 +248,20 @@ def _codex_839_v2():
 	loi = dx.kiem_phieu(dx.LOAI_MOI, "B", dx.chuan_bi_luu(json.loads(json.dumps(d))), buoc=dx.BUOC_GUI)
 	dung("dòng nối chưa chắc chặn gửi", any("Kem thử" in s for s in loi))
 
-	p = {"dong": [{"id": "a", "ten": "Kem", "con": {"me": "", "dong": [{"ma": "NVLT90001", "sl": 100, "dvt": "Gram"}]}},
+	# v927: không còn mẻ máy cộng. Phiếu lưu ở bản cũ còn dấu me_tu thì xoá về trống để
+	# Bếp cân lại; mẻ Bếp nhập giữ nguyên.
+	p = {"dong": [{"id": "a", "ten": "Kem", "con": {"me": 100, "me_tu": 1, "dong": [{"ma": "NVLT90001", "sl": 100, "dvt": "Gram"}]}},
 		{"id": "b", "ten": "Đế", "con": {"me": 500, "dong": [{"ma": "NVLT90001", "sl": 100, "dvt": "Gram"}]}}]}
+	la("mẻ máy cộng bản cũ: chưa tính là đã cân", dx.me_da_can(p["dong"][0]["con"]), False)
 	dx.chuan_bi_luu(p)
-	la("lưu lần đầu: máy cộng 100", (p["dong"][0]["con"]["me"], p["dong"][0]["con"].get("me_tu")), (100.0, 1))
-	p = json.loads(json.dumps(p))
-	p["dong"][0]["con"]["dong"][0]["sl"] = 300
-	p["dong"][1]["con"]["dong"][0]["sl"] = 300
-	dx.chuan_bi_luu(p)
-	la("sửa dòng 300 rồi lưu: mẻ máy cộng thành 300", p["dong"][0]["con"]["me"], 300.0)
+	la("lưu lại: mẻ máy cộng bản cũ xoá về trống", (p["dong"][0]["con"]["me"], "me_tu" in p["dong"][0]["con"]), (0, False))
 	la("mẻ Bếp nhập 500 giữ nguyên", (p["dong"][1]["con"]["me"], "me_tu" in p["dong"][1]["con"]), (500, False))
-	p["dong"][0]["con"]["dong"].append({"viet": "Muối", "sl": 0, "xem_so": "Máy không đọc được số trên sổ: nhập số."})
+	p["dong"][0]["con"]["dong"][0]["sl"] = 300
 	dx.chuan_bi_luu(p)
-	la("còn dòng cần nhập số: mẻ máy cộng xoá về trống", (p["dong"][0]["con"]["me"], "me_tu" in p["dong"][0]["con"]), (0, False))
-	p["dong"][0]["con"]["dong"][1].update({"ma": "NVLT90002", "sl": 20, "dvt": "Gram"})
-	p["dong"][0]["con"]["dong"][1].pop("xem_so")
-	dx.chuan_bi_luu(p)
-	la("nhập số xong: cộng lại 320", p["dong"][0]["con"]["me"], 320.0)
+	la("sửa dòng rồi lưu: vẫn không tự cộng", p["dong"][0]["con"]["me"], 0)
 	p["dong"][0]["con"]["me"] = 400
-	p["dong"][0]["con"].pop("me_tu")
 	dx.chuan_bi_luu(p)
-	la("Bếp tự nhập mẻ (ô mẻ bỏ dấu máy cộng): giữ 400", p["dong"][0]["con"]["me"], 400)
+	la("Bếp tự nhập mẻ: giữ 400", p["dong"][0]["con"]["me"], 400)
 
 
 @ca("v880 Codex #839 vòng 3: tên khác nhau bằng con số (Kem vani 1, Kem vani 2) không tự nối nhầm; trùng nhiều thành phần thì Bếp chọn")
