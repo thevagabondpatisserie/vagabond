@@ -1960,10 +1960,12 @@ NGAY_MUA_SAU_TIN = 7
 # Mốc MUA của hoá đơn `si` cho mọi số "khách mua sau tin" của báo cáo tuần (Codex PR 898
 # 711df07): bill quầy lưu nháp rồi ghi sổ sau thì si.creation là lúc tạo nháp; lúc khách
 # mua thật là lúc ghi sổ, đọc ở dòng tích điểm hook cộng điểm ghi đúng lúc đó (cùng luật
-# _don_da_nhan). Không có dòng tích điểm (đơn Pancake dựng khi Đã nhận, bill không tích
-# điểm) thì dùng lúc tạo.
-MOC_MUA_SQL = """coalesce((select min(d.creation) from `tabVagabond So Diem` d where d.hoa_don = si.name
-				and d.loai = 'Tich tu hoa don'), si.creation)"""
+# _don_da_nhan). Đơn giao Pancake LUÔN lấy lúc tạo (đồng bộ dựng hoá đơn khi Đã nhận, tích
+# điểm có thể muộn hơn; Codex PR 898 2bafe2a), như _don_da_nhan chỉ đọc dòng tích điểm cho
+# bill không có custom_pancake_id. Bill không tích điểm thì cũng lấy lúc tạo.
+MOC_MUA_SQL = """(case when ifnull(si.custom_pancake_id, '') != '' then si.creation
+				else coalesce((select min(d.creation) from `tabVagabond So Diem` d where d.hoa_don = si.name
+				and d.loai = 'Tich tu hoa don'), si.creation) end)"""
 
 
 def ty_le(a, b):

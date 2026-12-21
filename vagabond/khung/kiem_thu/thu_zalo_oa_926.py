@@ -165,6 +165,13 @@ def _mua_sau_tin_sql():
 	hd("H11", "K11", 11, 300000)
 	kho.them("tabVagabond So Diem", name="D11", hoa_don="H11", khach="K11", loai="Tich tu hoa don", diem=300,
 		creation=LUC - dt.timedelta(days=6))
+	# K13 (Codex 2bafe2a): đơn Pancake dựng khi Đã nhận 10 ngày trước, tích điểm 8 ngày trước,
+	# tin 9 ngày trước: mua là lúc nhận (trước tin), không phải lúc tích điểm.
+	gui("T13", "K13", 9, kb="nhac_diem")
+	kho.them("tabSales Invoice", name="H13", customer="K13", docstatus=1, grand_total=500000,
+		creation=LUC - dt.timedelta(days=10), custom_pancake_id="PC-13")
+	kho.them("tabVagabond So Diem", name="D13", hoa_don="H13", khach="K13", loai="Tich tu hoa don", diem=500,
+		creation=LUC - dt.timedelta(days=8))
 	# K12: dòng tích điểm loại khác không phải mốc mua (đơn tạo 8 ngày trước, trước tin 1 ngày).
 	gui("T12", "K12", 7.5, kb="nhac_diem")
 	hd("H12", "K12", 8, 100000)
@@ -188,7 +195,7 @@ def _mua_sau_tin_sql():
 		so = zk._so_mua_sau_tin(LUC)
 	la("Báo điểm: 3 khách đủ 7 ngày, 1 mua sau, 1 mua trước", so.get("bao_diem"), {"n": 3, "sau": 1, "truoc": 1})
 	la("không đo tin cảm ơn", "sau_mua" in so, False)
-	la("bill ghi sổ muộn tính theo lúc ghi sổ; dòng điểm khác loại không đổi mốc", so.get("nhac_diem"), {"n": 2, "sau": 1, "truoc": 1})
+	la("bill ghi sổ muộn tính theo lúc ghi sổ; đơn Pancake theo lúc nhận; dòng điểm khác loại không đổi mốc", so.get("nhac_diem"), {"n": 3, "sau": 1, "truoc": 2})
 	la("khách nhận nhiều tin đếm một khách, mua sau bất kỳ tin nào là đã mua, trước tin theo tin đầu",
 		so.get("nhac_han"), {"n": 3, "sau": 3, "truoc": 0})
 	with um.patch.object(fr.db, "sql", kho.sql):
