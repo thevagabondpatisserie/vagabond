@@ -59,11 +59,21 @@ def _so_sanh():
 		{"ma": "BANH-GIA-1", "ten": "Croissant giả", "sl": 180.0, "dvt": "Cái", "ghi_chu": "nướng giòn", "lam_rieng": 0},
 		{"ma": "BANH-GIA-3", "ten": "Su kem giả", "sl": 100.0, "dvt": "Cái", "ghi_chu": "", "lam_rieng": 0}])
 	la("các dòng đổi", t.so_sanh(cu, moi), [
-		"+20 Croissant giả (160 → 180)", "Ghi chú Croissant giả: nướng giòn", "Thêm Su kem giả: 100",
-		"Bỏ Trà đào giả (4)", "Ngày giao 23/12 → 24/12", "Giờ giao 08:00 → 08:30", "Giá gói 18.500.000 → 19.000.000"])
+		"+20 Croissant giả (160 → 180)", "Ghi chú Croissant giả: nướng giòn", "Thêm Su kem giả: 100 Cái",
+		"Bỏ Trà đào giả (4 bình)", "Ngày giao 23/12 → 24/12", "Giờ giao 08:00 → 08:30", "Giá gói 18.500.000 → 19.000.000"])
 	# Món làm riêng khớp theo tên không phân biệt hoa thường: gõ lại "trà đào giả" không thành bỏ rồi thêm.
 	la("món làm riêng đổi chữ hoa", t.so_sanh(cu, _ban(mon=[cu["mon"][0], dict(cu["mon"][1], ten="TRÀ ĐÀO GIẢ")])), [])
 	la("giá 0 là giá đã chọn (không phải trống)", t.so_sanh(cu, _ban(gia_tri=0)), ["Giá gói 18.500.000 → 0"])
+	# Codex #913: chỉ đổi đơn vị món làm riêng (4 bình thành 4 lít) cũng là đổi.
+	la("đổi đơn vị", t.so_sanh(cu, _ban(mon=[cu["mon"][0], dict(cu["mon"][1], dvt="lít")])),
+		["Đơn vị Trà đào giả: bình → lít"])
+	# Codex #913: hai dòng làm riêng trùng tên không đè nhau; đổi dòng đầu vẫn thấy.
+	hai = lambda sl1: _ban(mon=[cu["mon"][0], dict(cu["mon"][1], sl=sl1, ghi_chu="ít đường"), dict(cu["mon"][1], dvt="ly")])
+	la("trùng tên: đổi dòng đầu", t.so_sanh(hai(4.0), hai(10.0)), ["+6 Trà đào giả (4 → 10)"])
+	la("trùng tên: thêm dòng thứ hai", t.so_sanh(cu, hai(4.0)), ["Ghi chú Trà đào giả: ít đường", "Thêm Trà đào giả: 4 ly"])
+	la("trùng tên: y nguyên", t.so_sanh(hai(4.0), hai(4.0)), [])
+	dung("mã yêu cầu bắt buộc", (t.dung_yeu_cau({"ma_yc": "a1"}, "a1"), t.dung_yeu_cau({"ma_yc": "a1"}, "b2"),
+		t.dung_yeu_cau({"ma_yc": "a1"}, None), t.dung_yeu_cau({"luc": "x"}, "x")) == (True, False, False, False))
 
 
 @ca("v930 khoá sửa 24 giờ trước giờ giao: mốc đúng phút, thiếu giờ tính đầu ngày, đã qua giờ vẫn khoá")
@@ -158,6 +168,8 @@ def _hanh_vi():
 		{"ten": None, "mon": [["BANH-GIA-1", 0], ["", 1]], "dinh_xem": "EV2612-001"})
 	la("bếp: chip Đổi bản 3, tô vàng đúng món, nút Xuất cho event trừ đơn huỷ, không nút +", k.get("bep"),
 		{"doi_ban": True, "vang": 1, "xuat": 3, "fab": False})
+	la("thẻ bếp gọn: 4 món (món đổi lên trước), 3 dòng đổi, còn lại ghi số; hai nút vẫn có", k.get("gon"),
+		{"mon": 4, "con_mon": True, "doi": True, "dau": True, "nut": 2})
 	la("Bếp đã xem chỉ bếp bấm; Sales có nút sửa", k.get("da_xem"), {"bep": True, "sales": False, "sales_sua": True})
 	la("link Zalo mở thẳng đơn, bếp trưởng có Đồng ý đổi", k.get("zalo"), {"goi": ["HDBH-2026-0003"], "dong_y": True})
 	la("mạng chậm: lùi rồi trả lời về không vẽ đè", k.get("cham"), {"ve_them": 0})

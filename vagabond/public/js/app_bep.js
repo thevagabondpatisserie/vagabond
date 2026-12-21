@@ -56702,7 +56702,10 @@ function evMonHtml(mon, doiTen) {
 function evTenDoi(mon, doi) {
   var chu = (doi || []).map(function (x) { return (x.thay_doi || []).join('\n'); }).join('\n');
   var ra = {};
-  (mon || []).forEach(function (m) { if (m.ten && chu.indexOf(m.ten) >= 0) ra[m.ten] = 1; });
+  /* Khớp trọn tên ('Món 1' không khớp nhầm 'Món 12'): dòng đổi luôn có tên rồi ' (' hoặc ':'. */
+  (mon || []).forEach(function (m) {
+    if (m.ten && (chu.indexOf(' ' + m.ten + ' (') >= 0 || chu.indexOf(' ' + m.ten + ':') >= 0)) ra[m.ten] = 1;
+  });
   return ra;
 }
 /* 'Bản 3', 'Bản 3 (bếp trưởng đồng ý đổi sát giờ)', 'Bản 1 · Lên đơn'. THUẦN. */
@@ -56784,7 +56787,7 @@ async function scrEvXem(ten) {
   var duyet = async function (dongY) {
     if (!dongY && !await confirmSheet('Không đồng ý đổi?', 'Đơn giữ bản ' + d.ban_so + '. Báo Sales để Sales nói lại với khách.', 'Không đồng ý', true)) return;
     busy(true);
-    try { await api('vagabond.don_event.bep_duyet_doi', { ten: d.name, dong_y: dongY ? 1 : 0, ban_cho: d.cho.luc }); }
+    try { await api('vagabond.don_event.bep_duyet_doi', { ten: d.name, dong_y: dongY ? 1 : 0, ban_cho: d.cho.ma_yc }); }
     catch (e) { busy(false); return toast(errMsg(e), 8000); }
     busy(false); EVB.kq = null; EV.kq = null;
     toast(dongY ? 'Đã đồng ý, đơn lên bản ' + (d.ban_so + 1) + '.' : 'Đã giữ bản ' + d.ban_so + '.', 5000);
@@ -56842,6 +56845,29 @@ async function scrEventSapToi(chiVe) {
   });
 }
 
+/* Thẻ trên danh sách chỉ tóm tắt (Codex #913, luật màn: không bung khối chỉ đọc dài):
+   tối đa EV_THE_MON món và EV_THE_DOI dòng đổi, phần còn lại ghi số và mở ở Xem chi tiết. */
+var EV_THE_MON = 4, EV_THE_DOI = 3;
+function evTheMon(mon, doi) {
+  mon = mon || [];
+  var vang = evTenDoi(mon, doi);
+  /* Món khách vừa đổi lên trước để không bị cắt mất. */
+  var xep = mon.filter(function (m) { return vang[m.ten]; }).concat(mon.filter(function (m) { return !vang[m.ten]; }));
+  var hien = xep.slice(0, EV_THE_MON), con = xep.length - hien.length;
+  return '<div style="font-size:14px;line-height:1.75;margin-top:8px">' + hien.map(function (m) {
+    return h(m.ten) + ' <b' + (vang[m.ten] ? ' style="background:#fde68a;padding:0 4px;border-radius:4px"' : '') + '>' + evSo(m.sl) + '</b>';
+  }).join(' · ') + (con > 0 ? ' <span style="color:#6b7280">và ' + con + ' món nữa</span>' : '') + '</div>';
+}
+function evDoiGon(doi) {
+  if (!(doi || []).length) return '';
+  var dong = [];
+  doi.forEach(function (x) { (x.thay_doi || []).forEach(function (c) { dong.push(c); }); });
+  var hien = dong.slice(0, EV_THE_DOI), con = dong.length - hien.length;
+  return '<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px;line-height:1.6;color:#92400e">' +
+    '<b>' + (doi.length > 1 ? doi.length + ' bản chưa xem, mới nhất bản ' + doi[0].ban : 'Bản ' + doi[0].ban + ' đổi') + ':</b><br>' +
+    hien.map(h).join('<br>') + (con > 0 ? '<br>và ' + con + ' thay đổi nữa, bấm Xem chi tiết' : '') + '</div>';
+}
+
 function evTheBep(r, kq) {
   var doi = r.doi_chua_xem || [];
   var chip = r.tt === 'bep_chua_xem' && doi.length ? evChipTt(kq, r.tt, 'Đổi bản ' + r.ban_so) : evChipTt(kq, r.tt);
@@ -56850,11 +56876,7 @@ function evTheBep(r, kq) {
     '<div style="min-width:0"><div style="font-size:15px;font-weight:700;line-height:1.35">' + (EV_ICON[r.loai] || '') + ' ' + h(r.ten) + '</div>' +
     '<div style="font-size:13px;color:#6b7280;line-height:1.45">' + h(r.ma) + ' · ' + h(evThuNgay(r.ngay)) + (r.gio ? ' · giao ' + h(r.gio) : '') +
     (r.so_khach ? ' · ' + r.so_khach + ' khách' : '') + '</div></div></div>' + chip + '</div>' +
-    '<div style="font-size:14px;line-height:1.75;margin-top:8px">' + (r.mon || []).map(function (m) {
-      var vang = evTenDoi([m], doi)[m.ten];
-      return h(m.ten) + ' <b' + (vang ? ' style="background:#fde68a;padding:0 4px;border-radius:4px"' : '') + '>' + evSo(m.sl) + '</b>';
-    }).join(' · ') + '</div>' +
-    evDoiHtml(doi) +
+    evTheMon(r.mon, doi) + evDoiGon(doi) +
     '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn gh" data-evxem="' + h(r.name) + '" style="flex:1;margin:0">Xem chi tiết</button>' +
     (r.tt !== 'huy' ? '<button class="btn" data-evxuat="' + h(r.name) + '" style="flex:1;margin:0">Xuất cho event</button>' : '') + '</div></div>';
 }

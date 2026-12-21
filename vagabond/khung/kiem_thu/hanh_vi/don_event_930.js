@@ -132,6 +132,13 @@ process.on('unhandledRejection', function (e) { NO_NEN.push(String(e && e.messag
   /* Bếp mở chi tiết đơn bản 3: nút Bếp đã xem; Sales mở thì không có. */
   b.chay('go(function () { return scrEvXem("HDBH-2026-0001"); })'); await nghi(); await nghi();
   a.chay('go(function () { return scrEvXem("HDBH-2026-0001"); })'); await nghi(); await nghi();
+  /* Codex #913: thẻ bếp nhiều món, nhiều bản chưa xem vẫn gọn: 4 món, 3 dòng đổi, món đổi lên trước. */
+  const nhieu = { name: 'HDBH-X', ten: 'Event lớn giả', ma: 'EV2612-099', ngay: '2026-12-23', loai: 'Teabreak', tt: 'bep_chua_xem', ban_so: 5,
+    mon: Array.from({ length: 12 }, (_, i) => ({ ten: 'Món giả ' + (i + 1), sl: 10 + i })),
+    doi_chua_xem: [{ ban: 5, thay_doi: ['+5 Món giả 12 (21 → 26)', 'Giờ giao 08:00 → 09:00'] }, { ban: 4, thay_doi: ['Thêm Món giả 9: 18', 'Ghi chú bếp: a', 'Số khách 80 → 90'] }] };
+  const th = b.chay('evTheBep')(nhieu, { tt: [] });
+  kq.gon = { mon: (th.match(/Món giả \d+ <b/g) || []).length, con_mon: th.indexOf('và 8 món nữa') >= 0, doi: th.indexOf('và 2 thay đổi nữa') >= 0,
+    dau: /Món giả 12 <b style="background:#fde68a/.test(th) && th.indexOf('Món giả 12') < th.indexOf('Món giả 1 <b'), nut: (th.match(/data-ev(xem|xuat)=/g) || []).length };
   kq.da_xem = { bep: cuoi(b).indexOf('id="evDaXem"') >= 0, sales: cuoi(a).indexOf('id="evDaXem"') >= 0, sales_sua: cuoi(a).indexOf('id="evSua"') >= 0 };
   /* Link Zalo mở thẳng đơn. */
   const z = appMoi(khoMoi(), 'bep', { pathname: '/event-sap-toi', search: '?mo=HDBH-2026-0003' });

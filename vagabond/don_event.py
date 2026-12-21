@@ -315,8 +315,11 @@ def luu(du_lieu=None, ten=None, ban_so=None):
 		return {"ten": doc.name, "ma": doc.ma_event, "ban_so": cint(doc.ban_so), "khong_doi": 1}
 	if thay_doi and not _la_bep_truong() and t.da_khoa_sua(doc.ngay_su_kien, doc.gio_giao, now_datetime()):
 		doc.doi_cho_bep = json.dumps({"du_lieu": b, "thay_doi": thay_doi, "nguoi": frappe.session.user,
-			"luc": str(now_datetime())[:16], "ban_goc": cint(doc.ban_so)}, ensure_ascii=False)
+			"luc": str(now_datetime())[:16], "ban_goc": cint(doc.ban_so),
+			# Mã riêng của lần xin đổi này: bản xin đổi bị thay trong cùng phút vẫn khác mã (Codex #913).
+			"ma_yc": frappe.generate_hash(length=12)}, ensure_ascii=False)
 		doc.flags.ignore_permissions = True
+		doc.flags.don_event = True
 		doc.save()
 		_bao_bep(doc, "xin_doi", thay_doi)
 		return {"ten": doc.name, "ma": doc.ma_event, "ban_so": cint(doc.ban_so), "cho_bep": 1, "thay_doi": thay_doi}
@@ -329,6 +332,7 @@ def luu(du_lieu=None, ten=None, ban_so=None):
 	# Bản xin đổi cũ (nếu có) bị bản mới này thay: Sales vừa lưu thẳng được (bếp trưởng, hoặc đã hết khoá).
 	doc.doi_cho_bep = None
 	doc.flags.ignore_permissions = True
+	doc.flags.don_event = True
 	doc.save()
 	if thay_doi:
 		_bao_bep(doc, "doi", thay_doi)
@@ -350,6 +354,7 @@ def _tao(b):
 	doc.nguoi_sales = frappe.session.user
 	_ghi_lich_su(doc, "Lên đơn", [])
 	doc.flags.ignore_permissions = True
+	doc.flags.don_event = True
 	doc.insert()
 	_bao_bep(doc, "moi")
 	return {"ten": doc.name, "ma": doc.ma_event, "ban_so": 1, "moi": 1}
@@ -357,15 +362,15 @@ def _tao(b):
 
 @frappe.whitelist(methods=["POST"])
 def bep_duyet_doi(ten=None, dong_y=None, ban_cho=None):
-	"""Bếp trưởng đồng ý hoặc không cho khách đổi sát giờ. ban_cho: lúc của bản xin đổi màn
-	đang xem; bản xin đổi vừa bị thay bằng bản khác thì chặn (bấm nhầm bản)."""
+	"""Bếp trưởng đồng ý hoặc không cho khách đổi sát giờ. ban_cho: mã yêu cầu (ma_yc) của bản
+	xin đổi màn đang xem, bắt buộc; bản xin đổi vừa bị thay bằng bản khác thì chặn (bấm nhầm bản)."""
 	if not _la_bep_truong():
 		frappe.throw("Chỉ bếp trưởng, bếp phó hoặc giám đốc đồng ý đổi sát giờ.", frappe.PermissionError)
 	doc = _lay_khoa(ten)
 	cho = _json(doc.get("doi_cho_bep"), None)
 	if not cho:
 		frappe.throw("Đơn %s không còn bản xin đổi nào (đã có người xử lý)." % doc.ma_event)
-	if ban_cho and str(ban_cho) != str(cho.get("luc")):
+	if not t.dung_yeu_cau(cho, ban_cho):
 		frappe.throw("Sales vừa gửi bản xin đổi khác. Mở lại đơn để xem bản mới.")
 	if cint(cho.get("ban_goc")) != cint(doc.ban_so):
 		frappe.throw("Đơn đã đổi sang bản %s sau khi xin đổi. Nhờ Sales gửi lại." % cint(doc.ban_so))
@@ -380,6 +385,7 @@ def bep_duyet_doi(ten=None, dong_y=None, ban_cho=None):
 	else:
 		_ghi_lich_su(doc, "Bếp trưởng không đồng ý đổi sát giờ", cho.get("thay_doi"), nguoi=frappe.session.user)
 	doc.flags.ignore_permissions = True
+	doc.flags.don_event = True
 	doc.save()
 	return chi_tiet(doc.name)
 
@@ -411,6 +417,7 @@ def huy(ten=None, ly_do=None):
 	doc.doi_cho_bep = None
 	_ghi_lich_su(doc, "Huỷ đơn", [ly_do])
 	doc.flags.ignore_permissions = True
+	doc.flags.don_event = True
 	doc.save()
 	_bao_bep(doc, "huy")
 	return chi_tiet(doc.name)

@@ -119,6 +119,21 @@ def _khoa_dong(d):
 	return d["ma"] if d.get("ma") else "r:" + d["ten"].lower()
 
 
+def _theo_dong(ds):
+	"""Dòng món theo khoá (mã hoặc tên món làm riêng) kèm lần xuất hiện thứ mấy, để hai dòng
+	trùng tên không đè nhau khi so hai bản (Codex #913). THUẦN."""
+	ra, dem = {}, {}
+	for d in ds or []:
+		k = _khoa_dong(d)
+		dem[k] = dem.get(k, 0) + 1
+		ra[(k, dem[k])] = d
+	return ra
+
+
+def _sl_dv(d):
+	return so_gon(d["sl"]) + (" " + d["dvt"] if d.get("dvt") else "")
+
+
 def so_gon(x):
 	"""1.0 -> '1', 1.5 -> '1,5'. THUẦN."""
 	f = float(x or 0)
@@ -164,22 +179,24 @@ def so_sanh(cu, moi):
 	if not cu:
 		return []
 	ra = []
-	a = {_khoa_dong(d): d for d in cu.get("mon") or []}
-	b = {_khoa_dong(d): d for d in moi.get("mon") or []}
+	a = _theo_dong(cu.get("mon"))
+	b = _theo_dong(moi.get("mon"))
 	for k, d in b.items():
 		if k not in a:
-			ra.append("Thêm %s: %s" % (d["ten"], so_gon(d["sl"])))
+			ra.append("Thêm %s: %s" % (d["ten"], _sl_dv(d)))
 			continue
 		o = a[k]
 		if float(o["sl"]) != float(d["sl"]):
 			chenh = float(d["sl"]) - float(o["sl"])
 			ra.append("%s%s %s (%s → %s)" % ("+" if chenh > 0 else "-", so_gon(abs(chenh)), d["ten"],
 				so_gon(o["sl"]), so_gon(d["sl"])))
+		if (o.get("dvt") or "") != (d.get("dvt") or ""):
+			ra.append("Đơn vị %s: %s → %s" % (d["ten"], o.get("dvt") or "(trống)", d.get("dvt") or "(trống)"))
 		if (o.get("ghi_chu") or "") != (d.get("ghi_chu") or ""):
 			ra.append("Ghi chú %s: %s" % (d["ten"], d.get("ghi_chu") or "(bỏ)"))
 	for k, o in a.items():
 		if k not in b:
-			ra.append("Bỏ %s (%s)" % (o["ten"], so_gon(o["sl"])))
+			ra.append("Bỏ %s (%s)" % (o["ten"], _sl_dv(o)))
 	for k, nhan, kieu in DAU_DON:
 		x, y = cu.get(k), moi.get(k)
 		if kieu in ("so", "tien"):
@@ -191,6 +208,13 @@ def so_sanh(cu, moi):
 		if x != y:
 			ra.append("%s %s → %s" % (nhan, _hien(x, kieu), _hien(y, kieu)))
 	return ra
+
+
+def dung_yeu_cau(cho, ban_cho):
+	"""Bếp trưởng đang duyệt đúng bản xin đổi đang chờ chưa. Bắt buộc có mã; bản xin đổi
+	không có ma_yc thì không duyệt được, Sales gửi lại. THUẦN."""
+	ma = (cho or {}).get("ma_yc")
+	return bool(ma) and str(ban_cho or "") == str(ma)
 
 
 def moc_giao(ngay, gio):

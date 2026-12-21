@@ -129,17 +129,42 @@ def _luong_don():
 		doc = frappe.get_doc("Hop Dong Ban Hang", ten)
 		la("đơn giữ số cũ khi chờ", doc.mon_event[0].sl, 80.0)
 		la("tin bếp xin đổi", tin[-1][:2], (ten, "xin_doi"))
+		ct_a = de.chi_tiet(ten)
+		# Codex #913: Sales thay bản xin đổi A bằng B trong cùng một phút; bếp trưởng đang mở A.
+		with patch.object(de, "_la_bep_truong", return_value=False):
+			de.luu(_don(ma1, gan, gio="23:59", sl=100), ten=ten, ban_so=3)
 		ct = de.chi_tiet(ten)
+		dung("bản xin đổi thay thế có mã yêu cầu mới", ct_a["cho"]["ma_yc"] and ct_a["cho"]["ma_yc"] != ct["cho"]["ma_yc"])
+		loi = _nem(lambda: de.bep_duyet_doi(ten, 1, ct_a["cho"]["ma_yc"]))
+		dung("duyệt bằng mã bản A cũ bị chặn: %s" % loi, "bản xin đổi khác" in loi)
+		loi = _nem(lambda: de.bep_duyet_doi(ten, 0, None))
+		dung("duyệt không kèm mã bị chặn: %s" % loi, "bản xin đổi khác" in loi)
 		la("danh sách hiện chip Khách xin đổi", ct["tt"], "xin_doi")
 		with patch.object(de, "_la_bep_truong", return_value=False):
-			loi = _nem(lambda: de.bep_duyet_doi(ten, 1, ct["cho"]["luc"]))
+			loi = _nem(lambda: de.bep_duyet_doi(ten, 1, ct["cho"]["ma_yc"]))
 		dung("Sales không tự đồng ý được: %s" % loi, "bếp trưởng" in loi)
-		ct2 = de.bep_duyet_doi(ten, 1, ct["cho"]["luc"])
+		ct2 = de.bep_duyet_doi(ten, 1, ct["cho"]["ma_yc"])
 		la("bếp trưởng đồng ý: bản 4, số mới", (ct2["ban_so"], ct2["mon"][0]["sl"]), (4, 100.0))
 		la("bản bếp trưởng đồng ý coi như bếp đã xem", ct2["bep_xem_ban"], 4)
 		dung("không còn bản chờ", not ct2["cho"])
-		loi = _nem(lambda: de.bep_duyet_doi(ten, 1, ct["cho"]["luc"]))
+		loi = _nem(lambda: de.bep_duyet_doi(ten, 1, ct["cho"]["ma_yc"]))
 		dung("bấm đồng ý lần hai bị chặn: %s" % loi, "không còn bản xin đổi" in loi)
+
+		# Codex #913: đơn event không đi đường màn Hợp đồng (đổi trạng thái, điều chỉnh, danh sách, Desk).
+		from vagabond import hop_dong as hd, hop_dong_dieu_chinh as hdc
+		with patch.object(hd, "_quyen", return_value=None):
+			loi = _nem(lambda: hd.doi_trang_thai(ten, "Huỷ"))
+			dung("màn Hợp đồng không huỷ được đơn event: %s" % loi, "ô Đơn event" in loi)
+			loi = _nem(lambda: hd.sua_nguoi_ky(ten, nguoi_ky_a="Người giả"))
+			dung("màn Hợp đồng không sửa người ký đơn event: %s" % loi, "ô Đơn event" in loi)
+			loi = _nem(lambda: hdc.mo_thuong_thao(ten, "thử"))
+			dung("màn Hợp đồng không mở điều chỉnh đơn event: %s" % loi, "ô Đơn event" in loi)
+			dung("danh sách Hợp đồng không có đơn event", ten not in [x.get("name") for x in (hd.danh_sach() or {}).get("rows") or []])
+		la("trạng thái giữ nguyên", frappe.db.get_value("Hop Dong Ban Hang", ten, "trang_thai"), "Đang thực hiện")
+		d_tay = frappe.get_doc("Hop Dong Ban Hang", ten)
+		d_tay.trang_thai = "Huỷ"
+		loi = _nem(lambda: d_tay.save(ignore_permissions=True))
+		dung("Desk đổi trạng thái đơn event bị chặn: %s" % loi, "ô Đơn event" in loi)
 
 		loi = _nem(lambda: de.huy(ten, ""))
 		dung("huỷ phải có lý do", "lý do" in loi)
