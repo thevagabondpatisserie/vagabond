@@ -947,12 +947,13 @@ def _xem_ma_cap(doc, d):
 			cac += may
 			chon = (mc.get(s) or {}).get(cap) or ""
 			ra[s][cap] = {"chon": chon, "ten_chon": ten.get(chon) or frappe.db.get_value("Item", chon, "item_name") if chon else "",
-				"may": [{"ma": m, "ten": ten.get(m) or m} for m in may]}
+				# Codex #900 (2b.17): gửi tối đa 3 mã máy tìm, kèm số đếm; danh sách đủ ở ô chọn.
+				"may": [{"ma": m, "ten": ten.get(m) or m} for m in may[:3]], "so_may": len(may)}
 	if cac:
 		co_ct = set(frappe.get_all("BOM", filters={"item": ["in", sorted(set(cac))], "docstatus": 1}, pluck="item", limit_page_length=0))
 	for s in ra:
 		for cap in ra[s].values():
-			dung = cap["chon"] or (cap["may"][0]["ma"] if len(cap["may"]) == 1 else "")
+			dung = cap["chon"] or (cap["may"][0]["ma"] if cap["so_may"] == 1 else "")
 			cap["co_ct"] = 1 if dung and dung in co_ct else 0
 	return ra
 

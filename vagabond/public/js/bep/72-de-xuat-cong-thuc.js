@@ -441,15 +441,17 @@ function scrDxSua(name) {
       return dl.dong.some(function (x) { return x.dich === c[0]; });
     }).map(function (c) {
       var chon = ((f.ma_cap_chon || {})[s] || {})[c[0]], v = xem[c[0]] || {}, may = v.may || [], ta, mau = '#5f6b6d';
+      var so = v.so_may || may.length;
       if (chon) ta = '<b>' + h(chon.ten || chon.ma) + '</b> · ' + h(chon.ma) + ' · Kế toán chọn';
-      else if (may.length === 1) ta = '<b>' + h(may[0].ten) + '</b> · ' + h(may[0].ma) + ' · máy dùng mã có sẵn cùng tên';
-      else if (may.length > 1) { ta = 'Có ' + may.length + ' mã cùng tên (' + h(may.map(function (m) { return m.ma; }).join(', ')) + '): chọn một'; mau = '#b3261e'; }
+      else if (so === 1) ta = '<b>' + h(may[0].ten) + '</b> · ' + h(may[0].ma) + ' · máy dùng mã có sẵn cùng tên';
+      /* Codex #900 (2b.17): đếm số, tối đa 2 mã đầu, "và N nữa"; danh sách đủ ở nút Chọn mã có sẵn. */
+      else if (so > 1) { ta = 'Có ' + so + ' mã cùng tên (' + h(may.slice(0, 2).map(function (m) { return m.ma; }).join(', ')) + (so > 2 ? ' và ' + (so - 2) + ' mã nữa' : '') + '): chọn một'; mau = '#b3261e'; }
       else ta = 'Máy sẽ tạo mã mới';
-      var luuY = (chon ? (chon.ma === v.chon && v.co_ct) : (!chon && may.length === 1 && v.co_ct)) ? '<div style="color:#92400e">Mã này đã có công thức: Ghi sổ tất cả sẽ thay bản cũ.</div>' : '';
+      var luuY = (chon ? (chon.ma === v.chon && v.co_ct) : (!chon && so === 1 && v.co_ct)) ? '<div style="color:#92400e">Mã này đã có công thức: Ghi sổ tất cả sẽ thay bản cũ.</div>' : '';
       return '<div style="display:flex;gap:8px;align-items:center;margin:0 0 8px 10px"><div style="flex:1;min-width:0;font-size:13.5px;line-height:1.45;color:' + mau + '">' +
         h(c[1]) + ': ' + ta + luuY + '</div>' +
         (chon ? '<button class="btn gh" data-dxcapbo="' + h(s) + '|' + c[0] + '" style="' + DX_NUT + ';width:auto;padding:0 10px">Bỏ chọn</button>' : '') +
-        '<button class="btn gh" data-dxcap="' + h(s) + '|' + c[0] + '" style="' + DX_NUT + ';width:auto;padding:0 10px">' + (chon || may.length === 1 ? 'Đổi mã' : 'Chọn mã có sẵn') + '</button></div>';
+        '<button class="btn gh" data-dxcap="' + h(s) + '|' + c[0] + '" style="' + DX_NUT + ';width:auto;padding:0 10px">' + (chon || so === 1 ? 'Đổi mã' : 'Chọn mã có sẵn') + '</button></div>';
     }).join('');
   }
 

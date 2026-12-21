@@ -573,5 +573,15 @@ const PHIEU = (tt, dl, them) => Object.assign({ name: 'DXCT-26-11-0001', loai: '
     assert(khoiMe && khoiMe.slice(0, khoiMe.indexOf('</div>')).indexOf('<b>78</b>') >= 0, 'bảng trước sau báo mẻ ra 100 thành 78');
     assert(k.html().indexOf('Giá vốn mỗi Gram: 200 đ → <b>256 đ</b>') >= 0, 'giá vốn mỗi gram tăng theo phần hao');
   }
-  console.log('de_xuat_cong_thuc_656: 16 nhóm ca đạt');
+  {
+    /* 17. Codex #900 (2b.17): nhiều mã cấp cùng tên thì đếm số, 2 mã đầu, "và N mã nữa", không in cả danh sách. */
+    const dl = { sizes: ['16'], dong: [{ id: 'd1', ma: 'NVL-BO', ten: 'Bơ', dvt: 'Gram', dich: 'cap2', gram: { '16': 100 } }] };
+    const xem = { '16': { cap1: { chon: '', may: [], so_may: 0 }, cap2: { chon: '', may: [{ ma: 'BTPB91', ten: 'X' }, { ma: 'BTPB92', ten: 'X' }, { ma: 'BTPB93', ten: 'X' }], so_may: 7, co_ct: 0 } } };
+    const a = appMoi({ chi_tiet: () => PHIEU('Chờ Kế toán', dl, { quyen: { sua: 1, duyet: 1 }, ma_cap: xem }) }, ['ghi']);
+    await a.mo(() => a.g.dxMo('DXCT-26-12-0013'));
+    const t = a.html();
+    assert(t.indexOf('Có 7 mã cùng tên (BTPB91, BTPB92 và 5 mã nữa): chọn một') >= 0, 'đếm 7, hai mã đầu, và 5 mã nữa');
+    assert(t.indexOf('BTPB93') < 0 && t.indexOf('Chọn mã có sẵn') >= 0, 'không in mã thứ ba; nút chọn mở danh sách đủ');
+  }
+  console.log('de_xuat_cong_thuc_656: 17 nhóm ca đạt');
 })().catch(e => { console.error(e); process.exit(1); });
