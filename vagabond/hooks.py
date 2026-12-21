@@ -384,6 +384,9 @@ doc_events = {
 			"vagabond.thue_don_mua.theo_mau_dau_phieu"],
 		"validate": [
 			"vagabond.duyet_ycmh.chan_don_mua_trai_duyet",
+			# v930: món hàng cân (trái cây giao theo thùng nặng khác nhau)
+			# chỉ đặt theo Kg/Gram. Đọc đầu tệp hang_can.py.
+			"vagabond.hang_can.kiem",
 			# HANG RAO DON VI, them 27/08/2026 sau khi ra 43 mau lenh Desk.
 			# Mau "Goi y gia mua" ghi thang don vi vao dong don mua, ke ca
 			# don vi ma danh muc Mon chua khai. Da co that: DMH-2026-00127
@@ -456,7 +459,9 @@ doc_events = {
 		"vagabond.tai_khoan_btp.khi_luu_mon",
 		# v524: nhom CCDC dung ngay luon khong quan kho, di 242; va khong cho
 		# tat mon con anh xa hoa don mua tro vao (ca Kahlua 23/09/2026).
-		"vagabond.ccdc_dung_ngay.khi_luu_mon", "vagabond.quy_cach_ncc.chan_tat_mon"]},
+		"vagabond.ccdc_dung_ngay.khi_luu_mon", "vagabond.quy_cach_ncc.chan_tat_mon",
+		# v930: tích Hàng cân thì đơn vị mua mặc định về Kg (hang_can.py).
+		"vagabond.hang_can.kiem_mon"]},
 	# Nguyen lieu thay the: may soat cap va dien cac o cot ngay luc luu.
 	# Chi la o tro giup, hong thi ghi Error Log chu KHONG chan ai luu.
 	"Item Alternative": {"validate": "vagabond.nvl_thay_the.khi_luu"},
@@ -471,7 +476,8 @@ doc_events = {
 	# (Pending -> Ordered) SAU khi da ghi so, va do la luc phai go viec ra
 	# khoi hop cua thu mua.
 	"Material Request": {
-		"validate": "vagabond.he_so_chung_tu.kiem",
+		# v930: phiếu xin mua món hàng cân theo Kg/Gram (hang_can.py).
+		"validate": ["vagabond.he_so_chung_tu.kiem", "vagabond.hang_can.kiem"],
 		"before_submit": "vagabond.he_so_chung_tu.kiem",
 		"after_insert": "vagabond.giao_viec.khi_sinh_phieu",
 		"on_submit": "vagabond.giao_viec.khi_sinh_phieu",
@@ -495,7 +501,9 @@ doc_events = {
 		# Ghi lai gia va so luong da doi so voi don mua hang. CHI GHI CHU,
 		# khong chan ai - doc `vagabond/gia_khi_nhan.py` de biet vi sao noi
 		# hai cai chan cua ERPNext ra ma van con kiem soat.
-		"validate": ["vagabond.gia_khi_nhan.ghi_vet", "vagabond.he_so_chung_tu.kiem"],
+		# v930: hàng cân chỉ nhận theo Kg/Gram, kho cân rồi nhập số kí.
+		"validate": ["vagabond.gia_khi_nhan.ghi_vet", "vagabond.he_so_chung_tu.kiem",
+			"vagabond.hang_can.kiem"],
 		# Chan ghi so khi kho nhan hang tro vao tai khoan thanh pham 155x.
 		# Chi Dung 28/08/2026: "phieu nhap kho phai vao 152 chu khong phai
 		# vao 155, 155 la thanh pham khi minh xuat ban thoi". Dat o
@@ -623,6 +631,9 @@ doc_events = {
 		"before_submit": [
 			# Codex #358 P1: dòng máy đoán Món mà người chưa chốt thì chưa ghi sổ.
 			"vagabond.doi_chieu_mua.chan_ghi_so_may_doan",
+			# v930: hoá đơn ghi món hàng cân theo thùng thì không ghi sổ,
+			# Thu mua yêu cầu nhà cung cấp xuất lại theo kí (hang_can.py).
+			"vagabond.hang_can.kiem",
 			# v526: tờ đã nối làm hoá đơn đến sau của hồ sơ chi từ TK công ty
 			# thì chi phí đã vào sổ qua hồ sơ, không ghi sổ lần hai.
 			"vagabond.ho_so_bo_sung.chan_ghi_so_hd_da_chi",
@@ -938,7 +949,7 @@ override_doctype_class = {
 standard_queries = {"UOM": "vagabond.tim_don_vi.tim_uom"}
 
 after_migrate = ["vagabond.truong_tu_them.dung", "vagabond.quy_cach_ncc.dung", "vagabond.doi_soat_thu.gieo_mac_dinh",
-	"vagabond.banh_web.gieo"]
+	"vagabond.banh_web.gieo", "vagabond.hang_can.gieo"]
 
 # #262: nối vào chuỗi hiện có, không thay hook bảo vệ chứng từ trước đó.
 for _dt_ct, _su_kien_ct, _ham_ct in (

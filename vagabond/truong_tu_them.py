@@ -463,6 +463,10 @@ def dung():
 	from vagabond import kho_cai_dat
 
 	_dung_nhom(kho_cai_dat.TRUONG_MOI, "kho_cai_dat")
+	# v930: dấu "Hàng cân (mua theo kí)" trên danh mục Món.
+	from vagabond import hang_can
+
+	_dung_nhom(hang_can.TRUONG_MOI, "hang_can")
 	# O chup ton so tren phieu kiem va o ly do chenh lech tren tung dong.
 	from vagabond import kiem_ke
 

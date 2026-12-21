@@ -628,6 +628,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bao_tri_tem_889,
 	# v926 chi tiết máy hiện đủ Thông tin máy, dòng trống ghi chưa có (anh Việt 21/12/2026).
 	thu_thong_tin_may_926,
+	# v930 trái cây tươi (Hàng cân) xin, đặt, nhận, hoá đơn theo kí (anh Việt chọn A 21/12/2026).
+	thu_hang_can_930,
 	thu_tai_san_ban_giao_889,
 	# v839 Việc cần làm: người mới, onboard bị trả lại chỉ tới người đề xuất; hồ sơ của bạn (Thu mua báo 16/12/2026).
 	thu_viec_dung_nguoi_839,

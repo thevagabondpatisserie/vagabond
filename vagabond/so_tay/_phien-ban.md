@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v933
+- Trái cây tươi đặt, nhận và nhận hoá đơn theo kí (Hàng cân)
+Mới: Món tích Hàng cân (cam, táo, quýt, bưởi...) chỉ xin, đặt, nhận, nhận hoá đơn theo Kg; hoá đơn ghi Thùng không ghi sổ được. | Trái cây tươi đặt, nhận và nhận hoá đơn theo kí (Hàng cân)
+Việc Bếp / Kho: Kho cân rồi gõ số kí ở ô Số kí cân thực nhận; ô không điền sẵn số đặt. Bếp xin trái cây theo kí. | Trái cây tươi đặt, nhận và nhận hoá đơn theo kí (Hàng cân)
+Việc Kế toán / Thu mua: Dặn nhà cung cấp trái cây xuất hoá đơn theo kí; món trái cây mới thì tích Hàng cân trên danh mục Món. | Trái cây tươi đặt, nhận và nhận hoá đơn theo kí (Hàng cân)
+
 ## v932
 - Gửi khách link theo dõi giao hàng
 Mới: Mỗi đơn giao có link theo dõi riêng cho khách, delivery.thevagabondpatisserie.com. | Gửi khách link theo dõi giao hàng
