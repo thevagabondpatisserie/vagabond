@@ -1010,8 +1010,11 @@ async function scrMRList(T) {
     fields: ['name', 'transaction_date', 'schedule_date', 'status', 'docstatus', 'set_warehouse', 'set_from_warehouse', 'owner', 'title', 'custom_bep_nhan', 'trang_thai_bep'],
     filters: f, limit_page_length: 60, order_by: 'creation desc'
   });
+  /* v930 (anh Việt 21/12 trên canvas "hiển thị luôn bên màn YCSX để đỡ phải xem 2 màn"): đơn event
+     chưa qua, chưa huỷ hiện ngay trong danh sách phiếu yêu cầu sản xuất, chip Event để lọc riêng. */
+  var evs = T.key === 'Manufacture' ? await mrEvent() : [];
   var STATS = T.key === 'Manufacture'
-    ? ['Tất cả', 'Draft', 'Chưa làm', 'Đang làm', 'Đã xong', 'Cancelled']
+    ? ['Tất cả', 'Event', 'Draft', 'Chưa làm', 'Đang làm', 'Đã xong', 'Cancelled']
     : ['Tất cả', 'Draft', 'Pending', 'Partially Ordered', 'Ordered', 'Received', 'Cancelled'];
   function stKey(d) {
     if (T.key !== 'Manufacture') return d.status;
@@ -1027,12 +1030,15 @@ async function scrMRList(T) {
       if (q && !vgbKhop([d.name, d.title], q)) return false; /* v583: tim theo tung tu, bo dau, bo dau cau (vgbKhop). */
       return true;
     });
+    var hienEv = T.key === 'Manufacture' && (mrFilter.status === 'Tất cả' || mrFilter.status === 'Event') && (!mrFilter.bep || mrFilter.bep === 'Tất cả');
+    var evRows = hienEv ? evs.filter(function (r) { return !q || vgbKhop([r.ma, r.ten, r.ten_khach, r.mon_tom_tat], q); }) : [];
+    if (mrFilter.status === 'Event') rows = [];
     var chips = STATS.map(function (s) {
-      var c = s === 'Tất cả' ? docs.length : docs.filter(function (d) { return stKey(d) === s; }).length;
+      var c = s === 'Tất cả' ? docs.length + evs.length : (s === 'Event' ? evs.length : docs.filter(function (d) { return stKey(d) === s; }).length);
       if (s !== 'Tất cả' && !c) return '';
       return '<div class="chip' + (mrFilter.status === s ? ' on' : '') + '" data-s="' + h(s) + '">' + h(vnSt(s)) + ' ' + c + '</div>';
     }).join('');
-    var lst = rows.length ? '<div class="lst">' + rows.map(function (d) {
+    var lst = (rows.length || evRows.length) ? '<div class="lst">' + evRows.map(mrDongEvent).join('') + rows.map(function (d) {
       var k = stKey(d);
       var cls = k === 'Cancelled' ? 'r' : (k === 'Draft' ? 'w' : ((k === 'Pending' || k === 'Chưa làm') ? 'b' : ((k === 'Đang làm') ? 'w' : 'g')));
       return '<div class="li" data-n="' + h(d.name) + '"><div class="lt">' +
@@ -1059,10 +1065,35 @@ async function scrMRList(T) {
     b2.onclick = function (e) {
       var c = e.target.closest('[data-s]'); if (c) { mrFilter.status = c.dataset.s; return drawList(); }
       var cb = e.target.closest('[data-bp]'); if (cb) { mrFilter.bep = cb.dataset.bp; return drawList(); }
+      var ev = e.target.closest('[data-evxem]'); if (ev) { var n = ev.getAttribute('data-evxem'); return go(function () { return scrEvXem(n); }); }
       var r = e.target.closest('[data-n]'); if (r) go(function () { return scrMRView(r.dataset.n, T); });
     };
   }
   mrFilter.q = ''; mrFilter.bep = 'Tất cả'; drawList();
+}
+
+/* Đơn event còn phải làm (chưa qua, chưa huỷ), gần nhất trước. Lỗi đọc (vai không xem đơn event)
+   thì danh sách phiếu vẫn lên như cũ. */
+async function mrEvent() {
+  var kq;
+  try { kq = await api('vagabond.don_event.danh_sach', {}); } catch (e) { return []; }
+  return mrEventCon(kq && kq.rows, kq && kq.hom_nay);
+}
+/* THUẦN. */
+function mrEventCon(rows, homNay) {
+  /* Lọc ngày riêng với trạng thái: đơn đã qua ngày mà còn xin đổi vẫn không phải việc phải làm (Codex #918). */
+  var hn = homNay || today();
+  return (rows || []).filter(function (r) { return r.tt !== 'da_qua' && r.tt !== 'huy' && String(r.ngay || '').slice(0, 10) >= hn; })
+    .sort(function (a, b) { return String(a.ngay || '').localeCompare(String(b.ngay || '')) || String(a.gio || '').localeCompare(String(b.gio || '')); });
+}
+function mrDongEvent(r) {
+  var mau = r.tt === 'xin_doi' ? 'r' : (r.tt === 'bep_chua_xem' ? 'w' : 'g');
+  var nhan = r.tt === 'xin_doi' ? 'Khách xin đổi' : (r.tt === 'bep_chua_xem' ? 'Đổi bản ' + r.ban_so : 'Sắp tới');
+  return '<div class="li" data-evxem="' + h(r.name) + '" role="button" tabindex="0" data-phim="1"><div class="lt">' +
+    '<div class="l1">' + h(r.ten) + ' <span style="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;font-size:12px;font-weight:700;vertical-align:middle;background:#ede9fe;color:#5b21b6">Event</span></div>' +
+    '<div class="l2">' + h(r.ma) + ' &middot; cần ' + dmy(r.ngay) + (r.gio ? ' ' + h(r.gio) : '') + (r.so_khach ? ' &middot; ' + h(r.so_khach) + ' khách' : '') + '</div>' +
+    (r.mon_tom_tat ? '<div class="l2">' + h(r.mon_tom_tat) + '</div>' : '') + '</div>' +
+    '<span class="st ' + mau + '">' + h(nhan) + '</span></div>';
 }
 
 /* So nguoi go tay vao o so luong: nhan ca dau phay thap phan (7,5). Rong

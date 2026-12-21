@@ -134,6 +134,15 @@ def _sl_dv(d):
 	return so_gon(d["sl"]) + (" " + d["dvt"] if d.get("dvt") else "")
 
 
+def chuan_mst(s):
+	"""THUẦN. Mã số thuế khách gõ -> chỉ số (10 công ty, 12 hộ kinh doanh, 13 chi nhánh).
+	Rỗng -> "" (không có mã). Sai dạng -> None để cửa ghi chặn."""
+	so = "".join(c for c in str(s or "") if c.isdigit())
+	if not so and not str(s or "").strip():
+		return ""
+	return so if len(so) in (10, 12, 13) else None
+
+
 def mo_ta_thuc_don(mon):
 	"""THUẦN. Ô Mô tả mà màn Đơn tiệc / Xuất cho event đọc làm thực đơn: giữ đơn vị (4 bình khác 4 lít)."""
 	return "\n".join("- %s x %s%s" % (m["ten"], _sl_dv(m), (" (%s)" % m["ghi_chu"]) if m.get("ghi_chu") else "")

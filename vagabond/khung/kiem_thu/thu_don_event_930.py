@@ -184,6 +184,12 @@ def _hanh_vi():
 		"xin_doi": True, "ba_hang": 3})
 	la("thiếu tên, ngày, món thì không gửi", k.get("thieu"), {"goi": 0, "bao": True})
 	la("chưa có hồ sơ khách, chưa có số điện thoại: chặn, báo đúng chỗ thiếu", k.get("can_khach"), {"goi": 0, "bao": True})
+	la("khách công ty mới: chỉ mã số thuế vẫn đủ, gửi mã số thuế và tên công ty; đã chọn hồ sơ thì không gửi", k.get("mst"),
+		{"thieu": [], "gui": '[["0100000930","Công ty giả"],["",""]]', "o": True})
+	la("Phiếu yêu cầu sản xuất: đơn event chưa qua, chưa huỷ, gần nhất trước; dòng chip Event mở đúng đơn", k.get("ycsx"),
+		{"con": ["HDBH-2026-0003", "HDBH-2026-0001", "HDBH-2026-0005"], "dong": [True, True, True]})
+	la("đổi mã số thuế: tên máy điền đổi theo mã mới, tra không được thì xoá tên cũ, tên Sales gõ thì giữ (Codex #918)",
+		k.get("doi_mst"), ["Công ty giả A", "Công ty giả B", "", "Tên Sales tự gõ"])
 	la("đơn mới: món làm riêng gửi không mã, mở chi tiết đơn vừa lên", k.get("luu"),
 		{"ten": None, "mon": [["BANH-GIA-1", 0], ["", 1]], "dinh_xem": "EV2612-001"})
 	la("bếp: chip Đổi bản 3, tô vàng đúng món, nút Xuất cho event trừ đơn huỷ, không nút +", k.get("bep"),
@@ -246,3 +252,13 @@ def _vong4():
 	la("deadlock khi ghi tin: lỗi đi lên", _goi_tin(Deadlock("deadlock")), "di_len")
 	la("lỗi gửi tin thường: ghi Error Log, không chặn", _goi_tin(RuntimeError("mạng")), "nuot")
 	la("ghi Error Log đúng một lần", len(nhat), 1)
+
+
+@ca("v931 mã số thuế khách mới: 10, 12, 13 số; bỏ dấu cách, gạch; sai dạng thì chặn; rỗng là không có mã")
+def _mst():
+	la("10 số", t.chuan_mst("0100 000 930"), "0100000930")
+	la("13 số có gạch", t.chuan_mst("0100000930-001"), "0100000930001")
+	la("12 số hộ kinh doanh", t.chuan_mst("001234567890"), "001234567890")
+	la("rỗng", t.chuan_mst("  "), "")
+	la("9 số sai dạng", t.chuan_mst("123456789"), None)
+	la("chữ sai dạng", t.chuan_mst("abc"), None)

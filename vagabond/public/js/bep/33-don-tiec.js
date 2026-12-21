@@ -599,7 +599,7 @@ function evDongHtml(r, kq) {
 
 function evFormRong() {
   return { name: '', ban_so: 0, ma: '', ten: '', loai: 'Teabreak', ngay: '', gio: '', so_khach: '', dia_diem: '',
-    gia_tri: '', ghi_chu_bep: '', khach_hang: '', ten_hs: '', ten_khach: '', sdt_khach: '', mon: [], khoa_sua: 0, bep_truong: 0, cho: null };
+    gia_tri: '', ghi_chu_bep: '', khach_hang: '', ten_hs: '', ten_khach: '', sdt_khach: '', mst: '', ten_cty: '', mon: [], khoa_sua: 0, bep_truong: 0, cho: null };
 }
 
 async function evMoSua(ten) {
@@ -678,6 +678,9 @@ function scrEvSua() {
       '<div id="evChonKh" role="button" tabindex="0" data-phim="1" style="display:flex;align-items:center;gap:10px;min-height:48px;border:1.5px solid #d7dce5;border-radius:12px;padding:8px 12px;cursor:pointer;margin-bottom:10px">' +
       '<span style="font-size:22px">🏢</span><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + h(f.ten_hs || 'Chưa chọn hồ sơ khách') + '</div>' +
       '<div style="font-size:13px;color:#6b7280">' + (f.khach_hang ? 'Bấm để đổi' : 'Bấm để tìm theo tên, số điện thoại, mã số thuế. Khách mới thì ghi số điện thoại bên dưới, máy tự nối hoặc tạo hồ sơ khi lưu.') + '</div></div><span style="color:#98a2b3">›</span></div>' +
+      /* v930 (anh Việt 21/12 trên canvas): khách công ty mới ghi mã số thuế, máy tra tên như ở xuất hoá đơn. */
+      (f.khach_hang ? '' : evONhap('evMst', 'Mã số thuế (khách công ty)', f.mst, '', '<span id="evMstBao">Gõ đủ mã số thuế, máy tự tra tên công ty.</span>', ' inputmode="numeric" placeholder="10 số, hoặc 13 số với chi nhánh"') +
+        evONhap('evTenCty', 'Tên công ty', f.ten_cty, '', '', ' placeholder="Máy điền khi tra được mã số thuế"')) +
       evONhap('evTenKh', 'Tên người liên hệ', f.ten_khach, '', '', ' placeholder="vd: chị Lan, phòng hành chính"') +
       evONhap('evSdt', 'Số điện thoại', f.sdt_khach, 'tel', '', ' inputmode="tel"') + '</div>';
 
@@ -707,7 +710,9 @@ function scrEvSua() {
       if (o) o.addEventListener('input', function () { f[k] = o.value; });
     };
     noi('evTen', 'ten'); noi('evNgay', 'ngay'); noi('evGio', 'gio'); noi('evSoKhach', 'so_khach'); noi('evGia', 'gia_tri');
-    noi('evDiaDiem', 'dia_diem'); noi('evTenKh', 'ten_khach'); noi('evSdt', 'sdt_khach'); noi('evGcBep', 'ghi_chu_bep');
+    noi('evDiaDiem', 'dia_diem'); noi('evMst', 'mst'); noi('evTenCty', 'ten_cty'); noi('evTenKh', 'ten_khach'); noi('evSdt', 'sdt_khach'); noi('evGcBep', 'ghi_chu_bep');
+    var oMst = document.getElementById('evMst');
+    if (oMst) oMst.addEventListener('blur', function () { evTraMst(f); });
     var dong = function (cls, k, so) {
       Array.prototype.forEach.call(b.querySelectorAll(cls), function (o) {
         o.addEventListener('input', function () {
@@ -749,11 +754,35 @@ function scrEvSua() {
   ve();
 }
 
+/* Tra mã số thuế ra tên công ty (cùng nguồn với xuất hoá đơn). Chỉ điền ô Tên công ty khi còn trống. */
+async function evTraMst(f) {
+  var so = String(f.mst || '').replace(/[^0-9]/g, '');
+  var bao = document.getElementById('evMstBao');
+  if (!so) { if (bao) bao.textContent = 'Gõ đủ mã số thuế, máy tự tra tên công ty.'; return; }
+  if (so.length !== 10 && so.length !== 12 && so.length !== 13) { if (bao) bao.textContent = 'Mã số thuế phải 10 số (công ty), 12 số (hộ kinh doanh) hoặc 13 số (chi nhánh).'; return; }
+  if (bao) bao.textContent = 'Đang tra mã số thuế...';
+  var kq = null;
+  try { kq = await api('vagabond.api.tra_mst', { mst: so }); } catch (e) { kq = null; }
+  if (String(f.mst || '').replace(/[^0-9]/g, '') !== so) return;
+  var o = document.getElementById('evTenCty');
+  /* Tên máy điền theo mã cũ (Sales chưa sửa tay) thì thay theo mã mới; tên Sales tự gõ thì giữ (Codex #918). */
+  var tenCu = String(f.ten_cty || '').trim();
+  var tenMay = !tenCu || (f.ten_tu_tra && tenCu === f.ten_tu_tra);
+  if (kq && kq.ok) {
+    if (tenMay) { f.ten_cty = kq.ten || ''; f.ten_tu_tra = f.ten_cty; if (o) o.value = f.ten_cty; }
+    if (bao) bao.textContent = kq.nghi_thieu ? 'Tên tra về có thể thiếu, kiểm tra lại ô Tên công ty.' : 'Tra được: ' + (kq.ten || '');
+  } else {
+    if (tenMay && tenCu) { f.ten_cty = ''; f.ten_tu_tra = ''; if (o) o.value = ''; }
+    if (bao) bao.textContent = 'Không tra được mã này, ghi tay tên công ty.';
+  }
+}
+
 /* Bản gửi máy chủ, cùng dạng don_event._chuan đọc. THUẦN. */
 function evBanGui(f) {
   return {
     ten: f.ten, loai: f.loai, ngay: f.ngay, gio: f.gio, so_khach: f.so_khach, dia_diem: f.dia_diem,
     gia_tri: f.gia_tri, ghi_chu_bep: f.ghi_chu_bep, khach_hang: f.khach_hang, ten_khach: f.ten_khach, sdt_khach: f.sdt_khach,
+    mst: f.khach_hang ? '' : (f.mst || ''), ten_cty: f.khach_hang ? '' : (f.ten_cty || ''),
     mon: (f.mon || []).map(function (m) { return { ma: m.lam_rieng ? '' : m.ma, ten: m.ten, sl: m.sl, dvt: m.dvt, ghi_chu: m.ghi_chu, lam_rieng: m.lam_rieng ? 1 : 0 }; })
   };
 }
@@ -764,7 +793,7 @@ function evThieu(f) {
   if (!f.ngay) loi.push('Ngày giao');
   /* v930 (anh Việt 21/12 "phải map với thông tin khách trong hệ thống"): mọi đơn event gắn hồ sơ khách.
      Chưa chọn hồ sơ thì phải có số điện thoại để máy chủ nối khách có sẵn hoặc tạo mới. */
-  if (!f.khach_hang && !String(f.sdt_khach || '').trim()) loi.push('Hồ sơ khách hoặc số điện thoại');
+  if (!f.khach_hang && !String(f.sdt_khach || '').trim() && !String(f.mst || '').trim()) loi.push('Hồ sơ khách, mã số thuế hoặc số điện thoại');
   if (!(f.mon || []).length) loi.push('Ít nhất một món trong gói');
   (f.mon || []).forEach(function (m, i) {
     if (m.lam_rieng && !String(m.ten || '').trim()) loi.push('Tên món làm riêng thứ ' + (i + 1));
