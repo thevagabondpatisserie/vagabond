@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v935
+- Chép hướng dẫn chế biến từ món khác
+- Soạn hướng dẫn chế biến
+
 ## v934
 - Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
 - Món đã đặt mà nhà cung cấp chưa giao khi xin mua

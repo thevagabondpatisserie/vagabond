@@ -81,3 +81,31 @@ def _gio_lenh_tem():
 	from vagabond import tem_lenh as tl
 	la("lệnh không có phiếu Manufacture", tl.luc_san_xuat("WO-GIA-KHONG-CO-930"), None)
 	la("không lệnh", tl.luc_san_xuat(""), None)
+
+
+@ca("v931 chép hướng dẫn: nguon_chep đếm bước, tiêu chí bằng SQL thật; lay_ban_chep không chép lẫn vết, ăn kiêng")
+def _chep_huong_dan():
+	from vagabond import huong_dan_che_bien as hd
+	if not at._co_o(at.O_AN_TOAN):
+		dung("ô an toàn trên Món đã dựng sau cập nhật", False)
+		return
+	_uom("Gram")
+	g = uuid.uuid4().hex[:6].upper()
+	nhom = _nhom("Nguyên vật liệu Thô", la_nhom=1)
+	tp1 = _ma("KT931-TP1-" + g, "Bánh thử chép 1 %s" % g, nhom)
+	tp2 = _ma("KT931-TP2-" + g, "Bánh thử chép 2 %s" % g, nhom)
+	nguon = frappe.get_doc({"doctype": hd.DT, "ma_mon": tp1, "trang_thai": "Nháp", "tg_lam": 30,
+		"buoc": [{"cong_doan": "Nhào", "mo_ta": "Nhào 10 phút"}, {"cong_doan": "Nướng", "mo_ta": "170 độ"}],
+		"tieu_chi": [{"tieu_chi": "Màu vỏ", "dat_khi": "vàng đều", "xu_ly": "Làm lại"}]}).insert(ignore_permissions=True)
+	at.ghi_mon(tp1, {"moc": "ra_lo", "bao_quan": "mat", "vet": ["sua"], "chang": {"chinh": 24}})
+	r = hd.nguon_chep(ma_mon=tp2, tu_khoa=tp1)
+	d = [x for x in r["ds"] if x["name"] == nguon.name]
+	la("nguồn có món 1, đếm đúng", [(x["so_buoc"], x["so_tieu_chi"]) for x in d], [(2, 1)])
+	dung("không tự liệt kê chính món đích", all(x["ma_mon"] != tp2 for x in r["ds"]))
+	b = hd.lay_ban_chep(nguon=nguon.name, phan='["buoc","an_toan"]')
+	la("chép bước", [x["cong_doan"] for x in b["buoc"]], ["Nhào", "Nướng"])
+	la("chép mốc, bảo quản", (b["an_toan"]["moc"], b["an_toan"]["bao_quan"]), ("ra_lo", "mat"))
+	if at._co_o(at.O_GIO):
+		la("chép giờ chính", b["an_toan"]["chang"]["chinh"], 24)
+	dung("không chép lẫn vết", "vet" not in b["an_toan"])
+	dung("không chép QC khi không chọn", "tieu_chi" not in b)

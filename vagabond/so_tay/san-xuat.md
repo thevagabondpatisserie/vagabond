@@ -906,6 +906,7 @@ Từ khoá: hướng dẫn chế biến, cách làm, quy trình làm bánh, SOP 
 
 **Các bước**
 1. Ở màn Công thức bấm nút hình quyển sách trên thẻ món, hoặc [[Hướng dẫn chế biến]] trong chi tiết công thức.
+   Món làm gần giống món đã soạn thì bấm [[Chép từ món khác]] (mục riêng bên dưới) rồi sửa.
 2. Bấm [[Nạp từ công thức đang dùng]] để kéo nguyên liệu, số lượng sang phần Định lượng.
 3. Điền Mẻ chuẩn và thời gian: Mẻ chuẩn, Ra bao nhiêu thành phẩm, Chuẩn bị, Làm, Nghỉ ủ đông.
 4. Bấm [[Thêm bước]]: Công đoạn, Cách làm, Thông số, Nhiệt độ, Thời gian, Điểm tới hạn (Bước thường, OPRP, CCP).
@@ -922,6 +923,25 @@ Từ khoá: hướng dẫn chế biến, cách làm, quy trình làm bánh, SOP 
 - Trạng thái hướng dẫn: Nháp, Đang dùng, Ngừng dùng.
 - Nạp lại từ công thức thay toàn bộ phần Định lượng, không đụng các bước và tiêu chí QC.
 - Nút đỏ [[Soát lại HD]]: công thức đã đổi sau khi soạn; soát rồi lưu để gỡ.
+
+## Chép hướng dẫn chế biến từ món khác
+Từ khoá: chép hướng dẫn, sao chép, copy, mẫu hướng dẫn, món tương tự, món giống nhau, hướng dẫn chế biến
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp trưởng, bếp phó, quản lý sản xuất | Hướng dẫn chế biến (/huong-dan-che-bien) | [[Chép từ món khác]] |
+
+**Các bước**
+1. Mở hướng dẫn của món mới, bấm [[Chép từ món khác]] dưới các chip trạng thái.
+2. Gõ tên vào ô tìm hoặc bấm chip lọc (trạng thái, nhóm món, ngày sửa), bấm món làm gần giống (chỉ hiện món đã soạn hướng dẫn).
+3. Bấm bỏ chip phần không muốn chép: Các bước làm, Hạn dùng bảo quản, Tiêu chí QC.
+4. Bấm [[Chép N phần vào món này]]. Món đang có chữ hay số ở phần đó (kể cả thời gian, dụng cụ, số giờ hạn dùng) thì máy hỏi lại trước khi thay. Bấm [[Mỗi phần chép gì]] để xem từng phần gồm những gì.
+5. Soát và sửa cho đúng món này, bấm [[Lưu]].
+
+**Lưu ý**
+- Chép xong máy CHƯA lưu: rời màn không bấm Lưu là không đổi gì.
+- Không chép: dị ứng, có thể lẫn vết, phù hợp ăn kiêng, định lượng, mẻ chuẩn, ảnh. Dị ứng máy tự suy từ công thức của chính món này.
+- Các bước làm đi kèm thời gian chuẩn bị, làm, nghỉ và dụng cụ.
 
 ## Chọn hạn dùng, bảo quản, dị ứng của món
 Từ khoá: hạn dùng, hạn sử dụng, số giờ, bảo quản, rã đông, dị ứng, nhãn dị ứng, gluten, ăn kiêng, tem, hướng dẫn chế biến
