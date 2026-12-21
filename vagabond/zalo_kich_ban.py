@@ -2017,23 +2017,29 @@ def cau_mua_sau_tin(sau_tin):
 
 
 def _so_mua_sau_tin(luc):
-	"""Số "Mua sau tin" cho KB_MUA_SAU_TIN: tin Đã gửi trong 30 ngày qua mà đã đủ 7 ngày
-	quan sát (tin gửi 37 tới 7 ngày trước). Mỗi dòng tin là một khách; đọc đủ, không
-	giới hạn số dòng."""
+	"""Số "Mua sau tin" cho KB_MUA_SAU_TIN: khách nhận tin Đã gửi trong 30 ngày qua mà đã
+	đủ 7 ngày quan sát (tin gửi 37 tới 7 ngày trước). Đếm theo KHÁCH trong từng kịch bản
+	(Codex PR 898: nhắc hạn gửi theo từng voucher nên một khách có thể nhận nhiều tin):
+	khách mua trong 7 ngày sau BẤT KỲ tin nào của khách trong kỳ là đã mua sau tin, mỗi đơn
+	chỉ cộng doanh thu một lần dù cửa sổ các tin giao nhau; "trước tin" là 7 ngày trước tin
+	đầu tiên của khách trong kỳ. Đọc đủ, không LIMIT."""
 	if not KB_MUA_SAU_TIN:
 		return {}
 	ra = {}
 	ky = "interval %d day" % NGAY_MUA_SAU_TIN
 	dk_don = """si.customer = t.khach and si.docstatus = 1 and ifnull(si.is_return, 0) = 0 and ifnull(si.vgb_huy, 0) = 0"""
+	dk_tin = """kich_ban in %(kb)s and trang_thai = %(tt)s and luc_gui >= %(tu)s and luc_gui < %(den)s"""
+	# Đơn nằm trong 7 ngày sau một tin nào đó của đúng khách, đúng kịch bản, trong kỳ.
+	sau_tin = """exists(select 1 from `tabVagabond Tin Zalo Khach` t2 where t2.kich_ban = t.kich_ban and t2.khach = t.khach
+				and t2.trang_thai = %(tt)s and t2.luc_gui >= %(tu)s and t2.luc_gui < %(den)s
+				and si.creation > t2.luc_gui and si.creation < date_add(t2.luc_gui, """ + ky + """))"""
 	for r in frappe.db.sql("""select t.kich_ban,
+			exists(select 1 from `tabSales Invoice` si where """ + dk_don + """ and """ + sau_tin + """) sau,
 			exists(select 1 from `tabSales Invoice` si where """ + dk_don + """
-				and si.creation > t.luc_gui and si.creation < date_add(t.luc_gui, """ + ky + """)) sau,
-			exists(select 1 from `tabSales Invoice` si where """ + dk_don + """
-				and si.creation < t.luc_gui and date_add(si.creation, """ + ky + """) >= t.luc_gui) truoc,
-			(select ifnull(sum(si.grand_total), 0) from `tabSales Invoice` si where """ + dk_don + """
-				and si.creation > t.luc_gui and si.creation < date_add(t.luc_gui, """ + ky + """)) dt
-		from `tabVagabond Tin Zalo Khach` t
-		where t.kich_ban in %(kb)s and t.trang_thai = %(tt)s and t.luc_gui >= %(tu)s and t.luc_gui < %(den)s""",
+				and si.creation < t.moc and date_add(si.creation, """ + ky + """) >= t.moc) truoc,
+			(select ifnull(sum(si.grand_total), 0) from `tabSales Invoice` si where """ + dk_don + """ and """ + sau_tin + """) dt
+		from (select kich_ban, khach, min(luc_gui) moc from `tabVagabond Tin Zalo Khach`
+			where """ + dk_tin + """ and ifnull(khach, '') != '' group by kich_ban, khach) t""",
 			{"kb": KB_MUA_SAU_TIN, "tt": TT_GUI,
 			"tu": luc - timedelta(days=30 + NGAY_MUA_SAU_TIN), "den": luc - timedelta(days=NGAY_MUA_SAU_TIN)}, as_dict=True):
 		d = ra.setdefault(r.kich_ban, {"n": 0, "sau": 0, "truoc": 0, "dt": 0.0})

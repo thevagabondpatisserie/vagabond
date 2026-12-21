@@ -64,30 +64,48 @@ def _dang_xu_ly_roi_xong():
 	la("tạo đúng một lần", [g[1] for g in n].count("create"), 1)
 
 
-@ca("v926 Zalo OA: -214 tới hết trần chờ, danh sách bài OA có bài vừa tạo thì Đã đăng; không có thì báo đang xử lý ảnh, chưa rõ")
-def _het_tran():
-	def mang_co_bai(pt, url, than):
+def _mang_het_tran(truoc, sau):
+	"""Mạng giả: tạo xong, verify luôn -214; danh sách bài OA là `truoc` trước lệnh tạo,
+	`sau` sau lệnh tạo (None = Zalo báo lỗi khi đọc danh sách)."""
+	da_tao = {"v": False}
+
+	def mang(pt, url, than):
 		if url.endswith("create"):
+			da_tao["v"] = True
 			return t6._Tra({"error": 0, "data": {"token": "T1"}})
 		if url.endswith("getslice"):
-			return t6._Tra({"error": 0, "data": {"medias": [
-				{"id": "CU", "title": "Tiêu đề", "create_date": 1000},
-				{"id": "MOI", "title": " Tiêu  đề ", "create_date": int(1_766_000_000 * 1000)}]}})
+			ds = sau if da_tao["v"] else truoc
+			return t6._Tra({"error": -32, "message": "x"}) if ds is None else t6._Tra({"error": 0, "data": {"medias": ds}})
 		return t6._Tra({"error": -214, "message": "Media is being processed"})
-	ra, n = _zl(mang_co_bai)
+	return mang
+
+
+MOC = int(1_766_000_000 * 1000)
+CU = {"id": "CU", "title": "Tiêu đề", "create_date": 1000}
+CU_GAN = {"id": "CU_GAN", "title": "Tiêu đề", "create_date": MOC - 60000}  # bài cũ trùng tiêu đề đăng 60 giây trước
+MOI = {"id": "MOI", "title": " Tiêu  đề ", "create_date": MOC + 3000}
+
+
+@ca("v926 Zalo OA: -214 tới hết trần chờ, danh sách bài OA có bài vừa tạo thì Đã đăng; không có thì báo đang xử lý ảnh, chưa rõ")
+def _het_tran():
+	ra, n = _zl(_mang_het_tran([CU], [MOI, CU]))
 	la("nhận bài vừa tạo, bỏ bài cũ trùng tiêu đề", ra, ("MOI", ""))
 	dung("chờ quá trần 90 giây cũ", sum(1 for g in n if g[1] == "verify") > 2 * m.CHO_XU_LY_GIAY // m.NHIP_HOI_GIAY)
 
-	def mang_chua_co(pt, url, than):
-		if url.endswith("create"):
-			return t6._Tra({"error": 0, "data": {"token": "T1"}})
-		if url.endswith("getslice"):
-			return t6._Tra({"error": 0, "data": {"medias": [{"id": "CU", "title": "Tiêu đề", "create_date": 1000}]}})
-		return t6._Tra({"error": -214, "message": "Media is being processed"})
-	ra, n = _zl(mang_chua_co)
+	ra, n = _zl(_mang_het_tran([CU], [CU]))
 	dung("chưa rõ, nói Zalo đang xử lý ảnh", isinstance(ra, m.LoiDang) and ra.ro is False and "đang xử lý ảnh" in ra.chu)
 	dung("không còn câu 'từ chối bài'", isinstance(ra, m.LoiDang) and "từ chối" not in ra.chu)
 	la("không tạo lại", [g[1] for g in n].count("create"), 1)
+
+
+@ca("v926 Codex PR 898: bài cùng tiêu đề đăng ngay trước lượt này (trong 2 phút lùi) không bị nhận là bài vừa tạo; đọc danh sách trước khi tạo lỗi thì không nhận bài nào")
+def _bai_cu_trong_moc_lui():
+	ra, _ = _zl(_mang_het_tran([CU_GAN], [CU_GAN]))
+	dung("bài cũ 60 giây trước không được nhận, vẫn chưa rõ", isinstance(ra, m.LoiDang) and ra.ro is False)
+	ra, _ = _zl(_mang_het_tran([CU_GAN], [MOI, CU_GAN]))
+	la("có cả bài mới thì nhận đúng bài mới", ra, ("MOI", ""))
+	ra, _ = _zl(_mang_het_tran(None, [MOI, CU_GAN]))
+	dung("không đọc được danh sách trước khi tạo: không nhận bài nào", isinstance(ra, m.LoiDang) and ra.ro is False)
 
 
 @ca("v926 Zalo OA: lỗi khác -214 lúc hỏi mã bài vẫn là chưa rõ ngay, không chờ thêm")
@@ -104,10 +122,11 @@ def _loi_khac():
 @ca("v926 tìm bài vừa tạo: đúng tiêu đề và tạo sau mốc; thiếu giờ tạo hay dữ liệu lạ thì không nhận")
 def _tim_bai():
 	ds = [None, {"id": "A", "title": "T", "create_date": "x"}, {"id": "B", "title": "T", "create_date": 50},
-		{"id": "", "title": "T", "create_date": 500}, {"id": "C", "title": "T", "create_date": 500}]
-	la("bài đúng", m.tim_bai_vua_tao(ds, "T", 100), "C")
-	la("khác tiêu đề", m.tim_bai_vua_tao(ds, "K", 100), "")
-	la("danh sách rỗng", m.tim_bai_vua_tao(None, "T", 0), "")
+		{"id": "", "title": "T", "create_date": 500}, {"id": "D", "title": "T", "create_date": 600}, {"id": "C", "title": "T", "create_date": 500}]
+	la("bài đúng, bỏ bài đã có trước", m.tim_bai_vua_tao(ds, "T", 100, {"D"}), "C")
+	la("khác tiêu đề", m.tim_bai_vua_tao(ds, "K", 100, set()), "")
+	la("danh sách rỗng", m.tim_bai_vua_tao(None, "T", 0, set()), "")
+	la("chưa biết bài đã có trước thì không nhận", m.tim_bai_vua_tao(ds, "T", 100, None), "")
 	la("mã lỗi số", (m.ma_loi_zalo({"error": "-214"}), m.ma_loi_zalo({"error": "x"}), m.ma_loi_zalo(None)), (-214, None, None))
 
 
@@ -136,10 +155,26 @@ def _mua_sau_tin_sql():
 	gui("T6", "K6", 9, kb="sau_mua")  # tin cảm ơn: không đo ở đây
 	hd("H6", "K6", 6, 100000)
 	gui("T7", "K7", 40)            # quá 30 ngày: không tính
+	# Codex PR 898: K8 nhận hai tin nhắc hạn (19 và 9 ngày trước), mua một lần 6 ngày trước
+	# (chỉ trong cửa sổ tin sau): một khách, đã mua. K9 nhận hai tin cách 2 ngày, một đơn nằm
+	# trong cửa sổ cả hai tin: một khách, doanh thu cộng một lần.
+	gui("T8a", "K8", 19, kb="nhac_han")
+	gui("T8b", "K8", 9, kb="nhac_han")
+	hd("H8", "K8", 6, 250000)
+	gui("T9a", "K9", 12, kb="nhac_han")
+	gui("T9b", "K9", 10, kb="nhac_han")
+	hd("H9", "K9", 8, 150000)
+	# K10: tin 15 và 9 ngày trước, mua 12 ngày trước (sau tin đầu 3 ngày, trước tin sau 3
+	# ngày): đã mua sau tin; "trước tin" tính theo tin ĐẦU nên không vào cột trước tin.
+	gui("T10b", "K10", 9, kb="nhac_han")
+	gui("T10a", "K10", 15, kb="nhac_han")
+	hd("H10", "K10", 12, 100000)
 	with um.patch.object(fr.db, "sql", kho.sql):
 		so = zk._so_mua_sau_tin(LUC)
 	la("Báo điểm: 3 khách đủ 7 ngày, 1 mua sau, 1 mua trước", so.get("bao_diem"), {"n": 3, "sau": 1, "truoc": 1, "dt": 700000.0})
 	la("không đo tin cảm ơn", "sau_mua" in so, False)
+	la("hai khách nhận nhiều tin đếm hai khách, cả hai đã mua, đơn giao cửa sổ cộng một lần",
+		so.get("nhac_han"), {"n": 3, "sau": 3, "truoc": 0, "dt": 500000.0})
 	with um.patch.object(fr.db, "sql", kho.sql):
 		tin = zk.soan_bao_cao_tuan(zk._so_bao_cao_tuan(LUC), LUC.date())
 	dung("câu có dòng mua sau tin", "Báo điểm Club đang có: 3 khách, 1 khách mua (33%), doanh thu 700.000đ; 7 ngày trước tin 1 khách mua (33%)" in tin)

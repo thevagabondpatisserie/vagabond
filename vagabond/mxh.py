@@ -837,12 +837,16 @@ def ma_loi_zalo(tra):
 		return None
 
 
-def tim_bai_vua_tao(ds, tieu_de, tu_ms):
-	"""Mã bài trong danh sách bài Zalo OA (getslice) có đúng tiêu đề và tạo từ mốc
-	tu_ms (mili giây) trở đi; không có thì "". Bài cũ trùng tiêu đề không tính. THUẦN."""
+def tim_bai_vua_tao(ds, tieu_de, tu_ms, da_co):
+	"""Mã bài trong danh sách bài Zalo OA (getslice) có đúng tiêu đề, tạo từ mốc tu_ms
+	(mili giây) trở đi và KHÔNG nằm trong da_co (mã bài đã có trước lệnh tạo); không có
+	thì "". da_co là None (chưa đọc được danh sách trước khi tạo) thì không nhận bài nào,
+	vì không phân biệt được bài cũ trùng tiêu đề (Codex PR 898). THUẦN."""
+	if da_co is None:
+		return ""
 	td = " ".join(str(tieu_de or "").split())
 	for b in ds or []:
-		if not isinstance(b, dict):
+		if not isinstance(b, dict) or str(b.get("id") or "") in da_co:
 			continue
 		try:
 			luc = int(b.get("create_date") or 0)
@@ -853,13 +857,19 @@ def tim_bai_vua_tao(ds, tieu_de, tu_ms):
 	return ""
 
 
-def _zl_tim_bai(tok, tieu_de, tu_ms):
-	"""Đọc 20 bài mới nhất của OA tìm bài vừa tạo. Lỗi đọc thì coi như chưa thấy."""
+def _zl_ds_bai(tok):
+	"""20 bài mới nhất của OA (danh sách dict), lỗi đọc thì None."""
 	try:
 		tra = _goi_zl("GET", "getslice", tok, params={"offset": 0, "limit": 20, "type": "normal"})
 	except LoiDang:
-		return ""
-	return tim_bai_vua_tao(((tra.get("data") or {}).get("medias")) or [], tieu_de, tu_ms)
+		return None
+	ds = (tra.get("data") or {}).get("medias")
+	return ds if isinstance(ds, list) else []
+
+
+def _zl_tim_bai(tok, tieu_de, tu_ms, da_co):
+	"""Tìm bài vừa tạo trong 20 bài mới nhất của OA. Lỗi đọc thì coi như chưa thấy."""
+	return tim_bai_vua_tao(_zl_ds_bai(tok), tieu_de, tu_ms, da_co)
 
 
 def dang_zl(ma_bai, tieu_de, chu, anh):
@@ -872,10 +882,15 @@ def dang_zl(ma_bai, tieu_de, chu, anh):
 	than = than_bai_zalo(tieu_de, chu, urls)
 	# Mốc trước lúc tạo (lùi 2 phút cho lệch đồng hồ hai máy) để nhận ra bài vừa tạo.
 	tu_ms = int((time.time() - 120) * 1000)
+	# Mã các bài đã có TRƯỚC lệnh tạo: lúc dò bài vừa tạo bỏ hết các mã này, để bài cũ
+	# trùng tiêu đề (kể cả đăng trong 2 phút trước) không bị nhận nhầm. Đọc lỗi thì None
+	# và lúc dò không nhận bài nào (vẫn "chưa rõ" như cũ).
+	cu = _zl_ds_bai(tok)
+	da_co = None if cu is None else set(str(b.get("id") or "") for b in cu if isinstance(b, dict))
 	tao = _goi_zl("POST", "create", tok, than=than, cong_bo=True)
 	tien_trinh = str(((tao.get("data") or {}).get("token")) or "")
 	if not tien_trinh:
-		ma = _zl_tim_bai(tok, than["title"], tu_ms)
+		ma = _zl_tim_bai(tok, than["title"], tu_ms, da_co)
 		if ma:
 			return ma, ""
 		raise LoiDang("Zalo OA đã nhận bài nhưng không trả mã tiến trình, chưa rõ bài đã lên chưa. Mở trang Zalo OA kiểm trước khi đăng lại.", ro=False)
@@ -892,7 +907,7 @@ def dang_zl(ma_bai, tieu_de, chu, anh):
 		if ma:
 			return ma, ""
 		if time.time() - bat_dau > (CHO_ZL_XU_LY_ANH_GIAY if dang_xu_ly else CHO_XU_LY_GIAY):
-			ma = _zl_tim_bai(tok, than["title"], tu_ms)
+			ma = _zl_tim_bai(tok, than["title"], tu_ms, da_co)
 			if ma:
 				return ma, ""
 			raise LoiDang("Zalo OA vẫn đang xử lý ảnh sau %d phút, bài thường tự lên ngay sau đó. Mở trang Zalo OA kiểm:"
