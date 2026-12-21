@@ -18,6 +18,12 @@ Mới: Món tích Hàng cân (cam, táo, quýt, bưởi...) chỉ xin, đặt, n
 Việc Bếp / Kho: Kho cân rồi gõ số kí ở ô Số kí cân thực nhận; ô không điền sẵn số đặt. Bếp xin trái cây theo kí. | Trái cây tươi đặt, nhận và nhận hoá đơn theo kí (Hàng cân)
 Việc Kế toán / Thu mua: Dặn nhà cung cấp trái cây xuất hoá đơn theo kí; món trái cây mới thì tích Hàng cân trên danh mục Món. | Trái cây tươi đặt, nhận và nhận hoá đơn theo kí (Hàng cân)
 
+## v929
+- Đề xuất công thức bánh mới
+- Kế toán lên mã và ghi sổ phiếu đề xuất
+- Ghi công thức cho mã bán thành phẩm đã có mã
+- Kế toán chọn mã cấp 1, cấp 2 có sẵn và chỉnh gram từng size
+
 ## v928
 - Mời đặt sớm hộp Tết Eau de Mùi qua Zalo
 
