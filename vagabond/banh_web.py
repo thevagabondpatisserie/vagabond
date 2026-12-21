@@ -253,8 +253,11 @@ def ap_nhom(ds_nhom, so_ghi):
 		g["mo_ta"] = " ".join(dong)
 		g["tang"] = tach_dong(bg.get("tang"), SO_TANG_TOI_DA)
 		# v675: dị ứng, bảo quản do Marketing điền ở thẻ Bánh; trống thì trang khách ẩn mục.
-		g["di_ung"] = " ".join(tach_dong(bg.get("di_ung")))
-		g["bao_quan"] = " ".join(tach_dong(bg.get("bao_quan")))
+		# v928: Bếp đã chọn ở Hướng dẫn chế biến (nguồn chung trên Món, gắn vào
+		# "_an_toan" lúc đọc) thì lấy chữ đó; chưa chọn thì giữ chữ Marketing.
+		at = bg.get("_an_toan") or {}
+		g["di_ung"] = at.get("di_ung") or " ".join(tach_dong(bg.get("di_ung")))
+		g["bao_quan"] = at.get("bao_quan") or " ".join(tach_dong(bg.get("bao_quan")))
 		# v697: đồ kèm Marketing chọn; None là chưa chọn, trang khách dùng bộ mặc định.
 		g["kem_theo"] = doc_kem(bg.get("kem_theo"))
 		g["tu_web"] = 1
@@ -374,7 +377,33 @@ def ap_cho_web(ds_nhom):
 	sg = so_ghi()
 	if sg is None:
 		return None
+	gan_an_toan(sg)
 	return ap_nhom(ds_nhom, sg)
+
+
+def gan_an_toan(sg):
+	"""Gắn chữ dị ứng, bảo quản từ nguồn chung (v928) vào từng bánh web, đọc
+	theo mã đầu tiên của bánh mà Bếp đã chọn. Lỗi thì bỏ qua: trang khách
+	không được hỏng vì phần này."""
+	try:
+		from vagabond import an_toan_mon as at
+
+		if not at._co_o(at.O_AN_TOAN):
+			return
+		cac_ma = []
+		for bg in (sg or {}).values():
+			cac_ma.extend(tach_dong(bg.get("ma_hang")))
+		if not cac_ma:
+			return
+		da_chon = set(frappe.get_all("Item", filters={"name": ["in", cac_ma], at.O_AN_TOAN: ["is", "set"]},
+			pluck="name", limit_page_length=0))
+		for bg in (sg or {}).values():
+			for ma in tach_dong(bg.get("ma_hang")):
+				if ma in da_chon:
+					bg["_an_toan"] = at.chu_cho_khach(ma)
+					break
+	except Exception:
+		frappe.log_error(title="Bánh trên web: không đọc được dị ứng, bảo quản của Món", message=frappe.get_traceback())
 
 
 def _ten_khoa_cua_ma(item_code):

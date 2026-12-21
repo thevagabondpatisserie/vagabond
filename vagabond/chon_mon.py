@@ -113,6 +113,28 @@ def _tu_item(it, gia):
 	}
 
 
+def _gan_an_toan(mon):
+	"""v928: dòng dị ứng của món đã được Bếp chọn ở Hướng dẫn chế biến (nguồn
+	chung trên Món) để Báo giá điền sẵn. Chỉ đọc các món đã chọn, không suy
+	công thức cho cả 800 món. Lỗi thì bỏ qua, bảng chọn vẫn mở."""
+	try:
+		from vagabond import an_toan_mon as at
+
+		if not at._co_o(at.O_AN_TOAN):
+			return
+		ma = [m["ma"] for m in mon if m.get("nguon") == "item"]
+		if not ma:
+			return
+		da_chon = set(frappe.get_all("Item", filters={"name": ["in", ma], at.O_AN_TOAN: ["is", "set"]},
+			pluck="name", limit_page_length=0))
+		for m in mon:
+			if m.get("nguon") == "item" and m["ma"] in da_chon:
+				m["di_ung_vi"] = at.chu_cho_khach(m["ma"])["di_ung"]
+				m["di_ung_en"] = at.chu_cho_khach(m["ma"], en=True)["di_ung"]
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "chon_mon: doc di ung")
+
+
 def _tu_thu_vien(t):
 	return {
 		"ma": t["name"],
@@ -173,6 +195,7 @@ def nguon(tim=None, nhom=None, gioi_han=800, ke_thu_vien=0, chi_thu_vien=0):
 		)
 		gia = _gia_ban([x["name"] for x in ds])
 		mon += [_tu_item(x, gia) for x in ds]
+		_gan_an_toan(mon)
 
 	if int(ke_thu_vien or 0) or int(chi_thu_vien or 0):
 		loc = {"dung": 1}

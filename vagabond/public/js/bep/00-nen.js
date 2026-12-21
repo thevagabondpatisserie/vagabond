@@ -83,6 +83,18 @@ label.lgl{display:block}
 .hd-o .nt{width:100%;font-size:15px}
 .hd-dong{padding:12px 14px;margin-bottom:9px}
 .hd-so{font-size:12.5px;font-weight:700;color:#0b6bcb;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center}
+.hd-luoi{display:flex;flex-wrap:wrap;gap:8px}
+.hd-luoi .hd-chip{min-height:44px;display:inline-flex;flex-direction:column;justify-content:center;align-items:flex-start;line-height:1.2;padding:8px 14px;font-size:14px}
+.hd-phu{display:block;font-size:12.5px;opacity:.75;font-weight:500;margin-top:2px}
+.hd-chip.hd-do,.hd-chip.hd-do.on{background:#fdeaea;border-color:#f1b5b0;color:#8c1d16}
+.hd-luoi .hd-chip.hd-do.on{background:#d93a2f;border-color:#d93a2f;color:#fff}
+.hd-chip.hd-vang.on{background:#ffe08a;border-color:#f2c94c;color:#5c4400}
+.hd-chip.hd-xam.on{background:#5a6070;border-color:#5a6070;color:#fff}
+html.ui-b .hd-luoi .hd-chip.hd-vang.on{background:#ffe08a;border-color:#f2c94c;color:#5c4400}
+html.ui-b .hd-luoi .hd-chip.hd-do.on{background:#d93a2f;border-color:#d93a2f;color:#fff}
+.hd-giai{font-size:13px;color:#5a6070;margin:-2px 0 7px;line-height:1.45}
+.hd-canh{background:#fff4e5;color:#7a4a00;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.5;margin-bottom:12px}
+.hd-cu{font-size:13px;color:#8a8f9c;line-height:1.5;margin:4px 6px 12px}
 .hd-xoa{border:0;background:#fdeaea;color:#b3261e;border-radius:7px;width:28px;height:28px;font-size:15px;cursor:pointer;line-height:1}
 .hd-bang{margin-bottom:0}
 /* Nut mo Huong dan che bien tren the cong thuc. Doc them o 26-cong-thuc.js */
