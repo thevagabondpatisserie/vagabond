@@ -1587,7 +1587,9 @@ def quet_dat_som_tet(hom_nay):
 	if not con:
 		return 0
 	n_ngay = so_nguyen(c.get("so_ngay"), DAT_SOM_MUA_TRONG)
-	dk_mua, ts = "", [tu_mua, TT_BO, LY_DO_QUA_HAN]
+	# Dòng Chờ gửi quá 48 giờ (tác vụ dừng lâu, gui_hang_doi chưa kịp chuyển Bỏ qua)
+	# cũng không chặn khách, khớp với phép đếm dang_cho ở trên.
+	dk_mua, ts = "", [tu_mua, TT_BO, LY_DO_QUA_HAN, TT_CHO, luc - timedelta(hours=CHO_TOI_DA_GIO)]
 	if n_ngay:
 		dk_mua = " and h.lan_cuoi >= %s"
 		ts.insert(0, hom_nay - timedelta(days=n_ngay))
@@ -1598,7 +1600,8 @@ def quet_dat_som_tet(hom_nay):
 		and (ifnull(h.sdt, '') != '' or ifnull(c.mobile_no, '') != '')""" + dk_mua + """
 		and h.name not in (select t.khach from `tabVagabond Tin Zalo Khach` t
 			where t.kich_ban = 'dat_som_tet' and t.khach is not null and t.creation >= %s
-			and not (t.trang_thai = %s and t.loi = %s))
+			and not (t.trang_thai = %s and t.loi = %s)
+			and not (t.trang_thai = %s and t.creation < %s))
 		order by h.lan_cuoi desc, h.name limit %s""", tuple(ts))
 	n = 0
 	for r in rows:
