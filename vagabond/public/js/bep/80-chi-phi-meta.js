@@ -804,7 +804,7 @@ async function qmtHoSo(ten) {
     '</div>' +
     '<div class="sec">Biên lai của Meta</div><div class="card" style="padding:10px 12px">' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-    (d.bien_lai ? '<a href="' + h(d.bien_lai) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;min-height:44px;border:1.5px solid #a7f3d0;background:#ecfdf5;border-radius:12px;padding:0 12px;font-size:13.5px;color:#067647;font-weight:700;text-decoration:none">📄 Xem biên lai</a>'
+    (d.bien_lai ? '<button type="button" id="qmtXemBl" style="display:flex;align-items:center;min-height:44px;border:1.5px solid #a7f3d0;background:#ecfdf5;border-radius:12px;padding:0 12px;font:inherit;font-size:13.5px;color:#067647;font-weight:700">📄 Xem biên lai</button>'
       : '<span style="display:flex;align-items:center;min-height:44px;font-size:13.5px;color:#b42318;font-weight:700">Chưa có biên lai</span>') +
     '<a href="' + h(d.link_meta) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;min-height:44px;border:1.5px solid #e5e7eb;background:#fff;border-radius:12px;padding:0 12px;font-size:13.5px;color:#121619;font-weight:700;text-decoration:none">Mở trên Meta</a>' +
     (sua || d.duoc_duyet ? '<button type="button" id="qmtTep" style="min-height:44px;border:1.5px solid #e5e7eb;background:#fff;border-radius:12px;padding:0 12px;font:inherit;font-size:13.5px;font-weight:700">' + (d.bien_lai ? 'Đổi biên lai' : 'Đính biên lai') + '</button>' : '') +
@@ -816,6 +816,8 @@ async function qmtHoSo(ten) {
   if (sua) nut = '<button class="btn" id="qmtGui" style="width:100%;min-height:50px;margin:0">' + (d.trang_thai === 'Trả lại' ? 'Gửi duyệt lại' : 'Gửi duyệt') + '</button>';
   else if (d.duoc_duyet) nut = '<div style="display:flex;gap:8px"><button class="btn gh" id="qmtTra" style="flex:1;min-height:50px;margin:0">Trả lại</button><button class="btn" id="qmtDuyet" style="flex:2;min-height:50px;margin:0">Duyệt</button></div>';
   b = frame(tieuDe, html, nut ? { footer: nut } : undefined);
+  var xemBl = document.getElementById('qmtXemBl');
+  if (xemBl) xemBl.onclick = function () { qmtXemBienLai(ten, xemBl); };
   var tep = document.getElementById('qmtTep');
   if (tep) tep.onclick = function () {
     var inp = document.createElement('input');
@@ -858,5 +860,47 @@ async function qmtHoSo(ten) {
     tr.disabled = true;
     try { await api(QMT_P + 'tra_lai', { ten: ten, ly_do: ly }); toast('Đã trả lại cho Marketing.'); if (conMan()) return qmtHoSo(ten); }
     catch (e) { tr.disabled = false; toast(errMsg(e)); }
+  };
+}
+
+/* Xem biên lai qua máy chủ (anh Việt 21/12/2026: link thẳng /private/files ra trang
+   Forbidden vì app trên màn hình chính iPhone mở link ở khung không có phiên đăng nhập,
+   và vai Giám đốc không có quyền đọc doctype). Máy kiểm quyền theo hồ sơ rồi trả ruột tệp:
+   PDF mở thẻ mới, thư biên lai HTML hiện trong khung khoá chặt (không chạy script). */
+async function qmtXemBienLai(ten, nut) {
+  if (nut) nut.disabled = true;
+  var r;
+  try { r = await api(QMT_P + 'tai_bien_lai', { ten: ten }); }
+  catch (e) { if (nut) nut.disabled = false; return toast(errMsg(e), 6000); }
+  if (nut) nut.disabled = false;
+  if (!r || !r.b64) return toast('Máy không đọc được tệp biên lai này.', 5000);
+  var nhi = atob(r.b64), mang = new Uint8Array(nhi.length);
+  for (var i = 0; i < nhi.length; i++) mang[i] = nhi.charCodeAt(i);
+  if (r.mime === 'application/pdf') {
+    var url = URL.createObjectURL(new Blob([mang], { type: r.mime }));
+    window.open(url, '_blank');
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    return;
+  }
+  var ov = document.createElement('div'); ov.className = 'sh';
+  var dau = '<div style="display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">' +
+    '<b style="font-size:15px;overflow-wrap:anywhere">Biên lai của Meta</b>' +
+    '<button type="button" class="btn gh" data-n style="margin:0;width:auto;min-height:44px;padding:0 16px">Đóng</button></div>';
+  var anhUrl = '';
+  var than;
+  if (r.mime === 'text/html') {
+    than = '<iframe sandbox="" referrerpolicy="no-referrer" title="Biên lai của Meta" style="width:100%;height:75vh;border:1px solid #e5e7eb;border-radius:12px;background:#fff"></iframe>';
+  } else if (/^image\//.test(r.mime || '')) {
+    anhUrl = URL.createObjectURL(new Blob([mang], { type: r.mime }));
+    than = '<img src="' + anhUrl + '" alt="Biên lai của Meta" style="width:100%;max-height:75vh;object-fit:contain;border-radius:12px;background:#f2f4f7">';
+  } else {
+    return toast('Tệp biên lai không phải PDF hay ảnh. Bấm Đổi biên lai để đính lại PDF.', 6000);
+  }
+  ov.innerHTML = '<div class="shb" style="padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 12px)">' + dau + than + '</div>';
+  document.body.appendChild(ov);
+  var khung = ov.querySelector('iframe');
+  if (khung) khung.srcdoc = new TextDecoder('utf-8').decode(mang);
+  ov.onclick = function (e) {
+    if (e.target === ov || e.target.hasAttribute('data-n')) { ov.remove(); if (anhUrl) URL.revokeObjectURL(anhUrl); }
   };
 }

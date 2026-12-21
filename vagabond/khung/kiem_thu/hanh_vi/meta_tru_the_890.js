@@ -40,7 +40,7 @@ function appMoi(may) {
     setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {},
     requestAnimationFrame: f => f(), matchMedia: () => ({ matches: false, addEventListener() {}, addListener() {} }),
     addEventListener() {}, removeEventListener() {}, getComputedStyle: () => ({}),
-    URL, URLSearchParams, Blob, Intl, TextEncoder
+    URL, URLSearchParams, Blob, Intl, TextEncoder, TextDecoder, atob: x => Buffer.from(String(x), 'base64').toString('binary')
   };
   g.window = g; g.self = g;
   g.__bao = []; g.__dapChon = []; g.__dapChu = []; g.__dapCo = []; g.__hoi = [];
@@ -245,9 +245,28 @@ async function caDinhRoiMan() {
   const giu = a.chay('QMT_GC_GIU');
   return { giu: giu, man_b: a.tim('#qmtGc') ? a.tim('#qmtGc').value : null };
 }
+/* v925: Xem biên lai không còn là link thẳng /private/files (iPhone ra trang Forbidden):
+   bấm thì hỏi máy chủ tai_bien_lai đúng hồ sơ, thư HTML hiện trong khung sandbox. */
+async function caXemBl() {
+  const BL = '<p>Biên lai giả 16.500.000 ₫</p><script>window.__chay = 1</script>';
+  const s = mayChu(hs('Chưa lập', 1, 0, true)), g0 = s.goiHam;
+  s.goiHam = function (m, a) {
+    if (m === 'vagabond.meta_tru_the.tai_bien_lai') { s.goi.push({ m: m, a: a }); return Promise.resolve({ ok: 1, ten: 'bl.html', mime: 'text/html', b64: Buffer.from(BL, 'utf8').toString('base64') }); }
+    return g0(m, a);
+  };
+  const a = appMoi(s);
+  await a.mo('go(function () { return qmtHoSo("HS-META-GIA-1"); })');
+  const htmlMan = a.tim('#vgb') ? a.tim('#vgb').innerHTML : a.tl.body.innerHTML;
+  const conLinkTho = /href="\/private\/files/.test(a.tl.body.innerHTML);
+  await a.bam('#qmtXemBl');
+  const l = s.lan('vagabond.meta_tru_the.tai_bien_lai');
+  const kh = a.tl.body.querySelector('iframe');
+  return { co_nut: htmlMan.indexOf('qmtXemBl') >= 0, link_tho: conLinkTho, goi: l.map(x => x.a.ten),
+    co_khung: !!kh, sandbox: kh ? kh.getAttribute('sandbox') : null, srcdoc: kh ? String(kh.srcdoc || '') : '', script_chay: a.g.__chay || 0 };
+}
 (async () => {
   const kq = {};
-  for (const [ten, f] of [['ca_loat', caCaLoat], ['huy_ca_loat', caHuyCaLoat], ['gui', caGui], ['ke_toan', caKeToan], ['giu_ghi_chu', caGiuGhiChu], ['nhap', caNhap], ['doi_the', caDoiThe], ['roi_sau_bam', caRoiSauBam], ['dinh_roi_man', caDinhRoiMan]]) {
+  for (const [ten, f] of [['ca_loat', caCaLoat], ['huy_ca_loat', caHuyCaLoat], ['gui', caGui], ['ke_toan', caKeToan], ['giu_ghi_chu', caGiuGhiChu], ['nhap', caNhap], ['doi_the', caDoiThe], ['roi_sau_bam', caRoiSauBam], ['dinh_roi_man', caDinhRoiMan], ['xem_bl', caXemBl]]) {
     try { kq[ten] = await f(); } catch (e) { kq[ten] = { loi: String(e && e.stack || e) }; }
   }
   process.stdout.write(JSON.stringify(kq));

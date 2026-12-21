@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v925
+- Không đổi thao tác: nút Xem biên lai ở Hồ sơ trừ tiền Meta mở được biên lai (hết trang Forbidden), thư biên lai đọc đúng tổng đã trả gồm thuế.
+
 ## v922
 - Mời nhân viên và tài khoản Phòng Nhân sự
 - Mời người mới từ đề xuất onboard và chức vụ

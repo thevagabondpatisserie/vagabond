@@ -229,11 +229,9 @@ def doc_thu_bien_lai(tieu_de, chu):
 	m = MAU_THAM_CHIEU.search(s)
 	if m:
 		ra["tham_chieu"] = chuan_tham_chieu(m.group(1))
-	m = MAU_TIEN_NHAN.search(s)
-	if m:
-		so, tt = doc_so_chu(m.group(1))
-		if so is not None:
-			ra["so_tien"], ra["tien_te"] = so, tt
+	tien = chon_tong_tien(MAU_TIEN_NHAN.findall(s))
+	if tien:
+		ra["so_tien"], ra["tien_te"] = tien
 	m = MAU_THE.search(s)
 	if m:
 		ra["the"] = "...%s" % m.group(1)
@@ -241,6 +239,23 @@ def doc_thu_bien_lai(tieu_de, chu):
 	if m:
 		ra["tai_khoan_qc"] = "act_" + m.group(1)
 	return ra
+
+
+def chon_tong_tien(cac_chuoi):
+	"""Chọn số tiền đã trừ trong thư biên lai. THUẦN.
+
+	Biên lai Meta ghi nhiều dòng tiền (tiền quảng cáo trước thuế, thuế GTGT,
+	tổng đã trả). Lấy dòng đầu tiên là lấy nhầm số trước thuế (HS-META-10015
+	21/12/2026: thư 15.000.000, thẻ bị trừ 16.500.000). Tổng đã trả luôn là số
+	lớn nhất, nên chọn số lớn nhất trong cùng một tiền tệ (tiền tệ của dòng đầu).
+	Trả (số, tiền tệ) hoặc None."""
+	doc = [doc_so_chu(c) for c in cac_chuoi or []]
+	doc = [(so, tt) for so, tt in doc if so is not None]
+	if not doc:
+		return None
+	tt0 = doc[0][1]
+	cung = [x for x in doc if x[1] == tt0]
+	return max(cung, key=lambda x: x[0])
 
 
 def gop(cu, moi):
@@ -763,6 +778,36 @@ def gan_bien_lai(ten, tep):
 	frappe.db.set_value("File", f.name, {"attached_to_doctype": DT, "attached_to_name": ten, "attached_to_field": "bien_lai"})
 	frappe.db.set_value(DT, ten, "bien_lai", f.file_url)
 	return {"bien_lai": f.file_url}
+
+
+@frappe.whitelist()
+def tai_bien_lai(ten):
+	"""Ruột tệp biên lai của một hồ sơ, base64, cho nút Xem biên lai.
+
+	Vì sao không đưa thẳng đường /private/files (anh Việt 21/12/2026: bấm Xem
+	biên lai ra trang "Forbidden - Bạn không có quyền truy cập tệp này"):
+	Frappe chỉ cho tải tệp riêng khi trình duyệt mở link còn phiên đăng nhập VÀ
+	người đó có quyền đọc doctype của hồ sơ. App trên màn hình chính iPhone mở
+	link ở khung trình duyệt khác, không mang phiên đăng nhập; vai Giám đốc,
+	AP Giám đốc lập được hồ sơ nhưng không có quyền đọc doctype. Đường này kiểm
+	quyền theo đúng bộ vai của màn hồ sơ rồi máy đọc tệp hộ.
+
+	Chống đọc chùi: chỉ đọc tệp đang đính vào ĐÚNG hồ sơ này."""
+	from vagabond.hoan_tien import ruot_tep_b64
+
+	_kiem(VAI_LAP | VAI_DUYET | {"Accounts User"})
+	ten = (ten or "").strip()
+	url = frappe.db.get_value(DT, ten, "bien_lai") if ten else None
+	if not url:
+		frappe.throw("Hồ sơ %s chưa có biên lai. Tải lại màn rồi thử lại." % (ten or ""))
+	f = frappe.db.get_value("File", {"file_url": url, "attached_to_doctype": DT, "attached_to_name": ten},
+		["name", "file_name", "file_url"], as_dict=True)
+	if not f:
+		frappe.throw("Không thấy tệp biên lai đính vào hồ sơ %s. Bấm Đính biên lai để đính lại." % ten)
+	ra = ruot_tep_b64(f, co="lon", ten_lui="bien-lai-meta")
+	if str(f.file_name or f.file_url or "").lower().endswith((".html", ".htm")):
+		ra["mime"] = "text/html"
+	return ra
 
 
 @frappe.whitelist(methods=["POST"])

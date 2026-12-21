@@ -268,3 +268,29 @@ def _dinh_roi_man():
 	dung("không lỗi: %s" % k.get("loi"), "loi" not in k)
 	la("không giữ ghi chú nào cho A", k["giu"], None)
 	la("màn B giữ nguyên chữ đang gõ", k["man_b"], "Ghi chú của B")
+
+
+@ca("v925 thư biên lai có tiền trước thuế, thuế, tổng: lấy tổng đã trả, không lấy dòng đầu")
+def _thu_tong_gom_thue():
+	chu = ("Biên lai\nID giao dịch: " + MA + "\nSố tiền: 15.000.000 ₫\nThuế GTGT (10%): 1.500.000 ₫\n"
+		"Tổng số tiền đã thanh toán: 16.500.000 ₫\nPhương thức thanh toán: Visa ···· 1234")
+	x = M.doc_thu_bien_lai("Biên lai cho tài khoản quảng cáo", chu)
+	la("tổng gồm thuế", (x["so_tien"], x["tien_te"]), (16500000, "VND"))
+	en = M.doc_thu_bien_lai("Your Meta ads receipt", "Transaction ID: " + MA + "\nAmount: ₫15,000,000\nVAT: ₫1,500,000\nPaid: ₫16,500,000 VND")
+	la("tiếng Anh tổng gồm thuế", en["so_tien"], 16500000)
+	la("chỉ một dòng tiền", M.chon_tong_tien(["16.500.000 ₫"]), (16500000, "VND"))
+	la("không có dòng tiền", M.chon_tong_tien([]), None)
+	la("khác tiền tệ không so", M.chon_tong_tien(["$25.00", "16.500.000 ₫"]), (25.0, "USD"))
+
+
+@ca("v925 màn thật: Xem biên lai hỏi máy chủ đúng hồ sơ, không còn link thẳng /private/files, thư HTML hiện trong khung khoá script")
+def _man_xem_bl():
+	k = _kq()["xem_bl"]
+	dung("không lỗi: %s" % k.get("loi"), "loi" not in k)
+	dung("có nút Xem biên lai", k["co_nut"])
+	la("không còn link thẳng tệp riêng", k["link_tho"], False)
+	la("gọi đúng hồ sơ một lần", k["goi"], ["HS-META-GIA-1"])
+	dung("có khung xem", k["co_khung"])
+	la("khung khoá hết (sandbox rỗng)", k["sandbox"], "")
+	dung("ruột thư hiện trong khung", "Biên lai giả 16.500.000" in k["srcdoc"])
+	la("script trong thư không chạy ở app", k["script_chay"], 0)
