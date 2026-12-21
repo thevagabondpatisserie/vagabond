@@ -2764,7 +2764,7 @@ var IG_YC = [
   ['danh_sach', '📑', 'Danh sách bán thành phẩm cần', 'Cần bao nhiêu gram, một mẻ ra bao nhiêu, món chưa có công thức', null],
   ['chac', '⚖️', 'Phiếu cân mẻ chắc phải làm', 'Bán thành phẩm cần từ 30% một mẻ trở lên', 'chac'],
   ['nho', '🧂', 'Phiếu cân mẻ lượng nhỏ', 'Thường lấy đồ làm sẵn; món nào hết trong tủ thì lấy tờ của món đó', 'nho'],
-  ['trong', '📝', 'Phiếu cân mẻ trống', 'Cho món trên phiếu chưa có công thức trên hệ thống', 'khong']
+  ['trong', '📝', 'Phiếu cân mẻ trống', 'Cho món trên phiếu chưa có công thức trên hệ thống (mỗi món một tờ, tối đa 30)', 'trong']
 ];
 
 /* Chữ trên nút một tệp máy soạn. THUẦN. */

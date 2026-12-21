@@ -130,11 +130,11 @@ const DS = { ds: [{ ma: 'BTPB90001', ten: 'Cốt thử', nhom: 'C' }, { ma: 'BTP
   assert(a.cuaSo[a.cuaSo.length - 1].dong, 'lỗi thì đóng cửa sổ đang chờ');
   assert(a.g.__tin.indexOf(loi) >= 0, 'báo đúng câu lỗi');
   /* 7. Phiếu máy soạn từ Yêu cầu sản xuất. */
-  const YC = { '2026-12-22': { so_phieu: 7, so_mon: 42, chac: 40, nho: 32, khong: 10 }, '2026-12-25': { so_phieu: 1, so_mon: 2, chac: 3, nho: 0, khong: 0 } };
+  const YC = { '2026-12-22': { so_phieu: 7, so_mon: 42, chac: 40, nho: 32, khong: 35, trong: 30 }, '2026-12-25': { so_phieu: 1, so_mon: 2, chac: 3, nho: 0, khong: 0, trong: 0 } };
   let treo = null;
   may.tom_tat_ycsx = a2 => {
     if (a2.ngay === '2026-12-30') throw new Error('Máy chủ bận');
-    if (a2.ngay === '2026-12-21') return new Promise(r => { treo = () => r({ so_phieu: 1, so_mon: 1, chac: 9, nho: 9, khong: 9 }); });
+    if (a2.ngay === '2026-12-21') return new Promise(r => { treo = () => r({ so_phieu: 1, so_mon: 1, chac: 9, nho: 9, khong: 9, trong: 9 }); });
     return YC[a2.ngay];
   };
   may.tep_ycsx = a2 => ({ html: '<html>YC ' + a2.ngay + ' ' + a2.phan + '</html>' });
@@ -146,8 +146,9 @@ const DS = { ds: [{ ma: 'BTPB90001', ten: 'Cốt thử', nhom: 'C' }, { ma: 'BTP
   await a.bam('#igYcSoan');
   assert.deepEqual(a.goi.slice(truoc).map(x => [x.m, x.a]), [['vagabond.giay_bep.tom_tat_ycsx', { ngay: '2026-12-22' }]], 'máy soạn gửi đúng ngày');
   let ht = a.html();
-  ['42 món trên 7 phiếu', '40 tờ', '32 tờ', '10 tờ'].forEach(c => assert(ht.indexOf(c) >= 0, 'nút ghi ' + c));
+  ['42 món trên 7 phiếu', '40 tờ', '32 tờ', '30 tờ'].forEach(c => assert(ht.indexOf(c) >= 0, 'nút ghi ' + c));
   assert.equal(a.tl.querySelectorAll('[data-igyc]').length, 4, 'đủ bốn tệp');
+  assert(ht.indexOf('35 tờ') < 0, 'phiếu trống báo đúng số tờ sẽ in (trong), không phải số món (khong) (Codex #909)');
   chuanCham(a, ['[data-igyc]', '[data-igngay]', '[data-igngaykhac]', '#igYcSoan'], 'phần máy soạn');
   for (const phan of ['danh_sach', 'chac', 'nho', 'trong']) {
     truoc = a.goi.length;

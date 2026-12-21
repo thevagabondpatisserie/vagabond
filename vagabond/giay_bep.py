@@ -9,7 +9,8 @@ import frappe
 from vagabond.giay_bep_thuan import (
 	LOAI_MAU, MAU_CAN_ME, MAU_SO_KHO, MAU_SO_LENH, MAU_XUAT_EVENT, TOI_DA_MON, TOI_DA_TO,
 	PHAN_YCSX, bung_ycsx, chia_ycsx, doc_danh_sach_ma, html_can_me_in_san, html_can_me_trong, html_danh_muc,
-	html_danh_muc_nvl, html_tinh, html_ycsx_danh_sach, la_btp_can, nhom_cua, sap_ycsx, ten_gon,
+	html_danh_muc_nvl, html_tinh, html_ycsx_danh_sach, la_btp_can, nhom_cua, sap_ycsx, so_luong_kho, so_to_trong,
+	ten_gon,
 )
 
 
@@ -140,9 +141,11 @@ def _ycsx(ngay):
 		bom_cua[b.item] = {"me": b.quantity, "dong": [], "bom": b.name}
 		ten_bom[b.name] = b.item
 	if ten_bom:
-		for r in frappe.db.sql("""select parent, item_code, qty from `tabBOM Item`
+		for r in frappe.db.sql("""select parent, item_code, qty, stock_qty, conversion_factor from `tabBOM Item`
 			where parenttype = 'BOM' and parent in %s order by idx""", (tuple(ten_bom),), as_dict=True):
-			bom_cua[ten_bom[r.parent]]["dong"].append({"ma": r.item_code, "sl": r.qty})
+			# Một mẻ BOM tính theo đơn vị kho, dòng có thể ghi đơn vị khác (Kg, hộp): quy về đơn vị kho.
+			bom_cua[ten_bom[r.parent]]["dong"].append({"ma": r.item_code,
+				"sl": so_luong_kho(r.stock_qty, r.qty, r.conversion_factor)})
 	can, khong = bung_ycsx(mon, bom_cua)
 	ma_can = list(can)
 	items = {i.name: i for i in frappe.get_all("Item", filters={"name": ["in", ma_can + khong or [""]]},
@@ -168,7 +171,7 @@ def tom_tat_ycsx(ngay):
 	_kiem_quyen()
 	k = _ycsx(ngay)
 	return {"so_phieu": k["so_phieu"], "so_mon": k["so_mon"], "chac": len(k["chac"]), "nho": len(k["nho"]),
-		"khong": len(k["khong_ten"])}
+		"khong": len(k["khong_ten"]), "trong": so_to_trong(len(k["khong_ten"]))}
 
 
 @frappe.whitelist()
@@ -182,7 +185,10 @@ def tep_ycsx(ngay, phan):
 		return {"html": html_ycsx_danh_sach(frappe.utils.formatdate(k["ngay"], "dd/MM/yyyy"), k["so_phieu"],
 			k["so_mon"], k["chac"], k["nho"], k["khong_ten"])}
 	if phan == "trong":
-		return {"html": html_can_me_trong(len(k["khong_ten"]) or 1), "so_to": len(k["khong_ten"]) or 1}
+		so_to = so_to_trong(len(k["khong_ten"]))
+		if not so_to:
+			frappe.throw("Ngày này mọi món trên phiếu đều có công thức, không cần phiếu trống.")
+		return {"html": html_can_me_trong(so_to), "so_to": so_to}
 	cac = k["chac"] if phan == "chac" else k["nho"]
 	if not cac:
 		frappe.throw("Ngày này không có bán thành phẩm nào trong tệp này.")

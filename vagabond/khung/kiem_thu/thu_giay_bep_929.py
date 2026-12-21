@@ -233,6 +233,21 @@ def _ycsx_in():
 	la("bốn phần", g.PHAN_YCSX, ("danh_sach", "chac", "nho", "trong"))
 
 
+@ca("v929 máy soạn (Codex #909): dòng công thức ghi đơn vị khác đơn vị kho thì quy về đơn vị kho; số tờ phiếu trống màn báo bằng số tờ in")
+def _ycsx_codex():
+	la("có stock_qty thì dùng", g.so_luong_kho(150, 0.15, 1000), 150.0)
+	la("bản ghi cũ thiếu stock_qty: qty x hệ số", g.so_luong_kho(None, 0.15, 1000), 150.0)
+	la("stock_qty 0: qty x hệ số", g.so_luong_kho(0, 2, 500), 1000.0)
+	la("thiếu hệ số thì 1", g.so_luong_kho(None, 7, None), 7.0)
+	can, _ = g.bung_ycsx({"BAEN90001": 8}, {"BAEN90001": {"me": 1, "dong": [{"ma": "BTPB90022", "sl": g.so_luong_kho(None, 0.15, 1000)}]}})
+	la("8 món x 0,15 kg = 1.200 g", round(can["BTPB90022"]["can"], 6), 1200.0)
+	for n in (0, 1, 30, 35):
+		so = g.so_to_trong(n)
+		la("%d món chưa công thức: số tờ" % n, so, min(n, g.TOI_DA_MON))
+		if so:
+			la("%d món: bản in đúng số tờ báo" % n, g.html_can_me_trong(so).count("MỘT MẺ RA ĐƯỢC"), so * g.MAU_CAN_ME.count("MỘT MẺ RA ĐƯỢC"))
+
+
 @ca("v929 màn In giấy cho bếp chạy thật trong node: in ba giấy, chọn món, số tờ, cửa sổ bị chặn, lỗi máy chủ")
 def _man():
 	import os

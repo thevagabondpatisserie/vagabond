@@ -633,6 +633,21 @@ def html_ycsx_danh_sach(ngay, so_phieu, so_mon, chac, nho, khong_ten):
 		'<style>%s</style></head><body>%s%s</body></html>') % (e(ngay), _CSS_YCSX, "".join(phan), _GOI_IN)
 
 
+def so_luong_kho(stock_qty, qty, he_so):
+	"""Lượng dòng công thức theo đơn vị kho (một mẻ BOM tính theo đơn vị kho). THUẦN.
+
+	Ưu tiên stock_qty ERPNext đã quy; bản ghi cũ thiếu thì qty x hệ số quy đổi."""
+	if stock_qty is not None and float(stock_qty or 0) > 0:
+		return float(stock_qty)
+	return float(qty or 0) * (float(he_so or 0) or 1.0)
+
+
+def so_to_trong(so_mon):
+	"""Số tờ phiếu cân mẻ trống máy soạn: một tờ mỗi món chưa có công thức, kẹp TOI_DA_MON.
+	Màn báo và bản in cùng dùng số này. THUẦN."""
+	return max(0, min(TOI_DA_MON, int(so_mon or 0)))
+
+
 def html_can_me_trong(so_to):
 	"""Phiếu cân mẻ trống, so_to tờ (một tờ cho mỗi món chưa có công thức). THUẦN."""
 	so_to = max(1, min(TOI_DA_MON, int(so_to or 1)))

@@ -8,7 +8,7 @@ var DS = { message: { ds: [
   { ma: 'BTPB90003', ten: 'Mứt dứa Mẫu', nhom: 'M' },
   { ma: 'BTPB90004', ten: 'Dough croissant Mẫu', nhom: 'D' }] } };
 var DU = { 'vagabond.giay_bep.danh_sach_btp': DS,
-  'vagabond.giay_bep.tom_tat_ycsx': { message: { so_phieu: 7, so_mon: 42, chac: 40, nho: 32, khong: 0 } } };
+  'vagabond.giay_bep.tom_tat_ycsx': { message: { so_phieu: 7, so_mon: 42, chac: 40, nho: 32, khong: 0, trong: 0 } } };
 async function moMan(t) {
   await t.click('.gt[data-nhom="SX"]'); await t.waitForSelector('[data-go="INGIAY"]'); await t.click('[data-go="INGIAY"]');
   await t.waitForSelector('#igChon'); await t.waitForTimeout(300);

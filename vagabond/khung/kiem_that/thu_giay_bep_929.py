@@ -100,9 +100,14 @@ def _ycsx():
 	mon = _mon_thu("KT929Y-MON-" + tag)
 	mon_trong = _mon_thu("KT929Y-MOI-" + tag)
 	frappe.db.set_value("Item", mon_trong, "item_name", "Bánh thử chưa công thức " + tag, update_modified=False)
+	# Dòng công thức ghi theo Kg (0,15 kg) trong khi đơn vị kho của BTP là Gram: máy phải quy về 150 g (Codex #909).
+	it = frappe.get_doc("Item", btp)
+	it.append("uoms", {"uom": _uom("Kg"), "conversion_factor": 1000})
+	it.save(ignore_permissions=True)
 	bm = frappe.get_doc({"doctype": "BOM", "item": mon, "company": ct, "quantity": 1, "is_active": 1, "is_default": 1,
-		"rm_cost_as_per": "Valuation Rate", "items": [{"item_code": btp, "qty": 150, "uom": frappe.db.get_value("Item", btp, "stock_uom")}]})
+		"rm_cost_as_per": "Valuation Rate", "items": [{"item_code": btp, "qty": 0.15, "uom": _uom("Kg")}]})
 	bm.insert(); nen._DA_TAO.append(("BOM", bm.name)); bm.submit()
+	la("dòng Kg đã quy 150 g", float(bm.items[0].stock_qty), 150.0)
 	kho = _kho(ct, "YC")
 
 	def _mr(dong, gui=True):
@@ -118,11 +123,11 @@ def _ycsx():
 	_mr([(mon, 4)])
 	_mr([(mon, 100)], gui=False)
 	t = giay_bep.tom_tat_ycsx(ngay)
-	la("tóm tắt: 2 phiếu đã gửi, 2 món, 1 BTP chắc làm, 1 món chưa công thức",
-		(t["so_phieu"], t["so_mon"], t["chac"], t["nho"], t["khong"]), (2, 2, 1, 0, 1))
+	la("tóm tắt: 2 phiếu đã gửi, 2 món, 1 BTP chắc làm, 1 món chưa công thức, 1 tờ trống",
+		(t["so_phieu"], t["so_mon"], t["chac"], t["nho"], t["khong"], t["trong"]), (2, 2, 1, 0, 1, 1))
 	h = giay_bep.tep_ycsx(ngay, "danh_sach")["html"]
 	dung("danh sách có BTP thử", ">%s<" % btp in h)
-	dung("cần 8 x 150 = 1.200 g, không cộng phiếu nháp", '<td class="s">1.200</td>' in h)
+	dung("cần 8 x 0,15 kg = 1.200 g (quy về đơn vị kho), không cộng phiếu nháp", '<td class="s">1.200</td>' in h)
 	dung("món chưa công thức có tên", "Bánh thử chưa công thức " + tag in h)
 	r = giay_bep.tep_ycsx(ngay, "chac")
 	la("phiếu chắc làm 1 tờ", (r["so_to"], r["html"].count('<div class="trang">')), (1, 1))
