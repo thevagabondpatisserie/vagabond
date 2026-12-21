@@ -247,8 +247,11 @@ def doi_dong_y(cu, moi):
 	return ra
 
 
-def kenh_duoc_lien_he(ho_so, kenh_chon):
+def kenh_duoc_lien_he(ho_so, kenh_chon, goi_chua_hoi=0):
 	"""Những kênh trong kenh_chon mà khách đã đồng ý. THUẦN.
+
+	goi_chua_hoi (v929, anh Việt 21/12/2026): chiến dịch bật "Gọi cả khách chưa
+	được hỏi" thì kênh Gọi điện nhận cả khách Chưa hỏi; khách đã Từ chối vẫn loại.
 
 	kenh_chon: danh sách tên kênh ("Gọi điện", "Zalo", "Zalo OA"). Zalo OA cần
 	cả đồng ý Zalo lẫn đang quan tâm OA (ho_so["oa"] = 1, đọc từ bảng người
@@ -262,7 +265,8 @@ def kenh_duoc_lien_he(ho_so, kenh_chon):
 				ra.append(k)
 			continue
 		cot = COT_DONG_Y.get(k)
-		if cot and chuan_dong_y(ho_so.get(cot)) == "Đồng ý":
+		dy = chuan_dong_y(ho_so.get(cot)) if cot else ""
+		if dy == "Đồng ý" or (dy == "Chưa hỏi" and k == KENH_CHIEN_DICH["goi"] and int(goi_chua_hoi or 0)):
 			ra.append(k)
 	return ra
 
@@ -367,6 +371,8 @@ def loc_sach(loc):
 	  hang          danh sách hạng khách
 	  mon           mã món đã mua trên ERP (từ 08/2026)
 	  dong_y        danh sách kênh đã đồng ý (khớp MỘT kênh là đủ)
+	  sdt           danh sách số điện thoại dán vào (v929), ví dụ khách mua hộp Tết
+	                trên Fabi: Fabi không để lại món nên chỉ lọc được theo số
 	"""
 	if isinstance(loc, str):
 		try:
@@ -397,7 +403,44 @@ def loc_sach(loc):
 	dy = [k for k in (loc.get("dong_y") or []) if k in COT_DONG_Y]
 	if dy:
 		ra["dong_y"] = dy
+	sdt = ds_sdt(loc.get("sdt"))
+	if sdt:
+		ra["sdt"] = sdt
 	return ra
+
+
+# v929: trần số điện thoại trong một bộ lọc, đủ cho danh sách một mùa lễ mà câu
+# SQL vẫn gọn.
+SDT_TOI_DA = 5000
+
+
+def sdt_loc(v):
+	"""Một số điện thoại về dạng 0xxxxxxxxx, đọc không ra thì rỗng. THUẦN.
+
+	Cùng cách đọc với lib.sdt (nhận 84..., +84, dấu chấm, khoảng trắng) nhưng
+	không kéo frappe vào phần thuần.
+	"""
+	x = "".join(ch for ch in str(v or "") if ch.isdigit())
+	if x.startswith("0084"):
+		x = x[4:]
+	elif x.startswith("84") and len(x) > 10:
+		x = x[2:]
+	x = x.lstrip("0")
+	return "0" + x if len(x) == 9 else ""
+
+
+def ds_sdt(v):
+	"""Danh sách số dán vào (chuỗi nhiều dòng, dấu phẩy, hay list) thành danh
+	sách số chuẩn, bỏ trùng, giữ thứ tự, tối đa SDT_TOI_DA. THUẦN."""
+	if isinstance(v, str):
+		v = [x for x in v.replace(",", "\n").replace(";", "\n").splitlines()]
+	ra, da = [], set()
+	for x in v or []:
+		s = sdt_loc(x)
+		if s and s not in da:
+			da.add(s)
+			ra.append(s)
+	return ra[:SDT_TOI_DA]
 
 
 def mo_ta_loc(loc):
@@ -426,6 +469,8 @@ def mo_ta_loc(loc):
 		ph.append("đã mua " + loc["mon"] + " (từ 08/2026)")
 	if loc.get("dong_y"):
 		ph.append("đã đồng ý " + " hoặc ".join(loc["dong_y"]))
+	if loc.get("sdt"):
+		ph.append("trong danh sách %d số điện thoại" % len(loc["sdt"]))
 	return "; ".join(ph) if ph else "Tất cả khách"
 
 
@@ -465,18 +510,30 @@ def dieu_kien_loc(loc, hom_nay):
 		ts.append(loc["mon"])
 	if loc.get("dong_y"):
 		dk.append("(" + " or ".join("ifnull(h.%s, '') = 'Đồng ý'" % COT_DONG_Y[k] for k in loc["dong_y"]) + ")")
+	if loc.get("sdt"):
+		# Hồ sơ lưu số dạng 0xxxxxxxxx; số trên Customer có thể còn 84 hay dấu
+		# chấm nên chỉ so khi hồ sơ trống số.
+		vt = ", ".join(["%s"] * len(loc["sdt"]))
+		dk.append("(ifnull(h.sdt, '') in (%s) or (ifnull(h.sdt, '') = '' and"
+			" replace(replace(ifnull(c.mobile_no, ''), ' ', ''), '.', '') in (%s)))" % (vt, vt))
+		ts.extend(loc["sdt"])
+		ts.extend(loc["sdt"])
 	return " and ".join(dk), ts
 
 
-def menh_de_dong_y(kenh_chon):
+def menh_de_dong_y(kenh_chon, goi_chua_hoi=0):
 	"""Mệnh đề 'đã đồng ý ít nhất một kênh đã chọn'. THUẦN. Rỗng thì sai.
 
 	Zalo OA: đồng ý Zalo VÀ đang quan tâm OA (cùng luật kenh_duoc_lien_he).
+	goi_chua_hoi: kênh Gọi điện nhận cả khách chưa được hỏi (ô trống hay
+	Chưa hỏi), khách Từ chối vẫn loại (cùng luật kenh_duoc_lien_he).
 	"""
 	ph = []
 	for k in kenh_chon or []:
 		if k == KENH_OA:
 			ph.append("(ifnull(h.dy_zalo, '') = 'Đồng ý' and %s)" % DK_DANG_QUAN_TAM)
+		elif k == KENH_CHIEN_DICH["goi"] and int(goi_chua_hoi or 0):
+			ph.append("ifnull(h.%s, '') != 'Từ chối'" % COT_DONG_Y[k])
 		elif k in COT_DONG_Y:
 			ph.append("ifnull(h.%s, '') = 'Đồng ý'" % COT_DONG_Y[k])
 	if not ph:
@@ -505,7 +562,12 @@ def noi_dung_duyet(cd):
 	Zalo cũng phải nằm trong phần đã duyệt: sửa một chữ của tin là mất duyệt.
 	"""
 	cd = cd or {}
-	return ((cd.get("kich_ban") or "").strip() + "\n\n" + (cd.get("noi_dung_zalo") or "").strip()).strip()
+	ra = ((cd.get("kich_ban") or "").strip() + "\n\n" + (cd.get("noi_dung_zalo") or "").strip()).strip()
+	# v929: gọi cả khách chưa được hỏi là quyết định của giám đốc, bật hay tắt
+	# đều phải duyệt lại.
+	if ra and int(cd.get("goi_chua_hoi") or 0):
+		ra += "\n\n[Gọi cả khách chưa được hỏi đồng ý]"
+	return ra
 
 
 def ly_do_chua_chot(cd, so_sales):
@@ -587,7 +649,7 @@ def kenh_lien_he_luc_nay(ho_so, cd):
 	ho_so = ho_so or {}
 	if int(ho_so.get("khong_quang_cao") or ho_so.get("kqc") or 0):
 		return []
-	return kenh_duoc_lien_he(ho_so, kenh_cua_chien_dich(cd))
+	return kenh_duoc_lien_he(ho_so, kenh_cua_chien_dich(cd), (cd or {}).get("goi_chua_hoi"))
 
 
 def duyet_sau_sua(kb_cu, duyet_cu, kb_moi, duyet_moi, duoc_duyet):
@@ -1262,7 +1324,7 @@ def xem_truoc_dict(d):
 	if not loc:
 		return dong_chay(0, 0, 0, d.get("ty_le_doi_chung"), len(d.get("sales") or []))
 	where, ts = dieu_kien_loc(loc, nowdate())
-	dy = menh_de_dong_y(kenh)
+	dy = menh_de_dong_y(kenh, d.get("goi_chua_hoi"))
 	r = frappe.db.sql(
 		"""
 		select count(*) tong, sum(not %s) chua, sum(%s and ifnull(h.khong_quang_cao, 0) = 1) kqc
@@ -1301,6 +1363,9 @@ def luu_chien_dich(dat=None):
 	doc.kenh_goi = 1 if cint(dat.get("kenh_goi")) else 0
 	doc.kenh_zalo = 1 if cint(dat.get("kenh_zalo")) else 0
 	doc.kenh_oa = 1 if cint(dat.get("kenh_oa")) else 0
+	# v929: chỉ có nghĩa khi có kênh Gọi điện; đổi cờ là đổi ai được gọi nên
+	# phải duyệt lại (noi_dung_duyet tính cả cờ này).
+	doc.goi_chua_hoi = 1 if doc.kenh_goi and cint(dat.get("goi_chua_hoi")) else 0
 	doc.tieu_de_oa = (dat.get("tieu_de_oa") or "").strip()[:100]
 	doc.ctkm = dat.get("ctkm") or None
 	doc.han = dat.get("han") or None
@@ -1364,7 +1429,7 @@ def chot_chien_dich(name=None):
 		frappe.throw(ly_do)
 	loc, kenh = d["loc"], d["kenh"]
 	where, ts = dieu_kien_loc(loc, nowdate())
-	dy = menh_de_dong_y(kenh)
+	dy = menh_de_dong_y(kenh, doc.get("goi_chua_hoi"))
 	tat_ca = frappe.db.sql(
 		"""
 		select h.name khach, c.customer_name ten, ifnull(h.sdt, c.mobile_no) sdt,
@@ -1392,7 +1457,7 @@ def chot_chien_dich(name=None):
 			frappe.generate_hash(length=12), luc, luc, nguoi, nguoi, 0, 0,
 			doc.name, k, (r.ten or "")[:140], (r.sdt or "")[:40],
 			"Nhận" if k in tap_nhan else "Đối chứng", giao.get(k), "Chưa gọi",
-			", ".join(kenh_duoc_lien_he(r, kenh)), 0, ma.get(k) or "",
+			", ".join(kenh_duoc_lien_he(r, kenh, doc.get("goi_chua_hoi"))), 0, ma.get(k) or "",
 		))
 	for i in range(0, len(dong), 500):
 		frappe.db.bulk_insert(DT_CD_KHACH, cot, dong[i:i + 500])
