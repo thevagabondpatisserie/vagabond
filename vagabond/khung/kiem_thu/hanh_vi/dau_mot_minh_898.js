@@ -107,6 +107,19 @@ ca('dấu nhân × một mình (nút đóng, nút bỏ) thành biểu tượng x
   var y = o('SPAN', 'block', '3 × 200.000đ'); g.uiBThayChu(y.t); g.uiBCanhGiuaXong();
   dung('phép tính không đổi', y.e.childNodes.length === 1 && y.e.childNodes[0].nodeType === 3);
 });
+ca('v930 nút tăng giảm chỉ có + hay − thành biểu tượng plus, minus giữa nút; "-" ngoài nút và + giữa chữ giữ nguyên', function () {
+  var c = o('BUTTON', 'inline-block', '+'); g.uiBThayChu(c.t); g.uiBCanhGiuaXong();
+  dung('+ thành plus một mình', c.e.childNodes.length === 1 && /uichu-mot/.test(c.e.childNodes[0].className) && /M12 5v14/.test(c.e.childNodes[0].innerHTML));
+  dung('nút + canh giữa', c.e.style.display === 'inline-flex' && c.e.style.justifyContent === 'center' && c.e.style.alignItems === 'center');
+  var t = o('BUTTON', 'inline-block', '\u2212'); g.uiBThayChu(t.t); g.uiBCanhGiuaXong();
+  dung('− thành minus', t.e.childNodes.length === 1 && /M5 12h14/.test(t.e.childNodes[0].innerHTML) && !/M12 5v14/.test(t.e.childNodes[0].innerHTML));
+  var g2 = o('BUTTON', 'inline-block', '-'); g.uiBThayChu(g2.t);
+  dung('- trong nút cũng thành minus', /M5 12h14/.test((g2.e.childNodes[0] || {}).innerHTML || ''));
+  var s1 = o('SPAN', 'block', '-'); g.uiBThayChu(s1.t);
+  dung('- trong ô số liệu (chưa chọn) giữ nguyên chữ', s1.e.childNodes.length === 1 && s1.e.childNodes[0].nodeType === 3);
+  var s2 = o('BUTTON', 'inline-block', '+ Thêm món'); g.uiBThayChu(s2.t);
+  dung('nút có chữ giữ nguyên', s2.e.childNodes.length === 1 && s2.e.childNodes[0].nodeType === 3);
+});
 ca('nút chỉ có 🗑 (máy đổi đầu nhãn .btn): không lề đầu nhãn, nút canh giữa; nút có chữ giữ lề', function () {
   var b = new El('BUTTON', 'inline-flex'), t = new Text('🗑'); t.nextSibling = null; b.childNodes = [t];
   g.uiBDauNut(b); g.uiBCanhGiuaXong();

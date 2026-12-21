@@ -725,3 +725,5 @@ vagabond.patches.dong_bo_cau_truc #v935
 vagabond.patches.dong_bo_cau_truc #v936
 vagabond.patches.dong_bo_cau_truc #v937
 vagabond.patches.v923_bat_tran_ai
+vagabond.patches.v930_tin_don_event
+vagabond.patches.dong_bo_cau_truc #v938

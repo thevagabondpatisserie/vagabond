@@ -378,6 +378,11 @@ def chi_tiet_tiec(hop_dong=None):
 		"du_an": hd.get("vgb_du_an") or "",
 		"phieu": phieu, "tong_da_xuat": tong,
 		"duoc_xuat": bool(_co_vai_xuat()),
+		# v930: đơn event có chi tiết gói (don_event.py): bếp đọc món từ bảng, không từ ô Mô tả.
+		"ma_event": hd.get("ma_event") or "", "so_khach": int(hd.get("so_khach") or 0),
+		"ghi_chu_bep": hd.get("ghi_chu_bep") or "",
+		"mon": [{"ma": r.item_code or "", "ten": r.ten or r.item_code or "", "sl": flt(r.sl),
+			"dvt": r.dvt or "", "ghi_chu": r.ghi_chu or ""} for r in (hd.get("mon_event") or [])],
 	}
 
 

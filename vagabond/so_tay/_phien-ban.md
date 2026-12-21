@@ -12,6 +12,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v938
+- Lên đơn event, tea break có chi tiết gói
+- Xem event sắp tới và khách đổi gì
+Mới: Ô Đơn event ở Bán hàng: lên event, tea break, bánh thiết kế riêng kèm từng món trong gói, món làm riêng không cần mã; mỗi lần khách sửa là Lưu bản mới, có lịch sử đổi. | Lên đơn event, tea break có chi tiết gói
+Mới: Ô Event sắp tới ở Sản xuất: bếp thấy event 7 ngày tới, bản khách vừa đổi tô vàng, bấm Bếp đã xem bản N. | Xem event sắp tới và khách đổi gì
+Việc Sales / Quầy: Đơn event mới lên ở ô Đơn event trên app, không lên mã gói trên Pancake nữa. Sửa sát giờ giao dưới 24 giờ cần bếp trưởng đồng ý. | Lên đơn event, tea break có chi tiết gói
+Việc Bếp / Kho: Mở Event sắp tới mỗi ngày, bấm Bếp đã xem bản N sau khi đọc phần khách đổi; xuất nguyên liệu bằng nút Xuất cho event. | Xem event sắp tới và khách đổi gì
+
 ## v937
 - Trần chi AI mỗi ngày
 

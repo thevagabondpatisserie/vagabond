@@ -24,6 +24,14 @@ QUYEN = {
 }
 
 
+def chan_don_event(name):
+	"""Don event (v930) nam chung bang Hop Dong Ban Hang nhung chi sua qua vagabond.don_event:
+	o do moi kiem quyen Sales, khoa 24 gio, phieu xuat kho, ly do huy va bao bep.
+	Moi duong ghi cua man Hop dong goi ham nay truoc (Codex #913)."""
+	if name and frappe.db.get_value("Hop Dong Ban Hang", name, "ma_event"):
+		frappe.throw("Đây là đơn event. Sửa, huỷ ở ô Đơn event trong Bán hàng.")
+
+
 def _quyen():
 	if not QUYEN & set(frappe.get_roles()):
 		frappe.throw("Không có quyền xem hợp đồng")
@@ -53,7 +61,8 @@ def _tong(name):
 @frappe.whitelist()
 def danh_sach(trang_thai=None):
 	_quyen()
-	loc = {}
+	# Don event co man rieng (o Don event), khong hien o danh sach Hop dong.
+	loc = {"ma_event": ["is", "not set"]}
 	if trang_thai:
 		loc["trang_thai"] = trang_thai
 	ds = frappe.get_all(
@@ -251,6 +260,7 @@ def doi_trang_thai(name, trang_thai):
 	Viet dat ra luong nay de chan.
 	"""
 	_quyen()
+	chan_don_event(name)
 	from vagabond.hop_dong_dieu_chinh import TT_THUONG_THAO
 
 	hop_le = {"Nháp", "Đang thực hiện", "Hoàn tất", "Đã thanh lý", "Huỷ"}
@@ -281,6 +291,7 @@ def sua_nguoi_ky(name, nguoi_ky_a=None, chuc_vu_ky_a=None, dt_ky_a=None, email_k
 	luc tao thi go kieu gi cung ra mot ket qua.
 	"""
 	_quyen()
+	chan_don_event(name)
 	from vagabond.hop_dong_pdf import _bo_xung_ho
 
 	frappe.db.set_value("Hop Dong Ban Hang", name, {
@@ -304,6 +315,7 @@ def go_phu_luc_scan(name):
 	kho tep cua he thong, can thi tim lai duoc.
 	"""
 	_quyen()
+	chan_don_event(name)
 	frappe.db.set_value("Hop Dong Ban Hang", name, "phu_luc_scan", "")
 	return True
 
