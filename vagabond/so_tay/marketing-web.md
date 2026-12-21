@@ -330,6 +330,23 @@ Trước đây mọi kênh đăng tay. Từ nay kênh đã nối thì hệ thố
 - Nối kênh do quản trị hệ thống làm: dán token ở Cài đặt lõi và API, mục Đăng bài mạng xã hội (Meta). Token Threads hệ thống tự gia hạn.
 - Zalo OA dùng chung kết nối Zalo OA sẵn có. Kết nối kênh báo "Zalo chưa duyệt quyền đăng bài viết" thì quản trị hệ thống vào Zalo for Developers, mục Article API, bấm Nộp xét duyệt; chờ Zalo duyệt thì đăng tay.
 
+## Zalo OA báo đang xử lý ảnh: bài vẫn lên
+Từ khoá: Zalo OA, Media is being processed, mã -214, bài chưa tự lên, đã đăng, bài viết OA
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Bài đăng mạng xã hội | [[Đã đăng]] |
+
+Zalo cần thời gian xử lý ảnh của Bài viết OA (Zalo trả câu "Media is being processed"). Đây không phải Zalo từ chối bài.
+
+**Các bước**
+1. Hệ thống chờ Zalo xử lý ảnh tới 5 phút, xong thì kênh Zalo OA ghi Đã đăng, không nhắn nhóm Marketing.
+2. Hết 5 phút mà Zalo vẫn đang xử lý: hệ thống đọc danh sách bài trên trang OA, thấy bài vừa lên thì vẫn ghi Đã đăng.
+3. Không thấy bài: chữ đỏ ghi "Zalo OA vẫn đang xử lý ảnh". Mở trang Zalo OA kiểm, đã có bài thì bấm [[Đã đăng]], chưa có thì bấm Thử lại.
+
+**Lưu ý**
+- Đừng bấm Thử lại khi trang OA đã có bài, sẽ lên hai bài.
+
 ## Đăng ngay bài đã hẹn giờ
 Từ khoá: đăng ngay, bỏ giờ hẹn, giờ hẹn đã qua, duyệt và đăng
 

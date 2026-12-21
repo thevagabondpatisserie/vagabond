@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v925
+- Zalo OA báo đang xử lý ảnh: bài vẫn lên
+- Đọc dòng Mua trong 7 ngày sau tin của báo cáo ưu đãi
+
 ## v924
 - Duyệt hồ sơ trừ tiền Meta
 - Hồ sơ từng lần Meta trừ tiền thẻ (thẻ Trừ thẻ)
