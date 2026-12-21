@@ -8540,11 +8540,13 @@ async function scrMRList(T) {
 async function mrEvent() {
   var kq;
   try { kq = await api('vagabond.don_event.danh_sach', {}); } catch (e) { return []; }
-  return mrEventCon(kq && kq.rows);
+  return mrEventCon(kq && kq.rows, kq && kq.hom_nay);
 }
 /* THUẦN. */
-function mrEventCon(rows) {
-  return (rows || []).filter(function (r) { return r.tt !== 'da_qua' && r.tt !== 'huy'; })
+function mrEventCon(rows, homNay) {
+  /* Lọc ngày riêng với trạng thái: đơn đã qua ngày mà còn xin đổi vẫn không phải việc phải làm (Codex #918). */
+  var hn = homNay || today();
+  return (rows || []).filter(function (r) { return r.tt !== 'da_qua' && r.tt !== 'huy' && String(r.ngay || '').slice(0, 10) >= hn; })
     .sort(function (a, b) { return String(a.ngay || '').localeCompare(String(b.ngay || '')) || String(a.gio || '').localeCompare(String(b.gio || '')); });
 }
 function mrDongEvent(r) {
@@ -56612,10 +56614,16 @@ async function evTraMst(f) {
   try { kq = await api('vagabond.api.tra_mst', { mst: so }); } catch (e) { kq = null; }
   if (String(f.mst || '').replace(/[^0-9]/g, '') !== so) return;
   var o = document.getElementById('evTenCty');
+  /* Tên máy điền theo mã cũ (Sales chưa sửa tay) thì thay theo mã mới; tên Sales tự gõ thì giữ (Codex #918). */
+  var tenCu = String(f.ten_cty || '').trim();
+  var tenMay = !tenCu || (f.ten_tu_tra && tenCu === f.ten_tu_tra);
   if (kq && kq.ok) {
-    if (!String(f.ten_cty || '').trim()) { f.ten_cty = kq.ten || ''; if (o) o.value = f.ten_cty; }
+    if (tenMay) { f.ten_cty = kq.ten || ''; f.ten_tu_tra = f.ten_cty; if (o) o.value = f.ten_cty; }
     if (bao) bao.textContent = kq.nghi_thieu ? 'Tên tra về có thể thiếu, kiểm tra lại ô Tên công ty.' : 'Tra được: ' + (kq.ten || '');
-  } else if (bao) bao.textContent = 'Không tra được mã này, ghi tay tên công ty.';
+  } else {
+    if (tenMay && tenCu) { f.ten_cty = ''; f.ten_tu_tra = ''; if (o) o.value = ''; }
+    if (bao) bao.textContent = 'Không tra được mã này, ghi tay tên công ty.';
+  }
 }
 
 /* Bản gửi máy chủ, cùng dạng don_event._chuan đọc. THUẦN. */

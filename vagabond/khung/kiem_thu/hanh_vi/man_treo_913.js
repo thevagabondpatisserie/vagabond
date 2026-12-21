@@ -46,6 +46,7 @@ ctx.getList = function () {
 ['startDraft', 'vnSt', 'dmy', 'shortWh', 'bepBadge', 'vgbKhop', 'scanBarcode'].forEach(function (k) { ctx[k] = function (x) { return String(x || ''); }; });
 // v931: danh sách Phiếu yêu cầu sản xuất đọc thêm đơn event; máy chủ giả trả rỗng.
 ctx.api = function () { return Promise.resolve({ rows: [] }); };
+ctx.today = function () { return '2026-12-21'; };
 ctx.srchBox = function (id) { return '<input id="' + id + '"><button id="' + id + 'scan"></button>'; };
 vm.createContext(ctx);
 vm.runInContext(catMotDong(nen, 'h') + cat(kho, 'errMsg') + cat(kho, 'bepMau') + kho.match(/\nvar BEPS = [^\n]*\n/)[0] + cat(kho, 'scrMRList') + cat(kho, 'mrEvent') + cat(kho, 'mrEventCon') + cat(kho, 'mrDongEvent') +

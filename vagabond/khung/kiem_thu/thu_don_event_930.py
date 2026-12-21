@@ -188,6 +188,8 @@ def _hanh_vi():
 		{"thieu": [], "gui": '[["0100000930","Công ty giả"],["",""]]', "o": True})
 	la("Phiếu yêu cầu sản xuất: đơn event chưa qua, chưa huỷ, gần nhất trước; dòng chip Event mở đúng đơn", k.get("ycsx"),
 		{"con": ["HDBH-2026-0003", "HDBH-2026-0001", "HDBH-2026-0005"], "dong": [True, True, True]})
+	la("đổi mã số thuế: tên máy điền đổi theo mã mới, tra không được thì xoá tên cũ, tên Sales gõ thì giữ (Codex #918)",
+		k.get("doi_mst"), ["Công ty giả A", "Công ty giả B", "", "Tên Sales tự gõ"])
 	la("đơn mới: món làm riêng gửi không mã, mở chi tiết đơn vừa lên", k.get("luu"),
 		{"ten": None, "mon": [["BANH-GIA-1", 0], ["", 1]], "dinh_xem": "EV2612-001"})
 	la("bếp: chip Đổi bản 3, tô vàng đúng món, nút Xuất cho event trừ đơn huỷ, không nút +", k.get("bep"),

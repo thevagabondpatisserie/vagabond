@@ -1077,11 +1077,13 @@ async function scrMRList(T) {
 async function mrEvent() {
   var kq;
   try { kq = await api('vagabond.don_event.danh_sach', {}); } catch (e) { return []; }
-  return mrEventCon(kq && kq.rows);
+  return mrEventCon(kq && kq.rows, kq && kq.hom_nay);
 }
 /* THUẦN. */
-function mrEventCon(rows) {
-  return (rows || []).filter(function (r) { return r.tt !== 'da_qua' && r.tt !== 'huy'; })
+function mrEventCon(rows, homNay) {
+  /* Lọc ngày riêng với trạng thái: đơn đã qua ngày mà còn xin đổi vẫn không phải việc phải làm (Codex #918). */
+  var hn = homNay || today();
+  return (rows || []).filter(function (r) { return r.tt !== 'da_qua' && r.tt !== 'huy' && String(r.ngay || '').slice(0, 10) >= hn; })
     .sort(function (a, b) { return String(a.ngay || '').localeCompare(String(b.ngay || '')) || String(a.gio || '').localeCompare(String(b.gio || '')); });
 }
 function mrDongEvent(r) {
