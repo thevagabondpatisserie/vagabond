@@ -1078,3 +1078,28 @@ Từ khoá: tem QR, in tem, máy in tem, tem nhỏ, tem lớn, 62mm, dán tem m�
 
 Bấm [[In tem QR]] ở chi tiết máy, chọn cỡ (app chọn sẵn theo nhóm máy). Tem in bằng máy in tem nhiệt của bếp, cùng cuộn 62mm như tem HACCP, không phải cài lại máy in.
 
+
+## Trái cây tươi đặt, nhận và nhận hoá đơn theo kí (Hàng cân)
+Từ khoá: hàng cân, trái cây, cam, táo, thùng, kí, kg, cân hàng, hoá đơn theo kí
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp | Tạo phiếu yêu cầu mua hàng | ô đơn vị chỉ có Kg, Gram |
+| Thu mua | Desk danh mục Món | ô Hàng cân (mua theo kí) |
+| Kho | Nhập kho > Còn phải nhận | ô Số kí cân thực nhận |
+
+Một thùng trái cây không có số kí cố định, nên món tích Hàng cân chỉ ghi theo Kg (hoặc Gram) ở phiếu xin, đơn mua, phiếu nhập và hoá đơn. Hàng hộp cân sẵn (hộp 500 g) không tích.
+
+**Các bước**
+1. Thu mua tích ô Hàng cân trên danh mục Món; đơn vị mua tự về Kg.
+2. Bếp xin theo kí, ví dụ cam 18 Kg, không ghi 1 thùng.
+3. Kho cân hàng, gõ số kí vào ô Số kí cân thực nhận (ô để 0, không điền sẵn).
+4. Thu mua dặn nhà cung cấp xuất hoá đơn theo kí.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Hàng cân phải ghi theo kí (phiếu xin, đơn mua) | Đổi dòng sang Kg; phiếu xin cũ ghi Thùng thì từ chối, xin lại |
+| Hàng cân phải ghi theo kí (phiếu nhập) | Thu mua đóng đơn cũ ghi Thùng, lên đơn mới theo Kg |
+| Hàng cân phải ghi theo kí (hoá đơn) | Nhà cung cấp xuất lại hoá đơn theo kí |
+| Hàng cân chưa khai Kg | Thêm dòng Kg vào bảng quy đổi của món |

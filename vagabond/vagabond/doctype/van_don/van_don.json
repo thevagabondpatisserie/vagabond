@@ -24,6 +24,8 @@
   "cb2",
   "booking_id",
   "tracking_url",
+  "ma_theo_doi",
+  "roi_bep_luc",
   "sec_giao",
   "anh_giao",
   "giao_luc",
@@ -184,6 +186,23 @@
    "fieldname": "tracking_url",
    "fieldtype": "Data",
    "label": "Link theo doi",
+   "read_only": 1
+  },
+  {
+   "description": "Mã trong link delivery.thevagabondpatisserie.com/<mã> gửi khách theo dõi đơn (v930).",
+   "fieldname": "ma_theo_doi",
+   "fieldtype": "Data",
+   "label": "Mã link theo dõi",
+   "no_copy": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "description": "Lúc nhân viên giao hàng bấm Bắt đầu giao (đã lấy bánh rời tiệm).",
+   "fieldname": "roi_bep_luc",
+   "fieldtype": "Datetime",
+   "label": "Rời tiệm lúc",
+   "no_copy": 1,
    "read_only": 1
   },
   {
@@ -456,7 +475,7 @@
   }
  ],
  "links": [],
- "modified": "2026-08-02 22:30:00.000000",
+ "modified": "2026-12-21 22:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Van Don",

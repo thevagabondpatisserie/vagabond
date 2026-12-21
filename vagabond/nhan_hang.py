@@ -310,6 +310,11 @@ def chi_tiet(don):
 			rieng = cint(it.get("vgb_hsd_toi_thieu"))
 			han_min[it["name"]] = rieng if rieng > 0 else nguong["hsd_toi_thieu_chung"]
 
+	from vagabond import hang_can
+
+	# v930: món hàng cân (trái cây theo thùng nặng khác nhau): màn không điền
+	# sẵn số đặt, kho cân rồi gõ số kí thực nhận.
+	hc = hang_can.tap_hang_can(ma_hang)
 	mon = []
 	for r in d.items:
 		dat = flt(r.qty)
@@ -328,6 +333,7 @@ def chi_tiet(don):
 				"sl_da_nhan": nhan,
 				"sl_con": con,
 				"gia": flt(r.rate),
+				"hang_can": 1 if r.item_code in hc else 0,
 				"co_lo": lo.get(r.item_code, 0),
 				"han_chuan": han.get(r.item_code, 0),
 				# Muc han dung toi thieu khi nhan, va so duoc phep nhan du.
@@ -822,6 +828,12 @@ def dong_con_lai(don, ly_do=None):
 	nao, va so lieu cu van nguyen ven de doi chieu voi nha cung cap.
 	"""
 	_kiem_quyen()
+	return dong_phan_con_lai(don, ly_do)
+
+
+def dong_phan_con_lai(don, ly_do=None):
+	"""Thân của dong_con_lai, KHÔNG kiểm quyền: nơi gọi tự kiểm (màn nhận hàng
+	theo QUYEN_NHAN, Thu mua theo quyen_phan_he, don_mua_cho.huy_phan_chua_giao v930)."""
 	if not (ly_do or "").strip():
 		frappe.throw(
 			"Phải ghi lý do đóng thì sau này còn biết vì sao đơn này không nhận "

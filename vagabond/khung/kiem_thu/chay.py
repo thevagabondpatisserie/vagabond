@@ -38,6 +38,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bo_dem_giu_913,
 	thu_man_treo_913,
 	thu_goi_gdvh_914,
+	thu_giay_bep_929,
 	thu_cham_vip_zalo_914,
 	thu_ca_moi_diem, thu_cai_dat_web_va_in_store, thu_card_khong_la_flex, thu_chan_man, thu_chi_loi_qz, thu_chot_ca_tien_mat_296,
 	thu_chon_pt_moi_man,
@@ -131,6 +132,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_so_tay_554,
 	thu_tro_ly_cho_556,
 	thu_tem_lenh_560,
+	thu_an_toan_mon_928,
+	thu_chep_huong_dan_931,
 	thu_goi_y_tk_561,
 	thu_gom_nhom_565,
 	thu_gop_o_ban_hang_914,
@@ -199,7 +202,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_len_web_606,
 	thu_bao_cao_chu_606,
 	thu_dat_ban_zalo_611, thu_tin_zalo_613,
-	thu_crm_614, thu_crm_dot2_617,
+	thu_crm_614, thu_crm_dot2_617, thu_crm_danh_sach_sdt_931,
 	thu_greensm_612,
 	thu_gon_version_619,
 	thu_dong_mon_giu_ten_619,
@@ -267,6 +270,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v904 lỗi lặp giãn theo bảng Error Log, kéo XML M-Invoice dừng sớm, sao lưu kho ngoài (anh Việt hỏi 18/12/2026).
 	thu_loi_gian_904,
 	thu_cache_ai_874,
+	# v923 (#885) rà một lần mọi chỗ gọi AI: trần không miễn việc nào, bảng món vào cache, soạn theo nhịp hẹn.
+	thu_chan_chi_ai_923,
 	# v771 Hoá đơn chưa trừ kho đếm chip và Xuất Excel trên tập đủ (Khải 10/12/2026).
 	thu_tru_kho_xuat_du_771,
 	# v772 WhatsApp dự phòng cho tin xác nhận đơn web và tin chăm sóc (anh Việt chọn 10/12/2026).
@@ -607,7 +612,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v868 hoàn cọc khách vào TK cá nhân Giám đốc (anh Việt duyệt ảnh 16/12/2026).
 	thu_hoan_coc_851,
 	# v870 tin việc qua Zalo riêng từng người, chuông app dự phòng (anh Việt chọn A+B 16/12/2026).
-	thu_zalo_rieng_870,
+	thu_zalo_rieng_870, thu_nguoi_giu_930,
 	# v903 nối Zalo riêng bằng link bot gửi, không chép mã (anh Việt chọn 17/12/2026).
 	thu_zalo_noi_link_903,
 	# v858 hồ sơ APP trả trước NCC: gắn hoá đơn đến sau, ngày chi theo sao kê (chị Dung 16/12/2026).
@@ -618,15 +623,21 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_doc_so_cong_thuc_880,
 	# v927 Một mẻ ra được bắt buộc, không tự cộng tổng gram (anh Việt 21/12/2026).
 	thu_me_ra_927,
+	# v930 Chặn đặt trùng khi nhà cung cấp chưa giao, bộ phận thấy món đã đặt chưa về (anh Việt họp Kho 21/12/2026).
+	thu_dat_trung_ncc_930,
 	# v916 Luật lõi: gợi ý công thức chỉ nguyên liệu, bán thành phẩm; chữ tắt Bếp; máy nhớ lựa chọn (anh Việt 19/12/2026).
 	thu_goi_y_nguyen_lieu_916,
 	# v881 Kế hoạch mua hàng: cộng hao sơ chế, nguyên liệu chỉ trừ tồn Kho tổng (giám đốc chốt 16/12/2026).
 	thu_ke_hoach_mua_881,
 	# v838 sổ Thiết bị và bảo trì: tủ đông, tủ mát, máy lạnh của Kho (anh Việt chọn hướng B 16/12/2026, #804).
 	thu_bao_tri_838,
+	# v930 Đơn event, tea break có chi tiết gói, Event sắp tới cho bếp (anh Việt chọn hướng A 21/12/2026).
+	thu_don_event_930,
 	thu_bao_tri_tem_889,
 	# v926 chi tiết máy hiện đủ Thông tin máy, dòng trống ghi chưa có (anh Việt 21/12/2026).
 	thu_thong_tin_may_926,
+	# v930 trái cây tươi (Hàng cân) xin, đặt, nhận, hoá đơn theo kí (anh Việt chọn A 21/12/2026).
+	thu_hang_can_930,
 	thu_tai_san_ban_giao_889,
 	# v839 Việc cần làm: người mới, onboard bị trả lại chỉ tới người đề xuất; hồ sơ của bạn (Thu mua báo 16/12/2026).
 	thu_viec_dung_nguoi_839,
@@ -663,6 +674,10 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_man_treo_913,
 	# v914 gói Giám đốc vận hành: vận hành không tài chính, không duyệt chi (anh Việt 19/12/2026).
 	thu_goi_gdvh_914,
+	# v930 trang theo dõi giao hàng cho khách delivery.thevagabondpatisserie.com (anh Việt 21/12/2026).
+	thu_theo_doi_giao_930,
+	# v929 In giấy cho bếp: 5 mẫu A4 bếp ghi tay, in ngay từ app (anh Việt 21/12/2026).
+	thu_giay_bep_929,
 )
 
 

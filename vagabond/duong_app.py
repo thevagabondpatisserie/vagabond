@@ -137,6 +137,9 @@ MAN = (
 	("DXMON", "Đề xuất món mới", None),
 	# v838: sổ tủ đông, tủ mát, máy lạnh của Kho; tem QR mở ?mo=<mã máy> (bao_tri.py, 45-xuat-kho-them.js).
 	("TBI", "Thiết bị và bảo trì", None),
+	# v930: đơn event, tea break có chi tiết gói (don_event.py, 33-don-tiec.js); Event sắp tới mở ?mo=<đơn>.
+	("EVT", "Đơn event", None),
+	("EVSAP", "Event sắp tới", None),
 	# v614 phân hệ Khách hàng (crm.py, 58-crm.js).
 	("CRMGOI", "Danh sách gọi của tôi", None),
 	("CRMNHOM", "Nhóm khách", None),
@@ -288,6 +291,8 @@ MAN = (
 	("CTNHATKY", "Nhật ký sửa công thức", None),
 	# v880 (anh Việt 16/12/2026): thẻ riêng ở Trang chủ, Bếp chụp trang sổ công thức thành phiếu.
 	("DXCT", "Đề xuất công thức", None),
+	# v929 (anh Việt 21/12/2026): bếp ghi giấy, chụp gửi, máy nhập; tự in mẫu giấy.
+	("INGIAY", "In giấy cho bếp", None),
 	# Ke hoach san xuat trong ngay (anh Viet giao 28/08/2026). Dung Production
 	# Plan co san cua ERPNext, khong de them doctype.
 	("KHSX", "Lập kế hoạch sản xuất", None),

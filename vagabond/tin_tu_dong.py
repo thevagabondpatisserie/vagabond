@@ -96,7 +96,7 @@ def xem_thu(ma=None, chu=None, xung=None):
 	if ma not in T.MA:
 		frappe.throw("Tin lạ.")
 	x = str(xung or "chị")
-	return {"chu": T.dien(chu, T.MAU_THU, x if x in ("anh", "chị", "anh/chị") else "chị"), "loi": T.kiem_chu(ma, chu)}
+	return {"chu": T.dien(chu, T.MAU_THU, x if x in ("anh", "chị", "anh/chị", T.GOI_KHI_CHUA_RO) else "chị"), "loi": T.kiem_chu(ma, chu)}
 
 
 # ---------------------------------------------------------------- xưng hô
@@ -241,24 +241,38 @@ def khoa_van_don(ma, vd):
 		return "td:gx:%s:%s" % (vd.name, str(vd.get("booking_id") or "")[-16:])
 	if ma == "tai_xe_huy":
 		return "td:th:%s:%s" % (vd.name, get_datetime(vd.get("modified") or now_datetime()).strftime("%y%m%d%H%M%S"))
-	return "td:%s:%s" % ({"giao_xong": "gg", "san_sang": "ss"}[ma], vd.name)
+	return "td:%s:%s" % ({"giao_xong": "gg", "san_sang": "ss", "dang_giao": "dg", "sap_toi": "st"}[ma], vd.name)
 
 
 def sau_van_don(vd, ma):
-	"""Tin theo Vận đơn: goi_xe (book_xe), tai_xe_huy (Ahamove báo huỷ), giao_xong, san_sang."""
+	"""Tin theo Vận đơn: goi_xe (book_xe), tai_xe_huy (Ahamove báo huỷ), giao_xong, san_sang,
+	dang_giao (bắt đầu giao), sap_toi (điểm kế tiếp).
+
+	v930: [Link theo dõi] là trang theo dõi của tiệm (delivery.thevagabondpatisserie.com/<mã>),
+	đơn gọi xe hãng cũng dùng trang này (trang có nút Xem tài xế của hãng)."""
 	try:
 		d = don_cua_van_don(vd)
 		if not d:
 			return 0
 		p = json.loads(d.du_lieu or "{}")
+		lk = ""
+		if ma in ("goi_xe", "dang_giao", "sap_toi", "giao_xong"):
+			try:
+				from vagabond import theo_doi_giao
+
+				lk = theo_doi_giao.link_cua(vd)
+			except Exception:
+				# không tạo được mã thì vẫn gửi tin bằng link hãng xe (nếu có), không bỏ cả tin
+				frappe.log_error(title="Link theo dõi giao hàng", message=frappe.get_traceback())
+				lk = ""
 		gt = {
 			"[Mã đơn]": d.ma_don or vd.get("ma_don") or "",
 			"[Hãng xe]": vd.get("kenh") or "",
-			"[Link theo dõi]": vd.get("tracking_url") or "",
+			"[Link theo dõi]": lk or vd.get("tracking_url") or "",
 			"[Cửa hàng]": ten_cua_hang(vd.get("diem_pickup")) or ten_cua_hang(p.get("cua_hang")),
 			"[Giờ nhận]": str(p.get("khung_gio") or vd.get("tag_gio") or "").strip(),
 		}
-		if ma == "goi_xe" and not gt["[Link theo dõi]"]:
+		if ma in ("goi_xe", "dang_giao", "sap_toi") and not gt["[Link theo dõi]"]:
 			return 0
 		return xep(ma, d.hoi_thoai, gt, khoa_van_don(ma, vd))
 	except Exception:

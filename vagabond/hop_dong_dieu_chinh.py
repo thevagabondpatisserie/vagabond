@@ -231,6 +231,9 @@ def _quyen():
 def _doc(name):
 	if not frappe.db.exists(DT, name):
 		frappe.throw("Không tìm thấy hợp đồng %s. Vui lòng tải lại danh sách." % name)
+	from vagabond.hop_dong import chan_don_event
+
+	chan_don_event(name)
 	return frappe.get_doc(DT, name)
 
 

@@ -1481,9 +1481,11 @@ def giao_xong(name, file_url=None):
 	doc.flags.ignore_permissions = True
 	doc.save()
 	# v757: tin Đã giao xong (nếu bật) cho đơn lên từ Chat tư vấn khách.
-	from vagabond import tin_tu_dong
+	from vagabond import theo_doi_giao, tin_tu_dong
 
 	tin_tu_dong.sau_van_don(doc, "giao_xong")
+	# v930: đơn kế tiếp của cùng người giao nhận tin Bánh sắp tới kèm link theo dõi.
+	theo_doi_giao.bao_diem_ke_tiep(doc)
 	return {"name": doc.name, "da_bao_pancake": bao}
 
 

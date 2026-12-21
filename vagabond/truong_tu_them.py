@@ -54,6 +54,12 @@ def dung():
 	# v889: ô Nhóm Zalo nhận tin trên Department (bo_phan_chung, anh Việt 17/12/2026).
 	from vagabond import bo_phan_chung
 	_dung_nhom(bo_phan_chung.TRUONG_MOI, "bo_phan_chung")
+	# v928: nhãn dị ứng nguyên liệu, hạn dùng theo chặng trên Món (an_toan_mon).
+	from vagabond import an_toan_mon
+	_dung_nhom(an_toan_mon.TRUONG_MOI, "an_toan_mon")
+	# v930: ô Hẹn giao lại trên đơn mua (chặn đặt trùng khi NCC chưa giao, don_mua_cho.py).
+	from vagabond import don_mua_cho
+	_dung_nhom(don_mua_cho.TRUONG_MOI, "don_mua_cho")
 
 	# Hien HO TEN thay cho dia chi thu o moi o Link tro toi User, trong toan
 	# bo ERPNext ban may tinh. Anh Viet chot 02/09/2026. Mot dong, va moi o
@@ -460,6 +466,10 @@ def dung():
 	from vagabond import kho_cai_dat
 
 	_dung_nhom(kho_cai_dat.TRUONG_MOI, "kho_cai_dat")
+	# v930: dấu "Hàng cân (mua theo kí)" trên danh mục Món.
+	from vagabond import hang_can
+
+	_dung_nhom(hang_can.TRUONG_MOI, "hang_can")
 	# O chup ton so tren phieu kiem va o ly do chenh lech tren tung dong.
 	from vagabond import kiem_ke
 

@@ -174,12 +174,14 @@ def _():
 	la("gõ chữ thì bỏ qua chứ không nổ", H["tong_thoi_gian"]("hai mươi", 10, 5), 15)
 
 
-@ca("nhắc đủ bốn thứ còn thiếu của một hướng dẫn trống")
+# v928: dị ứng không còn là ô chữ của hướng dẫn mà là phần an toàn trên Món
+# (an_toan_mon.thieu, ca thu_an_toan_mon_928), nên thieu_gi nhắc ba chỗ.
+@ca("nhắc đủ ba thứ còn thiếu của một hướng dẫn trống (dị ứng soát ở an_toan_mon từ v928)")
 def _():
 	nhac = H["thieu_gi"]({})
-	la("nhắc bốn chỗ", len(nhac), 4)
+	la("nhắc ba chỗ", len(nhac), 3)
 	txt = " ".join(nhac)
-	for can in ("bước làm", "định lượng", "ảnh món đạt", "dị ứng"):
+	for can in ("bước làm", "định lượng", "ảnh món đạt"):
 		dung("nhắc %s" % can, can in txt)
 
 

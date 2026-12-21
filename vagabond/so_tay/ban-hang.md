@@ -982,6 +982,34 @@ Từ khoá: hợp đồng, contract, event, catering, teabreak, tiệc, đơn ti
 - Phiếu xuất tiệc ghi thẳng sổ kho và sổ cái, không hoàn tác. Kiểm đơn vị kho (gam hay Kg) trước khi ghi.
 - Hợp đồng Đang thương thảo thì không đổi trạng thái tay được.
 
+## Lên đơn event, tea break có chi tiết gói
+Từ khoá: đơn event, event nhanh, tea break, teabreak, catering, bánh thiết kế riêng, chi tiết gói, món làm riêng, khách đổi món, lưu bản, mã EV
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, giám đốc | Đơn event (/don-event) | [[Lên đơn event]], [[Sửa, lưu bản]] |
+
+Đơn event lên trên app, không lên Pancake một mã gói nữa. Đơn có từng món của gói; khách đổi thì lưu bản mới, máy ghi đổi gì và báo bếp qua Zalo.
+
+**Các bước**
+1. Bán hàng, ô Đơn event, bấm nút + ở góc dưới.
+2. Gõ Tên event, chọn loại, Ngày giao, Giờ giao, Số khách, Giá gói, Địa điểm giao.
+3. Mục Khách: bấm ô hồ sơ khách để tìm khách doanh nghiệp (khách lẻ bỏ qua), gõ người liên hệ, số điện thoại.
+4. Bấm [[+ Thêm món có mã (tìm tên, có ảnh)]], bấm từng món; món chưa có mã bấm [[+ Thêm món làm riêng (gõ tên)]].
+5. Bấm [[Lên đơn event]]. Máy cấp mã EV (ví dụ EV2612-015).
+6. Khách đổi: mở đơn, bấm [[Sửa, lưu bản]], sửa rồi lưu. Khách huỷ: bấm [[Huỷ đơn event]], ghi lý do.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Đơn vừa được lưu bản N ở máy khác | Mở lại đơn, sửa tiếp trên bản mới |
+| Món đã ngừng bán hoặc không phải món bán | Thêm lại ở mục Món làm riêng |
+| Bếp đã xuất nguyên liệu cho đơn này | Nhờ bếp huỷ phiếu xuất trước |
+
+**Lưu ý**
+- Dưới 24 giờ tới giờ giao thì bản đổi chờ bếp trưởng bấm [[Đồng ý đổi]]; tới lúc đó đơn giữ bản cũ. Chỉ đổi giá gói thì lưu thẳng, không chờ bếp trưởng; tin Zalo cho Bếp không bao giờ ghi giá.
+- Đề nghị thanh toán, QR, in báo giá, hợp đồng từ đơn làm ở đợt sau.
+
 ## Xác nhận, huỷ đặt bàn khách gửi từ web
 Từ khoá: đặt bàn, đặt chỗ, giữ bàn, booking, reservation, đặt bàn web, huỷ đặt bàn, khách đã đến, quá giờ hẹn, email xác nhận, table booking
 
@@ -1043,6 +1071,30 @@ Từ khoá: vận đơn, giao hàng, shipper, book xe, Ahamove, GreenSM, gộp c
 - Khách sửa đơn trên Pancake thì vận đơn tự cập nhật, 5 phút một lần.
 - Tài xế Ahamove huỷ, giao không được: nhóm Zalo Bán hàng nhận tin, vận đơn về Chờ giao.
 - Từ v708: ghi chú in hiện đủ cả câu. Giao diện mới trên điện thoại: COD, bản đồ, [[Phân công]] ở hàng dưới cùng của đơn.
+
+## Gửi khách link theo dõi giao hàng
+Từ khoá: link theo dõi, theo dõi đơn, delivery, hành trình đơn, đang vận chuyển, bắt đầu giao, đã lấy bánh, vị trí người giao, bánh sắp tới, ảnh giao hàng thành công
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Nhân viên giao hàng; Sales | Chi tiết vận đơn (/van-don) | [[Đã lấy bánh, bắt đầu giao]], [[Chép link theo dõi gửi khách]] |
+
+Mỗi đơn giao có một link riêng delivery.thevagabondpatisserie.com/<mã>. Khách mở link thấy ba bước Tiệm đã xác nhận đơn, Đang vận chuyển, Đã giao; người giao (tên đầy đủ, Nhân viên giao hàng nội bộ); bánh trong đơn (không giá); ảnh giao hàng thành công khi đã giao. Bản đồ vị trí người giao chỉ hiện khi đơn là điểm kế tiếp. Link hết hạn 24 giờ sau khi giao.
+
+**Các bước (nhân viên giao hàng)**
+1. Lấy bánh xong, mở đơn, bấm [[Đã lấy bánh, bắt đầu giao]]. Máy ghi giờ rời tiệm, khách đơn chat nhận tin kèm link.
+2. Để màn Vận đơn mở khi chạy xe, cho app dùng vị trí khi điện thoại hỏi. Máy gửi vị trí mỗi phút khi còn đơn đang chở.
+3. Giao xong bấm [[Đã giao]], chụp ảnh như cũ. Khách đơn kế tiếp nhận tin Bánh sắp tới.
+
+**Các bước (Sales, đơn Pancake)**
+1. Mở đơn, bấm [[Chép link theo dõi gửi khách]].
+2. Dán link vào tin nhắn gửi khách trên Pancake.
+
+**Lưu ý**
+- Đơn khách tự lấy, điều chuyển nội bộ không có link.
+- Đơn gọi Ahamove, GreenSM: link của tiệm có nút Xem tài xế của hãng.
+- Tin Bánh đã rời tiệm, Bánh sắp tới bật tắt và sửa chữ ở Cài đặt trợ lý trả lời khách.
+- Tin gửi khách chưa rõ anh hay chị thì gọi "quý khách".
 
 ## Gọi xe GreenSM hoặc Ahamove cho vận đơn
 Từ khoá: gọi xe, book xe, đặt xe, GreenSM, Xanh SM, GSM, Ahamove, xem giá, cước, phí ship, loại xe, tài xế, call driver

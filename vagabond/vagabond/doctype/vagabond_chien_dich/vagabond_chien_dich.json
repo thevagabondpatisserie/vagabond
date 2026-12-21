@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Chien Dich",
- "modified": "2026-10-28 13:00:00.000000",
+ "modified": "2026-12-21 15:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Chiến dịch chăm sóc khách: nhóm khách, kênh, món giới thiệu, mã ưu đãi, chia Sales, đo hiệu quả.",
@@ -23,6 +23,7 @@
   "kenh_goi",
   "kenh_zalo",
   "kenh_oa",
+  "goi_chua_hoi",
   "ty_le_doi_chung",
   "mon",
   "sales",
@@ -127,6 +128,12 @@
    "fieldtype": "Check",
    "label": "Gửi tin Zalo OA",
    "description": "Máy gửi tin Truyền thông qua Zalo OA cho khách đang quan tâm OA và đã đồng ý nhận tin Zalo."
+  },
+  {
+   "fieldname": "goi_chua_hoi",
+   "fieldtype": "Check",
+   "label": "Gọi cả khách chưa được hỏi đồng ý",
+   "description": "Kênh Gọi điện nhận cả khách chưa được hỏi đồng ý. Khách đã từ chối và khách trong Danh sách không quảng cáo vẫn bị loại. Bật hay tắt đều phải duyệt lại."
   },
   {
    "fieldname": "ty_le_doi_chung",

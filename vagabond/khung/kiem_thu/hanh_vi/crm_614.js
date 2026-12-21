@@ -917,6 +917,42 @@ function mot(el, chon) { return el.querySelectorAll(chon)[0]; }
     bang('cùng mốc: ghép', m2.tai.getElementById('crmCdTen').getAttribute('value'), 'Tên soạn dở');
   });
 
+  await ca('v931 tấm Bộ lọc mới: dán danh sách số điện thoại, Đếm thử và Lưu gửi đúng danh sách', async function () {
+    var m = dungMoi(QL, { ds_khach_loc: { so: 2, mo_ta: 'Trong danh sách 3 số điện thoại', ds: [] }, luu_bo_loc: { ok: 1, name: 'BL-9' } });
+    m.g.crmSheetBoLoc(null, function () {});
+    dung('có ô dán số và dòng giải thích', !!mot(sheet(m), '#crmBlSdt') && chu(sheet(m)).indexOf('Hệ thống bỏ số trùng') >= 0);
+    mot(sheet(m), '#crmBlTen').value = 'Khách hộp Tết 2026';
+    mot(sheet(m), '#crmBlSdt').value = '0909123456\n84912345678, 0987654321;\n\n';
+    bam(m, mot(sheet(m), '[data-crmbldem]'));
+    await choDen(function () { return goiTen(m, 'ds_khach_loc').length; });
+    bang('Đếm thử gửi danh sách số', JSON.parse(goiTen(m, 'ds_khach_loc')[0].ts.loc).sdt, ['0909123456', '84912345678', '0987654321']);
+    bam(m, mot(sheet(m), '[data-crmblluu]'));
+    await choDen(function () { return goiTen(m, 'luu_bo_loc').length; });
+    var ts = goiTen(m, 'luu_bo_loc')[0].ts;
+    bang('Lưu gửi tên và danh sách số', [ts.ten, JSON.parse(ts.loc).sdt], ['Khách hộp Tết 2026', ['0909123456', '84912345678', '0987654321']]);
+  });
+
+  await ca('v931 chiến dịch: công tắc Gọi cả khách chưa được hỏi chỉ hiện khi có kênh Gọi điện; Lưu gửi đúng cờ', async function () {
+    var m = await moCd(QL, cdMau({ modified: '2026-12-21 09:00:00.000001' }), { luu_chien_dich: function (ts) { return cdMau({ goi_chua_hoi: JSON.parse(ts.dat).goi_chua_hoi }); } });
+    var sw = mot(m.khung, '[data-crmcdchuahoi]');
+    dung('có công tắc, mặc định tắt', !!sw && sw.getAttribute('aria-checked') === 'false');
+    dung('nói rõ khách từ chối vẫn bị loại', chu(m.khung).indexOf('Khách đã từ chối và khách trong Danh sách không quảng cáo vẫn bị loại') >= 0);
+    bam(m, sw);
+    dung('bật', mot(m.khung, '[data-crmcdchuahoi]').getAttribute('aria-checked') === 'true');
+    bam(m, mot(m.khung, '[data-crmcdluu]'));
+    await choDen(function () { return goiTen(m, 'luu_chien_dich').length; });
+    bang('lưu cờ bật', JSON.parse(goiTen(m, 'luu_chien_dich')[0].ts.dat).goi_chua_hoi, 1);
+    var m2 = await moCd(QL, cdMau({ goi_chua_hoi: 1 }), { luu_chien_dich: function (ts) { return cdMau(); } });
+    bam(m2, mot(m2.khung, '[data-crmcdk="goi"]'));
+    dung('bỏ kênh Gọi điện: hết công tắc', !mot(m2.khung, '[data-crmcdchuahoi]'));
+    bam(m2, mot(m2.khung, '[data-crmcdk="zalo"]'));
+    bam(m2, mot(m2.khung, '[data-crmcdluu]'));
+    await choDen(function () { return goiTen(m2, 'luu_chien_dich').length; });
+    bang('không có kênh gọi thì cờ về 0', JSON.parse(goiTen(m2, 'luu_chien_dich')[0].ts.dat).goi_chua_hoi, 0);
+    var m3 = await moCd(SALES, cdMau({ goi_chua_hoi: 1, trang_thai: 'Đang chạy' }));
+    dung('đã chốt: chỉ hiện chữ, không có công tắc', !mot(m3.khung, '[data-crmcdchuahoi]') && chu(m3.khung).indexOf('Đang bật') >= 0);
+  });
+
   console.log('\n' + ket.dat + ' ca đạt, ' + ket.hong + ' ca hỏng.');
   process.exit(ket.hong ? 1 : 0);
 })();

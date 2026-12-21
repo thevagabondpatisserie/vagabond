@@ -46,10 +46,11 @@ def _chay(than):
 	return json.loads(ra.stdout.decode("utf-8"))
 
 
-@ca("v914 gộp ô Bán hàng: bảng nhóm còn 22 ô, bỏ 4 ô đã thành thẻ, giữ 4 ô bạn")
+@ca("v914 gộp ô Bán hàng: bảng nhóm còn 22 ô (v930 thêm ô Đơn event thành 23), bỏ 4 ô đã thành thẻ, giữ 4 ô bạn")
 def _():
 	bh = [nh for nh in thu_gom_nhom_565._bang_nhom()["nhom"] if nh["k"] == "BH"][0]
-	la("số ô Bán hàng", len(bh["keys"]), 22)
+	# v930 (anh Việt chọn hướng A 21/12/2026): ô Đơn event trong nhóm Đơn khách.
+	la("số ô Bán hàng", len(bh["keys"]), 23)
 	for k in GOP:
 		dung("%s không còn là ô của Bán hàng" % k, k not in bh["keys"])
 	for k in BAN:

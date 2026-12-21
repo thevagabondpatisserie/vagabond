@@ -263,6 +263,18 @@ def ds():
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "gom_mua: thuế của món")
 	nhom = gom(dong, ncc, bc, gia, anh, ten, thue)
+	# v930: món còn đơn cũ quá hẹn chưa giao thì hiện ngay trên thẻ món, kèm hai nút
+	# Huỷ phần chưa giao, Hẹn lại ngày giao. Chỉ nhắc, vẫn chốt được (anh Việt 21/12 tối).
+	try:
+		from vagabond import don_mua_cho
+
+		cu = don_mua_cho.don_mo_theo_mon(cac_ma) if cac_ma else {}
+		for g in nhom:
+			for m in g["mon"]:
+				# Một nguồn với lời nhắc lúc ghi sổ đơn mua: đơn kho đang nhận không nhắc (Codex #912).
+				m["don_qua_hen"] = don_mua_cho.don_chan(cu, [m["ma"]])
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "gom_mua: đơn cũ quá hẹn")
 	return {"nhom": nhom, "so_dong": len(dong), "so_mon": len(cac_ma),
 		"so_phieu": len({d["phieu"] for d in dong})}
 

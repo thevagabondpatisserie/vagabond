@@ -226,11 +226,20 @@ def ghi_tin(tin):
 	# v771: WhatsApp cho biết chắc số người nhắn; đúng một hồ sơ trùng số thì tự nối.
 	if vao and tin["kenh"] == "whatsapp" and not h.get("khach"):
 		tu_noi_theo_sdt(ht, tin["ma_khach"])
-	if vao and cint(c.get("tro_ly_bat")):
+	if vao and cint(c.get("tro_ly_bat")) and not _soan_theo_hen(c):
 		frappe.enqueue("vagabond.hop_thu_tro_ly.soan", queue="short", ht=ht, enqueue_after_commit=True,
 			job_id="hop_thu_soan_" + ht, deduplicate=True)
 	frappe.publish_realtime(SU_KIEN, {"ht": ht}, after_commit=True)
 	return d.name
+
+
+def _soan_theo_hen(c):
+	"""v923: Gợi ý cho Sales bật thì trợ lý soạn cùng nhịp hẹn của Gợi ý (khách ngừng nhắn
+	hop_thu_goi_y.CHO_GIAY giây), không soạn ngay từ tin đầu của một tràng tin rời: hop_thu_goi_y.quet
+	xếp việc soạn. Gợi ý tắt thì không có nhịp hẹn, soạn ngay như cũ."""
+	from vagabond import hop_thu_goi_y
+
+	return bool(hop_thu_goi_y.bat(c))
 
 
 def _xung_tu_tra_loi(ht, h, chu):

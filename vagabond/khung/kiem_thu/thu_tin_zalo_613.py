@@ -120,7 +120,9 @@ def _noi_phat_khong_tien():
 	# #610: mốc nhắc hoá đơn 01/11/2026 sau ngày giả của bộ kiểm; lùi mốc để tin còn chạy.
 	with um.patch.object(tk, "kenh_zalo", gia), um.patch.object(tk, "NHAC_HOA_DON_TU", "2026-07-01"):
 		tk.khi_ghi_so_don_mua(po)
-		with um.patch.object(tk.frappe, "get_all", lambda dt, **k: [D(name="PO-9", supplier_name="NCC", schedule_date="2026-10-20",
+		# v930: tin trễ hẹn tự xét lại hẹn hiệu lực (don_mua_cho.la_qua_hen), nên đơn giả phải hẹn
+		# TRƯỚC ngày giả của bộ kiểm (15/08/2026) như một đơn trễ thật.
+		with um.patch.object(tk.frappe, "get_all", lambda dt, **k: [D(name="PO-9", supplier_name="NCC", schedule_date="2026-08-10",
 				posting_date="2026-10-20", per_received=50, grand_total=7000000)], create=True):
 			tk.nhac_don_mua_tre_hen()
 			tk.nhac_hang_ve_chua_hoa_don()

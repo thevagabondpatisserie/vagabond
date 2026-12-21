@@ -70,6 +70,51 @@ async function vdGoAnh(d, truong) {
 function vdLaShipper() { return hasRole('Shipper'); }
 function vdLaKeToan() { return hasRole('Accounts User') || hasRole('Purchase User') || hasRole('System Manager'); }
 
+/* v930 Theo dõi giao hàng (anh Việt 21/12/2026): khách nhận link
+   delivery.thevagabondpatisserie.com/<mã> khi bánh rời tiệm. Đơn khách tự lấy,
+   điều chuyển nội bộ không có link; đơn gọi hãng xe dùng cùng link (trang có nút Xem tài xế). */
+var VD_HANG_XE = ['Ahamove', 'GreenSM', 'BE', 'Grab', 'Lalamove'];
+function vdCoTheoDoi(d) {
+  return !!d && !d.la_dieu_chuyen && !d.diem_pickup && d.kenh !== 'Khách tự lấy' && d.trang_thai !== 'Huỷ';
+}
+/* Nút "Đã lấy bánh, bắt đầu giao": chỉ đơn nhân viên giao hàng của tiệm chở, chưa bấm. */
+function vdChoBatDau(d) {
+  return vdCoTheoDoi(d) && VD_HANG_XE.indexOf(d.kenh) < 0 && !d.roi_bep_luc &&
+    (d.trang_thai === 'Đang giao' || d.trang_thai === 'Chờ giao') &&
+    (d.shipper ? d.shipper === frappe.session.user : vdLaShipper());
+}
+/* Vị trí người giao: màn Vận đơn của nhân viên giao hàng gửi mỗi phút khi đang chở đơn.
+   Máy chủ trả luu 0 (không còn đơn đang chở) thì tắt, 5 phút sau thử lại khi mở màn.
+   Bấm Đã lấy bánh thì bật lại ngay, không chờ 5 phút (Codex #917). */
+var vdVT = { id: null, gui: 0, tat: 0 };
+function vdBatViTri() {
+  try {
+    if (!vdLaShipper() || !navigator.geolocation || vdVT.id !== null) return;
+    if (vdVT.tat && Date.now() - vdVT.tat < 300000) return;
+    vdVT.id = navigator.geolocation.watchPosition(function (p) {
+      if (Date.now() - vdVT.gui < 60000) return;
+      vdVT.gui = Date.now();
+      api('vagabond.theo_doi_giao.bao_vi_tri', { lat: p.coords.latitude, lng: p.coords.longitude }).then(function (kq) {
+        if (kq && !kq.luu) vdTatViTri();
+      }).catch(function () {});
+    }, function () { vdTatViTri(); }, { enableHighAccuracy: true, maximumAge: 30000, timeout: 30000 });
+  } catch (e) { vdVT.id = null; }
+}
+/* Vừa bấm Đã lấy bánh: bỏ thời gian nghỉ 5 phút, bật lại gửi vị trí ngay (Codex #917). */
+function vdSauBatDau() { vdVT.tat = 0; vdBatViTri(); }
+function vdTatViTri() {
+  try { if (vdVT.id !== null) navigator.geolocation.clearWatch(vdVT.id); } catch (e) {}
+  vdVT.id = null; vdVT.tat = Date.now();
+}
+async function vdChepLinkTheoDoi(name) {
+  busy(true);
+  var lk;
+  try { lk = (await api('vagabond.theo_doi_giao.lay_link', { name: name })).link; busy(false); }
+  catch (e) { busy(false); baoTin(errMsg(e) || 'Chưa lấy được link', 'Lỗi'); return; }
+  try { await navigator.clipboard.writeText(lk); toast('Đã chép link theo dõi, dán vào tin nhắn gửi khách.', 3000); }
+  catch (e2) { baoTin(lk, 'Link theo dõi gửi khách'); }
+}
+
 /* Số chưa tới lượt không phải lỗi; tách ngày đang xem khỏi tồn quá hạn. */
 function vdTomTatDongBo(kq) {
   var dong = ['Đã đồng bộ: ' + (kq.them || 0) + ' đơn mới, ' + (kq.lam_moi || 0) + ' đơn cập nhật.'];
@@ -100,6 +145,7 @@ async function vdNapDanhSach() {
 
 async function scrVanDon() {
   vdTuLamMoi();
+  vdBatViTri();
   if (!vdNgay) vdNgay = today();
   frame('Vận đơn', '<div class="emp"><div class="e1">⏳</div><div>Đang tải vận đơn...</div></div>');
   var conMan = vgbManNay(scrVanDon);
@@ -436,6 +482,7 @@ function vdCanAnhGiao(d) {
   return !d.diem_pickup && d.kenh !== 'Khách tự lấy' && !vdLaBookApp(d);
 }
 async function scrVdView(name) {
+  vdBatViTri();
   frame('Chi tiết vận đơn', '<div class="emp"><div class="e1">⏳</div></div>');
   var conMan = vgbManNay(scrVdView);
   var d;
@@ -528,6 +575,16 @@ async function scrVdView(name) {
      Va khong co nut Book xe: khach dang tu ra lay. */
   var laPickup = !!d.diem_pickup;
   var dangGiao = d.trang_thai === 'Chờ giao' || d.trang_thai === 'Đang giao' || d.trang_thai === VD_TT_PICKUP;
+  /* v930: nút việc chính đứng đầu các nút. Nhân viên giao hàng lấy bánh xong bấm
+     Bắt đầu giao: máy ghi giờ rời tiệm và gửi khách link theo dõi. */
+  if (vdChoBatDau(d)) {
+    html += '<button class="btn" data-va="batdau" style="margin-top:4px">🛵 Đã lấy bánh, bắt đầu giao</button>' +
+      '<div style="font-size:13px;color:#6b7280;padding:4px 2px 0">Khách nhận link theo dõi đơn ngay khi bấm.</div>';
+  }
+  if (d.roi_bep_luc) html += '<div style="font-size:13px;color:#0f766e;padding:6px 2px 0">🛵 Rời tiệm lúc ' + h(vdGioNgan(d.roi_bep_luc)) + '</div>';
+  if (vdCoTheoDoi(d) && (isSales() || vdLaShipper())) {
+    html += '<button class="btn gh" data-va="linktd" style="margin-top:8px">🔗 Chép link theo dõi gửi khách</button>';
+  }
   if (dangGiao) {
     /* Ba chu khac nhau cho ba nguoi khac nhau dung mot nut. Ban shipper cho
        hop banh ra quay thi day KHONG phai luc khach nhan hang, nen chu phai
@@ -608,6 +665,13 @@ async function scrVdView(name) {
       busy(true);
       try { await api('vagabond.van_don.khach_khong_ky', { name: name, ly_do: lk }); busy(false); toast('Đã ghi nhận'); }
       catch (er) { busy(false); baoTin((er && er.message) || 'Lỗi'); }
+      return go(function () { return scrVdView(name); }, true);
+    }
+    if (k === 'linktd') { return vdChepLinkTheoDoi(name); }
+    if (k === 'batdau') {
+      busy(true);
+      try { await api('vagabond.theo_doi_giao.bat_dau_giao', { name: name }); busy(false); toast('Đã ghi giờ rời tiệm, khách nhận link theo dõi.', 3000); vdSauBatDau(); }
+      catch (er0) { busy(false); baoTin((er0 && er0.message) || 'Lỗi'); }
       return go(function () { return scrVdView(name); }, true);
     }
     if (k === 'nhan') {
@@ -960,7 +1024,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '929';
+var APPVER = '939';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }

@@ -38,6 +38,8 @@ CUA_NGO = {
 	"blog.py": ["ds_bien_tap", "luu_bai", "xoa_bai", "luu_chu_de", "xoa_chu_de"],
 	# v684: phí giao theo địa chỉ của trang đặt bánh (chốt danh sách cửa ngõ của mô đun).
 	"giao_hang.py": ["phi_giao"],
+	# v930: trang theo dõi giao hàng cho khách (trang_thai cho khách vãng lai, có giới hạn lượt).
+	"theo_doi_giao.py": ["bao_vi_tri", "bat_dau_giao", "lay_link", "trang_thai"],
 	# v716 IndexNow cho Bing: hai nút ở Cài đặt Vagabond, máy chủ kiểm vai Quản trị hệ thống.
 	"indexnow.py": ["gui_toan_bo", "tao_khoa_moi"],
 	"bo_sao_ke_cap.py": ["ung_vien"],
@@ -459,6 +461,7 @@ CUA_NGO = {
 	"de_xuat_mon.py": ["cai_dat", "chi_tiet", "danh_sach", "duyet", "goi_y", "gui", "huy", "ma_du_kien", "tra_lai"],
 	# v838 sổ Thiết bị và bảo trì (hướng B #804): ghi, luu_may kiểm vai trong hàm, Báo hỏng mở cho mọi nhân viên.
 	"bao_tri.py": ["cai_dat", "chi_tiet", "danh_sach", "ds_de_nghi_chi", "ds_tho", "doc_tem", "ghi", "luu_may"],
+	"don_event.py": ["bep_da_xem", "bep_duyet_doi", "chi_tiet", "danh_sach", "huy", "luu", "tim_khach", "tim_mon"],
 	# #825 Vagabond Atelier: app cá nhân, máy chủ kiểm quyền chủ app và phân hệ ở mọi cửa.
 	"atelier.py": ["bo_nguon", "chia_se", "cua_toi", "ds_app", "gui_email", "hieu_cau", "luu", "mo", "nguon", "nhan_nguon", "soan_email", "tat", "tim_nguon", "xem_truoc"],
 	"atelier_ai.py": ["chay", "lan_chay", "luu", "mo_app", "xem_truoc"],
@@ -506,7 +509,7 @@ CUA_NGO = {
 		"dong_khoa_mot_to", "xem_truoc_huy_ghi_so", "huy_ghi_so_hang_loat",
 	],
 	# v560: tem HACCP khong can lo, trang HTML in cho ca trinh duyet lan QZ.
-	"tem_lenh.py": ["trang"],
+	"tem_lenh.py": ["trang", "xem_tem"],
 	# v564: bo ao mot ma hang tren app va Desk.
 	"bo_ao.py": ["chay", "xem"],
 	"thu_tien.py": ["chan_doan_ghi_so", "ghi_so_phieu_thu", "nhan_tien_ve", "soat_hinh_thuc_chua_khai", "soat_thieu_chung_tu", "tom_tat", "ung_vien_tien_ve"],
@@ -611,10 +614,13 @@ CUA_NGO = {
 	"viec_tu_dong.py": ["ds", "luu"],
 	# v646 Thu mua: gom yêu cầu mua theo nhà cung cấp, chốt một nhóm thành đơn mua.
 	"gom_mua.py": ["ds", "tim_ncc", "chot"],
+	# v930: chặn đặt trùng khi nhà cung cấp chưa giao (anh Việt họp Kho 21/12/2026).
+	"don_mua_cho.py": ["hen_lai", "huy_phan_chua_giao", "mon_da_dat", "nhac_thu_mua", "tinh_trang"],
 	# v859 Kế hoạch mua hàng bánh theo mùa: xem, lưu dự bán, tạo yêu cầu mua, xuất và nhập Excel.
 	"ke_hoach_mua.py": ["luu_du_ban", "luu_hao", "nhap_excel", "tao_yeu_cau_mua", "xem", "xuat_excel"],
 	# v859 phiếu Đề xuất công thức: tải tệp mẫu, đọc tệp Excel thành dữ liệu phiếu (không lưu).
 	"de_xuat_cong_thuc_excel.py": ["doc_excel", "mau_excel"],
+	"giay_bep.py": ["danh_sach_btp", "tep_in", "tom_tat_ycsx", "tep_ycsx"],
 	# v880 chụp trang sổ công thức: lưu ảnh vào phiếu nháp rồi máy đọc nền; đọc lại khi lỗi.
 	"doc_so_cong_thuc.py": ["doc_anh", "doc_lai"],
 	# v916 Ký hiệu viết tắt của Bếp (anh Việt 19/12/2026): cả ba cửa kiểm vai lập phiếu đề xuất.
@@ -662,6 +668,8 @@ CUA_NGO = {
 	"thong_bao.py": ["dang_ky", "khoa_cong_khai", "tinh_hinh", "thu_gui"],
 	# v870: nhân viên nối Zalo riêng nhận tin việc; quản lý xem ai đã nối (kiểm quyền trong hàm).
 	"zalo_rieng.py": ["cua_toi", "danh_sach", "gui_thu", "lay_ma", "luu", "luu_link", "ngung", "nhac_chua_noi", "noi_bang_link", "xem_link"],
+	# v930: người giữ việc theo mảng (màn Ai đã nhận tin Zalo).
+	"nguoi_giu.py": ["danh_sach_mang", "luu_mang"],
 	# Tang doi soat SePay dung chung, them 24/08/2026. Ba cua ngo nay phuc vu
 	# MOI man co doi soat, nen thieu mot ten la mot man mat nut.
 	"doi_soat_sepay.py": ["tu_dong", "ung_vien", "khop_tay"],
@@ -889,7 +897,8 @@ CUA_NGO = {
 	"tro_ly_so_tay.py": ["doc_so_tay"],
 	# Huong dan che bien di kem moi BOM (them 25/08/2026, v301).
 	"huong_dan_che_bien.py": [
-		"chi_tiet", "danh_sach", "luu", "soat_cong_thuc_da_doi",
+		"chi_tiet", "danh_sach", "lay_ban_chep", "luu", "luu_nhan_nl", "nguon_chep",
+		"soat_cong_thuc_da_doi",
 	],
 	# Mang B2B va Tiec, lam theo don khong dinh muc (them 25/08/2026).
 	# `xuat_nvl` va `huy_xuat_nvl` GHI THANG vao so kho va so cai, nen

@@ -114,7 +114,7 @@ def _():
 	cay = ast.parse((GOC / "hooks.py").read_text())
 	gan = [n for n in cay.body if isinstance(n, ast.Assign) and any(getattr(t, "id", "") == "page_renderer" for t in n.targets)]
 	la("một lần gán page_renderer", len(gan), 1)
-	la("trỏ lớp", ast.literal_eval(gan[0].value), ["vagabond.trang_banh_vue.TrangBanhVue"])
+	la("trỏ lớp (v930 thêm trang theo dõi giao hàng đứng trước)", ast.literal_eval(gan[0].value), ["vagabond.theo_doi_giao.TrangTheoDoi", "vagabond.trang_banh_vue.TrangBanhVue"])
 	dung("lớp có trong tệp", "class TrangBanhVue(TemplatePage)" in (GOC / "trang_banh_vue.py").read_text())
 	d = json.loads((GOC / "vagabond/doctype/vagabond_settings/vagabond_settings.json").read_text())
 	o = next(x for x in d["fields"] if x["fieldname"] == "web_ban_vue")

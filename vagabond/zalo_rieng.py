@@ -45,6 +45,8 @@ DT = "Vagabond Zalo Rieng"
 MA_SONG_GIAY = 30 * 60
 GIO_IM = ("22:00", "06:00")
 TIEN_TO_NHOM = "Riêng: "
+# v930: ô Tin nhận của người đã nối mà bộ phận không nhận loại nào; không trùng mã tin nào.
+KHONG_NHAN_BO_PHAN = "chi_tin_dich_danh"
 KHOA_LINK = "vgb_zalo_rieng_link"
 DOI_CHU = "Zalo này đã nối cho người khác, tin của người cũ không gửi."
 
@@ -113,16 +115,25 @@ def ma_nhan(bo_phan, tin_gop, tat):
 
 def dong_noi_nhan(r, tin_gop):
 	"""THUẦN: một người đã nối -> một dòng cùng dạng dòng nhóm Zalo (Vagabond Kenh Zalo),
-	để chon_nhom, giờ im, gom giờ, gửi bù dùng chung đường cũ. Không nhận loại nào thì None
-	(chon_nhom coi ô Tin nhận trống là "nhận tất", nên không được trả dòng trống)."""
+	để chon_nhom, giờ im, gom giờ, gửi bù dùng chung đường cũ. Không có mã chat, hoặc tắt hết
+	mọi loại, thì None (chon_nhom coi ô Tin nhận trống là "nhận tất", nên không được trả dòng trống)."""
 	ma = ma_nhan(bo_phan_nhan(r.get("phong_ban")), tin_gop, r.get("tat_ma"))
 	chat = str(r.get("chat_id") or "").strip()
-	if not ma or not chat:
+	if not chat:
 		return None
+	# v930 (nguoi_giu.py): tin gửi ĐÍCH DANH người giữ việc tới được mọi người đã nối, kể cả
+	# khác bộ phận của tin (hồ sơ trả về người lập bên Thu mua) hay chưa gắn bộ phận; chỉ trừ
+	# loại người đó đã tắt. Đọc ở nguoi_giu.chon và kenh_zalo.rieng_con_nhan.
+	tat = set(tach_ds(r.get("tat_ma")))
+	ca_nhan = [g for g in (tin_gop or {}) if g not in tat]
+	if not ma and not ca_nhan:
+		return None
+	# Không nhận loại nào theo bộ phận thì ô Tin nhận mang KHONG_NHAN_BO_PHAN (không khớp mã
+	# tin nào): chon_nhom coi ô trống là "nhận tất", nên không được để trống.
 	return {"ten_nhom": TIEN_TO_NHOM + str(r.get("ten") or r.get("user") or ""), "chat_id": chat,
-		"bat": 1, "tin_nhan": ", ".join(ma), "loai_tin": "", "chu_de": "",
+		"bat": 1, "tin_nhan": ", ".join(ma) or KHONG_NHAN_BO_PHAN, "loai_tin": "", "chu_de": "",
 		"im_tu": GIO_IM[0], "im_den": GIO_IM[1], "bot": str(r.get("bot") or "1"), "user": r.get("user"),
-		"rieng": 1}
+		"rieng": 1, "tin_ca_nhan": ca_nhan}
 
 
 def doc_ma(cap_nhat):
