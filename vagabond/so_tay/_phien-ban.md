@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v923
+- Không đổi thao tác: dấu tích trong vòng bước nằm giữa vòng (giao diện mới), thanh bước Nguồn đối soát tô xanh cả bước máy đã xong trước bước đang chờ duyệt.
+
 ## v922
 - Mời nhân viên và tài khoản Phòng Nhân sự
 - Mời người mới từ đề xuất onboard và chức vụ
