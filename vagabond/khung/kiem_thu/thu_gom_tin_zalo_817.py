@@ -94,7 +94,8 @@ def _js_trung():
 	la("hộp chọn đúng các mã gom", [m for b in j["hop"] for m in b], list(kz.TIN_GOP))
 
 
-V1_DU = "kt_de_nghi_chi, kt_app_da_duyet, kt_app_tra_lai, kt_app_da_chi, kt_de_nghi_chi_da_chi"
+# v930: v1_kt gom thêm hai tin Hồ sơ thanh toán (kt_hstt_cho_kiem, kt_hstt_da_duyet).
+V1_DU = "kt_de_nghi_chi, kt_hstt_cho_kiem, kt_hstt_da_duyet, kt_app_da_duyet, kt_app_tra_lai, kt_app_da_chi, kt_de_nghi_chi_da_chi"
 CA_DOI = [
 	("trống giữ nguyên", "", None),
 	("tích một phần loại thì giữ đúng mã nguồn, không mở rộng", "kt_app_da_duyet, kt_app_tra_lai", None),

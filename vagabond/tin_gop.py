@@ -65,6 +65,9 @@ LOAI_CUA_MA = {
 	# Việc cần làm
 	"bgd_app_cho_duyet": "v1", "kt_de_nghi_chi": "v1", "kt_app_da_duyet": "v1", "kt_app_tra_lai": "v1",
 	"kt_app_da_chi": "v1", "kt_de_nghi_chi_da_chi": "v1",
+	# v930: hồ sơ thanh toán trên app (tin_ho_so_tt.py).
+	"kt_hstt_cho_kiem": "v1", "kt_hstt_da_duyet": "v1", "bgd_hstt_cho_duyet": "v1", "tm_hstt_tra_lai": "v14",
+	"tm_hstt_thu_loi": "v14", "tm_hstt_da_chi": "b2",
 	"kt_hoan_tien": "v2", "bh_hoan_tien_xong": "v2", "kt_hoan_coc_xong": "v2",
 	"kt_cong_thuc_cho": "v3", "kt_mon_moi_cho": "v3", "bh_mon_moi": "v3", "bep_cong_thuc_tra_lai": "v3",
 	"bep_mon_moi": "v3", "mkt_mon_moi": "v3",
@@ -137,7 +140,7 @@ TEN_RIENG = {
 	"v16_bh": "Đơn web treo chưa vào Pancake",
 	"b2_kt": "Nhật ký kho cuối ngày, kèm giá vốn và chênh lệch (22:00)",
 	"b2_bep": "Nhật ký bếp cuối ngày: lệnh đã xuất nguyên liệu (22:00)",
-	"b2_tm": "Nhật ký thu mua cuối ngày: đơn mua vừa đặt (22:00)",
+	"b2_tm": "Nhật ký thu mua cuối ngày: đơn mua vừa đặt, hồ sơ đã chuyển tiền (22:00)",
 	"b3_bh": "Bánh có sẵn hôm nay",
 	"b3_bep": "Sản lượng cuối ngày từng bếp (21:00)",
 	"b3_kho": "Tồn bánh cuối ngày từng chi nhánh (23:00)",
@@ -244,7 +247,8 @@ for _ma in ("kt_tien_chua_gan", "kt_tien_ra_chua_gan", "kt_nop_nh_chua_khop", "k
 GIO_GOM["tm_yeu_cau_mua"] = ("09:00", "15:00")
 # B2: nhật ký kho cuối ngày thay các tin "đã xong" từng phiếu.
 for _ma in ("kho_da_nhap", "kho_da_chuyen", "kho_da_nhan_chuyen", "kho_da_huy", "kho_xuat_noi_bo", "kho_giao_si",
-		"kho_kiem_ke_da_ghi_so", "kt_xuat_huy_gia_von", "kt_kiem_ke_lech", "bep_lenh_sx_xuat_nvl", "tm_don_mua_moi"):
+		"kho_kiem_ke_da_ghi_so", "kt_xuat_huy_gia_von", "kt_kiem_ke_lech", "bep_lenh_sx_xuat_nvl", "tm_don_mua_moi",
+		"tm_hstt_da_chi"):
 	GIO_GOM[_ma] = ("22:00",)
 # Luật 2 "tới lượt ai, người đó nhận": bước cuối "đã chi" của phiếu chi, đề nghị chi không
 # còn việc cho ai, nên vào nhật ký cuối ngày của kế toán thay vì một tin mỗi phiếu.
@@ -260,6 +264,7 @@ del _ma
 TIEU_DE_GOM = {
 	"kt_app_da_chi": "Phiếu chi, đề nghị chi đã chi trong ngày (22:00)",
 	"kt_de_nghi_chi_da_chi": "Phiếu chi, đề nghị chi đã chi trong ngày (22:00)",
+	"tm_hstt_da_chi": "Hồ sơ thanh toán của bạn đã chuyển tiền trong ngày (22:00)",
 }
 
 # Loại gom gửi NGUYÊN VĂN từng tin nối nhau (bản tin dài có sẵn mẫu riêng); loại khác

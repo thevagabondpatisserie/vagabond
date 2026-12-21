@@ -34,6 +34,12 @@ LOAI_HOAN_UNG = ("Hoan ung", "Hoan ung HD")
 
 
 class VagabondHoSoTT(Document):
+	def on_update(self):
+		# v930: mỗi lần đổi bước báo Zalo riêng đúng người giữ bước kế tiếp (tin_ho_so_tt.py).
+		# Đặt ở controller để mọi đường đổi bước (nút app, lô chi, tự ghi nhận SePay, Desk) cùng báo.
+		from vagabond.tin_ho_so_tt import bao_doi_buoc
+		bao_doi_buoc(self)
+
 	def validate(self):
 		# Cùng chốt cho nút APP và Document/Desk, kể cả đổi loại để lách.
 		if self.trang_thai in ("Tu choi", "Huy"):

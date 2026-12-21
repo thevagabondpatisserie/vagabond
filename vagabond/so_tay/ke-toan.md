@@ -509,6 +509,29 @@ Từ khoá: duyệt APP, kế toán duyệt, giám đốc duyệt, ghi nhận đ
 - [[Bỏ đối chiếu]] chỉ làm được khi sao kê hết liên kết và hồ sơ không còn bút toán đã ghi sổ.
 - Không chuyển tiền thêm chỉ vì bút toán đã huỷ.
 
+## Tin Zalo hồ sơ thanh toán tới đúng người
+Từ khoá: tin hồ sơ thanh toán, chờ kế toán kiểm, chờ giám đốc duyệt, đã duyệt chờ chuyển tiền, hồ sơ bị từ chối, đã chuyển tiền, thư báo chưa gửi, mở đúng hồ sơ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kế toán, Giám đốc | Hồ sơ thanh toán (/ho-so-thanh-toan) | [[Kế toán duyệt]] |
+
+Mỗi lần hồ sơ đổi bước, máy gửi Zalo riêng cho đúng người làm bước kế tiếp. Bấm link trong tin là mở thẳng đúng hồ sơ, nút của bước nằm ở thanh đáy.
+
+| Hồ sơ sang bước | Ai nhận tin |
+|---|---|
+| Chờ kế toán | Người giữ mảng Công nợ nhà cung cấp (chưa chọn thì cả phòng Kế toán) |
+| Chờ giám đốc | Giám đốc |
+| Đã duyệt, chờ chuyển tiền | Đúng kế toán đã kiểm hồ sơ đó |
+| Từ chối | Người lập, kèm lý do |
+| Đã thanh toán | Người lập, gộp vào nhật ký 22:00 |
+| Thư báo nhà cung cấp chưa gửi được | Người lập, kèm lý do |
+
+**Lưu ý**
+- Mở link lúc hồ sơ đã sang bước khác thì đầu màn ghi rõ ai đã xử lý, không cần làm lại.
+- Trước khi gửi máy đọc lại hồ sơ: đã sang bước khác thì bỏ tin cũ.
+- Tin cho Thu mua không ghi số tiền.
+
 ## Chuyển tiền trước, giám đốc duyệt sau: máy tự ghi nhận đã thanh toán
 Từ khoá: chuyển tiền trước, duyệt sau, tự ghi nhận, đã duyệt chờ chuyển tiền, trễ hẹn, uỷ nhiệm chi, UNC, SePay
 

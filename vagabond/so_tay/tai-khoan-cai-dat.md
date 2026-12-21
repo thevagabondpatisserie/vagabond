@@ -507,6 +507,26 @@ Xem từng nhân viên đã nối Zalo riêng chưa, lần gửi gần nhất c�
 
 Quản trị hệ thống dán đường mở chat với bot (dạng https://zalo.me/...) một lần ở ô cuối màn, bấm [[Lưu đường mở bot]]. Chưa dán thì màn của nhân viên không có nút Mở Zalo, chỉ hướng dẫn mở bot qua Quản lý thành viên của nhóm. Link dạng zalo.me/bot.xxx (theo tên bot) KHÔNG mở được chat, đừng dán link này.
 
+## Chọn người giữ việc theo mảng cho tin Zalo
+Từ khoá: người giữ việc, người giữ mảng, công nợ nhà cung cấp, tiền và đối soát, hoá đơn và giá sỉ, gửi đúng người, gửi cả phòng, chuông app
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, Quản trị | Ai đã nhận tin Zalo (/ai-da-nhan-tin-zalo) | [[Chọn người]] |
+
+Tin việc gửi Zalo riêng tới đúng người giữ việc, không gửi cả phòng. Hồ sơ đã có người đụng thì tin về đúng người đó: bị từ chối về người lập, giám đốc duyệt xong về đúng kế toán đã kiểm. Hồ sơ mới chưa ai nhận thì về người giữ mảng chọn ở đây. Chưa chọn ai thì gửi cả phòng như trước.
+
+**Các bước**
+1. Trang chủ, ô [[Cài đặt]], bấm [[Ai đã nhận tin Zalo]].
+2. Kéo xuống phần Người giữ việc theo mảng: Công nợ nhà cung cấp, Tiền và đối soát, Hoá đơn và giá sỉ.
+3. Bấm [[Chọn người]] ở mảng cần giao, gõ tên để tìm, tích một hoặc vài người, bấm [[Lưu người giữ]].
+4. Muốn quay về gửi cả phòng thì bấm [[Gửi cả phòng]].
+
+**Lưu ý**
+- Người giữ nghỉ việc, đổi vai hay tắt loại tin đó thì máy tự gửi người kế tiếp, rồi cả phòng. Tin không bao giờ rơi mất.
+- Người giữ chưa nối Zalo thì nhận chuông app, Zalo đi người kế tiếp. Nhắc người đó nối Zalo ở cùng màn.
+- Nhóm Zalo đã tích loại tin vẫn nhận như cũ.
+
 ## Chọn tin Zalo cho từng nhóm nhận tin
 Từ khoá: nhóm Zalo, nhóm nhận tin, chọn tin nhận, tìm tin Zalo, tin Zalo nội bộ, 34 loại tin, giờ im, mã nhóm, thêm nhóm Zalo, không nhận được tin Zalo
 

@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v930
+- Tin Zalo hồ sơ thanh toán tới đúng người
+- Chọn người giữ việc theo mảng cho tin Zalo
+Mới: Hồ sơ thanh toán báo Zalo riêng đúng người ở mọi bước (chờ kế toán, chờ giám đốc, đã duyệt, từ chối, đã chuyển tiền); link mở thẳng đúng hồ sơ. | Tin Zalo hồ sơ thanh toán tới đúng người
+Mới: Chọn người giữ mảng Công nợ, Tiền và đối soát, Hoá đơn và giá sỉ; chưa chọn thì gửi cả phòng như trước. | Chọn người giữ việc theo mảng cho tin Zalo
+Việc Kế toán / Thu mua: Giám đốc mở Cài đặt, Ai đã nhận tin Zalo, chọn người giữ mảng Công nợ nhà cung cấp. Ai chưa nối Zalo thì nối ở Cài đặt, Nhận tin việc qua Zalo. | Chọn người giữ việc theo mảng cho tin Zalo
+
 ## v929
 - Đề xuất công thức bánh mới
 - Kế toán lên mã và ghi sổ phiếu đề xuất
