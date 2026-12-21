@@ -160,7 +160,7 @@ def _luong_don():
 			dung("màn Hợp đồng không huỷ được đơn event: %s" % loi, "ô Đơn event" in loi)
 			loi = _nem(lambda: hd.sua_nguoi_ky(ten, nguoi_ky_a="Người giả"))
 			dung("màn Hợp đồng không sửa người ký đơn event: %s" % loi, "ô Đơn event" in loi)
-			loi = _nem(lambda: hdc.mo_thuong_thao(ten, "thử"))
+			loi = _nem(lambda: hdc.mo_thuong_thao(ten, "Khách đổi số lượng bánh"))
 			dung("màn Hợp đồng không mở điều chỉnh đơn event: %s" % loi, "ô Đơn event" in loi)
 			dung("danh sách Hợp đồng không có đơn event", ten not in [x.get("name") for x in (hd.danh_sach() or {}).get("rows") or []])
 		la("trạng thái giữ nguyên", frappe.db.get_value("Hop Dong Ban Hang", ten, "trang_thai"), "Đang thực hiện")
