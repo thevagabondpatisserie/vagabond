@@ -608,7 +608,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v868 hoàn cọc khách vào TK cá nhân Giám đốc (anh Việt duyệt ảnh 16/12/2026).
 	thu_hoan_coc_851,
 	# v870 tin việc qua Zalo riêng từng người, chuông app dự phòng (anh Việt chọn A+B 16/12/2026).
-	thu_zalo_rieng_870,
+	thu_zalo_rieng_870, thu_nguoi_giu_930,
 	# v903 nối Zalo riêng bằng link bot gửi, không chép mã (anh Việt chọn 17/12/2026).
 	thu_zalo_noi_link_903,
 	# v858 hồ sơ APP trả trước NCC: gắn hoá đơn đến sau, ngày chi theo sao kê (chị Dung 16/12/2026).

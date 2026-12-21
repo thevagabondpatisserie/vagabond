@@ -275,6 +275,9 @@ Máy chủ: vagabond/zalo_rieng.py. Hai màn:
 
 var zrKq = null;
 var zrDs = null;
+/* v930: người giữ việc theo mảng (nguoi_giu.py). null: chưa đọc hoặc đọc lỗi (phần này ẩn,
+   danh sách người nối vẫn hiện); {ds, sua}. */
+var zrMang = null, zrMangLoi = '';
 var zrLocS = { tt: '', bp: '', ngay: '', tim: '' };
 var zrHen = 0;
 var ZR_TT = [
@@ -554,7 +557,58 @@ async function scrZaloRiengDs() {
   }
   if (!conMan()) return;
   zrDs = ds;
+  zrMang = null; zrMangLoi = '';
+  try { zrMang = await api('vagabond.nguoi_giu.danh_sach_mang', {}); }
+  catch (e2) { zrMangLoi = errMsg(e2); }
+  if (!conMan()) return;
   zrDsVe();
+}
+
+/* THUẦN: khối "Người giữ việc theo mảng". m: {ds:[{mang, bo_phan, ten, giai_thich, nguoi:[{user, ten}]}], sua}. */
+function zrMangHtml(m, loi) {
+  if (loi) return '<div class="sec" style="font-size:13px">Người giữ việc theo mảng</div><div class="card"><div class="emp" style="padding:16px"><div class="e1">⚠️</div><div>' + h(loi) + '</div>' +
+    '<button type="button" class="btn gh" data-zrthu="1" style="margin:12px auto 0;width:auto;padding:0 16px;min-height:44px">Thử lại</button></div></div>';
+  if (!m) return '<div class="sec" style="font-size:13px">Người giữ việc theo mảng</div><div class="card"><div class="emp" style="padding:16px"><div class="e1">⏳</div><div>Đang đọc người giữ việc...</div></div></div>';
+  var ds = m.ds || [];
+  if (!ds.length) return '<div class="sec" style="font-size:13px">Người giữ việc theo mảng</div><div class="card"><div class="emp" style="padding:16px"><div class="e1">📭</div><div>Chưa có mảng việc nào.</div></div></div>';
+  return '<div class="sec" style="font-size:13px">Người giữ việc theo mảng</div>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:0 16px 8px;line-height:1.5">Hồ sơ mới chưa ai nhận thì máy gửi Zalo riêng cho người giữ mảng. Chưa chọn ai thì gửi cả phòng như trước. Người đã đụng hồ sơ (người lập, người đã kiểm) vẫn nhận đúng phần của mình.</div>' +
+    '<div class="card" style="padding:0 12px">' + ds.map(function (x, i) {
+      var co = (x.nguoi || []).length;
+      var ten = co ? x.nguoi.map(function (n) { return h(n.ten); }).join(', ') : 'Chưa chọn: gửi cả phòng ' + h(x.phong || String(x.bo_phan || '').split(',')[0]);
+      var nut = m.sua ? '<div style="display:flex;flex-direction:row;gap:8px;margin-top:8px;flex-wrap:wrap">' +
+        '<button type="button" class="btn" data-zrmang="' + h(x.mang) + '" style="margin:0;width:auto;padding:0 16px;min-height:44px;font-size:14px">' + (co ? 'Đổi người' : 'Chọn người') + '</button>' +
+        (co ? '<button type="button" class="btn gh" data-zrmangbo="' + h(x.mang) + '" style="margin:0;width:auto;padding:0 16px;min-height:44px;font-size:14px">Gửi cả phòng</button>' : '') + '</div>' : '';
+      return '<div style="padding:12px 0;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' +
+        '<div style="display:flex;flex-direction:row;align-items:center;gap:8px"><div style="flex:1;min-width:0;font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">' + h(x.ten) + '</div>' +
+        '<span style="flex:none;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;' + (co ? 'background:#dcfae6;color:#067647">Đã chọn ' + co : 'background:#fef0c7;color:#93370d">Cả phòng') + '</span></div>' +
+        '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:2px;line-height:1.45">' + h(x.giai_thich) + '</div>' +
+        '<div style="font-size:14px;color:var(--ui-ink,#101828);margin-top:6px;overflow-wrap:anywhere">' + ten + '</div>' + nut + '</div>';
+    }).join('') + '</div>';
+}
+
+async function zrMangChon(ma) {
+  var x = ((zrMang || {}).ds || []).filter(function (y) { return y.mang === ma; })[0];
+  if (!x) return;
+  var dang = (x.nguoi || []).map(function (n) { return n.user; });
+  /* Chọn trong mọi tài khoản đang bật (danh sách màn này), người cùng bộ phận của mảng xếp trước. */
+  var nguoi = ((zrDs || {}).ds || []).slice().sort(function (a, b) {
+    var ca = (a.bo_phan || []).indexOf(x.bo_phan) >= 0 ? 0 : 1, cb = (b.bo_phan || []).indexOf(x.bo_phan) >= 0 ? 0 : 1;
+    return ca - cb || String(a.ten).localeCompare(String(b.ten), 'vi');
+  });
+  var lc = nguoi.map(function (n) {
+    return { k: n.user, nhan: n.ten, mo_ta: (n.phong_ban || 'Chưa gắn bộ phận') + (n.tt === 'noi' ? ' · đã nối Zalo' : ' · chưa nối Zalo, nhận chuông app') };
+  });
+  var chon = await hoiChonNhieu('Người giữ: ' + x.ten, h(x.giai_thich) + ' Chọn một hoặc vài người.', lc, dang, 'Lưu người giữ');
+  if (!chon) return;
+  await zrMangLuu(ma, chon);
+}
+
+async function zrMangLuu(ma, ds) {
+  var conMan = vgbManNay();
+  busy(true);
+  try { var r = await api('vagabond.nguoi_giu.luu_mang', { mang: ma, nguoi: JSON.stringify(ds) }); busy(false); zrMang = r; toast(ds.length ? 'Đã lưu người giữ việc.' : 'Đã chuyển về gửi cả phòng.', 2500); if (conMan()) zrDsVe(); }
+  catch (er) { busy(false); baoTin(h(errMsg(er)), 'Chưa lưu được'); }
 }
 
 function zrDsVe() {
@@ -588,7 +642,7 @@ function zrDsVe() {
     '<input class="nt" id="zr_link" style="height:46px" placeholder="https://zalo.me/..." value="' + h(kq.link_bot || '') + '" aria-label="Đường mở chat với bot">' +
     '<button type="button" class="btn gh" data-zrlink="1" style="margin:8px 0 0;min-height:44px">Lưu đường mở bot</button></div>' : '';
   var html = '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:0 16px 8px;line-height:1.5">Mỗi người nối Zalo một lần ở Cài đặt > Nhận tin việc qua Zalo, máy gửi riêng việc của bộ phận người đó. ' +
-    'Không cần tạo bot hay thêm bot vào nhóm. Người chưa nối vẫn thấy việc trong app.</div>' + tim + loc3 + dong + link + '<div style="height:16px"></div>';
+    'Không cần tạo bot hay thêm bot vào nhóm. Người chưa nối vẫn thấy việc trong app.</div>' + tim + loc3 + dong + zrMangHtml(zrMang, zrMangLoi) + link + '<div style="height:16px"></div>';
   var k = frame('Ai đã nhận tin Zalo', html, chua ? { footer: '<button type="button" class="btn" data-zrnhac="1" style="margin:0;min-height:48px">Nhắc ' + chua + ' người chưa nối</button>' } : null);
   var o = k.querySelector('#zr_tim');
   if (o) o.oninput = function () {
@@ -604,6 +658,14 @@ async function zrDsBam(e) {
   if ((t = e.target.closest('[data-zrbp]'))) { zrLocS.bp = t.getAttribute('data-zrbp'); zrDsVe(); return; }
   if ((t = e.target.closest('[data-zrngay]'))) { zrLocS.ngay = t.getAttribute('data-zrngay'); zrDsVe(); return; }
   if (e.target.closest('[data-zrbo]')) { zrLocS = { tt: '', bp: '', ngay: '', tim: '' }; zrDsVe(); return; }
+  if (e.target.closest('[data-zrthu]')) { go(scrZaloRiengDs, true); return; }
+  if ((t = e.target.closest('[data-zrmang]'))) { await zrMangChon(t.getAttribute('data-zrmang')); return; }
+  if ((t = e.target.closest('[data-zrmangbo]'))) {
+    var ma = t.getAttribute('data-zrmangbo');
+    var ok = await confirmSheet('Gửi cả phòng?', 'Bỏ người giữ mảng này. Hồ sơ mới chưa ai nhận sẽ gửi Zalo cho mọi người trong phòng như trước.', 'Gửi cả phòng');
+    if (ok) await zrMangLuu(ma, []);
+    return;
+  }
   if (e.target.closest('[data-zrlink]')) {
     var v = (document.getElementById('zr_link') || {}).value || '';
     busy(true);

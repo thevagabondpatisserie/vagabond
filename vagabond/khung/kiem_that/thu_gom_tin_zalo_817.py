@@ -38,7 +38,7 @@ def _dung_viec(cac_han2):
 	return ten
 
 
-V1_DU = "kt_de_nghi_chi, kt_app_da_duyet, kt_app_tra_lai, kt_app_da_chi, kt_de_nghi_chi_da_chi"
+V1_DU = "kt_de_nghi_chi, kt_hstt_cho_kiem, kt_hstt_da_duyet, kt_app_da_duyet, kt_app_tra_lai, kt_app_da_chi, kt_de_nghi_chi_da_chi"
 
 
 @ca("v817 thật: bản vá execute() không mở rộng tin nhóm đang nhận (tích đủ loại mới sang mã gom, tích một phần giữ mã nguồn, nhóm chỉ nhận đăng ký sỉ giữ nguyên, không tự tích tin ứng viên 3 ngày), bậc hai kiểm kê 48 lên 72, chạy lại không đổi; dòng thật không bị đụng")
