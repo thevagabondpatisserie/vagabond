@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v925
+## v926
 - Duyệt hồ sơ trừ tiền Meta
 - Hồ sơ từng lần Meta trừ tiền thẻ (thẻ Trừ thẻ)
 - Sao kê chưa có chứng từ: ngân hàng tự trừ nợ thẻ tín dụng

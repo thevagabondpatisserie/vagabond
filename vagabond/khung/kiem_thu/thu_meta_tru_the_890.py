@@ -448,3 +448,14 @@ def _duyet_luu_khoa():
 				delattr(frappe.db, ten)
 			else:
 				setattr(frappe.db, ten, ham)
+
+
+@ca("v925 Codex #903: tài khoản có cả vai lập lẫn vai duyệt mở hồ sơ thấy Duyệt, Trả lại; không bị thay bằng Gửi duyệt")
+def _man_hai_vai():
+	k = _kq()["hai_vai"]
+	dung("không lỗi: %s" % k.get("loi"), "loi" not in k)
+	for tt in ("Chưa lập", "Chờ duyệt"):
+		x = k.get(tt) or {}
+		la("%s: có Trả lại" % tt, x.get("co_duyet"), True)
+		la("%s: không có Gửi duyệt" % tt, x.get("khong_gui"), True)
+		la("%s: bấm Duyệt gọi máy chủ" % tt, x.get("so_duyet"), 1)

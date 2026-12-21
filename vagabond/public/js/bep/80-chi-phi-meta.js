@@ -804,7 +804,9 @@ async function qmtHoSo(ten) {
   }
   if (!conMan()) return;
   function dong(k, v) { return '<div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #f2f4f7;font-size:14px"><span style="flex:0 0 118px;color:#667085">' + k + '</span><span style="flex:1;min-width:0;font-weight:600;word-break:break-word">' + v + '</span></div>'; }
-  var sua = d.duoc_lap;
+  /* Codex #903: người có cả hai vai (kế toán kiêm lập, quản trị) thì màn là màn duyệt: có Duyệt, Trả lại;
+     không thay bằng Gửi duyệt. Cùng luật với nút trên dòng danh sách (duoc_lap && !duoc_duyet). */
+  var sua = d.duoc_lap && !d.duoc_duyet;
   var gcGiu = (QMT_GC_GIU && QMT_GC_GIU.ten === ten) ? QMT_GC_GIU.v : null;
   QMT_GC_GIU = null;
   var html = '<div style="display:flex;justify-content:space-between;align-items:center;margin:0 2px 8px"><b style="font-size:15px">' + h(d.name) + '</b>' + qcmChipMau(QMT_TT, d.trang_thai) + '</div>' +

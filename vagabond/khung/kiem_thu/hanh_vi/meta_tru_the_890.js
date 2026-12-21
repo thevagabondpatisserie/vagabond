@@ -127,6 +127,18 @@ async function caKeToan() {
   return { khong_gui: khongGui, chua_bl_huy_thi_khong_duyet: huy, so_duyet: duyet.length, duyet_ten: duyet[0] && duyet[0].a.ten,
     tra_rong: traRong, tra: tra.map(x => x.a) };
 }
+/* Codex #903: tài khoản có cả hai vai (duoc_lap và duoc_duyet cùng bật) thấy Duyệt, Trả lại, không thấy Gửi duyệt. */
+async function caHaiVai() {
+  const ra = {};
+  for (const tt of ['Chưa lập', 'Chờ duyệt']) {
+    const s = mayChu(hs(tt, 1, 1, true)), a = appMoi(s);
+    await a.mo('qmtHoSo("HS-META-GIA-1")');
+    a.g.__dapCo.push(true);
+    await a.bam('#qmtDuyet');
+    ra[tt] = { co_duyet: !!a.tim('#qmtTra'), khong_gui: !a.tim('#qmtGui'), so_duyet: s.lan('vagabond.meta_tru_the.duyet').length };
+  }
+  return ra;
+}
 /* Codex #850: Marketing gõ ghi chú rồi Đính biên lai: màn vẽ lại vẫn giữ chữ đang gõ. */
 async function caGiuGhiChu() {
   const s = mayChu(hs('Chưa lập', 1, 0, false)), a = appMoi(s);
@@ -311,7 +323,7 @@ async function caXemPdf(choMo) {
 }
 (async () => {
   const kq = {};
-  for (const [ten, f] of [['ca_loat', caCaLoat], ['huy_ca_loat', caHuyCaLoat], ['gui', caGui], ['ke_toan', caKeToan], ['giu_ghi_chu', caGiuGhiChu], ['nhap', caNhap], ['doi_the', caDoiThe], ['roi_sau_bam', caRoiSauBam], ['dinh_roi_man', caDinhRoiMan], ['xem_bl', caXemBl], ['pdf_mo', () => caXemPdf(true)], ['pdf_chan', () => caXemPdf(false)], ['duyet_ca', caDuyetCa]]) {
+  for (const [ten, f] of [['ca_loat', caCaLoat], ['huy_ca_loat', caHuyCaLoat], ['gui', caGui], ['ke_toan', caKeToan], ['giu_ghi_chu', caGiuGhiChu], ['nhap', caNhap], ['doi_the', caDoiThe], ['roi_sau_bam', caRoiSauBam], ['dinh_roi_man', caDinhRoiMan], ['xem_bl', caXemBl], ['pdf_mo', () => caXemPdf(true)], ['pdf_chan', () => caXemPdf(false)], ['duyet_ca', caDuyetCa], ['hai_vai', caHaiVai]]) {
     try { kq[ten] = await f(); } catch (e) { kq[ten] = { loi: String(e && e.stack || e) }; }
   }
   process.stdout.write(JSON.stringify(kq));
