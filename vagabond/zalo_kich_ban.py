@@ -1957,6 +1957,15 @@ KB_DO_HIEU_QUA = tuple(k["ma"] for k in KICH_BAN if k.get("doi_chung"))
 KB_MUA_SAU_TIN = tuple(k["ma"] for k in KICH_BAN if not k.get("doi_chung")
 	and k["ma"] in ("bao_diem", "nhac_diem", "nhac_sinh_nhat", "sinh_nhat", "nhac_dip", "nhac_han", "gioi_thieu"))
 NGAY_MUA_SAU_TIN = 7
+# Mốc MUA của hoá đơn `si` cho mọi số "khách mua sau tin" của báo cáo tuần (Codex PR 898
+# 711df07): bill quầy lưu nháp rồi ghi sổ sau thì si.creation là lúc tạo nháp; lúc khách
+# mua thật là lúc ghi sổ, đọc ở dòng tích điểm hook cộng điểm ghi đúng lúc đó (cùng luật
+# _don_da_nhan). Đơn giao Pancake LUÔN lấy lúc tạo (đồng bộ dựng hoá đơn khi Đã nhận, tích
+# điểm có thể muộn hơn; Codex PR 898 2bafe2a), như _don_da_nhan chỉ đọc dòng tích điểm cho
+# bill không có custom_pancake_id. Bill không tích điểm thì cũng lấy lúc tạo.
+MOC_MUA_SQL = """(case when ifnull(si.custom_pancake_id, '') != '' then si.creation
+				else coalesce((select min(d.creation) from `tabVagabond So Diem` d where d.hoa_don = si.name
+				and d.loai = 'Tich tu hoa don'), si.creation) end)"""
 
 
 def ty_le(a, b):
@@ -2030,17 +2039,19 @@ def _so_mua_sau_tin(luc):
 		return {}
 	ra = {}
 	ky = "interval %d day" % NGAY_MUA_SAU_TIN
+	moc = MOC_MUA_SQL
 	dk_don = """si.customer = t.khach and si.docstatus = 1 and ifnull(si.is_return, 0) = 0 and ifnull(si.vgb_huy, 0) = 0"""
 	dk_tin = """kich_ban in %(kb)s and trang_thai = %(tt)s and luc_gui >= %(tu)s and luc_gui < %(den)s"""
 	# Đơn nằm trong 7 ngày sau một tin nào đó của đúng khách, đúng kịch bản, trong kỳ.
 	sau_tin = """exists(select 1 from `tabVagabond Tin Zalo Khach` t2 where t2.kich_ban = t.kich_ban and t2.khach = t.khach
 				and t2.trang_thai = %(tt)s and t2.luc_gui >= %(tu)s and t2.luc_gui < %(den)s
-				and si.creation > t2.luc_gui and si.creation < date_add(t2.luc_gui, """ + ky + """))"""
+				and """ + moc + """ > t2.luc_gui and """ + moc + """ < date_add(t2.luc_gui, """ + ky + """))"""
 	for r in frappe.db.sql("""select t.kich_ban,
 			exists(select 1 from `tabSales Invoice` si where """ + dk_don + """ and """ + sau_tin + """) sau,
 			exists(select 1 from `tabSales Invoice` si where """ + dk_don + """
-				and si.creation < t.moc and date_add(si.creation, """ + ky + """) >= t.moc) truoc
-		from (select kich_ban, khach, min(luc_gui) moc from `tabVagabond Tin Zalo Khach`
+				and """ + moc + """ < t.moc and """ + moc + """ >= t.moc_truoc) truoc
+		from (select kich_ban, khach, min(luc_gui) moc,
+				date_add(min(luc_gui), interval -""" + str(NGAY_MUA_SAU_TIN) + """ day) moc_truoc from `tabVagabond Tin Zalo Khach`
 			where """ + dk_tin + """ and ifnull(khach, '') != '' group by kich_ban, khach) t""",
 			{"kb": KB_MUA_SAU_TIN, "tt": TT_GUI,
 			"tu": luc - timedelta(days=30 + NGAY_MUA_SAU_TIN), "den": luc - timedelta(days=NGAY_MUA_SAU_TIN)}, as_dict=True):
@@ -2075,7 +2086,7 @@ def _so_bao_cao_tuan(luc):
 		rows = frappe.db.sql("""select t.trang_thai, ifnull(t.loi, '') loi,
 				exists(select 1 from `tabSales Invoice` si where si.customer = t.khach and si.docstatus = 1
 					and ifnull(si.is_return, 0) = 0 and ifnull(si.vgb_huy, 0) = 0
-					and si.creation > t.creation and si.creation < date_add(t.creation, interval 30 day)) mua
+					and """ + MOC_MUA_SQL + """ > t.creation and """ + MOC_MUA_SQL + """ < date_add(t.creation, interval 30 day)) mua
 			from `tabVagabond Tin Zalo Khach` t
 			where t.kich_ban in %s and t.creation >= %s and t.creation < %s""",
 			(KB_DO_HIEU_QUA, luc - timedelta(days=37), luc - timedelta(days=30)), as_dict=True)
