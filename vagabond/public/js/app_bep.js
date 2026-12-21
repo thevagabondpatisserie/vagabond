@@ -34965,8 +34965,8 @@ function dcDonNay(d) {
   return '<div data-dckhoi style="margin-top:9px;background:' + (tre ? '#fff1f0;border:1.5px solid #fecdca' : '#f7f8fa;border:1.5px solid #e5e7eb') +
     ';border-radius:10px;padding:10px 12px">' +
     '<div style="font-size:13px;line-height:1.55;color:' + (tre ? '#7a271a' : '#374151') + '">' +
-    (d.dang_nhan ? '<b>Kho đang nhận hàng của đơn này</b>, phiếu nhập kho chưa ghi sổ. Nhắc Kho ghi sổ phiếu nhập, đừng huỷ phần chưa giao. Đơn này không chặn đặt thêm.' :
-      tre ? '<b>Trễ hẹn ' + d.tre_ngay + ' ngày.</b> Hỏi nhà cung cấp rồi chọn: không giao nữa thì Huỷ phần chưa giao; hứa giao thì Hẹn lại ngày giao. Chưa chọn thì không đặt thêm được món của đơn này.'
+    (d.dang_nhan ? '<b>Kho đang nhận hàng của đơn này</b>, phiếu nhập kho chưa ghi sổ. Nhắc Kho ghi sổ phiếu nhập, đừng huỷ phần chưa giao. ' :
+      tre ? '<b>Trễ hẹn ' + d.tre_ngay + ' ngày.</b> Hỏi nhà cung cấp rồi chọn: không giao nữa thì Huỷ phần chưa giao; hứa giao thì Hẹn lại ngày giao. Chưa chọn thì nhà cung cấp dễ giao gộp với đơn mới.'
       : 'Nhà cung cấp báo không giao nữa thì Huỷ phần chưa giao; đổi ngày giao thì Hẹn lại ngày giao.') + '</div>' +
     '<div style="display:flex;gap:8px;margin-top:8px">' +
     '<button type="button" class="btn gh" data-dchuy="' + h(d.name) + '" style="flex:1;margin:0;min-height:44px;font-size:13px;color:#b3261e;border-color:#fecdca">Huỷ phần chưa giao</button>' +
@@ -81734,11 +81734,8 @@ async function gmChot(g) {
   var dong = gmDongChot(g);
   var hong = dong.filter(function (x) { return x.sl == null || isNaN(Number(x.sl)) || Number(x.sl) < 0; });
   if (hong.length) return toast('Còn ô số mua để trống hoặc gõ sai, gõ 0 nếu chưa mua đợt này', 5000);
-  /* v930: máy chủ chặn món còn đơn cũ quá hẹn; báo ngay tại đây, nói rõ món nào và bấm gì. */
+  /* v930: món còn đơn cũ quá hẹn chỉ được NHẮC trong hộp xác nhận, vẫn chốt được (anh Việt 21/12 tối). */
   var cu = (g.mon || []).filter(function (m) { return (m.don_qua_hen || []).length && Number(gmSoMua(m)) > 0; });
-  if (cu.length) {
-    return toast((cu.length === 1 ? cu[0].ten : cu.length + ' món') + ' còn đơn cũ quá hẹn chưa giao. Bấm Huỷ phần chưa giao hoặc Hẹn lại ngày giao ngay dưới tên món, hoặc gõ 0 nếu chưa mua đợt này.', 8000);
-  }
   var ncc = '', tenNcc = g.ten_ncc;
   if (!g.ncc) {
     var c = await gmChonNcc();
@@ -81751,6 +81748,7 @@ async function gmChot(g) {
     (gmTien(g) ? '\nTạm tính ' + money(gmTien(g)) + ' đ' + (gmThue(g) ? ' + VAT ' + money(gmThue(g)) + ' đ = ' + money(gmTien(g) + gmThue(g)) + ' đ' : '') +
       '. VAT theo mẫu thuế khai trên từng món; sai thì sửa mẫu thuế của món trước khi chốt.' : '') +
     (so0 ? '\n\n' + so0 + ' món gõ 0: các dòng xin đó bị từ chối, ghi lý do "chưa mua đợt này".' : '') +
+    (cu.length ? '\n\nLưu ý: ' + (cu.length === 1 ? cu[0].ten : cu.length + ' món') + ' còn đơn cũ quá hẹn chưa giao, nhà cung cấp dễ giao gộp. Vẫn chốt được; nên hỏi nhà cung cấp rồi bấm Huỷ phần chưa giao hoặc Hẹn lại ngày giao dưới tên món.' : '') +
     '\n\nĐơn mua chưa gửi nhà cung cấp; gửi ở màn Đơn mua hàng.', 'Chốt đơn')) return;
   busy(1);
   try {

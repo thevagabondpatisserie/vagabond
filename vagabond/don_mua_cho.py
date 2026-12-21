@@ -46,6 +46,11 @@ O_HEN_LAI = "vgb_hen_lai"
 # giao (anh Việt hỏi 21/12/2026 "tiêu chí nào để không đánh giá nhầm"). Phiếu nháp cũ hơn
 # số ngày này không tính, để phiếu nháp bỏ quên không che đơn ma mãi.
 NGAY_PHIEU_NHAP_NHAP = 7
+# Anh Việt 21/12/2026 tối: "đơn trễ hẹn em cho bỏ qua luôn đi đừng có chặn vận hành như vậy,
+# và cũng không cần báo những đơn nào trước ngày 1.12". Đơn có ngày đặt trước mốc này không
+# hiện ở bất kỳ lời nhắc nào (màn xin mua, Gom mua, Desk, chi tiết đơn, tin 08:00), và lập
+# đơn mới KHÔNG bao giờ bị chặn: chỉ nhắc.
+MOC_BAO = "2026-12-01"
 
 
 # ------------------------------------------------------------ phần thuần
@@ -65,6 +70,12 @@ def _so(v):
 		return float(v or 0)
 	except (TypeError, ValueError):
 		return 0.0
+
+
+def la_don_bao(ngay_dat):
+	"""Đơn đặt từ MOC_BAO trở đi mới được nhắc trễ hẹn; trống ngày đặt thì không nhắc. THUẦN."""
+	n = _ngay(ngay_dat)
+	return bool(n) and n >= MOC_BAO
 
 
 def hen_hieu_luc(hen, hen_lai=None):
@@ -138,11 +149,11 @@ def gom_don_mo(dong, hom_nay):
 
 
 def don_chan(theo_mon, cac_ma, bo_qua_don=None):
-	"""Các đơn cũ QUÁ HẸN còn nợ của những món sắp đặt -> chặn ghi sổ đơn mới.
+	"""Các đơn cũ QUÁ HẸN còn nợ của những món sắp đặt -> nhắc khi lập đơn mới (không chặn).
 
-	Đơn còn trong hẹn KHÔNG chặn: đặt thêm khi hàng cũ đang trên đường là việc
-	thường. Đơn kho đang nhận (phiếu nhập nháp gần đây) KHÔNG chặn: hàng đã tới,
-	chỉ chưa ghi sổ. bo_qua_don: tên đơn đang ghi sổ (không tự chặn mình). THUẦN."""
+	Đơn còn trong hẹn KHÔNG nhắc: đặt thêm khi hàng cũ đang trên đường là việc
+	thường. Đơn kho đang nhận (phiếu nhập nháp gần đây) KHÔNG nhắc: hàng đã tới,
+	chỉ chưa ghi sổ. bo_qua_don: tên đơn đang ghi sổ (không tự nhắc mình). THUẦN."""
 	ra = []
 	for ma in sorted(set(cac_ma or [])):
 		for x in (theo_mon or {}).get(ma) or []:
@@ -152,7 +163,7 @@ def don_chan(theo_mon, cac_ma, bo_qua_don=None):
 
 
 def cau_chan(chan):
-	"""Câu báo lỗi khi chặn, kể tối đa 5 dòng rồi "và N dòng nữa". THUẦN."""
+	"""Câu nhắc khi lập đơn mới, kể tối đa 5 dòng rồi "và N dòng nữa". THUẦN."""
 	if not chan:
 		return ""
 	dong = []
@@ -161,9 +172,9 @@ def cau_chan(chan):
 			x["ten_mon"], x["don"], x["ten_ncc"], ngay_vn(x["hen"]), x["tre_ngay"], so_gon(x["con_lai"]), x["dvt"]))
 	if len(chan) > 5:
 		dong.append("- và %d dòng nữa" % (len(chan) - 5))
-	return ("Món này còn đơn cũ quá hẹn mà nhà cung cấp chưa giao. Đặt thêm đơn mới thì nhà cung cấp dễ giao "
-		"gộp cả hai, kho nhận dư:<br>%s<br><br>Vào Đơn mua hàng, mở đơn cũ, bấm \"Huỷ phần chưa giao\" nếu nhà "
-		"cung cấp không giao nữa, hoặc \"Hẹn lại ngày giao\" nếu nhà cung cấp hứa giao. Xong rồi lập lại đơn mới."
+	return ("Đơn mới đã lập. Lưu ý: món này còn đơn cũ quá hẹn mà nhà cung cấp chưa giao, nhà cung cấp dễ "
+		"giao gộp cả hai làm kho nhận dư:<br>%s<br><br>Hỏi nhà cung cấp rồi mở đơn cũ, bấm \"Huỷ phần chưa "
+		"giao\" nếu không giao nữa, hoặc \"Hẹn lại ngày giao\" nếu hứa giao."
 		% "<br>".join(dong))
 
 
@@ -253,7 +264,7 @@ def doc_dong_mo(cac_ma=None, bo_qua_don=None):
 	from frappe.utils import add_days, nowdate
 
 	hen_lai = ("po.%s" % O_HEN_LAI) if co_o_hen_lai() else "null"
-	dk, ts = "", {"eps": EPS, "moc_nhap": add_days(nowdate(), -NGAY_PHIEU_NHAP_NHAP)}
+	dk, ts = "", {"eps": EPS, "moc_nhap": add_days(nowdate(), -NGAY_PHIEU_NHAP_NHAP), "moc_bao": MOC_BAO}
 	if cac_ma is not None:
 		ds = sorted({str(x).strip() for x in cac_ma if str(x or "").strip()})
 		if not ds:
@@ -277,6 +288,7 @@ def doc_dong_mo(cac_ma=None, bo_qua_don=None):
 		where po.docstatus = 1
 			and po.status not in ('Closed', 'Completed')
 			and ifnull(po.vgb_huy, 0) = 0
+			and po.transaction_date >= %(moc_bao)s
 			and poi.qty - poi.received_qty > %(eps)s""" + dk + """
 		group by poi.item_code, po.name""",
 		ts, as_dict=True)
@@ -289,18 +301,24 @@ def don_mo_theo_mon(cac_ma, bo_qua_don=None):
 
 
 def kiem_dat_trung(cac_ma, bo_qua_don=None):
-	"""Ném lỗi nếu món nào còn đơn cũ quá hẹn chưa giao. Gọi trước khi lập đơn."""
-
-	chan = don_chan(don_mo_theo_mon(cac_ma, bo_qua_don), cac_ma, bo_qua_don)
-	if chan:
-		frappe.throw(cau_chan(chan), title="Còn đơn cũ quá hẹn chưa giao")
+	"""Câu nhắc nếu món nào còn đơn cũ quá hẹn chưa giao; rỗng nếu không. KHÔNG ném lỗi:
+	anh Việt 21/12/2026 không cho chặn vận hành."""
+	return cau_chan(don_chan(don_mo_theo_mon(cac_ma, bo_qua_don), cac_ma, bo_qua_don))
 
 
 def chan_dat_trung(doc, method=None):
-	"""Hook Purchase Order before_submit: hàng rào cuối cho MỌI đường lập đơn."""
+	"""Hook Purchase Order before_submit cho MỌI đường lập đơn: chỉ nhắc (thông báo cam), không chặn.
+	Lỗi đọc dữ liệu cũng không được làm ngã việc ghi sổ đơn mua."""
 	cac_ma = [r.get("item_code") for r in (doc.get("items") or []) if r.get("item_code")]
-	if cac_ma:
-		kiem_dat_trung(cac_ma, doc.name)
+	if not cac_ma:
+		return
+	try:
+		cau = kiem_dat_trung(cac_ma, doc.name)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "don_mua_cho: nhắc đơn cũ quá hẹn")
+		return
+	if cau:
+		frappe.msgprint(cau, title="Còn đơn cũ quá hẹn chưa giao", indicator="orange")
 
 
 def _khoa_don(don):
@@ -363,7 +381,7 @@ def tinh_trang(don):
 
 	if not frappe.has_permission("Purchase Order", "read", don):
 		frappe.throw("Không có quyền xem đơn mua %s." % don, frappe.PermissionError)
-	cot = ["name", "docstatus", "status", "per_received", "schedule_date", "vgb_huy"] + (
+	cot = ["name", "docstatus", "status", "per_received", "schedule_date", "transaction_date", "vgb_huy"] + (
 		[O_HEN_LAI] if co_o_hen_lai() else [])
 	d = frappe.db.get_value("Purchase Order", don, cot, as_dict=True) or {}
 	return tinh_trang_thuan(d, nowdate(), don in don_dang_nhan([don]), duoc_thu_mua())
@@ -374,9 +392,11 @@ def tinh_trang_thuan(d, hom_nay, dang_nhan, sua):
 	cho = bool(d) and d.get("docstatus") == 1 and not _so(d.get("vgb_huy")) and \
 		d.get("status") not in ("Closed", "Completed") and _so(d.get("per_received")) < 99.99
 	hen = hen_hieu_luc(d.get("schedule_date"), d.get(O_HEN_LAI)) if d else ""
+	# Đơn đặt trước MOC_BAO: không nhắc trễ hẹn (anh Việt 21/12), nút vẫn còn cho Thu mua dọn.
+	bao = bool(d) and la_don_bao(d.get("transaction_date"))
 	return {"cho_giao": 1 if cho else 0, "hen": hen, "hen_lai": _ngay(d.get(O_HEN_LAI)) if d else "",
-		"qua_hen": 1 if (cho and la_qua_hen(d.get("schedule_date"), d.get(O_HEN_LAI), hom_nay)) else 0,
-		"tre_ngay": so_ngay_tre(d.get("schedule_date"), d.get(O_HEN_LAI), hom_nay) if cho else 0,
+		"qua_hen": 1 if (cho and bao and la_qua_hen(d.get("schedule_date"), d.get(O_HEN_LAI), hom_nay)) else 0,
+		"tre_ngay": so_ngay_tre(d.get("schedule_date"), d.get(O_HEN_LAI), hom_nay) if (cho and bao) else 0,
 		"dang_nhan": 1 if (cho and dang_nhan) else 0, "sua": 1 if sua else 0}
 
 
@@ -469,7 +489,8 @@ def ds_qua_hen(hom_nay=None):
 	hn = _ngay(hom_nay or nowdate())
 	cot = ["name", "supplier_name", "schedule_date", "per_received"] + ([O_HEN_LAI] if co_o_hen_lai() else [])
 	ds = frappe.get_all("Purchase Order", filters={"docstatus": 1, "status": ["not in", ("Closed", "Completed")],
-		"per_received": ["<", 99.99], "schedule_date": ["<", hn], "vgb_huy": ["!=", 1]},
+		"per_received": ["<", 99.99], "schedule_date": ["<", hn], "vgb_huy": ["!=", 1],
+		"transaction_date": [">=", MOC_BAO]},
 		fields=cot, order_by="schedule_date asc", limit_page_length=0)
 	ra = []
 	nhan = don_dang_nhan([d.get("name") for d in ds])

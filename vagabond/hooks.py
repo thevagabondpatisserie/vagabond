@@ -395,7 +395,7 @@ doc_events = {
 			"vagabond.he_so_chung_tu.kiem",
 		],
 		# v930 (anh Việt họp Kho 21/12/2026): món còn đơn cũ quá hẹn chưa giao thì
-		# không ghi sổ được đơn mới, mọi đường lập đơn (don_mua_cho.py).
+		# nhắc khi ghi sổ đơn mới, mọi đường lập đơn; KHÔNG chặn (don_mua_cho.py).
 		"before_submit": ["vagabond.he_so_chung_tu.kiem", "vagabond.don_mua_cho.chan_dat_trung"],
 	},
 	# Tu chon lo cho nguyen lieu bi tru. Xem dau tep lo_hang.py: bep khong

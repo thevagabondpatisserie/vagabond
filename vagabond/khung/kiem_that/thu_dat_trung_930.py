@@ -1,8 +1,8 @@
-"""v930 ca TÍCH HỢP: chặn đặt trùng khi nhà cung cấp chưa giao (anh Việt họp Kho 21/12/2026).
+"""v930 ca TÍCH HỢP: nhắc đặt trùng khi nhà cung cấp chưa giao (không chặn từ 21/12 tối) (anh Việt họp Kho 21/12/2026).
 
 Dựng đơn mua THẬT của nhà cung cấp giả, món giả, kho riêng: đơn cũ quá hẹn chưa giao thì
-ERPNext không ghi sổ được đơn mới cho cùng món (hook before_submit), tới khi Thu mua hẹn lại
-ngày giao hoặc huỷ phần chưa giao. Gọi thật execute() của bản vá tích tin trên nhóm Zalo giả.
+ghi sổ đơn mới cho cùng món vẫn được nhưng có lời nhắc (hook before_submit), tới khi Thu mua
+hẹn lại ngày giao hoặc huỷ phần chưa giao. Đơn đặt trước 01/12/2026 không nhắc ở đâu. Gọi thật execute() của bản vá tích tin trên nhóm Zalo giả.
 Mọi thứ lùi về điểm lưu (nen.py), không đụng đơn mua thật.
 """
 
@@ -39,17 +39,18 @@ def _po(ct, ncc, ma, kho, ngay, hen, so=4):
 		items=[dict(item_code=ma, qty=so, rate=1000, warehouse=kho, schedule_date=hen)])))
 
 
-def _bi_chan(nhan, po):
-	try:
-		po.submit()
-	except frappe.ValidationError as e:
-		dung("%s: câu rõ: %s" % (nhan, str(e)[:140]), "đơn cũ quá hẹn" in str(e))
-		la("%s: đơn mới vẫn nháp" % nhan, frappe.db.get_value("Purchase Order", po.name, "docstatus"), 0)
-	else:
-		raise AssertionError("%s: đơn mới phải bị chặn" % nhan)
+def _nhac(nhan, po, co=True):
+	"""Ghi sổ đơn mới: KHÔNG bao giờ bị chặn (anh Việt 21/12 tối); có đơn cũ quá hẹn thì chỉ có lời nhắc."""
+	frappe.local.message_log = []
+	khong_nem("%s: ghi sổ được" % nhan, po.submit)
+	la("%s: đơn mới đã ghi sổ" % nhan, frappe.db.get_value("Purchase Order", po.name, "docstatus"), 1)
+	la("%s: %s lời nhắc đơn cũ quá hẹn" % (nhan, "có" if co else "không"),
+		"đơn cũ quá hẹn" in str(frappe.local.message_log), co)
+	frappe.local.message_log = []
+	return po
 
 
-@ca("v930 thật: món còn đơn cũ quá hẹn thì không ghi sổ được đơn mới; hẹn lại hay huỷ phần chưa giao thì được; món khác không dính")
+@ca("v930 thật: món còn đơn cũ quá hẹn thì đơn mới vẫn ghi sổ, chỉ nhắc; hẹn lại, huỷ phần chưa giao, đơn trước 01/12 thì không nhắc")
 def _chan_that():
 	from vagabond.khung.kiem_that.gram_bom_252 import _kho_rieng
 
@@ -67,22 +68,29 @@ def _chan_that():
 	la("màn xin mua thấy món đã đặt, trễ 5 ngày", [(x["don"], x["qua_hen"], x["tre_ngay"], x["con_lai"]) for x in theo.get(a) or []],
 		[(cu.name, 1, 5, 4.0)])
 	la("món chưa đặt không có dòng", theo.get(b), None)
-	_bi_chan("đặt lại khi đơn cũ trễ", _po(ct, ncc, a, kho, today(), add_days(today(), 2)))
+	# Anh Việt 21/12 tối: đơn đặt trước 01/12/2026 không báo ở đâu.
+	frappe.db.set_value("Purchase Order", cu.name, "transaction_date", "2026-11-30", update_modified=False)
+	la("đơn đặt 30/11: màn xin mua không báo", don_mua_cho.mon_da_dat('["%s"]' % a)["mon"].get(a), None)
+	la("đơn đặt 30/11: Desk không báo trễ", don_mua_cho.tinh_trang(cu.name)["qua_hen"], 0)
+	dung("đơn đặt 30/11: tin 08:00 không báo", cu.name not in [x["name"] for x in don_mua_cho.ds_qua_hen()])
+	_nhac("đơn cũ đặt 30/11 không nhắc", _po(ct, ncc, a, kho, today(), add_days(today(), 2)), False).cancel()
+	frappe.db.set_value("Purchase Order", cu.name, "transaction_date", add_days(today(), -12), update_modified=False)
+	_nhac("đặt lại khi đơn cũ trễ", _po(ct, ncc, a, kho, today(), add_days(today(), 2))).cancel()
 	khac = _po(ct, ncc, b, kho, today(), add_days(today(), 2))
-	khong_nem("món khác không dính", khac.submit)
-	# Đơn còn trong hẹn không chặn: đặt thêm khi hàng cũ đang trên đường là việc thường.
+	_nhac("món khác không dính", khac, False)
+	# Đơn còn trong hẹn không nhắc: đặt thêm khi hàng cũ đang trên đường là việc thường.
 	them = _po(ct, ncc, b, kho, today(), add_days(today(), 3))
-	khong_nem("đơn cũ còn trong hẹn không chặn", them.submit)
+	_nhac("đơn cũ còn trong hẹn không nhắc", them, False)
 	# Hẹn lại: đơn cũ ra khỏi quá hẹn tới ngày đó.
 	r = khong_nem("hẹn lại ngày giao", lambda: don_mua_cho.hen_lai(cu.name, add_days(today(), 3), "NCC hứa giao"))
 	la("ghi ô hẹn lại", (r or {}).get("hen_lai"), add_days(today(), 3))
 	la("ô hẹn lại trên đơn", str(frappe.db.get_value("Purchase Order", cu.name, don_mua_cho.O_HEN_LAI)), add_days(today(), 3))
 	moi = _po(ct, ncc, a, kho, today(), add_days(today(), 2))
-	khong_nem("hẹn lại xong thì đặt thêm được", moi.submit)
+	_nhac("hẹn lại xong thì không nhắc", moi, False)
 	moi.cancel()
-	# NCC lại trễ hẹn lại: chặn tiếp; Thu mua huỷ phần chưa giao thì được.
+	# NCC lại trễ hẹn lại: nhắc tiếp; Thu mua huỷ phần chưa giao thì được.
 	frappe.db.set_value("Purchase Order", cu.name, don_mua_cho.O_HEN_LAI, add_days(today(), -1), update_modified=False)
-	_bi_chan("trễ cả hẹn lại", _po(ct, ncc, a, kho, today(), add_days(today(), 2)))
+	_nhac("trễ cả hẹn lại", _po(ct, ncc, a, kho, today(), add_days(today(), 2))).cancel()
 	# Anh Việt hỏi tiêu chí (21/12): kho đã nhận, phiếu nhập còn nháp thì không coi là chưa giao.
 	from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_receipt
 
@@ -96,7 +104,7 @@ def _chan_that():
 	dung("tin 08:00: đơn kho đang nhận không vào nhóm cần chọn",
 		all(x["dang_nhan"] == 1 and x["can_chon"] == 0 for x in don_mua_cho.ds_qua_hen() if x["name"] == cu.name))
 	dang = _po(ct, ncc, a, kho, today(), add_days(today(), 2))
-	khong_nem("kho đang nhận đơn cũ thì đặt thêm được", dang.submit)
+	_nhac("kho đang nhận đơn cũ thì không nhắc", dang, False)
 	dang.cancel()
 	# Chứng từ không xoá được (chung_tu.chan_xoa): phiếu nháp bỏ đi là huỷ mềm. Phiếu huỷ mềm không che đơn ma.
 	from vagabond import chung_tu
@@ -104,12 +112,12 @@ def _chan_that():
 	if frappe.db.has_column("Purchase Receipt", "vgb_huy"):
 		chung_tu.danh_dau_huy(frappe.get_doc("Purchase Receipt", pn.name), "Phiếu nhập thử của ca")
 		la("phiếu nhập nháp đã huỷ mềm thì đơn cũ lại tính chưa giao", don_mua_cho.tinh_trang(cu.name)["dang_nhan"], 0)
-		_bi_chan("phiếu nhập nháp đã huỷ thì chặn lại", _po(ct, ncc, a, kho, today(), add_days(today(), 2)))
+		_nhac("phiếu nhập nháp đã huỷ thì nhắc lại", _po(ct, ncc, a, kho, today(), add_days(today(), 2))).cancel()
 	else:
-		# Không có ô huỷ mềm thì phiếu nháp không bỏ được; dời ngày tạo ra ngoài 7 ngày để đơn cũ lại bị chặn.
+		# Không có ô huỷ mềm thì phiếu nháp không bỏ được; dời ngày tạo ra ngoài 7 ngày để đơn cũ lại được nhắc.
 		frappe.db.set_value("Purchase Receipt", pn.name, "creation", add_days(today(), -8), update_modified=False)
 		la("phiếu nhập nháp cũ hơn 7 ngày thì đơn cũ lại tính chưa giao", don_mua_cho.tinh_trang(cu.name)["dang_nhan"], 0)
-		_bi_chan("phiếu nhập nháp cũ thì chặn lại", _po(ct, ncc, a, kho, today(), add_days(today(), 2)))
+		_nhac("phiếu nhập nháp cũ thì nhắc lại", _po(ct, ncc, a, kho, today(), add_days(today(), 2))).cancel()
 	# Codex #912: người chỉ có vai Thu mua (không vai kho, không Purchase/Stock) huỷ được phần chưa giao.
 	email = _nguoi_thu_mua()
 	goc = frappe.session.user
@@ -126,7 +134,7 @@ def _chan_that():
 		frappe.set_user(goc)
 	la("đơn cũ đã đóng", frappe.db.get_value("Purchase Order", cu.name, "status"), "Closed")
 	sau = _po(ct, ncc, a, kho, today(), add_days(today(), 2))
-	khong_nem("huỷ phần chưa giao xong thì đặt được", sau.submit)
+	_nhac("huỷ phần chưa giao xong thì không nhắc", sau, False)
 	try:
 		don_mua_cho.hen_lai(cu.name, add_days(today(), 3))
 	except frappe.ValidationError as e:

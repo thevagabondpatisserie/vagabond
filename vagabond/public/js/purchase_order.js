@@ -61,12 +61,12 @@ function vgbThueDonMua(frm) {
 }
 
 /* v930 (anh Việt họp Kho 21/12/2026): đơn đã ghi sổ còn chờ giao có hai nút Huỷ phần chưa
-   giao, Hẹn lại ngày giao như app (don_mua_cho.py). Máy chủ chặn đơn mới cho món còn đơn cũ
-   quá hẹn, cả trên Desk. Trạng thái đọc từ máy chủ (một nguồn chữ "quá hẹn"). */
+   giao, Hẹn lại ngày giao như app (don_mua_cho.py). Lập đơn mới cho món còn đơn cũ
+   quá hẹn chỉ được nhắc, không chặn. Trạng thái đọc từ máy chủ (một nguồn chữ "quá hẹn"). */
 function vgbDonChoGiaoCau(t) {
 	if (!t || !t.cho_giao) return null;
 	if (t.dang_nhan) return {mau: 'blue', cau: 'Kho đang nhận hàng của đơn này, phiếu nhập kho chưa ghi sổ. Nhắc Kho ghi sổ phiếu nhập, đừng huỷ phần chưa giao.'};
-	if (t.qua_hen) return {mau: 'red', cau: 'Trễ hẹn ' + t.tre_ngay + ' ngày, nhà cung cấp chưa giao đủ. Chưa bấm Huỷ phần chưa giao hoặc Hẹn lại ngày giao thì không lập được đơn mới cho món của đơn này.'};
+	if (t.qua_hen) return {mau: 'red', cau: 'Trễ hẹn ' + t.tre_ngay + ' ngày, nhà cung cấp chưa giao đủ. Hỏi nhà cung cấp rồi bấm Huỷ phần chưa giao hoặc Hẹn lại ngày giao, để đơn mới không bị giao gộp.'};
 	return null;
 }
 

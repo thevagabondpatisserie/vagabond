@@ -15,9 +15,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v930
 - Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
 - Món đã đặt mà nhà cung cấp chưa giao khi xin mua
-Mới: món còn đơn cũ quá hẹn chưa giao thì không lập được đơn mới, Thu mua chọn Huỷ phần chưa giao hoặc Hẹn lại ngày giao. | Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
+Mới: lập đơn mới cho món còn đơn cũ quá hẹn chưa giao thì máy nhắc (không chặn), Thu mua chọn Huỷ phần chưa giao hoặc Hẹn lại ngày giao; đơn đặt trước 01/12 không nhắc. | Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
 Mới: bộ phận xin mua thấy món đã đặt mà chưa về, có nút Nhắc Thu mua; 08:00 nhóm Bếp, cửa hàng nhận tin món mình xin trễ hẹn. | Món đã đặt mà nhà cung cấp chưa giao khi xin mua
-Việc Kế toán / Thu mua: mở Đơn mua hàng, nhóm Trễ hẹn, từng đơn bấm Huỷ phần chưa giao hoặc Hẹn lại ngày giao để dọn đơn cũ. | Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
+Việc Kế toán / Thu mua: đơn đặt từ 01/12 trễ hẹn thì mở đơn, bấm Huỷ phần chưa giao hoặc Hẹn lại ngày giao để dọn đơn cũ. | Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
 
 ## v929
 - Đề xuất công thức bánh mới

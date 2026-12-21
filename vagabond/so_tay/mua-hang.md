@@ -362,18 +362,18 @@ Từ khoá: đơn cũ quá hẹn, trễ hẹn, nhà cung cấp quên giao, khôn
 |---|---|---|
 | Thu mua | Đơn mua hàng (bấm vào đơn), Gom yêu cầu mua | [[Huỷ phần chưa giao]], [[Hẹn lại ngày giao]] |
 
-Món còn đơn cũ quá ngày hẹn mà nhà cung cấp chưa giao thì máy không cho ghi sổ đơn mới cho món đó (cả trên app lẫn Desk), để nhà cung cấp không giao gộp hai đơn làm kho nhận dư.
+Món còn đơn cũ quá ngày hẹn mà nhà cung cấp chưa giao thì máy NHẮC khi lập đơn mới cho món đó (cả trên app lẫn Desk), không chặn: nhà cung cấp dễ giao gộp hai đơn làm kho nhận dư. Đơn đặt trước 01/12/2026 không được nhắc ở đâu.
 
 **Các bước**
 1. Hỏi nhà cung cấp còn giao không.
 2. Không giao nữa: bấm [[Huỷ phần chưa giao]], ghi lý do. Kho không nhận phần đó nữa; số đã nhận giữ nguyên.
-3. Hứa giao: bấm [[Hẹn lại ngày giao]], chọn ngày (tới 60 ngày). Hết ngày đó mà chưa giao thì bị chặn lại.
-4. Ở Gom yêu cầu mua, món có chip đỏ Đơn cũ quá hẹn có hai nút ngay dưới tên món. Chip lọc Đơn cũ quá hẹn gom các món này.
+3. Hứa giao: bấm [[Hẹn lại ngày giao]], chọn ngày (tới 60 ngày). Hết ngày đó mà chưa giao thì máy nhắc lại.
+4. Ở Gom yêu cầu mua, món có chip đỏ Đơn cũ quá hẹn có hai nút ngay dưới tên món; bấm Chốt đơn vẫn được, hộp xác nhận nhắc tên món. Chip lọc Đơn cũ quá hẹn gom các món này.
 5. Trên Desk: mở đơn, bấm nhóm nút [[Đơn chưa giao]] ở đầu form.
 
 **Lưu ý**
-- Đơn còn trong hẹn không chặn: đặt thêm khi hàng cũ đang trên đường vẫn được.
-- Kho đã nhận mà phiếu nhập kho còn nháp (tạo trong 7 ngày) thì đơn không tính là chưa giao, không chặn: nhắc Kho ghi sổ phiếu nhập, đừng huỷ.
+- Đơn còn trong hẹn không nhắc: đặt thêm khi hàng cũ đang trên đường là việc thường.
+- Kho đã nhận mà phiếu nhập kho còn nháp (tạo trong 7 ngày) thì đơn không tính là chưa giao, không nhắc: nhắc Kho ghi sổ phiếu nhập, đừng huỷ.
 - Tin 08:00 đơn mua trễ hẹn ghi "cần chọn" khi đơn trễ từ 3 ngày mà chưa về món nào.
 
 ## Tạo nhà cung cấp mới

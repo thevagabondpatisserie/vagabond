@@ -264,14 +264,14 @@ def ds():
 		frappe.log_error(frappe.get_traceback(), "gom_mua: thuế của món")
 	nhom = gom(dong, ncc, bc, gia, anh, ten, thue)
 	# v930: món còn đơn cũ quá hẹn chưa giao thì hiện ngay trên thẻ món, kèm hai nút
-	# Huỷ phần chưa giao, Hẹn lại ngày giao (không chọn thì không chốt được món đó).
+	# Huỷ phần chưa giao, Hẹn lại ngày giao. Chỉ nhắc, vẫn chốt được (anh Việt 21/12 tối).
 	try:
 		from vagabond import don_mua_cho
 
 		cu = don_mua_cho.don_mo_theo_mon(cac_ma) if cac_ma else {}
 		for g in nhom:
 			for m in g["mon"]:
-				# Một nguồn với hàng rào máy chủ: đơn kho đang nhận không chặn (Codex #912).
+				# Một nguồn với lời nhắc lúc ghi sổ đơn mua: đơn kho đang nhận không nhắc (Codex #912).
 				m["don_qua_hen"] = don_mua_cho.don_chan(cu, [m["ma"]])
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "gom_mua: đơn cũ quá hẹn")
@@ -396,12 +396,6 @@ def chot(ncc, dong, ncc_chon=None):
 		chia.update(phan)
 		for d in cac:
 			theo_phieu.setdefault(d["phieu"], {})[d["ten"]] = phan.get(d["ten"], 0)
-
-	# v930: món sắp mua còn đơn cũ quá hẹn chưa giao thì dừng TRƯỚC khi ghi gì (không để
-	# lại đơn nháp, không ghi phần duyệt). Hook before_submit của đơn mua là hàng rào cuối.
-	from vagabond import don_mua_cho
-
-	don_mua_cho.kiem_dat_trung([ma for ma, sl in so.items() if flt(sl) > EPS])
 
 	nguoi, luc = frappe.session.user, now_datetime()
 	ly_do_0 = "Thu mua gom đơn %s: chưa mua đợt này" % getdate(nowdate()).strftime("%d/%m")

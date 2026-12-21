@@ -69,7 +69,7 @@ function appMoi() {
     'toast = function (s) { window.TOAST.push(String(s)); }; busy = function () {};',
     'api = function (m, a) { return window.__api(m, a); }; rawCall = api;',
     'window.__tl = null; promptSheet = function () { return Promise.resolve(window.__tl); };',
-    'window.__xn = true; confirmSheet = function () { return Promise.resolve(window.__xn); };',
+    'window.__xn = true; window.XN = []; confirmSheet = function (t, m) { window.XN.push(String(m || "")); return Promise.resolve(window.__xn); };',
     'window.__ngay = "2026-12-24"; hoiNgay = function () { return Promise.resolve(window.__ngay); };',
     'S.user = "thu@vagabond.invalid"; S.roles = ["Purchase User"];'
   ].join('\n'));
@@ -132,12 +132,13 @@ const NO_NEN = [];
   a.chay('GM.sua = {};');
   const truoc = a.goi.length;
   await a.chay('gmChot')({ ncc: 'NCC-1', ten_ncc: 'NCC giả', so_phieu: 1, mon: [mon, sach] }); await nghi();
-  kq.chot = { toast: a.chay('window.TOAST.slice(-1)[0]'), goi: a.goi.slice(truoc).map(x => x.m) };
-  /* Gõ 0 cho món có đơn cũ thì không chặn tại máy (đi tiếp tới hộp xác nhận). */
+  kq.chot = { nhac: a.chay('window.XN.slice(-1)[0]').indexOf('Lưu ý: Bột giả còn đơn cũ quá hẹn chưa giao') >= 0,
+    chot: a.goi.slice(truoc).map(x => x.m).indexOf('gom_mua.chot') >= 0 };
+  /* Gõ 0 cho món có đơn cũ thì không nhắc trong hộp xác nhận. */
   a.chay('GM.sua = {"NL-1": 0}; window.__xn = false;');
   const t2 = a.chay('window.TOAST.length');
   await a.chay('gmChot')({ ncc: 'NCC-1', ten_ncc: 'NCC giả', so_phieu: 1, mon: [mon, sach] }); await nghi();
-  kq.chot_0 = a.chay('window.TOAST.slice(' + t2 + ')');
+  kq.chot_0 = { toast: a.chay('window.TOAST.slice(' + t2 + ')'), nhac: a.chay('window.XN.slice(-1)[0]').indexOf('Lưu ý') >= 0 };
   a.chay('window.__xn = true;');
   /* Codex #912: nhiều đơn cũ thì hiện 2 đơn đầu, số đếm và nút Xem thêm; bấm thì bung đủ. */
   const bon = [1, 2, 3, 4].map(i => DON('PO-' + i, true, i));
