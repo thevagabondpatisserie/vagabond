@@ -126,14 +126,20 @@ def _chuan(du_lieu):
 	kh = str(d.get("khach_hang") or "").strip()
 	ten_kh = " ".join(str(d.get("ten_khach") or "").split())
 	sdt = " ".join(str(d.get("sdt_khach") or "").split())
+	# v930 (anh Việt 21/12 trên canvas): khách công ty mới ghi tên công ty, mã số thuế ngay trên form.
+	ten_cty = " ".join(str(d.get("ten_cty") or "").split())
+	mst = t.chuan_mst(d.get("mst"))
 	if kh and not frappe.db.exists("Customer", kh):
 		loi.append("Khách %s không có trong danh mục khách." % kh)
-	if not kh and not sdt:
-		loi.append("Chọn hồ sơ khách, hoặc ghi số điện thoại để máy nối hồ sơ khách.")
+	if not kh:
+		if mst is None:
+			loi.append("Mã số thuế phải 10 số (công ty), 12 số (hộ kinh doanh) hoặc 13 số (chi nhánh).")
+		elif not mst and not sdt:
+			loi.append("Chọn hồ sơ khách, hoặc ghi mã số thuế hay số điện thoại để máy nối hồ sơ khách.")
 	if loi:
 		frappe.throw("<br>".join(loi), title="Đơn event chưa lưu được")
 	if not kh:
-		kh = _noi_khach(sdt, ten_kh)
+		kh = _noi_khach_cty(mst, ten_cty, sdt) if mst else _noi_khach(sdt, ten_kh)
 	return {
 		"ten": ten, "loai": loai, "ngay": ngay, "gio": gio,
 		"dia_diem": " ".join(str(d.get("dia_diem") or "").split()), "so_khach": so_khach, "gia_tri": gia,
@@ -155,6 +161,27 @@ def _noi_khach(sdt, ten):
 	if not kh:
 		frappe.throw("Chưa nối được hồ sơ khách theo số %s. Bấm Hồ sơ khách để chọn tay." % sdt, title="Đơn event chưa lưu được")
 	return kh
+
+
+def _noi_khach_cty(mst, ten_cty, sdt):
+	"""Khách công ty theo mã số thuế: có sẵn hồ sơ cùng mã thì nối (mã số thuế là một pháp nhân),
+	chưa có thì tạo hồ sơ công ty mang mã số thuế và số điện thoại. Cùng phép dò trùng với Báo giá."""
+	from vagabond import bao_gia
+
+	trung = [x for x in bao_gia._tim_theo_mst(mst) if not cint(x.get("disabled"))]
+	if trung:
+		return trung[0]["name"]
+	if not ten_cty:
+		frappe.throw("Mã số thuế %s chưa có hồ sơ khách. Ghi tên công ty để máy tạo hồ sơ mới." % mst,
+			title="Đơn event chưa lưu được")
+	nhom = bao_gia.NHOM_KHACH_MOI
+	if not frappe.db.exists("Customer Group", nhom):
+		nhom = frappe.db.get_value("Customer Group", {"is_group": 0}, "name")
+	so = mst if len(mst) != 13 else mst[:10] + "-" + mst[10:]
+	kh = frappe.get_doc({"doctype": "Customer", "customer_name": ten_cty, "customer_type": "Company",
+		"customer_group": nhom, "tax_id": so, "mobile_no": sdt or None})
+	kh.insert(ignore_permissions=True)
+	return kh.name
 
 
 def _ap(doc, b):
