@@ -159,6 +159,17 @@ def _mua_sau_tin_sql():
 	gui("T6", "K6", 9, kb="sau_mua")  # tin cảm ơn: không đo ở đây
 	hd("H6", "K6", 6, 100000)
 	gui("T7", "K7", 40)            # quá 30 ngày: không tính
+	# Codex PR 898 711df07: bill quầy lưu nháp 11 ngày trước, ghi sổ (dòng tích điểm) 6 ngày
+	# trước; tin 9 ngày trước. Mua thật là lúc ghi sổ: sau tin, không phải trước tin.
+	gui("T11", "K11", 9, kb="nhac_diem")
+	hd("H11", "K11", 11, 300000)
+	kho.them("tabVagabond So Diem", name="D11", hoa_don="H11", khach="K11", loai="Tich tu hoa don", diem=300,
+		creation=LUC - dt.timedelta(days=6))
+	# K12: dòng tích điểm loại khác không phải mốc mua (đơn tạo 8 ngày trước, trước tin 1 ngày).
+	gui("T12", "K12", 7.5, kb="nhac_diem")
+	hd("H12", "K12", 8, 100000)
+	kho.them("tabVagabond So Diem", name="D12", hoa_don="H12", khach="K12", loai="Dung diem", diem=-50,
+		creation=LUC - dt.timedelta(days=2))
 	# Codex PR 898: K8 nhận hai tin nhắc hạn (19 và 9 ngày trước), mua một lần 6 ngày trước
 	# (chỉ trong cửa sổ tin sau): một khách, đã mua. K9 nhận hai tin cách 2 ngày, một đơn nằm
 	# trong cửa sổ cả hai tin: một khách.
@@ -177,6 +188,7 @@ def _mua_sau_tin_sql():
 		so = zk._so_mua_sau_tin(LUC)
 	la("Báo điểm: 3 khách đủ 7 ngày, 1 mua sau, 1 mua trước", so.get("bao_diem"), {"n": 3, "sau": 1, "truoc": 1})
 	la("không đo tin cảm ơn", "sau_mua" in so, False)
+	la("bill ghi sổ muộn tính theo lúc ghi sổ; dòng điểm khác loại không đổi mốc", so.get("nhac_diem"), {"n": 2, "sau": 1, "truoc": 1})
 	la("khách nhận nhiều tin đếm một khách, mua sau bất kỳ tin nào là đã mua, trước tin theo tin đầu",
 		so.get("nhac_han"), {"n": 3, "sau": 3, "truoc": 0})
 	with um.patch.object(fr.db, "sql", kho.sql):
@@ -213,3 +225,18 @@ def _qua_bo_loc_tien():
 	dung("dòng mua sau tin còn sau bộ lọc", "Báo điểm Club đang có: 900 khách, 45 khách mua (5%); 7 ngày trước tin 20 khách mua (2%)" in sach)
 	dung("số mã còn sau bộ lọc", "Mã ưu đãi: phát 30, khách đã dùng 12" in sach)
 	la("đủ số dòng", len(sach.split("\n")), len(tin.split("\n")))
+
+
+@ca("v926 Codex PR 898 711df07 (quét cùng loại): Hiệu quả 30 ngày cũng lấy lúc ghi sổ của bill quầy lưu nháp làm mốc mua")
+def _hq_30_ngay_ghi_so_muon():
+	kho = Kho()
+	kho.them("tabVagabond Tin Zalo Khach", name="TQ", khoa="TQ", kich_ban="quay_lai", khach="KQ", trang_thai=zk.TT_GUI,
+		creation=LUC - dt.timedelta(days=33), luc_gui=LUC - dt.timedelta(days=33))
+	# Bill tạo nháp 34 ngày trước (trước tin), ghi sổ, tích điểm 30 ngày trước (3 ngày sau tin).
+	kho.them("tabSales Invoice", name="HQ", customer="KQ", docstatus=1, grand_total=200000, creation=LUC - dt.timedelta(days=34))
+	kho.them("tabVagabond So Diem", name="DQ", hoa_don="HQ", khach="KQ", loai="Tich tu hoa don", diem=200,
+		creation=LUC - dt.timedelta(days=30))
+	with um.patch.object(fr.db, "sql", kho.sql), um.patch.object(zk, "KB_DO_HIEU_QUA", ("quay_lai",)):
+		so = zk._so_bao_cao_tuan(LUC)
+	la("khách nhận tin đã mua lại", so["hq"]["nhan"], [1, 1])
+	dung("một nguồn mốc mua cho hai câu", zk.MOC_MUA_SQL.count("Tich tu hoa don") == 1)
