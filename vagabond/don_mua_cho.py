@@ -101,6 +101,12 @@ def so_ngay_tre(hen, hen_lai, hom_nay):
 	return (b - a).days
 
 
+def tre_ngay_bao(hen, hen_lai, ngay_dat, hom_nay):
+	"""Số ngày trễ để NHẮC: đơn đặt trước MOC_BAO thì 0 (không nhắc). Một nguồn cho Desk và
+	chi tiết đơn trên app (Codex #912). THUẦN."""
+	return so_ngay_tre(hen, hen_lai, hom_nay) if la_don_bao(ngay_dat) else 0
+
+
 def ngay_vn(v):
 	"""dd/mm. THUẦN."""
 	s = _ngay(v)
@@ -396,7 +402,7 @@ def tinh_trang_thuan(d, hom_nay, dang_nhan, sua):
 	bao = bool(d) and la_don_bao(d.get("transaction_date"))
 	return {"cho_giao": 1 if cho else 0, "hen": hen, "hen_lai": _ngay(d.get(O_HEN_LAI)) if d else "",
 		"qua_hen": 1 if (cho and bao and la_qua_hen(d.get("schedule_date"), d.get(O_HEN_LAI), hom_nay)) else 0,
-		"tre_ngay": so_ngay_tre(d.get("schedule_date"), d.get(O_HEN_LAI), hom_nay) if (cho and bao) else 0,
+		"tre_ngay": tre_ngay_bao(d.get("schedule_date"), d.get(O_HEN_LAI), d.get("transaction_date"), hom_nay) if cho else 0,
 		"dang_nhan": 1 if (cho and dang_nhan) else 0, "sua": 1 if sua else 0}
 
 

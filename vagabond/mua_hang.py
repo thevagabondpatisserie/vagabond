@@ -235,7 +235,8 @@ def xem_po(name):
 		# v930: Thu mua hẹn lại ngày giao; ngày hẹn đang hiệu lực và số ngày trễ.
 		"hen_lai": str(d.get(_cho.O_HEN_LAI) or ""),
 		"hen_hieu_luc": _cho.hen_hieu_luc(d.schedule_date, d.get(_cho.O_HEN_LAI)),
-		"tre_ngay": _cho.so_ngay_tre(d.schedule_date, d.get(_cho.O_HEN_LAI), nowdate()),
+		# Đơn đặt trước 01/12/2026 không nhắc trễ hẹn (anh Việt 21/12 tối): một nguồn với Desk.
+		"tre_ngay": _cho.tre_ngay_bao(d.schedule_date, d.get(_cho.O_HEN_LAI), d.transaction_date, nowdate()),
 		# Kho đang nhận (phiếu nhập nháp gần đây): không coi là nhà cung cấp chưa giao.
 		"dang_nhan": 1 if d.name in _cho.don_dang_nhan([d.name]) else 0,
 		"da_nhan": flt(d.per_received),

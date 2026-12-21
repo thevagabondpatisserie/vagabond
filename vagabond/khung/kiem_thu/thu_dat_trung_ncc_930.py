@@ -376,6 +376,12 @@ def _dang_nhan():
 	la("Desk: kho đang nhận", dm.tinh_trang_thuan(mo, "2026-12-21", True, False)["dang_nhan"], 1)
 	r = dm.tinh_trang_thuan(dict(mo, transaction_date="2026-11-30", schedule_date="2026-11-30"), "2026-12-21", False, True)
 	la("Desk: đơn đặt 30/11 không báo trễ hẹn, vẫn còn nút dọn", (r["cho_giao"], r["qua_hen"], r["tre_ngay"], r["sua"]), (1, 0, 0, 1))
+	la("Codex #912: số ngày trễ để nhắc, đơn đặt 30/11 là 0, đặt 03/12 vẫn tính",
+		[dm.tre_ngay_bao("2026-11-30", None, "2026-11-30", "2026-12-21"), dm.tre_ngay_bao("2026-12-10", None, "2026-12-03", "2026-12-21")],
+		[0, 11])
+	mh = _doc("mua_hang.py")
+	dung("chi tiết đơn trên app (xem_po) lấy số ngày trễ qua tre_ngay_bao, không tự tính",
+		re.search(r"def xem_po[\s\S]{0,6000}\"tre_ngay\": _cho\.tre_ngay_bao\(d\.schedule_date, d\.get\(_cho\.O_HEN_LAI\), d\.transaction_date", mh))
 	la("mốc 01/12: 30/11 không báo, 01/12 báo, trống không báo",
 		[dm.la_don_bao(x) for x in ("2026-11-30", "2026-12-01", None)], [False, True, False])
 	la("Desk: hẹn lại kéo dài thì chưa trễ", dm.tinh_trang_thuan(dict(mo, vgb_hen_lai="2026-12-24"), "2026-12-21", False, True)
