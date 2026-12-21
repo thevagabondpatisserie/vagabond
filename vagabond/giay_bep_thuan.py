@@ -559,6 +559,12 @@ def bung_ycsx(mon, bom_cua):
 			continue
 		if sau >= SAU_TOI_DA:
 			continue
+		if sau == 0 and ma.startswith("BTP"):
+			# Phiếu đặt thẳng một bán thành phẩm: chính nó cũng phải làm (Codex #919).
+			x = can.setdefault(ma, {"can": 0.0, "mon": []})
+			x["can"] += sl
+			if ma not in x["mon"]:
+				x["mon"].append(ma)
 		me = float(b.get("me") or 0) or 1.0
 		for d in b.get("dong") or []:
 			m2 = d.get("ma") or ""
