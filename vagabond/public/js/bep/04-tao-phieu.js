@@ -127,13 +127,16 @@ async function buildItems(reqs, existing) {
       var r = rq[m.name] || {};
       var dfl = (m.purchase_uom && us.some(function (u) { return u.uom === m.purchase_uom; })) ? m.purchase_uom
         : (m.vgb_hang_can && us.some(function (u) { return u.uom === 'Kg'; }) ? 'Kg' : m.stock_uom);
+      /* Codex #910: mẫu hay nháp cũ ghi Thùng cho món hàng cân thì không giữ số cũ (1 Thùng không phải 1 Kg):
+         để trống số lượng, nhắc gõ lại số kí; phiếu chưa gõ thì nút Tiếp tục báo "Có món chưa nhập số lượng". */
+      var boDvt = !!(m.vgb_hang_can && r.uom && !us.some(function (u) { return u.uom === r.uom; }));
       var uom = (r.uom && us.some(function (u) { return u.uom === r.uom; })) ? r.uom : dfl;
       var cf = (us.filter(function (u) { return u.uom === uom; })[0] || { cf: 1 }).cf;
       keep.push({
         item_code: m.name, item_name: m.item_name, image: m.image || '',
         item_group: m.item_group || '', bep: m.custom_bep_phu_trach || '',
         stock_uom: m.stock_uom, uom: uom, cf: cf, uoms: us, hc: m.vgb_hang_can ? 1 : 0,
-        qty: (r.qty > 0 ? r.qty : 1), time: hm(r.time || d.time), note: r.note || '', ton: bm[m.name] || 0
+        qty: boDvt ? 0 : (r.qty > 0 ? r.qty : 1), boDvt: boDvt ? r.uom : '', time: hm(r.time || d.time), note: r.note || '', ton: bm[m.name] || 0
       });
     });
   }
@@ -457,7 +460,7 @@ function scrStep3() {
       '<div class="stk"><div><div class="s1">Tồn kho tổng 307</div><div class="s2">' + num(it.ton) + ' ' + h(it.stock_uom) + '</div></div>' +
       '<div><div class="s1">Quy đổi</div><div class="s2">' + qd + '</div></div></div>' +
       '<div class="qw"><div style="flex:1;min-width:0"><div class="lb">Số lượng đặt' +
-      (it.hc ? ' <b class="lbw">hàng cân, xin theo kí</b>' : '') + '</div>' +
+      (it.hc ? ' <b class="lbw">' + (it.boDvt && !(it.qty > 0) ? 'mẫu ghi ' + h(it.boDvt) + ', gõ lại số kí' : 'hàng cân, xin theo kí') + '</b>' : '') + '</div>' +
       '<div class="qr"><div class="stp"><button data-m="' + i + '">&minus;</button>' +
       '<input type="number" inputmode="decimal" data-q="' + i + '" value="' + it.qty + '"><button data-p="' + i + '">+</button></div>' + uomSel + '</div></div></div>' +
       (T.hasTime ?

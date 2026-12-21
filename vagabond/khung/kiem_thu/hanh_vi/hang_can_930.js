@@ -97,6 +97,18 @@ process.on('unhandledRejection', function (e) { NO_NEN.push(String(e && e.messag
   /* Người xin đã ghi Thùng ở bản nháp cũ: vẫn về Kg vì Thùng không còn trong ô chọn. */
   const ds2 = await a.chay('buildItems([{ item_code: "TRAI-GIA", qty: 1, uom: "Thùng" }], [])');
   kq.nhap_cu_thung = ds2[0].uom;
+  /* Codex #910: mẫu 3 Thùng không thành 3 Kg: số lượng để trống, nhãn nhắc gõ lại số kí; mẫu ghi Kg giữ số;
+     món thường mang đơn vị lạ vẫn về mặc định và giữ số như trước. */
+  const d3 = appMoi();
+  d3.chay('S.draft = { type: "Purchase", time: "08:00", items: [] };');
+  const m3 = await d3.chay('buildItems([{ item_code: "TRAI-GIA", qty: 3, uom: "Thùng" }, { item_code: "HOP-GIA", qty: 2, uom: "Lốc" }], [])');
+  const m4 = await d3.chay('buildItems([{ item_code: "TRAI-GIA", qty: 5, uom: "Kg" }], [])');
+  kq.mau_thung = { qty: m3[0].qty, dvt: m3[0].uom, bo: m3[0].boDvt, hop_qty: m3[1].qty, hop_dvt: m3[1].uom, kg_qty: m4[0].qty, kg_bo: m4[0].boDvt };
+  d3.g.__m3 = m3;
+  d3.chay('S.draft.T = TYPES.Purchase; S.draft.items = window.__m3; try { scrStep3(); } catch (e) { window.LOI3 = String(e); }');
+  const v3 = cuoi(d3);
+  kq.mau_nhan = { nhac: v3.indexOf('mẫu ghi Thùng, gõ lại số kí') >= 0, loi: d3.chay('window.LOI3 || ""') };
+  kq.nhan_gram = { chua: d3.chay('nhkNhanSo({ hc: 1, uom: "Gram", got: 0 }, 0)'), kg: d3.chay('nhkNhanSo({ hc: 1, uom: "Kg", got: 0 }, 0)') };
   /* Nhận hàng từ đơn mua: hàng cân không điền sẵn 18, nhãn nhắc cân; hộp vẫn điền sẵn 4. */
   const b = appMoi();
   await b.chay('scrNhpDon("DMH-GIA-1")'); await nghi();

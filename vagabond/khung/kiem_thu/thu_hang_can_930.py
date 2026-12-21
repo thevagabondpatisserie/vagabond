@@ -208,6 +208,11 @@ def _man():
 	la("Tạo phiếu: hàng cân chỉ Gram, Kg, mặc định Kg; hộp giữ Hộp", k.get("tao_phieu"),
 		{"dvt": "Kg", "cf": 1000, "chon": "Gram,Kg", "hc": 1, "hop_dvt": "Hộp", "hop_chon": "Gram,Hộp"})
 	la("nháp cũ ghi Thùng: về Kg", k.get("nhap_cu_thung"), "Kg")
+	la("mẫu 3 Thùng: không thành 3 Kg, số lượng trống chờ gõ lại; mẫu Kg giữ số; món thường như cũ", k.get("mau_thung"),
+		{"qty": 0, "dvt": "Kg", "bo": "Thùng", "hop_qty": 2, "hop_dvt": "Hộp", "kg_qty": 5, "kg_bo": ""})
+	la("màn Tạo phiếu nhắc gõ lại số kí cho dòng mẫu Thùng", k.get("mau_nhan"), {"nhac": True, "loi": ""})
+	la("Nhận hàng dòng ghi Gram: nhãn nói gram, dòng Kg nói kí", k.get("nhan_gram"),
+		{"chua": 'Số gram cân thực nhận <b class="lbw">cân rồi gõ số gram</b>', "kg": 'Số kí cân thực nhận <b class="lbw">cân rồi gõ số kí</b>'})
 	la("Nhận hàng từ đơn mua: hàng cân 0, hộp điền sẵn 4, nhãn nhắc cân", k.get("nhan_don"),
 		{"trai": 0, "hop": 4, "nhan_can": True, "nhac": True, "hop_nhan": True})
 	la("gõ số kí xong nhãn đổi đã cân", k.get("nhan_sau_can"), 'Số kí cân thực nhận <b class="lbw">đã cân</b>')

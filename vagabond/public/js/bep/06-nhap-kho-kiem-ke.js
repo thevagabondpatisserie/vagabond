@@ -316,11 +316,13 @@ var rcvD = null;
    kiểm, chỉ nút "Xác nhận nhập cả các dòng chưa đánh dấu" mới cho đi tiếp. */
 /* Dòng tô mờ gạch ngang là "không nhận lần này". v930: hàng cân còn 0 vì CHƯA
    cân thì không gạch, chỉ gạch khi người nhận đã đánh dấu Đã đếm mà vẫn 0. */
+function hcLaGram(u) { return String(u || '').trim().toLowerCase() === 'gram'; }
 function nhkLaKhong(x) { return !(x.got > 0) && !(x.hc && !x.ok); }
 /* Nhãn ô số thực nhận của một dòng. v930: món Hàng cân (trái cây theo thùng
    nặng khác nhau) không điền sẵn, nhãn nhắc cân rồi gõ số kí. */
 function nhkNhanSo(x, chuan) {
-  if (x.hc) return 'Số kí cân thực nhận <b class="lbw">' + (x.got > 0 ? 'đã cân' : 'cân rồi gõ số kí') + '</b>';
+  /* Codex #910: dòng ghi Gram thì máy ghi đúng số gõ theo Gram, nên nhãn phải nói "gram", không "kí". */
+  if (x.hc) { var dv = hcLaGram(x.uom) ? 'gram' : 'kí'; return 'Số ' + dv + ' cân thực nhận <b class="lbw">' + (x.got > 0 ? 'đã cân' : 'cân rồi gõ số ' + dv) + '</b>'; }
   return 'Số lượng thực nhận' + (Math.abs(x.got - chuan) > 0.0001 ? ' <b class="lbw">(khác số còn lại)</b>' : '');
 }
 var NHK_GOI_Y = 'Vòng <b>Đã đếm</b> chỉ để bạn đánh dấu món đã đếm xong. Hệ thống nhập theo ô <b>Số lượng thực nhận</b>: món không về thì bấm &minus; cho về 0.';
