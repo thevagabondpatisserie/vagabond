@@ -310,6 +310,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_zalo_uu_dai_645,
 	# Codex PR 548 b4b18d5: câu SQL thật của zalo_kich_ban chạy trên sqlite.
 	thu_zalo_645_sql,
+	# v926: Zalo OA -214 đang xử lý ảnh không báo lỗi; báo cáo tuần có mua sau tin.
+	thu_zalo_oa_926,
 	# Anh Việt 08/11/2026: mỗi bản deploy phải kèm mục sổ tay.
 	thu_so_tay_phien_ban_645,
 	# v646 bếp Pastry: Đếm hôm nay chia lặp 10 món khi phiếu chờ duyệt.

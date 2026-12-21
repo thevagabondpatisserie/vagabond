@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v924
+- Zalo OA báo đang xử lý ảnh: bài vẫn lên
+- Đọc dòng Mua trong 7 ngày sau tin của báo cáo ưu đãi
+
 ## v923
 - Không đổi thao tác: dấu tích trong vòng bước nằm giữa vòng (giao diện mới), thanh bước Nguồn đối soát tô xanh cả bước máy đã xong trước bước đang chờ duyệt.
 
