@@ -266,7 +266,9 @@ def dien_size_may(d):
 		if goc:
 			tinh = goi_y_dong({"dich": x.get("dich"), "gram": gram}, sizes, goc)
 			for s in sizes:
-				if s != goc and so_size(s) and _so(gram.get(s)) <= 0 and _so(tinh.get(s)) > 0:
+				# Chỉ ô TRỐNG (chưa có, None, chuỗi rỗng) là của máy; số 0 người ghi là chọn bỏ
+				# dòng khỏi size đó, phải giữ (Codex #900, sổ mẫu lỗi loại 14).
+				if s != goc and so_size(s) and o_trong(gram.get(s)) and _so(tinh.get(s)) > 0:
 					gram[s] = tinh[s]
 					moi.append(s)
 		x["gram"] = gram
@@ -275,6 +277,11 @@ def dien_size_may(d):
 		else:
 			x.pop("gram_may", None)
 	return d
+
+
+def o_trong(v):
+	"""Ô gram người chưa ghi gì: không có, None hoặc chuỗi rỗng. Số 0 KHÔNG trống. THUẦN."""
+	return v is None or (isinstance(v, str) and not v.strip())
 
 
 def _so(x):

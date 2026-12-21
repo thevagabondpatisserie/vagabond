@@ -512,5 +512,22 @@ const PHIEU = (tt, dl, them) => Object.assign({ name: 'DXCT-26-11-0001', loai: '
     await a.nut('dxLuu');
     assert(!('ma_cap' in tham) && !a.tl.querySelector('[data-dxcap]'), 'Bếp không thấy, không gửi mã cấp');
   }
-  console.log('de_xuat_cong_thuc_656: 14 nhóm ca đạt');
+  {
+    /* 15. Codex #900: số 0 người ghi ở một size không phải ô trống. Bếp vẫn thấy ô 0 đó; Kế toán gõ 0 vào ô máy thì gửi 0. */
+    let khai = null;
+    const dl = { sizes: ['16', '20'], dong: [{ id: 'd1', ma: 'NVL-BO', ten: 'Bơ', dvt: 'Gram', dich: '', gram: { '16': 100, '20': 0 } }] };
+    const may = { chi_tiet: () => PHIEU('Nháp', dl, { quyen: { sua: 1 } }), luu: a => { khai = JSON.parse(a.du_lieu); return PHIEU('Nháp', khai, { quyen: { sua: 1 } }); } };
+    const a = appMoi(may, ['soan']);
+    await a.mo(() => a.g.dxMo('DXCT-26-12-0011'));
+    const o = a.tl.querySelector('[data-dxg="d1|20"]');
+    assert(o && String(o.value) === '0', 'Bếp thấy ô size 20 đã ghi 0 (không bị ẩn như ô máy tính)');
+    const dl2 = { sizes: ['16', '20'], dong: [{ id: 'd1', ma: 'NVL-BO', ten: 'Bơ', dvt: 'Gram', dich: '', gram: { '16': 100, '20': 156 }, gram_may: ['20'] }] };
+    const may2 = { chi_tiet: () => PHIEU('Chờ Kế toán', dl2, { quyen: { sua: 1, duyet: 1 } }), luu: a => { khai = JSON.parse(a.du_lieu); return PHIEU('Chờ Kế toán', khai, { quyen: { sua: 1, duyet: 1 } }); } };
+    const b = appMoi(may2, ['ghi']);
+    await b.mo(() => b.g.dxMo('DXCT-26-12-0012'));
+    await b.go('[data-dxg="d1|20"]', '0');
+    await b.nut('dxLuu');
+    assert.deepEqual([khai.dong[0].gram['20'], khai.dong[0].gram_may], [0, undefined], 'Kế toán gõ 0 vào ô máy: gửi 0, không còn là ô máy');
+  }
+  console.log('de_xuat_cong_thuc_656: 15 nhóm ca đạt');
 })().catch(e => { console.error(e); process.exit(1); });

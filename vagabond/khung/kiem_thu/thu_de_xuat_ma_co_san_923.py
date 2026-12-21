@@ -107,6 +107,20 @@ def _dien_size():
 	la("không còn gốc người ghi thì xoá ô máy", (d2["dong"][0]["gram"], "gram_may" in d2["dong"][0]), ({}, False))
 
 
+@ca("v923 (Codex #900): số 0 người ghi ở một size là chọn bỏ dòng khỏi size đó, máy không điền đè; chỉ ô trống (None, chưa có) được tính")
+def _so_khong_giu():
+	d = {"sizes": ["16", "20", "24"], "dong": [{"id": "a", "dich": "", "gram": {"16": 100, "20": 0, "24": None}}]}
+	x.dien_size_may(d)
+	la("size 20 ghi 0 giữ 0, size 24 trống thì máy tính", (d["dong"][0]["gram"]["20"], d["dong"][0]["gram"]["24"] > 0, d["dong"][0]["gram_may"]), (0, True, ["24"]))
+	d["dong"][0]["gram"]["24"] = 0
+	d["dong"][0]["gram_may"] = []
+	x.chuan_bi_luu(d)
+	la("Kế toán sửa ô máy về 0: lần lưu sau vẫn 0", (d["dong"][0]["gram"]["20"], d["dong"][0]["gram"]["24"], "gram_may" in d["dong"][0]), (0, 0, False))
+	d = {"sizes": ["16", "20"], "dong": [{"id": "a", "dich": x.THANH_PHAM, "gram": {"16": 3, "20": "0"}}]}
+	x.dien_size_may(d)
+	la("dòng thành phẩm: 0 dạng chữ cũng giữ", d["dong"][0]["gram"]["20"], "0")
+
+
 @ca("v923: lưu phiếu (chuan_bi_luu) có bước tự điền size; phiếu cũ đủ size không đổi")
 def _luu_dien_size():
 	d = {"sizes": ["16", "20"], "dong": [{"id": "a", "ma": "NL", "gram": {"16": 100}}]}

@@ -84698,11 +84698,13 @@ function dxSizeTron(s) { return /^\s*(size\s*)?\d{1,2}([.,]\d)?\s*(cm)?\s*$/i.te
    (không phải ô máy tính), các size không tròn (Slice), và size tròn đầu tiên nếu Bếp chưa ghi size tròn nào. */
 function dxSizeBep(x, sizes) {
   var may = x.gram_may || [], g = x.gram || {};
-  var tu = sizes.filter(function (s) { return dxSizeTron(s) && may.indexOf(s) < 0 && dxSo(g[s]) > 0; });
+  var tu = sizes.filter(function (s) { return dxSizeTron(s) && may.indexOf(s) < 0 && !dxTrong(g[s]); });
   if (!tu.length) tu = sizes.filter(dxSizeTron).slice(0, 1);
   return sizes.filter(function (s) { return tu.indexOf(s) >= 0 || !dxSizeTron(s); });
 }
 
+/* Ô gram người chưa ghi gì (cùng luật o_trong của máy chủ): số 0 người ghi KHÔNG trống (Codex #900). */
+function dxTrong(v) { return v == null || String(v).trim() === ''; }
 function dxSo(v) { var n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(n) ? n : 0; }
 function dxId() { return 'd' + Date.now().toString(36) + Math.floor(Math.random() * 1000); }
 
