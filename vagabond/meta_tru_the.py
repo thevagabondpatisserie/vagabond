@@ -411,9 +411,22 @@ def soat(dong):
 		thieu.append("Chưa có biên lai")
 	if not str(dong.get("the_khop") or "").startswith("Khớp"):
 		thieu.append("Chưa thấy trên sao kê thẻ")
-	if dong.get("canh_bao"):
+	if dong.get("canh_bao") or (str(dong.get("the_khop") or "").startswith("Khớp") and not tien_the_khop(dong)):
 		thieu.append("Số tiền cần kế toán xem")
 	return thieu
+
+
+def tien_the_khop(dong):
+	"""Tiền giao dịch FACEBK trên sao kê thẻ đúng bằng tiền Meta trừ (Codex #888). THUẦN.
+	Khớp theo số tham chiếu không so tiền, nên máy soát phải so ở đây. Meta trừ ngoại tệ thì sao kê
+	thẻ là tiền đã quy đổi, máy không so được: để kế toán xem."""
+	if (dong.get("tien_te") or "VND") != "VND":
+		return False
+	try:
+		meta, the = round(float(dong.get("so_tien") or 0)), round(float(dong.get("tien_the") or 0))
+	except (TypeError, ValueError):
+		return False
+	return meta > 0 and meta == the
 
 
 def dem_trang_thai(ds):
@@ -689,7 +702,7 @@ def _dong(r, g):
 def _dong_tho(r, g):
 	return {"name": r.name, "ma_gd": r.ma_gd, "luc_tru": str(r.luc_tru or ""), "so_tien": r.so_tien, "tien_te": r.tien_te or "VND",
 		"the": r.the or "", "tham_chieu": r.tham_chieu or "", "trang_thai": r.trang_thai, "co_bien_lai": 1 if r.bien_lai else 0,
-		"the_khop": ghi_chu_the(g), "khoa_the": (g or {}).get("khoa") or r.khoa_the or "", "canh_bao": r.canh_bao or ""}
+		"the_khop": ghi_chu_the(g), "khoa_the": (g or {}).get("khoa") or r.khoa_the or "", "canh_bao": r.canh_bao or "", "tien_the": (g or {}).get("tien") or 0}
 
 
 TRUONG_DS = ["name", "ma_gd", "luc_tru", "so_tien", "tien_te", "the", "tham_chieu", "trang_thai", "bien_lai", "khoa_the",

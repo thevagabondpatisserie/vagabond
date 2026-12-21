@@ -313,8 +313,13 @@ def _man_xem_pdf():
 
 @ca("v925 máy soát hồ sơ Meta: đủ khi có biên lai, khớp sao kê thẻ, không lệch tiền; còn thiếu thì nói từng điều")
 def _soat():
-	du = {"co_bien_lai": 1, "the_khop": "Khớp sao kê thẻ 20/12", "canh_bao": ""}
+	du = {"co_bien_lai": 1, "the_khop": "Khớp sao kê thẻ 20/12", "canh_bao": "", "so_tien": 16500000, "tien_te": "VND", "tien_the": 16500000}
 	la("đủ", M.soat(du), [])
+	# Codex #888: khớp theo số tham chiếu mà tiền thẻ khác tiền Meta thì không được máy soát đủ.
+	la("tiền thẻ khác tiền Meta", M.soat(dict(du, tien_the=17000000)), ["Số tiền cần kế toán xem"])
+	la("khớp mà thiếu tiền thẻ", M.soat(dict(du, tien_the=0)), ["Số tiền cần kế toán xem"])
+	la("Meta trừ ngoại tệ: kế toán xem", M.soat(dict(du, tien_te="USD", so_tien=650, tien_the=16500000)), ["Số tiền cần kế toán xem"])
+	la("lệch tiền và lệch thẻ chỉ một dòng", M.soat(dict(du, tien_the=1, canh_bao="x")), ["Số tiền cần kế toán xem"])
 	la("thiếu biên lai", M.soat(dict(du, co_bien_lai=0)), ["Chưa có biên lai"])
 	la("chưa khớp thẻ", M.soat(dict(du, the_khop="Chưa thấy trên sao kê thẻ")), ["Chưa thấy trên sao kê thẻ"])
 	la("lệch tiền", M.soat(dict(du, canh_bao="Số tiền ở nhật ký Meta và thư biên lai khác nhau")), ["Số tiền cần kế toán xem"])
