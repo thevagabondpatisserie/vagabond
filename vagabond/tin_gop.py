@@ -86,6 +86,8 @@ LOAI_CUA_MA = {
 	"bgd_kiem_ke_qua_han": "v13", "kho_kiem_ke_cho_duyet": "v13", "kho_kiem_ke_qua_han": "v13",
 	"tm_yeu_cau_mua": "v14", "tm_don_mua_tre_hen": "v14", "tm_hang_ve_chua_hoa_don": "v14", "tm_gom_mua": "v14",
 	"tm_du_chi": "v14",
+	# v930: hàng đã đặt chưa về (don_mua_cho.py).
+	"tm_bo_phan_hoi_hang": "v14", "bep_hang_cho_ve": "v14", "bh_hang_cho_ve": "v14",
 	"hd_dau_vao": "v15", "kt_diem_het_han": "v15", "kt_tien_chua_gan": "v15", "kt_tien_ra_chua_gan": "v15",
 	"kt_nop_nh_chua_khop": "v15", "kt_ds_chua_thay_tien": "v15", "kt_ds_don_thieu_erp": "v15", "kt_ds_bill_lech": "v15",
 	"kt_tra_truoc_erp": "v16", "kt_tra_truoc_kiem": "v16", "kt_hop_dong_dc": "v16", "kt_the_onepay": "v16",
@@ -136,6 +138,9 @@ TEN_RIENG = {
 	"c7_bgd": "Máy quá hạn vệ sinh quá 3 ngày, lên giám đốc",
 	"c7_bh": "Máy ở cửa hàng hỏng hoặc quá hạn vệ sinh",
 	"c7_bep": "Máy ở bếp hỏng hoặc quá hạn vệ sinh",
+	# v930: hàng bộ phận đã xin, Thu mua đã đặt mà trễ hẹn (don_mua_cho.py).
+	"v14_bep": "Hàng bếp xin đã đặt mà trễ hẹn",
+	"v14_bh": "Hàng cửa hàng xin đã đặt mà trễ hẹn",
 	"v18_bgd": "Ứng viên quá 3 ngày chưa ai gọi, lên giám đốc",
 	"v16_bh": "Đơn web treo chưa vào Pancake",
 	"b2_kt": "Nhật ký kho cuối ngày, kèm giá vốn và chênh lệch (22:00)",

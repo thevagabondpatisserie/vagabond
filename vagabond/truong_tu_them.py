@@ -57,6 +57,9 @@ def dung():
 	# v928: nhãn dị ứng nguyên liệu, hạn dùng theo chặng trên Món (an_toan_mon).
 	from vagabond import an_toan_mon
 	_dung_nhom(an_toan_mon.TRUONG_MOI, "an_toan_mon")
+	# v930: ô Hẹn giao lại trên đơn mua (chặn đặt trùng khi NCC chưa giao, don_mua_cho.py).
+	from vagabond import don_mua_cho
+	_dung_nhom(don_mua_cho.TRUONG_MOI, "don_mua_cho")
 
 	# Hien HO TEN thay cho dia chi thu o moi o Link tro toi User, trong toan
 	# bo ERPNext ban may tinh. Anh Viet chot 02/09/2026. Mot dong, va moi o

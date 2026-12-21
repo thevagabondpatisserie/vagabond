@@ -828,6 +828,12 @@ def dong_con_lai(don, ly_do=None):
 	nao, va so lieu cu van nguyen ven de doi chieu voi nha cung cap.
 	"""
 	_kiem_quyen()
+	return dong_phan_con_lai(don, ly_do)
+
+
+def dong_phan_con_lai(don, ly_do=None):
+	"""Thân của dong_con_lai, KHÔNG kiểm quyền: nơi gọi tự kiểm (màn nhận hàng
+	theo QUYEN_NHAN, Thu mua theo quyen_phan_he, don_mua_cho.huy_phan_chua_giao v930)."""
 	if not (ly_do or "").strip():
 		frappe.throw(
 			"Phải ghi lý do đóng thì sau này còn biết vì sao đơn này không nhận "

@@ -273,6 +273,9 @@ TIN = {
 	# v838: máy của cửa hàng báo hỏng, hoặc quá hạn vệ sinh quá bậc một (bao_tri.py).
 	"bh_bao_tri": ("Bán hàng, cửa hàng", "Máy ở cửa hàng hỏng hoặc quá hạn vệ sinh",
 		"Ngay khi có người báo hỏng tủ, máy lạnh của cửa hàng; hoặc máy quá hạn vệ sinh quá 24 giờ (sửa được).", "canh_bao", "kho"),
+	# v930: 08:00 bộ phận đã xin biết món mình xin đã đặt mà trễ hẹn (don_mua_cho.py).
+	"bh_hang_cho_ve": ("Bán hàng, cửa hàng", "Hàng cửa hàng xin đã đặt mà trễ hẹn (08:00)",
+		"08:00 mỗi sáng: món cửa hàng đã xin, Thu mua đã đặt nhà cung cấp mà quá ngày hẹn chưa về.", "viec", "kho"),
 	# v656 (anh Việt 13/11): phiếu đề xuất công thức (de_xuat_cong_thuc.py).
 	"bep_cong_thuc_tra_lai": ("Bếp", "Kế toán trả lại phiếu đề xuất công thức",
 		"Kế toán trả phiếu đề xuất công thức về bếp kèm câu hỏi: tên bánh, câu kế toán hỏi.", "viec", "san_xuat"),
@@ -314,6 +317,9 @@ TIN = {
 	# v838: máy của bếp báo hỏng, hoặc quá hạn vệ sinh quá bậc một (bao_tri.py).
 	"bep_bao_tri": ("Bếp", "Máy ở bếp hỏng hoặc quá hạn vệ sinh",
 		"Ngay khi có người báo hỏng tủ, máy lạnh của bếp; hoặc máy quá hạn vệ sinh quá 24 giờ (sửa được).", "canh_bao", "kho"),
+	# v930: 08:00 bộ phận đã xin biết món mình xin đã đặt mà trễ hẹn (don_mua_cho.py).
+	"bep_hang_cho_ve": ("Bếp", "Hàng bếp xin đã đặt mà trễ hẹn (08:00)",
+		"08:00 mỗi sáng: món bếp đã xin, Thu mua đã đặt nhà cung cấp mà quá ngày hẹn chưa về.", "viec", "kho"),
 	"tm_yeu_cau_mua": ("Thu mua", "Yêu cầu mua hàng mới",
 		"Bộ phận vừa lập yêu cầu mua: tên hàng, số lượng, ngày cần.", "viec", "kho"),
 	"tm_don_mua_moi": ("Thu mua", "Đơn mua hàng vừa đặt",
@@ -330,6 +336,10 @@ TIN = {
 		"Máy chưa gửi được thư báo thanh toán cho nhà cung cấp, người lập gửi lại thư.", "viec", "cong_no"),
 	"tm_hstt_da_chi": ("Thu mua", "Hồ sơ thanh toán của bạn đã chuyển tiền",
 		"Hồ sơ người lập đã chuyển tiền xong, vào nhật ký cuối ngày 22:00.", "thong_bao", "cong_no"),
+	# v930 (anh Việt họp Kho 21/12/2026, don_mua_cho.py): bộ phận bấm Nhắc Thu mua
+	# trên phiếu xin mua (tin Bếp, Bán hàng cùng bản ở nhóm bộ phận đó).
+	"tm_bo_phan_hoi_hang": ("Thu mua", "Bộ phận hỏi hàng đã đặt chưa về",
+		"Ngay khi bộ phận bấm Nhắc Thu mua trên phiếu xin mua: món, đơn đã đặt, nhà cung cấp, ngày hẹn.", "viec", "kho"),
 	"tm_du_chi": ("Thu mua", "Dự chi công nợ đợt 10 và 20 đã soạn",
 		"Ngày 7 và 17 (giờ sửa được): máy soạn sẵn đợt trả nhà cung cấp, thu mua thương lượng rồi gửi duyệt.", "viec", "kho"),
 	"kho_nhap_cho_kiem": ("Kho", "Phiếu nhập chờ kho đếm và ghi sổ",
@@ -571,6 +581,10 @@ TIN_MOC = {
 	"bh_bao_tri": "bh_weborder_moi",
 	"bep_bao_tri": "bep_ycsx_moi",
 	"bgd_bao_tri_qua_han": "bgd_kiem_ke_qua_han",
+	# v930: hàng đã đặt chưa về (don_mua_cho.py) tới nhóm đang nhận tin cùng bộ phận.
+	"tm_bo_phan_hoi_hang": "tm_yeu_cau_mua",
+	"bep_hang_cho_ve": "bep_ycsx_moi",
+	"bh_hang_cho_ve": "bh_weborder_moi",
 }
 
 # Rà trước phát hành #779 (15/12/2026): tin có thể mang thông tin người ngoài (hồ sơ ứng

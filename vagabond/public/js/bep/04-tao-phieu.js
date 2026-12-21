@@ -468,6 +468,7 @@ function scrStep3() {
         '<input type="time" class="tin" data-t="' + i + '" value="' + h(hm(it.time)) + '" step="60">' +
         '<div class="tch">' + TIMES.map(function (t) { return '<span data-tc="' + i + '_' + t + '"' + (t === hm(it.time) ? ' class="on"' : '') + '>' + t + '</span>'; }).join('') + '</div></div>'
         : '') +
+      ddKhoi(d, it) +
       '<div class="tw"><textarea class="nt" rows="2" data-n="' + i + '" placeholder="Ghi chú cho món này...">' + h(it.note) + '</textarea></div>' +
       '</div>';
   }).join('');
@@ -495,6 +496,8 @@ function scrStep3() {
     }
   });
   b.addEventListener('click', function (e) {
+    var nh = e.target.closest('[data-ddnhac]');
+    if (nh) return ddNhac(nh);
     var t = e.target.closest('[data-x],[data-m],[data-p],[data-tc]'); if (!t) return;
     if (t.dataset.x != null) {
       var sc = b.scrollTop;
@@ -513,6 +516,7 @@ function scrStep3() {
       syncChips(b, k, p[1]);
     }
   });
+  ddTai(d);
   document.getElementById('s3add').onclick = function () { go(scrStep2, true); };
   var s3t = document.getElementById('s3tpl');
   if (s3t) s3t.onclick = async function () {
@@ -549,6 +553,65 @@ function scrStep3() {
     go(scrStep4);
   };
 }
+/* ---------- v930 Món đã đặt nhà cung cấp mà chưa về (anh Việt họp Kho 21/12/2026) ----------
+   Bộ phận xin mua món Thu mua đã đặt rồi mà nhà cung cấp chưa giao thì thấy ngay trên
+   thẻ món, kèm nút Nhắc Thu mua, thay vì xin thêm một phiếu nữa. Máy chủ:
+   vagabond/don_mua_cho.py (mon_da_dat, nhac_thu_mua). Không có giá. Tiền tố dd = đã đặt. */
+
+/* THUẦN: khối trên thẻ món. d.daDat[mã] là danh sách đơn đang chờ giao của món. */
+/* Bộ nhớ món đã đặt theo TỪNG đối tượng phiếu, để ngoài S.draft: bản nháp lưu và mở lại
+   (48-ban-soan-do.js) không mang theo số cũ, mở lại là đọc lại máy chủ (Codex #912). */
+var DD_NHO = typeof WeakMap === 'function' ? new WeakMap() : null;
+function ddNho(d) {
+  if (!DD_NHO) return d.__dd || (d.__dd = { dat: {}, doc: {} });
+  var x = DD_NHO.get(d);
+  if (!x) { x = { dat: {}, doc: {} }; DD_NHO.set(d, x); }
+  return x;
+}
+
+function ddKhoi(d, it) {
+  if (d.type !== 'Purchase') return '';
+  var ds = ddNho(d).dat[it.item_code] || [];
+  if (!ds.length) return '';
+  var tre = ds.some(function (x) { return x.qua_hen; });
+  return '<div class="tw"><div style="background:' + (tre ? '#fff1f0;border:1.5px solid #fecdca' : '#fff6e5;border:1.5px solid #fde3a7') +
+    ';border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.55;color:' + (tre ? '#7a271a' : '#8a5b00') + '">' +
+    '<b>Món này Thu mua đã đặt, đang chờ nhà cung cấp giao.</b>' +
+    ds.slice(0, 3).map(function (x) { return '<div style="margin-top:4px">' + h(x.cau) + '</div>'; }).join('') +
+    (ds.length > 3 ? '<div style="margin-top:4px">và ' + (ds.length - 3) + ' đơn nữa</div>' : '') +
+    '<div style="margin-top:4px">' + (tre ? 'Trễ hẹn rồi: bấm Nhắc Thu mua để hỏi nhà cung cấp, đừng xin thêm kẻo về dư.' : 'Chỉ xin thêm nếu số đang chờ không đủ dùng.') + '</div>' +
+    '<button type="button" class="btn gh" data-ddnhac="' + h(it.item_code) + '" style="margin:8px 0 0;min-height:44px;font-size:13px">🔔 Nhắc Thu mua</button>' +
+    '</div></div>';
+}
+
+/* Đọc món đã đặt cho các món chưa đọc, rồi vẽ lại một lần. Màn đã đổi thì thôi. */
+async function ddTai(d) {
+  if (d.type !== 'Purchase') return;
+  var nho = ddNho(d);
+  var can = d.items.map(function (it) { return it.item_code; }).filter(function (m) { return m && !nho.doc[m]; });
+  if (!can.length) return;
+  can.forEach(function (m) { nho.doc[m] = 1; });
+  try {
+    var r = await api('vagabond.don_mua_cho.mon_da_dat', { ma_hang: JSON.stringify(can) });
+    var mon = (r && r.mon) || {}, doi = 0;
+    /* Món vừa đọc mà không còn đơn chờ thì bỏ dòng cũ, không giữ cảnh báo đã hết hạn. */
+    can.forEach(function (m) {
+      if ((mon[m] || []).length) { nho.dat[m] = mon[m]; doi = 1; }
+      else if (nho.dat[m]) { delete nho.dat[m]; doi = 1; }
+    });
+    if (doi && S.draft === d && document.getElementById('s3next')) scrStep3();
+  } catch (e) { can.forEach(function (m) { delete nho.doc[m]; }); }
+}
+
+async function ddNhac(nut) {
+  busy(1);
+  try {
+    var r = await api('vagabond.don_mua_cho.nhac_thu_mua', { ma_hang: nut.getAttribute('data-ddnhac') });
+    toast(r.cau, 6000);
+    if (r.ok) { nut.disabled = true; nut.textContent = '✓ Đã nhắc Thu mua'; }
+  } catch (e) { toast(errMsg(e), 6000); } finally { busy(0); }
+}
+
 function syncChips(b, i, v) {
   b.querySelectorAll('[data-tc^="' + i + '_"]').forEach(function (s) { s.classList.toggle('on', s.dataset.tc === i + '_' + v); });
 }

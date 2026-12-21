@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v934
+- Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
+- Món đã đặt mà nhà cung cấp chưa giao khi xin mua
+Mới: lập đơn mới cho món còn đơn cũ quá hẹn chưa giao thì máy nhắc (không chặn), Thu mua chọn Huỷ phần chưa giao hoặc Hẹn lại ngày giao; đơn đặt trước 01/12 không nhắc. | Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
+Mới: bộ phận xin mua thấy món đã đặt mà chưa về, có nút Nhắc Thu mua; 08:00 nhóm Bếp, cửa hàng nhận tin món mình xin trễ hẹn. | Món đã đặt mà nhà cung cấp chưa giao khi xin mua
+Việc Kế toán / Thu mua: đơn đặt từ 01/12 trễ hẹn thì mở đơn, bấm Huỷ phần chưa giao hoặc Hẹn lại ngày giao để dọn đơn cũ. | Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
+
 ## v933
 - Trái cây tươi đặt, nhận và nhận hoá đơn theo kí (Hàng cân)
 Mới: Món tích Hàng cân (cam, táo, quýt, bưởi...) chỉ xin, đặt, nhận, nhận hoá đơn theo Kg; hoá đơn ghi Thùng không ghi sổ được. | Trái cây tươi đặt, nhận và nhận hoá đơn theo kí (Hàng cân)

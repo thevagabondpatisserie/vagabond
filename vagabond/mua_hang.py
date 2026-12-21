@@ -20,6 +20,7 @@ from frappe.utils import add_days, cint, flt, getdate, nowdate
 from vagabond.khung import hop_dong as khai
 from vagabond.quyen_phan_he import QUYEN_THU_MUA, chan_neu_khong_thu_mua
 from vagabond.khung import tinh as _tinh
+from vagabond import don_mua_cho as _cho
 
 # Danh sach nay o vagabond/quyen_phan_he.py, dung chung voi duyet YCMH,
 # danh muc nha cung cap va bang gia mua. Mot noi khai, khong co ban sao -
@@ -54,7 +55,9 @@ def _xep_po(d, bc=None):
 	hd = _tinh.so(d.get("per_billed"))
 	if nhan < 99.99:
 		hom_nay = _tinh.ngay_chu((bc or {}).get("hom_nay"))
-		if d.get("schedule_date") and _tinh.ngay_chu(d["schedule_date"]) < hom_nay:
+		# v930: một nguồn chữ "quá hẹn" (don_mua_cho): Thu mua hẹn lại ngày giao
+		# thì đơn ra khỏi nhóm Trễ hẹn tới ngày đó.
+		if _cho.la_qua_hen(d.get("schedule_date"), d.get(_cho.O_HEN_LAI), hom_nay):
 			return "tre_hen"
 		return "cho_nhan" if nhan <= 0.01 else "nhan_mot_phan"
 	if hd < 99.99:
@@ -113,7 +116,7 @@ def ds_po(so_ngay=60, tu_khoa="", ncc=None, nhom=None):
 			"name", "supplier", "supplier_name", "transaction_date", "schedule_date",
 			"grand_total", "total_qty", "status", "per_received", "per_billed",
 			"docstatus", "owner", "vgb_huy", "vgb_huy_ly_do", "vgb_huy_boi",
-		] + _o_gui_thu("Purchase Order"),
+		] + _o_gui_thu("Purchase Order") + _o_hen_lai(),
 		order_by="transaction_date desc, name desc",
 		limit_page_length=0,
 	)
@@ -136,10 +139,11 @@ def ds_po(so_ngay=60, tu_khoa="", ncc=None, nhom=None):
 		o["con_nhan"] = 0.0 if dong_roi else flt(c.get("sl_con"))
 		o["so_mon_con"] = 0 if dong_roi else cint(c.get("so_mon_con"))
 		o["ngay"] = str(d.transaction_date or "")
-		o["hen"] = str(d.schedule_date or "")
+		o["hen"] = _cho.hen_hieu_luc(d.schedule_date, d.get(_cho.O_HEN_LAI))
+		o["hen_lai"] = str(d.get(_cho.O_HEN_LAI) or "")
 		o["tre_ngay"] = 0
-		if o["nhom"] == "tre_hen" and d.schedule_date:
-			o["tre_ngay"] = (getdate(nowdate()) - getdate(d.schedule_date)).days
+		if o["nhom"] == "tre_hen":
+			o["tre_ngay"] = _cho.so_ngay_tre(d.schedule_date, d.get(_cho.O_HEN_LAI), nowdate())
 		if q and q not in (
 			(d.name or "") + " " + (d.supplier_name or "") + " " + (d.supplier or "")
 		).lower():
@@ -224,8 +228,17 @@ def xem_po(name):
 				"per_received": d.per_received,
 				"per_billed": d.per_billed,
 				"schedule_date": d.schedule_date,
+				"vgb_huy": d.get("vgb_huy"),
+				_cho.O_HEN_LAI: d.get(_cho.O_HEN_LAI),
 			}
 		),
+		# v930: Thu mua hẹn lại ngày giao; ngày hẹn đang hiệu lực và số ngày trễ.
+		"hen_lai": str(d.get(_cho.O_HEN_LAI) or ""),
+		"hen_hieu_luc": _cho.hen_hieu_luc(d.schedule_date, d.get(_cho.O_HEN_LAI)),
+		# Đơn đặt trước 01/12/2026 không nhắc trễ hẹn (anh Việt 21/12 tối): một nguồn với Desk.
+		"tre_ngay": _cho.tre_ngay_bao(d.schedule_date, d.get(_cho.O_HEN_LAI), d.transaction_date, nowdate()),
+		# Kho đang nhận (phiếu nhập nháp gần đây): không coi là nhà cung cấp chưa giao.
+		"dang_nhan": 1 if d.name in _cho.don_dang_nhan([d.name]) else 0,
 		"da_nhan": flt(d.per_received),
 		"da_hoa_don": flt(d.per_billed),
 		"mon": mon,
@@ -241,6 +254,11 @@ def xem_po(name):
 		# xuong ca cau - de mot ngay doi cau chu thi sua mot cho.
 		"gui_thu": _tinh_trang_gui_thu("Purchase Order", name),
 	}
+
+
+def _o_hen_lai():
+	"""Ô Hẹn giao lại (v930) có trong bảng thì đọc; chưa migrate xong thì thôi."""
+	return [_cho.O_HEN_LAI] if _cho.co_o_hen_lai() else []
 
 
 def _o_gui_thu(loai_chung_tu):
@@ -407,6 +425,8 @@ BANG_PO = khai.bang(
 		"name", "supplier", "supplier_name", "transaction_date", "schedule_date",
 		"grand_total", "total_qty", "status", "per_received", "per_billed",
 		"docstatus", "owner", "vgb_huy", "vgb_huy_ly_do", "vgb_huy_boi",
+		# v930: ô Hẹn giao lại (don_mua_cho.TRUONG_MOI), một nguồn chữ "quá hẹn".
+		_cho.O_HEN_LAI,
 	],
 	cot=khai.cot(
 		("name", "Số đơn", "chu"),
@@ -435,8 +455,8 @@ BANG_PO = khai.bang(
 	them=lambda r, bc: dict(
 		{
 			"ngay": str(r.get("transaction_date") or ""),
-			"hen": str(r.get("schedule_date") or ""),
-			"tre_ngay": _tre_ngay(r.get("schedule_date"), bc)
+			"hen": _cho.hen_hieu_luc(r.get("schedule_date"), r.get(_cho.O_HEN_LAI)),
+			"tre_ngay": _tre_ngay(_cho.hen_hieu_luc(r.get("schedule_date"), r.get(_cho.O_HEN_LAI)), bc)
 			if _xep_po(r, bc) == "tre_hen" else 0,
 		},
 		**_con_nhan(r, bc)
