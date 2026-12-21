@@ -36,7 +36,8 @@ def _danh_muc():
 	# v838: thêm C7 "Máy hỏng, quá hạn vệ sinh" (sổ Thiết bị và bảo trì, bao_tri.py).
 	la("đúng 35 loại gom", len({g.split("_")[0] for g in kz.TIN_GOP}), 35)
 	la("đủ 35 loại của kế hoạch", sorted({g.split("_")[0] for g in kz.TIN_GOP}), sorted(tin_gop.LOAI_MOI))
-	dung("ít dòng tích hơn hẳn 138", len(kz.TIN_GOP) <= 60)
+	# v930: thêm V14 cho Bếp, Bán hàng (hàng bộ phận đã xin, đặt rồi mà trễ hẹn): 62 dòng.
+	dung("ít dòng tích hơn hẳn 138", len(kz.TIN_GOP) <= 62)
 	la("mã gom không trùng mã nguồn", sorted(set(kz.TIN_GOP) & set(kz.TIN)), [])
 	for g, v in kz.TIN_GOP.items():
 		la("dòng %s cùng một bộ phận" % g, sorted({kz.TIN[m][0] for m in v[4]}), [v[0]])
@@ -94,7 +95,8 @@ def _js_trung():
 	la("hộp chọn đúng các mã gom", [m for b in j["hop"] for m in b], list(kz.TIN_GOP))
 
 
-V1_DU = "kt_de_nghi_chi, kt_app_da_duyet, kt_app_tra_lai, kt_app_da_chi, kt_de_nghi_chi_da_chi"
+# v930: v1_kt gom thêm hai tin Hồ sơ thanh toán (kt_hstt_cho_kiem, kt_hstt_da_duyet).
+V1_DU = "kt_de_nghi_chi, kt_hstt_cho_kiem, kt_hstt_da_duyet, kt_app_da_duyet, kt_app_tra_lai, kt_app_da_chi, kt_de_nghi_chi_da_chi"
 CA_DOI = [
 	("trống giữ nguyên", "", None),
 	("tích một phần loại thì giữ đúng mã nguồn, không mở rộng", "kt_app_da_duyet, kt_app_tra_lai", None),

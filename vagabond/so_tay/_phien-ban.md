@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v931
+## v940
 - Lên đơn event, tea break có chi tiết gói
 - Xem event sắp tới và khách đổi gì
 Mới: Đơn event, khách công ty mới gõ Mã số thuế là máy tự tra Tên công ty và tạo hồ sơ khách khi lưu; cùng mã số thuế thì nối hồ sơ cũ. | Lên đơn event, tea break có chi tiết gói
@@ -20,13 +20,58 @@ Mới: Danh sách Phiếu yêu cầu sản xuất hiện luôn đơn event chưa
 Việc Sales / Quầy: Khách công ty mới thì gõ Mã số thuế ở mục Khách, không cần tạo hồ sơ khách trước. | Lên đơn event, tea break có chi tiết gói
 Việc Bếp / Kho: Mở Phiếu yêu cầu sản xuất là thấy cả đơn event, không cần mở thêm Event sắp tới. | Xem event sắp tới và khách đổi gì
 
-## v930
+## v939
+- Chiến dịch theo danh sách số điện thoại và gọi khách chưa được hỏi
+
+## v938
 - Lên đơn event, tea break có chi tiết gói
 - Xem event sắp tới và khách đổi gì
 Mới: Ô Đơn event ở Bán hàng: lên event, tea break, bánh thiết kế riêng kèm từng món trong gói, món làm riêng không cần mã; mỗi lần khách sửa là Lưu bản mới, có lịch sử đổi. | Lên đơn event, tea break có chi tiết gói
 Mới: Ô Event sắp tới ở Sản xuất: bếp thấy event 7 ngày tới, bản khách vừa đổi tô vàng, bấm Bếp đã xem bản N. | Xem event sắp tới và khách đổi gì
 Việc Sales / Quầy: Đơn event mới lên ở ô Đơn event trên app, không lên mã gói trên Pancake nữa. Sửa sát giờ giao dưới 24 giờ cần bếp trưởng đồng ý. | Lên đơn event, tea break có chi tiết gói
 Việc Bếp / Kho: Mở Event sắp tới mỗi ngày, bấm Bếp đã xem bản N sau khi đọc phần khách đổi; xuất nguyên liệu bằng nút Xuất cho event. | Xem event sắp tới và khách đổi gì
+
+## v937
+- Trần chi AI mỗi ngày
+
+## v936
+- In giấy cho bếp
+Mới: Màn In giấy cho bếp: máy soạn phiếu cân mẻ theo Yêu cầu sản xuất của ngày chọn, cùng sổ lệnh, danh mục BTP, nguyên liệu, phiếu xuất event. | In giấy cho bếp
+Việc Bếp / Kho: Mỗi mẻ BTP ghi một tờ phiếu cân, bánh ghi Sổ lệnh sản xuất, tên nguyên liệu chép theo Danh mục nguyên liệu. | In giấy cho bếp
+
+## v935
+- Chép hướng dẫn chế biến từ món khác
+- Soạn hướng dẫn chế biến
+
+## v934
+- Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
+- Món đã đặt mà nhà cung cấp chưa giao khi xin mua
+Mới: lập đơn mới cho món còn đơn cũ quá hẹn chưa giao thì máy nhắc (không chặn), Thu mua chọn Huỷ phần chưa giao hoặc Hẹn lại ngày giao; đơn đặt trước 01/12 không nhắc. | Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
+Mới: bộ phận xin mua thấy món đã đặt mà chưa về, có nút Nhắc Thu mua; 08:00 nhóm Bếp, cửa hàng nhận tin món mình xin trễ hẹn. | Món đã đặt mà nhà cung cấp chưa giao khi xin mua
+Việc Kế toán / Thu mua: đơn đặt từ 01/12 trễ hẹn thì mở đơn, bấm Huỷ phần chưa giao hoặc Hẹn lại ngày giao để dọn đơn cũ. | Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
+
+## v933
+- Trái cây tươi đặt, nhận và nhận hoá đơn theo kí (Hàng cân)
+Mới: Món tích Hàng cân (cam, táo, quýt, bưởi...) chỉ xin, đặt, nhận, nhận hoá đơn theo Kg; hoá đơn ghi Thùng không ghi sổ được. | Trái cây tươi đặt, nhận và nhận hoá đơn theo kí (Hàng cân)
+Việc Bếp / Kho: Kho cân rồi gõ số kí ở ô Số kí cân thực nhận; ô không điền sẵn số đặt. Bếp xin trái cây theo kí. | Trái cây tươi đặt, nhận và nhận hoá đơn theo kí (Hàng cân)
+Việc Kế toán / Thu mua: Dặn nhà cung cấp trái cây xuất hoá đơn theo kí; món trái cây mới thì tích Hàng cân trên danh mục Món. | Trái cây tươi đặt, nhận và nhận hoá đơn theo kí (Hàng cân)
+
+## v932
+- Gửi khách link theo dõi giao hàng
+Mới: Mỗi đơn giao có link theo dõi riêng cho khách, delivery.thevagabondpatisserie.com. | Gửi khách link theo dõi giao hàng
+Việc Sales / Quầy: Nhân viên giao hàng lấy bánh xong bấm Đã lấy bánh, bắt đầu giao. Đơn Pancake: Sales bấm Chép link theo dõi gửi khách rồi dán vào tin nhắn. | Gửi khách link theo dõi giao hàng
+
+## v931
+- Tin Zalo hồ sơ thanh toán tới đúng người
+- Chọn người giữ việc theo mảng cho tin Zalo
+Mới: Hồ sơ thanh toán báo Zalo riêng đúng người ở mọi bước (chờ kế toán, chờ giám đốc, đã duyệt, từ chối, đã chuyển tiền); link mở thẳng đúng hồ sơ. | Tin Zalo hồ sơ thanh toán tới đúng người
+Mới: Chọn người giữ mảng Công nợ, Tiền và đối soát, Hoá đơn và giá sỉ; chưa chọn thì gửi cả phòng như trước. | Chọn người giữ việc theo mảng cho tin Zalo
+Việc Kế toán / Thu mua: Giám đốc mở Cài đặt, Ai đã nhận tin Zalo, chọn người giữ mảng Công nợ nhà cung cấp. Ai chưa nối Zalo thì nối ở Cài đặt, Nhận tin việc qua Zalo. | Chọn người giữ việc theo mảng cho tin Zalo
+
+## v930
+- Soạn hướng dẫn chế biến
+- Chọn hạn dùng, bảo quản, dị ứng của món
+- In tem cho mẻ bánh
 
 ## v929
 - Đề xuất công thức bánh mới

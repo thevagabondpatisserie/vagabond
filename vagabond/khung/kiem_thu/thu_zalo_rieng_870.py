@@ -62,9 +62,15 @@ def _dong():
 	dung("còn v11_kho", "v11_kho" in ma)
 	la("giờ im mặc định", (r["im_tu"], r["im_den"]), ("22:00", "06:00"))
 	la("đánh dấu riêng và người", (r["rieng"], r["user"], r["bot"]), (1, "kho1@vi-du.vn", "1"))
-	la("chưa gắn bộ phận thì không có dòng", zr.dong_noi_nhan(_nguoi("a@vi-du.vn", ""), TG), None)
-	tat_het = ", ".join(zr.loai_cua_bo_phan(("Kho",), TG))
-	la("tắt hết thì không có dòng (trống là nhận tất)", zr.dong_noi_nhan(_nguoi("a@vi-du.vn", "Kho", tat=tat_het), TG), None)
+	# v930 (nguoi_giu.py): người chưa gắn bộ phận, hay tắt hết loại của bộ phận, vẫn có dòng để nhận tin
+	# gửi ĐÍCH DANH; ô Tin nhận mang mã đặc biệt không khớp tin nào, nên KHÔNG nhận tin theo bộ phận.
+	for nhan, r0 in (("chưa gắn bộ phận", zr.dong_noi_nhan(_nguoi("a@vi-du.vn", ""), TG)),
+			("tắt hết loại của Kho", zr.dong_noi_nhan(_nguoi("a@vi-du.vn", "Kho",
+				tat=", ".join(zr.loai_cua_bo_phan(("Kho",), TG))), TG))):
+		la(nhan + ": ô Tin nhận không trống (trống là nhận tất)", r0["tin_nhan"], zr.KHONG_NHAN_BO_PHAN)
+		la(nhan + ": không nhận tin nào theo bộ phận", [m for m in kz.TIN if kz.chon_nhom([r0], None, None, m)], [])
+	tat_moi = ", ".join(TG)
+	la("tắt mọi loại thì không có dòng", zr.dong_noi_nhan(_nguoi("a@vi-du.vn", "Kho", tat=tat_moi), TG), None)
 	la("thiếu mã chat thì không có dòng", zr.dong_noi_nhan(_nguoi("a@vi-du.vn", "Kho", chat=" "), TG), None)
 
 

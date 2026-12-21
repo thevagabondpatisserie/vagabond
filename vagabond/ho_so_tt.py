@@ -2861,10 +2861,18 @@ def _tu_gui_thu_bao(doc, gui_thu=1):
 		return {"gui": 1, "toi": ket.get("toi", ""), "xep_hang": 1}
 	except frappe.ValidationError as loi:
 		frappe.local.message_log = tin_cu
+		_bao_thu_loi(doc, str(loi)[:200])
 		return {"gui": 0, "vi_sao": str(loi)[:200]}
 	except Exception as loi:
 		frappe.log_error(frappe.get_traceback(), "ho_so_tt: tu gui thu bao thanh toan")
+		_bao_thu_loi(doc, "Gửi thư báo chưa được: %s" % str(loi)[:200])
 		return {"gui": 0, "vi_sao": "Gửi thư báo chưa được: %s" % str(loi)[:200]}
+
+
+def _bao_thu_loi(doc, vi_sao):
+	"""v930 (A5): thư báo thanh toán không tự đi được thì người lập nhận việc Gửi lại thư."""
+	from vagabond.tin_ho_so_tt import bao_thu_loi
+	bao_thu_loi(doc, vi_sao)
 
 
 # ------------------------------------------ v445: một giao dịch, đủ bộ chứng từ
@@ -3809,6 +3817,11 @@ def _doi_tk_thi_ky_lai(doc):
 	doc.db_set("trang_thai", TT_CHO_GD, update_modified=False)
 	doc.db_set("gd_boi", "", update_modified=False)
 	doc.db_set("gd_luc", None, update_modified=False)
+	# v930 (Codex #915): db_set không chạy on_update nên tin "chờ giám đốc duyệt lại" báo thẳng ở đây,
+	# cùng giao dịch với lần đổi (hai cửa sua_tk_nhan, doi_tk_nhan đều qua hàm này rồi mới commit).
+	from vagabond.tin_ho_so_tt import bao_ky_lai
+
+	bao_ky_lai(doc)
 	return cu
 
 

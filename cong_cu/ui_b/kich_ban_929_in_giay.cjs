@@ -1,0 +1,29 @@
+'use strict';
+/* v929: màn In giấy cho bếp (anh Việt 21/12/2026). Chụp bằng ĐÚNG app_bep.js, máy chủ giả, mã và tên bịa.
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_929_in_giay.cjs --che-do bat --khung 390x844 --ra /tmp/anh929
+ */
+var DS = { message: { ds: [
+  { ma: 'BTPB90001', ten: 'Cốt bánh vani Mẫu', nhom: 'C' },
+  { ma: 'BTPB90002', ten: 'Kem phô mai Mẫu', nhom: 'K' },
+  { ma: 'BTPB90003', ten: 'Mứt dứa Mẫu', nhom: 'M' },
+  { ma: 'BTPB90004', ten: 'Dough croissant Mẫu', nhom: 'D' }] } };
+var DU = { 'vagabond.giay_bep.danh_sach_btp': DS,
+  'vagabond.giay_bep.tom_tat_ycsx': { message: { so_phieu: 7, so_mon: 42, chac: 40, nho: 32, khong: 0, trong: 0 } } };
+async function moMan(t) {
+  await t.click('.gt[data-nhom="SX"]'); await t.waitForSelector('[data-go="INGIAY"]'); await t.click('[data-go="INGIAY"]');
+  await t.waitForSelector('#igChon'); await t.waitForTimeout(300);
+}
+async function chon(t, ma) {
+  await t.click('#igChon'); await t.waitForSelector('.shi'); await t.waitForTimeout(200);
+  await t.evaluate(function (m) { var r = Array.prototype.filter.call(document.querySelectorAll('.shi'), function (x) { return x.textContent.indexOf(m) >= 0; })[0]; r.click(); }, ma);
+  await t.waitForTimeout(300);
+}
+function m(ten, fn) { return { ten: ten, cho: '.gwrap', du_lieu: DU, mo: async function (t) { await t.waitForTimeout(600); await fn(t); await t.waitForTimeout(400); } }; }
+module.exports = [
+  m('929-1-phan-he', async function (t) { await t.click('.gt[data-nhom="SX"]'); await t.waitForSelector('[data-go="INGIAY"]'); }),
+  m('929-2-man-trong', async function (t) { await moMan(t); }),
+  m('929-3-chon', async function (t) { await moMan(t); await t.click('#igChon'); await t.waitForSelector('.shi'); }),
+  m('929-4-da-chon', async function (t) { await moMan(t); await chon(t, 'BTPB90001'); await chon(t, 'BTPB90003');
+    await t.evaluate(function () { var e = document.getElementById('igInSan'); if (e) e.scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(300); }),
+  m('929-5-may-soan', async function (t) { await moMan(t); await t.click('#igYcSoan'); await t.waitForSelector('[data-igyc]'); })
+];

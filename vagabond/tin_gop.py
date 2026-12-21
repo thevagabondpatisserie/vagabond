@@ -65,6 +65,9 @@ LOAI_CUA_MA = {
 	# Việc cần làm
 	"bgd_app_cho_duyet": "v1", "kt_de_nghi_chi": "v1", "kt_app_da_duyet": "v1", "kt_app_tra_lai": "v1",
 	"kt_app_da_chi": "v1", "kt_de_nghi_chi_da_chi": "v1",
+	# v930: hồ sơ thanh toán trên app (tin_ho_so_tt.py).
+	"kt_hstt_cho_kiem": "v1", "kt_hstt_da_duyet": "v1", "bgd_hstt_cho_duyet": "v1", "tm_hstt_tra_lai": "v14",
+	"tm_hstt_thu_loi": "v14", "tm_hstt_da_chi": "b2",
 	"kt_hoan_tien": "v2", "bh_hoan_tien_xong": "v2", "kt_hoan_coc_xong": "v2",
 	"kt_cong_thuc_cho": "v3", "kt_mon_moi_cho": "v3", "bh_mon_moi": "v3", "bep_cong_thuc_tra_lai": "v3",
 	"bep_mon_moi": "v3", "mkt_mon_moi": "v3",
@@ -83,6 +86,8 @@ LOAI_CUA_MA = {
 	"bgd_kiem_ke_qua_han": "v13", "kho_kiem_ke_cho_duyet": "v13", "kho_kiem_ke_qua_han": "v13",
 	"tm_yeu_cau_mua": "v14", "tm_don_mua_tre_hen": "v14", "tm_hang_ve_chua_hoa_don": "v14", "tm_gom_mua": "v14",
 	"tm_du_chi": "v14",
+	# v930: hàng đã đặt chưa về (don_mua_cho.py).
+	"tm_bo_phan_hoi_hang": "v14", "bep_hang_cho_ve": "v14", "bh_hang_cho_ve": "v14",
 	"hd_dau_vao": "v15", "kt_diem_het_han": "v15", "kt_tien_chua_gan": "v15", "kt_tien_ra_chua_gan": "v15",
 	"kt_nop_nh_chua_khop": "v15", "kt_ds_chua_thay_tien": "v15", "kt_ds_don_thieu_erp": "v15", "kt_ds_bill_lech": "v15",
 	"kt_tra_truoc_erp": "v16", "kt_tra_truoc_kiem": "v16", "kt_hop_dong_dc": "v16", "kt_the_onepay": "v16",
@@ -133,11 +138,14 @@ TEN_RIENG = {
 	"c7_bgd": "Máy quá hạn vệ sinh quá 3 ngày, lên giám đốc",
 	"c7_bh": "Máy ở cửa hàng hỏng hoặc quá hạn vệ sinh",
 	"c7_bep": "Máy ở bếp hỏng hoặc quá hạn vệ sinh",
+	# v930: hàng bộ phận đã xin, Thu mua đã đặt mà trễ hẹn (don_mua_cho.py).
+	"v14_bep": "Hàng bếp xin đã đặt mà trễ hẹn",
+	"v14_bh": "Hàng cửa hàng xin đã đặt mà trễ hẹn",
 	"v18_bgd": "Ứng viên quá 3 ngày chưa ai gọi, lên giám đốc",
 	"v16_bh": "Đơn web treo chưa vào Pancake",
 	"b2_kt": "Nhật ký kho cuối ngày, kèm giá vốn và chênh lệch (22:00)",
 	"b2_bep": "Nhật ký bếp cuối ngày: lệnh đã xuất nguyên liệu (22:00)",
-	"b2_tm": "Nhật ký thu mua cuối ngày: đơn mua vừa đặt (22:00)",
+	"b2_tm": "Nhật ký thu mua cuối ngày: đơn mua vừa đặt, hồ sơ đã chuyển tiền (22:00)",
 	"b3_bh": "Bánh có sẵn hôm nay",
 	"b3_bep": "Sản lượng cuối ngày từng bếp (21:00)",
 	"b3_kho": "Tồn bánh cuối ngày từng chi nhánh (23:00)",
@@ -244,7 +252,8 @@ for _ma in ("kt_tien_chua_gan", "kt_tien_ra_chua_gan", "kt_nop_nh_chua_khop", "k
 GIO_GOM["tm_yeu_cau_mua"] = ("09:00", "15:00")
 # B2: nhật ký kho cuối ngày thay các tin "đã xong" từng phiếu.
 for _ma in ("kho_da_nhap", "kho_da_chuyen", "kho_da_nhan_chuyen", "kho_da_huy", "kho_xuat_noi_bo", "kho_giao_si",
-		"kho_kiem_ke_da_ghi_so", "kt_xuat_huy_gia_von", "kt_kiem_ke_lech", "bep_lenh_sx_xuat_nvl", "tm_don_mua_moi"):
+		"kho_kiem_ke_da_ghi_so", "kt_xuat_huy_gia_von", "kt_kiem_ke_lech", "bep_lenh_sx_xuat_nvl", "tm_don_mua_moi",
+		"tm_hstt_da_chi"):
 	GIO_GOM[_ma] = ("22:00",)
 # Luật 2 "tới lượt ai, người đó nhận": bước cuối "đã chi" của phiếu chi, đề nghị chi không
 # còn việc cho ai, nên vào nhật ký cuối ngày của kế toán thay vì một tin mỗi phiếu.
@@ -260,6 +269,7 @@ del _ma
 TIEU_DE_GOM = {
 	"kt_app_da_chi": "Phiếu chi, đề nghị chi đã chi trong ngày (22:00)",
 	"kt_de_nghi_chi_da_chi": "Phiếu chi, đề nghị chi đã chi trong ngày (22:00)",
+	"tm_hstt_da_chi": "Hồ sơ thanh toán của bạn đã chuyển tiền trong ngày (22:00)",
 }
 
 # Loại gom gửi NGUYÊN VĂN từng tin nối nhau (bản tin dài có sẵn mẫu riêng); loại khác

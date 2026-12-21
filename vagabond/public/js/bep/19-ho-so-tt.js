@@ -24,6 +24,32 @@ var hsTT = '', hsNcc = '', hsTu = null, hsDen = null, hsKhoang = 90, hsTim = '',
    Enter. */
 var hsTkChi = '', hsTimGo = '';
 var hsViec = '';
+/* v930: hồ sơ mở thẳng từ tin Zalo: /ho-so-thanh-toan?mo=<mã>&buoc=<bước lúc gửi tin>
+   (tin_ho_so_tt.py). Chỉ nhận khi đúng đường của màn này, mã chỉ gồm chữ, số, gạch nối
+   (cùng cách 60 tdMoTuDiaChi). buoc là trạng thái lúc máy gửi tin: hồ sơ đã sang bước
+   khác thì màn ghi rõ ai đã xử lý, nút cũ không còn (luật 4, bo-tin-theo-vi-tri). */
+function hsMoTuDiaChi(tim, duong) {
+  if (String(duong || '').replace(/\/+$/, '') !== '/ho-so-thanh-toan') return null;
+  var q;
+  try { q = new URLSearchParams(String(tim || '')); } catch (e) { return null; }
+  var mo = String(q.get('mo') || '').trim(), buoc = String(q.get('buoc') || '').trim();
+  if (!/^[A-Za-z0-9-]{3,40}$/.test(mo)) return null;
+  if (HS_TT_TEN.indexOf(buoc) < 0) buoc = '';
+  return { mo: mo, buoc: buoc };
+}
+var HS_TT_TEN = ['Nhap', 'Cho ke toan', 'Cho giam doc', 'Da duyet', 'Da thanh toan', 'Tu choi', 'Huy'];
+var HS_MO = null, hsBuocTin = {};
+try { HS_MO = hsMoTuDiaChi(location.search, location.pathname); } catch (eHsMo) { HS_MO = null; }
+/* THUẦN: câu báo hồ sơ đã sang bước khác so với lúc gửi tin; '' nếu vẫn đúng bước. */
+function hsDaQuaBuoc(hs, buoc) {
+  if (!buoc || !hs || hs.trang_thai === buoc) return '';
+  var ai = '', luc = '';
+  if (hs.trang_thai === 'Cho giam doc') { ai = hs.fin_ten || hs.fin_boi; luc = hs.fin_luc; }
+  else if (hs.trang_thai === 'Da duyet' || hs.trang_thai === 'Da thanh toan') { ai = hs.gd_ten || hs.gd_boi; luc = hs.gd_luc; }
+  var gio = /\d{2}:\d{2}/.exec(String(luc || ''));
+  return 'Hồ sơ này đã sang bước ' + (hs.nhan || hs.trang_thai) +
+    (ai ? ', do ' + ai + ' xử lý' + (gio ? ' lúc ' + gio[0] : '') : '') + '. Không cần làm lại bước cũ.';
+}
 function hsCoChip(r, ma) {
   return (r.chip_nghiep_vu || []).indexOf(ma) >= 0;
 }
@@ -76,6 +102,12 @@ async function scrHoSoTT() {
   /* #793: lần mở này còn là màn đang đứng không. Bấm Trang chủ, lùi, đổi lọc trong lúc chờ
      thì lời đáp cũ về sau không được vẽ đè màn mới; lần gọi mới nhất của cùng màn thắng (vgbManNay, 01-khung-app.js). */
   var conMan = vgbManNay(scrHoSoTT);
+  /* v930: mở từ tin Zalo thì vào thẳng hồ sơ, một lần; lùi về là danh sách. */
+  if (HS_MO) {
+    var moNgay = HS_MO; HS_MO = null;
+    hsBuocTin[moNgay.mo] = moNgay.buoc;
+    return go(function () { return scrHoSoTTView(moNgay.mo); });
+  }
   frame('Hồ sơ thanh toán', '<div class="emp"><div class="e1">⏳</div><div>Đang tải hồ sơ...</div></div>');
   var kq;
   var ts = hsKhoangNgay();
@@ -2417,7 +2449,11 @@ async function scrHoSoTTView(name) {
     : (hs.loai === 'Hoan ung HD' ? '🧾 Hoàn ứng có hoá đơn · '
       : (laTKCT ? '🏦 Chi từ TK công ty · ' : '🏭 '));
 
-  var html = '<div class="card" style="padding:14px;background:' + m[0] + ';border:1.5px solid ' + m[1] + '">' +
+  var quaBuoc = hsDaQuaBuoc(hs, hsBuocTin[name] || hsBuocTin[hs.ma]);
+  /* Chỉ báo lần mở từ tin; người xem tự bấm duyệt rồi màn vẽ lại thì không báo nữa. */
+  delete hsBuocTin[name]; delete hsBuocTin[hs.ma];
+  var html = (quaBuoc ? '<div class="card" role="status" style="padding:12px 14px;background:#ecfdf3;border:1.5px solid #abefc6;font-size:14px;line-height:1.5;color:#067647">✅ ' + h(quaBuoc) + '</div>' : '') +
+    '<div class="card" style="padding:14px;background:' + m[0] + ';border:1.5px solid ' + m[1] + '">' +
     '<div style="font-size:22px">' + m[3] + '</div>' +
     '<div style="font-size:17px;font-weight:800;color:' + m[2] + ';margin-top:4px">' + h(canDu ? (hs.trang_thai === 'Da thanh toan' ? 'Đã quyết toán bằng tiền cấp trước' : 'Đã cấn đủ, chờ hoàn tất quyết toán') : hs.nhan) + '</div>' + hsCanhBaoDoiChieu(hs) +
     '<div style="font-size:13.5px;color:#374151;margin-top:6px">' +

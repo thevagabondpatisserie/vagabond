@@ -199,6 +199,35 @@ Hoàn tất là lúc máy trừ nguyên liệu, nhập thành phẩm. Bút toán
 - Số cân phải là số cân thật: xem mục "Ghi số cân thật để tính được hao hụt".
 - Bị chặn: xem mục "Vì sao không hoàn tất được lệnh sản xuất".
 
+## In giấy cho bếp
+Từ khoá: in giấy, phiếu máy soạn, yêu cầu sản xuất, sổ lệnh sản xuất, sổ kho bếp, danh mục bán thành phẩm, danh mục nguyên liệu, phiếu cân mẻ, món mới, event
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp trưởng, kế toán sản xuất | In giấy cho bếp (/in-giay-cho-bep) | [[In]] |
+
+Bếp ghi giấy, chụp gửi quản lý nhập. Mẫu luôn theo dữ liệu mới nhất.
+
+**Các bước**
+1. Trang chủ, bấm [[In giấy cho bếp]].
+2. Mỗi tối: chọn [[Ngày mai]] (hoặc [[Ngày khác]]), bấm [[Máy soạn phiếu ngày ...]], in 4 tệp: danh sách BTP cần, phiếu chắc phải làm, phiếu lượng nhỏ, phiếu trống cho món chưa có công thức.
+3. Giấy ghi hằng ngày: [[Sổ lệnh sản xuất]] (bánh thành phẩm), [[Sổ kho bếp]], [[Phiếu xuất làm event]], [[Danh mục bán thành phẩm]], [[Danh mục nguyên liệu]].
+4. Thiếu món thì in thêm: bấm [[Chọn bán thành phẩm]], chọn tối đa 30 món.
+5. Chọn [[1 tờ]], [[3 tờ]] hoặc [[7 tờ]] mỗi món, bấm [[In N tờ]].
+6. Món chưa có trên hệ thống: bấm [[Phiếu cân mẻ trống (món mới)]] (dòng nguyên liệu để trống).
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Trình duyệt đang chặn cửa sổ in | Cho phép cửa sổ bật lên rồi bấm lại |
+| Chọn tối đa 30 món một lần | In nhiều lượt |
+
+**Lưu ý**
+- Máy soạn tính từ phiếu Yêu cầu sản xuất đã gửi và công thức mặc định, chưa trừ đồ còn trong tủ: bếp trưởng bỏ tờ không cần.
+- Mỗi mẻ BTP một tờ phiếu cân, máy ghi sản xuất BTP theo tờ đó.
+- Tên nguyên liệu chép đúng Danh mục nguyên liệu, không viết tắt; hàng thay ghi "thay ...".
+- Nguyên liệu cân lúc LẤY RA; ô Một mẻ ra được là phần dùng được sau cùng.
+
 ## Ghi số cân thật để tính được hao hụt
 Từ khoá: số cân, cân thật, lệnh không cân, dữ liệu hao hụt, Thực tế cân được, tin Zalo thứ Hai, kiểm kê kho bếp, hao hụt nguyên liệu
 
@@ -363,7 +392,7 @@ Tem ghi tên món, khối lượng tịnh, điều kiện bảo quản, chất g
 **In cả nhóm**: trên thẻ gộp bấm [[In tem cả N lệnh]], mỗi lệnh một xấp tem theo số đã làm.
 
 **Lưu ý**
-- NSX là giờ bấm in, HSD tính từ NSX. In trước để dán sau thì sửa tay cho đúng.
+- Lệnh đã [[Hoàn tất]]: NSX là giờ lệnh được ghi xong (dù in lại lúc nào), HSD tính từ NSX. In trước khi Hoàn tất thì NSX là giờ bấm in; dán sau thì sửa tay cho đúng.
 - Đừng tự bật lại Có quản lý lô trên Desk: tắt lô là quyết định của giám đốc 30/09/2026.
 - Hạn dùng trên tem lấy từ số giờ hạn dùng hoặc Thời gian Sử dụng theo Ngày trên hồ sơ món.
 - In cả nhóm cần máy in tem đã nối QZ Tray; chưa nối thì máy báo "chỉ in được từng lệnh một".
@@ -898,7 +927,7 @@ Chuyển hàng loạt các mã BTP thành phần sang mặt hàng ảo (bỏ qu�
 - Chạy ngoài giờ bếp đang làm. Việc này do giám đốc quyết.
 
 ## Soạn hướng dẫn chế biến
-Từ khoá: hướng dẫn chế biến, cách làm, quy trình làm bánh, SOP món, các bước làm, tiêu chí QC, CCP, OPRP, dị ứng, ảnh món đạt, in A4
+Từ khoá: hướng dẫn chế biến, cách làm, quy trình làm bánh, SOP món, các bước làm, tiêu chí QC, CCP, OPRP, Brix, pH, ảnh món đạt, in A4
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -906,11 +935,12 @@ Từ khoá: hướng dẫn chế biến, cách làm, quy trình làm bánh, SOP 
 
 **Các bước**
 1. Ở màn Công thức bấm nút hình quyển sách trên thẻ món, hoặc [[Hướng dẫn chế biến]] trong chi tiết công thức.
+   Món làm gần giống món đã soạn thì bấm [[Chép từ món khác]] (mục riêng bên dưới) rồi sửa.
 2. Bấm [[Nạp từ công thức đang dùng]] để kéo nguyên liệu, số lượng sang phần Định lượng.
-3. Điền Mẻ chuẩn và thời gian: Mẻ chuẩn, Ra bao nhiêu thành phẩm, Chuẩn bị, Làm, Nghỉ ủ đông, Hạn sử dụng.
+3. Điền Mẻ chuẩn và thời gian: Mẻ chuẩn, Ra bao nhiêu thành phẩm, Chuẩn bị, Làm, Nghỉ ủ đông.
 4. Bấm [[Thêm bước]]: Công đoạn, Cách làm, Thông số, Nhiệt độ, Thời gian, Điểm tới hạn (Bước thường, OPRP, CCP).
-5. Bấm [[Thêm tiêu chí]] cho Tiêu chí QC: Không đạt khi, Không đạt thì làm gì.
-6. Điền Dị ứng và bảo quản, bấm [[Lưu]].
+5. Bấm [[Thêm tiêu chí]]: bấm chip Tiêu chí, chọn Đo bằng (Nhìn, nếm hoặc Độ Brix, Gram theo cốc chuẩn, Nhiệt độ, Độ pH, Gram thành phẩm, Chấm nếm so mẫu đối chứng), gõ số Đạt từ và tới, bấm chip Không đạt thì làm gì.
+6. Chọn hạn dùng, bảo quản, dị ứng (mục riêng bên dưới), bấm [[Lưu]].
 7. Sau khi lưu: [[Chụp ảnh món đạt]], [[In A4]].
 
 **Vì sao bị chặn**
@@ -923,6 +953,50 @@ Từ khoá: hướng dẫn chế biến, cách làm, quy trình làm bánh, SOP 
 - Nạp lại từ công thức thay toàn bộ phần Định lượng, không đụng các bước và tiêu chí QC.
 - Nút đỏ [[Soát lại HD]]: công thức đã đổi sau khi soạn; soát rồi lưu để gỡ.
 
+## Chép hướng dẫn chế biến từ món khác
+Từ khoá: chép hướng dẫn, sao chép, copy, mẫu hướng dẫn, món tương tự, món giống nhau, hướng dẫn chế biến
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp trưởng, bếp phó, quản lý sản xuất | Hướng dẫn chế biến (/huong-dan-che-bien) | [[Chép từ món khác]] |
+
+**Các bước**
+1. Mở hướng dẫn của món mới, bấm [[Chép từ món khác]] dưới các chip trạng thái.
+2. Gõ tên vào ô tìm hoặc bấm chip lọc (trạng thái, nhóm món, ngày sửa), bấm món làm gần giống (chỉ hiện món đã soạn hướng dẫn).
+3. Bấm bỏ chip phần không muốn chép: Các bước làm, Hạn dùng bảo quản, Tiêu chí QC.
+4. Bấm [[Chép N phần vào món này]]. Món đang có chữ hay số ở phần đó (kể cả thời gian, dụng cụ, số giờ hạn dùng) thì máy hỏi lại trước khi thay. Bấm [[Mỗi phần chép gì]] để xem từng phần gồm những gì.
+5. Soát và sửa cho đúng món này, bấm [[Lưu]].
+
+**Lưu ý**
+- Chép xong máy CHƯA lưu: rời màn không bấm Lưu là không đổi gì.
+- Không chép: dị ứng, có thể lẫn vết, phù hợp ăn kiêng, định lượng, mẻ chuẩn, ảnh. Dị ứng máy tự suy từ công thức của chính món này.
+- Các bước làm đi kèm thời gian chuẩn bị, làm, nghỉ và dụng cụ.
+
+## Chọn hạn dùng, bảo quản, dị ứng của món
+Từ khoá: hạn dùng, hạn sử dụng, số giờ, bảo quản, rã đông, dị ứng, nhãn dị ứng, gluten, ăn kiêng, tem, hướng dẫn chế biến
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp trưởng, bếp phó, quản lý sản xuất | Hướng dẫn chế biến (/huong-dan-che-bien) | [[Lưu]] |
+
+**Các bước**
+1. Mỗi nhóm là một dòng: tên bên trái, lựa chọn hiện tại bên phải (vàng "Chưa chọn" là bắt buộc). Bấm dòng để xổ chip, chọn xong tự gộp lại.
+2. Hạn dùng (tính bằng giờ): chọn Bắt đầu tính từ lúc, rồi số giờ từng chặng. Chặng không dùng thì bấm Không áp dụng.
+3. Bảo quản: chọn Điều kiện bảo quản, Cách đựng, Cách dùng cho khách.
+4. Dị ứng: máy tự suy từ nhãn nguyên liệu. Còn nguyên liệu chưa gắn nhãn thì bấm [[Gắn nhãn dị ứng]], bấm chip rồi [[Lưu nhãn]].
+5. Danh mục chưa có thì bấm chip Khác rồi gõ (số giờ, số phút, chữ). Bấm [[Lưu]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Chưa chọn mốc / số giờ / điều kiện bảo quản, hoặc chọn Khác mà chưa gõ | Bấm đủ ở phần Hạn dùng và Bảo quản |
+| Còn N nguyên liệu chưa gắn nhãn dị ứng | Bấm [[Gắn nhãn dị ứng]] rồi [[Lưu nhãn]] |
+
+**Lưu ý**
+- Chỉ gõ khi chọn Khác. Chữ gõ trước đây hiện mờ để đối chiếu.
+- Lưu một chỗ trên món: tem (số giờ hạn chính), trang bánh web, báo giá, bản in A4 cùng đọc.
+- Nhãn gắn trên nguyên liệu, dùng chung cho mọi món có nguyên liệu đó. Gắn nhầm thì bấm [[Xem, sửa nhãn]] để sửa lại.
+- Hạn trên web và tin giao tính từ mốc Bếp chọn (ra lò...), khách xem giờ hết hạn trên tem.
 ## Xem event sắp tới và khách đổi gì
 Từ khoá: event sắp tới, đơn event, tea break, teabreak, catering, khách đổi món, bếp đã xem, đồng ý đổi sát giờ, xuất cho event, mã EV
 

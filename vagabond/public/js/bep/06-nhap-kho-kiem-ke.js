@@ -314,6 +314,17 @@ var rcvD = null;
    nhập theo ô Số lượng thực nhận (điền sẵn bằng số còn lại). Trước khi xác nhận,
    dòng nào CHƯA đánh dấu mà số lượng > 0 thì hiện danh sách; mặc định quay lại
    kiểm, chỉ nút "Xác nhận nhập cả các dòng chưa đánh dấu" mới cho đi tiếp. */
+/* Dòng tô mờ gạch ngang là "không nhận lần này". v930: hàng cân còn 0 vì CHƯA
+   cân thì không gạch, chỉ gạch khi người nhận đã đánh dấu Đã đếm mà vẫn 0. */
+function hcLaGram(u) { return String(u || '').trim().toLowerCase() === 'gram'; }
+function nhkLaKhong(x) { return !(x.got > 0) && !(x.hc && !x.ok); }
+/* Nhãn ô số thực nhận của một dòng. v930: món Hàng cân (trái cây theo thùng
+   nặng khác nhau) không điền sẵn, nhãn nhắc cân rồi gõ số kí. */
+function nhkNhanSo(x, chuan) {
+  /* Codex #910: dòng ghi Gram thì máy ghi đúng số gõ theo Gram, nên nhãn phải nói "gram", không "kí". */
+  if (x.hc) { var dv = hcLaGram(x.uom) ? 'gram' : 'kí'; return 'Số ' + dv + ' cân thực nhận <b class="lbw">' + (x.got > 0 ? 'đã cân' : 'cân rồi gõ số ' + dv) + '</b>'; }
+  return 'Số lượng thực nhận' + (Math.abs(x.got - chuan) > 0.0001 ? ' <b class="lbw">(khác số còn lại)</b>' : '');
+}
 var NHK_GOI_Y = 'Vòng <b>Đã đếm</b> chỉ để bạn đánh dấu món đã đếm xong. Hệ thống nhập theo ô <b>Số lượng thực nhận</b>: món không về thì bấm &minus; cho về 0.';
 function nhkNutDem(attr, i, ok) {
   return '<div class="rokw" ' + attr + '="' + i + '" role="button" tabindex="0" data-phim="1" aria-pressed="' + (ok ? 'true' : 'false') + '" aria-label="Đánh dấu đã đếm">' +
@@ -367,11 +378,11 @@ async function scrRecvDoc(name) {
   docs.forEach(function (d, pi) { (d.items || []).forEach(function (r) { r.__pi = pi; tatItems.push(r); }); });
 
   var codes = tatItems.map(function (r) { return r.item_code; });
-  var bat = {}, slf = {};
+  var bat = {}, slf = {}, hcan = {};
   var base = String(doc.posting_date || '').slice(0, 10) || today();
   try {
-    var its = await getList('Item', { fields: ['name', 'has_batch_no', 'shelf_life_in_days'], filters: { name: ['in', codes] }, limit_page_length: 0 });
-    its.forEach(function (x) { bat[x.name] = x.has_batch_no ? 1 : 0; slf[x.name] = x.shelf_life_in_days || 0; });
+    var its = await getList('Item', { fields: ['name', 'has_batch_no', 'shelf_life_in_days', 'vgb_hang_can'], filters: { name: ['in', codes] }, limit_page_length: 0 });
+    its.forEach(function (x) { bat[x.name] = x.has_batch_no ? 1 : 0; slf[x.name] = x.shelf_life_in_days || 0; hcan[x.name] = x.vgb_hang_can ? 1 : 0; });
   } catch (e) { }
 
   /* Số CÒN PHẢI NHẬN của từng dòng đơn mua (anh Việt 15/08/2026).
@@ -424,8 +435,9 @@ async function scrRecvDoc(name) {
       return {
         row: r.name, pr: docs[r.__pi].name, pi: r.__pi, code: r.item_code, nm: r.item_name || r.item_code,
         uom: r.uom || r.stock_uom || '', wh: r.warehouse, ord: tran,
-        tren: tren, po: po,
-        got: tran, sl: slf[r.item_code] || 0,
+        tren: tren, po: po, hc: hcan[r.item_code] || 0,
+        /* v930: hàng cân không điền sẵn, kho cân rồi gõ số kí. */
+        got: hcan[r.item_code] ? 0 : tran, sl: slf[r.item_code] || 0,
         hsd: hanLo[r.batch_no] || '',
         giu: r.batch_no && !Object.prototype.hasOwnProperty.call(hanLo, r.batch_no) ? 1 : 0,
         dflt: 0, batch: bat[r.item_code] ? 1 : 0, ok: 0
@@ -448,11 +460,11 @@ async function scrRecvDoc(name) {
     if (!el) return;
     if (x.ok) el.classList.add('ok'); else el.classList.remove('ok');
     var rk = el.querySelector('.rokw'); if (rk) rk.setAttribute('aria-pressed', x.ok ? 'true' : 'false');
-    if (x.got > 0) el.classList.remove('zero'); else el.classList.add('zero');
+    el.classList.toggle('zero', nhkLaKhong(x));
     var q = el.querySelector('[data-q]');
     if (q && String(q.value) !== String(x.got)) q.value = x.got;
     var lb = el.querySelector('.lb');
-    if (lb) lb.innerHTML = 'Số lượng thực nhận' + (Math.abs(x.got - x.ord) > 0.0001 ? ' <b class="lbw">(khác số còn lại)</b>' : '');
+    if (lb) lb.innerHTML = nhkNhanSo(x, x.ord);
     syncHdr();
   }
 
@@ -511,7 +523,7 @@ async function scrRecvDoc(name) {
     body += L.map(function (x, i) {
       var dau = nhieu && (i === 0 || L[i - 1].pr !== x.pr) ? rcvDauPhieu(docs[x.pi], L, rcvD.tat, homNay) : '';
       if (rcvD.tat[x.pr]) return dau;
-      return dau + '<div class="ic1' + (x.ok ? ' ok' : '') + (x.got > 0 ? '' : ' zero') + '" data-r="' + i + '">' +
+      return dau + '<div class="ic1' + (x.ok ? ' ok' : '') + (nhkLaKhong(x) ? ' zero' : '') + '" data-r="' + i + '">' +
         '<div class="ih"><div class="n">' + (i + 1) + '</div>' +
         '<div class="in">' + h(x.nm) +
         '<div class="ig">' + h(x.code) + ' \u00b7 ' + h(shortWh(x.wh) || '') + '</div></div>' +
@@ -520,7 +532,7 @@ async function scrRecvDoc(name) {
           ? nhpBaSo({ sl_dat: x.po.dat, sl_da_nhan: x.po.daNhan, sl_con: x.po.con })
           : '<div style="padding:0 12px 8px;font-size:12.5px;color:#5a6070">Đặt ' + num(x.ord) + ' ' + h(x.uom) + '</div>') +
         '<div class="qw"><div style="flex:1;min-width:0">' +
-        '<div class="lb">Số lượng thực nhận' + (Math.abs(x.got - x.ord) > 0.0001 ? ' <b class="lbw">(khác số còn lại)</b>' : '') + '</div>' +
+        '<div class="lb">' + nhkNhanSo(x, x.ord) + '</div>' +
         '<div class="qr"><div class="stp"><button data-m="' + i + '">&minus;</button>' +
         '<input type="number" inputmode="decimal" step="any" data-q="' + i + '" value="' + x.got + '">' +
         '<button data-a="' + i + '">+</button></div>' +
@@ -711,8 +723,10 @@ async function scrNhpDon(don) {
       return {
         dong: m.dong, code: m.ma, nm: m.ten, uom: m.dvt, wh: m.kho,
         dat: m.sl_dat, daNhan: m.sl_da_nhan, con: m.sl_con,
-        /* MAC DINH BANG CON LAI. Day la chot chan chong nhap trung lo. */
-        got: m.sl_con,
+        /* MAC DINH BANG CON LAI. Day la chot chan chong nhap trung lo.
+           v930: hàng cân thì để 0, kho cân rồi gõ số kí (hang_can.py). */
+        hc: m.hang_can ? 1 : 0,
+        got: m.hang_can ? 0 : m.sl_con,
         batch: m.co_lo ? 1 : 0, sl: m.han_chuan || 0,
         hsd: '',
         /* Dung sai giao thua va han dung toi thieu (v406, hoc tu SAP). Man
@@ -741,12 +755,11 @@ async function scrNhpDon(don) {
     if (!el) return;
     el.classList.toggle('ok', !!x.ok);
     var rk = el.querySelector('.rokw'); if (rk) rk.setAttribute('aria-pressed', x.ok ? 'true' : 'false');
-    el.classList.toggle('zero', !(x.got > 0));
+    el.classList.toggle('zero', nhkLaKhong(x));
     var q = el.querySelector('[data-nq]');
     if (q && String(q.value) !== String(x.got)) q.value = x.got;
     var lb = el.querySelector('.lb');
-    if (lb) lb.innerHTML = 'Số lượng thực nhận' +
-      (Math.abs(x.got - x.con) > 0.0001 ? ' <b class="lbw">(khác số còn lại)</b>' : '');
+    if (lb) lb.innerHTML = nhkNhanSo(x, x.con);
     var wn = el.querySelector('[data-nwn]');
     if (wn) wn.innerHTML = nhpNhac(x);
     syncHdr();
@@ -837,14 +850,14 @@ async function scrNhpDon(don) {
           '<div class="ih"><div class="n">✓</div>' +
           '<div class="in">' + h(x.nm) + '<div class="ig">' + h(x.code) + ' · đã nhận đủ ' + num(x.dat) + ' ' + h(x.uom) + '</div></div></div></div>';
       }
-      return '<div class="ic1' + (x.ok ? ' ok' : '') + (x.got > 0 ? '' : ' zero') + '" data-nr="' + i + '">' +
+      return '<div class="ic1' + (x.ok ? ' ok' : '') + (nhkLaKhong(x) ? ' zero' : '') + '" data-nr="' + i + '">' +
         '<div class="ih"><div class="n">' + (i + 1) + '</div>' +
         '<div class="in">' + h(x.nm) +
         '<div class="ig">' + h(x.code) + ' · ' + h(shortWh(x.wh) || '') + '</div></div>' +
         nhkNutDem('data-nok', i, x.ok) + '</div>' +
         nhpBaSo({ sl_dat: x.dat, sl_da_nhan: x.daNhan, sl_con: x.con }) +
         '<div class="qw"><div style="flex:1;min-width:0">' +
-        '<div class="lb">Số lượng thực nhận' + (Math.abs(x.got - x.con) > 0.0001 ? ' <b class="lbw">(khác số còn lại)</b>' : '') + '</div>' +
+        '<div class="lb">' + nhkNhanSo(x, x.con) + '</div>' +
         '<div class="qr"><div class="stp"><button data-nm2="' + i + '">&minus;</button>' +
         '<input type="number" inputmode="decimal" step="any" data-nq="' + i + '" value="' + x.got + '">' +
         '<button data-na="' + i + '">+</button></div>' +

@@ -1074,6 +1074,30 @@ Từ khoá: vận đơn, giao hàng, shipper, book xe, Ahamove, GreenSM, gộp c
 - Tài xế Ahamove huỷ, giao không được: nhóm Zalo Bán hàng nhận tin, vận đơn về Chờ giao.
 - Từ v708: ghi chú in hiện đủ cả câu. Giao diện mới trên điện thoại: COD, bản đồ, [[Phân công]] ở hàng dưới cùng của đơn.
 
+## Gửi khách link theo dõi giao hàng
+Từ khoá: link theo dõi, theo dõi đơn, delivery, hành trình đơn, đang vận chuyển, bắt đầu giao, đã lấy bánh, vị trí người giao, bánh sắp tới, ảnh giao hàng thành công
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Nhân viên giao hàng; Sales | Chi tiết vận đơn (/van-don) | [[Đã lấy bánh, bắt đầu giao]], [[Chép link theo dõi gửi khách]] |
+
+Mỗi đơn giao có một link riêng delivery.thevagabondpatisserie.com/<mã>. Khách mở link thấy ba bước Tiệm đã xác nhận đơn, Đang vận chuyển, Đã giao; người giao (tên đầy đủ, Nhân viên giao hàng nội bộ); bánh trong đơn (không giá); ảnh giao hàng thành công khi đã giao. Bản đồ vị trí người giao chỉ hiện khi đơn là điểm kế tiếp. Link hết hạn 24 giờ sau khi giao.
+
+**Các bước (nhân viên giao hàng)**
+1. Lấy bánh xong, mở đơn, bấm [[Đã lấy bánh, bắt đầu giao]]. Máy ghi giờ rời tiệm, khách đơn chat nhận tin kèm link.
+2. Để màn Vận đơn mở khi chạy xe, cho app dùng vị trí khi điện thoại hỏi. Máy gửi vị trí mỗi phút khi còn đơn đang chở.
+3. Giao xong bấm [[Đã giao]], chụp ảnh như cũ. Khách đơn kế tiếp nhận tin Bánh sắp tới.
+
+**Các bước (Sales, đơn Pancake)**
+1. Mở đơn, bấm [[Chép link theo dõi gửi khách]].
+2. Dán link vào tin nhắn gửi khách trên Pancake.
+
+**Lưu ý**
+- Đơn khách tự lấy, điều chuyển nội bộ không có link.
+- Đơn gọi Ahamove, GreenSM: link của tiệm có nút Xem tài xế của hãng.
+- Tin Bánh đã rời tiệm, Bánh sắp tới bật tắt và sửa chữ ở Cài đặt trợ lý trả lời khách.
+- Tin gửi khách chưa rõ anh hay chị thì gọi "quý khách".
+
 ## Gọi xe GreenSM hoặc Ahamove cho vận đơn
 Từ khoá: gọi xe, book xe, đặt xe, GreenSM, Xanh SM, GSM, Ahamove, xem giá, cước, phí ship, loại xe, tài xế, call driver
 

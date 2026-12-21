@@ -84,6 +84,14 @@ def _dong_mon(ds):
 	return "\n".join("%s | %s | %s đ" % (m.ma, m.ten or m.ma, "{:,}".format(int(m.gia or 0)).replace(",", ".")) for m in ds or [])
 
 
+def phan_dau_cu(so_tay, ds_mon):
+	"""v923 THUẦN: phần không đổi (đọc cache) của câu soạn khi tư liệu mới tắt: sổ tay rồi bảng món.
+	Không có giờ phút, khách hay hội thoại, để mọi hội thoại trong giờ dùng chung một bản cache."""
+	from vagabond import tro_ly_tu_lieu as TL
+
+	return TL.phan_so_tay(so_tay) + "MÓN (mã | tên | giá):\n%s\n\n" % (_dong_mon(ds_mon) or "(chưa có)")
+
+
 class AiTamDung(ValueError):
 	"""v872: AI đang tạm dừng vì lý do đã biết (chạm trần chi trong ngày, tài khoản hết số dư).
 	Việc nền bắt lớp này thì ghi lý do lên hội thoại cho Sales, KHÔNG ghi Error Log mỗi lần (mo_hinh_ai
@@ -208,10 +216,12 @@ def soan(ht, ep=0):
 		# v811 (#774 mục 7): hồ sơ món theo chữ khách, khách đã biết, còn nhận theo ngày, ưu đãi, câu mẫu.
 		on_dinh, tu_lieu = TL.dung_hai_phan(c, h, tin, xung, t.chu_de_tu_loai(h.get("loai_chat")), bay_gio)[0]
 	else:
-		# v874: sổ tay (dài, không đổi giữa các lượt) đứng đầu để đọc cache; giờ phút và món sau.
-		on_dinh = TL.phan_so_tay(c.get("so_tay"))
-		tu_lieu = "Hôm nay: %s.\n\nMÓN (mã | tên | giá):\n%s\n" % (
-			bay_gio.strftime("%d/%m/%Y %H:%M"), _dong_mon(ds_mon) or "(chưa có)")
+		# v923: sổ tay VÀ bảng món đứng đầu để đọc cache; chỉ giờ phút và hội thoại ở phần sau. Đo
+		# 19-20/12/2026: v874 để bảng món (cả menu, ~10 nghìn token) ở phần sau nên mỗi lượt trả đủ giá
+		# cho cả menu, cache chỉ đọc được ~1,2 nghìn token. Bảng món xếp theo mã (_mon_cho_ai), giống
+		# từng byte giữa các hội thoại tới khi có món đổi giá hay thêm món.
+		on_dinh = phan_dau_cu(c.get("so_tay"), ds_mon)
+		tu_lieu = "Hôm nay: %s.\n" % bay_gio.strftime("%d/%m/%Y %H:%M")
 	hoi = mo_hinh_ai.HaiPhan(on_dinh, tu_lieu + "\nHỘI THOẠI (cũ trước, mới sau; đầu dòng là lúc gửi tin):\n"
 		+ t.hoi_thoai_theo_luot(tin))
 	try:
@@ -309,7 +319,8 @@ def cach_goi(xung):
 	"""Câu dặn trợ lý cách gọi khách (v757, anh Việt 09/12: xưng anh/chị, không gọi "mình")."""
 	if xung in ("anh", "chị"):
 		return 'gọi khách là "%s".' % xung
-	return 'gọi khách theo cách khách tự xưng (anh hoặc chị); không rõ thì gọi "anh/chị".'
+	# v930 (anh Việt 21/12/2026): không bao giờ gọi khách là "anh/chị".
+	return 'gọi khách theo cách khách tự xưng (anh hoặc chị); không rõ thì gọi "quý khách", không bao giờ viết "anh/chị".'
 
 
 def _gui_cau_hen(ht, c, bay_gio):
