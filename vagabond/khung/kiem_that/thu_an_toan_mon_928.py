@@ -96,7 +96,7 @@ def _chep_huong_dan():
 	tp2 = _ma("KT931-TP2-" + g, "Bánh thử chép 2 %s" % g, nhom)
 	nguon = frappe.get_doc({"doctype": hd.DT, "ma_mon": tp1, "trang_thai": "Nháp", "tg_lam": 30,
 		"buoc": [{"cong_doan": "Nhào", "mo_ta": "Nhào 10 phút"}, {"cong_doan": "Nướng", "mo_ta": "170 độ"}],
-		"tieu_chi": [{"tieu_chi": "Màu vỏ", "xu_ly": "Làm lại"}]}).insert(ignore_permissions=True)
+		"tieu_chi": [{"tieu_chi": "Màu vỏ", "dat_khi": "vàng đều", "xu_ly": "Làm lại"}]}).insert(ignore_permissions=True)
 	at.ghi_mon(tp1, {"moc": "ra_lo", "bao_quan": "mat", "vet": ["sua"], "chang": {"chinh": 24}})
 	r = hd.nguon_chep(ma_mon=tp2, tu_khoa=tp1)
 	d = [x for x in r["ds"] if x["name"] == nguon.name]
