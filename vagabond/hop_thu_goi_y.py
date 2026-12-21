@@ -52,16 +52,23 @@ def quet():
 	"""Cron mỗi phút: giành lượt các hội thoại tới hẹn rồi xếp việc nền đọc từng hội thoại."""
 	if frappe.flags.get("vagabond_kiem_that"):
 		return 0
-	if not bat(hop_thu.cd()):
+	c = hop_thu.cd()
+	if not bat(c):
 		return 0
 	ds = frappe.db.sql("""select name, goi_y_cho from `tab%s` where goi_y_cho is not null and goi_y_cho <= %%s
 		order by goi_y_cho asc, name asc limit %%s""" % hop_thu.DT_HT, (now_datetime(), TRAN_MOI_LUOT))
 	n = 0
+	soan = cint(c.get("tro_ly_bat"))
 	for ht, moc in ds:
 		if not nhan_luot(ht, moc):
 			continue
 		frappe.enqueue("vagabond.hop_thu_goi_y.doc_mot", queue="short", ht=ht, job_id="hop_thu_goi_y_" + ht,
 			deduplicate=True)
+		if soan:
+			# v923: trợ lý soạn câu trả lời cùng nhịp hẹn này (khách đã ngừng nhắn CHO_GIAY giây), một
+			# lần cho cả tràng tin rời; hop_thu_khach.ghi_tin không xếp soạn ngay khi Gợi ý bật.
+			frappe.enqueue("vagabond.hop_thu_tro_ly.soan", queue="short", ht=ht, job_id="hop_thu_soan_" + ht,
+				deduplicate=True)
 		n += 1
 	return n
 
