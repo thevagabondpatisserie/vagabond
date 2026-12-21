@@ -773,6 +773,7 @@ def _doi(ten, hanh_dong, **gt):
 def lap_ho_so(ten, ghi_chu=None):
 	"""Marketing gửi kế toán duyệt. Giữ khoá giao dịch thẻ đã khớp lúc gửi."""
 	_kiem(VAI_LAP)
+	_khoa(ten)
 	x = xem(ten)
 	tt = _doi(ten, "lap", ghi_chu=(ghi_chu or "").strip()[:500] if ghi_chu is not None else frappe.db.get_value(DT, ten, "ghi_chu"),
 		nguoi_lap=frappe.session.user, luc_lap=now_datetime(), ly_do_tra="", khoa_the=x.get("khoa_the") or "")
@@ -797,7 +798,22 @@ def lap_ca_loat(ten_ds):
 @frappe.whitelist(methods=["POST"])
 def duyet(ten):
 	_kiem(VAI_DUYET)
-	return {"trang_thai": _doi(ten, "duyet", nguoi_duyet=frappe.session.user, luc_duyet=now_datetime())}
+	_khoa(ten)
+	return {"trang_thai": _duyet_mot(ten, xem(ten))}
+
+
+def _khoa(ten):
+	frappe.db.sql("select name from `tab%s` where name=%%s for update" % DT, (ten,))
+
+
+def _duyet_mot(ten, x):
+	"""Duyệt một hồ sơ đã khoá (Codex #888): lưu luôn khoá giao dịch thẻ máy đã soát, để giao dịch
+	này thuộc hẳn hồ sơ đã duyệt, không bị ghép sang hồ sơ khác cùng tiền về sau. Chưa khớp thẻ
+	thì giữ khoá cũ (nếu có)."""
+	gt = {"nguoi_duyet": frappe.session.user, "luc_duyet": now_datetime()}
+	if x.get("khoa_the"):
+		gt["khoa_the"] = x["khoa_the"]
+	return _doi(ten, "duyet", **gt)
 
 
 @frappe.whitelist(methods=["POST"])
@@ -808,11 +824,15 @@ def duyet_may_soat_du(ten_ds):
 	ds = json.loads(ten_ds) if isinstance(ten_ds, str) else list(ten_ds or [])
 	so, bo = 0, 0
 	for ten in sorted({str(x) for x in ds[:200] if x}):
-		frappe.db.sql("select name from `tab%s` where name=%%s for update" % DT, (ten,))
-		if not frappe.db.exists(DT, ten) or not chuyen(frappe.db.get_value(DT, ten, "trang_thai"), "duyet") or xem(ten).get("soat"):
+		_khoa(ten)
+		if not frappe.db.exists(DT, ten) or not chuyen(frappe.db.get_value(DT, ten, "trang_thai"), "duyet"):
 			bo += 1
 			continue
-		_doi(ten, "duyet", nguoi_duyet=frappe.session.user, luc_duyet=now_datetime())
+		x = xem(ten)
+		if x.get("soat"):
+			bo += 1
+			continue
+		_duyet_mot(ten, x)
 		so += 1
 	return {"so": so, "bo": bo}
 

@@ -408,3 +408,31 @@ def _giu_gd_da_duyet():
 			delattr(vagabond, "viec_tu_dong")
 		else:
 			vagabond.viec_tu_dong = goi_cu
+
+
+@ca("v925 Codex #888: duyệt thẳng hay duyệt cả loạt đều lưu khoá giao dịch thẻ máy đã soát; chưa khớp thẻ thì không xoá khoá cũ")
+def _duyet_luu_khoa():
+	import frappe
+	ghi, xem_tra = [], {"HS-1": {"khoa_the": "gia:1", "soat": []}, "HS-2": {"khoa_the": "", "soat": []}}
+	cu = (M._doi, M.xem, M._kiem, M._vai, getattr(frappe.db, "sql", None), getattr(frappe.db, "exists", None), getattr(frappe.db, "get_value", None))
+	M._doi = lambda ten, hd, **gt: ghi.append((ten, hd, gt.get("khoa_the", "<giữ>"))) or M.TT_DUYET
+	M.xem = lambda ten: dict(xem_tra[ten])
+	M._kiem, M._vai = (lambda vai: None), (lambda: {"Accounts Manager"})
+	frappe.db.sql = lambda *a, **k: []
+	frappe.db.exists = lambda *a, **k: True
+	frappe.db.get_value = lambda *a, **k: M.TT_CHUA
+	try:
+		M.duyet("HS-1")
+		la("duyệt thẳng lưu khoá", ghi[-1], ("HS-1", "duyet", "gia:1"))
+		M.duyet("HS-2")
+		la("chưa khớp thẻ thì giữ khoá cũ", ghi[-1], ("HS-2", "duyet", "<giữ>"))
+		del ghi[:]
+		la("duyệt cả loạt", M.duyet_may_soat_du(json.dumps(["HS-1"])), {"so": 1, "bo": 0})
+		la("duyệt cả loạt lưu khoá", ghi, [("HS-1", "duyet", "gia:1")])
+	finally:
+		M._doi, M.xem, M._kiem, M._vai = cu[:4]
+		for ten, ham in zip(("sql", "exists", "get_value"), cu[4:]):
+			if ham is None:
+				delattr(frappe.db, ten)
+			else:
+				setattr(frappe.db, ten, ham)
