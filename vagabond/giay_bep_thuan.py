@@ -527,3 +527,116 @@ def doc_danh_sach_ma(ma):
 		if m and m not in ra:
 			ra.append(m)
 	return ra
+
+
+# ---------- Phiếu máy soạn từ Yêu cầu sản xuất (anh Việt 21/12/2026) ----------
+# Chọn một ngày nhận, máy cộng món trên các phiếu Yêu cầu sản xuất, bung công
+# thức mặc định ra bán thành phẩm cần cho ngày đó rồi soạn sẵn bốn tệp in.
+# Bếp chưa ghi sản xuất bán thành phẩm nên chưa trừ được đồ còn trong tủ: chia
+# hai tệp theo lượng cần so với một mẻ để bếp trưởng bỏ tờ không cần.
+NGUONG_CHAC = 0.3
+SAU_TOI_DA = 12
+PHAN_YCSX = ("danh_sach", "chac", "nho", "trong")
+
+
+def bung_ycsx(mon, bom_cua):
+	"""Bung món trên phiếu ra bán thành phẩm cần. THUẦN.
+
+	mon: {mã món: số lượng theo đơn vị kho}. bom_cua: {mã: {"me": lượng một mẻ,
+	"dong": [{"ma", "sl"}]}} của công thức mặc định đang dùng. Trả
+	({mã BTP: {"can": lượng cần, "mon": [mã món dùng tới]}}, [mã món không có công thức]).
+	Bán thành phẩm lồng nhau cộng dồn theo từng tầng; công thức tự gọi vòng thì
+	dừng ở SAU_TOI_DA tầng.
+	"""
+	can, khong = {}, []
+	hang = [(m, float(sl or 0), m, 0) for m, sl in mon.items() if float(sl or 0) > 0]
+	while hang:
+		ma, sl, goc, sau = hang.pop()
+		b = bom_cua.get(ma)
+		if not b:
+			if sau == 0 and ma not in khong:
+				khong.append(ma)
+			continue
+		if sau >= SAU_TOI_DA:
+			continue
+		me = float(b.get("me") or 0) or 1.0
+		for d in b.get("dong") or []:
+			m2 = d.get("ma") or ""
+			if not m2.startswith("BTP"):
+				continue
+			luong = sl * float(d.get("sl") or 0) / me
+			x = can.setdefault(m2, {"can": 0.0, "mon": []})
+			x["can"] += luong
+			if goc not in x["mon"]:
+				x["mon"].append(goc)
+			hang.append((m2, luong, goc, sau + 1))
+	return can, sorted(khong)
+
+
+def chia_ycsx(cac_btp):
+	"""Chia BTP đã có "can", "me" thành (chắc phải làm, lượng nhỏ) theo NGUONG_CHAC. THUẦN."""
+	chac, nho = [], []
+	for b in cac_btp:
+		me = float(b.get("me") or 0)
+		(chac if me <= 0 or float(b.get("can") or 0) >= NGUONG_CHAC * me else nho).append(b)
+	return chac, nho
+
+
+def sap_ycsx(cac_btp):
+	"""Xếp theo nhóm bếp rồi tên, như Danh mục bán thành phẩm. THUẦN."""
+	thu = {k: i for i, (k, _) in enumerate(NHOM_BTP)}
+	return sorted(cac_btp, key=lambda b: (thu.get(nhom_cua(b["ma"], b["ten"]), 99), ten_gon(b["ten"]).lower(), b["ma"]))
+
+
+def _bang_ycsx(ds):
+	ten_nhom = dict(NHOM_BTP)
+	r, cu = [], None
+	for b in ds:
+		n = nhom_cua(b["ma"], b["ten"])
+		if n != cu:
+			cu = n
+			r.append('<tr class="nh"><td colspan="5">%s</td></tr>' % e(ten_nhom.get(n, "Khác")))
+		me = float(b.get("me") or 0)
+		r.append('<tr><td>%s</td><td>%s</td><td class="s">%s</td><td class="s">%s</td><td class="s">%s</td></tr>' % (
+			e(b["ma"]), e(ten_gon(b["ten"])), so_vn(round(float(b["can"]))), so_vn(me) if me else "",
+			so_vn(round(float(b["can"]) / me, 1)) if me else ""))
+	return "".join(r)
+
+
+_CSS_YCSX = ("@page{size:A4;margin:12mm}body{font-family:'Be Vietnam Pro','Noto Sans',Arial,sans-serif;font-size:11pt;color:#1d2324}"
+	"h1{font-size:16pt;margin:0 0 4px}h2{font-size:12.5pt;margin:12px 0 2px}p{margin:4px 0;line-height:1.4}"
+	"table{border-collapse:collapse;width:100%;margin-top:6px}td,th{border:1px solid #999;padding:3px 5px;font-size:10pt}"
+	"th{background:#eee}.s{text-align:right;white-space:nowrap}.nh td{background:#f4efe4;font-weight:bold}")
+_DAU_YCSX = ('<tr><th>Mã</th><th>Bán thành phẩm</th><th>Cần cho ngày này (g)</th><th>Một mẻ ra (g)</th>'
+	'<th>Khoảng mấy mẻ</th></tr>')
+
+
+def html_ycsx_danh_sach(ngay, so_phieu, so_mon, chac, nho, khong_ten):
+	"""Tờ tổng hợp: BTP cần cho ngày, chia hai nhóm, và món chưa có công thức. THUẦN."""
+	phan = ['<h1>Bán thành phẩm cần cho ngày %s</h1>' % e(ngay),
+		'<p>Tính từ %d phiếu Yêu cầu sản xuất (%d món), nhân theo công thức mặc định. Số gram là lượng cần để làm '
+		'đủ số bánh trên phiếu, chưa trừ đồ làm sẵn còn trong tủ.</p>' % (so_phieu, so_mon)]
+	if chac:
+		phan.append('<h2>1. Nhiều khả năng phải làm mẻ mới (%d món, cần từ %d%% một mẻ trở lên)</h2>'
+			'<p>Phiếu cân mẻ ở tệp "Phiếu chắc phải làm".</p><table>%s%s</table>'
+			% (len(chac), int(NGUONG_CHAC * 100), _DAU_YCSX, _bang_ycsx(chac)))
+	if nho:
+		phan.append('<h2>2. Lượng nhỏ, thường lấy đồ làm sẵn (%d món)</h2><p>Món nào hết trong tủ phải làm mẻ mới '
+			'thì lấy tờ ở tệp "Phiếu lượng nhỏ".</p><table>%s%s</table>' % (len(nho), _DAU_YCSX, _bang_ycsx(nho)))
+	if khong_ten:
+		phan.append('<h2>3. Món trên phiếu chưa có công thức trên hệ thống (%d món)</h2><p>Không tính được bán thành '
+			'phẩm của các món này. Bếp dùng Phiếu cân mẻ trống, ghi tay tên bán thành phẩm và nguyên liệu.</p><ul>%s</ul>'
+			% (len(khong_ten), "".join("<li>%s</li>" % e(t) for t in khong_ten)))
+	if not (chac or nho or khong_ten):
+		phan.append("<p>Không có món nào trên phiếu Yêu cầu sản xuất của ngày này.</p>")
+	return ('<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Bán thành phẩm cần cho ngày %s</title>'
+		'<style>%s</style></head><body>%s%s</body></html>') % (e(ngay), _CSS_YCSX, "".join(phan), _GOI_IN)
+
+
+def html_can_me_trong(so_to):
+	"""Phiếu cân mẻ trống, so_to tờ (một tờ cho mỗi món chưa có công thức). THUẦN."""
+	so_to = max(1, min(TOI_DA_MON, int(so_to or 1)))
+	dau, than = MAU_CAN_ME.split("<body>", 1)
+	than = than.split("</body>", 1)[0]
+	to = '<div style="page-break-after:always">%s</div>' % than
+	return "%s<body>%s%s%s</body></html>" % (dau, to * (so_to - 1), than, _GOI_IN)

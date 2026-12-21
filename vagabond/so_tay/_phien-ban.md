@@ -14,7 +14,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v931
 - In giấy cho bếp
-Mới: Màn In giấy cho bếp in sẵn bảy mẫu A4 theo dữ liệu mới nhất, gồm phiếu cân mẻ in sẵn công thức, danh mục BTP và nguyên liệu, phiếu xuất event. | In giấy cho bếp
+Mới: Màn In giấy cho bếp: máy soạn phiếu cân mẻ theo Yêu cầu sản xuất của ngày chọn, cùng sổ lệnh, danh mục BTP, nguyên liệu, phiếu xuất event. | In giấy cho bếp
 Việc Bếp / Kho: Mỗi mẻ BTP ghi một tờ phiếu cân, bánh ghi Sổ lệnh sản xuất, tên nguyên liệu chép theo Danh mục nguyên liệu. | In giấy cho bếp
 
 ## v929

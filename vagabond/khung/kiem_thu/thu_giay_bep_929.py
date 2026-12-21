@@ -184,6 +184,55 @@ def _ma():
 	la("JSON hỏng thành một chuỗi", g.doc_danh_sach_ma("[abc"), ["[abc"])
 
 
+@ca("v929 máy soạn từ Yêu cầu sản xuất: bung công thức lồng nhau, cộng dồn hai món, món không công thức, công thức tự gọi vòng")
+def _bung_ycsx():
+	bom = {
+		"BAEN90001": {"me": 1, "dong": [{"ma": "BTPB90207", "sl": 1}, {"ma": "NVLT90001", "sl": 30}]},
+		"BAEN90002": {"me": 2, "dong": [{"ma": "BTPB90022", "sl": 100}]},
+		"BTPB90207": {"me": 1, "dong": [{"ma": "BTPB90022", "sl": 150}, {"ma": "BTPB90077", "sl": 200}]},
+		"BTPB90022": {"me": 282, "dong": [{"ma": "BTPB90059", "sl": 20}, {"ma": "NVLT90002", "sl": 200}]},
+		"BTPB90059": {"me": 6000, "dong": [{"ma": "NVLT90003", "sl": 1000}]},
+		"BTPB90901": {"me": 10, "dong": [{"ma": "BTPB90902", "sl": 10}]},
+		"BTPB90902": {"me": 10, "dong": [{"ma": "BTPB90901", "sl": 10}]},
+	}
+	can, khong = g.bung_ycsx({"BAEN90001": 4, "BAEN90002": 6, "BAEN90099": 3, "BAEN90098": 0}, bom)
+	la("cấp 2 theo cái", can["BTPB90207"]["can"], 4.0)
+	la("kem: 4 x 150 qua cấp 2 + 6 x 100 / 2", round(can["BTPB90022"]["can"], 6), 900.0)
+	la("cốt chỉ từ cấp 2", can["BTPB90077"]["can"], 800.0)
+	la("gelatine tầng ba tính theo mẻ kem", round(can["BTPB90059"]["can"], 4), round(900 * 20 / 282, 4))
+	la("kem ghi đủ hai món dùng tới", sorted(can["BTPB90022"]["mon"]), ["BAEN90001", "BAEN90002"])
+	dung("nguyên liệu không vào danh sách", not any(m.startswith("NVLT") for m in can))
+	la("món không có công thức, bỏ món số lượng 0", khong, ["BAEN90099"])
+	can2, _ = g.bung_ycsx({"BTPB90901": 1}, bom)
+	dung("công thức tự gọi vòng vẫn dừng", can2["BTPB90901"]["can"] > 0 and len(can2) == 2)
+	la("rỗng", g.bung_ycsx({}, bom), ({}, []))
+
+
+@ca("v929 máy soạn từ Yêu cầu sản xuất: chia chắc làm / lượng nhỏ đúng ngưỡng 30%, danh sách in đủ ba phần, chữ được thoát; phiếu trống đủ tờ")
+def _ycsx_in():
+	ds = [{"ma": "BTPB90001", "ten": "BTP Kem <thử>", "me": 1000, "can": 300},
+		{"ma": "BTPB90002", "ten": "BTP Cốt thử", "me": 1000, "can": 299.9},
+		{"ma": "BTPB90003", "ten": "BTP Mứt thử", "me": 0, "can": 5}]
+	chac, nho = g.chia_ycsx(ds)
+	la("đúng 30% là chắc làm, mẻ 0 không chia được cũng in", [b["ma"] for b in chac], ["BTPB90001", "BTPB90003"])
+	la("dưới 30% là lượng nhỏ", [b["ma"] for b in nho], ["BTPB90002"])
+	la("xếp theo nhóm bếp: cốt trước kem trước mứt", [b["ma"] for b in g.sap_ycsx(ds)], ["BTPB90002", "BTPB90001", "BTPB90003"])
+	ht = g.html_ycsx_danh_sach("22/12/2026", 7, 42, chac, nho, ["Bánh <Noel> thử"])
+	for c in ("ngày 22/12/2026", "7 phiếu Yêu cầu sản xuất (42 món)", "Kem &lt;thử&gt;", "Bánh &lt;Noel&gt; thử",
+			"1. Nhiều khả năng", "2. Lượng nhỏ", "3. Món trên phiếu chưa có công thức", "<td class=\"s\">0,3</td>"):
+		dung("danh sách có " + c, c in ht)
+	dung("không còn chữ chưa thoát", "<thử>" not in ht and "<Noel>" not in ht)
+	la("gọi in một lần", ht.count("window.print"), 1)
+	rong = g.html_ycsx_danh_sach("22/12/2026", 0, 0, [], [], [])
+	dung("ngày không có phiếu có câu chữ", "Không có món nào" in rong)
+	tr = g.html_can_me_trong(3)
+	la("phiếu trống 3 tờ: 2 ngắt trang", tr.count("page-break-after:always"), 2)
+	la("phiếu trống 3 tờ: 3 ô mẻ ra", tr.count("MỘT MẺ RA ĐƯỢC"), 3 * g.MAU_CAN_ME.count("MỘT MẺ RA ĐƯỢC"))
+	la("phiếu trống gọi in một lần", tr.count("window.print"), 1)
+	la("phiếu trống kẹp số tờ", g.html_can_me_trong(99).count("page-break-after:always"), g.TOI_DA_MON - 1)
+	la("bốn phần", g.PHAN_YCSX, ("danh_sach", "chac", "nho", "trong"))
+
+
 @ca("v929 màn In giấy cho bếp chạy thật trong node: in ba giấy, chọn món, số tờ, cửa sổ bị chặn, lỗi máy chủ")
 def _man():
 	import os

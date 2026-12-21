@@ -81,3 +81,58 @@ def _in_giay():
 			dung("%s %s phải bị chặn" % (sai, kw), False)
 		except frappe.ValidationError:
 			pass
+
+
+@ca("v929 phiếu máy soạn từ Yêu cầu sản xuất trên ERPNext thật: cộng món hai phiếu đã gửi, bỏ phiếu nháp, bung BOM ra BTP, món không công thức")
+def _ycsx():
+	from vagabond.khung.kiem_that.thu_tra_thieu_639 import _kho, _luu
+
+	ct = cong_ty()
+	tag = uuid.uuid4().hex[:4].upper()
+	# Ngày riêng của ca, xa mọi phiếu thật, để chỉ đọc phiếu của ca.
+	ngay = "2097-%02d-%02d" % (random.randint(1, 12), random.randint(1, 28))
+	nvl = _mon_thu("KT929Y-NVL-" + tag)
+	vao_nhom_nl(nvl)
+	btp = _btp(_ma_btp(), "BTP Kem thử " + tag)
+	b = frappe.get_doc({"doctype": "BOM", "item": btp, "company": ct, "quantity": 400, "is_active": 1, "is_default": 1,
+		"rm_cost_as_per": "Valuation Rate", "items": [{"item_code": nvl, "qty": 300, "uom": frappe.db.get_value("Item", nvl, "stock_uom")}]})
+	b.insert(); nen._DA_TAO.append(("BOM", b.name)); b.submit()
+	mon = _mon_thu("KT929Y-MON-" + tag)
+	mon_trong = _mon_thu("KT929Y-MOI-" + tag)
+	frappe.db.set_value("Item", mon_trong, "item_name", "Bánh thử chưa công thức " + tag, update_modified=False)
+	bm = frappe.get_doc({"doctype": "BOM", "item": mon, "company": ct, "quantity": 1, "is_active": 1, "is_default": 1,
+		"rm_cost_as_per": "Valuation Rate", "items": [{"item_code": btp, "qty": 150, "uom": frappe.db.get_value("Item", btp, "stock_uom")}]})
+	bm.insert(); nen._DA_TAO.append(("BOM", bm.name)); bm.submit()
+	kho = _kho(ct, "YC")
+
+	def _mr(dong, gui=True):
+		mr = frappe.get_doc(dict(doctype="Material Request", material_request_type="Manufacture", company=ct,
+			transaction_date=frappe.utils.today(), schedule_date=ngay, set_warehouse=kho,
+			items=[dict(item_code=m, qty=q, warehouse=kho, schedule_date=ngay) for m, q in dong]))
+		_luu(mr)
+		if gui:
+			mr.submit()
+		return mr
+
+	_mr([(mon, 4), (mon_trong, 2)])
+	_mr([(mon, 4)])
+	_mr([(mon, 100)], gui=False)
+	t = giay_bep.tom_tat_ycsx(ngay)
+	la("tóm tắt: 2 phiếu đã gửi, 2 món, 1 BTP chắc làm, 1 món chưa công thức",
+		(t["so_phieu"], t["so_mon"], t["chac"], t["nho"], t["khong"]), (2, 2, 1, 0, 1))
+	h = giay_bep.tep_ycsx(ngay, "danh_sach")["html"]
+	dung("danh sách có BTP thử", ">%s<" % btp in h)
+	dung("cần 8 x 150 = 1.200 g, không cộng phiếu nháp", '<td class="s">1.200</td>' in h)
+	dung("món chưa công thức có tên", "Bánh thử chưa công thức " + tag in h)
+	r = giay_bep.tep_ycsx(ngay, "chac")
+	la("phiếu chắc làm 1 tờ", (r["so_to"], r["html"].count('<div class="trang">')), (1, 1))
+	dung("phiếu in sẵn đúng công thức BTP", '<td class="cu">300' in r["html"])
+	la("phiếu trống 1 tờ", giay_bep.tep_ycsx(ngay, "trong")["so_to"], 1)
+	for sai in ((ngay, "nho"), (ngay, "la"), ("khong-phai-ngay", "danh_sach")):
+		try:
+			giay_bep.tep_ycsx(*sai)
+			dung("%s phải bị chặn" % (sai,), False)
+		except frappe.ValidationError:
+			pass
+	t0 = giay_bep.tom_tat_ycsx("2096-01-01")
+	la("ngày không có phiếu", (t0["so_phieu"], t0["so_mon"], t0["chac"]), (0, 0, 0))

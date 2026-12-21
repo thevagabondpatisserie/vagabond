@@ -6,7 +6,10 @@
      3. Món đã chọn không hiện lại trong ô chọn; bỏ một món thì danh sách và số tờ đổi theo.
      4. Trình duyệt chặn cửa sổ: báo cách gỡ, KHÔNG gọi máy chủ.
      5. Máy chủ báo lỗi: đóng cửa sổ đang chờ, báo đúng câu lỗi.
-     6. Chuẩn chạm: nút, chip cao từ 44 điểm, chữ từ 13 điểm. */
+     6. Chuẩn chạm: nút, chip cao từ 44 điểm, chữ từ 13 điểm.
+     7. Phiếu máy soạn từ Yêu cầu sản xuất: mặc định ngày mai, đổi ngày thì ẩn kết quả cũ, máy soạn
+        gửi đúng ngày, bốn nút ghi số tờ và khoá nút không có tờ, in gửi đúng ngày + phần,
+        kết quả trả muộn của ngày cũ không ghi đè ngày mới, lỗi máy chủ có câu chữ. */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 const dom = require('./dom_gia.js');
@@ -47,6 +50,10 @@ function appMoi(may, moDuoc) {
     'var __sheet = []; function sheet(t, ds, c, f, tim) { __sheet.push({ t: t, ds: ds, tim: tim }); var m = __chon.shift(); var it = ds.filter(function (x) { return x.value === m; })[0]; if (it) f(it); }',
     'function api(m, a) { return __api(m, a); }',
     'async function scrHome() { frame(APPNAME, "<div></div>"); }',
+    'function today() { return "2026-12-21"; }',
+    'function dmy(iso) { var p = String(iso).slice(0, 10).split("-"); return p[2] + "/" + p[1] + "/" + p[0]; }',
+    'function ngayCong(iso, b) { var d = new Date(String(iso) + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + b); return d.toISOString().slice(0, 10); }',
+    'var __ngayHoi = []; function hoiNgay(m, t) { __ngayHoi.push([m, t]); return Promise.resolve(__ngayTra); } var __ngayTra = null;',
   ].join('\n'), g);
   vm.runInContext(KHUNG, g);
   vm.runInContext(PHAN, g);
@@ -122,7 +129,59 @@ const DS = { ds: [{ ma: 'BTPB90001', ten: 'Cốt thử', nhom: 'C' }, { ma: 'BTP
   await a.bam('#igInSan');
   assert(a.cuaSo[a.cuaSo.length - 1].dong, 'lỗi thì đóng cửa sổ đang chờ');
   assert(a.g.__tin.indexOf(loi) >= 0, 'báo đúng câu lỗi');
+  /* 7. Phiếu máy soạn từ Yêu cầu sản xuất. */
+  const YC = { '2026-12-22': { so_phieu: 7, so_mon: 42, chac: 40, nho: 32, khong: 10 }, '2026-12-25': { so_phieu: 1, so_mon: 2, chac: 3, nho: 0, khong: 0 } };
+  let treo = null;
+  may.tom_tat_ycsx = a2 => {
+    if (a2.ngay === '2026-12-30') throw new Error('Máy chủ bận');
+    if (a2.ngay === '2026-12-21') return new Promise(r => { treo = () => r({ so_phieu: 1, so_mon: 1, chac: 9, nho: 9, khong: 9 }); });
+    return YC[a2.ngay];
+  };
+  may.tep_ycsx = a2 => ({ html: '<html>YC ' + a2.ngay + ' ' + a2.phan + '</html>' });
+  loi = null; moDuoc = true;
+  assert.equal(a.g.IG.ngay, '2026-12-22', 'mặc định ngày mai');
+  assert(a.tl.querySelector('[data-igngay="2026-12-22"]').className.indexOf('on') >= 0, 'chip Ngày mai đang chọn');
+  assert.equal(a.tl.querySelectorAll('[data-igyc]').length, 0, 'chưa bấm máy soạn thì chưa có nút tệp');
+  truoc = a.goi.length;
+  await a.bam('#igYcSoan');
+  assert.deepEqual(a.goi.slice(truoc).map(x => [x.m, x.a]), [['vagabond.giay_bep.tom_tat_ycsx', { ngay: '2026-12-22' }]], 'máy soạn gửi đúng ngày');
+  let ht = a.html();
+  ['42 món trên 7 phiếu', '40 tờ', '32 tờ', '10 tờ'].forEach(c => assert(ht.indexOf(c) >= 0, 'nút ghi ' + c));
+  assert.equal(a.tl.querySelectorAll('[data-igyc]').length, 4, 'đủ bốn tệp');
+  chuanCham(a, ['[data-igyc]', '[data-igngay]', '[data-igngaykhac]', '#igYcSoan'], 'phần máy soạn');
+  for (const phan of ['danh_sach', 'chac', 'nho', 'trong']) {
+    truoc = a.goi.length;
+    await a.bam('[data-igyc="' + phan + '"]');
+    assert.deepEqual(a.goi.slice(truoc).map(x => [x.m, x.a]), [['vagabond.giay_bep.tep_ycsx', { ngay: '2026-12-22', phan }]], phan + ': in đúng ngày và phần');
+    assert.equal(a.cuaSo[a.cuaSo.length - 1].viet.join(''), '<html>YC 2026-12-22 ' + phan + '</html>', phan + ': ghi HTML vào cửa sổ');
+  }
+  /* Đổi ngày khác qua lịch: kết quả cũ ẩn, nút không có tờ bị khoá và không gọi máy chủ. */
+  a.g.__ngayTra = '2026-12-25';
+  await a.bam('[data-igngaykhac]'); await nghi();
+  assert.deepEqual(a.g.__ngayHoi[0], ['2026-12-22', 'Ngày nhận trên phiếu Yêu cầu sản xuất'], 'lịch mở ở ngày đang chọn');
+  assert.equal(a.tl.querySelectorAll('[data-igyc]').length, 0, 'đổi ngày thì ẩn kết quả ngày cũ');
+  assert(a.html().indexOf('25/12/2026') >= 0, 'chip ghi ngày đã chọn');
+  await a.bam('#igYcSoan');
+  const nutNho = a.tl.querySelector('[data-igyc="nho"]');
+  assert(nutNho.getAttribute('disabled') !== null && a.html().indexOf('Không có') >= 0, 'phần không có tờ bị khoá, ghi Không có');
+  truoc = a.goi.length;
+  await a.bam('[data-igyc="nho"]');
+  assert.equal(a.goi.length, truoc, 'bấm nút bị khoá không gọi máy chủ');
+  /* Trả muộn: soạn hôm nay, chưa xong đã đổi sang ngày mai. */
+  await a.bam('[data-igngay="2026-12-21"]');
+  const cho = a.bam('#igYcSoan');
+  await nghi();
+  await a.bam('[data-igngay="2026-12-22"]');
+  await a.bam('#igYcSoan');
+  treo(); await cho; await nghi();
+  assert.equal(a.g.IG.ngay, '2026-12-22', 'vẫn ở ngày mai');
+  assert(a.html().indexOf('40 tờ') >= 0 && a.html().indexOf('9 tờ') < 0, 'kết quả trả muộn của hôm nay không đè kết quả ngày mai');
+  /* Lỗi máy chủ. */
+  a.g.__ngayTra = '2026-12-30';
+  await a.bam('[data-igngaykhac]'); await nghi();
+  await a.bam('#igYcSoan');
+  assert(a.html().indexOf('Chưa soạn được: Máy chủ bận') >= 0, 'lỗi máy chủ có câu chữ');
   /* Phép thuần số tờ. */
   assert.deepEqual([a.g.igSoTo(2, 3), a.g.igSoTo(0, 3), a.g.igSoTo(3, 9), a.g.igSoTo(1, 0), a.g.igSoTo(2, 7)], [6, 0, 21, 1, 14], 'igSoTo kẹp số tờ 1..7');
-  console.log('in_giay_929: 6 nhóm ca đạt');
+  console.log('in_giay_929: 7 nhóm ca đạt');
 })().catch(e => { console.error(e && e.stack || e); process.exit(1); });
