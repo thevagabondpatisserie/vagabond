@@ -213,7 +213,7 @@ Bếp ghi giấy, chụp gửi quản lý nhập. Mẫu luôn theo dữ liệu m
 2. Giấy ghi hằng ngày: [[Sổ lệnh sản xuất]] (bánh thành phẩm), [[Sổ kho bếp]], [[Phiếu xuất làm event]], [[Danh mục bán thành phẩm]], [[Danh mục nguyên liệu]].
 3. Phiếu cân mẻ: bấm [[Chọn bán thành phẩm]], chọn tối đa 30 món.
 4. Chọn [[1 tờ]], [[3 tờ]] hoặc [[7 tờ]] mỗi món, bấm [[In N tờ]].
-5. Món chưa có trên hệ thống: bấm [[Phiếu công thức món mới]] (dòng nguyên liệu để trống).
+5. Món chưa có trên hệ thống: bấm [[Phiếu cân mẻ trống (món mới)]] (dòng nguyên liệu để trống).
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |

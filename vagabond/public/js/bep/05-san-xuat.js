@@ -2780,7 +2780,7 @@ function scrInGiay() {
       '<button class="btn gr" id="igInSan" style="min-height:48px;font-size:15px;width:100%;margin-top:12px"' + (n ? '' : ' disabled') + '>' +
         (n ? 'In ' + n + ' tờ' : 'Chọn bán thành phẩm để in') + '</button>' +
     '</div>' +
-    igNutMau(['can_me', '📝', 'Phiếu công thức món mới', 'Món chưa có trên hệ thống: dòng nguyên liệu để trống, bếp ghi tên theo Danh mục nguyên liệu và số cân']);
+    igNutMau(['can_me', '📝', 'Phiếu cân mẻ trống (món mới)', 'Món chưa có trên hệ thống: dòng nguyên liệu để trống, bếp ghi tên theo Danh mục nguyên liệu và số cân']);
   var b = frame('In giấy cho bếp', body);
   b.onclick = function (e) {
     var m = e.target.closest('[data-ig]');
