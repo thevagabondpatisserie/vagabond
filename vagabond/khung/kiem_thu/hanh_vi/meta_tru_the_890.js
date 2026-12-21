@@ -264,9 +264,30 @@ async function caXemBl() {
   return { co_nut: htmlMan.indexOf('qmtXemBl') >= 0, link_tho: conLinkTho, goi: l.map(x => x.a.ten),
     co_khung: !!kh, sandbox: kh ? kh.getAttribute('sandbox') : null, srcdoc: kh ? String(kh.srcdoc || '') : '', script_chay: a.g.__chay || 0 };
 }
+/* Codex #888: biên lai PDF phải giữ cửa sổ NGAY lúc bấm (trước khi máy chủ trả), tải xong
+   mới gán địa chỉ; trình duyệt chặn cửa sổ thì hiện nút Mở PDF. */
+async function caXemPdf(choMo) {
+  let nha = null;
+  const vet = [];
+  const s = mayChu(Object.assign(hs('Chưa lập', 1, 0, true), { bien_lai: '/private/files/bl.pdf' })), g0 = s.goiHam;
+  s.goiHam = function (m, a) {
+    if (m === 'vagabond.meta_tru_the.tai_bien_lai') { vet.push('goi'); return new Promise(r => { nha = () => r({ ok: 1, ten: 'bl.pdf', mime: 'application/pdf', b64: Buffer.from('%PDF-1.4 gia', 'utf8').toString('base64') }); }); }
+    return g0(m, a);
+  };
+  const a = appMoi(s);
+  const cua = { closed: false, location: { href: '' }, close() { this.closed = true; } };
+  a.g.open = () => { vet.push('mo'); return choMo ? cua : null; };
+  a.g.URL = Object.assign(Object.create(URL), { createObjectURL: () => 'blob:gia-1', revokeObjectURL() {} });
+  await a.mo('go(function () { return qmtHoSo("HS-META-GIA-1"); })');
+  await a.bam('#qmtXemBl');
+  const truocKhiTra = vet.slice();
+  nha(); await nghi(); await nghi();
+  const moPdf = a.tl.body.querySelector('#qmtMoPdf');
+  return { truoc: truocKhiTra, gan: cua.location.href, nut_mo: moPdf ? moPdf.getAttribute('href') : null };
+}
 (async () => {
   const kq = {};
-  for (const [ten, f] of [['ca_loat', caCaLoat], ['huy_ca_loat', caHuyCaLoat], ['gui', caGui], ['ke_toan', caKeToan], ['giu_ghi_chu', caGiuGhiChu], ['nhap', caNhap], ['doi_the', caDoiThe], ['roi_sau_bam', caRoiSauBam], ['dinh_roi_man', caDinhRoiMan], ['xem_bl', caXemBl]]) {
+  for (const [ten, f] of [['ca_loat', caCaLoat], ['huy_ca_loat', caHuyCaLoat], ['gui', caGui], ['ke_toan', caKeToan], ['giu_ghi_chu', caGiuGhiChu], ['nhap', caNhap], ['doi_the', caDoiThe], ['roi_sau_bam', caRoiSauBam], ['dinh_roi_man', caDinhRoiMan], ['xem_bl', caXemBl], ['pdf_mo', () => caXemPdf(true)], ['pdf_chan', () => caXemPdf(false)]]) {
     try { kq[ten] = await f(); } catch (e) { kq[ten] = { loi: String(e && e.stack || e) }; }
   }
   process.stdout.write(JSON.stringify(kq));

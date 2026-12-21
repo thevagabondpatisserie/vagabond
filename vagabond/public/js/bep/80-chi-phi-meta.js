@@ -817,7 +817,7 @@ async function qmtHoSo(ten) {
   else if (d.duoc_duyet) nut = '<div style="display:flex;gap:8px"><button class="btn gh" id="qmtTra" style="flex:1;min-height:50px;margin:0">Trả lại</button><button class="btn" id="qmtDuyet" style="flex:2;min-height:50px;margin:0">Duyệt</button></div>';
   b = frame(tieuDe, html, nut ? { footer: nut } : undefined);
   var xemBl = document.getElementById('qmtXemBl');
-  if (xemBl) xemBl.onclick = function () { qmtXemBienLai(ten, xemBl); };
+  if (xemBl) xemBl.onclick = function () { qmtXemBienLai(ten, xemBl, /\.pdf$/i.test(String(d.bien_lai || ''))); };
   var tep = document.getElementById('qmtTep');
   if (tep) tep.onclick = function () {
     var inp = document.createElement('input');
@@ -867,22 +867,35 @@ async function qmtHoSo(ten) {
    Forbidden vì app trên màn hình chính iPhone mở link ở khung không có phiên đăng nhập,
    và vai Giám đốc không có quyền đọc doctype). Máy kiểm quyền theo hồ sơ rồi trả ruột tệp:
    PDF mở thẻ mới, thư biên lai HTML hiện trong khung khoá chặt (không chạy script). */
-async function qmtXemBienLai(ten, nut) {
+async function qmtXemBienLai(ten, nut, laPdf) {
+  /* Codex #888: Safari iPhone chỉ cho mở cửa sổ ngay trong lúc chạm (xem 27-in-ngam.js).
+     Biên lai PDF thì giữ cửa sổ NGAY khi bấm, tải xong mới gán địa chỉ. Trình duyệt vẫn
+     chặn thì hiện sheet có nút Mở PDF (lần chạm mới). */
+  var cua = null;
+  if (laPdf) { try { cua = window.open('', '_blank'); } catch (e0) { cua = null; } }
+  var dongCua = function () { try { if (cua && !cua.closed) cua.close(); } catch (e1) { /* bỏ qua */ } };
   if (nut) nut.disabled = true;
   var r;
   try { r = await api(QMT_P + 'tai_bien_lai', { ten: ten }); }
-  catch (e) { if (nut) nut.disabled = false; return toast(errMsg(e), 6000); }
+  catch (e) { if (nut) nut.disabled = false; dongCua(); return toast(errMsg(e), 6000); }
   if (nut) nut.disabled = false;
-  if (!r || !r.b64) return toast('Máy không đọc được tệp biên lai này.', 5000);
+  if (!r || !r.b64) { dongCua(); return toast('Máy không đọc được tệp biên lai này.', 5000); }
   var nhi = atob(r.b64), mang = new Uint8Array(nhi.length);
   for (var i = 0; i < nhi.length; i++) mang[i] = nhi.charCodeAt(i);
+  var ov = document.createElement('div'); ov.className = 'sh';
   if (r.mime === 'application/pdf') {
     var url = URL.createObjectURL(new Blob([mang], { type: r.mime }));
-    window.open(url, '_blank');
-    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 600000);
+    if (cua && !cua.closed) { cua.location.href = url; return; }
+    ov.innerHTML = '<div class="shb" style="padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 12px)">' +
+      '<b style="display:block;font-size:15px;margin-bottom:8px">Biên lai của Meta đã tải xong</b>' +
+      '<a id="qmtMoPdf" href="' + url + '" target="_blank" rel="noopener" class="btn" style="display:flex;align-items:center;justify-content:center;min-height:48px;margin:0 0 8px;text-decoration:none">Mở PDF</a>' +
+      '<button type="button" class="btn gh" data-n style="margin:0;width:100%;min-height:44px">Đóng</button></div>';
+    document.body.appendChild(ov);
+    ov.onclick = function (e) { if (e.target === ov || e.target.hasAttribute('data-n')) ov.remove(); };
     return;
   }
-  var ov = document.createElement('div'); ov.className = 'sh';
+  dongCua();
   var dau = '<div style="display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">' +
     '<b style="font-size:15px;overflow-wrap:anywhere">Biên lai của Meta</b>' +
     '<button type="button" class="btn gh" data-n style="margin:0;width:auto;min-height:44px;padding:0 16px">Đóng</button></div>';

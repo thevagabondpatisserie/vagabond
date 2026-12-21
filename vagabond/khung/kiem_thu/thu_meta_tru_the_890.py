@@ -294,3 +294,15 @@ def _man_xem_bl():
 	la("khung khoá hết (sandbox rỗng)", k["sandbox"], "")
 	dung("ruột thư hiện trong khung", "Biên lai giả 16.500.000" in k["srcdoc"])
 	la("script trong thư không chạy ở app", k["script_chay"], 0)
+
+
+@ca("v925 Codex #888: biên lai PDF giữ cửa sổ ngay lúc bấm, tải xong mới gán; bị chặn cửa sổ thì có nút Mở PDF")
+def _man_xem_pdf():
+	k = _kq()["pdf_mo"]
+	dung("không lỗi: %s" % k.get("loi"), "loi" not in k)
+	la("mở cửa sổ trước khi gọi máy chủ", k["truoc"], ["mo", "goi"])
+	la("tải xong gán địa chỉ PDF", k["gan"], "blob:gia-1")
+	la("không cần nút Mở PDF", k["nut_mo"], None)
+	c = _kq()["pdf_chan"]
+	dung("không lỗi: %s" % c.get("loi"), "loi" not in c)
+	la("bị chặn cửa sổ thì có nút Mở PDF", c["nut_mo"], "blob:gia-1")
