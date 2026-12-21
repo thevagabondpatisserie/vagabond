@@ -495,6 +495,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_zalo_bao_diem_726,
 	# v888 tin Zalo Nhắc sinh nhật sắp tới, không voucher, chạy riêng tin chúc mừng (anh Việt 17/12/2026).
 	thu_zalo_nhac_sinh_nhat_888,
+	# v928 tin Zalo Đặt sớm hộp Tết Eau de Mùi, một tin mỗi mùa, ngừng từ mùng 1 (anh Việt 21/12/2026).
+	thu_zalo_dat_som_tet_928,
 	# v803 tin cảm ơn báo điểm chỉ gửi người đặt, không gửi số người nhận quà (anh Việt 13/12/2026).
 	thu_cam_on_nguoi_dat_803,
 	# v727 nhãn đã gỡ không chặn việc lưu ở Biên tập web (anh Việt 07/12/2026).

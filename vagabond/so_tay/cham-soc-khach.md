@@ -372,13 +372,34 @@ Từ khoá: nhắc sinh nhật, sinh nhật sắp tới, trước sinh nhật 7 
 **Từ nay:** kịch bản Nhắc sinh nhật sắp tới gửi trước sinh nhật khách 7 ngày (sửa được) một lời nhắc không kèm voucher. Mỗi khách một tin mỗi năm, chạy riêng với tin chúc mừng kèm voucher. Chỉ khách đã đồng ý nhận tin Zalo, không nằm trong Danh sách không quảng cáo. Mặc định TẮT.
 
 **Bạn cần làm**
-1. Marketing đăng ký mẫu Zalo nhắc sinh nhật, chờ duyệt, lấy ID mẫu. Mẫu dùng các tham số ten_khach, hang, tong_diem.
+1. Marketing đăng ký mẫu Zalo nhắc sinh nhật, chờ duyệt, lấy ID mẫu. Mẫu ghi rõ quà tặng kèm khăn bandana, dùng các tham số ten_khach, hang, tong_diem.
 2. Bấm [[Tin Zalo tự động]], thẻ Nhắc sinh nhật sắp tới, bấm [[Cài đặt]], dán mã mẫu. Ô GỬI TRƯỚC SINH NHẬT (NGÀY): mặc định 7. Bấm [[Lưu cài đặt]].
 3. Bấm [[Gửi thử]] về số của mình rồi mới bật công tắc.
 
 **Lưu ý**
 - Lúc gửi hệ thống xem lại: khách rút đồng ý, vào Danh sách không quảng cáo hay sinh nhật đã qua thì bỏ qua.
 - Hai tin chạy độc lập. Đặt cùng số ngày thì khách nhận hai tin trong cùng một ngày.
+
+## Mời đặt sớm hộp Tết Eau de Mùi qua Zalo
+Từ khoá: đặt sớm hộp Tết, Eau de Mùi, Tết Đinh Mùi, mời đặt Tết, tin Zalo Tết, hộp quà Tết
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý Sales, Marketing | Tin Zalo tự động (/tin-zalo-tu-dong) | [[Cài đặt]], [[Gửi thử]] |
+
+**Trước đây:** muốn mời khách đặt sớm hộp Tết phải tự nhắn từng khách hay đăng bài.
+
+**Từ nay:** kịch bản Đặt sớm hộp Tết Eau de Mùi gửi khách đã đồng ý nhận tin Zalo, không nằm trong Danh sách không quảng cáo, một lời mời đặt sớm, tặng kèm khăn bandana, không kèm voucher. Mỗi khách một tin trong cả mùa Tết, khách mua gần nhất gửi trước. Tự ngừng gửi từ mùng 1 Tết (06/02/2027). Mặc định TẮT.
+
+**Bạn cần làm**
+1. Marketing đăng ký mẫu Zalo mời đặt sớm hộp Tết, chờ duyệt, lấy ID mẫu. Mẫu dùng các tham số ten_khach, hang, tong_diem.
+2. Bấm [[Tin Zalo tự động]], thẻ Đặt sớm hộp Tết Eau de Mùi, bấm [[Cài đặt]], dán mã mẫu.
+3. Ô CHỈ GỬI KHÁCH CÓ MUA TRONG (NGÀY): mặc định 365, để 0 là gửi mọi khách đã đồng ý. Chọn trần tin mỗi ngày, bấm [[Lưu cài đặt]].
+4. Bấm [[Gửi thử]] về số của mình rồi mới bật công tắc. Hết đợt đặt sớm thì tắt công tắc.
+
+**Lưu ý**
+- Lúc gửi hệ thống xem lại: khách rút đồng ý hay vào Danh sách không quảng cáo thì bỏ qua.
+- Hết chỗ trong ngày thì khách còn lại gửi các ngày sau.
 
 ## Đọc báo cáo ưu đãi Zalo thứ Hai
 Từ khoá: báo cáo ưu đãi, báo cáo tuần, hiệu quả voucher, mã đã dùng, doanh thu từ mã, nhóm đối chứng, Marketing
