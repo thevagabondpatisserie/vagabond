@@ -901,7 +901,7 @@ def nhom_viec(dong, la_lap, la_duyet):
 	if la_duyet and tt in (TT_CHUA, TT_CHO):
 		if not thieu:
 			ra.append(NV_DUYET)
-		elif tt == TT_CHO or thieu == ["Số tiền cần kế toán xem"]:
+		elif tt == TT_CHO or "Số tiền cần kế toán xem" in thieu:
 			ra.append(NV_XEM)
 	return ra
 

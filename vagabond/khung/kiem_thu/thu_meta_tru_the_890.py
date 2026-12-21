@@ -334,6 +334,9 @@ def _nhom_viec():
 	la("kế toán: Chưa lập đủ", nv(M.TT_CHUA, du, False, True), [M.NV_DUYET])
 	la("kế toán: Chờ duyệt đủ", nv(M.TT_CHO, du, False, True), [M.NV_DUYET])
 	la("kế toán: lệch tiền", nv(M.TT_CHUA, lech, False, True), [M.NV_XEM])
+	# Codex #888 vòng 2: lệch tiền kèm chưa thấy sao kê thẻ vẫn là việc kế toán xem, không chìm.
+	la("kế toán: lệch tiền và chưa thấy thẻ", nv(M.TT_CHUA, cho_the + lech, False, True), [M.NV_XEM])
+	la("kế toán: lệch tiền, thiếu biên lai, chưa thấy thẻ", nv(M.TT_CHUA, thieu_bl + cho_the + lech, True, True), [M.NV_BIEN_LAI, M.NV_XEM])
 	la("kế toán: Chưa lập chờ sao kê thẻ", nv(M.TT_CHUA, cho_the, False, True), [])
 	la("kế toán: Marketing đã gửi mà chưa đủ", nv(M.TT_CHO, cho_the, False, True), [M.NV_XEM])
 	la("kế toán: đã duyệt, trả lại", (nv(M.TT_DUYET, du, False, True), nv(M.TT_TRA, du, False, True)), ([], []))
