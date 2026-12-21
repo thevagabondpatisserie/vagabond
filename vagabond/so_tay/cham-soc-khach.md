@@ -138,6 +138,27 @@ Năm bước: Soạn nháp, Duyệt nội dung, Chốt danh sách, Đang liên h
 - Lúc chốt máy giữ ngẫu nhiên 10% khách làm đối chứng, không liên hệ. Chốt xong danh sách không đổi nữa.
 - Chọn ai, ưu đãi gì, tỷ lệ đối chứng: việc này do giám đốc quyết.
 
+## Chiến dịch theo danh sách số điện thoại và gọi khách chưa được hỏi
+Từ khoá: danh sách số điện thoại, dán số, khách mua hộp Tết, khách Fabi, gọi khách chưa đồng ý, chưa hỏi đồng ý, gọi cả khách chưa được hỏi
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý Sales, Marketing; giám đốc duyệt | Nhóm khách (/nhom-khach), Chiến dịch (/chien-dich) | [[+ Lưu bộ lọc mới]], [[Lưu nháp]] |
+
+**Trước đây:** bộ lọc chỉ chọn theo nhóm, ngày mua, món trên hệ thống. Khách mua trên Fabi (như hộp Tết cũ) không lọc được. Chiến dịch chỉ gọi khách đã đồng ý nhận cuộc gọi.
+
+**Từ nay:** bộ lọc có ô dán danh sách số điện thoại. Chiến dịch có kênh Gọi điện thêm công tắc Gọi cả khách chưa được hỏi đồng ý: bật thì Sales gọi cả khách chưa hỏi, khách đã Từ chối và khách trong Danh sách không quảng cáo vẫn bị loại. Tin Zalo vẫn chỉ gửi khách đã đồng ý Zalo.
+
+**Bạn cần làm**
+1. Bấm [[+ Lưu bộ lọc mới]], đặt TÊN BỘ LỌC, dán số vào ô CHỈ KHÁCH TRONG DANH SÁCH SỐ ĐIỆN THOẠI, mỗi số một dòng.
+2. Bấm [[Đếm thử]], rồi [[Lưu bộ lọc]].
+3. Lập chiến dịch với bộ lọc đó, chọn kênh Gọi điện, bật công tắc nếu cần, bấm [[Lưu nháp]] và nhờ giám đốc duyệt.
+
+**Lưu ý**
+- Bật hay tắt công tắc là phải duyệt lại.
+- Khách không muốn nhận tin thì Sales chọn kết quả "Không muốn nhận tin nữa", hệ thống ghi Từ chối và lần sau không gọi nữa.
+- Gọi khách chưa đồng ý hay không: việc này do giám đốc quyết.
+
 ## Phát mỗi khách một mã ưu đãi riêng trong chiến dịch
 Từ khoá: mã riêng, mã ưu đãi riêng, voucher riêng từng khách, mã dùng một lần, mã cố định, lô voucher chiến dịch, phát mã lúc chốt, {ma}, đếm đơn dùng mã
 

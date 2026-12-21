@@ -30303,7 +30303,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '938';
+var APPVER = '939';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -74605,6 +74605,11 @@ function crmSheetBoLoc(cu, xong) {
       (loc.mon ? '<button class="btn gh" data-crmblbomon="1" style="margin:6px 0 0;padding:9px;font-size:13px">Bỏ điều kiện món</button>' : '') +
       '<div style="font-size:12px;color:#0B7C93;font-weight:600;margin:12px 0 6px">CHỈ KHÁCH ĐÃ ĐỒNG Ý (không chọn là không xét)</div>' +
       kmHangChip(['Gọi điện', 'Zalo'].map(function (k) { return posChipNut('data-crmbldy="' + h(k) + '"', CRM_IC_KENH[k] + ' ' + h(k), loc.dong_y.indexOf(k) >= 0); }).join('')) +
+      /* v931 (anh Việt 21/12/2026): khách mua hộp Tết cũ chỉ có trên Fabi, Fabi không để lại món
+         nên lọc theo danh sách số điện thoại xuất từ Fabi. */
+      '<div style="font-size:12px;color:#0B7C93;font-weight:600;margin:12px 0 6px">CHỈ KHÁCH TRONG DANH SÁCH SỐ ĐIỆN THOẠI (để trống là không xét)</div>' +
+      '<textarea class="nt" id="crmBlSdt" rows="4" placeholder="Dán số điện thoại, mỗi dòng một số hoặc cách nhau bằng dấu phẩy. Nhận cả dạng 84...">' + h((loc.sdt || []).join('\n')) + '</textarea>' +
+      '<div style="font-size:12px;color:#8a8f9c;margin-top:4px">Ví dụ danh sách khách mua hộp Tết xuất từ Fabi. Hệ thống bỏ số trùng và số đọc không ra; bấm Đếm thử để xem số khách khớp.</div>' +
       '<div id="crmBlDem" style="font-size:13.5px;color:#475467;margin-top:12px"></div>' +
       '<div style="display:flex;gap:10px;margin-top:12px"><button class="btn gh" data-crmbldem="1" style="margin:0;flex:1">Đếm thử</button>' +
       '<button class="btn" data-crmblluu="1" style="margin:0;flex:1">Lưu bộ lọc</button></div>';
@@ -74613,6 +74618,7 @@ function crmSheetBoLoc(cu, xong) {
     loc.lan_cuoi_tu = box.querySelector('#crmBlTu').value || '';
     loc.lan_cuoi_den = box.querySelector('#crmBlDen').value || '';
     loc.chua_mua_ngay = parseInt(box.querySelector('#crmBlNgay').value, 10) || '';
+    loc.sdt = box.querySelector('#crmBlSdt').value.split(/[\n,;]+/).map(function (x) { return x.trim(); }).filter(Boolean);
     if (cu) cu.ten = box.querySelector('#crmBlTen').value; else cu = { ten: box.querySelector('#crmBlTen').value };
   }
   ve();
@@ -74793,7 +74799,7 @@ var crmCd = null;
    48 nên không dùng móc sdGhep: 48 gọi dat() TRƯỚC khi mở màn, gán bản nháp
    vào crmCdKhoiPhuc, rồi scrCrmCd ghép vào ngay sau khi dựng trạng thái. */
 var crmCdKhoiPhuc = null;
-var CRM_CD_NHAP = ['name', 'ten', 'loc', 'bo_loc', 'mo_ta_loc', 'kenh_goi', 'kenh_zalo', 'kenh_oa', 'tieu_de_oa', 'mon', 'sales', 'ctkm',
+var CRM_CD_NHAP = ['name', 'ten', 'loc', 'bo_loc', 'mo_ta_loc', 'kenh_goi', 'kenh_zalo', 'kenh_oa', 'goi_chua_hoi', 'tieu_de_oa', 'mon', 'sales', 'ctkm',
   'ma_uu_dai', 'ma_rieng', 'han', 'kich_ban', 'noi_dung_zalo', 'ty_le_doi_chung', 'modified'];
 function crmCdNhap() {
   var c = crmCd;
@@ -74832,7 +74838,7 @@ function crmCdDau(c) {
     if (Array.isArray(o)) return o.map(xep);
     var r = {}; Object.keys(o).sort().forEach(function (k) { r[k] = xep(o[k]); }); return r;
   };
-  return JSON.stringify([s(c.ten), xep(c.loc || {}), s(c.bo_loc), +c.kenh_goi ? 1 : 0, +c.kenh_zalo ? 1 : 0, +c.kenh_oa ? 1 : 0, s(c.tieu_de_oa),
+  return JSON.stringify([s(c.ten), xep(c.loc || {}), s(c.bo_loc), +c.kenh_goi ? 1 : 0, +c.kenh_zalo ? 1 : 0, +c.kenh_oa ? 1 : 0, +c.goi_chua_hoi ? 1 : 0, s(c.tieu_de_oa),
     (c.mon || []).map(function (x) { return s(x && x.item); }), (c.sales || []).map(function (x) { return s(x && x.nguoi); }),
     s(c.ctkm), s(c.han), s(c.kich_ban), s(c.noi_dung_zalo), +c.ty_le_doi_chung || 0]);
 }
@@ -74859,7 +74865,7 @@ async function scrCrmCd(name) {
     var m = crmCdMoi || {};
     crmCd = {
       name: '', ten: '', trang_thai: 'Nháp', loc: m.loc || {}, bo_loc: m.bo_loc || '', mo_ta_loc: m.ten_loc || '',
-      kenh_goi: 1, kenh_zalo: 0, kenh_oa: 0, tieu_de_oa: '', ty_le_doi_chung: 10, mon: [], sales: [], kich_ban: '', noi_dung_zalo: '',
+      kenh_goi: 1, kenh_zalo: 0, kenh_oa: 0, goi_chua_hoi: 0, tieu_de_oa: '', ty_le_doi_chung: 10, mon: [], sales: [], kich_ban: '', noi_dung_zalo: '',
       ctkm: '', ma_uu_dai: '', han: '', kich_ban_duyet: 0, duoc_lap: crmCoLap() ? 1 : 0, duoc_duyet: hasRole('System Manager') ? 1 : 0,
       dong_chay: null, ly_do_chua_chot: ''
     };
@@ -74891,6 +74897,11 @@ function crmCdVe() {
     }).join('')) +
     '<div data-crmcdkenhgiai="1" style="font-size:12.5px;color:#667085;line-height:1.45;margin-top:2px">' + CRM_CD_KENH.map(function (x) {
       return '<div>' + x[1] + ': ' + x[2] + '</div>'; }).join('') + '</div>' +
+    /* v931 (anh Việt 21/12/2026): gọi cả khách chưa được hỏi đồng ý, mặc định tắt, chỉ khi có kênh Gọi điện. */
+    (+c.kenh_goi ? '<div style="display:flex;align-items:center;gap:10px;margin-top:10px">' +
+      '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600">Gọi cả khách chưa được hỏi đồng ý</div>' +
+      '<div style="font-size:12.5px;color:#667085;line-height:1.45">Bật: Sales gọi cả khách chưa từng được hỏi, hỏi luôn khách có đồng ý nhận tin không. Khách đã từ chối và khách trong Danh sách không quảng cáo vẫn bị loại. Tắt: chỉ gọi khách đã đồng ý. Bật hay tắt đều phải duyệt lại.</div></div>' +
+      (sua ? crmCongTac('data-crmcdchuahoi="1"', +c.goi_chua_hoi) : '<span style="font-size:13px;font-weight:600">' + (+c.goi_chua_hoi ? 'Đang bật' : 'Đang tắt') + '</span>') + '</div>' : '') +
     (+c.kenh_oa ? crmCdNhan('TIÊU ĐỀ TIN ZALO OA') +
       '<input class="tin" id="crmCdOaTd" maxlength="100" value="' + h(c.tieu_de_oa || '') + '"' + dis + ' placeholder="Ưu đãi từ The Vagabond Pâtisserie" style="font-size:15px;font-weight:500;text-align:left;padding:0 12px">' : '') +
     crmCdNhan('MÓN GIỚI THIỆU') +
@@ -74986,6 +74997,7 @@ async function crmCdBam(e) {
   if (e.target.closest('[disabled]')) return;
   var k = e.target.closest('[data-crmcdk]');
   if (k) { crmCdDocO(); var kk = 'kenh_' + k.getAttribute('data-crmcdk'); c[kk] = +c[kk] ? 0 : 1; return crmCdVe(); }
+  if (e.target.closest('[data-crmcdchuahoi]')) { crmCdDocO(); c.goi_chua_hoi = +c.goi_chua_hoi ? 0 : 1; return crmCdVe(); }
   if (e.target.closest('[data-crmoathu]')) {
     crmCdDocO();
     if (crmCdChuaLuu()) { crmCdVe(); return toast(CRM_CD_CHUA_LUU, 5000); }
@@ -75085,7 +75097,7 @@ async function crmCdLuu() {
   try {
     var d = await api('vagabond.crm.luu_chien_dich', { dat: JSON.stringify({
       name: c.name || '', modified: c.modified || '', ten: c.ten, loc: c.loc, bo_loc: c.bo_loc || '', kenh_goi: +c.kenh_goi ? 1 : 0, kenh_zalo: +c.kenh_zalo ? 1 : 0,
-      kenh_oa: +c.kenh_oa ? 1 : 0, tieu_de_oa: c.tieu_de_oa || '',
+      kenh_oa: +c.kenh_oa ? 1 : 0, goi_chua_hoi: +c.kenh_goi && +c.goi_chua_hoi ? 1 : 0, tieu_de_oa: c.tieu_de_oa || '',
       ctkm: c.ctkm || '', han: c.han || '', kich_ban: c.kich_ban, noi_dung_zalo: c.noi_dung_zalo, ty_le_doi_chung: c.ty_le_doi_chung,
       mon: c.mon, sales: c.sales.map(function (s) { return s.nguoi; })
     }) });

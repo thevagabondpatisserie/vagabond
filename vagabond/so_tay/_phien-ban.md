@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v939
+- Chiến dịch theo danh sách số điện thoại và gọi khách chưa được hỏi
+
 ## v938
 - Lên đơn event, tea break có chi tiết gói
 - Xem event sắp tới và khách đổi gì
