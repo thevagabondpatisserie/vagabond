@@ -21,6 +21,7 @@ Phần chạm hệ chạy trên lớp Frappe giả, vá đúng lời gọi hàm 
 
 import datetime as dt
 import json
+import sqlite3
 import unittest.mock as um
 
 from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
@@ -138,6 +139,74 @@ def _qua_han():
 	la("300 dòng quá hạn không chặn", n, 300)
 	n, ghi, sql = _quet(c, [dt.datetime(2026, 12, 20, 12, 0)] * 280 + cu, [("K%03d" % i,) for i in range(400)])
 	la("chỉ dòng còn hạn chiếm chỗ", n, 20)
+
+
+# Dữ liệu giả cho ca chạy truy vấn thật (Codex #902): mỗi khách một lý do được hay bị loại.
+# Ho So CRM: (name, dy_zalo, khong_quang_cao, la_gop, sdt, lan_cuoi)
+HO_SO = [
+	("KH-MOI", "Đồng ý", 0, 0, "0900000001", "2026-12-20"),     # được, mua gần nhất
+	("KH-CU", "Đồng ý", 0, 0, "", "2026-03-01"),                # được, chỉ có số ở Customer
+	("KH-XA", "Đồng ý", 0, 0, "0900000003", "2025-06-01"),      # mua quá 365 ngày
+	("KH-CHUA", "", 0, 0, "0900000004", "2026-12-19"),           # chưa đồng ý Zalo
+	("KH-KQC", "Đồng ý", 1, 0, "0900000005", "2026-12-18"),     # Danh sách không quảng cáo
+	("KH-GOP", "Đồng ý", 0, 1, "0900000006", "2026-12-17"),     # khách gộp
+	("KH-NGUNG", "Đồng ý", 0, 0, "0900000007", "2026-12-16"),   # Customer đã ngừng
+	("KH-KHONGSO", "Đồng ý", 0, 0, "", "2026-12-15"),           # không có số điện thoại
+	("KH-DAGUI", "Đồng ý", 0, 0, "0900000009", "2026-12-14"),   # đã nhận tin mùa này
+	("KH-DANGCHO", "Đồng ý", 0, 0, "0900000010", "2026-12-13"), # đang chờ gửi, còn hạn
+	("KH-LOI", "Đồng ý", 0, 0, "0900000011", "2026-12-12"),     # tin lỗi mùa này: không gửi lại
+	("KH-BOQH", "Đồng ý", 0, 0, "0900000012", "2026-12-11"),    # bị bỏ vì quá hạn chờ: được
+	("KH-KETQH", "Đồng ý", 0, 0, "0900000013", "2026-12-10"),   # Chờ gửi quá 48 giờ: được
+	("KH-MUATRUOC", "Đồng ý", 0, 0, "0900000014", "2026-12-09"),# tin mùa trước: được
+]
+# Customer: (name, disabled, mobile_no)
+KHACH = [(r[0], 1 if r[0] == "KH-NGUNG" else 0, "0900000002" if r[0] == "KH-CU" else "") for r in HO_SO]
+# Tin Zalo Khach: (khach, kich_ban, trang_thai, loi, creation)
+TIN = [
+	("KH-DAGUI", "dat_som_tet", "Đã gửi", "", "2026-12-01 09:00:00"),
+	("KH-DANGCHO", "dat_som_tet", "Chờ gửi", "", "2026-12-20 12:00:00"),
+	("KH-LOI", "dat_som_tet", "Lỗi", "Zalo từ chối", "2026-12-02 09:00:00"),
+	("KH-BOQH", "dat_som_tet", "Bỏ qua", zk.LY_DO_QUA_HAN, "2026-12-03 09:00:00"),
+	("KH-KETQH", "dat_som_tet", "Chờ gửi", "", "2026-12-18 09:00:00"),
+	("KH-MUATRUOC", "dat_som_tet", "Đã gửi", "", "2025-12-20 09:00:00"),
+	("KH-MOI", "nhac_sinh_nhat", "Đã gửi", "", "2026-12-15 09:00:00"),  # kịch bản khác không chặn
+]
+
+
+def _sqlite_that():
+	db = sqlite3.connect(":memory:")
+	db.execute("create table `tabVagabond Ho So CRM` (name, dy_zalo, khong_quang_cao, la_gop, sdt, lan_cuoi)")
+	db.execute("create table `tabCustomer` (name, disabled, mobile_no)")
+	db.execute("create table `tabVagabond Tin Zalo Khach` (khach, kich_ban, trang_thai, loi, creation)")
+	db.executemany("insert into `tabVagabond Ho So CRM` values (?, ?, ?, ?, ?, ?)", HO_SO)
+	db.executemany("insert into `tabCustomer` values (?, ?, ?)", KHACH)
+	db.executemany("insert into `tabVagabond Tin Zalo Khach` values (?, ?, ?, ?, ?)", TIN)
+
+	def _chay(q, ts=None, *a, **k):
+		doi = [x.strftime("%Y-%m-%d %H:%M:%S") if isinstance(x, dt.datetime)
+			else x.isoformat() if isinstance(x, dt.date) else x for x in (ts or ())]
+		return db.execute(q.replace("%s", "?"), doi).fetchall()
+	return _chay
+
+
+@ca("v928 quét chạy đúng câu truy vấn trên dữ liệu giả: xếp đúng tập khách, đúng thứ tự mua gần nhất trước")
+def _quet_that():
+	c = {"bat": 1, "so_ngay": 365, "tran_ngay": 300}
+	luc = dt.datetime(2026, 12, 21, 9, 0)
+	ghi = []
+	with um.patch.object(zk, "_cau_hinh", lambda ma: dict(c, ma=ma)), \
+			um.patch.object(zk, "_bay_gio", lambda: luc), \
+			um.patch.object(fr.db, "count", lambda *a, **k: 0, create=True), \
+			um.patch.object(fr.db, "sql", _sqlite_that()), \
+			um.patch.object(zk, "_la_khach_gop", lambda kh: False), \
+			um.patch.object(zk, "_ghi_cho", lambda ma, khoa, kh, **k: ghi.append(kh) or True):
+		n = zk.quet_dat_som_tet(D8(2026, 12, 21))
+		la("365 ngày: đúng tập và thứ tự", ghi, ["KH-MOI", "KH-BOQH", "KH-KETQH", "KH-MUATRUOC", "KH-CU"])
+		la("số dòng xếp", n, 5)
+		c["so_ngay"] = 0
+		del ghi[:]
+		zk.quet_dat_som_tet(D8(2026, 12, 21))
+		la("gõ 0: thêm khách mua xa", ghi, ["KH-MOI", "KH-BOQH", "KH-KETQH", "KH-MUATRUOC", "KH-CU", "KH-XA"])
 
 
 def _hs(dong_y=True, kqc=0, ten="Lan Anh"):
