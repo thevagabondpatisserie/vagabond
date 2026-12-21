@@ -1975,8 +1975,11 @@ def soan_bao_cao_tuan(so, den_ngay):
 	dong = ["Ưu đãi qua Zalo, 7 ngày tới %s" % ngay_vn(den_ngay)]
 	co = [(k["ten"], so_nguyen(gui.get(k["ma"]))) for k in KICH_BAN if so_nguyen(gui.get(k["ma"]))]
 	dong.append("Tin đã gửi: " + ("; ".join("%s %d" % x for x in co) if co else "chưa có tin nào"))
-	dong.append("Mã ưu đãi: phát %d, khách đã dùng %d, giảm %s, doanh thu các đơn có mã %s" % (
-		so_nguyen(so.get("ma_phat")), so_nguyen(so.get("ma_dung")), tien_vn(so.get("giam") or 0), tien_vn(so.get("doanh_thu") or 0)))
+	# v926 (Codex PR 905): tin này của Marketing nên cửa gửi (kenh_zalo.bo_dong_tien) bỏ
+	# CẢ DÒNG có số tiền (luật anh Việt 27/10/2026: tin ngoài Ban giám đốc, kế toán không
+	# hiện tiền). Dòng cũ ghép số mã với tiền giảm, doanh thu nên mất luôn số mã. Nơi
+	# phát soạn không tiền: chỉ giữ số đếm.
+	dong.append("Mã ưu đãi: phát %d, khách đã dùng %d" % (so_nguyen(so.get("ma_phat")), so_nguyen(so.get("ma_dung"))))
 	hq = so.get("hq") or {}
 	nhan, dc = hq.get("nhan") or [0, 0], hq.get("dc") or [0, 0]
 	a, b = ty_le(nhan[0], nhan[1]), ty_le(dc[0], dc[1])
@@ -1997,9 +2000,9 @@ def soan_bao_cao_tuan(so, den_ngay):
 def cau_mua_sau_tin(sau_tin):
 	"""Các dòng "Mua sau tin" của báo cáo tuần. THUẦN.
 
-	sau_tin: {ma: {"n": khách đủ ngày quan sát, "sau": khách mua sau tin, "dt": doanh thu
-	sau tin, "truoc": khách mua trong số ngày bằng vậy trước tin}}. Kịch bản chưa có
-	khách đủ ngày thì bỏ qua."""
+	sau_tin: {ma: {"n": khách đủ ngày quan sát, "sau": khách mua sau tin, "truoc": khách
+	mua trong số ngày bằng vậy trước tin}}. Kịch bản chưa có khách đủ ngày thì bỏ qua.
+	Không có số tiền: tin Marketing, cửa gửi bỏ cả dòng có tiền (Codex PR 905)."""
 	sau_tin = sau_tin or {}
 	co = []
 	for k in KICH_BAN:
@@ -2008,8 +2011,8 @@ def cau_mua_sau_tin(sau_tin):
 		if not n:
 			continue
 		sau, truoc = so_nguyen(d.get("sau")), so_nguyen(d.get("truoc"))
-		co.append("%s: %d khách, %d khách mua (%d%%), doanh thu %s; %d ngày trước tin %d khách mua (%d%%)" % (
-			k["ten"], n, sau, ty_le(sau, n), tien_vn(d.get("dt") or 0), NGAY_MUA_SAU_TIN, truoc, ty_le(truoc, n)))
+		co.append("%s: %d khách, %d khách mua (%d%%); %d ngày trước tin %d khách mua (%d%%)" % (
+			k["ten"], n, sau, ty_le(sau, n), NGAY_MUA_SAU_TIN, truoc, ty_le(truoc, n)))
 	if not co:
 		return []
 	return ["Mua trong %d ngày sau tin (thẻ không có nhóm đối chứng nên chỉ so với chính các khách đó trước tin;"
@@ -2020,8 +2023,8 @@ def _so_mua_sau_tin(luc):
 	"""Số "Mua sau tin" cho KB_MUA_SAU_TIN: khách nhận tin Đã gửi trong 30 ngày qua mà đã
 	đủ 7 ngày quan sát (tin gửi 37 tới 7 ngày trước). Đếm theo KHÁCH trong từng kịch bản
 	(Codex PR 898: nhắc hạn gửi theo từng voucher nên một khách có thể nhận nhiều tin):
-	khách mua trong 7 ngày sau BẤT KỲ tin nào của khách trong kỳ là đã mua sau tin, mỗi đơn
-	chỉ cộng doanh thu một lần dù cửa sổ các tin giao nhau; "trước tin" là 7 ngày trước tin
+	khách mua trong 7 ngày sau BẤT KỲ tin nào của khách trong kỳ là đã mua sau tin, đếm
+	một lần dù cửa sổ các tin giao nhau; "trước tin" là 7 ngày trước tin
 	đầu tiên của khách trong kỳ. Đọc đủ, không LIMIT."""
 	if not KB_MUA_SAU_TIN:
 		return {}
@@ -2036,17 +2039,15 @@ def _so_mua_sau_tin(luc):
 	for r in frappe.db.sql("""select t.kich_ban,
 			exists(select 1 from `tabSales Invoice` si where """ + dk_don + """ and """ + sau_tin + """) sau,
 			exists(select 1 from `tabSales Invoice` si where """ + dk_don + """
-				and si.creation < t.moc and date_add(si.creation, """ + ky + """) >= t.moc) truoc,
-			(select ifnull(sum(si.grand_total), 0) from `tabSales Invoice` si where """ + dk_don + """ and """ + sau_tin + """) dt
+				and si.creation < t.moc and date_add(si.creation, """ + ky + """) >= t.moc) truoc
 		from (select kich_ban, khach, min(luc_gui) moc from `tabVagabond Tin Zalo Khach`
 			where """ + dk_tin + """ and ifnull(khach, '') != '' group by kich_ban, khach) t""",
 			{"kb": KB_MUA_SAU_TIN, "tt": TT_GUI,
 			"tu": luc - timedelta(days=30 + NGAY_MUA_SAU_TIN), "den": luc - timedelta(days=NGAY_MUA_SAU_TIN)}, as_dict=True):
-		d = ra.setdefault(r.kich_ban, {"n": 0, "sau": 0, "truoc": 0, "dt": 0.0})
+		d = ra.setdefault(r.kich_ban, {"n": 0, "sau": 0, "truoc": 0})
 		d["n"] += 1
 		d["sau"] += 1 if int(r.sau or 0) else 0
 		d["truoc"] += 1 if int(r.truoc or 0) else 0
-		d["dt"] += float(r.dt or 0)
 	return ra
 
 

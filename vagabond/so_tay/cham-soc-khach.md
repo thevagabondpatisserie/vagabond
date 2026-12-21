@@ -392,7 +392,7 @@ Từ khoá: báo cáo ưu đãi, báo cáo tuần, hiệu quả voucher, mã đ�
 | Dòng | Đọc thế nào |
 |---|---|
 | Tin đã gửi | Số tin từng kịch bản |
-| Mã ưu đãi | Mã đã phát, khách đã dùng, tiền giảm, doanh thu các đơn có mã |
+| Mã ưu đãi | Mã đã phát, khách đã dùng. Tin nhóm Marketing không hiện số tiền |
 | Hiệu quả 30 ngày | Tỉ lệ khách quay lại mua trong 30 ngày: nhóm nhận tin so với nhóm đối chứng không nhận. Chỉ tính khách nhận tin 30 tới 37 ngày trước, tức đã đủ 30 ngày để mua lại |
 | Lỗi gửi | Số tin lỗi, xem ở màn Tin Zalo tự động, nút [[Tin đã gửi]] |
 
@@ -412,7 +412,7 @@ Báo điểm Club, nhắc sinh nhật, nhắc dịp, nhắc mã, nhắc điểm,
 | Số | Nghĩa |
 |---|---|
 | Khách | Khách nhận tin trong 30 ngày qua, đã đủ 7 ngày sau tin |
-| Khách mua, doanh thu | Khách mua trong 7 ngày sau tin, tổng tiền các đơn đó |
+| Khách mua | Khách mua trong 7 ngày sau tin (khách nhận nhiều tin tính một lần) |
 | 7 ngày trước tin | Trong chính các khách đó, bao nhiêu người mua trong 7 ngày trước tin, để so |
 
 **Lưu ý**
