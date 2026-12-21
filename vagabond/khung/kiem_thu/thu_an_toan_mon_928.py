@@ -427,7 +427,7 @@ def _tem_theo_gio_san_xuat():
 		(sys.modules, "frappe.utils", gia_fu),
 		(gia_fu, "now_datetime", lambda: in_luc),
 		(T, "luc_san_xuat", lambda lenh: bat.append(lenh) or ra_lo),
-		(T, "an_toan_tem", lambda ma: {}),
+		(T, "an_toan_tem", lambda ma: {"_bao_quan_tem": "BẢO QUẢN MÁT 8 - 12°C"}),
 		(frappe, "has_permission", lambda *a, **k: True),
 		(frappe, "session", types.SimpleNamespace(user="bep@vd.test")),
 		(frappe.db, "exists", lambda *a, **k: True),
@@ -451,6 +451,15 @@ def _tem_theo_gio_san_xuat():
 		html = T.trang(ma="TP")
 		la("in theo món (không lệnh) thì không hỏi giờ lệnh", bat, [])
 		dung("in theo món: HSD tính từ lúc in", "14:00" in html)
+		# Codex #904: lệnh làm nhiều đợt, in trước phần còn lại thì lấy lúc in, không lấy đợt trước.
+		html = T.trang(lenh="WO-GIA-1", truoc="1")
+		la("in trước: không hỏi giờ đợt trước", bat, [])
+		dung("in trước: HSD tính từ lúc in", "14:00" in html)
+		# Màn xem trước đọc cùng đường dữ liệu với trang in: giờ và dòng bảo quản.
+		la("xem trước lệnh đã xong", T.xem_tem(lenh="WO-GIA-1"),
+			{"luc": "2026-12-21 08:00:00", "bao_quan": "BẢO QUẢN MÁT 8 - 12°C"})
+		la("xem trước in trước", T.xem_tem(lenh="WO-GIA-1", truoc=1)["luc"], "2026-12-21 10:00:00")
+		dung("tem in cùng dòng bảo quản", "BẢO QUẢN MÁT 8 - 12°C" in T.trang(lenh="WO-GIA-1"))
 	finally:
 		for o, k, v in reversed(cu):
 			if o is sys.modules:

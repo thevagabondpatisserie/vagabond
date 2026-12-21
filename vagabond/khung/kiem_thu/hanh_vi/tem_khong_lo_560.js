@@ -97,34 +97,52 @@ function moiTruong() {
   assert.strictEqual(q.trang[0].n, 1, 'giay cuon giu mot dai');
   assert.strictEqual(q.trang[0].cao, 0);
   // 5. v930 Codex #914: lenh da hoan tat luc 08:00, han 4 gio, in luc 10:00 thi man xem
-  //    truoc ghi NSX 08:00, HSD 12:00 (cung moc_tem cua trang in), khong tinh tu luc in.
+  //    truoc ghi NSX 08:00, HSD 12:00 va dong bao quan cua nguon moi (cung du_lieu_trang
+  //    cua trang in), khong tinh tu luc in, khong doc o cu.
   m = moiTruong();
   function hai(n) { return (n < 10 ? '0' : '') + n; }
   m.ctx.ymdOf = function (d) { return d.getFullYear() + '-' + hai(d.getMonth() + 1) + '-' + hai(d.getDate()); };
   m.ctx.hmOf = function (d) { return hai(d.getHours()) + ':' + hai(d.getMinutes()) + ':00'; };
+  m.ctx.mfgBqText = function () { return 'BẢO QUẢN MÁT 0 - 5°C'; };
   m.ctx.S = { stack: [] };
-  m.ctx.api = async function (mm, p) { m.ghi.api.push([mm, p]); return mm === 'vagabond.tem_lenh.gio_tem' ? { luc: '2026-10-03 08:00:00' } : {}; };
-  vm.runInContext("mfgL = { batch: '', lenh: 'WO-9', item: 'TP001', name: 'Bánh', qty: 1, meta: { custom_han_dung_gio: 4 } };", m.ctx);
+  var traLoi = { luc: '2026-10-03 08:00:00', bao_quan: 'BẢO QUẢN MÁT 8 - 12°C' };
+  m.ctx.api = async function (mm, p) { m.ghi.api.push([mm, p]); return mm === 'vagabond.tem_lenh.xem_tem' ? traLoi : {}; };
+  function hoi() { return m.ghi.api.filter(function (c) { return c[0] === 'vagabond.tem_lenh.xem_tem'; }).map(function (c) { return c[1]; }); }
+  vm.runInContext("mfgL = { batch: '', lenh: 'WO-9', item: 'TP001', name: 'Bánh', qty: 1, meta: { custom_han_dung_gio: 4, custom_dieu_kien_bao_quan: 'Chill' } };", m.ctx);
   m.ctx.S.stack.push(m.ctx.scrMfgLabel);
   m.ctx.scrMfgLabel();
-  assert.deepStrictEqual(m.ghi.api.filter(function (c) { return c[0] === 'vagabond.tem_lenh.gio_tem'; }).map(function (c) { return c[1].lenh; }), ['WO-9'], 'hoi gio san xuat cua dung lenh');
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(hoi())), [{ ma: 'TP001', lenh: 'WO-9', truoc: 0 }], 'hoi dung lenh, khong phai in truoc');
   await new Promise(function (r) { setTimeout(r, 0); });
   assert(m.ghi.body.indexOf('<b>NSX</b> 2026-10-03 08:00') >= 0, 'NSX theo gio lenh xong: ' + m.ghi.body);
   assert(m.ghi.body.indexOf('<b>HSD</b> 2026-10-03 12:00') >= 0, 'HSD = gio lenh xong + 4 gio: ' + m.ghi.body);
-  assert.strictEqual(m.ghi.api.filter(function (c) { return c[0] === 'vagabond.tem_lenh.gio_tem'; }).length, 1, 've lai khong hoi lan hai');
-  // 5b. Tem in theo mon (khong lenh): khong hoi, dung luc in
-  m.ghi.api = [];
-  vm.runInContext("mfgL = { batch: '', lenh: '', item: 'TP001', name: 'Bánh', qty: 1, meta: {} };", m.ctx);
+  assert(m.ghi.body.indexOf('MÁT 8 - 12°C') >= 0 && m.ghi.body.indexOf('0 - 5°C') < 0, 'bao quan cung nguon trang in: ' + m.ghi.body);
+  assert.strictEqual(hoi().length, 1, 've lai khong hoi lan hai');
+  // 5b. In truoc phan con lai cua lenh (pre): bao may chu truoc=1, link in cung truoc=1
+  m.ghi.api = []; m.ghi.in = [];
+  vm.runInContext("mfgL = { batch: '', lenh: 'WO-7', item: 'TP001', name: 'Bánh', qty: 2, meta: {}, pre: 1 };", m.ctx);
   m.ctx.scrMfgLabel();
-  assert.strictEqual(m.ghi.api.length, 0, 'khong lenh thi khong hoi gio');
-  // 5c. Tra loi muon khi da roi man tem: khong ve de man khac
-  m.ghi.body = 'MAN KHAC';
+  assert.strictEqual(hoi()[0].truoc, 1, 'in truoc thi bao truoc=1');
+  await new Promise(function (r) { setTimeout(r, 0); });
+  m.els().mlGo.onclick();
+  assert(m.ghi.in[0].indexOf('lenh=WO-7') > 0 && m.ghi.in[0].indexOf('truoc=1') > 0, 'link in truoc: ' + m.ghi.in[0]);
+  // 5c. Lenh da xong (khong pre): link in khong co truoc
+  m.ghi.in = [];
+  vm.runInContext("mfgL = { batch: '', lenh: 'WO-6', item: 'TP001', name: 'Bánh', qty: 2, meta: {} };", m.ctx);
+  m.ctx.scrMfgLabel();
+  m.els().mlGo.onclick();
+  assert(m.ghi.in[0].indexOf('truoc=') < 0, m.ghi.in[0]);
+  // 5d. Tra loi muon khi da roi man tem: khong ve de man khac
   m.ctx.S.stack = [function khac() {}];
   vm.runInContext("mfgL = { batch: '', lenh: 'WO-8', item: 'TP001', name: 'Bánh', qty: 1, meta: {} };", m.ctx);
   var L8 = vm.runInContext('mfgL', m.ctx);
   m.ctx.scrMfgLabel(); m.ghi.body = 'MAN KHAC';
   await new Promise(function (r) { setTimeout(r, 0); });
   assert.strictEqual(m.ghi.body, 'MAN KHAC', 'tra loi muon khong ve de man khac');
-  assert.strictEqual(L8.luc, '2026-10-03 08:00:00');
+  assert.strictEqual(L8.xem.luc, '2026-10-03 08:00:00');
+  // 5e. Tem theo lo cu: khong hoi (in qua Batch)
+  m.ghi.api = [];
+  vm.runInContext("mfgL = { batch: 'LO-2', lenh: '', item: 'TP001', name: 'X', qty: 1, meta: {} };", m.ctx);
+  m.ctx.scrMfgLabel();
+  assert.strictEqual(hoi().length, 0, 'tem lo khong hoi xem_tem');
   console.log('PASS 5 ca tem khong lo: man tem dong Ngay, giu duong co lo, in ca nhom theo lenh, QZ moi tem mot trang, gio tem theo lenh xong');
 })().catch(function (e) { console.error(e); process.exitCode = 1; });

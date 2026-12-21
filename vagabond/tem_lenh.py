@@ -236,10 +236,13 @@ def an_toan_tem(ma):
 	return ra
 
 
-@frappe.whitelist()
-def trang(ma=None, lenh=None, n=1):
-	from frappe.utils import now_datetime
-	from werkzeug.wrappers import Response
+def du_lieu_trang(ma=None, lenh=None, n=1, truoc=0):
+	"""MỘT đường dựng dữ liệu tem cho trang in và màn xem trước (v930).
+
+	`truoc` = in trước phần còn lại của lệnh (chưa Hoàn tất): NSX là lúc in,
+	kể cả khi lệnh đã có đợt sản xuất trước đó (Codex #904).
+	"""
+	from frappe.utils import cint, now_datetime
 
 	if frappe.session.user == "Guest":
 		frappe.throw("Đăng nhập rồi mới in tem.", frappe.PermissionError)
@@ -252,22 +255,24 @@ def trang(ma=None, lenh=None, n=1):
 	meta = frappe.get_meta("Item")
 	mon = frappe.db.get_value("Item", ma, truong_doc_duoc(meta.has_field), as_dict=True) or {}
 	mon.update(an_toan_tem(ma))
-	moc = moc_tem(now_datetime(), luc_san_xuat(lenh) if lenh else None)
+	luc = luc_san_xuat(lenh) if (lenh and not cint(truoc)) else None
+	moc = moc_tem(now_datetime(), luc)
 	d = du_lieu_tem(mon, moc, lenh or "", n)
+	d["moc"] = moc.strftime("%Y-%m-%d %H:%M:%S")
+	return d
+
+
+@frappe.whitelist()
+def trang(ma=None, lenh=None, n=1, truoc=0):
+	from werkzeug.wrappers import Response
+
+	d = du_lieu_trang(ma, lenh, n, truoc)
 	return Response(html_tem(d), mimetype="text/html")
 
 
 @frappe.whitelist()
-def gio_tem(lenh=None):
-	"""Màn xem trước tem trong app hỏi giờ sản xuất của lệnh, để số trên màn
-	trùng số in ra (cùng moc_tem ở phía máy chủ)."""
-	from frappe.utils import now_datetime
-
-	if not lenh:
-		return {"luc": None}
-	if not frappe.has_permission("Work Order", "read", lenh):
-		frappe.throw("Không có quyền xem lệnh %s." % lenh, frappe.PermissionError)
-	luc = luc_san_xuat(lenh)
-	if not luc:
-		return {"luc": None}
-	return {"luc": moc_tem(now_datetime(), luc).strftime("%Y-%m-%d %H:%M:%S")}
+def xem_tem(ma=None, lenh=None, truoc=0):
+	"""Màn xem trước tem trong app đọc đúng giờ và dòng bảo quản sẽ in, để số
+	và chữ trên màn trùng tem in ra (cùng du_lieu_trang)."""
+	d = du_lieu_trang(ma, lenh, 1, truoc)
+	return {"luc": d["moc"], "bao_quan": d["bao_quan"]}
