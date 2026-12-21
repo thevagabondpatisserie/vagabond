@@ -199,6 +199,33 @@ Hoàn tất là lúc máy trừ nguyên liệu, nhập thành phẩm. Bút toán
 - Số cân phải là số cân thật: xem mục "Ghi số cân thật để tính được hao hụt".
 - Bị chặn: xem mục "Vì sao không hoàn tất được lệnh sản xuất".
 
+## In giấy cho bếp
+Từ khoá: in giấy, sổ lệnh sản xuất, sổ kho bếp, danh mục bán thành phẩm, danh mục nguyên liệu, phiếu cân mẻ, món mới, event
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp trưởng, kế toán sản xuất | In giấy cho bếp (/in-giay-cho-bep) | [[In]] |
+
+Bếp ghi giấy, chụp gửi quản lý nhập. Mẫu luôn theo dữ liệu mới nhất.
+
+**Các bước**
+1. Trang chủ, bấm [[In giấy cho bếp]].
+2. Giấy ghi hằng ngày: [[Sổ lệnh sản xuất]] (bánh thành phẩm), [[Sổ kho bếp]], [[Phiếu xuất làm event]], [[Danh mục bán thành phẩm]], [[Danh mục nguyên liệu]].
+3. Phiếu cân mẻ: bấm [[Chọn bán thành phẩm]], chọn tối đa 30 món.
+4. Chọn [[1 tờ]], [[3 tờ]] hoặc [[7 tờ]] mỗi món, bấm [[In N tờ]].
+5. Món chưa có trên hệ thống: bấm [[Phiếu công thức món mới]] (dòng nguyên liệu để trống).
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Trình duyệt đang chặn cửa sổ in | Cho phép cửa sổ bật lên rồi bấm lại |
+| Chọn tối đa 30 món một lần | In nhiều lượt |
+
+**Lưu ý**
+- Mỗi mẻ BTP một tờ phiếu cân, máy ghi sản xuất BTP theo tờ đó.
+- Tên nguyên liệu chép đúng Danh mục nguyên liệu, không viết tắt; hàng thay ghi "thay ...".
+- Nguyên liệu cân lúc LẤY RA; ô Một mẻ ra được là phần dùng được sau cùng.
+
 ## Ghi số cân thật để tính được hao hụt
 Từ khoá: số cân, cân thật, lệnh không cân, dữ liệu hao hụt, Thực tế cân được, tin Zalo thứ Hai, kiểm kê kho bếp, hao hụt nguyên liệu
 

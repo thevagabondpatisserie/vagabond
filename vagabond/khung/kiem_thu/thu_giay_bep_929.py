@@ -1,0 +1,194 @@
+# -*- coding: utf-8 -*-
+"""v929 In giấy cho bếp (anh Việt 21/12/2026).
+
+Bếp ghi giấy, chụp gửi quản lý, máy nhập. Năm mẫu A4 in ngay từ app, theo dữ
+liệu mới nhất. Ca kiểm phép dựng HTML (THUẦN) và màn chạy thật trong node.
+Mã, tên dưới đây là GIẢ cùng dạng.
+"""
+
+from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
+
+gia_lap()
+
+from vagabond import giay_bep_thuan as g  # noqa: E402
+
+
+@ca("v929 tên gọn: bỏ mã dính đầu tên, chữ BTP đầu tên, khoảng trắng thừa")
+def _ten():
+	la("mã dính đầu", g.ten_gon("BTPB90180 BTP Bailey Glaze"), "Bailey Glaze")
+	la("mã có khoảng đầu", g.ten_gon(" BTPB90215 BTP Compote Pomelo, Bưởi"), "Compote Pomelo, Bưởi")
+	la("chữ BTP", g.ten_gon("BTP  Dough   Croissant"), "Dough Croissant")
+	la("không có BTP giữ nguyên", g.ten_gon("Neutral gel"), "Neutral gel")
+	la("rỗng", g.ten_gon(None), "")
+	la("nguyên liệu bỏ quy cách", g.ten_nguyen_lieu("Bột mì số 13, Bao 25 kg, Hãng X"), "Bột mì số 13")
+
+
+@ca("v929 nhóm in danh mục: nhân trước kem, crumble trước cream, mã BTPN là Lab, lạ thì vào Mứt")
+def _nhom():
+	la("Nhân kem là nhân", g.nhom_cua("BTPB1", "BTP Nhân kem Cherry"), "N")
+	la("Crunchy (Crumble butter)", g.nhom_cua("BTPB1", "BTP Crunchy ( CRUMBLE BUTTER )"), "G")
+	la("Dough", g.nhom_cua("BTPB1", "BTP Dough Brioche"), "D")
+	la("Men tự nhiên", g.nhom_cua("BTPB1", "BTP Men tự nhiên"), "D")
+	la("Sponge", g.nhom_cua("BTPB1", "BTPB90239 BTP Pistachio Sponge, bông lan"), "C")
+	la("Ganache", g.nhom_cua("BTPB1", "BTP Matcha ganache"), "K")
+	la("Xốt", g.nhom_cua("BTPB1", "BTP Xốt Phô Mai"), "N")
+	la("BTPN là Lab dù tên có Sauce", g.nhom_cua("BTPN90001", "BTP Sauce Cherry, Túi 620gr"), "L")
+	la("lạ vào Mứt", g.nhom_cua("BTPB1", "BTP Thịt dứa"), "M")
+	la("chữ 'men' trong từ khác không phải dough", g.nhom_cua("BTPB1", "BTP Lemon curd cream"), "K")
+
+
+@ca("v929 chỉ bán thành phẩm gram đang dùng; bỏ mã cấp theo cái, mã quy đổi trứng, mã ngưng")
+def _loc():
+	dung("BTPB gram", g.la_btp_can("BTPB90001", "BTP Cốt", "Gram", 0))
+	dung("BTPN gram", g.la_btp_can("BTPN90001", "BTP Sauce", "Gram", 0))
+	dung("không: cấp 2 theo cái", not g.la_btp_can("BTPB90207", "BTP CAP2 Bánh X", "PCS", 0))
+	dung("không: mã ngưng", not g.la_btp_can("BTPB90001", "BTP Cốt", "Gram", 1))
+	dung("không: quy đổi trứng", not g.la_btp_can("BTPB90226", "BTP Lòng trắng trứng NVLT90041 chiếm 36gr", "Gram", 0))
+	dung("không: mã NBTP", not g.la_btp_can("NBTP90009", "BTP Cấp 1", "Gram", 0))
+	dung("không: mã lạ có hậu tố", not g.la_btp_can("BTPB90001X", "BTP Cốt", "Gram", 0))
+
+
+@ca("v929 số in kiểu Việt: chấm nghìn, phẩy lẻ, bỏ số 0 thừa")
+def _so():
+	la("nghìn", g.so_vn(1156), "1.156")
+	la("lẻ", g.so_vn(1584.5), "1.584,5")
+	la("lẻ nhỏ", g.so_vn(0.2333), "0,23")
+	la("không", g.so_vn(0), "0")
+	la("triệu", g.so_vn(1234567), "1.234.567")
+	la("chuỗi hỏng", g.so_vn("x"), "")
+
+
+DS = [
+	{"ma": "BTPB90003", "ten": "BTP Mứt dứa"},
+	{"ma": "BTPB90001", "ten": "BTPB90001 BTP Cốt vani"},
+	{"ma": "BTPB90002", "ten": "BTP Almond sponge"},
+	{"ma": "BTPN90001", "ten": "BTP Sauce Cherry, Túi 620gr"},
+	{"ma": "BTPB90009", "ten": "BTP <b>Kem</b> & cream"},
+]
+
+
+@ca("v929 danh mục: đủ mọi mã, xếp theo nhóm rồi tên A-Z, đếm đúng, chữ được thoát, có lệnh in")
+def _danh_muc():
+	nhom = g.sap_danh_muc(DS)
+	la("thứ tự nhóm", [x[0] for x in nhom], ["C", "K", "M", "L"])
+	la("nhóm cốt A-Z", [d["ma"] for d in nhom[0][2]], ["BTPB90002", "BTPB90001"])
+	h = g.html_danh_muc(DS, "21/12/2026")
+	for d in DS:
+		dung("có mã " + d["ma"], ">%s<" % d["ma"] in h)
+	dung("đếm 5 BTP", "5 BTP đang có công thức" in h)
+	dung("ngày in", "in ngày 21/12/2026" in h)
+	dung("thoát chữ", "<b>Kem</b>" not in h and "&lt;b&gt;Kem&lt;/b&gt; &amp; cream" in h)
+	la("gọi in một lần", h.count("window.print()"), 1)
+
+
+BTP = [
+	{"ma": "BTPB90001", "ten": "BTP Cốt vani", "dong": [
+		{"ma": "NVLT90001", "ten": "Bột mì số 8, Bao 25 kg", "sl": 400, "dvt": "Gram"},
+		{"ma": "NVLT90041", "ten": "Trứng gà tươi, 60 gr", "sl": 0.2333, "dvt": "Quả"},
+		{"ma": "BTPB90002", "ten": "BTP Almond sponge", "sl": 1584.5, "dvt": "Gram"}]},
+	{"ma": "BTPB90003", "ten": "BTP <Mứt>", "dong": []},
+]
+
+
+NVL = [
+	{"ma": "NVLT90001", "ten": "Bột mì số 8, Bao 25 kg, Hãng X"},
+	{"ma": "NVLT90002", "ten": "Bột mì số 8, Bao 1 kg, Hãng Y"},
+	{"ma": "NVLT90003", "ten": "Trái Bơ, Avocado"},
+	{"ma": "NVLT90004", "ten": "Bơ lạt, Khối 1 kg"},
+	{"ma": "NVLT90005", "ten": "Dark chocolate 70%, Túi 1 kg"},
+	{"ma": "NVLT90006", "ten": "Bột cacao, Túi 1 kg"},
+	{"ma": "NVLT90007", "ten": "Muối <hồng>"},
+]
+
+
+@ca("v929 danh mục nguyên liệu: nhóm theo tên (trái bơ khác bơ lạt, bột cacao vào chocolate), trùng tên gọn thì in tên đủ, chữ được thoát")
+def _danh_muc_nvl():
+	la("trái bơ là trái cây", g.nhom_nvl("Trái Bơ, Avocado"), "T")
+	la("bơ lạt là bơ sữa", g.nhom_nvl("Bơ lạt, Khối 1 kg"), "S")
+	la("bột cacao là chocolate", g.nhom_nvl("Bột cacao"), "C")
+	la("bột mì là bột", g.nhom_nvl("Bột mì số 8"), "B")
+	la("lạ thì vào khác", g.nhom_nvl("Muối"), "K")
+	nhom = dict((k, [d["ten"] for d in ds]) for k, _t, ds in g.sap_danh_muc_nvl(NVL))
+	la("trùng tên gọn thì in tên đủ", nhom["B"], ["Bột mì số 8, Bao 1 kg, Hãng Y", "Bột mì số 8, Bao 25 kg, Hãng X"])
+	la("không trùng thì tên gọn", nhom["S"], ["Bơ lạt"])
+	h = g.html_danh_muc_nvl(NVL, "21/12/2026")
+	for d in NVL:
+		dung("có mã " + d["ma"], ">%s<" % d["ma"] in h)
+	dung("đếm 7", "7 nguyên liệu" in h)
+	dung("luật không viết tắt", "không viết tắt" in h)
+	dung("thoát chữ", "&lt;hồng&gt;" in h and "<hồng>" not in h)
+	la("gọi in một lần", h.count("window.print()"), 1)
+	dung("có trong LOAI_MAU", "danh_muc_nvl" in g.LOAI_MAU)
+
+
+@ca("v929 phiếu cân mẻ in sẵn: mỗi món đủ số tờ, có ô Bếp, Nhập kho nào, luật mỗi mẻ một tờ, số công thức đúng")
+def _in_san():
+	h = g.html_can_me_in_san(BTP, 3)
+	la("2 món x 3 tờ", h.count('<div class="trang">'), 6)
+	la("ô Nhập kho nào mỗi tờ", h.count('<td class="n">Nhập kho nào</td>'), 6)
+	la("ô Bếp mỗi tờ", h.count('<td class="n">Bếp</td>'), 6)
+	dung("luật mỗi mẻ một tờ", "Mỗi mẻ BTP làm là một tờ" in h)
+	dung("bỏ ô Lần cân", "Lần cân" not in h)
+	dung("số công thức", ">400<" in h and ">1.584,5<" in h and ">0,23 quả<" in h)
+	dung("dòng BTP ghi mã", "Almond sponge <small>(mã BTPB90002)</small>" in h)
+	dung("tên nguyên liệu gọn", ">Bột mì số 8<" in h)
+	dung("thoát tên", "&lt;Mứt&gt;" in h and "<Mứt>" not in h)
+	la("mã in to đủ", h.count('<span class="mato">BTPB90001</span>'), 3)
+	la("kẹp số tờ trên 7", g.html_can_me_in_san(BTP[:1], 9).count('<div class="trang">'), 7)
+	la("số tờ 0 thành 1", g.html_can_me_in_san(BTP[:1], 0).count('<div class="trang">'), 1)
+	la("gọi in một lần", h.count("window.print()"), 1)
+
+
+@ca("v929 bốn mẫu tĩnh có ô vàng bắt buộc và gọi in đúng một lần")
+def _tinh():
+	for ten, mau, can in (("cân mẻ trống", g.MAU_CAN_ME, "MỘT MẺ RA ĐƯỢC"), ("sổ lệnh", g.MAU_SO_LENH, "SỐ THÀNH PHẨM"),
+			("sổ kho", g.MAU_SO_KHO, "Bữa ăn nhân viên"), ("xuất event", g.MAU_XUAT_EVENT, "Dư trả lại kho")):
+		h = g.html_tinh(mau)
+		dung(ten + " có " + can, can in h)
+		la(ten + " gọi in một lần", h.count("window.print()"), 1)
+		dung(ten + " không em dash", "\u2014" not in h and "\u2013" not in h)
+
+
+@ca("v929 phiếu xuất event: ô tên event, ngày, mã đơn; ba phần món, nguyên liệu lấy ra, dư trả kho; loại có trong LOAI_MAU")
+def _event():
+	h = g.MAU_XUAT_EVENT
+	for o in ("Tên event, khách:", "Ngày tổ chức:", "Mã đơn event (nếu Sales báo):", "1. Món làm cho event",
+			"2. Nguyên liệu lấy ra để làm", "3. Dư trả lại kho", "Lấy từ kho"):
+		dung("có " + o, o in h)
+	la("phần 1 đủ 7 dòng trống, phần 2 đủ 12, phần 3 đủ 4", h.count('<td class="stt">'), 7 + 12 + 4 + 2)
+	dung("có trong LOAI_MAU", "xuat_event" in g.LOAI_MAU)
+
+
+@ca("v929 ô mã từ app: JSON danh sách, một mã, rỗng, trùng thì bỏ trùng giữ thứ tự")
+def _ma():
+	la("JSON", g.doc_danh_sach_ma('["BTPB90001","BTPB90003","BTPB90001"]'), ["BTPB90001", "BTPB90003"])
+	la("một mã", g.doc_danh_sach_ma("BTPB90001"), ["BTPB90001"])
+	la("rỗng", g.doc_danh_sach_ma(""), [])
+	la("None", g.doc_danh_sach_ma(None), [])
+	la("list", g.doc_danh_sach_ma(["A", " ", "B"]), ["A", "B"])
+	la("JSON hỏng thành một chuỗi", g.doc_danh_sach_ma("[abc"), ["[abc"])
+
+
+@ca("v929 màn In giấy cho bếp chạy thật trong node: in ba giấy, chọn món, số tờ, cửa sổ bị chặn, lỗi máy chủ")
+def _man():
+	import os
+	import subprocess
+
+	goc = os.path.dirname(os.path.abspath(__file__))
+	r = subprocess.run(["node", os.path.join(goc, "hanh_vi", "in_giay_929.js")], capture_output=True, text=True, timeout=120)
+	la("in_giay_929.js chạy xanh", (r.returncode, (r.stderr or "")[-400:]), (0, ""))
+
+
+@ca("v929 ô In giấy cho bếp: có trong danh mục màn, nhánh mở màn, phân hệ Sản xuất, địa chỉ riêng")
+def _o():
+	import os
+
+	from vagabond.duong_app import MAN
+
+	goc = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "public", "js", "bep", "02-trang-chu.js")
+	with open(goc, encoding="utf-8") as f:
+		m = f.read()
+	dung("có trong danh mục màn", ("INGIAY", "In giấy cho bếp", None) in MAN)
+	dung("có nhánh mở màn", "if (k === 'INGIAY') return go(scrInGiay);" in m)
+	dung("nằm trong nhóm Việc bếp hôm nay", "keys: ['KIT', 'Manufacture', 'MFG', 'INGIAY']" in m)
+	dung("có địa chỉ riêng", "'in-giay-cho-bep': 'INGIAY'" in m)

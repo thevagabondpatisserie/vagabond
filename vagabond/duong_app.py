@@ -288,6 +288,8 @@ MAN = (
 	("CTNHATKY", "Nhật ký sửa công thức", None),
 	# v880 (anh Việt 16/12/2026): thẻ riêng ở Trang chủ, Bếp chụp trang sổ công thức thành phiếu.
 	("DXCT", "Đề xuất công thức", None),
+	# v929 (anh Việt 21/12/2026): bếp ghi giấy, chụp gửi, máy nhập; tự in mẫu giấy.
+	("INGIAY", "In giấy cho bếp", None),
 	# Ke hoach san xuat trong ngay (anh Viet giao 28/08/2026). Dung Production
 	# Plan co san cua ERPNext, khong de them doctype.
 	("KHSX", "Lập kế hoạch sản xuất", None),
