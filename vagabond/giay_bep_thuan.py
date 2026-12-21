@@ -433,6 +433,7 @@ def html_danh_muc_nvl(ds, ngay):
 def _css_can_me():
 	return MAU_CAN_ME.split("<style>", 1)[1].split("</style>", 1)[0] + """
 .trang { page-break-after: always; } .trang:last-child { page-break-after: auto; }
+.note { display:block; font-size:8pt; color:#4a5455; line-height:1.2; }
 .mato { font-family: "DejaVu Sans Mono", monospace; font-size: 18pt; font-weight: 700; border: 2px solid #1d2324; padding: 2px 10px; border-radius: 4px; }
 .nl td.cu { color: #6b7576; text-align: right; background: #f4f5f5; width: 14%; }
 .nl td.moi { width: 17%; }
@@ -446,15 +447,29 @@ def ten_nguyen_lieu(ten):
 	return ten_gon((ten or "").split(",")[0])
 
 
+def ten_dong_in(cac_dong):
+	"""Tên in cho từng dòng công thức: tên gọn, nhưng hai dòng trùng tên gọn (chỉ khác hãng,
+	quy cách sau dấu phẩy) thì in tên đủ để bếp và người nhập ảnh phân biệt. THUẦN."""
+	gon = [ten_nguyen_lieu(d.get("ten")) for d in cac_dong]
+	dem = {}
+	for t in gon:
+		dem[t.lower()] = dem.get(t.lower(), 0) + 1
+	return [t if dem[t.lower()] == 1 else ten_gon(d.get("ten")) for t, d in zip(gon, cac_dong)]
+
+
 def _trang_in_san(btp):
 	dong = ""
-	for i, d in enumerate(btp.get("dong") or [], 1):
+	cac_dong = btp.get("dong") or []
+	for i, (d, ten) in enumerate(zip(cac_dong, ten_dong_in(cac_dong)), 1):
 		ma = d.get("ma") or ""
 		phu = ' <small>(mã %s)</small>' % e(ma) if ma.startswith("BTP") else ""
 		dvt = d.get("dvt") or "Gram"
 		cu = so_vn(d.get("sl")) + ("" if dvt == "Gram" else " " + e(dvt.lower()))
+		# Ghi chú của dòng công thức (BOM Item custom_note, vd "chỉ lấy lòng trắng") in sẵn, chữ nhỏ.
+		note = (d.get("note") or "").strip()
+		o_note = '<small class="note">%s</small>' % e(note) if note else ""
 		dong += ('<tr><td class="stt">%d</td><td class="ten">%s%s</td><td class="cu">%s</td>'
-			'<td class="moi"></td><td></td></tr>') % (i, e(ten_nguyen_lieu(d.get("ten"))), phu, cu)
+			'<td class="moi"></td><td>%s</td></tr>') % (i, e(ten), phu, cu, o_note)
 	them = "".join('<tr class="them"><td class="stt">+</td><td></td><td class="cu"></td><td class="moi"></td><td></td></tr>'
 		for _ in range(3))
 	return """<div class="trang">

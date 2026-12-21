@@ -104,5 +104,6 @@ def tep_in(loai, ma=None, so_to=1):
 	for m in cac_ma:
 		b = frappe.get_doc("BOM", co[m]["bom"])
 		cac_btp.append({"ma": m, "ten": co[m]["ten"], "dong": [
-			{"ma": i.item_code, "ten": i.item_name, "sl": i.qty, "dvt": i.uom} for i in b.items]})
+			{"ma": i.item_code, "ten": i.item_name, "sl": i.qty, "dvt": i.uom, "note": i.get("custom_note") or ""}
+			for i in b.items]})
 	return {"html": html_can_me_in_san(cac_btp, so_to), "so_to": len(cac_btp) * so_to}

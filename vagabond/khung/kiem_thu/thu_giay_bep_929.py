@@ -139,6 +139,21 @@ def _in_san():
 	la("gọi in một lần", h.count("window.print()"), 1)
 
 
+@ca("v929 phiếu in sẵn (Codex #909): hai dòng trùng tên gọn thì in tên đủ; ghi chú dòng công thức in sẵn, được thoát")
+def _in_san_ro():
+	btp = [{"ma": "BTPB90001", "ten": "BTP Cốt vani", "dong": [
+		{"ma": "NVLT90001", "ten": "Bột mì số 8, Bao 25 kg, Hãng X", "sl": 300, "dvt": "Gram"},
+		{"ma": "NVLT90002", "ten": "Bột mì số 8, Bao 1 kg, Hãng Y", "sl": 100, "dvt": "Gram"},
+		{"ma": "NVLT90041", "ten": "Trứng gà tươi", "sl": 2, "dvt": "Quả", "note": "chỉ lấy <lòng trắng>"},
+		{"ma": "NVLT90005", "ten": "Đường cát, Bao 50 kg", "sl": 80, "dvt": "Gram", "note": "  "}]}]
+	la("tên in từng dòng", g.ten_dong_in(btp[0]["dong"]),
+		["Bột mì số 8, Bao 25 kg, Hãng X", "Bột mì số 8, Bao 1 kg, Hãng Y", "Trứng gà tươi", "Đường cát"])
+	h = g.html_can_me_in_san(btp, 1)
+	dung("hai bột mì in tên đủ", ">Bột mì số 8, Bao 25 kg, Hãng X<" in h and ">Bột mì số 8, Bao 1 kg, Hãng Y<" in h)
+	dung("ghi chú in sẵn, thoát chữ", '<small class="note">chỉ lấy &lt;lòng trắng&gt;</small>' in h)
+	la("ghi chú trắng không in", h.count('class="note"'), 1)
+
+
 @ca("v929 bốn mẫu tĩnh có ô vàng bắt buộc và gọi in đúng một lần")
 def _tinh():
 	for ten, mau, can in (("cân mẻ trống", g.MAU_CAN_ME, "MỘT MẺ RA ĐƯỢC"), ("sổ lệnh", g.MAU_SO_LENH, "SỐ THÀNH PHẨM"),
@@ -177,6 +192,8 @@ def _man():
 	goc = os.path.dirname(os.path.abspath(__file__))
 	r = subprocess.run(["node", os.path.join(goc, "hanh_vi", "in_giay_929.js")], capture_output=True, text=True, timeout=120)
 	la("in_giay_929.js chạy xanh", (r.returncode, (r.stderr or "")[-400:]), (0, ""))
+	r = subprocess.run(["node", os.path.join(goc, "hanh_vi", "in_giay_929_trang_chu.js")], capture_output=True, text=True, timeout=120)
+	la("in_giay_929_trang_chu.js chạy xanh (vai chỉ xem công thức có lối vào)", (r.returncode, (r.stdout or "")[-300:] if r.returncode else ""), (0, ""))
 
 
 @ca("v929 ô In giấy cho bếp: có trong danh mục màn, nhánh mở màn, phân hệ Sản xuất, địa chỉ riêng")
