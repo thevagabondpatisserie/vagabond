@@ -822,19 +822,21 @@ def duyet_may_soat_du(ten_ds):
 	không còn đủ hay đã đổi trạng thái thì bỏ qua, không duyệt."""
 	_kiem(VAI_DUYET)
 	ds = json.loads(ten_ds) if isinstance(ten_ds, str) else list(ten_ds or [])
-	so, bo = 0, 0
-	for ten in sorted({str(x) for x in ds[:200] if x}):
+	so = 0
+	ten_ds = sorted({str(x) for x in ds[:200] if x})
+	for ten in ten_ds:
 		_khoa(ten)
-		if not frappe.db.exists(DT, ten) or not chuyen(frappe.db.get_value(DT, ten, "trang_thai"), "duyet"):
-			bo += 1
+	# Khoá hết rồi mới đọc và ghép sao kê thẻ MỘT lần cho cả loạt (cùng nguồn _khop_quanh với màn).
+	rows = frappe.get_all(DT, filters=_loc({"name": ["in", ten_ds]}), fields=TRUONG_DS, limit_page_length=0) if ten_ds else []
+	rows = [r for r in rows if r.name in set(ten_ds)]
+	khop = _khop_quanh(rows)
+	for r in rows:
+		d = _dong(r, khop.get(r.ma_gd))
+		if not chuyen(r.trang_thai, "duyet") or d["soat"]:
 			continue
-		x = xem(ten)
-		if x.get("soat"):
-			bo += 1
-			continue
-		_duyet_mot(ten, x)
+		_duyet_mot(r.name, d)
 		so += 1
-	return {"so": so, "bo": bo}
+	return {"so": so, "bo": len(ten_ds) - so}
 
 
 @frappe.whitelist(methods=["POST"])

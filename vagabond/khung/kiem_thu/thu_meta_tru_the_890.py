@@ -427,7 +427,19 @@ def _duyet_luu_khoa():
 		M.duyet("HS-2")
 		la("chưa khớp thẻ thì giữ khoá cũ", ghi[-1], ("HS-2", "duyet", "<giữ>"))
 		del ghi[:]
-		la("duyệt cả loạt", M.duyet_may_soat_du(json.dumps(["HS-1"])), {"so": 1, "bo": 0})
+
+		class D(dict):
+			__getattr__ = dict.get
+		hs = [D(name=n, ma_gd="GD-" + n, luc_tru="2026-12-16 10:00:00", so_tien=5000000, tien_te="VND", trang_thai=M.TT_CHUA,
+			bien_lai="/private/files/x.pdf", khoa_the="", canh_bao="") for n in ("HS-1", "HS-3", "HS-NGOAI")]
+		gd = {"khoa": "gia:1", "ngay_gd": "2026-12-17", "tien": 5000000}
+		get_all_cu, kq_cu = frappe.get_all, M._khop_quanh
+		frappe.get_all = lambda dt, **k: list(hs)
+		M._khop_quanh = lambda rows: {"GD-HS-1": gd} if [r.name for r in rows] == ["HS-1", "HS-3"] else {}
+		try:
+			la("duyệt cả loạt: chỉ hồ sơ máy soát đủ, không đụng hồ sơ ngoài danh sách", M.duyet_may_soat_du(json.dumps(["HS-3", "HS-1"])), {"so": 1, "bo": 1})
+		finally:
+			frappe.get_all, M._khop_quanh = get_all_cu, kq_cu
 		la("duyệt cả loạt lưu khoá", ghi, [("HS-1", "duyet", "gia:1")])
 	finally:
 		M._doi, M.xem, M._kiem, M._vai = cu[:4]
