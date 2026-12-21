@@ -17,6 +17,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 Mới: Màn In giấy cho bếp in sẵn bảy mẫu A4 theo dữ liệu mới nhất, gồm phiếu cân mẻ in sẵn công thức, danh mục BTP và nguyên liệu, phiếu xuất event. | In giấy cho bếp
 Việc Bếp / Kho: Mỗi mẻ BTP ghi một tờ phiếu cân, bánh ghi Sổ lệnh sản xuất, tên nguyên liệu chép theo Danh mục nguyên liệu. | In giấy cho bếp
 
+## v928
+- Mời đặt sớm hộp Tết Eau de Mùi qua Zalo
+
 ## v927
 - Đề xuất công thức bánh mới
 - Chụp trang sổ công thức thành phiếu
@@ -39,7 +42,6 @@ Việc Bếp / Kho: Nguyên liệu ghi số cân lúc lấy ra, Một mẻ ra đ
 
 ## v923
 - Không đổi thao tác: dấu tích trong vòng bước nằm giữa vòng (giao diện mới), thanh bước Nguồn đối soát tô xanh cả bước máy đã xong trước bước đang chờ duyệt.
->>>>>>> origin/main
 
 ## v922
 - Mời nhân viên và tài khoản Phòng Nhân sự
