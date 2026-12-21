@@ -39,20 +39,28 @@ function dcCau(x) {
     (x.qua_hen ? ', trễ ' + x.tre_ngay + ' ngày' : '') + ' · còn chờ ' + kl(x.con_lai, x.dvt);
 }
 
-/* Khối đơn cũ quá hẹn kèm hai nút. ds: [{don, ten_ncc, hen, tre_ngay, con_lai, dvt, qua_hen}]. */
-function dcKhoi(ds) {
+/* Số đơn cũ hiện sẵn trên thẻ món; còn lại bấm Xem thêm (AGENTS.md bep, danh sách dài, Codex #912). */
+var DC_HIEN = 2;
+
+/* Khối đơn cũ quá hẹn kèm hai nút. ds: [{don, ten_ncc, hen, tre_ngay, con_lai, dvt, qua_hen}].
+   moHet: đã bấm Xem thêm; khoa: mã món, ghi vào nút Xem thêm để nơi gọi nhớ món nào đã mở. */
+function dcKhoi(ds, moHet, khoa) {
   if (!ds || !ds.length) return '';
+  var hien = moHet ? ds : ds.slice(0, DC_HIEN), con = ds.length - hien.length;
   return '<div data-dckhoi style="margin:8px 0 2px;background:#fff1f0;border:1.5px solid #fecdca;border-radius:10px;padding:10px 12px">' +
-    '<div style="font-size:13px;color:#7a271a;font-weight:700;line-height:1.5">Còn đơn cũ quá hẹn chưa giao. Chọn một nút trước khi đặt thêm, kẻo nhà cung cấp giao gộp, kho nhận dư.</div>' +
-    ds.map(function (x) {
+    '<div style="font-size:13px;color:#7a271a;font-weight:700;line-height:1.5">' + (ds.length > 1 ? ds.length + ' đơn cũ' : 'Còn đơn cũ') +
+    ' quá hẹn chưa giao. Chọn một nút trước khi đặt thêm, kẻo nhà cung cấp giao gộp, kho nhận dư.</div>' +
+    hien.map(function (x) {
       return '<div style="margin-top:8px;font-size:13px;color:#374151;line-height:1.5">' + h(dcCau(x)) + '</div>' +
         '<div style="display:flex;gap:8px;margin-top:6px">' +
         '<button type="button" class="btn gh" data-dchuy="' + h(x.don) + '" style="flex:1;margin:0;min-height:44px;font-size:13px;color:#b3261e;border-color:#fecdca">Huỷ phần chưa giao</button>' +
         '<button type="button" class="btn gh" data-dchen="' + h(x.don) + '" style="flex:1;margin:0;min-height:44px;font-size:13px">Hẹn lại ngày giao</button></div>';
-    }).join('') + '</div>';
+    }).join('') +
+    (con > 0 ? '<button type="button" class="btn gh" data-dcthem="' + h(khoa || '') + '" style="margin:8px 0 0;min-height:44px;font-size:13px">Xem thêm ' + con + ' đơn cũ ▾</button>' : '') +
+    '</div>';
 }
 
-/* Nhà cung cấp báo không giao nữa: đóng phần còn nợ (nhan_hang.dong_con_lai, mở lại được). */
+/* Nhà cung cấp báo không giao nữa: đóng phần còn nợ (don_mua_cho.huy_phan_chua_giao, quyền Thu mua, mở lại được). */
 async function dcHuy(don) {
   var ly = await promptSheet('Huỷ phần chưa giao của đơn ' + don,
     'Vì sao? Ví dụ: nhà cung cấp báo hết hàng, quên giao nên đã đặt nơi khác.');
@@ -62,7 +70,7 @@ async function dcHuy(don) {
     'Kho sẽ không nhận hàng của đơn ' + don + ' nữa. Nhà cung cấp mang tới thì trả lại. Số đã đặt, đã nhận giữ nguyên; mở lại được ở Desk nếu huỷ nhầm.',
     'Huỷ phần chưa giao', true)) return false;
   busy(1);
-  try { await api('vagabond.nhan_hang.dong_con_lai', { don: don, ly_do: String(ly).trim() }); toast('Đã huỷ phần chưa giao của đơn ' + don, 5000); return true; }
+  try { await api('vagabond.don_mua_cho.huy_phan_chua_giao', { don: don, ly_do: String(ly).trim() }); toast('Đã huỷ phần chưa giao của đơn ' + don, 5000); return true; }
   catch (e) { toast(errMsg(e), 7000); return false; }
   finally { busy(0); }
 }
@@ -82,11 +90,12 @@ async function dcHen(don) {
 /* Chi tiết một đơn còn nợ hàng: trễ hẹn thì nói rõ, kèm hai nút. Đơn đã đóng, đã huỷ, nháp thì thôi. */
 function dcDonNay(d) {
   if (!(d.con_nhan > 0.0001) || d.docstatus !== 1 || ['huy', 'dong', 'nhap'].indexOf(d.nhom) >= 0) return '';
-  var tre = (d.tre_ngay || 0) > 0;
+  var tre = (d.tre_ngay || 0) > 0 && !d.dang_nhan;
   return '<div data-dckhoi style="margin-top:9px;background:' + (tre ? '#fff1f0;border:1.5px solid #fecdca' : '#f7f8fa;border:1.5px solid #e5e7eb') +
     ';border-radius:10px;padding:10px 12px">' +
     '<div style="font-size:13px;line-height:1.55;color:' + (tre ? '#7a271a' : '#374151') + '">' +
-    (tre ? '<b>Trễ hẹn ' + d.tre_ngay + ' ngày.</b> Hỏi nhà cung cấp rồi chọn: không giao nữa thì Huỷ phần chưa giao; hứa giao thì Hẹn lại ngày giao. Chưa chọn thì không đặt thêm được món của đơn này.'
+    (d.dang_nhan ? '<b>Kho đang nhận hàng của đơn này</b>, phiếu nhập kho chưa ghi sổ. Nhắc Kho ghi sổ phiếu nhập, đừng huỷ phần chưa giao. Đơn này không chặn đặt thêm.' :
+      tre ? '<b>Trễ hẹn ' + d.tre_ngay + ' ngày.</b> Hỏi nhà cung cấp rồi chọn: không giao nữa thì Huỷ phần chưa giao; hứa giao thì Hẹn lại ngày giao. Chưa chọn thì không đặt thêm được món của đơn này.'
       : 'Nhà cung cấp báo không giao nữa thì Huỷ phần chưa giao; đổi ngày giao thì Hẹn lại ngày giao.') + '</div>' +
     '<div style="display:flex;gap:8px;margin-top:8px">' +
     '<button type="button" class="btn gh" data-dchuy="' + h(d.name) + '" style="flex:1;margin:0;min-height:44px;font-size:13px;color:#b3261e;border-color:#fecdca">Huỷ phần chưa giao</button>' +

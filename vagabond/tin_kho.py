@@ -330,7 +330,8 @@ def nhac_don_mua_tre_hen():
 			return
 		dong = ["%s: %s, hẹn %s, về %s%%%s" % (d.name, d.supplier_name or "", ngay_vn(d.hen),
 			so(d.per_received), ", trễ %d ngày chưa về gì, cần chọn Huỷ phần chưa giao hoặc Hẹn lại ngày giao"
-			% d.tre_ngay if d.can_chon else "") for d in ds]
+			% d.tre_ngay if d.can_chon else (", kho đang nhận, phiếu nhập chưa ghi sổ" if d.get("dang_nhan") else ""))
+			for d in ds]
 		dong = kenh_zalo.cat_dong(dong, 8, "đơn")
 		kenh_zalo.bao_hoac_ghi_loi("viec", "kho", "%d đơn mua trễ hẹn chưa về đủ" % len(ds), dong,
 			link=_url("/app/purchase-order?status=To%20Receive%20and%20Bill"), khoa="dmh-tre:%s" % hom_nay,

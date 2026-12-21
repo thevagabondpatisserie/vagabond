@@ -18,6 +18,21 @@ from vagabond.khung.kiem_that.thu_ma_cap_so import _mon_thu
 from vagabond.khung.kiem_that.thu_tra_thieu_639 import _luu
 
 
+def _nguoi_thu_mua():
+	from vagabond.khung.kiem_that import nen
+	from vagabond.quyen_phan_he import ROLE_THU_MUA
+
+	if not frappe.db.exists("Role", ROLE_THU_MUA):
+		frappe.get_doc({"doctype": "Role", "role_name": ROLE_THU_MUA, "desk_access": 1}).insert(ignore_permissions=True)
+		nen._DA_TAO.append(("Role", ROLE_THU_MUA))
+	email = "tm930%s@example.com" % uuid.uuid4().hex[:8]
+	u = frappe.get_doc({"doctype": "User", "email": email, "first_name": "Người thử Thu mua", "send_welcome_email": 0})
+	u.insert(ignore_permissions=True)
+	nen._DA_TAO.append(("User", email))
+	u.add_roles(ROLE_THU_MUA)
+	return email
+
+
 def _po(ct, ncc, ma, kho, ngay, hen, so=4):
 	return _luu(frappe.get_doc(dict(doctype="Purchase Order", company=ct, supplier=ncc, currency="VND", conversion_rate=1,
 		transaction_date=ngay, schedule_date=hen,
@@ -68,7 +83,38 @@ def _chan_that():
 	# NCC lại trễ hẹn lại: chặn tiếp; Thu mua huỷ phần chưa giao thì được.
 	frappe.db.set_value("Purchase Order", cu.name, don_mua_cho.O_HEN_LAI, add_days(today(), -1), update_modified=False)
 	_bi_chan("trễ cả hẹn lại", _po(ct, ncc, a, kho, today(), add_days(today(), 2)))
-	khong_nem("huỷ phần chưa giao", lambda: nhan_hang.dong_con_lai(cu.name, "NCC báo hết hàng giả"))
+	# Anh Việt hỏi tiêu chí (21/12): kho đã nhận, phiếu nhập còn nháp thì không coi là chưa giao.
+	from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_receipt
+
+	pn = make_purchase_receipt(cu.name)
+	pn.insert(ignore_permissions=True)
+	la("phiếu nhập còn nháp", pn.docstatus, 0)
+	t = don_mua_cho.tinh_trang(cu.name)
+	la("Desk: đơn kho đang nhận, vẫn chờ giao", (t["cho_giao"], t["qua_hen"], t["dang_nhan"]), (1, 1, 1))
+	la("màn xin mua nói kho đang nhận", [x["cau"].startswith("Kho đang nhận") for x in
+		don_mua_cho.mon_da_dat('["%s"]' % a)["mon"].get(a) or []], [True])
+	dung("tin 08:00: đơn kho đang nhận không vào nhóm cần chọn",
+		all(x["dang_nhan"] == 1 and x["can_chon"] == 0 for x in don_mua_cho.ds_qua_hen() if x["name"] == cu.name))
+	dang = _po(ct, ncc, a, kho, today(), add_days(today(), 2))
+	khong_nem("kho đang nhận đơn cũ thì đặt thêm được", dang.submit)
+	dang.cancel()
+	frappe.delete_doc("Purchase Receipt", pn.name, ignore_permissions=True, force=True)
+	la("xoá phiếu nhập nháp thì đơn cũ lại tính chưa giao", don_mua_cho.tinh_trang(cu.name)["dang_nhan"], 0)
+	_bi_chan("phiếu nhập nháp bị xoá thì chặn lại", _po(ct, ncc, a, kho, today(), add_days(today(), 2)))
+	# Codex #912: người chỉ có vai Thu mua (không vai kho, không Purchase/Stock) huỷ được phần chưa giao.
+	email = _nguoi_thu_mua()
+	goc = frappe.session.user
+	try:
+		frappe.set_user(email)
+		try:
+			nhan_hang.dong_con_lai(cu.name, "thử cửa màn nhận hàng")
+		except Exception as e:
+			dung("cửa màn nhận hàng vẫn đòi vai kho: " + str(e)[:80], "nhận hàng" in str(e))
+		else:
+			raise AssertionError("Người chỉ có vai Thu mua phải bị cửa màn nhận hàng chặn")
+		khong_nem("Thu mua huỷ phần chưa giao", lambda: don_mua_cho.huy_phan_chua_giao(cu.name, "NCC báo hết hàng giả"))
+	finally:
+		frappe.set_user(goc)
 	la("đơn cũ đã đóng", frappe.db.get_value("Purchase Order", cu.name, "status"), "Closed")
 	sau = _po(ct, ncc, a, kho, today(), add_days(today(), 2))
 	khong_nem("huỷ phần chưa giao xong thì đặt được", sau.submit)

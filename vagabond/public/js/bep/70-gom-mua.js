@@ -125,7 +125,7 @@ function gmMon(m, i) {
     '<input class="tin" data-gmsl="' + h(m.ma) + '" inputmode="decimal" value="' + h(gmSoMua(m)) + '" ' +
     'style="width:84px;margin:0;text-align:center;flex:none' + (lech ? ';border-color:#0B7C93;font-weight:700' : '') + '" aria-label="Số mua ' + h(m.ten) + '">' +
     '</div>' +
-    ((m.don_qua_hen || []).length ? '<div style="padding:0 14px 10px 14px">' + dcKhoi(m.don_qua_hen) + '</div>' : '') +
+    ((m.don_qua_hen || []).length ? '<div style="padding:0 14px 10px 14px">' + dcKhoi(m.don_qua_hen, !!(GM.dcMo || {})[m.ma], m.ma) + '</div>' : '') +
     (mo ? '<div style="padding:0 14px 10px 14px;font-size:13px;color:#5a6070;line-height:1.7">' +
       m.phieu.map(function (p) {
         return '• ' + h(p.phieu) + ' · ' + h(p.bo_phan || 'bộ phận chưa ghi') + ' · ' + kl(p.xin, m.dvt) + (p.ngay ? ' · cần ' + h(dmy(p.ngay)) : '');
@@ -235,6 +235,8 @@ async function scrGomMua(giu) {
     /* v930: hai nút của khối đơn cũ quá hẹn; xong thì đọc lại danh sách (số chờ về đổi). */
     var xong = await dcBam(e);
     if (xong !== null) { if (xong) { GM.d = null; await scrGomMua(); } return; }
+    var dt = e.target.closest('[data-dcthem]');
+    if (dt) { GM.dcMo = GM.dcMo || {}; GM.dcMo[dt.getAttribute('data-dcthem')] = 1; return scrGomMua(1); }
     var lc = e.target.closest('[data-gmloc]');
     if (lc) { GM.loc = lc.getAttribute('data-gmloc') || ''; return scrGomMua(1); }
     var c = e.target.closest('[data-gmchot]');

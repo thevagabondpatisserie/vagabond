@@ -369,9 +369,11 @@ Món còn đơn cũ quá ngày hẹn mà nhà cung cấp chưa giao thì máy kh
 2. Không giao nữa: bấm [[Huỷ phần chưa giao]], ghi lý do. Kho không nhận phần đó nữa; số đã nhận giữ nguyên.
 3. Hứa giao: bấm [[Hẹn lại ngày giao]], chọn ngày (tới 60 ngày). Hết ngày đó mà chưa giao thì bị chặn lại.
 4. Ở Gom yêu cầu mua, món có chip đỏ Đơn cũ quá hẹn có hai nút ngay dưới tên món. Chip lọc Đơn cũ quá hẹn gom các món này.
+5. Trên Desk: mở đơn, bấm nhóm nút [[Đơn chưa giao]] ở đầu form.
 
 **Lưu ý**
 - Đơn còn trong hẹn không chặn: đặt thêm khi hàng cũ đang trên đường vẫn được.
+- Kho đã nhận mà phiếu nhập kho còn nháp (tạo trong 7 ngày) thì đơn không tính là chưa giao, không chặn: nhắc Kho ghi sổ phiếu nhập, đừng huỷ.
 - Tin 08:00 đơn mua trễ hẹn ghi "cần chọn" khi đơn trễ từ 3 ngày mà chưa về món nào.
 
 ## Tạo nhà cung cấp mới

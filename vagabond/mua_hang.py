@@ -236,6 +236,8 @@ def xem_po(name):
 		"hen_lai": str(d.get(_cho.O_HEN_LAI) or ""),
 		"hen_hieu_luc": _cho.hen_hieu_luc(d.schedule_date, d.get(_cho.O_HEN_LAI)),
 		"tre_ngay": _cho.so_ngay_tre(d.schedule_date, d.get(_cho.O_HEN_LAI), nowdate()),
+		# Kho đang nhận (phiếu nhập nháp gần đây): không coi là nhà cung cấp chưa giao.
+		"dang_nhan": 1 if d.name in _cho.don_dang_nhan([d.name]) else 0,
 		"da_nhan": flt(d.per_received),
 		"da_hoa_don": flt(d.per_billed),
 		"mon": mon,

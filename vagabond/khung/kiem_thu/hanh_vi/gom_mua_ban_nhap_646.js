@@ -34,7 +34,7 @@ const TIM = [layHam(NEN, 'vgbChuan'), layHam(NEN, 'vgbKhop'), HOP.match(/^var VG
   layHam(HOP, 'vgbCanOTim'), layHam(HOP, 'vgbOTim')].join('\n');
 /* v930: thẻ món Gom mua dùng khối đơn cũ quá hẹn của màn Đơn mua hàng (16-mua-hang.js). */
 const MUA = doc('16-mua-hang.js');
-const DON_CU = ['dcCau', 'dcKhoi', 'dcHuy', 'dcHen', 'dcBam'].map(t => (/^dc(Huy|Hen|Bam)$/.test(t) ? 'async ' : '') + layHam(MUA, t)).join('\n');
+const DON_CU = MUA.match(/^var DC_HIEN = \d+;$/m)[0] + '\n' + ['dcCau', 'dcKhoi', 'dcHuy', 'dcHen', 'dcBam'].map(t => (/^dc(Huy|Hen|Bam)$/.test(t) ? 'async ' : '') + layHam(MUA, t)).join('\n');
 
 function khoMay() {
   const m = new Map();

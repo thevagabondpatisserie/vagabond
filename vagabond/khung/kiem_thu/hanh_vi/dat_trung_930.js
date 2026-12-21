@@ -51,13 +51,13 @@ function appMoi() {
     goi.push({ m: m.replace('vagabond.', ''), a: a });
     if (m === 'vagabond.don_mua_cho.mon_da_dat') {
       const ma = JSON.parse(a.ma_hang), mon = {};
-      if (ma.indexOf('NL-1') >= 0) mon['NL-1'] = [DON('PO-1', true, 4)];
+      if (ma.indexOf('NL-1') >= 0 && !g.__nl1Xong) mon['NL-1'] = [DON('PO-1', true, 4)];
       if (ma.indexOf('NL-2') >= 0) mon['NL-2'] = [DON('PO-2', false)];
       return Promise.resolve({ mon: mon });
     }
     if (m === 'vagabond.don_mua_cho.hen_lai') return Promise.resolve({ ok: 1, hen_lai: a.ngay });
     if (m === 'vagabond.don_mua_cho.nhac_thu_mua') return Promise.resolve({ ok: 1, cau: 'Đã nhắc Thu mua qua Zalo.' });
-    if (m === 'vagabond.nhan_hang.dong_con_lai') return Promise.resolve({ ok: 1 });
+    if (m === 'vagabond.don_mua_cho.huy_phan_chua_giao') return Promise.resolve({ ok: 1 });
     return Promise.resolve({});
   };
   vm.createContext(g);
@@ -65,7 +65,7 @@ function appMoi() {
   const chay = c => g.__k.chay(c);
   chay([
     'window.TOAST = []; window.VE = [];',
-    'frame = (function (f) { return function (t, html, opt) { window.VE.push(String(t) + "|" + String(html || "")); return f(t, html, opt); }; })(frame);',
+    'frame = (function (f) { return function (t, html, opt) { window.VE.push(String(t) + "|" + String(html || "")); return (window.BX = f(t, html, opt)); }; })(frame);',
     'toast = function (s) { window.TOAST.push(String(s)); }; busy = function () {};',
     'api = function (m, a) { return window.__api(m, a); }; rawCall = api;',
     'window.__tl = null; promptSheet = function () { return Promise.resolve(window.__tl); };',
@@ -86,7 +86,9 @@ const NO_NEN = [];
 (async function () {
   const kq = {};
   const a = appMoi();
-  const khoi = a.chay('ddKhoi');
+  const khoi0 = a.chay('ddKhoi'), nho = a.chay('ddNho');
+  /* Phiếu giả có sẵn món đã đặt trong bộ nhớ riêng (không nằm trên phiếu). */
+  const khoi = function (d, it) { const x = nho(d); Object.assign(x.dat, d.daDat || {}); delete d.daDat; return khoi0(d, it); };
   /* B: khối trên thẻ món của phiếu xin mua. */
   kq.dd = {
     khong_mua: khoi({ type: 'Material Transfer', daDat: { 'NL-1': [DON('PO-1', true, 4)] } }, { item_code: 'NL-1' }),
@@ -106,7 +108,17 @@ const NO_NEN = [];
   d.items.push({ item_code: 'NL-6' });
   await a.chay('ddTai')(d); await nghi();
   await a.chay('ddTai')({ type: 'Material Transfer', items: [{ item_code: 'NL-1' }] }); await nghi();
-  kq.tai = { goi: a.goi.filter(x => x.m === 'don_mua_cho.mon_da_dat').map(x => JSON.parse(x.a.ma_hang)), co: Object.keys(d.daDat).sort() };
+  kq.tai = { goi: a.goi.filter(x => x.m === 'don_mua_cho.mon_da_dat').map(x => JSON.parse(x.a.ma_hang)), co: Object.keys(nho(d).dat).sort(),
+    tren_phieu: Object.keys(d).filter(k => /^(daDat|daDoc|__dd)$/.test(k)) };
+  /* Codex #912: lưu nháp rồi mở lại (phiếu là đối tượng mới từ bản lưu) thì đọc lại máy chủ;
+     Thu mua đã xử lý đơn NL-1 thì cảnh báo cũ không còn. */
+  a.g.__nl1Xong = true;
+  const moLai = JSON.parse(JSON.stringify(d));
+  const truocMo = a.goi.filter(x => x.m === 'don_mua_cho.mon_da_dat').length;
+  await a.chay('ddTai')(moLai); await nghi();
+  kq.mo_lai = { goi_them: a.goi.filter(x => x.m === 'don_mua_cho.mon_da_dat').length - truocMo, co: Object.keys(nho(moLai).dat).sort(),
+    khoi_nl1: khoi0(moLai, { item_code: 'NL-1' }) };
+  a.g.__nl1Xong = false;
   /* Nút Nhắc Thu mua. */
   const nutNhac = { getAttribute: () => 'NL-1', disabled: false, textContent: '' };
   await a.chay('ddNhac')(nutNhac); await nghi();
@@ -127,6 +139,12 @@ const NO_NEN = [];
   await a.chay('gmChot')({ ncc: 'NCC-1', ten_ncc: 'NCC giả', so_phieu: 1, mon: [mon, sach] }); await nghi();
   kq.chot_0 = a.chay('window.TOAST.slice(' + t2 + ')');
   a.chay('window.__xn = true;');
+  /* Codex #912: nhiều đơn cũ thì hiện 2 đơn đầu, số đếm và nút Xem thêm; bấm thì bung đủ. */
+  const bon = [1, 2, 3, 4].map(i => DON('PO-' + i, true, i));
+  const dk = a.chay('dcKhoi');
+  const gon = dk(bon, false, 'NL-1'), het = dk(bon, true, 'NL-1');
+  kq.gon = { dau: /4 đơn cũ quá hẹn/.test(gon), nut: (gon.match(/data-dchuy=/g) || []).length, them: gon.indexOf('data-dcthem="NL-1"') >= 0 && /Xem thêm 2 đơn cũ/.test(gon),
+    het: (het.match(/data-dchuy=/g) || []).length, het_them: het.indexOf('data-dcthem') >= 0, mot: dk([bon[0]], false, 'x').indexOf('data-dcthem') >= 0 };
   const khoiGm = a.chay('gmMon')(mon, 0);
   kq.gm_mon = { huy: khoiGm.indexOf('data-dchuy="PO-1"') >= 0, hen: khoiGm.indexOf('data-dchen="PO-1"') >= 0 };
 
@@ -138,7 +156,9 @@ const NO_NEN = [];
     dung_hen: dn({ name: 'PO-8', con_nhan: 2, docstatus: 1, nhom: 'cho_giao', tre_ngay: 0 }).indexOf('data-dchen="PO-8"') >= 0,
     dong: dn({ name: 'PO-9', con_nhan: 2, docstatus: 1, nhom: 'dong', tre_ngay: 5 }),
     nhap: dn({ name: 'PO-9', con_nhan: 2, docstatus: 0, nhom: 'nhap', tre_ngay: 5 }),
-    du: dn({ name: 'PO-9', con_nhan: 0, docstatus: 1, nhom: 'da_nhan', tre_ngay: 5 })
+    du: dn({ name: 'PO-9', con_nhan: 0, docstatus: 1, nhom: 'da_nhan', tre_ngay: 5 }),
+    dang_nhan: (s => ({ kho: s.indexOf('Kho đang nhận hàng') >= 0, tre: s.indexOf('Trễ hẹn') >= 0, do: s.indexOf('#fff1f0') >= 0 }))(
+      dn({ name: 'PO-6', con_nhan: 2, docstatus: 1, nhom: 'tre_hen', tre_ngay: 4, dang_nhan: 1 }))
   };
   /* Bấm hai nút. */
   const bamNut = a.chay('dcBam');
@@ -154,6 +174,15 @@ const NO_NEN = [];
   a.chay('window.__xn = true;');
   kq.huy = await bamNut(bam('dchuy', 'PO-7'));
   kq.goi_nut = a.goi.slice(t3).map(x => x.m + ':' + (x.a.don || '') + ':' + (x.a.ngay || x.a.ly_do || ''));
+  /* Gom mua: bấm Xem thêm đơn cũ thì nhớ món đã mở và vẽ lại thẻ bung đủ. */
+  a.chay('GM.d = { so_phieu: 1, nhom: [{ ncc: "NCC-1", ten_ncc: "NCC giả", so_mon: 1, so_phieu: 1, mon: [] }] }; GM.sua = {}; coQuyenMua = function () { return true; };');
+  a.chay('GM.d.nhom[0].mon.push(' + JSON.stringify(Object.assign({}, mon, { don_qua_hen: bon })) + ');');
+  await a.chay('scrGomMua')(1); await nghi();
+  const cuoiVe = () => a.chay('window.VE[window.VE.length - 1]') || '';
+  const truocBam = (cuoiVe().match(/data-dchuy=/g) || []).length;
+  const nutThem = { getAttribute: t => (t === 'data-dcthem' ? 'NL-1' : null), hasAttribute: t => t === 'data-dcthem' };
+  await a.chay('window.BX').onclick({ target: { closest: q => (/dcthem/.test(q) ? nutThem : null) }, stopPropagation() {} }); await nghi();
+  kq.gm_them = { truoc: truocBam, sau: (cuoiVe().match(/data-dchuy=/g) || []).length, nho: a.chay('GM.dcMo') };
   kq.no_nen = NO_NEN;
   process.stdout.write(JSON.stringify(kq));
 })().catch(function (e) { process.stdout.write(JSON.stringify({ loi: String(e && e.stack || e) })); process.exit(1); });

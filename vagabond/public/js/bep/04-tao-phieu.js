@@ -543,9 +543,19 @@ function scrStep3() {
    vagabond/don_mua_cho.py (mon_da_dat, nhac_thu_mua). Không có giá. Tiền tố dd = đã đặt. */
 
 /* THUẦN: khối trên thẻ món. d.daDat[mã] là danh sách đơn đang chờ giao của món. */
+/* Bộ nhớ món đã đặt theo TỪNG đối tượng phiếu, để ngoài S.draft: bản nháp lưu và mở lại
+   (48-ban-soan-do.js) không mang theo số cũ, mở lại là đọc lại máy chủ (Codex #912). */
+var DD_NHO = typeof WeakMap === 'function' ? new WeakMap() : null;
+function ddNho(d) {
+  if (!DD_NHO) return d.__dd || (d.__dd = { dat: {}, doc: {} });
+  var x = DD_NHO.get(d);
+  if (!x) { x = { dat: {}, doc: {} }; DD_NHO.set(d, x); }
+  return x;
+}
+
 function ddKhoi(d, it) {
   if (d.type !== 'Purchase') return '';
-  var ds = (d.daDat || {})[it.item_code] || [];
+  var ds = ddNho(d).dat[it.item_code] || [];
   if (!ds.length) return '';
   var tre = ds.some(function (x) { return x.qua_hen; });
   return '<div class="tw"><div style="background:' + (tre ? '#fff1f0;border:1.5px solid #fecdca' : '#fff6e5;border:1.5px solid #fde3a7') +
@@ -561,17 +571,20 @@ function ddKhoi(d, it) {
 /* Đọc món đã đặt cho các món chưa đọc, rồi vẽ lại một lần. Màn đã đổi thì thôi. */
 async function ddTai(d) {
   if (d.type !== 'Purchase') return;
-  d.daDat = d.daDat || {};
-  d.daDoc = d.daDoc || {};
-  var can = d.items.map(function (it) { return it.item_code; }).filter(function (m) { return m && !d.daDoc[m]; });
+  var nho = ddNho(d);
+  var can = d.items.map(function (it) { return it.item_code; }).filter(function (m) { return m && !nho.doc[m]; });
   if (!can.length) return;
-  can.forEach(function (m) { d.daDoc[m] = 1; });
+  can.forEach(function (m) { nho.doc[m] = 1; });
   try {
     var r = await api('vagabond.don_mua_cho.mon_da_dat', { ma_hang: JSON.stringify(can) });
-    var co = 0;
-    Object.keys((r && r.mon) || {}).forEach(function (m) { d.daDat[m] = r.mon[m]; co = 1; });
-    if (co && S.draft === d && document.getElementById('s3next')) scrStep3();
-  } catch (e) { can.forEach(function (m) { delete d.daDoc[m]; }); }
+    var mon = (r && r.mon) || {}, doi = 0;
+    /* Món vừa đọc mà không còn đơn chờ thì bỏ dòng cũ, không giữ cảnh báo đã hết hạn. */
+    can.forEach(function (m) {
+      if ((mon[m] || []).length) { nho.dat[m] = mon[m]; doi = 1; }
+      else if (nho.dat[m]) { delete nho.dat[m]; doi = 1; }
+    });
+    if (doi && S.draft === d && document.getElementById('s3next')) scrStep3();
+  } catch (e) { can.forEach(function (m) { delete nho.doc[m]; }); }
 }
 
 async function ddNhac(nut) {
