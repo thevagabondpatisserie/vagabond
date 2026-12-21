@@ -68,7 +68,8 @@ def _in_giay():
 	r = giay_bep.tep_in("can_me_in_san", ma=json.dumps([ma]), so_to=2)
 	la("2 tờ", (r["so_to"], r["html"].count('<div class="trang">')), (2, 2))
 	dung("hai bột trùng tên gọn in tên đủ", ">%s<" % ten[0] in r["html"] and ">%s<" % ten[1] in r["html"])
-	dung("số công thức đúng", ">300<" in r["html"] and ">100<" in r["html"])
+	# Mã thử theo đơn vị kho của bench (không phải Gram) thì số in kèm đơn vị: "300 cái".
+	dung("số công thức đúng", '<td class="cu">300' in r["html"] and '<td class="cu">100' in r["html"])
 	if co_note:
 		dung("ghi chú dòng công thức in sẵn", "chỉ lấy lòng trắng" in r["html"])
 	for loai in ("so_lenh", "so_kho", "xuat_event", "can_me"):
