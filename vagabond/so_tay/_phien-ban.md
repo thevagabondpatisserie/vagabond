@@ -18,6 +18,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Ghi công thức cho mã bán thành phẩm đã có mã
 - Kế toán chọn mã cấp 1, cấp 2 có sẵn và chỉnh gram từng size
 
+## v928
+- Mời đặt sớm hộp Tết Eau de Mùi qua Zalo
+
 ## v927
 - Đề xuất công thức bánh mới
 - Chụp trang sổ công thức thành phiếu
