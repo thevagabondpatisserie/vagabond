@@ -260,7 +260,7 @@ def doc_dong_mo(cac_ma=None, bo_qua_don=None):
 			sum((poi.qty - poi.received_qty) * poi.conversion_factor) as con_lai, max(poi.stock_uom) as dvt,
 			exists(select 1 from `tabPurchase Receipt Item` pri
 				join `tabPurchase Receipt` pr on pr.name = pri.parent
-				where pr.docstatus = 0 and pr.creation >= %(moc_nhap)s
+				where pr.docstatus = 0 and ifnull(pr.vgb_huy, 0) = 0 and pr.creation >= %(moc_nhap)s
 					and pri.purchase_order = po.name and pri.item_code = poi.item_code) as dang_nhan
 		from `tabPurchase Order Item` poi
 		join `tabPurchase Order` po on po.name = poi.parent
@@ -421,7 +421,7 @@ def nhac_thu_mua(ma_hang):
 
 
 def don_dang_nhan(cac_don):
-	"""Đơn nào có phiếu nhập kho nháp tạo trong NGAY_PHIEU_NHAP_NHAP ngày (kho đang nhận)."""
+	"""Đơn nào có phiếu nhập kho nháp (chưa huỷ mềm) tạo trong NGAY_PHIEU_NHAP_NHAP ngày (kho đang nhận)."""
 	from frappe.utils import add_days, nowdate
 
 	ds = sorted({x for x in (cac_don or []) if x})
@@ -429,7 +429,8 @@ def don_dang_nhan(cac_don):
 		return set()
 	return {r[0] for r in frappe.db.sql("""select distinct pri.purchase_order
 		from `tabPurchase Receipt Item` pri join `tabPurchase Receipt` pr on pr.name = pri.parent
-		where pr.docstatus = 0 and pr.creation >= %(moc)s and pri.purchase_order in %(ds)s""",
+		where pr.docstatus = 0 and ifnull(pr.vgb_huy, 0) = 0 and pr.creation >= %(moc)s
+			and pri.purchase_order in %(ds)s""",
 		{"moc": add_days(nowdate(), -NGAY_PHIEU_NHAP_NHAP), "ds": ds})}
 
 

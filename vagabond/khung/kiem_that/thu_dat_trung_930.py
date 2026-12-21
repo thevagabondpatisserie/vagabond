@@ -98,9 +98,12 @@ def _chan_that():
 	dang = _po(ct, ncc, a, kho, today(), add_days(today(), 2))
 	khong_nem("kho đang nhận đơn cũ thì đặt thêm được", dang.submit)
 	dang.cancel()
-	frappe.delete_doc("Purchase Receipt", pn.name, ignore_permissions=True, force=True)
-	la("xoá phiếu nhập nháp thì đơn cũ lại tính chưa giao", don_mua_cho.tinh_trang(cu.name)["dang_nhan"], 0)
-	_bi_chan("phiếu nhập nháp bị xoá thì chặn lại", _po(ct, ncc, a, kho, today(), add_days(today(), 2)))
+	# Chứng từ không xoá được (chung_tu.chan_xoa): phiếu nháp bỏ đi là huỷ mềm. Phiếu huỷ mềm không che đơn ma.
+	from vagabond import chung_tu
+
+	chung_tu.danh_dau_huy(frappe.get_doc("Purchase Receipt", pn.name), "Phiếu nhập thử của ca")
+	la("phiếu nhập nháp đã huỷ mềm thì đơn cũ lại tính chưa giao", don_mua_cho.tinh_trang(cu.name)["dang_nhan"], 0)
+	_bi_chan("phiếu nhập nháp đã huỷ thì chặn lại", _po(ct, ncc, a, kho, today(), add_days(today(), 2)))
 	# Codex #912: người chỉ có vai Thu mua (không vai kho, không Purchase/Stock) huỷ được phần chưa giao.
 	email = _nguoi_thu_mua()
 	goc = frappe.session.user

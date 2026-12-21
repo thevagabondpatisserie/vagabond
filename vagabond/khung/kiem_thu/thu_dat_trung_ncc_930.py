@@ -379,14 +379,15 @@ def _dang_nhan():
 		la("đơn có phiếu nhập nháp", _voi_db(Db([]), lambda: dm.don_dang_nhan(["PO-2", "PO-1", "", "PO-1"])), {"PO-1"})
 		q, ts = goi[-1]
 		la("chỉ phiếu nháp từ 7 ngày gần đây, đúng đơn", (ts["moc"], ts["ds"]), ("2026-12-14", ["PO-1", "PO-2"]))
-		dung("phiếu nháp (docstatus 0) nối dòng đơn mua", "pr.docstatus = 0" in q and "pri.purchase_order in" in q and "pr.creation >=" in q)
+		dung("phiếu nháp (docstatus 0) chưa huỷ mềm nối dòng đơn mua", "pr.docstatus = 0" in q and "ifnull(pr.vgb_huy, 0) = 0" in q and "pri.purchase_order in" in q and "pr.creation >=" in q)
 		del goi[:]
 		la("không đơn thì không hỏi", (_voi_db(Db([]), lambda: dm.don_dang_nhan([])), goi), (set(), []))
 		db = _Db([_dong(don="PO-1")])
 		_voi_db(db, lambda: dm.doc_dong_mo(["NL-1"]))
 		q, ts = db.goi[-1]
 		dung("đọc đơn mở có cờ kho đang nhận theo đúng đơn và món", "as dang_nhan" in q and "pri.purchase_order = po.name"
-			in q and "pri.item_code = poi.item_code" in q and "pr.docstatus = 0" in q)
+			in q and "pri.item_code = poi.item_code" in q and "pr.docstatus = 0" in q
+			and "ifnull(pr.vgb_huy, 0) = 0" in q)
 		la("mốc phiếu nháp", ts["moc_nhap"], "2026-12-14")
 	finally:
 		if cu is None:
