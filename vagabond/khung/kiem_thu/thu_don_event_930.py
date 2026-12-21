@@ -72,6 +72,15 @@ def _so_sanh():
 	la("trùng tên: đổi dòng đầu", t.so_sanh(hai(4.0), hai(10.0)), ["+6 Trà đào giả (4 → 10)"])
 	la("trùng tên: thêm dòng thứ hai", t.so_sanh(cu, hai(4.0)), ["Ghi chú Trà đào giả: ít đường", "Thêm Trà đào giả: 4 ly"])
 	la("trùng tên: y nguyên", t.so_sanh(hai(4.0), hai(4.0)), [])
+	# Codex #913 vòng 2: ô nghiệp vụ đơn event chỉ đổi qua cửa don_event; khoá tin xin đổi theo mã yêu cầu.
+	g = {"ma_event": "EV2612-001", "trang_thai": "Đang thực hiện", "so_khach": 80, "gio_giao": "08:00",
+		"mon_event": [{"item_code": "BANH-GIA-1", "ten": "Croissant giả", "sl": 4.0, "dvt": "Cái"}]}
+	la("y nguyên (số 80 và 80.0 là một)", t.truong_bi_doi(g, dict(g, so_khach=80.0)), [])
+	la("đổi số lượng món, giữ trạng thái", t.truong_bi_doi(g, dict(g, mon_event=[dict(g["mon_event"][0], sl=100)])), ["mon_event"])
+	la("đổi giờ giao và số khách", t.truong_bi_doi(g, dict(g, gio_giao="05:00", so_khach=0)), ["gio_giao", "so_khach"])
+	la("ô khác (tệp, chữ ký) không tính", t.truong_bi_doi(g, dict(g, tep_hop_dong_chot="/x.pdf")), [])
+	la("khoá tin", [t.khoa_tin_bep("H1", "xin_doi", 3, "a1"), t.khoa_tin_bep("H1", "xin_doi", 3, "b2"),
+		t.khoa_tin_bep("H1", "doi", 3, "a1")], ["event:H1:xin_doi:3:a1", "event:H1:xin_doi:3:b2", "event:H1:doi:3"])
 	dung("mã yêu cầu bắt buộc", (t.dung_yeu_cau({"ma_yc": "a1"}, "a1"), t.dung_yeu_cau({"ma_yc": "a1"}, "b2"),
 		t.dung_yeu_cau({"ma_yc": "a1"}, None), t.dung_yeu_cau({"luc": "x"}, "x")) == (True, False, False, False))
 

@@ -210,6 +210,41 @@ def so_sanh(cu, moi):
 	return ra
 
 
+# Ô nghiệp vụ của đơn event chỉ đổi qua vagabond.don_event (Codex #913 vòng 2): Desk hay
+# đường khác sửa thì bỏ qua khoá 24 giờ, số bản, lịch sử và tin bếp.
+TRUONG_KHOA = ("ma_event", "trang_thai", "ten", "loai", "ngay_su_kien", "gio_giao", "thoi_gian_giao",
+	"dia_diem_giao", "so_khach", "gia_tri", "ghi_chu_bep", "khach_hang", "ten_khach", "sdt_khach", "mo_ta",
+	"ban_so", "bep_xem_ban", "lich_su_event", "doi_cho_bep")
+TRUONG_MON = ("item_code", "ten", "sl", "dvt", "ghi_chu", "lam_rieng")
+
+
+def _gt_so(v):
+	if v in (None, ""):
+		return ""
+	try:
+		f = float(v)
+		return str(int(f)) if f == int(f) else repr(f)
+	except (TypeError, ValueError):
+		return str(v).strip()
+
+
+def truong_bi_doi(cu, moi):
+	"""Ô nghiệp vụ nào của đơn event khác giữa bản cũ và bản đang lưu. cu, moi: dict có các ô
+	TRUONG_KHOA và 'mon_event' (danh sách dict). Trả danh sách tên ô (mon_event nếu bảng món đổi). THUẦN."""
+	ra = [k for k in TRUONG_KHOA if _gt_so((cu or {}).get(k)) != _gt_so((moi or {}).get(k))]
+	mon = lambda d: [tuple(_gt_so(x.get(k)) for k in TRUONG_MON) for x in (d or {}).get("mon_event") or []]
+	if mon(cu) != mon(moi):
+		ra.append("mon_event")
+	return ra
+
+
+def khoa_tin_bep(ten, kieu, ban_so, ma_yc=None):
+	"""Khoá chống gửi trùng tin bếp. Tin xin đổi kèm mã yêu cầu: yêu cầu sau (thay A, hay gửi lại
+	sau khi bị từ chối) cùng số bản vẫn là tin mới (Codex #913 vòng 2). THUẦN."""
+	k = "event:%s:%s:%s" % (ten, kieu, int(ban_so or 0))
+	return k + ":" + ma_yc if (kieu == "xin_doi" and ma_yc) else k
+
+
 def dung_yeu_cau(cho, ban_cho):
 	"""Bếp trưởng đang duyệt đúng bản xin đổi đang chờ chưa. Bắt buộc có mã; bản xin đổi
 	không có ma_yc thì không duyệt được, Sales gửi lại. THUẦN."""

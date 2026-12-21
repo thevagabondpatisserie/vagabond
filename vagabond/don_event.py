@@ -178,7 +178,7 @@ def _cho_tin(doc):
 	return b
 
 
-def _bao_bep(doc, kieu, thay_doi=None):
+def _bao_bep(doc, kieu, thay_doi=None, ma_yc=None):
 	"""Tin Zalo cho nhóm Bếp. Lỗi gửi không chặn lưu đơn (đơn đã ở trên app)."""
 	if getattr(frappe.flags, "vagabond_kiem_that", False):
 		return
@@ -189,7 +189,7 @@ def _bao_bep(doc, kieu, thay_doi=None):
 		tieu_de, dong = t.tin_bep(_cho_tin(doc), kieu, thay_doi)
 		kenh_zalo.bao_hoac_ghi_loi("thong_bao", "san_xuat", tieu_de, dong,
 			link=vtd._url("/event-sap-toi?mo=%s" % doc.name),
-			khoa="event:%s:%s:%s" % (doc.name, kieu, cint(doc.ban_so)), nguon=doc.name, ma_tin="bep_event")
+			khoa=t.khoa_tin_bep(doc.name, kieu, cint(doc.ban_so), ma_yc), nguon=doc.name, ma_tin="bep_event")
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "don_event: báo bếp %s" % doc.name)
 
@@ -314,14 +314,15 @@ def luu(du_lieu=None, ten=None, ban_so=None):
 	if not thay_doi and not kh_doi:
 		return {"ten": doc.name, "ma": doc.ma_event, "ban_so": cint(doc.ban_so), "khong_doi": 1}
 	if thay_doi and not _la_bep_truong() and t.da_khoa_sua(doc.ngay_su_kien, doc.gio_giao, now_datetime()):
+		ma_yc = frappe.generate_hash(length=12)
 		doc.doi_cho_bep = json.dumps({"du_lieu": b, "thay_doi": thay_doi, "nguoi": frappe.session.user,
 			"luc": str(now_datetime())[:16], "ban_goc": cint(doc.ban_so),
 			# Mã riêng của lần xin đổi này: bản xin đổi bị thay trong cùng phút vẫn khác mã (Codex #913).
-			"ma_yc": frappe.generate_hash(length=12)}, ensure_ascii=False)
+			"ma_yc": ma_yc}, ensure_ascii=False)
 		doc.flags.ignore_permissions = True
 		doc.flags.don_event = True
 		doc.save()
-		_bao_bep(doc, "xin_doi", thay_doi)
+		_bao_bep(doc, "xin_doi", thay_doi, ma_yc=ma_yc)
 		return {"ten": doc.name, "ma": doc.ma_event, "ban_so": cint(doc.ban_so), "cho_bep": 1, "thay_doi": thay_doi}
 	_ap(doc, b)
 	if thay_doi:

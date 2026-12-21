@@ -75,6 +75,7 @@ def _ban_va_930():
 @ca("v930 thật: lên đơn event, lưu bản 2 ghi lịch sử, màn cũ lưu đè bị chặn, mã ngừng bán bị chặn, xin đổi sát giờ chờ bếp trưởng rồi đồng ý, Đã xem không lùi, huỷ; hợp đồng thật giữ nguyên")
 def _luong_don():
 	from vagabond import don_event as de
+	from vagabond import don_event_thuan as t
 	from vagabond import tiec
 
 	hd_that = {r.name: (r.modified, r.trang_thai) for r in frappe.get_all("Hop Dong Ban Hang",
@@ -83,7 +84,7 @@ def _luong_don():
 	ma1 = _mon("a")
 	ma_ngung = _mon("ngung", ban=0)
 	xa = add_days(nowdate(), 10)
-	with patch.object(de, "_bao_bep", side_effect=lambda doc, kieu, td=None: tin.append((doc.name, kieu, list(td or [])))):
+	with patch.object(de, "_bao_bep", side_effect=lambda doc, kieu, td=None, ma_yc=None: tin.append((doc.name, kieu, list(td or []), t.khoa_tin_bep(doc.name, kieu, doc.ban_so, ma_yc)))):
 		r = de.luu(_don(ma1, xa))
 		ten = r["ten"]
 		doc = frappe.get_doc("Hop Dong Ban Hang", ten)
@@ -134,6 +135,8 @@ def _luong_don():
 		with patch.object(de, "_la_bep_truong", return_value=False):
 			de.luu(_don(ma1, gan, gio="23:59", sl=100), ten=ten, ban_so=3)
 		ct = de.chi_tiet(ten)
+		xin = [x for x in tin if x[1] == "xin_doi"]
+		dung("hai yêu cầu xin đổi là hai tin bếp riêng (khoá khác nhau)", len(xin) == 2 and xin[0][3] != xin[1][3])
 		dung("bản xin đổi thay thế có mã yêu cầu mới", ct_a["cho"]["ma_yc"] and ct_a["cho"]["ma_yc"] != ct["cho"]["ma_yc"])
 		loi = _nem(lambda: de.bep_duyet_doi(ten, 1, ct_a["cho"]["ma_yc"]))
 		dung("duyệt bằng mã bản A cũ bị chặn: %s" % loi, "bản xin đổi khác" in loi)
@@ -161,6 +164,16 @@ def _luong_don():
 			dung("màn Hợp đồng không mở điều chỉnh đơn event: %s" % loi, "ô Đơn event" in loi)
 			dung("danh sách Hợp đồng không có đơn event", ten not in [x.get("name") for x in (hd.danh_sach() or {}).get("rows") or []])
 		la("trạng thái giữ nguyên", frappe.db.get_value("Hop Dong Ban Hang", ten, "trang_thai"), "Đang thực hiện")
+		# Codex #913 vòng 2: Desk sửa món (giữ trạng thái) cũng bị chặn; ô không nghiệp vụ vẫn lưu được.
+		d_mon = frappe.get_doc("Hop Dong Ban Hang", ten)
+		d_mon.mon_event[0].sl = 999
+		loi = _nem(lambda: d_mon.save(ignore_permissions=True))
+		dung("Desk sửa số lượng món đơn event bị chặn: %s" % loi, "ô Đơn event" in loi and "mon_event" in loi)
+		la("số món giữ nguyên", frappe.get_doc("Hop Dong Ban Hang", ten).mon_event[0].sl, 100.0)
+		d_ngay = frappe.get_doc("Hop Dong Ban Hang", ten)
+		d_ngay.gio_giao = "05:00"
+		loi = _nem(lambda: d_ngay.save(ignore_permissions=True))
+		dung("Desk sửa giờ giao bị chặn: %s" % loi, "gio_giao" in loi)
 		d_tay = frappe.get_doc("Hop Dong Ban Hang", ten)
 		d_tay.trang_thai = "Huỷ"
 		loi = _nem(lambda: d_tay.save(ignore_permissions=True))
