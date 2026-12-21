@@ -137,6 +137,9 @@ MAN = (
 	("DXMON", "Đề xuất món mới", None),
 	# v838: sổ tủ đông, tủ mát, máy lạnh của Kho; tem QR mở ?mo=<mã máy> (bao_tri.py, 45-xuat-kho-them.js).
 	("TBI", "Thiết bị và bảo trì", None),
+	# v930: đơn event, tea break có chi tiết gói (don_event.py, 33-don-tiec.js); Event sắp tới mở ?mo=<đơn>.
+	("EVT", "Đơn event", None),
+	("EVSAP", "Event sắp tới", None),
 	# v614 phân hệ Khách hàng (crm.py, 58-crm.js).
 	("CRMGOI", "Danh sách gọi của tôi", None),
 	("CRMNHOM", "Nhóm khách", None),

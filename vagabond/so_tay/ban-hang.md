@@ -982,6 +982,34 @@ Từ khoá: hợp đồng, contract, event, catering, teabreak, tiệc, đơn ti
 - Phiếu xuất tiệc ghi thẳng sổ kho và sổ cái, không hoàn tác. Kiểm đơn vị kho (gam hay Kg) trước khi ghi.
 - Hợp đồng Đang thương thảo thì không đổi trạng thái tay được.
 
+## Lên đơn event, tea break có chi tiết gói
+Từ khoá: đơn event, event nhanh, tea break, teabreak, catering, bánh thiết kế riêng, chi tiết gói, món làm riêng, khách đổi món, lưu bản, mã EV
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, giám đốc | Đơn event (/don-event) | [[Lên đơn event]], [[Sửa, lưu bản]] |
+
+Đơn event lên trên app, không lên Pancake một mã gói nữa. Đơn có từng món của gói; khách đổi thì lưu bản mới, máy ghi đổi gì và báo bếp qua Zalo.
+
+**Các bước**
+1. Bán hàng, ô Đơn event, bấm nút + ở góc dưới.
+2. Gõ Tên event, chọn loại, Ngày giao, Giờ giao, Số khách, Giá gói, Địa điểm giao.
+3. Mục Khách: bấm ô hồ sơ khách để tìm khách doanh nghiệp (khách lẻ bỏ qua), gõ người liên hệ, số điện thoại.
+4. Bấm [[+ Thêm món có mã (tìm tên, có ảnh)]], bấm từng món; món chưa có mã bấm [[+ Thêm món làm riêng (gõ tên)]].
+5. Bấm [[Lên đơn event]]. Máy cấp mã EV (ví dụ EV2612-015).
+6. Khách đổi: mở đơn, bấm [[Sửa, lưu bản]], sửa rồi lưu. Khách huỷ: bấm [[Huỷ đơn event]], ghi lý do.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Đơn vừa được lưu bản N ở máy khác | Mở lại đơn, sửa tiếp trên bản mới |
+| Món đã ngừng bán hoặc không phải món bán | Thêm lại ở mục Món làm riêng |
+| Bếp đã xuất nguyên liệu cho đơn này | Nhờ bếp huỷ phiếu xuất trước |
+
+**Lưu ý**
+- Dưới 24 giờ tới giờ giao thì bản đổi chờ bếp trưởng bấm [[Đồng ý đổi]]; tới lúc đó đơn giữ bản cũ.
+- Đề nghị thanh toán, QR, in báo giá, hợp đồng từ đơn làm ở đợt sau.
+
 ## Xác nhận, huỷ đặt bàn khách gửi từ web
 Từ khoá: đặt bàn, đặt chỗ, giữ bàn, booking, reservation, đặt bàn web, huỷ đặt bàn, khách đã đến, quá giờ hẹn, email xác nhận, table booking
 

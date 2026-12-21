@@ -726,6 +726,11 @@ sdKhai('xuat_tiec', 'scrTiecXuat', {
   ten: 'Xuất nguyên liệu tiệc', lay: function () { return tcX; }, dat: function (v) { tcX = v; },
   ma: function () { return (tcX && tcX.hop_dong) || ''; }, tieuDe: sdTieuDe('ten'), luu: ['vagabond.tiec.xuat_nvl']
 });
+/* v930: form Đơn event (33). Màn vẽ thẳng từ evF, ô gõ ghi thẳng vào evF. */
+sdKhai('don_event', 'scrEvSua', {
+  ten: 'Đơn event', lay: function () { return evF; }, dat: function (v) { evF = v; },
+  ma: function () { return (evF && evF.name) || ''; }, tieuDe: sdTieuDe('#evTen', 'ten', 'ma'), luu: ['vagabond.don_event.luu']
+});
 sdKhai('tang_qua', 'scrTqSua', {
   ten: 'Phiếu tặng quà', lay: function () { return tq.form; }, dat: function (v) { tq.form = v; },
   ma: function () { return (tq.form && (tq.form.name || tq.form.ma)) || ''; }, tieuDe: sdTieuDe('ten_khach', 'ten', 'name'),
@@ -1083,6 +1088,7 @@ scrNopQuySua = sdBoc('nop_quy_sua', 'scrNopQuySua', scrNopQuySua);
 scrCongThucSua = sdBoc('cong_thuc', 'scrCongThucSua', scrCongThucSua);
 scrTraTruocTao = sdBoc('tra_truoc', 'scrTraTruocTao', scrTraTruocTao);
 scrTiecXuat = sdBoc('xuat_tiec', 'scrTiecXuat', scrTiecXuat);
+scrEvSua = sdBoc('don_event', 'scrEvSua', scrEvSua);
 scrTqSua = sdBoc('tang_qua', 'scrTqSua', scrTqSua);
 scrTqLenDon = sdBoc('tang_qua_len_don', 'scrTqLenDon', scrTqLenDon);
 scrTqLapDot = sdBoc('dot_tang_qua', 'scrTqLapDot', scrTqLapDot);

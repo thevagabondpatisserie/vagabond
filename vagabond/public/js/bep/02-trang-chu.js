@@ -161,6 +161,8 @@ async function tcDungHtml(can) {
       /* Don tiec lam theo don, khong co BOM nen khong di qua Lenh san
          xuat. Van dat trong nhom San xuat vi day la viec cua bep. */
       card('🍽️', 'Đơn tiệc / B2B', 'Tiệc và đơn sỉ: xem thực đơn, xuất nguyên liệu theo hợp đồng', 0, 'TIEC') +
+      /* v930 (anh Việt chọn A 21/12/2026): bếp xem món từng event, khách đổi gì, đồng ý đổi sát giờ. */
+      card('📅', 'Event sắp tới', 'Đơn event, tea break theo ngày giao: món, số lượng, khách đổi gì', 0, 'EVSAP') +
       /* Danh muc cong thuc cho bep truong (anh Viet 21/08/2026): xem, tao
          moi va dieu chinh BOM ngay tren dien thoai, khoi mo Desk. */
       card('📖', 'Danh mục công thức', 'Công thức ba khu: Pastry, Baker, Quầy Bar - tạo mới và điều chỉnh có phiên bản', 0, 'CTBOM') +
@@ -253,6 +255,8 @@ async function tcDungHtml(can) {
       card('💬', 'Chat tư vấn khách', 'Facebook, Instagram, Zalo, WhatsApp: trả lời khách, lên đơn', htk, 'HTK') +
       /* v745 (anh Việt 08/12/2026): mọi đơn theo ngày nhận và điểm bán, ngay dưới Chat tư vấn khách. */
       (coQuyenSdd() ? card('📒', 'Quản lý đơn hàng đặt trước', 'Mọi đơn theo ngày nhận và điểm bán: chat, web, Pancake, thiết kế riêng, sỉ', 0, 'QLDT') : '') +
+      /* v930 (anh Việt chọn A 21/12/2026): đơn event, tea break lên trên app có chi tiết gói, thôi Pancake. */
+      ((isSales() || hasRole('Giám đốc')) ? card('🎉', 'Đơn event', 'Tea break, event, bánh thiết kế riêng: món trong gói, khách đổi lưu bản mới', 0, 'EVT') : '') +
       (isSales() ? card('🎁', 'Tặng quà khách VIP', 'Danh sách tặng theo đợt, liên hệ khách, lên đơn tặng', 0, 'TQV') : '') +
         card('🔐', 'Mã OTP quản lý', 'Cấp mã cho nhân viên sửa hoặc xoá hoá đơn', 0, 'OTP') +
       /* v638: mã QR dán bàn để khách tự gọi món (66-goi-mon-tai-ban.js). */
@@ -767,10 +771,10 @@ var VGB_NHOM = [
   },
   {
     k: 'SX', ten: 'Sản xuất', icon: '🧑‍🍳',
-    keys: ['Manufacture', 'KIT', 'MFG', 'KHSX', 'BTPO', 'CTBOM', 'DXCT', 'TIEC', 'DXMON'],
+    keys: ['Manufacture', 'KIT', 'MFG', 'KHSX', 'BTPO', 'CTBOM', 'DXCT', 'TIEC', 'EVSAP', 'DXMON'],
     nhom: [
       { t: 'Việc bếp hôm nay', p: '', keys: ['KIT', 'Manufacture', 'MFG'] },
-      { t: 'Kế hoạch', p: '', keys: ['KHSX', 'TIEC'] },
+      { t: 'Kế hoạch', p: '', keys: ['KHSX', 'TIEC', 'EVSAP'] },
       { t: 'Công thức', p: '', keys: ['CTBOM', 'DXCT', 'BTPO', 'DXMON'] }
     ]
   },
@@ -793,9 +797,9 @@ var VGB_NHOM = [
      BSIKH, BTM (VGB_CAP), phân hệ còn 22 ô. */
   {
     k: 'BH', ten: 'Bán hàng', icon: '🎂',
-    keys: ['HTK', 'QLDT', 'DDT', 'TQV', 'POS', 'KBD', 'DGQ', 'DATBAN', 'KSK', 'BNTM', 'OTP', 'BSI', 'BSIKH', 'CN', 'HDG', 'DTREO', 'DSCK', 'PHHUY', 'SODU', 'SOTANG', 'BTM', 'KM'],
+    keys: ['HTK', 'QLDT', 'EVT', 'DDT', 'TQV', 'POS', 'KBD', 'DGQ', 'DATBAN', 'KSK', 'BNTM', 'OTP', 'BSI', 'BSIKH', 'CN', 'HDG', 'DTREO', 'DSCK', 'PHHUY', 'SODU', 'SOTANG', 'BTM', 'KM'],
     nhom: [
-      { t: 'Đơn khách', p: 'Sales nhận và theo dõi đơn', keys: ['HTK', 'QLDT', 'DDT', 'TQV'] },
+      { t: 'Đơn khách', p: 'Sales nhận và theo dõi đơn', keys: ['HTK', 'QLDT', 'EVT', 'DDT', 'TQV'] },
       { t: 'Tại quầy', p: 'việc hằng ngày của quầy', keys: ['POS', 'KBD', 'DGQ', 'DATBAN', 'KSK', 'BNTM', 'OTP'] },
       { t: 'Bánh sỉ', p: 'quán, khách sạn, khách trả sau', keys: ['BSI', 'BSIKH', 'CN', 'HDG'] },
       { t: 'Tiền cần xử lý', p: 'tra soát, hoàn tiền, số dư', keys: ['DTREO', 'DSCK', 'PHHUY', 'SODU', 'SOTANG'] },
@@ -2321,6 +2325,7 @@ var VGB_DUONG = {
   'don-con-treo': 'DTREO',
   'don-da-huy': 'DHUY',
   'don-dat-truoc': 'DDT',
+  'don-event': 'EVT',
   'don-mua-hang': 'PO',
   'don-si-web': 'BSI',
   'don-tiec': 'TIEC',
@@ -2332,6 +2337,7 @@ var VGB_DUONG = {
   'duyet-nhan-su': 'NSDY',
   'duyet-tang-tai-quay': 'DTQ',
   'duyet-yeu-cau': 'DUYETYC',
+  'event-sap-toi': 'EVSAP',
   'gia-hop-dong-si': 'GHDSI',
   'gia-von-tam-tinh': 'GVT',
   'gom-yeu-cau-mua': 'GOMMUA',
@@ -2680,6 +2686,8 @@ function vgbGo(k) {
   if (k === 'CTNHATKY') return go(scrCongThucNhatKy);
   if (k === 'KHSX') return go(scrKeHoachSX);
   if (k === 'TIEC') return go(scrDonTiec);
+  if (k === 'EVT') return go(scrDonEvent);
+  if (k === 'EVSAP') return go(scrEventSapToi);
   if (k === 'HDCB') return go(scrHuongDan);
   if (k === 'RCV') return go(scrRecvList);
   if (k === 'NBANH') return go(scrNhanBanh);

@@ -1,0 +1,153 @@
+"""v930 ca TÍCH HỢP cho đơn event có chi tiết gói (vagabond/don_event.py) và bản vá v930_tin_don_event.
+
+Ca chạy trên ERPNext thật: lên đơn (mã EV, Đang thực hiện, bản 1), lưu bản 2 với lịch sử đổi, màn cũ
+lưu đè bị chặn, mã món ngừng bán bị chặn, sửa trong 24 giờ trước giờ giao nằm chờ bếp trưởng rồi bếp
+trưởng đồng ý, bếp bấm Đã xem không lùi số, huỷ. Món và khách là dữ liệu GIẢ của ca; tin Zalo chỉ ghi
+lại lời gọi. Hợp đồng thật giữ nguyên. Mọi thứ lùi về điểm lưu (nen.py). Không chạm sổ cái, kho, tiền.
+"""
+
+import json
+from unittest.mock import patch
+
+import frappe
+from frappe.utils import add_days, nowdate
+
+from vagabond.khung.kiem_that.nen import ca, cau_loi, dung, la
+
+
+def _mon(duoi, ban=1):
+	ma = "KIEMEV930-%s-%s" % (duoi, frappe.generate_hash(length=5).upper())
+	d = frappe.get_doc(dict(doctype="Item", item_code=ma, item_name="Bánh kiểm event %s" % duoi,
+		item_group=frappe.db.get_value("Item Group", {"is_group": 0}, "name"),
+		stock_uom=frappe.db.get_value("UOM", {}, "name"), is_stock_item=0, is_sales_item=ban))
+	d.insert(ignore_permissions=True)
+	return ma
+
+
+def _don(ma1, ngay, gio="08:00", sl=60, them=None):
+	mon = [{"ma": ma1, "sl": sl}, {"ten": "Bánh mặn kiểm làm riêng", "sl": 40, "ghi_chu": "ít cay"}]
+	mon += them or []
+	return json.dumps({"ten": "Tea break kiểm 930", "loai": "Teabreak", "ngay": ngay, "gio": gio, "dia_diem": "Địa điểm giả",
+		"so_khach": 0, "gia_tri": 0, "ten_khach": "Khách giả 930", "mon": mon}, ensure_ascii=False)
+
+
+def _nem(ham):
+	try:
+		ham()
+	except Exception as e:
+		return cau_loi(e)
+	return ""
+
+
+@ca("v930 thật: bản vá execute() tích tin đơn event cho nhóm giả đang nhận tin đơn thiết kế riêng, nhóm không mốc và nhóm mã gom giữ nguyên, chạy lại không đổi; nhóm thật không bị đụng")
+def _ban_va_930():
+	from vagabond.patches import v930_tin_don_event as vt
+
+	that = {r.name: r.tin_nhan for r in frappe.get_all("Vagabond Kenh Zalo",
+		filters={"parenttype": "Vagabond Settings", "parentfield": "zalo_nhom"}, fields=["name", "tin_nhan"], limit_page_length=0)}
+	ten = []
+	for i, tn in enumerate(("bep_tkr_da_coc, bep_ycsx_moi", "kt_kiem_ke_lech", "v4_bep")):
+		d = frappe.get_doc(dict(doctype="Vagabond Kenh Zalo", parent="Vagabond Settings", parenttype="Vagabond Settings",
+			parentfield="zalo_nhom", idx=930 + i, ten_nhom="Nhóm kiểm 930 số %d" % i, tin_nhan=tn, bat=0))
+		d.name = "KIEM930-" + frappe.generate_hash(length=8)
+		d.db_insert()
+		ten.append(d.name)
+	goc = frappe.get_all
+
+	def chi_nhom_ca(dt, *a, **k):
+		if dt == "Vagabond Kenh Zalo":
+			k = dict(k, filters=dict(k.get("filters") or {}, name=["in", ten]))
+		return goc(dt, *a, **k)
+
+	with patch.object(frappe, "get_all", side_effect=chi_nhom_ca):
+		dung("lần đầu đổi nhóm", (vt.execute() or 0) >= 1)
+		la("chạy lại không đổi", vt.execute() or 0, 0)
+	doc = {n: frappe.db.get_value("Vagabond Kenh Zalo", n, "tin_nhan") for n in ten}
+	la("nhóm bếp nhận thêm tin đơn event", doc[ten[0]], "bep_tkr_da_coc, bep_ycsx_moi, bep_event")
+	la("nhóm không mốc giữ nguyên", doc[ten[1]], "kt_kiem_ke_lech")
+	la("nhóm mã gom giữ nguyên (v4_bep đã gồm tin mới)", doc[ten[2]], "v4_bep")
+	sau = {r.name: r.tin_nhan for r in frappe.get_all("Vagabond Kenh Zalo",
+		filters={"parenttype": "Vagabond Settings", "parentfield": "zalo_nhom", "name": ["not in", ten]},
+		fields=["name", "tin_nhan"], limit_page_length=0)}
+	dung("nhóm thật giữ nguyên", sau == that)
+
+
+@ca("v930 thật: lên đơn event, lưu bản 2 ghi lịch sử, màn cũ lưu đè bị chặn, mã ngừng bán bị chặn, xin đổi sát giờ chờ bếp trưởng rồi đồng ý, Đã xem không lùi, huỷ; hợp đồng thật giữ nguyên")
+def _luong_don():
+	from vagabond import don_event as de
+	from vagabond import tiec
+
+	hd_that = {r.name: (r.modified, r.trang_thai) for r in frappe.get_all("Hop Dong Ban Hang",
+		fields=["name", "modified", "trang_thai"], limit_page_length=0)}
+	tin = []
+	ma1 = _mon("a")
+	ma_ngung = _mon("ngung", ban=0)
+	xa = add_days(nowdate(), 10)
+	with patch.object(de, "_bao_bep", side_effect=lambda doc, kieu, td=None: tin.append((doc.name, kieu, list(td or [])))):
+		r = de.luu(_don(ma1, xa))
+		ten = r["ten"]
+		doc = frappe.get_doc("Hop Dong Ban Hang", ten)
+		dung("mã đơn dạng EVyymm-NNN", doc.ma_event.startswith("EV") and doc.ma_event[6] == "-" and len(doc.ma_event) == 10)
+		la("trạng thái Đang thực hiện ngay", doc.trang_thai, "Đang thực hiện")
+		la("bản 1", doc.ban_so, 1)
+		la("hai dòng gói, một dòng làm riêng", [(x.item_code or "", int(x.lam_rieng)) for x in doc.mon_event],
+			[(ma1, 0), ("", 1)])
+		la("tên món lấy từ danh mục", doc.mon_event[0].ten, "Bánh kiểm event a")
+		la("tin bếp đơn mới", tin[-1][:2], (ten, "moi"))
+		dung("màn Đơn tiệc / B2B thấy đơn", ten in [x["hop_dong"] for x in tiec.don_tiec()["ds"]])
+		la("chi tiết tiệc có món", [m["ten"] for m in tiec.chi_tiet_tiec(ten)["mon"]], ["Bánh kiểm event a", "Bánh mặn kiểm làm riêng"])
+
+		r2 = de.luu(_don(ma1, xa, sl=80), ten=ten, ban_so=1)
+		la("bản 2", r2["ban_so"], 2)
+		dung("lịch sử ghi +20", any("+20" in x for x in r2["thay_doi"]))
+		la("tin bếp khách đổi", tin[-1][:2], (ten, "doi"))
+		loi = _nem(lambda: de.luu(_don(ma1, xa, sl=90), ten=ten, ban_so=1))
+		dung("màn cũ (bản 1) lưu đè bị chặn: %s" % loi, "vừa được lưu bản 2" in loi)
+		la("không đổi bản khi bị chặn", frappe.db.get_value("Hop Dong Ban Hang", ten, "ban_so"), 2)
+		loi = _nem(lambda: de.luu(_don(ma1, xa, them=[{"ma": ma_ngung, "sl": 1}]), ten=ten, ban_so=2))
+		dung("mã không phải món bán bị chặn: %s" % loi, "không phải món bán" in loi)
+		loi = _nem(lambda: de.luu(_don(ma1, xa, them=[{"ma": "KHONGCO-930", "sl": 1}]), ten=ten, ban_so=2))
+		dung("mã không có bị chặn: %s" % loi, "không có trong danh mục" in loi)
+
+		r3 = de.luu(_don(ma1, xa, sl=80), ten=ten, ban_so=2)
+		la("lưu y nguyên không ra bản mới", (r3.get("khong_doi"), r3["ban_so"]), (1, 2))
+
+		de.bep_da_xem(ten, 2)
+		de.bep_da_xem(ten, 1)
+		la("Đã xem không lùi số", frappe.db.get_value("Hop Dong Ban Hang", ten, "bep_xem_ban"), 2)
+		with patch.object(de, "_la_bep", return_value=False):
+			loi = _nem(lambda: de.bep_da_xem(ten, 2))
+		dung("Sales không bấm thay bếp Đã xem: %s" % loi, "Chỉ người của bếp" in loi)
+
+		# Đổi ngày giao sang hôm nay 23:59: mọi giờ chạy ca đều nằm trong 24 giờ trước giờ giao.
+		gan = nowdate()
+		r4 = de.luu(_don(ma1, gan, gio="23:59", sl=80), ten=ten, ban_so=2)
+		la("đổi ngày khi còn xa: lưu thẳng bản 3", r4["ban_so"], 3)
+		with patch.object(de, "_la_bep_truong", return_value=False):
+			r5 = de.luu(_don(ma1, gan, gio="23:59", sl=100), ten=ten, ban_so=3)
+		la("sát giờ, Sales lưu: nằm chờ bếp trưởng", (r5.get("cho_bep"), r5["ban_so"]), (1, 3))
+		doc = frappe.get_doc("Hop Dong Ban Hang", ten)
+		la("đơn giữ số cũ khi chờ", doc.mon_event[0].sl, 80.0)
+		la("tin bếp xin đổi", tin[-1][:2], (ten, "xin_doi"))
+		ct = de.chi_tiet(ten)
+		la("danh sách hiện chip Khách xin đổi", ct["tt"], "xin_doi")
+		with patch.object(de, "_la_bep_truong", return_value=False):
+			loi = _nem(lambda: de.bep_duyet_doi(ten, 1, ct["cho"]["luc"]))
+		dung("Sales không tự đồng ý được: %s" % loi, "bếp trưởng" in loi)
+		ct2 = de.bep_duyet_doi(ten, 1, ct["cho"]["luc"])
+		la("bếp trưởng đồng ý: bản 4, số mới", (ct2["ban_so"], ct2["mon"][0]["sl"]), (4, 100.0))
+		la("bản bếp trưởng đồng ý coi như bếp đã xem", ct2["bep_xem_ban"], 4)
+		dung("không còn bản chờ", not ct2["cho"])
+		loi = _nem(lambda: de.bep_duyet_doi(ten, 1, ct["cho"]["luc"]))
+		dung("bấm đồng ý lần hai bị chặn: %s" % loi, "không còn bản xin đổi" in loi)
+
+		loi = _nem(lambda: de.huy(ten, ""))
+		dung("huỷ phải có lý do", "lý do" in loi)
+		ct3 = de.huy(ten, "Khách dời sự kiện")
+		la("đã huỷ", ct3["trang_thai"], "Huỷ")
+		loi = _nem(lambda: de.luu(_don(ma1, xa), ten=ten, ban_so=4))
+		dung("đơn huỷ không sửa được: %s" % loi, "đã huỷ" in loi)
+
+	sau = {r.name: (r.modified, r.trang_thai) for r in frappe.get_all("Hop Dong Ban Hang",
+		filters={"name": ["in", list(hd_that) or ["-"]]}, fields=["name", "modified", "trang_thai"], limit_page_length=0)}
+	dung("hợp đồng thật giữ nguyên", sau == hd_that)

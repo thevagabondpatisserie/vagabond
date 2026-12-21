@@ -274,6 +274,9 @@ TIN = {
 		"05:00 sáng, kế hoạch sản xuất trong ngày đã sẵn, bếp đọc rồi chốt.", "viec", "san_xuat"),
 	"bep_tkr_da_coc": ("Bếp", "Đơn thiết kế riêng đã cọc, lên lịch bếp",
 		"Khách đã cọc bánh thiết kế riêng: tác phẩm, size, trang trí, ngày giờ cần bánh, ghi chú cho bếp.", "thong_bao", "san_xuat"),
+	# v930 (anh Việt chọn A 21/12/2026): đơn event có chi tiết gói lên trên app (don_event.py).
+	"bep_event": ("Bếp", "Đơn event mới, khách đổi món hoặc huỷ",
+		"Đơn event, tea break mới, khách đổi món, xin đổi sát giờ, huỷ: món, số khách, giờ giao, phần đổi.", "thong_bao", "san_xuat"),
 	"bep_si_don": ("Bếp", "Đơn sỉ web cần làm",
 		"Đơn sỉ đã chắc chắn làm (khách trả cuối kỳ, hoặc trả trước đã xong): mã đơn, ngày giao, món và số lượng.", "thong_bao", "san_xuat"),
 	"bep_lenh_sx_xuat_nvl": ("Bếp", "Lệnh sản xuất đã xuất nguyên liệu",
@@ -550,6 +553,8 @@ TIN_MOC = {
 	"kho_bao_tri": "kho_nhan_thieu_ton",
 	"bh_bao_tri": "bh_weborder_moi",
 	"bep_bao_tri": "bep_ycsx_moi",
+	# v930: nhóm bếp đang nhận tin đơn thiết kế riêng đã cọc nhận thêm tin đơn event.
+	"bep_event": "bep_tkr_da_coc",
 	"bgd_bao_tri_qua_han": "bgd_kiem_ke_qua_han",
 }
 

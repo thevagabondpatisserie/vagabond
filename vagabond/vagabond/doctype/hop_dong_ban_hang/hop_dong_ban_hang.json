@@ -59,7 +59,20 @@
   "tep_chot_ghi_chu",
   "cb_tep",
   "tep_chot_nguoi",
-  "tep_chot_luc"
+  "tep_chot_luc",
+  "sec_event",
+  "ma_event",
+  "so_khach",
+  "gio_giao",
+  "sdt_khach",
+  "ghi_chu_bep",
+  "cb_event",
+  "ban_so",
+  "bep_xem_ban",
+  "nguoi_sales",
+  "mon_event",
+  "lich_su_event",
+  "doi_cho_bep"
  ],
  "fields": [
   {
@@ -371,6 +384,83 @@
    "fieldtype": "Datetime",
    "label": "Tải lên lúc",
    "read_only": 1
+  },
+  {
+   "fieldname": "sec_event",
+   "fieldtype": "Section Break",
+   "label": "Đơn event (chi tiết gói)",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "ma_event",
+   "fieldtype": "Data",
+   "label": "Mã đơn event",
+   "read_only": 1,
+   "search_index": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "so_khach",
+   "fieldtype": "Int",
+   "label": "Số khách"
+  },
+  {
+   "fieldname": "gio_giao",
+   "fieldtype": "Data",
+   "label": "Giờ giao (HH:MM)"
+  },
+  {
+   "fieldname": "sdt_khach",
+   "fieldtype": "Data",
+   "label": "Số điện thoại người liên hệ"
+  },
+  {
+   "fieldname": "ghi_chu_bep",
+   "fieldtype": "Small Text",
+   "label": "Ghi chú cho bếp"
+  },
+  {
+   "fieldname": "cb_event",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "ban_so",
+   "fieldtype": "Int",
+   "label": "Bản số",
+   "read_only": 1,
+   "default": "0"
+  },
+  {
+   "fieldname": "bep_xem_ban",
+   "fieldtype": "Int",
+   "label": "Bếp đã xem tới bản",
+   "read_only": 1,
+   "default": "0"
+  },
+  {
+   "fieldname": "nguoi_sales",
+   "fieldtype": "Link",
+   "options": "User",
+   "label": "Sales phụ trách",
+   "read_only": 1
+  },
+  {
+   "fieldname": "mon_event",
+   "fieldtype": "Table",
+   "options": "Hop Dong Mon Event",
+   "label": "Chi tiết gói"
+  },
+  {
+   "fieldname": "lich_su_event",
+   "fieldtype": "Long Text",
+   "label": "Lịch sử khách đổi (máy ghi)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "doi_cho_bep",
+   "fieldtype": "Long Text",
+   "label": "Khách xin đổi sát giờ, chờ bếp trưởng",
+   "read_only": 1
   }
  ],
  "links": [
@@ -385,7 +475,7 @@
    "link_fieldname": "custom_hop_dong"
   }
  ],
- "modified": "2026-08-21 09:00:00.000000",
+ "modified": "2026-12-21 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Hop Dong Ban Hang",

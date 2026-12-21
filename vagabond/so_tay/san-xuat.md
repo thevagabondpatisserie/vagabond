@@ -870,6 +870,26 @@ Từ khoá: hướng dẫn chế biến, cách làm, quy trình làm bánh, SOP 
 - Nạp lại từ công thức thay toàn bộ phần Định lượng, không đụng các bước và tiêu chí QC.
 - Nút đỏ [[Soát lại HD]]: công thức đã đổi sau khi soạn; soát rồi lưu để gỡ.
 
+## Xem event sắp tới và khách đổi gì
+Từ khoá: event sắp tới, đơn event, tea break, teabreak, catering, khách đổi món, bếp đã xem, đồng ý đổi sát giờ, xuất cho event, mã EV
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp, bếp trưởng, kho | Event sắp tới (/event-sap-toi) | [[Bếp đã xem bản]], [[Đồng ý đổi]], [[Xuất cho event]] |
+
+Mỗi đơn event Sales lên trên app hiện ở đây kèm từng món, số lượng. Tin Zalo Bếp có link mở thẳng đúng đơn.
+
+**Các bước**
+1. Trang chủ, nhóm Sản xuất, ô Event sắp tới (hoặc bấm link trong tin Zalo).
+2. Chip [[Bếp chưa xem]] là đơn mới hoặc khách vừa đổi: phần đổi tô vàng (ví dụ +20 Su kem vani (80 → 100)).
+3. Bấm [[Xem chi tiết]], đọc lại món, ghi chú, bấm [[Bếp đã xem bản]] ở đáy.
+4. Chip [[Khách xin đổi]] là Sales xin đổi khi còn dưới 24 giờ tới giờ giao. Bếp trưởng mở đơn, bấm [[Đồng ý đổi]] hoặc [[Không đồng ý]].
+5. Xuất nguyên liệu: bấm [[Xuất cho event]], làm như mục Xuất nguyên liệu cho đơn tiệc.
+
+**Lưu ý**
+- Chưa bấm Đồng ý đổi thì bếp làm theo bản đang có trên đơn.
+- Không đồng ý thì báo Sales để Sales nói lại với khách.
+
 ## Xuất nguyên liệu cho đơn tiệc
 Từ khoá: đơn tiệc, tiệc, B2B, catering, teabreak, bánh thiết kế, bán sỉ, xuất nguyên liệu cho tiệc, xuất kho theo hợp đồng, giá vốn tiệc
 
