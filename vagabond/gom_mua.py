@@ -271,7 +271,8 @@ def ds():
 		cu = don_mua_cho.don_mo_theo_mon(cac_ma) if cac_ma else {}
 		for g in nhom:
 			for m in g["mon"]:
-				m["don_qua_hen"] = [x for x in cu.get(m["ma"]) or [] if x["qua_hen"]]
+				# Một nguồn với hàng rào máy chủ: đơn kho đang nhận không chặn (Codex #912).
+				m["don_qua_hen"] = don_mua_cho.don_chan(cu, [m["ma"]])
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "gom_mua: đơn cũ quá hẹn")
 	return {"nhom": nhom, "so_dong": len(dong), "so_mon": len(cac_ma),

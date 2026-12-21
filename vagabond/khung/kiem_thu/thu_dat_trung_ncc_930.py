@@ -370,16 +370,21 @@ def _dang_nhan():
 	class Db(_Db):
 		def sql(self, q, ts=None, as_dict=False):
 			goi.append((q, ts))
-			return [("PO-1",)]
+			return [("PO-1", "NL-1", 1), ("PO-1", "NL-2", 1), ("PO-2", "NL-1", 1), ("PO-2", "NL-2", 0)]
 
 	frappe = dm.frappe
 	cu = getattr(frappe.utils, "add_days", None)
 	frappe.utils.add_days = lambda d, n: "2026-12-14" if n == -dm.NGAY_PHIEU_NHAP_NHAP else "?"
 	try:
-		la("đơn có phiếu nhập nháp", _voi_db(Db([]), lambda: dm.don_dang_nhan(["PO-2", "PO-1", "", "PO-1"])), {"PO-1"})
+		la("Codex #912: phiếu nháp có đủ món còn thiếu mới là kho đang nhận; PO-2 thiếu NL-2 không tính",
+			_voi_db(Db([]), lambda: dm.don_dang_nhan(["PO-2", "PO-1", "", "PO-1"])), {"PO-1"})
 		q, ts = goi[-1]
 		la("chỉ phiếu nháp từ 7 ngày gần đây, đúng đơn", (ts["moc"], ts["ds"]), ("2026-12-14", ["PO-1", "PO-2"]))
-		dung("phiếu nháp (docstatus 0) chưa huỷ mềm nối dòng đơn mua", "pr.docstatus = 0" in q and "ifnull(pr.vgb_huy, 0) = 0" in q and "pri.purchase_order in" in q and "pr.creation >=" in q)
+		dung("theo từng món còn thiếu, phiếu nháp chưa huỷ mềm", "pr.docstatus = 0" in q and "ifnull(pr.vgb_huy, 0) = 0" in q
+			and "pri.purchase_order = poi.parent" in q and "pri.item_code = poi.item_code" in q and "pr.creation >=" in q
+			and "poi.qty - poi.received_qty >" in q)
+		la("thuần: một món chưa có phiếu là cả đơn chưa nhận", dm.don_nhan_het([("A", "x", 1), ("A", "y", 0), ("B", "x", 1),
+			("B", "x", 1), ("C", "z", 0), ("", "x", 1)]), {"B"})
 		del goi[:]
 		la("không đơn thì không hỏi", (_voi_db(Db([]), lambda: dm.don_dang_nhan([])), goi), (set(), []))
 		db = _Db([_dong(don="PO-1")])
@@ -430,3 +435,23 @@ def _desk():
 	la("làm xong thì tải lại đơn", k.get("nap"), 2)
 	la("huỷ không xác nhận thì không gọi", k.get("huy_khong_xn"), [])
 
+
+
+@ca("v930 Codex #912 vòng 2: Gom mua không chặn món có đơn cũ kho đang nhận; một nguồn với hàng rào máy chủ")
+def _gom_mua_dang_nhan():
+	from unittest.mock import patch
+
+	from vagabond import duyet_ycmh as dy
+	from vagabond import gom_mua as gm
+
+	cu = dm.gom_don_mo([_dong(don="PO-1", dang_nhan=1), _dong(ma="NL-2", don="PO-2"),
+		_dong(ma="NL-3", don="PO-3", hen="2026-12-25")], "2026-12-21")
+	dong = [{"ten": "r%d" % i, "phieu": "YCMH-1", "ma": m, "ten_mon": m, "xin": 1, "dvt": "Kg", "ngay": "2026-12-20"}
+		for i, m in enumerate(("NL-1", "NL-2", "NL-3"))]
+	with patch.object(gm, "_kiem_quyen", lambda: None), patch.object(gm, "dong_cho_gom", lambda: dong), \
+			patch.object(gm, "_ncc_cua", lambda m: ({x: "NCC" for x in m}, {"NCC": "NCC giả"})), \
+			patch.object(gm, "_gia_anh", lambda m: ({}, {})), patch.object(gm, "_thue", lambda m: {}), \
+			patch.object(dy, "boi_canh_hang", lambda ma, **k: {}), patch.object(dm, "don_mo_theo_mon", lambda ma, *a: cu):
+		ra = gm.ds()
+	theo = {m["ma"]: [x["don"] for x in m["don_qua_hen"]] for g in ra["nhom"] for m in g["mon"]}
+	la("kho đang nhận không chặn, trễ thật chặn, trong hẹn không chặn", theo, {"NL-1": [], "NL-2": ["PO-2"], "NL-3": []})

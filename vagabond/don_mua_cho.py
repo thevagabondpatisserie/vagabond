@@ -430,18 +430,34 @@ def nhac_thu_mua(ma_hang):
 	return {"ok": 0, "cau": "Chưa có nhóm Zalo nào nhận tin này. Báo quản trị hệ thống tích tin cho nhóm Thu mua."}
 
 
+def don_nhan_het(dong):
+	"""THUẦN: đơn nào MỌI món còn thiếu đều có dòng phiếu nhập nháp (kho đang nhận cả đơn).
+
+	dong: [(đơn, món, có phiếu nháp 0/1)] của các dòng còn thiếu. Đơn thiếu hai món mà phiếu
+	nháp chỉ có một món thì KHÔNG tính: món kia vẫn là nhà cung cấp chưa giao (Codex #912)."""
+	theo = {}
+	for don, _ma, nhan in dong or []:
+		if don:
+			theo[don] = theo.get(don, True) and bool(int(nhan or 0))
+	return {d for d, het in theo.items() if het}
+
+
 def don_dang_nhan(cac_don):
-	"""Đơn nào có phiếu nhập kho nháp (chưa huỷ mềm) tạo trong NGAY_PHIEU_NHAP_NHAP ngày (kho đang nhận)."""
+	"""Đơn mà mọi món còn thiếu đều có phiếu nhập kho nháp (chưa huỷ mềm, tạo trong
+	NGAY_PHIEU_NHAP_NHAP ngày): kho đang nhận. Theo từng món như doc_dong_mo."""
 	from frappe.utils import add_days, nowdate
 
 	ds = sorted({x for x in (cac_don or []) if x})
 	if not ds:
 		return set()
-	return {r[0] for r in frappe.db.sql("""select distinct pri.purchase_order
-		from `tabPurchase Receipt Item` pri join `tabPurchase Receipt` pr on pr.name = pri.parent
-		where pr.docstatus = 0""" + _loc_pn_song() + """ and pr.creation >= %(moc)s
-			and pri.purchase_order in %(ds)s""",
-		{"moc": add_days(nowdate(), -NGAY_PHIEU_NHAP_NHAP), "ds": ds})}
+	return don_nhan_het(frappe.db.sql("""select poi.parent, poi.item_code,
+			exists(select 1 from `tabPurchase Receipt Item` pri
+				join `tabPurchase Receipt` pr on pr.name = pri.parent
+				where pr.docstatus = 0""" + _loc_pn_song() + """ and pr.creation >= %(moc)s
+					and pri.purchase_order = poi.parent and pri.item_code = poi.item_code) as nhan
+		from `tabPurchase Order Item` poi
+		where poi.parent in %(ds)s and poi.qty - poi.received_qty > %(eps)s""",
+		{"moc": add_days(nowdate(), -NGAY_PHIEU_NHAP_NHAP), "ds": ds, "eps": EPS}))
 
 
 def ds_qua_hen(hom_nay=None):
