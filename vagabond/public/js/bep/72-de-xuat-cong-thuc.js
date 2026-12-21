@@ -355,6 +355,18 @@ function scrDxSua(name) {
         (mo ? 'Thu gọn' : 'Xem đủ ' + t.length + ' nguyên liệu thiếu giá') + '</button>' : '');
   }
 
+  /* v927: phiếu điều chỉnh sửa được Một mẻ ra được (Bếp cân lại phần dùng được sau
+     cắt rìa, bỏ phần). Phiếu lập trước bản này chưa có ô: hiện mẻ ra đang dùng. */
+  function dxMeDc() {
+    var dcj = f.doi_chieu || {};
+    var me = dl.me != null ? dl.me : (f.me != null ? f.me : dcj.me);
+    var dvt = f.dvt_me || dcj.dvt || 'Gram';
+    return '<label style="display:block;margin-top:9px"><div class="lb" style="font-size:13px">Một mẻ ra được (' + h(dvt) + ')</div>' +
+      '<div class="l2" style="font-size:13px;line-height:1.45">Phần dùng được sau khi làm, đã trừ rìa cắt, phần bỏ, bay hơi. Sai thì cân lại và sửa.</div>' +
+      '<input class="nt" type="number" inputmode="decimal" id="dxMeDc" value="' + (me > 0 ? h(String(me)) : '') + '"' + (sua ? '' : ' disabled') +
+      ' style="height:44px;font-size:15px;width:100%"></label>';
+  }
+
   function hopGia() {
     if (dc) {
       var d = f.doi_chieu;
@@ -377,6 +389,10 @@ function scrDxSua(name) {
         }).join('') + '</table>' +
         (an > 0 || moBang ? '<button class="btn gh" data-dxmobang="1" style="' + DX_NUT + ';margin-top:6px">' +
           (moBang ? 'Chỉ xem dòng đổi' : 'Xem cả ' + d.bang.length + ' dòng (' + an + ' dòng đang ẩn)') + '</button>' : '') +
+        (d.me_moi != null && Math.abs(d.me_moi - d.me) > 1e-9 ? '<div style="font-size:14px;margin-top:8px;color:#b45309">Một mẻ ra được: ' +
+          num(d.me) + ' → <b>' + num(d.me_moi) + '</b> ' + h(d.dvt || '') +
+          '</div>' + (d.me > 0 && d.me_moi > 0 ? '<div style="font-size:14px;margin-top:4px;color:#b45309">Giá vốn mỗi ' + h(d.dvt || 'đơn vị') + ': ' +
+          money(d.von_cu / d.me) + ' đ → <b>' + money(d.von_moi / d.me_moi) + ' đ</b></div>' : '') : '') +
         '<div style="font-size:14px;margin-top:8px">Giá vốn: <b>' + money(d.von_cu) + ' đ</b> → <b>' + money(d.von_moi) + ' đ</b> (' +
         (cl >= 0 ? '+' : '') + money(cl) + ' đ)</div>';
     }
@@ -432,6 +448,7 @@ function scrDxSua(name) {
           (sua ? '' : ' disabled') + ' style="height:44px;font-size:15px;width:100%">') +
       '<div style="margin-top:8px">' + tt + (f.ten_nguoi_de_xuat ? ' <span class="l2">· ' + h(f.ten_nguoi_de_xuat) + '</span>' : '') + '</div>' +
       (f.ghi_chu_khai && f.trang_thai === 'Trả lại bếp' ? '<div style="background:#fff7e6;border-radius:8px;padding:8px 10px;margin-top:8px;font-size:14px;line-height:1.45"><b>Kế toán hỏi lại:</b> ' + h(f.ghi_chu_khai) + '</div>' : '') +
+      (dc ? dxMeDc() : '') +
       (dc ? '<div class="lb" style="font-size:13px;margin-top:9px">Lý do sửa</div><textarea class="nt" id="dxLyDo" rows="2"' + (sua ? '' : ' disabled') +
         ' style="width:100%;min-height:64px;font-size:14.5px">' + h(f.ly_do || '') + '</textarea>' : '') + '</div>';
     body += dxKhoiSo(f, dl, sua);
@@ -513,7 +530,15 @@ function scrDxSua(name) {
       return;
     }
     var cm = t.getAttribute('data-dxme');
-    if (cm) { var z = timDong(cm); if (z) { z.con = z.con || { me: 0, dong: [] }; z.con.me = dxSo(t.value); delete z.con.me_tu; } return; }
+    if (cm) {
+      var z = timDong(cm);
+      if (z) {
+        z.con = z.con || { me: 0, dong: [] }; z.con.me = dxSo(t.value); delete z.con.me_tu;
+        var mc = document.querySelector('[data-dxmecanh="' + cm + '"]'); if (mc) mc.innerHTML = dxMeCanh(z.con);
+      }
+      return;
+    }
+    if (t.id === 'dxMeDc') { dl.me = dxSo(t.value); return; }
     var cs = t.getAttribute('data-dxcsl');
     if (cs) { var q = cs.split('|'), w = timDong(q[0]); var yy = w && w.con && w.con.dong[+q[1]];
       /* v880: Bếp nhập lại số thì bỏ dấu "cần nhập lại số" (Codex #839). */
@@ -777,13 +802,33 @@ function dxChonTep(xong) {
   inp.click();
 }
 
+/* v927: câu dưới ô Một mẻ ra được. Trống: nhắc bắt buộc. Bằng đúng tổng các dòng gram:
+   món không hao gram nào, nhắc cân lại (một nguồn với me_bang_tong ở máy chủ). */
+function dxMeCanh(c) {
+  c = c || {};
+  var dong = (c.dong || []).filter(function (y) { return y && typeof y === 'object'; });
+  var me = c.me_tu ? 0 : (+c.me || 0);
+  if (!(me > 0)) return '<span style="color:#b3261e">Chưa ghi: phải cân và ghi số này mới gửi được.</span>';
+  var gram = dong.length && dong.every(function (y) { return (y.dvt || 'Gram') === 'Gram'; });
+  if (!gram) return '';
+  var tong = dong.reduce(function (t, y) { return t + (+y.sl || 0); }, 0);
+  if (Math.abs(me - tong) < 0.5) {
+    return '<span style="color:#92400e">⚠️ Bằng đúng tổng nguyên liệu (' + num(Math.round(tong * 1000) / 1000) + ' g), tức không hao gram nào. ' +
+      'Có cắt rìa, bỏ phần, bay hơi thì cân lại phần dùng được.</span>';
+  }
+  return '';
+}
+
 function dxCon(x, sua) {
   var c = x.con || { me: 0, dong: [] };
   return '<div style="background:#f6f8fa;border-radius:8px;padding:9px 10px;margin-top:9px">' +
     '<div style="font-size:13.5px;font-weight:700">Công thức con của thành phần mới</div>' +
-    '<label style="display:block;margin-top:6px"><div class="lb" style="font-size:13px">Một mẻ ra được (gram), để trống thì máy cộng các dòng gram</div>' +
-    '<input class="nt" type="number" inputmode="decimal" data-dxme="' + h(x.id) + '" value="' + (c.me ? h(String(c.me)) : '') + '"' + (sua ? '' : ' disabled') +
-    ' style="height:44px;font-size:15px;width:100%"></label>' +
+    '<label style="display:block;margin-top:6px"><div class="lb" style="font-size:13px">Một mẻ ra được (gram), bắt buộc</div>' +
+    '<div class="l2" style="font-size:13px;line-height:1.45">Cân phần dùng được sau khi làm: đã trừ rìa cắt, phần bỏ, phần bay hơi khi nướng nấu.</div>' +
+    /* v927 (anh Việt 21/12): mẻ máy cộng ở bản cũ (me_tu) hiện trống để Bếp cân lại. */
+    '<input class="nt" type="number" inputmode="decimal" data-dxme="' + h(x.id) + '" value="' + (c.me && !c.me_tu ? h(String(c.me)) : '') + '"' + (sua ? '' : ' disabled') +
+    ' placeholder="Gram cân được" style="height:44px;font-size:15px;width:100%"></label>' +
+    '<div data-dxmecanh="' + h(x.id) + '" style="font-size:13px;line-height:1.45;margin-top:4px">' + dxMeCanh(c) + '</div>' +
     (c.dong || []).map(function (y, i) {
       if (y.can_chon && !y.ma) return dxDongCho(x, y, i, sua);
       var soGhi = (y.viet && y.viet !== y.ten) ? ' · sổ ghi "' + h(y.viet) + '"' : '';

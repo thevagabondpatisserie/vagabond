@@ -12,6 +12,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v927
+- Đề xuất công thức bánh mới
+- Chụp trang sổ công thức thành phiếu
+- Đề xuất điều chỉnh công thức đang dùng
+Mới: Phiếu Đề xuất công thức bắt buộc ghi Một mẻ ra được (cân phần dùng được sau cắt rìa, bỏ phần); máy không tự cộng tổng nguyên liệu nữa. | Đề xuất công thức bánh mới
+Mới: Đề xuất điều chỉnh sửa được Một mẻ ra được, bảng trước sau báo giá vốn mỗi đơn vị. | Đề xuất điều chỉnh công thức đang dùng
+Việc Bếp / Kho: Nguyên liệu ghi số cân lúc lấy ra, Một mẻ ra được ghi số cân phần dùng được. Công thức cũ chưa trừ rìa cắt: bấm Đề xuất điều chỉnh, sửa mẻ ra. | Đề xuất điều chỉnh công thức đang dùng
+
 ## v922
 - Mời nhân viên và tài khoản Phòng Nhân sự
 - Mời người mới từ đề xuất onboard và chức vụ

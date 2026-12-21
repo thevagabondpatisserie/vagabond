@@ -428,5 +428,44 @@ const PHIEU = (tt, dl, them) => Object.assign({ name: 'DXCT-26-11-0001', loai: '
     const y = daLuu.dong[2].con.dong[0];
     assert.deepEqual([y.dong_id, y.can_chon, y.chon_trong], ['s1', undefined, undefined], 'gửi đúng thành phần đã chọn');
   }
-  console.log('de_xuat_cong_thuc_656: 11 nhóm ca đạt');
+  {
+    /* 12. v927 (anh Việt 21/12): Một mẻ ra được bắt buộc, máy không tự cộng tổng gram.
+       Trống: nhắc đỏ, chặn gửi ở máy chủ. Bằng đúng tổng: nhắc cân lại. Mẻ máy cộng ở
+       bản cũ (me_tu) hiện trống để Bếp cân. Điều chỉnh sửa được mẻ ra. */
+    const DL = (me, tu) => ({ sizes: [], dong: [{ id: 's0', ten: 'Cốt bánh', dvt: 'Gram', dich: '', gram: {}, con: Object.assign({ me, dong: [
+      { ten: 'Bột', ma: 'NVL-BOT', sl: 100, dvt: 'Gram' }, { ten: 'Đường', ma: 'NVL-DUONG', sl: 30, dvt: 'Gram' }] }, tu ? { me_tu: 1 } : {}) }] });
+    let daLuu = null;
+    const may = { chi_tiet: () => PHIEU('Nháp', DL(130, true)), luu: a => { daLuu = JSON.parse(a.du_lieu); return PHIEU('Nháp', daLuu); } };
+    const a = appMoi(may, ['soan']);
+    await a.mo(() => a.g.dxMo('DXCT-26-12-0009'));
+    assert.equal(a.tl.querySelector('[data-dxme="s0"]').value, '', 'mẻ máy cộng bản cũ: ô trống để Bếp cân lại');
+    assert(a.html().indexOf('Một mẻ ra được (gram), bắt buộc') >= 0 && a.html().indexOf('để trống thì máy cộng') < 0, 'nhãn nói bắt buộc, không còn máy cộng');
+    assert(a.html().indexOf('Chưa ghi: phải cân và ghi số này mới gửi được.') >= 0, 'trống thì nhắc đỏ');
+    chuanCham(a, ['[data-dxme]'], 'ô mẻ ra');
+    const canh = () => a.tl.querySelector('[data-dxmecanh="s0"]').innerHTML;
+    await a.go('[data-dxme="s0"]', '130');
+    assert(/Bằng đúng tổng nguyên liệu \(130 g\)/.test(canh()), 'bằng tổng 100 + 30: nhắc không hao gram nào');
+    await a.go('[data-dxme="s0"]', '101.4');
+    assert.equal(canh(), '', 'cân 101,4 g: hết nhắc');
+    await a.nut('dxLuu');
+    assert.deepEqual([daLuu.dong[0].con.me, daLuu.dong[0].con.me_tu], [101.4, undefined], 'lưu số Bếp cân, bỏ dấu máy cộng');
+    assert.equal(a.g.dxMeCanh({ me: 50, dong: [{ sl: 50, dvt: 'Ml' }] }), '', 'dòng không phải gram: không so tổng');
+
+    let dl = null;
+    const tu = { ten_banh: 'Cốt bánh', du_lieu: { sizes: [], dong: [{ id: 'd1', ma: 'NVL-BOT', ten: 'Bột', dvt: 'Gram', gram: { '': 100 } }], me: 100 }, me: 100, dvt: 'Gram' };
+    const dc = d => PHIEU('Nháp', d, { loai: 'Điều chỉnh', ten_banh: 'Cốt bánh', bom_goc: 'BOM-X-002', gia: {}, thieu_gia: [],
+      doi_chieu: { bang: [{ ma: 'NVL-BOT', ten: 'Bột', cu: 100, moi: 100, kieu: 'giu' }], von_cu: 20000, von_moi: 20000, me: 100, me_moi: d.me, dvt: 'Gram' } });
+    const k = appMoi({ tu_cong_thuc: () => tu, luu: x => { dl = JSON.parse(x.du_lieu); return dc(dl); } }, ['soan']);
+    await k.mo(() => k.g.dxDieuChinh('BOM-X-002'));
+    assert.equal(k.tl.getElementById('dxMeDc').value, '100', 'điều chỉnh hiện mẻ ra đang dùng');
+    chuanCham(k, ['#dxMeDc'], 'ô mẻ ra điều chỉnh');
+    await k.go('#dxMeDc', '78');
+    await k.nut('dxLuu');
+    assert.equal(dl.me, 78, 'lưu mẻ ra mới 78');
+    /* DOM giả ghép chữ trước thẻ con: kiểm từng mảnh trong cùng khối. */
+    const khoiMe = k.html().split('Một mẻ ra được: 100 →')[1] || '';
+    assert(khoiMe && khoiMe.slice(0, khoiMe.indexOf('</div>')).indexOf('<b>78</b>') >= 0, 'bảng trước sau báo mẻ ra 100 thành 78');
+    assert(k.html().indexOf('Giá vốn mỗi Gram: 200 đ → <b>256 đ</b>') >= 0, 'giá vốn mỗi gram tăng theo phần hao');
+  }
+  console.log('de_xuat_cong_thuc_656: 12 nhóm ca đạt');
 })().catch(e => { console.error(e); process.exit(1); });

@@ -265,3 +265,32 @@ def _dieu_chinh():
 	la("bản cũ lui về", frappe.db.get_value("BOM", cu.name, "is_default"), 0)
 	cmt = frappe.get_all("Comment", filters={"reference_doctype": "BOM", "reference_name": moi, "comment_type": "Comment"}, pluck="content")
 	dung("lịch sử ghi lý do và phiếu", any("Bớt béo" in (c or "") and r["name"] in (c or "") for c in cmt))
+
+
+@ca("v927 đề xuất điều chỉnh chỉ sửa Một mẻ ra được (cân lại sau cắt rìa): bản mới đổi số lượng ra, dòng giữ nguyên; phiếu không ghi mẻ giữ số cũ")
+def _dieu_chinh_me_ra():
+	w = _the_gioi()
+	tp = w["tp"]["20"]
+	dvt = frappe.db.get_value("Item", w["bo"], "stock_uom")
+	cu = frappe.get_doc({"doctype": "BOM", "item": tp, "company": nen.cong_ty(), "quantity": 100, "is_active": 1, "is_default": 1,
+		"rm_cost_as_per": "Valuation Rate", "items": [{"item_code": w["bo"], "qty": 100, "uom": dvt}]})
+	cu.insert(ignore_permissions=True); nen._DA_TAO.append(("BOM", cu.name)); cu.submit()
+	t = dx.tu_cong_thuc(cu.name)
+	la("dòng sẵn mang mẻ ra đang dùng", t["du_lieu"].get("me"), 100.0)
+	t["du_lieu"]["me"] = 78
+	with um.patch.object(dx, "_bao_khai", lambda doc: None):
+		r = dx.luu(None, None, json.dumps(t["du_lieu"]), dx.LOAI_DIEU_CHINH, cu.name, "Tính phần rìa cắt bỏ")
+		la("bảng trước sau báo mẻ ra 100 thành 78", (r["doi_chieu"]["me"], r["doi_chieu"]["me_moi"]), (100.0, 78.0))
+		r = dx.gui(r["name"])
+	r = dx.duyet_dieu_chinh(r["name"])
+	moi = r["ket_qua"]["bom"][0]["bom"]
+	la("bản mới ra 78, vẫn 100 bơ", (frappe.db.get_value("BOM", moi, "quantity"), _dong(moi)), (78.0, [(w["bo"], 100.0)]))
+	# Phiếu lập trước v927 (du_lieu không có khoá me): giữ mẻ ra của bản đang dùng.
+	t2 = dx.tu_cong_thuc(moi)
+	t2["du_lieu"].pop("me")
+	t2["du_lieu"]["dong"][0]["gram"][""] = 110
+	with um.patch.object(dx, "_bao_khai", lambda doc: None):
+		r2 = dx.luu(None, None, json.dumps(t2["du_lieu"]), dx.LOAI_DIEU_CHINH, moi, "Phiếu cũ")
+		r2 = dx.gui(r2["name"])
+	r2 = dx.duyet_dieu_chinh(r2["name"])
+	la("phiếu không ghi mẻ: giữ 78", frappe.db.get_value("BOM", r2["ket_qua"]["bom"][0]["bom"], "quantity"), 78.0)
