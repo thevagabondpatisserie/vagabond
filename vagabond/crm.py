@@ -371,6 +371,7 @@ def loc_sach(loc):
 	  hang          danh sách hạng khách
 	  mon           mã món đã mua trên ERP (từ 08/2026)
 	  dong_y        danh sách kênh đã đồng ý (khớp MỘT kênh là đủ)
+	  sdt_hong      1 khi đã dán số mà không số nào đọc được: không khớp ai
 	  sdt           danh sách số điện thoại dán vào (v929), ví dụ khách mua hộp Tết
 	                trên Fabi: Fabi không để lại món nên chỉ lọc được theo số
 	"""
@@ -406,6 +407,11 @@ def loc_sach(loc):
 	sdt = ds_sdt(loc.get("sdt"))
 	if sdt:
 		ra["sdt"] = sdt
+	elif co_nhap_sdt(loc.get("sdt")) or loc.get("sdt_hong"):
+		# Codex PR #907: có dán số mà không số nào đọc được thì đánh dấu
+		# sdt_hong (không khớp khách nào), không bỏ điều kiện làm bộ lọc nở ra
+		# cả nhóm. Khoá riêng để loc_sach chạy lại vẫn giữ (ô trống gửi []).
+		ra["sdt_hong"] = 1
 	return ra
 
 
@@ -427,6 +433,19 @@ def sdt_loc(v):
 		x = x[2:]
 	x = x.lstrip("0")
 	return "0" + x if len(x) == 9 else ""
+
+
+def co_nhap_sdt(v):
+	"""Người dùng có dán chữ gì vào ô số điện thoại không. THUẦN."""
+	if isinstance(v, str):
+		return bool(v.strip())
+	return any(str(x if x is not None else "").strip() for x in (v or []))
+
+
+def dang_sdt_so(s):
+	"""Các dạng một số 0xxxxxxxxx có thể nằm trên Customer.mobile_no sau khi bỏ
+	khoảng trắng, chấm, gạch, dấu cộng. THUẦN."""
+	return [s, "84" + s[1:], "0084" + s[1:]]
 
 
 def ds_sdt(v):
@@ -471,6 +490,8 @@ def mo_ta_loc(loc):
 		ph.append("đã đồng ý " + " hoặc ".join(loc["dong_y"]))
 	if loc.get("sdt"):
 		ph.append("trong danh sách %d số điện thoại" % len(loc["sdt"]))
+	elif loc.get("sdt_hong"):
+		ph.append("danh sách số điện thoại không có số nào đọc được")
 	return "; ".join(ph) if ph else "Tất cả khách"
 
 
@@ -510,14 +531,20 @@ def dieu_kien_loc(loc, hom_nay):
 		ts.append(loc["mon"])
 	if loc.get("dong_y"):
 		dk.append("(" + " or ".join("ifnull(h.%s, '') = 'Đồng ý'" % COT_DONG_Y[k] for k in loc["dong_y"]) + ")")
-	if loc.get("sdt"):
-		# Hồ sơ lưu số dạng 0xxxxxxxxx; số trên Customer có thể còn 84 hay dấu
-		# chấm nên chỉ so khi hồ sơ trống số.
+	if loc.get("sdt_hong"):
+		dk.append("1 = 0")
+	elif loc.get("sdt"):
+		# Hồ sơ lưu số dạng 0xxxxxxxxx. Số trên Customer chỉ so khi hồ sơ trống
+		# số; số đó có thể còn +84, 84, 0084, dấu chấm, gạch (Codex PR #907) nên
+		# so với mọi dạng của số đã chuẩn.
 		vt = ", ".join(["%s"] * len(loc["sdt"]))
+		dang = [x for s_ in loc["sdt"] for x in dang_sdt_so(s_)]
+		vt3 = ", ".join(["%s"] * len(dang))
 		dk.append("(ifnull(h.sdt, '') in (%s) or (ifnull(h.sdt, '') = '' and"
-			" replace(replace(ifnull(c.mobile_no, ''), ' ', ''), '.', '') in (%s)))" % (vt, vt))
+			" replace(replace(replace(replace(ifnull(c.mobile_no, ''), ' ', ''), '.', ''), '-', ''), '+', '')"
+			" in (%s)))" % (vt, vt3))
 		ts.extend(loc["sdt"])
-		ts.extend(loc["sdt"])
+		ts.extend(dang)
 	return " and ".join(dk), ts
 
 
@@ -1177,6 +1204,8 @@ def luu_bo_loc(ten=None, loc=None, name=None):
 	loc = loc_sach(loc)
 	if not loc:
 		frappe.throw("Bộ lọc đang trống. Chọn nhóm, khoảng ngày mua hoặc món trước khi lưu.")
+	if loc.get("sdt_hong"):
+		frappe.throw("Ô danh sách số điện thoại không có số nào đọc được. Kiểm lại số (10 chữ số, nhận cả dạng 84...) hoặc xoá trống ô.")
 	if name and frappe.db.exists(DT_BO_LOC, name):
 		frappe.db.set_value(DT_BO_LOC, name, {"ten": ten, "loc": json.dumps(loc, ensure_ascii=False)})
 		return {"ok": 1, "name": name}

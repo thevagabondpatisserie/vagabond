@@ -15,7 +15,7 @@ import sqlite3
 import types
 import unittest.mock as um
 
-from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
+from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la, nem
 
 gia_lap()
 
@@ -55,7 +55,15 @@ def _loc_sach():
 	loc = crm.loc_sach({"sdt": "0900000001\n0900000002\n0900000001", "nhom": ["Trung thành"]})
 	la("số đã chuẩn", loc.get("sdt"), ["0900000001", "0900000002"])
 	dung("mô tả", "trong danh sách 2 số điện thoại" in crm.mo_ta_loc(loc))
-	dung("số hỏng hết thì không có khoá", "sdt" not in crm.loc_sach({"sdt": "abc", "nhom": ["Mới"]}))
+	# Codex PR #907: dán số mà không số nào đọc được thì giữ khoá rỗng, không
+	# để bộ lọc nở ra cả nhóm Mới.
+	hong = crm.loc_sach({"sdt": ["not a phone"], "nhom": ["Mới"]})
+	la("số hỏng hết: đánh dấu", hong, {"nhom": ["Mới"], "sdt_hong": 1})
+	la("làm sạch lần nữa vẫn giữ dấu", crm.loc_sach(hong), hong)
+	dung("ô trống gửi [] thì không đánh dấu", "sdt_hong" not in crm.loc_sach({"sdt": [], "nhom": ["Mới"]}))
+	dung("mô tả báo không số nào đọc được", "không có số nào đọc được" in crm.mo_ta_loc({"sdt": "abc"}))
+	dung("ô trống thì không có khoá", "sdt" not in crm.loc_sach({"sdt": ["", "  "], "nhom": ["Mới"]}))
+	dung("chuỗi trống thì không có khoá", "sdt" not in crm.loc_sach({"sdt": " \n ", "nhom": ["Mới"]}))
 	dung("chỉ có số vẫn là bộ lọc", bool(crm.loc_sach({"sdt": ["0900000001"]})))
 
 
@@ -158,8 +166,12 @@ def _db():
 	]
 	for n, s, g, z in ho:
 		db.execute("insert into h values (?, ?, 0, ?, ?, 0)", (n, s, g, z))
+	ho += []
+	for n, s_, g, z in [("KH-G", "", "Chưa hỏi", ""), ("KH-H", "", "Chưa hỏi", ""), ("KH-I", "", "Chưa hỏi", "")]:
+		db.execute("insert into h values (?, ?, 0, ?, ?, 0)", (n, s_, g, z))
 	for n, m in [("KH-A", ""), ("KH-B", ""), ("KH-C", ""), ("KH-D", "0900.000 004"),
-			("KH-E", "0900000004"), ("KH-F", "")]:
+			("KH-E", "0900000004"), ("KH-F", ""), ("KH-G", "+84 900 000 007"), ("KH-H", "84-900-000-008"),
+			("KH-I", "0084900000009")]:
 		db.execute("insert into c values (?, ?, 0)", (n, m))
 	return db
 
@@ -174,6 +186,30 @@ def _sql_loc():
 	db = _db()
 	w, ts = crm.dieu_kien_loc(crm.loc_sach({"sdt": "84900000001\n0900000002\n0900000003\n0900000004"}), HN)
 	la("đúng khách", _chay(db, w, ts), ["KH-A", "KH-B", "KH-C", "KH-D"])
+	w, ts = crm.dieu_kien_loc(crm.loc_sach({"sdt": "0900000007\n0900000008\n0900000009"}), HN)
+	la("số Customer còn +84, 84 có gạch, 0084 vẫn khớp (Codex PR #907)", _chay(db, w, ts), ["KH-G", "KH-H", "KH-I"])
+	w, ts = crm.dieu_kien_loc(crm.loc_sach({"sdt": "abc"}), HN)
+	la("dán toàn số hỏng: không khách nào", _chay(db, w, ts), [])
+
+
+@ca("v929 Codex #907: lưu bộ lọc có ô số mà không số nào đọc được thì báo, không lưu")
+def _luu_bo_loc():
+	fr = crm.frappe
+	da_luu = []
+	bao = []
+
+	def throw(msg, *a, **k):
+		bao.append(msg)
+		raise RuntimeError(msg)
+
+	doc = types.SimpleNamespace(name="BL-1", insert=lambda **k: da_luu.append(1))
+	with um.patch.object(fr, "get_roles", lambda *a: ["Sales Manager"]), um.patch.object(fr, "throw", throw), \
+			um.patch.object(fr.db, "exists", lambda *a, **k: False), \
+			um.patch.object(fr, "get_doc", lambda d: doc, create=True):
+		nem("báo lỗi", lambda: crm.luu_bo_loc("Khách hộp Tết", {"sdt": ["not a phone"], "nhom": ["Mới"]}), RuntimeError)
+		dung("câu báo nói rõ ô số", bao and "số điện thoại" in bao[-1])
+		la("không lưu", da_luu, [])
+		la("số đọc được thì lưu", crm.luu_bo_loc("Khách hộp Tết", {"sdt": ["0900000001"]}), {"ok": 1, "name": "BL-1"})
 
 
 @ca("v929 mệnh đề đồng ý chạy trên sqlite: bật cờ thì gọi cả khách chưa hỏi, Từ chối vẫn loại, Zalo không đổi")
