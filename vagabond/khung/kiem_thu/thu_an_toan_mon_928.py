@@ -301,6 +301,24 @@ def _o_khac():
 	dung("màn gộp nhóm một dòng, bấm mới xổ", "data-hdmo" in js and "function hdGon" in js)
 
 
+@ca("v928 Codex #904 vòng 2: ghi lên Món không xoá ô cũ của tem khi chọn Khác hay chưa chọn giờ")
+def _giu_o_cu():
+	import frappe
+	ghi = []
+	cu = (frappe.db.set_value, A._co_o)
+	try:
+		frappe.db.set_value = lambda dt, ma, vao, *a, **k: ghi.append(vao)
+		A._co_o = lambda o: True
+		A.ghi_mon("TP", dict(DU, bao_quan="khac", khac={"bao_quan": "Tủ 10°C"}, chang={"chinh": 48}))
+		dung("bảo quản Khác: không đụng ô Freeze/Chill/Room Temp", A.O_BQ_CU not in ghi[-1])
+		la("giờ chính vẫn ghi", ghi[-1].get(A.O_GIO), 48)
+		A.ghi_mon("TP", dict(DU, chang={}))
+		dung("chưa chọn giờ: không ghi 0 đè giờ cũ của tem", A.O_GIO not in ghi[-1])
+		la("bảo quản trong danh mục thì ghi ô cũ", ghi[-1].get(A.O_BQ_CU), A.gia_tri_o_cu(DU["bao_quan"]))
+	finally:
+		frappe.db.set_value, A._co_o = cu
+
+
 @ca("v928: trang bánh web lấy chữ của Bếp khi có, chưa có thì chữ Marketing")
 def _web():
 	from vagabond import banh_web as B

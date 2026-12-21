@@ -718,10 +718,13 @@ def ghi_mon(ma, du_lieu):
 		frappe.throw("Hệ thống chưa dựng ô an toàn trên Món. Báo quản trị hệ thống chạy cập nhật.")
 	gio = tt["chang"].pop("chinh", None)
 	vao = {O_AN_TOAN: json.dumps(tt, ensure_ascii=False, sort_keys=True)}
-	if _co_o(O_GIO):
-		vao[O_GIO] = gio or 0
-	if _co_o(O_BQ_CU) and tt.get("bao_quan"):
-		vao[O_BQ_CU] = gia_tri_o_cu(tt["bao_quan"])
+	# Hai ô cũ tem đang đọc chỉ ghi khi có giá trị thật: chưa chọn giờ hay chọn
+	# bảo quản Khác thì GIỮ ô cũ, không xoá (Codex #904 vòng 2).
+	if _co_o(O_GIO) and gio:
+		vao[O_GIO] = gio
+	cu = gia_tri_o_cu(tt.get("bao_quan"))
+	if _co_o(O_BQ_CU) and cu is not None:
+		vao[O_BQ_CU] = cu
 	frappe.db.set_value("Item", ma, vao)
 	tt["chang"]["chinh"] = gio
 	return tt
