@@ -315,6 +315,13 @@ def tom_tat_mon(mon, toi_da=6):
 	return chu
 
 
+def cho_bep(thay_doi):
+	"""Các dòng thay đổi Bếp cần biết: bỏ dòng tiền (Giá gói...). Tin Zalo nhóm Bếp không mang
+	số tiền, và đổi giá không đổi việc bếp làm (Codex #913 vòng 5). THUẦN."""
+	dau_tien = tuple("%s " % nhan for _k, nhan, kieu in DAU_DON if kieu == "tien")
+	return [x for x in (thay_doi or []) if not str(x).startswith(dau_tien)]
+
+
 def tin_bep(don, kieu, thay_doi=None):
 	"""Tin Zalo cho nhóm Bếp: (tiêu đề, các dòng). Không có tiền (luật tin Bếp). THUẦN.
 
@@ -333,6 +340,7 @@ def tin_bep(don, kieu, thay_doi=None):
 	dong = ["%s · giao %s%s" % (ten, ngay, (" " + gio) if gio else "")]
 	if don.get("so_khach"):
 		dong.append("%s khách · %s" % (so_gon(don["so_khach"]), don.get("dia_diem") or ""))
+	thay_doi = cho_bep(thay_doi)
 	if kieu in ("doi", "xin_doi") and thay_doi:
 		dong += ["Đổi: " + x for x in thay_doi[:8]]
 		if len(thay_doi) > 8:

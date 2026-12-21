@@ -1009,7 +1009,7 @@ Từ khoá: đơn event, event nhanh, tea break, teabreak, catering, bánh thi�
 | Mã số thuế chưa có hồ sơ khách. Ghi tên công ty | Ghi ô Tên công ty rồi lưu lại |
 
 **Lưu ý**
-- Dưới 24 giờ tới giờ giao thì bản đổi chờ bếp trưởng bấm [[Đồng ý đổi]]; tới lúc đó đơn giữ bản cũ.
+- Dưới 24 giờ tới giờ giao thì bản đổi chờ bếp trưởng bấm [[Đồng ý đổi]]; tới lúc đó đơn giữ bản cũ. Chỉ đổi giá gói thì lưu thẳng, không chờ bếp trưởng; tin Zalo cho Bếp không bao giờ ghi giá.
 - Đề nghị thanh toán, QR, in báo giá, hợp đồng từ đơn làm ở đợt sau.
 
 ## Xác nhận, huỷ đặt bàn khách gửi từ web

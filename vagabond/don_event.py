@@ -365,7 +365,8 @@ def luu(du_lieu=None, ten=None, ban_so=None):
 		thay_doi.append("Loại %s → %s" % (t.TEN_LOAI.get(doc.loai, doc.loai), t.TEN_LOAI[b["loai"]]))
 	if not thay_doi and not kh_doi:
 		return {"ten": doc.name, "ma": doc.ma_event, "ban_so": cint(doc.ban_so), "khong_doi": 1}
-	if thay_doi and not _la_bep_truong() and t.da_khoa_sua(doc.ngay_su_kien, doc.gio_giao, now_datetime()):
+	# Đổi riêng giá gói không đổi việc bếp làm: không cần bếp trưởng, không báo Bếp (Codex #913 vòng 5).
+	if t.cho_bep(thay_doi) and not _la_bep_truong() and t.da_khoa_sua(doc.ngay_su_kien, doc.gio_giao, now_datetime()):
 		ma_yc = frappe.generate_hash(length=12)
 		doc.doi_cho_bep = json.dumps({"du_lieu": b, "thay_doi": thay_doi, "nguoi": frappe.session.user,
 			"luc": str(now_datetime())[:16], "ban_goc": cint(doc.ban_so),
@@ -387,7 +388,7 @@ def luu(du_lieu=None, ten=None, ban_so=None):
 	doc.flags.ignore_permissions = True
 	doc.flags.don_event = True
 	doc.save()
-	if thay_doi:
+	if t.cho_bep(thay_doi):
 		_bao_bep(doc, "doi", thay_doi)
 	return {"ten": doc.name, "ma": doc.ma_event, "ban_so": cint(doc.ban_so), "thay_doi": thay_doi}
 

@@ -39,11 +39,11 @@ def _khach_ca():
 	return KH_CA["ma"]
 
 
-def _don(ma1, ngay, gio="08:00", sl=60, them=None, khach=True, sdt="", mst="", ten_cty=""):
+def _don(ma1, ngay, gio="08:00", sl=60, them=None, khach=True, sdt="", mst="", ten_cty="", gia=0):
 	mon = [{"ma": ma1, "sl": sl}, {"ten": "Bánh mặn kiểm làm riêng", "sl": 40, "ghi_chu": "ít cay"}]
 	mon += them or []
 	return json.dumps({"ten": "Tea break kiểm 930", "loai": "Teabreak", "ngay": ngay, "gio": gio, "dia_diem": "Địa điểm giả",
-		"so_khach": 0, "gia_tri": 0, "ten_khach": "Khách giả 930", "khach_hang": _khach_ca() if khach else "",
+		"so_khach": 0, "gia_tri": gia, "ten_khach": "Khách giả 930", "khach_hang": _khach_ca() if khach else "",
 		"sdt_khach": sdt, "mst": mst, "ten_cty": ten_cty, "mon": mon}, ensure_ascii=False)
 
 
@@ -196,6 +196,12 @@ def _luong_don():
 		dung("không còn bản chờ", not ct2["cho"])
 		loi = _nem(lambda: de.bep_duyet_doi(ten, 1, ct["cho"]["ma_yc"]))
 		dung("bấm đồng ý lần hai bị chặn: %s" % loi, "không còn bản xin đổi" in loi)
+		# Codex #913 vòng 5: sát giờ Sales chỉ đổi giá gói: lưu thẳng, không chờ bếp trưởng, không tin Bếp.
+		so_tin = len(tin)
+		with patch.object(de, "_la_bep_truong", return_value=False):
+			r6 = de.luu(_don(ma1, gan, gio="23:59", sl=100, gia=19000000), ten=ten, ban_so=4)
+		la("đổi riêng giá sát giờ: lưu thẳng bản 5", (r6.get("cho_bep"), r6["ban_so"]), (None, 5))
+		la("đổi riêng giá không gửi tin Bếp", len(tin), so_tin)
 
 		# Codex #913: đơn event không đi đường màn Hợp đồng (đổi trạng thái, điều chỉnh, danh sách, Desk).
 		from vagabond import hop_dong as hd, hop_dong_dieu_chinh as hdc
@@ -227,7 +233,7 @@ def _luong_don():
 		dung("huỷ phải có lý do", "lý do" in loi)
 		ct3 = de.huy(ten, "Khách dời sự kiện")
 		la("đã huỷ", ct3["trang_thai"], "Huỷ")
-		loi = _nem(lambda: de.luu(_don(ma1, xa), ten=ten, ban_so=4))
+		loi = _nem(lambda: de.luu(_don(ma1, xa), ten=ten, ban_so=5))
 		dung("đơn huỷ không sửa được: %s" % loi, "đã huỷ" in loi)
 
 	sau = {r.name: (r.modified, r.trang_thai) for r in frappe.get_all("Hop Dong Ban Hang",
