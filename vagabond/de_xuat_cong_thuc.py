@@ -256,7 +256,12 @@ def doc_du_lieu(s):
 		d = {}
 	sizes = [str(x).strip() for x in (d.get("sizes") or []) if str(x).strip()]
 	dong = [x for x in (d.get("dong") or []) if isinstance(x, dict)]
-	return {"sizes": sizes, "dong": dong}
+	ra = {"sizes": sizes, "dong": dong}
+	# v927: phiếu điều chỉnh mang "Một mẻ ra được" mới (Bếp cân lại phần dùng được).
+	# Chỉ giữ khoá khi phiếu có ghi, để phiếu cũ và phiếu Mới không đổi hình.
+	if "me" in d:
+		ra["me"] = _so(d.get("me"))
+	return ra
 
 
 BUOC_GUI = "gui"
@@ -278,6 +283,8 @@ def kiem_phieu(loai, ten_banh, du_lieu, bom_goc=None, buoc=BUOC_TAO):
 			loi.append("Phiếu điều chỉnh phải gắn với một công thức đang dùng.")
 		if not d["dong"]:
 			loi.append("Công thức phải còn ít nhất một dòng.")
+		if "me" in d and d["me"] <= 0:
+			loi.append("Chưa ghi Một mẻ ra được: cân phần dùng được sau khi làm rồi ghi vào.")
 		for i, x in enumerate(d["dong"], 1):
 			if not x.get("ma"):
 				loi.append("Dòng %d: chọn mã có sẵn. Thành phần mới thì lập phiếu Đề xuất công thức mới." % i)
@@ -306,8 +313,8 @@ def kiem_phieu(loai, ten_banh, du_lieu, bom_goc=None, buoc=BUOC_TAO):
 			dc0 = [y for y in (con.get("dong") or []) if isinstance(y, dict)]
 			# v880: còn dòng chờ chọn hay cần nhập lại số thì báo các dòng đó; mẻ ra máy cộng sau.
 			cho_dong = any((y.get("can_chon") and not y.get("ma")) or y.get("xem_so") for y in dc0)
-			if _so(con.get("me")) <= 0 and not cho_dong:
-				loi.append("%s là thành phần mới: ghi một mẻ ra được bao nhiêu gram." % ten)
+			if not me_da_can(con) and not cho_dong:
+				loi.append(CAU_ME_RA % ten)
 			dc = [y for y in (con.get("dong") or []) if isinstance(y, dict)]
 			if not dc:
 				loi.append("%s là thành phần mới: ghi công thức con (nguyên liệu làm ra nó)." % ten)
@@ -334,9 +341,13 @@ def kiem_phieu(loai, ten_banh, du_lieu, bom_goc=None, buoc=BUOC_TAO):
 
 
 def chuan_bi_luu(d):
-	"""Trước khi lưu phiếu Mới (v880): dòng con đã có mã thì bỏ dấu chờ chọn; thành
-	phần mới chưa ghi mẻ ra thì lấy tổng các dòng gram của công thức con (bếp ít khi
-	ghi mẻ ra trong sổ). Sửa tại chỗ, trả lại d. THUẦN."""
+	"""Trước khi lưu phiếu Mới (v880): dòng con đã có mã thì bỏ dấu chờ chọn. Sửa tại
+	chỗ, trả lại d. THUẦN.
+
+	v927 (anh Việt 21/12): KHÔNG còn tự lấy tổng các dòng gram làm mẻ ra. Tổng đó
+	nghĩa là món không hao gram nào (rìa cắt, phần bỏ, bay hơi), làm giá vốn thấp giả
+	và kho trừ thiếu. Bếp phải cân phần dùng được rồi ghi. Mẻ máy cộng ở bản cũ (dấu
+	me_tu) xoá về trống để Bếp cân lại."""
 	for x in d.get("dong") or []:
 		con = x.get("con")
 		if x.get("ma") or not isinstance(con, dict):
@@ -345,31 +356,44 @@ def chuan_bi_luu(d):
 			if isinstance(y, dict) and y.get("ma"):
 				y.pop("can_chon", None)
 				y.pop("chon", None)
-		cho = any(isinstance(y, dict) and ((y.get("can_chon") and not y.get("ma")) or y.get("xem_so")) for y in con.get("dong") or ())
-		# Mẻ do máy cộng (me_tu) tính lại MỖI lần lưu theo số dòng mới; mẻ Bếp tự nhập
-		# (không có me_tu, me > 0) thì giữ nguyên (Codex #839 vòng 2).
-		tu = bool(con.get("me_tu")) or _so(con.get("me")) <= 0
-		if not tu:
-			con.pop("me_tu", None)
-			continue
-		# Còn dòng chờ chọn hay cần nhập lại số thì chưa cộng: tổng lúc đó là số chưa đúng.
-		# Mẻ máy cộng lần trước thì xoá về trống, không giữ tổng cũ.
-		if cho:
-			if con.pop("me_tu", None):
-				con["me"] = 0
-			continue
-		t = tong_gram_con(con.get("dong"))
-		if t > 0:
-			con["me"] = t
-			con["me_tu"] = 1
-		elif con.pop("me_tu", None):
+		if con.pop("me_tu", None):
 			con["me"] = 0
 	return d
 
 
+CAU_ME_RA = ("%s là thành phần mới: cân phần dùng được sau khi làm (đã trừ rìa cắt, "
+	"phần bỏ, bay hơi) rồi ghi vào ô Một mẻ ra được.")
+
+
+def me_da_can(con):
+	"""Ô Một mẻ ra được của công thức con có số Bếp ghi chưa. Số máy cộng ở bản cũ
+	(me_tu) không tính là đã cân (v927). THUẦN."""
+	con = con if isinstance(con, dict) else {}
+	return _so(con.get("me")) > 0 and not con.get("me_tu")
+
+
+def me_bang_tong(con):
+	"""Mẻ ra bằng đúng tổng nguyên liệu, tức không hao gram nào: đáng nhắc Bếp cân lại.
+	Chỉ xét khi mọi dòng con tính bằng gram (đơn vị khác không cộng được). THUẦN."""
+	con = con if isinstance(con, dict) else {}
+	dc = [y for y in con.get("dong") or () if isinstance(y, dict)]
+	if not dc or any((y.get("dvt") or "Gram") != "Gram" for y in dc):
+		return False
+	me = _so(con.get("me"))
+	return me > 0 and abs(me - tong_gram_con(dc)) < 0.5
+
+
+def me_moi_dc(d, me_cu):
+	"""Mẻ ra của bản mới khi duyệt phiếu điều chỉnh: số Bếp ghi trên phiếu, phiếu cũ
+	chưa có ô này thì giữ mẻ ra của công thức đang dùng (v927). THUẦN."""
+	if isinstance(d, dict) and "me" in d and _so(d.get("me")) > 0:
+		return _so(d.get("me"))
+	return _so(me_cu)
+
+
 def tong_gram_con(dong_con):
-	"""Mẻ ra mặc định của một công thức con: cộng số lượng các dòng tính bằng gram.
-	Một nguồn cho lúc lưu phiếu và lúc máy đọc sổ (v880). THUẦN."""
+	"""Tổng số lượng các dòng con tính bằng gram. Từ v927 KHÔNG dùng làm mẻ ra mặc định,
+	chỉ để so (mẻ ra bằng tổng tức không hao). THUẦN."""
 	t = sum(_so(y.get("sl")) for y in dong_con or () if isinstance(y, dict) and (y.get("dvt") or "Gram") == "Gram")
 	return round(t, 3)
 
@@ -776,7 +800,7 @@ def _doi_chieu_dc(doc, d):
 	q = flt(b.quantity) or 1
 	return {"bang": doi_chieu(cu, moi), "von_cu": round(flt(b.total_cost)), "von_moi": round(von_moi),
 		"thieu": thieu_gia_dong(moi, gia),
-		"me": q, "dvt": b.uom, "ma": b.item, "ten": frappe.db.get_value("Item", b.item, "item_name") or b.item,
+		"me": q, "me_moi": me_moi_dc(d, q), "dvt": b.uom, "ma": b.item, "ten": frappe.db.get_value("Item", b.item, "item_name") or b.item,
 		"gia_ban": _gia_ban(b.item)}
 
 
@@ -910,7 +934,7 @@ def tu_cong_thuc(bom):
 	dong = [{"id": "d%d" % i, "ma": r.item_code, "ten": r.item_name, "dvt": r.uom, "gram": {"": flt(r.qty)}}
 		for i, r in enumerate(b.items, 1)]
 	return {"ten_banh": frappe.db.get_value("Item", b.item, "item_name") or b.item,
-		"du_lieu": {"sizes": [], "dong": dong}, "me": flt(b.quantity), "dvt": b.uom}
+		"du_lieu": {"sizes": [], "dong": dong, "me": flt(b.quantity)}, "me": flt(b.quantity), "dvt": b.uom}
 
 
 @frappe.whitelist()
@@ -1489,13 +1513,14 @@ def duyet_dieu_chinh(name):
 		loi.append("Công thức %s không còn là bản đang dùng. Lập phiếu mới từ bản đang dùng." % cu.name)
 	bang = doi_chieu([{"ma": i.item_code, "sl": i.qty} for i in cu.items],
 		[{"ma": x.get("ma"), "sl": _so((x.get("gram") or {}).get(""))} for x in d["dong"]])
-	if not co_thay_doi(bang):
+	me_moi = me_moi_dc(d, cu.quantity)
+	if not co_thay_doi(bang) and abs(me_moi - flt(cu.quantity)) < 1e-9:
 		loi.append("Phiếu không đổi dòng nào so với công thức đang dùng.")
 	if loi:
 		frappe.throw("Chưa duyệt được:<br>" + "<br>".join(loi[:8]))
 	dvt_cu = {i.item_code: i.uom for i in cu.items}
 	dong = [(x["ma"], _so((x.get("gram") or {}).get("")), x.get("dvt") or dvt_cu.get(x["ma"])) for x in d["dong"]]
-	ten_bom = _tao_bom(cu.item, cu.quantity, cu.uom, dong, cu.get("custom_chang"))
+	ten_bom = _tao_bom(cu.item, me_moi, cu.uom, dong, cu.get("custom_chang"))
 	_ct().ghi_so(ten_bom)
 	frappe.get_doc("BOM", ten_bom).add_comment("Comment", "Điều chỉnh theo phiếu %s. Đề xuất: %s. Duyệt: %s. Lý do: %s" % (
 		doc.name, _ten(doc.nguoi_de_xuat), _ten(frappe.session.user), doc.ly_do or "không ghi"))

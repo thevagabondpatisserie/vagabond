@@ -134,7 +134,7 @@ function dsMay(ts) {
     var m = dungMoi({});
     m.khung.innerHTML = m.g.veBuoc([{ ten: 'A' }, { ten: 'B', n: 3 }, { ten: 'C' }], 1, 'Thử');
     var b = mot(m.khung, '.buoc');
-    bang('trạng thái', b.querySelectorAll('.b').map(function (x) { return x.getAttribute('class'); }), ['b xong', 'b dang', 'b cho']);
+    bang('trạng thái', b.querySelectorAll('.b').map(function (x) { return x.getAttribute('class'); }), ['b xong', 'b dang lien', 'b cho']);
     bang('đánh số 1 2 3, bước xong có dấu tích', b.querySelectorAll('.so').map(chu), ['✓', '2', '3']);
     bang('đếm', chu(mot(b, '.n')), '3');
     bang('bước đang làm', mot(b, '[aria-current="step"]').getAttribute('data-buocso'), '2');
@@ -142,6 +142,21 @@ function dsMay(ts) {
     bang('lỗi: lớp đỏ và dấu chấm than', [m.khung.querySelectorAll('.b')[1].getAttribute('class'), chu(m.khung.querySelectorAll('.so')[1])], ['b loi', '!']);
     m.khung.innerHTML = m.g.veBuoc([{ ten: 'A' }, { ten: 'B' }], 2);
     bang('xong hết', m.khung.querySelectorAll('.b.xong').length, 2);
+  });
+
+  await ca('v923 bước xong không theo thứ tự (Nguồn đối soát: bước 2 chờ duyệt, bước 3-5 máy đã xong): vẽ dấu xanh, đoạn nối chỉ xanh sau bước đã xong', async function () {
+    var m = dungMoi({});
+    var ds = ['Nhận thư', 'Xác thực', 'Đọc tệp', 'Khớp tiền', 'Nối chứng từ', 'Kế toán xác nhận'].map(function (ten, i) { return { ten: ten, xong: 'xvxxxn'.charAt(i) === 'x' }; });
+    m.khung.innerHTML = m.g.veBuoc(ds, 1, 'Tiến độ đối soát');
+    bang('trạng thái từng bước', m.khung.querySelectorAll('.b').map(function (x) { return x.getAttribute('class'); }),
+      ['b xong', 'b dang lien', 'b xong', 'b xong lien', 'b xong lien', 'b cho']);
+    bang('dấu tích ở bước xong', m.khung.querySelectorAll('.so').map(chu), ['✓', '2', '✓', '✓', '✓', '6']);
+    bang('bước đang ở vẫn là bước 2', mot(m.khung, '[aria-current="step"]').getAttribute('data-buocso'), '2');
+    var lop = function () { return m.khung.querySelectorAll('.b').map(function (x) { return x.getAttribute('class'); }); };
+    m.khung.innerHTML = m.g.veBuoc([{ ten: 'A' }, { ten: 'B' }, { ten: 'C' }], 1);
+    bang('không khai xong thì như cũ (thẳng hàng)', lop(), ['b xong', 'b dang lien', 'b cho']);
+    m.khung.innerHTML = m.g.veBuoc([{ ten: 'A' }, { ten: 'B', loi: 1, xong: true }], 0);
+    bang('lỗi thắng xong', lop(), ['b dang', 'b loi']);
   });
 
   await ca('vận đơn: giao tận nơi 4 bước theo trạng thái; khách tự lấy 3 bước; huỷ và không giao được tô đỏ', async function () {
