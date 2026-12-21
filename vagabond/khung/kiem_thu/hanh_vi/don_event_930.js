@@ -120,6 +120,10 @@ process.on('unhandledRejection', function (e) { NO_NEN.push(String(e && e.messag
   a.chay('evF.ten = "Tea break giả"; evF.ngay = "2026-12-30"; evF.gio = "08:00"; evF.so_khach = "80";' +
     'evF.mon.push({ ma: "BANH-GIA-1", ten: "Croissant giả", sl: 160, dvt: "", ghi_chu: "", lam_rieng: 0, anh: "" });' +
     'evF.mon.push({ ma: "XEN-VAO", ten: "Bánh mặn giả", sl: 80, dvt: "phần", ghi_chu: "ít cay", lam_rieng: 1, anh: "" });');
+  /* v930 anh Việt 21/12: chưa chọn hồ sơ khách mà cũng không có số điện thoại thì không gửi. */
+  a.chay('document.getElementById("evLuu").onclick()'); await nghi();
+  kq.can_khach = { goi: a.goi.filter(x => x.m === 'don_event.luu').length, bao: (a.chay('window.TOAST').slice(-1)[0] || '').indexOf('Hồ sơ khách hoặc số điện thoại') >= 0 };
+  a.chay('evF.sdt_khach = "0900000001"; evF.ten_khach = "Chị Mẫu";');
   a.chay('document.getElementById("evLuu").onclick()'); await nghi(); await nghi();
   const luu = a.goi.filter(x => x.m === 'don_event.luu')[0];
   const gui = luu ? JSON.parse(luu.a.du_lieu) : { mon: [] };

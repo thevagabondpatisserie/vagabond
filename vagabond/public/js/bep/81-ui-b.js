@@ -633,9 +633,23 @@ function uiBQuetChu(goc) {
   /* Chi nut chu that (nodeType 3): moi truong khong co TreeWalker that thi dung ngay, khong lap mai. */
   for (var n = w.nextNode(); n && n.nodeType === 3; n = w.nextNode()) {
     UIB_RE_KY.lastIndex = 0;
-    if (UIB_RE_KY.test(n.nodeValue) || n.nodeValue.trim() === '\u00D7') ds.push(n);
+    if (UIB_RE_KY.test(n.nodeValue) || n.nodeValue.trim() === '\u00D7' || uiBDauNutSo(n)) ds.push(n);
   }
   for (var i = 0; i < ds.length; i++) uiBThayChu(ds[i]);
+}
+/* v930 (anh Việt 21/12 "dấu cộng dấu trừ này cũng thế, hơi lệch tâm"): nút chỉ có một dấu + hay dấu
+   trừ (−, -) là nút tăng giảm số lượng. Ký tự chữ có nét lệch khỏi tâm hộp chữ (dấu trừ nằm thấp, dấu
+   cộng nhỏ) nên không canh giữa được: đổi thành biểu tượng plus/minus như dấu × một mình. Chỉ đổi khi
+   cả NÚT chỉ có đúng ký tự đó; dấu trừ trong ô số liệu ("-" là chưa chọn) giữ nguyên. Trả tên hình hoặc ''. */
+function uiBDauNutSo(n) {
+  var t = String(n && n.nodeValue || '').trim();
+  var ten = t === '+' ? 'plus' : ((t === '\u2212' || t === '-' || t === '\u2013') ? 'minus' : '');
+  if (!ten) return '';
+  var cha = n.parentNode;
+  if (!cha || cha.nodeType !== 1 || (cha.children && cha.children.length)) return '';
+  var nut = cha.closest ? cha.closest('button, .btn') : null;
+  if (!nut || String(nut.textContent || '').trim() !== t) return '';
+  return ten;
 }
 function uiBThayChu(n) {
   var cha = n.parentNode;
@@ -650,10 +664,11 @@ function uiBThayChu(n) {
      chuỗi đều mang uichu-dau nên dấu lệch trái và lệch xuống khỏi tâm ô. */
   /* v898: dấu nhân × (U+00D7) đứng một mình là nút đóng hay nút bỏ, không nằm trong dải ký tự hình nên
      trước đây còn là chữ và lệch khỏi tâm ô. Chỉ đổi khi nó đứng một mình; × giữa phép tính giữ nguyên. */
-  if (!laOpt && !cha.children.length && t.trim() === '\u00D7') {
+  var tenMot = t.trim() === '\u00D7' ? 'x' : uiBDauNutSo(n);
+  if (!laOpt && !cha.children.length && tenMot) {
     var spx = document.createElement('span');
     spx.className = 'uik uichu uichu-mot';
-    spx.innerHTML = uiBSvg('x', 16);
+    spx.innerHTML = uiBSvg(tenMot, 16);
     var fx = document.createDocumentFragment(); fx.appendChild(spx);
     cha.replaceChild(fx, n);
     uiBGiuTen(cha, t);

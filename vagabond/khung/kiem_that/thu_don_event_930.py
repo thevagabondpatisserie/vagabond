@@ -24,11 +24,26 @@ def _mon(duoi, ban=1):
 	return ma
 
 
-def _don(ma1, ngay, gio="08:00", sl=60, them=None):
+KH_CA = {}
+
+
+def _khach_ca():
+	"""Khách giả của ca (đơn event bắt buộc gắn hồ sơ khách từ v930)."""
+	if not KH_CA.get("ma"):
+		d = frappe.get_doc({"doctype": "Customer", "customer_name": "Khách giả 930 " + frappe.generate_hash(length=6),
+			"customer_type": "Company", "customer_group": frappe.db.get_value("Customer Group", {"is_group": 0}, "name"),
+			"territory": frappe.db.get_value("Territory", {"is_group": 0}, "name")})
+		d.insert(ignore_permissions=True)
+		KH_CA["ma"] = d.name
+	return KH_CA["ma"]
+
+
+def _don(ma1, ngay, gio="08:00", sl=60, them=None, khach=True, sdt=""):
 	mon = [{"ma": ma1, "sl": sl}, {"ten": "Bánh mặn kiểm làm riêng", "sl": 40, "ghi_chu": "ít cay"}]
 	mon += them or []
 	return json.dumps({"ten": "Tea break kiểm 930", "loai": "Teabreak", "ngay": ngay, "gio": gio, "dia_diem": "Địa điểm giả",
-		"so_khach": 0, "gia_tri": 0, "ten_khach": "Khách giả 930", "mon": mon}, ensure_ascii=False)
+		"so_khach": 0, "gia_tri": 0, "ten_khach": "Khách giả 930", "khach_hang": _khach_ca() if khach else "",
+		"sdt_khach": sdt, "mon": mon}, ensure_ascii=False)
 
 
 def _nem(ham):
@@ -85,6 +100,19 @@ def _luong_don():
 	ma_ngung = _mon("ngung", ban=0)
 	xa = add_days(nowdate(), 10)
 	with patch.object(de, "_bao_bep", side_effect=lambda doc, kieu, td=None, ma_yc=None: tin.append((doc.name, kieu, list(td or []), t.khoa_tin_bep(doc.name, kieu, doc.ban_so, ma_yc)))):
+		# v930 anh Việt 21/12: đơn event phải nối hồ sơ khách. Không hồ sơ, không số: chặn; số sai dạng: chặn;
+		# chỉ có số: nối theo số qua nhap_khach.khach_cho_don (giả lập, không tạo khách thật).
+		loi = _nem(lambda: de.luu(_don(ma1, xa, khach=False)))
+		dung("không hồ sơ khách, không số điện thoại bị chặn: %s" % loi, "số điện thoại" in loi)
+		loi = _nem(lambda: de.luu(_don(ma1, xa, khach=False, sdt="12ab")))
+		dung("số sai dạng bị chặn: %s" % loi, "chưa đúng dạng" in loi)
+		from vagabond import nhap_khach
+		goi_noi = []
+		with patch.object(nhap_khach, "khach_cho_don", side_effect=lambda s, t="", nguon="": goi_noi.append(s) or _khach_ca()):
+			r0 = de.luu(_don(ma1, xa, khach=False, sdt="0909000930"))
+		la("chỉ có số: máy nối đúng hồ sơ khách theo số", (goi_noi, frappe.db.get_value("Hop Dong Ban Hang", r0["ten"], "khach_hang")),
+			(["0909000930"], _khach_ca()))
+		de.huy(r0["ten"], "Đơn thử nối khách")
 		r = de.luu(_don(ma1, xa))
 		ten = r["ten"]
 		doc = frappe.get_doc("Hop Dong Ban Hang", ten)

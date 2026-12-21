@@ -448,6 +448,22 @@ function evThuNgay(iso) {
   var d = new Date(Date.UTC(+p[0], (+p[1] || 1) - 1, +p[2] || 1));
   return EV_THU[d.getUTCDay()] + ' ' + p[2] + '/' + p[1];
 }
+/* v930 (anh Việt 21/12 "thứ, ngày, giờ phải chia ra làm 3 chip khác nhau, không gộp; số lượng khách cũng là
+   1 chip riêng"): thứ, ngày, giờ giao, số khách mỗi thứ một chip thông tin (không bấm). THUẦN. */
+function evChipTg(r) {
+  var p = String(r.ngay || '').slice(0, 10).split('-'), ra = [];
+  var chip = function (ic, chu) {
+    return '<span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:#f1f5f9;color:#111827;font-size:13px;font-weight:600;line-height:1.4;white-space:nowrap">' + ic + ' ' + h(chu) + '</span>';
+  };
+  if (p.length === 3) {
+    var d = new Date(Date.UTC(+p[0], (+p[1] || 1) - 1, +p[2] || 1));
+    ra.push(chip('🗓', EV_THU[d.getUTCDay()]));
+    ra.push(chip('📅', p[2] + '/' + p[1]));
+  }
+  ra.push(chip('🕒', r.gio ? 'Giao ' + r.gio : 'Chưa có giờ giao'));
+  if (r.so_khach) ra.push(chip('👥', r.so_khach + ' khách'));
+  return '<div class="ev-tg" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' + ra.join('') + '</div>';
+}
 /* Màn đang đứng (đỉnh chồng). Trả lời máy chủ về muộn mà người dùng đã sang màn khác thì không vẽ đè (sổ mẫu lỗi 8). */
 function evDinh() { return S.stack[S.stack.length - 1]; }
 /* '2026-12-21 10:05' -> '21/12 10:05'. THUẦN. */
@@ -571,8 +587,7 @@ function evDongHtml(r, kq) {
     anhMon(r.anh) +
     '<div style="flex:1;min-width:0">' +
     '<div style="font-size:15px;font-weight:700;line-height:1.35">' + (EV_ICON[r.loai] || '') + ' ' + h(r.ten) + '</div>' +
-    '<div style="font-size:13px;color:#4b5563;line-height:1.5">' + h(evThuNgay(r.ngay)) + (r.gio ? ' · giao ' + h(r.gio) : '') +
-    (r.so_khach ? ' · ' + r.so_khach + ' khách' : '') + '</div>' +
+    evChipTg(r) +
     '<div style="font-size:13px;color:#6b7280;line-height:1.5">' + h(r.ma) + ' · ' + phu2 + '</div>' +
     (r.mon_tom_tat ? '<div style="font-size:13px;color:#6b7280;line-height:1.5;overflow-wrap:anywhere">' + h(r.mon_tom_tat) + '</div>' : '') +
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap">' +
@@ -659,10 +674,10 @@ function scrEvSua() {
       '</div>';
 
     html += '<div class="sec">Khách</div><div class="card" style="padding:12px 14px">' +
-      '<div class="hd-o" style="margin-bottom:6px"><span>Hồ sơ khách (tuỳ)</span></div>' +
+      '<div class="hd-o" style="margin-bottom:6px"><span>Hồ sơ khách</span></div>' +
       '<div id="evChonKh" role="button" tabindex="0" data-phim="1" style="display:flex;align-items:center;gap:10px;min-height:48px;border:1.5px solid #d7dce5;border-radius:12px;padding:8px 12px;cursor:pointer;margin-bottom:10px">' +
       '<span style="font-size:22px">🏢</span><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + h(f.ten_hs || 'Chưa chọn hồ sơ khách') + '</div>' +
-      '<div style="font-size:13px;color:#6b7280">' + (f.khach_hang ? 'Bấm để đổi' : 'Bấm để tìm khách doanh nghiệp, khách quen. Khách lẻ thì bỏ qua.') + '</div></div><span style="color:#98a2b3">›</span></div>' +
+      '<div style="font-size:13px;color:#6b7280">' + (f.khach_hang ? 'Bấm để đổi' : 'Bấm để tìm theo tên, số điện thoại, mã số thuế. Khách mới thì ghi số điện thoại bên dưới, máy tự nối hoặc tạo hồ sơ khi lưu.') + '</div></div><span style="color:#98a2b3">›</span></div>' +
       evONhap('evTenKh', 'Tên người liên hệ', f.ten_khach, '', '', ' placeholder="vd: chị Lan, phòng hành chính"') +
       evONhap('evSdt', 'Số điện thoại', f.sdt_khach, 'tel', '', ' inputmode="tel"') + '</div>';
 
@@ -747,6 +762,9 @@ function evThieu(f) {
   var loi = [];
   if (!String(f.ten || '').trim()) loi.push('Tên event');
   if (!f.ngay) loi.push('Ngày giao');
+  /* v930 (anh Việt 21/12 "phải map với thông tin khách trong hệ thống"): mọi đơn event gắn hồ sơ khách.
+     Chưa chọn hồ sơ thì phải có số điện thoại để máy chủ nối khách có sẵn hoặc tạo mới. */
+  if (!f.khach_hang && !String(f.sdt_khach || '').trim()) loi.push('Hồ sơ khách hoặc số điện thoại');
   if (!(f.mon || []).length) loi.push('Ít nhất một món trong gói');
   (f.mon || []).forEach(function (m, i) {
     if (m.lam_rieng && !String(m.ten || '').trim()) loi.push('Tên món làm riêng thứ ' + (i + 1));
@@ -796,12 +814,12 @@ function evChonKhach(f, ve) {
       (phu ? '<div style="font-size:13px;color:#6b7280">' + h(phu) + '</div>' : '') + '</div></div>';
   };
   var veDs = function (trangThai) {
-    var dau = dong('', 'Khách lẻ, không lưu hồ sơ', 'Chỉ ghi tên, số điện thoại trên đơn', '👤');
+    var dau = dong('', 'Khách mới, chưa có hồ sơ', 'Ghi tên, số điện thoại trên đơn; máy tự tạo hồ sơ khách khi lưu', '👤');
     if (trangThai === 'tai') { lst.innerHTML = dau + '<div class="emp" style="padding:14px"><div class="e2">Đang tìm...</div></div>'; return; }
     if (trangThai === 'loi') { lst.innerHTML = dau + '<div class="emp" style="padding:14px"><div class="e2">Chưa tìm được. Gõ lại để thử lần nữa.</div></div>'; return; }
     lst.innerHTML = dau + (ds.length ? ds.map(function (x) {
       return dong(x.name, x.customer_name || x.name, [x.name !== x.customer_name ? x.name : '', x.mobile_no].filter(Boolean).join(' · '), '🏢');
-    }).join('') : '<div class="emp" style="padding:14px"><div class="e2">Không có khách nào khớp. Gõ ít chữ hơn, hoặc chọn Khách lẻ.</div></div>');
+    }).join('') : '<div class="emp" style="padding:14px"><div class="e2">Không có khách nào khớp. Gõ ít chữ hơn, hoặc chọn Khách mới.</div></div>');
   };
   var tim = async function (q) {
     veDs('tai');
@@ -919,13 +937,14 @@ async function scrEvXem(ten) {
     evChipTt(kq, tt) + '</div>' +
     '<div style="font-size:14px;line-height:1.75;margin-top:8px">' +
     (d.ten_khach ? '👤 ' + h(d.ten_khach) + (d.sdt_khach ? ' · ' + h(d.sdt_khach) : '') + '<br>' : '') +
-    '📅 ' + h(evThuNgay(d.ngay)) + (d.gio ? ' · giao ' + h(d.gio) : '') + (d.so_khach ? ' · ' + d.so_khach + ' khách' : '') + '<br>' +
+
     (d.dia_diem ? '📍 ' + h(d.dia_diem) + '<br>' : '') +
-    '💰 Giá gói ' + evTien(d.gia_tri) + '</div></div>';
+    '💰 Giá gói ' + evTien(d.gia_tri) + '</div>' + evChipTg(d) + '</div>';
 
   if (d.cho) {
-    html += '<div class="sec">Bản xin đổi chờ bếp trưởng</div><div class="card" style="padding:12px 14px;background:#fef2f2">' +
-      '<div style="font-size:13px;color:#6b7280">' + h(d.cho.ten_nguoi || '') + ' gửi lúc ' + h(evLuc(d.cho.luc)) + ', còn dưới 24 giờ tới giờ giao</div>' +
+    html += '<div class="sec">Xin đổi sát giờ, chờ bếp trưởng</div><div class="card" style="padding:12px 14px;background:#fef2f2">' +
+      '<div style="font-size:14px;color:#991b1b;font-weight:600;line-height:1.5">Còn dưới 24 giờ tới giờ giao nên phần đổi dưới đây chưa vào đơn. Bếp trưởng đồng ý thì đơn mới đổi.</div>' +
+      '<div style="font-size:13px;color:#6b7280;margin-top:4px">' + h(d.cho.ten_nguoi || '') + ' gửi lúc ' + h(evLuc(d.cho.luc)) + '</div>' +
       '<div style="font-size:14px;line-height:1.6;margin-top:6px">' + (d.cho.thay_doi || []).map(h).join('<br>') + '</div>' +
       (d.bep_truong ? '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn gh" id="evKhongDY" style="flex:1;margin:0">Không đồng ý</button><button class="btn" id="evDongY" style="flex:1;margin:0">Đồng ý đổi</button></div>'
         : '<div style="font-size:13px;color:#92400e;margin-top:8px">Bếp trưởng bấm Đồng ý thì đơn mới đổi; tới lúc đó bếp làm theo bản ' + d.ban_so + '.</div>') + '</div>';
@@ -1056,8 +1075,7 @@ function evTheBep(r, kq) {
   return '<div class="card" style="padding:12px 14px;margin-bottom:10px">' +
     '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="display:flex;gap:10px;min-width:0">' + anhMon(r.anh) +
     '<div style="min-width:0"><div style="font-size:15px;font-weight:700;line-height:1.35">' + (EV_ICON[r.loai] || '') + ' ' + h(r.ten) + '</div>' +
-    '<div style="font-size:13px;color:#6b7280;line-height:1.45">' + h(r.ma) + ' · ' + h(evThuNgay(r.ngay)) + (r.gio ? ' · giao ' + h(r.gio) : '') +
-    (r.so_khach ? ' · ' + r.so_khach + ' khách' : '') + '</div></div></div>' + chip + '</div>' +
+    '<div style="font-size:13px;color:#6b7280;line-height:1.45">' + h(r.ma) + '</div></div></div>' + chip + '</div>' + evChipTg(r) +
     evTheMon(r.mon, doi) + evDoiGon(doi) +
     '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn gh" data-evxem="' + h(r.name) + '" style="flex:1;margin:0">Xem chi tiết</button>' +
     (r.tt !== 'huy' ? '<button class="btn" data-evxuat="' + h(r.name) + '" style="flex:1;margin:0">Xuất cho event</button>' : '') + '</div></div>';

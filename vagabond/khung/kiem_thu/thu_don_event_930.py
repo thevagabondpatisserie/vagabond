@@ -173,6 +173,7 @@ def _hanh_vi():
 	la("danh sách Sales mặc định Từ hôm nay", k.get("ds"), {"dong": ["3", "1", "4", "5"], "fab": True, "chip_dong": 4,
 		"xin_doi": True, "ba_hang": 3})
 	la("thiếu tên, ngày, món thì không gửi", k.get("thieu"), {"goi": 0, "bao": True})
+	la("chưa có hồ sơ khách, chưa có số điện thoại: chặn, báo đúng chỗ thiếu", k.get("can_khach"), {"goi": 0, "bao": True})
 	la("đơn mới: món làm riêng gửi không mã, mở chi tiết đơn vừa lên", k.get("luu"),
 		{"ten": None, "mon": [["BANH-GIA-1", 0], ["", 1]], "dinh_xem": "EV2612-001"})
 	la("bếp: chip Đổi bản 3, tô vàng đúng món, nút Xuất cho event trừ đơn huỷ, không nút +", k.get("bep"),

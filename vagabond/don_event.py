@@ -124,17 +124,37 @@ def _chuan(du_lieu):
 			m["ten"] = it.item_name or m["ma"]
 			m["dvt"] = m["dvt"] or it.stock_uom or ""
 	kh = str(d.get("khach_hang") or "").strip()
+	ten_kh = " ".join(str(d.get("ten_khach") or "").split())
+	sdt = " ".join(str(d.get("sdt_khach") or "").split())
 	if kh and not frappe.db.exists("Customer", kh):
 		loi.append("Khách %s không có trong danh mục khách." % kh)
+	if not kh and not sdt:
+		loi.append("Chọn hồ sơ khách, hoặc ghi số điện thoại để máy nối hồ sơ khách.")
 	if loi:
 		frappe.throw("<br>".join(loi), title="Đơn event chưa lưu được")
+	if not kh:
+		kh = _noi_khach(sdt, ten_kh)
 	return {
 		"ten": ten, "loai": loai, "ngay": ngay, "gio": gio,
 		"dia_diem": " ".join(str(d.get("dia_diem") or "").split()), "so_khach": so_khach, "gia_tri": gia,
 		"ghi_chu_bep": str(d.get("ghi_chu_bep") or "").strip(), "mon": mon, "khach_hang": kh,
-		"ten_khach": " ".join(str(d.get("ten_khach") or "").split()),
-		"sdt_khach": " ".join(str(d.get("sdt_khach") or "").split()),
+		"ten_khach": ten_kh, "sdt_khach": sdt,
 	}
+
+
+def _noi_khach(sdt, ten):
+	"""v930 (anh Việt 21/12 "phải map với thông tin khách trong hệ thống"): đơn chưa chọn hồ sơ khách thì
+	nối theo số điện thoại (khách có sẵn theo Contact hay Customer.mobile_no), chưa có thì tạo khách mới,
+	cùng một đường với đơn online (nhap_khach.khach_cho_don). Số sai dạng thì chặn, không lưu đơn trôi."""
+	from vagabond import nhap_khach
+
+	if not nhap_khach.sdt_chuan(sdt):
+		frappe.throw("Số điện thoại %s chưa đúng dạng (10 số, bắt đầu bằng 0). Sửa lại, hoặc chọn hồ sơ khách." % sdt,
+			title="Đơn event chưa lưu được")
+	kh = nhap_khach.khach_cho_don(sdt, ten, nguon="Đơn event")
+	if not kh:
+		frappe.throw("Chưa nối được hồ sơ khách theo số %s. Bấm Hồ sơ khách để chọn tay." % sdt, title="Đơn event chưa lưu được")
+	return kh
 
 
 def _ap(doc, b):
