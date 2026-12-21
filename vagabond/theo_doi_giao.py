@@ -144,6 +144,10 @@ def _dang_cho(user):
 		fields=["name", "thu_tu", "ngay_giao"], limit_page_length=0)
 
 
+def _khoa_vi_tri(user):
+	return "%s:%s" % (KHOA_VI_TRI, user)
+
+
 @frappe.whitelist(methods=["POST"])
 def bao_vi_tri(lat, lng):
 	"""Màn Vận đơn của nhân viên giao hàng gửi vị trí, mỗi phút một lần khi đang chở đơn.
@@ -154,15 +158,17 @@ def bao_vi_tri(lat, lng):
 		return {"luu": 0}
 	toi = frappe.session.user
 	if not _dang_cho(toi):
-		frappe.cache().hdel(KHOA_VI_TRI, toi)
+		frappe.cache().delete_value(_khoa_vi_tri(toi))
 		return {"luu": 0}
-	frappe.cache().hset(KHOA_VI_TRI, toi, json.dumps({"lat": la, "lng": ln, "luc": str(now_datetime())}))
+	# Codex #917: khoá riêng từng người có hạn thật 30 phút, điện thoại tắt giữa chừng thì tự xoá.
+	frappe.cache().set_value(_khoa_vi_tri(toi), json.dumps({"lat": la, "lng": ln, "luc": str(now_datetime())}),
+		expires_in_sec=GIAY_GIU_VI_TRI)
 	return {"luu": 1}
 
 
 def _vi_tri(user):
 	try:
-		v = frappe.cache().hget(KHOA_VI_TRI, user)
+		v = frappe.cache().get_value(_khoa_vi_tri(user))
 		d = json.loads(v) if isinstance(v, (str, bytes)) else (v or None)
 		if not d:
 			return None
@@ -186,11 +192,9 @@ def _tim(ma):
 def _anh_mon(ma_hang):
 	if not ma_hang:
 		return ""
-	r = frappe.db.get_value("Item", ma_hang, ["website_image", "image"], as_dict=True) or {}
-	for u in (r.get("website_image"), r.get("image")):
-		if u and not str(u).startswith("/private/"):
-			return u
-	return ""
+	# Codex #917: Item v16 chỉ có ô image (website_image không có trên doctype).
+	u = frappe.db.get_value("Item", ma_hang, "image")
+	return u if u and not str(u).startswith("/private/") else ""
 
 
 def du_lieu(ma):

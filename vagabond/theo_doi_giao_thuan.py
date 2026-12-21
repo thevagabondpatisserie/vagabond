@@ -171,7 +171,7 @@ def khung_gio(chu):
 	s = str(chu or "").strip()
 	if not s:
 		return ""
-	m = re.match(r"^(\d{1,2})(?::(\d{2}))?\s*[-–]\s*(\d{1,2})(?::(\d{2}))?$", s)
+	m = re.match(r"^(\d{1,2})(?::(\d{2}))?\s*[-\u2013]\s*(\d{1,2})(?::(\d{2}))?$", s)
 	if not m:
 		return "khung giờ " + s
 	def g(h, p):

@@ -227,3 +227,76 @@ def _hook_mien():
 		la("đi tiếp " + d, e, None)
 	e, doc, H = _chay_hook(_Req(MIEN, "/bep", method="POST"))
 	la("POST không đụng", e, None)
+
+
+class _Cache:
+	def __init__(self):
+		self.o, self.han = {}, {}
+
+	def set_value(self, k, v, expires_in_sec=None):
+		self.o[k], self.han[k] = v, expires_in_sec
+
+	def get_value(self, k):
+		return self.o.get(k)
+
+	def delete_value(self, k):
+		self.o.pop(k, None)
+
+
+@ca("v930 Codex #917: vị trí người giao lưu khoá riêng từng người, có hạn thật 30 phút (điện thoại tắt giữa chừng vẫn tự xoá); hết đơn thì xoá ngay; người khác không đè")
+def _vi_tri_han():
+	import types
+	import unittest.mock as um
+
+	from vagabond import theo_doi_giao as G
+
+	c = _Cache()
+	dang = {"a@x": 1, "b@x": 1}
+	gia = types.SimpleNamespace(cache=lambda: c, session=types.SimpleNamespace(user="a@x"))
+	with um.patch.object(G, "frappe", gia), um.patch.object(G, "_kiem_quyen", lambda: None), \
+			um.patch.object(G, "_dang_cho", lambda u: dang.get(u)), um.patch.object(G, "now_datetime", lambda: BAY), \
+			um.patch.object(G, "get_datetime", lambda x: dt.datetime.fromisoformat(str(x))):
+		la("lưu", G.bao_vi_tri(10.78, 106.69), {"luu": 1})
+		gia.session.user = "b@x"
+		G.bao_vi_tri(10.70, 106.60)
+		la("hai khoá riêng, đều có hạn 30 phút", sorted(c.han.items()), [("vgb_vi_tri_giao:a@x", 1800), ("vgb_vi_tri_giao:b@x", 1800)])
+		la("đọc đúng người", (G._vi_tri("a@x")["lat"], G._vi_tri("b@x")["lat"]), (10.78, 10.70))
+		dang["a@x"] = 0
+		gia.session.user = "a@x"
+		la("hết đơn đang chở thì không lưu", G.bao_vi_tri(10.79, 106.69), {"luu": 0})
+		la("và xoá ngay", (G._vi_tri("a@x"), G._vi_tri("b@x")["lat"]), (None, 10.70))
+		la("toạ độ sai không lưu", G.bao_vi_tri(200, 106), {"luu": 0})
+
+
+@ca("v930 Codex #917: ảnh món đọc ô image của Item (v16 không có website_image); ảnh riêng tư không ra trang khách")
+def _anh_item():
+	import types
+	import unittest.mock as um
+
+	from vagabond import theo_doi_giao as G
+
+	hoi = []
+
+	def gv(dt_, ten, cot, **k):
+		hoi.append((dt_, cot))
+		if not isinstance(cot, str):
+			raise Exception("Unknown column")
+		return {"CRO": "/files/cro.jpg", "BI": "/private/files/bi.jpg"}.get(ten)
+
+	gia = types.SimpleNamespace(db=types.SimpleNamespace(get_value=gv))
+	with um.patch.object(G, "frappe", gia):
+		la("ảnh công khai", G._anh_mon("CRO"), "/files/cro.jpg")
+		la("ảnh riêng tư bỏ", G._anh_mon("BI"), "")
+		la("không mã", G._anh_mon(""), "")
+	la("chỉ hỏi ô image", sorted({x for x in hoi}), [("Item", "image")])
+
+
+@ca("v930 Codex #917: màn Vận đơn mở lúc chưa chở đơn (máy chủ trả luu 0) thì nghỉ 5 phút; bấm Đã lấy bánh thì bật lại gửi vị trí ngay (chạy thật trong node, hanh_vi/vi_tri_giao_930.js)")
+def _vi_tri_node():
+	import subprocess
+
+	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "vi_tri_giao_930.js")
+	r = subprocess.run(["node", tep], capture_output=True, timeout=60)
+	la("node chạy được", r.returncode, 0)
+	k = json.loads(r.stdout.decode("utf-8") or "{}")
+	la("kết quả", k, {"lan_dau_xem": 1, "sau_luu0_tat": True, "mo_lai_man_trong_5_phut": 1, "sau_bat_dau": 2, "dang_xem": True})

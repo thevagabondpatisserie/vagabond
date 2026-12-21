@@ -84,7 +84,8 @@ function vdChoBatDau(d) {
     (d.shipper ? d.shipper === frappe.session.user : vdLaShipper());
 }
 /* Vị trí người giao: màn Vận đơn của nhân viên giao hàng gửi mỗi phút khi đang chở đơn.
-   Máy chủ trả luu 0 (không còn đơn đang chở) thì tắt, 5 phút sau thử lại khi mở màn. */
+   Máy chủ trả luu 0 (không còn đơn đang chở) thì tắt, 5 phút sau thử lại khi mở màn.
+   Bấm Đã lấy bánh thì bật lại ngay, không chờ 5 phút (Codex #917). */
 var vdVT = { id: null, gui: 0, tat: 0 };
 function vdBatViTri() {
   try {
@@ -99,6 +100,8 @@ function vdBatViTri() {
     }, function () { vdTatViTri(); }, { enableHighAccuracy: true, maximumAge: 30000, timeout: 30000 });
   } catch (e) { vdVT.id = null; }
 }
+/* Vừa bấm Đã lấy bánh: bỏ thời gian nghỉ 5 phút, bật lại gửi vị trí ngay (Codex #917). */
+function vdSauBatDau() { vdVT.tat = 0; vdBatViTri(); }
 function vdTatViTri() {
   try { if (vdVT.id !== null) navigator.geolocation.clearWatch(vdVT.id); } catch (e) {}
   vdVT.id = null; vdVT.tat = Date.now();
@@ -667,7 +670,7 @@ async function scrVdView(name) {
     if (k === 'linktd') { return vdChepLinkTheoDoi(name); }
     if (k === 'batdau') {
       busy(true);
-      try { await api('vagabond.theo_doi_giao.bat_dau_giao', { name: name }); busy(false); toast('Đã ghi giờ rời tiệm, khách nhận link theo dõi.', 3000); vdBatViTri(); }
+      try { await api('vagabond.theo_doi_giao.bat_dau_giao', { name: name }); busy(false); toast('Đã ghi giờ rời tiệm, khách nhận link theo dõi.', 3000); vdSauBatDau(); }
       catch (er0) { busy(false); baoTin((er0 && er0.message) || 'Lỗi'); }
       return go(function () { return scrVdView(name); }, true);
     }
