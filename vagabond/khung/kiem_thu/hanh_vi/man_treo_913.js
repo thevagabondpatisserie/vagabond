@@ -44,9 +44,11 @@ ctx.getList = function () {
   return Promise.resolve([]);
 };
 ['startDraft', 'vnSt', 'dmy', 'shortWh', 'bepBadge', 'vgbKhop', 'scanBarcode'].forEach(function (k) { ctx[k] = function (x) { return String(x || ''); }; });
+// v931: danh sách Phiếu yêu cầu sản xuất đọc thêm đơn event; máy chủ giả trả rỗng.
+ctx.api = function () { return Promise.resolve({ rows: [] }); };
 ctx.srchBox = function (id) { return '<input id="' + id + '"><button id="' + id + 'scan"></button>'; };
 vm.createContext(ctx);
-vm.runInContext(catMotDong(nen, 'h') + cat(kho, 'errMsg') + cat(kho, 'bepMau') + kho.match(/\nvar BEPS = [^\n]*\n/)[0] + cat(kho, 'scrMRList') +
+vm.runInContext(catMotDong(nen, 'h') + cat(kho, 'errMsg') + cat(kho, 'bepMau') + kho.match(/\nvar BEPS = [^\n]*\n/)[0] + cat(kho, 'scrMRList') + cat(kho, 'mrEvent') + cat(kho, 'mrEventCon') + cat(kho, 'mrDongEvent') +
   ['render', 'vgbDangCho', 'vgbCauManHong', 'vgbTheManHong', 'vgbManHong'].map(function (t) { return cat(khung, t); }).join('') +
   'this.__ham = { render: render, scrMRList: scrMRList, vgbDangCho: vgbDangCho };', ctx);
 var ham = ctx.__ham;
