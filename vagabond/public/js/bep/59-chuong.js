@@ -146,7 +146,7 @@ async function scrChuong() {
 /* ==================== v802 Việc được nhắc ====================
    Anh Việt 13/12/2026, mục 2 "Nhắc việc đã giao": tin Zalo VIỆC CẦN LÀM có một link mở đúng chỗ làm.
    Một việc thì mở thẳng bước cần làm; nhiều việc thì mở đúng tập việc trong tin:
-   /viec-duoc-nhac?loai=cv|dc&ds=MA1,MA2. Máy chủ (nhac_viec.tap) lọc theo quyền người mở và đọc
+   /viec-duoc-nhac?loai=cv|dc|hs&ds=MA1,MA2. Máy chủ (nhac_viec.tap) lọc theo quyền người mở và đọc
    trạng thái HIỆN TẠI; mở màn chỉ xem, không tạo, không duyệt, không đánh dấu xong. */
 var VDN = { loai: '', ds: '', tt: '', nhom: '', tim: '' }, vdnKq = null;
 /* THUẦN: đọc loai, ds từ địa chỉ; chỉ nhận đúng đường của màn này, mã gồm chữ, số, gạch nối. */
@@ -155,7 +155,7 @@ function vdnTuDiaChi(tim, duong) {
   var q;
   try { q = new URLSearchParams(String(tim || '')); } catch (e) { return null; }
   var loai = (q.get('loai') || '').trim();
-  if (loai !== 'cv' && loai !== 'dc') return null;
+  if (['cv', 'dc', 'hs'].indexOf(loai) < 0) return null;
   var ds = (q.get('ds') || '').split(',').map(function (x) { return x.trim(); }).filter(function (x) { return /^[A-Za-z0-9][A-Za-z0-9-]{2,39}$/.test(x); });
   if (!ds.length) return null;
   return { loai: loai, ds: ds.slice(0, 30).join(',') };
@@ -196,6 +196,7 @@ function vdnTuMo(kq) {
 }
 function vdnMo(r, thay) {
   if (r.mo === 'cham_cong') { ccMoSau = r.ma; return go(scrCc, thay); }
+  if (r.mo === 'hs') return go(function () { return scrHsns(r.ma); }, thay);
   if (r.mo === 'cv_ct') return go(function () { return scrCvCt(r.ma); }, thay);
   if (r.mo === 'dc_xn') return go(function () { return scrNhanDcXacNhan(r.ma); }, thay);
   if (r.mo === 'dc_xem') { HVK.mo = r.ma; HVK.ngay = 30; return go(scrHangVeKho, thay); }
@@ -237,7 +238,7 @@ function vdnVe() {
   var c1 = ccNutChip('data-vdntt=""', 'Tất cả', dong.length, !VDN.tt) + vdnDem(dong, 'chu').map(function (x) {
     return ccNutChip('data-vdntt="' + h(x.t) + '"', x.t, x.so, VDN.tt === x.t, x.mau === 'r' ? '#b42318' : '#0d9488');
   }).join('');
-  var c2 = ccNutChip('data-vdnnhom=""', kq.loai === 'dc' ? 'Mọi kho' : 'Mọi điểm', null, !VDN.nhom, '#4338ca') + vdnDem(dong, 'nhom').map(function (x) {
+  var c2 = ccNutChip('data-vdnnhom=""', { dc: 'Mọi kho', hs: 'Mọi bộ phận' }[kq.loai] || 'Mọi điểm', null, !VDN.nhom, '#4338ca') + vdnDem(dong, 'nhom').map(function (x) {
     return ccNutChip('data-vdnnhom="' + h(x.t) + '"', x.t, x.so, VDN.nhom === x.t, '#4338ca');
   }).join('');
   var c3 = ccNutChip('data-vdntap="1"', 'Trong tin nhắc', +kq.tong || 0, true, '#075985') + (mr.khoa ? ccNutChip('data-vdnrong="1"', mr.chu, null, false, '#075985') : '');
@@ -247,7 +248,7 @@ function vdnVe() {
     /* Không xem được việc nào: hai hàng lọc không có gì để lọc, chỉ giữ hàng Phạm vi để mở màn của mình. */
     (dong.length ? locGon([
       { ten: 'Trạng thái', html: ccHang(c1) },
-      { ten: kq.loai === 'dc' ? 'Kho nhận' : 'Điểm làm', html: ccHang(c2) }]) : '') + ccNhanHang('Phạm vi') + ccHang(c3) +
+      { ten: { dc: 'Kho nhận', hs: 'Bộ phận' }[kq.loai] || 'Điểm làm', html: ccHang(c2) }]) : '') + ccNhanHang('Phạm vi') + ccHang(c3) +
     (+kq.an ? '<div style="font-size:13px;color:#93370d;line-height:1.5">' + h(kq.an + ' việc trong tin không thuộc phạm vi của bạn nên không hiện.') + '</div>' : '') + '</div>';
   var k = frame('Việc được nhắc', dau + '<div id="vdnDs">' + vdnDsHtml() + '</div><div style="height:20px"></div>');
   var o = k.querySelector('#vdnTim');

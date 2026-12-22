@@ -729,4 +729,33 @@ vagabond.patches.v930_tin_don_event
 vagabond.patches.dong_bo_cau_truc #v938
 vagabond.patches.dong_bo_cau_truc #v939
 vagabond.patches.dong_bo_cau_truc #v940
-vagabond.patches.dong_bo_cau_truc #v952
+vagabond.patches.dong_bo_cau_truc #v948
+vagabond.patches.dong_bo_cau_truc #v950
+vagabond.patches.dong_bo_cau_truc #v953
+vagabond.patches.dong_bo_cau_truc #v954
+vagabond.patches.dong_bo_cau_truc #v955
+vagabond.patches.v941_app_ai_moi_bo_phan
+vagabond.patches.dong_bo_cau_truc #v956
+vagabond.patches.dong_bo_cau_truc #v957
+vagabond.patches.dong_bo_cau_truc #v958
+vagabond.patches.dong_bo_cau_truc #v959
+vagabond.patches.dong_bo_cau_truc #v960
+vagabond.patches.dong_bo_cau_truc #v961
+vagabond.patches.dong_bo_cau_truc #v962
+vagabond.patches.dong_bo_cau_truc #v963
+vagabond.patches.dong_bo_cau_truc #v964
+vagabond.patches.dong_bo_cau_truc #v965
+vagabond.patches.dong_bo_cau_truc #v966
+vagabond.patches.dong_bo_cau_truc #v967
+vagabond.patches.dong_bo_cau_truc #v968
+vagabond.patches.v949_tin_brief
+vagabond.patches.v954_tin_ke_hoach
+vagabond.patches.v956_tin_khach_si
+vagabond.patches.v958_tin_giam_gia
+vagabond.patches.dong_bo_cau_truc #v969
+vagabond.patches.dong_bo_cau_truc #v970
+vagabond.patches.dong_bo_cau_truc #v971
+vagabond.patches.dong_bo_cau_truc #v972
+vagabond.patches.dong_bo_cau_truc #v973
+vagabond.patches.dong_bo_cau_truc #v974
+vagabond.patches.dong_bo_cau_truc #v977

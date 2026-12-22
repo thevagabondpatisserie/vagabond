@@ -178,6 +178,21 @@ async function mo(vai, k) { TRA = k; MOI = null; var m = dungMoi(vai); await m.g
     bang('đúng phần, đúng số', [g[0].ts.phan, g[0].ts.ban_luu, du.ngay_sinh, du.gioi_tinh, du.thuong_tru], ['co_ban', 4, '2001-03-14', 'Nữ', '12 Đường Giả']);
   });
 
+  await ca('v945 lưu tài khoản nhận lương: chọn trong danh sách rồi lưu gửi đúng tên; máy chủ giữ ô đã duyệt thì màn nói rõ, không báo Đã lưu', async function () {
+    var k = kq('Chưa gửi'); k.quyen.luu = 1; k.ho_so.ngan_hang = 'VCB - Ngân hàng Giả';
+    var m = await mo([], k);
+    bam(q(m, '[data-hsphan="ngan_hang"]')); await tick();
+    MOI = Object.assign(kq('Chưa gửi'), { giu_nguyen: ['ngân hàng', 'số tài khoản'], nguoi_duyet_chu: 'Kế toán hoặc giám đốc' });
+    bam(q(m, '[data-hsluu]')); await tick();
+    bang('gửi tên đang hiện', JSON.parse(goiTen(m, 'luu_phan')[0].ts.du_lieu).ngan_hang, 'VCB - Ngân hàng Giả');
+    bang('báo', m.toast, ['Ô đã duyệt được giữ nguyên: ngân hàng, số tài khoản. Cần đổi thì báo Kế toán hoặc giám đốc.']);
+    m = await mo([], k);
+    bam(q(m, '[data-hsphan="ngan_hang"]')); await tick();
+    MOI = Object.assign(kq('Chưa gửi'), { giu_nguyen: [] });
+    bam(q(m, '[data-hsluu]')); await tick();
+    bang('bình thường', m.toast, ['Đã lưu tài khoản nhận lương.']);
+  });
+
   await ca('mục Ẩn không hiện; Thông tin thêm không có ô dân tộc khi Cài đặt để Ẩn', async function () {
     var k = kq('Chưa gửi'); k.quyen.luu = 1;
     var m = await mo([], k);
@@ -402,7 +417,7 @@ async function mo(vai, k) { TRA = k; MOI = null; var m = dungMoi(vai); await m.g
   });
 
   await ca('v793 Codex #741: hồ sơ duyệt thay theo iPOS còn thiếu: có lời đồng ý, câu bổ sung; ô đã có khoá, ô trống sửa được; tệp đã có không tải lại, không xoá; tệp thiếu tải được', async function () {
-    var k = kq('Đã duyệt', { bo_sung: 1, quyen: { luu: 1, gui: 0, duyet: 0, tra_lai: 0 }, thieu: ['Đồng ý cho dùng thông tin hồ sơ', 'Căn cước: ảnh căn cước hai mặt'] });
+    var k = kq('Đã duyệt', { bo_sung: 1, nguon: 'iPOS HRM', quyen: { luu: 1, gui: 0, duyet: 0, tra_lai: 0 }, thieu: ['Đồng ý cho dùng thông tin hồ sơ', 'Căn cước: ảnh căn cước hai mặt'] });
     k.phan.forEach(function (p) { p.sua = p.k === 'cccd' ? 1 : 0; });
     k.ho_so.so_cccd = '079000000412'; k.ho_so.tep = { cccd_1: { ten: 'phan-gia-huy-cccd-1.jpg', kb: 312, loai: 'anh' } };
     var m = await mo([], k);

@@ -941,3 +941,295 @@ async function qmtXemBienLai(ten, nut, laPdf) {
     if (e.target === ov || e.target.hasAttribute('data-n')) { ov.remove(); if (anhUrl) URL.revokeObjectURL(anhUrl); }
   };
 }
+
+/* ==========================================================================
+   v958 GIẢM GIÁ FOOD APP (giam_gia_app.py, anh Việt 22/12/2026): món nên giảm trên GrabFood,
+   ShopeeFood, giảm bao nhiêu thì còn lãi. Đợt nào cũng chờ giám đốc duyệt; duyệt xong Marketing
+   tự cài trên app của sàn rồi bấm Đã cài. Máy chủ tính mọi số lãi, màn không tự tính.
+   Hàm vẽ brf*, kmk* nằm ở 75-bai-dang.js.
+   ========================================================================== */
+var GGA_P = 'vagabond.giam_gia_app.', GGA_TEN = 'Giảm giá Food App';
+var GGA = { tab: 'dx', kenh: '', merchant: '', nhom: '', tim: '', hien: 30, kq: null, tt: '', dkenh: '', khoang: '', dtim: '', trang: 1, f: null };
+var GGA_NHOM = { giam: ['Nên giảm', 'g'], combo: ['Ghép combo', 'w'], giu: ['Giữ giá', 'n'], khong: ['Không giảm', 'r'], chua: ['Chưa đủ số', 'n'] };
+var GGA_MAU = { 'Chờ giám đốc duyệt': 'w', 'Trả lại': 'r', 'Chờ cài trên sàn': 'w', 'Đã cài': 'g', 'Đã kết thúc': 'n', 'Quá hạn chưa cài': 'r', 'Đã huỷ': 'n' };
+
+/* Địa chỉ /giam-gia-food-app?mo=<mã> từ tin Zalo: mở thẳng đúng đợt. THUẦN. */
+function ggaMoTuDiaChi(tim, duong) {
+  if (String(duong || '').replace(/\/+$/, '') !== '/giam-gia-food-app') return '';
+  var mo = '';
+  try { mo = String(new URLSearchParams(String(tim || '')).get('mo') || '').trim(); } catch (e) { return ''; }
+  return /^[A-Za-z0-9-]{3,40}$/.test(mo) ? mo : '';
+}
+var GGA_MO = '', ggaKhoiPhuc = null;
+try { GGA_MO = ggaMoTuDiaChi(location.search, location.pathname); } catch (eGgaMo) { GGA_MO = ''; }
+
+/* Bỏ dấu để tìm. THUẦN. */
+function ggaBoDau(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d"); }
+function ggaTt(chu, mau) { return '<span class="st brf-tt ' + (mau || 'n') + '">' + h(chu) + '</span>'; }
+function ggaSo(n) { return money(Math.round((+n || 0) * 10) / 10); }
+/* Lãi tính từ phần đã đủ giá vốn: còn thiếu thì nói rõ bao nhiêu phần. THUẦN. */
+function ggaDuVon(r) { return r.ban_du < r.ban ? 'Lãi tính từ ' + ggaSo(r.ban_du) + '/' + ggaSo(r.ban) + ' phần đã đủ giá vốn.' : ''; }
+function ggaThem(t) { return t ? 'Thêm ' + t + '%' : 'Không cần'; }
+function ggaKhoang(d) { return brfNgay(d.tu_ngay) + ' đến ' + brfNgay(d.den_ngay); }
+function ggaTab(cho) {
+  return '<div style="margin-bottom:12px">' + glThanh([{ ma: 'dx', chu: 'Đề xuất', dang: GGA.tab === 'dx' }, { ma: 'dot', chu: 'Các đợt giảm' + (cho ? ' (' + cho + ')' : ''), dang: GGA.tab === 'dot' }], 'data-ggatab') + '</div>';
+}
+function ggaBamTab(e) {
+  var t = e.target.closest('[data-ggatab]');
+  if (!t) return false;
+  if (t.getAttribute('data-ggatab') !== GGA.tab) { GGA.tab = t.getAttribute('data-ggatab'); scrGga(); }
+  return true;
+}
+
+/* ---------------- đề xuất theo món ---------------- */
+async function scrGga() {
+  if (GGA_MO) {
+    var mo = GGA_MO; GGA_MO = '';
+    return go(function () { return scrGgaXem(mo); });
+  }
+  if (GGA.tab === 'dot') return ggaDot();
+  var con = vgbManNay(scrGga), kq;
+  kmkCss();
+  brfTai(GGA_TEN, 'Đang tính lãi từng món...');
+  try { kq = await api(GGA_P + 'de_xuat', { merchant: GGA.merchant, kenh: GGA.kenh }); }
+  catch (e) { if (con()) brfLoi(GGA_TEN, e, function () { scrGga(); }); return; }
+  if (!con() || GGA.tab !== 'dx') return;
+  GGA.kq = kq; GGA.merchant = kq.merchant; GGA.kenh = kq.kenh;
+  ggaVe();
+}
+function ggaLocMon(ds, nhom, tim) {
+  var q = ggaBoDau(tim || '').trim();
+  return (ds || []).filter(function (r) { return (!nhom || r.nhom === nhom) && (!q || ggaBoDau(r.ten + ' ' + r.item).indexOf(q) >= 0); });
+}
+function ggaMon(r, lap) {
+  var n = GGA_NHOM[r.nhom] || GGA_NHOM.chua, b = (r.bang || []).filter(function (x) { return x.muc === r.muc; })[0];
+  return '<div class="card" style="padding:14px"><div style="display:flex;flex-direction:row;gap:12px;align-items:flex-start">' + anhMon(r.anh) + '<div style="flex:1;min-width:0"><div class="brf-t">' + h(r.ten) + '</div>' +
+    '<div style="margin-top:6px">' + ggaTt(r.muc ? n[0] + ' ' + r.muc + '%' : n[0], n[1]) + '</div>' +
+    '<div class="brf-p">' + h([r.gia ? 'Giá ' + money(r.gia) + ' đ' : '', 'bán ' + ggaSo(r.ban) + ' phần', r.co_kho ? (r.ton === null ? 'chưa rõ tồn' : 'tồn ' + ggaSo(r.ton)) : ''].filter(Boolean).join(' · ')) + '</div></div></div>' +
+    '<div style="font-size:14px;line-height:1.5;margin-top:8px">' + h(r.ly_do) + '</div>' +
+    (r.du && ggaDuVon(r) ? '<div class="brf-g">' + h(ggaDuVon(r)) + '</div>' : '') +
+    (b ? '<div class="kmk-2"><div>Lãi mỗi phần còn<b>' + money(b.lai) + ' đ</b></div><div>Bán thêm để không giảm lãi<b>' + h(ggaThem(b.them)) + '</b></div></div>' : '') +
+    (r.dot ? '<button class="btn gh" data-ggaxem="' + h(r.dot.ma) + '" style="margin:12px 0 0;min-height:48px">Xem đợt giảm ' + r.dot.muc + '%: ' + h(r.dot.tt.toLowerCase()) + '</button>'
+      : lap && (r.bang || []).length && r.nhom !== 'khong' ? '<button class="btn gh" data-ggalap="' + h(r.item) + '" style="margin:12px 0 0;min-height:48px">' + (r.muc ? 'Lập đợt giảm' : 'Tự chọn mức giảm') + '</button>' : '') + '</div>';
+}
+function ggaVe() {
+  var kq = GGA.kq, dem = { tat_ca: 0 };
+  ggaLocMon(kq.mon, '', GGA.tim).forEach(function (r) { dem.tat_ca++; dem[r.nhom] = (dem[r.nhom] || 0) + 1; });
+  var ds = ggaLocMon(kq.mon, GGA.nhom, GGA.tim), cc = { ma: 'gga',
+    ho: [{ k: 'nhom', ds: Object.keys(GGA_NHOM).map(function (k) { return { k: k, ten: GGA_NHOM[k][0] }; }), dem: dem, chon: GGA.nhom, tatCa: 'Mọi món', mau: '#0d9488' }], tim: { gt: GGA.tim, goiY: 'Tìm tên món' } };
+  var dau = '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:10px">' +
+    (kq.kenh_ds.length > 1 ? glThanh(kq.kenh_ds.map(function (k) { return { ma: k, chu: k, dang: k === kq.kenh }; }), 'data-ggakenh') : '') +
+    (kq.cua_hang.length ? locGon([{ ten: 'Cửa hàng', phai: 1, html: kmHangChip(kq.cua_hang.map(function (c) { return ccNutChip('data-ggach="' + h(c.ma) + '"', h(c.ten), null, c.ma === kq.merchant, '#4338ca'); }).join('')) }]) : '') +
+    '<div class="brf-g" style="margin:0">' + h(kq.so_ngay ? 'Số thật của ' + kq.so_ngay + ' ngày có báo cáo, tới ' + brfNgay(kq.den) + '. Đủ hoá đơn và giá vốn: ' + money(kq.so_don_du) + '/' + money(kq.so_don) + ' đơn. Lãi đã trừ phí sàn, thuế, giá vốn, chưa trừ quảng cáo. Mức giảm giữ lãi từ ' + kq.san + '% giá bán, không quá ' + kq.tran + '%.'
+      : 'Chưa có báo cáo bán hàng của sàn trong 28 ngày qua. Báo cáo sàn gửi về hộp thư đối soát thì món tự hiện ở đây.') + '</div></div>';
+  var html = ggaTab(kq.cho_duyet + kq.cho_cai) + dau + (kq.mon.length ? dsCongCu(cc) : '') + (ds.length ? ds.slice(0, GGA.hien).map(function (r) { return ggaMon(r, kq.lap); }).join('')
+    : '<div class="emp"><div class="e1">🏷️</div><div class="e2">' + (kq.mon.length ? 'Không có món khớp. Bấm Mọi món hoặc xoá ô tìm.' : 'Chưa có món nào bán qua sàn này đã nối được hoá đơn.') + '</div></div>') +
+    (ds.length > GGA.hien ? '<button class="btn gh" id="ggaThem" style="min-height:48px">Xem thêm ' + Math.min(30, ds.length - GGA.hien) + ' món</button>' : '');
+  var b = frame(GGA_TEN, html);
+  b.onclick = function (e) {
+    var t;
+    if (ggaBamTab(e)) return;
+    if ((t = e.target.closest('[data-ggakenh]'))) { GGA.kenh = t.getAttribute('data-ggakenh'); GGA.merchant = ''; GGA.nhom = ''; GGA.hien = 30; return scrGga(); }
+    if ((t = e.target.closest('[data-ggach]'))) { GGA.merchant = t.getAttribute('data-ggach'); GGA.nhom = ''; GGA.hien = 30; return scrGga(); }
+    if ((t = e.target.closest('[data-ggaxem]'))) { var ma = t.getAttribute('data-ggaxem'); return go(function () { return scrGgaXem(ma); }); }
+    if ((t = e.target.closest('[data-ggalap]'))) { var it = t.getAttribute('data-ggalap'), r = kq.mon.filter(function (x) { return x.item === it; })[0]; if (r) ggaMoLap(r, kq); }
+  };
+  brfNut(b, 'ggaThem', function () { GGA.hien += 30; ggaVe(); });
+  dsCongCuNoi(b, cc, function (k, v) { if (k === 'nhom' || k === 'tim') { GGA[k] = v || ''; GGA.hien = 30; ggaVe(); } });
+}
+
+/* ---------------- lập, sửa đợt ---------------- */
+function ggaMoLap(r, kq) {
+  GGA.f = { ma: '', ban_luu: 0, khoa: Date.now().toString(36) + Math.random().toString(36).slice(2, 10), merchant: kq.merchant, kenh: kq.kenh, item: r.item, ten: r.ten, noi: kq.kenh + ' ' + (kq.cua_hang.filter(function (c) { return c.ma === kq.merchant; })[0] || {}).ten,
+    mon: r, muc: r.muc || r.bang[0].muc, tu_ngay: brfCong(today(), 1), so_ngay: 5, ghi_chu: '' };
+  ggaVaoLap();
+}
+function ggaMoSua(d) {
+  var m = d.nay, co = m && (m.bang || []).length;
+  if (!co) return baoTin('Món này hiện không còn mức giảm nào giữ đủ lãi nên không gửi lại được. Huỷ đợt này rồi chọn món khác.');
+  GGA.f = { ma: d.name, ban_luu: d.ban_luu, khoa: '', merchant: d.merchant, kenh: d.kenh, item: d.item, ten: d.ten_mon, noi: d.kenh + ' ' + d.ten_cua_hang, mon: m, muc: m.bang.some(function (x) { return x.muc === d.muc; }) ? d.muc : m.bang[m.bang.length - 1].muc,
+    tu_ngay: d.tu_ngay < today() ? today() : d.tu_ngay, so_ngay: [3, 5, 7].indexOf(d.so_ngay) >= 0 ? d.so_ngay : 5, ghi_chu: d.ghi_chu || '' };
+  ggaVaoLap();
+}
+/* Khoá bản nháp: đợt đang sửa thì theo đợt, đợt mới thì theo cửa hàng và món. THUẦN. */
+function ggaKhoaNhap(f) { return f.ma || f.merchant + '~' + f.item; }
+function ggaVaoLap() { var k = ggaKhoaNhap(GGA.f); go(function () { return scrGgaLap(k); }); }
+/* Bản nháp chỉ giữ lựa chọn và ghi chú. Lãi, tồn, mức được chọn luôn đọc lại từ máy chủ. THUẦN. */
+function ggaNhap(f) { var r = {}; Object.keys(f).forEach(function (k) { if (k !== 'mon') r[k] = f[k]; }); return r; }
+async function ggaDocMon(f, k) {
+  var con = vgbManNay(scrGgaLap), m = null, d, tieu = f.ma ? 'Sửa đợt giảm giá' : 'Lập đợt giảm giá';
+  brfTai(tieu, 'Đang đọc lại lãi và tồn...');
+  try {
+    if (f.ma) { d = await api(GGA_P + 'chi_tiet', { ma: f.ma }); m = d.nay; }
+    else { d = await api(GGA_P + 'de_xuat', { merchant: f.merchant, kenh: f.kenh }); m = d.merchant === f.merchant ? d.mon.filter(function (r) { return r.item === f.item; })[0] : null; }
+  } catch (e) { if (con()) brfLoi(tieu, e, function () { scrGgaLap(k); }); return; }
+  if (!con() || GGA.f !== f) return;
+  if (!m || !(m.bang || []).length) {
+    GGA.f = null;
+    baoTin('Món này hiện không còn mức giảm nào giữ đủ lãi nên không lập tiếp được. Chọn món khác.');
+    return go(function () { return scrGga(); }, true);
+  }
+  f.mon = m;
+  if (!m.bang.some(function (x) { return x.muc === f.muc; })) { f.muc = m.bang[m.bang.length - 1].muc; toast('Giá vốn đã đổi, mức giảm cao nhất giờ là ' + f.muc + '%.', 4000); }
+  if (f.tu_ngay < today()) f.tu_ngay = today();
+  ggaVeLap(k);
+}
+/* Bảng so bây giờ với sau khi giảm. THUẦN. */
+function ggaBang(m, x) {
+  var hang = function (a, b, c, dau) { return '<div style="display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px;padding:11px 0;' + (dau ? '' : 'border-top:1px solid #eaecf0;') + 'font-size:14px;align-items:center"><span style="color:#5a6070">' + a + '</span><span style="text-align:right">' + b + '</span><b style="text-align:right">' + c + '</b></div>'; };
+  return hang('', 'Bây giờ', 'Sau khi giảm', 1) + hang('Giá khách trả', money(m.tra) + ' đ', money(x.gia) + ' đ') + hang('Lãi mỗi phần', money(m.lai_nay) + ' đ', money(x.lai) + ' đ') + hang('Bán mỗi tuần để lãi bằng nhau', ggaSo(m.tuan) + ' phần', money(x.tuan) + ' phần');
+}
+function scrGgaLap(k) {
+  if (ggaKhoiPhuc) { GGA.f = ggaKhoiPhuc; ggaKhoiPhuc = null; }
+  var f = GGA.f;
+  if (!f || ggaKhoaNhap(f) !== k) return go(function () { return scrGga(); }, true);
+  kmkCss();
+  return f.mon ? ggaVeLap(k) : ggaDocMon(f, k);
+}
+function ggaVeLap(k) {
+  var f = GGA.f, con = vgbManNay(scrGgaLap), tieu = f.ma ? 'Sửa đợt giảm giá' : 'Lập đợt giảm giá';
+  var m = f.mon, x = m.bang.filter(function (b) { return b.muc === f.muc; })[0];
+  var html = '<div class="card" style="padding:14px;display:flex;flex-direction:row;gap:12px;align-items:center">' + anhMon(m.anh) + '<div style="flex:1;min-width:0"><div class="brf-t">' + h(m.ten) + '</div><div class="brf-p">' + h([f.noi, m.co_kho && m.ton !== null ? 'tồn ' + ggaSo(m.ton) + ' phần' : ''].filter(Boolean).join(' · ')) + '</div></div></div>' +
+    '<div class="card" style="padding:14px"><div class="brf-n">Giảm bao nhiêu</div><div class="brf-c">' + m.bang.map(function (b) { return posChipNut('data-ggam="' + b.muc + '"', b.muc + '%', f.muc === b.muc, false, '#0d9488'); }).join('') + '</div>' +
+    '<div class="brf-g">' + (m.muc ? 'Hệ thống đề xuất ' + m.muc + '%. ' : '') + 'Mức làm lãi xuống quá thấp không hiện ra để chọn.</div><div style="margin-top:6px">' + ggaBang(m, x) + '</div></div>' +
+    '<div class="card" style="padding:14px"><div class="brf-n">Ngày bắt đầu</div>' + brfOChon('ggaTu', kmkNgayNam(f.tu_ngay), 'Chọn ngày') +
+    '<div class="brf-n">Số ngày chạy</div><div class="brf-c">' + [3, 5, 7].map(function (n) { return posChipNut('data-ggan="' + n + '"', n + ' ngày', f.so_ngay === n, false, '#0d9488'); }).join('') + '</div>' +
+    '<div class="brf-g">Chạy ' + h(ggaKhoang({ tu_ngay: f.tu_ngay, den_ngay: brfCong(f.tu_ngay, f.so_ngay - 1) })) + '.</div>' +
+    '<label class="brf-n" for="ggaGc" style="display:block">Ghi chú cho giám đốc <span>(nếu có)</span></label><textarea class="nt" id="ggaGc" rows="2" style="margin:0" placeholder="Ví dụ: đặt kèm đơn từ 150.000 đ">' + h(f.ghi_chu) + '</textarea></div>';
+  var b = frame(tieu, html, { footer: '<button class="btn" id="ggaGui" style="margin:0">Gửi giám đốc duyệt</button>' });
+  b.oninput = function () { var o = document.getElementById('ggaGc'); if (o) f.ghi_chu = o.value; };
+  b.onclick = function (e) {
+    var t;
+    if ((t = e.target.closest('[data-ggam]'))) { f.muc = +t.getAttribute('data-ggam'); return scrGgaLap(k); }
+    if ((t = e.target.closest('[data-ggan]'))) { f.so_ngay = +t.getAttribute('data-ggan'); return scrGgaLap(k); }
+  };
+  brfNut(b, 'ggaTu', function () { hoiNgay(f.tu_ngay, 'Ngày bắt đầu giảm').then(function (v) { if (!v || GGA.f !== f) return; if (v < today()) return toast('Chọn từ hôm nay trở đi.'); f.tu_ngay = v; if (con()) scrGgaLap(k); }); });
+  brfNut(b, 'ggaGui', ggaGui);
+}
+async function ggaGui() {
+  var f = GGA.f, d, con = vgbManNay();
+  if (!f || GGA.dang) return;
+  GGA.dang = 1; busy(true);
+  try { d = await api('vagabond.giam_gia_app.gui', { ma: f.ma, ban_luu: f.ban_luu, khoa_tao: f.khoa, du_lieu: JSON.stringify({ merchant: f.merchant, item: f.item, muc: f.muc, so_ngay: f.so_ngay, tu_ngay: f.tu_ngay, ghi_chu: f.ghi_chu }) }); }
+  catch (e) { busy(false); GGA.dang = 0; return baoTin(errMsg(e)); }
+  busy(false); GGA.dang = 0;
+  if (d.xung_dot && d.quyen.sua) {
+    /* Chữ và mức đang chọn còn nguyên; bấm Gửi lần nữa là thay bản vừa đổi. */
+    if (GGA.f === f) f.ban_luu = d.ban_luu;
+    return baoTin('Đợt này vừa được đổi ở máy khác thành giảm ' + d.muc + '%, ' + ggaKhoang(d) + ', nên chưa gửi. Muốn thay bằng bản đang sửa thì bấm Gửi lần nữa.');
+  }
+  if (GGA.f === f) GGA.f = null;
+  if (d.xung_dot) baoTin('Đợt này vừa được đổi ở máy khác, giờ là ' + d.trang_thai + ', nên không sửa được nữa.');
+  else toast('Đã gửi giám đốc duyệt.');
+  if (!con()) return;
+  if (f.ma) return back();
+  go(function () { return scrGgaXem(d.name); }, true);
+}
+
+/* ---------------- các đợt ---------------- */
+function ggaDongDot(r) {
+  return '<div class="brf-d" role="button" tabindex="0" data-phim="1" data-ggaxem="' + h(r.name) + '">' + anhMon(r.anh) + '<div style="flex:1;min-width:0"><div class="brf-t">' + h(r.ten_mon) + ', giảm ' + r.muc + '%</div>' +
+    '<div style="margin-top:6px">' + ggaTt(r.trang_thai, GGA_MAU[r.trang_thai]) + '</div><div class="brf-p">' + h(ggaKhoang(r) + ' · ' + r.kenh + ' ' + r.ten_cua_hang) + '</div>' +
+    '<div class="brf-p" style="margin-top:0">Lãi mỗi phần còn ' + money(r.lai || 0) + ' đ, bán thêm ' + (r.them || 0) + '% thì tổng lãi không giảm</div></div></div>';
+}
+async function ggaDot() {
+  var con = vgbManNay(scrGga), kq;
+  kmkCss();
+  brfTai(GGA_TEN, 'Đang đọc các đợt giảm...');
+  try { kq = await api(GGA_P + 'danh_sach', { trang_thai: GGA.tt, kenh: GGA.dkenh, khoang: GGA.khoang, tim: GGA.dtim, trang: GGA.trang }); }
+  catch (e) { if (con()) brfLoi(GGA_TEN, e, function () { scrGga(); }); return; }
+  if (!con() || GGA.tab !== 'dot') return;
+  var cc = { ma: 'ggad', ho: [
+    { k: 'tt', ds: Object.keys(GGA_MAU).map(function (x) { return { k: x, ten: x }; }), dem: kq.dem_tt, chon: GGA.tt, tatCa: 'Mọi trạng thái', mau: '#0d9488' },
+    { k: 'dkenh', ds: ['GrabFood', 'ShopeeFood'].map(function (x) { return { k: x, ten: x }; }), dem: kq.dem_kenh, chon: GGA.dkenh, tatCa: 'Mọi sàn' },
+    { k: 'khoang', ds: [{ k: 'd30', ten: '30 ngày qua' }, { k: 'd90', ten: '90 ngày qua' }], chon: GGA.khoang, tatCa: 'Mọi ngày', mau: '#b45309' }], tim: { gt: GGA.dtim, goiY: 'Tìm tên món, cửa hàng' } };
+  var loc = GGA.tt || GGA.dkenh || GGA.khoang || GGA.dtim;
+  var html = ggaTab(0) + dsCongCu(cc) + (kq.ds.length ? '<div class="card" style="padding:2px 14px">' + kq.ds.map(ggaDongDot).join('') + '</div>'
+    : '<div class="emp"><div class="e1">🏷️</div><div class="e2">' + (loc ? 'Không có đợt khớp bộ lọc. Bấm Mọi trạng thái, Mọi sàn, Mọi ngày hoặc xoá ô tìm.' : 'Chưa có đợt giảm nào. Bấm Đề xuất để xem món nên giảm rồi lập đợt đầu tiên.') + '</div></div>') +
+    (kq.trang > 1 || kq.con_nua ? '<div class="brf-f" style="margin-top:10px"><button class="btn gh" id="ggaTruoc"' + (kq.trang > 1 ? '' : ' disabled') + '>Trang trước</button><button class="btn gh" id="ggaSau"' + (kq.con_nua ? '' : ' disabled') + '>Trang sau</button></div>' : '');
+  var b = frame(GGA_TEN, html);
+  b.onclick = function (e) {
+    if (ggaBamTab(e)) return;
+    var t = e.target.closest('[data-ggaxem]');
+    if (t) { var ma = t.getAttribute('data-ggaxem'); go(function () { return scrGgaXem(ma); }); }
+  };
+  brfNut(b, 'ggaTruoc', function () { GGA.trang = Math.max(1, kq.trang - 1); scrGga(); });
+  brfNut(b, 'ggaSau', function () { GGA.trang = kq.trang + 1; scrGga(); });
+  dsCongCuNoi(b, cc, function (k, v) {
+    k = k === 'tim' ? 'dtim' : k;
+    if (k === 'tt' || k === 'dkenh' || k === 'khoang' || k === 'dtim') GGA[k] = v || '';
+    GGA.trang = 1; scrGga();
+  });
+}
+
+/* ---------------- một đợt ---------------- */
+async function scrGgaXem(ma) {
+  var con = vgbManNay(scrGgaXem), d;
+  kmkCss();
+  brfTai(GGA_TEN, 'Đang mở...');
+  try { d = await api(GGA_P + 'chi_tiet', { ma: ma }); }
+  catch (e) { if (con()) brfLoi(GGA_TEN, e, function () { scrGgaXem(ma); }); return; }
+  if (con()) ggaXemVe(d);
+}
+/* Số đã đổi từ lúc gửi: giá vốn tăng, món hết hàng. Rỗng là không có gì đáng báo. THUẦN. */
+function ggaLech(d) {
+  if (d.trang_thai !== 'Chờ giám đốc duyệt' && d.trang_thai !== 'Trả lại') return '';
+  var n = d.nay, x = n && (n.bang || []).filter(function (b) { return b.muc === d.muc; })[0];
+  if (!n || !n.du) return 'Hiện không đọc lại được giá vốn của món này, số bên dưới là số lúc gửi.';
+  if (!x) return 'Tính lại hôm nay: giảm ' + d.muc + '% không còn giữ đủ mức lãi tối thiểu. Nên trả lại để chọn mức thấp hơn.';
+  if (n.co_kho && n.ton !== null && n.ton <= 0) return 'Món này hiện hết hàng ở kho bán.';
+  if (x.lai < d.so.lai * 0.95) return 'Tính lại hôm nay: lãi mỗi phần sau khi giảm còn ' + money(x.lai) + ' đ, thấp hơn lúc gửi.';
+  return '';
+}
+function ggaKetQua(d) {
+  var k = d.ket_qua;
+  if (!k) return d.trang_thai === 'Đã cài' || d.trang_thai === 'Đã kết thúc' ? '<div class="card" style="padding:14px"><div class="brf-n">Kết quả</div><div style="font-size:14px;line-height:1.5">Chưa có báo cáo của sàn cho ngày chạy đợt này. Báo cáo về thì số bán tự hiện.</div></div>' : '';
+  return '<div class="card" style="padding:14px"><div class="brf-n">Kết quả' + (k.so_ngay < k.tong_ngay ? ' <span>(mới có ' + k.so_ngay + '/' + k.tong_ngay + ' ngày báo cáo)</span>' : '') + '</div>' +
+    '<div class="kmk-2"><div>Bán được<b>' + ggaSo(k.ban) + ' phần</b></div><div>Bình thường bán<b>' + ggaSo(k.thuong) + ' phần</b></div></div>' +
+    '<div class="brf-t" style="margin-top:12px;color:' + (k.hon === null ? '#4b5563' : k.hon >= 0 ? '#0b6b36' : '#a82626') + '">' + (k.hon === null ? 'Mới đủ giá vốn ' + ggaSo(k.ban_du) + '/' + ggaSo(k.ban) + ' phần nên chưa so được lãi.' : (k.hon >= 0 ? 'Lãi hơn ' : 'Lãi kém ') + money(Math.abs(k.hon)) + ' đ so với không giảm') + '</div></div>';
+}
+function ggaXemVe(d) {
+  var q = d.quyen, s = d.so || {}, lech = ggaLech(d), qua = d.trang_thai === 'Chờ giám đốc duyệt' && d.tu_ngay < today();
+  var html = '<div class="card" style="padding:14px"><div style="display:flex;flex-direction:row;gap:12px;align-items:flex-start">' + anhMon(d.anh) + '<div style="flex:1;min-width:0"><div class="brf-t" style="font-size:17px">' + h(d.ten_mon) + ', giảm ' + d.muc + '%</div>' +
+    '<div style="margin-top:6px">' + ggaTt(d.trang_thai, GGA_MAU[d.trang_thai]) + '</div></div></div>' +
+    '<div class="brf-p" style="margin-top:10px">' + h(d.kenh + ' ' + d.ten_cua_hang) + '<br>' + h(ggaKhoang(d) + ', ' + d.so_ngay + ' ngày') + '<br>' + h(d.ten_lap + ' lập' + (d.ten_duyet ? ', ' + d.ten_duyet + ' duyệt' : '')) + '</div>' +
+    (d.ghi_chu ? '<div style="font-size:14px;line-height:1.5;margin-top:8px;white-space:pre-line;overflow-wrap:anywhere">' + h(d.ghi_chu) + '</div>' : '') +
+    (d.trang_thai === 'Trả lại' ? '<div style="font-size:14px;line-height:1.5;margin-top:8px;color:#a82626;overflow-wrap:anywhere">Lý do trả lại: ' + h(d.ly_do_tra) + '</div>' : '') +
+    (d.ly_do_huy ? '<div style="font-size:14px;line-height:1.5;margin-top:8px;overflow-wrap:anywhere">' + (d.trang_thai === 'Đã huỷ' ? 'Lý do huỷ: ' : 'Lý do dừng sớm: ') + h(d.ly_do_huy) + '</div>' : '') + '</div>' +
+    (lech ? '<div class="card" style="padding:12px 14px;background:#fffaeb;border:1.5px solid #fedf89"><div style="font-size:14px;color:#7a2e0e;line-height:1.5">' + h(lech) + '</div></div>' : '') +
+    (qua ? '<div class="card" style="padding:12px 14px;background:#fffaeb;border:1.5px solid #fedf89"><div style="font-size:14px;color:#7a2e0e;line-height:1.5">Ngày bắt đầu đã qua. Duyệt bây giờ thì đợt chạy ' + h(ggaKhoang({ tu_ngay: today(), den_ngay: brfCong(today(), d.so_ngay - 1) })) + '.</div></div>' : '') +
+    (q.cai ? '<div class="card" style="padding:14px;border:1.5px solid #0d9488"><div class="brf-n">Việc của Marketing</div><div style="font-size:15px;line-height:1.6">1. Mở app ' + h(d.kenh === 'GrabFood' ? 'GrabMerchant' : 'ShopeeFood Partner') + ', tạo khuyến mãi giảm ' + d.muc + '% cho món này.<br>2. Đặt đúng ngày ' + h(ggaKhoang(d)) + ' để sàn tự tắt.<br>3. Quay lại đây bấm Đã cài.</div></div>' : '') +
+    ggaKetQua(d) +
+    '<div class="card" style="padding:14px"><div class="brf-n">Số lúc gửi duyệt</div>' + ggaBang({ tra: s.gia_nay, lai_nay: s.lai_nay, tuan: Math.round((s.ban_ngay || 0) * 70) / 10 }, s) +
+    '<div class="brf-g">Bán ' + ggaSo(s.ban) + ' phần trong ' + (s.so_ngay_doc || 0) + ' ngày có báo cáo. ' + (ggaDuVon(s) ? ggaDuVon(s) + ' ' : '') + (s.them ? 'Phải bán thêm ' + s.them + '% thì tổng lãi mới bằng bây giờ.' : '') + '</div></div>' +
+    '<div class="card" style="padding:14px"><div class="brf-n">Nhật ký (' + d.nhat_ky.length + ')</div>' + kmkGon(d.nhat_ky.map(function (x) { return '<div class="brf-r"><div class="nd">' + h(x.chu) + '<div class="brf-g" style="margin-top:2px">' + h(brfNgay(x.luc) + ' ' + String(x.luc || '').slice(11, 16) + ' · ' + x.nguoi) + '</div></div></div>'; }), 'dòng') + '</div>' +
+    (q.sua && !q.duyet || q.huy || q.dung ? '<div class="brf-f">' + (q.sua && d.trang_thai !== 'Trả lại' ? '<button class="btn gh" id="ggaSua">Sửa</button>' : '') + (q.huy ? '<button class="btn gh" id="ggaHuy">Huỷ đợt</button>' : '') + (q.dung ? '<button class="btn gh" id="ggaDung">Dừng sớm</button>' : '') + '</div>' : '');
+  var chan = q.duyet ? '<div class="brf-f"><button class="btn gh" id="ggaTra">Trả lại</button><button class="btn" id="ggaDuyet">Duyệt giảm ' + d.muc + '%</button></div>'
+    : q.cai ? '<button class="btn" id="ggaCai" style="margin:0">Đã cài trên ' + h(d.kenh) + '</button>' : q.sua && d.trang_thai === 'Trả lại' ? '<button class="btn" id="ggaSua" style="margin:0">Sửa và gửi lại</button>' : '';
+  var b = frame(GGA_TEN, html, chan ? { footer: chan } : null);
+  brfNut(b, 'ggaSua', function () { ggaMoSua(d); });
+  brfNut(b, 'ggaDuyet', function () { ggaLam(d, 'duyet', {}, 'Đã duyệt, Marketing sẽ cài trên ' + d.kenh + '.'); });
+  brfNut(b, 'ggaTra', function () { ggaHoi(d, 'tra_lai', 'Trả lại đợt giảm giá', 'Cần sửa gì', 'Đã trả lại.'); });
+  brfNut(b, 'ggaHuy', function () { ggaHoi(d, 'huy', 'Huỷ đợt giảm giá', 'Vì sao huỷ', 'Đã huỷ đợt.'); });
+  brfNut(b, 'ggaDung', function () { ggaHoi(d, 'dung_som', 'Dừng sớm đợt giảm giá', 'Vì sao dừng (nhớ tắt khuyến mãi trên ' + d.kenh + ')', 'Đã ghi dừng sớm. Nhớ tắt khuyến mãi trên ' + d.kenh + '.'); });
+  brfNut(b, 'ggaCai', async function () {
+    if (await xacNhan('Trên ' + d.kenh + ' đã có khuyến mãi giảm ' + d.muc + '% cho ' + d.ten_mon + ', ' + ggaKhoang(d) + '?', 'Đã cài trên sàn', 'Đã cài đúng')) ggaLam(d, 'da_cai', {}, 'Đã ghi. Hết đợt, số bán tự hiện ở đây.');
+  });
+}
+async function ggaHoi(d, ham, tieu, nhan, xong) {
+  var con = vgbManNay(), ly = await hoiChu(tieu, nhan, '', { nhieu_dong: 1 });
+  if (ly === null || ly === undefined || !con()) return;
+  if (String(ly).trim().length < 3) return toast('Ghi ngắn lý do.');
+  ggaLam(d, ham, { ly_do: ly }, xong);
+}
+async function ggaLam(d, ham, them, xong) {
+  if (GGA.dang) return;
+  var con = vgbManNay(), r;
+  GGA.dang = 1; busy(true);
+  try { r = await api(GGA_P + ham, Object.assign({ ma: d.name, ban_luu: d.ban_luu }, them)); }
+  catch (e) { busy(false); GGA.dang = 0; return baoTin(errMsg(e)); }
+  busy(false); GGA.dang = 0;
+  if (r.xung_dot) baoTin('Đợt này vừa được đổi ở máy khác nên chưa ghi. Xem lại số mới rồi bấm lại.');
+  else toast(xong, 3000);
+  if (con()) ggaXemVe(r);
+}

@@ -98,7 +98,7 @@ def _che_do():
 
 @ca("v701 Cài đặt nhân sự nhóm Hồ sơ: trống là mặc định, 0 là 0, ô không gửi thì giữ, ngoài khoảng bị chặn")
 def _cai_dat():
-	la("chưa điền: mặc định", hs.lay_cai_dat({}), dict(hs.MAC_DINH, muc=MD))
+	la("chưa điền: mặc định", hs.lay_cai_dat({}), dict(hs.MAC_DINH, muc=MD, moc_han={}))
 	la("0 ngày nhắc giữ 0", hs.lay_cai_dat({"nhac_truoc_ngay": 0, "giu_giay_to_ngay": 0})["nhac_truoc_ngay"], 0)
 	loi, gt = hs.kiem_cai_dat({"nhac_truoc_ngay": "0", "giu_giay_to_ngay": "", "nen_kb": "400"})
 	la("lưu 0, trống, số", (loi, gt), ("", {"nhac_truoc_ngay": 0, "giu_giay_to_ngay": None, "nen_kb": 400}))

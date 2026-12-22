@@ -19,7 +19,9 @@ Bản này gom về một chỗ:
 Mọi hàm ở đây THUẦN, không chạm Frappe, để ca kiểm chạy được trên CI.
 """
 
+import queue
 import re
+import threading
 
 MO_HINH_MAC_DINH = "claude-sonnet-5-5"
 # Mô hình rẻ nhất đọc được ảnh: một nguồn cho mọi việc đọc ảnh (đọc sổ công thức v880, đọc tem máy
@@ -379,6 +381,48 @@ def _ghi_chi_phi(viec, mo_hinh, r):
 		chi_phi_ai.ghi(viec, mo_hinh, usage)
 	except Exception:
 		pass
+
+
+class CoHan:
+	"""requests có HẠN TỔNG: mọi lời gọi qua nó, kể cả đọc danh sách mô hình và gọi lại khi đổi mô hình
+	trong goi(), chỉ được chờ phần thời gian còn lại tới het_luc. Hết giờ thì ném rq.Timeout như một
+	lần chờ quá lâu bình thường, không đưa timeout âm cho requests (Codex #952).
+
+	timeout của requests tính cho TỪNG lời gọi, nên một lượt goi() đổi mô hình có thể chờ gấp mấy lần. Trong
+	một lời gọi nó cũng chỉ tính từng quãng chờ dữ liệu: phản hồi về nhỏ giọt thì không bao giờ hết giờ
+	(Codex #950). Nên lời gọi chạy ở luồng phụ, luồng chính chỉ chờ tới hạn, bao cả lúc kết nối, nhận đầu
+	và nhận thân. Luồng phụ chỉ gọi mạng, không chạm Frappe; quá hạn thì bỏ kết quả của nó."""
+
+	def __init__(self, rq, het_luc, dong_ho):
+		self._rq, self._het_luc, self._dong_ho = rq, het_luc, dong_ho
+
+	def _goi(self, ham, *a, **k):
+		con = self._het_luc - self._dong_ho()
+		if con < 1:
+			raise self._rq.Timeout("het han tong")
+		k["timeout"] = min(k.get("timeout") or con, con)
+		hop = queue.Queue(1)
+
+		def chay():
+			try:
+				hop.put((ham(*a, **k), None))
+			except BaseException as e:
+				hop.put((None, e))
+
+		threading.Thread(target=chay, daemon=True).start()
+		try:
+			r, loi = hop.get(timeout=con)
+		except queue.Empty:
+			raise self._rq.Timeout("het han tong") from None
+		if loi is not None:
+			raise loi
+		return r
+
+	def get(self, *a, **k):
+		return self._goi(self._rq.get, *a, **k)
+
+	def post(self, *a, **k):
+		return self._goi(self._rq.post, *a, **k)
 
 
 def goi(rq, khoa, mo_hinh, dung_than, cho, api="https://api.anthropic.com/v1/messages", viec="khac"):

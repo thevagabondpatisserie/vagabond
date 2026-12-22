@@ -434,7 +434,7 @@ var SDD_QUYEN = ['Sales User', 'Sales Manager', 'System Manager', 'VGB - Quản 
   'Accounts User', 'Accounts Manager', 'Giám đốc'];
 function coQuyenSdd() { return SDD_QUYEN.some(function (v) { return hasRole(v); }); }
 
-var sdd = { diem: null, nguon: '', tt: '', ngay: '', tim: '', tu: '', den: '', kq: null };
+var sdd = { diem: null, nguon: '', tt: '', yc: '', ngay: '', tim: '', tu: '', den: '', kq: null };
 /* Màu chip trạng thái theo bảng chung 2b.3: vàng chờ, xanh dương đang, đỏ cần xử,
    xanh lá xong, xám huỷ. Màu luôn đi kèm chữ. */
 var SDD_MAU = {
@@ -494,6 +494,47 @@ function sddChipTt(r) {
   return '<span style="background:' + m.nen + ';color:' + m.chu + ';border-radius:999px;padding:3px 9px;font-size:13px;font-weight:700;white-space:nowrap">' +
     m.ic + ' ' + h(dsNhanGon(r.nhan_tt || '')) + '</span>';
 }
+/* v964 (anh Việt 22/12/2026): đơn đã thành đơn đặt trước ERP và đã lên yêu cầu sản xuất chưa. */
+var SDD_YC = [
+  { k: 'loi', ten: 'Chưa vào ERP', ic: '⚠️', nen: '#fee2e2', chu: '#991b1b' },
+  { k: 'doi', ten: 'Đổi sau YCSX', ic: '🔁', nen: '#fee2e2', chu: '#991b1b' },
+  { k: 'chua', ten: 'Chưa lên YCSX', ic: '⏳', nen: '#fef3c7', chu: '#92400e' },
+  { k: 'mot_phan', ten: 'Lên một phần', ic: '⏳', nen: '#fef3c7', chu: '#92400e' },
+  { k: 'du', ten: 'Đã lên YCSX', ic: '✅', nen: '#dcfce7', chu: '#166534' }
+];
+/* THUẦN: khoá tình trạng của một dòng. Đơn đã giao không còn việc với bếp; đơn huỷ chỉ hiện khi
+   từng lên YCSX (bếp cần biết để bớt). */
+function sddYcKhoa(r) {
+  if (r.erp_loi) return 'loi';
+  if (r.tt === 'da_giao') return '';
+  if (r.tt === 'da_huy') return r.ycsx === 'doi' ? 'doi' : '';
+  return r.ycsx || '';
+}
+function sddYcTen(r, x) { return x.k === 'doi' && r.tt === 'da_huy' ? 'Huỷ sau YCSX' : x.ten; }
+function sddYcChip(r) {
+  var k = sddYcKhoa(r), x = SDD_YC.filter(function (y) { return y.k === k; })[0];
+  return x ? '<span data-sddyc="' + k + '" style="background:' + x.nen + ';color:' + x.chu + ';border-radius:999px;padding:3px 9px;font-size:13px;font-weight:700;white-space:nowrap">' +
+    x.ic + ' ' + sddYcTen(r, x) + '</span>' : '';
+}
+/* Khối ĐƠN ĐẶT TRƯỚC ERP ở chi tiết đơn. */
+function sddKhoiErp(r) {
+  var yc = sddYcKhoa(r);
+  if (!r.so && !r.erp_loi) return '';
+  return sddKhoi('ĐƠN ĐẶT TRƯỚC ERP',
+    (r.so ? sddDongXem('Số đơn ERP', '<b>' + h(r.so) + '</b>') : '') +
+    (r.erp_loi ? sddDongXem('Chưa vào ERP', '<span style="color:#b42318">' + h(r.erp_loi) + '</span>') : '') +
+    (yc && yc !== 'loi' ? sddDongXem('Yêu cầu sản xuất', sddYcChip(r) + ((r.ycsx_phieu || []).length ? '<div style="margin-top:4px">' + r.ycsx_phieu.map(h).join(', ') + '</div>' : '')) : '') +
+    (yc === 'doi' ? '<div style="font-size:13.5px;color:#475467;padding:8px 0;line-height:1.5">Đơn đổi món, số lượng, ngày nhận hoặc huỷ sau khi đã gửi bếp. Báo bếp rồi bấm nút dưới.</div>' +
+      '<button type="button" class="btn gh" data-sddbao="' + h(r.so) + '" style="margin:0;width:100%;min-height:48px">Đã báo bếp</button>' : ''));
+}
+function sddGanErp(ov) {
+  var b = ov.querySelector('[data-sddbao]');
+  if (b) b.onclick = async function () {
+    b.disabled = true;
+    try { await api('vagabond.don_ve_erp.da_bao_bep', { so: b.getAttribute('data-sddbao') }); toast('Đã ghi: bếp đã được báo.'); ov.remove(); go(scrSoDonDatTruoc, true); }
+    catch (e) { b.disabled = false; toast(errMsg(e), 5000); }
+  };
+}
 function sddMonChu(r) {
   var ds = r.mon || [];
   if (!ds.length) return 'Chưa có món';
@@ -532,7 +573,7 @@ function sddThe(r, kq) {
     '<div style="font-size:13px;color:#475467;margin-top:5px;display:flex;flex-wrap:wrap;gap:4px 10px">' +
     '<span style="overflow-wrap:anywhere">' + noi + '</span>' +
     (Number(r.thu) > 0 ? '<b style="color:#344054">💵 Thu ' + money(r.thu) + 'đ</b>' : '') +
-    (!r.diem ? '<b style="color:#b45309">Chưa rõ điểm</b>' : '') +
+    (!r.diem ? '<b style="color:#b45309">Chưa rõ điểm</b>' : '') + sddYcChip(r) +
     '<span style="color:#667085">' + h(r.nhan_nguon) + ' · ' + h(r.ma) + '</span></div>' +
     '</div></div>';
 }
@@ -591,7 +632,7 @@ function sddTomTat(rows, kq, soTre) {
 function sddVeDs(rows, kq) {
   var ds = rows.filter(function (r) { return sddKhop(r, sdd.tim); });
   if (!ds.length) {
-    var coLoc = sdd.tim || sdd.tt || sdd.nguon || sdd.ngay || sdd.diem;
+    var coLoc = sdd.tim || sdd.tt || sdd.nguon || sdd.ngay || sdd.diem || sdd.yc;
     return '<div class="card"><div class="emp" style="padding:24px"><div class="e1">📒</div><div>' +
       (coLoc ? 'Không có đơn nào khớp bộ lọc trong ' + h(sddPhamVi(kq)) + (sdd.tt ? ', trạng thái ' + h(((kq.tt || []).filter(function (t) { return t.k === sdd.tt; })[0] || { ten: sdd.tt }).ten) : '') +
         (sdd.tim ? ', tìm "' + h(sdd.tim) + '"' : '') + '. Bấm Mọi điểm, Mọi nguồn, Tất cả hoặc Mọi ngày để xem hết.' :
@@ -664,7 +705,10 @@ async function scrSoDonDatTruoc() {
   var theoDiem = theoNgay.filter(function (r) { return sddDungDiem(r, sdd.diem); });
   var theoNguon = theoDiem.filter(function (r) { return !sdd.nguon || r.nguon === sdd.nguon; });
   var locTt = theoNguon;
-  var loc = theoNguon.filter(function (r) { return !sdd.tt || r.tt === sdd.tt; });
+  /* v964: hàng chip Yêu cầu sản xuất chỉ có khi công tắc Mọi đơn thành đơn đặt trước ERP bật. */
+  if (!kq.don_ve_erp) sdd.yc = '';
+  var theoTt = theoNguon.filter(function (r) { return !sdd.tt || r.tt === sdd.tt; });
+  var loc = theoTt.filter(function (r) { return !sdd.yc || sddYcKhoa(r) === sdd.yc; });
   var demDiem = dsDemTheo(theoNgay, function (r) { return r.diem || SDD_CHUA_RO; });
   var dsDiem = (kq.cac_diem || []).map(function (d) { return { k: d.ma, ten: dsNhanGon(d.ten), ic: '📍' }; });
   dsDiem.push({ k: SDD_CHUA_RO, ten: 'Chưa rõ điểm', ic: '❓' });
@@ -687,7 +731,8 @@ async function scrSoDonDatTruoc() {
         ds: (kq.nguon || []).map(function (x) { return { k: x.k, ten: x.ten }; }) },
       { k: 'tt', chon: sdd.tt, tatCa: 'Tất cả', dem: dsDemTheo(theoNguon, function (r) { return r.tt; }), hienDu: false,
         ds: (kq.tt || []).map(function (x) { return { k: x.k, ten: x.ten, ic: (SDD_MAU[x.k] || {}).ic }; }) }
-    ],
+    ].concat(kq.don_ve_erp ? [{ k: 'yc', chon: sdd.yc, tatCa: 'Mọi YCSX', dem: dsDemTheo(theoTt, sddYcKhoa),
+      ds: SDD_YC.map(function (x) { return { k: x.k, ten: x.ten, ic: x.ic }; }) }] : []),
     tim: { gt: sdd.tim, goiY: '🔎 Tìm khách, mã đơn, món' },
   };
   var nutNgay = '<input type="date" id="sddNgayO" aria-label="Chọn một ngày nhận" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none" value="' + h(sdd.tu || homNay) + '">';
@@ -704,6 +749,7 @@ async function scrSoDonDatTruoc() {
     else if (ho === 'ngay') { sdd.ngay = k || ''; if (sdd.tu) { sdd.tu = ''; sdd.den = ''; } }
     else if (ho === 'nguon') sdd.nguon = k || '';
     else if (ho === 'tt') sdd.tt = k || '';
+    else if (ho === 'yc') sdd.yc = k || '';
     else if (ho === 'tim') sdd.tim = k;
     go(scrSoDonDatTruoc, true);
   });
@@ -854,12 +900,14 @@ function sddXemChi(r, kq, lyDo) {
       sddDongXem('Hoá đơn', h(t.hd)) +
       (r.ghi_chu && r.ghi_chu !== r.loi_chuc ? sddDongXem('Ghi chú', h(r.ghi_chu)) : '')) +
     sddKhoi('MÓN', mon) +
+    sddKhoiErp(r) +
     sddKhoi('THANH TOÁN', (r.tien ? sddDongXem('Tiền hàng', money(r.tien) + ' đ') : '') +
       sddDongXem('Cần thu khi giao', Number(r.thu) > 0 ? '<b>' + money(r.thu) + ' đ</b>' : h(r.nhan_thu || 'Không thu'))) +
     '<div style="font-size:13.5px;color:#475467;margin:12px 2px 0;line-height:1.5">🔒 ' + h(lyDo) + '</div>' +
     sddChanCt(r, ''));
   var b = ov.querySelector('#sddMoGoc');
   if (b) b.onclick = function () { ov.remove(); sddMo(r); };
+  sddGanErp(ov);
 }
 async function sddXem(r, kq) {
   var lyDo = sddLyDoKhoa(r);
@@ -924,10 +972,12 @@ function sddFormSua(r, kq, d) {
     sddKhoi('NHẬN BÁNH', '<div id="sddKNhan">' + veNhan() + '</div>') +
     sddKhoi('LỜI CHÚC VÀ HOÁ ĐƠN', '<div id="sddKHd">' + veHd() + '</div>') +
     sddKhoi('MÓN', '<div id="sddKMon">' + veMon() + '</div>') +
+    sddKhoiErp(r) +
     sddKhoi('THANH TOÁN', sddDongXem('Tổng đơn', money(sua.tong_cu || r.tien || 0) + ' đ') + sddDongXem('Cần thu khi giao', thu) +
       '<div style="font-size:13px;color:#475467;margin-top:6px">Cách trả và giảm giá giữ như lúc lên đơn. Đổi món thì máy tính lại tổng và tiền còn thiếu khi bấm Lưu thay đổi.</div>') +
     sddChanCt(r, '<button class="btn" id="sddLuu" style="margin:0;flex:1.3 1 0;width:auto;min-width:0;min-height:48px">💾 Lưu thay đổi</button>');
   var ov = sddMoSheetCt(html);
+  sddGanErp(ov);
   /* Codex #791 (cùng loại): chạm nền ngoài sheet khi còn thay đổi chưa lưu cũng hỏi trước. */
   ov._giu = function () { if (!sddCoDoi(p, f)) return false; sddRoiForm(ov, p, f, function () {}); return true; };
   function veLai(id, fn) { var el = ov.querySelector('#' + id); if (el) el.innerHTML = fn(); }

@@ -21,6 +21,8 @@ TIEN_TO_GIAN = (
 	"Zalo: chưa có nhóm nhận",
 	"kenh_zalo: tin don hang lot tien",
 	"hop_thu_khach: chưa lấy được tên khách",
+	"pancake_tin: chưa lấy được tin",
+	"pancake_tin: lỗi xử lý tin",
 )
 # Ô method của Error Log là Data 140 ký tự: so và ghi cùng một chuỗi đã cắt.
 DAI_TIEU_DE = 140

@@ -522,13 +522,57 @@ Từ khoá: cài đặt hồ sơ nhân sự, mục bắt buộc, ẩn mục, né
 | Kế toán, giám đốc | Nhân sự, Cài đặt nhân sự, nhóm Hồ sơ nhân sự | [[Lưu cài đặt]] |
 
 **Các bước**
-1. Bấm từng mục (ví dụ Giấy khám sức khoẻ), chọn Bắt buộc, Không bắt buộc hoặc Ẩn.
+1. Bấm từng mục (ví dụ Giấy khám sức khoẻ), chọn Bắt buộc, Bổ sung trong 30 ngày, Không bắt buộc hoặc Ẩn.
 2. Ghi cạnh dài và dung lượng ảnh, số ngày nhắc, số ngày giữ giấy tờ sau khi nghỉ việc.
 3. Bấm [[Lưu cài đặt]].
 
 **Lưu ý**
+- Mục người mới hay chuẩn bị không kịp thì chọn Bổ sung trong 30 ngày: xem mục Bổ sung hồ sơ trong 30 ngày sau khi vào làm.
 - Ô để trống dùng mặc định: 1.600 điểm ảnh, 500 KB, nhắc 1 ngày, giữ 30 ngày, nhắc hết hạn 30 ngày.
 - Ghi 0 ngày nhắc là không nhắc. Ngày sinh luôn bắt buộc vì hồ sơ Nhân viên cần.
+
+## Bổ sung hồ sơ trong 30 ngày sau khi vào làm
+Từ khoá: bổ sung hồ sơ, 30 ngày, hồ sơ còn thiếu, nhắc hồ sơ, quá hạn hồ sơ, đi làm gấp, email nhận bảng lương
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc chọn mức; nhân viên bổ sung | Cài đặt nhân sự, nhóm Hồ sơ nhân sự; Chấm công | [[Lưu cài đặt]] [[Lưu phần này]] |
+
+**Kế toán, giám đốc**
+1. Mở Cài đặt nhân sự, bấm Mục hồ sơ bắt buộc và ẩn, bấm mục cần (ví dụ Sơ yếu lý lịch), chọn Bổ sung trong 30 ngày.
+2. Bấm [[Lưu cài đặt]]. Chưa chọn mức này cho mục nào thì mục đó giữ như cũ.
+
+**Nhân viên**
+1. Thiếu các mục này vẫn bấm được [[Gửi duyệt]] và đi làm.
+2. Mở Chấm công, bấm thẻ Hồ sơ còn thiếu ở đầu màn.
+3. Bấm phần có nhãn Bổ sung sau, điền hoặc tải tệp, bấm [[Lưu phần này]]. Đủ hết thì thẻ tự mất.
+
+**Lưu ý**
+- Hạn là 30 ngày từ ngày vào làm. Người vào làm từ trước thì tính từ ngày lưu mức này hoặc ngày được mời làm hồ sơ, lấy ngày muộn hơn.
+- Thẻ ghi rõ: hết hạn mà chưa đủ sẽ không được chấm công nữa. Quá hạn thì thẻ đỏ. Máy chỉ cảnh báo, chưa khoá nút chấm công.
+- Quá hạn thì Kế toán thấy dòng Nhân viên quá hạn bổ sung hồ sơ ở Việc cần làm, và nhận tin Zalo lúc 08:20, nhắc lại mỗi 7 ngày.
+- Người mời bằng số điện thoại chưa có email cũng được nhắc, để nhận bảng lương và hợp đồng gửi ký.
+- Hồ sơ đã duyệt chỉ điền thêm ô còn trống. Tải nhầm tệp: xem mục Thay tệp tải nhầm khi hồ sơ đã duyệt.
+
+## Thay tệp tải nhầm khi hồ sơ đã duyệt
+Từ khoá: tải nhầm tệp, thay giấy tờ, tải lại ảnh, ảnh mờ, cho tải lại, hồ sơ đã duyệt
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Nhân viên; Kế toán, giám đốc | Hồ sơ nhân sự, phần có tệp cần thay | [[Tải lại]] [[Cho tải lại]] [[Giữ tệp này]] |
+
+**Nhân viên**
+1. Tệp tự tải sau khi hồ sơ đã duyệt: trong 24 giờ mở lại phần đó, bấm [[Tải lại]].
+2. Quá 24 giờ, hoặc tệp đã có lúc duyệt: nhờ Kế toán cho tải lại.
+3. Được cho tải lại thì màn Chấm công nhắc. Bấm thẻ, mở phần có nhãn Cần tải lại, bấm [[Tải lại]].
+
+**Kế toán, giám đốc**
+1. Mở Nhân sự, Nhân viên, chọn người, mở hồ sơ, bấm phần có tệp sai.
+2. Bấm [[Cho tải lại]] ở đúng tệp, ghi lý do. Bấm nhầm thì bấm [[Giữ tệp này]].
+
+**Lưu ý**
+- Chỉ tệp được chọn mở lại, các ô và tệp khác vẫn khoá. Tệp cũ giữ tới khi có tệp mới.
+- Mỗi lần thay đều ghi trong Nhật ký của hồ sơ.
 
 ## Đánh giá thử việc và báo Phòng Nhân sự ký hợp đồng
 Từ khoá: thử việc, đánh giá thử việc, pass thử việc, đạt thử việc, ký hợp đồng chính thức, kết thúc thử việc, Adecco, Phòng Nhân sự
@@ -687,6 +731,7 @@ Từ khoá: duyệt hồ sơ, hồ sơ chưa gửi, duyệt hết, duyệt theo 
 - Duyệt theo thông tin đã chuyển từ iPOS HRM, không chờ nhân viên tự gửi. Hồ sơ khoá sau khi duyệt. Nhật ký hồ sơ ghi "Duyệt theo iPOS HRM" kèm phần còn thiếu.
 - Lời đồng ý dùng thông tin hồ sơ là của chính nhân viên, hệ thống không ghi thay.
 - Nhân viên còn thiếu nhận việc "Bổ sung hồ sơ nhân sự" trong Việc cần làm: mở Hồ sơ nhân sự, bấm [[Tôi đã đọc và đồng ý]], điền ô còn trống, tải giấy tờ còn thiếu. Ô và tệp đã có không sửa được; cần đổi thì báo Kế toán. Đủ hết thì hồ sơ khoá hẳn.
+- Tài khoản nhận lương: tên ngân hàng kiểu iPOS (ví dụ TPBank) được đổi về đúng tên trong danh mục khi mở và lưu. Ngân hàng hoặc số tài khoản đã duyệt mà gõ khác thì hệ thống giữ nguyên và báo rõ ô nào.
 - Bấm lại không duyệt lần hai.
 
 ## Chấm công: vào ca, ra ca
@@ -712,7 +757,20 @@ Nút [[Chấm công]] lớn ở đầu phân hệ Nhân sự.
 - Bấm lại trong 1 phút sau lượt vừa ghi thì hệ thống không ghi thêm. Từ v720 màn nói rõ, ví dụ "Vừa chấm Vào ca lúc 15:10. Chưa chấm Ra ca: đợi 40 giây rồi bấm lại."
 - Từ v720: lịch chọn ngày dùng được bằng bàn phím: Tab tới ngày, mũi tên đi ngày, tuần, Enter để chọn.
 - Quên chấm thì bấm [[Bổ sung công]].
-- Tài khoản chưa nối hồ sơ nhân viên vẫn thấy nút [[Vào ca]] nhưng nút mờ, có câu nhờ Phòng Nhân sự nối hồ sơ.
+
+## Chưa chấm công được vì hồ sơ chưa xong
+Từ khoá: chưa có hồ sơ nhân viên, nút vào ca mờ, chưa nối hồ sơ, không chấm công được, nhầm tài khoản, đổi tài khoản
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Nhân viên mới | Chấm công (/cham-cong) | [[Điền hồ sơ]], [[Sửa hồ sơ]] |
+
+Đầu màn chào đủ họ và tên, ghi đang đăng nhập tài khoản nào. Nút [[Vào ca]] mờ cho tới khi hồ sơ nhân sự được duyệt.
+
+**Các bước**
+1. Xem tên và email ở đầu màn. Không phải của mình thì bấm [[Không phải bạn? Đổi tài khoản]], đăng xuất rồi vào lại bằng tài khoản của mình.
+2. Hồ sơ chưa gửi: bấm [[Điền hồ sơ]], điền đủ rồi bấm [[Gửi duyệt]]. Hồ sơ bị trả lại: bấm [[Sửa hồ sơ]].
+3. Hồ sơ đang chờ duyệt thì chỉ cần đợi. Được duyệt là mở lại màn Chấm công chấm được ngay.
 
 ## Pháp ngữ hôm nay và Thở 3 nhịp trên màn Chấm công
 Từ khoá: pháp ngữ hôm nay, câu cho hôm nay, câu khác, ngạn ngữ, danh ngôn, thở 3 nhịp, chánh niệm, lời chào, chấm công, ra ca, nghỉ ngơi, thiền, quy sơn cảnh sách, làng mai, thích nhất hạnh, chữa lành
@@ -721,7 +779,7 @@ Từ khoá: pháp ngữ hôm nay, câu cho hôm nay, câu khác, ngạn ngữ, d
 |---|---|---|
 | Mọi nhân viên | Chấm công (/cham-cong) | [[Câu khác]], [[Thở 3 nhịp trước khi vào ca]], nút Xong |
 
-Đầu thẻ chấm công có lời chào theo buổi và tên, ví dụ "Chào buổi sáng, Ngọc". Ngay dưới nút tròn là thẻ Pháp ngữ hôm nay: một câu để suy ngẫm hoặc chữa lành về tay nghề, chánh niệm, sự tử tế, chọn trong 100 câu (Làng Mai, Kinh Pháp Cú, Lão Tử, Khổng Tử, phái Khắc kỷ, Montaigne, Tagore, Gibran, Saint-Exupéry, tục ngữ Việt Nam...), ghi rõ tác giả, tác phẩm. Dòng "Ý cho ca hôm nay" nói câu đó áp vào việc ở tiệm thế nào.
+Đầu thẻ chấm công có lời chào theo buổi và đủ họ tên, ví dụ "Chào buổi sáng, Trần Thử Ngọc". Ngay dưới nút tròn là thẻ Pháp ngữ hôm nay: một câu để suy ngẫm hoặc chữa lành về tay nghề, chánh niệm, sự tử tế, chọn trong 100 câu (Làng Mai, Kinh Pháp Cú, Lão Tử, Khổng Tử, phái Khắc kỷ, Montaigne, Tagore, Gibran, Saint-Exupéry, tục ngữ Việt Nam...), ghi rõ tác giả, tác phẩm. Dòng "Ý cho ca hôm nay" nói câu đó áp vào việc ở tiệm thế nào.
 
 Lúc Ra ca, thẻ lấy bộ 100 câu riêng về nghỉ ngơi, buông việc, trở về nhà, dòng dưới là "Ý cho lúc nghỉ". Không có câu nói tới chết hay trách móc.
 
@@ -857,6 +915,66 @@ Từ khoá: đăng ký ca, chọn ca, ca muốn làm, đăng ký lịch, nhận 
 - Đăng ký trước ngày làm ít nhất 1 ngày (Kế toán đổi ở Cài đặt chấm công, nhóm Yêu cầu và duyệt, mục Đăng ký ca). Ngày qua hạn có chip Qua hạn.
 - Ngày đã được duyệt nghỉ hoặc ca trùng giờ với lịch đã có thì không đăng ký được.
 
+## Nhân viên tự nhận ca, nhường ca
+Từ khoá: tự lo lịch, tự nhận ca, nhận ca, nhường ca, thôi nhường, đổi người, bận đột xuất, giờ tối đa tuần
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Nhân viên bộ phận đã bật; Kế toán, giám đốc bật | Của tôi, Đăng ký ca (/dang-ky-ca), Lịch làm việc (/lich-lam-viec) | [[Nhận ca]], [[Nhường ca]] |
+
+**Các bước**
+1. Mở Cài đặt nhân sự, mục Bộ phận và người phụ trách, chọn bộ phận, bật Nhân viên tự lo lịch, ghi Giờ tối đa mỗi người một tuần rồi lưu. Mặc định là tắt.
+2. Thiếu người: nhân viên mở Đăng ký ca, bấm [[Nhận ca]] ở ca còn thiếu. Ca vào Lịch làm việc ngay, không chờ duyệt.
+3. Bận: mở Lịch làm việc, chạm ca, bấm [[Nhường ca]]. Đồng nghiệp cùng bộ phận nhận được sẽ có tin báo.
+4. Ai bấm nhận trước thì ca chuyển sang người đó, người nhường được báo lại.
+
+**Lưu ý**
+- Chưa có người nhận thì ca vẫn là của người nhường, vẫn phải đi làm. Đổi ý thì bấm [[Thôi nhường ca]].
+- Chỉ người hôm đó chưa có ca, không nghỉ và chưa quá giờ tối đa trong tuần mới nhận được, nên nhường ca không thành tăng ca.
+- Còn dưới 24 giờ mà chưa ai nhận thì người phụ trách được báo.
+- Người đã được duyệt nghỉ không tính là đứng ca: ca lại hiện còn thiếu để người khác nhận.
+- Ca chưa khai số người cần thì hiện Quản lý xếp, không tự nhận được.
+- Ca đang nhường và ca nhân viên tự đổi hiện ở màn Xếp lịch.
+
+## Lịch tự chạy mỗi tuần
+Từ khoá: lịch tự chạy, tự lặp lịch, tự gửi lịch, tự nhắc, lịch toàn thời gian, chỗ chưa ai nhận, thiếu người tuần sau
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc bật; người phụ trách xử chỗ thiếu | Cài đặt nhân sự, Bộ phận và người phụ trách; Xếp lịch (/xep-lich) | [[Lưu bộ phận]], [[Chọn người]] |
+
+**Các bước**
+1. Mở bộ phận, chọn người phụ trách, bật Nhân viên tự lo lịch rồi bật Lịch tự chạy mỗi tuần. Chọn ngày, giờ gửi lịch tuần sau, bấm [[Lưu bộ phận]].
+2. Ba ngày trước giờ gửi, người toàn thời gian lặp lại lịch tuần trước. Hai ngày trước, người chưa có ca được nhắc. 18:00 hôm trước, người còn rảnh được mời.
+3. Tới giờ, lịch tự gửi và nhân viên có tin báo.
+4. Còn thiếu người thì người phụ trách có tin báo: mở Xếp lịch, bấm [[Chọn người]] ở ca thiếu, chọn một người là xong.
+
+**Lưu ý**
+- Đủ người thì người phụ trách không nhận tin nào.
+- Lặp lịch bỏ qua ngày đã duyệt nghỉ, ngày đã có ca, ca đã đủ người và ca quá giờ tối đa tuần. Ca đã nhường lặp cho người chủ ca đầu tiên.
+- Trước giờ gửi vẫn sửa tay được ở Xếp lịch. Bật sau giờ gửi của tuần này thì chạy từ tuần sau.
+- Chỉ báo thiếu ở ca và điểm bộ phận có người làm tuần trước hoặc tuần này.
+
+## Tăng ca: gửi, duyệt và vào tệp tính lương
+Từ khoá: tăng ca, làm thêm giờ, OT, overtime, hệ số 1,5, ngày lễ, ở lại trễ, quá 40 giờ, giờ tăng ca
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Nhân viên gửi; người phụ trách, Kế toán duyệt | Chấm công (/cham-cong); Duyệt | [[Gửi tăng ca]], [[Không làm thêm]], [[Duyệt]] |
+
+**Các bước**
+1. Kế toán bật Cho nhân viên gửi tăng ca ở Cài đặt nhân sự, xem ngày lễ điền sẵn theo từng năm rồi bấm [[Lưu]].
+2. Ở lại làm thêm thì chấm Ra ca lúc về thật. Trễ từ 30 phút, màn Chấm công hỏi có làm thêm không: bấm [[Gửi tăng ca]], chọn lý do, bấm [[Gửi]].
+3. Tới 20 giờ một tháng người phụ trách duyệt. Trên 20 tới 40 giờ Kế toán duyệt. Quá 40 giờ thì không gửi được.
+4. Giờ đã duyệt vào Bảng chấm công và tệp tính lương, ba cột riêng theo hệ số 1,5, 2 và 3.
+
+**Lưu ý**
+- Hệ số 1,5 ngày thường, 2 cho ngày làm thứ bảy trong tuần, 3 cho ngày lễ.
+- Ngày lễ 2026, 2027 điền sẵn, gồm Tết, 27/7 từ 2027 và 24/11. Nghỉ Tết khác ngày thì bấm [[Bỏ]] rồi [[+ Thêm ngày lễ]].
+- Lỡ bấm [[Không làm thêm]] hoặc bị từ chối thì gửi lại ở mục Gần đây, trong 7 ngày và trước khi khoá kỳ.
+- Mỗi ca tối đa 4 giờ, mỗi năm tối đa 200 giờ. Tăng ca chưa duyệt thì không tính.
+- Ca phát sinh tính theo giờ tháng nên không gửi tăng ca.
+
 ## Lịch làm việc và gửi yêu cầu
 Từ khoá: lịch làm việc, xin nghỉ, xin đi muộn, xin về sớm, đổi ca, nhờ làm thay, bổ sung công, phép năm
 
@@ -915,7 +1033,28 @@ Từ khoá: xếp lịch, xếp ca, chép tuần trước, gửi lịch, ca thi�
 - Chưa gửi là nháp, nhân viên chưa thấy.
 - Người đã duyệt nghỉ hoặc đã có ca cùng giờ không thêm được.
 - Từ v720: dòng cuối màn nói đúng tình trạng tuần đang xem: chưa có ca nào, còn đăng ký chưa nhận, còn nháp, hay đã gửi hết kèm số ca.
-- Từ v807: hàng Bộ phận có chip [[Tất cả]] đứng đầu. Chọn Tất cả thì thấy ca của mọi bộ phận mình được xếp ở điểm đang chọn; [[Thêm người]] hiện đủ người các bộ phận đó, mỗi người kèm tên bộ phận. Ca riêng của một bộ phận chỉ nhận người bộ phận đó. Gửi lịch, Chép tuần trước, Nhận hết, Mẫu lịch, Xuất Excel và định biên từng ca vẫn làm khi chọn một bộ phận.
+- Từ v807: hàng Bộ phận có chip [[Tất cả]] đứng đầu. Chọn Tất cả thì thấy ca của mọi bộ phận mình được xếp ở điểm đang chọn; [[Thêm người]] hiện đủ người các bộ phận đó, mỗi người kèm tên bộ phận. Ca riêng của một bộ phận chỉ nhận người bộ phận đó. Mẫu lịch, Xuất Excel và định biên từng ca làm khi chọn một bộ phận.
+- Từ v948: đang chọn [[Tất cả]] vẫn bấm được [[Gửi lịch cả tuần]], [[Chép tuần trước]], [[Nhận hết]]. Ba nút làm cho mọi bộ phận mình được xếp ở điểm đang chọn, không đụng điểm khác. Trước khi gửi, hộp hỏi lại ghi rõ số ca của từng bộ phận.
+
+## Xếp lịch cả tuần trên một trang, xem từng giờ
+Từ khoá: lịch cả tuần, xếp lịch tổng thể, từng giờ, số người đang làm, đổi ca, chuyển ca, giờ tuần, số người cần
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người phụ trách bộ phận, Kế toán, giám đốc | Nhân sự, Xếp lịch (/xep-lich), hàng Cách xem | [[Cả tuần]], [[Thêm người vào ngày này]] |
+
+**Các bước**
+1. Mở Xếp lịch, chọn [[Tất cả]] bộ phận, bấm [[Cả tuần]]: mỗi người một dòng, bảy ngày một hàng, có tổng giờ đã xếp.
+2. Chạm ô trống để xếp ca. Chạm một ca để [[Đổi sang ca khác]], [[Chuyển cho người khác]], [[Xếp thêm ca trong ngày]] hoặc [[Bỏ khỏi lịch]].
+3. Chạm tên ngày để xem từng giờ có bao nhiêu người đang làm, bấm [[Thêm người vào ngày này]] nếu thiếu.
+4. Xong thì bấm [[Gửi lịch cả tuần]] một lần.
+
+**Lưu ý**
+- Ô viền đứt là ca nhân viên đăng ký, chưa nhận: chạm vào để [[Nhận vào lịch]] hoặc bỏ.
+- Đổi ca đã gửi thì ca mới là nháp, gửi lại nhân viên mới thấy.
+- Người chưa có ca nằm sau nút cuối bảng.
+- Người chỉ phụ trách một điểm không thấy ca ở điểm khác, nên giờ tuần chỉ tính ca ở điểm đó.
+- Muốn giờ thiếu người tô đỏ: vào Cài đặt chấm công, mở điểm làm, khai Số người cần lúc 10h, 15h, 19h. Để trống thì chỉ đếm. Số này tính cho cả điểm nên chỉ so khi chọn Tất cả và người xem được xếp mọi bộ phận ở điểm đó.
 
 ## Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
 Từ khoá: bảng chấm công, bảng công tháng, sửa giờ chấm, khoá kỳ, xuất bảng công
@@ -1222,7 +1361,7 @@ Từ khoá: khoá kỳ tự động, ngày 2, gửi Phòng Nhân sự, tệp tí
 6. Phải sửa sau khi đã gửi: bấm [[Mở khoá kỳ]], sửa, bấm [[Khoá kỳ tháng]] lại. Máy gửi bản thay thế, tiêu đề email ghi "bản 2", "bản 3".
 
 **Lưu ý**
-- Tệp có ba trang: Bảng công, Nghỉ theo loại, Biến động trong tháng.
+- Tệp theo đúng các trang của bảng lương Phòng Nhân sự (lương, chấm công, phép, nghỉ việc, thay đổi), thuế và bảo hiểm để Phòng Nhân sự tính. Khoá kỳ là chụp lại số lúc đó, tải lại vẫn đúng bản đã khoá.
 - Thẻ chỉ ghi Đã gửi khi hệ thống email báo gửi xong. Lỗi thì Kế toán bấm [[Gửi lại]].
 - Tháng bắt đầu tự gửi mặc định 2027-01: tháng 12/2026 chạy thử, khoá được nhưng không tự gửi. Ngày tự khoá để 0 là tắt.
 
@@ -1247,16 +1386,76 @@ Từ khoá: nghỉ việc, báo nghỉ, thôi việc, đổi lương, tăng lư�
 - Phiếu đã áp nằm ở trang Biến động trong tháng của tệp tính lương.
 - Tài khoản giám đốc, quản trị không bị tắt khi nghỉ việc: tắt tay trên Desk.
 
+## Trang nhân sự cho Phòng Nhân sự
+Từ khoá: trang nhân sự, hr, Adecco xem nhân sự, cấp quyền xem, link Phòng Nhân sự, còn thiếu thông tin, lịch sử sửa hồ sơ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc cấp quyền | Nhân sự, Bảng chấm công, chip Tháng, thẻ Gửi Phòng Nhân sự | [[Trang nhân sự và người được xem]] [[Cấp người xem]] |
+| Phòng Nhân sự xem | hr.thevagabondpatisserie.com | [[Gửi mã đăng nhập]] [[Lọc]] [[Tải Excel]] |
+
+**Các bước**
+1. Kế toán bấm [[Cấp người xem]], ghi email công ty và tên người ở Phòng Nhân sự.
+2. Bấm [[Chép link]], gửi link cho người đó. Người đó ghi email, nhận mã 6 số qua email rồi vào.
+3. Hồ sơ, bộ phận, lương, công, phép đổi trong app thì trang tự đổi sau tối đa một phút, kèm dòng lịch sử ai đổi, từ gì sang gì.
+4. Trước khi khoá kỳ, Kế toán xem chip Còn thiếu ở màn Trang nhân sự để nhắc đúng người.
+5. Chip Ai trên trang: bấm [[Ẩn]] với người không thuộc bảng lương của Phòng Nhân sự.
+
+**Lưu ý**
+- Người đang ẩn vắng ở cả trang lẫn tệp tính lương. Bộ phận Giám đốc ẩn sẵn.
+- Trang chỉ xem và tải, không sửa được gì, không vào được app.
+- Số căn cước, tài khoản chỉ hiện khi mở từng người; mỗi lần mở có ghi nhật ký.
+- Người nghỉ việc ở Phòng Nhân sự: bấm [[Tắt]], người đó bị đăng xuất ngay.
+- Tháng chưa khoá thì tệp Excel ghi tạm tính.
+- Đổi lương, chức vụ, bộ phận bằng phiếu biến động: lịch sử và tệp Excel ghi ngày hiệu lực của phiếu.
+
+## Sửa thông tin sau khi hồ sơ đã duyệt
+Từ khoá: đổi email, đổi số tài khoản, đổi nơi ở, mã số thuế, người phụ thuộc, sửa hồ sơ đã duyệt, tài khoản nhận lương
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Nhân viên | Hồ sơ nhân sự, thẻ Thông tin có đổi thì sửa ở đây | [[Lưu thông tin]] [[Gửi Kế toán xác nhận]] |
+| Kế toán, giám đốc | Việc cần làm, dòng Tài khoản nhận lương chờ xác nhận | [[Xác nhận]] [[Không xác nhận]] |
+
+**Các bước**
+1. Email, nơi ở, thường trú, mã số thuế, người phụ thuộc: sửa rồi bấm [[Lưu thông tin]], áp dụng ngay.
+2. Đổi tài khoản nhận lương: chọn ngân hàng, ghi số và tên chủ tài khoản, bấm [[Gửi Kế toán xác nhận]].
+3. Kế toán so tên chủ tài khoản với nhân viên rồi bấm [[Xác nhận]], hoặc [[Không xác nhận]] kèm lý do.
+
+**Lưu ý**
+- Chưa xác nhận thì lương vẫn về tài khoản cũ.
+- Tên chủ tài khoản khác tên nhân viên thì màn báo đỏ: hỏi lại nhân viên trước.
+- Họ tên, ngày sinh, căn cước đổi thì báo Kế toán.
+
+## Phép năm cộng dần và số phép còn lại
+Từ khoá: phép năm, phép còn lại, cộng phép mỗi tháng, phép Adecco, nhập số phép, thử việc chưa có phép
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc | Nhân sự, Chuyển hồ sơ từ iPOS HRM | [[Nhập số ngày phép]] [[Chọn tệp Excel]] |
+| Kế toán, giám đốc | Cài đặt chấm công, Loại nghỉ, Cách cộng ngày phép | [[Cộng mỗi tháng]] |
+
+**Các bước**
+1. Ở loại nghỉ phép năm chọn [[Cộng mỗi tháng]]: 12 ngày mỗi năm thì mỗi tháng làm được 1 ngày.
+2. Lập tệp Excel có cột Email và Số ngày phép còn lại, lấy từ bảng lương tháng gần nhất.
+3. Bấm [[Nhập số ngày phép]], chọn loại nghỉ, chọn tháng của bảng, chọn tệp, xem trước rồi bấm Ghi.
+
+**Lưu ý**
+- Từ tháng sau hệ thống tự cộng 1 ngày mỗi tháng và trừ ngày nghỉ đã duyệt.
+- Xin nghỉ vắt qua hai tháng: mỗi tháng tính với số phép có tới tháng đó.
+- Đang thử việc chưa dùng được phép. Hết thử việc thì được cộng từ tháng vào làm.
+- Đổi phép ra tiền thì nhập lại số còn lại của tháng đó.
+
 ## Phép đã dùng từ iPOS
 Từ khoá: phép đã dùng, phép năm iPOS, nhập phép, chuyển phép, phép còn lại
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Kế toán, giám đốc | Nhân sự, Chuyển hồ sơ từ iPOS HRM | [[Nhập phép đã dùng từ iPOS]] [[Chọn tệp Excel]] |
+| Kế toán, giám đốc | Nhân sự, Chuyển hồ sơ từ iPOS HRM | [[Nhập số ngày phép]] [[Chọn tệp Excel]] |
 
 **Các bước**
 1. Lập tệp Excel có cột Email và Số ngày phép đã dùng (thêm cột Họ tên để dễ đọc), lấy số từ iPOS HRM của năm đang chọn.
-2. Mở Chuyển hồ sơ từ iPOS HRM, bấm [[Nhập phép đã dùng từ iPOS]], chọn loại nghỉ (thường là Nghỉ phép năm) và năm.
+2. Mở Chuyển hồ sơ từ iPOS HRM, bấm [[Nhập số ngày phép]], chọn loại nghỉ (thường là Nghỉ phép năm) và năm.
 3. Bấm [[Chọn tệp Excel]]. Máy xem trước, chưa ghi gì: Sẽ ghi, Giữ nguyên, Không thấy, Cần sửa.
 4. Bấm nút Ghi. Số ghi vào hồ sơ nhân sự, cộng vào phép đã dùng của năm.
 

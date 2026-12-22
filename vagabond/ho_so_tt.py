@@ -3616,6 +3616,7 @@ def _thu_html(doc, dinh=None):
 	return _tk.khung(
 		"Thông báo thanh toán và đề nghị đối chiếu công nợ", than,
 		nut_html=_nut_doi_chieu(doc), chan="ncc", nhan="Thanh toán công nợ",
+		banner="thanh_toan_cong_no",
 	)
 
 
@@ -3630,7 +3631,7 @@ def _o_doi_chieu():
 	return (
 		'<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" '
 		'style="margin:16px 0 14px"><tr><td style="padding:14px 16px;border:2px solid '
-		+ _tk.XANH + ';border-radius:6px;font-family:' + _tk.PHONG + ';font-size:13.5px;'
+		+ _tk.XANH + ';font-family:' + _tk.PHONG + ';font-size:13.5px;'
 		'line-height:1.7;color:' + _tk.MUC + '">'
 		'<div style="font-weight:bold;font-size:14px;margin:0 0 6px">Đề nghị đối chiếu công nợ</div>'
 		"Kính mong quý công ty kiểm tra và phản hồi giúp ba điều:"
@@ -3652,8 +3653,8 @@ def _nut_doi_chieu(doc):
 	dia_chi = "mailto:%s?subject=%s" % (EMAIL_KE_TOAN, tieu_de.replace(" ", "%20"))
 	return (
 		_tk.nut(dia_chi, "Phản hồi đối chiếu công nợ", goc_anh=_tk.goc_anh())
-		+ '<div style="text-align:center;font-family:' + _tk.PHONG + ';font-size:12px;color:'
-		+ _tk.XAM + ';margin:9px 0 0">Hoặc bấm Trả lời ngay trong thư này.</div>'
+		+ '<div style="font-family:' + _tk.PHONG + ';font-size:13px;color:'
+		+ _tk.CHU_PHU + ';margin:0 0 8px">Hoặc bấm Trả lời ngay trong thư này.</div>'
 	)
 
 

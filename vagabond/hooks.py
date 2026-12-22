@@ -279,6 +279,7 @@ scheduler_events = {
 		"0 3 * * *": [
 			"vagabond.van_don.don_dep_anh_giao",
 			"vagabond.dang_nhap.don_dep_phien",
+			"vagabond.trang_doi_tac_ns.don_dep",
 			# Nhat ky dong bo la vet ky thuat, khong phai chung tu ke toan,
 			# nen don sau 90 ngay. Cac dong dang cho nguoi xem thi giu lai.
 			"vagabond.nhat_ky_dong_bo.don_cu",
@@ -671,7 +672,12 @@ doc_events = {
 	# gi. Doc dau tep gac_thu_ncc.py truoc khi sua: ngay 16/08/2026 mot hook
 	# dat tren "*" da lam ca tiem khong gui duoc thu nao suot bon ngay.
 	"Communication": {
-		"before_insert": "vagabond.gac_thu_ncc.chan_thu_don_hong",
+		"before_insert": [
+			"vagabond.gac_thu_ncc.chan_thu_don_hong",
+			# Banner cho thu don mua, bao gia gui bang nut Email. Chi dung toi
+			# cac loai khai trong thu_banner.THEO_CHUNG_TU, loi thi thu van di.
+			"vagabond.thu_banner.gan_thu_desk",
+		],
 	},
 	"Vagabond De Nghi Chi": {
 		"before_validate": "vagabond.de_nghi_chi.truoc_khi_luu",
@@ -1148,7 +1154,8 @@ scheduler_events.setdefault("cron", {}).setdefault("30 7 * * *", []).append("vag
 # v930 (anh Việt 21/12/2026): trang theo dõi giao hàng cho khách,
 # delivery.thevagabondpatisserie.com/<mã> và đường dự phòng /theo-doi/<mã>, đặt TRƯỚC
 # bộ dựng trang đặt bánh. Xem vagabond/theo_doi_giao.py.
-page_renderer = ["vagabond.theo_doi_giao.TrangTheoDoi", "vagabond.trang_banh_vue.TrangBanhVue"]
+# v944 (anh Việt 22/12/2026): trang Biến động nhân sự cho Phòng Nhân sự, hr.thevagabondpatisserie.com.
+page_renderer = ["vagabond.theo_doi_giao.TrangTheoDoi", "vagabond.trang_doi_tac_ns.TrangDoiTacNS", "vagabond.trang_banh_vue.TrangBanhVue"]
 
 # v605 (anh Việt 18/10/2026): tên miền chính thevagabondpatisserie.com phát
 # trang đặt bánh, order. và www. chuyển 301 về đó. Chạy ở before_request để
@@ -1201,6 +1208,11 @@ for _dt_v611, _sk_v611, _ham_v611 in (
 	("Material Request", "on_submit", "vagabond.tin_kho.khi_co_yeu_cau_sx"),
 	("Material Request", "on_submit", "vagabond.tin_kho.khi_co_yeu_cau_chuyen"),
 	("Material Request", "on_cancel", "vagabond.tin_kho.khi_huy_yeu_cau_sx"),
+	# v964: đánh dấu Đã lên YCSX trên đơn đặt trước, huỷ hay xoá phiếu thì bỏ dấu.
+	("Material Request", "after_insert", "vagabond.don_ve_erp.khi_ycsx"),
+	("Material Request", "on_submit", "vagabond.don_ve_erp.khi_ycsx"),
+	("Material Request", "on_cancel", "vagabond.don_ve_erp.khi_ycsx"),
+	("Material Request", "on_trash", "vagabond.don_ve_erp.khi_ycsx"),
 ):
 	_cu_v611 = doc_events.setdefault(_dt_v611, {}).get(_sk_v611, [])
 	doc_events[_dt_v611][_sk_v611] = ([_cu_v611] if isinstance(_cu_v611, str) else list(_cu_v611)) + [_ham_v611]
@@ -1394,6 +1406,8 @@ del _dt_ma, _cu_ma, _dt_ma_ct, _dt_tt_ct
 # v701 (nhân sự đợt 1b): nhân viên đã nghỉ quá số ngày giữ trong Cài đặt nhân sự thì xoá
 # ảnh và tệp giấy tờ (anh Việt chốt 30 ngày, tài liệu nhân sự 8.1).
 scheduler_events.setdefault("cron", {}).setdefault("35 2 * * *", []).append("vagabond.ho_so_nhan_su.xoa_giay_to_nghi_viec")
+# v943 (anh Việt 22/12/2026): 08:20 báo Kế toán nhân viên quá hạn bổ sung hồ sơ (ho_so_qua_han.py).
+scheduler_events.setdefault("cron", {}).setdefault("20 8 * * *", []).append("vagabond.ho_so_qua_han.bao_ke_toan")
 
 # v702 (nhân sự đợt 1c): tạo phiếu đánh giá thử việc khi còn số ngày nhắc trong Cài đặt nhân sự
 # tới ngày hết thử việc, để phiếu vào Việc cần làm của trưởng bộ phận đầu buổi sáng.
@@ -1402,6 +1416,10 @@ scheduler_events.setdefault("cron", {}).setdefault("40 6 * * *", []).append("vag
 scheduler_events.setdefault("cron", {}).setdefault("20 3 * * *", []).append("vagabond.cham_cong.xoa_anh_cu")
 # v712: nhắc quên chấm công qua nhóm Zalo (mặc định tắt, bật ở Cài đặt chấm công).
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.cham_cong.nhac_quen_cham")
+# v953: ca đang nhường sắp tới giờ mà chưa ai nhận thì báo người phụ trách (chỉ bộ phận bật tự lo lịch mới có).
+scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("vagabond.tu_lo_lich.bao_chua_ai_nhan")
+# v955: lịch tự chạy mỗi tuần (lặp, nhắc, mời, gửi), chỉ bộ phận bật mới chạy.
+scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("vagabond.lich_tu_chay.chay")
 # v876: soát điểm làm (mạng đổi, ghim lệch) mỗi sáng 08:15 giờ site.
 scheduler_events.setdefault("cron", {}).setdefault("15 8 * * *", []).append("vagabond.cham_cong.bao_soat_diem")
 # v752: Công việc của ca (cong_viec.py): dựng việc hôm qua, hôm nay; xoá video quá hạn giữ; nhắc trước hạn.
@@ -1435,6 +1453,8 @@ scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vaga
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.hop_thu_don.quet_tien_chat")
 # v772 Gợi ý cho Sales (Chat tư vấn khách): mỗi phút gom hội thoại khách đã ngừng nhắn để trợ lý đọc một lượt.
 scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vagabond.hop_thu_goi_y.quet")
+# v964 Facebook, Instagram chọn nguồn Pancake: mỗi phút hỏi Pancake tin mới. Không kênh nào chọn Pancake thì dừng ngay.
+scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vagabond.pancake_tin.quet")
 # v811 Trợ lý trả lời khách: mỗi ngày câu trợ lý Sales sửa rồi gửi thành câu mẫu chờ duyệt.
 scheduler_events.setdefault("daily", []).append("vagabond.tro_ly_hoc.gom_cau_sua")
 
@@ -1453,12 +1473,24 @@ permission_query_conditions = {
 	"Vagabond Atelier App": "vagabond.atelier.dieu_kien_doc_app",
 	"Vagabond Atelier Nhat Ky": "vagabond.atelier.dieu_kien_doc_nk",
 	"Vagabond Atelier Lan Chay": "vagabond.atelier_ai.dieu_kien_doc_lan",
+	# v942: nhân viên giao hàng chỉ đọc vận đơn của mình, kể cả mở bằng link.
+	"Van Don": "vagabond.van_don.dieu_kien_doc",
 }
 has_permission = {
 	"Vagabond Atelier App": "vagabond.atelier.co_quyen_doc_app",
 	"Vagabond Atelier Nhat Ky": "vagabond.atelier.co_quyen_doc_nk",
 	"Vagabond Atelier Lan Chay": "vagabond.atelier_ai.co_quyen_doc_lan",
+	"Van Don": "vagabond.van_don.co_quyen_doc",
 }
 
 # v890: từng lần Meta trừ tiền thẻ (nhật ký tài khoản quảng cáo) thành dòng chờ Marketing lập hồ sơ.
 scheduler_events.setdefault("hourly", []).append("vagabond.meta_tru_the.dong_bo_tu_dong")
+
+# v949 Brief thiết kế: 08:20 nhắc brief tới hạn, quá hạn cho đúng người đang giữ.
+scheduler_events.setdefault("cron", {}).setdefault("20 8 * * *", []).append("vagabond.brief_thiet_ke.nhac_han")
+
+# v954 Kế hoạch marketing: 08:20 mỗi người một tin gom việc tới hạn, việc trễ.
+scheduler_events.setdefault("cron", {}).setdefault("20 8 * * *", []).append("vagabond.ke_hoach_marketing.nhac_han")
+
+# v956 Tìm khách sỉ: 08:20 mỗi người một tin gom quán tới hẹn liên hệ.
+scheduler_events.setdefault("cron", {}).setdefault("20 8 * * *", []).append("vagabond.tim_khach_si.nhac_hen")

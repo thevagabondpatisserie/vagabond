@@ -1268,3 +1268,276 @@ async function scrGiaHdCho() {
     }
   });
 }
+
+/* ==========================================================================
+   v956 TÌM KHÁCH SỈ (tim_khach_si.py, anh Việt 22/12/2026): quán đang chào bánh sỉ.
+   Mỗi quán một người phụ trách, một ngày hẹn; đổi trạng thái bằng cách ghi lần liên hệ.
+   Hàm vẽ brf*, kmk* nằm ở 75-bai-dang.js.
+   ========================================================================== */
+var TKS = { cai: null, tt: 'mo', ai: '', hen: '', tim: '', trang: 1, f: null, g: null };
+var tksKhoiPhuc = null;
+var TKS_MAU = { 'Chưa gọi': 'n', 'Đã liên hệ': 'w', 'Dùng thử': 'w', 'Đã đặt': 'g', 'Không hợp': 'n' };
+var TKS_LINK = 'https://thevagabondpatisserie.com/banh-si';
+
+/* Địa chỉ /tim-khach-si?mo=<mã> từ tin Zalo: mở thẳng đúng quán. THUẦN. */
+function tksMoTuDiaChi(tim, duong) {
+  if (String(duong || '').replace(/\/+$/, '') !== '/tim-khach-si') return '';
+  var mo = '';
+  try { mo = String(new URLSearchParams(String(tim || '')).get('mo') || '').trim(); } catch (e) { return ''; }
+  return /^[A-Za-z0-9-]{3,40}$/.test(mo) ? mo : '';
+}
+var TKS_MO = '';
+try { TKS_MO = tksMoTuDiaChi(location.search, location.pathname); } catch (eTksMo) { TKS_MO = ''; }
+
+function tksDangTheo(tt) { return tt !== 'Đã đặt' && tt !== 'Không hợp'; }
+/* 'Hẹn hôm nay', 'Trễ hẹn 2 ngày', 'Hẹn T6 25/12'. THUẦN. */
+function tksHen(iso, con) {
+  if (!iso) return '';
+  return con < 0 ? 'Trễ hẹn ' + (-con) + ' ngày' : con === 0 ? 'Hẹn hôm nay' : con === 1 ? 'Hẹn ngày mai' : 'Hẹn ' + brfNgay(iso);
+}
+/* Ô còn thiếu trên form, cùng luật với tim_khach_si.thieu. THUẦN. */
+function tksThieu(f, homNay) {
+  var ra = [];
+  if (String(f.ten || '').trim().length < 2) ra.push('Tên quán');
+  if (!f.kieu) ra.push('Kiểu quán');
+  if (tksDangTheo(f.tt)) {
+    if (!f.ngay_hen) ra.push('Ngày hẹn liên hệ');
+    else if (f.ngay_hen < homNay && f.ngay_hen !== (f.goc || {}).ngay_hen) ra.push('Ngày hẹn liên hệ (ngày đã qua)');
+  }
+  if (!f.phu_trach) ra.push('Người phụ trách');
+  return ra;
+}
+async function tksCai() {
+  if (!TKS.cai) TKS.cai = await api('vagabond.tim_khach_si.cai_dat', {});
+  return TKS.cai;
+}
+
+/* ---------------- danh sách ---------------- */
+function tksCongCu(kq) {
+  return { ma: 'tks',
+    ho: [
+      { k: 'tt', ds: [['mo', 'Đang theo'], ['Chưa gọi', 'Chưa gọi'], ['Đã liên hệ', 'Đã liên hệ'], ['Dùng thử', 'Dùng thử'], ['Đã đặt', 'Đã đặt'], ['Không hợp', 'Không hợp']].map(function (x) { return { k: x[0], ten: x[1] }; }),
+        dem: kq.dem_tt, chon: TKS.tt, tatCa: 'Mọi trạng thái', mau: '#0d9488' },
+      { k: 'hen', ds: [{ k: 'toi_hen', ten: 'Tới hẹn' }, { k: '7_ngay', ten: '7 ngày tới' }], dem: kq.dem_hen, chon: TKS.hen, tatCa: 'Mọi ngày hẹn', mau: '#b45309' },
+      { k: 'ai', ds: [{ k: 'toi', ten: 'Của tôi' }], dem: kq.dem_ai, chon: TKS.ai, tatCa: 'Mọi người' }
+    ],
+    tim: { gt: TKS.tim, goiY: 'Tìm tên quán, khu vực, số điện thoại' } };
+}
+function tksDong(r) {
+  return '<div class="brf-d" role="button" tabindex="0" data-phim="1" data-tks="' + h(r.name) + '"><div style="flex:1;min-width:0"><div class="brf-t">' + h(r.ten) + '</div>' +
+    '<div class="brf-c" style="gap:6px;margin-top:6px"><span class="st brf-tt ' + (TKS_MAU[r.trang_thai] || 'n') + '">' + h(r.trang_thai) + '</span>' +
+    (r.ngay_hen ? '<span class="st brf-tt ' + (r.con_ngay < 0 ? 'r' : r.con_ngay === 0 ? 'w' : 'n') + '">' + h(tksHen(r.ngay_hen, r.con_ngay)) + '</span>' : '') + '</div>' +
+    '<div class="brf-p">' + h([r.kieu, r.khu_vuc, r.ten_phu_trach].filter(Boolean).join(' · ')) + '</div>' +
+    '<div class="brf-p" style="margin-top:0">' + h([r.lien_he_cuoi ? 'Liên hệ gần nhất ' + brfNgay(r.lien_he_cuoi) : 'Chưa liên hệ lần nào', r.uoc_mua ? 'ước ' + money(r.uoc_mua) + ' đ/tháng' : ''].filter(Boolean).join(' · ')) + '</div></div></div>';
+}
+async function scrTks() {
+  if (TKS_MO) {
+    var mo = TKS_MO; TKS_MO = '';
+    return go(function () { return scrTksXem(mo); });
+  }
+  var tieu = 'Tìm khách sỉ', con = vgbManNay(scrTks), kq;
+  kmkCss();
+  brfTai(tieu, 'Đang đọc danh sách quán...');
+  try { kq = await api('vagabond.tim_khach_si.danh_sach', { trang_thai: TKS.tt, ai: TKS.ai, hen: TKS.hen, tim: TKS.tim, trang: TKS.trang }); }
+  catch (e) { if (con()) brfLoi(tieu, e, function () { scrTks(); }); return; }
+  if (!con()) return;
+  var cc = tksCongCu(kq), trong = !(kq.dem_tt || {}).tat_ca && !TKS.ai && !TKS.hen && !TKS.tim, coLoc = TKS.ai || TKS.hen || TKS.tim || TKS.tt !== 'mo';
+  var html = dsCongCu(cc) + (kq.uoc ? '<div class="brf-g" style="margin:0 2px 10px">Các quán đang theo trong danh sách này ước mua ' + money(kq.uoc) + ' đ mỗi tháng.</div>' : '') +
+    (kq.ds.length ? '<div class="card" style="padding:2px 14px">' + kq.ds.map(tksDong).join('') + '</div>'
+      : '<div class="emp"><div class="e1">☕</div><div class="e2">' + (trong ? 'Chưa có quán nào. Bấm Thêm quán để ghi quán đầu tiên bạn định chào bánh.'
+        : coLoc ? 'Không có quán khớp bộ lọc. Bấm Mọi trạng thái, Mọi ngày hẹn, Mọi người hoặc xoá ô tìm.' : 'Không còn quán nào đang theo. Bấm Thêm quán, hoặc Mọi trạng thái để xem quán đã đóng.') + '</div></div>') +
+    (kq.trang > 1 || kq.con_nua ? '<div class="brf-f" style="margin-top:10px"><button class="btn gh" id="tksTruoc"' + (kq.trang > 1 ? '' : ' disabled') + '>Trang trước</button>' +
+      '<button class="btn gh" id="tksSau"' + (kq.con_nua ? '' : ' disabled') + '>Trang sau</button></div>' : '');
+  var b = frame(tieu, html, { footer: '<button class="btn" id="tksMoi" style="margin:0">＋ Thêm quán</button>' });
+  b.onclick = function (e) {
+    var t = e.target.closest('[data-tks]');
+    if (t) { var ma = t.getAttribute('data-tks'); go(function () { return scrTksXem(ma); }); }
+  };
+  brfNut(b, 'tksMoi', tksMoi);
+  brfNut(b, 'tksTruoc', function () { TKS.trang = Math.max(1, kq.trang - 1); scrTks(); });
+  brfNut(b, 'tksSau', function () { TKS.trang = kq.trang + 1; scrTks(); });
+  dsCongCuNoi(b, cc, function (k, v) {
+    if (k === 'tt' || k === 'ai' || k === 'hen' || k === 'tim') TKS[k] = v || '';
+    TKS.trang = 1;
+    scrTks();
+  });
+}
+
+/* ---------------- thêm, sửa quán ---------------- */
+var TKS_O = { ten: 'Tên quán', khu_vuc: 'Khu vực', kieu: 'Kiểu quán', sdt: 'Số điện thoại', nguoi_lien_he: 'Người liên hệ', ban_do: 'Link bản đồ', uoc_mua: 'Ước mua mỗi tháng', ngay_hen: 'Ngày hẹn liên hệ', phu_trach: 'Người phụ trách' };
+function tksKhoa() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
+function tksTrang() { return { name: '', ban_luu: 0, khoa: tksKhoa(), tt: 'Chưa gọi', ten: '', khu_vuc: '', kieu: '', sdt: '', nguoi_lien_he: '', ban_do: '', uoc_mua: '', ngay_hen: '', phu_trach: '', goc: null }; }
+function tksMoi() { TKS.f = Object.assign(tksTrang(), { ngay_hen: brfCong(today(), 1) }); go(function () { return scrTksSoan(''); }); }
+function tksTu(d) { var r = {}; Object.keys(TKS_O).forEach(function (k) { r[k] = k === 'uoc_mua' ? (d[k] ? money(d[k]) : '') : String(d[k] || ''); }); return r; }
+function tksSua(d) { TKS.f = Object.assign(tksTrang(), tksTu(d), { name: d.name, ban_luu: d.ban_luu, tt: d.trang_thai, goc: tksTu(d) }); go(function () { return scrTksSoan(d.name); }); }
+/* Người khác vừa đổi quán này: ô chưa đụng lấy bản mới, ô đã gõ giữ nguyên; trả tên ô hai bên cùng đổi. THUẦN. */
+function tksGhep(f, d) {
+  var moi = tksTu(d), goc = f.goc || {}, chung = [];
+  Object.keys(TKS_O).forEach(function (k) {
+    if (String(f[k] || '') === String(goc[k] || '')) f[k] = moi[k];
+    else if (moi[k] !== String(goc[k] || '') && moi[k] !== String(f[k] || '')) chung.push(TKS_O[k]);
+  });
+  f.goc = moi; f.ban_luu = d.ban_luu; f.tt = d.trang_thai;
+  return chung;
+}
+function tksDoc() {
+  var f = TKS.f; if (!f) return;
+  [['tksTen', 'ten'], ['tksKv', 'khu_vuc'], ['tksSdt', 'sdt'], ['tksNlh', 'nguoi_lien_he'], ['tksBd', 'ban_do'], ['tksUoc', 'uoc_mua']].forEach(function (x) { var o = document.getElementById(x[0]); if (o) f[x[1]] = o.value; });
+}
+function scrTksSoan(ma) {
+  ma = ma || '';
+  var tieu = ma ? 'Sửa thông tin quán' : 'Thêm quán', con = vgbManNay(scrTksSoan);
+  kmkCss();
+  if (tksKhoiPhuc) { TKS.f = Object.assign(tksTrang(), tksKhoiPhuc); tksKhoiPhuc = null; }
+  if (!TKS.f || (TKS.f.name || '') !== ma) {
+    if (ma) return go(function () { return scrTksXem(ma); }, true);
+    TKS.f = Object.assign(tksTrang(), { ngay_hen: brfCong(today(), 1) });
+  }
+  if (!TKS.cai) {
+    brfTai(tieu, 'Đang mở...');
+    return tksCai().then(function () { if (con()) scrTksSoan(ma); }, function (e) { if (con()) brfLoi(tieu, e, function () { scrTksSoan(ma); }); });
+  }
+  var f = TKS.f, c = TKS.cai;
+  if (!ma && !f.phu_trach && c.nguoi.some(function (x) { return x.user === S.user; })) f.phu_trach = S.user;
+  var pt = c.nguoi.filter(function (x) { return x.user === f.phu_trach; })[0];
+  var html = '<div class="card" style="padding:14px">' + kmkO('tksTen', 'Tên quán', f.ten, 'Ví dụ: Cà phê Góc Phố') +
+    '<div class="brf-n">Kiểu quán</div><div class="brf-c">' + c.kieu.map(function (x) { return posChipNut('data-tksk="' + h(x) + '"', h(x), f.kieu === x, false, '#0d9488'); }).join('') + '</div>' +
+    kmkO('tksKv', 'Khu vực <span>(quận, phường hoặc tên đường)</span>', f.khu_vuc, 'Ví dụ: Thảo Điền') +
+    kmkO('tksSdt', 'Số điện thoại <span>(nếu có)</span>', f.sdt, 'Số của quán hoặc người quản lý').replace('<input ', '<input type="tel" ') +
+    kmkO('tksNlh', 'Người liên hệ <span>(nếu biết)</span>', f.nguoi_lien_he, 'Tên, chức vụ ở quán') +
+    kmkO('tksBd', 'Link Google Maps <span>(nếu có)</span>', f.ban_do, 'Dán link từ Google Maps') +
+    kmkO('tksUoc', 'Ước mua mỗi tháng <span>(đồng, nếu đoán được)</span>', f.uoc_mua, 'Ví dụ: 5.000.000', 'tien') +
+    (tksDangTheo(f.tt) ? '<div class="brf-n">Ngày hẹn liên hệ</div>' + brfOChon('tksHen', f.ngay_hen ? kmkNgayNam(f.ngay_hen) : '', 'Chọn ngày') + '<div class="brf-g">08:20 sáng ngày đó người phụ trách nhận tin nhắc.</div>' : '') +
+    '<div class="brf-n">Người phụ trách</div>' + brfOChon('tksPt', pt ? pt.ten : '', 'Chọn người phụ trách', pt ? [pt.chuc_danh, pt.bo_phan].filter(Boolean).join(' · ') : '') + '</div>';
+  var b = frame(tieu, html, { footer: '<button class="btn" id="tksLuu" style="margin:0">' + (ma ? 'Lưu' : 'Thêm quán') + '</button>' });
+  var veLai = function () { tksDoc(); scrTksSoan(ma); };
+  b.oninput = tksDoc;
+  b.onclick = function (e) { var t = e.target.closest('[data-tksk]'); if (t) { f.kieu = t.getAttribute('data-tksk'); veLai(); } };
+  brfNut(b, 'tksHen', function () {
+    tksDoc();
+    hoiNgay(f.ngay_hen || brfCong(today(), 1), 'Ngày hẹn liên hệ').then(function (v) { if (v && TKS.f === f) { f.ngay_hen = v; if (con()) veLai(); } });
+  });
+  brfNut(b, 'tksPt', function () {
+    tksDoc();
+    sheet('Người phụ trách', c.nguoi.map(function (x) { return { value: x.user, label: x.ten, phu: [x.chuc_danh, x.bo_phan].filter(Boolean).join(' · ') }; }), f.phu_trach, function (it) { f.phu_trach = it.value; if (TKS.f === f && con()) veLai(); }, 'tim');
+  });
+  brfNut(b, 'tksLuu', tksLuu);
+}
+async function tksLuu() {
+  tksDoc();
+  var f = TKS.f, thieu = tksThieu(f, today()), top = S.stack[S.stack.length - 1], d, o = {};
+  if (thieu.length) return toast('Còn thiếu: ' + thieu.join(', ') + '.', 5000);
+  if (TKS.dangLuu) return;
+  Object.keys(TKS_O).forEach(function (k) { o[k] = f[k]; });
+  TKS.dangLuu = 1; busy(true);
+  try {
+    d = f.name ? await api('vagabond.tim_khach_si.sua', { ma: f.name, ban_luu: f.ban_luu, du_lieu: JSON.stringify(o) })
+      : await api('vagabond.tim_khach_si.tao', { du_lieu: JSON.stringify(o), khoa_tao: f.khoa });
+  } catch (e) { busy(false); TKS.dangLuu = 0; return baoTin(errMsg(e)); }
+  busy(false); TKS.dangLuu = 0;
+  if (TKS.f !== f) return;
+  /* Đã rời form trong lúc chờ: giữ kết quả, không dựng hay lùi màn đang xem (cùng loại Codex #940). */
+  var roi = S.stack[S.stack.length - 1] !== top;
+  if (d.xung_dot) {
+    var chung = tksGhep(f, d);
+    if (roi) return toast('Quán vừa được đổi ở máy khác nên chưa lưu. Mở lại quán để sửa tiếp.', 5000);
+    scrTksSoan(f.name);
+    return baoTin('Người khác vừa đổi quán này nên chưa lưu. Chữ bạn đang sửa vẫn còn' + (chung.length ? '; hai bên cùng đổi: ' + chung.join(', ') + '. Bấm Lưu lần nữa thì lấy bản của bạn.' : ', ô kia đã lấy bản mới. Xem lại rồi bấm Lưu lần nữa.'));
+  }
+  TKS.f = null;
+  toast(f.name ? 'Đã lưu thông tin quán.' : 'Đã thêm ' + d.ten + '.');
+  if (roi) return;
+  if (f.name) return back();
+  var ma = d.name;
+  go(function () { return scrTksXem(ma); }, true);
+}
+
+/* ---------------- một quán ---------------- */
+async function scrTksXem(ma) {
+  var con = vgbManNay(scrTksXem), d;
+  kmkCss();
+  brfTai('Tìm khách sỉ', 'Đang mở...');
+  try { d = await api('vagabond.tim_khach_si.chi_tiet', { ma: ma }); }
+  catch (e) { if (con()) brfLoi('Tìm khách sỉ', e, function () { scrTksXem(ma); }); return; }
+  if (!con()) return;
+  /* Quay lại đúng quán đang ghi dở lần liên hệ thì giữ chữ đã gõ. */
+  if (TKS.g && TKS.g.ma !== ma) TKS.g = null;
+  TKS.nkMo = false;
+  tksVe(d);
+}
+/* Báo quán đã có mặt ở màn Khách sỉ web, để không chào lại hay quên duyệt. THUẦN. */
+function tksChuSi(si) {
+  if (!si) return '';
+  if (si.khach) return 'Số này đã là khách sỉ của tiệm: ' + si.khach + '.';
+  if (si.dang_ky === 'Chờ duyệt') return 'Quán đã đăng ký trên trang Khách sỉ, đang chờ Sales duyệt.';
+  if (si.dang_ky) return 'Quán từng đăng ký trên trang Khách sỉ: ' + si.dang_ky.toLowerCase() + '.';
+  return '';
+}
+var TKS_KQ = [['Đã liên hệ', 'Quán còn cân nhắc, hẹn gọi lại'], ['Dùng thử', 'Quán nhận bánh thử, hẹn hỏi lại sau khi thử'], ['Đã đặt', 'Quán chốt mua, thôi nhắc'], ['Không hợp', 'Quán không mua, ghi rõ vì sao']];
+function tksForm(g) {
+  var kq = TKS_KQ.filter(function (x) { return x[0] === g.kq; })[0];
+  return '<div class="card" id="tksFg" style="padding:14px;border:1.5px solid #0d9488"><div class="brf-n">Kết quả lần này</div><div class="brf-c">' + TKS_KQ.map(function (x) { return posChipNut('data-tkskq="' + x[0] + '"', x[0], g.kq === x[0], false, '#0d9488'); }).join('') + '</div>' +
+    '<div class="brf-g">' + h(kq ? kq[1] + '.' : 'Chọn một kết quả.') + '</div>' +
+    '<label class="brf-n" for="tksGc" style="display:block">' + (g.kq === 'Không hợp' ? 'Vì sao không hợp' : 'Quán nói gì') + '</label><textarea class="nt" id="tksGc" rows="3" style="margin:0" placeholder="Ví dụ: muốn thử croissant, hỏi giao trước 7 giờ">' + h(g.chu) + '</textarea>' +
+    (g.kq && tksDangTheo(g.kq) ? '<div class="brf-n">Hẹn gọi lại</div><div class="brf-c">' + [[1, 'Ngày mai'], [3, '3 ngày nữa'], [7, 'Tuần sau']].map(function (x) { var n = brfCong(today(), x[0]); return posChipNut('data-tksn="' + n + '"', x[1], g.hen === n, false, '#0d9488'); }).join('') + '</div><div style="height:8px"></div>' +
+      brfOChon('tksGh', g.hen ? kmkNgayNam(g.hen) : '', 'Chọn ngày khác') : '') +
+    '<div class="brf-f" style="margin-top:14px"><button class="btn gh" id="tksGt">Thôi</button><button class="btn" id="tksGl">Lưu lần liên hệ</button></div></div>';
+}
+/* Nhật ký dài (luật 17): ba lần gần nhất, phần trước đếm số và bấm mới mở; vẽ lại màn vẫn giữ đang mở. THUẦN. */
+function tksGonNk(ds) {
+  if (ds.length <= 3) return ds.join('');
+  return ds.slice(0, 3).join('') + '<details id="tksNk"' + (TKS.nkMo ? ' open' : '') + '><summary style="min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;cursor:pointer">Xem ' + (ds.length - 3) + ' lần trước</summary>' + ds.slice(3).join('') + '</details>';
+}
+function tksVe(d) {
+  var g = TKS.g, theo = tksDangTheo(d.trang_thai), si = tksChuSi(d.si), con = d.ngay_hen ? Math.round((Date.parse(d.ngay_hen) - Date.parse(today())) / 864e5) : null, tel = String(d.sdt || '').replace(/[^0-9+]/g, '');
+  var docG = function () { var o = document.getElementById('tksGc'); if (g && o) g.chu = o.value; }, ve = function () { docG(); tksVe(d); };
+  var bd = /^https?:\/\//.test(d.ban_do || '') ? d.ban_do : '';
+  var html = '<div class="card" style="padding:14px"><div class="brf-c" style="gap:6px"><span class="st brf-tt ' + (TKS_MAU[d.trang_thai] || 'n') + '">' + h(d.trang_thai) + '</span>' +
+    (d.ngay_hen ? '<span class="st brf-tt ' + (con < 0 ? 'r' : con === 0 ? 'w' : 'n') + '">' + h(tksHen(d.ngay_hen, con)) + '</span>' : '') + '</div>' +
+    '<div class="brf-t" style="font-size:17px;margin-top:10px">' + h(d.ten) + '</div><div class="brf-p">' + h([d.kieu, d.khu_vuc].filter(Boolean).join(' · ')) + '</div>' +
+    '<div class="kmk-2"><div>Phụ trách<b>' + h(d.ten_phu_trach) + '</b></div><div>Ước mua mỗi tháng<b>' + (d.uoc_mua ? money(d.uoc_mua) + ' đ' : 'Chưa ghi') + '</b></div></div>' +
+    (d.nguoi_lien_he || d.sdt ? '<div class="kmk-2"><div>Người liên hệ<b>' + h(d.nguoi_lien_he || 'Chưa biết') + '</b></div><div>Điện thoại<b>' + h(d.sdt || 'Chưa có') + '</b></div></div>' : '') +
+    '<div class="brf-c" style="margin-top:12px">' + (tel ? '<a class="btn gh brf-nho" href="tel:' + h(tel) + '" style="text-decoration:none">Gọi</a>' : '') +
+    (bd ? '<a class="btn gh brf-nho" href="' + h(bd) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Bản đồ</a>' : '') +
+    '<button class="btn gh brf-nho" id="tksChep">Chép link đăng ký sỉ</button><button class="btn gh brf-nho" id="tksSua">Sửa</button></div></div>';
+  if (si) html += '<div class="card" style="padding:12px 14px;background:#ecfdf3;border:1.5px solid #abefc6"><div style="font-size:14px;color:#085d3a;line-height:1.5">' + h(si) + '</div>' +
+    (coQuyenBsiSales() ? '<button class="btn gh brf-nho" id="tksSi" style="margin-top:8px">Mở Khách sỉ web</button>' : '') + '</div>';
+  else if (d.trang_thai === 'Đã đặt') html += '<div class="card" style="padding:12px 14px"><div style="font-size:14px;line-height:1.5">Quán chưa có tài khoản đặt sỉ. Bấm Chép link đăng ký sỉ gửi quán; quán đăng ký bằng số điện thoại ở trên thì chỗ này tự báo.</div></div>';
+  html += (g ? tksForm(g) : '') + '<div class="card" style="padding:14px"><div class="brf-n" style="margin-top:0">Nhật ký (' + d.nhat_ky.length + ')</div>' + tksGonNk(d.nhat_ky.map(function (x) {
+    return '<div class="brf-r"><div style="flex:1;min-width:0">' + (x.kq ? '<span class="st brf-tt ' + (TKS_MAU[x.kq] || 'n') + '">' + h(x.kq) + '</span>' : '') +
+      '<div style="font-size:15px;line-height:1.5;margin-top:' + (x.kq ? 6 : 0) + 'px;white-space:pre-line;overflow-wrap:anywhere">' + h(x.chu) + '</div><div class="brf-g" style="margin-top:2px">' + h([brfNgay(x.luc) + ' ' + String(x.luc || '').slice(11, 16), x.nguoi, x.hen ? 'hẹn ' + brfNgay(x.hen) : ''].filter(Boolean).join(' · ')) + '</div></div></div>';
+  })) + '</div>';
+  var b = frame('Tìm khách sỉ', html, g ? null : { footer: '<button class="btn" id="tksGhi" style="margin:0">' + (theo ? 'Ghi lần liên hệ' : 'Liên hệ lại quán này') + '</button>' });
+  b.oninput = docG;
+  b.onclick = function (e) {
+    var t;
+    if (!g) return;
+    if ((t = e.target.closest('[data-tkskq]'))) { g.kq = t.getAttribute('data-tkskq'); return ve(); }
+    if ((t = e.target.closest('[data-tksn]'))) { g.hen = t.getAttribute('data-tksn'); return ve(); }
+  };
+  var nk = document.getElementById('tksNk'); if (nk) nk.ontoggle = function () { TKS.nkMo = nk.open; };
+  brfNut(b, 'tksGhi', function () { TKS.g = { ma: d.name, kq: '', chu: '', hen: '', khoa: tksKhoa() }; tksVe(d); });
+  brfNut(b, 'tksGt', function () { TKS.g = null; tksVe(d); });
+  brfNut(b, 'tksGh', function () { docG(); hoiNgay(g.hen || brfCong(today(), 3), 'Hẹn gọi lại ngày nào').then(function (v) { if (v && TKS.g === g && document.getElementById('tksFg')) { g.hen = v; ve(); } }); });
+  brfNut(b, 'tksGl', function () { docG(); tksGhiLan(d, g); });
+  brfNut(b, 'tksSua', function () { tksSua(d); });
+  brfNut(b, 'tksSi', function () { go(scrKhachSiWeb); });
+  brfNut(b, 'tksChep', async function () {
+    try { await navigator.clipboard.writeText(TKS_LINK); toast('Đã chép link đăng ký sỉ, dán vào tin nhắn gửi quán.', 3000); }
+    catch (e) { baoTin('Chép tay link này gửi quán: ' + TKS_LINK); }
+  });
+}
+async function tksGhiLan(d, g) {
+  if (!g.kq) return toast('Chọn kết quả của lần liên hệ.');
+  if (String(g.chu || '').trim().length < 3) return toast(g.kq === 'Không hợp' ? 'Ghi vì sao quán không hợp.' : 'Ghi ngắn quán nói gì.');
+  if (tksDangTheo(g.kq) && !g.hen) return toast('Chọn ngày hẹn gọi lại.');
+  if (TKS.dangGhi) return;
+  var con = vgbManNay(), r;
+  TKS.dangGhi = 1; busy(true);
+  try { r = await api('vagabond.tim_khach_si.lien_he', { ma: d.name, ket_qua: g.kq, noi_dung: g.chu, ngay_hen: tksDangTheo(g.kq) ? g.hen : '', khoa: g.khoa }); }
+  catch (e) { busy(false); TKS.dangGhi = 0; return baoTin(errMsg(e)); }
+  busy(false); TKS.dangGhi = 0;
+  if (TKS.g === g) TKS.g = null;
+  toast(tksDangTheo(g.kq) ? 'Đã ghi, hẹn gọi lại ' + brfNgay(g.hen) + '.' : 'Đã ghi kết quả ' + g.kq + '.');
+  if (con()) tksVe(r);
+}

@@ -1819,3 +1819,338 @@ async function scrHomNayGd() {
   catch (e) { var k0 = frame('Hôm nay của giám đốc', ccLoi(errMsg(e), 'data-hngdthu="1"')); k0.onclick = hngdBam; return; }
   hngdVe();
 }
+
+/* ==================== v964 Mẫu tin Zalo ====================
+   Anh Việt 22/12/2026: xem mẫu duyệt chưa, gửi thử, tạo mẫu ngay trong app, khỏi đăng
+   nhập trang ZBS của Zalo. Máy chủ: vagabond/mau_zalo.py (luật độ dài, loại ô, chống gửi
+   trùng đều ở đó). Zalo không cho đọc câu chữ của mẫu tạo ngoài app, nên mẫu đó chỉ xem
+   trạng thái và gửi thử; mẫu soạn ở đây thì bị từ chối sửa lại được. */
+var MZ_P = 'vagabond.mau_zalo.';
+var MZ_MAU = { ENABLE: 'xanh', PENDING_REVIEW: 'vang', REJECT: 'do', DANG_GUI: 'do' };
+var mzLoc = { tt: '', dung: '', ky: '', tu: '', den: '', tim: '' };
+var mzDl = null, MZ = null, mzDm = null, mzKhoiPhuc = null, mzLoiCho = null;
+
+function mzTag(chu, kieu) { return crmTag(chu, kieu).replace('font-size:12px', 'font-size:13px'); }
+function mzGhi(chu, mau) { return '<div style="font-size:13px;color:' + (mau || '#475467') + ';line-height:1.5;margin-top:4px">' + chu + '</div>'; }
+function mzNhan(chu, dem) {
+  return '<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#0B7C93;font-weight:700;margin:16px 0 6px"><span>' + chu + '</span>' + (dem || '') + '</div>';
+}
+function mzNgay(s) { var p = String(s || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : ''; }
+function mzTai(t, chu) { frame(t, '<div class="emp"><div class="e1">⏳</div><div>' + chu + '</div></div>'); }
+function mzLoi(t, e, lai) {
+  var b = frame(t, crmTrong('⚠️', h(errMsg(e)) + '<button class="btn gh" data-mzlai="1" style="margin:14px 0 0;min-height:44px">Thử lại</button>'));
+  b.onclick = function (ev) { if (ev.target.closest('[data-mzlai]')) lai(); };
+}
+
+async function scrMauZalo() { return mzDs(1); }
+async function mzDs(moi) {
+  var t = 'Mẫu tin Zalo', con = vgbManNay(mzDs);
+  if (!coQuyenCrm()) return frame(t, crmTrong('🔒', 'Phân hệ Khách hàng & Marketing chỉ mở cho Sales, quản lý cửa hàng và Marketing.'));
+  if (moi) mzTai(t, 'Đang hỏi Zalo trạng thái các mẫu...'); else busy(true);
+  var d;
+  try { d = await api(MZ_P + 'ds', Object.assign({ moi: moi ? 1 : 0 }, mzLoc)); }
+  catch (e) { if (!moi) busy(false); if (!con()) return; return moi ? mzLoi(t, e, function () { mzDs(1); }) : toast(errMsg(e), 5000); }
+  if (!moi) busy(false);
+  if (!con()) return;
+  mzDl = d;
+  var chang = d.trang_thai.filter(function (x) { return (d.dem_tt || {})[x.k] || mzLoc.tt === x.k; });
+  var cc = { ma: 'mz', chang: { ds: chang, dem: d.dem_tt, chon: mzLoc.tt, tatCa: 'Tất cả' },
+    ho: [{ k: 'dung', ds: [{ k: 'dang', ten: 'Đang dùng' }, { k: 'chua', ten: 'Chưa dùng' }], dem: d.dem_dung, chon: mzLoc.dung, tatCa: 'Mọi mẫu' }],
+    ky: { chon: mzLoc.ky, tu: mzLoc.tu, den: mzLoc.den }, tim: { goiY: 'Tìm tên mẫu, mã mẫu', gt: mzLoc.tim } };
+  var coLoc = Object.keys(mzLoc).some(function (k) { return mzLoc[k]; });
+  var html = (+d.du ? '' : '<div class="card" style="padding:12px 14px;border-left:4px solid #f04438"><b style="font-size:15px">Danh sách có thể thiếu</b>' + mzGhi(h(d.loi), '#b42318') +
+      '<button class="btn gh" data-mzlai="1" style="margin:8px 0 0;min-height:44px">Hỏi lại Zalo</button></div>') +
+    (+d.sua ? '<button class="btn" data-mzmoi="1" style="margin:0 0 12px">+ Soạn mẫu mới</button>' : '') + dsCongCu(cc) +
+    '<div style="font-size:13px;color:#475467;margin:8px 2px">Đang xem ' + d.ds.length + ' trên ' + d.tong + ' mẫu. Trạng thái lấy từ Zalo lúc mở màn.</div>' +
+    (d.ds.length ? '<div class="card">' + d.ds.map(function (r, i) {
+      return '<div data-mzdong="' + i + '" role="button" tabindex="0" data-phim="1" style="padding:12px 14px;min-height:44px;border-bottom:1px solid #f0f2f6;cursor:pointer">' +
+        '<div style="font-size:15px;font-weight:700;line-height:1.4;margin-bottom:6px">' + h(r.ten) + '</div>' +
+        '<div>' + mzTag(r.trang_thai, MZ_MAU[r.tt]) + (r.dung.length ? mzTag('Đang dùng', 'lam') : '') + '</div>' +
+        mzGhi([r.ma ? 'Mã ' + h(r.ma) : 'Chưa có mã', mzNgay(r.ngay)].filter(Boolean).join(' · ')) +
+        (r.dung.length ? mzGhi('Dùng cho: ' + h(r.dung[0]) + (r.dung.length > 1 ? ' và ' + (r.dung.length - 1) + ' chỗ nữa' : '')) : '') + '</div>';
+    }).join('') + '</div>' : crmTrong('📭', coLoc ? 'Không có mẫu nào khớp bộ lọc.<button class="btn gh" data-mzbo="1" style="margin:14px 0 0;min-height:44px">Bỏ lọc</button>' : 'Chưa có mẫu tin nào.' + (+d.sua ? ' Bấm Soạn mẫu mới để bắt đầu.' : ''))) +
+    (+d.sua ? '' : crmChan('Chỉ Sales Manager và quản trị hệ thống được gửi thử và soạn mẫu.').replace('font-size:12px', 'font-size:13px'));
+  var b = frame(t, html);
+  dsCongCuNoi(b, cc, function (ho, v) { mzLoc[ho === 'chang' ? 'tt' : ho] = v; mzDs(0); });
+  b.onclick = function (e) {
+    if (e.target.closest('[data-mzlai]')) return mzDs(1);
+    if (e.target.closest('[data-mzbo]')) { Object.keys(mzLoc).forEach(function (k) { mzLoc[k] = ''; }); return mzDs(0); }
+    if (e.target.closest('[data-mzmoi]')) return go(function () { return scrMauZaloSoan(''); });
+    var r = e.target.closest('[data-mzdong]');
+    if (!r) return;
+    r = mzDl.ds[+r.getAttribute('data-mzdong')];
+    if (r.ma) return go(function () { return scrMauZaloXem(r.ma); });
+    if (!+mzDl.sua) return toast('Bản này chưa gửi Zalo. Chỉ Sales Manager và quản trị hệ thống mở được.', 4000);
+    return go(function () { return scrMauZaloSoan(r.ban); });
+  };
+}
+
+/* ---- một mẫu trên Zalo ---- */
+async function scrMauZaloXem(ma) {
+  var t = 'Chi tiết mẫu Zalo', con = vgbManNay(scrMauZaloXem), d;
+  mzTai(t, 'Đang hỏi Zalo...');
+  try { d = await api(MZ_P + 'xem', { ma: ma }); }
+  catch (e) { return con() ? mzLoi(t, e, function () { scrMauZaloXem(ma); }) : null; }
+  if (!con()) return;
+  var hang = function (a, b) { return '<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #f0f2f6;font-size:14px"><span style="color:#667085;flex:none">' + a + '</span><b style="text-align:right;min-width:0;overflow-wrap:anywhere">' + b + '</b></div>'; };
+  var duyet = d.tt === 'ENABLE', tuChoi = d.tt === 'REJECT';
+  var html = '<div class="card" style="padding:14px"><div style="font-size:17px;font-weight:700;line-height:1.4;margin-bottom:8px">' + h(d.ten) + '</div>' + mzTag(d.trang_thai, MZ_MAU[d.tt]) +
+    (d.ly_do ? mzGhi('Zalo ghi: ' + h(d.ly_do), tuChoi ? '#b42318' : '') : '') +
+    (d.tt === 'PENDING_REVIEW' ? mzGhi('Zalo đang xem mẫu, chưa gửi được. Mở lại màn này để xem kết quả.') : '') +
+    '<div style="margin-top:8px">' + hang('Mã mẫu', h(d.ma)) + (d.loai ? hang('Loại tin', h(d.loai)) : '') + (d.gia ? hang('Giá một tin', money(+d.gia) + 'đ') : '') +
+    hang('Đang dùng cho', d.dung.length ? d.dung.map(h).join('<br>') : 'Chưa dùng ở đâu') + '</div>' +
+    (d.tham_so.length ? mzNhan('Ô HỆ THỐNG TỰ ĐIỀN') + d.tham_so.map(function (p) { return hang(h(p.nhan || p.name), h(p.vd || 'chưa có ví dụ')); }).join('') : '') + '</div>';
+  if (+d.sua && duyet) html += '<button class="btn" data-mzthu="1" style="margin:0 0 10px">📨 Gửi thử</button>';
+  if (+d.sua && tuChoi && d.ban) html += '<button class="btn" data-mzsua="1" style="margin:0 0 10px">✏️ Sửa và gửi lại</button>';
+  if (tuChoi && !d.ban) html += '<div class="card" style="padding:12px 14px">' + mzGhi('Mẫu này tạo trên trang Zalo nên hệ thống không đọc được câu chữ để sửa. Soạn mẫu mới ở màn Mẫu tin Zalo.') + '</div>';
+  if (d.xem_truoc) html += '<button class="btn gh" data-mzxt="1" style="margin:0 0 10px">👁 Xem tin như khách thấy</button>';
+  html += '<div style="display:flex;gap:8px"><button class="btn gh" data-mzchep="1" style="margin:0;flex:1;min-height:44px">📋 Chép mã</button><button class="btn gh" data-mzlai="1" style="margin:0;flex:1;min-height:44px">🔄 Hỏi lại Zalo</button></div>';
+  if (+d.sua && d.ban) html += '<button class="btn gh" data-mzsao="1" style="margin:10px 0 0">Soạn mẫu mới từ mẫu này</button>';
+  if (duyet && !d.dung.length) html += mzGhi('Muốn dùng mẫu này: mở Tin Zalo tự động, bấm Cài đặt ở tin cần dùng, điền mã mẫu ' + h(d.ma) + '.');
+  var b = frame(t, html);
+  b.onclick = function (e) {
+    var co = function (k) { return e.target.closest('[data-mz' + k + ']'); };
+    if (co('thu')) return mzSheetThu(d);
+    if (co('sua')) return go(function () { return scrMauZaloSoan(d.ban); });
+    if (co('sao')) return go(function () { return scrMauZaloSoan('', d.ban); });
+    if (co('xt')) return window.open(d.xem_truoc, '_blank', 'noopener');
+    if (co('lai')) return scrMauZaloXem(ma);
+    if (co('chep')) { try { navigator.clipboard.writeText(d.ma).then(function () { toast('Đã chép mã ' + d.ma + '.', 2500); }, function () { baoTin(d.ma, 'Mã mẫu'); }); } catch (x) { baoTin(d.ma, 'Mã mẫu'); } }
+  };
+}
+
+function mzSheetThu(d) {
+  var ov = crmMoSheet('<div style="font-size:18px;font-weight:700;margin-bottom:4px">Gửi thử một tin</div>' +
+    mzGhi('Tin tới Zalo thật của số bên dưới, tính phí ' + (d.gia ? money(+d.gia) + 'đ' : 'như tin thật') + '. Số liệu là ví dụ, sửa được.') +
+    crmZlO('mzSdt', 'SỐ ĐIỆN THOẠI NHẬN', 'Số di động có dùng Zalo.', d.sdt || '', 'chu', ' inputmode="tel"') +
+    d.tham_so.map(function (p, i) { return crmZlO('mzTs' + i, h(p.nhan || p.name), p.maxLength ? 'Tối đa ' + p.maxLength + ' ký tự.' : '', p.vd, 'chu', p.maxLength ? ' maxlength="' + (+p.maxLength) + '"' : ''); }).join('') +
+    '<button class="btn" data-mzgui="1" style="margin-top:14px">Gửi 1 tin thử</button>');
+  var nut = ov.querySelector('[data-mzgui]');
+  nut.onclick = async function () {
+    if (nut.disabled) return;
+    var dl = {};
+    d.tham_so.forEach(function (p, i) { dl[p.name] = ov.querySelector('#mzTs' + i).value; });
+    nut.disabled = true; busy(true);
+    try {
+      var r = await api(MZ_P + 'gui_thu', { ma: d.ma, sdt: ov.querySelector('#mzSdt').value, du_lieu: JSON.stringify(dl) });
+      busy(false); nut.disabled = false;
+      if (+r.ok) { ov.remove(); return toast('Đã gửi tin thử tới ' + r.sdt + '. Mở Zalo để xem.', 3500); }
+      return baoTin(r.loi || 'Zalo không nói lý do.', 'Zalo chưa gửi được');
+    } catch (e) { busy(false); nut.disabled = false; return toast(errMsg(e), 5000); }
+  };
+}
+
+/* ---- soạn mẫu ---- */
+function mzTrong() {
+  return { ten_mau: '', loai_tin: '2', tieu_de: '', doan: [''], bang: [], doan_cuoi: '', nut: [{ loai: '1', chu: 'Đặt bánh', den: 'https://thevagabondpatisserie.com' }], ghi_chu: '', o: [] };
+}
+/* Bản trống hay mới mở thì chưa có gì để giữ. */
+function mzNhap() { return MZ && MZ.sua && MZ.doi ? { name: MZ.name, modified: MZ.modified, mau: MZ.mau } : null; }
+
+async function scrMauZaloSoan(name, saoTu) {
+  var t = 'Soạn mẫu tin Zalo', con = vgbManNay(scrMauZaloSoan), kp = mzKhoiPhuc, r;
+  mzKhoiPhuc = null;
+  if (kp && kp.name && !name) name = kp.name;
+  mzTai(t, 'Đang mở...');
+  try { r = await api(MZ_P + 'mo_ban', { name: name || saoTu || '' }); }
+  catch (e) { return con() ? mzLoi(t, e, function () { scrMauZaloSoan(name, saoTu); }) : null; }
+  if (!con()) return;
+  mzDm = r.danh_muc;
+  var ban = name ? r.ban : null, mau = r.ban ? r.ban.mau : mzTrong();
+  if (saoTu && !name) { mau.ten_mau = ''; mau.ghi_chu = ''; }
+  MZ = { name: ban ? ban.name : '', modified: ban ? ban.modified : '', tt: ban ? ban.trang_thai : 'Nháp', ma_mau: ban ? ban.ma_mau : '', ket_qua: ban ? ban.ket_qua : '',
+    mau: mau, loi: [], doi: saoTu ? 1 : 0, sua: !ban || ban.trang_thai !== 'Đang gửi' };
+  if (kp && MZ.sua) {
+    if (kp.name && String(kp.modified) !== String(MZ.modified)) toast('Mẫu đã được người khác sửa sau lần bạn soạn dở. Màn đang hiện bản mới nhất.', 6000);
+    else { MZ.mau = kp.mau; MZ.doi = 1; }
+  }
+  if (mzLoiCho && mzLoiCho.name === MZ.name) MZ.loi = mzLoiCho.loi;
+  mzLoiCho = null;
+  if (!MZ.mau.doan.length && MZ.sua) MZ.mau.doan = [''];
+  mzVe();
+}
+
+/* Tên các ô <...> đang có trong câu chữ, đúng thứ tự khách đọc (cùng luật mau_zalo.o_cua_mau). */
+function mzTenO(m) {
+  var ra = [];
+  [m.tieu_de].concat(m.doan, m.bang.map(function (b) { return b.gia_tri; }), [m.doan_cuoi], m.nut.map(function (n) { return n.den; })).forEach(function (c) {
+    (String(c || '').match(/<([^<>]*)>/g) || []).forEach(function (x) { x = x.slice(1, -1); if (ra.indexOf(x) < 0) ra.push(x); });
+  });
+  return ra;
+}
+function mzTimK(ds, k) { return ds.filter(function (x) { return x.k === String(k); })[0]; }
+/* Đủ một dòng cho mỗi ô trong câu; ô hệ thống biết thì điền sẵn loại và ví dụ. */
+function mzDongBoO() {
+  var m = MZ.mau;
+  mzTenO(m).forEach(function (ten) {
+    if (m.o.some(function (o) { return o.ten === ten; })) return;
+    var s = mzDm.o_san.filter(function (x) { return x.ten === ten; })[0];
+    m.o.push({ ten: ten, kieu: s ? s.kieu : '', vd: s ? s.vd : '' });
+  });
+}
+function mzOHtml() {
+  var ten = mzTenO(MZ.mau), dis = MZ.sua ? '' : ' disabled';
+  if (!ten.length) return mzGhi('Chưa có ô nào. Bấm Chèn ô tự điền dưới câu chữ để hệ thống thay tên khách, mã đơn, số tiền cho từng khách.');
+  return ten.map(function (t) {
+    var o = MZ.mau.o.filter(function (x) { return x.ten === t; })[0] || {}, k = mzTimK(mzDm.kieu, o.kieu);
+    var biet = mzDm.o_san.filter(function (x) { return x.ten === t; })[0];
+    return '<div style="border:1px solid #eaecf0;border-radius:12px;padding:10px 12px;margin-top:8px"><b style="font-size:14px">' + (biet ? h(biet.nhan) + ' ' : '') + '&lt;' + h(t) + '&gt;</b>' +
+      (biet ? '' : mzGhi('Hệ thống chưa biết ô này, tin tự động sẽ không có số liệu để điền. Mẫu chỉ gửi thử được.', '#b54708')) +
+      '<div style="margin-top:8px">' + crmNutChon('data-mzkieu="' + h(t) + '"', '🏷️', h(k ? k.ten : 'Chọn loại dữ liệu'), !MZ.sua, k ? 'Tối đa ' + k.dai + ' ký tự' : '') + '</div>' +
+      '<div style="font-size:13px;color:#475467;margin:8px 0 4px">Ví dụ gửi Zalo xem</div><input class="tin" data-mzvd="' + h(t) + '"' + dis + ' value="' + h(o.vd || '') + '" style="font-size:15px;font-weight:500;text-align:left;padding:0 12px;height:44px"></div>';
+  }).join('');
+}
+/* Tin như khách thấy, ô tự điền thay bằng ví dụ. */
+function mzXemTruoc() {
+  var m = MZ.mau;
+  var chu = function (s) {
+    return h(s || '').replace(/&lt;([^<>&]*)&gt;/g, function (x, t) { var o = m.o.filter(function (y) { return y.ten === t; })[0]; return '<b>' + (o && o.vd ? h(o.vd) : x) + '</b>'; });
+  };
+  var doan = function (s) { return s ? '<div style="font-size:14px;line-height:1.55;margin-top:10px;white-space:pre-line;overflow-wrap:anywhere">' + chu(s) + '</div>' : ''; };
+  var bang = m.bang.filter(function (b) { return b.nhan || b.gia_tri; });
+  return '<div style="background:#fff;border:1px solid #d0d5dd;border-radius:14px;padding:16px;color:#101828">' +
+    '<img src="/assets/vagabond/images/logo-zns-sang.png" alt="The Vagabond" style="height:40px;width:auto;display:block;margin-bottom:12px">' +
+    '<div style="font-size:16px;font-weight:700;line-height:1.4;overflow-wrap:anywhere">' + (chu(m.tieu_de) || '<span style="color:#98a2b3">Tiêu đề tin</span>') + '</div>' + m.doan.map(doan).join('') +
+    (bang.length ? '<div style="margin-top:10px">' + bang.map(function (b) { return '<div style="display:flex;gap:12px;font-size:14px;padding:4px 0"><span style="color:#667085;flex:0 0 38%">' + h(b.nhan) + '</span><span style="flex:1;min-width:0;overflow-wrap:anywhere">' + chu(b.gia_tri) + '</span></div>'; }).join('') + '</div>' : '') + doan(m.doan_cuoi) +
+    m.nut.filter(function (n) { return n.chu; }).map(function (n, i) { return '<div style="margin-top:10px;border-radius:999px;text-align:center;padding:11px;font-size:14px;font-weight:700;' + (i ? 'background:#eef2f6;color:#101828' : 'background:#0068ff;color:#fff') + '">' + h(n.chu) + '</div>'; }).join('') + '</div>';
+}
+
+function mzDem(f, max) { var n = String(mzLay(f) || '').trim().length; return '<span data-mzdem="' + f + '" data-max="' + max + '" style="font-weight:600;color:' + (n > max ? '#b42318' : '#667085') + '">' + n + '/' + max + '</span>'; }
+function mzLay(f) { return f.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, MZ.mau); }
+function mzDat(f, v) { var p = f.split('.'), c = p.pop(); p.reduce(function (o, k) { return o[k]; }, MZ.mau)[c] = v; MZ.doi = 1; }
+
+function mzVe() {
+  mzDongBoO();
+  var m = MZ.mau, sua = MZ.sua, dis = sua ? '' : ' disabled';
+  var o1 = function (f, goi, kieu) { return '<input class="tin" data-mzf="' + f + '"' + dis + ' value="' + h(mzLay(f)) + '" placeholder="' + h(goi) + '"' + (kieu || '') + ' style="font-size:15px;font-weight:500;text-align:left;padding:0 12px;height:44px">'; };
+  var o2 = function (f, goi) { return '<textarea class="nt" rows="4" data-mzf="' + f + '"' + dis + ' placeholder="' + h(goi) + '" style="font-size:15px;line-height:1.5">' + h(mzLay(f)) + '</textarea>'; };
+  var chen = function (f) { return sua ? '<button type="button" class="btn gh" data-mzchen="' + f + '" style="margin:6px 0 0;min-height:44px;padding:8px 12px;font-size:14px">+ Chèn ô tự điền</button>' : ''; };
+  var bo = function (attr, ten) { return sua ? '<button type="button" ' + attr + ' aria-label="' + ten + '" style="border:0;background:#f2f4f7;color:#475467;border-radius:10px;flex:none;width:44px;height:44px;font-size:16px">✕</button>' : ''; };
+  var them = function (attr, chu) { return sua ? '<button type="button" class="btn gh" ' + attr + ' style="margin:10px 0 0;min-height:44px;font-size:14px">' + chu + '</button>' : ''; };
+  var html = '';
+  if (!sua) html += '<div class="card" style="padding:14px;border-left:4px solid #f79009"><b style="font-size:15px">Chưa rõ Zalo đã nhận mẫu này chưa</b>' + mzGhi('Lượt gửi trước bị ngắt giữa chừng, mẫu tạm khoá để không gửi trùng. Đợi 2 phút rồi hỏi lại.') + '<button class="btn" data-mzhoi="1" style="margin:10px 0 0">Hỏi lại Zalo</button></div>';
+  else if (MZ.ket_qua) html += '<div class="card" style="padding:12px 14px;border-left:4px solid #f79009">' + mzGhi('Lần gửi gần nhất: ' + h(MZ.ket_qua), '#93370d') + '</div>';
+  if (MZ.loi.length) html += '<div class="card" data-mzloi="1" style="padding:12px 14px;border-left:4px solid #f04438"><b style="font-size:15px">Còn ' + MZ.loi.length + ' chỗ cần sửa trước khi gửi</b>' + MZ.loi.map(function (x) { return mzGhi('• ' + h(x), '#b42318'); }).join('') + '</div>';
+  html += '<div class="card" style="padding:2px 14px 16px">' +
+    mzNhan('TÊN MẪU', mzDem('ten_mau', 60)) + o1('ten_mau', 'Ví dụ: Báo đơn bánh đã sẵn sàng') + mzGhi('Tên để tiệm và Zalo nhận ra mẫu, khách không thấy.') +
+    mzNhan('LOẠI TIN') + kmHangChip(mzDm.loai_tin.map(function (x) { return posChipNut((sua ? 'data-mzloai="' + x.k + '"' : 'disabled'), h(x.ten), m.loai_tin === x.k); }).join('')) + mzGhi(h((mzTimK(mzDm.loai_tin, m.loai_tin) || {}).phu || 'Chọn một loại.')) + '</div>';
+  html += '<div class="card" style="padding:2px 14px 16px">' + mzNhan('TIÊU ĐỀ', mzDem('tieu_de', 65)) + o1('tieu_de', 'Ví dụ: Bánh của bạn đã sẵn sàng') + chen('tieu_de') +
+    m.doan.map(function (x, i) {
+      return mzNhan('ĐOẠN ' + (i + 1), mzDem('doan.' + i, 400)) + '<div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1;min-width:0">' + o2('doan.' + i, 'Ví dụ: Chào <ten_khach>, đơn <ma_don> đã sẵn sàng tại tiệm.') + '</div>' + (m.doan.length > 1 ? bo('data-mzbodoan="' + i + '"', 'Bỏ đoạn này') : '') + '</div>' + chen('doan.' + i);
+    }).join('') + (m.doan.length < 3 ? them('data-mzthemdoan="1"', '+ Thêm đoạn') : '') +
+    mzNhan('BẢNG THÔNG TIN (KHÔNG BẮT BUỘC)') + (m.bang.length ? '' : mzGhi('Bảng hai cột như Mã đơn, Tổng tiền. Có thì từ 2 tới 8 dòng.')) +
+    m.bang.map(function (b, i) {
+      return '<div style="border:1px solid #eaecf0;border-radius:12px;padding:10px;margin-top:8px"><div style="display:flex;gap:8px"><div style="flex:1;min-width:0">' + o1('bang.' + i + '.nhan', 'Tên dòng, ví dụ Mã đơn', ' maxlength="36"') + '</div>' + bo('data-mzbobang="' + i + '"', 'Bỏ dòng này') + '</div>' +
+        '<div style="margin-top:8px">' + o1('bang.' + i + '.gia_tri', 'Nội dung, ví dụ <ma_don>') + '</div>' + chen('bang.' + i + '.gia_tri') + '</div>';
+    }).join('') + (m.bang.length < 8 ? them('data-mzthembang="1"', m.bang.length ? '+ Thêm dòng' : '+ Thêm bảng thông tin') : '') +
+    mzNhan('ĐOẠN CUỐI, DƯỚI BẢNG (KHÔNG BẮT BUỘC)', mzDem('doan_cuoi', 400)) + o2('doan_cuoi', 'Ví dụ: Cảm ơn bạn đã chọn The Vagabond.') + chen('doan_cuoi') + '</div>';
+  html += '<div class="card" style="padding:2px 14px 16px">' + m.nut.map(function (n, i) {
+    return mzNhan('NÚT ' + (i + 1)) + kmHangChip(mzDm.nut.map(function (x) { return posChipNut(sua ? 'data-mznut="' + i + '|' + x.k + '"' : 'disabled', h(x.ten), n.loai === x.k); }).join('')) + mzGhi(h((mzTimK(mzDm.nut, n.loai) || {}).phu || '')) +
+      '<div style="display:flex;gap:8px;margin-top:8px"><div style="flex:1;min-width:0">' + o1('nut.' + i + '.chu', 'Chữ trên nút, từ 5 tới 30 ký tự', ' maxlength="30"') + '</div>' + (m.nut.length > 1 ? bo('data-mzbonut="' + i + '"', 'Bỏ nút này') : '') + '</div>' +
+      '<div style="margin-top:8px">' + o1('nut.' + i + '.den', n.loai === '2' ? 'Số điện thoại của tiệm' : 'https://thevagabondpatisserie.com/...', n.loai === '2' ? ' inputmode="tel"' : ' inputmode="url"') + '</div>';
+  }).join('') + (m.nut.length < 2 ? them('data-mzthemnut="1"', '+ Thêm nút thứ hai') : '') + '</div>';
+  html += '<div class="card" style="padding:2px 14px 16px">' + mzNhan('Ô TỰ ĐIỀN') + '<div id="mzO">' + mzOHtml() + '</div>' +
+    mzNhan('GHI CHÚ CHO ZALO (KHÔNG BẮT BUỘC)', mzDem('ghi_chu', 400)) + o2('ghi_chu', 'Ví dụ: Tin gửi sau khi khách đặt bánh trên web của tiệm.') + mzGhi('Nói rõ tin gửi khi nào để Zalo dễ duyệt.') + '</div>' +
+    '<div class="sec">Khách sẽ thấy</div><div id="mzXt" style="margin-bottom:14px">' + mzXemTruoc() + '</div>' +
+    (sua && MZ.name && MZ.tt === 'Nháp' && !MZ.ma_mau ? '<button class="btn gh" data-mzxoa="1" style="margin:0 0 14px;color:#b3261e;border-color:#fecaca">Xoá bản nháp</button>' : '');
+  var b = frame('Soạn mẫu tin Zalo', html, sua ? { footer: '<div style="display:flex;gap:8px"><button class="btn gh" id="mzLuu" style="flex:1;margin:0">Lưu nháp</button><button class="btn" id="mzGui" style="flex:1.4;margin:0">Gửi Zalo duyệt</button></div>' } : {});
+  mzNoi(b);
+}
+
+function mzNoi(b) {
+  var nut = function (id, f) { var x = document.getElementById(id); if (x) x.onclick = f; };
+  nut('mzLuu', function () { return mzLuu(0); });
+  nut('mzGui', function () { return mzLuu(1); });
+  b.oninput = function (e) {
+    var f = e.target.getAttribute && e.target.getAttribute('data-mzf'), vd = e.target.getAttribute && e.target.getAttribute('data-mzvd');
+    if (f) {
+      mzDat(f, e.target.value);
+      var d = b.querySelector('[data-mzdem="' + f + '"]');
+      if (d) { var n = e.target.value.trim().length, max = +d.getAttribute('data-max'); d.textContent = n + '/' + max; d.style.color = n > max ? '#b42318' : '#667085'; }
+      var truoc = MZ.oHien; MZ.oHien = mzTenO(MZ.mau).join('|');
+      if (truoc !== MZ.oHien) { mzDongBoO(); b.querySelector('#mzO').innerHTML = mzOHtml(); }
+    } else if (vd != null) { MZ.mau.o.forEach(function (o) { if (o.ten === vd) o.vd = e.target.value; }); MZ.doi = 1; } else return;
+    b.querySelector('#mzXt').innerHTML = mzXemTruoc();
+  };
+  MZ.oHien = mzTenO(MZ.mau).join('|');
+  var ban = MZ, con = vgbManNay();
+  b.onclick = function (e) {
+    var g = function (k) { var x = e.target.closest('[data-mz' + k + ']'); return x ? x.getAttribute('data-mz' + k) : null; }, v, m = MZ.mau;
+    /* Hộp chọn đóng sau khi đã rời màn thì không vẽ đè màn mới. */
+    var xong = function () { if (!con() || MZ !== ban) return; MZ.doi = 1; mzVe(); };
+    if (g('hoi')) return mzHoi();
+    if (!MZ.sua) return;
+    if ((v = g('loai'))) { m.loai_tin = v; return xong(); }
+    if (g('themdoan')) { m.doan.push(''); return xong(); }
+    if ((v = g('bodoan'))) { m.doan.splice(+v, 1); return xong(); }
+    if (g('thembang')) { m.bang.push({ nhan: '', gia_tri: '' }); if (m.bang.length === 1) m.bang.push({ nhan: '', gia_tri: '' }); return xong(); }
+    if ((v = g('bobang'))) { m.bang.splice(+v, 1); return xong(); }
+    if (g('themnut')) { m.nut.push({ loai: '2', chu: '', den: '' }); return xong(); }
+    if ((v = g('bonut'))) { m.nut.splice(+v, 1); return xong(); }
+    if ((v = g('nut'))) { v = v.split('|'); if (m.nut[+v[0]].loai !== v[1]) { if ((v[1] === '2') !== (m.nut[+v[0]].loai === '2')) m.nut[+v[0]].den = ''; m.nut[+v[0]].loai = v[1]; } return xong(); }
+    if ((v = g('kieu'))) return sheet('Loại dữ liệu của <' + v + '>', mzDm.kieu.map(function (x) { return { value: x.k, label: x.ten, phu: 'Tối đa ' + x.dai + ' ký tự, ví dụ ' + x.vd }; }), (m.o.filter(function (o) { return o.ten === v; })[0] || {}).kieu, function (it) {
+      m.o.forEach(function (o) { if (o.ten === v) { o.kieu = it.value; if (!o.vd) o.vd = mzTimK(mzDm.kieu, it.value).vd; } }); xong();
+    }, 'tim');
+    if ((v = g('chen'))) return mzChen(b, v, xong);
+    if (g('xoa')) return mzXoa();
+  };
+}
+/* Chèn <ô> đúng chỗ con trỏ đang đứng, không thì cuối câu. */
+function mzChen(b, f, xong) {
+  var el = b.querySelector('[data-mzf="' + f + '"]'), s = String(mzLay(f) || ''), o = el && el.selectionStart != null ? el.selectionStart : s.length, ban = MZ, con = vgbManNay();
+  sheet('Chèn ô tự điền', mzDm.o_san.map(function (x) { return { value: x.ten, label: x.nhan, phu: 'Ví dụ ' + x.vd }; }), '', function (it) {
+    if (!con() || MZ !== ban) return;
+    mzDat(f, s.slice(0, o) + '<' + it.value + '>' + s.slice(o)); xong();
+  }, 'tim');
+}
+
+/* Lưu xong thì mở lại đúng bản vừa lưu từ máy chủ, thay nấc hiện tại: nấc cũ mở bản trống nên
+   quay về từ màn khác sẽ mất bản vừa lưu, và nháp tự lưu của màn cần đăng ký lại theo mã mới. */
+function mzMoLai(name, loi) { mzLoiCho = { name: name, loi: loi || [] }; return go(function () { return scrMauZaloSoan(name); }, true); }
+/* Rời màn trong lúc chờ (vgbManNay): việc trên máy chủ vẫn xong và vẫn báo bằng dòng chữ nhỏ, nhưng
+   không mở hộp hỏi, không đổi màn người dùng đang đứng, không gửi Zalo thứ họ chưa xác nhận. */
+async function mzLuu(gui) {
+  if (MZ.dang) return;
+  var ban = MZ, con = vgbManNay(), r, k; ban.dang = 1;
+  var bao = function (m, t) { return con() ? baoTin(m, t) : toast(t + '. ' + m, 6000); };
+  try {
+    busy(true);
+    try { r = await api('vagabond.mau_zalo.luu_ban', { name: ban.name, modified: ban.modified, mau: JSON.stringify(ban.mau) }); }
+    catch (e) { busy(false); return bao(errMsg(e), 'Chưa lưu được'); }
+    busy(false);
+    ban.name = r.name; ban.modified = r.modified; ban.doi = 0;
+    if (!con()) return toast(gui ? 'Đã lưu nháp, chưa gửi Zalo duyệt.' : 'Đã lưu nháp.', 4000);
+    if (!gui) { toast('Đã lưu nháp.', 2500); return mzMoLai(r.name); }
+    if (r.loi.length) { toast('Còn ' + r.loi.length + ' chỗ cần sửa, xem ở đầu màn.', 4000); return mzMoLai(r.name, r.loi); }
+    var dong = await hoiCo('Gửi Zalo duyệt', ban.mau.ten_mau + '\n\nGửi xong không sửa được câu chữ cho tới khi Zalo trả lời. Zalo duyệt xong mới gửi được cho khách.', 'Gửi mẫu này');
+    if (!con()) return toast('Đã lưu nháp, chưa gửi Zalo duyệt.', 4000);
+    if (!dong) return mzMoLai(r.name);
+    busy(true);
+    try { k = await api(MZ_P + 'gui_duyet', { name: r.name, modified: r.modified }); }
+    catch (e) { busy(false); bao(errMsg(e), 'Mẫu chưa gửi được'); return con() ? mzMoLai(r.name) : null; }
+    busy(false);
+    if (+k.ok) toast('Zalo đã nhận mẫu, mã ' + k.ma_mau + '. Đang chờ duyệt.', 4000);
+    else bao(k.loi_gui, 'Mẫu chưa gửi xong');
+    if (!con()) return;
+    if (+k.ok) return go(function () { return scrMauZaloXem(k.ma_mau); }, true);
+    return mzMoLai(r.name);
+  } finally { ban.dang = 0; }
+}
+async function mzHoi() {
+  var ban = MZ, con = vgbManNay(), r; busy(true);
+  try { r = await api(MZ_P + 'hoi_lai', { name: ban.name }); }
+  catch (e) { busy(false); return con() ? baoTin(errMsg(e), 'Chưa hỏi được Zalo') : toast(errMsg(e), 5000); }
+  busy(false);
+  toast(r.ket_qua, 4000);
+  if (!con()) return;
+  return r.trang_thai === 'Đã gửi Zalo' ? go(function () { return scrMauZaloXem(r.ma_mau); }, true) : mzMoLai(r.name);
+}
+async function mzXoa() {
+  var ban = MZ, con = vgbManNay();
+  if (!await hoiCo('Xoá bản nháp', (ban.mau.ten_mau || 'Mẫu chưa đặt tên') + '\n\nXoá rồi không lấy lại được.', 'Xoá bản nháp', true) || !con()) return;
+  busy(true);
+  try { await api(MZ_P + 'xoa_ban', { name: ban.name, modified: ban.modified }); }
+  catch (e) { busy(false); return con() ? baoTin(errMsg(e), 'Chưa xoá được') : toast(errMsg(e), 5000); }
+  busy(false); toast('Đã xoá bản nháp.', 2500);
+  if (con()) { MZ = null; return back(); }
+}

@@ -2514,7 +2514,7 @@ def gui_email(name, email=None, loi_nhan=None):
 		)
 		+ _tk.chu_ky(doc.ten_nguoi_lap_in or _tk.TEN_TIEM, doc.chuc_vu_lap or "", _cd()["web_ban"] or "")
 	)
-	than = _tk.khung("Bảng báo giá %s" % (doc.ten or doc.name), than, chan="khach", nhan="Báo giá")
+	than = _tk.khung("Bảng báo giá %s" % (doc.ten or doc.name), than, chan="khach", nhan="Báo giá", banner="bang_bao_gia")
 	gui = {
 		"recipients": nhan,
 		"cc": cc or None,

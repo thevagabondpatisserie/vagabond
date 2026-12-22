@@ -1278,7 +1278,7 @@ def gui_email(name, email=None, loi_nhan=None):
 		)
 		+ _tk.chu_ky(b.get("dai_dien") or _tk.TEN_TIEM, b.get("chuc_vu") or "", b.get("dien_thoai") or "")
 	)
-	than = _tk.khung("Hợp đồng mua bán hàng hóa số %s" % so, than, chan="khach", nhan="Hợp đồng")
+	than = _tk.khung("Hợp đồng mua bán hàng hóa số %s" % so, than, chan="khach", nhan="Hợp đồng", banner="hop_dong")
 	gui = {
 		"recipients": nhan,
 		"cc": cc or None,

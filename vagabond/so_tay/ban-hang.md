@@ -1074,6 +1074,23 @@ Từ khoá: vận đơn, giao hàng, shipper, book xe, Ahamove, GreenSM, gộp c
 - Tài xế Ahamove huỷ, giao không được: nhóm Zalo Bán hàng nhận tin, vận đơn về Chờ giao.
 - Từ v708: ghi chú in hiện đủ cả câu. Giao diện mới trên điện thoại: COD, bản đồ, [[Phân công]] ở hàng dưới cùng của đơn.
 
+## Shipper chỉ thấy vận đơn của mình
+Từ khoá: shipper thấy hết đơn, vận đơn của tôi, không mở được đơn, đơn người khác, phân công giao hàng, quyền shipper
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Shipper; Sales phân công | Vận đơn (/van-don) | [[Nhận đơn]], [[Phân công]] |
+
+Shipper chỉ thấy đơn đã phân công cho mình. Đơn chưa có người giao thì mở bằng link rồi bấm [[Nhận đơn]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Đơn này không phân công cho bạn | Đơn của người giao khác. Cần đổi người thì nhờ Sales bấm [[Phân công]] |
+
+**Lưu ý**
+- Shipper thấy đơn của mọi người nghĩa là điện thoại đang đăng nhập tài khoản có quyền bán hàng. Mở Chấm công xem tên ở đầu màn, không đúng thì đổi tài khoản.
+
 ## Gửi khách link theo dõi giao hàng
 Từ khoá: link theo dõi, theo dõi đơn, delivery, hành trình đơn, đang vận chuyển, bắt đầu giao, đã lấy bánh, vị trí người giao, bánh sắp tới, ảnh giao hàng thành công
 
@@ -3205,6 +3222,53 @@ Mọi đơn có ngày nhận nằm đúng ngày nhận, kể cả ngày xa. Đơ
 - Lọc không ra đơn: câu báo ghi đúng phạm vi đang lọc.
 - Đơn Pancake ngày xa về sau tối đa 30 phút.
 - Vàng Chờ thanh toán: chọn chuyển khoản hoặc thẻ mà chưa thấy tiền về.
+
+## Mọi đơn thành đơn đặt trước ERP, nối yêu cầu sản xuất
+Từ khoá: đơn đặt trước ERP, công tắc 100% đơn, đơn Pancake vào ERP, gợi ý YCSX, yêu cầu sản xuất
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản trị hệ thống bật; Sales, quản lý cửa hàng dùng | Kết nối kênh; Quản lý đơn hàng đặt trước; Phiếu yêu cầu sản xuất | [[Gợi ý từ hệ thống]] |
+
+Bật công tắc thì đơn web, đơn chat, đơn tặng, đơn lên tay trên Pancake đều có một đơn đặt trước trong ERP. Sales vẫn lên và sửa đơn như cũ; đơn ERP tự đổi theo Pancake.
+
+**Các bước**
+1. Quản trị hệ thống: Chat tư vấn khách, bánh răng, mục Kết nối kênh, bật "Mọi đơn thành đơn đặt trước ERP", bấm [[Lưu kết nối]]. Đơn hôm nay, ngày mai vào trong khoảng 5 phút; đơn 30 ngày tới vào dần trong vài giờ.
+2. Lập Phiếu yêu cầu sản xuất cho ngày cần, bấm [[Gợi ý từ hệ thống]], [[Thêm vào phiếu]] rồi gửi bếp. Các đơn của những món đó thành Đã lên YCSX.
+3. Mở Quản lý đơn hàng đặt trước, bấm chip YCSX: xem đơn Chưa lên, Đã lên, Đổi sau YCSX, Chưa vào ERP.
+
+**Lưu ý**
+- Kiểm bánh, Vận đơn, hoá đơn chạy như cũ, không trừ bánh hai lần. Đơn đặt trước ERP chưa ghi doanh thu.
+- Đơn sỉ, bánh thiết kế riêng đã là đơn đặt trước ERP từ trước. Đơn giao ngay tại quầy và Đơn event không đi qua công tắc này.
+- Không bật cùng công tắc Lên đơn chat vào ERP.
+
+## Đơn đặt trước đã lên yêu cầu sản xuất chưa, đơn đổi sau khi gửi bếp
+Từ khoá: chip YCSX, chưa lên YCSX, đã lên YCSX, đổi sau YCSX, huỷ sau YCSX, chưa vào ERP, đã báo bếp, khách đổi món
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quản lý cửa hàng | Bán hàng, ô Quản lý đơn hàng đặt trước | [[Đã báo bếp]] |
+
+Chip này chỉ hiện khi quản trị đã bật "Mọi đơn thành đơn đặt trước ERP".
+
+**Các bước**
+1. Chọn chip Đổi sau YCSX: đơn đổi món, số lượng, ngày hoặc huỷ sau khi đã gửi bếp.
+2. Báo bếp thay đổi, mở đơn, bấm [[Đã báo bếp]].
+3. Chọn chip Chưa vào ERP: mở từng đơn, đọc lý do, sửa trên Pancake.
+
+**Chip trên đơn**
+| Chip | Nghĩa |
+|---|---|
+| Chưa lên YCSX | Bếp chưa có phiếu cho món của đơn |
+| Lên một phần | Còn món hoặc còn số bánh chưa có trong phiếu nào |
+| Đã lên YCSX | Mọi món bếp làm đã có phiếu |
+| Đổi sau YCSX, Huỷ sau YCSX | Đơn khác lúc gửi bếp, phải báo bếp |
+| Chưa vào ERP | Mở đơn đọc lý do, thường là món chưa có mã hoặc chưa có ngày giao; sửa trên Pancake |
+
+**Lưu ý**
+- Lập phiếu tay không qua gợi ý: máy đánh dấu các đơn nhận sớm trước, đủ số bánh của phiếu.
+- Bánh còn sẵn trong tủ đủ cho đơn thì đơn vẫn ghi Chưa lên YCSX, không cần lập phiếu.
+- Huỷ phiếu yêu cầu thì các đơn về Chưa lên YCSX.
 
 ## Sửa đơn chat ngay ở Quản lý đơn hàng đặt trước
 Từ khoá: sửa đơn, khách đổi ngày, đổi giờ nhận, đổi lời chúc, đổi điểm làm bánh, bớt món, xuất hoá đơn VAT, chi tiết đơn

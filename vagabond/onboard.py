@@ -181,7 +181,7 @@ def doc_cai_dat(cap):
 			ra[k] = float(v)
 		else:
 			ra[k] = int(float(v))
-	for k in ("tieu_de_email", "loi_mo_dau", "muc_ho_so", "tieu_chi_tv"):
+	for k in ("tieu_de_email", "loi_mo_dau", "muc_ho_so", "muc_han_tu", "tieu_chi_tv"):
 		if ra.get(k) == "":
 			ra[k] = None
 	return ra
@@ -634,7 +634,7 @@ def thu_html(tieu_de, than):
 			muc.append((m.group(1), thu_khung.h(m.group(2))))
 		elif dong.strip():
 			mo.append(thu_khung.doan(thu_khung.h(dong.strip())))
-	return thu_khung.khung(tieu_de, "".join(mo) + thu_khung.cap(muc), chan="ncc", nhan="Onboard nhân viên mới")
+	return thu_khung.khung(tieu_de, "".join(mo) + thu_khung.cap(muc), chan="ncc", nhan="Onboard nhân viên mới", banner="onboard_nhan_su")
 
 
 def nhan_ung_vien(tt_uv, tt_ob, trang_thai_email=None, luc_xu_ly=None):
@@ -1276,6 +1276,9 @@ def cai_dat_luu(du_lieu=None):
 	# Ghi thẳng tabSingles: ô để trống phải XOÁ dòng (đọc lại là None, lấy mặc định),
 	# không để Frappe ép ô số trống thành 0 (0 tháng là "không thử việc", khác nghĩa).
 	cu = _cai_dat_tho()
+	if "muc_ho_so" in gt:
+		# v943: mốc bắt đầu 30 ngày của từng mục do máy ghi, không nhận từ màn.
+		gt["muc_han_tu"] = ho_so_nhan_su.ghi_moc_han(gt, cu, frappe.utils.nowdate())
 	try:
 		da = set(json.loads(cu.get("da_cai") or "[]"))
 	except ValueError:

@@ -1,0 +1,189 @@
+{
+ "actions": [],
+ "creation": "2026-12-22 17:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "ten",
+  "khu_vuc",
+  "kieu",
+  "trang_thai",
+  "ngay_hen",
+  "phu_trach",
+  "sdt",
+  "nguoi_lien_he",
+  "ban_do",
+  "uoc_mua",
+  "lien_he_cuoi",
+  "nguoi_lap",
+  "nhat_ky",
+  "ban_luu",
+  "khoa_tao"
+ ],
+ "fields": [
+  {
+   "fieldname": "ten",
+   "fieldtype": "Data",
+   "label": "Tên quán",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "khu_vuc",
+   "fieldtype": "Data",
+   "label": "Khu vực",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "kieu",
+   "fieldtype": "Data",
+   "label": "Kiểu quán",
+   "read_only": 1
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "read_only": 1,
+   "options": "Chưa gọi\nĐã liên hệ\nDùng thử\nĐã đặt\nKhông hợp",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "ngay_hen",
+   "fieldtype": "Date",
+   "label": "Ngày hẹn liên hệ",
+   "read_only": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "phu_trach",
+   "fieldtype": "Link",
+   "label": "Người phụ trách",
+   "read_only": 1,
+   "options": "User",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "sdt",
+   "fieldtype": "Data",
+   "label": "Số điện thoại",
+   "read_only": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "nguoi_lien_he",
+   "fieldtype": "Data",
+   "label": "Người liên hệ",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ban_do",
+   "fieldtype": "Small Text",
+   "label": "Link bản đồ",
+   "read_only": 1
+  },
+  {
+   "fieldname": "uoc_mua",
+   "fieldtype": "Currency",
+   "label": "Ước mua mỗi tháng",
+   "read_only": 1
+  },
+  {
+   "fieldname": "lien_he_cuoi",
+   "fieldtype": "Datetime",
+   "label": "Lần liên hệ cuối",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi_lap",
+   "fieldtype": "Link",
+   "label": "Người thêm",
+   "read_only": 1,
+   "options": "User"
+  },
+  {
+   "fieldname": "nhat_ky",
+   "fieldtype": "Long Text",
+   "label": "Nhật ký",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "ban_luu",
+   "fieldtype": "Int",
+   "label": "Lần lưu",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "khoa_tao",
+   "fieldtype": "Data",
+   "label": "Khoá chống tạo trùng",
+   "read_only": 1,
+   "hidden": 1,
+   "unique": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-22 17:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Tim Khach Si",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "print": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1
+  },
+  {
+   "role": "Marketing",
+   "read": 1,
+   "print": 1,
+   "report": 1
+  },
+  {
+   "role": "Giám đốc",
+   "read": 1,
+   "print": 1,
+   "report": 1
+  },
+  {
+   "role": "AP Giám đốc",
+   "read": 1,
+   "print": 1,
+   "report": 1
+  },
+  {
+   "role": "Sales Manager",
+   "read": 1,
+   "print": 1,
+   "report": 1
+  },
+  {
+   "role": "VGB - Quản lý cửa hàng",
+   "read": 1,
+   "print": 1,
+   "report": 1
+  },
+  {
+   "role": "Sales User",
+   "read": 1,
+   "print": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "format:TKS-{YY}-{####}",
+ "title_field": "ten",
+ "track_changes": 1
+}

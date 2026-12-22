@@ -2129,8 +2129,16 @@ Chip trạng thái GOM chuỗi duyệt ba cấp lại cho dễ nhìn, chứ khô
 thái bên dưới: chuỗi mua hàng, giám đốc từ 2 triệu, kế toán là thứ anh Việt
 chốt hôm 19/08 và đang chạy đúng. Đổi trạng thái là đổi cả chuỗi đó. */
 var ttnbLoc = { chip: 'tat_ca', so_ngay: 30, tim: '' };
+/* v940: link tin Zalo đề nghị chi mở thẳng phiếu (/danh-sach-thanh-toan-noi-bo?mo=<mã>). */
+var TTNB_MO = null;
+try { TTNB_MO = vgbMoTuDiaChi(location.search, location.pathname, '/danh-sach-thanh-toan-noi-bo'); } catch (eTtnbMo) { TTNB_MO = null; }
 
 async function scrTTNB() {
+  /* v940: mở từ tin Zalo thì vào thẳng phiếu, một lần; lùi về là danh sách. */
+  if (TTNB_MO) {
+    var moTtnb = TTNB_MO; TTNB_MO = null;
+    return go(function () { return ttnbCt(moTtnb); });
+  }
   frame('Thanh toán nội bộ', '<div class="emp"><div class="e1">⏳</div><div>Đang mở...</div></div>');
   var kq;
   try { kq = await api('vagabond.de_nghi_chi.ds_man', ttnbLoc); }

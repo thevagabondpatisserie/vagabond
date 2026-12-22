@@ -196,14 +196,46 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     bang('gắn đúng', [g.length, g[0].ts.nhan_vien, g[0].ts.ca, g[0].ts.ngay_ca, g[0].ts.diem], [1, 'E2', 'cb', '2026-12-01', 'd1']);
   });
 
-  await ca('xem Tất cả không có nút ghi cả tuần theo bộ phận: Gửi lịch, Chép tuần, Nhận hết, Mẫu lịch, Xuất Excel nhường chỗ cho câu hướng dẫn', async function () {
-    var k = kqTatCa(); k.dong.push({ ma: 'L7', ngay: '2026-12-01', ca: 'fs', nhan_vien: 'E3', ho_ten: 'Trần Bình', bo_phan: 'BP2', trang_thai: 'Đăng ký', gio_vao: '06:00', gio_ra: '14:30', da_cham: 0 });
-    var m = moMan(function () { return k; });
+  await ca('v948 xem Tất cả: Gửi lịch, Chép tuần trước, Nhận hết bấm được, gọi máy chủ kèm cờ tat_ca, đúng điểm và tuần; hỏi lại nói rõ số ca từng bộ phận; Mẫu lịch, Xuất Excel vẫn theo một bộ phận', async function () {
+    var k = kqTatCa(); k.dong.push({ ma: 'L7', ngay: '2026-12-01', ca: 'fs', nhan_vien: 'E3', ho_ten: 'Trần Bình', bo_phan: 'BP2', trang_thai: 'Đăng ký', gio_vao: '06:00', gio_ra: '14:30', da_cham: 0 },
+      { ma: 'L8', ngay: '2026-12-02', ca: 'cb', nhan_vien: 'E2', ho_ten: 'Nguyễn An', bo_phan: 'BP2', trang_thai: 'Nháp', gio_vao: '07:00', gio_ra: '15:00', da_cham: 0 },
+      { ma: 'L9', ngay: '2026-12-03', ca: 'cb', nhan_vien: 'E2', ho_ten: 'Nguyễn An', bo_phan: 'BP2', trang_thai: 'Nháp', gio_vao: '07:00', gio_ra: '15:00', da_cham: 0 });
+    var m = moMan(function () { return k; }), hoi = [];
+    m.g.hoiCo = function (a, b) { hoi.push(a + ' ' + b); return Promise.resolve(true); };
     m.g.xepS.tat_ca = 1;
     await m.g.scrXepLich(); await tick();
-    ['[data-xlgui]', '[data-xlchep]', '[data-xlnhanhet]', '[data-xlmau]', '[data-xlxuat]'].forEach(function (x) { dung('không có ' + x, !q(m, x)); });
-    dung('footer hướng dẫn', chu(m.chan).indexOf('Chọn một bộ phận ở trên') >= 0);
+    ['[data-xlmau]', '[data-xlxuat]'].forEach(function (x) { dung('không có ' + x, !q(m, x)); });
+    dung('không còn câu bắt chọn bộ phận', chu(m.chan).indexOf('Chọn một bộ phận') < 0);
+    var muon = { tuan: '2026-11-30', diem: 'd1', bo_phan: '', tat_ca: 1 };
+    var cap = [['[data-xlgui]', 'gui_lich'], ['[data-xlchep]', 'chep_tuan_truoc'], ['[data-xlnhanhet]', 'xep_nhan_het']];
+    for (var i = 0; i < cap.length; i++) {
+      bam(q(m, cap[i][0])); await tick(); await tick();
+      var g = goiCua(m, 'vagabond.cham_cong.' + cap[i][1]);
+      bang(cap[i][1], g.map(function (x) { return x.ts; }), [muon]);
+    }
+    dung('hỏi trước khi gửi có số ca và bộ phận: ' + hoi[0], hoi[0].indexOf('Gửi 3 ca của tất cả bộ phận?') === 0 && hoi[0].indexOf('Bếp 2, Phục vụ 1.') > 0);
+    dung('hỏi chép nói tất cả bộ phận', hoi[1].indexOf('của tất cả bộ phận đang xem được chép sang tuần') > 0);
+    dung('hỏi nhận hết đếm đăng ký', hoi[2].indexOf('Bếp 1.') > 0);
     dung('vẫn nhận từng ca', !!q(m, '[data-xlnhan="L7"]'));
+  });
+
+  await ca('v948 xem Tất cả mà không có nháp: nút Gửi lịch cả tuần mờ; chọn một bộ phận thì gọi như cũ, không kèm cờ tat_ca', async function () {
+    var k = kqTatCa(); k.dong = [k.dong[0]];
+    var m = moMan(function (ts) { return ts.tat_ca ? k : kqMot('BP3'); });
+    m.g.xepS.tat_ca = 1;
+    await m.g.scrXepLich(); await tick();
+    dung('nút mờ', q(m, '[data-xlgui]').getAttribute('disabled') !== null);
+    bam(q(m, '[data-xlbp="BP3"]')); await tick(); await tick();
+    bam(q(m, '[data-xlgui]')); await tick(); await tick();
+    bang('một bộ phận', goiCua(m, 'vagabond.cham_cong.gui_lich').map(function (x) { return x.ts; }), [{ tuan: '2026-11-30', diem: 'd1', bo_phan: 'BP3' }]);
+  });
+
+  await ca('v948 xepDemBp: nhiều hơn bốn bộ phận thì gọn còn bốn tên và số còn lại', async function () {
+    var g = dungMoi([]).g, ds = [], bp = [];
+    for (var i = 1; i <= 6; i++) { bp.push({ ma: 'B' + i, ten: 'Bộ ' + i }); for (var j = 0; j < i; j++) ds.push({ bo_phan: 'B' + i, trang_thai: 'Nháp' }); }
+    ds.push({ bo_phan: 'B1', trang_thai: 'Đã gửi' });
+    var r = g.xepDemBp({ ds_bo_phan: bp, dong: ds }, 'Nháp');
+    bang('gọn', [r.so, r.chu], [21, 'Bộ 6 6, Bộ 5 5, Bộ 4 4, Bộ 3 3 và 2 bộ phận nữa']);
   });
 
   await ca('Tất cả, một bộ phận, Tất cả: mỗi lần đổi đúng cờ; chọn Bếp thì có lại Gửi lịch và Mẫu lịch; danh sách người chỉ còn Bếp', async function () {
