@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v950
+- Xếp lịch cả tuần trên một trang, xem từng giờ
+Mới: Xếp lịch có cách xem Cả tuần: mỗi người một dòng, bảy ngày trên một trang, thấy tổng giờ từng người; chạm ngày để xem từng giờ có mấy người. | Xếp lịch cả tuần trên một trang, xem từng giờ
+Việc Sales / Quầy: Người xếp lịch mở Xếp lịch, bấm Cả tuần để cân ca giữa mọi người rồi gửi một lần. Khai số người cần lúc 10h, 15h, 19h ở điểm làm thì giờ thiếu người mới tô đỏ. | Xếp lịch cả tuần trên một trang, xem từng giờ
+
 ## v948
 - Xếp lịch làm việc theo tuần
 Mới: Xếp lịch đang chọn Tất cả bộ phận vẫn Gửi lịch cả tuần, Chép tuần trước, Nhận hết được, không phải vào từng bộ phận. | Xếp lịch làm việc theo tuần

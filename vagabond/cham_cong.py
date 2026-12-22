@@ -283,6 +283,9 @@ def pham_vi_quyen(quyen, nguoi, chuc=None):
 	return set(v.get("bo_phan") or []) or True
 
 
+MOC_CAN = (10, 15, 19)
+
+
 def chuan_diem(d):
 	"""THUẦN: một điểm làm. Trả (lỗi, điểm). ip: danh sách địa chỉ mạng (không hiện ra màn)."""
 	ten = " ".join(str(d.get("ten") or "").split())[:60]
@@ -302,7 +305,9 @@ def chuan_diem(d):
 		return "Vị trí điểm làm không đúng.", None
 	bk = _so(d.get("ban_kinh"), 100, (20, 2000))
 	return "", {"ma": ma, "ten": ten, "dia_chi": str(d.get("dia_chi") or "")[:200], "ip": ip, "vi_do": vi, "kinh_do": kinh,
-		"ten_wifi": " ".join(str(d.get("ten_wifi") or "").split())[:60], "ban_kinh": bk, "hoat_dong": 1 if d.get("hoat_dong", 1) else 0, "phu_trach": str(d.get("phu_trach") or "")[:140]}
+		"ten_wifi": " ".join(str(d.get("ten_wifi") or "").split())[:60], "ban_kinh": bk, "hoat_dong": 1 if d.get("hoat_dong", 1) else 0, "phu_trach": str(d.get("phu_trach") or "")[:140],
+		# v950: số người cần đang làm lúc 10h, 15h, 19h; để trống là chỉ đếm, không báo đỏ.
+		**{"can_%d" % g: _so(d.get("can_%d" % g), None, (0, 200), cho_none=True) for g in MOC_CAN}}
 
 
 def chuan_ca(c):
@@ -2022,6 +2027,10 @@ def xep_lich_xem(tuan=None, diem=None, bo_phan=None, tat_ca=None):
 		ds_xem = [bo_phan]
 	ca = ca_cua_diem_bp(cd["ca"], diem, ds_xem)
 	dong = dong_lich({"ngay": ["between", [bd, kt]], "bo_phan": ["in", ds_xem] if tat_ca else bo_phan, "trang_thai": ["!=", HUY]})
+	# v950: ca ở điểm khác chỉ để hiện "làm nơi khác" và cộng giờ tuần trên bảng cả tuần.
+	khac = [r for r in dong if diem and r.diem and r.diem != diem and r.trang_thai != DANG_KY]
+	ten_diem = {d["ma"]: d["ten"] for d in cd["diem"]}
+	diem_cd = next((d for d in cd["diem"] if d["ma"] == diem), {})
 	dong = [r for r in dong if not diem or r.diem == diem or not r.diem]
 	nv = gop_nhan_vien([n for b in ds_xem for n in _nhan_vien_bp(b)]) if tat_ca else _nhan_vien_bp(bo_phan)
 	from vagabond import yeu_cau_ns as yc
@@ -2031,7 +2040,10 @@ def xep_lich_xem(tuan=None, diem=None, bo_phan=None, tat_ca=None):
 		"ds_bo_phan": [{"ma": b, "ten": _ten_bp(b)} for b in ds_bp], "ca": ca, "nhan_vien": nv, "nghi": nghi,
 		"dong": [{"ma": r.name, "ngay": str(r.ngay), "ca": r.ca or "", "nhan_vien": r.nhan_vien, "ho_ten": r.ho_ten,
 			"trang_thai": r.trang_thai, "gio_vao": r.gio_vao, "gio_ra": r.gio_ra, "phat_sinh": int(r.phat_sinh or 0),
-			"bo_phan": r.bo_phan or "", "da_cham": 1 if (r.vao_luc or r.ra_luc) else 0} for r in dong], "hom_nay": str(hn),
+			"bo_phan": r.bo_phan or "", "da_cham": 1 if (r.vao_luc or r.ra_luc) else 0, "ten_ca": r.ten_ca or "", "nghi_giua": int(r.nghi_giua or 0)} for r in dong], "hom_nay": str(hn),
+		"dong_khac": [{"ngay": str(r.ngay), "nhan_vien": r.nhan_vien, "ten_diem": ten_diem.get(r.diem) or "", "gio_vao": r.gio_vao, "gio_ra": r.gio_ra,
+			"trang_thai": r.trang_thai, "phat_sinh": int(r.phat_sinh or 0), "nghi_giua": int(r.nghi_giua or 0)} for r in khac],
+		"can_gio": {str(g): diem_cd.get("can_%d" % g) for g in MOC_CAN},
 		"mau": [] if tat_ca else mau_cho_man(_mau_tho(), diem, bo_phan)}
 
 
@@ -2208,6 +2220,28 @@ def xep_bo(ma=None):
 	r.flags.vgb_cc = True
 	r.save(ignore_permissions=True)
 	return {"ok": 1}
+
+
+@frappe.whitelist(methods=["POST"])
+def xep_doi(ma=None, ca=None, nhan_vien=None):
+	"""v950: đổi một ca đã xếp sang ca khác hoặc cho người khác, giữ ngày và điểm. Bỏ dòng cũ rồi thêm
+	dòng mới (Nháp) trong cùng một lượt: thêm không được thì lùi lại, dòng cũ còn nguyên."""
+	_kiem_quan_ly("xep_lich")
+	r = frappe.db.get_value(DT_LICH, ma, ["ngay", "ca", "nhan_vien", "diem", "trang_thai", "phat_sinh"], as_dict=True, for_update=True) if ma else None
+	if not r or r.trang_thai == HUY:
+		frappe.throw("Không thấy dòng lịch. Mở lại màn rồi làm lại.")
+	if r.trang_thai not in (NHAP, DA_GUI) or r.phat_sinh:
+		frappe.throw("Chỉ đổi được ca đã xếp. Đăng ký thì nhận vào lịch trước.")
+	ca_moi, nv_moi = ca or r.ca, nhan_vien or r.nhan_vien
+	if (ca_moi, nv_moi) == (r.ca, r.nhan_vien):
+		frappe.throw("Chọn ca khác hoặc người khác để đổi.")
+	frappe.db.savepoint("vgb_xep_doi")
+	try:
+		xep_bo(ma)
+		return xep_them(str(r.ngay), ca_moi, nv_moi, r.diem)
+	except Exception:
+		frappe.db.rollback(save_point="vgb_xep_doi")
+		raise
 
 
 @frappe.whitelist(methods=["POST"])
