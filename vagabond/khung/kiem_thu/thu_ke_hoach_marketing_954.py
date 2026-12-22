@@ -75,6 +75,7 @@ def _quyen():
 	la("người được giao việc chỉ xem", q(K.TT_CHAY, "lam", soan=0), ["xem"])
 	la("người ngoài không thấy", q(K.TT_CHAY, "khac", soan=0), [])
 	la("đánh dấu", [K.danh_dau_duoc({"viec": False}, K.TT_CHAY, "lam", "lam"), K.danh_dau_duoc({"viec": False}, K.TT_CHAY, "lam", "x"), K.danh_dau_duoc({"viec": True}, K.TT_HUY, "lam", "lam")], [True, False, False])
+	la("tháng này trọn tháng", [str(x) for x in K.khoang_ngay("thang_nay", "2026-12-22")], ["2026-12-01", "2026-12-31"])
 	la("tháng sau qua năm", [str(x) for x in K.khoang_ngay("thang_sau", "2026-12-31")], ["2027-01-01", "2027-01-31"])
 	la("tháng sau là tháng hai", [str(x) for x in K.khoang_ngay("thang_sau", "2027-01-31")], ["2027-02-01", "2027-02-28"])
 	td, dong = K.tin_nhac([{"ten": "Việc %d" % i, "ke_hoach": "Giả", "han": "2026-12-20" if i == 0 else HN} for i in range(8)], HN)

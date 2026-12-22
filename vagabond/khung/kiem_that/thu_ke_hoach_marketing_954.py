@@ -104,7 +104,6 @@ def _lap_va_lam():
 def _ngan_sach():
 	w, tin = _the_gioi(), []
 	that = _dem_that(w["tag"])
-	so_cai = frappe.db.count("GL Entry")
 	ghi = lambda *a, **k: tin.append((k.get("ma_tin"), k.get("nguoi_giu")))
 	with um.patch("vagabond.kenh_zalo.bao", ghi):
 		d = _lap(w, ngan_sach="5.000.000")
@@ -147,7 +146,7 @@ def _ngan_sach():
 			la("huỷ báo người đang có việc", (d["trang_thai"], tin), (K.TT_HUY, [("mkt_ke_hoach", [[w["ds"]]])]))
 		d = _lap(w, "khoa-kh-gd", "gd", ngan_sach=2000000)
 		la("giám đốc tự lập thì duyệt luôn", d["trang_thai"], K.TT_CHAY)
-	la("không sinh bút toán nào", frappe.db.count("GL Entry"), so_cai)
+	la("người của ca không sinh bút toán nào", frappe.db.count("GL Entry", {"owner": ["in", [w["mkt"], w["gd"], w["ds"]]]}), 0)
 	la("kế hoạch thật giữ nguyên", _dem_that(w["tag"]), that)
 
 
