@@ -109,7 +109,7 @@ LOAI_PHIEU = (
 	("ke_hoach_mkt", "Kế hoạch marketing", "🗓️"),
 	# v956: quán sỉ tới hẹn liên hệ (tim_khach_si.viec, tự lọc theo người phụ trách).
 	("tim_khach_si", "Tìm khách sỉ", "📞"),
-	# v957: đợt giảm giá Food App (giam_gia_app.viec, tự lọc theo vai và người lập).
+	# v958: đợt giảm giá Food App (giam_gia_app.viec, tự lọc theo vai và người lập).
 	("giam_gia_app", "Giảm giá Food App", "🏷️"),
 	# v699 (nhân sự đợt 1a, #632): onboard nhân viên mới (onboard.viec).
 	("onboard", "Onboard nhân viên mới", "🧑‍💼"),
@@ -988,7 +988,7 @@ def _viec_ke_hoach_mkt(nguoi, vai):
 
 
 def _viec_giam_gia_app(nguoi, vai):
-	"""v957: đợt giảm giá Food App chờ duyệt, bị trả lại, chờ cài (giam_gia_app.viec)."""
+	"""v958: đợt giảm giá Food App chờ duyệt, bị trả lại, chờ cài (giam_gia_app.viec)."""
 	from vagabond import giam_gia_app
 	return giam_gia_app.viec(nguoi, set(vai))
 

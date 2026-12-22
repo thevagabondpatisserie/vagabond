@@ -1,4 +1,4 @@
-"""v957 Đợt giảm giá Food App. Mọi việc lưu đi qua vagabond/giam_gia_app.py (màn Giảm giá Food App);
+"""v958 Đợt giảm giá Food App. Mọi việc lưu đi qua vagabond/giam_gia_app.py (màn Giảm giá Food App);
 form Desk chỉ để xem."""
 
 import frappe

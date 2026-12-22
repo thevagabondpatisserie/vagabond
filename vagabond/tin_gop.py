@@ -107,7 +107,7 @@ LOAI_CUA_MA = {
 	"mkt_ke_hoach": "v21", "bgd_ke_hoach_cho_duyet": "v17",
 	# v956: quán sỉ tới hẹn (tim_khach_si.py).
 	"mkt_khach_si_hen": "v21",
-	# v957: giảm giá Food App (giam_gia_app.py).
+	# v958: giảm giá Food App (giam_gia_app.py).
 	"mkt_giam_gia_app": "v21", "bgd_giam_gia_app": "v17",
 	# Cảnh báo khẩn
 	"hd_ket_ghi_so": "c1", "hd_don_chua_ghi_so": "c1", "hd_hddt_sot": "c1", "hd_giu_ngay_cu": "c1", "hd_trung": "c1",

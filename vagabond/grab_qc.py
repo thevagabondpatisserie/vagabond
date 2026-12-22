@@ -105,7 +105,7 @@ def _mon(merchant, tu, den, chi=None, kenh=GL.KENH_GRAB):
 				m["gia_von"] = None
 			else:
 				m["gia_von"] += sle.get(x[1], 0) + (n["gv"] - truc_tiep) * ty
-			# v957: các ô *_du chỉ cộng hoá đơn đã đủ giá vốn, để một đơn thiếu không xoá số của cả món.
+			# v958: các ô *_du chỉ cộng hoá đơn đã đủ giá vốn, để một đơn thiếu không xoá số của cả món.
 			if n["gv"] is not None:
 				for k, v in (("sl_du", float(x[4] or 0)), ("gop_du", n["gop"] * ty), ("tra_du", n["tra"] * ty), ("rong_du", n["tn"] * ty),
 						("von_du", sle.get(x[1], 0) + (n["gv"] - truc_tiep) * ty)):

@@ -164,7 +164,7 @@ MAN = (
 	("HOMNAY", "Hôm nay", "co-hoi-hom-nay"),
 	# v829 #760 M06a, v834 gộp ShopeeFood (grab_lai.py, 80-chi-phi-meta.js): máy tính từ báo cáo sàn, chỉ xem.
 	("GRABLAI", "Lãi và quảng cáo Food App", "lai-food-app"),
-	# v957 Giảm giá Food App (giam_gia_app.py, 80-chi-phi-meta.js); tin Zalo mở ?mo=<mã đợt>.
+	# v958 Giảm giá Food App (giam_gia_app.py, 80-chi-phi-meta.js); tin Zalo mở ?mo=<mã đợt>.
 	("GIAMGIA", "Giảm giá Food App", None),
 	# v822 Hôm nay của giám đốc (hom_nay_gd.py, 58-crm.js; anh Việt chọn phương án B 15/12/2026).
 	("HNGD", "Hôm nay của giám đốc", "hom-nay-giam-doc"),

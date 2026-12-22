@@ -1,4 +1,4 @@
-"""v957 Giảm giá Food App, phần THUẦN: lãi còn lại khi giảm, mức giảm tối đa, xếp nhóm món, kết quả đợt.
+"""v958 Giảm giá Food App, phần THUẦN: lãi còn lại khi giảm, mức giảm tối đa, xếp nhóm món, kết quả đợt.
 
 Số của một món là số THẬT trên đơn đã nối hoá đơn và đã đủ giá vốn trong sổ kho:
   gia  giá trên app; tra  khách trả sau khuyến mại đang có; von  giá vốn;

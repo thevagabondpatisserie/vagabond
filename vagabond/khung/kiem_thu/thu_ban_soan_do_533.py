@@ -118,6 +118,8 @@ SAU_48_DUOC_BOC = {"gvtManPhieu": "53-gia-von-tam.js",
 MIEN = {
 	# v662: bài đăng mạng xã hội tạo bản nháp trên máy chủ ngay khi mở, tự lưu sau mỗi lần gõ (bai_dang.luu).
 	"scrBaiDangSoan": "bài đăng tự lưu lên máy chủ sau mỗi lần gõ, có đếm lần lưu",
+	# v958: chọn mức, ngày, số ngày bằng chip rồi gửi một lần; số lãi phải tính lại từ máy chủ nên không giữ bản cũ.
+	"scrGgaLap": "ba lựa chọn và một ghi chú ngắn, mở lại là đọc lãi, tồn mới từ máy chủ",
 	"scrKkNew": "kiểm kê đã tự lưu lên máy chủ mỗi 3 giây",
 	# v711: màn chỉ chọn MỘT ngày chi rồi bấm soạn; không có ô gõ nào để mất. Đợt soạn ra lưu ngay trên máy chủ.
 	"scrDuChiSoan": "chỉ chọn một ngày chi rồi bấm soạn, đợt soạn ra lưu ngay trên máy chủ",

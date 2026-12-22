@@ -294,6 +294,11 @@ def _an_toan():
 	dung("không ai sửa, tạo trên Desk", not [p for p in dt["permissions"] if p.get("write") or p.get("create") or p.get("delete")])
 
 
+def _du_cot(r):
+	"""Dòng đối soát thật luôn có cửa hàng, giảm giá (GL.COT_DONG); v958 lọc và cộng theo các cột đó."""
+	return type(r)({"merchant": "MC", "giam_gia": 0, "tien_hang": 0, **r})
+
+
 @ca("v830 Codex #794: bộ món lấy tồn từ thành phần; thành phần hết thì không đề xuất")
 def _bo_mon():
 	la("đủ hai thành phần", T.ton_bo_mon([("A", 2, 1), ("B", 1, 1)], {"A": 9, "B": 3}), 3)
@@ -317,8 +322,8 @@ def _bo_mon():
 			return [("BO-1", "CRO", 2, 1), ("HOP", "HOP", 1, 0)]
 		raise AssertionError(q)
 	ton = {"CRO": 1}
-	with mock.patch.object(GL, "_nguon", lambda tu, den, gh: {"N1": {"merchant": "MC", "ok": True}}), \
-			mock.patch.object(GL, "_dong", lambda n: dong), mock.patch.object(GL, "_hoa_don", lambda ds: hd), \
+	with mock.patch.object(GL, "_nguon", lambda tu, den, gh, *mau: {"N1": {"merchant": "MC", "ok": True}}), \
+			mock.patch.object(GL, "_dong", lambda n: [_du_cot(r) for r in dong]), mock.patch.object(GL, "_hoa_don", lambda ds: hd), \
 			mock.patch.object(frappe.db, "sql", sql, create=True), \
 			mock.patch.object(frappe.db, "get_value", lambda dt, f, c: ton.get(f["item_code"]), create=True):
 		m = G._mon("MC", D(2026, 12, 6), D(2027, 1, 2))
@@ -369,8 +374,8 @@ def _don_gop_don_vi():
 		if "Product Bundle" in q:
 			return []
 		raise AssertionError(q)
-	with mock.patch.object(GL, "_nguon", lambda tu, den, gh: {"N1": {"merchant": "MC", "ok": True}}), \
-			mock.patch.object(GL, "_dong", lambda n: dong), mock.patch.object(GL, "_hoa_don", lambda ds: hd), \
+	with mock.patch.object(GL, "_nguon", lambda tu, den, gh, *mau: {"N1": {"merchant": "MC", "ok": True}}), \
+			mock.patch.object(GL, "_dong", lambda n: [_du_cot(r) for r in dong]), mock.patch.object(GL, "_hoa_don", lambda ds: hd), \
 			mock.patch.object(frappe.db, "sql", sql, create=True), \
 			mock.patch.object(frappe.db, "get_value", lambda dt, f, c: 10, create=True):
 		m = G._mon("MC", D(2026, 12, 6), D(2027, 1, 2))

@@ -735,5 +735,5 @@ vagabond.patches.v954_tin_ke_hoach
 vagabond.patches.dong_bo_cau_truc #v954
 vagabond.patches.v956_tin_khach_si
 vagabond.patches.dong_bo_cau_truc #v956
-vagabond.patches.v957_tin_giam_gia
-vagabond.patches.dong_bo_cau_truc #v957
+vagabond.patches.v958_tin_giam_gia
+vagabond.patches.dong_bo_cau_truc #v958

@@ -253,7 +253,7 @@ from vagabond.khung.kiem_that import thu_meta_tru_the_890  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_brief_thiet_ke_949  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_ke_hoach_marketing_954  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tim_khach_si_956  # noqa: F401,E402
-from vagabond.khung.kiem_that import thu_giam_gia_app_957  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_giam_gia_app_958  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_don_event_930  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_ban_dong_hanh_874  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_dao_tao_896  # noqa: F401,E402

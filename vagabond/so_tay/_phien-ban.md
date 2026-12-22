@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v958
+- Giảm giá món trên GrabFood, ShopeeFood
+Mới: Màn Giảm giá Food App ở Khách hàng & Marketing: hệ thống xem 28 ngày bán, gợi ý món nên giảm, giảm bao nhiêu và lãi còn lại mỗi phần. | Giảm giá món trên GrabFood, ShopeeFood
+Mới: Đợt giảm nào cũng phải giám đốc duyệt rồi Marketing mới cài trên sàn; chạy xong thấy lãi hơn hay kém so với không giảm. | Giảm giá món trên GrabFood, ShopeeFood
+Việc Marketing: Mở Giảm giá Food App, chọn món ở mục Nên giảm, bấm Lập đợt giảm rồi gửi giám đốc duyệt. Duyệt xong tự cài trên app của sàn và bấm Đã cài. | Giảm giá món trên GrabFood, ShopeeFood
+
 ## v956
 - Theo dõi quán đang chào bánh sỉ
 Mới: Màn Tìm khách sỉ ở Khách hàng & Marketing: ghi quán đang chào bánh, ai phụ trách, quán nói gì, tới ngày hẹn thì Zalo nhắc gọi lại. | Theo dõi quán đang chào bánh sỉ

@@ -339,6 +339,35 @@ Sổ chung các quán tiệm đang chào bánh: ai phụ trách, quán nói gì,
 | Số này đã là khách sỉ của tiệm | Không chào lại; việc giá và đơn làm ở Khách sỉ web, Đơn sỉ web |
 | Chọn ngày hẹn gọi lại | Quán còn theo luôn phải có ngày hẹn; quán không mua thì chọn Không hợp |
 
+## Giảm giá món trên GrabFood, ShopeeFood
+Từ khoá: giảm giá, khuyến mãi, food app, grabfood, shopeefood, lãi còn lại, mức giảm, đợt giảm, duyệt giảm giá
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing lập, giám đốc duyệt | Giảm giá Food App (/giam-gia-food-app) | [[Lập đợt giảm]], [[Gửi giám đốc duyệt]], [[Đã cài đúng]] |
+
+Mở ở Khách hàng & Marketing > Food App. Món hiện ra khi sàn đã gửi báo cáo và Kế toán đã nối đơn với hoá đơn trong 28 ngày qua.
+
+**Đọc đề xuất**
+1. Chọn sàn và cửa hàng.
+2. Nên giảm: bán chậm, tồn nhiều, hoặc bán chạy còn lãi dày. Ghép combo: lãi mỏng.
+3. Mỗi món ghi lãi còn lại sau khi giảm và phải bán thêm bao nhiêu để tổng lãi không giảm.
+
+**Chạy một đợt**
+1. Bấm [[Lập đợt giảm]], chọn mức giảm, ngày bắt đầu, 3, 5 hoặc 7 ngày, bấm [[Gửi giám đốc duyệt]].
+2. Giám đốc nhận tin Zalo, mở đợt, bấm [[Duyệt giảm]] hoặc [[Trả lại]] kèm lý do.
+3. Marketing nhận tin đã duyệt, tự cài khuyến mãi trên GrabMerchant hoặc ShopeeFood Partner, rồi quay lại đợt đó bấm Đã cài.
+4. Báo cáo sàn về thì mục Kết quả tự hiện bán được bao nhiêu và lãi hơn hay kém.
+
+**Lãi tính thế nào**
+Giá khách trả sau giảm, trừ phí sàn, thuế (giảm theo giá khách trả) và giá vốn trong sổ kho. Chưa trừ quảng cáo. Mức làm lãi thấp hơn 20% giá bán, hoặc giảm quá 20%, không chọn được.
+
+| Hệ thống báo | Cách gỡ |
+|---|---|
+| Món này đang có đợt giảm | Chờ đợt đó xong, hoặc huỷ đợt đó rồi lập đợt mới |
+| Chưa đủ giá vốn thật | Nhờ Kế toán giá thành kiểm giá vốn của món |
+| Quá hạn chưa cài | Đợt đã duyệt mà qua ngày cuối chưa cài; huỷ rồi lập đợt mới |
+
 ## Lấy ý tưởng bài viết
 Từ khoá: ý tưởng, hết ý, viết gì, bài đăng, theo dịp, quanh năm, lưu ý tưởng
 

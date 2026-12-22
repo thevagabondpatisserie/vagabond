@@ -4972,7 +4972,7 @@ async function tcDungHtml(can) {
       (coQuyenQcMeta() ? card('📈', 'Quảng cáo Meta', 'Tiền tiêu theo ngày, chiến dịch, khung giờ và gợi ý ngân sách', 0, 'QCMETA') : '') +
       /* v829 #760 M06a, v834 gộp ShopeeFood (80-chi-phi-meta.js): máy tự tính từ báo cáo của sàn, chỉ xem. */
       (coQuyenGrabLai() ? card('🛵', 'Lãi và quảng cáo Food App', 'Lãi theo ngày GrabFood, ShopeeFood từ báo cáo sàn và giá vốn thực tế', 0, 'GRABLAI') : '') +
-      /* v957 phần 5 app Marketing (giam_gia_app.py): đợt nào cũng chờ giám đốc duyệt. */
+      /* v958 phần 5 app Marketing (giam_gia_app.py): đợt nào cũng chờ giám đốc duyệt. */
       (coQuyenGrabLai() ? card('🏷️', 'Giảm giá Food App', 'Món nên giảm trên GrabFood, ShopeeFood, giảm bao nhiêu thì còn lãi, giám đốc duyệt', 0, 'GIAMGIA') : '') +
       (coQuyenMonDiKem() ? card('🥐', 'Món đi kèm', 'Duyệt món gợi ý mua thêm trên web, mức giữ bánh khô tại bếp, kết quả', 0, 'MONDK') : '') + '</div>';
   }
@@ -6995,6 +6995,7 @@ var VGB_DUONG = {
   'event-sap-toi': 'EVSAP',
   'gia-hop-dong-si': 'GHDSI',
   'gia-von-tam-tinh': 'GVT',
+  'giam-gia-food-app': 'GIAMGIA',
   'gom-yeu-cau-mua': 'GOMMUA',
   'hang-chuyen-ve-kho-toi': 'NHANDC',
   'hang-khach': 'CDHT',
@@ -7085,7 +7086,6 @@ var VGB_DUONG = {
   'ti-le-gia-von-va-hao-hut': 'TCTL',
   'tien-hien-co': 'TCTIEN',
   'tim-khach-si': 'TIMSI',
-  'giam-gia-food-app': 'GIAMGIA',
   'tin-zalo-tu-dong': 'CRMZL',
   'ton-kho': 'STOCK',
   'ton-kho-theo-chang': 'TONCHANG',
@@ -30364,7 +30364,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '957';
+var APPVER = '958';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -93988,7 +93988,7 @@ async function qmtXemBienLai(ten, nut, laPdf) {
 }
 
 /* ==========================================================================
-   v957 GIẢM GIÁ FOOD APP (giam_gia_app.py, anh Việt 22/12/2026): món nên giảm trên GrabFood,
+   v958 GIẢM GIÁ FOOD APP (giam_gia_app.py, anh Việt 22/12/2026): món nên giảm trên GrabFood,
    ShopeeFood, giảm bao nhiêu thì còn lãi. Đợt nào cũng chờ giám đốc duyệt; duyệt xong Marketing
    tự cài trên app của sàn rồi bấm Đã cài. Máy chủ tính mọi số lãi, màn không tự tính.
    Hàm vẽ brf*, kmk* nằm ở 75-bai-dang.js.
@@ -94127,8 +94127,13 @@ async function ggaGui() {
   try { d = await api(GGA_P + 'gui', { ma: f.ma, ban_luu: f.ban_luu, khoa_tao: f.khoa, du_lieu: JSON.stringify({ merchant: f.merchant, item: f.item, muc: f.muc, so_ngay: f.so_ngay, tu_ngay: f.tu_ngay, ghi_chu: f.ghi_chu }) }); }
   catch (e) { busy(false); GGA.dang = 0; return baoTin(errMsg(e)); }
   busy(false); GGA.dang = 0;
+  if (d.xung_dot && d.quyen.sua) {
+    /* Chữ và mức đang chọn còn nguyên; bấm Gửi lần nữa là thay bản vừa đổi. */
+    if (GGA.f === f) f.ban_luu = d.ban_luu;
+    return baoTin('Đợt này vừa được đổi ở máy khác thành giảm ' + d.muc + '%, ' + ggaKhoang(d) + ', nên chưa gửi. Muốn thay bằng bản đang sửa thì bấm Gửi lần nữa.');
+  }
   if (GGA.f === f) GGA.f = null;
-  if (d.xung_dot) baoTin('Đợt này vừa được đổi ở máy khác nên chưa gửi. Xem lại bản mới rồi sửa tiếp.');
+  if (d.xung_dot) baoTin('Đợt này vừa được đổi ở máy khác, giờ là ' + d.trang_thai + ', nên không sửa được nữa.');
   else toast('Đã gửi giám đốc duyệt.');
   if (!con()) return;
   if (f.ma) return back();
@@ -94211,7 +94216,7 @@ function ggaXemVe(d) {
     ggaKetQua(d) +
     '<div class="card" style="padding:14px"><div class="brf-n">Số lúc gửi duyệt</div>' + ggaBang({ tra: s.gia_nay, lai_nay: s.lai_nay, tuan: Math.round((s.ban_ngay || 0) * 70) / 10 }, s) +
     '<div class="brf-g">Bán ' + ggaSo(s.ban) + ' phần trong ' + (s.so_ngay_doc || 0) + ' ngày có báo cáo. ' + (s.them ? 'Phải bán thêm ' + s.them + '% thì tổng lãi mới bằng bây giờ.' : '') + '</div></div>' +
-    '<div class="card" style="padding:14px"><div class="brf-n">Nhật ký</div>' + d.nhat_ky.map(function (x) { return '<div class="brf-r"><div class="nd">' + h(x.chu) + '<div class="brf-g" style="margin-top:2px">' + h(brfNgay(x.luc) + ' ' + String(x.luc || '').slice(11, 16) + ' · ' + x.nguoi) + '</div></div></div>'; }).join('') + '</div>' +
+    '<div class="card" style="padding:14px"><div class="brf-n">Nhật ký (' + d.nhat_ky.length + ')</div>' + kmkGon(d.nhat_ky.map(function (x) { return '<div class="brf-r"><div class="nd">' + h(x.chu) + '<div class="brf-g" style="margin-top:2px">' + h(brfNgay(x.luc) + ' ' + String(x.luc || '').slice(11, 16) + ' · ' + x.nguoi) + '</div></div></div>'; }), 'dòng') + '</div>' +
     (q.sua && !q.duyet || q.huy || q.dung ? '<div class="brf-f">' + (q.sua && d.trang_thai !== 'Trả lại' ? '<button class="btn gh" id="ggaSua">Sửa</button>' : '') + (q.huy ? '<button class="btn gh" id="ggaHuy">Huỷ đợt</button>' : '') + (q.dung ? '<button class="btn gh" id="ggaDung">Dừng sớm</button>' : '') + '</div>' : '');
   var chan = q.duyet ? '<div class="brf-f"><button class="btn gh" id="ggaTra">Trả lại</button><button class="btn" id="ggaDuyet">Duyệt giảm ' + d.muc + '%</button></div>'
     : q.cai ? '<button class="btn" id="ggaCai" style="margin:0">Đã cài trên ' + h(d.kenh) + '</button>' : q.sua && d.trang_thai === 'Trả lại' ? '<button class="btn" id="ggaSua" style="margin:0">Sửa và gửi lại</button>' : '';

@@ -88,7 +88,7 @@ TIN = {
 	"bgd_brief_cho_duyet": ("Ban giám đốc", "Thiết kế chờ giám đốc duyệt",
 		"Marketing đã duyệt bản thiết kế bao bì hoặc video, chờ giám đốc duyệt cuối.", "viec", "don_web"),
 	# v954: kế hoạch marketing có ngân sách (ke_hoach_marketing.py).
-	# v957: đợt giảm giá trên GrabFood, ShopeeFood (giam_gia_app.py), đợt nào cũng chờ giám đốc.
+	# v958: đợt giảm giá trên GrabFood, ShopeeFood (giam_gia_app.py), đợt nào cũng chờ giám đốc.
 	"bgd_giam_gia_app": ("Ban giám đốc", "Giảm giá Food App chờ giám đốc duyệt",
 		"Marketing gửi đợt giảm giá trên GrabFood, ShopeeFood: món, mức giảm, lãi còn lại.", "viec", "don_web"),
 	"bgd_ke_hoach_cho_duyet": ("Ban giám đốc", "Ngân sách marketing chờ giám đốc duyệt",
@@ -459,7 +459,7 @@ TIN = {
 	"mkt_ke_hoach": ("Marketing", "Việc kế hoạch marketing của bạn",
 		"Việc mới giao, việc tới hạn (08:20, gom một tin), ngân sách duyệt hay trả lại: gửi riêng đúng người.", "viec", "don_web"),
 	# v956: quán đang chào bánh sỉ (tim_khach_si.py), gửi riêng người phụ trách.
-	# v957: đợt giảm giá Food App được duyệt hay trả lại, gửi riêng người lập.
+	# v958: đợt giảm giá Food App được duyệt hay trả lại, gửi riêng người lập.
 	"mkt_giam_gia_app": ("Marketing", "Giảm giá Food App tới lượt bạn",
 		"Đợt giảm giá được duyệt (cần cài trên sàn) hay bị trả lại: gửi riêng đúng người lập.", "viec", "don_web"),
 	"mkt_khach_si_hen": ("Marketing", "Quán sỉ tới hẹn liên hệ",
@@ -498,7 +498,7 @@ DIEU_KIEN = {
 	# v954: kế hoạch marketing đã qua bước đó, hoặc hết việc tới hạn, thì bỏ tin.
 	"ke_hoach_mkt_con_mo": "vagabond.ke_hoach_marketing.con_mo",
 	# v956: quán đã đổi người, đã đóng hoặc hết quán tới hẹn thì bỏ tin.
-	# v957: đợt giảm giá đã qua bước đó thì bỏ tin.
+	# v958: đợt giảm giá đã qua bước đó thì bỏ tin.
 	"giam_gia_app_con_mo": "vagabond.giam_gia_app.con_mo",
 	"tim_khach_si_con_mo": "vagabond.tim_khach_si.con_mo",
 	# v712: tin nhắc quên chấm công bị giữ qua giờ im; mọi người trong tin đã chấm hoặc ca đã qua thì bỏ.

@@ -1,4 +1,4 @@
-"""v957 Giảm giá Food App: phần năm của app Marketing (anh Việt 22/12/2026, đề xuất của Marketing).
+"""v958 Giảm giá Food App: phần năm của app Marketing (anh Việt 22/12/2026, đề xuất của Marketing).
 
 Máy đọc 28 ngày bán của từng món trên GrabFood, ShopeeFood (grab_qc._mon, cùng số với màn Lãi và quảng
 cáo Food App), tính lãi còn lại nếu giảm giá, đề xuất món nên giảm và mức giảm. Marketing chọn mức, số
@@ -25,6 +25,7 @@ from vagabond.brief_thiet_ke import ngay
 DT = "Vagabond Giam Gia App"
 MOT_TRANG = 30
 TRUOC_TOI_DA = 60
+KHOA = "vgb_giam_gia_app"
 
 
 def _b():
@@ -182,8 +183,11 @@ def _bao(doc, viec, nguoi, them=""):
 		dong.append("Lãi mỗi phần %s đ còn %s đ, cần bán thêm %d%% để tổng lãi không giảm." % (_tien(so.get("lai_nay")), _tien(so.get("lai")), int(so.get("them") or 0)))
 	if them:
 		dong.append(them)
-	kenh_zalo.bao("viec", "don_web", td, dong, ma_tin="bgd_giam_gia_app" if viec == "gd" else "mkt_giam_gia_app", link=_link(doc.name),
-		khoa="giam_gia_app:%s:%s:%s" % (viec, doc.name, doc.ban_luu), nguoi_giu=[nguoi], kiem="giam_gia_app_con_mo", nguon="%s|%s" % (doc.name, doc.trang_thai))
+	chung = dict(link=_link(doc.name), khoa="giam_gia_app:%s:%s:%s" % (viec, doc.name, doc.ban_luu), nguoi_giu=[nguoi], kiem="giam_gia_app_con_mo", nguon="%s|%s" % (doc.name, doc.trang_thai))
+	if viec == "gd":
+		kenh_zalo.bao("viec", "don_web", td, dong, ma_tin="bgd_giam_gia_app", **chung)
+	else:
+		kenh_zalo.bao("viec", "don_web", td, dong, ma_tin="mkt_giam_gia_app", **chung)
 
 
 def _ket_qua(doc, chi=None):
@@ -286,6 +290,16 @@ def _gui(du_lieu=None, khoa_tao=None, ma=None, ban_luu=None, chi=None):
 	lap, gd = _bac()
 	if not (lap or gd):
 		frappe.throw("Lập đợt giảm giá dành cho Marketing và giám đốc.", frappe.PermissionError)
+	# Khoá TRƯỚC khi đọc và khoá dòng: hai người gửi cùng lúc xếp hàng, không ai chờ chéo ai.
+	if not frappe.db.sql("select get_lock(%s, 10)", KHOA)[0][0]:
+		frappe.throw("Đang có người gửi đợt giảm giá khác, thử lại sau ít giây.")
+	try:
+		return _gui_trong_khoa(du_lieu, khoa_tao, ma, ban_luu, chi)
+	finally:
+		frappe.db.sql("select release_lock(%s)", KHOA)
+
+
+def _gui_trong_khoa(du_lieu, khoa_tao, ma, ban_luu, chi):
 	b, d = _b(), _b()._doc_json(du_lieu, {})
 	doc = None
 	if ma:
@@ -308,40 +322,34 @@ def _gui(du_lieu=None, khoa_tao=None, ma=None, ban_luu=None, chi=None):
 		frappe.throw("Chọn chạy 3, 5 hoặc 7 ngày.")
 	if not tu or not hn <= tu <= hn + timedelta(days=TRUOC_TOI_DA):
 		frappe.throw("Chọn ngày bắt đầu từ hôm nay tới %d ngày nữa." % TRUOC_TOI_DA)
-	lock = "vgb_giam_gia_app"
-	if not frappe.db.sql("select get_lock(%s, 10)", lock)[0][0]:
-		frappe.throw("Đang có người gửi đợt giảm giá khác, thử lại sau ít giây.")
-	try:
-		if not doc:
-			co = frappe.db.sql("select name from `tab%s` where khoa_tao=%%s for update" % DT, (khoa_tao,))
-			if co:
-				return _cho_man(frappe.get_doc(DT, co[0][0]), chi)
-		trung = _dang_co(merchant, item, doc.name if doc else "", " for update")
-		if trung:
-			frappe.throw("Món này đang có đợt giảm %d%% (%s, %s). Chờ đợt đó xong hoặc huỷ đợt đó rồi lập đợt mới." % (int(trung[0].muc), trung[0].trang_thai.lower(), _khoang(trung[0].tu_ngay, trung[0].den_ngay)))
-		so = _tinh(merchant, chi)
-		s = next((x for x in so["mon"] if x["item"] == item), None)
-		if not s:
-			frappe.throw("Món này chưa bán được phần nào ở cửa hàng này trong %d ngày qua nên chưa tính được lãi." % T.NGAY_XEM)
-		if not s["du"]:
-			frappe.throw("Món này chưa đủ giá vốn thật nên chưa tính được lãi. Nhờ Kế toán giá thành kiểm giá vốn trước.")
-		if muc > T.toi_da(s):
-			frappe.throw("Giảm %d%% thì lãi thấp hơn %d%% giá bán. Mức giảm cao nhất của món này là %d%%." % (muc, T.LAI_TOI_THIEU, T.toi_da(s)))
-		r = next(x for x in T.bang(s) if x["muc"] == muc)
-		luu = dict(r, gia_nay=round(s["tra"]), lai_nay=round(s["lai_nay"]), ban=s["ban"], so_ngay_doc=s["so_ngay"], ban_ngay=s["ban"] / float(s["so_ngay"]), ton=s["ton"])
-		moi = {"muc": muc, "tu_ngay": tu, "den_ngay": tu + timedelta(days=so_ngay - 1), "ghi_chu": str(d.get("ghi_chu") or "").strip()[:500], "so": json.dumps(luu)}
-		chu = "Gửi giám đốc duyệt giảm %d%%, %s" % (muc, _khoang(moi["tu_ngay"], moi["den_ngay"]))
-		if doc:
-			doc.update(dict(moi, ly_do_tra=""))
-			_luu(doc, chu, T.TT_CHO)
-		else:
-			doc = frappe.get_doc(dict(moi, doctype=DT, kenh=so["kenh"], merchant=merchant, ten_cua_hang=GL.ten_cua_hang(merchant, so["kenh"]), item=item, ten_mon=s["ten"], anh=s["anh"],
-				trang_thai=T.TT_CHO, nguoi_lap=frappe.session.user, ban_luu=1, khoa_tao=khoa_tao))
-			b._ghi_nk(doc, chu)
-			doc.flags.vgb_giam_gia_app = True
-			doc.insert(ignore_permissions=True)
-	finally:
-		frappe.db.sql("select release_lock(%s)", lock)
+	if not doc:
+		co = frappe.db.sql("select name from `tab%s` where khoa_tao=%%s for update" % DT, (khoa_tao,))
+		if co:
+			return _cho_man(frappe.get_doc(DT, co[0][0], for_update=True), chi)
+	trung = _dang_co(merchant, item, doc.name if doc else "", " for update")
+	if trung:
+		frappe.throw("Món này đang có đợt giảm %d%% (%s, %s). Chờ đợt đó xong hoặc huỷ đợt đó rồi lập đợt mới." % (int(trung[0].muc), trung[0].trang_thai.lower(), _khoang(trung[0].tu_ngay, trung[0].den_ngay)))
+	so = _tinh(merchant, chi)
+	s = next((x for x in so["mon"] if x["item"] == item), None)
+	if not s:
+		frappe.throw("Món này chưa bán được phần nào ở cửa hàng này trong %d ngày qua nên chưa tính được lãi." % T.NGAY_XEM)
+	if not s["du"]:
+		frappe.throw("Món này chưa đủ giá vốn thật nên chưa tính được lãi. Nhờ Kế toán giá thành kiểm giá vốn trước.")
+	if muc > T.toi_da(s):
+		frappe.throw("Giảm %d%% thì lãi thấp hơn %d%% giá bán. Mức giảm cao nhất của món này là %d%%." % (muc, T.LAI_TOI_THIEU, T.toi_da(s)))
+	r = next(x for x in T.bang(s) if x["muc"] == muc)
+	luu = dict(r, gia_nay=round(s["tra"]), lai_nay=round(s["lai_nay"]), ban=s["ban"], so_ngay_doc=s["so_ngay"], ban_ngay=s["ban"] / float(s["so_ngay"]), ton=s["ton"])
+	moi = {"muc": muc, "tu_ngay": tu, "den_ngay": tu + timedelta(days=so_ngay - 1), "ghi_chu": str(d.get("ghi_chu") or "").strip()[:500], "so": json.dumps(luu)}
+	chu = "Gửi giám đốc duyệt giảm %d%%, %s" % (muc, _khoang(moi["tu_ngay"], moi["den_ngay"]))
+	if doc:
+		doc.update(dict(moi, ly_do_tra=""))
+		_luu(doc, chu, T.TT_CHO)
+	else:
+		doc = frappe.get_doc(dict(moi, doctype=DT, kenh=so["kenh"], merchant=merchant, ten_cua_hang=GL.ten_cua_hang(merchant, so["kenh"]), item=item, ten_mon=s["ten"], anh=s["anh"],
+			trang_thai=T.TT_CHO, nguoi_lap=frappe.session.user, ban_luu=1, khoa_tao=khoa_tao))
+		b._ghi_nk(doc, chu)
+		doc.flags.vgb_giam_gia_app = True
+		doc.insert(ignore_permissions=True)
 	_bao(doc, "gd", b._nguoi_gd())
 	return _cho_man(doc, chi)
 
