@@ -640,14 +640,16 @@ async function bbInLai(d) {
   await bbGoi('in_lai', { ten: d.name }, scrBillBep);
 }
 
-/* Gọi một việc rồi vẽ lại màn; máy chủ trả câu nào thì báo câu đó. */
-async function bbGoi(ham, bien, xong) {
+/* Gọi một việc rồi vẽ lại màn; máy chủ trả câu nào thì báo câu đó. Người dùng đã sang màn khác
+   trong lúc chờ thì không vẽ lại (kéo họ về màn cũ), trừ `luon`: khoá chỉ hiện một lần nên luôn phải hiện. */
+async function bbGoi(ham, bien, xong, luon) {
+  var conMan = vgbManNay();
   busy(true);
   try {
     var r = await api('vagabond.in_bep.' + ham, bien);
     busy(false);
     if (r && r.cau) toast(r.cau);
-    if (xong) xong(r);
+    if (xong && (luon || conMan())) xong(r);
   } catch (e) { busy(false); toast(errMsg(e)); }
 }
 
@@ -695,6 +697,7 @@ function bbVeCai(kq) {
 
 async function bbTaoKhoa(daCo) {
   if (daCo && !await confirmSheet('Tạo khoá mới?', 'Khoá đang dùng hết hiệu lực ngay. Máy tính đang in phải dán lại khoá mới thì mới in tiếp.', 'Tạo khoá mới', true)) return;
+  var conMan = vgbManNay();
   await bbGoi('tao_khoa', {}, function (r) {
     var ov = document.createElement('div'); ov.className = 'sh';
     ov.innerHTML = '<div class="shb" style="padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 16px)">' +
@@ -710,6 +713,6 @@ async function bbTaoKhoa(daCo) {
       oKhoa.select();
       navigator.clipboard.writeText(r.khoa).then(function () { toast('Đã sao chép'); }, function () { toast('Chạm giữ vào ô khoá để sao chép'); });
     };
-    ov.querySelector('#bbKhoaDong').onclick = function () { ov.remove(); scrBillBepCai(); };
-  });
+    ov.querySelector('#bbKhoaDong').onclick = function () { ov.remove(); if (conMan()) scrBillBepCai(); };
+  }, true);
 }
