@@ -1208,6 +1208,11 @@ for _dt_v611, _sk_v611, _ham_v611 in (
 	("Material Request", "on_submit", "vagabond.tin_kho.khi_co_yeu_cau_sx"),
 	("Material Request", "on_submit", "vagabond.tin_kho.khi_co_yeu_cau_chuyen"),
 	("Material Request", "on_cancel", "vagabond.tin_kho.khi_huy_yeu_cau_sx"),
+	# v964: đánh dấu Đã lên YCSX trên đơn đặt trước, huỷ hay xoá phiếu thì bỏ dấu.
+	("Material Request", "after_insert", "vagabond.don_ve_erp.khi_ycsx"),
+	("Material Request", "on_submit", "vagabond.don_ve_erp.khi_ycsx"),
+	("Material Request", "on_cancel", "vagabond.don_ve_erp.khi_ycsx"),
+	("Material Request", "on_trash", "vagabond.don_ve_erp.khi_ycsx"),
 ):
 	_cu_v611 = doc_events.setdefault(_dt_v611, {}).get(_sk_v611, [])
 	doc_events[_dt_v611][_sk_v611] = ([_cu_v611] if isinstance(_cu_v611, str) else list(_cu_v611)) + [_ham_v611]
@@ -1448,6 +1453,8 @@ scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vaga
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.hop_thu_don.quet_tien_chat")
 # v772 Gợi ý cho Sales (Chat tư vấn khách): mỗi phút gom hội thoại khách đã ngừng nhắn để trợ lý đọc một lượt.
 scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vagabond.hop_thu_goi_y.quet")
+# v964 Facebook, Instagram chọn nguồn Pancake: mỗi phút hỏi Pancake tin mới. Không kênh nào chọn Pancake thì dừng ngay.
+scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vagabond.pancake_tin.quet")
 # v811 Trợ lý trả lời khách: mỗi ngày câu trợ lý Sales sửa rồi gửi thành câu mẫu chờ duyệt.
 scheduler_events.setdefault("daily", []).append("vagabond.tro_ly_hoc.gom_cau_sua")
 

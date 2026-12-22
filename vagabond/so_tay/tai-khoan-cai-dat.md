@@ -971,6 +971,33 @@ Từ khoá: nối kênh, webhook, đăng ký nhận tin Trang, Instagram, Messen
 **Lưu ý**
 - Khi ứng dụng Meta chưa qua xét duyệt, chỉ tin của tài khoản có vai trò trong ứng dụng về được.
 
+## Nhận tin Facebook, Instagram qua Pancake
+Từ khoá: Pancake, Meta, nguồn tin, chọn nguồn tin, tin nhắn Pancake, mã truy cập trang, Page Access Token, mã trang, Facebook, Instagram
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản trị hệ thống | Chat tư vấn khách, bánh răng, mục Kết nối kênh | [[Lưu kết nối]], [[Thử kết nối Pancake]] |
+
+Dùng khi Meta chưa duyệt ứng dụng nhắn tin, hoặc muốn giữ Pancake làm nơi nhận tin. Chọn riêng cho từng kênh.
+
+**Các bước**
+1. Pancake: mở trang, vào Cài đặt trang, Công cụ, chép Page Access Token. Cần quyền quản trị trang.
+2. Hệ thống: Chat tư vấn khách, bánh răng, mục Kết nối kênh. Ở "Facebook lấy tin từ" (hoặc Instagram) chọn Pancake.
+3. Điền Mã trang trên Pancake (Instagram có igo_ đứng trước), dán Mã truy cập trang, bấm [[Lưu kết nối]].
+4. Bấm [[Thử kết nối Pancake]]: máy báo số hội thoại trong 24 giờ qua.
+5. Bật Nhận (và Trả lời) của kênh, bấm [[Lưu kết nối]]. Tin mới vào sau tối đa một phút.
+
+**Vì sao chưa có tin**
+| Máy báo | Cách gỡ |
+|---|---|
+| Pancake không nhận Mã truy cập trang | Lấy lại mã ở bước 1, dán lại |
+| Lần lấy tin gần nhất: Bị lỗi | Đọc câu ghi bên dưới dòng đó, làm lại bước 4 |
+
+**Lưu ý**
+- Chỉ nhận tin từ lúc chọn Pancake, không kéo lịch sử cũ. Bình luận bài đăng không vào.
+- Gửi món qua Pancake: mỗi món một tin chữ kèm link đặt, không có thẻ ảnh.
+- Chọn lại Meta là tin vào thẳng như cũ, hội thoại giữ nguyên. Hệ thống không ghi một tin từ cả hai nguồn.
+
 ## Trang chủ app và cách tìm màn hình
 Từ khoá: trang chủ, tìm màn hình, không thấy nút, không thấy màn, menu, phân hệ, ô lớn, đường dẫn, địa chỉ màn, ở đâu, home
 

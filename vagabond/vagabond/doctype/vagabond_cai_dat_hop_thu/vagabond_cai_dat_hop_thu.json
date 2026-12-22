@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Cai Dat Hop Thu",
- "modified": "2026-12-14 22:00:00.000000",
+ "modified": "2026-12-22 20:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Cài đặt Chat tư vấn khách: kênh nhận và gửi tin, khoá Meta, chế độ trợ lý trả lời khách.",
@@ -27,6 +27,7 @@
  "links": [],
  "field_order": [
   "bat",
+  "don_ve_erp",
   "len_don_erp",
   "sua_don_pancake",
   "sepay_va_tk",
@@ -43,6 +44,18 @@
   "sb_meta",
   "meta_verify_token",
   "meta_app_secret",
+  "sb_pancake",
+  "fb_nguon",
+  "pc_fb_trang",
+  "pc_fb_ma",
+  "pc_fb_tu",
+  "pc_fb_moc",
+  "cb_pancake",
+  "ig_nguon",
+  "pc_ig_trang",
+  "pc_ig_ma",
+  "pc_ig_tu",
+  "pc_ig_moc",
   "sb_tro_ly",
   "tro_ly_bat",
   "che_do",
@@ -67,6 +80,12 @@
    "fieldtype": "Check",
    "label": "Bật Chat tư vấn khách",
    "description": "Tắt thì hệ thống không ghi tin mới từ các kênh."
+  },
+  {
+   "fieldname": "don_ve_erp",
+   "fieldtype": "Check",
+   "label": "Mọi đơn thành đơn đặt trước ERP",
+   "description": "Bật: đơn web, đơn chat, đơn tặng và đơn lên tay trên Pancake đều tự có một đơn đặt trước trong ERP, đổi ngày, đổi món, huỷ theo Pancake, và nối với Yêu cầu sản xuất. Vận đơn, Kiểm bánh, hoá đơn chạy như cũ. Không bật cùng Lên đơn chat vào ERP."
   },
   {
    "fieldname": "len_don_erp",
@@ -152,6 +171,81 @@
    "fieldtype": "Password",
    "label": "App Secret của ứng dụng Meta",
    "description": "Để trống thì dùng App Secret của mục WhatsApp (cùng một ứng dụng Meta)."
+  },
+  {
+   "fieldname": "sb_pancake",
+   "fieldtype": "Section Break",
+   "label": "Nhận tin qua Pancake"
+  },
+  {
+   "fieldname": "fb_nguon",
+   "fieldtype": "Select",
+   "label": "Nguồn tin Facebook",
+   "options": "Meta\nPancake",
+   "default": "Meta"
+  },
+  {
+   "fieldname": "pc_fb_trang",
+   "fieldtype": "Data",
+   "label": "Mã trang Facebook trên Pancake"
+  },
+  {
+   "fieldname": "pc_fb_ma",
+   "fieldtype": "Password",
+   "length": 2000,
+   "label": "Mã truy cập trang Facebook trên Pancake",
+   "description": "Lấy ở Pancake, Cài đặt trang, Công cụ. Quản trị trang tự dán."
+  },
+  {
+   "fieldname": "pc_fb_tu",
+   "fieldtype": "Int",
+   "label": "Facebook: nhận tin Pancake từ (giây)",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "pc_fb_moc",
+   "fieldtype": "Int",
+   "label": "Facebook: mốc đã đọc Pancake (giây)",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_pancake",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "ig_nguon",
+   "fieldtype": "Select",
+   "label": "Nguồn tin Instagram",
+   "options": "Meta\nPancake",
+   "default": "Meta"
+  },
+  {
+   "fieldname": "pc_ig_trang",
+   "fieldtype": "Data",
+   "label": "Mã trang Instagram trên Pancake"
+  },
+  {
+   "fieldname": "pc_ig_ma",
+   "fieldtype": "Password",
+   "length": 2000,
+   "label": "Mã truy cập trang Instagram trên Pancake",
+   "description": "Lấy ở Pancake, Cài đặt trang, Công cụ. Quản trị trang tự dán."
+  },
+  {
+   "fieldname": "pc_ig_tu",
+   "fieldtype": "Int",
+   "label": "Instagram: nhận tin Pancake từ (giây)",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "pc_ig_moc",
+   "fieldtype": "Int",
+   "label": "Instagram: mốc đã đọc Pancake (giây)",
+   "hidden": 1,
+   "read_only": 1
   },
   {
    "fieldname": "sb_tro_ly",

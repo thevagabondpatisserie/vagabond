@@ -124,6 +124,7 @@ def _ap_phieu_dat(ra):
 	for r in ra:
 		so = r.pop("_so", None)
 		if so:
+			r["so"] = so
 			tien = don_chat_erp.tom_tat(so)
 			t.ap_phieu_dat(r, tien, giao.get(so, False), bool(tien) and tien.get("cach") == don_chat_erp.PT_TM)
 	return ra
@@ -330,6 +331,7 @@ def danh_sach(tu=None, den=None):
 	for r in rows:
 		r["tre"] = 1 if t.tre_giao(r, hom_nay) else 0
 	_ten_sales(rows)
+	don_ve_erp = _gan_erp(rows)
 	anh = _anh(rows)
 	for r in rows:
 		if not r.get("anh"):
@@ -338,12 +340,23 @@ def danh_sach(tu=None, den=None):
 
 	cua_toi = diem_ban.diem_cua_nguoi(diem_ban.ds(), frappe.session.user)
 	return {
-		"rows": t.sap_xep(rows), "tu": tu, "den": den, "hom_nay": hom_nay,
+		"don_ve_erp": don_ve_erp, "rows": t.sap_xep(rows), "tu": tu, "den": den, "hom_nay": hom_nay,
 		"cac_diem": [{"ma": d["ma"], "ten": d.get("ten_ngan") or d.get("ngan") or d["ten"]} for d in ds_diem],
 		"diem_cua_toi": cua_toi[0] if cua_toi else "",
 		"nguon": [{"k": k, "ten": v} for k, v in t.NGUON], "tt": [{"k": k, "ten": v} for k, v in t.TT],
 		"an": list({x["nguon"]: x for x in an}.values()), "diem_giao_web": diem_giao_web(), "sua_cai_dat": 1 if _co_quyen(QUYEN_CAI) else 0,
 	}
+
+
+def _gan_erp(rows):
+	"""v964: số đơn đặt trước ERP và tình trạng YCSX của từng đơn. Hỏng thì màn vẫn chạy như cũ."""
+	try:
+		from vagabond import don_ve_erp
+
+		return don_ve_erp.gan_vao_dong(rows)
+	except Exception:
+		frappe.log_error(title="so_don: ghép đơn đặt trước ERP", message=frappe.get_traceback())
+		return 0
 
 
 def _quyen_tkr():

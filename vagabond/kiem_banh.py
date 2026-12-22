@@ -1015,6 +1015,9 @@ def khi_doi_phieu_dat(doc, method=None):
 	bánh sai một nhịp thì nhịp đồng bộ 5 phút chữa được, còn chặn không cho
 	sales lưu phiếu đặt của khách thì không chữa được bằng gì.
 	"""
+	if doc.get("vgb_pc_id"):
+		# v964: phiếu đặt sinh từ đơn Pancake không giữ chỗ (đơn Pancake đã đếm ở cột Đã đặt).
+		return
 	try:
 		from vagabond import dat_banh
 

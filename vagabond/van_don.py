@@ -946,19 +946,29 @@ def _dong_bo_pancake(ngay=None, den=None, cho=1):
 	with _khoa_pancake(cho):
 		frappe.db.savepoint("dong_bo_van_don")
 		try:
-			ra = _dong_bo_pancake_ruot(ngay, den)
+			don = []
+			ra = _dong_bo_pancake_ruot(ngay, den, don=don)
 			frappe.db.commit()
-			return ra
 		except Exception:
 			frappe.db.rollback(save_point="dong_bo_van_don")
 			raise
+		# v964: mọi đơn thành đơn đặt trước ERP. Chạy sau khi Vận đơn đã lưu, hỏng ở đây không mất Vận đơn.
+		try:
+			from vagabond import don_ve_erp
+
+			don_ve_erp.dong_bo(don)
+		except Exception:
+			frappe.db.rollback()
+			frappe.log_error(title="Đơn đặt trước ERP: lượt đồng bộ", message=frappe.get_traceback())
+		return ra
 
 
-def _dong_bo_pancake_ruot(ngay=None, den=None):
+def _dong_bo_pancake_ruot(ngay=None, den=None, don=None):
 	"""Ruot cua dong_bo_pancake, khong kiem quyen - de scheduler goi duoc.
 
 	v745: den (tuỳ chọn) kéo cả khúc từ ngay tới hết ngày den trong MỘT lượt
-	hỏi Pancake. Đơn đã có trong Van Don vẫn đi đúng luật đổi ngày, huỷ."""
+	hỏi Pancake. Đơn đã có trong Van Don vẫn đi đúng luật đổi ngày, huỷ.
+	v964: don (danh sách rỗng của bên gọi) nhận nguyên các đơn vừa đọc, cho don_ve_erp."""
 	ngay = str(ngay or nowdate())
 	c = cfg()
 	k = key(c, "pancake_api_key")
@@ -976,6 +986,8 @@ def _dong_bo_pancake_ruot(ngay=None, den=None):
 		frappe.log_error(frappe.get_traceback().replace(k, "***"), "van_don: dong bo Pancake")
 		frappe.throw("Pancake chưa trả dữ liệu, anh chị vui lòng thử lại sau ít phút.")
 
+	if don is not None:
+		don.extend(ds)
 	them, da_co, bo_qua, lam_moi, noi_hd = 0, 0, 0, 0, 0
 	for o in ds:
 		frappe.db.savepoint("van_don_mot_don")
