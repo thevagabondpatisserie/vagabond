@@ -30525,7 +30525,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '974';
+var APPVER = '977';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -36339,7 +36339,7 @@ async function scrDoiChieuNcc() {
   var cc = { ma: 'dc', tim: { gt: dcLoc.tu_khoa, goiY: 'Tìm nhà cung cấp, mã số thuế...' },
     chang: { ds: ['lech', 'doi', 'chua_gui', 'cho', 'xong'].map(function (k) { return { k: k, ten: DC_CHIP[k][0] }; }), dem: kq.dem, chon: dcLoc.trang_thai, tatCa: 'Tất cả' },
     ho: [{ k: 'ky', chon: kq.ky, ds: kq.cac_ky }] };
-  var html = dauTrang + '<div class="card" style="padding:14px"><div>Còn phải trả đến ' + ngayNgan(kq.den) + '</div><div style="font-size:23px;font-weight:800">' + h(dcTong(kq.tong)) + '</div>' +
+  var html = dauTrang + '<div class="card" style="padding:14px"><div>Còn phải trả đến ' + ngayNgan(kq.den) + '</div><div style="font-size:23px;font-weight:700">' + h(dcTong(kq.tong)) + '</div>' +
     '<div style="font-size:13px">' + kq.so + ' nhà cung cấp. ' + (kq.het_ky ? 'Số đọc thẳng từ sổ cái.' : 'Số tạm tính, kỳ chưa kết thúc. Nhà cung cấp xem và báo lệch được, xác nhận sau ngày cuối kỳ.') + '</div></div>';
   html += dsCongCu(cc);
   html += '<div style="display:flex;gap:8px"><button class="btn gh" id="dcCongTy" style="flex:1;min-width:0">' + h(kq.cong_ty || 'Chọn công ty') + '</button><button class="btn gh" id="dcNhom" style="flex:1;min-width:0">Nhóm: ' + h(dcLoc.nhom || 'Tất cả') + '</button></div>';
@@ -36348,7 +36348,7 @@ async function scrDoiChieuNcc() {
   if (!kq.dong.length) html += '<div class="emp">Không có nhà cung cấp nào theo bộ lọc. Bấm "Tất cả" hoặc chọn kỳ khác.</div>';
   html += kq.dong.map(function (r, i) {
     return '<div class="card" role="button" tabindex="0" data-phim="1" data-dcmo="' + i + '" style="padding:14px;cursor:pointer"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><b style="min-width:0;overflow-wrap:anywhere">' + h(r.ten) + '</b>' + dcChip(r) + '</div>' +
-      '<div style="font-size:18px;font-weight:800;margin:4px 0 2px">' + h(dcTong(r.tong, 'cuoi')) + '</div><div style="font-size:13px">' + h(dcCau(r)) + (r.so_tep ? ' · ' + r.so_tep + ' tệp' : '') + '</div></div>';
+      '<div style="font-size:18px;font-weight:700;margin:4px 0 2px">' + h(dcTong(r.tong, 'cuoi')) + '</div><div style="font-size:13px">' + h(dcCau(r)) + (r.so_tep ? ' · ' + r.so_tep + ' tệp' : '') + '</div></div>';
   }).join('');
   if (dcLoc.trang || kq.con_nua) html += '<div style="display:flex;gap:8px"><button class="btn gh" id="dcTruoc" ' + (dcLoc.trang ? '' : 'disabled') + '>Trang trước</button><button class="btn gh" id="dcSau" ' + (kq.con_nua ? '' : 'disabled') + '>Trang sau</button></div>';
   var b = frame('Công nợ phải trả', html), lai = function () { go(scrNoPhaiTra, true); };
@@ -36428,7 +36428,7 @@ async function scrDoiChieuCt(ts) {
   if (r.phan_hoi) html += '<div class="card" style="padding:14px"><b>Thu mua đã trả lời</b><div style="white-space:pre-line;overflow-wrap:anywhere;margin-top:4px">' + h(r.phan_hoi) + '</div></div>';
   html += r.khoi.map(function (k) {
     return '<div class="card" style="padding:14px"><b>Số trên sổ, từ ' + ngayNgan(r.tu) + ' đến ' + ngayNgan(r.den) + '</b>' + [['Số dư đầu kỳ', k.dau], ['Phát sinh trong kỳ', k.phat_sinh], ['Đã thanh toán', k.thanh_toan], ['Điều chỉnh, cấn trừ', k.dieu_chinh], ['Còn lại', k.cuoi]].map(function (x, i) {
-      return '<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0' + (i === 4 ? ';font-weight:800;border-top:1px solid currentColor' : '') + '"><span>' + x[0] + '</span><span style="white-space:nowrap">' + h(dcTien(x[1], k.tien_te)) + '</span></div>'; }).join('') + '</div>';
+      return '<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0' + (i === 4 ? ';font-weight:700;border-top:1px solid currentColor' : '') + '"><span>' + x[0] + '</span><span style="white-space:nowrap">' + h(dcTien(x[1], k.tien_te)) + '</span></div>'; }).join('') + '</div>';
   }).join('') || '<div class="emp">Không có công nợ hay phát sinh trong kỳ này.</div>';
   var ct = dcDongCt(r.khoi);
   if (ct) html += '<div class="card" style="padding:14px"><b>Chứng từ trong kỳ</b><div style="font-size:13px;margin-bottom:6px">Nhà cung cấp thấy đúng danh sách này.</div>' + ct + '</div>';

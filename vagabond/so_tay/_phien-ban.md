@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v977
+- Đối chiếu công nợ với nhà cung cấp qua link
+- Nhà cung cấp báo lệch công nợ: xem và trả lời
+Mới: Máy lập biên bản đối chiếu công nợ từ sổ, gửi mỗi nhà cung cấp một link riêng; nhà cung cấp xem từng chứng từ, xác nhận hoặc báo lệch ngay trên trang web, không cần tài khoản. | Đối chiếu công nợ với nhà cung cấp qua link
+Việc Kế toán / Thu mua: Vào Công nợ phải trả, thẻ Đối chiếu công nợ, xem lại số từng nhà cung cấp rồi mới bấm gửi; nhà nào báo lệch thì kiểm chứng từ và bấm Trả lời và gửi lại. | Đối chiếu công nợ với nhà cung cấp qua link
+
 ## v974
 - Xem, gửi thử và tạo mẫu tin Zalo
 Mới: Màn Mẫu tin Zalo: xem mẫu nào Zalo đã duyệt, gửi thử một tin, soạn mẫu mới và gửi duyệt ngay trong app, không phải đăng nhập trang Zalo. | Xem, gửi thử và tạo mẫu tin Zalo

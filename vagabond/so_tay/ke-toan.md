@@ -397,6 +397,57 @@ Xem còn nợ nhà cung cấp nào, hoá đơn nào quá hạn.
 - Lọc ngày là chọn tập hoá đơn, không tính lại dư tại ngày quá khứ.
 - Dư bằng 0 có thể do cấn trừ, không chứng minh có chuyển khoản mới.
 
+## Đối chiếu công nợ với nhà cung cấp qua link
+Từ khoá: đối chiếu công nợ, xác nhận công nợ, biên bản đối chiếu, công nợ cuối năm, gửi mail đối chiếu, supplier, statement of account, reconciliation, link nhà cung cấp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kế toán | Công nợ phải trả (/cong-no-phai-tra), thẻ [[Đối chiếu công nợ]] | [[Gửi email đối chiếu]] |
+
+Máy lập biên bản từ sổ cho từng nhà cung cấp: số dư đầu kỳ, phát sinh, đã thanh toán, điều chỉnh, còn lại. Nhà cung cấp mở link riêng ở supplier.thevagabondpatisserie.com để xác nhận hoặc báo lệch, không cần tài khoản. Màn này không ghi sổ.
+
+**Các bước**
+1. Mở Công nợ phải trả, chọn thẻ [[Đối chiếu công nợ]], chọn kỳ [[Năm nay]], [[Năm trước]], [[Tháng này]] hoặc [[Tháng trước]].
+2. Mở một nhà cung cấp, xem lại số và từng chứng từ. Thiếu hoá đơn hay phiếu chi thì ghi sổ chứng từ đó trước.
+3. Bấm [[Gửi email đối chiếu]], kiểm ô email, bấm [[Gửi email]]. Gửi qua Zalo thì bấm [[Chép link Zalo]] rồi dán vào Zalo.
+4. Số đã đúng hết thì có thể bấm nút Gửi nhà cung cấp chưa gửi ở đầu danh sách để gửi một lượt.
+5. Theo dõi bằng chip: [[Chờ trả lời]], [[Có lệch]], [[Số đã đổi]], [[Đã xác nhận]]. Quá hạn thì mở ra bấm [[Gửi nhắc lại]].
+6. Cần bản giấy thì bấm [[Tải biên bản]], in ra ký và đóng dấu.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Trang supplier.thevagabondpatisserie.com chưa chạy nên chưa gửi được | Báo quản trị hệ thống nối tên miền |
+| Nhập email của nhà cung cấp, hoặc bấm Chép link để gửi qua Zalo | Nhập email, máy nhớ cho lần sau |
+| Nhà cung cấp đã xác nhận đúng số này rồi | Không cần gửi nữa |
+
+**Lưu ý**
+- Email đã gửi không thu lại được, xem số trước khi gửi.
+- Số trên trang của nhà cung cấp tự đổi theo sổ. Hàng đã nhận mà chưa có hoá đơn trên sổ thì chưa nằm trong công nợ.
+- Gửi trước ngày cuối kỳ được, số là tạm tính. Nhà cung cấp chỉ xác nhận được sau ngày cuối kỳ.
+- Đã xác nhận mà sổ đổi thì dòng chuyển thành [[Số đã đổi]]: kiểm lại rồi bấm [[Gửi lại số mới]].
+- Link lọt ra ngoài thì bấm [[Đổi link (khi link lọt ra ngoài)]], link cũ hết dùng ngay, sau đó gửi link mới.
+
+## Nhà cung cấp báo lệch công nợ: xem và trả lời
+Từ khoá: báo lệch, chênh lệch công nợ, bảng kê, số nhà cung cấp khác sổ, trả lời nhà cung cấp, thiếu hoá đơn, công nợ sai
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kế toán | Công nợ phải trả (/cong-no-phai-tra), thẻ [[Đối chiếu công nợ]] | [[Trả lời và gửi lại]] |
+
+Nhà cung cấp báo lệch, xác nhận hoặc gửi tệp thì người đã gửi đối chiếu nhận tin Zalo, bấm link mở thẳng nhà cung cấp đó.
+
+**Các bước**
+1. Bấm chip [[Có lệch]], mở nhà cung cấp.
+2. Đọc số nhà cung cấp báo, chỗ lệch và mở bảng kê đính kèm.
+3. So với mục Chứng từ trong kỳ. Thiếu hoá đơn hay phiếu chi thì bổ sung chứng từ như thường ngày, số tự đổi.
+4. Bấm [[Trả lời và gửi lại]], ghi câu trả lời, bấm [[Gửi email]].
+5. Nhà cung cấp mở lại link, thấy câu trả lời và số mới rồi xác nhận.
+
+**Lưu ý**
+- Không sửa chứng từ đã ghi sổ chỉ để khớp số nhà cung cấp. Kế toán quyết cách điều chỉnh.
+- Mỗi kỳ nhà cung cấp gửi được tối đa 10 tệp PDF, ảnh hoặc Excel, mỗi tệp 8 MB.
+
 ## Công nợ phải thu: gom hoá đơn và gửi QR đòi tiền khách
 Từ khoá: công nợ phải thu, phải thu khách hàng, 131, đòi nợ, khách sỉ, gom hoá đơn, phiếu đề nghị thanh toán, QR, accounts receivable, AR, khách nợ
 
