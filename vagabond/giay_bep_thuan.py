@@ -48,7 +48,7 @@ th small, .nh span { color:#4a5455; opacity:1; font-weight:400; }
 .vd td, .thong td.n, td.cu { background:#fff !important; }
 .ket tr.chinh td, td.vang, th.vang { background:#fff !important; border:3px solid #1d2324 !important; }
 .goi { display:block; font-size:8pt; line-height:1.15; color:#6b7576; font-style:italic; font-weight:400; }
-td.g::after { content:"g"; float:right; color:#8a9394; font-size:8.5pt; }
+td.g::after { content:"gram"; float:right; color:#8a9394; font-size:8.5pt; }
 .ket td.sz { padding:4px 6px; }
 .ket .size td { height:17px; border:1px solid #1d2324; padding:0 3px; font-size:8.5pt; text-align:center; font-weight:600; }
 .ket .size td.so { height:28px; text-align:right; vertical-align:bottom; font-weight:400; }
@@ -101,8 +101,8 @@ h2 span { font-weight: 400; font-size: 9.5pt; color: #4a5455; }
   <div class="nho">The Vagabond Pâtisserie · Bếp điền mỗi mẻ<br>Chụp hoặc scan gửi quản lý cuối ngày</div>
 </div>
 <div class="luat">
-  <b>Cách điền:</b> mỗi mẻ một tờ, ghi bằng bút bi, <b>không để trống ô nào</b> (không có thì ghi 0). Cột "Cân lấy ra" ghi số gram <b>lúc lấy ra</b>, kể cả phần sẽ cắt, gọt, bỏ đi.
-  <b>Ô ★ viền đậm</b> chỉ ghi <b>số GRAM phần dùng được</b> sau khi làm xong, không ghi số cái. Ví dụ: lấy 1.000 g bột cốt, nướng xong cắt rìa còn 780 g thì ô ★ ghi 780.
+  <b>Cách điền:</b> mỗi mẻ một tờ, ghi bằng bút bi, <b>không để trống ô nào</b> (không có thì ghi 0). Cột "Cân lấy ra" ghi số cân <b>lúc lấy ra</b>, kể cả phần sẽ cắt, gọt, bỏ đi.
+  <b>Ô ★ viền đậm</b> chỉ sử dụng <b>đơn vị gram</b> cho phần dùng được sau khi làm xong, không ghi số cái. Ví dụ: lấy 1.000 gram bột cốt, nướng xong cắt rìa còn 780 gram thì ô ★ ghi 780.
 </div>
 
 <table class="thong">
@@ -113,7 +113,7 @@ h2 span { font-weight: 400; font-size: 9.5pt; color: #4a5455; }
 
 <h2>1. Nguyên liệu lấy ra <span>(mỗi thứ một dòng)</span></h2>
 <table class="nl">
-  <tr><th>#</th><th class="c1">Nguyên liệu hoặc BTP<small>chép đúng tên ở Danh mục nguyên liệu, không viết tắt; BTP ghi cả mã</small></th><th class="c2">Cân lấy ra (g)<small>chỉ ghi số gram</small></th><th class="c3">Ghi chú<small>hàng thay thì ghi "thay ..."</small></th></tr>
+  <tr><th>#</th><th class="c1">Nguyên liệu hoặc BTP<small>chép đúng tên ở Danh mục nguyên liệu, không viết tắt; BTP ghi cả mã</small></th><th class="c2">Cân lấy ra (gram)<small>Chỉ sử dụng đơn vị gram</small></th><th class="c3">Ghi chú<small>hàng thay thì ghi "thay ..."</small></th></tr>
   <tr class="vd"><td class="stt">VD</td><td>Dứa nguyên trái (cả vỏ, cuống)</td><td>1.500</td><td>2 trái</td></tr>
   <tr class="vd"><td class="stt">VD</td><td>Whipping cream Anchor</td><td>500</td><td>thay Elle &amp; Vire</td></tr>
   <tr><td class="stt">1</td><td></td><td class="g"></td><td></td></tr>
@@ -131,8 +131,8 @@ h2 span { font-weight: 400; font-size: 9.5pt; color: #4a5455; }
 
 <h2>2. Sau khi làm xong</h2>
 <table class="ket">
-  <tr><td class="n">Phần bỏ đi<small>rìa cắt, vỏ, cuống, mắt, xác ép, vụn, phần hỏng. Không có thì ghi 0</small></td><td class="v"></td><td class="dv">g</td></tr>
-  <tr class="chinh"><td class="n">★ Cân phần dùng được = MỘT MẺ RA ĐƯỢC<small style="font-weight:400">bắt buộc, cân sau cùng đúng phần cất kho hoặc dùng tiếp. CHỈ GHI GRAM, không ghi số cái</small></td><td class="v"><span class="goi">vd 3.450</span></td><td class="dv">g</td></tr>
+  <tr><td class="n">Phần bỏ đi<small>rìa cắt, vỏ, cuống, mắt, xác ép, vụn, phần hỏng. Không có thì ghi 0</small></td><td class="v"></td><td class="dv">gram</td></tr>
+  <tr class="chinh"><td class="n">★ Cân phần dùng được = MỘT MẺ RA ĐƯỢC<small style="font-weight:400">bắt buộc, cân sau cùng đúng phần cất kho hoặc dùng tiếp. Chỉ sử dụng đơn vị gram, không ghi số cái</small></td><td class="v"><span class="goi">vd 3.450</span></td><td class="dv">gram</td></tr>
 @@RA_CAI@@
   <tr><td class="n">Ghi chú<small>mẻ hỏng, làm khác công thức, máy hư...</small></td><td colspan="2"></td></tr>
 </table>
@@ -508,7 +508,7 @@ def _trang_in_san(btp):
 		for _ in range(3))
 	return """<div class="trang">
 <div class="dau"><h1>CÂN MẺ: %(ten)s</h1><span class="mato">%(ma)s</span></div>
-<div class="luat"><b>Mỗi mẻ BTP làm là một tờ</b>, không ghi BTP ở Sổ lệnh sản xuất. Cột "Cân lấy ra thật" ghi số gram <b>lúc lấy ra</b>, kể cả phần sẽ bỏ; làm đúng công thức vẫn cân và ghi số thật. <b>Ô ★ viền đậm</b> chỉ ghi <b>số GRAM phần dùng được</b>, số cái ghi theo size ở dòng dưới.</div>
+<div class="luat"><b>Mỗi mẻ BTP làm là một tờ</b>, không ghi BTP ở Sổ lệnh sản xuất. Cột "Cân lấy ra thật" ghi số cân <b>lúc lấy ra</b>, kể cả phần sẽ bỏ; làm đúng công thức vẫn cân và ghi số thật. <b>Ô ★ viền đậm</b> chỉ sử dụng <b>đơn vị gram</b> cho phần dùng được, số cái ghi theo size ở dòng dưới.</div>
 <table class="thong">
   <tr><td class="n">Ngày</td><td style="width:32%%">&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ 20</td><td class="n">Người làm</td><td><span class="goi">họ tên người cân</span></td></tr>
   <tr><td class="n">Bếp</td><td>&#9744; Pastry &#9744; Baker &#9744; Lab &#9744; D1</td><td class="n">Làm mấy mẻ</td><td><span class="goi">thường là 1</span></td></tr>
@@ -516,15 +516,15 @@ def _trang_in_san(btp):
 </table>
 <h2>1. Nguyên liệu lấy ra <span>(cột xám là số công thức đang ghi trên hệ thống, mỗi mẻ)</span></h2>
 <table class="nl">
-<tr><th>#</th><th>Nguyên liệu</th><th>Công thức đang ghi (g)</th><th>Cân lấy ra thật (g)</th><th>Ghi chú<small>hàng thay thì ghi "thay ..."</small></th></tr>
+<tr><th>#</th><th>Nguyên liệu</th><th>Công thức (gram)</th><th>Cân lấy ra thật (gram)</th><th>Ghi chú<small>hàng thay thì ghi "thay ..."</small></th></tr>
 %(dong)s
 <tr><td colspan="5" style="height:20px;font-size:9pt;color:#4a5455;background:#fafafa">Nguyên liệu dùng thêm ngoài công thức ghi vào các dòng dấu +, chép đúng tên theo Danh mục nguyên liệu, không viết tắt</td></tr>
 %(them)s
 </table>
 <h2>2. Sau khi làm xong</h2>
 <table class="ket">
-  <tr><td class="n">Phần bỏ đi<small>rìa cắt, vỏ, xác ép, vụn, phần hỏng. Không có thì ghi 0</small></td><td class="v"></td><td class="dv">g</td></tr>
-  <tr class="chinh"><td class="n">★ Cân phần dùng được = MỘT MẺ RA ĐƯỢC<small style="font-weight:400">bắt buộc, cân sau cùng đúng phần cất kho hoặc dùng tiếp. CHỈ GHI GRAM, không ghi số cái</small></td><td class="v"><span class="goi">vd 3.450</span></td><td class="dv">g</td></tr>
+  <tr><td class="n">Phần bỏ đi<small>rìa cắt, vỏ, xác ép, vụn, phần hỏng. Không có thì ghi 0</small></td><td class="v"></td><td class="dv">gram</td></tr>
+  <tr class="chinh"><td class="n">★ Cân phần dùng được = MỘT MẺ RA ĐƯỢC<small style="font-weight:400">bắt buộc, cân sau cùng đúng phần cất kho hoặc dùng tiếp. Chỉ sử dụng đơn vị gram, không ghi số cái</small></td><td class="v"><span class="goi">vd 3.450</span></td><td class="dv">gram</td></tr>
 %(ra_cai)s
   <tr><td class="n">Ghi chú<small>mẻ hỏng, làm khác công thức...</small></td><td colspan="2"></td></tr>
 </table>
@@ -643,8 +643,8 @@ def _bang_ycsx(ds):
 
 
 SO_DONG_TAY = 6
-_DAU_YCSX = ('<tr><th>Mã</th><th>Bán thành phẩm</th><th>Cần cho ngày này (g)</th><th>Một mẻ ra (g)</th>'
-	'<th class="o">Tồn trong tủ (g)</th><th class="o">Làm hôm nay (✓)</th></tr>')
+_DAU_YCSX = ('<tr><th>Mã</th><th>Bán thành phẩm</th><th>Cần cho ngày này (gram)</th><th>Một mẻ ra (gram)</th>'
+	'<th class="o">Tồn trong tủ (gram)</th><th class="o">Làm hôm nay (✓)</th></tr>')
 
 
 def so_luong_kho(stock_qty, qty, he_so):
@@ -717,7 +717,7 @@ def html_so_kho_ycsx(ngay, so_phieu, so_mon, chac, nho, khong_ten):
 			'thành phẩm của các món này: ghi vào bảng dưới, kế toán in kèm Phiếu cân mẻ trống.</div><ul class="ma">%s</ul>'
 			% (len(khong_ten), "".join("<li>%s</li>" % e(t) for t in khong_ten)))
 	p.append('<h3>Món khác bếp làm hôm nay (ghi tay)</h3><table class="ton"><tr><th>Mã (nếu có)</th><th>Bán thành phẩm</th>'
-		'<th class="o">Tồn trong tủ (g)</th><th class="o">Làm hôm nay (✓)</th></tr>%s</table>'
+		'<th class="o">Tồn trong tủ (gram)</th><th class="o">Làm hôm nay (✓)</th></tr>%s</table>'
 		% ('<tr class="tay"><td></td><td></td><td class="o"></td><td class="o"></td></tr>' * SO_DONG_TAY))
 	p.append('<h3>Món đếm theo tin Zalo 07:30 (10 món)</h3>' + zalo)
 	css = ("body{-webkit-print-color-adjust:exact;print-color-adjust:exact}h3{font-size:10.5pt;margin:8px 0 3px}.ton td{height:22px}.ton .s{text-align:right;white-space:nowrap}"

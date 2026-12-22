@@ -225,7 +225,7 @@ def _ycsx_in():
 	la("xếp theo nhóm bếp: cốt trước kem trước mứt", [b["ma"] for b in g.sap_ycsx(ds)], ["BTPB90002", "BTPB90001", "BTPB90003"])
 	ht = g.html_so_kho_ycsx("22/12/2026", 7, 42, chac, nho, ["Bánh <Noel> thử"])
 	for c in ("ngày 22/12/2026", "7 phiếu Yêu cầu sản xuất (42 món)", "Kem &lt;thử&gt;", "Bánh &lt;Noel&gt; thử",
-			"3a. Cần nhiều", "3b. Lượng nhỏ", "Món trên phiếu chưa có công thức", "Tồn trong tủ (g)", "Làm hôm nay",
+			"3a. Cần nhiều", "3b. Lượng nhỏ", "Món trên phiếu chưa có công thức", "Tồn trong tủ (gram)", "Làm hôm nay",
 			"1. Hàng huỷ", "2. Dùng nội bộ", "Món đếm theo tin Zalo"):
 		dung("danh sách có " + c, c in ht)
 	dung("không còn chữ chưa thoát", "<thử>" not in ht and "<Noel>" not in ht)
@@ -252,7 +252,7 @@ def _ycsx_ton_942():
 	la("mỗi dòng BTP hai ô trống", ht.count('<td class="s">1.000</td><td class="o"></td><td class="o"></td>'), 2)
 	dung("có chỗ ghi giờ cân, người cân để làm phiếu kiểm kê", "Giờ cân tủ" in ht and "Người cân" in ht)
 	dung("tờ tồn gộp vào phần 3 Đếm kho buổi sáng của Sổ kho (anh Việt 22/12)", ht.index("2. Dùng nội bộ") < ht.index("3a. Cần nhiều") < ht.index("Món đếm theo tin Zalo"))
-	dung("không in sẵn số tồn (máy chưa biết tồn)", "Tồn trong tủ (g)</th>" in ht)
+	dung("không in sẵn số tồn (máy chưa biết tồn)", "Tồn trong tủ (gram)</th>" in ht)
 	la("có dòng ghi tay cho món ngoài phiếu", ht.count('<tr class="tay">'), g.SO_DONG_TAY)
 	btp = [{"ma": "BTPB90001", "ten": "BTP Kem thử", "dong": [{"ma": "NVL90001", "ten": "Đường", "sl": 100, "dvt": "Gram"}]},
 		{"ma": "BTPB90002", "ten": "BTP Cốt thử", "dong": [{"ma": "NVL90002", "ten": "Bột", "sl": 200, "dvt": "Gram"}]}]
@@ -331,12 +331,13 @@ def _den_trang_975():
 	for ten in ("cân mẻ trống", "cân mẻ in sẵn"):
 		h = to[ten]
 		la(ten + ": ô ★ phần dùng được", h.count("★ Cân phần dùng được = MỘT MẺ RA ĐƯỢC"), 1)
-		dung(ten + ": dặn chỉ ghi gram, không ghi số cái", "CHỈ GHI GRAM, không ghi số cái" in h and "số GRAM phần dùng được" in h)
+		dung(ten + ": dặn chỉ sử dụng đơn vị gram, không ghi số cái", "Chỉ sử dụng đơn vị gram, không ghi số cái" in h and "<b>đơn vị gram</b> cho phần dùng được" in h)
+		dung(ten + ": đơn vị viết đủ chữ gram, không còn chữ g đứng riêng", '<td class="dv">g</td>' not in h and "(g)" not in h and '<td class="dv">gram</td>' in h)
 		dung(ten + ": dặn phần bỏ đi không có ghi 0", "Không có thì ghi 0" in h)
 		la(ten + ": một ô số cái cho từng size, đơn vị in sẵn", [h.count("<td>Size %s</td>" % z) for z in g.CAC_SIZE], [1] * len(g.CAC_SIZE))
 		la(ten + ": ô số size đủ (5 size + size khác)", h.count('<td class="so"></td>'), len(g.CAC_SIZE) + 1)
 		dung(ten + ": không theo size thì đánh dấu đơn vị", "Không theo size:" in h and "&#9744; tấm" in h)
-		dung(ten + ": CSS in chữ g trong ô cân", 'td.g::after { content:"g"' in h)
+		dung(ten + ": CSS in chữ gram trong ô cân", 'td.g::after { content:"gram"' in h)
 		la(ten + ": mọi ô cân lấy ra có đơn vị g", h.count('<td class="g"></td>') + h.count('<td class="moi g"></td>'), 11 if ten == "cân mẻ trống" else 1 + 3)
 		dung(ten + ": không còn ô gõ tay số cái chung", "ghi theo từng size, khuôn" not in h)
 		dung(ten + ": dặn người làm, nhập kho", '<span class="goi">họ tên người cân</span>' in h and "kho cất BTP làm xong" in h)
