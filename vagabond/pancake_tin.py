@@ -1,0 +1,270 @@
+# -*- coding: utf-8 -*-
+"""v964 Chat tư vấn khách nhận và trả lời tin Facebook, Instagram qua Pancake (phần chạm hệ).
+
+Đọc pancake_tin_thuan.py trước. Kênh nào chọn nguồn Pancake thì: mỗi phút máy hỏi
+Pancake hội thoại vừa đổi (thêm một lượt khi Sales đang mở màn chat), ghi tin qua đúng
+cửa hop_thu_khach.ghi_tin, và Sales trả lời qua Pancake. Sự kiện Meta của kênh đó bị bỏ
+qua để không ghi hai lần. Chọn lại Meta là quay về đường cũ, hội thoại giữ nguyên.
+"""
+
+import time
+
+import frappe
+from frappe.utils import cint, now_datetime
+
+from vagabond import pancake_tin_thuan as P
+
+GOC = "https://pages.fm/api/public_api"
+KHOA = "vgb_pancake_tin"
+KHOA_TT = "vgb_pancake_tin_tt:"
+KHOA_XONG = "vgb_pancake_tin_ht:"
+CHO_MAN = 15
+# Một lượt quét tối đa chừng này giây; phần còn lại lượt sau làm tiếp từ mốc.
+TRAN_GIAY = 45
+TRAN_TRANG_HT = 10
+TRAN_TRANG_TIN = 10
+
+
+class LoiPancakeTin(Exception):
+	pass
+
+
+class LoiMang(LoiPancakeTin):
+	"""Mất phản hồi: không biết Pancake đã nhận yêu cầu chưa."""
+
+
+def _goi(phuong_thuc, duong, tok, params=None, than=None, phien="v1"):
+	import requests
+
+	try:
+		r = requests.request(phuong_thuc, "%s/%s/%s" % (GOC, phien, duong), timeout=20, json=than,
+			params=dict(params or {}, page_access_token=tok))
+	except requests.exceptions.ConnectTimeout:
+		raise LoiPancakeTin("Chưa gọi được Pancake (mất kết nối). Bấm gửi lại sau ít phút.")
+	except Exception as e:
+		# Không ném nguyên lỗi: câu của thư viện mang cả đường dẫn kèm mã truy cập.
+		raise LoiMang("Mất phản hồi từ Pancake (%s)." % type(e).__name__)
+	try:
+		j = r.json() if r.content else {}
+	except ValueError:
+		if r.status_code < 400:
+			raise LoiMang("Pancake trả lời không đọc được.")
+		j = {}
+	loi = P.loi_pancake(r.status_code, j)
+	if loi:
+		raise LoiPancakeTin(loi)
+	return j
+
+
+def _khai(c, kenh):
+	from vagabond.hop_thu_khach import _khoa_cd
+
+	return str(c.get(P.O[kenh]["trang"]) or "").strip(), _khoa_cd(c, P.O[kenh]["ma"])
+
+
+def _ghi_o(o, v):
+	frappe.db.set_single_value("Vagabond Cai Dat Hop Thu", o, v, update_modified=False)
+
+
+def _bao(kenh, ok, chu=""):
+	try:
+		frappe.cache().set_value(KHOA_TT + kenh, {"luc": str(now_datetime())[:19], "ok": 1 if ok else 0, "chu": chu},
+			expires_in_sec=7 * 86400)
+	except Exception:
+		pass
+
+
+def tinh_trang(kenh):
+	"""Lần hỏi Pancake gần nhất của kênh, cho mục Kết nối kênh."""
+	try:
+		return frappe.cache().get_value(KHOA_TT + kenh) or {}
+	except Exception:
+		return {}
+
+
+def _hoi_thoai_moi(trang, tok, tu):
+	"""Hội thoại tin nhắn đổi từ mốc tu, cũ trước. Quá trần trang thì báo để mốc không nhảy cóc."""
+	ra, cuoi = {}, None
+	for _ in range(TRAN_TRANG_HT):
+		ts = {"type": "INBOX", "since": int(tu), "until": int(time.time()) + 60, "order_by": "updated_at"}
+		if cuoi:
+			ts["last_conversation_id"] = cuoi
+		ds = _goi("GET", "pages/%s/conversations" % trang, tok, ts, phien="v2").get("conversations") or []
+		moi = [h for h in ds if h.get("id") and h["id"] not in ra]
+		for h in moi:
+			ra[h["id"]] = h
+		if len(ds) < P.TRANG_HT or not moi:
+			break
+		cuoi = ds[-1]["id"]
+	else:
+		frappe.log_error(title="Chat tư vấn khách: quá nhiều hội thoại Pancake một lượt",
+			message="Trang %s có hơn %d hội thoại đổi trong một lượt đọc." % (trang, TRAN_TRANG_HT * P.TRANG_HT))
+	return sorted((h for h in ra.values() if str(h.get("type") or "INBOX") == "INBOX"), key=lambda h: P.giay_utc(h.get("updated_at")))
+
+
+def _tin_cua(trang, tok, ma, tu):
+	"""Tin của một hội thoại từ mốc tu: lật trang tới khi gặp tin cũ hơn mốc."""
+	ra = []
+	for _ in range(TRAN_TRANG_TIN):
+		ts = {"current_count": len(ra)} if ra else {}
+		ds = _goi("GET", "pages/%s/conversations/%s/messages" % (trang, ma), tok, ts).get("messages") or []
+		ra += ds
+		if len(ds) < P.TRANG_TIN or min(P.giay_utc(m.get("inserted_at")) for m in ds) < tu:
+			break
+	return ra
+
+
+def _ghi_hoi_thoai(H, kenh, trang, tok, h, doc_tu, tu):
+	"""Đọc và ghi tin của một hội thoại. Trả số tin mới."""
+	ds = P.doc_tin(kenh, trang, h, _tin_cua(trang, tok, h["id"], doc_tu), tu)
+	n = sum(1 for tin in ds if H.ghi_tin(tin, "Pancake"))
+	if ds:
+		ten = frappe.db.get_value(H.DT_HT, {"khoa": "%s:%s:%s" % (kenh, ds[0]["ma_kenh"], ds[0]["ma_khach"])})
+		if ten:
+			frappe.db.set_value(H.DT_HT, ten, "pc_hoi_thoai", str(h["id"])[:140], update_modified=False)
+	return n
+
+
+def _quet_kenh(c, kenh, han):
+	from vagabond import hop_thu_khach as H
+	from vagabond import loi_gian
+
+	trang, tok = _khai(c, kenh)
+	if not (trang and tok):
+		return 0
+	o = P.O[kenh]
+	bat_dau = int(time.time())
+	tu = cint(c.get(o["tu"]))
+	if not tu:
+		tu = bat_dau
+		_ghi_o(o["tu"], tu)
+		frappe.db.commit()
+	moc = max(tu, cint(c.get(o["moc"])))
+	# giu: có hội thoại chưa đọc được thì mốc đứng lại, lượt sau đọc bù; các hội thoại khác vẫn chạy.
+	n, xong_het, giu, lien = 0, True, False, 0
+	doc_tu = moc - P.LUI_GIAY
+	for h in _hoi_thoai_moi(trang, tok, doc_tu):
+		if time.monotonic() > han:
+			xong_het = False
+			break
+		doi = str(h.get("updated_at") or "")
+		khoa_ht = "%s%s:%s" % (KHOA_XONG, trang, h["id"])
+		if doi and frappe.cache().get_value(khoa_ht) == doi:
+			continue
+		try:
+			n += _ghi_hoi_thoai(H, kenh, trang, tok, h, max(tu, doc_tu), tu)
+			lien = 0
+		except Exception as e:
+			frappe.db.rollback()
+			giu, lien = True, lien + 1
+			if lien >= 3:
+				raise
+			if not isinstance(e, LoiPancakeTin):
+				loi_gian.ghi("pancake_tin: lỗi xử lý tin %s" % kenh, frappe.get_traceback(), gio=1, fr=frappe)
+			continue
+		moi = int(P.giay_utc(doi))
+		if moi > moc and not giu:
+			moc = moi
+			_ghi_o(o["moc"], moc)
+		frappe.db.commit()
+		frappe.cache().set_value(khoa_ht, doi, expires_in_sec=3600)
+	if xong_het and not giu and bat_dau > moc:
+		_ghi_o(o["moc"], bat_dau)
+		frappe.db.commit()
+	return n
+
+
+def _kenh_dang_nhan(c):
+	from vagabond import hop_thu_khach as H
+
+	return [k for k in P.KENH if P.qua_pancake(c, k) and H.nhan_bat(c, k)]
+
+
+def quet():
+	"""Cron mỗi phút, và khi Sales mở màn chat. Hai lượt chồng nhau thì lượt sau bỏ."""
+	if frappe.flags.get("vagabond_kiem_that"):
+		return 0
+	from vagabond import hop_thu_khach as H
+	from vagabond import loi_gian
+
+	c = H.cd()
+	ds = _kenh_dang_nhan(c)
+	if not ds:
+		return 0
+	khoa = "%s:%s" % (KHOA, frappe.local.site)
+	if not cint((frappe.db.sql("select get_lock(%s, 0)", (khoa[:64],)) or [[0]])[0][0]):
+		return 0
+	n = 0
+	try:
+		# Đọc lại dưới khoá: lượt trước vừa dời mốc.
+		c = H.cd()
+		han = time.monotonic() + TRAN_GIAY
+		for k in ds:
+			try:
+				n += _quet_kenh(c, k, han)
+				_bao(k, True)
+			except LoiPancakeTin as e:
+				frappe.db.rollback()
+				_bao(k, False, str(e))
+				loi_gian.ghi("pancake_tin: chưa lấy được tin %s" % k, str(e), gio=1, fr=frappe)
+			except Exception:
+				frappe.db.rollback()
+				_bao(k, False, "Hệ thống chưa xử lý được tin Pancake. Báo quản trị hệ thống.")
+				loi_gian.ghi("pancake_tin: lỗi xử lý tin %s" % k, frappe.get_traceback(), gio=1, fr=frappe)
+	finally:
+		frappe.db.sql("select release_lock(%s)", (khoa[:64],))
+	return n
+
+
+def nhac_quet(c):
+	"""Màn chat đang mở thì hỏi Pancake sớm hơn nhịp một phút, giãn CHO_MAN giây."""
+	try:
+		if not _kenh_dang_nhan(c):
+			return
+		ca = frappe.cache()
+		if ca.get_value(KHOA + ":nhac"):
+			return
+		ca.set_value(KHOA + ":nhac", 1, expires_in_sec=CHO_MAN)
+		frappe.enqueue("vagabond.pancake_tin.quet", queue="short", job_id="pancake_tin_quet", deduplicate=True)
+	except Exception:
+		pass
+
+
+def gui(h, chu):
+	"""Trả lời một hội thoại qua Pancake. Trả mã tin; lỗi ném đúng lớp của cửa gửi."""
+	from vagabond import hop_thu_khach as H
+
+	trang, tok = _khai(H.cd(), h.kenh)
+	if not (trang and tok):
+		raise H.LoiGui("Chưa khai Mã trang hoặc Mã truy cập trang của Pancake ở mục Kết nối kênh.")
+	ma = h.get("pc_hoi_thoai") or ("%s_%s" % (trang, h.ma_khach_kenh) if h.kenh == "facebook" else "")
+	if not ma:
+		raise H.LoiGui("Hội thoại này chưa có tin nào qua Pancake nên chưa trả lời được từ đây. Trả lời trên Pancake.")
+	try:
+		j = _goi("POST", "pages/%s/conversations/%s/messages" % (trang, ma), tok, than={"action": "reply_inbox", "message": chu})
+	except LoiMang:
+		raise H.LoiChuaRo(H.CHU_CHUA_RO)
+	except LoiPancakeTin as e:
+		raise H.LoiGui(str(e))
+	return str(j.get("id") or "")
+
+
+@frappe.whitelist(methods=["POST"])
+def thu_ket_noi(kenh=None):
+	"""Nút Thử kết nối Pancake: hỏi hội thoại một ngày qua, không ghi gì. Chỉ quản trị hệ thống."""
+	from vagabond import hop_thu_khach as H
+
+	H._kiem()
+	if not H._co(H.VAI_KET_NOI):
+		frappe.throw("Chỉ quản trị hệ thống thử kết nối kênh được.", frappe.PermissionError)
+	if kenh not in P.KENH:
+		frappe.throw("Kênh này không nhận tin qua Pancake.")
+	trang, tok = _khai(H.cd(), kenh)
+	if not (trang and tok):
+		frappe.throw("Điền Mã trang, Mã truy cập trang rồi bấm Lưu kết nối trước.")
+	try:
+		ds = _goi("GET", "pages/%s/conversations" % trang, tok, {"type": "INBOX", "since": int(time.time()) - 86400,
+			"until": int(time.time()), "order_by": "updated_at"}, phien="v2").get("conversations") or []
+	except LoiPancakeTin as e:
+		frappe.throw(str(e), title="Chưa nối được Pancake")
+	return {"ok": 1, "so": len(ds), "du": 1 if len(ds) >= P.TRANG_HT else 0}

@@ -163,8 +163,10 @@ def tach_dong_bao_gia(dong, chi_mon=True):
 # ---------------------------------------------------------- phan cham he
 
 
-def _tu_kiem_banh_ngay(ngay):
-	"""Nguon 1: bang kiem banh theo NGAY cua dung ngay can hang."""
+def _tu_kiem_banh_ngay(ngay, da_co=None):
+	"""Nguon 1: bang kiem banh theo NGAY cua dung ngay can hang.
+
+	da_co (v964): tập nhận mọi mã có trên bảng, kể cả mã đủ hàng."""
 	from vagabond import kiem_banh
 
 	try:
@@ -176,6 +178,8 @@ def _tu_kiem_banh_ngay(ngay):
 		return [], "Ngày %s chưa có bảng kiểm bánh, chưa có số đã đặt để gợi ý" % ngay
 	ra = []
 	for d in bang.get("dong") or []:
+		if da_co is not None:
+			da_co.add(d.get("ma_hang"))
 		can = thieu_tu_o(d.get("co_the_ban"))
 		if can <= 0:
 			continue
@@ -210,8 +214,8 @@ def _mua_dang_chay(ngay):
 	)
 
 
-def _tu_mua_vu(ngay):
-	"""Nguon 2: bang kiem banh theo MUA, moi mua dang chay mot lan."""
+def _tu_mua_vu(ngay, da_co=None):
+	"""Nguon 2: bang kiem banh theo MUA, moi mua dang chay mot lan. da_co: nhu nguon 1."""
 	from vagabond import mua_vu
 
 	ra, ghi_chu = [], []
@@ -225,6 +229,8 @@ def _tu_mua_vu(ngay):
 		if not cint(bang.get("co_so")):
 			continue
 		for d in bang.get("dong") or []:
+			if da_co is not None:
+				da_co.add(d.get("ma_hang"))
 			can = thieu_tu_o(d.get("co_the_ban"))
 			if can <= 0:
 				continue
@@ -331,17 +337,27 @@ def goi_y(ngay=None):
 	_kiem_quyen()
 	ng = getdate(ngay) if ngay else getdate()
 
-	tho, ghi_chu = [], []
-	d1, c1 = _tu_kiem_banh_ngay(ng)
+	tho, ghi_chu, da_co = [], [], set()
+	d1, c1 = _tu_kiem_banh_ngay(ng, da_co)
 	tho += d1
 	if c1:
 		ghi_chu.append(c1)
-	d2, c2 = _tu_mua_vu(ng)
+	d2, c2 = _tu_mua_vu(ng, da_co)
 	tho += d2
 	ghi_chu += c2
 	d3, khong_ma, c3 = _tu_hop_dong(ng)
 	tho += d3
 	ghi_chu += c3
+	# v964: món của đơn đặt trước mà bảng Kiểm bánh không theo dõi (bánh ngọt nhỏ, bánh mì...).
+	don = {}
+	try:
+		from vagabond import don_ve_erp
+
+		d4, don = don_ve_erp.goi_y_cho(str(ng), da_co)
+		tho += d4
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "goi_y_ycsx don dat truoc")
+		ghi_chu.append("Không đọc được đơn đặt trước ERP")
 
 	dong = gop_theo_ma(tho)
 	return {
@@ -350,4 +366,6 @@ def goi_y(ngay=None):
 		"khong_ma": khong_ma,
 		"ghi_chu": ghi_chu,
 		"tong": len(dong),
+		# Món nào của đơn đặt trước nào, để phiếu lập từ gợi ý đánh dấu đúng đơn Đã lên YCSX.
+		"don": {d["ma_hang"]: don[d["ma_hang"]] for d in dong if don.get(d["ma_hang"])},
 	}

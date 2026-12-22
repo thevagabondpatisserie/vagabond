@@ -12,6 +12,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v964
+- Nhận tin Facebook, Instagram qua Pancake
+- Mọi đơn thành đơn đặt trước ERP, nối yêu cầu sản xuất
+- Đơn đặt trước đã lên yêu cầu sản xuất chưa, đơn đổi sau khi gửi bếp
+Mới: Facebook, Instagram chọn lấy tin từ Pancake hay từ Meta ở mục Kết nối kênh; chọn Pancake thì tin vào Chat tư vấn khách mỗi phút và trả lời đi qua Pancake. | Nhận tin Facebook, Instagram qua Pancake
+Mới: Một công tắc đưa mọi đơn (web, chat, tặng, Pancake) thành đơn đặt trước ERP, thấy đơn nào đã lên yêu cầu sản xuất. Mặc định tắt. | Mọi đơn thành đơn đặt trước ERP, nối yêu cầu sản xuất
+Việc Sales / Quầy: Khi công tắc bật, lập YCSX bằng nút Gợi ý từ hệ thống để đơn tự đánh dấu Đã lên YCSX; đơn có chip Đổi sau YCSX thì báo bếp rồi bấm Đã báo bếp. | Đơn đặt trước đã lên yêu cầu sản xuất chưa, đơn đổi sau khi gửi bếp
+
 ## v953
 - Nhân viên tự nhận ca, nhường ca
 Mới: Bộ phận bật Nhân viên tự lo lịch thì nhân viên tự nhận ca còn thiếu người và tự nhường ca cho đồng nghiệp hôm đó chưa có ca, không ai phải duyệt. Mặc định tắt. | Nhân viên tự nhận ca, nhường ca

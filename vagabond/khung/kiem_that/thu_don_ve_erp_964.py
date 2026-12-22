@@ -1,0 +1,197 @@
+"""v964 ca TÍCH HỢP: đơn Pancake thành đơn đặt trước ERP, nối YCSX; tin Pancake vào Chat tư vấn khách.
+
+Trên ERPNext thật:
+  1. Đơn Mới ra phiếu nháp; xác nhận thì ghi sổ; tổng = tổng Pancake đã trừ giảm giá; không có
+     bút toán, không có dòng kho; chạy lại y nguyên không lập phiếu thứ hai.
+  2. Phiếu sinh từ Pancake KHÔNG vào phép đếm giữ chỗ của Kiểm bánh, cùng món ở phiếu thường thì có.
+  3. YCSX lập từ gợi ý đánh dấu đúng dòng; đổi số lượng thì phiếu cũ huỷ, phiếu thay thế mang dấu
+     và báo Đổi sau YCSX; Đã báo bếp chốt lại; huỷ YCSX bỏ dấu.
+  4. Giao xong thì đóng phiếu; huỷ đơn thì huỷ phiếu. Món thiếu mã báo lỗi ở Vận đơn, không ra phiếu.
+  5. Hội thoại Pancake ghi đúng một lần vào sổ tin, giữ mã hội thoại để trả lời.
+
+Dữ liệu giả, cách ly (H8 loại 15): khách, món, mẫu thuế của ca; Cài đặt riêng (singles_rieng); mã
+Pancake, mã trang bịa. Không gọi mạng, không commit, mọi chứng từ lùi lại theo điểm lưu của nen."""
+
+import json
+import time
+from unittest.mock import patch
+
+import frappe
+from frappe.utils import add_days, flt, today
+
+from vagabond import don_ve_erp as D
+from vagabond.khung.kiem_that import nen
+from vagabond.khung.kiem_that.nen import ca, dung, khong_nem, la
+from vagabond.khung.kiem_that.thu_cua_thue_243 import _mon
+from vagabond.khung.kiem_that.thu_don_chat_erp_747 import _khach, _mau_thue
+
+SDT = "0900000964"
+
+
+def _don(pid, ma, sl=2, tt=0, ngay=None, giam=0):
+	return {"id": pid, "display_id": "T964", "status": tt, "bill_full_name": "Khách Kiểm 964", "bill_phone_number": SDT,
+		"estimate_delivery_date": (ngay or str(add_days(today(), 3))) + "T03:00:00", "total_discount": giam, "shipping_fee": 0,
+		"items": [{"quantity": sl, "variation_info": {"display_id": ma, "name": "Bánh kiểm 964", "retail_price": 27000}}]}
+
+
+def _phieu(pid):
+	r = D.phieu_theo_don([pid]).get(pid)
+	return frappe.get_doc("Sales Order", r.name) if r else None
+
+
+class _Canh:
+	"""Khách, mẫu thuế, món bếp làm của riêng ca; công tắc bật trong Cài đặt riêng."""
+
+	def __init__(self, ma):
+		ct = nen.cong_ty()
+		khach = _khach()
+		self.vao = [patch("vagabond.hoa_don_thue_vnd.nap_mau_thue", _mau_thue(ct)), patch("vagabond.ban_hang._cong_ty", lambda: ct),
+			patch("vagabond.nhap_khach.khach_cho_don", lambda *a: khach), patch.object(D, "bat", lambda: 1),
+			patch.object(D, "mon_bep_lam", lambda ds: {m: frappe._dict(name=m, item_name=m, image="") for m in ds if m == ma})]
+
+	def __enter__(self):
+		for p in self.vao:
+			p.start()
+		return self
+
+	def __exit__(self, *a):
+		for p in reversed(self.vao):
+			p.stop()
+
+
+def _lam(o):
+	return khong_nem("đơn vào ERP", lambda: D.mot_don(o, D.phieu_theo_don([o["id"]]).get(o["id"])))
+
+
+def _ycsx(ma, sl, ngay, don=None):
+	kho = frappe.db.get_value("Warehouse", {"company": nen.cong_ty(), "is_group": 0, "disabled": 0}, "name")
+	d = frappe.get_doc({"doctype": "Material Request", "material_request_type": "Manufacture", "company": nen.cong_ty(),
+		"transaction_date": today(), "schedule_date": ngay, "vgb_don_dat": json.dumps(don) if don else None,
+		"items": [{"item_code": ma, "qty": sl, "schedule_date": ngay, "warehouse": kho, "uom": frappe.db.get_value("Item", ma, "stock_uom"),
+			"conversion_factor": 1}]})
+	d.flags.ignore_permissions = True
+	d.insert(ignore_permissions=True)
+	return d
+
+
+@ca("v964 đơn Pancake: Mới ra phiếu nháp, xác nhận thì ghi sổ, đúng tổng, không bút toán không dòng kho, chạy lại không lập đôi, không giữ chỗ Kiểm bánh hai lần, giao xong đóng, huỷ thì huỷ")
+def _vong_doi():
+	ma, pid = _mon(None), "THU964-" + frappe.generate_hash(length=10)
+	ngay = str(add_days(today(), 3))
+	with _Canh(ma):
+		_lam(_don(pid, ma, giam=4000))
+		so = _phieu(pid)
+		dung("có phiếu", bool(so))
+		if not so:
+			return
+		la("nháp, đúng ngày, đúng tổng", (so.docstatus, str(so.delivery_date), flt(so.rounded_total) or flt(so.grand_total), so.vgb_pc_ma),
+			(0, ngay, 50000.0, "T964"))
+		_lam(_don(pid, ma, sl=3, giam=4000))
+		la("đơn Mới đổi số: sửa tại chỗ", (_phieu(pid).name, flt(_phieu(pid).items[0].qty)), (so.name, 3.0))
+		_lam(_don(pid, ma, sl=3, tt=1, giam=4000))
+		la("xác nhận: ghi sổ đúng phiếu đó", (_phieu(pid).name, _phieu(pid).docstatus), (so.name, 1))
+		la("chạy lại không làm gì", _lam(_don(pid, ma, sl=3, tt=1, giam=4000)), None)
+		la("một phiếu", frappe.db.count("Sales Order", {"vgb_pc_id": pid}), 1)
+		la("không bút toán, không kho", (frappe.db.count("GL Entry", {"voucher_no": so.name}), frappe.db.count("Stock Ledger Entry", {"voucher_no": so.name})), (0, 0))
+		from vagabond import dat_banh
+
+		dung("không vào phép đếm giữ chỗ", so.name not in {d.get("parent") for d in dat_banh.dong_phieu_dat(ngay)})
+		dung("không vào phép đếm mẻ", so.name not in {d.get("parent") for d in dat_banh.dong_tieu_thu(ngay, str(add_days(ngay, 1)))})
+		frappe.db.set_value("Sales Order", so.name, "vgb_pc_id", None)
+		dung("đối chứng: phiếu thường thì có", so.name in {d.get("parent") for d in dat_banh.dong_phieu_dat(ngay)}
+			and so.name in {d.get("parent") for d in dat_banh.dong_tieu_thu(ngay, str(add_days(ngay, 1)))})
+		frappe.db.set_value("Sales Order", so.name, "vgb_pc_id", pid)
+		_lam(_don(pid, ma, sl=3, tt=3, giam=4000))
+		la("đã giao: đóng", _phieu(pid).status, "Closed")
+		_lam(_don(pid, ma, sl=3, tt=2, giam=4000))
+		dung("quay lại đang giao: mở lại", _phieu(pid).status != "Closed")
+		_lam(_don(pid, ma, sl=3, tt=3, giam=4000))
+		_lam(_don(pid, ma, sl=3, tt=6))
+		la("huỷ: phiếu huỷ, không xoá", (_phieu(pid), frappe.db.get_value("Sales Order", so.name, "docstatus")), (None, 2))
+		pid2 = pid + "B"
+		_lam(_don(pid2, ma))
+		ten = _phieu(pid2).name
+		_lam(_don(pid2, ma, tt=7))
+		la("huỷ đơn còn nháp: giữ dấu vết", frappe.db.get_value("Sales Order", ten, "docstatus"), 2)
+
+
+@ca("v964 nối YCSX: phiếu từ gợi ý đánh dấu đúng đơn, đổi số lượng thì phiếu thay thế mang dấu và báo đổi, Đã báo bếp chốt lại, huỷ YCSX bỏ dấu; phiếu tay phủ đơn theo số")
+def _noi_ycsx():
+	ma, goc = _mon(None), "THU964-" + frappe.generate_hash(length=10)
+	ngay = str(add_days(today(), 3650))
+	a, b = goc + "A", goc + "B"
+	with _Canh(ma):
+		_lam(_don(a, ma, sl=2, tt=1, ngay=ngay))
+		_lam(_don(b, ma, sl=4, tt=0, ngay=ngay))
+		ds, don = D.goi_y_cho(ngay, set())
+		la("gợi ý gộp hai đơn", ([(d["ma_hang"], d["can"]) for d in ds], sorted(don.get(ma) or [])), ([(ma, 6)], sorted([_phieu(a).name, _phieu(b).name])))
+		la("mã Kiểm bánh đã có thì không cộng thêm, vẫn biết đơn", (D.goi_y_cho(ngay, {ma})[0], len(D.goi_y_cho(ngay, {ma})[1][ma])), ([], 2))
+		mr = _ycsx(ma, 2, ngay, {_phieu(a).name: [ma]})
+		dau = lambda pid: (_phieu(pid).items[0].vgb_ycsx, flt(_phieu(pid).items[0].vgb_ycsx_sl))  # noqa: E731
+		la("chỉ đơn trong danh sách", (dau(a), dau(b)[0]), ((mr.name, 2.0), None))
+		mr.submit()
+		la("gửi phiếu giữ dấu", dau(a), (mr.name, 2.0))
+		cu = _phieu(a).name
+		_lam(_don(a, ma, sl=5, tt=1, ngay=ngay))
+		moi = _phieu(a)
+		la("phiếu thay thế", (moi.amended_from, frappe.db.get_value("Sales Order", cu, "docstatus"), moi.docstatus, dau(a)), (cu, 2, 1, (mr.name, 2.0)))
+		rows = [{"pancake_id": a, "tt": "cho_giao"}, {"pancake_id": b, "tt": "cho_giao"}, {"pancake_id": "KHONG-CO", "tt": "cho_giao"}]
+		D.gan_vao_dong(rows)
+		la("màn", [(r.get("so"), r.get("ycsx")) for r in rows], [(moi.name, "doi"), (_phieu(b).name, "chua"), (None, None)])
+		la("gợi ý chỉ còn phần thêm", D.goi_y_cho(ngay, set())[0][0]["can"], 3 + 4)
+		khong_nem("đã báo bếp", lambda: D.da_bao_bep(moi.name))
+		la("chốt lại", dau(a), (mr.name, 5.0))
+		mr.reload()
+		mr.flags.ignore_permissions = True
+		mr.cancel()
+		la("huỷ YCSX bỏ dấu", dau(a)[0], None)
+		tay = _ycsx(ma, 5, ngay)
+		la("phiếu tay 5 cái phủ đơn 5, không phủ nửa đơn 4", (dau(a), dau(b)[0]), ((tay.name, 5.0), None))
+		tay.delete(ignore_permissions=True)
+		la("xoá phiếu nháp bỏ dấu", dau(a)[0], None)
+
+
+@ca("v964 đơn có món thiếu mã: không ra phiếu, lý do nằm ở Vận đơn, đơn khác cùng lượt vẫn vào; sửa xong thì hết báo")
+def _loi():
+	from vagabond.khung.kiem_that.thu_dong_bo_237 import tao
+
+	vd, ma = tao(), _mon(None)
+	with _Canh(ma), patch.object(frappe.db, "commit", lambda *a, **k: None), patch.object(frappe.db, "rollback", lambda *a, **k: None):
+		tot = "THU964-" + frappe.generate_hash(length=10)
+		xau = _don(vd.pancake_id, "KHONG-CO-" + frappe.generate_hash(length=6))
+		ra = D.dong_bo([xau, _don(tot, ma)])
+		la("kết quả", (ra["ghi"], ra["loi"]), (1, 1))
+		dung("lý do", "chưa có mã" in (frappe.db.get_value("Van Don", vd.name, "loi_don_erp") or ""))
+		la("phiếu", (_phieu(vd.pancake_id), bool(_phieu(tot))), (None, True))
+		D.dong_bo([_don(vd.pancake_id, ma)])
+		la("hết báo", (frappe.db.get_value("Van Don", vd.name, "loi_don_erp"), bool(_phieu(vd.pancake_id))), (None, True))
+
+
+@ca("v964 tin Pancake vào sổ tin thật một lần, đúng chiều, giữ mã hội thoại; chọn Pancake thì sự kiện Meta của kênh bị bỏ")
+def _tin():
+	from vagabond import hop_thu_khach as H
+	from vagabond import hop_thu_thuan as t
+	from vagabond import pancake_tin as pt
+
+	trang, khach = "964" + str(int(time.time())), "7964" + str(int(time.time()))
+	bay = int(time.time())
+	luc = lambda g: time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(g))  # noqa: E731
+	ht = {"id": trang + "_" + khach, "type": "INBOX", "updated_at": luc(bay), "from": {"id": khach, "name": "Khách Kiểm 964"}}
+	tin = [{"id": "m964b" + khach, "type": "INBOX", "original_message": "tiệm chào", "from": {"id": trang}, "inserted_at": luc(bay)},
+		{"id": "m964a" + khach, "type": "INBOX", "original_message": "còn bánh không", "from": {"id": khach}, "inserted_at": luc(bay - 5)}]
+
+	def goi(pt_, duong, tok, params=None, than=None, phien="v1"):
+		return {"conversations": [ht]} if duong.endswith("/conversations") else {"messages": tin}
+	with nen.singles_rieng(H.DT_CD), patch.object(frappe.db, "commit", lambda *a, **k: None), patch.object(frappe.db, "rollback", lambda *a, **k: None), \
+			patch.object(frappe, "enqueue", lambda *a, **k: None), patch.object(pt, "_goi", goi):
+		for o, v in (("bat", 1), ("fb_nhan", 1), ("fb_nguon", "Pancake"), ("pc_fb_trang", trang), ("pc_fb_tu", bay - 100)):
+			frappe.db.set_single_value(H.DT_CD, o, v, update_modified=False)
+		with patch.object(pt, "_khai", lambda c, k: (trang, "tok")):
+			la("hai tin mới", khong_nem("quét", lambda: pt._quet_kenh(H.cd(), "facebook", time.monotonic() + 20)), 2)
+			frappe.cache().delete_value("%s%s:%s" % (pt.KHOA_XONG, trang, ht["id"]))
+			la("quét lại không ghi đôi", khong_nem("quét lại", lambda: pt._quet_kenh(H.cd(), "facebook", time.monotonic() + 20)), 0)
+		ten = frappe.db.get_value(H.DT_HT, {"khoa": "facebook:%s:%s" % (trang, khach)}, ["name", "pc_hoi_thoai"], as_dict=True)
+		la("mã hội thoại Pancake", ten and ten.pc_hoi_thoai, ht["id"])
+		la("chiều tin", sorted(frappe.get_all(H.DT_TIN, filters={"hoi_thoai": ten.name}, pluck="chieu")) if ten else None, ["Ra", "Vào"])
+		la("Meta bị bỏ", H.ghi_tin(t._tin("facebook", trang, khach, "meta964", "Vào", bay * 1000, "từ Meta", "Chữ", "")), "")
+	frappe.cache().delete_value("%s%s:%s" % (pt.KHOA_XONG, trang, ht["id"]))

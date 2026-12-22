@@ -347,6 +347,11 @@ def dung():
 	from vagabond import don_chat_erp
 
 	_dung_nhom(don_chat_erp.TRUONG_MOI, "don_chat_erp")
+	# v964 mọi đơn thành đơn đặt trước ERP: mã Pancake trên phiếu đặt (neo sau nhóm đơn chat),
+	# dấu Đã lên YCSX trên dòng món, danh sách đơn trên phiếu yêu cầu.
+	from vagabond import don_ve_erp
+
+	_dung_nhom(don_ve_erp.TRUONG_MOI, "don_ve_erp")
 	# Nhet phuong thuc thanh toan moi cua ma nguon vao cau hinh DA LUU tren
 	# site. Khong co buoc nay thi them mot dong vao MAC_DINH chi co tac dung
 	# tren site trong - xem `pt_thanh_toan.bo_sung_mac_dinh`.
