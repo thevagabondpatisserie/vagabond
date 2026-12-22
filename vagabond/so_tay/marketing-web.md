@@ -1492,3 +1492,23 @@ Ghi chú đang gõ dở được máy tự lưu trên máy. Rời màn rồi m�
 | Chưa thấy trên sao kê thẻ | Chờ sao kê thẻ về; kế toán vẫn duyệt được |
 | Không thấy lần trừ tiền nào | Bấm [[Đọc lại từ Meta]]; kiểm Business Suite gửi thư biên lai về hoadon@ |
 
+
+
+## App AI viết bài theo giọng Vagabond
+Từ khoá: app ai viết content, caption, bài đăng, giọng văn vagabond, chép bài, lần này làm gì, hỏi lại
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, Sales, mọi nhân viên | Ô App, [[+ Tạo app]], hoặc nút trợ lý | [[Chạy ngay]], [[Chép]] |
+
+App AI viết bài thật theo giọng văn Vagabond (bản Marketing giữ ở màn Giọng văn AI) và đọc món đang bán: tên, mô tả, giá, ảnh.
+
+1. Tạo app bằng một câu, ví dụ: Mỗi thứ Hai viết 3 caption Instagram cho 3 món bán chạy nhất tuần qua. Máy tự bật Giọng văn Vagabond và Món đang bán; nói bán chạy thì bật thêm Doanh số theo món.
+2. Lời dặn chưa nói viết cho món nào hay đăng ở đâu thì khung vàng "Máy cần biết thêm" hỏi ngay, chưa tốn tiền.
+3. Trên trang app, ô Lần này làm gì để dặn riêng lần chạy này, ví dụ: bài cho bánh Noel, đăng Facebook. Bấm [[Chạy ngay]]. Ô trống mà lời dặn còn thiếu thì máy hỏi lại trước khi chạy; bấm [[Chạy luôn, để AI tự chọn]] nếu muốn AI tự chọn món.
+4. Kết quả có từng bài kèm ảnh món. Bấm [[Chép]] rồi dán vào Facebook, Instagram, Zalo. Đây là bản nháp, đọc lại trước khi đăng.
+
+| Máy báo | Cách gỡ |
+|---|---|
+| Chưa có giọng văn | Marketing mở Giọng văn AI, bấm Lưu |
+| Tài khoản của bạn không được đọc | Bỏ chip nét đứt hoặc nhờ quản trị cấp quyền |

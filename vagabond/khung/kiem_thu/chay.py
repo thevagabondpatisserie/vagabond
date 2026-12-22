@@ -661,6 +661,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_atelier_tim_web_899,
 	thu_atelier_900,
 	thu_atelier_ai_917,
+	thu_atelier_ai_941,
 	# v898 Máy gợi ý cấp cho thành phần phiếu đề xuất công thức (anh Việt 18/12/2026).
 	thu_goi_y_cap_898,
 	# v923 phiếu đề xuất công thức: ghi công thức cho mã BTP có sẵn, chọn mã cấp, Bếp ghi một size (Linh báo 21/12/2026).

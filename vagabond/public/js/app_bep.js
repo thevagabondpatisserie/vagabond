@@ -30334,7 +30334,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '940';
+var APPVER = '941';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -59788,8 +59788,9 @@ function tlDuocDung() {
 
 /* Lời mở đầu khung trợ lý theo việc người này làm được. */
 function tlLoiGoi() {
-  var app = VGB_ATL_TAO ? 'Muốn có app riêng thì nói hoặc gõ việc app làm, ví dụ: Tạo app so giá bơ lạt cho 48 kg, ' +
-    'hoặc: Theo dõi giá whipping cream, báo tôi khi tăng hơn 5%. Hệ thống mở bản xem trước để bạn chọn mặt hàng rồi lưu.' : '';
+  /* v941: tạo app mở cho mọi bộ phận, ví dụ không còn chỉ là việc Thu mua. */
+  var app = VGB_ATL_TAO ? 'Muốn có app riêng thì nói hoặc gõ việc app làm, ví dụ: Tạo app mỗi thứ Hai viết 3 caption cho món bán chạy, ' +
+    'hoặc: Tạo app mỗi sáng báo nguyên liệu sắp hết. Hệ thống mở bản xem trước để bạn xem lại rồi lưu.' : '';
   if (!tlLaQuanLy()) return app;
   return 'Hệ thống trả lời dựa trên tài liệu của chính phần mềm này, về cách dùng từng màn hình và ý nghĩa các câu ' +
     'chặn.<br><br>Hệ thống chưa đọc dữ liệu thật của tiệm, nên không trả lời được tồn kho hay tình trạng đơn. ' +
@@ -59949,6 +59950,8 @@ async function tlGui() {
       tlBan = 0;
       document.getElementById('tlGui').disabled = false;
       tlDong();
+      /* v941: câu là App AI thì mở thẳng màn App AI, không qua màn Tạo app của Thu mua. */
+      if (hc.loai === 'app_ai' && typeof atlAiMoi === 'function') return atlAiMoi(hc.cau || cau);
       return tlMoTaoApp(hc.cau || cau);
     }
     if (hc && hc.ly_do) {
@@ -59958,7 +59961,7 @@ async function tlGui() {
     } else if (!tlLaQuanLy()) {
       cho.remove();
       tlThemTra('Trợ lý hướng dẫn cách dùng app hiện chỉ mở cho quản lý. Bạn vẫn tạo được app riêng: nói hoặc gõ việc app làm, ' +
-        'ví dụ: So giá bơ lạt giữa các nhà cung cấp cho 48 kg. Cần hướng dẫn thì mở Sổ tay.', '', []);
+        'ví dụ: Tạo app mỗi sáng báo nguyên liệu sắp hết. Cần hướng dẫn thì mở Sổ tay.', '', []);
     } else {
       var r = await api('vagabond.tro_ly.hoi', { cau_hoi: cau, man: VGB_TD || '' });
       cho.remove();
@@ -84790,13 +84793,15 @@ function scrAtelierTao() {
   atlDungNghe();
   vgbCss(); atlCss();
   var x = ATL.kq, ch = (x && x.cau_hinh) || ATL.nhap || {};
-  var html = '<div class="atlnhan">Thu mua</div>';
+  /* v941 (anh Việt 22/12/2026): tạo app mở cho mọi bộ phận, màn không còn ghi Thu mua. */
+  var html = '<div class="atlnhan">Vagabond Atelier</div>';
   if (!ATL.name) {
     html += '<div class="atlthe"><h3>Tạo app</h3>' +
-      atlO('atlCau', 'Mô tả app muốn tạo', 'Ví dụ: So giá bơ cho 48 kg, tính cả phí giao. Báo tôi khi giá giảm hơn 5%.', x ? '' : (ATL.cau[0] || '')) +
+      atlO('atlCau', 'Mô tả app muốn tạo', 'Ví dụ: Mỗi thứ Hai viết 3 caption Instagram cho món bán chạy tuần qua. Hoặc: Mỗi sáng báo nguyên liệu sắp hết.', x ? '' : (ATL.cau[0] || '')) +
       '<div class="atlhang"><button type="button" class="atlnut" id="atlXem">Xem trước</button></div>' +
-      '<div class="atld2" style="margin-top:8px">Gõ hoặc bấm micro để nói. Máy đọc câu ngay trong hệ thống, không gửi dữ liệu Thu mua ra ngoài; ' +
-      'lời nói do điện thoại đổi thành chữ. App chỉ đọc dữ liệu Thu mua, không đặt hàng, không gửi tin.</div></div>';
+      '<div class="atld2" style="margin-top:8px">Gõ hoặc bấm micro để nói. Máy đọc câu ngay trong hệ thống, chưa gửi gì ra ngoài; ' +
+      'lời nói do điện thoại đổi thành chữ. App chỉ đọc dữ liệu (món, giọng văn, sổ tay, tồn kho, doanh số, Thu mua), ' +
+      'không đặt hàng, không ghi sổ, không gửi tin.</div></div>';
   }
   if (x) {
     html += '<div class="atlnhan">Bản xem trước</div><div class="atlthe">';
@@ -84975,6 +84980,9 @@ async function atlLuu(ghim, nut) {
 
 /* Mở lại một app đã lưu: chạy trên dữ liệu hiện tại, sửa bằng lời, ghim hoặc bỏ ghim, tắt. */
 async function scrAtelierMo(name) {
+  /* v941: giữ chữ đang gõ ở ô Lần này làm gì của App AI qua lần vẽ lại (màn chờ thay thân màn trước khi máy chủ trả lời). */
+  var lnO = document.getElementById('aiLanNay');
+  if (lnO) ATLAI.lanNay = { app: lnO.getAttribute('data-app'), chu: lnO.value };
   atlDungNghe();
   ATL_NG.luot++;
   vgbCss(); atlCss();
@@ -85211,7 +85219,7 @@ async function scrAtelierApps() {
   ATL_APP.kq = kq;
   if (kq.tat || !kq.duoc_tao) {
     frame('App', '<div class="emp"><div class="e1">🧩</div><div class="e2">' + (kq.tat ? 'Vagabond Atelier đang tắt. Quản trị hệ thống bật lại ở Cài đặt Vagabond Atelier.'
-      : 'Tạo app hiện mở cho người có quyền Thu mua, đợt sau mở cho mọi bộ phận. Cần dùng ngay thì báo quản trị hệ thống.') + '</div></div>');
+      : 'Tạo app mở cho tài khoản nhân viên của tiệm. Tài khoản này chưa có chức vụ, báo quản trị hệ thống xếp chức vụ.') + '</div></div>');
     return;
   }
   if (ATL_APP.nguon === 'toi' && !(kq.cua_toi || []).length && (kq.bo_phan_ds || []).length) ATL_APP.nguon = 'bo_phan';
@@ -85252,7 +85260,7 @@ async function scrAtelierApps() {
    Kết quả là BẢN NHÁP trên trang kết quả, chỉ người chạy xem; chia sẻ app chỉ chia sẻ cách làm.
    Tiền AI có trần mỗi app và cả tiệm mỗi tháng, máy chủ giữ tiền trước mỗi lần gọi (atelier_ai.py). */
 
-var ATLAI = { luot: 0, kq: null, ch: null, name: null, cau: [], dangLuu: false, hen: null };
+var ATLAI = { luot: 0, kq: null, ch: null, name: null, cau: [], dangLuu: false, hen: null, bai: [], hoiChay: null, lanNay: null };
 
 function atlAiCss() {
   atlCss();
@@ -85275,7 +85283,16 @@ function atlAiCss() {
     '.aikq b{font-size:16px}.aikq .atld2{font-size:14px}' +
     '.aiviec{font-size:15px;line-height:1.5;padding:6px 0}' +
     '.ailan{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 0;border-bottom:1px solid #f2f4f7;font-size:14px}' +
-    '.ailan:last-child{border-bottom:0}.ailan span.t{flex:1;min-width:0}';
+    '.ailan:last-child{border-bottom:0}.ailan span.t{flex:1;min-width:0}' +
+    '.ainhom{font-size:13px;color:#667085;margin:10px 0 6px}.ainhom:first-child{margin-top:0}' +
+    '.aican{background:#fffaeb;border:1.5px solid #fedf89;border-radius:14px;padding:12px 14px;margin:12px 0;font-size:14px;line-height:1.5;color:#7a2e0e}' +
+    '.aican b{display:block;margin-bottom:4px;font-size:15px}' +
+    '.aibai{border:1.5px solid #eaecf0;border-radius:14px;padding:12px 14px;margin:10px 0}' +
+    '.aibai img{width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin:8px 0;display:block}' +
+    '.aibai .nd{font-size:15px;line-height:1.55;white-space:pre-wrap;color:#121619}' +
+    '.aibai .dau{display:flex;align-items:center;gap:10px}.aibai .dau b{flex:1;min-width:0;font-size:16px}' +
+    '.aichep{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid #121619;background:#fff;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer}' +
+    '.ailn{width:100%;box-sizing:border-box;min-height:46px;padding:10px 14px;border:1.5px solid #d0d5dd;border-radius:14px;font-size:16px;font-family:inherit}';
   document.head.appendChild(s);
 }
 
@@ -85349,13 +85366,21 @@ async function atlAiXem(tham) {
   scrAtlAiTao();
 }
 
+/* v941: chip nguồn chia theo nhóm (Thương hiệu và món, Vận hành, Thu mua, Mạng) để 9 nguồn vẫn dễ chọn. */
 function atlAiChipCc(kq, ch) {
-  var bat = ch.cong_cu || [];
-  return '<div class="aichips">' + (kq.cong_cu || []).map(function (c) {
-    var on = bat.indexOf(c.k) >= 0;
-    return '<button type="button" class="aic' + (on ? ' on' : '') + (c.duoc ? '' : ' khoa') + '" data-aicc="' + h(c.k) + '"' +
-      (c.duoc ? '' : ' aria-disabled="true"') + ' aria-pressed="' + (on ? 'true' : 'false') + '">' + h(c.ten) + '</button>';
-  }).join('') + '</div><div class="aigiai">' + (kq.cong_cu || []).filter(function (c) { return bat.indexOf(c.k) >= 0; }).map(function (c) {
+  var bat = ch.cong_cu || [], nhom = [], theo = {};
+  (kq.cong_cu || []).forEach(function (c) {
+    var n = c.nhom || '';
+    if (!theo[n]) { theo[n] = []; nhom.push(n); }
+    theo[n].push(c);
+  });
+  return nhom.map(function (n) {
+    return (n ? '<div class="ainhom">' + h(n) + '</div>' : '') + '<div class="aichips">' + theo[n].map(function (c) {
+      var on = bat.indexOf(c.k) >= 0;
+      return '<button type="button" class="aic' + (on ? ' on' : '') + (c.duoc ? '' : ' khoa') + '" data-aicc="' + h(c.k) + '"' +
+        (c.duoc ? '' : ' aria-disabled="true"') + ' aria-pressed="' + (on ? 'true' : 'false') + '">' + h(c.ten) + '</button>';
+    }).join('') + '</div>';
+  }).join('') + '<div class="aigiai">' + (kq.cong_cu || []).filter(function (c) { return bat.indexOf(c.k) >= 0; }).map(function (c) {
     return '<div><b>' + h(c.ten) + ':</b> ' + h(c.giai) + '</div>';
   }).join('') + ((kq.cong_cu || []).some(function (c) { return !c.duoc; }) ?
     '<div>Ô gạch nét đứt: tài khoản của bạn không được xem phần đó nên AI cũng không đọc.</div>' : '') +
@@ -85369,6 +85394,17 @@ function atlAiChipLich(kq, ch) {
     return '<button type="button" class="aic' + (l.k === dang ? ' on' : '') + '" data-ailich="' + h(l.k) + '" aria-pressed="' +
       (l.k === dang ? 'true' : 'false') + '">' + h(l.ten) + '</button>';
   }).join('') + '</div><div class="aigiai">' + h(giai) + '</div>';
+}
+
+/* v941: khung "Máy cần biết thêm": lời dặn còn thiếu điều cần biết, máy hỏi TRƯỚC khi chạy nên chưa tốn tiền.
+   chay: đang trên trang app, có nút chạy luôn để AI tự chọn. */
+function atlAiCan(hoi, chay) {
+  if (!(hoi || []).length) return '';
+  return '<div class="aican" id="aiCan" role="status"><b>Máy cần biết thêm</b>' + hoi.map(function (t) { return '<div>' + h(t) + '</div>'; }).join('') +
+    '<div style="margin-top:6px">' + (chay ? 'Ghi vào ô Lần này làm gì rồi bấm Chạy ngay, hoặc để AI tự chọn.' :
+      'Thêm vào lời dặn, hoặc để mỗi lần chạy ghi ở ô Lần này làm gì. Chưa tốn tiền AI.') + '</div>' +
+    (chay ? '<div class="atlhang" style="justify-content:flex-start;margin-top:8px"><button type="button" class="atlnut atlnut-vien" id="aiChayLuon">Chạy luôn, để AI tự chọn</button></div>' : '') +
+    '</div>';
 }
 
 function scrAtlAiTao() {
@@ -85385,7 +85421,7 @@ function scrAtlAiTao() {
     '<div class="aink">Lời dặn</div>' +
     '<div class="atlov"><textarea id="aiDan" class="atlo" maxlength="600" style="min-height:140px" aria-label="Lời dặn" placeholder="Viết hoặc nói việc app cần làm, ví dụ: Đầu mỗi tháng tìm nguồn trái cây theo mùa ở TP HCM và Đà Lạt cho tiệm bánh.">' +
     h(ch.loi_dan || '') + '</textarea><button type="button" class="atlmic" data-atlmic="aiDan" aria-label="Nói thay vì gõ">' + ATL_MIC + '</button></div>' +
-    '<div class="atlnghe" id="aiDanNghe" aria-live="polite"></div>' +
+    '<div class="atlnghe" id="aiDanNghe" aria-live="polite"></div>' + atlAiCan(kq.hoi, false) +
     '<div class="aink">AI được đọc (chỉ đọc)</div>' + atlAiChipCc(kq, ch) +
     '<div class="aink">Chạy khi nào</div>' + atlAiChipLich(kq, ch) +
     '<div class="aink">Kết quả</div><div class="aigiai" style="margin-top:0">Về trang kết quả của app dưới dạng bản nháp. Chỉ người chạy xem được kết quả của mình.</div>' +
@@ -85469,6 +85505,13 @@ function atlAiVe(m, name) {
     }).join('') + (m.chay_tiep ? '<dt>Lần chạy kế</dt><dd>' + h(atlGio(m.chay_tiep)) + '</dd>' : '') +
     (chu ? '<dt>Tiền AI tháng này</dt><dd>' + atlAiTien(m.da_dung_thang || 0) + ' / ' + atlAiTien(m.tran_app || 0) + '</dd>' : '') + '</dl>';
   var dangChay = moi && moi.trang_thai === 'Đang chạy';
+  /* v941: ô Lần này làm gì, dặn riêng lần chạy này (món nào, đăng ở đâu). Giữ chữ đã gõ khi màn vẽ lại. */
+  var lnCu = document.getElementById('aiLanNay'), lnGiu = ATLAI.lanNay;
+  var lnChu = lnCu && lnCu.getAttribute('data-app') === m.name ? lnCu.value : (lnGiu && lnGiu.app === m.name ? lnGiu.chu : '');
+  html += '<div class="aink">Lần này làm gì</div><div class="atlov"><textarea id="aiLanNay" data-app="' + h(m.name) + '" class="ailn atlo" maxlength="300" style="min-height:64px" ' +
+    'aria-label="Lần này làm gì" placeholder="Không bắt buộc. Ví dụ: bài cho bánh Noel, đăng Facebook.">' + h(lnChu || '') +
+    '</textarea><button type="button" class="atlmic" data-atlmic="aiLanNay" aria-label="Nói thay vì gõ">' + ATL_MIC + '</button></div>' +
+    '<div class="atlnghe" id="aiLanNayNghe" aria-live="polite"></div><div id="aiCanVo">' + (ATLAI.hoiChay && ATLAI.hoiChay.app === m.name ? atlAiCan(ATLAI.hoiChay.hoi, true) : '') + '</div>';
   html += '<div class="atlhang">' + (chu ? '<button type="button" class="atlnut atlnut-vien" id="aiTat" style="border-color:#d92d20;color:#b42318">Tắt app</button>' +
     '<button type="button" class="atlnut atlnut-vien" id="aiSua">Sửa</button>' : '') +
     '<button type="button" class="atlnut" id="aiChay"' + (dangChay || !(m.luot_con > 0) || (m.loi || []).length ? ' disabled' : '') + '>' +
@@ -85485,6 +85528,11 @@ function atlAiVe(m, name) {
   if (dangChay) atlAiHoi(m, moi.name);
   b.onclick = async function (e) {
     var t = e.target;
+    var mic = t.closest('[data-atlmic]');
+    if (mic) return atlNghe(mic);
+    var chep = t.closest('[data-aichep]');
+    if (chep) return atlAiChep(chep);
+    if (t.closest('#aiChayLuon')) return atlAiChay(m, document.getElementById('aiChay'), true);
     if (t.closest('#atlGhimNut')) { await atlGhim(k, !atlDaGhim(k)); return scrAtelierMo(name); }
     var cs = t.closest('#atlChiaSe');
     if (cs) return atlDoiChiaSe(m, cs);
@@ -85515,7 +85563,16 @@ function atlAiVeLan(r) {
   var kq = r.ket_qua || {};
   var html = '<div class="atlthe">' + dau + '<div class="atld2" style="margin-top:6px;font-size:14px">' +
     (r.theo_lich ? 'Chạy theo lịch. ' : '') + 'Tốn ' + atlAiTien(r.tien || 0) + '. Đây là bản nháp, bạn kiểm lại trước khi dùng.</div>' +
+    (r.lan_nay ? '<div class="atld2" style="margin-top:6px;font-size:14px"><b>Lần này:</b> ' + h(r.lan_nay) + '</div>' : '') +
     (kq.tom_tat ? '<div class="atltom" style="font-size:15px">' + h(kq.tom_tat) + '</div>' : '') + '</div>';
+  ATLAI.bai = kq.bai_viet || [];
+  if (ATLAI.bai.length) {
+    html += '<div class="atlthe"><h3>Bài viết</h3>' + ATLAI.bai.map(function (bv, i) {
+      return '<div class="aibai"><div class="dau"><b>' + h(bv.tieu_de || ('Bài ' + (i + 1))) + '</b>' +
+        '<button type="button" class="aichep" data-aichep="' + i + '">Chép</button></div>' +
+        (bv.anh ? '<img src="' + h(bv.anh) + '" alt="" loading="lazy">' : '') + '<div class="nd">' + h(bv.noi_dung || '') + '</div></div>';
+    }).join('') + '<div class="aigiai">Bấm Chép rồi dán vào Facebook, Instagram, Zalo. Đọc lại trước khi đăng.</div></div>';
+  }
   (kq.muc || []).forEach(function (mc) {
     html += '<div class="atlthe">' + (mc.tieu_de ? '<h3>' + h(mc.tieu_de) + '</h3>' : '') + (mc.dong || []).map(function (d) {
       return '<div class="aikq"><div><b>' + h(d.ten || '') + '</b> ' + (d.nhan ? '<span class="atlchip xam">' + h(d.nhan) + '</span>' : '') + '</div>' +
@@ -85532,18 +85589,52 @@ function atlAiVeLan(r) {
 }
 
 /* Bấm Chạy ngay: máy chủ xếp việc nền (đang có lần chạy thì trả lần đó), màn hỏi lại tới khi xong. */
-async function atlAiChay(m, nut) {
-  if (nut.disabled) return;
+/* v941: gửi kèm ô Lần này làm gì. Máy chủ trả "hoi" (lời dặn còn thiếu, ô trống) thì CHƯA chạy, chưa tốn tiền:
+   hiện câu hỏi ngay trên màn, người dùng ghi vào ô hoặc bấm Chạy luôn (boHoi). */
+async function atlAiChay(m, nut, boHoi) {
+  if (!nut || nut.disabled) return;
+  var o = document.getElementById('aiLanNay'), lanNay = o ? o.value.trim() : '';
   nut.disabled = true; nut.textContent = 'Đang gửi...';
   var conMan = vgbManNay(), r;
-  try { r = await api('vagabond.atelier_ai.chay', { name: m.name }); }
+  try { r = await api('vagabond.atelier_ai.chay', { name: m.name, lan_nay: lanNay, bo_hoi: boHoi ? 1 : 0 }); }
   catch (e) {
     if (conMan()) { nut.disabled = false; nut.textContent = 'Chạy ngay'; }
     return baoTin(errMsg(e), 'Chưa chạy được');
   }
   if (!conMan()) return;
+  if (r.hoi) {
+    ATLAI.hoiChay = { app: m.name, hoi: r.hoi };
+    nut.disabled = false; nut.textContent = 'Chạy ngay';
+    var vo = document.getElementById('aiCanVo');
+    if (vo) vo.innerHTML = atlAiCan(r.hoi, true);
+    if (o) { try { o.focus(); } catch (e2) { } }
+    return;
+  }
+  ATLAI.hoiChay = null; ATLAI.lanNay = null;
+  if (o) o.value = '';
   if (r.da_co) toast('App đang chạy rồi, chờ kết quả lần này.', 2600);
   scrAtelierMo(m.name);
+}
+
+/* Chép một bài viết vào bộ nhớ tạm. Trình duyệt không cho chép thì chọn sẵn chữ để người dùng tự chép. */
+async function atlAiChep(nut) {
+  var bv = (ATLAI.bai || [])[+nut.getAttribute('data-aichep')];
+  if (!bv) return;
+  var chu = bv.noi_dung || '';
+  try {
+    await navigator.clipboard.writeText(chu);
+    nut.textContent = 'Đã chép';
+    toast('Đã chép bài. Dán vào nơi đăng.', 2200);
+    return;
+  } catch (e) { }
+  var t = document.createElement('textarea');
+  t.value = chu; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+  document.body.appendChild(t); t.select();
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch (e2) { }
+  document.body.removeChild(t);
+  if (ok) { nut.textContent = 'Đã chép'; toast('Đã chép bài. Dán vào nơi đăng.', 2200); }
+  else toast('Máy này chưa cho chép tự động. Giữ ngón tay trên bài để chọn rồi chép.', 3200);
 }
 
 /* Hỏi lại lần chạy mỗi 4 giây, tối đa 15 phút. Rời màn hoặc vẽ lại thì thôi hỏi (vgbManNay + số lượt). */
