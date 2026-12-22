@@ -67947,7 +67947,7 @@ var sdApiGoc = api;
 api = async function (method, args) {
   var dk = SD.dk, loai = SD.loai;
   var kq = await sdApiGoc(method, args);
-  try { if (dk && sdLaLuu(loai, method, args) && sdDaTaoPhieu(kq)) sdDaLuu(dk); } catch (e) { }
+  try { if (dk && sdLaLuu(loai, method, args) && sdDaTaoPhieu(kq) && !(SD_MAN[loai].chuaLuu && SD_MAN[loai].chuaLuu(kq))) sdDaLuu(dk); } catch (e) { }
   return kq;
 };
 
@@ -68380,7 +68380,9 @@ sdKhai('brief', 'scrBrfSoan', {
   dat: function (v) { brfKhoiPhuc = v || null; },
   ma: function (a) { return a[0] || ''; },
   tieuDe: sdTieuDe('#brfTen', 'ten'),
-  luu: ['vagabond.brief_thiet_ke.tao', 'vagabond.brief_thiet_ke.sua']
+  luu: ['vagabond.brief_thiet_ke.tao', 'vagabond.brief_thiet_ke.sua'],
+  /* Codex #932: máy khác vừa đổi brief thì máy chủ trả xung_dot, chưa ghi gì: giữ bản nháp. */
+  chuaLuu: function (kq) { return !!(kq && kq.xung_dot); }
 });
 /* v838: khai máy và ghi nhật ký bảo trì (45-xuat-kho-them.js, đứng trước 48): ô đang gõ nằm ở
    TBI.f, TBI.g; màn ghép lại từ tbiKhoiPhuc, tbiGhiKhoiPhuc lúc dựng. Lưu thành công là xong nháp. */
@@ -90468,14 +90470,31 @@ function brfTrang() {
     co: [], dai: '', rong: '', cao: '', co_khac: '', nha_in: '', chat_lieu: '', thoi_luong: '', han: '', han_cu: '', nguoi_lam: '', tep: [] };
 }
 function brfMoi() { BRF.f = brfTrang(); go(function () { return scrBrfSoan(''); }); }
-function brfSua(d) {
-  var f = brfTrang();
-  ['name', 'ban_luu', 'loai', 'han', 'nguoi_lam', 'nha_in'].concat(BRF_O).forEach(function (k) { f[k] = d[k] || ''; });
+/* Ô của form lấy từ brief máy chủ trả về. THUẦN. */
+var BRF_GHEP = ['loai', 'han', 'nguoi_lam', 'nha_in', 'co'].concat(BRF_O);
+function brfTu(d) {
+  var f = {};
+  BRF_GHEP.forEach(function (k) { f[k] = d[k] || ''; });
   ['dai', 'rong', 'cao', 'thoi_luong'].forEach(function (k) { f[k] = d[k] ? String(d[k]).replace('.', ',') : ''; });
   f.co = String(d.co || '').split(',').filter(Boolean);
-  f.han_cu = d.han;
-  BRF.f = f;
+  return f;
+}
+function brfSua(d) {
+  BRF.f = Object.assign(brfTrang(), brfTu(d), { name: d.name, ban_luu: d.ban_luu, han_cu: d.han, goc: brfTu(d) });
   go(function () { return scrBrfSoan(d.name); });
+}
+/* Người khác vừa đổi brief trong lúc mình đang sửa (Codex #932): ô mình chưa đụng lấy bản mới,
+   ô mình đã gõ giữ nguyên, trả về tên các ô cả hai cùng đổi để người dùng đối chiếu. THUẦN. */
+function brfGhep(f, d) {
+  var moi = brfTu(d), goc = f.goc || {}, chung = [], bang = function (a, b) { return String(a == null ? '' : a) === String(b == null ? '' : b); };
+  var ten = { loai: 'Cần làm gì', han: 'Cần xong trước', nguoi_lam: 'Giao cho', nha_in: 'Nhà in', co: 'Khổ', ten: 'Tên việc', muc_dich: 'Để làm gì', chu_bat_buoc: 'Chữ bắt buộc có',
+    luu_y: 'Lưu ý', dai: 'Dài', rong: 'Rộng', cao: 'Cao', co_khac: 'Khổ cần in', chat_lieu: 'Chất liệu', thoi_luong: 'Thời lượng' };
+  BRF_GHEP.forEach(function (k) {
+    if (bang(f[k], goc[k])) f[k] = moi[k];
+    else if (!bang(moi[k], goc[k]) && !bang(moi[k], f[k])) chung.push(ten[k]);
+  });
+  f.goc = brfTu(d); f.ban_luu = d.ban_luu; f.han_cu = d.han;
+  return chung;
 }
 function brfDoc() {
   var f = BRF.f; if (!f) return;
@@ -90579,22 +90598,27 @@ async function brfGui() {
   brfDoc();
   var f = BRF.f, thieu = brfThieu(f, today());
   if (thieu.length) return toast('Còn thiếu: ' + thieu.join(', ') + '.', 5000);
-  if (f.dangGui) return;
+  if (BRF.dangGui) return;
   var gui = { loai: f.loai, co: f.co, han: f.han, nha_in: f.nha_in }, tep = JSON.stringify(f.tep.map(function (t) { return t.ma; })), d;
   BRF_O.forEach(function (k) { gui[k] = f[k]; });
-  f.dangGui = 1;
+  /* Cờ đang gửi nằm ngoài form: form được tự lưu nháp, cờ lọt vào nháp thì mở lại không gửi được (Codex #932). */
+  BRF.dangGui = 1;
   busy(true);
   try {
     d = f.name ? await api('vagabond.brief_thiet_ke.sua', { ma: f.name, ban_luu: f.ban_luu, du_lieu: JSON.stringify(gui), nguoi_lam: f.nguoi_lam, tep: tep })
       : await api('vagabond.brief_thiet_ke.tao', { du_lieu: JSON.stringify(gui), nguoi_lam: f.nguoi_lam, tep: tep, khoa_tao: f.khoa });
-  } catch (e) { busy(false); f.dangGui = 0; return baoTin(errMsg(e)); }
-  busy(false);
+  } catch (e) { busy(false); BRF.dangGui = 0; return baoTin(errMsg(e)); }
+  busy(false); BRF.dangGui = 0;
   if (BRF.f !== f) return;
+  if (d.xung_dot) {
+    var chung = brfGhep(f, d);
+    scrBrfSoan(f.name);
+    return baoTin('Người khác vừa đổi brief này nên chưa lưu. Chữ bạn đang sửa vẫn còn' + (chung.length ? '; hai bên cùng đổi: ' + chung.join(', ') + '. Bấm Lưu lần nữa thì lấy bản của bạn.' : ', ô kia đã lấy bản mới. Xem lại rồi bấm Lưu lần nữa.'));
+  }
   BRF.f = null;
   var ma = d.name;
   if (BRF.cai && !f.name) BRF.cai.nguoi_gan = f.nguoi_lam;
-  if (d.xung_dot) toast('Brief vừa được đổi ở máy khác nên chưa lưu. Xem lại rồi sửa tiếp.', 5000);
-  else toast(f.name ? 'Đã lưu, designer nhận tin những ô vừa đổi.' : 'Đã gửi ' + d.ten_lam + '.');
+  toast(f.name ? 'Đã lưu, designer nhận tin những ô vừa đổi.' : 'Đã gửi ' + d.ten_lam + '.');
   if (f.name) return back();
   go(function () { return scrBrfXem(ma); }, true);
 }
@@ -90706,8 +90730,10 @@ function brfVe(d) {
     brfLam('duyet', { ma: d.name, ban_luu: d.ban_luu }, chuyen ? 'Đã duyệt, chờ giám đốc duyệt.' : 'Đã duyệt bản ' + vong + '.');
   });
   brfNut(b, 'brfHuy', async function () {
-    var v = await hoiChu('Huỷ brief này', 'Designer thôi làm việc này. Brief và các bản đã nộp vẫn xem lại được.', '', { goi_y: 'Lý do huỷ', nhieu_dong: 1, bat_buoc: 1, nut: 'Huỷ brief' });
-    if (v) brfLam('huy', { ma: d.name, ly_do: v }, 'Đã huỷ brief.');
+    var v = await hoiChu('Huỷ brief này', 'Designer thôi làm việc này. Brief và các bản đã nộp vẫn xem lại được.', brfNho('huy', d), { goi_y: 'Lý do huỷ', nhieu_dong: 1, bat_buoc: 1, nut: 'Huỷ brief' });
+    if (!v) return;
+    brfNho('huy', d, v);
+    if (await brfLam('huy', { ma: d.name, ly_do: v }, 'Đã huỷ brief.')) brfNho('huy', d, '');
   });
   brfNut(b, 'brfBai', async function () {
     if (d.bai_dang) return go(function () { return scrBaiDangSoan(d.bai_dang); });
@@ -90747,15 +90773,25 @@ async function brfBam(e, d, xem) {
     return brfGhiGopY(d, t.getAttribute('data-brfanh'), tron((e.clientX - r.left) / r.width * 100), tron((e.clientY - r.top) / r.height * 100));
   }
 }
+/* Chữ vừa gõ trong hộp hỏi: lượt gửi hỏng hay brief vừa đổi thì mở lại hộp vẫn còn, gửi được mới bỏ. */
+function brfNho(viec, d, v) {
+  var k = viec + ':' + d.name;
+  BRF.nho = BRF.nho || {};
+  if (v !== undefined) BRF.nho[k] = v;
+  return BRF.nho[k] || '';
+}
 async function brfGhiGopY(d, tep, x, y) {
-  var v = await hoiChu(tep ? 'Góp ý chỗ này' : 'Góp ý chung', '', '', { goi_y: 'Ví dụ: cho bánh sáng hơn một chút', nhieu_dong: 1, bat_buoc: 1, nut: 'Ghi góp ý' });
-  if (v && BRF.d === d) brfLam('gop_y', { ma: d.name, vong: d.vong, chu: v, tep: tep, x: x, y: y }, '');
+  var v = await hoiChu(tep ? 'Góp ý chỗ này' : 'Góp ý chung', '', brfNho('gop_y', d), { goi_y: 'Ví dụ: cho bánh sáng hơn một chút', nhieu_dong: 1, bat_buoc: 1, nut: 'Ghi góp ý' });
+  if (!v || BRF.d !== d) return;
+  brfNho('gop_y', d, v);
+  if (await brfLam('gop_y', { ma: d.name, vong: d.vong, chu: v, tep: tep, x: x, y: y }, '')) brfNho('gop_y', d, '');
 }
 async function brfTraLai() {
   var d = BRF.d, so = brfSoMo(d);
-  var v = await hoiChu('Trả lại designer', so ? so + ' góp ý chưa sửa sẽ gửi designer. Ghi thêm lời nhắn nếu cần.' : 'Chưa ghim góp ý nào, ghi rõ cần sửa gì.', '', { goi_y: 'Lời nhắn cho designer', nhieu_dong: 1, bat_buoc: !so, nut: 'Trả lại' });
+  var v = await hoiChu('Trả lại designer', so ? so + ' góp ý chưa sửa sẽ gửi designer. Ghi thêm lời nhắn nếu cần.' : 'Chưa ghim góp ý nào, ghi rõ cần sửa gì.', brfNho('tra', d), { goi_y: 'Lời nhắn cho designer', nhieu_dong: 1, bat_buoc: !so, nut: 'Trả lại' });
   if (v === null || BRF.d !== d) return;
-  brfLam('tra_lai', { ma: d.name, ban_luu: d.ban_luu, loi_nhan: v }, 'Đã trả lại, designer nhận tin Zalo.');
+  brfNho('tra', d, v);
+  if (await brfLam('tra_lai', { ma: d.name, ban_luu: d.ban_luu, loi_nhan: v }, 'Đã trả lại, designer nhận tin Zalo.')) brfNho('tra', d, '');
 }
 async function brfNopBan() {
   var d = BRF.d, n = BRF.nop, so = brfSoMo(d), v = (+d.vong || 0) + 1;

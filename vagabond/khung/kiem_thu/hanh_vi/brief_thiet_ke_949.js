@@ -111,6 +111,36 @@ async function cham(a) {
   const t = s.lan('tao'), dl = JSON.parse(t[0].a.du_lieu);
   ra.gui = { so: t.length, ten: dl.ten, co: dl.co, nguoi: t[0].a.nguoi_lam, khoa: String(t[0].a.khoa_tao).length >= 8 };
 
+  /* Codex #932: đóng app lúc đang gửi rồi mở bản nháp vẫn gửi được. */
+  s = may(brief(), 1); a = appMoi(s);
+  await a.mo('brfMoi()'); await nghi();
+  a.chay('Object.assign(BRF.f, { ten: "Bài mẫu", co: ["post"], chu_bat_buoc: "x", han: "2026-12-24" }); scrBrfSoan("")'); await nghi();
+  s.tra.tao = () => new Promise(() => {});
+  a.chay('brfGui()'); await nghi();
+  const nhap = a.chay('JSON.stringify(SD_MAN.brief.lay())');
+  s = may(brief(), 1); a = appMoi(s);
+  a.g.__nhap = JSON.parse(nhap); a.chay('SD_MAN.brief.dat(window.__nhap)');
+  await a.mo('go(function () { return scrBrfSoan(""); })'); await a.mo('brfGui()');
+  ra.nhap_gui_lai = [s.lan('tao').length, JSON.parse(nhap).khoa === (s.lan('tao')[0] || { a: {} }).a.khoa_tao];
+
+  /* Codex #932: người khác vừa đổi brief: chữ đang sửa còn nguyên, bản nháp còn, lưu lại được. */
+  const goc = brief({ trang_thai: 'Đang làm', co: 'post', chu_bat_buoc: 'Cũ', luu_y: 'Cũ' }, { sua: true });
+  s = may(goc, 1); a = appMoi(s);
+  a.g.__d = goc; await a.mo('brfSua(window.__d)'); await nghi();
+  await a.go('#brfChubatbuoc', 'Tôi đang sửa');
+  s.tra.sua = () => Promise.resolve(Object.assign({}, goc, { xung_dot: 1, ban_luu: 9, luu_y: 'Người khác', chu_bat_buoc: 'Người khác' }));
+  a.chay('window.__xoa = 0; var xoa0 = sdDaLuu; sdDaLuu = function (x) { window.__xoa++; return xoa0(x); }; SD.dk = SD.dk || "brief|x"');
+  await a.mo('brfGui()');
+  ra.xung_dot_form = [a.chay('BRF.f.chu_bat_buoc'), a.chay('BRF.f.luu_y'), a.g.__xoa, a.g.__bao[a.g.__bao.length - 1].indexOf('cùng đổi: Chữ bắt buộc có') > 0];
+  s.tra.sua = () => Promise.resolve(brief()); await a.mo('brfGui()');
+  const l2 = s.lan('sua')[1].a; ra.luu_lai = [l2.ban_luu, JSON.parse(l2.du_lieu).chu_bat_buoc, JSON.parse(l2.du_lieu).luu_y];
+
+  s = may(brief({}, { duyet: true }), 1); a = appMoi(s);
+  await a.mo('scrBrfXem("' + MA + '")');
+  a.g.__dapChu.push('chữ dài vừa gõ'); s.tra.gop_y = () => Promise.reject(new Error('mất mạng')); await cham(a);
+  ra.gop_y_con = a.chay('brfNho("gop_y", BRF.d)');
+  s.tra.gop_y = null; a.g.__dapChu.push('chữ dài vừa gõ'); await cham(a); ra.gop_y_xong = a.chay('brfNho("gop_y", BRF.d)');
+
   s = may(brief({}, { duyet: true }), 1); a = appMoi(s);
   await a.mo('scrBrfXem("' + MA + '")');
   a.g.__dapChu.push('sáng hơn'); await cham(a);
