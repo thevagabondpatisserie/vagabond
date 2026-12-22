@@ -336,7 +336,7 @@ def _den_trang_975():
 		dung(ten + ": dặn phần bỏ đi không có ghi 0", "Không có thì ghi 0" in h)
 		la(ten + ": một ô số cái cho từng size, đơn vị in sẵn", [h.count("<td>Size %s</td>" % z) for z in g.CAC_SIZE], [1] * len(g.CAC_SIZE))
 		la(ten + ": ô số size đủ (5 size + size khác)", h.count('<td class="so"></td>'), len(g.CAC_SIZE) + 1)
-		dung(ten + ": không theo size thì đánh dấu đơn vị", "Không theo size:" in h and "&#9744; tấm" in h)
+		dung(ten + ": không theo size thì đánh dấu đơn vị", "Không theo size:" in h and '<span class="gach"></span> cái</div>' in h)
 		dung(ten + ": CSS in chữ gram trong ô cân", 'td.g::after { content:"gram"' in h)
 		la(ten + ": mọi ô cân lấy ra có đơn vị g", h.count('<td class="g"></td>') + h.count('<td class="moi g"></td>'), 11 if ten == "cân mẻ trống" else 1 + 3)
 		dung(ten + ": không còn ô gõ tay số cái chung", "ghi theo từng size, khuôn" not in h)
@@ -349,8 +349,9 @@ def _den_trang_975():
 	dung("sổ lệnh: cột ★ số thành phẩm", "★ SỐ THÀNH PHẨM" in to["sổ lệnh"])
 	la("sổ lệnh: ba cột đếm in sẵn chữ cái, 14 dòng", to["sổ lệnh"].count('<td class="cai"></td><td class="vang cai"></td><td class="cai"></td>'), 14)
 	dung("CSS in chữ cái trong ô đếm", 'td.cai::after { content:"cái"' in to["sổ lệnh"])
+	dung("chỉ đếm gram hoặc cái, không còn đơn vị hộp (anh Việt 22/12)", all("hộp" not in h for h in to.values()))
 	for ten, so in (("sổ kho", 6 + 5 + 10), ("xuất event", 7 + 12 + 4)):
 		h = to[ten]
-		la(ten + ": mọi dòng trống có ô đánh dấu đơn vị", h.count('<td class="dvc">&#9744; gram &#9744; cái &#9744; hộp</td>'), so)
+		la(ten + ": mọi dòng trống có ô đánh dấu đơn vị", h.count('<td class="dvc">&#9744; gram &#9744; cái</td>'), so)
 		la(ten + ": đầu cột đơn vị dặn đánh dấu một ô", h.count("Đơn vị<small>đánh dấu một ô</small>"), 3)
 		dung(ten + ": không còn cột đơn vị viết tay", 'Đơn vị</th>' not in h)
