@@ -98715,11 +98715,11 @@ function xtNutAn(an) {
   return an || xepS.du ? '<button type="button" data-xtdu="1" style="width:100%;min-height:48px;border:0;border-top:1px solid #eaecf0;background:none;color:#175cd3;font-size:14px;font-weight:700;cursor:pointer">' +
     (xepS.du ? 'Ẩn người chưa có ca' : 'Hiện thêm ' + an + ' người chưa có ca tuần này') + '</button>' : '';
 }
-function xtChuThich() {
+function xtChuThich(kq) {
   return '<div style="display:flex;flex-direction:row;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#475467;padding:10px 14px;border-top:1px solid #eaecf0">' +
     [['Đã gửi, ca sáng', '#ecfdf3', '1px solid #abefc6'], ['Đã gửi, ca chiều tối', '#eef4ff', '1px solid #c7d7fe'], ['Nháp', '#fffaeb', '1px solid #fdb022'], ['Đăng ký, chờ nhận', '#fff', '2px dashed #dc6803'], ['Nghỉ, làm nơi khác', '#f2f4f7', '1px solid #e4e7ec']].map(function (x) {
       return '<span style="display:inline-flex;align-items:center;gap:6px"><i style="box-sizing:border-box;width:16px;height:16px;border-radius:5px;background:' + x[1] + ';border:' + x[2] + '"></i>' + x[0] + '</span>';
-    }).join('') + '</div>';
+    }).join('') + (kq.du_gio === 0 ? '<span style="flex-basis:100%">Giờ tuần chỉ tính ca ở điểm bạn phụ trách.</span>' : '') + '</div>';
 }
 
 /* Bảng cả tuần, đặt trong màn Xếp lịch khi chọn Cả tuần. */
@@ -98740,7 +98740,7 @@ function xtBang(kq, tuan) {
           ngay.map(function (d) { return xtO(kq, n, d); }).join('') + '</div></div>';
       }).join('');
     }).join('') +
-    (g.nhom.length ? '' : '<div class="emp"><div>Tuần này chưa ai có ca. Bấm Hiện thêm người để xếp, hoặc Chép tuần trước.</div></div>') + xtNutAn(g.an) + xtChuThich() + '</div>';
+    (g.nhom.length ? '' : '<div class="emp"><div>Tuần này chưa ai có ca. Bấm Hiện thêm người để xếp, hoặc Chép tuần trước.</div></div>') + xtNutAn(g.an) + xtChuThich(kq) + '</div>';
   return html;
 }
 

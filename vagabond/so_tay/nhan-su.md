@@ -955,6 +955,7 @@ Từ khoá: lịch cả tuần, xếp lịch tổng thể, từng giờ, số ng
 - Ô viền đứt là ca nhân viên đăng ký, chưa nhận: chạm vào để [[Nhận vào lịch]] hoặc bỏ.
 - Đổi ca đã gửi thì ca mới là nháp, gửi lại nhân viên mới thấy.
 - Người chưa có ca nằm sau nút cuối bảng.
+- Người chỉ phụ trách một điểm không thấy ca ở điểm khác, nên giờ tuần chỉ tính ca ở điểm đó.
 - Muốn giờ thiếu người tô đỏ: vào Cài đặt chấm công, mở điểm làm, khai Số người cần lúc 10h, 15h, 19h. Để trống thì chỉ đếm. Số này tính cho cả điểm nên chỉ so khi chọn Tất cả và người xem được xếp mọi bộ phận ở điểm đó.
 
 ## Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
