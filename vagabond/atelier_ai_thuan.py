@@ -88,6 +88,7 @@ TRAN_NGU_CANH = 60000
 TRAN_KQ_CONG_CU = 8000
 # Nguồn là một bài chữ liền (giọng văn, sổ tay) được trần riêng để không bị cắt mất cả bài.
 TRAN_KQ_RIENG = {"giong_van": 16000, "so_tay": 12000}
+TOI_DA_TON_KHO = 40
 SO_NGAY_DOANH_SO = 30
 TOI_DA_NGAY_DOANH_SO = 90
 # Khoản giữ chưa gửi đi quá bấy nhiêu phút là của lượt chết trước khi gọi mạng: trả lại.
@@ -469,17 +470,19 @@ CONG_CU_KHAI = {
 		"cho AI soạn bài đăng). Đọc trước khi viết bất kỳ bài, caption, mô tả nào.",
 		"input_schema": {"type": "object", "properties": {}}},
 	"mon": {"name": "doc_mon", "description": "Món đang bán của tiệm theo chữ trong tên: tên, nhóm, giá bán, mô tả ngắn, địa chỉ ảnh. "
-		"Rỗng là các món mới sửa gần đây. Tối đa 30 dòng.", "input_schema": _TIM},
+		"Rỗng là các món mới sửa gần đây. Tối đa 30 dòng; con_nua báo còn món chưa hiện.", "input_schema": _TIM},
 	"so_tay": {"name": "doc_so_tay", "description": "Các mục sổ tay (hướng dẫn dùng phần mềm, quy trình) sát với câu hỏi nhất.",
 		"input_schema": {"type": "object", "properties": {"hoi": {"type": "string", "description": "câu hỏi hay chủ đề"}},
 			"required": ["hoi"]}},
-	"ton_kho": {"name": "doc_ton_kho", "description": "Số tồn từng kho của mặt hàng theo chữ trong tên: mã, tên, kho, tồn thực, "
-		"tồn dự kiến, đơn vị. Tối đa 40 dòng.", "input_schema": _TIM},
+	"ton_kho": {"name": "doc_ton_kho", "description": "Số tồn từng kho của mặt hàng theo chữ trong tên (rỗng là mọi mặt hàng): mã, tên, kho, "
+		"tồn thực, tồn dự kiến, đơn vị. Xếp tồn thực tăng dần (sắp hết lên đầu), tối đa 40 dòng; con_nua báo còn dòng tồn cao hơn.", "input_schema": _TIM},
 	"doanh_so": {"name": "doc_doanh_so", "description": "Số bán và tiền bán (trước thuế) từng món trong N ngày gần nhất, gộp theo món, "
-		"xếp theo số bán giảm dần. Không có tên khách. Tối đa 30 món.",
+		"xếp theo số bán giảm dần (xep tang: bán ít lên đầu). Không có tên khách. Tối đa 30 món; con_nua báo còn món chưa hiện.",
 		"input_schema": {"type": "object", "properties": {
 			"so_ngay": {"type": "integer", "description": "số ngày gần nhất, 1 tới 90, mặc định 30"},
-			"tim": {"type": "string", "description": "chữ trong tên món, rỗng là mọi món"}}, "required": []}},
+			"tim": {"type": "string", "description": "chữ trong tên món, rỗng là mọi món"},
+			"xep": {"type": "string", "enum": ["giam", "tang"], "description": "giam: bán chạy lên đầu (mặc định); tang: bán ít lên đầu"}},
+			"required": []}},
 	"mat_hang": {"name": "doc_mat_hang", "description": "Tìm mặt hàng mua vào trong danh mục của tiệm theo chữ trong tên. "
 		"Trả mã, tên, nhóm, đơn vị kho. Tối đa 30 dòng.",
 		"input_schema": {"type": "object", "properties": {"tim": {"type": "string", "description": "chữ trong tên, rỗng là tất cả"}},

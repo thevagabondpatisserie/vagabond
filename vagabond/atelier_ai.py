@@ -481,7 +481,7 @@ def _chay_cong_cu(ten, dau_vao, ch, nguoi):
 	if k == "ton_kho":
 		return _doc_ton_kho(str(dau_vao.get("tim") or "").strip()[:60])
 	if k == "doanh_so":
-		return _doc_doanh_so(dau_vao.get("so_ngay"), str(dau_vao.get("tim") or "").strip()[:60], nguoi)
+		return _doc_doanh_so(dau_vao.get("so_ngay"), str(dau_vao.get("tim") or "").strip()[:60], nguoi, dau_vao.get("xep"))
 	if k == "mat_hang":
 		tim = str(dau_vao.get("tim") or "").strip()[:60]
 		loc = {"disabled": 0, "is_purchase_item": 1}
@@ -527,9 +527,12 @@ def _doc_mon(tim):
 	loc = dict(hop_thu_don._LOC_BAN)
 	if tim:
 		loc = tk.them_loc(loc, "Item", tim, ["item_name"])
-	ds = frappe.get_list("Item", filters=loc, fields=hop_thu_don._COT_THE, order_by="modified desc", limit_page_length=30)
-	return {"dong": [{"ma": x.name, "ten": x.item_name or x.name, "nhom": x.item_group or "", "gia": int(x.standard_rate or 0),
-		"mo_ta": goi_mon_ban.mo_ta_ngan(x.description, 300), "anh": gm.anh_tuyet_doi(x.image)} for x in ds]}
+	ds = frappe.get_list("Item", filters=loc, fields=hop_thu_don._COT_THE, order_by="modified desc", limit_page_length=31)
+	kq = {"dong": [{"ma": x.name, "ten": x.item_name or x.name, "nhom": x.item_group or "", "gia": int(x.standard_rate or 0),
+		"mo_ta": goi_mon_ban.mo_ta_ngan(x.description, 300), "anh": gm.anh_tuyet_doi(x.image)} for x in ds[:30]]}
+	if len(ds) > 30:
+		kq["con_nua"] = "Còn món khác chưa hiện; tìm theo tên món để đọc đúng món."
+	return kq
 
 
 def _doc_so_tay(hoi):
@@ -544,25 +547,32 @@ def _doc_so_tay(hoi):
 
 
 def _doc_ton_kho(tim):
-	"""Tồn từng kho của mặt hàng có quản lý kho, theo quyền đọc Item và Bin của người chạy."""
+	"""Tồn từng kho của mặt hàng có quản lý kho, theo quyền đọc Item và Bin của người chạy. Xếp tồn thực tăng dần
+	TRƯỚC khi cắt trần (Codex #924): việc canh hàng sắp hết không bỏ sót mặt hàng nằm cuối bảng chữ cái."""
 	loc = {"disabled": 0, "is_stock_item": 1}
 	if tim:
 		loc = tk.them_loc(loc, "Item", tim, ["item_name"])
-	mh = frappe.get_list("Item", filters=loc, fields=["name", "item_name", "stock_uom"], order_by="item_name asc",
-		limit_page_length=20)
-	if not mh:
+	ma = frappe.get_list("Item", filters=loc, pluck="name", limit_page_length=0)
+	if not ma:
 		return {"dong": []}
-	ten = {m.name: m for m in mh}
+	bin_ = frappe.get_list("Bin", filters={"item_code": ["in", ma]}, fields=["item_code", "warehouse", "actual_qty",
+		"projected_qty"], order_by="actual_qty asc, item_code asc", limit_page_length=ai.TOI_DA_TON_KHO + 1)
+	con_nua = len(bin_) > ai.TOI_DA_TON_KHO
+	bin_ = bin_[:ai.TOI_DA_TON_KHO]
+	ten = {m.name: m for m in frappe.get_all("Item", filters={"name": ["in", list({b.item_code for b in bin_}) or [""]]},
+		fields=["name", "item_name", "stock_uom"])}
 	ra = []
-	for b in frappe.get_list("Bin", filters={"item_code": ["in", list(ten)]}, fields=["item_code", "warehouse", "actual_qty",
-			"projected_qty"], order_by="item_code asc", limit_page_length=200):
+	for b in bin_:
 		m = ten.get(b.item_code)
 		ra.append({"ma": b.item_code, "ten": m.item_name if m else b.item_code, "kho": b.warehouse,
 			"ton": float(b.actual_qty or 0), "du_kien": float(b.projected_qty or 0), "don_vi": m.stock_uom if m else ""})
-	return {"dong": ra[:40]}
+	kq = {"dong": ra}
+	if con_nua:
+		kq["con_nua"] = "Còn dòng tồn cao hơn chưa hiện; tìm theo tên để xem mặt hàng cụ thể."
+	return kq
 
 
-def _doc_doanh_so(so_ngay, tim, nguoi):
+def _doc_doanh_so(so_ngay, tim, nguoi, xep=None):
 	"""Số bán, tiền bán trước thuế từng món trong N ngày, gộp theo món ở máy chủ cơ sở dữ liệu. KHÔNG có cột
 	nào của khách (anh Việt 19/12: AI không đọc dữ liệu khách). Chỉ hoá đơn đã gửi, trừ hàng trả."""
 	cty = _cty_doanh_so(nguoi)
@@ -586,9 +596,13 @@ def _doc_doanh_so(so_ngay, tim, nguoi):
 		tham["tim"] = "%" + tim.replace("%", "").replace("_", "") + "%"
 	ds = frappe.db.sql("""select i.item_code ma, max(i.item_name) ten, sum(i.qty) so, sum(i.base_net_amount) tien,
 		count(distinct s.name) so_hd from `tabSales Invoice Item` i join `tabSales Invoice` s on s.name = i.parent
-		where %s group by i.item_code order by so desc limit 30""" % " and ".join(dk), tham, as_dict=True)
-	return {"tu_ngay": str(tu), "den_ngay": str(den), "dong": [{"ma": r.ma, "ten": r.ten, "so_ban": float(r.so or 0),
-		"tien_truoc_thue": int(round(float(r.tien or 0))), "so_hoa_don": int(r.so_hd or 0)} for r in ds]}
+		where %s group by i.item_code order by so %s, i.item_code limit 31""" % (" and ".join(dk),
+		"asc" if xep == "tang" else "desc"), tham, as_dict=True)
+	kq = {"tu_ngay": str(tu), "den_ngay": str(den), "dong": [{"ma": r.ma, "ten": r.ten, "so_ban": float(r.so or 0),
+		"tien_truoc_thue": int(round(float(r.tien or 0))), "so_hoa_don": int(r.so_hd or 0)} for r in ds[:30]]}
+	if len(ds) > 30:
+		kq["con_nua"] = "Còn món khác chưa hiện; đổi xep để xem đầu kia, hoặc tìm theo tên món."
+	return kq
 
 
 def _bao_gia_duoc_xem(dong):

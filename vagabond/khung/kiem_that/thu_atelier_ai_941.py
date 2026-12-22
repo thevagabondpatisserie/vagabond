@@ -185,9 +185,37 @@ def _quyen_nguon():
 		ds2 = aa._doc_doanh_so(7, h, "Administrator")
 	la("doanh số 7 ngày: chỉ hoá đơn tới hôm nay (3 cái), hoá đơn ngày mai không tính", ds2["dong"],
 		[{"ma": ma, "ten": "Bánh Noel giả %s" % h, "so_ban": 3.0, "tien_truoc_thue": 1350000, "so_hoa_don": 1}])
+	# Codex #924 vòng 2: 21 nguyên liệu GIẢ của ca, 20 cái đầu bảng chữ cái tồn 100, cái cuối tồn 0,1. Tồn kho phải xếp
+	# tồn tăng dần TRƯỚC khi cắt trần, nên cái sắp hết đứng đầu (bản cũ lấy 20 mặt hàng đầu theo tên là mất nó).
+	kho_gia = frappe.db.get_value("Warehouse", {"is_group": 0}, "name")
+	nl = []
+	for i in range(21):
+		it = frappe.new_doc("Item")
+		it.item_code = "ATL941T-%s-%02d" % (h, i)
+		it.item_name = "Tồn giả %s %02d" % (h, i)
+		it.item_group = _nhom()
+		it.stock_uom = _uom("Nos")
+		it.is_stock_item = 1
+		it.insert(ignore_permissions=True)
+		nen._DA_TAO.append(("Item", it.name))
+		frappe.get_doc({"doctype": "Bin", "item_code": it.name, "warehouse": kho_gia, "actual_qty": 0.1 if i == 20 else 100}).insert(
+			ignore_permissions=True)
+		nl.append(it.name)
 	with _La(kho):
-		tk = aa._doc_ton_kho(h)
-	la("tồn kho: tìm món của ca chạy được, dòng theo kho", (isinstance(tk.get("dong"), list), all(d["ma"] == ma for d in tk["dong"])), (True, True))
+		tk = aa._doc_ton_kho("Tồn giả %s" % h)
+	la("tồn kho 21 nguyên liệu: đủ 21 dòng, cái sắp hết (cuối bảng chữ cái) đứng đầu, không cờ còn nữa",
+		(len(tk["dong"]), tk["dong"][0]["ma"], tk["dong"][0]["ton"], "con_nua" in tk), (21, nl[20], 0.1, False))
+	# Doanh số xep tang: nguyên liệu 00 bán 10 cái hôm nay, bánh của ca bán 3; giam thì 10 đứng đầu, tang thì 3 đứng đầu.
+	si = "KT941-%s-9" % h
+	frappe.db.sql("""insert into `tabSales Invoice` (name, docstatus, posting_date, company, creation, modified)
+		values (%s, 1, %s, %s, now(), now())""", (si, nowdate(), cty))
+	frappe.db.sql("""insert into `tabSales Invoice Item` (name, parent, parenttype, parentfield, idx, item_code, item_name,
+		qty, base_net_amount, docstatus, creation, modified) values (%s, %s, 'Sales Invoice', 'items', 1, %s, %s, 10, 100000, 1, now(), now())""",
+		(si + "-1", si, nl[0], "Bánh Noel giả %s phụ" % h))
+	with _La("Administrator"):
+		giam = [d["ma"] for d in aa._doc_doanh_so(7, h, "Administrator")["dong"]]
+		tang = [d["ma"] for d in aa._doc_doanh_so(7, h, "Administrator", "tang")["dong"]]
+	la("doanh số: mặc định bán chạy lên đầu, xep tang thì bán ít lên đầu", (giam, tang), ([nl[0], ma], [ma, nl[0]]))
 	st = aa._doc_so_tay("cách tạo app Vagabond Atelier")
 	dung("sổ tay: trả mục hoặc câu chưa có, không nổ", "so_tay" in st or "loi" in st)
 
