@@ -154,7 +154,7 @@ def _bo_sung_sau_duyet():
 		frappe.set_user(goc)
 
 
-@ca("v944 hồ sơ iPOS đã duyệt ghi TPBank: chính chủ chọn đúng dòng danh mục, lưu tài khoản nhận lương được trên ERPNext thật")
+@ca("v945 hồ sơ iPOS đã duyệt ghi TPBank: chính chủ chọn đúng dòng danh mục, lưu tài khoản nhận lương được trên ERPNext thật")
 def _tk_luong_ten_ipos():
 	from vagabond import ngan_hang as nh
 	tag = uuid.uuid4().hex[:5]

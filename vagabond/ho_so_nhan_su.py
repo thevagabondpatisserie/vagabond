@@ -768,7 +768,7 @@ def giu_o_da_co(cu, moi):
 
 
 def o_giu_nguyen(phan, goc, moi):
-	"""THUẦN (v944): tên các ô đã duyệt mà người dùng gửi giá trị khác, để màn nói rõ là chưa đổi. So sau
+	"""THUẦN (v945): tên các ô đã duyệt mà người dùng gửi giá trị khác, để màn nói rõ là chưa đổi. So sau
 	khi chuẩn hoá cả hai bên, khác nhau ở dấu cách hay chữ hoa thì không tính."""
 	_loi, cu = chuan_phan(phan, goc)
 	return [TEN_O_NH[o] for o in TEN_O_NH if not _rong(goc.get(o)) and not _cung(cu.get(o, goc.get(o)), moi.get(o))]
@@ -1243,7 +1243,7 @@ def _ten_nh(ten):
 
 
 def _doi_ten_nh(doc, gt):
-	"""v944 (kế toán báo 22/12/2026): hồ sơ chuyển từ iPOS mang tên ngân hàng kiểu iPOS. Khi bổ sung sau
+	"""v945 (kế toán báo 22/12/2026): hồ sơ chuyển từ iPOS mang tên ngân hàng kiểu iPOS. Khi bổ sung sau
 	duyệt, ô đã có giữ nguyên nên "TPBank" đè lại ngân hàng vừa chọn trong danh mục và lưu báo lỗi.
 	Đổi tên cũ về đúng danh mục trước; tên cũ không nhận ra thì nhận ngân hàng người dùng chọn."""
 	gt["ngan_hang"] = _ten_nh(gt.get("ngan_hang"))

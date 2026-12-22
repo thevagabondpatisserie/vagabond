@@ -365,7 +365,7 @@ def khac_biet(b, hs_cu):
 		moi = str(b.get(o) or "").strip()
 		cu = str(hs_cu.get(o) or "").strip()[:10] if o in ("ngay_sinh", "ngay_cap") else str(hs_cu.get(o) or "").strip()
 		if o == "ngan_hang" and moi != cu:
-			# v944: hồ sơ giữ tên trong danh mục, iPOS ghi tên gọi quen ("TPBank"): cùng ngân hàng thì không báo khác.
+			# v945: hồ sơ giữ tên trong danh mục, iPOS ghi tên gọi quen ("TPBank"): cùng ngân hàng thì không báo khác.
 			from vagabond import ngan_hang as nh
 			moi, cu = nh.ten_chac(moi) or moi, nh.ten_chac(cu) or cu
 		if moi and moi != cu:

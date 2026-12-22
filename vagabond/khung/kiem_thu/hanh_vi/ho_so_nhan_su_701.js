@@ -178,7 +178,7 @@ async function mo(vai, k) { TRA = k; MOI = null; var m = dungMoi(vai); await m.g
     bang('đúng phần, đúng số', [g[0].ts.phan, g[0].ts.ban_luu, du.ngay_sinh, du.gioi_tinh, du.thuong_tru], ['co_ban', 4, '2001-03-14', 'Nữ', '12 Đường Giả']);
   });
 
-  await ca('v944 lưu tài khoản nhận lương: chọn trong danh sách rồi lưu gửi đúng tên; máy chủ giữ ô đã duyệt thì màn nói rõ, không báo Đã lưu', async function () {
+  await ca('v945 lưu tài khoản nhận lương: chọn trong danh sách rồi lưu gửi đúng tên; máy chủ giữ ô đã duyệt thì màn nói rõ, không báo Đã lưu', async function () {
     var k = kq('Chưa gửi'); k.quyen.luu = 1; k.ho_so.ngan_hang = 'VCB - Ngân hàng Giả';
     var m = await mo([], k);
     bam(q(m, '[data-hsphan="ngan_hang"]')); await tick();

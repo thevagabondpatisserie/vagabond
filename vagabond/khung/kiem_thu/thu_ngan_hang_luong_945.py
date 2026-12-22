@@ -1,4 +1,4 @@
-"""Ca kiểm v944: hồ sơ chuyển từ iPOS mang tên ngân hàng kiểu iPOS ("TPBank"). Chọn đúng dòng trong danh
+"""Ca kiểm v945: hồ sơ chuyển từ iPOS mang tên ngân hàng kiểu iPOS ("TPBank"). Chọn đúng dòng trong danh
 mục rồi Lưu phần này vẫn báo "Ngân hàng TPBank không có trong danh mục" (kế toán báo 22/12/2026), vì
 bổ sung sau duyệt giữ nguyên ô đã có. Dữ liệu giả."""
 
@@ -45,7 +45,7 @@ def _luu(cu, chon, bo_sung=True, stk="0000 0012 34", stk_cu="0000001234"):
 	return doc, ra.get("giu_nguyen"), nk
 
 
-@ca("v944 hồ sơ iPOS đã duyệt ghi TPBank: chọn TPB trong danh mục thì lưu được, đổi về đúng tên danh mục, điền được tên chủ tài khoản")
+@ca("v945 hồ sơ iPOS đã duyệt ghi TPBank: chọn TPB trong danh mục thì lưu được, đổi về đúng tên danh mục, điền được tên chủ tài khoản")
 def _luu_duoc():
 	doc, giu, nk = _luu("TPBank", TPB)
 	la("tên ngân hàng, chủ tài khoản, số cũ", (doc.ngan_hang, doc.chu_tai_khoan, doc.so_tai_khoan), (TPB, "NGUYEN VAN GIA", "0000001234"))
@@ -53,11 +53,13 @@ def _luu_duoc():
 	dung("nhật ký ghi tên cũ", ("Đổi tên ngân hàng theo danh mục", "TPBank thành " + TPB) in nk)
 	doc, _g, _nk = _luu("TPBank", "TPBank")
 	la("không chọn lại vẫn lưu được", doc.ngan_hang, TPB)
+	doc, giu, _nk = _luu("TPBank", TPB, stk="0000001234", stk_cu="0000 001 234")
+	la("số cũ iPOS ghi có dấu cách: cùng số thì không báo giữ nguyên", (giu, doc.so_tai_khoan), ([], "0000 001 234"))
 	doc, _g, _nk = _luu("TPBank", "TPBank", bo_sung=False)
 	la("hồ sơ chưa duyệt cũng vậy", doc.ngan_hang, TPB)
 
 
-@ca("v944 ngân hàng đã duyệt khác ngân hàng vừa chọn thì giữ nguyên và NÓI RÕ, không báo Đã lưu suông")
+@ca("v945 ngân hàng đã duyệt khác ngân hàng vừa chọn thì giữ nguyên và NÓI RÕ, không báo Đã lưu suông")
 def _giu_va_noi():
 	doc, giu, _nk = _luu("Vietcombank", TPB, stk="0000009999")
 	la("giữ ngân hàng và số đã duyệt", (doc.ngan_hang, doc.so_tai_khoan), (VCB, "0000001234"))
@@ -65,7 +67,7 @@ def _giu_va_noi():
 	la("hồ sơ chưa duyệt thì đổi được bình thường", _luu("Vietcombank", TPB, bo_sung=False)[:2][0].ngan_hang, TPB)
 
 
-@ca("v944 tên cũ máy không nhận ra chắc chắn thì nhận ngân hàng người dùng chọn; chưa chọn thì báo chọn lại, không đoán")
+@ca("v945 tên cũ máy không nhận ra chắc chắn thì nhận ngân hàng người dùng chọn; chưa chọn thì báo chọn lại, không đoán")
 def _khong_doan():
 	doc, giu, nk = _luu("Ngân hàng Lạ Giả", VCB)
 	la("nhận lựa chọn", (doc.ngan_hang, giu), (VCB, []))
@@ -78,7 +80,7 @@ def _khong_doan():
 			dung("câu báo", "Chọn lại trong danh sách" in str(e))
 
 
-@ca("v944 tên gọi quen của các ngân hàng hay gặp đều đổi được; BVBank không bị đoán thành Timo")
+@ca("v945 tên gọi quen của các ngân hàng hay gặp đều đổi được; BVBank không bị đoán thành Timo")
 def _ten_quen():
 	ds = nh.doc_danh_muc()
 	for t, ma in (("TPBank", "TPB"), ("Vietcombank", "VCB"), ("Techcombank", "TCB"), ("MB Bank", "MB"), ("ACB", "ACB"), ("BIDV", "BIDV"),
@@ -89,7 +91,7 @@ def _ten_quen():
 		la("không chắc: %s" % t, nh.ten_chac(t, ds), "")
 
 
-@ca("v944 nhập lại bảng iPOS: TPBank và tên danh mục là cùng ngân hàng, không báo Ngân hàng khác; khác ngân hàng vẫn báo")
+@ca("v945 nhập lại bảng iPOS: TPBank và tên danh mục là cùng ngân hàng, không báo Ngân hàng khác; khác ngân hàng vẫn báo")
 def _khac_biet():
 	la("cùng", ch.khac_biet({"ngan_hang": "TPBank"}, {"ngan_hang": TPB}), [])
 	la("khác", ch.khac_biet({"ngan_hang": "TPBank"}, {"ngan_hang": VCB}), ["Ngân hàng"])

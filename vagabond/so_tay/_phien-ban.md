@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v944
+## v945
 - Duyệt hồ sơ chuyển từ iPOS
 Mới: Hồ sơ chuyển từ iPOS lưu được Tài khoản nhận lương: tên ngân hàng cũ (TPBank, Vietcombank...) tự đổi về đúng tên trong danh mục. | Duyệt hồ sơ chuyển từ iPOS
 Việc Kế toán / Thu mua: Nhân viên nào từng lưu Tài khoản nhận lương bị báo ngân hàng không có trong danh mục thì nhắc mở lại phần đó và bấm Lưu phần này. | Duyệt hồ sơ chuyển từ iPOS
