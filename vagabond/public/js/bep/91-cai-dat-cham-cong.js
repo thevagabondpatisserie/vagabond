@@ -194,6 +194,7 @@ function cdcVeMot() {
         '<a class="btn gh" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(cdcToaDo(x)) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;min-height:48px;text-decoration:none;margin-bottom:8px">Mở trên Google Maps</a>' : '') +
       '<button type="button" class="btn gh" data-cdcvt="1" style="min-height:48px">Lấy vị trí ở đây</button>' +
       cdcO('ban_kinh', 'Bán kính cho phép chấm (m)', x.ban_kinh, 'Từ 20 tới 2000 m.', 'so') +
+      [10, 15, 19].map(function (g) { return cdcO('can_' + g, 'Số người cần lúc ' + g + 'h', x['can_' + g], g === 10 ? 'Tính cả điểm, mọi bộ phận. Xếp lịch cả tuần báo đỏ khi thiếu. Để trống: chỉ đếm, không báo.' : '', 'so'); }).join('') +
       '<div style="padding:10px 0;border-top:1px solid #f2f4f7"><div style="font-size:14px;font-weight:700;margin-bottom:6px">Phụ trách quầy</div>' +
       '<button type="button" class="btn gh" data-cdcpt="1" style="min-height:48px">' + h(x.phu_trach ? cdcTenNguoi(x.phu_trach) : '+ Chọn người') + '</button>' +
       '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px">Người duyệt mặc định cho nhân viên của điểm. Không cộng thêm tiền.</div></div>' +
@@ -410,7 +411,7 @@ async function cdcBam(e) {
     if (e.target.closest('[data-cdcxong]')) {
       if (!String(x.ten || '').trim()) { toast('Ghi tên.', 3000); return; }
       if (x._toa_sai) { toast('Tọa độ chưa đúng dạng. Ví dụ: 10.776889, 106.700806.', 4000); return; }
-      ['ban_kinh', 'nghi_giua', 'cho_muon', 'cho_som', 'so_nguoi', 'ngay_nam', 'toi_da_thang'].forEach(function (o) { if (x[o] === '') x[o] = null; });
+      ['ban_kinh', 'nghi_giua', 'cho_muon', 'cho_som', 'so_nguoi', 'ngay_nam', 'toi_da_thang', 'can_10', 'can_15', 'can_19'].forEach(function (o) { if (x[o] === '') x[o] = null; });
       if (x.he_so != null) x.he_so = String(x.he_so).replace(',', '.');
       var ds = s.sua[s.nhom].slice();
       if (!x.ma) x.ma = cdcMa(x.ten, ds);

@@ -918,6 +918,26 @@ Từ khoá: xếp lịch, xếp ca, chép tuần trước, gửi lịch, ca thi�
 - Từ v807: hàng Bộ phận có chip [[Tất cả]] đứng đầu. Chọn Tất cả thì thấy ca của mọi bộ phận mình được xếp ở điểm đang chọn; [[Thêm người]] hiện đủ người các bộ phận đó, mỗi người kèm tên bộ phận. Ca riêng của một bộ phận chỉ nhận người bộ phận đó. Mẫu lịch, Xuất Excel và định biên từng ca làm khi chọn một bộ phận.
 - Từ v948: đang chọn [[Tất cả]] vẫn bấm được [[Gửi lịch cả tuần]], [[Chép tuần trước]], [[Nhận hết]]. Ba nút làm cho mọi bộ phận mình được xếp ở điểm đang chọn, không đụng điểm khác. Trước khi gửi, hộp hỏi lại ghi rõ số ca của từng bộ phận.
 
+## Xếp lịch cả tuần trên một trang, xem từng giờ
+Từ khoá: lịch cả tuần, xếp lịch tổng thể, từng giờ, số người đang làm, đổi ca, chuyển ca, giờ tuần, số người cần
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người phụ trách bộ phận, Kế toán, giám đốc | Nhân sự, Xếp lịch (/xep-lich), hàng Cách xem | [[Cả tuần]], [[Thêm người vào ngày này]] |
+
+**Các bước**
+1. Mở Xếp lịch, chọn [[Tất cả]] bộ phận, bấm [[Cả tuần]]: mỗi người một dòng, bảy ngày một hàng, có tổng giờ đã xếp.
+2. Chạm ô trống để xếp ca. Chạm một ca để [[Đổi sang ca khác]], [[Chuyển cho người khác]], [[Xếp thêm ca trong ngày]] hoặc [[Bỏ khỏi lịch]].
+3. Chạm tên ngày để xem từng giờ có bao nhiêu người đang làm, bấm [[Thêm người vào ngày này]] nếu thiếu.
+4. Xong thì bấm [[Gửi lịch cả tuần]] một lần.
+
+**Lưu ý**
+- Ô viền đứt là ca nhân viên đăng ký, chưa nhận: chạm vào để [[Nhận vào lịch]] hoặc bỏ.
+- Đổi ca đã gửi thì ca mới là nháp, gửi lại nhân viên mới thấy.
+- Người chưa có ca nằm sau nút cuối bảng.
+- Người chỉ phụ trách một điểm không thấy ca ở điểm khác, nên giờ tuần chỉ tính ca ở điểm đó.
+- Muốn giờ thiếu người tô đỏ: vào Cài đặt chấm công, mở điểm làm, khai Số người cần lúc 10h, 15h, 19h. Để trống thì chỉ đếm. Số này tính cho cả điểm nên chỉ so khi chọn Tất cả và người xem được xếp mọi bộ phận ở điểm đó.
+
 ## Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
 Từ khoá: bảng chấm công, bảng công tháng, sửa giờ chấm, khoá kỳ, xuất bảng công
 
