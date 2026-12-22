@@ -142,12 +142,9 @@ def _lich_su():
 		except Exception as e:
 			loi = type(e).__name__
 		dung("chặn %s ngoài hệ thống" % viec, bool(loi))
-	nh = frappe.get_all("Bank", pluck="name", limit_page_length=1)
-	if not nh:
-		b = frappe.get_doc({"doctype": "Bank", "bank_name": "Ngân hàng Thử 944"}).insert(ignore_permissions=True)
-		nen._DA_TAO.append(("Bank", b.name))
-		nh = [b.name]
-	gt = {"ngan_hang": nh[0], "so_tai_khoan": "9990000944", "chu_tai_khoan": "KIEM THU"}
+	b = frappe.get_doc({"doctype": "Bank", "bank_name": "Ngân hàng Thử 944 " + uuid.uuid4().hex[:5]}).insert(ignore_permissions=True)
+	nen._DA_TAO.append(("Bank", b.name))
+	gt = {"ngan_hang": b.name, "so_tai_khoan": "9990000944", "chu_tai_khoan": "KIEM THU"}
 	frappe.db.set_value(hs_m.DT, hs[0], "trang_thai", hs_m.DA_DUYET)
 	with patch.object(hs_m, "_la_chu", lambda d: False):
 		loi = ""
@@ -250,8 +247,9 @@ def _chot():
 	thang = "2001-07"
 	hs, nv, _bp, _ho = _nguoi("CT" + uuid.uuid4().hex[:5], 1)
 	frappe.db.set_value("Employee", nv[0], "date_of_joining", "2001-01-02")
-	goc = bang_ns.du_lieu
-	with patch.object(bang_ns, "du_lieu", lambda t, *a, **k: goc(t, chi_ma=[], chi_nv=nv)):
+	goc, goc_tep = bang_ns.du_lieu, lk.du_lieu_tep
+	with patch.object(bang_ns, "du_lieu", lambda t, *a, **k: goc(t, chi_ma=[], chi_nv=nv)), \
+			patch.object(lk, "du_lieu_tep", lambda t, *a, **k: goc_tep(t, chi_ma=[], chi_nv=nv)):
 		lk.dat_khoa(thang, 1, frappe.session.user)
 	la("một bản chụp", frappe.db.count(lk.DT_CHOT, {"thang": thang}), 1)
 	la("chụp đúng người", [n["nhan_vien"] for n in lk.ban_chot(thang, 1)["ns"]["nguoi"]], nv)
@@ -277,8 +275,17 @@ def _an_nguoi():
 		la("trang", [n["nhan_vien"] for n in bang_ns.du_lieu(thang, chi_ma=[], chi_nv=nv)["nguoi"]], [nv[1]])
 		bien = lk.du_lieu_tep(thang, chi_ma=[], chi_nv=nv)["bien"]
 		la("biến động chỉ còn một người", [d[2] for d in bien[1:]], [frappe.db.get_value("Employee", nv[1], "employee_name")])
-		ds = {x["ma"]: x["hien"] for x in bang_ns.chon_nguoi() if x["ma"] in hs}
+		ngoai_hs, ngoai_nv, _b, _h = _nguoi("NG" + uuid.uuid4().hex[:5], 1)
+		doc_goc, da_doc = frappe.get_all, []
+
+		def ghi(*a, **k):
+			kq = doc_goc(*a, **k)
+			da_doc.extend(x if isinstance(x, str) else x.get("name") for x in kq)
+			return kq
+		with patch.object(frappe, "get_all", ghi):
+			ds = {x["ma"]: x["hien"] for x in bang_ns.chon_nguoi(chi_hs=hs)}
 		la("danh sách cho Kế toán", ds, {hs[0]: 0, hs[1]: 1})
+		la("chỉ đọc hồ sơ và nhân viên của ca", (set(da_doc), {ngoai_hs[0], ngoai_nv[0]} & set(da_doc)), (set(hs) | set(nv), set()))
 		tr.hien_nguoi(hs[0], 1)
 		la("hiện lại", bang_ns.an(nv), set())
 	frappe.db.set_value(hs_m.DT, hs[1], "ten_bo_phan", "Giám đốc")

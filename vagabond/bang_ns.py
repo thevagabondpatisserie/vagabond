@@ -124,12 +124,15 @@ def an(nv):
 	return {k for k, r in hs.items() if not duoc_hien(r.trang_ns, r.ten_bo_phan)}
 
 
-def chon_nguoi():
-	"""Mọi hồ sơ của người đang làm, kèm đang hiện hay ẩn: danh sách cho Kế toán chọn."""
+def chon_nguoi(chi_hs=None):
+	"""Mọi hồ sơ của người đang làm, kèm đang hiện hay ẩn: danh sách cho Kế toán chọn. chi_hs: hồ sơ của ca bench."""
 	from vagabond import ho_so_nhan_su as hs_m
-	dang = set(frappe.get_all("Employee", filters={"status": "Active"}, pluck="name", limit_page_length=0))
+	loc = {"name": ["in", list(chi_hs) or [""]]} if chi_hs is not None else {}
+	hs = frappe.get_all(hs_m.DT, filters=loc, fields=["name", "nhan_vien", "ho_ten", "ten_bo_phan", "trang_ns"], limit_page_length=0)
+	dang = set(frappe.get_all("Employee", filters={"status": "Active", "name": ["in", [r.nhan_vien for r in hs if r.nhan_vien] or [""]]},
+		pluck="name", limit_page_length=0))
 	ra = [{"ma": r.name, "ho_ten": r.ho_ten or "", "bo_phan": r.ten_bo_phan or "", "hien": 1 if duoc_hien(r.trang_ns, r.ten_bo_phan) else 0}
-		for r in frappe.get_all(hs_m.DT, fields=["name", "nhan_vien", "ho_ten", "ten_bo_phan", "trang_ns"], limit_page_length=0) if r.nhan_vien in dang]
+		for r in hs if r.nhan_vien in dang]
 	return sorted(ra, key=lambda x: (x["hien"], x["ho_ten"]))
 
 
