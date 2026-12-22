@@ -36,6 +36,13 @@ def _lich():
 		la("bài nháp có giờ: ngày thành đang soạn, bớt đúng một ngày trống", (n1["muc"], [b["name"] for b in n1["bai"]], k0["so_trong"] - k1["so_trong"]), ("dang_soan", [bai], 1))
 		la("quý hai cũng thấy đúng bài đó", ([b["name"] for b in o("quy", "2041-06-30")[1]["bai"]], len(o("quy")[0]["ngay"])), ([bai], 91))
 		la("bài The Vagabond không lấp ngày của Sonneto", (o(hieu="sonneto")[1]["muc"], o(hieu="vagabond")[1]["muc"]), ("trong", "dang_soan"))
+		# Codex #947: kín giờ vàng thì không điền lại giờ đã có bài, kể cả khi đang lọc Sonneto.
+		for g in bd.gio_vang():
+			nen._DA_TAO.append((bd.DT, bd.tao("%s %s" % ("2041-05-17", g))["bai"]["name"]))
+		for hieu in (None, "sonneto"):
+			g = o(ngay_o="2041-05-17", hieu=hieu)[1]["gio"]
+			la("giờ điền sẵn còn trống thật", bd.khung_trong("2041-05-17", bd.gio_vang(), [g], None), [g])
+		k0 = {"so_trong": k0["so_trong"] - 1}
 		frappe.db.set_value(bd.DT, bai, "trang_thai", bd.TT_HEN)
 		la("đã hẹn giờ thì chắc", o()[1]["muc"], "chac")
 		frappe.db.set_value(bd.DT, bai, "trang_thai", bd.TT_HUY)

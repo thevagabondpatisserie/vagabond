@@ -27,6 +27,18 @@ def _muc():
 		["dang_soan", "dang_soan", "chac", "chac", "chac"])
 
 
+@ca("v964 giờ điền sẵn không trùng bài đang có: giờ vàng kín thì giờ khác, kín cả ngày thì để trống (Codex #947)")
+def _gio():
+	from datetime import datetime
+	vang, bg = ["07:30", "11:30", "19:30"], datetime(2026, 12, 22, 17, 0)
+	g = lambda d, *gio: K.gio_dien(d, list(gio), vang, bg)
+	la("ngày trống, còn một giờ vàng", [g("2026-12-23"), g("2026-12-23", "07:30", "11:30")], ["07:30", "19:30"])
+	kin = g("2026-12-23", *vang)
+	la("kín giờ vàng: giờ khác, còn trống thật", (kin not in vang, bd.khung_trong("2026-12-23", vang, [kin], bg)), (True, [kin]))
+	la("kín cả ngày", g("2026-12-23", *["%02d:00" % h for h in range(6, 23)]), "")
+	la("hôm nay: giờ đã qua không lấy", [g("2026-12-22"), K.gio_dien("2026-12-22", [], vang, datetime(2026, 12, 22, 21, 30))], ["19:30", ""])
+
+
 @ca("v964 màn lịch tháng, quý chạy thật: ô ngày, kỳ trước sau, soạn bài đúng giờ, thêm việc đúng kế hoạch, trả lời muộn")
 def _man():
 	goc = os.path.dirname(os.path.abspath(__file__))

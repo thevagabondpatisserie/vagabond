@@ -293,7 +293,7 @@ Từ khoá: lịch tháng, lịch quý, ngày trống, chưa lên bài, lịch �
 **Các bước**
 1. Mở Kế hoạch marketing, bấm [[🗓️ Lịch]], chọn [[Tháng]] hoặc [[Quý]].
 2. Ô viền đứt là ngày còn trống. Vàng là bài đang soạn hoặc chờ duyệt, xanh là bài đã hẹn hoặc đã đăng, ★ là có dịp.
-3. Bấm ngày trống, bấm [[＋ Soạn bài cho ngày này]]. Giờ hẹn lấy giờ vàng còn trống đầu tiên, sửa được.
+3. Bấm ngày trống, bấm [[＋ Soạn bài cho ngày này]]. Giờ hẹn lấy giờ vàng còn trống đầu tiên; giờ vàng kín thì lấy giờ khác còn trống. Sửa được.
 4. Muốn giao việc: bấm [[＋ Thêm việc vào ngày này]], chọn kế hoạch, ghi tên việc rồi [[Lưu việc]].
 
 **Lưu ý**

@@ -207,6 +207,13 @@ def muc_ngay(d, hom_nay, trang_thai, chac):
 	return "trong" if ngay(d) >= ngay(hom_nay) else "qua"
 
 
+def gio_dien(d, gio_bai, gio_vang, bay_gio):
+	"""THUẦN: giờ hẹn điền sẵn khi soạn bài từ lịch: giờ vàng còn trống đầu tiên, hết thì giờ tròn còn trống
+	đầu tiên trong ngày. Kín cả ngày hoặc hôm nay đã qua hết giờ thì trống, không bao giờ trả giờ sát bài đang có."""
+	from vagabond.bai_dang import khung_gio_ngay, khung_trong
+	return (khung_trong(d, gio_bai, gio_vang, bay_gio) or khung_trong(d, gio_bai, khung_gio_ngay(gio_vang), bay_gio) or [""])[0]
+
+
 # ------------------------------------------------------------ kế hoạch
 
 def viec_tu_mau(mau, ngay_chinh, hom_nay):
@@ -472,8 +479,11 @@ def lich_ky(xem="thang", moc=None, hieu=None):
 	xem = "quy" if xem == "quy" else "thang"
 	k = ky_lich(xem, ngay(moc) or hn)
 	hieu = hieu if hieu in bd.TEN_HIEU else ""
-	theo, viec_n, dip_n, kh = {}, {}, {}, {}
+	theo, gio_co, viec_n, dip_n, kh = {}, {}, {}, {}, {}
 	for t in bd._doc_bai("%s 00:00:00" % k["tu"], "%s 23:59:59" % k["den"]):
+		if t["hieu"] == bd.HIEU_VGB:
+			# Bài soạn từ lịch là bài The Vagabond, nên giờ điền sẵn tránh bài The Vagabond dù đang lọc thương hiệu nào.
+			gio_co.setdefault(t["ngay"], []).append(t["gio"])
 		if not hieu or t["hieu"] == hieu:
 			theo.setdefault(t["ngay"], []).append({x: t[x] for x in ("name", "tieu_de", "gio", "trang_thai", "kieu", "hieu")})
 	for v in frappe.db.sql("""select k.name as ma, k.ten as ke_hoach, v.ten, v.han, v.xong from `tab%s` v join `tab%s` k on k.name = v.parent and v.parenttype = '%s'
@@ -491,8 +501,7 @@ def lich_ky(xem="thang", moc=None, hieu=None):
 		muc = muc_ngay(n, hn, [b["trang_thai"] for b in bai], bd.TT_DA_DUYET)
 		o = {"ngay": n, "muc": muc, "bai": bai, "viec": viec_n.get(n, []), "dip": dip_n.get(n, []), "ke_hoach": kh.get(n, [])}
 		if ngay(n) >= hn:
-			# Giờ hẹn điền sẵn khi soạn bài cho ngày này: giờ vàng còn trống đầu tiên; hôm nay qua hết giờ vàng thì để trống.
-			o["gio"] = (bd.khung_trong(n, [b["gio"] for b in bai], vang, gio) or ([] if ngay(n) == hn else vang) or [""])[0]
+			o["gio"] = gio_dien(n, gio_co.get(n, []), vang, gio)
 		ra.append(o)
 	mo = frappe.get_all(DT, filters={"trang_thai": ["in", TT_MO]}, fields=["name", "ten", "ngay"], order_by="ngay asc", limit_page_length=0)
 	return {"xem": xem, "moc": k["tu"].isoformat(), "ten": k["ten"], "truoc": k["truoc"], "sau": k["sau"], "hom_nay": hn.isoformat(), "hieu": hieu, "ngay": ra,
