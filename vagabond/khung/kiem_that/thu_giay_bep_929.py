@@ -136,6 +136,8 @@ def _ycsx():
 	la("phiếu trống 1 tờ", giay_bep.tep_ycsx(ngay, "trong")["so_to"], 1)
 	# v942: màn có danh sách để chọn; in món đã chọn kèm tờ trống một lần.
 	la("tóm tắt có danh sách chọn", [(x["ma"], x["can"], x["chac"]) for x in t["ds"]], [(btp, 2200, 1)])
+	dung("dòng chọn có ô ảnh món (Item.image, Codex #921)", "anh" in t["ds"][0])
+	dung("danh sách bán thành phẩm có ô ảnh", all("anh" in x for x in giay_bep.danh_sach_btp()["ds"]))
 	dung("tờ tồn có ô Tồn trong tủ", "Tồn trong tủ (g)" in h)
 	r2 = giay_bep.tep_can_me_chon(json.dumps([btp]), 2)
 	la("in món chọn + 2 tờ trống", (r2["so_to"], r2["html"].count('<div class="trang">'), r2["html"].count("page-break-before:always")), (3, 1, 2))

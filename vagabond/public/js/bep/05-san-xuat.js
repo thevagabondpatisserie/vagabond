@@ -2809,6 +2809,7 @@ function igYcDong(x, chon, phu, tim) {
     'padding:6px 4px;border:0;border-top:1px solid #eef0f4;background:' + (on ? '#eef7f1' : 'transparent') + ';font:inherit;text-align:left;cursor:pointer;color:#20242e">' +
     '<span style="flex:none;width:28px;height:28px;border-radius:50%;border:2px solid ' + (on ? '#15703f' : '#b6bcc8') + ';background:' + (on ? '#15703f' : '#fff') +
       ';color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700">' + (on ? '✓' : '') + '</span>' +
+    anhMon(x.anh) +
     '<span style="flex:1;min-width:0"><span style="display:block;font-size:14px;font-weight:600">' + h(x.ten) + '</span>' +
     '<span style="display:block;font-size:13px;color:#5a6070">' + h(phu) + '</span></span></button>';
 }
@@ -2898,12 +2899,12 @@ async function igYcThem() {
   var da = {};
   (yc.ds || []).concat(yc.them).forEach(function (x) { da[x.ma] = 1; });
   var items = IG.ds.filter(function (x) { return !da[x.ma]; }).map(function (x) {
-    return { value: x.ma, label: x.ten, phu: x.ma, tim: x.ma + ' ' + x.ten };
+    return { value: x.ma, label: x.ten, phu: x.ma, tim: x.ma + ' ' + x.ten, img: x.anh ? h(x.anh) : '', anh: x.anh || '' };
   });
   if (!items.length) return toast('Không còn bán thành phẩm nào khác có công thức đang dùng.');
   sheet('Món khác bếp làm hôm nay', items, null, function (it) {
     if (IG.yc !== yc) return;
-    yc.them.push({ ma: it.value, ten: it.label });
+    yc.them.push({ ma: it.value, ten: it.label, anh: it.anh || '' });
     if (yc.chon.indexOf(it.value) < 0) yc.chon.push(it.value);
     scrInGiay();
   }, 'tim');
@@ -2939,7 +2940,7 @@ function scrInGiay() {
       '<b style="font-size:15px;display:block">⚖️ Phiếu cân mẻ in sẵn công thức</b>' +
       '<div style="font-size:13px;line-height:1.4;color:#4b5563;margin:3px 0 10px">Mỗi mẻ BTP một tờ, có sẵn nguyên liệu và số công thức; bếp ghi số cân lấy ra thật và phần dùng được, máy ghi sản xuất theo tờ này.</div>' +
       (IG.chon.length ? IG.chon.map(function (x, i) {
-        return '<div style="display:flex;align-items:center;gap:10px;min-height:48px;border-top:1px solid #eef0f4">' +
+        return '<div style="display:flex;align-items:center;gap:10px;min-height:48px;border-top:1px solid #eef0f4">' + anhMon(x.anh) +
           '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600">' + h(x.ten) + '</div>' +
           '<div style="font-size:13px;color:#5a6070">' + h(x.ma) + '</div></div>' +
           '<button class="btn gh" data-igbo="' + i + '" aria-label="Bỏ ' + h(x.ten) + '" style="flex:none;width:48px;min-height:44px;padding:0;font-size:16px">✕</button></div>';
@@ -3001,12 +3002,12 @@ async function igChon() {
   }
   var da = {}; IG.chon.forEach(function (x) { da[x.ma] = 1; });
   var items = IG.ds.filter(function (x) { return !da[x.ma]; }).map(function (x) {
-    return { value: x.ma, label: x.ten, phu: x.ma, tim: x.ma + ' ' + x.ten };
+    return { value: x.ma, label: x.ten, phu: x.ma, tim: x.ma + ' ' + x.ten, img: x.anh ? h(x.anh) : '', anh: x.anh || '' };
   });
   if (!items.length) return toast(IG.ds.length ? 'Đã chọn hết bán thành phẩm.' : 'Chưa có bán thành phẩm nào có công thức đang dùng.');
   sheet('Chọn bán thành phẩm', items, null, function (it) {
     if (IG.chon.length >= 30) return toast('Mỗi lần in tối đa 30 món. In đợt này trước rồi chọn tiếp.');
-    IG.chon.push({ ma: it.value, ten: it.label });
+    IG.chon.push({ ma: it.value, ten: it.label, anh: it.anh || '' });
     scrInGiay();
   }, 'tim');
 }

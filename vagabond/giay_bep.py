@@ -21,12 +21,12 @@ def _btp_dang_dung():
 	if not boms:
 		return {}
 	items = {i.name: i for i in frappe.get_all("Item", filters={"name": ["in", [b.item for b in boms]]},
-		fields=["name", "item_name", "disabled"], limit_page_length=0)}
+		fields=["name", "item_name", "disabled", "image"], limit_page_length=0)}
 	ra = {}
 	for b in boms:
 		it = items.get(b.item)
 		if it and la_btp_can(b.item, it.item_name, b.uom, it.disabled):
-			ra[b.item] = {"ma": b.item, "ten": it.item_name, "bom": b.name}
+			ra[b.item] = {"ma": b.item, "ten": it.item_name, "bom": b.name, "anh": it.image or ""}
 	return ra
 
 
@@ -62,7 +62,8 @@ def danh_sach_btp():
 	"""Bán thành phẩm cho ô chọn của màn In giấy cho bếp."""
 	_kiem_quyen()
 	ds = sorted(_btp_dang_dung().values(), key=lambda d: ten_gon(d["ten"]).lower())
-	return {"ds": [{"ma": d["ma"], "ten": ten_gon(d["ten"]), "nhom": nhom_cua(d["ma"], d["ten"])} for d in ds]}
+	return {"ds": [{"ma": d["ma"], "ten": ten_gon(d["ten"]), "nhom": nhom_cua(d["ma"], d["ten"]), "anh": d.get("anh") or ""}
+		for d in ds]}
 
 
 @frappe.whitelist()
@@ -149,7 +150,7 @@ def _ycsx(ngay):
 	can, khong = bung_ycsx(mon, bom_cua)
 	ma_can = list(can)
 	items = {i.name: i for i in frappe.get_all("Item", filters={"name": ["in", ma_can + khong or [""]]},
-		fields=["name", "item_name", "stock_uom", "disabled"], limit_page_length=0)}
+		fields=["name", "item_name", "stock_uom", "disabled", "image"], limit_page_length=0)}
 	ds, khong_ten = [], []
 	for m in ma_can:
 		it = items.get(m)
@@ -159,7 +160,7 @@ def _ycsx(ngay):
 		if not b:
 			khong_ten.append("%s (bán thành phẩm, chưa có công thức)" % ten_gon(it.item_name))
 			continue
-		ds.append({"ma": m, "ten": it.item_name, "me": b["me"], "can": can[m]["can"], "bom": b["bom"]})
+		ds.append({"ma": m, "ten": it.item_name, "me": b["me"], "can": can[m]["can"], "bom": b["bom"], "anh": it.image or ""})
 	khong_ten = sorted((items[m].item_name if m in items else m) for m in khong) + khong_ten
 	chac, nho = chia_ycsx(sap_ycsx(ds))
 	return {"ngay": d, "so_phieu": so_phieu, "so_mon": len(mon), "chac": chac, "nho": nho, "khong_ten": khong_ten}
@@ -170,7 +171,7 @@ def tom_tat_ycsx(ngay):
 	"""Số tờ máy soạn được từ phiếu Yêu cầu sản xuất của ngày, cho màn In giấy cho bếp."""
 	_kiem_quyen()
 	k = _ycsx(ngay)
-	ds = [{"ma": b["ma"], "ten": ten_gon(b["ten"]), "can": round(float(b["can"])), "me": float(b["me"] or 0),
+	ds = [{"ma": b["ma"], "ten": ten_gon(b["ten"]), "can": round(float(b["can"])), "me": float(b["me"] or 0), "anh": b.get("anh") or "",
 		"chac": 1 if i < len(k["chac"]) else 0} for i, b in enumerate(k["chac"] + k["nho"])]
 	return {"so_phieu": k["so_phieu"], "so_mon": k["so_mon"], "chac": len(k["chac"]), "nho": len(k["nho"]),
 		"khong": len(k["khong_ten"]), "trong": so_to_trong(len(k["khong_ten"])), "ds": ds}
