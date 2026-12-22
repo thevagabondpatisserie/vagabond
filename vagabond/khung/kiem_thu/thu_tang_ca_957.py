@@ -59,7 +59,7 @@ def _muc():
 def _he_so():
 	la("thường", [tc.he_so_ngay("2026-12-15", [], n) for n in (0, 5, 6)], [1.5, 1.5, 2.0])
 	la("ngày thêm, ngày bỏ", [tc.he_so_ngay(d, ["2027-02-09"], 6, ["2027-02-04"]) for d in ("2027-02-09", "2027-02-04", "2027-02-05", "2027-02-10")], [3.0, 2.0, 3.0, 2.0])
-	la("vừa bỏ vừa thêm thì là lễ", tc.la_le("2027-02-04", ["2027-02-04"], ["2027-02-04"]), True)
+	la("ngày đã thêm từ trước, nay có sẵn, bị bỏ thì không còn là lễ (Codex 943)", tc.la_le("2027-02-04", ["2027-02-04"], ["2027-02-04"]), False)
 	la("cài đặt giữ ngày hợp lệ, bỏ trùng", cc.kiem_cai_dat({"tang_ca": 1, "ngay_le": ["2027-02-07", "2027-02-06", "2027-02-06", "hỏng", None]}, {})[1]["ngay_le"], ["2027-02-06", "2027-02-07"])
 	la("ngày bỏ cũng vậy", (cc.kiem_cai_dat({"bo_le": ["2027-02-04", "x"]}, {})[1]["bo_le"], cc.lay_cai_dat({})["bo_le"], cc.lay_cai_dat({"bo_le": ["2027-02-04"]})["bo_le"]), (["2027-02-04"], [], ["2027-02-04"]))
 	la("màn khác lưu không làm mất", cc.kiem_cai_dat({"dang_ky_ca": 1}, {"tang_ca": 1, "ngay_le": ["2027-02-06"]})[1]["ngay_le"], ["2027-02-06"])

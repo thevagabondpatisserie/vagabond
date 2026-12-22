@@ -99428,7 +99428,8 @@ function cdcLe(st) {
 function cdcDoiLe(st, ngay, them) {
   var san = (cdcKq.le_san || []).some(function (x) { return x.ds.some(function (y) { return y.ngay === ngay; }); });
   var k = san ? 'bo_le' : 'ngay_le', co = (st[k] || []).indexOf(ngay) >= 0, bo = san ? (them || co) : !them;
-  st[k] = (st[k] || []).filter(function (d) { return d !== ngay; });
+  /* Ngày tự thêm từ trước mà nay đã có sẵn thì gỡ luôn khỏi ngày tự thêm (Codex 943). */
+  ['bo_le', 'ngay_le'].forEach(function (n) { st[n] = (st[n] || []).filter(function (d) { return d !== ngay; }); });
   if (!bo) st[k] = st[k].concat([ngay]).sort();
   cdcNamLe = +ngay.slice(0, 4);
 }

@@ -1146,7 +1146,7 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
   });
 
   await ca('v957 Cài đặt tăng ca: mặc định tắt; ngày lễ chia theo năm, có sẵn; bỏ, dùng lại, thêm rồi lưu gửi đủ, không mất công tắc vừa bật', async function () {
-    var X = CD6(); X.cd.tang_ca = 0; X.cd.ngay_le = ['2027-02-10']; X.cd.bo_le = [];
+    var X = CD6(); X.cd.tang_ca = 0; X.cd.ngay_le = ['2027-02-04', '2027-02-10']; X.cd.bo_le = [];
     X.le_san = [{ nam: 2026, du: 1, ds: [{ ngay: '2026-11-24', ten: 'Ngày Văn hóa Việt Nam' }] }, { nam: 2027, du: 1, ds: [{ ngay: '2027-02-04', ten: 'Tết Nguyên đán' }, { ngay: '2027-02-05', ten: 'Tết Nguyên đán' }] }];
     TRA_THEO = { 'vagabond.cham_cong.cai_dat_xem': X, 'vagabond.cham_cong.cai_dat_luu': X, 'vagabond.cham_cong.ds_nguoi': [] };
     var m = dungMoi(['Accounts Manager']); m.g.nsgMoCdc('yc'); await tick(); await tick(); await tick(); await tick();

@@ -70,9 +70,10 @@ def le_cua_nam(nam):
 
 
 def la_le(ngay, them=None, bo=None):
-	"""THUẦN: ngày này có phải ngày lễ không. them, bo: ngày thêm và ngày đã bỏ trong Cài đặt (ngay_le, bo_le)."""
+	"""THUẦN: ngày này có phải ngày lễ không. them, bo: ngày thêm và ngày đã bỏ trong Cài đặt (ngay_le, bo_le);
+	ngày nằm ở cả hai (tự thêm trước, sau này mới có sẵn) thì theo lần bỏ."""
 	d = cc.ngay(ngay)
-	return str(d) in (them or []) or (str(d) not in (bo or []) and any(x["ngay"] == str(d) for x in le_cua_nam(d.year)))
+	return str(d) not in (bo or []) and (str(d) in (them or []) or any(x["ngay"] == str(d) for x in le_cua_nam(d.year)))
 
 
 def le_cho_man(hom_nay):
