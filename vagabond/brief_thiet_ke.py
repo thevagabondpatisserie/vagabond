@@ -431,8 +431,11 @@ def _cho_man(doc, **them):
 
 
 def _nguoi_chon():
-	ds = frappe.db.sql("""select e.user_id as user, e.employee_name as ten, e.designation as chuc_danh, e.department as bo_phan
-		from `tabEmployee` e join `tabUser` u on u.name = e.user_id
+	"""Nhân viên đang làm có tài khoản đang bật. Tài khoản đọc ở hồ sơ nhân sự trước, rồi mới tới user_id:
+	người vào làm qua hồ sơ nhân sự không gắn user_id (Codex #950), như bo_phan_ns._nguoi."""
+	ds = frappe.db.sql("""select u.name as user, e.employee_name as ten, e.designation as chuc_danh, e.department as bo_phan
+		from `tabEmployee` e left join `tabVagabond Ho So Nhan Su` h on h.nhan_vien = e.name
+		join `tabUser` u on u.name = coalesce(nullif(h.nguoi_dung, ''), e.user_id)
 		where e.status = 'Active' and u.enabled = 1 and u.name not in ('Guest', 'Administrator')""", as_dict=True)
 	ra = {}
 	for r in ds:
