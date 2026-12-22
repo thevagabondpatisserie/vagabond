@@ -113,7 +113,7 @@ def _ck_ghi_tay():
 	la("số hiện ở ô Chuyển khoản", (F.da_tra_cach(tay(o, 250000), "chuyen_khoan"), F.da_tra_cach(o, "tien_mat")), (250000, 0))
 
 
-@ca("v965 màn đơn mang theo số đơn đặt trước, tình trạng yêu cầu sản xuất như ở danh sách, cả đơn đã huỷ")
+@ca("v965 bảng xem đơn mang theo số đơn đặt trước, tình trạng yêu cầu sản xuất như ở danh sách, cả đơn đã huỷ")
 def _erp_o_man():
 	from vagabond import don_erp as E
 	from vagabond import so_don
@@ -131,7 +131,7 @@ def _erp_o_man():
 		la("chưa có phiếu", E._erp({"id": "VGB2701E0001", "status": 0}), {"tt": "cho_giao", "so": "", "erp_loi": "", "ycsx": "", "ycsx_phieu": []})
 
 
-@ca("v965 màn Đơn đặt bánh chạy thật: tự lưu bản gõ dở, mở lại điền đủ, không ra hai đơn; Đã báo bếp; tìm món trả lời muộn")
+@ca("v975 màn chạy thật: thẻ Tạo đơn mở ngoài chat (nháp, khách cũ, mã QR), sửa đơn web, đơn khoá; bảng xem đơn (Đã báo bếp, ghi đã trả, chốt, huỷ)")
 def _man_don():
 	r = subprocess.run(["node", os.path.join(GOC, "khung", "kiem_thu", "hanh_vi", "don_erp_965.js")], capture_output=True, timeout=60)
 	kq = json.loads((r.stdout.decode().strip().splitlines() or ["{}"])[-1])
@@ -305,41 +305,104 @@ def _vet():
 	la("đổi", F.thay_doi(a, b), ["Ngày nhận: 2027-01-03 thành 2027-01-05", "Phí giao: 30.000 đ thành 0 đ", "Bánh A: 2 thành 1", "Bánh B: 1 thành 0"])
 
 
-@ca("v965 lên đơn từ màn: công tắc tắt thì không lập được; người không phải Sales bị chặn; đơn vừa đổi ở máy khác thì không ghi đè")
+class _Dung(Exception):
+	pass
+
+
+def _nem_ra(cau, *a, **k):
+	raise _Dung(cau)
+
+
+@ca("v975 sửa đơn từ thẻ: người không phải Sales bị chặn; đơn vừa đổi ở máy khác, đơn đã khoá thì không ghi đè")
 def _may_chu():
 	from vagabond import don_erp as E
 
-	class Dung(Exception):
-		pass
-
-	def nem_ra(cau, *a, **k):
-		raise Dung(cau)
-	with um.patch.object(E.frappe, "throw", nem_ra, create=True):
+	with um.patch.object(E.frappe, "throw", _nem_ra, create=True):
 		with um.patch.object(E, "_duoc_ghi", lambda: False):
-			nem("không quyền", lambda: E.luu(None, "{}"), Dung)
-		with um.patch.object(E, "_duoc_ghi", lambda: True), um.patch.object(E.cua_don, "bat", lambda: False):
-			nem("chưa bật", lambda: E.luu(None, "{}", khoa_gui="x" * 20), Dung)
+			for ham in (lambda: E.luu_the("VGB2701E0001", "{}", ""), lambda: E.mo_the("VGB2701E0001"), lambda: E.xem_the("VGB2701E0001", "{}"), lambda: E.tong_the("VGB2701E0001", "{}")):
+				nem("không quyền", ham, _Dung)
 		r, o = types.SimpleNamespace(name="VGB2701E0001", modified="2027-01-02 10:00:01", giao_luc=GIO), dict(_don(), id="VGB2701E0001")
 		ghi = []
 		with um.patch.object(E, "_duoc_ghi", lambda: True), um.patch.object(E, "_doc", lambda ma, khoa=False: (r, o)), um.patch.object(E, "_ly_do_khoa", lambda o: ""), \
 				um.patch.object(E, "get_datetime", lambda v: v), um.patch.object(E.cua_don, "sua", lambda *a, **k: ghi.append(a)):
-			nem("bản cũ", lambda: E.luu("VGB2701E0001", "{}", phien_ban="2027-01-02 10:00:00"), Dung)
-			nem("trả quá tổng", lambda: E.ghi_da_tra("VGB2701E0001", "tien_mat", 999999999), Dung)
+			nem("bản cũ", lambda: E.luu_the("VGB2701E0001", "{}", "2027-01-02 10:00:00"), _Dung)
+			try:
+				E.luu_the("VGB2701E0001", "{}", None)
+			except _Dung as e:
+				dung("không gửi phiên bản cũng là bản cũ", "máy khác" in str(e))
+			nem("trả quá tổng", lambda: E.ghi_da_tra("VGB2701E0001", "tien_mat", 999999999), _Dung)
+			with um.patch.object(E, "_ly_do_khoa", lambda o: "Đơn đang giao."):
+				nem("đã khoá, mở thẻ", lambda: E.mo_the("VGB2701E0001"), _Dung)
+				nem("đã khoá, lưu", lambda: E.luu_the("VGB2701E0001", "{}", "2027-01-02 10:00:01"), _Dung)
 		la("không ghi gì", ghi, [])
 
 
-@ca("v965 cửa hàng đã đóng: đơn mới không chọn được, đơn đang nằm ở đó mở ra vẫn thấy đúng cửa hàng")
-def _cua_hang_dong():
-	from vagabond import diem_ban
+@ca("v975 thẻ Tạo đơn cho đơn web: đủ ô của đơn, không điền Sales hay cách trả; cửa hàng đã đóng chỉ thấy khi đơn đang nằm ở đó")
+def _mo_the():
 	from vagabond import don_erp as E
-	from vagabond import so_don
+	from vagabond import nhap_khach
 
-	dang_mo = lambda chi_bat=False: [c for c in CH if c["ma"] == "TCV" or not chi_bat]  # noqa: E731
-	with um.patch.object(so_don, "_kiem_quyen", lambda: None), um.patch.object(diem_ban, "ds", dang_mo), um.patch.object(E, "_ds_ch", lambda: CH), \
-			um.patch.object(E, "_duoc_ghi", lambda: True), um.patch.object(E.cua_don, "bat", lambda: True), um.patch.object(E, "nowdate", lambda: "2027-01-02"), \
-			um.patch.object(E, "_xem", lambda ma: {"p": {"cua_hang": "KH2"}}):
-		la("đơn mới", [c["ma"] for c in E.mo()["cua_hang"]], ["TCV"])
-		la("đơn cũ ở cửa hàng đã đóng", [c["ma"] for c in E.mo("VGB2701E0001")["cua_hang"]], ["TCV", "KH2"])
+	r = types.SimpleNamespace(name="VGB2701E0001", modified="2027-01-02 10:00:01", giao_luc=GIO, nguon="Web")
+	mo = lambda: {"cua_hang": [{"ma": "TCV", "ten": "9TCV", "ngan": "9TCV", "dia_chi": ""}], "p": {"ten": "Nháp khác"}, "da_len": [1]}  # noqa: E731
+	for ghi, mong in (("Cửa hàng làm và giao: Tiệm Giả 2", ["TCV", "KH2"]), ("Cửa hàng làm và giao: Tiệm Giả 1", ["TCV"])):
+		o = dict(_don(note=ghi + "\nÍt ngọt"), id=r.name, prepaid=50000)
+		with um.patch.object(E, "_duoc_ghi", lambda: True), um.patch.object(E, "_doc", lambda ma, khoa=False: (r, o)), um.patch.object(E, "_ly_do_khoa", lambda o: ""), \
+				um.patch.object(E, "get_datetime", lambda v: v), um.patch.object(E, "_ds_ch", lambda: CH), um.patch.object(E.D, "_the_tao_don", lambda ht: mo()), \
+				um.patch.object(nhap_khach, "tim_theo_sdt", lambda s: ""):
+			k = E.mo_the(r.name)
+		la("cửa hàng", [c["ma"] for c in k["cua_hang"]], mong)
+		la("ô", (k["p"]["ten"], k["p"]["ghi_chu"], k["p"]["sales"], k["p"]["thanh_toan"], [m["sl"] for m in k["p"]["mon"]], k["da_len"]), ("Khách Giả", "Ít ngọt", "", "", [2, 1], []))
+		la("sửa", (k["sua"]["don_goc"], k["sua"]["da_tra"], k["sua"]["tong_cu"], k["ma"]), (1, 50000, 280000, ""))
+
+
+@ca("v975 ô của đơn qua thẻ rồi về lại không đổi gì; dòng quà, món ngừng bán giữ nguyên; món mới phải còn bán; tự lấy thì không phí giao")
+def _doi_o():
+	o = _don(note="Cửa hàng làm và giao: Tiệm Giả 1\nDòng một\nDòng hai", note_print="Chúc vui",
+		items=[{"variation_id": "A", "quantity": 1, "is_bonus_product": True}, {"variation_id": "A", "quantity": 2, "discount_each_product": 5000}])
+	m = F.ra_man(o, GIO, CH)
+	p = F.ra_the(m)
+	ve, loi = F.tu_the(p, m, {})
+	la("đi rồi về", (F.thay_doi(m, ve), loi), ([], []))
+	dung("không gửi lại món khi không đổi", "items" not in F.than_don(ve, o, CH))
+	p2 = json.loads(json.dumps(p))
+	p2["mon"][1]["sl"] = 3
+	p2["mon"].append({"ma": "B", "sl": 1})
+	p2["mon"].append({"ma": "TAT", "ten": "Bánh Ngừng", "sl": 1})
+	m2, loi = F.tu_the(p2, m, {"B": "Bánh B"})
+	la("món mới ngừng bán", loi, ["Món Bánh Ngừng không có trong danh mục đang bán."])
+	dong = F.than_don(m2, o, CH)["items"]
+	la("dòng gửi", [(x["variation_id"], x["quantity"], x["is_bonus_product"], x["discount_each_product"]) for x in dong], [("A", 1, True, 0), ("A", 3, False, 5000), ("B", 1, False, 0)])
+	# Đổi mã ở dòng cũ thì không được hưởng giảm giá, quà của dòng đó.
+	p3 = dict(p, mon=[dict(p["mon"][0], ma="B")])
+	la("đổi mã", [(x["variation_id"], x["is_bonus_product"]) for x in F.than_don(F.tu_the(p3, m, {"B": "Bánh B"})[0], o, CH)["items"]], [("B", False)])
+	la("đổi sang món ngừng bán", len(F.tu_the(p3, m, {})[1]), 1)
+	la("tự lấy", F.tu_the(dict(p, tai_quay=1, phi_giao=30000), m, {})[0]["phi_giao"], 0)
+	la("người nhận là người đặt", F.tu_the(dict(p, nguoi_nhan_la_nguoi_dat=1, ten_nhan="Ai Đó"), m, {})[0]["ten_nhan"], "Khách Giả")
+
+
+@ca("v975 ô còn thiếu khi sửa: đơn web không có Sales, cách trả nên không đòi; ô đơn gốc thiếu sẵn không chặn; xoá ô đang có thì đòi; đổi giảm giá phải có lý do")
+def _thieu():
+	cu, x = [("khung_gio", "Chưa chọn khung giờ.")], [("sales", "a"), ("thanh_toan", "b"), ("khung_gio", "c"), ("dia_chi", "Chưa có địa chỉ."), ("ly_do_giam", "Ghi lý do.")]
+	la("không đổi giảm", F.thieu_the(x, cu, False), [("dia_chi", "Chưa có địa chỉ.")])
+	la("đổi giảm", F.thieu_the(x, cu + [("ly_do_giam", "z")], True), [("dia_chi", "Chưa có địa chỉ."), ("ly_do_giam", "Ghi lý do.")])
+
+
+@ca("v975 thẻ Tạo đơn không có hội thoại: không bao giờ đọc nhầm hội thoại bất kỳ; công tắc tắt thì không mở, không lưu, không lên đơn; không gửi QR vào chat")
+def _ngoai_chat():
+	from vagabond import hop_thu_don as D
+
+	doc = []
+	with um.patch.object(D.frappe.db, "get_value", lambda *a, **k: doc.append(a) or types.SimpleNamespace(name="HT-NGUOI-KHAC")):
+		la("mã rỗng", [dict(D._ht(x, ["name", "khach"])) for x in (None, "")], [{}, {}])
+	la("không hỏi cơ sở dữ liệu", doc, [])
+	with um.patch.object(D.frappe, "throw", _nem_ra, create=True), um.patch.object(D.hop_thu, "_kiem", lambda: None), um.patch.object(D.cua_don, "bat", lambda: False), \
+			um.patch.object(D, "_sach", lambda d: ({"mon": [], "sdt": "", "phi_giao": 0, "mien_phi": 0, "giam": 0}, [])):
+		nem("mở", lambda: D.mo_tao_don(), _Dung)
+		nem("mở với chuỗi rỗng", lambda: D.mo_tao_don(""), _Dung)
+		nem("lưu", lambda: D.luu_nhap(None, None, "{}"), _Dung)
+		d = types.SimpleNamespace(trang_thai="Đã lên đơn", ma_don="VGB2701E0001", get=lambda k: None)
+		with um.patch.object(D.frappe, "get_doc", lambda *a: d, create=True):
+			nem("QR", lambda: D.gui_qr("NHAP-1"), _Dung)
 
 
 @ca("v965 dựng đơn ở máy chủ: thẻ khung giờ và thẻ yêu cầu cùng đọc được tên, mốc giao lưu một dạng UTC, sửa không gửi ngày thì giữ mốc cũ")

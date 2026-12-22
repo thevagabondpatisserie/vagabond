@@ -1,9 +1,9 @@
 """v965 ca TÍCH HỢP: bỏ hẳn Pancake, đơn nằm ở sổ đơn ERP (anh Việt 22/12/2026).
 
 Trên ERPNext thật, công tắc bật trong Cài đặt riêng của ca, "Vẫn đọc đơn cũ" tắt, mọi lượt ra mạng bị cấm:
-  1. Lên đơn từ màn, bấm hai lần ra một đơn; đơn sang Vận đơn đúng món, tiền thu hộ; sửa, xác nhận, huỷ;
+  1. Lên đơn bằng thẻ Tạo đơn không có hội thoại, bấm hai lần ra một đơn; đơn sang Vận đơn đúng món, tiền thu hộ; sửa, xác nhận, huỷ;
      bản cũ không ghi đè; không sinh bút toán, dòng kho.
-  2. Đơn web, chat, đơn tặng gọi API đơn như cũ thì vào sổ đơn ERP; giá theo ERP.
+  2. Đơn web, chat, đơn tặng gọi API đơn như cũ thì vào sổ đơn ERP; giá theo ERP; sửa bằng thẻ Tạo đơn.
   3. Tiền chuyển khoản có mã đơn (đứng đầu hay cuối nội dung) lên đơn đúng một lần; dòng mang hai mã bỏ qua.
   4. H10.5: hoá đơn nháp từ đơn ERP bằng đúng tổng đơn, đối chiếu ngược về đơn; chưa ghi sổ, không bút toán.
 
@@ -19,6 +19,8 @@ from frappe.utils import add_days, flt, today
 from vagabond import cua_don as C
 from vagabond import don_erp as E
 from vagabond import don_erp_thuan as F
+from vagabond import hop_thu_don as D
+from vagabond import sua_don as SD
 from vagabond import van_don as vd
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, khong_nem, la
@@ -28,6 +30,7 @@ from vagabond.khung.kiem_that.thu_ho_so_tt_v445 import _tk_ngan_hang
 from vagabond.khung.kiem_that.thu_sepay_mb_247 import _tai_khoan_cong_ty_moi
 
 NGAY = str(add_days(today(), 3653))
+CUA_HANG = {"ma": "KT965", "ten": "Tiệm Kiểm 965", "ngan": "KT965", "nhan": "Nhận tại Tiệm Kiểm 965", "dia_chi": "9 Đường Giả"}
 
 
 def nem(nhan, ham, loai=frappe.ValidationError):
@@ -51,7 +54,10 @@ def _canh():
 			frappe.db.set_single_value(C.CD, o, v, update_modified=False)
 		C.quen()
 		st.callback(C.quen)
-		for p in (patch.object(C, "_giu_ben", lambda: None), patch.object(C, "_keo_ngay", lambda giao: None), patch("requests.get", _cam_mang),
+		cfg = lambda: frappe._dict(pancake_shop_id="THU")  # noqa: E731
+		for p in (patch.object(frappe.db, "commit", lambda *a, **k: None), patch("vagabond.lib.cfg", cfg), patch("vagabond.lib.key", lambda *a: "THU"),
+				patch("vagabond.pickup.ds", lambda *a, **k: [CUA_HANG]), patch.object(D, "_sales_hop_le", lambda: {frappe.session.user}),
+				patch.object(C, "_giu_ben", lambda: None), patch.object(C, "_keo_ngay", lambda giao: None), patch("requests.get", _cam_mang),
 				patch("requests.post", _cam_mang), patch("requests.put", _cam_mang)):
 			st.enter_context(p)
 		yield
@@ -64,13 +70,24 @@ def _banh(gia):
 
 
 def _p(ma, sl=2, **k):
-	return dict({"ten": "Khách Kiểm 965", "sdt": "0900000965", "nhan_rieng": 0, "tu_lay": 0, "cua_hang": "", "dia_chi": "1 Đường Giả, Phường Mẫu, TP Thử",
-		"ngay": NGAY, "khung_gio": "9h - 11h", "mon": [{"ma": ma, "sl": sl}], "phi_giao": 30000, "giam": 10000, "loi_chuc": "Chúc vui", "ghi_chu": "Ít ngọt",
-		"the": [], "hd": 0}, **k)
+	"""Nội dung thẻ Tạo đơn Sales gõ."""
+	return dict({"ten": "Khách Kiểm 965", "sdt": "0900000965", "nguoi_nhan_la_nguoi_dat": 1, "tai_quay": 0, "cua_hang": "KT965", "dia_chi": "1 Đường Giả, Phường Mẫu, TP Thử",
+		"ngay": NGAY, "khung_gio": "9h - 11h", "mon": [{"ma": ma, "sl": sl}], "phi_giao": 30000, "mien_phi": 0, "giam": 10000, "ly_do_giam": "Khách quen",
+		"loi_chuc": "Chúc vui", "ghi_chu": "Ít ngọt", "the": [], "thanh_toan": "chuyen_khoan", "sales": frappe.session.user, "vat": 0}, **k)
 
 
-def _luu(p, ma=None, **k):
-	return khong_nem("lưu", lambda: E.luu(ma, json.dumps(p), **k))
+def _nhap(p):
+	return khong_nem("lưu nháp ngoài chat", lambda: D.luu_nhap(None, None, json.dumps(p)))["ma"]
+
+
+def _len(p):
+	"""Lên đơn bằng thẻ Tạo đơn không có hội thoại -> đơn trong sổ đơn ERP."""
+	r = khong_nem("lên đơn", lambda: D.len_don(_nhap(p)))
+	return E.mo(r["ma_don"])["don"] if r else None
+
+
+def _sua(ma, p, pb):
+	return khong_nem("cập nhật đơn", lambda: SD.cap_nhat_don(ma, json.dumps(p), pb))
 
 
 def _keo():
@@ -98,30 +115,36 @@ def _so_sach(ma):
 		frappe.db.count("Payment Entry", {"reference_no": ["like", "%" + ma + "%"]}))
 
 
-@ca("v965 lên đơn từ màn: bấm hai lần ra một đơn, giá theo ERP; Vận đơn có ngay đúng món, đúng tiền thu; sửa, ghi đã trả, xác nhận chạy theo; bản cũ không ghi đè; huỷ thì Vận đơn huỷ; không chứng từ kế toán")
+@ca("v965 lên đơn bằng thẻ Tạo đơn không có chat: bấm hai lần ra một đơn, giá theo ERP; Vận đơn có ngay đúng món, đúng tiền thu; sửa, ghi đã trả, xác nhận chạy theo; bản cũ không ghi đè; huỷ thì Vận đơn huỷ; không chứng từ kế toán")
 def _vong_doi():
 	ma = _banh(270000)
 	with _canh():
-		khoa = frappe.generate_hash(length=24)
-		d = _luu(_p(ma), khoa_gui=khoa)
-		if not d:
+		n = _nhap(_p(ma))
+		la("nháp của Sales mở lại còn đủ", [(k["ma"], k["p"]["ten"], k["p"]["giam"]) for k in [D.mo_tao_don()]], [(n, "Khách Kiểm 965", 10000)])
+		r = khong_nem("lên đơn", lambda: D.len_don(n))
+		if not r:
 			return
+		d = E.mo(r["ma_don"])["don"]
 		dung("mã đơn", C.la_ma(d["ma"]))
 		la("tiền", (d["tien"]["tong"], d["tien"]["con"], d["tt"]), (560000, 560000, 0))
-		la("bấm lại cùng khoá", _luu(_p(ma), khoa_gui=khoa)["ma"], d["ma"])
-		la("một đơn", frappe.db.count(C.DT, {"khoa_gui": khoa}), 1)
+		la("bấm lại", D.len_don(n)["ma_don"], d["ma"])
+		la("một đơn, nguồn Sales", [(x.name, x.nguon) for x in frappe.get_all(C.DT, filters={"sdt": "0900000965", "giao_luc": [">=", NGAY]}, fields=["name", "nguon"])], [(d["ma"], "Sales lên đơn")])
+		la("lên xong thẻ trống, nhắc đơn vừa lên", [(k["ma"], [x["ma_don"] for x in k["da_len"]][:1]) for k in [D.mo_tao_don()]], [("", [d["ma"]])])
 		_keo_khi_pancake_hong()
 		v = _vd(d["ma"])
 		dung("có Vận đơn dù Pancake hỏng", bool(v))
 		if not v:
 			return
 		la("Vận đơn", (str(v.ngay_giao), v.khach, v.tag_gio, [(m.ma_hang, flt(m.so_luong)) for m in v.mon], flt(v.tien_thu_ho)), (NGAY, "Khách Kiểm 965", "9h - 11h", [(ma, 2.0)], 560000.0))
-		m = E.mo(d["ma"])["don"]
-		frappe.db.set_value("Item", ma, {"standard_rate": 999000, "disabled": 1}, update_modified=False)
+		m = khong_nem("mở thẻ Sửa đơn dù đã có Vận đơn", lambda: SD.mo_sua_don(d["ma"]))
+		frappe.db.set_value("Item", ma, "standard_rate", 999000, update_modified=False)
 		p = dict(m["p"], dia_chi="2 Đường Mới, Phường Mẫu", mon=[dict(m["p"]["mon"][0], sl=3)])
-		s = _luu(p, d["ma"], phien_ban=m["phien_ban"])
-		la("đổi số, giữ giá lúc lên dù món đổi giá, ngừng bán", s["tien"]["tong"], 830000)
-		nem("màn cũ không ghi đè", lambda: E.luu(d["ma"], json.dumps(p), phien_ban="2020-01-01 00:00:00"))
+		x = khong_nem("xem trước", lambda: SD.xem_sua(d["ma"], json.dumps(p)))
+		la("xem trước chưa ghi", (x["tong_cu"], x["tong_moi"], x["loi"], E.mo(d["ma"])["don"]["tien"]["tong"]), (560000, 830000, [], 560000))
+		pb = m["sua"]["phien_ban"]
+		_sua(d["ma"], p, pb)
+		la("đổi số, giữ giá lúc lên dù món đổi giá", E.mo(d["ma"])["don"]["tien"]["tong"], 830000)
+		nem("màn cũ không ghi đè", lambda: SD.cap_nhat_don(d["ma"], json.dumps(p), "2020-01-01 00:00:00"))
 		dung("lưu vết", "2 thành 3" in " ".join(frappe.get_all("Comment", filters={"reference_doctype": C.DT, "reference_name": d["ma"]}, pluck="content")))
 		la("ghi đã trả", khong_nem("ghi", lambda: E.ghi_da_tra(d["ma"], "tien_mat", 300000))["tien"]["con"], 530000)
 		la("ghi lại cùng cách là thay, không cộng", khong_nem("ghi", lambda: E.ghi_da_tra(d["ma"], "tien_mat", 200000))["tien"]["con"], 630000)
@@ -131,7 +154,7 @@ def _vong_doi():
 		v = _vd(d["ma"])
 		la("Vận đơn theo bản sửa", (v.dia_chi, flt(v.mon[0].so_luong), flt(v.tien_thu_ho), frappe.db.count("Van Don", {"pancake_id": d["ma"]})), ("2 Đường Mới, Phường Mẫu", 3.0, 630000.0, 1))
 		frappe.db.set_value("Van Don", v.name, "trang_thai", "Đang giao", update_modified=False)
-		nem("đang giao thì khoá sửa", lambda: E.luu(d["ma"], json.dumps(p), phien_ban=E.mo(d["ma"])["don"]["phien_ban"]))
+		nem("đang giao thì khoá sửa", lambda: SD.cap_nhat_don(d["ma"], json.dumps(p), None))
 		nem("đang giao thì khoá huỷ", lambda: E.doi_trang_thai(d["ma"], 6, "Khách đổi ý"))
 		frappe.db.set_value("Van Don", v.name, "trang_thai", "Chờ giao", update_modified=False)
 		h = khong_nem("huỷ", lambda: E.doi_trang_thai(d["ma"], 6, "Khách đổi ý"))
@@ -172,13 +195,42 @@ def _cua_api():
 		la("đơn ERP vẫn đọc được", C.qua(requests).get(ds + "/" + o["id"]).status_code, 200)
 
 
+@ca("v975 sửa đơn web bằng thẻ Tạo đơn: mở đủ ô, giữ quà tặng và giá lúc đặt dù món đã ngừng bán; xem trước không ghi; bản cũ không ghi đè; Vận đơn theo; không chứng từ kế toán")
+def _sua_don_web():
+	import requests
+
+	from vagabond.lib import PANCAKE
+
+	ma, moi = _banh(100000), _banh(40000)
+	with _canh():
+		r = khong_nem("đơn web vào", lambda: C.qua(requests).post(PANCAKE + "/shops/1/orders", json={"bill_full_name": "Khách Kiểm 965", "bill_phone_number": "0900000965",
+			"estimate_delivery_date": NGAY + "T03:00:00", "shipping_fee": 20000, "note": "Dòng một\nDòng hai", "items": [{"variation_id": ma, "quantity": 2},
+			{"variation_id": ma, "quantity": 1, "is_bonus_product": True}], "shipping_address": {"full_name": "Khách Kiểm 965", "phone_number": "0900000965", "address": "1 Đường Giả, Phường Mẫu"}}))
+		d = r.json()["data"]["id"]
+		k = khong_nem("mở thẻ", lambda: SD.mo_sua_don(d))
+		la("ô của thẻ", (k["sua"]["don_goc"], k["sua"]["tong_cu"], k["p"]["ghi_chu"], [(m["sl"], m["qua"]) for m in k["p"]["mon"]]), (1, 220000, "Dòng một\nDòng hai", [(2, 0), (1, 1)]))
+		frappe.db.set_value("Item", ma, {"standard_rate": 999000, "disabled": 1}, update_modified=False)
+		p = dict(k["p"], cua_hang="", dia_chi="2 Đường Mới, Phường Mẫu", mon=[dict(k["p"]["mon"][0], sl=3), k["p"]["mon"][1], {"ma": moi, "sl": 1}])
+		la("tổng trên thẻ", khong_nem("tính", lambda: D.xem_tong(json.dumps(p), d))["tong"]["tong"], 360000)
+		x = khong_nem("xem trước", lambda: SD.xem_sua(d, json.dumps(p)))
+		la("xem trước chưa ghi", (x["tong_moi"], x["loi"], C.doc(d)["total_price_after_sub_discount"]), (360000, [], 220000))
+		nem("bản cũ", lambda: SD.cap_nhat_don(d, json.dumps(p), "2020-01-01 00:00:00"))
+		la("đã lưu", _sua(d, p, k["sua"]["phien_ban"])["tong"], 360000)
+		la("dòng món", [(m["variation_id"], m["quantity"], bool(m.get("is_bonus_product"))) for m in C.doc(d)["items"]], [(ma, 3, False), (ma, 1, True), (moi, 1, False)])
+		la("lưu lại y nguyên thì không đổi gì", (_sua(d, SD.mo_sua_don(d)["p"], SD.mo_sua_don(d)["sua"]["phien_ban"]) or {}).get("khong_doi"), 1)
+		_keo()
+		v = _vd(d)
+		la("Vận đơn", (v.dia_chi, flt(v.tien_thu_ho)), ("2 Đường Mới, Phường Mẫu", 360000.0))
+		la("không chứng từ", _so_sach(d), (0, 0, 0))
+
+
 @ca("v965 tiền chuyển khoản mang mã đơn: lên đơn đúng một lần dù quét lại, dòng thứ hai cộng thêm, dòng mang hai mã bỏ qua, đơn giao đã lâu thôi dò; đủ tiền thì trang QR báo đã thanh toán; dòng sao kê không bị sửa")
 def _tien():
 	ct = nen.cong_ty()
 	ma, ba = _banh(100000), _tai_khoan_cong_ty_moi(_tk_ngan_hang(ct)).name
 	with _canh(), patch.object(frappe.db, "commit", lambda *a, **k: None), patch.object(frappe.db, "rollback", lambda *a, **k: None):
-		a = _luu(_p(ma, phi_giao=0, giam=0), khoa_gui=frappe.generate_hash(length=24))["ma"]
-		b = _luu(_p(ma, phi_giao=0, giam=0), khoa_gui=frappe.generate_hash(length=24))["ma"]
+		a = _len(_p(ma, phi_giao=0, giam=0))["ma"]
+		b = _len(_p(ma, phi_giao=0, giam=0))["ma"]
 		yc = frappe.get_doc({"doctype": "Vagabond Yeu Cau TT", "ma_don": a, "ma_bam": frappe.generate_hash(length=16), "so_tien": 200000, "tinh_trang": "Cho thanh toan"})
 		yc.insert(ignore_permissions=True)
 		g = _sao_ke(ba, 150000, a)
@@ -197,7 +249,7 @@ def _tien():
 			khong_nem("quét đơn đã giao", lambda: C.quet_tien([b]))
 			la("đơn giao %s ngày trước" % lui, C.doc(b)["prepaid"], mong)
 		# Sales ghi tay trước rồi sao kê báo về: cùng một khoản, đơn chỉ nhận một lần.
-		c = _luu(_p(ma, phi_giao=0, giam=0), khoa_gui=frappe.generate_hash(length=24))["ma"]
+		c = _len(_p(ma, phi_giao=0, giam=0))["ma"]
 		khong_nem("ghi tay", lambda: E.ghi_da_tra(c, "chuyen_khoan", 150000))
 		_sao_ke(ba, 150000, c)
 		khong_nem("quét sau ghi tay", lambda: C.quet_tien([c]))
@@ -219,7 +271,8 @@ def _hoa_don():
 
 	ma, ct = _banh(108000), nen.cong_ty()
 	with _canh():
-		d = _luu(_p(ma, phi_giao=0, giam=16000), khoa_gui=frappe.generate_hash(length=24), xac_nhan=1)["ma"]
+		d = _len(_p(ma, phi_giao=0, giam=16000))["ma"]
+		khong_nem("khách chốt", lambda: E.doi_trang_thai(d, 1))
 		o = C.doc(d)
 		la("tổng đơn", o["total_price_after_sub_discount"], 200000)
 		rows, thieu = ban_hang._dong_hang(o)

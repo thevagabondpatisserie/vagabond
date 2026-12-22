@@ -94,6 +94,17 @@ def _doc_pancake(d):
 	return _doc_don_pancake(c, k, d.don_pancake) if d.don_pancake else None
 
 
+def _don_goc(ma):
+	"""v975: màn Quản lý đơn hàng đặt trước mở sửa bằng mã đơn trong sổ đơn ERP. Đơn lên từ thẻ Tạo đơn
+	(có hay không có chat) thì sửa trên chính bản ghi thẻ đó; đơn web, đơn tặng không có bản ghi thẻ thì
+	don_erp lo. Trả (mã bản ghi thẻ, mã đơn ERP), đúng một ô có giá trị."""
+	if not cua_don.la_ma(ma):
+		return ma, ""
+	ma = str(ma).strip().upper()
+	the = frappe.db.get_value(DT, {"don_pancake": ma, "trang_thai": "Đã lên đơn"}, "name")
+	return (the, "") if the else ("", ma)
+
+
 def _kiem_mo(d, p, khoa=False):
 	"""(nguồn, đơn Pancake đọc về) hoặc ném câu khoá."""
 	n = S.nguon(d.as_dict())
@@ -103,6 +114,15 @@ def _kiem_mo(d, p, khoa=False):
 			"Cập nhật đơn Pancake ở Cài đặt trợ lý, mục Kết nối kênh." % (d.ma_don or ""), title="Chưa sửa được")
 	don_pc = _doc_pancake(d) if n == "Pancake" and d.trang_thai == "Đã lên đơn" and not p.get("don_web") else None
 	n, tt = _tinh_trang(d, p, khoa, don_pc)
+	if don_pc and cua_don.la_ma(d.don_pancake):
+		# Đơn ERP vào Vận đơn ngay lúc lên, nên có vận đơn không phải là khoá: chỉ khoá khi xe đã đi,
+		# đã giao, đã huỷ hoặc hoá đơn đã ghi sổ. Cùng một phép với nút Huỷ, Ghi đã trả của đơn.
+		from vagabond import don_erp
+
+		loi = don_erp._ly_do_khoa(don_pc)
+		if loi:
+			frappe.throw(loi, title="Chưa sửa được đơn %s" % (d.ma_don or ""))
+		tt["van_don"] = ""
 	loi = S.ly_do_khoa(n, tt)
 	if loi:
 		frappe.throw(cua_don.chu(loi, d.don_pancake) if d.don_pancake else loi, title="Chưa sửa được đơn %s" % (d.ma_don or ""))
@@ -143,8 +163,12 @@ def _ten_sales():
 
 
 def _cau_tien(d, c, p, n):
-	cau = S.cau_tien(c, p.get("thanh_toan"), n)
-	return cua_don.chu(cau, d.don_pancake) if d.don_pancake else cau
+	return S.cau_tien(c, p.get("thanh_toan"), _noi_tien(d, n))
+
+
+def _noi_tien(d, n):
+	"""Đơn trong sổ đơn ERP biết đủ số đã trả như phiếu đặt ERP, nên mã QR phần còn thiếu gửi được ngay."""
+	return "ERP" if cua_don.la_ma(d.don_pancake) else n
 
 
 def _da_tra(d, p, n):
@@ -152,6 +176,8 @@ def _da_tra(d, p, n):
 		from vagabond import don_chat_erp
 
 		return int(flt((don_chat_erp.tom_tat(d.phieu_dat) or {}).get("da_chuyen")))
+	if cua_don.la_ma(d.don_pancake):
+		return int(flt((cua_don.doc(d.don_pancake) or {}).get("prepaid")))
 	yc = frappe.get_all("Vagabond Yeu Cau TT", filters={"ma_don": str(d.ma_don or ""), "tinh_trang": ["!=", "Da huy"]},
 		fields=["name", "so_tien", "noi_dung_ck", "tinh_trang", "creation"], limit_page_length=0)
 	khop = [y.name for y in yc if y.tinh_trang != "Da thanh toan" and D._sao_ke_khop(y)]
@@ -168,15 +194,20 @@ def p_sua(ma, du_lieu):
 def mo_sua_don(ma=None):
 	"""Thẻ Tạo đơn ở chế độ Sửa đơn: dữ liệu của đúng đơn đã lên, phiên bản để chống hai người sửa đè."""
 	hop_thu._kiem()
+	ma, ma_erp = _don_goc(ma)
+	if ma_erp:
+		from vagabond import don_erp
+
+		return don_erp.mo_the(ma_erp)
 	d, p = _doc(ma)
 	n, _pc = _kiem_mo(d, p)
-	kq = D.mo_tao_don(d.hoi_thoai)
+	kq = D._the_tao_don(d.hoi_thoai)
 	kq["p"] = _p_cu(p)
 	kq["tong"] = t.tinh_tong(kq["p"].get("mon"), kq["p"].get("phi_giao"), kq["p"].get("mien_phi"), kq["p"].get("giam"), 0)
 	kq["ma"] = ""
 	kq["trang_thai"] = "Nháp"
 	kq["sua"] = {"ma": d.name, "ma_don": d.ma_don, "nguon": n, "tong_cu": int(d.tong or 0), "phien_ban": _phien_ban(d.modified),
-		"giu_giam": 1 if n == "ERP" else 0}
+		"giu_giam": 1 if n == "ERP" else 0, "trong_erp": 1 if n == "ERP" or cua_don.la_ma(d.don_pancake) else 0}
 	return kq
 
 
@@ -184,6 +215,11 @@ def mo_sua_don(ma=None):
 def xem_sua(ma=None, du_lieu=None):
 	"""Xem trước: các thay đổi, tổng cũ và mới, tiền đã trả, chênh lệch. Không ghi gì."""
 	hop_thu._kiem()
+	ma, ma_erp = _don_goc(ma)
+	if ma_erp:
+		from vagabond import don_erp
+
+		return don_erp.xem_the(ma_erp, du_lieu)
 	d, p = _doc(ma)
 	n = S.nguon(d.as_dict())
 	p_cu = _p_cu(p)
@@ -201,6 +237,11 @@ def cap_nhat_don(ma=None, du_lieu=None, phien_ban=None):
 	"""Sửa đơn gốc cùng mã. Khoá dòng đơn, kiểm lại mọi điều kiện, so phiên bản: Sales khác vừa
 	sửa đơn này thì dừng, mở lại để thấy bản mới."""
 	hop_thu._kiem()
+	ma, ma_erp = _don_goc(ma)
+	if ma_erp:
+		from vagabond import don_erp
+
+		return don_erp.luu_the(ma_erp, du_lieu, phien_ban)
 	d, p = _doc(ma, khoa=True)
 	if phien_ban and _phien_ban(d.modified) != _phien_ban(phien_ban):
 		frappe.throw("Đơn %s vừa được sửa ở máy khác. Đóng thẻ rồi bấm Sửa đơn lại để thấy bản mới." % (d.ma_don or ""),
@@ -229,12 +270,16 @@ def cap_nhat_don(ma=None, du_lieu=None, phien_ban=None):
 	cau = _cau_tien(d, c, p_moi, n)
 	D._ghi_noi_bo(d.hoi_thoai, "Đã cập nhật đơn %s: %s. Tổng %s thành %s. %s" % (d.ma_don, "; ".join(thay),
 		S._vnd(tong_cu), S._vnd(tong), cau))
+	if cua_don.la_ma(d.don_pancake):
+		from vagabond import don_erp
+
+		don_erp._vet(d.don_pancake, "Sửa đơn: %s. Tổng %s thành %s. %s" % ("; ".join(thay), S._vnd(tong_cu), S._vnd(tong), cau))
 	if c["loai"] == "tra_du" and n == "ERP":
 		frappe.get_doc("Sales Order", d.phieu_dat).add_comment("Comment", "Sửa đơn từ Chat tư vấn: khách đã trả %s, tổng mới %s, "
 			"khách trả dư %s. Kế toán hoàn tiền cho khách." % (S._vnd(da), S._vnd(tong), S._vnd(c["so"])))
 	frappe.db.commit()
 	return {"ok": 1, "ma_don": d.ma_don, "tong": tong, "tong_cu": tong_cu, "chenh": c,
-		"gui_qr": 1 if S.goi_qr_ngay(c, p_moi.get("thanh_toan"), n) else 0, "phien_ban": _phien_ban(d.modified),
+		"gui_qr": 1 if S.goi_qr_ngay(c, p_moi.get("thanh_toan"), _noi_tien(d, n)) else 0, "phien_ban": _phien_ban(d.modified),
 		"loi_nhan": "Đã cập nhật đơn %s, tổng mới %s. %s" % (d.ma_don, S._vnd(tong), cau)}
 
 
@@ -284,13 +329,15 @@ def _cap_nhat_pancake(d, p, don_pc):
 		hang.append({"variation_id": vid, "quantity": x["sl"]})
 	tong = t.tinh_tong(p["mon"], p["phi_giao"], p["mien_phi"], p["giam"], 0)
 	ten_sales = frappe.db.get_value("User", p["sales"], "full_name") or p["sales"]
-	h = frappe.db.get_value(hop_thu.DT_HT, d.hoi_thoai, ["kenh", "nguon_qc"], as_dict=True) or {}
+	h = D._ht(d.hoi_thoai, ["kenh", "nguon_qc"])
 	ch = {x["ma"]: x for x in pickup.ds()}.get(p["cua_hang"]) or {}
 	body = t.than_don_pancake(p, hang, c.pancake_shop_id, d.name, ten_sales, D.nguon_chu(h),
 		don_hang._ngay_pancake(t.moc_giao(p["ngay"], p["khung_gio"])), c.get("pancake_order_source_id"), cua_hang=ch)
 	if tong["giam"]:
 		body["items"] = don_hang._gan_giam_pancake(hang, hang_goc, {x["ma"]: x["gia"] for x in p["mon"]}, tong["giam"])
 	body = S.than_sua_pancake(body)
+	if cua_don.la_ma(d.don_pancake):
+		body["invoice_info_list"] = D._hoa_don(p)
 	try:
 		r = cua_don.qua(requests).put("%s/shops/%s/orders/%s" % (PANCAKE, c.pancake_shop_id, d.don_pancake), params={"api_key": k},
 			json=body, timeout=TIMEOUT)

@@ -1015,7 +1015,7 @@ CUA_NGO = {
 	# giám đốc; luu_diem_giao_web chỉ giám đốc, trưởng Sales, quản trị hệ thống.
 	"so_don.py": ["danh_sach", "luu_diem_giao_web"],
 	# v965 màn Đơn đặt bánh của sổ đơn ERP: mo kiểm quyền xem, các hàm ghi kiểm vai Sales.
-	"don_erp.py": ["mo", "tim_mon", "luu", "doi_trang_thai", "ghi_da_tra", "lay_qr"],
+	"don_erp.py": ["mo", "doi_trang_thai", "ghi_da_tra", "lay_qr"],
 	# v787 kiểm thử Sales 11/12: đối soát huỷ một đơn Pancake (xem trước, ghi có nhật ký).
 	"huy_don_chat.py": ["doi_soat_mot_don"],
 	"so_don_thuan.py": [],

@@ -27,11 +27,12 @@ Chưa làm ở chặng này (ghi trong PR): trừ điểm Club và link thanh to
 import json
 
 import frappe
-from frappe.utils import flt, get_datetime, now_datetime
+from frappe.utils import cint, flt, get_datetime, now_datetime, nowdate
 
 from vagabond import cua_don
 from vagabond import hop_thu_khach as hop_thu
 from vagabond import hop_thu_thuan as t
+from vagabond import so_don_erp_thuan as SD
 
 DT = "Vagabond Don Hop Thu"
 # Cột của một đơn đã lên mà bảng xem lại, chip tiền, nhịp kiểm tiền đọc. huy_luc: dấu huỷ
@@ -190,21 +191,53 @@ def mon_de_gui(tim=None, nhom=None):
 	return {"ds": _the_tu_item(rows), "nhom": chip, "tong": sum(so for _g, so in dem), "tran": t.TRAN_THE}
 
 
+NGUON_NGOAI_CHAT = "Sales lên đơn"
+
+
+def _ht(ht, cot):
+	"""Dòng hội thoại của thẻ Tạo đơn. v975: thẻ mở ngoài chat (khách gọi điện, tới tiệm) thì không có
+	hội thoại, trả dòng rỗng. Mọi nơi đọc hội thoại của đơn đi qua đây: get_value với tên trống trả
+	đại một hội thoại của khách khác."""
+	if not ht:
+		return frappe._dict()
+	return frappe.db.get_value(hop_thu.DT_HT, ht, cot, as_dict=True) or frappe._dict()
+
+
+def _loc_ngoai_chat():
+	"""Đơn lên ngoài chat không có hội thoại để gom, nên mỗi Sales một chỗ soạn riêng."""
+	return {"hoi_thoai": ["is", "not set"], "owner": frappe.session.user}
+
+
+def _kiem_ngoai_chat():
+	if not cua_don.bat():
+		frappe.throw("Lên đơn ngoài chat mở khi quản trị bật \"Bỏ Pancake, lên đơn trong ERP\". Lên đơn trên Pancake như cũ.")
+
+
 @frappe.whitelist()
 def mo_tao_don(ht=None):
 	"""Dữ liệu cho thẻ Tạo đơn: bản nháp đang dở (nếu có), điền sẵn từ hồ sơ
-	khách, sổ địa chỉ, cửa hàng, khung giờ, cách thanh toán, Sales."""
+	khách, sổ địa chỉ, cửa hàng, khung giờ, cách thanh toán, Sales. ht trống: thẻ mở ngoài chat."""
 	hop_thu._kiem()
+	if not ht:
+		_kiem_ngoai_chat()
+	return _the_tao_don(ht)
+
+
+def _the_tao_don(ht):
 	from vagabond import pickup, tang_qua_don
 
-	h = frappe.db.get_value(hop_thu.DT_HT, ht, ["name", "kenh", "khach", "sdt", "ten_hien", "ten_kenh_khach",
-		"nguon_qc", "sales", "anh_dai_dien"], as_dict=True)
-	if not h:
+	h = _ht(ht, ["name", "kenh", "khach", "sdt", "ten_hien", "ten_kenh_khach", "nguon_qc", "sales", "anh_dai_dien"])
+	if ht and not h:
 		frappe.throw("Không tìm thấy hội thoại.")
-	nhap = frappe.get_all(DT, filters={"hoi_thoai": ht, "trang_thai": ["in", ["Nháp", "Đang gửi"]]},
-		fields=["name", "du_lieu", "trang_thai", "modified"], order_by="modified desc", limit_page_length=1)
-	da_len = frappe.get_all(DT, filters={"hoi_thoai": ht, "trang_thai": "Đã lên đơn"},
-		fields=COT_DON, order_by="gui_luc desc", limit_page_length=5)
+	loc = {"hoi_thoai": ht} if ht else _loc_ngoai_chat()
+	nhap = frappe.get_all(DT, filters=dict(loc, trang_thai=["in", ["Nháp", "Đang gửi"]]),
+		fields=["name", "du_lieu", "trang_thai", "modified", "khach"], order_by="modified desc", limit_page_length=1)
+	if not ht:
+		# Ngoài chat chỉ nhắc lại đơn vừa lên hôm nay; đơn cũ nằm ở Quản lý đơn hàng đặt trước.
+		loc["gui_luc"] = [">=", nowdate()]
+		h.khach = nhap[0].khach if nhap else None
+	da_len = frappe.get_all(DT, filters=dict(loc, trang_thai="Đã lên đơn"),
+		fields=COT_DON, order_by="gui_luc desc", limit_page_length=5 if ht else 3)
 	# v757: chip tiền (Đã trả tiền, Chờ khách trả) và bảng xem lại đơn, một nguồn với tab Thông tin.
 	xem = {x["name"]: x for x in _ve_cac_don(da_len)}
 	for x in da_len:
@@ -245,14 +278,14 @@ def mo_tao_don(ht=None):
 		diem = int(frappe.db.get_value("Customer", h.khach, "vgb_diem") or 0) if frappe.db.has_column("Customer", "vgb_diem") else 0
 	return {
 		"ma": nhap[0].name if nhap else "", "trang_thai": nhap[0].trang_thai if nhap else "Nháp", "p": p, "tong": tong,
-		"da_len": da_len, "ht": {"kenh": h.kenh, "ten_kenh": t.TEN_KENH[h.kenh], "khach": h.khach or "",
+		"da_len": da_len, "ht": {"kenh": h.kenh or "", "ten_kenh": t.TEN_KENH[h.kenh] if ht else "", "khach": h.khach or "",
 			"ten_kenh_khach": h.ten_kenh_khach or "", "anh": h.anh_dai_dien or "", "nguon": nguon_chu(h)},
 		"so_dia_chi": so_dia_chi_cua(h.khach) if h.khach else [],
 		"cua_hang": pickup.ds(), "khung_gio": list(tang_qua_don.KHUNG_GIO),
 		"thanh_toan": [{"ma": a, "ten": b, "giai_thich": g, "dung": 1 if a != "the" or erp else 0} for a, b, g in t.THANH_TOAN],
-		"sales": hop_thu.ds_sales(), "diem_club": diem, "erp": erp, "ai": _co_ai(),
+		"sales": hop_thu.ds_sales(), "diem_club": diem, "erp": erp, "ai": _co_ai() if ht else 0,
 		# v777: phiên bản nháp để hai máy cùng sửa không đè nhau; phần tự điền sau tin khách.
-		"phien_ban": _phien_ban(nhap[0].modified) if nhap else "", "tu_dien": _tu_dien(ht),
+		"phien_ban": _phien_ban(nhap[0].modified) if nhap else "", "tu_dien": _tu_dien(ht) if ht else {},
 	}
 
 
@@ -366,6 +399,11 @@ def tien_cac_don(ds, khoa=False):
 			# BL-13, BL-14 (kiểm thử Sales 11/12): Pancake báo huỷ, máy ghi dấu huy_luc trên
 			# đơn chat (huy_don_chat.ap_huy_pancake). Mọi nơi gọi đọc kèm cột huy_luc (COT_DON).
 			huy = True
+		elif cua_don.la_ma(x.get("ma_don")):
+			# v975: đơn trong sổ đơn ERP: tiền đã trả (sao kê báo về và Sales ghi tay) nằm ngay trên đơn.
+			o = cua_don.doc(x.ma_don) or {}
+			da = flt(o.get("prepaid")) > 0 and flt(o.get("con_thu")) <= 0
+			huy = cint(o.get("status")) in SD.DA_HUY
 		elif pt != "tien_mat":
 			cua = yc.get(str(x.get("ma_don") or ""), [])
 			da = any(y.tinh_trang == "Da thanh toan" for y in cua)
@@ -549,6 +587,8 @@ def _erp_bat():
 
 
 def nguon_chu(h):
+	if not h.get("kenh"):
+		return NGUON_NGOAI_CHAT
 	ten = t.TEN_KENH.get(h.get("kenh"), "")
 	return ("%s · quảng cáo %s" % (ten, h.get("nguon_qc"))) if h.get("nguon_qc") else ten
 
@@ -559,8 +599,10 @@ def xem_tong(du_lieu=None, ma_sua=None):
 	đơn (v780) thì món đã có giữ giá lúc lên đơn, cùng phép với xem_sua và cap_nhat_don (Codex #722)."""
 	hop_thu._kiem()
 	if ma_sua:
-		from vagabond import sua_don
+		from vagabond import don_erp, sua_don
 
+		if cua_don.la_ma(ma_sua):
+			return don_erp.tong_the(ma_sua, du_lieu)
 		p, loi = sua_don.p_sua(ma_sua, du_lieu)
 	else:
 		p, loi = _sach(du_lieu)
@@ -574,19 +616,26 @@ def luu_nhap(ht=None, ma=None, du_lieu=None, phien_ban=None):
 	v777: máy gửi kèm phiên bản nháp đã đọc; nháp đã được máy khác lưu sau đó thì KHÔNG lưu đè,
 	trả bản trên máy chủ để màn hình gộp phần mình vừa sửa vào rồi lưu lại."""
 	hop_thu._kiem()
-	h = frappe.db.get_value(hop_thu.DT_HT, ht, ["name", "khach"], as_dict=True)
-	if not h:
+	ht = ht or None
+	h = _ht(ht, ["name", "khach"])
+	if ht and not h:
 		frappe.throw("Không tìm thấy hội thoại.")
 	p, loi = _sach(du_lieu)
 	if loi:
 		frappe.throw("<br>".join(loi), title="Chưa lưu được")
+	if not ht:
+		_kiem_ngoai_chat()
+		from vagabond import nhap_khach
+
+		# Chỉ tìm hồ sơ đã có theo số điện thoại để mở sổ địa chỉ; hồ sơ mới lập lúc đơn vào ERP.
+		h.khach = nhap_khach.tim_theo_sdt(p["sdt"]) or None
 	tong = t.tinh_tong(p["mon"], p["phi_giao"], p["mien_phi"], p["giam"], 0)["tong"]
 	luu = json.dumps({k: v for k, v in p.items()}, ensure_ascii=False)
 	if ma:
 		frappe.db.sql("select name from `tab%s` where name = %%s for update" % DT, ma)
 		d = frappe.get_doc(DT, ma)
-		if d.hoi_thoai != ht:
-			frappe.throw("Bản nháp không thuộc hội thoại này.")
+		if (d.hoi_thoai or None) != ht or (not ht and d.owner != frappe.session.user):
+			frappe.throw("Bản nháp không thuộc %s." % ("hội thoại này" if ht else "tài khoản này"))
 		if d.trang_thai != "Nháp":
 			frappe.throw("Đơn này đã lên, không sửa được nữa. Tạo đơn mới nếu khách đổi món.")
 		if phien_ban and _phien_ban(d.modified) != _phien_ban(phien_ban):
@@ -607,7 +656,7 @@ def luu_nhap(ht=None, ma=None, du_lieu=None, phien_ban=None):
 	pb = _phien_ban(d.modified)
 	frappe.db.commit()
 	return {"ok": 1, "ma": d.name, "tong": tong, "thieu": t.thieu_de_len_don(p), "o_thieu": [o for o, _c in t.o_thieu(p)],
-		"phien_ban": pb}
+		"phien_ban": pb, "khach": h.khach or ""}
 
 
 # ---------------------------------------------------------------- v754 Điền từ chat
@@ -924,11 +973,11 @@ def _gan_don(d, ht, p, pid, did, phieu_dat=None, chu_noi_bo=None):
 	d.gui_luc = d.gui_luc or now_datetime()
 	d.gui_boi = d.gui_boi or frappe.session.user
 	d.save(ignore_permissions=True)
-	h = frappe.db.get_value(hop_thu.DT_HT, ht, ["khach", "giai_doan"], as_dict=True) or {}
+	h = _ht(ht, ["khach", "giai_doan"])
 	if h.get("giai_doan") in ("Mới hỏi", "Tư vấn"):
 		frappe.db.set_value(hop_thu.DT_HT, ht, "giai_doan", "Lên đơn")
 	try:
-		_ghi_so_dia_chi(h.get("khach"), p)
+		_ghi_so_dia_chi(h.get("khach") or (None if ht else d.khach), p)
 	except Exception:
 		frappe.log_error(title="Chat tư vấn khách: chưa ghi được sổ địa chỉ", message=frappe.get_traceback())
 	_ghi_noi_bo(ht, chu_noi_bo or "Đã lên đơn %s %s, khách cần trả %s đ." % (did, "trong ERP" if phieu_dat or cua_don.la_ma(did) else "trên Pancake",
@@ -940,7 +989,18 @@ def _gan_don(d, ht, p, pid, did, phieu_dat=None, chu_noi_bo=None):
 	frappe.db.commit()
 
 
+def _hoa_don(p):
+	"""Thông tin hoá đơn công ty của thẻ, dạng đơn nhận; không lấy hoá đơn thì rỗng."""
+	from vagabond import don_hang
+
+	if not (p.get("vat") and p.get("mst")):
+		return []
+	return don_hang._hoa_don_pancake({"tax_code": p["mst"], "name": p.get("ten_cty"), "address": p.get("dia_chi_cty"), "email": p.get("email_hd")}) or []
+
+
 def _ghi_noi_bo(ht, chu):
+	if not ht:
+		return
 	import secrets
 
 	frappe.get_doc({"doctype": hop_thu.DT_TIN, "hoi_thoai": ht, "chieu": "Nội bộ", "loai": "Chữ", "noi_dung": chu,
@@ -957,7 +1017,8 @@ def len_don(ma=None):
 	hop_thu._kiem()
 	from vagabond import don_chat_erp
 
-	if don_chat_erp.bat():
+	# Đơn ngoài chat luôn vào sổ đơn ERP, không theo công tắc riêng của đơn chat.
+	if don_chat_erp.bat() and frappe.db.get_value(DT, ma, "hoi_thoai"):
 		return _len_don_erp(ma)
 	c = cfg()
 	k = key(c, "pancake_api_key")
@@ -970,6 +1031,8 @@ def len_don(ma=None):
 		frappe.throw("Không tìm thấy bản nháp đơn.")
 	d = frappe.get_doc(DT, ma)
 	p = _them_gia(json.loads(d.du_lieu or "{}"))
+	if not d.hoi_thoai and d.trang_thai == "Nháp":
+		_kiem_ngoai_chat()
 	if d.trang_thai == "Đã lên đơn":
 		return {"ok": 1, "ma_don": d.ma_don, "lap": 1, "loi_nhan": cua_don.chu("Đơn %s đã lên trên Pancake.", d.ma_don) % d.ma_don}
 	if d.trang_thai == "Đang gửi":
@@ -983,7 +1046,7 @@ def len_don(ma=None):
 		if pid:
 			_gan_don(d, d.hoi_thoai, p, pid, did)
 			return {"ok": 1, "ma_don": did, "tim_lai": 1,
-				"loi_nhan": "Lần gửi trước đã vào Pancake, đơn %s. Hệ thống đã gắn vào hội thoại." % did}
+				"loi_nhan": cua_don.chu("Lần gửi trước đã vào Pancake, đơn %s.", did) % did}
 		d.trang_thai = "Nháp"
 	# Soi lại mã món và Sales ở cửa ghi (người khác có thể đã tắt món, khoá tài khoản).
 	p, loi = _sach(p)
@@ -1001,7 +1064,7 @@ def len_don(ma=None):
 		hang.append({"variation_id": vid, "quantity": x["sl"]})
 	tong = t.tinh_tong(p["mon"], p["phi_giao"], p["mien_phi"], p["giam"], 0)
 	ten_sales = frappe.db.get_value("User", p["sales"], "full_name") or p["sales"]
-	h = frappe.db.get_value(hop_thu.DT_HT, d.hoi_thoai, ["kenh", "nguon_qc"], as_dict=True) or {}
+	h = _ht(d.hoi_thoai, ["kenh", "nguon_qc"])
 	from vagabond import pickup
 
 	ch = {x["ma"]: x for x in pickup.ds()}.get(p["cua_hang"]) or {}
@@ -1009,11 +1072,11 @@ def len_don(ma=None):
 		don_hang._ngay_pancake(t.moc_giao(p["ngay"], p["khung_gio"])), c.get("pancake_order_source_id"), cua_hang=ch)
 	if tong["giam"]:
 		body["items"] = don_hang._gan_giam_pancake(hang, hang_goc, {x["ma"]: x["gia"] for x in p["mon"]}, tong["giam"])
-	if p.get("vat") and p.get("mst"):
-		hd = don_hang._hoa_don_pancake({"tax_code": p["mst"], "name": p.get("ten_cty"), "address": p.get("dia_chi_cty"),
-			"email": p.get("email_hd")})
-		if hd:
-			body["invoice_info_list"] = hd
+	hd = _hoa_don(p)
+	if hd:
+		body["invoice_info_list"] = hd
+	if cua_don.bat():
+		body["account_name"] = nguon_chu(h)
 	d.update({"trang_thai": "Đang gửi", "gui_luc": now_datetime(), "gui_boi": frappe.session.user, "tong": tong["tong"],
 		"sales": p["sales"], "du_lieu": json.dumps(p, ensure_ascii=False)})
 	d.save(ignore_permissions=True)
@@ -1084,6 +1147,8 @@ def gui_qr(ma=None, khoa_gui=None):
 	d = frappe.get_doc(DT, ma)
 	if d.trang_thai != "Đã lên đơn" or not d.ma_don:
 		frappe.throw("Đơn chưa lên. Bấm Tạo đơn trước.")
+	if not d.get("hoi_thoai"):
+		frappe.throw("Đơn này lên ngoài chat. Mở đơn ở Quản lý đơn hàng đặt trước, bấm Mã QR, link để gửi khách.")
 	p = json.loads(d.du_lieu or "{}")
 	if p.get("don_web"):
 		return _gui_bien_nhan(d, p, khoa_gui)

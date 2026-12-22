@@ -16,7 +16,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Lên đơn đặt bánh ngay trong ERP, không qua Pancake
 - Sửa, huỷ đơn đặt bánh trong ERP
 - Bỏ Pancake, chuyển mọi đơn vào ERP
-Mới: Sales lên, sửa, huỷ đơn đặt bánh ngay ở Quản lý đơn hàng đặt trước, lấy mã QR gửi khách; tiền chuyển khoản tự lên đơn. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
+Mới: Thẻ Tạo đơn trong chat nay mở được ở Quản lý đơn hàng đặt trước cho khách gọi điện, tới tiệm; sửa được cả đơn web, đơn tặng. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
 Mới: Một công tắc hẹn ngày đưa đơn web, chat, đơn tặng, đơn lên tay vào ERP, không gửi sang Pancake. Mặc định tắt. | Bỏ Pancake, chuyển mọi đơn vào ERP
 Việc Sales / Quầy: Khi công tắc bật, thôi lên đơn trên Pancake; bấm + Lên đơn ở Quản lý đơn hàng đặt trước. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
 

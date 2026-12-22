@@ -1,4 +1,7 @@
-"""Màn Lên đơn, sửa đơn của sổ đơn ERP (v965), phần THUẦN: ô trên màn <-> đơn dạng Pancake."""
+"""Sửa đơn của sổ đơn ERP (v965, v975), phần THUẦN: ô trên thẻ Tạo đơn <-> đơn dạng Pancake.
+
+Hai bước: ra_man/than_don đổi giữa đơn và các ô của đơn; ra_the/tu_the đổi giữa các ô đó và ô của thẻ
+Tạo đơn dùng chung với Chat tư vấn khách."""
 
 import datetime
 import re
@@ -87,6 +90,53 @@ def ra_man(o, giao_vn, ds_ch):
 		"ten_cty": hd.get("company_name") or "", "dia_chi_cty": hd.get("company_address") or "", "email_hd": hd.get("company_email") or ""}
 
 
+O_CHUNG = ("ten", "sdt", "ten_nhan", "sdt_nhan", "dia_chi", "cua_hang", "ngay", "khung_gio", "loi_chuc", "ghi_chu", "phi_giao", "giam", "mst", "ten_cty",
+	"dia_chi_cty", "email_hd")
+# Ô thẻ bắt buộc khi LÊN đơn nhưng đơn web, đơn tặng không có: sửa đơn thì không đòi.
+O_KHONG_DOI = ("sales", "thanh_toan")
+
+
+def ra_the(m):
+	"""Các ô của đơn -> ô của thẻ Tạo đơn."""
+	p = {k: m.get(k) for k in O_CHUNG}
+	p.update({"nguoi_nhan_la_nguoi_dat": 0 if m.get("nhan_rieng") else 1, "tai_quay": m.get("tu_lay") or 0, "vat": m.get("hd") or 0,
+		"mien_phi": 0, "ly_do_giam": "", "sales": "", "thanh_toan": "", "the": [], "mon": [dict(x) for x in m.get("mon") or []]})
+	return p
+
+
+def tu_the(p, m_cu, mon_hop_le):
+	"""Ô của thẻ Tạo đơn -> các ô của đơn. Trả (các ô, câu lỗi). mon_hop_le: {mã: tên} món đang bán.
+	Dòng món cũ nhận ra theo mã dòng nên giữ giảm giá, quà tặng, kể cả món đã ngừng bán."""
+	p, cu = p if isinstance(p, dict) else {}, {x.get("dong"): x for x in m_cu.get("mon") or []}
+	m = {k: p.get(k) for k in O_CHUNG}
+	m.update({"nhan_rieng": 0 if p.get("nguoi_nhan_la_nguoi_dat") else 1, "tu_lay": 1 if p.get("tai_quay") else 0, "hd": 1 if p.get("vat") else 0,
+		"the": m_cu.get("the") or []})
+	if p.get("mien_phi") or m["tu_lay"]:
+		m["phi_giao"] = 0
+	if _so_dt(m["mst"]) == _so_dt(m_cu.get("mst")):
+		m["mst"] = m_cu.get("mst")
+	if not m["nhan_rieng"]:
+		m.update({"ten_nhan": m["ten"], "sdt_nhan": m["sdt"]})
+	mon, loi = [], []
+	for x in p.get("mon") or []:
+		ma, g = _chu((x or {}).get("ma"), 140), cu.get((x or {}).get("dong")) or {}
+		if not g or g.get("ma") != ma:
+			g = {}
+			if ma not in mon_hop_le:
+				loi.append("Món %s không có trong danh mục đang bán." % (_chu(x.get("ten"), 140) or ma))
+				continue
+		mon.append({"dong": g.get("dong"), "ma": ma, "ten": g.get("ten") or mon_hop_le.get(ma) or ma, "sl": x.get("sl")})
+	m["mon"] = mon
+	return m, loi
+
+
+def thieu_the(o_thieu_moi, o_thieu_cu, giam_doi):
+	"""Ô còn thiếu của thẻ khi SỬA đơn: chỉ đòi ô mà đơn gốc đang có đủ, đơn web thiếu sẵn ô nào thì không
+	chặn việc sửa ô khác. Đổi giảm giá thì phải có lý do."""
+	bo = set(O_KHONG_DOI) | {k for k, _c in o_thieu_cu if k != "ly_do_giam"} | (set() if giam_doi else {"ly_do_giam"})
+	return [(k, c) for k, c in o_thieu_moi if k not in bo]
+
+
 def moc_giao(ngay, khung):
 	"""datetime giờ Việt Nam từ ngày và khung giờ; sai thì None."""
 	try:
@@ -121,8 +171,8 @@ def loi_o(p, ds_ch, hom_nay, ngay_cu=""):
 		ra.append("Số lượng món phải là số nguyên, tối đa 9999.")
 	if S.so(p.get("phi_giao")) < 0 or S.so(p.get("giam")) < 0:
 		ra.append("Phí giao và giảm giá không được âm.")
-	if p.get("hd") and not re.fullmatch(r"[0-9]{10}(-?[0-9]{3})?", _chu(p.get("mst")).replace(" ", "")):
-		ra.append("Mã số thuế phải có 10 hoặc 13 chữ số.")
+	if p.get("hd") and not re.fullmatch(r"[0-9]{10}(-?[0-9]{3})?|[0-9]{12}", _chu(p.get("mst")).replace(" ", "")):
+		ra.append("Mã số thuế phải có 10, 12 hoặc 13 chữ số.")
 	return ra
 
 
@@ -172,6 +222,16 @@ def than_don(p, cu, ds_ch, hoa_don=None):
 	if not _nhu_cu(dong, (cu or {}).get("items")):
 		than["items"] = dong
 	return than
+
+
+def cau_tien(c):
+	"""Câu tiền sau khi sửa, theo chênh lệch (sua_don_thuan.chenh_lech). Đơn web không ghi cách trả nên
+	chỉ nói số tiền và nút cần bấm."""
+	if c["loai"] == "tra_du":
+		return "Khách đã trả dư %s, báo Kế toán hoàn cho khách." % S.vnd(c["so"])
+	if c["loai"] == "du":
+		return "Khách đã trả đủ theo tổng mới."
+	return "Khách còn phải trả %s. Mở đơn, bấm Mã QR, link nếu khách chuyển khoản." % S.vnd(c["so"])
 
 
 def ly_do_khoa(tt, vd="", hoa_don_ghi_so=0):
