@@ -12,6 +12,15 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v955
+- Vagabond Atelier: App AI tự làm việc theo lời dặn
+- App AI viết bài theo giọng Vagabond
+Mới: App AI mở cho mọi nhân viên, máy tự chọn nguồn hợp việc: giọng văn Vagabond, món đang bán và ảnh, sổ tay, tồn kho, doanh số theo món. | Vagabond Atelier: App AI tự làm việc theo lời dặn
+Mới: App AI viết content trả bài hoàn chỉnh có nút Chép; lời dặn thiếu thì máy hỏi lại trước khi chạy, không tốn tiền. | App AI viết bài theo giọng Vagabond
+Việc Marketing: Tạo app bằng câu như Mỗi thứ Hai viết 3 caption cho món bán chạy tuần qua, mỗi lần chạy ghi món, kênh ở ô Lần này làm gì. | App AI viết bài theo giọng Vagabond
+Việc Bếp / Kho: Tạo app Mỗi sáng liệt kê nguyên liệu sắp hết hàng để xem tồn kho mỗi sáng. | Vagabond Atelier: App AI tự làm việc theo lời dặn
+Việc Sales / Quầy: Tạo app Mỗi sáng tóm tắt món bán chạy, món bán ít 7 ngày qua; Sales đọc được doanh số gộp theo món, không có tên khách. | Vagabond Atelier: App AI tự làm việc theo lời dặn
+
 ## v954
 - Tin Zalo đề nghị chi, hoàn tiền và cảnh báo kế toán tới đúng người
 Việc Kế toán / Thu mua: Giám đốc chọn người giữ mảng Tiền, Hoá đơn ở Cài đặt > Ai đã nhận tin Zalo; người lập đề nghị chi nối Zalo riêng. | Tin Zalo đề nghị chi, hoàn tiền và cảnh báo kế toán tới đúng người

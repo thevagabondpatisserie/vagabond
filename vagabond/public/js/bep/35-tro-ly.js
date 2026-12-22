@@ -36,8 +36,9 @@ function tlDuocDung() {
 
 /* Lời mở đầu khung trợ lý theo việc người này làm được. */
 function tlLoiGoi() {
-  var app = VGB_ATL_TAO ? 'Muốn có app riêng thì nói hoặc gõ việc app làm, ví dụ: Tạo app so giá bơ lạt cho 48 kg, ' +
-    'hoặc: Theo dõi giá whipping cream, báo tôi khi tăng hơn 5%. Hệ thống mở bản xem trước để bạn chọn mặt hàng rồi lưu.' : '';
+  /* v941: tạo app mở cho mọi bộ phận, ví dụ không còn chỉ là việc Thu mua. */
+  var app = VGB_ATL_TAO ? 'Muốn có app riêng thì nói hoặc gõ việc app làm, ví dụ: Tạo app mỗi thứ Hai viết 3 caption cho món bán chạy, ' +
+    'hoặc: Tạo app mỗi sáng báo nguyên liệu sắp hết. Hệ thống mở bản xem trước để bạn xem lại rồi lưu.' : '';
   if (!tlLaQuanLy()) return app;
   return 'Hệ thống trả lời dựa trên tài liệu của chính phần mềm này, về cách dùng từng màn hình và ý nghĩa các câu ' +
     'chặn.<br><br>Hệ thống chưa đọc dữ liệu thật của tiệm, nên không trả lời được tồn kho hay tình trạng đơn. ' +
@@ -197,6 +198,8 @@ async function tlGui() {
       tlBan = 0;
       document.getElementById('tlGui').disabled = false;
       tlDong();
+      /* v941: câu là App AI thì mở thẳng màn App AI, không qua màn Tạo app của Thu mua. */
+      if (hc.loai === 'app_ai' && typeof atlAiMoi === 'function') return atlAiMoi(hc.cau || cau);
       return tlMoTaoApp(hc.cau || cau);
     }
     if (hc && hc.ly_do) {
@@ -206,7 +209,7 @@ async function tlGui() {
     } else if (!tlLaQuanLy()) {
       cho.remove();
       tlThemTra('Trợ lý hướng dẫn cách dùng app hiện chỉ mở cho quản lý. Bạn vẫn tạo được app riêng: nói hoặc gõ việc app làm, ' +
-        'ví dụ: So giá bơ lạt giữa các nhà cung cấp cho 48 kg. Cần hướng dẫn thì mở Sổ tay.', '', []);
+        'ví dụ: Tạo app mỗi sáng báo nguyên liệu sắp hết. Cần hướng dẫn thì mở Sổ tay.', '', []);
     } else {
       var r = await api('vagabond.tro_ly.hoi', { cau_hoi: cau, man: VGB_TD || '' });
       cho.remove();

@@ -36,9 +36,10 @@
    "fieldname": "phan_he",
    "fieldtype": "Select",
    "label": "Phân hệ",
-   "options": "thu_mua",
+   "options": "thu_mua\nchung",
    "default": "thu_mua",
-   "in_list_view": 1
+   "in_list_view": 1,
+   "description": "thu_mua: app dựng sẵn của Thu mua. chung: App AI của mọi bộ phận (v941)."
   },
   {
    "fieldname": "loai",
@@ -152,7 +153,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-19 15:00:00.000000",
+ "modified": "2026-12-22 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Atelier App",

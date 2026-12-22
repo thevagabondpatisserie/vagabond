@@ -197,8 +197,9 @@ def _luong_app():
 		dung("quản trị: đọc từng dòng nhật ký bị chặn", not frappe.has_permission(at.DT_NK, "read",
 			doc=frappe.get_doc(at.DT_NK, frappe.db.get_value(at.DT_NK, {"nguoi": tm1}, "name"))))
 	with _La(kho):
-		dung("Kho không có quyền Thu mua: không tạo được", isinstance(_loi(at.xem_truoc, cau="So giá bơ cho 48 kg"), frappe.PermissionError))
-		la("Kho: không được tạo", at.cua_toi()["duoc_tao"], False)
+		la("v941 Kho không có quyền Thu mua: câu so giá đi App AI, không ra So giá dựng sẵn", list(at.xem_truoc(cau="So giá bơ cho 48 kg")), ["app_ai"])
+		dung("v941 Kho chọn So giá dựng sẵn: chặn", isinstance(_loi(at.xem_truoc, cau="", loai="so_gia"), frappe.PermissionError))
+		la("v941 Kho: được tạo App AI; nhóm app Thu mua vẫn không mở", (at.duoc_tao(), at.cua_toi()["duoc_tao"]), (True, False))
 
 	u = frappe.get_doc("User", tm1)
 	u.remove_roles("Purchase User")
@@ -492,8 +493,8 @@ def _chia_se_bo_phan():
 			dung("cùng bộ phận nhưng không có quyền Thu mua: mở bị chặn", isinstance(_loi(at.mo, app), frappe.PermissionError))
 			la("không quyền Thu mua: ô ghim không có", at.o_ghim(["AT:" + app]), {})
 			hk = at.hieu_cau("So giá bơ cho 48 kg")
-			la("không quyền Thu mua: trợ lý nói rõ cần quyền", (hk["tao_app"], hk["duoc"], "Thu mua" in hk["ly_do"]), (True, False, True))
-			la("không quyền Thu mua: không ô App", gh.lay()["atelier_tao"], False)
+			la("v941 không quyền Thu mua: trợ lý mở App AI", (hk["tao_app"], hk["duoc"], hk["loai"]), (True, True, "app_ai"))
+			la("v941 không quyền Thu mua: vẫn có nút tạo app", gh.lay()["atelier_tao"], True)
 		bp[tm1] = "BP kiểm C"
 		with _La(tm2):
 			dung("chủ app đổi bộ phận: đồng nghiệp cũ bị chặn (đọc bộ phận lúc mở)", isinstance(_loi(at.mo, app), frappe.PermissionError))
