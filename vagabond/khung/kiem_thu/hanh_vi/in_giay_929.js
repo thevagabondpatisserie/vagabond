@@ -64,6 +64,8 @@ function appMoi(may, moDuoc) {
     g, tl, goi, cuaSo,
     html() { return than().innerHTML; },
     async bam(sel) { const el = tl.querySelector(sel); assert(el, 'thiếu chỗ bấm ' + sel); await than().onclick({ target: el }); await nghi(); await nghi(); },
+    async bamDay(sel) { const el = tl.querySelector(sel); assert(el, 'thiếu nút đáy ' + sel); assert(!than().contains || !than().contains(el), sel + ' nằm ở thanh đáy'); await el.onclick(); await nghi(); await nghi(); },
+    day() { const v = tl.querySelector('.vf'); return v ? v.innerHTML : ''; },
     async mo() { await g.reset(g.scrHome); await nghi(); g.go(g.scrInGiay); await nghi(); },
   };
 }
@@ -156,7 +158,25 @@ const DS = { ds: [{ ma: 'BTPB90001', ten: 'Cốt thử', nhom: 'C' }, { ma: 'BTP
   assert.equal(a.tl.querySelectorAll('[data-igyc]').length, 1, 'chỉ còn một tệp: tờ tồn');
   assert.equal(a.tl.querySelectorAll('[data-igycmon]').length, 3, 'mỗi BTP một dòng chọn');
   assert.equal(a.tl.querySelector('#igYcIn').textContent, 'In phiếu cân mẻ: 3 tờ trống', 'mặc định số tờ trống bằng số món chưa có công thức');
-  chuanCham(a, ['[data-igyc]', '[data-igngay]', '[data-igngaykhac]', '#igYcSoan', '[data-igycmon]', '[data-igyctrong]', '#igYcIn', '#igYcThem'], 'phần máy soạn');
+  chuanCham(a, ['[data-igyc]', '[data-igngay]', '[data-igngaykhac]', '#igYcSoan', '[data-igycmon]', '[data-igyctrong]', '#igYcThem', '#igYcTim'], 'phần máy soạn');
+  assert(a.day().indexOf('id="igYcIn"') >= 0 && a.html().indexOf('id="igYcIn"') < 0, 'nút in món đã chọn dính đáy, không nằm cuối danh sách (Codex #921)');
+  assert(/min-height:\s*48px/.test(a.tl.querySelector('#igYcIn').getAttribute('style')), 'nút đáy cao từ 44 điểm');
+  /* Tìm theo tên không dấu hoặc mã: lọc tại chỗ, giữ món đã chọn (Codex #921). */
+  const oTim = a.tl.querySelector('#igYcTim');
+  oTim.value = 'mut'; oTim.oninput();
+  const hien = () => Array.prototype.filter.call(a.tl.querySelectorAll('[data-igycmon]'), el => el.style.display !== 'none').map(el => el.getAttribute('data-igycmon'));
+  assert.deepEqual(hien(), ['BTPB90003'], 'gõ "mut" (không dấu) chỉ còn Mứt thử');
+  await a.bam('[data-igycmon="BTPB90003"]');
+  assert.deepEqual(hien(), ['BTPB90003'], 'chạm chọn khi đang lọc: vẽ lại vẫn giữ lọc');
+  assert.equal(a.tl.querySelector('#igYcTim').value, 'mut', 'ô tìm giữ chữ sau khi vẽ lại');
+  const oTim2 = a.tl.querySelector('#igYcTim'); oTim2.value = '90001'; oTim2.oninput();
+  assert.deepEqual(hien(), ['BTPB90001'], 'tìm theo mã');
+  oTim2.value = 'khong co'; oTim2.oninput();
+  assert.equal(a.tl.querySelector('#igYcTimRong').style.display, 'block', 'lọc ra rỗng có câu chữ');
+  oTim2.value = ''; oTim2.oninput();
+  assert.equal(hien().length, 3, 'xoá chữ tìm thì hiện lại cả danh sách');
+  assert.equal(a.tl.querySelector('[data-igycmon="BTPB90003"]').getAttribute('aria-pressed'), 'true', 'món chọn lúc lọc vẫn giữ');
+  await a.bam('[data-igycmon="BTPB90003"]');
   truoc = a.goi.length;
   await a.bam('[data-igyc="danh_sach"]');
   assert.deepEqual(a.goi.slice(truoc).map(x => [x.m, x.a]), [['vagabond.giay_bep.tep_ycsx', { ngay: '2026-12-22', phan: 'danh_sach' }]], 'in tờ tồn đúng ngày');
@@ -171,7 +191,7 @@ const DS = { ds: [{ ma: 'BTPB90001', ten: 'Cốt thử', nhom: 'C' }, { ma: 'BTP
   await a.bam('[data-igyctrong="10"]');
   assert.equal(a.tl.querySelector('#igYcIn').textContent, 'In phiếu cân mẻ: 2 món, 10 tờ trống', 'nút ghi đúng số món và tờ trống');
   truoc = a.goi.length;
-  await a.bam('#igYcIn');
+  await a.bamDay('#igYcIn');
   assert.deepEqual(a.goi.slice(truoc).map(x => [x.m, x.a]), [['vagabond.giay_bep.tep_can_me_chon', { ma: '["BTPB90003","BTPB90001"]', so_trong: 10 }]], 'in đúng món đã chọn và số tờ trống');
   assert.equal(a.cuaSo[a.cuaSo.length - 1].viet.join(''), '<html>CHON ["BTPB90003","BTPB90001"] 10</html>', 'ghi HTML phiếu cân mẻ vào cửa sổ');
   /* Món ngoài danh sách: ô chọn có tìm, không lặp món đã có, thêm vào là đã chọn. */
@@ -187,7 +207,7 @@ const DS = { ds: [{ ma: 'BTPB90001', ten: 'Cốt thử', nhom: 'C' }, { ma: 'BTP
   await a.bam('[data-igycmon="BTPB90003"]'); await a.bam('[data-igycmon="BTPB90001"]'); await a.bam('[data-igyctrong="0"]');
   assert(a.tl.querySelector('#igYcIn').getAttribute('disabled') !== null, 'không chọn gì thì nút in khoá');
   truoc = a.goi.length;
-  await a.bam('#igYcIn');
+  await a.bamDay('#igYcIn');
   assert.equal(a.goi.length, truoc, 'nút khoá không gọi máy chủ');
   await a.bam('[data-igycmon="BTPB90001"]');
   /* Đổi ngày khác qua lịch: kết quả cũ ẩn, nút không có tờ bị khoá và không gọi máy chủ. */
