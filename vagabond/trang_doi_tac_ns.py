@@ -297,7 +297,21 @@ def quan_ly():
 	return {"link": "https://%s" % MIEN_NS, "ds": [{"ma": r.name, "email": r.email, "ten": r.ten or "", "hoat_dong": int(r.hoat_dong or 0),
 		"lan_cuoi": str(r.lan_cuoi or "")[:16]} for r in frappe.get_all(DT, fields=["name", "email", "ten", "hoat_dong", "lan_cuoi"],
 		order_by="hoat_dong desc, creation asc", limit_page_length=0)], "cho": lich_su_ns.cho_xac_nhan(),
-		"thieu": [{"ho_ten": n["ho_ten"], "bo_phan": n["bo_phan"], "thieu": bang_ns.thieu_gi(n)} for n in d["nguoi"] if n["nhom"] == bang_ns.THIEU]}
+		"thieu": [{"ho_ten": n["ho_ten"], "bo_phan": n["bo_phan"], "thieu": bang_ns.thieu_gi(n)} for n in d["nguoi"] if n["nhom"] == bang_ns.THIEU],
+		"nguoi": bang_ns.chon_nguoi()}
+
+
+@frappe.whitelist(methods=["POST"])
+def hien_nguoi(ma=None, hien=1):
+	"""Kế toán chọn một nhân viên có trên trang và tệp gửi Phòng Nhân sự hay không. Bản đã chốt giữ nguyên."""
+	_kiem_ke_toan()
+	from vagabond import ho_so_nhan_su as hs_m
+	if not ma or not frappe.db.exists(hs_m.DT, ma):
+		frappe.throw("Không thấy hồ sơ này.")
+	doc = hs_m._doc_khoa(ma)
+	doc.trang_ns = "Hiện" if str(hien) in ("1", "true", "True") else "Ẩn"
+	hs_m._luu(doc)
+	return quan_ly()
 
 
 @frappe.whitelist(methods=["POST"])

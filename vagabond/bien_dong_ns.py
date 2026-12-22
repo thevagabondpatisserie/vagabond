@@ -781,7 +781,7 @@ def bien_dong_thang(thang, chi_nv=None):
 			chon["bo_phan"][d["moi"]["bo_phan"]] = _ten_bp(d["moi"]["bo_phan"])
 		if d["cu"].get("bo_phan"):
 			chon["bo_phan"][d["cu"]["bo_phan"]] = _ten_bp(d["cu"]["bo_phan"])
-		ra.append(dong_cho_tep(d, ma.get(p.nhan_vien) or "", chon))
+		ra.append(dict(dong_cho_tep(d, ma.get(p.nhan_vien) or "", chon), nhan_vien=p.nhan_vien or ""))
 		if p.loai == NGHI:
 			co_phieu_nghi.add(p.nhan_vien)
 	hs = {r.nhan_vien: r for r in frappe.get_all(hs_m.DT, filters={"nhan_vien": ["in", list(e_all) or [""]]},
@@ -789,7 +789,7 @@ def bien_dong_thang(thang, chi_nv=None):
 	for e in e_all.values():
 		h = hs.get(e.name)
 		bp = _ten_bp(e.department) if e.department else ""
-		base = {"ma": e.employee_number or e.name, "ho_ten": e.employee_name or (h.ho_ten if h else ""), "bo_phan": bp}
+		base = {"nhan_vien": e.name, "ma": e.employee_number or e.name, "ho_ten": e.employee_name or (h.ho_ten if h else ""), "bo_phan": bp}
 		ng = nguon_luong(h.name, h.onboard) if h else {"phieu": [], "dg": [], "ob": []}
 		luong_vao, luong_ct = luong_su_kien(ng, "vao"), luong_su_kien(ng, "chinh_thuc")
 		if e.date_of_joining and d0 <= cc.ngay(e.date_of_joining) <= d1:

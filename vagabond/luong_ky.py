@@ -405,11 +405,15 @@ def du_lieu_tep(thang, chi_ma=None, chi_nv=None):
 	bench (nghỉ, biến động chỉ đọc những người này)."""
 	cc = _cc()
 	kq = cc.lam_bang_cong("thang", thang=thang, chi_ma=chi_ma, pv=(True, set(), set()))
-	nguoi = kq["nguoi"]
-	nv = [n["nhan_vien"] for n in nguoi]
-	from vagabond import bien_dong_ns as bd_m
+	from vagabond import bang_ns, bien_dong_ns as bd_m
 	nghi, them = _nghi_thang(thang, chi_nv)
 	bien = bd_m.bien_dong_thang(thang, chi_nv)
+	# v944: người Kế toán chọn không gửi Phòng Nhân sự thì vắng ở mọi trang của tệp.
+	bo = bang_ns.an({n["nhan_vien"] for n in kq["nguoi"]} | set(them) | {b.get("nhan_vien") for b in bien if b.get("nhan_vien")})
+	nguoi = [n for n in kq["nguoi"] if n["nhan_vien"] not in bo]
+	them = {k: v for k, v in them.items() if k not in bo}
+	bien = [b for b in bien if b.get("nhan_vien") not in bo]
+	nv = [n["nhan_vien"] for n in nguoi]
 	ma = {e.name: e.employee_number for e in frappe.get_all("Employee", filters={"name": ["in", list(set(nv) | set(them)) or [""]]},
 		fields=["name", "employee_number", "employee_name", "department"], limit_page_length=0)}
 	for n in nguoi:

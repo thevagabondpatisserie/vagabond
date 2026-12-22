@@ -118,6 +118,12 @@ def _nhap():
 	la("giữ số đã dùng, thêm mốc", (yc.doc_phep_ngoai(tho, "pn", 2026), yc.doc_moc(tho, "pn")), (3.0, {"den": D(2026, 11, 30), "so": 5.0}))
 
 
+@ca("v944 ai nằm trên trang gửi Phòng Nhân sự: chưa chọn thì bộ phận Giám đốc ẩn, còn lại hiện; Kế toán chọn thì theo Kế toán")
+def _duoc_hien():
+	la("mặc định", [b.duoc_hien("", x) for x in ("Giám đốc", " giám  đốc ", "Kho", "", None)], [False, False, True, True, True])
+	la("đã chọn", (b.duoc_hien("Hiện", "Giám đốc"), b.duoc_hien("Ẩn", "Kho")), (True, False))
+
+
 # ------------------------------------------------------------- lịch sử, tự sửa
 
 HS = {"ho_ten": "Nguyễn Thị Mẫu", "email": "cu@example.com", "so_tai_khoan": "1110000071", "ngan_hang": "Ngân hàng Mẫu", "chu_tai_khoan": "NGUYEN THI MAU",

@@ -26,6 +26,14 @@ def thieu_gi(n):
 	return [ten for o, ten in MUC_CAN if not n.get(o)]
 
 
+def duoc_hien(chon, bo_phan):
+	"""THUẦN: người này có nằm trên trang và tệp gửi Phòng Nhân sự không. Kế toán chọn thì theo Kế toán;
+	chưa chọn thì bộ phận Giám đốc ẩn, còn lại hiện."""
+	if chon in ("Hiện", "Ẩn"):
+		return chon == "Hiện"
+	return " ".join(str(bo_phan or "").lower().split()) != "giám đốc"
+
+
 def tinh_trang(n, vua_doi=""):
 	"""THUẦN: (nhóm, chữ trên dòng). Thứ tự: đã nghỉ, còn thiếu, vừa đổi, đủ."""
 	if n.get("ngay_nghi"):
@@ -97,7 +105,24 @@ import frappe  # noqa: E402
 
 O_HS = ["name", "nhan_vien", "ho_ten", "email", "sdt", "ngay_sinh", "gioi_tinh", "thuong_tru", "noi_o", "so_cccd", "ngay_cap",
 	"ngan_hang", "so_tai_khoan", "chu_tai_khoan", "ma_so_thue", "nguoi_phu_thuoc", "hon_nhan", "ten_bo_phan", "bo_phan", "chi_nhanh",
-	"chuc_vu", "loai_nv", "het_thu_viec", "onboard", "phep_ipos"]
+	"chuc_vu", "loai_nv", "het_thu_viec", "onboard", "phep_ipos", "trang_ns"]
+
+
+def an(nv):
+	"""Những nhân viên (mã Employee) KHÔNG đưa ra ngoài. Một nguồn cho trang nhân sự và tệp tính lương."""
+	from vagabond import ho_so_nhan_su as hs_m
+	hs = {r.nhan_vien: r for r in frappe.get_all(hs_m.DT, filters={"nhan_vien": ["in", list(nv) or [""]]},
+		fields=["nhan_vien", "trang_ns", "ten_bo_phan"], order_by="creation asc", limit_page_length=0)}
+	return {k for k, r in hs.items() if not duoc_hien(r.trang_ns, r.ten_bo_phan)}
+
+
+def chon_nguoi():
+	"""Mọi hồ sơ của người đang làm, kèm đang hiện hay ẩn: danh sách cho Kế toán chọn."""
+	from vagabond import ho_so_nhan_su as hs_m
+	dang = set(frappe.get_all("Employee", filters={"status": "Active"}, pluck="name", limit_page_length=0))
+	ra = [{"ma": r.name, "ho_ten": r.ho_ten or "", "bo_phan": r.ten_bo_phan or "", "hien": 1 if duoc_hien(r.trang_ns, r.ten_bo_phan) else 0}
+		for r in frappe.get_all(hs_m.DT, fields=["name", "nhan_vien", "ho_ten", "ten_bo_phan", "trang_ns"], limit_page_length=0) if r.nhan_vien in dang]
+	return sorted(ra, key=lambda x: (x["hien"], x["ho_ten"]))
 
 
 def _chu_ngay(v):
@@ -114,6 +139,8 @@ def du_lieu(thang, chi_ma=None, chi_nv=None):
 	nv = [e for e in frappe.get_all("Employee", filters=loc, fields=["name", "employee_number", "employee_name", "status", "department",
 		"date_of_joining", "relieving_date", "final_confirmation_date"], limit_page_length=0)
 		if trong_thang(e.date_of_joining, e.relieving_date, e.status, d0, d1)]
+	bo = an([e.name for e in nv])
+	nv = [e for e in nv if e.name not in bo]
 	ma_nv = [e.name for e in nv]
 	hs = {}
 	for r in frappe.get_all(hs_m.DT, filters={"nhan_vien": ["in", ma_nv or [""]]}, fields=O_HS, order_by="creation asc", limit_page_length=0):
@@ -151,7 +178,7 @@ def du_lieu(thang, chi_ma=None, chi_nv=None):
 		nghi = e.relieving_date if e.relieving_date and e.relieving_date <= max(d1, hn) else None
 		thu_viec = yc.dang_thu_viec(h.het_thu_viec, e.final_confirmation_date, min(d1, max(d0, hn)))
 		n = {k: (_chu_ngay(h.get(k)) if k in ("ngay_sinh", "ngay_cap", "het_thu_viec") else (h.get(k) or "")) for k in O_HS
-			if k not in ("name", "phep_ipos", "bo_phan", "ten_bo_phan", "onboard")}
+			if k not in ("name", "phep_ipos", "trang_ns", "bo_phan", "ten_bo_phan", "onboard")}
 		n.update(nhan_vien=e.name, ma=e.employee_number or e.name, ho_ten=h.ho_ten or e.employee_name or "",
 			bo_phan=h.ten_bo_phan or (_ten_bp(e.department) if e.department else ""), dia_diem=h.chi_nhanh or o.noi_lam or "",
 			chuc_vu=h.chuc_vu or o.chuc_danh or "", loai=h.loai_nv or "", tinh_trang="Thử việc" if thu_viec else "Chính thức",

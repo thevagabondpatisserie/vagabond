@@ -1260,8 +1260,10 @@ Từ khoá: trang nhân sự, hr, Adecco xem nhân sự, cấp quyền xem, link
 2. Bấm [[Chép link]], gửi link cho người đó. Người đó ghi email, nhận mã 6 số qua email rồi vào.
 3. Hồ sơ, bộ phận, lương, công, phép đổi trong app thì trang tự đổi sau tối đa một phút, kèm dòng lịch sử ai đổi, từ gì sang gì.
 4. Trước khi khoá kỳ, Kế toán xem chip Còn thiếu ở màn Trang nhân sự để nhắc đúng người.
+5. Chip Ai trên trang: bấm [[Ẩn]] với người không thuộc bảng lương của Phòng Nhân sự.
 
 **Lưu ý**
+- Người đang ẩn vắng ở cả trang lẫn tệp tính lương. Bộ phận Giám đốc ẩn sẵn.
 - Trang chỉ xem và tải, không sửa được gì, không vào được app.
 - Số căn cước, tài khoản chỉ hiện khi mở từng người; mỗi lần mở có ghi nhật ký.
 - Người nghỉ việc ở Phòng Nhân sự: bấm [[Tắt]], người đó bị đăng xuất ngay.

@@ -178,3 +178,22 @@ def _chot():
 	la("trang", wb.sheetnames, ["Salary", "07 2001", "Overtime", "AL", "MTF", "PC khác", "Resigned", "Changed data", "Bang cong", "Nghi theo loai", "Bien dong trong thang"])
 	chu = " ".join(str(c.value) for hang in wb["Salary"].iter_rows() for c in hang if c.value)
 	dung("giữ tên lúc chốt", cu in chu and "Tên Đổi Sau Khi Chốt" not in chu)
+
+
+@ca("v944 người Kế toán ẩn thì vắng ở trang nhân sự và mọi trang của tệp tính lương, kể cả Biến động; hiện lại thì có; bộ phận Giám đốc ẩn sẵn")
+def _an_nguoi():
+	thang = "2001-08"
+	hs, nv, _bp, _ho = _nguoi("AN" + uuid.uuid4().hex[:5], 2)
+	for n in nv:
+		frappe.db.set_value("Employee", n, "date_of_joining", "2001-08-05")
+	with patch.object(tr, "_kiem_ke_toan", lambda: None), patch.object(tr, "quan_ly", lambda: {}):
+		tr.hien_nguoi(hs[0], 0)
+		la("trang", [n["nhan_vien"] for n in bang_ns.du_lieu(thang, chi_ma=[], chi_nv=nv)["nguoi"]], [nv[1]])
+		bien = lk.du_lieu_tep(thang, chi_ma=[], chi_nv=nv)["bien"]
+		la("biến động chỉ còn một người", [d[2] for d in bien[1:]], [frappe.db.get_value("Employee", nv[1], "employee_name")])
+		ds = {x["ma"]: x["hien"] for x in bang_ns.chon_nguoi() if x["ma"] in hs}
+		la("danh sách cho Kế toán", ds, {hs[0]: 0, hs[1]: 1})
+		tr.hien_nguoi(hs[0], 1)
+		la("hiện lại", bang_ns.an(nv), set())
+	frappe.db.set_value(hs_m.DT, hs[1], "ten_bo_phan", "Giám đốc")
+	la("Giám đốc ẩn sẵn", bang_ns.an(nv), {nv[1]})

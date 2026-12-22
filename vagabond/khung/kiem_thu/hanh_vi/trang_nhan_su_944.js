@@ -49,12 +49,15 @@ const KQ = { ok: 1, moc: 'm', luc: '2026-12-22 09:14', email: 'x@example.com', t
   assert(t.hop.xoa && t.o.khung.includes('Phiên đã hết hạn'), 'phiên hết hạn về cửa đăng nhập');
 
   const a = doc('public/js/app_bep.js');
-  const ngu = vm.createContext({ h, hsChip: (c) => '[' + c + ']' });
-  ['hsTuSuaHtml', 'tnsMuc', 'pdiThangTruoc', 'pdiThangChu'].forEach((f) => vm.runInContext(lay(a, f), ngu));
+  const ngu = vm.createContext({ h, ccChip: (c) => '[' + c + ']', hsChip: (c) => '[' + c + ']' });
+  ['hsTuSuaHtml', 'tnsMuc', 'tnsHangNguoi', 'pdiThangTruoc', 'pdiThangChu'].forEach((f) => vm.runInContext(lay(a, f), ngu));
   assert.strictEqual(ngu.hsTuSuaHtml({ tu_sua: 0 }), '');
   assert(ngu.hsTuSuaHtml({ tu_sua: 1, email: 'a@example.com', tk_cho: { tt: 'Chờ Kế toán', moi: '<b>', mau: 'y' } }).includes('[Chờ xác nhận]'));
   assert(!ngu.hsTuSuaHtml({ tu_sua: 1, tk_cho: { tt: 'Không xác nhận', moi: '<b>', ly_do: '<i>' } }).match(/<b>|<i>/));
   assert.deepStrictEqual([ngu.tnsMuc({}, ''), ngu.tnsMuc({ thieu: [1] }, ''), ngu.tnsMuc({ thieu: [1], cho: [1] }, ''), ngu.tnsMuc({ cho: [1] }, 'nguoi')], ['nguoi', 'thieu', 'cho', 'nguoi']);
   assert.deepStrictEqual([ngu.pdiThangTruoc('2026-12', 1), ngu.pdiThangTruoc('2027-01', 1), ngu.pdiThangTruoc('2027-02', 3), ngu.pdiThangTruoc('', 1)], ['2026-11', '2026-12', '2026-11', '']);
+  const AI = [{ ma: 'H1', ho_ten: '<b>Đặng Thử', bo_phan: 'Kho', hien: 1 }, { ma: 'H2', ho_ten: 'Lê Mẫu', bo_phan: 'Giám đốc', hien: 0 }];
+  assert(ngu.tnsHangNguoi(AI, 'dang').includes('data-tnshien="H1" data-bat="0"') && !ngu.tnsHangNguoi(AI, 'dang').match(/H2|<b>/), 'tìm không dấu, thoát ký tự');
+  assert(ngu.tnsHangNguoi(AI, '').includes('data-tnshien="H2" data-bat="1"') && ngu.tnsHangNguoi(AI, 'zz').includes('Không có ai'));
   console.log('đạt');
 })().catch((e) => { console.error(e.message); process.exit(1); });

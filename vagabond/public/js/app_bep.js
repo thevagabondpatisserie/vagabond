@@ -98989,7 +98989,7 @@ async function bcBam(e) {
    Phòng Nhân sự có trang web riêng, tự đăng nhập bằng email được cấp, xem nhân sự đúng lúc này. Kế toán
    ở đây: cấp hoặc tắt người xem, xác nhận tài khoản nhận lương mới, xem ai còn thiếu thông tin trước
    khi chốt. Ba phần xem bằng chip. Máy chủ: trang_doi_tac_ns.quan_ly. */
-var tnsS = { muc: '' }, tnsKq = null;
+var tnsS = { muc: '', tim: '' }, tnsKq = null;
 async function scrTrangNs() {
   frame('Trang nhân sự', ccCho('Đang tải trang nhân sự...'));
   var conMan = vgbManNay(scrTrangNs), kq0;
@@ -99001,13 +99001,24 @@ async function scrTrangNs() {
 }
 /* THUẦN: phần mở đầu tiên: có tài khoản chờ thì phần đó, không thì người thiếu, không nữa thì người xem. */
 function tnsMuc(kq, muc) { return muc || ((kq.cho || []).length ? 'cho' : (kq.thieu || []).length ? 'thieu' : 'nguoi'); }
+/* THUẦN: các dòng của phần Ai trên trang; tìm theo tên hay bộ phận, không cần gõ dấu. */
+function tnsHangNguoi(ds, tim) {
+  var bo = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'); }, q = bo(tim).trim();
+  var ra = (ds || []).filter(function (x) { return !q || bo(x.ho_ten + ' ' + x.bo_phan).indexOf(q) >= 0; });
+  if (!ra.length) return '<div class="emp"><div>Không có ai khớp ô tìm.</div></div>';
+  return ra.map(function (x, i) {
+    return '<div style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:64px;padding:10px 0;' + (i ? 'border-top:1px solid #f2f4f7' : '') + '"><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + h(x.ho_ten) + '</div><div style="font-size:13px;color:var(--ui-text-2,#475467)">' +
+      h(x.bo_phan || 'Chưa có bộ phận') + '</div><div style="margin-top:6px">' + ccChip(+x.hien ? 'Có trên trang' : 'Đang ẩn', +x.hien ? 'g' : 'x') + '</div></div>' +
+      '<button type="button" class="btn gh" data-tnshien="' + h(x.ma) + '" data-bat="' + (+x.hien ? 0 : 1) + '" style="margin:0;width:auto;min-height:44px;padding:0 16px">' + (+x.hien ? 'Ẩn' : 'Hiện') + '</button></div>';
+  }).join('');
+}
 function tnsVe() {
   var kq = tnsKq || {}, muc = tnsMuc(kq, tnsS.muc), cho = kq.cho || [], thieu = kq.thieu || [], ds = kq.ds || [];
   var html = '<div class="card" style="padding:14px 16px"><div style="font-size:13px;color:var(--ui-text-2,#475467)">Link gửi Phòng Nhân sự</div><div style="font-size:15px;font-weight:700;overflow-wrap:anywhere;margin-top:2px">' + h(String(kq.link || '').replace('https://', '')) + '</div>' +
     '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:6px;line-height:1.5">Hồ sơ đổi là trang tự đổi theo. Người xem đăng nhập bằng email được cấp, mã gửi về đúng email đó.</div>' +
     '<button type="button" class="btn gh" data-tnschep="1" style="margin:10px 0 0;min-height:48px">Chép link</button></div>' +
-    '<div class="card" style="padding:12px">' + ccHang([['cho', 'Chờ xác nhận', cho.length], ['thieu', 'Còn thiếu', thieu.length], ['nguoi', 'Người xem', ds.filter(function (x) { return +x.hoat_dong; }).length]]
-      .map(function (x) { return ccNutChip('data-tnsmuc="' + x[0] + '"', x[1], x[2], muc === x[0], '#0f2b46'); }).join('')) + '</div>';
+    '<div class="card" style="padding:12px;display:flex;flex-direction:row;flex-wrap:wrap;gap:8px">' + [['cho', 'Chờ xác nhận', cho.length], ['thieu', 'Còn thiếu', thieu.length], ['nguoi', 'Người xem', ds.filter(function (x) { return +x.hoat_dong; }).length], ['ai', 'Ai trên trang', (kq.nguoi || []).filter(function (x) { return +x.hien; }).length]]
+      .map(function (x) { return ccNutChip('data-tnsmuc="' + x[0] + '"', x[1], x[2], muc === x[0], '#0f2b46'); }).join('') + '</div>';
   var rong = function (t) { return '<div class="emp"><div>' + t + '</div></div>'; };
   if (muc === 'cho') {
     html += cho.length ? cho.map(function (x) {
@@ -99021,6 +99032,10 @@ function tnsVe() {
       return '<div style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:60px;padding:10px 0;' + (i ? 'border-top:1px solid #f2f4f7' : '') + '"><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + h(x.ho_ten) + '</div><div style="font-size:13px;color:var(--ui-text-2,#475467);overflow-wrap:anywhere">' +
         h([x.bo_phan, 'thiếu ' + (x.thieu || []).join(', ')].filter(Boolean).join(' · ')) + '</div></div>' + ccChip('Còn thiếu', 'r') + '</div>';
     }).join('') + '</div><div style="font-size:13px;color:var(--ui-text-2,#475467);margin:4px 16px 12px;line-height:1.5">Nhân viên tự điền ở Hồ sơ nhân sự. Lương thì đề xuất ở Biến động nhân sự.</div>' : rong('Mọi người đã đủ thông tin.');
+  } else if (muc === 'ai') {
+    html += '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:4px 16px 10px;line-height:1.5">Ẩn người không thuộc bảng lương của Phòng Nhân sự. Người đang ẩn vắng ở cả trang lẫn tệp tính lương. Bộ phận Giám đốc ẩn sẵn.</div>' +
+      '<div style="padding:0 16px 12px"><input class="tin" id="tnsTim" type="search" autocomplete="off" placeholder="Tìm tên, bộ phận" value="' + h(tnsS.tim) + '" style="min-height:48px"></div>' +
+      '<div class="card" id="tnsAi" style="padding:0 16px">' + tnsHangNguoi(kq.nguoi, tnsS.tim) + '</div>';
   } else {
     html += (ds.length ? '<div class="card" style="padding:0 16px">' + ds.map(function (x, i) {
       return '<div style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:64px;padding:10px 0;' + (i ? 'border-top:1px solid #f2f4f7' : '') + '"><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + h(x.ten || x.email) + '</div><div style="font-size:13px;color:var(--ui-text-2,#475467);overflow-wrap:anywhere">' +
@@ -99030,6 +99045,8 @@ function tnsVe() {
   }
   var k = frame('Trang nhân sự', html + '<div style="height:20px"></div>', { footer: '<button type="button" class="btn" data-tnscap="1" style="margin:0;min-height:48px">Cấp người xem</button>' });
   hsGanBam(k, tnsBam);
+  var o = k.querySelector ? k.querySelector('#tnsTim') : null;
+  if (o) o.oninput = function () { tnsS.tim = o.value; var d = k.querySelector('#tnsAi'); if (d) d.innerHTML = tnsHangNguoi((tnsKq || {}).nguoi, tnsS.tim); };
 }
 async function tnsGoi(ham, du, xong) {
   busy(true);
@@ -99044,7 +99061,7 @@ async function tnsBam(e) {
     return;
   }
   if (e.target.closest('[data-tnscap]')) {
-    var em = await hoiChu('Cấp người xem', 'Email công ty của người ở Phòng Nhân sự. Người này xem được lương và giấy tờ tuỳ thân của mọi nhân viên.', '', { kieu: 'email', bat_buoc: 1, goi_y: 'ten@congty.com', nut: 'Tiếp' });
+    var em = await hoiChu('Cấp người xem', 'Email công ty của người ở Phòng Nhân sự. Người này xem được lương, căn cước của mọi người có trên trang.', '', { kieu: 'email', bat_buoc: 1, goi_y: 'ten@congty.com', nut: 'Tiếp' });
     if (!em) return;
     var ten = await hoiChu('Tên người xem', h(em), '', { bat_buoc: 1, nut: 'Cấp quyền xem' });
     if (!ten) return;
@@ -99055,6 +99072,10 @@ async function tnsBam(e) {
     var bat = +t.getAttribute('data-bat');
     if (!bat && !await hoiCo('Tắt người xem này?', 'Người này bị đăng xuất ngay và không xem được nữa.', 'Tắt', true)) return;
     return tnsGoi('vagabond.trang_doi_tac_ns.bat_tat', { ma: t.getAttribute('data-tnsbat'), hoat_dong: bat }, bat ? 'Đã mở lại.' : 'Đã tắt.');
+  }
+  if ((t = e.target.closest('[data-tnshien]'))) {
+    var hien = +t.getAttribute('data-bat');
+    return tnsGoi('vagabond.trang_doi_tac_ns.hien_nguoi', { ma: t.getAttribute('data-tnshien'), hien: hien }, hien ? 'Đã đưa lên trang.' : 'Đã ẩn khỏi trang.');
   }
   if ((t = e.target.closest('[data-tnsco]'))) {
     var x = (kq.cho || []).filter(function (r) { return r.ma === t.getAttribute('data-tnsco'); })[0];
