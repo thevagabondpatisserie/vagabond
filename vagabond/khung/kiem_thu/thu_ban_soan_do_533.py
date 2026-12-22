@@ -38,6 +38,7 @@ MAN_LAP_PHIEU = [
 	"hoanMoForm", "hoanMoFormDu", "hoanMoFormHuy", "dhMo", "kmSheetCtkm",
 	"scrSoDuNap",  # v607 Codex #493 vòng 3: phiếu nạp số dư trả trước, tên không theo mẫu Tao/New
 	"scrCrmCd",  # v614 Codex #505: lập chiến dịch CRM (kịch bản, khách, món, Sales), tên không theo mẫu Tao/New
+	"scrMauZaloSoan",  # v964: soạn mẫu tin Zalo gửi duyệt (58, sau 48)
 	"scrObPhieu",  # v699: phiếu onboard nhân viên mới
 	"scrDgtv",  # v702 Codex #636: phiếu đánh giá thử việc
 	"scrYc",  # v703: gửi yêu cầu nhân sự (lý do, giờ bổ sung công)
@@ -75,6 +76,8 @@ SAU_48_DUOC_BOC = {"gvtManPhieu": "53-gia-von-tam.js",
 	# v614 Codex #505: màn Chiến dịch ở 58, cùng điều kiện. Không móc sdGhep
 	# (luật phần sau 48): ghép bản nháp bằng dat() vào crmCdKhoiPhuc.
 	"scrCrmCd": "58-crm.js",
+	# v964: màn Soạn mẫu tin Zalo cuối 58, ghép bằng dat() vào mzKhoiPhuc.
+	"scrMauZaloSoan": "58-crm.js",
 	# v622: hai màn lập phiếu của Tuyển dụng ở 60, cùng điều kiện như scrCrmCd:
 	# ghép bản nháp bằng dat() vào tdVtKhoiPhuc, tdHsKhoiPhuc, không móc sdGhep.
 	"scrTdViTri": "60-tuyen-dung.js", "scrTdThemHs": "60-tuyen-dung.js",
