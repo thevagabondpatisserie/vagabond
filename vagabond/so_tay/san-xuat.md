@@ -225,9 +225,8 @@ Bếp ghi giấy, chụp gửi quản lý nhập.
 
 **Lưu ý**
 - Tồn trong tủ do bếp cân; ảnh phần 3 là phiếu kiểm kê, kế toán duyệt mới vào sổ kho.
-- Mỗi mẻ BTP một tờ phiếu cân, máy ghi sản xuất BTP theo tờ đó.
-- Tên nguyên liệu chép đúng Danh mục, không viết tắt.
-- Nguyên liệu cân lúc LẤY RA; ô Một mẻ ra được là phần dùng được sau cùng.
+- Mỗi mẻ BTP một tờ phiếu cân, tên nguyên liệu chép đúng Danh mục.
+- Ô ★ viền đậm chỉ ghi GRAM phần dùng được, số cái ghi dòng dưới; cách điền in sẵn trong ô, máy in đen trắng được.
 
 ## Ghi số cân thật để tính được hao hụt
 Từ khoá: số cân, cân thật, lệnh không cân, dữ liệu hao hụt, Thực tế cân được, tin Zalo thứ Hai, kiểm kê kho bếp, hao hụt nguyên liệu

@@ -34,6 +34,22 @@ _GOI_IN = ('<script>window.onload=function(){var f=document.fonts&&document.font
 	'(f||Promise.resolve()).then(function(){setTimeout(function(){window.print()},400)})}</script>')
 
 
+# v975: máy in công ty in đen trắng và trình duyệt mặc định bỏ màu nền khi in. Mọi mẫu giấy bếp
+# không dựa vào màu nền: tiêu đề cột chữ đen nền trắng, ô bắt buộc là viền đậm có dấu ★,
+# lời dặn cách điền là chữ xám nghiêng ngay trong ô (class goi). Gắn vào cuối CSS của mọi mẫu.
+_CSS_DEN_TRANG = """
+th, .nh { background:#fff !important; color:#1d2324 !important; font-weight:700; }
+th { border:1.2px solid #1d2324; border-bottom:2.4px solid #1d2324; }
+th small { display:block; font-size:8pt; line-height:1.2; }
+th small, .nh span { color:#4a5455; opacity:1; font-weight:400; }
+.nh { border:none; border-bottom:2px solid #1d2324; border-radius:0; padding-left:0; }
+.luat { background:#fff; border-color:#1d2324; }
+.luat b { color:#1d2324; }
+.vd td, .thong td.n, td.cu { background:#fff !important; }
+.ket tr.chinh td, td.vang, th.vang { background:#fff !important; border:3px solid #1d2324 !important; }
+.goi { display:block; font-size:8pt; line-height:1.15; color:#6b7576; font-style:italic; font-weight:400; }
+"""
+
 MAU_CAN_ME = r'''<!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><title>Phiếu cân mẻ</title>
 <style>
@@ -70,22 +86,21 @@ h2 span { font-weight: 400; font-size: 9.5pt; color: #4a5455; }
   <div class="nho">The Vagabond Pâtisserie · Bếp điền mỗi mẻ<br>Chụp hoặc scan gửi quản lý cuối ngày</div>
 </div>
 <div class="luat">
-  <b>Luật cân:</b> cột "Cân lấy ra" ghi số cân <b>lúc lấy ra</b>, kể cả phần sẽ cắt, gọt, bỏ đi. Ô vàng ghi số cân <b>phần dùng được</b> sau khi nướng, cắt rìa, gọt, ép bỏ xác.
-  Ví dụ: lấy 1.000 g bột cốt, nướng xong cắt rìa còn 780 g dùng được thì ô vàng ghi 780. Dứa: cân nguyên trái lúc lấy ra.
+  <b>Cách điền:</b> mỗi mẻ một tờ, ghi bằng bút bi, <b>không để trống ô nào</b> (không có thì ghi 0). Cột "Cân lấy ra" ghi số gram <b>lúc lấy ra</b>, kể cả phần sẽ cắt, gọt, bỏ đi.
+  <b>Ô ★ viền đậm</b> chỉ ghi <b>số GRAM phần dùng được</b> sau khi làm xong, không ghi số cái. Ví dụ: lấy 1.000 g bột cốt, nướng xong cắt rìa còn 780 g thì ô ★ ghi 780.
 </div>
 
 <table class="thong">
-  <tr><td class="n">Ngày</td><td style="width:32%">&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ 20</td><td class="n">Bếp, điểm làm</td><td></td></tr>
-  <tr><td class="n">Mã BTP làm</td><td style="font-size:8.5pt;color:#8a9394;vertical-align:bottom">ví dụ BTPB00138</td><td class="n">Tên BTP</td><td></td></tr>
-  <tr><td colspan="4" style="height:22px;font-size:9pt;color:#4a5455">Tra mã ở tờ <b>Danh mục BTP</b> dán cạnh bàn. Món chưa có trong danh mục thì ghi "MỚI" vào ô mã và ghi rõ tên. Tên nguyên liệu chép đúng theo <b>Danh mục nguyên liệu</b>, không viết tắt.</td></tr>
-  <tr><td class="n">Người làm</td><td></td><td class="n">Nhập kho nào</td><td></td></tr>
+  <tr><td class="n">Ngày</td><td style="width:32%">&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ 20</td><td class="n">Bếp, điểm làm</td><td>&#9744; Pastry &#9744; Baker &#9744; Lab &#9744; D1</td></tr>
+  <tr><td class="n">Mã BTP làm</td><td><span class="goi">chép ở tờ Danh mục BTP, vd BTPB00138. Chưa có thì ghi MỚI</span></td><td class="n">Tên BTP</td><td><span class="goi">tên đầy đủ, vd Mousse Hannari</span></td></tr>
+  <tr><td class="n">Người làm</td><td><span class="goi">họ tên người cân</span></td><td class="n">Nhập kho nào</td><td><span class="goi">kho cất BTP làm xong, vd Kho bếp bánh</span></td></tr>
 </table>
 
-<h2>1. Nguyên liệu lấy ra <span>(mỗi thứ một dòng, cân bằng gram)</span></h2>
+<h2>1. Nguyên liệu lấy ra <span>(mỗi thứ một dòng)</span></h2>
 <table class="nl">
-  <tr><th>#</th><th class="c1">Nguyên liệu hoặc BTP (BTP thì ghi cả mã)</th><th class="c2">Cân lấy ra (g)</th><th class="c3">Ghi chú (hàng thay thì ghi "thay ...")</th></tr>
+  <tr><th>#</th><th class="c1">Nguyên liệu hoặc BTP<small>chép đúng tên ở Danh mục nguyên liệu, không viết tắt; BTP ghi cả mã</small></th><th class="c2">Cân lấy ra (g)<small>chỉ ghi số gram</small></th><th class="c3">Ghi chú<small>hàng thay thì ghi "thay ..."</small></th></tr>
   <tr class="vd"><td class="stt">VD</td><td>Dứa nguyên trái (cả vỏ, cuống)</td><td>1.500</td><td>2 trái</td></tr>
-  <tr class="vd"><td class="stt">VD</td><td>Whipping Anchor</td><td>500</td><td>thay Elle &amp; Vire</td></tr>
+  <tr class="vd"><td class="stt">VD</td><td>Whipping cream Anchor</td><td>500</td><td>thay Elle &amp; Vire</td></tr>
   <tr><td class="stt">1</td><td></td><td></td><td></td></tr>
   <tr><td class="stt">2</td><td></td><td></td><td></td></tr>
   <tr><td class="stt">3</td><td></td><td></td><td></td></tr>
@@ -101,16 +116,15 @@ h2 span { font-weight: 400; font-size: 9.5pt; color: #4a5455; }
 
 <h2>2. Sau khi làm xong</h2>
 <table class="ket">
-  <tr><td class="n">Phần bỏ đi<small>rìa cắt, vỏ, cuống, mắt, xác ép, vụn, phần hỏng (cân nếu được)</small></td><td class="v"></td><td class="dv">g</td></tr>
-  <tr class="chinh"><td class="n">Cân phần dùng được = MỘT MẺ RA ĐƯỢC<small style="font-weight:400">bắt buộc, cân sau cùng, đúng phần cất vào kho hoặc dùng tiếp</small></td><td class="v"></td><td class="dv">g</td></tr>
-  <tr><td class="n">Ra được bao nhiêu cái, khuôn, tấm, hũ<small>ví dụ 6 tấm cốt, 12 vỏ tart, 3 hũ</small></td><td class="v"></td><td class="dv">cái</td></tr>
-  <tr><td class="n">Cất vào kho nào<small>ví dụ Kho bếp bánh, Kho D1</small></td><td colspan="2"></td></tr>
+  <tr><td class="n">Phần bỏ đi<small>rìa cắt, vỏ, cuống, mắt, xác ép, vụn, phần hỏng. Không có thì ghi 0</small></td><td class="v"></td><td class="dv">g</td></tr>
+  <tr class="chinh"><td class="n">★ Cân phần dùng được = MỘT MẺ RA ĐƯỢC<small style="font-weight:400">bắt buộc, cân sau cùng đúng phần cất kho hoặc dùng tiếp. CHỈ GHI GRAM, không ghi số cái</small></td><td class="v"><span class="goi">vd 3.450</span></td><td class="dv">g</td></tr>
+  <tr><td class="n">Ra được bao nhiêu cái, khuôn, tấm, hũ<small>ghi theo từng size, khuôn</small></td><td class="v"><span class="goi">vd 6 cái size 12, 4 cái size 16</span></td><td class="dv">cái</td></tr>
   <tr><td class="n">Ghi chú<small>mẻ hỏng, làm khác công thức, máy hư...</small></td><td colspan="2"></td></tr>
 </table>
 
 <div class="ky">
-  <div>Người làm ký</div>
-  <div>Bếp trưởng kiểm (đã cân lại ô vàng)</div>
+  <div>Người làm ký, ghi rõ tên</div>
+  <div>Bếp trưởng kiểm (đã cân lại ô ★)</div>
 </div>
 <div class="chan">Tự kiểm: tổng cột "Cân lấy ra" xấp xỉ bằng phần dùng được + phần bỏ đi + phần bay hơi khi nướng, nấu. Lệch nhiều thì cân lại. Mỗi món cân 3 lần (3 ngày làm) để lấy số trung bình.</div>
 </body></html>'''
@@ -138,13 +152,13 @@ th.vang, td.vang { background:#fff6dc; } th.vang { color:#1d2324; }
 </style></head><body>
 <div class="dau"><h1>SỔ LỆNH SẢN XUẤT TRONG NGÀY</h1><div class="nho">The Vagabond Pâtisserie · mỗi bếp một tờ mỗi ngày<br>Cuối ngày chụp hoặc scan gửi quản lý, máy lên lệnh và hoàn tất</div></div>
 <div class="hang"><div>Ngày:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ 20</div><div>Bếp: <span style="font-weight:400">☐ Pastry&nbsp;&nbsp;☐ Baker&nbsp;&nbsp;☐ Lab&nbsp;&nbsp;☐ D1</span></div><div>Người ghi:</div></div>
-<div class="luat"><b>Chỉ ghi bánh thành phẩm, mỗi lần làm một món là một dòng.</b> Bánh ghi tên và size. Ô vàng ghi số <b>đếm thật</b> sau khi làm xong, không chép lại số định làm. <b>BTP không ghi ở đây:</b> mỗi mẻ BTP ghi một tờ Phiếu cân mẻ.</div>
+<div class="luat"><b>Chỉ ghi bánh thành phẩm, mỗi lần làm một món là một dòng.</b> Bánh ghi tên và size. Cột <b>★ viền đậm</b> ghi số <b>đếm thật</b> sau khi làm xong, không chép lại số định làm. <b>BTP không ghi ở đây:</b> mỗi mẻ BTP ghi một tờ Phiếu cân mẻ.</div>
 <table>
-<tr><th>#</th><th style="width:11%">Mã món<small>ghi nếu biết</small></th><th style="width:26%">Tên món<small>ghi cả size</small></th><th style="width:9%">Định làm<small>số cái</small></th><th class="vang" style="width:12%">SỐ THÀNH PHẨM<small>đếm được (cái, hộp)</small></th><th style="width:9%">Hỏng, bỏ<small>cái</small></th><th style="width:12%">Nhập kho nào</th><th>Ghi chú<small>thay nguyên liệu, làm khác công thức</small></th></tr>
+<tr><th>#</th><th style="width:11%">Mã món<small>ghi nếu biết</small></th><th style="width:26%">Tên món<small>ghi cả size</small></th><th style="width:9%">Định làm<small>số cái</small></th><th class="vang" style="width:12%">★ SỐ THÀNH PHẨM<small>đếm được (cái, hộp)</small></th><th style="width:9%">Hỏng, bỏ<small>cái</small></th><th style="width:12%">Nhập kho nào</th><th>Ghi chú<small>thay nguyên liệu, làm khác công thức</small></th></tr>
 <tr class="vd"><td class="stt">VD</td><td></td><td>Meraki size 16</td><td>4 cái</td><td class="vang">4</td><td>0</td><td>Thành phẩm D1</td><td>Whipping Anchor thay Elle &amp; Vire</td></tr>
 <tr><td class="stt">1</td><td></td><td></td><td></td><td class="vang"></td><td></td><td></td><td></td></tr><tr><td class="stt">2</td><td></td><td></td><td></td><td class="vang"></td><td></td><td></td><td></td></tr><tr><td class="stt">3</td><td></td><td></td><td></td><td class="vang"></td><td></td><td></td><td></td></tr><tr><td class="stt">4</td><td></td><td></td><td></td><td class="vang"></td><td></td><td></td><td></td></tr><tr><td class="stt">5</td><td></td><td></td><td></td><td class="vang"></td><td></td><td></td><td></td></tr><tr><td class="stt">6</td><td></td><td></td><td></td><td class="vang"></td><td></td><td></td><td></td></tr><tr><td class="stt">7</td><td></td><td></td><td></td><td class="vang"></td><td></td><td></td><td></td></tr><tr><td class="stt">8</td><td></td><td></td><td></td><td class="vang"></td><td></td><td></td><td></td></tr><tr><td class="stt">9</td><td></td><td></td><td></td><td class="vang"></td><td></td><td></td><td></td></tr><tr><td class="stt">10</td><td></td><td></td><td></td><td class="vang"></td><td></td><td></td><td></td></tr><tr><td class="stt">11</td><td></td><td></td><td></td><td class="vang"></td><td></td><td></td><td></td></tr><tr><td class="stt">12</td><td></td><td></td><td></td><td class="vang"></td><td></td><td></td><td></td></tr><tr><td class="stt">13</td><td></td><td></td><td></td><td class="vang"></td><td></td><td></td><td></td></tr><tr><td class="stt">14</td><td></td><td></td><td></td><td class="vang"></td><td></td><td></td><td></td></tr>
 </table>
-<div class="ky"><div>Người ghi ký</div><div>Bếp trưởng kiểm (đã xem lại ô vàng)</div></div>
+<div class="ky"><div>Người ghi ký</div><div>Bếp trưởng kiểm (đã xem lại cột ★)</div></div>
 </body></html>'''
 
 MAU_SO_KHO = r'''<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Sổ kho bếp</title><style>
@@ -331,6 +345,10 @@ def sap_danh_muc(ds):
 	return ra
 
 
+# v975: gắn CSS in đen trắng vào cuối CSS của bốn mẫu tĩnh (các tờ máy soạn dựng từ chúng nên có theo).
+MAU_CAN_ME, MAU_SO_LENH, MAU_SO_KHO, MAU_XUAT_EVENT = (
+	m.replace("</style>", _CSS_DEN_TRANG + "</style>", 1) for m in (MAU_CAN_ME, MAU_SO_LENH, MAU_SO_KHO, MAU_XUAT_EVENT))
+
 _CSS_DANH_MUC = """
 @page { size: A4; margin: 9mm 9mm 10mm; }
 * { box-sizing: border-box; }
@@ -347,7 +365,7 @@ body { font-family: "Be Vietnam Pro","Noto Sans",Arial,sans-serif; color:#1d2324
 .ma { font-family:"DejaVu Sans Mono",monospace; font-weight:700; font-size:8.6pt; white-space:nowrap; }
 .t { flex:1; }
 .o { width:8px; height:8px; border:1px solid #8a9394; flex:none; align-self:center; }
-"""
+""" + _CSS_DEN_TRANG
 
 
 def html_danh_muc(ds, ngay):
@@ -439,7 +457,7 @@ def _css_can_me():
 .nl td.moi { width: 17%; }
 .nl td.ten small { color: #6b7576; font-size: 8.5pt; }
 .them td { height: 27px; }
-"""
+""" + _CSS_DEN_TRANG
 
 
 def ten_nguyen_lieu(ten):
@@ -474,27 +492,27 @@ def _trang_in_san(btp):
 		for _ in range(3))
 	return """<div class="trang">
 <div class="dau"><h1>CÂN MẺ: %(ten)s</h1><span class="mato">%(ma)s</span></div>
-<div class="luat"><b>Mỗi mẻ BTP làm là một tờ</b>, máy lấy tờ này ghi sản xuất (không ghi BTP ở Sổ lệnh sản xuất). <b>Luật cân:</b> cột "Cân lấy ra thật" ghi số cân <b>lúc lấy ra</b>, kể cả phần sẽ cắt, gọt, bỏ đi. Làm đúng như công thức thì vẫn cân và ghi lại số thật, không để trống. Ô vàng cuối trang ghi số cân <b>phần dùng được</b> sau khi làm xong.</div>
+<div class="luat"><b>Mỗi mẻ BTP làm là một tờ</b>, máy lấy tờ này ghi sản xuất (không ghi BTP ở Sổ lệnh sản xuất). <b>Luật cân:</b> cột "Cân lấy ra thật" ghi số cân <b>lúc lấy ra</b>, kể cả phần sẽ cắt, gọt, bỏ đi. Làm đúng như công thức thì vẫn cân và ghi lại số thật, không để trống. <b>Ô ★ viền đậm</b> cuối trang chỉ ghi <b>số GRAM phần dùng được</b> sau khi làm xong, không ghi số cái.</div>
 <table class="thong">
-  <tr><td class="n">Ngày</td><td style="width:32%%">&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ 20</td><td class="n">Người làm</td><td></td></tr>
-  <tr><td class="n">Bếp</td><td>&#9744; Pastry &#9744; Baker &#9744; Lab &#9744; D1</td><td class="n">Làm mấy mẻ</td><td></td></tr>
-  <tr><td class="n">Nhập kho nào</td><td colspan="3"></td></tr>
+  <tr><td class="n">Ngày</td><td style="width:32%%">&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ 20</td><td class="n">Người làm</td><td><span class="goi">họ tên người cân</span></td></tr>
+  <tr><td class="n">Bếp</td><td>&#9744; Pastry &#9744; Baker &#9744; Lab &#9744; D1</td><td class="n">Làm mấy mẻ</td><td><span class="goi">thường là 1</span></td></tr>
+  <tr><td class="n">Nhập kho nào</td><td colspan="3"><span class="goi">kho cất BTP làm xong, vd Kho bếp bánh</span></td></tr>
 </table>
 <h2>1. Nguyên liệu lấy ra <span>(cột xám là số công thức đang ghi trên hệ thống, mỗi mẻ)</span></h2>
 <table class="nl">
-<tr><th>#</th><th>Nguyên liệu</th><th>Công thức đang ghi (g)</th><th>Cân lấy ra thật (g)</th><th>Ghi chú (hàng thay thì ghi "thay ...")</th></tr>
+<tr><th>#</th><th>Nguyên liệu</th><th>Công thức đang ghi (g)</th><th>Cân lấy ra thật (g)<small>chỉ ghi số gram</small></th><th>Ghi chú<small>hàng thay thì ghi "thay ..."</small></th></tr>
 %(dong)s
 <tr><td colspan="5" style="height:20px;font-size:9pt;color:#4a5455;background:#fafafa">Nguyên liệu dùng thêm ngoài công thức ghi vào các dòng dấu +, chép đúng tên theo Danh mục nguyên liệu, không viết tắt</td></tr>
 %(them)s
 </table>
 <h2>2. Sau khi làm xong</h2>
 <table class="ket">
-  <tr><td class="n">Phần bỏ đi<small>rìa cắt, vỏ, xác ép, vụn, phần hỏng (cân nếu được)</small></td><td class="v"></td><td class="dv">g</td></tr>
-  <tr class="chinh"><td class="n">Cân phần dùng được = MỘT MẺ RA ĐƯỢC<small style="font-weight:400">bắt buộc, cân sau cùng, đúng phần cất vào kho hoặc dùng tiếp</small></td><td class="v"></td><td class="dv">g</td></tr>
-  <tr><td class="n">Ra được bao nhiêu cái, tấm, hũ</td><td class="v"></td><td class="dv">cái</td></tr>
+  <tr><td class="n">Phần bỏ đi<small>rìa cắt, vỏ, xác ép, vụn, phần hỏng. Không có thì ghi 0</small></td><td class="v"></td><td class="dv">g</td></tr>
+  <tr class="chinh"><td class="n">★ Cân phần dùng được = MỘT MẺ RA ĐƯỢC<small style="font-weight:400">bắt buộc, cân sau cùng đúng phần cất kho hoặc dùng tiếp. CHỈ GHI GRAM, không ghi số cái</small></td><td class="v"><span class="goi">vd 3.450</span></td><td class="dv">g</td></tr>
+  <tr><td class="n">Ra được bao nhiêu cái, tấm, hũ<small>ghi theo từng size, khuôn</small></td><td class="v"><span class="goi">vd 6 cái size 12, 4 cái size 16</span></td><td class="dv">cái</td></tr>
   <tr><td class="n">Ghi chú<small>mẻ hỏng, làm khác công thức...</small></td><td colspan="2"></td></tr>
 </table>
-<div class="ky"><div>Người làm ký</div><div>Bếp trưởng kiểm (đã cân lại ô vàng)</div></div>
+<div class="ky"><div>Người làm ký, ghi rõ tên</div><div>Bếp trưởng kiểm (đã cân lại ô ★)</div></div>
 </div>""" % {"ten": e(ten_gon(btp.get("ten"))), "ma": e(btp.get("ma")), "dong": dong, "them": them}
 
 
@@ -687,8 +705,8 @@ def html_so_kho_ycsx(ngay, so_phieu, so_mon, chac, nho, khong_ten):
 		% ('<tr class="tay"><td></td><td></td><td class="o"></td><td class="o"></td></tr>' * SO_DONG_TAY))
 	p.append('<h3>Món đếm theo tin Zalo 07:30 (10 món)</h3>' + zalo)
 	css = ("body{-webkit-print-color-adjust:exact;print-color-adjust:exact}h3{font-size:10.5pt;margin:8px 0 3px}.ton td{height:22px}.ton .s{text-align:right;white-space:nowrap}"
-		".ton th{background:#eee;color:#1d2324}.ton td.o{width:15%;background:#fffbe6}.ton .nh td{background:#f4efe4;font-weight:bold}"
-		".ton .tay td{height:26px}.ton tr{page-break-inside:avoid}")
+		".ton th{background:#eee;color:#1d2324}.ton td.o{width:15%;border:2.4px solid #1d2324}.ton .nh td{font-weight:bold;border-top:2px solid #1d2324}"
+		".ton .tay td{height:26px}.ton tr{page-break-inside:avoid}" + _CSS_DEN_TRANG)
 	ht = MAU_SO_KHO[:a] + "".join(p) + MAU_SO_KHO[b:]
 	ht = ht.replace("<title>Sổ kho bếp</title>", "<title>Sổ kho bếp ngày %s</title>" % e(ngay), 1)
 	ht = ht.replace("</style>", css + "</style>", 1)

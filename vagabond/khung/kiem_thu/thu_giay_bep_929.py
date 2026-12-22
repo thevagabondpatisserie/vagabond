@@ -308,3 +308,35 @@ def _o():
 	dung("có nhánh mở màn", "if (k === 'INGIAY') return go(scrInGiay);" in m)
 	dung("nằm trong nhóm Việc bếp hôm nay", "keys: ['KIT', 'Manufacture', 'MFG', 'INGIAY']" in m)
 	dung("có địa chỉ riêng", "'in-giay-cho-bep': 'INGIAY'" in m)
+
+
+@ca("v975 giấy bếp in đen trắng: không mẫu nào dựa vào nền vàng, ô bắt buộc viền đậm ★, lời dặn cách điền ngay trong ô")
+def _den_trang_975():
+	btp = [{"ma": "BTPB90001", "ten": "Kem thử", "dong": [{"ma": "NVL90001", "ten": "Đường thử", "sl": 100, "dvt": "Gram"}]}]
+	to = {
+		"cân mẻ trống": g.html_tinh(g.MAU_CAN_ME), "cân mẻ in sẵn": g.html_can_me_in_san(btp, 1),
+		"sổ lệnh": g.html_tinh(g.MAU_SO_LENH), "sổ kho": g.html_tinh(g.MAU_SO_KHO),
+		"xuất event": g.html_tinh(g.MAU_XUAT_EVENT), "danh mục BTP": g.html_danh_muc([{"ma": "BTPB90001", "ten": "Kem thử"}], "22/12/2026"),
+		"sổ kho máy soạn": g.html_so_kho_ycsx("23/12/2026", 1, 1, [{"ma": "BTPB90001", "ten": "Kem thử", "can": 1000, "me": 2000}], [], []),
+	}
+	for ten, h in to.items():
+		dung(ten + ": có CSS in đen trắng", g._CSS_DEN_TRANG.strip() in h)
+		dung(ten + ": không còn chữ ô vàng", "vàng" not in h.lower())
+		dung(ten + ": CSS đen trắng ở cuối CSS (thắng CSS gốc)", h.split("</style>", 1)[0].rstrip().endswith(g._CSS_DEN_TRANG.strip()))
+	dung("ô bắt buộc viền đậm, nền trắng", "border:3px solid #1d2324 !important" in g._CSS_DEN_TRANG
+		and "th, .nh { background:#fff !important; color:#1d2324 !important" in g._CSS_DEN_TRANG)
+	dung("sổ kho máy soạn: ô Tồn viền đậm, không nền vàng", ".ton td.o{width:15%;border:2.4px solid #1d2324}" in to["sổ kho máy soạn"]
+		and "#fffbe6" not in to["sổ kho máy soạn"])
+	for ten in ("cân mẻ trống", "cân mẻ in sẵn"):
+		h = to[ten]
+		la(ten + ": ô ★ phần dùng được", h.count("★ Cân phần dùng được = MỘT MẺ RA ĐƯỢC"), 1)
+		dung(ten + ": dặn chỉ ghi gram, không ghi số cái", "CHỈ GHI GRAM, không ghi số cái" in h and "số GRAM phần dùng được" in h)
+		dung(ten + ": dặn phần bỏ đi không có ghi 0", "Không có thì ghi 0" in h)
+		dung(ten + ": dặn ghi số cái theo size", "vd 6 cái size 12, 4 cái size 16" in h)
+		dung(ten + ": dặn người làm, nhập kho", '<span class="goi">họ tên người cân</span>' in h and "kho cất BTP làm xong" in h)
+		dung(ten + ": ký ghi tên, bếp trưởng cân lại ô ★", "Người làm ký, ghi rõ tên" in h and "đã cân lại ô ★" in h)
+	h = to["cân mẻ trống"]
+	dung("cân mẻ trống: Bếp chọn ô đánh dấu", "&#9744; Pastry &#9744; Baker &#9744; Lab &#9744; D1" in h)
+	dung("cân mẻ trống: bỏ ô Cất vào kho trùng Nhập kho nào", "Cất vào kho nào" not in h and h.count("Nhập kho nào") == 1)
+	dung("cân mẻ trống: tên nguyên liệu không viết tắt", "không viết tắt" in h)
+	dung("sổ lệnh: cột ★ số thành phẩm", "★ SỐ THÀNH PHẨM" in to["sổ lệnh"])
