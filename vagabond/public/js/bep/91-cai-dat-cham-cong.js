@@ -99,7 +99,7 @@ function cdcVeNhom() {
   } else if (s.nhom === 'ca') {
     html = ds('ca', 'ca', function (x) { return [x.vao + ' - ' + x.ra, x.nghi_giua ? 'nghỉ giữa ' + x.nghi_giua + ' phút' : '', 'cần ' + x.so_nguoi + ' người', 'hệ số ' + x.he_so].filter(Boolean).join(' · '); });
   } else if (s.nhom === 'loai_nghi') {
-    html = ds('loai_nghi', 'loại nghỉ', function (x) { return [+x.co_luong ? 'Có lương' : 'Không lương', x.ngay_nam == null ? 'không giới hạn ngày' : x.ngay_nam + ' ngày/năm', x.toi_da_thang == null ? '' : 'tối đa ' + x.toi_da_thang + '/tháng'].filter(Boolean).join(' · '); });
+    html = ds('loai_nghi', 'loại nghỉ', function (x) { return [+x.co_luong ? 'Có lương' : 'Không lương', x.ngay_nam == null ? 'không giới hạn ngày' : x.ngay_nam + ' ngày/năm' + (x.cach_cong === 'thang' ? ', cộng dần mỗi tháng' : ''), x.toi_da_thang == null ? '' : 'tối đa ' + x.toi_da_thang + '/tháng'].filter(Boolean).join(' · '); });
   } else if (s.nhom === 'cham') {
     var kiem = Object.keys(cdcKq.ten_kiem || {}).map(function (k) { return ccNutChip('data-cdckiem="' + k + '"', cdcKq.ten_kiem[k], null, st.kiem === k, '#0f2b46'); }).join('');
     html = cdcThe('<div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#667085);margin:12px 0 6px">CÁCH KIỂM KHI CHẤM CÔNG</div>' + ccHang(kiem) +
@@ -217,6 +217,9 @@ function cdcVeMot() {
   } else {
     html = cdcThe(cdcO('ten', 'Tên loại nghỉ', x.ten, 'Ví dụ: Nghỉ phép năm') + cdcBat('co_luong', 'Có lương', x.co_luong, '') +
       cdcO('ngay_nam', 'Số ngày mỗi năm', x.ngay_nam, 'Để trống: không giới hạn.', 'so') +
+      '<div style="padding:10px 0;border-top:1px solid #f2f4f7"><div style="font-size:14px;font-weight:700;margin-bottom:6px">Cách cộng ngày phép</div>' +
+      ccHang([['nam', 'Đủ cả năm'], ['thang', 'Cộng mỗi tháng']].map(function (a) { return ccNutChip('data-cdccong="' + a[0] + '"', a[1], null, (x.cach_cong || 'nam') === a[0], '#0f2b46'); }).join('')) +
+      '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px;line-height:1.45">Cộng mỗi tháng: 12 ngày mỗi năm thì mỗi tháng làm được 1 ngày, dư thì cộng dồn. Đang thử việc chưa dùng được. Số còn lại ban đầu nhập ở Nhân sự, Số phép còn lại.</div></div>' +
       cdcO('toi_da_thang', 'Tối đa mỗi tháng (ngày)', x.toi_da_thang, 'Để trống: không giới hạn.', 'so') +
       '<div style="padding:10px 0;border-top:1px solid #f2f4f7"><div style="font-size:14px;font-weight:700;margin-bottom:6px">Áp dụng cho</div>' +
       ccHang([['tat_ca', 'Tất cả'], ['toan_tg', 'Toàn thời gian'], ['ban_tg', 'Bán thời gian']].map(function (a) { return ccNutChip('data-cdcap="' + a[0] + '"', a[1], null, (x.ap_dung || 'tat_ca') === a[0], '#0f2b46'); }).join('')) + '</div>' +
@@ -362,6 +365,7 @@ async function cdcBam(e) {
     cdcDocMot(k);
     var x = s.sua._mot;
     if ((t = e.target.closest('[data-cdcap]'))) { x.ap_dung = t.getAttribute('data-cdcap'); cdcVeMot(); return; }
+    if ((t = e.target.closest('[data-cdccong]'))) { x.cach_cong = t.getAttribute('data-cdccong'); cdcVeMot(); return; }
     if ((t = e.target.closest('[data-cdccadiem]'))) {
       var d = t.getAttribute('data-cdccadiem'); x.diem = x.diem || [];
       var vt = x.diem.indexOf(d); if (vt >= 0) x.diem.splice(vt, 1); else x.diem.push(d);

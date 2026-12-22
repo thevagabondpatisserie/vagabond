@@ -685,6 +685,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_chan_leo_quyen_946,
 	# v930 trang theo dõi giao hàng cho khách delivery.thevagabondpatisserie.com (anh Việt 21/12/2026).
 	thu_theo_doi_giao_930,
+	thu_trang_nhan_su_944,
 	# v942 nhân viên giao hàng chỉ mở được đơn của mình (anh Việt 22/12/2026).
 	thu_shipper_don_minh_942,
 	# v929 In giấy cho bếp: 5 mẫu A4 bếp ghi tay, in ngay từ app (anh Việt 21/12/2026).
