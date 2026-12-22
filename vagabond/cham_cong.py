@@ -1999,6 +1999,12 @@ def _bp_ghi(pv, diem, bo_phan, tat_ca):
 	return ds
 
 
+def _dong_xep(r):
+	return {"ma": r.name, "ngay": str(r.ngay), "ca": r.ca or "", "nhan_vien": r.nhan_vien, "ho_ten": r.ho_ten,
+		"trang_thai": r.trang_thai, "gio_vao": r.gio_vao, "gio_ra": r.gio_ra, "phat_sinh": int(r.phat_sinh or 0),
+		"bo_phan": r.bo_phan or "", "da_cham": 1 if (r.vao_luc or r.ra_luc) else 0, "ten_ca": r.ten_ca or "", "nghi_giua": int(r.nghi_giua or 0)}
+
+
 @frappe.whitelist()
 def xep_lich_xem(tuan=None, diem=None, bo_phan=None, tat_ca=None):
 	"""tat_ca=1 (#762): xem mọi bộ phận được phép ở điểm đang chọn. Đây là cờ lọc riêng, không phải
@@ -2026,7 +2032,10 @@ def xep_lich_xem(tuan=None, diem=None, bo_phan=None, tat_ca=None):
 			frappe.throw("Bạn không xếp lịch cho bộ phận này.", frappe.PermissionError)
 		ds_xem = [bo_phan]
 	ca = ca_cua_diem_bp(cd["ca"], diem, ds_xem)
-	dong = dong_lich({"ngay": ["between", [bd, kt]], "bo_phan": ["in", ds_xem] if tat_ca else bo_phan, "trang_thai": ["!=", HUY]})
+	# Đọc thêm một ngày trước: ca đêm Chủ Nhật còn làm sáng Thứ Hai, chỉ để đếm và hiện ở màn từng giờ.
+	dong = dong_lich({"ngay": ["between", [bd - datetime.timedelta(days=1), kt]], "bo_phan": ["in", ds_xem] if tat_ca else bo_phan, "trang_thai": ["!=", HUY]})
+	truoc = [r for r in dong if ngay(r.ngay) < bd and (not diem or r.diem == diem or not r.diem) and not r.phat_sinh and (phut(r.gio_ra) or 0) <= (phut(r.gio_vao) or 0)]
+	dong = [r for r in dong if ngay(r.ngay) >= bd]
 	# v950: ca ở điểm khác chỉ để hiện "làm nơi khác" và cộng giờ tuần trên bảng cả tuần.
 	khac = [r for r in dong if diem and r.diem and r.diem != diem and r.trang_thai != DANG_KY]
 	ten_diem = {d["ma"]: d["ten"] for d in cd["diem"]}
@@ -2038,12 +2047,12 @@ def xep_lich_xem(tuan=None, diem=None, bo_phan=None, tat_ca=None):
 	return {"tuan": str(bd), "diem": diem, "bo_phan": bo_phan, "tat_ca": tat_ca, "ds_xem": ds_xem if tat_ca else [],
 		"ds_diem": [{"ma": d["ma"], "ten": d["ten"]} for d in diem_ds],
 		"ds_bo_phan": [{"ma": b, "ten": _ten_bp(b)} for b in ds_bp], "ca": ca, "nhan_vien": nv, "nghi": nghi,
-		"dong": [{"ma": r.name, "ngay": str(r.ngay), "ca": r.ca or "", "nhan_vien": r.nhan_vien, "ho_ten": r.ho_ten,
-			"trang_thai": r.trang_thai, "gio_vao": r.gio_vao, "gio_ra": r.gio_ra, "phat_sinh": int(r.phat_sinh or 0),
-			"bo_phan": r.bo_phan or "", "da_cham": 1 if (r.vao_luc or r.ra_luc) else 0, "ten_ca": r.ten_ca or "", "nghi_giua": int(r.nghi_giua or 0)} for r in dong], "hom_nay": str(hn),
+		"dong": [_dong_xep(r) for r in dong], "hom_nay": str(hn),
 		"dong_khac": [{"ngay": str(r.ngay), "nhan_vien": r.nhan_vien, "ten_diem": ten_diem.get(r.diem) or "", "gio_vao": r.gio_vao, "gio_ra": r.gio_ra,
 			"trang_thai": r.trang_thai, "phat_sinh": int(r.phat_sinh or 0), "nghi_giua": int(r.nghi_giua or 0)} for r in khac],
-		"can_gio": {str(g): diem_cd.get("can_%d" % g) for g in MOC_CAN},
+		# Số cần là của cả điểm: chỉ trả khi người xem thấy đủ mọi bộ phận ở điểm này, không thì so ra thiếu oan (Codex #933).
+		"can_gio": {str(g): diem_cd.get("can_%d" % g) if tat_ca and (pv[0] or diem in pv[2]) else None for g in MOC_CAN},
+		"dong_truoc": [_dong_xep(r) for r in truoc],
 		"mau": [] if tat_ca else mau_cho_man(_mau_tho(), diem, bo_phan)}
 
 

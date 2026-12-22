@@ -98611,7 +98611,7 @@ function xtKhung(r) { var a = ccPhut(r.gio_vao), b = ccPhut(r.gio_ra); return [a
 /* THUẦN: số người khác nhau đang làm lúc gio (0 tới 23) ngày đó, kể cả ca qua đêm của ngày trước. */
 function xtSoNguoi(kq, ngay, gio) {
   var truoc = ccCong(ngay, -1), p = gio * 60, da = {};
-  (kq.dong || []).forEach(function (r) {
+  (kq.dong || []).concat(kq.dong_truoc || []).forEach(function (r) {
     if (!xtTinh(r) || (r.ngay !== ngay && r.ngay !== truoc)) return;
     var k = xtKhung(r), m = r.ngay === ngay ? p : p + 1440;
     if (k[0] <= m && m < k[1]) da[r.nhan_vien] = 1;
@@ -98727,16 +98727,24 @@ function xtBang(kq, tuan) {
 }
 
 /* ---------- từng giờ trong một ngày ---------- */
-/* THUẦN: khoảng giờ vẽ: phủ mọi ca trong ngày, ít nhất 7h tới 22h, không quá nửa đêm. */
+/* THUẦN: các ca có mặt trong một ngày: ca bắt đầu ngày đó, và phần sau nửa đêm của ca đêm hôm trước (tu_truoc). */
+function xtDongNgay(kq, d) {
+  var truoc = ccCong(d, -1);
+  return (kq.dong || []).concat(kq.dong_truoc || []).filter(function (r) { return r.ngay === d || (r.ngay === truoc && !+r.phat_sinh && !!r.gio_vao && !!r.gio_ra && xtKhung(r)[1] > 1440); })
+    .map(function (r) { return r.ngay === d ? r : Object.assign({}, r, { tu_truoc: 1 }); });
+}
+/* THUẦN: khung phút của ca tính theo ngày đang xem; ca từ hôm trước thì lùi một ngày. */
+function xtKhungNgay(r) { var k = xtKhung(r), l = r.tu_truoc ? 1440 : 0; return [k[0] - l, k[1] - l]; }
+/* THUẦN: khoảng giờ vẽ: phủ mọi ca trong ngày, ít nhất 7h tới 22h, trong 0h tới 24h. */
 function xtKhoang(ds) {
   var a = 7, b = 22;
-  ds.forEach(function (r) { if (!r.gio_vao || !r.gio_ra || +r.phat_sinh) return; var k = xtKhung(r); a = Math.min(a, Math.floor(k[0] / 60)); b = Math.max(b, Math.min(24, Math.ceil(k[1] / 60))); });
+  ds.forEach(function (r) { if (!r.gio_vao || !r.gio_ra || +r.phat_sinh) return; var k = xtKhungNgay(r); a = Math.max(0, Math.min(a, Math.floor(k[0] / 60))); b = Math.max(b, Math.min(24, Math.ceil(k[1] / 60))); });
   return [a, b];
 }
 function scrXepNgay() {
   var kq = xepKq, d = xepS.ngay;
   if (!kq) return go(scrXepLich, true);
-  var ds = (kq.dong || []).filter(function (r) { return r.ngay === d; }), kh = xtKhoang(ds), a = kh[0], b = kh[1], gio = [];
+  var ds = xtDongNgay(kq, d), kh = xtKhoang(ds), a = kh[0], b = kh[1], gio = [];
   for (var i = a; i < b; i++) gio.push(i);
   var theo = {}, nguoi = [];
   ds.forEach(function (r) { if (!theo[r.nhan_vien]) { theo[r.nhan_vien] = []; nguoi.push(r.nhan_vien); } theo[r.nhan_vien].push(r); });
@@ -98753,8 +98761,8 @@ function scrXepNgay() {
     return '<div style="font-size:13px;font-weight:700;color:#175cd3;padding:10px 0 2px">' + h(x.ten) + '</div>' + x.nguoi.map(function (n) {
       return '<div style="border-top:1px solid #f2f4f7;padding:7px 0"><div style="font-size:14px;font-weight:700;margin-bottom:3px">' + h(n.ho_ten) + (n.loai_nv && n.loai_nv !== 'Toàn thời gian' ? ' <span style="font-size:13px;font-weight:500;color:#93370d">' + h(n.loai_nv) + '</span>' : '') + '</div>' +
         theo[n.nhan_vien].map(function (r) {
-          var k = xtKhung(r), t = +r.phat_sinh ? 0 : Math.max(0, k[0] - a * 60) / w * 100, p = +r.phat_sinh ? 100 : Math.max(4, (Math.min(b * 60, k[1]) - Math.max(a * 60, k[0])) / w * 100);
-          var gc = +r.phat_sinh ? 'vào ' + r.gio_vao : r.gio_vao + '-' + r.gio_ra;
+          var k = xtKhungNgay(r), t = +r.phat_sinh ? 0 : Math.max(0, k[0] - a * 60) / w * 100, p = +r.phat_sinh ? 100 : Math.max(4, (Math.min(b * 60, k[1]) - Math.max(a * 60, k[0])) / w * 100);
+          var gc = +r.phat_sinh ? 'vào ' + r.gio_vao : r.gio_vao + '-' + r.gio_ra + (r.tu_truoc ? ' từ hôm trước' : '');
           /* Nút phủ cả dòng để vùng bấm luôn đủ lớn; thanh màu chỉ là hình, chữ giờ không bị cắt ở ca ngắn. */
           return '<button type="button" data-xtca="' + h(r.ma) + '" aria-label="' + h(n.ho_ten + ', ' + xtTenCa(kq, r) + ' ' + gc + ', ' + xtChuTt(r)) + '" style="display:block;position:relative;width:100%;min-height:44px;margin:0 0 3px;padding:0;border:0;border-radius:9px;background:#f9fafb;color:#101828;cursor:pointer;text-align:left">' +
             '<span style="position:absolute;box-sizing:border-box;bottom:4px;height:12px;left:' + t + '%;width:' + p + '%;border-radius:6px;' + xtMau(r).replace(/background:#[0-9a-f]+/, 'background:' + (r.trang_thai === 'Đăng ký' ? '#fff' : r.trang_thai === 'Nháp' ? '#fdb022' : ccPhut(r.gio_vao) >= 720 ? '#6172f3' : '#17b26a')) + '"></span>' +
@@ -98770,10 +98778,13 @@ function scrXepNgay() {
 
 /* ---------- thao tác trên một ô ---------- */
 /* Đọc lại rồi vẽ tại chỗ, giữ chỗ đang cuộn: bảng dài, xếp một ô không bị kéo về đầu trang. */
-async function xtDocLai() {
-  var luot = ++xepLuot, o = document.getElementById('vgbBody'), y = o ? o.scrollTop : 0, man = S.stack && S.stack[S.stack.length - 1];
+function xtMan() { return S.stack && S.stack[S.stack.length - 1]; }
+/* man: màn lúc bấm. Đã sang màn khác trong lúc ghi hay đọc thì không vẽ đè lên màn đó (Codex #933). */
+async function xtDocLai(man) {
+  if (xtMan() !== man) return;
+  var luot = ++xepLuot, o = document.getElementById('vgbBody'), y = o ? o.scrollTop : 0;
   var kq = await api('vagabond.cham_cong.xep_lich_xem', { tuan: xepS.tuan, diem: xepS.diem, bo_phan: xepS.tat_ca ? '' : xepS.bo_phan, tat_ca: xepS.tat_ca ? 1 : 0 });
-  if (luot !== xepLuot || (S.stack && S.stack[S.stack.length - 1] !== man)) return;
+  if (luot !== xepLuot || xtMan() !== man) return;
   xepKq = kq;
   if (man === scrXepNgay) scrXepNgay(); else xepVe();
   o = document.getElementById('vgbBody'); if (o) o.scrollTop = y;
@@ -98781,7 +98792,8 @@ async function xtDocLai() {
 async function xtLam(ham, ts, xong) {
   if (xepDang) return;
   xepDang = 1;
-  try { await api('vagabond.cham_cong.' + ham, ts); toast(xong, 3500); await xtDocLai(); }
+  var man = xtMan();
+  try { await api('vagabond.cham_cong.' + ham, ts); toast(xong, 3500); await xtDocLai(man); }
   catch (er) { toast(errMsg(er), 5000); }
   finally { xepDang = 0; }
 }
@@ -98795,7 +98807,7 @@ function xtThemCa(nv, ngay) {
 }
 function xtMoCa(ma) {
   var kq = xepKq, r = (kq.dong || []).filter(function (x) { return x.ma === ma; })[0];
-  if (!r) return;
+  if (!r) { if ((kq.dong_truoc || []).some(function (x) { return x.ma === ma; })) toast('Ca đêm Chủ Nhật tuần trước. Mở tuần trước để sửa.', 4000); return; }
   if (+r.phat_sinh) { toast('Ca phát sinh do nhân viên tự chấm. Xem ở Bảng chấm công.', 4000); return; }
   if (+r.da_cham) { toast('Ca này đã có giờ chấm. Sửa giờ ở Bảng chấm công.', 4000); return; }
   var dk = r.trang_thai === 'Đăng ký', gui = !dk && r.trang_thai !== 'Nháp', nhac = gui ? 'Ca mới là nháp, cần bấm Gửi lịch cả tuần' : '';

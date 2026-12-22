@@ -113,6 +113,25 @@ async function mo(k, tra) {
     m.mo[0].chon(a[1]); await tick(); bang('chọn ca', [m.mo[1].t, m.mo[1].ds.length], ['Xếp ca cho Người E2 24/12', 3]);
     await bam(m, '[data-xtdoi="2026-12-27"]'); bang('đổi ngày', [m.g._t, m.g.S.stack.length], ['Từng giờ 27/12', 2]); dung('câu rỗng', chu(m.khung).indexOf('chưa ai có ca') >= 0);
   });
+  await ca('Codex #933: ghi xong hoặc đọc lại xong mà đã sang màn khác thì không vẽ lịch đè lên màn đó', async function () {
+    for (var giu of ['xep_them', 'xep_lich_xem']) {
+      var m = await mo(kq()), goc = m.g.api, tha;
+      m.g.api = function (d, ts) { return d.split('.').pop() === giu ? new Promise(function (r) { tha = function () { r(goc(d, ts)); }; }) : goc(d, ts); };
+      await bam(m, '[data-xttrong="E1|2026-12-21"]'); m.mo[0].chon(m.mo[0].ds[1]); await tick();
+      m.g.go(function () { m.g.frame('Màn khác', 'nội dung màn khác'); }); tha(); await tick(); await tick();
+      bang('trễ ở ' + giu, [m.g._t, m.g.xepDang], ['Màn khác', 0]);
+    }
+  });
+  await ca('Codex #933: ca đêm hiện ở màn từng giờ của ngày kế tiếp, đúng khung giờ sáng; ca đêm Chủ Nhật tuần trước hiện ở Thứ Hai, bấm vào thì chỉ sang tuần trước', async function () {
+    var k = kq({ dong: [r('N1', '2026-12-22', 'E1', 'A', '22:00', '06:00')], dong_truoc: [r('N0', '2026-12-20', 'E2', 'B', '22:00', '06:00')] }), m = await mo(k);
+    await bam(m, '[data-xtngay="2026-12-23"]'); var c = chu(m.khung);
+    dung('hiện người và giờ', c.indexOf('Người E1') >= 0 && c.indexOf('từ hôm trước') >= 0 && c.indexOf('0h1') >= 0 && c.indexOf('chưa ai có ca') < 0);
+    bang('khung giờ ngày sau', m.g.xtKhoang(m.g.xtDongNgay(k, '2026-12-23')), [0, 22]);
+    bang('ngày bắt đầu', m.g.xtKhoang(m.g.xtDongNgay(k, '2026-12-22')), [7, 24]);
+    await bam(m, '[data-xtdoi="2026-12-24"]'); dung('hôm sau nữa thì không', chu(m.khung).indexOf('Người E1') < 0);
+    await bam(m, '[data-xtdoi="2026-12-21"]'); bang('Thứ Hai lúc 5h', m.g.xtSoNguoi(k, '2026-12-21', 5), 1);
+    await bam(m, '[data-xtca="N0"]'); dung('chỉ sang tuần trước', m.toast.join().indexOf('Mở tuần trước') >= 0 && !m.mo.length);
+  });
   console.log('\n  v950 Xếp lịch cả tuần: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');
   process.exit(ket.hong ? 1 : 0);
 })();

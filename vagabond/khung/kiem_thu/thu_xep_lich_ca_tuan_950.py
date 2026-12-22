@@ -34,17 +34,25 @@ def _xem():
 	cd = cc.lay_cai_dat({})
 	cd.update({"ca": [], "diem": [{"ma": "d1", "ten": "Điểm Một", "hoat_dong": 1, "can_10": 3, "can_15": 0}, {"ma": "d2", "ten": "Điểm Hai", "hoat_dong": 1, "can_10": 9}]})
 
-	def r(ten, diem, tt):
-		return D(name=ten, ngay="2026-12-01", ca="fs", ten_ca="Full Sáng", nhan_vien="E1", ho_ten="Người Một", bo_phan="BP1", diem=diem, trang_thai=tt, gio_vao="07:00", gio_ra="15:30",
+	def r(ten, diem, tt, ngay="2026-12-01", vao="07:00", ra="15:30"):
+		return D(name=ten, ngay=ngay, ca="fs", ten_ca="Full Sáng", nhan_vien="E1", ho_ten="Người Một", bo_phan="BP1", diem=diem, trang_thai=tt, gio_vao=vao, gio_ra=ra,
 			nghi_giua=30, phat_sinh=0, vao_luc=None, ra_luc=None)
 	BANG_GIA["Employee"] = [{"department": "BP1"}]
 	from vagabond import yeu_cau_ns as yc
 	from vagabond import onboard
-	with patch.object(cc, "_kiem_quan_ly", lambda chuc=None: None), patch.object(cc, "quan_ly_cua", lambda **k: (True, set(), set())), patch.object(cc, "_cd", lambda: cd), \
-			patch.object(cc, "dong_lich", lambda *a, **k: [r("L1", "d1", cc.DA_GUI), r("L2", "d2", cc.DA_GUI), r("L3", "d2", cc.DANG_KY), r("L4", "", cc.NHAP)]), \
+	pv = [(True, set(), set())]
+	with patch.object(cc, "_kiem_quan_ly", lambda chuc=None: None), patch.object(cc, "quan_ly_cua", lambda **k: pv[0]), patch.object(cc, "_cd", lambda: cd), \
+			patch.object(cc, "dong_lich", lambda *a, **k: [r("L1", "d1", cc.DA_GUI), r("L2", "d2", cc.DA_GUI), r("L3", "d2", cc.DANG_KY), r("L4", "", cc.NHAP),
+				r("T1", "d1", cc.DA_GUI, "2026-11-29", "22:00", "06:00"), r("T2", "d1", cc.DA_GUI, "2026-11-29"), r("T3", "d2", cc.DA_GUI, "2026-11-29", "22:00", "06:00")]), \
 			patch.object(cc, "_nhan_vien_bp", lambda b, chi_nv=None: []), patch.object(yc, "nghi_trong", lambda a, b, ds: {}), patch.object(onboard, "_ten_bp", lambda b: b), \
 			patch.object(cc, "_mau_tho", lambda: []), patch.object(cc, "_hom_nay", lambda: cc.ngay("2026-12-01")):
 		kq = cc.xep_lich_xem("2026-12-01", "d1", "", 1)
+		theo_quyen = []
+		for q, tc, bp in ((pv[0], 0, "BP1"), ((False, {"BP1"}, set()), 1, ""), ((False, set(), {"d1"}), 1, "")):
+			pv[0] = q
+			theo_quyen.append(cc.xep_lich_xem("2026-12-01", "d1", bp, tc)["can_gio"]["10"])
+	la("số cần của cả điểm chỉ trả khi thấy đủ mọi bộ phận (Codex #933): một bộ phận, phụ trách bộ phận, phụ trách điểm", theo_quyen, [None, None, 3])
+	la("ca đêm Chủ Nhật trước trả riêng", [x["ma"] for x in kq["dong_truoc"]], ["T1"])
 	la("dòng của điểm", [(x["ma"], x["ten_ca"], x["nghi_giua"]) for x in kq["dong"]], [("L1", "Full Sáng", 30), ("L4", "Full Sáng", 30)])
 	la("làm nơi khác", [(x["nhan_vien"], x["ten_diem"], x["gio_vao"], x["nghi_giua"]) for x in kq["dong_khac"]], [("E1", "Điểm Hai", "07:00", 30)])
 	la("số người cần", kq["can_gio"], {"10": 3, "15": 0, "19": None})

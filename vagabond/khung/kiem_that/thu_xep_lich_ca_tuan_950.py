@@ -64,6 +64,6 @@ def _doi_ca():
 		kq = cc.xep_lich_xem(str(t), "d-km", bp)
 		la("lịch điểm đang xem", [r["ma"] for r in kq["dong"]], [d])
 		la("ca ở điểm khác", [(r["nhan_vien"], r["ten_diem"]) for r in kq["dong_khac"]], [(nv[0], "Điểm Kiểm Thử Hai")])
-		la("số người cần", kq["can_gio"], {"10": 2, "15": None, "19": None})
+		la("số cần của cả điểm không trả cho người chỉ thấy một bộ phận", kq["can_gio"], {"10": None, "15": None, "19": None})
 		dung("dòng điểm khác không đổi", frappe.db.get_value(cc.DT_LICH, e, "trang_thai") == cc.NHAP)
 	dung("hồ sơ của ca còn", all(frappe.db.exists("Vagabond Ho So Nhan Su", x) for x in hs))
