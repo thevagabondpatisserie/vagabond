@@ -579,6 +579,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_chi_the_khac_840,
 	# v798 hồ sơ giám đốc không bắt buộc bằng THPT, sơ yếu lý lịch (anh Việt 12/12/2026).
 	thu_ho_so_giam_doc_798,
+	# v945 tài khoản nhận lương của hồ sơ iPOS báo "TPBank không có trong danh mục" (kế toán 22/12/2026).
+	thu_ngan_hang_luong_945,
 	# v800 vai riêng VGB - Cài đặt nhân sự (anh Việt 13/12/2026).
 	thu_vai_cai_dat_ns_800,
 	# v801 quầy thu hộ tiền đơn web cho Sales (anh Việt 13/12/2026).

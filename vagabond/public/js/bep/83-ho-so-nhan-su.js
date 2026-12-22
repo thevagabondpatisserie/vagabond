@@ -600,7 +600,9 @@ function hsPhanVe(kq, k, giuTay) {
     try {
       var moi = await api('vagabond.ho_so_nhan_su.luu_phan', { ma: kq.ma, phan: k, du_lieu: JSON.stringify(s), ban_luu: kq.ban_luu });
       var tkm = hsTkCuaPhan(moi && moi.tu_kiem, k);
-      hsTraVe(moi, tkm.loi.length ? 'Đã lưu. Máy kiểm thấy cần sửa: ' + tkm.loi[0] : xong); hsTay = null; hsPhanVe(moi, k); return moi;
+      var giu = (moi && moi.giu_nguyen) || [];
+      hsTraVe(moi, giu.length ? 'Ô đã duyệt được giữ nguyên: ' + giu.join(', ') + '. Cần đổi thì báo ' + (moi.nguoi_duyet_chu || 'Phòng Nhân sự') + '.'
+        : (tkm.loi.length ? 'Đã lưu. Máy kiểm thấy cần sửa: ' + tkm.loi[0] : xong)); hsTay = null; hsPhanVe(moi, k); return moi;
     } catch (e) { busy(false); toast(errMsg(e), 5500); return null; }
   };
   /* Codex #635 vòng 2: mọi nhánh gọi veLai đã docO() TRƯỚC khi đổi hsTay (bỏ dòng, Giống nơi
