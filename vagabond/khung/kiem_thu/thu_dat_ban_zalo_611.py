@@ -360,7 +360,7 @@ def _tin_dat_ban():
 def _thu():
 	d = D(DB, ten_co_so="The Vagabond District 1", dia_chi="9 Trần Cao Vân")
 	h = dbt.thu_xac_nhan(d, "Tiệm chuẩn bị nến cho anh chị")
-	for x in ("Bàn của anh chị đã được giữ", "Nguyễn Minh Anh", "Chủ Nhật, 25/10/2026", "18:30", "The Vagabond District 1",
+	for x in ("Bàn của Quý khách đã được giữ", "Nguyễn Minh Anh", "Chủ Nhật, 25/10/2026", "18:30", "The Vagabond District 1",
 			"Tiệm chuẩn bị nến cho anh chị", "Xem đường đến tiệm"):
 		dung("thư xác nhận có %r" % x, x in h)
 	h = dbt.thu_huy(d, "Hết chỗ khung giờ này")
@@ -415,7 +415,7 @@ def _xac_nhan():
 	dung("vết có người và lời nhắn", "Xác nhận bởi Lê Hoàng Dễ. Lời nhắn: Tiệm chuẩn bị nến" in p.xu_ly)
 	la("người xử lý", p.xu_ly_boi, "Lê Hoàng Dễ")
 	la("một thư tới khách", [t["recipients"] for t in thu], [["minhanh@gmail.com"]])
-	dung("thư theo mẫu, gắn phiếu", "Bàn của anh chị đã được giữ" in thu[0]["message"] and thu[0]["reference_name"] == "DB-1")
+	dung("thư theo mẫu, gắn phiếu", "Bàn của Quý khách đã được giữ" in thu[0]["message"] and thu[0]["reference_name"] == "DB-1")
 	la("một tin Zalo", [(g.ma_tin, g.khoa) for g in goi], [("bh_dat_ban_xac_nhan", "dat-ban-xac_nhan:DB-1")])
 	dung("tin nêu đã gửi email", "đã gửi email cho khách" in goi[0].dong[-1])
 

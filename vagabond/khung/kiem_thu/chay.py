@@ -678,6 +678,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_theo_doi_giao_930,
 	# v929 In giấy cho bếp: 5 mẫu A4 bếp ghi tay, in ngay từ app (anh Việt 21/12/2026).
 	thu_giay_bep_929,
+	# v949 mỗi loại thư gửi đi có banner chủ đề riêng (anh Việt duyệt 22/12/2026).
+	thu_banner_email_949,
 )
 
 

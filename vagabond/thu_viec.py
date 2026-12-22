@@ -428,7 +428,7 @@ def thu_html(tieu_de, than):
 			muc.append((m.group(1), thu_khung.h(m.group(2))))
 		elif dong.strip():
 			mo.append(thu_khung.doan(thu_khung.h(dong.strip())))
-	return thu_khung.khung(tieu_de, "".join(mo) + thu_khung.cap(muc), chan="ncc", nhan="Kết quả thử việc")
+	return thu_khung.khung(tieu_de, "".join(mo) + thu_khung.cap(muc), chan="ncc", nhan="Kết quả thử việc", banner="ket_qua_thu_viec")
 
 
 # ------------------------------------------------------------- ô Nhân viên

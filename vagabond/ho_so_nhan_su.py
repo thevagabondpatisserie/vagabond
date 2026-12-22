@@ -1753,7 +1753,7 @@ def thu_moi_html(ho_ten, ten_bo_phan, ngay_bat_dau, lien_ket_mk, dia_chi):
 		than += tk.doan("Đăng nhập app bằng tài khoản bạn đang có, rồi điền hồ sơ:")
 	than += tk.nut(dia_chi, "Mở hồ sơ nhân sự")
 	than += tk.o_kem("Ảnh căn cước và giấy tờ chỉ bạn, Phòng Nhân sự và giám đốc xem được.")
-	return tk.khung("Mời hoàn thiện hồ sơ nhân sự", than, chan="nhan_vien", nhan="Chào mừng")
+	return tk.khung("Mời hoàn thiện hồ sơ nhân sự", than, chan="nhan_vien", nhan="Chào mừng", banner="ho_so_nhan_su")
 
 
 def _gui_thu_moi(doc, moi):

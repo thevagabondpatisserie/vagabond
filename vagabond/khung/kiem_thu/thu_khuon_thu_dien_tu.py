@@ -70,11 +70,14 @@ def _():
 def _():
 	t = _thu_mau()
 	dung("dai dau lot anh", 'background="https://app.x/assets/vagabond/images/thu/lot-xanh.png" bgcolor="%s"' % tk.XANH in t)
+	# v949 (anh Viet duyet 22/12/2026): nut nen muc chu trang, o kem am khong vach xanh.
 	n = tk.nut("https://x", "Mở", goc_anh="https://app.x")
-	dung("nut lot anh", 'background="https://app.x/assets/vagabond/images/thu/lot-xanh.png"' in n)
+	dung("nut nen muc chu trang", 'bgcolor="%s"' % tk.MUC in n and "color:#FFFFFF" in n)
+	p = tk.nut("https://x", "Mở", phu=True)
+	dung("nut phu nen trang chu muc", 'bgcolor="#FFFFFF"' in p and "color:%s" % tk.MUC in p)
 	o = tk.o_kem("x", goc_anh="https://app.x")
-	dung("o kem lot anh kem", "lot-kem.png" in o and 'bgcolor="%s"' % tk.KEM in o)
-	dung("o kem co vach xanh", 'bgcolor="%s"' % tk.XANH in o)
+	dung("o kem lot anh kem am", "lot-be.png" in o and 'bgcolor="%s"' % tk.BE in o)
+	dung("chan thu lot anh kem am", "lot-be.png" in t and 'bgcolor="%s"' % tk.BE in t)
 
 
 @ca("khuon thu: chan thu chon theo nguoi nhan, khong lan nhau")
@@ -115,8 +118,8 @@ def _():
 def _():
 	b = tk.bang([("Số hoá đơn", "left"), ("Số tiền", "right")],
 		[["HD1", "1.000 đ"], ["HD2", "2.000 đ"]], tong=("Tổng cộng", "3.000 đ"))
-	dung("hai dong", b.count("border-bottom:1px solid %s" % tk.KE) == 4)
-	dung("dau bang nen kem", 'bgcolor="%s"' % tk.KEM in b)
+	dung("ke manh dau bang, hai dong va dong tong", b.count("border-bottom:1px solid %s" % tk.KE_THU) == 8)
+	dung("ke muc tren dau bang", "border-top:1px solid %s" % tk.MUC in b)
 	dung("cot tien canh phai", "text-align:right" in b)
 	dung("co tong", "TỔNG CỘNG" in b.upper() and "3.000 đ" in b)
 	la("tien", tk.tien(1234567.4), "1.234.567")
@@ -253,7 +256,8 @@ def _():
 		[("Hoá đơn", "left"), ("Tiền", "right")], [["a" * 150, "123.456.789.012"]],
 		tong=("Tổng", "123.456.789.012")), tk.o_kem("a" * 150),
 		tk.o_canh_bao("a" * 150), tk.nut("https://example.com", "a" * 150)]:
-		dung("bang co gian", 'width="100%"' in html and "table-layout:fixed" in html)
+		dung("bang co gian", ('width="100%"' in html and "table-layout:fixed" in html) or
+			("max-width:100%" in html and "<a href" in html))
 		dung("khong khoa xuong dong", "white-space:nowrap" not in html)
 		dung("cho phep ngat chuoi dai", "overflow-wrap:anywhere" in html)
 		dung("khong cat noi dung", "overflow:hidden" not in html and "text-overflow:ellipsis" not in html)

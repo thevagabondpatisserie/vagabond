@@ -18,12 +18,15 @@ Nay mọi thư gọi vào đây. Đổi màu, đổi logo, đổi chân thư th�
 
 Bộ nhận diện (cùng nguồn với mẫu in, xem vagabond/mau_in/thuong_hieu.py)
 -------------------------------------------------------------------------
-  #4FDCF2  robin egg, màu chủ đạo: dải đầu thư, nút, gạch nhấn
-  #1A1A1A  mực, chữ thân thư
+  #4FDCF2  robin egg, màu chủ đạo: dải logo trên banner, gạch nhấn
+  #1A1A1A  mực, chữ thân thư, nền nút
   #FAF7F2  kem, nền ngoài và các ô nhấn
   #8C857B  xám ấm, chữ phụ
   #D9D2C7  kẻ mảnh
   #05323C  chữ đặt TRÊN nền robin egg (robin egg sáng, chữ trắng không đọc được)
+  #F5E6D3  kem ấm, ô nhấn và chân thư
+
+Đầu thư là banner chủ đề theo từng loại thư (v949), sổ ở vagabond/thu_banner.py.
 
 Phông: Arial. Thư hiện trên máy NGƯỜI NHẬN; Vagabond Sans và Qualy không
 nhúng được vào thư (Gmail bỏ @font-face), nhét tên phông lạ vào là mỗi hộp
@@ -53,6 +56,8 @@ phương án lùi.
 
 from html import escape as _h
 
+from vagabond import thu_banner as _bn
+
 # Bo mau. Cung nguon voi mau in (thuong_hieu.py). Khai lai o day de tep nay
 # import duoc ma khong keo theo frappe.
 XANH = "#4FDCF2"
@@ -64,8 +69,13 @@ XANH_DAM = "#05323C"
 LIEN_KET = "#0B7C93"
 CANH_BAO_NEN = "#FFF6E5"
 CANH_BAO_CHU = "#8A4B00"
+# Bo mau than thu di cung banner, anh Viet duyet 22/12/2026.
+BE = "#F5E6D3"
+KE_THU = "#E6DED2"
+CHU_PHU = "#666666"
+CHU_CHAN = "#333333"
 
-PHONG = "Arial,Helvetica,sans-serif"
+PHONG = _bn.PHONG
 
 TEN_TIEM = "The Vagabond Pâtisserie"
 HOTLINE = "0931 224 334"
@@ -78,6 +88,7 @@ HO_TRO_APP = "Cần hỗ trợ về app hãy nhắn quản trị hệ thống, 0
 ANH_DAU = "dau.png"          # dai robin egg, logo trang, 1200x400 (hien 600x200)
 ANH_LOT_XANH = "lot-xanh.png"  # o mau dac 24x24 de lat nen
 ANH_LOT_KEM = "lot-kem.png"
+ANH_LOT_BE = "lot-be.png"
 
 CHAN_HOP_LE = ("khach", "ncc", "nhan_vien", "noi_bo")
 
@@ -119,17 +130,13 @@ def doan(noi_dung, cach=14, mau=MUC, co=14):
 
 
 def o_kem(noi_dung, goc_anh=""):
-	"""Ô kem có vạch robin egg bên trái, dùng cho khối thông tin cần nhìn ra ngay."""
+	"""Ô kem cho khối thông tin cần nhìn ra ngay."""
 	return (
 		'<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%%" '
 		'style="width:100%%;table-layout:fixed;margin:6px 0 14px"><tr>'
-		'<td width="4" background="%s" bgcolor="%s" style="width:4px;font-size:0;line-height:0">&nbsp;</td>'
-		'<td background="%s" bgcolor="%s" style="padding:13px 16px;%s">%s</td>'
+		'<td background="%s" bgcolor="%s" style="padding:14px 16px;%s">%s</td>'
 		"</tr></table>"
-	) % (
-		_anh(goc_anh, ANH_LOT_XANH), XANH, _anh(goc_anh, ANH_LOT_KEM), KEM,
-		_chu(13.5, MUC, False, 1.7), noi_dung,
-	)
+	) % (_anh(goc_anh, ANH_LOT_BE), BE, _chu(14, MUC, False, 1.7), noi_dung)
 
 
 def o_canh_bao(noi_dung):
@@ -145,62 +152,67 @@ def o_canh_bao(noi_dung):
 def cap(cac_cap):
 	"""Danh sách nhãn - giá trị xếp hai cột. cac_cap: [(nhan, gia_tri_html)]."""
 	dong = "".join(
-		'<tr><td valign="top" style="width:38%%;padding:5px 14px 5px 0;%s">%s</td>'
-		'<td valign="top" style="padding:5px 0;%s">%s</td></tr>'
-		% (_chu(13, XAM, False, 1.6), h(n), _chu(13.5, MUC, False, 1.6), g)
+		'<tr><td valign="top" style="width:38%%;padding:9px 14px 9px 0;border-bottom:1px solid %s;%s">%s</td>'
+		'<td valign="top" style="padding:9px 0;border-bottom:1px solid %s;%s">%s</td></tr>'
+		% (KE_THU, _chu(14, CHU_PHU, False, 1.5), h(n), KE_THU, _chu(14, MUC, True, 1.5), g)
 		for n, g in cac_cap
 	)
 	return (
 		'<table role="presentation" cellpadding="0" cellspacing="0" border="0" '
-		'width="100%%" style="width:100%%;table-layout:fixed;border-collapse:collapse;margin:0 0 14px">%s</table>' % dong
+		'width="100%%" style="width:100%%;table-layout:fixed;border-collapse:collapse;border-top:1px solid %s;margin:4px 0 18px">%s</table>' % (KE_THU, dong)
 	)
+
+
+def _le_o(i, so_cot):
+	"""Lề trong của ô: hai mép bảng thẳng hàng với đoạn chữ."""
+	return "%s 9px %s" % ("0" if i >= so_cot - 1 else "6px", "0" if i == 0 else "6px")
 
 
 def bang(cot, dong, tong=None, goc_anh=""):
 	"""Bảng số liệu. cot: [(nhan, 'left'|'right')]; dong: [[html,...]];
-	tong: (nhan, gia_tri_html) in đậm ở cuối. Đầu bảng nền kem, kẻ mảnh."""
+	tong: (nhan, gia_tri_html) in đậm ở cuối. Kẻ mực trên đầu, kẻ mảnh từng dòng."""
 	dau = "".join(
-		'<td bgcolor="%s" style="padding:8px 10px;text-align:%s;%s">%s</td>'
-		% (KEM, can, _chu(11, XAM, True, 1.4, "letter-spacing:1.5px;text-transform:uppercase;"), h(n))
-		for n, can in cot
+		'<td valign="bottom" style="padding:9px %s;border-bottom:1px solid %s;text-align:%s;%s">%s</td>'
+		% (_le_o(i, len(cot)), KE_THU, can, _chu(13, CHU_PHU, False, 1.4), h(n))
+		for i, (n, can) in enumerate(cot)
 	)
 	than = ""
 	for r in dong:
 		than += "<tr>" + "".join(
-			'<td style="padding:8px 10px;border-bottom:1px solid %s;text-align:%s;%s">%s</td>'
-			% (KE, cot[i][1] if i < len(cot) else "left", _chu(13.5, MUC, False, 1.5), o)
+			'<td valign="top" style="padding:9px %s;border-bottom:1px solid %s;text-align:%s;%s">%s</td>'
+			% (_le_o(i, len(cot)), KE_THU, cot[i][1] if i < len(cot) else "left", _chu(14, MUC, False, 1.5), o)
 			for i, o in enumerate(r)
 		) + "</tr>"
 	chan = ""
 	if tong:
 		chan = (
-			'<tr><td colspan="%d" style="padding:11px 10px 4px;text-align:right;%s">%s</td>'
-			'<td style="padding:11px 10px 4px;text-align:right;%s">%s</td></tr>'
-			% (max(1, len(cot) - 1), _chu(12, XAM, True, 1.4, "letter-spacing:1.5px;text-transform:uppercase;"),
-			   h(tong[0]), _chu(16, MUC, True, 1.4), tong[1])
+			'<tr><td colspan="%d" style="padding:9px 6px 9px 0;border-bottom:1px solid %s;%s">%s</td>'
+			'<td style="padding:9px 0 9px 6px;border-bottom:1px solid %s;text-align:right;%s">%s</td></tr>'
+			% (max(1, len(cot) - 1), KE_THU, _chu(14, MUC, True, 1.5), h(tong[0]),
+			   KE_THU, _chu(14, MUC, True, 1.5), tong[1])
 		)
 	return (
 		'<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%%" '
-		'style="width:100%%;table-layout:fixed;border-collapse:collapse;margin:6px 0 14px"><tr>%s</tr>%s%s</table>'
-		% (dau, than, chan)
+		'style="width:100%%;table-layout:fixed;border-collapse:collapse;border-top:1px solid %s;margin:4px 0 18px"><tr>%s</tr>%s%s</table>'
+		% (MUC, dau, than, chan)
 	)
 
 
 def nut(dia_chi, chu, phu=False, goc_anh=""):
-	"""Nút. Chính: nền robin egg chữ mực đậm. Phụ: nền trắng viền mực."""
+	"""Nút góc vuông canh trái. Chính: nền mực chữ trắng. Phụ: nền trắng viền mực.
+
+	`goc_anh` giữ lại cho các chỗ gọi cũ; nút không còn lót ảnh."""
 	if phu:
-		o = 'bgcolor="#FFFFFF" style="border:2px solid %s;border-radius:6px"' % MUC
-		mau = MUC
+		nen, mau = "#FFFFFF", MUC
 	else:
-		o = 'background="%s" bgcolor="%s" style="border-radius:6px"' % (_anh(goc_anh, ANH_LOT_XANH), XANH)
-		mau = XANH_DAM
+		nen, mau = MUC, "#FFFFFF"
 	return (
-		'<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%%" style="width:100%%;table-layout:fixed;margin:0 auto">'
-		'<tr><td align="center" %s>'
-		'<a href="%s" target="_blank" style="display:block;padding:13px 16px;'
+		'<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="max-width:100%%;margin:4px 0 18px">'
+		'<tr><td align="center" bgcolor="%s" style="border:1px solid %s">'
+		'<a href="%s" target="_blank" style="display:block;padding:14px 24px;'
 		'%s;text-decoration:none">%s</a>'
 		"</td></tr></table>"
-	) % (o, h(dia_chi), _chu(15, mau, True, 1.3, "letter-spacing:.3px;"), h(chu))
+	) % (nen, MUC, h(dia_chi), _chu(15, mau, True, 1.3), h(chu))
 
 
 def chu_ky(ten, chuc_vu="", lien_he=""):
@@ -240,18 +252,37 @@ def _chan(loai, goc_anh, cac_quay):
 		dong.append("<b>%s</b> &middot; thư tự động từ hệ thống vận hành" % TEN_TIEM)
 		dong.append("Việc xử lý làm trong app. Không cần trả lời thư này.")
 	return (
-		'<tr><td background="%s" bgcolor="%s" style="padding:4px 20px;font-size:0;line-height:0;height:4px">&nbsp;</td></tr>'
-		'<tr><td bgcolor="%s" style="padding:16px 20px 18px;text-align:center;%s">%s</td></tr>'
+		'<tr><td background="%s" bgcolor="%s" style="padding:18px 32px 22px;%s">%s</td></tr>'
+	) % (_anh(goc_anh, ANH_LOT_BE), BE, _chu(12, CHU_CHAN, False, 1.75), "<br>".join(dong))
+
+
+def _dau_thu(tieu_de, nhan, goc_anh, banner):
+	"""Phần trên thân thư. Có banner thì banner nói thay tiêu đề lớn; tiêu đề
+	vẫn nằm trong thư ở dạng dòng xem trước của hộp thư, không hiện trên thân."""
+	if banner:
+		return (
+			'<tr><td bgcolor="%s">%s</td></tr>'
+			'<tr><td style="padding:14px 32px 0;font-size:0;line-height:0">'
+			'<div style="display:none;max-height:0;overflow:hidden;mso-hide:all">%s</div></td></tr>'
+		) % (_bn.mau(banner)[0], _bn.anh(banner, goc_anh), h(tieu_de))
+	return (
+		'<tr><td background="%s" bgcolor="%s"><img src="%s" width="600" height="200" '
+		'alt="%s" style="display:block;width:100%%;max-width:600px;height:auto;border:0"></td></tr>'
+		'<tr><td style="padding:26px 32px 0">%s<div style="%s">%s</div>'
+		'<div style="width:36px;height:3px;background:%s;margin:12px 0 4px;font-size:0;line-height:0">&nbsp;</div>'
+		"</td></tr>"
 	) % (
-		_anh(goc_anh, ANH_LOT_XANH), XANH, KEM,
-		_chu(12, XAM, False, 1.75), "<br>".join(dong),
+		_anh(goc_anh, ANH_LOT_XANH), XANH, _anh(goc_anh, ANH_DAU), TEN_TIEM,
+		nhan_hoa(nhan) if nhan else "", _chu(21, MUC, True, 1.3, "margin-top:%dpx;" % (6 if nhan else 0)),
+		h(tieu_de), XANH,
 	)
 
 
-def khung_thuan(tieu_de, than, nut_html="", chan="khach", nhan="", goc_anh="", cac_quay=None):
+def khung_thuan(tieu_de, than, nut_html="", chan="khach", nhan="", goc_anh="", cac_quay=None, banner=""):
 	"""Dựng cả lá thư. THUẦN, không chạm Frappe.
 
-	tieu_de : tiêu đề lớn (chữ thường, máy tự in đậm)
+	banner  : mã trong thu_banner.BANNER. Thư gửi thật BẮT BUỘC có.
+	tieu_de : có banner thì là dòng xem trước, không thì là tiêu đề lớn
 	than    : HTML thân thư, đã thoát ở chỗ gọi
 	nut_html: kết quả của nut(), để trống nếu không có nút
 	chan    : một trong CHAN_HOP_LE
@@ -264,26 +295,18 @@ def khung_thuan(tieu_de, than, nut_html="", chan="khach", nhan="", goc_anh="", c
 		'<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->'
 		'<table role="presentation" width="100%%" cellpadding="0" cellspacing="0" border="0" '
 		'style="width:100%%;max-width:600px;table-layout:fixed;background:#FFFFFF;border:1px solid %(ke)s">'
-		'<tr><td background="%(lot)s" bgcolor="%(xanh)s"><img src="%(dau)s" width="600" height="200" '
-		'alt="%(tiem)s" style="display:block;width:100%%;max-width:600px;height:auto;border:0"></td></tr>'
-		'<tr><td style="padding:26px 20px 0">%(nhan)s'
-		'<div style="%(tieu_de_css)s">%(tieu_de)s</div>'
-		'<div style="width:36px;height:3px;background:%(xanh)s;margin:12px 0 18px;font-size:0;line-height:0">&nbsp;</div>'
-		"</td></tr>"
-		'<tr><td style="padding:0 20px 6px;%(than_css)s">%(than)s</td></tr>'
+		"%(dau)s"
+		'<tr><td style="padding:14px 32px 6px;%(than_css)s">%(than)s</td></tr>'
 		"%(nut)s"
 		"%(chan)s"
 		"</table><!--[if mso]></td></tr></table><![endif]--></td></tr></table></div>"
 	) % {
-		"kem": KEM, "ke": KE, "xanh": XANH, "tiem": TEN_TIEM,
-		"lot": _anh(goc_anh, ANH_LOT_XANH), "dau": _anh(goc_anh, ANH_DAU),
-		"nhan": nhan_hoa(nhan) if nhan else "",
-		"tieu_de_css": _chu(21, MUC, True, 1.3, "margin-top:%dpx;" % (6 if nhan else 0)),
-		"tieu_de": h(tieu_de),
+		"kem": KEM, "ke": KE,
+		"dau": _dau_thu(tieu_de, nhan, goc_anh, banner),
 		"than_css": _chu(14, MUC),
 		"than": than,
-		"nut": ('<tr><td style="padding:14px 20px 26px">%s</td></tr>' % nut_html) if nut_html
-			else '<tr><td style="padding:0 20px 20px"></td></tr>',
+		"nut": ('<tr><td style="padding:8px 32px 16px">%s</td></tr>' % nut_html) if nut_html
+			else '<tr><td style="padding:0 32px 20px"></td></tr>',
 		"chan": _chan(chan, goc_anh, cac_quay),
 	}
 
@@ -326,11 +349,11 @@ def _cac_quay():
 	return ["District 1: 9 Trần Cao Vân, Quận 1", "NVHTN: 21 Phạm Ngọc Thạch, Quận 3"]
 
 
-def khung(tieu_de, than, nut_html="", chan="khach", nhan=""):
+def khung(tieu_de, than, nut_html="", chan="khach", nhan="", banner=""):
 	"""Cửa dùng thật: tự điền địa chỉ ảnh và danh sách quầy."""
 	return khung_thuan(
 		tieu_de, than, nut_html=nut_html, chan=chan, nhan=nhan,
-		goc_anh=goc_anh(), cac_quay=_cac_quay() if chan == "khach" else None,
+		goc_anh=goc_anh(), cac_quay=_cac_quay() if chan == "khach" else None, banner=banner,
 	)
 
 
@@ -363,32 +386,86 @@ MAU_THU = (
 	("hddt_sot", "Hoá đơn điện tử còn sót", "noi_bo"),
 	("minvoice", "Chuông m-invoice", "noi_bo"),
 	("diem_han", "Nhắc điểm hẹn", "noi_bo"),
+	("don_mua", "Đơn mua hàng gửi nhà cung cấp", "ncc"),
+	("xin_bao_gia", "Yêu cầu báo giá gửi nhà cung cấp", "ncc"),
+	("phieu_thanh_toan", "Phiếu thanh toán hợp đồng", "khach"),
+	("dat_ban", "Đặt bàn thành công", "khach"),
+	("dat_ban_hen_lai", "Đặt bàn hẹn dịp khác", "khach"),
+	("onboard", "Onboard nhân sự mới", "ncc"),
+	("thu_viec", "Kết quả thử việc", "ncc"),
+	("tinh_luong", "Dữ liệu tính lương", "ncc"),
+	("ban_giao", "Bàn giao tài sản", "ncc"),
+	("moi_vao_app", "Lời mời vào app", "nhan_vien"),
+	("ho_so", "Hồ sơ nhân sự", "nhan_vien"),
+	("dat_lai_mk", "Đặt lại mật khẩu", "nhan_vien"),
 )
+
+# Thư mẫu nào mang banner nào; không khai thì là Thông báo nội bộ.
+BANNER_MAU = {
+	"bao_gia": "bang_bao_gia", "hop_dong": "hop_dong", "da_nhan_tien": "da_nhan_thanh_toan",
+	"xuat_hoa_don": "hoa_don_dien_tu", "khuyen_mai": "ma_uu_dai", "bao_ncc": "thanh_toan_cong_no",
+	"moi_tai_khoan": "tai_khoan_san_sang", "don_mua": "don_mua_hang", "xin_bao_gia": "yeu_cau_bao_gia",
+	"phieu_thanh_toan": "phieu_thanh_toan", "dat_ban": "dat_ban_thanh_cong", "dat_ban_hen_lai": "dat_ban_hen_lai",
+	"onboard": "onboard_nhan_su", "thu_viec": "ket_qua_thu_viec", "tinh_luong": "du_lieu_tinh_luong",
+	"ban_giao": "ban_giao_tai_san", "moi_vao_app": "loi_moi_vao_app", "ho_so": "ho_so_nhan_su",
+	"dat_lai_mk": "dat_lai_mat_khau",
+}
+
+# Ruột các thư mẫu thêm ở v949: (đoạn mở, các dòng thông tin). Toàn dữ liệu giả.
+_RUOT_MAU = {
+	"don_mua": ("Kính gửi <b>Công ty Nguyên liệu Mẫu</b>, The Vagabond Pâtisserie gửi quý công ty đơn mua hàng dưới đây.",
+		[("Mặt hàng", "Bơ lạt khối, 20 kg"), ("Giao tới", "Kho 9 Trần Cao Vân"), ("Ngày cần hàng", "26/12/2026")]),
+	"xin_bao_gia": ("Kính gửi <b>Công ty Bao bì Mẫu</b>, The Vagabond Pâtisserie mong nhận được báo giá của quý công ty.",
+		[("Mặt hàng", "Hộp giấy đựng bánh"), ("Số lượng dự kiến", "2.000 hộp mỗi tháng")]),
+	"phieu_thanh_toan": ("The Vagabond Pâtisserie gửi Quý khách phiếu thanh toán. Mã QR nằm trong tệp PDF đính kèm.",
+		[("Số tiền", "6.250.000 đ"), ("Hạn thanh toán", "28/12/2026")]),
+	"dat_ban": ("Cảm ơn Quý khách đã chọn The Vagabond Pâtisserie. Tiệm đã giữ bàn cho Quý khách.",
+		[("Ngày", "Thứ Năm, 24/12/2026"), ("Giờ đến", "15:30"), ("Số khách", "4 khách")]),
+	"dat_ban_hen_lai": ("Rất tiếc, lần này tiệm chưa giữ được bàn cho Quý khách.",
+		[("Ngày", "Thứ Năm, 24/12/2026"), ("Lý do", "Khung giờ đã kín bàn")]),
+	"onboard": ("Kính gửi Phòng Nhân sự, The Vagabond Pâtisserie gửi thông tin nhân viên mới.",
+		[("Họ tên", "Nguyễn Văn Mẫu"), ("Ngày bắt đầu", "02/01/2027")]),
+	"thu_viec": ("Kính gửi Phòng Nhân sự, quản lý đã đánh giá xong thời gian thử việc.",
+		[("Họ tên", "Nguyễn Văn Mẫu"), ("Kết quả", "Đạt")]),
+	"tinh_luong": ("Kính gửi Phòng Nhân sự, dữ liệu tính lương nằm trong tệp Excel đính kèm.",
+		[("Kỳ lương", "Tháng 12/2026")]),
+	"ban_giao": ("Nguyễn Văn Mẫu đã bấm Nhận tài sản trên ứng dụng. Biên bản đính kèm thư này.",
+		[("Tài sản", "Máy tính bảng tại quầy"), ("Giá trị", "8.000.000 đ")]),
+	"moi_vao_app": ("The Vagabond Pâtisserie mời bạn dùng app nhân viên của công ty.",
+		[("Bộ phận", "Quầy District 1")]),
+	"ho_so": ("Chào mừng bạn về làm việc. Việc đầu tiên là hoàn thiện hồ sơ nhân sự trên app.",
+		[("Cần chuẩn bị", "Căn cước, tài khoản nhận lương")]),
+	"dat_lai_mk": ("Có yêu cầu đặt lại mật khẩu cho tài khoản của bạn. Không phải bạn yêu cầu thì bỏ qua email này.",
+		[("Tài khoản", "nhanvien@vidu.vn")]),
+}
 
 
 def _than_mau(ma):
 	"""Ruột thư mẫu cho từng loại. THUẦN, không chạm Frappe."""
+	if ma in _RUOT_MAU:
+		mo, dong = _RUOT_MAU[ma]
+		return doan(mo) + cap(dong)
 	if ma == "bao_gia":
 		return (
-			doan("Cảm ơn anh chị đã quan tâm tới The Vagabond Pâtisserie. "
-				"Dưới đây là báo giá cho đơn bánh anh chị hỏi.")
-			+ o_kem(cap([
+			doan("Cảm ơn Quý khách đã quan tâm tới The Vagabond Pâtisserie. "
+				"Dưới đây là báo giá cho đơn bánh Quý khách hỏi.")
+			+ cap([
 				("Số báo giá", "BG-2026-00128"),
 				("Ngày lập", "03/09/2026"),
 				("Hiệu lực đến", "17/09/2026"),
 				("Tổng tiền", tien(4850000) + " đ"),
-			]))
+			])
 			+ chu_ky("Nhân viên kinh doanh", "The Vagabond Pâtisserie")
 		)
 	if ma == "hop_dong":
 		return (
-			doan("Kính gửi anh chị, hợp đồng đặt bánh đã soạn xong, "
-				"anh chị vui lòng xem tệp đính kèm.")
+			doan("Kính gửi Quý khách, hợp đồng đặt bánh đã soạn xong, "
+				"Quý khách vui lòng xem tệp đính kèm.")
 			+ cap([("Số hợp đồng", "HD-2026-00041"), ("Giá trị", tien(12500000) + " đ")])
 		)
 	if ma == "da_nhan_tien":
 		return (
-			doan("Tiệm xác nhận đã nhận được khoản thanh toán của anh chị. Cảm ơn anh chị.")
+			doan("Tiệm xác nhận đã nhận được khoản thanh toán của Quý khách. Cảm ơn Quý khách.")
 			+ bang(
 				[("Nội dung", "left"), ("Số tiền", "right")],
 				[["Đơn bánh 28/08", tien(3200000)], ["Đơn bánh 01/09", tien(1650000)]],
@@ -397,13 +474,13 @@ def _than_mau(ma):
 		)
 	if ma == "xuat_hoa_don":
 		return (
-			doan("Tiệm đã nhận được yêu cầu xuất hoá đơn của anh chị. "
+			doan("Tiệm đã nhận được yêu cầu xuất hoá đơn của Quý khách. "
 				"Hoá đơn điện tử sẽ gửi về địa chỉ thư này trong ngày.")
 			+ cap([("Số bill", "HDB-26-09-00120"), ("Mã số thuế", "0316xxxxxx")])
 		)
 	if ma == "khuyen_mai":
 		return (
-			doan("Tiệm gửi anh chị mã ưu đãi cho lần đặt bánh sắp tới.")
+			doan("Tiệm gửi Quý khách mã ưu đãi cho lần đặt bánh sắp tới.")
 			+ o_kem('<div style="font-size:26px;font-weight:800;letter-spacing:3px">VGB0925</div>')
 			+ doan("Mã dùng đến hết 30/09/2026.")
 		)
@@ -484,7 +561,8 @@ def dung_thu_mau(ma, nhan_phu=""):
 	if ma not in loai:
 		raise ValueError("Không có thư mẫu tên %s." % ma)
 	ten, chan = loai[ma]
-	return ten, khung(ten, _than_mau(ma), nut_html=_nut_mau(ma), chan=chan, nhan=nhan_phu)
+	return ten, khung(ten, _than_mau(ma), nut_html=_nut_mau(ma), chan=chan, nhan=nhan_phu,
+		banner=BANNER_MAU.get(ma, "thong_bao_noi_bo"))
 
 
 def _quyen_gui_mau():

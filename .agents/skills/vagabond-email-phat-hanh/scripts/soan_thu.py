@@ -29,7 +29,7 @@ def soan(du_lieu):
     than = tk.doan(tk.h(mo_dau)) + ''.join(tk.o_kem(tk.h(y), goc_anh=site) for y in cac_y)
     if ket:
         than += tk.doan(tk.h(ket))
-    html = tk.khung_thuan(tieu_de, than, nut_html=tk.nut(site + '/bep', 'Mở app', goc_anh=site), chan='nhan_vien', nhan='Cập nhật hệ thống', goc_anh=site)
+    html = tk.khung_thuan(tieu_de, than, nut_html=tk.nut(site + '/bep', 'Mở app', goc_anh=site), chan='nhan_vien', nhan='Cập nhật hệ thống', goc_anh=site, banner='thong_bao_noi_bo')
     chu = '\n\n'.join([tieu_de, mo_dau, *('- ' + y for y in cac_y), ket, 'Mở app: ' + site + '/bep', tk.HO_TRO_APP])
     return html, chu
 

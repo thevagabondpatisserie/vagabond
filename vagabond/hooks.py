@@ -671,7 +671,12 @@ doc_events = {
 	# gi. Doc dau tep gac_thu_ncc.py truoc khi sua: ngay 16/08/2026 mot hook
 	# dat tren "*" da lam ca tiem khong gui duoc thu nao suot bon ngay.
 	"Communication": {
-		"before_insert": "vagabond.gac_thu_ncc.chan_thu_don_hong",
+		"before_insert": [
+			"vagabond.gac_thu_ncc.chan_thu_don_hong",
+			# Banner cho thu don mua, bao gia gui bang nut Email. Chi dung toi
+			# cac loai khai trong thu_banner.THEO_CHUNG_TU, loi thi thu van di.
+			"vagabond.thu_banner.gan_thu_desk",
+		],
 	},
 	"Vagabond De Nghi Chi": {
 		"before_validate": "vagabond.de_nghi_chi.truoc_khi_luu",
