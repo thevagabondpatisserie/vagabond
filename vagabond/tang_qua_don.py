@@ -38,7 +38,7 @@ Ba hàng rào của tệp này
 
 import re
 
-from vagabond import phuong_giao
+from vagabond import cua_don, phuong_giao
 
 # ------------------------------------------------------------ phần thuần
 
@@ -516,7 +516,7 @@ def _tim_tren_pancake(c, k, doc):
 
 	from vagabond.lib import PANCAKE, TIMEOUT
 
-	r = requests.get(
+	r = cua_don.qua(requests).get(
 		"%s/shops/%s/orders" % (PANCAKE, c.pancake_shop_id),
 		params={"api_key": k, "search": so_goi(_phieu_dict(doc)), "page_size": 100},
 		timeout=TIMEOUT,
@@ -616,19 +616,21 @@ def len_don(ma=None):
 	if kq["ket_qua"] == "da_nhan":
 		_gan_don(doc, kq["pancake_id"], kq["pancake_display_id"])
 		return {"ok": 1, "ma_don": kq["pancake_display_id"],
-			"loi_nhan": "Đã lên đơn %s trên Pancake. Đơn về app theo nhịp đồng bộ, "
-				"hệ thống tự gắn Hàng tặng và gửi giám đốc duyệt." % kq["pancake_display_id"]}
+			"loi_nhan": cua_don.chu("Đã lên đơn %s trên Pancake. Đơn về app theo nhịp đồng bộ, "
+				"hệ thống tự gắn Hàng tặng và gửi giám đốc duyệt.", kq["pancake_display_id"]) % kq["pancake_display_id"]}
 	if kq["ket_qua"] == "tu_choi":
 		doc.don_trang_thai = ""
 		doc.save(ignore_permissions=True)
 		frappe.db.commit()
+		if cua_don.bat():
+			frappe.throw("%s Chưa có đơn nào được tạo." % ((du_lieu or {}).get("message") or "ERP không nhận đơn này."), title="Chưa lên được đơn")
 		frappe.throw(
 			"Pancake không nhận đơn này (mã %s). Chưa có đơn nào được tạo. Kiểm "
 			"lại địa chỉ, số điện thoại rồi bấm lại; vẫn lỗi thì báo quản trị hệ thống." % ma_http,
 			title="Chưa lên được đơn")
 	# cho_doi_soat: giữ dấu Đang gửi.
 	return {"ok": 0, "cho": 1,
-		"loi_nhan": "Chưa rõ Pancake đã nhận đơn hay chưa. Chờ một phút rồi bấm "
+		"loi_nhan": "Chưa rõ đơn đã được nhận hay chưa. Chờ một phút rồi bấm "
 			"Lên đơn tặng lần nữa: hệ thống sẽ tìm đơn trước, không tạo đơn thứ hai."}
 
 
@@ -639,7 +641,7 @@ def _doc_don_pancake(c, k, pid):
 	from vagabond.lib import PANCAKE, TIMEOUT
 
 	try:
-		r = requests.get("%s/shops/%s/orders/%s" % (PANCAKE, c.pancake_shop_id, pid), params={"api_key": k}, timeout=TIMEOUT)
+		r = cua_don.qua(requests).get("%s/shops/%s/orders/%s" % (PANCAKE, c.pancake_shop_id, pid), params={"api_key": k}, timeout=TIMEOUT)
 		if r.status_code != 200:
 			return None
 		return (r.json() or {}).get("data") or None
@@ -867,13 +869,13 @@ def _huy_don_pancake(pid, ma_hien):
 	if don is not None and la_don_huy(don):
 		return
 	try:
-		r = requests.put("%s/shops/%s/orders/%s" % (PANCAKE, c.pancake_shop_id, pid), params={"api_key": k},
+		r = cua_don.qua(requests).put("%s/shops/%s/orders/%s" % (PANCAKE, c.pancake_shop_id, pid), params={"api_key": k},
 			json={"status": PANCAKE_HUY[0]}, timeout=TIMEOUT)
 		ma_http = r.status_code
 	except Exception:
 		ma_http = 0
 	don = _doc_don_pancake(c, k, pid)
 	if don is None or not la_don_huy(don):
-		frappe.throw(
+		frappe.throw(cua_don.chu(
 			"Chưa huỷ được đơn %s trên Pancake (mã %s). Phiếu vẫn giữ nguyên. Huỷ đơn đó trên Pancake rồi "
-			"bấm Huỷ tặng lại." % (ma_hien or pid, ma_http or "mạng"), title="Chưa huỷ tặng")
+			"bấm Huỷ tặng lại.", pid) % (ma_hien or pid, ma_http or "mạng"), title="Chưa huỷ tặng")

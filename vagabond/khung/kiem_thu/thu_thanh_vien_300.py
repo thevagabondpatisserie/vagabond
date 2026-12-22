@@ -22,7 +22,7 @@ def lich_su():
         vet.append((dt,kw));return [dict(name='BANH1',image='/files/banh.jpg')]
     anh=nap('chon_mon.py','anh_theo_ma',dict(frappe=NS(get_all=doc),ma_goc=nap('chon_mon.py','ma_goc',dict(re=re))))
     g=dict(requests=NS(get=lambda *a,**k:NS(raise_for_status=lambda:None,json=lambda:dict(data=ds))),
-           PANCAKE='https://fixture.invalid',TIMEOUT=1,_so=lambda x:x,
+           cua_don=NS(qua=lambda m:m),PANCAKE='https://fixture.invalid',TIMEOUT=1,_so=lambda x:x,
            _chuan_sdt=sdt,nhan_trang_thai_pancake=nhan_trang_thai_pancake,
            chon_mon=NS(anh_theo_ma=anh),ngay_tu_iso=ngay_tu_iso)
     ham=nap('dang_nhap.py','_don_pancake',g)

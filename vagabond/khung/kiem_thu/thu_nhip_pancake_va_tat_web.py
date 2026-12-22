@@ -184,7 +184,7 @@ def _():
 	kb = _py("kiem_banh.py")
 	mv = _py("mua_vu.py")
 	dung("kiểm bánh hằng ngày dùng", "from vagabond import pancake_nhip, tat_ban_web" in kb)
-	dung("kiểm mùa vụ dùng", "from vagabond import pancake_nhip, tat_ban_web" in mv)
+	dung("kiểm mùa vụ dùng", "from vagabond import cua_don, pancake_nhip, tat_ban_web" in mv)
 	dung("mùa vụ chỉ bày trạng thái, không đụng phép đếm",
 		'x["tat_web"] = g.get("tat", 0)' in mv)
 	# Phep that chi nam o MOT cho, hai man goi vao do.

@@ -279,7 +279,7 @@ def _chay(kho, ham, *a, da_tra=0, khoa_pc=None, doc_pc=None, cap_erp=None, cap_p
 		um.patch.object(D, "_ten_cua_hang", lambda: {"D1": "9TCV"}),
 		um.patch.object(D, "_ghi_noi_bo", lambda ht, chu: kho.noi_bo.append((ht, chu))),
 		um.patch.object(D, "_sao_ke_khop", lambda y: "BT-1" if y.get("name") in kho.khop else None),
-		um.patch.object(sd, "_doc_pancake", lambda d: doc_pc),
+		um.patch.object(sd, "_doc_pancake", lambda d: doc_pc), um.patch.object(sd.cua_don, "qua", lambda m: m),
 		um.patch.object(sd, "now_datetime", lambda: datetime.datetime(2026, 12, 10, 23, 0)),
 		um.patch.object(sd, "get_datetime", lambda v: v)]
 	if da_tra is not None:
@@ -444,7 +444,7 @@ def _cap_pc():
 
 	gui = []
 	ma = [200]
-	mods = {"vagabond.don_hang": types.SimpleNamespace(_uuid_tu_ma=lambda c, k, ma: "u-" + ma, _ngay_pancake=lambda m: "2026-12-24T06:00",
+	mods = {"vagabond.don_hang": types.SimpleNamespace(_uuid_tu_ma=lambda c, k, ma, don=None: "u-" + ma, _ngay_pancake=lambda m: "2026-12-24T06:00",
 		_gan_giam_pancake=lambda *a: [])}
 	req = types.SimpleNamespace(put=lambda url, params=None, json=None, timeout=None: gui.append((url, json)) or types.SimpleNamespace(status_code=ma[0]))
 

@@ -1,0 +1,152 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "VGB.YY..MM.E.####",
+ "creation": "2026-12-22 19:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "module": "Vagabond",
+ "name": "Vagabond So Don",
+ "naming_rule": "Expression (old style)",
+ "modified": "2026-12-22 19:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "description": "Sổ đơn ERP: đơn web, chat, tặng, lên tay khi đã bỏ Pancake. Không bút toán, không kho.",
+ "permissions": [
+  {
+   "role": "Sales User",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Sales Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "VGB - Quản lý cửa hàng",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "links": [],
+ "title_field": "ten_khach",
+ "track_changes": 1,
+ "search_fields": "ten_khach,sdt",
+ "field_order": [
+  "trang_thai",
+  "giao_luc",
+  "ten_khach",
+  "sdt",
+  "sdt_nhan",
+  "cb1",
+  "phai_tra",
+  "da_tra",
+  "nguon",
+  "huy_ly_do",
+  "sb_dl",
+  "du_lieu"
+ ],
+ "fields": [
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Int",
+   "label": "Trạng thái đơn",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "0 mới, 1 đã xác nhận, 2 đang giao, 3 đã nhận, 4 đang hoàn, 5 đã hoàn, 6 đã huỷ, 7 đã xoá.",
+   "read_only": 1
+  },
+  {
+   "fieldname": "giao_luc",
+   "fieldtype": "Datetime",
+   "label": "Giờ giao (giờ Việt Nam)",
+   "in_list_view": 1,
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "ten_khach",
+   "fieldtype": "Data",
+   "label": "Người đặt",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "sdt",
+   "fieldtype": "Data",
+   "label": "Số điện thoại người đặt",
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "sdt_nhan",
+   "fieldtype": "Data",
+   "label": "Số điện thoại người nhận",
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "phai_tra",
+   "fieldtype": "Currency",
+   "label": "Khách phải trả",
+   "options": "VND",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "da_tra",
+   "fieldtype": "Currency",
+   "label": "Khách đã trả",
+   "options": "VND",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguon",
+   "fieldtype": "Data",
+   "label": "Đơn vào từ",
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "huy_ly_do",
+   "fieldtype": "Data",
+   "label": "Lý do huỷ",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_dl",
+   "fieldtype": "Section Break",
+   "label": "Nội dung đơn"
+  },
+  {
+   "fieldname": "du_lieu",
+   "fieldtype": "Long Text",
+   "label": "Nội dung đơn (máy ghi)",
+   "read_only": 1
+  }
+ ]
+}

@@ -70,7 +70,11 @@ class LoiDuLieu(Exception):
 
 
 def bat():
-	"""Công tắc "Mọi đơn thành đơn đặt trước ERP". Chưa từng lưu là tắt."""
+	"""Công tắc "Mọi đơn thành đơn đặt trước ERP". Chưa từng lưu là tắt. v965: bỏ Pancake thì luôn bật."""
+	from vagabond import cua_don
+
+	if cua_don.bat():
+		return 1
 	v = frappe.db.sql("select value from `tabSingles` where doctype=%s and field='don_ve_erp'", (CD,))
 	return 1 if v and cint(v[0][0]) else 0
 
@@ -81,6 +85,9 @@ def dong_bo(ds):
 	"""Đơn Pancake vừa kéo về -> phiếu đặt. Gọi SAU khi Vận đơn đã lưu, còn trong khoá kéo Pancake.
 	Mỗi đơn một giao dịch riêng."""
 	if not bat():
+		# Đơn đã nằm ở sổ đơn ERP thì phiếu đặt vẫn phải đi theo dù công tắc vừa tắt lại.
+		ds = [o for o in ds or [] if o.get("so_don_erp")]
+	if not ds:
 		return {}
 	han = time.monotonic() + TRAN_GIAY
 	cu = phieu_theo_don([str(o.get("id") or "") for o in ds or []])

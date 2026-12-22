@@ -429,7 +429,7 @@ def _lech_pancake(o, rows, giam_don=0):
 	im lang, khong bia ra mot con so lech.
 	"""
 	tong_pk = flt((o or {}).get("total_price") or 0)
-	if tong_pk <= 0:
+	if tong_pk <= 0 or (o or {}).get("so_don_erp"):
 		return 0.0
 	d = flt(gia_pancake.lech_tong(_tong_niem_yet(o), tong_pk, nguong=1.0))
 	if d:
@@ -1991,7 +1991,8 @@ def _sepay_theo_don(shop_id, ma_dons):
 	for m in khac:
 		# Chan hai dau bang ky tu khong phai chu so, de "WOO274" khong an
 		# nham giao dich cua "WOO2749".
-		ve.append("[^0-9A-Za-z]%s[^0-9A-Za-z]" % re.escape(m))
+		# v965: mã đứng đầu hoặc cuối nội dung cũng là của đơn (mã QR chỉ ghi đúng mã đơn).
+		ve.append("(^|[^0-9A-Za-z])%s([^0-9A-Za-z]|$)" % re.escape(m))
 	mau = "(%s)" % "|".join(ve)
 	try:
 		gds = frappe.db.sql(

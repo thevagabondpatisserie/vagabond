@@ -29,6 +29,7 @@ import json
 import frappe
 from frappe.utils import flt, get_datetime, now_datetime
 
+from vagabond import cua_don
 from vagabond import hop_thu_khach as hop_thu
 from vagabond import hop_thu_thuan as t
 
@@ -906,7 +907,7 @@ def _tim_tren_pancake(c, k, ma, sdt):
 
 	from vagabond.lib import PANCAKE, TIMEOUT
 
-	r = requests.get("%s/shops/%s/orders" % (PANCAKE, c.pancake_shop_id),
+	r = cua_don.qua(requests).get("%s/shops/%s/orders" % (PANCAKE, c.pancake_shop_id),
 		params={"api_key": k, "search": sdt, "page_size": 100}, timeout=TIMEOUT)
 	if r.status_code != 200:
 		frappe.throw("Chưa đọc được Pancake để kiểm đơn của bản nháp này (mã %s). Chờ một phút rồi bấm lại, "
@@ -930,7 +931,7 @@ def _gan_don(d, ht, p, pid, did, phieu_dat=None, chu_noi_bo=None):
 		_ghi_so_dia_chi(h.get("khach"), p)
 	except Exception:
 		frappe.log_error(title="Chat tư vấn khách: chưa ghi được sổ địa chỉ", message=frappe.get_traceback())
-	_ghi_noi_bo(ht, chu_noi_bo or "Đã lên đơn %s %s, khách cần trả %s đ." % (did, "trong ERP" if phieu_dat else "trên Pancake",
+	_ghi_noi_bo(ht, chu_noi_bo or "Đã lên đơn %s %s, khách cần trả %s đ." % (did, "trong ERP" if phieu_dat or cua_don.la_ma(did) else "trên Pancake",
 		"{:,}".format(int(d.tong or 0)).replace(",", ".")))
 	# v757: tin Xác nhận đơn (nếu bật) gửi trong việc nền sau khi lượt này ghi xong.
 	from vagabond import tin_tu_dong
@@ -970,7 +971,7 @@ def len_don(ma=None):
 	d = frappe.get_doc(DT, ma)
 	p = _them_gia(json.loads(d.du_lieu or "{}"))
 	if d.trang_thai == "Đã lên đơn":
-		return {"ok": 1, "ma_don": d.ma_don, "lap": 1, "loi_nhan": "Đơn %s đã lên trên Pancake." % d.ma_don}
+		return {"ok": 1, "ma_don": d.ma_don, "lap": 1, "loi_nhan": cua_don.chu("Đơn %s đã lên trên Pancake.", d.ma_don) % d.ma_don}
 	if d.trang_thai == "Đang gửi":
 		from vagabond.tang_qua_don import con_phai_cho
 
@@ -1023,14 +1024,16 @@ def len_don(ma=None):
 	if kq["ket_qua"] == "da_nhan":
 		_gan_don(d, d.hoi_thoai, p, kq["pancake_id"], kq["pancake_display_id"])
 		return {"ok": 1, "ma_don": kq["pancake_display_id"], "tong": tong["tong"],
-			"loi_nhan": "Đã lên đơn %s trên Pancake. Bấm Gửi QR để gửi khách mã thanh toán." % kq["pancake_display_id"]}
+			"loi_nhan": cua_don.chu("Đã lên đơn %s trên Pancake. Bấm Gửi QR để gửi khách mã thanh toán.", kq["pancake_display_id"]) % kq["pancake_display_id"]}
 	if kq["ket_qua"] == "tu_choi":
 		d.trang_thai = "Nháp"
 		d.save(ignore_permissions=True)
 		frappe.db.commit()
+		if cua_don.bat():
+			frappe.throw("%s Chưa có đơn nào được tạo." % ((du or {}).get("message") or "ERP không nhận đơn này."), title="Chưa lên được đơn")
 		frappe.throw("Pancake không nhận đơn này (mã %s). Chưa có đơn nào được tạo. Kiểm lại địa chỉ, số điện thoại rồi "
 			"bấm lại; vẫn lỗi thì báo quản trị hệ thống." % ma_http, title="Chưa lên được đơn")
-	return {"ok": 0, "cho": 1, "loi_nhan": "Chưa rõ Pancake đã nhận đơn hay chưa. Chờ một phút rồi bấm Tạo đơn lần nữa: "
+	return {"ok": 0, "cho": 1, "loi_nhan": "Chưa rõ đơn đã được nhận hay chưa. Chờ một phút rồi bấm Tạo đơn lần nữa: "
 		"hệ thống sẽ tìm đơn trước, không tạo đơn thứ hai."}
 
 

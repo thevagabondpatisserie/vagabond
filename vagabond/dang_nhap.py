@@ -32,7 +32,7 @@ except ImportError:  # pragma: no cover
 from frappe.rate_limiter import rate_limit
 from frappe.utils import add_days, now_datetime
 
-from vagabond import zalo, chon_mon
+from vagabond import cua_don, zalo, chon_mon
 from vagabond.ngay_pancake import ngay_tu_iso
 from vagabond.lib import PANCAKE, TIMEOUT, cfg, key, sdt, sdt84, nhan_trang_thai_pancake
 
@@ -206,7 +206,7 @@ def thoat(token=None):
 def _don_pancake(c, k, sdt_noi_dia, gioi_han=30, bao_loi=False):
 	"""Lich su don cua mot so dien thoai, doc thang tu Pancake."""
 	try:
-		r = requests.get(
+		r = cua_don.qua(requests).get(
 			"%s/shops/%s/orders" % (PANCAKE, c.pancake_shop_id),
 			params={"api_key": k, "search": sdt_noi_dia, "page_size": gioi_han, "page_number": 1},
 			timeout=TIMEOUT,

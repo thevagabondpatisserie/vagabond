@@ -33,6 +33,7 @@ import re
 import frappe
 from frappe.utils import add_to_date, cint, flt, now_datetime
 
+from vagabond import cua_don
 from vagabond import thanh_toan_web_thuan as ttt
 from vagabond import thu_ho_quay as thq
 
@@ -250,7 +251,7 @@ def _pancake_khoa():
 def _doc_don_pancake(c, k, pid):
 	from vagabond.lib import PANCAKE, TIMEOUT
 
-	r = requests.get("%s/shops/%s/orders/%s" % (PANCAKE, c.pancake_shop_id, pid), params={"api_key": k}, timeout=TIMEOUT)
+	r = cua_don.qua(requests).get("%s/shops/%s/orders/%s" % (PANCAKE, c.pancake_shop_id, pid), params={"api_key": k}, timeout=TIMEOUT)
 	if r.status_code != 200:
 		raise ValueError("Pancake trả HTTP %s khi đọc đơn %s." % (r.status_code, pid))
 	return (r.json() or {}).get("data") or {}
@@ -259,7 +260,7 @@ def _doc_don_pancake(c, k, pid):
 def _put_don_pancake(c, k, pid, than):
 	from vagabond.lib import PANCAKE, TIMEOUT
 
-	r = requests.put("%s/shops/%s/orders/%s" % (PANCAKE, c.pancake_shop_id, pid), params={"api_key": k},
+	r = cua_don.qua(requests).put("%s/shops/%s/orders/%s" % (PANCAKE, c.pancake_shop_id, pid), params={"api_key": k},
 		json=than, timeout=TIMEOUT)
 	if r.status_code not in (200, 201):
 		raise ValueError("Pancake trả HTTP %s khi ghi đơn %s: %s" % (r.status_code, pid, (r.text or "")[:300]))
@@ -327,6 +328,7 @@ def sau_thu(ten):
 		from vagabond.kenh_zalo import bao
 
 		tieu_de, dong = ttt.tin_da_tra(ten, d.pancake_display_id, d.vgb_tt_cach, tien["phi_sau"], kq)
+		dong = [cua_don.chu(x, d.pancake_display_id) if d.pancake_display_id else x for x in dong]
 		bao("thong_bao", "don_web", tieu_de, dong, khoa="don-web-da-tra:%s" % ten,
 			link=frappe.utils.get_url_to_form(DT, ten), ma_tin="bh_don_web_da_tra")
 		frappe.db.commit()
@@ -353,8 +355,9 @@ def _ghi_pancake_sau(ten):
 			muc, tieu, khoa = "canh_bao", "Đơn web %s đã trả online, chưa ghi được lên Pancake", "don-web-pancake-loi:%s"
 		else:
 			muc, tieu, khoa = "thong_bao", "Đơn web %s đã trả online, Pancake xếp vào Tiền mặt", "don-web-pancake-tien-mat:%s"
-		bao(muc, "don_web", tieu % (d.pancake_display_id or ten),
-			["Khách đã trả online qua %s." % cach, ttt.CAU_PANCAKE[kq]], khoa=khoa % ten,
+		so_hien = d.pancake_display_id or ten
+		bao(muc, "don_web", cua_don.chu(tieu, so_hien) % so_hien,
+			["Khách đã trả online qua %s." % cach, cua_don.chu(ttt.CAU_PANCAKE[kq], so_hien)], khoa=khoa % ten,
 			link=frappe.utils.get_url_to_form(DT, ten), ma_tin="bh_don_web_da_tra")
 	frappe.db.commit()
 

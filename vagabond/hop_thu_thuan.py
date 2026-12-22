@@ -1306,7 +1306,9 @@ def ket_qua_dang_ky_trang(j):
 
 # v743 (anh Việt 08/12/2026): bật kênh và khai khoá Meta làm ngay trên màn Trợ lý trả
 # lời khách, mục Kết nối kênh, thay cho trang Desk (anh không mở được Desk).
-O_KET_NOI_BAT = ("bat", "len_don_erp", "don_ve_erp", "sua_don_pancake", "fb_nhan", "fb_gui", "ig_nhan", "ig_gui", "zl_nhan", "zl_gui", "wa_nhan", "wa_gui")
+# v965: ô ngày của mục Kết nối kênh.
+O_KET_NOI_NGAY = ("bo_pancake_tu",)
+O_KET_NOI_BAT = ("bat", "bo_pancake", "pancake_doc_cu", "len_don_erp", "don_ve_erp", "sua_don_pancake", "fb_nhan", "fb_gui", "ig_nhan", "ig_gui", "zl_nhan", "zl_gui", "wa_nhan", "wa_gui")
 O_KET_NOI_KHOA = ("meta_verify_token", "meta_app_secret", "pc_fb_ma", "pc_ig_ma")
 TEN_KHOA = {"meta_verify_token": "Verify token Messenger", "meta_app_secret": "App Secret của ứng dụng Meta",
 	"pc_fb_ma": "Mã truy cập trang Facebook trên Pancake", "pc_ig_ma": "Mã truy cập trang Instagram trên Pancake"}
@@ -1338,6 +1340,12 @@ def kiem_ket_noi(d):
 				ra[k] = 1 if v in (1, "1", True) else 0
 			else:
 				loi.append("Công tắc %s chỉ nhận bật hoặc tắt." % k)
+		elif k in O_KET_NOI_NGAY:
+			chu = "" if v is None else str(v).strip()
+			if chu and not re.fullmatch(r"20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])", chu):
+				loi.append("Ngày bắt đầu không đọc được.")
+			else:
+				ra[k] = chu or None
 		elif k in O_KET_NOI_KHOA:
 			chu = "" if v is None else str(v).strip()
 			if not chu:

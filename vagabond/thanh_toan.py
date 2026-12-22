@@ -38,7 +38,7 @@ try:
 except ImportError:  # máy CI không có requests (ca kiểm v787 nạp mô đun này)
 	requests = None
 
-from vagabond import whatsapp, zalo
+from vagabond import cua_don, whatsapp, zalo
 from vagabond.lib import PANCAKE, TIMEOUT, cfg, key, sdt84 as lib_sdt84
 
 
@@ -91,7 +91,7 @@ def _doc_qr(qr_text):
 
 
 def _don_pancake(c, k, ma_don):
-	r = requests.get(
+	r = cua_don.qua(requests).get(
 		"%s/shops/%s/orders" % (PANCAKE, c.pancake_shop_id),
 		params={"api_key": k, "search": str(ma_don), "page_size": 5, "page_number": 1},
 		timeout=TIMEOUT,
@@ -112,6 +112,9 @@ def _minh_tinh(o):
 	07/08/2026 chua co shipping_fee nhung van thu phi giao, nen lay tam
 	partner_fee - tru khi don duoc danh dau mien phi giao.
 	"""
+	if o.get("so_don_erp"):
+		phi = int(o.get("shipping_fee") or 0)
+		return int(o["con_thu"]), int(o["total_price_after_sub_discount"]) - phi, phi, int(o["prepaid"])
 	tong = int(o.get("total_price") or 0)
 	phi = int(o.get("shipping_fee") or 0)
 	if not phi and not o.get("is_free_shipping"):
@@ -148,6 +151,21 @@ def _xin_qr(c, k, ma_don):
 	return j, ""
 
 
+def _qr_erp(ma_don, tien):
+	"""v965: mã QR của đơn ERP vào tài khoản nhận tiền của tiệm, nội dung là mã đơn. Trả như _xin_qr."""
+	from vagabond import qr_chuyen_khoan, tai_khoan
+
+	if tien <= 0:
+		return None, "Đơn %s đã trả đủ, không cần mã QR." % ma_don
+	tk = tai_khoan.tk_cho("Pancake") or {}
+	try:
+		chuoi = qr_chuyen_khoan.ma_qr(tk, tien, ma_don)
+	except ValueError as e:
+		return None, "Chưa dựng được mã QR: %s" % e
+	return {"qr_text": chuoi, "account_number": tk.get("stk") or "", "ngan_hang": tk.get("bank") or "", "chu_tk": tk.get("ten") or "",
+		"so_tien": tien, "noi_dung": ma_don}, ""
+
+
 def _link(c, ma_bam):
 	goc = (c.get("trang_thanh_toan") or "").strip().rstrip("/")
 	if not goc:
@@ -176,13 +194,13 @@ def chuan_bi_yeu_cau(ma_don, sdt=None):
 
 	o = _don_pancake(c, k, ma_don)
 	if not o:
-		frappe.throw("Không tìm thấy đơn %s bên Pancake" % ma_don)
+		frappe.throw(cua_don.chu("Không tìm thấy đơn %s bên Pancake", ma_don) % ma_don)
 	# BL-13 (kiểm thử Sales 11/12): đơn đã huỷ trên Pancake thì không phát, không dùng lại
 	# mã QR nào. Đọc trạng thái mới nhất ngay lúc gửi, không tin bản ghi cũ.
 	from vagabond import huy_don_chat
 
 	if huy_don_chat.la_huy(o):
-		frappe.throw("Đơn %s đã huỷ trên Pancake. Không gửi mã QR cho đơn đã huỷ." % ma_don, title="Đơn đã huỷ")
+		frappe.throw(cua_don.chu("Đơn %s đã huỷ trên Pancake. Không gửi mã QR cho đơn đã huỷ.", ma_don) % ma_don, title="Đơn đã huỷ")
 
 	minh_tinh, tong, phi, da = _minh_tinh(o)
 	sdt_don = (o.get("shipping_address") or {}).get("phone_number") or o.get("bill_phone_number")
@@ -205,9 +223,12 @@ def chuan_bi_yeu_cau(ma_don, sdt=None):
 		doc = frappe.get_doc("Vagabond Yeu Cau TT", cu[0]["name"])
 		if not doc.qr_text:
 			doc = None
+		elif o.get("so_don_erp") and int(doc.so_tien or 0) != minh_tinh:
+			# Đơn đổi món hay đã trả một phần: mã cũ mang số tiền cũ.
+			doc = None
 
 	if doc is None:
-		j, loi = _xin_qr(c, k, ma_don)
+		j, loi = _qr_erp(str(o["id"]), minh_tinh) if o.get("so_don_erp") else _xin_qr(c, k, ma_don)
 		if not j:
 			frappe.throw(loi)
 		q = _doc_qr(j.get("qr_text"))
@@ -218,11 +239,13 @@ def chuan_bi_yeu_cau(ma_don, sdt=None):
 		doc.ma_bam = secrets.token_urlsafe(16)
 		doc.sdt = s84
 		doc.ten_khach = ten_khach
-		doc.so_tien = q["so_tien"]
+		doc.so_tien = j.get("so_tien") or q["so_tien"]
 		doc.tien_hang = tong
 		doc.phi_giao = phi
 		doc.da_tra = da
-		doc.noi_dung_ck = q["noi_dung"]
+		doc.noi_dung_ck = j.get("noi_dung") or q["noi_dung"]
+		if j.get("ngan_hang"):
+			doc.vgb_ngan_hang, doc.vgb_chu_tk = j["ngan_hang"], j["chu_tk"]
 		doc.stk_ao = j.get("account_number") or q["stk"]
 		doc.qr_text = j.get("qr_text")
 		doc.tinh_trang = "Cho thanh toan"

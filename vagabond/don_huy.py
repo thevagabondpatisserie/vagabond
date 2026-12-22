@@ -476,7 +476,7 @@ def _keo_don_huy(so_ngay=NGAY_GIU):
 	"""
 	import requests
 
-	from vagabond import huy_don_chat
+	from vagabond import cua_don, huy_don_chat
 	from vagabond.lib import PANCAKE, TIMEOUT, key
 
 	c, shop = _shop()
@@ -488,7 +488,7 @@ def _keo_don_huy(so_ngay=NGAY_GIU):
 	dau, cuoi = khoang_quet(so_ngay)
 	ra = []
 	for trang in range(1, 11):
-		r = requests.get(
+		r = cua_don.qua(requests).get(
 			"%s/shops/%s/orders" % (PANCAKE, shop),
 			params={
 				"api_key": k,

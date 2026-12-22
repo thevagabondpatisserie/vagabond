@@ -15,6 +15,7 @@ import json
 import frappe
 from frappe.utils import flt, get_datetime, now_datetime
 
+from vagabond import cua_don
 from vagabond import hop_thu_don as D
 from vagabond import hop_thu_khach as hop_thu
 from vagabond import hop_thu_thuan as t
@@ -96,14 +97,15 @@ def _doc_pancake(d):
 def _kiem_mo(d, p, khoa=False):
 	"""(nguồn, đơn Pancake đọc về) hoặc ném câu khoá."""
 	n = S.nguon(d.as_dict())
-	if n == "Pancake" and not _cong_tac_pancake():
+	# v965: đơn nằm ở sổ đơn ERP đi chung đường sửa này nhưng không cần công tắc của Pancake.
+	if n == "Pancake" and not cua_don.la_ma(d.don_pancake) and not _cong_tac_pancake():
 		frappe.throw("Sửa đơn Pancake từ Chat tư vấn đang tắt. Sửa đơn %s trên Pancake POS, hoặc nhờ quản trị bật "
 			"Cập nhật đơn Pancake ở Cài đặt trợ lý, mục Kết nối kênh." % (d.ma_don or ""), title="Chưa sửa được")
 	don_pc = _doc_pancake(d) if n == "Pancake" and d.trang_thai == "Đã lên đơn" and not p.get("don_web") else None
 	n, tt = _tinh_trang(d, p, khoa, don_pc)
 	loi = S.ly_do_khoa(n, tt)
 	if loi:
-		frappe.throw(loi, title="Chưa sửa được đơn %s" % (d.ma_don or ""))
+		frappe.throw(cua_don.chu(loi, d.don_pancake) if d.don_pancake else loi, title="Chưa sửa được đơn %s" % (d.ma_don or ""))
 	return n, don_pc
 
 
@@ -138,6 +140,11 @@ def _don_ma_cho(d):
 def _ten_sales():
 	"""Tên hiện của Sales (không hiện email trên dòng thay đổi)."""
 	return {x["ma"]: x.get("ten") or x["ma"] for x in hop_thu.ds_sales()}
+
+
+def _cau_tien(d, c, p, n):
+	cau = S.cau_tien(c, p.get("thanh_toan"), n)
+	return cua_don.chu(cau, d.don_pancake) if d.don_pancake else cau
 
 
 def _da_tra(d, p, n):
@@ -185,7 +192,7 @@ def xem_sua(ma=None, du_lieu=None):
 	da = _da_tra(d, p, n)
 	c = S.chenh_lech(tong, da)
 	return {"thay_doi": S.thay_doi(p_cu, p_moi, D._ten_cua_hang(), _ten_sales()), "tong_cu": int(d.tong or 0), "tong_moi": tong,
-		"da_tra": da, "chenh": c, "cau": S.cau_tien(c, p_moi.get("thanh_toan"), n),
+		"da_tra": da, "chenh": c, "cau": _cau_tien(d, c, p_moi, n),
 		"loi": loi + S.doi_khong_duoc(p_cu, p_moi, n) + t.thieu_de_len_don(p_moi)}
 
 
@@ -219,7 +226,7 @@ def cap_nhat_don(ma=None, du_lieu=None, phien_ban=None):
 		_don_ma_cho(d)
 	da = _da_tra(d, p_luu, n)
 	c = S.chenh_lech(tong, da)
-	cau = S.cau_tien(c, p_moi.get("thanh_toan"), n)
+	cau = _cau_tien(d, c, p_moi, n)
 	D._ghi_noi_bo(d.hoi_thoai, "Đã cập nhật đơn %s: %s. Tổng %s thành %s. %s" % (d.ma_don, "; ".join(thay),
 		S._vnd(tong_cu), S._vnd(tong), cau))
 	if c["loai"] == "tra_du" and n == "ERP":
@@ -270,7 +277,7 @@ def _cap_nhat_pancake(d, p, don_pc):
 	c, k = _pancake()
 	hang_goc, hang = [], []
 	for x in p["mon"]:
-		vid = don_hang._uuid_tu_ma(c, k, x["ma"])
+		vid = don_hang._uuid_tu_ma(c, k, x["ma"], d.don_pancake)
 		if not vid:
 			frappe.throw("Món %s chưa có trên Pancake nên chưa sửa được đơn. Báo quản trị hệ thống đẩy món sang Pancake." % x["ten"])
 		hang_goc.append({"variation_id": x["ma"], "quantity": x["sl"]})
@@ -285,7 +292,7 @@ def _cap_nhat_pancake(d, p, don_pc):
 		body["items"] = don_hang._gan_giam_pancake(hang, hang_goc, {x["ma"]: x["gia"] for x in p["mon"]}, tong["giam"])
 	body = S.than_sua_pancake(body)
 	try:
-		r = requests.put("%s/shops/%s/orders/%s" % (PANCAKE, c.pancake_shop_id, d.don_pancake), params={"api_key": k},
+		r = cua_don.qua(requests).put("%s/shops/%s/orders/%s" % (PANCAKE, c.pancake_shop_id, d.don_pancake), params={"api_key": k},
 			json=body, timeout=TIMEOUT)
 		ma_http = r.status_code
 	except Exception:
@@ -295,6 +302,9 @@ def _cap_nhat_pancake(d, p, don_pc):
 	lech = S.lech_pancake(ma_http, moi, body, hang)
 	if lech:
 		frappe.log_error(title="Chat tư vấn: sửa đơn Pancake chưa khớp", message="Đơn %s, ô lệch: %s" % (d.ma_don, ", ".join(lech)))
+		if cua_don.la_ma(d.don_pancake):
+			frappe.throw("Chưa lưu được bản sửa đơn %s. Dữ liệu ở đây giữ bản cũ. Kiểm lại món, ngày giao rồi bấm lại." % (d.ma_don or ""),
+				title="Chưa cập nhật được đơn")
 		frappe.throw("Chưa chắc Pancake đã nhận bản sửa đơn %s (%s). Mở đơn trên Pancake POS để kiểm; dữ liệu ở đây "
 			"giữ bản cũ." % (d.ma_don or "", "Pancake trả lỗi" if ma_http and not 200 <= ma_http < 300 else "đọc lại chưa khớp"),
 			title="Chưa cập nhật được đơn")

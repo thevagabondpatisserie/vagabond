@@ -194,7 +194,10 @@ def _mang():
 	"""
 	import requests
 
-	return requests
+	from vagabond import cua_don
+
+	# v965: API đơn đi qua cửa đơn; công tắc bỏ Pancake tắt thì cửa trả lại đúng requests.
+	return cua_don.qua(requests)
 
 
 def _lech_mui(duoi):
@@ -475,6 +478,9 @@ def _cod_tu_don(o, si):
 		if _pt_thu_tien_mat(si.get("vgb_pt_thanh_toan")) is False:
 			return 0.0
 		return flt(si.outstanding_amount or 0)
+	if o.get("so_don_erp"):
+		# Sổ đơn ERP tính sẵn: prepaid đã gồm mọi ô tiền, cộng lại là trừ hai lần.
+		return flt(o.get("con_thu"))
 	tong = flt(
 		o.get("total_price_after_sub_discount")
 		or o.get("total_price")

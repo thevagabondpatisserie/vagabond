@@ -26,7 +26,7 @@ import frappe
 import requests
 from frappe.rate_limiter import rate_limit
 
-from vagabond import diem_web, don_dau_web, don_web, khuyen_mai, nguon_den, phuong_giao
+from vagabond import cua_don, diem_web, don_dau_web, don_web, khuyen_mai, nguon_den, phuong_giao
 from vagabond.giao_hang import phi_giao
 from vagabond.lib import PANCAKE, TIMEOUT, cache_get, cache_set, cfg, key
 
@@ -146,7 +146,7 @@ def _chot_dung_cu(hang, ten_mon=None):
 _UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 
 
-def _uuid_tu_ma(c, k, ma):
+def _uuid_tu_ma(c, k, ma, don=None):
 	"""Doi ma hang nguoi doc duoc (BAWC00139) thanh variation_id UUID.
 
 	Trang dat banh dung ma in tren tem cho de doi chieu, nhung Pancake chi
@@ -155,6 +155,9 @@ def _uuid_tu_ma(c, k, ma):
 	"""
 	ma = str(ma or "").strip()
 	if _UUID.match(ma.lower()):
+		return ma
+	# v965: sổ đơn ERP nhận thẳng mã món. don là mã đơn đang sửa; không có thì là đơn mới.
+	if cua_don.la_ma(don) if don else cua_don.bat():
 		return ma
 	ck = "vgb:vid:" + ma
 	hit = cache_get(ck)
@@ -565,7 +568,7 @@ def _gan_giam_pancake(hang, hang_goc, gia, giam):
 
 def _doc_lai_don_pancake(shop_id, khoa, ma_don):
 	try:
-		r = requests.get("%s/shops/%s/orders/%s" % (PANCAKE, shop_id, ma_don),
+		r = cua_don.qua(requests).get("%s/shops/%s/orders/%s" % (PANCAKE, shop_id, ma_don),
 			params={"api_key": khoa}, timeout=TIMEOUT)
 		if r.status_code != 200:
 			return None
@@ -607,7 +610,7 @@ def _gui_pancake(shop_id, k, body, ten):
 	"""Mot lan POST tao don. Tra (ma_http, du_lieu, loi_mang); loi thi ghi Error Log."""
 	ma_http, du_lieu, loi_mang = 0, None, False
 	try:
-		r = requests.post(
+		r = cua_don.qua(requests).post(
 			"%s/shops/%s/orders" % (PANCAKE, shop_id),
 			params={"api_key": k},
 			json=body,

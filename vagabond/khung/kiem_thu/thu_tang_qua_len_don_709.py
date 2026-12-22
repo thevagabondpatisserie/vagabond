@@ -424,10 +424,10 @@ def _don_huy_truoc_giao():
 		"huy_pancake = _hoi_don_huy(chua_tang, set(si))" in ham
 		and 'if not buoc and p["name"] in huy_pancake:\n\t\t\tbuoc = "huy"' in ham
 		and ham.index("for update") < ham.index('str(doc.get("don_pancake") or "") != str(p.get("don_pancake") or "")') < ham.index('doc.don_pancake = ""'), True)
-	la("đọc Pancake chỉ bằng GET, không ghi", py[py.index("def _doc_don_pancake("):py.index("def _khoa_vua_hoi(")].count("requests.get(") == 1
+	la("đọc Pancake chỉ bằng GET, không ghi", py[py.index("def _doc_don_pancake("):py.index("def _khoa_vua_hoi(")].count("cua_don.qua(requests).get(") == 1
 		and "requests.post" not in py
 		# v714: lệnh ghi duy nhất là huỷ đơn khi bấm Huỷ tặng, và đọc lại cho chắc ngay sau đó.
-		and py.count("requests.put(") == 1 and py.index("def _huy_don_pancake(") < py.index("requests.put("), True)
+		and py.count("(requests).put(") == 1 and "requests.put(" not in py and py.index("def _huy_don_pancake(") < py.index("(requests).put("), True)
 
 
 @ca("v710 Codex #645 P1: bấm Kiểm lại và lên đơn tặng với phiếu Đang gửi có số điện thoại mới sửa chưa lưu: KHÔNG lưu, chỉ gọi cửa lên đơn; nút Lên đơn tặng thường lưu trước rồi mới gọi (chạy hàm thật bằng node, hanh_vi/len_don_tang_710.js)")

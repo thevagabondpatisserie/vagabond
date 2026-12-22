@@ -1343,6 +1343,7 @@ def _form_cai_dat(c):
 def _ket_noi(c):
 	"""Mục Kết nối kênh (v743): công tắc từng kênh và cờ đã khai khoá. Không bao giờ
 	trả chữ của khoá. Chỉ quản trị hệ thống sửa được (như quyền ghi trang Desk)."""
+	from vagabond import cua_don
 	from vagabond.lib import cfg
 
 	s = cfg()
@@ -1353,6 +1354,11 @@ def _ket_noi(c):
 		"sua_don_pancake": cint(c.get("sua_don_pancake")),
 		# v964: mọi đơn thành đơn đặt trước ERP; Facebook, Instagram chọn nhận tin từ Meta hay Pancake.
 		"don_ve_erp": cint(c.get("don_ve_erp")),
+		# v965: bỏ Pancake, mọi đơn nằm ở sổ đơn ERP từ ngày đã chọn.
+		"bo_pancake": cint(c.get("bo_pancake")),
+		"bo_pancake_tu": str(c.get("bo_pancake_tu") or "")[:10],
+		"bo_pancake_chay": 1 if cua_don.bat() else 0,
+		"pancake_doc_cu": 1 if c.get("pancake_doc_cu") is None else cint(c.get("pancake_doc_cu")),
 		"pancake": [_nguon_pancake(c, k) for k in P.KENH],
 		"kenh": [{"ma": k, "ten": t.TEN_KENH[k], "o_nhan": O_KENH[k][0], "o_gui": O_KENH[k][1],
 			"nhan": 1 if cint(c.get(O_KENH[k][0])) else 0, "gui": 1 if cint(c.get(O_KENH[k][1])) else 0} for k in t.KENH],
@@ -1388,6 +1394,8 @@ def luu_ket_noi(du_lieu=None):
 	"""Nút "Lưu kết nối" (màn Trợ lý trả lời khách, mục Kết nối kênh): bật tắt kênh,
 	khai Verify token và App Secret của Meta. Chỉ quản trị hệ thống. Khoá để trống là
 	giữ khoá cũ. Trả lại mục Kết nối kênh, không trả khoá."""
+	from vagabond import cua_don
+
 	_kiem()
 	if not _co(VAI_KET_NOI):
 		frappe.throw("Chỉ quản trị hệ thống bật kênh và khai khoá được.", frappe.PermissionError)
@@ -1409,6 +1417,7 @@ def luu_ket_noi(du_lieu=None):
 			c.set(P.O[k]["moc"], 0)
 	c.flags.ignore_permissions = True
 	c.save()
+	cua_don.quen()
 	frappe.db.commit()
 	return _ket_noi(cd())
 
