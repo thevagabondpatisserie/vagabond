@@ -82,6 +82,10 @@ async function mo(k, tra) {
     dung('không còn thẻ xếp từng ngày', !q(m, '[data-xlngay]')); dung('nút cả tuần còn', !!q(m, '[data-xlgui]') && !!q(m, '[data-xlchep]'));
     await bam(m, '[data-xtkieu=""]'); dung('về từng ngày', !!q(m, '[data-xlngay]'));
   });
+  await ca('Codex #933: chỉ thấy lịch một điểm thì bảng nói rõ giờ tuần chưa gồm điểm khác; thấy đủ thì không nói', async function () {
+    var ds = []; for (var v of [0, 1, undefined]) ds.push(chu((await mo(kq({ du_gio: v }))).khung).indexOf('chỉ tính ca ở điểm bạn phụ trách') >= 0);
+    bang('câu nhắc', ds, [true, false, false]);
+  });
   await ca('bấm ô trống: chỉ ca đúng bộ phận, xếp đúng người, ngày, điểm; xong vẽ lại tại chỗ', async function () {
     var m = await mo(kq()); await bam(m, '[data-xttrong="E1|2026-12-21"]');
     bang('ca của Pha chế', m.mo[0].ds.map(function (x) { return x.value; }), ['fs', 'ft']);

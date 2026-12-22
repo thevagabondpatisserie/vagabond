@@ -2034,10 +2034,11 @@ def xep_lich_xem(tuan=None, diem=None, bo_phan=None, tat_ca=None):
 	ca = ca_cua_diem_bp(cd["ca"], diem, ds_xem)
 	# Đọc thêm một ngày trước: ca đêm Chủ Nhật còn làm sáng Thứ Hai, chỉ để đếm và hiện ở màn từng giờ.
 	dong = dong_lich({"ngay": ["between", [bd - datetime.timedelta(days=1), kt]], "bo_phan": ["in", ds_xem] if tat_ca else bo_phan, "trang_thai": ["!=", HUY]})
-	truoc = [r for r in dong if ngay(r.ngay) < bd and (not diem or r.diem == diem or not r.diem) and not r.phat_sinh and (phut(r.gio_ra) or 0) <= (phut(r.gio_vao) or 0)]
+	truoc = [r for r in dong if ngay(r.ngay) < bd and (not diem or r.diem == diem or not r.diem) and not r.phat_sinh and (phut(r.gio_ra) or 0) <= (phut(r.gio_vao) or 0) and _trong_pham_vi(r, pv)]
 	dong = [r for r in dong if ngay(r.ngay) >= bd]
-	# v950: ca ở điểm khác chỉ để hiện "làm nơi khác" và cộng giờ tuần trên bảng cả tuần.
-	khac = [r for r in dong if diem and r.diem and r.diem != diem and r.trang_thai != DANG_KY]
+	# v950: ca ở điểm khác chỉ để hiện "làm nơi khác" và cộng giờ tuần trên bảng cả tuần. Người chỉ phụ trách
+	# một điểm không được xem lịch điểm khác: bỏ ra và báo du_gio=0 để màn nói giờ tuần chưa đủ (Codex #933).
+	khac = [r for r in dong if diem and r.diem and r.diem != diem and r.trang_thai != DANG_KY and _trong_pham_vi(r, pv)]
 	ten_diem = {d["ma"]: d["ten"] for d in cd["diem"]}
 	diem_cd = next((d for d in cd["diem"] if d["ma"] == diem), {})
 	dong = [r for r in dong if not diem or r.diem == diem or not r.diem]
@@ -2052,7 +2053,7 @@ def xep_lich_xem(tuan=None, diem=None, bo_phan=None, tat_ca=None):
 			"trang_thai": r.trang_thai, "phat_sinh": int(r.phat_sinh or 0), "nghi_giua": int(r.nghi_giua or 0)} for r in khac],
 		# Số cần là của cả điểm: chỉ trả khi người xem thấy đủ mọi bộ phận ở điểm này, không thì so ra thiếu oan (Codex #933).
 		"can_gio": {str(g): diem_cd.get("can_%d" % g) if tat_ca and (pv[0] or diem in pv[2]) else None for g in MOC_CAN},
-		"dong_truoc": [_dong_xep(r) for r in truoc],
+		"dong_truoc": [_dong_xep(r) for r in truoc], "du_gio": 1 if pv[0] or set(ds_xem) <= set(pv[1]) else 0,
 		"mau": [] if tat_ca else mau_cho_man(_mau_tho(), diem, bo_phan)}
 
 

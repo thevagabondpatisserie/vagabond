@@ -47,11 +47,14 @@ def _xem():
 			patch.object(cc, "_nhan_vien_bp", lambda b, chi_nv=None: []), patch.object(yc, "nghi_trong", lambda a, b, ds: {}), patch.object(onboard, "_ten_bp", lambda b: b), \
 			patch.object(cc, "_mau_tho", lambda: []), patch.object(cc, "_hom_nay", lambda: cc.ngay("2026-12-01")):
 		kq = cc.xep_lich_xem("2026-12-01", "d1", "", 1)
-		theo_quyen = []
+		theo_quyen, khac = [], []
 		for q, tc, bp in ((pv[0], 0, "BP1"), ((False, {"BP1"}, set()), 1, ""), ((False, set(), {"d1"}), 1, "")):
 			pv[0] = q
-			theo_quyen.append(cc.xep_lich_xem("2026-12-01", "d1", bp, tc)["can_gio"]["10"])
+			x = cc.xep_lich_xem("2026-12-01", "d1", bp, tc)
+			theo_quyen.append(x["can_gio"]["10"])
+			khac.append((len(x["dong_khac"]), x["du_gio"]))
 	la("số cần của cả điểm chỉ trả khi thấy đủ mọi bộ phận (Codex #933): một bộ phận, phụ trách bộ phận, phụ trách điểm", theo_quyen, [None, None, 3])
+	la("ca ở điểm khác chỉ trả trong phạm vi được xếp (Codex #933): người phụ trách một điểm không thấy, và được nói giờ tuần chưa đủ", khac, [(1, 1), (1, 1), (0, 0)])
 	la("ca đêm Chủ Nhật trước trả riêng", [x["ma"] for x in kq["dong_truoc"]], ["T1"])
 	la("dòng của điểm", [(x["ma"], x["ten_ca"], x["nghi_giua"]) for x in kq["dong"]], [("L1", "Full Sáng", 30), ("L4", "Full Sáng", 30)])
 	la("làm nơi khác", [(x["nhan_vien"], x["ten_diem"], x["gio_vao"], x["nghi_giua"]) for x in kq["dong_khac"]], [("E1", "Điểm Hai", "07:00", 30)])
