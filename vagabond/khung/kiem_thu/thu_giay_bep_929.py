@@ -129,7 +129,7 @@ def _in_san():
 	la("ô Bếp mỗi tờ", h.count('<td class="n">Bếp</td>'), 6)
 	dung("luật mỗi mẻ một tờ", "Mỗi mẻ BTP làm là một tờ" in h)
 	dung("bỏ ô Lần cân", "Lần cân" not in h)
-	dung("số công thức", ">400<" in h and ">1.584,5<" in h and ">0,23 quả<" in h)
+	dung("số công thức", ">400 gram<" in h and ">1.584,5 gram<" in h and ">0,23 quả<" in h)
 	dung("dòng BTP ghi mã", "Almond sponge <small>(mã BTPB90002)</small>" in h)
 	dung("tên nguyên liệu gọn", ">Bột mì số 8<" in h)
 	dung("thoát tên", "&lt;Mứt&gt;" in h and "<Mứt>" not in h)
@@ -249,7 +249,7 @@ def _ycsx_ton_942():
 		{"ma": "BTPB90002", "ten": "BTP Cốt thử", "me": 1000, "can": 20}]
 	chac, nho = g.chia_ycsx(ds)
 	ht = g.html_so_kho_ycsx("22/12/2026", 2, 3, chac, nho, [])
-	la("mỗi dòng BTP hai ô trống", ht.count('<td class="s">1.000</td><td class="o"></td><td class="o"></td>'), 2)
+	la("mỗi dòng BTP hai ô trống", ht.count('<td class="s">1.000</td><td class="o g"></td><td class="o"></td>'), 2)
 	dung("có chỗ ghi giờ cân, người cân để làm phiếu kiểm kê", "Giờ cân tủ" in ht and "Người cân" in ht)
 	dung("tờ tồn gộp vào phần 3 Đếm kho buổi sáng của Sổ kho (anh Việt 22/12)", ht.index("2. Dùng nội bộ") < ht.index("3a. Cần nhiều") < ht.index("Món đếm theo tin Zalo"))
 	dung("không in sẵn số tồn (máy chưa biết tồn)", "Tồn trong tủ (gram)</th>" in ht)
@@ -347,6 +347,16 @@ def _den_trang_975():
 	dung("cân mẻ trống: bỏ ô Cất vào kho trùng Nhập kho nào", "Cất vào kho nào" not in h and h.count("Nhập kho nào") == 1)
 	dung("cân mẻ trống: tên nguyên liệu không viết tắt", "không viết tắt" in h)
 	dung("sổ lệnh: cột ★ số thành phẩm", "★ SỐ THÀNH PHẨM" in to["sổ lệnh"])
+	# Anh Việt 22/12: mọi ô bếp viết đều có đơn vị in sẵn.
+	h = g.html_can_me_in_san([{"ma": "BTPB90001", "ten": "Kem thử", "dong": [
+		{"ma": "NVL90001", "ten": "Đường thử", "sl": 100, "dvt": "Gram"}, {"ma": "NVL90002", "ten": "Trứng thử", "sl": 2, "dvt": "Quả"}]}], 1)
+	dung("in sẵn: số công thức kèm đơn vị", '<td class="cu">100 gram</td>' in h and '<td class="cu">2 quả</td>' in h)
+	dung("in sẵn: dòng tính theo quả thì ô cân thật in sẵn quả, không in gram", '<td class="moi"><span class="dvr">quả</span></td>' in h)
+	la("in sẵn: dòng gram và 3 dòng thêm có ô gram", h.count('<td class="moi g"></td>'), 1 + 3)
+	dung("in sẵn: ô Làm mấy mẻ in sẵn chữ mẻ", '<td class="me">' in h and 'td.me::after { content:"mẻ"' in h)
+	ht = to["sổ kho máy soạn"]
+	la("sổ kho máy soạn: ô Tồn mỗi dòng in sẵn gram (1 BTP + dòng ghi tay)", ht.count('<td class="o g"></td>'), 1 + g.SO_DONG_TAY)
+	dung("ví dụ cũng ghi đơn vị", "1.500 gram" in to["cân mẻ trống"] and "<td>4 cái</td>" in to["sổ lệnh"])
 	la("sổ lệnh: ba cột đếm in sẵn chữ cái, 14 dòng", to["sổ lệnh"].count('<td class="cai"></td><td class="vang cai"></td><td class="cai"></td>'), 14)
 	dung("CSS in chữ cái trong ô đếm", 'td.cai::after { content:"cái"' in to["sổ lệnh"])
 	dung("chỉ đếm gram hoặc cái, không còn đơn vị hộp (anh Việt 22/12)", all("hộp" not in h for h in to.values()))

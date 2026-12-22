@@ -55,6 +55,9 @@ td.g::after { content:"gram"; float:right; color:#8a9394; font-size:8.5pt; }
 .ket .size td.so::after { content:"cái"; color:#8a9394; font-size:8pt; }
 .khac { margin-top:4px; font-size:9pt; }
 .gach { display:inline-block; width:70px; border-bottom:1px solid #1d2324; }
+td.me::after { content:"mẻ"; float:right; color:#8a9394; font-size:8pt; }
+td.me .goi { display:inline; }
+.dvr { float:right; color:#8a9394; font-size:8.5pt; }
 td.dvc { font-size:8.3pt; white-space:nowrap; color:#4a5455; }
 td.cai::after { content:"cái"; float:right; color:#8a9394; font-size:8pt; }
 """
@@ -116,8 +119,8 @@ h2 span { font-weight: 400; font-size: 9.5pt; color: #4a5455; }
 <h2>1. Nguyên liệu lấy ra <span>(mỗi thứ một dòng)</span></h2>
 <table class="nl">
   <tr><th>#</th><th class="c1">Nguyên liệu hoặc BTP<small>chép đúng tên ở Danh mục nguyên liệu, không viết tắt; BTP ghi cả mã</small></th><th class="c2">Cân lấy ra (gram)<small>Chỉ sử dụng đơn vị gram</small></th><th class="c3">Ghi chú<small>hàng thay thì ghi "thay ..."</small></th></tr>
-  <tr class="vd"><td class="stt">VD</td><td>Dứa nguyên trái (cả vỏ, cuống)</td><td>1.500</td><td>2 trái</td></tr>
-  <tr class="vd"><td class="stt">VD</td><td>Whipping cream Anchor</td><td>500</td><td>thay Elle &amp; Vire</td></tr>
+  <tr class="vd"><td class="stt">VD</td><td>Dứa nguyên trái (cả vỏ, cuống)</td><td>1.500 gram</td><td>2 trái</td></tr>
+  <tr class="vd"><td class="stt">VD</td><td>Whipping cream Anchor</td><td>500 gram</td><td>thay Elle &amp; Vire</td></tr>
   <tr><td class="stt">1</td><td></td><td class="g"></td><td></td></tr>
   <tr><td class="stt">2</td><td></td><td class="g"></td><td></td></tr>
   <tr><td class="stt">3</td><td></td><td class="g"></td><td></td></tr>
@@ -172,7 +175,7 @@ th.vang, td.vang { background:#fff6dc; } th.vang { color:#1d2324; }
 <div class="luat"><b>Chỉ ghi bánh thành phẩm, mỗi lần làm một món là một dòng.</b> Bánh ghi tên và size. Cột <b>★ viền đậm</b> ghi số <b>đếm thật</b> sau khi làm xong, không chép lại số định làm. <b>BTP không ghi ở đây:</b> mỗi mẻ BTP ghi một tờ Phiếu cân mẻ.</div>
 <table>
 <tr><th>#</th><th style="width:11%">Mã món<small>ghi nếu biết</small></th><th style="width:26%">Tên món<small>ghi cả size</small></th><th style="width:9%">Định làm<small>số cái</small></th><th class="vang" style="width:12%">★ SỐ THÀNH PHẨM<small>số cái đếm được</small></th><th style="width:9%">Hỏng, bỏ<small>cái</small></th><th style="width:12%">Nhập kho nào</th><th>Ghi chú<small>thay nguyên liệu, làm khác công thức</small></th></tr>
-<tr class="vd"><td class="stt">VD</td><td></td><td>Meraki size 16</td><td>4</td><td class="vang">4</td><td>0</td><td>Thành phẩm D1</td><td>Whipping Anchor thay Elle &amp; Vire</td></tr>
+<tr class="vd"><td class="stt">VD</td><td></td><td>Meraki size 16</td><td>4 cái</td><td class="vang">4 cái</td><td>0 cái</td><td>Thành phẩm D1</td><td>Whipping Anchor thay Elle &amp; Vire</td></tr>
 <tr><td class="stt">1</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td></td><td></td></tr><tr><td class="stt">2</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td></td><td></td></tr><tr><td class="stt">3</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td></td><td></td></tr><tr><td class="stt">4</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td></td><td></td></tr><tr><td class="stt">5</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td></td><td></td></tr><tr><td class="stt">6</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td></td><td></td></tr><tr><td class="stt">7</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td></td><td></td></tr><tr><td class="stt">8</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td></td><td></td></tr><tr><td class="stt">9</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td></td><td></td></tr><tr><td class="stt">10</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td></td><td></td></tr><tr><td class="stt">11</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td></td><td></td></tr><tr><td class="stt">12</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td></td><td></td></tr><tr><td class="stt">13</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td></td><td></td></tr><tr><td class="stt">14</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td></td><td></td></tr>
 </table>
 <div class="ky"><div>Người ghi ký</div><div>Bếp trưởng kiểm (đã xem lại cột ★)</div></div>
@@ -500,20 +503,24 @@ def _trang_in_san(btp):
 		ma = d.get("ma") or ""
 		phu = ' <small>(mã %s)</small>' % e(ma) if ma.startswith("BTP") else ""
 		dvt = d.get("dvt") or "Gram"
-		cu = so_vn(d.get("sl")) + ("" if dvt == "Gram" else " " + e(dvt.lower()))
+		# v975: mọi ô có đơn vị. Dòng công thức tính theo gram thì cân gram; tính theo đơn vị khác
+		# (vd quả trứng) thì ô cân thật in sẵn đúng đơn vị đó.
+		dv = "gram" if dvt == "Gram" else e(dvt.lower())
+		cu = "%s %s" % (so_vn(d.get("sl")), dv)
+		o_moi = '<td class="moi g"></td>' if dvt == "Gram" else '<td class="moi"><span class="dvr">%s</span></td>' % dv
 		# Ghi chú của dòng công thức (BOM Item custom_note, vd "chỉ lấy lòng trắng") in sẵn, chữ nhỏ.
 		note = (d.get("note") or "").strip()
 		o_note = '<small class="note">%s</small>' % e(note) if note else ""
 		dong += ('<tr><td class="stt">%d</td><td class="ten">%s%s</td><td class="cu">%s</td>'
-			'<td class="moi g"></td><td>%s</td></tr>') % (i, e(ten), phu, cu, o_note)
-	them = "".join('<tr class="them"><td class="stt">+</td><td></td><td class="cu"></td><td class="moi g"></td><td></td></tr>'
+			'%s<td>%s</td></tr>') % (i, e(ten), phu, cu, o_moi, o_note)
+	them = "".join('<tr class="them"><td class="stt">+</td><td></td><td class="cu g"></td><td class="moi g"></td><td></td></tr>'
 		for _ in range(3))
 	return """<div class="trang">
 <div class="dau"><h1>CÂN MẺ: %(ten)s</h1><span class="mato">%(ma)s</span></div>
 <div class="luat"><b>Mỗi mẻ BTP làm là một tờ</b>, không ghi BTP ở Sổ lệnh sản xuất. Cột "Cân lấy ra thật" ghi số cân <b>lúc lấy ra</b>, kể cả phần sẽ bỏ; làm đúng công thức vẫn cân và ghi số thật. <b>Ô ★ viền đậm</b> chỉ sử dụng <b>đơn vị gram</b> cho phần dùng được, số cái ghi theo size ở dòng dưới.</div>
 <table class="thong">
   <tr><td class="n">Ngày</td><td style="width:32%%">&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ 20</td><td class="n">Người làm</td><td><span class="goi">họ tên người cân</span></td></tr>
-  <tr><td class="n">Bếp</td><td>&#9744; Pastry &#9744; Baker &#9744; Lab &#9744; D1</td><td class="n">Làm mấy mẻ</td><td><span class="goi">thường là 1</span></td></tr>
+  <tr><td class="n">Bếp</td><td>&#9744; Pastry &#9744; Baker &#9744; Lab &#9744; D1</td><td class="n">Làm mấy mẻ</td><td class="me"><span class="goi">thường là 1</span></td></tr>
   <tr><td class="n">Nhập kho nào</td><td colspan="3"><span class="goi">kho cất BTP làm xong, vd Kho bếp bánh</span></td></tr>
 </table>
 <h2>1. Nguyên liệu lấy ra <span>(cột xám là số công thức đang ghi trên hệ thống, mỗi mẻ)</span></h2>
@@ -639,7 +646,7 @@ def _bang_ycsx(ds):
 			cu = n
 			r.append('<tr class="nh"><td colspan="6">%s</td></tr>' % e(ten_nhom.get(n, "Khác")))
 		me = float(b.get("me") or 0)
-		r.append('<tr><td>%s</td><td>%s</td><td class="s">%s</td><td class="s">%s</td><td class="o"></td><td class="o"></td></tr>' % (
+		r.append('<tr><td>%s</td><td>%s</td><td class="s">%s</td><td class="s">%s</td><td class="o g"></td><td class="o"></td></tr>' % (
 			e(b["ma"]), e(ten_gon(b["ten"])), so_vn(round(float(b["can"]))), so_vn(me) if me else ""))
 	return "".join(r)
 
@@ -720,7 +727,7 @@ def html_so_kho_ycsx(ngay, so_phieu, so_mon, chac, nho, khong_ten):
 			% (len(khong_ten), "".join("<li>%s</li>" % e(t) for t in khong_ten)))
 	p.append('<h3>Món khác bếp làm hôm nay (ghi tay)</h3><table class="ton"><tr><th>Mã (nếu có)</th><th>Bán thành phẩm</th>'
 		'<th class="o">Tồn trong tủ (gram)</th><th class="o">Làm hôm nay (✓)</th></tr>%s</table>'
-		% ('<tr class="tay"><td></td><td></td><td class="o"></td><td class="o"></td></tr>' * SO_DONG_TAY))
+		% ('<tr class="tay"><td></td><td></td><td class="o g"></td><td class="o"></td></tr>' * SO_DONG_TAY))
 	p.append('<h3>Món đếm theo tin Zalo 07:30 (10 món)</h3>' + zalo)
 	css = ("body{-webkit-print-color-adjust:exact;print-color-adjust:exact}h3{font-size:10.5pt;margin:8px 0 3px}.ton td{height:22px}.ton .s{text-align:right;white-space:nowrap}"
 		".ton th{background:#eee;color:#1d2324}.ton td.o{width:15%;border:2.4px solid #1d2324}.ton .nh td{font-weight:bold;border-top:2px solid #1d2324}"
