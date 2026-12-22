@@ -217,6 +217,19 @@ function ccAiDangDung(kq) {
   return '<div data-ccchao="1" style="font-size:17px;font-weight:700;color:var(--ui-ink,#101828);margin-bottom:6px">' + h(ccLoiChao(kq.bay_gio, kq.ten_tk)) + '</div>' +
     '<div data-ccai="1" style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.5;overflow-wrap:anywhere">Đang đăng nhập: ' + h(kq.tk) + '</div>';
 }
+/* v943 (anh Việt 22/12/2026): thẻ nhắc hoàn thiện hồ sơ ở đầu màn, hiện mỗi lần mở tới khi đủ (máy chủ
+   ho_so_nhan_su.nhac_cham_cong tính). Có câu cảnh báo sẽ không được chấm công nếu quá hạn (anh Việt
+   22/12/2026: "cho sợ mà bổ sung cho kịp"). Máy chỉ cảnh báo, không khoá nút; không có nút tắt thẻ. */
+function ccNhacHs(n) {
+  if (!n || !+n.so) return '';
+  var qua = n.tt === 'qua_han' && !+n.cho_duyet;
+  return '<div role="button" tabindex="0" data-phim="1" data-ccnhachs="' + h(n.ma) + '" class="card" style="padding:12px 16px;display:block;min-height:56px;cursor:pointer' + (qua ? ';background:#fef3f2;border:1.5px solid #f04438' : '') + '">' +
+    '<div style="display:flex;flex-direction:row;align-items:center;gap:8px"><div style="flex:1;min-width:0;font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">Hồ sơ còn thiếu ' + (+n.so) + ' mục</div>' +
+    ccChip(n.chu, n.tt === 'qua_han' ? 'r' : 'y') + '<div aria-hidden="true" style="font-size:20px;color:#475467;flex:none">›</div></div>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px;line-height:1.45;overflow-wrap:anywhere">' +
+    h(+n.cho_duyet ? 'Hồ sơ đang chờ duyệt, duyệt xong là bổ sung tiếp được.' : n.cau + '. Bấm để bổ sung.') + '</div>' +
+    (n.canh_bao ? '<div data-ccnhaccb="1" style="font-size:14px;font-weight:700;color:var(--ui-loi,#b42318);margin-top:8px;line-height:1.45">⚠️ ' + h(n.canh_bao) + '</div>' : '') + '</div>';
+}
 function ccVe() {
   var kq = ccKq || {};
   if (!+kq.co_ho_so) {
@@ -271,6 +284,7 @@ function ccVe() {
       conViec ? '<div style="font-size:14px;color:#b42318;margin-top:10px;line-height:1.5">Xong hết việc của ca mới Ra ca được. Còn ' + conViec + ' việc ở ngay dưới.</div>' :
       (cach.length ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:10px;line-height:1.5">' + h(cach[0]) + '</div>' :
         '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:10px">' + (+kq.chup_anh ? (ra ? 'Chụp ảnh để chấm công ra ca.' : 'Chụp ảnh để chấm công vào ca.') : 'Bấm nút là xong.') + '</div>')) + '</div>';
+  dau = ccNhacHs(kq.nhac_hs) + dau;
   var anhDk = '';
   if (+kq.chup_anh && kq.anh_dang_ky !== 'Đã duyệt' && kq.anh_dang_ky !== 'Chờ duyệt') {
     anhDk = '<div class="card" style="padding:12px 16px;display:flex;flex-direction:row;align-items:center;gap:12px"><div style="flex:1;min-width:0">' +
@@ -337,6 +351,8 @@ async function ccBam(e) {
   if (e.target.closest('[data-bdhhu]')) { go(scrHuDau); return; }
   if (e.target.closest('[data-pumo]')) { go(scrPU); return; }
   if (e.target.closest('[data-cclich]')) { go(scrLlv); return; }
+  var nhacHs = e.target.closest('[data-ccnhachs]');
+  if (nhacHs) { var maHs = nhacHs.getAttribute('data-ccnhachs'); go(function () { return scrHsns(maHs); }); return; }
   if (e.target.closest('[data-ccdk]')) { dkS.tuan = ''; go(scrDkCa); return; }
   if (e.target.closest('[data-ccvdx]')) { cvMoDaXong(); return; }
   if (e.target.closest('[data-ccbs]')) { go(function () { return scrYc('bo_sung', null); }); return; }

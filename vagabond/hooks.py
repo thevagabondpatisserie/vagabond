@@ -1394,6 +1394,8 @@ del _dt_ma, _cu_ma, _dt_ma_ct, _dt_tt_ct
 # v701 (nhân sự đợt 1b): nhân viên đã nghỉ quá số ngày giữ trong Cài đặt nhân sự thì xoá
 # ảnh và tệp giấy tờ (anh Việt chốt 30 ngày, tài liệu nhân sự 8.1).
 scheduler_events.setdefault("cron", {}).setdefault("35 2 * * *", []).append("vagabond.ho_so_nhan_su.xoa_giay_to_nghi_viec")
+# v943 (anh Việt 22/12/2026): 08:20 báo Kế toán nhân viên quá hạn bổ sung hồ sơ (ho_so_qua_han.py).
+scheduler_events.setdefault("cron", {}).setdefault("20 8 * * *", []).append("vagabond.ho_so_qua_han.bao_ke_toan")
 
 # v702 (nhân sự đợt 1c): tạo phiếu đánh giá thử việc khi còn số ngày nhắc trong Cài đặt nhân sự
 # tới ngày hết thử việc, để phiếu vào Việc cần làm của trưởng bộ phận đầu buổi sáng.

@@ -826,7 +826,7 @@ def lam_duyet_ipos(chi_hs=None):
 			# đọc lại sau khoá: người đó vừa tự gửi hay đã có người duyệt thì để nguyên (loại 1)
 			if doc.trang_thai not in (hs_m.CHUA_GUI, hs_m.TRA_LAI) or doc.nguon != NGUON_IPOS:
 				continue
-			thieu = hs_m.con_thieu(hs_m._hs(doc), hs_m.muc_cua(doc, cd), hs_m._da_dong_y(doc))
+			thieu = hs_m.con_thieu(hs_m._hs(doc), hs_m.muc_cua(doc, cd), hs_m._da_dong_y(doc), True)
 			ds_thieu.append(thieu)
 			doc.trang_thai = hs_m.DA_DUYET
 			doc.nguoi_duyet = frappe.session.user

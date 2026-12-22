@@ -12,6 +12,15 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v958
+- Bổ sung hồ sơ trong 30 ngày sau khi vào làm
+- Thay tệp tải nhầm khi hồ sơ đã duyệt
+- Cài đặt nhân sự: mục hồ sơ bắt buộc, ẩn và nén ảnh
+Mới: Mục hồ sơ có thêm mức Bổ sung trong 30 ngày: thiếu vẫn gửi duyệt và đi làm được, màn Chấm công cảnh báo tới khi bổ sung đủ. | Bổ sung hồ sơ trong 30 ngày sau khi vào làm
+Mới: Nhân viên quá hạn bổ sung hồ sơ hiện ở Việc cần làm của Kế toán, kèm tin Zalo 08:20. | Bổ sung hồ sơ trong 30 ngày sau khi vào làm
+Mới: Hồ sơ đã duyệt thay được tệp tải nhầm: tự thay trong 24 giờ, sau đó Kế toán bấm Cho tải lại. | Thay tệp tải nhầm khi hồ sơ đã duyệt
+Việc Kế toán / Thu mua: Mở Cài đặt nhân sự, nhóm Hồ sơ nhân sự, chọn Bổ sung trong 30 ngày cho từng mục cần, rồi bấm Lưu cài đặt. | Bổ sung hồ sơ trong 30 ngày sau khi vào làm
+
 ## v957
 - Chưa chấm công được vì hồ sơ chưa xong
 - Shipper chỉ thấy vận đơn của mình
