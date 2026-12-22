@@ -3253,6 +3253,52 @@ Hàng chip này chỉ hiện khi quản trị đã bật "Mọi đơn thành đ�
 - Bánh còn sẵn trong tủ đủ cho đơn thì đơn vẫn ghi Chưa lên YCSX, không cần lập phiếu.
 - Huỷ phiếu yêu cầu thì các đơn về Chưa lên YCSX.
 
+## Lên đơn đặt bánh ngay trong ERP, không qua Pancake
+Từ khoá: lên đơn, tạo đơn, bỏ Pancake, đơn điện thoại, đơn ERP, mã VGB, mã QR, khách chuyển khoản
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quản lý cửa hàng | Bán hàng, ô Quản lý đơn hàng đặt trước | [[+ Lên đơn]] |
+
+Nút này hiện khi quản trị đã bật "Bỏ Pancake, lên đơn trong ERP". Đơn web, chat, đơn tặng tự vào cùng chỗ, mã bắt đầu bằng VGB.
+
+**Các bước**
+1. Bấm [[+ Lên đơn]], điền khách, số điện thoại, giao tận nơi hay tự lấy, địa chỉ hoặc cửa hàng, ngày và khung giờ.
+2. Bấm Thêm món, tìm tên bánh, chọn số lượng. Giá lấy theo ERP.
+3. Điền lời chúc, ghi chú, phí giao, giảm giá, hoá đơn VAT nếu có.
+4. Khách chốt rồi thì bấm [[Lên đơn, khách đã chốt]]. Chưa chốt thì bấm Lưu tạm, chờ khách chốt; sau này mở đơn bấm Khách đã chốt đơn.
+5. Mở đơn, bấm Mã QR, link rồi gửi khách. Khách chuyển đúng nội dung có mã đơn thì tiền tự lên đơn trong khoảng 5 phút.
+
+**Lưu ý**
+- Đơn vừa lưu có ngay ở Vận đơn, Kiểm bánh, danh sách đơn theo ngày nhận.
+- Bấm hai lần vì mạng chậm vẫn chỉ ra một đơn.
+- Khách trả tiền mặt, quẹt thẻ, hay chuyển khoản quên ghi mã: mở đơn bấm Ghi đã trả. Số này để nhân viên giao hàng biết còn thu bao nhiêu, không thay phiếu thu của Kế toán.
+
+## Sửa, huỷ đơn đặt bánh trong ERP
+Từ khoá: sửa đơn ERP, đổi món, đổi ngày, huỷ đơn, đơn bị khoá, bỏ bản sửa dở
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quản lý cửa hàng | Quản lý đơn hàng đặt trước, mở đơn mã VGB | [[Lưu thay đổi]] |
+
+**Các bước**
+1. Mở đơn mã VGB, sửa ô cần đổi, bấm [[Lưu thay đổi]]. Vận đơn, Kiểm bánh đổi theo.
+2. Đơn có chip Đổi sau YCSX thì báo bếp rồi bấm Đã báo bếp.
+3. Khách bỏ đơn: bấm Huỷ đơn, ghi lý do. Đơn huỷ không mở lại được, lên đơn mới.
+
+**Khi không sửa được**
+| Màn báo | Việc cần làm |
+|---|---|
+| Đơn đang giao, đã giao | Gọi nhân viên giao hàng; đơn khoá để khớp hàng đang đi |
+| Đơn đã ghi sổ hoá đơn | Làm phiếu hoàn tiền hoặc báo Kế toán |
+| Đơn vừa được người khác sửa | Mở lại đơn, xem bản mới rồi sửa tiếp |
+
+**Lưu ý**
+- Món giữ giá lúc lên đơn dù bảng giá đổi sau đó.
+- Khách đã trả tiền mà huỷ: làm hoàn tiền ở màn Đơn huỷ.
+- Mỗi lần sửa có ghi lại ai đổi gì, lúc nào.
+- Đơn cũ lên trên Pancake trước ngày chuyển vẫn sửa trên Pancake.
+
 ## Sửa đơn chat ngay ở Quản lý đơn hàng đặt trước
 Từ khoá: sửa đơn, khách đổi ngày, đổi giờ nhận, đổi lời chúc, đổi điểm làm bánh, bớt món, xuất hoá đơn VAT, chi tiết đơn
 

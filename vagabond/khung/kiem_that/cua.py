@@ -265,3 +265,4 @@ from vagabond.khung.kiem_that import thu_dang_nhap_nv_891  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_moi_nv_so_917  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_dat_trung_930  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_don_ve_erp_964  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_so_don_erp_965  # noqa: F401,E402

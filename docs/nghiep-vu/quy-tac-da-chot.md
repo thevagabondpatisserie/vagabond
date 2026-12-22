@@ -100,3 +100,10 @@
   - Thêm màn mới có chọn nguyên liệu cho công thức thì dùng đúng nguồn trên.
 
 ---
+
+## Bỏ Pancake, đơn nằm ở sổ đơn ERP (anh Việt 22/12/2026, v965)
+- Mọi lời gọi API đơn của Pancake đi qua MỘT cửa `cua_don.qua(requests)`. Không gọi thẳng `{PANCAKE}/shops/../orders`; ca chốt ở `thu_so_don_erp_965`.
+- Công tắc `bo_pancake`, ngày `bo_pancake_tu`: đơn MỚI vào doctype `Vagabond So Don` (mã VGB...). Đơn cũ vẫn đọc từ Pancake khi `pancake_doc_cu` bật.
+- Giá món do máy chủ đọc từ ERP, không tin giá màn gửi lên. Đơn sửa giữ giá lúc lên.
+- Tiền chuyển khoản có mã đơn chỉ được CỘNG LÊN ĐƠN, không ghi sổ. Đường hoá đơn giữ như cũ: máy lập nháp, Kế toán ghi sổ.
+- Đơn đang giao, đã giao, hay hoá đơn đã ghi sổ thì khoá sửa.

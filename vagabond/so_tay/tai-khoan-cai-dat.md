@@ -926,6 +926,25 @@ Từ khoá: nối kênh, webhook, đăng ký nhận tin Trang, Instagram, Messen
 **Lưu ý**
 - Khi ứng dụng Meta chưa qua xét duyệt, chỉ tin của tài khoản có vai trò trong ứng dụng về được.
 
+## Bỏ Pancake, chuyển mọi đơn vào ERP
+Từ khoá: bỏ Pancake, công tắc chuyển đơn, ngày chuyển, sổ đơn ERP, quay lại Pancake, ngưng gói Pancake
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản trị hệ thống | Chat tư vấn khách, bánh răng, Kết nối kênh | [[Lưu kết nối]] |
+
+**Các bước**
+1. Bật "Bỏ Pancake, lên đơn trong ERP". Chọn ngày bắt đầu, để trống là chuyển ngay khi lưu.
+2. Giữ "Vẫn đọc đơn cũ trên Pancake" bật, để đơn đã nằm trên Pancake còn hiện ở Vận đơn, Kiểm bánh.
+3. Bấm [[Lưu kết nối]]. Từ 0 giờ ngày đã chọn, đơn web, chat, đơn tặng, đơn lên tay vào ERP.
+4. Dặn Sales thôi lên đơn trên Pancake, bấm + Lên đơn ở Quản lý đơn hàng đặt trước.
+5. Đơn cũ giao hết thì tắt "Vẫn đọc đơn cũ trên Pancake".
+
+**Lưu ý**
+- Tắt công tắc: đơn mới lại lên Pancake; đơn đã vào ERP vẫn giao, thu tiền, ra hoá đơn đủ.
+- Chưa ngưng gói Pancake khi Facebook, Instagram còn nhận tin qua Pancake hoặc còn đơn cũ chưa giao.
+- Hoá đơn vẫn là bản nháp chờ Kế toán ghi sổ như trước.
+
 ## Nhận tin Facebook, Instagram qua Pancake
 Từ khoá: Pancake, Meta, nguồn tin, chọn nguồn tin, tin nhắn Pancake, mã truy cập trang, Page Access Token, mã trang, Facebook, Instagram
 
