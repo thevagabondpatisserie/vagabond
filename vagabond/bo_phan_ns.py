@@ -255,14 +255,16 @@ def _luu(ma, ten, ds_k, dung, chi=None, cv=None):
 	them, bo = chia_doi(cu, ds_k)
 	if not dung and ds_k:
 		frappe.throw("Bộ phận còn %d người. Chuyển hết người sang bộ phận khác rồi mới ngừng dùng." % len(ds_k))
-	for k in them:
-		_dat_bo_phan(k, ma)
-	for k in bo:
-		_dat_bo_phan(k, None)
+	# Ghi danh mục chức vụ TRƯỚC khi chuyển người: chức vụ vừa thêm hay vừa đổi tên trong lượt lưu này đã có thì
+	# người chuyển sang đang giữ đúng tên đó mới được giữ (Codex #935).
 	so_cv = 0
 	if cv is not None:
 		from vagabond import chuc_vu_ns
 		so_cv = chuc_vu_ns.luu(ma, cv, ds_k)
+	for k in them:
+		_dat_bo_phan(k, ma)
+	for k in bo:
+		_dat_bo_phan(k, None)
 	frappe.db.set_value("Department", ma, "disabled", 0 if dung else 1)
 	kq = _ds(chi)
 	kq["ma"] = ma

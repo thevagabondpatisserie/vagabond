@@ -132,6 +132,37 @@ def _chuyen():
 		la("sang %s" % bp, k.nv["1"][1], mong)
 
 
+@ca("v951 thêm hay đổi tên chức vụ rồi chuyển người đang giữ đúng tên đó sang trong cùng lượt lưu: vẫn giữ chức vụ (Codex #935)")
+def _chuyen_cung_luot():
+	def luu(dong, nv, goc, ds, nguoi):
+		k = _Kho(dong, nv, ["A", "B"])
+		ds_nguoi = lambda chi=None: [{"k": "E:" + m, "bo_phan": e[0]} for m, e in k.nv.items()]
+
+		def dat(kk, bp):
+			k.nv[kk[2:]][0] = bp
+			cv.giu_khi_chuyen(kk[2:], bp)
+		co = NS(name="MK", is_group=0, department_name="MK")
+		goc_gv = k.get_value
+		k.get_value = lambda dt, ten, o, **x: co if dt == "Department" else goc_gv(dt, ten, o)
+		goc_sv = k.set_value
+		k.set_value = lambda dt, ten, o, v: None if dt == "Department" else goc_sv(dt, ten, o, v)
+		goi = {"goc": goc, "ds": [{"cu": a, "ten": b} for a, b in ds], "nguoi": nguoi}
+		k.luu = lambda: bpn._luu("MK", "MK", ["E:" + m for m in nv], 1, None, goi)
+		with patch.object(bpn, "_ds_bo_phan", lambda *a: [co]), patch.object(bpn, "_nguoi", ds_nguoi), \
+				patch.object(bpn, "_ds", lambda *a: {}), patch.object(bpn, "_dat_bo_phan", dat), patch.object(bpn, "ten_ngan_bo_phan", lambda b: b), \
+				patch.object(cv.frappe, "get_all", k.get_all), patch.object(cv.frappe, "get_doc", k.get_doc, create=True), \
+				patch.object(cv.frappe.db, "get_value", k.get_value, create=True), patch.object(cv.frappe.db, "set_value", k.set_value, create=True), \
+				patch.object(cv.frappe.db, "delete", k.delete, create=True), patch.object(cv.frappe.db, "sql", k.sql, create=True):
+			r = k.luu()
+		return {m: e[1] for m, e in k.nv.items()}, r["doi_chuc_vu"]
+	la("vừa thêm A, người bộ phận khác đang là A", luu({}, {"1": ["BEP", "A"]}, [], [("", "A")], {}), ({"1": "A"}, 0))
+	la("vừa đổi A thành B, người bộ phận khác đang là B", luu({"D1": ("MK", "A")}, {"1": ["MK", "A"], "2": ["BEP", "B"]}, ["A"], [("A", "B")], {}),
+		({"1": "B", "2": "B"}, 0))
+	la("người bộ phận khác đang là A cũ thì về trống như màn hiện", luu({"D1": ("MK", "A")}, {"1": ["MK", "A"], "2": ["BEP", "A"]}, ["A"], [("A", "B")], {}),
+		({"1": "B", "2": None}, 0))
+	la("chọn tay chức vụ mới cho người vừa chuyển sang", luu({}, {"1": ["BEP", "A"]}, [], [("", "B")], {"E:1": "B"}), ({"1": "B"}, 1))
+
+
 @ca("v951 onboard: bộ phận đã khai thì chức vụ điền sẵn phải trùng danh mục, đề xuất chức vụ lạ bị chặn, lưu nháp cho để dở; bộ phận chưa khai giữ cách gõ tay")
 def _onboard():
 	la("điền sẵn", [ob.chuc_vu_dien("designer", ["Designer"]), ob.chuc_vu_dien("Nhân viên mẫu", ["Designer"]), ob.chuc_vu_dien("Nhân viên mẫu", [])],

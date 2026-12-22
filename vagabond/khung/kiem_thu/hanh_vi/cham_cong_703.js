@@ -1073,6 +1073,29 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     bang('lưu lại theo số vừa trả', [LUU_XONG, cv.goc, cv.ds.map(function (x) { return x.cu; }), cv.nguoi], [2, ['Designer', 'Content'], ['Designer', 'Content'], {}]);
   });
 
+  await ca('v951 bộ phận đã lưu mà đọc lại Cài đặt lỗi mạng: bấm Lưu lại gửi đúng mã và danh mục máy chủ vừa trả, lưu xong (Codex #935)', async function () {
+    var BP = { bo_phan: [{ ma: 'BP1 - TV', ten: 'Tiếp thị', dung: 1, so_nguoi: 1, chuc_vu: ['Thiết kế'] }],
+      nguoi: [{ k: 'E:EMP-1', ten: 'Nhân Viên A', bo_phan: 'BP1 - TV', ten_bo_phan: 'Tiếp thị', loai: 'nv', chuc_vu: 'Thiết kế' }] };
+    TRA_THEO = { 'vagabond.cham_cong.cai_dat_xem': CD6(), 'vagabond.cham_cong.cai_dat_luu': { phien_ban: 9 }, 'vagabond.cham_cong.ds_nguoi': [],
+      'vagabond.bo_phan_ns.ds': BP, 'vagabond.bo_phan_ns.luu': function () {
+        var s = JSON.parse(JSON.stringify(BP)); s.bo_phan[0].ma = 'BP9 - TV'; s.bo_phan[0].chuc_vu = ['Thiết kế', 'Content']; s.nguoi[0].bo_phan = 'BP9 - TV';
+        return Object.assign(s, { ma: 'BP9 - TV', them: 0, bo: 0, doi_chuc_vu: 0 }); } };
+    var m = dungMoi(['Accounts Manager']);
+    m.g.go(m.g.scrCdCc); await tick();
+    bam(q(m, '[data-cdcnhom="bp"]')); await tick(); await tick();
+    bam(q(m, '[data-cdcbp="BP1 - TV"]')); await tick();
+    m.g._traLoi = ['Content'];
+    bam(q(m, '[data-cdcbpcvt]')); await tick(); await tick();
+    TRA_THEO['vagabond.cham_cong.cai_dat_xem'] = new Error('mất mạng');
+    bam(m.chan.querySelectorAll('[data-cdcbpluu]')[0]); await tick(); await tick(); await tick(); await tick();
+    bang('chưa ghi người phụ trách', goiCua(m, 'vagabond.cham_cong.cai_dat_luu').length, 0);
+    TRA_THEO['vagabond.cham_cong.cai_dat_xem'] = CD6();
+    bam(m.chan.querySelectorAll('[data-cdcbpluu]')[0]); await tick(); await tick(); await tick(); await tick();
+    var g = goiCua(m, 'vagabond.bo_phan_ns.luu'), cv = JSON.parse(g[1].ts.chuc_vu);
+    bang('lần hai theo bản đã lưu', [g[1].ts.ma, cv.goc, cv.ds], ['BP9 - TV', ['Thiết kế', 'Content'], [{ cu: 'Thiết kế', ten: 'Thiết kế' }, { cu: 'Content', ten: 'Content' }]]);
+    bang('ghi được người phụ trách', goiCua(m, 'vagabond.cham_cong.cai_dat_luu').length, 1);
+  });
+
   console.log('\n  v703 Chấm công: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');
   process.exit(ket.hong ? 1 : 0);
 })();

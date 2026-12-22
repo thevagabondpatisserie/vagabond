@@ -71,7 +71,16 @@ def _chuc_vu():
 	hai = k + k2
 	bpn._luu_khoa(bp2, ten_ngan_bo_phan(bp2), hai, 1, hai)
 	la("chuyển bộ phận: giữ khi bộ phận mới có đúng chức vụ, không thì trống", [_cd(x) for x in nv], ["", co_dau])
-	_luu(bp2, hai, [co_dau], [])
+	c = "Quay phim %s" % tag
+	bpn._luu_khoa(bp, ten_ngan_bo_phan(bp), [], 1, hai, {"goc": cv.cua_bo_phan(bp), "ds": [], "nguoi": {}})
+	_luu(bp2, hai, [co_dau], [(co_dau, co_dau), ("", c)], {hai[0]: c})
+	bpn._luu_khoa(bp, ten_ngan_bo_phan(bp), [hai[0]], 1, hai, {"goc": [], "ds": [{"cu": "", "ten": c}], "nguoi": {}})
+	la("vừa thêm chức vụ vừa chuyển người đang giữ sang thì vẫn giữ", (_cd(nv[0]), cv.cua_bo_phan(bp)), (c, [c]))
+	for x in frappe.get_all(cv.DT, filters={"bo_phan": bp}, pluck="name"):
+		nen._DA_TAO.append((cv.DT, x))
+	bpn._luu_khoa(bp2, ten_ngan_bo_phan(bp2), hai, 1, hai)
+	la("chuyển lại", _cd(nv[0]), c)
+	_luu(bp2, hai, [co_dau, c], [])
 	la("bỏ chức vụ thì người đang giữ về trống", [_cd(x) for x in nv + nv2], ["", "", ""])
 
 

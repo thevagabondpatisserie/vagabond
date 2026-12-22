@@ -158,8 +158,8 @@ def _doi(dong, nhan_vien, cu, moi):
 
 
 def luu(bp, goi, ds_k):
-	"""Ghi danh mục và chức vụ từng người của bộ phận bp. Gọi trong bo_phan_ns._luu, SAU khoá tên và sau khi đã
-	đổi người của bộ phận. goi: {"goc": [tên lúc mở màn], "ds": [{cu, ten}], "nguoi": {khoá: tên}}. Trả số người đổi chức vụ."""
+	"""Ghi danh mục và chức vụ từng người của bộ phận bp. Gọi trong bo_phan_ns._luu, SAU khoá tên và TRƯỚC
+	khi chuyển người (giu_khi_chuyen xét theo danh mục vừa ghi). ds_k: người thuộc bộ phận sau khi lưu. goi: {"goc": [tên lúc mở màn], "ds": [{cu, ten}], "nguoi": {khoá: tên}}. Trả số người đổi chức vụ."""
 	if not isinstance(goi, dict):
 		frappe.throw("Danh sách chức vụ không đúng.")
 	loi, kh = ke_hoach(cua_bo_phan(bp), goi.get("goc"), goi.get("ds"))
