@@ -199,7 +199,7 @@ def _luong_app():
 	with _La(kho):
 		la("v941 Kho không có quyền Thu mua: câu so giá đi App AI, không ra So giá dựng sẵn", list(at.xem_truoc(cau="So giá bơ cho 48 kg")), ["app_ai"])
 		dung("v941 Kho chọn So giá dựng sẵn: chặn", isinstance(_loi(at.xem_truoc, cau="", loai="so_gia"), frappe.PermissionError))
-		la("v941 Kho: được tạo App AI", at.cua_toi()["duoc_tao"], True)
+		la("v941 Kho: được tạo App AI; nhóm app Thu mua vẫn không mở", (at.duoc_tao(), at.cua_toi()["duoc_tao"]), (True, False))
 
 	u = frappe.get_doc("User", tm1)
 	u.remove_roles("Purchase User")

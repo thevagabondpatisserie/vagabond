@@ -115,9 +115,9 @@ def _sales_viet_bai():
 	with p[0], p[1], p[2]:
 		la("việc nền chạy xong", aa.chay_nen(c1["lan"], goi_ai=gia), "xong")
 	dau = gia.than[0]
-	la("lượt nội bộ có lần này, không có tìm web, có ba công cụ của app", (
+	la("lượt nội bộ có lần này, không có tìm web, đúng các công cụ của app", (
 		"Lần này người chạy dặn thêm:\nbài cho Bánh Noel giả %s" % h in dau["messages"][0]["content"],
-		sorted(t["name"] for t in dau["tools"])), (True, ["doc_doanh_so", "doc_giong_van", "doc_mon"]))
+		sorted(t["name"] for t in dau["tools"])), (True, (["doc_doanh_so"] if co_ds else []) + ["doc_giong_van", "doc_mon"]))
 	tra = {b["tool_use_id"]: json.loads(b["content"]) for b in gia.than[1]["messages"][-1]["content"]}
 	from vagabond import bai_dang
 	la("giọng văn: đúng bản thương hiệu đang dùng", tra["t1"].get("giong_van", "")[:60], bai_dang._giong_van()[:60])
