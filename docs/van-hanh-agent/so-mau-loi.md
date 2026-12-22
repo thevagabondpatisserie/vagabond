@@ -1,6 +1,6 @@
 # Sổ mẫu lỗi Codex và cách làm mỗi vòng rà
 
-Chép từ instruction project bản 22/11/2026 (mục H1 tới H8; H3, H5 chỉnh 22/12/2026 theo Opus 5.6) để Codex và bot trên GitHub cùng đọc. Instruction project vẫn là bản anh Việt dán; hai bản lệch nhau thì báo anh chốt.
+Chép từ instruction project bản 22/11/2026 (mục H1 tới H8; H3, H5 chỉnh và loại 16 thêm 22/12/2026) để Codex và bot trên GitHub cùng đọc. Instruction project vẫn là bản anh Việt dán; hai bản lệch nhau thì báo anh chốt.
 
 Mục tiêu: mỗi PR tối đa 2 vòng Codex. Phần lớn vòng thừa là CÙNG MỘT LOẠI lỗi Codex chỉ ra ở chỗ khác.
 
@@ -40,3 +40,4 @@ H8. SỔ MẪU LỖI CODEX. Mỗi dòng: loại, câu hỏi kiểm, PR đã dín
 13. Màn thiếu khung chuẩn: chip trạng thái có đếm, chip từng dòng, ảnh món, ô tìm, ba trạng thái phụ. (#545, #553, #584)
 14. Giá trị rỗng hợp lệ bị thay mặc định: 0, chuỗi rỗng, False có bị "or mặc định" nuốt mất không? (#581)
 15. Dữ liệu thật và phạm vi ca kiểm (mới 22/11): ca kiểm, tài liệu có chép dữ liệu thật từ site không? Ca bench hay hàm lịch trong ca có đọc, sửa, ghi sổ bản ghi thật không, khi ca chạy trên site? Phải dùng dữ liệu giả, cách ly khoá bản ghi, truyền danh sách bản ghi của ca, và có phép kiểm chứng minh bản ghi thật giữ nguyên. (#592)
+16. Làm lại cái đã có (mới 22/12): màn, sheet, thẻ, nhóm, loại hay danh mục mới có trùng việc với chỗ đang có không? Người rà tự tìm trong sổ tay và bep/ theo việc người dùng làm, không chỉ tin dòng "Màn mới" của bàn giao. Trùng mà chưa ghi anh Việt đã chọn, hoặc thiếu dòng "Màn mới", là lỗi chặn. (#951)

@@ -47,6 +47,18 @@ grep APPVER vagabond/public/js/bep/12-van-don.js && tail -3 vagabond/patches.txt
 - Tìm bài học của mảng đó: `grep -n <từ khoá> docs/bai-hoc-su-co.md`, rồi chỉ đọc mục liên quan, không đọc cả tệp. `grep -rl <từ khoá> docs/` trước khi sửa một nghiệp vụ.
 - GitHub là trạng thái hiện tại; ghi chú cũ không phải bằng chứng.
 
+## Trước khi làm màn mới: tìm cái đã có
+Áp cho mọi màn, sheet có ô nhập, thẻ, ô phân hệ, nhóm, loại hay danh mục mới mà người dùng phải thao tác. Làm TRƯỚC khi viết dòng code đầu tiên (bài học 24/09/2026 v525 và 22/12/2026 #951: vẽ màn Lên đơn mới trong khi đã có thẻ Tạo đơn).
+1. Viết một câu: ai, làm việc gì, ra kết quả gì. Tìm theo VIỆC đó, thử cả từ đồng nghĩa (tạo đơn, lên đơn, sửa đơn): `grep -rniE "tạo đơn|lên đơn|sửa đơn" vagabond/so_tay | grep "|"` ra bảng ai, màn nào, nút nào; sau đó mới tìm trong `vagabond/public/js/bep`.
+2. Đã có chỗ làm việc tương tự thì mở rộng chỗ đó, kể cả khi phải tách nó ra để mở được từ nơi khác. Khó tách không phải lý do để vẽ màn thứ hai.
+3. Thật sự cần cái mới thì hỏi anh Việt trước, bằng lời nghiệp vụ: chỗ gần nhất đang có, vì sao không mở rộng được, cách tối giản đề nghị. Chờ anh chọn rồi mới làm phần đó. Anh duyệt mục tiêu ("bỏ Pancake") không phải là duyệt màn mới.
+4. Bàn giao ghi dòng `Màn mới: không` hoặc `Màn mới: có <tên>, đã so với <màn gần nhất>, anh chọn ngày <ngày>`.
+
+## Nhớ lời anh Việt
+Anh chê hoặc chốt một luật dùng nhiều nơi thì ghi ngay trong lượt đó, không đợi anh nhắc lại:
+1. Luật nghiệp vụ vào [quy-tac-da-chot.md](docs/nghiep-vu/quy-tac-da-chot.md), luật chữ vào [quy-tac-chu-erp.md](docs/quy-tac-chu-erp.md), luật cách làm vào tệp này. Ghi kèm ngày. Không ghi dữ liệu thật hay chuyện riêng vì repo công khai; phần đó vào bộ nhớ dự án.
+2. Cùng một lời chê lặp lần thứ hai thì viết thành phép kiểm máy (ca kiểm hoặc `chot_chan.py`), không chỉ thêm chữ vào luật.
+
 ## Phiên bản, bản vá, sổ tay
 - Đặt số theo `origin/main` đọc ngay trước khi đặt:
   - `APPVER` trong `vagabond/public/js/bep/12-van-don.js` chỉ tăng;
@@ -99,6 +111,7 @@ PYTHONPATH=/tmp/chanreq sh kiem_truoc_deploy.sh
 - Comment ghi:
   - SHA cuối và SHA nền;
   - tự rà;
+  - dòng `Màn mới: ...` theo mục "Trước khi làm màn mới";
   - kết quả kiểm;
   - việc chưa làm;
   - đúng một khối `telegram-tomtat` (tối đa hai câu nghiệp vụ);
