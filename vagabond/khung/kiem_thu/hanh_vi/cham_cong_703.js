@@ -600,7 +600,7 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
       m.g.scrHsns = function () { mo.push('hs'); }; m.g.scrAccount = function () { mo.push('tk'); };
       await m.g.scrCc(); await tick();
       dung('tên và tài khoản ' + x[0], chu(q(m, '[data-ccai]')).indexOf('thu@example.com') >= 0 && chu(m.khung).indexOf('Đang đăng nhập') >= 0);
-      dung('chào đúng tên ' + x[0], chu(q(m, '[data-ccchao]')).indexOf('Chào buổi sáng, ') === 0 && chu(q(m, '[data-ccchao]')).indexOf('Thử') > 0);
+      bang('chào đủ họ tên ' + x[0], chu(q(m, '[data-ccchao]')).replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim(), 'Chào buổi sáng, Trần <b>Thử');
       dung('không bảo đi hỏi ' + x[0], chu(m.khung).indexOf('Phòng Nhân sự') < 0);
       bang('nút ' + x[0], chu(q(m, '[data-ccdienhs]')).trim(), x[1]);
       bam(q(m, '[data-ccdienhs]')); await tick();

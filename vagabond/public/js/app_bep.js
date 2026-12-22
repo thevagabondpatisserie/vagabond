@@ -96984,9 +96984,9 @@ var CC_HS_BUOC = {
 };
 function ccAiDangDung(kq) {
   if (!kq.tk) return '';
-  /* Cùng câu chào với màn đã có hồ sơ (anh Việt 22/12: "sao cái này nó không chào"), kèm đủ họ tên và tài khoản. */
+  /* Cùng câu chào với màn đã có hồ sơ (anh Việt 22/12: "sao cái này nó không chào"), kèm tài khoản. */
   return '<div data-ccchao="1" style="font-size:17px;font-weight:700;color:var(--ui-ink,#101828);margin-bottom:6px">' + h(ccLoiChao(kq.bay_gio, kq.ten_tk)) + '</div>' +
-    '<div data-ccai="1" style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.5;overflow-wrap:anywhere">Đang đăng nhập: ' + h((kq.ten_tk ? kq.ten_tk + ' · ' : '') + kq.tk) + '</div>';
+    '<div data-ccai="1" style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.5;overflow-wrap:anywhere">Đang đăng nhập: ' + h(kq.tk) + '</div>';
 }
 function ccVe() {
   var kq = ccKq || {};
@@ -97857,12 +97857,12 @@ var CC_CAU_RA = [
   { c: 'Về nhà là về với chính mình.', tg: 'Vagabond tự viết', tp: 'theo tinh thần Đã về, đã tới', y: 'Thay đồ, rửa mặt, thở một hơi dài.' }
 ]
 
-/* THUẦN: lời chào theo giờ (bay_gio "YYYY-MM-DD HH:MM" giờ tiệm) và tên gọi (chữ cuối của họ tên). */
+/* THUẦN: lời chào theo giờ (bay_gio "YYYY-MM-DD HH:MM" giờ tiệm) và ĐỦ họ tên, để ảnh chụp màn nhìn là biết của ai (anh Việt 22/12). */
 function ccLoiChao(bayGio, hoTen) {
   var m = String(bayGio || '').match(/\s(\d{1,2}):/);
   var g = m ? +m[1] : -1;
   var buoi = g < 0 ? '' : g < 11 ? 'buổi sáng' : g < 13 ? 'buổi trưa' : g < 18 ? 'buổi chiều' : 'buổi tối';
-  var ten = String(hoTen || '').trim().split(/\s+/).pop() || '';
+  var ten = String(hoTen || '').trim().replace(/\s+/g, ' ');
   return 'Chào' + (buoi ? ' ' + buoi : '') + (ten ? ', ' + ten : '');
 }
 /* THUẦN: chọn câu kế tiếp, không trùng câu vừa hiện. r trong [0, 1). */
