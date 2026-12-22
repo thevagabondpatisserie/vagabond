@@ -5,7 +5,6 @@ import inspect
 from unittest.mock import patch
 
 import frappe
-from frappe.core.doctype.communication import communication
 
 from vagabond import atelier, nhan_su, thu_banner, thu_khung
 from vagabond.khung.kiem_that.nen import ca, dung, la, _DA_TAO
@@ -20,9 +19,11 @@ def _luu_thu(loai, noi_dung):
 		"content": noi_dung, "recipients": "kt952@vidu.example.com", "sender": "kt952@vidu.example.com",
 		"reference_doctype": loai, "reference_name": "KT952-" + frappe.generate_hash(length=8)})
 	doc.flags.ignore_links = True
-	# Mã chứng từ là giả nên chặn riêng bước Frappe mở chứng từ gốc để đổi trạng thái.
-	with patch.object(thu_khung, "goc_anh", lambda: GOC), \
-			patch.object(communication, "get_parent_doc", lambda d: None):
+	# Frappe và ERPNext (nhiều hook) mở chứng từ gốc qua doc.parent_doc. Mã là giả
+	# nên đưa sẵn một bản trống trong bộ nhớ, không lưu, không đụng chứng từ thật.
+	doc.parent_doc = frappe.new_doc(loai)
+	doc.parent_doc.name = doc.reference_name
+	with patch.object(thu_khung, "goc_anh", lambda: GOC):
 		doc.insert(ignore_permissions=True, ignore_links=True)
 	_DA_TAO.append(("Communication", doc.name))
 	return frappe.db.get_value("Communication", doc.name, "content")
