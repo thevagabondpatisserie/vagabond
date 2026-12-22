@@ -118,6 +118,8 @@ CUA_NGO = {
 	"bao_cao_ns.py": ["cai_dat_tong_quan", "bao_cao_tong_quan", "xuat_excel"],
 	"yeu_cau_ns.py": ["gui", "ds_duyet", "xu_ly"],
 	# v794: tệp tính lương, khoá kỳ tự động; phiếu biến động nhân sự.
+	"lich_su_ns.py": ["tu_sua", "doi_tai_khoan", "xu_ly_tai_khoan"],
+	"trang_doi_tac_ns.py": ["gui_ma", "xac_thuc", "thoat", "du_lieu", "chi_tiet", "tai_excel", "quan_ly", "cap", "bat_tat"],
 	"luong_ky.py": ["tinh_trang", "gui_lai", "tai_tep"],
 	"bien_dong_ns.py": ["ds", "nguoi_chon", "cu_cua", "tao", "xu_ly"],
 	"tuyen_dung.py": ["vi_tri_cong_khai", "ung_tuyen", "tong_quan", "dem_cho_goi", "luu_vi_tri", "bat_tat_vi_tri",

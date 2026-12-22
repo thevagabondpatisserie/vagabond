@@ -12,6 +12,16 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v944
+- Trang nhân sự cho Phòng Nhân sự
+- Sửa thông tin sau khi hồ sơ đã duyệt
+- Phép năm cộng dần và số phép còn lại
+- Khoá kỳ tự động và gửi tệp tính lương
+Mới: Phòng Nhân sự có trang riêng để xem nhân sự, công, phép, lịch sử sửa; hồ sơ đổi là trang tự đổi, không ai phải báo ai. | Trang nhân sự cho Phòng Nhân sự
+Mới: Nhân viên tự sửa email, nơi ở, mã số thuế ở Hồ sơ nhân sự; đổi tài khoản nhận lương thì Kế toán xác nhận. | Sửa thông tin sau khi hồ sơ đã duyệt
+Mới: Phép năm cộng mỗi tháng một ngày, tính tiếp từ số còn lại của bảng lương. | Phép năm cộng dần và số phép còn lại
+Việc Kế toán / Thu mua: Cấp người xem ở màn Trang nhân sự, xem chip Còn thiếu trước khi khoá kỳ. | Trang nhân sự cho Phòng Nhân sự
+
 ## v940
 - Lên đơn event, tea break có chi tiết gói
 - Xem event sắp tới và khách đổi gì

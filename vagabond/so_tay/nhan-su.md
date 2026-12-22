@@ -1222,7 +1222,7 @@ Từ khoá: khoá kỳ tự động, ngày 2, gửi Phòng Nhân sự, tệp tí
 6. Phải sửa sau khi đã gửi: bấm [[Mở khoá kỳ]], sửa, bấm [[Khoá kỳ tháng]] lại. Máy gửi bản thay thế, tiêu đề email ghi "bản 2", "bản 3".
 
 **Lưu ý**
-- Tệp có ba trang: Bảng công, Nghỉ theo loại, Biến động trong tháng.
+- Tệp theo đúng các trang của bảng lương Phòng Nhân sự (lương, chấm công, phép, nghỉ việc, thay đổi), thuế và bảo hiểm để Phòng Nhân sự tính. Khoá kỳ là chụp lại số lúc đó, tải lại vẫn đúng bản đã khoá.
 - Thẻ chỉ ghi Đã gửi khi hệ thống email báo gửi xong. Lỗi thì Kế toán bấm [[Gửi lại]].
 - Tháng bắt đầu tự gửi mặc định 2027-01: tháng 12/2026 chạy thử, khoá được nhưng không tự gửi. Ngày tự khoá để 0 là tắt.
 
@@ -1247,16 +1247,72 @@ Từ khoá: nghỉ việc, báo nghỉ, thôi việc, đổi lương, tăng lư�
 - Phiếu đã áp nằm ở trang Biến động trong tháng của tệp tính lương.
 - Tài khoản giám đốc, quản trị không bị tắt khi nghỉ việc: tắt tay trên Desk.
 
+## Trang nhân sự cho Phòng Nhân sự
+Từ khoá: trang nhân sự, hr, Adecco xem nhân sự, cấp quyền xem, link Phòng Nhân sự, còn thiếu thông tin, lịch sử sửa hồ sơ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc cấp quyền | Nhân sự, Bảng chấm công, chip Tháng, thẻ Gửi Phòng Nhân sự | [[Trang nhân sự và người được xem]] [[Cấp người xem]] |
+| Phòng Nhân sự xem | hr.thevagabondpatisserie.com | [[Gửi mã đăng nhập]] [[Lọc]] [[Tải Excel]] |
+
+**Các bước**
+1. Kế toán bấm [[Cấp người xem]], ghi email công ty và tên người ở Phòng Nhân sự.
+2. Bấm [[Chép link]], gửi link cho người đó. Người đó ghi email, nhận mã 6 số qua email rồi vào.
+3. Hồ sơ, bộ phận, lương, công, phép đổi trong app thì trang tự đổi sau tối đa một phút, kèm dòng lịch sử ai đổi, từ gì sang gì.
+4. Trước khi khoá kỳ, Kế toán xem chip Còn thiếu ở màn Trang nhân sự để nhắc đúng người.
+
+**Lưu ý**
+- Trang chỉ xem và tải, không sửa được gì, không vào được app.
+- Số căn cước, tài khoản chỉ hiện khi mở từng người; mỗi lần mở có ghi nhật ký.
+- Người nghỉ việc ở Phòng Nhân sự: bấm [[Tắt]], người đó bị đăng xuất ngay.
+- Tháng chưa khoá thì tệp Excel ghi tạm tính.
+
+## Sửa thông tin sau khi hồ sơ đã duyệt
+Từ khoá: đổi email, đổi số tài khoản, đổi nơi ở, mã số thuế, người phụ thuộc, sửa hồ sơ đã duyệt, tài khoản nhận lương
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Nhân viên | Hồ sơ nhân sự, thẻ Thông tin có đổi thì sửa ở đây | [[Lưu thông tin]] [[Gửi Kế toán xác nhận]] |
+| Kế toán, giám đốc | Việc cần làm, dòng Tài khoản nhận lương chờ xác nhận | [[Xác nhận]] [[Không xác nhận]] |
+
+**Các bước**
+1. Email, nơi ở, thường trú, mã số thuế, người phụ thuộc: sửa rồi bấm [[Lưu thông tin]], áp dụng ngay.
+2. Đổi tài khoản nhận lương: chọn ngân hàng, ghi số và tên chủ tài khoản, bấm [[Gửi Kế toán xác nhận]].
+3. Kế toán so tên chủ tài khoản với nhân viên rồi bấm [[Xác nhận]], hoặc [[Không xác nhận]] kèm lý do.
+
+**Lưu ý**
+- Chưa xác nhận thì lương vẫn về tài khoản cũ.
+- Tên chủ tài khoản khác tên nhân viên thì màn báo đỏ: hỏi lại nhân viên trước.
+- Họ tên, ngày sinh, căn cước đổi thì báo Kế toán.
+
+## Phép năm cộng dần và số phép còn lại
+Từ khoá: phép năm, phép còn lại, cộng phép mỗi tháng, phép Adecco, nhập số phép, thử việc chưa có phép
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc | Nhân sự, Chuyển hồ sơ từ iPOS HRM | [[Nhập số ngày phép]] [[Chọn tệp Excel]] |
+| Kế toán, giám đốc | Cài đặt chấm công, Loại nghỉ, Cách cộng ngày phép | [[Cộng mỗi tháng]] |
+
+**Các bước**
+1. Ở loại nghỉ phép năm chọn [[Cộng mỗi tháng]]: 12 ngày mỗi năm thì mỗi tháng làm được 1 ngày.
+2. Lập tệp Excel có cột Email và Số ngày phép còn lại, lấy từ bảng lương tháng gần nhất.
+3. Bấm [[Nhập số ngày phép]], chọn loại nghỉ, chọn tháng của bảng, chọn tệp, xem trước rồi bấm Ghi.
+
+**Lưu ý**
+- Từ tháng sau hệ thống tự cộng 1 ngày mỗi tháng và trừ ngày nghỉ đã duyệt.
+- Đang thử việc chưa dùng được phép. Hết thử việc thì được cộng từ tháng vào làm.
+- Đổi phép ra tiền thì nhập lại số còn lại của tháng đó.
+
 ## Phép đã dùng từ iPOS
 Từ khoá: phép đã dùng, phép năm iPOS, nhập phép, chuyển phép, phép còn lại
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Kế toán, giám đốc | Nhân sự, Chuyển hồ sơ từ iPOS HRM | [[Nhập phép đã dùng từ iPOS]] [[Chọn tệp Excel]] |
+| Kế toán, giám đốc | Nhân sự, Chuyển hồ sơ từ iPOS HRM | [[Nhập số ngày phép]] [[Chọn tệp Excel]] |
 
 **Các bước**
 1. Lập tệp Excel có cột Email và Số ngày phép đã dùng (thêm cột Họ tên để dễ đọc), lấy số từ iPOS HRM của năm đang chọn.
-2. Mở Chuyển hồ sơ từ iPOS HRM, bấm [[Nhập phép đã dùng từ iPOS]], chọn loại nghỉ (thường là Nghỉ phép năm) và năm.
+2. Mở Chuyển hồ sơ từ iPOS HRM, bấm [[Nhập số ngày phép]], chọn loại nghỉ (thường là Nghỉ phép năm) và năm.
 3. Bấm [[Chọn tệp Excel]]. Máy xem trước, chưa ghi gì: Sẽ ghi, Giữ nguyên, Không thấy, Cần sửa.
 4. Bấm nút Ghi. Số ghi vào hồ sơ nhân sự, cộng vào phép đã dùng của năm.
 

@@ -129,6 +129,8 @@ MIEN = {
 	"scrMoiNv": "danh sách lời mời, không có ô gõ ngoài ô tìm",
 	"scrMoiNvZalo": "màn chữ chỉ đọc để chép dán Zalo",
 	"scrMoiNvForm": "form năm ô gửi một lần, không giữ email, số điện thoại người mới trên máy dùng chung",
+	# v944: năm ô có sẵn giá trị đang dùng, bấm Lưu một lần; CỐ Ý không giữ email, địa chỉ trên máy dùng chung.
+	"scrHsTuSua": "sửa vài ô liên hệ rồi lưu ngay, không giữ thông tin cá nhân trên máy dùng chung",
 }
 
 

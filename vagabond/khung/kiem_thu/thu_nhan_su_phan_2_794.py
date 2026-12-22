@@ -101,7 +101,7 @@ def _dat_khoa():
 			ky.update({k: v for k, v in self.items() if k in ("khoa", "ban")})
 
 	with patch.object(lk, "_ky_khoa_dong", lambda t: NS(**ky)), patch.object(lk.frappe, "get_doc", lambda *a: Doc(), create=True), \
-			patch.object(lk, "xep_gui", lambda t, b: xep.append((t, b))), patch.object(lk, "_bay_gio", lambda: "2027-02-02 07:10:00"):
+			patch.object(lk, "chup", lambda t, b: None), patch.object(lk, "xep_gui", lambda t, b: xep.append((t, b))), patch.object(lk, "_bay_gio", lambda: "2027-02-02 07:10:00"):
 		la("khoá lần đầu", lk.dat_khoa("2027-01", 1, "kt@x.vn"), {"khoa": 1, "ban": 1, "doi": 1})
 		la("bấm lại khi đã khoá", lk.dat_khoa("2027-01", 1, "kt@x.vn"), {"khoa": 1, "ban": 1, "doi": 0})
 		la("mở lại giữ số bản", lk.dat_khoa("2027-01", 0, "kt@x.vn"), {"khoa": 0, "ban": 1, "doi": 1})
