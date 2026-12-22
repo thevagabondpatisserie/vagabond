@@ -857,6 +857,27 @@ Từ khoá: đăng ký ca, chọn ca, ca muốn làm, đăng ký lịch, nhận 
 - Đăng ký trước ngày làm ít nhất 1 ngày (Kế toán đổi ở Cài đặt chấm công, nhóm Yêu cầu và duyệt, mục Đăng ký ca). Ngày qua hạn có chip Qua hạn.
 - Ngày đã được duyệt nghỉ hoặc ca trùng giờ với lịch đã có thì không đăng ký được.
 
+## Nhân viên tự nhận ca, nhường ca
+Từ khoá: tự lo lịch, tự nhận ca, nhận ca, nhường ca, thôi nhường, đổi người, bận đột xuất, giờ tối đa tuần
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Nhân viên bộ phận đã bật; Kế toán, giám đốc bật | Của tôi, Đăng ký ca (/dang-ky-ca), Lịch làm việc (/lich-lam-viec) | [[Nhận ca]], [[Nhường ca]] |
+
+**Các bước**
+1. Mở Cài đặt nhân sự, mục Bộ phận và người phụ trách, chọn bộ phận, bật Nhân viên tự lo lịch, ghi Giờ tối đa mỗi người một tuần rồi lưu. Mặc định là tắt.
+2. Thiếu người: nhân viên mở Đăng ký ca, bấm [[Nhận ca]] ở ca còn thiếu. Ca vào Lịch làm việc ngay, không chờ duyệt.
+3. Bận: mở Lịch làm việc, chạm ca, bấm [[Nhường ca]]. Đồng nghiệp cùng bộ phận nhận được sẽ có tin báo.
+4. Ai bấm nhận trước thì ca chuyển sang người đó, người nhường được báo lại.
+
+**Lưu ý**
+- Chưa có người nhận thì ca vẫn là của người nhường, vẫn phải đi làm. Đổi ý thì bấm [[Thôi nhường ca]].
+- Chỉ người hôm đó chưa có ca, không nghỉ và chưa quá giờ tối đa trong tuần mới nhận được, nên nhường ca không thành tăng ca.
+- Còn dưới 24 giờ mà chưa ai nhận thì người phụ trách được báo.
+- Người đã được duyệt nghỉ không tính là đứng ca: ca lại hiện còn thiếu để người khác nhận.
+- Ca chưa khai số người cần thì hiện Quản lý xếp, không tự nhận được.
+- Ca đang nhường và ca nhân viên tự đổi hiện ở màn Xếp lịch.
+
 ## Lịch làm việc và gửi yêu cầu
 Từ khoá: lịch làm việc, xin nghỉ, xin đi muộn, xin về sớm, đổi ca, nhờ làm thay, bổ sung công, phép năm
 
@@ -915,7 +936,28 @@ Từ khoá: xếp lịch, xếp ca, chép tuần trước, gửi lịch, ca thi�
 - Chưa gửi là nháp, nhân viên chưa thấy.
 - Người đã duyệt nghỉ hoặc đã có ca cùng giờ không thêm được.
 - Từ v720: dòng cuối màn nói đúng tình trạng tuần đang xem: chưa có ca nào, còn đăng ký chưa nhận, còn nháp, hay đã gửi hết kèm số ca.
-- Từ v807: hàng Bộ phận có chip [[Tất cả]] đứng đầu. Chọn Tất cả thì thấy ca của mọi bộ phận mình được xếp ở điểm đang chọn; [[Thêm người]] hiện đủ người các bộ phận đó, mỗi người kèm tên bộ phận. Ca riêng của một bộ phận chỉ nhận người bộ phận đó. Gửi lịch, Chép tuần trước, Nhận hết, Mẫu lịch, Xuất Excel và định biên từng ca vẫn làm khi chọn một bộ phận.
+- Từ v807: hàng Bộ phận có chip [[Tất cả]] đứng đầu. Chọn Tất cả thì thấy ca của mọi bộ phận mình được xếp ở điểm đang chọn; [[Thêm người]] hiện đủ người các bộ phận đó, mỗi người kèm tên bộ phận. Ca riêng của một bộ phận chỉ nhận người bộ phận đó. Mẫu lịch, Xuất Excel và định biên từng ca làm khi chọn một bộ phận.
+- Từ v948: đang chọn [[Tất cả]] vẫn bấm được [[Gửi lịch cả tuần]], [[Chép tuần trước]], [[Nhận hết]]. Ba nút làm cho mọi bộ phận mình được xếp ở điểm đang chọn, không đụng điểm khác. Trước khi gửi, hộp hỏi lại ghi rõ số ca của từng bộ phận.
+
+## Xếp lịch cả tuần trên một trang, xem từng giờ
+Từ khoá: lịch cả tuần, xếp lịch tổng thể, từng giờ, số người đang làm, đổi ca, chuyển ca, giờ tuần, số người cần
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người phụ trách bộ phận, Kế toán, giám đốc | Nhân sự, Xếp lịch (/xep-lich), hàng Cách xem | [[Cả tuần]], [[Thêm người vào ngày này]] |
+
+**Các bước**
+1. Mở Xếp lịch, chọn [[Tất cả]] bộ phận, bấm [[Cả tuần]]: mỗi người một dòng, bảy ngày một hàng, có tổng giờ đã xếp.
+2. Chạm ô trống để xếp ca. Chạm một ca để [[Đổi sang ca khác]], [[Chuyển cho người khác]], [[Xếp thêm ca trong ngày]] hoặc [[Bỏ khỏi lịch]].
+3. Chạm tên ngày để xem từng giờ có bao nhiêu người đang làm, bấm [[Thêm người vào ngày này]] nếu thiếu.
+4. Xong thì bấm [[Gửi lịch cả tuần]] một lần.
+
+**Lưu ý**
+- Ô viền đứt là ca nhân viên đăng ký, chưa nhận: chạm vào để [[Nhận vào lịch]] hoặc bỏ.
+- Đổi ca đã gửi thì ca mới là nháp, gửi lại nhân viên mới thấy.
+- Người chưa có ca nằm sau nút cuối bảng.
+- Người chỉ phụ trách một điểm không thấy ca ở điểm khác, nên giờ tuần chỉ tính ca ở điểm đó.
+- Muốn giờ thiếu người tô đỏ: vào Cài đặt chấm công, mở điểm làm, khai Số người cần lúc 10h, 15h, 19h. Để trống thì chỉ đếm. Số này tính cho cả điểm nên chỉ so khi chọn Tất cả và người xem được xếp mọi bộ phận ở điểm đó.
 
 ## Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
 Từ khoá: bảng chấm công, bảng công tháng, sửa giờ chấm, khoá kỳ, xuất bảng công

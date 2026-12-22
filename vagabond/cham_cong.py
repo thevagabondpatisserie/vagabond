@@ -283,6 +283,10 @@ def pham_vi_quyen(quyen, nguoi, chuc=None):
 	return set(v.get("bo_phan") or []) or True
 
 
+MOC_CAN = (10, 15, 19)
+GIO_TUAN = 48   # v953: giờ làm bình thường tối đa một tuần khi bộ phận chưa khai số khác
+
+
 def chuan_diem(d):
 	"""THUẦN: một điểm làm. Trả (lỗi, điểm). ip: danh sách địa chỉ mạng (không hiện ra màn)."""
 	ten = " ".join(str(d.get("ten") or "").split())[:60]
@@ -302,7 +306,9 @@ def chuan_diem(d):
 		return "Vị trí điểm làm không đúng.", None
 	bk = _so(d.get("ban_kinh"), 100, (20, 2000))
 	return "", {"ma": ma, "ten": ten, "dia_chi": str(d.get("dia_chi") or "")[:200], "ip": ip, "vi_do": vi, "kinh_do": kinh,
-		"ten_wifi": " ".join(str(d.get("ten_wifi") or "").split())[:60], "ban_kinh": bk, "hoat_dong": 1 if d.get("hoat_dong", 1) else 0, "phu_trach": str(d.get("phu_trach") or "")[:140]}
+		"ten_wifi": " ".join(str(d.get("ten_wifi") or "").split())[:60], "ban_kinh": bk, "hoat_dong": 1 if d.get("hoat_dong", 1) else 0, "phu_trach": str(d.get("phu_trach") or "")[:140],
+		# v950: số người cần đang làm lúc 10h, 15h, 19h; để trống là chỉ đếm, không báo đỏ.
+		**{"can_%d" % g: _so(d.get("can_%d" % g), None, (0, 200), cho_none=True) for g in MOC_CAN}}
 
 
 def chuan_ca(c):
@@ -423,7 +429,10 @@ def kiem_cai_dat(du, cu):
 			toi_da = _so(v.get("toi_da"), 1, (1, 10))
 			if len(ds) > toi_da:
 				return "Bộ phận %s có %d người phụ trách, quá mức tối đa %d." % (ma, len(ds), toi_da), None
-			bp[str(ma)] = {"phu_trach": ds, "toi_da": toi_da}
+			# v953: màn cũ không gửi hai ô này thì giữ giá trị đang lưu, không tự tắt.
+			cu_bp = ((cu or {}).get("bo_phan") or {}).get(str(ma)) or {}
+			bp[str(ma)] = {"phu_trach": ds, "toi_da": toi_da, "tu_lo": 1 if int(v.get("tu_lo", cu_bp.get("tu_lo")) or 0) else 0,
+				"gio_tuan": _so(v.get("gio_tuan", cu_bp.get("gio_tuan")), GIO_TUAN, (1, 48))}
 		ra["bo_phan"] = bp
 	if "quyen" in du:
 		loi, q = chuan_quyen(du["quyen"])
@@ -1548,7 +1557,7 @@ def _ghi_nk_cd(cu, moi):
 
 F_LICH = ["name", "ngay", "nhan_vien", "ho_ten", "bo_phan", "diem", "ca", "ten_ca", "gio_vao", "gio_ra", "nghi_giua", "cho_muon",
 	"cho_som", "can_ra", "he_so", "loai_nv", "trang_thai", "phat_sinh", "vao_luc", "ra_luc", "sua_vao", "sua_ra", "ly_do_sua",
-	"nguoi_sua", "cho_xac_nhan", "ban_luu", "nhac_vao", "nhac_ra"]
+	"nguoi_sua", "cho_xac_nhan", "ban_luu", "nhac_vao", "nhac_ra", "nhuong_luc", "nhuong_tu", "nhuong_tu_ten"]
 
 
 def dong_lich(loc, chi_ma=None):
@@ -1584,7 +1593,7 @@ def _cho_man_dong(r, t, hom_nay):
 		"sua_vao": str(luc(r.sua_vao) or "")[11:16], "sua_ra": str(luc(r.sua_ra) or "")[11:16],
 		"chu": t["chu"], "mau": t["mau"], "k": t["k"], "gio_cong": t["gio"], "cong": t["cong"],
 		"nhan_vien": r.nhan_vien, "ho_ten": r.ho_ten or "", "bo_phan": r.bo_phan or "", "trang_thai": r.trang_thai,
-		"phat_sinh": int(r.phat_sinh or 0), "cho_xac_nhan": int(r.cho_xac_nhan or 0)}
+		"phat_sinh": int(r.phat_sinh or 0), "cho_xac_nhan": int(r.cho_xac_nhan or 0), "nhuong": 1 if r.get("nhuong_luc") else 0}
 
 
 # ---------- màn Chấm công của tôi
@@ -1889,10 +1898,11 @@ def lich_toi(tu=None, den=None):
 		frappe.throw("Chỉ xem tối đa hai tháng một lần.")
 	cd = _cd()
 	ds = dong_lich({"nhan_vien": hs.nhan_vien, "ngay": ["between", [tu, den]], "trang_thai": ["in", [DA_GUI, CHO_DUYET]]})
+	from vagabond import tu_lo_lich
 	from vagabond import yeu_cau_ns as yc
 	return {"co_ho_so": 1, "dong": [_cho_man_dong(r, t, hn) for r, t in tinh_nhieu(ds, cd)], "tu": str(tu), "den": str(den),
 		"hom_nay": str(hn), "phep": yc.phep_cua(hs, hn), "yeu_cau": yc.cua_toi_ds(hs.nhan_vien),
-		"loai_yc": [{"k": k, "t": TEN_YC[k], "bat": cd["yeu_cau"][k]["bat"]} for k in LOAI_YC]}
+		"loai_yc": [{"k": k, "t": TEN_YC[k], "bat": cd["yeu_cau"][k]["bat"]} for k in LOAI_YC], **tu_lo_lich.cho_lich_toi(hs, cd, tu, den, hn)}
 
 
 @frappe.whitelist()
@@ -1966,11 +1976,52 @@ def _bo_phan_dang_lam(chi_nv=None):
 		limit_page_length=0) if r.department})
 
 
+def _chip_bo_phan(pv):
+	"""Các chip Bộ phận của Xếp lịch. Người phụ trách bộ phận chỉ thấy bộ phận của mình; người phụ
+	trách quầy (theo điểm) thấy mọi bộ phận nhưng chỉ ở điểm mình."""
+	ds_bp = _bo_phan_dang_lam()
+	if not pv[0] and pv[1]:
+		ds_bp = [b for b in ds_bp if b in pv[1]] or sorted(pv[1])
+	return ds_bp
+
+
+def _la_tat_ca(x):
+	return str(x or "") in ("1", "true", "True")
+
+
+def _bp_ghi(pv, diem, bo_phan, tat_ca):
+	"""Các bộ phận một thao tác cả tuần (Gửi lịch, Chép tuần trước, Nhận hết) được làm. v948: chọn
+	Tất cả thì đúng các bộ phận màn đang hiện (cùng nguồn với xep_lich_xem) và phải rõ điểm làm, để
+	không gửi nhầm lịch của điểm khác."""
+	if not _la_tat_ca(tat_ca):
+		_can_bo_phan(bo_phan)
+		return [bo_phan]
+	if not diem or diem not in [d["ma"] for d in _cd()["diem"]]:
+		frappe.throw("Chọn điểm làm trước khi làm cho tất cả bộ phận.")
+	ds = bp_tat_ca(_chip_bo_phan(pv), pv, diem)
+	if not ds:
+		frappe.throw("Bạn không xếp lịch cho bộ phận nào ở điểm này.", frappe.PermissionError)
+	return ds
+
+
+def ma_nghi(ds):
+	"""Mã các dòng lịch đã được duyệt nghỉ ca hoặc nghỉ ngày. Dòng vẫn giữ Đã gửi để tính công, nhưng người đó
+	không đứng ca: mọi chỗ đếm ca đủ hay thiếu người đều phải bỏ các dòng này (Codex #938)."""
+	return {m for m, x in (_nghi_va_xin([r.name for r in ds]) or {}).items() if x.get("nghi")} if ds else set()
+
+
+def _dong_xep(r, nghi=()):
+	return {"nghi_ca": 1 if r.name in nghi else 0, "ma": r.name, "ngay": str(r.ngay), "ca": r.ca or "", "nhan_vien": r.nhan_vien, "ho_ten": r.ho_ten,
+		"trang_thai": r.trang_thai, "gio_vao": r.gio_vao, "gio_ra": r.gio_ra, "phat_sinh": int(r.phat_sinh or 0),
+		"bo_phan": r.bo_phan or "", "da_cham": 1 if (r.vao_luc or r.ra_luc) else 0, "ten_ca": r.ten_ca or "", "nghi_giua": int(r.nghi_giua or 0),
+		"nhuong": 1 if r.get("nhuong_luc") else 0, "nhuong_tu_ten": r.get("nhuong_tu_ten") or ""}
+
+
 @frappe.whitelist()
 def xep_lich_xem(tuan=None, diem=None, bo_phan=None, tat_ca=None):
 	"""tat_ca=1 (#762): xem mọi bộ phận được phép ở điểm đang chọn. Đây là cờ lọc riêng, không phải
-	mã bộ phận: bo_phan trả rỗng, các thao tác ghi theo bộ phận (gửi lịch, chép tuần, mẫu lịch, nhận
-	hết, xuất Excel) vẫn đòi chọn một bộ phận."""
+	mã bộ phận: bo_phan trả rỗng. Từ v948 gửi lịch, chép tuần, nhận hết nhận cùng cờ này; mẫu lịch và
+	xuất Excel vẫn đòi chọn một bộ phận."""
 	_kiem_quan_ly("xep_lich")
 	pv = quan_ly_cua(chuc="xep_lich")
 	cd = _cd()
@@ -1978,14 +2029,10 @@ def xep_lich_xem(tuan=None, diem=None, bo_phan=None, tat_ca=None):
 	bd = dau_tuan(ngay(tuan) or hn)
 	kt = bd + datetime.timedelta(days=6)
 	from vagabond.onboard import _ten_bp
-	ds_bp = _bo_phan_dang_lam()
-	# Người phụ trách bộ phận chỉ thấy bộ phận của mình; người phụ trách quầy (theo điểm) thấy
-	# mọi bộ phận nhưng chỉ ở điểm mình.
-	if not pv[0] and pv[1]:
-		ds_bp = [b for b in ds_bp if b in pv[1]] or sorted(pv[1])
+	ds_bp = _chip_bo_phan(pv)
 	diem_ds = [d for d in cd["diem"] if d.get("hoat_dong") and (pv[0] or pv[1] or d["ma"] in pv[2])]
 	diem = diem or (diem_ds[0]["ma"] if diem_ds else "")
-	tat_ca = 1 if str(tat_ca or "") in ("1", "true", "True") else 0
+	tat_ca = 1 if _la_tat_ca(tat_ca) else 0
 	if tat_ca:
 		ds_xem = bp_tat_ca(ds_bp, pv, diem)
 		if not ds_xem:
@@ -1997,17 +2044,29 @@ def xep_lich_xem(tuan=None, diem=None, bo_phan=None, tat_ca=None):
 			frappe.throw("Bạn không xếp lịch cho bộ phận này.", frappe.PermissionError)
 		ds_xem = [bo_phan]
 	ca = ca_cua_diem_bp(cd["ca"], diem, ds_xem)
-	dong = dong_lich({"ngay": ["between", [bd, kt]], "bo_phan": ["in", ds_xem] if tat_ca else bo_phan, "trang_thai": ["!=", HUY]})
+	# Đọc thêm một ngày trước: ca đêm Chủ Nhật còn làm sáng Thứ Hai, chỉ để đếm và hiện ở màn từng giờ.
+	dong = dong_lich({"ngay": ["between", [bd - datetime.timedelta(days=1), kt]], "bo_phan": ["in", ds_xem] if tat_ca else bo_phan, "trang_thai": ["!=", HUY]})
+	truoc = [r for r in dong if ngay(r.ngay) < bd and (not diem or r.diem == diem or not r.diem) and not r.phat_sinh and (phut(r.gio_ra) or 0) <= (phut(r.gio_vao) or 0) and _trong_pham_vi(r, pv)]
+	dong = [r for r in dong if ngay(r.ngay) >= bd]
+	# v950: ca ở điểm khác chỉ để hiện "làm nơi khác" và cộng giờ tuần trên bảng cả tuần. Người chỉ phụ trách
+	# một điểm không được xem lịch điểm khác: bỏ ra và báo du_gio=0 để màn nói giờ tuần chưa đủ (Codex #933).
+	khac = [r for r in dong if diem and r.diem and r.diem != diem and r.trang_thai != DANG_KY and _trong_pham_vi(r, pv)]
+	ten_diem = {d["ma"]: d["ten"] for d in cd["diem"]}
+	diem_cd = next((d for d in cd["diem"] if d["ma"] == diem), {})
 	dong = [r for r in dong if not diem or r.diem == diem or not r.diem]
 	nv = gop_nhan_vien([n for b in ds_xem for n in _nhan_vien_bp(b)]) if tat_ca else _nhan_vien_bp(bo_phan)
 	from vagabond import yeu_cau_ns as yc
 	nghi = yc.nghi_trong(bd, kt, [n["nhan_vien"] for n in nv])
+	nc = ma_nghi(dong + khac + truoc)
 	return {"tuan": str(bd), "diem": diem, "bo_phan": bo_phan, "tat_ca": tat_ca, "ds_xem": ds_xem if tat_ca else [],
 		"ds_diem": [{"ma": d["ma"], "ten": d["ten"]} for d in diem_ds],
 		"ds_bo_phan": [{"ma": b, "ten": _ten_bp(b)} for b in ds_bp], "ca": ca, "nhan_vien": nv, "nghi": nghi,
-		"dong": [{"ma": r.name, "ngay": str(r.ngay), "ca": r.ca or "", "nhan_vien": r.nhan_vien, "ho_ten": r.ho_ten,
-			"trang_thai": r.trang_thai, "gio_vao": r.gio_vao, "gio_ra": r.gio_ra, "phat_sinh": int(r.phat_sinh or 0),
-			"bo_phan": r.bo_phan or "", "da_cham": 1 if (r.vao_luc or r.ra_luc) else 0} for r in dong], "hom_nay": str(hn),
+		"dong": [_dong_xep(r, nc) for r in dong], "hom_nay": str(hn),
+		"dong_khac": [{"nghi_ca": 1 if r.name in nc else 0, "ngay": str(r.ngay), "nhan_vien": r.nhan_vien, "ten_diem": ten_diem.get(r.diem) or "", "gio_vao": r.gio_vao, "gio_ra": r.gio_ra,
+			"trang_thai": r.trang_thai, "phat_sinh": int(r.phat_sinh or 0), "nghi_giua": int(r.nghi_giua or 0)} for r in khac],
+		# Số cần là của cả điểm: chỉ trả khi người xem thấy đủ mọi bộ phận ở điểm này, không thì so ra thiếu oan (Codex #933).
+		"can_gio": {str(g): diem_cd.get("can_%d" % g) if tat_ca and (pv[0] or diem in pv[2]) else None for g in MOC_CAN},
+		"dong_truoc": [_dong_xep(r, nc) for r in truoc], "du_gio": 1 if pv[0] or set(ds_xem) <= set(pv[1]) else 0,
 		"mau": [] if tat_ca else mau_cho_man(_mau_tho(), diem, bo_phan)}
 
 
@@ -2132,6 +2191,17 @@ def ca_nhan_duoc(c, bo_phan, diem):
 	return ""
 
 
+def dong_moi(d, hs, c, diem, trang_thai):
+	"""Ghi một dòng lịch của một người theo một ca. Nguồn duy nhất dựng dòng từ khai báo ca (xếp, đăng ký, tự nhận)."""
+	doc = frappe.get_doc({"doctype": DT_LICH, "ngay": d, "nhan_vien": hs.nhan_vien, "ho_ten": hs.ho_ten, "bo_phan": hs.bo_phan,
+		"diem": diem or "", "ca": c["ma"], "ten_ca": c["ten"], "gio_vao": c["vao"], "gio_ra": c["ra"], "nghi_giua": c["nghi_giua"],
+		"cho_muon": c["cho_muon"], "cho_som": c["cho_som"], "can_ra": c["can_ra"], "he_so": c["he_so"],
+		"loai_nv": hs.loai_nv or "", "trang_thai": trang_thai, "ban_luu": 0})
+	doc.flags.vgb_cc = True
+	doc.insert(ignore_permissions=True)
+	return doc
+
+
 def _xep_them(ngay_ca, ca, nhan_vien, diem):
 	cd = _cd()
 	c = next((x for x in cd["ca"] if x["ma"] == ca), None)
@@ -2156,12 +2226,7 @@ def _xep_them(ngay_ca, ca, nhan_vien, diem):
 	from vagabond import yeu_cau_ns as yc
 	if yc.nghi_trong(d, d, [nhan_vien]).get(nhan_vien):
 		frappe.throw("%s đã được duyệt nghỉ ngày này." % hs.ho_ten)
-	doc = frappe.get_doc({"doctype": DT_LICH, "ngay": d, "nhan_vien": nhan_vien, "ho_ten": hs.ho_ten, "bo_phan": hs.bo_phan,
-		"diem": diem or "", "ca": c["ma"], "ten_ca": c["ten"], "gio_vao": c["vao"], "gio_ra": c["ra"], "nghi_giua": c["nghi_giua"],
-		"cho_muon": c["cho_muon"], "cho_som": c["cho_som"], "can_ra": c["can_ra"], "he_so": c["he_so"],
-		"loai_nv": hs.loai_nv or "", "trang_thai": NHAP, "ban_luu": 0})
-	doc.flags.vgb_cc = True
-	doc.insert(ignore_permissions=True)
+	doc = dong_moi(d, hs, c, diem, NHAP)
 	return {"ma": doc.name}
 
 
@@ -2187,14 +2252,36 @@ def xep_bo(ma=None):
 
 
 @frappe.whitelist(methods=["POST"])
-def chep_tuan_truoc(tuan=None, diem=None, bo_phan=None):
+def xep_doi(ma=None, ca=None, nhan_vien=None):
+	"""v950: đổi một ca đã xếp sang ca khác hoặc cho người khác, giữ ngày và điểm. Bỏ dòng cũ rồi thêm
+	dòng mới (Nháp) trong cùng một lượt: thêm không được thì lùi lại, dòng cũ còn nguyên."""
+	_kiem_quan_ly("xep_lich")
+	r = frappe.db.get_value(DT_LICH, ma, ["ngay", "ca", "nhan_vien", "diem", "trang_thai", "phat_sinh"], as_dict=True, for_update=True) if ma else None
+	if not r or r.trang_thai == HUY:
+		frappe.throw("Không thấy dòng lịch. Mở lại màn rồi làm lại.")
+	if r.trang_thai not in (NHAP, DA_GUI) or r.phat_sinh:
+		frappe.throw("Chỉ đổi được ca đã xếp. Đăng ký thì nhận vào lịch trước.")
+	ca_moi, nv_moi = ca or r.ca, nhan_vien or r.nhan_vien
+	if (ca_moi, nv_moi) == (r.ca, r.nhan_vien):
+		frappe.throw("Chọn ca khác hoặc người khác để đổi.")
+	frappe.db.savepoint("vgb_xep_doi")
+	try:
+		xep_bo(ma)
+		return xep_them(str(r.ngay), ca_moi, nv_moi, r.diem)
+	except Exception:
+		frappe.db.rollback(save_point="vgb_xep_doi")
+		raise
+
+
+@frappe.whitelist(methods=["POST"])
+def chep_tuan_truoc(tuan=None, diem=None, bo_phan=None, tat_ca=None):
 	"""Chép lịch tuần trước sang tuần này thành Nháp. Ngày đã có người trong cùng ca thì bỏ qua,
 	trùng giờ hoặc đang nghỉ thì bỏ qua (đếm lại cho quản lý biết)."""
 	_kiem_quan_ly("xep_lich")
-	_can_bo_phan(bo_phan)
+	ds_bp = _bp_ghi(quan_ly_cua(chuc="xep_lich"), diem, bo_phan, tat_ca)
 	bd = dau_tuan(ngay(tuan) or _hom_nay())
 	truoc = dong_lich({"ngay": ["between", [bd - datetime.timedelta(days=7), bd - datetime.timedelta(days=1)]],
-		"bo_phan": bo_phan, "trang_thai": ["in", [NHAP, DA_GUI]], "phat_sinh": 0})
+		"bo_phan": ["in", ds_bp], "trang_thai": ["in", [NHAP, DA_GUI]], "phat_sinh": 0})
 	truoc = [r for r in truoc if not diem or r.diem == diem]
 	da, bo = 0, 0
 	for r in truoc:
@@ -2203,7 +2290,8 @@ def chep_tuan_truoc(tuan=None, diem=None, bo_phan=None):
 		try:
 			_xep_them(str(ngay(r.ngay) + datetime.timedelta(days=7)), r.ca, r.nhan_vien, r.diem)
 			da += 1
-		except frappe.ValidationError:
+		except (frappe.ValidationError, frappe.PermissionError):
+			# Người đã chuyển sang bộ phận ngoài phạm vi cũng chỉ bỏ qua, không làm hỏng cả lượt.
 			frappe.clear_messages()
 			bo += 1
 	return {"da": da, "bo": bo}
@@ -2231,9 +2319,9 @@ def _khoa_mau():
 
 
 def _can_bo_phan(bo_phan):
-	"""#762: thao tác cả tuần theo bộ phận đòi chọn rõ một bộ phận (chip Tất cả không phải bộ phận)."""
+	"""#762: thao tác cả tuần phải rõ phạm vi: một bộ phận, hoặc cờ Tất cả (xem _bp_ghi)."""
 	if not bo_phan:
-		frappe.throw("Chọn một bộ phận trước. Gửi lịch, Chép tuần trước và Nhận hết làm theo từng bộ phận.")
+		frappe.throw("Chọn một bộ phận hoặc Tất cả trước khi làm cho cả tuần.")
 
 
 def _kiem_pham_vi_xep(diem, bo_phan):
@@ -2314,13 +2402,14 @@ def _xep_theo_mau(m, bd, diem):
 
 
 @frappe.whitelist(methods=["POST"])
-def gui_lich(tuan=None, diem=None, bo_phan=None):
-	"""Gửi lịch cả tuần: dòng Nháp thành Đã gửi; nhân viên thấy trong Lịch làm việc."""
+def gui_lich(tuan=None, diem=None, bo_phan=None, tat_ca=None):
+	"""Gửi lịch cả tuần: dòng Nháp thành Đã gửi; nhân viên thấy trong Lịch làm việc.
+	tat_ca=1: gửi cho mọi bộ phận đang xem ở điểm đang chọn."""
 	_kiem_quan_ly("xep_lich")
-	_can_bo_phan(bo_phan)
-	bd = dau_tuan(ngay(tuan) or _hom_nay())
 	pv = quan_ly_cua(chuc="xep_lich")
-	ds = dong_lich({"ngay": ["between", [bd, bd + datetime.timedelta(days=6)]], "bo_phan": bo_phan, "trang_thai": NHAP})
+	ds_bp = _bp_ghi(pv, diem, bo_phan, tat_ca)
+	bd = dau_tuan(ngay(tuan) or _hom_nay())
+	ds = dong_lich({"ngay": ["between", [bd, bd + datetime.timedelta(days=6)]], "bo_phan": ["in", ds_bp], "trang_thai": NHAP})
 	n = 0
 	for r in ds:
 		if diem and r.diem and r.diem != diem:
@@ -2354,8 +2443,12 @@ def dang_ky_xem(tuan=None):
 	nghi = set(yc.nghi_trong(bd, kt, [hs.nhan_vien]).get(hs.nhan_vien) or [])
 	som = hn + datetime.timedelta(days=int(cd["dang_ky_truoc_ngay"] or 0))
 	dk = _dong_dk(hs, bd, kt)
+	from vagabond import tu_lo_lich
+	# Cùng một phép đọc với đường nhận ca, có cờ ca đã duyệt nghỉ, để màn và máy chủ không tính giờ khác nhau (Codex #938).
+	quanh = tu_lo_lich._lich([hs.nhan_vien], bd, kt)[hs.nhan_vien]
+	lc = lua_chon_dang_ky(cd, hs.bo_phan)
 	return {"co_ho_so": 1, "bat": int(cd["dang_ky_ca"]), "tuan": str(bd), "hom_nay": str(hn), "truoc_ngay": int(cd["dang_ky_truoc_ngay"] or 0),
-		"lua_chon": lua_chon_dang_ky(cd, hs.bo_phan), "ten_bo_phan": hs.ten_bo_phan or "",
+		"lua_chon": lc, "ten_bo_phan": hs.ten_bo_phan or "", **tu_lo_lich.cho_dang_ky(hs, cd, bd, lc, quanh, nghi, som),
 		"ngay": [{"ngay": str(bd + datetime.timedelta(days=i)), "ten": ten_ngay(bd + datetime.timedelta(days=i), hn),
 			"khoa": 1 if bd + datetime.timedelta(days=i) < som else 0, "nghi": 1 if str(bd + datetime.timedelta(days=i)) in nghi else 0}
 			for i in range(7)],
@@ -2374,6 +2467,9 @@ def dang_ky_gui(tuan=None, chon=None):
 	cd = _cd()
 	if not cd["dang_ky_ca"]:
 		frappe.throw("Đăng ký ca đang tắt. Hỏi người phụ trách bộ phận.")
+	from vagabond import tu_lo_lich
+	if tu_lo_lich.cai_dat_bp(cd, hs.bo_phan)[0]:
+		frappe.throw("Bộ phận của bạn vừa mở tự nhận ca. Mở lại màn Đăng ký ca rồi bấm Nhận ca.")
 	chon = json.loads(chon) if isinstance(chon, str) else (chon or [])
 	hn = _hom_nay()
 	bd = dau_tuan(ngay(tuan) or hn)
@@ -2405,12 +2501,7 @@ def dang_ky_gui(tuan=None, chon=None):
 		if (x["ngay"], x["k"]) in con:
 			continue
 		c = c_theo_ma[x["ca"]]
-		doc = frappe.get_doc({"doctype": DT_LICH, "ngay": x["ngay"], "nhan_vien": hs.nhan_vien, "ho_ten": hs.ho_ten, "bo_phan": hs.bo_phan,
-			"diem": x["diem"] or "", "ca": c["ma"], "ten_ca": c["ten"], "gio_vao": c["vao"], "gio_ra": c["ra"], "nghi_giua": c["nghi_giua"],
-			"cho_muon": c["cho_muon"], "cho_som": c["cho_som"], "can_ra": c["can_ra"], "he_so": c["he_so"],
-			"loai_nv": hs.loai_nv or "", "trang_thai": DANG_KY, "ban_luu": 0})
-		doc.flags.vgb_cc = True
-		doc.insert(ignore_permissions=True)
+		dong_moi(x["ngay"], hs, c, x["diem"], DANG_KY)
 		them += 1
 	return {"them": them, "xoa": xoa, "so": len(moi) + len(giu)}
 
@@ -2452,13 +2543,13 @@ def xep_nhan(ma=None):
 
 
 @frappe.whitelist(methods=["POST"])
-def xep_nhan_het(tuan=None, diem=None, bo_phan=None):
+def xep_nhan_het(tuan=None, diem=None, bo_phan=None, tat_ca=None):
 	"""Nhận mọi đăng ký của tuần đang xem; trùng giờ hoặc đang nghỉ thì bỏ qua và đếm lại."""
 	_kiem_quan_ly("xep_lich")
-	_can_bo_phan(bo_phan)
 	pv = quan_ly_cua(chuc="xep_lich")
+	ds_bp = _bp_ghi(pv, diem, bo_phan, tat_ca)
 	bd = dau_tuan(ngay(tuan) or _hom_nay())
-	ds = dong_lich({"ngay": ["between", [bd, bd + datetime.timedelta(days=6)]], "bo_phan": bo_phan, "trang_thai": DANG_KY})
+	ds = dong_lich({"ngay": ["between", [bd, bd + datetime.timedelta(days=6)]], "bo_phan": ["in", ds_bp], "trang_thai": DANG_KY})
 	da, bo = 0, 0
 	for r in ds:
 		if diem and r.diem and r.diem != diem:
@@ -2466,7 +2557,8 @@ def xep_nhan_het(tuan=None, diem=None, bo_phan=None):
 		try:
 			_nhan_mot(r.name, pv)
 			da += 1
-		except frappe.ValidationError:
+		except (frappe.ValidationError, frappe.PermissionError):
+			# Người đã chuyển sang bộ phận ngoài phạm vi cũng chỉ bỏ qua, không làm hỏng cả lượt.
 			frappe.clear_messages()
 			bo += 1
 	return {"da": da, "bo": bo}

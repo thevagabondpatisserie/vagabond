@@ -12,11 +12,26 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v952
+## v957
 - Email gửi đi có banner theo từng loại
 - Quên mật khẩu, đặt lại mật khẩu
 Mới: Mỗi loại email app gửi đi có banner chủ đề riêng ở đầu: đơn mua hàng, thanh toán công nợ, báo giá, đặt bàn, hồ sơ nhân sự. | Email gửi đi có banner theo từng loại
 Mới: Thư đặt lại mật khẩu viết bằng tiếng Việt, có nút Đặt mật khẩu mới. | Quên mật khẩu, đặt lại mật khẩu
+
+## v953
+- Nhân viên tự nhận ca, nhường ca
+Mới: Bộ phận bật Nhân viên tự lo lịch thì nhân viên tự nhận ca còn thiếu người và tự nhường ca cho đồng nghiệp hôm đó chưa có ca, không ai phải duyệt. Mặc định tắt. | Nhân viên tự nhận ca, nhường ca
+Việc Sales / Quầy: Chọn một bộ phận thử trước, nhờ Kế toán bật Nhân viên tự lo lịch ở Cài đặt nhân sự. Ca phải khai số người cần mới tự nhận được. | Nhân viên tự nhận ca, nhường ca
+
+## v950
+- Xếp lịch cả tuần trên một trang, xem từng giờ
+Mới: Xếp lịch có cách xem Cả tuần: mỗi người một dòng, bảy ngày trên một trang, thấy tổng giờ từng người; chạm ngày để xem từng giờ có mấy người. | Xếp lịch cả tuần trên một trang, xem từng giờ
+Việc Sales / Quầy: Người xếp lịch mở Xếp lịch, bấm Cả tuần để cân ca giữa mọi người rồi gửi một lần. Khai số người cần lúc 10h, 15h, 19h ở điểm làm thì giờ thiếu người mới tô đỏ. | Xếp lịch cả tuần trên một trang, xem từng giờ
+
+## v948
+- Xếp lịch làm việc theo tuần
+Mới: Xếp lịch đang chọn Tất cả bộ phận vẫn Gửi lịch cả tuần, Chép tuần trước, Nhận hết được, không phải vào từng bộ phận. | Xếp lịch làm việc theo tuần
+Việc Sales / Quầy: Người xếp lịch chọn Tất cả, xếp xong bấm Gửi lịch cả tuần một lần cho mọi bộ phận của điểm mình. | Xếp lịch làm việc theo tuần
 
 ## v940
 - Lên đơn event, tea break có chi tiết gói
