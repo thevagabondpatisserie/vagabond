@@ -1145,15 +1145,27 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     dat(null); m = await mo(); dung('tắt', m.khung.innerHTML.indexOf('data-tc') < 0);
   });
 
-  await ca('v957 Cài đặt tăng ca: mặc định tắt; thêm, bỏ ngày lễ rồi lưu gửi đủ, không mất công tắc vừa bật', async function () {
-    var X = CD6(); X.cd.tang_ca = 0; X.cd.ngay_le = ['2027-02-07'];
+  await ca('v957 Cài đặt tăng ca: mặc định tắt; ngày lễ chia theo năm, có sẵn; bỏ, dùng lại, thêm rồi lưu gửi đủ, không mất công tắc vừa bật', async function () {
+    var X = CD6(); X.cd.tang_ca = 0; X.cd.ngay_le = ['2027-02-10']; X.cd.bo_le = [];
+    X.le_san = [{ nam: 2026, du: 1, ds: [{ ngay: '2026-11-24', ten: 'Ngày Văn hóa Việt Nam' }] }, { nam: 2027, du: 1, ds: [{ ngay: '2027-02-04', ten: 'Tết Nguyên đán' }, { ngay: '2027-02-05', ten: 'Tết Nguyên đán' }] }];
     TRA_THEO = { 'vagabond.cham_cong.cai_dat_xem': X, 'vagabond.cham_cong.cai_dat_luu': X, 'vagabond.cham_cong.ds_nguoi': [] };
     var m = dungMoi(['Accounts Manager']); m.g.nsgMoCdc('yc'); await tick(); await tick(); await tick(); await tick();
     dung('tắt', q(m, '[data-cdcb="tang_ca"]').getAttribute('aria-checked') === 'false'); bam(q(m, '[data-cdcb="tang_ca"]')); await tick();
-    m.g._ngay = ['2027-02-06']; bam(q(m, '[data-cdclethem]')); await tick(); await tick();
-    dung('hai ngày, theo thứ tự, công tắc còn bật', chu(m.khung).indexOf('06/02/2027') < chu(m.khung).indexOf('07/02/2027') && chu(m.khung).indexOf('06/02/2027') > 0 && q(m, '[data-cdcb="tang_ca"]').getAttribute('aria-checked') === 'true');
-    bam(q(m, '[data-cdcle="1"]')); await tick(); bam(q(m, '[data-cdcluu]')); await tick(); await tick();
-    var d = JSON.parse(goiCua(m, 'vagabond.cham_cong.cai_dat_luu')[0].ts.du_lieu); bang('lưu', [d.tang_ca, d.ngay_le], [1, ['2027-02-06']]);
+    dung('mở ở năm nay, đếm từng năm', chu(m.khung).indexOf('2026 · 1 ngày') >= 0 && chu(m.khung).indexOf('2027 · 3 ngày') >= 0 && chu(m.khung).indexOf('24/11') >= 0 && !q(m, '[data-cdcle="2027-02-04"]'));
+    bam(q(m, '[data-cdcnamle="2027"]')); await tick();
+    dung('sang 2027, theo thứ tự', chu(m.khung).indexOf('T5 04/02') > 0 && chu(m.khung).indexOf('T5 04/02') < chu(m.khung).indexOf('T4 10/02') && !q(m, '[data-cdcle="2026-11-24"]'));
+    bam(q(m, '[data-cdcle="2027-02-04"]')); await tick();
+    dung('ngày có sẵn đã bỏ vẫn hiện để dùng lại', chu(m.khung).indexOf('2027 · 2 ngày') >= 0 && chu(q(m, '[data-cdcle="2027-02-04"]')) === 'Dùng lại');
+    bam(q(m, '[data-cdcle="2027-02-05"]')); await tick(); bam(q(m, '[data-cdcle="2027-02-05"]')); await tick();
+    bam(q(m, '[data-cdcle="2027-02-10"]')); await tick();
+    dung('ngày tự thêm bỏ là mất', !q(m, '[data-cdcle="2027-02-10"]'));
+    m.g._ngay = ['2027-02-09']; bam(q(m, '[data-cdclethem]')); await tick(); await tick();
+    dung('công tắc còn bật', q(m, '[data-cdcb="tang_ca"]').getAttribute('aria-checked') === 'true');
+    bam(q(m, '[data-cdcluu]')); await tick(); await tick();
+    var d = JSON.parse(goiCua(m, 'vagabond.cham_cong.cai_dat_luu')[0].ts.du_lieu); bang('lưu', [d.tang_ca, d.ngay_le, d.bo_le], [1, ['2027-02-09'], ['2027-02-04']]);
+    var Y = JSON.parse(JSON.stringify(X)); Y.le_san[1] = { nam: 2027, du: 0, ds: [] }; TRA_THEO['vagabond.cham_cong.cai_dat_xem'] = Y;
+    m = dungMoi(['Accounts Manager']); m.g.nsgMoCdc('yc'); await tick(); await tick(); await tick(); await tick(); bam(q(m, '[data-cdcnamle="2027"]')); await tick();
+    dung('năm chưa có thông báo thì báo thiếu', chu(m.khung).indexOf('Năm 2027 chưa có Tết Nguyên đán') >= 0);
   });
 
   console.log('\n  v703 Chấm công: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');

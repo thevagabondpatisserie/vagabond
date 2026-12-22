@@ -19,7 +19,16 @@ BUOC_PHUT = 15
 TRE_TU = 30            # ra trễ từ 30 phút mới hỏi
 PHU_TRACH_GIO, THANG_GIO, NAM_GIO = 20, 40, 200
 HE_SO = (1.5, 2.0, 3.0)
-LE_CO_DINH = ("01-01", "04-30", "05-01", "09-02")
+# Ngày nghỉ lễ hưởng nguyên lương. Cố định theo ngày dương: (tháng-ngày, tên, áp dụng từ năm).
+# 24/11: Nghị quyết 28/2026/QH16. 27/7: luật sửa đổi Bộ luật Lao động thông qua 21/11/2026, hiệu lực 01/03/2027.
+LE_CO_DINH = (("01-01", "Tết Dương lịch", 0), ("04-30", "Ngày Chiến thắng", 0), ("05-01", "Quốc tế Lao động", 0), ("07-27", "Thương binh, liệt sĩ", 2027),
+	("09-02", "Quốc khánh", 0), ("11-24", "Ngày Văn hóa Việt Nam", 2026))
+# Đổi theo từng năm: Tết âm, Giỗ Tổ và ngày thứ hai của Quốc khánh. 2027: Thông báo 11483/TB-BNV ngày 09/10/2026, hai
+# ngày trước và ba ngày sau Giao thừa; 09/02 và 10/02 là nghỉ bù của công chức nên không ở đây. Có thông báo năm mới thì thêm năm.
+LE_THEO_NAM = {
+	2026: tuple(("02-%d" % d, "Tết Nguyên đán") for d in range(16, 21)) + (("04-26", "Giỗ Tổ Hùng Vương"), ("09-01", "Quốc khánh")),
+	2027: tuple(("02-0%d" % d, "Tết Nguyên đán") for d in range(4, 9)) + (("04-16", "Giỗ Tổ Hùng Vương"), ("09-03", "Quốc khánh")),
+}
 SO_NGAY_HOI = 7
 
 
@@ -53,11 +62,29 @@ def con_xin(thang, nam):
 	return max(0, min(THANG_GIO * 60 - int(thang or 0), NAM_GIO * 60 - int(nam or 0)))
 
 
-def he_so_ngay(ngay, le, so_ngay_truoc):
-	"""THUẦN: hệ số của một ngày. le: ngày lễ khai trong Cài đặt ("2027-02-06"); so_ngay_truoc: số ngày khác đã làm
-	trong tuần trước ngày này (đủ 6 ngày thì hôm nay là ngày nghỉ hằng tuần)."""
+def le_cua_nam(nam):
+	"""THUẦN: ngày lễ có sẵn của một năm, theo thứ tự: [{ngay, ten}]."""
+	n = int(nam)
+	ds = [(md, ten) for md, ten, tu in LE_CO_DINH if n >= tu] + list(LE_THEO_NAM.get(n, ()))
+	return [{"ngay": "%d-%s" % (n, md), "ten": ten} for md, ten in sorted(ds)]
+
+
+def la_le(ngay, them=None, bo=None):
+	"""THUẦN: ngày này có phải ngày lễ không. them, bo: ngày thêm và ngày đã bỏ trong Cài đặt (ngay_le, bo_le)."""
 	d = cc.ngay(ngay)
-	if str(d) in (le or []) or d.strftime("%m-%d") in LE_CO_DINH:
+	return str(d) in (them or []) or (str(d) not in (bo or []) and any(x["ngay"] == str(d) for x in le_cua_nam(d.year)))
+
+
+def le_cho_man(hom_nay):
+	"""THUẦN: ngày lễ có sẵn của năm nay và năm sau cho màn Cài đặt. du=0: năm đó chưa có Tết, Giỗ Tổ."""
+	n = cc.ngay(hom_nay).year
+	return [{"nam": x, "du": 1 if x in LE_THEO_NAM else 0, "ds": le_cua_nam(x)} for x in (n, n + 1)]
+
+
+def he_so_ngay(ngay, le, so_ngay_truoc, bo=None):
+	"""THUẦN: hệ số của một ngày. le, bo: ngày lễ thêm và bỏ trong Cài đặt; so_ngay_truoc: số ngày khác đã làm
+	trong tuần trước ngày này (đủ 6 ngày thì hôm nay là ngày nghỉ hằng tuần)."""
+	if la_le(ngay, le, bo):
 		return 3.0
 	return 2.0 if so_ngay_truoc >= 6 else 1.5
 
@@ -126,7 +153,7 @@ def _he_so(nv, ngay, cd):
 	d = cc.ngay(ngay)
 	bd = cc.dau_tuan(d)
 	ds = cc.dong_lich({"nhan_vien": nv, "ngay": ["between", [bd, d]], "trang_thai": cc.DA_GUI})
-	return he_so_ngay(d, cd.get("ngay_le"), len({str(r.ngay) for r in ds if cc.ngay(r.ngay) < d and cc.gio_dung(r, cd)[0]}))
+	return he_so_ngay(d, cd.get("ngay_le"), len({str(r.ngay) for r in ds if cc.ngay(r.ngay) < d and cc.gio_dung(r, cd)[0]}), cd.get("bo_le"))
 
 
 def _ky_khoa(ngay):

@@ -87,9 +87,11 @@ MAC_DINH = {
 	# mỗi tháng cũng chặn. Hai công tắc để anh tự chỉnh; tắt thì chỉ cảnh báo, người duyệt quyết.
 	"chan_het_phep": 1,
 	"chan_vuot_thang": 1,
-	# v957: tăng ca (tang_ca.py), mặc định tắt. ngay_le: ngày lễ theo lịch âm và ngày nghỉ bù, Kế toán khai mỗi năm.
+	# v957: tăng ca (tang_ca.py), mặc định tắt. Ngày lễ từng năm có sẵn ở tang_ca.le_cua_nam;
+	# ngay_le: ngày thêm, bo_le: ngày có sẵn mà tiệm bỏ.
 	"tang_ca": 0,
 	"ngay_le": [],
+	"bo_le": [],
 	# v706: quyền nhân sự gán cho từng tài khoản: {email: {duyet, xep_lich, bang_cong, nhan_vien: 0/1,
 	# bo_phan: [mã bộ phận]}}; bo_phan trống là toàn tiệm.
 	"quyen": {},
@@ -241,7 +243,8 @@ def lay_cai_dat(tho):
 			cd[k] = 1 if int(bool(tho.get(k))) else 0
 	if tho.get("kiem") in KIEM:
 		cd["kiem"] = tho["kiem"]
-	cd["ngay_le"] = chuan_ngay_le(tho.get("ngay_le"))
+	for k in ("ngay_le", "bo_le"):
+		cd[k] = chuan_ngay_le(tho.get(k))
 	if RE_THANG.match(str(tho.get("gui_luong_tu") or "")):
 		cd["gui_luong_tu"] = str(tho["gui_luong_tu"])
 	if isinstance(tho.get("theo_ca"), dict):
@@ -399,8 +402,9 @@ def kiem_cai_dat(du, cu):
 		if not RE_THANG.match(str(du["gui_luong_tu"] or "")):
 			return "Tháng bắt đầu tự gửi tệp tính lương phải dạng 2027-01.", None
 		ra["gui_luong_tu"] = str(du["gui_luong_tu"])
-	if "ngay_le" in du:
-		ra["ngay_le"] = chuan_ngay_le(du["ngay_le"])
+	for k in ("ngay_le", "bo_le"):
+		if k in du:
+			ra[k] = chuan_ngay_le(du[k])
 	if "theo_ca" in du and isinstance(du["theo_ca"], dict):
 		ra["theo_ca"] = {k: 1 if du["theo_ca"].get(k) else 0 for k in MAC_DINH["theo_ca"]}
 	if "yeu_cau" in du and isinstance(du["yeu_cau"], dict):
@@ -1454,7 +1458,8 @@ def cai_dat_xem():
 	goi_y = _soat_diem_gan_day(cd)
 	if goi_y:
 		tt["diem"] = ("Cần xem %d gợi ý" % len(goi_y), "y")
-	return {"cd": ra, "ban": _ban_cd(), "tinh_trang": tt, "ds_bo_phan": bp, "ten_yc": TEN_YC, "goi_y_diem": goi_y,
+	from vagabond import tang_ca
+	return {"cd": ra, "le_san": tang_ca.le_cho_man(_hom_nay()), "ban": _ban_cd(), "tinh_trang": tt, "ds_bo_phan": bp, "ten_yc": TEN_YC, "goi_y_diem": goi_y,
 		"ten_kiem": TEN_KIEM, "ip_hien_tai_co": 1 if _ip() else 0, "ip_hien_tai": _ip(), "chuc_ns": [{"k": k, "t": t} for k, t in CHUC_NS]}
 
 

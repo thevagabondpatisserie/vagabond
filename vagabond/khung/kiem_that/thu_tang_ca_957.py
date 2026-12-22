@@ -34,7 +34,7 @@ PT, KT, GD = {"Employee"}, {"Accounts Manager"}, {"Giám đốc"}
 def _thu_hai():
 	"""Một thứ Hai ít nhất 42 ngày nữa, ba ngày đầu tuần không vướng lễ và cùng một tháng."""
 	t = cc.dau_tuan(frappe.utils.getdate(frappe.utils.nowdate())) + datetime.timedelta(days=42)
-	while t.day > 25 or any((t + datetime.timedelta(days=i)).strftime("%m-%d") in tc.LE_CO_DINH for i in range(3)):
+	while t.day > 25 or any(tc.la_le(t + datetime.timedelta(days=i)) for i in range(3)):
 		t += datetime.timedelta(days=7)
 	return t
 

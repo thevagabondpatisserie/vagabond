@@ -55,11 +55,13 @@ def _muc():
 	co("Ghi lý do", 30, 107, 0, 0, "  ")
 
 
-@ca("v957 hệ số: ngày thường 1,5; đủ 6 ngày trước đó trong tuần thì 2; ngày lễ cố định và ngày lễ khai trong Cài đặt là 3, kể cả khi là ngày thứ bảy")
+@ca("v957 hệ số: ngày thường 1,5; đủ 6 ngày trước đó trong tuần thì 2; ngày lễ có sẵn của năm và ngày thêm trong Cài đặt là 3, ngày đã bỏ thì không, kể cả khi là ngày thứ bảy")
 def _he_so():
 	la("thường", [tc.he_so_ngay("2026-12-15", [], n) for n in (0, 5, 6)], [1.5, 1.5, 2.0])
-	la("lễ", [tc.he_so_ngay(d, ["2027-02-06"], 6) for d in ("2027-01-01", "2027-04-30", "2027-05-01", "2027-09-02", "2027-02-06", "2027-02-07")], [3.0] * 5 + [2.0])
+	la("ngày thêm, ngày bỏ", [tc.he_so_ngay(d, ["2027-02-09"], 6, ["2027-02-04"]) for d in ("2027-02-09", "2027-02-04", "2027-02-05", "2027-02-10")], [3.0, 2.0, 3.0, 2.0])
+	la("vừa bỏ vừa thêm thì là lễ", tc.la_le("2027-02-04", ["2027-02-04"], ["2027-02-04"]), True)
 	la("cài đặt giữ ngày hợp lệ, bỏ trùng", cc.kiem_cai_dat({"tang_ca": 1, "ngay_le": ["2027-02-07", "2027-02-06", "2027-02-06", "hỏng", None]}, {})[1]["ngay_le"], ["2027-02-06", "2027-02-07"])
+	la("ngày bỏ cũng vậy", (cc.kiem_cai_dat({"bo_le": ["2027-02-04", "x"]}, {})[1]["bo_le"], cc.lay_cai_dat({})["bo_le"], cc.lay_cai_dat({"bo_le": ["2027-02-04"]})["bo_le"]), (["2027-02-04"], [], ["2027-02-04"]))
 	la("màn khác lưu không làm mất", cc.kiem_cai_dat({"dang_ky_ca": 1}, {"tang_ca": 1, "ngay_le": ["2027-02-06"]})[1]["ngay_le"], ["2027-02-06"])
 	la("mặc định tắt", (cc.lay_cai_dat({})["tang_ca"], cc.lay_cai_dat({"tang_ca": 1})["tang_ca"]), (0, 1))
 
@@ -104,6 +106,16 @@ def _trung_ten():
 	dung("đọc được các phần", len(thay) > 1000)
 	# flt0 có từ trước, hai bản làm cùng một việc.
 	la("trùng", sorted(k for k, v in thay.items() if len(v) > 1), ["flt0"])
+
+
+@ca("v957 ngày lễ điền sẵn theo từng năm: 2026 có 12 ngày, 2027 có 13 ngày; 27/7 chỉ từ 2027, 24/11 từ 2026; năm chưa có thông báo thì chỉ có ngày cố định và báo thiếu")
+def _le_nam():
+	def ds(n):
+		return " ".join(x["ngay"][5:] for x in tc.le_cua_nam(n))
+	la("2026", ds(2026), "01-01 02-16 02-17 02-18 02-19 02-20 04-26 04-30 05-01 09-01 09-02 11-24")
+	la("2027", ds(2027), "01-01 02-04 02-05 02-06 02-07 02-08 04-16 04-30 05-01 07-27 09-02 09-03 11-24")
+	la("2028 và 2025", (ds(2028), ds(2025)), ("01-01 04-30 05-01 07-27 09-02 11-24", "01-01 04-30 05-01 09-02"))
+	la("màn", [(x["nam"], x["du"], len(x["ds"])) for x in tc.le_cho_man("2026-12-31") + tc.le_cho_man("2027-01-01")], [(2026, 1, 12), (2027, 1, 13), (2027, 1, 13), (2028, 0, 6)])
 
 
 @ca("v957 (Codex 943) bị từ chối thì gửi lại được: mục Gần đây hiện Từ chối kèm nút gửi, thẻ hỏi không hiện lại; đang chờ hay đã duyệt thì chặn gửi trùng")
