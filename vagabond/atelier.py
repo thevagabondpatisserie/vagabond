@@ -1093,12 +1093,20 @@ def gui_email(name=None, k=None, toi=None, tieu_de=None, noi_dung=None, gui_lai=
 	if _dem_viec_hom_nay(nguoi, VIEC_EMAIL) >= TOI_DA_EMAIL_NGAY:
 		frappe.throw("Hôm nay bạn đã gửi đủ %d email xin báo giá từ Atelier. Mai gửi tiếp." % TOI_DA_EMAIL_NGAY)
 	cc = frappe.db.get_value("User", nguoi, "email") or ""
-	_gui_thu(d["ncc"], ds_toi, str(tieu_de).strip()[:140], tw.html_email(noi_dung), cc if tw.email_dung(cc) else "")
+	_gui_thu(d["ncc"], ds_toi, str(tieu_de).strip()[:140], _thu_xin_bao_gia(tieu_de, noi_dung), cc if tw.email_dung(cc) else "")
 	d.update({"email_luc": str(now_datetime()), "email_toi": ", ".join(ds_toi)})
 	_ghi_nguon(doc.name, ds)
 	doc.nguon_web = json.dumps(ds, ensure_ascii=False)
 	_ghi_nk(VIEC_EMAIL, app=doc.name, ket_qua="%s: %s" % (d.get("ncc"), ", ".join(ds_toi)))
 	return dict(_goi_nguon(doc), da_xep=1)
+
+
+def _thu_xin_bao_gia(tieu_de, noi_dung):
+	"""Chữ thu mua soạn, bọc khuôn thư chung với banner Yêu cầu báo giá."""
+	from vagabond import thu_khung as tk
+
+	return tk.khung(str(tieu_de or "").strip(), _tw().html_email(noi_dung), chan="ncc", nhan="Yêu cầu báo giá",
+		banner="yeu_cau_bao_gia")
 
 
 def _gui_thu(ncc, toi, tieu_de, html, cc):

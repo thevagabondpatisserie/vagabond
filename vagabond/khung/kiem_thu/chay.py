@@ -694,6 +694,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_ho_so_30_ngay_943,
 	# v951 trợ lý sổ tay: AI chọn mục, câu gợi ý có nhãn, câu sổ tay còn thiếu (anh Việt 22/12/2026).
 	thu_tro_ly_951,
+	# v952 mỗi loại thư gửi đi có banner chủ đề riêng (anh Việt duyệt 22/12/2026).
+	thu_banner_email_952,
 )
 
 

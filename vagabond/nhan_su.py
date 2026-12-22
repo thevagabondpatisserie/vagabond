@@ -8,6 +8,7 @@ Cach hoat dong: doctype User duoc thay bang lop NguoiDung ben duoi (khai o
 hooks.override_doctype_class), chi ghi de dung ham gui thu chao mung.
 """
 
+import inspect
 import json
 
 import frappe
@@ -101,7 +102,7 @@ def thu_moi_html(ten, link_dat_mat_khau, dia_chi_app):
 	than = (
 		_tk.doan("Chào <b>%s</b>," % _tk.h(ten or ""))
 		+ _tk.doan(
-			"Anh chị đã có tài khoản trên <b>app quản lý nội bộ của công ty</b>. "
+			"Bạn đã có tài khoản trên <b>app quản lý nội bộ của công ty</b>. "
 			"App chạy thẳng trên <b>điện thoại</b>, không cần cài đặt gì, chỉ cần làm ba bước dưới đây.",
 			cach=18,
 		)
@@ -110,7 +111,7 @@ def thu_moi_html(ten, link_dat_mat_khau, dia_chi_app):
 			"Bấm nút bên dưới, gõ mật khẩu mới hai lần rồi lưu lại. Nhớ mật khẩu này để đăng nhập app.")
 		+ '<tr><td style="padding:0 0 22px">%s</td></tr>' % _nut_vien(link_dat_mat_khau, "Đặt mật khẩu")
 		+ _buoc(2, "Mở app trên điện thoại",
-			"Bấm nút xanh bên dưới, đăng nhập bằng email và mật khẩu vừa đặt.")
+			"Bấm nút Mở app bên dưới, đăng nhập bằng email và mật khẩu vừa đặt.")
 		+ '<tr><td style="padding:0 0 22px">%s</td></tr>' % _nut_xanh(dia_chi_app, "Mở app")
 		+ _buoc(3, "Gắn app ra màn hình chính",
 			"iPhone: bấm nút Chia sẻ ở thanh dưới rồi chọn Thêm vào MH chính. "
@@ -118,12 +119,25 @@ def thu_moi_html(ten, link_dat_mat_khau, dia_chi_app):
 			"Từ lần sau chỉ cần bấm biểu tượng như một app bình thường.")
 		+ "</table>"
 		+ _tk.o_kem(
-			"Đăng nhập bằng chính <b>địa chỉ email này</b> và mật khẩu anh chị vừa đặt. "
+			"Đăng nhập bằng chính <b>địa chỉ email này</b> và mật khẩu bạn vừa đặt. "
 			"App dùng trên điện thoại là đủ, không cần mở trên máy tính.",
 			goc_anh=_tk.goc_anh(),
 		)
 	)
-	return _tk.khung("Tài khoản app của anh chị đã sẵn sàng", than, chan="nhan_vien", nhan="Chào mừng")
+	return _tk.khung("Tài khoản app của bạn đã sẵn sàng", than, chan="nhan_vien", nhan="Chào mừng", banner="tai_khoan_san_sang")
+
+
+def thu_dat_lai_mk_html(ten, lien_ket, phut=0):
+	"""Thư đặt lại mật khẩu, thay mẫu tiếng Anh mặc định của Frappe (v952)."""
+	goc = _tk.goc_anh()
+	han = " Link dùng được trong %d phút." % int(phut) if phut else ""
+	than = (
+		_tk.doan("Chào <b>%s</b>," % _tk.h(ten or "bạn"))
+		+ _tk.doan("Có yêu cầu đặt lại mật khẩu cho tài khoản của bạn. Bấm nút dưới đây để đặt mật khẩu mới.%s" % han)
+		+ _tk.nut(lien_ket, "Đặt mật khẩu mới", goc_anh=goc)
+		+ _tk.o_kem("Không phải bạn yêu cầu thì bỏ qua email này, mật khẩu cũ vẫn dùng được.", goc_anh=goc)
+	)
+	return _tk.khung("Đặt lại mật khẩu", than, chan="nhan_vien", nhan="Tài khoản", banner="dat_lai_mat_khau")
 
 
 class NguoiDung(User):
@@ -142,6 +156,30 @@ class NguoiDung(User):
 		except Exception:
 			frappe.log_error(frappe.get_traceback(), "vagabond: gui thu moi loi")
 			super().send_welcome_mail_to_user()
+
+	def password_reset_mail(self, link):
+		"""Frappe gọi khi có người bấm Quên mật khẩu. Hỏng thì lùi về thư mặc
+		định, vì người ta đang đứng ngoài app chờ lá thư này."""
+		if not self.enabled:
+			return
+		try:
+			phut = frappe.utils.cint(frappe.get_system_settings("reset_password_link_expiry_duration")) // 60
+			html = thu_dat_lai_mk_html(self.full_name or self.first_name or "", link, phut)
+		except Exception:
+			frappe.log_error(frappe.get_traceback(), "vagabond: dung thu dat lai mat khau loi")
+			return super().password_reset_mail(link)
+		tham_so = dict(
+			recipients=self.email,
+			subject="Đặt lại mật khẩu - The Vagabond Pâtisserie",
+			message=html,
+			delayed=False,
+			retry=3,
+		)
+		# Link đặt mật khẩu không nên nằm lại trong hàng đợi thư. Frappe 16.27
+		# chưa có tham số này, truyền vào là lỗi và người ta không nhận được thư.
+		if "redact_message_after_send" in inspect.signature(frappe.sendmail).parameters:
+			tham_so["redact_message_after_send"] = True
+		frappe.sendmail(**tham_so)
 
 
 @frappe.whitelist()
@@ -208,13 +246,13 @@ def ds_nhan_su_theo_vai(vai="Shipper"):
 	return sorted(ra, key=lambda x: x["ten"] or "")
 
 
-def _khung_thu(tieu_de, than, nut="", chan="nhan_vien", nhan=""):
+def _khung_thu(tieu_de, than, nut="", chan="nhan_vien", nhan="", banner="thong_bao_noi_bo"):
 	"""Khung thu dung chung. Giu ten cu; than thu la vagabond/thu_khung.py.
 
 	Mac dinh chan thu NHAN VIEN vi cac cho goi cu deu la thu cho nguoi trong
 	cong ty. Thu cho khach hay nha cung cap phai truyen chan= cho dung.
 	"""
-	return _tk.khung(tieu_de, than, nut_html=nut, chan=chan, nhan=nhan)
+	return _tk.khung(tieu_de, than, nut_html=nut, chan=chan, nhan=nhan, banner=banner)
 
 
 def _o_nhat(noi_dung):

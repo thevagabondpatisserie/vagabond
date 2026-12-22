@@ -337,7 +337,7 @@ def _gui_email(nhan, cc_list, thang, ban, so_nguoi, tep, ten):
 	from vagabond import thu_khung
 	tieu = tieu_de_thu(thang, ban)
 	than = "".join(thu_khung.doan(thu_khung.h(d)) for d in thu_than(thang, ban, so_nguoi, get_url("/bep/bang-cham-cong")) if d)
-	q = frappe.sendmail(recipients=nhan, cc=cc_list, subject=tieu, message=thu_khung.khung(tieu, than, chan="ncc", nhan="Dữ liệu tính lương"),
+	q = frappe.sendmail(recipients=nhan, cc=cc_list, subject=tieu, message=thu_khung.khung(tieu, than, chan="ncc", nhan="Dữ liệu tính lương", banner="du_lieu_tinh_luong"),
 		attachments=[{"fname": ten_tep(thang, ban), "fcontent": tep}], reference_doctype=DT, reference_name=ten, now=True)
 	return getattr(q, "name", None) or frappe.db.get_value("Email Queue", {"reference_doctype": DT, "reference_name": ten}, "name",
 		order_by="creation desc")

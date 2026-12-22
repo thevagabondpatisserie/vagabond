@@ -12,7 +12,7 @@ Tự đặt mật khẩu mới qua thư, dùng cả khi mới được cấp tà
 **Các bước**
 1. Ở màn đăng nhập, bấm [[Quên mật khẩu?]] ngay dưới nút [[Đăng nhập]].
 2. Màn Lấy lại mật khẩu chỉ có ô Email đăng nhập. Gõ email, bấm [[Gửi thư đặt lại mật khẩu]].
-3. Màn báo Đã nhận yêu cầu. Có tài khoản thì vài phút sau thư tới: mở thư (xem cả thư rác), bấm đường dẫn.
+3. Màn báo Đã nhận yêu cầu. Có tài khoản thì vài phút sau thư tới: mở thư (xem cả thư rác), bấm [[Đặt mật khẩu mới]].
 4. Trang Đặt mật khẩu mở ra: gõ Mật khẩu mới, gõ lại ở ô Xác nhận mật khẩu mới.
 5. Bấm [[Xác nhận]], rồi quay lại app đăng nhập bằng mật khẩu mới.
 
@@ -94,6 +94,29 @@ Mỗi bản có Có gì mới và việc của bốn bộ phận. Việc của b
 - Tài khoản chưa ghi bộ phận thấy việc cả bốn bộ phận. Sai bộ phận: nhờ quản trị sửa ô Bộ phận.
 - Bản chỉ sửa lỗi ngầm thì không báo. Bấm x trên bong bóng thì bong bóng gọn, nút vẫn nhấp nháy.
 - Máy bật Giảm chuyển động thì không nhấp nháy, chỉ có vòng đỏ đứng yên.
+
+## Email gửi đi có banner theo từng loại
+Từ khoá: banner email, email gửi đi, thư gửi khách, thư nhà cung cấp, mẫu email, đầu thư, logo email, màu email
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi bộ phận có gửi email | Màn đang gửi như cũ | Nút gửi như cũ |
+
+Mở thư ra là thấy ngay việc gì. Người gửi không phải chọn banner, máy tự gắn.
+
+| Màu | Gửi ai | Banner |
+|---|---|---|
+| Xanh lá đậm | Nhà cung cấp | Đơn mua hàng, Yêu cầu báo giá, Thanh toán công nợ |
+| Xanh đêm | Khách doanh nghiệp | Bảng báo giá, Hợp đồng mua bán, Phiếu thanh toán, Đã nhận thanh toán, Hoá đơn điện tử |
+| Cam đất | Khách lẻ | Đặt bàn thành công, Đặt bàn hẹn dịp khác, Mã ưu đãi |
+| Đen | Phòng Nhân sự, Kế toán | Onboard nhân sự mới, Kết quả thử việc, Dữ liệu tính lương, Bàn giao tài sản |
+| Robin egg | Nhân viên | Lời mời vào app, Tài khoản đã sẵn sàng, Hồ sơ nhân sự |
+| Cam đỏ | Chung | Thông báo nội bộ, Đặt lại mật khẩu |
+
+**Lưu ý**
+- Đơn mua hàng gửi bằng nút Email trên Desk cũng có banner, nội dung thư giữ nguyên như người gửi soạn.
+- Hộp thư chặn ảnh thì chỗ banner hiện mảng màu và tên loại thư.
+- Thư đã gửi trước đây không đổi.
 
 ## Đổi mật khẩu khi đang đăng nhập
 Từ khoá: đổi mật khẩu, thay mật khẩu, change password, update password, mật khẩu cũ, mật khẩu mới, đổi pass, update-password

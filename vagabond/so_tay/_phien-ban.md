@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v969
+- Email gửi đi có banner theo từng loại
+- Quên mật khẩu, đặt lại mật khẩu
+Mới: Mỗi loại email app gửi đi có banner chủ đề riêng ở đầu: đơn mua hàng, thanh toán công nợ, báo giá, đặt bàn, hồ sơ nhân sự. | Email gửi đi có banner theo từng loại
+Mới: Thư đặt lại mật khẩu viết bằng tiếng Việt, có nút Đặt mật khẩu mới. | Quên mật khẩu, đặt lại mật khẩu
+
 ## v968
 - Tìm ngày trống trên lịch marketing
 - Lập kế hoạch marketing theo dịp
