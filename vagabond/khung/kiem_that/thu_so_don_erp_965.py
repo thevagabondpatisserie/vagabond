@@ -81,6 +81,13 @@ def _keo():
 	la("không đơn nào lỗi", (ra or {}).get("loi"), [])
 
 
+def _keo_khi_pancake_hong():
+	with patch.object(vd, "cfg", lambda: frappe._dict(pancake_shop_id="THU")), patch.object(vd, "key", lambda *a: "THU"), \
+			patch.object(vd, "cache_get", lambda *a: None), patch.object(vd, "cache_set", lambda *a: None), patch.object(vd, "_keo_don", _cam_mang):
+		ra = khong_nem("đồng bộ khi Pancake hỏng", lambda: vd._dong_bo_pancake_ruot(NGAY))
+	la("nói rõ chỉ có đơn ERP", ["chỉ lấy đơn nằm trong ERP" in x["loi"] for x in (ra or {}).get("loi") or []], [True])
+
+
 def _vd(ma):
 	d = frappe.db.get_value("Van Don", {"pancake_id": ma}, "name")
 	return frappe.get_doc("Van Don", d) if d else None
@@ -103,9 +110,9 @@ def _vong_doi():
 		la("tiền", (d["tien"]["tong"], d["tien"]["con"], d["tt"]), (560000, 560000, 0))
 		la("bấm lại cùng khoá", _luu(_p(ma), khoa_gui=khoa)["ma"], d["ma"])
 		la("một đơn", frappe.db.count(C.DT, {"khoa_gui": khoa}), 1)
-		_keo()
+		_keo_khi_pancake_hong()
 		v = _vd(d["ma"])
-		dung("có Vận đơn", bool(v))
+		dung("có Vận đơn dù Pancake hỏng", bool(v))
 		if not v:
 			return
 		la("Vận đơn", (str(v.ngay_giao), v.khach, v.tag_gio, [(m.ma_hang, flt(m.so_luong)) for m in v.mon], flt(v.tien_thu_ho)), (NGAY, "Khách Kiểm 965", "9h - 11h", [(ma, 2.0)], 560000.0))
@@ -189,6 +196,18 @@ def _tien():
 				_sao_ke(ba, 200000, b)
 			khong_nem("quét đơn đã giao", lambda: C.quet_tien([b]))
 			la("đơn giao %s ngày trước" % lui, C.doc(b)["prepaid"], mong)
+		# Sales ghi tay trước rồi sao kê báo về: cùng một khoản, đơn chỉ nhận một lần.
+		c = _luu(_p(ma, phi_giao=0, giam=0), khoa_gui=frappe.generate_hash(length=24))["ma"]
+		khong_nem("ghi tay", lambda: E.ghi_da_tra(c, "chuyen_khoan", 150000))
+		_sao_ke(ba, 150000, c)
+		khong_nem("quét sau ghi tay", lambda: C.quet_tien([c]))
+		m = E.mo(c)["don"]
+		la("không cộng hai lần", (C.doc(c)["prepaid"], C.doc(c)["transfer_money"], m["tien"]["con"], m["tu_ngan_hang"]), (150000, 0, 50000, 150000))
+		la("màn đơn mang theo tình trạng ERP", (m["erp"]["tt"], m["erp"]["erp_loi"]), ("cho_giao", ""))
+		dung("có vết", "không cộng hai lần" in " ".join(frappe.get_all("Comment", filters={"reference_doctype": C.DT, "reference_name": c}, pluck="content")))
+		nem("ghi nhỏ hơn sao kê", lambda: E.ghi_da_tra(c, "chuyen_khoan", 100000))
+		la("khách chuyển thêm", khong_nem("ghi thêm", lambda: E.ghi_da_tra(c, "chuyen_khoan", 200000))["tien"]["con"], 0)
+		la("không chứng từ cho đơn ghi tay", _so_sach(c), (0, 0, 0))
 		g.reload()
 		la("sao kê giữ nguyên", (flt(g.unallocated_amount), len(g.payment_entries)), (150000.0, 0))
 		la("không chứng từ", _so_sach(a), (0, 0, 0))

@@ -56,6 +56,7 @@ MAN_LAP_PHIEU = [
 	"scrTsGiao", "scrTsThu",  # v889 Codex #846: Bàn giao tài sản, Thu về Kho
 	"scrHoanCoc",  # v851: yêu cầu hoàn cọc khách vào TK cá nhân Giám đốc (55, sau 48)
 	"qmtHoSo",  # v890 Codex #850: hồ sơ trừ tiền Meta, ghi chú Marketing gõ trước khi Gửi duyệt (80, sau 48)
+	"scrDonErp",  # v965 Codex #951: lên đơn, sửa đơn đặt bánh trong ERP (63, sau 48)
 ]
 # Man lap phieu nam o phan SAU 48, duoc duyet tung ten (v600 Codex #486).
 # So phan 00-47 da het cho, ma man Phieu tinh gia thu thuoc 53-gia-von-tam.js.
@@ -72,6 +73,8 @@ SAU_48_DUOC_BOC = {"gvtManPhieu": "53-gia-von-tam.js",
 	"scrHoanCoc": "55-so-du-tra-truoc.js",
 	# v890 Codex #850: hồ sơ trừ tiền Meta ở 80, cùng điều kiện như scrSoDuNap.
 	"qmtHoSo": "80-chi-phi-meta.js",
+	# v965 Codex #951: màn Đơn đặt bánh ERP ở 63, ghép bằng dat() vào ddeKhoiPhuc, cùng điều kiện.
+	"scrDonErp": "63-don-dat-truoc.js",
 	# v614 Codex #505: màn Chiến dịch ở 58, cùng điều kiện. Không móc sdGhep
 	# (luật phần sau 48): ghép bản nháp bằng dat() vào crmCdKhoiPhuc.
 	"scrCrmCd": "58-crm.js",

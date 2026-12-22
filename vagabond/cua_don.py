@@ -56,7 +56,7 @@ def doc_pancake():
 	return not bat() or v is None or cint(v) == 1
 
 
-def _co_don():
+def co_don():
 	return bool(frappe.db.sql("select name from `tab%s` limit 1" % DT))
 
 
@@ -107,6 +107,9 @@ class _Cua:
 		if loai == "don" and la_ma(ma):
 			o = doc(ma)
 			return TraLoi(200, {"success": True, "data": o}) if o else TraLoi(404, {"success": False, "message": "Không có đơn %s." % ma})
+		if loai == "ds" and la_ma((params or {}).get("search")):
+			# Tìm đúng một mã đơn ERP: Pancake không có đơn này và có hỏng cũng không liên quan.
+			return TraLoi(200, {"success": True, "data": tim(params) if cint(params.get("page_number") or 1) == 1 else []})
 		if loai == "ds":
 			erp = tim(params or {}) if cint((params or {}).get("page_number") or 1) == 1 else []
 			if not doc_pancake():
@@ -147,7 +150,7 @@ def _tra(ham):
 
 def qua(mang):
 	"""Thư viện mạng dùng cho các lượt gọi API đơn của Pancake."""
-	if bat() or _co_don():
+	if bat() or co_don():
 		return _Cua(mang)
 	return mang
 
@@ -344,7 +347,11 @@ def _ghi_tien(ma, ten_gd):
 	than = t.ghi_ngan_hang(o or {}, gd)
 	if not o or not than:
 		return 0
+	tay = t.so(o.get("transfer_money"))
 	o = sua(ma, than)
+	if "transfer_money" in than:
+		frappe.get_doc({"doctype": "Comment", "comment_type": "Info", "reference_doctype": DT, "reference_name": ma,
+			"content": "Sao kê báo tiền về, trừ %s vào số chuyển khoản đã ghi trước để không cộng hai lần." % t.vnd(tay - than["transfer_money"])}).insert(ignore_permissions=True)
 	if o["con_thu"] <= 0:
 		for x in frappe.get_all("Vagabond Yeu Cau TT", filters={"ma_don": ma, "tinh_trang": "Cho thanh toan"}, pluck="name"):
 			frappe.db.set_value("Vagabond Yeu Cau TT", x, {"tinh_trang": "Da thanh toan", "tra_luc": now_datetime()})

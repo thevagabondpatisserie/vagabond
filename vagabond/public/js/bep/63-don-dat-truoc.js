@@ -527,11 +527,12 @@ function sddKhoiErp(r) {
     (yc === 'doi' ? '<div style="font-size:13.5px;color:#475467;padding:8px 0;line-height:1.5">Đơn đổi món, số lượng, ngày nhận hoặc huỷ sau khi đã gửi bếp. Báo bếp rồi bấm nút dưới.</div>' +
       '<button type="button" class="btn gh" data-sddbao="' + h(r.so) + '" style="margin:0;width:100%;min-height:48px">Đã báo bếp</button>' : ''));
 }
-function sddGanErp(ov) {
+/* xong: việc làm sau khi ghi. Bảng xem đơn thì đóng rồi về danh sách, màn Đơn đặt bánh thì đọc lại khối này. */
+function sddGanErp(ov, xong) {
   var b = ov.querySelector('[data-sddbao]');
   if (b) b.onclick = async function () {
     b.disabled = true;
-    try { await api('vagabond.don_ve_erp.da_bao_bep', { so: b.getAttribute('data-sddbao') }); toast('Đã ghi: bếp đã được báo.'); ov.remove(); go(scrSoDonDatTruoc, true); }
+    try { await api('vagabond.don_ve_erp.da_bao_bep', { so: b.getAttribute('data-sddbao') }); toast('Đã ghi: bếp đã được báo.'); if (xong) return await xong(); ov.remove(); go(scrSoDonDatTruoc, true); }
     catch (e) { b.disabled = false; toast(errMsg(e), 5000); }
   };
 }
@@ -1082,8 +1083,10 @@ async function sddCaiDat() {
 }
 
 /* ===== v965: màn Đơn đặt bánh (lên đơn, sửa, xác nhận, huỷ, ghi đã trả, gửi mã QR) của sổ đơn ERP =====
-   ddeMa: mã đơn đang mở, rỗng là đơn mới. Bản đang sửa giữ ở dde.p nên lưu hỏng không mất chữ đã gõ. */
-var ddeMa = '', dde = null;
+   ddeMa: mã đơn đang mở, rỗng là đơn mới. Bản đang sửa giữ ở dde.p nên lưu hỏng không mất chữ đã gõ.
+   Bản nháp tự lưu trên máy: khai ở 48-ban-soan-do.js (don_dat_banh), đọc bằng ddeNhap, đặt lại qua ddeKhoiPhuc.
+   ddeSan: kết quả máy chủ vừa trả sau khi ghi, vẽ luôn khỏi đọc lại. */
+var ddeMa = '', dde = null, ddeKhoiPhuc = null, ddeSan = null;
 function ddeKhoa() { return 'LD' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 8); }
 /* THUẦN: tiền tạm tính trên màn. Đơn đã lưu mà món chưa đổi thì trừ giảm giá từng dòng. */
 function ddeTien(p) {
@@ -1103,7 +1106,22 @@ function ddeRong(homNay) {
 function ddeNap(kq) {
   var don = kq.don || null, p = don ? JSON.parse(JSON.stringify(don.p)) : ddeRong(kq.hom_nay);
   p.mon.forEach(function (m) { m.sl0 = m.sl; });
-  dde = { ma: don ? don.ma : '', kq: kq, don: don, p: p, goc: JSON.stringify(p), khoa: ddeKhoa() };
+  dde = { ma: don ? don.ma : '', kq: kq, don: don, p: p, goc: JSON.stringify(p), khoa: ddeKhoa(), pb: don ? don.phien_ban : '' };
+}
+function ddeLyDoKhoa(kq, don) {
+  return (don && don.khoa) || (!kq.duoc_ghi ? 'Chỉ Sales và quản lý cửa hàng sửa đơn được.' : !don && !kq.bat ? 'Sổ đơn ERP chưa bật. Lên đơn trên Pancake như cũ.' : '');
+}
+/* Phần cần giữ của bản đang gõ. pb: đơn đứng ở bản nào lúc bắt đầu sửa, máy chủ dựa vào đó để không ghi đè
+   người khác. khoa: khoá lần lên đơn, mở lại bấm nữa vẫn ra một đơn. */
+function ddeNhap() {
+  if (!dde || dde.ma !== (ddeMa || '') || ddeLyDoKhoa(dde.kq, dde.don)) return null;
+  return { ma: dde.ma, p: dde.p, pb: dde.pb, khoa: ddeDoi() ? dde.khoa : '' };
+}
+/* Hết bản nháp của đơn đang mở (đã ghi xong hay bỏ), mở lại màn từ đầu. */
+function ddeMoLai(kq) {
+  if (SD.dk && SD.loai === 'don_dat_banh') sdDaLuu(SD.dk);
+  dde = null; ddeSan = kq || null;
+  return go(scrDonErp, true);
 }
 function ddeDoi() { return !!dde && JSON.stringify(dde.p) !== dde.goc; }
 function ddeBat(k, nhan, moTa, bat) {
@@ -1166,29 +1184,33 @@ function ddeChipTt(tt, ten) {
 }
 async function scrDonErp() {
   var tieu = ddeMa ? 'Đơn ' + ddeMa : 'Lên đơn', con = vgbManNay();
-  frame(tieu, '<div class="ld">Đang mở đơn…</div>');
-  var kq;
-  try { kq = await api('vagabond.don_erp.mo', ddeMa ? { ma: ddeMa } : {}); }
+  var ma = ddeMa || '', kq = ddeSan; ddeSan = null;
+  if (kq && (kq.don ? kq.don.ma : '') !== ma) kq = null;
+  if (!kq) frame(tieu, '<div class="ld">Đang mở đơn…</div>');
+  try { kq = kq || await api('vagabond.don_erp.mo', ma ? { ma: ma } : {}); }
   catch (e) {
     if (con()) { var t0 = frame(tieu, '<div class="card" style="padding:14px"><b>Chưa mở được đơn</b><div style="font-size:14px;margin:6px 0 10px">' + h(errMsg(e)) + '</div><button class="btn" id="ddeLai" style="min-height:48px">Thử lại</button></div>');
       t0.querySelector('#ddeLai').onclick = function () { go(scrDonErp, true); }; }
     return;
   }
   if (!con()) return;
-  /* Quay lại màn khi còn bản đang gõ của đúng đơn này thì giữ, không nạp đè. */
-  if (!(dde && dde.ma === (ddeMa || '') && ddeDoi())) ddeNap(kq); else { dde.kq = kq; dde.giu = 1; }
+  /* Đang gõ dở mà màn vẽ lại (nút tải lại): giữ bản đang gõ. Vào màn từ đầu thì để phần tự lưu hỏi. */
+  var nhap = ddeKhoiPhuc || (SD.dk && SD.loai === 'don_dat_banh' && ddeDoi() ? ddeNhap() : null);
+  ddeKhoiPhuc = null; ddeNap(kq);
+  if (nhap && (nhap.ma || '') === ma && nhap.p) {
+    if (ddeLyDoKhoa(kq, dde.don)) toast('Đơn không sửa được nữa nên không điền lại bản đang gõ dở.', 6000);
+    else { dde.p = nhap.p; dde.khoa = nhap.khoa || dde.khoa; dde.giu = nhap.pb === dde.pb ? 1 : 2; dde.pb = nhap.pb; }
+  }
   ddeVe();
 }
 function ddeVe() {
-  var p = dde.p, kq = dde.kq, don = dde.don, khoa = don ? don.khoa : '';
-  if (!kq.duoc_ghi) khoa = khoa || 'Chỉ Sales và quản lý cửa hàng sửa đơn được.';
-  if (!don && !kq.bat) khoa = 'Sổ đơn ERP chưa bật. Lên đơn trên Pancake như cũ.';
+  var p = dde.p, kq = dde.kq, don = dde.don, khoa = ddeLyDoKhoa(kq, don);
   var dau = don ? '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 2px 0"><div style="min-width:0"><div style="font-size:17px;font-weight:800">' + h(don.ma) + '</div><div style="font-size:13px;color:#475467">' + h(don.nguon) + ' · lên lúc ' +
     h(don.len_luc.slice(11, 16) + ' ' + don.len_luc.slice(8, 10) + '/' + don.len_luc.slice(5, 7)) + '</div></div>' + ddeChipTt(don.tt, don.tt_ten) + '</div>' +
     (don.huy_ly_do ? '<div style="font-size:14px;color:#b42318;margin:8px 2px 0">Lý do huỷ: ' + h(don.huy_ly_do) + '</div>' : '') : '';
   var bao = khoa ? '<div style="font-size:14px;color:#475467;background:#f2f4f7;border-radius:12px;padding:11px 13px;margin-top:10px">🔒 ' + h(khoa) + '</div>' : '';
-  if (dde.giu && !khoa) bao += '<div style="font-size:14px;color:#93370d;background:#fffaeb;border-radius:12px;padding:11px 13px;margin-top:10px">Đang giữ các ô sửa dở lần trước, chưa lưu.<button type="button" class="btn gh" id="ddeBo" style="margin:8px 0 0;width:100%;min-height:44px">Bỏ bản sửa dở</button></div>';
-  var html = '<div id="ddeW" style="padding:10px 14px 24px">' + dau + bao + '<fieldset id="ddeFs"' + (khoa ? ' disabled' : '') + ' style="border:0;margin:0;padding:0;min-width:0">' +
+  if (dde.giu && !khoa) bao += '<div style="font-size:14px;color:#93370d;background:#fffaeb;border-radius:12px;padding:11px 13px;margin-top:10px">' + (dde.giu === 2 ? 'Đơn đã được sửa ở máy khác sau bản gõ dở này nên không lưu đè được. Bỏ bản sửa dở để xem bản mới rồi sửa lại.' : 'Đang giữ các ô sửa dở lần trước, chưa lưu.') + '<button type="button" class="btn gh" id="ddeBo" style="margin:8px 0 0;width:100%;min-height:44px">Bỏ bản sửa dở</button></div>';
+  var html = '<div id="ddeW" style="padding:10px 14px 24px">' + dau + bao + (don && don.erp ? sddKhoiErp(don.erp) : '') + '<fieldset id="ddeFs"' + (khoa ? ' disabled' : '') + ' style="border:0;margin:0;padding:0;min-width:0">' +
     sddKhoi('KHÁCH HÀNG', '<div id="ddeKhach">' + ddeVeKhach(p) + '</div>') + sddKhoi('NHẬN BÁNH', '<div id="ddeNhan">' + ddeVeNhan(p, kq) + '</div>') +
     sddKhoi('MÓN', '<div id="ddeMon">' + ddeVeMon(p, khoa) + '</div>') + sddKhoi('YÊU CẦU VÀ HOÁ ĐƠN', '<div id="ddeYc">' + ddeVeYc(p, kq) + '</div>') +
     sddKhoi('TIỀN', '<div id="ddePhi">' + (p.tu_lay ? '' : ddeOSo('phi_giao', 'Phí giao (đồng)', p.phi_giao)) + ddeOSo('giam', 'Giảm giá cả đơn (đồng)', p.giam) + '</div><div id="ddeTien" style="margin-top:8px">' + ddeVeTien(p, don) + '</div>') + '</fieldset>' +
@@ -1207,6 +1229,12 @@ function ddeVe() {
     });
   }
   cuon();
+  /* Chỉ thay khối này, giữ nguyên các ô đang sửa dở. */
+  sddGanErp(w, async function () {
+    var d = dde, moi = await api('vagabond.don_erp.mo', { ma: d.ma });
+    if (d.don && moi.don) d.don.erp = moi.don.erp;
+    if (dde === d && document.body.contains(w)) ddeVe();
+  });
   function tien() { lai('ddeTien', ddeVeTien(p, don)); }
   w.addEventListener('input', function (e) {
     var k = e.target.getAttribute && e.target.getAttribute('data-sddo');
@@ -1231,15 +1259,15 @@ function ddeVe() {
       if (!m.sl && !m.dong) p.mon.splice(Number(v), 1);
       lai('ddeMon', ddeVeMon(p)); return tien();
     }
-    if (t.id === 'ddeBo') { ddeNap(kq); return ddeVe(); }
+    if (t.id === 'ddeBo') return ddeMoLai();
     if (t.id === 'ddeThem') return ddeThemMon(function (x) {
       var co2 = p.mon.filter(function (y) { return y.ma === x.ma && !y.qua; })[0];
       if (co2) co2.sl++; else p.mon.push({ ma: x.ma, ten: x.ten, gia: x.gia, anh: x.anh, sl: 1, giam: 0 });
       lai('ddeMon', ddeVeMon(p)); tien();
     });
-    if (t.id === 'ddeLuu') return ddeGui('luu', { ma: dde.ma, du_lieu: JSON.stringify(p), phien_ban: don ? don.phien_ban : '', khoa_gui: dde.khoa });
-    if (t.id === 'ddeXn') return ddeGui('luu', { ma: '', du_lieu: JSON.stringify(p), khoa_gui: dde.khoa, xac_nhan: 1 });
-    if (t.id === 'ddeChot') return ddeRoi('Lưu thay đổi trước rồi bấm Khách đã chốt đơn.') || ddeGui('doi_trang_thai', { ma: dde.ma, tt: 1 });
+    if (t.id === 'ddeLuu') return ddeGui('vagabond.don_erp.luu', { ma: dde.ma, du_lieu: JSON.stringify(p), phien_ban: dde.pb, khoa_gui: dde.khoa });
+    if (t.id === 'ddeXn') return ddeGui('vagabond.don_erp.luu', { ma: '', du_lieu: JSON.stringify(p), khoa_gui: dde.khoa, xac_nhan: 1 });
+    if (t.id === 'ddeChot') return ddeRoi('Lưu thay đổi trước rồi bấm Khách đã chốt đơn.') || ddeGui('vagabond.don_erp.doi_trang_thai', { ma: dde.ma, tt: 1 });
     if (t.id === 'ddeQr') return ddeRoi('Lưu thay đổi trước rồi lấy mã QR, để số tiền đúng.') || ddeMoQr();
     if (t.id === 'ddeTra') return ddeRoi('Lưu thay đổi trước rồi ghi tiền khách trả.') || ddeGhiTra();
     if (t.id === 'ddeHuy') return ddeHoiHuy();
@@ -1252,11 +1280,10 @@ async function ddeGui(ham, dl) {
   if (d.dang) return;
   d.dang = 1; busy(true);
   try {
-    var kq = await api('vagabond.don_erp.' + ham, dl);
+    var kq = await api(ham, dl);
     var moi = Object.assign({}, d.kq, { don: kq });
-    if (dde === d) ddeNap(moi);
     toast(kq.loi_nhan || 'Đã lưu.', 5000);
-    if (con()) { ddeMa = kq.ma; ddeVe(); }
+    if (dde === d && con()) { ddeMa = kq.ma; ddeMoLai(moi); } else if (dde === d) dde = null;
     return kq;
   } catch (e) { toast(errMsg(e), 8000); }
   finally { d.dang = 0; busy(false); }
@@ -1265,10 +1292,11 @@ function ddeThemMon(chon) {
   var ov = sddSheet('<div style="font-size:17px;font-weight:800;margin-bottom:8px">Thêm món</div><input id="ddeTim" placeholder="Gõ tên bánh" style="width:100%;box-sizing:border-box;min-height:48px;border:1.5px solid #d0d5dd;border-radius:12px;padding:0 13px 0 44px;font-size:16px"><div id="ddeKq" style="min-height:180px;margin-top:8px"></div>');
   var o = ov.querySelector('#ddeTim'), ra = ov.querySelector('#ddeKq'), ds = [], luot = 0, hen;
   async function tim() {
-    var l = ++luot;
+    var l = ++luot, kq;
     ra.innerHTML = '<div style="padding:14px 2px;font-size:14px;color:#667085">Đang tìm…</div>';
-    try { ds = await api('vagabond.don_erp.tim_mon', { tim: o.value.trim() }); } catch (e) { if (l === luot) ra.innerHTML = '<div style="padding:14px 2px;font-size:14px;color:#b42318">' + h(errMsg(e)) + '</div>'; return; }
+    try { kq = await api('vagabond.don_erp.tim_mon', { tim: o.value.trim() }); } catch (e) { if (l === luot) ra.innerHTML = '<div style="padding:14px 2px;font-size:14px;color:#b42318">' + h(errMsg(e)) + '</div>'; return; }
     if (l !== luot) return;
+    ds = kq || [];
     ra.innerHTML = ds.map(function (m, i) {
       return '<button type="button" data-ddechon="' + i + '" style="display:flex;flex-direction:row;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid #f2f4f7;margin:0;padding:8px 0;min-height:56px;font:inherit;color:inherit;cursor:pointer">' + anhMon(m.anh || '') +
         '<span style="flex:1;min-width:0"><b style="display:block;font-size:14.5px">' + h(m.ten) + '</b><span style="font-size:13px;color:#475467">' + money(m.gia) + ' đ</span></span><b style="font-size:20px;color:#0B7C93">+</b></button>';
@@ -1290,7 +1318,7 @@ function ddeHoiHuy() {
     if (e.target.id === 'ddeHuyKo') return ov.remove();
     if (e.target.id === 'ddeHuyOk') {
       if (o.value.trim().length < 5) return toast('Ghi lý do huỷ, ít nhất 5 ký tự.');
-      ov.remove(); ddeGui('doi_trang_thai', { ma: dde.ma, tt: 6, ly_do: o.value.trim() });
+      ov.remove(); ddeGui('vagabond.don_erp.doi_trang_thai', { ma: dde.ma, tt: 6, ly_do: o.value.trim() });
     }
   });
 }
@@ -1298,7 +1326,9 @@ function ddeGhiTra() {
   var don = dde.don, cach = 'tien_mat';
   function so(k) { return Number((don.tra.filter(function (x) { return x.k === k; })[0] || {}).so) || 0; }
   function ve() {
+    var nh = cach === 'chuyen_khoan' ? Number(don.tu_ngan_hang) || 0 : 0;
     return sddHangChip(don.tra.map(function (x) { return sddChipChon('data-ddecach', x.k, h(x.ten), x.k === cach); }).join('')) + ddeOSo('so', 'Tổng khách đã trả bằng cách này', so(cach) || don.tien.con) +
+      (nh ? '<div style="font-size:13px;color:#93370d;margin-top:6px">Sao kê đã báo về ' + money(nh) + ' đ, đã tính trong số trên. Chỉ ghi thêm khi khách chuyển mà không ghi mã đơn.</div>' : '') +
       (so(cach) ? '<div style="font-size:13px;color:#475467;margin-top:6px">Đang ghi ' + money(so(cach)) + ' đ. Số mới thay số cũ.</div>' : '');
   }
   var ov = sddSheet('<div style="font-size:17px;font-weight:800">Ghi khách đã trả</div><div style="font-size:14px;color:#475467;margin:6px 0 10px;line-height:1.5">Còn thu ' + money(don.tien.con) + ' đ. Khách chuyển khoản đúng nội dung có mã đơn thì hệ thống tự ghi, không cần ghi ở đây.</div><div id="ddeTraO">' + ve() +
@@ -1307,7 +1337,7 @@ function ddeGhiTra() {
   ov.addEventListener('click', function (e) {
     var t = e.target.closest('[data-ddecach]');
     if (t) { cach = t.getAttribute('data-ddecach'); ov.querySelector('#ddeTraO').innerHTML = ve(); return; }
-    if (e.target.id === 'ddeTraOk') { var n = Number(ov.querySelector('[data-sddo="so"]').value.replace(/\D/g, '')) || 0; ov.remove(); ddeGui('ghi_da_tra', { ma: dde.ma, cach: cach, so: n }); }
+    if (e.target.id === 'ddeTraOk') { var n = Number(ov.querySelector('[data-sddo="so"]').value.replace(/\D/g, '')) || 0; ov.remove(); ddeGui('vagabond.don_erp.ghi_da_tra', { ma: dde.ma, cach: cach, so: n }); }
   });
 }
 async function ddeMoQr() {

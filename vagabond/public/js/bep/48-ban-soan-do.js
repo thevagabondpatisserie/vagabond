@@ -1036,6 +1036,15 @@ sdKhai('nop_ngan_hang', 'scrQuyNop', {
   dat: function (v) { QTM_NOP = { tk: (v && v.tk) || '' }; },
   luu: ['vagabond.quy_tien_mat.nop_ngan_hang']
 });
+/* v965 (Codex #951): Lên đơn, sửa đơn đặt bánh ERP (63, sau 48). Trạng thái nằm trọn ở ddeNhap() nên không
+   chụp ô nhập; ghép bằng dat() vào ddeKhoiPhuc. Mỗi đơn một bản nháp, đơn mới dùng khoá chung "moi". */
+sdKhai('don_dat_banh', 'scrDonErp', {
+  ten: 'Đơn đặt bánh', khongO: 1, lay: function () { return ddeNhap(); },
+  dat: function (v) { ddeMa = (v && v.ma) || ''; ddeKhoiPhuc = v || null; },
+  ma: function () { return ddeMa || ''; },
+  tieuDe: function (v) { return v ? [v.ma || 'Đơn mới', v.p && v.p.ten].filter(Boolean).join(' · ') : ''; },
+  luu: ['vagabond.don_erp.luu']
+});
 sdKhai('ctkm', 'kmSheetCtkm', {
   ten: 'Chương trình khuyến mãi', laHop: 1, lay: function () { return kmSua; },
   ghep: function (moi, v) { return v || moi; },
@@ -1088,6 +1097,7 @@ scrNopQuySua = sdBoc('nop_quy_sua', 'scrNopQuySua', scrNopQuySua);
 scrCongThucSua = sdBoc('cong_thuc', 'scrCongThucSua', scrCongThucSua);
 scrTraTruocTao = sdBoc('tra_truoc', 'scrTraTruocTao', scrTraTruocTao);
 scrTiecXuat = sdBoc('xuat_tiec', 'scrTiecXuat', scrTiecXuat);
+scrDonErp = sdBoc('don_dat_banh', 'scrDonErp', scrDonErp);
 scrEvSua = sdBoc('don_event', 'scrEvSua', scrEvSua);
 scrTqSua = sdBoc('tang_qua', 'scrTqSua', scrTqSua);
 scrTqLenDon = sdBoc('tang_qua_len_don', 'scrTqLenDon', scrTqLenDon);

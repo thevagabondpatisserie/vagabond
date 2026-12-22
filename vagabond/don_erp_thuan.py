@@ -14,6 +14,24 @@ DAU_LAM = "Cửa hàng làm và giao: "
 DAU_NHAN = "Nhận tại quầy: "
 # Cách trả ghi tay -> ô tiền của đơn.
 CACH_TRA = {"tien_mat": ("cash", "Tiền mặt"), "chuyen_khoan": ("transfer_money", "Chuyển khoản"), "the": ("charged_by_card", "Quẹt thẻ")}
+
+
+def da_tra_cach(o, cach):
+	"""Tổng khách đã trả bằng một cách. Chuyển khoản gồm cả phần sao kê đã báo về."""
+	return int(S.so(o.get(CACH_TRA[cach][0]))) + (int(S.tu_ngan_hang(o)) if cach == "chuyen_khoan" else 0)
+
+
+def ghi_tra(o, cach, so):
+	"""Tổng mới Sales ghi cho một cách -> (thân sửa, câu lỗi). Phần sao kê đã báo về không ghi lần hai."""
+	so, tong = int(S.so(so)), int(S.so(o.get("total_price_after_sub_discount")))
+	khac = int(S.so(o.get("prepaid"))) - da_tra_cach(o, cach)
+	if so < 0 or so + max(0, khac) > tong:
+		return None, "Số đã trả không được âm và không vượt tổng đơn %s." % S.vnd(tong)
+	nh = int(S.tu_ngan_hang(o)) if cach == "chuyen_khoan" else 0
+	if so < nh:
+		return None, "Sao kê đã báo về %s cho đơn này. Tổng chuyển khoản không được nhỏ hơn số đó." % S.vnd(nh)
+	return {CACH_TRA[cach][0]: so - nh}, ""
+
 VD_KHOA = ("Đang giao", "Đã giao")
 
 

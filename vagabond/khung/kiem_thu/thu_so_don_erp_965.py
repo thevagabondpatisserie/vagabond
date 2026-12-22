@@ -6,7 +6,9 @@ còn chỗ nào gọi thẳng API đơn của Pancake. Ghi thật ở kiem_that/
 import datetime
 import glob
 import os
+import json
 import re
+import subprocess
 import sys
 import types
 import unittest.mock as um
@@ -81,6 +83,58 @@ def _ngan_hang():
 	la("hai mã", [S.nhieu_ma(x) for x in ("VGB2701E0001", "CK VGB2701E0001 vgb2701e0002", "VGB2701E0001 VGB2701E0001", None)], [False, True, False, False])
 
 
+@ca("v965 chuyển khoản ghi tay trước, sao kê báo về sau: cùng một khoản thì không cộng hai lần; tổng Sales ghi gồm cả phần sao kê")
+def _ck_ghi_tay():
+	def ve(o, *gd):
+		than = S.ghi_ngan_hang(o, [{"name": n, "tien": v} for n, v in gd])
+		return S.ap_than(o, than, {}, THE) if than else o
+
+	def tay(o, so, cach="chuyen_khoan"):
+		than, loi = F.ghi_tra(o, cach, so)
+		return loi or S.ap_than(o, than, {}, THE)
+	tien = lambda o: (o["prepaid"], o.get("transfer_money") or 0, S.tu_ngan_hang(o))  # noqa: E731
+	o = ve(tay(_don(), 200000), ("GD1", 200000))
+	la("ghi tay rồi sao kê về", tien(o), (200000, 0, 200000))
+	la("quét lại", S.ghi_ngan_hang(o, [{"name": "GD1", "tien": 200000}]), None)
+	o = ve(tay(_don(), 200000), ("GD1", 120000))
+	la("về một phần", tien(o), (200000, 80000, 120000))
+	la("về nốt", tien(ve(o, ("GD1", 120000), ("GD2", 80000))), (200000, 0, 200000))
+	la("về nhiều hơn số ghi", tien(ve(tay(_don(), 100000), ("GD1", 250000))), (250000, 0, 250000))
+	o = ve(_don(), ("GD1", 150000))
+	la("sao kê về trước, ghi đúng số đó", tien(tay(o, 150000)), (150000, 0, 150000))
+	la("khách chuyển thêm không ghi mã đơn", tien(tay(o, 250000)), (250000, 100000, 150000))
+	la("dòng sao kê đã tính rồi không trừ lần nữa", tien(ve(tay(o, 250000), ("GD1", 150000), ("GD3", 30000))), (250000, 70000, 180000))
+	dung("nhỏ hơn sao kê thì báo", "150.000" in tay(o, 100000))
+	dung("quá tổng thì báo", "không vượt" in tay(o, 280001))
+	la("cách khác vẫn cộng", tien(tay(o, 130000, "tien_mat")), (280000, 0, 150000))
+	la("số hiện ở ô Chuyển khoản", (F.da_tra_cach(tay(o, 250000), "chuyen_khoan"), F.da_tra_cach(o, "tien_mat")), (250000, 0))
+
+
+@ca("v965 màn đơn mang theo số đơn đặt trước, tình trạng yêu cầu sản xuất như ở danh sách, cả đơn đã huỷ")
+def _erp_o_man():
+	from vagabond import don_erp as E
+	from vagabond import so_don
+
+	nhan = []
+
+	def gan(rows):
+		nhan.append((rows[0]["pancake_id"], rows[0]["tt"]))
+		rows[0].update({"so": "SO-GIA", "ycsx": "doi", "ycsx_phieu": ["MR-GIA"], "erp_loi": ""})
+	with um.patch.object(so_don, "_gan_erp", gan):
+		ra = [E._erp({"id": "VGB2701E0001", "status": s}) for s in (1, 3, 6, 7)]
+	la("trạng thái", nhan, [("VGB2701E0001", x) for x in ("cho_giao", "da_giao", "da_huy", "da_huy")])
+	la("đủ ô", ra[2], {"tt": "da_huy", "so": "SO-GIA", "erp_loi": "", "ycsx": "doi", "ycsx_phieu": ["MR-GIA"]})
+	with um.patch.object(so_don, "_gan_erp", lambda rows: 0):
+		la("chưa có phiếu", E._erp({"id": "VGB2701E0001", "status": 0}), {"tt": "cho_giao", "so": "", "erp_loi": "", "ycsx": "", "ycsx_phieu": []})
+
+
+@ca("v965 màn Đơn đặt bánh chạy thật: tự lưu bản gõ dở, mở lại điền đủ, không ra hai đơn; Đã báo bếp; tìm món trả lời muộn")
+def _man_don():
+	r = subprocess.run(["node", os.path.join(GOC, "khung", "kiem_thu", "hanh_vi", "don_erp_965.js")], capture_output=True, timeout=60)
+	kq = json.loads((r.stdout.decode().strip().splitlines() or ["{}"])[-1])
+	la("bộ hành vi", (kq.get("so"), kq.get("loi"), r.returncode), (7, [], 0))
+
+
 @ca("v965 tách đường API: danh sách, một đơn; mã QR, sản phẩm, nơi khác không phải đơn")
 def _duong():
 	g = "https://pos.gia/api/v1"
@@ -116,7 +170,7 @@ def _cua():
 
 	def chay(bat, co, doc_cu=True):
 		m = _Mang()
-		with um.patch.object(C, "bat", lambda: bat), um.patch.object(C, "_co_don", lambda: co), um.patch.object(C, "doc_pancake", lambda: doc_cu), \
+		with um.patch.object(C, "bat", lambda: bat), um.patch.object(C, "co_don", lambda: co), um.patch.object(C, "doc_pancake", lambda: doc_cu), \
 				um.patch.object(C, "tim", lambda p: [{"id": E}]), um.patch.object(C, "tao", lambda b: {"id": E}), \
 				um.patch.object(C, "sua", lambda a, b: {"id": a}), um.patch.object(C, "doc", lambda a: {"id": a} if a == E else None):
 			q = C.qua(m)
@@ -130,6 +184,39 @@ def _cua():
 	la("bật", chay(True, True), ([E, "55"], ["55"], E, E, 404, E, ["55"]))
 	la("bật, thôi đọc đơn cũ", chay(True, True, False)[:2], ([E], []))
 	la("tắt lại", chay(False, True), ([E, "55"], ["55"], "55", E, 404, E, [("post", "orders"), "55"]))
+
+
+@ca("v965 Pancake hỏng: tìm đúng mã đơn ERP vẫn ra, không hỏi Pancake; Vận đơn vẫn nhận đơn ERP và nói rõ phần thiếu; chưa có đơn ERP thì báo lỗi như cũ")
+def _pancake_hong():
+	from vagabond import cua_don as C
+	from vagabond import van_don as V
+	from vagabond.lib import PANCAKE
+
+	ds, goi = PANCAKE + "/shops/1/orders", []
+
+	class Hong:
+		def get(self, url, params=None, **k):
+			goi.append((params or {}).get("search"))
+			return C.TraLoi(503, {"message": "bận"})
+	with um.patch.object(C, "tim", lambda p: [{"id": "VGB2701E0001"}]), um.patch.object(C, "doc_pancake", lambda: True):
+		q = C._Cua(Hong())
+		r = q.get(ds, params={"search": "vgb2701e0001", "page_number": 1})
+		la("ra đơn, không hỏi Pancake", (r.status_code, [x["id"] for x in r.json()["data"]], goi), (200, ["VGB2701E0001"], []))
+		la("trang hai", q.get(ds, params={"search": "VGB2701E0001", "page_number": 2}).json()["data"], [])
+		la("tìm khác, khoảng ngày: danh sách thiếu thì phải báo hỏng", [q.get(ds, params=p).status_code for p in ({"search": "0900000001"}, {"startDateTime": 1})], [503, 503])
+
+	def no(*a):
+		raise ValueError("bận KHOA")
+	for co, mong in ((True, ["VGB2701E0001"]), (False, "ném")):
+		loi, ghi = [], []
+		with um.patch.object(V, "_keo_don", no), um.patch.object(C, "co_don", lambda: co), um.patch.object(C, "tim", lambda p: [{"id": "VGB2701E0001"}]), \
+				um.patch.object(V.frappe, "log_error", lambda *a, **k: ghi.append(a), create=True), \
+				um.patch.object(V.frappe, "get_traceback", lambda: "vết KHOA", create=True):
+			try:
+				kq = [x["id"] for x in V._keo_don_giao(None, "KHOA", 1, 2, loi)]
+			except ValueError:
+				kq = "ném"
+		la("Vận đơn khi %s đơn ERP" % ("có" if co else "chưa có"), (kq, len(loi), any("KHOA" in str(g) for g in ghi)), (mong, 1 if co else 0, False))
 
 
 @ca("v965 lỗi đơn trả như Pancake trả 422 kèm câu báo, không ném lạ; câu báo đổi đúng nơi giữ đơn")

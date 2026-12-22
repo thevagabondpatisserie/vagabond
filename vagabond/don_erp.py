@@ -54,6 +54,16 @@ def _ds_ch():
 	return so_don._ds_diem()
 
 
+def _erp(o):
+	"""Số đơn đặt trước ERP, tình trạng yêu cầu sản xuất, lỗi chưa vào ERP: cùng nguồn với thẻ ở danh sách."""
+	from vagabond import so_don
+
+	tt = o["status"]
+	r = {"pancake_id": o["id"], "tt": "da_huy" if tt in S.DA_HUY else "da_giao" if tt == S.TT_DA_NHAN else "cho_giao"}
+	so_don._gan_erp([r])
+	return {k: r.get(k) or "" for k in ("tt", "so", "erp_loi", "ycsx")} | {"ycsx_phieu": r.get("ycsx_phieu") or []}
+
+
 def _xem(ma):
 	r, o = _doc(ma)
 	giao = get_datetime(r.giao_luc) if r.giao_luc else None
@@ -62,8 +72,8 @@ def _xem(ma):
 		"phien_ban": str(get_datetime(r.modified)), "nguon": r.nguon or "", "huy_ly_do": r.huy_ly_do or "", "len_luc": str(r.creation)[:16],
 		"tien": {"hang": o["total_price"], "giam": sum(int(S.so(x.get("total_discount"))) for x in o["items"]) + int(S.so(o.get("total_discount"))),
 			"phi": int(S.so(o.get("shipping_fee"))), "tong": o["total_price_after_sub_discount"], "da_tra": o["prepaid"], "con": o["con_thu"]},
-		"tra": [{"k": k, "ten": ten, "so": int(S.so(o.get(o_tien)))} for k, (o_tien, ten) in t.CACH_TRA.items()],
-		"tu_ngan_hang": int(sum(S.so(v) for v in (o.get("bank_payments") or {}).values()))}
+		"tra": [{"k": k, "ten": ten, "so": t.da_tra_cach(o, k)} for k, (_o, ten) in t.CACH_TRA.items()],
+		"tu_ngan_hang": int(S.tu_ngan_hang(o)), "erp": _erp(o)}
 
 
 @frappe.whitelist()
@@ -180,12 +190,11 @@ def ghi_da_tra(ma=None, cach=None, so=None):
 	khoa = _ly_do_khoa(o)
 	if khoa:
 		frappe.throw(khoa, title="Chưa ghi được")
-	o_tien, ten = t.CACH_TRA[cach]
-	so = int(S.so(so))
-	khac = o["prepaid"] - int(S.so(o.get(o_tien)))
-	if so < 0 or so + max(0, khac) > o["total_price_after_sub_discount"]:
-		frappe.throw("Số đã trả không được âm và không vượt tổng đơn %s." % S.vnd(o["total_price_after_sub_discount"]))
-	_ghi(lambda: cua_don.sua(r.name, {o_tien: so}))
+	ten, so = t.CACH_TRA[cach][1], int(S.so(so))
+	than, loi = t.ghi_tra(o, cach, so)
+	if loi:
+		frappe.throw(loi, title="Chưa ghi được")
+	_ghi(lambda: cua_don.sua(r.name, than))
 	_vet(r.name, "Ghi khách đã trả %s: %s" % (ten, S.vnd(so)))
 	return dict(_xem(r.name), loi_nhan="Đã ghi %s %s." % (ten.lower(), S.vnd(so)))
 

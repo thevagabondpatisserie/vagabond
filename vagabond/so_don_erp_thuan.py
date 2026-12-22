@@ -143,7 +143,7 @@ def tinh_tien(o):
 	niem_yet = sum(so(x["variation_info"]["retail_price"]) * so(x["quantity"]) for x in o["items"])
 	giam = sum(so(x.get("total_discount")) for x in o["items"]) + so(o.get("total_discount"))
 	phai_tra = max(0, niem_yet - giam + so(o.get("shipping_fee")) + so(o.get("surcharge")))
-	da_tra = max(so(o.get("tra_truoc")), sum(so(o.get(k)) for k in O_TIEN) + sum(so(v) for v in (o.get("bank_payments") or {}).values()))
+	da_tra = max(so(o.get("tra_truoc")), sum(so(o.get(k)) for k in O_TIEN) + tu_ngan_hang(o))
 	o.update({"total_price": _tron(niem_yet), "total_price_after_sub_discount": _tron(phai_tra), "prepaid": _tron(da_tra),
 		"con_thu": _tron(max(0, phai_tra - da_tra))})
 	return o
@@ -241,11 +241,23 @@ def ghi_ngan_hang(o, gd):
 	moi = {g["name"]: _tron(g["tien"]) for g in gd or [] if _tron(g["tien"]) > 0}
 	if not moi or all(cu.get(k) == v for k, v in moi.items()):
 		return None
+	them = sum(max(0, v - so(cu.get(k))) for k, v in moi.items())
 	cu.update(moi)
 	ls = [x for x in o.get("payment_purchase_histories") or [] if x.get("transaction_id") not in moi]
 	ls += [{"type": "mbbank", "amount": moi[g["name"]], "date": str(g.get("luc") or ""), "result_code": "00", "transaction_id": g["name"]}
 		for g in gd if g["name"] in moi]
-	return {"bank_payments": cu, "payment_purchase_histories": ls}
+	ra = {"bank_payments": cu, "payment_purchase_histories": ls}
+	# Khoản đã ghi trước ở ô Chuyển khoản (Sales ghi tay, web ghi) nay sao kê báo về: chuyển sang phần sao
+	# kê chứ không cộng thêm. Khách chuyển thêm ngoài mã đơn thì Sales ghi lại tổng ở Ghi đã trả.
+	tay = so(o.get("transfer_money"))
+	if tay > 0 and them > 0:
+		ra["transfer_money"] = _tron(max(0, tay - them))
+	return ra
+
+
+def tu_ngan_hang(o):
+	"""Tiền sao kê đã báo về cho đơn."""
+	return _tron(sum(so(v) for v in ((o or {}).get("bank_payments") or {}).values()))
 
 
 def tach_duong(url, goc):

@@ -3272,6 +3272,8 @@ Nút này hiện khi quản trị đã bật "Bỏ Pancake, lên đơn trong ERP
 **Lưu ý**
 - Đơn vừa lưu có ngay ở Vận đơn, Kiểm bánh, danh sách đơn theo ngày nhận.
 - Bấm hai lần vì mạng chậm vẫn chỉ ra một đơn.
+- Đang gõ mà lỡ thoát hoặc tải lại trang: mở lại từ mục Phiếu đang soạn dở trên trang chủ.
+- Sales ghi chuyển khoản trước, sao kê báo về sau thì hệ thống chỉ tính một lần.
 - Khách trả tiền mặt, quẹt thẻ, hay chuyển khoản quên ghi mã: mở đơn bấm Ghi đã trả. Số này để nhân viên giao hàng biết còn thu bao nhiêu, không thay phiếu thu của Kế toán.
 
 ## Sửa, huỷ đơn đặt bánh trong ERP
@@ -3283,7 +3285,7 @@ Từ khoá: sửa đơn ERP, đổi món, đổi ngày, huỷ đơn, đơn bị 
 
 **Các bước**
 1. Mở đơn mã VGB, sửa ô cần đổi, bấm [[Lưu thay đổi]]. Vận đơn, Kiểm bánh đổi theo.
-2. Đơn có chip Đổi sau YCSX thì báo bếp rồi bấm Đã báo bếp.
+2. Khối Đơn đặt trước ERP ở đầu đơn cho biết bếp đã nhận yêu cầu chưa. Có chip Đổi sau YCSX hoặc Huỷ sau YCSX thì báo bếp rồi bấm [[Đã báo bếp]].
 3. Khách bỏ đơn: bấm Huỷ đơn, ghi lý do. Đơn huỷ không mở lại được, lên đơn mới.
 
 **Khi không sửa được**
@@ -3295,6 +3297,7 @@ Từ khoá: sửa đơn ERP, đổi món, đổi ngày, huỷ đơn, đơn bị 
 
 **Lưu ý**
 - Món giữ giá lúc lên đơn dù bảng giá đổi sau đó.
+- Sửa dở chưa lưu thì lần sau mở đơn, hệ thống hỏi có làm tiếp không.
 - Khách đã trả tiền mà huỷ: làm hoàn tiền ở màn Đơn huỷ.
 - Mỗi lần sửa có ghi lại ai đổi gì, lúc nào.
 - Đơn cũ lên trên Pancake trước ngày chuyển vẫn sửa trên Pancake.

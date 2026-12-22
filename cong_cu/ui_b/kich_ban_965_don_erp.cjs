@@ -16,7 +16,8 @@ var DON = { ma: MA, tt: 0, tt_ten: 'Mới', khoa: '', phien_ban: 'PB1', nguon: '
     ngay: '2027-01-03', khung_gio: '13h - 15h', mon: [{ dong: 'a', ma: 'M1', ten: 'Classic Panettone 680gr', sl: 2, gia: 760000, giam: 0, anh: '', qua: 0 }, { dong: 'b', ma: 'M2', ten: 'Nến số', sl: 1, gia: 27000, giam: 0, anh: '', qua: 0 }],
     phi_giao: 30000, giam: 50000, loi_chuc: 'Chúc mừng năm mới cô Lan', ghi_chu: 'Ít ngọt', the: [33], hd: 1, mst: '0100000000', ten_cty: 'Công ty TNHH Mẫu Thử', dia_chi_cty: '1 Đường Giả', email_hd: 'ketoan@mau.vn' },
   tien: { hang: 1547000, giam: 50000, phi: 30000, tong: 1527000, da_tra: 500000, con: 1027000 },
-  tra: [{ k: 'tien_mat', ten: 'Tiền mặt', so: 0 }, { k: 'chuyen_khoan', ten: 'Chuyển khoản', so: 500000 }, { k: 'the', ten: 'Quẹt thẻ', so: 0 }], tu_ngan_hang: 0 };
+  tra: [{ k: 'tien_mat', ten: 'Tiền mặt', so: 0 }, { k: 'chuyen_khoan', ten: 'Chuyển khoản', so: 500000 }, { k: 'the', ten: 'Quẹt thẻ', so: 0 }], tu_ngan_hang: 500000,
+  erp: { tt: 'cho_giao', so: 'SAL-ORD-2027-00012', erp_loi: '', ycsx: 'doi', ycsx_phieu: ['MAT-MR-2027-00031'] } };
 dl['vagabond.don_erp.mo'] = { message: CHUNG };
 dl['vagabond.don_erp.tim_mon'] = { message: [{ ma: 'M1', ten: 'Classic Panettone 680gr', gia: 760000, anh: '' }, { ma: 'M3', ten: 'Bánh sinh nhật Candle 18cm', gia: 890000, anh: '' }] };
 dl['vagabond.don_erp.luu'] = { message: Object.assign({}, DON, { loi_nhan: 'Đã lên đơn ' + MA + '.' }) };
@@ -44,6 +45,13 @@ async function chuoi(t) {
   var o = gui[0]; try { o = decodeURIComponent(o.replace(/\+/g, ' ')); } catch (e) {}
   sai(gui.length === 1 && /TCV/.test(o) && /9h - 11h/.test(o) && /M3/.test(o) && /khoa_gui/.test(o), 'dữ liệu gửi sai: ' + o);
 }
+/* Gõ dở, tải lại cả trang thật, mở lại đơn: hỏi làm tiếp, chữ còn nguyên. */
+async function nhapDo(t) {
+  await moSua(t); await t.fill('[data-sddo="ghi_chu"]', 'Ghi chú đang gõ dở'); await t.waitForTimeout(900);
+  await t.reload(); await t.waitForSelector('[data-sddthe]'); await t.evaluate(function () { document.querySelector('[data-sddthe]').click(); });
+  await t.waitForSelector('[data-hc="tiep"]'); await t.click('[data-hc="tiep"]'); await t.waitForSelector('#ddeBo'); await t.waitForTimeout(400);
+  sai(await t.inputValue('[data-sddo="ghi_chu"]') === 'Ghi chú đang gõ dở', 'mất chữ gõ dở sau khi tải lại trang');
+}
 module.exports = [
   { ten: 'nut-len-don', cho: '.gwrap', du_lieu: dl, mo: goc[0].mo },
   { ten: 'len-don-moi', cho: '.gwrap', du_lieu: dl, mo: moMoi },
@@ -52,6 +60,8 @@ module.exports = [
   { ten: 'sua-giua', cho: '.gwrap', du_lieu: dlSua, mo: async function (t) { await moSua(t); await duoi(t, '#ddeYc'); } },
   { ten: 'sua-duoi', cho: '.gwrap', du_lieu: dlSua, mo: async function (t) { await moSua(t); await duoi(t, '#ddeHuy'); } },
   { ten: 'ghi-tra', cho: '.gwrap', du_lieu: dlSua, mo: async function (t) { await moSua(t); await t.click('#ddeTra'); await t.waitForSelector('#ddeTraOk'); await t.waitForTimeout(300); } },
+  { ten: 'ghi-tra-ck', cho: '.gwrap', du_lieu: dlSua, mo: async function (t) { await moSua(t); await t.click('#ddeTra'); await t.waitForSelector('#ddeTraOk'); await t.click('[data-ddecach="chuyen_khoan"]'); await t.waitForTimeout(300); } },
+  { ten: 'nhap-do', cho: '.gwrap', du_lieu: dlSua, mo: nhapDo },
   { ten: 'huy-don', cho: '.gwrap', du_lieu: dlSua, mo: async function (t) { await moSua(t); await t.click('#ddeHuy'); await t.waitForSelector('#ddeHuyOk'); await t.waitForTimeout(300); } },
   { ten: 'don-khoa', cho: '.gwrap', du_lieu: dlKhoa, mo: moSua },
   { ten: 'them-mon', cho: '.gwrap', du_lieu: dl, mo: async function (t) { await moMoi(t); await t.click('#ddeThem'); await t.waitForSelector('[data-ddechon]'); await t.waitForTimeout(300); } }
