@@ -135,7 +135,54 @@ def _erp_o_man():
 def _man_don():
 	r = subprocess.run(["node", os.path.join(GOC, "khung", "kiem_thu", "hanh_vi", "don_erp_965.js")], capture_output=True, timeout=60)
 	kq = json.loads((r.stdout.decode().strip().splitlines() or ["{}"])[-1])
-	la("bộ hành vi", (kq.get("so"), kq.get("loi"), r.returncode), (8, [], 0))
+	la("bộ hành vi", (kq.get("so"), kq.get("loi"), r.returncode), (9, [], 0))
+
+
+@ca("v975 thẻ Tạo đơn: ngày giờ đã qua thì chặn; nhắc đơn trùng, giao gấp dưới 3 giờ, thiếu bánh hôm nay; đơn ngày khác không nhắc gấp hay thiếu bánh")
+def _nhac_the():
+	from vagabond import hop_thu_thuan as T
+
+	luc = datetime.datetime(2027, 1, 3, 11, 0)
+	p = lambda ngay="2027-01-03", kg="15h - 17h", mon=(): {"ngay": ngay, "khung_gio": kg, "sdt": "0900000001", "mon": list(mon)}  # noqa: E731
+	la("đã qua", [[o for o, _c in T.moc_da_qua(x, luc)] for x in (p("2027-01-02"), p(kg="9h - 11h"), p(kg="10h - 12h"), p("2027-01-04", "9h - 11h"), p(""), p(kg=""))],
+		[["ngay"], ["khung_gio"], [], [], [], []])
+	la("không có chuyện", T.nhac_don(p(), luc, [], {}), [])
+	la("gấp", [len(T.nhac_don(p(kg=k), luc, [], {})) for k in ("13h - 15h", "14h - 16h", "11h - 13h")], [1, 0, 1])
+	r = T.nhac_don(p(), luc, [{"ma": "VGB1", "tien": 1250000}, {"ma": "9001", "tien": 0}], {})
+	dung("trùng: " + str(r), len(r) == 1 and "VGB1 (1.250.000 đ), 9001." in r[0] and "0900000001" in r[0])
+	mon = [{"ma": "A", "ten": "Bánh A", "sl": 1}, {"ma": "A", "ten": "Bánh A", "sl": 2}, {"ma": "B", "ten": "Bánh B", "sl": 1}, {"ma": "C", "ten": "Bánh C", "sl": 9}]
+	la("thiếu bánh cộng dòng cùng mã, món ngoài bảng không nhắc", T.nhac_don(p(mon=mon), luc, [], {"A": 2, "B": 1}), ["Bánh A: Kiểm bánh hôm nay còn bán được 2, đơn cần 3."])
+	la("số âm hiện 0", "còn bán được 0" in T.nhac_don(p(mon=mon[2:3]), luc, [], {"B": -1})[0], True)
+	la("ngày mai không nhắc thiếu bánh", T.nhac_don(p("2027-01-04", "9h - 11h", mon), luc, [], {"A": 0}), [])
+
+
+@ca("v975 người bán của hoá đơn: Sales chốt đơn trên thẻ đứng trước người bấm máy; đơn không lên từ thẻ, tài khoản máy hay đã xoá thì theo cách cũ")
+def _nguoi_ban():
+	from vagabond import nguoi_ban as N
+
+	class Hd(dict):
+		def is_new(self):
+			return True
+
+		def set(self, k, v):
+			self[k] = v
+
+	don = {"P1": "sales@mau.vn", "P2": "Administrator", "P3": "da-xoa@mau.vn"}
+	db = um.Mock()
+	db.get_value = lambda dt, loc, o: don.get(loc.get("don_pancake")) or ("sales2@mau.vn" if loc.get("phieu_dat") == "SO-1" else None)
+	db.exists = lambda dt, ma: ma != "da-xoa@mau.vn"
+
+	def ai(nen=True, **o):
+		h = Hd(o)
+		with um.patch.object(frappe, "db", db, create=True), um.patch.object(N, "_dang_chay_nen", lambda: nen), \
+				um.patch.object(frappe, "session", types.SimpleNamespace(user="ketoan@mau.vn"), create=True):
+			N.truoc_khi_luu(h)
+		return h.get(N.O)
+	la("máy dựng", [ai(custom_pancake_id=x) for x in ("P1", "P2", "P3", "P9")], ["sales@mau.vn", None, None, None])
+	la("kế toán bấm đồng bộ", ai(False, custom_pancake_id="P1"), "sales@mau.vn")
+	la("theo phiếu đặt", ai(items=[{"sales_order": "SO-1"}, {"sales_order": "SO-1"}]), "sales2@mau.vn")
+	la("bán tại quầy", ai(False), "ketoan@mau.vn")
+	la("đã gán tay thì giữ", ai(custom_pancake_id="P1", vgb_nguoi_ban="quanly@mau.vn"), "quanly@mau.vn")
 
 
 @ca("v965 tách đường API: danh sách, một đơn; mã QR, sản phẩm, nơi khác không phải đơn")

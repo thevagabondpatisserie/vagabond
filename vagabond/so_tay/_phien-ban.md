@@ -16,9 +16,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Lên đơn đặt bánh ngay trong ERP, không qua Pancake
 - Sửa, huỷ đơn đặt bánh trong ERP
 - Bỏ Pancake, chuyển mọi đơn vào ERP
+- Hệ thống nhắc gì trước khi tạo đơn, đơn tính hoa hồng cho ai
 Mới: Thẻ Tạo đơn trong chat nay mở được ở Quản lý đơn hàng đặt trước cho khách gọi điện, tới tiệm; sửa được cả đơn web, đơn tặng. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
 Mới: Một công tắc hẹn ngày đưa đơn web, chat, đơn tặng, đơn lên tay vào ERP, không gửi sang Pancake. Mặc định tắt. | Bỏ Pancake, chuyển mọi đơn vào ERP
-Việc Sales / Quầy: Khi công tắc bật, thôi lên đơn trên Pancake; bấm + Lên đơn ở Quản lý đơn hàng đặt trước. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
+Mới: Bấm Tạo đơn thì hệ thống chặn ngày giờ đã qua, nhắc đơn trùng số cùng ngày, giao gấp dưới 3 giờ, thiếu bánh hôm nay. | Hệ thống nhắc gì trước khi tạo đơn, đơn tính hoa hồng cho ai
+Mới: Sales chốt đơn trên thẻ tự sang ô Người bán của hoá đơn để tính hoa hồng, không phải gán tay. | Hệ thống nhắc gì trước khi tạo đơn, đơn tính hoa hồng cho ai
+Việc Sales / Quầy: Khi công tắc bật, thôi lên đơn trên Pancake; bấm + Tạo đơn ở Quản lý đơn hàng đặt trước. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
 
 ## v974
 - Xem, gửi thử và tạo mẫu tin Zalo

@@ -14,7 +14,7 @@ from contextlib import ExitStack, contextmanager
 from unittest.mock import patch
 
 import frappe
-from frappe.utils import add_days, flt, today
+from frappe.utils import add_days, flt, get_datetime, today
 
 from vagabond import cua_don as C
 from vagabond import don_erp as E
@@ -54,7 +54,7 @@ def _canh():
 			frappe.db.set_single_value(C.CD, o, v, update_modified=False)
 		C.quen()
 		st.callback(C.quen)
-		cfg = lambda: frappe._dict(pancake_shop_id="THU")  # noqa: E731
+		cfg = lambda: frappe._dict(pancake_shop_id="965")  # noqa: E731
 		for p in (patch.object(frappe.db, "commit", lambda *a, **k: None), patch("vagabond.lib.cfg", cfg), patch("vagabond.lib.key", lambda *a: "THU"),
 				patch("vagabond.pickup.ds", lambda *a, **k: [CUA_HANG]), patch.object(D, "_sales_hop_le", lambda: {frappe.session.user}),
 				patch.object(C, "_giu_ben", lambda: None), patch.object(C, "_keo_ngay", lambda giao: None), patch("requests.get", _cam_mang),
@@ -74,6 +74,11 @@ def _p(ma, sl=2, **k):
 	return dict({"ten": "Khách Kiểm 965", "sdt": "0900000965", "nguoi_nhan_la_nguoi_dat": 1, "tai_quay": 0, "cua_hang": "KT965", "dia_chi": "1 Đường Giả, Phường Mẫu, TP Thử",
 		"ngay": NGAY, "khung_gio": "9h - 11h", "mon": [{"ma": ma, "sl": sl}], "phi_giao": 30000, "mien_phi": 0, "giam": 10000, "ly_do_giam": "Khách quen",
 		"loi_chuc": "Chúc vui", "ghi_chu": "Ít ngọt", "the": [], "thanh_toan": "chuyen_khoan", "sales": frappe.session.user, "vat": 0}, **k)
+
+
+def _sales_moi():
+	return frappe.get_doc({"doctype": "User", "email": "sales965-%s@vidu.test" % frappe.generate_hash(length=6), "first_name": "Sales Kiểm 965",
+		"send_welcome_email": 0}).insert(ignore_permissions=True).name
 
 
 def _nhap(p):
@@ -165,6 +170,36 @@ def _vong_doi():
 		la("không bút toán, hoá đơn, phiếu thu", _so_sach(d["ma"]), (0, 0, 0))
 
 
+@ca("v975 nhắc trước khi tạo đơn: đơn trùng số cùng ngày đọc từ sổ đơn ERP, Vận đơn, thẻ chat, mỗi đơn kể một lần, bỏ đơn huỷ; thiếu bánh theo Kiểm bánh hôm nay; chưa bấm Vẫn tạo thì chưa có đơn")
+def _nhac_truoc():
+	ma = _banh(100000)
+	with _canh():
+		n = _nhap(_p(ma))
+		la("chưa có đơn nào thì không nhắc", D._nhac(n), [])
+		a = khong_nem("đơn đầu", lambda: D.len_don(n, 1))["ma_don"]
+		_keo()
+		dung("đã có Vận đơn", bool(_vd(a)))
+		n2 = _nhap(_p(ma))
+		r = khong_nem("đơn hai", lambda: D.len_don(n2, 1))
+		la("nhắc đúng một đơn", (r.get("ok"), len(r.get("nhac") or []), (r.get("nhac") or [""])[0].count("VGB")), (0, 1, 1))
+		la("chưa tạo", frappe.db.get_value(D.DT, n2, "trang_thai"), "Nháp")
+		la("ngày khác thì không trùng", D._don_trung(n2, "0900000965", str(add_days(NGAY, 1))), [])
+		la("số khác thì không trùng", D._don_trung(n2, "0900000966", NGAY), [])
+		khong_nem("huỷ đơn đầu", lambda: E.doi_trang_thai(a, 6, "Khách đổi ý"))
+		_keo()
+		la("đơn huỷ không tính", D._nhac(n2), [])
+		chat = frappe.get_doc({"doctype": D.DT, "trang_thai": "Đã lên đơn", "ma_don": "KT-965", "don_pancake": "965965", "tong": 50000,
+			"du_lieu": json.dumps(_p(ma), ensure_ascii=False)}).insert(ignore_permissions=True)
+		la("đơn chat bên Pancake chưa sang Vận đơn", D._don_trung(n2, "0900000965", NGAY), [{"ma": "KT-965", "tien": 50000}])
+		frappe.db.set_value(D.DT, chat.name, "huy_luc", today(), update_modified=False)
+		la("đơn chat đã huỷ", D._don_trung(n2, "0900000965", NGAY), [])
+		with patch.object(D, "nowdate", lambda: NGAY), patch.object(D, "now_datetime", lambda: get_datetime(NGAY + " 05:00:00")):
+			frappe.get_doc({"doctype": "Kiem Banh Ngay", "ngay": NGAY, "dong": [{"ma_hang": ma, "ten_banh": "Bánh kiểm 965", "sx": 1}]}).insert(ignore_permissions=True)
+			la("thiếu bánh", ["đơn cần 2" in x for x in D._nhac(n2)], [True])
+		with patch.object(D, "now_datetime", lambda: get_datetime(NGAY + " 11:00:00")):
+			nem("khung giờ đã qua thì không tạo", lambda: D.len_don(n2))
+
+
 @ca("v965 đường API đơn cũ (web, chat, đơn tặng) vào sổ đơn ERP: không ra mạng, giá theo ERP, đọc lại theo mã, theo ngày, theo số điện thoại; ngày công tắc chưa tới thì không")
 def _cua_api():
 	import requests
@@ -205,7 +240,7 @@ def _sua_don_web():
 	with _canh():
 		r = khong_nem("đơn web vào", lambda: C.qua(requests).post(PANCAKE + "/shops/1/orders", json={"bill_full_name": "Khách Kiểm 965", "bill_phone_number": "0900000965",
 			"estimate_delivery_date": NGAY + "T03:00:00", "shipping_fee": 20000, "note": "Dòng một\nDòng hai", "items": [{"variation_id": ma, "quantity": 2},
-			{"variation_id": ma, "quantity": 1, "is_bonus_product": True}], "shipping_address": {"full_name": "Khách Kiểm 965", "phone_number": "0900000965", "address": "1 Đường Giả, Phường Mẫu"}}))
+			{"variation_id": ma, "quantity": 1, "is_bonus_product": True, "discount_each_product": 100000}], "shipping_address": {"full_name": "Khách Kiểm 965", "phone_number": "0900000965", "address": "1 Đường Giả, Phường Mẫu"}}))
 		d = r.json()["data"]["id"]
 		k = khong_nem("mở thẻ", lambda: SD.mo_sua_don(d))
 		la("ô của thẻ", (k["sua"]["don_goc"], k["sua"]["tong_cu"], k["p"]["ghi_chu"], [(m["sl"], m["qua"]) for m in k["p"]["mon"]]), (1, 220000, "Dòng một\nDòng hai", [(2, 0), (1, 1)]))
@@ -269,9 +304,9 @@ def _tien():
 def _hoa_don():
 	from vagabond import ban_hang
 
-	ma, ct = _banh(108000), nen.cong_ty()
-	with _canh():
-		d = _len(_p(ma, phi_giao=0, giam=16000))["ma"]
+	ma, ct, sales = _banh(108000), nen.cong_ty(), _sales_moi()
+	with _canh(), patch.object(D, "_sales_hop_le", lambda: {sales}):
+		d = _len(_p(ma, phi_giao=0, giam=16000, sales=sales))["ma"]
 		khong_nem("khách chốt", lambda: E.doi_trang_thai(d, 1))
 		o = C.doc(d)
 		la("tổng đơn", o["total_price_after_sub_discount"], 200000)
@@ -283,7 +318,8 @@ def _hoa_don():
 				patch("vagabond.nhap_khach.khach_cho_don", lambda *a: khach):
 			khong_nem("lập nháp", lambda: ban_hang._upsert_hoa_don(o, today(), ct, khach))
 			khong_nem("đồng bộ lại", lambda: ban_hang._upsert_hoa_don(C.doc(d), today(), ct, khach))
-		ds = frappe.get_all("Sales Invoice", filters={"custom_pancake_id": d}, fields=["name", "docstatus", "grand_total", "rounded_total"])
+		ds = frappe.get_all("Sales Invoice", filters={"custom_pancake_id": d}, fields=["name", "docstatus", "grand_total", "rounded_total", "vgb_nguoi_ban"])
+		la("Sales chốt đơn sang Người bán dù máy lập tờ", [x.vgb_nguoi_ban for x in ds], [sales])
 		la("một hoá đơn nháp bằng tổng đơn", [(x.docstatus, flt(x.rounded_total) or flt(x.grand_total)) for x in ds], [(0, 200000.0)])
 		la("không bút toán", frappe.db.count("GL Entry", {"voucher_no": ["in", [x.name for x in ds] or [""]]}), 0)
 		dung("đơn ERP khoá theo hoá đơn đã ghi sổ", bool(F.ly_do_khoa(1, "", 1)))

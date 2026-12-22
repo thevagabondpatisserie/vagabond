@@ -80075,7 +80075,7 @@ async function scrSoDonDatTruoc() {
   var an = (kq.an || []).length ? '<div style="font-size:13px;color:#b45309;margin:4px 16px">Chưa đọc được: ' +
     kq.an.map(function (x) { return h((kq.nguon || []).filter(function (n) { return n.k === x.nguon; }).map(function (n) { return n.ten; })[0] || x.nguon) + ' (' + h(x.ly_do) + ')'; }).join(', ') + '</div>' : '';
   /* v965, v975: sổ đơn ERP bật thì Sales lên đơn ngay ở đây, bằng đúng thẻ Tạo đơn của Chat tư vấn khách. */
-  var lenDon = kq.len_don ? '<div style="padding:8px 14px 2px"><button class="btn" id="sddLenDon" style="margin:0;width:100%;min-height:48px">+ Lên đơn</button></div>' : '';
+  var lenDon = kq.len_don ? '<div style="padding:8px 14px 2px"><button class="btn" id="sddLenDon" style="margin:0;width:100%;min-height:48px">+ Tạo đơn</button></div>' : '';
   var html = lenDon + dsCongCu(cc) + nutNgay + an + sddTomTat(locTt, kq, ngayLe || sdd.ngay === 'tre_giao' ? 0 : goDiem.filter(function (r) { return r.tre && (!sdd.nguon || r.nguon === sdd.nguon); }).length) + sddChuanBi(loc) + '<div id="sddDs">' + sddVeDs(loc, kq) + '</div>' +
     '<div style="font-size:13px;color:#344054;margin:10px 16px 18px;line-height:1.5">Đơn web giao tận nơi tính cho ' +
     (kq.diem_giao_web ? h(sddTenDiem(kq, kq.diem_giao_web) || kq.diem_giao_web) : 'điểm chưa chọn (vào chip Chưa rõ điểm)') +
@@ -107517,7 +107517,15 @@ function htkVeDon(kb, ht, S2, o) {
     try {
       if (!khoa && !(await htkLuuNhap(ht, S2))) return;
       busy(true);
-      var r = await api(HTK_D + 'len_don', { ma: S2.ma });
+      var r = await api(HTK_D + 'len_don', { ma: S2.ma, soat: 1 });
+      if ((r.nhac || []).length) {
+        /* v975: đơn trùng, giao gấp, thiếu bánh. Chỉ hiện khi có chuyện, Sales vẫn quyết. */
+        busy(false);
+        var tiep = await confirmSheet('Đọc lại trước khi tạo đơn', r.nhac.map(function (c) { return '- ' + c; }).join('\n'), 'Vẫn tạo đơn');
+        if (!tiep || !song()) return;
+        busy(true);
+        r = await api(HTK_D + 'len_don', { ma: S2.ma });
+      }
       busy(false);
       toast(r.loi_nhan || 'Đã gửi.', 5000);
       if (r.ok && !o.ngoai && p.thanh_toan === 'chuyen_khoan' && song()) {

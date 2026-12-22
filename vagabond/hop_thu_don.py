@@ -607,7 +607,13 @@ def xem_tong(du_lieu=None, ma_sua=None):
 	else:
 		p, loi = _sach(du_lieu)
 	return {"tong": t.tinh_tong(p["mon"], p["phi_giao"], p["mien_phi"], p["giam"], 0), "mon": p["mon"], "loi": loi,
-		"thieu": t.thieu_de_len_don(p), "o_thieu": [o for o, _c in t.o_thieu(p)]}
+		"thieu": [c for _o, c in _thieu_nhap(p, ma_sua)], "o_thieu": [o for o, _c in _thieu_nhap(p, ma_sua)]}
+
+
+def _thieu_nhap(p, ma_sua=None):
+	"""Mọi chỗ còn thiếu, sai của đơn trên thẻ. MỘT nguồn cho lúc soạn, lúc lưu nháp và lúc tạo đơn.
+	Đơn đang sửa giữ được ngày cũ nên không xét ngày giờ đã qua."""
+	return t.o_thieu(p) + ([] if ma_sua else t.moc_da_qua(p, now_datetime()))
 
 
 @frappe.whitelist(methods=["POST"])
@@ -655,7 +661,7 @@ def luu_nhap(ht=None, ma=None, du_lieu=None, phien_ban=None):
 	# ra phiên bản của máy khác vừa lưu chen, máy này lần sau sẽ lưu đè mà không thấy xung đột.
 	pb = _phien_ban(d.modified)
 	frappe.db.commit()
-	return {"ok": 1, "ma": d.name, "tong": tong, "thieu": t.thieu_de_len_don(p), "o_thieu": [o for o, _c in t.o_thieu(p)],
+	return {"ok": 1, "ma": d.name, "tong": tong, "thieu": [c for _o, c in _thieu_nhap(p)], "o_thieu": [o for o, _c in _thieu_nhap(p)],
 		"phien_ban": pb, "khach": h.khach or ""}
 
 
@@ -964,6 +970,46 @@ def _tim_tren_pancake(c, k, ma, sdt):
 	return t.tim_don_cua_nhap((r.json() or {}).get("data") or [], ma)
 
 
+def _don_trung(ma, sdt, ngay):
+	"""[{ma, tien}] đơn còn hiệu lực cùng số người đặt, cùng ngày nhận, ở mọi nguồn: sổ đơn ERP, Vận đơn
+	(đơn Pancake, web), đơn lên từ thẻ chưa sang Vận đơn. Một đơn nằm ở nhiều nơi chỉ kể một lần."""
+	so = "".join(c for c in str(sdt or "") if c.isdigit())[-9:]
+	if len(so) < 9:
+		return []
+	cung, ra = lambda x: "".join(c for c in str(x or "") if c.isdigit())[-9:] == so, {}
+	for r in frappe.get_all(cua_don.DT, filters={"giao_luc": ["between", [ngay + " 00:00:00", ngay + " 23:59:59"]],
+			"trang_thai": ["not in", list(SD.DA_HUY)]}, fields=["name", "sdt", "phai_tra"], limit_page_length=0):
+		if cung(r.sdt):
+			ra[r.name] = {"ma": r.name, "tien": r.phai_tra or 0}
+	for r in frappe.get_all("Van Don", filters={"ngay_giao": ngay, "trang_thai": ["!=", "Huỷ"], "la_dieu_chuyen": ["in", [0, None]]},
+			fields=["name", "ma_don", "pancake_id", "sdt"], limit_page_length=0):
+		if cung(r.sdt):
+			ra.setdefault(str(r.pancake_id or r.name), {"ma": r.ma_don or r.name, "tien": 0})
+	for r in frappe.get_all(DT, filters={"trang_thai": "Đã lên đơn", "name": ["!=", ma], "huy_luc": ["is", "not set"],
+			"du_lieu": ["like", '%"ngay": "' + ngay + '"%']}, fields=["name", "ma_don", "don_pancake", "tong", "du_lieu"], limit_page_length=0):
+		# Đơn đã sang sổ đơn ERP thì sổ đó quyết còn hiệu lực hay không.
+		if not cua_don.la_ma(r.don_pancake) and cung((json.loads(r.du_lieu or "{}") or {}).get("sdt")):
+			ra[str(r.don_pancake or r.name)] = {"ma": r.ma_don or r.name, "tien": r.tong or 0}
+	return list(ra.values())
+
+
+def _nhac(ma):
+	"""Điều Sales cần đọc lại trước khi tạo đơn. Đọc hỏng thì thôi nhắc, không cản tạo đơn."""
+	d = frappe.db.get_value(DT, ma, ["trang_thai", "du_lieu"], as_dict=True)
+	if not d or d.trang_thai != "Nháp":
+		return []
+	try:
+		p = _them_gia(json.loads(d.du_lieu or "{}"))
+		if _thieu_nhap(p):
+			return []
+		con = {r.ma_hang: cint(r.co_the_ban) for r in frappe.get_all("Kiem Banh Dong", filters={"parent": "KB-" + nowdate(), "parenttype": "Kiem Banh Ngay"},
+			fields=["ma_hang", "co_the_ban"], limit_page_length=0)} if p["ngay"] == nowdate() else {}
+		return t.nhac_don(p, now_datetime(), _don_trung(ma, p.get("sdt"), p["ngay"]), con)
+	except Exception:
+		frappe.log_error(title="Tạo đơn: chưa soát được đơn trùng, thiếu bánh", message=frappe.get_traceback())
+		return []
+
+
 def _gan_don(d, ht, p, pid, did, phieu_dat=None, chu_noi_bo=None):
 	d.don_pancake = pid
 	d.ma_don = did
@@ -1009,12 +1055,16 @@ def _ghi_noi_bo(ht, chu):
 
 
 @frappe.whitelist(methods=["POST"])
-def len_don(ma=None):
-	"""Gửi bản nháp sang Pancake POS. Bấm lại nhiều lần vẫn chỉ ra một đơn."""
+def len_don(ma=None, soat=0):
+	"""Gửi bản nháp sang Pancake POS. Bấm lại nhiều lần vẫn chỉ ra một đơn.
+	soat=1: có điều cần Sales đọc lại (đơn trùng, giao gấp, thiếu bánh) thì trả danh sách, chưa tạo đơn."""
 	from vagabond import don_hang, don_web
 	from vagabond.lib import cfg, key
 
 	hop_thu._kiem()
+	nhac = _nhac(ma) if cint(soat) else []
+	if nhac:
+		return {"ok": 0, "nhac": nhac}
 	from vagabond import don_chat_erp
 
 	# Đơn ngoài chat luôn vào sổ đơn ERP, không theo công tắc riêng của đơn chat.
@@ -1050,7 +1100,7 @@ def len_don(ma=None):
 		d.trang_thai = "Nháp"
 	# Soi lại mã món và Sales ở cửa ghi (người khác có thể đã tắt món, khoá tài khoản).
 	p, loi = _sach(p)
-	thieu = loi + t.thieu_de_len_don(p)
+	thieu = loi + [c for _o, c in _thieu_nhap(p)]
 	if thieu:
 		d.save(ignore_permissions=True)
 		frappe.db.commit()
@@ -1116,7 +1166,7 @@ def _len_don_erp(ma):
 		frappe.throw("Bản nháp này đã gửi sang Pancake trước khi bật lên đơn ERP. Kiểm đơn trên Pancake, không lên lại ở đây.",
 			title="Đơn đang ở Pancake")
 	p, loi = _sach(_them_gia(json.loads(d.du_lieu or "{}")))
-	thieu = loi + t.thieu_de_len_don(p)
+	thieu = loi + [c for _o, c in _thieu_nhap(p)]
 	_tt, loi_tt = don_chat_erp.cach_tra(p.get("thanh_toan"))
 	if loi_tt and loi_tt not in thieu:
 		thieu.append(loi_tt)

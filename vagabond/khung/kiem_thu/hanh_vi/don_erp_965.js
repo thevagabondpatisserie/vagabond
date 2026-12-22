@@ -63,6 +63,7 @@ function mayChu(kho) {
     if (m === D + 'mo_tao_don') return sao(may.nhap || the());
     if (m === D + 'luu_nhap') { if (may.cham) await new Promise(function (r) { may.tha = r; }); may.nhap = the({ ma: 'NHAP-1', p: JSON.parse(a.du_lieu) }); return { ok: 1, ma: 'NHAP-1', phien_ban: 'P1', thieu: [], o_thieu: [], khach: may.khach || '' }; }
     if (m === D + 'xem_tong') return { tong: { tong: 1 }, loi: [], thieu: [], o_thieu: [] };
+    if (m === D + 'len_don' && a.soat && may.nhac) return { ok: 0, nhac: may.nhac };
     if (m === D + 'len_don') { may.nhap = null; return { ok: 1, ma_don: 'VGB2701E0009', loi_nhan: 'Đã lên đơn VGB2701E0009.' }; }
     if (m === X + 'mo_sua_don') { if (may.khoa) throw new Error('Đơn đang giao.'); return sao(may.the_sua); }
     if (m === X + 'xem_sua') return { thay_doi: ['Bánh Giả: 2 thành 3'], tong_cu: 1, tong_moi: 2, da_tra: 0, cau: 'Khách còn phải trả 2.', loi: [] };
@@ -84,9 +85,18 @@ var CA = {
     await a.go('ten', 'Khách Gọi'); await a.go('sdt', '0900000001'); await a.tua();
     var l = may.da('luu_nhap'); bang('nháp', [l.length, l[0].ht, JSON.parse(l[0].du_lieu).ten], [1, '', 'Khách Gọi']);
     bang('khách cũ, còn chữ', [a.chu().indexOf('Khách cũ') >= 0, a.q('[data-o="ten"]').value], [true, 'Khách Gọi']);
-    await a.bam('[data-lendon]'); bang('lên đơn', may.da('len_don'), [{ ma: 'NHAP-1' }]);
+    await a.bam('[data-lendon]'); bang('lên đơn', may.da('len_don'), [{ ma: 'NHAP-1', soat: 1 }]); bang('không có gì để nhắc thì không hỏi', may.hoi.length, 0);
     bang('mã QR', [may.da('lay_qr').map(function (x) { return x.ma; }), !!a.q('#ddeCp')], [['VGB2701E0009'], true]);
     bang('không gửi vào chat', may.da('gui_qr').length, 0);
+  },
+  'có đơn trùng: đọc lại rồi mới tạo; bấm Thôi thì chưa tạo gì, thẻ còn nguyên': async function () {
+    var may = mayChu(), a = appMoi(may); may.nhac = ['Số 0900000001 đã có đơn nhận cùng ngày: VGB1.'];
+    await a.ds(); a.g.go(function () { return a.g.scrTaoDonNgoai(''); }); await nghi(); await a.go('ten', 'Khách Gọi'); await a.tua();
+    var goc = a.g.confirmSheet, dap = false; a.g.confirmSheet = async function (t, m, o) { may.hoi.push([t, m, o]); return dap; };
+    await a.bam('[data-lendon]');
+    bang('Thôi', [may.da('len_don').length, may.hoi.length, may.hoi[0][1].indexOf('VGB1') >= 0, a.q('[data-o="ten"]').value, a.q('[data-lendon]').disabled], [1, 1, true, 'Khách Gọi', false]);
+    dap = true; await a.bam('[data-lendon]');
+    bang('Vẫn tạo đơn', [may.da('len_don').slice(1), may.da('lay_qr').length], [[{ ma: 'NHAP-1', soat: 1 }, { ma: 'NHAP-1' }], 1]); a.g.confirmSheet = goc;
   },
   'rời thẻ trước lúc tự lưu thì lưu ngay, mở lại còn đủ': async function () {
     var may = mayChu(), a = appMoi(may);

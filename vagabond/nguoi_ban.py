@@ -119,6 +119,20 @@ def _dang_chay_nen():
 	return False
 
 
+def _sales_cua_don(doc):
+	"""Sales chốt đơn trên thẻ Tạo đơn là người bán của hoá đơn, dù máy hay kế toán lập tờ đó.
+
+	Anh Việt 22/12/2026: ai lên đơn thì tên người đó vào đơn để tính hoa hồng. Trước đây hoá đơn do
+	nhịp đồng bộ dựng nên ô này trống và quản lý phải gán tay."""
+	from vagabond.hop_thu_don import DT as DON
+
+	pid = str(doc.get("custom_pancake_id") or "").strip()
+	phieu = {d.get("sales_order") for d in doc.get("items") or []} - {None, ""}
+	loc = {"don_pancake": pid} if pid else {"phieu_dat": phieu.pop()} if len(phieu) == 1 else None
+	ma = frappe.db.get_value(DON, dict(loc, trang_thai="Đã lên đơn"), "sales") if loc else ""
+	return ma if ma and ma not in MAY and frappe.db.exists("User", ma) else ""
+
+
 def truoc_khi_luu(doc, method=None):
 	"""Điền người bán lúc tạo tờ hoá đơn. Chỉ điền khi ô còn trống.
 
@@ -133,7 +147,7 @@ def truoc_khi_luu(doc, method=None):
 		pass
 	if doc.get(O):
 		return
-	ma = ai_ban(frappe.session.user, _dang_chay_nen())
+	ma = _sales_cua_don(doc) or ai_ban(frappe.session.user, _dang_chay_nen())
 	if ma:
 		doc.set(O, ma)
 

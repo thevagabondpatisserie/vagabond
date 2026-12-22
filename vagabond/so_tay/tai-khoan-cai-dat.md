@@ -982,7 +982,7 @@ Từ khoá: bỏ Pancake, công tắc chuyển đơn, ngày chuyển, sổ đơn
 1. Bật "Bỏ Pancake, lên đơn trong ERP". Chọn ngày bắt đầu, để trống là chuyển ngay khi lưu.
 2. Giữ "Vẫn đọc đơn cũ trên Pancake" bật, để đơn đã nằm trên Pancake còn hiện ở Vận đơn, Kiểm bánh.
 3. Bấm [[Lưu kết nối]]. Từ 0 giờ ngày đã chọn, đơn web, chat, đơn tặng, đơn lên tay vào ERP.
-4. Dặn Sales thôi lên đơn trên Pancake, bấm + Lên đơn ở Quản lý đơn hàng đặt trước.
+4. Dặn Sales thôi lên đơn trên Pancake, bấm + Tạo đơn ở Quản lý đơn hàng đặt trước.
 5. Đơn cũ giao hết thì tắt "Vẫn đọc đơn cũ trên Pancake".
 
 **Lưu ý**

@@ -3270,17 +3270,43 @@ Hàng chip này chỉ hiện khi quản trị đã bật "Mọi đơn thành đ�
 - Bánh còn sẵn trong tủ đủ cho đơn thì đơn vẫn ghi Chưa lên YCSX, không cần lập phiếu.
 - Huỷ phiếu yêu cầu thì các đơn về Chưa lên YCSX.
 
+## Hệ thống nhắc gì trước khi tạo đơn, đơn tính hoa hồng cho ai
+Từ khoá: đơn trùng, giao gấp, thiếu bánh, ngày đã qua, hoa hồng, sales chốt đơn, người bán
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quản lý cửa hàng | Thẻ Tạo đơn, trong chat và ngoài chat | [[Tạo đơn]], [[Vẫn tạo đơn]] |
+
+| Khi bấm Tạo đơn | Hệ thống làm gì |
+|---|---|
+| Ngày hoặc khung giờ nhận đã qua | Chặn, viền đỏ ô cần sửa |
+| Số điện thoại đã có đơn nhận cùng ngày | Nhắc mã đơn đã có |
+| Nhận hôm nay, còn dưới 3 giờ | Nhắc hỏi cửa hàng làm kịp chưa |
+| Nhận hôm nay, Kiểm bánh không đủ số | Nhắc còn mấy cái, cần mấy cái |
+
+1. Đọc bảng "Đọc lại trước khi tạo đơn". Đúng ý khách thì bấm [[Vẫn tạo đơn]].
+2. Cần sửa thì bấm [[Huỷ]] trên bảng. Đơn chưa tạo, thẻ còn nguyên.
+
+Không có gì cần đọc lại thì đơn tạo ngay, không hỏi. Món không có trong bảng Kiểm bánh thì không nhắc số lượng.
+
+**Hoa hồng**
+
+- Ô Sales chốt đơn tự điền người đang đăng nhập có vai Sales. Chốt hộ người khác thì đổi ô này trước khi tạo.
+- Hoá đơn của đơn tự ghi người đó vào ô Người bán, dù hệ thống hay kế toán lập tờ hoá đơn.
+- Đơn khách tự đặt trên web không có Sales chốt. Quản lý gán người bán ở màn KPI khi cần.
+- Mỗi người dùng tài khoản riêng. Dùng chung thì đơn và tin nhắn đều mang tên chủ tài khoản đó.
+
 ## Lên đơn đặt bánh ngay trong ERP, không qua Pancake
 Từ khoá: lên đơn, tạo đơn, bỏ Pancake, đơn điện thoại, khách tới tiệm, đơn ERP, mã VGB, mã QR, khách chuyển khoản
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, quản lý cửa hàng | Bán hàng, ô Quản lý đơn hàng đặt trước | [[+ Lên đơn]], [[Tạo đơn]] |
+| Sales, quản lý cửa hàng | Bán hàng, ô Quản lý đơn hàng đặt trước | [[+ Tạo đơn]], [[Tạo đơn]] |
 
 Nút này hiện khi quản trị đã bật "Bỏ Pancake, lên đơn trong ERP". Khách đang nhắn tin thì lên đơn ngay trong chat như cũ. Khách gọi điện, tới tiệm thì bấm nút này: mở đúng thẻ Tạo đơn của Chat tư vấn khách.
 
 **Các bước**
-1. Bấm [[+ Lên đơn]], gõ tên, số điện thoại. Số đã có hồ sơ thì thẻ hiện Khách cũ và mở được sổ địa chỉ.
+1. Bấm [[+ Tạo đơn]], gõ tên, số điện thoại. Số đã có hồ sơ thì thẻ hiện Khách cũ và mở được sổ địa chỉ.
 2. Chọn cách nhận, cửa hàng, địa chỉ, món, ngày, khung giờ, cách trả như khi lên đơn trong chat. Ô còn thiếu có viền đỏ.
 3. Bấm [[Tạo đơn]]. Khách trả chuyển khoản thì mã QR hiện ngay: chép link hoặc gửi qua Zalo.
 4. Khách chốt rồi thì mở đơn, bấm Khách đã chốt đơn.
@@ -3288,7 +3314,7 @@ Nút này hiện khi quản trị đã bật "Bỏ Pancake, lên đơn trong ERP
 **Lưu ý**
 - Khách chuyển đúng nội dung có mã đơn thì tiền tự lên đơn trong khoảng 5 phút.
 - Đơn có ngay ở Vận đơn, Kiểm bánh. Bấm hai lần vẫn chỉ ra một đơn.
-- Thẻ tự lưu nháp cho từng Sales. Lỡ thoát thì bấm lại [[+ Lên đơn]], chữ còn đủ.
+- Thẻ tự lưu nháp cho từng Sales. Lỡ thoát thì bấm lại [[+ Tạo đơn]], chữ còn đủ.
 - Khách trả tiền mặt, quẹt thẻ, hay chuyển khoản quên ghi mã: mở đơn, bấm Ghi đã trả. Số này để nhân viên giao hàng biết còn thu bao nhiêu, không thay phiếu thu của Kế toán. Ghi nhầm thì bấm lại để sửa.
 
 ## Sửa, huỷ đơn đặt bánh trong ERP

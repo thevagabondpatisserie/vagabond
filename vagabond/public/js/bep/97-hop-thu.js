@@ -2167,7 +2167,15 @@ function htkVeDon(kb, ht, S2, o) {
     try {
       if (!khoa && !(await htkLuuNhap(ht, S2))) return;
       busy(true);
-      var r = await api(HTK_D + 'len_don', { ma: S2.ma });
+      var r = await api(HTK_D + 'len_don', { ma: S2.ma, soat: 1 });
+      if ((r.nhac || []).length) {
+        /* v975: đơn trùng, giao gấp, thiếu bánh. Chỉ hiện khi có chuyện, Sales vẫn quyết. */
+        busy(false);
+        var tiep = await confirmSheet('Đọc lại trước khi tạo đơn', r.nhac.map(function (c) { return '- ' + c; }).join('\n'), 'Vẫn tạo đơn');
+        if (!tiep || !song()) return;
+        busy(true);
+        r = await api(HTK_D + 'len_don', { ma: S2.ma });
+      }
       busy(false);
       toast(r.loi_nhan || 'Đã gửi.', 5000);
       if (r.ok && !o.ngoai && p.thanh_toan === 'chuyen_khoan' && song()) {
