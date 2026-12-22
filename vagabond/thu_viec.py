@@ -1197,8 +1197,8 @@ def loc_nv_theo_pham_vi(kq, pv):
 
 def danh_sach_nv(vai, chi_hs=None, chi_nv=None):
 	"""Phần đọc của ô Nhân viên (đã kiểm quyền ở chỗ gọi). chi_hs, chi_nv: ca bench truyền đúng
-	hồ sơ nhân sự và hồ sơ Nhân viên của ca để không đọc bản ghi thật. v951: chuc_danh là chức vụ trong
-	bộ phận (Employee.designation, chuc_vu_ns); chuc_vu là cấp quản lý trên hồ sơ nhân sự."""
+	hồ sơ nhân sự và hồ sơ Nhân viên của ca để không đọc bản ghi thật. v951: chuc_danh là chức danh trong
+	bộ phận (Employee.designation, chuc_danh_ns); chuc_vu là cấp quản lý trên hồ sơ nhân sự."""
 	from vagabond import ho_so_nhan_su as hs_m
 	hn = _hom_nay()
 	loc_hs = {"name": ["in", list(chi_hs) or [""]]} if chi_hs is not None else {}

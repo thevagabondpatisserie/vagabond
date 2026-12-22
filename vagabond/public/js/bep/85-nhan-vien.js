@@ -13,8 +13,8 @@ var NV_NHOM = [
 var NV_NGAY = [{ k: '', t: 'Mọi lúc' }, { k: '30', t: '30 ngày' }, { k: '90', t: '90 ngày' }, { k: 'nam', t: 'Năm nay' }];
 /* v793 (anh Việt 12/12/2026, như iPOS HRM): lọc thêm theo địa điểm làm việc, chức vụ, loại
    nhân viên. Giá trị '' là tất cả; '-' là người chưa ghi ô đó. */
-var NV_THEM = [{ k: 'dd', o: 'chi_nhanh', t: 'Địa điểm làm việc', tat: 'Mọi địa điểm' }, { k: 'cv', o: 'chuc_danh', t: 'Chức vụ', tat: 'Mọi chức vụ' },
-  /* v951: Chức vụ là việc trong bộ phận (Designer, Barista), khai ở màn Bộ phận; Cấp quản lý là ô đi kèm quyền. */
+var NV_THEM = [{ k: 'dd', o: 'chi_nhanh', t: 'Địa điểm làm việc', tat: 'Mọi địa điểm' }, { k: 'cv', o: 'chuc_danh', t: 'Chức danh', tat: 'Mọi chức danh' },
+  /* v951: Chức danh là việc trong bộ phận (Designer, Barista), khai ở màn Bộ phận; Cấp quản lý là ô đi kèm quyền. */
   { k: 'cql', o: 'chuc_vu', t: 'Cấp quản lý', tat: 'Mọi cấp' },
   { k: 'lnv', o: 'loai_nv', t: 'Loại nhân viên', tat: 'Mọi loại' }];
 var nvLocS = { nhom: 'dang', bp: '', ngay: '', tim: '', the: '', dd: '', cv: '', cql: '', lnv: '' };
@@ -136,7 +136,7 @@ function nvVe() {
   };
   var tom = '<div class="card" style="padding:12px"><div style="display:flex;flex-direction:row;gap:8px">' +
     oThe('sap', 'Sắp hết thử việc', dem.sap, '#92400e') + oThe('qua', 'Quá hạn đánh giá', dem.qua, '#b42318') + '</div></div>';
-  var tim = '<div style="margin:0 12px 8px"><input class="nt" id="nv_tim" type="search" style="height:46px" placeholder="Tìm theo tên, bộ phận, chức vụ" value="' + h(loc.tim || '') + '" aria-label="Tìm nhân viên"></div>';
+  var tim = '<div style="margin:0 12px 8px"><input class="nt" id="nv_tim" type="search" style="height:46px" placeholder="Tìm theo tên, bộ phận, chức danh" value="' + h(loc.tim || '') + '" aria-label="Tìm nhân viên"></div>';
   var loc3 = '<div class="card" data-nvchip="1" style="padding:12px;display:flex;flex-direction:column;gap:9px">' +
     nhanHang('Trạng thái') + hang(hangNhom) + nhanHang('Bộ phận') + hang(hangBp) + hangThem + nhanHang('Ngày vào làm') + hang(hangNgay) + '</div>';
   var dong;

@@ -11,7 +11,7 @@ thấy phiếu sản xuất của bếp nào). Đổi ở đây thì đổi cả
 duyệt yêu cầu và phiếu sản xuất không chỉ ra hai bộ phận khác nhau. Người chưa có hồ sơ nhân
 viên (chưa chuyển từ iPOS) thì đổi theo tài khoản app.
 
-v951: màn này khai luôn chức vụ của bộ phận và chọn chức vụ cho từng người (chuc_vu_ns.py).
+v951: màn này khai luôn chức danh của bộ phận và chọn chức danh cho từng người (chuc_danh_ns.py).
 
 Khoá người: "E:<mã Employee>" hoặc "U:<email tài khoản>". Chỉ Kế toán và giám đốc.
 """
@@ -78,7 +78,7 @@ def gom_nguoi(nhan_vien, tai_khoan):
 	Tài khoản đã nối với một nhân viên thì không hiện thêm lần nữa."""
 	da_noi = {x.get("nguoi_dung") for x in nhan_vien if x.get("nguoi_dung")}
 	ra = [{"k": "E:" + x["ma"], "ten": x.get("ten") or x["ma"], "bo_phan": x.get("bo_phan") or "", "loai": "nv",
-		"chuc_vu": x.get("chuc_vu") or ""} for x in nhan_vien]
+		"chuc_danh": x.get("chuc_danh") or ""} for x in nhan_vien]
 	ra += [{"k": "U:" + x["ma"], "ten": x.get("ten") or x["ma"], "bo_phan": x.get("bo_phan") or "", "loai": "tk"}
 		for x in tai_khoan if x["ma"] not in da_noi]
 	return sorted(ra, key=lambda x: _chuan(x["ten"]))
@@ -119,7 +119,7 @@ def _nguoi(chi=None):
 	nd = {h.nhan_vien: h.nguoi_dung for h in frappe.get_all(hs_m.DT, filters={"nhan_vien": ["in", [e.name for e in nv_ds] or [""]]},
 		fields=["nhan_vien", "nguoi_dung"], limit_page_length=0)}
 	nv = [{"ma": e.name, "ten": e.employee_name, "bo_phan": e.department or "", "nguoi_dung": nd.get(e.name) or e.user_id or "",
-		"chuc_vu": e.designation or ""} for e in nv_ds]
+		"chuc_danh": e.designation or ""} for e in nv_ds]
 	f = ["name", "full_name"] + (["custom_phong_ban"] if _co_o_user() else [])
 	tk = [{"ma": u.name, "ten": u.full_name or u.name, "bo_phan": u.get("custom_phong_ban") or ""}
 		for u in frappe.get_all("User", filters=loc_u, fields=f, limit_page_length=0)]
@@ -134,9 +134,9 @@ def ds():
 
 
 def _ds(chi=None):
-	from vagabond import chuc_vu_ns
+	from vagabond import chuc_danh_ns
 	nguoi = _nguoi(chi)
-	cv = chuc_vu_ns.theo_bo_phan()
+	cv = chuc_danh_ns.theo_bo_phan()
 	dem = {}
 	for n in nguoi:
 		if n["bo_phan"]:
@@ -144,7 +144,7 @@ def _ds(chi=None):
 	for n in nguoi:
 		n["ten_bo_phan"] = ten_ngan_bo_phan(n["bo_phan"]) if n["bo_phan"] else ""
 	return {"bo_phan": [{"ma": b.name, "ten": ten_ngan_bo_phan(b.name), "dung": 0 if b.disabled else 1, "so_nguoi": dem.get(b.name, 0),
-		"chuc_vu": cv.get(b.name) or []}
+		"chuc_danh": cv.get(b.name) or []}
 		for b in _ds_bo_phan(True)], "nguoi": nguoi}
 
 
@@ -166,8 +166,8 @@ def _dat_bo_phan(k, bp):
 		if not frappe.db.exists("Employee", ma):
 			frappe.throw("Không thấy nhân viên %s." % ma)
 		frappe.db.set_value("Employee", ma, "department", bp)
-		from vagabond import chuc_vu_ns
-		chuc_vu_ns.giu_khi_chuyen(ma, bp)
+		from vagabond import chuc_danh_ns
+		chuc_danh_ns.giu_khi_chuyen(ma, bp)
 		for h in frappe.get_all(hs_m.DT, filters={"nhan_vien": ma}, fields=["name", "nguoi_dung"], limit_page_length=0):
 			frappe.db.set_value(hs_m.DT, h.name, {"bo_phan": bp, "ten_bo_phan": ten_ngan_bo_phan(bp) if bp else ""}, update_modified=False)
 			email = email or h.nguoi_dung or ""
@@ -195,15 +195,15 @@ def _doi_ten_kem(cu, ma):
 
 
 @frappe.whitelist(methods=["POST"])
-def luu(ma=None, ten=None, nguoi=None, dung=1, chuc_vu=None):
+def luu(ma=None, ten=None, nguoi=None, dung=1, chuc_danh=None):
 	"""Thêm (ma trống) hoặc sửa một bộ phận: tên, người thuộc bộ phận, ngừng dùng.
-	nguoi: JSON danh sách khoá người SAU khi sửa. chuc_vu: JSON {"goc": [tên], "ds": [{cu, ten}],
-	"nguoi": {khoá: tên}} (chuc_vu_ns.luu); không gửi (app bản cũ) thì chức vụ giữ nguyên. Khoá tên rồi mới đọc người đang thuộc bộ phận."""
+	nguoi: JSON danh sách khoá người SAU khi sửa. chuc_danh: JSON {"goc": [tên], "ds": [{cu, ten}],
+	"nguoi": {khoá: tên}} (chuc_danh_ns.luu); không gửi (app bản cũ) thì chức danh giữ nguyên. Khoá tên rồi mới đọc người đang thuộc bộ phận."""
 	_quyen()
 	ds_k = json.loads(nguoi) if isinstance(nguoi, str) else (nguoi or [])
 	if not isinstance(ds_k, list) or not all(kiem_khoa(k) for k in ds_k):
 		frappe.throw("Danh sách người không đúng.")
-	cv = json.loads(chuc_vu) if isinstance(chuc_vu, str) and chuc_vu else (chuc_vu or None)
+	cv = json.loads(chuc_danh) if isinstance(chuc_danh, str) and chuc_danh else (chuc_danh or None)
 	if not frappe.db.sql("select get_lock(%s, 10)", (KHOA_LOCK,))[0][0]:
 		frappe.throw("Đang có người sửa bộ phận. Đợi vài giây rồi bấm lại.")
 	try:
@@ -255,12 +255,12 @@ def _luu(ma, ten, ds_k, dung, chi=None, cv=None):
 	them, bo = chia_doi(cu, ds_k)
 	if not dung and ds_k:
 		frappe.throw("Bộ phận còn %d người. Chuyển hết người sang bộ phận khác rồi mới ngừng dùng." % len(ds_k))
-	# Ghi danh mục chức vụ TRƯỚC khi chuyển người: chức vụ vừa thêm hay vừa đổi tên trong lượt lưu này đã có thì
+	# Ghi danh mục chức danh TRƯỚC khi chuyển người: chức danh vừa thêm hay vừa đổi tên trong lượt lưu này đã có thì
 	# người chuyển sang đang giữ đúng tên đó mới được giữ (Codex #935).
 	so_cv = 0
 	if cv is not None:
-		from vagabond import chuc_vu_ns
-		so_cv = chuc_vu_ns.luu(ma, cv, ds_k)
+		from vagabond import chuc_danh_ns
+		so_cv = chuc_danh_ns.luu(ma, cv, ds_k)
 	for k in them:
 		_dat_bo_phan(k, ma)
 	for k in bo:
@@ -268,5 +268,5 @@ def _luu(ma, ten, ds_k, dung, chi=None, cv=None):
 	frappe.db.set_value("Department", ma, "disabled", 0 if dung else 1)
 	kq = _ds(chi)
 	kq["ma"] = ma
-	kq["them"], kq["bo"], kq["doi_chuc_vu"] = len(them), len(bo), so_cv
+	kq["them"], kq["bo"], kq["doi_chuc_danh"] = len(them), len(bo), so_cv
 	return kq

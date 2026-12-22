@@ -13,13 +13,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 
 ## v951
-- Chức vụ trong từng bộ phận
-- Chức vụ, giờ làm, bảo hiểm và thực tập trên phiếu onboard
+- Chức danh trong từng bộ phận
+- Chức danh, giờ làm, bảo hiểm và thực tập trên phiếu onboard
 - Mời người mới từ đề xuất onboard và cấp quản lý
 - Biến động nhân sự: báo nghỉ việc, đổi lương, cấp quản lý
-Mới: Mỗi bộ phận khai được các chức vụ và chọn chức vụ cho từng người (Marketing có Designer, Digital Marketer). | Chức vụ trong từng bộ phận
+Mới: Mỗi bộ phận khai được các chức danh và chọn chức danh cho từng người (Marketing có Designer, Digital Marketer). | Chức danh trong từng bộ phận
 Mới: Ô Chức vụ cũ (Nhân viên, Quản lý bộ phận...) nay tên là Cấp quản lý, cách dùng và quyền như cũ. | Biến động nhân sự: báo nghỉ việc, đổi lương, cấp quản lý
-Việc Kế toán / Thu mua: Mở Nhân sự, Cài đặt chấm công, Bộ phận: bấm + Thêm chức vụ, chọn chức vụ cho từng người rồi Lưu bộ phận. | Chức vụ trong từng bộ phận
+Việc Kế toán / Thu mua: Mở Nhân sự, Cài đặt chấm công, Bộ phận: bấm + Thêm chức danh, chọn chức danh cho từng người rồi Lưu bộ phận. | Chức danh trong từng bộ phận
 
 ## v940
 - Lên đơn event, tea break có chi tiết gói
@@ -252,7 +252,7 @@ Mới: Nối Zalo nhận tin việc không cần chép mã: nhắn bot một ch�
 - Lô chi MB: đính tệp zip UNC cả lô
 
 ## v889
-- Chức vụ, giờ làm, bảo hiểm và thực tập trên phiếu onboard
+- Chức danh, giờ làm, bảo hiểm và thực tập trên phiếu onboard
 
 ## v888
 - Nhắc sinh nhật sắp tới qua Zalo

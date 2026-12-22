@@ -296,17 +296,17 @@ Email gửi Phòng Nhân sự có một dòng Thử việc và một dòng Thờ
 - Phiếu gửi trước bản này chưa có thời hạn: sửa phiếu, bấm [[Đề xuất onboard]] rồi [[Gửi bản cập nhật]].
 - Thời hạn 12, 24, 36 tháng hoặc Không thời hạn được điền sẵn vào phiếu Đánh giá thử việc.
 
-## Chức vụ, giờ làm, bảo hiểm và thực tập trên phiếu onboard
+## Chức danh, giờ làm, bảo hiểm và thực tập trên phiếu onboard
 Từ khoá: chức danh, chức vụ, giờ chuẩn, giờ làm một tuần, nghỉ thứ 7, nghỉ chủ nhật, xoay ca, bảo hiểm xã hội, BHXH, thực tập sinh, thoả thuận thực tập
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Quản lý được xem Tuyển dụng | Phiếu onboard, thẻ Giờ làm và bảo hiểm | [[Đề xuất onboard]] |
 
-Phiếu ghi đủ bốn điều hay bị hỏi lại: chức vụ, giờ làm một tuần, ngày nghỉ, bảo hiểm xã hội.
+Phiếu ghi đủ bốn điều hay bị hỏi lại: chức danh, giờ làm một tuần, ngày nghỉ, bảo hiểm xã hội.
 
 **Các bước**
-1. Chọn Bộ phận rồi chọn Chức vụ ngay dưới. Bộ phận chưa khai chức vụ (màn Bộ phận) thì gõ tay, ví dụ Baker.
+1. Chọn Bộ phận rồi chọn Chức danh ngay dưới. Bộ phận chưa khai chức danh (màn Bộ phận) thì gõ tay, ví dụ Baker.
 2. Chọn Bộ phận: giờ chuẩn và ngày nghỉ điền sẵn theo phiếu đã duyệt gần nhất của bộ phận đó. Sửa nếu người mới khác.
 3. Chọn chip Nghỉ thứ 7 và CN, Nghỉ chủ nhật hoặc Nghỉ xoay ca.
 4. Xem dòng Bảo hiểm xã hội rồi bấm [[Đề xuất onboard]].
@@ -570,14 +570,14 @@ Từ khoá: nhân viên, danh sách nhân viên, thử việc sắp hết, quá 
 Một danh sách mọi người có hồ sơ trên app. Không hiện lương, giấy tờ.
 
 **Các bước**
-1. Chọn chip Trạng thái (Đang làm, Thử việc, Chính thức, Đã nghỉ), Bộ phận, Địa điểm làm việc, Chức vụ, Cấp quản lý, Loại nhân viên, Ngày vào làm; gõ tên, địa điểm hoặc chức vụ vào ô tìm.
+1. Chọn chip Trạng thái (Đang làm, Thử việc, Chính thức, Đã nghỉ), Bộ phận, Địa điểm làm việc, Chức danh, Cấp quản lý, Loại nhân viên, Ngày vào làm; gõ tên, địa điểm hoặc chức danh vào ô tìm.
 2. Bấm ô [[Sắp hết thử việc]] (7 ngày tới) hoặc [[Quá hạn đánh giá]] để lọc người cần lo trước. Ô này đếm cả người chip đỏ Quá hạn ghi nhận.
 3. Chạm tên người: mở hồ sơ nhân sự, đánh giá thử việc hoặc phiếu onboard.
 
 **Lưu ý**
 - Người mới có trong danh sách khi Phòng Nhân sự đã duyệt onboard. Nhân viên đang làm có sau khi chuyển hồ sơ từ iPOS HRM.
 - Hồ sơ có giấy tờ chỉ Phòng Nhân sự và giám đốc mở được; Kế toán thấy trạng thái.
-- Chức vụ (Designer, Barista) chọn ở màn Bộ phận. Địa điểm làm việc, Cấp quản lý, Loại nhân viên lấy từ hồ sơ nhân sự. Mỗi hàng chỉ hiện khi có từ hai giá trị trở lên. Chip Chưa ghi là người chưa điền ô đó.
+- Chức danh (Designer, Barista) chọn ở màn Bộ phận. Địa điểm làm việc, Cấp quản lý, Loại nhân viên lấy từ hồ sơ nhân sự. Mỗi hàng chỉ hiện khi có từ hai giá trị trở lên. Chip Chưa ghi là người chưa điền ô đó.
 - Ảnh tròn đầu dòng là ảnh đại diện nhân viên tự đổi ở màn Tài khoản; chưa đổi thì hiện chữ cái đầu tên.
 
 ## Cài đặt nhân sự: tiêu chí và nhắc đánh giá thử việc
@@ -976,27 +976,27 @@ Từ khoá: cài đặt chấm công, điểm làm, địa chỉ mạng, ca làm
 - Từ v720: dưới ô giờ ca có câu đọc lại giờ ca; giờ 00:xx hay ca qua đêm có dòng nhắc (12:30 SA là nửa đêm, 12:30 CH là trưa).
 - Thêm người vào bộ phận là chuyển người đó khỏi bộ phận cũ, đổi cả hồ sơ nhân viên và tài khoản app (phiếu sản xuất người đó thấy theo bộ phận mới). Bộ phận còn người thì không ngừng dùng được.
 
-## Chức vụ trong từng bộ phận
+## Chức danh trong từng bộ phận
 Từ khoá: chức vụ, chức danh, designer, digital marketer, barista, thu ngân, khai chức vụ, đổi chức vụ, bộ phận có những ai
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Kế toán, giám đốc, người có vai Cài đặt nhân sự | Nhân sự, Cài đặt chấm công, nhóm Bộ phận (/cai-dat-cham-cong) | [[+ Thêm chức vụ]], [[Lưu bộ phận]] |
+| Kế toán, giám đốc, người có vai Cài đặt nhân sự | Nhân sự, Cài đặt chấm công, nhóm Bộ phận (/cai-dat-cham-cong) | [[+ Thêm chức danh]], [[Lưu bộ phận]] |
 
-Bộ phận là Marketing, chức vụ là việc của từng người trong đó: Designer, Digital Marketer.
+Bộ phận là Marketing, chức danh là việc của từng người trong đó: Designer, Digital Marketer.
 
 **Các bước**
-1. Chạm một bộ phận. Ở thẻ Chức vụ trong bộ phận bấm [[+ Thêm chức vụ]], gõ tên.
-2. Ở thẻ Người thuộc bộ phận, chạm nút Chưa chọn chức vụ dưới tên từng người rồi chọn.
+1. Chạm một bộ phận. Ở thẻ Chức danh trong bộ phận bấm [[+ Thêm chức danh]], gõ tên.
+2. Ở thẻ Người thuộc bộ phận, chạm nút Chưa chọn chức danh dưới tên từng người rồi chọn.
 3. Bấm [[Lưu bộ phận]].
 
 **Lưu ý**
-- Chạm tên chức vụ để đổi tên: người đang giữ đổi theo. Bấm × để bỏ: người đang giữ về Chưa chọn chức vụ.
-- Chức vụ không kèm quyền nào. Quyền xếp lịch, duyệt đơn đi theo Cấp quản lý (Nhân viên, Quản lý bộ phận, Quản lý điểm bán, Quản lý nhân sự).
-- Chuyển người sang bộ phận khác thì chọn lại chức vụ, trừ khi bộ phận mới có đúng chức vụ đó.
-- Phiếu onboard của bộ phận đã khai chức vụ thì chọn trong danh sách này; hồ sơ được duyệt là người mới có sẵn chức vụ.
-- Người chưa có hồ sơ nhân viên thì chưa chọn được chức vụ.
-- Màn Nhân viên lọc theo Chức vụ khi có người đã được chọn.
+- Chạm tên chức danh để đổi tên: người đang giữ đổi theo. Bấm × để bỏ: người đang giữ về Chưa chọn chức danh.
+- Chức danh không kèm quyền nào. Quyền xếp lịch, duyệt đơn đi theo Cấp quản lý (Nhân viên, Quản lý bộ phận, Quản lý điểm bán, Quản lý nhân sự).
+- Chuyển người sang bộ phận khác thì chọn lại chức danh, trừ khi bộ phận mới có đúng chức danh đó.
+- Phiếu onboard của bộ phận đã khai chức danh thì chọn trong danh sách này; hồ sơ được duyệt là người mới có sẵn chức danh.
+- Người chưa có hồ sơ nhân viên thì chưa chọn được chức danh.
+- Màn Nhân viên lọc theo Chức danh khi có người đã được chọn.
 
 ## Mạng Wifi đổi, ghim điểm làm lệch
 Từ khoá: wifi đổi, địa chỉ mạng đổi, chấm ngoài vị trí, ghim lệch, máy thấy cần sửa, thêm mạng này, dời ghim
@@ -1265,7 +1265,7 @@ Từ khoá: nghỉ việc, báo nghỉ, thôi việc, đổi lương, tăng lư�
 
 **Lưu ý**
 - Mỗi người chỉ một phiếu đang mở. Người đề xuất huỷ được khi phiếu còn Chờ duyệt; phiếu đã áp dụng không huỷ.
-- Đổi cấp quản lý thì được thêm quyền của cấp mới (Quyền nhân sự); quyền cũ Kế toán thu tay. Chức vụ đổi ở màn Bộ phận.
+- Đổi cấp quản lý thì được thêm quyền của cấp mới (Quyền nhân sự); quyền cũ Kế toán thu tay. Chức danh đổi ở màn Bộ phận.
 - Phiếu đã áp nằm ở trang Biến động trong tháng của tệp tính lương.
 - Tài khoản giám đốc, quản trị không bị tắt khi nghỉ việc: tắt tay trên Desk.
 

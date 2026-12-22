@@ -8,7 +8,7 @@
  "engine": "InnoDB",
  "field_order": [
   "bo_phan",
-  "chuc_vu"
+  "chuc_danh"
  ],
  "fields": [
   {
@@ -23,14 +23,14 @@
    "read_only": 1
   },
   {
-   "fieldname": "chuc_vu",
+   "fieldname": "chuc_danh",
    "fieldtype": "Link",
    "in_list_view": 1,
-   "label": "Chức vụ",
+   "label": "Chức danh",
    "options": "Designation",
    "reqd": 1,
    "read_only": 1,
-   "description": "Khai ở màn Bộ phận trên app. Chức vụ không kèm quyền nào."
+   "description": "Khai ở màn Bộ phận trên app. Chức danh không kèm quyền nào."
   }
  ],
  "index_web_pages_for_search": 0,
@@ -38,7 +38,7 @@
  "modified": "2026-12-22 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
- "name": "Vagabond Chuc Vu",
+ "name": "Vagabond Chuc Danh",
  "owner": "Administrator",
  "permissions": [
   {

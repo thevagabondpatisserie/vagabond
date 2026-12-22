@@ -177,7 +177,7 @@ def bang_ngay_xuat(dong, ngay_xem):
 
 def nhan_vien_xuat(dong, hom_nay):
 	"""THUẦN: danh sách nhân viên (không có lương, giấy tờ, liên lạc)."""
-	ra = [["Danh sách nhân viên tới ngày %s" % _dmy(hom_nay)], ["Họ tên", "Bộ phận", "Chức vụ", "Ngày vào làm", "Hết thử việc", "Tình trạng", "Ghi chú"]]
+	ra = [["Danh sách nhân viên tới ngày %s" % _dmy(hom_nay)], ["Họ tên", "Bộ phận", "Chức danh", "Ngày vào làm", "Hết thử việc", "Tình trạng", "Ghi chú"]]
 	for d in dong or []:
 		ra.append([d.get("ho_ten") or "", d.get("ten_bo_phan") or d.get("bo_phan") or "", d.get("chuc_danh") or "", _dmy(d.get("ngay_vao")),
 			_dmy(d.get("het_thu_viec")), d.get("chu") or "", d.get("phu") or ""])

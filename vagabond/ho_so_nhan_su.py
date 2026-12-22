@@ -1512,10 +1512,10 @@ def _tao_nhan_vien(doc):
 	# Công ty theo bộ phận của người mới (một pháp nhân, sổ mẫu lỗi loại 7); bộ phận chưa ghi
 	# công ty thì lấy công ty của tiệm.
 	cty = (frappe.db.get_value("Department", doc.bo_phan, "company") if doc.bo_phan else None) or CONG_TY
-	# v951: chức vụ trên phiếu onboard, khi đúng một chức vụ đã khai của bộ phận (không thì để trống, chọn sau
+	# v951: chức danh trên phiếu onboard, khi đúng một chức danh đã khai của bộ phận (không thì để trống, chọn sau
 	# ở màn Bộ phận).
-	from vagabond import chuc_vu_ns
-	cv = chuc_vu_ns.khop(frappe.db.get_value("Vagabond Onboard", doc.onboard, "chuc_danh"), chuc_vu_ns.cua_bo_phan(doc.bo_phan)) if doc.onboard else ""
+	from vagabond import chuc_danh_ns
+	cv = chuc_danh_ns.khop(frappe.db.get_value("Vagabond Onboard", doc.onboard, "chuc_danh"), chuc_danh_ns.cua_bo_phan(doc.bo_phan)) if doc.onboard else ""
 	e = frappe.new_doc("Employee")
 	e.update({
 		"first_name": tach_ten(doc.ho_ten), "gender": GIOI_TINH_ERP.get(doc.gioi_tinh) or "Prefer not to say",
