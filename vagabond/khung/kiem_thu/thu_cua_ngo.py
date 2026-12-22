@@ -620,7 +620,7 @@ CUA_NGO = {
 	"ke_hoach_mua.py": ["luu_du_ban", "luu_hao", "nhap_excel", "tao_yeu_cau_mua", "xem", "xuat_excel"],
 	# v859 phiếu Đề xuất công thức: tải tệp mẫu, đọc tệp Excel thành dữ liệu phiếu (không lưu).
 	"de_xuat_cong_thuc_excel.py": ["doc_excel", "mau_excel"],
-	"giay_bep.py": ["danh_sach_btp", "tep_in", "tom_tat_ycsx", "tep_ycsx"],
+	"giay_bep.py": ["danh_sach_btp", "tep_in", "tom_tat_ycsx", "tep_ycsx", "tep_can_me_chon"],
 	# v880 chụp trang sổ công thức: lưu ảnh vào phiếu nháp rồi máy đọc nền; đọc lại khi lỗi.
 	"doc_so_cong_thuc.py": ["doc_anh", "doc_lai"],
 	# v916 Ký hiệu viết tắt của Bếp (anh Việt 19/12/2026): cả ba cửa kiểm vai lập phiếu đề xuất.

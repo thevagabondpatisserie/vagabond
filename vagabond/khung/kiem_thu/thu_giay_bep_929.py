@@ -225,7 +225,7 @@ def _ycsx_in():
 	la("xếp theo nhóm bếp: cốt trước kem trước mứt", [b["ma"] for b in g.sap_ycsx(ds)], ["BTPB90002", "BTPB90001", "BTPB90003"])
 	ht = g.html_ycsx_danh_sach("22/12/2026", 7, 42, chac, nho, ["Bánh <Noel> thử"])
 	for c in ("ngày 22/12/2026", "7 phiếu Yêu cầu sản xuất (42 món)", "Kem &lt;thử&gt;", "Bánh &lt;Noel&gt; thử",
-			"1. Nhiều khả năng", "2. Lượng nhỏ", "3. Món trên phiếu chưa có công thức", "<td class=\"s\">0,3</td>"):
+			"1. Cần nhiều", "2. Lượng nhỏ", "3. Món trên phiếu chưa có công thức", "Tồn trong tủ (g)", "Làm hôm nay"):
 		dung("danh sách có " + c, c in ht)
 	dung("không còn chữ chưa thoát", "<thử>" not in ht and "<Noel>" not in ht)
 	la("gọi in một lần", ht.count("window.print"), 1)
@@ -237,6 +237,30 @@ def _ycsx_in():
 	la("phiếu trống gọi in một lần", tr.count("window.print"), 1)
 	la("phiếu trống kẹp số tờ", g.html_can_me_trong(99).count("page-break-after:always"), g.TOI_DA_MON - 1)
 	la("bốn phần", g.PHAN_YCSX, ("danh_sach", "chac", "nho", "trong"))
+
+
+@ca("v942 tờ tồn trong tủ: mỗi dòng BTP có ô Tồn và ô Làm hôm nay để trống; in phiếu cân mẻ món đã chọn kèm tờ trống một lần")
+def _ycsx_ton_942():
+	ds = [{"ma": "BTPB90001", "ten": "BTP Kem thử", "me": 1000, "can": 300},
+		{"ma": "BTPB90002", "ten": "BTP Cốt thử", "me": 1000, "can": 20}]
+	chac, nho = g.chia_ycsx(ds)
+	ht = g.html_ycsx_danh_sach("22/12/2026", 2, 3, chac, nho, [])
+	la("mỗi dòng BTP hai ô trống", ht.count('<td class="s">1.000</td><td class="o"></td><td class="o"></td>'), 2)
+	dung("có chỗ ghi giờ cân, người cân để làm phiếu kiểm kê", "Giờ cân tủ" in ht and "Người cân" in ht)
+	dung("không in sẵn số tồn (máy chưa biết tồn)", "Tồn trong tủ (g)</th>" in ht)
+	la("có dòng ghi tay cho món ngoài phiếu", ht.count('<tr class="tay">'), g.SO_DONG_TAY)
+	btp = [{"ma": "BTPB90001", "ten": "BTP Kem thử", "dong": [{"ma": "NVL90001", "ten": "Đường", "sl": 100, "dvt": "Gram"}]},
+		{"ma": "BTPB90002", "ten": "BTP Cốt thử", "dong": [{"ma": "NVL90002", "ten": "Bột", "sl": 200, "dvt": "Gram"}]}]
+	mot = g.MAU_CAN_ME.count("MỘT MẺ RA ĐƯỢC")
+	for so_trong in (0, 3, 10, 99):
+		ht2 = g.html_can_me_chon(btp, so_trong)
+		n = min(so_trong, g.TOI_DA_MON)
+		la("2 món + %d tờ trống: số tờ trống" % so_trong, ht2.count("page-break-before:always"), n)
+		dung("2 món + %d tờ trống: đủ hai tờ in sẵn" % so_trong, "Kem thử" in ht2 and "Cốt thử" in ht2)
+		la("2 món + %d tờ trống: gọi in một lần" % so_trong, ht2.count("window.print"), 1)
+		dung("2 món + %d tờ trống: tờ trống có ô mẻ ra" % so_trong, ht2.count("MỘT MẺ RA ĐƯỢC") >= n * mot)
+	chi_trong = g.html_can_me_chon([], 10)
+	la("không chọn món, chỉ tờ trống", chi_trong.count("MỘT MẺ RA ĐƯỢC"), 10 * mot)
 
 
 @ca("v929 máy soạn (Codex #909): dòng công thức ghi đơn vị khác đơn vị kho thì quy về đơn vị kho; số tờ phiếu trống màn báo bằng số tờ in")

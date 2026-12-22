@@ -13355,20 +13355,36 @@ function igNutMau(m) {
 }
 
 /* Phiếu máy soạn từ Yêu cầu sản xuất (anh Việt 21/12/2026): chọn ngày nhận,
-   máy cộng món trên các phiếu, bung công thức ra bán thành phẩm và soạn bốn
-   tệp. Thiếu gì thì Kế toán, bếp trưởng in thêm ở các phần bên dưới. */
-var IG_YC = [
-  ['danh_sach', '📑', 'Danh sách bán thành phẩm cần', 'Cần bao nhiêu gram, một mẻ ra bao nhiêu, món chưa có công thức', null],
-  ['chac', '⚖️', 'Phiếu cân mẻ chắc phải làm', 'Bán thành phẩm cần từ 30% một mẻ trở lên', 'chac'],
-  ['nho', '🧂', 'Phiếu cân mẻ lượng nhỏ', 'Thường lấy đồ làm sẵn; món nào hết trong tủ thì lấy tờ của món đó', 'nho'],
-  ['trong', '📝', 'Phiếu cân mẻ trống', 'Cho món trên phiếu chưa có công thức trên hệ thống (mỗi món một tờ, tối đa 30)', 'trong']
-];
+   máy cộng món trên các phiếu, bung công thức ra bán thành phẩm cần.
+   Anh Việt 22/12: in tất cả thì quá nhiều giấy. Máy in MỘT tờ tồn trong tủ
+   (bếp cân tủ ghi tồn, đánh dấu Làm hôm nay; ảnh tờ này làm phiếu kiểm kê),
+   Kế toán chọn đúng món bếp đánh dấu rồi in phiếu cân mẻ, kèm số tờ trống. */
+var IG_YC_TRONG = [0, 5, 10, 20];
 
-/* Chữ trên nút một tệp máy soạn. THUẦN. */
-function igYcNhan(yc, m) {
-  if (!m[4]) return yc.so_mon ? yc.so_mon + ' món trên ' + yc.so_phieu + ' phiếu' : 'Không có món';
-  var n = yc[m[4]] | 0;
-  return n ? n + ' tờ' : 'Không có';
+/* Chữ nút in phiếu cân mẻ món đã chọn. THUẦN. */
+function igYcNutIn(soMon, soTrong) {
+  if (!soMon && !soTrong) return 'Chọn món bếp làm để in';
+  var p = [];
+  if (soMon) p.push(soMon + ' món');
+  if (soTrong) p.push(soTrong + ' tờ trống');
+  return 'In phiếu cân mẻ: ' + p.join(', ');
+}
+
+/* Các lựa chọn số tờ trống: mốc cố định cộng số món chưa có công thức. THUẦN. */
+function igYcMocTrong(goiY) {
+  var m = IG_YC_TRONG.slice();
+  if (goiY > 0 && m.indexOf(goiY) < 0) m.push(goiY);
+  return m.sort(function (a, b) { return a - b; });
+}
+
+function igYcDong(x, chon, phu) {
+  var on = chon.indexOf(x.ma) >= 0;
+  return '<button data-igycmon="' + h(x.ma) + '" aria-pressed="' + (on ? 'true' : 'false') + '" style="display:flex;align-items:center;gap:10px;width:100%;min-height:52px;' +
+    'padding:6px 4px;border:0;border-top:1px solid #eef0f4;background:' + (on ? '#eef7f1' : 'transparent') + ';font:inherit;text-align:left;cursor:pointer;color:#20242e">' +
+    '<span style="flex:none;width:28px;height:28px;border-radius:50%;border:2px solid ' + (on ? '#15703f' : '#b6bcc8') + ';background:' + (on ? '#15703f' : '#fff') +
+      ';color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700">' + (on ? '✓' : '') + '</span>' +
+    '<span style="flex:1;min-width:0"><span style="display:block;font-size:14px;font-weight:600">' + h(x.ten) + '</span>' +
+    '<span style="display:block;font-size:13px;color:#5a6070">' + h(phu) + '</span></span></button>';
 }
 
 function igYcKhung() {
@@ -13378,24 +13394,66 @@ function igYcKhung() {
   };
   var yc = IG.yc, ds = '';
   if (yc && yc.ngay === ng) {
-    ds = IG_YC.map(function (m) {
-      var co = !m[4] ? yc.so_mon > 0 : (yc[m[4]] | 0) > 0;
-      return '<button data-igyc="' + m[0] + '"' + (co ? '' : ' disabled') + ' style="' + IG_NUT + (co ? '' : ';opacity:.55;cursor:default') + '">' +
-        '<span style="flex:none;font-size:24px">' + m[1] + '</span><span style="flex:1;min-width:0"><b style="font-size:15px;display:block">' + h(m[2]) + '</b>' +
-        '<span style="font-size:13px;line-height:1.4;color:#4b5563">' + h(m[3]) + '</span></span>' +
-        '<span style="flex:none;font-size:13px;font-weight:700;color:#2a2c6b;text-align:right;max-width:96px">' + h(igYcNhan(yc, m)) + '</span></button>';
-    }).join('') + '<div class="mut" style="font-size:13px;line-height:1.5">Máy chưa trừ được đồ làm sẵn còn trong tủ: bếp trưởng lướt danh sách, bỏ tờ không cần. Thiếu món nào thì in thêm ở phần Phiếu cân mẻ bên dưới.</div>';
+    var chon = yc.chon, dsMon = yc.ds || [];
+    var co = yc.so_mon > 0;
+    var nhom = function (c, tieu) {
+      var r = dsMon.filter(function (x) { return !!x.chac === c; });
+      return r.length ? '<div class="lb" style="font-size:13px;margin-top:10px">' + tieu + ' (' + r.length + ')</div>' + r.map(function (x) {
+        return igYcDong(x, chon, 'Cần ' + num(x.can) + ' g' + (x.me ? ', một mẻ ' + num(x.me) + ' g' : ''));
+      }).join('') : '';
+    };
+    ds = '<button data-igyc="danh_sach"' + (co ? '' : ' disabled') + ' style="' + IG_NUT + (co ? '' : ';opacity:.55;cursor:default') + '">' +
+        '<span style="flex:none;font-size:24px">📑</span><span style="flex:1;min-width:0"><b style="font-size:15px;display:block">Tờ tồn trong tủ và chọn món</b>' +
+        '<span style="font-size:13px;line-height:1.4;color:#4b5563">Bếp cân tủ ghi tồn, đánh dấu món làm hôm nay; ảnh tờ này dùng làm phiếu kiểm kê</span></span>' +
+        '<span style="flex:none;font-size:13px;font-weight:700;color:#2a2c6b;text-align:right;max-width:96px">' +
+          h(co ? yc.so_mon + ' món trên ' + yc.so_phieu + ' phiếu' : 'Không có món') + '</span></button>' +
+      '<b style="font-size:15px;display:block;margin-top:6px">Món bếp đánh dấu Làm hôm nay</b>' +
+      '<div style="font-size:13px;line-height:1.4;color:#4b5563;margin:2px 0 4px">Nhìn ảnh tờ tồn bếp gửi, chạm đúng các món đã đánh dấu. Máy in mỗi món một phiếu cân mẻ có sẵn công thức.</div>' +
+      (dsMon.length ? nhom(true, 'Cần nhiều, từ 30% một mẻ') + nhom(false, 'Lượng nhỏ') :
+        '<div class="emp" style="padding:8px 0"><div class="e2">Ngày này không có bán thành phẩm nào cần cân theo gram.</div></div>') +
+      (yc.them.length ? '<div class="lb" style="font-size:13px;margin-top:10px">Món thêm ngoài phiếu (' + yc.them.length + ')</div>' +
+        yc.them.map(function (x) { return igYcDong(x, chon, 'Thêm ngoài phiếu Yêu cầu sản xuất'); }).join('') : '') +
+      '<button class="btn gh" id="igYcThem" style="min-height:44px;font-size:14px;width:100%;margin-top:8px">+ Món khác ngoài danh sách</button>' +
+      '<div class="lb" style="font-size:13px;margin-top:12px">Thêm phiếu cân mẻ trống' + (yc.khong ? ' (' + yc.khong + ' món trên phiếu chưa có công thức)' : '') + '</div>' +
+      '<div class="chips" style="margin-top:4px">' + igYcMocTrong(yc.trong | 0).map(function (k) {
+        return '<div class="chip' + (yc.soTrong === k ? ' on' : '') + '" data-igyctrong="' + k + '" style="min-height:44px;font-size:14px">' + (k ? k + ' tờ' : 'Không') + '</div>';
+      }).join('') + '</div>' +
+      '<button class="btn gr" id="igYcIn" style="min-height:48px;font-size:15px;width:100%;margin-top:12px"' + (chon.length || yc.soTrong ? '' : ' disabled') + '>' +
+        h(igYcNutIn(chon.length, yc.soTrong)) + '</button>';
   } else if (yc && yc.loi && yc.ngayLoi === ng) {
     ds = '<div class="emp" style="padding:8px 0"><div class="e2">' + h(yc.loi) + '</div></div>';
   }
   return '<div class="card" style="padding:12px 14px;margin-bottom:10px">' +
     '<b style="font-size:15px;display:block">🤖 In phiếu máy soạn từ Yêu cầu sản xuất</b>' +
-    '<div style="font-size:13px;line-height:1.4;color:#4b5563;margin:3px 0 8px">Chọn ngày nhận trên phiếu Yêu cầu sản xuất, máy tính bán thành phẩm cần theo công thức và soạn sẵn giấy in.</div>' +
+    '<div style="font-size:13px;line-height:1.4;color:#4b5563;margin:3px 0 8px">Chọn ngày nhận trên phiếu Yêu cầu sản xuất, máy tính bán thành phẩm cần theo công thức và soạn sẵn tờ tồn trong tủ.</div>' +
     '<div class="chips">' + chip(homNay, 'Hôm nay') + chip(mai, 'Ngày mai') +
       '<div class="chip' + (ng !== homNay && ng !== mai ? ' on' : '') + '" data-igngaykhac style="min-height:44px;font-size:14px">' +
         (ng !== homNay && ng !== mai ? dmy(ng) : 'Ngày khác') + '</div></div>' +
     '<button class="btn gr" id="igYcSoan" style="min-height:48px;font-size:15px;width:100%;margin:12px 0 10px">Máy soạn phiếu ngày ' + dmy(ng) + '</button>' +
     ds + '</div>';
+}
+
+async function igYcThem() {
+  var yc = IG.yc;
+  if (!IG.ds) {
+    busy(1);
+    try { IG.ds = ((await api('vagabond.giay_bep.danh_sach_btp', {})) || {}).ds || []; }
+    catch (e) { busy(0); return toast(errMsg(e)); }
+    busy(0);
+  }
+  if (IG.yc !== yc) return;
+  var da = {};
+  (yc.ds || []).concat(yc.them).forEach(function (x) { da[x.ma] = 1; });
+  var items = IG.ds.filter(function (x) { return !da[x.ma]; }).map(function (x) {
+    return { value: x.ma, label: x.ten, phu: x.ma, tim: x.ma + ' ' + x.ten };
+  });
+  if (!items.length) return toast('Không còn bán thành phẩm nào khác có công thức đang dùng.');
+  sheet('Món khác bếp làm hôm nay', items, null, function (it) {
+    if (IG.yc !== yc) return;
+    yc.them.push({ ma: it.value, ten: it.label });
+    if (yc.chon.indexOf(it.value) < 0) yc.chon.push(it.value);
+    scrInGiay();
+  }, 'tim');
 }
 
 async function igYcSoan() {
@@ -13405,6 +13463,9 @@ async function igYcSoan() {
     var kq = await api('vagabond.giay_bep.tom_tat_ycsx', { ngay: ng });
     if (IG.ngay !== ng) return;
     kq.ngay = ng;
+    kq.ds = kq.ds || [];
+    kq.chon = []; kq.them = [];
+    kq.soTrong = Math.max(0, Math.min(30, kq.trong | 0));
     IG.yc = kq;
   } catch (e) {
     if (IG.ngay !== ng) return;
@@ -13453,6 +13514,17 @@ function scrInGiay() {
     }
     var yc = e.target.closest('[data-igyc]');
     if (yc) return yc.getAttribute('disabled') !== null ? null : igIn('ycsx', yc.getAttribute('data-igyc'));
+    var ycm = e.target.closest('[data-igycmon]');
+    if (ycm && IG.yc && IG.yc.chon) {
+      var mm = ycm.getAttribute('data-igycmon'), vt = IG.yc.chon.indexOf(mm);
+      if (vt >= 0) IG.yc.chon.splice(vt, 1); else IG.yc.chon.push(mm);
+      return scrInGiay();
+    }
+    var yct = e.target.closest('[data-igyctrong]');
+    if (yct && IG.yc) { IG.yc.soTrong = +yct.getAttribute('data-igyctrong'); return scrInGiay(); }
+    if (e.target.closest('#igYcThem')) return igYcThem();
+    var ycin = e.target.closest('#igYcIn');
+    if (ycin) return ycin.getAttribute('disabled') !== null ? null : igIn('ycsx_chon');
     var ngc = e.target.closest('[data-igngay]');
     if (ngc) { IG.ngay = ngc.getAttribute('data-igngay'); return scrInGiay(); }
     if (e.target.closest('[data-igngaykhac]')) {
@@ -13495,6 +13567,7 @@ async function igIn(loai, phan) {
   }
   try {
     var kq = loai === 'ycsx' ? await api('vagabond.giay_bep.tep_ycsx', { ngay: IG.ngay, phan: phan })
+      : loai === 'ycsx_chon' ? await api('vagabond.giay_bep.tep_can_me_chon', { ma: JSON.stringify(IG.yc.chon), so_trong: IG.yc.soTrong })
       : await api('vagabond.giay_bep.tep_in', tham);
     w.document.open(); w.document.write(kq.html); w.document.close();
   } catch (e) {
@@ -30334,7 +30407,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '940';
+var APPVER = '942';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }

@@ -601,41 +601,48 @@ def _bang_ycsx(ds):
 		n = nhom_cua(b["ma"], b["ten"])
 		if n != cu:
 			cu = n
-			r.append('<tr class="nh"><td colspan="5">%s</td></tr>' % e(ten_nhom.get(n, "Khác")))
+			r.append('<tr class="nh"><td colspan="6">%s</td></tr>' % e(ten_nhom.get(n, "Khác")))
 		me = float(b.get("me") or 0)
-		r.append('<tr><td>%s</td><td>%s</td><td class="s">%s</td><td class="s">%s</td><td class="s">%s</td></tr>' % (
-			e(b["ma"]), e(ten_gon(b["ten"])), so_vn(round(float(b["can"]))), so_vn(me) if me else "",
-			so_vn(round(float(b["can"]) / me, 1)) if me else ""))
+		r.append('<tr><td>%s</td><td>%s</td><td class="s">%s</td><td class="s">%s</td><td class="o"></td><td class="o"></td></tr>' % (
+			e(b["ma"]), e(ten_gon(b["ten"])), so_vn(round(float(b["can"]))), so_vn(me) if me else ""))
 	return "".join(r)
 
 
 _CSS_YCSX = ("@page{size:A4;margin:12mm}body{font-family:'Be Vietnam Pro','Noto Sans',Arial,sans-serif;font-size:11pt;color:#1d2324}"
 	"h1{font-size:16pt;margin:0 0 4px}h2{font-size:12.5pt;margin:12px 0 2px}p{margin:4px 0;line-height:1.4}"
 	"table{border-collapse:collapse;width:100%;margin-top:6px}td,th{border:1px solid #999;padding:3px 5px;font-size:10pt}"
-	"th{background:#eee}.s{text-align:right;white-space:nowrap}.nh td{background:#f4efe4;font-weight:bold}")
+	"th{background:#eee}.s{text-align:right;white-space:nowrap}.nh td{background:#f4efe4;font-weight:bold}"
+	".o{width:17%;background:#fffbe6}tr{page-break-inside:avoid}.ky{display:flex;gap:24px;margin:6px 0 2px}.ky div{flex:1;border-bottom:1px dotted #777;padding:10px 0 2px}.tay td{height:26px}")
+SO_DONG_TAY = 6
 _DAU_YCSX = ('<tr><th>Mã</th><th>Bán thành phẩm</th><th>Cần cho ngày này (g)</th><th>Một mẻ ra (g)</th>'
-	'<th>Khoảng mấy mẻ</th></tr>')
+	'<th class="o">Tồn trong tủ (g)</th><th class="o">Làm hôm nay (✓)</th></tr>')
 
 
 def html_ycsx_danh_sach(ngay, so_phieu, so_mon, chac, nho, khong_ten):
-	"""Tờ tổng hợp: BTP cần cho ngày, chia hai nhóm, và món chưa có công thức. THUẦN."""
-	phan = ['<h1>Bán thành phẩm cần cho ngày %s</h1>' % e(ngay),
-		'<p>Tính từ %d phiếu Yêu cầu sản xuất (%d món), nhân theo công thức mặc định. Số gram là lượng cần để làm '
-		'đủ số bánh trên phiếu, chưa trừ đồ làm sẵn còn trong tủ.</p>' % (so_phieu, so_mon)]
+	"""Tờ tồn trong tủ và chọn món làm (anh Việt 22/12/2026): BTP cần cho ngày, ô Tồn và
+	ô Làm hôm nay để bếp cân tủ rồi đánh dấu; ảnh tờ này dùng làm phiếu kiểm kê. THUẦN."""
+	phan = ['<h1>Tồn trong tủ và chọn món làm ngày %s</h1>' % e(ngay),
+		'<p>Bán thành phẩm cần cho %d phiếu Yêu cầu sản xuất (%d món), nhân theo công thức mặc định. Sáng ra bếp '
+		'cân đồ còn trong tủ ghi vào ô Tồn, món nào phải làm mẻ mới thì đánh dấu ô Làm hôm nay, rồi chụp tờ này gửi '
+		'kế toán. Kế toán chỉ in phiếu cân mẻ cho các món đã đánh dấu.</p>' % (so_phieu, so_mon),
+		'<div class="ky"><div>Giờ cân tủ:</div><div>Người cân:</div><div>Bếp trưởng kiểm:</div></div>']
 	if chac:
-		phan.append('<h2>1. Nhiều khả năng phải làm mẻ mới (%d món, cần từ %d%% một mẻ trở lên)</h2>'
-			'<p>Phiếu cân mẻ ở tệp "Phiếu chắc phải làm".</p><table>%s%s</table>'
-			% (len(chac), int(NGUONG_CHAC * 100), _DAU_YCSX, _bang_ycsx(chac)))
+		phan.append('<h2>1. Cần nhiều, từ %d%% một mẻ trở lên (%d món)</h2><table>%s%s</table>'
+			% (int(NGUONG_CHAC * 100), len(chac), _DAU_YCSX, _bang_ycsx(chac)))
 	if nho:
-		phan.append('<h2>2. Lượng nhỏ, thường lấy đồ làm sẵn (%d món)</h2><p>Món nào hết trong tủ phải làm mẻ mới '
-			'thì lấy tờ ở tệp "Phiếu lượng nhỏ".</p><table>%s%s</table>' % (len(nho), _DAU_YCSX, _bang_ycsx(nho)))
+		phan.append('<h2>2. Lượng nhỏ, thường đủ đồ làm sẵn (%d món)</h2><table>%s%s</table>'
+			% (len(nho), _DAU_YCSX, _bang_ycsx(nho)))
 	if khong_ten:
 		phan.append('<h2>3. Món trên phiếu chưa có công thức trên hệ thống (%d món)</h2><p>Không tính được bán thành '
-			'phẩm của các món này. Bếp dùng Phiếu cân mẻ trống, ghi tay tên bán thành phẩm và nguyên liệu.</p><ul>%s</ul>'
+			'phẩm của các món này. Bếp ghi bán thành phẩm cần làm vào bảng dưới, kế toán in kèm Phiếu cân mẻ trống.</p><ul>%s</ul>'
 			% (len(khong_ten), "".join("<li>%s</li>" % e(t) for t in khong_ten)))
+	if chac or nho or khong_ten:
+		phan.append('<h2>Món khác bếp làm hôm nay (ghi tay)</h2><table><tr><th>Mã (nếu có)</th><th>Bán thành phẩm</th>'
+			'<th class="o">Tồn trong tủ (g)</th><th class="o">Làm hôm nay (✓)</th></tr>%s</table>'
+			% ('<tr class="tay"><td></td><td></td><td class="o"></td><td class="o"></td></tr>' * SO_DONG_TAY))
 	if not (chac or nho or khong_ten):
 		phan.append("<p>Không có món nào trên phiếu Yêu cầu sản xuất của ngày này.</p>")
-	return ('<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Bán thành phẩm cần cho ngày %s</title>'
+	return ('<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Tồn trong tủ và chọn món làm ngày %s</title>'
 		'<style>%s</style></head><body>%s%s</body></html>') % (e(ngay), _CSS_YCSX, "".join(phan), _GOI_IN)
 
 
@@ -661,3 +668,21 @@ def html_can_me_trong(so_to):
 	than = than.split("</body>", 1)[0]
 	to = '<div style="page-break-after:always">%s</div>' % than
 	return "%s<body>%s%s%s</body></html>" % (dau, to * (so_to - 1), than, _GOI_IN)
+
+
+TOI_DA_CHON = 80
+
+
+def html_can_me_chon(cac_btp, so_trong):
+	"""Phiếu cân mẻ cho món bếp đã đánh dấu Làm hôm nay (mỗi món một tờ in sẵn công thức)
+	kèm so_trong tờ trống, chung một lần in. THUẦN."""
+	so_trong = max(0, min(TOI_DA_MON, int(so_trong or 0)))
+	if not cac_btp:
+		return html_can_me_trong(so_trong)
+	ht = html_can_me_in_san(cac_btp, 1)
+	if not so_trong:
+		return ht
+	# CSS của bản in sẵn đã gồm CSS phiếu trống (_css_can_me), chỉ cần ghép thân tờ trống.
+	than = MAU_CAN_ME.split("<body>", 1)[1].split("</body>", 1)[0]
+	trong = "".join('<div style="page-break-before:always">%s</div>' % than for _ in range(so_trong))
+	return ht.replace(_GOI_IN, trong + _GOI_IN, 1)
