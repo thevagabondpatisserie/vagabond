@@ -36,8 +36,21 @@ def _khai_tk(h, so):
 	frappe.db.set_value(DT, h.name, {"stk_nhan": so, "ngan_hang_nhan": nh, "ten_nhan": "NCC GIA 976"}, update_modified=False)
 
 
-def _hang():
-	return {r["ma"]: r for r in ra.ds()["rows"]}
+def _hang(*cua_ca):
+	"""Chạy đúng `ra.ds()` nhưng chỉ cho nó đọc hồ sơ của ca, không rà hồ sơ thật đang chờ."""
+	goc, thay = frappe.get_all, []
+
+	def chi_cua_ca(dt, *a, **k):
+		if dt == DT and k.get("filters") == {"trang_thai": hs.TT_CHO_GD}:
+			thay.append(1)
+			k["filters"] = dict(k["filters"], name=["in", [h.name for h in cua_ca]])
+		return goc(dt, *a, **k)
+
+	with patch.object(frappe, "get_all", chi_cua_ca):
+		rows = ra.ds()["rows"]
+	la("đã giới hạn nguồn đọc", thay, [1])
+	la("chỉ hồ sơ của ca", sorted(r["ma"] for r in rows), sorted(h.name for h in cua_ca))
+	return {r["ma"]: r for r in rows}
 
 
 def _duyet(ds, ca_nhom=1):
@@ -60,7 +73,7 @@ def _ca_nhom():
 	hd, h, g = _cho_giam_doc(tien)
 	_khai_tk(h, "0009760001")
 	hd2, h2, g2 = _cho_giam_doc(1540000)
-	r = _hang()
+	r = _hang(h, h2)
 	la("hồ sơ sạch, lý do %s" % r[h.name]["ly"], r[h.name]["muc"], ra.DAT)
 	la("thấy tiền đã ra", r[h.name]["tien_ra"], ra.TIEN_ROI)
 	la("hồ sơ chưa khai tài khoản nhận", r[h2.name]["muc"], ra.CHAN)
@@ -84,7 +97,7 @@ def _ca_nhom():
 def _doi_sau_ra():
 	hd, h, g = _cho_giam_doc(2170000)
 	_khai_tk(h, "0009760002")
-	r = _hang()[h.name]
+	r = _hang(h)[h.name]
 	la("lúc rà", r["muc"], ra.DAT)
 	_khai_tk(h, "0009760003")
 	kq = _duyet([{"ma": h.name, "dau": r["dau"]}])[h.name]

@@ -118,6 +118,8 @@ def _trung():
 	dung("31/01, 28/02, 31/03", ra.dinh_ky("2026-03-31", ["2026-02-28", "2026-01-31"]))
 	dung("hai kỳ chưa đủ", not ra.dinh_ky("2026-12-15", ["2026-11-15"]))
 	dung("trả lại sau 5 ngày không phải định kỳ", not ra.dinh_ky("2026-12-15", ["2026-12-10", "2026-11-10", "2026-10-10"]))
+	# Codex PR 959: đã trả 22/10, 22/11, 22/12 mà lập thêm hồ sơ nữa ngày 22/12 thì phải báo trả trùng.
+	dung("một kỳ hai hồ sơ là trả trùng", not ra.dinh_ky("2026-12-22", ["2026-12-22", "2026-11-22", "2026-10-22"]))
 	dung("cùng ngày không tính hai kỳ", not ra.dinh_ky("2026-12-15", ["2026-12-15", "2026-11-15"]))
 
 

@@ -169,8 +169,9 @@ def vuot_muc_thuong(so_tien, da_tra):
 def dinh_ky(ngay, ngay_cung_tien):
 	"""Khoản đều hằng tháng cùng số tiền (bảo trì, diệt côn trùng). THUẦN.
 
-	Từ ba kỳ, kỳ nào cũng cách kỳ trước 20 tới 45 ngày."""
-	ds = sorted({d for d in [_ngay(ngay)] + [_ngay(x) for x in ngay_cung_tien or []] if d})
+	Từ ba kỳ, kỳ nào cũng cách kỳ trước 20 tới 45 ngày. Giữ đủ mọi lần, kể cả
+	hai hồ sơ cùng ngày: một kỳ có hai hồ sơ là dấu trả trùng, không được miễn."""
+	ds = sorted(d for d in [_ngay(ngay)] + [_ngay(x) for x in ngay_cung_tien or []] if d)
 	return len(ds) >= 3 and all(20 <= (b - a).days <= 45 for a, b in zip(ds, ds[1:]))
 
 
