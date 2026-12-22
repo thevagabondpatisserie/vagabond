@@ -44,21 +44,23 @@ ai biết trợ lý đang dạy nhân viên điều gì. Nút báo không hữu 
 đúng dòng nhật ký đó.
 
 
-VÌ SAO KHÔNG TRẢ LỜI KHI SỔ TAY KHÔNG CÓ GÌ KHỚP
-================================================
+HAI BƯỚC TỪ v951 (anh Việt chọn 22/12/2026, quản lý dùng thử trước)
+==================================================================
 
-`chon_muc` trả về rỗng nghĩa là không tìm được mục nào dính tới câu hỏi. Lúc
-đó tệp này trả lời thẳng là chưa có tài liệu, KHÔNG gọi mô hình. Gọi mô hình
-mà không đưa tư liệu là mời nó bịa, và bịa về một phần mềm nội bộ thì nghe
-rất thật vì không ai đối chiếu được.
+Bước một, mô hình rẻ đọc mục lục sổ tay rồi chọn mục và màn liên quan. Bước
+hai, mô hình chính trả lời theo thân các mục đó. Sổ tay không có thì được GỢI
+Ý, có nhãn riêng, chỉ nhắc màn và nút có thật; việc tiền, kho, phân quyền,
+chính sách thì không gợi ý. Không có mục lẫn màn nào làm gốc thì vẫn KHÔNG gọi
+mô hình trả lời: gọi mà không đưa tư liệu là mời nó bịa. Phép giữ các điều này
+nằm ở `tro_ly_ai_thuan.py`, không trông vào lời dặn mô hình.
 """
 
 
 import frappe
 import requests
-from frappe.utils import cint, nowdate
+from frappe.utils import add_days, cint, nowdate
 
-from vagabond import mo_hinh_ai, tro_ly_so_tay, tro_ly_loi
+from vagabond import mo_hinh_ai, tro_ly_ai_thuan, tro_ly_so_tay, tro_ly_loi
 from vagabond.lib import cfg, key
 from vagabond.vai_cua_hang import VAI_QLCH
 
@@ -87,6 +89,11 @@ DAI_TRA_LOI = 900
 # Pancake, SePay...). Cau tra loi 900 token tren tu lieu 9000 ky tu that su
 # mat 10 toi 25 giay. Duoi tran 120 giay cua may chu web.
 CHO_MO_HINH = 50
+# Bước chọn mục chỉ trả về vài mã nên chờ ngắn; cộng CHO_MO_HINH vẫn dưới 120 giây.
+CHO_CHON_MUC = 25
+DAI_CHON_MUC = 300
+CAU_CHUA_TRA_DUOC = ("Trợ lý đang bận nên chưa tra được sổ tay cho câu này. Bạn bấm Gửi lại, "
+	"hoặc mở nút Sổ tay để tra thẳng.")
 CAU_QUA_LAU = ("Trợ lý trả lời quá lâu nên đã dừng. Bạn bấm Gửi lại, hoặc "
 	"mở nút Sổ tay để tra thẳng.")
 
@@ -116,9 +123,8 @@ XƯNG HÔ VÀ GIỌNG VĂN
 
 CHỈ ĐƯỢC DỰA VÀO TƯ LIỆU
 - Chỉ trả lời dựa trên phần TƯ LIỆU kèm bên dưới.
-- Tư liệu không có thông tin thì trả lời đúng một câu: "Hệ thống chưa có tài
-  liệu cho câu hỏi này. Vui lòng liên hệ bộ phận kỹ thuật." Không suy đoán,
-  không bịa tên màn hình, không bịa tên nút.
+- Mục sổ tay không trả lời được thì theo phần DÒNG ĐẦU TIÊN KHAI NGUỒN bên
+  dưới. Không bịa tên màn hình, không bịa tên nút.
 - Tuyệt đối không bịa số liệu, không bịa số tiền, không bịa tồn kho. Hệ thống
   hiện chưa được đọc dữ liệu thật của tiệm.
 - Chỗ nào trong tư liệu có dấu [CHƯA XÁC MINH: ...] thì phần đó CHƯA được
@@ -133,12 +139,9 @@ KHÔNG QUYẾT THAY CHỦ TIỆM
   đưa ý kiến riêng.
 - Không hướng dẫn cách lách một phép chặn của phần mềm. Phép chặn nào cũng
   sinh ra từ một sự cố có thật.
-
+""" + tro_ly_ai_thuan.LUAT_NGUON + """
 TƯ LIỆU
 """
-
-KHONG_BIET = ("Hệ thống chưa có tài liệu cho câu hỏi này. "
-	"Vui lòng liên hệ bộ phận kỹ thuật.")
 
 
 def _quyen():
@@ -175,7 +178,7 @@ def _soat_han_muc(c):
 			"Vui lòng liên hệ bộ phận kỹ thuật.")
 
 
-def _ghi_nhat_ky(cau_hoi, tra_loi, man, nguon, mo_hinh):
+def _ghi_nhat_ky(cau_hoi, tra_loi, man, nguon, mo_hinh, loai):
 	d = frappe.get_doc({
 		"doctype": NHAT_KY,
 		"ngay": nowdate(),
@@ -184,11 +187,50 @@ def _ghi_nhat_ky(cau_hoi, tra_loi, man, nguon, mo_hinh):
 		"tra_loi": tra_loi,
 		"nguon": ", ".join(nguon)[:500],
 		"mo_hinh": mo_hinh,
+		"loai_tra_loi": tro_ly_ai_thuan.TEN_LOAI[loai],
 	})
 	d.flags.ignore_permissions = True
 	d.insert()
 	frappe.db.commit()
 	return d.name
+
+
+def _nem_loi_mo_hinh(r, mo_hinh):
+	frappe.log_error(r.text[:2000], "tro_ly: goi mo hinh hong")
+	# Noi ro BENH, dung noi chung chung. Ngay 26/08/2026 tro ly im tieng
+	# vi tai khoan Anthropic het so du, ma man hinh chi bao "khong goi
+	# duoc", nen anh Viet di do khoa API mat mot buoi. Moi loai loi o day
+	# dan toi mot viec khac han: nap tien, dan lai khoa, sua ten mo hinh,
+	# hay chi la cho.
+	try:
+		than = r.json()
+	except Exception:
+		than = r.text[:2000]
+	frappe.throw(tro_ly_loi.loi_mo_hinh(r.status_code, than, mo_hinh),
+		title="Trợ lý không gọi được mô hình")
+
+
+def _chon_bang_ai(c, cau_hoi, man, so_tay):
+	"""Mô hình rẻ đọc mục lục, chọn mục và màn. Trả None khi không dùng được (nơi gọi dùng phép
+	chọn theo chữ). Chạm trần chi hay hết số dư thì báo luôn: bước sau cũng sẽ dừng y như vậy."""
+	khoa = key(c, "tro_ly_khoa")
+	if not khoa:
+		frappe.throw("Chưa khai khoá API cho trợ lý trong màn Cài đặt.")
+	chu, bang = tro_ly_ai_thuan.muc_luc(so_tay)
+	nguoi = ("Màn đang mở: %s\n" % man if man else "") + "Câu hỏi: " + cau_hoi
+	try:
+		r, mo_hinh = mo_hinh_ai.goi(requests, khoa, mo_hinh_ai.MO_HINH_DOC_ANH,
+			lambda m: mo_hinh_ai.than_yeu_cau(m, tro_ly_ai_thuan.LUAT_CHON + chu, nguoi, DAI_CHON_MUC, NHIET_DO),
+			CHO_CHON_MUC, API, viec="tro_ly_huong_dan")
+	except (requests.Timeout, requests.ConnectionError) as e:
+		frappe.log_error(str(e)[:2000], "tro_ly: chon muc qua lau")
+		return None
+	if r.status_code >= 400:
+		if getattr(r, "vuot_tran", False) or getattr(r, "tam_dung", False):
+			_nem_loi_mo_hinh(r, mo_hinh)
+		frappe.log_error(r.text[:2000], "tro_ly: chon muc hong")
+		return None
+	return tro_ly_ai_thuan.doc_chon(mo_hinh_ai.doc_chu(r.json()), bang)
 
 
 def _goi_mo_hinh(c, cau_hoi, tu_lieu, man):
@@ -213,19 +255,8 @@ def _goi_mo_hinh(c, cau_hoi, tu_lieu, man):
 		frappe.log_error(str(e)[:2000], "tro_ly: mo hinh tra loi qua lau")
 		frappe.throw(CAU_QUA_LAU, title="Trợ lý trả lời quá lâu")
 	if r.status_code >= 400:
-		frappe.log_error(r.text[:2000], "tro_ly: goi mo hinh hong")
-		# Noi ro BENH, dung noi chung chung. Ngay 26/08/2026 tro ly im tieng
-		# vi tai khoan Anthropic het so du, ma man hinh chi bao "khong goi
-		# duoc", nen anh Viet di do khoa API mat mot buoi. Moi loai loi o day
-		# dan toi mot viec khac han: nap tien, dan lai khoa, sua ten mo hinh,
-		# hay chi la cho.
-		try:
-			than = r.json()
-		except Exception:
-			than = r.text[:2000]
-		frappe.throw(tro_ly_loi.loi_mo_hinh(r.status_code, than, mo_hinh),
-			title="Trợ lý không gọi được mô hình")
-	return (mo_hinh_ai.doc_chu(r.json()).strip() or KHONG_BIET), mo_hinh
+		_nem_loi_mo_hinh(r, mo_hinh)
+	return mo_hinh_ai.doc_chu(r.json()).strip(), mo_hinh
 
 
 @frappe.whitelist()
@@ -240,20 +271,36 @@ def hoi(cau_hoi=None, man=None):
 		frappe.throw("Trợ lý đang tắt. Bật trong màn Cài đặt.")
 	_soat_han_muc(c)
 
-	cac_muc = tro_ly_so_tay.chon_muc(cau_hoi, tro_ly_so_tay.so_tay())
-	nguon = [str(m.get("ten") or "") for m in cac_muc]
-	if not cac_muc:
-		# Khong co tu lieu thi KHONG goi mo hinh. Xem doan mo ta dau tep.
-		ma = _ghi_nhat_ky(cau_hoi, KHONG_BIET, man, [], "")
-		return {"tra_loi": KHONG_BIET, "nhat_ky": ma, "nguon": []}
+	A = tro_ly_ai_thuan
+	st = tro_ly_so_tay.so_tay()
+	chon = _chon_bang_ai(c, cau_hoi, man, st)
+	du_phong = chon is None
+	if du_phong:
+		chon = {"muc": tro_ly_so_tay.chon_muc(cau_hoi, st), "man": [], "trong_app": True, "linh_vuc": ""}
+		if not chon["muc"]:
+			# Chưa tra được thì nói chưa tra được: ghi "sổ tay thiếu" ở đây là ghi sai.
+			frappe.throw(CAU_CHUA_TRA_DUOC, title="Trợ lý đang bận")
+	linh_vuc = chon["linh_vuc"] or A.linh_vuc_theo_chu(cau_hoi)
+
+	def xong(loai, tra_loi, nguon=(), mo_hinh=""):
+		ma = _ghi_nhat_ky(cau_hoi, tra_loi, man, nguon, mo_hinh, loai)
+		return {"tra_loi": tra_loi, "nhat_ky": ma, "nguon": list(nguon), "loai": loai}
+
+	if not chon["muc"]:
+		if not chon["trong_app"]:
+			return xong(A.NGOAI, A.CAU_NGOAI)
+		if linh_vuc or not chon["man"]:
+			return xong(A.THIEU, A.cau_thieu(linh_vuc, chon["man"]))
 
 	# Nguon ghi nhat ky la muc THAT SU dong goi gui mo hinh, khong phai muc
 	# da chon (Codex #412: tran 9000 ky tu co the cat bot muc cuoi).
-	tu_lieu, da_goi = tro_ly_so_tay.dong_goi_tu_lieu(cac_muc)
-	nguon = [str(m.get("ten") or "") for m in da_goi]
-	tra_loi, mo_hinh = _goi_mo_hinh(c, cau_hoi, tu_lieu, man)
-	ma = _ghi_nhat_ky(cau_hoi, tra_loi, man, nguon, mo_hinh)
-	return {"tra_loi": tra_loi, "nhat_ky": ma, "nguon": nguon}
+	tu_lieu, da_goi = tro_ly_so_tay.dong_goi_tu_lieu(chon["muc"])
+	nut = A.nut_theo_man(st, chon["man"])
+	tra_loi, mo_hinh = _goi_mo_hinh(c, cau_hoi, (tu_lieu or "(sổ tay không có mục nào)") + "\n\n" + A.khoi_man(chon["man"], nut), man)
+	loai, tra_loi = A.chot_tra_loi(tra_loi, bool(da_goi), linh_vuc, chon["man"], nut)
+	if du_phong and loai != A.SO_TAY:
+		frappe.throw(CAU_CHUA_TRA_DUOC, title="Trợ lý đang bận")
+	return xong(loai, tra_loi, [str(m.get("ten") or "") for m in da_goi] if loai == A.SO_TAY else [], mo_hinh)
 
 
 @frappe.whitelist()
@@ -269,6 +316,37 @@ def bao_loi(nhat_ky=None, ly_do=None):
 	})
 	frappe.db.commit()
 	return {"ok": 1}
+
+
+# --------------------------------------------- cau so tay con thieu (v951)
+
+SO_NGAY_GOM = (7, 30, 90)
+
+
+@frappe.whitelist()
+def cau_thieu(so_ngay=30):
+	"""Câu trợ lý không có mục sổ tay, câu AI gợi ý, câu bị báo sai, để viết bổ sung sổ tay. CHỈ ĐỌC."""
+	_quyen_sua()
+	so_ngay = cint(so_ngay)
+	if so_ngay not in SO_NGAY_GOM:
+		frappe.throw("Khoảng ngày không đúng.")
+	dong = frappe.get_all(NHAT_KY, filters={"ngay": [">", add_days(nowdate(), -so_ngay)]},
+		fields=["name", "creation", "cau_hoi", "tra_loi", "loai_tra_loi", "bao_loi", "da_bo_sung"], limit_page_length=0)
+	return {"ds": tro_ly_ai_thuan.gom_cau(dong), "so_ngay": so_ngay}
+
+
+@frappe.whitelist()
+def danh_dau_bo_sung(ten=None, da=1):
+	"""Đánh dấu (hoặc bỏ dấu) các dòng nhật ký của một câu là sổ tay đã viết bổ sung."""
+	_quyen_sua()
+	ds = [str(x) for x in (frappe.parse_json(ten) if ten else None) or []]
+	co = frappe.get_all(NHAT_KY, filters={"name": ["in", ds]}, pluck="name", limit_page_length=0) if ds else []
+	if not co:
+		frappe.throw("Không thấy câu này trong nhật ký. Tải lại danh sách rồi thử lại.")
+	for x in co:
+		frappe.db.set_value(NHAT_KY, x, {"da_bo_sung": 1 if cint(da) else 0})
+	frappe.db.commit()
+	return {"so": len(co)}
 
 
 # --------------------------------------------------------------- man Cai dat

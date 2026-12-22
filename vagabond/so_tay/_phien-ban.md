@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v951
+- Hỏi trợ lý hướng dẫn trong app
+- Xem câu sổ tay còn thiếu để viết bổ sung
+Mới: Trợ lý hiểu câu hỏi nói thường và tìm đúng mục sổ tay hơn. Sổ tay chưa có thì AI gợi ý nên mở màn nào, có nhãn vàng. | Hỏi trợ lý hướng dẫn trong app
+Mới: Cài đặt, Trợ lý có thêm Câu sổ tay còn thiếu: câu nhân viên hỏi mà sổ tay chưa có, đánh dấu khi đã viết. | Xem câu sổ tay còn thiếu để viết bổ sung
+
 ## v940
 - Lên đơn event, tea break có chi tiết gói
 - Xem event sắp tới và khách đổi gì

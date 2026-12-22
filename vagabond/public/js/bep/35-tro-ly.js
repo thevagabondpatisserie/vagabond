@@ -39,8 +39,8 @@ function tlLoiGoi() {
   var app = VGB_ATL_TAO ? 'Muốn có app riêng thì nói hoặc gõ việc app làm, ví dụ: Tạo app so giá bơ lạt cho 48 kg, ' +
     'hoặc: Theo dõi giá whipping cream, báo tôi khi tăng hơn 5%. Hệ thống mở bản xem trước để bạn chọn mặt hàng rồi lưu.' : '';
   if (!tlLaQuanLy()) return app;
-  return 'Hệ thống trả lời dựa trên tài liệu của chính phần mềm này, về cách dùng từng màn hình và ý nghĩa các câu ' +
-    'chặn.<br><br>Hệ thống chưa đọc dữ liệu thật của tiệm, nên không trả lời được tồn kho hay tình trạng đơn. ' +
+  return 'Hệ thống trả lời theo sổ tay của phần mềm: cách dùng từng màn hình và ý nghĩa các câu chặn. Sổ tay chưa có thì ' +
+    'AI gợi ý nên mở màn nào, câu đó có nhãn vàng.<br><br>Hệ thống chưa đọc dữ liệu thật của tiệm, nên không trả lời được tồn kho hay tình trạng đơn. ' +
     'Việc cần quyết thì hỏi giám đốc.' + (app ? '<br><br>' + app : '');
 }
 
@@ -91,7 +91,7 @@ function tlCss() {
     '#tlDau{flex:0 0 auto;padding:14px 16px 10px;border-bottom:1px solid #eef0f5;' +
     'display:flex;align-items:center;gap:10px}' +
     '#tlDau b{flex:1;font-size:16px;color:#05323C}' +
-    '#tlDong{width:34px;height:34px;border:0;background:#f2f4f8;border-radius:10px;' +
+    '#tlDong{width:44px;height:44px;border:0;background:#f2f4f8;border-radius:10px;' +
     'font-size:19px;cursor:pointer;color:#5b6472}' +
     '#tlThan{flex:1;overflow-y:auto;padding:14px 16px;-webkit-overflow-scrolling:touch}' +
     '#tlChan{flex:0 0 auto;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 12px);' +
@@ -110,14 +110,18 @@ function tlCss() {
     'margin:0 0 10px auto;max-width:88%;font-size:14.5px;line-height:1.5;width:fit-content}' +
     '.tlT{background:#f7f8fa;border-radius:12px;padding:11px 13px;margin:0 0 6px;' +
     'font-size:14.5px;line-height:1.6;white-space:pre-wrap;color:#16181d}' +
-    '.tlN{font-size:11.5px;color:#98a2b3;margin:0 0 14px;display:flex;gap:12px;' +
+    '.tlN{font-size:13px;color:#667085;margin:0 0 14px;display:flex;gap:12px;' +
     'align-items:center;flex-wrap:wrap}' +
-    '.tlBao{border:0;background:transparent;color:#b45309;font-size:11.5px;' +
+    '.tlBao{border:0;background:transparent;color:#b45309;font-size:13px;min-height:44px;' +
     'cursor:pointer;padding:2px 0;text-decoration:underline}' +
-    '.tlBao[disabled]{color:#98a2b3;text-decoration:none;cursor:default}' +
+    /* v951: nhãn câu AI gợi ý, đứng ngay trên câu trả lời trong cùng khung vàng. */
+    '.tlT.tlGy{background:#fffaeb;border:1px solid #fedf89}' +
+    '.tlGyN{font-size:13px;font-weight:700;color:#93370d;line-height:1.45;margin-bottom:6px}' +
+    'details:not([open]) .tltTra{display:none}.tltTra a{display:inline-flex;align-items:center;min-height:44px}' +
+    '.tlBao[disabled]{color:#667085;text-decoration:none;cursor:default}' +
     '.tlGoi{font-size:13px;color:#6b7280;line-height:1.6;margin-bottom:12px}' +
     '.tlT.tlMd{white-space:normal}' +
-    '#tlSoTay{flex:0 0 auto;height:34px;padding:0 12px;border:0;border-radius:10px;' +
+    '#tlSoTay{flex:0 0 auto;height:44px;padding:0 12px;border:0;border-radius:10px;' +
     'background:#e8f7fb;color:#05323C;font-size:13.5px;font-weight:700;cursor:pointer}';
   document.head.appendChild(s);
 }
@@ -131,7 +135,7 @@ function tlThemHoi(t) {
 
 /* Moi cau tra loi keo theo dung mot nut bao. Nut do cam co vao DUNG dong
    nhat ky cua cau tra loi day, khong phai vao cau gan nhat. */
-function tlThemTra(t, maNhatKy, nguon) {
+function tlThemTra(t, maNhatKy, nguon, loai) {
   var than = document.getElementById('tlThan');
   var d = document.createElement('div');
   d.className = 'tlT tlMd';
@@ -139,6 +143,13 @@ function tlThemTra(t, maNhatKy, nguon) {
      nut [[...]] hien nhu nut that, bang hien thanh bang. stMd thoat ky tu
      TRUOC roi moi chen the, nen chu cua mo hinh khong chen duoc HTML. */
   try { stCss(); d.innerHTML = stMd(t); } catch (e) { d.textContent = t; }
+  if (loai === 'goi_y') {
+    d.className = 'tlT tlMd tlGy';
+    var nhan = document.createElement('div');
+    nhan.className = 'tlGyN';
+    nhan.textContent = 'AI gợi ý, sổ tay chưa có mục này. Hỏi lại quản lý trước khi làm.';
+    d.insertBefore(nhan, d.firstChild);
+  }
   than.appendChild(d);
   var c = document.createElement('div');
   c.className = 'tlN';
@@ -211,7 +222,7 @@ async function tlGui() {
       var r = await api('vagabond.tro_ly.hoi', { cau_hoi: cau, man: VGB_TD || '' });
       cho.remove();
       if (luot !== tlLuot) return;
-      tlThemTra((r && r.tra_loi) || '', (r && r.nhat_ky) || '', (r && r.nguon) || []);
+      tlThemTra((r && r.tra_loi) || '', (r && r.nhat_ky) || '', (r && r.nguon) || [], (r && r.loai) || '');
     }
   } catch (e) {
     cho.remove();
@@ -376,7 +387,7 @@ function tlGan() {
 
   var nut = document.createElement('button');
   nut.id = 'tlNut';
-  nut.setAttribute('aria-label', 'Tro ly huong dan');
+  nut.setAttribute('aria-label', 'Trợ lý hướng dẫn');
   nut.innerHTML = '&#128172;';
   nut.onclick = function () { tlMo ? tlDong() : tlBat(); };
   document.body.appendChild(nut);
@@ -438,16 +449,21 @@ async function scrTroLyCaiDat() {
 function tlcVe() {
   var d = tlcD;
   var html = '<div class="card" style="padding:13px 14px">' +
-    '<div style="font-size:12px;color:#98a2b3">TRỢ LÝ HƯỚNG DẪN DÙNG APP</div>' +
+    '<div style="font-size:13px;color:#667085">TRỢ LÝ HƯỚNG DẪN DÙNG APP</div>' +
     '<div style="font-size:14px;color:#374151;line-height:1.6;margin-top:4px">' +
-    'Nút tròn góc dưới bên trái màn hình. Trợ lý chỉ giải thích <b>cách dùng app</b> ' +
+    'Nút bong bóng ở góc trên bên phải màn hình. Trợ lý chỉ giải thích <b>cách dùng app</b> ' +
     'dựa trên tài liệu của chính phần mềm, <b>chưa đọc dữ liệu thật</b> của tiệm và ' +
-    'không thay ai quyết việc. Câu hỏi nào sổ tay không có thì trợ lý nói thẳng là ' +
-    'chưa có tài liệu, không đoán.</div></div>';
+    'không thay ai quyết việc. Sổ tay không có thì AI gợi ý nên mở màn nào, có nhãn vàng. Việc tiền, kho, ' +
+    'phân quyền, chính sách thì không gợi ý, chỉ nói nên hỏi ai.</div></div>';
+
+  html += '<div class="card" role="button" tabindex="0" data-phim="1" data-tlcthieu="1" style="display:flex;flex-direction:row;align-items:center;gap:10px;' +
+    'min-height:56px;padding:8px 14px;cursor:pointer"><span style="flex:1;min-width:0"><b style="font-size:15px">Câu sổ tay còn thiếu</b>' +
+    '<div style="font-size:13px;color:#6b7280;margin-top:2px;line-height:1.5">Câu nhân viên hỏi mà sổ tay chưa có, để viết bổ sung.</div></span>' +
+    '<span aria-hidden="true" style="color:#667085;font-size:22px">›</span></div>';
 
   html += '<div class="card" style="padding:11px 12px">' + kmHangChip(
     posChipNut('data-tlcbat="1"', d.bat ? '● Đang bật' : '○ Đang tắt', !!d.bat)) +
-    '<div style="font-size:11.5px;color:#98a2b3;margin-top:7px">Tắt thì nút trợ lý vẫn hiện nhưng không trả lời.</div></div>';
+    '<div style="font-size:13px;color:#667085;margin-top:7px">Tắt thì nút trợ lý vẫn hiện nhưng không trả lời.</div></div>';
 
   html += '<div class="sec">Khoá API</div><div class="card" style="padding:12px 14px">' +
     (d.co_khoa
@@ -469,7 +485,7 @@ function tlcVe() {
     '<div style="display:flex;gap:10px;align-items:center;margin-top:9px">' +
     '<span style="font-size:13px;color:#374151;flex:1">Cả tiệm một tháng</span>' +
     '<input class="tin" id="tlcThang" type="number" min="1" value="' + h(String(d.luot_thang)) + '" style="width:110px"></div>' +
-    '<div style="font-size:11.5px;color:#98a2b3;margin-top:9px;line-height:1.6">' +
+    '<div style="font-size:13px;color:#667085;margin-top:9px;line-height:1.6">' +
     'Hết hạn mức thì máy chặn trước khi gọi, nên không phát sinh thêm chi phí. ' +
     'Tháng này đã hỏi ' + num(d.da_hoi_thang_nay) + ' lượt, hôm nay ' + num(d.da_hoi_hom_nay) + ' lượt.' +
     (d.bao_loi_thang_nay ? ' Có ' + num(d.bao_loi_thang_nay) + ' câu bị báo là chưa hữu ích.' : '') +
@@ -486,7 +502,7 @@ function tlcVe() {
       ? '<div id="tlcMhCanh" style="font-size:13px;color:#b45309;margin-top:2px;line-height:1.5">⚠️ Bản này đã ngừng, đang tạm dùng ' + h(cb.moi) + '.</div>'
       : '<div style="font-size:13px;color:#6b7280;margin-top:2px;line-height:1.5">' +
         h((mh ? 'Chọn riêng.' : 'Đang dùng ' + (d.mo_hinh_mac_dinh_ten || d.mo_hinh_mac_dinh) + '.') + (tlcD.doiMh ? ' Chưa lưu.' : '')) + '</div>') +
-    '</span><span aria-hidden="true" style="color:#98a2b3;font-size:22px">›</span></div>' +
+    '</span><span aria-hidden="true" style="color:#667085;font-size:22px">›</span></div>' +
     '<details style="border-top:1px solid #f0f2f5;font-size:13px;color:#6b7280;line-height:1.6">' +
     '<summary style="min-height:44px;display:flex;align-items:center;cursor:pointer">Xem thêm</summary>' +
     '<div style="padding:0 0 10px">' +
@@ -497,7 +513,7 @@ function tlcVe() {
   html += '<div class="sec">Ai được hỏi</div>' +
     '<div class="card" style="padding:12px 14px;font-size:13px;color:#374151;line-height:1.7">' +
     (d.vai_duoc_hoi || []).map(function (v) { return '· ' + h(v); }).join('<br>') +
-    '<div style="font-size:11.5px;color:#98a2b3;margin-top:7px">Đang mở cho cấp quản lý dùng thử. Mở rộng thì báo bộ phận kỹ thuật.</div></div>';
+    '<div style="font-size:13px;color:#667085;margin-top:7px">Đang mở cho cấp quản lý dùng thử. Mở rộng thì báo bộ phận kỹ thuật.</div></div>';
 
   var b = frame('Trợ lý', html, {
     footer: '<button class="btn" id="tlcLuu" style="margin:0;width:100%">Lưu cấu hình</button>'
@@ -507,6 +523,7 @@ function tlcVe() {
     var t = e.target.closest('[data-tlcbat]');
     if (t) { tlcGiuO(); tlcD.bat = tlcD.bat ? 0 : 1; return tlcVe(); }
     if (e.target.closest('[data-tlcmh]')) return tlcChonMh();
+    if (e.target.closest('[data-tlcthieu]')) return go(scrTroLyThieu);
   };
   document.getElementById('tlcLuu').onclick = tlcLuu;
 }
@@ -560,4 +577,104 @@ async function tlcLuu() {
     toast(tlcD.co_khoa ? 'Đã lưu. Trợ lý sẵn sàng trả lời.' : 'Đã lưu. Vẫn chưa có khoá API.', 3500);
     tlcVe();
   } catch (e) { busy(false); baoTin((e && e.message) || 'Không lưu được'); }
+}
+
+/* ===== v951 Câu sổ tay còn thiếu ======================================
+   Câu trợ lý không tìm ra mục sổ tay, câu AI phải gợi ý, câu bị người hỏi báo sai. Người viết sổ tay
+   đọc danh sách này để biết viết gì tiếp, viết xong thì đánh dấu. Có người hỏi lại sau khi đánh dấu
+   thì câu tự quay về nhóm Cần viết (máy chủ gom, tro_ly_ai_thuan.gom_cau). */
+var TLT = null, TLT_TT = 'can', TLT_LOAI = '', TLT_NGAY = 30, TLT_TIM = '', TLT_LOI = '';
+var TLT_TT_DS = [['can', 'Cần viết'], ['da', 'Đã viết'], ['', 'Tất cả']];
+var TLT_LOAI_DS = [['', 'Mọi loại'], ['Sổ tay thiếu', 'Thiếu'], ['AI gợi ý', 'Gợi ý'], ['Bị báo sai', 'Báo sai']];
+var TLT_NGAY_DS = [[7, '7 ngày'], [30, '30 ngày'], [90, '90 ngày']];
+
+function tltLoc(ds, tt, loai, tim) {
+  var tu = stBoDau(tim).split(/\s+/).filter(Boolean);
+  return ds.filter(function (x) {
+    if (tt && (tt === 'da') !== !!x.da) return false;
+    if (loai && x.loai !== loai) return false;
+    var c = stBoDau(x.cau);
+    return tu.every(function (t) { return c.indexOf(t) >= 0; });
+  });
+}
+
+function tltChip(attr, chu, chon) {
+  return posChipNut(attr, chu, chon, false, '#0B7C93').replace('line-height:1.2"', 'line-height:1.2;min-height:44px"');
+}
+
+function tltThe(x) {
+  var m = x.da ? ['#dcfae6', '#067647', 'Đã viết'] : ['#fef0c7', '#93370d', 'Cần viết'];
+  return '<div class="card" style="padding:12px 14px;margin-bottom:10px">' +
+    '<div style="display:flex;gap:8px;align-items:flex-start"><b style="flex:1;min-width:0;font-size:15px;line-height:1.45;overflow-wrap:anywhere">' + h(x.cau) + '</b>' +
+    '<span style="flex:none;background:' + m[0] + ';color:' + m[1] + ';font-weight:700;font-size:13px;border-radius:999px;padding:4px 10px">' + m[2] + '</span></div>' +
+    '<div style="font-size:13px;color:#4a5061;margin-top:4px">' + h(x.loai) + ' · hỏi ' + num(x.lan) + ' lần · gần nhất ' +
+    h(x.luc.slice(8, 10) + '/' + x.luc.slice(5, 7) + ' ' + x.luc.slice(11, 16)) + '</div>' +
+    '<details style="font-size:13.5px;color:#4a5061"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline">Xem câu đã trả lời</summary>' +
+    '<div class="tltTra">' + stMd(x.tra_loi) + '</div></details>' +
+    '<button class="btn gh" data-tltda="' + h(x.ten[0]) + '" style="min-height:44px">' + (x.da ? 'Chuyển lại Cần viết' : 'Đánh dấu đã viết') + '</button></div>';
+}
+
+function tltDanhSach() {
+  var ds = TLT.ds, loc = tltLoc(ds, TLT_TT, TLT_LOAI, TLT_TIM);
+  if (!ds.length) return '<div class="emp"><div class="e1">📖</div><div>Khoảng ngày này chưa có câu nào sổ tay thiếu. Quản lý hỏi trợ lý mà sổ tay chưa có thì câu đó hiện ở đây.</div></div>';
+  if (!loc.length) return '<div class="emp"><div class="e1">🔎</div><div>Không có câu khớp bộ lọc. Chọn Tất cả, Mọi loại hoặc xoá chữ trong ô tìm.</div></div>';
+  return loc.map(tltThe).join('');
+}
+
+async function scrTroLyThieu() {
+  frame('Câu sổ tay còn thiếu', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc nhật ký trợ lý...</div></div>');
+  var conMan = vgbManNay(scrTroLyThieu);
+  var kq = null, loi = '';
+  try { kq = await api('vagabond.tro_ly.cau_thieu', { so_ngay: TLT_NGAY }); }
+  catch (e) { loi = (e && e.message) || 'mất kết nối'; }
+  if (!conMan()) return;
+  TLT = kq; TLT_LOI = loi;
+  tltVe();
+}
+
+function tltVe() {
+  if (!TLT) {
+    frame('Câu sổ tay còn thiếu', '<div class="card" style="padding:14px;font-size:14px;line-height:1.55;color:#9b1c1c">Chưa tải được danh sách: ' + h(TLT_LOI) +
+      '. Kiểm mạng rồi bấm Tải lại.</div>', { footer: '<button class="btn gh" id="tltTai">Tải lại</button>' });
+    document.getElementById('tltTai').onclick = scrTroLyThieu;
+    return;
+  }
+  stCss(); tlCss();
+  var dem = function (tt) { return tltLoc(TLT.ds, tt, TLT_LOAI, TLT_TIM).length; };
+  var html = kmHangChip(TLT_TT_DS.map(function (n) { return tltChip('data-tlttt="' + n[0] + '"', h(n[1]) + ' <span data-dem="1">' + dem(n[0]) + '</span>', TLT_TT === n[0]); }).join('')) +
+    '<div style="height:7px"></div>' +
+    kmHangChip(TLT_LOAI_DS.map(function (n) { return tltChip('data-tltloai="' + h(n[0]) + '"', h(n[1]), TLT_LOAI === n[0]); }).join('')) +
+    '<div style="height:7px"></div>' +
+    kmHangChip(TLT_NGAY_DS.map(function (n) { return tltChip('data-tltngay="' + n[0] + '"', h(n[1]), TLT_NGAY === n[0]); }).join('')) +
+    '<div class="card" style="padding:10px 12px;margin-top:10px"><input class="tin" id="tltTim" style="min-height:44px;font-size:15px;font-weight:500;text-align:left;padding:0 16px" placeholder="Tìm trong câu hỏi" value="' + h(TLT_TIM) + '"></div>' +
+    '<div id="tltDs">' + tltDanhSach() + '</div>';
+  var b = frame('Câu sổ tay còn thiếu', html);
+  b.onclick = tltBam;
+  b.oninput = function (e) {
+    if (!e.target || e.target.id !== 'tltTim') return;
+    TLT_TIM = e.target.value;
+    document.getElementById('tltDs').innerHTML = tltDanhSach();
+    TLT_TT_DS.forEach(function (n) { var o = b.querySelector('[data-tlttt="' + n[0] + '"] [data-dem]'); if (o) o.textContent = dem(n[0]); });
+  };
+}
+
+async function tltBam(e) {
+  var x;
+  if ((x = e.target.closest('[data-tlttt]'))) { TLT_TT = x.getAttribute('data-tlttt'); return tltVe(); }
+  if ((x = e.target.closest('[data-tltloai]'))) { TLT_LOAI = x.getAttribute('data-tltloai'); return tltVe(); }
+  if ((x = e.target.closest('[data-tltngay]'))) { TLT_NGAY = +x.getAttribute('data-tltngay'); return scrTroLyThieu(); }
+  if (!(x = e.target.closest('[data-tltda]'))) return;
+  var ma = x.getAttribute('data-tltda'), c = TLT.ds.filter(function (d) { return d.ten[0] === ma; })[0];
+  if (!c || x.disabled) return;
+  x.disabled = true;
+  var conMan = vgbManNay();
+  try {
+    await api('vagabond.tro_ly.danh_dau_bo_sung', { ten: JSON.stringify(c.ten), da: c.da ? 0 : 1 });
+    c.da = c.da ? 0 : 1;
+    toast(c.da ? 'Đã đánh dấu là đã viết.' : 'Đã chuyển lại Cần viết.');
+    if (conMan()) tltVe();
+  } catch (er) {
+    x.disabled = false;
+    toast((er && er.message) || 'Chưa lưu được. Bấm lại lần nữa.');
+  }
 }
