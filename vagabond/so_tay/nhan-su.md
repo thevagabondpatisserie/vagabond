@@ -934,7 +934,25 @@ Từ khoá: tự lo lịch, tự nhận ca, nhận ca, nhường ca, thôi như�
 - Còn dưới 24 giờ mà chưa ai nhận thì người phụ trách được báo.
 - Người đã được duyệt nghỉ không tính là đứng ca: ca lại hiện còn thiếu để người khác nhận.
 - Ca chưa khai số người cần thì hiện Quản lý xếp, không tự nhận được.
+- Nhiều bộ phận dùng chung một ca thì khai số riêng, xem mục Số người mỗi ca của từng bộ phận.
 - Ca đang nhường và ca nhân viên tự đổi hiện ở màn Xếp lịch.
+
+## Số người mỗi ca của từng bộ phận
+Từ khoá: số người cần, tối đa mỗi ca, thiếu người ảo, ca dùng chung, thu ngân, còn nhận, ca cần người
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc | Cài đặt nhân sự, Bộ phận và người phụ trách | [[Lưu bộ phận]] |
+
+**Các bước**
+1. Mở bộ phận, tới Số người mỗi ca của bộ phận, ghi Cần ít nhất và Tối đa.
+2. Chạm Ca cần người, chọn các ca bộ phận thật sự đứng. Không chọn ca nào là mọi ca.
+3. Bấm [[Lưu bộ phận]]. Xếp lịch, Đăng ký ca và Lịch tự chạy dùng số mới ngay.
+
+**Lưu ý**
+- Để trống thì dùng số người cần khai ở ca, là số chung cho mọi bộ phận.
+- Dưới số Cần ít nhất thì báo thiếu. Đủ rồi mà chưa tới Tối đa thì hiện Còn nhận, nhân viên vẫn bấm [[Nhận ca]] được.
+- Ca không chọn thì không báo thiếu và nhân viên không tự nhận; người phụ trách vẫn xếp tay được.
 
 ## Lịch tự chạy mỗi tuần
 Từ khoá: lịch tự chạy, tự lặp lịch, tự gửi lịch, tự nhắc, lịch toàn thời gian, chỗ chưa ai nhận, thiếu người tuần sau

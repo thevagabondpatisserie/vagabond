@@ -130,8 +130,11 @@ def cho_dang_ky(hs, cd, bd, lua_chon, lich, nghi, som):
 	bat, toi_da = cai_dat_bp(cd, hs.bo_phan)
 	if not bat:
 		return {"tu_lo": 0}
-	so = {c["ma"]: int(c.get("so_nguoi") or 0) for c in cd["ca"]}
+	so = {c["ma"]: cc.so_nguoi_ca(cd, hs.bo_phan, c) for c in cd["ca"]}
 	nghi_c = {c["ma"]: c.get("nghi_giua") for c in cd["ca"]}
+	rieng = (cd.get("bo_phan") or {}).get(hs.bo_phan) or {}
+	# Ca ngoài danh sách ca riêng của bộ phận: không mời tự nhận, màn không hiện.
+	ngoai = {c["ma"] for c in cd["ca"] if rieng.get("can_ca") is not None and rieng.get("ca_can") and c["ma"] not in rieng["ca_can"]}
 	kt = bd + datetime.timedelta(days=6)
 	co, cua = {}, {}
 	ds = cc.dong_lich({"ngay": ["between", [bd, kt]], "bo_phan": hs.bo_phan, "trang_thai": ["in", [cc.NHAP, cc.DA_GUI]], "phat_sinh": 0})
@@ -149,7 +152,7 @@ def cho_dang_ky(hs, cd, bd, lua_chon, lich, nghi, som):
 			k = "%s#%s" % (d, o["k"])
 			moi = {"ngay": d, "gio_vao": o["vao"], "gio_ra": o["ra"], "nghi_giua": nghi_c.get(o["ca"])}
 			ly = "Quá hạn nhận ca." if d < som or cc.khung_ca(d, o["vao"], o["ra"])[0] <= bg else ly_do_khong_nhan(moi, lich, nghi, toi_da)
-			cho[k] = {"thieu": max(0, so[o["ca"]] - co.get(k, 0)), "mo": 1 if so[o["ca"]] else 0, "ly_do": ly, "cua_toi": cua.get(k)}
+			cho[k] = {"thieu": max(0, so[o["ca"]][0] - co.get(k, 0)), "con": max(0, so[o["ca"]][1] - co.get(k, 0)), "mo": 1 if so[o["ca"]][1] else 0, "ngoai": 1 if o["ca"] in ngoai else 0, "ly_do": ly, "cua_toi": cua.get(k)}
 	return {"tu_lo": 1, "gio_toi_da": toi_da, "gio_tuan": chu_gio(phut_tuan(lich, bd)), "cho": cho}
 
 
@@ -250,7 +253,7 @@ def nhan_ca(ngay_ca=None, k=None):
 	if d < cc._hom_nay() + datetime.timedelta(days=int(cd["dang_ky_truoc_ngay"] or 0)) or cc.khung_ca(d, c["vao"], c["ra"])[0] <= cc._bay_gio():
 		frappe.throw("Đã quá hạn nhận ca này.")
 	bo_phan_chung.khoa(hs.bo_phan)
-	if so_dung_ca(d, hs.bo_phan, c["ma"], o["diem"]) >= int(c.get("so_nguoi") or 0):
+	if so_dung_ca(d, hs.bo_phan, c["ma"], o["diem"]) >= cc.so_nguoi_ca(cd, hs.bo_phan, c)[1]:
 		frappe.throw("Ca này đã đủ người. Chọn ca khác.")
 	moi = {"ngay": d, "gio_vao": c["vao"], "gio_ra": c["ra"], "nghi_giua": c["nghi_giua"]}
 	loi = ly_do_khong_nhan(moi, _lich_khoa(hs.nhan_vien, d), _nghi(d, d, [hs.nhan_vien]).get(hs.nhan_vien), toi_da)

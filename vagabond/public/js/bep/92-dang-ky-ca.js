@@ -102,7 +102,8 @@ function tlhTrangThai(x) {
   x = x || {};
   if (x.cua_toi) return +x.cua_toi.nhuong ? { chu: 'Đang nhường', mau: 'y', nut: 'thoi' } : { chu: 'Ca của bạn', mau: 'g', nut: 'nhuong' };
   if (!+x.mo) return { chu: 'Quản lý xếp', mau: 'x', nut: '' };
-  if (!+x.thieu) return { chu: 'Đủ người', mau: 'x', nut: '' };
+  if (!+x.thieu && !+x.con) return { chu: 'Đủ người', mau: 'x', nut: '' };
+  if (!+x.thieu) return { chu: 'Còn nhận ' + x.con + ' người', mau: 'x', nut: x.ly_do ? '' : 'nhan', phu: x.ly_do || '' };
   return { chu: 'Thiếu ' + x.thieu + ' người', mau: x.ly_do ? 'x' : 'r', nut: x.ly_do ? '' : 'nhan', phu: x.ly_do || '' };
 }
 function tlhVe() {
@@ -114,7 +115,8 @@ function tlhVe() {
     var co = (kq.lich || []).filter(function (x) { return x.ngay === d.ngay; });
     /* Ngày đã có ca, nghỉ hoặc qua hạn: chỉ hiện ca của mình, đỡ một loạt dòng không bấm được. */
     var dong = lc.map(function (o) { return { o: o, k: dkKhoa(d.ngay, o.k), x: (kq.cho || {})[dkKhoa(d.ngay, o.k)] || {} }; });
-    var hien = +d.khoa || +d.nghi || co.length ? dong.filter(function (y) { return y.x.cua_toi; }) : dong;
+    /* v976: ca bộ phận không tự nhận (bộ phận có danh sách ca riêng) thì không hiện. */
+    var hien = +d.khoa || +d.nghi || co.length ? dong.filter(function (y) { return y.x.cua_toi; }) : dong.filter(function (y) { return y.x.cua_toi || !+y.x.ngoai; });
     return '<div class="card" style="padding:12px 16px"><div style="display:flex;flex-direction:row;align-items:center;gap:8px"><div style="flex:1;font-size:15px;font-weight:700">' + h(d.ten) + '</div>' +
       (+d.nghi ? ccChip('Đã duyệt nghỉ', 'x') : co.length ? ccChip('Bạn có ca', 'g') : +d.khoa ? ccChip('Qua hạn', 'x') : '') + '</div>' +
       (co.length && !hien.length ? '<div style="font-size:13px;color:#475467;margin-top:4px">' + h(co.map(function (x) { return x.ten_ca + ' ' + x.gio + (x.trang_thai === 'Nháp' ? ' (chưa gửi)' : ''); }).join(', ')) + '</div>' : '') +

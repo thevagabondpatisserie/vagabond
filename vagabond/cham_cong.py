@@ -226,6 +226,39 @@ def _so(v, mac_dinh, gh=None, cho_none=False):
 	return n
 
 
+def so_nguoi_ca(cd, bo_phan, c):
+	"""THUẦN, nguồn duy nhất: (số người cần, số người tối đa) của một ca cho MỘT bộ phận. Số khai ở ca là số chung;
+	bộ phận khai số riêng thì dùng số riêng, và chỉ ở các ca bộ phận đã chọn (chưa chọn ca nào là mọi ca)."""
+	chung = int((c or {}).get("so_nguoi") or 0)
+	v = (cd.get("bo_phan") or {}).get(bo_phan) or {}
+	if v.get("can_ca") is None:
+		return chung, chung
+	if v.get("ca_can") and c["ma"] not in v["ca_can"]:
+		return 0, 0
+	can = int(v["can_ca"])
+	return can, max(can, can if v.get("toi_da_ca") is None else int(v["toi_da_ca"]))
+
+
+def _so_rieng(v, cu, ma_ca):
+	"""THUẦN: (lỗi, {can_ca, toi_da_ca, ca_can}) số người mỗi ca riêng của một bộ phận. Màn cũ không gửi thì giữ số đang lưu."""
+	so = {}
+	for k in ("can_ca", "toi_da_ca"):
+		x = v.get(k, cu.get(k))
+		so[k] = _so(x, -1, (0, 50), cho_none=True)
+		if so[k] == -1:
+			return "Số người mỗi ca từ 0 tới 50.", None
+	if so["can_ca"] is None and so["toi_da_ca"] is not None:
+		return "Ghi số người cần mỗi ca trước khi ghi số tối đa.", None
+	if so["toi_da_ca"] is not None and so["toi_da_ca"] < so["can_ca"]:
+		return "Số người tối đa mỗi ca không được ít hơn số người cần.", None
+	ds = v.get("ca_can", cu.get("ca_can"))
+	ds = list(dict.fromkeys(str(x) for x in ds if x)) if isinstance(ds, list) else []
+	# Ca đã xoá khỏi danh sách mà bộ phận từng chọn thì giữ: bỏ đi sẽ thành "chưa chọn ca nào", tức mọi ca.
+	if any(x not in ma_ca and x not in (cu.get("ca_can") or []) for x in ds):
+		return "Ca đã chọn không còn trong danh sách. Mở lại màn rồi chọn lại.", None
+	return "", dict(so, ca_can=ds)
+
+
 def chuan_ngay_le(ds):
 	"""THUẦN: danh sách ngày lễ đã khai, bỏ ngày hỏng và ngày trùng, xếp theo ngày."""
 	return sorted({str(ngay(x)) for x in (ds if isinstance(ds, list) else []) if ngay(x)})[:60]
@@ -448,6 +481,7 @@ def kiem_cai_dat(du, cu):
 			ra[k] = ds
 	if "bo_phan" in du and isinstance(du["bo_phan"], dict):
 		bp = {}
+		ma_ca = {str(c.get("ma")) for c in (ra.get("ca") if "ca" in ra else (cu or {}).get("ca")) or [] if isinstance(c, dict)}
 		for ma, v in du["bo_phan"].items():
 			if not isinstance(v, dict):
 				continue
@@ -461,6 +495,10 @@ def kiem_cai_dat(du, cu):
 				"gio_tuan": _so(v.get("gio_tuan", cu_bp.get("gio_tuan")), GIO_TUAN, (1, 48)),
 				"tu_chay": 1 if int(v.get("tu_chay", cu_bp.get("tu_chay")) or 0) else 0, "gui_thu": _so(v.get("gui_thu", cu_bp.get("gui_thu")), GUI_THU, (3, 6)),
 				"gui_gio": _gio_gui(v.get("gui_gio", cu_bp.get("gui_gio")))}
+			loi, rieng = _so_rieng(v, cu_bp, ma_ca)
+			if loi:
+				return loi, None
+			bp[str(ma)].update(rieng)
 			# v955: lịch tự chạy chỉ báo khi thiếu người, nên phải có người nhận tin.
 			if bp[str(ma)]["tu_lo"] and bp[str(ma)]["tu_chay"] and not ds and not int(cu_bp.get("tu_chay") or 0):
 				return "Chọn người phụ trách trước khi bật Lịch tự chạy, để có người nhận tin khi thiếu người.", None
@@ -2139,7 +2177,10 @@ def xep_lich_xem(tuan=None, diem=None, bo_phan=None, tat_ca=None):
 		if bo_phan and not pv[0] and bo_phan not in pv[1] and diem not in pv[2]:
 			frappe.throw("Bạn không xếp lịch cho bộ phận này.", frappe.PermissionError)
 		ds_xem = [bo_phan]
-	ca = ca_cua_diem_bp(cd["ca"], diem, ds_xem)
+	# so_bp: số người cần của từng bộ phận đang xem; màn so với đúng số này, không so với số chung của cả cửa hàng.
+	ca = [dict(c, so_bp={b: so_nguoi_ca(cd, b, c)[0] for b in ds_xem}) for c in ca_cua_diem_bp(cd["ca"], diem, ds_xem)]
+	if not tat_ca:
+		ca = [dict(c, so_nguoi=c["so_bp"][bo_phan]) for c in ca]
 	# Đọc thêm một ngày trước: ca đêm Chủ Nhật còn làm sáng Thứ Hai, chỉ để đếm và hiện ở màn từng giờ.
 	dong = dong_lich({"ngay": ["between", [bd - datetime.timedelta(days=1), kt]], "bo_phan": ["in", ds_xem] if tat_ca else bo_phan, "trang_thai": ["!=", HUY]})
 	truoc = [r for r in dong if ngay(r.ngay) < bd and (not diem or r.diem == diem or not r.diem) and not r.phat_sinh and (phut(r.gio_ra) or 0) <= (phut(r.gio_vao) or 0) and _trong_pham_vi(r, pv)]

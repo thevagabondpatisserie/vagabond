@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v976
+- Số người mỗi ca của từng bộ phận
+Mới: Mỗi bộ phận ghi được số người cần và tối đa mỗi ca, chọn được ca mình đứng. Ca dùng chung nhiều bộ phận không còn báo thiếu người ảo. | Số người mỗi ca của từng bộ phận
+Việc Kế toán / Thu mua: Trước khi bật Nhân viên tự lo lịch cho một bộ phận dùng chung ca với bộ phận khác, ghi Số người mỗi ca của bộ phận đó. | Số người mỗi ca của từng bộ phận
+
 ## v974
 - Xem, gửi thử và tạo mẫu tin Zalo
 Mới: Màn Mẫu tin Zalo: xem mẫu nào Zalo đã duyệt, gửi thử một tin, soạn mẫu mới và gửi duyệt ngay trong app, không phải đăng nhập trang Zalo. | Xem, gửi thử và tạo mẫu tin Zalo

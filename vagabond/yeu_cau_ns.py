@@ -737,11 +737,14 @@ def _them_thong_tin(dong):
 		if r.loai in ("nghi", "lam_thay") and r.lich_ca:
 			l = frappe.db.get_value(cc.DT_LICH, r.lich_ca, ["ca", "ngay", "diem", "bo_phan"], as_dict=True)
 			c = next((y for y in cd["ca"] if l and y["ma"] == l.ca), None)
-			if c and c.get("so_nguoi") and r.loai == "nghi":
-				ds = cc.dong_lich({"ca": l.ca, "ngay": l.ngay, "diem": l.diem, "trang_thai": cc.DA_GUI})
+			# Bộ phận có số người riêng thì chỉ đếm người bộ phận đó; chưa có thì so cả cửa hàng như số chung của ca.
+			rieng = ((cd.get("bo_phan") or {}).get(l.bo_phan) or {}).get("can_ca") is not None if l else False
+			can = cc.so_nguoi_ca(cd, l.bo_phan, c)[0] if c else 0
+			if can and r.loai == "nghi":
+				ds = cc.dong_lich(dict({"ca": l.ca, "ngay": l.ngay, "diem": l.diem, "trang_thai": cc.DA_GUI}, **({"bo_phan": l.bo_phan} if rieng else {})))
 				co = len(ds) - len(cc.ma_nghi(ds))
-				if co - 1 < c["so_nguoi"]:
-					x["canh_bao"] = " ".join(y for y in (x.get("canh_bao"), "Duyệt thì ca %s còn %d/%d người." % (c["ten"], co - 1, c["so_nguoi"])) if y)
+				if co - 1 < can:
+					x["canh_bao"] = " ".join(y for y in (x.get("canh_bao"), "Duyệt thì ca %s còn %d/%d người." % (c["ten"], co - 1, can)) if y)
 		x["phu"] = " · ".join(phu)
 
 

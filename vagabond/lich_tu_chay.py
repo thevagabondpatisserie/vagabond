@@ -86,7 +86,7 @@ def cho_trong(cd, bo_phan, tuan):
 		d = tuan + datetime.timedelta(days=i)
 		for o in cc.lua_chon_dang_ky(cd, bo_phan):
 			c = khai[o["ca"]]
-			thieu = int(c.get("so_nguoi") or 0) - co.get((d, o["ca"], o["diem"] or ""), 0)
+			thieu = cc.so_nguoi_ca(cd, bo_phan, c)[0] - co.get((d, o["ca"], o["diem"] or ""), 0)
 			if thieu > 0 and (o["ca"], o["diem"] or "") in dung:
 				ra.append({"ngay": str(d), "ten_ngay": cc.ten_ngay(d), "ca": o["ca"], "diem": o["diem"] or "", "ten_ca": c["ten"], "ten_diem": o.get("ten_diem") or "",
 					"gio_vao": c["vao"], "gio_ra": c["ra"], "nghi_giua": c.get("nghi_giua"), "thieu": thieu})
@@ -185,7 +185,8 @@ def _lap(cd, bo_phan, tuan):
 		if tl.ly_do_khong_nhan(moi, tl._lich_khoa(ai.nhan_vien, d), nghi.get(ai.nhan_vien), toi_da):
 			continue
 		# Quản lý đã xếp tay hoặc đồng nghiệp đã tự nhận đủ chỗ thì không thêm người thứ hai. 0 là ca chưa khai số người.
-		if int(c.get("so_nguoi") or 0) and tl.so_dung_ca(d, bo_phan, c["ma"], r.diem) >= int(c["so_nguoi"]):
+		het = cc.so_nguoi_ca(cd, bo_phan, c)[1]
+		if het and tl.so_dung_ca(d, bo_phan, c["ma"], r.diem) >= het:
 			continue
 		cc.dong_moi(d, ai, c, r.diem, cc.NHAP)
 		n += 1
@@ -298,7 +299,7 @@ def xep_vao(bo_phan=None, ngay_ca=None, ca=None, diem=None, nhan_vien=None):
 	bo_phan_chung.khoa(bo_phan)
 	d, x = _cho_cua(cd, bo_phan, ngay_ca, ca, diem)
 	# Đếm lại bằng phép đọc có khoá: người khác vừa lấp chỗ này thì phép đọc thường vẫn thấy còn trống.
-	if tl.so_dung_ca(d, bo_phan, ca, x["diem"]) >= int(next(c for c in cd["ca"] if c["ma"] == ca).get("so_nguoi") or 0):
+	if tl.so_dung_ca(d, bo_phan, ca, x["diem"]) >= cc.so_nguoi_ca(cd, bo_phan, next(c for c in cd["ca"] if c["ma"] == ca))[0]:
 		frappe.throw(DU_NGUOI)
 	if nhan_vien not in [n["nhan_vien"] for n in cc._nhan_vien_bp(bo_phan)]:
 		frappe.throw("Người này không thuộc bộ phận của ca.")
