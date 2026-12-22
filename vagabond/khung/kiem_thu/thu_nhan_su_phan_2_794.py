@@ -88,7 +88,7 @@ def _trang_bd():
 @ca("v794 Codex loại 1, 4: khoá kỳ đọc dòng SAU khoá; khoá đã khoá không tăng bản, không xếp gửi; mở rồi khoá lại tăng bản và xếp đúng một lượt")
 def _dat_khoa():
 	ky = {"name": "KC-1", "khoa": 0, "ban": 0}
-	ghi, xep = [], []
+	ghi, xep, chot = [], [], []
 
 	class Doc(dict):
 		flags = NS()
@@ -101,13 +101,14 @@ def _dat_khoa():
 			ky.update({k: v for k, v in self.items() if k in ("khoa", "ban")})
 
 	with patch.object(lk, "_ky_khoa_dong", lambda t: NS(**ky)), patch.object(lk.frappe, "get_doc", lambda *a: Doc(), create=True), \
-			patch.object(lk, "chup", lambda t, b: None), patch.object(lk, "xep_gui", lambda t, b: xep.append((t, b))), patch.object(lk, "_bay_gio", lambda: "2027-02-02 07:10:00"):
+			patch.object(lk, "chup", lambda t, b: chot.append((t, b))), patch.object(lk, "xep_gui", lambda t, b: xep.append((t, b))), patch.object(lk, "_bay_gio", lambda: "2027-02-02 07:10:00"):
 		la("khoá lần đầu", lk.dat_khoa("2027-01", 1, "kt@x.vn"), {"khoa": 1, "ban": 1, "doi": 1})
 		la("bấm lại khi đã khoá", lk.dat_khoa("2027-01", 1, "kt@x.vn"), {"khoa": 1, "ban": 1, "doi": 0})
 		la("mở lại giữ số bản", lk.dat_khoa("2027-01", 0, "kt@x.vn"), {"khoa": 0, "ban": 1, "doi": 1})
 		la("mở lần nữa không đổi", lk.dat_khoa("2027-01", 0, "kt@x.vn")["doi"], 0)
 		la("khoá lại là bản 2", lk.dat_khoa("2027-01", 1, "kt@x.vn"), {"khoa": 1, "ban": 2, "doi": 1})
 	la("xếp gửi đúng hai lượt", xep, [("2027-01", 1), ("2027-01", 2)])
+	la("v944: mỗi bản khoá chụp số một lần", chot, [("2027-01", 1), ("2027-01", 2)])
 	src = (GOC / "vagabond/luong_ky.py").read_text()
 	dung("đọc dòng kỳ công bằng for update", "where thang=%%s for update" in src)
 	dung("khoá tay đi qua đúng một đường", "luong_ky.dat_khoa(thang" in (GOC / "vagabond/cham_cong.py").read_text())
