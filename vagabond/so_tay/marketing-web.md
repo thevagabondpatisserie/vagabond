@@ -310,6 +310,26 @@ Từ khoá: việc marketing, tới hạn, trễ, đánh dấu xong, viết brie
 - Khoản đã chi chỉ để theo dõi, không ghi sổ kế toán. Trả tiền thật vẫn lập hồ sơ thanh toán như cũ.
 - Người ngoài Marketing được giao việc chỉ thấy kế hoạch có việc của mình.
 
+## Lấy ý tưởng bài viết
+Từ khoá: ý tưởng, hết ý, viết gì, bài đăng, theo dịp, quanh năm, lưu ý tưởng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, quản lý, giám đốc | Kế hoạch marketing (/ke-hoach-marketing), mục Ý tưởng | [[Viết bài]] |
+
+Có ý đã lưu, ý cho ba dịp sắp tới và ý quanh năm theo chủ đề.
+
+**Các bước**
+1. Mở Kế hoạch marketing, bấm [[💡 Ý tưởng]].
+2. Chọn một ý, bấm [[Viết bài]]. Bài nháp mở trong Bài đăng mạng xã hội với ý đã điền sẵn.
+3. Nghĩ ra ý mới: bấm [[＋ Lưu ý tưởng mới]], ghi ý và cách làm, bấm [[Lưu ý tưởng]].
+4. Không dùng nữa: bấm [[Bỏ ý này]] ở ý đã lưu.
+
+**Lưu ý**
+- Ý đã có bài thì hiện ngày tạo bài gần nhất, để khỏi viết trùng.
+- Còn bài nháp từ đúng ý đó thì bấm Viết bài sẽ mở lại bài nháp, không tạo bài mới.
+- Mỗi ý đã lưu chỉ người lưu hoặc giám đốc bỏ được.
+
 ## Giao brief thiết kế cho Designer
 Từ khoá: brief, thiết kế, designer, giao việc, bao bì, hộp bánh, video, poster, menu, bài đăng, deadline
 

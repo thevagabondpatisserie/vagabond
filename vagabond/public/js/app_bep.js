@@ -90878,14 +90878,15 @@ async function kmkCai() {
   if (!KMK.cai) KMK.cai = await api('vagabond.ke_hoach_marketing.cai_dat', {});
   return KMK.cai;
 }
-/* Hai mục đầu màn: Kế hoạch, Lịch dịp (chỉ người lập kế hoạch). */
+/* Ba mục đầu màn: Kế hoạch, Lịch dịp, Ý tưởng (chỉ người lập kế hoạch). */
 function kmkMuc(o) {
-  return '<div class="brf-c" style="margin-bottom:10px">' + posChipNut('data-kmkmuc="ke"', 'Kế hoạch', o === 'ke', false, '#121619') + posChipNut('data-kmkmuc="lich"', '🗓️ Lịch dịp', o === 'lich', false, '#121619') + '</div>';
+  return '<div class="brf-c" style="margin-bottom:10px">' + posChipNut('data-kmkmuc="ke"', 'Kế hoạch', o === 'ke', false, '#121619') + posChipNut('data-kmkmuc="lich"', '🗓️ Lịch dịp', o === 'lich', false, '#121619') + posChipNut('data-kmkmuc="y"', '💡 Ý tưởng', o === 'y', false, '#121619') + '</div>';
 }
 /* Lịch dịp đứng ngang hàng danh sách: Quay lại từ đây về trang chủ, không chồng màn. */
 function kmkMucBam(e) {
   var t = e.target.closest('[data-kmkmuc]'); if (!t) return false;
-  if (t.getAttribute('data-kmkmuc') === 'lich') go(function () { return scrKmkLich(); }, true); else go(function () { return scrKmk(); }, true);
+  var m = t.getAttribute('data-kmkmuc');
+  if (m === 'lich') go(function () { return scrKmkLich(); }, true); else if (m === 'y') go(function () { return scrKmkY(); }, true); else go(function () { return scrKmk(); }, true);
   return true;
 }
 
@@ -90981,6 +90982,69 @@ function kmkVeLich() {
     if ((t = e.target.closest('[data-kmkdip]'))) { var x = KMK.lich[+t.getAttribute('data-kmkdip')]; kmkMoi({ mau: x.mau, ten: x.ten + ' ' + x.ngay.slice(0, 4), ngay: x.ngay }); }
   };
   brfNut(b, 'kmkMoi', function () { kmkMoi(); });
+}
+
+/* ---------------- ý tưởng (y_tuong_marketing.py) ---------------- */
+var KMKY = { d: null, nhom: 'bep', f: null };
+async function scrKmkY() {
+  var tieu = 'Kế hoạch marketing', con = vgbManNay(scrKmkY), kq;
+  kmkCss();
+  brfTai(tieu, 'Đang đọc ý tưởng...');
+  try { kq = await api('vagabond.y_tuong_marketing.danh_sach', {}); }
+  catch (e) { if (con()) brfLoi(tieu, e, function () { scrKmkY(); }); return; }
+  if (!con()) return;
+  KMKY.d = kq;
+  kmkVeY();
+}
+function kmkDongY(y) {
+  return '<div class="brf-r"><div style="flex:1;min-width:0"><div class="brf-t">' + h(y.ten) + '</div>' +
+    (y.mo ? '<div class="brf-p" style="white-space:pre-line">' + h(y.mo) + '</div>' : '') +
+    (y.viet ? '<div class="brf-c" style="margin-top:6px"><span class="st brf-tt g">Có bài ' + h(kmkNgayNam(y.viet).slice(3)) + '</span></div>' : '') +
+    '<div class="brf-c" style="margin-top:8px"><button class="btn gh brf-nho" data-kmkyv="' + h(y.k) + '">' + (y.viet ? 'Viết bài nữa' : 'Viết bài') + '</button>' +
+    (y.bo ? '<button class="btn gh brf-nho" data-kmkyb="' + h(y.k) + '">Bỏ ý này</button>' : '') + '</div></div></div>';
+}
+function kmkVeY() {
+  var d = KMKY.d, f = KMKY.f, nh = d.nam.filter(function (g) { return g.k === KMKY.nhom; })[0] || d.nam[0];
+  var the = function (ds) { return '<div class="card" style="padding:2px 14px">' + ds.map(kmkDongY).join('') + '</div>'; };
+  var dau = function (t) { return '<div class="brf-n" style="margin:16px 2px 8px">' + h(t) + '</div>'; };
+  var html = kmkMuc('y') + (f ? '<div class="card" style="padding:14px;border:1.5px solid #0d9488">' + kmkO('kmkYTen', 'Ý tưởng mới', f.ten, 'Ví dụ: Quay cảnh khách mở hộp quà') +
+      kmkO('kmkYMo', 'Cách làm (nếu có)', f.mo, 'Dạng bài, cảnh cần quay') +
+      '<div class="brf-f" style="margin-top:12px"><button class="btn gh" id="kmkYThoi">Thôi</button><button class="btn" id="kmkYLuu">Lưu ý tưởng</button></div></div>' : '') +
+    (d.luu.length ? dau('Ý đã lưu (' + d.luu.length + ')') + the(d.luu) : '') +
+    d.dip.map(function (g) { return dau(g.ten + ' · ' + brfNgay(g.ngay) + ' · ' + kmkCon(g.con)) + the(g.y); }).join('') +
+    dau('Quanh năm') + '<div class="brf-c" style="margin-bottom:10px">' + d.nam.map(function (g) { return posChipNut('data-kmkyn="' + h(g.k) + '"', h(g.ten), g === nh, false, '#0d9488'); }).join('') + '</div>' + the(nh.y);
+  var b = frame('Kế hoạch marketing', html, f ? null : { footer: '<button class="btn" id="kmkYMoi" style="margin:0">＋ Lưu ý tưởng mới</button>' });
+  b.onclick = function (e) {
+    var t;
+    if (kmkMucBam(e)) return;
+    if ((t = e.target.closest('[data-kmkyn]'))) { KMKY.nhom = t.getAttribute('data-kmkyn'); return kmkVeY(); }
+    if ((t = e.target.closest('[data-kmkyv]'))) return kmkYLam('viet_bai', { k: t.getAttribute('data-kmkyv') });
+    if ((t = e.target.closest('[data-kmkyb]'))) {
+      var ma = t.getAttribute('data-kmkyb');
+      return xacNhan('Bỏ ý tưởng này? Bài đã viết từ ý này giữ nguyên.', 'Bỏ ý tưởng').then(function (ok) { if (ok) return kmkYLam('bo', { ma: ma }); });
+    }
+  };
+  b.oninput = function (e) { if (!KMKY.f) return; if (e.target.id === 'kmkYTen') KMKY.f.ten = e.target.value; if (e.target.id === 'kmkYMo') KMKY.f.mo = e.target.value; };
+  brfNut(b, 'kmkYMoi', function () { KMKY.f = { ten: '', mo: '', khoa: Date.now().toString(36) + Math.random().toString(36).slice(2, 10) }; kmkVeY(); });
+  brfNut(b, 'kmkYThoi', function () { KMKY.f = null; kmkVeY(); });
+  brfNut(b, 'kmkYLuu', function () {
+    if (!KMKY.f.ten.trim()) return toast('Ghi ý tưởng trước khi lưu.');
+    kmkYLam('luu', { ten: KMKY.f.ten, mo: KMKY.f.mo, khoa_tao: KMKY.f.khoa });
+  });
+}
+async function kmkYLam(viec, tham) {
+  if (KMKY.dang) return;
+  var top = S.stack[S.stack.length - 1], r;
+  KMKY.dang = 1; busy(true);
+  try { r = await api('vagabond.y_tuong_marketing.' + viec, tham); }
+  catch (e) { KMKY.dang = 0; busy(false); baoTin(errMsg(e)); return; }
+  KMKY.dang = 0; busy(false);
+  if (viec === 'luu') KMKY.f = null;
+  if (S.stack[S.stack.length - 1] !== top) return;
+  if (viec === 'viet_bai') { if (r.da_co) toast('Bạn còn bài nháp từ ý này, mở lại bài đó.'); return go(function () { return scrBaiDangSoan(r.bai); }); }
+  toast(viec === 'luu' ? 'Đã lưu ý tưởng.' : 'Đã bỏ ý tưởng.');
+  KMKY.d = r;
+  kmkVeY();
 }
 
 /* ---------------- form lập, sửa ---------------- */

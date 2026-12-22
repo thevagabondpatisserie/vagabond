@@ -140,5 +140,21 @@ function may(d, soan) {
   await a.bam('[data-kmkx="V1"]'); await a.mo('go(function () { return scrKmk(); })');
   tha(kh({ ten: 'TRẢ LỜI MUỘN' })); await nghi(); await nghi();
   ra.muon = String(a.tl.body.innerHTML).indexOf('TRẢ LỜI MUỘN') < 0;
+
+  const Y = 'vagabond.y_tuong_marketing.', y = (k, them) => Object.assign({ k: k, ten: 'Ý ' + k, mo: 'Mẫu', viet: '' }, them || {});
+  const DY = { dip: [{ ten: 'Giáng sinh', ngay: '2026-12-24', con: 2, y: [y('k1', { viet: '2026-12-20' })] }], luu: [y('YTM-1', { bo: 1 })],
+    nam: [{ k: 'bep', ten: 'Bếp', y: [y('k2')] }, { k: 'nl', ten: 'Nguyên liệu', y: [y('k3')] }] };
+  s = may(kh(), 1); a = appMoi(s); s.tra[Y + 'danh_sach'] = s.tra[Y + 'bo'] = () => Promise.resolve(DY);
+  await a.mo('go(function () { return scrKmkY(); })');
+  await a.bam('#kmkYMoi'); await a.go('#kmkYTen', 'Ý mới');
+  s.tra[Y + 'luu'] = () => Promise.reject(new Error('mất mạng')); await a.bam('#kmkYLuu');
+  const yc = a.chay('KMKY.f && KMKY.f.ten'); s.tra[Y + 'luu'] = () => Promise.resolve(DY); await a.bam('#kmkYLuu');
+  const yl = s.lan(Y + 'luu'); ra.y_luu = [yc, !!yl[0].a.khoa_tao && yl[0].a.khoa_tao === yl[1].a.khoa_tao, a.chay('KMKY.f')];
+  await a.bam('[data-kmkyn="nl"]'); const yh = String(a.tl.body.innerHTML);
+  await a.bam('[data-kmkyb="YTM-1"]');
+  ra.y_nhom = [!!a.tim('[data-kmkyv="k3"]'), !a.tim('[data-kmkyv="k2"]'), yh.indexOf('Có bài 20/12/2026') > 0, a.g.__hoi.length, (s.lan(Y + 'bo')[0] || { a: {} }).a.ma];
+  s.tra[Y + 'viet_bai'] = () => Promise.resolve({ bai: 'BD-GIA', da_co: 0 });
+  a.chay('window.__mo = null; scrBaiDangSoan = function (m) { window.__mo = m; return Promise.resolve(); }; kmkYLam("viet_bai", { k: "k1" }); kmkYLam("viet_bai", { k: "k1" })'); await nghi(); await nghi();
+  ra.y_viet = [s.lan(Y + 'viet_bai').length, s.lan(Y + 'viet_bai')[0].a.k, ['vagabond.bai_dang', a.g.__mo]];
   console.log(JSON.stringify(ra));
 })().catch(e => { console.error(e && e.stack); process.exit(1); });

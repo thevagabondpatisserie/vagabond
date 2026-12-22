@@ -14,6 +14,7 @@ import frappe
 
 from vagabond import brief_thiet_ke as B
 from vagabond import ke_hoach_marketing as K
+from vagabond import y_tuong_marketing as Y
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, la
 from vagabond.khung.kiem_that.thu_brief_thiet_ke_949 import _nguoi, _o, _the_gioi
@@ -148,6 +149,36 @@ def _ngan_sach():
 		la("giám đốc tự lập thì duyệt luôn", d["trang_thai"], K.TT_CHAY)
 	la("người của ca không sinh bút toán nào", frappe.db.count("GL Entry", {"owner": ["in", [w["mkt"], w["gd"], w["ds"]]]}), 0)
 	la("kế hoạch thật giữ nguyên", _dem_that(w["tag"]), that)
+
+
+@ca("v954 ý tưởng: lưu hai lần một ý, viết bài nối về đúng ý, bấm lại mở bài nháp cũ, quyền bỏ ý")
+def _y_tuong():
+	w = _the_gioi()
+	ten = "Ý giả %s" % w["tag"]
+	with _Doi(w["ds"]):
+		_nem("người không soạn bài không xem được", Y.danh_sach, frappe.PermissionError)
+	mkt2 = _nguoi(w["tag"], "marketing-ba", ["Marketing"])
+	with _Doi(w["mkt"]):
+		Y.luu(ten, "Cách làm giả", "khoa-y-954")
+		d = [x for x in Y.luu(ten, "Cách làm giả", "khoa-y-954")["luu"] if x["ten"] == ten]
+		la("một ý, chưa có bài, bỏ được", [(x["viet"], x["bo"]) for x in d], [("", 1)])
+		ma = d[0]["k"]
+		nen._DA_TAO.append((Y.DT, ma))
+		_nem("ghi thẳng bị chặn", lambda: frappe.get_doc(Y.DT, ma).save(ignore_permissions=True), Exception)
+		a = Y.viet_bai(ma)
+		nen._DA_TAO.append(("Vagabond Bai Dang", a["bai"]))
+		la("bài điền sẵn ý, nối về ý", list(frappe.db.get_value("Vagabond Bai Dang", a["bai"], ["y_chinh", "y_tuong", "trang_thai"])), [ten + "\nCách làm giả", ma, "Nháp"])
+		la("bấm lại mở bài nháp cũ", Y.viet_bai(ma), {"bai": a["bai"], "da_co": 1})
+		la("ý hiện ngày có bài", [x["viet"] for x in Y.danh_sach()["luu"] if x["k"] == ma], [frappe.utils.nowdate()])
+		k = Y.danh_sach()["nam"][0]["y"][0]["k"]
+		c = Y.viet_bai(k)
+		nen._DA_TAO.append(("Vagabond Bai Dang", c["bai"]))
+		la("ý quanh năm", frappe.db.get_value("Vagabond Bai Dang", c["bai"], "y_tuong"), k)
+		_nem("ý lạ", lambda: Y.viet_bai("khong-co"), frappe.ValidationError)
+	with _Doi(mkt2):
+		_nem("không bỏ ý của người khác", lambda: Y.bo(ma), frappe.PermissionError)
+	with _Doi(w["gd"]):
+		la("giám đốc bỏ được", [x for x in Y.bo(ma)["luu"] if x["k"] == ma], [])
 
 
 @ca("v954 bản vá execute() tích tin kế hoạch marketing cho nhóm giả có mốc, chạy lại không đổi, nhóm thật không bị đụng")

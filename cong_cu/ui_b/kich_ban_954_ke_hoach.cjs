@@ -28,10 +28,16 @@ function sach(k) {
   var r = { 'vagabond.nhan_su.khoi_dong': KD };
   r[P + 'cai_dat'] = { message: { soan: 1, gd: 0, mau: MAU, nguoi: [{ user: TOI, ten: 'Marketing Mẫu', chuc_danh: '', bo_phan: 'Marketing' }] } };
   r[P + 'danh_sach'] = { message: { ds: DS, dem_tt: { tat_ca: 7, mo: 3, tre: 1, 'Chờ giám đốc': 1, 'Trả lại': 1, 'Đang chạy': 1, 'Đã xong': 4 }, dem_mau: { tat_ca: 3, tet: 1, letang: 1, ramat: 1 }, trang: 1, con_nua: 0, soan: 1 } };
+  r[Y] = { message: DY };
   r[P + 'lich'] = { message: { ds: DIP } };
   r[P + 'chi_tiet'] = { message: k || kh() };
   return r;
 }
+var Y = 'vagabond.y_tuong_marketing.danh_sach';
+var DY = { luu: [{ k: 'YTM-GIA', ten: 'Quay cảnh khách mở hộp quà', mo: 'Reels, xin phép khách trước.', viet: '', bo: 1 }],
+  dip: [{ ten: 'Giáng sinh', ngay: ngay(2), con: 2, y: [{ k: 'a', ten: 'Đếm ngược tới Giáng sinh, mỗi ngày giới thiệu một chiếc bánh', mo: '', viet: ngay(-3) }, { k: 'b', ten: 'Nhắc hạn đặt bánh cuối cùng trước 24/12', mo: '', viet: '' }] }],
+  nam: [['bep', 'Hậu trường bếp'], ['nl', 'Nguyên liệu'], ['banh', 'Câu chuyện bánh'], ['khach', 'Khách hàng'], ['phap', 'Bánh Pháp'], ['tiem', 'Tiệm, con người']].map(function (x) { return { k: x[0], ten: x[1], y: [{ k: x[0] + '1', ten: 'Một ngày của chiếc bánh', mo: 'Reels 30 giây. Quay từ lúc cân bột buổi sáng tới lúc bánh lên kệ.', viet: '' }] }; }) };
+async function yt(t) { await ds(t); await t.click('[data-kmkmuc="y"]'); await t.waitForSelector('[data-kmkyv]'); await t.waitForTimeout(400); }
 async function hub(t) { await t.click('.gt[data-nhom="KHG"]'); await t.waitForSelector('[data-go="KHMKT"]'); await t.waitForTimeout(300); }
 async function ds(t) { await hub(t); await t.click('[data-go="KHMKT"]'); await t.waitForSelector('[data-kmk]'); await t.waitForTimeout(400); }
 async function lich(t) { await ds(t); await t.click('[data-kmkmuc="lich"]'); await t.waitForSelector('[data-kmkdip]'); await t.waitForTimeout(400); }
@@ -45,5 +51,8 @@ module.exports = [
   { ten: 'v954-5-ke-hoach', cho: '.gwrap', du_lieu: sach(), mo: xem },
   { ten: 'v954-6-viec', cho: '.gwrap', du_lieu: sach(), mo: async function (t) { await xem(t); await t.evaluate(function () { document.querySelector('.kmk-w').scrollIntoView({ block: 'start' }); }); await t.waitForTimeout(300); } },
   { ten: 'v954-7-sua-viec', cho: '.gwrap', du_lieu: sach(), mo: async function (t) { await xem(t); await t.click('[data-kmksua="V3"]'); await t.waitForSelector('#kmkFv'); await t.evaluate(function () { document.getElementById('kmkFv').scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(300); } },
-  { ten: 'v954-8-giam-doc', cho: '.gwrap', du_lieu: sach(kh({ trang_thai: 'Chờ giám đốc', da_chi: 0, chi: [] }, { duyet: true })), mo: xem }
+  { ten: 'v954-8-giam-doc', cho: '.gwrap', du_lieu: sach(kh({ trang_thai: 'Chờ giám đốc', da_chi: 0, chi: [] }, { duyet: true })), mo: xem },
+  { ten: 'v954-9a-y-tuong', cho: '.gwrap', du_lieu: sach(), mo: yt },
+  { ten: 'v954-9b-y-cuoi', cho: '.gwrap', du_lieu: sach(), mo: async function (t) { await yt(t); await t.evaluate(function () { document.querySelector('[data-kmkyn]').scrollIntoView({ block: 'start' }); window.scrollBy(0, -120); }); await t.waitForTimeout(300); } },
+  { ten: 'v954-9c-y-moi', cho: '.gwrap', du_lieu: sach(), mo: async function (t) { await yt(t); await t.click('#kmkYMoi'); await t.waitForSelector('#kmkYTen'); await t.waitForTimeout(300); } }
 ];

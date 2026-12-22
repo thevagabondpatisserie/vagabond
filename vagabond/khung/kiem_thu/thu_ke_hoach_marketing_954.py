@@ -6,6 +6,7 @@ from datetime import date
 
 from vagabond.khung.kiem_thu.nen import ca, dung, la
 from vagabond import ke_hoach_marketing as K
+from vagabond import y_tuong_marketing as Y
 
 HN = "2026-12-22"
 
@@ -82,6 +83,22 @@ def _quyen():
 	la("tin nhắc", (td, dong[0], dong[1], dong[-1], len(dong)), ("8 việc marketing tới hạn", "Việc 0 (Giả): trễ 2 ngày", "Việc 1 (Giả): hạn hôm nay", "và 2 việc nữa", 7))
 
 
+@ca("v954 ý tưởng: ba dịp gần nhất bỏ ngày đôi, khoá không trùng, mọi khoá ra được chữ điền sẵn")
+def _y_tuong():
+	d = Y.y_dip(HN)
+	la("ba dịp gần nhất", [(x["ten"], x["con"]) for x in d], [("Giáng sinh", 2), ("Tết Dương lịch", 10), ("Ông Công Ông Táo", 39)])
+	la("dịp không có ý riêng lấy ý theo loại, bỏ ngày đôi", [x["ten"] for x in Y.y_dip("2026-08-20")], ["Vu Lan", "Quốc khánh", "Trung thu"])
+	ds = [(y["k"], "") for g in Y.y_quanh_nam() for y in g["y"]]
+	n = date(2026, 1, 1)
+	for i in range(0, 366, 15):
+		ds += [(y["k"], g["ten"]) for g in Y.y_dip(date.fromordinal(n.toordinal() + i)) for y in g["y"]]
+	dung("mọi khoá đều có chữ, ý theo dịp ghi tên dịp", all(Y.tim_y(k) and Y.tim_y(k).startswith(t) for k, t in ds))
+	la("khoá quanh năm không trùng", len({k for k, t in ds if not t}), sum(len(x[2]) for x in Y.KHO))
+	la("dịp vừa qua vẫn viết được", Y.tim_y(Y.khoa_y("Valentine", "Quay cảnh viết thiệp tay cho đơn đặt")), "Valentine: Quay cảnh viết thiệp tay cho đơn đặt")
+	la("khoá lạ", Y.tim_y("x"), "")
+	la("chữ điền", Y.chu_bai("A", "B"), "A\nB")
+
+
 @ca("v954 màn Kế hoạch marketing chạy thật: lịch dịp, lập, sửa khi xung đột, đánh dấu, khoản chi, duyệt, viết brief")
 def _man():
 	goc = os.path.dirname(os.path.abspath(__file__))
@@ -104,3 +121,6 @@ def _man():
 	la("giám đốc duyệt nói rõ số tiền", k["duyet"], ["Duyệt ngân sách 5.000.000 đ?", 7])
 	la("viết brief điền sẵn, gửi kèm việc", k["brief"], ["Kế hoạch mẫu", "KHM-26-12-0001|V2"])
 	la("trả lời muộn không vẽ đè", k["muon"], True)
+	la("ý tưởng: lưu hỏng chữ còn, gửi lại cùng khoá, lưu được thì đóng ô", k["y_luu"], ["Ý mới", True, None])
+	la("ý tưởng: bấm hai lần một lượt, mở đúng bài", k["y_viet"], [1, "k1", ["vagabond.bai_dang", "BD-GIA"]])
+	la("ý tưởng: đổi nhóm, ý có bài hiện ngày, bỏ ý hỏi trước", k["y_nhom"], [True, True, True, 1, "YTM-1"])
