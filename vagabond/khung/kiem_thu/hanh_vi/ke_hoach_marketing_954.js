@@ -170,5 +170,20 @@ function may(d, soan) {
   s.tra[Y + 'viet_bai'] = () => Promise.resolve({ bai: 'BD-GIA', da_co: 0 });
   a.chay('window.__mo = null; scrBaiDangSoan = function (m) { window.__mo = m; return Promise.resolve(); }; kmkYLam("viet_bai", { k: "k1" }); kmkYLam("viet_bai", { k: "k1" })'); await nghi(); await nghi();
   ra.y_viet = [s.lan(Y + 'viet_bai').length, s.lan(Y + 'viet_bai')[0].a.k, ['vagabond.bai_dang', a.g.__mo]];
+  /* Codex #940: rời form trong lúc chờ thì lời đáp không dựng, không lùi màn đang xem. */
+  ra.roi = [];
+  for (const kieu of ['tao', 'sua', 'xung_dot']) {
+    s = may(kh(), 1); a = appMoi(s); a.g.__d = kh(); let tra;
+    await a.mo('go(function () { return scrKmk(); })');
+    await a.mo(kieu === 'tao' ? 'kmkMoi()' : 'kmkSua(window.__d)'); await nghi();
+    if (kieu === 'tao') a.chay('Object.assign(KMK.f, { ten: "Mẫu", ngay: "2027-02-06" }); scrKmkSoan("")');
+    s.tra[kieu === 'tao' ? 'tao' : 'sua'] = () => new Promise(r => { tra = r; });
+    a.chay('kmkGui()'); await nghi();
+    await a.mo('go(function () { return scrKmkLich(); })');
+    const truoc = a.chay('S.stack.length'), man = String(a.tl.body.innerHTML);
+    tra(kh(kieu === 'xung_dot' ? { xung_dot: 1, ban_luu: 9 } : {})); await nghi(); await nghi();
+    ra.roi.push([a.chay('S.stack.length') === truoc, String(a.tl.body.innerHTML) === man, a.chay('!!KMK.f') === (kieu === 'xung_dot')]);
+  }
+  ra.gon = [a.chay('kmkGon(["a", "b", "c", "d", "e"], "x")'), a.chay('(kmkGon(["a", "b", "c", "d", "e", "f", "g"], "khoản chi").match(/Xem 2 khoản chi nữa/) || []).length')];
   console.log(JSON.stringify(ra));
 })().catch(e => { console.error(e && e.stack); process.exit(1); });

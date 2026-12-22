@@ -59,4 +59,6 @@ def _man():
 	la("đã đặt không gửi hẹn", k["dat"], ["Đã đặt", ""])
 	la("link lạ không thành nút, số có nút gọi", k["nut"], [False, True])
 	la("trả lời muộn không vẽ đè", k["muon"], True)
+	la("nhật ký 60 lần chỉ bày ba lần, còn lại gập", k["nk"], [3, True, True])
+	la("rời form lúc đang gửi: không dựng, không lùi màn; xung đột thì chữ còn", k["roi"], [[True] * 4] * 3)
 	la("chuyện khách sỉ", k["si"], [True, True, True, ""])
