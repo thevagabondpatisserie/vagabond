@@ -183,7 +183,7 @@ def du_lieu(thang, chi_ma=None, chi_nv=None):
 		l = bd.luong_hien_tai(e.name, h.name, h.onboard, den_ngay=d1) if h.name else {}
 		gio = str(l.get("cach_luong") or "") == "Theo giờ"
 		tong = (bang.get(e.name) or {}).get("tong") or {}
-		nghi = e.relieving_date if e.relieving_date and e.relieving_date <= max(d1, hn) else None
+		nghi = e.relieving_date if e.relieving_date and e.relieving_date <= d1 else None  # nghỉ ở tháng sau thì tháng này vẫn là đang làm
 		thu_viec = yc.dang_thu_viec(h.het_thu_viec, e.final_confirmation_date, min(d1, max(d0, hn)))
 		n = {k: (_chu_ngay(h.get(k)) if k in ("ngay_sinh", "ngay_cap", "het_thu_viec") else (h.get(k) or "")) for k in O_HS
 			if k not in ("name", "phep_ipos", "trang_ns", "bo_phan", "ten_bo_phan", "onboard")}

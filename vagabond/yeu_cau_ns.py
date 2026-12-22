@@ -233,8 +233,9 @@ def con_dan(loai_nghi, goc, da, d, cho_duyet=0):
 
 
 def dang_thu_viec(het_thu_viec, ngay_chinh_thuc, d):
-	"""THUẦN: còn thử việc vào ngày d (chưa ghi nhận chính thức và chưa qua ngày hết thử việc)."""
-	return bool(het_thu_viec and cc.ngay(het_thu_viec) >= d and not ngay_chinh_thuc)
+	"""THUẦN: còn thử việc vào ngày d (ngày chính thức chưa tới và chưa qua ngày hết thử việc). Xem lại tháng cũ
+	thì xét đúng ngày đó: ghi chính thức từ 01/12 thì 30/11 vẫn là thử việc (Codex #925)."""
+	return bool(het_thu_viec and cc.ngay(het_thu_viec) >= d and not (ngay_chinh_thuc and cc.ngay(ngay_chinh_thuc) <= d))
 
 
 def so_chu(x):

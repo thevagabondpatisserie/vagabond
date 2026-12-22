@@ -68,6 +68,25 @@ def _phep():
 		la("trang nhân sự cùng số", {n["nhan_vien"]: n["phep_con"] for n in d["nguoi"]}, {nv[0]: 5.5, nv[1]: 1})
 
 
+@ca("v957 xem lại tháng trước trên ERPNext thật: người ghi chính thức đầu tháng này thì tháng trước vẫn là thử việc, chưa có số phép; người nghỉ tháng này thì tháng trước chưa ghi nghỉ")
+def _thang_cu():
+	hs, nv, _bp, _ho = _nguoi("TC" + uuid.uuid4().hex[:5], 2)
+	dau = hs_m._hom_nay().replace(day=1)
+	truoc = dau - datetime.timedelta(days=1)
+	for x in nv:
+		frappe.db.set_value("Employee", x, "date_of_joining", truoc.replace(day=1))
+	frappe.db.set_value(hs_m.DT, hs[0], "het_thu_viec", dau + datetime.timedelta(days=27))
+	frappe.db.set_value("Employee", nv[0], "final_confirmation_date", dau)
+	frappe.db.set_value("Employee", nv[1], {"status": "Left", "relieving_date": dau})
+	with patch.object(cc, "_cd", _cd_944(cc._cd)):
+		def xem(ngay):
+			return {n["nhan_vien"]: n for n in bang_ns.du_lieu(str(ngay)[:7], chi_ma=[], chi_nv=nv)["nguoi"]}
+		cu, moi = xem(truoc), xem(dau)
+	la("tình trạng tháng trước, tháng này", (cu[nv[0]]["tinh_trang"], moi[nv[0]]["tinh_trang"]), ("Thử việc", "Chính thức"))
+	la("tháng trước chưa có số phép", (cu[nv[0]]["phep_con"], moi[nv[0]]["phep_con"] is not None), (None, True))
+	la("ngày nghỉ chỉ hiện từ tháng nghỉ", (cu[nv[1]]["ngay_nghi"], moi[nv[1]]["ngay_nghi"]), ("", str(dau)))
+
+
 @ca("v944 lịch sử trên ERPNext thật: sửa email ở hồ sơ là có dòng trước, sau; người khác không tự sửa hộ được; tài khoản mới chờ Kế toán, xác nhận xong mới áp; dòng lịch sử không sửa, không xoá được")
 def _lich_su():
 	hs, nv, _bp, _ho = _nguoi("LS" + uuid.uuid4().hex[:5], 1)

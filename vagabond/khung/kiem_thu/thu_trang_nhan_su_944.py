@@ -79,6 +79,8 @@ def _dan_moi():
 	la("ngày hết thử việc vẫn là thử việc", yc.dang_thu_viec("2027-01-31", None, D(2027, 1, 31)), True)
 	la("hôm sau thì hết", yc.dang_thu_viec("2027-01-31", None, D(2027, 2, 1)), False)
 	la("đã ghi chính thức sớm", yc.dang_thu_viec("2027-01-31", "2027-01-10", D(2027, 1, 12)), False)
+	la("xem lại tháng cũ: chính thức từ 01/12 thì 30/11 còn thử việc, 01/12 thì hết",
+		[yc.dang_thu_viec("2026-12-31", D(2026, 12, 1), x) for x in (D(2026, 11, 30), D(2026, 12, 1))], [True, False])
 	da_dung = json.dumps({"2026": {"pn": {"so": 2}}})
 	la("đã dùng trên iPOS vẫn trừ", _con(yc.goc_phep(da_dung, "pn", "2026-06-10", False), [], D(2026, 12, 5)), 5)
 
