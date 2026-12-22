@@ -36,6 +36,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bo_doctype, thu_bom_note_va_nut_huong_dan, thu_bom_excel_lich_su_593, thu_bo_sao_ke_469, thu_phan_con_595,
 	thu_bo_dem_nen_912,
 	thu_bo_dem_giu_913,
+	thu_bo_dem_tep_950,
 	thu_man_treo_913,
 	thu_goi_gdvh_914, thu_chan_leo_quyen_946,
 	thu_giay_bep_929,
@@ -675,6 +676,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v912 app chậm 15-20 giây: tab In store tính lại bằng việc nền, Pancake lỗi nhớ 10 phút (nhân viên 18/12/2026).
 	thu_bo_dem_nen_912,
 	thu_bo_dem_giu_913,
+	thu_bo_dem_tep_950,
 	# v913 màn đứng mãi ở đồng hồ cát khi máy chủ báo lỗi (Test chấm công 20/12/2026).
 	thu_man_treo_913,
 	# v914 gói Giám đốc vận hành: vận hành không tài chính, không duyệt chi (anh Việt 19/12/2026).
