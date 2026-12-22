@@ -91931,15 +91931,19 @@ function dsmNutTay(g, duocLap) {
     (n.ly_do ? ' data-lydo="1"' : '') + ' style="margin:0;min-height:44px;width:100%">' + h(n.nhan) + '</button></div>';
 }
 /* v947: một câu về sao kê thẻ Shinhan. Đỏ: thiếu ngày của chính tháng, phần thẻ Shinhan chưa lập được.
-   Vàng: tháng đã đủ, chỉ còn giao dịch ngân hàng ghi trễ sang tháng sau (không chặn lập). */
+   Vàng: tháng đã đủ. Phần giải thích giao dịch ghi trễ nằm dưới nút, chạm mới mở (điều 17, Codex #928). */
 function dsmBaoSaoKe(d) {
   var t = d.thieu || [], s = d.cho_ky_sau || [], coMb = !d.chan_lap && !!((d.but_toan || {}).dong || []).length;
   function khoi(nen, chu, cau) { return '<div style="background:' + nen + ';color:' + chu + ';border-radius:12px;padding:9px 12px;font-size:13.5px;margin-bottom:8px">' + cau + '</div>'; }
-  if (t.length) return khoi('#fef3f2', '#b42318', 'Chưa có sao kê thẻ Shinhan ngày ' +
-    t.slice(0, 2).map(function (x) { return ngayNgan(x[0]) + ' tới ' + ngayNgan(x[1]); }).join('; ') + (t.length > 2 ? ' và ' + (t.length - 2) + ' khoảng nữa' : '') +
-    '. Phần thẻ Shinhan chờ sao kê về' + (coMb ? '; phần thẻ MB lập được trước.' : '.'));
-  if (s.length) return khoi('#fffaeb', '#b54708', 'Sao kê thẻ Shinhan đã đủ tháng này. Giao dịch ngân hàng ghi sang tháng sau (nếu có) lập bút toán bổ sung khi sao kê kỳ sau về.');
+  if (t.length) return khoi('#fef3f2', '#b42318', 'Thiếu sao kê thẻ Shinhan ' + ngayNgan(t[0][0]) + (t[0][0] === t[0][1] ? '' : ' tới ' + ngayNgan(t[0][1])) +
+    (t.length > 1 ? ' và ' + (t.length - 1) + ' khoảng nữa' : '') + (coMb ? '. Phần thẻ MB lập được trước.' : '.'));
+  if (s.length) return khoi('#fffaeb', '#b54708', 'Sao kê thẻ Shinhan đã đủ tháng này.');
   return '';
+}
+function dsmGiaiThichKySau(d) {
+  if ((d.thieu || []).length || !(d.cho_ky_sau || []).length) return '';
+  return '<details style="margin-top:8px;font-size:13px;color:#667085"><summary style="min-height:44px;line-height:44px;cursor:pointer">Giao dịch ngân hàng ghi sang tháng sau</summary>' +
+    '<div>Giao dịch cuối tháng mà ngân hàng ghi sang tháng sau nằm ở sao kê kỳ sau. Khi sao kê đó về và có giao dịch của tháng này, bấm Lập bút toán nháp để lập bút toán bổ sung cho đúng phần đó.</div></details>';
 }
 async function scrDsMetaThang(ky) {
   var tieuDe = 'Chi phí Meta tháng ' + ky.slice(5, 7) + '/' + ky.slice(0, 4);
@@ -91994,7 +91998,7 @@ async function scrDsMetaThang(ky) {
     }).join('') : '<div style="font-size:13.5px;color:#667085;margin-top:6px">Không còn giao dịch nào chờ vào bút toán.</div>') +
     (bt.journal_entry ? '<div style="font-size:13px;color:#667085;margin-top:6px">Bút toán đang nối: ' + h(bt.journal_entry) + '</div>' : '') +
     '<div style="font-size:13px;color:#667085;margin-top:6px">Muốn tự hạch toán: lập ở màn Bút toán (Hạch toán tay), ghi rõ FACEBK hoặc Meta ở diễn giải; hệ thống thấy chứng từ đó và dừng lại cho kế toán xem, không ghi trùng.</div>' +
-    (nut ? '<div style="margin-top:12px">' + nut + '</div>' : '') + '</div>';
+    (nut ? '<div style="margin-top:12px">' + nut + '</div>' : '') + dsmGiaiThichKySau(d) + '</div>';
   var b = frame(tieuDe, html);
   b.onclick = async function (e) {
     var n = e.target.closest('[data-dsmq]'), ct = e.target.closest('[data-dsmct]'), id = (e.target.closest('button') || {}).id;

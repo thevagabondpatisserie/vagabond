@@ -1930,7 +1930,7 @@ Ghi đúng số trừ thẻ theo ngày giao dịch: thẻ Shinhan, thẻ Visa MB
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Chưa có sao kê thẻ Shinhan | Chờ; phần thẻ MB lập trước được |
+| Thiếu sao kê thẻ Shinhan | Chờ; phần thẻ MB lập trước được |
 | Sao kê đã đủ tháng này (nền vàng) | Lập ngay; kỳ sau có giao dịch trễ thì lập bổ sung |
 | Tháng chưa hết | Lập sau ngày cuối tháng |
 | Còn dòng chờ chọn | Làm bước 3 |

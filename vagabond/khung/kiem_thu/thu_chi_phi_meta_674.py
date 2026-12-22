@@ -307,9 +307,12 @@ def _man_thang():
 	r = subprocess.run(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "chi_phi_meta_947.js")], capture_output=True)
 	dung("chạy được: " + r.stderr.decode("utf8")[-400:], r.returncode == 0)
 	k = json.loads(r.stdout.decode("utf8"))
-	la("đủ tháng, còn chờ kỳ sau: có nút Lập, báo vàng", (k["du"]["nut"], "đã đủ tháng này" in k["du"]["chu"], "Chưa có sao kê" in k["du"]["chu"]), (True, True, False))
+	la("đủ tháng, còn chờ kỳ sau: có nút Lập, báo vàng", (k["du"]["nut"], "đã đủ tháng này" in k["du"]["chu"], "Thiếu sao kê" in k["du"]["chu"]), (True, True, False))
+	chu = k["du"]["chu"]
+	dung("giải thích kỳ sau nằm dưới nút Lập, thu gọn (Codex #928)", chu.index('id="dsmLap"') < chu.index("<details") < chu.index("bút toán bổ sung"))
+	la("thiếu ngày của tháng thì không có khối giải thích", "<details" in k["mb"]["chu"], False)
 	la("bấm Lập gửi đúng tháng", k["du"]["goi"], [{"ky": "2026-11"}])
-	la("thiếu Shinhan, có thẻ MB: vẫn có nút Lập", (k["mb"]["nut"], "phần thẻ MB lập được trước" in k["mb"]["chu"]), (True, True))
+	la("thiếu Shinhan, có thẻ MB: vẫn có nút Lập", (k["mb"]["nut"], "Phần thẻ MB lập được trước" in k["mb"]["chu"]), (True, True))
 	la("bị chặn: không nút, có lý do", (k["chan"]["nut"], "Còn 1 dòng chờ kế toán chọn" in k["chan"]["chu"], "lập được trước" in k["chan"]["chu"]), (False, True, False))
 
 
