@@ -25,7 +25,7 @@ l.dong.forEach(function (r) { r.k = r.chu === 'Sắp tới' ? 'sap_toi' : 'khac'
 l.dong.push({ ma: 'L5', ten_ngay: 'Chủ Nhật 06/12', ten_ca: 'Full Sáng', gio: '06:00 - 14:30', diem: 'Điểm Mẫu', k: 'sap_toi', chu: 'Sắp tới', mau: 'x', nhuong: 1 });
 
 var bp = Object.assign(chep(goc('v712-cai-dat-gom').du_lieu), chep(BP.du_lieu)), cd = bp['vagabond.cham_cong.cai_dat_xem'].message;
-cd = cd.cai_dat || cd; cd.bo_phan = cd.bo_phan || {}; cd.bo_phan['PV - TV'] = Object.assign({ phu_trach: [], toi_da: 1 }, cd.bo_phan['PV - TV'], { tu_lo: 1, gio_tuan: 48 });
+cd = cd.cd; cd.bo_phan = cd.bo_phan || {}; cd.bo_phan['PV - TV'] = Object.assign({ phu_trach: [], toi_da: 1 }, cd.bo_phan['PV - TV'], { tu_lo: 1, gio_tuan: 48 });
 
 var xl = chep(XT.du_lieu), x = xl['vagabond.cham_cong.xep_lich_xem'].message;
 x.dong[3].nhuong = 1; x.dong[3].ngay = '2026-12-24'; x.dong[8].nhuong_tu_ten = 'Đức Anh';

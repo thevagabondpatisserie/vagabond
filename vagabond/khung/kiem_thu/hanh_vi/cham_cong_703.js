@@ -1068,6 +1068,27 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     dung('chưa bật: như cũ', chu(sheet(m)).indexOf('Nhường ca') < 0 && chu(sheet(m)).indexOf('Nhờ làm thay') >= 0);
   });
 
+  await ca('v951 Cài đặt bộ phận: mặc định tắt; bật thì hiện ô giờ tối đa, số ngoài 1 tới 48 không cho lưu; lưu gửi đủ hai ô, bộ phận khác giữ nguyên; mở lại thấy đang bật', async function () {
+    var X = CD6(); X.cd.bo_phan['BP2 - TV'] = { phu_trach: [], toi_da: 1, tu_lo: 1, gio_tuan: 40 };
+    TRA_THEO = { 'vagabond.cham_cong.cai_dat_xem': X, 'vagabond.cham_cong.cai_dat_luu': X, 'vagabond.cham_cong.ds_nguoi': [],
+      'vagabond.bo_phan_ns.ds': { bo_phan: [{ ma: 'BP1 - TV', ten: 'Phục vụ', dung: 1, so_nguoi: 0 }, { ma: 'BP2 - TV', ten: 'Pha chế', dung: 1, so_nguoi: 0 }], nguoi: [] },
+      'vagabond.bo_phan_ns.luu': { ma: 'BP1 - TV', them: 0, bo: 0, bo_phan: [], nguoi: [] } };
+    var m = dungMoi(['Accounts Manager']);
+    m.g.nsgMoCdc('bp'); await tick(); await tick(); await tick(); await tick();
+    bam(q(m, '[data-cdcbp="BP1 - TV"]')); await tick();
+    dung('mặc định tắt, chưa hỏi giờ', q(m, '[data-cdcb="tu_lo"]').getAttribute('aria-checked') === 'false' && !q(m, '[data-cdco="gio_tuan"]'));
+    bam(q(m, '[data-cdcb="tu_lo"]')); await tick();
+    bang('gợi 48 giờ', String(q(m, '[data-cdco="gio_tuan"]').value), '48');
+    dung('Đang dùng không đổi theo', q(m, '[data-cdcb="dung"]').getAttribute('aria-checked') === 'true');
+    go(m, q(m, '[data-cdco="gio_tuan"]'), '60'); bam(q(m, '[data-cdcbpluu]')); await tick();
+    bang('quá 48 thì chưa lưu', goiCua(m, 'vagabond.bo_phan_ns.luu').length, 0);
+    go(m, q(m, '[data-cdco="gio_tuan"]'), '44'); bam(q(m, '[data-cdcbpluu]')); await tick(); await tick(); await tick(); await tick();
+    var d = JSON.parse(goiCua(m, 'vagabond.cham_cong.cai_dat_luu')[0].ts.du_lieu).bo_phan;
+    bang('gửi', [d['BP1 - TV'].tu_lo, +d['BP1 - TV'].gio_tuan, d['BP2 - TV'].tu_lo, d['BP2 - TV'].gio_tuan], [1, 44, 1, 40]);
+    m = dungMoi(['Accounts Manager']); m.g.nsgMoCdc('bp'); await tick(); await tick(); await tick(); await tick(); bam(q(m, '[data-cdcbp="BP2 - TV"]')); await tick();
+    dung('mở lại đang bật', q(m, '[data-cdcb="tu_lo"]').getAttribute('aria-checked') === 'true' && String(q(m, '[data-cdco="gio_tuan"]').value) === '40');
+  });
+
   console.log('\n  v703 Chấm công: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');
   process.exit(ket.hong ? 1 : 0);
 })();
