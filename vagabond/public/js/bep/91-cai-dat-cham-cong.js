@@ -550,15 +550,24 @@ function cdcBpDsCa(b) {
   }));
 }
 function cdcBpSoNguoi(b) {
-  var ten = cdcBpDsCa(b).filter(function (c) { return b.ca_can.indexOf(c.ma) >= 0; }).map(function (c) { return c.ten; });
+  /* Anh Việt 22/12/2026: tên ca nối liền trong một nút nhìn dính chùm. Mỗi ca một dòng, bỏ từng ca được. */
+  var ds = cdcBpDsCa(b).filter(function (c) { return b.ca_can.indexOf(c.ma) >= 0; });
+  var dong = ds.slice(0, 5).map(function (c, i) {
+    return '<div style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:56px;padding:6px 0;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '"><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + h(cdcCaGon(c.ten)) + '</div>' +
+      '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h(c.phu || c.vao + ' - ' + c.ra) + '</div></div>' +
+      '<button type="button" data-cdcbpcabo="' + h(c.ma) + '" aria-label="Bỏ ' + h(c.ten) + '" style="min-width:44px;min-height:44px;border:0;background:none;font-size:18px;cursor:pointer">×</button></div>';
+  }).join('') || '<div style="font-size:14px;color:var(--ui-text-2,#475467);padding:8px 0">Mọi ca của bộ phận.</div>';
+  if (ds.length > 5) dong += '<div style="font-size:13px;color:var(--ui-text-2,#475467);padding:8px 0">và ' + (ds.length - 5) + ' ca nữa, bấm Chọn ca để xem.</div>';
   return cdcThe('<div style="font-size:15px;font-weight:700;margin-top:12px">Số người mỗi ca của bộ phận</div>' +
     '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:4px 0 8px;line-height:1.5">Để trống thì dùng số người cần đã khai ở ca, là số chung cho mọi bộ phận.</div>' +
     cdcO('can_ca', 'Cần ít nhất', b.can_ca, 'Dưới số này thì báo thiếu. 0 là không báo.', 'so') +
     cdcO('toi_da_ca', 'Tối đa', b.toi_da_ca, 'Đủ số này thì không ai tự nhận thêm được. Để trống là bằng số cần.', 'so') +
-    '<div style="padding:10px 0;border-top:1px solid #f2f4f7"><div style="font-size:14px;font-weight:700;margin-bottom:6px">Ca cần người</div>' +
-    '<button type="button" class="btn gh" data-cdcbpca="1" style="min-height:48px;text-align:left;padding:10px 14px;line-height:1.4">' + h(ten.length ? ten.slice(0, 2).join(', ') + (ten.length > 2 ? ' và ' + (ten.length - 2) + ' ca nữa' : '') : 'Mọi ca của bộ phận') + '</button>' +
-    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px">Chỉ áp khi đã ghi số người ở trên. Ca không chọn thì không báo thiếu, không tự lặp, nhân viên không tự nhận.</div></div>');
+    '<div style="padding:10px 0;border-top:1px solid #f2f4f7"><div style="display:flex;flex-direction:row;align-items:center"><div style="flex:1;font-size:14px;font-weight:700">Ca cần người</div>' + ccChip(ds.length ? ds.length + ' ca' : 'Mọi ca', ds.length ? 'g' : 'x') + '</div>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:4px 0">Ca không chọn thì không báo thiếu, không tự lặp, nhân viên không tự nhận.</div>' + dong +
+    '<button type="button" class="btn gh" data-cdcbpca="1" style="min-height:48px;margin-top:6px">+ Chọn ca</button></div>');
 }
+/* THUẦN: tên ca bỏ phần giờ trong ngoặc ở cuối, vì giờ đã có dòng riêng. */
+function cdcCaGon(ten) { return String(ten || '').replace(/\s*\([^)]*\d[^)]*\)\s*$/, '') || String(ten || ''); }
 /* THUẦN: lỗi của ba ô số người, rỗng là lưu được. */
 function cdcBpLoiSo(b) {
   function sai(x) { return x !== '' && !(/^\d+$/.test(x) && +x <= 50); }
@@ -578,9 +587,10 @@ async function cdcBpBam(e) {
   var sw = e.target.closest('[data-cdcb]');
   if (sw) { b[sw.getAttribute('data-cdcb')] = sw.getAttribute('aria-checked') === 'true' ? 0 : 1; cdcBpVe(); return; }
   if ((t = e.target.closest('[data-cdcbpbo]'))) { b.nguoi.splice(+t.getAttribute('data-cdcbpbo'), 1); cdcBpVe(); return; }
+  if ((t = e.target.closest('[data-cdcbpcabo]'))) { var maBo = t.getAttribute('data-cdcbpcabo'); b.ca_can = b.ca_can.filter(function (m) { return m !== maBo; }); cdcBpVe(); return; }
   if (e.target.closest('[data-cdcbpca]')) {
     var chonCa = await hoiChonNhieu('Ca cần người', 'Không chọn ca nào là mọi ca. Ca không chọn thì vẫn xếp tay được, nhưng không báo thiếu, không tự lặp và nhân viên không tự nhận.',
-      cdcBpDsCa(b).map(function (c) { return { k: c.ma, nhan: c.ten, mo_ta: c.phu || c.vao + ' - ' + c.ra }; }), b.ca_can, 'Chọn');
+      cdcBpDsCa(b).map(function (c) { return { k: c.ma, nhan: cdcCaGon(c.ten), mo_ta: c.phu || c.vao + ' - ' + c.ra }; }), b.ca_can, 'Chọn', 'Dùng cho mọi ca');
     if (chonCa != null) { b.ca_can = chonCa; cdcBpVe(); }
     return;
   }

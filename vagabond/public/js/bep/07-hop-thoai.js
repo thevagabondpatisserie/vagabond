@@ -64,7 +64,8 @@ function hoiChon(tuaDe, moTa, luaChon, kDangChon) {
    Dung cho goi chuc vu: mot nguoi giu duoc nhieu goi, quyen cong don (anh
    Viet 06/10/2026). Tra ve mang k theo thu tu danh sach, hoac null neu thoi.
    Chua chon muc nao thi nut chot mo nhat va bam khong an. */
-function hoiChonNhieu(tuaDe, moTa, luaChon, dsDangChon, nhanNut) {
+/* v976: chuRong (chữ nút khi chưa chọn mục nào) có thì được chốt danh sách rỗng, trả []. */
+function hoiChonNhieu(tuaDe, moTa, luaChon, dsDangChon, nhanNut, chuRong) {
   return new Promise(function (xong) {
     var dang = {};
     (dsDangChon || []).forEach(function (k) { dang[String(k)] = 1; });
@@ -97,7 +98,7 @@ function hoiChonNhieu(tuaDe, moTa, luaChon, dsDangChon, nhanNut) {
         if (m) m.style.color = co ? 'var(--ui-hc-mo-chon,#d6f5f0)' : 'var(--ui-text-3,#6b7280)';
       });
       var nut = k.box.querySelector('[data-hcn-xong]');
-      if (nut) { nut.style.opacity = so ? '1' : '.45'; nut.textContent = (nhanNut || 'Lưu') + (so ? ' (' + so + ')' : ''); }
+      if (nut) { nut.style.opacity = so || chuRong ? '1' : '.45'; nut.textContent = !so && chuRong ? chuRong : (nhanNut || 'Lưu') + (so ? ' (' + so + ')' : ''); }
       return so;
     };
     ve();
@@ -107,7 +108,7 @@ function hoiChonNhieu(tuaDe, moTa, luaChon, dsDangChon, nhanNut) {
       if (e.target.closest('.x') || e.target.closest('[data-hcx]')) return tra(null);
       if (e.target.closest('[data-hcn-xong]')) {
         var ra = (luaChon || []).map(function (x) { return String(x.k); }).filter(function (x) { return dang[x]; });
-        if (!ra.length) return;
+        if (!ra.length && !chuRong) return;
         return tra(ra);
       }
       var el = e.target.closest('[data-hcn]');

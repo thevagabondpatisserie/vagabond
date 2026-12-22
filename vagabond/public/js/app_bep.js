@@ -16137,7 +16137,8 @@ function hoiChon(tuaDe, moTa, luaChon, kDangChon) {
    Dung cho goi chuc vu: mot nguoi giu duoc nhieu goi, quyen cong don (anh
    Viet 06/10/2026). Tra ve mang k theo thu tu danh sach, hoac null neu thoi.
    Chua chon muc nao thi nut chot mo nhat va bam khong an. */
-function hoiChonNhieu(tuaDe, moTa, luaChon, dsDangChon, nhanNut) {
+/* v976: chuRong (chữ nút khi chưa chọn mục nào) có thì được chốt danh sách rỗng, trả []. */
+function hoiChonNhieu(tuaDe, moTa, luaChon, dsDangChon, nhanNut, chuRong) {
   return new Promise(function (xong) {
     var dang = {};
     (dsDangChon || []).forEach(function (k) { dang[String(k)] = 1; });
@@ -16170,7 +16171,7 @@ function hoiChonNhieu(tuaDe, moTa, luaChon, dsDangChon, nhanNut) {
         if (m) m.style.color = co ? 'var(--ui-hc-mo-chon,#d6f5f0)' : 'var(--ui-text-3,#6b7280)';
       });
       var nut = k.box.querySelector('[data-hcn-xong]');
-      if (nut) { nut.style.opacity = so ? '1' : '.45'; nut.textContent = (nhanNut || 'Lưu') + (so ? ' (' + so + ')' : ''); }
+      if (nut) { nut.style.opacity = so || chuRong ? '1' : '.45'; nut.textContent = !so && chuRong ? chuRong : (nhanNut || 'Lưu') + (so ? ' (' + so + ')' : ''); }
       return so;
     };
     ve();
@@ -16180,7 +16181,7 @@ function hoiChonNhieu(tuaDe, moTa, luaChon, dsDangChon, nhanNut) {
       if (e.target.closest('.x') || e.target.closest('[data-hcx]')) return tra(null);
       if (e.target.closest('[data-hcn-xong]')) {
         var ra = (luaChon || []).map(function (x) { return String(x.k); }).filter(function (x) { return dang[x]; });
-        if (!ra.length) return;
+        if (!ra.length && !chuRong) return;
         return tra(ra);
       }
       var el = e.target.closest('[data-hcn]');
@@ -96781,8 +96782,8 @@ function uiBCss() {
     'html.ui-b :is(#vgb,.sh) :is(button,.chip,[role=button],.posc)[style*="#0d9488"]:not([style*="background:#0d9488"]):not([style*="background: #0d9488"]),html.ui-b :is(#vgb,.sh) :is(button,.chip,[role=button],.posc)[style*="#0f766e"]:not([style*="background:#0f766e"]):not([style*="background: #0f766e"]),html.ui-b :is(#vgb,.sh) :is(button,.chip,[role=button],.posc)[style*="#115e59"]:not([style*="background:#115e59"]):not([style*="background: #115e59"]),html.ui-b :is(#vgb,.sh) :is(button,.chip,[role=button],.posc)[style*="#14b8a6"]:not([style*="background:#14b8a6"]):not([style*="background: #14b8a6"]),html.ui-b :is(#vgb,.sh) :is(button,.chip,[role=button],.posc)[style*="#7c3aed"]:not([style*="background:#7c3aed"]):not([style*="background: #7c3aed"]){border-color:var(--ui-line)!important;color:var(--ui-ink)!important}' +
     /* v819: mục ĐANG CHỌN của hoiChon (nền --ui-hc-chon, màu dự phòng #0f766e) bị luật trên tô chữ đen
        trên nền đen, mất tên mục (ảnh Cài đặt điểm làm đơn web 15/12/2026). Trả lại chữ trắng. */
-    'html.ui-b :is(#vgb,.sh) [data-hc][role=button][tabindex][data-phim][style*="--ui-hc-chon"]{color:#fff!important}' +
-    'html.ui-b [data-hc][style*="--ui-hc-chon"] .hcic{color:#fff}' +
+    'html.ui-b :is(#vgb,.sh) :is([data-hc],[data-hcn])[role=button][tabindex][data-phim][style*="--ui-hc-chon"]{color:#fff!important}' +
+    'html.ui-b :is([data-hc],[data-hcn])[style*="--ui-hc-chon"] .hcic{color:#fff}' +
     'html.ui-b :is(#vgb,.sh) :is(button,.chip,[role=button],.posc)[style*="#b45309"],html.ui-b :is(#vgb,.sh) :is(button,.chip,[role=button],.posc)[style*="#92400e"],html.ui-b :is(#vgb,.sh) :is(button,.chip,[role=button],.posc)[style*="#78350f"]{color:var(--ui-cho)!important;border-color:var(--ui-line)!important;background:var(--ui-glass-solid)!important}' +
     /* posChipNut, locHang: lop chung (posc, posc-on), dang chon la nen muc nhu .chip.on. */
     /* v693 (test live #614 UI99): chip trong hang cuon ngang khong duoc co nho hon chu (Tat ca 52 diem
@@ -102917,15 +102918,24 @@ function cdcBpDsCa(b) {
   }));
 }
 function cdcBpSoNguoi(b) {
-  var ten = cdcBpDsCa(b).filter(function (c) { return b.ca_can.indexOf(c.ma) >= 0; }).map(function (c) { return c.ten; });
+  /* Anh Việt 22/12/2026: tên ca nối liền trong một nút nhìn dính chùm. Mỗi ca một dòng, bỏ từng ca được. */
+  var ds = cdcBpDsCa(b).filter(function (c) { return b.ca_can.indexOf(c.ma) >= 0; });
+  var dong = ds.slice(0, 5).map(function (c, i) {
+    return '<div style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:56px;padding:6px 0;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '"><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + h(cdcCaGon(c.ten)) + '</div>' +
+      '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h(c.phu || c.vao + ' - ' + c.ra) + '</div></div>' +
+      '<button type="button" data-cdcbpcabo="' + h(c.ma) + '" aria-label="Bỏ ' + h(c.ten) + '" style="min-width:44px;min-height:44px;border:0;background:none;font-size:18px;cursor:pointer">×</button></div>';
+  }).join('') || '<div style="font-size:14px;color:var(--ui-text-2,#475467);padding:8px 0">Mọi ca của bộ phận.</div>';
+  if (ds.length > 5) dong += '<div style="font-size:13px;color:var(--ui-text-2,#475467);padding:8px 0">và ' + (ds.length - 5) + ' ca nữa, bấm Chọn ca để xem.</div>';
   return cdcThe('<div style="font-size:15px;font-weight:700;margin-top:12px">Số người mỗi ca của bộ phận</div>' +
     '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:4px 0 8px;line-height:1.5">Để trống thì dùng số người cần đã khai ở ca, là số chung cho mọi bộ phận.</div>' +
     cdcO('can_ca', 'Cần ít nhất', b.can_ca, 'Dưới số này thì báo thiếu. 0 là không báo.', 'so') +
     cdcO('toi_da_ca', 'Tối đa', b.toi_da_ca, 'Đủ số này thì không ai tự nhận thêm được. Để trống là bằng số cần.', 'so') +
-    '<div style="padding:10px 0;border-top:1px solid #f2f4f7"><div style="font-size:14px;font-weight:700;margin-bottom:6px">Ca cần người</div>' +
-    '<button type="button" class="btn gh" data-cdcbpca="1" style="min-height:48px;text-align:left;padding:10px 14px;line-height:1.4">' + h(ten.length ? ten.slice(0, 2).join(', ') + (ten.length > 2 ? ' và ' + (ten.length - 2) + ' ca nữa' : '') : 'Mọi ca của bộ phận') + '</button>' +
-    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px">Chỉ áp khi đã ghi số người ở trên. Ca không chọn thì không báo thiếu, không tự lặp, nhân viên không tự nhận.</div></div>');
+    '<div style="padding:10px 0;border-top:1px solid #f2f4f7"><div style="display:flex;flex-direction:row;align-items:center"><div style="flex:1;font-size:14px;font-weight:700">Ca cần người</div>' + ccChip(ds.length ? ds.length + ' ca' : 'Mọi ca', ds.length ? 'g' : 'x') + '</div>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:4px 0">Ca không chọn thì không báo thiếu, không tự lặp, nhân viên không tự nhận.</div>' + dong +
+    '<button type="button" class="btn gh" data-cdcbpca="1" style="min-height:48px;margin-top:6px">+ Chọn ca</button></div>');
 }
+/* THUẦN: tên ca bỏ phần giờ trong ngoặc ở cuối, vì giờ đã có dòng riêng. */
+function cdcCaGon(ten) { return String(ten || '').replace(/\s*\([^)]*\d[^)]*\)\s*$/, '') || String(ten || ''); }
 /* THUẦN: lỗi của ba ô số người, rỗng là lưu được. */
 function cdcBpLoiSo(b) {
   function sai(x) { return x !== '' && !(/^\d+$/.test(x) && +x <= 50); }
@@ -102945,9 +102955,10 @@ async function cdcBpBam(e) {
   var sw = e.target.closest('[data-cdcb]');
   if (sw) { b[sw.getAttribute('data-cdcb')] = sw.getAttribute('aria-checked') === 'true' ? 0 : 1; cdcBpVe(); return; }
   if ((t = e.target.closest('[data-cdcbpbo]'))) { b.nguoi.splice(+t.getAttribute('data-cdcbpbo'), 1); cdcBpVe(); return; }
+  if ((t = e.target.closest('[data-cdcbpcabo]'))) { var maBo = t.getAttribute('data-cdcbpcabo'); b.ca_can = b.ca_can.filter(function (m) { return m !== maBo; }); cdcBpVe(); return; }
   if (e.target.closest('[data-cdcbpca]')) {
     var chonCa = await hoiChonNhieu('Ca cần người', 'Không chọn ca nào là mọi ca. Ca không chọn thì vẫn xếp tay được, nhưng không báo thiếu, không tự lặp và nhân viên không tự nhận.',
-      cdcBpDsCa(b).map(function (c) { return { k: c.ma, nhan: c.ten, mo_ta: c.phu || c.vao + ' - ' + c.ra }; }), b.ca_can, 'Chọn');
+      cdcBpDsCa(b).map(function (c) { return { k: c.ma, nhan: cdcCaGon(c.ten), mo_ta: c.phu || c.vao + ' - ' + c.ra }; }), b.ca_can, 'Chọn', 'Dùng cho mọi ca');
     if (chonCa != null) { b.ca_can = chonCa; cdcBpVe(); }
     return;
   }
