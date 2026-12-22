@@ -29,12 +29,33 @@ KHOA = "vgb_nguoi_giu_mang"
 # Mã mảng -> (bộ phận tin, tên hiện trên màn, giải thích). Thêm mảng mới ở đây.
 MANG = {
 	"kt_cong_no": ("Hoá đơn, kế toán", "Công nợ nhà cung cấp",
-		"Hồ sơ thanh toán và phiếu trả trước chờ kế toán kiểm."),
+		"Hồ sơ thanh toán, phiếu trả trước chờ kế toán kiểm, hoá đơn mua vào tắc nhịp."),
 	"kt_tien": ("Hoá đơn, kế toán", "Tiền và đối soát",
-		"Hoàn tiền khách, tiền chưa gắn chứng từ, đối soát đối tác."),
+		"Đề nghị chi chờ hạch toán, hoàn tiền khách, tiền chưa gắn chứng từ, đối soát đối tác."),
 	"kt_hoa_don": ("Hoá đơn, kế toán", "Hoá đơn và giá sỉ",
 		"Cảnh báo hoá đơn bán ra, giá hợp đồng sỉ chờ duyệt."),
 }
+
+# v940 (bộ tin Kế toán trưởng, docs/nghiep-vu/bo-tin-theo-vi-tri/02): tin kế toán nơi phát KHÔNG tự
+# chỉ người giữ thì đi người giữ mảng. Một nguồn: kenh_zalo.bao đọc ở đây, không nơi phát nào tự chép.
+# Tin nơi phát đã chỉ người (hồ sơ thanh toán, đề nghị chi) không nằm ở đây.
+MANG_CUA_MA = {}
+for _m, _ds_ma in (
+	("kt_cong_no", ("kt_tra_truoc_erp", "kt_tra_truoc_kiem", "kt_app_da_duyet", "hd_dau_vao")),
+	("kt_tien", ("kt_hoan_tien", "kt_hoan_coc_xong", "kt_tien_chua_gan", "kt_tien_ra_chua_gan",
+		"kt_nop_nh_chua_khop", "kt_the_onepay", "kt_tnq_phieu", "kt_ds_thu_gia_danh", "kt_ds_thieu_thu",
+		"kt_ds_lech_tien", "kt_ds_chua_thay_tien", "kt_ds_phi_cao", "kt_ds_don_thieu_erp", "kt_ds_bill_lech")),
+	("kt_hoa_don", ("hd_ket_ghi_so", "hd_don_chua_ghi_so", "hd_hddt_sot", "hd_giu_ngay_cu", "hd_trung",
+		"kt_gia_hd_si_cho")),
+):
+	for _ma in _ds_ma:
+		MANG_CUA_MA[_ma] = _m
+
+
+def mang_cua(ma_tin):
+	"""THUẦN: mảng người giữ của một mã tin, hoặc None."""
+	return MANG_CUA_MA.get(ma_tin or "")
+
 
 # Tên phòng hiện trên màn khi mảng chưa chọn ai ("gửi cả phòng Kế toán").
 TEN_PHONG = {"Hoá đơn, kế toán": "Kế toán", "Ban giám đốc": "Ban giám đốc", "Bán hàng, cửa hàng": "Bán hàng"}

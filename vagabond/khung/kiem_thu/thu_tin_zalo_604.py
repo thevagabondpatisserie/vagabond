@@ -526,7 +526,9 @@ def _de_nghi_chi():
 	giao = []
 	gv = NS(giao_vai=lambda *a: giao.append(("vai",) + a), go_giao=lambda *a: giao.append(("go",) + a))
 	g = dict(frappe=_fr(), VAI_BUOC={"Cho giam doc": {"AP Giám đốc"}}, NHAN_TRANG_THAI={"Cho giam doc": "Chờ giám đốc duyệt"},
-		DT="Vagabond De Nghi Chi", tien_phieu=lambda d: 1500000, _tien=lambda v: "1.500.000")
+		DT="Vagabond De Nghi Chi", tien_phieu=lambda d: 1500000, _tien=lambda v: "1.500.000",
+		# v940: tin đề nghị chi kèm người giữ bước và link mở phiếu (thu_tin_ke_toan_940 kiểm phần đó).
+		duong_mo=lambda ma: "/danh-sach-thanh-toan-noi-bo?mo=" + ma, _giu=lambda d: {})
 	nap("de_nghi_chi.py", "_bao_zalo", g)
 	doc = D(name="DNC-1", trang_thai="Cho giam doc", ten_khoan_chi="Mua bơ", modified="2026-10-18 09:00:00")
 	doc.as_dict = lambda: dict(doc)
