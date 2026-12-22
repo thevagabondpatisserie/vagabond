@@ -96,9 +96,12 @@ def _sales_viet_bai():
 		la("nguồn bật sẵn: giọng văn và món; hỏi món nào, đăng ở đâu", (x["cau_hinh"]["cong_cu"], len(x["hoi"]), x["cau_hinh"]["phan_he"]),
 			(["giong_van", "mon"], 2, "chung"))
 		duoc = {c["k"]: c["duoc"] for c in x["cong_cu"]}
-		la("Sales đọc được giọng văn, món, doanh số; không đọc báo giá", (duoc["giong_van"], duoc["mon"], duoc["doanh_so"], duoc["bao_gia"]),
-			(True, True, True, False))
-		ch = dict(x["cau_hinh"], cong_cu=["giong_van", "mon", "doanh_so"])
+		co_ds = bool(frappe.has_permission("Sales Invoice", "read", user=sales))
+		la("Sales đọc được giọng văn, món; doanh số đúng theo quyền Hoá đơn bán thật; không đọc báo giá",
+			(duoc["giong_van"], duoc["mon"], duoc["doanh_so"], duoc["bao_gia"]), (True, True, co_ds, False))
+		dung("lưu app có nguồn không được đọc: chặn", isinstance(_loi(aa.luu, cau_hinh=frappe.as_json(dict(x["cau_hinh"], cong_cu=["bao_gia"]))),
+			frappe.ValidationError))
+		ch = dict(x["cau_hinh"], cong_cu=["giong_van", "mon"] + (["doanh_so"] if co_ds else []))
 		app = aa.luu(cau_hinh=frappe.as_json(ch), cau_goc=r["app_ai"]["cau"])["name"]
 		la("App AI lưu ở phân hệ chung", frappe.db.get_value(at.DT_APP, app, "phan_he"), "chung")
 		hoi = aa.chay(app)
@@ -121,8 +124,11 @@ def _sales_viet_bai():
 	m0 = (tra["t2"].get("dong") or [{}])[0]
 	la("món: mã, giá, mô tả trơn, ảnh địa chỉ đầy đủ", (m0.get("ma"), m0.get("gia"), m0.get("mo_ta"), m0.get("anh", "").startswith("https://"),
 		m0.get("anh", "").endswith("/files/banh-noel-gia-%s.jpg" % h)), (ma, 450000, "Bánh giả để kiểm, vị hạt dẻ.", True, True))
-	la("doanh số: số ngày kẹp về 90, câu SQL chạy trên lược đồ thật, không cột khách", (sorted(tra["t3"]), tra["t3"]["dong"]),
-		(["den_ngay", "dong", "tu_ngay"], []))
+	if co_ds:
+		la("doanh số: số ngày kẹp về 90, câu SQL chạy trên lược đồ thật, không cột khách", (sorted(tra["t3"]), tra["t3"]["dong"]),
+			(["den_ngay", "dong", "tu_ngay"], []))
+	else:
+		la("doanh số không bật cho app vì người chạy không đọc được Hoá đơn bán: công cụ từ chối", tra["t3"], {"loi": "Công cụ này không được bật cho app."})
 	with _La(sales):
 		kq = aa.mo_app(app)["moi"]
 	la("kết quả: hai bài, ảnh món giữ, ảnh bịa bỏ, giữ xuống dòng, lần này hiện trên kết quả", (
@@ -130,30 +136,36 @@ def _sales_viet_bai():
 		([True, False], "Dòng một\n\nDòng hai", "bài cho Bánh Noel giả %s, đăng Facebook" % h))
 
 
-@ca("v941 bench: nguồn theo quyền thật (không đọc Item thì không có Món; giới hạn Khu vực thì không có Doanh số); doanh số, tồn kho, sổ tay chạy trên ERPNext thật, dòng doanh số chỉ cột món")
+@ca("v941 bench: nguồn theo quyền thật (Món theo quyền mặt hàng; giới hạn Khu vực thì không có Doanh số); doanh số, tồn kho, sổ tay chạy trên ERPNext thật, dòng doanh số chỉ cột món")
 def _quyen_nguon():
 	from vagabond import atelier_ai as aa
 
 	h = frappe.generate_hash(length=6)
 	ma = _mon_ban(h)
 	trong = _nguoi("kiem-941-trong@example.invalid", [])
-	sales = _nguoi("kiem-941-sales@example.invalid", ["Sales User"])
+	hr = _nguoi("kiem-941-hr@example.invalid", ["HR User"])
+	kt = _nguoi("kiem-941-kt@example.invalid", ["Accounts User"])
 	kho = _nguoi("kiem-941-kho@example.invalid", ["Stock User"])
+	from vagabond import atelier as at
 	with _La(trong):
+		la("tài khoản không vai (Frappe xếp là tài khoản web): không tạo app, chỉ còn tìm web", (at.duoc_tao(), aa.cong_cu_duoc()), (False, ["web"]))
+	with _La(hr):
 		cc = aa.cong_cu_duoc()
-	la("tài khoản nội bộ không vai: chỉ giọng văn, sổ tay, tìm web", cc, ["giong_van", "so_tay", "web"])
-	ch = {"cong_cu": ["giong_van", "mon", "doanh_so"]}
-	with _La(trong):
-		la("công cụ không được bật cho người chạy thì từ chối", aa._chay_cong_cu("doc_doanh_so", {}, ch, trong), {"loi": "Công cụ này không được bật cho app."})
+		la("tài khoản nội bộ ngoài Thu mua: có giọng văn, sổ tay; Món đúng theo quyền đọc mặt hàng thật; không báo giá",
+			("giong_van" in cc, "so_tay" in cc, "mon" in cc, "bao_gia" in cc), (True, True, bool(frappe.has_permission("Item", "read", user=hr)), False))
+		ch = {"cong_cu": ["giong_van", "mon"]}
+		la("công cụ không được bật cho app thì từ chối", aa._chay_cong_cu("doc_doanh_so", {}, ch, hr), {"loi": "Công cụ này không được bật cho app."})
+	with _La(kt):
+		la("Kế toán đọc được Hoá đơn bán: có nguồn Doanh số", "doanh_so" in aa.cong_cu_duoc(), True)
 	tt = frappe.db.get_value("Territory", {}, "name")
 	if tt:
-		up = frappe.get_doc({"doctype": "User Permission", "user": sales, "allow": "Territory", "for_value": tt, "apply_to_all_doctypes": 1})
+		up = frappe.get_doc({"doctype": "User Permission", "user": kt, "allow": "Territory", "for_value": tt, "apply_to_all_doctypes": 1})
 		up.insert(ignore_permissions=True)
 		nen._DA_TAO.append(("User Permission", up.name))
-		frappe.clear_cache(user=sales)
-		with _La(sales):
-			la("Sales bị giới hạn Khu vực: không có nguồn Doanh số, công cụ trả lỗi", ("doanh_so" in aa.cong_cu_duoc(),
-				aa._doc_doanh_so(30, "", sales)), (False, {"loi": "Tài khoản này không được đọc doanh số."}))
+		frappe.clear_cache(user=kt)
+		with _La(kt):
+			la("Kế toán bị giới hạn Khu vực: không có nguồn Doanh số, công cụ trả lỗi", ("doanh_so" in aa.cong_cu_duoc(),
+				aa._doc_doanh_so(30, "", kt)), (False, {"loi": "Tài khoản này không được đọc doanh số."}))
 	with _La("Administrator"):
 		ds = aa._doc_doanh_so(7, h, "Administrator")
 	la("doanh số 7 ngày (lọc món của ca, không đọc số thật): dòng chỉ có cột món, số, tiền, số hoá đơn", sorted({k for d in ds["dong"] for k in d}) or
