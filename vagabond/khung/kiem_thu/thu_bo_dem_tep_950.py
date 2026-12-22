@@ -164,3 +164,48 @@ def _doi_kieu():
 		la("tính", _goi(bd, fr, m, lambda: {"con": decimal.Decimal("2.5")}), {"con": decimal.Decimal("2.5")})
 		with um.patch.object(bd, "frappe", fr):
 			la("tệp giữ số", bd._doc_tep(bd.khoa_dem(TEN, NGAY))["gt"], {"con": 2.5})
+
+
+@ca("v950 bộ đệm (Codex #934): Redis mất kết nối cả đọc, khoá lẫn hàng đợi: trả bản tệp, không tính")
+def _redis_mat_het():
+	from vagabond import bo_dem_web as bd
+	with tempfile.TemporaryDirectory() as goc:
+		m = _Moc()
+		_dat_tep(bd, goc, TEN, NGAY, {"luc": m.t - 600, "gt": {"lan": "tep"}})
+		d, tinh = _dem()
+		fr = _Frappe(_Redis(mat=True), goc, enqueue_loi=True)
+		la("đọc nuốt lỗi, khoá và hàng đợi lỗi: trả bản tệp", _goi(bd, fr, m, tinh), {"lan": "tep"})
+		la("không tính trong request", len(d), 0)
+
+		def cache_hong():
+			raise RuntimeError("cache")
+		fr2 = _Frappe(_Redis(), goc)
+		fr2.cache = cache_hong
+		la("frappe.cache() lỗi: trả bản tệp", _goi(bd, fr2, m, tinh), {"lan": "tep"})
+		la("frappe.cache() lỗi: không tính", len(d), 0)
+		la("frappe.cache() lỗi, hàm khác: vẫn tính", _goi(bd, fr2, m, tinh, ten="x"), {"lan": 1})
+		la("hàm khác tính đúng một lần", len(d), 1)
+	with tempfile.TemporaryDirectory() as goc:
+		m = _Moc()
+		_dat_tep(bd, goc, TEN, NGAY, {"luc": m.t - 600, "gt": {"lan": "tep"}})
+		d, tinh = _dem()
+		r = _Redis()
+		la("Redis sống, giữ được khoá, xếp việc lỗi: một request tự tính như v912",
+			_goi(bd, _Frappe(r, goc, enqueue_loi=True), m, tinh), {"lan": 1})
+		la("nhả khoá", r.khoa_giu, set())
+
+
+@ca("v950 bộ đệm (Codex #934): việc nền ngày cũ xong sau nửa đêm không xoá bản ngày mới")
+def _qua_nua_dem():
+	from vagabond import bo_dem_web as bd
+	with tempfile.TemporaryDirectory() as goc:
+		cu = _dat_tep(bd, goc, TEN, "2026-12-21", {"luc": 1, "gt": {}})
+		moi = _dat_tep(bd, goc, TEN, "2026-12-23", {"luc": 3, "gt": {"ngay": "23"}})
+		with um.patch.object(bd, "frappe", _Frappe(_Redis(), goc)):
+			bd._ghi_tep(bd.khoa_dem(TEN, "2026-12-22"), {"luc": 2, "gt": {"ngay": "22"}}, TEN)
+			la("bản ngày mới còn nguyên", bd._doc_tep(bd.khoa_dem(TEN, "2026-12-23")), {"luc": 3, "gt": {"ngay": "23"}})
+			dung("bản ngày cũ hơn đã xoá", not os.path.exists(cu))
+			dung("bản ngày 22 đã ghi", bd._doc_tep(bd.khoa_dem(TEN, "2026-12-22")) is not None)
+			bd._ghi_tep(bd.khoa_dem(TEN, "2026-12-23"), {"luc": 4, "gt": {}}, TEN)
+			dung("ghi ngày 23 thì dọn ngày 22", bd._doc_tep(bd.khoa_dem(TEN, "2026-12-22")) is None)
+			dung("tệp ngày 23 vẫn ở", os.path.exists(moi))

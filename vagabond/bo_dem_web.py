@@ -127,9 +127,13 @@ def _ghi_tep(khoa, goi, ten):
 		with open(tam, "w", encoding="utf-8") as f:
 			json.dump(goi, f, ensure_ascii=False, default=doi)
 		os.replace(tam, duong)
+		# Codex #934: việc nền xếp trước nửa đêm có thể ghi bản ngày cũ SAU bản ngày mới;
+		# chỉ dọn tệp của ngày CŨ HƠN khoá đang ghi (ngày dạng YYYY-MM-DD so được bằng chuỗi).
 		dau = ten_tep(khoa_dem(ten, ""))[: -len(".json")]
+		ngay_ghi = khoa.rsplit(":", 1)[-1]
 		for tep in os.listdir(thu_muc):
-			if tep.startswith(dau) and tep.endswith(".json") and tep != os.path.basename(duong):
+			ngay_tep = tep[len(dau): -len(".json")]
+			if tep.startswith(dau) and tep.endswith(".json") and ngay_tep < ngay_ghi:
 				try:
 					os.remove(os.path.join(thu_muc, tep))
 				except Exception:
@@ -147,11 +151,12 @@ def _doc_ca_hai(c, khoa, co_nen):
 
 
 def _giu_khoa(c, khoa, ex=GIAY_KHOA):
-	"""True khi request này được quyền tính lại. Redis lỗi thì cho tính."""
+	"""True khi request này được quyền tính lại, False khi request khác đang giữ,
+	None khi Redis lỗi (người gọi chọn: có bản dự phòng thì trả, không thì tính)."""
 	try:
 		return bool(c.set(c.make_key(khoa + ":dang_tinh"), 1, nx=True, ex=ex))
 	except Exception:
-		return True
+		return None
 
 
 def _tha_khoa(c, khoa):
@@ -171,11 +176,13 @@ def qua_bo_dem(ten, tinh, giay=GIAY_DEM, bay=None, ngu=None):
 	from frappe.utils import nowdate
 
 	khoa = khoa_dem(ten, nowdate())
+	co_nen = ten in NEN
 	try:
 		c = frappe.cache()
 	except Exception:
-		return tinh()
-	co_nen = ten in NEN
+		# Codex #934: Redis hỏng hẳn thì hàm có việc nền trả bản dự phòng cùng ngày.
+		goi = _doc_tep(khoa) if co_nen else None
+		return goi["gt"] if goi else tinh()
 	goi, redis_song = _doc_ca_hai(c, khoa, co_nen)
 	if not redis_song:
 		# Redis lỗi: hàm có việc nền trả bản dự phòng cùng ngày nếu có, không tính.
@@ -183,7 +190,15 @@ def qua_bo_dem(ten, tinh, giay=GIAY_DEM, bay=None, ngu=None):
 	if goi and bay() - goi["luc"] < giay:
 		return goi["gt"]
 	nen = bool(goi) and co_nen
-	if _giu_khoa(c, khoa, GIAY_KHOA_NEN if co_nen else GIAY_KHOA):
+	giu = _giu_khoa(c, khoa, GIAY_KHOA_NEN if co_nen else GIAY_KHOA)
+	if giu is None:
+		# Codex #934: Redis mất kết nối (đọc nuốt lỗi trả None, đặt khoá ném lỗi): không
+		# khoá được thì mọi request sẽ cùng tính. Có bản dự phòng thì trả nó; hàng đợi
+		# cũng nằm trên Redis nên không xếp việc nền. Không có bản thì tính như trước.
+		if goi:
+			return goi["gt"]
+		giu = True
+	if giu:
 		giao_nen = False
 		try:
 			# Codex #622: giữa lúc đọc bản cũ và lúc giành khoá, request khác có thể
