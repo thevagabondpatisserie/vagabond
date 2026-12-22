@@ -70,6 +70,23 @@ def _tao(w, tin, khoa="khoa-gia-1", **x):
 	return d
 
 
+@ca("v964 nhân viên vào làm qua hồ sơ nhân sự (không gắn user_id) vẫn chọn và giao brief được; tắt tài khoản thì không")
+def _qua_ho_so():
+	from vagabond import ho_so_nhan_su as hs_m
+	from vagabond.khung.kiem_that.thu_nhan_su_them_712 import _nguoi as _nguoi_hs
+	w = _the_gioi()
+	hs, nv, _bp, _ho = _nguoi_hs("BR" + w["tag"][:4], 1)
+	nv_cu = frappe.db.get_value("Employee", {"user_id": w["khac"]}, "name")
+	frappe.db.set_value("Employee", nv_cu, {"user_id": None, "status": "Inactive"})
+	frappe.db.set_value("Employee", nv[0], "user_id", None)
+	frappe.db.set_value(hs_m.DT, hs[0], "nguoi_dung", w["khac"])
+	chon = [r["user"] for r in B._nguoi_chon()]
+	la("có đúng một dòng, người gắn user_id vẫn có", (chon.count(w["khac"]), chon.count(w["ds"])), (1, 1))
+	B._kiem_nguoi_lam(w["khac"])
+	frappe.db.set_value("User", w["khac"], "enabled", 0)
+	dung("tắt tài khoản", w["khac"] not in [r["user"] for r in B._nguoi_chon()])
+
+
 @ca("v949 brief mạng xã hội: giao, nhận, nộp, ghim góp ý, trả lại, nộp lại, duyệt, tạo bài đăng; designer không vai chỉ thấy brief của mình")
 def _mang_xa_hoi():
 	w, tin = _the_gioi(), []
