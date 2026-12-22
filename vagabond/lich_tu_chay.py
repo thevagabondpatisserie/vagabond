@@ -169,20 +169,23 @@ def cho_xep_lich(cd, ds_xem, ds_duoc, tuan, diem, pv):
 # ------------------------------------------------------------- các bước
 
 def _lap(cd, bo_phan, tuan):
-	"""Người toàn thời gian lặp lại lịch tuần trước thành Nháp. Ca đã nhường thì lặp cho người chủ ca. Ngày đã có
-	ca, đã duyệt nghỉ, ca không còn dùng hoặc quá giờ tối đa thì bỏ. Trả (số ca đã lặp, tin phải báo)."""
+	"""Người toàn thời gian lặp lại lịch tuần trước thành Nháp. Ca đã nhường thì lặp cho người chủ ca đầu tiên.
+	Ngày đã có ca, đã duyệt nghỉ, ca đã đủ người, không còn dùng hoặc quá giờ tối đa thì bỏ. Trả (số ca đã lặp, tin phải báo)."""
 	nv = {n["nhan_vien"]: frappe._dict(n) for n in cc._nhan_vien_bp(bo_phan) if n["loai_nv"] == TOAN_TG}
 	khai, lc = {c["ma"]: c for c in cd["ca"]}, cc.lua_chon_dang_ky(cd, bo_phan)
 	toi_da, mot = tl.cai_dat_bp(cd, bo_phan)[1], datetime.timedelta(days=7)
 	nghi = tl._nghi(tuan, tuan + datetime.timedelta(days=6), list(nv))
 	n = 0
 	for r in cc.dong_lich({"bo_phan": bo_phan, "ngay": ["between", [tuan - mot, tuan - datetime.timedelta(days=1)]], "trang_thai": ["in", [cc.NHAP, cc.DA_GUI]], "phat_sinh": 0}):
-		ai = nv.get(r.nhuong_tu or r.nhan_vien)
+		ai = nv.get(r.chu_ca or r.nhuong_tu or r.nhan_vien)
 		if not ai or not any(o["ca"] == r.ca and (not r.diem or o["diem"] == r.diem) for o in lc):
 			continue
 		c, d = khai[r.ca], cc.ngay(r.ngay) + mot
 		moi = {"ngay": d, "gio_vao": c["vao"], "gio_ra": c["ra"], "nghi_giua": c["nghi_giua"]}
 		if tl.ly_do_khong_nhan(moi, tl._lich_khoa(ai.nhan_vien, d), nghi.get(ai.nhan_vien), toi_da):
+			continue
+		# Quản lý đã xếp tay hoặc đồng nghiệp đã tự nhận đủ chỗ thì không thêm người thứ hai. 0 là ca chưa khai số người.
+		if int(c.get("so_nguoi") or 0) and tl.so_dung_ca(d, bo_phan, c["ma"], r.diem) >= int(c["so_nguoi"]):
 			continue
 		cc.dong_moi(d, ai, c, r.diem, cc.NHAP)
 		n += 1

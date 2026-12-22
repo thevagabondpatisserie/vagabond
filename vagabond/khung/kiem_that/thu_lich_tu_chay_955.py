@@ -79,5 +79,38 @@ def _chay():
 		dung("đủ rồi thì chặn", "đủ người" in _loi(lt.xep_vao, bp, str(n[1]), "sang-km", "d-km", nv[1]))
 
 
+@ca("v955 (Codex 941) ca nhường qua hai tay vẫn lặp cho người chủ ca đầu tiên; ca đã có người khác được xếp đủ chỗ thì không lặp thêm")
+def _nhieu_tay():
+	hs, nv, bp, ho = _nguoi(uuid.uuid4().hex[:6], 3)
+	for i, x in enumerate(hs):
+		frappe.db.set_value(hs_m.DT, x, "loai_nv", lt.TOAN_TG if i == 0 else "Bán thời gian")
+	cd = _cd(bo_phan={bp: {"phu_trach": ["ql-955@example.com"], "toi_da": 1, "tu_lo": 1, "gio_tuan": 48, "tu_chay": 1, "gui_thu": 5, "gui_gio": "09:00"}})
+	t = cc.dau_tuan(frappe.utils.getdate(frappe.utils.nowdate())) + datetime.timedelta(days=42)
+	mot, n = datetime.timedelta(days=7), [t + datetime.timedelta(days=i) for i in range(7)]
+	khai = {c["ma"]: c for c in cd["ca"]}
+
+	def them(ngay, i, tt=cc.DA_GUI):
+		ma = cc.dong_moi(ngay, ho[i], khai["sang-km"], "d-km", tt).name
+		nen._DA_TAO.append((cc.DT_LICH, ma))
+		return ma
+	a = them(n[0], 0)
+	them(n[1], 0)
+	them(n[1] + mot, 2, cc.NHAP)
+	with patch.object(cc, "_cd", lambda: cd), patch.object(tl, "_tai_khoan", lambda nvs: []), patch.object(tl, "_bao", lambda *a: None):
+		for cho, nhan in ((0, 1), (1, 2)):
+			with patch.object(cc, "toi", lambda: ho[cho]):
+				tl.nhuong_ca(a)
+			with patch.object(cc, "toi", lambda: ho[nhan]):
+				tl.nhan_nhuong(a)
+		la("dấu vết", list(frappe.db.get_value(cc.DT_LICH, a, ["nhan_vien", "nhuong_tu", "chu_ca"])), [nv[2], nv[1], nv[0]])
+		for i in (0, 1):
+			with patch.object(cc, "toi", lambda: ho[i]):
+				la("cả hai người nhường đều thấy đã có người nhận", [(x["ma"], x["ho_ten"]) for x in cc.lich_toi(n[0], n[6])["da_nhuong"]], [(a, ho[2].ho_ten)])
+		so = lt._lap(cd, bp, t + mot)[0]
+	ds = frappe.get_all(cc.DT_LICH, filters={"bo_phan": bp, "ngay": ["between", [n[0] + mot, n[6] + mot]]}, fields=["name", "nhan_vien", "ngay"], order_by="ngay asc")
+	nen._DA_TAO.extend((cc.DT_LICH, r.name) for r in ds if (cc.DT_LICH, r.name) not in nen._DA_TAO)
+	la("lặp một ca cho chủ ca, ngày đã đủ người giữ nguyên", (so, [(nv.index(r.nhan_vien), (cc.ngay(r.ngay) - t).days) for r in ds]), (1, [(0, 7), (2, 8)]))
+
+
 def _sau(t, bp):
 	return [x for x in cc.xep_lich_xem(str(t - datetime.timedelta(days=7)), "d-km", bp)["thieu_sau"] if x["bo_phan"] == bp]

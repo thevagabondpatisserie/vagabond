@@ -893,7 +893,7 @@ Từ khoá: lịch tự chạy, tự lặp lịch, tự gửi lịch, tự nhắ
 
 **Lưu ý**
 - Đủ người thì người phụ trách không nhận tin nào.
-- Lặp lịch bỏ qua ngày đã duyệt nghỉ, ngày đã có ca và ca quá giờ tối đa tuần. Ca đã nhường lặp cho người chủ ca.
+- Lặp lịch bỏ qua ngày đã duyệt nghỉ, ngày đã có ca, ca đã đủ người và ca quá giờ tối đa tuần. Ca đã nhường lặp cho người chủ ca đầu tiên.
 - Trước giờ gửi vẫn sửa tay được ở Xếp lịch. Bật sau giờ gửi của tuần này thì chạy từ tuần sau.
 - Chỉ báo thiếu ở ca và điểm bộ phận có người làm tuần trước hoặc tuần này.
 

@@ -37,7 +37,8 @@
   "nhuong_luc",
   "nhuong_bao",
   "nhuong_tu",
-  "nhuong_tu_ten"
+  "nhuong_tu_ten",
+  "chu_ca"
  ],
  "fields": [
   {
@@ -224,10 +225,16 @@
    "fieldtype": "Data",
    "label": "Nhận lại từ",
    "read_only": 1
+  },
+  {
+   "fieldname": "chu_ca",
+   "fieldtype": "Data",
+   "label": "Chủ ca ban đầu (mã nhân viên)",
+   "read_only": 1
   }
  ],
  "links": [],
- "modified": "2026-12-22 15:00:00.000000",
+ "modified": "2026-12-22 16:20:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Lich Ca",

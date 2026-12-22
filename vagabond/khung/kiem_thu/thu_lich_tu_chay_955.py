@@ -88,26 +88,28 @@ def _cd():
 def _r(ten, ngay, nv, ma="fs", tt=cc.DA_GUI, diem="d1", **k):
 	c = {"fs": ("06:00", "14:30"), "ft": ("14:30", "23:00"), "cu": ("08:00", "12:00")}[ma]
 	return D(dict({"name": ten, "ngay": ngay, "nhan_vien": nv, "ho_ten": nv, "bo_phan": "BP1", "ca": ma, "ten_ca": ma, "diem": diem, "trang_thai": tt, "gio_vao": c[0], "gio_ra": c[1],
-		"nghi_giua": 30, "phat_sinh": 0, "nhuong_tu": None}, **k))
+		"nghi_giua": 30, "phat_sinh": 0, "nhuong_tu": None, "chu_ca": None}, **k))
 
 
 NV = [{"nhan_vien": n, "ho_ten": n, "loai_nv": lt.TOAN_TG if n in ("E1", "E2") else "Bán thời gian", "bo_phan": "BP1"} for n in ("E1", "E2", "E3")]
 
 
-@ca("v955 lặp lịch: chỉ người toàn thời gian; ca đã nhường lặp cho người chủ ca; bỏ ngày đã duyệt nghỉ, ngày đã có ca, ca ngừng dùng, quá giờ tuần")
+@ca("v955 lặp lịch: chỉ người toàn thời gian; ca đã nhường, kể cả nhường tiếp, lặp cho người chủ ca đầu tiên; bỏ ca đã đủ người, ngày đã duyệt nghỉ, ngày đã có ca, ca ngừng dùng, quá giờ tuần")
 def _lap():
 	truoc = [_r("L1", "2026-12-21", "E1"), _r("L2", "2026-12-22", "E1"), _r("L3", "2026-12-23", "E1", "cu"), _r("L4", "2026-12-24", "E3"),
-		_r("L5", "2026-12-25", "E3", nhuong_tu="E2"), _r("L6", "2026-12-26", "E2", "ft"), _r("L7", "2026-12-27", "E1", "ft")]
+		_r("L5", "2026-12-25", "E3", nhuong_tu="E1", chu_ca="E2"), _r("L6", "2026-12-26", "E2", "ft"), _r("L7", "2026-12-27", "E1", "ft")]
 	co = {"E1": [dict(_r("N1", "2027-01-03", "E1"), ma="N1")], "E2": []}
 
-	def chay(gio):
+	def chay(gio, xep_tay=(), can=1):
 		them = []
 		cd = _cd()
 		cd["bo_phan"]["BP1"]["gio_tuan"] = gio
+		cd["ca"] = [dict(c, so_nguoi=can) for c in cd["ca"]]
 
 		def moi(d, hs, c, diem, tt):
 			them.append((str(d), hs.nhan_vien, c["ma"], diem, tt))
 		with patch.object(cc, "_nhan_vien_bp", lambda b, chi_nv=None: NV), patch.object(cc, "dong_lich", lambda *a, **k: truoc), patch.object(cc, "dong_moi", moi), \
+				patch.object(tl, "so_dung_ca", lambda d, b, c, diem: sum(1 for t in list(xep_tay) + them if (t[0], t[2], t[3]) == (str(d), c, diem))), \
 				patch.object(tl, "_nghi", lambda *a: {"E1": ["2026-12-29"]}), \
 				patch.object(tl, "_lich_khoa", lambda nv, d: co[nv] + [dict(_r("x", t[0], nv, t[2]), ma="x" + t[0]) for t in them if t[1] == nv]):
 			n, tin = lt._lap(cd, "BP1", T)
@@ -115,6 +117,10 @@ def _lap():
 		return them
 	la("48 giờ", chay(48), [("2026-12-28", "E1", "fs", "d1", cc.NHAP), ("2027-01-01", "E2", "fs", "d1", cc.NHAP), ("2027-01-02", "E2", "ft", "d1", cc.NHAP)])
 	la("tối đa 8 giờ: E1 đã có một ca, E2 được một ca", chay(8), [("2027-01-01", "E2", "fs", "d1", cc.NHAP)])
+	tay = [("2026-12-28", "E3", "fs", "d1"), ("2027-01-02", "E3", "ft", "d2")]
+	la("đã có người khác đứng đủ ca thì không lặp thêm; điểm khác không tính", chay(48, tay), [("2027-01-01", "E2", "fs", "d1", cc.NHAP), ("2027-01-02", "E2", "ft", "d1", cc.NHAP)])
+	la("ca cần hai người thì vẫn lặp", len(chay(48, tay, 2)), 3)
+	la("ca chưa khai số người thì lặp như cũ", len(chay(48, tay, 0)), 3)
 
 
 @ca("v955 chỗ thiếu: chỉ ca và điểm bộ phận đang dùng, người đã duyệt nghỉ không tính; nhắc người chưa có ca, mời người còn nhận được; đủ người thì gửi mà không báo người phụ trách")
