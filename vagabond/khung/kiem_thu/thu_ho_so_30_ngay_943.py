@@ -177,3 +177,16 @@ def _app():
 	for dong in r.stdout.splitlines():
 		print("      " + dong)
 	la("node xanh", (r.returncode, r.stderr[-400:]), (0, ""))
+
+
+@ca("v943 Codex #923: mọi tệp ca ERPNext thật có lưu Cài đặt nhân sự đều chạy trên Cài đặt riêng của ca (#793, loại 15)")
+def _bench_cach_ly():
+	thieu, co = [], 0
+	for t in sorted((GOC / "vagabond" / "khung" / "kiem_that").glob("thu_*.py")):
+		ma = t.read_text(encoding="utf-8")
+		if "ob.cai_dat_luu(" in ma:
+			co += 1
+			if "cai_dat_rieng_cho_tep(__name__" not in ma and "singles_rieng(" not in ma:
+				thieu.append(t.name)
+	dung("có đọc được các tệp lưu cài đặt", co >= 3)
+	la("tệp chưa cách ly", thieu, [])

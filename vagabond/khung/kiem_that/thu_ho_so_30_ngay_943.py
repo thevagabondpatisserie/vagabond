@@ -7,7 +7,7 @@ Tầng khung chốt phép thuần. Tầng này hỏi điều bản giả không 
      mà ô đã duyệt giữ nguyên không;
   3. lời nhắc trên Chấm công giảm dần rồi hết khi đủ.
 
-Dữ liệu giả: số di động, bộ phận, tệp của ca; Việc cần làm nhận đúng hồ sơ của ca (chi_ma). Tệp trên đĩa
+Dữ liệu giả: Cài đặt nhân sự RIÊNG của ca, số di động, bộ phận, tệp của ca; Việc cần làm nhận đúng hồ sơ của ca (chi_ma). Tệp trên đĩa
 xoá ở cuối ca.
 """
 
@@ -18,6 +18,7 @@ import frappe
 from vagabond import ho_so_nhan_su as hs
 from vagabond import moi_nhan_vien as mnv
 from vagabond import onboard as ob
+from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, la
 from vagabond.khung.kiem_that.thu_ho_so_nhan_su_701 import _anh, _xoa_tep_cua
 from vagabond.khung.kiem_that.thu_moi_nv_so_917 import _bi_chan, _bo_phan, _moi, _so_trong
@@ -36,7 +37,6 @@ def _moc():
 	la("ghi hôm nay", hs._cd()["moc_han"], {"syll": hn})
 	cu = str(frappe.utils.add_days(hn, -10))
 	frappe.db.sql("update `tabSingles` set value = %s where doctype = %s and field = 'muc_han_tu'", (json.dumps({"syll": cu}), ob.DT_CD))
-	frappe.clear_document_cache(ob.DT_CD, ob.DT_CD)
 	ob.cai_dat_luu(json.dumps({"muc_ho_so": _muc(syll="han", chung_chi="han")}))
 	la("giữ mốc cũ, mục mới hôm nay", hs._cd()["moc_han"], {"syll": cu, "chung_chi": hn})
 	ob.cai_dat_luu(json.dumps({"email_phong_nhan_su": "nhansu-thu@example.com"}))
@@ -97,3 +97,7 @@ def _bo_sung():
 	finally:
 		frappe.set_user(goc)
 		_xoa_tep_cua(ma)
+
+
+# #793 P0 (loại 15): mọi ca của tệp này đọc, ghi Cài đặt nhân sự RIÊNG của ca, không chạm dòng thật.
+nen.cai_dat_rieng_cho_tep(__name__, ob.DT_CD)
