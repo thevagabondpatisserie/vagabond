@@ -3,7 +3,7 @@
 Tất cả là cờ lọc riêng (tat_ca), không phải mã bộ phận: gộp đúng các bộ phận người xếp được phép ở
 điểm đang chọn, không gộp điểm. + Thêm người thấy đủ người các bộ phận đó, mỗi nhân viên một dòng.
 Ca riêng của bộ phận chỉ nhận người bộ phận đó (kiểm ở máy chủ). Gửi lịch, Chép tuần, Nhận hết đòi
-chọn rõ một bộ phận. Dữ liệu giả.
+rõ phạm vi: một bộ phận, hoặc cờ Tất cả kèm điểm làm (v948). Dữ liệu giả.
 """
 
 import subprocess
@@ -114,7 +114,51 @@ def _xem_tat_ca():
 			dung("báo không xếp được", "không xếp lịch" in str(e))
 
 
-@ca("#762 Gửi lịch, Chép tuần trước, Nhận hết đòi chọn bộ phận; xep_them kiểm ca riêng trước khi ghi; xuất Excel không đổi")
+@ca("v948 Gửi lịch, Chép tuần trước, Nhận hết với cờ Tất cả: đọc đúng các bộ phận màn đang hiện theo quyền, chỉ dòng của điểm đang chọn; thiếu điểm hay ngoài quyền thì chặn; người ngoài phạm vi chỉ bị bỏ qua")
+def _ghi_tat_ca():
+	cd = cc.lay_cai_dat({})
+	cd.update({"ca": CA, "diem": [{"ma": "d1", "ten": "Điểm Một", "hoat_dong": 1}, {"ma": "d2", "ten": "Điểm Hai", "hoat_dong": 1}]})
+	D = cc.frappe._dict
+	mau = [D(name="L1", bo_phan="BP1", diem="d1", ca="fs", nhan_vien="E1", ngay="2026-11-24"), D(name="L2", bo_phan="BP2", diem="d2", ca="fs", nhan_vien="E2", ngay="2026-11-24"),
+		D(name="L3", bo_phan="BP2", diem="d1", ca="fs", nhan_vien="E3", ngay="2026-11-25")]
+	BANG_GIA["Employee"] = [{"department": b} for b in ("BP1", "BP2", "BP3")]
+
+	def chay(ham, pv, diem="d1", hong=()):
+		loc, lam = [], []
+
+		def dong(f, chi_ma=None):
+			loc.append(f)
+			return [r for r in mau if r.bo_phan in f["bo_phan"][1]]
+
+		def mot(ma):
+			if ma in hong:
+				raise PermissionError("ngoài phạm vi")
+			lam.append(ma)
+		with patch.object(cc, "_kiem_quan_ly", lambda chuc=None: None), patch.object(cc, "quan_ly_cua", lambda *a, **k: pv), patch.object(cc, "_cd", lambda: cd), \
+				patch.object(cc, "dong_lich", dong), patch.object(cc, "_xep_them", lambda n, ca_, nv, d: mot(nv)), patch.object(cc, "_nhan_mot", lambda ma, p: mot(ma)), \
+				patch.object(cc.frappe, "PermissionError", PermissionError, create=True), patch.object(cc.frappe, "clear_messages", lambda: None, create=True), \
+				patch.object(cc.frappe.db, "sql", lambda q, ts=None, *a, **k: mot(ts[2])):
+			kq = getattr(cc, ham)("2026-12-01", diem, "", 1)
+		return loc[0]["bo_phan"], lam, kq
+
+	tat = (True, set(), set())
+	la("gửi: đủ ba bộ phận, chỉ điểm một", chay("gui_lich", tat), (["in", ["BP1", "BP2", "BP3"]], ["L1", "L3"], {"so": 2}))
+	la("chép: đủ ba bộ phận, chỉ điểm một", chay("chep_tuan_truoc", tat), (["in", ["BP1", "BP2", "BP3"]], ["E1", "E3"], {"da": 2, "bo": 0}))
+	la("nhận hết: đủ ba bộ phận, chỉ điểm một", chay("xep_nhan_het", tat), (["in", ["BP1", "BP2", "BP3"]], ["L1", "L3"], {"da": 2, "bo": 0}))
+	for ham in ("gui_lich", "chep_tuan_truoc", "xep_nhan_het"):
+		la(ham + ": phụ trách Bếp chỉ làm cho Bếp", chay(ham, (False, {"BP2"}, set()))[:1], (["in", ["BP2"]],))
+		for ten, pv, diem in (("thiếu điểm", tat, ""), ("điểm lạ", tat, "d9"), ("phụ trách điểm hai làm ở điểm một", (False, set(), {"d2"}), "d1")):
+			try:
+				chay(ham, pv, diem)
+				loi = False
+			except (cc.frappe.ValidationError, PermissionError):
+				loi = True
+			dung("%s: %s phải bị chặn" % (ham, ten), loi)
+	la("chép: người ngoài phạm vi bỏ qua, người sau vẫn chép", chay("chep_tuan_truoc", tat, hong=("E1",))[1:], (["E3"], {"da": 1, "bo": 1}))
+	la("nhận hết: dòng ngoài phạm vi bỏ qua", chay("xep_nhan_het", tat, hong=("L1",))[1:], (["L3"], {"da": 1, "bo": 1}))
+
+
+@ca("#762 Gửi lịch, Chép tuần trước, Nhận hết không có bộ phận và không có cờ Tất cả thì chặn; xep_them kiểm ca riêng trước khi ghi; xuất Excel không đổi")
 def _ghi():
 	for ham in ("gui_lich", "chep_tuan_truoc", "xep_nhan_het"):
 		with patch.object(cc, "_kiem_quan_ly", lambda chuc=None: None), patch.object(cc, "dong_lich", lambda *a, **k: dung("không được đọc lịch", False)):
