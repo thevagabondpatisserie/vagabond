@@ -30334,7 +30334,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '940';
+var APPVER = '947';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -91908,7 +91908,7 @@ async function scrDsMeta() {
           return '<span style="flex:1;min-width:0;background:#f8fafc;border-radius:10px;padding:6px 2px"><span style="display:block;font-size:13px;color:#667085">' + x[0] + '</span><b style="font-size:14px;word-break:break-word">' + x[1] + '</b></span>';
         }).join('') + '</span>' +
         '<span style="display:block;font-size:13px;color:#667085;margin-top:6px">' + r.so_giao_dich + ' giao dịch · bút toán: ' + h(r.but_toan) + (r.so_cho ? ' · ' + r.so_cho + ' dòng chờ chọn' : '') +
-        (r.thieu && r.thieu.length ? ' · thiếu sao kê' : '') + '</span></button>';
+        (r.thieu && r.thieu.length ? ' · thiếu sao kê' : (r.cho_ky_sau && r.cho_ky_sau.length ? ' · chờ sao kê kỳ sau' : '')) + '</span></button>';
     }).join('') : '<div class="emp"><div class="e1">🔎</div><div>Không có tháng nào khớp bộ lọc.</div><button class="btn gh" id="dsmBo" style="margin-top:12px;min-height:48px">Bỏ lọc</button></div>');
   var b = frame(tieuDe, html);
   var bo = document.getElementById('dsmBo'); if (bo) bo.onclick = function () { DSM.tt = ''; DSM.bt = ''; scrDsMeta(); };
@@ -91930,6 +91930,17 @@ function dsmNutTay(g, duocLap) {
   return lyDo + '<div style="margin-top:6px"><button type="button" class="btn gh" data-dsmq="' + h(n.khoa_quyet) + '" data-gt="' + h(n.gia_tri) + '"' +
     (n.ly_do ? ' data-lydo="1"' : '') + ' style="margin:0;min-height:44px;width:100%">' + h(n.nhan) + '</button></div>';
 }
+/* v947: một câu về sao kê thẻ Shinhan. Đỏ: thiếu ngày của chính tháng, phần thẻ Shinhan chưa lập được.
+   Vàng: tháng đã đủ, chỉ còn giao dịch ngân hàng ghi trễ sang tháng sau (không chặn lập). */
+function dsmBaoSaoKe(d) {
+  var t = d.thieu || [], s = d.cho_ky_sau || [], coMb = !d.chan_lap && !!((d.but_toan || {}).dong || []).length;
+  function khoi(nen, chu, cau) { return '<div style="background:' + nen + ';color:' + chu + ';border-radius:12px;padding:9px 12px;font-size:13.5px;margin-bottom:8px">' + cau + '</div>'; }
+  if (t.length) return khoi('#fef3f2', '#b42318', 'Chưa có sao kê thẻ Shinhan ngày ' +
+    t.slice(0, 2).map(function (x) { return ngayNgan(x[0]) + ' tới ' + ngayNgan(x[1]); }).join('; ') + (t.length > 2 ? ' và ' + (t.length - 2) + ' khoảng nữa' : '') +
+    '. Phần thẻ Shinhan chờ sao kê về' + (coMb ? '; phần thẻ MB lập được trước.' : '.'));
+  if (s.length) return khoi('#fffaeb', '#b54708', 'Sao kê thẻ Shinhan đã đủ tháng này. Giao dịch ngân hàng ghi sang tháng sau (nếu có) lập bút toán bổ sung khi sao kê kỳ sau về.');
+  return '';
+}
 async function scrDsMetaThang(ky) {
   var tieuDe = 'Chi phí Meta tháng ' + ky.slice(5, 7) + '/' + ky.slice(0, 4);
   frame(tieuDe, '<div class="emp"><div class="e1">⏳</div></div>');
@@ -91938,8 +91949,11 @@ async function scrDsMetaThang(ky) {
   catch (e) { return frame(tieuDe, '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e)) + '</div></div>'); }
   var bt = d.but_toan || {}, gd = d.giao_dich || [];
   var nut = '';
-  if (d.duoc_lap && bt.trang_thai !== 'Nháp đã sửa tay' && d.trang_thai !== 'Chưa đủ chứng từ' && (bt.dong || []).length)
+  if (d.duoc_lap && bt.trang_thai !== 'Nháp đã sửa tay' && !d.chan_lap && (bt.dong || []).length)
     nut += cp2NutChinh('dsmLap', bt.trang_thai === 'Nháp chờ ghi sổ' ? 'Cập nhật bản nháp' : 'Lập bút toán nháp', 'Hệ thống không tự ghi sổ. Kế toán kiểm rồi bấm Ghi sổ.');
+  /* v947: nút theo đúng điều kiện lập của máy chủ (chan_lap), không theo chip tháng: tháng còn thiếu sao kê
+     Shinhan vẫn lập được phần thẻ MB. Chưa lập được thì nói lý do thay vì ẩn nút không lời. */
+  if (d.duoc_lap && d.chan_lap && !bt.nhap_cu && (bt.dong || []).length) nut += '<div style="font-size:13.5px;color:#b42318;margin-bottom:6px">' + h(d.chan_lap) + '</div>';
   if (bt.trang_thai === 'Nháp đã sửa tay') nut += '<div style="font-size:13.5px;color:#b42318;margin-bottom:6px">Bút toán nháp ' + h(bt.journal_entry) + ' đã được sửa tay nên hệ thống không ghi đè.</div>';
   if (bt.nhap_cu) nut += '<div style="font-size:13.5px;color:#b42318;margin-bottom:6px">Bản nháp ' + h(bt.journal_entry) + ' đã cũ so với số hiện tại: ' + h(bt.nhap_cu) + '. ' +
     (bt.trang_thai === 'Nháp đã sửa tay' ? 'Bỏ bản nháp rồi lập lại.' : 'Bấm Cập nhật bản nháp rồi mới ghi sổ.') + '</div>';
@@ -91950,8 +91964,7 @@ async function scrDsMetaThang(ky) {
     '<div style="display:flex;gap:6px;margin-top:8px;text-align:center">' + [['Meta đã tiêu', qcmTien(d.da_tieu)], ['Đã trừ thẻ', money(d.da_tru) + ' đ'], ['Đã ghi sổ', money(d.da_ghi_so) + ' đ']].map(function (x) {
       return '<div style="flex:1;min-width:0;background:#f8fafc;border-radius:10px;padding:6px 2px"><div style="font-size:13px;color:#667085">' + x[0] + '</div><b style="font-size:14.5px;word-break:break-word">' + x[1] + '</b></div>';
     }).join('') + '</div><div style="font-size:13px;color:#667085;margin-top:6px">Lệch giữa Meta đã tiêu và Đã trừ thẻ có thể do ngưỡng thanh toán, ngày trừ, hoàn tiền, tỷ giá; không tự là sai.</div></div>' +
-    (d.thieu && d.thieu.length ? '<div style="background:#fef3f2;color:#b42318;border-radius:12px;padding:9px 12px;font-size:13.5px;margin-bottom:8px">Chưa đủ sao kê: chưa có sao kê ngân hàng cho ngày ' +
-      d.thieu.slice(0, 2).map(function (x) { return ngayNgan(x[0]) + ' tới ' + ngayNgan(x[1]); }).join('; ') + (d.thieu.length > 2 ? ' và ' + (d.thieu.length - 2) + ' khoảng nữa' : '') + '. Chờ sao kê về rồi lập.</div>' : '') +
+    dsmBaoSaoKe(d) +
     (d.chung_tu_khac && d.chung_tu_khac.length ? '<div class="card" style="padding:10px 12px"><b style="font-size:14.5px">Chứng từ Meta có sẵn bằng đường khác</b>' +
       '<div style="font-size:13px;color:#667085">Hệ thống không sửa các chứng từ này. Xem từng tờ: giao dịch nào dưới đây đã được tờ đó ghi thì bấm Đã ghi ở chứng từ khác ở giao dịch đó; xong thì bấm Đã đối chiếu ở tờ này.</div>' +
       d.chung_tu_khac.map(function (c) {
@@ -92004,7 +92017,7 @@ async function scrDsMetaThang(ky) {
       }
       if (id === 'dsmLap') { var r = await api(DSM_P + 'lap', { ky: ky }); toast((r.cap_nhat ? 'Đã cập nhật ' : 'Đã lập nháp ') + r.journal_entry); return scrDsMetaThang(ky); }
       if (id === 'dsmGhi') {
-        if (!await xacNhan('Ghi sổ bút toán chi phí Meta tháng ' + ky.slice(5, 7) + '/' + ky.slice(0, 4) + '?\n\nSổ cái ghi Nợ 6417 (và 6427 nếu có phí thẻ), Có 3411.', 'Ghi sổ', 'Ghi sổ')) return;
+        if (!await xacNhan('Ghi sổ bút toán chi phí Meta tháng ' + ky.slice(5, 7) + '/' + ky.slice(0, 4) + '?\n\nSổ cái ghi Nợ 6417 (và 6427 nếu có phí thẻ), Có 3411 phần thẻ Shinhan, Có tài khoản MB phần thẻ Visa MB.', 'Ghi sổ', 'Ghi sổ')) return;
         await api(DSM_P + 'ghi_so', { ky: ky }); toast('Đã ghi sổ.'); return scrDsMetaThang(ky);
       }
       if (id === 'dsmBoNhap') {

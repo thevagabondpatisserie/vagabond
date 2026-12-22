@@ -260,6 +260,59 @@ def _thieu():
 		[("2026-09-11", "2026-09-14")])
 
 
+def _thang(ck, hom_nay, gd, da_ghi=()):
+	"""tinh_thang THẬT với nguồn giả: chỉ thay phần đọc cơ sở dữ liệu."""
+	from vagabond import but_toan_nhap as BN
+
+	with um.patch.object(M, "_tk", lambda c, so: so), um.patch.object(M, "_doc_dong_the", lambda c: [x for x in gd if not x.get("mb")]), \
+			um.patch.object(M, "_doc_dong_mb", lambda c, ky: [x for x in gd if x.get("mb")]), um.patch.object(M, "_chu_ky", lambda c: ck), \
+			um.patch.object(M, "_chung_tu_khac", lambda *a: []), um.patch.object(M, "_da_tieu_meta", lambda ky: {}), \
+			um.patch.object(M, "_je_da_ghi", lambda ls: {"JE1"} if da_ghi else set()), \
+			um.patch.object(M, "_so_da_ghi", lambda *a: sum(x["tien"] for x in gd) if da_ghi else 0), \
+			um.patch.object(M, "_lich_su", lambda bg: [{"je": "JE1", "khoa": list(da_ghi)}] if da_ghi else []), \
+			um.patch.object(M, "nowdate", lambda: hom_nay), um.patch.object(M, "getdate", lambda x: x), um.patch.object(BN, "getdate", lambda x: x, create=True):
+		return M.tinh_thang("TV", "2026-11", None)
+
+
+@ca("v947 Meta: sao kê Shinhan đủ tới hết tháng thì lập được, không chờ sao kê tháng sau; thiếu ngày của tháng thì chỉ chặn phần Shinhan, phần thẻ MB vẫn lập")
+def _du_thang():
+	ck = [(date(2026, 11, 1), date(2026, 11, 30))]
+	gd = [_sk("A", "0000", "2026-11-27", "2026-11-30", "FACEBK *GIA1", 5000000),
+		{"mb": 1, "name": "BT-GIA", "ngay": "2026-11-30", "tien": 700000, "tk_gl": "1121", "da_doi_chieu": 0,
+			"mo_ta": "RetailVISADN-111111-700,000-VND-222222-FACEBK GIA2-The 0000000000001111"}]
+	t = _thang(ck, date(2026, 12, 22), gd)
+	la("tháng không thiếu", t["thieu"], [])
+	la("phần sang tháng sau chỉ để báo", t["cho_ky_sau"], [("2026-12-01", "2026-12-10")])
+	la("lập được", M.dieu_kien_lap(t, "2026-11"), "")
+	la("cả hai thẻ vào bút toán", sum(g["tien"] for g in t["vao_lap"]), 5700000)
+	la("chưa ghi sổ là Lệch, không phải thiếu chứng từ", t["trang_thai"], M.TH_LECH)
+	t = _thang(ck, date(2026, 12, 22), gd, [g["khoa"] for g in t["vao_lap"]])
+	la("ghi sổ xong là Khớp", t["trang_thai"], M.TH_KHOP)
+	t = _thang([(date(2026, 11, 1), date(2026, 11, 29))], date(2026, 12, 22), gd)
+	la("thiếu đúng ngày 30/11", t["thieu"], [("2026-11-30", "2026-11-30")])
+	la("chỉ thẻ MB vào bút toán", [g["tien"] for g in t["vao_lap"]], [700000])
+	la("thẻ MB lập được dù tháng còn thiếu", (t["trang_thai"], M.dieu_kien_lap(t, "2026-11")), (M.TH_CHUA_DU, ""))
+	t = _thang([(date(2026, 11, 1), date(2026, 11, 29))], date(2026, 12, 22), gd[:1])
+	dung("không có thẻ MB thì chặn, nêu đúng ngày", "30/11/2026 tới 30/11/2026" in M.dieu_kien_lap(t, "2026-11"))
+	t = _thang(ck, date(2026, 11, 30), gd)
+	la("tháng chưa hết thì chưa lập gì", (bool(t["thieu"]), t["vao_lap"]), (True, []))
+
+
+@ca("v947 màn Chi phí Meta tháng (app thật trong node): nút Lập theo điều kiện lập của máy chủ, không theo chip Thiếu chứng từ; câu sao kê phân biệt thiếu và chờ kỳ sau")
+def _man_thang():
+	import json
+	import os
+	import subprocess
+
+	r = subprocess.run(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "chi_phi_meta_947.js")], capture_output=True)
+	dung("chạy được: " + r.stderr.decode("utf8")[-400:], r.returncode == 0)
+	k = json.loads(r.stdout.decode("utf8"))
+	la("đủ tháng, còn chờ kỳ sau: có nút Lập, báo vàng", (k["du"]["nut"], "đã đủ tháng này" in k["du"]["chu"], "Chưa có sao kê" in k["du"]["chu"]), (True, True, False))
+	la("bấm Lập gửi đúng tháng", k["du"]["goi"], [{"ky": "2026-11"}])
+	la("thiếu Shinhan, có thẻ MB: vẫn có nút Lập", (k["mb"]["nut"], "phần thẻ MB lập được trước" in k["mb"]["chu"]), (True, True))
+	la("bị chặn: không nút, có lý do", (k["chan"]["nut"], "Còn 1 dòng chờ kế toán chọn" in k["chan"]["chu"], "lập được trước" in k["chan"]["chu"]), (False, True, False))
+
+
 @ca("v674 Meta trạng thái tháng: chưa có sao kê, thiếu chứng từ, khớp, lệch; đã ghi sổ không lấy lại")
 def _tt_thang():
 	la("chưa có sao kê", M.trang_thai_thang(False, [], [], [], 0, 0), M.TH_CHUA_SK)

@@ -292,6 +292,46 @@ def _meta():
 			la("lập lại tờ bổ sung vẫn chỉ phần mới", sorted(flt(r.debit_in_account_currency) for r in frappe.get_doc("Journal Entry", kq3["journal_entry"]).accounts if flt(r.debit_in_account_currency)), [1100000.0])
 
 
+@ca("v947 thật: sao kê chỉ phủ tới hết tháng vẫn lập, ghi sổ đúng Nợ 6417 / Có 3411; sao kê kỳ sau về có giao dịch ghi trễ của tháng thì bút toán bổ sung chỉ phần đó")
+@_cach_ly
+def _meta_du_thang():
+	from datetime import timedelta
+
+	ct = nen.cong_ty()
+	ky = BN.cong_thang(BN.ky_cua(nowdate()), -2)
+	tkqc = _tk(ct, "6417", "Expense", "KT674 Chi phí dịch vụ mua ngoài bán hàng")
+	_tk(ct, "6427", "Expense", "KT674 Chi phí dịch vụ mua ngoài quản lý")
+	tkthe = _tk(ct, "3411", "Liability", "KT674 Các khoản đi vay")
+	dau, cuoi = BN.ngay_dau_thang(ky), BN.ngay_cuoi_thang(ky)
+	nguon = [_nguon(ct, M.MAU_THU, dau, cuoi)]
+	chu_ky = [(dau, cuoi)]
+	_dong_the(ct, nguon[0], str(cuoi - timedelta(days=3)), str(cuoi), "FACEBK *KT947A", 5000000)
+	doc_goc = M._doc_dong_the
+	# Chỉ đọc nguồn của ca: không đọc sao kê, chứng từ thật khi chạy trên site.
+	with patch.object(M, "_cty", lambda cty=None: ct), patch.object(M, "_doc_dong_mb", lambda *a: []), \
+			patch.object(M, "_chung_tu_khac", lambda *a: []), patch.object(M, "_chu_ky", lambda c: list(chu_ky)), \
+			patch.object(M, "_doc_dong_the", lambda c: doc_goc(c, nguon_trong=tuple(nguon))):
+		t = khong_nem("đọc tháng", lambda: M.chi_tiet_thang(ky)) or {}
+		la("không chặn, chỉ báo chờ kỳ sau", (t.get("thieu"), t.get("chan_lap"), bool(t.get("cho_ky_sau"))), ([], "", True))
+		kq = khong_nem("lập nháp", lambda: M.lap(ky))
+		if not kq:
+			return
+		khong_nem("ghi sổ", lambda: M.ghi_so(ky))
+		la("sổ cái", _so_cai(kq["journal_entry"]), sorted([(tkqc, 5000000.0, 0.0), (tkthe, 0.0, 5000000.0)]))
+		la("đã khớp", (khong_nem("đọc lại", lambda: M.chi_tiet_thang(ky)) or {}).get("trang_thai"), M.TH_KHOP)
+		nguon.append(_nguon(ct, M.MAU_THU, cuoi + timedelta(days=1), cuoi + timedelta(days=30)))
+		chu_ky.append((cuoi + timedelta(days=1), cuoi + timedelta(days=30)))
+		_dong_the(ct, nguon[1], str(cuoi), str(cuoi + timedelta(days=2)), "FACEBK *KT947B", 1200000)
+		la("có giao dịch trễ thì Lệch", (khong_nem("đọc sau sao kê mới", lambda: M.chi_tiet_thang(ky)) or {}).get("trang_thai"), M.TH_LECH)
+		kq2 = khong_nem("lập bổ sung", lambda: M.lap(ky))
+		if not kq2:
+			return
+		dung("tờ khác tờ đã ghi sổ", kq2["journal_entry"] != kq["journal_entry"])
+		khong_nem("ghi sổ bổ sung", lambda: M.ghi_so(ky))
+		la("sổ cái bổ sung chỉ phần ghi trễ", _so_cai(kq2["journal_entry"]), sorted([(tkqc, 1200000.0, 0.0), (tkthe, 0.0, 1200000.0)]))
+		la("sổ cái tờ đầu giữ nguyên", _so_cai(kq["journal_entry"]), sorted([(tkqc, 5000000.0, 0.0), (tkthe, 0.0, 5000000.0)]))
+
+
 @ca("Deploy 18/11 thật: bản vá v674_meta_doc_lai chạy trên MariaDB thật (bench cài mới không chạy bản vá nên trước đây không ai chạy nó): ô trống gieo 3, ô 0 giữ 0")
 def _ban_va_doc_lai():
 	from vagabond.patches import v674_meta_doc_lai as P

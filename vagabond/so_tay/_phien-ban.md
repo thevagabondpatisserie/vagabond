@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v947
+- Đối soát chi phí quảng cáo Meta và bút toán tháng
+Mới: Đối soát chi phí Meta: sao kê thẻ Shinhan đủ tới hết tháng là lập được bút toán tháng đó, không chờ thêm sao kê tháng sau; giao dịch ngân hàng ghi trễ thì lập bút toán bổ sung. | Đối soát chi phí quảng cáo Meta và bút toán tháng
+Việc Kế toán / Thu mua: Mở Đối soát chi phí Meta, tháng 11/2026, bấm Lập bút toán nháp, kiểm rồi ghi sổ. | Đối soát chi phí quảng cáo Meta và bút toán tháng
+
 ## v940
 - Lên đơn event, tea break có chi tiết gói
 - Xem event sắp tới và khách đổi gì

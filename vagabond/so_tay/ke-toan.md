@@ -1918,7 +1918,7 @@ Từ khoá: chi phí Meta, quảng cáo Facebook, FACEBK, thẻ Shinhan, thẻ V
 |---|---|---|
 | Kế toán | Đối soát chi phí Meta (/doi-soat-chi-phi-meta) | [[Lập bút toán nháp]] |
 
-Ghi chi phí đúng số trừ thẻ theo ngày giao dịch: thẻ Shinhan từ sao kê thẻ, thẻ Visa MB từ sao kê tài khoản MB (từ 01/11/2026).
+Ghi đúng số trừ thẻ theo ngày giao dịch: thẻ Shinhan, thẻ Visa MB (từ 01/11/2026).
 
 **Các bước**
 1. Mở Đối soát chi phí Meta, chạm tháng cần làm.
@@ -1930,10 +1930,11 @@ Ghi chi phí đúng số trừ thẻ theo ngày giao dịch: thẻ Shinhan từ 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Chưa đủ sao kê | Chờ sao kê thẻ Shinhan; thẻ MB vẫn lập |
-| Tháng chưa hết | Phần thẻ MB lập sau ngày cuối tháng |
-| Còn ... dòng chờ kế toán chọn | Chọn xong từng dòng |
-| Tháng này đã có chứng từ Meta khác | Làm bước 4 |
+| Chưa có sao kê thẻ Shinhan | Chờ; phần thẻ MB lập trước được |
+| Sao kê đã đủ tháng này (nền vàng) | Lập ngay; kỳ sau có giao dịch trễ thì lập bổ sung |
+| Tháng chưa hết | Lập sau ngày cuối tháng |
+| Còn dòng chờ chọn | Làm bước 3 |
+| Đã có chứng từ Meta khác | Làm bước 4 |
 | Bản nháp ... đã cũ | Cập nhật nháp rồi ghi sổ |
 
 **Hạch toán**
@@ -1945,7 +1946,6 @@ Ghi chi phí đúng số trừ thẻ theo ngày giao dịch: thẻ Shinhan từ 
 | 3411 | 112 | Máy soạn khi ngân hàng tự trừ nợ thẻ |
 
 **Lưu ý**
-- Giao dịch có ở cả PDF và bảng gõ tay tính một lần.
 - Tự hạch toán thì ghi FACEBK hoặc Meta ở diễn giải để hệ thống nhận ra.
 
 
