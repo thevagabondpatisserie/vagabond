@@ -338,6 +338,8 @@ async function tcDungHtml(can) {
       (coQuyenQcMeta() ? card('📈', 'Quảng cáo Meta', 'Tiền tiêu theo ngày, chiến dịch, khung giờ và gợi ý ngân sách', 0, 'QCMETA') : '') +
       /* v829 #760 M06a, v834 gộp ShopeeFood (80-chi-phi-meta.js): máy tự tính từ báo cáo của sàn, chỉ xem. */
       (coQuyenGrabLai() ? card('🛵', 'Lãi và quảng cáo Food App', 'Lãi theo ngày GrabFood, ShopeeFood từ báo cáo sàn và giá vốn thực tế', 0, 'GRABLAI') : '') +
+      /* v957 phần 5 app Marketing (giam_gia_app.py): đợt nào cũng chờ giám đốc duyệt. */
+      (coQuyenGrabLai() ? card('🏷️', 'Giảm giá Food App', 'Món nên giảm trên GrabFood, ShopeeFood, giảm bao nhiêu thì còn lãi, giám đốc duyệt', 0, 'GIAMGIA') : '') +
       (coQuyenMonDiKem() ? card('🥐', 'Món đi kèm', 'Duyệt món gợi ý mua thêm trên web, mức giữ bánh khô tại bếp, kết quả', 0, 'MONDK') : '') + '</div>';
   }
   /* v949 Brief thiết kế (75-bai-dang.js): đứng ngoài khối CRM vì designer không có vai CRM vẫn phải thấy việc của mình. */
@@ -821,7 +823,7 @@ var VGB_NHOM = [
      mẫu 27/10/2026. */
   {
     k: 'KHG', ten: 'Khách hàng & Marketing', icon: '💝',
-    keys: ['HOMNAY', 'CRMGOI', 'KH', 'CRMNHOM', 'CRMDY', 'CRMCD', 'CRMHQ', 'CRMZL', 'KHMKT', 'BRIEF', 'TIMSI', 'BAIDANG', 'QCMETA', 'GRABLAI', 'MONDK', 'DXMON'],
+    keys: ['HOMNAY', 'CRMGOI', 'KH', 'CRMNHOM', 'CRMDY', 'CRMCD', 'CRMHQ', 'CRMZL', 'KHMKT', 'BRIEF', 'TIMSI', 'BAIDANG', 'QCMETA', 'GRABLAI', 'GIAMGIA', 'MONDK', 'DXMON'],
     nhom: [
       { t: 'Việc hôm nay', p: '', keys: ['HOMNAY', 'CRMGOI'] },
       { t: 'Hồ sơ khách', p: '', keys: ['KH', 'CRMNHOM', 'CRMDY'] },
@@ -829,7 +831,8 @@ var VGB_NHOM = [
       { t: 'Tin tự động', p: '', keys: ['CRMZL'] },
       { t: 'Kế hoạch, thiết kế', p: '', keys: ['KHMKT', 'BRIEF'] },
       { t: 'Khách sỉ mới', p: '', keys: ['TIMSI'] },
-      { t: 'Mạng xã hội', p: '', keys: ['BAIDANG', 'QCMETA', 'GRABLAI'] },
+      { t: 'Mạng xã hội', p: '', keys: ['BAIDANG', 'QCMETA'] },
+      { t: 'Food App', p: '', keys: ['GRABLAI', 'GIAMGIA'] },
       { t: 'Web đặt bánh', p: '', keys: ['MONDK', 'DXMON'] }
     ]
   },
@@ -2023,7 +2026,7 @@ function vclIcon(l) {
     kiem_ke: '🧮', sai_kho: '⚠️', ycmh: '🛒', de_nghi_chi: '🧾', hoan_tien: '💸',
     ho_so_tt: '🏦', don_mua: '⚠️', tang_qua: '🎁',
     nop_quy: '💵', hang_tang: '🎁', doi_soat_duyet: '📨', goi_y: '📌',
-    ke_hoach_sx: '📋', ghi_nhan_sx: '✅', ycsx_thieu: '🎂', gom_mua: '🧺', ycmh_nhap: '🛒', du_chi: '📅', hoa_don_thu: '📧', de_xuat_ct: '📝', de_xuat_mon: '🆕', gia_hd_si: '🤝', bai_dang: '📣', brief: '🎨', ke_hoach_mkt: '🗓️', tim_khach_si: '📞', onboard: '🧑‍💼', ho_so_nv: '🪪', thu_viec: '⭐', yeu_cau_ns: '🗓️',
+    ke_hoach_sx: '📋', ghi_nhan_sx: '✅', ycsx_thieu: '🎂', gom_mua: '🧺', ycmh_nhap: '🛒', du_chi: '📅', hoa_don_thu: '📧', de_xuat_ct: '📝', de_xuat_mon: '🆕', gia_hd_si: '🤝', bai_dang: '📣', brief: '🎨', ke_hoach_mkt: '🗓️', tim_khach_si: '📞', giam_gia_app: '🏷️', onboard: '🧑‍💼', ho_so_nv: '🪪', thu_viec: '⭐', yeu_cau_ns: '🗓️',
     bao_tri: '🧊', tai_san: '📷', meta_tru_the: '🧾'
   }[l] || '';
 }
@@ -2114,6 +2117,7 @@ function vclMo(x) {
   /* v666: bài đăng chờ giám đốc duyệt, hoặc bị giám đốc trả lại: mở thẳng bài. */
   if (l === 'brief') return go(function () { return scrBrfXem(x.ma); });
   if (l === 'ke_hoach_mkt') return go(function () { return scrKmkXem(x.ma); });
+  if (l === 'giam_gia_app') return go(function () { return scrGgaXem(x.ma); });
   if (l === 'tim_khach_si') return go(function () { return scrTksXem(x.ma); });
   if (l === 'bai_dang') return go(function () { return scrBaiDangSoan(x.ma); });
   /* v699: phiếu onboard chờ duyệt, chờ gửi, chờ Phòng Nhân sự hoặc bị trả lại. */
@@ -2447,6 +2451,7 @@ var VGB_DUONG = {
   'ti-le-gia-von-va-hao-hut': 'TCTL',
   'tien-hien-co': 'TCTIEN',
   'tim-khach-si': 'TIMSI',
+  'giam-gia-food-app': 'GIAMGIA',
   'tin-zalo-tu-dong': 'CRMZL',
   'ton-kho': 'STOCK',
   'ton-kho-theo-chang': 'TONCHANG',
@@ -2761,6 +2766,7 @@ function vgbGo(k) {
   if (k === 'CRMHQ') return go(scrCrmHqDs);
   if (k === 'CRMZL') return go(scrCrmZalo);
   if (k === 'KHMKT') return go(function () { return scrKmk(); });
+  if (k === 'GIAMGIA') return go(function () { return scrGga(); });
   if (k === 'TIMSI') return go(function () { return scrTks(); });
   if (k === 'BRIEF') return go(function () { return scrBrief(); });
   if (k === 'BAIDANG') return go(function () { return scrBaiDang(); });
