@@ -204,14 +204,14 @@ Từ khoá: in giấy, phiếu máy soạn, yêu cầu sản xuất, tồn trong
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Bếp trưởng, kế toán sản xuất | In giấy cho bếp (/in-giay-cho-bep) | [[In]] |
+| Bếp trưởng, kế toán | In giấy cho bếp (/in-giay-cho-bep) | [[In]] |
 
 Bếp ghi giấy, chụp gửi quản lý nhập.
 
 **Các bước**
 1. Trang chủ, bấm [[In giấy cho bếp]].
-2. Tối: chọn [[Ngày mai]], bấm [[Máy soạn phiếu ngày ...]], in [[Tờ tồn trong tủ và chọn món]]. Sáng bếp cân tủ ghi Tồn, đánh dấu Làm hôm nay, chụp gửi.
-3. Kế toán chạm món bếp đánh dấu (món ngoài: [[+ Món khác ngoài danh sách]]), chọn số tờ trống, bấm [[In phiếu cân mẻ: ...]].
+2. Tối: chọn [[Ngày mai]], bấm [[Máy soạn phiếu ngày ...]], in [[Sổ kho có sẵn tồn bán thành phẩm]] thay Sổ kho trống. Sáng bếp cân tủ ghi Tồn ở phần 3, đánh dấu món làm, chụp gửi.
+3. Kế toán chạm món bếp đánh dấu (hoặc [[+ Món khác ngoài danh sách]]), chọn số tờ trống, bấm [[In phiếu cân mẻ: ...]].
 4. Giấy ghi hằng ngày: [[Sổ lệnh sản xuất]] (bánh thành phẩm), [[Sổ kho bếp]], [[Phiếu xuất làm event]], [[Danh mục bán thành phẩm]], [[Danh mục nguyên liệu]].
 5. In thêm theo món: bấm [[Chọn bán thành phẩm]], chọn tối đa 30 món.
 6. Chọn [[1 tờ]], [[3 tờ]] hoặc [[7 tờ]] mỗi món, bấm [[In N tờ]].
@@ -224,9 +224,9 @@ Bếp ghi giấy, chụp gửi quản lý nhập.
 | Chọn tối đa 30 món một lần | In nhiều lượt |
 
 **Lưu ý**
-- Tồn trong tủ do bếp cân; ảnh tờ tồn là phiếu kiểm kê, kế toán duyệt mới vào sổ kho.
+- Tồn trong tủ do bếp cân; ảnh phần 3 là phiếu kiểm kê, kế toán duyệt mới vào sổ kho.
 - Mỗi mẻ BTP một tờ phiếu cân, máy ghi sản xuất BTP theo tờ đó.
-- Tên nguyên liệu chép đúng Danh mục nguyên liệu, không viết tắt.
+- Tên nguyên liệu chép đúng Danh mục, không viết tắt.
 - Nguyên liệu cân lúc LẤY RA; ô Một mẻ ra được là phần dùng được sau cùng.
 
 ## Ghi số cân thật để tính được hao hụt

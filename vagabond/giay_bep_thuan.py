@@ -608,42 +608,9 @@ def _bang_ycsx(ds):
 	return "".join(r)
 
 
-_CSS_YCSX = ("@page{size:A4;margin:12mm}body{font-family:'Be Vietnam Pro','Noto Sans',Arial,sans-serif;font-size:11pt;color:#1d2324}"
-	"h1{font-size:16pt;margin:0 0 4px}h2{font-size:12.5pt;margin:12px 0 2px}p{margin:4px 0;line-height:1.4}"
-	"table{border-collapse:collapse;width:100%;margin-top:6px}td,th{border:1px solid #999;padding:3px 5px;font-size:10pt}"
-	"th{background:#eee}.s{text-align:right;white-space:nowrap}.nh td{background:#f4efe4;font-weight:bold}"
-	".o{width:17%;background:#fffbe6}tr{page-break-inside:avoid}.ky{display:flex;gap:24px;margin:6px 0 2px}.ky div{flex:1;border-bottom:1px dotted #777;padding:10px 0 2px}.tay td{height:26px}")
 SO_DONG_TAY = 6
 _DAU_YCSX = ('<tr><th>Mã</th><th>Bán thành phẩm</th><th>Cần cho ngày này (g)</th><th>Một mẻ ra (g)</th>'
 	'<th class="o">Tồn trong tủ (g)</th><th class="o">Làm hôm nay (✓)</th></tr>')
-
-
-def html_ycsx_danh_sach(ngay, so_phieu, so_mon, chac, nho, khong_ten):
-	"""Tờ tồn trong tủ và chọn món làm (anh Việt 22/12/2026): BTP cần cho ngày, ô Tồn và
-	ô Làm hôm nay để bếp cân tủ rồi đánh dấu; ảnh tờ này dùng làm phiếu kiểm kê. THUẦN."""
-	phan = ['<h1>Tồn trong tủ và chọn món làm ngày %s</h1>' % e(ngay),
-		'<p>Bán thành phẩm cần cho %d phiếu Yêu cầu sản xuất (%d món), nhân theo công thức mặc định. Sáng ra bếp '
-		'cân đồ còn trong tủ ghi vào ô Tồn, món nào phải làm mẻ mới thì đánh dấu ô Làm hôm nay, rồi chụp tờ này gửi '
-		'kế toán. Kế toán chỉ in phiếu cân mẻ cho các món đã đánh dấu.</p>' % (so_phieu, so_mon),
-		'<div class="ky"><div>Giờ cân tủ:</div><div>Người cân:</div><div>Bếp trưởng kiểm:</div></div>']
-	if chac:
-		phan.append('<h2>1. Cần nhiều, từ %d%% một mẻ trở lên (%d món)</h2><table>%s%s</table>'
-			% (int(NGUONG_CHAC * 100), len(chac), _DAU_YCSX, _bang_ycsx(chac)))
-	if nho:
-		phan.append('<h2>2. Lượng nhỏ, thường đủ đồ làm sẵn (%d món)</h2><table>%s%s</table>'
-			% (len(nho), _DAU_YCSX, _bang_ycsx(nho)))
-	if khong_ten:
-		phan.append('<h2>3. Món trên phiếu chưa có công thức trên hệ thống (%d món)</h2><p>Không tính được bán thành '
-			'phẩm của các món này. Bếp ghi bán thành phẩm cần làm vào bảng dưới, kế toán in kèm Phiếu cân mẻ trống.</p><ul>%s</ul>'
-			% (len(khong_ten), "".join("<li>%s</li>" % e(t) for t in khong_ten)))
-	if chac or nho or khong_ten:
-		phan.append('<h2>Món khác bếp làm hôm nay (ghi tay)</h2><table><tr><th>Mã (nếu có)</th><th>Bán thành phẩm</th>'
-			'<th class="o">Tồn trong tủ (g)</th><th class="o">Làm hôm nay (✓)</th></tr>%s</table>'
-			% ('<tr class="tay"><td></td><td></td><td class="o"></td><td class="o"></td></tr>' * SO_DONG_TAY))
-	if not (chac or nho or khong_ten):
-		phan.append("<p>Không có món nào trên phiếu Yêu cầu sản xuất của ngày này.</p>")
-	return ('<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Tồn trong tủ và chọn món làm ngày %s</title>'
-		'<style>%s</style></head><body>%s%s</body></html>') % (e(ngay), _CSS_YCSX, "".join(phan), _GOI_IN)
 
 
 def so_luong_kho(stock_qty, qty, he_so):
@@ -686,3 +653,43 @@ def html_can_me_chon(cac_btp, so_trong):
 	than = MAU_CAN_ME.split("<body>", 1)[1].split("</body>", 1)[0]
 	trong = "".join('<div style="page-break-before:always">%s</div>' % than for _ in range(so_trong))
 	return ht.replace(_GOI_IN, trong + _GOI_IN, 1)
+
+
+def html_so_kho_ycsx(ngay, so_phieu, so_mon, chac, nho, khong_ten):
+	"""Sổ kho bếp của ngày, phần 3 Đếm kho buổi sáng có sẵn bán thành phẩm cần theo Yêu cầu
+	sản xuất với ô Tồn trong tủ và Làm hôm nay (anh Việt 22/12/2026: gộp tờ tồn vào Sổ kho,
+	cùng là cân tủ đầu ngày). Giữ nguyên phần 1, 2 và 10 dòng món theo tin Zalo. THUẦN."""
+	dau3 = '<h2>3. Đếm kho buổi sáng'
+	a = MAU_SO_KHO.index(dau3)
+	b = MAU_SO_KHO.index('<div class="ky">', a)
+	cu = MAU_SO_KHO[a:b]
+	zalo = cu[cu.index("<table>"):]
+	p = ['<div style="page-break-before:always"></div>',
+		'<h2>3. Đếm kho buổi sáng <span>(xong trước 11:00, chụp gửi kế toán ngay để in phiếu cân mẻ)</span></h2>',
+		'<div class="ma">Bán thành phẩm cần cho ngày <b>%s</b>, tính từ %d phiếu Yêu cầu sản xuất (%d món) theo công thức '
+		'mặc định. Cân đồ còn trong tủ ghi vào ô Tồn; món phải làm mẻ mới thì đánh dấu ô Làm hôm nay. Kế toán chỉ in '
+		'phiếu cân mẻ cho món đã đánh dấu.</div>' % (e(ngay), so_phieu, so_mon),
+		'<div class="hang"><div>Giờ cân tủ:</div><div>Người cân:</div></div>']
+	if chac:
+		p.append('<h3>3a. Cần nhiều, từ %d%% một mẻ trở lên (%d món)</h3><table class="ton">%s%s</table>'
+			% (int(NGUONG_CHAC * 100), len(chac), _DAU_YCSX, _bang_ycsx(chac)))
+	if nho:
+		p.append('<h3>3b. Lượng nhỏ, thường đủ đồ làm sẵn (%d món)</h3><table class="ton">%s%s</table>'
+			% (len(nho), _DAU_YCSX, _bang_ycsx(nho)))
+	if not (chac or nho):
+		p.append('<div class="ma">Không có bán thành phẩm nào cần cân theo gram cho ngày này.</div>')
+	if khong_ten:
+		p.append('<h3>Món trên phiếu chưa có công thức trên hệ thống (%d món)</h3><div class="ma">Không tính được bán '
+			'thành phẩm của các món này: ghi vào bảng dưới, kế toán in kèm Phiếu cân mẻ trống.</div><ul class="ma">%s</ul>'
+			% (len(khong_ten), "".join("<li>%s</li>" % e(t) for t in khong_ten)))
+	p.append('<h3>Món khác bếp làm hôm nay (ghi tay)</h3><table class="ton"><tr><th>Mã (nếu có)</th><th>Bán thành phẩm</th>'
+		'<th class="o">Tồn trong tủ (g)</th><th class="o">Làm hôm nay (✓)</th></tr>%s</table>'
+		% ('<tr class="tay"><td></td><td></td><td class="o"></td><td class="o"></td></tr>' * SO_DONG_TAY))
+	p.append('<h3>Món đếm theo tin Zalo 07:30 (10 món)</h3>' + zalo)
+	css = ("body{-webkit-print-color-adjust:exact;print-color-adjust:exact}h3{font-size:10.5pt;margin:8px 0 3px}.ton td{height:22px}.ton .s{text-align:right;white-space:nowrap}"
+		".ton th{background:#eee;color:#1d2324}.ton td.o{width:15%;background:#fffbe6}.ton .nh td{background:#f4efe4;font-weight:bold}"
+		".ton .tay td{height:26px}.ton tr{page-break-inside:avoid}")
+	ht = MAU_SO_KHO[:a] + "".join(p) + MAU_SO_KHO[b:]
+	ht = ht.replace("<title>Sổ kho bếp</title>", "<title>Sổ kho bếp ngày %s</title>" % e(ngay), 1)
+	ht = ht.replace("</style>", css + "</style>", 1)
+	return ht.replace("</body>", _GOI_IN + "</body>", 1)

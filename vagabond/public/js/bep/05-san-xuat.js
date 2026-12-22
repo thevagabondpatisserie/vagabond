@@ -2771,7 +2771,7 @@ function igNutMau(m) {
 
 /* Phiếu máy soạn từ Yêu cầu sản xuất (anh Việt 21/12/2026): chọn ngày nhận,
    máy cộng món trên các phiếu, bung công thức ra bán thành phẩm cần.
-   Anh Việt 22/12: in tất cả thì quá nhiều giấy. Máy in MỘT tờ tồn trong tủ
+   Anh Việt 22/12: in tất cả thì quá nhiều giấy. Máy in Sổ kho của ngày, phần Đếm kho buổi sáng có sẵn tồn trong tủ
    (bếp cân tủ ghi tồn, đánh dấu Làm hôm nay; ảnh tờ này làm phiếu kiểm kê),
    Kế toán chọn đúng món bếp đánh dấu rồi in phiếu cân mẻ, kèm số tờ trống. */
 var IG_YC_TRONG = [0, 5, 10, 20];
@@ -2829,12 +2829,12 @@ function igYcKhung() {
       }).join('') : '';
     };
     ds = '<button data-igyc="danh_sach"' + (co ? '' : ' disabled') + ' style="' + IG_NUT + (co ? '' : ';opacity:.55;cursor:default') + '">' +
-        '<span style="flex:none;font-size:24px">📑</span><span style="flex:1;min-width:0"><b style="font-size:15px;display:block">Tờ tồn trong tủ và chọn món</b>' +
+        '<span style="flex:none;font-size:24px">📦</span><span style="flex:1;min-width:0"><b style="font-size:15px;display:block">Sổ kho có sẵn tồn bán thành phẩm</b>' +
         '<span style="font-size:13px;line-height:1.4;color:#4b5563">Bếp cân tủ ghi tồn, đánh dấu món làm hôm nay; ảnh tờ này dùng làm phiếu kiểm kê</span></span>' +
         '<span style="flex:none;font-size:13px;font-weight:700;color:#2a2c6b;text-align:right;max-width:96px">' +
           h(co ? yc.so_mon + ' món trên ' + yc.so_phieu + ' phiếu' : 'Không có món') + '</span></button>' +
       '<b style="font-size:15px;display:block;margin-top:6px">Món bếp đánh dấu Làm hôm nay</b>' +
-      '<div style="font-size:13px;line-height:1.4;color:#4b5563;margin:2px 0 4px">Nhìn ảnh tờ tồn bếp gửi, chạm đúng các món đã đánh dấu. Máy in mỗi món một phiếu cân mẻ có sẵn công thức.</div>' +
+      '<div style="font-size:13px;line-height:1.4;color:#4b5563;margin:2px 0 4px">Nhìn ảnh Sổ kho phần 3 bếp gửi, chạm đúng các món đã đánh dấu. Máy in mỗi món một phiếu cân mẻ có sẵn công thức.</div>' +
       (dsMon.length + yc.them.length > 0 ? '<input id="igYcTim" type="search" placeholder="Tìm tên hoặc mã bán thành phẩm" value="' + h(yc.tim || '') + '" ' +
         'style="width:100%;min-height:44px;font-size:16px;padding:0 12px;border:1.5px solid #d7dce5;border-radius:12px;margin:4px 0 2px;box-sizing:border-box">' +
         '<div id="igYcTimRong" class="mut" style="font-size:13px;padding:8px 0;display:' + (igYcDemKhop(dsMon.concat(yc.them), yc.tim) ? 'none' : 'block') + '">Không có món khớp chữ tìm. Xoá chữ tìm để thấy cả danh sách.</div>' : '') +
@@ -2853,7 +2853,7 @@ function igYcKhung() {
   }
   return '<div class="card" style="padding:12px 14px;margin-bottom:10px">' +
     '<b style="font-size:15px;display:block">🤖 In phiếu máy soạn từ Yêu cầu sản xuất</b>' +
-    '<div style="font-size:13px;line-height:1.4;color:#4b5563;margin:3px 0 8px">Chọn ngày nhận trên phiếu Yêu cầu sản xuất, máy tính bán thành phẩm cần theo công thức và soạn sẵn tờ tồn trong tủ.</div>' +
+    '<div style="font-size:13px;line-height:1.4;color:#4b5563;margin:3px 0 8px">Chọn ngày nhận trên phiếu Yêu cầu sản xuất, máy tính bán thành phẩm cần theo công thức và soạn sẵn Sổ kho của ngày.</div>' +
     '<div class="chips">' + chip(homNay, 'Hôm nay') + chip(mai, 'Ngày mai') +
       '<div class="chip' + (ng !== homNay && ng !== mai ? ' on' : '') + '" data-igngaykhac style="min-height:44px;font-size:14px">' +
         (ng !== homNay && ng !== mai ? dmy(ng) : 'Ngày khác') + '</div></div>' +

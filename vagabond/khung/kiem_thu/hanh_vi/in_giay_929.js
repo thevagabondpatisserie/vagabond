@@ -8,7 +8,7 @@
      5. Máy chủ báo lỗi: đóng cửa sổ đang chờ, báo đúng câu lỗi.
      6. Chuẩn chạm: nút, chip cao từ 44 điểm, chữ từ 13 điểm.
      7. Phiếu máy soạn từ Yêu cầu sản xuất: mặc định ngày mai, đổi ngày thì ẩn kết quả cũ, máy soạn
-        gửi đúng ngày, một tờ tồn trong tủ, chạm chọn món bếp đánh dấu + số tờ trống rồi in một lần
+        gửi đúng ngày, Sổ kho có sẵn tồn bán thành phẩm, chạm chọn món bếp đánh dấu + số tờ trống rồi in một lần
         (v942), ngày không có món thì khoá nút,
         kết quả trả muộn của ngày cũ không ghi đè ngày mới, lỗi máy chủ có câu chữ. */
 'use strict';
@@ -153,9 +153,9 @@ const DS = { ds: [{ ma: 'BTPB90001', ten: 'Cốt thử', nhom: 'C' }, { ma: 'BTP
   await a.bam('#igYcSoan');
   assert.deepEqual(a.goi.slice(truoc).map(x => [x.m, x.a]), [['vagabond.giay_bep.tom_tat_ycsx', { ngay: '2026-12-22' }]], 'máy soạn gửi đúng ngày');
   let ht = a.html();
-  ['42 món trên 7 phiếu', 'Tờ tồn trong tủ và chọn món', 'Kem thử', 'Cần 1.250 g, một mẻ 2.000 g', 'Cần nhiều, từ 30% một mẻ (1)', 'Lượng nhỏ (2)', '3 món trên phiếu chưa có công thức']
+  ['42 món trên 7 phiếu', 'Sổ kho có sẵn tồn bán thành phẩm', 'Kem thử', 'Cần 1.250 g, một mẻ 2.000 g', 'Cần nhiều, từ 30% một mẻ (1)', 'Lượng nhỏ (2)', '3 món trên phiếu chưa có công thức']
     .forEach(c => assert(ht.indexOf(c) >= 0, 'màn ghi ' + c));
-  assert.equal(a.tl.querySelectorAll('[data-igyc]').length, 1, 'chỉ còn một tệp: tờ tồn');
+  assert.equal(a.tl.querySelectorAll('[data-igyc]').length, 1, 'chỉ còn một tệp: Sổ kho có tồn');
   assert.equal(a.tl.querySelectorAll('[data-igycmon]').length, 3, 'mỗi BTP một dòng chọn');
   assert.equal(a.tl.querySelector('#igYcIn').textContent, 'In phiếu cân mẻ: 3 tờ trống', 'mặc định số tờ trống bằng số món chưa có công thức');
   chuanCham(a, ['[data-igyc]', '[data-igngay]', '[data-igngaykhac]', '#igYcSoan', '[data-igycmon]', '[data-igyctrong]', '#igYcThem', '#igYcTim'], 'phần máy soạn');
