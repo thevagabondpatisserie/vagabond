@@ -277,7 +277,40 @@ def khoi_dong():
 		"ho_so_nv": _ho_so_nv(),
 		# v703: chấm công: có hồ sơ nhân viên (thấy Chấm công, Lịch làm việc), là quản lý
 		# (thấy Duyệt, Xếp lịch, Bảng chấm công), số yêu cầu chờ mình duyệt.
-		"cham_cong": _cham_cong()}
+		"cham_cong": _cham_cong(),
+		# v949: ô Brief thiết kế trên trang chủ: người soạn, hoặc người đang được giao brief.
+		"brief": _co_brief(),
+		# v954: ô Kế hoạch marketing: người lập kế hoạch, hoặc người có việc được giao.
+		"ke_hoach_mkt": _co_ke_hoach_mkt(),
+		# v956: ô Tìm khách sỉ: Marketing, Sales, quản lý, giám đốc.
+		"tim_si": _co_tim_si()}
+
+
+def _co_tim_si():
+	try:
+		from vagabond import tim_khach_si
+		return 1 if tim_khach_si.duoc_dung() else 0
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "nhan_su: o tim khach si")
+		return 0
+
+
+def _co_ke_hoach_mkt():
+	try:
+		from vagabond import ke_hoach_marketing
+		return 1 if ke_hoach_marketing.co_ke_hoach() else 0
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "nhan_su: o ke hoach marketing")
+		return 0
+
+
+def _co_brief():
+	try:
+		from vagabond import brief_thiet_ke
+		return 1 if brief_thiet_ke.co_brief() else 0
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "nhan_su: o brief thiet ke")
+		return 0
 
 
 def _cham_cong():

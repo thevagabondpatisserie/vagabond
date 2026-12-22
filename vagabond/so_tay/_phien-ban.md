@@ -12,6 +12,44 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v968
+- Tìm ngày trống trên lịch marketing
+- Lập kế hoạch marketing theo dịp
+Mới: Lịch trong Kế hoạch marketing nhìn được cả tháng, cả quý: ngày nào đã có bài, ngày nào còn trống, còn bao nhiêu ngày trống. | Tìm ngày trống trên lịch marketing
+Mới: Bấm vào ngày trống để soạn bài, giờ hẹn điền sẵn, hoặc thêm việc vào một kế hoạch đang mở. | Tìm ngày trống trên lịch marketing
+Việc Marketing: Đầu tuần mở Kế hoạch marketing, bấm Lịch, xem các ngày viền đứt rồi soạn bài hoặc thêm việc vào. | Tìm ngày trống trên lịch marketing
+
+## v967
+- Giảm giá món trên GrabFood, ShopeeFood
+Mới: Màn Giảm giá Food App ở Khách hàng & Marketing: hệ thống xem 28 ngày bán, gợi ý món nên giảm, giảm bao nhiêu và lãi còn lại mỗi phần. | Giảm giá món trên GrabFood, ShopeeFood
+Mới: Đợt giảm nào cũng phải giám đốc duyệt rồi Marketing mới cài trên sàn; chạy xong thấy lãi hơn hay kém so với không giảm. | Giảm giá món trên GrabFood, ShopeeFood
+Việc Marketing: Mở Giảm giá Food App, chọn món ở mục Nên giảm, bấm Lập đợt giảm rồi gửi giám đốc duyệt. Duyệt xong tự cài trên app của sàn và bấm Đã cài. | Giảm giá món trên GrabFood, ShopeeFood
+
+## v966
+- Theo dõi quán đang chào bánh sỉ
+Mới: Màn Tìm khách sỉ ở Khách hàng & Marketing: ghi quán đang chào bánh, ai phụ trách, quán nói gì, tới ngày hẹn thì Zalo nhắc gọi lại. | Theo dõi quán đang chào bánh sỉ
+Việc Marketing: Mở Tìm khách sỉ, nhập các quán đang chào bánh dở, mỗi quán một ngày hẹn gọi lại. | Theo dõi quán đang chào bánh sỉ
+Việc Sales: Quán gọi hỏi mua sỉ mà chưa đăng ký thì ghi vào Tìm khách sỉ để không ai chào trùng. | Theo dõi quán đang chào bánh sỉ
+
+## v965
+- Lập kế hoạch marketing theo dịp
+- Làm việc và ghi khoản chi trong kế hoạch marketing
+- Lấy ý tưởng bài viết
+- Giao brief thiết kế cho Designer
+Mới: Viết brief chưa nghĩ ra chữ lên hình thì bấm Gợi ý chữ, AI viết sẵn ba bộ để chọn. | Giao brief thiết kế cho Designer
+Mới: Ô Kế hoạch marketing ở Khách hàng & Marketing: lịch các dịp lễ dương, âm lịch và ngày đôi, chọn dịp là ra sẵn danh sách việc kèm ngày, ai làm việc nào, trễ mấy ngày. | Lập kế hoạch marketing theo dịp
+Mới: Ngân sách của kế hoạch do giám đốc duyệt trong app, Marketing ghi khoản đã chi để biết còn bao nhiêu. | Làm việc và ghi khoản chi trong kế hoạch marketing
+Việc Marketing: Mở Kế hoạch marketing, bấm Lịch, chọn Danh sách dịp, lập kế hoạch cho dịp gần nhất rồi đổi người làm từng việc. | Lập kế hoạch marketing theo dịp
+Mới: Mục Ý tưởng trong Kế hoạch marketing: ý bài viết theo dịp sắp tới và quanh năm, lưu thêm ý của mình, bấm Viết bài là có bài nháp điền sẵn ý. | Lấy ý tưởng bài viết
+
+## v964
+- Giao brief thiết kế cho Designer
+- Nhận brief, nộp bản thiết kế
+- Góp ý và duyệt bản thiết kế
+Mới: Ô Brief thiết kế ở Khách hàng & Marketing: giao việc bài đăng, bao bì, video, in ấn cho Designer trong app, xem brief đang ở đâu, bản nào mới nhất, quá hạn mấy ngày. | Giao brief thiết kế cho Designer
+Mới: Chạm vào ảnh để ghim góp ý đúng chỗ; Designer nộp lại thì thấy góp ý nào đã sửa. | Góp ý và duyệt bản thiết kế
+Việc Marketing: Việc thiết kế mới thì mở Brief thiết kế, bấm Brief mới, không nhắn lắt nhắt qua Zalo nữa. Designer nhận và nộp bản ngay trong brief đó. | Giao brief thiết kế cho Designer
+
 ## v963
 - Trang nhân sự cho Phòng Nhân sự
 - Sửa thông tin sau khi hồ sơ đã duyệt

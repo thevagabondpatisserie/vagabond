@@ -256,6 +256,226 @@ Nhân điểm là một chương trình khuyến mãi, không mặc định trê
 - Mức nhân, ngày chạy: việc này do giám đốc quyết.
 
 
+## Lập kế hoạch marketing theo dịp
+Từ khoá: kế hoạch marketing, lịch dịp, lễ, Tết, Trung thu, Valentine, ngày đôi, Black Friday, ra mắt bánh, ngân sách, mẫu việc
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, quản lý, giám đốc | Kế hoạch marketing (/ke-hoach-marketing) | [[＋ Lập kế hoạch]] |
+
+Chọn dịp là có sẵn danh sách việc lùi ngày từ Ngày chính, khỏi nhớ trong đầu.
+
+**Các bước**
+1. Mở Khách hàng & Marketing, chọn Kế hoạch marketing, bấm [[🗓️ Lịch]], chọn [[Danh sách dịp]].
+2. Ở dịp cần làm bấm [[Lập kế hoạch]]. Mẫu việc, tên và Ngày chính điền sẵn.
+3. Có chi tiền thì điền Ngân sách; để trống là chạy được ngay.
+4. Chọn Người phụ trách, xem danh sách việc sẽ tạo, bấm [[Tạo kế hoạch]].
+5. Dời ngày hay đổi ngân sách: mở kế hoạch, bấm [[Sửa tên, Ngày chính, ngân sách]]. Việc chưa xong dời theo cùng số ngày.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Còn thiếu: Ngày chính (ngày đã qua) | Chọn ngày từ hôm nay trở đi |
+| Kế hoạch đã ghi khoản chi nên ngân sách phải lớn hơn 0 | Bỏ khoản chi ghi nhầm trước, hoặc giữ ngân sách |
+
+**Lưu ý**
+- Lịch âm hệ thống tự tính. Dịp riêng của tiệm: bấm [[＋ Lập kế hoạch]] rồi tự chọn Ngày chính.
+- Lập trễ so với mẫu thì các việc đã lỡ ngày dồn về hôm nay.
+- Ngân sách do giám đốc duyệt. Tăng ngân sách đã duyệt thì phải duyệt lại.
+
+## Tìm ngày trống trên lịch marketing
+Từ khoá: lịch tháng, lịch quý, ngày trống, chưa lên bài, lịch đăng bài, xem cả tháng, cả quý
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, quản lý, giám đốc | Kế hoạch marketing (/ke-hoach-marketing), mục Lịch | [[＋ Soạn bài cho ngày này]] |
+
+**Các bước**
+1. Mở Kế hoạch marketing, bấm [[🗓️ Lịch]], chọn [[Tháng]] hoặc [[Quý]].
+2. Ô viền đứt là ngày còn trống. Vàng là bài đang soạn hoặc chờ duyệt, xanh là bài đã hẹn hoặc đã đăng, ★ là có dịp.
+3. Bấm ngày trống, bấm [[＋ Soạn bài cho ngày này]]. Giờ hẹn lấy giờ vàng còn trống đầu tiên; giờ vàng kín thì lấy giờ khác còn trống. Sửa được.
+4. Muốn giao việc: bấm [[＋ Thêm việc vào ngày này]], chọn kế hoạch, ghi tên việc rồi [[Lưu việc]].
+
+**Lưu ý**
+- Ngày trống tính theo bài có giờ hẹn hoặc đã đăng. Bài nháp chưa hẹn giờ không nằm trên lịch.
+- Xem riêng từng thương hiệu: bấm [[The Vagabond]] hoặc [[Sonneto]].
+
+## Làm việc và ghi khoản chi trong kế hoạch marketing
+Từ khoá: việc marketing, tới hạn, trễ, đánh dấu xong, viết brief, viết bài, khoản chi, duyệt ngân sách, trả lại
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người được giao việc, giám đốc | Kế hoạch marketing (/ke-hoach-marketing) | [[Duyệt ngân sách]] |
+
+08:20 mỗi sáng, ai có việc tới hạn hoặc trễ thì nhận một tin Zalo riêng. Việc tới hạn trong 3 ngày cũng hiện ở Việc cần làm.
+
+**Các bước**
+1. Mở kế hoạch, bấm ô vuông trước việc đã làm xong. Mọi việc xong thì kế hoạch thành Đã xong.
+2. Việc thiết kế: bấm [[Viết brief]]. Gửi brief xong thì việc tự đánh dấu xong.
+3. Việc viết bài: bấm [[Viết bài]], bài nháp mở trong Bài đăng mạng xã hội.
+4. Đổi tên việc, hạn, người làm: bấm [[Sửa]] ở việc đó. Việc mới: [[＋ Thêm việc]].
+5. Đã chi tiền: bấm [[＋ Ghi khoản đã chi]]. Quá ngân sách thì số hiện đỏ.
+6. Giám đốc: mở kế hoạch Chờ giám đốc, bấm [[Duyệt ngân sách]] hoặc [[Trả lại]] kèm lý do.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Ngân sách chưa được duyệt nên chưa ghi khoản chi được | Chờ giám đốc duyệt; việc không tốn tiền vẫn làm được |
+| Việc này giao cho người khác nên không đánh dấu được | Nhờ người được giao hoặc người lập kế hoạch bấm |
+
+**Lưu ý**
+- Khoản đã chi chỉ để theo dõi, không ghi sổ kế toán. Trả tiền thật vẫn lập hồ sơ thanh toán như cũ.
+- Người ngoài Marketing được giao việc chỉ thấy kế hoạch có việc của mình.
+
+## Theo dõi quán đang chào bánh sỉ
+Từ khoá: tìm khách sỉ, quán cà phê, chào bánh, hẹn gọi lại, liên hệ, dùng thử, khách sỉ mới, bánh sỉ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, Sales, quản lý, giám đốc | Tìm khách sỉ (/tim-khach-si) | [[＋ Thêm quán]], [[Ghi lần liên hệ]] |
+
+Sổ chung các quán tiệm đang chào bánh: ai phụ trách, quán nói gì, hôm nào gọi lại. Mở ở Khách hàng & Marketing > Khách sỉ mới.
+
+**Thêm quán**
+1. Bấm [[＋ Thêm quán]], ghi tên, chọn kiểu quán, khu vực, số điện thoại nếu có.
+2. Chọn Ngày hẹn liên hệ và Người phụ trách, bấm [[Thêm quán]]. Giao cho người khác thì người đó nhận tin Zalo.
+
+**Mỗi lần gọi hoặc ghé quán**
+1. Mở quán, bấm [[Ghi lần liên hệ]], chọn kết quả: Đã liên hệ, Dùng thử, Đã đặt hoặc Không hợp.
+2. Ghi quán nói gì, chọn ngày hẹn gọi lại, bấm [[Lưu lần liên hệ]].
+3. 08:20 sáng ngày hẹn, người phụ trách nhận một tin Zalo gom các quán cần gọi. Việc cũng nằm ở Việc cần làm.
+
+**Quán chốt mua**
+1. Ghi lần liên hệ với kết quả Đã đặt.
+2. Bấm [[Chép link đăng ký sỉ]], gửi quán tự đăng ký. Đăng ký bằng đúng số điện thoại đã ghi thì màn này báo quán đang chờ duyệt.
+3. Sales bấm [[Mở Khách sỉ web]] để duyệt, gán bảng giá.
+
+| Hệ thống báo | Cách gỡ |
+|---|---|
+| Số này đã có ở quán khác | Mở quán đó rồi ghi lần liên hệ, không thêm mới |
+| Số này đã là khách sỉ của tiệm | Không chào lại; việc giá và đơn làm ở Khách sỉ web, Đơn sỉ web |
+| Chọn ngày hẹn gọi lại | Quán còn theo luôn phải có ngày hẹn; quán không mua thì chọn Không hợp |
+
+## Giảm giá món trên GrabFood, ShopeeFood
+Từ khoá: giảm giá, khuyến mãi, food app, grabfood, shopeefood, lãi còn lại, mức giảm, đợt giảm, duyệt giảm giá
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing lập, giám đốc duyệt | Giảm giá Food App (/giam-gia-food-app) | [[Lập đợt giảm]], [[Gửi giám đốc duyệt]], [[Đã cài đúng]] |
+
+Mở ở Khách hàng & Marketing > Food App. Món hiện ra khi sàn đã gửi báo cáo và Kế toán đã nối đơn với hoá đơn trong 28 ngày qua.
+
+**Đọc đề xuất**
+1. Chọn sàn và cửa hàng.
+2. Nên giảm: bán chậm, tồn nhiều, hoặc bán chạy còn lãi dày. Ghép combo: lãi mỏng.
+3. Mỗi món ghi lãi còn lại sau khi giảm và phải bán thêm bao nhiêu để tổng lãi không giảm.
+
+**Chạy một đợt**
+1. Bấm [[Lập đợt giảm]], chọn mức giảm, ngày bắt đầu, 3, 5 hoặc 7 ngày, bấm [[Gửi giám đốc duyệt]].
+2. Giám đốc nhận tin Zalo, mở đợt, bấm [[Duyệt giảm]] hoặc [[Trả lại]] kèm lý do.
+3. Marketing nhận tin đã duyệt, tự cài khuyến mãi trên GrabMerchant hoặc ShopeeFood Partner, rồi quay lại đợt đó bấm Đã cài.
+4. Báo cáo sàn về thì mục Kết quả tự hiện bán được bao nhiêu và lãi hơn hay kém.
+
+**Lãi tính thế nào**
+Giá khách trả sau giảm, trừ phí sàn, thuế (giảm theo giá khách trả) và giá vốn trong sổ kho. Chưa trừ quảng cáo. Mức làm lãi thấp hơn 20% giá bán, hoặc giảm quá 20%, không chọn được.
+
+| Hệ thống báo | Cách gỡ |
+|---|---|
+| Món này đang có đợt giảm | Chờ đợt đó xong, hoặc huỷ đợt đó rồi lập đợt mới |
+| Chưa đủ giá vốn thật | Nhờ Kế toán giá thành kiểm giá vốn của món |
+| Quá hạn chưa cài | Đợt đã duyệt mà qua ngày cuối chưa cài; huỷ rồi lập đợt mới |
+
+## Lấy ý tưởng bài viết
+Từ khoá: ý tưởng, hết ý, viết gì, bài đăng, theo dịp, quanh năm, lưu ý tưởng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, quản lý, giám đốc | Kế hoạch marketing (/ke-hoach-marketing), mục Ý tưởng | [[Viết bài]] |
+
+Có ý đã lưu, ý cho ba dịp sắp tới và ý quanh năm theo chủ đề.
+
+**Các bước**
+1. Mở Kế hoạch marketing, bấm [[💡 Ý tưởng]].
+2. Chọn một ý, bấm [[Viết bài]]. Bài nháp mở trong Bài đăng mạng xã hội với ý đã điền sẵn.
+3. Nghĩ ra ý mới: bấm [[＋ Lưu ý tưởng mới]], ghi ý và cách làm, bấm [[Lưu ý tưởng]].
+4. Không dùng nữa: bấm [[Bỏ ý này]] ở ý đã lưu.
+
+**Lưu ý**
+- Ý đã có bài thì hiện ngày tạo bài gần nhất, để khỏi viết trùng.
+- Còn bài nháp từ đúng ý đó thì bấm Viết bài sẽ mở lại bài nháp, không tạo bài mới.
+- Mỗi ý đã lưu chỉ người lưu hoặc giám đốc bỏ được.
+
+## Giao brief thiết kế cho Designer
+Từ khoá: brief, thiết kế, designer, giao việc, bao bì, hộp bánh, video, poster, menu, bài đăng, deadline
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, quản lý, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[＋ Brief mới]] |
+
+Mỗi việc thiết kế là một brief: đủ yêu cầu, một người làm, một hạn. Chữ gõ dở tự lưu trên máy.
+
+**Các bước**
+1. Mở Khách hàng & Marketing, chọn Brief thiết kế, bấm [[＋ Brief mới]].
+2. Chọn loại: Mạng xã hội, Bao bì, Video hoặc In ấn. Khổ ảnh, khổ video tự điền theo nơi đăng.
+3. Điền Tên việc, Để làm gì. Chưa nghĩ ra chữ lên hình thì bấm [[✨ Gợi ý chữ]], chọn một trong ba bộ rồi bấm [[Dùng chữ này]]; vẫn sửa được. Ảnh không cần chữ thì bấm [[Không có chữ]]. Thêm ảnh mẫu.
+4. Chọn Cần xong trước và Giao cho, bấm [[Gửi Designer]].
+5. Cần đổi yêu cầu, hạn hay người làm: mở brief, bấm [[Sửa yêu cầu, đổi hạn, đổi người]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Còn thiếu: Chữ bắt buộc có | Ghi đủ chữ; ảnh không có chữ thì ghi Không có chữ |
+| Brief đang chờ duyệt nên không sửa yêu cầu được | Duyệt hoặc trả lại bản đó trước |
+
+**Lưu ý**
+- AI chỉ dùng điều ghi trong brief. Có giá, hạn đặt, ngày bán thì ghi vào Để làm gì để chữ có đủ; đọc lại trước khi gửi.
+- Danh sách mở sẵn chip [[Đang mở]]; chip [[Quá hạn]] là brief trễ. Dòng Đang ở cho biết brief chờ ai.
+- 08:20 mỗi sáng, người đang giữ brief tới hạn hoặc quá hạn nhận tin Zalo riêng.
+- Brief làm nhầm thì bấm [[Huỷ brief]] kèm lý do.
+
+## Nhận brief, nộp bản thiết kế
+Từ khoá: designer, nhận việc, nộp bản, tải ảnh, link Drive, Canva, sửa bản, bản 2
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Designer | Brief thiết kế (/brief-thiet-ke) | [[Nhận việc]] |
+
+Brief mới hiện ở Việc cần làm và tin Zalo riêng, bấm link là mở đúng brief. Designer chỉ thấy brief của mình. Ô Brief thiết kế hiện từ khi được giao brief đầu tiên.
+
+**Các bước**
+1. Mở brief, đọc yêu cầu, bấm [[Nhận việc]].
+2. Làm xong bấm [[＋ Chọn tệp]] (JPG, PNG, PDF, AI, PSD, ZIP) hoặc [[Dán link]] cho video, tệp nặng.
+3. Bấm Nộp bản 1. Brief chuyển sang Chờ duyệt.
+4. Bị trả lại: xem từng góp ý đánh số trên ảnh, sửa xong góp ý nào bấm [[Đánh dấu đã sửa]].
+5. Chọn tệp mới, bấm Nộp bản 2. Bản cũ vẫn giữ để so.
+
+**Lưu ý**
+- Tệp gửi nguyên gốc, không nén, không cắt.
+- Link phải mở quyền xem cho người có link.
+- Designer gửi tệp qua đường khác thì Marketing nộp hộ bằng [[Nộp bản giúp designer]].
+
+## Góp ý và duyệt bản thiết kế
+Từ khoá: duyệt thiết kế, góp ý, ghim, trả lại, sửa bản, duyệt bao bì, duyệt video, tạo bài đăng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[Duyệt]] |
+
+Mạng xã hội, In ấn: Marketing duyệt là xong. Bao bì, Video: Marketing duyệt trước, giám đốc duyệt cuối.
+
+**Các bước**
+1. Mở brief Chờ duyệt, xem bản mới nhất.
+2. Chạm vào đúng chỗ cần sửa trên ảnh, ghi góp ý. Góp ý không gắn chỗ nào: [[＋ Góp ý chung]].
+3. Bấm Trả lại (kèm số góp ý) để Designer sửa, hoặc [[Duyệt]].
+4. Bản sau: số xanh là góp ý đã sửa, số đỏ là chưa sửa.
+5. Brief mạng xã hội đã duyệt: bấm [[Tạo bài đăng]], bài nháp mở sẵn kèm ảnh.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Người làm không tự duyệt bản của mình | Nhờ người khác trong Marketing hoặc giám đốc duyệt |
+| Brief vừa đổi ở máy khác, đã nạp bản mới | Xem lại rồi bấm tiếp |
+
 ## Soạn và duyệt bài đăng mạng xã hội
 Từ khoá: bài đăng, mạng xã hội, Facebook, Instagram, Threads, Zalo OA, Story, lịch đăng, AI soạn chữ, giờ vàng
 

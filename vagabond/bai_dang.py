@@ -1654,9 +1654,13 @@ def _the_lich(d, kenh_bai):
 		"kenh": [{"k": k, "tt": kenh_bai.get((d.name, k)) if d.trang_thai in (TT_HEN, TT_TAY, TT_XONG) else ""} for k in chuan_kenh(d.kenh_chon, d.kieu)]}
 
 
-def _doc_bai(tu=None, den=None, loc_kenh=None, trang_thai=None, khong_gio=False, gioi_han=None):
-	"""Bài cho màn lịch. Lịch tuần, tháng đọc đủ (không LIMIT) vì là số để nhìn trùng giờ."""
+def _doc_bai(tu=None, den=None, loc_kenh=None, trang_thai=None, khong_gio=False, gioi_han=None, chi=None):
+	"""Bài cho màn lịch. Lịch tuần, tháng đọc đủ (không LIMIT) vì là số để nhìn trùng giờ.
+	chi: danh sách mã bài được đọc (ca bench cách ly), None là mọi bài, danh sách rỗng là không bài nào."""
 	dk, gt = ["b.trang_thai != %s"], [TT_HUY]
+	if chi is not None:
+		dk.append("b.name in %s")
+		gt.append(tuple(chi) or ("",))
 	if tu and den:
 		dk.append("coalesce(b.hen_luc, b.duyet_luc) between %s and %s")
 		gt += [tu, den]
@@ -2011,10 +2015,10 @@ def xoa_anh(ma=None, ban_luu=None, dong=None):
 	return _cho_man(doc)
 
 
-def _giu_luot_ai(ma):
+def _giu_luot_ai(ma, dt=DT):
 	"""Giữ một lượt gọi AI trước khi gọi (khuôn tuyen_dung_ai): vượt trần tháng thì gỡ và từ chối."""
 	moc = frappe.utils.get_first_day(frappe.utils.nowdate())
-	c = frappe.get_doc({"doctype": "Comment", "comment_type": "Info", "reference_doctype": DT, "reference_name": ma,
+	c = frappe.get_doc({"doctype": "Comment", "comment_type": "Info", "reference_doctype": dt, "reference_name": ma,
 		"subject": DAU_LUOT_AI, "content": "AI soạn chữ bài đăng (một lượt trong trần tháng)"})
 	c.insert(ignore_permissions=True)
 	if frappe.db.count("Comment", {"subject": DAU_LUOT_AI, "comment_type": "Info", "creation": [">=", moc]}) <= TRAN_AI_THANG:
@@ -2097,21 +2101,23 @@ def _bai_mau(doc, hieu):
 		return []
 
 
-def _goi_ai(doc, noi, hieu):
-	"""Giữ lượt tháng, gọi mô hình (NGOÀI khoá dòng, mất 10 tới 60 giây), trả chữ mô hình viết."""
+def _goi_ai(doc, noi, hieu, he=None, viec="soan_bai", luot=None):
+	"""he: lời dặn riêng của việc khác (v954 chữ lên hình), để trống là lời dặn soạn bài. luot: (mã, doctype) ghi lượt khi
+	không có bài nào.
+	Giữ lượt tháng, gọi mô hình (NGOÀI khoá dòng, mất 10 tới 60 giây), trả chữ mô hình viết."""
 	from vagabond.tuyen_dung_ai import _khoa_mo_hinh
 	khoa, mo_hinh = _khoa_mo_hinh()
 	if not khoa:
 		frappe.throw("Chưa khai khoá AI trong Cài đặt (ô khoá trợ lý). Báo quản trị hệ thống.")
-	if not _giu_luot_ai(doc.name):
+	if not _giu_luot_ai(*(luot or (doc.name,))):
 		frappe.throw("Đã dùng hết %d lượt AI soạn chữ của tháng này. Báo quản trị hệ thống nếu cần thêm." % TRAN_AI_THANG)
 	frappe.db.commit()
 	if requests is None:
 		frappe.throw("Máy chủ thiếu thư viện gọi mạng.")
 	try:
-		he = loi_dan_ai(_giong_van(hieu), hieu)
+		he = he or loi_dan_ai(_giong_van(hieu), hieu)
 		r, mo_hinh = mo_hinh_ai.goi(requests, khoa, mo_hinh,
-			lambda m: mo_hinh_ai.than_yeu_cau(m, he, noi, 5000, 0.7, MUC_AI_VIET), 150, viec="soan_bai")
+			lambda m: mo_hinh_ai.than_yeu_cau(m, he, noi, 5000, 0.7, MUC_AI_VIET), 150, viec=viec)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "bai_dang: AI soạn chữ không gọi được")
 		frappe.throw("AI chưa trả lời kịp. Bấm lần nữa sau ít phút.")

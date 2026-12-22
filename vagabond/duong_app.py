@@ -150,6 +150,12 @@ MAN = (
 	("CRMZL", "Tin Zalo tự động", None),
 	# v662 Bài đăng mạng xã hội (bai_dang.py, 75-bai-dang.js).
 	("BAIDANG", "Bài đăng mạng xã hội", None),
+	# v949 Brief thiết kế (brief_thiet_ke.py, 75-bai-dang.js); tin Zalo mở ?mo=<mã brief>.
+	("BRIEF", "Brief thiết kế", None),
+	# v954 Kế hoạch marketing (ke_hoach_marketing.py, 75-bai-dang.js); tin Zalo mở ?mo=<mã kế hoạch>.
+	("KHMKT", "Kế hoạch marketing", None),
+	# v956 Tìm khách sỉ (tim_khach_si.py, 64-banh-si.js); tin Zalo mở ?mo=<mã quán>.
+	("TIMSI", "Tìm khách sỉ", None),
 	# v668 Gợi ý mua thêm: duyệt bảng Món đi kèm, mức giữ tại bếp (goi_y_mua.py, 78-mon-di-kem.js).
 	("MONDK", "Món đi kèm", None),
 	# v674 Chi phí quảng cáo Meta theo ngày cho Marketing (quang_cao_meta.py, 80-chi-phi-meta.js).
@@ -158,6 +164,8 @@ MAN = (
 	("HOMNAY", "Hôm nay", "co-hoi-hom-nay"),
 	# v829 #760 M06a, v834 gộp ShopeeFood (grab_lai.py, 80-chi-phi-meta.js): máy tính từ báo cáo sàn, chỉ xem.
 	("GRABLAI", "Lãi và quảng cáo Food App", "lai-food-app"),
+	# v958 Giảm giá Food App (giam_gia_app.py, 80-chi-phi-meta.js); tin Zalo mở ?mo=<mã đợt>.
+	("GIAMGIA", "Giảm giá Food App", None),
 	# v822 Hôm nay của giám đốc (hom_nay_gd.py, 58-crm.js; anh Việt chọn phương án B 15/12/2026).
 	("HNGD", "Hôm nay của giám đốc", "hom-nay-giam-doc"),
 	# v890 Vagabond Atelier (#825): màn Tạo app của Thu mua. App đã lưu mở bằng ô ghim, không có slug riêng.

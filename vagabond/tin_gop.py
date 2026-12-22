@@ -101,6 +101,14 @@ LOAI_CUA_MA = {
 	"ns_quen_cham": "v19", "ns_viec_nhac": "v19", "ns_viec_khong": "v19", "ns_viec_danh_gia": "v19", "ns_diem_lech": "v19",
 	"ns_khoa_ky": "v20", "ns_gui_luong": "v20", "ns_bien_dong": "v20", "ns_ho_so_qua_han": "v20",
 	"mkt_banh_cho_anh": "v21", "mkt_bai_cho_duyet": "v21", "mkt_bai_dang_den_gio": "v21", "mkt_bai_gd_duyet": "v21",
+	# v949: brief thiết kế (brief_thiet_ke.py).
+	"mkt_brief": "v21", "bgd_brief_cho_duyet": "v17",
+	# v954: kế hoạch marketing (ke_hoach_marketing.py).
+	"mkt_ke_hoach": "v21", "bgd_ke_hoach_cho_duyet": "v17",
+	# v956: quán sỉ tới hẹn (tim_khach_si.py).
+	"mkt_khach_si_hen": "v21",
+	# v958: giảm giá Food App (giam_gia_app.py).
+	"mkt_giam_gia_app": "v21", "bgd_giam_gia_app": "v17",
 	# Cảnh báo khẩn
 	"hd_ket_ghi_so": "c1", "hd_don_chua_ghi_so": "c1", "hd_hddt_sot": "c1", "hd_giu_ngay_cu": "c1", "hd_trung": "c1",
 	"bgd_ket_lech": "c2",
