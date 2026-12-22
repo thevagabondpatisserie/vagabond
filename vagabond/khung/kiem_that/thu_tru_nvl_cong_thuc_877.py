@@ -202,5 +202,33 @@ def _khong_bung():
 	la("tồn giữ nguyên", (_ton(cacao, kho), _ton(cacao2, kho)), (100, 100))
 
 
+@ca("v975 bình phin pha tại quầy CÓ theo dõi tồn: bán 2 ly trừ thẳng hạt cà phê theo công thức bình, không trừ tồn bình; sốt Lab vẫn trừ tồn, Nợ 632")
+@_sach_ct
+def _binh_quay_975():
+	ct, kho, tk621, tk154, tk632 = _nen("KT975-")
+	_bat(hk.O_CT_TU)
+	h = frappe.generate_hash(length=8)
+	hat = _mon_thu("KT975-HAT-" + h)
+	binh = _mon_thu("KT975-BINH-" + h)
+	sot = _mon_thu("KT975-SOT-" + h)
+	nuoc = _khong_ton("KT975-NUOC-" + h, "nuoc loc")
+	ly = _khong_ton("KT975-LY-" + h, "mon nuoc")
+	# Bình 250 ra từ 50 hạt + 200 nước, kho nguồn là kho điểm bán: pha tại quầy.
+	_cong_thuc(ct, binh, 250, [(hat, 50), (nuoc, 200)], kho)
+	_cong_thuc(ct, ly, 1, [(binh, 90), (sot, 30)], kho)
+	_nhap(ct, kho, hat, 100)
+	_nhap(ct, kho, sot, 100)
+	hd = _ghi_so(_hoa_don(ct, ly, 2))
+	bu = _bu(hd.name)
+	la("một phiếu xuất dùng gắn hoá đơn", [b.purpose for b in bu], ["Material Issue"])
+	sle = _sle_bu(bu[0].name)
+	la("sổ kho trừ hạt 36 và sốt 60, không có dòng bình",
+		sorted((d.item_code, d.warehouse, d.actual_qty) for d in sle), sorted([(hat, kho, -36), (sot, kho, -60)]))
+	gl = _gl("Stock Entry", bu[0].name)
+	la("Nợ 632 đúng giá trị kho giảm", _so(gl, tk632), round(-sum(d.stock_value_difference for d in sle), 2))
+	la("hết Chưa trừ kho dù bình không có tồn", (hd.vgb_chua_tru_kho, hd.vgb_tru_bu), (0, "Đủ"))
+	la("tồn bình vẫn 0", _ton(binh, kho), 0)
+
+
 # Cách ly Cài đặt (Codex #833, #793): ca chỉ đọc, ghi Vagabond Settings và Stock Settings giả.
 nen.cai_dat_rieng_cho_tep(__name__, "Vagabond Settings", "Stock Settings")

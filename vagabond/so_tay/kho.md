@@ -754,7 +754,7 @@ Hoá đơn bán lúc kho điểm bán chưa có hàng vẫn ghi sổ doanh thu. 
 - Trang đặt bánh web không trừ thêm lần nữa vì đã giữ hàng lúc lưu hoá đơn.
 
 ## Món nước pha tại quầy trừ nguyên liệu theo công thức
-Từ khoá: món nước, đồ uống, pha chế, trừ nguyên liệu theo công thức, công thức món, BOM, không theo dõi tồn kho, NU, cheesefoam, bán thành phẩm pha tại quầy, trừ thẳng nguyên liệu
+Từ khoá: món nước, đồ uống, pha chế, trừ nguyên liệu theo công thức, công thức món, BOM, không theo dõi tồn kho, NU, cheesefoam, bán thành phẩm pha tại quầy, trừ thẳng nguyên liệu, kho nguồn, kho đích, bình cà phê phin
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -763,7 +763,7 @@ Từ khoá: món nước, đồ uống, pha chế, trừ nguyên liệu theo cô
 Món không theo dõi tồn kho mà có công thức thì bấm Bill bán là máy trừ thẳng nguyên liệu theo công thức, không cần lệnh sản xuất.
 
 **Các bước (kế toán làm một lần)**
-1. Mở công thức mặc định của món, ô Kho nguồn mặc định chọn kho điểm bán pha món (ví dụ Kho D1), bấm [[Lưu]].
+1. Mở công thức mặc định của món, tab BOM Configuration, ô Kho nguồn mặc định chọn kho điểm bán pha món (ví dụ Kho D1 - TV), bấm [[Lưu]]. Các ô kho khác, ô Là ĐMNVL ảo để trống được. Công thức đã duyệt thì bấm Sửa đổi tạo bản mới.
 2. Mở Vagabond Settings, mục Hạch toán kho, ô Trừ nguyên liệu theo công thức từ ngày, chọn ngày bắt đầu.
 3. Từ ngày đó, ngừng phiếu xuất gộp nguyên liệu pha chế cuối tháng của điểm bán đó.
 
@@ -773,8 +773,8 @@ Món không theo dõi tồn kho mà có công thức thì bấm Bill bán là m�
 | 632 Giá vốn hàng bán | Tài khoản kho điểm bán | Khi hoá đơn ghi sổ (máy lập phiếu PXD gắn hoá đơn) |
 
 **Lưu ý**
-- Bán thành phẩm pha tại quầy (tắt theo dõi tồn, có công thức) được bung tiếp ra nguyên liệu.
-- Bán thành phẩm nhận từ Lab (có theo dõi tồn) thì trừ bán thành phẩm.
+- Bán thành phẩm có công thức ghi kho nguồn là kho điểm bán (pha tại quầy: Cheesefoam, bình phin...) được bung ra nguyên liệu, kể cả khi bật theo dõi tồn. Không lập lệnh sản xuất, không nhập tồn các mã này.
+- Bán thành phẩm nhận từ Lab, Pastry thì trừ tồn ở kho điểm bán, bếp phải lập phiếu chuyển sang.
 - Nước lọc không theo dõi tồn nên không trừ.
 - Thiếu nguyên liệu vẫn bán; hoá đơn hiện ở Hoá đơn chưa trừ kho và tự trừ bù khi hàng về.
 

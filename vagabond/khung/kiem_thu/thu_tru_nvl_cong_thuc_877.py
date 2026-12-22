@@ -49,6 +49,37 @@ def _cacao():
 	dung("không trừ nước lọc", ("NUOC", KHO) not in ra)
 
 
+TON_975 = TON | {"BTP-BINH", "BTP-SAUCE", "BTP-RA0"}
+BOM_975 = dict(BOM, **{
+	# Bình cà phê phin pha tại D1, CÓ theo dõi tồn (từng có phiếu kho): mẻ 250 ra từ 50 hạt + 200 nước.
+	"BTP-BINH": {"sl": 250, "kho": KHO, "tp": [("NVL-DUONG", 50), ("NUOC", 200)]},
+	# Sốt Lab có công thức nhưng kho nguồn là kho Lab: trừ tồn sốt.
+	"BTP-SAUCE": {"sl": 500, "kho": "Kho Lab - TV", "tp": [("NVL-KEM", 500)]},
+	# Bán thành phẩm quầy có công thức số ra 0: không bung được thì trừ nguyên mã.
+	"BTP-RA0": {"sl": 0, "kho": KHO, "tp": [("NVL-KEM", 1)]},
+	"NU-PHIN": {"sl": 1, "kho": KHO, "tp": [("BTP-BINH", 90), ("BTP-SAUCE", 30), ("BTP-RA0", 5), ("NVL-SUA", 40)]},
+})
+
+
+def _bung_975(dong, kho=KHO, sau=ct.SAU_TOI_DA):
+	return ct.bung_cong_thuc(dong, kho, lambda m: m in TON_975, BOM_975.get, sau)
+
+
+@ca("v975 bán thành phẩm pha tại quầy có theo dõi tồn (bình phin) bung ra nguyên liệu; sốt Lab và mã số ra 0 trừ tồn")
+def _btp_quay_975():
+	ra = _bung_975([("NU-PHIN", 2)])
+	la("đúng từng mã", ra, {("NVL-DUONG", KHO): 36.0, ("BTP-SAUCE", KHO): 60.0,
+		("BTP-RA0", KHO): 10.0, ("NVL-SUA", KHO): 80.0})
+	dung("không trừ tồn bình phin", ("BTP-BINH", KHO) not in ra)
+	dung("không trừ nước lọc trong bình", ("NUOC", KHO) not in ra)
+	la("bán ở điểm khác: bình phin không phải pha tại quầy đó, món gốc cũng không bung",
+		_bung_975([("NU-PHIN", 1)], KHAC), {})
+	la("bán thẳng bình phin (mã theo dõi tồn) không bung ở đây, đi luồng trừ kho cũ",
+		_bung_975([("BTP-BINH", 3)]), {})
+	la("chạm trần tầng: trừ nguyên mã bình, không mất số",
+		_bung_975([("NU-PHIN", 1)], sau=1)[("BTP-BINH", KHO)], 90.0)
+
+
 @ca("v877 bán thành phẩm nhận từ Lab (theo dõi tồn) thì trừ bán thành phẩm, không bung tiếp")
 def _btp_lab():
 	la("trà sữa", _bung([("NU-TRA", 3)]), {("BTP-LAB", KHO): 450.0, ("NVL-SUA", KHO): 30.0})
@@ -219,3 +250,19 @@ def _o_chot():
 	o = [d for d in hk.TRUONG_MOI["Sales Invoice"] if d["fieldname"] == "vgb_nvl_ct"]
 	la("có một ô", len(o), 1)
 	la("ẩn, chỉ đọc, không chép sang bản sao", (o[0]["hidden"], o[0]["read_only"], o[0]["no_copy"]), (1, 1, 1))
+
+
+@ca("v975 sau migrate ẩn ô Kho đích mặc định trên form công thức, chỉ ẩn, không xoá giá trị; truong_tu_them có gọi")
+def _an_kho_dich_975():
+	import sys
+	import types
+	goi = []
+	gia = types.ModuleType("frappe.custom.doctype.property_setter.property_setter")
+	gia.make_property_setter = lambda *a, **k: goi.append(a)
+	ten = "frappe.custom.doctype.property_setter.property_setter"
+	with patch.dict(sys.modules, {ten: gia}):
+		ct.an_kho_dich()
+	la("một lệnh ẩn đúng ô", goi, [("BOM", "default_target_warehouse", "hidden", 1, "Check")])
+	import os
+	nguon = open(os.path.join(os.path.dirname(ct.__file__), "truong_tu_them.py"), encoding="utf-8").read()
+	dung("truong_tu_them.dung gọi an_kho_dich", "tru_nvl_cong_thuc.an_kho_dich()" in nguon)
