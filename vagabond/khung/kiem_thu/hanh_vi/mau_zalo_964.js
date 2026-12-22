@@ -135,6 +135,32 @@ function dem(g, t) { return g.goi.filter(function (x) { return x[0] === t; }); }
     g.mzKhoiPhuc = { name: 'MTZ-1', modified: 'cu', mau: m }; await g.scrMauZaloSoan('MTZ-1'); bang('không đè bản mới', g.MZ.mau.tieu_de, 'Bánh sẵn sàng');
     dung('có báo', g.bao.join('|').indexOf('người khác sửa') >= 0);
   });
+  await ca('Codex #949: rời màn trong lúc chờ (lưu, gửi, hỏi lại, xoá) thì không đổi màn mới, không mở hộp hỏi, không gửi Zalo', async function () {
+    var viec = { luu_ban: '#mzLuu', luu_gui: '#mzGui', gui_duyet: '#mzGui', hoi_lai: '[data-mzhoi]', xoa_ban: '[data-mzxoa]' };
+    for (var v in viec) {
+      for (var hong = 0; hong < 2; hong++) {
+        var tha, m = v === 'luu_gui' ? 'luu_ban' : v, tra = { luu_ban: ban(), mo_ban: { danh_muc: DM, ban: ban(v === 'hoi_lai' ? { trang_thai: 'Đang gửi' } : {}) } };
+        tra[m] = function () { return new Promise(function (ok, no) { tha = function () { return hong ? no(new Error('đứt mạng')) : ok(ban({ ok: 1, ma_mau: '500', trang_thai: 'Đã gửi Zalo', ket_qua: 'Zalo đã nhận mẫu.' })); }; }); };
+        var g = dungMoi(tra); await g.go(function () { return g.scrMauZaloSoan('MTZ-1'); });
+        await bam(g, viec[v][0] === '#' ? g.tai.getElementById(viec[v].slice(1)) : mot(g, viec[v])); await cho();
+        dung(v + ' đã gọi máy chủ', dem(g, m).length === 1);
+        g.S.stack.pop(); var khac = function () { g.frame('Màn khác', 'KHAC'); }; g.go(khac); g.bao.length = 0;
+        tha(); await cho(); await cho();
+        bang(v + ' giữ màn mới, lượt hỏng ' + hong, [g.t, g.khung.innerHTML, g.S.stack.length, g.S.stack[0] === khac], ['Màn khác', 'KHAC', 1, true]);
+        bang(v + ' không hộp hỏi, hộp báo, không lùi', g.bao.filter(function (x) { return /^(HOI|BAOTIN|BACK)/.test(x); }), []);
+        dung(v + ' vẫn báo kết quả', g.bao.length === 1);
+        if (v === 'luu_gui') bang('không gửi Zalo', dem(g, 'gui_duyet').length, 0);
+      }
+    }
+  });
+  await ca('Codex #949: chọn trong hộp sau khi đã rời màn thì không vẽ đè; xoá nháp gửi kèm mốc sửa', async function () {
+    var g = dungMoi({ xoa_ban: { ok: 1 } }); await g.go(function () { return g.scrMauZaloSoan('MTZ-1'); });
+    await bam(g, mot(g, '[data-mzchen="tieu_de"]'));
+    var sh = g.tai.body.children[g.tai.body.children.length - 1].querySelectorAll('.shi')[0];
+    g.go(function () { g.frame('Màn khác', 'KHAC'); }); await bam(g, sh); bang('giữ màn mới', g.khung.innerHTML, 'KHAC');
+    g = dungMoi({ xoa_ban: { ok: 1 } }); await g.go(function () { return g.scrMauZaloSoan('MTZ-1'); });
+    await bam(g, mot(g, '[data-mzxoa]')); bang('mốc', dem(g, 'xoa_ban')[0][1], { name: 'MTZ-1', modified: 'm1' }); dung('lùi về', g.bao.indexOf('BACK') >= 0);
+  });
   console.log('\nKet qua: ' + ket.dat + ' dat, ' + ket.hong + ' hong');
   process.exit(ket.hong ? 1 : 0);
 })();

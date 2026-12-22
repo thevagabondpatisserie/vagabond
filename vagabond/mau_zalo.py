@@ -618,12 +618,13 @@ def luu_ban(name=None, mau=None, modified=None):
 
 
 @frappe.whitelist()
-def xoa_ban(name=None):
+def xoa_ban(name=None, modified=None):
 	"""Xoá bản nháp chưa từng gửi Zalo."""
 	_quyen(False)
 	doc = _khoa_ban(name)
 	if doc.ma_mau or doc.trang_thai != NHAP:
 		frappe.throw("Mẫu đã gửi Zalo thì không xoá được ở đây.")
+	_chan_sua(doc, modified)
 	doc.delete(ignore_permissions=True)
 	return {"ok": 1}
 

@@ -232,8 +232,11 @@ def _hai_nguoi():
 		b = mz.luu_ban(mau=_mau())
 		mz.luu_ban(b["name"], _mau(tieu_de="Người thứ nhất sửa"), b["modified"])
 		nem("lưu đè từ màn cũ", lambda: mz.luu_ban(b["name"], _mau(tieu_de="Người thứ hai sửa"), b["modified"]))
+		nem("xoá từ màn cũ", lambda: mz.xoa_ban(b["name"], b["modified"]))
 		nem("gửi từ màn cũ", lambda: mz.gui_duyet(b["name"], b["modified"]))
 		la("còn bản người trước", (mz.mo_ban(b["name"])["ban"]["mau"]["tieu_de"], k.gui()), ("Người thứ nhất sửa", []))
+		mz.xoa_ban(b["name"], mz.mo_ban(b["name"])["ban"]["modified"])
+		la("đúng mốc thì xoá được", k.bang, {})
 
 
 @ca("v964 mất mạng lúc gửi: giữ Đang gửi, không cho gửi lại; Hỏi lại Zalo thấy mẫu thì nối mã, không thấy thì về Nháp")

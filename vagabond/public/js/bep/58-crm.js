@@ -2070,9 +2070,11 @@ function mzNoi(b) {
     b.querySelector('#mzXt').innerHTML = mzXemTruoc();
   };
   MZ.oHien = mzTenO(MZ.mau).join('|');
+  var ban = MZ, con = vgbManNay();
   b.onclick = function (e) {
     var g = function (k) { var x = e.target.closest('[data-mz' + k + ']'); return x ? x.getAttribute('data-mz' + k) : null; }, v, m = MZ.mau;
-    var xong = function () { MZ.doi = 1; mzVe(); };
+    /* Hộp chọn đóng sau khi đã rời màn thì không vẽ đè màn mới. */
+    var xong = function () { if (!con() || MZ !== ban) return; MZ.doi = 1; mzVe(); };
     if (g('hoi')) return mzHoi();
     if (!MZ.sua) return;
     if ((v = g('loai'))) { m.loai_tin = v; return xong(); }
@@ -2092,8 +2094,9 @@ function mzNoi(b) {
 }
 /* Chèn <ô> đúng chỗ con trỏ đang đứng, không thì cuối câu. */
 function mzChen(b, f, xong) {
-  var el = b.querySelector('[data-mzf="' + f + '"]'), s = String(mzLay(f) || ''), o = el && el.selectionStart != null ? el.selectionStart : s.length;
+  var el = b.querySelector('[data-mzf="' + f + '"]'), s = String(mzLay(f) || ''), o = el && el.selectionStart != null ? el.selectionStart : s.length, ban = MZ, con = vgbManNay();
   sheet('Chèn ô tự điền', mzDm.o_san.map(function (x) { return { value: x.ten, label: x.nhan, phu: 'Ví dụ ' + x.vd }; }), '', function (it) {
+    if (!con() || MZ !== ban) return;
     mzDat(f, s.slice(0, o) + '<' + it.value + '>' + s.slice(o)); xong();
   }, 'tim');
 }
@@ -2101,42 +2104,50 @@ function mzChen(b, f, xong) {
 /* Lưu xong thì mở lại đúng bản vừa lưu từ máy chủ, thay nấc hiện tại: nấc cũ mở bản trống nên
    quay về từ màn khác sẽ mất bản vừa lưu, và nháp tự lưu của màn cần đăng ký lại theo mã mới. */
 function mzMoLai(name, loi) { mzLoiCho = { name: name, loi: loi || [] }; return go(function () { return scrMauZaloSoan(name); }, true); }
+/* Rời màn trong lúc chờ (vgbManNay): việc trên máy chủ vẫn xong và vẫn báo bằng dòng chữ nhỏ, nhưng
+   không mở hộp hỏi, không đổi màn người dùng đang đứng, không gửi Zalo thứ họ chưa xác nhận. */
 async function mzLuu(gui) {
   if (MZ.dang) return;
-  var ban = MZ, r, k; ban.dang = 1;
+  var ban = MZ, con = vgbManNay(), r, k; ban.dang = 1;
+  var bao = function (m, t) { return con() ? baoTin(m, t) : toast(t + '. ' + m, 6000); };
   try {
     busy(true);
     try { r = await api('vagabond.mau_zalo.luu_ban', { name: ban.name, modified: ban.modified, mau: JSON.stringify(ban.mau) }); }
-    catch (e) { busy(false); return baoTin(errMsg(e), 'Chưa lưu được'); }
+    catch (e) { busy(false); return bao(errMsg(e), 'Chưa lưu được'); }
     busy(false);
-    if (MZ !== ban) return;
     ban.name = r.name; ban.modified = r.modified; ban.doi = 0;
+    if (!con()) return toast(gui ? 'Đã lưu nháp, chưa gửi Zalo duyệt.' : 'Đã lưu nháp.', 4000);
     if (!gui) { toast('Đã lưu nháp.', 2500); return mzMoLai(r.name); }
     if (r.loi.length) { toast('Còn ' + r.loi.length + ' chỗ cần sửa, xem ở đầu màn.', 4000); return mzMoLai(r.name, r.loi); }
-    if (!await hoiCo('Gửi Zalo duyệt', ban.mau.ten_mau + '\n\nGửi xong không sửa được câu chữ cho tới khi Zalo trả lời. Zalo duyệt xong mới gửi được cho khách.', 'Gửi mẫu này')) return MZ === ban ? mzMoLai(r.name) : null;
+    var dong = await hoiCo('Gửi Zalo duyệt', ban.mau.ten_mau + '\n\nGửi xong không sửa được câu chữ cho tới khi Zalo trả lời. Zalo duyệt xong mới gửi được cho khách.', 'Gửi mẫu này');
+    if (!con()) return toast('Đã lưu nháp, chưa gửi Zalo duyệt.', 4000);
+    if (!dong) return mzMoLai(r.name);
     busy(true);
     try { k = await api(MZ_P + 'gui_duyet', { name: r.name, modified: r.modified }); }
-    catch (e) { busy(false); baoTin(errMsg(e), 'Mẫu chưa gửi được'); return MZ === ban ? mzMoLai(r.name) : null; }
+    catch (e) { busy(false); bao(errMsg(e), 'Mẫu chưa gửi được'); return con() ? mzMoLai(r.name) : null; }
     busy(false);
     if (+k.ok) toast('Zalo đã nhận mẫu, mã ' + k.ma_mau + '. Đang chờ duyệt.', 4000);
-    else baoTin(k.loi_gui, 'Mẫu chưa gửi xong');
-    if (MZ !== ban) return;
+    else bao(k.loi_gui, 'Mẫu chưa gửi xong');
+    if (!con()) return;
     if (+k.ok) return go(function () { return scrMauZaloXem(k.ma_mau); }, true);
     return mzMoLai(r.name);
   } finally { ban.dang = 0; }
 }
 async function mzHoi() {
-  var ban = MZ, r; busy(true);
+  var ban = MZ, con = vgbManNay(), r; busy(true);
   try { r = await api(MZ_P + 'hoi_lai', { name: ban.name }); }
-  catch (e) { busy(false); return baoTin(errMsg(e), 'Chưa hỏi được Zalo'); }
+  catch (e) { busy(false); return con() ? baoTin(errMsg(e), 'Chưa hỏi được Zalo') : toast(errMsg(e), 5000); }
   busy(false);
-  if (MZ !== ban) return;
   toast(r.ket_qua, 4000);
+  if (!con()) return;
   return r.trang_thai === 'Đã gửi Zalo' ? go(function () { return scrMauZaloXem(r.ma_mau); }, true) : mzMoLai(r.name);
 }
 async function mzXoa() {
-  if (!await hoiCo('Xoá bản nháp', (MZ.mau.ten_mau || 'Mẫu chưa đặt tên') + '\n\nXoá rồi không lấy lại được.', 'Xoá bản nháp', true)) return;
+  var ban = MZ, con = vgbManNay();
+  if (!await hoiCo('Xoá bản nháp', (ban.mau.ten_mau || 'Mẫu chưa đặt tên') + '\n\nXoá rồi không lấy lại được.', 'Xoá bản nháp', true) || !con()) return;
   busy(true);
-  try { await api(MZ_P + 'xoa_ban', { name: MZ.name }); busy(false); MZ = null; toast('Đã xoá bản nháp.', 2500); return back(); }
-  catch (e) { busy(false); return baoTin(errMsg(e), 'Chưa xoá được'); }
+  try { await api(MZ_P + 'xoa_ban', { name: ban.name, modified: ban.modified }); }
+  catch (e) { busy(false); return con() ? baoTin(errMsg(e), 'Chưa xoá được') : toast(errMsg(e), 5000); }
+  busy(false); toast('Đã xoá bản nháp.', 2500);
+  if (con()) { MZ = null; return back(); }
 }
