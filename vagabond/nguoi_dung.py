@@ -915,15 +915,40 @@ def _bo_phan_co_that():
 # ------------------------------------------------------------------ ghi
 
 
-def _chan_leo_quyen(vai_moi, vai_cu):
-	"""Nguoi khong phai System Manager thi khong duoc dong vao vai quan tri."""
-	if _la_quan_tri():
-		return
-	nhay = {VAI_QUAN_TRI, "Administrator"}
-	if (set(vai_moi) & nhay) != (set(vai_cu) & nhay):
-		frappe.throw(
-			"Chỉ tài khoản Chủ công ty mới cấp hoặc gỡ được quyền quản trị hệ thống."
-		)
+# Vai của cấp giám đốc (duyệt chi cấp cuối, xem Tài chính).
+VAI_CAP_GD = frozenset({ROLE_GIAM_DOC, "AP Giám đốc"})
+
+
+def loi_leo_quyen(vai_toi, vai_moi, vai_cu, la_minh=False):
+	"""PHÉP THUẦN: câu báo khi người đang thao tác không được đổi vai như vậy, rỗng là được.
+
+	vai_toi: vai của người đang bấm. vai_moi, vai_cu: vai của tài khoản bị đổi, sau và trước.
+	la_minh: đang đổi quyền của chính mình.
+
+	v945 (anh Việt 22/12/2026): người chỉ giữ Quản lý người dùng từng tự xếp được gói Giám đốc.
+	Vai giám đốc chặn với MỌI tài khoản chứ không riêng mình, không thì cấp cho một tài khoản
+	khác rồi đăng nhập vào đó là qua. Với chính mình thì chặn thêm mọi quyền (như gói Kế toán).
+	"""
+	toi, moi, cu = set(vai_toi or ()), set(vai_moi or ()), set(vai_cu or ())
+	if VAI_QUAN_TRI in toi:
+		return ""
+	doi = moi ^ cu
+	if doi & {VAI_QUAN_TRI, "Administrator"}:
+		return "Chỉ tài khoản Chủ công ty mới cấp hoặc gỡ được quyền quản trị hệ thống."
+	if ROLE_GIAM_DOC in toi:
+		return ""
+	if doi & VAI_CAP_GD:
+		return "Chỉ Giám đốc hoặc Chủ công ty mới cấp hoặc gỡ được quyền giám đốc, duyệt chi cấp giám đốc."
+	if la_minh and moi - cu:
+		return "Không tự thêm quyền cho chính mình được. Nhờ Giám đốc hoặc Chủ công ty xếp giúp."
+	return ""
+
+
+def _chan_leo_quyen(vai_moi, vai_cu, email=None):
+	"""Cửa chung của mọi đường đổi vai (đổi gói, chỉnh từng quyền, mời tài khoản)."""
+	loi = loi_leo_quyen(_vai_toi(), vai_moi, vai_cu, bool(email) and email == frappe.session.user)
+	if loi:
+		frappe.throw(loi)
 
 
 def _go_bo_vai_mau(doc):
@@ -970,7 +995,7 @@ def _dat_vai(email, vai_can, cham_vao):
 	them = sorted((vai_can & cham_vao) - dang_co)
 	go = sorted((dang_co & cham_vao) - vai_can)
 	if them or go:
-		_chan_leo_quyen(sorted((dang_co | set(them)) - set(go)), sorted(dang_co))
+		_chan_leo_quyen(sorted((dang_co | set(them)) - set(go)), sorted(dang_co), email)
 
 	doc = frappe.get_doc("User", email)
 	# Gỡ bộ vai mẫu LUÔN LUÔN, kể cả khi vai hiện tại đã đúng gói rồi.
@@ -1353,6 +1378,8 @@ def moi(email, ten, goi=None, sdt=None, gui_thu=1):
 	g = {"ten": ten_cac_goi(cac)} if cac else None
 	if VAI_QUAN_TRI in vai_moi and not _la_quan_tri():
 		frappe.throw("Chỉ Chủ công ty mới mời được tài khoản Chủ công ty.")
+	# Chặn TRƯỚC khi tạo tài khoản, để thư mời không kịp đi.
+	_chan_leo_quyen(vai_moi, (), email)
 
 	phan = ten.split()
 	doc = frappe.get_doc({

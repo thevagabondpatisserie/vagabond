@@ -37,7 +37,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bo_dem_nen_912,
 	thu_bo_dem_giu_913,
 	thu_man_treo_913,
-	thu_goi_gdvh_914,
+	thu_goi_gdvh_914, thu_chan_leo_quyen_945,
 	thu_giay_bep_929,
 	thu_cham_vip_zalo_914,
 	thu_ca_moi_diem, thu_cai_dat_web_va_in_store, thu_card_khong_la_flex, thu_chan_man, thu_chi_loi_qz, thu_chot_ca_tien_mat_296,
@@ -674,6 +674,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_man_treo_913,
 	# v914 gói Giám đốc vận hành: vận hành không tài chính, không duyệt chi (anh Việt 19/12/2026).
 	thu_goi_gdvh_914,
+	# v945 người quản lý người dùng không cấp được quyền giám đốc, không tự thêm quyền (anh Việt 22/12/2026).
+	thu_chan_leo_quyen_945,
 	# v930 trang theo dõi giao hàng cho khách delivery.thevagabondpatisserie.com (anh Việt 21/12/2026).
 	thu_theo_doi_giao_930,
 	# v929 In giấy cho bếp: 5 mẫu A4 bếp ghi tay, in ngay từ app (anh Việt 21/12/2026).
