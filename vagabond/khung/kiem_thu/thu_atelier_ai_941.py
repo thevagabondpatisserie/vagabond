@@ -141,3 +141,5 @@ def _hanh_vi():
 		{"tieu": True, "anh": True, "dong": True, "thoat": True, "nut": True})
 	la("bấm Chép: chép đúng bài, nút đổi Đã chép", k.get("chep"), {"chu": True, "nut": "Đã chép"})
 	la("Chạy luôn từ khung hỏi gửi bỏ hỏi", k.get("chay_luon"), [["", 0], ["", 1]])
+	la("Codex #924: Lưu và chạy thử khi máy hỏi lại: không báo AI đang làm, trang app có khung hỏi và nút Chạy luôn", k.get("luu_hoi"),
+		{"goi": [["", 0]], "toast": "Đã lưu. Máy cần biết thêm trước khi chạy, xem khung vàng.", "khung": True})

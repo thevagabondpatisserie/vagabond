@@ -66,6 +66,7 @@ function appMoi() {
       g.__lan = 'Xong'; g.__lanNay = a.lan_nay || '';
       return Promise.resolve({ lan: 'LAN-1', da_co: false });
     }
+    if (m === 'vagabond.atelier_ai.luu') return Promise.resolve({ name: 'ATL-AI1', ten: 'Content giả' });
     if (m === 'vagabond.atelier.mo') return Promise.resolve(moApp0(a.name));
     if (m === 'frappe.client.get_list' || m === 'vagabond.khung.ds.danh_ba') return Promise.resolve([]);
     return Promise.resolve({});
@@ -82,7 +83,7 @@ function appMoi() {
   chay([
     'window.VE = [];',
     'frame = (function (f) { return function (t, html, opt) { window.VE.push(String(t) + "|" + String(html || "")); return f(t, html, opt); }; })(frame);',
-    'toast = function () {}; busy = function () {}; baoTin = function (m) { window.BAO = m; };',
+    'window.TOAST = []; toast = function (t) { window.TOAST.push(String(t)); }; busy = function () {}; baoTin = function (m) { window.BAO = m; };',
     'rawCall = function (m, a) { return window.__api(m, a); };',
     'S.user = "mk@vagabond.invalid"; S.roles = ["Marketing"]; VGB_ATL_TAO = true;'
   ].join('\n'));
@@ -130,6 +131,14 @@ process.on('unhandledRejection', function (e) { NO_NEN.push(String(e && e.messag
   bam(b, '#aiChay'); await nghi(); await nghi();
   bam(b, '#aiChayLuon'); await nghi(); await nghi();
   kq.chay_luon = goiTen(b, 'atelier_ai.chay').map(x => [x.a.lan_nay, x.a.bo_hoi]);
+  /* 6. Codex #924: Lưu và chạy thử với lời dặn thiếu: máy chủ trả hỏi, chưa có lần chạy. Không báo "AI đang làm";
+   * trang app mở ra có khung hỏi và nút Chạy luôn. */
+  const c = appMoi();
+  c.chay('atlAiMoi("Viết content theo chuẩn Vagabond")'); await nghi(); await nghi();
+  c.chay('atlAiLuu(true, null)'); await nghi(); await nghi(); await nghi();
+  kq.luu_hoi = { goi: goiTen(c, 'atelier_ai.chay').map(x => [x.a.lan_nay || '', x.a.bo_hoi || 0]),
+    toast: c.chay('window.TOAST').slice(-1)[0],
+    khung: c.chay('(function () { var x = document.getElementById("aiCanVo"); return !!x && x.innerHTML.indexOf("Viết cho món nào") >= 0 && x.innerHTML.indexOf("aiChayLuon") >= 0; })()') };
   kq.no_nen = NO_NEN;
   console.log(JSON.stringify(kq));
 })().catch(function (e) { console.log(JSON.stringify({ loi: String(e && e.stack || e) })); });

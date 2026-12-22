@@ -2269,7 +2269,11 @@ async function atlAiLuu(chayLuon, nut) {
     try { lan = await api('vagabond.atelier_ai.chay', { name: m.name }); }
     catch (e2) { baoTin(errMsg(e2), 'Đã lưu app nhưng chưa chạy được'); }
   }
-  toast(lan ? 'Đã lưu. AI đang làm, kết quả hiện ở trang này.' : (ATLAI.name ? 'Đã lưu thay đổi.' : 'Đã lưu app.'), 3200);
+  /* Codex #924: máy chủ hỏi lại (lời dặn thiếu) thì CHƯA có lần chạy: mang câu hỏi sang trang app, có nút Chạy luôn. */
+  var hoi = lan && (lan.hoi || []).length ? lan.hoi : null;
+  if (hoi) { ATLAI.hoiChay = { app: m.name, hoi: hoi }; lan = null; }
+  toast(hoi ? 'Đã lưu. Máy cần biết thêm trước khi chạy, xem khung vàng.' : lan && lan.lan ? 'Đã lưu. AI đang làm, kết quả hiện ở trang này.' :
+    (ATLAI.name ? 'Đã lưu thay đổi.' : 'Đã lưu app.'), 3200);
   /* Đã rời màn hoặc đã mở bản nháp khác trong lúc chờ: app vẫn lưu, không kéo người dùng về. */
   if (luot !== ATLAI.luot || !conMan()) return;
   ATLAI.luot++;
