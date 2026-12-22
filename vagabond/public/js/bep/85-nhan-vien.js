@@ -14,7 +14,7 @@ var NV_NGAY = [{ k: '', t: 'Mọi lúc' }, { k: '30', t: '30 ngày' }, { k: '90'
 /* v793 (anh Việt 12/12/2026, như iPOS HRM): lọc thêm theo địa điểm làm việc, chức vụ, loại
    nhân viên. Giá trị '' là tất cả; '-' là người chưa ghi ô đó. */
 var NV_THEM = [{ k: 'dd', o: 'chi_nhanh', t: 'Địa điểm làm việc', tat: 'Mọi địa điểm' }, { k: 'cv', o: 'chuc_danh', t: 'Chức vụ', tat: 'Mọi chức vụ' },
-  /* v950: Chức vụ là việc trong bộ phận (Designer, Barista), khai ở màn Bộ phận; Cấp quản lý là ô đi kèm quyền. */
+  /* v951: Chức vụ là việc trong bộ phận (Designer, Barista), khai ở màn Bộ phận; Cấp quản lý là ô đi kèm quyền. */
   { k: 'cql', o: 'chuc_vu', t: 'Cấp quản lý', tat: 'Mọi cấp' },
   { k: 'lnv', o: 'loai_nv', t: 'Loại nhân viên', tat: 'Mọi loại' }];
 var nvLocS = { nhom: 'dang', bp: '', ngay: '', tim: '', the: '', dd: '', cv: '', cql: '', lnv: '' };

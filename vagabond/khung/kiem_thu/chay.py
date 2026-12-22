@@ -228,8 +228,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_chuyen_ho_so_703,
 	thu_cham_cong_703,
 	thu_nhan_su_706,
-	# v950 chức vụ trong từng bộ phận (anh Việt 22/12/2026).
-	thu_chuc_vu_950,
+	# v951 chức vụ trong từng bộ phận (anh Việt 22/12/2026).
+	thu_chuc_vu_951,
 	# v712 Nhân sự bổ sung: gom cài đặt, xuất Excel, mẫu lịch, báo cáo, phép còn, nhắc quên chấm (anh Việt 03/12/2026).
 	thu_nhan_su_them_712,
 	# v714 mở đúng màn hồ sơ thanh toán khi mã mới dùng chung dãy với phiếu chi (04/12/2026).

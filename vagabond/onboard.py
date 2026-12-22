@@ -777,7 +777,7 @@ def chuc_vu_dien(ten_vi_tri, ds):
 
 
 def _chuan_chuc_vu(gt, de_xuat):
-	"""v950: bộ phận đã khai chức vụ thì chức vụ của người mới phải là một trong số đó (kiểm ở máy chủ khi
+	"""v951: bộ phận đã khai chức vụ thì chức vụ của người mới phải là một trong số đó (kiểm ở máy chủ khi
 	đề xuất; lưu nháp thì cho để dở). Trùng tên thì ghi đúng cách viết của danh mục."""
 	from vagabond import chuc_vu_ns
 	ds = chuc_vu_ns.cua_bo_phan(gt.get("bo_phan"))

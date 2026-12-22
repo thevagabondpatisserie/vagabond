@@ -1,4 +1,4 @@
-"""Ca bench v950: chức vụ trong từng bộ phận trên ERPNext thật (anh Việt 22/12/2026).
+"""Ca bench v951: chức vụ trong từng bộ phận trên ERPNext thật (anh Việt 22/12/2026).
 
 Bộ phận, nhân viên, ứng viên và tên chức vụ đều là dữ liệu giả của ca (tên chức vụ có mã riêng của lượt chạy);
 không đọc, không sửa bản ghi thật.
@@ -43,7 +43,7 @@ def _chan(viec, mo_ta):
 		frappe.clear_messages()
 
 
-@ca("v950 chức vụ trên ERPNext thật: khai, chọn cho người, đổi tên cho nhau, sửa dấu, bỏ; bộ phận khác dùng chung tên không đổi; chuyển bộ phận thì về trống; app bản cũ lưu không mất chức vụ; quyền không đổi")
+@ca("v951 chức vụ trên ERPNext thật: khai, chọn cho người, đổi tên cho nhau, sửa dấu, bỏ; bộ phận khác dùng chung tên không đổi; chuyển bộ phận thì về trống; app bản cũ lưu không mất chức vụ; quyền không đổi")
 def _chuc_vu():
 	tag = uuid.uuid4().hex[:5]
 	hs, nv, bp, _ho = _nguoi("CV" + tag, 2)
@@ -75,7 +75,7 @@ def _chuc_vu():
 	la("bỏ chức vụ thì người đang giữ về trống", [_cd(x) for x in nv + nv2], ["", "", ""])
 
 
-@ca("v950 đổi tên bộ phận trên ERPNext thật: danh mục chức vụ và chức vụ của người đi theo tên mới")
+@ca("v951 đổi tên bộ phận trên ERPNext thật: danh mục chức vụ và chức vụ của người đi theo tên mới")
 def _doi_ten_bo_phan():
 	from vagabond import cham_cong as cc
 	tag = uuid.uuid4().hex[:5]
@@ -84,13 +84,13 @@ def _doi_ten_bo_phan():
 	_luu(bp, k, [], [("", a)], {k[0]: a})
 	tho = {"tho": {"bo_phan": {}}}
 	with um.patch.object(cc, "_cd_tho", lambda: tho["tho"]), um.patch.object(cc, "_ghi_cd", lambda cu, m: tho.update(tho=m)):
-		r = bpn._luu_khoa(bp, "KT950 Đổi %s" % tag, k, 1, k, {"goc": [a], "ds": [{"cu": a, "ten": a}], "nguoi": {}})
+		r = bpn._luu_khoa(bp, "KT951 Đổi %s" % tag, k, 1, k, {"goc": [a], "ds": [{"cu": a, "ten": a}], "nguoi": {}})
 	nen._DA_TAO.append(("Department", r["ma"]))
 	dung("mã mới", r["ma"] != bp)
 	la("chức vụ đi theo", (cv.cua_bo_phan(r["ma"]), cv.cua_bo_phan(bp), _cd(nv[0])), ([a], [], a))
 
 
-@ca("v950 onboard trên ERPNext thật: bộ phận đã khai chức vụ thì đề xuất chức vụ lạ bị chặn, chọn đúng thì lưu; tạo hồ sơ Nhân viên có sẵn chức vụ")
+@ca("v951 onboard trên ERPNext thật: bộ phận đã khai chức vụ thì đề xuất chức vụ lạ bị chặn, chọn đúng thì lưu; tạo hồ sơ Nhân viên có sẵn chức vụ")
 def _onboard():
 	tag = uuid.uuid4().hex[:5]
 	bp, a = _bo_phan_rieng("CO" + tag), "Thu kho %s" % tag

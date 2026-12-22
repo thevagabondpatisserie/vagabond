@@ -243,7 +243,7 @@ function thuMau() {
     var c = chu(m.khung);
     dung('hàng Địa điểm làm việc', c.indexOf('Địa điểm làm việc') >= 0 && c.indexOf('Mọi địa điểm 4') >= 0);
     dung('đếm theo địa điểm', c.indexOf('Điểm Mẫu B 2') >= 0 && c.indexOf('Điểm Mẫu A 1') >= 0 && c.indexOf('Chưa ghi 1') >= 0);
-    dung('hàng Chức vụ (v950), Cấp quản lý, Loại nhân viên', c.indexOf('Designer 1') >= 0 && c.indexOf('Quản lý bộ phận 1') >= 0 && c.indexOf('Mọi chức vụ 4') >= 0 && c.indexOf('Mọi cấp 4') >= 0 && c.indexOf('Bán thời gian 1') >= 0);
+    dung('hàng Chức vụ (v951), Cấp quản lý, Loại nhân viên', c.indexOf('Designer 1') >= 0 && c.indexOf('Quản lý bộ phận 1') >= 0 && c.indexOf('Mọi chức vụ 4') >= 0 && c.indexOf('Mọi cấp 4') >= 0 && c.indexOf('Bán thời gian 1') >= 0);
     var anh = m.khung.querySelectorAll('img');
     bang('một dòng có ảnh đại diện', anh.length, 1);
     bang('đúng tệp ảnh', anh[0].getAttribute('src'), '/files/anh-dai-dien-gia.jpg');

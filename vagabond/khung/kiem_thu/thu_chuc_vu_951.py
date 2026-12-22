@@ -1,4 +1,4 @@
-"""Ca kiểm v950: chức vụ trong từng bộ phận (anh Việt 22/12/2026).
+"""Ca kiểm v951: chức vụ trong từng bộ phận (anh Việt 22/12/2026).
 
 Bộ phận là Marketing, chức vụ là Designer. Chức vụ một nguồn ở Employee.designation, tách khỏi Cấp quản lý (ô
 chuc_vu trên hồ sơ nhân sự, đi kèm quyền). Dữ liệu trong ca là dữ liệu giả.
@@ -22,7 +22,7 @@ def _kh(dang_co, *goi, goc=None):
 	return cv.ke_hoach(dang_co, dang_co if goc is None else goc, [{"cu": a, "ten": b} for a, b in goi])
 
 
-@ca("v950 danh mục chức vụ: thêm, đổi tên, bỏ; bỏ rồi thêm lại đúng tên là giữ nguyên; tên trống, trùng không dấu, quá dài bị chặn")
+@ca("v951 danh mục chức vụ: thêm, đổi tên, bỏ; bỏ rồi thêm lại đúng tên là giữ nguyên; tên trống, trùng không dấu, quá dài bị chặn")
 def _ke_hoach():
 	loi, k = _kh(["Designer", "Chụp ảnh"], ("Designer", "  Thiết   kế "), ("", "Content"))
 	la("đổi, bỏ, thêm", (loi, k), ("", {"doi": [("Designer", "Thiết kế")], "bo": ["Chụp ảnh"], "them": ["Content"], "ds": ["Thiết kế", "Content"]}))
@@ -39,7 +39,7 @@ def _ke_hoach():
 	la("sai dạng", [bool(cv.ke_hoach([], [], x)[0]) for x in (None, "A", ["A"], [{"ten": "x%d" % i} for i in range(41)])], [True] * 4)
 
 
-@ca("v950 màn mở từ lúc danh mục còn cũ thì bị chặn, không xoá nhầm chức vụ người khác vừa thêm")
+@ca("v951 màn mở từ lúc danh mục còn cũ thì bị chặn, không xoá nhầm chức vụ người khác vừa thêm")
 def _may_khac():
 	la("máy khác vừa thêm Content", _kh(["Designer", "Content"], ("Designer", "Designer"), goc=["Designer"])[0], cv.VUA_DOI)
 	la("thiếu danh mục gốc", cv.ke_hoach(["Designer"], None, [])[0], cv.VUA_DOI)
@@ -47,7 +47,7 @@ def _may_khac():
 	la("khác thứ tự thì được", _kh(["A", "B"], ("A", "A"), ("B", "B"), goc=["B", "A"])[0], "")
 
 
-@ca("v950 chọn chức vụ cho người: phải thuộc bộ phận, chức vụ phải trong danh mục, tài khoản chưa có hồ sơ thì không chọn được")
+@ca("v951 chọn chức vụ cho người: phải thuộc bộ phận, chức vụ phải trong danh mục, tài khoản chưa có hồ sơ thì không chọn được")
 def _nguoi():
 	la("đúng cách viết danh mục", cv.kiem_nguoi({"E:1": "designer", "E:2": ""}, ["E:1", "E:2"], ["Designer"]), ("", {"1": "Designer", "2": ""}))
 	dung("ngoài bộ phận", bool(cv.kiem_nguoi({"E:9": "Designer"}, ["E:1"], ["Designer"])[0]))
@@ -106,7 +106,7 @@ class _Kho:
 			return cv.luu(bp, goi, ds_k)
 
 
-@ca("v950 lưu chức vụ: hai chức vụ đổi tên cho nhau không lẫn người; bộ phận khác dùng chung tên không bị đổi; bỏ chức vụ thì người đang giữ về trống")
+@ca("v951 lưu chức vụ: hai chức vụ đổi tên cho nhau không lẫn người; bộ phận khác dùng chung tên không bị đổi; bỏ chức vụ thì người đang giữ về trống")
 def _luu():
 	k = _Kho({"D1": ("MK", "A"), "D2": ("MK", "B"), "D3": ("MK", "C"), "D4": ("BEP", "A")},
 		{"1": ["MK", "A"], "2": ["MK", "B"], "3": ["MK", "C"], "4": ["BEP", "A"], "5": ["MK", None]}, ["A", "B", "C"])
@@ -122,7 +122,7 @@ def _luu():
 		la("câu chặn", str(e), cv.VUA_DOI)
 
 
-@ca("v950 chuyển bộ phận: giữ chức vụ khi bộ phận mới có đúng chức vụ đó, không thì để trống")
+@ca("v951 chuyển bộ phận: giữ chức vụ khi bộ phận mới có đúng chức vụ đó, không thì để trống")
 def _chuyen():
 	for bp, mong in (("BEP", "Quản lý"), ("MK", None), (None, None)):
 		k = _Kho({"D1": ("BEP", "Quản lý")}, {"1": [bp, "Quản lý"]}, ["Quản lý"])
@@ -132,7 +132,7 @@ def _chuyen():
 		la("sang %s" % bp, k.nv["1"][1], mong)
 
 
-@ca("v950 onboard: bộ phận đã khai thì chức vụ điền sẵn phải trùng danh mục, đề xuất chức vụ lạ bị chặn, lưu nháp cho để dở; bộ phận chưa khai giữ cách gõ tay")
+@ca("v951 onboard: bộ phận đã khai thì chức vụ điền sẵn phải trùng danh mục, đề xuất chức vụ lạ bị chặn, lưu nháp cho để dở; bộ phận chưa khai giữ cách gõ tay")
 def _onboard():
 	la("điền sẵn", [ob.chuc_vu_dien("designer", ["Designer"]), ob.chuc_vu_dien("Nhân viên mẫu", ["Designer"]), ob.chuc_vu_dien("Nhân viên mẫu", [])],
 		["Designer", "", "Nhân viên mẫu"])
@@ -155,7 +155,7 @@ def _onboard():
 		la("câu chặn", str(e), "Chức vụ Lạ không có trong bộ phận Marketing. Chọn lại chức vụ.")
 
 
-@ca("v950 một nguồn: chỉ chuc_vu_ns và lúc tạo Nhân viên ghi Employee.designation; phiếu biến động không ghi cấp quản lý vào đó; chức vụ không đụng quyền")
+@ca("v951 một nguồn: chỉ chuc_vu_ns và lúc tạo Nhân viên ghi Employee.designation; phiếu biến động không ghi cấp quản lý vào đó; chức vụ không đụng quyền")
 def _mot_nguon():
 	ghi = []
 	for p in sorted((GOC / "vagabond").glob("*.py")):
@@ -170,7 +170,7 @@ def _mot_nguon():
 		[("bo_phan", "Link", "Department"), ("chuc_vu", "Link", "Designation")])
 
 
-@ca("v950 nhãn: ô kèm quyền tên là Cấp quản lý ở phiếu biến động, giao việc, mời nhân viên; không còn hai ô cùng tên Chức vụ")
+@ca("v951 nhãn: ô kèm quyền tên là Cấp quản lý ở phiếu biến động, giao việc, mời nhân viên; không còn hai ô cùng tên Chức vụ")
 def _nhan():
 	from vagabond import bien_dong_ns as bd
 	from vagabond import cong_viec as cvi

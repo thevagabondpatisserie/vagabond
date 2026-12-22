@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v950
+## v951
 - Chức vụ trong từng bộ phận
 - Chức vụ, giờ làm, bảo hiểm và thực tập trên phiếu onboard
 - Mời người mới từ đề xuất onboard và cấp quản lý

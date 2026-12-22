@@ -1022,7 +1022,7 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     bang('cả hai hỏng', await m.g.ccViTri(), null);
   });
 
-  await ca('v950 chức vụ trong bộ phận: thêm, đổi tên, bỏ, chọn cho từng người; tài khoản chưa có hồ sơ không có nút chọn; Lưu gửi danh mục gốc, danh mục mới và đúng người vừa đổi', async function () {
+  await ca('v951 chức vụ trong bộ phận: thêm, đổi tên, bỏ, chọn cho từng người; tài khoản chưa có hồ sơ không có nút chọn; Lưu gửi danh mục gốc, danh mục mới và đúng người vừa đổi', async function () {
     var BP = { bo_phan: [{ ma: 'BP1 - TV', ten: 'Tiếp thị', dung: 1, so_nguoi: 3, chuc_vu: ['Thiết kế', 'Chụp ảnh'] }, { ma: 'BP2 - TV', ten: 'Pha chế', dung: 1, so_nguoi: 1, chuc_vu: [] }],
       nguoi: [{ k: 'E:EMP-1', ten: 'Nhân Viên A', bo_phan: 'BP1 - TV', ten_bo_phan: 'Tiếp thị', loai: 'nv', chuc_vu: 'Thiết kế' },
         { k: 'E:EMP-2', ten: 'Nhân Viên B', bo_phan: 'BP1 - TV', ten_bo_phan: 'Tiếp thị', loai: 'nv', chuc_vu: '' },

@@ -30334,7 +30334,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '950';
+var APPVER = '951';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -94403,7 +94403,7 @@ function obVe(kq) {
     return '<div style="display:flex;flex-direction:row;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #f2f4f7;font-size:15px">' +
       '<span style="color:var(--ui-text-2,#475467)">' + t + '</span><b style="text-align:right;overflow-wrap:anywhere">' + h(v || 'Chưa có') + '</b></div>';
   };
-  /* v950: chức vụ khai theo bộ phận (màn Bộ phận). Bộ phận đã khai thì chọn, chưa khai thì gõ như cũ. */
+  /* v951: chức vụ khai theo bộ phận (màn Bộ phận). Bộ phận đã khai thì chọn, chưa khai thì gõ như cũ. */
   var obDsCv = function (bp) { return (bp && (kq.chuc_vu_bo_phan || {})[bp]) || []; };
   var obOCv = function () {
     var dsCv = obDsCv(s.bo_phan);
@@ -94595,7 +94595,7 @@ function obVe(kq) {
           var lich = (kq.lich_bo_phan || {})[it.value];
           obTay.gio_chuan_tuan = lich ? lich.gio_chuan_tuan : null;
           obTay.ngay_nghi = lich ? lich.ngay_nghi : '';
-          /* v950: bộ phận mới có khai chức vụ mà không có chức vụ đang ghi thì để trống cho chọn lại. */
+          /* v951: bộ phận mới có khai chức vụ mà không có chức vụ đang ghi thì để trống cho chọn lại. */
           if (obDsCv(it.value).length && obDsCv(it.value).indexOf(obTay.chuc_danh) < 0) obTay.chuc_danh = '';
         }
         veLai();
@@ -95873,7 +95873,7 @@ var NV_NGAY = [{ k: '', t: 'Mọi lúc' }, { k: '30', t: '30 ngày' }, { k: '90'
 /* v793 (anh Việt 12/12/2026, như iPOS HRM): lọc thêm theo địa điểm làm việc, chức vụ, loại
    nhân viên. Giá trị '' là tất cả; '-' là người chưa ghi ô đó. */
 var NV_THEM = [{ k: 'dd', o: 'chi_nhanh', t: 'Địa điểm làm việc', tat: 'Mọi địa điểm' }, { k: 'cv', o: 'chuc_danh', t: 'Chức vụ', tat: 'Mọi chức vụ' },
-  /* v950: Chức vụ là việc trong bộ phận (Designer, Barista), khai ở màn Bộ phận; Cấp quản lý là ô đi kèm quyền. */
+  /* v951: Chức vụ là việc trong bộ phận (Designer, Barista), khai ở màn Bộ phận; Cấp quản lý là ô đi kèm quyền. */
   { k: 'cql', o: 'chuc_vu', t: 'Cấp quản lý', tat: 'Mọi cấp' },
   { k: 'lnv', o: 'loai_nv', t: 'Loại nhân viên', tat: 'Mọi loại' }];
 var nvLocS = { nhom: 'dang', bp: '', ngay: '', tim: '', the: '', dd: '', cv: '', cql: '', lnv: '' };
@@ -99341,7 +99341,7 @@ async function cdcBam(e) {
   }
 }
 
-/* ---- một bộ phận: tên, người phụ trách, người thuộc bộ phận (v706), chức vụ (v950) ----
+/* ---- một bộ phận: tên, người phụ trách, người thuộc bộ phận (v706), chức vụ (v951) ----
    Người thuộc bộ phận đổi ở cả hồ sơ nhân viên và tài khoản app (bo_phan_ns.luu).
    Chức vụ (chuc_vu_ns): cv là danh mục của bộ phận [{cu, ten}] (cu trống là vừa thêm), cvNg là chức vụ
    từng người, cvGoc là chức vụ lúc mở màn. Chức vụ không cấp quyền; ô có quyền là Cấp quản lý. */
@@ -99489,7 +99489,7 @@ async function cdcBpBam(e) {
     cdcKq = await api('vagabond.cham_cong.cai_dat_xem', {});
     var bpCd = JSON.parse(JSON.stringify((cdcKq.cd || {}).bo_phan || {}));
     if (b.ma && r.ma !== b.ma) delete bpCd[b.ma];
-    /* v950: bộ phận đã lưu xong; bước người phụ trách sau đây mà lỗi thì bấm Lưu lại vẫn đúng bộ phận, đúng danh mục. */
+    /* v951: bộ phận đã lưu xong; bước người phụ trách sau đây mà lỗi thì bấm Lưu lại vẫn đúng bộ phận, đúng danh mục. */
     b.ma = r.ma;
     cdcBpNapCv(b, ((r.bo_phan || []).filter(function (x) { return x.ma === r.ma; })[0] || {}).chuc_vu);
     bpCd[r.ma] = { phu_trach: b.phu_trach, toi_da: Math.max(1, b.phu_trach.length, b.toi_da) };

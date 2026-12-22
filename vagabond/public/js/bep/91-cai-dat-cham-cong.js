@@ -439,7 +439,7 @@ async function cdcBam(e) {
   }
 }
 
-/* ---- một bộ phận: tên, người phụ trách, người thuộc bộ phận (v706), chức vụ (v950) ----
+/* ---- một bộ phận: tên, người phụ trách, người thuộc bộ phận (v706), chức vụ (v951) ----
    Người thuộc bộ phận đổi ở cả hồ sơ nhân viên và tài khoản app (bo_phan_ns.luu).
    Chức vụ (chuc_vu_ns): cv là danh mục của bộ phận [{cu, ten}] (cu trống là vừa thêm), cvNg là chức vụ
    từng người, cvGoc là chức vụ lúc mở màn. Chức vụ không cấp quyền; ô có quyền là Cấp quản lý. */
@@ -587,7 +587,7 @@ async function cdcBpBam(e) {
     cdcKq = await api('vagabond.cham_cong.cai_dat_xem', {});
     var bpCd = JSON.parse(JSON.stringify((cdcKq.cd || {}).bo_phan || {}));
     if (b.ma && r.ma !== b.ma) delete bpCd[b.ma];
-    /* v950: bộ phận đã lưu xong; bước người phụ trách sau đây mà lỗi thì bấm Lưu lại vẫn đúng bộ phận, đúng danh mục. */
+    /* v951: bộ phận đã lưu xong; bước người phụ trách sau đây mà lỗi thì bấm Lưu lại vẫn đúng bộ phận, đúng danh mục. */
     b.ma = r.ma;
     cdcBpNapCv(b, ((r.bo_phan || []).filter(function (x) { return x.ma === r.ma; })[0] || {}).chuc_vu);
     bpCd[r.ma] = { phu_trach: b.phu_trach, toi_da: Math.max(1, b.phu_trach.length, b.toi_da) };

@@ -11,7 +11,7 @@ thấy phiếu sản xuất của bếp nào). Đổi ở đây thì đổi cả
 duyệt yêu cầu và phiếu sản xuất không chỉ ra hai bộ phận khác nhau. Người chưa có hồ sơ nhân
 viên (chưa chuyển từ iPOS) thì đổi theo tài khoản app.
 
-v950: màn này khai luôn chức vụ của bộ phận và chọn chức vụ cho từng người (chuc_vu_ns.py).
+v951: màn này khai luôn chức vụ của bộ phận và chọn chức vụ cho từng người (chuc_vu_ns.py).
 
 Khoá người: "E:<mã Employee>" hoặc "U:<email tài khoản>". Chỉ Kế toán và giám đốc.
 """

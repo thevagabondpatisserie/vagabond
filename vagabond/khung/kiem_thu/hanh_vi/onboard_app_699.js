@@ -368,7 +368,7 @@ async function mo(vai, kq) { XEM = kq; LUU_TRA = null; var m = dungMoi(vai); awa
     console.log('  bang bhxh ' + BANG_BHXH.length + ' dong');
   });
 
-  await ca('v950 bộ phận đã khai chức vụ thì chọn trong danh sách, không gõ; đổi bộ phận thì xoá chức vụ không thuộc bộ phận mới; bộ phận chưa khai thì gõ như cũ', async function () {
+  await ca('v951 bộ phận đã khai chức vụ thì chọn trong danh sách, không gõ; đổi bộ phận thì xoá chức vụ không thuộc bộ phận mới; bộ phận chưa khai thì gõ như cũ', async function () {
     var kq = Object.assign(kqMan('', { luu: 1, de_xuat: 1 }), { chuc_vu_bo_phan: { 'Văn phòng - VGB': ['Kế toán viên', 'Thủ quỹ'] } });
     var m = await mo(['VGB - Tuyển dụng'], kq);
     m.g.document.getElementById('ob_chuc_danh').value = 'Nhân viên giao hàng';
