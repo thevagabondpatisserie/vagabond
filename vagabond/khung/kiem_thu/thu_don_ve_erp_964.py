@@ -80,6 +80,7 @@ def _chia():
 	la("gửi y nguyên", chay(da, da, 6), ([], []))
 	la("nháp hạ còn 2", chay(da, da, 2), (["b"], []))
 	la("nháp tăng", chay(da[:1], da[:1] + [b], 6), ([], ["b"]))
+	la("nháp tăng chưa đủ: phần đã chia không tính lại lần nữa", chay(da[:1], da[:1] + [b], 5), ([], []))
 	la("đơn vừa tăng số sau khi lập nháp: giữ dấu cũ, phần thêm chờ", chay([dict(da[0], qty=5)], [dict(da[0], qty=5)], 2), ([], []))
 	la("bù", [t.doc_bu(x) for x in ('{"S": ["A"], "_bu": {"A": 3, "B": -1}}', '{"S": ["A"]}', "hỏng", None, '{"_bu": [1]}')], [{"A": 3.0, "B": 0.0}, {}, {}, {}, {}])
 	la("bù không lẫn vào danh sách đơn", t.doc_danh_sach('{"S": ["A"], "_bu": {"A": 3}}'), {"S": ["A"]})
