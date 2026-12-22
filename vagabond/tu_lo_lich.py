@@ -14,7 +14,7 @@ from vagabond import bo_phan_chung
 from vagabond import cham_cong as cc
 
 BAO_TRUOC_GIO = 24
-COT = "name, ngay, nhan_vien, ho_ten, bo_phan, diem, ca, ten_ca, gio_vao, gio_ra, nghi_giua, trang_thai, phat_sinh, vao_luc, ra_luc, nhuong_luc"
+COT = "name, ngay, nhan_vien, ho_ten, bo_phan, diem, ca, ten_ca, gio_vao, gio_ra, nghi_giua, trang_thai, phat_sinh, vao_luc, ra_luc, nhuong_luc, nhuong_tu, chu_ca"
 
 
 # ------------------------------------------------------------- thuần
@@ -108,6 +108,13 @@ def _lich_khoa(nv, d):
 		(nv, bd - datetime.timedelta(days=1), bd + datetime.timedelta(days=7), (cc.NHAP, cc.DA_GUI, cc.CHO_DUYET)), as_dict=True))
 
 
+def so_dung_ca(d, bo_phan, ca, diem):
+	"""Số người thật sự đứng ca, đọc có khoá: gọi SAU khi khoá bộ phận thì thấy cả ca người khác vừa ghi."""
+	co = frappe.db.sql("select name from `tab" + cc.DT_LICH + "` where ngay=%s and bo_phan=%s and ca=%s and ifnull(diem, '')=%s and ifnull(phat_sinh, 0)=0 and trang_thai in %s for update",
+		(d, bo_phan, ca, diem or "", (cc.NHAP, cc.DA_GUI)), as_dict=True)
+	return len(co) - len(cc.ma_nghi(co))
+
+
 def _nghi(d0, d1, nvs):
 	from vagabond import yeu_cau_ns as yc
 	return yc.nghi_trong(d0, d1, nvs)
@@ -149,7 +156,9 @@ def cho_dang_ky(hs, cd, bd, lua_chon, lich, nghi, som):
 def cho_lich_toi(hs, cd, tu, den, hn):
 	"""Phần thêm của màn Lịch làm việc: ca đồng nghiệp đang nhường mà mình nhận được, ca mình đã nhường xong."""
 	bat, toi_da = cai_dat_bp(cd, hs.bo_phan)
-	xong = [dict(_dang_mo(r)) for r in cc.dong_lich({"nhuong_tu": hs.nhan_vien, "ngay": ["between", [max(tu, hn), den]], "trang_thai": cc.DA_GUI}) if r.nhan_vien != hs.nhan_vien]
+	# Ca qua nhiều tay (A nhường B, B nhường C): cả người chủ ca và người nhường gần nhất đều thấy đã có người nhận.
+	da = {r.name: r for o in ("chu_ca", "nhuong_tu") for r in cc.dong_lich({o: hs.nhan_vien, "ngay": ["between", [max(tu, hn), den]], "trang_thai": cc.DA_GUI}) if r.nhan_vien != hs.nhan_vien}
+	xong = [dict(_dang_mo(r)) for r in sorted(da.values(), key=lambda r: (str(r.ngay), str(r.gio_vao)))]
 	if not bat:
 		return {"tu_lo": 0, "ca_moi": [], "da_nhuong": xong}
 	mo = [r for r in cc.dong_lich({"bo_phan": hs.bo_phan, "ngay": [">=", hn], "nhuong_luc": ["is", "set"], "trang_thai": cc.DA_GUI})
@@ -241,9 +250,7 @@ def nhan_ca(ngay_ca=None, k=None):
 	if d < cc._hom_nay() + datetime.timedelta(days=int(cd["dang_ky_truoc_ngay"] or 0)) or cc.khung_ca(d, c["vao"], c["ra"])[0] <= cc._bay_gio():
 		frappe.throw("Đã quá hạn nhận ca này.")
 	bo_phan_chung.khoa(hs.bo_phan)
-	co = frappe.db.sql("select name from `tab" + cc.DT_LICH + "` where ngay=%s and bo_phan=%s and ca=%s and ifnull(diem, '')=%s and ifnull(phat_sinh, 0)=0 and trang_thai in %s for update",
-		(d, hs.bo_phan, c["ma"], o["diem"] or "", (cc.NHAP, cc.DA_GUI)), as_dict=True)
-	if len(co) - len(cc.ma_nghi(co)) >= int(c.get("so_nguoi") or 0):
+	if so_dung_ca(d, hs.bo_phan, c["ma"], o["diem"]) >= int(c.get("so_nguoi") or 0):
 		frappe.throw("Ca này đã đủ người. Chọn ca khác.")
 	moi = {"ngay": d, "gio_vao": c["vao"], "gio_ra": c["ra"], "nghi_giua": c["nghi_giua"]}
 	loi = ly_do_khong_nhan(moi, _lich_khoa(hs.nhan_vien, d), _nghi(d, d, [hs.nhan_vien]).get(hs.nhan_vien), toi_da)
@@ -312,7 +319,7 @@ def nhan_nhuong(ma=None):
 	if loi:
 		frappe.throw(loi)
 	frappe.db.set_value(cc.DT_LICH, r.name, {"nhan_vien": hs.nhan_vien, "ho_ten": hs.ho_ten, "loai_nv": hs.loai_nv or "", "nhuong_luc": None, "nhuong_bao": 0,
-		"nhuong_tu": r.nhan_vien, "nhuong_tu_ten": r.ho_ten})
+		"nhuong_tu": r.nhan_vien, "nhuong_tu_ten": r.ho_ten, "chu_ca": r.chu_ca or r.get("nhuong_tu") or r.nhan_vien})
 	_ghi_vet(r.name, "%s nhận ca của %s." % (hs.ho_ten, r.ho_ten))
 	_bao(_tai_khoan([r.nhan_vien]), "Ca của bạn đã có người nhận", "%s nhận %s." % (hs.ho_ten, _chu_ca(r)), "/bep/lich-lam-viec", "nhuong-%s" % r.name)
 	return {"ok": 1}

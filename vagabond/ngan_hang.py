@@ -471,6 +471,18 @@ def khop_ten(tu_khoa, danh_muc):
 	return {"ten": "", "goi_y": do[:8], "cach": "khong ro" if do else "khong co"}
 
 
+# Cách khớp không phải đoán: tên đầy đủ, mã, tên thương mại trong BI_DANH. Dò chuỗi con thì không:
+# "BVBank" (Bản Việt) dò ra đúng một dòng nhưng là Timo.
+CACH_CHAC = ("ten day du", "ma ngan hang", "ten thuong mai")
+
+
+def ten_chac(ten, danh_muc=None):
+	"""THUẦN khi truyền danh_muc: tên cũ (iPOS ghi "TPBank") đổi về tên trong danh mục, chỉ khi khớp chắc
+	chắn. Không chắc thì trả "" để người dùng tự chọn: tài khoản nhận lương không được đoán."""
+	kq = khop_ten(ten, doc_danh_muc() if danh_muc is None else danh_muc)
+	return kq["ten"] if kq.get("cach") in CACH_CHAC else ""
+
+
 def chuan_hoa_hoac_bao(tu_khoa, ten_o="Ngân hàng"):
 	"""Doi ve ten chuan, khong doi duoc thi nem loi CO GOI Y.
 

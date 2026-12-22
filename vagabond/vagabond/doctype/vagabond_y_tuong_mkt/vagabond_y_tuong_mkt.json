@@ -1,0 +1,102 @@
+{
+ "actions": [],
+ "creation": "2026-12-22 16:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "ten",
+  "mo",
+  "nguoi_luu",
+  "da_bo",
+  "khoa_tao"
+ ],
+ "fields": [
+  {
+   "fieldname": "ten",
+   "fieldtype": "Data",
+   "label": "Ý tưởng",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "mo",
+   "fieldtype": "Small Text",
+   "label": "Cách làm",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi_luu",
+   "fieldtype": "Link",
+   "options": "User",
+   "label": "Người lưu",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "da_bo",
+   "fieldtype": "Check",
+   "label": "Đã bỏ",
+   "read_only": 1
+  },
+  {
+   "fieldname": "khoa_tao",
+   "fieldtype": "Data",
+   "label": "Khoá chống tạo trùng",
+   "read_only": 1,
+   "hidden": 1,
+   "unique": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-22 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Y Tuong MKT",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "print": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1
+  },
+  {
+   "role": "Marketing",
+   "read": 1,
+   "print": 1,
+   "report": 1
+  },
+  {
+   "role": "Giám đốc",
+   "read": 1,
+   "print": 1,
+   "report": 1
+  },
+  {
+   "role": "AP Giám đốc",
+   "read": 1,
+   "print": 1,
+   "report": 1
+  },
+  {
+   "role": "Sales Manager",
+   "read": 1,
+   "print": 1,
+   "report": 1
+  },
+  {
+   "role": "VGB - Quản lý cửa hàng",
+   "read": 1,
+   "print": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "format:YTM-{YY}-{####}",
+ "title_field": "ten",
+ "track_changes": 1
+}

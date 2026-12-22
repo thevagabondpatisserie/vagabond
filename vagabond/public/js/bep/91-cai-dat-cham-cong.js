@@ -80,6 +80,43 @@ function cdcGan(o, duong, v) {
   x[p[p.length - 1]] = v;
 }
 
+/* THUẦN: ngày lễ của một năm: có sẵn (kể cả ngày đã bỏ) và ngày tự thêm, theo thứ tự ngày. */
+function cdcLeNam(san, them, bo, nam) {
+  var goc = ((san || []).filter(function (x) { return +x.nam === +nam; })[0] || {}).ds || [], co = {};
+  goc.forEach(function (x) { co[x.ngay] = 1; });
+  return goc.map(function (x) { return { ngay: x.ngay, ten: x.ten, san: 1, bo: (bo || []).indexOf(x.ngay) >= 0 }; })
+    .concat((them || []).filter(function (d) { return d.slice(0, 4) === String(nam) && !co[d]; }).map(function (d) { return { ngay: d, ten: 'Tiệm tự thêm', san: 0, bo: false }; }))
+    .sort(function (a, b) { return a.ngay < b.ngay ? -1 : 1; });
+}
+var cdcNamLe = 0;
+function cdcLe(st) {
+  var san = cdcKq.le_san || [], nams = san.map(function (x) { return +x.nam; });
+  (st.ngay_le || []).forEach(function (d) { var n = +d.slice(0, 4); if (nams.indexOf(n) < 0) nams.push(n); });
+  nams.sort();
+  if (nams.indexOf(cdcNamLe) < 0) cdcNamLe = san.length ? +san[0].nam : (nams[0] || 0);
+  var du = san.filter(function (x) { return +x.nam === cdcNamLe; })[0];
+  return '<div style="padding:10px 0;border-top:1px solid #f2f4f7"><div style="font-size:14px;font-weight:700">Ngày lễ, hệ số 3</div><div style="font-size:13px;color:var(--ui-text-2,#475467);margin:2px 0 8px">Điền sẵn theo thông báo của Nhà nước. Tiệm nghỉ Tết khác ngày thì bỏ ngày có sẵn rồi thêm ngày mới.</div>' +
+    ccHang(nams.map(function (n) {
+      return ccNutChip('data-cdcnamle="' + n + '"', n + ' · ' + cdcLeNam(san, st.ngay_le, st.bo_le, n).filter(function (x) { return !x.bo; }).length + ' ngày', null, n === cdcNamLe, '#0f2b46');
+    }).join('')) +
+    (du && !+du.du ? '<div style="font-size:13px;color:#93370d;margin:8px 0 0">Năm ' + cdcNamLe + ' chưa có Tết Nguyên đán, Giỗ Tổ và ngày thứ hai của Quốc khánh. Thêm khi có thông báo.</div>' : '') +
+    cdcLeNam(san, st.ngay_le, st.bo_le, cdcNamLe).map(function (x) {
+      var d = new Date(x.ngay + 'T00:00:00');
+      return '<div style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid #f2f4f7"><div style="flex:1;min-width:0' + (x.bo ? ';opacity:.6' : '') + '"><div style="font-size:14px;font-weight:700' + (x.bo ? ';text-decoration:line-through' : '') + '">' +
+        ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][d.getDay()] + ' ' + x.ngay.slice(8, 10) + '/' + x.ngay.slice(5, 7) + '</div><div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h(x.ten) + (x.bo ? ', đã bỏ' : '') + '</div></div>' +
+        '<button type="button" class="btn gh" data-cdcle="' + x.ngay + '" aria-label="' + (x.bo ? 'Dùng lại' : 'Bỏ') + ' ngày lễ ' + x.ngay.slice(8, 10) + '/' + x.ngay.slice(5, 7) + '" style="margin:0;width:auto;min-height:44px;padding:0 14px">' + (x.bo ? 'Dùng lại' : 'Bỏ') + '</button></div>';
+    }).join('') + '<button type="button" class="btn gh" data-cdclethem="1" style="margin:10px 0 0;width:auto;min-height:44px;padding:0 14px">+ Thêm ngày lễ</button></div>';
+}
+/* Bỏ, dùng lại hay thêm một ngày lễ: ngày có sẵn ghi ở bo_le, ngày khác ghi ở ngay_le. */
+function cdcDoiLe(st, ngay, them) {
+  var san = (cdcKq.le_san || []).some(function (x) { return x.ds.some(function (y) { return y.ngay === ngay; }); });
+  var k = san ? 'bo_le' : 'ngay_le', co = (st[k] || []).indexOf(ngay) >= 0, bo = san ? (them || co) : !them;
+  /* Ngày tự thêm từ trước mà nay đã có sẵn thì gỡ luôn khỏi ngày tự thêm (Codex 943). */
+  ['bo_le', 'ngay_le'].forEach(function (n) { st[n] = (st[n] || []).filter(function (d) { return d !== ngay; }); });
+  if (!bo) st[k] = st[k].concat([ngay]).sort();
+  cdcNamLe = +ngay.slice(0, 4);
+}
+
 /* ---- một nhóm ---- */
 function cdcVeNhom() {
   var s = cdcS, cd = cdcKq.cd, n = CDC_NHOM.filter(function (x) { return x.k === s.nhom; })[0];
@@ -99,7 +136,7 @@ function cdcVeNhom() {
   } else if (s.nhom === 'ca') {
     html = ds('ca', 'ca', function (x) { return [x.vao + ' - ' + x.ra, x.nghi_giua ? 'nghỉ giữa ' + x.nghi_giua + ' phút' : '', 'cần ' + x.so_nguoi + ' người', 'hệ số ' + x.he_so].filter(Boolean).join(' · '); });
   } else if (s.nhom === 'loai_nghi') {
-    html = ds('loai_nghi', 'loại nghỉ', function (x) { return [+x.co_luong ? 'Có lương' : 'Không lương', x.ngay_nam == null ? 'không giới hạn ngày' : x.ngay_nam + ' ngày/năm', x.toi_da_thang == null ? '' : 'tối đa ' + x.toi_da_thang + '/tháng'].filter(Boolean).join(' · '); });
+    html = ds('loai_nghi', 'loại nghỉ', function (x) { return [+x.co_luong ? 'Có lương' : 'Không lương', x.ngay_nam == null ? 'không giới hạn ngày' : x.ngay_nam + ' ngày/năm' + (x.cach_cong === 'thang' ? ', cộng dần mỗi tháng' : ''), x.toi_da_thang == null ? '' : 'tối đa ' + x.toi_da_thang + '/tháng'].filter(Boolean).join(' · '); });
   } else if (s.nhom === 'cham') {
     var kiem = Object.keys(cdcKq.ten_kiem || {}).map(function (k) { return ccNutChip('data-cdckiem="' + k + '"', cdcKq.ten_kiem[k], null, st.kiem === k, '#0f2b46'); }).join('');
     html = cdcThe('<div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#667085);margin:12px 0 6px">CÁCH KIỂM KHI CHẤM CÔNG</div>' + ccHang(kiem) +
@@ -139,7 +176,10 @@ function cdcVeNhom() {
       cdcBat('chan_vuot_thang', 'Vượt mức tối đa mỗi tháng thì không cho nộp', st.chan_vuot_thang, 'Áp cho loại nghỉ có khai Tối đa mỗi tháng. Tắt: vẫn gửi, người duyệt quyết.')) +
       cdcThe('<div style="font-size:15px;font-weight:700;margin-top:12px">Đăng ký ca</div>' +
       cdcBat('dang_ky_ca', 'Cho nhân viên tự đăng ký ca', st.dang_ky_ca, 'Nhân viên chọn ca muốn làm ở Lịch làm việc; người phụ trách nhận vào lịch ở Xếp lịch.') +
-      cdcO('dang_ky_truoc_ngay', 'Đăng ký trước ngày làm ít nhất (ngày)', st.dang_ky_truoc_ngay, '0: đăng ký được cả ca hôm nay.', 'so'));
+      cdcO('dang_ky_truoc_ngay', 'Đăng ký trước ngày làm ít nhất (ngày)', st.dang_ky_truoc_ngay, '0: đăng ký được cả ca hôm nay.', 'so')) +
+      cdcThe('<div style="font-size:15px;font-weight:700;margin-top:12px">Tăng ca</div>' +
+      cdcBat('tang_ca', 'Cho nhân viên gửi tăng ca', st.tang_ca, 'Ra ca trễ từ 30 phút thì app hỏi có làm thêm không. Tới 20 giờ một tháng người phụ trách duyệt, trên 20 tới 40 giờ Kế toán duyệt, quá 40 giờ không gửi được.') +
+      cdcLe(st) + '</div>');
   } else if (s.nhom === 'bp') {
     var bp = (cdcBp && cdcBp.bo_phan) || (cdcKq.ds_bo_phan || []).map(function (b) { return Object.assign({ dung: 1, so_nguoi: 0 }, b); });
     footer = '';
@@ -217,6 +257,9 @@ function cdcVeMot() {
   } else {
     html = cdcThe(cdcO('ten', 'Tên loại nghỉ', x.ten, 'Ví dụ: Nghỉ phép năm') + cdcBat('co_luong', 'Có lương', x.co_luong, '') +
       cdcO('ngay_nam', 'Số ngày mỗi năm', x.ngay_nam, 'Để trống: không giới hạn.', 'so') +
+      '<div style="padding:10px 0;border-top:1px solid #f2f4f7"><div style="font-size:14px;font-weight:700;margin-bottom:6px">Cách cộng ngày phép</div>' +
+      ccHang([['nam', 'Đủ cả năm'], ['thang', 'Cộng mỗi tháng']].map(function (a) { return ccNutChip('data-cdccong="' + a[0] + '"', a[1], null, (x.cach_cong || 'nam') === a[0], '#0f2b46'); }).join('')) +
+      '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px;line-height:1.45">Cộng mỗi tháng: 12 ngày mỗi năm thì mỗi tháng làm được 1 ngày, dư thì cộng dồn. Đang thử việc chưa dùng được. Số còn lại ban đầu nhập ở Nhân sự, Số phép còn lại.</div></div>' +
       cdcO('toi_da_thang', 'Tối đa mỗi tháng (ngày)', x.toi_da_thang, 'Để trống: không giới hạn.', 'so') +
       '<div style="padding:10px 0;border-top:1px solid #f2f4f7"><div style="font-size:14px;font-weight:700;margin-bottom:6px">Áp dụng cho</div>' +
       ccHang([['tat_ca', 'Tất cả'], ['toan_tg', 'Toàn thời gian'], ['ban_tg', 'Bán thời gian']].map(function (a) { return ccNutChip('data-cdcap="' + a[0] + '"', a[1], null, (x.ap_dung || 'tat_ca') === a[0], '#0f2b46'); }).join('')) + '</div>' +
@@ -317,7 +360,7 @@ function cdcGoiNhom(st, nhom) {
   if (nhom === 'ca' || nhom === 'loai_nghi') { var o = {}; o[nhom] = st[nhom]; return o; }
   if (nhom === 'cham') return { kiem: st.kiem, cham_diem_khac: st.cham_diem_khac, ngoai_vi_tri_cho_duyet: st.ngoai_vi_tri_cho_duyet, chup_anh: st.chup_anh, chi_thiet_bi: st.chi_thiet_bi, giu_anh_thang: st.giu_anh_thang, vao_som_phut: st.vao_som_phut, ra_muon_phut: st.ra_muon_phut, nhac_quen_cham: st.nhac_quen_cham, nhac_sau_phut: st.nhac_sau_phut };
   if (nhom === 'tinh') return { theo_ca: st.theo_ca, dung_gio_sua: st.dung_gio_sua, noi_tiep: st.noi_tiep, gio_chuan_phat_sinh: st.gio_chuan_phat_sinh };
-  if (nhom === 'yc') return { yeu_cau: st.yeu_cau, dang_ky_ca: st.dang_ky_ca, dang_ky_truoc_ngay: st.dang_ky_truoc_ngay, chan_het_phep: st.chan_het_phep, chan_vuot_thang: st.chan_vuot_thang };
+  if (nhom === 'yc') return { yeu_cau: st.yeu_cau, dang_ky_ca: st.dang_ky_ca, dang_ky_truoc_ngay: st.dang_ky_truoc_ngay, chan_het_phep: st.chan_het_phep, chan_vuot_thang: st.chan_vuot_thang, tang_ca: st.tang_ca, ngay_le: st.ngay_le || [], bo_le: st.bo_le || [] };
   if (nhom === 'bp') return { bo_phan: st.bo_phan };
   return { sua_sau_tuan_ngay: st.sua_sau_tuan_ngay, sua_sau_khoa_ngay: st.sua_sau_khoa_ngay, ngay_khoa_ky: st.ngay_khoa_ky, gui_luong_tu: st.gui_luong_tu };
 }
@@ -358,10 +401,19 @@ async function cdcBam(e) {
     await cdcMoNhom(t.getAttribute('data-cdcnhom'));
     go(scrCdcNhom); return;
   }
+  if ((t = e.target.closest('[data-cdcle]'))) { cdcDoc(k); cdcDoiLe(s.sua, t.getAttribute('data-cdcle')); cdcVeNhom(); return; }
+  if ((t = e.target.closest('[data-cdcnamle]'))) { cdcDoc(k); cdcNamLe = +t.getAttribute('data-cdcnamle'); cdcVeNhom(); return; }
+  if (e.target.closest('[data-cdclethem]')) {
+    cdcDoc(k);
+    var sua0 = s.sua, le = await hoiNgay('', 'Ngày lễ');
+    if (le && s.sua === sua0) { cdcDoiLe(sua0, le, true); cdcVeNhom(); }
+    return;
+  }
   if (s.sua && s.sua._mot) {
     cdcDocMot(k);
     var x = s.sua._mot;
     if ((t = e.target.closest('[data-cdcap]'))) { x.ap_dung = t.getAttribute('data-cdcap'); cdcVeMot(); return; }
+    if ((t = e.target.closest('[data-cdccong]'))) { x.cach_cong = t.getAttribute('data-cdccong'); cdcVeMot(); return; }
     if ((t = e.target.closest('[data-cdccadiem]'))) {
       var d = t.getAttribute('data-cdccadiem'); x.diem = x.diem || [];
       var vt = x.diem.indexOf(d); if (vt >= 0) x.diem.splice(vt, 1); else x.diem.push(d);
@@ -449,6 +501,7 @@ function scrCdcBp(ma) {
     var b = (cdcBp.bo_phan || []).filter(function (x) { return x.ma === ma; })[0] || { ma: '', ten: '', dung: 1 };
     var v = ((cdcKq.cd || {}).bo_phan || {})[ma] || {};
     cdcBpS = { ma: ma, ten: b.ten, dung: +b.dung ? 1 : 0, phu_trach: (v.phu_trach || []).slice(), toi_da: +v.toi_da || 1, tu_lo: +v.tu_lo ? 1 : 0, gio_tuan: v.gio_tuan == null ? 48 : v.gio_tuan,
+      tu_chay: +v.tu_chay ? 1 : 0, gui_thu: v.gui_thu == null ? 5 : +v.gui_thu, gui_gio: v.gui_gio || '09:00',
       nguoi: (cdcBp.nguoi || []).filter(function (n) { return ma && n.bo_phan === ma; }).map(function (n) { return n.k; }) };
   }
   cdcBpVe();
@@ -469,7 +522,8 @@ function cdcBpVe() {
       '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px">Duyệt yêu cầu, xếp lịch và xem bảng chấm công của bộ phận.</div></div>' +
       (b.ma ? cdcBat('dung', 'Đang dùng', b.dung, 'Tắt khi bộ phận không còn ai. Bộ phận ngừng dùng không hiện ở các ô chọn.') : '')) +
     cdcThe(cdcBat('tu_lo', 'Nhân viên tự lo lịch', b.tu_lo, 'Bật: ca còn thiếu người thì nhân viên bấm Nhận ca là vào lịch, bận thì Nhường ca cho đồng nghiệp hôm đó không có ca. Không ai phải duyệt. Tắt: đăng ký rồi chờ người phụ trách nhận.') +
-      (b.tu_lo ? cdcO('gio_tuan', 'Giờ tối đa mỗi người một tuần', b.gio_tuan, 'Từ 1 tới 48. Quá số này thì không tự nhận thêm ca được.', 'so') : '')) +
+      (b.tu_lo ? cdcO('gio_tuan', 'Giờ tối đa mỗi người một tuần', b.gio_tuan, 'Từ 1 tới 48. Quá số này thì không tự nhận thêm ca được.', 'so') +
+        cdcBat('tu_chay', 'Lịch tự chạy mỗi tuần', b.tu_chay, 'Người toàn thời gian lặp lại lịch tuần trước, người chưa có ca được nhắc, tới giờ thì lịch tự gửi. Còn thiếu người mới báo người phụ trách.') + (b.tu_chay ? tlhGioGui(b) : '') : '')) +
     '<div class="card" style="padding:4px 16px 8px"><div style="display:flex;flex-direction:row;align-items:center;margin:10px 0 2px"><div style="flex:1;font-size:13px;font-weight:700;color:var(--ui-text-2,#667085)">NGƯỜI THUỘC BỘ PHẬN</div>' +
       ccChip(b.nguoi.length + ' người', b.nguoi.length ? 'g' : 'x') + '</div>' +
       (dsNguoi || '<div style="font-size:14px;color:var(--ui-text-2,#475467);padding:10px 0">Chưa có ai.</div>') + '</div>' +
@@ -488,6 +542,8 @@ async function cdcBpBam(e) {
   var b = cdcBpS, t, k = document.querySelector('#vgbBody') || document;
   var o = k.querySelector('[data-cdco="ten"]'); if (o) b.ten = o.value;
   var og = k.querySelector('[data-cdco="gio_tuan"]'); if (og) b.gio_tuan = og.value;
+  var oh = k.querySelector('[data-cdco="gui_gio"]'); if (oh) b.gui_gio = oh.value;
+  var ot = e.target.closest('[data-tlthu]'); if (ot) { b.gui_thu = +ot.getAttribute('data-tlthu'); cdcBpVe(); return; }
   var sw = e.target.closest('[data-cdcb]');
   if (sw) { b[sw.getAttribute('data-cdcb')] = sw.getAttribute('aria-checked') === 'true' ? 0 : 1; cdcBpVe(); return; }
   if ((t = e.target.closest('[data-cdcbpbo]'))) { b.nguoi.splice(+t.getAttribute('data-cdcbpbo'), 1); cdcBpVe(); return; }
@@ -510,6 +566,8 @@ async function cdcBpBam(e) {
   if (!e.target.closest('[data-cdcbpluu]') || cdcBpDang) return;
   if (!String(b.ten || '').trim()) { toast('Ghi tên bộ phận.', 3000); return; }
   if (b.tu_lo && !(+b.gio_tuan >= 1 && +b.gio_tuan <= 48)) { toast('Giờ tối đa mỗi tuần từ 1 tới 48.', 3500); return; }
+  if (b.tu_lo && b.tu_chay && !(b.gui_gio >= '07:00' && b.gui_gio <= '21:00')) { toast('Giờ gửi lịch từ 07:00 tới 21:00.', 3500); return; }
+  if (b.tu_lo && b.tu_chay && !b.phu_trach.length) { toast('Chọn người phụ trách trước, để có người nhận tin khi thiếu người.', 4000); return; }
   cdcBpDang = 1;
   try {
     var r = await api('vagabond.bo_phan_ns.luu', { ma: b.ma, ten: b.ten, nguoi: JSON.stringify(b.nguoi), dung: b.dung });
@@ -519,7 +577,7 @@ async function cdcBpBam(e) {
     cdcKq = await api('vagabond.cham_cong.cai_dat_xem', {});
     var bpCd = JSON.parse(JSON.stringify((cdcKq.cd || {}).bo_phan || {}));
     if (b.ma && r.ma !== b.ma) delete bpCd[b.ma];
-    bpCd[r.ma] = { phu_trach: b.phu_trach, toi_da: Math.max(1, b.phu_trach.length, b.toi_da), tu_lo: b.tu_lo, gio_tuan: b.gio_tuan };
+    bpCd[r.ma] = { phu_trach: b.phu_trach, toi_da: Math.max(1, b.phu_trach.length, b.toi_da), tu_lo: b.tu_lo, gio_tuan: b.gio_tuan, tu_chay: b.tu_chay, gui_thu: b.gui_thu, gui_gio: b.gui_gio };
     if (await cdcLuu({ bo_phan: bpCd })) {
       try { cdcKq = await api('vagabond.cham_cong.cai_dat_xem', {}); } catch (er) { }
       toast('Đã lưu ' + b.ten + (r.them || r.bo ? ': thêm ' + r.them + ', bỏ ' + r.bo + ' người.' : '.'), 4000);

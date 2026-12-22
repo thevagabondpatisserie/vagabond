@@ -522,7 +522,7 @@ var sdApiGoc = api;
 api = async function (method, args) {
   var dk = SD.dk, loai = SD.loai;
   var kq = await sdApiGoc(method, args);
-  try { if (dk && sdLaLuu(loai, method, args) && sdDaTaoPhieu(kq)) sdDaLuu(dk); } catch (e) { }
+  try { if (dk && sdLaLuu(loai, method, args) && sdDaTaoPhieu(kq) && !(SD_MAN[loai].chuaLuu && SD_MAN[loai].chuaLuu(kq))) sdDaLuu(dk); } catch (e) { }
   return kq;
 };
 
@@ -879,6 +879,12 @@ sdKhai('chien_dich', 'scrCrmCd', {
   ten: 'Chiến dịch', lay: function () { return crmCdNhap(); }, dat: function (v) { crmCdKhoiPhuc = v; },
   ma: function (a) { return a[0] || ''; }, tieuDe: sdTieuDe('ten'), luu: ['vagabond.crm.luu_chien_dich']
 });
+/* v964 Mẫu tin Zalo (58, sau 48): ghép bằng dat() vào mzKhoiPhuc, xem scrMauZaloSoan. */
+sdKhai('mau_zalo', 'scrMauZaloSoan', {
+  ten: 'Mẫu tin Zalo', khongO: 1, lay: function () { return mzNhap(); }, dat: function (v) { mzKhoiPhuc = v; },
+  ma: function (a) { return a[0] || ''; }, tieuDe: function (v) { return (v && v.mau && (v.mau.ten_mau || v.mau.tieu_de)) || ''; },
+  luu: ['vagabond.mau_zalo.luu_ban']
+});
 /* v646 Codex 549: màn Gom yêu cầu mua (70, sau 48), ghép bằng dat() vào
    gmKhoiPhuc. Chỉ giữ số thu mua đã sửa (khongO): số máy điền sẵn đổi theo
    phiếu xin mới, điền lại số cũ vào ô là sai. Chốt một nhóm chỉ tính là xong
@@ -946,6 +952,49 @@ sdKhai('de_xuat_mon', 'scrDxmPhieu', {
   ma: function (a) { return a[0] || ''; },
   tieuDe: sdTieuDe('#dxmTen', 'ten_mon'),
   luu: ['vagabond.de_xuat_mon.gui']
+});
+/* v949: Brief thiết kế (75-bai-dang.js, sau 48). Form nằm ở BRF.f (ô chữ, tệp mẫu đã tải lên, khoá lượt gửi);
+   dat() để vào brfKhoiPhuc, màn tự ghép lúc dựng. Gửi hay lưu thành công là xong nháp trên máy. */
+sdKhai('brief', 'scrBrfSoan', {
+  ten: 'Brief thiết kế',
+  lay: function () { return BRF.f || null; },
+  dat: function (v) { brfKhoiPhuc = v || null; },
+  ma: function (a) { return a[0] || ''; },
+  tieuDe: sdTieuDe('#brfTen', 'ten'),
+  luu: ['vagabond.brief_thiet_ke.tao', 'vagabond.brief_thiet_ke.sua'],
+  /* Codex #932: máy khác vừa đổi brief thì máy chủ trả xung_dot, chưa ghi gì: giữ bản nháp. */
+  chuaLuu: function (kq) { return !!(kq && kq.xung_dot); }
+});
+/* v954: Kế hoạch marketing (75-bai-dang.js, sau 48). Form nằm ở KMK.f; dat() để vào kmkKhoiPhuc, màn tự ghép lúc dựng. */
+sdKhai('ke_hoach_mkt', 'scrKmkSoan', {
+  ten: 'Kế hoạch marketing',
+  lay: function () { return KMK.f || null; },
+  dat: function (v) { kmkKhoiPhuc = v || null; },
+  ma: function (a) { return a[0] || ''; },
+  tieuDe: sdTieuDe('#kmkTen', 'ten'),
+  luu: ['vagabond.ke_hoach_marketing.tao', 'vagabond.ke_hoach_marketing.sua'],
+  chuaLuu: function (kq) { return !!(kq && kq.xung_dot); }
+});
+/* v956: Tìm khách sỉ (64-banh-si.js, sau 48). Form ở TKS.f; dat() để vào tksKhoiPhuc, màn tự ghép lúc dựng. */
+sdKhai('tim_khach_si', 'scrTksSoan', {
+  ten: 'Quán sỉ',
+  lay: function () { return TKS.f || null; },
+  dat: function (v) { tksKhoiPhuc = v || null; },
+  ma: function (a) { return a[0] || ''; },
+  tieuDe: sdTieuDe('#tksTen', 'ten'),
+  luu: ['vagabond.tim_khach_si.tao', 'vagabond.tim_khach_si.sua'],
+  chuaLuu: function (kq) { return !!(kq && kq.xung_dot); }
+});
+/* v958: Giảm giá Food App (80-chi-phi-meta.js, sau 48). Giữ mức, ngày, ghi chú ở GGA.f; lãi và tồn không giữ, màn đọc
+   lại từ máy chủ khi mở tiếp. Đợt đã sang bước khác (không sửa được nữa) thì bản nháp hết tác dụng, xoá luôn. */
+sdKhai('giam_gia_app', 'scrGgaLap', {
+  ten: 'Đợt giảm giá',
+  lay: function () { return GGA.f ? ggaNhap(GGA.f) : null; },
+  dat: function (v) { ggaKhoiPhuc = v || null; },
+  ma: function (a) { return a[0] || ''; },
+  tieuDe: sdTieuDe('ten'), khongO: 1,
+  luu: ['vagabond.giam_gia_app.gui'],
+  chuaLuu: function (kq) { return !!(kq && kq.xung_dot && kq.quyen && kq.quyen.sua); }
 });
 /* v838: khai máy và ghi nhật ký bảo trì (45-xuat-kho-them.js, đứng trước 48): ô đang gõ nằm ở
    TBI.f, TBI.g; màn ghép lại từ tbiKhoiPhuc, tbiGhiKhoiPhuc lúc dựng. Lưu thành công là xong nháp. */
@@ -1106,6 +1155,7 @@ gvtManPhieu = sdBoc('gia_thu', 'gvtManPhieu', gvtManPhieu);
 scrSoDuNap = sdBoc('nap_tra_truoc', 'scrSoDuNap', scrSoDuNap);
 scrHoanCoc = sdBoc('hoan_coc', 'scrHoanCoc', scrHoanCoc);
 scrCrmCd = sdBoc('chien_dich', 'scrCrmCd', scrCrmCd);
+scrMauZaloSoan = sdBoc('mau_zalo', 'scrMauZaloSoan', scrMauZaloSoan);
 scrTdViTri = sdBoc('vi_tri_tuyen', 'scrTdViTri', scrTdViTri);
 scrTdThemHs = sdBoc('ho_so_ung_vien', 'scrTdThemHs', scrTdThemHs);
 scrObPhieu = sdBoc('onboard', 'scrObPhieu', scrObPhieu);
@@ -1122,6 +1172,10 @@ scrDuChiThem = sdBoc('du_chi_tay', 'scrDuChiThem', scrDuChiThem);
 scrLichChi = sdBoc('lich_chi', 'scrLichChi', scrLichChi);
 scrDxSua = sdBoc('de_xuat_ct', 'scrDxSua', scrDxSua);
 scrDxmPhieu = sdBoc('de_xuat_mon', 'scrDxmPhieu', scrDxmPhieu);
+scrBrfSoan = sdBoc('brief', 'scrBrfSoan', scrBrfSoan);
+scrKmkSoan = sdBoc('ke_hoach_mkt', 'scrKmkSoan', scrKmkSoan);
+scrTksSoan = sdBoc('tim_khach_si', 'scrTksSoan', scrTksSoan);
+scrGgaLap = sdBoc('giam_gia_app', 'scrGgaLap', scrGgaLap);
 scrTbiSua = sdBoc('thiet_bi', 'scrTbiSua', scrTbiSua);
 scrTbiGhi = sdBoc('bao_tri_ghi', 'scrTbiGhi', scrTbiGhi);
 scrTsGiao = sdBoc('ban_giao_ts', 'scrTsGiao', scrTsGiao);

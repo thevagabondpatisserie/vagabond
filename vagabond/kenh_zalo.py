@@ -84,6 +84,15 @@ TIN = {
 	# mọi bước (tin_ho_so_tt.py), gửi Zalo riêng đích danh (nguoi_giu.py), link mở đúng hồ sơ.
 	"bgd_hstt_cho_duyet": ("Ban giám đốc", "Hồ sơ thanh toán chờ giám đốc duyệt",
 		"Kế toán đã kiểm hồ sơ thanh toán, chờ giám đốc duyệt. Gửi người có vai duyệt giám đốc.", "viec", "cong_no"),
+	# v949 (anh Việt 22/12/2026): bao bì, video Marketing đã duyệt, chờ giám đốc duyệt cuối.
+	"bgd_brief_cho_duyet": ("Ban giám đốc", "Thiết kế chờ giám đốc duyệt",
+		"Marketing đã duyệt bản thiết kế bao bì hoặc video, chờ giám đốc duyệt cuối.", "viec", "don_web"),
+	# v954: kế hoạch marketing có ngân sách (ke_hoach_marketing.py).
+	# v958: đợt giảm giá trên GrabFood, ShopeeFood (giam_gia_app.py), đợt nào cũng chờ giám đốc.
+	"bgd_giam_gia_app": ("Ban giám đốc", "Giảm giá Food App chờ giám đốc duyệt",
+		"Marketing gửi đợt giảm giá trên GrabFood, ShopeeFood: món, mức giảm, lãi còn lại.", "viec", "don_web"),
+	"bgd_ke_hoach_cho_duyet": ("Ban giám đốc", "Ngân sách marketing chờ giám đốc duyệt",
+		"Marketing lập kế hoạch có ngân sách, hoặc tăng ngân sách đã duyệt.", "viec", "don_web"),
 	# v784 (anh Việt duyệt 11/12/2026): nút Gửi BGĐ trên lô chi (lo_chi.gui_bgd).
 	"bgd_lo_chi": ("Ban giám đốc", "Lô chi chờ duyệt lệnh trên MB",
 		"Kế toán bấm Gửi BGĐ trên lô chi đã duyệt: tổng tiền theo nhóm nhà cung cấp, chờ giám đốc duyệt lệnh trên MB.", "viec", "cong_no"),
@@ -423,6 +432,9 @@ TIN = {
 		"Khoá kỳ xong: đã gửi tệp tính lương (người nhận, số người), hoặc lỗi kèm lý do để Kế toán bấm Gửi lại.", "viec", "tuyen_dung"),
 	"ns_bien_dong": ("Nhân sự", "Phiếu biến động nhân sự chờ duyệt",
 		"Quản lý vừa đề xuất nghỉ việc, đổi lương, phụ cấp hay chức vụ của một người: chờ Kế toán hoặc giám đốc duyệt.", "viec", "tuyen_dung"),
+	# v943 (anh Việt 22/12/2026): ho_so_qua_han.bao_ke_toan.
+	"ns_ho_so_qua_han": ("Nhân sự", "Nhân viên quá hạn bổ sung hồ sơ (08:20)",
+		"Nhân viên quá hạn 30 ngày mà hồ sơ còn thiếu, nhắc lại mỗi 7 ngày: tên người, link mở đúng hồ sơ.", "viec", "tuyen_dung"),
 	# v644 (anh Việt duyệt 07/11/2026): bánh đưa lên web chờ Marketing thêm ảnh (banh_web.py).
 	"mkt_banh_cho_anh": ("Marketing", "Bánh mới chờ ảnh trên web",
 		"Ngay khi có người bấm Đưa lên web, và 08:41 mỗi sáng còn bánh chưa có ảnh: khách chưa thấy các bánh này.", "viec", "don_web"),
@@ -443,6 +455,18 @@ TIN = {
 	# v666 (anh Việt 17/11/2026): Marketing gửi giám đốc duyệt; giám đốc duyệt, đồng ý nội dung hay trả lại.
 	"mkt_bai_gd_duyet": ("Marketing", "Giám đốc duyệt hoặc trả lại bài đăng",
 		"Giám đốc vừa duyệt, đồng ý nội dung hoặc trả lại kèm góp ý một bài đăng gửi giám đốc duyệt.", "viec", "don_web"),
+	# v949 (anh Việt 22/12/2026): brief thiết kế (brief_thiet_ke.py), gửi riêng đúng người tới lượt.
+	"mkt_brief": ("Marketing", "Brief thiết kế tới lượt bạn",
+		"Brief mới, đổi yêu cầu, bản chờ duyệt, cần sửa, đã duyệt, tới hạn (08:20): gửi riêng đúng người giữ.", "viec", "don_web"),
+	# v954: việc trong kế hoạch marketing, gửi riêng đúng người được giao.
+	"mkt_ke_hoach": ("Marketing", "Việc kế hoạch marketing của bạn",
+		"Việc mới giao, việc tới hạn (08:20, gom một tin), ngân sách duyệt hay trả lại: gửi riêng đúng người.", "viec", "don_web"),
+	# v956: quán đang chào bánh sỉ (tim_khach_si.py), gửi riêng người phụ trách.
+	# v958: đợt giảm giá Food App được duyệt hay trả lại, gửi riêng người lập.
+	"mkt_giam_gia_app": ("Marketing", "Giảm giá Food App tới lượt bạn",
+		"Đợt giảm giá được duyệt (cần cài trên sàn) hay bị trả lại: gửi riêng đúng người lập.", "viec", "don_web"),
+	"mkt_khach_si_hen": ("Marketing", "Quán sỉ tới hẹn liên hệ",
+		"Quán mới giao cho bạn theo, quán tới ngày hẹn gọi lại (08:20, gom một tin): gửi riêng đúng người phụ trách.", "viec", "don_web"),
 	# v674 (anh Việt 18/11/2026): đọc chi phí quảng cáo Meta (quang_cao_meta.py) bị dừng.
 	"mkt_meta_loi": ("Marketing", "Đọc chi phí quảng cáo Meta bị dừng",
 		"Mã Meta hết hạn, thiếu quyền hoặc bị từ chối: số chi quảng cáo ngừng cập nhật. Mỗi lỗi báo một lần mỗi ngày.", "canh_bao", "he_thong"),
@@ -472,6 +496,14 @@ TIN_GOP, GOP = tin_gop.dung_danh_muc(TIN, BO_PHAN)
 # gửi. Mã kiểm -> hàm(nguon) trả True nếu việc vẫn cần làm. Chỉ tra trong bảng
 # này, không gọi hàm theo tên tuỳ ý.
 DIEU_KIEN = {
+	# v949: brief thiết kế đã sang bước khác thì bỏ tin của bước cũ.
+	"brief_con_mo": "vagabond.brief_thiet_ke.con_mo",
+	# v954: kế hoạch marketing đã qua bước đó, hoặc hết việc tới hạn, thì bỏ tin.
+	"ke_hoach_mkt_con_mo": "vagabond.ke_hoach_marketing.con_mo",
+	# v956: quán đã đổi người, đã đóng hoặc hết quán tới hẹn thì bỏ tin.
+	# v958: đợt giảm giá đã qua bước đó thì bỏ tin.
+	"giam_gia_app_con_mo": "vagabond.giam_gia_app.con_mo",
+	"tim_khach_si_con_mo": "vagabond.tim_khach_si.con_mo",
 	# v712: tin nhắc quên chấm công bị giữ qua giờ im; mọi người trong tin đã chấm hoặc ca đã qua thì bỏ.
 	"quen_cham": "vagabond.cham_cong.con_quen_cham",
 	# v752: nhắc việc của ca đã xong, đã báo không làm được hoặc đã quá hạn thì bỏ.
@@ -495,6 +527,8 @@ DIEU_KIEN = {
 	"banh_cho_anh": "vagabond.banh_web.con_cho_anh",
 	# v802: phiếu điều chuyển trong tin đã được kho nhận xác nhận hết (hoặc huỷ) thì bỏ.
 	"dc_chua_nhan": "vagabond.tin_kho.con_chua_nhan",
+	# v943: nhân viên đã bổ sung đủ hồ sơ thì bỏ tin.
+	"ho_so_qua_han": "vagabond.ho_so_qua_han.con_qua_han",
 	# v930: hồ sơ thanh toán đã sang bước khác thì bỏ tin của bước cũ.
 	"hstt_cho_ke_toan": "vagabond.tin_ho_so_tt.con_cho_ke_toan",
 	"hstt_cho_giam_doc": "vagabond.tin_ho_so_tt.con_cho_giam_doc",
@@ -509,6 +543,7 @@ DIEU_KIEN = {
 SOAN_LAI = {
 	"viec_chua_xong": "vagabond.cong_viec.soan_lai_nhac",
 	"dc_chua_nhan": "vagabond.tin_kho.soan_lai_chua_nhan",
+	"ho_so_qua_han": "vagabond.ho_so_qua_han.soan_lai",
 }
 BO_QUA = "Bỏ qua (đã xử lý)"
 CHO_GUI = "Chờ gửi"
@@ -570,6 +605,13 @@ def chu_chua_nhom(loai, chu_de, nguon=None, ma_tin=None):
 # lọc cần nhận thì khai ở đây một mã MỐC đã có: nhóm nào đang nhận mã mốc thì bản
 # vá của bản đó tích thêm mã mới (tich_theo_moc). Nhóm để trống Tin nhận vẫn nhận tất.
 TIN_MOC = {
+	"mkt_brief": "mkt_bai_cho_duyet",
+	"bgd_brief_cho_duyet": "bgd_app_cho_duyet",
+	"mkt_ke_hoach": "mkt_bai_cho_duyet",
+	"mkt_khach_si_hen": "mkt_bai_cho_duyet",
+	"mkt_giam_gia_app": "mkt_bai_cho_duyet",
+	"bgd_giam_gia_app": "bgd_app_cho_duyet",
+	"bgd_ke_hoach_cho_duyet": "bgd_app_cho_duyet",
 	"mkt_bai_gd_duyet": "mkt_bai_cho_duyet",
 	"bh_weborder_moi": "bh_goi_mon_tai_ban",
 	# v727: nhóm đang nhận tin đơn giao mới nhận thêm tin tài xế GreenSM huỷ.
@@ -1452,7 +1494,7 @@ def cat_dong(ds, toi_da=12, don_vi="đơn"):
 
 def bao(loai, chu_de, tieu_de, dong=None, link=None, khoa=None, nguoi=None, han=None, kiem=None, nguon=None,
 		ma_tin=None, noi_dung=None, anh=None, dau=None, chi_chat=None, nguoi_giu=None, mang=None, vai_giu=None,
-		tru_giu=None):
+		tru_giu=None, chuong_giu=1):
 	"""Điểm gọi DUY NHẤT cho mọi nơi trong app. Không ném lỗi ra ngoài, TRỪ lỗi làm chết
 	cả giao dịch (deadlock, chờ khoá quá hạn): khi đó chứng từ phải dừng, không được báo
 	thành công trong khi cơ sở dữ liệu đã rollback (Codex #428 vòng 12).
@@ -1473,6 +1515,7 @@ def bao(loai, chu_de, tieu_de, dong=None, link=None, khoa=None, nguoi=None, han=
 	nguoi_giu, mang, vai_giu, tru_giu (v930, nguoi_giu.py): gửi Zalo riêng ĐÚNG người giữ việc thay
 	vì cả bộ phận. nguoi_giu: user, danh sách user (một bậc) hay danh sách bậc; mang: mã mảng
 	(nguoi_giu.MANG) làm bậc sau cùng; vai_giu: vai phải còn có; tru_giu: user không được nhận.
+	chuong_giu=0 (v940): nơi phát đã giao việc kèm chuông app thì người giữ chưa nối Zalo không bị rung lần hai.
 	Không bậc nào có người hợp lệ nhận Zalo thì gửi cả bộ phận như cũ.
 
 	Codex #425: ghi tin vào sổ ("Chờ gửi") NGAY TRONG giao dịch của chứng từ,
@@ -1484,10 +1527,19 @@ def bao(loai, chu_de, tieu_de, dong=None, link=None, khoa=None, nguoi=None, han=
 		tin = {"loai": loai, "chu_de": chu_de, "tieu_de": tieu_de, "dong": list(dong or []),
 			"link": link, "khoa": khoa, "nguoi": nguoi, "han": han, "kiem": kiem, "nguon": nguon,
 			"ma_tin": ma_tin, "noi_dung": noi_dung, "anh": anh, "dau": dau, "chi_chat": chi_chat}
+		if not nguoi_giu and not mang and not chi_chat:
+			# v940: tin kế toán chưa có người giữ riêng thì đi theo người giữ mảng (một nguồn
+			# nguoi_giu.MANG_CUA_MA); mảng trống thì cả phòng như cũ.
+			from vagabond import nguoi_giu as ng
+
+			mang = ng.mang_cua(ma_tin)
 		if nguoi_giu or mang:
 			from vagabond import nguoi_giu as ng
 
 			tin["bac"] = ng.bac_hop_le(nguoi_giu, mang, vai_giu, tru_giu)
+			if not chuong_giu:
+				# v940: nơi phát đã tự giao việc kèm chuông (giao_viec) thì không rung lần hai.
+				tin["khong_chuong"] = 1
 		ten = _ghi_hop_thu(tin)
 		if ten:
 			frappe.db.after_commit.add(lambda: _xep(ten))
@@ -1560,7 +1612,7 @@ def _ghi_hop_thu(tin):
 		from vagabond import nguoi_giu as ng
 
 		nhan, chuong, _ = ng.chon(nhan, [n for n in tat_ca if n.get("rieng")], tin["bac"], tin.get("ma_tin"), GOP)
-		if chuong:
+		if chuong and not tin.get("khong_chuong"):
 			lk, td, kh = link, tin.get("tieu_de"), tin.get("khoa")
 			frappe.db.after_commit.add(lambda: ng.bao_chuong(chuong, td, lk, kh))
 	for n in nhan:

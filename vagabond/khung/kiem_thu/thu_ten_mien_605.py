@@ -43,6 +43,20 @@ def _tat():
 			la("chính không mở nội bộ " + h + d, dich_chuyen_huong(h, d), "/")
 
 
+@ca("v957 khách gõ đường ERP, đăng nhập nội bộ trên tên miền khách thì về trang đặt bánh; app, erp, hr, delivery và API không đổi")
+def _cua_noi_bo():
+	from vagabond import ten_mien as t
+	khach = ("thevagabondpatisserie.com", "www.thevagabondpatisserie.com", "order.thevagabondpatisserie.com")
+	noi_bo = ("/app", "/app/user", "/APP", "/desk", "/desk/user", "/apps", "/me", "/login", "/login/")
+	for bat in (True, False):
+		la("về trang đặt bánh", [(m, d) for m in khach for d in noi_bo if t.chuyen_ten_mien(m, d, "GET", "redirect-to=%2Fdesk", bat) != ("/", 302)], [])
+	la("biên tập web đăng nhập ở app", t.chuyen_ten_mien(khach[0], "/login", "GET", "redirect-to=/bien-tap-web", True), ("https://app.thevagabondpatisserie.com/bien-tap-web", 302))
+	la("đường khách, API, đặt lại mật khẩu giữ nguyên", [d for d in ("/mon/x", "/thanh-vien", "/tt/x", "/xhd", "/api/method/login", "/assets/app.js", "/update-password", "/application")
+		if t.chuyen_ten_mien(khach[0], d, "GET", "", True)], [])
+	la("POST không chuyển", t.chuyen_ten_mien(khach[0], "/login", "POST", "", True), None)
+	la("tên miền khác không đổi", [m for m in (t.MIEN_APP, t.MIEN_DESK, "vagabond.s.frappe.cloud", "localhost") for d in noi_bo if t.chuyen_ten_mien(m, d, "GET", "", True)], [])
+
+
 @ca("v605 order. và www. chuyển 301 về tên miền chính, giữ đường và chuỗi hỏi")
 def _order_www():
 	la("order /banh", _c("order." + CHINH, "/banh"), ("https://%s/banh" % CHINH, 301))
@@ -78,7 +92,7 @@ def _chinh():
 			"/wp-login.php", "/cart/", "/checkout/", "/my-account/", "/category/news/", "/author/tvp-editor/", "/SHOP/"):
 		la("WP " + d, _c(CHINH, d), ("/", 301))
 	for d in ("/banh", "/banh/xong/T", "/dat-ban", "/thanh-vien", "/xhd", "/tt/x", "/chinh-sach-bao-mat",
-			"/login", "/robots.txt", "/sitemap.xml", "/favicon.ico", "/endless", "/enx", "/productx"):
+			"/robots.txt", "/sitemap.xml", "/favicon.ico", "/endless", "/enx", "/productx"):
 		la("đi thẳng " + d, _c(CHINH, d), None)
 
 

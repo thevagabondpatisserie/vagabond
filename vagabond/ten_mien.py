@@ -34,6 +34,8 @@ MIEN_KHACH = "order.thevagabondpatisserie.com"
 MIEN_CHINH = "thevagabondpatisserie.com"
 # v930 (anh Việt 21/12/2026): link theo dõi giao hàng gửi khách. Xem theo_doi_giao.py.
 MIEN_GIAO = "delivery.thevagabondpatisserie.com"  # trùng theo_doi_giao_thuan.MIEN_GIAO, ca thu_theo_doi_giao_930 chốt
+# v944 (anh Việt 22/12/2026): trang Biến động nhân sự cho Phòng Nhân sự bên ngoài. Xem trang_doi_tac_ns.py.
+MIEN_NS = "hr.thevagabondpatisserie.com"
 CAC_MIEN_KHACH = (MIEN_KHACH, MIEN_CHINH, "www." + MIEN_CHINH)
 
 # Trang chu cua tung mien.
@@ -255,6 +257,20 @@ DAU_BAI_WP = ("/the-vagabond-nhung-nguoi-lam-banh-lang-thang-tim-cai-dep",)
 KHONG_CHUYEN = ("/api/", "/assets/", "/files/", "/private/", "/socket.io/", "/.well-known/", "/backups/")
 
 
+def cua_noi_bo(duong, chuoi_hoi=""):
+	"""THUẦN v957 (anh Việt 22/12/2026: khách từng vào nhầm link ERP): đường nội bộ gõ trên tên miền khách
+	thì về đâu. "" là không phải đường nội bộ.
+
+	Frappe tự chuyển /app sang /desk rồi sang /login TRƯỚC khi dựng trang, nên `ap_luat` không chặn kịp:
+	đo trên site thật, thevagabondpatisserie.com/app hiện màn đăng nhập ERP. Phải chặn ở before_request.
+	/update-password để yên: link đặt lại mật khẩu trong thư đã gửi có thể mang tên miền này.
+	Nhân viên mở trang biên tập web trên tên miền khách thì đăng nhập ở tên miền app."""
+	d = _sach(duong).lower()
+	if d == "/login" and "bien-tap-web" in str(chuoi_hoi or ""):
+		return "https://%s/bien-tap-web" % MIEN_APP
+	return "/" if _la_desk(d) or d in ("/login", "/apps", "/me") else ""
+
+
 def chuyen_ten_mien(host, duong, phuong_thuc="GET", chuoi_hoi="", bat=False, vue=True):
 	"""THUẦN: (địa chỉ đích, mã) nếu lượt này phải chuyển, None nếu cho đi tiếp.
 
@@ -271,9 +287,12 @@ def chuyen_ten_mien(host, duong, phuong_thuc="GET", chuoi_hoi="", bat=False, vue
 	m = _mien(host)
 	if m not in (MIEN_KHACH, MIEN_CHINH, MIEN_WWW):
 		return None
+	goc = "/" + str(duong or "").lstrip("/")
+	noi_bo = cua_noi_bo(goc, chuoi_hoi)
+	if noi_bo:
+		return (noi_bo, 302)
 	if m == MIEN_KHACH and not bat:
 		return None
-	goc = "/" + str(duong or "").lstrip("/")
 	if any(goc.startswith(x) or goc == x.rstrip("/") for x in KHONG_CHUYEN):
 		return None
 	hoi = str(chuoi_hoi or "").lstrip("?")
@@ -311,6 +330,17 @@ def cong_tac_mien_chinh():
 
 
 
+def chuyen_mien_ns(host, duong):
+	"""THUẦN v944: tên miền hr chỉ phát trang nhân sự ở "/". Đường khác về "/", để người ngoài không thấy
+	app, Desk hay trang đăng nhập nội bộ trên tên miền này. Trả "" nếu cho đi tiếp."""
+	if _mien(host) != MIEN_NS:
+		return ""
+	d = "/" + str(duong or "").lstrip("/")
+	if d == "/" or d in ("/favicon.ico", "/robots.txt") or any(d.startswith(x) for x in ("/api/", "/assets/", "/.well-known/")):
+		return ""
+	return "/"
+
+
 def truoc_request():
 	"""Hook before_request. Chỉ đọc Cài đặt khi tên miền thuộc ba tên miền khách.
 
@@ -331,6 +361,9 @@ def truoc_request():
 			from vagabond import theo_doi_giao_thuan
 
 			kq = theo_doi_giao_thuan.chuyen_mien_giao(req.host, req.path)
+			kq = (kq, 302) if kq else None
+		elif m == MIEN_NS:
+			kq = chuyen_mien_ns(req.host, req.path)
 			kq = (kq, 302) if kq else None
 		elif m not in (MIEN_KHACH, MIEN_CHINH, MIEN_WWW):
 			return

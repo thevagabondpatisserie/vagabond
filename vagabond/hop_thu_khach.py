@@ -21,11 +21,13 @@ và quản trị đọc được (VAI_XEM), mỗi tin gửi đi ghi người g�
 
 import json
 import secrets
+import time
 
 import frappe
 from frappe.utils import cint, get_datetime, now_datetime
 
 from vagabond import hop_thu_thuan as t
+from vagabond import pancake_tin_thuan as P
 
 DT_HT = "Vagabond Hoi Thoai"
 DT_TIN = "Vagabond Tin Nhan"
@@ -155,11 +157,14 @@ def _xac_nhan_chua_ro(ht, tin, ma_tin):
 		frappe.db.set_value(DT_TIN, r[0].name, {"trang_thai": "Đã gửi", "loi": "", "ma_tin": ma_tin})
 
 
-def ghi_tin(tin):
+def ghi_tin(tin, nguon="Meta"):
 	"""Ghi một tin từ kênh vào sổ. Trả tên tin vừa ghi, hoặc "" (kênh tắt, tin
-	trùng, tin vọng của chính mình). Gọi trong giao dịch của cửa nhận."""
+	trùng, tin vọng của chính mình). Gọi trong giao dịch của cửa nhận.
+	nguon (v964): cửa đưa tin vào; Facebook, Instagram chỉ nhận từ cửa đang chọn, không ghi hai lần."""
 	c = cd()
 	if tin.get("kenh") not in t.KENH or not nhan_bat(c, tin["kenh"]):
+		return ""
+	if tin["kenh"] in P.KENH and P.qua_pancake(c, tin["kenh"]) != (nguon == "Pancake"):
 		return ""
 	ma_tin = "%s:%s" % (tin["kenh"], tin["ma_tin"])
 	if frappe.db.exists(DT_TIN, {"ma_tin": ma_tin}):
@@ -387,7 +392,8 @@ def lay_ten(ht):
 	"""Việc nền: tên và ảnh đại diện của khách trên kênh (Facebook, Instagram, Zalo).
 	Lỗi thì để nguyên tên tạm, không làm hỏng gì."""
 	h = frappe.db.get_value(DT_HT, ht, ["kenh", "ma_khach_kenh", "khach", "ten_kenh_khach"], as_dict=True)
-	if not h:
+	if not h or P.qua_pancake(cd(), h.kenh):
+		# Nguồn Pancake: tên khách đã đi kèm tin, không hỏi Meta (ứng dụng có thể chưa được duyệt).
 		return
 	ten, anh = "", ""
 	try:
@@ -494,6 +500,10 @@ def _gui_kenh(h, chu, msg=None):
 	msg (v764): thân tin đúng khuôn của kênh (thẻ món, hop_thu_thuan.goi_the_mon); không có thì gửi chữ."""
 	if frappe.flags.get("vagabond_kiem_that"):
 		raise LoiGui("Đang chạy kiểm thử tích hợp, không gửi tin ra ngoài.")
+	if P.qua_pancake(cd(), h.kenh):
+		from vagabond import pancake_tin
+
+		return pancake_tin.gui(h, (msg or {}).get("text") or chu)
 	if h.kenh in ("facebook", "instagram"):
 		tok = _token_trang()
 		j = _graph("POST", "me/messages", tok, than={"recipient": {"id": h.ma_khach_kenh},
@@ -724,7 +734,8 @@ def gui_the(ht, ma_ds, chu_kem, nguon, nguoi, khoa, tin_khach_cuoi=None):
 	kenh = frappe.db.get_value(DT_HT, ht, "kenh")
 	if not kenh:
 		frappe.throw("Không tìm thấy hội thoại.")
-	goi_ds = t.goi_the_mon(kenh, the, str(chu_kem or "").strip()[:TRAN_TIN])
+	chu_kem = str(chu_kem or "").strip()[:TRAN_TIN]
+	goi_ds = P.goi_the_mon(the, chu_kem) if P.qua_pancake(cd(), kenh) else t.goi_the_mon(kenh, the, chu_kem)
 	da = 0
 	for g in goi_ds:
 		kq = gui_trong_khoa(ht, g["chu"], nguon, nguoi, "%s:%s" % (khoa, g["vai"]), tin_khach_cuoi=tin_khach_cuoi, goi=g)
@@ -771,6 +782,9 @@ COT_DS = ("name", "kenh", "ten_hien", "ten_kenh_khach", "anh_dai_dien", "khach",
 def danh_sach(tt="", kenh="", so_ngay=1, tim="", bat_dau=0, giai_doan="", loai=""):
 	"""Màn Chat tư vấn khách: dòng hội thoại kèm số đếm từng chip trên ĐỦ bộ lọc."""
 	_kiem()
+	from vagabond import pancake_tin
+
+	pancake_tin.nhac_quet(cd())
 	bay_gio = now_datetime()
 	bg = _sql_luc(bay_gio)
 	so_ngay = cint(so_ngay)
@@ -1337,6 +1351,9 @@ def _ket_noi(c):
 		"bat": cint(c.get("bat")),
 		"len_don_erp": cint(c.get("len_don_erp")),
 		"sua_don_pancake": cint(c.get("sua_don_pancake")),
+		# v964: mọi đơn thành đơn đặt trước ERP; Facebook, Instagram chọn nhận tin từ Meta hay Pancake.
+		"don_ve_erp": cint(c.get("don_ve_erp")),
+		"pancake": [_nguon_pancake(c, k) for k in P.KENH],
 		"kenh": [{"ma": k, "ten": t.TEN_KENH[k], "o_nhan": O_KENH[k][0], "o_gui": O_KENH[k][1],
 			"nhan": 1 if cint(c.get(O_KENH[k][0])) else 0, "gui": 1 if cint(c.get(O_KENH[k][1])) else 0} for k in t.KENH],
 		"khoa": {
@@ -1349,6 +1366,15 @@ def _ket_noi(c):
 		# v749: lần gần nhất Zalo gửi sự kiện về, khớp chữ ký hay bị từ chối vì sao.
 		"zalo_ky": _dau_ky_zalo(),
 	}
+
+
+def _nguon_pancake(c, k):
+	from vagabond import pancake_tin
+
+	o = P.O[k]
+	return {"kenh": k, "ten": t.TEN_KENH[k], "o_nguon": o["nguon"], "o_trang": o["trang"], "o_ma": o["ma"],
+		"nguon": "Pancake" if P.qua_pancake(c, k) else "Meta", "trang": c.get(o["trang"]) or "",
+		"co_ma": 1 if _khoa_cd(c, o["ma"]) else 0, "tt": pancake_tin.tinh_trang(k)}
 
 
 def _dau_ky_zalo():
@@ -1370,12 +1396,28 @@ def luu_ket_noi(du_lieu=None):
 	if loi:
 		frappe.throw(" ".join(loi))
 	c = cd()
+	truoc = {k: P.qua_pancake(c, k) for k in P.KENH}
 	for k, v in thay.items():
 		c.set(k, v)
+	loi = P.kiem_nguon(lambda o: _gia_tri_sau(c, o, thay), thay) + t.loi_hai_cong_tac_don(c)
+	if loi:
+		frappe.throw(" ".join(loi))
+	for k in P.KENH:
+		if P.qua_pancake(c, k) and not truoc[k]:
+			# Vừa chuyển sang Pancake: chỉ nhận tin từ lúc này, không đổ lại lịch sử cũ thành tin mới.
+			c.set(P.O[k]["tu"], int(time.time()))
+			c.set(P.O[k]["moc"], 0)
 	c.flags.ignore_permissions = True
 	c.save()
 	frappe.db.commit()
 	return _ket_noi(cd())
+
+
+def _gia_tri_sau(c, o, thay):
+	"""Giá trị ô sau khi lưu; ô khoá không gõ lại thì đọc khoá đang có."""
+	if o in P.O_MA and o not in thay:
+		return _khoa_cd(c, o)
+	return c.get(o)
 
 
 @frappe.whitelist(methods=["POST"])

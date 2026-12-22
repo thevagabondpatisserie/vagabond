@@ -1,0 +1,90 @@
+{
+ "actions": [],
+ "creation": "2026-12-22 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "vong",
+  "so",
+  "chu",
+  "tep",
+  "x",
+  "y",
+  "nguoi",
+  "luc",
+  "sua_vong"
+ ],
+ "fields": [
+  {
+   "fieldname": "vong",
+   "fieldtype": "Int",
+   "label": "Góp ý cho bản số",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "so",
+   "fieldtype": "Int",
+   "label": "Số",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "chu",
+   "fieldtype": "Small Text",
+   "label": "Nội dung góp ý",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "tep",
+   "fieldtype": "Data",
+   "label": "Dòng tệp được ghim",
+   "read_only": 1
+  },
+  {
+   "fieldname": "x",
+   "fieldtype": "Float",
+   "label": "Vị trí ngang (%)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "y",
+   "fieldtype": "Float",
+   "label": "Vị trí dọc (%)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi",
+   "fieldtype": "Link",
+   "label": "Người góp ý",
+   "read_only": 1,
+   "options": "User"
+  },
+  {
+   "fieldname": "luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sua_vong",
+   "fieldtype": "Int",
+   "label": "Đã sửa ở bản số",
+   "read_only": 1,
+   "in_list_view": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-22 14:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Brief Gop Y",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "editable_grid": 0
+}
