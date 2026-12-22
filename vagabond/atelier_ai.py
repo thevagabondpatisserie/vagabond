@@ -575,8 +575,9 @@ def _doc_doanh_so(so_ngay, tim, nguoi):
 	n = min(max(n, 1), ai.TOI_DA_NGAY_DOANH_SO)
 	from frappe.utils import add_days
 	tu = add_days(nowdate(), -(n - 1))
-	dk = ["s.docstatus = 1", "s.posting_date >= %(tu)s"]
-	tham = {"tu": tu}
+	den = nowdate()
+	dk = ["s.docstatus = 1", "s.posting_date between %(tu)s and %(den)s"]
+	tham = {"tu": tu, "den": den}
 	if cty:
 		dk.append("s.company in %(cty)s")
 		tham["cty"] = tuple(cty)
@@ -586,7 +587,7 @@ def _doc_doanh_so(so_ngay, tim, nguoi):
 	ds = frappe.db.sql("""select i.item_code ma, max(i.item_name) ten, sum(i.qty) so, sum(i.base_net_amount) tien,
 		count(distinct s.name) so_hd from `tabSales Invoice Item` i join `tabSales Invoice` s on s.name = i.parent
 		where %s group by i.item_code order by so desc limit 30""" % " and ".join(dk), tham, as_dict=True)
-	return {"tu_ngay": str(tu), "den_ngay": nowdate(), "dong": [{"ma": r.ma, "ten": r.ten, "so_ban": float(r.so or 0),
+	return {"tu_ngay": str(tu), "den_ngay": str(den), "dong": [{"ma": r.ma, "ten": r.ten, "so_ban": float(r.so or 0),
 		"tien_truoc_thue": int(round(float(r.tien or 0))), "so_hoa_don": int(r.so_hd or 0)} for r in ds]}
 
 

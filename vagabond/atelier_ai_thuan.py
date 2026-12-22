@@ -128,7 +128,7 @@ _MAU_MON_CU_THE = re.compile(r"\b(?:banh|mon|croissant|tart|entremet|cookie|mous
 
 _MAU_LICH = (
 	("sang", re.compile(r"\b(?:moi sang|hang sang|moi ngay|hang ngay|sang nao)\b")),
-	("tuan", re.compile(r"\b(?:moi tuan|hang tuan|dau tuan|thu hai hang tuan)\b")),
+	("tuan", re.compile(r"\b(?:moi tuan|hang tuan|dau tuan|cuoi tuan|moi (?:thu (?:hai|ba|tu|nam|sau|bay)|chu nhat)|(?:thu (?:hai|ba|tu|nam|sau|bay)|chu nhat) hang tuan)\b")),
 	("thang", re.compile(r"\b(?:moi thang|hang thang|dau thang|dau moi thang|ngay 1)\b")),
 )
 

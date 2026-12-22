@@ -170,6 +170,21 @@ def _quyen_nguon():
 		ds = aa._doc_doanh_so(7, h, "Administrator")
 	la("doanh số 7 ngày (lọc món của ca, không đọc số thật): dòng chỉ có cột món, số, tiền, số hoá đơn", sorted({k for d in ds["dong"] for k in d}) or
 		["ma", "so_ban", "so_hoa_don", "ten", "tien_truoc_thue"], ["ma", "so_ban", "so_hoa_don", "ten", "tien_truoc_thue"])
+	# Codex #924: hoá đơn ngày tương lai không vào doanh số N ngày gần nhất. Hai hoá đơn GIẢ chèn thẳng bảng (không
+	# qua submit nên không đụng hoá đơn điện tử), trong điểm lưu của ca: hôm nay 3 cái, ngày mai 5 cái cùng món của ca.
+	from frappe.utils import add_days, nowdate
+	cty = frappe.db.get_value("Company", {}, "name")
+	for i, (ngay, sl) in enumerate(((nowdate(), 3), (add_days(nowdate(), 1), 5))):
+		si = "KT941-%s-%d" % (h, i)
+		frappe.db.sql("""insert into `tabSales Invoice` (name, docstatus, posting_date, company, creation, modified)
+			values (%s, 1, %s, %s, now(), now())""", (si, ngay, cty))
+		frappe.db.sql("""insert into `tabSales Invoice Item` (name, parent, parenttype, parentfield, idx, item_code, item_name,
+			qty, base_net_amount, docstatus, creation, modified) values (%s, %s, 'Sales Invoice', 'items', 1, %s, %s, %s, %s, 1, now(), now())""",
+			(si + "-1", si, ma, "Bánh Noel giả %s" % h, sl, sl * 450000))
+	with _La("Administrator"):
+		ds2 = aa._doc_doanh_so(7, h, "Administrator")
+	la("doanh số 7 ngày: chỉ hoá đơn tới hôm nay (3 cái), hoá đơn ngày mai không tính", ds2["dong"],
+		[{"ma": ma, "ten": "Bánh Noel giả %s" % h, "so_ban": 3.0, "tien_truoc_thue": 1350000, "so_hoa_don": 1}])
 	with _La(kho):
 		tk = aa._doc_ton_kho(h)
 	la("tồn kho: tìm món của ca chạy được, dòng theo kho", (isinstance(tk.get("dong"), list), all(d["ma"] == ma for d in tk["dong"])), (True, True))

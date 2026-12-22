@@ -35,6 +35,18 @@ def _nguon_theo_viec():
 		[True, True, False])
 
 
+@ca("v941 Codex #924: câu gợi ý và lời dặn nói ngày trong tuần ra lịch Mỗi tuần; mọi gợi ý App AI ra đúng lịch câu nói")
+def _lich_theo_cau():
+	from vagabond import atelier_core as ac
+	la("Mỗi thứ Hai, thứ Sáu hằng tuần, mỗi chủ nhật: Mỗi tuần", [ai.goi_y_lich("Mỗi thứ Hai viết caption"),
+		ai.goi_y_lich("Thứ Sáu hằng tuần báo món bán ít"), ai.goi_y_lich("Mỗi chủ nhật tóm tắt")], ["tuan", "tuan", "tuan"])
+	la("nói thứ Hai tuần trước (không phải lịch): khi bấm nút", ai.goi_y_lich("Thứ hai tuần trước bán gì"), "tay")
+	mong = {"Caption món bán chạy": "tuan", "Món bán chạy, món bán ít": "sang", "Nguyên liệu sắp hết": "sang",
+		"Nguồn trái cây theo mùa": "thang"}
+	la("bốn gợi ý App AI: lịch lưu theo câu gợi ý", {g["ten"]: ai.mac_dinh(g["cau"])["lich"] for g in ac.GOI_Y
+		if g.get("loai") == ai.LOAI}, mong)
+
+
 @ca("v941 App AI: lời dặn thiếu thì máy hỏi lại trước khi chạy (món nào, đăng ở đâu, lời dặn quá ngắn); đủ thì không hỏi")
 def _hoi_lai():
 	h = ai.hoi_lai(CAU_ANH)
