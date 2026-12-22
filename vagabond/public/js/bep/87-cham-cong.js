@@ -204,25 +204,45 @@ function ccHinhNut(ra) {
     (ra ? '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'
       : '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/>') + '</svg>';
 }
+/* v942 (anh Việt 22/12/2026): tài khoản chưa chấm công được thì màn tự nói hồ sơ kẹt ở bước nào
+   và đưa nút làm tiếp, không bảo nhân viên đi hỏi. Khoá theo trạng thái hồ sơ nhân sự. */
+var CC_HS_BUOC = {
+  'Chưa gửi': ['Hồ sơ nhân sự chưa gửi', 'Điền hồ sơ rồi bấm Gửi duyệt. Hồ sơ được duyệt là chấm công được ngay.', 'Điền hồ sơ'],
+  'Trả lại': ['Hồ sơ nhân sự bị trả lại', 'Mở hồ sơ, sửa phần được đánh dấu rồi gửi lại. Hồ sơ được duyệt là chấm công được ngay.', 'Sửa hồ sơ'],
+  'Chờ duyệt': ['Hồ sơ nhân sự đang chờ duyệt', 'Bạn không cần làm gì thêm. Hồ sơ được duyệt là chấm công được ngay.', 'Xem hồ sơ']
+};
+function ccAiDangDung(kq) {
+  if (!kq.tk) return '';
+  /* Cùng câu chào với màn đã có hồ sơ (anh Việt 22/12: "sao cái này nó không chào"), kèm đủ họ tên và tài khoản. */
+  return '<div data-ccchao="1" style="font-size:17px;font-weight:700;color:var(--ui-ink,#101828);margin-bottom:6px">' + h(ccLoiChao(kq.bay_gio, kq.ten_tk)) + '</div>' +
+    '<div data-ccai="1" style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.5;overflow-wrap:anywhere">Đang đăng nhập: ' + h((kq.ten_tk ? kq.ten_tk + ' · ' : '') + kq.tk) + '</div>';
+}
 function ccVe() {
   var kq = ccKq || {};
   if (!+kq.co_ho_so) {
     /* v706 (anh Việt 01/12/2026: "chưa thấy nút chấm công"): luôn có nút Vào ca, Ra ca ở đúng chỗ;
        tài khoản chưa nối hồ sơ nhân viên thì nút mờ và nói cách gỡ ngay dưới nút. */
+    var buoc = CC_HS_BUOC[kq.hs_tt] || null;
     var k1 = frame('Chấm công', '<div class="card" style="padding:16px;text-align:center">' +
-      '<div style="font-size:13px;color:var(--ui-text-2,#475467)">Chưa có hồ sơ nhân viên</div>' +
+      (ccAiDangDung(kq) || '<div style="font-size:13px;color:var(--ui-text-2,#475467)">Chưa có hồ sơ nhân viên</div>') +
       '<button type="button" data-ccchuahs="1" aria-disabled="true" aria-label="Vào ca, chưa dùng được" style="margin:16px auto 12px;width:188px;height:188px;border-radius:50%;border:0;background:#d0d5dd;' +
       'color:#475467;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:not-allowed"><span style="font-size:26px;font-weight:700">Vào ca</span>' +
       '<span style="font-size:14px;margin-top:4px">Ra ca ở cùng nút này</span></button>' +
-      '<div style="font-size:14px;color:#b42318;line-height:1.5">Tài khoản này chưa nối với hồ sơ nhân viên nên chưa chấm công được.</div>' +
-      '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:6px;line-height:1.5">Phòng Nhân sự chuyển hồ sơ từ iPOS HRM hoặc mời tạo tài khoản ở ô Nhân viên. Nối xong, mở lại màn này là chấm được.</div></div>' +
+      (buoc ? '<div data-ccbuoc="1" style="font-size:15px;font-weight:700;color:#b42318;line-height:1.5">' + h(buoc[0]) + '</div>' +
+      '<div style="font-size:14px;color:var(--ui-text-2,#475467);margin-top:4px;line-height:1.5">' + h(buoc[1]) + '</div></div>' +
+      '<button type="button" class="btn" data-ccdienhs="1" style="margin:0 12px;width:calc(100% - 24px);min-height:48px">' + h(buoc[2]) + '</button>'
+      : '<div style="font-size:14px;color:#b42318;line-height:1.5">Tài khoản này chưa nối với hồ sơ nhân viên nên chưa chấm công được.</div>' +
+      '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:6px;line-height:1.5">Phòng Nhân sự chuyển hồ sơ từ iPOS HRM hoặc mời tạo tài khoản ở ô Nhân viên. Nối xong, mở lại màn này là chấm được.</div></div>') +
+      (kq.tk ? '<button type="button" class="btn gh" data-ccdoitk="1" style="margin:10px 12px 0;width:calc(100% - 24px);min-height:48px">Không phải bạn? Đổi tài khoản</button>' : '') +
       (coQuyenCaiDatNs() || hasRole('VGB - Phòng Nhân sự') ? '<button type="button" class="btn gh" data-ccmonv="1" style="margin:0 12px;width:calc(100% - 24px);min-height:48px">Mở ô Nhân viên</button>' : '') +
       /* #763: tài khoản cửa hàng (phụ trách quầy, chưa có hồ sơ) vẫn có lối xem việc Đã hoàn thành của điểm mình. */
       (typeof S !== 'undefined' && S.chamCong && +S.chamCong.ql ? '<button type="button" class="btn gh" data-ccvdx="1" style="margin:10px 12px 0;width:calc(100% - 24px);min-height:48px">☑ Việc đã hoàn thành</button>' : ''));
     ccGanBam(k1, function (ev) {
       if (ev.target.closest('[data-ccmonv]')) { go(scrNv); return; }
+      if (ev.target.closest('[data-ccdienhs]')) { go(function () { return scrHsns(); }); return; }
+      if (ev.target.closest('[data-ccdoitk]')) { go(scrAccount); return; }
       if (ev.target.closest('[data-ccvdx]')) { cvMoDaXong(); return; }
-      if (ev.target.closest('[data-ccchuahs]')) toast('Tài khoản này chưa nối với hồ sơ nhân viên. Báo Phòng Nhân sự.', 4000);
+      if (ev.target.closest('[data-ccchuahs]')) toast(buoc ? buoc[0] + '. ' + buoc[1] : 'Tài khoản này chưa nối với hồ sơ nhân viên. Báo Phòng Nhân sự.', 4000);
     });
     return;
   }
