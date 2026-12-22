@@ -237,7 +237,7 @@ def du_lieu(token=None, thang=None, moc=None):
 	d, ky = _lay(thang)
 	return {"ok": 1, "moc": m, "luc": luc, "email": p.email, "thang": thang, "cac_thang": ds, "ky": ky, "ky_thang": _ky_thang(ds),
 		"ngay_khoa": int(cc._cd().get("ngay_khoa_ky") or 0), "so": tom_tat(d["nguoi"], thang),
-		"nguoi": [bang_ns.cho_danh_sach(n) for n in d["nguoi"]], "thay_doi": d["thay_doi"]}
+		"nguoi": [bang_ns.cho_danh_sach(n) for n in d["nguoi"]], "thay_doi": [bang_ns.doi_cho_danh_sach(x) for x in d["thay_doi"]]}
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])

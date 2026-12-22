@@ -114,6 +114,10 @@ def _nhap():
 	co = {k + "@example.com": {"ho_so": k, "ho_ten": k, "phep_ipos": v} for k, v in (("a", _moc(5)), ("b", ""), ("c", _moc(2.5, "2026-10-31")), ("d", _moc(4, "2026-12-31")))}
 	kh = ch.ke_hoach_phep(ds, co, "pn", 2026, D(2026, 11, 30))
 	la("kết quả", [x["kq"] for x in kh["dong"]], [ch.PH_GIU, ch.PH_SE_GHI, ch.PH_SE_GHI, ch.PH_LOI])
+	la("Codex #925: số 0 vẫn là 0 tới lúc ghi, trống và sai mới là không có", [x["so"] for x in kh["dong"]], [5.0, 0.0, 2.5, 1.0])
+	tho0 = ch.ghi_moc("", "pn", D(2026, 11, 30), kh["dong"][1]["so"], "x", "2026-12-22 10:00:00")
+	la("còn 0 tới 30/11 thì tháng 12 được 1 ngày, không tính lại từ ngày vào làm",
+		yc.con_dan({"ngay_nam": 12}, yc.goc_phep(tho0, "pn", D(2026, 1, 1), 0), {}, D(2026, 12, 22))["con_nam"], 1.0)
 	tho = ch.ghi_moc(json.dumps({"2026": {"pn": {"so": 3}}}), "pn", D(2026, 11, 30), 5, "x", "2026-12-22 10:00:00")
 	la("giữ số đã dùng, thêm mốc", (yc.doc_phep_ngoai(tho, "pn", 2026), yc.doc_moc(tho, "pn")), (3.0, {"den": D(2026, 11, 30), "so": 5.0}))
 
@@ -122,6 +126,16 @@ def _nhap():
 def _duoc_hien():
 	la("mặc định", [b.duoc_hien("", x) for x in ("Giám đốc", " giám  đốc ", "Kho", "", None)], [False, False, True, True, True])
 	la("đã chọn", (b.duoc_hien("Hiện", "Giám đốc"), b.duoc_hien("Ẩn", "Kho")), (True, False))
+
+
+@ca("v944 Codex #925: lịch sử đi kèm danh sách không mang giá trị của mục kín; mục thường giữ nguyên trước, sau")
+def _doi_kin():
+	x = {"nhan_vien": "N1", "cu": "079000000001", "moi": "079000000002"}
+	for muc in b.KIN + ("tai_khoan",):
+		r = b.doi_cho_danh_sach(dict(x, muc=muc))
+		dung(muc, "0790000000" not in json.dumps(r) and r["moi"].startswith("Đã đổi"))
+	la("mục thường", b.doi_cho_danh_sach(dict(x, muc="email")), dict(x, muc="email"))
+	dung("trang gọi đúng hàm che", 'doi_cho_danh_sach(x) for x in d["thay_doi"]' in _doc("vagabond/trang_doi_tac_ns.py"))
 
 
 # ------------------------------------------------------------- lịch sử, tự sửa

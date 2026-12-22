@@ -917,7 +917,7 @@ def ke_hoach_phep(ban_ghi, theo_email, ma_loai, nam, den=None):
 	for r in ban_ghi:
 		email = (r.get("email") or "").lower()
 		x = so_phep(r.get("so"))
-		ra = {"so_dong": r.get("so_dong"), "email": email, "ho_ten": r.get("ho_ten") or "", "so": x if x not in (None, False) else None,
+		ra = {"so_dong": r.get("so_dong"), "email": email, "ho_ten": r.get("ho_ten") or "", "so": None if x is None or x is False else x,
 			"cu": None, "ho_so": "", "kq": PH_LOI, "ly_do": ""}
 		h = theo_email.get(email)
 		if email in da:

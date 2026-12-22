@@ -140,6 +140,9 @@ def _dang_nhap():
 		la("mã phiên lạ", tr._phien(kq["token"] + "x"), None)
 		hs, nv, _bp, _ho = _nguoi("DN" + uuid.uuid4().hex[:5], 1)
 		frappe.db.set_value(hs_m.DT, hs[0], {"so_cccd": "079000000944", "so_tai_khoan": "9990000944"})
+		doc = hs_m._doc_khoa(hs[0])
+		doc.ma_so_thue = "0790000944"
+		hs_m._luu(doc)
 		goc, goi = bang_ns.du_lieu, {}
 
 		def cua_ca(thang, *a, **k):
@@ -151,6 +154,7 @@ def _dang_nhap():
 			d = xem(kq["token"])
 			la("thấy người của ca", [n["nhan_vien"] for n in d["nguoi"]], nv)
 			dung("danh sách không có số kín", "079000000944" not in json.dumps(d, default=str) and "9990000944" not in json.dumps(d, default=str))
+			dung("có dòng đổi mã số thuế nhưng không có số", any(x["muc"] == "ma_so_thue" for x in d["thay_doi"]) and "0790000944" not in json.dumps(d, default=str))
 			la("chưa đổi gì thì không tải lại", xem(kq["token"], moc=d["moc"]).get("khong_doi"), 1)
 			la("mở từng người mới có", mo(kq["token"], nv[0])["nguoi"]["so_cccd"], "079000000944")
 			la("có nhật ký mở", frappe.db.count(tr.DT_NK, {"doi_tac": ten, "viec": "Xem hồ sơ"}), 1)

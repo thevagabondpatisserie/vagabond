@@ -99,6 +99,14 @@ def cho_danh_sach(n):
 	return dict({k: v for k, v in n.items() if k not in KIN}, thieu=thieu_gi(n), du_muc=len(MUC_CAN) - len(thieu_gi(n)), tong_muc=len(MUC_CAN))
 
 
+def doi_cho_danh_sach(x):
+	"""THUẦN: một dòng lịch sử đi kèm danh sách. Mục thuộc số kín chỉ nói đã đổi; giá trị trước, sau chỉ
+	có khi mở từng người (có ghi nhật ký)."""
+	if x.get("muc") not in KIN + ("tai_khoan",):
+		return x
+	return dict(x, cu="", moi="Đã đổi, mở hồ sơ để xem")
+
+
 # ------------------------------------------------------------- phần chạm Frappe
 
 import frappe  # noqa: E402
