@@ -327,6 +327,7 @@ def _den_trang_975():
 		and "th, .nh { background:#fff !important; color:#1d2324 !important" in g._CSS_DEN_TRANG)
 	dung("sổ kho máy soạn: ô Tồn viền đậm, không nền vàng", ".ton td.o{width:15%;border:2.4px solid #1d2324}" in to["sổ kho máy soạn"]
 		and "#fffbe6" not in to["sổ kho máy soạn"])
+	la("đủ các size bếp dùng (anh Việt 22/12: 12, 14, 16...)", g.CAC_SIZE, ("12", "14", "16", "18", "20"))
 	for ten in ("cân mẻ trống", "cân mẻ in sẵn"):
 		h = to[ten]
 		la(ten + ": ô ★ phần dùng được", h.count("★ Cân phần dùng được = MỘT MẺ RA ĐƯỢC"), 1)
