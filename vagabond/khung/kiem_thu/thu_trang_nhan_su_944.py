@@ -243,11 +243,11 @@ def _co_openpyxl():
 		return False
 
 
-def _tep(nguoi, kin, cham=None, doi=()):
+def _tep(nguoi, kin, cham=None, doi=(), thang="2026-12"):
 	from openpyxl import Workbook, load_workbook
 	wb = Workbook()
 	wb.remove(wb.active)
-	tm.dung(wb, {"thang": "2026-12", "nguoi": nguoi, "cham": cham or {}, "thay_doi": list(doi)}, kin)
+	tm.dung(wb, {"thang": thang, "nguoi": nguoi, "cham": cham or {}, "thay_doi": list(doi)}, kin)
 	f = io.BytesIO()
 	wb.save(f)
 	f.seek(0)
@@ -270,6 +270,27 @@ def _excel():
 	for trang, cot, chu in (("Salary", 7, "lương"), ("AL", 17, "còn lại"), ("AL", 6, "email")):
 		tieu = " ".join(str(wb[trang].cell(r, cot).value or "") for r in range(1, 14)).lower()
 		dung("%s cột %d đúng tiêu đề %s" % (trang, cot, chu), chu in tieu or (chu == "lương" and "salary" in tieu))
+
+
+def _cot_an(ws):
+	"""Số thứ tự các cột đang ẩn. Khi đọc lại, openpyxl gộp cột liền nhau vào một khoảng min tới max."""
+	return {c for d in ws.column_dimensions.values() if d.hidden for c in range(d.min, d.max + 1)}
+
+
+@ca("v957 Excel: cột ngày hiện đúng số ngày của tháng; cột nào có số thì không bị ẩn, kể cả email và tài khoản ở trang Changed data")
+def _excel_cot_an():
+	if not _co_openpyxl():
+		return
+	ngay = set(range(tm.COT_NGAY_1, tm.COT_NGAY_1 + 31))
+	doi = [{"luc": "2026-12-05 09:00", "ma": "VG071", "ho_ten": "Người Thử", "muc": k, "moi": "x"} for k in tm.COT_DOI]
+	for thang, so in (("2026-11", 30), ("2026-12", 31), ("2027-02", 28), ("2028-02", 29)):
+		wb = _tep([_nguoi(phu_cap_so=300000, ten_phu_cap="Gửi xe", ngay_nghi=thang + "-20")], False, {"NV1": {str(d): 8 for d in range(1, so + 1)}}, doi, thang)
+		cham = wb["%s %s" % (thang[5:], thang[:4])]
+		la("%s ẩn đúng cột ngày thừa" % thang, sorted(_cot_an(cham) & ngay), list(range(tm.COT_NGAY_1 + so, tm.COT_NGAY_1 + 31)))
+		la("%s cột có số mà bị ẩn" % thang, [(ws.title, c.coordinate) for ws, tu in ((wb["Salary"], 15), (cham, 13), (wb["AL"], 6), (wb["MTF"], 2), (wb["PC khác"], 2),
+			(wb["Resigned"], 12), (wb["Changed data"], 12)) for hang in ws.iter_rows(min_row=tu) for c in hang if c.value is not None and c.column in _cot_an(ws)], [])
+		la("%s nhãn công" % thang, wb["PC khác"].cell(1, 11).value, "Công tháng %d" % int(thang[5:]))
+	dung("cột mẫu ẩn mà app không có số thì vẫn ẩn", bool(_cot_an(wb["Salary"])) and bool(_cot_an(wb["Changed data"])))
 
 
 @ca("v944 Excel: tệp gửi email không có căn cước, số tài khoản, mã số thuế; chữ nhân viên tự gõ bắt đầu bằng = không thành công thức")

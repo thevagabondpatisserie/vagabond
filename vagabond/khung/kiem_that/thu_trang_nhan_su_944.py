@@ -200,6 +200,8 @@ def _chot():
 	tep, _so = lk.lam_tep(thang, 1)
 	wb = load_workbook(io.BytesIO(tep))
 	la("trang", wb.sheetnames, ["Salary", "07 2001", "Overtime", "AL", "MTF", "PC khác", "Resigned", "Changed data", "Bang cong", "Nghi theo loai", "Bien dong trong thang"])
+	la("tháng 31 ngày: cột ngày 31 có ngày và không ẩn", (str(wb["07 2001"].cell(9, 41).value)[:10],
+		[d.min for d in wb["07 2001"].column_dimensions.values() if d.hidden and d.min <= 41 <= d.max]), ("2001-07-31", []))
 	chu = " ".join(str(c.value) for hang in wb["Salary"].iter_rows() for c in hang if c.value)
 	dung("giữ tên lúc chốt", cu in chu and "Tên Đổi Sau Khi Chốt" not in chu)
 

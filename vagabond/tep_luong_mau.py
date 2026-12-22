@@ -106,9 +106,12 @@ def dung(wb, du, kin=False):
 		ten = "%02d %d" % (th, nam) if m["sheet"] == "CHAM_CONG" else m["sheet"]
 		ws = wb.create_sheet(ten)
 
-		def ghi(r, c, v, ws=ws):
+		co_so = set()   # cột app có ghi số: luôn hiện, kể cả khi mẫu tháng 11 đang ẩn
+
+		def ghi(r, c, v, ws=ws, co_so=co_so):
 			if v is None:
 				return
+			co_so.add(c)
 			o = ws.cell(r, c, v)
 			if isinstance(v, datetime.date):
 				o.number_format = "dd/mm/yyyy"
@@ -124,11 +127,11 @@ def dung(wb, du, kin=False):
 				chu = nam
 			elif m["sheet"] in ("AL", "CHAM_CONG") and "2026" in str(chu):
 				chu = str(chu).replace("30/11/2026", cuoi.strftime("%d/%m/%Y")).replace("2026", str(nam))
+			elif m["sheet"] == "PC khác":
+				chu = str(chu).replace("Công tháng 11", "Công tháng %d" % th)
 			tieu(r, c, int(chu) if str(chu).isdigit() else chu)
 		for g in m["gop"]:
 			ws.merge_cells(g)
-		for c in m["an"]:
-			ws.column_dimensions[get_column_letter(c)].hidden = True
 		d0 = m["cuoi"] + 1
 
 		if m["sheet"] == "Salary":
@@ -183,6 +186,8 @@ def dung(wb, du, kin=False):
 					ghi(d0 + i, c, an_toan(v))
 		for c in range(1, ws.max_column + 1):
 			ws.column_dimensions[get_column_letter(c)].width = 6 if m["sheet"] == "CHAM_CONG" and COT_NGAY_1 <= c < COT_NGAY_1 + 31 else 18
+			la_ngay = m["sheet"] == "CHAM_CONG" and COT_NGAY_1 <= c < COT_NGAY_1 + 31
+			ws.column_dimensions[get_column_letter(c)].hidden = c >= COT_NGAY_1 + so_ngay if la_ngay else c in m["an"] and c not in co_so
 		ws.freeze_panes = ws.cell(d0, 5)
 	return wb
 
