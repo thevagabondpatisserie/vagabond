@@ -2050,7 +2050,7 @@ function brfTrang() {
   return { name: '', ban_luu: 0, khoa: Date.now().toString(36) + Math.random().toString(36).slice(2, 10), loai: 'Mạng xã hội', ten: '', muc_dich: '', chu_bat_buoc: '', luu_y: '',
     co: [], dai: '', rong: '', cao: '', co_khac: '', nha_in: '', chat_lieu: '', thoi_luong: '', han: '', han_cu: '', nguoi_lam: '', tep: [], tu_viec: '' };
 }
-/* san: ô điền sẵn khi viết brief từ một việc của Kế hoạch marketing (v950). */
+/* san: ô điền sẵn khi viết brief từ một việc của Kế hoạch marketing (v954). */
 function brfMoi(san) { BRF.f = Object.assign(brfTrang(), san || {}); go(function () { return scrBrfSoan(''); }); }
 /* Ô của form lấy từ brief máy chủ trả về. THUẦN. */
 var BRF_GHEP = ['loai', 'han', 'nguoi_lam', 'nha_in', 'co'].concat(BRF_O);
@@ -2384,7 +2384,7 @@ async function brfNopBan() {
   if (r) { BRF.nop = { ma: d.name, tep: [], link: '' }; BRF.xem = null; brfVe(r); }
 }
 
-/* ================= v950 Kế hoạch marketing (anh Việt 22/12/2026) =================
+/* ================= v954 Kế hoạch marketing (anh Việt 22/12/2026) =================
 
    Phần hai của app Marketing. Bốn màn: danh sách kế hoạch (scrKmk), lịch các dịp (scrKmkLich),
    form lập hoặc sửa (scrKmkSoan, bản nháp tự lưu ở 48) và một kế hoạch (scrKmkXem): việc theo ngày,

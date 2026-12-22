@@ -1,4 +1,4 @@
-"""v950 Kế hoạch marketing (anh Việt 22/12/2026). Mọi việc lưu đi qua vagabond/ke_hoach_marketing.py
+"""v954 Kế hoạch marketing (anh Việt 22/12/2026). Mọi việc lưu đi qua vagabond/ke_hoach_marketing.py
 (màn Kế hoạch marketing trên app); form Desk chỉ để xem."""
 
 import frappe

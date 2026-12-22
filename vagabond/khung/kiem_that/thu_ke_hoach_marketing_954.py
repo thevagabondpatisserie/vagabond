@@ -1,4 +1,4 @@
-"""v950 Kế hoạch marketing: ca tích hợp THẬT trên ERPNext.
+"""v954 Kế hoạch marketing: ca tích hợp THẬT trên ERPNext.
 
 Hỏi điều bản giả không trả lời được: lập kế hoạch sinh đủ việc trong bảng con, người được giao mà
 không có vai Marketing chỉ thấy đúng kế hoạch của mình, giám đốc duyệt ngân sách, tăng ngân sách
@@ -36,7 +36,7 @@ def _dem_that(tag):
 	return frappe.db.sql("select count(*), coalesce(sum(ban_luu), 0) from `tab%s` where ten not like %%s" % K.DT, ("%" + tag + "%",))[0]
 
 
-@ca("v950 lập kế hoạch: đủ việc theo mẫu, bấm hai lần một kế hoạch, người được giao chỉ thấy của mình, brief nối về việc, nhắc hạn")
+@ca("v954 lập kế hoạch: đủ việc theo mẫu, bấm hai lần một kế hoạch, người được giao chỉ thấy của mình, brief nối về việc, nhắc hạn")
 def _lap_va_lam():
 	w, tin = _the_gioi(), []
 	that = _dem_that(w["tag"])
@@ -79,7 +79,7 @@ def _lap_va_lam():
 		# Brief viết từ kế hoạch.
 		with _Doi(w["mkt"]):
 			vb = [v for v in d["viec"] if v["loai"] == K.V_BRIEF][0]["ma"]
-			b = B.tao(_o(w["tag"]), w["ds"], "[]", "khoa-brief-950", "%s|%s" % (ma, vb))
+			b = B.tao(_o(w["tag"]), w["ds"], "[]", "khoa-brief-954", "%s|%s" % (ma, vb))
 			nen._DA_TAO.append((B.DT, b["name"]))
 			v = [x for x in K.chi_tiet(ma)["viec"] if x["ma"] == vb][0]
 			la("việc nối brief và xong", (v["brief"], v["xong"], v["tt_brief"]), (b["name"], 1, B.TT_CHO_NHAN))
@@ -100,7 +100,7 @@ def _lap_va_lam():
 	la("kế hoạch thật giữ nguyên", _dem_that(w["tag"]), that)
 
 
-@ca("v950 ngân sách: giám đốc duyệt, trả lại, tăng thì duyệt lại; khoản chi không ghi sổ, bấm hai lần một khoản")
+@ca("v954 ngân sách: giám đốc duyệt, trả lại, tăng thì duyệt lại; khoản chi không ghi sổ, bấm hai lần một khoản")
 def _ngan_sach():
 	w, tin = _the_gioi(), []
 	that = _dem_that(w["tag"])
@@ -151,17 +151,17 @@ def _ngan_sach():
 	la("kế hoạch thật giữ nguyên", _dem_that(w["tag"]), that)
 
 
-@ca("v950 bản vá execute() tích tin kế hoạch marketing cho nhóm giả có mốc, chạy lại không đổi, nhóm thật không bị đụng")
+@ca("v954 bản vá execute() tích tin kế hoạch marketing cho nhóm giả có mốc, chạy lại không đổi, nhóm thật không bị đụng")
 def _ban_va():
 	from vagabond import kenh_zalo
-	from vagabond.patches import v950_tin_ke_hoach as v
+	from vagabond.patches import v954_tin_ke_hoach as v
 	loc = {"parenttype": "Vagabond Settings", "parentfield": "zalo_nhom"}
 	that = {r.name: r.tin_nhan for r in frappe.get_all("Vagabond Kenh Zalo", filters=loc, fields=["name", "tin_nhan"], limit_page_length=0)}
 	moc_mkt, moc_gd = (kenh_zalo.TIN_MOC[m] for m in v.TIN_MOI)
 	ten = []
 	for i, tn in enumerate((moc_mkt, moc_gd, "kt_kiem_ke_lech")):
-		d = frappe.get_doc(dict(doctype="Vagabond Kenh Zalo", parent="Vagabond Settings", idx=900 + i, ten_nhom="Nhóm kiểm 950 số %d" % i, tin_nhan=tn, bat=0, **loc))
-		d.name = "KIEM950-" + frappe.generate_hash(length=8)
+		d = frappe.get_doc(dict(doctype="Vagabond Kenh Zalo", parent="Vagabond Settings", idx=900 + i, ten_nhom="Nhóm kiểm 954 số %d" % i, tin_nhan=tn, bat=0, **loc))
+		d.name = "KIEM954-" + frappe.generate_hash(length=8)
 		d.db_insert()
 		ten.append(d.name)
 	goc = frappe.get_all

@@ -152,7 +152,7 @@ MAN = (
 	("BAIDANG", "Bài đăng mạng xã hội", None),
 	# v949 Brief thiết kế (brief_thiet_ke.py, 75-bai-dang.js); tin Zalo mở ?mo=<mã brief>.
 	("BRIEF", "Brief thiết kế", None),
-	# v950 Kế hoạch marketing (ke_hoach_marketing.py, 75-bai-dang.js); tin Zalo mở ?mo=<mã kế hoạch>.
+	# v954 Kế hoạch marketing (ke_hoach_marketing.py, 75-bai-dang.js); tin Zalo mở ?mo=<mã kế hoạch>.
 	("KHMKT", "Kế hoạch marketing", None),
 	# v668 Gợi ý mua thêm: duyệt bảng Món đi kèm, mức giữ tại bếp (goi_y_mua.py, 78-mon-di-kem.js).
 	("MONDK", "Món đi kèm", None),

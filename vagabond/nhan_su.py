@@ -280,7 +280,7 @@ def khoi_dong():
 		"cham_cong": _cham_cong(),
 		# v949: ô Brief thiết kế trên trang chủ: người soạn, hoặc người đang được giao brief.
 		"brief": _co_brief(),
-		# v950: ô Kế hoạch marketing: người lập kế hoạch, hoặc người có việc được giao.
+		# v954: ô Kế hoạch marketing: người lập kế hoạch, hoặc người có việc được giao.
 		"ke_hoach_mkt": _co_ke_hoach_mkt()}
 
 

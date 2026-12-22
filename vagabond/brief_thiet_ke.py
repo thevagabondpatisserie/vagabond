@@ -557,7 +557,7 @@ def _kiem_nha_in(d):
 @frappe.whitelist()
 def tao(du_lieu=None, nguoi_lam=None, tep=None, khoa_tao=None, tu_viec=None):
 	"""Gửi brief mới cho người làm. khoa_tao do màn sinh một lần cho mỗi form: bấm hai lần hay
-	mạng gửi lại thì vẫn đúng một brief. tu_viec: "mã kế hoạch|dòng việc" khi viết từ Kế hoạch marketing (v950)."""
+	mạng gửi lại thì vẫn đúng một brief. tu_viec: "mã kế hoạch|dòng việc" khi viết từ Kế hoạch marketing (v954)."""
 	if not _bac()[0]:
 		frappe.throw("Chỉ Marketing, quản lý và giám đốc lập được brief thiết kế.", frappe.PermissionError)
 	khoa_tao = str(khoa_tao or "").strip()[:60]

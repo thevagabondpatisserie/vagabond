@@ -103,7 +103,7 @@ LOAI_CUA_MA = {
 	"mkt_banh_cho_anh": "v21", "mkt_bai_cho_duyet": "v21", "mkt_bai_dang_den_gio": "v21", "mkt_bai_gd_duyet": "v21",
 	# v949: brief thiết kế (brief_thiet_ke.py).
 	"mkt_brief": "v21", "bgd_brief_cho_duyet": "v17",
-	# v950: kế hoạch marketing (ke_hoach_marketing.py).
+	# v954: kế hoạch marketing (ke_hoach_marketing.py).
 	"mkt_ke_hoach": "v21", "bgd_ke_hoach_cho_duyet": "v17",
 	# Cảnh báo khẩn
 	"hd_ket_ghi_so": "c1", "hd_don_chua_ghi_so": "c1", "hd_hddt_sot": "c1", "hd_giu_ngay_cu": "c1", "hd_trung": "c1",

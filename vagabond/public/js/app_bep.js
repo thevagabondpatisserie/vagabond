@@ -4420,7 +4420,7 @@ async function loadMasters() {
   S.chamCong = _kd && _kd.cham_cong || null;
   /* v949: ô Brief thiết kế: người soạn, hoặc designer đang được giao brief (máy chủ quyết). */
   S.coBrief = _kd && _kd.brief || 0;
-  /* v950: ô Kế hoạch marketing: người lập, hoặc người có việc được giao trong kế hoạch. */
+  /* v954: ô Kế hoạch marketing: người lập, hoặc người có việc được giao trong kế hoạch. */
   S.coKeHoach = _kd && _kd.ke_hoach_mkt || 0;
   var r = (_kd && _kd.kho) ? [
     _kd.kho.map(function (n) { return { name: n }; }),
@@ -30351,7 +30351,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '950';
+var APPVER = '954';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -68390,7 +68390,7 @@ sdKhai('brief', 'scrBrfSoan', {
   /* Codex #932: máy khác vừa đổi brief thì máy chủ trả xung_dot, chưa ghi gì: giữ bản nháp. */
   chuaLuu: function (kq) { return !!(kq && kq.xung_dot); }
 });
-/* v950: Kế hoạch marketing (75-bai-dang.js, sau 48). Form nằm ở KMK.f; dat() để vào kmkKhoiPhuc, màn tự ghép lúc dựng. */
+/* v954: Kế hoạch marketing (75-bai-dang.js, sau 48). Form nằm ở KMK.f; dat() để vào kmkKhoiPhuc, màn tự ghép lúc dựng. */
 sdKhai('ke_hoach_mkt', 'scrKmkSoan', {
   ten: 'Kế hoạch marketing',
   lay: function () { return KMK.f || null; },
@@ -90486,7 +90486,7 @@ function brfTrang() {
   return { name: '', ban_luu: 0, khoa: Date.now().toString(36) + Math.random().toString(36).slice(2, 10), loai: 'Mạng xã hội', ten: '', muc_dich: '', chu_bat_buoc: '', luu_y: '',
     co: [], dai: '', rong: '', cao: '', co_khac: '', nha_in: '', chat_lieu: '', thoi_luong: '', han: '', han_cu: '', nguoi_lam: '', tep: [], tu_viec: '' };
 }
-/* san: ô điền sẵn khi viết brief từ một việc của Kế hoạch marketing (v950). */
+/* san: ô điền sẵn khi viết brief từ một việc của Kế hoạch marketing (v954). */
 function brfMoi(san) { BRF.f = Object.assign(brfTrang(), san || {}); go(function () { return scrBrfSoan(''); }); }
 /* Ô của form lấy từ brief máy chủ trả về. THUẦN. */
 var BRF_GHEP = ['loai', 'han', 'nguoi_lam', 'nha_in', 'co'].concat(BRF_O);
@@ -90820,7 +90820,7 @@ async function brfNopBan() {
   if (r) { BRF.nop = { ma: d.name, tep: [], link: '' }; BRF.xem = null; brfVe(r); }
 }
 
-/* ================= v950 Kế hoạch marketing (anh Việt 22/12/2026) =================
+/* ================= v954 Kế hoạch marketing (anh Việt 22/12/2026) =================
 
    Phần hai của app Marketing. Bốn màn: danh sách kế hoạch (scrKmk), lịch các dịp (scrKmkLich),
    form lập hoặc sửa (scrKmkSoan, bản nháp tự lưu ở 48) và một kế hoạch (scrKmkXem): việc theo ngày,

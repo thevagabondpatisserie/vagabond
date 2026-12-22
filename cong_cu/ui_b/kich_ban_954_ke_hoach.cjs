@@ -1,6 +1,6 @@
-/* v950: màn Kế hoạch marketing (danh sách, lịch dịp, form, một kế hoạch), chụp bằng ĐÚNG app_bep.js với
+/* v954: màn Kế hoạch marketing (danh sách, lịch dịp, form, một kế hoạch), chụp bằng ĐÚNG app_bep.js với
  * máy chủ giả. Dữ liệu bịa, không lấy từ site thật.
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_950_ke_hoach.cjs --che-do bat --khung 390x844 --ra /tmp/anh950
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_954_ke_hoach.cjs --che-do bat --khung 390x844 --ra /tmp/anh954
  */
 'use strict';
 function ngay(cong) { var d = new Date(); d.setDate(d.getDate() + cong); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -37,13 +37,13 @@ async function ds(t) { await hub(t); await t.click('[data-go="KHMKT"]'); await t
 async function lich(t) { await ds(t); await t.click('[data-kmkmuc="lich"]'); await t.waitForSelector('[data-kmkdip]'); await t.waitForTimeout(400); }
 async function xem(t) { await ds(t); await t.click('[data-kmk="KHM-GIA-1"]'); await t.waitForSelector('[data-kmkx]'); await t.waitForTimeout(400); }
 module.exports = [
-  { ten: 'v950-0-hub', cho: '.gwrap', du_lieu: sach(), mo: hub },
-  { ten: 'v950-1-danh-sach', cho: '.gwrap', du_lieu: sach(), mo: ds },
-  { ten: 'v950-2-lich-dip', cho: '.gwrap', du_lieu: sach(), mo: lich },
-  { ten: 'v950-3-form', cho: '.gwrap', du_lieu: sach(), mo: async function (t) { await lich(t); await t.click('[data-kmkdip="3"]'); await t.waitForSelector('#kmkTen'); await t.fill('#kmkNs', '8000000'); await t.waitForTimeout(300); } },
-  { ten: 'v950-4-form-cuoi', cho: '.gwrap', du_lieu: sach(), mo: async function (t) { await lich(t); await t.click('[data-kmkdip="3"]'); await t.waitForSelector('#kmkNguoi'); await t.evaluate(function () { document.getElementById('kmkNguoi').scrollIntoView({ block: 'start' }); }); await t.waitForTimeout(300); } },
-  { ten: 'v950-5-ke-hoach', cho: '.gwrap', du_lieu: sach(), mo: xem },
-  { ten: 'v950-6-viec', cho: '.gwrap', du_lieu: sach(), mo: async function (t) { await xem(t); await t.evaluate(function () { document.querySelector('.kmk-w').scrollIntoView({ block: 'start' }); }); await t.waitForTimeout(300); } },
-  { ten: 'v950-7-sua-viec', cho: '.gwrap', du_lieu: sach(), mo: async function (t) { await xem(t); await t.click('[data-kmksua="V3"]'); await t.waitForSelector('#kmkFv'); await t.evaluate(function () { document.getElementById('kmkFv').scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(300); } },
-  { ten: 'v950-8-giam-doc', cho: '.gwrap', du_lieu: sach(kh({ trang_thai: 'Chờ giám đốc', da_chi: 0, chi: [] }, { duyet: true })), mo: xem }
+  { ten: 'v954-0-hub', cho: '.gwrap', du_lieu: sach(), mo: hub },
+  { ten: 'v954-1-danh-sach', cho: '.gwrap', du_lieu: sach(), mo: ds },
+  { ten: 'v954-2-lich-dip', cho: '.gwrap', du_lieu: sach(), mo: lich },
+  { ten: 'v954-3-form', cho: '.gwrap', du_lieu: sach(), mo: async function (t) { await lich(t); await t.click('[data-kmkdip="3"]'); await t.waitForSelector('#kmkTen'); await t.fill('#kmkNs', '8000000'); await t.waitForTimeout(300); } },
+  { ten: 'v954-4-form-cuoi', cho: '.gwrap', du_lieu: sach(), mo: async function (t) { await lich(t); await t.click('[data-kmkdip="3"]'); await t.waitForSelector('#kmkNguoi'); await t.evaluate(function () { document.getElementById('kmkNguoi').scrollIntoView({ block: 'start' }); }); await t.waitForTimeout(300); } },
+  { ten: 'v954-5-ke-hoach', cho: '.gwrap', du_lieu: sach(), mo: xem },
+  { ten: 'v954-6-viec', cho: '.gwrap', du_lieu: sach(), mo: async function (t) { await xem(t); await t.evaluate(function () { document.querySelector('.kmk-w').scrollIntoView({ block: 'start' }); }); await t.waitForTimeout(300); } },
+  { ten: 'v954-7-sua-viec', cho: '.gwrap', du_lieu: sach(), mo: async function (t) { await xem(t); await t.click('[data-kmksua="V3"]'); await t.waitForSelector('#kmkFv'); await t.evaluate(function () { document.getElementById('kmkFv').scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(300); } },
+  { ten: 'v954-8-giam-doc', cho: '.gwrap', du_lieu: sach(kh({ trang_thai: 'Chờ giám đốc', da_chi: 0, chi: [] }, { duyet: true })), mo: xem }
 ];

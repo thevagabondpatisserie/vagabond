@@ -1,5 +1,5 @@
-/* v950: màn Kế hoạch marketing chạy THẬT trên nguyên app_bep.js, máy chủ giả ghi lại lời gọi.
- * Dữ liệu giả. In JSON; ca Python thu_ke_hoach_marketing_950.py chốt.
+/* v954: màn Kế hoạch marketing chạy THẬT trên nguyên app_bep.js, máy chủ giả ghi lại lời gọi.
+ * Dữ liệu giả. In JSON; ca Python thu_ke_hoach_marketing_954.py chốt.
  */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');

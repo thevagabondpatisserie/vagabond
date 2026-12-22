@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v950 Kế hoạch marketing: phần hai của app Marketing (anh Việt 22/12/2026, đề xuất của Marketing).
+"""v954 Kế hoạch marketing: phần hai của app Marketing (anh Việt 22/12/2026, đề xuất của Marketing).
 
 Vì sao có tệp này
 -----------------

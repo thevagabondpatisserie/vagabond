@@ -1,4 +1,4 @@
-"""v950 Kế hoạch marketing: lịch âm, mẫu việc, ngân sách, quyền và màn /bep chạy thật trong node (dữ liệu giả)."""
+"""v954 Kế hoạch marketing: lịch âm, mẫu việc, ngân sách, quyền và màn /bep chạy thật trong node (dữ liệu giả)."""
 import json
 import os
 import subprocess
@@ -14,7 +14,7 @@ def _dip(nam):
 	return {d["ten"]: d["ngay"] for d in K.cac_dip("%d-01-01" % nam, 365)}
 
 
-@ca("v950 lịch âm Việt Nam đúng các năm có tháng nhuận, năm Tết lệch lịch Trung Quốc")
+@ca("v954 lịch âm Việt Nam đúng các năm có tháng nhuận, năm Tết lệch lịch Trung Quốc")
 def _am():
 	la("Tết", [_dip(n)["Tết Nguyên đán"] for n in (2025, 2026, 2027, 2028, 2030)], ["2025-01-29", "2026-02-17", "2027-02-06", "2028-01-26", "2030-02-02"])
 	la("Trung thu", [_dip(n)["Trung thu"] for n in (2025, 2026, 2027)], ["2025-10-06", "2026-09-25", "2027-09-15"])
@@ -24,7 +24,7 @@ def _am():
 	la("Tết 2007, Tết 1985", [K.am_lich(date(2007, 2, 17))[:2], K.am_lich(date(1985, 1, 21))[:2]], [(1, 1), (1, 1)])
 
 
-@ca("v950 lịch dịp dương lịch, ngày của Mẹ, Black Friday, ngày nên bắt đầu")
+@ca("v954 lịch dịp dương lịch, ngày của Mẹ, Black Friday, ngày nên bắt đầu")
 def _duong():
 	d = _dip(2027)
 	la("theo thứ trong tuần", (d["Ngày của Mẹ"], d["Ngày của Cha"], d["Black Friday"]), ("2027-05-09", "2027-06-20", "2027-11-26"))
@@ -34,7 +34,7 @@ def _duong():
 	la("Tết dùng mẫu Tết, bắt đầu trước 45 ngày", (tet["mau"], tet["bat_dau"]), ("tet", "2026-12-23"))
 
 
-@ca("v950 việc lùi ngày theo mẫu, lỡ ngày thì dồn về hôm nay; dời Ngày chính thì việc dời theo")
+@ca("v954 việc lùi ngày theo mẫu, lỡ ngày thì dồn về hôm nay; dời Ngày chính thì việc dời theo")
 def _viec():
 	v = K.viec_tu_mau("letang", "2027-02-14", HN)
 	la("đủ việc, đúng ngày", (len(v), v[0]["han"], v[-2]["han"], v[-1]["han"]), (10, "2027-01-17", "2027-02-14", "2027-02-18"))
@@ -49,7 +49,7 @@ def _viec():
 		dung("mẫu %s xếp theo ngày" % k, [x[0] for x in m[2]] == sorted([x[0] for x in m[2]], reverse=True))
 
 
-@ca("v950 ngân sách: ai duyệt, khi nào duyệt lại, số tiền gõ tay")
+@ca("v954 ngân sách: ai duyệt, khi nào duyệt lại, số tiền gõ tay")
 def _ngan_sach():
 	s = K.sau_ngan_sach
 	la("lập mới", [s(None, None, 0, False), s(None, None, 5, False), s(None, None, 5, True)], [K.TT_CHAY, K.TT_GD, K.TT_CHAY])
@@ -63,7 +63,7 @@ def _ngan_sach():
 	la("xong hết thì đóng, mở lại thì chạy", [K.sau_viec(K.TT_CHAY, 2, 2), K.sau_viec(K.TT_XONG, 2, 1), K.sau_viec(K.TT_GD, 2, 2), K.sau_viec(K.TT_CHAY, 0, 0)], [K.TT_XONG, K.TT_CHAY, K.TT_GD, K.TT_CHAY])
 
 
-@ca("v950 quyền kế hoạch, chip khoảng ngày, tin nhắc gom một tin")
+@ca("v954 quyền kế hoạch, chip khoảng ngày, tin nhắc gom một tin")
 def _quyen():
 	def q(tt, user="mkt", soan=1, gd=0, ns=5):
 		return sorted(k for k, v in K.quyen({"trang_thai": tt, "ngan_sach": ns, "nguoi_viec": ["lam"]}, user, soan, gd).items() if v)
@@ -81,10 +81,10 @@ def _quyen():
 	la("tin nhắc", (td, dong[0], dong[1], dong[-1], len(dong)), ("8 việc marketing tới hạn", "Việc 0 (Giả): trễ 2 ngày", "Việc 1 (Giả): hạn hôm nay", "và 2 việc nữa", 7))
 
 
-@ca("v950 màn Kế hoạch marketing chạy thật: lịch dịp, lập, sửa khi xung đột, đánh dấu, khoản chi, duyệt, viết brief")
+@ca("v954 màn Kế hoạch marketing chạy thật: lịch dịp, lập, sửa khi xung đột, đánh dấu, khoản chi, duyệt, viết brief")
 def _man():
 	goc = os.path.dirname(os.path.abspath(__file__))
-	r = subprocess.run(["node", os.path.join(goc, "hanh_vi", "ke_hoach_marketing_950.js")], capture_output=True, timeout=60)
+	r = subprocess.run(["node", os.path.join(goc, "hanh_vi", "ke_hoach_marketing_954.js")], capture_output=True, timeout=60)
 	la("node chạy được: " + r.stderr.decode("utf-8")[-600:], r.returncode, 0)
 	k = json.loads(r.stdout.decode("utf-8"))
 	la("địa chỉ", k["dia_chi"], ["KHM-26-12-0001", "", ""])

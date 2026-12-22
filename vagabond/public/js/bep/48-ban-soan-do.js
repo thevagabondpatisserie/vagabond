@@ -959,7 +959,7 @@ sdKhai('brief', 'scrBrfSoan', {
   /* Codex #932: máy khác vừa đổi brief thì máy chủ trả xung_dot, chưa ghi gì: giữ bản nháp. */
   chuaLuu: function (kq) { return !!(kq && kq.xung_dot); }
 });
-/* v950: Kế hoạch marketing (75-bai-dang.js, sau 48). Form nằm ở KMK.f; dat() để vào kmkKhoiPhuc, màn tự ghép lúc dựng. */
+/* v954: Kế hoạch marketing (75-bai-dang.js, sau 48). Form nằm ở KMK.f; dat() để vào kmkKhoiPhuc, màn tự ghép lúc dựng. */
 sdKhai('ke_hoach_mkt', 'scrKmkSoan', {
   ten: 'Kế hoạch marketing',
   lay: function () { return KMK.f || null; },

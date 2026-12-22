@@ -105,7 +105,7 @@ LOAI_PHIEU = (
 	("bai_dang", "Bài đăng mạng xã hội", "📣"),
 	# v949 (anh Việt 22/12/2026): brief thiết kế giao cho mình, bản chờ mình duyệt (brief_thiet_ke.viec, tự lọc theo người).
 	("brief", "Brief thiết kế", "🎨"),
-	# v950: việc kế hoạch marketing tới hạn, ngân sách chờ duyệt (ke_hoach_marketing.viec, tự lọc theo người).
+	# v954: việc kế hoạch marketing tới hạn, ngân sách chờ duyệt (ke_hoach_marketing.viec, tự lọc theo người).
 	("ke_hoach_mkt", "Kế hoạch marketing", "🗓️"),
 	# v699 (nhân sự đợt 1a, #632): onboard nhân viên mới (onboard.viec).
 	("onboard", "Onboard nhân viên mới", "🧑‍💼"),
@@ -978,7 +978,7 @@ def _viec_brief(nguoi, vai):
 
 
 def _viec_ke_hoach_mkt(nguoi, vai):
-	"""v950: việc kế hoạch marketing tới lượt người này (ke_hoach_marketing.viec)."""
+	"""v954: việc kế hoạch marketing tới lượt người này (ke_hoach_marketing.viec)."""
 	from vagabond import ke_hoach_marketing
 	return ke_hoach_marketing.viec(nguoi, set(vai))
 

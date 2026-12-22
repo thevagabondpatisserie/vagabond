@@ -87,7 +87,7 @@ TIN = {
 	# v949 (anh Việt 22/12/2026): bao bì, video Marketing đã duyệt, chờ giám đốc duyệt cuối.
 	"bgd_brief_cho_duyet": ("Ban giám đốc", "Thiết kế chờ giám đốc duyệt",
 		"Marketing đã duyệt bản thiết kế bao bì hoặc video, chờ giám đốc duyệt cuối.", "viec", "don_web"),
-	# v950: kế hoạch marketing có ngân sách (ke_hoach_marketing.py).
+	# v954: kế hoạch marketing có ngân sách (ke_hoach_marketing.py).
 	"bgd_ke_hoach_cho_duyet": ("Ban giám đốc", "Ngân sách marketing chờ giám đốc duyệt",
 		"Marketing lập kế hoạch có ngân sách, hoặc tăng ngân sách đã duyệt.", "viec", "don_web"),
 	# v784 (anh Việt duyệt 11/12/2026): nút Gửi BGĐ trên lô chi (lo_chi.gui_bgd).
@@ -452,7 +452,7 @@ TIN = {
 	# v949 (anh Việt 22/12/2026): brief thiết kế (brief_thiet_ke.py), gửi riêng đúng người tới lượt.
 	"mkt_brief": ("Marketing", "Brief thiết kế tới lượt bạn",
 		"Brief mới, đổi yêu cầu, bản chờ duyệt, cần sửa, đã duyệt, tới hạn (08:20): gửi riêng đúng người giữ.", "viec", "don_web"),
-	# v950: việc trong kế hoạch marketing, gửi riêng đúng người được giao.
+	# v954: việc trong kế hoạch marketing, gửi riêng đúng người được giao.
 	"mkt_ke_hoach": ("Marketing", "Việc kế hoạch marketing của bạn",
 		"Việc mới giao, việc tới hạn (08:20, gom một tin), ngân sách duyệt hay trả lại: gửi riêng đúng người.", "viec", "don_web"),
 	# v674 (anh Việt 18/11/2026): đọc chi phí quảng cáo Meta (quang_cao_meta.py) bị dừng.
@@ -486,7 +486,7 @@ TIN_GOP, GOP = tin_gop.dung_danh_muc(TIN, BO_PHAN)
 DIEU_KIEN = {
 	# v949: brief thiết kế đã sang bước khác thì bỏ tin của bước cũ.
 	"brief_con_mo": "vagabond.brief_thiet_ke.con_mo",
-	# v950: kế hoạch marketing đã qua bước đó, hoặc hết việc tới hạn, thì bỏ tin.
+	# v954: kế hoạch marketing đã qua bước đó, hoặc hết việc tới hạn, thì bỏ tin.
 	"ke_hoach_mkt_con_mo": "vagabond.ke_hoach_marketing.con_mo",
 	# v712: tin nhắc quên chấm công bị giữ qua giờ im; mọi người trong tin đã chấm hoặc ca đã qua thì bỏ.
 	"quen_cham": "vagabond.cham_cong.con_quen_cham",

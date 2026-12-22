@@ -1466,5 +1466,5 @@ scheduler_events.setdefault("hourly", []).append("vagabond.meta_tru_the.dong_bo_
 # v949 Brief thiết kế: 08:20 nhắc brief tới hạn, quá hạn cho đúng người đang giữ.
 scheduler_events.setdefault("cron", {}).setdefault("20 8 * * *", []).append("vagabond.brief_thiet_ke.nhac_han")
 
-# v950 Kế hoạch marketing: 08:20 mỗi người một tin gom việc tới hạn, việc trễ.
+# v954 Kế hoạch marketing: 08:20 mỗi người một tin gom việc tới hạn, việc trễ.
 scheduler_events.setdefault("cron", {}).setdefault("20 8 * * *", []).append("vagabond.ke_hoach_marketing.nhac_han")
