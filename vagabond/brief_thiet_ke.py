@@ -394,7 +394,8 @@ def _bao(doc, viec, nguoi, them="", khoa=""):
 	if not nguoi:
 		return
 	from vagabond import kenh_zalo
-	d = doc.as_dict() if hasattr(doc, "as_dict") else doc
+	# Dòng get_all là frappe._dict: hỏi thuộc tính nào cũng "có" (trả None), nên phân biệt bằng kiểu.
+	d = doc if isinstance(doc, dict) else doc.as_dict()
 	td, dong = tin(viec, d, them)
 	chung = dict(link=_link(d["name"]), khoa=khoa or "brief:%s:%s:%s" % (viec, d["name"], d.get("ban_luu")),
 		nguoi_giu=[nguoi], kiem="brief_con_mo", nguon="%s|%s" % (d["name"], d["trang_thai"]))

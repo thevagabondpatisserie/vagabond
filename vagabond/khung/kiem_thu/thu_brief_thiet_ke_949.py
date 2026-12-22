@@ -67,6 +67,26 @@ def _phu():
 	la("đang ở đâu", [B.giu(x) for x in B.TRANG_THAI], ["Designer", "Designer", "Marketing", "Designer", "Giám đốc", "", ""])
 
 
+@ca("v949 báo tin nhận cả dòng get_all (frappe._dict) lẫn phiếu, bước giám đốc dùng đúng mã tin")
+def _bao():
+	import unittest.mock as um
+
+	class _Dong(dict):
+		"""Như frappe._dict: hỏi thuộc tính không có thì trả None."""
+		__getattr__ = dict.get
+
+	class _Phieu:
+		def as_dict(self):
+			return {"name": "BTK-GIA", "ten": "Giả", "loai": B.L_BAO_BI, "trang_thai": B.TT_GD, "han": HN, "dai": 1, "rong": 1, "cao": 1}
+
+	goi = []
+	with um.patch("vagabond.kenh_zalo.bao", lambda *a, **k: goi.append((k["ma_tin"], k["nguoi_giu"], k["nguon"]))), um.patch.object(B, "_link", lambda ma: ma):
+		B._bao(_Dong(name="BTK-GIA", ten="Giả", loai=B.L_MXH, trang_thai=B.TT_LAM, han=HN), "nhac", ["ds@vagabond.invalid"], khoa="k")
+		B._bao(_Phieu(), "gd", ["gd@vagabond.invalid"])
+		B._bao(_Phieu(), "gd", [None, ""])
+	la("tin đúng mã, đúng người, đúng bước", goi, [("mkt_brief", [["ds@vagabond.invalid"]], "BTK-GIA|" + B.TT_LAM), ("bgd_brief_cho_duyet", [["gd@vagabond.invalid"]], "BTK-GIA|" + B.TT_GD)])
+
+
 @ca("v949 màn Brief thiết kế chạy thật: gửi, ghim, nộp, trả lại, duyệt, mở từ tin Zalo")
 def _man():
 	goc = os.path.dirname(os.path.abspath(__file__))
