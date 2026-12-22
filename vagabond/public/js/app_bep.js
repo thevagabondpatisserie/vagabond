@@ -90572,7 +90572,7 @@ function scrBrfSoan(ma) {
     html += '<div class="brf-n">Nhà in <span>(nếu đã biết)</span></div>' + brfOChon('brfNhaIn', ni ? ni.ten : '', 'Chọn nhà cung cấp') +
       brfO('chat_lieu', 'Chất liệu, số lượng in', '(nếu đã biết)', 'Ví dụ: giấy ivory 300, 1.000 hộp');
   }
-  html += brfO('chu_bat_buoc', 'Chữ bắt buộc có', '(chép đúng từng chữ)', f.loai === 'Bao bì' ? 'Ví dụ: thành phần, hạn dùng, nơi sản xuất' : 'Ví dụ: Nhận đặt tới hết 23/12. Không có chữ thì ghi Không có chữ', 3) +
+  html += brfO('chu_bat_buoc', 'Chữ bắt buộc có', '(chép đúng từng chữ)', f.loai === 'Bao bì' ? 'Ví dụ: thành phần, hạn dùng, nơi sản xuất' : 'Ví dụ: Nhận đặt tới hết 23/12. Không có chữ thì ghi Không có chữ', 3) + brfGoiYVe(f) +
     brfO('luu_y', 'Lưu ý', '(nếu có)', 'Màu, phong cách, điều cần tránh', 2) +
     '<div class="brf-n">Ảnh mẫu, ảnh món' + (ma ? ' <span>(thêm vào ảnh đã có)</span>' : '') + '</div><div class="brf-c" style="gap:14px 12px;align-items:center">' + brfTepNho(f.tep, 'data-brfbo') +
     '<button type="button" class="btn gh brf-nho" id="brfThemTep">＋ Thêm ảnh, tệp</button></div>' +
@@ -90592,6 +90592,7 @@ function scrBrfSoan(ma) {
       if (i < 0) f.co.push(k); else f.co.splice(i, 1);
       return veLai();
     }
+    if ((t = e.target.closest('[data-brfgy]'))) { brfDoc(); return brfDungChu(ma, brfChuBo(BRF.gy.bo[+t.getAttribute('data-brfgy')])); }
     if ((t = e.target.closest('[data-brfbo]'))) { f.tep.splice(+t.getAttribute('data-brfbo'), 1); return veLai(); }
     if ((t = e.target.closest('[data-brfhan]'))) {
       var n = t.getAttribute('data-brfhan');
@@ -90601,6 +90602,8 @@ function scrBrfSoan(ma) {
     }
   };
   b.oninput = brfDoc;
+  brfNut(b, 'brfGoiY', function () { brfGoiY(ma); });
+  brfNut(b, 'brfKhongChu', function () { brfDoc(); brfDungChu(ma, 'Không có chữ'); });
   brfNut(b, 'brfThemTep', function () { brfDoc(); brfChonTep(f.tep, function () { if (BRF.f === f && con()) veLai(); }); });
   brfNut(b, 'brfNguoi', function () {
     brfDoc();
@@ -90611,6 +90614,46 @@ function scrBrfSoan(ma) {
     sheet('Nhà in', [{ value: '', label: 'Chưa chọn nhà in' }].concat((c.nha_in || []).map(function (x) { return { value: x.name, label: x.ten || x.name, phu: x.nhom || '' }; })), f.nha_in, function (it) { f.nha_in = it.value; veLai(); }, 'tim');
   });
   brfNut(b, 'brfGui', brfGui);
+}
+/* ---------------- AI gợi ý chữ lên hình (chu_len_hinh.py) ---------------- */
+/* Một bộ gợi ý thành chữ của ô: mỗi phần một dòng. THUẦN. */
+function brfChuBo(x) { return [x.chinh, x.phu, x.keu_goi].filter(Boolean).join('\n'); }
+/* Gợi ý nằm ngoài form (không vào bản nháp tự lưu), gắn với đúng form đang mở qua khoá. */
+function brfGoiYVe(f) {
+  var g = BRF.gy && BRF.gy.khoa === f.khoa ? BRF.gy : null;
+  return '<div class="brf-c" style="margin-top:10px"><button type="button" class="btn gh brf-nho" id="brfGoiY">✨ ' + (g ? 'Gợi ý khác' : 'Gợi ý chữ') + '</button>' +
+    '<button type="button" class="btn gh brf-nho" id="brfKhongChu">Không có chữ</button></div>' +
+    (g ? g.bo.map(function (x, i) {
+      var dung = f.chu_bat_buoc === brfChuBo(x);
+      return '<div style="border:1.5px solid ' + (dung ? '#0d9488' : '#d8dde5') + ';border-radius:14px;padding:12px;margin-top:10px"><div style="font-size:18px;font-weight:700;line-height:1.3">' + h(x.chinh) + '</div>' +
+        (x.phu ? '<div style="font-size:15px;margin-top:4px">' + h(x.phu) + '</div>' : '') + (x.keu_goi ? '<div style="font-size:14px;font-weight:600;color:#0b6b63;margin-top:4px">' + h(x.keu_goi) + '</div>' : '') +
+        '<div style="margin-top:10px"><button type="button" class="btn gh brf-nho" data-brfgy="' + i + '"' + (dung ? ' disabled' : '') + '>' + (dung ? 'Đang dùng' : 'Dùng chữ này') + '</button></div></div>';
+    }).join('') + (g.hoi.length ? '<div class="brf-g"><b>Cần bổ sung:</b> ' + h(g.hoi.join(' ')) + ' Ghi vào ô Để làm gì rồi bấm Gợi ý khác.</div>' : '') +
+      '<div class="brf-g">Chọn xong vẫn sửa được ở ô trên. Đọc lại giá, ngày trước khi gửi.</div>'
+      : '<div class="brf-g">Chưa biết ghi gì thì bấm Gợi ý chữ: AI viết ba bộ chữ từ Tên việc và Để làm gì.</div>');
+}
+async function brfDungChu(ma, chu) {
+  var f = BRF.f, cu = String(f.chu_bat_buoc || '').trim(), g = BRF.gy;
+  var cuaMay = !cu || cu === 'Không có chữ' || (g && g.khoa === f.khoa && g.da.indexOf(cu) >= 0);
+  if (!cuaMay && cu !== chu && !(await xacNhan('Thay chữ bạn đang ghi bằng chữ này?', 'Thay chữ', 'Thay chữ'))) return;
+  if (BRF.f !== f) return;
+  f.chu_bat_buoc = chu;
+  scrBrfSoan(ma);
+}
+async function brfGoiY(ma) {
+  brfDoc();
+  var f = BRF.f, top = S.stack[S.stack.length - 1], cu = BRF.gy && BRF.gy.khoa === f.khoa ? BRF.gy : { da: [], dong: [] }, gui = { loai: f.loai, co: f.co }, r;
+  if (String(f.ten || '').trim().length < 4 && String(f.muc_dich || '').trim().length < 8) return toast('Ghi Tên việc hoặc Để làm gì trước, AI viết chữ từ hai ô đó.', 5000);
+  if (BRF.dangGoi) return;
+  BRF_O.forEach(function (k) { gui[k] = f[k]; });
+  if (cu.da.indexOf(String(f.chu_bat_buoc || '').trim()) >= 0) gui.chu_bat_buoc = '';
+  BRF.dangGoi = 1; busy(true);
+  try { r = await api('vagabond.chu_len_hinh.goi_y', { du_lieu: JSON.stringify(gui), da_co: JSON.stringify(cu.dong) }); }
+  catch (e) { BRF.dangGoi = 0; busy(false); return baoTin(errMsg(e)); }
+  BRF.dangGoi = 0; busy(false);
+  if (BRF.f !== f) return;
+  BRF.gy = { khoa: f.khoa, bo: r.bo, hoi: r.hoi || [], da: cu.da.concat(r.bo.map(brfChuBo)), dong: cu.dong.concat(r.bo.map(function (x) { return x.chinh; })).slice(-12) };
+  if (S.stack[S.stack.length - 1] === top) { brfDoc(); scrBrfSoan(ma); }
 }
 async function brfGui() {
   brfDoc();

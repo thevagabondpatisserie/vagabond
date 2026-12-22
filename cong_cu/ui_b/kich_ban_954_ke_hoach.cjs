@@ -29,6 +29,10 @@ function sach(k) {
   r[P + 'cai_dat'] = { message: { soan: 1, gd: 0, mau: MAU, nguoi: [{ user: TOI, ten: 'Marketing Mẫu', chuc_danh: '', bo_phan: 'Marketing' }] } };
   r[P + 'danh_sach'] = { message: { ds: DS, dem_tt: { tat_ca: 7, mo: 3, tre: 1, 'Chờ giám đốc': 1, 'Trả lại': 1, 'Đang chạy': 1, 'Đã xong': 4 }, dem_mau: { tat_ca: 3, tet: 1, letang: 1, ramat: 1 }, trang: 1, con_nua: 0, soan: 1 } };
   r[Y] = { message: DY };
+  r['vagabond.brief_thiet_ke.cai_dat'] = { message: { soan: 1, nguoi: [{ user: TOI, ten: 'Designer Mẫu', chuc_danh: 'Designer', bo_phan: 'Marketing' }], nha_in: [], nguoi_gan: TOI,
+    kho: [{ k: 'post', loai: 'Mạng xã hội', ten: 'Bài đăng dọc', co: '1080 x 1350 px', dang: 'Facebook, Instagram, Threads' }, { k: 'story', loai: 'Mạng xã hội', ten: 'Story', co: '1080 x 1920 px', dang: 'Facebook, Instagram' }] } };
+  r['vagabond.brief_thiet_ke.danh_sach'] = { message: { ds: [], dem_tt: {}, dem_loai: {}, trang: 1, con_nua: 0, soan: 1 } };
+  r['vagabond.chu_len_hinh.goi_y'] = { message: { bo: [{ chinh: 'Khúc cây Giáng sinh', phu: 'Nhận đặt tới hết 23/12', keu_goi: 'Đặt trước trên web' }, { chinh: 'Đêm Noel, cắt lát đầu tiên', phu: 'Khúc cây cho bàn tiệc cả nhà', keu_goi: 'Chọn cỡ bánh của bạn' }, { chinh: 'Còn khúc cây cho 24/12', phu: '', keu_goi: 'Đặt trước 23/12' }], hoi: ['Giá từ bao nhiêu?'] } };
   r[P + 'lich'] = { message: { ds: DIP } };
   r[P + 'chi_tiet'] = { message: k || kh() };
   return r;
@@ -54,5 +58,8 @@ module.exports = [
   { ten: 'v954-8-giam-doc', cho: '.gwrap', du_lieu: sach(kh({ trang_thai: 'Chờ giám đốc', da_chi: 0, chi: [] }, { duyet: true })), mo: xem },
   { ten: 'v954-9a-y-tuong', cho: '.gwrap', du_lieu: sach(), mo: yt },
   { ten: 'v954-9b-y-cuoi', cho: '.gwrap', du_lieu: sach(), mo: async function (t) { await yt(t); await t.evaluate(function () { document.querySelector('[data-kmkyn]').scrollIntoView({ block: 'start' }); window.scrollBy(0, -120); }); await t.waitForTimeout(300); } },
-  { ten: 'v954-9c-y-moi', cho: '.gwrap', du_lieu: sach(), mo: async function (t) { await yt(t); await t.click('#kmkYMoi'); await t.waitForSelector('#kmkYTen'); await t.waitForTimeout(300); } }
+  { ten: 'v954-9c-y-moi', cho: '.gwrap', du_lieu: sach(), mo: async function (t) { await yt(t); await t.click('#kmkYMoi'); await t.waitForSelector('#kmkYTen'); await t.waitForTimeout(300); } },
+  { ten: 'v954-9d-chu', cho: '.gwrap', du_lieu: sach(), mo: async function (t) { await t.click('.gt[data-nhom="KHG"]'); await t.waitForSelector('[data-go="BRIEF"]'); await t.click('[data-go="BRIEF"]'); await t.waitForSelector('#brfMoi'); await t.click('#brfMoi'); await t.waitForSelector('#brfTen');
+    await t.fill('#brfTen', 'Bài Facebook khúc cây Giáng sinh'); await t.fill('#brfMucdich', 'Nhắc khách đặt trước 23/12'); await t.click('#brfGoiY'); await t.waitForSelector('[data-brfgy="0"]'); await t.click('[data-brfgy="0"]'); await t.waitForTimeout(300);
+    await t.evaluate(function () { document.querySelector('#brfChubatbuoc').scrollIntoView({ block: 'start' }); window.scrollBy(0, -130); }); await t.waitForTimeout(300); } }
 ];

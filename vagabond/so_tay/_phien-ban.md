@@ -16,6 +16,8 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Lập kế hoạch marketing theo dịp
 - Làm việc và ghi khoản chi trong kế hoạch marketing
 - Lấy ý tưởng bài viết
+- Giao brief thiết kế cho Designer
+Mới: Viết brief chưa nghĩ ra chữ lên hình thì bấm Gợi ý chữ, AI viết sẵn ba bộ để chọn. | Giao brief thiết kế cho Designer
 Mới: Ô Kế hoạch marketing ở Khách hàng & Marketing: lịch các dịp lễ dương, âm lịch và ngày đôi, chọn dịp là ra sẵn danh sách việc kèm ngày, ai làm việc nào, trễ mấy ngày. | Lập kế hoạch marketing theo dịp
 Mới: Ngân sách của kế hoạch do giám đốc duyệt trong app, Marketing ghi khoản đã chi để biết còn bao nhiêu. | Làm việc và ghi khoản chi trong kế hoạch marketing
 Việc Marketing: Mở Kế hoạch marketing, bấm Lịch dịp, lập kế hoạch cho dịp gần nhất rồi đổi người làm từng việc. | Lập kế hoạch marketing theo dịp

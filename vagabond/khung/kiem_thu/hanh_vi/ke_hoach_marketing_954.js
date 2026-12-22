@@ -141,6 +141,20 @@ function may(d, soan) {
   tha(kh({ ten: 'TRẢ LỜI MUỘN' })); await nghi(); await nghi();
   ra.muon = String(a.tl.body.innerHTML).indexOf('TRẢ LỜI MUỘN') < 0;
 
+  const G = 'vagabond.chu_len_hinh.goi_y';
+  s = may(kh(), 1); a = appMoi(s); await a.mo('go(function () { return scrBrfSoan(""); })'); await nghi();
+  await a.bam('#brfGoiY'); const g0 = s.lan(G).length;
+  await a.go('#brfTen', 'Bài khúc cây');
+  s.tra[G] = () => Promise.resolve({ bo: [{ chinh: 'Dòng to', phu: 'Dòng nhỏ', keu_goi: 'Đặt ngay' }], hoi: ['Hạn đặt là ngày nào?'] });
+  a.chay('brfGoiY(""); brfGoiY("")'); await nghi(); await nghi();
+  const g1 = s.lan(G).length; await a.bam('[data-brfgy="0"]');
+  ra.gy = [g0, g1, a.chay('BRF.f.chu_bat_buoc'), a.g.__hoi.length > 0];
+  await a.bam('#brfGoiY'); const gl = s.lan(G)[1].a;
+  await a.go('#brfChubatbuoc', 'Chữ tôi ghi'); a.g.__dapCo.push(false); await a.bam('[data-brfgy="0"]');
+  ra.gy_thay = [a.chay('BRF.f.chu_bat_buoc'), a.g.__hoi.length, JSON.parse(gl.da_co), JSON.parse(gl.du_lieu).chu_bat_buoc];
+  const gn = JSON.stringify(JSON.parse(a.chay('JSON.stringify(BRF.f)'))).indexOf('Dòng nhỏ') >= 0;
+  await a.mo('brfMoi()'); await nghi(); ra.gy_nhap = [gn, !!a.tim('[data-brfgy]')];
+
   const Y = 'vagabond.y_tuong_marketing.', y = (k, them) => Object.assign({ k: k, ten: 'Ý ' + k, mo: 'Mẫu', viet: '' }, them || {});
   const DY = { dip: [{ ten: 'Giáng sinh', ngay: '2026-12-24', con: 2, y: [y('k1', { viet: '2026-12-20' })] }], luu: [y('YTM-1', { bo: 1 })],
     nam: [{ k: 'bep', ten: 'Bếp', y: [y('k2')] }, { k: 'nl', ten: 'Nguyên liệu', y: [y('k3')] }] };

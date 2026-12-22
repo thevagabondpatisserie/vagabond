@@ -181,6 +181,38 @@ def _y_tuong():
 		la("giám đốc bỏ được", [x for x in Y.bo(ma)["luu"] if x["k"] == ma], [])
 
 
+@ca("v954 gợi ý chữ lên hình: đúng quyền, giữ lượt tháng dưới tên người bấm, chỉ gửi ô của brief, AI hỏng thì câu dễ hiểu")
+def _chu():
+	from vagabond import bai_dang as bd
+	from vagabond import chu_len_hinh as C
+	from vagabond import mo_hinh_ai
+	w, gui, tra = _the_gioi(), [], {"chu": json.dumps({"bo": [{"chinh": "Dòng giả", "phu": "", "keu_goi": ""}], "hoi": []})}
+
+	class _R:
+		status_code = 200
+
+		def json(self):
+			return {"content": [{"type": "text", "text": tra["chu"]}]}
+
+	def goi(rq, khoa, mo_hinh, than, cho, viec="", **k):
+		gui.append((viec, than(mo_hinh)))
+		return _R(), mo_hinh
+	dl = json.dumps({"loai": "Mạng xã hội", "ten": "Bài giả %s" % w["tag"], "co": ["post"], "muc_dich": "Thử"})
+	with um.patch("vagabond.tuyen_dung_ai._khoa_mo_hinh", lambda: ("khoa-gia", "claude-sonnet-5-6")), um.patch.object(mo_hinh_ai, "goi", goi), um.patch.object(frappe.db, "commit", lambda *a, **k: None):
+		with _Doi(w["ds"]):
+			_nem("Designer không gọi", lambda: C.goi_y(dl), frappe.PermissionError)
+		with _Doi(w["mkt"]):
+			_nem("thiếu ô thì không tốn lượt", lambda: C.goi_y("{}"), frappe.ValidationError)
+			la("chưa gọi lần nào", len(gui), 0)
+			la("ra bộ chữ", C.goi_y(dl), {"bo": [{"chinh": "Dòng giả", "phu": "", "keu_goi": ""}], "hoi": []})
+			la("tên việc AI để tính tiền", gui[0][0], "chu_len_hinh")
+			dung("gửi đúng brief kèm khổ", w["tag"] in json.dumps(gui[0][1], ensure_ascii=False) and "1080 x 1350" in json.dumps(gui[0][1], ensure_ascii=False))
+			la("một lượt dưới tên người bấm", frappe.db.count("Comment", {"reference_doctype": "User", "reference_name": w["mkt"], "subject": bd.DAU_LUOT_AI}), 1)
+			tra["chu"] = "xin lỗi"
+			_nem("AI trả lời hỏng thì báo", lambda: C.goi_y(dl), frappe.ValidationError)
+	frappe.db.delete("Comment", {"reference_doctype": "User", "reference_name": w["mkt"], "subject": bd.DAU_LUOT_AI})
+
+
 @ca("v954 bản vá execute() tích tin kế hoạch marketing cho nhóm giả có mốc, chạy lại không đổi, nhóm thật không bị đụng")
 def _ban_va():
 	from vagabond import kenh_zalo

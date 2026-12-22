@@ -342,7 +342,7 @@ Mỗi việc thiết kế là một brief: đủ yêu cầu, một người làm
 **Các bước**
 1. Mở Khách hàng & Marketing, chọn Brief thiết kế, bấm [[＋ Brief mới]].
 2. Chọn loại: Mạng xã hội, Bao bì, Video hoặc In ấn. Khổ ảnh, khổ video tự điền theo nơi đăng.
-3. Điền Tên việc, Chữ bắt buộc có (chép đúng từng chữ), thêm ảnh mẫu.
+3. Điền Tên việc, Để làm gì. Chưa nghĩ ra chữ lên hình thì bấm [[✨ Gợi ý chữ]], chọn một trong ba bộ rồi bấm [[Dùng chữ này]]; vẫn sửa được. Ảnh không cần chữ thì bấm [[Không có chữ]]. Thêm ảnh mẫu.
 4. Chọn Cần xong trước và Giao cho, bấm [[Gửi Designer]].
 5. Cần đổi yêu cầu, hạn hay người làm: mở brief, bấm [[Sửa yêu cầu, đổi hạn, đổi người]].
 
@@ -353,6 +353,7 @@ Mỗi việc thiết kế là một brief: đủ yêu cầu, một người làm
 | Brief đang chờ duyệt nên không sửa yêu cầu được | Duyệt hoặc trả lại bản đó trước |
 
 **Lưu ý**
+- AI chỉ dùng điều ghi trong brief. Có giá, hạn đặt, ngày bán thì ghi vào Để làm gì để chữ có đủ; đọc lại trước khi gửi.
 - Danh sách mở sẵn chip [[Đang mở]]; chip [[Quá hạn]] là brief trễ. Dòng Đang ở cho biết brief chờ ai.
 - 08:20 mỗi sáng, người đang giữ brief tới hạn hoặc quá hạn nhận tin Zalo riêng.
 - Brief làm nhầm thì bấm [[Huỷ brief]] kèm lý do.

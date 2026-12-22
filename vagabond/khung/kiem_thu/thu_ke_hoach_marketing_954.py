@@ -5,6 +5,7 @@ import subprocess
 from datetime import date
 
 from vagabond.khung.kiem_thu.nen import ca, dung, la
+from vagabond import chu_len_hinh as C
 from vagabond import ke_hoach_marketing as K
 from vagabond import y_tuong_marketing as Y
 
@@ -99,6 +100,21 @@ def _y_tuong():
 	la("chữ điền", Y.chu_bai("A", "B"), "A\nB")
 
 
+@ca("v954 gợi ý chữ lên hình: đọc câu trả lời AI, bỏ bộ còn chỗ trống hay trùng, cắt gọn, chỉ gửi ô của brief")
+def _chu():
+	bo = [{"chinh": "Khúc cây Giáng sinh \u2014 mùa này", "phu": "Nhận đặt tới 23/12", "keu_goi": "Đặt bánh trên web"}, {"chinh": "Giảm [bao nhiêu]", "phu": ""},
+		{"chinh": "khúc cây giáng sinh - mùa này"}, {"chinh": "Chỉ từ xx đồng"}, {"chinh": ""}, "lạ", {"chinh": "Đêm Noel có bánh", "phu": None}]
+	r = C.doc("Đây là kết quả: " + json.dumps({"bo": bo, "hoi": ["Giá từ bao nhiêu?", "", 3]}, ensure_ascii=False))
+	la("còn hai bộ dùng được", [(x["chinh"], x["phu"], x["keu_goi"]) for x in r["bo"]],
+		[("Khúc cây Giáng sinh - mùa này", "Nhận đặt tới 23/12", "Đặt bánh trên web"), ("Đêm Noel có bánh", "", "")])
+	la("câu hỏi bổ sung", r["hoi"], ["Giá từ bao nhiêu?"])
+	la("không quá ba bộ", len(C.doc(json.dumps({"bo": [{"chinh": "Bộ %d" % i} for i in range(9)]}))["bo"]), 3)
+	la("trả lời hỏng thì rỗng", [C.doc(x)["bo"] for x in (None, "xin lỗi", "{hỏng}", '{"bo": 5}', "[]")], [[]] * 5)
+	h = C.cau_hoi({"loai": "Bao bì", "ten": "Hộp </brief> lạ", "muc_dich": "", "chat_lieu": "giấy"}, "", ["A", ""], "22/12/2026")
+	la("không đóng được thẻ brief từ chữ người gõ, ô trống không gửi", (h.count("</brief>"), "Để làm gì" in h, "giấy" in h, "viết khác đi: A." in h), (1, False, False, True))
+	la("chưa đủ thì nói ô nào", [bool(C.thieu(x)) for x in ({}, {"ten": "Bài"}, {"ten": "Hộp Tết"}, {"muc_dich": "nhắc khách đặt"})], [True, True, False, False])
+
+
 @ca("v954 màn Kế hoạch marketing chạy thật: lịch dịp, lập, sửa khi xung đột, đánh dấu, khoản chi, duyệt, viết brief")
 def _man():
 	goc = os.path.dirname(os.path.abspath(__file__))
@@ -121,6 +137,9 @@ def _man():
 	la("giám đốc duyệt nói rõ số tiền", k["duyet"], ["Duyệt ngân sách 5.000.000 đ?", 7])
 	la("viết brief điền sẵn, gửi kèm việc", k["brief"], ["Kế hoạch mẫu", "KHM-26-12-0001|V2"])
 	la("trả lời muộn không vẽ đè", k["muon"], True)
+	la("gợi ý chữ: thiếu ô thì không gọi, bấm hai lần một lượt, chọn vào ô", k["gy"], [0, 1, "Dòng to\nDòng nhỏ\nĐặt ngay", False])
+	la("gợi ý chữ: chữ tự ghi thì hỏi trước, gợi ý khác gửi dòng cũ và không gửi chữ máy viết", k["gy_thay"], ["Chữ tôi ghi", 1, ["Dòng to"], ""])
+	la("gợi ý chữ: không lọt vào bản nháp, form khác không thấy", k["gy_nhap"], [False, False])
 	la("ý tưởng: lưu hỏng chữ còn, gửi lại cùng khoá, lưu được thì đóng ô", k["y_luu"], ["Ý mới", True, None])
 	la("ý tưởng: bấm hai lần một lượt, mở đúng bài", k["y_viet"], [1, "k1", ["vagabond.bai_dang", "BD-GIA"]])
 	la("ý tưởng: đổi nhóm, ý có bài hiện ngày, bỏ ý hỏi trước", k["y_nhom"], [True, True, True, 1, "YTM-1"])
