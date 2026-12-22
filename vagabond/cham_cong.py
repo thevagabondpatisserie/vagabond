@@ -342,6 +342,7 @@ def chuan_loai_nghi(n):
 		"ngay_nam": _so(n.get("ngay_nam"), None, (0, 366), cho_none=True),
 		"toi_da_thang": _so(n.get("toi_da_thang"), None, (0, 31), cho_none=True),
 		"ap_dung": n.get("ap_dung") if n.get("ap_dung") in ("tat_ca", "toan_tg", "ban_tg") else "tat_ca",
+		"cach_cong": "thang" if n.get("cach_cong") == "thang" and n.get("ngay_nam") not in (None, "") else "nam",
 		"hoat_dong": 1 if n.get("hoat_dong", 1) else 0}
 
 

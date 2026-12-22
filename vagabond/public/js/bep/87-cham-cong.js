@@ -623,7 +623,7 @@ function llvVe() {
   if (!+kq.co_ho_so) { frame('Lịch làm việc', '<div class="emp"><div class="e1">🪪</div><div>Tài khoản này chưa nối với hồ sơ nhân viên. Báo Phòng Nhân sự.</div></div>'); return; }
   var s = llvS, phep = (kq.phep || []).filter(function (p) { return p.ngay_nam != null; })[0];
   var dau = '<div class="card" style="padding:14px 16px;display:flex;flex-direction:row;align-items:center;gap:12px"><div style="flex:1;min-width:0">' +
-    (phep ? '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h(phep.ten) + ' còn</div><div style="font-size:22px;font-weight:700;color:var(--ui-ink,#101828)">' + money(phep.con_nam) + ' ngày</div>' +
+    (phep ? '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h(phep.ten) + ' còn</div><div style="font-size:22px;font-weight:700;color:var(--ui-ink,#101828)">' + (+phep.dan ? String(phep.con_nam).replace('.', ',') : money(phep.con_nam)) + ' ngày</div>' +
       (phep.toi_da_thang != null ? '<div style="font-size:13px;color:var(--ui-text-2,#475467)">Tháng này đã nghỉ ' + phep.da_thang + '/' + phep.toi_da_thang + ' ngày</div>' : '') :
       '<div style="font-size:14px;color:var(--ui-text-2,#475467)">Chạm một ca để xin nghỉ, đi muộn, về sớm, đổi ca.</div>') + '</div>' +
     '<button type="button" class="btn" data-llvnghi="1" style="margin:0;width:auto;min-height:48px;padding:0 16px">Xin nghỉ ngày</button></div>';
@@ -772,10 +772,10 @@ function ycVe() {
     /* v712 (anh Việt 03/12): số phép còn hiện rõ thành ba ô ngay dưới loại nghỉ. Yêu cầu đang chờ duyệt hiện riêng, không trừ trước. */
     if (p0 && p0.con_nam != null) {
       var oP = function (so, nhan, mau) { return '<div style="flex:1;min-width:0;border-radius:12px;padding:8px 10px;background:' + mau + '"><div style="font-size:20px;font-weight:700;line-height:1.2">' + h(so) + '</div><div style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.3">' + nhan + '</div></div>'; };
-      html += '<div style="display:flex;flex-direction:row;gap:8px;margin-top:10px">' + oP(p0.con_nam + '/' + p0.ngay_nam, 'ngày còn trong năm', +p0.con_nam > 0 ? '#ecfdf3' : '#fef3f2') +
+      html += '<div style="display:flex;flex-direction:row;gap:8px;margin-top:10px">' + oP(+p0.dan ? String(p0.con_nam).replace('.', ',') : p0.con_nam + '/' + p0.ngay_nam, +p0.dan ? 'ngày phép đang có' : 'ngày còn trong năm', +p0.con_nam > 0 ? '#ecfdf3' : '#fef3f2') +
         (p0.con_thang != null ? oP(p0.con_thang, 'ngày còn tháng này', +p0.con_thang > 0 ? '#f8fafc' : '#fef3f2') : '') + oP(p0.cho_duyet || 0, 'ngày chờ duyệt', +p0.cho_duyet ? '#fffaeb' : '#f8fafc') + '</div>';
       var het = +p0.con_nam <= 0 ? 'nam' : (p0.con_thang != null && +p0.con_thang <= 0 ? 'thang' : '');
-      if (het) html += '<div style="font-size:13px;color:#b42318;margin-top:6px">' + (het === 'nam' ? 'Đã hết phép năm của loại nghỉ này. ' : 'Đã dùng hết mức tối đa tháng này của loại nghỉ này. ') +
+      if (het) html += '<div style="font-size:13px;color:#b42318;margin-top:6px">' + (het === 'nam' ? (+p0.thu_viec ? 'Đang thử việc nên chưa dùng được loại nghỉ này. ' : +p0.dan ? 'Đã dùng hết số ngày phép đang có. ' : 'Đã hết phép năm của loại nghỉ này. ') : 'Đã dùng hết mức tối đa tháng này của loại nghỉ này. ') +
         (+p0[het === 'nam' ? 'chan_nam' : 'chan_thang'] ? 'Chọn loại nghỉ khác.' : 'Vẫn gửi được; người phụ trách xem số còn rồi quyết khi duyệt.') + '</div>';
     }
     if (!st.lich) {

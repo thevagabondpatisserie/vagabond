@@ -123,7 +123,7 @@ def du_lieu(thang, chi_ma=None, chi_nv=None):
 
 	dau_nam = datetime.date(d0.year, 1, 1)
 	xin = frappe.get_all(yc.DT, filters={"loai": "nghi", "trang_thai": yc.DA_DUYET, "nhan_vien": ["in", ma_nv or [""]],
-		"tu_ngay": ["<=", d1], "den_ngay": [">=", dau_nam]}, fields=["nhan_vien", "loai_nghi", "ten_loai_nghi", "tu_ngay", "den_ngay"],
+		"tu_ngay": ["<=", d1], "den_ngay": [">=", min(dau_nam, yc.CONG_TU)]}, fields=["nhan_vien", "loai_nghi", "ten_loai_nghi", "tu_ngay", "den_ngay"],
 		limit_page_length=0)
 	loai = cc._cd()["loai_nghi"]
 	co_luong = {l["ma"]: l.get("co_luong") for l in loai}
@@ -149,7 +149,7 @@ def du_lieu(thang, chi_ma=None, chi_nv=None):
 		gio = str(l.get("cach_luong") or "") == "Theo giờ"
 		tong = (bang.get(e.name) or {}).get("tong") or {}
 		nghi = e.relieving_date if e.relieving_date and e.relieving_date <= max(d1, hn) else None
-		thu_viec = bool(h.het_thu_viec and h.het_thu_viec >= d1 and not e.final_confirmation_date)
+		thu_viec = yc.dang_thu_viec(h.het_thu_viec, e.final_confirmation_date, min(d1, max(d0, hn)))
 		n = {k: (_chu_ngay(h.get(k)) if k in ("ngay_sinh", "ngay_cap", "het_thu_viec") else (h.get(k) or "")) for k in O_HS
 			if k not in ("name", "phep_ipos", "bo_phan", "ten_bo_phan", "onboard")}
 		n.update(nhan_vien=e.name, ma=e.employee_number or e.name, ho_ten=h.ho_ten or e.employee_name or "",
@@ -160,7 +160,7 @@ def du_lieu(thang, chi_ma=None, chi_nv=None):
 			cach_luong=("Lương theo giờ" if gio else "Lương theo tháng") if l.get("luong") else "", luong=float(l.get("luong") or 0) or None,
 			luong_gio=float(l.get("luong") or 0) or None if gio else None, ten_phu_cap=l.get("ten_phu_cap") or "",
 			phu_cap_so=float(l.get("phu_cap") or 0) or None, cong=tong.get("cong"), gio=tong.get("gio"))
-		n.update(_phep(yc, phep, h, e.name, xin, dau_nam, d1))
+		n.update(_phep(yc, phep, h, e, xin, dau_nam, d1, thu_viec))
 		cham[e.name] = o_cham((bang.get(e.name) or {}).get("dong"), nghi_thang.get(e.name), co_luong)
 		n["nhom"], n["chu"] = tinh_trang(n, vua.get(e.name) or "")
 		n["mau"] = MAU[n["nhom"]]
@@ -172,13 +172,20 @@ def du_lieu(thang, chi_ma=None, chi_nv=None):
 	return {"thang": thang, "nguoi": nguoi, "cham": cham, "thay_doi": thay_doi}
 
 
-def _phep(yc, ln, h, nv, xin, dau_nam, d1):
+def _phep(yc, ln, h, e, xin, dau_nam, d1, thu_viec):
 	"""Phép năm của một người tới hết ngày d1. Loại nghỉ không áp cho người này thì để trống, không ghi 0."""
 	trong = {"phep_nam": None, "phep_con": None, "phep_thang": None, "phep_theo_thang": []}
 	if not ln or not ap_dung(ln, h.get("loai_nv")):
 		return trong
-	theo = [0] * d1.month
+	nv, theo = e.name, [0] * d1.month
 	for ngay in (rai_nghi([r for r in xin if r["nhan_vien"] == nv and r["loai_nghi"] == ln["ma"]], dau_nam, d1).get(nv) or {}):
 		theo[ngay.month - 1] += 1
+	goc = yc.goc_phep(h.get("phep_ipos"), ln["ma"], e.date_of_joining, thu_viec) if ln.get("cach_cong") == "thang" else None
+	if goc:
+		if d1 < goc["den"]:
+			return dict(trong, phep_nam=ln["ngay_nam"], phep_thang=theo[-1], phep_theo_thang=theo)
+		khoang = [(r["tu_ngay"], r["den_ngay"]) for r in xin if r["nhan_vien"] == nv and r["loai_nghi"] == ln["ma"]]
+		k = yc.con_dan(ln, goc, yc.theo_thang(khoang, goc["den"], d1), d1)
+		return {"phep_nam": k["ngay_nam"], "phep_con": None if k["thu_viec"] else k["con_nam"], "phep_thang": theo[-1], "phep_theo_thang": theo}
 	k = yc.con_phep(ln, sum(theo), theo[-1], 0, yc.doc_phep_ngoai(h.get("phep_ipos"), ln["ma"], d1.year))
 	return {"phep_nam": k["ngay_nam"], "phep_con": k["con_nam"], "phep_thang": theo[-1], "phep_theo_thang": theo}

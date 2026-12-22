@@ -205,6 +205,16 @@ def _lay(thang):
 		"tu_dong": int(ky.get("tu_dong") or 0)}
 
 
+def _ky_thang(ds):
+	"""Trạng thái khoá của từng tháng, cho mục Tệp đã chốt."""
+	from vagabond import luong_ky
+	ra = []
+	for t in ds:
+		k = luong_ky._ky(t) or {}
+		ra.append({"thang": t, "khoa": int(k.get("khoa") or 0), "ban": int(k.get("ban") or 0), "luc": str(k.get("khoa_luc") or "")[:16]})
+	return ra
+
+
 def _thang(thang):
 	from vagabond import cham_cong as cc
 	ds = cac_thang(cc._hom_nay())
@@ -225,7 +235,7 @@ def du_lieu(token=None, thang=None, moc=None):
 	if moc and moc == m:
 		return {"ok": 1, "khong_doi": 1, "luc": luc}
 	d, ky = _lay(thang)
-	return {"ok": 1, "moc": m, "luc": luc, "email": p.email, "thang": thang, "cac_thang": ds, "ky": ky,
+	return {"ok": 1, "moc": m, "luc": luc, "email": p.email, "thang": thang, "cac_thang": ds, "ky": ky, "ky_thang": _ky_thang(ds),
 		"ngay_khoa": int(cc._cd().get("ngay_khoa_ky") or 0), "so": tom_tat(d["nguoi"], thang),
 		"nguoi": [bang_ns.cho_danh_sach(n) for n in d["nguoi"]], "thay_doi": d["thay_doi"]}
 

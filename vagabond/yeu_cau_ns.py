@@ -84,6 +84,11 @@ def kiem_gui(loai, du, lich, cd, so_lan_thang, bay_gio, phep=None):
 		# số còn và câu vượt mức (canh_bao_phep) rồi quyết.
 		so = 1 if lich else (den - tu).days + 1
 		if phep:
+			if cd.get("chan_het_phep") and phep.get("dan") and so > phep["con_nam"]:
+				if phep.get("thu_viec"):
+					return "Đang thử việc nên chưa dùng được loại nghỉ này. Chọn loại nghỉ khác."
+				return ("Đã dùng hết số ngày phép đang có." if phep["con_nam"] <= 0 else
+					"Số ngày phép đang có là %s, xin %d ngày." % (so_chu(phep["con_nam"]), so)) + " Chọn loại nghỉ khác."
 			if cd.get("chan_het_phep") and phep.get("con_nam") is not None and so > phep["con_nam"]:
 				return ("Đã hết phép năm của loại nghỉ này." if phep["con_nam"] <= 0 else
 					"Loại nghỉ này còn %s ngày trong năm, xin %d ngày." % (so_chu(phep["con_nam"]), so)) + " Chọn loại nghỉ khác."
@@ -156,6 +161,82 @@ def con_phep(loai_nghi, da_nam, da_thang, cho_duyet=0, ngoai=0):
 		"ngay_nam": nam, "toi_da_thang": thang, "cho_duyet": cho_duyet, "ngoai": ngoai or 0}
 
 
+# ---------------- v944 Phép cộng dần theo tháng (cách tính của bảng lương Adecco) ----------------
+# Anh Việt 22/12/2026 chọn "Theo cách Adecco": số còn lại tới cuối tháng mốc, mỗi tháng làm sau đó
+# cộng 1 ngày (12 ngày mỗi năm chia 12 tháng), trừ ngày nghỉ đã duyệt trên app. Người chưa có mốc
+# tính từ tháng vào làm, sớm nhất tháng 6/2026 là tháng Adecco bắt đầu cộng; đang thử việc thì chưa
+# dùng được, hết thử việc thì cộng lại từ tháng vào làm. Bật theo từng loại nghỉ: cach_cong = "thang".
+CONG_TU = datetime.date(2026, 6, 1)
+
+
+def so_thang(den, d):
+	"""THUẦN: số tháng sau tháng của den, tính tới hết tháng của d (không âm)."""
+	return max(0, (d.year - den.year) * 12 + d.month - den.month)
+
+
+def ngay_cong(ngay_nam, thang):
+	"""THUẦN: số ngày phép cộng sau số tháng làm, làm tròn xuống nửa ngày."""
+	return int(float(ngay_nam or 0) * thang / 12 * 2 + 1e-9) / 2
+
+
+def doc_moc(tho, ma):
+	"""THUẦN: mốc phép còn lại của loại ma trong ô phep_ipos: {"den": ngày, "so": số ngày} hoặc None."""
+	try:
+		d = json.loads(tho or "{}") if not isinstance(tho, dict) else tho
+		v = (d.get("moc") or {}).get(ma) or {}
+		if v.get("so") is None or not cc.ngay(v.get("den")):
+			return None
+		return {"den": cc.ngay(v["den"]), "so": float(v["so"])}
+	except (ValueError, TypeError, AttributeError):
+		return None
+
+
+def goc_phep(tho, ma, ngay_vao, thu_viec):
+	"""THUẦN: điểm bắt đầu cộng dần của một người. None: chưa có mốc lẫn ngày vào làm."""
+	m = doc_moc(tho, ma)
+	if m:
+		return dict(m, moc=1, thu_viec=0)
+	vao = cc.ngay(ngay_vao)
+	if not vao:
+		return None
+	dau = max(vao, CONG_TU).replace(day=1)
+	ngoai = sum(doc_phep_ngoai(tho, ma, n) for n in range(dau.year, dau.year + 60))
+	return {"den": dau - datetime.timedelta(days=1), "so": -ngoai, "moc": 0, "thu_viec": 1 if thu_viec else 0}
+
+
+def theo_thang(khoang, den, het=None):
+	"""THUẦN: {(năm, tháng): số ngày nghỉ} của các khoảng (từ, đến), chỉ ngày sau den, tới het nếu có."""
+	ra = {}
+	for tu, toi in khoang:
+		a, b = max(cc.ngay(tu), den + datetime.timedelta(days=1)), cc.ngay(toi)
+		b = min(b, het) if het else b
+		while a <= b:
+			ra[(a.year, a.month)] = ra.get((a.year, a.month), 0) + 1
+			a += datetime.timedelta(days=1)
+	return ra
+
+
+def con_dan(loai_nghi, goc, da, d, cho_duyet=0):
+	"""THUẦN: số phép đang có vào tháng của d theo cách cộng dần. da: theo_thang của ngày ĐÃ DUYỆT.
+	Ngày đã duyệt ở tháng sau được trừ bằng phép tháng đó, thiếu mới lấn vào phép đang có."""
+	d = max(d, goc["den"])
+	def ton(n, t):
+		x = datetime.date(n, t, 1)
+		return goc["so"] + ngay_cong(loai_nghi.get("ngay_nam"), so_thang(goc["den"], x)) - sum(v for k, v in da.items() if k <= (n, t))
+	con = min([ton(d.year, d.month)] + [ton(*k) for k in da if k > (d.year, d.month)])
+	da_dung = sum(v for k, v in da.items() if k <= (d.year, d.month))
+	da_thang, toi_da = da.get((d.year, d.month), 0), loai_nghi.get("toi_da_thang")
+	con = 0 if goc.get("thu_viec") else max(0, con)
+	return {"dan": 1, "thu_viec": goc.get("thu_viec") or 0, "moc": str(goc["den"]) if goc.get("moc") else "",
+		"con_nam": int(con) if con == int(con) else con, "ngay_nam": loai_nghi.get("ngay_nam"), "da_nam": da_dung, "da_thang": da_thang,
+		"con_thang": None if toi_da is None else max(0, toi_da - da_thang), "toi_da_thang": toi_da, "cho_duyet": cho_duyet, "ngoai": 0}
+
+
+def dang_thu_viec(het_thu_viec, ngay_chinh_thuc, d):
+	"""THUẦN: còn thử việc vào ngày d (chưa ghi nhận chính thức và chưa qua ngày hết thử việc)."""
+	return bool(het_thu_viec and cc.ngay(het_thu_viec) >= d and not ngay_chinh_thuc)
+
+
 def so_chu(x):
 	"""THUẦN: 3 thành "3", 2.5 thành "2,5" (phép nhập từ iPOS có thể nửa ngày)."""
 	try:
@@ -169,6 +250,9 @@ def canh_bao_phep(phep, so_ngay):
 	"""THUẦN: câu cho người duyệt khi yêu cầu nghỉ vượt số ngày còn (đã trừ ngày đã duyệt)."""
 	if not phep:
 		return ""
+	if phep.get("dan") and so_ngay > phep["con_nam"]:
+		return "Xin %d ngày, " % so_ngay + ("người này đang thử việc nên chưa dùng được loại nghỉ này." if phep.get("thu_viec") else
+			"số ngày phép đang có chỉ còn %s." % so_chu(phep["con_nam"]))
 	if phep.get("con_nam") is not None and so_ngay > phep["con_nam"]:
 		return "Xin %d ngày, loại nghỉ này chỉ còn %s ngày trong năm." % (so_ngay, so_chu(phep["con_nam"]))
 	if phep.get("con_thang") is not None and so_ngay > phep["con_thang"]:
@@ -181,6 +265,8 @@ def chu_phep(phep):
 	if not phep or phep.get("ngay_nam") is None:
 		return ""
 	chu = "còn %s/%s ngày trong năm" % (so_chu(phep["con_nam"]), so_chu(phep["ngay_nam"]))
+	if phep.get("dan"):
+		chu = "đang thử việc, chưa có phép" if phep.get("thu_viec") else "đang có %s ngày phép" % so_chu(phep["con_nam"])
 	if phep.get("ngoai"):
 		chu += " (đã dùng %s ngày trên iPOS)" % so_chu(phep["ngoai"])
 	if phep.get("cho_duyet"):
@@ -250,9 +336,25 @@ def phep_loai(nv, ln, ngay_xet, bo=None):
 	tháng của ngay_xet. bo: mã yêu cầu đang xét, không tính vào số chờ duyệt. v794: cộng số ngày đã
 	dùng trên iPOS HRM của năm đó (phep_ngoai)."""
 	d = cc.ngay(ngay_xet)
+	goc = _goc_cua(nv, ln, d) if ln.get("cach_cong") == "thang" else None
+	if goc:
+		xa = datetime.date(d.year + 2, 12, 31)
+		khoang = [(r.tu_ngay, r.den_ngay) for r in frappe.get_all(DT, filters={"nhan_vien": nv, "loai": "nghi", "loai_nghi": ln["ma"],
+			"trang_thai": DA_DUYET, "den_ngay": [">", goc["den"]]}, fields=["tu_ngay", "den_ngay"], limit_page_length=0)]
+		return con_dan(ln, goc, theo_thang(khoang, goc["den"]), d,
+			_da_nghi(nv, ln["ma"], goc["den"] + datetime.timedelta(days=1), xa, bo=bo, cho=True))
 	n0, n1 = datetime.date(d.year, 1, 1), datetime.date(d.year, 12, 31)
 	return con_phep(ln, _da_nghi(nv, ln["ma"], n0, n1), _da_nghi(nv, ln["ma"], cc.dau_thang(d), cc.cuoi_thang(d)),
 		_da_nghi(nv, ln["ma"], n0, n1, bo=bo, cho=True), phep_ngoai(nv, ln["ma"], d.year))
+
+
+def _goc_cua(nv, ln, d):
+	"""Điểm bắt đầu cộng dần của một nhân viên, đọc từ hồ sơ nhân sự và Nhân viên."""
+	from vagabond import ho_so_nhan_su as hs_m
+	h = frappe.db.get_value(hs_m.DT, {"nhan_vien": nv}, ["phep_ipos", "het_thu_viec"], as_dict=True, order_by="creation desc") or {}
+	e = frappe.db.get_value("Employee", nv, ["date_of_joining", "final_confirmation_date"], as_dict=True) or {}
+	return goc_phep(h.get("phep_ipos"), ln["ma"], e.get("date_of_joining"),
+		dang_thu_viec(h.get("het_thu_viec"), e.get("final_confirmation_date"), d))
 
 
 def doc_phep_ngoai(tho, ma, nam):
