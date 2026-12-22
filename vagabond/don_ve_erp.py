@@ -358,7 +358,7 @@ def _dong_cua_phieu(mr):
 
 
 def _danh_dau(r, mr):
-	_sua_dau(r.name, lambda x: t.them_phieu(x, mr))
+	_sua_dau(r.name, lambda x: t.them_phieu(x, mr, t.can_them(r)))
 
 
 def _bo_dau(mr, dong=None):

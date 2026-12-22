@@ -93,11 +93,11 @@ def _hai_phieu():
 
 	def xem(r):
 		return t.can_them(r), t.tinh_trang_ycsx([r]), t.cac_phieu(r)
-	mot = sau(_r(qty=2), t.them_phieu(_r(qty=2), "M1"))
+	mot = sau(_r(qty=2), t.them_phieu(_r(qty=2), "M1", 99))
 	la("phiếu đầu", xem(mot), (0, "du", ["M1"]))
 	them = dict(mot, qty=5)
 	la("khách thêm 3", xem(them), (3, "doi", ["M1"]))
-	hai = sau(them, t.them_phieu(them, "M2"))
+	hai = sau(them, t.them_phieu(them, "M2", 99))
 	la("phiếu sau làm phần thêm", (xem(hai), t.doc_phan(hai)[0]), ((0, "du", ["M1", "M2"]), {"M1": 2, "M2": 3}))
 	la("huỷ phiếu đầu: thiếu 2", xem(sau(hai, t.bot_phieu(hai, "M1"))), (2, "mot_phan", ["M2"]))
 	bo2 = sau(hai, t.bot_phieu(hai, "M2"))
@@ -111,10 +111,12 @@ def _hai_phieu():
 	la("rồi huỷ phiếu đầu: thiếu 2", xem(sau(bot, t.bot_phieu(bot, "M1")))[0], 2)
 	bao3 = sau(dict(bao, qty=4), t.chot_bao_bep(dict(bao, qty=4)))
 	la("bớt sau khi báo miệng: trừ phần báo miệng trước", t.doc_phan(bao3)[0], {"M1": 2, "_bao": 2})
-	xen = sau(dict(bao, qty=7), t.them_phieu(dict(bao, qty=7), "M2"))
+	dua = sau(_r(qty=5), t.them_phieu(_r(qty=5), "M2", 3))
+	la("phiếu đầu vừa bị huỷ lúc phiếu sau chờ khoá: phiếu 3 cái chỉ ghi 3, còn thiếu 2", (xem(dua), t.doc_phan(dua)[0]), ((2, "mot_phan", ["M2"]), {"M2": 3}))
+	xen = sau(dict(bao, qty=7), t.them_phieu(dict(bao, qty=7), "M2", 99))
 	la("có phiếu sau phần báo miệng: bớt vẫn trừ phần báo miệng trước", t.doc_phan(dict(xen, **t.chot_bao_bep(dict(xen, qty=5))))[0], {"M1": 2, "_bao": 1, "M2": 2})
 	doi = dict(hai, delivery_date="2026-12-26")
-	la("dời ngày: phiếu mới của ngày mới, không cộng phiếu ngày cũ", t.doc_phan(sau(doi, t.them_phieu(doi, "M3")))[0], {"M3": 5})
+	la("dời ngày: phiếu mới của ngày mới, không cộng phiếu ngày cũ", t.doc_phan(sau(doi, t.them_phieu(doi, "M3", 99)))[0], {"M3": 5})
 	la("dời ngày rồi báo bếp", xem(sau(doi, t.chot_bao_bep(doi))), (0, "du", ["M1", "M2"]))
 
 

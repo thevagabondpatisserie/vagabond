@@ -82,11 +82,13 @@ def _dung_ngay(r):
 	return str(r.get("vgb_ycsx_ngay") or "")[:10] == str(r.get("delivery_date") or "")[:10]
 
 
-def them_phieu(r, mr):
-	"""Phiếu mr làm phần còn thiếu của dòng. Phiếu trước giữ phần của nó, trừ khi làm cho ngày khác."""
+def them_phieu(r, mr, toi_da):
+	"""Phiếu mr làm phần còn thiếu của dòng, không quá toi_da là số bánh của phiếu đã dành cho dòng này: phần
+	thiếu có thể vừa tăng vì phiếu khác bị huỷ. Phiếu trước giữ phần của nó, trừ khi làm cho ngày khác."""
 	p = doc_phan(r)[0] if _dung_ngay(r) else {}
-	if can_them(r) > 0:
-		p[mr] = p.get(mr, 0) + can_them(r)
+	them = min(can_them(r), float(toi_da))
+	if them > 0:
+		p[mr] = p.get(mr, 0) + them
 	return ghi_phan(p, float(r.get("qty") or 0), r.get("delivery_date"))
 
 
