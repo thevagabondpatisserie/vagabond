@@ -61,7 +61,8 @@ project doc `nguyen-tac-thiet-ke-man-hinh-app-va-de-xuat-kho-theo-sap`. Mười
 chín điều dưới đây (cùng điều 20 cho web chính) là bắt buộc cho MỌI màn mới và MỌI màn sửa; ca kiểm
 `thu_nguyen_tac_man_hinh.py` canh những điều soi được bằng chuỗi.
 
-1. **Dùng khung có sẵn, không tự vẽ.** `frame`, `card`, hàng chip, bottom
+1. **Dùng màn và khung có sẵn, không tự vẽ.** Trước khi thêm màn, làm mục
+   "Trước khi làm màn mới" của [luật gốc](/AGENTS.md). `frame`, `card`, hàng chip, bottom
    sheet, `anhMon`, `toast`, `confirmSheet`, khuôn danh sách B3. Không viết
    HTML form thô. Màn mới phải giống màn Hoá đơn hôm nay và Tính tiền.
 2. **Chọn là tìm. Không xổ danh sách để kéo.** Ô chọn có hơn 8 lựa chọn thì

@@ -1,6 +1,6 @@
 # Sổ mẫu lỗi Codex và cách làm mỗi vòng rà
 
-Chép từ instruction project bản 22/11/2026 (mục H1 tới H8) để Codex và bot trên GitHub cùng đọc. Instruction project vẫn là bản anh Việt dán; hai bản lệch nhau thì báo anh chốt.
+Chép từ instruction project bản 22/11/2026 (mục H1 tới H8; H3, H5 chỉnh và loại 16 thêm 22/12/2026) để Codex và bot trên GitHub cùng đọc. Instruction project vẫn là bản anh Việt dán; hai bản lệch nhau thì báo anh chốt.
 
 Mục tiêu: mỗi PR tối đa 2 vòng Codex. Phần lớn vòng thừa là CÙNG MỘT LOẠI lỗi Codex chỉ ra ở chỗ khác.
 
@@ -8,11 +8,11 @@ H1. TỰ RÀ TRƯỚC KHI GỌI CODEX. Đọc lại toàn bộ diff theo sổ m�
 
 H2. SỬA THEO LOẠI, KHÔNG SỬA THEO CHỖ. Codex chỉ ra một lỗi thì gọi tên loại của nó, rồi quét TOÀN BỘ diff và các hàm cùng gọi nguồn đó, sửa hết trong MỘT vòng. Ghi rõ: "Thuộc loại N. Đã quét X chỗ cùng loại, sửa Y chỗ (Codex chỉ 1)."
 
-H3. Ca đỏ trước khi sửa. Viết ca kiểm dựng đúng thao tác Codex mô tả, chạy trên mã CŨ thấy đỏ, sửa, chạy lại thấy xanh. Chỉ dựng trên bench khi lỗi nói về hành vi của chính ERPNext. Dò chuỗi trong mã nguồn KHÔNG phải kiểm thử. Mã trình duyệt thì nạp cả trang vào node bằng vagabond/khung/kiem_thu/gia_lap_trang.js. Không ra được ca đỏ thì ghi "không tái hiện được trong các điều kiện đã kiểm" kèm điều kiện. Góp ý về sự thật trong repo (đường dẫn, tệp có hay không) thì kiểm bằng lệnh đầy đủ, không cắt kết quả bằng head (#607).
+H3. Kiểm góp ý trước, sửa sau. Góp ý đúng thì có ca đỏ trước khi sửa; góp ý sai thì trả lời kèm bằng chứng, không sửa mã cho qua vòng. Hỏng do chính PR gây ra không bao giờ là "ngoài phạm vi". Viết ca kiểm dựng đúng thao tác Codex mô tả, chạy trên mã CŨ thấy đỏ, sửa, chạy lại thấy xanh. Chỉ dựng trên bench khi lỗi nói về hành vi của chính ERPNext. Dò chuỗi trong mã nguồn KHÔNG phải kiểm thử. Mã trình duyệt thì nạp cả trang vào node bằng vagabond/khung/kiem_thu/gia_lap_trang.js. Không ra được ca đỏ thì ghi "không tái hiện được trong các điều kiện đã kiểm" kèm điều kiện. Góp ý về sự thật trong repo (đường dẫn, tệp có hay không) thì kiểm bằng lệnh đầy đủ, không cắt kết quả bằng head (#607).
 
 H4. MỘT VÒNG LÀ MỘT LƯỢT ĐẨY. Sửa xong mọi góp ý và mọi chỗ cùng loại rồi mới đẩy. Bài học sự cố viết MỘT lần lúc PR sắp merge.
 
-H5. ĐỘT BIẾN. Viết ca xong cố tình làm hỏng lại chỗ vừa sửa. Đột biến không làm đổ ca có bốn nguyên nhân:
+H5. ĐỘT BIẾN. Bắt buộc với các việc rủi ro liệt kê ở mục "Kiểm thử: đủ, không lặp" của [luật gốc](/AGENTS.md); việc khác thì ca đỏ trước, xanh sau theo H3 là đủ. Viết ca xong cố tình làm hỏng lại chỗ vừa sửa, chỉ chạy các ca liên quan cho mỗi lần làm hỏng. Đột biến không làm đổ ca có bốn nguyên nhân:
 - (a) bộ kiểm yếu;
 - (b) mẫu tìm-thay không khớp, luôn khẳng định khớp đúng một lần;
 - (c) dư một lớp bảo vệ;
@@ -40,3 +40,4 @@ H8. SỔ MẪU LỖI CODEX. Mỗi dòng: loại, câu hỏi kiểm, PR đã dín
 13. Màn thiếu khung chuẩn: chip trạng thái có đếm, chip từng dòng, ảnh món, ô tìm, ba trạng thái phụ. (#545, #553, #584)
 14. Giá trị rỗng hợp lệ bị thay mặc định: 0, chuỗi rỗng, False có bị "or mặc định" nuốt mất không? (#581)
 15. Dữ liệu thật và phạm vi ca kiểm (mới 22/11): ca kiểm, tài liệu có chép dữ liệu thật từ site không? Ca bench hay hàm lịch trong ca có đọc, sửa, ghi sổ bản ghi thật không, khi ca chạy trên site? Phải dùng dữ liệu giả, cách ly khoá bản ghi, truyền danh sách bản ghi của ca, và có phép kiểm chứng minh bản ghi thật giữ nguyên. (#592)
+16. Làm lại cái đã có (mới 22/12): màn, sheet, thẻ, nhóm, loại hay danh mục mới có trùng việc với chỗ đang có không? Người rà tự tìm trong sổ tay và bep/ theo việc người dùng làm, không chỉ tin dòng "Màn mới" của bàn giao. Trùng mà chưa ghi anh Việt đã chọn, hoặc thiếu dòng "Màn mới", là lỗi chặn. (#951)
