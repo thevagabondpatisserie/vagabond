@@ -8,3 +8,7 @@ class VagabondLichSuNS(Document):
 		# Có thông tin cá nhân: chỉ mã của app ghi, không sửa tay trên Desk hay nhập hàng loạt.
 		if not self.flags.get("vgb_lich_su"):
 			frappe.throw("Lịch sử hồ sơ nhân sự chỉ ghi từ app, không sửa tay.")
+
+	def on_trash(self):
+		if not self.flags.get("vgb_lich_su"):
+			frappe.throw("Lịch sử hồ sơ nhân sự không xoá được.")

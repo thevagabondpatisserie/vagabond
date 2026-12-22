@@ -8,3 +8,7 @@ class VagabondBanChotNS(Document):
 		# Có thông tin cá nhân: chỉ mã của app ghi, không sửa tay trên Desk hay nhập hàng loạt.
 		if not self.flags.get("vgb_luong_ky"):
 			frappe.throw("Bản chốt chỉ ghi khi khoá kỳ công, không sửa tay.")
+
+	def on_trash(self):
+		if not self.flags.get("vgb_luong_ky"):
+			frappe.throw("Bản chốt của kỳ công không xoá được.")

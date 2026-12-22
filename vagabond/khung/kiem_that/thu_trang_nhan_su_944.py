@@ -94,6 +94,7 @@ def _lich_su():
 		nen._DA_TAO.append(("Bank", b.name))
 		nh = [b.name]
 	gt = {"ngan_hang": nh[0], "so_tai_khoan": "9990000944", "chu_tai_khoan": "KIEM THU"}
+	frappe.db.set_value(hs_m.DT, hs[0], "trang_thai", hs_m.DA_DUYET)
 	with patch.object(hs_m, "_la_chu", lambda d: False):
 		loi = ""
 		try:

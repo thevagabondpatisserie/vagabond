@@ -8,3 +8,7 @@ class VagabondNhatKyDoiTac(Document):
 		# Có thông tin cá nhân: chỉ mã của app ghi, không sửa tay trên Desk hay nhập hàng loạt.
 		if not self.flags.get("vgb_doi_tac"):
 			frappe.throw("Nhật ký chỉ do máy ghi.")
+
+	def on_trash(self):
+		if not self.flags.get("vgb_doi_tac"):
+			frappe.throw("Nhật ký xem trang nhân sự không xoá được.")
