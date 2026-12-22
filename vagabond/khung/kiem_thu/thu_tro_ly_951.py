@@ -11,7 +11,7 @@ import types
 
 from vagabond import tro_ly_ai_thuan as A
 from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
-from vagabond.khung.kiem_thu.thu_tro_ly_cho_556 import _HetGio, _nap
+from vagabond.khung.kiem_thu.thu_tro_ly_cho_556 import _HetGio, _MatMang, _nap
 
 ST = [
 	{"loai": "so_tay", "ten": "Đổi ca", "mo_ta": "Từ khoá: đổi ca, xin nghỉ", "duong": "",
@@ -232,6 +232,39 @@ def _het_gio():
 
 	la("còn giờ: mỗi lời gọi chỉ chờ phần còn lại", (thu(5), goi), ("xong", [("post", 15), ("get", 11.0), ("post", 6.0)]))
 	la("đọc danh sách hết giờ: không gọi lại", (thu(11), goi), ("het_gio", [("post", 15), ("get", 11.0)]))
+
+
+@ca("v951 trợ lý: phản hồi về nhỏ giọt vẫn dừng đúng hạn tổng, lỗi mạng và kết quả đi qua nguyên vẹn (Codex #950)")
+def _nho_giot():
+	import time
+
+	from vagabond import mo_hinh_ai as M
+
+	def cham(*a, **k):
+		# requests thật: từng quãng chờ đều ngắn hơn timeout nên không bao giờ tự dừng.
+		for _i in range(25):
+			time.sleep(0.1)
+		return "ve muon"
+
+	def dut(*a, **k):
+		raise _MatMang("dut")
+
+	def co_han(post):
+		return M.CoHan(types.SimpleNamespace(post=post, get=post, Timeout=_HetGio), time.monotonic() + 1.2, time.monotonic)
+
+	dau = time.monotonic()
+	try:
+		r = co_han(cham).post("api", timeout=15)
+	except _HetGio:
+		r = "het_gio"
+	lau = time.monotonic() - dau
+	dung("dừng ở hạn 1,2 giây, được %s sau %.2f giây" % (r, lau), r == "het_gio" and lau < 1.8)
+	la("kết quả đi qua", co_han(lambda *a, **k: (a, k["timeout"] <= 1.2)).get("x", timeout=15), (("x",), True))
+	try:
+		r = co_han(dut).post("api")
+	except _MatMang as e:
+		r = str(e)
+	la("lỗi mạng giữ nguyên loại", r, "dut")
 
 
 @ca("v951 trợ lý: sổ tay thiếu thì gợi ý theo màn có thật; việc tiền và câu ngoài lề không gọi mô hình trả lời")
