@@ -661,11 +661,11 @@ function llvVe() {
           var hn = r.ten_ngay.indexOf('Hôm nay') === 0;
           return '<div role="button" tabindex="0" data-phim="1" data-llvca="' + h(r.ma) + '" style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:60px;padding:10px 0;cursor:pointer;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + (hn ? 'background:#f5faff;margin:0 -16px;padding-left:16px;padding-right:16px;' : '') + '">' +
             '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">' + h(r.ten_ngay + ' · ' + r.ten_ca) + '</div>' +
-            '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h([r.gio, r.diem, r.vao ? 'vào ' + r.vao : '', r.ra ? 'ra ' + r.ra : ''].filter(Boolean).join(' · ')) + '</div></div>' + ccChip(r.chu, r.mau) + '</div>';
+            '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h([r.gio, r.diem, r.vao ? 'vào ' + r.vao : '', r.ra ? 'ra ' + r.ra : ''].filter(Boolean).join(' · ')) + '</div></div>' + (+r.nhuong ? ccChip('Đang nhường', 'y') : ccChip(r.chu, r.mau)) + '</div>';
         }).join('') + '</div>');
   }
-  var k = frame('Lịch làm việc', dau + loc + than + '<div style="height:20px"></div>', {
-    footer: '<button type="button" class="btn gh" data-llvdk="1" style="min-height:48px">Đăng ký ca tuần sau</button>'
+  var k = frame('Lịch làm việc', dau + tlhTheLich(kq) + loc + than + '<div style="height:20px"></div>', {
+    footer: '<button type="button" class="btn gh" data-llvdk="1" style="min-height:48px">' + (+kq.tu_lo ? 'Nhận ca tuần sau' : 'Đăng ký ca tuần sau') + '</button>'
   });
   ccGanBam(k, llvBam);
 }
@@ -678,6 +678,7 @@ async function llvBam(e) {
   if ((t = e.target.closest('[data-llvng]'))) { var ng = t.getAttribute('data-llvng'); if (ng !== llvS.nguon) llvS.tt = ''; llvS.nguon = ng; llvVe(); return; }
   if (e.target.closest('[data-llvnghi]')) { go(function () { return scrYc('nghi', null); }); return; }
   if (e.target.closest('[data-llvdk]')) { dkS.tuan = ''; go(scrDkCa); return; }
+  if (await tlhBam(e, scrLlv)) return;
   var viec = null, ma = '';
   if ((t = e.target.closest('[data-llvdy]'))) { viec = 'dong_y_nhan'; ma = t.getAttribute('data-llvdy'); }
   else if ((t = e.target.closest('[data-llvkdy]'))) { viec = 'tu_choi_nhan'; ma = t.getAttribute('data-llvkdy'); }
@@ -702,7 +703,15 @@ async function llvBam(e) {
       { value: 'lam_thay', label: 'Nhờ làm thay', phu: 'Người khác làm ca này thay bạn', icon: '🤝' },
       { value: 'bo_sung', label: 'Bổ sung công', phu: 'Quên chấm vào hoặc quên chấm ra', icon: '✍️' }
     ].filter(function (m) { return (kq.loai_yc || []).some(function (l) { return l.k === m.value && +l.bat; }); });
-    sheet(r.ten_ngay + ' · ' + r.ten_ca, muc, '', function (it) { go(function () { return scrYc(it.value, r); }); });
+    /* v951: bộ phận bật tự lo lịch thì Nhường ca thay cho Nhờ làm thay (không chờ duyệt). */
+    if (+kq.tu_lo) muc = muc.filter(function (m) { return m.value !== 'lam_thay'; });
+    if (+r.nhuong) muc.unshift({ value: 'thoi', label: 'Thôi nhường ca', phu: 'Giữ lại ca này, không chờ người nhận nữa', icon: '↩️' });
+    else if (+kq.tu_lo && r.k === 'sap_toi') muc.unshift({ value: 'nhuong', label: 'Nhường ca', phu: 'Đồng nghiệp hôm đó không có ca bấm nhận là xong', icon: '🤝' });
+    sheet(r.ten_ngay + ' · ' + r.ten_ca, muc, '', function (it) {
+      if (it.value === 'nhuong') { tlhNhuong(r.ma, scrLlv); return; }
+      if (it.value === 'thoi') { tlhGoi('thoi_nhuong', { ma: r.ma }, function () { return 'Đã giữ lại ca của bạn.'; }, scrLlv); return; }
+      go(function () { return scrYc(it.value, r); });
+    });
   }
 }
 

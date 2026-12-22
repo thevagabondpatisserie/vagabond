@@ -158,7 +158,7 @@ function xepVe() {
     '<div style="font-size:13px;line-height:1.5;color:var(--ui-text-2,#475467);padding:0 0 12px">Thêm, bỏ người, Chép tuần trước, Nhận hết và Gửi lịch cả tuần làm cho mọi bộ phận đang xem ở điểm này. Định biên từng ca, Mẫu lịch và Xuất Excel làm theo từng bộ phận: chọn một bộ phận ở trên. Chấm đỏ dưới ngày là có bộ phận còn thiếu người.</div></details>';
   /* v950: Cả tuần là bảng theo người (xtBang, cuối tệp), cùng bộ lọc và nút cả tuần với màn theo ngày. */
   var ca7 = s.kieu === 'tuan';
-  var k = frame('Xếp lịch', xepLoc(kq) + tuan + (tatCa || ca7 ? '' : mau + nsNutXuat('data-xlxuat="1"', 'Xuất Excel lịch tuần')) + bangDk + (ca7 ? xtBang(xepKq, s.tuan) : ngay + the + (tatCa ? giuaTc : '')) + '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:4px 16px">' +
+  var k = frame('Xếp lịch', xepLoc(kq) + tuan + tlhTheXep(kq) + (tatCa || ca7 ? '' : mau + nsNutXuat('data-xlxuat="1"', 'Xuất Excel lịch tuần')) + bangDk + (ca7 ? xtBang(xepKq, s.tuan) : ngay + the + (tatCa ? giuaTc : '')) + '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:4px 16px">' +
     h(xepChanMan(kq.dong)) + '</div><div style="height:20px"></div>', {
     footer: '<div style="display:flex;flex-direction:row;gap:8px"><button type="button" class="btn gh" data-xlchep="1" style="flex:1;min-height:48px">Chép tuần trước</button>' +
       '<button type="button" class="btn" data-xlgui="1" style="flex:1;min-height:48px"' + (nhap ? '' : ' disabled') + '>Gửi lịch cả tuần</button></div>'
@@ -166,6 +166,15 @@ function xepVe() {
   k.onclick = xepBam;
   var vf = k.parentNode && k.parentNode.querySelector('.vf');
   if (vf) vf.onclick = xepBam;
+}
+
+/* THUẦN: v951 thẻ ca đang nhường chưa có người nhận trong tuần đang xem; không có thì không hiện gì. */
+function tlhTheXep(kq) {
+  var ds = (kq.dong || []).filter(function (r) { return +r.nhuong; }), xong = (kq.dong || []).filter(function (r) { return r.nhuong_tu_ten; });
+  return (ds.length ? '<div class="card" style="padding:12px 16px;background:#fffaeb;font-size:14px;line-height:1.5"><b>' + ds.length + ' ca đang nhường, chưa có người nhận</b>' + ds.slice(0, 5).map(function (r) {
+    return '<div style="font-size:13px">' + h(r.ho_ten + ' · ' + ccDm(r.ngay) + ' ' + r.gio_vao + ' - ' + r.gio_ra) + '</div>'; }).join('') + (ds.length > 5 ? '<div style="font-size:13px">và ' + (ds.length - 5) + ' ca nữa</div>' : '') + '</div>' : '') +
+    (xong.length ? '<details class="card" style="padding:0 16px"><summary style="min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:700;color:#175cd3;cursor:pointer">' + xong.length + ' ca nhân viên tự đổi với nhau</summary><div style="padding:0 0 12px;font-size:13px;line-height:1.6;color:#475467">' +
+      xong.map(function (r) { return h(ccDm(r.ngay) + ' ' + r.gio_vao + ' - ' + r.gio_ra + ': ' + r.nhuong_tu_ten + ' nhường ' + r.ho_ten); }).join('<br>') + '</div></details>' : '');
 }
 
 function xepLoc(kq) {

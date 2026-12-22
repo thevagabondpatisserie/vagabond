@@ -683,7 +683,7 @@ def _doi_nguoi(lich_ma, nv, ten):
 	r = frappe.db.sql("select name, vao_luc, ra_luc from `tab%s` where name=%%s for update" % cc.DT_LICH, (lich_ma,), as_dict=True)
 	if not r or r[0].vao_luc or r[0].ra_luc:
 		frappe.throw("Ca đã có giờ chấm nên không đổi người được.")
-	frappe.db.set_value(cc.DT_LICH, lich_ma, {"nhan_vien": nv, "ho_ten": ten})
+	frappe.db.set_value(cc.DT_LICH, lich_ma, {"nhan_vien": nv, "ho_ten": ten, "nhuong_luc": None, "nhuong_bao": 0})
 
 
 def _ap_bo_sung(doc):

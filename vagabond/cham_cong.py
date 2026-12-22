@@ -284,6 +284,7 @@ def pham_vi_quyen(quyen, nguoi, chuc=None):
 
 
 MOC_CAN = (10, 15, 19)
+GIO_TUAN = 48   # v951: giờ làm bình thường tối đa một tuần khi bộ phận chưa khai số khác
 
 
 def chuan_diem(d):
@@ -428,7 +429,10 @@ def kiem_cai_dat(du, cu):
 			toi_da = _so(v.get("toi_da"), 1, (1, 10))
 			if len(ds) > toi_da:
 				return "Bộ phận %s có %d người phụ trách, quá mức tối đa %d." % (ma, len(ds), toi_da), None
-			bp[str(ma)] = {"phu_trach": ds, "toi_da": toi_da}
+			# v951: màn cũ không gửi hai ô này thì giữ giá trị đang lưu, không tự tắt.
+			cu_bp = ((cu or {}).get("bo_phan") or {}).get(str(ma)) or {}
+			bp[str(ma)] = {"phu_trach": ds, "toi_da": toi_da, "tu_lo": 1 if int(v.get("tu_lo", cu_bp.get("tu_lo")) or 0) else 0,
+				"gio_tuan": _so(v.get("gio_tuan", cu_bp.get("gio_tuan")), GIO_TUAN, (1, 48))}
 		ra["bo_phan"] = bp
 	if "quyen" in du:
 		loi, q = chuan_quyen(du["quyen"])
@@ -1553,7 +1557,7 @@ def _ghi_nk_cd(cu, moi):
 
 F_LICH = ["name", "ngay", "nhan_vien", "ho_ten", "bo_phan", "diem", "ca", "ten_ca", "gio_vao", "gio_ra", "nghi_giua", "cho_muon",
 	"cho_som", "can_ra", "he_so", "loai_nv", "trang_thai", "phat_sinh", "vao_luc", "ra_luc", "sua_vao", "sua_ra", "ly_do_sua",
-	"nguoi_sua", "cho_xac_nhan", "ban_luu", "nhac_vao", "nhac_ra"]
+	"nguoi_sua", "cho_xac_nhan", "ban_luu", "nhac_vao", "nhac_ra", "nhuong_luc", "nhuong_tu", "nhuong_tu_ten"]
 
 
 def dong_lich(loc, chi_ma=None):
@@ -1589,7 +1593,7 @@ def _cho_man_dong(r, t, hom_nay):
 		"sua_vao": str(luc(r.sua_vao) or "")[11:16], "sua_ra": str(luc(r.sua_ra) or "")[11:16],
 		"chu": t["chu"], "mau": t["mau"], "k": t["k"], "gio_cong": t["gio"], "cong": t["cong"],
 		"nhan_vien": r.nhan_vien, "ho_ten": r.ho_ten or "", "bo_phan": r.bo_phan or "", "trang_thai": r.trang_thai,
-		"phat_sinh": int(r.phat_sinh or 0), "cho_xac_nhan": int(r.cho_xac_nhan or 0)}
+		"phat_sinh": int(r.phat_sinh or 0), "cho_xac_nhan": int(r.cho_xac_nhan or 0), "nhuong": 1 if r.get("nhuong_luc") else 0}
 
 
 # ---------- màn Chấm công của tôi
@@ -1894,10 +1898,11 @@ def lich_toi(tu=None, den=None):
 		frappe.throw("Chỉ xem tối đa hai tháng một lần.")
 	cd = _cd()
 	ds = dong_lich({"nhan_vien": hs.nhan_vien, "ngay": ["between", [tu, den]], "trang_thai": ["in", [DA_GUI, CHO_DUYET]]})
+	from vagabond import tu_lo_lich
 	from vagabond import yeu_cau_ns as yc
 	return {"co_ho_so": 1, "dong": [_cho_man_dong(r, t, hn) for r, t in tinh_nhieu(ds, cd)], "tu": str(tu), "den": str(den),
 		"hom_nay": str(hn), "phep": yc.phep_cua(hs, hn), "yeu_cau": yc.cua_toi_ds(hs.nhan_vien),
-		"loai_yc": [{"k": k, "t": TEN_YC[k], "bat": cd["yeu_cau"][k]["bat"]} for k in LOAI_YC]}
+		"loai_yc": [{"k": k, "t": TEN_YC[k], "bat": cd["yeu_cau"][k]["bat"]} for k in LOAI_YC], **tu_lo_lich.cho_lich_toi(hs, cd, tu, den, hn)}
 
 
 @frappe.whitelist()
@@ -2040,7 +2045,8 @@ def xep_lich_xem(tuan=None, diem=None, bo_phan=None, tat_ca=None):
 		"ds_bo_phan": [{"ma": b, "ten": _ten_bp(b)} for b in ds_bp], "ca": ca, "nhan_vien": nv, "nghi": nghi,
 		"dong": [{"ma": r.name, "ngay": str(r.ngay), "ca": r.ca or "", "nhan_vien": r.nhan_vien, "ho_ten": r.ho_ten,
 			"trang_thai": r.trang_thai, "gio_vao": r.gio_vao, "gio_ra": r.gio_ra, "phat_sinh": int(r.phat_sinh or 0),
-			"bo_phan": r.bo_phan or "", "da_cham": 1 if (r.vao_luc or r.ra_luc) else 0, "ten_ca": r.ten_ca or "", "nghi_giua": int(r.nghi_giua or 0)} for r in dong], "hom_nay": str(hn),
+			"bo_phan": r.bo_phan or "", "da_cham": 1 if (r.vao_luc or r.ra_luc) else 0, "ten_ca": r.ten_ca or "", "nghi_giua": int(r.nghi_giua or 0),
+			"nhuong": 1 if r.get("nhuong_luc") else 0, "nhuong_tu_ten": r.get("nhuong_tu_ten") or ""} for r in dong], "hom_nay": str(hn),
 		"dong_khac": [{"ngay": str(r.ngay), "nhan_vien": r.nhan_vien, "ten_diem": ten_diem.get(r.diem) or "", "gio_vao": r.gio_vao, "gio_ra": r.gio_ra,
 			"trang_thai": r.trang_thai, "phat_sinh": int(r.phat_sinh or 0), "nghi_giua": int(r.nghi_giua or 0)} for r in khac],
 		"can_gio": {str(g): diem_cd.get("can_%d" % g) for g in MOC_CAN},
@@ -2168,6 +2174,17 @@ def ca_nhan_duoc(c, bo_phan, diem):
 	return ""
 
 
+def dong_moi(d, hs, c, diem, trang_thai):
+	"""Ghi một dòng lịch của một người theo một ca. Nguồn duy nhất dựng dòng từ khai báo ca (xếp, đăng ký, tự nhận)."""
+	doc = frappe.get_doc({"doctype": DT_LICH, "ngay": d, "nhan_vien": hs.nhan_vien, "ho_ten": hs.ho_ten, "bo_phan": hs.bo_phan,
+		"diem": diem or "", "ca": c["ma"], "ten_ca": c["ten"], "gio_vao": c["vao"], "gio_ra": c["ra"], "nghi_giua": c["nghi_giua"],
+		"cho_muon": c["cho_muon"], "cho_som": c["cho_som"], "can_ra": c["can_ra"], "he_so": c["he_so"],
+		"loai_nv": hs.loai_nv or "", "trang_thai": trang_thai, "ban_luu": 0})
+	doc.flags.vgb_cc = True
+	doc.insert(ignore_permissions=True)
+	return doc
+
+
 def _xep_them(ngay_ca, ca, nhan_vien, diem):
 	cd = _cd()
 	c = next((x for x in cd["ca"] if x["ma"] == ca), None)
@@ -2192,12 +2209,7 @@ def _xep_them(ngay_ca, ca, nhan_vien, diem):
 	from vagabond import yeu_cau_ns as yc
 	if yc.nghi_trong(d, d, [nhan_vien]).get(nhan_vien):
 		frappe.throw("%s đã được duyệt nghỉ ngày này." % hs.ho_ten)
-	doc = frappe.get_doc({"doctype": DT_LICH, "ngay": d, "nhan_vien": nhan_vien, "ho_ten": hs.ho_ten, "bo_phan": hs.bo_phan,
-		"diem": diem or "", "ca": c["ma"], "ten_ca": c["ten"], "gio_vao": c["vao"], "gio_ra": c["ra"], "nghi_giua": c["nghi_giua"],
-		"cho_muon": c["cho_muon"], "cho_som": c["cho_som"], "can_ra": c["can_ra"], "he_so": c["he_so"],
-		"loai_nv": hs.loai_nv or "", "trang_thai": NHAP, "ban_luu": 0})
-	doc.flags.vgb_cc = True
-	doc.insert(ignore_permissions=True)
+	doc = dong_moi(d, hs, c, diem, NHAP)
 	return {"ma": doc.name}
 
 
@@ -2414,8 +2426,12 @@ def dang_ky_xem(tuan=None):
 	nghi = set(yc.nghi_trong(bd, kt, [hs.nhan_vien]).get(hs.nhan_vien) or [])
 	som = hn + datetime.timedelta(days=int(cd["dang_ky_truoc_ngay"] or 0))
 	dk = _dong_dk(hs, bd, kt)
+	from vagabond import tu_lo_lich
+	quanh = [dict(r, ma=r.name) for r in dong_lich({"nhan_vien": hs.nhan_vien, "ngay": ["between", [bd - datetime.timedelta(days=1), kt + datetime.timedelta(days=1)]],
+		"trang_thai": ["in", [NHAP, DA_GUI, CHO_DUYET]]})]
+	lc = lua_chon_dang_ky(cd, hs.bo_phan)
 	return {"co_ho_so": 1, "bat": int(cd["dang_ky_ca"]), "tuan": str(bd), "hom_nay": str(hn), "truoc_ngay": int(cd["dang_ky_truoc_ngay"] or 0),
-		"lua_chon": lua_chon_dang_ky(cd, hs.bo_phan), "ten_bo_phan": hs.ten_bo_phan or "",
+		"lua_chon": lc, "ten_bo_phan": hs.ten_bo_phan or "", **tu_lo_lich.cho_dang_ky(hs, cd, bd, lc, quanh, nghi, som),
 		"ngay": [{"ngay": str(bd + datetime.timedelta(days=i)), "ten": ten_ngay(bd + datetime.timedelta(days=i), hn),
 			"khoa": 1 if bd + datetime.timedelta(days=i) < som else 0, "nghi": 1 if str(bd + datetime.timedelta(days=i)) in nghi else 0}
 			for i in range(7)],
@@ -2434,6 +2450,9 @@ def dang_ky_gui(tuan=None, chon=None):
 	cd = _cd()
 	if not cd["dang_ky_ca"]:
 		frappe.throw("Đăng ký ca đang tắt. Hỏi người phụ trách bộ phận.")
+	from vagabond import tu_lo_lich
+	if tu_lo_lich.cai_dat_bp(cd, hs.bo_phan)[0]:
+		frappe.throw("Bộ phận của bạn vừa mở tự nhận ca. Mở lại màn Đăng ký ca rồi bấm Nhận ca.")
 	chon = json.loads(chon) if isinstance(chon, str) else (chon or [])
 	hn = _hom_nay()
 	bd = dau_tuan(ngay(tuan) or hn)
@@ -2465,12 +2484,7 @@ def dang_ky_gui(tuan=None, chon=None):
 		if (x["ngay"], x["k"]) in con:
 			continue
 		c = c_theo_ma[x["ca"]]
-		doc = frappe.get_doc({"doctype": DT_LICH, "ngay": x["ngay"], "nhan_vien": hs.nhan_vien, "ho_ten": hs.ho_ten, "bo_phan": hs.bo_phan,
-			"diem": x["diem"] or "", "ca": c["ma"], "ten_ca": c["ten"], "gio_vao": c["vao"], "gio_ra": c["ra"], "nghi_giua": c["nghi_giua"],
-			"cho_muon": c["cho_muon"], "cho_som": c["cho_som"], "can_ra": c["can_ra"], "he_so": c["he_so"],
-			"loai_nv": hs.loai_nv or "", "trang_thai": DANG_KY, "ban_luu": 0})
-		doc.flags.vgb_cc = True
-		doc.insert(ignore_permissions=True)
+		dong_moi(x["ngay"], hs, c, x["diem"], DANG_KY)
 		them += 1
 	return {"them": them, "xoa": xoa, "so": len(moi) + len(giu)}
 
