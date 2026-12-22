@@ -10,10 +10,12 @@ function hs(so, ten, tien, muc, them) {
 }
 var ROWS = [
   hs(901, 'CÔNG TY BỘT MÌ MẪU', 3590000, 'Bi chan', { tien_ra: 'chua', ly: [{ muc: 'Bi chan', cau: 'Số tài khoản nhận chưa khai cho nhà cung cấp này.' }] }),
-  hs(902, 'CÔNG TY TNHH THƯƠNG MẠI RAU QUẢ VÀ THỰC PHẨM MẪU', 7000000, 'Can xem', { ly: [{ muc: 'Can xem', cau: 'Hoá đơn HDM-26-12-0999 cao hơn phiếu nhập 200.000 đ (hoá đơn 7.000.000 đ, phiếu nhập 6.800.000 đ).' }] }),
+  hs(902, 'CÔNG TY TNHH THƯƠNG MẠI RAU QUẢ VÀ THỰC PHẨM MẪU', 7000000, 'Can xem', { ly: [{ muc: 'Can xem', cau: 'Hoá đơn HDM-26-12-0999 cao hơn phiếu nhập 200.000 đ (hoá đơn 7.000.000 đ, phiếu nhập 6.800.000 đ).' }, { muc: 'Can xem', cau: 'Bơ mẫu tăng giá 14% so lần mua 01/12/2026, dòng này chênh 250.000 đ.' }], nhac: ['Người lập và người ký cấp kế toán là một người.'] }),
   hs(903, 'CÔNG TY SỮA MẪU', 12480000, 'Dat', {}),
   hs(904, 'Nhân viên Mẫu', 1650000, 'Dat', { loai: 'Hoan ung', loai_nhan: 'Hoàn ứng không hoá đơn', sinh_hd: 1, tien_ra: 'chua', nhac: ['Khoản này không có hoá đơn, chỉ có ảnh chuyển khoản.'] }),
-  hs(905, 'CÔNG TY NƯỚC MẪU', 820000, 'Dat', { so_khoan: 1 })
+  hs(905, 'CÔNG TY NƯỚC MẪU', 820000, 'Dat', { so_khoan: 1 }),
+  hs(906, 'CÔNG TY TRỨNG MẪU', 2150000, 'Dat', {}),
+  hs(907, 'CÔNG TY BAO BÌ MẪU', 4300000, 'Dat', { tien_ra: 'chua' })
 ];
 function duLieu(rows) {
   var ds = rows.map(function (r) {
@@ -30,7 +32,10 @@ async function viec(t) {
   await t.waitForTimeout(500);
 }
 async function ra(t) { await viec(t); await t.click('#raMo .btn'); await t.waitForSelector('[data-ramuc], .emp', { timeout: 10000 }); await t.waitForTimeout(500); }
+async function mo(t) { await ra(t); await t.evaluate(function () { Array.prototype.forEach.call(document.querySelectorAll('[data-ra="mo"]'), function (e) { e.click(); }); document.querySelector('[data-rathe$="902"]').scrollIntoView({ block: 'start' }); }); await t.waitForTimeout(300); }
 module.exports = [
+  { ten: 'v976-mo-ly-do', cho: '.gwrap', du_lieu: duLieu(ROWS), mo: mo },
+  { ten: 'v976-tim', cho: '.gwrap', du_lieu: duLieu(ROWS), mo: async function (t) { await ra(t); await t.fill('#raTim', 'rau qua'); await t.waitForTimeout(300); } },
   { ten: 'v976-viec-can-lam', cho: '.gwrap', du_lieu: duLieu(ROWS), mo: viec },
   { ten: 'v976-ra-ho-so', cho: '.gwrap', du_lieu: duLieu(ROWS), mo: ra },
   { ten: 'v976-ra-cuoi', cho: '.gwrap', du_lieu: duLieu(ROWS), mo: async function (t) { await ra(t); await t.evaluate(function () { var e = document.querySelectorAll('.hub[data-ra]'); e[e.length - 1].scrollIntoView({ block: 'end' }); }); await t.waitForTimeout(300); } },

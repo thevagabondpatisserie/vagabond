@@ -1765,10 +1765,11 @@ Hệ thống rà từng hồ sơ thanh toán Kế toán đã ký, xếp ba nhóm
 **Các bước**
 1. Mở Việc cần làm, bấm [[Xem kết quả và duyệt]] ở đầu nhóm Chờ giám đốc duyệt.
 2. Nhóm Nên duyệt: bấm nút [[Duyệt ... hồ sơ nên duyệt]] ở đáy màn để duyệt cả nhóm.
-3. Nhóm Cần xem: đọc lý do trên thẻ, rồi bấm [[Duyệt]], [[Trả lại]] hoặc [[Xem]].
+3. Nhóm Cần xem: đọc lý do trên thẻ, bấm [[Xem đủ ... điểm]] để mở hết, rồi bấm [[Duyệt]], [[Trả lại]] hoặc [[Xem]].
 4. Nhóm Chưa nên duyệt: bấm [[Trả lại]] kèm lý do, hoặc [[Xem]] để mở hồ sơ.
 
 **Lưu ý**
+- Từ 7 hồ sơ trở lên có ô tìm theo mã, tên hoặc số tiền. Lọc hay tìm không đổi số hồ sơ của nút duyệt cả nhóm.
 - Cần xem khi: hoá đơn cao hơn phiếu nhập quá 2% (tối đa 200.000 đ), giá mua tăng từ 10% và chênh từ 200.000 đ, số tiền hơn gấp đôi mức thường trả, trùng số tiền trong 30 ngày, tài khoản nhận mới khai, hoá đơn chưa về, khoản từ 100 triệu.
 - Chưa nên duyệt khi: hoá đơn đã huỷ hoặc trả vượt dư nợ, tài khoản nhận không có trong danh sách của người nhận, sao kê đã chi nhiều hơn số phải trả.
 - Khoản không có hoá đơn và hàng ghi thẳng chi phí chỉ được ghi chú, không xếp vào Cần xem.

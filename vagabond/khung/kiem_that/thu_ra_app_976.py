@@ -115,6 +115,7 @@ def _doc_that():
 	la("tiền hoá đơn hai", flt(n[hds[1]]["tien_hd"]), 3300000.0)
 	ly, nhac = ra.so_phieu_nhap(list(n.values()), dict(ra.lc.MAC_DINH))
 	la("chỉ hoá đơn giá cao bị nêu", ([hds[1] in c for _m, c in ly], [hds[0] in c for c in nhac]), ([True], [True]))
-	gia = ra._gia_cua([hds[1]])
+	# Cả hai hoá đơn nằm chung một hồ sơ: tờ trước vẫn là mốc so giá của tờ sau.
+	gia = [g for g in ra._gia_cua(hds) if g["sl"] == flt(30 * (d.conversion_factor or 1))]
 	la("một món so được giá", len(gia), 1)
 	la("gấp 2,2 lần lần mua trước", round(gia[0]["gia"] / gia[0]["gia_truoc"], 4), 2.2)

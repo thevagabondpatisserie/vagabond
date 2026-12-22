@@ -118,6 +118,27 @@ async function ca(ten, f) { try { await f(); dat++; console.log('  DAT   ' + ten
     assert(m.than().querySelector('[data-ma="D1"]') && !m.than().querySelector('[data-ma="D2"]'));
     bam(m, '[data-ra="xem"][data-ma="D1"]'); assert(m.di.includes('hs:D1'));
   });
+  await ca('o tim: go ten, ma, so tien thi loc, an nhom trong, doi chip van giu chu; nut ca nhom khong doi', async () => {
+    const m = dung(MAC()); await m.g.scrRaHoSo();
+    const go = chu => { const o = m.than().querySelector('#raTim'); o.value = chu; o.dispatchEvent({ type: 'input', target: o }); };
+    const hien = () => m.than().querySelectorAll('[data-rathe]').filter(e => e.style.display !== 'none').map(e => e.getAttribute('data-rathe'));
+    const nhom = () => m.than().querySelectorAll('[data-ranhom]').filter(e => e.style.display !== 'none').length;
+    go('cong ty gia v1'); assert.deepStrictEqual([hien(), nhom()], [['V1'], 1]);
+    bam(m, '[data-ratien="chua"]'); assert.deepStrictEqual([m.than().querySelector('#raTim').value, hien()], ['cong ty gia v1', ['V1']]);
+    assert(m.tai.getElementById('raCaNhom').textContent.includes('4 hồ sơ'));
+    go(''); assert.equal(hien().length, 6);
+  });
+  await ca('ho so nhieu diem: tren nut chi mot diem, con lai dong san duoi nut, cham mo; cau hoi lai va loi chi vai muc dau', async () => {
+    const ly = [1, 2, 3, 4, 5].map(i => ({ muc: 'Can xem', cau: 'Điểm số ' + i })), nhac = ['Lưu ý một', 'Lưu ý hai'];
+    const m = dung([hang('V1', 'Can xem', { ly, nhac }), hang('D1', 'Dat', { nhac })]); await m.g.scrRaHoSo();
+    const the = m.g.raThe(hang('V1', 'Can xem', { ly, nhac })), nut = the.indexOf('data-ra="duyet"');
+    assert(the.indexOf('Điểm số 1') < nut && the.indexOf('Điểm số 2') > nut && the.indexOf('Lưu ý một') > nut && the.includes('Xem đủ 7 điểm'));
+    const o = m.than().querySelector('[data-rathem="D1"]'); assert.equal(o.style.display, 'none');
+    bam(m, '[data-ra="mo"][data-ma="D1"]'); assert.notEqual(o.style.display, 'none'); assert.equal(m.di.filter(x => /^hs:/.test(x)).length, 0);
+    bam(m, '[data-ra="mo"][data-ma="D1"]'); assert.equal(o.style.display, 'none');
+    bam(m, '[data-ra="duyet"][data-ma="V1"]'); await cho();
+    assert(hop(m).textContent.includes('Điểm số 3') && !hop(m).textContent.includes('Điểm số 4') && hop(m).textContent.includes('và 2 điểm nữa'), hop(m).textContent);
+  });
   await ca('rong, loi, khong co ho so nen duyet: co cau chu, khong co nut duyet', async () => {
     let m = dung([]); await m.g.scrRaHoSo();
     assert(m.than().textContent.includes('Không có hồ sơ nào') && !m.tai.getElementById('raCaNhom'));

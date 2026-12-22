@@ -202,9 +202,19 @@ def _duyet():
 				pass
 
 
+@ca("v976 mốc so giá: hoá đơn trước nằm chung hồ sơ vẫn được so, tờ sau và chính nó thì không; danh sách dài chỉ kể vài mục")
+def _lan_truoc():
+	def d(ten, ngay, gio, mon="MON-GIA", ncc="NCC-GIA"):
+		return {"parent": ten, "posting_date": D(2026, 12, ngay), "creation": "2026-12-%02d %02d:00:00" % (ngay, gio), "item_code": mon, "supplier": ncc}
+	a, b, c = d("HD-1", 5, 8), d("HD-2", 5, 9), d("HD-3", 9, 8)
+	cu = [c, b, a, d("HD-4", 5, 7, mon="MON-KHAC"), d("HD-5", 5, 7, ncc="NCC-KHAC")]
+	la("mốc của từng tờ", [(ra.lan_truoc(x, cu) or {}).get("parent") for x in (a, b, c)], [None, "HD-1", "HD-2"])
+	la("kể gọn", (ra.ke(["b", "a"]), ra.ke("edcba"), ra.ke([])), ("a, b", "a, b, c và 2 nữa", ""))
+
+
 @ca("v976 màn Rà hồ sơ chờ duyệt: bấm thật thẻ, chip, nút cả nhóm, Duyệt, Trả lại (hanh_vi/ra_ho_so_976.js)")
 def _man():
 	r = subprocess.run(["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "ra_ho_so_976.js")],
 		capture_output=True, text=True, timeout=120)
 	dung("bộ hành vi chạy đạt:\n" + (r.stdout + r.stderr)[-2500:], r.returncode == 0)
-	dung("đủ 8 ca", "8 ca dat, 0 ca hong" in r.stdout)
+	dung("đủ 10 ca", "10 ca dat, 0 ca hong" in r.stdout)

@@ -110,6 +110,23 @@ def so_phieu_nhap(ds, cd):
 	return ly, nhac
 
 
+def lan_truoc(r, cu):
+	"""Dòng mua gần nhất TRƯỚC dòng r: cùng món, cùng nhà cung cấp. THUẦN.
+
+	Chỉ bỏ chính hoá đơn của r. Hoá đơn trước nằm chung một hồ sơ vẫn là mốc so
+	giá, không thì hồ sơ gom hai tờ giá nhảy vọt sẽ lọt vào Nên duyệt."""
+	moc = (str(r["posting_date"]), str(r["creation"]))
+	truoc = [c for c in cu or [] if c["item_code"] == r["item_code"] and c["supplier"] == r["supplier"]
+		and c["parent"] != r["parent"] and (str(c["posting_date"]), str(c["creation"])) < moc]
+	return max(truoc, key=lambda c: (str(c["posting_date"]), str(c["creation"])), default=None)
+
+
+def ke(ds, n=3):
+	"""Vài mục đầu rồi "và N nữa". THUẦN."""
+	ds = sorted(ds or [])
+	return ", ".join(ds[:n]) + (" và %d nữa" % (len(ds) - n) if len(ds) > n else "")
+
+
 def so_gia_mua(ds, nguong_tien):
 	"""Đơn giá so lần mua trước của cùng nhà cung cấp. THUẦN. Trả (ly, nhac).
 
@@ -178,7 +195,7 @@ def soat_tk(x, cd):
 	if quen:
 		ds_tk = [dict(t, sua=None) for t in ds_tk]
 		if khac:
-			nhac.append("Tài khoản nhận dùng chung với %s; đã trả vào đây nhiều lần." % ", ".join(sorted(khac)))
+			nhac.append("Tài khoản nhận dùng chung với %s; đã trả vào đây nhiều lần." % ke(khac))
 			khac = []
 	ly = []
 	for muc, cau in lc.kiem_tk(stk, ds_tk, khac, x.get("ngan_hang_chuan"), hom_nay, cd, ai=ai):
@@ -239,7 +256,7 @@ def xep(x, cd):
 			nhac.append("Cùng số tiền với kỳ trước, khoản đều hằng tháng.")
 		else:
 			ly.append((XEM, "Cùng người nhận, cùng số tiền trong %d ngày: %s. Kiểm có trả trùng không." % (
-				lc.SO_NGAY_TRUNG, ", ".join(x["trung"]))))
+				lc.SO_NGAY_TRUNG, ke(x["trung"]))))
 	v = vuot_muc_thuong(so_tien, x.get("muc_da_tra"))
 	if v:
 		ly.append((XEM, v))
@@ -310,24 +327,23 @@ def _gia_cua(ds_hd):
 	if not ds_hd:
 		return []
 	nay = frappe.db.sql(
-		"""select i.item_code, i.item_name, i.stock_uom, i.stock_qty, i.base_net_amount, p.supplier, p.posting_date
+		"""select i.item_code, i.item_name, i.stock_uom, i.stock_qty, i.base_net_amount, i.parent, p.supplier, p.posting_date, p.creation
 		from `tabPurchase Invoice Item` i join `tabPurchase Invoice` p on p.name = i.parent
 		where p.name in %s and ifnull(i.item_code, '') != '' and i.stock_qty > 0 and p.is_return = 0""",
 		(tuple(ds_hd),), as_dict=True)
 	if not nay:
 		return []
 	cu = frappe.db.sql(
-		"""select i.item_code, i.stock_qty, i.base_net_amount, p.supplier, p.posting_date
+		"""select i.item_code, i.stock_qty, i.base_net_amount, i.parent, p.supplier, p.posting_date, p.creation
 		from `tabPurchase Invoice Item` i join `tabPurchase Invoice` p on p.name = i.parent
 		where p.docstatus = 1 and p.is_return = 0 and i.stock_qty > 0 and i.base_net_amount > 0
-		and i.item_code in %s and p.supplier in %s and p.name not in %s and p.posting_date >= %s
+		and i.item_code in %s and p.supplier in %s and p.posting_date >= %s
 		order by p.posting_date desc, p.creation desc""",
-		(tuple({r.item_code for r in nay}), tuple({r.supplier for r in nay}), tuple(ds_hd), add_days(nowdate(), -SO_NGAY_GIA)),
+		(tuple({r.item_code for r in nay}), tuple({r.supplier for r in nay}), add_days(nowdate(), -SO_NGAY_GIA)),
 		as_dict=True)
 	ra = []
 	for r in nay:
-		t = next((c for c in cu if c.item_code == r.item_code and c.supplier == r.supplier
-			and getdate(c.posting_date) <= getdate(r.posting_date)), None)
+		t = lan_truoc(r, cu)
 		if t:
 			ra.append({"mon": r.item_name, "dvt": r.stock_uom, "sl": flt(r.stock_qty), "gia": flt(r.base_net_amount) / flt(r.stock_qty),
 				"gia_truoc": flt(t.base_net_amount) / flt(t.stock_qty), "ngay_truoc": t.posting_date})

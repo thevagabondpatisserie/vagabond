@@ -4912,7 +4912,7 @@ async function lcChiaSe(lo, d) {
    duyệt: mọi lượt duyệt là cú bấm của giám đốc, máy chủ rà lại từng hồ sơ ngay
    trước khi duyệt. Máy chủ: vagabond/ra_app.py. Tiền tố ra = rà. */
 
-var RA = { kq: null, luc: 0, muc: '', tien: '' };
+var RA = { kq: null, luc: 0, muc: '', tien: '', tim: '' };
 var RA_NHOM = [
   { k: 'Bi chan', ten: 'Chưa nên duyệt' }, { k: 'Can xem', ten: 'Cần xem' }, { k: 'Dat', ten: 'Nên duyệt' }
 ];
@@ -4979,35 +4979,62 @@ async function scrRaHoSo() {
   raVe();
 }
 
+var RA_HAI_DONG = 'display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden';
 function raTheTien(r) { var t = RA_TIEN[r.tien_ra] || RA_TIEN.chua; return lcChip(t[0], LC_MAU[t[1]]); }
 
-/* THUẦN: thẻ một hồ sơ phải xem, đủ lý do và nút. */
+/* THUẦN: vài mục đầu rồi "và N nữa", không in thẳng danh sách không rõ độ dài. */
+function raVai(ds, n, noi, dv) { return ds.slice(0, n).join(noi) + (ds.length > n ? noi + 'và ' + (ds.length - n) + ' ' + dv + ' nữa' : ''); }
+
+/* THUẦN: khối chỉ để đọc nằm DƯỚI nút, đóng sẵn, chạm mới mở (luật 17). */
+function raThem(ma, chu, cau) {
+  return '<button data-ra="mo" data-ma="' + h(ma) + '" aria-expanded="false" style="display:block;width:100%;min-height:44px;margin-top:6px;padding:0;border:0;background:none;text-align:left;font-size:14px;font-weight:600;color:#0e7490">' +
+    chu + ' ›</button><div data-rathem="' + h(ma) + '" style="display:none;font-size:14px;line-height:1.5;color:#374151">' +
+    cau.map(function (c) { return '<div style="padding:4px 0">- ' + h(c) + '</div>'; }).join('') + '</div>';
+}
+
+/* THUẦN: thẻ một hồ sơ phải xem: lý do nặng nhất gọn hai dòng, nút, rồi đủ các điểm. */
 function raThe(r) {
   var nut = function (viec, chu, chinh) {
     return '<button class="btn' + (chinh ? '' : ' gh') + '" data-ra="' + viec + '" data-ma="' + h(r.ma) + '" style="flex:1;margin:0;min-height:44px">' + chu + '</button>';
   };
+  var ly = r.ly || [], du = ly.map(function (x) { return x.cau; }).concat(r.nhac || []), m = LC_MAU[(ly[0] || {}).muc] || LC_MAU['Can xem'];
   return '<div class="card" data-rathe="' + h(r.ma) + '" style="padding:13px 14px;margin-bottom:10px"><div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1;min-width:0">' +
     '<div style="font-weight:700;font-size:15px;line-height:1.35">' + h(r.ten) + '</div>' +
     '<div style="font-size:13px;color:#6b7280;margin-top:3px">' + h(r.ma) + ' · ' + h(r.loai_nhan) + '</div></div>' +
     '<b style="font-size:16px;white-space:nowrap">' + money(r.tien) + ' đ</b></div>' +
     '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">' + lcChip(r.nhan, LC_MAU[r.muc]) + raTheTien(r) + '</div>' +
-    (r.ly || []).map(function (x) {
-      var m = LC_MAU[x.muc] || LC_MAU['Can xem'];
-      return '<div style="margin-top:8px;padding:9px 11px;border-radius:10px;font-size:14px;line-height:1.5;background:' + m[0] + ';color:' + m[2] + '">' + h(x.cau) + '</div>';
-    }).join('') +
-    ((r.nhac || []).length ? '<div style="margin-top:8px;font-size:13px;line-height:1.5;color:#4b5563">' + r.nhac.map(h).join('<br>') + '</div>' : '') +
+    (ly.length ? '<div style="margin-top:8px;padding:9px 11px;border-radius:10px;background:' + m[0] + ';color:' + m[2] + '"><div style="font-size:14px;line-height:1.5;' + RA_HAI_DONG + '">' + h(ly[0].cau) + '</div></div>' : '') +
     '<div style="display:flex;gap:8px;margin-top:11px">' +
-    (r.muc !== 'Bi chan' && +r.ky_duoc ? nut('duyet', 'Duyệt', true) : '') + nut('tra', 'Trả lại', r.muc === 'Bi chan') + nut('xem', 'Xem') + '</div></div>';
+    (r.muc !== 'Bi chan' && +r.ky_duoc ? nut('duyet', 'Duyệt', true) : '') + nut('tra', 'Trả lại', r.muc === 'Bi chan') + nut('xem', 'Xem') + '</div>' +
+    (du.length > 1 || (du[0] || '').length > 70 ? raThem(r.ma, 'Xem đủ ' + du.length + ' điểm', du) : '') + '</div>';
 }
 
 /* THUẦN: dòng gọn của nhóm Nên duyệt, chạm vào mở hồ sơ. */
 function raDong(r) {
-  return '<div class="hub" data-ra="xem" data-ma="' + h(r.ma) + '" style="min-height:44px;align-items:flex-start">' +
+  return '<div class="hub" data-ra="xem" data-rathe="' + h(r.ma) + '" data-ma="' + h(r.ma) + '" style="min-height:44px;align-items:flex-start">' +
     '<div class="hi" style="background:#ecfdf5;color:#047857;font-weight:800">✓</div>' +
     '<div class="ht"><div class="h1">' + h(r.ten) + '</div><div class="h2">' + r.so_khoan + ' khoản · ' + h(r.loai_nhan) + '</div>' +
     '<div style="margin-top:5px;display:flex;flex-wrap:wrap;gap:5px">' + raTheTien(r) + '</div>' +
-    ((r.nhac || []).length ? '<div style="margin-top:5px;font-size:13px;line-height:1.45;color:#4b5563">' + r.nhac.map(h).join('<br>') + '</div>' : '') +
+    ((r.nhac || []).length ? raThem(r.ma, r.nhac.length + ' lưu ý', r.nhac) : '') +
     '</div><b style="white-space:nowrap;font-size:14px">' + money(r.tien) + ' đ</b></div>';
+}
+
+/* Ô tìm chung với hai hàng chip: đổi chip vẫn giữ chữ đang tìm, nhóm hết dòng khớp thì ẩn cả tiêu đề. */
+function raNoiTim(b, rows) {
+  var o = b.querySelector('#raTim');
+  if (!o) { RA.tim = ''; return; }
+  o.value = RA.tim;
+  vgbNoiOTim(b, 'raTim', '[data-rathe]', function (el) {
+    var r = rows.filter(function (x) { return x.ma === el.getAttribute('data-rathe'); })[0] || {};
+    return [r.ma, r.ten, r.loai_nhan, money(r.tien), Math.round(Number(r.tien || 0))].join(' ');
+  });
+  var nhom = function () {
+    RA.tim = o.value;
+    Array.prototype.forEach.call(b.querySelectorAll('[data-ranhom]'), function (g) {
+      g.style.display = Array.prototype.some.call(g.querySelectorAll('[data-rathe]'), function (e) { return e.style.display !== 'none'; }) ? '' : 'none';
+    });
+  };
+  o.addEventListener('input', nhom); nhom();
 }
 
 function raVe() {
@@ -5025,17 +5052,19 @@ function raVe() {
   else {
     t = '<div class="card" style="padding:14px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:14px;color:#374151">' +
       rows.length + ' hồ sơ chờ duyệt</span><b style="font-size:21px">' + money(raTong(rows)) + ' đ</b></div>' + raChips(rows) + '</div>' +
-      '<div class="card" style="padding:10px 12px">' + locHang(MUC, RA.muc, 'data-ramuc', rows) + locHang(TIEN, RA.tien, 'data-ratien', rows) + '</div>';
+      '<div class="card" style="padding:10px 12px">' + locHang(MUC, RA.muc, 'data-ramuc', rows) + locHang(TIEN, RA.tien, 'data-ratien', rows) + vgbOTim('raTim', rows.length, '🔎 Gõ mã, tên hoặc số tiền') + '</div>';
     RA_NHOM.forEach(function (n) {
       var d = raLay(hien, n.k);
       if (!d.length) return;
-      t += '<div class="sec">' + n.ten + ' (' + d.length + ')</div>';
+      t += '<div data-ranhom="1"><div class="sec">' + n.ten + ' (' + d.length + ')</div>';
       t += n.k === 'Dat' ? '<div class="card">' + d.map(raDong).join('') + '</div>' : d.map(raThe).join('');
+      t += '</div>';
     });
     if (!hien.length) t += '<div class="emp"><div>Không có hồ sơ theo bộ lọc này. Bấm Tất cả để bỏ lọc.</div></div>';
   }
   var b = frame('Rà hồ sơ chờ duyệt', t, nen.length ? { footer: '<button class="btn" id="raCaNhom" style="margin:0;min-height:48px">Duyệt ' + nen.length +
     ' hồ sơ nên duyệt<br>' + money(raTong(nen)) + ' đ</button>' } : undefined);
+  raNoiTim(b, rows);
   b.onclick = function (e) {
     var n = e.target.closest('[data-ramuc]'); if (n) { RA.muc = n.getAttribute('data-ramuc'); return raVe(); }
     n = e.target.closest('[data-ratien]'); if (n) { RA.tien = n.getAttribute('data-ratien'); return raVe(); }
@@ -5043,6 +5072,11 @@ function raVe() {
     var r = rows.filter(function (x) { return x.ma === n.getAttribute('data-ma'); })[0];
     if (!r) return;
     var viec = n.getAttribute('data-ra');
+    if (viec === 'mo') {
+      var o = n.parentNode.querySelector('[data-rathem]'), mo = o.style.display === 'none';
+      o.style.display = mo ? '' : 'none'; n.setAttribute('aria-expanded', String(mo));
+      return;
+    }
     if (viec === 'xem') return go(function () { return scrHoSoTTView(r.ma); });
     return viec === 'duyet' ? raDuyet([r], 0) : raTraLai(r);
   };
@@ -5054,7 +5088,7 @@ function raVe() {
 function raCauHoi(ds) {
   var sinh = ds.filter(function (r) { return +r.sinh_hd; }).length, chua = ds.filter(function (r) { return r.tien_ra === 'chua'; }).length;
   return (ds.length === 1 ? 'Duyệt chi ' + money(ds[0].tien) + ' đ cho ' + ds[0].ten + '.' : 'Duyệt ' + ds.length + ' hồ sơ, tổng ' + money(raTong(ds)) + ' đ.') +
-    (ds.length === 1 && ds[0].muc !== 'Dat' ? '\n\nĐiểm cần xem:\n' + (ds[0].ly || []).map(function (x) { return '- ' + x.cau; }).join('\n') : '') +
+    (ds.length === 1 && ds[0].muc !== 'Dat' ? '\n\nĐiểm cần xem:\n' + raVai((ds[0].ly || []).map(function (x) { return '- ' + x.cau; }), 3, '\n', 'điểm') : '') +
     (sinh ? '\n\n' + (ds.length === 1 ? 'Hồ sơ' : sinh + ' hồ sơ') + ' hoàn ứng không hoá đơn: duyệt xong hệ thống lập hoá đơn mua cho từng khoản, số liệu vào sổ.' : '') +
     (chua ? '\n\n' + (ds.length === 1 ? 'Hồ sơ này' : chua + ' hồ sơ') + ' chưa chuyển tiền: duyệt xong Kế toán mới chuyển.' : '') +
     '\n\nHồ sơ đã có uỷ nhiệm chi và sao kê đúng mã, đúng số tiền thì được ghi nhận Đã thanh toán luôn.';
@@ -5078,7 +5112,7 @@ async function raDuyet(ds, caNhom) {
   var tra = xong.filter(function (x) { return +x.da_tra; }).length, cau = [];
   if (xong.length) cau.push('Đã duyệt ' + xong.length + ' hồ sơ.' + (tra ? ' ' + tra + ' hồ sơ đã ghi nhận Đã thanh toán.' : '') +
     (xong.length > tra ? ' ' + (xong.length - tra) + ' hồ sơ chờ Kế toán chuyển tiền hoặc ghi nhận.' : ''));
-  hong.forEach(function (x) { cau.push(x.ma + ': ' + x.cau); });
+  if (hong.length) cau.push(raVai(hong.map(function (x) { return x.ma + ': ' + x.cau; }), 3, '\n\n', 'hồ sơ'));
   /* Lượt cuối đứt mạng: không biết máy chủ đã duyệt tới đâu, màn tải lại để thấy đúng. */
   if (loi) cau.push('Dừng giữa chừng: ' + loi + '. Danh sách vừa được tải lại, hồ sơ nào còn hiện là chưa duyệt.');
   RA.luc = 0;
