@@ -103,3 +103,50 @@ def _chot():
 			thay[os.path.basename(tep)] = so
 	la("thẻ một hàng chip", thay, cho_phep)
 	dung("khuôn chung đi qua locGon", "locGon(" in _doc("15-khuon-danh-sach.js").split("function dsCongCu(")[1][:4000])
+
+
+_HANG = re.compile(r"\b(?:kmHangChip|cp2HangChip|dsccHang|dsChips|ccHang)\(")
+_NOI = re.compile(r"""\s*\+\s*(?:'<div style="height:\d+px"></div>'\s*\+\s*)?""")
+
+
+def _het_ngoac(s, i):
+	"""i đứng ngay sau dấu mở ngoặc. Trả vị trí sau dấu đóng, không đếm ngoặc nằm trong chuỗi."""
+	sau, nhay = 1, ""
+	while i < len(s):
+		c = s[i]
+		if nhay:
+			if c == "\\":
+				i += 1
+			elif c == nhay:
+				nhay = ""
+		elif c in "'\"`":
+			nhay = c
+		elif c == "(":
+			sau += 1
+		elif c == ")":
+			sau -= 1
+			if not sau:
+				return i + 1
+		i += 1
+	return i
+
+
+def _hang_lien_nhau(s):
+	"""THUẦN: các dòng có hai hàng chip xếp liền nhau, tức bộ lọc bày sẵn chưa gom."""
+	ra = []
+	for m in _HANG.finditer(s):
+		if s[: m.start()].endswith("function "):
+			continue
+		n = _NOI.match(s, _het_ngoac(s, m.end()))
+		if n and _HANG.match(s, n.end()):
+			ra.append(s.count("\n", 0, m.start()) + 1)
+	return ra
+
+
+@ca("v977 không màn nào xếp hai hàng chip liền nhau (anh Việt nhắc lần hai 22/12/2026): nhiều bộ lọc thì gom bằng locGon, locGonThe hoặc dsCongCu")
+def _khong_xep_chong():
+	mau = "kmHangChip(a.map(function (x) { return ')'; }).join('')) +\n '<div style=\"height:7px\"></div>' +\n kmHangChip(b)"
+	la("phép dò bắt hàng xếp chồng", _hang_lien_nhau(mau), [1])
+	la("một hàng thì không báo", _hang_lien_nhau("locGonThe([{ html: kmHangChip(a) }, { html: kmHangChip(b) }]) + kmHangChip(c)"), [])
+	thay = {os.path.basename(t): _hang_lien_nhau(_doc(os.path.basename(t))) for t in glob.glob(os.path.join(_BEP, "*.js"))}
+	la("màn xếp chồng hàng chip", {t: d for t, d in thay.items() if d}, {})
