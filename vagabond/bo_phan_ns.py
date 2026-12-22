@@ -158,7 +158,12 @@ def _dat_bo_phan(k, bp):
 		if not frappe.db.exists("Employee", ma):
 			frappe.throw("Không thấy nhân viên %s." % ma)
 		frappe.db.set_value("Employee", ma, "department", bp)
-		for h in frappe.get_all(hs_m.DT, filters={"nhan_vien": ma}, fields=["name", "nguoi_dung"], limit_page_length=0):
+		for h in frappe.get_all(hs_m.DT, filters={"nhan_vien": ma}, fields=["name", "nguoi_dung", "nhan_vien", "ho_ten", "bo_phan",
+				"ten_bo_phan"], limit_page_length=0):
+			if (h.bo_phan or None) != (bp or None):
+				# v944: ghi thẳng ô nên không qua controller hồ sơ, tự ghi lịch sử sửa ở đây.
+				from vagabond import lich_su_ns
+				lich_su_ns.ghi_mot(h, "ten_bo_phan", h.ten_bo_phan, ten_ngan_bo_phan(bp) if bp else "")
 			frappe.db.set_value(hs_m.DT, h.name, {"bo_phan": bp, "ten_bo_phan": ten_ngan_bo_phan(bp) if bp else ""}, update_modified=False)
 			email = email or h.nguoi_dung or ""
 		email = email or frappe.db.get_value("Employee", ma, "user_id") or ""

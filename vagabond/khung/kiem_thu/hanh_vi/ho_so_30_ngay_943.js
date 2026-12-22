@@ -204,6 +204,18 @@ function hoSo(them) {
     dung('báo đã lưu', m.toast.join(' ').indexOf('Đã lưu email') >= 0);
   });
 
+  await ca('v963 hồ sơ đã duyệt vừa còn thiếu vừa tự sửa được: có thẻ tự sửa, câu ghi không bảo báo Kế toán việc nhân viên tự làm được; phần khoá chỉ đúng chỗ sửa', async function () {
+    TRA_THEO = { 'vagabond.ho_so_nhan_su.xem': hoSo({ tu_sua: 1, tk_cho: null }) };
+    var m = dungMoi([]);
+    await m.g.scrHsns('HSNS-GIA-1'); await tick();
+    var c = chu(m.khung);
+    dung('thẻ tự sửa', !!q(m, '[data-hstusua]') && !!q(m, '[data-hsdoitk]'));
+    dung('vẫn nêu hạn bổ sung', c.indexOf('hạn 10/01/2027') >= 0);
+    dung('chỉ căn cước, ngày sinh mới báo Kế toán', c.indexOf('Ngày sinh, căn cước đã có thì không sửa được') >= 0 && c.indexOf('Thông tin đã có không sửa được') < 0);
+    m.g.hsPhanVe(hoSo({ tu_sua: 1, tk_cho: null, bo_sung: 0 }), 'co_ban'); await tick();
+    dung('phần khoá chỉ chỗ sửa', chu(m.khung).indexOf('tài khoản nhận lương ở màn Hồ sơ nhân sự') >= 0);
+  });
+
   await ca('Chưa gửi: đủ mục bắt buộc, còn mục 30 ngày thì Gửi duyệt sáng và nói rõ gửi được', async function () {
     var k = hoSo({ trang_thai: 'Chưa gửi', nhan: ['Chưa gửi', 'y'], bo_sung: 0, quyen: { luu: 1, gui: 1 } });
     k.cong_viec.sua = 1; k.cong_viec.sua_email = 0;

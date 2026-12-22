@@ -3,7 +3,7 @@
  "name": "Vagabond Ho So Nhan Su",
  "module": "Vagabond",
  "engine": "InnoDB",
- "modified": "2026-12-19 12:00:00.000000",
+ "modified": "2026-12-22 10:00:00.000000",
  "autoname": "HSNS-.YY.-.MM.-.####",
  "track_changes": 0,
  "title_field": "ho_ten",
@@ -182,9 +182,17 @@
   {
    "fieldname": "phep_ipos",
    "fieldtype": "Small Text",
-   "label": "Phép đã dùng trên iPOS (JSON)",
+   "label": "Phép từ iPOS và số còn lại theo mốc (JSON)",
    "read_only": 1,
-   "description": "v794: số ngày phép đã dùng trên iPOS HRM theo năm và loại nghỉ, cộng vào phép đã dùng trên app."
+   "description": "Số ngày đã dùng trên iPOS HRM theo năm (v794) và số ngày còn lại tới cuối một tháng để cộng dần từ đó (v944). Kế toán nhập ở Chuyển hồ sơ từ iPOS."
+  },
+  {
+   "fieldname": "trang_ns",
+   "fieldtype": "Select",
+   "label": "Trên trang gửi Phòng Nhân sự",
+   "options": "\nHiện\nẨn",
+   "read_only": 1,
+   "description": "Trống là theo mặc định: bộ phận Giám đốc ẩn, còn lại hiện. Kế toán đổi ở màn Trang nhân sự."
   },
   {
    "fieldname": "sec_cb",
@@ -488,6 +496,7 @@
   "tv_ipos",
   "tv_ipos_xong",
   "phep_ipos",
+  "trang_ns",
   "sec_cb",
   "ngay_sinh",
   "gioi_tinh",
