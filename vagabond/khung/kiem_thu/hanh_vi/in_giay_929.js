@@ -189,6 +189,7 @@ const DS = { ds: [{ ma: 'BTPB90001', ten: 'Cốt thử', nhom: 'C' }, { ma: 'BTP
   truoc = a.goi.length;
   await a.bam('#igYcIn');
   assert.equal(a.goi.length, truoc, 'nút khoá không gọi máy chủ');
+  await a.bam('[data-igycmon="BTPB90001"]');
   /* Đổi ngày khác qua lịch: kết quả cũ ẩn, nút không có tờ bị khoá và không gọi máy chủ. */
   a.g.__ngayTra = '2026-12-25';
   await a.bam('[data-igngaykhac]'); await nghi();
@@ -199,6 +200,7 @@ const DS = { ds: [{ ma: 'BTPB90001', ten: 'Cốt thử', nhom: 'C' }, { ma: 'BTP
   const nutDs = a.tl.querySelector('[data-igyc="danh_sach"]');
   assert(nutDs.getAttribute('disabled') !== null && a.html().indexOf('Không có món') >= 0, 'ngày không có món: tờ tồn bị khoá, ghi Không có món');
   assert(a.html().indexOf('không có bán thành phẩm nào cần cân') >= 0, 'danh sách chọn rỗng có câu chữ');
+  assert(a.tl.querySelector('#igYcIn').getAttribute('disabled') !== null, 'soạn ngày khác thì món đã chọn của ngày cũ không mang sang');
   truoc = a.goi.length;
   await a.bam('[data-igyc="danh_sach"]');
   assert.equal(a.goi.length, truoc, 'bấm nút bị khoá không gọi máy chủ');
