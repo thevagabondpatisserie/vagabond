@@ -10,6 +10,7 @@ import datetime
 
 import frappe
 
+from vagabond import bo_phan_chung
 from vagabond import cham_cong as cc
 
 BAO_TRUOC_GIO = 24
@@ -206,10 +207,6 @@ def _toi_bat():
 	return hs, cd, bat, toi_da
 
 
-def _khoa_bp(bo_phan):
-	frappe.db.sql("select name from `tabDepartment` where name=%s for update", bo_phan)
-
-
 def _doc_khoa(ma):
 	r = frappe.db.sql("select " + COT + " from `tab" + cc.DT_LICH + "` where name=%s for update", (ma or "",), as_dict=True)
 	if not r:
@@ -235,7 +232,7 @@ def nhan_ca(ngay_ca=None, k=None):
 	c = next(x for x in cd["ca"] if x["ma"] == o["ca"])
 	if d < cc._hom_nay() + datetime.timedelta(days=int(cd["dang_ky_truoc_ngay"] or 0)) or cc.khung_ca(d, c["vao"], c["ra"])[0] <= cc._bay_gio():
 		frappe.throw("Đã quá hạn nhận ca này.")
-	_khoa_bp(hs.bo_phan)
+	bo_phan_chung.khoa(hs.bo_phan)
 	co = frappe.db.sql("select name from `tab" + cc.DT_LICH + "` where ngay=%s and bo_phan=%s and ca=%s and ifnull(diem, '')=%s and ifnull(phat_sinh, 0)=0 and trang_thai in %s for update",
 		(d, hs.bo_phan, c["ma"], o["diem"] or "", (cc.NHAP, cc.DA_GUI)))
 	if len(co) >= int(c.get("so_nguoi") or 0):
@@ -294,7 +291,7 @@ def nhan_nhuong(ma=None):
 	"""Nhận ca đồng nghiệp đang nhường: ca chuyển sang mình luôn. Hai người bấm cùng lúc thì người sau được báo."""
 	hs, cd, bat, toi_da = _toi_bat()
 	# Khoá bộ phận trước như nhan_ca: hai người nhận chéo ca của nhau không khoá vòng nhau.
-	_khoa_bp(hs.bo_phan)
+	bo_phan_chung.khoa(hs.bo_phan)
 	r = _doc_khoa(ma)
 	if not r.nhuong_luc or r.trang_thai != cc.DA_GUI:
 		frappe.throw("Ca này đã có người khác nhận hoặc không còn nhường.")
