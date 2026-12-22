@@ -6,6 +6,7 @@ và phép. Không gửi email thật (_gui_email được thay), không đọc, 
 """
 
 import base64
+import contextlib
 import datetime
 import io
 import json
@@ -14,6 +15,7 @@ from unittest.mock import patch
 
 import frappe
 
+from vagabond import bang_ns
 from vagabond import bien_dong_ns as bd
 from vagabond import chuyen_ho_so as ch
 from vagabond import ho_so_nhan_su as hs_m
@@ -26,12 +28,22 @@ from vagabond.khung.kiem_that.thu_nhan_su_them_712 import _nguoi
 THANG = "2001-03"  # bảng công không nhận tháng tương lai; 2001 không có dữ liệu thật
 
 
+@contextlib.contextmanager
+def _so_rieng():
+	"""Khoá kỳ là chụp số cả tiệm (v944): trong ca thì hai nguồn số chỉ đọc phạm vi rỗng, không đọc nhân viên khác."""
+	goc, goc_tep = bang_ns.du_lieu, lk.du_lieu_tep
+	with patch.object(bang_ns, "du_lieu", lambda t, *a, **k: goc(t, chi_ma=[], chi_nv=[])), \
+			patch.object(lk, "du_lieu_tep", lambda t, *a, **k: goc_tep(t, chi_ma=[], chi_nv=[])):
+		yield
+
+
 def _luot(thang):
 	return frappe.get_all(lk.DT, filters={"thang": thang}, fields=["name", "ban", "khoa", "trang_thai", "lan_thu", "loi", "ma_bam", "so_nguoi"],
 		order_by="ban asc")
 
 
 @ca("v794 khoá kỳ trên ERPNext thật (tháng cũ 2001): khoá tạo dòng kỳ, bản 1 và đúng một lượt gửi; bấm lại không tăng bản; mở rồi khoá lại thành bản 2, lượt mới; tự khoá ngày 2 bỏ qua kỳ đã từng khoá")
+@_so_rieng()
 def _khoa_ky():
 	from vagabond import cham_cong as cc
 	la("chưa có kỳ của tháng giả", frappe.db.exists(cc.DT_KY, {"thang": THANG}), None)
@@ -57,6 +69,7 @@ def _khoa_ky():
 
 
 @ca("v794 lượt gửi trên ERPNext thật: bản cũ sau khi khoá lại thì Không gửi; thiếu email Phòng Nhân sự thì Lỗi; đủ thì Đang gửi kèm mã băm tệp; gửi hai lần chỉ một thư; Gửi lại tăng lần gửi")
+@_so_rieng()
 def _gui():
 	from vagabond import onboard as ob_m
 	lk.dat_khoa(THANG, 1, frappe.session.user)
