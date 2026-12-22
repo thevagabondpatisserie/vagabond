@@ -2,6 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const {chromium} = require('playwright');
+const {bamChip} = require('./chip_gon.cjs');
 
 (async () => {
   if (process.env.GITHUB_ACTIONS !== 'true') throw new Error('Chỉ dùng CI riêng.');
@@ -35,7 +36,7 @@ const {chromium} = require('playwright');
     await p.locator('#mlGo').waitFor({timeout: 60000});
     await p.screenshot({path: path.join(dich, 'san-xuat-tem.png'), fullPage: true});
     await p.goto(goc + '/san-xuat');
-    await p.locator('[data-t="done"]').click();
+    await bamChip(p, '[data-t="done"]');
     await p.locator('[data-n="' + f.lenh + '"]').click();
     await p.locator('#mLbl').waitFor();
     if (await p.locator('#mFin').count()) throw new Error('Lệnh đã đủ vẫn cho hoàn tất tiếp');
