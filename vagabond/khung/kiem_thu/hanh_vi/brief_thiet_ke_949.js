@@ -175,5 +175,14 @@ async function cham(a) {
   await a.mo('go(function () { return scrBrief(); })');
   tha(brief({ ten: 'TRẢ LỜI MUỘN' })); await nghi(); await nghi();
   ra.muon = String(a.tl.body.innerHTML).indexOf('TRẢ LỜI MUỘN') < 0;
+  /* Codex #940: rời form trong lúc chờ thì lời đáp không dựng, không lùi màn đang xem; việc đã có brief thì nói rõ. */
+  s = may(brief(), 1); a = appMoi(s); let traLoi;
+  await a.mo('go(function () { return scrBrief(); })'); await a.mo('brfMoi()'); await nghi();
+  a.chay('Object.assign(BRF.f, { ten: "Bài mẫu", co: ["post"], chu_bat_buoc: "x", han: "2026-12-24" }); scrBrfSoan("")'); await nghi();
+  s.tra.tao = () => new Promise(r => { traLoi = r; }); a.chay('brfGui()'); await nghi();
+  await a.mo('go(function () { return scrBrief(); })');
+  const truocR = a.chay('S.stack.length'), manR = String(a.tl.body.innerHTML);
+  traLoi(Object.assign(brief(), { viec_da_co: 1, ten_giao: 'Mẫu' })); await nghi(); await nghi();
+  ra.roi = [a.chay('S.stack.length') === truocR, String(a.tl.body.innerHTML) === manR, a.g.__bao[a.g.__bao.length - 1]];
   console.log(JSON.stringify(ra));
 })().catch(e => { console.error(e && e.stack); process.exit(1); });

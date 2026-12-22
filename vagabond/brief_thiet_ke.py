@@ -577,6 +577,13 @@ def tao(du_lieu=None, nguoi_lam=None, tep=None, khoa_tao=None, tu_viec=None):
 		frappe.throw("Brief còn thiếu: %s." % "; ".join(loi))
 	_kiem_nguoi_lam(nguoi_lam)
 	_kiem_nha_in(d)
+	if tu_viec:
+		# Khoá việc TRƯỚC khi tạo: hai người cùng mở Viết brief của một việc thì người sau nhận lại
+		# brief người trước vừa gửi, designer không nhận hai brief cho một việc (Codex #940).
+		from vagabond import ke_hoach_marketing
+		cu = ke_hoach_marketing.brief_cua_viec(tu_viec)
+		if cu:
+			return _cho_man(frappe.get_doc(DT, cu), da_co=1, viec_da_co=1)
 	doc = frappe.get_doc(dict(d, doctype=DT, trang_thai=TT_CHO_NHAN, nguoi_lam=nguoi_lam, nguoi_giao=frappe.session.user,
 		vong=0, ban_luu=1, khoa_tao=khoa_tao, doi_luc=_bay_gio()))
 	doc.flags.vgb_brief = True
@@ -595,7 +602,6 @@ def tao(du_lieu=None, nguoi_lam=None, tep=None, khoa_tao=None, tu_viec=None):
 	_chia_se(doc)
 	_bao(doc, "giao", [doc.nguoi_lam])
 	if tu_viec:
-		from vagabond import ke_hoach_marketing
 		ke_hoach_marketing.noi_brief(tu_viec, doc.name)
 	return _cho_man(doc)
 
