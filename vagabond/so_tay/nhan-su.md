@@ -687,6 +687,7 @@ Từ khoá: duyệt hồ sơ, hồ sơ chưa gửi, duyệt hết, duyệt theo 
 - Duyệt theo thông tin đã chuyển từ iPOS HRM, không chờ nhân viên tự gửi. Hồ sơ khoá sau khi duyệt. Nhật ký hồ sơ ghi "Duyệt theo iPOS HRM" kèm phần còn thiếu.
 - Lời đồng ý dùng thông tin hồ sơ là của chính nhân viên, hệ thống không ghi thay.
 - Nhân viên còn thiếu nhận việc "Bổ sung hồ sơ nhân sự" trong Việc cần làm: mở Hồ sơ nhân sự, bấm [[Tôi đã đọc và đồng ý]], điền ô còn trống, tải giấy tờ còn thiếu. Ô và tệp đã có không sửa được; cần đổi thì báo Kế toán. Đủ hết thì hồ sơ khoá hẳn.
+- Tài khoản nhận lương: tên ngân hàng kiểu iPOS (ví dụ TPBank) được đổi về đúng tên trong danh mục khi mở và lưu. Ngân hàng hoặc số tài khoản đã duyệt mà gõ khác thì hệ thống giữ nguyên và báo rõ ô nào.
 - Bấm lại không duyệt lần hai.
 
 ## Chấm công: vào ca, ra ca

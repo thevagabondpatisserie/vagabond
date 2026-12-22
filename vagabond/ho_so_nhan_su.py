@@ -749,6 +749,9 @@ def _la_ngay(v):
 	return isinstance(v, (date, datetime)) or bool(re.match(r"^\d{4}-\d{2}-\d{2}", str(v or "")))
 
 
+TEN_O_NH = {"ngan_hang": "ngân hàng", "so_tai_khoan": "số tài khoản", "chu_tai_khoan": "tên chủ tài khoản"}
+
+
 def giu_o_da_co(cu, moi):
 	"""THUẦN: bổ sung sau duyệt chỉ điền ô còn trống. Ô đã có giá trị giữ NGUYÊN giá trị cũ (không
 	chuẩn hoá lại, không cắt; Codex #741 vòng 4: địa chỉ iPOS có hai khoảng trắng). Trả (bản ghi,
@@ -762,6 +765,13 @@ def giu_o_da_co(cu, moi):
 			if not _cung(cu.get(k), v):
 				bo.append(k)
 	return ra, bo
+
+
+def o_giu_nguyen(phan, goc, moi):
+	"""THUẦN (v944): tên các ô đã duyệt mà người dùng gửi giá trị khác, để màn nói rõ là chưa đổi. So sau
+	khi chuẩn hoá cả hai bên, khác nhau ở dấu cách hay chữ hoa thì không tính."""
+	_loi, cu = chuan_phan(phan, goc)
+	return [TEN_O_NH[o] for o in TEN_O_NH if not _rong(goc.get(o)) and not _cung(cu.get(o, goc.get(o)), moi.get(o))]
 
 
 def kiem_tra_lai(phan, ly_do):
@@ -1046,6 +1056,7 @@ def _cho_man(doc):
 	la_chu = _la_chu(doc)
 	duyet_duoc = nguoi_duyet_duoc(vai, _co_tk_pns())
 	hs = _hs(doc)
+	hs["ngan_hang"] = _ten_nh(hs.get("ngan_hang"))
 	tra = _j(doc.get("phan_tra_lai"), [])
 	tt = doc.trang_thai or CHUA_GUI
 	muc = muc_cua(doc, cd)
@@ -1192,6 +1203,11 @@ def luu_phan(ma=None, phan=None, du_lieu=None, ban_luu=None):
 	loi, gt = chuan_phan(phan, du_lieu, _hom_nay(), cu)
 	if loi:
 		frappe.throw(loi)
+	giu = []
+	if phan == "ngan_hang":
+		_doi_ten_nh(doc, gt)
+		if doc.flags.get("vgb_bo_sung"):
+			giu = o_giu_nguyen(phan, {o: doc.get(o) for o in TEN_O_NH}, gt)
 	if doc.flags.get("vgb_bo_sung"):
 		# Ô đã duyệt giữ nguyên giá trị gốc; chỉ ô còn trống nhận giá trị mới.
 		goc = {k: (cu[k] if k in cu else doc.get(k)) for k in gt}
@@ -1211,7 +1227,37 @@ def luu_phan(ma=None, phan=None, du_lieu=None, ban_luu=None):
 		doc.set(k, v)
 	_ghi_nk(doc, ("Bổ sung phần %s" if doc.flags.get("vgb_bo_sung") else "Lưu phần %s") % TEN_PHAN.get(phan, phan))
 	_luu(doc)
-	return _cho_man(doc)
+	ra = _cho_man(doc)
+	ra["giu_nguyen"] = giu
+	return ra
+
+
+def _ten_nh(ten):
+	"""Tên ngân hàng đúng danh mục cho tên cũ chuyển từ iPOS ("TPBank"). Không khớp chắc chắn thì trả
+	nguyên tên cũ."""
+	if not ten or frappe.db.exists("Bank", ten):
+		return ten or ""
+	from vagabond import ngan_hang as nh
+	moi = nh.ten_chac(ten)
+	return moi if moi and frappe.db.exists("Bank", moi) else ten
+
+
+def _doi_ten_nh(doc, gt):
+	"""v944 (kế toán báo 22/12/2026): hồ sơ chuyển từ iPOS mang tên ngân hàng kiểu iPOS. Khi bổ sung sau
+	duyệt, ô đã có giữ nguyên nên "TPBank" đè lại ngân hàng vừa chọn trong danh mục và lưu báo lỗi.
+	Đổi tên cũ về đúng danh mục trước; tên cũ không nhận ra thì nhận ngân hàng người dùng chọn."""
+	gt["ngan_hang"] = _ten_nh(gt.get("ngan_hang"))
+	cu = doc.get("ngan_hang")
+	if not cu or frappe.db.exists("Bank", cu):
+		return
+	moi = _ten_nh(cu)
+	if moi != cu:
+		doc.ngan_hang = moi
+	elif gt["ngan_hang"] and frappe.db.exists("Bank", gt["ngan_hang"]):
+		doc.ngan_hang = ""
+	else:
+		return
+	_ghi_nk(doc, "Đổi tên ngân hàng theo danh mục", "%s thành %s" % (cu, doc.ngan_hang or gt["ngan_hang"]))
 
 
 @frappe.whitelist(methods=["POST"])

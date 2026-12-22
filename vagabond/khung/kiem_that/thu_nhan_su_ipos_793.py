@@ -154,6 +154,33 @@ def _bo_sung_sau_duyet():
 		frappe.set_user(goc)
 
 
+@ca("v944 hồ sơ iPOS đã duyệt ghi TPBank: chính chủ chọn đúng dòng danh mục, lưu tài khoản nhận lương được trên ERPNext thật")
+def _tk_luong_ten_ipos():
+	from vagabond import ngan_hang as nh
+	tag = uuid.uuid4().hex[:5]
+	hs, _nv, _bp, _ho = _nguoi("NH" + tag, 1)
+	ma, email = hs[0], "nh%s@example.com" % tag
+	frappe.get_doc({"doctype": "User", "email": email, "first_name": "Người thử ngân hàng", "send_welcome_email": 0}).insert(ignore_permissions=True)
+	nen._DA_TAO.append(("User", email))
+	chuan = nh.ten_chac("TPBank")
+	if not frappe.db.exists("Bank", chuan):
+		nen._DA_TAO.append(("Bank", frappe.get_doc({"doctype": "Bank", "bank_name": chuan}).insert(ignore_permissions=True).name))
+	frappe.db.set_value(hs_m.DT, ma, {"nguoi_dung": email, "ngan_hang": "TPBank", "so_tai_khoan": "0000001234", "chu_tai_khoan": ""})
+	ch.lam_duyet_ipos([ma])
+	goc = frappe.session.user
+	try:
+		frappe.set_user(email)
+		k = hs_m.cua_toi()
+		la("màn hiện đúng tên danh mục", k["ho_so"]["ngan_hang"], chuan)
+		dung("ô chọn có đúng dòng đó", chuan in hs_m.ngan_hang_chon())
+		k = hs_m.luu_phan(ma, "ngan_hang", json.dumps({"ngan_hang": chuan, "so_tai_khoan": "0000001234", "chu_tai_khoan": "Nguyễn Văn Giả"}), k["ban_luu"])
+		la("đã lưu", frappe.db.get_value(hs_m.DT, ma, ["ngan_hang", "so_tai_khoan", "chu_tai_khoan"]), (chuan, "0000001234", "NGUYEN VAN GIA"))
+		la("không ô nào bị giữ lại", k["giu_nguyen"], [])
+		la("vẫn Đã duyệt", frappe.db.get_value(hs_m.DT, ma, "trang_thai"), hs_m.DA_DUYET)
+	finally:
+		frappe.set_user(goc)
+
+
 def _anh_png(rong, cao):
 	from PIL import Image
 	b = io.BytesIO()

@@ -364,6 +364,10 @@ def khac_biet(b, hs_cu):
 	for o in O_HO_SO:
 		moi = str(b.get(o) or "").strip()
 		cu = str(hs_cu.get(o) or "").strip()[:10] if o in ("ngay_sinh", "ngay_cap") else str(hs_cu.get(o) or "").strip()
+		if o == "ngan_hang" and moi != cu:
+			# v944: hồ sơ giữ tên trong danh mục, iPOS ghi tên gọi quen ("TPBank"): cùng ngân hàng thì không báo khác.
+			from vagabond import ngan_hang as nh
+			moi, cu = nh.ten_chac(moi) or moi, nh.ten_chac(cu) or cu
 		if moi and moi != cu:
 			ra.append(TEN_O[o])
 	return ra
@@ -590,7 +594,7 @@ def _tao_mot(b, bo_phan):
 		"chi_nhanh": b["chi_nhanh"], "chuc_vu": b["chuc_vu"], "loai_nv": b["loai_nv"],
 		"ngay_bat_dau": b["ngay_vao"] or None, "trang_thai": hs_m.CHUA_GUI, "ban_luu": 0,
 		"ngay_sinh": b["ngay_sinh"] or None, "gioi_tinh": b["gioi_tinh"], "noi_o": b["noi_o"], "thuong_tru": b["thuong_tru"],
-		"so_cccd": b["so_cccd"], "ngay_cap": b["ngay_cap"] or None, "ngan_hang": b["ngan_hang"],
+		"so_cccd": b["so_cccd"], "ngay_cap": b["ngay_cap"] or None, "ngan_hang": hs_m._ten_nh(b["ngan_hang"]),
 		"so_tai_khoan": b["so_tai_khoan"], "sdt_khan_cap": b["sdt_khan_cap"], "hon_nhan": b["hon_nhan"],
 		"ma_so_thue": b["ma_so_thue"], "tv_ipos": tinh_trang_tv(b["thu_viec"]),
 	})
