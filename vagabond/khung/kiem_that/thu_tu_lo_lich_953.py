@@ -64,7 +64,7 @@ def _tu_lo():
 		tay = nhan(n[2], "toi-km|d-km")
 		don = frappe.get_doc({"doctype": yc.DT, "loai": "nghi", "nhan_vien": nv[1], "ho_ten": ho[1].ho_ten, "bo_phan": bp, "lich_ca": tay, "ngay": n[2], "tu_ngay": n[2], "den_ngay": n[2],
 			"ten_loai_nghi": "Phép năm thử", "trang_thai": yc.DA_DUYET, "ly_do": "Ca kiểm"})
-		don.flags.ignore_mandatory = True
+		don.flags.vgb_yc = True  # cửa ghi của app (doctype chặn Desk)
 		don.insert(ignore_permissions=True)
 		nen._DA_TAO.append((yc.DT, don.name))
 		la_ai(2)
