@@ -310,6 +310,7 @@ def _meta_du_thang():
 	# Chỉ đọc nguồn của ca: không đọc sao kê, chứng từ thật khi chạy trên site.
 	with patch.object(M, "_cty", lambda cty=None: ct), patch.object(M, "_doc_dong_mb", lambda *a: []), \
 			patch.object(M, "_chung_tu_khac", lambda *a: []), patch.object(M, "_chu_ky", lambda c: list(chu_ky)), \
+			patch.object(M, "_da_tieu_meta", lambda k: {}), patch.object(M, "_sao_ke_cho_duyet", lambda c: 0), \
 			patch.object(M, "_doc_dong_the", lambda c: doc_goc(c, nguon_trong=tuple(nguon))):
 		t = khong_nem("đọc tháng", lambda: M.chi_tiet_thang(ky)) or {}
 		la("không chặn, chỉ báo chờ kỳ sau", (t.get("thieu"), t.get("chan_lap"), bool(t.get("cho_ky_sau"))), ([], "", True))
