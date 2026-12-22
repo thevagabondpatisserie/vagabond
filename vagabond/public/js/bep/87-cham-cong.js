@@ -273,13 +273,13 @@ function ccVe() {
     (gan.length ? gan.map(function (r, i) {
       return '<div style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:56px;padding:8px 0;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' +
         '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">' + h(r.ten_ngay + ' · ' + r.ten_ca) + '</div>' +
-        '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h((r.vao ? 'Vào ' + r.vao : 'Chưa chấm vào') + ' · ' + (r.ra ? 'Ra ' + r.ra : 'Chưa chấm ra')) + '</div></div>' + ccChip(r.chu, r.mau) + '</div>';
+        '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h((r.vao ? 'Vào ' + r.vao : 'Chưa chấm vào') + ' · ' + (r.ra ? 'Ra ' + r.ra : 'Chưa chấm ra')) + '</div>' + otcDongGan(kq.tang_ca, r.ma) + '</div>' + ccChip(r.chu, r.mau) + '</div>';
     }).join('') : '<div style="font-size:14px;color:var(--ui-text-2,#475467);padding:10px 0 14px">Chưa có ca nào trong 7 ngày qua.</div>') + '</div>';
   /* v787: Pháp ngữ hôm nay ngay dưới nút chấm; khi nút là Ra ca thì thẻ việc của ca đứng trước (việc chặn Ra ca). */
   /* Ra ca: bộ câu nghỉ ngơi, thiền (CC_CAU_RA). */
   var cau = ccTheCau(ccCauI >= 0 && ccCauBo === (ra ? 'ra' : 'vao') ? ccCauI : ccCauMoi(ra), !ra, ra);
   ccCauLuc = Date.now();
-  var k = frame('Chấm công', dau + (ra ? ccTheViec(kq.viec) + bdhTheDau(kq, ra) + cau + bdhGocTinh(kq) : cau + bdhGocTinh(kq) + ccTheViec(kq.viec) + bdhTheDau(kq, ra)) + anhDk + ds + '<div style="height:20px"></div>', {
+  var k = frame('Chấm công', dau + otcThe(kq.tang_ca) + (ra ? ccTheViec(kq.viec) + bdhTheDau(kq, ra) + cau + bdhGocTinh(kq) : cau + bdhGocTinh(kq) + ccTheViec(kq.viec) + bdhTheDau(kq, ra)) + anhDk + ds + '<div style="height:20px"></div>', {
     footer: '<div style="display:flex;flex-direction:row;gap:8px"><button type="button" class="btn gh" data-cclich="1" style="flex:1;min-height:48px">Lịch làm việc</button>' +
       '<button type="button" class="btn gh" data-ccbs="1" style="flex:1;min-height:48px">Bổ sung công</button></div>'
   });
@@ -290,6 +290,70 @@ function ccVe() {
     if ((((ccKq || {}).viec || {}).ds || []).some(function (x) { return x.ma === mmo; })) ccMoViec(mmo);
     else toast('Việc trong tin không thuộc ca đang hiện trên Chấm công. Hỏi quản lý ca nếu vẫn phải làm.', 5000);
   }
+}
+
+/* ---------- v957 Tăng ca: ra ca trễ từ 30 phút thì app hỏi; người ở lại tự gửi (tang_ca.py) ---------- */
+var OTC_LY_DO = ['Khách đông', 'Chờ người thay ca', 'Đơn gấp', 'Kiểm kho'];
+/* THUẦN: 90 thành "1 giờ 30 phút". */
+function otcPhut(p) { p = +p || 0; var g = Math.floor(p / 60), d = p % 60; return [g ? g + ' giờ' : '', d ? d + ' phút' : ''].filter(Boolean).join(' ') || '0 phút'; }
+/* THUẦN: thẻ hỏi, chỉ ca gần nhất chưa trả lời. Ca khác vẫn gửi được ở mục Gần đây. */
+function otcThe(tc) {
+  var ds = ((tc || {}).ds || []).filter(function (x) { return !+x.khong; }), x = ds[ds.length - 1];
+  if (!x) return '';
+  var het = +x.con < 15;
+  return '<div class="card" data-tcthe="1" style="padding:14px 16px;background:#fffaeb"><div style="font-size:15px;font-weight:700">' + h(x.ten_ngay + ' ra ca trễ ' + otcPhut(x.phut) + ', có làm thêm không?') + '</div>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:2px">' + h(het ? 'Đã hết mức tăng ca của tháng nên không gửi thêm được. Hỏi Kế toán.' : x.ten_ca + ' hết ca ' + x.het + ', chấm ra ' + x.ra) + '</div>' +
+    '<div style="display:flex;flex-direction:row;gap:8px;margin-top:10px"><button type="button" class="btn gh" data-tckhong="' + h(x.ma) + '" style="flex:1;margin:0;min-height:48px">' + (het ? 'Đã hiểu' : 'Không làm thêm') + '</button>' +
+    (het ? '' : '<button type="button" class="btn" data-tcgui="' + h(x.ma) + '" style="flex:1;margin:0;min-height:48px">Gửi tăng ca</button>') + '</div></div>';
+}
+/* THUẦN: dòng tăng ca của một ca trong Gần đây: tình trạng đã gửi, hoặc nút gửi khi đổi ý. */
+function otcDongGan(tc, ma) {
+  if (!tc) return '';
+  if ((tc.gui || {})[ma]) return '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h(tc.gui[ma]) + '</div>';
+  var x = (tc.ds || []).filter(function (y) { return y.ma === ma && +y.con >= 15; })[0];
+  return x ? '<button type="button" data-tcgui="' + h(ma) + '" style="min-height:44px;padding:0 12px 0 0;border:0;background:none;color:#175cd3;font-size:13px;font-weight:700;cursor:pointer">Gửi tăng ca ' + otcPhut(x.phut) + '</button>' : '';
+}
+function otcBam(e, tc) {
+  var t = e.target.closest('[data-tcgui]'), m = e.target.closest('[data-tckhong]'), ma = (t || m) && (t || m).getAttribute(t ? 'data-tcgui' : 'data-tckhong');
+  var x = ma && ((tc || {}).ds || []).filter(function (y) { return y.ma === ma; })[0];
+  if (!x) return false;
+  if (t) otcMo(x); else otcGoi(m, 'khong', { lich_ca: ma }, function () { return 'Đã ghi. Đổi ý thì gửi lại ở mục Gần đây.'; });
+  return true;
+}
+async function otcGoi(nut, cua, ts, chu) {
+  if (nut.disabled) return false;
+  nut.disabled = true;
+  try {
+    var r = await api('vagabond.tang_ca.' + cua, ts);
+    toast(chu(r), 4000);
+    if (document.querySelector('[data-cccham]')) go(scrCc, true);
+    return true;
+  } catch (er) { nut.disabled = false; toast(errMsg(er), 6000); return false; }
+}
+/* Hộp gửi: số phút đã điền sẵn đúng giờ ở lại, chỉ giảm được; chạm một lý do rồi Gửi. */
+function otcMo(x) {
+  var toiDa = Math.min(+x.phut, +x.con), so = toiDa;
+  var tron = 'flex:none;width:52px;height:52px;margin:0;padding:0;border-radius:50%;font-size:24px';
+  var hk = hopKhung('Gửi tăng ca', '<div style="font-size:14px;color:var(--ui-text-2,#475467)">' + h(x.ten_ngay + ' · ' + x.ten_ca + ' hết ca ' + x.het + ', chấm ra ' + x.ra) + '</div>' +
+    '<div style="display:flex;flex-direction:row;align-items:center;gap:12px;margin:14px 0"><button type="button" class="btn gh" data-tcbot aria-label="Bớt 15 phút" style="' + tron + '">−</button>' +
+    '<div data-tcso aria-live="polite" style="flex:1;text-align:center;font-size:20px;font-weight:700">' + otcPhut(so) + '</div><button type="button" class="btn gh" data-tcthem aria-label="Thêm 15 phút" style="' + tron + '">+</button></div>' +
+    (toiDa < +x.phut ? '<div style="font-size:13px;color:#93370d;margin-bottom:10px">Tháng này chỉ còn gửi được ' + otcPhut(toiDa) + '.</div>' : '') +
+    '<div style="font-size:14px;font-weight:700;margin-bottom:6px">Lý do</div><div style="display:flex;flex-direction:row;flex-wrap:wrap;gap:7px;margin-bottom:8px">' +
+    OTC_LY_DO.map(function (l) { return ccNutChip('data-tcld="' + l + '"', l, null, false, '#0f2b46'); }).join('') + '</div><input class="nt" data-tcly placeholder="Hoặc ghi lý do khác" maxlength="200" style="height:46px;font-size:16px">',
+    '<button type="button" class="btn" data-tcok style="flex:1;margin:0;min-height:48px">Gửi</button>');
+  var o = hk.box.querySelector('[data-tcly]');
+  hk.ov.onclick = function (ev) { if (ev.target === hk.ov) hk.dong(); };
+  hk.box.onclick = async function (ev) {
+    var t;
+    if (ev.target.closest('.x')) { hk.dong(); return; }
+    if (ev.target.closest('[data-tcbot]')) so = Math.max(15, so - 15);
+    if (ev.target.closest('[data-tcthem]')) so = Math.min(toiDa, so + 15);
+    hk.box.querySelector('[data-tcso]').textContent = otcPhut(so);
+    if ((t = ev.target.closest('[data-tcld]'))) o.value = t.getAttribute('data-tcld');
+    if (!(t = ev.target.closest('[data-tcok]'))) return;
+    if (!String(o.value || '').trim()) { toast('Chọn hoặc ghi lý do.', 3000); return; }
+    if (await otcGoi(t, 'gui', { lich_ca: x.ma, so_phut: so, ly_do: o.value.trim() }, function (r) { return 'Đã gửi, chờ ' + r.nguoi_duyet + ' duyệt.'; })) hk.dong();
+  };
 }
 
 /* THUẦN. v720 (Codex #658 HRQA04): câu báo sau khi bấm chấm. r.lap: máy chủ không ghi lượt này vì vừa có lượt
@@ -316,6 +380,7 @@ async function ccBam(e) {
   if (e.target.closest('[data-bdhgui]')) { bdhGuiDau(); return; }
   if (e.target.closest('[data-bdhhu]')) { go(scrHuDau); return; }
   if (e.target.closest('[data-pumo]')) { go(scrPU); return; }
+  if (otcBam(e, kq.tang_ca)) return;
   if (e.target.closest('[data-cclich]')) { go(scrLlv); return; }
   if (e.target.closest('[data-ccdk]')) { dkS.tuan = ''; go(scrDkCa); return; }
   if (e.target.closest('[data-ccvdx]')) { cvMoDaXong(); return; }

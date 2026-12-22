@@ -28,9 +28,11 @@ DA_DUYET = "Đã duyệt"
 TU_CHOI = "Từ chối"
 DA_HUY = "Đã huỷ"
 DANG_CHO = (CHO_NHAN, CHO_DUYET, CHO_CAP_2)
+VAI_KE_TOAN = {"Accounts Manager", "AP Kiểm soát (FIN)"}
+VAI_GIAM_DOC = {"Giám đốc", "AP Giám đốc"}
 LOAI_DUYET = ("phat_sinh", "thiet_bi", "khuon_mat", "xac_nhan")
 NHOM = {"nghi": "nghi", "di_muon": "muon_som", "ve_som": "muon_som", "doi_ca": "doi_ca", "lam_thay": "doi_ca",
-	"bo_sung": "cham_cong", "phat_sinh": "cham_cong", "xac_nhan": "cham_cong", "thiet_bi": "thiet_bi", "khuon_mat": "thiet_bi"}
+	"bo_sung": "cham_cong", "phat_sinh": "cham_cong", "xac_nhan": "cham_cong", "tang_ca": "cham_cong", "thiet_bi": "thiet_bi", "khuon_mat": "thiet_bi"}
 TEN_NHOM = {"nghi": "Nghỉ", "muon_som": "Đi muộn, về sớm", "doi_ca": "Đổi ca, làm thay", "cham_cong": "Chấm công",
 	"thiet_bi": "Thiết bị, khuôn mặt"}
 CHIP_TT = {CHO_NHAN: "y", CHO_DUYET: "y", CHO_CAP_2: "y", DA_DUYET: "g", TU_CHOI: "r", DA_HUY: "x"}
@@ -201,7 +203,7 @@ import frappe  # noqa: E402
 F = ["name", "loai", "nhan_vien", "ho_ten", "bo_phan", "diem", "lich_ca", "ngay", "tu_ngay", "den_ngay", "so_phut", "gio_vao",
 	"gio_ra", "loai_nghi", "ten_loai_nghi", "nguoi_nhan", "nguoi_nhan_ten", "lich_ca_doi", "ly_do", "trang_thai", "cap_can",
 	"nguoi_gui", "nguoi_duyet_1", "nguoi_duyet_2", "ly_do_tu_choi", "luot_cham", "thiet_bi", "creation", "modified", "ban_luu",
-	"thong_tin"]
+	"thong_tin", "he_so"]
 
 
 def _tao(gt):
@@ -419,11 +421,13 @@ def da_duyet_cho_lich(ds_ma):
 	lich = {r.name: r for r in frappe.get_all(cc.DT_LICH, filters={"name": ["in", ds_ma]}, fields=["name", "nhan_vien", "ngay"],
 		limit_page_length=0)}
 	ra = {}
-	for r in frappe.get_all(DT, filters={"lich_ca": ["in", ds_ma], "trang_thai": DA_DUYET, "loai": ["in", ["di_muon", "ve_som", "nghi"]]},
-			fields=["lich_ca", "loai", "so_phut", "ten_loai_nghi"], limit_page_length=0):
+	for r in frappe.get_all(DT, filters={"lich_ca": ["in", ds_ma], "trang_thai": DA_DUYET, "loai": ["in", ["di_muon", "ve_som", "nghi", "tang_ca"]]},
+			fields=["lich_ca", "loai", "so_phut", "ten_loai_nghi", "he_so"], limit_page_length=0):
 		x = ra.setdefault(r.lich_ca, {})
 		if r.loai == "nghi":
 			x["nghi"] = r.ten_loai_nghi or "Nghỉ phép"
+		elif r.loai == "tang_ca":
+			x["tang_ca"] = {"phut": int(r.so_phut or 0), "he_so": r.he_so}
 		else:
 			x[r.loai] = int(r.so_phut or 0)
 	nv = list({r.nhan_vien for r in lich.values()})
@@ -453,7 +457,7 @@ def nghi_trong(d0, d1, nvs):
 
 
 def cua_toi_ds(nv):
-	ds = frappe.get_all(DT, filters={"nhan_vien": nv, "loai": ["in", list(cc.LOAI_YC)]}, fields=F, order_by="creation desc",
+	ds = frappe.get_all(DT, filters={"nhan_vien": nv, "loai": ["in", list(cc.LOAI_YC) + ["tang_ca"]]}, fields=F, order_by="creation desc",
 		limit_page_length=60)
 	cho_toi = frappe.get_all(DT, filters={"nguoi_nhan": nv, "trang_thai": CHO_NHAN}, fields=F, order_by="creation desc",
 		limit_page_length=20)
@@ -471,6 +475,20 @@ def _la_phu_trach(r, pv):
 	return cc._trong_pham_vi({"bo_phan": r.get("bo_phan"), "diem": r.get("diem")}, pv)
 
 
+def _quyen_kt(r, vai, kt_gd):
+	"""v957 (anh Việt 22/12/2026): tăng ca trên 20 giờ một tháng do Kế toán duyệt, không phải giám đốc hay Phòng Nhân sự."""
+	return bool(set(vai) & VAI_KE_TOAN) if r.get("loai") == "tang_ca" and r.get("trang_thai") == CHO_CAP_2 else kt_gd
+
+
+def _khong_nhac_gd(r, vai, nguoi):
+	"""v957: giám đốc không phải duyệt tăng ca nên không đếm vào việc của giám đốc, trừ khi chính giám đốc là
+	người phụ trách bộ phận hay điểm đó."""
+	if r.get("loai") != "tang_ca" or not set(vai) & VAI_GIAM_DOC:
+		return False
+	from vagabond import tu_lo_lich
+	return r.get("trang_thai") != CHO_DUYET or nguoi not in tu_lo_lich.phu_trach_cua(cc._cd(), r)
+
+
 def _dong(r, nguoi=None, pv=None, kt_gd=False):
 	tt = r.trang_thai
 	tom = _tom_tat(r)
@@ -481,7 +499,7 @@ def _dong(r, nguoi=None, pv=None, kt_gd=False):
 		"co_anh": 1 if r.luot_cham else 0, "luot_cham": r.luot_cham or "", "creation": str(r.creation)[:16],
 		"thong_tin": r.thong_tin or ""}
 	if nguoi is not None:
-		d["duyet"] = 1 if duyet_duoc(tt, nguoi, r.nguoi_gui, kt_gd, _la_phu_trach(r, pv)) else 0
+		d["duyet"] = 1 if duyet_duoc(tt, nguoi, r.nguoi_gui, _quyen_kt(r, cc._vai(), kt_gd), _la_phu_trach(r, pv)) else 0
 		# v876: dòng của chính người xem không có nút Duyệt (không ai tự duyệt): màn nói rõ vì sao.
 		d["cua_minh"] = 1 if (nguoi == r.nguoi_gui and tt in (CHO_DUYET, CHO_CAP_2)) else 0
 	return d
@@ -494,6 +512,9 @@ def _tom_tat(r):
 		return r.ten_loai_nghi or ""
 	if r.loai in ("di_muon", "ve_som"):
 		return "%d phút" % int(r.so_phut or 0)
+	if r.loai == "tang_ca":
+		from vagabond import tang_ca
+		return tang_ca.tom_tat(r)
 	if r.loai == "bo_sung":
 		return "Đề nghị giờ " + " · ".join(x for x in ("vào %s" % r.gio_vao if r.gio_vao else "", "ra %s" % r.gio_ra if r.gio_ra else "") if x)
 	if r.loai in ("doi_ca", "lam_thay"):
@@ -539,6 +560,12 @@ def _them_thong_tin(dong):
 			n = _so_lan_thang(r.nhan_vien, r.loai, r.ngay)
 			td = cd["yeu_cau"][r.loai]["toi_da"]
 			phu.append("tháng này %d%s lần" % (n, ("/%d" % td) if td is not None else ""))
+		if r.loai == "tang_ca":
+			from vagabond import tang_ca
+			p, c = tang_ca.thong_tin_duyet(r)
+			phu.append(p)
+			if c:
+				x["canh_bao"] = c
 		if r.loai == "nghi" and r.loai_nghi:
 			ln = next((y for y in cd["loai_nghi"] if y["ma"] == r.loai_nghi), None)
 			if ln:
@@ -569,6 +596,9 @@ def _doc_khoa(ma):
 def xu_ly(ma=None, viec=None, ly_do=None):
 	"""Duyệt, Từ chối (quản lý); Đồng ý, Không đồng ý (người nhận đổi ca, làm thay); Huỷ (người gửi).
 	Khoá dòng rồi đọc trạng thái (hai người bấm cùng lúc chỉ ghi một lượt)."""
+	if viec == "duyet":
+		from vagabond import tang_ca
+		tang_ca.khoa_truoc(ma)
 	doc = _doc_khoa(ma)
 	nguoi = frappe.session.user
 	if viec in ("dong_y_nhan", "tu_choi_nhan"):
@@ -580,7 +610,7 @@ def xu_ly(ma=None, viec=None, ly_do=None):
 			frappe.throw("Chỉ người gửi huỷ được yêu cầu.", frappe.PermissionError)
 	elif viec in ("duyet", "tu_choi"):
 		pv, kt_gd = _pham_vi_duyet()
-		if not duyet_duoc(doc.trang_thai, nguoi, doc.nguoi_gui, kt_gd, _la_phu_trach(doc, pv)):
+		if not duyet_duoc(doc.trang_thai, nguoi, doc.nguoi_gui, _quyen_kt(doc, cc._vai(), kt_gd), _la_phu_trach(doc, pv)):
 			if doc.trang_thai in (DA_DUYET, TU_CHOI, DA_HUY):
 				return dict(_dong(doc), da_xu_ly=1)
 			frappe.throw("Bạn không duyệt được bước này.", frappe.PermissionError)
@@ -593,6 +623,8 @@ def xu_ly(ma=None, viec=None, ly_do=None):
 		if viec in ("duyet", "tu_choi") and doc.trang_thai in (DA_DUYET, TU_CHOI, DA_HUY):
 			return dict(_dong(doc), da_xu_ly=1)
 		frappe.throw(loi)
+	if viec == "duyet" and doc.loai == "tang_ca":
+		moi = tang_ca.khi_duyet(doc, moi)
 	if viec == "duyet":
 		if doc.trang_thai == CHO_DUYET:
 			doc.nguoi_duyet_1 = nguoi
@@ -741,9 +773,10 @@ def _khi_tu_choi(doc):
 def dem_cho_duyet():
 	pv, kt_gd = _pham_vi_duyet()
 	nguoi = frappe.session.user
-	ds = frappe.get_all(DT, filters={"trang_thai": ["in", [CHO_DUYET, CHO_CAP_2]]}, fields=["trang_thai", "nguoi_gui", "bo_phan", "diem"],
+	ds = frappe.get_all(DT, filters={"trang_thai": ["in", [CHO_DUYET, CHO_CAP_2]]}, fields=["loai", "trang_thai", "nguoi_gui", "bo_phan", "diem"],
 		limit_page_length=0)
-	return sum(1 for r in ds if duyet_duoc(r.trang_thai, nguoi, r.nguoi_gui, kt_gd, _la_phu_trach(r, pv)))
+	vai = cc._vai()
+	return sum(1 for r in ds if duyet_duoc(r.trang_thai, nguoi, r.nguoi_gui, _quyen_kt(r, vai, kt_gd), _la_phu_trach(r, pv)) and not _khong_nhac_gd(r, vai, nguoi))
 
 
 def viec(nguoi, vai):
@@ -756,7 +789,7 @@ def viec(nguoi, vai):
 		dem = {}
 		for r in frappe.get_all(DT, filters={"trang_thai": ["in", [CHO_DUYET, CHO_CAP_2]]},
 				fields=["loai", "trang_thai", "nguoi_gui", "bo_phan", "diem", "ngay"], limit_page_length=0):
-			if duyet_duoc(r.trang_thai, nguoi, r.nguoi_gui, kt_gd, _la_phu_trach(r, pv)):
+			if duyet_duoc(r.trang_thai, nguoi, r.nguoi_gui, _quyen_kt(r, vai, kt_gd), _la_phu_trach(r, pv)) and not _khong_nhac_gd(r, vai, nguoi):
 				x = dem.setdefault(r.loai, [0, r.ngay])
 				x[0] += 1
 				x[1] = min(x[1], r.ngay)

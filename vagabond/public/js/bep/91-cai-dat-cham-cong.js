@@ -139,7 +139,12 @@ function cdcVeNhom() {
       cdcBat('chan_vuot_thang', 'Vượt mức tối đa mỗi tháng thì không cho nộp', st.chan_vuot_thang, 'Áp cho loại nghỉ có khai Tối đa mỗi tháng. Tắt: vẫn gửi, người duyệt quyết.')) +
       cdcThe('<div style="font-size:15px;font-weight:700;margin-top:12px">Đăng ký ca</div>' +
       cdcBat('dang_ky_ca', 'Cho nhân viên tự đăng ký ca', st.dang_ky_ca, 'Nhân viên chọn ca muốn làm ở Lịch làm việc; người phụ trách nhận vào lịch ở Xếp lịch.') +
-      cdcO('dang_ky_truoc_ngay', 'Đăng ký trước ngày làm ít nhất (ngày)', st.dang_ky_truoc_ngay, '0: đăng ký được cả ca hôm nay.', 'so'));
+      cdcO('dang_ky_truoc_ngay', 'Đăng ký trước ngày làm ít nhất (ngày)', st.dang_ky_truoc_ngay, '0: đăng ký được cả ca hôm nay.', 'so')) +
+      cdcThe('<div style="font-size:15px;font-weight:700;margin-top:12px">Tăng ca</div>' +
+      cdcBat('tang_ca', 'Cho nhân viên gửi tăng ca', st.tang_ca, 'Ra ca trễ từ 30 phút thì app hỏi có làm thêm không. Tới 20 giờ một tháng người phụ trách duyệt, trên 20 tới 40 giờ Kế toán duyệt, quá 40 giờ không gửi được.') +
+      '<div style="padding:10px 0;border-top:1px solid #f2f4f7"><div style="font-size:14px;font-weight:700">Ngày lễ, hệ số 3</div><div style="font-size:13px;color:var(--ui-text-2,#475467);margin:2px 0 8px">01/01, 30/04, 01/05, 02/09 đã có sẵn. Thêm ngày Tết, Giỗ Tổ và ngày nghỉ lễ khác của từng năm.</div>' +
+      '<div style="display:flex;flex-direction:row;flex-wrap:wrap;gap:7px">' + (st.ngay_le || []).map(function (d, i) { return ccNutChip('data-cdcle="' + i + '" aria-label="Bỏ ngày lễ ' + h(d) + '"', d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) + ' ✕', null, false, '#0f2b46'); }).join('') +
+      '<button type="button" class="btn gh" data-cdclethem="1" style="margin:0;width:auto;min-height:44px;padding:0 14px">+ Thêm ngày lễ</button></div></div>');
   } else if (s.nhom === 'bp') {
     var bp = (cdcBp && cdcBp.bo_phan) || (cdcKq.ds_bo_phan || []).map(function (b) { return Object.assign({ dung: 1, so_nguoi: 0 }, b); });
     footer = '';
@@ -317,7 +322,7 @@ function cdcGoiNhom(st, nhom) {
   if (nhom === 'ca' || nhom === 'loai_nghi') { var o = {}; o[nhom] = st[nhom]; return o; }
   if (nhom === 'cham') return { kiem: st.kiem, cham_diem_khac: st.cham_diem_khac, ngoai_vi_tri_cho_duyet: st.ngoai_vi_tri_cho_duyet, chup_anh: st.chup_anh, chi_thiet_bi: st.chi_thiet_bi, giu_anh_thang: st.giu_anh_thang, vao_som_phut: st.vao_som_phut, ra_muon_phut: st.ra_muon_phut, nhac_quen_cham: st.nhac_quen_cham, nhac_sau_phut: st.nhac_sau_phut };
   if (nhom === 'tinh') return { theo_ca: st.theo_ca, dung_gio_sua: st.dung_gio_sua, noi_tiep: st.noi_tiep, gio_chuan_phat_sinh: st.gio_chuan_phat_sinh };
-  if (nhom === 'yc') return { yeu_cau: st.yeu_cau, dang_ky_ca: st.dang_ky_ca, dang_ky_truoc_ngay: st.dang_ky_truoc_ngay, chan_het_phep: st.chan_het_phep, chan_vuot_thang: st.chan_vuot_thang };
+  if (nhom === 'yc') return { yeu_cau: st.yeu_cau, dang_ky_ca: st.dang_ky_ca, dang_ky_truoc_ngay: st.dang_ky_truoc_ngay, chan_het_phep: st.chan_het_phep, chan_vuot_thang: st.chan_vuot_thang, tang_ca: st.tang_ca, ngay_le: st.ngay_le || [] };
   if (nhom === 'bp') return { bo_phan: st.bo_phan };
   return { sua_sau_tuan_ngay: st.sua_sau_tuan_ngay, sua_sau_khoa_ngay: st.sua_sau_khoa_ngay, ngay_khoa_ky: st.ngay_khoa_ky, gui_luong_tu: st.gui_luong_tu };
 }
@@ -357,6 +362,13 @@ async function cdcBam(e) {
   if ((t = e.target.closest('[data-cdcnhom]'))) {
     await cdcMoNhom(t.getAttribute('data-cdcnhom'));
     go(scrCdcNhom); return;
+  }
+  if ((t = e.target.closest('[data-cdcle]'))) { cdcDoc(k); s.sua.ngay_le.splice(+t.getAttribute('data-cdcle'), 1); cdcVeNhom(); return; }
+  if (e.target.closest('[data-cdclethem]')) {
+    cdcDoc(k);
+    var sua0 = s.sua, le = await hoiNgay('', 'Ngày lễ');
+    if (le && s.sua === sua0) { sua0.ngay_le = (sua0.ngay_le || []).filter(function (d) { return d !== le; }).concat([le]).sort(); cdcVeNhom(); }
+    return;
   }
   if (s.sua && s.sua._mot) {
     cdcDocMot(k);
