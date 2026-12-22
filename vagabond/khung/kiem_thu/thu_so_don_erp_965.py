@@ -235,3 +235,17 @@ def _may_chu():
 			nem("bản cũ", lambda: E.luu("VGB2701E0001", "{}", phien_ban="2027-01-02 10:00:00"), Dung)
 			nem("trả quá tổng", lambda: E.ghi_da_tra("VGB2701E0001", "tien_mat", 999999999), Dung)
 		la("không ghi gì", ghi, [])
+
+
+@ca("v965 cửa hàng đã đóng: đơn mới không chọn được, đơn đang nằm ở đó mở ra vẫn thấy đúng cửa hàng")
+def _cua_hang_dong():
+	from vagabond import diem_ban
+	from vagabond import don_erp as E
+	from vagabond import so_don
+
+	dang_mo = lambda chi_bat=False: [c for c in CH if c["ma"] == "TCV" or not chi_bat]  # noqa: E731
+	with um.patch.object(so_don, "_kiem_quyen", lambda: None), um.patch.object(diem_ban, "ds", dang_mo), um.patch.object(E, "_ds_ch", lambda: CH), \
+			um.patch.object(E, "_duoc_ghi", lambda: True), um.patch.object(E.cua_don, "bat", lambda: True), um.patch.object(E, "nowdate", lambda: "2027-01-02"), \
+			um.patch.object(E, "_xem", lambda ma: {"p": {"cua_hang": "KH2"}}):
+		la("đơn mới", [c["ma"] for c in E.mo()["cua_hang"]], ["TCV"])
+		la("đơn cũ ở cửa hàng đã đóng", [c["ma"] for c in E.mo("VGB2701E0001")["cua_hang"]], ["TCV", "KH2"])
