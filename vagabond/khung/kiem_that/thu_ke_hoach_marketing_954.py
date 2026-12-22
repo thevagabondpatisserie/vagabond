@@ -84,6 +84,10 @@ def _lap_va_lam():
 			nen._DA_TAO.append((B.DT, b["name"]))
 			v = [x for x in K.chi_tiet(ma)["viec"] if x["ma"] == vb][0]
 			la("việc nối brief và xong", (v["brief"], v["xong"], v["tt_brief"]), (b["name"], 1, B.TT_CHO_NHAN))
+			# Codex #940: form thứ hai của cùng việc (khoá khác) nhận lại brief đã gửi, designer không nhận thêm tin.
+			so_tin, so_brief = len(tin), frappe.db.count(B.DT, {"nguoi_lam": w["ds"]})
+			b2 = B.tao(_o(w["tag"], ten="Bản hai %s" % w["tag"]), w["ds"], "[]", "khoa-brief-954-b", "%s|%s" % (ma, vb))
+			la("việc đã có brief thì trả đúng brief đó", (b2["name"], b2.get("viec_da_co"), len(tin), frappe.db.count(B.DT, {"nguoi_lam": w["ds"]})), (b["name"], 1, so_tin, so_brief))
 			vd = [x for x in d["viec"] if x["loai"] == K.V_BAI][0]["ma"]
 			bai = K.tao_bai(ma, vd)["bai_moi"]
 			nen._DA_TAO.append(("Vagabond Bai Dang", bai))

@@ -780,6 +780,16 @@ def tao_bai(ma=None, dong=None):
 	return _cho_man(doc, bai_moi=v.bai_dang)
 
 
+def brief_cua_viec(nguon):
+	"""brief_thiet_ke.tao gọi trước khi tạo brief: khoá kế hoạch rồi đọc brief việc này đã có. Rỗng là chưa có."""
+	ma, _x, dong = str(nguon or "").partition("|")
+	if not dong or not frappe.db.exists(DT, ma):
+		return ""
+	doc = _doc_khoa(ma)
+	v = next((x for x in doc.viec if x.name == dong), None)
+	return v.brief if v and v.brief and frappe.db.exists(_b().DT, v.brief) else ""
+
+
 def noi_brief(nguon, brief):
 	"""brief_thiet_ke.tao gọi khi brief được viết từ một việc của kế hoạch: nối vào việc và đánh dấu xong.
 	Việc vừa bị bỏ hay kế hoạch vừa huỷ thì thôi, brief vẫn gửi bình thường."""

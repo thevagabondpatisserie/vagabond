@@ -115,3 +115,4 @@ def _man():
 	la("trả lại", k["tra"], "sửa giúp")
 	la("bao bì nói rõ chuyển giám đốc", k["duyet_hoi"], "Bản này chuyển giám đốc duyệt cuối.")
 	la("trả lời muộn không vẽ đè", k["muon"], True)
+	la("rời form lúc đang gửi: không dựng, không lùi màn", k["roi"], [True, True, "Việc này đã có brief do Mẫu gửi nên không gửi thêm."])

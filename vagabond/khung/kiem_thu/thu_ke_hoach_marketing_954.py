@@ -143,3 +143,5 @@ def _man():
 	la("ý tưởng: lưu hỏng chữ còn, gửi lại cùng khoá, lưu được thì đóng ô", k["y_luu"], ["Ý mới", True, None])
 	la("ý tưởng: bấm hai lần một lượt, mở đúng bài", k["y_viet"], [1, "k1", ["vagabond.bai_dang", "BD-GIA"]])
 	la("ý tưởng: đổi nhóm, ý có bài hiện ngày, bỏ ý hỏi trước", k["y_nhom"], [True, True, True, 1, "YTM-1"])
+	la("rời form lúc đang gửi: không dựng, không lùi màn đang xem; xung đột thì chữ còn", k["roi"], [[True] * 3] * 3)
+	la("danh sách chỉ đọc quá năm mục thì gập phần sau", k["gon"], ["abcde", 1])
