@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v956
+- In giấy cho bếp
+Mới: Máy soạn từ Yêu cầu sản xuất in Sổ kho có sẵn tồn bán thành phẩm ở phần Đếm kho buổi sáng; kế toán chọn đúng món đó rồi in phiếu cân mẻ, kèm số tờ trống. | In giấy cho bếp
+Việc Bếp / Kho: Sáng cân tủ ghi Tồn ở phần 3 Sổ kho, đánh dấu Làm hôm nay, chụp gửi kế toán; chỉ nhận phiếu cân mẻ của món đã đánh dấu. | In giấy cho bếp
+
 ## v955
 - Vagabond Atelier: App AI tự làm việc theo lời dặn
 - App AI viết bài theo giọng Vagabond
