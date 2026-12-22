@@ -2066,7 +2066,7 @@ function atlAiCss() {
     '.aic{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #d0d5dd;' +
     'font-size:14px;font-weight:600;background:#fff;color:#121619;cursor:pointer;font-family:inherit}' +
     '.aic.on{background:#121619;color:#fff;border-color:#121619}' +
-    '.aic.khoa{background:#f2f4f7;color:#98a2b3;border-style:dashed;cursor:default}' +
+    '.aic.khoa{background:#f2f4f7;color:#667085;border-style:dashed;cursor:default}' +
     '.aigiai{font-size:13px;color:#667085;line-height:1.45;margin-top:8px}' +
     '.aiphi{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px;padding:6px 0}' +
     '.aiphi b{font-variant-numeric:tabular-nums;white-space:nowrap}' +
@@ -2300,7 +2300,7 @@ function atlAiVe(m, name) {
   /* v941: ô Lần này làm gì, dặn riêng lần chạy này (món nào, đăng ở đâu). Giữ chữ đã gõ khi màn vẽ lại. */
   var lnCu = document.getElementById('aiLanNay'), lnGiu = ATLAI.lanNay;
   var lnChu = lnCu && lnCu.getAttribute('data-app') === m.name ? lnCu.value : (lnGiu && lnGiu.app === m.name ? lnGiu.chu : '');
-  html += '<div class="aink">Lần này làm gì</div><div class="atlov"><textarea id="aiLanNay" data-app="' + h(m.name) + '" class="ailn atlo" maxlength="300" style="min-height:64px" ' +
+  html += '<div class="aink">Lần này làm gì</div><div class="atlov"><textarea id="aiLanNay" data-app="' + h(m.name) + '" class="ailn atlo" maxlength="300" style="min-height:88px" ' +
     'aria-label="Lần này làm gì" placeholder="Không bắt buộc. Ví dụ: bài cho bánh Noel, đăng Facebook.">' + h(lnChu || '') +
     '</textarea><button type="button" class="atlmic" data-atlmic="aiLanNay" aria-label="Nói thay vì gõ">' + ATL_MIC + '</button></div>' +
     '<div class="atlnghe" id="aiLanNayNghe" aria-live="polite"></div><div id="aiCanVo">' + (ATLAI.hoiChay && ATLAI.hoiChay.app === m.name ? atlAiCan(ATLAI.hoiChay.hoi, true) : '') + '</div>';
@@ -2362,7 +2362,7 @@ function atlAiVeLan(r) {
     html += '<div class="atlthe"><h3>Bài viết</h3>' + ATLAI.bai.map(function (bv, i) {
       return '<div class="aibai"><div class="dau"><b>' + h(bv.tieu_de || ('Bài ' + (i + 1))) + '</b>' +
         '<button type="button" class="aichep" data-aichep="' + i + '">Chép</button></div>' +
-        (bv.anh ? '<img src="' + h(bv.anh) + '" alt="" loading="lazy">' : '') + '<div class="nd">' + h(bv.noi_dung || '') + '</div></div>';
+        (bv.anh ? '<img src="' + h(bv.anh) + '" alt="">' : '') + '<div class="nd">' + h(bv.noi_dung || '') + '</div></div>';
     }).join('') + '<div class="aigiai">Bấm Chép rồi dán vào Facebook, Instagram, Zalo. Đọc lại trước khi đăng.</div></div>';
   }
   (kq.muc || []).forEach(function (mc) {
