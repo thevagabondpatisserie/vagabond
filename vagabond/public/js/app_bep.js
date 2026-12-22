@@ -90621,7 +90621,7 @@ function brfChuBo(x) { return [x.chinh, x.phu, x.keu_goi].filter(Boolean).join('
 /* Gợi ý nằm ngoài form (không vào bản nháp tự lưu), gắn với đúng form đang mở qua khoá. */
 function brfGoiYVe(f) {
   var g = BRF.gy && BRF.gy.khoa === f.khoa ? BRF.gy : null;
-  return '<div class="brf-c" style="margin-top:10px"><button type="button" class="btn gh brf-nho" id="brfGoiY">✨ ' + (g ? 'Gợi ý khác' : 'Gợi ý chữ') + '</button>' +
+  return '<div class="brf-c" style="margin-top:10px"><button type="button" class="btn gh brf-nho" id="brfGoiY">' + (g ? '✨ Gợi ý khác' : '✨ Gợi ý chữ') + '</button>' +
     '<button type="button" class="btn gh brf-nho" id="brfKhongChu">Không có chữ</button></div>' +
     (g ? g.bo.map(function (x, i) {
       var dung = f.chu_bat_buoc === brfChuBo(x);
