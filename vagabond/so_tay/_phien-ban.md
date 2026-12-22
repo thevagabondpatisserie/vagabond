@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v960
+- Đổi gói chức vụ và phân quyền cho nhân viên
+Mới: Chỉ Giám đốc, Chủ công ty cấp hoặc gỡ được quyền giám đốc; người quản lý người dùng không tự thêm quyền cho chính mình. | Đổi gói chức vụ và phân quyền cho nhân viên
+
 ## v959
 - Duyệt hồ sơ chuyển từ iPOS
 Mới: Hồ sơ chuyển từ iPOS lưu được Tài khoản nhận lương: tên ngân hàng cũ (TPBank, Vietcombank...) tự đổi về đúng tên trong danh mục. | Duyệt hồ sơ chuyển từ iPOS

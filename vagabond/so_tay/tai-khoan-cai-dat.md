@@ -241,12 +241,13 @@ Gói chức vụ là cụm quyền chọn sẵn theo công việc (Quầy, Sales
 | Máy báo | Cách gỡ |
 |---|---|
 | Chỉ tài khoản Chủ công ty mới cấp hoặc gỡ được quyền quản trị hệ thống. | Nhờ Chủ công ty làm |
-| Lưu quyền cho ... không ăn | Báo kỹ thuật, đừng bấm lại vì bấm lại cũng vậy |
+| Chỉ Giám đốc hoặc Chủ công ty mới cấp hoặc gỡ được quyền giám đốc... | Nhờ Giám đốc |
+| Không tự thêm quyền cho chính mình được. | Nhờ Giám đốc xếp giúp |
+| Lưu quyền cho ... không ăn | Báo kỹ thuật, đừng bấm lại |
 
 **Lưu ý**
 - Đổi xong, nhân viên tải lại app là thấy màn mới, không cần đăng xuất.
-- Đổi gói tự gỡ ô Hồ sơ vai trò trên Desk của người đó. Đừng gắn lại Hồ sơ vai trò trên Desk: nó ghi đè gói chức vụ mỗi lần lưu, quyền mất mà không báo (đã xảy ra 05/09/2026).
-- Ai được cấp gói nào là việc giám đốc quyết.
+- Đổi gói tự gỡ ô Hồ sơ vai trò trên Desk của người đó. Đừng gắn lại: nó ghi đè gói chức vụ mỗi lần lưu.
 
 ## Gói quyền tự xếp khi mời nhân viên theo bộ phận
 Từ khoá: nhân viên mới không thấy phân hệ, không thấy Giao hàng, không thấy Vận đơn, shipper mới, Sales mới, chưa xếp gói, gói theo bộ phận, tài khoản web
