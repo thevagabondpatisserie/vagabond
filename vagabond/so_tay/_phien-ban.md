@@ -14,7 +14,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v975
 - In giấy cho bếp
-Mới: Giấy bếp in đen trắng vẫn rõ: ô bắt buộc viền đậm dấu ★; phiếu cân mẻ in sẵn đơn vị gram, ô số cái từng size 12 đến 20 và cách điền trong từng ô. | In giấy cho bếp
+Mới: Giấy bếp in đen trắng vẫn rõ, ô bắt buộc viền đậm ★. Đơn vị in sẵn: gram, cái, ô đánh dấu gram/cái/hộp; phiếu cân mẻ có ô số cái từng size 12 đến 20. | In giấy cho bếp
 Việc Bếp / Kho: Bếp in lại phiếu cân mẻ mới; ô ★ chỉ ghi gram phần dùng được, số cái điền vào ô đúng size, phần bỏ đi không có ghi 0. | In giấy cho bếp
 
 ## v974

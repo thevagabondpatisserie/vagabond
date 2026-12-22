@@ -347,3 +347,10 @@ def _den_trang_975():
 	dung("cân mẻ trống: bỏ ô Cất vào kho trùng Nhập kho nào", "Cất vào kho nào" not in h and h.count("Nhập kho nào") == 1)
 	dung("cân mẻ trống: tên nguyên liệu không viết tắt", "không viết tắt" in h)
 	dung("sổ lệnh: cột ★ số thành phẩm", "★ SỐ THÀNH PHẨM" in to["sổ lệnh"])
+	la("sổ lệnh: ba cột đếm in sẵn chữ cái, 14 dòng", to["sổ lệnh"].count('<td class="cai"></td><td class="vang cai"></td><td class="cai"></td>'), 14)
+	dung("CSS in chữ cái trong ô đếm", 'td.cai::after { content:"cái"' in to["sổ lệnh"])
+	for ten, so in (("sổ kho", 6 + 5 + 10), ("xuất event", 7 + 12 + 4)):
+		h = to[ten]
+		la(ten + ": mọi dòng trống có ô đánh dấu đơn vị", h.count('<td class="dvc">&#9744; gram &#9744; cái &#9744; hộp</td>'), so)
+		la(ten + ": đầu cột đơn vị dặn đánh dấu một ô", h.count("Đơn vị<small>đánh dấu một ô</small>"), 3)
+		dung(ten + ": không còn cột đơn vị viết tay", 'Đơn vị</th>' not in h)
