@@ -20,6 +20,7 @@ from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that import thu_phan_bo_app as pb
 from vagabond.khung.kiem_that.nen import ca, dung, la
 from vagabond.khung.kiem_that.thu_cong_no_ncc import _tk_tam
+from vagabond.khung.kiem_that.thu_doi_soat_vendor_579 import _pdf_hop_le
 from vagabond.khung.kiem_that.thu_ho_so_tt_v445 import _hoa_don_mua
 
 
@@ -182,10 +183,12 @@ def _bao_lech():
 		la("danh sách hiện Có lệch", dong["chip"], "lech")
 		c = cn._cong(ma)
 		la("tệp giả PDF bị từ chối", cn._nhan_tep(c, bb, b"<html>", "bang-ke.pdf")["ly_do"], "tep_sai")
+		la("PDF hỏng: có câu báo, không vỡ trang", cn._nhan_tep(c, bb, b"%PDF-1.4 hong", "a.pdf"), {"ok": 0, "ly_do": "tep_sai", "cau": cn.CAU_PDF})
+		la("PDF hỏng không để lại tệp", frappe.db.count("File", {"attached_to_name": bb}), 0)
 		for i in range(t.SO_TEP):
-			kq = cn._nhan_tep(c, bb, b"%PDF-1.4 " + str(i).encode(), "bảng kê ../%d.exe" % i)
+			kq = cn._nhan_tep(c, bb, _pdf_hop_le("977-%d" % i), "bảng kê ../%d.exe" % i)
 			la("tệp %d nhận" % i, kq["ok"], 1)
-		la("tệp thứ 11", cn._nhan_tep(c, bb, b"%PDF-1.4 x", "a.pdf")["ly_do"], "du_tep")
+		la("tệp thứ 11", cn._nhan_tep(c, bb, _pdf_hop_le("977-x"), "a.pdf")["ly_do"], "du_tep")
 		tep = json.loads(frappe.db.get_value(dc.DT, bb, "tep"))
 		for f in tep:
 			nen._DA_TAO.append(("File", f["ma"]))

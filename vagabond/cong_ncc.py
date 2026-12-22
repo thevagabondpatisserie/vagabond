@@ -25,6 +25,7 @@ LINK_SAI = {"ok": 0, "ly_do": "link_sai"}
 KHONG_THAY = {"ok": 0, "ly_do": "khong_thay"}
 CAU_GUI_LAI = "Nếu email này đã từng nhận thư đối chiếu, link đã được gửi lại tới hộp thư."
 CAU_TEP = "Chỉ nhận tệp PDF, ảnh JPG, PNG hoặc Excel (xlsx), tối đa 8 MB."
+CAU_PDF = "Tệp PDF này không mở được. Xuất lại PDF, hoặc chụp ảnh rồi gửi."
 
 
 def _cong(ma):
@@ -159,7 +160,19 @@ def _nhan_tep(c, bb, b, ten_goc):
 		return {"ok": 0, "ly_do": "du_tep", "cau": "Đã đủ %d tệp cho kỳ này. Gửi thêm qua email cho bộ phận Thu mua." % t.SO_TEP}
 	ten = (re.sub(r"[^\w .-]", "", str(ten_goc or "").rsplit(".", 1)[0]).strip(" .")[:60] or "tep-%d" % (len(ds) + 1)) + "." + duoi
 	f = frappe.get_doc({"doctype": "File", "file_name": "doi-chieu-%s-%d.%s" % (doc.name, len(ds) + 1, duoi), "content": b, "is_private": 1,
-		"attached_to_doctype": dc.DT, "attached_to_name": doc.name, "attached_to_field": "tep"}).insert(ignore_permissions=True)
+		"attached_to_doctype": dc.DT, "attached_to_name": doc.name, "attached_to_field": "tep"})
+	frappe.db.savepoint("vgb_ncc_tep")
+	try:
+		f.insert(ignore_permissions=True)
+	except frappe.QueryDeadlockError:
+		raise
+	except Exception:
+		# Frappe đọc thử mọi PDF trước khi cất: tệp hỏng hoặc có mã chạy ngầm thì nó dừng. Tệp khác thì là lỗi hệ thống.
+		if duoi != "pdf":
+			raise
+		frappe.db.rollback(save_point="vgb_ncc_tep")
+		frappe.clear_messages()
+		return {"ok": 0, "ly_do": "tep_sai", "cau": CAU_PDF}
 	doc.tep = json.dumps(ds + [{"ma": f.name, "ten": ten, "luc": str(now_datetime())[:16]}], ensure_ascii=False)
 	dc.luu(doc)
 	dc.bao_thu_mua(doc, "Nhà cung cấp gửi tệp đối chiếu", [ten], "ncc_dc_tep:%s:%d" % (doc.name, len(ds) + 1))
