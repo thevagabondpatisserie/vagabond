@@ -257,6 +257,20 @@ DAU_BAI_WP = ("/the-vagabond-nhung-nguoi-lam-banh-lang-thang-tim-cai-dep",)
 KHONG_CHUYEN = ("/api/", "/assets/", "/files/", "/private/", "/socket.io/", "/.well-known/", "/backups/")
 
 
+def cua_noi_bo(duong, chuoi_hoi=""):
+	"""THUẦN v957 (anh Việt 22/12/2026: khách từng vào nhầm link ERP): đường nội bộ gõ trên tên miền khách
+	thì về đâu. "" là không phải đường nội bộ.
+
+	Frappe tự chuyển /app sang /desk rồi sang /login TRƯỚC khi dựng trang, nên `ap_luat` không chặn kịp:
+	đo trên site thật, thevagabondpatisserie.com/app hiện màn đăng nhập ERP. Phải chặn ở before_request.
+	/update-password để yên: link đặt lại mật khẩu trong thư đã gửi có thể mang tên miền này.
+	Nhân viên mở trang biên tập web trên tên miền khách thì đăng nhập ở tên miền app."""
+	d = _sach(duong).lower()
+	if d == "/login" and "bien-tap-web" in str(chuoi_hoi or ""):
+		return "https://%s/bien-tap-web" % MIEN_APP
+	return "/" if _la_desk(d) or d in ("/login", "/apps", "/me") else ""
+
+
 def chuyen_ten_mien(host, duong, phuong_thuc="GET", chuoi_hoi="", bat=False, vue=True):
 	"""THUẦN: (địa chỉ đích, mã) nếu lượt này phải chuyển, None nếu cho đi tiếp.
 
@@ -273,9 +287,12 @@ def chuyen_ten_mien(host, duong, phuong_thuc="GET", chuoi_hoi="", bat=False, vue
 	m = _mien(host)
 	if m not in (MIEN_KHACH, MIEN_CHINH, MIEN_WWW):
 		return None
+	goc = "/" + str(duong or "").lstrip("/")
+	noi_bo = cua_noi_bo(goc, chuoi_hoi)
+	if noi_bo:
+		return (noi_bo, 302)
 	if m == MIEN_KHACH and not bat:
 		return None
-	goc = "/" + str(duong or "").lstrip("/")
 	if any(goc.startswith(x) or goc == x.rstrip("/") for x in KHONG_CHUYEN):
 		return None
 	hoi = str(chuoi_hoi or "").lstrip("?")
