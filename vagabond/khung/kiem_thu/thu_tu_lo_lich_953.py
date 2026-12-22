@@ -79,7 +79,7 @@ def _cua():
 
 	def sql(q, *a, **k):
 		nk.append(q)
-		return [("L1",)] if "tab" + cc.DT_LICH in q and "bo_phan=%s" in q else []
+		return [D(name="L1")] if "tab" + cc.DT_LICH in q and "bo_phan=%s" in q else []
 
 	def loi(f, *a):
 		try:
@@ -99,4 +99,20 @@ def _cua():
 		la("quá hạn", loi(tl.nhan_ca, "2026-12-01", k), "Đã quá hạn nhận ca này.")
 		nk.clear()
 		la("đủ người", loi(tl.nhan_ca, "2026-12-09", k), "Ca này đã đủ người. Chọn ca khác.")
+		with patch.object(cc, "_nghi_va_xin", lambda ds_ma: {m: {"nghi": "Phép năm"} for m in ds_ma}), patch.object(tl, "_lich_khoa", lambda *a: [_r("2026-12-09", ma="LX")]), patch.object(tl, "_nghi", lambda *a: {}):
+			la("người duy nhất đã duyệt nghỉ thì ca còn chỗ (Codex #938)", loi(tl.nhan_ca, "2026-12-09", k), "Hôm đó bạn đã có ca.")
 		dung("khoá bộ phận trước, đếm bằng phép đọc có khoá", "tabDepartment" in nk[0] and all("for update" in q for q in nk[:2]) and "tab" + cc.DT_LICH in nk[1])
+
+
+@ca("v953 người đã duyệt nghỉ không tính là đứng ca (Codex #938): màn tự nhận hiện còn thiếu, bảng Xếp lịch gắn cờ nghỉ, giờ tuần không cộng ca nghỉ")
+def _nghi_khong_dem():
+	hs = D(name="H1", nhan_vien="E1", ho_ten="Người Một", bo_phan="BP1")
+	cd = {"bo_phan": {"BP1": {"tu_lo": 1}}, "ca": [{"ma": "fs", "so_nguoi": 2, "nghi_giua": 30}]}
+	ds = [D(_r("2026-12-09"), name=m, nhan_vien=n, ho_ten=n, bo_phan="BP1", ten_ca="Full Sáng", ca="fs", diem="", trang_thai=cc.DA_GUI, vao_luc=None, ra_luc=None) for m, n in (("L2", "E2"), ("L3", "E3"))]
+	lc = [{"k": "fs|", "ca": "fs", "vao": "06:00", "ra": "14:30"}]
+	with patch.object(cc, "dong_lich", lambda *a, **k: ds), patch.object(cc, "_bay_gio", lambda: datetime.datetime(2026, 12, 1, 9, 0)), \
+			patch.object(cc, "_nghi_va_xin", lambda ds_ma: {"L2": {"nghi": "Phép năm"}, "L3": {"di_muon": 15}}):
+		o = tl.cho_dang_ky(hs, cd, cc.ngay("2026-12-07"), lc, [], [], cc.ngay("2026-12-02"))["cho"]["2026-12-09#fs|"]
+		la("cần hai, một người nghỉ, người đi muộn vẫn tính", (o["thieu"], o["ly_do"]), (1, ""))
+		la("cờ nghỉ trên Xếp lịch", [cc._dong_xep(r, cc.ma_nghi(ds))["nghi_ca"] for r in ds], [1, 0])
+		la("giờ tuần chỉ còn ca đi làm", tl.phut_tuan(tl._lich(["E2", "E3"], cc.ngay("2026-12-09"), cc.ngay("2026-12-09"))["E2"], "2026-12-09"), 0)

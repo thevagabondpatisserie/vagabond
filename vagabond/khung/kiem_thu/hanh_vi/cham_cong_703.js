@@ -1067,6 +1067,23 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     m = dungMoi([]); await m.g.scrLlv(); await tick(); bam(q(m, '[data-llvca="L1"]')); await tick();
     dung('chưa bật: như cũ', chu(sheet(m)).indexOf('Nhường ca') < 0 && chu(sheet(m)).indexOf('Nhờ làm thay') >= 0);
   });
+  await ca('v953 Lịch làm việc có nhiều ca nhường (Codex #938): ca đã nhường thu một dòng đếm dưới danh sách ca, ca đang nhường chỉ hiện hai thẻ đầu; xem Yêu cầu thì không chen', async function () {
+    function n(so, dau) { var a = []; for (var i = 0; i < so; i++) a.push({ ma: dau + i, ten_ngay: 'Ngày ' + i, ten_ca: 'Full Tối', gio: '14:30 - 22:00', ho_ten: 'Nhân Viên ' + i, gio_sau: '8', gio_toi_da: 48 }); return a; }
+    TRA_THEO = { 'vagabond.cham_cong.lich_toi': { co_ho_so: 1, hom_nay: HN, phep: [], yeu_cau: { cua_toi: [], cho_toi: [] }, loai_yc: [], tu_lo: 1, ca_moi: n(5, 'M'), da_nhuong: n(60, 'X'),
+      dong: [{ ma: 'L1', ten_ngay: 'Thứ Tư 02/12', ten_ca: 'Full Sáng', gio: '06:00 - 14:30', k: 'sap_toi', chu: 'Sắp tới', mau: 'x' }] } };
+    var m = dungMoi([]); await m.g.scrLlv(); await tick(); var t = m.khung.innerHTML;
+    var xong = t.indexOf('data-tlxong'), ca1 = t.indexOf('data-llvca="L1"');
+    dung('đã nhường nằm dưới ca, trong khối đóng, có đếm', ca1 > 0 && xong > ca1 && t.indexOf('đã nhận ca này của bạn') > xong && t.indexOf('Bạn đã nhường xong 60 ca') > xong && !/<details[^>]* open/.test(t));
+    var gon = t.indexOf('Còn 3 ca đang nhường'); dung('hai thẻ rồi tới dòng Xem thêm, đều trên ca', t.slice(0, gon).split('data-tllay').length === 3 && t.split('data-tllay').length === 6 && gon < ca1);
+    bam(q(m, '[data-llvng="yc"]')); await tick(); t = m.khung.innerHTML; dung('Yêu cầu của tôi: không chen', t.indexOf('data-tllay') < 0 && t.indexOf('data-tlxong') < 0);
+  });
+  await ca('v953 Xếp lịch không tính người đã duyệt nghỉ là đứng ca (Codex #938)', async function () {
+    var g = dungMoi([]).g, d = { ma: 'L1', ngay: '2026-12-01', ca: 'fs', nhan_vien: 'E1', ho_ten: 'A', bo_phan: 'BP1', trang_thai: 'Đã gửi', gio_vao: '06:00', gio_ra: '14:30' };
+    [[0, false, 1, '8,5'], [1, true, 0, '0']].forEach(function (x) {
+      var k = { ca: [{ ma: 'fs', so_nguoi: 1 }], dong: [Object.assign({}, d, { nghi_ca: x[0] })] };
+      bang('cờ nghỉ ' + x[0], [g.xepThieu(k, d.ngay), g.xtSoNguoi(k, d.ngay, 8), g.xtGioTuan(k, 'E1')], [x[1], x[2], x[3]]);
+    });
+  });
 
   await ca('v953 Cài đặt bộ phận: mặc định tắt; bật thì hiện ô giờ tối đa, số ngoài 1 tới 48 không cho lưu; lưu gửi đủ hai ô, bộ phận khác giữ nguyên; mở lại thấy đang bật', async function () {
     var X = CD6(); X.cd.bo_phan['BP2 - TV'] = { phu_trach: [], toi_da: 1, tu_lo: 1, gio_tuan: 40 };

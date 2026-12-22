@@ -24,11 +24,16 @@ Object.assign(l, { tu_lo: 1, ca_moi: [{ ma: 'N1', ten_ngay: 'Thứ Sáu 04/12', 
 l.dong.forEach(function (r) { r.k = r.chu === 'Sắp tới' ? 'sap_toi' : 'khac'; });
 l.dong.push({ ma: 'L5', ten_ngay: 'Chủ Nhật 06/12', ten_ca: 'Full Sáng', gio: '06:00 - 14:30', diem: 'Điểm Mẫu', k: 'sap_toi', chu: 'Sắp tới', mau: 'x', nhuong: 1 });
 
+/* Nhiều ca đang nhường, đã nhường: phải thu gọn, không đẩy ca của mình xuống. */
+var lvNhieu = chep(lv), ln = lvNhieu['vagabond.cham_cong.lich_toi'].message;
+function lap(x, n) { return Array.from({ length: n }, function (_, i) { return Object.assign({}, x, { ma: x.ma + i }); }); }
+ln.ca_moi = lap(l.ca_moi[0], 5); ln.da_nhuong = lap(l.da_nhuong[0], 24);
+
 var bp = Object.assign(chep(goc('v712-cai-dat-gom').du_lieu), chep(BP.du_lieu)), cd = bp['vagabond.cham_cong.cai_dat_xem'].message;
 cd = cd.cd; cd.bo_phan = cd.bo_phan || {}; cd.bo_phan['PV - TV'] = Object.assign({ phu_trach: [], toi_da: 1 }, cd.bo_phan['PV - TV'], { tu_lo: 1, gio_tuan: 48 });
 
 var xl = chep(XT.du_lieu), x = xl['vagabond.cham_cong.xep_lich_xem'].message;
-x.dong[3].nhuong = 1; x.dong[3].ngay = '2026-12-24'; x.dong[8].nhuong_tu_ten = 'Đức Anh';
+x.dong[3].nhuong = 1; x.dong[3].ngay = '2026-12-24'; x.dong[8].nhuong_tu_ten = 'Đức Anh'; x.dong.filter(function (r) { return r.ngay === '2026-12-22'; })[0].nghi_ca = 1;
 
 async function cao(t) {
   var h = await t.evaluate(function () { var v = document.getElementById('vgbBody'); return v ? v.scrollHeight - v.clientHeight : 0; }), s = t.viewportSize();
@@ -37,6 +42,7 @@ async function cao(t) {
 module.exports = [
   { ten: 'tl-dang-ky', cho: '.gwrap', du_lieu: dk, mo: async function (t) { await DK.mo(t); await cao(t); } },
   { ten: 'tl-lich', cho: '.gwrap', du_lieu: lv, mo: async function (t) { await LLV.mo(t); await cao(t); } },
+  { ten: 'tl-lich-nhieu', cho: '.gwrap', du_lieu: lvNhieu, mo: async function (t) { await LLV.mo(t); await cao(t); } },
   { ten: 'tl-mo-ca', cho: '.gwrap', du_lieu: lv, mo: async function (t) { await LLV.mo(t); await t.click('[data-llvca="L2"]'); await t.waitForTimeout(500); } },
   { ten: 'tl-bo-phan', cho: '.gwrap', du_lieu: bp, mo: async function (t) {
     await goc('v712-cai-dat-gom').mo(t); await t.waitForSelector('[data-nsgmo]'); await t.getByText('Bộ phận và người phụ trách').first().click();

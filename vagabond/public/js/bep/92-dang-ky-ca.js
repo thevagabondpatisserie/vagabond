@@ -133,14 +133,22 @@ function tlhVe() {
   k.onclick = dkBam;
 }
 
-/* THUẦN: các thẻ đầu màn Lịch làm việc: ca đồng nghiệp đang nhường nhận được, ca mình đã nhường xong. */
+/* THUẦN: thẻ đầu màn Lịch làm việc: ca đồng nghiệp đang nhường nhận được. Hiện hai ca gần nhất, còn lại bấm mới
+   mở, để ca của mình không bị đẩy xuống. */
 function tlhTheLich(kq) {
-  return ((kq || {}).ca_moi || []).map(function (r) {
+  var the = ((kq || {}).ca_moi || []).map(function (r) {
     return '<div class="card" style="padding:12px 16px;background:#fffaeb"><div style="font-size:13px;font-weight:700;color:#b54708">ĐỒNG NGHIỆP ĐANG NHƯỜNG CA</div><div style="font-size:15px;font-weight:700;margin-top:4px">' + h(r.ten_ngay + ' · ' + r.ten_ca) + '</div>' +
       '<div style="font-size:13px;color:#475467;line-height:1.45;margin:2px 0 10px">' + h(r.gio + '. ' + r.ho_ten + ' nhường ca. Nhận vào là ' + r.gio_sau + '/' + r.gio_toi_da + ' giờ tuần đó.') + '</div>' + tlhNut('data-tllay="' + h(r.ma) + '"', 'Nhận ca này', 1) + '</div>';
-  }).join('') + ((kq || {}).da_nhuong || []).map(function (r) {
-    return '<div class="card" style="padding:12px 16px;display:flex;flex-direction:row;align-items:center;gap:10px"><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + h(r.ten_ngay + ' · ' + r.ten_ca) + '</div><div style="font-size:13px;color:#475467">' + h(r.ho_ten + ' đã nhận ca này của bạn.') + '</div></div>' + ccChip('Đã nhường', 'g') + '</div>';
-  }).join('');
+  });
+  return the.slice(0, 2).join('') + (the.length > 2 ? '<details><summary class="card" style="' + TLH_GON + '">Còn ' + (the.length - 2) + ' ca đang nhường · Xem thêm</summary>' + the.slice(2).join('') + '</details>' : '');
+}
+var TLH_GON = 'padding:0 16px;min-height:48px;display:flex;align-items:center;font-size:14px;font-weight:700;color:#175cd3;cursor:pointer';
+/* THUẦN: ca mình đã nhường xong, chỉ để đọc: một dòng đếm số, bấm mới mở, đặt dưới danh sách ca (Codex #938, mục 17). */
+function tlhDaNhuong(kq) {
+  var ds = (kq || {}).da_nhuong || [];
+  return !ds.length ? '' : '<details class="card" data-tlxong="1" style="padding:0"><summary style="' + TLH_GON + '">Bạn đã nhường xong ' + ds.length + ' ca · Xem</summary>' + ds.map(function (r) {
+    return '<div style="padding:10px 16px;border-top:1px solid #f2f4f7;display:flex;flex-direction:row;align-items:center;gap:10px"><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + h(r.ten_ngay + ' · ' + r.ten_ca) + '</div><div style="font-size:13px;color:#475467">' + h(r.ho_ten + ' đã nhận ca này của bạn.') + '</div></div>' + ccChip('Đã nhường', 'g') + '</div>';
+  }).join('') + '</details>';
 }
 var tlhDang = 0;
 async function tlhNhuong(ma, veLai) {

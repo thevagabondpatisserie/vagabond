@@ -664,7 +664,7 @@ function llvVe() {
             '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h([r.gio, r.diem, r.vao ? 'vào ' + r.vao : '', r.ra ? 'ra ' + r.ra : ''].filter(Boolean).join(' · ')) + '</div></div>' + (+r.nhuong ? ccChip('Đang nhường', 'y') : ccChip(r.chu, r.mau)) + '</div>';
         }).join('') + '</div>');
   }
-  var k = frame('Lịch làm việc', dau + tlhTheLich(kq) + loc + than + '<div style="height:20px"></div>', {
+  var k = frame('Lịch làm việc', dau + (laYc ? '' : tlhTheLich(kq)) + loc + than + (laYc ? '' : tlhDaNhuong(kq)) + '<div style="height:20px"></div>', {
     footer: '<button type="button" class="btn gh" data-llvdk="1" style="min-height:48px">' + (+kq.tu_lo ? 'Nhận ca tuần sau' : 'Đăng ký ca tuần sau') + '</button>'
   });
   ccGanBam(k, llvBam);

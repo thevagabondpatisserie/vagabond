@@ -20,8 +20,9 @@ COT = "name, ngay, nhan_vien, ho_ten, bo_phan, diem, ca, ten_ca, gio_vao, gio_ra
 # ------------------------------------------------------------- thuần
 
 def phut_lam(r):
-	"""THUẦN: số phút làm theo giờ ca, trừ nghỉ giữa ca. Ca phát sinh không có giờ ra dự kiến nên tính 0."""
-	if int(r.get("phat_sinh") or 0):
+	"""THUẦN: số phút làm theo giờ ca, trừ nghỉ giữa ca. Ca phát sinh không có giờ ra dự kiến và
+	ca đã duyệt nghỉ không đi làm nên tính 0."""
+	if int(r.get("phat_sinh") or 0) or r.get("nghi_ca"):
 		return 0
 	a, b = cc.khung_ca(r["ngay"], r["gio_vao"], r["gio_ra"])
 	return max(0, int((b - a).total_seconds() // 60) - int(r.get("nghi_giua") or 0)) if a else 0
@@ -84,12 +85,17 @@ def _co_don(ma):
 		or frappe.db.get_value(yc.DT, {"lich_ca": ma, "trang_thai": yc.DA_DUYET, "loai": ["in", ["nghi", "di_muon", "ve_som"]]}, "name"))
 
 
+def _kem_nghi(ds):
+	nghi = cc.ma_nghi(ds)
+	return [dict(r, ma=r.name, nghi_ca=1 if r.name in nghi else 0) for r in ds]
+
+
 def _lich(nvs, d0, d1):
 	"""{nhân viên: [dòng lịch]} từ một ngày trước d0 tới một ngày sau d1 (ca qua đêm)."""
 	ra = {n: [] for n in nvs}
 	mot = datetime.timedelta(days=1)
-	for r in cc.dong_lich({"nhan_vien": ["in", list(nvs) or [""]], "ngay": ["between", [d0 - mot, d1 + mot]], "trang_thai": ["in", [cc.NHAP, cc.DA_GUI, cc.CHO_DUYET]]}):
-		ra[r.nhan_vien].append(dict(r, ma=r.name))
+	for r in _kem_nghi(cc.dong_lich({"nhan_vien": ["in", list(nvs) or [""]], "ngay": ["between", [d0 - mot, d1 + mot]], "trang_thai": ["in", [cc.NHAP, cc.DA_GUI, cc.CHO_DUYET]]})):
+		ra[r["nhan_vien"]].append(r)
 	return ra
 
 
@@ -98,8 +104,8 @@ def _lich_khoa(nv, d):
 	sau thấy ca lượt trước vừa ghi (đọc thường vẫn thấy bản chụp cũ của giao dịch)."""
 	frappe.db.sql("select name from `tabEmployee` where name=%s for update", nv)
 	bd = cc.dau_tuan(d)
-	return [dict(r, ma=r.name) for r in frappe.db.sql("select " + COT + " from `tab" + cc.DT_LICH + "` where nhan_vien=%s and ngay between %s and %s and trang_thai in %s for update",
-		(nv, bd - datetime.timedelta(days=1), bd + datetime.timedelta(days=7), (cc.NHAP, cc.DA_GUI, cc.CHO_DUYET)), as_dict=True)]
+	return _kem_nghi(frappe.db.sql("select " + COT + " from `tab" + cc.DT_LICH + "` where nhan_vien=%s and ngay between %s and %s and trang_thai in %s for update",
+		(nv, bd - datetime.timedelta(days=1), bd + datetime.timedelta(days=7), (cc.NHAP, cc.DA_GUI, cc.CHO_DUYET)), as_dict=True))
 
 
 def _nghi(d0, d1, nvs):
@@ -121,9 +127,11 @@ def cho_dang_ky(hs, cd, bd, lua_chon, lich, nghi, som):
 	nghi_c = {c["ma"]: c.get("nghi_giua") for c in cd["ca"]}
 	kt = bd + datetime.timedelta(days=6)
 	co, cua = {}, {}
-	for r in cc.dong_lich({"ngay": ["between", [bd, kt]], "bo_phan": hs.bo_phan, "trang_thai": ["in", [cc.NHAP, cc.DA_GUI]], "phat_sinh": 0}):
+	ds = cc.dong_lich({"ngay": ["between", [bd, kt]], "bo_phan": hs.bo_phan, "trang_thai": ["in", [cc.NHAP, cc.DA_GUI]], "phat_sinh": 0})
+	da_nghi = cc.ma_nghi(ds)
+	for r in ds:
 		k = "%s#%s|%s" % (r.ngay, r.ca or "", r.diem or "")
-		co[k] = co.get(k, 0) + 1
+		co[k] = co.get(k, 0) + (0 if r.name in da_nghi else 1)
 		if r.nhan_vien == hs.nhan_vien and r.trang_thai == cc.DA_GUI:
 			cua[k] = {"ma": r.name, "nhuong": 1 if r.nhuong_luc else 0}
 	bg = cc._bay_gio()
@@ -234,8 +242,8 @@ def nhan_ca(ngay_ca=None, k=None):
 		frappe.throw("Đã quá hạn nhận ca này.")
 	bo_phan_chung.khoa(hs.bo_phan)
 	co = frappe.db.sql("select name from `tab" + cc.DT_LICH + "` where ngay=%s and bo_phan=%s and ca=%s and ifnull(diem, '')=%s and ifnull(phat_sinh, 0)=0 and trang_thai in %s for update",
-		(d, hs.bo_phan, c["ma"], o["diem"] or "", (cc.NHAP, cc.DA_GUI)))
-	if len(co) >= int(c.get("so_nguoi") or 0):
+		(d, hs.bo_phan, c["ma"], o["diem"] or "", (cc.NHAP, cc.DA_GUI)), as_dict=True)
+	if len(co) - len(cc.ma_nghi(co)) >= int(c.get("so_nguoi") or 0):
 		frappe.throw("Ca này đã đủ người. Chọn ca khác.")
 	moi = {"ngay": d, "gio_vao": c["vao"], "gio_ra": c["ra"], "nghi_giua": c["nghi_giua"]}
 	loi = ly_do_khong_nhan(moi, _lich_khoa(hs.nhan_vien, d), _nghi(d, d, [hs.nhan_vien]).get(hs.nhan_vien), toi_da)

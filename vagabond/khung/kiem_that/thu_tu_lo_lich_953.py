@@ -15,6 +15,7 @@ import frappe
 
 from vagabond import cham_cong as cc
 from vagabond import tu_lo_lich as tl
+from vagabond import yeu_cau_ns as yc
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, la
 from vagabond.khung.kiem_that.thu_nhan_su_them_712 import _cd, _nguoi
@@ -32,7 +33,7 @@ def _loi(f, *a):
 @ca("v953 tự nhận ca và nhường ca trên ERPNext thật: nhận là Đã gửi ngay, đủ người thì chặn, quá giờ tuần thì chặn; nhường rồi ca vẫn của người cũ tới khi có người nhận; người đã có ca hôm đó không nhận được; người thứ hai bấm bị báo; việc nền báo người phụ trách đúng một lần")
 def _tu_lo():
 	_hs, nv, bp, ho = _nguoi(uuid.uuid4().hex[:6], 3)
-	cd = _cd(dang_ky_ca=1, dang_ky_truoc_ngay=1, bo_phan={bp: {"phu_trach": ["ql-953@example.com"], "toi_da": 1, "tu_lo": 1, "gio_tuan": 14}})
+	cd = _cd(dang_ky_ca=1, dang_ky_truoc_ngay=1, bo_phan={bp: {"phu_trach": ["ql-953@example.com"], "toi_da": 1, "tu_lo": 1, "gio_tuan": 15}})
 	t = cc.dau_tuan(frappe.utils.getdate(frappe.utils.nowdate())) + datetime.timedelta(days=42)
 	n = [str(t + datetime.timedelta(days=i)) for i in range(7)]
 	ai, tin = [ho[0]], []
@@ -54,10 +55,23 @@ def _tu_lo():
 		o = cc.dang_ky_xem(n[0])["cho"]
 		la("màn: ca của tôi, ca tối cùng ngày không nhận được", (o[n[0] + "#sang-km|d-km"]["cua_toi"], o[n[0] + "#toi-km|d-km"]["ly_do"]), ({"ma": a, "nhuong": 0}, "Hôm đó bạn đã có ca."))
 		dung("ca thứ hai trong ngày", "đã có ca" in _loi(tl.nhan_ca, n[0], "toi-km|d-km"))
-		dung("quá 14 giờ tuần", "quá 14 giờ" in _loi(tl.nhan_ca, n[1], "sang-km|d-km"))
+		dung("quá 15 giờ tuần", "quá 15 giờ" in _loi(tl.nhan_ca, n[1], "sang-km|d-km"))
 		la_ai(1)
 		la("đủ người", _loi(tl.nhan_ca, n[0], "sang-km|d-km"), "Ca này đã đủ người. Chọn ca khác.")
 		b = nhan(n[0], "toi-km|d-km")
+
+		# Codex #938: người giữ ca đã được duyệt nghỉ ca thì ca lại còn chỗ, dòng lịch vẫn giữ để tính công.
+		tay = nhan(n[2], "toi-km|d-km")
+		don = frappe.get_doc({"doctype": yc.DT, "loai": "nghi", "nhan_vien": nv[1], "ho_ten": ho[1].ho_ten, "bo_phan": bp, "lich_ca": tay, "ngay": n[2], "tu_ngay": n[2], "den_ngay": n[2],
+			"ten_loai_nghi": "Phép năm thử", "trang_thai": yc.DA_DUYET, "ly_do": "Ca kiểm"})
+		don.flags.ignore_mandatory = True
+		don.insert(ignore_permissions=True)
+		nen._DA_TAO.append((yc.DT, don.name))
+		la_ai(2)
+		la("màn báo thiếu một", cc.dang_ky_xem(n[0])["cho"][n[2] + "#toi-km|d-km"]["thieu"], 1)
+		thay = nhan(n[2], "toi-km|d-km")
+		la("hai dòng: người nghỉ và người thay", (dong(tay).nhan_vien, dong(thay).nhan_vien, dong(tay).trang_thai), (nv[1], nv[2], cc.DA_GUI))
+		la("đủ lại", cc.dang_ky_xem(n[0])["cho"][n[2] + "#toi-km|d-km"]["thieu"], 0)
 
 		la_ai(0)
 		la("chỉ một người nhận được (người kia hôm đó có ca)", tl.nhuong_ca(a), {"moi": 1})
@@ -70,7 +84,7 @@ def _tu_lo():
 		la("người có ca hôm đó không thấy ca nhường", cc.lich_toi(n[0], n[6])["ca_moi"], [])
 		dung("và không nhận được", "đã có ca" in _loi(tl.nhan_nhuong, a))
 		la_ai(2)
-		la("người rảnh thấy", [(x["ma"], x["gio_sau"]) for x in cc.lich_toi(n[0], n[6])["ca_moi"]], [(a, "8")])
+		la("người rảnh thấy", [(x["ma"], x["gio_sau"]) for x in cc.lich_toi(n[0], n[6])["ca_moi"]], [(a, "14,5")])
 		tl.nhan_nhuong(a)
 		la("đổi người", (dong(a).nhan_vien, dong(a).ho_ten, dong(a).trang_thai, dong(a).nhuong_tu, dong(a).nhuong_luc), (nv[2], ho[2].ho_ten, cc.DA_GUI, nv[0], None))
 		la("hai vết nhường, một vết nhận", frappe.db.count("Comment", {"reference_doctype": cc.DT_LICH, "reference_name": a, "comment_type": "Info"}), 3)

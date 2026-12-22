@@ -874,6 +874,7 @@ Từ khoá: tự lo lịch, tự nhận ca, nhận ca, nhường ca, thôi như�
 - Chưa có người nhận thì ca vẫn là của người nhường, vẫn phải đi làm. Đổi ý thì bấm [[Thôi nhường ca]].
 - Chỉ người hôm đó chưa có ca, không nghỉ và chưa quá giờ tối đa trong tuần mới nhận được, nên nhường ca không thành tăng ca.
 - Còn dưới 24 giờ mà chưa ai nhận thì người phụ trách được báo.
+- Người đã được duyệt nghỉ không tính là đứng ca: ca lại hiện còn thiếu để người khác nhận.
 - Ca chưa khai số người cần thì hiện Quản lý xếp, không tự nhận được.
 - Ca đang nhường và ca nhân viên tự đổi hiện ở màn Xếp lịch.
 

@@ -2004,8 +2004,14 @@ def _bp_ghi(pv, diem, bo_phan, tat_ca):
 	return ds
 
 
-def _dong_xep(r):
-	return {"ma": r.name, "ngay": str(r.ngay), "ca": r.ca or "", "nhan_vien": r.nhan_vien, "ho_ten": r.ho_ten,
+def ma_nghi(ds):
+	"""Mã các dòng lịch đã được duyệt nghỉ ca hoặc nghỉ ngày. Dòng vẫn giữ Đã gửi để tính công, nhưng người đó
+	không đứng ca: mọi chỗ đếm ca đủ hay thiếu người đều phải bỏ các dòng này (Codex #938)."""
+	return {m for m, x in (_nghi_va_xin([r.name for r in ds]) or {}).items() if x.get("nghi")} if ds else set()
+
+
+def _dong_xep(r, nghi=()):
+	return {"nghi_ca": 1 if r.name in nghi else 0, "ma": r.name, "ngay": str(r.ngay), "ca": r.ca or "", "nhan_vien": r.nhan_vien, "ho_ten": r.ho_ten,
 		"trang_thai": r.trang_thai, "gio_vao": r.gio_vao, "gio_ra": r.gio_ra, "phat_sinh": int(r.phat_sinh or 0),
 		"bo_phan": r.bo_phan or "", "da_cham": 1 if (r.vao_luc or r.ra_luc) else 0, "ten_ca": r.ten_ca or "", "nghi_giua": int(r.nghi_giua or 0),
 		"nhuong": 1 if r.get("nhuong_luc") else 0, "nhuong_tu_ten": r.get("nhuong_tu_ten") or ""}
@@ -2051,15 +2057,16 @@ def xep_lich_xem(tuan=None, diem=None, bo_phan=None, tat_ca=None):
 	nv = gop_nhan_vien([n for b in ds_xem for n in _nhan_vien_bp(b)]) if tat_ca else _nhan_vien_bp(bo_phan)
 	from vagabond import yeu_cau_ns as yc
 	nghi = yc.nghi_trong(bd, kt, [n["nhan_vien"] for n in nv])
+	nc = ma_nghi(dong + khac + truoc)
 	return {"tuan": str(bd), "diem": diem, "bo_phan": bo_phan, "tat_ca": tat_ca, "ds_xem": ds_xem if tat_ca else [],
 		"ds_diem": [{"ma": d["ma"], "ten": d["ten"]} for d in diem_ds],
 		"ds_bo_phan": [{"ma": b, "ten": _ten_bp(b)} for b in ds_bp], "ca": ca, "nhan_vien": nv, "nghi": nghi,
-		"dong": [_dong_xep(r) for r in dong], "hom_nay": str(hn),
-		"dong_khac": [{"ngay": str(r.ngay), "nhan_vien": r.nhan_vien, "ten_diem": ten_diem.get(r.diem) or "", "gio_vao": r.gio_vao, "gio_ra": r.gio_ra,
+		"dong": [_dong_xep(r, nc) for r in dong], "hom_nay": str(hn),
+		"dong_khac": [{"nghi_ca": 1 if r.name in nc else 0, "ngay": str(r.ngay), "nhan_vien": r.nhan_vien, "ten_diem": ten_diem.get(r.diem) or "", "gio_vao": r.gio_vao, "gio_ra": r.gio_ra,
 			"trang_thai": r.trang_thai, "phat_sinh": int(r.phat_sinh or 0), "nghi_giua": int(r.nghi_giua or 0)} for r in khac],
 		# Số cần là của cả điểm: chỉ trả khi người xem thấy đủ mọi bộ phận ở điểm này, không thì so ra thiếu oan (Codex #933).
 		"can_gio": {str(g): diem_cd.get("can_%d" % g) if tat_ca and (pv[0] or diem in pv[2]) else None for g in MOC_CAN},
-		"dong_truoc": [_dong_xep(r) for r in truoc], "du_gio": 1 if pv[0] or set(ds_xem) <= set(pv[1]) else 0,
+		"dong_truoc": [_dong_xep(r, nc) for r in truoc], "du_gio": 1 if pv[0] or set(ds_xem) <= set(pv[1]) else 0,
 		"mau": [] if tat_ca else mau_cho_man(_mau_tho(), diem, bo_phan)}
 
 
