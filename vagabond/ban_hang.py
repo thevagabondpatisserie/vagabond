@@ -7629,7 +7629,7 @@ def _xhd_mail_tiep_nhan(name, email, ten, so_mst):
 
 	_e = _tk.h
 	than = (
-		_tk.doan("Chào anh chị,")
+		_tk.doan("Kính chào Quý khách,")
 		+ _tk.doan(
 			"%s đã nhận đủ thông tin xuất hoá đơn cho bill <b>%s</b> ngày %s, "
 			"tổng tiền <b>%s đ</b>:" % (_tk.TEN_TIEM, _e(ma), _e(ngay), _tk.tien(si.get("grand_total") or 0))
@@ -7640,16 +7640,16 @@ def _xhd_mail_tiep_nhan(name, email, ten, so_mst):
 		)
 		+ _tk.doan(
 			"Hoá đơn điện tử sẽ được phát hành và gửi về đúng địa chỉ email này "
-			"<b>trong ngày</b>. Quá 24 giờ chưa thấy, anh chị kiểm giúp mục thư rác, "
+			"<b>trong ngày</b>. Quá 24 giờ chưa thấy, xin Quý khách kiểm mục thư rác, "
 			"hoặc nhắn lại cho tiệm qua fanpage."
 		)
 		+ _tk.o_canh_bao(
-			"Thông tin có sai sót thì anh chị báo lại <b>trước 22h hôm nay</b> để tiệm "
-			"kịp sửa trước khi phát hành nhé."
+			"Thông tin có sai sót, xin Quý khách báo lại <b>trước 22h hôm nay</b> để tiệm "
+			"kịp sửa trước khi phát hành."
 		)
-		+ _tk.doan("Cảm ơn anh chị đã ghé tiệm!", cach=0)
+		+ _tk.doan("Cảm ơn Quý khách đã ghé tiệm!", cach=0)
 	)
-	noi_dung = _tk.khung("Đã nhận thông tin xuất hoá đơn", than, chan="khach", nhan="Hoá đơn điện tử")
+	noi_dung = _tk.khung("Đã nhận thông tin xuất hoá đơn", than, chan="khach", nhan="Hoá đơn điện tử", banner="hoa_don_dien_tu")
 	frappe.sendmail(
 		recipients=[email],
 		sender="erp@thevagabondpatisserie.com",

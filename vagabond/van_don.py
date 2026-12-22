@@ -23,6 +23,7 @@ from frappe.utils import add_days, cint, flt, get_datetime, now_datetime, nowdat
 from vagabond import nhat_ky_dong_bo as nhat_ky
 from vagabond.kiem_banh import BO_QUA_TT, _keo_don, _khoang_unix
 from vagabond import pickup
+from vagabond import van_don_quyen
 from vagabond.lib import PANCAKE, TIMEOUT, aha_url, cache_get, cache_set, cfg, key
 from vagabond.vai_cua_hang import VAI_QLCH
 
@@ -59,6 +60,48 @@ def _la_quan_ly_diem():
 def _kiem_quyen_xem():
 	if not (_la_sales() or _la_shipper() or _la_ke_toan() or _la_quan_ly_diem()):
 		frappe.throw("Tài khoản chưa được cấp quyền dùng phân hệ vận đơn.")
+
+
+def _chi_shipper():
+	return van_don_quyen.chi_shipper(_la_shipper(), _la_sales())
+
+
+def _kiem_don(doc):
+	"""Nhân viên giao hàng chỉ đụng đơn của mình hoặc đơn nội bộ chưa ai nhận (22/12/2026)."""
+	if _chi_shipper() and not van_don_quyen.don_duoc_mo(doc, frappe.session.user, KENH_NGOAI):
+		frappe.throw("Đơn này không phân công cho bạn. Hỏi Sales nếu cần đổi người giao.",
+			frappe.PermissionError)
+
+
+def _kiem_ten(name):
+	"""Như _kiem_don, cho chỗ chỉ có tên đơn. Đơn không có thì để chỗ gọi tự báo."""
+	if not _chi_shipper():
+		return
+	d = frappe.db.get_value("Van Don", name, ["shipper", "trang_thai", "kenh"], as_dict=True)
+	if d:
+		_kiem_don(d)
+
+
+def _chi_shipper_cua(user):
+	vai = set(frappe.get_roles(user))
+	return van_don_quyen.chi_shipper("Shipper" in vai, QUYEN_SALES & vai)
+
+
+def dieu_kien_doc(user=None):
+	"""permission_query_conditions: danh sách Van Don qua /api/resource, frappe.client của nhân
+	viên giao hàng chỉ có đơn của mình. frappe.get_all của các hàm trong tệp này không đi qua đây."""
+	user = user or frappe.session.user
+	if not _chi_shipper_cua(user):
+		return ""
+	return "`tabVan Don`.shipper = %s" % frappe.db.escape(user)
+
+
+def co_quyen_doc(doc, ptype=None, user=None):
+	"""has_permission: mở từng đơn. Trả False là chặn; True không cấp thêm quyền vai."""
+	user = user or frappe.session.user
+	if not _chi_shipper_cua(user):
+		return True
+	return van_don_quyen.don_duoc_mo(doc, user, KENH_NGOAI)
 
 
 # ---------------------------------------------------------------- Pancake
@@ -1183,8 +1226,8 @@ TRUONG_DS = [
 def danh_sach(ngay=None, trang_thai=None, phuong=None, tag_gio=None, buoi=None,
 	chuyen=None, shipper=None, chua_gan=None):
 	"""Danh sach van don theo ngay, loc them theo phuong / khung gio / buoi /
-	chuyen de sales xep tuyen. Shipper (khong phai sales) chi thay don cua
-	minh hoac don noi bo chua ai nhan."""
+	chuyen de sales xep tuyen. Shipper (khong phai sales) chi thay don da
+	phan cong cho minh."""
 	_kiem_quyen_xem()
 	loc = {"ngay_giao": ngay or nowdate()}
 	for truong, gt in (("trang_thai", trang_thai), ("phuong", phuong),
@@ -1200,7 +1243,7 @@ def danh_sach(ngay=None, trang_thai=None, phuong=None, tag_gio=None, buoi=None,
 		order_by="thu_tu asc, tag_gio asc, gio_giao asc, creation asc",
 		limit_page_length=0,
 	)
-	if _la_shipper() and not _la_sales():
+	if _chi_shipper():
 		# Anh Viet 03/08/2026: man hinh shipper chi hien dung don duoc phan cong,
 		# khong hien don chua ai nhan nua cho do roi.
 		toi = frappe.session.user
@@ -1273,9 +1316,12 @@ def bo_loc(ngay=None):
 	chuyen, va so don con thieu the khung gio (sales phai gan them ben Pancake).
 	"""
 	_kiem_quyen_xem()
+	loc = {"ngay_giao": ngay or nowdate()}
+	if _chi_shipper():
+		loc["shipper"] = frappe.session.user
 	ds = frappe.get_all(
 		"Van Don",
-		filters={"ngay_giao": ngay or nowdate()},
+		filters=loc,
 		fields=["tag_gio", "buoi", "phuong", "chuyen", "shipper", "trang_thai", "ma_don"],
 		limit_page_length=500,
 	)
@@ -1352,6 +1398,7 @@ def phieu_in(names):
 		frappe.throw("Chưa chọn vận đơn nào để in.")
 	ra = []
 	for nm in names[:60]:
+		_kiem_ten(nm)
 		d = frappe.db.get_value(
 			"Van Don", nm,
 			TRUONG_DS + ["hoa_don", "ngay_giao", "ghi_chu", "owner", "la_dieu_chuyen",
@@ -1457,7 +1504,9 @@ def _maps_tu_don(don):
 def nhan_don(name):
 	"""Shipper nhan don ve minh, chuyen Dang giao."""
 	_kiem_quyen_xem()
-	doc = frappe.get_doc("Van Don", name)
+	# Khoá dòng trước khi đọc: hai người cùng bấm Nhận đơn thì người sau thấy đơn đã có chủ.
+	doc = frappe.get_doc("Van Don", name, for_update=True)
+	_kiem_don(doc)
 	if doc.trang_thai not in ("Chờ giao", "Đang giao"):
 		frappe.throw("Đơn đang ở trạng thái %s, không nhận được." % doc.trang_thai)
 	doc.shipper = frappe.session.user
@@ -1473,6 +1522,7 @@ def giao_xong(name, file_url=None):
 	Tu day trang thai da nhan sang Pancake neu co pancake_id."""
 	_kiem_quyen_xem()
 	doc = frappe.get_doc("Van Don", name)
+	_kiem_don(doc)
 	if doc.trang_thai in ("Đã giao", "Huỷ"):
 		frappe.throw("Đơn đã ở trạng thái %s." % doc.trang_thai)
 	# Chang noi bo cua don pickup: banh lam o 307 duoc cho ra quay, khach
@@ -1529,6 +1579,7 @@ def giao_loi(name, ly_do):
 	Khong dung den trang thai Pancake - sales tu xu ly don goc."""
 	_kiem_quyen_xem()
 	doc = frappe.get_doc("Van Don", name)
+	_kiem_don(doc)
 	doc.trang_thai = "Không giao được"
 	doc.ly_do_loi = ly_do
 	doc.flags.ignore_permissions = True
@@ -2365,6 +2416,8 @@ def gan_anh(doctype, name, fieldname, file_url):
 	_kiem_quyen_xem()
 	if doctype not in ("Van Don", "Chi Phi Shipper") or fieldname not in ("anh_giao", "anh_hoa_don", "chu_ky"):
 		frappe.throw("Không hợp lệ.")
+	if doctype == "Van Don":
+		_kiem_ten(name)
 	frappe.db.set_value(doctype, name, fieldname, file_url)
 	return name
 
@@ -2396,6 +2449,7 @@ def go_anh(name=None, truong=None, tep=None):
 		frappe.throw("Chỉ gỡ được ảnh giao hàng hoặc chữ ký.")
 	if not frappe.db.exists("Van Don", name):
 		frappe.throw("Không tìm thấy vận đơn %s. Vui lòng tải lại danh sách." % name)
+	_kiem_ten(name)
 
 	d = frappe.db.get_value(
 		"Van Don", name, ["trang_thai", "da_doi_soat", "anh_giao", "chu_ky"], as_dict=True
@@ -2663,6 +2717,7 @@ def mon_van_don(name=None):
 	sau khoi phai goi ra ngoai nua.
 	"""
 	_kiem_quyen_xem()
+	_kiem_ten(name)
 	d = frappe.db.get_value("Van Don", name, ["name", "pancake_id", "hoa_don"], as_dict=True)
 	if not d:
 		frappe.throw("Không thấy vận đơn %s" % name)
@@ -2728,6 +2783,7 @@ def luu_chu_ky(name=None, anh=None, nguoi_ky=None):
 	"""
 	_kiem_quyen_xem()
 	doc = frappe.get_doc("Van Don", name)
+	_kiem_don(doc)
 	if not anh or "," not in anh:
 		frappe.throw("Chưa có nét ký nào.")
 	dau, phan = anh.split(",", 1)
@@ -2768,6 +2824,7 @@ def khach_khong_ky(name=None, ly_do=None):
 	"""
 	_kiem_quyen_xem()
 	doc = frappe.get_doc("Van Don", name)
+	_kiem_don(doc)
 	doc.khong_ky = (ly_do or "Khách không ký").strip()
 	doc.flags.ignore_permissions = True
 	doc.save(ignore_permissions=True)

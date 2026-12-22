@@ -297,6 +297,33 @@ Hệ thống gửi tin Zalo theo mẫu Zalo đã duyệt. Mỗi kịch bản m�
 - Zalo chỉ cấp hạn mức tin ưu đãi bằng 1/6 số tin chăm sóc đã gửi hai tháng trước, nên phải bật tin cảm ơn trước.
 - Bật kịch bản nào, ưu đãi bao nhiêu: việc này do giám đốc quyết.
 
+## Xem, gửi thử và tạo mẫu tin Zalo
+Từ khoá: mẫu tin Zalo, mẫu ZNS, ZBS, tạo mẫu, soạn mẫu, gửi thử mẫu, mẫu bị từ chối, chờ Zalo duyệt, mã mẫu, đăng nhập Zalo
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales Manager, quản trị hệ thống (vai khác chỉ xem) | Mẫu tin Zalo (/mau-tin-zalo) | [[Gửi thử]], [[+ Soạn mẫu mới]], [[Gửi Zalo duyệt]] |
+
+**Các bước**
+1. Phân hệ Khách hàng & Marketing, bấm [[Mẫu tin Zalo]].
+2. Lọc bằng chip [[Đã duyệt]], [[Chờ Zalo duyệt]], [[Bị từ chối]], hoặc tìm tên, mã mẫu.
+3. Gửi thử: mở mẫu đã duyệt, bấm [[Gửi thử]], kiểm số nhận, bấm [[Gửi 1 tin thử]]. Tin thật, có phí.
+4. Tạo mẫu: bấm [[+ Soạn mẫu mới]], chọn loại tin, viết tiêu đề và đoạn. Chỗ thay theo từng khách thì bấm [[+ Chèn ô tự điền]].
+5. Bấm [[Gửi Zalo duyệt]]. Còn thiếu thì chỗ cần sửa hiện ở đầu màn.
+6. Zalo duyệt xong: bấm [[Chép mã]], mở [[Tin Zalo tự động]], bấm [[Cài đặt]] ở tin cần dùng, dán mã mẫu.
+
+**Vì sao bị chặn**
+| Hệ thống báo | Cách gỡ |
+|---|---|
+| Trên Zalo đã có mẫu tên này | Đặt tên mẫu khác |
+| Chưa rõ Zalo đã nhận mẫu này chưa | Đợi 2 phút, bấm [[Hỏi lại Zalo]] |
+| Zalo chưa nhận, kèm lời của Zalo | Sửa theo lời Zalo. Lời báo về quyền thì gửi quản trị hệ thống |
+
+**Lưu ý**
+- Mẫu bị từ chối mà soạn trong app thì bấm [[Sửa và gửi lại]]. Mẫu tạo trên trang Zalo thì phải soạn mới.
+- Mẫu chờ duyệt, đã duyệt không sửa được câu chữ.
+- Ô tự điền ngoài danh sách gợi ý thì tin tự động không có số liệu để điền, chỉ gửi thử được.
+
 ## Tin cảm ơn báo điểm chỉ gửi người đặt
 Từ khoá: tin cảm ơn, báo điểm, giá trị hoá đơn, số tiền đơn, đơn tặng, người được tặng, người nhận quà, lộ giá, số người nhận, tin Zalo sau đơn
 

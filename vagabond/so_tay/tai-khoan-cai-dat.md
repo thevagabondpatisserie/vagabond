@@ -12,7 +12,7 @@ Tự đặt mật khẩu mới qua thư, dùng cả khi mới được cấp tà
 **Các bước**
 1. Ở màn đăng nhập, bấm [[Quên mật khẩu?]] ngay dưới nút [[Đăng nhập]].
 2. Màn Lấy lại mật khẩu chỉ có ô Email đăng nhập. Gõ email, bấm [[Gửi thư đặt lại mật khẩu]].
-3. Màn báo Đã nhận yêu cầu. Có tài khoản thì vài phút sau thư tới: mở thư (xem cả thư rác), bấm đường dẫn.
+3. Màn báo Đã nhận yêu cầu. Có tài khoản thì vài phút sau thư tới: mở thư (xem cả thư rác), bấm [[Đặt mật khẩu mới]].
 4. Trang Đặt mật khẩu mở ra: gõ Mật khẩu mới, gõ lại ở ô Xác nhận mật khẩu mới.
 5. Bấm [[Xác nhận]], rồi quay lại app đăng nhập bằng mật khẩu mới.
 
@@ -94,6 +94,29 @@ Mỗi bản có Có gì mới và việc của bốn bộ phận. Việc của b
 - Tài khoản chưa ghi bộ phận thấy việc cả bốn bộ phận. Sai bộ phận: nhờ quản trị sửa ô Bộ phận.
 - Bản chỉ sửa lỗi ngầm thì không báo. Bấm x trên bong bóng thì bong bóng gọn, nút vẫn nhấp nháy.
 - Máy bật Giảm chuyển động thì không nhấp nháy, chỉ có vòng đỏ đứng yên.
+
+## Email gửi đi có banner theo từng loại
+Từ khoá: banner email, email gửi đi, thư gửi khách, thư nhà cung cấp, mẫu email, đầu thư, logo email, màu email
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi bộ phận có gửi email | Màn đang gửi như cũ | Nút gửi như cũ |
+
+Mở thư ra là thấy ngay việc gì. Người gửi không phải chọn banner, máy tự gắn.
+
+| Màu | Gửi ai | Banner |
+|---|---|---|
+| Xanh lá đậm | Nhà cung cấp | Đơn mua hàng, Yêu cầu báo giá, Thanh toán công nợ |
+| Xanh đêm | Khách doanh nghiệp | Bảng báo giá, Hợp đồng mua bán, Phiếu thanh toán, Đã nhận thanh toán, Hoá đơn điện tử |
+| Cam đất | Khách lẻ | Đặt bàn thành công, Đặt bàn hẹn dịp khác, Mã ưu đãi |
+| Đen | Phòng Nhân sự, Kế toán | Onboard nhân sự mới, Kết quả thử việc, Dữ liệu tính lương, Bàn giao tài sản |
+| Robin egg | Nhân viên | Lời mời vào app, Tài khoản đã sẵn sàng, Hồ sơ nhân sự |
+| Cam đỏ | Chung | Thông báo nội bộ, Đặt lại mật khẩu |
+
+**Lưu ý**
+- Đơn mua hàng gửi bằng nút Email trên Desk cũng có banner, nội dung thư giữ nguyên như người gửi soạn.
+- Hộp thư chặn ảnh thì chỗ banner hiện mảng màu và tên loại thư.
+- Thư đã gửi trước đây không đổi.
 
 ## Đổi mật khẩu khi đang đăng nhập
 Từ khoá: đổi mật khẩu, thay mật khẩu, change password, update password, mật khẩu cũ, mật khẩu mới, đổi pass, update-password
@@ -241,12 +264,13 @@ Gói chức vụ là cụm quyền chọn sẵn theo công việc (Quầy, Sales
 | Máy báo | Cách gỡ |
 |---|---|
 | Chỉ tài khoản Chủ công ty mới cấp hoặc gỡ được quyền quản trị hệ thống. | Nhờ Chủ công ty làm |
-| Lưu quyền cho ... không ăn | Báo kỹ thuật, đừng bấm lại vì bấm lại cũng vậy |
+| Chỉ Giám đốc hoặc Chủ công ty mới cấp hoặc gỡ được quyền giám đốc... | Nhờ Giám đốc |
+| Không tự thêm quyền cho chính mình được. | Nhờ Giám đốc xếp giúp |
+| Lưu quyền cho ... không ăn | Báo kỹ thuật, đừng bấm lại |
 
 **Lưu ý**
 - Đổi xong, nhân viên tải lại app là thấy màn mới, không cần đăng xuất.
-- Đổi gói tự gỡ ô Hồ sơ vai trò trên Desk của người đó. Đừng gắn lại Hồ sơ vai trò trên Desk: nó ghi đè gói chức vụ mỗi lần lưu, quyền mất mà không báo (đã xảy ra 05/09/2026).
-- Ai được cấp gói nào là việc giám đốc quyết.
+- Đổi gói tự gỡ ô Hồ sơ vai trò trên Desk của người đó. Đừng gắn lại: nó ghi đè gói chức vụ mỗi lần lưu.
 
 ## Gói quyền tự xếp khi mời nhân viên theo bộ phận
 Từ khoá: nhân viên mới không thấy phân hệ, không thấy Giao hàng, không thấy Vận đơn, shipper mới, Sales mới, chưa xếp gói, gói theo bộ phận, tài khoản web
@@ -733,27 +757,48 @@ Từ khoá: trợ lý, hỏi trợ lý, chatbot, AI, hướng dẫn dùng app, n
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Cấp quản lý (đang dùng thử) | Nút tròn góc dưới bên trái mọi màn | [[Gửi]] |
+| Cấp quản lý (đang dùng thử) | Nút bong bóng góc trên bên phải mọi màn | [[Gửi]] |
 
-Trợ lý trả lời cách dùng app dựa trên sổ tay của phần mềm. Trợ lý chưa đọc dữ liệu thật của tiệm, nên không trả lời tồn kho hay tình trạng đơn.
+Trợ lý trả lời cách dùng app theo sổ tay. Sổ tay chưa có thì AI gợi ý nên mở màn nào. Trợ lý chưa đọc dữ liệu thật của tiệm, nên không trả lời tồn kho hay tình trạng đơn.
 
 **Các bước**
-1. Bấm nút tròn góc dưới bên trái. Nút che nút khác thì giữ và kéo sang chỗ khác, máy nhớ chỗ mới.
+1. Bấm nút bong bóng ở góc trên bên phải.
 2. Gõ câu hỏi vào ô Nhập câu hỏi về cách dùng app, bấm [[Gửi]].
-3. Trả lời sai hoặc không giúp được: bấm [[Báo cáo lỗi / Không hữu ích]] ngay dưới câu đó.
+3. Khung vàng ghi AI gợi ý là câu không có trong sổ tay: hỏi lại quản lý trước khi làm.
+4. Trả lời sai hoặc không giúp được: bấm [[Báo cáo lỗi / Không hữu ích]] ngay dưới câu đó.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Trợ lý đang mở cho cấp quản lý dùng thử. | Tài khoản chưa được hỏi. Tự tra bằng màn Sổ tay |
+| Trợ lý đang mở cho cấp quản lý dùng thử. | Tự tra ở màn Sổ tay |
 | Đã hết lượt hỏi trong ngày (... lượt). | Quay lại ngày mai |
 | Trợ lý đã dùng hết lượt của tháng này. | Báo bộ phận kỹ thuật |
 | Trợ lý đang tắt. / Chưa khai khoá API cho trợ lý | Báo người cài đặt trợ lý |
-| Hệ thống chưa có tài liệu cho câu hỏi này. | Sổ tay chưa viết việc đó. Hỏi quản lý, rồi bấm báo để bổ sung |
+| Sổ tay chưa có mục này. | Hỏi đúng bộ phận ghi trong câu. |
+| Trợ lý đang bận nên chưa tra được sổ tay | Bấm Gửi lại |
 
 **Lưu ý**
-- Hỏi đúng tên việc, ví dụ "tạo phiếu nhập kho", sẽ ra câu trả lời sát hơn.
+- Hỏi bằng câu nói thường cũng được. Việc tiền, kho, phân quyền, chính sách mà sổ tay chưa có thì trợ lý chỉ nói nên hỏi ai.
 - Câu trả lời có ghi chưa xác minh thì kiểm lại với quản lý trước khi làm. Việc cần quyết thì hỏi giám đốc.
+
+## Xem câu sổ tay còn thiếu để viết bổ sung
+Từ khoá: sổ tay thiếu, câu chưa có tài liệu, câu AI gợi ý, câu bị báo sai, bổ sung sổ tay, nhật ký trợ lý
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, quản lý hệ thống | Trợ lý (/tro-ly), thẻ Câu sổ tay còn thiếu | [[Đánh dấu đã viết]] |
+
+Danh sách câu quản lý đã hỏi trợ lý mà sổ tay chưa có, câu AI phải gợi ý và câu bị báo sai. Câu giống nhau gộp một thẻ, có số lần hỏi.
+
+**Các bước**
+1. Trang chủ, ô [[Cài đặt]], bấm [[Trợ lý hướng dẫn dùng app]], chạm thẻ Câu sổ tay còn thiếu.
+2. Chọn [[Cần viết]], loại câu và khoảng ngày.
+3. Chạm Xem câu đã trả lời để biết trợ lý đã nói gì.
+4. Sổ tay viết xong thì bấm [[Đánh dấu đã viết]].
+
+**Lưu ý**
+- Bấm nhầm thì mở [[Đã viết]], bấm [[Chuyển lại Cần viết]].
+- Đánh dấu rồi mà vẫn có người hỏi trúng câu đó thì câu tự quay lại Cần viết.
 
 ## Mở Sổ tay trong app
 Từ khoá: sổ tay, hướng dẫn, cẩm nang, tài liệu, manual, handbook, help, tra cứu, cách dùng app, đọc hướng dẫn, so-tay

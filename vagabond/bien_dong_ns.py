@@ -364,13 +364,16 @@ def chon_danh_muc():
 		"chi_nhanh": {x: x for x in dd}}
 
 
-def nguon_luong(ho_so, onboard=None, bo=None):
+def nguon_luong(ho_so, onboard=None, bo=None, den_ngay=None):
 	"""MỘT nơi đọc các nguồn lương của một người: {"phieu": [...], "dg": [...], "ob": [...]}, mỗi phần là
 	danh sách (tên nguồn, dict lương) cho luong_tu. Lương hiện tại gộp cả ba; dòng tệp tính lương của
-	từng sự kiện (Codex #744) chỉ lấy nguồn của đúng sự kiện đó."""
+	từng sự kiện (Codex #744) chỉ lấy nguồn của đúng sự kiện đó. den_ngay (v944): chỉ tính nguồn có
+	hiệu lực tới ngày đó, để bảng của tháng trước không mang lương mới đổi đầu tháng này."""
 	nguon = []
 	if ho_so:
 		loc = {"loai": DOI, "trang_thai": AP, "ho_so": ho_so}
+		if den_ngay:
+			loc["ngay_hieu_luc"] = ["<=", str(den_ngay)[:10]]
 		for p in frappe.get_all(DT, filters=loc, fields=["name", "moi"], order_by="ngay_hieu_luc desc, ap_luc desc", limit_page_length=0):
 			if p.name == bo:
 				continue
@@ -381,7 +384,7 @@ def nguon_luong(ho_so, onboard=None, bo=None):
 	dg = frappe.get_all(tv.DT, filters={"ho_so": ho_so, "ket_qua": tv.DAT, "luong_chinh_thuc": [">", 0], "trang_thai": ["in", list(DG_DA_DUYET)]},
 		fields=["name", "trang_thai", "ngay_chinh_thuc", "luong_chinh_thuc", "ten_phu_cap", "phu_cap"], order_by="creation desc",
 		limit_page_length=0) if ho_so else []
-	dg = chon_danh_gia(dg, frappe.utils.nowdate())
+	dg = chon_danh_gia(dg, den_ngay or frappe.utils.nowdate())
 	ob = None
 	if onboard:
 		ob = frappe.db.get_value("Vagabond Onboard", onboard, ["cach_tinh_luong", "luong_chinh_thuc", "luong_gio", "ten_phu_cap", "phu_cap"],
@@ -399,10 +402,10 @@ def nguon_luong(ho_so, onboard=None, bo=None):
 		"ob": [x for x in nguon if x[0] == "Đề xuất onboard"]}
 
 
-def luong_hien_tai(nhan_vien, ho_so, onboard=None, bo=None):
+def luong_hien_tai(nhan_vien, ho_so, onboard=None, bo=None, den_ngay=None):
 	"""MỘT nguồn cho lương hiện tại của một người (màn đề xuất, phiếu): phiếu đã áp mới nhất, rồi đánh
 	giá thử việc Đạt đã duyệt và đã tới ngày chính thức, rồi đề xuất onboard."""
-	n = nguon_luong(ho_so, onboard, bo)
+	n = nguon_luong(ho_so, onboard, bo, den_ngay)
 	return luong_tu(n["phieu"] + n["dg"] + n["ob"])
 
 
@@ -638,6 +641,7 @@ def _ap_doi(doc):
 	moi = _j(doc.moi, {})
 	h = hs_m._doc_khoa(doc.ho_so)
 	ghi = []
+	from vagabond import lich_su_ns
 	from vagabond.onboard import _ten_bp
 	from vagabond import moi_nhan_vien as mnv
 	if "bo_phan" in moi:
@@ -648,7 +652,11 @@ def _ap_doi(doc):
 			h.set(o, moi[o])
 	if any(o in moi for o in ("bo_phan", "chuc_vu", "loai_nv", "chi_nhanh")):
 		hs_m._ghi_nk(h, "Áp phiếu biến động %s" % doc.name, noi_dung({}, {k: v for k, v in moi.items() if k not in O_LUONG}))
+		h.flags.vgb_nguon = lich_su_ns.NGUON_PHIEU
+		h.flags.vgb_hieu_luc = doc.ngay_hieu_luc
 		hs_m._luu(h)
+	if any(o in moi for o in O_LUONG):
+		lich_su_ns.ghi_luong(h, _j(doc.cu, {}), moi, doc.ngay_hieu_luc)
 	if doc.nhan_vien and frappe.db.exists("Employee", doc.nhan_vien):
 		e = {}
 		if "bo_phan" in moi:
@@ -774,7 +782,7 @@ def bien_dong_thang(thang, chi_nv=None):
 			chon["bo_phan"][d["moi"]["bo_phan"]] = _ten_bp(d["moi"]["bo_phan"])
 		if d["cu"].get("bo_phan"):
 			chon["bo_phan"][d["cu"]["bo_phan"]] = _ten_bp(d["cu"]["bo_phan"])
-		ra.append(dong_cho_tep(d, ma.get(p.nhan_vien) or "", chon))
+		ra.append(dict(dong_cho_tep(d, ma.get(p.nhan_vien) or "", chon), nhan_vien=p.nhan_vien or ""))
 		if p.loai == NGHI:
 			co_phieu_nghi.add(p.nhan_vien)
 	hs = {r.nhan_vien: r for r in frappe.get_all(hs_m.DT, filters={"nhan_vien": ["in", list(e_all) or [""]]},
@@ -782,7 +790,7 @@ def bien_dong_thang(thang, chi_nv=None):
 	for e in e_all.values():
 		h = hs.get(e.name)
 		bp = _ten_bp(e.department) if e.department else ""
-		base = {"ma": e.employee_number or e.name, "ho_ten": e.employee_name or (h.ho_ten if h else ""), "bo_phan": bp}
+		base = {"nhan_vien": e.name, "ma": e.employee_number or e.name, "ho_ten": e.employee_name or (h.ho_ten if h else ""), "bo_phan": bp}
 		ng = nguon_luong(h.name, h.onboard) if h else {"phieu": [], "dg": [], "ob": []}
 		luong_vao, luong_ct = luong_su_kien(ng, "vao"), luong_su_kien(ng, "chinh_thuc")
 		if e.date_of_joining and d0 <= cc.ngay(e.date_of_joining) <= d1:

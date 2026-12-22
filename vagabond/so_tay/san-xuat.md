@@ -200,21 +200,22 @@ Hoàn tất là lúc máy trừ nguyên liệu, nhập thành phẩm. Bút toán
 - Bị chặn: xem mục "Vì sao không hoàn tất được lệnh sản xuất".
 
 ## In giấy cho bếp
-Từ khoá: in giấy, phiếu máy soạn, yêu cầu sản xuất, sổ lệnh sản xuất, sổ kho bếp, danh mục bán thành phẩm, danh mục nguyên liệu, phiếu cân mẻ, món mới, event
+Từ khoá: in giấy, phiếu máy soạn, yêu cầu sản xuất, tồn trong tủ, kiểm kê, sổ lệnh sản xuất, sổ kho bếp, danh mục bán thành phẩm, danh mục nguyên liệu, phiếu cân mẻ, món mới, event
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Bếp trưởng, kế toán sản xuất | In giấy cho bếp (/in-giay-cho-bep) | [[In]] |
+| Bếp trưởng, kế toán | In giấy cho bếp (/in-giay-cho-bep) | [[In]] |
 
-Bếp ghi giấy, chụp gửi quản lý nhập. Mẫu luôn theo dữ liệu mới nhất.
+Bếp ghi giấy, chụp gửi quản lý nhập.
 
 **Các bước**
 1. Trang chủ, bấm [[In giấy cho bếp]].
-2. Mỗi tối: chọn [[Ngày mai]] (hoặc [[Ngày khác]]), bấm [[Máy soạn phiếu ngày ...]], in 4 tệp: danh sách BTP cần, phiếu chắc phải làm, phiếu lượng nhỏ, phiếu trống cho món chưa có công thức.
-3. Giấy ghi hằng ngày: [[Sổ lệnh sản xuất]] (bánh thành phẩm), [[Sổ kho bếp]], [[Phiếu xuất làm event]], [[Danh mục bán thành phẩm]], [[Danh mục nguyên liệu]].
-4. Thiếu món thì in thêm: bấm [[Chọn bán thành phẩm]], chọn tối đa 30 món.
-5. Chọn [[1 tờ]], [[3 tờ]] hoặc [[7 tờ]] mỗi món, bấm [[In N tờ]].
-6. Món chưa có trên hệ thống: bấm [[Phiếu cân mẻ trống (món mới)]] (dòng nguyên liệu để trống).
+2. Tối: chọn [[Ngày mai]], bấm [[Máy soạn phiếu ngày ...]], in [[Sổ kho có sẵn tồn bán thành phẩm]] thay Sổ kho trống. Sáng bếp cân tủ ghi Tồn ở phần 3, đánh dấu món làm, chụp gửi.
+3. Kế toán chạm món bếp đánh dấu (hoặc [[+ Món khác ngoài danh sách]]), chọn số tờ trống, bấm [[In phiếu cân mẻ: ...]].
+4. Giấy ghi hằng ngày: [[Sổ lệnh sản xuất]] (bánh thành phẩm), [[Sổ kho bếp]], [[Phiếu xuất làm event]], [[Danh mục bán thành phẩm]], [[Danh mục nguyên liệu]].
+5. In thêm theo món: bấm [[Chọn bán thành phẩm]], chọn tối đa 30 món.
+6. Chọn [[1 tờ]], [[3 tờ]] hoặc [[7 tờ]] mỗi món, bấm [[In N tờ]].
+7. Món chưa có trên hệ thống: bấm [[Phiếu cân mẻ trống (món mới)]] (dòng nguyên liệu để trống).
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -223,9 +224,9 @@ Bếp ghi giấy, chụp gửi quản lý nhập. Mẫu luôn theo dữ liệu m
 | Chọn tối đa 30 món một lần | In nhiều lượt |
 
 **Lưu ý**
-- Máy soạn tính từ phiếu Yêu cầu sản xuất đã gửi và công thức mặc định, chưa trừ đồ còn trong tủ: bếp trưởng bỏ tờ không cần.
+- Tồn trong tủ do bếp cân; ảnh phần 3 là phiếu kiểm kê, kế toán duyệt mới vào sổ kho.
 - Mỗi mẻ BTP một tờ phiếu cân, máy ghi sản xuất BTP theo tờ đó.
-- Tên nguyên liệu chép đúng Danh mục nguyên liệu, không viết tắt; hàng thay ghi "thay ...".
+- Tên nguyên liệu chép đúng Danh mục, không viết tắt.
 - Nguyên liệu cân lúc LẤY RA; ô Một mẻ ra được là phần dùng được sau cùng.
 
 ## Ghi số cân thật để tính được hao hụt

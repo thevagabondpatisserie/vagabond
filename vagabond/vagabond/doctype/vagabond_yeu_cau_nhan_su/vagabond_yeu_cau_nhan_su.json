@@ -15,6 +15,7 @@
   "tu_ngay",
   "den_ngay",
   "so_phut",
+  "he_so",
   "gio_vao",
   "gio_ra",
   "loai_nghi",
@@ -93,6 +94,12 @@
    "fieldname": "so_phut",
    "fieldtype": "Int",
    "label": "Số phút"
+  },
+  {
+   "fieldname": "he_so",
+   "fieldtype": "Float",
+   "label": "Hệ số tăng ca",
+   "read_only": 1
   },
   {
    "fieldname": "gio_vao",
@@ -203,7 +210,7 @@
   }
  ],
  "links": [],
- "modified": "2026-11-30 20:00:00.000000",
+ "modified": "2026-12-22 16:30:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Yeu Cau Nhan Su",

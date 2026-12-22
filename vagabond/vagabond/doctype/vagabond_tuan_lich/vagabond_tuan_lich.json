@@ -1,0 +1,111 @@
+{
+ "actions": [],
+ "autoname": "field:khoa",
+ "creation": "2026-12-22 16:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "khoa",
+  "bo_phan",
+  "tuan",
+  "lap_luc",
+  "lap_so",
+  "nhac_luc",
+  "nhac_so",
+  "moi_luc",
+  "moi_so",
+  "gui_luc",
+  "gui_so"
+ ],
+ "fields": [
+  {
+   "fieldname": "khoa",
+   "fieldtype": "Data",
+   "label": "Khoá",
+   "reqd": 1,
+   "unique": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "bo_phan",
+   "fieldtype": "Link",
+   "options": "Department",
+   "label": "Bộ phận",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "tuan",
+   "fieldtype": "Date",
+   "label": "Tuần bắt đầu",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "lap_luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc lặp lịch",
+   "read_only": 1
+  },
+  {
+   "fieldname": "lap_so",
+   "fieldtype": "Int",
+   "label": "Số lặp lịch",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nhac_luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc nhắc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nhac_so",
+   "fieldtype": "Int",
+   "label": "Số nhắc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "moi_luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc mời",
+   "read_only": 1
+  },
+  {
+   "fieldname": "moi_so",
+   "fieldtype": "Int",
+   "label": "Số mời",
+   "read_only": 1
+  },
+  {
+   "fieldname": "gui_luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc gửi lịch",
+   "read_only": 1
+  },
+  {
+   "fieldname": "gui_so",
+   "fieldtype": "Int",
+   "label": "Số gửi lịch",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-22 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Tuan Lich",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0
+}

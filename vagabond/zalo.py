@@ -258,6 +258,38 @@ def gui_tin(c, sdt84, template_id, du_lieu, dau_vet=None):
 	return True, ""
 
 
+def goi_api(cach, duong, params=None, than=None, tep=None):
+	"""Một lời gọi quản lý mẫu tới Zalo (v964: danh sách, dữ liệu mẫu, tạo, sửa, tải logo).
+
+	Trả NGUYÊN phản hồi (dict có `error`). Lỗi phía mình: error -1, kèm
+	`da_gui` cho biết yêu cầu đã rời máy chưa. 0: chắc chắn Zalo chưa nhận gì.
+	1: mất mạng giữa chừng, KHÔNG biết Zalo đã nhận hay chưa, bên gọi phải hỏi
+	lại Zalo trước khi gửi lần nữa.
+	"""
+	if frappe.flags.get("vagabond_kiem_that"):
+		return {"error": -1, "da_gui": 0, "message": "đang chạy kiểm thử tích hợp, không gọi Zalo"}
+	from vagabond.lib import cfg
+
+	try:
+		dau = {"access_token": token(cfg())}
+	except Exception as e:
+		return {"error": -1, "da_gui": 0, "message": str(e)}
+	try:
+		if cach == "GET":
+			r = requests.get(ZALO_OA + duong, headers=dau, params=params or {}, timeout=TIMEOUT)
+		elif tep:
+			r = requests.post(ZALO_OA + duong, headers=dau, files={"file": tep}, timeout=TIMEOUT)
+		else:
+			r = requests.post(ZALO_OA + duong, headers=dau, json=than or {}, timeout=TIMEOUT)
+		j = r.json() if r.content else None
+	except Exception:
+		frappe.log_error(title="Vagabond: goi API mau Zalo loi mang", message="%s\n%s" % (duong, frappe.get_traceback()))
+		return {"error": -1, "da_gui": 1, "message": "Không gọi được Zalo"}
+	if not isinstance(j, dict) or j.get("error") is None:
+		return {"error": -1, "da_gui": 1, "message": "Zalo không trả lời rõ ràng"}
+	return j
+
+
 def doc_mau(template_id):
 	"""CHI DOC: trang thai va bo tham so cua mot mau (template/info/v2).
 
@@ -266,6 +298,9 @@ def doc_mau(template_id):
 	"""
 	from vagabond.lib import cfg
 
+	# v964: bộ kiểm trên bench không gọi Zalo thật (cùng cửa với gui_mau, goi_api).
+	if frappe.flags.get("vagabond_kiem_that"):
+		return {"ok": 0, "loi": "đang chạy kiểm thử tích hợp, không gọi Zalo"}
 	try:
 		tok = token(cfg())
 	except Exception as e:
