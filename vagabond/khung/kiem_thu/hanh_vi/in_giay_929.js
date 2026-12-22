@@ -227,16 +227,17 @@ const DS = { ds: [{ ma: 'BTPB90001', ten: 'Cốt thử', nhom: 'C', anh: '/files
   assert.deepEqual(a.goi.slice(truoc).map(x => [x.m, x.a]), [['vagabond.giay_bep.tep_can_me_chon', { ma: '["BTPB90003","BTPB90001"]', so_trong: 10 }]], 'in đúng món đã chọn và số tờ trống');
   assert.equal(a.cuaSo[a.cuaSo.length - 1].viet.join(''), '<html>CHON ["BTPB90003","BTPB90001"] 10</html>', 'ghi HTML phiếu cân mẻ vào cửa sổ');
   /* Món ngoài danh sách: ô chọn có tìm, không lặp món đã có, thêm vào là đã chọn. */
-  a.g.IG.ds = [{ ma: 'BTPB90001', ten: 'Kem thử' }, { ma: 'BTPB90005', ten: 'Món ngoài', anh: '/files/mon-ngoai.jpg' }];
+  a.g.IG.ds = [{ ma: 'BTPB90001', ten: 'Kem thử' }, { ma: 'BTPB90005', ten: 'Món ngoài', anh: '/files/mon-ngoai.jpg' }, { ma: 'BTPB90006', ten: 'Chưa ảnh' }];
   a.g.__sheet.length = 0; a.g.__chon.push('BTPB90005');
   await a.bam('#igYcThem');
-  assert.deepEqual(a.g.__sheet[0].ds.map(x => x.value), ['BTPB90005'], 'ô chọn món khác bỏ món đã có trong danh sách');
+  assert.deepEqual(a.g.__sheet[0].ds.map(x => x.value), ['BTPB90005', 'BTPB90006'], 'ô chọn món khác bỏ món đã có trong danh sách');
   assert.equal(a.g.__sheet[0].tim, 'tim', 'ô chọn món khác có ô tìm');
   assert.equal(a.tl.querySelector('[data-igycmon="BTPB90005"]').getAttribute('aria-pressed'), 'true', 'món thêm hiện và đã chọn');
   assert(a.html().indexOf('Món thêm ngoài phiếu (1)') >= 0, 'món thêm có nhóm riêng');
   assert.equal(a.g.__sheet[0].ds[0].img, '/files/mon-ngoai.jpg', 'ô chọn món khác có ảnh');
-  { const ds2 = [{ ma: 'BTPB90006', ten: 'Chưa ảnh' }].map(a.g.igMucBtp);
-    assert(dongSheetThat(ds2).indexOf('class="shic">🍰') >= 0, 'ô chọn món khác: món chưa có ảnh có ô giữ chỗ'); }
+  { const ht2 = dongSheetThat(a.g.__sheet[0].ds);
+    assert(ht2.indexOf('src="/files/mon-ngoai.jpg"') >= 0, 'ô chọn món khác: sheet thật hiện ảnh');
+    assert(ht2.indexOf('class="shic">🍰') >= 0, 'ô chọn món khác: món chưa có ảnh có ô giữ chỗ'); }
   assert(a.tl.querySelector('[data-igycmon="BTPB90005"]').innerHTML.indexOf('src="/files/mon-ngoai.jpg"') >= 0, 'món thêm giữ ảnh');
   await a.bam('[data-igycmon="BTPB90005"]');
   /* Bỏ hết món và chọn Không tờ trống: nút khoá, không gọi máy chủ. */
