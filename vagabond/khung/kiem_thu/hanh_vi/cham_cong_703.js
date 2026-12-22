@@ -1136,6 +1136,8 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     dung('thôi hỏi, còn nút ở Gần đây', !q(m, '[data-tcthe]') && !!q(m, '[data-tcgui="L1"]'));
     dat({ ds: [], gui: { L1: 'Tăng ca 1 giờ 15 phút: chờ duyệt' } }); m = await mo();
     dung('đã gửi', chu(m.khung).indexOf('Tăng ca 1 giờ 15 phút: chờ duyệt') >= 0 && !q(m, '[data-tcgui]'));
+    dat({ ds: [Object.assign({}, x, { khong: 1, phut: 30 })], gui: { L1: 'Tăng ca 1 giờ 45 phút: từ chối' } }); m = await mo();
+    dung('bị từ chối: thấy tình trạng và gửi lại được', chu(m.khung).indexOf('từ chối') >= 0 && chu(m.khung).indexOf('Gửi tăng ca 30 phút') >= 0 && !q(m, '[data-tcthe]'));
     dat({ ds: [Object.assign({}, x, { con: 0 })], gui: {} }); m = await mo();
     dung('hết mức: không có nút gửi', !q(m, '[data-tcgui]') && chu(m.khung).indexOf('Đã hết mức tăng ca của tháng') >= 0);
     dat({ ds: [Object.assign({}, x, { con: 45 })], gui: {} }); m = await mo(); bam(q(m, '[data-tcgui="L1"]')); await tick();

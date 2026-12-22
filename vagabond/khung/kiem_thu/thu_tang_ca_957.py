@@ -82,7 +82,7 @@ def _cham_ra():
 
 @ca("v957 vào bảng công: chỉ phần đã duyệt và thật sự ở lại, cột riêng theo hệ số, không cộng vào công, giờ công; người không có tăng ca để trống")
 def _bang_cong():
-	r = _r("2026-12-15 23:47:00")
+	r = _r("2026-12-15 23:47:00", ten_ca="Ca Tối")
 	la("đủ", tc.tinh(r, _cd(), {"phut": 105, "he_so": 1.5}), {"tc_phut": 105, "tc_he_so": 1.5})
 	la("giờ ra bị sửa ngắn lại", tc.tinh(_r("2026-12-15 23:47:00", sua_ra="2026-12-15 22:20:00"), _cd(), {"phut": 105, "he_so": 1.5}), {"tc_phut": 20, "tc_he_so": 1.5})
 	la("chưa duyệt", tc.tinh(r, _cd(), None), {})
@@ -104,6 +104,22 @@ def _trung_ten():
 	dung("đọc được các phần", len(thay) > 1000)
 	# flt0 có từ trước, hai bản làm cùng một việc.
 	la("trùng", sorted(k for k, v in thay.items() if len(v) > 1), ["flt0"])
+
+
+@ca("v957 (Codex 943) bị từ chối thì gửi lại được: mục Gần đây hiện Từ chối kèm nút gửi, thẻ hỏi không hiện lại; đang chờ hay đã duyệt thì chặn gửi trùng")
+def _gui_lai():
+	r = _r("2026-12-15 23:47:00", ten_ca="Ca Tối")
+
+	def man(*ds):
+		co = [D(lich_ca="L1", so_phut=105, trang_thai=t) for t in ds]
+		with patch.object(cc, "_hom_nay", lambda: cc.ngay("2026-12-15")), patch.object(tc, "_ky_khoa", lambda d: False), patch.object(tc, "_da_dung", lambda *a, **k: (0, 0)), \
+				patch.object(tc.frappe, "get_all", lambda *a, **k: co, create=True):
+			kq = tc.cho_man(D(nhan_vien="E1"), [r], _cd())
+		return [(x["ma"], x["khong"]) for x in kq["ds"]], kq["gui"].get("L1")
+	la("chưa gửi", man(), ([("L1", 0)], None))
+	la("chờ duyệt", man(yc.CHO_DUYET), ([], "Tăng ca 1 giờ 45 phút: chờ duyệt"))
+	la("từ chối", man(yc.TU_CHOI), ([("L1", 1)], "Tăng ca 1 giờ 45 phút: từ chối"))
+	la("từ chối rồi gửi lại", man(yc.TU_CHOI, yc.CHO_DUYET), ([], "Tăng ca 1 giờ 45 phút: chờ duyệt"))
 
 
 KT, GD, PT = {"Accounts Manager"}, {"Giám đốc"}, {"Employee"}

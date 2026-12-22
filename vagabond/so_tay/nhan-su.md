@@ -912,7 +912,7 @@ Từ khoá: tăng ca, làm thêm giờ, OT, overtime, hệ số 1,5, ngày lễ,
 
 **Lưu ý**
 - Hệ số 1,5 ngày thường, 2 cho ngày làm thứ bảy trong tuần, 3 cho ngày lễ.
-- Lỡ bấm [[Không làm thêm]] thì gửi lại ở mục Gần đây, trong 7 ngày và trước khi khoá kỳ.
+- Lỡ bấm [[Không làm thêm]] hoặc bị từ chối thì gửi lại ở mục Gần đây, trong 7 ngày và trước khi khoá kỳ.
 - Mỗi ca tối đa 4 giờ, mỗi năm tối đa 200 giờ. Tăng ca chưa duyệt thì không tính.
 - Ca phát sinh tính theo giờ tháng nên không gửi tăng ca.
 

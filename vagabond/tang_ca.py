@@ -135,19 +135,21 @@ def _ky_khoa(ngay):
 
 def cho_man(hs, gan, cd):
 	"""Phần tăng ca của màn Chấm công. gan: các ca 7 ngày gần đây. ds: ca ra trễ chưa gửi (khong=1 là đã bấm Không
-	làm thêm); gui: {mã ca: câu} của ca đã gửi. Tắt thì None."""
+	làm thêm); gui: {mã ca: câu} của ca đã gửi; bị từ chối thì có ở cả hai để gửi lại. Tắt thì None."""
 	if not cd.get("tang_ca"):
 		return None
 	from vagabond import yeu_cau_ns as yc
 	tre = [(r, phut_o_lai(r, cd)) for r in gan if r.trang_thai == cc.DA_GUI]
 	tre = [(r, p) for r, p in tre if p >= TRE_TU]
-	da = {}
+	da, lai = {}, set()
 	for y in frappe.get_all(yc.DT, filters={"lich_ca": ["in", [r.name for r, _p in tre] or [""]], "loai": LOAI, "trang_thai": ["!=", yc.DA_HUY]},
 			fields=["lich_ca", "so_phut", "trang_thai"], order_by="creation asc", limit_page_length=0):
 		da[y.lich_ca] = "Tăng ca %s: %s" % (chu_phut(y.so_phut), y.trang_thai.lower())
+		# Lần gửi mới nhất bị từ chối thì gửi lại được, nhưng không bật thẻ hỏi lần nữa.
+		(lai.add if y.trang_thai == yc.TU_CHOI else lai.discard)(y.lich_ca)
 	ds = [{"ma": r.name, "ten_ngay": cc.ten_ngay(r.ngay, cc._hom_nay()), "ten_ca": r.ten_ca or "", "het": r.gio_ra, "ra": cc.gio_dang_dung(r)[1], "phut": lam_tron(p),
-		"con": lam_tron(con_xin(*_da_dung(hs.nhan_vien, r.ngay))), "khong": int(r.get("khong_tc") or 0)}
-		for r, p in tre if r.name not in da and not _ky_khoa(r.ngay)]
+		"con": lam_tron(con_xin(*_da_dung(hs.nhan_vien, r.ngay))), "khong": 1 if r.name in lai else int(r.get("khong_tc") or 0)}
+		for r, p in tre if (r.name not in da or r.name in lai) and not _ky_khoa(r.ngay)]
 	return {"ds": ds, "gui": da}
 
 
@@ -172,7 +174,7 @@ def gui(lich_ca=None, so_phut=None, ly_do=None):
 	hs, cd, r = _ca_cua_toi(lich_ca)
 	if _ky_khoa(r.ngay):
 		frappe.throw("Kỳ công của tháng này đã khoá. Hỏi Kế toán.")
-	if frappe.db.sql("select name from `tab" + yc.DT + "` where lich_ca=%s and loai=%s and trang_thai not in %s for update", (r.name, LOAI, (yc.DA_HUY,))):
+	if frappe.db.sql("select name from `tab" + yc.DT + "` where lich_ca=%s and loai=%s and trang_thai not in %s for update", (r.name, LOAI, (yc.DA_HUY, yc.TU_CHOI))):
 		frappe.throw("Ca này đã gửi tăng ca rồi.")
 	thang, nam = _da_dung(hs.nhan_vien, r.ngay, khoa=True)
 	loi = loi_gui(so_phut, phut_o_lai(r, cd), thang, nam, ly_do)
