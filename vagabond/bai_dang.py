@@ -33,7 +33,7 @@ import random
 import re
 from datetime import datetime, timedelta
 
-from vagabond import mo_hinh_ai
+from vagabond import goi_y_bai, mo_hinh_ai
 from vagabond.mxh import GG_TRAN, HIEU, co_so_dien_thoai, HIEU_SO, HIEU_VGB, TH_TOI_DA_PHAN, TH_TRAN_PHAN, chuan_hieu, hop_cat, tach_threads
 
 # ------------------------------------------------------------ phần thuần
@@ -698,6 +698,16 @@ def tieu_de_tu(y_chinh, ban):
 			dong = re.split(r"[\n.!?]", s)[0].strip()
 			return (dong[:77] + "…") if len(dong) > 80 else dong
 	return ""
+
+
+def la_ten_tay(co_tay, tieu_de, y_chinh, ban):
+	"""THUẦN (v957): tiêu đề của bài do người đặt hay hệ thống lấy dòng đầu nội dung. Bài cũ
+	chưa có cờ mà tiêu đề khác dòng đầu (tên tệp Word, cột Tiêu đề của Excel) cũng là người
+	đặt, nên lần lưu sau không bị dòng đầu nội dung đè mất."""
+	if int(co_tay or 0):
+		return True
+	tu = tieu_de_tu(y_chinh, ban)
+	return bool(str(tieu_de or "").strip() and tu and str(tieu_de).strip() != tu)
 
 
 def lam_sach_link(s):
@@ -1456,6 +1466,18 @@ def _ban_doc(doc):
 	return ra
 
 
+def _ten_tay(doc):
+	"""v957: đọc TRƯỚC khi đổi nội dung hay chữ kênh, rồi đưa vào _dat_ten sau khi đổi."""
+	return la_ten_tay(doc.get("tieu_de_tay"), doc.tieu_de, doc.y_chinh, _ban_doc(doc))
+
+
+def _dat_ten(doc, tay):
+	"""v957: MỘT chỗ ghi tiêu đề bài. Người đặt thì giữ, chưa đặt thì theo dòng đầu nội dung."""
+	doc.tieu_de_tay = 1 if tay else 0
+	if not tay:
+		doc.tieu_de = tieu_de_tu(doc.y_chinh, _ban_doc(doc)) or doc.tieu_de
+
+
 def _dong_kenh(doc, k):
 	for r in doc.get("kenh") or []:
 		if r.ma_kenh == k:
@@ -1556,6 +1578,7 @@ def _cho_man(doc):
 	sua = doc.trang_thai in TT_SUA_DUOC
 	bai = {
 		"name": doc.name, "tieu_de": doc.tieu_de or "", "trang_thai": doc.trang_thai, "kieu": kieu,
+		"ten_tay": int(la_ten_tay(doc.get("tieu_de_tay"), doc.tieu_de, doc.y_chinh, ban)),
 		"y_chinh": doc.y_chinh or "", "kenh_chon": kenh, "hen_luc": str(doc.hen_luc or "")[:16],
 		"ban_luu": int(doc.ban_luu or 0), "anh": anh, "ban": ban,
 		"kenh": [{"k": r.ma_kenh, "tt": r.trang_thai, "link": r.link or "", "luc": str(r.dang_luc or "")[11:16],
@@ -1568,6 +1591,8 @@ def _cho_man(doc):
 	}
 	bai.update(_phan_so(doc))
 	bai["lech"] = kenh_lech(doc.y_chinh, ban, kenh, doc.get("chan_bai"), kieu) if sua else []
+	# v957: đoán chủ đề từ chữ của bài, để người soạn chỉ bấm chọn.
+	bai["goi_y_cd"] = goi_y_bai.doan_chu_de(doc.y_chinh, _chu_de_gon(), doc.tieu_de if bai["ten_tay"] else "", kieu == KIEU_STORY) if sua else []
 	bai["kiem"] = kiem_bai(bai, _bay_gio(), _trung_gio(doc), _anh_cu(doc), noi) if sua else []
 	bai["cho_kenh"] = {k: anh_cho_kenh(anh, k, kieu) for k in kenh}
 	return {"bai": bai, "duyet": _la_duyet(), "gio_vang": gio_vang(), "la_gd": _la_gd()}
@@ -1575,6 +1600,12 @@ def _cho_man(doc):
 
 def _la_gd():
 	return la_giam_doc(_vai())
+
+
+def _chu_de_gon():
+	"""v957: mọi chủ đề, đúng thứ tự trên màn, đủ để gợi ý (không đếm bài, không chân bài)."""
+	return [{"ma": d.name, "ten": d.ten or d.name, "bt": d.bieu_tuong or "", "hieu": chuan_hieu(d.thuong_hieu)}
+		for d in frappe.get_all(DT_CHU_DE, fields=["name", "ten", "bieu_tuong", "thuong_hieu"], order_by="thu_tu asc, ten asc", limit_page_length=0)]
 
 
 def _chu_de_mot(ma):
@@ -1833,7 +1864,12 @@ def luu(ma=None, ban_luu=None, thay=None):
 	if "kieu" in t and t["kieu"] in KIEU:
 		doc.kieu = t["kieu"]
 	goc_cu = doc.y_chinh or ""
+	tay = _ten_tay(doc)
 	sua = []
+	if "tieu_de" in t:
+		# Xoá trắng ô Tiêu đề là chọn lại "lấy dòng đầu nội dung", không giữ tên cũ.
+		doc.tieu_de = goi_y_bai.chuan_tieu_de(t["tieu_de"])
+		tay = bool(doc.tieu_de)
 	if "y_chinh" in t:
 		doc.y_chinh = str(t["y_chinh"] or "")[:TRAN_Y_CHINH]
 		if bam_goc(doc.y_chinh) != bam_goc(goc_cu):
@@ -1903,7 +1939,7 @@ def luu(ma=None, ban_luu=None, thay=None):
 			a.idx = i
 		doc.set("anh", moi)
 	_ghi_sua_duyet(doc, sua, goc_cu)
-	doc.tieu_de = tieu_de_tu(doc.y_chinh, _ban_doc(doc)) or doc.tieu_de
+	_dat_ten(doc, tay)
 	doc.ban_luu = int(doc.ban_luu or 0) + 1
 	_luu(doc)
 	return _cho_man(doc)
@@ -1926,6 +1962,7 @@ def dong_bo_goc(ma=None, ban_luu=None, cach=None):
 	kenh = kenh_cua_hieu(doc.kenh_chon, doc.kieu, hieu_bai(doc))
 	ban = _ban_doc(doc)
 	dau = bam_goc(doc.y_chinh)
+	tay = _ten_tay(doc)
 	if cach == "chep":
 		if not str(doc.y_chinh or "").strip():
 			frappe.throw("Nội dung gốc đang trống, chưa có gì để chép xuống các kênh.")
@@ -1942,7 +1979,7 @@ def dong_bo_goc(ma=None, ban_luu=None, cach=None):
 			_dong_kenh(doc, k).goc_bam = dau
 	if not ds:
 		return _cho_man(doc)
-	doc.tieu_de = tieu_de_tu(doc.y_chinh, _ban_doc(doc)) or doc.tieu_de
+	_dat_ten(doc, tay)
 	doc.ban_luu = int(doc.ban_luu or 0) + 1
 	_luu(doc)
 	return _cho_man(doc)
@@ -2154,6 +2191,7 @@ def _ghi_ket_ai(ma, ban_luu, ket, goc_ai):
 		ra = _cho_man(doc)
 		ra["xung_dot"] = 1
 		return ra
+	tay = _ten_tay(doc)
 	for k, v in ket.items():
 		r2 = _dong_kenh(doc, k)
 		r2.chu = v["chu"]
@@ -2162,7 +2200,7 @@ def _ghi_ket_ai(ma, ban_luu, ket, goc_ai):
 		if k == "zl":
 			r2.tieu_de = v.get("tieu_de") or r2.tieu_de
 	_ghi_sua_duyet(doc, list(ket), doc.y_chinh)
-	doc.tieu_de = tieu_de_tu(doc.y_chinh, _ban_doc(doc)) or doc.tieu_de
+	_dat_ten(doc, tay)
 	doc.ban_luu = int(doc.ban_luu or 0) + 1
 	_luu(doc)
 	return _cho_man(doc)
@@ -2233,6 +2271,21 @@ def viet_lai_ai(ma=None, ban_luu=None, kenh=None, nhanh=None, gop_y=None, kieu="
 
 
 @frappe.whitelist()
+def goi_y_ai(ma=None):
+	"""v957: AI đọc nội dung gốc đã lưu, trả ba tiêu đề và chủ đề hợp nhất. CHỈ trả lựa chọn,
+	không ghi: người soạn bấm chọn thì màn tự lưu như mọi ô khác."""
+	doc = _kiem_ai_duoc(ma)
+	if not str(doc.y_chinh or "").strip():
+		frappe.throw("Ghi vài dòng nội dung (món, dịp) rồi bấm Gợi ý tiêu đề.")
+	cds = _chu_de_gon()
+	goi = [{"type": "text", "text": goi_y_bai.cau_hoi_goi_y(doc.y_chinh, cds)}]
+	ra = goi_y_bai.doc_goi_y(_goi_ai(doc, goi, hieu_chu_de(doc.get("chu_de"))), cds)
+	if not ra["tieu_de"]:
+		frappe.throw("AI trả lời chưa đúng dạng. Bấm Gợi ý tiêu đề lần nữa.")
+	return dict(ra, y_chinh=doc.y_chinh or "")
+
+
+@frappe.whitelist()
 def dung_mo_bai(ma=None, ban_luu=None, kenh=None, mo=None):
 	"""v774 B: thay đoạn mở đầu chữ một kênh bằng câu mở người soạn vừa chọn."""
 	_kiem_soan()
@@ -2254,6 +2307,7 @@ def dung_mo_bai(ma=None, ban_luu=None, kenh=None, mo=None):
 	if len(moi) > tran and len(moi) > len(r2.chu or ""):
 		frappe.throw("Câu mở này làm chữ %s dài %d/%d ký tự. Chọn câu ngắn hơn hoặc rút gọn bài trước."
 			% (KENH[kenh]["ten"], len(moi), tran))
+	tay = _ten_tay(doc)
 	r2.chu = moi
 	r2.ai_soan = 1
 	# v773: chỉ thay câu mở, phần thân vẫn theo bản gốc cũ: giữ dấu cũ như khi người soạn
@@ -2261,6 +2315,7 @@ def dung_mo_bai(ma=None, ban_luu=None, kenh=None, mo=None):
 	if not getattr(r2, "goc_bam", None):
 		r2.goc_bam = bam_goc(doc.y_chinh)
 	_ghi_sua_duyet(doc, [kenh], doc.y_chinh)
+	_dat_ten(doc, tay)
 	doc.ban_luu = int(doc.ban_luu or 0) + 1
 	_luu(doc)
 	return _cho_man(doc)
@@ -3030,7 +3085,7 @@ def nhap_tep(file_url=None, chu_de=None):
 		kenh = m.get("kenh") or chuan_kenh(KENH_MAC_DINH)
 		doc = frappe.get_doc({"doctype": DT, "trang_thai": TT_NHAP, "kieu": KIEU_BAI, "hen_luc": m.get("hen_luc") or None,
 			"kenh_chon": ",".join(kenh), "y_chinh": m["y_chinh"], "ban_luu": 1, "chu_de": chu_de,
-			"tieu_de": m.get("tieu_de") or tieu_de_tu(m["y_chinh"], {})})
+			"tieu_de": m.get("tieu_de") or tieu_de_tu(m["y_chinh"], {}), "tieu_de_tay": 1 if m.get("tieu_de") else 0})
 		doc.flags.vgb_bai_dang = True
 		doc.insert(ignore_permissions=True)
 		tao.append(doc.name)

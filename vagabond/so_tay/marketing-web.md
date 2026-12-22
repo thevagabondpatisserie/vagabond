@@ -403,6 +403,27 @@ Trước đây mọi bản thảo nằm chung một danh sách. Từ nay bản t
 - Ô tìm tìm cả tên, nội dung và #thẻ, gõ không dấu cũng được.
 - Chỉ Marketing và giám đốc tạo, sửa được chủ đề.
 
+## Đặt tiêu đề và chọn chủ đề gợi ý cho bài đăng
+Từ khoá: tiêu đề bài đăng, tên bài, đặt tên bài, gợi ý tiêu đề, gợi ý chủ đề, đoán chủ đề, chưa chọn chủ đề, Evernote
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, giám đốc | Bài đăng, thẻ Tiêu đề và nội dung gốc | [[✨ Gợi ý tiêu đề]] |
+
+Tiêu đề giúp tìm lại bài trên lịch và trong Kho bản thảo. Tiêu đề KHÔNG đăng lên kênh; Zalo OA và Google Posts vẫn dùng ô tiêu đề riêng ở thẻ xem trước của kênh đó.
+
+**Các bước**
+1. Gõ tiêu đề ở dòng chữ lớn trên đầu nội dung. Bấm Enter để xuống ô nội dung.
+2. Chưa nghĩ ra thì gõ nội dung trước, bấm [[✨ Gợi ý tiêu đề]], chạm một trong ba tiêu đề AI viết. Chạm xong vẫn sửa được.
+3. Bài chưa có chủ đề: dưới nội dung hiện Bài chưa có chủ đề, kèm tối đa ba chủ đề hệ thống đoán. Chạm một chủ đề là chọn.
+4. Dòng Chủ đề ghi Chưa chọn, có mấy gợi ý. Chạm vào dòng này cũng chọn được: các chủ đề hợp với bài đứng đầu danh sách, kèm lý do.
+
+**Lưu ý**
+- Để trống tiêu đề thì hệ thống lấy dòng đầu của nội dung.
+- Gợi ý chủ đề hiện sau khi gõ nội dung và bài đã tự lưu. Nội dung quá ngắn thì hệ thống không đoán; bấm Gợi ý tiêu đề thì AI chọn cả chủ đề.
+- Mỗi lần bấm Gợi ý tiêu đề tính một lượt AI soạn chữ trong tháng.
+- Hệ thống chỉ gợi ý, không tự chọn thay. Chủ đề Sonneto Social sẽ chuyển bài sang kênh Sonneto.
+
 ## Chân bài (CTA) theo chủ đề
 Từ khoá: CTA, chân bài, footer, lời mời đặt bánh, đặt trước 48 tiếng, địa chỉ
 

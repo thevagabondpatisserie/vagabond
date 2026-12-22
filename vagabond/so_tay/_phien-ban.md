@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v957
+- Đặt tiêu đề và chọn chủ đề gợi ý cho bài đăng
+Mới: Bài đăng có ô Tiêu đề riêng trên đầu nội dung như Evernote, để tìm lại bài; nút Gợi ý tiêu đề cho AI viết sẵn ba tiêu đề. | Đặt tiêu đề và chọn chủ đề gợi ý cho bài đăng
+Mới: Bài chưa có chủ đề thì hệ thống đoán sẵn tối đa ba chủ đề ngay dưới nội dung, chạm một cái là chọn. | Đặt tiêu đề và chọn chủ đề gợi ý cho bài đăng
+Việc Marketing: Mỗi bài mới đặt tiêu đề và chạm chọn chủ đề hệ thống gợi ý trước khi gửi duyệt. | Đặt tiêu đề và chọn chủ đề gợi ý cho bài đăng
+
 ## v940
 - Lên đơn event, tea break có chi tiết gói
 - Xem event sắp tới và khách đổi gì
