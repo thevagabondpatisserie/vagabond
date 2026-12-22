@@ -1455,11 +1455,14 @@ permission_query_conditions = {
 	"Vagabond Atelier App": "vagabond.atelier.dieu_kien_doc_app",
 	"Vagabond Atelier Nhat Ky": "vagabond.atelier.dieu_kien_doc_nk",
 	"Vagabond Atelier Lan Chay": "vagabond.atelier_ai.dieu_kien_doc_lan",
+	# v942: nhân viên giao hàng chỉ đọc vận đơn của mình, kể cả mở bằng link.
+	"Van Don": "vagabond.van_don.dieu_kien_doc",
 }
 has_permission = {
 	"Vagabond Atelier App": "vagabond.atelier.co_quyen_doc_app",
 	"Vagabond Atelier Nhat Ky": "vagabond.atelier.co_quyen_doc_nk",
 	"Vagabond Atelier Lan Chay": "vagabond.atelier_ai.co_quyen_doc_lan",
+	"Van Don": "vagabond.van_don.co_quyen_doc",
 }
 
 # v890: từng lần Meta trừ tiền thẻ (nhật ký tài khoản quảng cáo) thành dòng chờ Marketing lập hồ sơ.

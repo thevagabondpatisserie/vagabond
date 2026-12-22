@@ -736,3 +736,4 @@ vagabond.patches.dong_bo_cau_truc #v954
 vagabond.patches.dong_bo_cau_truc #v955
 vagabond.patches.v941_app_ai_moi_bo_phan
 vagabond.patches.dong_bo_cau_truc #v956
+vagabond.patches.dong_bo_cau_truc #v957

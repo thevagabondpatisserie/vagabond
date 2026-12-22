@@ -1074,6 +1074,23 @@ Từ khoá: vận đơn, giao hàng, shipper, book xe, Ahamove, GreenSM, gộp c
 - Tài xế Ahamove huỷ, giao không được: nhóm Zalo Bán hàng nhận tin, vận đơn về Chờ giao.
 - Từ v708: ghi chú in hiện đủ cả câu. Giao diện mới trên điện thoại: COD, bản đồ, [[Phân công]] ở hàng dưới cùng của đơn.
 
+## Shipper chỉ thấy vận đơn của mình
+Từ khoá: shipper thấy hết đơn, vận đơn của tôi, không mở được đơn, đơn người khác, phân công giao hàng, quyền shipper
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Shipper; Sales phân công | Vận đơn (/van-don) | [[Nhận đơn]], [[Phân công]] |
+
+Shipper chỉ thấy đơn đã phân công cho mình. Đơn chưa có người giao thì mở bằng link rồi bấm [[Nhận đơn]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Đơn này không phân công cho bạn | Đơn của người giao khác. Cần đổi người thì nhờ Sales bấm [[Phân công]] |
+
+**Lưu ý**
+- Shipper thấy đơn của mọi người nghĩa là điện thoại đang đăng nhập tài khoản có quyền bán hàng. Mở Chấm công xem tên ở đầu màn, không đúng thì đổi tài khoản.
+
 ## Gửi khách link theo dõi giao hàng
 Từ khoá: link theo dõi, theo dõi đơn, delivery, hành trình đơn, đang vận chuyển, bắt đầu giao, đã lấy bánh, vị trí người giao, bánh sắp tới, ảnh giao hàng thành công
 

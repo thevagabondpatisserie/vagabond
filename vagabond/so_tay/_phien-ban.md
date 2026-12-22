@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v957
+- Chưa chấm công được vì hồ sơ chưa xong
+- Shipper chỉ thấy vận đơn của mình
+Mới: Chấm công luôn chào đủ họ và tên, ghi đang đăng nhập tài khoản nào; hồ sơ nhân sự chưa xong thì có nút Điền hồ sơ, Sửa hồ sơ ngay trên màn. | Chưa chấm công được vì hồ sơ chưa xong
+Mới: Shipper chỉ mở được vận đơn phân công cho mình, kể cả khi có link đơn của người khác. | Shipper chỉ thấy vận đơn của mình
+
 ## v956
 - In giấy cho bếp
 Mới: Máy soạn từ Yêu cầu sản xuất in Sổ kho có sẵn tồn bán thành phẩm ở phần Đếm kho buổi sáng; kế toán chọn đúng món đó rồi in phiếu cân mẻ, kèm số tờ trống. | In giấy cho bếp

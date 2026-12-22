@@ -1294,6 +1294,20 @@ def toi():
 	return r
 
 
+def chua_noi():
+	"""v942: tài khoản chưa chấm công được thì trả đang đăng nhập tài khoản ai và hồ sơ nhân sự
+	kẹt ở bước nào, để màn tự chỉ việc kế tiếp thay vì bảo đi hỏi."""
+	from vagabond import ho_so_nhan_su as hs_m
+	from vagabond.moi_nhan_vien import la_email_ao
+	u = frappe.db.get_value("User", frappe.session.user, ["full_name", "mobile_no"], as_dict=True) or {}
+	tk = frappe.session.user
+	if la_email_ao(tk):
+		tk = u.get("mobile_no") or tk.split("@")[0]
+	r = frappe.get_all(hs_m.DT, filters={"nguoi_dung": frappe.session.user}, fields=["trang_thai"],
+		order_by="creation desc", limit_page_length=1)
+	return {"co_ho_so": 0, "bay_gio": str(_bay_gio())[:16], "ten_tk": u.get("full_name") or "", "tk": tk, "hs_tt": r[0].trang_thai if r else ""}
+
+
 def dong_y_cua(hs):
 	try:
 		d = json.loads((hs or {}).get("cc_dong_y") or "{}")
@@ -1604,7 +1618,7 @@ def cua_toi(tb=None):
 	vị trí tính lại lúc bấm), lời đồng ý, các ca gần đây."""
 	hs = toi()
 	if not hs:
-		return {"co_ho_so": 0}
+		return chua_noi()
 	cd = _cd()
 	bg = _bay_gio()
 	hn = bg.date()
