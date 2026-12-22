@@ -533,11 +533,11 @@ def _doi_chieu_khi_lech():
 # =================================================== Bộ thư mẫu gửi soi thật
 
 
-@ca("thu mau: dung duoc du 14 la khong can Frappe")
+@ca("thu mau: dung duoc du 26 la khong can Frappe")
 def _dung_du_thu_mau():
 	from vagabond import thu_khung as tk
 
-	la("du 14 mau", len(tk.MAU_THU), 14)
+	la("du 26 mau", len(tk.MAU_THU), 26)
 	chan_co = set(c for _k, _t, c in tk.MAU_THU)
 	for c in ("khach", "ncc", "nhan_vien", "noi_bo"):
 		dung("co mau dung chan %s" % c, c in chan_co)

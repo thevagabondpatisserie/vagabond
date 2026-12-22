@@ -424,8 +424,8 @@ def thu_html(ho_ten, ten_bo_phan, ten_diem, ngay_bat_dau, lien_ket_mk, dia_chi, 
 		"<br>Quên mật khẩu: mở app, bấm Đăng nhập bằng mã Zalo, nhập số điện thoại của bạn."), goc_anh=g)
 	tieu_de = "Mời bạn vào app của công ty" if la_pns else "Mời bạn vào app nhân viên"
 	if goc_anh is None:
-		return tk.khung(tieu_de, than, chan="nhan_vien", nhan="Lời mời")
-	return tk.khung_thuan(tieu_de, than, chan="nhan_vien", nhan="Lời mời", goc_anh=g, cac_quay=[])
+		return tk.khung(tieu_de, than, chan="nhan_vien", nhan="Lời mời", banner="loi_moi_vao_app")
+	return tk.khung_thuan(tieu_de, than, chan="nhan_vien", nhan="Lời mời", goc_anh=g, cac_quay=[], banner="loi_moi_vao_app")
 
 
 TIEU_DE = "Mời bạn vào app nhân viên - The Vagabond Pâtisserie"

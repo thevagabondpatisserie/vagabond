@@ -22,6 +22,8 @@ thẳng. Phần chạm hệ ở hop_thu.py, hop_thu_don.py, hop_thu_tro_ly.py.
 import re
 import unicodedata
 
+from vagabond import pancake_tin_thuan as P
+
 KENH = ("facebook", "instagram", "zalo", "whatsapp")
 TEN_KENH = {"facebook": "Facebook", "instagram": "Instagram", "zalo": "Zalo", "whatsapp": "WhatsApp"}
 
@@ -1304,9 +1306,20 @@ def ket_qua_dang_ky_trang(j):
 
 # v743 (anh Việt 08/12/2026): bật kênh và khai khoá Meta làm ngay trên màn Trợ lý trả
 # lời khách, mục Kết nối kênh, thay cho trang Desk (anh không mở được Desk).
-O_KET_NOI_BAT = ("bat", "len_don_erp", "sua_don_pancake", "fb_nhan", "fb_gui", "ig_nhan", "ig_gui", "zl_nhan", "zl_gui", "wa_nhan", "wa_gui")
-O_KET_NOI_KHOA = ("meta_verify_token", "meta_app_secret")
-TEN_KHOA = {"meta_verify_token": "Verify token Messenger", "meta_app_secret": "App Secret của ứng dụng Meta"}
+O_KET_NOI_BAT = ("bat", "len_don_erp", "don_ve_erp", "sua_don_pancake", "fb_nhan", "fb_gui", "ig_nhan", "ig_gui", "zl_nhan", "zl_gui", "wa_nhan", "wa_gui")
+O_KET_NOI_KHOA = ("meta_verify_token", "meta_app_secret", "pc_fb_ma", "pc_ig_ma")
+TEN_KHOA = {"meta_verify_token": "Verify token Messenger", "meta_app_secret": "App Secret của ứng dụng Meta",
+	"pc_fb_ma": "Mã truy cập trang Facebook trên Pancake", "pc_ig_ma": "Mã truy cập trang Instagram trên Pancake"}
+# Mã truy cập trang của Pancake là chuỗi JWT, dài hơn khoá Meta.
+TRAN_KHOA = {"pc_fb_ma": 2000, "pc_ig_ma": 2000}
+
+
+def loi_hai_cong_tac_don(c):
+	"""v964: "Mọi đơn thành đơn đặt trước ERP" (đơn vẫn qua Pancake) và "Lên đơn chat vào ERP" (đơn
+	chat không qua Pancake) là hai đường khác nhau, bật cả hai thì đơn chat không có vận đơn."""
+	if str(c.get("don_ve_erp") or 0) == "1" and str(c.get("len_don_erp") or 0) == "1":
+		return ["Chỉ bật một trong hai: Mọi đơn thành đơn đặt trước ERP, hoặc Lên đơn chat vào ERP."]
+	return []
 
 
 def kiem_ket_noi(d):
@@ -1329,10 +1342,22 @@ def kiem_ket_noi(d):
 			chu = "" if v is None else str(v).strip()
 			if not chu:
 				continue
-			if len(chu) > 200 or re.search(r"\s", chu):
-				loi.append("%s không được có dấu cách và dài tối đa 200 ký tự." % TEN_KHOA[k])
+			tran = TRAN_KHOA.get(k, 200)
+			if len(chu) > tran or re.search(r"\s", chu):
+				loi.append("%s không được có dấu cách và dài tối đa %d ký tự." % (TEN_KHOA[k], tran))
 				continue
 			ra[k] = chu
+		elif k in P.O_NGUON:
+			if v in P.NGUON:
+				ra[k] = v
+			else:
+				loi.append("Nguồn tin chỉ chọn Meta hoặc Pancake.")
+		elif k in P.O_TRANG:
+			chu = "" if v is None else str(v).strip()
+			if chu and not P.RE_TRANG.match(chu):
+				loi.append("Mã trang trên Pancake chỉ gồm chữ số (Instagram có igo_ đứng trước).")
+			else:
+				ra[k] = chu
 		else:
 			loi.append("Ô %s không sửa ở đây được." % k)
 	for k in d.get("xoa_khoa") or []:

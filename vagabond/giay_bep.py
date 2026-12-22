@@ -8,8 +8,8 @@ import frappe
 
 from vagabond.giay_bep_thuan import (
 	LOAI_MAU, MAU_CAN_ME, MAU_SO_KHO, MAU_SO_LENH, MAU_XUAT_EVENT, TOI_DA_MON, TOI_DA_TO,
-	PHAN_YCSX, bung_ycsx, chia_ycsx, doc_danh_sach_ma, html_can_me_in_san, html_can_me_trong, html_danh_muc,
-	html_danh_muc_nvl, html_tinh, html_ycsx_danh_sach, la_btp_can, nhom_cua, sap_ycsx, so_luong_kho, so_to_trong,
+	PHAN_YCSX, TOI_DA_CHON, bung_ycsx, chia_ycsx, doc_danh_sach_ma, html_can_me_chon, html_can_me_in_san, html_can_me_trong, html_danh_muc,
+	html_danh_muc_nvl, html_tinh, html_so_kho_ycsx, la_btp_can, nhom_cua, sap_ycsx, so_luong_kho, so_to_trong,
 	ten_gon,
 )
 
@@ -21,12 +21,12 @@ def _btp_dang_dung():
 	if not boms:
 		return {}
 	items = {i.name: i for i in frappe.get_all("Item", filters={"name": ["in", [b.item for b in boms]]},
-		fields=["name", "item_name", "disabled"], limit_page_length=0)}
+		fields=["name", "item_name", "disabled", "image"], limit_page_length=0)}
 	ra = {}
 	for b in boms:
 		it = items.get(b.item)
 		if it and la_btp_can(b.item, it.item_name, b.uom, it.disabled):
-			ra[b.item] = {"ma": b.item, "ten": it.item_name, "bom": b.name}
+			ra[b.item] = {"ma": b.item, "ten": it.item_name, "bom": b.name, "anh": it.image or ""}
 	return ra
 
 
@@ -62,7 +62,8 @@ def danh_sach_btp():
 	"""Bán thành phẩm cho ô chọn của màn In giấy cho bếp."""
 	_kiem_quyen()
 	ds = sorted(_btp_dang_dung().values(), key=lambda d: ten_gon(d["ten"]).lower())
-	return {"ds": [{"ma": d["ma"], "ten": ten_gon(d["ten"]), "nhom": nhom_cua(d["ma"], d["ten"])} for d in ds]}
+	return {"ds": [{"ma": d["ma"], "ten": ten_gon(d["ten"]), "nhom": nhom_cua(d["ma"], d["ten"]), "anh": d.get("anh") or ""}
+		for d in ds]}
 
 
 @frappe.whitelist()
@@ -149,7 +150,7 @@ def _ycsx(ngay):
 	can, khong = bung_ycsx(mon, bom_cua)
 	ma_can = list(can)
 	items = {i.name: i for i in frappe.get_all("Item", filters={"name": ["in", ma_can + khong or [""]]},
-		fields=["name", "item_name", "stock_uom", "disabled"], limit_page_length=0)}
+		fields=["name", "item_name", "stock_uom", "disabled", "image"], limit_page_length=0)}
 	ds, khong_ten = [], []
 	for m in ma_can:
 		it = items.get(m)
@@ -159,7 +160,7 @@ def _ycsx(ngay):
 		if not b:
 			khong_ten.append("%s (bán thành phẩm, chưa có công thức)" % ten_gon(it.item_name))
 			continue
-		ds.append({"ma": m, "ten": it.item_name, "me": b["me"], "can": can[m]["can"], "bom": b["bom"]})
+		ds.append({"ma": m, "ten": it.item_name, "me": b["me"], "can": can[m]["can"], "bom": b["bom"], "anh": it.image or ""})
 	khong_ten = sorted((items[m].item_name if m in items else m) for m in khong) + khong_ten
 	chac, nho = chia_ycsx(sap_ycsx(ds))
 	return {"ngay": d, "so_phieu": so_phieu, "so_mon": len(mon), "chac": chac, "nho": nho, "khong_ten": khong_ten}
@@ -170,8 +171,10 @@ def tom_tat_ycsx(ngay):
 	"""Số tờ máy soạn được từ phiếu Yêu cầu sản xuất của ngày, cho màn In giấy cho bếp."""
 	_kiem_quyen()
 	k = _ycsx(ngay)
+	ds = [{"ma": b["ma"], "ten": ten_gon(b["ten"]), "can": round(float(b["can"])), "me": float(b["me"] or 0), "anh": b.get("anh") or "",
+		"chac": 1 if i < len(k["chac"]) else 0} for i, b in enumerate(k["chac"] + k["nho"])]
 	return {"so_phieu": k["so_phieu"], "so_mon": k["so_mon"], "chac": len(k["chac"]), "nho": len(k["nho"]),
-		"khong": len(k["khong_ten"]), "trong": so_to_trong(len(k["khong_ten"]))}
+		"khong": len(k["khong_ten"]), "trong": so_to_trong(len(k["khong_ten"])), "ds": ds}
 
 
 @frappe.whitelist()
@@ -182,7 +185,7 @@ def tep_ycsx(ngay, phan):
 		frappe.throw("Chưa có tệp này.")
 	k = _ycsx(ngay)
 	if phan == "danh_sach":
-		return {"html": html_ycsx_danh_sach(frappe.utils.formatdate(k["ngay"], "dd/MM/yyyy"), k["so_phieu"],
+		return {"html": html_so_kho_ycsx(frappe.utils.formatdate(k["ngay"], "dd/MM/yyyy"), k["so_phieu"],
 			k["so_mon"], k["chac"], k["nho"], k["khong_ten"])}
 	if phan == "trong":
 		so_to = so_to_trong(len(k["khong_ten"]))
@@ -199,3 +202,34 @@ def tep_ycsx(ngay, phan):
 			{"ma": i.item_code, "ten": i.item_name, "sl": i.qty, "dvt": i.uom, "note": i.get("custom_note") or ""}
 			for i in bom.items]})
 	return {"html": html_can_me_in_san(cac_btp, 1), "so_to": len(cac_btp)}
+
+
+@frappe.whitelist()
+def tep_can_me_chon(ma=None, so_trong=0):
+	"""Phiếu cân mẻ cho các món bếp đánh dấu Làm hôm nay trên tờ tồn, kèm số tờ trống, một lần in.
+
+	Món nào cũng phải có công thức đang dùng; không bắt món nằm trong danh sách máy soạn
+	(bếp có thể làm thêm món ngoài phiếu Yêu cầu sản xuất)."""
+	_kiem_quyen()
+	cac_ma = doc_danh_sach_ma(ma)
+	try:
+		so_trong = int(so_trong or 0)
+	except (TypeError, ValueError):
+		so_trong = -1
+	if not 0 <= so_trong <= TOI_DA_MON:
+		frappe.throw("Số tờ trống từ 0 tới %d." % TOI_DA_MON)
+	if not cac_ma and not so_trong:
+		frappe.throw("Chọn món bếp làm hôm nay hoặc số tờ trống để in.")
+	if len(cac_ma) > TOI_DA_CHON:
+		frappe.throw("Mỗi lần in tối đa %d món. Bỏ bớt rồi in đợt sau." % TOI_DA_CHON)
+	co = _btp_dang_dung() if cac_ma else {}
+	thieu = [m for m in cac_ma if m not in co]
+	if thieu:
+		frappe.throw("Không có công thức đang dùng cho: %s. Soạn lại rồi chọn lại." % ", ".join(thieu[:5]))
+	cac_btp = []
+	for m in cac_ma:
+		b = frappe.get_doc("BOM", co[m]["bom"])
+		cac_btp.append({"ma": m, "ten": co[m]["ten"], "dong": [
+			{"ma": i.item_code, "ten": i.item_name, "sl": i.qty, "dvt": i.uom, "note": i.get("custom_note") or ""}
+			for i in b.items]})
+	return {"html": html_can_me_chon(cac_btp, so_trong), "so_to": len(cac_btp) + so_trong}

@@ -105,9 +105,6 @@ function tlhTrangThai(x) {
   if (!+x.thieu) return { chu: 'Đủ người', mau: 'x', nut: '' };
   return { chu: 'Thiếu ' + x.thieu + ' người', mau: x.ly_do ? 'x' : 'r', nut: x.ly_do ? '' : 'nhan', phu: x.ly_do || '' };
 }
-function tlhNut(thuoc, chu, chinh) {
-  return '<button type="button" ' + thuoc + ' style="flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:' + (chinh ? '0' : '1px solid #98a2b3') + ';background:' + (chinh ? '#0d9488' : '#fff') + ';color:' + (chinh ? '#fff' : '#175cd3') + ';font-size:14px;font-weight:700;cursor:pointer">' + chu + '</button>';
-}
 function tlhVe() {
   var kq = dkKq, s = dkS, lc = kq.lua_chon || [];
   var tuan = '<div class="card" style="padding:6px 8px;display:flex;flex-direction:row;align-items:center"><button type="button" data-dktuan="-7" aria-label="Tuần trước" style="min-width:44px;min-height:44px;border:0;background:none;font-size:20px;cursor:pointer">‹</button>' +
@@ -142,7 +139,6 @@ function tlhTheLich(kq) {
   });
   return the.slice(0, 2).join('') + (the.length > 2 ? '<details><summary class="card" style="' + TLH_GON + '">Còn ' + (the.length - 2) + ' ca đang nhường · Xem thêm</summary>' + the.slice(2).join('') + '</details>' : '');
 }
-var TLH_GON = 'padding:0 16px;min-height:48px;display:flex;align-items:center;font-size:14px;font-weight:700;color:#175cd3;cursor:pointer';
 /* THUẦN: ca mình đã nhường xong, chỉ để đọc: một dòng đếm số, bấm mới mở, đặt dưới danh sách ca (Codex #938, mục 17). */
 function tlhDaNhuong(kq) {
   var ds = (kq || {}).da_nhuong || [];
@@ -181,4 +177,14 @@ async function tlhBam(e, veLai) {
     return true;
   }
   return false;
+}
+
+/* ==================== v955 Lịch tự chạy mỗi tuần (lich_tu_chay.py) ==================== */
+var TLH_THU = [[3, 'Thứ Năm'], [4, 'Thứ Sáu'], [5, 'Thứ Bảy'], [6, 'Chủ Nhật']];
+/* THUẦN: ô chọn ngày, giờ gửi trong Cài đặt bộ phận; nói luôn các mốc tính lùi từ đó. */
+function tlhGioGui(b) {
+  var ten = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ Nhật'], t = +b.gui_thu;
+  return '<div style="padding:10px 0;border-top:1px solid #f2f4f7"><div style="font-size:14px;font-weight:700;margin-bottom:6px">Gửi lịch tuần sau vào</div>' +
+    '<div style="display:flex;flex-direction:row;flex-wrap:wrap;gap:7px">' + TLH_THU.map(function (x) { return ccNutChip('data-tlthu="' + x[0] + '"', x[1], null, x[0] === t, '#0f2b46'); }).join('') + '</div></div>' +
+    cdcO('gui_gio', 'Giờ gửi', b.gui_gio, 'Lặp lịch ' + ten[t - 3] + ', nhắc ' + ten[t - 2] + ', mời người rảnh 18:00 ' + ten[t - 1] + ', gửi ' + ten[t] + '. Trước giờ gửi vẫn sửa tay được.', 'time');
 }

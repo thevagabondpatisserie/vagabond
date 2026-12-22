@@ -14,6 +14,7 @@
   "chay_luc",
   "xong_luc",
   "da_xem",
+  "lan_nay",
   "sec_tien",
   "tien_that",
   "giu",
@@ -89,6 +90,13 @@
    "default": "0"
   },
   {
+   "fieldname": "lan_nay",
+   "fieldtype": "Small Text",
+   "label": "Lần này làm gì",
+   "read_only": 1,
+   "description": "Người chạy dặn thêm cho riêng lần chạy này (v941)."
+  },
+  {
    "fieldname": "sec_tien",
    "fieldtype": "Section Break",
    "label": "Tiền AI"
@@ -134,7 +142,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-19 16:00:00.000000",
+ "modified": "2026-12-22 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Atelier Lan Chay",

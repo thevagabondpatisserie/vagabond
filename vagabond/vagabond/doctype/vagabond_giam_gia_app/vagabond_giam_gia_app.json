@@ -1,0 +1,229 @@
+{
+ "actions": [],
+ "creation": "2026-12-22 18:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "kenh",
+  "merchant",
+  "ten_cua_hang",
+  "item",
+  "ten_mon",
+  "anh",
+  "muc",
+  "tu_ngay",
+  "den_ngay",
+  "trang_thai",
+  "so",
+  "ghi_chu",
+  "ly_do_tra",
+  "ly_do_huy",
+  "nguoi_lap",
+  "nguoi_duyet",
+  "duyet_luc",
+  "nguoi_cai",
+  "cai_luc",
+  "nhat_ky",
+  "ban_luu",
+  "khoa_tao"
+ ],
+ "fields": [
+  {
+   "fieldname": "kenh",
+   "fieldtype": "Data",
+   "label": "Sàn",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "merchant",
+   "fieldtype": "Data",
+   "label": "Mã cửa hàng trên sàn",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "ten_cua_hang",
+   "fieldtype": "Data",
+   "label": "Cửa hàng",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "item",
+   "fieldtype": "Link",
+   "label": "Món",
+   "read_only": 1,
+   "options": "Item",
+   "search_index": 1
+  },
+  {
+   "fieldname": "ten_mon",
+   "fieldtype": "Data",
+   "label": "Tên món",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "anh",
+   "fieldtype": "Small Text",
+   "label": "Ảnh món",
+   "read_only": 1
+  },
+  {
+   "fieldname": "muc",
+   "fieldtype": "Int",
+   "label": "Mức giảm (%)",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "tu_ngay",
+   "fieldtype": "Date",
+   "label": "Từ ngày",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "den_ngay",
+   "fieldtype": "Date",
+   "label": "Đến ngày",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Data",
+   "label": "Trạng thái",
+   "read_only": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "so",
+   "fieldtype": "Long Text",
+   "label": "Số lúc gửi duyệt",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "ghi_chu",
+   "fieldtype": "Small Text",
+   "label": "Ghi chú",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ly_do_tra",
+   "fieldtype": "Small Text",
+   "label": "Lý do trả lại",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ly_do_huy",
+   "fieldtype": "Small Text",
+   "label": "Lý do huỷ hoặc dừng",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi_lap",
+   "fieldtype": "Link",
+   "label": "Người lập",
+   "read_only": 1,
+   "options": "User"
+  },
+  {
+   "fieldname": "nguoi_duyet",
+   "fieldtype": "Link",
+   "label": "Người duyệt",
+   "read_only": 1,
+   "options": "User"
+  },
+  {
+   "fieldname": "duyet_luc",
+   "fieldtype": "Datetime",
+   "label": "Duyệt lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi_cai",
+   "fieldtype": "Link",
+   "label": "Người cài trên sàn",
+   "read_only": 1,
+   "options": "User"
+  },
+  {
+   "fieldname": "cai_luc",
+   "fieldtype": "Datetime",
+   "label": "Cài lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nhat_ky",
+   "fieldtype": "Long Text",
+   "label": "Nhật ký",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "ban_luu",
+   "fieldtype": "Int",
+   "label": "Lần lưu",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "khoa_tao",
+   "fieldtype": "Data",
+   "label": "Khoá chống tạo trùng",
+   "read_only": 1,
+   "hidden": 1,
+   "unique": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-22 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Giam Gia App",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "print": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1
+  },
+  {
+   "role": "Marketing",
+   "read": 1,
+   "print": 1,
+   "report": 1
+  },
+  {
+   "role": "Giám đốc",
+   "read": 1,
+   "print": 1,
+   "report": 1
+  },
+  {
+   "role": "AP Giám đốc",
+   "read": 1,
+   "print": 1,
+   "report": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "print": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "format:GGA-{YY}-{####}",
+ "title_field": "ten_mon",
+ "track_changes": 1
+}

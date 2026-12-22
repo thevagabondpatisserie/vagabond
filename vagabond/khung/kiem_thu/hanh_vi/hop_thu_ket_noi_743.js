@@ -35,7 +35,10 @@ vm.createContext(ctx);
 vm.runInContext(src, ctx);
 
 function kn(sua) {
-  return { sua: sua, bat: 1, khoa: { meta_verify_token: 0, meta_app_secret: 0, wa_app_secret: 1, zalo_oa_khoa_webhook: 0 },
+  return { sua: sua, bat: 1, don_ve_erp: 0, len_don_erp: 0,
+    pancake: [['facebook', 'Facebook', 'fb'], ['instagram', 'Instagram', 'ig']].map(function (x) {
+      return { kenh: x[0], ten: x[1], o_nguon: x[2] + '_nguon', o_trang: 'pc_' + x[2] + '_trang', o_ma: 'pc_' + x[2] + '_ma', nguon: 'Meta', trang: '', co_ma: 0, tt: {} };
+    }), khoa: { meta_verify_token: 0, meta_app_secret: 0, wa_app_secret: 1, zalo_oa_khoa_webhook: 0 },
     kenh: [['facebook', 'Facebook', 'fb', 1, 1], ['instagram', 'Instagram', 'ig', 0, 0], ['zalo', 'Zalo', 'zl', 0, 0], ['whatsapp', 'WhatsApp', 'wa', 0, 0]].map(function (x) {
       return { ma: x[0], ten: x[1], o_nhan: x[2] + '_nhan', o_gui: x[2] + '_gui', nhan: x[3], gui: x[4] };
     }) };

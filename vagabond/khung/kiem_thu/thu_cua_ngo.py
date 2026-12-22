@@ -90,7 +90,7 @@ CUA_NGO = {
 	# v699: onboard nhân viên mới và Cài đặt nhân sự (nhân sự đợt 1a, #632).
 	"onboard.py": ["xem", "luu", "duyet", "tra_lai", "gui", "pns_duyet", "pns_tra_lai", "cai_dat_xem", "cai_dat_luu"],
 	# v701: hồ sơ nhân sự người mới tự hoàn thiện (nhân sự đợt 1b).
-	"ho_so_nhan_su.py": ["cua_toi", "xem", "dong_y", "luu_phan", "luu_cong_viec", "tai_tep", "xoa_tep", "xem_tep", "gui", "duyet", "tra_lai",
+	"ho_so_nhan_su.py": ["cua_toi", "xem", "dong_y", "luu_phan", "luu_cong_viec", "tai_tep", "xoa_tep", "mo_lai_tep", "xem_tep", "gui", "duyet", "tra_lai",
 		"ngan_hang_chon", "gui_lai_thu_moi"],
 	# v702: đánh giá thử việc, báo Phòng Nhân sự ký hợp đồng và ô Nhân viên (nhân sự đợt 1c).
 	"thu_viec.py": ["mo", "xem", "luu", "duyet", "tra_lai", "gui", "pns_xong", "pns_tra_lai", "nhan_vien", "ghi_nhan_tv", "chay_thu_ct", "ghi_ct"],
@@ -111,6 +111,8 @@ CUA_NGO = {
 	# v896 Pâtisserie University: đề hôm nay, trả lời, tổng quan (chỉ đọc hoặc ghi của chính mình).
 	"dao_tao.py": ["luot_hom_nay", "tra_loi", "tong_quan"],
 	"dao_tao_soan.py": ["danh_sach", "luu", "doi_trang_thai", "nhap_nhieu"],
+	"lich_tu_chay.py": ["nguoi_cho", "xep_vao"],
+	"tang_ca.py": ["gui", "khong"],
 	"tu_lo_lich.py": ["nhan_ca", "nhuong_ca", "thoi_nhuong", "nhan_nhuong"],
 	"cham_cong.py": ["cai_dat_xem", "cai_dat_luu", "ap_goi_y_diem", "cua_toi", "dong_y", "cham", "xem_anh", "anh_dang_ky", "lich_toi", "dong_nghiep",
 		"ds_nguoi", "xep_lich_xem", "xep_them", "xep_bo", "xep_doi", "chep_tuan_truoc", "gui_lich", "bang_cong", "sua_gio", "chi_tiet_ca", "khoa_ky", "xuat", "dang_ky_xem", "dang_ky_gui", "xep_nhan", "xep_nhan_het",
@@ -119,6 +121,8 @@ CUA_NGO = {
 	"bao_cao_ns.py": ["cai_dat_tong_quan", "bao_cao_tong_quan", "xuat_excel"],
 	"yeu_cau_ns.py": ["gui", "ds_duyet", "xu_ly"],
 	# v794: tệp tính lương, khoá kỳ tự động; phiếu biến động nhân sự.
+	"lich_su_ns.py": ["tu_sua", "doi_tai_khoan", "xu_ly_tai_khoan"],
+	"trang_doi_tac_ns.py": ["gui_ma", "xac_thuc", "thoat", "du_lieu", "chi_tiet", "tai_excel", "quan_ly", "cap", "bat_tat", "hien_nguoi"],
 	"luong_ky.py": ["tinh_trang", "gui_lai", "tai_tep"],
 	"bien_dong_ns.py": ["ds", "nguoi_chon", "cu_cua", "tao", "xu_ly"],
 	"tuyen_dung.py": ["vi_tri_cong_khai", "ung_tuyen", "tong_quan", "dem_cho_goi", "luu_vi_tri", "bat_tat_vi_tri",
@@ -136,9 +140,23 @@ CUA_NGO = {
 	# v662 (anh Việt 15/11): bài đăng mạng xã hội, Marketing soạn, duyệt, đăng tay.
 	# v668 Gợi ý mua thêm: hai cửa cho trang khách, các cửa màn Món đi kèm.
 	"goi_y_mua.py": ["bao_cao_goi_y", "cap_quay", "danh_muc", "dat_muc_giu", "doi_nhieu", "duoi_muc_giu", "goi_y_dat_truoc", "luu_cai_dat", "luu_cap", "man_hinh"],
+	# v949 Brief thiết kế: quyền theo brief_thiet_ke.quyen ở máy chủ (người soạn, người duyệt, đúng người được giao).
+	"brief_thiet_ke.py": ["cai_dat", "chi_tiet", "danh_dau", "danh_sach", "duyet", "gop_y", "huy", "nhan", "nop", "sua", "tao", "tao_bai", "tra_lai", "xoa_gop_y"],
+	# v954 Kế hoạch marketing: quyền theo ke_hoach_marketing.quyen ở máy chủ (người lập, đúng người được giao việc, giám đốc).
+	"ke_hoach_marketing.py": ["cai_dat", "chi_tiet", "danh_dau", "danh_sach", "duyet", "ghi_chi", "huy", "lich", "lich_ky", "luu_viec", "sua", "tao", "tao_bai", "tra_lai", "xoa_chi", "xoa_viec"],
+	# v958 Giảm giá Food App: xem như Lãi và quảng cáo Food App, lập Marketing, duyệt giám đốc.
+	"giam_gia_app.py": ["chi_tiet", "da_cai", "danh_sach", "de_xuat", "dung_som", "duyet", "gui", "huy", "tra_lai"],
+	# v956 Tìm khách sỉ: Marketing, Sales, quản lý, giám đốc (tim_khach_si._kiem).
+	"tim_khach_si.py": ["cai_dat", "chi_tiet", "danh_sach", "lien_he", "sua", "tao"],
+	"chu_len_hinh.py": ["goi_y"],
+	"y_tuong_marketing.py": ["bo", "danh_sach", "luu", "viet_bai"],
 	"bai_dang.py": ["cai_dat", "da_dang", "doi_moc", "dong_bo_goc", "duyet", "gio_trong", "gui_duyet", "huy", "lich", "luu", "nhap_tep", "soan_ai",
 		"tao", "them_anh", "thu_lai", "tra_ve", "xem", "xoa_anh",
 		# v666 Sổ chủ đề, gắn sao, gửi giám đốc duyệt.
+		# v957 AI gợi ý tiêu đề, chủ đề (chỉ trả lựa chọn, không ghi).
+		"goi_y_ai",
+		# v957 Điền giúp cả bài: chỉ điền ô còn trống của bài đang soạn, không duyệt, không đăng.
+		"dien_giup",
 		"gui_giam_doc", "gd_dong_y", "gd_tra_lai", "gan_sao", "chu_de_ds", "chu_de_luu",
 		# v774 AI sửa theo góp ý, câu mở bài, giọng văn AI Marketing tự sửa.
 		"viet_lai_ai", "dung_mo_bai", "giong_ai", "luu_giong_ai"],
@@ -146,6 +164,8 @@ CUA_NGO = {
 	# quản trị hệ thống, đường trả về đòi mã trạng thái gắn với người bấm).
 	"mxh.py": ["gg_bat_dau", "gg_ket_noi_xong"],
 	"zalo_kich_ban.py": ["ds_kich_ban", "luu_kich_ban", "kiem_mau_zalo", "ds_tin", "gui_thu"],
+	# v964 màn Mẫu tin Zalo: xem mở cho CRM_XEM, gửi thử và soạn mẫu chỉ CRM_LAP.
+	"mau_zalo.py": ["ds", "xem", "gui_thu", "mo_ban", "luu_ban", "xoa_ban", "hoi_lai", "gui_duyet"],
 	# v621: trang thành viên. Mọi hàm mở cho khách vãng lai, tự xác thực bằng
 	# cookie phiên OTP; luu_ho_so, doi_anh, nhan_qua chỉ sửa hồ sơ của số đã xác thực.
 	"thanh_vien.py": ["san_sang", "gui_ma", "xac_thuc", "thoat", "toi", "don_them", "the_le", "luu_ho_so", "doi_anh", "nhan_qua", "cap_vi_tv"],
@@ -621,7 +641,7 @@ CUA_NGO = {
 	"ke_hoach_mua.py": ["luu_du_ban", "luu_hao", "nhap_excel", "tao_yeu_cau_mua", "xem", "xuat_excel"],
 	# v859 phiếu Đề xuất công thức: tải tệp mẫu, đọc tệp Excel thành dữ liệu phiếu (không lưu).
 	"de_xuat_cong_thuc_excel.py": ["doc_excel", "mau_excel"],
-	"giay_bep.py": ["danh_sach_btp", "tep_in", "tom_tat_ycsx", "tep_ycsx"],
+	"giay_bep.py": ["danh_sach_btp", "tep_in", "tom_tat_ycsx", "tep_ycsx", "tep_can_me_chon"],
 	# v880 chụp trang sổ công thức: lưu ảnh vào phiếu nháp rồi máy đọc nền; đọc lại khi lỗi.
 	"doc_so_cong_thuc.py": ["doc_anh", "doc_lai"],
 	# v916 Ký hiệu viết tắt của Bếp (anh Việt 19/12/2026): cả ba cửa kiểm vai lập phiếu đề xuất.
@@ -894,7 +914,8 @@ CUA_NGO = {
 	# `tro_ly_so_tay.py` truoc v554 KHONG mo cua nao. Tu v554 mo dung MOT cua
 	# `doc_so_tay` cho man So tay: chi doc tep .md trong thu muc so_tay, khong
 	# cham du lieu nghiep vu, ai dang nhap cung xem duoc.
-	"tro_ly.py": ["bao_loi", "cai_dat", "danh_sach_mo_hinh", "hoi", "luu_cai_dat"],
+	"tro_ly.py": ["bao_loi", "cai_dat", "cau_thieu", "danh_dau_bo_sung", "danh_sach_mo_hinh", "hoi", "luu_cai_dat"],
+	"tro_ly_ai_thuan.py": [],
 	"tro_ly_so_tay.py": ["doc_so_tay"],
 	# Huong dan che bien di kem moi BOM (them 25/08/2026, v301).
 	"huong_dan_che_bien.py": [
@@ -975,6 +996,10 @@ CUA_NGO = {
 	"tim_don_vi.py": ["tim_uom"],
 	# v729 Chat tư vấn khách đa kênh. meta là webhook Meta (khách vãng lai, kiểm chữ ký
 	# X-Hub-Signature-256); mọi hàm còn lại kiểm vai Sales ở máy chủ.
+	# v964: nút Thử kết nối Pancake, chỉ System Manager; chỉ đọc hội thoại một ngày, không ghi.
+	"pancake_tin.py": ["thu_ket_noi"],
+	# v964: Đã báo bếp, cùng nhóm người với màn Quản lý đơn hàng đặt trước (so_don._kiem_quyen); chỉ chốt dấu YCSX.
+	"don_ve_erp.py": ["da_bao_bep"],
 	"hop_thu_khach.py": ["bo_du_thao", "bo_noi_khach", "cai_dat", "dang_ky_trang", "danh_sach", "dem", "doi_giai_doan", "doi_sales", "ds_sales", "ghi_chu", "giai_doan", "gui", "gui_mon", "hua_nhan_lai", "luu_cai_dat", "luu_ket_noi", "luu_tru", "meta", "mo", "noi_khach", "thong_tin", "tim_khach"],
 	# v780 Sửa đơn đã lên (anh Việt chọn 1A, 10/12/2026).
 	"sua_don.py": ["cap_nhat_don", "mo_sua_don", "xem_sua"],

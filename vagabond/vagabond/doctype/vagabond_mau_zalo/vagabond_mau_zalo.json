@@ -1,0 +1,108 @@
+{
+ "actions": [],
+ "autoname": "MTZ-.#####",
+ "creation": "2026-12-22 18:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "ten_mau",
+  "trang_thai",
+  "ma_mau",
+  "cb1",
+  "luc_gui",
+  "nguoi_gui",
+  "lan_gui",
+  "sec_nd",
+  "ket_qua",
+  "noi_dung"
+ ],
+ "fields": [
+  {
+   "fieldname": "ten_mau",
+   "fieldtype": "Data",
+   "label": "Tên mẫu",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái gửi",
+   "read_only": 1,
+   "options": "Nháp\nĐang gửi\nĐã gửi Zalo",
+   "default": "Nháp",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "ma_mau",
+   "fieldtype": "Data",
+   "label": "Mã mẫu trên Zalo",
+   "read_only": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "luc_gui",
+   "fieldtype": "Datetime",
+   "label": "Lúc gửi Zalo",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi_gui",
+   "fieldtype": "Link",
+   "label": "Người gửi",
+   "read_only": 1,
+   "options": "User"
+  },
+  {
+   "fieldname": "lan_gui",
+   "fieldtype": "Int",
+   "label": "Số lần gửi",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_nd",
+   "fieldtype": "Section Break",
+   "label": "Nội dung"
+  },
+  {
+   "fieldname": "ket_qua",
+   "fieldtype": "Small Text",
+   "label": "Kết quả lần gửi gần nhất",
+   "read_only": 1
+  },
+  {
+   "fieldname": "noi_dung",
+   "fieldtype": "Long Text",
+   "label": "Bản soạn",
+   "read_only": 1,
+   "description": "Hệ thống tự ghi. Sửa ở app, màn Mẫu tin Zalo."
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-22 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Mau Zalo",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "report": 1,
+   "role": "System Manager"
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "ten_mau",
+ "track_changes": 1
+}

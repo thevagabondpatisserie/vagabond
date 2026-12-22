@@ -570,7 +570,9 @@ def dong_phieu_dat(ngay=None):
 	bộ 5 phút có đo lại cột giữ chỗ, nên số sai nhiều nhất là 5 phút rồi tự
 	đúng. Đây là lý do nhịp đó phải gọi `_ghi_giu_cho`, đừng ai gỡ ra.
 	"""
-	loc = {"docstatus": 1, "status": ["not in", list(TT_NHA_CHO)]}
+	# v964: phiếu đặt sinh từ đơn Pancake (vgb_pc_id) không đếm ở đây: Kiểm bánh đã
+	# đếm chính đơn Pancake đó ở cột Đã đặt, đếm nữa là trừ hai lần.
+	loc = {"docstatus": 1, "status": ["not in", list(TT_NHA_CHO)], "vgb_pc_id": ["is", "not set"]}
 	cha = frappe.get_all(SO, filters=loc, pluck="name", limit_page_length=0)
 	if not cha:
 		return []
@@ -626,7 +628,7 @@ def dong_tieu_thu(tu, den):
 	dong = frappe.db.sql(
 		"""select i.name, i.parent, i.item_code, i.delivery_date, i.qty, i.delivered_qty, s.status as trang_thai
 		from `tabSales Order Item` i join `tabSales Order` s on s.name = i.parent
-		where s.docstatus = 1 and s.status != 'Cancelled' and i.delivery_date >= %s and i.delivery_date < %s""",
+		where s.docstatus = 1 and s.status != 'Cancelled' and ifnull(s.vgb_pc_id, '') = '' and i.delivery_date >= %s and i.delivery_date < %s""",
 		(str(getdate(tu)), str(getdate(den) + timedelta(days=banh_si.LAM_SOM_NHAT))), as_dict=True)
 	dong = [dict(d, delivery_date=str(d.get("delivery_date") or "")) for d in dong]
 	dong = loc_theo_ngay(doi_sang_ngay_lam(dong, banh_si.ngay_lam_cua_don(

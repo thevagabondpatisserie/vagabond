@@ -39,6 +39,9 @@ VIEC_TINH_LUOT = ("Xem trước", "Sửa bằng lời")
 PHAN_HE_CHAY = {
 	"thu_mua": {"chay": tm.chay},
 }
+# Phân hệ tạo được app. "chung" (v941, anh Việt 22/12/2026) là App AI của mọi bộ phận: không có bộ chạy
+# app dựng sẵn nên không nằm trong PHAN_HE_CHAY.
+PHAN_HE_TAO = tuple(PHAN_HE_CHAY) + ("chung",)
 
 
 # ------------------------------------------------------------------ cài đặt, quyền
@@ -68,7 +71,24 @@ def duoc_phan_he(phan_he, nguoi=None):
 	if phan_he == "thu_mua":
 		from vagabond import quyen_phan_he
 		return quyen_phan_he.duoc_thu_mua(nguoi)
+	if phan_he == "chung":
+		return la_noi_bo(nguoi)
 	return False
+
+
+def la_noi_bo(nguoi=None):
+	"""Tài khoản của người làm ở tiệm, đang bật (v941). Một phép với màn Sổ tay và Quản lý người dùng
+	(nguoi_dung.trong_pham_vi_quan_ly): tài khoản nội bộ luôn qua; tài khoản web chỉ qua khi giữ vai trong
+	gói chức vụ. Khách hàng, nhà cung cấp đăng nhập cổng web thì không."""
+	from vagabond.nguoi_dung import trong_pham_vi_quan_ly
+
+	nguoi = nguoi or frappe.session.user
+	if nguoi in (None, "", "Guest"):
+		return False
+	u = frappe.db.get_value("User", nguoi, ["enabled", "user_type"], as_dict=True)
+	if not u or not u.enabled:
+		return False
+	return bool(trong_pham_vi_quan_ly(u.user_type, frappe.get_roles(nguoi)))
 
 
 def _chan_neu_tat(cd=None):
@@ -80,6 +100,8 @@ def _chan_neu_tat(cd=None):
 
 
 def _chan_quyen(phan_he="thu_mua"):
+	if phan_he == "chung" and not duoc_phan_he(phan_he):
+		frappe.throw("App chỉ mở cho tài khoản nhân viên của tiệm đang dùng.", frappe.PermissionError)
 	if not duoc_phan_he(phan_he):
 		frappe.throw("Tài khoản của bạn không còn quyền phân hệ %s nên không dùng được app này. "
 			"Cần dùng thì báo quản trị hệ thống cấp lại chức vụ Thu mua." % ac.PHAN_HE.get(phan_he, {}).get("ten", phan_he),
@@ -252,6 +274,17 @@ def xem_truoc(cau=None, cau_hinh=None, mat_hang=None, name=None, loai=None):
 	if name:
 		doc = _app_cua_toi(name)
 		goc = _cau_hinh(doc)
+	elif not duoc_phan_he("thu_mua"):
+		# v941 (anh Việt 22/12/2026): người ngoài Thu mua tạo app thì mọi câu là App AI của mọi bộ phận.
+		# So giá, Theo dõi giá vẫn chỉ cho Thu mua (đọc báo giá nhà cung cấp).
+		_chan_quyen("chung")
+		if loai or mat_hang:
+			frappe.throw("So giá và Theo dõi giá chỉ mở cho người làm Thu mua. Bạn tả việc app cần làm để tạo App AI.",
+				frappe.PermissionError)
+		cau_s = str(cau or "").strip()
+		if not cau_s:
+			frappe.throw("Bạn nói hoặc gõ việc app cần làm.")
+		return {"app_ai": {"cau": cau_s[:aith.DAI_LOI_DAN]}}
 	else:
 		_chan_quyen("thu_mua")
 	_khoa_nguoi(nguoi)
@@ -467,7 +500,7 @@ def chia_se(name=None, bat=1):
 
 
 def _phan_he_duoc(nguoi=None):
-	return [p for p in PHAN_HE_CHAY if duoc_phan_he(p, nguoi)]
+	return [p for p in PHAN_HE_TAO if duoc_phan_he(p, nguoi)]
 
 
 def duoc_tao(nguoi=None):
@@ -555,13 +588,13 @@ def hieu_cau(cau=None):
 	cd = cai_dat()
 	tao = ac.la_cau_tao_app(cau) or ac.xin_app_chua_co(cau)
 	# v917: câu xin app không nói thẳng so giá, theo dõi giá thì là App AI tự do (trước đây báo "chưa có").
-	app_ai = tao and not aith.la_viec_gia_ro(cau)
+	# v941: người ngoài Thu mua nói so giá cũng đi App AI (So giá dựng sẵn chỉ cho Thu mua).
+	app_ai = tao and (not aith.la_viec_gia_ro(cau) or not duoc_phan_he("thu_mua"))
 	duoc = bool(not cd["tat"] and _phan_he_duoc())
 	ly_do = ""
 	if tao and not duoc:
 		ly_do = ("Vagabond Atelier đang tắt. Quản trị hệ thống bật lại ở Cài đặt Vagabond Atelier." if cd["tat"] else
-			"Tạo app hiện mở cho người có quyền Thu mua, đợt sau mở cho mọi bộ phận. "
-			"Cần dùng ngay thì báo quản trị hệ thống cấp chức vụ Thu mua.")
+			"Tạo app mở cho tài khoản nhân viên của tiệm. Tài khoản này chưa có chức vụ, báo quản trị hệ thống xếp chức vụ.")
 	return {"tao_app": tao, "chua_co": False, "duoc": duoc, "loai": aith.LOAI if app_ai else "",
 		"cau": ac.bo_chu_tao_app(cau) if tao else cau, "ly_do": ly_do}
 
@@ -1060,12 +1093,20 @@ def gui_email(name=None, k=None, toi=None, tieu_de=None, noi_dung=None, gui_lai=
 	if _dem_viec_hom_nay(nguoi, VIEC_EMAIL) >= TOI_DA_EMAIL_NGAY:
 		frappe.throw("Hôm nay bạn đã gửi đủ %d email xin báo giá từ Atelier. Mai gửi tiếp." % TOI_DA_EMAIL_NGAY)
 	cc = frappe.db.get_value("User", nguoi, "email") or ""
-	_gui_thu(d["ncc"], ds_toi, str(tieu_de).strip()[:140], tw.html_email(noi_dung), cc if tw.email_dung(cc) else "")
+	_gui_thu(d["ncc"], ds_toi, str(tieu_de).strip()[:140], _thu_xin_bao_gia(tieu_de, noi_dung), cc if tw.email_dung(cc) else "")
 	d.update({"email_luc": str(now_datetime()), "email_toi": ", ".join(ds_toi)})
 	_ghi_nguon(doc.name, ds)
 	doc.nguon_web = json.dumps(ds, ensure_ascii=False)
 	_ghi_nk(VIEC_EMAIL, app=doc.name, ket_qua="%s: %s" % (d.get("ncc"), ", ".join(ds_toi)))
 	return dict(_goi_nguon(doc), da_xep=1)
+
+
+def _thu_xin_bao_gia(tieu_de, noi_dung):
+	"""Chữ thu mua soạn, bọc khuôn thư chung với banner Yêu cầu báo giá."""
+	from vagabond import thu_khung as tk
+
+	return tk.khung(str(tieu_de or "").strip(), _tw().html_email(noi_dung), chan="ncc", nhan="Yêu cầu báo giá",
+		banner="yeu_cau_bao_gia")
 
 
 def _gui_thu(ncc, toi, tieu_de, html, cc):

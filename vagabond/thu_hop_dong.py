@@ -724,7 +724,7 @@ def gui_email(name=None, email=None):
 		cc=[EMAIL_KE_TOAN],
 		sender=EMAIL_SALES,
 		subject="%s - Phiếu thanh toán hợp đồng %s" % (TEN_TIEM, d.get("so_hop_dong") or ""),
-		message=_tk.khung("Phiếu thanh toán hợp đồng", than, chan="khach", nhan="Hợp đồng"),
+		message=_tk.khung("Phiếu thanh toán hợp đồng", than, chan="khach", nhan="Hợp đồng", banner="phieu_thanh_toan"),
 		attachments=[{"fname": tep["ten_file"], "fcontent": base64.b64decode(tep["b64"])}],
 		reference_doctype=DT,
 		reference_name=name,

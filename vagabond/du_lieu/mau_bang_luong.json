@@ -1,0 +1,3124 @@
+[
+{
+"sheet":"Salary",
+"dau":13,
+"cuoi":14,
+"o":[
+[
+13,
+1,
+"STT No."
+],
+[
+13,
+2,
+"Mã nhân viên Employee ID"
+],
+[
+13,
+3,
+"EE Subcode"
+],
+[
+13,
+4,
+"Tên nhân viên Staff Name"
+],
+[
+13,
+5,
+"Số CMND Citizen ID No"
+],
+[
+13,
+6,
+"Mã số thuế Tax Code"
+],
+[
+13,
+7,
+"Lương theo HĐ Contractual Gross Salary"
+],
+[
+13,
+10,
+"Ngày bắt đầu hợp đồng chính thức"
+],
+[
+13,
+13,
+"BHXH SI"
+],
+[
+13,
+14,
+"BHYT HI"
+],
+[
+13,
+15,
+"BHTN UI"
+],
+[
+13,
+16,
+"CKTN Thấp"
+],
+[
+13,
+17,
+"Giam tru ca nhan"
+],
+[
+13,
+18,
+"TU MEMBER"
+],
+[
+13,
+19,
+"Ngày công chuẩn trong tháng Standard working day of the month"
+],
+[
+13,
+20,
+"Ngày làm việc thực tế Actual Working Day"
+],
+[
+13,
+21,
+"Lương theo ngày làm việc thực tế Salary on actual working day"
+],
+[
+13,
+22,
+"Ngày nghỉ do TNLĐ Labour accident leave days"
+],
+[
+13,
+23,
+"Lương ngày nghỉ do TNLĐ Salary on labour accident leave days"
+],
+[
+13,
+24,
+"Overtime on working days Làm thêm ngày thường"
+],
+[
+13,
+27,
+"Overtime on rest days Làm thêm ngày nghỉ hàng tuần"
+],
+[
+13,
+30,
+"Overtime on public holidays Làm thêm ngày nghỉ lễ"
+],
+[
+13,
+33,
+"Counting Nightshift Số lần làm đêm"
+],
+[
+13,
+34,
+"Overtime during nightshift on working days Làm thêm ban đêm ngày thường"
+],
+[
+13,
+37,
+"Overtime during nightshift on rest days Làm thêm ban đêm ngày nghỉ hàng tuần"
+],
+[
+13,
+40,
+"Overtime during nightshift on public holidays Làm thêm ban đêm ngày nghỉ lễ"
+],
+[
+13,
+43,
+"Phụ cấp ca đêm Nightshift Allowance"
+],
+[
+13,
+45,
+"Lương làm việc ngoài giờ Overtime"
+],
+[
+13,
+46,
+"Phụ cấp khuyến khích nghỉ phép Leave incentive allowance"
+],
+[
+13,
+47,
+"Phụ cấp gửi xe Parking allowance"
+],
+[
+13,
+48,
+"Phụ cấp xa nhà"
+],
+[
+13,
+49,
+"Phụ cấp điện thoại Phone allowance"
+],
+[
+13,
+50,
+"Phụ cấp ăn giữa ca Meal Allowance"
+],
+[
+13,
+51,
+"Phụ cấp đồng phục Uniform allowance"
+],
+[
+13,
+52,
+"Phụ cấp xăng xe / đi lại Transportation Allowance / Fuel allowance"
+],
+[
+13,
+53,
+"Phụ cấp nhà ở Housing Allowance"
+],
+[
+13,
+54,
+"Phụ cấp thuyên chuyển khu vực Reloction Allowance"
+],
+[
+13,
+55,
+"Phụ cấp hiệu suất công việc KPI Allowance"
+],
+[
+13,
+56,
+"Phụ cấp dự án Project allowance"
+],
+[
+13,
+57,
+"Phụ cấp thiết bị di động Mobile device allowance"
+],
+[
+13,
+58,
+"Phụ cấp trách nhiệm Responsibility Allowance"
+],
+[
+13,
+59,
+"Phí hỗ trợ tiếp khách Entertainment Fee"
+],
+[
+13,
+60,
+"Trợ cấp chăm sóc sức khỏe, thể dục, thẩm mỹ Allowances for Healthcare, Gymnastics, Beautycare"
+],
+[
+13,
+61,
+"Phụ cấp chuyên cần Attendance allowance"
+],
+[
+13,
+62,
+"Phụ cấp sinh hoạt Living Allowance"
+],
+[
+13,
+63,
+"Phụ cấp khác Others Allowances"
+],
+[
+13,
+64,
+"Phí hỗ trợ công tác Travel support"
+],
+[
+13,
+65,
+"Phụ cấp độc hại Harful allowance"
+],
+[
+13,
+66,
+"Phụ cấp chức vụ Acting Allowance"
+],
+[
+13,
+67,
+"Phụ cấp đi khảo sát hiện trường On site visit allowance"
+],
+[
+13,
+68,
+"Phụ cấp đi bảo trì hệ thống System maintenance allowance"
+],
+[
+13,
+69,
+"Phụ cấp phòng cháy chữa cháy Firefighting allowance"
+],
+[
+13,
+70,
+"Phúc lợi BHXH SMUI compensation"
+],
+[
+13,
+71,
+"Hoàn trả phí BHXH Refund SMUI contribution"
+],
+[
+13,
+72,
+"Thu nhập khác chịu thuế Other taxable income"
+],
+[
+13,
+73,
+"Khoản thu và tiền thưởng Retain & Rewards"
+],
+[
+13,
+74,
+"Hoàn trả lương tháng trước Retro salary/allowance adjustment"
+],
+[
+13,
+75,
+"Thưởng Lễ, Tết Public Holidays Bonus"
+],
+[
+13,
+76,
+"Tiền thưởng Bonus"
+],
+[
+13,
+77,
+"Tiền thưởng năm Yearly bonus"
+],
+[
+13,
+78,
+"Phúc lợi linh hoạt Flexible benefit"
+],
+[
+13,
+79,
+"Lương tháng 13 13th salary"
+],
+[
+13,
+80,
+"Tiền khuyến khích Sales incentive"
+],
+[
+13,
+81,
+"Phụ cấp service charge"
+],
+[
+13,
+82,
+"Phụ cấp nhà xa"
+],
+[
+13,
+83,
+"Phụ cấp xe máy cá nhân"
+],
+[
+13,
+84,
+"Tiền ăn giữa ca tính thuế"
+],
+[
+13,
+86,
+"Thưởng ghi nhận đóng góp tập thể Team Recognition Award"
+],
+[
+13,
+87,
+"Hoa hồng Commission"
+],
+[
+13,
+88,
+"Tiền lì xì Lucky money"
+],
+[
+13,
+89,
+"Thưởng thâm niên Long Services Allowance"
+],
+[
+13,
+90,
+"Trợ cấp sinh nhật / sinh con / nằm viện Birthday / Childbirth gift / Hospitalization"
+],
+[
+13,
+91,
+"Phúc lợi chăm sóc sức khỏe, thể dục, thẩm mỹ, du lịch, phát triển bản thân Benefits for Healthcare, Gymnastics, Beautycare, Vacation, Individual Development"
+],
+[
+13,
+92,
+"Phép năm chưa sử dụng Unused Annual Leave"
+],
+[
+13,
+93,
+"Trợ cấp mất việc Redundancy Allowance"
+],
+[
+13,
+94,
+"Trợ cấp thai sản do công ty trả Maternity Allowance by Company"
+],
+[
+13,
+95,
+"BH PVI cho người thân của nhân viên (do công ty trả) PVI for dependent by Company"
+],
+[
+13,
+96,
+"Ngày phép vượt AL over taken (-)"
+],
+[
+13,
+97,
+"Nghỉ trừ lương Unpaid Leave (-)"
+],
+[
+13,
+98,
+"Các khoản khấu trừ khác Other Deduction (-)"
+],
+[
+13,
+99,
+"Nghỉ trừ lương miễn thuế Unpaid leave nontax (-)"
+],
+[
+13,
+100,
+"Thu nhập khác miễn thuế Other non-taxable income"
+],
+[
+13,
+101,
+"Các khoản hỗ trợ Funeral/ wedding support"
+],
+[
+13,
+102,
+"Chi phí hoàn lại Expenses claim"
+],
+[
+13,
+103,
+"Công tác phí Travel Expense"
+],
+[
+13,
+104,
+"Phụ cấp công tác Per diem"
+],
+[
+13,
+105,
+"Khoản thu và tiền thưởng miễn thuế Retain & Rewards nontaxable"
+],
+[
+13,
+106,
+"Trợ cấp thôi việc Severance allowance"
+],
+[
+13,
+107,
+"Trợ cấp mất việc miễn thuế Redundancy Allowance nontaxable"
+],
+[
+13,
+108,
+"Phụ cấp chuyển vùng (1 lần) One-off relocation allowance"
+],
+[
+13,
+109,
+"Phụ cấp điện thoại Phone allowance"
+],
+[
+13,
+110,
+"Quỹ phòng chống thiên tai Disaster Prevention and Mitigation Fund"
+],
+[
+13,
+111,
+"Tổng Thu Nhập Total Earning"
+],
+[
+13,
+112,
+"Số tiền chịu thuế ngoài lương Other Chargeable Income (not pay into Salary)"
+],
+[
+13,
+113,
+"Phụ cấp nhà ở chịu thuế Taxable Housing Allowance"
+],
+[
+13,
+114,
+"Lương làm việc ngoài giờ miễn thuế Non taxable Overtime"
+],
+[
+13,
+115,
+"Phụ cấp ăn giữa ca miễn thuế Non taxable Meal Allowance"
+],
+[
+13,
+116,
+"Phép năm chưa sử dụng miễn thuế Non taxable Unused Annual Leave"
+],
+[
+13,
+117,
+"Phụ cấp đồng phục miễn thuế Non taxable Uniform allowance"
+],
+[
+13,
+118,
+"Phụ cấp điện thoại Phone allowance non tax"
+],
+[
+13,
+119,
+"Thu nhập chịu thuế Chargeable Income"
+],
+[
+13,
+120,
+"Lương đóng BHXH, BHYT Công đoàn Salary for SI, MI & Trade Union contribution"
+],
+[
+13,
+121,
+"Lương đóng BHTN Salary for UI contribution"
+],
+[
+13,
+122,
+"Đóng góp của người sử dụng LĐ Employer Contribution"
+],
+[
+13,
+128,
+"Đóng góp của người LĐ Employee Contribution"
+],
+[
+13,
+133,
+"Tổng số đóng góp BHXH, BHYT, BHTN Total SMUI Contribution"
+],
+[
+13,
+134,
+"Thuế Thu nhập cá nhân Personal Income Tax"
+],
+[
+13,
+139,
+"Tổng thu nhập sau thuế Net income"
+],
+[
+13,
+140,
+"Các khoản giảm trừ sau thuế Deduction After tax"
+],
+[
+13,
+145,
+"Quyết toán thuế năm PIT finalization"
+],
+[
+13,
+148,
+"Lương thực lãnh Net Take Home"
+],
+[
+13,
+149,
+"Bảo hiểm Tai nạn"
+],
+[
+13,
+150,
+"Tổng chi phí nhân viên Total cost"
+],
+[
+13,
+151,
+"Group"
+],
+[
+13,
+152,
+"Mark-up fee (_%)"
+],
+[
+13,
+153,
+"Mark-up fee"
+],
+[
+13,
+154,
+"TOTAL COST"
+],
+[
+13,
+155,
+"VAT (8%)"
+],
+[
+13,
+156,
+"TOTAL BILLING"
+],
+[
+13,
+157,
+"First joint date (Adecco)"
+],
+[
+13,
+158,
+"LWD"
+],
+[
+13,
+159,
+"Ngày ký HDLD"
+],
+[
+14,
+8,
+"Tình trạng"
+],
+[
+14,
+9,
+"Type"
+],
+[
+14,
+11,
+"Khối"
+],
+[
+14,
+12,
+"Hình thức trả lương"
+],
+[
+14,
+24,
+"Số giờ làm thêm"
+],
+[
+14,
+25,
+"Lương làm thêm"
+],
+[
+14,
+26,
+"Lương làm thêm miễn thuế"
+],
+[
+14,
+27,
+"Số giờ làm thêm"
+],
+[
+14,
+28,
+"Lương làm thêm tính thuế"
+],
+[
+14,
+29,
+"Lương làm thêm miễn thuế"
+],
+[
+14,
+30,
+"Số giờ làm thêm"
+],
+[
+14,
+31,
+"Lương làm thêm tính thuế"
+],
+[
+14,
+32,
+"Lương làm thêm miễn thuế"
+],
+[
+14,
+34,
+"Số giờ làm thêm"
+],
+[
+14,
+35,
+"Lương làm thêm tính thuế"
+],
+[
+14,
+36,
+"Lương làm thêm miễn thuế"
+],
+[
+14,
+37,
+"Số giờ làm thêm"
+],
+[
+14,
+38,
+"Lương làm thêm tính thuế"
+],
+[
+14,
+39,
+"Lương làm thêm miễn thuế"
+],
+[
+14,
+40,
+"Số giờ làm thêm"
+],
+[
+14,
+41,
+"Lương làm thêm tính thuế"
+],
+[
+14,
+42,
+"Lương làm thêm miễn thuế"
+],
+[
+14,
+43,
+"Số giờ làm đêm"
+],
+[
+14,
+44,
+"Phụ cấp"
+],
+[
+14,
+122,
+"BHXH Social Insurance"
+],
+[
+14,
+123,
+"BHTNLĐ-BNN Occupational Accident"
+],
+[
+14,
+124,
+"BHYT Medical Insurance"
+],
+[
+14,
+125,
+"BHTN Unemployment Insurance"
+],
+[
+14,
+126,
+"Phí công đoàn Trade Union"
+],
+[
+14,
+127,
+"Tổng số đóng góp của người sử dụng LĐ Total Employer Contribution"
+],
+[
+14,
+128,
+"BHXH Social Insurance"
+],
+[
+14,
+129,
+"BHYT Medical Insurance"
+],
+[
+14,
+130,
+"BHTN Unemployment Insurance"
+],
+[
+14,
+131,
+"Phí công đoàn Trade Union"
+],
+[
+14,
+132,
+"Tổng số đóng góp của người LĐ Total Employee contribution"
+],
+[
+14,
+134,
+"Giảm trừ cá nhân Personal Deduction"
+],
+[
+14,
+135,
+"Số người phụ thuộc Number of Dependant"
+],
+[
+14,
+136,
+"Giảm trừ người phụ thuộc Dependant Deduction"
+],
+[
+14,
+137,
+"Thu nhập tính thuế Taxable Income"
+],
+[
+14,
+138,
+"Số Thuế phải nộp Tax Payable"
+],
+[
+14,
+140,
+"Tạm lãnh Advance"
+],
+[
+14,
+141,
+"Phí gửi xe Parking Fee"
+],
+[
+14,
+142,
+"Trừ phí BH PVI cho người nhà (nv mua) PVI deduction"
+],
+[
+14,
+143,
+"Các khoản khác Others"
+],
+[
+14,
+144,
+"Tổng cộng Total"
+],
+[
+14,
+145,
+"Tổng thuế TNCN đã nộp trong năm Annual paid PIT"
+],
+[
+14,
+146,
+"Tổng thuế TNCN phải nộp trong năm Annual PIT payable"
+],
+[
+14,
+147,
+"Hoàn thuế/ khấu trừ thuế PIT Refund (+)/ Payable (-)"
+]
+],
+"an":[
+3,
+22,
+23,
+24,
+26,
+27,
+28,
+29,
+30,
+31,
+32,
+33,
+34,
+35,
+36,
+37,
+38,
+39,
+40,
+41,
+42,
+43,
+44,
+45,
+46,
+48,
+49,
+53,
+54,
+55,
+57,
+58,
+59,
+60,
+61,
+62,
+63,
+64,
+65,
+66,
+67,
+68,
+69,
+70,
+71,
+72,
+73,
+74,
+75,
+77,
+78,
+79,
+85,
+86,
+87,
+88,
+89,
+90,
+91,
+93,
+94,
+95,
+96,
+97,
+98,
+99,
+100,
+101,
+102,
+103,
+104,
+105,
+106,
+107,
+108,
+110,
+112,
+113,
+116,
+123,
+140,
+141,
+142,
+143,
+144,
+145,
+146,
+147,
+157,
+158,
+159
+],
+"gop":[
+"A13:A14",
+"AA13:AC13",
+"AD13:AF13",
+"AG13:AG14",
+"AH13:AJ13",
+"AK13:AM13",
+"AN13:AP13",
+"AQ13:AR13",
+"AS13:AS14",
+"AT13:AT14",
+"AU13:AU14",
+"AV13:AV14",
+"AW13:AW14",
+"AX13:AX14",
+"AY13:AY14",
+"AZ13:AZ14",
+"B13:B14",
+"BA13:BA14",
+"BB13:BB14",
+"BC13:BC14",
+"BD13:BD14",
+"BE13:BE14",
+"BF13:BF14",
+"BG13:BG14",
+"BH13:BH14",
+"BI13:BI14",
+"BJ13:BJ14",
+"BK13:BK14",
+"BL13:BL14",
+"BM13:BM14",
+"BN13:BN14",
+"BO13:BO14",
+"BP13:BP14",
+"BQ13:BQ14",
+"BR13:BR14",
+"BS13:BS14",
+"BT13:BT14",
+"BU13:BU14",
+"BV13:BV14",
+"BW13:BW14",
+"BX13:BX14",
+"BY13:BY14",
+"BZ13:BZ14",
+"C13:C14",
+"CA13:CA14",
+"CB13:CB14",
+"CC13:CC14",
+"CD13:CD14",
+"CE13:CE14",
+"CF13:CF14",
+"CG13:CG14",
+"CH13:CH14",
+"CI13:CI14",
+"CJ13:CJ14",
+"CK13:CK14",
+"CL13:CL14",
+"CM13:CM14",
+"CN13:CN14",
+"CO13:CO14",
+"CP13:CP14",
+"CQ13:CQ14",
+"CR13:CR14",
+"CS13:CS14",
+"CT13:CT14",
+"CU13:CU14",
+"CV13:CV14",
+"CW13:CW14",
+"CX13:CX14",
+"CY13:CY14",
+"CZ13:CZ14",
+"D13:D14",
+"DA13:DA14",
+"DB13:DB14",
+"DC13:DC14",
+"DD13:DD14",
+"DE13:DE14",
+"DF13:DF14",
+"DG13:DG14",
+"DH13:DH14",
+"DI13:DI14",
+"DJ13:DJ14",
+"DK13:DK14",
+"DL13:DL14",
+"DM13:DM14",
+"DN13:DN14",
+"DO13:DO14",
+"DP13:DP14",
+"DQ13:DQ14",
+"DR13:DW13",
+"DX13:EB13",
+"E13:E14",
+"EC13:EC14",
+"ED13:EH13",
+"EI13:EI14",
+"EJ13:EN13",
+"EO13:EQ13",
+"ER13:ER14",
+"ES13:ES14",
+"ET13:ET14",
+"EU13:EU14",
+"EV13:EV14",
+"EW13:EW14",
+"EX13:EX14",
+"EY13:EY14",
+"EZ13:EZ14",
+"F13:F14",
+"FA13:FA14",
+"FB13:FB14",
+"FC13:FC14",
+"G13:G14",
+"J13:J14",
+"M13:M14",
+"N13:N14",
+"O13:O14",
+"P13:P14",
+"Q13:Q14",
+"R13:R14",
+"S13:S14",
+"T13:T14",
+"U13:U14",
+"V13:V14",
+"W13:W14",
+"X13:Z13"
+]
+},
+{
+"sheet":"CHAM_CONG",
+"dau":9,
+"cuoi":9,
+"o":[
+[
+9,
+1,
+"No./ Số TT"
+],
+[
+9,
+2,
+"Dept. / Bộ phận"
+],
+[
+9,
+3,
+"Employee ID / Mã nhân viên"
+],
+[
+9,
+4,
+"Name / Tên nhân viên"
+],
+[
+9,
+5,
+"Position"
+],
+[
+9,
+6,
+"Bộ phận"
+],
+[
+9,
+7,
+"Khối"
+],
+[
+9,
+8,
+"Nơi làm việc"
+],
+[
+9,
+9,
+"Status"
+],
+[
+9,
+10,
+"Type"
+],
+[
+9,
+42,
+"Tổng làm việc thực tế"
+],
+[
+9,
+43,
+"Ngày công thử việc"
+],
+[
+9,
+44,
+"Ngày công chính thức"
+],
+[
+9,
+45,
+"Công chuẩn"
+],
+[
+9,
+46,
+"Tổng công nghỉ Phép"
+],
+[
+9,
+47,
+"TỔNG CÔNG TÍNH LƯƠNG"
+],
+[
+9,
+48,
+"Công chuẩn"
+],
+[
+9,
+49,
+"Ngày công chuẩn (Up paradise)"
+],
+[
+9,
+50,
+"Ngày công làm việc (Up paradise)"
+],
+[
+9,
+51,
+"Tiền ăn giữa ca"
+],
+[
+9,
+52,
+"Tiền gửi xe"
+],
+[
+9,
+53,
+"PC Service Charge"
+],
+[
+9,
+54,
+"Incentive"
+],
+[
+9,
+55,
+"Month"
+],
+[
+9,
+56,
+"Year"
+],
+[
+9,
+57,
+"Pay month"
+],
+[
+9,
+58,
+"PIC"
+],
+[
+9,
+59,
+"First joint date (Adecco)"
+],
+[
+9,
+60,
+"Ngày làm việc cuối cùng"
+],
+[
+9,
+61,
+"Ngày ký HDLD"
+],
+[
+9,
+62,
+"Hình thức trả lương"
+],
+[
+9,
+63,
+"Số ngày AL còn lại tính tới 30/11/2026"
+],
+[
+9,
+65,
+"Giờ làm việc thực tế"
+]
+],
+"an":[
+41,
+48,
+50,
+58,
+59,
+60,
+61,
+62,
+63,
+64,
+65,
+66,
+67
+],
+"gop":[]
+},
+{
+"sheet":"Overtime",
+"dau":7,
+"cuoi":9,
+"o":[
+[
+7,
+10,
+"Thời gian tăng ca"
+],
+[
+7,
+14,
+"Ngày làm việc (WKD)"
+],
+[
+7,
+16,
+"Ngày nghỉ tuần (DO)"
+],
+[
+7,
+18,
+"Ngày lễ, Tết (PH)"
+],
+[
+7,
+20,
+"Total"
+],
+[
+7,
+21,
+"D-W"
+],
+[
+7,
+22,
+"N-W"
+],
+[
+7,
+23,
+"D-WK"
+],
+[
+7,
+24,
+"N-WK"
+],
+[
+7,
+25,
+"D-PH"
+],
+[
+7,
+26,
+"N-PH"
+],
+[
+7,
+27,
+"NS"
+],
+[
+7,
+28,
+"WK+PH"
+],
+[
+7,
+29,
+"N-WK+PH"
+],
+[
+7,
+30,
+"Total OT"
+],
+[
+7,
+31,
+"Bù OT"
+],
+[
+7,
+32,
+"OT non-tax"
+],
+[
+7,
+33,
+"Salary"
+],
+[
+7,
+34,
+"Total Allowance"
+],
+[
+7,
+35,
+"Standard working day in month"
+],
+[
+9,
+1,
+"STT"
+],
+[
+9,
+2,
+"ID Nhân viên"
+],
+[
+9,
+3,
+"Họ và tên"
+],
+[
+9,
+4,
+"Standard Wkd"
+],
+[
+9,
+5,
+"Ngày làm thêm (dd/mm/yyyy)"
+],
+[
+9,
+6,
+"Ghi chú ( Không bỏ trống ô này )"
+],
+[
+9,
+7,
+"Thứ"
+],
+[
+9,
+8,
+"Loại OT"
+],
+[
+9,
+9,
+"Lý do OT"
+],
+[
+9,
+10,
+"Từ (h:mm)"
+],
+[
+9,
+11,
+"Đến (h:mm)"
+],
+[
+9,
+12,
+"Số giờ nghỉ (h:mm)"
+],
+[
+9,
+13,
+"Thời gian nghỉ giữa giờ"
+],
+[
+9,
+14,
+"1.5"
+],
+[
+9,
+15,
+"2.1"
+],
+[
+9,
+16,
+"2"
+],
+[
+9,
+17,
+"2.7"
+],
+[
+9,
+18,
+"3"
+],
+[
+9,
+19,
+"3.9"
+],
+[
+9,
+21,
+"1.5"
+],
+[
+9,
+22,
+"2.1"
+],
+[
+9,
+23,
+"2"
+],
+[
+9,
+24,
+"2.7"
+],
+[
+9,
+25,
+"3"
+],
+[
+9,
+26,
+"3.9"
+],
+[
+9,
+27,
+"1.3"
+],
+[
+9,
+28,
+"4"
+],
+[
+9,
+29,
+"4.9"
+],
+[
+9,
+36,
+"Type of EE"
+],
+[
+9,
+37,
+"Tháng OT"
+]
+],
+"an":[
+9,
+22,
+23,
+24,
+26,
+27,
+28,
+29,
+32,
+33,
+34,
+35,
+36,
+37,
+38,
+39,
+40,
+41,
+42,
+43,
+44,
+59,
+60,
+61,
+62,
+63
+],
+"gop":[
+"AD7:AD9",
+"AE7:AE9",
+"AF7:AF9",
+"AG7:AG9",
+"AH7:AH9",
+"AI7:AI9",
+"AS7:AS9",
+"AT7:AT9",
+"J7:M7",
+"N7:O7",
+"P7:Q7",
+"R7:S7",
+"T7:T9"
+]
+},
+{
+"sheet":"AL",
+"dau":2,
+"cuoi":3,
+"o":[
+[
+2,
+2,
+"EMP. ID"
+],
+[
+2,
+3,
+"Name"
+],
+[
+2,
+4,
+"Job tittle"
+],
+[
+2,
+5,
+"DOB"
+],
+[
+2,
+6,
+"Email"
+],
+[
+2,
+7,
+"Hire Date/First Join Date (mm/dd/yyyy)"
+],
+[
+2,
+8,
+"Last Employment day (mm/dd/yyyy)"
+],
+[
+2,
+9,
+"AL/year commited in contract (input from contract)"
+],
+[
+2,
+10,
+"Thâm niên Seniority year"
+],
+[
+2,
+11,
+"AL/year"
+],
+[
+2,
+12,
+"Total working month"
+],
+[
+2,
+13,
+"Number of working months in 2026"
+],
+[
+2,
+14,
+"Number of working months in 2026 to PRESENT"
+],
+[
+2,
+18,
+"2026"
+],
+[
+2,
+19,
+"2026"
+],
+[
+2,
+20,
+"2026"
+],
+[
+2,
+21,
+"2026"
+],
+[
+2,
+22,
+"2026"
+],
+[
+2,
+23,
+"2026"
+],
+[
+2,
+24,
+"2026"
+],
+[
+2,
+25,
+"2026"
+],
+[
+2,
+26,
+"2026"
+],
+[
+2,
+27,
+"2026"
+],
+[
+2,
+28,
+"2026"
+],
+[
+2,
+29,
+"2026"
+],
+[
+3,
+15,
+"AL Redeemed"
+],
+[
+3,
+16,
+"Month of redeem"
+],
+[
+3,
+18,
+"1"
+],
+[
+3,
+19,
+"2"
+],
+[
+3,
+20,
+"3"
+],
+[
+3,
+21,
+"4"
+],
+[
+3,
+22,
+"5"
+],
+[
+3,
+23,
+"6"
+],
+[
+3,
+24,
+"7"
+],
+[
+3,
+25,
+"8"
+],
+[
+3,
+26,
+"9"
+],
+[
+3,
+27,
+"10"
+],
+[
+3,
+28,
+"11"
+],
+[
+3,
+29,
+"12"
+]
+],
+"an":[],
+"gop":[
+"A2:A3",
+"B2:B3",
+"C2:C3",
+"D2:D3",
+"E2:E3",
+"F2:F3",
+"G2:G3",
+"H2:H3",
+"I2:I3",
+"J2:J3",
+"K2:K3",
+"L2:L3",
+"M2:M3",
+"N2:N3",
+"O2:P2"
+]
+},
+{
+"sheet":"MTF",
+"dau":1,
+"cuoi":1,
+"o":[
+[
+1,
+1,
+"STT"
+],
+[
+1,
+2,
+"Client code"
+],
+[
+1,
+3,
+"EMP. ID"
+],
+[
+1,
+4,
+"Status"
+],
+[
+1,
+5,
+"Full Name_VN"
+],
+[
+1,
+6,
+"DOB"
+],
+[
+1,
+7,
+"Martial Status_VN"
+],
+[
+1,
+8,
+"Gender_VN"
+],
+[
+1,
+9,
+"Check num"
+],
+[
+1,
+10,
+"ID Card No"
+],
+[
+1,
+11,
+"ID Card Issued Date"
+],
+[
+1,
+12,
+"ID Card Issued Place_VN"
+],
+[
+1,
+13,
+"First joint date (Adecco)"
+],
+[
+1,
+14,
+"Ngày làm việc cuối cùng"
+],
+[
+1,
+15,
+"AL"
+],
+[
+1,
+16,
+"Permanent Address_VN"
+],
+[
+1,
+17,
+"Current Address_VN"
+],
+[
+1,
+18,
+"Phone"
+],
+[
+1,
+19,
+"Email"
+],
+[
+1,
+20,
+"SMUI Book No"
+],
+[
+1,
+21,
+"MI_Hospital Code"
+],
+[
+1,
+22,
+"MI_Hospital Name (Nơi đăng ký khám chữa bệnh)"
+],
+[
+1,
+23,
+"Tax Relief_Dependents No."
+],
+[
+1,
+24,
+"Tax Relief_Dependents Name"
+],
+[
+1,
+25,
+"Tax Relief_Dependents Birth Date"
+],
+[
+1,
+26,
+"Tax Relief_Dependents Relation"
+],
+[
+1,
+27,
+"Tax Relief_Dependents from"
+],
+[
+1,
+28,
+"Tax Code"
+],
+[
+1,
+29,
+"Bank Account Name"
+],
+[
+1,
+30,
+"Bank Account No"
+],
+[
+1,
+31,
+"Bank Name"
+],
+[
+1,
+32,
+"Bank Code (citibank)"
+],
+[
+1,
+33,
+"Job Title Tiếng Việt"
+],
+[
+1,
+34,
+"Std. Working days"
+],
+[
+1,
+35,
+"Pay date"
+],
+[
+1,
+36,
+"Department Code"
+],
+[
+1,
+37,
+"Department name"
+],
+[
+1,
+38,
+"Working Location"
+],
+[
+1,
+39,
+"Current Salary Gross salary"
+],
+[
+1,
+40,
+"Trans Allowance"
+],
+[
+1,
+41,
+"Phone allowance non tax"
+],
+[
+1,
+42,
+"Meal Allowance"
+],
+[
+1,
+43,
+"Uniform Allowance"
+],
+[
+1,
+44,
+"Fix Income (Full Month)_Project allowance"
+],
+[
+1,
+45,
+"TOTAL ALLOWANCE"
+],
+[
+1,
+46,
+"TOTAL SALARY"
+],
+[
+1,
+47,
+"Current Salary (HOUR)"
+],
+[
+1,
+48,
+"Lương chính thức"
+],
+[
+1,
+49,
+"Probation Period (days)"
+],
+[
+1,
+50,
+"Probation No."
+],
+[
+1,
+51,
+"Probation Period_From"
+],
+[
+1,
+52,
+"Probation Period_To"
+],
+[
+1,
+53,
+"Type of Contract (PC, LC)"
+],
+[
+1,
+54,
+"thời hạn HĐ (th)"
+],
+[
+1,
+55,
+"Current Labour Contract No"
+],
+[
+1,
+56,
+"Labour Contract_Period of Contract_From"
+],
+[
+1,
+57,
+"Labour Contract_Period of Contract_To"
+],
+[
+1,
+58,
+"Contract No. (1st, 2nd,…)"
+],
+[
+1,
+59,
+"Labour Contract No 01"
+],
+[
+1,
+60,
+"Labour Contract_Period of Contract_From_No 01"
+],
+[
+1,
+61,
+"Labour Contract_Period of Contract_To_No 01"
+],
+[
+1,
+62,
+"Labour Contract No 02"
+],
+[
+1,
+63,
+"Labour Contract_Period of Contract_From_No 02"
+],
+[
+1,
+64,
+"Labour Contract_Period of Contract_To_No 02"
+],
+[
+1,
+65,
+"Emergency Contact"
+],
+[
+1,
+66,
+"Month"
+],
+[
+1,
+67,
+"Year"
+],
+[
+1,
+68,
+"Khối"
+],
+[
+1,
+69,
+"Mã NV"
+],
+[
+1,
+70,
+"Bộ phận"
+],
+[
+1,
+71,
+"Khối"
+],
+[
+1,
+72,
+"Loại"
+],
+[
+1,
+74,
+"PIC"
+],
+[
+1,
+75,
+"Hình thức trả lương"
+]
+],
+"an":[],
+"gop":[]
+},
+{
+"sheet":"PC khác",
+"dau":1,
+"cuoi":1,
+"o":[
+[
+1,
+1,
+"EMP. ID"
+],
+[
+1,
+2,
+"Full name_VN"
+],
+[
+1,
+3,
+"Số ngày hiệu lực còn lại"
+],
+[
+1,
+4,
+"Effective date"
+],
+[
+1,
+5,
+"Phụ cấp xe máy cá nhân"
+],
+[
+1,
+6,
+"Phụ cấp nhà xa"
+],
+[
+1,
+7,
+"Allowance"
+],
+[
+1,
+8,
+"Status"
+],
+[
+1,
+9,
+"Updated Paradise in"
+],
+[
+1,
+10,
+"Note"
+],
+[
+1,
+11,
+"Công tháng 11"
+]
+],
+"an":[
+4,
+8,
+9,
+10,
+11
+],
+"gop":[]
+},
+{
+"sheet":"Resigned",
+"dau":11,
+"cuoi":11,
+"o":[
+[
+11,
+1,
+"No."
+],
+[
+11,
+2,
+"Emp. code"
+],
+[
+11,
+3,
+"Emp. Name"
+],
+[
+11,
+4,
+"Position/Dept."
+],
+[
+11,
+5,
+"Last working day"
+],
+[
+11,
+6,
+"Reason of Resigned"
+],
+[
+11,
+7,
+"Payment date"
+],
+[
+11,
+8,
+"Remark"
+],
+[
+11,
+9,
+"Month"
+],
+[
+11,
+10,
+"Year"
+]
+],
+"an":[
+4,
+8
+],
+"gop":[]
+},
+{
+"sheet":"Changed data",
+"dau":9,
+"cuoi":11,
+"o":[
+[
+9,
+4,
+"New General Data Changing"
+],
+[
+9,
+37,
+"Staff Transfer & Promotion"
+],
+[
+9,
+104,
+"Invoicing detail"
+],
+[
+9,
+120,
+"Month"
+],
+[
+9,
+121,
+"Year"
+],
+[
+10,
+1,
+"No."
+],
+[
+10,
+2,
+"Emp. code"
+],
+[
+10,
+3,
+"Emp. Name"
+],
+[
+10,
+4,
+"Emp. Name (New)"
+],
+[
+10,
+5,
+"Marital Status"
+],
+[
+10,
+6,
+"Gender"
+],
+[
+10,
+7,
+"Birthday"
+],
+[
+10,
+8,
+"Registration Address"
+],
+[
+10,
+9,
+"Email"
+],
+[
+10,
+10,
+"Payslip password"
+],
+[
+10,
+11,
+"Minimun Ins. Wage"
+],
+[
+10,
+12,
+"Tax Code"
+],
+[
+10,
+13,
+"SI Book No"
+],
+[
+10,
+14,
+"Phone Number"
+],
+[
+10,
+15,
+"Bank Detail"
+],
+[
+10,
+19,
+"Dependents"
+],
+[
+10,
+26,
+"Citizen ID"
+],
+[
+10,
+29,
+"Passport"
+],
+[
+10,
+33,
+"Work permit"
+],
+[
+10,
+37,
+"Employee status"
+],
+[
+10,
+40,
+"Transfer"
+],
+[
+10,
+49,
+"Annex Contract"
+],
+[
+10,
+54,
+"Force salary calculation type (one month)"
+],
+[
+10,
+57,
+"New Labor Contract"
+],
+[
+10,
+68,
+"New Fixed Income"
+],
+[
+11,
+15,
+"Bank Code"
+],
+[
+11,
+16,
+"Bank Name/Branch"
+],
+[
+11,
+17,
+"Bank Account Name"
+],
+[
+11,
+18,
+"Bank Acct. No."
+],
+[
+11,
+19,
+"No."
+],
+[
+11,
+20,
+"Name"
+],
+[
+11,
+21,
+"Birth Date"
+],
+[
+11,
+22,
+"Age"
+],
+[
+11,
+23,
+"Relation"
+],
+[
+11,
+24,
+"Dependents From"
+],
+[
+11,
+25,
+"Dependents To"
+],
+[
+11,
+26,
+"No."
+],
+[
+11,
+27,
+"Place of Issue"
+],
+[
+11,
+28,
+"Issued date"
+],
+[
+11,
+29,
+"No."
+],
+[
+11,
+30,
+"Place of Issue"
+],
+[
+11,
+31,
+"Issued date"
+],
+[
+11,
+32,
+"Expired date"
+],
+[
+11,
+33,
+"No."
+],
+[
+11,
+34,
+"Place of Issue"
+],
+[
+11,
+35,
+"Issued date"
+],
+[
+11,
+36,
+"Expired date"
+],
+[
+11,
+37,
+"Re-new Starting date"
+],
+[
+11,
+38,
+"Status effective from"
+],
+[
+11,
+39,
+"Employee status"
+],
+[
+11,
+40,
+"Transfer effective from"
+],
+[
+11,
+41,
+"New Position"
+],
+[
+11,
+42,
+"New Dept."
+],
+[
+11,
+43,
+"New type of employee"
+],
+[
+11,
+44,
+"New Location"
+],
+[
+11,
+45,
+"Cost Center"
+],
+[
+11,
+46,
+"Resource Type"
+],
+[
+11,
+47,
+"Delivery Channel"
+],
+[
+11,
+48,
+"Job Level"
+],
+[
+11,
+49,
+"Labour Contract No"
+],
+[
+11,
+50,
+"Annex No"
+],
+[
+11,
+51,
+"Annex Type (Contract Extension; Other)"
+],
+[
+11,
+52,
+"Annex Contract_Period of Annex_From"
+],
+[
+11,
+53,
+"Annex Contract_Period of Annex_To"
+],
+[
+11,
+54,
+"Tax calculation type"
+],
+[
+11,
+55,
+"Salary + allowance calculation type"
+],
+[
+11,
+56,
+"Percentage of Salary + allowance (%)"
+],
+[
+11,
+57,
+"Type of Contract"
+],
+[
+11,
+58,
+"Employment type"
+],
+[
+11,
+59,
+"Month of Definite Contract"
+],
+[
+11,
+60,
+"Labour Contract No"
+],
+[
+11,
+61,
+"Labour Contract_Period of Contract_From"
+],
+[
+11,
+62,
+"Labour Contract_Period of Contract_To"
+],
+[
+11,
+63,
+"Contract No. (1st, 2nd,…)"
+],
+[
+11,
+64,
+"Low income"
+],
+[
+11,
+65,
+"Break contract"
+],
+[
+11,
+66,
+"SMUI compensation (ER contribution)"
+],
+[
+11,
+67,
+"Std. Work day"
+],
+[
+11,
+68,
+"Remark"
+],
+[
+11,
+69,
+"Effective Date"
+],
+[
+11,
+70,
+"Fix Income (Full Month)_Salary"
+],
+[
+11,
+71,
+"Fix Income (Full Month)_Daily Salary"
+],
+[
+11,
+72,
+"Fix Income (Full Month)_Hourly Salary"
+],
+[
+11,
+73,
+"Fix Income (Full Month)_Net Salary"
+],
+[
+11,
+74,
+"Type of NET salary"
+],
+[
+11,
+75,
+"Base salary region"
+],
+[
+11,
+76,
+"Salary for Insurance"
+],
+[
+11,
+77,
+"13th month salary"
+],
+[
+11,
+78,
+"Fix Income (Full Month)_Park Allow"
+],
+[
+11,
+79,
+"Fix Income (Full Month)_Trans Allow"
+],
+[
+11,
+80,
+"Expense(Full Month)_Phone allowance"
+],
+[
+11,
+81,
+"Expense(Full Month)_Phone allowance non tax"
+],
+[
+11,
+82,
+"Fix Income (Full Month)_Fuel Allowance"
+],
+[
+11,
+83,
+"Fix Income (Full Month)_Meal Allowance"
+],
+[
+11,
+84,
+"Fix Income (Full Month)_Uniform Allowance"
+],
+[
+11,
+85,
+"Fix Income (Full Month)_KPI"
+],
+[
+11,
+86,
+"Fix Income (Full Month)_Project allowance"
+],
+[
+11,
+87,
+"Fix Income (Full Month)_Relocate Allowance"
+],
+[
+11,
+88,
+"Fix Income (Full Month)_House Allowance"
+],
+[
+11,
+89,
+"Fix Income (Full Month)_House Allowance not pay into salary"
+],
+[
+11,
+90,
+"Fix Income (Full Month)_Travel Support"
+],
+[
+11,
+91,
+"Fix Income (Full Month)_Harmful allowance"
+],
+[
+11,
+92,
+"Fix Income (Full Month)_Acting Allowance"
+],
+[
+11,
+93,
+"Fix Income (Full Month)_Temporary Deployment Allowance"
+],
+[
+11,
+94,
+"Fix Income (Full Month)_Mobile device allowance"
+],
+[
+11,
+95,
+"Fix Income (Full Month)_Mobile device allowance non tax"
+],
+[
+11,
+96,
+"Fix Income (Full Month)_Responsibility Allowance"
+],
+[
+11,
+97,
+"Fixed Income (Full Month)_Nightshift Allowance"
+],
+[
+11,
+98,
+"Fixed Income (Full Month)_Entertainment Fee"
+],
+[
+11,
+99,
+"Fixed Income (Full Month)_Healthcare, Gymnastics, Beautycare"
+],
+[
+11,
+100,
+"Fixed Income (Full Month)_Attendance allowance"
+],
+[
+11,
+101,
+"Fixed Income (Full Month)_Living Allowance"
+],
+[
+11,
+102,
+"Fix Income (Full Month)_Other"
+],
+[
+11,
+103,
+"Fix Income (Full Month)_Loyalty Fixed"
+],
+[
+11,
+104,
+"Benefit_Insurance Plan"
+],
+[
+11,
+105,
+"Accident Ins. Amount"
+],
+[
+11,
+106,
+"Family Member Health Insurance"
+],
+[
+11,
+107,
+"Yearly Medical Check-up"
+],
+[
+11,
+108,
+"Supervisor"
+],
+[
+11,
+109,
+"Region"
+],
+[
+11,
+110,
+"Channel"
+],
+[
+11,
+111,
+"Retain & Rewards"
+],
+[
+11,
+112,
+"Severance allowance"
+],
+[
+11,
+113,
+"System fee"
+],
+[
+11,
+114,
+"Field Management Digital Tools"
+],
+[
+11,
+115,
+"Annual leave accrual"
+],
+[
+11,
+116,
+"Location"
+],
+[
+11,
+117,
+"P.O Number"
+],
+[
+11,
+118,
+"Sub P.O"
+],
+[
+11,
+119,
+"Fee method default"
+]
+],
+"an":[
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12,
+13,
+14,
+15,
+16,
+17,
+18,
+19,
+20,
+21,
+22,
+23,
+24,
+25,
+26,
+27,
+28,
+29,
+30,
+31,
+32,
+33,
+34,
+35,
+36,
+37,
+38,
+39,
+40,
+41,
+42,
+43,
+44,
+45,
+46,
+47,
+48,
+49,
+50,
+51,
+52,
+53,
+54,
+55,
+56,
+57,
+58,
+59,
+60,
+61,
+62,
+63,
+64,
+65,
+66,
+67,
+68,
+71,
+72,
+73,
+74,
+75,
+76,
+77,
+78,
+80,
+82,
+85,
+86,
+87,
+88,
+89,
+90,
+91,
+92,
+93,
+94,
+95,
+96,
+97,
+98,
+99,
+100,
+101,
+102,
+103,
+104,
+105,
+106,
+107,
+108,
+109,
+110,
+111,
+112,
+113,
+114,
+115,
+116,
+117,
+118,
+119
+],
+"gop":[
+"A10:A11",
+"A9:C9",
+"AC10:AF10",
+"AG10:AJ10",
+"AK10:AM10",
+"AK9:CY9",
+"AN10:AV10",
+"AW10:BA10",
+"B10:B11",
+"BB10:BD10",
+"BE10:BO10",
+"BP10:CY10",
+"C10:C11",
+"CZ10:DO10",
+"CZ9:DO9",
+"D10:D11",
+"D9:AJ9",
+"DP9:DP11",
+"DQ9:DQ11",
+"E10:E11",
+"F10:F11",
+"G10:G11",
+"H10:H11",
+"I10:I11",
+"J10:J11",
+"K10:K11",
+"L10:L11",
+"M10:M11",
+"N10:N11",
+"O10:R10",
+"S10:Y10",
+"Z10:AB10"
+]
+}
+]

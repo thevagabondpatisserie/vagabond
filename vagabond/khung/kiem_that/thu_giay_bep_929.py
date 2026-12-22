@@ -134,6 +134,20 @@ def _ycsx():
 	la("phiếu chắc làm 1 tờ", (r["so_to"], r["html"].count('<div class="trang">')), (1, 1))
 	dung("phiếu in sẵn đúng công thức BTP", '<td class="cu">300' in r["html"])
 	la("phiếu trống 1 tờ", giay_bep.tep_ycsx(ngay, "trong")["so_to"], 1)
+	# v942: màn có danh sách để chọn; in món đã chọn kèm tờ trống một lần.
+	la("tóm tắt có danh sách chọn", [(x["ma"], x["can"], x["chac"]) for x in t["ds"]], [(btp, 2200, 1)])
+	dung("dòng chọn có ô ảnh món (Item.image, Codex #921)", "anh" in t["ds"][0])
+	dung("danh sách bán thành phẩm có ô ảnh", all("anh" in x for x in giay_bep.danh_sach_btp()["ds"]))
+	dung("tờ tồn có ô Tồn trong tủ", "Tồn trong tủ (g)" in h)
+	r2 = giay_bep.tep_can_me_chon(json.dumps([btp]), 2)
+	la("in món chọn + 2 tờ trống", (r2["so_to"], r2["html"].count('<div class="trang">'), r2["html"].count("page-break-before:always")), (3, 1, 2))
+	la("chỉ tờ trống", giay_bep.tep_can_me_chon("[]", 4)["so_to"], 4)
+	for sai in (("[]", 0), (json.dumps([btp]), 31), (json.dumps(["BTPB99999999"]), 0)):
+		try:
+			giay_bep.tep_can_me_chon(*sai)
+			dung("in chọn %s phải bị chặn" % (sai,), False)
+		except frappe.ValidationError:
+			pass
 	for sai in ((ngay, "nho"), (ngay, "la"), ("khong-phai-ngay", "danh_sach")):
 		try:
 			giay_bep.tep_ycsx(*sai)
