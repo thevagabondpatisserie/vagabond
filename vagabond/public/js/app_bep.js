@@ -102908,8 +102908,13 @@ function cdcBpVe() {
 }
 /* v976: số người mỗi ca riêng của bộ phận. Ca khai chung cho cả cửa hàng (cần 5 người) thì một bộ phận 3 người
    lúc nào cũng bị báo thiếu; để trống thì vẫn dùng số khai ở ca như trước. */
+/* Ca chọn được, kèm ca đã chọn mà nay ngừng dùng hoặc đã xoá: phải thấy thì mới bỏ chọn được (Codex #960). */
 function cdcBpDsCa(b) {
-  return ((cdcKq.cd || {}).ca || []).filter(function (c) { return +c.hoat_dong && (!(c.bo_phan || []).length || c.bo_phan.indexOf(b.ma) >= 0); });
+  var het = (cdcKq.cd || {}).ca || [], ds = het.filter(function (c) { return +c.hoat_dong && (!(c.bo_phan || []).length || c.bo_phan.indexOf(b.ma) >= 0); });
+  return ds.concat(b.ca_can.filter(function (m) { return !ds.some(function (c) { return c.ma === m; }); }).map(function (m) {
+    var c = het.filter(function (x) { return x.ma === m; })[0];
+    return c ? { ma: m, ten: c.ten, phu: 'Không còn dùng cho bộ phận này' } : { ma: m, ten: 'Ca đã xoá', phu: 'Bỏ chọn ca này' };
+  }));
 }
 function cdcBpSoNguoi(b) {
   var ten = cdcBpDsCa(b).filter(function (c) { return b.ca_can.indexOf(c.ma) >= 0; }).map(function (c) { return c.ten; });
@@ -102918,8 +102923,8 @@ function cdcBpSoNguoi(b) {
     cdcO('can_ca', 'Cần ít nhất', b.can_ca, 'Dưới số này thì báo thiếu. 0 là không báo.', 'so') +
     cdcO('toi_da_ca', 'Tối đa', b.toi_da_ca, 'Đủ số này thì không ai tự nhận thêm được. Để trống là bằng số cần.', 'so') +
     '<div style="padding:10px 0;border-top:1px solid #f2f4f7"><div style="font-size:14px;font-weight:700;margin-bottom:6px">Ca cần người</div>' +
-    '<button type="button" class="btn gh" data-cdcbpca="1" style="min-height:48px;text-align:left;padding:10px 14px;line-height:1.4">' + h(ten.length ? ten.join(', ') : b.ca_can.length ? 'Ca đã chọn đang ngừng dùng' : 'Mọi ca của bộ phận') + '</button>' +
-    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px">Chỉ áp khi đã ghi số người ở trên. Ca không chọn thì không báo thiếu, nhân viên không tự nhận.</div></div>');
+    '<button type="button" class="btn gh" data-cdcbpca="1" style="min-height:48px;text-align:left;padding:10px 14px;line-height:1.4">' + h(ten.length ? ten.slice(0, 2).join(', ') + (ten.length > 2 ? ' và ' + (ten.length - 2) + ' ca nữa' : '') : 'Mọi ca của bộ phận') + '</button>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px">Chỉ áp khi đã ghi số người ở trên. Ca không chọn thì không báo thiếu, không tự lặp, nhân viên không tự nhận.</div></div>');
 }
 /* THUẦN: lỗi của ba ô số người, rỗng là lưu được. */
 function cdcBpLoiSo(b) {
@@ -102941,13 +102946,9 @@ async function cdcBpBam(e) {
   if (sw) { b[sw.getAttribute('data-cdcb')] = sw.getAttribute('aria-checked') === 'true' ? 0 : 1; cdcBpVe(); return; }
   if ((t = e.target.closest('[data-cdcbpbo]'))) { b.nguoi.splice(+t.getAttribute('data-cdcbpbo'), 1); cdcBpVe(); return; }
   if (e.target.closest('[data-cdcbpca]')) {
-    var dsCa = cdcBpDsCa(b), chonCa = await hoiChonNhieu('Ca cần người', 'Không chọn ca nào là mọi ca. Ca không chọn thì vẫn xếp tay được, nhưng không báo thiếu và nhân viên không tự nhận.',
-      dsCa.map(function (c) { return { k: c.ma, nhan: c.ten, mo_ta: c.vao + ' - ' + c.ra }; }), b.ca_can, 'Chọn');
-    if (chonCa != null) {
-      /* Giữ ca đang ngừng dùng đã chọn trước đó: bỏ sót thì danh sách trống lại thành mọi ca. */
-      var hienCa = dsCa.map(function (c) { return c.ma; });
-      b.ca_can = b.ca_can.filter(function (m) { return hienCa.indexOf(m) < 0; }).concat(chonCa); cdcBpVe();
-    }
+    var chonCa = await hoiChonNhieu('Ca cần người', 'Không chọn ca nào là mọi ca. Ca không chọn thì vẫn xếp tay được, nhưng không báo thiếu, không tự lặp và nhân viên không tự nhận.',
+      cdcBpDsCa(b).map(function (c) { return { k: c.ma, nhan: c.ten, mo_ta: c.phu || c.vao + ' - ' + c.ra }; }), b.ca_can, 'Chọn');
+    if (chonCa != null) { b.ca_can = chonCa; cdcBpVe(); }
     return;
   }
   if (e.target.closest('[data-cdcbppt]')) {

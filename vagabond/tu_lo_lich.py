@@ -134,7 +134,7 @@ def cho_dang_ky(hs, cd, bd, lua_chon, lich, nghi, som):
 	nghi_c = {c["ma"]: c.get("nghi_giua") for c in cd["ca"]}
 	rieng = (cd.get("bo_phan") or {}).get(hs.bo_phan) or {}
 	# Ca ngoài danh sách ca riêng của bộ phận: không mời tự nhận, màn không hiện.
-	ngoai = {c["ma"] for c in cd["ca"] if rieng.get("can_ca") is not None and rieng.get("ca_can") and c["ma"] not in rieng["ca_can"]}
+	ngoai = {c["ma"] for c in cd["ca"] if cc.co_so_rieng(cd, hs.bo_phan) and rieng.get("ca_can") and c["ma"] not in rieng["ca_can"]}
 	kt = bd + datetime.timedelta(days=6)
 	co, cua = {}, {}
 	ds = cc.dong_lich({"ngay": ["between", [bd, kt]], "bo_phan": hs.bo_phan, "trang_thai": ["in", [cc.NHAP, cc.DA_GUI]], "phat_sinh": 0})

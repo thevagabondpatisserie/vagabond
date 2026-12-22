@@ -738,7 +738,7 @@ def _them_thong_tin(dong):
 			l = frappe.db.get_value(cc.DT_LICH, r.lich_ca, ["ca", "ngay", "diem", "bo_phan"], as_dict=True)
 			c = next((y for y in cd["ca"] if l and y["ma"] == l.ca), None)
 			# Bộ phận có số người riêng thì chỉ đếm người bộ phận đó; chưa có thì so cả cửa hàng như số chung của ca.
-			rieng = ((cd.get("bo_phan") or {}).get(l.bo_phan) or {}).get("can_ca") is not None if l else False
+			rieng = cc.co_so_rieng(cd, l.bo_phan) if l else False
 			can = cc.so_nguoi_ca(cd, l.bo_phan, c)[0] if c else 0
 			if can and r.loai == "nghi":
 				ds = cc.dong_lich(dict({"ca": l.ca, "ngay": l.ngay, "diem": l.diem, "trang_thai": cc.DA_GUI}, **({"bo_phan": l.bo_phan} if rieng else {})))

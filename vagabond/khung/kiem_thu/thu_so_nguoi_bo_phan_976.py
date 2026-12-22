@@ -71,9 +71,14 @@ def _chay():
 		la("ca không chọn", nhan("ft|d1", 0), "Ca này đã đủ người. Chọn ca khác.")
 
 	truoc = [_r("P%d" % i, "2026-12-21", n) for i, n in enumerate(("E1", "E2", "E4"))]
-	them = []
+	toi, them = [_r("Q1", "2026-12-22", "E1", "ft")], []
 	nv = NV + [dict(NV[0], nhan_vien="E4", ho_ten="E4")]
 	with patch.object(cc, "_nhan_vien_bp", lambda b, chi_nv=None: nv), patch.object(cc, "dong_lich", lambda *a, **k: truoc), patch.object(cc, "dong_moi", lambda d, h, *a: them.append(h.nhan_vien)), \
 			patch.object(tl, "so_dung_ca", lambda *a: len(them)), patch.object(tl, "_nghi", lambda *a: {}), patch.object(tl, "_lich_khoa", lambda *a: []):
 		lt._lap(cd, "BP1", T)
-	la("lặp tới tối đa hai", them, ["E1", "E2"])
+		la("lặp tới tối đa hai", them, ["E1", "E2"])
+		truoc[:] = toi
+		for ten, c, can in (("ca không chọn", cd, []), ("tối đa 0", _rieng(can_ca=0), []), ("ca chung chưa khai số người thì vẫn lặp", _rieng(0), ["E1"])):
+			them.clear()
+			lt._lap(c, "BP1", T)
+			la("Codex #960 " + ten, them, can)

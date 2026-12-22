@@ -186,6 +186,9 @@ def _lap(cd, bo_phan, tuan):
 			continue
 		# Quản lý đã xếp tay hoặc đồng nghiệp đã tự nhận đủ chỗ thì không thêm người thứ hai. 0 là ca chưa khai số người.
 		het = cc.so_nguoi_ca(cd, bo_phan, c)[1]
+		# Bộ phận không cần ca này (không chọn ca, hoặc tối đa 0) thì không tự lặp; người phụ trách xếp tay từng tuần (Codex #960).
+		if not het and cc.co_so_rieng(cd, bo_phan):
+			continue
 		if het and tl.so_dung_ca(d, bo_phan, c["ma"], r.diem) >= het:
 			continue
 		cc.dong_moi(d, ai, c, r.diem, cc.NHAP)

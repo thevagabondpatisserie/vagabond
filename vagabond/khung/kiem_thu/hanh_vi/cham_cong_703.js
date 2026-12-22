@@ -1137,26 +1137,29 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     d = JSON.parse(goiCua(m, 'vagabond.cham_cong.cai_dat_luu')[0].ts.du_lieu).bo_phan['BP2 - TV']; bang('lưu', [d.tu_chay, d.gui_thu, d.gui_gio], [1, 3, '08:15']);
   });
 
-  await ca('v976 số người mỗi ca riêng của bộ phận: để trống gửi rỗng; nhập ngược hoặc chọn ca mà chưa ghi số thì chưa lưu; số 0 giữ là 0; ca ngừng dùng đã chọn không bị rơi', async function () {
+  await ca('v976 số người mỗi ca riêng của bộ phận: để trống gửi rỗng; nhập ngược hoặc chọn ca mà chưa ghi số thì chưa lưu; số 0 giữ là 0; ca đã chọn mà nay ngừng dùng hoặc đã xoá vẫn thấy để bỏ chọn; nhiều ca thì nút ghi gọn (Codex #960)', async function () {
     var C = CD6(), BP = { bo_phan: [{ ma: 'BP1 - TV', ten: 'Phục vụ', dung: 1, so_nguoi: 0 }], nguoi: [] };
     function c(ma, ten, dung) { return { ma: ma, ten: ten, vao: '06:00', ra: '14:30', so_nguoi: 5, hoat_dong: dung, diem: [], bo_phan: [] }; }
     C.cd.ca = [c('fs', 'Full Sáng', 1), c('ft', 'Full Tối', 1), c('cu', 'Ca cũ', 0)];
-    C.cd.bo_phan = { 'BP1 - TV': { phu_trach: ['ql@example.com'], toi_da: 1, can_ca: 0, toi_da_ca: null, ca_can: ['cu'] } };
+    C.cd.bo_phan = { 'BP1 - TV': { phu_trach: ['ql@example.com'], toi_da: 1, can_ca: 0, toi_da_ca: null, ca_can: ['cu', 'xoa'] } };
     TRA_THEO = { 'vagabond.cham_cong.cai_dat_xem': C, 'vagabond.cham_cong.cai_dat_luu': C, 'vagabond.cham_cong.ds_nguoi': [], 'vagabond.bo_phan_ns.ds': BP, 'vagabond.bo_phan_ns.luu': Object.assign({}, BP, { ma: 'BP1 - TV', them: 0, bo: 0 }) };
     async function mo() { var m = dungMoi(['Accounts Manager']); m.g.nsgMoCdc('bp'); await tick(); await tick(); await tick(); await tick(); bam(q(m, '[data-cdcbp="BP1 - TV"]')); await tick(); return m; }
     async function luu(m) { bam(q(m, '[data-cdcbpluu]')); await tick(); await tick(); await tick(); await tick(); var g = goiCua(m, 'vagabond.cham_cong.cai_dat_luu')[0]; if (!g) return null; var v = JSON.parse(g.ts.du_lieu).bo_phan['BP1 - TV']; return [v.can_ca, v.toi_da_ca, v.ca_can]; }
     var m = await mo();
     bang('0 hiện là 0, không thành trống', String(q(m, '[data-cdco="can_ca"]').value), '0');
-    dung('nói ca đã chọn đang ngừng dùng', chu(m.khung).indexOf('Ca đã chọn đang ngừng dùng') >= 0);
+    bang('ca ngừng dùng, ca đã xoá', chu(q(m, '[data-cdcbpca]')), 'Ca cũ, Ca đã xoá');
+    bang('có trong hộp chọn', m.g.cdcBpDsCa(m.g.cdcBpS).map(function (c) { return c.ma; }), ['fs', 'ft', 'cu', 'xoa']);
     go(m, q(m, '[data-cdco="can_ca"]'), '2'); go(m, q(m, '[data-cdco="toi_da_ca"]'), '1');
     bang('tối đa ít hơn cần thì chưa lưu', [await luu(m), goiCua(m, 'vagabond.bo_phan_ns.luu').length], [null, 0]);
     go(m, q(m, '[data-cdco="can_ca"]'), ''); go(m, q(m, '[data-cdco="toi_da_ca"]'), '');
     bang('còn ca đã chọn mà chưa ghi số thì chưa lưu', await luu(m), null);
     go(m, q(m, '[data-cdco="can_ca"]'), '1'); go(m, q(m, '[data-cdco="toi_da_ca"]'), '2');
+    m.g._chonNhieu = ['fs', 'ft', 'cu']; bam(q(m, '[data-cdcbpca]')); await tick(); await tick();
+    bang('ghi gọn', chu(q(m, '[data-cdcbpca]')), 'Full Sáng, Full Tối và 1 ca nữa');
     m.g._chonNhieu = ['fs']; bam(q(m, '[data-cdcbpca]')); await tick(); await tick();
     bang('số đang gõ còn, ca chọn thêm hiện tên', [String(q(m, '[data-cdco="can_ca"]').value), chu(q(m, '[data-cdcbpca]'))], ['1', 'Full Sáng']);
-    bang('lưu', await luu(m), [1, 2, ['cu', 'fs']]);
-    m = await mo(); m.g.cdcBpS.ca_can = []; go(m, q(m, '[data-cdco="can_ca"]'), '');
+    bang('lưu, ca cũ bỏ chọn được', await luu(m), [1, 2, ['fs']]);
+    m = await mo(); m.g._chonNhieu = []; bam(q(m, '[data-cdcbpca]')); await tick(); await tick(); go(m, q(m, '[data-cdco="can_ca"]'), '');
     bang('để trống là theo số của ca', await luu(m), [null, null, []]);
   });
 

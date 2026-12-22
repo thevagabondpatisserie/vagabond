@@ -226,12 +226,17 @@ def _so(v, mac_dinh, gh=None, cho_none=False):
 	return n
 
 
+def co_so_rieng(cd, bo_phan):
+	"""THUẦN: bộ phận có khai số người mỗi ca riêng không. Có thì 0 là chủ ý không cần ai, không phải chưa khai."""
+	return ((cd.get("bo_phan") or {}).get(bo_phan) or {}).get("can_ca") is not None
+
+
 def so_nguoi_ca(cd, bo_phan, c):
 	"""THUẦN, nguồn duy nhất: (số người cần, số người tối đa) của một ca cho MỘT bộ phận. Số khai ở ca là số chung;
 	bộ phận khai số riêng thì dùng số riêng, và chỉ ở các ca bộ phận đã chọn (chưa chọn ca nào là mọi ca)."""
 	chung = int((c or {}).get("so_nguoi") or 0)
 	v = (cd.get("bo_phan") or {}).get(bo_phan) or {}
-	if v.get("can_ca") is None:
+	if not co_so_rieng(cd, bo_phan):
 		return chung, chung
 	if v.get("ca_can") and c["ma"] not in v["ca_can"]:
 		return 0, 0

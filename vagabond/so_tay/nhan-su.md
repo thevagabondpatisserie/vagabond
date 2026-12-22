@@ -952,7 +952,7 @@ Từ khoá: số người cần, tối đa mỗi ca, thiếu người ảo, ca d
 **Lưu ý**
 - Để trống thì dùng số người cần khai ở ca, là số chung cho mọi bộ phận.
 - Dưới số Cần ít nhất thì báo thiếu. Đủ rồi mà chưa tới Tối đa thì hiện Còn nhận, nhân viên vẫn bấm [[Nhận ca]] được.
-- Ca không chọn thì không báo thiếu và nhân viên không tự nhận; người phụ trách vẫn xếp tay được.
+- Ca không chọn thì không báo thiếu, Lịch tự chạy không lặp sang tuần sau và nhân viên không tự nhận; người phụ trách vẫn xếp tay được từng tuần.
 
 ## Lịch tự chạy mỗi tuần
 Từ khoá: lịch tự chạy, tự lặp lịch, tự gửi lịch, tự nhắc, lịch toàn thời gian, chỗ chưa ai nhận, thiếu người tuần sau
