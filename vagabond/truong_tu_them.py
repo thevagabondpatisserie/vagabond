@@ -194,13 +194,6 @@ def dung():
 		tai_khoan_btp.dung()
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "truong_tu_them: tai_khoan_btp")
-	# v975: ẩn ô Kho đích mặc định trên form công thức (anh Việt 22/12/2026).
-	from vagabond import tru_nvl_cong_thuc
-
-	try:
-		tru_nvl_cong_thuc.an_kho_dich()
-	except Exception:
-		frappe.log_error(frappe.get_traceback(), "truong_tu_them: an_kho_dich")
 	from vagabond import san_xuat_desktop
 	_dung_nhom(san_xuat_desktop.TRUONG_MOI, "san_xuat_desktop")
 	# Ô "Chặng bán thành phẩm" đổi từ mã máy sang chữ (06/09/2026, #206).

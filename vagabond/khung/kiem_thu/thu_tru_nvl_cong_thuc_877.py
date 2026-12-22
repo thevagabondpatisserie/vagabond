@@ -252,17 +252,19 @@ def _o_chot():
 	la("ẩn, chỉ đọc, không chép sang bản sao", (o[0]["hidden"], o[0]["read_only"], o[0]["no_copy"]), (1, 1, 1))
 
 
-@ca("v975 sau migrate ẩn ô Kho đích mặc định trên form công thức, chỉ ẩn, không xoá giá trị; truong_tu_them có gọi")
+@ca("v975 sau migrate ẩn ô Kho đích mặc định trên form công thức: hook after_migrate đăng ký trong hooks.py gọi tới đúng một lệnh ẩn")
 def _an_kho_dich_975():
+	import importlib
 	import sys
 	import types
+	from vagabond import hooks
+	ten_hook = [h for h in hooks.after_migrate if h.endswith(".an_kho_dich")]
+	la("đúng một hook ẩn ô", ten_hook, ["vagabond.tru_nvl_cong_thuc.an_kho_dich"])
+	mod, ham = ten_hook[0].rsplit(".", 1)
 	goi = []
 	gia = types.ModuleType("frappe.custom.doctype.property_setter.property_setter")
 	gia.make_property_setter = lambda *a, **k: goi.append(a)
 	ten = "frappe.custom.doctype.property_setter.property_setter"
 	with patch.dict(sys.modules, {ten: gia}):
-		ct.an_kho_dich()
-	la("một lệnh ẩn đúng ô", goi, [("BOM", "default_target_warehouse", "hidden", 1, "Check")])
-	import os
-	nguon = open(os.path.join(os.path.dirname(ct.__file__), "truong_tu_them.py"), encoding="utf-8").read()
-	dung("truong_tu_them.dung gọi an_kho_dich", "tru_nvl_cong_thuc.an_kho_dich()" in nguon)
+		getattr(importlib.import_module(mod), ham)()
+	la("hook chạy thật tạo một lệnh ẩn đúng ô, chỉ ẩn", goi, [("BOM", "default_target_warehouse", "hidden", 1, "Check")])

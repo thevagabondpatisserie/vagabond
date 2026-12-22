@@ -170,7 +170,7 @@ O_AN_BOM = ("default_target_warehouse",)
 
 
 def an_kho_dich():
-	"""v975: ẩn ô Kho đích mặc định của công thức (BOM). Gọi sau mỗi lần migrate.
+	"""v975: ẩn ô Kho đích mặc định của công thức (BOM). Hook after_migrate trong hooks.py.
 
 	Anh Việt 22/12/2026: ô không dùng thì ẩn cho khỏi hoang mang. App không đọc
 	ô này: trừ nguyên liệu theo công thức chỉ đọc Kho nguồn mặc định, lệnh sản

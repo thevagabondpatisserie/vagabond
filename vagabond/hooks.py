@@ -1389,6 +1389,8 @@ after_migrate.append("vagabond.ma_chung_tu.dung")
 # v687 (anh Việt 23/11/2026): gỡ mã tin Zalo đã bỏ khỏi các nhóm, để một mã cũ
 # không chặn lưu cả trang Cài đặt (sự cố tin Zalo ngừng từ 22/11).
 after_migrate.append("vagabond.kenh_zalo.don_tin_da_bo")
+# v975 (anh Việt 22/12/2026): ẩn ô Kho đích mặc định trên form công thức (BOM).
+after_migrate.append("vagabond.tru_nvl_cong_thuc.an_kho_dich")
 del _dt_ma, _cu_ma, _dt_ma_ct, _dt_tt_ct
 
 # v701 (nhân sự đợt 1b): nhân viên đã nghỉ quá số ngày giữ trong Cài đặt nhân sự thì xoá
