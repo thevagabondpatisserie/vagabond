@@ -12,6 +12,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v972
+- Đặt tiêu đề và chọn chủ đề gợi ý cho bài đăng
+- Điền giúp cả bài đăng
+Mới: Dán nội dung bài đăng, bấm Điền giúp cả bài một lần: hệ thống điền tiêu đề, chủ đề, thẻ, kênh, giờ đăng, chân bài và chữ từng kênh vào các ô còn trống. | Điền giúp cả bài đăng
+Mới: Bài đăng có ô Tiêu đề riêng trên đầu nội dung như Evernote, để tìm lại bài; nút Gợi ý tiêu đề cho AI viết sẵn ba tiêu đề. | Đặt tiêu đề và chọn chủ đề gợi ý cho bài đăng
+Mới: Bài chưa có chủ đề thì hệ thống đoán sẵn tối đa ba chủ đề ngay dưới nội dung, chạm một cái là chọn. | Đặt tiêu đề và chọn chủ đề gợi ý cho bài đăng
+Việc Marketing: Bài mới thì dán nội dung, tải ảnh, bấm Điền giúp cả bài, đọc lại từng ô rồi gửi duyệt. | Điền giúp cả bài đăng
+
 ## v971
 - Tăng ca: gửi, duyệt và vào tệp tính lương
 Mới: Ra ca trễ từ 30 phút thì app hỏi có làm thêm không, bấm một nút là gửi. Tới 20 giờ một tháng người phụ trách duyệt, tới 40 giờ Kế toán duyệt. Mặc định tắt. | Tăng ca: gửi, duyệt và vào tệp tính lương

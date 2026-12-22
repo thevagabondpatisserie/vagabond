@@ -1360,6 +1360,179 @@ var MKT = ['Marketing'];
     dung('chỉ xem', mot(sheet(n), '#bdGiongChu').hasAttribute('readonly') && !mot(sheet(n), '[data-bdluugiong]'));
   });
 
+  var GOI_Y = [{ ma: 'CD-9', ten: 'Seasonal Item', bt: '🍂', hieu: 'vagabond', vi: 'Bài có chữ: giáng sinh' }, { ma: 'CD-7', ten: 'Không gian - Địa điểm', bt: '🏛️', hieu: 'vagabond', vi: 'Bài có chữ: bàn tiệc' }];
+
+  await ca('v957 tiêu đề: bài chưa đặt thì ô trống và nói đang lấy dòng đầu; gõ thì tự lưu tieu_de; bài đã đặt thì ô có chữ', async function () {
+    var m = dungMoi(MKT, { luu: baiMau({ ban_luu: 6, tieu_de: 'Bánh sáng', ten_tay: 1 }) });
+    await m.g.scrBaiDangSoan('BD-1');
+    var o = mot(m.goc, '#bdTen');
+    bang('ô trống', o.getAttribute('value') || '', '');
+    dung('nói lấy dòng đầu', chu(mot(m.goc, '#bdTenPhu')).indexOf('đang lấy dòng đầu: Croissant') >= 0);
+    go(m, o, 'Bánh sáng');
+    m.g.bdLuuNgay();
+    await choDen(function () { return goiTen(m, 'luu').length === 1; });
+    bang('gửi đúng ô', JSON.parse(goiTen(m, 'luu')[0].ts.thay), { tieu_de: 'Bánh sáng' });
+    var n = dungMoi(MKT, { xem: baiMau({ tieu_de: 'Tên riêng', ten_tay: 1 }) });
+    await n.g.scrBaiDangSoan('BD-1');
+    bang('có chữ', mot(n.goc, '#bdTen').getAttribute('value'), 'Tên riêng');
+  });
+
+  await ca('v957 chủ đề đoán sẵn: chưa chọn thì hiện gợi ý, chạm là lưu đúng chủ đề; đã chọn thì không hiện; trong hộp Chủ đề đứng đầu kèm lý do, không lặp', async function () {
+    var cd = baiMau({ ban_luu: 6, goi_y_cd: GOI_Y, chu_de: { ma: 'CD-7', ten: 'Không gian - Địa điểm', bt: '🏛️', cta: [] } });
+    var ds = ['CD-1', 'CD-7', 'CD-9'].map(function (x) { return { ma: x, ten: x, bt: '', cta: [], so: 0, hieu: 'vagabond' }; });
+    var m = dungMoi(MKT, { xem: baiMau({ goi_y_cd: GOI_Y }), luu: cd, chu_de_ds: { ds: ds, sua: true } });
+    await m.g.scrBaiDangSoan('BD-1');
+    bang('hai gợi ý', m.goc.querySelectorAll('[data-bdgoicd]').map(function (x) { return x.getAttribute('data-bdgoicd'); }), ['CD-9', 'CD-7']);
+    dung('dòng Chủ đề báo có gợi ý', chu(mot(m.goc, '[data-bdchude]')).indexOf('Chưa chọn, có 2 gợi ý') >= 0);
+    bam(m, mot(m.goc, '[data-bdchude]'));
+    await choDen(function () { return !!sheet(m); });
+    bang('gợi ý đứng đầu', sheet(m).querySelectorAll('[data-bdchoncd]').map(function (x) { return x.getAttribute('data-bdchoncd'); }), ['CD-9', 'CD-7', 'CD-1', '']);
+    dung('có lý do', chu(sheet(m)).indexOf('Gợi ý cho bài này. Bài có chữ: giáng sinh') >= 0);
+    sheet(m).remove();
+    bam(m, motCo(m.goc, '[data-bdgoicd]', 'data-bdgoicd', 'CD-7'));
+    await choDen(function () { return goiTen(m, 'luu').length === 1 && !m.goc.querySelectorAll('[data-bdgoicd]').length; });
+    bang('lưu chủ đề', JSON.parse(goiTen(m, 'luu')[0].ts.thay), { chu_de: 'CD-7' });
+    bang('chọn rồi thì hết gợi ý', m.goc.querySelectorAll('[data-bdgoicd]').length, 0);
+  });
+
+  await ca('v957 gõ nội dung: tự lưu trả gợi ý thì khối hiện ngay, không vẽ lại màn; gợi ý không đổi thì nút giữ nguyên (lần chạm không mất)', async function () {
+    var m = dungMoi(MKT, { luu: baiMau({ ban_luu: 6, y_chinh: 'Giáng sinh', goi_y_cd: GOI_Y }) });
+    await m.g.scrBaiDangSoan('BD-1');
+    var o = mot(m.goc, '#bdY');
+    go(m, o, 'Giáng sinh'); m.g.bdLuuNgay();
+    await choDen(function () { return m.goc.querySelectorAll('[data-bdgoicd]').length === 2; });
+    dung('dòng Chủ đề báo ngay', chu(mot(m.goc, '#bdCdTrong')).indexOf('có 2 gợi ý') >= 0);
+    dung('ô nội dung không bị vẽ lại', mot(m.goc, '#bdY') === o);
+    var nut = mot(m.goc, '[data-bdgoicd]');
+    go(m, o, 'Giáng sinh '); m.g.bdLuuNgay();
+    await choDen(function () { return goiTen(m, 'luu').length === 2; });
+    await cho(30);
+    dung('nút vẫn là nút cũ', mot(m.goc, '[data-bdgoicd]') === nut);
+  });
+
+  await ca('v957 Gợi ý tiêu đề: hiện ba tiêu đề, chủ đề AI chọn đứng trước; chạm tiêu đề hai thì lưu đúng; nội dung đổi thì gợi ý cũ không dùng; nội dung trống thì không gọi AI', async function () {
+    var m = dungMoi(MKT, { xem: baiMau({ goi_y_cd: GOI_Y }), luu: baiMau({ ban_luu: 6, tieu_de: 'Hai', ten_tay: 1, goi_y_cd: GOI_Y }),
+      goi_y_ai: { y_chinh: 'Croissant ra lò', tieu_de: ['Một', 'Hai', 'Ba'], chu_de: [{ ma: 'CD-7', ten: 'Không gian - Địa điểm', bt: '🏛️', vi: 'AI đọc bài và chọn' }] } });
+    await m.g.scrBaiDangSoan('BD-1');
+    bam(m, mot(m.goc, '[data-bdgoiten]'));
+    await choDen(function () { return m.goc.querySelectorAll('[data-bdchonten]').length === 3; });
+    bang('AI trước, không lặp', m.goc.querySelectorAll('[data-bdgoicd]').map(function (x) { return x.getAttribute('data-bdgoicd'); }), ['CD-7', 'CD-9']);
+    bang('chưa ghi gì', goiTen(m, 'luu').length, 0);
+    bam(m, motCo(m.goc, '[data-bdchonten]', 'data-bdchonten', '1'));
+    await choDen(function () { return goiTen(m, 'luu').length === 1 && mot(m.goc, '#bdTen').getAttribute('value') === 'Hai'; });
+    bang('lưu tiêu đề hai', JSON.parse(goiTen(m, 'luu')[0].ts.thay), { tieu_de: 'Hai' });
+    bang('chọn xong thì danh sách đóng', m.goc.querySelectorAll('[data-bdchonten]').length, 0);
+    m.g.BD.aiGoi['BD-1'] = { y: 'nội dung cũ', tieu_de: ['Cũ'], chu_de: [] };
+    bang('nội dung đã khác: bỏ gợi ý', m.g.bdTenDs(m.g.BD.bai), '');
+    var n = dungMoi(MKT, { xem: baiMau({ y_chinh: '', tieu_de: '' }) });
+    await n.g.scrBaiDangSoan('BD-1');
+    bam(n, mot(n.goc, '[data-bdgoiten]'));
+    await cho(30);
+    bang('không gọi AI', goiTen(n, 'goi_y_ai').length, 0);
+  });
+
+  await ca('v957 Codex #944: sửa nội dung thì tiêu đề AI cũ mất ngay trước cả khi lưu; chủ đề gợi ý cũ không còn hợp thì không lưu', async function () {
+    var moi = baiMau({ ban_luu: 6, y_chinh: 'Tuyển dụng thợ bánh', goi_y_cd: [GOI_Y[1]] });
+    var m = dungMoi(MKT, { xem: baiMau({ goi_y_cd: GOI_Y }), luu: moi,
+      goi_y_ai: { y_chinh: 'Croissant ra lò', tieu_de: ['Một', 'Hai', 'Ba'], chu_de: [] } });
+    await m.g.scrBaiDangSoan('BD-1');
+    bam(m, mot(m.goc, '[data-bdgoiten]'));
+    await choDen(function () { return m.goc.querySelectorAll('[data-bdchonten]').length === 3; });
+    go(m, mot(m.goc, '#bdY'), 'Tuyển dụng thợ bánh');
+    bang('mất ngay khi gõ', m.goc.querySelectorAll('[data-bdchonten]').length, 0);
+    bang('không còn lựa chọn nào để lưu', m.g.bdAiGoi(m.g.BD.bai).tieu_de.length, 0);
+    bang('chưa lưu gì', goiTen(m, 'luu').length, 0);
+    var cdCu = m.goc.querySelectorAll('[data-bdgoicd]')[0];
+    bang('chạm chủ đề cũ', cdCu.getAttribute('data-bdgoicd'), GOI_Y[0].ma);
+    bam(m, cdCu);
+    await choDen(function () { return m.goc.querySelectorAll('[data-bdgoicd]').length === 1; });
+    await cho(30);
+    bang('chỉ lưu nội dung, không lưu chủ đề hay tiêu đề cũ', goiTen(m, 'luu').map(function (x) { return JSON.parse(x.ts.thay); }), [{ y_chinh: 'Tuyển dụng thợ bánh' }]);
+    bam(m, mot(m.goc, '[data-bdgoicd]'));
+    await choDen(function () { return goiTen(m, 'luu').length === 2; });
+    bang('chọn lại thì lưu', JSON.parse(goiTen(m, 'luu')[1].ts.thay), { chu_de: GOI_Y[1].ma });
+  });
+
+  await ca('v957 Codex #944: nội dung đổi trong lúc AI đọc thì không hiện tiêu đề của nội dung cũ', async function () {
+    var m = dungMoi(MKT, { goi_y_ai: { y_chinh: 'Nội dung lúc AI đọc', tieu_de: ['Một'], chu_de: [] } });
+    await m.g.scrBaiDangSoan('BD-1');
+    bam(m, mot(m.goc, '[data-bdgoiten]'));
+    await choDen(function () { return goiTen(m, 'goi_y_ai').length === 1; });
+    await cho(30);
+    bang('không hiện', m.goc.querySelectorAll('[data-bdchonten]').length, 0);
+  });
+
+  await ca('v957 Điền giúp cả bài: một lần bấm gọi điền ô rồi soạn chữ kênh trống bằng số lần lưu mới; hiện bảng đã điền; ẩn được; tiêu đề khác vẫn đổi được', async function () {
+    var sau = baiMau({ ban_luu: 7, tieu_de: 'Một', ten_tay: 1, the: ['noel'], hen_luc: '2026-12-23 07:30', chu_de: { ma: 'CD-7', ten: 'Không gian', bt: '', cta: [] }, kenh_trong: ['fb', 'ig'] });
+    var m = dungMoi(MKT, { xem: baiMau({ kenh_trong: ['fb', 'ig'] }),
+      dien_giup: Object.assign({}, sau, { da_dien: [['Tiêu đề', 'Một'], ['Thẻ', '#noel']], goi_y: { y_chinh: sau.bai.y_chinh, tieu_de: ['Hai'] } }),
+      soan_ai: baiMau(Object.assign({}, sau.bai, { ban_luu: 8, kenh_trong: [] })) });
+    await m.g.scrBaiDangSoan('BD-1');
+    bam(m, mot(m.goc, '[data-bddien]'));
+    await choDen(function () { return m.goc.querySelectorAll('[data-bdandien]').length === 1; });
+    bang('điền ô một lượt', goiTen(m, 'dien_giup').length, 1);
+    bang('soạn chữ', goiTen(m, 'soan_ai').map(function (x) { return [x.ts.ban_luu, x.ts.chi_trong]; }), [[7, 1]]);
+    bang('không tự duyệt', goiTen(m, 'duyet').length + goiTen(m, 'gui_giam_doc').length, 0);
+    var t = chu(m.goc);
+    dung('bảng đã điền', t.indexOf('vừa điền 3 ô') >= 0 && t.indexOf('#noel') >= 0 && t.indexOf('Chữ kênh') >= 0);
+    dung('tiêu đề khác', t.indexOf('Tiêu đề khác, chạm để đổi') >= 0);
+    bam(m, mot(m.goc, '[data-bdandien]'));
+    bang('ẩn bảng', m.goc.querySelectorAll('[data-bdandien]').length, 0);
+    await m.g.scrBaiDangSoan('BD-1', baiMau(Object.assign({}, sau.bai, { kenh_trong: [] })));
+    bang('đủ ô thì không có nút', m.goc.querySelectorAll('[data-bddien]').length, 0);
+  });
+
+  await ca('Codex #944 vòng 2: lượt soạn chữ lỗi thì vẫn thấy ô đã điền VÀ còn nút để điền tiếp kênh trống; ẩn bảng xong nút vẫn còn; bấm tiếp chỉ gọi kênh trống', async function () {
+    var sau = baiMau({ ban_luu: 7, tieu_de: 'Một', ten_tay: 1, the: ['noel'], hen_luc: '2026-12-23 07:30', chu_de: { ma: 'CD-7', ten: 'Không gian', bt: '', cta: [] }, kenh_trong: ['fb', 'ig'] });
+    var lan = 0, m = dungMoi(MKT, { xem: baiMau({ kenh_trong: ['fb', 'ig'] }),
+      dien_giup: function () { return Object.assign({}, sau, { da_dien: lan ? [] : [['Tiêu đề', 'Một']], goi_y: { y_chinh: '', tieu_de: [] } }); },
+      soan_ai: function () { if (lan++ < 2) throw new Error('hết thời gian'); return baiMau(Object.assign({}, sau.bai, { ban_luu: 8, kenh_trong: [] })); } });
+    await m.g.scrBaiDangSoan('BD-1');
+    bam(m, mot(m.goc, '[data-bddien]'));
+    await choDen(function () { return m.goc.querySelectorAll('[data-bdandien]').length === 1; });
+    bang('lỗi: còn nút', m.goc.querySelectorAll('[data-bddien]').length, 1);
+    dung('tên nút', chu(m.goc).indexOf('Điền tiếp ô còn trống') >= 0 && chu(m.goc).indexOf('Chữ kênh') < 0 && chu(m.goc).indexOf('còn thiếu chữ Facebook') >= 0);
+    bam(m, mot(m.goc, '[data-bddien]'));
+    await choDen(function () { return lan === 2; }); await cho(30);
+    dung('bấm tiếp lúc bảng còn mở: dòng lần trước còn', chu(m.goc).indexOf('vừa điền 1 ô') >= 0);
+    bam(m, mot(m.goc, '[data-bdandien]'));
+    bang('ẩn bảng: còn nút', [m.goc.querySelectorAll('[data-bdandien]').length, m.goc.querySelectorAll('[data-bddien]').length], [0, 1]);
+    dung('ẩn bảng: tên nút về như đầu', chu(m.goc).indexOf('Điền giúp cả bài') >= 0 && chu(m.goc).indexOf('Điền tiếp') < 0);
+    bam(m, mot(m.goc, '[data-bddien]'));
+    await choDen(function () { return m.goc.querySelectorAll('[data-bdandien]').length === 1; });
+    bang('bấm tiếp', goiTen(m, 'soan_ai').map(function (x) { return x.ts.chi_trong; }), [1, 1, 1]);
+    bang('đủ ô thì hết nút', m.goc.querySelectorAll('[data-bddien]').length, 0);
+  });
+
+  await ca('v957 Điền giúp cả bài: sửa ở máy khác thì không soạn chữ tiếp; nội dung trống thì không gọi; đủ chữ thì chỉ một lượt', async function () {
+    var m = dungMoi(MKT, { xem: baiMau({ kenh_trong: ['fb'] }), dien_giup: Object.assign({ xung_dot: 1 }, baiMau({ ban_luu: 9, kenh_trong: ['fb'] })) });
+    await m.g.scrBaiDangSoan('BD-1');
+    bam(m, mot(m.goc, '[data-bddien]'));
+    await choDen(function () { return goiTen(m, 'dien_giup').length === 1; }); await cho(30);
+    bang('dừng', [goiTen(m, 'soan_ai').length, m.goc.querySelectorAll('[data-bdandien]').length], [0, 0]);
+    var n = dungMoi(MKT, { xem: baiMau({ y_chinh: '' }) });
+    await n.g.scrBaiDangSoan('BD-1');
+    bam(n, mot(n.goc, '[data-bddien]')); await cho(30);
+    bang('trống', goiTen(n, 'dien_giup').length, 0);
+    var d = baiMau({ ban_luu: 6, kenh_trong: [] });
+    var o = dungMoi(MKT, { xem: baiMau({ kenh_trong: [] }), dien_giup: Object.assign({ da_dien: [], goi_y: { y_chinh: '', tieu_de: [] } }, d) });
+    await o.g.scrBaiDangSoan('BD-1');
+    bam(o, mot(o.goc, '[data-bddien]'));
+    await choDen(function () { return o.goc.querySelectorAll('[data-bdandien]').length === 1; });
+    bang('không soạn chữ', goiTen(o, 'soan_ai').length, 0);
+  });
+
+  await ca('v957 Story: có ô tiêu đề và gợi ý chủ đề, không có nút AI; bài đã duyệt chỉ hiện tiêu đề, không có ô gõ hay gợi ý', async function () {
+    var m = dungMoi(MKT, { xem: baiMau({ kieu: 'Story', y_chinh: '', tieu_de: '', goi_y_cd: GOI_Y, kenh_chon: ['fb'] }) });
+    await m.g.scrBaiDangSoan('BD-1');
+    bang('Story', [m.goc.querySelectorAll('#bdTen').length, m.goc.querySelectorAll('[data-bdgoiten]').length, m.goc.querySelectorAll('[data-bdgoicd]').length], [1, 0, 2]);
+    var n = dungMoi(MKT, { xem: baiMau({ sua: false, trang_thai: 'Đã đăng', tieu_de: 'Tên đã đặt', ten_tay: 1, goi_y_cd: [] }) });
+    await n.g.scrBaiDangSoan('BD-1');
+    dung('bài khoá không mời chọn gợi ý', chu(n.goc).indexOf('gợi ý') < 0);
+    bang('khoá', [n.goc.querySelectorAll('#bdTen').length, n.goc.querySelectorAll('[data-bdgoicd]').length], [0, 0]);
+    dung('thấy tiêu đề', chu(n.goc).indexOf('Tên đã đặt') >= 0);
+  });
+
   console.log('\n' + ket.dat + ' ca đạt, ' + ket.hong + ' ca hỏng.');
   process.exit(ket.hong ? 1 : 0);
 })();
