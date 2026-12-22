@@ -430,13 +430,15 @@ def _cho_man(doc, **them):
 	return ra
 
 
-def _nguoi_chon():
+def _nguoi_chon(chi_user=None):
 	"""Nhân viên đang làm có tài khoản đang bật. Tài khoản đọc ở hồ sơ nhân sự trước, rồi mới tới user_id:
-	người vào làm qua hồ sơ nhân sự không gắn user_id (Codex #950), như bo_phan_ns._nguoi."""
+	người vào làm qua hồ sơ nhân sự không gắn user_id (Codex #950), như bo_phan_ns._nguoi. chi_user: chỉ đọc các tài khoản này."""
+	loc = "" if chi_user is None else " and u.name in %(chi)s"
 	ds = frappe.db.sql("""select u.name as user, e.employee_name as ten, e.designation as chuc_danh, e.department as bo_phan
 		from `tabEmployee` e left join `tabVagabond Ho So Nhan Su` h on h.nhan_vien = e.name
 		join `tabUser` u on u.name = coalesce(nullif(h.nguoi_dung, ''), e.user_id)
-		where e.status = 'Active' and u.enabled = 1 and u.name not in ('Guest', 'Administrator')""", as_dict=True)
+		where e.status = 'Active' and u.enabled = 1 and u.name not in ('Guest', 'Administrator')""" + loc,
+		{"chi": tuple(chi_user or [""])}, as_dict=True)
 	ra = {}
 	for r in ds:
 		r["bo_phan"] = str(r.bo_phan or "").rsplit(" - ", 1)[0]
@@ -445,7 +447,7 @@ def _nguoi_chon():
 
 
 def _kiem_nguoi_lam(user):
-	if not user or user not in {r["user"] for r in _nguoi_chon()}:
+	if not user or user not in {r["user"] for r in _nguoi_chon([user])}:
 		frappe.throw("Chọn người làm trong danh sách nhân viên đang có tài khoản.")
 
 
@@ -813,12 +815,14 @@ def tao_bai(ma=None):
 # ------------------------------------------------------------ Việc cần làm, nhắc hạn
 
 
-def viec(nguoi, vai):
-	"""Dòng Việc cần làm của đúng người này: brief chờ mình nhận, làm, sửa; bản chờ mình duyệt."""
+def viec(nguoi, vai, chi_ma=None):
+	"""Dòng Việc cần làm của đúng người này: brief chờ mình nhận, làm, sửa; bản chờ mình duyệt.
+	chi_ma: chỉ xét các brief này (ca kiểm tích hợp)."""
 	from vagabond import bai_dang as bd
 	from vagabond import viec_tu_dong as vtd
 	vai, hn, ra = set(vai or ()), _hom_nay(), []
 	gd = bd.la_giam_doc(vai)
+	loc = {} if chi_ma is None else {"name": ["in", list(chi_ma) or [""]]}
 	cot = ["name", "ten", "loai", "trang_thai", "han", "vong", "nguoi_lam", "nguoi_giao"]
 
 	def them(r, nhom, phu, tt):
@@ -828,16 +832,16 @@ def viec(nguoi, vai):
 			d["tt"] = tt
 		ra.append(d)
 
-	for r in frappe.get_all(DT, filters={"nguoi_lam": nguoi, "trang_thai": ["in", TT_CUA_NGUOI_LAM]}, fields=cot, order_by="han asc", limit_page_length=0):
+	for r in frappe.get_all(DT, filters=dict(loc, nguoi_lam=nguoi, trang_thai=["in", TT_CUA_NGUOI_LAM]), fields=cot, order_by="han asc", limit_page_length=0):
 		them(r, {TT_CHO_NHAN: "Brief thiết kế mới", TT_LAM: "Brief thiết kế đang làm", TT_SUA: "Bản thiết kế cần sửa"}[r.trang_thai],
 			"%s giao" % _ten(r.nguoi_giao), {TT_CHO_NHAN: "cho_nhan", TT_LAM: "cho_lam", TT_SUA: "tra_lai"}[r.trang_thai])
 	if vai & set(bd.QUYEN_DUYET):
-		for r in frappe.get_all(DT, filters={"trang_thai": TT_DUYET}, fields=cot, order_by="han asc", limit_page_length=0):
+		for r in frappe.get_all(DT, filters=dict(loc, trang_thai=TT_DUYET), fields=cot, order_by="han asc", limit_page_length=0):
 			# Giám đốc chỉ thấy bản của brief chính mình giao; Marketing thấy mọi bản trừ bản mình làm.
 			if (r.nguoi_giao == nguoi) if gd else (r.nguoi_lam != nguoi):
 				them(r, "Bản thiết kế chờ duyệt", "bản %s, %s làm" % (r.vong, _ten(r.nguoi_lam)), "cho_duyet")
 	if gd:
-		for r in frappe.get_all(DT, filters={"trang_thai": TT_GD}, fields=cot, order_by="han asc", limit_page_length=0):
+		for r in frappe.get_all(DT, filters=dict(loc, trang_thai=TT_GD), fields=cot, order_by="han asc", limit_page_length=0):
 			them(r, "Thiết kế chờ giám đốc duyệt", "%s, bản %s" % (r.loai, r.vong), "cho_duyet")
 	return ra
 
