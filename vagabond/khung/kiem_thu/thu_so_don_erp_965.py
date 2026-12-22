@@ -7,6 +7,7 @@ import datetime
 import glob
 import os
 import re
+import sys
 import types
 import unittest.mock as um
 
@@ -256,7 +257,8 @@ def _dung_may_chu():
 	from vagabond import cua_don as C
 
 	than = {"bill_full_name": "Khách Giả", "estimate_delivery_date": "2027-01-03T06:00:00Z", "items": [{"variation_id": "A", "quantity": 1}], "tags": [33]}
-	with um.patch.object(C, "_san_pham", lambda items: SP):
+	# don_hang nạp requests, máy CI tay không không có: thay bằng bản giả trong ca này.
+	with um.patch.dict(sys.modules, {"requests": um.MagicMock()}), um.patch.object(C, "_san_pham", lambda items: SP):
 		o, giao = C._dung({}, C._than(dict(than, api_key="bí mật")))
 		la("mốc giao", (giao, o["estimate_delivery_date"]), (GIO, S.utc_iso(GIO)))
 		la("tên thẻ", sorted(x["name"] for x in o["tags"]), sorted([C._ten_the()[33], "13h - 15h"]))
