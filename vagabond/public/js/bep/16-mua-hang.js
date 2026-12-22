@@ -1009,8 +1009,8 @@ async function scrDoiChieuCt(ts) {
   var nutGui = { chua_gui: 'Gửi email đối chiếu', cho: 'Gửi nhắc lại', lech: 'Trả lời và gửi lại', doi: 'Gửi lại số mới' }[r.chip];
   var html = '<div class="card" style="padding:14px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><b style="font-size:17px;min-width:0;overflow-wrap:anywhere">' + h(r.ten) + '</b>' + dcChip(r) + '</div>' +
     '<div style="font-size:13px;margin:4px 0 12px">' + h(r.ten_ky) + ' · ' + h(dcCauNcc(r)) + (r.nguoi_gui ? ' · người gửi ' + h(r.nguoi_gui) : '') + '</div>' +
-    (nutGui && r.khoi.length ? '<button class="btn" id="dcGui">' + nutGui + '</button>' : '') +
-    '<div style="display:flex;gap:8px;margin-top:8px">' + (r.khoi.length ? '<button class="btn gh" id="dcLink" style="flex:1;min-width:0">Chép link Zalo</button>' : '') + '<button class="btn gh" id="dcPdf" style="flex:1;min-width:0">Tải biên bản</button></div></div>';
+    (nutGui && (r.khoi.length || r.bb) ? '<button class="btn" id="dcGui">' + nutGui + '</button>' : '') +
+    '<div style="display:flex;gap:8px;margin-top:8px">' + ((r.khoi.length || r.bb) && r.chip !== 'doi' ? '<button class="btn gh" id="dcLink" style="flex:1;min-width:0">Chép link Zalo</button>' : '') + '<button class="btn gh" id="dcPdf" style="flex:1;min-width:0">Tải biên bản</button></div></div>';
   html += dcTraLoiHtml(r);
   if (r.phan_hoi) html += '<div class="card" style="padding:14px"><b>Thu mua đã trả lời</b><div style="white-space:pre-line;overflow-wrap:anywhere;margin-top:4px">' + h(r.phan_hoi) + '</div></div>';
   html += r.khoi.map(function (k) {
@@ -1053,21 +1053,25 @@ function dcHopLink(link, r, lai) {
   k.ov.onclick = function (e) { if (e.target === k.ov) xong(); };
 }
 function dcHopGui(r, khoa, lai) {
-  var lech = r.chip === 'lech', o = 'style="width:100%;font-size:16px;font-weight:400;text-align:left;margin:6px 0 12px;';
+  /* Có lệch, Số đã đổi: nhà cung cấp chỉ dùng Zalo cũng nhận được câu trả lời và số mới, bằng nút thứ hai. */
+  var lech = r.chip === 'lech', quaZalo = lech || r.chip === 'doi', o = 'style="width:100%;font-size:16px;font-weight:400;text-align:left;margin:6px 0 12px;';
   var k = hopKhung(lech ? 'Trả lời nhà cung cấp' : 'Gửi email đối chiếu', '<div style="font-size:14px;margin-bottom:10px">' + h(r.ten) + ', còn lại đến ' + ngayNgan(r.den) + ': <b>' + h(dcTong(r.tong, 'cuoi')) + '</b>' + (r.het_ky ? '' : ' (tạm tính)') + '. Hạn trả lời ' + ngayNgan(r.han_moi) + '.</div>' +
     '<label for="dcEmail" style="font-size:14px;font-weight:700">Email nhận, nhiều email cách nhau dấu phẩy</label><input class="tin" id="dcEmail" type="email" multiple autocomplete="off" value="' + h(r.email) + '" ' + o + 'height:46px;padding:0 12px">' +
     '<label for="dcTraLoi" style="font-size:14px;font-weight:700">' + (lech ? 'Câu trả lời cho chỗ lệch' : 'Lời nhắn thêm (không bắt buộc)') + '</label><textarea class="tin" id="dcTraLoi" rows="4" maxlength="1000" placeholder="' + (lech ? 'Ví dụ: đã bổ sung hoá đơn số 123, xem lại số mới' : '') + '" ' + o + 'height:auto;padding:10px 12px;line-height:1.5"></textarea><div data-dcloi role="alert" style="color:#b3261e;font-size:14px;font-weight:700"></div>',
-    '<button class="btn" data-dcgui style="flex:1;margin:0">Gửi email</button>');
+    (quaZalo ? '<button class="btn gh" data-dcgui="zalo" style="flex:1;margin:0">Gửi qua Zalo</button>' : '') + '<button class="btn" data-dcgui="email" style="flex:1;margin:0">Gửi email</button>');
   k.ov.onclick = function (e) { if (e.target === k.ov) k.dong(); };
   k.box.onclick = async function (e) {
     if (e.target.closest('.x')) return k.dong();
     var nut = e.target.closest('[data-dcgui]');
     if (!nut || nut.disabled) return;
-    nut.disabled = true;
+    var zalo = nut.getAttribute('data-dcgui') === 'zalo', cacNut = k.box.querySelectorAll('[data-dcgui]'), khoaNut = function (v) { for (var i = 0; i < cacNut.length; i++) cacNut[i].disabled = v; };
+    khoaNut(true);
     try {
-      var kq = await api('vagabond.doi_chieu_ncc.gui', Object.assign({ email: k.box.querySelector('#dcEmail').value, phan_hoi: k.box.querySelector('#dcTraLoi').value, lan: r.so_lan_gui }, khoa));
-      k.dong(); toast(kq.da_gui_roi ? 'Người khác vừa gửi nhà cung cấp này. Màn đã tải lại.' : 'Đã gửi email cho nhà cung cấp.', 4000); lai();
-    } catch (loi) { nut.disabled = false; k.box.querySelector('[data-dcloi]').textContent = errMsg(loi); }
+      var kq = await api('vagabond.doi_chieu_ncc.' + (zalo ? 'chep_link' : 'gui'), Object.assign({ phan_hoi: k.box.querySelector('#dcTraLoi').value, lan: r.so_lan_gui }, zalo ? { moi: 1 } : { email: k.box.querySelector('#dcEmail').value }, khoa));
+      k.dong();
+      if (zalo && kq.link) return dcHopLink(kq.link, r, lai);
+      toast(kq.da_gui_roi ? 'Người khác vừa gửi nhà cung cấp này. Màn đã tải lại.' : 'Đã gửi email cho nhà cung cấp.', 4000); lai();
+    } catch (loi) { khoaNut(false); k.box.querySelector('[data-dcloi]').textContent = errMsg(loi); }
   };
 }
 function cntThamSo() { return Object.assign({}, cntLoc); }

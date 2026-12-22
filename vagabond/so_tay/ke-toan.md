@@ -438,7 +438,7 @@ Nhà cung cấp báo lệch, xác nhận hoặc gửi tệp thì người đã g
 1. Bấm chip [[Có lệch]], mở nhà cung cấp.
 2. Đọc số nhà cung cấp báo, chỗ lệch và mở bảng kê đính kèm.
 3. So với mục Chứng từ trong kỳ. Thiếu hoá đơn hay phiếu chi thì bổ sung chứng từ như thường ngày, số tự đổi.
-4. Bấm [[Trả lời và gửi lại]], ghi câu trả lời, bấm [[Gửi email]].
+4. Bấm [[Trả lời và gửi lại]], ghi câu trả lời, bấm [[Gửi email]] hoặc [[Gửi qua Zalo]] để lấy link dán Zalo.
 5. Nhà cung cấp mở lại link, thấy câu trả lời và số mới rồi xác nhận.
 
 **Lưu ý**

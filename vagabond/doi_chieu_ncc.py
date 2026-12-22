@@ -140,6 +140,15 @@ def _cong_ty(cong_ty):
 	return cty, co
 
 
+def _ncc_duoc_xem(ncc):
+	"""Hồ sơ nhà cung cấp, chỉ khi tài khoản được xem (get_list giữ User Permission). MỌI đường xem, gửi, cấp
+	link, tải của MỘT nhà cung cấp đều qua đây: quyền trên công ty không đủ."""
+	n = frappe.get_list("Supplier", filters={"name": ncc or ""}, fields=["name", "supplier_name", "supplier_group", "tax_id", "custom_ma_ncc"])
+	if not n:
+		frappe.throw("Không thấy nhà cung cấp này, hoặc tài khoản không được xem nhà cung cấp này.")
+	return n[0]
+
+
 def _doc_tep(bb):
 	try:
 		ds = json.loads(bb.get("tep") or "[]")
@@ -216,14 +225,14 @@ def chi_tiet(cong_ty=None, ky=None, ncc=None, ma=None):
 		cong_ty, ky, ncc = r.cong_ty, r.ky, r.ncc
 	_cty, co = _cong_ty(cong_ty)
 	k, x = _ky(ky)
-	n = frappe.get_list("Supplier", filters={"name": ncc or ""}, fields=["name", "supplier_name", "supplier_group", "tax_id", "custom_ma_ncc"])
-	if not co or not n:
-		frappe.throw("Không thấy nhà cung cấp này, hoặc tài khoản không được xem công ty này.")
+	if not co:
+		frappe.throw("Tài khoản không được xem công ty này.")
+	n = _ncc_duoc_xem(ncc)
 	bb = frappe.db.get_value(DT, {"cong_ty": co.name, "ky": k, "ncc": ncc}, "*", as_dict=True)
 	khoi = doc_so(co.name, x[0], x[1], ncc).get(ncc) or []
 	c = frappe.db.get_value(DT_CONG, {"ncc": ncc}, ["email", "lan_cuoi"], as_dict=True) or {}
 	hn = getdate(nowdate())
-	ra = _dong(n[0], khoi, bb, hn)
+	ra = _dong(n, khoi, bb, hn)
 	ra.update({"cong_ty": co.name, "ky": k, "ten_ky": x[2], "tu": str(x[0]), "den": str(x[1]), "het_ky": int(t.het_ky(x[1], hn)), "khoi": khoi,
 		"email": _email_mac_dinh(ncc, c.get("email")), "han_moi": str(t.han_tra_loi(x[1], hn)), "co_link": int(bool(c))})
 	if bb:
@@ -247,6 +256,8 @@ def _thu(bb, ten, khoi, duong):
 	for o in khoi:
 		than += k.cap([(chu, k.h(t.tien(o[c], o["tien_te"]))) for c, chu in (("dau", "Số dư đầu kỳ"), ("phat_sinh", "Phát sinh trong kỳ"),
 			("thanh_toan", "Đã thanh toán"), ("dieu_chinh", "Điều chỉnh, cấn trừ"), ("cuoi", "Còn lại đến %s" % den)) if c != "dieu_chinh" or o[c]])
+	if not khoi:
+		than += k.cap([("Còn lại đến %s" % den, k.h(t.tien(0)))])
 	if not het:
 		than += k.doan("Kỳ chưa kết thúc nên đây là số tạm tính đến hôm nay. Nút xác nhận mở sau ngày %s, số trên trang tự cập nhật." % den)
 	than += k.doan("Quý công ty mở trang dưới đây để xem từng hoá đơn, từng lần thanh toán rồi bấm xác nhận. Trang không cần tài khoản hay mật khẩu.")
@@ -267,12 +278,11 @@ def _gui_thu(bb, c, ten, khoi, nhan):
 	frappe.sendmail(recipients=nhan, subject=tieu, message=thu, reply_to=tra_ve, reference_doctype=DT, reference_name=bb.name)
 
 
-def _gui(co, k, x, ncc, email=None, phan_hoi="", lan=None, bang_link=False):
-	"""Gửi một nhà cung cấp. lan: số lần gửi màn đang thấy, khác là người khác vừa gửi."""
+def _gui(co, k, x, ncc, email=None, phan_hoi="", lan=None, bang_link=False, moi=False):
+	"""Gửi một nhà cung cấp. lan: số lần gửi màn đang thấy, khác là người khác vừa gửi. moi: gửi lại bằng
+	link (số mới, câu trả lời), không có thì chép link chỉ lấy lại link cũ, không đổi trạng thái."""
 	from vagabond.thu_ncc import tach_email
-	n = frappe.db.get_value("Supplier", ncc, ["name", "supplier_name"], as_dict=True)
-	if not n:
-		frappe.throw("Không thấy nhà cung cấp này.")
+	n = _ncc_duoc_xem(ncc)
 	nhan = []
 	if not bang_link:
 		try:
@@ -284,11 +294,11 @@ def _gui(co, k, x, ncc, email=None, phan_hoi="", lan=None, bang_link=False):
 	c = cong(ncc)
 	bb = _ban_ghi(co.name, k, ncc)
 	khoi = doc_so(co.name, x[0], x[1], ncc).get(ncc) or []
-	if bang_link and bb and bb.trang_thai != t.LAP:
+	if bang_link and bb and bb.trang_thai != t.LAP and not moi:
 		return {"ok": 1, "link": link(c, bb.name)}  # đã gửi rồi: chỉ chép lại link, không đổi trạng thái
 	if bb and lan is not None and cint(lan) != cint(bb.so_lan_gui):
 		return {"ok": 1, "da_gui_roi": 1}
-	if not khoi:
+	if not khoi and not bb:  # đã có biên bản mà chứng từ huỷ hết: vẫn gửi lại được để xác nhận còn 0
 		frappe.throw("%s không có công nợ hay phát sinh trong %s." % (n.supplier_name, x[2].lower()))
 	tong = t.tong(khoi)
 	phan_hoi = str(phan_hoi or "").strip()[:1000]
@@ -328,14 +338,15 @@ def gui(cong_ty=None, ky=None, ncc=None, email=None, phan_hoi="", lan=None):
 
 
 @frappe.whitelist(methods=["POST"])
-def chep_link(cong_ty=None, ky=None, ncc=None):
-	"""Link riêng để dán vào Zalo. Chưa gửi lần nào thì chép link được tính là đã gửi."""
+def chep_link(cong_ty=None, ky=None, ncc=None, moi=0, phan_hoi="", lan=None):
+	"""Link riêng để dán vào Zalo. Chưa gửi lần nào thì chép link được tính là đã gửi. moi=1: gửi lại số mới
+	hoặc câu trả lời qua Zalo, nhà cung cấp phải xác nhận lại."""
 	_cty, co = _cong_ty(cong_ty)
 	if not co:
 		frappe.throw("Chọn công ty.")
 	k, x = _ky(ky)
 	_chac_trang_mo()
-	return _gui(co, k, x, ncc, bang_link=True)
+	return _gui(co, k, x, ncc, phan_hoi=phan_hoi, lan=lan, bang_link=True, moi=bool(cint(moi)))
 
 
 @frappe.whitelist(methods=["POST"])
@@ -373,7 +384,8 @@ def gui_loat(cong_ty=None, ky=None, nhom="", tu_khoa="", sau=""):
 def doi_link(ncc=None):
 	"""Link lọt ra ngoài: đổi link, link cũ hết hiệu lực ngay. Phải gửi link mới cho nhà cung cấp."""
 	_cong_ty(None)
-	if not ncc or not frappe.db.exists(DT_CONG, {"ncc": ncc}):
+	_ncc_duoc_xem(ncc)
+	if not frappe.db.exists(DT_CONG, {"ncc": ncc}):
 		frappe.throw("Nhà cung cấp này chưa có link.")
 	c = cong(ncc)
 	cd = frappe.get_doc(DT_CONG, c.name)
@@ -386,9 +398,10 @@ def doi_link(ncc=None):
 @frappe.whitelist()
 def tai_tep(ma=None, tep=None):
 	"""Tệp nhà cung cấp gửi. Kiểm quyền theo màn, vì Thu mua không có quyền trên doctype này."""
-	bb = frappe.db.get_value(DT, ma or "", ["cong_ty", "tep"], as_dict=True)
+	bb = frappe.db.get_value(DT, ma or "", ["cong_ty", "ncc", "tep"], as_dict=True)
 	if bb:
 		_cty, co = _cong_ty(bb.cong_ty)
+		_ncc_duoc_xem(bb.ncc)
 	f = next((f for f in _doc_tep(bb) if f["ma"] == tep), None) if bb and co else None
 	if not f:
 		frappe.throw("Không thấy tệp này.")
@@ -402,6 +415,7 @@ def tai_bien_ban(cong_ty=None, ky=None, ncc=None):
 	if not co:
 		frappe.throw("Chọn công ty.")
 	k, x = _ky(ky)
+	_ncc_duoc_xem(ncc)
 	bb = frappe.db.get_value(DT, {"cong_ty": co.name, "ky": k, "ncc": ncc}, "*", as_dict=True) or frappe._dict(
 		cong_ty=co.name, ky=k, ncc=ncc, tu_ngay=x[0], den_ngay=x[1])
 	_tra_tep(*bien_ban_pdf(bb))

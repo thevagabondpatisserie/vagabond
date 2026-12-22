@@ -236,6 +236,16 @@ def _cong_chan():
 			frappe.set_user(mua)
 			la("Thu mua xem được", dc.chi_tiet(cong_ty=cty, ky=nam, ncc=a)["chip"], "cho")
 			dc.doi_link(ncc=a)
+			han_che = _nguoi("Purchase User")
+			frappe.set_user(truoc)
+			up = frappe.get_doc({"doctype": "User Permission", "user": han_che, "allow": "Supplier", "for_value": a, "apply_to_all_doctypes": 1}).insert(ignore_permissions=True)
+			nen._DA_TAO.append((up.doctype, up.name))
+			frappe.set_user(han_che)
+			la("chỉ được xem A: danh sách chỉ có A", {r["ncc"] for r in dc.danh_sach(cong_ty=cty, ky=nam)["dong"]}, {a})
+			la("chỉ được xem A: mở A được", dc.chi_tiet(cong_ty=cty, ky=nam, ncc=a)["ncc"], a)
+			for ten, ham, kw in (("mở", dc.chi_tiet, {"cong_ty": cty, "ky": nam, "ncc": b}), ("mở từ tin", dc.chi_tiet, {"ma": la_b[1]}), ("cấp link", dc.chep_link, {"cong_ty": cty, "ky": nam, "ncc": b}),
+				("gửi", dc.gui, {"cong_ty": cty, "ky": nam, "ncc": b, "email": "x@example.invalid"}), ("tải biên bản", dc.tai_bien_ban, {"cong_ty": cty, "ky": nam, "ncc": b}), ("đổi link", dc.doi_link, {"ncc": b}), ("tải tệp", dc.tai_tep, {"ma": la_b[1], "tep": "x"})):
+				_bi_chan("chỉ được xem A: %s B bị chặn" % ten, ham, **kw)
 		finally:
 			frappe.set_user(truoc)
 		la("đổi link thì link cũ chết", _goi(cn.du_lieu, ma=la_a[0]), cn.LINK_SAI)
@@ -263,3 +273,36 @@ def _gui_loat():
 		_nho(a)
 		la("gửi một, thiếu email một", (k["da_gui"], len(k["thieu"]), k["loi"], k["con"], len(thu)), (1, 1, [], 0, 1))
 		la("bấm lại không gửi trùng", (dc.gui_loat(cong_ty=cty, ky=nam)["da_gui"], len(thu)), (0, 1))
+
+
+@ca("v977 nhà cung cấp chỉ dùng Zalo: trả lời lệch và gửi lại số mới bằng link; chứng từ bị huỷ hết thì vẫn gửi lại và xác nhận được số 0")
+def _gui_lai_qua_zalo():
+	ncc = _ncc("Hoa Mẫu")
+	hd = _hoa_don_mua(4000000, ncc)
+	cty, nam = hd.company, str(getdate(nowdate()).year)
+	kw = {"cong_ty": cty, "ky": nam, "ncc": ncc}
+	with _ngoai(sau_ky=True) as (thu, _tin):
+		ma, bb = dc.chep_link(**kw)["link"].split("#")[1].split(".")
+		_nho(ncc)
+		_goi(cn.bao_lech, ma=ma, bb=bb, ten_nguoi="Lê Mẫu", so_ncc="0")
+		dc.chep_link(**kw)
+		la("chép lại link không đổi trạng thái", frappe.db.get_value(dc.DT, bb, "trang_thai"), t.LECH)
+		_bi_chan("gửi lại mà chưa trả lời", dc.chep_link, moi=1, **kw)
+		dc.chep_link(moi=1, phan_hoi="Xin xem lại", lan=1, **kw)
+		k = _goi(cn.du_lieu, ma=ma, bb=bb)["bb"]
+		la("trả lời qua Zalo", (k["tt"], k["phan_hoi"]), (t.GUI, "Xin xem lại"))
+		_goi(cn.xac_nhan, ma=ma, bb=bb, dau=k["dau"], ten_nguoi="Lê Mẫu")
+		_bi_chan("đã xác nhận đúng số thì không gửi lại qua link", dc.chep_link, moi=1, **kw)
+		hd.reload()
+		hd.cancel()
+		la("sổ về 0 sau khi xác nhận", dc.chi_tiet(**kw)["chip"], "doi")
+		dc.chep_link(**kw)
+		la("chép link thường vẫn giữ lời xác nhận cũ", frappe.db.get_value(dc.DT, bb, "trang_thai"), t.XONG)
+		dc.chep_link(moi=1, **kw)
+		k = _goi(cn.du_lieu, ma=ma, bb=bb)["bb"]
+		la("trang hiện số mới là 0", (k["tt"], k["khoi"]), (t.GUI, []))
+		la("xác nhận số 0", _goi(cn.xac_nhan, ma=ma, bb=bb, dau=k["dau"], ten_nguoi="Lê Mẫu")["ok"], 1)
+		la("thành đã xác nhận, không còn Số đã đổi", dc.chi_tiet(**kw)["chip"], "xong")
+		la("không gửi thư nào", len(thu), 0)
+		moi = _ncc("Chưa Có Gì")
+		_bi_chan("nhà cung cấp chưa từng phát sinh", dc.chep_link, cong_ty=cty, ky=nam, ncc=moi)
