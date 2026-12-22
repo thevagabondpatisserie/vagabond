@@ -112,8 +112,9 @@ function htkCss() {
     '@media (hover:hover) and (pointer:fine){.hk-hang{margin:0;padding:0 24px 8px 0;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}}',
     '.hk-timw{display:flex;gap:8px;align-items:flex-start}.hk-timw .hk-tim{flex:1;min-width:0}',
     '.hk-gdn{flex:none;min-height:48px;border:1px solid var(--ui-line,#e4e7ec);border-radius:18px;background:#fff;padding:0 12px;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:600;color:var(--ui-ink,#121619);cursor:pointer}',
-    '.hk-hang .chip,.hk-wrap .chip{min-height:44px;display:inline-flex;align-items:center;gap:6px;font-size:14px}',
-    '.hk-hang .chip b{font-weight:600;opacity:.7}',
+    '.hk-lcg{padding:0 0 10px}',
+    '.hk-lcg .chip,.hk-hang .chip,.hk-wrap .chip{min-height:44px;display:inline-flex;align-items:center;gap:6px;font-size:14px}',
+    '.hk-lcg .chip b,.hk-hang .chip b{font-weight:600;opacity:.7}',
     '.hk-hang .chip[disabled],.hk-wrap .chip[disabled]{opacity:.45;cursor:not-allowed}',
     '.hk-d{display:flex;gap:12px;padding:12px 14px;border-bottom:1px solid var(--ui-line,#eef0f3);min-height:44px;cursor:pointer;align-items:flex-start}',
     '.hk-d:last-child{border-bottom:0}.hk-d.chon{background:rgba(79,219,242,.16)}',
@@ -277,7 +278,7 @@ function htkCss() {
     '.hk-m3>div{min-height:0;overflow-y:auto;overscroll-behavior:contain}',
     '.hk-m3 .hk-bb{max-width:72%}',
     /* Cột trái máy rộng: số đếm đã có trên chip, bỏ thẻ tóm tắt và tên kênh (còn logo) cho danh sách lên màn đầu. */
-    '.hk-m3 #hkC1 .hk-tomw,.hk-m3 #hkC1 .hk-kt{display:none}',
+    '.hk-m3 #hkC1 .hk-tomw{display:none}',
     '.hk-m3 .hk-soan{background:var(--ui-bar-solid,#f6f7f9)}',
     '.hk-shf{padding:8px 0 calc(env(safe-area-inset-bottom,0px) + 12px)}',
     '.hk-shf .btn{margin:8px 16px 0;width:calc(100% - 32px)}',
@@ -442,19 +443,20 @@ function htkVeDs(el, d, o) {
   /* v751: thẻ Giai đoạn khách thu thành nút cạnh ô tìm cho danh sách lên cao. */
   html += '<div class="hk-timw"><div class="hk-tim">' + htkIc('search', 18) + '<input type="search" placeholder="Tìm tên, số điện thoại, nội dung" value="' + h(L.tim) + '" aria-label="Tìm hội thoại"></div>' +
     '<button class="hk-gdn" data-gd title="Phễu Mới hỏi tới Đã nhận, việc cần làm hôm nay">' + htkIc('chart-column', 16) + 'Giai đoạn</button></div>';
-  html += '<div class="hk-hang">' + (d.loc_tt || []).map(function (x) {
+  var hTt = '<div class="chips">' + (d.loc_tt || []).map(function (x) {
     return '<button class="chip' + (L.tt === x.ma ? ' on' : '') + '" data-tt="' + x.ma + '">' + h(x.ten) + ' <b>' + ((d.dem_tt || {})[x.ma] || 0) + '</b></button>';
   }).join('') + '</div>';
-  html += '<div class="hk-hang"><button class="chip' + (!L.kenh ? ' on' : '') + '" data-kenh="">Mọi kênh <b>' + ((d.dem_kenh || {})[''] || 0) + '</b></button>' +
+  var hKenh = '<div class="chips"><button class="chip' + (!L.kenh ? ' on' : '') + '" data-kenh="">Mọi kênh <b>' + ((d.dem_kenh || {})[''] || 0) + '</b></button>' +
     (d.kenh || []).map(function (k) {
       return '<button class="chip' + (L.kenh === k.ma ? ' on' : '') + '" data-kenh="' + k.ma + '" title="' + h(k.ten) + (k.nhan ? ': đang nhận tin' : ': chưa bật nhận tin') + '" aria-label="' + h(k.ten) + '">' +
         htkLogo(k.ma, 16) + '<span class="hk-kt">' + h(k.ten) + '</span> <b>' + ((d.dem_kenh || {})[k.ma] || 0) + '</b></button>';
     }).join('') + '</div>';
-  html += '<div class="hk-hang">' + (d.loc_ngay || []).map(function (x) {
+  var hNgay = '<div class="chips">' + (d.loc_ngay || []).map(function (x) {
     return '<button class="chip' + (+L.so_ngay === +x.ma ? ' on' : '') + '" data-ngay="' + x.ma + '">' + h(x.ten) + '</button>';
-  }).join('') + (L.giai_doan ? '<button class="chip on" data-bogd>Giai đoạn: ' + h(L.giai_doan) + ' ✕</button>' : '') + '</div>';
-  /* v777 chip loại chat có đếm (trợ lý xếp, Sales sửa được); chỉ hiện khi đã có hội thoại được xếp loại hoặc đang lọc. */
-  html += htkHangLoai(d, L);
+  }).join('') + '</div>';
+  /* v952 một hàng chip gọn. Loại chat (trợ lý xếp, Sales sửa được) chỉ hiện khi đã có hội thoại được xếp loại hoặc đang lọc. */
+  html += '<div class="hk-lcg">' + locGon([{ ten: 'Trạng thái', html: hTt }, { ten: 'Kênh', html: hKenh }, { ten: 'Khoảng ngày', ngay: 1, html: hNgay }, { ten: 'Loại chat', html: htkHangLoai(d, L) }],
+    { nut: L.giai_doan ? '<button class="chip on" data-bogd>Giai đoạn: ' + h(L.giai_doan) + ' ✕</button>' : '' }) + '</div>';
   if (d.ds.length) {
     html += '<div class="card">' + d.ds.map(function (r) { return htkDong(r, o.dangChon && o.dangChon() === r.name); }).join('') + '</div>';
     if (d.con_nua) html += '<button class="btn gh" data-them style="margin:4px 0 12px">Xem thêm hội thoại cũ hơn</button>';
@@ -472,7 +474,7 @@ function htkVeDs(el, d, o) {
   var bg = el.querySelector('[data-bogd]'); if (bg) bg.onclick = function () { L.giai_doan = ''; lai(); };
   el.querySelectorAll('[data-loailoc]').forEach(function (b) { b.onclick = function () { L.loai = b.dataset.loailoc; lai(); }; });
   var gd = el.querySelector('[data-gd]'); if (gd) gd.onclick = function () { go(scrGiaiDoanKhach); };
-  el.querySelectorAll('.hk-hang').forEach(htkLuotNgang);
+  el.querySelectorAll('.hk-lcg .lcg-h').forEach(htkLuotNgang);
   var th = el.querySelector('[data-them]'); if (th) th.onclick = function () { th.disabled = true; htkNapDs(el, { con: o.con, chon: o.chon, dangChon: o.dangChon, them: 1 }); };
   var inp = el.querySelector('.hk-tim input'), hen = null;
   inp.oninput = function () {
@@ -512,7 +514,7 @@ function htkHangLoai(d, L) {
   var dem = d.dem_loai || {}, ds = d.loai_ds || [];
   var co = ds.some(function (x) { return +dem[x.ma] > 0; });
   if (!co && !L.loai) return '';
-  return '<div class="hk-hang"><button class="chip' + (!L.loai ? ' on' : '') + '" data-loailoc="">Mọi loại <b>' + (dem[''] || 0) + '</b></button>' +
+  return '<div class="chips"><button class="chip' + (!L.loai ? ' on' : '') + '" data-loailoc="">Mọi loại <b>' + (dem[''] || 0) + '</b></button>' +
     ds.map(function (x) {
       return '<button class="chip' + (L.loai === x.ma ? ' on' : '') + '" data-loailoc="' + h(x.ma) + '">' + h(x.ma) + ' <b>' + (dem[x.ma] || 0) + '</b></button>';
     }).join('') + '</div>';
@@ -810,15 +812,15 @@ function htkBaoCaoHtml(bc) {
 function htkVeCm(el, d, bc, conNay) {
   var L = HTK_CM;
   var html = '';
-  html += '<div class="hk-hang">' + HTK_CM_TT.map(function (x) {
+  html += '<div class="hk-lcg">' + locGon([{ ten: 'Trạng thái', html: '<div class="chips">' + HTK_CM_TT.map(function (x) {
     return '<button class="chip' + (L.tt === x[0] ? ' on' : '') + '" data-cmtt="' + h(x[0]) + '">' + h(x[0]) + ' <b>' + (d.dem[x[0]] || 0) + '</b></button>';
-  }).join('') + '</div>';
-  html += '<div class="hk-hang"><button class="chip' + (!L.chu_de ? ' on' : '') + '" data-cmcd="">Mọi chủ đề</button>' + d.chu_de.map(function (x) {
+  }).join('') + '</div>' },
+  { ten: 'Chủ đề', html: '<div class="chips"><button class="chip' + (!L.chu_de ? ' on' : '') + '" data-cmcd="">Mọi chủ đề</button>' + d.chu_de.map(function (x) {
     return '<button class="chip' + (L.chu_de === (x.ma || '') ? ' on' : '') + '" data-cmcd="' + h(x.ma || '') + '">' + h(x.ten) + ' <b>' + x.so + '</b></button>';
-  }).join('') + '</div>';
-  html += '<div class="hk-hang">' + [[7, '7 ngày'], [30, '30 ngày'], [0, 'Mọi lúc']].map(function (x) {
+  }).join('') + '</div>' },
+  { ten: 'Khoảng ngày', ngay: 1, html: '<div class="chips">' + [[7, '7 ngày'], [30, '30 ngày'], [0, 'Mọi lúc']].map(function (x) {
     return '<button class="chip' + (+L.so_ngay === x[0] ? ' on' : '') + '" data-cmng="' + x[0] + '">' + x[1] + '</button>';
-  }).join('') + '</div>';
+  }).join('') + '</div>' }]) + '</div>';
   html += '<div class="hk-o" style="margin:0 0 10px"><input data-cmtim placeholder="Tìm trong câu mẫu" aria-label="Tìm trong câu mẫu" value="' + h(L.tim) + '"></div>';
   html += '<div class="card" style="padding:0 16px">' + (d.ds.length ? d.ds.map(function (x, i) {
     var mau = (HTK_CM_TT.filter(function (y) { return y[0] === x.trang_thai; })[0] || ['', 'xm'])[1];
@@ -946,9 +948,9 @@ function htkVeBd(el, d, conNay) {
       '<button class="hk-nb" data-bdluu style="flex:none">Lưu khoá</button></div></div></div>';
   }
   html += '<div class="sec">Các lượt đã chạy</div>';
-  html += '<div class="hk-hang">' + [['', 'Tất cả'], ['Xong', 'Xong'], ['Đang chạy', 'Đang chạy'], ['Lỗi', 'Lỗi']].map(function (x) {
+  html += '<div class="hk-lcg">' + locGon([{ ten: 'Trạng thái', html: '<div class="chips">' + [['', 'Tất cả'], ['Xong', 'Xong'], ['Đang chạy', 'Đang chạy'], ['Lỗi', 'Lỗi']].map(function (x) {
     return '<button class="chip' + (HTK_BD.tt === x[0] ? ' on' : '') + '" data-bdtt="' + h(x[0]) + '">' + x[1] + ' <b>' + (dem[x[0]] || 0) + '</b></button>';
-  }).join('') + '</div>';
+  }).join('') + '</div>' }]) + '</div>';
   html += '<div class="card">' + (ds.length ? ds.map(function (x) {
     return '<div class="hk-g" data-bdlan="' + h(x.name) + '" role="button" tabindex="0" data-phim="1" style="cursor:pointer"><div class="g"><b>' + h(htkTenMoHinh(x.mo_hinh)) + '</b><span>' + h(htkNgayGio(x.creation)) +
       (x.loi ? ' · ' + h(x.loi) : '') + '</span></div>' + htkTtLan(x) + '</div>';
@@ -2594,11 +2596,11 @@ async function scrGiaiDoanKhach() {
   if (!conNay()) return;
   var tong = d.pheu.reduce(function (a, x) { return a + x.so; }, 0);
   var max = Math.max.apply(null, d.pheu.map(function (x) { return x.so; }).concat([d.hua, 1]));
-  var html = '<div class="hk-hang"><button class="chip' + (!HTK_GD.kenh ? ' on' : '') + '" data-kenh="">Mọi kênh</button>' + d.kenh.map(function (k) {
+  var html = '<div class="hk-lcg">' + locGon([{ ten: 'Kênh', html: '<div class="chips"><button class="chip' + (!HTK_GD.kenh ? ' on' : '') + '" data-kenh="">Mọi kênh</button>' + d.kenh.map(function (k) {
     return '<button class="chip' + (HTK_GD.kenh === k.ma ? ' on' : '') + '" data-kenh="' + k.ma + '">' + htkLogo(k.ma, 16) + h(k.ten) + '</button>';
-  }).join('') + '</div><div class="hk-hang">' + d.loc_ngay.map(function (x) {
+  }).join('') + '</div>' }, { ten: 'Khoảng ngày', ngay: 1, html: '<div class="chips">' + d.loc_ngay.map(function (x) {
     return '<button class="chip' + (+HTK_GD.so_ngay === +x.ma ? ' on' : '') + '" data-ngay="' + x.ma + '">' + h(x.ten) + '</button>';
-  }).join('') + '</div>';
+  }).join('') + '</div>' }]) + '</div>';
   html += '<div class="card hk-pheu">' + d.pheu.map(function (x) {
     return '<div class="h" data-gd="' + h(x.ma) + '" role="button" tabindex="0" data-phim="1" title="' + h(x.giai_thich) + '"><span>' + h(x.ma) + '</span><i style="width:' + Math.round(140 * x.so / max) + 'px"></i><b>' + x.so + '</b></div>';
   }).join('') + '<div class="h" data-hua role="button" tabindex="0" data-phim="1"><span>Hứa nhắn lại</span><i style="width:' + Math.round(140 * d.hua / max) + 'px;background:var(--ui-cho,#e0a43a)"></i><b>' + d.hua + '</b></div>' +

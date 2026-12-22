@@ -219,6 +219,7 @@ function dungMan(canh) {
     docTep('19-ho-so-tt.js'),
   ].join('\n;\n');
 
+  require('./loc_gon_that.js')(bay);
   vm.runInNewContext(ma, bay, { filename: '19-ho-so-tt.js' });
   return { g: that, tai: tai, khung: khung, goiApi: goiApi, daGo: daGo,
     dangCho: dangCho };
@@ -422,7 +423,7 @@ async function chayHet() {
     for (var ten in HO) {
       var vai = HO[ten];
       var g = {hasRole: function (v) { return vai.indexOf(v) >= 0; }};
-      vm.createContext(g);
+      vm.createContext(g); require('./loc_gon_that.js')(g);
       vm.runInContext(layHam(src, 'ctGhiSoDuoc') + '\n' + layHam(src, 'ctSoanDuoc') + '\n' + layHam(src, 'ctXemDuoc'), g);
       bang(ten + ' xem', g.ctXemDuoc(), MONG[ten][0]);
       bang(ten + ' soạn', g.ctSoanDuoc(), MONG[ten][1]);
@@ -443,7 +444,7 @@ async function chayHet() {
         var g={api:async function(){return {xem_xet:[row]};},busy:function(){},money:String,
           baoTin:function(text,title){messages.push((title||'')+' '+text);},
           go:function(){},chay:function(){},scrHoanTien:function(){}};
-        vm.createContext(g); vm.runInContext(callbacks[i],g);
+        vm.createContext(g); require('./loc_gon_that.js')(g); vm.runInContext(callbacks[i],g);
         await g.test327({name:'HT-1'});
         bang('đúng một thông báo',messages.length,1);
         dung('nói đúng loại vấn đề',mapping ? messages[0].includes(row.vi_sao) : /số tiền lệch/i.test(messages[0]));
@@ -461,7 +462,7 @@ async function chayHet() {
         api:async function(url,args){calls.push([url,args]);return {so_tien:100,tong:61,con_nua:1,tai_khoan_sepay:[{ma:'CN',nhan:'MB · 0615'}],rows:[{name:'CHAN',date:'2026-09-15',tien:100,dung_duoc:0,vi_sao_khong:'Nguồn cá nhân'}, {name:'OK',date:'2026-09-16',tien:100,dung_duoc:1}]};},
         baoTin:function(t){messages.push(t);}, ttnbKhopTay:function(d,gd){writes.push(gd);},htKhopTay:function(d,gd){writes.push(gd);},
         confirmSheet:async function(){confirms++;return false;}};
-      vm.createContext(g);
+      vm.createContext(g); require('./loc_gon_that.js')(g);
       vm.runInContext(layHam(docTep('23-khop-sepay.js'),'scrKhopSepay'),g);
       if(loai==='ttnb') {vm.runInContext(layHam(docTep('16-mua-hang.js'),'ttnbFormGdRa'),g);await g.ttnbFormGdRa({name:'P'});}
       if(loai==='hoan_tien') {vm.runInContext(layHam(docTep('11-khach-ca-hop-dong.js'),'htFormGdRa'),g);await g.htFormGdRa({name:'P'});}
@@ -497,7 +498,7 @@ async function chayHet() {
         return {querySelectorAll:function (q) {return q==='.ksDong'?nodes:[];}};
       }};
       g[spec[3]]=function (d,gd,tien) {writes.push([gd,tien]);};
-      vm.createContext(g);vm.runInContext(layHam(docTep('23-khop-sepay.js'),'scrKhopSepay'),g);vm.runInContext(layHam(docTep(spec[0]),spec[1]),g);
+      vm.createContext(g); require('./loc_gon_that.js')(g);vm.runInContext(layHam(docTep('23-khop-sepay.js'),'scrKhopSepay'),g);vm.runInContext(layHam(docTep(spec[0]),spec[1]),g);
       await g[spec[1]]({name:'P',tien:100,so_tien:100});
       bang('hai dòng từ HTML thật',nodes.length,2);
       nodes[0].onclick();bang('dòng chặn không ghi',writes.length,0);bang('nói lý do',message,'Chưa nối');
@@ -507,7 +508,7 @@ async function chayHet() {
   await caAsync('Hoàn tiền327: mapping rỗng báo cấu hình, không báo thiếu sao kê', async function () {
     var output = '';
     var g = {document:{getElementById:function(){return null;}},hsNgayVn:String,h:String, money:String, api:async function () {return {rows:[], tai_khoan_sepay:[]};}, frame:function (_, html) {output=html;return {querySelectorAll:function () {return [];}};}};
-    vm.createContext(g);vm.runInContext(layHam(docTep('23-khop-sepay.js'),'scrKhopSepay'),g);
+    vm.createContext(g); require('./loc_gon_that.js')(g);vm.runInContext(layHam(docTep('23-khop-sepay.js'),'scrKhopSepay'),g);
     vm.runInContext(layHam(docTep('11-khach-ca-hop-dong.js'), 'htFormGdRa'), g);
     await g.htFormGdRa({name:'HT-TEST',so_tien:100});
     dung('chỉ đúng cấu hình', output.includes('Chưa có tài khoản SePay đang hoạt động') && output.includes('Cài đặt SePay'));
@@ -521,7 +522,7 @@ async function chayHet() {
         chua_noi_sepay: ['KHONG_DUOC_HIEN'],
         rows: Array.from({length:count}, function (_, i) {return {name:'GD'+i, tien:100, lech:0, nhan_ngan_hang:'MB · 0615'};})
       };}, frame: function (title, html) {output=html; return {querySelectorAll: function () {return [];}};}};
-      vm.createContext(g);vm.runInContext(layHam(docTep('23-khop-sepay.js'),'scrKhopSepay'),g);
+      vm.createContext(g); require('./loc_gon_that.js')(g);vm.runInContext(layHam(docTep('23-khop-sepay.js'),'scrKhopSepay'),g);
       vm.runInContext(layHam(docTep('16-mua-hang.js'), 'ttnbFormGdRa'), g);
       await g.ttnbFormGdRa({name:'TTNB-TEST', tien:100});
       dung('không hiện tài khoản chưa nối', !output.includes('KHONG_DUOC_HIEN'));
@@ -547,7 +548,7 @@ async function chayHet() {
           if(m.endsWith('don_vi_cua_mon'))return {kho:'ML',dvt:[{ten:'Chai 700 ml',he_so:700}]};
           ghi.push({m:m,a:a}); if(cach==='loi')throw Error('save lỗi');return {};
         }};
-      vm.createContext(g);
+      vm.createContext(g); require('./loc_gon_that.js')(g);
       vm.runInContext(layHam(docTep('18-doi-chieu-may-in.js'),'dcmDoiMaTheoNguon')+'\n'+layHam(docTep('18-doi-chieu-may-in.js'),'dcmGanXong'),g);
       await g.dcmGanXong('PI',3,'MOI',true);
       await hop[0].fn(hop[0].ds[0]);
@@ -569,7 +570,7 @@ async function chayHet() {
           if(c.method.endsWith('lua_chon')) return {message:{co_nguon:true,modified:'M',dong:[{name:'R',nhan:'<Hàng>'}],nguon:[{vi_tri:0,ten:'<Nguồn>',sl:3,gia:331818,dvt:'Chai'}]}};
           goi.push(c.args); if(loi) throw Error('API lỗi'); return {message:{name:'PI'}};
         }}};
-      vm.createContext(g);
+      vm.createContext(g); require('./loc_gon_that.js')(g);
       vm.runInContext(fs.readFileSync(path.join(GOC,'vagabond/public/js/purchase_invoice.js'),'utf8'),g);
       await g.vgbSuaMaTheoNguon({doc:{name:'PI'},is_dirty:function(){return false;},reload_doc:async function(){tai++;}});
       dung('escape tên nguồn',hop.fields[2].options[0].label.includes('&lt;Nguồn>'));
@@ -584,7 +585,7 @@ async function chayHet() {
   });
   await caAsync('PNK: phân biệt tiền gốc và phần còn, hướng dẫn không bù kho', async function () {
     var g = {money: String, h: function (v) { return String(v).replace(/</g, '&lt;'); }};
-    vm.createContext(g);
+    vm.createContext(g); require('./loc_gon_that.js')(g);
     vm.runInContext(layHam(docTep('18-doi-chieu-may-in.js'), 'dcmCanCuConLai'), g);
     var html = g.dcmCanCuConLai({hd_da_dung:['HD-TEST'], tien_pnk_goc:100, tien_pnk:60});
     dung('giữ hai số riêng', html.includes('100 đ') && html.includes('60 đ'));

@@ -37,7 +37,7 @@ function moi(duong, tim, traLoi) {
     document: { querySelector: function () { return null; }, getElementById: function () { return null; } },
     setTimeout: setTimeout, navigator: {}, localStorage: { getItem: function () { return ''; }, setItem: function () {} }
   };
-  vm.createContext(g);
+  vm.createContext(g); require('./loc_gon_that.js')(g);
   vm.runInContext(doc('87-cham-cong.js'), g, { filename: '87-cham-cong.js' });
   vm.runInContext(doc('59-chuong.js'), g, { filename: '59-chuong.js' });
   return g;

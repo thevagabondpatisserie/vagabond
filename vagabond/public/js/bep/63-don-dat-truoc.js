@@ -678,7 +678,7 @@ async function scrSoDonDatTruoc() {
   var chipNgay = posChipNut('id="sddChonNgay" data-sddngay="1"', '📅 ' + (ngayLe ? 'Ngày ' + h(String(sdd.tu).slice(8, 10) + '/' + String(sdd.tu).slice(5, 7)) : 'Chọn ngày'),
     !!ngayLe, false, '#0d9488');
   var cc = {
-    ma: 'sdd', cuon: 1,
+    ma: 'sdd',
     ho: [
       { k: 'diem', chon: sdd.diem, tatCa: 'Mọi điểm', dem: demDiem, ds: dsDiem, mau: '#0B7C93' },
       { k: 'ngay', chon: ngayLe ? 'mot_ngay' : sdd.ngay, tatCa: ngayLe ? 'Mọi ngày' : 'Mọi ngày tới', mau: '#0d9488',

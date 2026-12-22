@@ -2111,8 +2111,7 @@ async function posSheetDoTien(tien, siName, sauKhiGan, tuyChon) {
       '<div style="font-size:19px;font-weight:800">Dò tiền chuyển khoản</div>' +
       '<div style="font-size:12.5px;color:#6b7280;margin:2px 0 8px">Cần thu ' + money(tien || kq.tien || 0) + ' đ' +
       (kq.so_khop ? ' · máy thấy ' + kq.so_khop + ' khoản đúng số tiền' : '') + '</div>' +
-      '<div style="display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-bottom:8px">' + chipNguon + '</div>' +
-      '<div style="display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-bottom:10px">' + chipNgay + '</div>' +
+      '<div style="margin-bottom:10px">' + locGon([{ ten: 'Tài khoản', html: kmHangChip(chipNguon) }, { ten: 'Ngày', ngay: 1, html: kmHangChip(chipNgay) }]) + '</div>' +
       '<div style="font-size:12px;color:#6b7280;margin-bottom:10px;line-height:1.6;text-align:left">' + dauMuc + '</div>' +
       goiY +
       '<div style="max-height:46vh;overflow:auto;text-align:left">' + than + '</div>' +

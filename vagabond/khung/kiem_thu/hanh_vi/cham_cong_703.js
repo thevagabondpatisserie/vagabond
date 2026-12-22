@@ -65,6 +65,7 @@ function dungMoi(vai) {
     }
   };
   that.window = that;
+  require('./loc_gon_that.js')(that);
   vm.runInNewContext(HAM, that, { filename: 'ham-nen.js' });
   vm.runInNewContext(TD, that, { filename: '60-tuyen-dung.js' });
   vm.runInNewContext(OB, that, { filename: '82-onboard.js' });
@@ -169,7 +170,7 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     await m.g.scrLlv(); await tick();
     var c = chu(m.khung);
     dung('phép còn 8 ngày', c.indexOf('8 ngày') >= 0 && c.indexOf('Tháng này đã nghỉ 1/3') >= 0);
-    dung('ba hàng', c.indexOf('Xem') >= 0 && c.indexOf('Trạng thái') >= 0 && c.indexOf('Khoảng ngày') >= 0);
+    dung('ba bộ lọc', c.indexOf('Xem') >= 0 && !!q(m, '[data-lcgten="Trạng thái"]') && !!q(m, '[data-lcgten="Khoảng ngày"]'));
     dung('chip có đếm', c.indexOf('Cần xử lý 1') >= 0 && c.indexOf('Chờ tôi đồng ý 1') >= 0);
     bam(q(m, '[data-llvtt="can"]')); await tick();
     bang('một dòng đỏ', m.khung.querySelectorAll('[data-llvca]').length, 1);
@@ -869,7 +870,7 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     var c = chu(m.khung);
     dung('chip theo yêu cầu có đếm', c.indexOf('Tất cả 3') >= 0 && c.indexOf('Đang chờ 2') >= 0 && c.indexOf('Từ chối, đã huỷ 1') >= 0);
     dung('đổi nguồn về Tất cả, đủ 3 dòng', m.g.llvS.tt === '' && c.indexOf('Xin nghỉ · Thứ Hai 30/11') >= 0);
-    dung('không có hàng Khoảng ngày', c.indexOf('Khoảng ngày') < 0 && c.indexOf('Các yêu cầu gần đây nhất') >= 0);
+    dung('không có bộ lọc Khoảng ngày', !q(m, '[data-lcgten="Khoảng ngày"]') && c.indexOf('Các yêu cầu gần đây nhất') >= 0);
     bam(q(m, '[data-llvtt="cho"]')); await tick();
     c = chu(m.khung);
     bang('vẫn ở Yêu cầu của tôi', m.g.llvS.nguon, 'yc');
@@ -881,7 +882,7 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     dung('Chờ tôi đồng ý: đếm theo danh sách của nó', m.g.llvS.tt === '' && c.indexOf('Tất cả 1') >= 0 && c.indexOf('Đang chờ 1') >= 0 && c.indexOf('Đồng Nghiệp Mẫu') >= 0);
     bam(q(m, '[data-llvng="ca"]')); await tick();
     c = chu(m.khung);
-    dung('về Ca: chip ca và hàng Khoảng ngày', c.indexOf('Cần xử lý 1') >= 0 && c.indexOf('Khoảng ngày') >= 0);
+    dung('về Ca: chip ca và bộ lọc Khoảng ngày', c.indexOf('Cần xử lý 1') >= 0 && !!q(m, '[data-lcgten="Khoảng ngày"]'));
   });
 
   /* v720 HRQA03: lịch chọn ngày dùng chung (pickDate, qua hoiNgay ở Xin nghỉ, Bổ sung công, Lịch, các màn kho...).

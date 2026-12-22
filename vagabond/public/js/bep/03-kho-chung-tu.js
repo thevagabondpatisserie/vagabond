@@ -1054,7 +1054,7 @@ async function scrMRList(T) {
       var on = (mrFilter.bep || 'Tất cả') === s;
       return '<div class="chip' + (on ? ' on' : '') + '" data-bp="' + h(s) + '"' + (on ? '' : ' style="background:' + cl[0] + ';color:' + cl[1] + '"') + '>' + h(s) + ' ' + n + '</div>';
     }).join('') + '</div>';
-    var b2 = frame(T.title, '<div class="chips">' + chips + '</div>' + bchips +
+    var b2 = frame(T.title, locGonThe([{ ten: 'Trạng thái', html: '<div class="chips">' + chips + '</div>' }, { ten: 'Bếp', html: bchips }]) +
       srchBox('mrq', 'Nhập mã chứng từ', mrFilter.q, true) + lst,
       { fab: true, onFab: function () { startDraft(T); } });
     b2.querySelector('#mrq').oninput = function (e) { mrFilter.q = e.target.value; var v = e.target.value; drawList(); var i = document.getElementById('mrq'); i.focus(); i.value = v; i.setSelectionRange(v.length, v.length); };
@@ -1616,10 +1616,10 @@ async function scrHangVeKho() {
     '<div style="font-size:11.5px;color:#98a2b3;padding:0 2px 8px;line-height:1.6">' +
     'Hàng các kho khác đã chuyển sang <b>' + h((kq.kho || []).join(', ')) + '</b>. ' +
     'Bấm một phiếu để xem danh sách hàng bên trong.</div>' +
-    '<div class="vtb" style="padding-left:0;padding-right:0">' +
+    '<div style="padding-bottom:10px">' + locGon([{ ten: 'Khoảng ngày', ngay: 1, html: '<div class="chips">' +
     [[7, '7 ngày'], [14, '14 ngày'], [30, '30 ngày']].map(function (x) {
-      return '<div class="vt' + (HVK.ngay === x[0] ? ' on' : '') + '" data-hvn="' + x[0] + '">' + x[1] + '</div>';
-    }).join('') + '</div>';
+      return '<div class="chip' + (HVK.ngay === x[0] ? ' on' : '') + '" data-hvn="' + x[0] + '">' + x[1] + '</div>';
+    }).join('') + '</div>' }]) + '</div>';
 
   if (!ds.length) {
     html += '<div class="emp"><div class="e1">📦</div><div>Không có phiếu nào chuyển về kho của bạn trong ' +

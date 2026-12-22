@@ -227,18 +227,20 @@ async function scrBangSang() {
   }).join('') + '</div>';
   /* Hang chip khoang ngay cho cac tab viec (Codex #356, AGENTS.md ba hang
      chip). Tab Can giao la bang cua hom nay nen khong co hang nay. */
+  var hKy = '', hBp = '';
   if (bsLoc.tab !== 'can_giao' && (kq.chip_ky || []).length) {
-    html += '<div class="chips" style="padding:0 2px 8px">' + kq.chip_ky.map(function (c) {
+    hKy = '<div class="chips">' + kq.chip_ky.map(function (c) {
       return '<div class="chip' + ((kq.ky || '') === c.k ? ' on' : '') + '" data-bsk="' + h(c.k) + '">' + h(c.ten) + '</div>';
     }).join('') + '</div>';
   }
   if ((kq.chip_bo_phan || []).length > 1) {
-    html += '<div class="chips" style="padding:0 2px 10px">' +
+    hBp = '<div class="chips">' +
       '<div class="chip' + (!bsLoc.bp ? ' on' : '') + '" data-bsb="">Mọi bộ phận</div>' +
       kq.chip_bo_phan.map(function (c) {
         return '<div class="chip' + (bsLoc.bp === c.k ? ' on' : '') + '" data-bsb="' + h(c.k) + '">' + c.ic + ' ' + h(c.ten) + ' <b>' + money(c.so) + '</b></div>';
       }).join('') + '</div>';
   }
+  if (hKy || hBp) html += '<div style="padding:0 2px 10px">' + locGon([{ ten: 'Bộ phận', html: hBp }, { ten: 'Khoảng ngày', ngay: 1, html: hKy }]) + '</div>';
 
   /* Codex #356: o so va chip tab dem theo DUNG bo loc dang chon (may chu tra
      dem da loc). Dang loc thi co thanh "Tong theo bo loc" (AGENTS.md dieu 6),

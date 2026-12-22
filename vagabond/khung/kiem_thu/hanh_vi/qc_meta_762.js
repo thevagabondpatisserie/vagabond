@@ -36,7 +36,7 @@ var ctx = {
   xacNhan: function (m) { hoi.push(m); return Promise.resolve(ctx.__dong_y); },
   QCM: { tab: 'gy', tk: '', loai: '', soGy: null }
 };
-vm.createContext(ctx);
+vm.createContext(ctx); require('./loc_gon_that.js')(ctx);
 vm.runInContext([layDong('QCG_P'), layDong('QCG_LOAI'), layDong('QCG_TT'), layDong('QCG_KQ'), layHam('qcmChipMau'), layHam('qcgChip'), layHam('qcgTr'), layHam('qcgK'),
   layHam('qcmTabs'), layHam('qcgTheCd'), layHam('qcgTheGio'), layHam('qcgTheGy'), layHam('qcgApDung'), layHam('qcgDanhDau')].join('\n') +
   '\nthis.f = { qcgTheCd: qcgTheCd, qcgTheGio: qcgTheGio, qcgTheGy: qcgTheGy, qcgApDung: qcgApDung, qcgDanhDau: qcgDanhDau, qcmTabs: qcmTabs };', ctx);

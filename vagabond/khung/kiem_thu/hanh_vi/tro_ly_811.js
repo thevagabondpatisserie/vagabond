@@ -33,7 +33,7 @@ var ctx = {
     return Promise.resolve(traVe[m] || { ok: 1 });
   }
 };
-vm.createContext(ctx);
+vm.createContext(ctx); require('./loc_gon_that.js')(ctx);
 vm.runInContext(src, ctx);
 
 function moi() {
@@ -95,7 +95,7 @@ function cd() {
   traVe['vagabond.tro_ly_hoc.ds_cau_mau'] = d; traVe['vagabond.tro_ly_hoc.bao_cao'] = bc;
   el = moi();
   ctx.htkVeCm(el, d, bc, function () { lan++; return true; });
-  var hang = el.querySelectorAll('.hk-hang');
+  var hang = el.querySelectorAll('[data-lcgo]');
   kq.cm_ba_hang_chip = hang.length === 3 && hang[0].innerHTML.indexOf('Chờ duyệt <b>2</b>') >= 0 && hang[1].innerHTML.indexOf('Hỏi giá <b>2</b>') >= 0 &&
     hang[2].innerHTML.indexOf('30 ngày') >= 0;
   kq.cm_chip_tung_dong = el.querySelectorAll('[data-cm]').every(function (r) { return r.innerHTML.indexOf('hk-tt va') >= 0; });
@@ -144,7 +144,7 @@ function cd() {
   el = moi(); ctx.htkVeBd(el, bd, function () { return true; });
   var nut = el.querySelectorAll('[data-bdchay]');
   kq.bd_muse_khoa_khi_chua_khoa = nut.length === 2 && nut[1].hasAttribute('disabled') && !nut[0].hasAttribute('disabled');
-  kq.bd_chip_dem = el.querySelector('.hk-hang').innerHTML.indexOf('Tất cả <b>2</b>') >= 0 && el.querySelector('.hk-hang').innerHTML.indexOf('Lỗi <b>1</b>') >= 0;
+  kq.bd_chip_dem = el.querySelector('.hk-lcg').innerHTML.indexOf('Tất cả <b>2</b>') >= 0 && el.querySelector('.hk-lcg').innerHTML.indexOf('Lỗi <b>1</b>') >= 0;
   kq.bd_chip_dong = el.innerHTML.indexOf('55/60 đạt') >= 0 && el.innerHTML.indexOf('hk-tt do') >= 0;
   goiApi = [];
   nut[0].onclick(); await nhanh();

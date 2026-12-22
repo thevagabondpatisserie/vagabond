@@ -31,16 +31,13 @@ async function scrNcc() {
     ['thieu_ho_so', '⚠️ Thiếu MST hoặc email', dem.thieu_ho_so],
     ['da_tat', '🚫 Đã tắt', dem.da_tat]
   ];
-  html += '<div class="card" style="padding:10px 12px">' + kmHangChip(CHIP.map(function (x) {
+  html += locGonThe([{ ten: 'Trạng thái', html: kmHangChip(CHIP.map(function (x) {
     return posChipNut('data-nccc="' + x[0] + '"', x[1] + ' · ' + (x[2] || 0), (nccChip || '') === x[0]);
-  }).join('')) + '</div>';
-
-  if ((kq.nhom || []).length) {
-    html += '<div class="card" style="padding:10px 12px">' + kmHangChip(
+  }).join('')) },
+    { ten: 'Nhóm', html: (kq.nhom || []).length ? kmHangChip(
       [['', '🏷 Mọi nhóm']].concat((kq.nhom || []).map(function (n) { return [n, n]; })).map(function (x) {
         return posChipNut('data-nccn="' + h(x[0]) + '"', h(x[1]), (nccNhom || '') === x[0]);
-      }).join('')) + '</div>';
-  }
+      }).join('')) : '' }]);
 
   html += '<div class="card" style="padding:12px 14px;background:#f0fdfa;border:1.5px solid #99f6e4">' +
     '<div style="font-size:11.5px;color:#0f766e;font-weight:800">THEO BỘ LỌC</div>' +
@@ -276,10 +273,10 @@ async function scrNccGan() {
     '<b>' + d.co_goi_y + '</b> món có gợi ý, <b>' + d.khong_goi_y + '</b> món chưa từng mua nên phải gán tay.<br>' +
     'Bấm vào một dòng để chọn nhà cung cấp máy gợi ý, rồi bấm nút dưới cùng để gán cả loạt.</div>';
 
-  html += '<div class="card" style="padding:10px 12px">' + kmHangChip(
+  html += locGonThe([{ ten: 'Gợi ý', html: kmHangChip(
     [[1, '💡 Chỉ món có gợi ý'], [0, '📋 Xem hết']].map(function (x) {
       return posChipNut('data-nccgy="' + x[0] + '"', x[1], (nccChiGoiY ? 1 : 0) === x[0]);
-    }).join('')) + '</div>';
+    }).join('')) }]);
 
   html += '<div class="card" style="padding:12px 14px;background:#fffbeb;border:1.5px solid #fde68a">' +
     '<div style="font-size:11.5px;color:#92400e;font-weight:800">ĐANG CHỌN</div>' +
@@ -403,16 +400,15 @@ async function scrNguoiDung() {
     ['tuy_chinh', '🔧 Quyền tuỳ chỉnh', dem.tuy_chinh],
     ['da_tat', '🚫 Đã tắt', dem.da_tat]
   ];
-  html += '<div class="card" style="padding:10px 12px">' + kmHangChip(CHIP.map(function (x) {
-    return posChipNut('data-qndc="' + x[0] + '"', x[1] + ' · ' + (x[2] || 0), (qndChip || '') === x[0]);
-  }).join('')) + '</div>';
-
   var dg = kq.dem_goi || {};
-  html += '<div class="card" style="padding:10px 12px">' + kmHangChip(
+  html += locGonThe([{ ten: 'Trạng thái', html: kmHangChip(CHIP.map(function (x) {
+    return posChipNut('data-qndc="' + x[0] + '"', x[1] + ' · ' + (x[2] || 0), (qndChip || '') === x[0]);
+  }).join('')) },
+    { ten: 'Gói chức vụ', html: kmHangChip(
     [['', '🏷 Mọi gói chức vụ']].concat((kq.goi || []).map(function (g) { return [g.k, g.icon + ' ' + g.ten]; })).map(function (x) {
       var so = x[0] ? (dg[x[0]] || 0) : null;
       return posChipNut('data-qndg="' + h(x[0]) + '"', h(x[1]) + (so === null ? '' : ' · ' + so), (qndGoi || '') === x[0]);
-    }).join('')) + '</div>';
+    }).join('')) }]);
 
   html += '<div style="display:flex;gap:8px;margin-bottom:10px">' +
     '<button class="btn" id="qndMoi" style="flex:2;margin:0">✉️ Mời tài khoản mới</button>' +

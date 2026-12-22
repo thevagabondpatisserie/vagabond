@@ -93,6 +93,7 @@ function dungMoi(vai, traLoi) {
     },
   };
   that.window = that;
+  require('./loc_gon_that.js')(that);
   vm.runInNewContext(HAM, that, { filename: 'ham-nen.js' });
   vm.runInNewContext(MAN, that, { filename: '58-crm.js' });
   return { g: that, tai: tai, khung: khung, goi: goi, toast: toastDs, hoi: hoi };

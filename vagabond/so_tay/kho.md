@@ -1016,7 +1016,7 @@ Từ khoá: ảnh tem, đọc tem, hãng, model, công suất, số seri, bảo 
 5. Lưu, in tem QR như cũ.
 
 **Lưu ý**
-- Danh sách máy có hàng chip nhóm máy để lọc (tủ lạnh, lò nướng, máy bếp, dụng cụ làm bánh...).
+- Danh sách máy có chip Nhóm máy để lọc, bấm sổ ra các nhóm (tủ lạnh, lò nướng, máy bếp, dụng cụ làm bánh...).
 - Bấm [[Đã vệ sinh]] thì màn hiện các bước vệ sinh của loại máy đó để làm theo.
 - Máy khai trước bản này: bộ phận cũ (Cửa hàng, Bếp, Kho) được giữ để tin Zalo đi đúng nhóm. Khi sửa máy, Kho chọn lại bộ phận theo danh sách Nhân sự.
 - Tin máy hỏng của từng bộ phận đi tới nhóm Zalo Bếp, Bán hàng hoặc Kho. Quản trị chỉnh ở Desk > Department, ô Nhóm Zalo nhận tin; để trống thì app chọn theo tên bộ phận.

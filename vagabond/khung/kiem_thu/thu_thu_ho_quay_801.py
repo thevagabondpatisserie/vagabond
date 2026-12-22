@@ -25,6 +25,7 @@ import sys
 import types
 from unittest.mock import patch
 
+from vagabond.khung.kiem_thu import loc_gon_ma
 from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
 
 gia_lap()
@@ -284,6 +285,7 @@ var c = { console: console, h: function (s) { return String(s == null ? '' : s).
   posChipNut: function (a, ch, on) { return '<button ' + a + ' style="line-height:1.2"' + (on ? ' data-on' : '') + '>' + ch + '</button>'; },
   kmHangChip: function (x) { return x; } };
 vm.createContext(c);
+vm.runInContext(GON, c);
 vm.runInContext(fs.readFileSync(TEP, 'utf8'), c);
 var ds = [
   { ma: 'DW-2612-00001', pc: '90001', tt: 'chua_thu', tt_chu: 'Chưa thu', ten: 'Khách Giả', sdt: '0900000001', tu_lay: 1, noi: 'Cửa hàng', nhan: '2026-12-16 07:00', con: 704000, tong: 704000, mon: [{ ten: 'Bánh giả', sl: 1, anh: '/files/a.png' }] },
@@ -307,7 +309,7 @@ process.stdout.write(JSON.stringify(kq));
 @ca("v801 màn Thu tiền đơn web chạy thật trong node: lọc, đếm, nút Thu chỉ ở đơn chưa thu, nút Gỡ chỉ ở đơn quầy đã thu, có ảnh món")
 def _():
 	tep = os.path.join(GOC, "vagabond", "public", "js", "bep", "76-don-giao-quay.js")
-	r = subprocess.run(["node", "-e", "var TEP=%s;%s" % (json.dumps(tep), _NODE)], capture_output=True, text=True, timeout=60)
+	r = subprocess.run(["node", "-e", "var TEP=%s, GON=%s;%s" % (json.dumps(tep), json.dumps(loc_gon_ma.ma()), _NODE)], capture_output=True, text=True, timeout=60)
 	dung("node chạy được: " + r.stderr[-400:], r.returncode == 0)
 	if r.returncode:
 		return

@@ -175,16 +175,16 @@ async function scrRecvList() {
     if (rcv.tab !== 'cho') return '';
     var ds = D.cho || [], homNay = today();
     function c(attr, k, ten, on) {
-      return '<button type="button" ' + attr + '="' + k + '" aria-pressed="' + (on ? 'true' : 'false') + '" style="flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:22px;' +
+      return '<button type="button" class="posc' + (on ? ' posc-on' : '') + '" ' + attr + '="' + k + '" aria-pressed="' + (on ? 'true' : 'false') + '" style="flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:22px;' +
         'border:1px solid ' + (on ? '#0B7C93' : '#d0d5dd') + ';background:' + (on ? '#e6f8fb' : '#fff') + ';font:inherit;font-size:14px;font-weight:' + (on ? 800 : 600) + ';color:' + (on ? '#05323C' : '#344054') + '">' + h(ten) + '</button>';
     }
     var nGom = rcvGomNcc(ds, {}, homNay).length;
-    return '<div style="display:flex;gap:8px;overflow-x:auto;padding:8px 12px 0">' +
-      c('data-rgom', 'ncc', 'Theo nhà cung cấp · ' + nGom, rcv.gom === 'ncc') + c('data-rgom', 'phieu', 'Từng phiếu · ' + ds.length, rcv.gom !== 'ncc') + '</div>' +
-      '<div style="display:flex;gap:8px;overflow-x:auto;padding:8px 12px 0">' +
+    return '<div style="padding:8px 12px 0">' + locGon([{ ten: 'Cách xem', html: '<div style="display:flex;gap:8px">' +
+      c('data-rgom', 'ncc', 'Theo nhà cung cấp · ' + nGom, rcv.gom === 'ncc') + c('data-rgom', 'phieu', 'Từng phiếu · ' + ds.length, rcv.gom !== 'ncc') + '</div>' },
+    { ten: 'Ngày lập phiếu', html: '<div style="display:flex;gap:8px">' +
       c('data-rhan', 'all', 'Tất cả · ' + ds.length, rcv.han === 'all') +
       c('data-rhan', 'nay', 'Hôm nay · ' + rcvLocHan(ds, 'nay', homNay).length, rcv.han === 'nay') +
-      c('data-rhan', 'qh', 'Quá ' + RCV_QH + ' ngày · ' + rcvLocHan(ds, 'qh', homNay).length, rcv.han === 'qh') + '</div>';
+      c('data-rhan', 'qh', 'Quá ' + RCV_QH + ' ngày · ' + rcvLocHan(ds, 'qh', homNay).length, rcv.han === 'qh') + '</div>' }]) + '</div>';
   }
   var body = tabsHtml() + '<div id="rcvc">' + chipsHtml() + '</div>' +
     '<div class="rcvh">Quét mã vạch số phiếu ở đầu tờ phiếu in để mở đúng phiếu, hoặc chọn trong danh sách bên dưới.</div>' +

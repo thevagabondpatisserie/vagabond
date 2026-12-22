@@ -76,6 +76,8 @@ Khảo sát nhanh bằng dò chuỗi (ước lượng, không phải kiểm th�
 
 Khung dùng lại: frame, card, posChipNut, kmHangChip, sheet có sẵn, tdkKhoi (ô tải tệp dùng chung), bcTaiVe.
 
+Từ v952 (22/12/2026) các hàng chip dưới đây gom vào một hàng chip gọn, xem mục 2b.3 của `vagabond/public/js/bep/AGENTS.md`.
+
 Thanh công cụ dùng chung `dsCongCu` (thêm vào 15-khuon-danh-sach.js), thứ tự từ trên xuống:
 1. Hàng chip chặng (màu xanh két), có số đếm máy chủ.
 2. Các hàng chip lọc riêng của màn (mỗi họ một màu như cũ).

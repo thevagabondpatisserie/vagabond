@@ -74,7 +74,7 @@ function moMan(lenh) {
     r3: function (n) { return Math.round(n * 1000) / 1000; },
     toast: function () {}, errMsg: function (e) { return String(e); }, go: function () {}
   };
-  vm.createContext(the);
+  vm.createContext(the); require('./loc_gon_that.js')(the);
   ['mfgDongSo', 'mfgGomMon', 'scrMfgList'].forEach(function (t) { vm.runInContext(layHam(SRC, t), the); });
   return the.scrMfgList().then(function () { return khung.el; });
 }

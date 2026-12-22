@@ -243,6 +243,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_so_don_745,
 	# v819 Quản lý đơn hàng đặt trước: chip cuộn ngang, hộp Điểm làm đơn web (anh Việt 15/12/2026).
 	thu_so_don_chip_819,
+	# v952 chip lọc gọn, mỗi bộ lọc một chip bấm mới sổ (anh Việt 22/12/2026).
+	thu_loc_gon_952,
 	thu_so_don_sua_828,
 	thu_so_don_con_lam_793,
 	# v747 đơn chat lên thẳng ERP, phiếu đặt mã CHT (anh Việt duyệt 08/12/2026).

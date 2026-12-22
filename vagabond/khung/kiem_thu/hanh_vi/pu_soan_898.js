@@ -22,7 +22,7 @@ function moi(dongY) {
     confirmSheet: function (t) { ra.hoi.push(t); return Promise.resolve(dongY); },
     api: function (m, a) { ra.api.push([m, a]); return Promise.resolve(m.indexOf('danh_sach') >= 0 ? { cau: [], dem: {} } : { so: 1 }); }
   };
-  vm.createContext(g);
+  vm.createContext(g); require('./loc_gon_that.js')(g);
   vm.runInContext(khoi, g, { filename: '94-nhan-su-them.js(PS)' });
   return g;
 }

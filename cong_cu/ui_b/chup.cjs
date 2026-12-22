@@ -116,7 +116,30 @@ async function moTrang(trinh, khung, bat, thieu, taiHong) {
     window.Date = Gia;
     try { Object.defineProperty(navigator, 'serviceWorker', { get: function () { return undefined; } }); } catch (e) { }
   });
+  quaChipGon(trang);
   return { ctx: ctx, trang: trang, loi: loi };
+}
+
+/* v952: chip lọc nằm trong ô sổ của hàng chip gọn (locGon), ẩn tới khi bấm chip của bộ lọc. Kịch bản cứ chờ và bấm
+   thẳng chip lọc như trước: chờ thì hàng chip gọn chứa nó hiện là đủ, bấm thì sổ bộ lọc ra rồi mới bấm. */
+function quaChipGon(trang) {
+  var cho = trang.waitForSelector.bind(trang), bam = trang.click.bind(trang);
+  function css(s) { return !/text=|>>|:has-text|xpath=|:text/.test(s); }
+  trang.waitForSelector = function (s, o) { return cho(css(s) && !(o && o.state) ? s + ', .lcg:has(' + s + ')' : s, o); };
+  trang.click = async function (s, o) {
+    if (css(s)) {
+      await cho(s, { state: 'attached', timeout: (o || {}).timeout });
+      var tay = await trang.evaluate(function (s) {
+        var e = document.querySelector(s), k = e && e.closest('[data-lcgo]');
+        if (!k || !k.hidden) return false;
+        if (k.querySelectorAll('.posc,.chip,[aria-pressed]').length > 8) { e.click(); return true; }
+        k.closest('[data-lcg]').querySelector('[data-lcgn="' + k.getAttribute('data-lcgo') + '"]').click();
+        return false;
+      }, s);
+      if (tay) return;
+    }
+    return bam(s, o);
+  };
 }
 
 /* Phép đo trên màn. Chạy trong trang. */

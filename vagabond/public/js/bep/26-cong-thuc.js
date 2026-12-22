@@ -147,9 +147,9 @@ async function scrCongThuc() {
     var body = '<div class="chips">' + tabs + '</div>' +
       '<input class="tin" id="ctTim" placeholder="Tìm theo tên hoặc mã món" value="' + h(ctD.tim) + '" ' +
       'style="text-align:left;font-size:14.5px;padding:0 13px;margin-bottom:9px;width:100%">' +
-      '<div class="chips">' + tts + '</div>' +
-      '<div class="chips">' + hds + '</div>' +
-      '<div class="chips">' + cgs + '</div>' +
+      '<div style="margin-bottom:9px">' + locGon([{ ten: 'Trạng thái', html: '<div class="chips">' + tts + '</div>' },
+        { ten: 'Hướng dẫn', html: '<div class="chips">' + hds + '</div>' },
+        { ten: 'Chặng', html: '<div class="chips">' + cgs + '</div>' }]) + '</div>' +
       (ctD.boLocTab ? '<div style="font-size:12.5px;color:#0f766e;background:#ccfbf1;border-radius:8px;padding:7px 11px;margin-bottom:9px;line-height:1.5">🔎 Đang tìm cả tiệm, tạm bỏ lọc khu. ' +
         (Object.keys(ctD.theoTab || {}).map(function (k) { return (CT_TEN_TAB[k] || k) + ' ' + ctD.theoTab[k]; }).join(' · ') || 'không có kết quả') +
         '</div>' : '') +
@@ -385,7 +385,7 @@ async function scrCongThucNhatKy() {
   var tenNguoi = ctNk.nguoi, tenMon = ctNk.mon;
   (kq.nguoi || []).forEach(function (x) { if (x[0] === ctNk.nguoi) tenNguoi = x[1]; });
   (kq.mon || []).forEach(function (x) { if (x[0] === ctNk.mon) tenMon = x[1]; });
-  var html = '<div class="chips">' + ngay + '</div><div class="card">' +
+  var html = '<div style="padding-bottom:10px">' + locGon([{ ten: 'Khoảng ngày', ngay: 1, html: '<div class="chips">' + ngay + '</div>' }]) + '</div><div class="card">' +
     '<div class="fld" id="ctNkNguoi"><div class="fi">👤</div><div class="ft"><div class="fl">Người sửa</div><div class="fv">' + h(tenNguoi || 'Tất cả') + '</div></div><div class="fc">›</div></div>' +
     '<div class="fld" id="ctNkMon"><div class="fi">🍰</div><div class="ft"><div class="fl">Món</div><div class="fv">' + h(tenMon || 'Tất cả') + '</div></div><div class="fc">›</div></div></div>' +
     '<div class="sec">' + kq.tong + ' lần sửa</div>' +

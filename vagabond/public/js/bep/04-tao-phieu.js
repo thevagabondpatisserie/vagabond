@@ -857,7 +857,7 @@ async function scrPayList() {
         'Có ' + lac.length + ' phiếu hoàn tiền cho khách đang nằm nhầm trong hàng đợi duyệt chi nhà cung cấp. ' +
         'Chúng được ẩn khỏi màn này, xử lý ở màn Hoàn tiền.</div>'
       : '';
-    var b = frame('Duyệt phiếu chi', '<div class="chips">' + chips + '</div>' + nhac + lst + nhacLac);
+    var b = frame('Duyệt phiếu chi', locGonThe([{ ten: 'Trạng thái', html: '<div class="chips">' + chips + '</div>' }]) + nhac + lst + nhacLac);
     b.onclick = function (e) {
       var c = e.target.closest('[data-s]'); if (c) { payTab = c.dataset.s; return draw(); }
       if (e.target.closest('[data-hstt]')) return vgbGo('APPTT');

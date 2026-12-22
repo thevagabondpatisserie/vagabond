@@ -81,6 +81,7 @@ function dungMoi() {
     api: function (duong, ts) { goi.push({ duong: duong, ts: ts }); return Promise.resolve(dsMay()); },
   };
   that.window = that;
+  require('./loc_gon_that.js')(that);
   vm.runInNewContext(HAM, that, { filename: 'ham.js' });
   that.posQuay = { ma: 'NVHTN', ten: 'Nhà Văn Hóa Thanh Niên' };
   vm.runInNewContext("posQuay = { ma: 'NVHTN', ten: 'Nhà Văn Hóa Thanh Niên' };", that);

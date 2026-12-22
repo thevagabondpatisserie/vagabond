@@ -1320,7 +1320,7 @@ Từ khoá: tặng quà, quà VIP, quà Trung thu, quà Tết, CRM, chăm sóc k
 **Lưu ý**
 - Dưới ô số điện thoại máy hiện số đọc ra được. Số không chính chủ thì tin nhắn tự động bị khoá.
 - Tặng ai, quà gì: việc này do giám đốc quyết.
-- Từ v708: đầu danh sách đợt có hàng chip trạng thái kèm số đợt; bấm chip để lọc. Từ v715 chỉ còn Đang chạy và Đã đóng. Mỗi thẻ đợt có chip màu ghi trạng thái.
+- Từ v708: đầu danh sách đợt có chip Trạng thái kèm số đợt; bấm chip rồi chọn để lọc. Từ v715 chỉ còn Đang chạy và Đã đóng. Mỗi thẻ đợt có chip màu ghi trạng thái.
 
 ## Nhận bánh từ bếp đầu ngày
 Từ khoá: nhận bánh, sổ nhận bánh, nhận bánh đầu ngày, tồn đầu, đợt giao, bếp giao bánh, bảng Excel Zalo, chốt sổ, mở lại sổ
@@ -2603,10 +2603,10 @@ Từ khoá: tặng quà, quà VIP, của tôi, lọc, ngày giao, giao hôm nay,
 | Sales, người giữ quan hệ khách, quản lý | Bán hàng, ô Tặng quà khách VIP (/tang-qua-khach-vip) | [[Lưu]] |
 
 **Lọc danh sách**
-- Hàng chip đầu: Chưa liên hệ, Chờ lên đơn (khách đã xác nhận, chưa có đơn), Đã lên đơn, Chưa tặng, Đã tặng.
-- Hàng chip hai: chip Của tôi lọc phiếu bạn giữ quan hệ hoặc được giao làm; các chip nhóm khách.
-- Hàng chip ba: Giao hôm nay, 7 ngày tới, Chưa có ngày.
-- Dòng dưới các hàng chip ghi số bánh, giá bán của cả đợt so với ngân sách, và số phiếu đã lên đơn. Ngân sách điền ở [[Sửa đợt]].
+- Chip Trạng thái, bấm sổ ra: Chưa liên hệ, Chờ lên đơn (khách đã xác nhận, chưa có đơn), Đã lên đơn, Chưa tặng, Đã tặng.
+- Chip Nhóm khách: Của tôi lọc phiếu bạn giữ quan hệ hoặc được giao làm; các chip nhóm khách.
+- Chip Ngày giao: Giao hôm nay, 7 ngày tới, Chưa có ngày.
+- Dòng dưới hàng chip ghi số bánh, giá bán của cả đợt so với ngân sách, và số phiếu đã lên đơn. Ngân sách điền ở [[Sửa đợt]].
 
 **Thêm mẫu lời chúc**
 Trong phiếu, chạm ô Mẫu lời chúc, chọn dòng Thêm mẫu lời chúc ở đầu danh sách. Điền tên mẫu, chọn dịp, gõ nội dung. Chỗ thay theo từng khách gõ đúng biến: {xung_ho}, {ten_khach}, {don_vi}, {nam}.
@@ -2697,7 +2697,7 @@ Từ khoá: chip lọc, nguồn, cách trả, lướt ngang, mũi tên, chuột,
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Thu ngân, kế toán, mọi người dùng máy tính | Mọi màn có hàng chip lọc dài (Hoá đơn hôm nay, Vận đơn...) | [[›]], [[‹]] |
+| Thu ngân, kế toán, mọi người dùng máy tính | Mọi màn có hàng chip dài hơn màn | [[›]], [[‹]] |
 
 Trước đây: trên máy tính hàng chip nguồn, cách trả dài hơn màn thì không lướt được bằng chuột. Từ nay: hàng nào dài hơn màn có nút tròn [[›]] ở mép phải và [[‹]] ở mép trái.
 
@@ -2855,7 +2855,7 @@ Từ khoá: ô viền đỏ, còn thiếu trước khi tạo đơn, gợi ý đ�
 **Cửa hàng và bộ lọc**
 - Giao tận nơi: ô cửa hàng ghi Làm và giao từ (tên cửa hàng); phí giao tính từ cửa hàng đó. Nhận tại quầy ghi Khách nhận tại.
 - Chip Của tôi đứng thứ hai: hội thoại mình phụ trách (người trả lời đầu tiên tự thành Sales phụ trách).
-- Mỗi hàng chip một dòng; máy tính lăn chuột trên hàng để xem chip còn lại. Nút Giai đoạn nằm cạnh ô tìm.
+- Mỗi bộ lọc một chip trên một hàng, bấm chip mới sổ lựa chọn. Nút Giai đoạn nằm cạnh ô tìm.
 
 ## Chat tư vấn khách: xem lại đơn đã đặt và tiền của đơn
 Từ khoá: xem lại đơn, đơn đã đặt, đã trả tiền, chờ khách trả, khách đã chuyển khoản, giai đoạn thanh toán, gửi lại QR

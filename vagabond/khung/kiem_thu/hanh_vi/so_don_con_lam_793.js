@@ -101,7 +101,7 @@ function napApp() {
     'function busy() {}', 'function errMsg(e) { return (e && e.message) || ""; }', 'function confirmSheet() { return Promise.resolve(true); }',
     'async function scrHome() { frame(APPNAME, "<div>trang chu</div>"); }',
     layHam(doc('00-nen.js'), 'money'), layHam(doc('00-nen.js'), 'dmy'), layHam(doc('00-nen.js'), 'anhMon'), layHam(doc('00-nen.js'), 'vgbChuan'), layHam(doc('00-nen.js'), 'vgbKhop'),
-    layHam(doc('09-tinh-tien-quay.js'), 'posChipNut'),
+    layHam(doc('09-tinh-tien-quay.js'), 'posChipNut'), layHam(doc('13-khuyen-mai.js'), 'kmHangChip'),
   ].join('\n'), g);
   vm.runInContext(doc('01-khung-app.js'), g, { filename: '01-khung-app.js' });
   vm.runInContext(doc('15-khuon-danh-sach.js'), g, { filename: '15-khuon-danh-sach.js' });

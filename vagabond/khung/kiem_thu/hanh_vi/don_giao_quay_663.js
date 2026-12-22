@@ -60,7 +60,7 @@ function app(traDs) {
       return { addEventListener: function (loai, f) { man.nghe[loai] = f; } }; },
     document: { getElementById: function (id) { return man.nut[id] || (man.nut[id] = { id: id, innerHTML: '', value: '' }); } },
   };
-  vm.createContext(g);
+  vm.createContext(g); require('./loc_gon_that.js')(g);
   vm.runInContext(layHam(doc('00-nen.js'), 'money'), g);
   vm.runInContext(layHam(doc('00-nen.js'), 'anhMon'), g);
   vm.runInContext(layHam(doc('09-tinh-tien-quay.js'), 'posChipNut'), g);

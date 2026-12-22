@@ -69,13 +69,18 @@ chín điều dưới đây (cùng điều 20 cho web chính) là bắt buộc c
    `scrXkChonHang`), hàng hoá có thêm nút quét mã. TUYỆT ĐỐI không dùng
    `<select>`. Dưới 8 lựa chọn thì dùng hàng chip. Giá trị đang chọn hiện
    dạng thẻ (ảnh, tên đậm, dòng phụ xám, mũi tên), chạm vào là mở sheet.
-3. **Ba hàng chip trên mọi màn danh sách** (anh Việt chốt 17/11/2026):
-   trạng thái có đếm số, nhóm hoặc nguồn, khoảng ngày. Chip đang chọn tô đậm.
-   Hàng chip cuộn ngang. Trên từng dòng có chip trạng thái: xanh xong, vàng
-   chờ, đỏ cần xử, xám huỷ; màu luôn đi kèm chữ. Chip thêm ngoài ba hàng này
+3. **Ba bộ lọc trên mọi màn danh sách, gom trong một hàng chip gọn** (anh
+   Việt chốt ba bộ lọc 17/11/2026, chọn cách gom 22/12/2026): trạng thái có
+   đếm số, nhóm hoặc nguồn, khoảng ngày. Mỗi bộ lọc một chip, bấm mới sổ ra.
+   Đang lọc thì chip tô đậm và ghi giá trị, đẩy lên đầu hàng; quá 8 lựa chọn
+   thì mở bảng có ô tìm. Vẽ bằng `dsCongCu`, `locGon` hoặc `locGonThe`
+   (`15-khuon-danh-sach.js`), không tự xếp nhiều hàng chip lọc; ca kiểm
+   `thu_loc_gon_952.py` canh. Tab chuyển màn, cách xem và chip để ĐIỀN phiếu
+   giữ hàng chip thường. Trên từng dòng có chip trạng thái: xanh xong, vàng
+   chờ, đỏ cần xử, xám huỷ; màu luôn đi kèm chữ. Chip thêm ngoài ba bộ lọc này
    phải hợp với tính năng của màn: chip tiến độ (bước mấy trên mấy) chỉ dùng
-   cho màn theo dõi việc nhiều bước, không gắn cho đủ. Ngoại lệ bỏ ba hàng
-   chip chỉ cho sheet chọn dưới 8 lựa chọn; ghi lý do trong bàn giao. Tránh
+   cho màn theo dõi việc nhiều bước, không gắn cho đủ. Ngoại lệ bỏ ba bộ
+   lọc chỉ cho sheet chọn dưới 8 lựa chọn; ghi lý do trong bàn giao. Tránh
    lặp cùng ý ở chip, tiêu đề và dòng phụ.
 4. **Chỗ nào có tên món thì có ảnh món** qua `anhMon(url)`; chưa có ảnh thì
    ô 🍰 giữ hàng. Ảnh thật từ danh mục, không ô chữ cái thay ảnh. Khách và

@@ -944,6 +944,31 @@ Trang chủ là lưới ô lớn, mỗi ô một phân hệ: Việc cần làm, 
 - App chỉ hiện ô bạn có quyền dùng. Thiếu ô cần thiết là tài khoản thiếu gói chức vụ, báo quản lý người dùng.
 - Tải lại trang vẫn ở đúng màn. Desk của ERPNext nằm ở địa chỉ riêng erp.thevagabondpatisserie.com.
 
+## Lọc danh sách bằng hàng chip gọn
+Từ khoá: chip lọc, bộ lọc, lọc danh sách, sổ ra, thu gọn, trạng thái, khoảng ngày, nhóm, nguồn, điểm bán, bỏ lọc, mất chip lọc, không thấy chip
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi người dùng app | Mọi màn danh sách (Vận đơn, Hồ sơ thanh toán, Sao kê chưa có chứng từ, Nhân viên...) | chip tên bộ lọc |
+
+Các hàng chip lọc xếp chồng trước đây nay gom thành một hàng. Mỗi bộ lọc một chip, bấm mới sổ lựa chọn.
+
+**Các bước**
+1. Bấm chip của bộ lọc cần dùng, ví dụ Trạng thái. Các lựa chọn sổ ra ngay dưới.
+2. Bấm một lựa chọn. Danh sách lọc theo, phần sổ ra tự thu lại.
+3. Bộ lọc có trên 8 lựa chọn thì mở bảng có ô tìm: gõ vài chữ rồi chọn.
+4. Muốn bỏ lọc: bấm lại chip đang tô đậm, chọn Tất cả hoặc Mọi...
+
+**Cách đọc chip**
+- Chip nhạt ghi tên bộ lọc: chưa lọc gì.
+- Chip tô đậm ghi giá trị (ví dụ Chờ giao 3): đang lọc theo giá trị đó, nằm đầu hàng.
+- Chip ngày luôn ghi khoảng ngày đang xem.
+- Hàng dài hơn màn thì vuốt ngang, máy tính bấm nút mũi tên ở mép.
+
+**Lưu ý**
+- Danh sách ít hơn bình thường: nhìn chip tô đậm đầu hàng trước, có thể đang lọc.
+- Chip trạng thái trên từng dòng, chip để điền phiếu và các thẻ chuyển màn giữ như cũ.
+
 ## Con số trên ô Trang chủ
 Từ khoá: số đỏ, con số trên ô, huy hiệu, số phiếu chờ, trang chủ chậm, số chưa cập nhật, số nhảy, đếm số
 

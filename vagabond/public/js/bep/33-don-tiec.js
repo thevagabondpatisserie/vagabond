@@ -94,7 +94,7 @@ async function scrDonTiec() {
       '" data-l="' + c[0] + '">' + c[1] + '</div>';
   }).join('');
 
-  var body = '<div class="chips">' + chips + '</div>' +
+  var body = '<div style="padding-bottom:10px">' + locGon([{ ten: 'Khoảng ngày', ngay: 1, html: '<div class="chips">' + chips + '</div>' }]) + '</div>' +
     (tcD.ds.length ? '<div class="lst">' + tcD.ds.map(function (x) {
       var icon = TC_ICON[x.loai] || '🍽️';
       return '<div class="li" data-t="' + h(x.hop_dong) + '"><div class="lt">' +
@@ -524,7 +524,7 @@ function evCongCu(st, ma, homNay) {
   var kq = st.kq || {}, rows = kq.rows || [];
   var loc = { tt: st.tt, loai: st.loai, ngay: st.ngay, tim: st.tim };
   return {
-    ma: ma, cuon: 1,
+    ma: ma,
     ho: [
       { k: 'tt', tatCa: 'Mọi trạng thái', chon: st.tt, ds: (kq.tt || []).map(function (x) { return { k: x.k, ten: x.ten }; }), dem: evDem(rows, loc, homNay, 'tt'), mau: '#0f766e' },
       { k: 'loai', tatCa: 'Mọi loại', chon: st.loai, ds: (kq.loai || []).map(function (x) { return { k: x.k, ten: x.ten, ic: EV_ICON[x.k] || '' }; }), dem: evDem(rows, loc, homNay, 'loai') },

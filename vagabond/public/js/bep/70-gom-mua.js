@@ -168,9 +168,9 @@ function gmChipLoc(nhom) {
     });
   });
   var ds = [['', 'Tất cả'], ['gap', '🔴 Cần gấp'], ['cu', '⏰ Đơn cũ quá hẹn'], ['kho', '📦 Kho tổng còn hàng'], ['ncc', '⚠️ Chưa có nhà cung cấp'], ['sua', '✏️ Đã sửa số']];
-  return '<div class="chips" style="flex-wrap:wrap;overflow:visible">' + ds.filter(function (x) { return !x[0] || dem[x[0]]; }).map(function (x) {
+  return '<div style="padding-bottom:10px">' + locGon([{ ten: 'Trạng thái', html: '<div class="chips">' + ds.filter(function (x) { return !x[0] || dem[x[0]]; }).map(function (x) {
     return '<button type="button" class="chip' + (GM.loc === x[0] ? ' on' : '') + '" data-gmloc="' + x[0] + '">' + h(x[1]) + ' ' + dem[x[0]] + '</button>';
-  }).join('') + '</div>';
+  }).join('') + '</div>' }]) + '</div>';
 }
 
 /* Ô tìm nhanh (Codex 549, 4204048; AGENTS.md 2b.5): lọc theo tên món, mã món
@@ -710,9 +710,9 @@ async function scrKeHoachMua(cho, giu) {
   var nutExcel = '<div class="khm-nut"><button class="btn gh" id="khmXuat">⬇️ Xuất Excel</button>' +
     (khmDuocNhapDb() || d.quyen.mua ? '<button class="btn gh" id="khmNhap">⬆️ Nhập từ Excel</button>' : '') + '</div>';
   var html = '<div class="' + (rong ? 'khm-rong' : '') + '">' +
-    ((d.cac_mua || []).length > 1 ? '<div class="chips cuon-ngang" style="margin-bottom:8px">' + d.cac_mua.map(function (m) {
+    ((d.cac_mua || []).length > 1 ? '<div style="margin-bottom:8px">' + locGon([{ ten: 'Mùa', phai: 1, html: '<div class="chips">' + d.cac_mua.map(function (m) {
       return '<button type="button" class="chip' + (m.name === d.mua.name ? ' on' : '') + '" data-khmmua="' + h(m.name) + '" style="min-height:44px">' + h(m.ten_mua || m.name) + '</button>';
-    }).join('') + '</div>' : '<div style="font-size:15px;font-weight:700;margin:0 2px 8px">' + h(d.mua.ten_mua || d.mua.name) + '</div>') +
+    }).join('') + '</div>' }]) + '</div>' : '<div style="font-size:15px;font-weight:700;margin:0 2px 8px">' + h(d.mua.ten_mua || d.mua.name) + '</div>') +
     '<div class="khm-dau">' + (tabs.length > 1 ? '<div class="khm-cuon" style="flex:1 1 auto">' + tabs.map(function (x) {
       return '<button type="button" class="chip' + (tab === x[0] ? ' on' : '') + '" data-khmtab="' + x[0] + '" style="min-height:44px;font-weight:700;flex:none">' + h(x[1]) + ' ' + khmDsTab(x[0]).length + '</button>';
     }).join('') + '</div>' : '') + (rong ? nutExcel : '') + '</div>' +
@@ -720,9 +720,9 @@ async function scrKeHoachMua(cho, giu) {
       '<div><b>' + money(t.tien || 0) + ' đ</b><span>tạm tính phải mua</span></div>' +
       '<div><b>' + num(t.so_btp_lam || 0) + ' món</b><span>phải làm thêm</span></div></div>' : '') +
     khmNhac(d) +
-    '<div class="khm-cuon" style="margin-bottom:9px">' + khmDsLoc(tab, tat).filter(function (c) { return !c.k || c.n; }).map(function (c) {
+    '<div style="margin-bottom:9px">' + locGon([{ ten: 'Trạng thái', html: '<div class="chips">' + khmDsLoc(tab, tat).filter(function (c) { return !c.k || c.n; }).map(function (c) {
       return '<button type="button" class="chip' + (KHM.loc[tab] === c.k ? ' on' : '') + '" data-khmloc="' + c.k + '" style="min-height:44px;flex:none">' + h(c.t) + ' ' + c.n + '</button>';
-    }).join('') + '</div>' +
+    }).join('') + '</div>' }]) + '</div>' +
     vgbOTim('khmTim', tat.length, '🔎 Gõ tên ' + (tab === 'db' ? 'bánh' : tab === 'btp' ? 'bán thành phẩm hoặc bánh dùng nó' : 'nguyên liệu hoặc bánh dùng nó')) +
     (tab === 'db' && d.mua.da_dong ? '<div class="khm-nhac">Mùa này đã đóng nên không sửa dự bán nữa.</div>' : '') +
     '<div id="khmThan">' + khmThan(tab) + '</div>' +
@@ -1314,9 +1314,9 @@ function atlVeKq(kq, ch) {
     var chip = function (k, ten, n) {
       return '<div class="chip' + (k === 'tat' ? ' on' : '') + '" data-atlloc="' + k + '" role="button" tabindex="0" data-phim="1">' + ten + ' <span style="font-weight:700">' + n + '</span></div>';
     };
-    r += '<div class="chips" style="margin-top:10px">' + chip('tat', 'Xếp hạng', dong.length) +
+    r += '<div style="margin:10px 0">' + locGon([{ ten: 'Trạng thái', html: '<div class="chips">' + chip('tat', 'Xếp hạng', dong.length) +
       chip('con', 'Còn hạn', dong.length - nHet) + (nHet ? chip('het', 'Hết hạn', nHet) : '') +
-      (bo.length ? chip('khong', 'Không xếp hạng', bo.length) : '') + '</div>';
+      (bo.length ? chip('khong', 'Không xếp hạng', bo.length) : '') + '</div>' }]) + '</div>';
   }
   if (dong.length) {
     r += kq.dong.map(function (d, i) { return atlDong(d, i === 0 && kq.dong.length > 1, loai, kq.don_vi); }).join('');
@@ -1404,8 +1404,8 @@ function atlVeNguon(ng) {
       return '<div class="chip' + (k === 'tat' ? ' on' : '') + '" data-atlnloc="' + k + '" role="button" tabindex="0" data-phim="1">' + ten +
         ' <span style="font-weight:700">' + n + '</span></div>';
     };
-    r += '<div class="chips" style="margin-top:10px">' + chip('tat', 'Tất cả', ds.length) + chip('cho', 'Chờ duyệt', dem.cho || 0) +
-      chip('nhan', 'Đã nhận', dem.nhan || 0) + (dem.bo ? chip('bo', 'Bỏ qua', dem.bo) : '') + '</div>';
+    r += '<div style="margin:10px 0">' + locGon([{ ten: 'Trạng thái', html: '<div class="chips">' + chip('tat', 'Tất cả', ds.length) + chip('cho', 'Chờ duyệt', dem.cho || 0) +
+      chip('nhan', 'Đã nhận', dem.nhan || 0) + (dem.bo ? chip('bo', 'Bỏ qua', dem.bo) : '') + '</div>' }]) + '</div>';
     r += ds.map(atlNguonDong).join('');
   } else if (!dang) {
     r += '<div class="atlmo" style="padding:8px 0">Chưa tìm lần nào. Bấm Tìm trên mạng: máy tìm nhà nhập khẩu, nhà phân phối sỉ ' +
@@ -1969,23 +1969,23 @@ function atlVeChipApp() {
   var chip = function (attr, k, ten, n, on) {
     return '<div class="chip' + (on ? ' on' : '') + '" ' + attr + '="' + k + '" role="button" tabindex="0" data-phim="1">' + ten + ' <span style="font-weight:700">' + n + '</span></div>';
   };
-  var r = '<div class="chips">' + chip('data-atlnguon', 'toi', 'Của tôi', (kq.cua_toi || []).length, ATL_APP.nguon === 'toi') +
+  var ho = [{ ten: 'Nguồn', html: '<div class="chips">' + chip('data-atlnguon', 'toi', 'Của tôi', (kq.cua_toi || []).length, ATL_APP.nguon === 'toi') +
     chip('data-atlnguon', 'bo_phan', 'Của bộ phận', (kq.bo_phan_ds || []).length, ATL_APP.nguon === 'bo_phan') +
-    chip('data-atlnguon', 'goi_y', 'Gợi ý', (kq.goi_y || []).length, ATL_APP.nguon === 'goi_y') + '</div>';
+    chip('data-atlnguon', 'goi_y', 'Gợi ý', (kq.goi_y || []).length, ATL_APP.nguon === 'goi_y') + '</div>' }];
   if (ATL_APP.nguon !== 'goi_y') {
     var goc = ATL_APP.nguon === 'bo_phan' ? (kq.bo_phan_ds || []) : (kq.cua_toi || []);
     var nV = goc.filter(function (a) { return a.canh_bao_chu; }).length, nC = goc.filter(function (a) { return a.chia_se; }).length;
-    r += '<div class="chips">' + chip('data-atltt', 'tat', 'Tất cả', goc.length, ATL_APP.tt === 'tat') +
+    ho.push({ ten: 'Trạng thái', html: '<div class="chips">' + chip('data-atltt', 'tat', 'Tất cả', goc.length, ATL_APP.tt === 'tat') +
       (ATL_APP.nguon === 'toi' ? chip('data-atltt', 'vuot', 'Vượt ngưỡng', nV, ATL_APP.tt === 'vuot') +
-        chip('data-atltt', 'chia', 'Chia sẻ', nC, ATL_APP.tt === 'chia') : '') + '</div>';
-    /* Hàng khoảng ngày (luật 2b.3). Gợi ý là 4 mẫu cố định không có ngày, dưới 8 lựa chọn nên được miễn. */
-    r += '<div class="chips">' + [[0, 'Mọi ngày'], [7, '7 ngày'], [30, '30 ngày']].map(function (x) {
+        chip('data-atltt', 'chia', 'Chia sẻ', nC, ATL_APP.tt === 'chia') : '') + '</div>' });
+    /* Bộ lọc khoảng ngày (luật 2b.3). Gợi ý là 4 mẫu cố định không có ngày, dưới 8 lựa chọn nên được miễn. */
+    ho.push({ ten: 'Mọi ngày', ngay: 1, html: '<div class="chips">' + [[0, 'Mọi ngày'], [7, '7 ngày'], [30, '30 ngày']].map(function (x) {
       var tu = x[0] ? atlNgayLui(x[0]) : '';
       var n = goc.filter(function (a) { return !tu || (a.ngay && a.ngay >= tu); }).length;
       return chip('data-atlngay', String(x[0]), x[1], n, ATL_APP.ngay === x[0]);
-    }).join('') + '</div>';
+    }).join('') + '</div>' });
   }
-  o.innerHTML = r;
+  o.innerHTML = '<div style="padding-bottom:10px">' + locGon(ho) + '</div>';
 }
 
 async function scrAtelierApps() {

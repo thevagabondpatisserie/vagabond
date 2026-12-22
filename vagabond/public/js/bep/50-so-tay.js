@@ -252,10 +252,10 @@ function stMoMuc(ten) {
 
 function stChipHtml() {
   var d = stS.d || { chuong: [] };
-  return '<div class="chips" id="stChip"><div class="chip' + (!stS.chuong ? ' on' : '') + '" data-stc="">Tất cả chương</div>' +
+  return '<div id="stChip" style="padding-bottom:12px">' + locGon([{ ten: 'Chương', html: '<div class="chips"><div class="chip' + (!stS.chuong ? ' on' : '') + '" data-stc="">Tất cả chương</div>' +
     (d.chuong || []).map(function (c) {
       return '<div class="chip' + (stS.chuong === c.ma ? ' on' : '') + '" data-stc="' + h(c.ma) + '">' + h(c.ten) + '</div>';
-    }).join('') + '</div>';
+    }).join('') + '</div>' }]) + '</div>';
 }
 
 function stVe() {

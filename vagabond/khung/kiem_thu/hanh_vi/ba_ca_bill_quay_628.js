@@ -69,7 +69,7 @@ function moApp(ls, ngay) {
   var g = { console: console, JSON: JSON, Math: Math, Date: Date, Number: Number, String: String, Object: Object, Array: Array,
     localStorage: ls };
   g.window = g;
-  vm.runInNewContext(NEN3 + '\n' + CHO_CK, g, { filename: 'cho-ck.js' });
+  require('./loc_gon_that.js')(g); vm.runInNewContext(NEN3 + '\n' + CHO_CK, g, { filename: 'cho-ck.js' });
   if (ngay) g.today = function () { return ngay; };
   return g;
 }
@@ -150,7 +150,7 @@ var NVH = { ma: 'NVHTN', ten: 'Nhà Văn Hóa Thanh Niên' };
         return Promise.reject(new Error('api la: ' + duong));
       } };
     g.window = g;
-    vm.runInNewContext(HAM_DO, g, { filename: 'do-tien.js' });
+    require('./loc_gon_that.js')(g); vm.runInNewContext(HAM_DO, g, { filename: 'do-tien.js' });
     return { g: g, tai: tai, goi: goi, hoi: hoi };
   }
   function sheet(m) { var ds = m.tai.body.children; return ds[ds.length - 1]; }
@@ -190,7 +190,7 @@ var NVH = { ma: 'NVHTN', ten: 'Nhà Văn Hóa Thanh Niên' };
       go: function (fn) { di.push(fn === g.scrPosQuay ? 'quay' : (fn === g.scrPosDs ? 'ds' : '?')); },
       api: function (duong, ts) { goi.push({ duong: duong, ts: ts }); return Promise.resolve({ ok: 1 }); } };
     g.window = g;
-    vm.runInNewContext(HAM_HUY, g, { filename: 'huy-co-tien.js' });
+    require('./loc_gon_that.js')(g); vm.runInNewContext(HAM_HUY, g, { filename: 'huy-co-tien.js' });
     return { g: g, tai: tai, goi: goi, tin: tin, di: di, hoan: hoan };
   }
   function sh(m) { var ds = m.tai.body.children; return ds[ds.length - 1]; }

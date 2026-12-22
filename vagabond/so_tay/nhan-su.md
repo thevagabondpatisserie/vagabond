@@ -12,8 +12,8 @@ Mọi hồ sơ từ trang Ứng tuyển trên web, mã QR ở quầy và hồ s�
 **Các bước**
 1. Trang chủ, mục Nhân sự, bấm ô Tuyển dụng. Số đỏ trên ô là hồ sơ mới chưa ai gọi.
 2. Ba ô đầu màn: [[Chưa gọi]], [[Hẹn hôm nay]], [[Công chưa trả]]. Bấm một ô để chỉ xem hồ sơ thuộc ô đó, bấm [[Bỏ lọc]] để xem lại hết.
-3. Hàng chip Trạng thái có đủ 7 bước kèm số hồ sơ, kể cả bước đang 0. Mặc định là [[Đang xử lý]] (ẩn hồ sơ đã loại và đã nhận việc). Bấm [[Đã loại]] hoặc [[Tất cả]] để xem lại hồ sơ cũ.
-4. Hàng [[Lọc thêm]]: AI từ 65 điểm, Quá 24 giờ chưa gọi, nguồn (Web, QR quầy, TopCV...).
+3. Chip Trạng thái, bấm sổ ra đủ 7 bước kèm số hồ sơ, kể cả bước đang 0. Mặc định là [[Đang xử lý]] (ẩn hồ sơ đã loại và đã nhận việc). Bấm [[Đã loại]] hoặc [[Tất cả]] để xem lại hồ sơ cũ.
+4. Chip [[Lọc thêm]]: AI từ 65 điểm, Quá 24 giờ chưa gọi, nguồn (Web, QR quầy, TopCV...).
 5. Chạm vào thẻ hồ sơ để mở trang chi tiết. Trang có thanh 4 bước (Liên hệ, Phỏng vấn, Làm thử, Nhận việc) và bốn thẻ: Tóm tắt AI, Câu trả lời (mọi câu ứng viên điền trên web), CV, Nhật ký.
 
 | Thanh tiến độ | Nghĩa là |

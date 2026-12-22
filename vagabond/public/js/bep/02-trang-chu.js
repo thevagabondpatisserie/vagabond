@@ -1924,17 +1924,17 @@ function vclVe(kq) {
 
   /* Chip loại phiếu. Chỉ bày loại người này ĐƯỢC THẤY và ĐANG CÓ việc: bày
      ra chip rồi bấm vào không có gì là một cách nói dối nhẹ nhàng. */
-  var cl = kq.chip_loai || [];
+  var cl = kq.chip_loai || [], hLoai = '', hTt = '';
   if (cl.length) {
-    body += '<div style="display:flex;gap:7px;overflow-x:auto;padding:6px 12px 8px">' +
-      '<button class="vclL" data-l="" style="flex:none;border:1.5px solid ' +
+    hLoai = '<div style="display:flex;gap:7px">' +
+      '<button class="posc vclL' + (!vclLoc.loai ? ' posc-on' : '') + '" data-l="" style="flex:none;border:1.5px solid ' +
       (!vclLoc.loai ? '#0f766e' : '#e5e7eb') + ';background:' + (!vclLoc.loai ? '#ccfbf1' : '#fff') +
       ';color:' + (!vclLoc.loai ? '#0f766e' : '#374151') + ';border-radius:999px;padding:6px 13px;' +
       'font-size:12.5px;font-weight:' + (!vclLoc.loai ? '800' : '600') + ';white-space:nowrap">Tất cả · ' +
       (kq.tong || 0) + '</button>' +
       cl.map(function (c) {
         var on = vclLoc.loai === c.k;
-        return '<button class="vclL" data-l="' + h(c.k) + '" style="flex:none;border:1.5px solid ' +
+        return '<button class="posc vclL' + (on ? ' posc-on' : '') + '" data-l="' + h(c.k) + '" style="flex:none;border:1.5px solid ' +
           (on ? '#0f766e' : '#e5e7eb') + ';background:' + (on ? '#ccfbf1' : '#fff') + ';color:' +
           (on ? '#0f766e' : '#374151') + ';border-radius:999px;padding:6px 13px;font-size:12.5px;' +
           'font-weight:' + (on ? '800' : '600') + ';white-space:nowrap">' + c.ic + ' ' + h(c.ten) +
@@ -1945,21 +1945,22 @@ function vclVe(kq) {
   /* Chip trạng thái, đúng theo loại đang chọn. */
   var ct = kq.chip_trang_thai || [];
   if (ct.length > 1) {
-    body += '<div style="display:flex;gap:7px;overflow-x:auto;padding:0 12px 8px">' +
-      '<button class="vclT" data-t="" style="flex:none;border:1px solid ' +
+    hTt = '<div style="display:flex;gap:7px">' +
+      '<button class="posc vclT' + (!vclLoc.trang_thai ? ' posc-on' : '') + '" data-t="" style="flex:none;border:1px solid ' +
       (!vclLoc.trang_thai ? '#0f766e' : '#e5e7eb') + ';background:' +
       (!vclLoc.trang_thai ? '#f0fdfa' : '#fff') + ';color:' +
       (!vclLoc.trang_thai ? '#0f766e' : '#6b7280') + ';border-radius:999px;padding:5px 12px;' +
       'font-size:12px;font-weight:' + (!vclLoc.trang_thai ? '800' : '600') + ';white-space:nowrap">Mọi trạng thái</button>' +
       ct.map(function (c) {
         var on = vclLoc.trang_thai === c.k;
-        return '<button class="vclT" data-t="' + h(c.k) + '" style="flex:none;border:1px solid ' +
+        return '<button class="posc vclT' + (on ? ' posc-on' : '') + '" data-t="' + h(c.k) + '" style="flex:none;border:1px solid ' +
           (on ? '#0f766e' : '#e5e7eb') + ';background:' + (on ? '#f0fdfa' : '#fff') + ';color:' +
           (on ? '#0f766e' : '#6b7280') + ';border-radius:999px;padding:5px 12px;font-size:12px;' +
           'font-weight:' + (on ? '800' : '600') + ';white-space:nowrap">' + h(c.ten) +
           ' · ' + (dt[c.k] || 0) + '</button>';
       }).join('') + '</div>';
   }
+  body += locGonThe([{ ten: 'Trạng thái', html: hTt }, { ten: 'Loại phiếu', html: hLoai }]);
 
   if (!ds.length) {
     body += '<div class="emp"><div class="e1">🎉</div><div class="e2">' +

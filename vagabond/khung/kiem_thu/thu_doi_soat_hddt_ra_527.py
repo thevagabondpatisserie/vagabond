@@ -14,6 +14,7 @@ from types import SimpleNamespace as NS
 import unittest.mock
 
 from vagabond import doi_soat_hddt_ra as ds
+from vagabond.khung.kiem_thu import loc_gon_ma
 from vagabond.khung.kiem_thu.nen import ca, dung, la
 
 GOC = Path(__file__).resolve().parents[2]
@@ -348,7 +349,7 @@ def _ve_bc(kq, bc_diem="TCV"):
 			m = re.search(r"\nfunction %s\([^\n]*\n" % ten, (goc / tep).read_text(encoding="utf-8"))
 		return m.group(0)
 	nen = cat("00-nen.js", "h") + cat("00-nen.js", "money") + cat("09-tinh-tien-quay.js", "posChipNut") + \
-		cat("13-khuyen-mai.js", "kmHangChip") + \
+		cat("13-khuyen-mai.js", "kmHangChip") + loc_gon_ma.ma() + \
 		cat("09-tinh-tien-quay.js", "posNgayVn")
 	man = (goc / "14-bao-cao.js").read_text(encoding="utf-8")
 	kich = r"""
@@ -704,7 +705,7 @@ def _bam_bc(kq, nut, hoi_chu, hoi_co=True, tra_xem=None, uv=None, hc=(), uvt=Non
 			m = re.search(r"\nfunction %s\([^\n]*\n" % ten, (goc / tep).read_text(encoding="utf-8"))
 		return m.group(0)
 	nen = cat("00-nen.js", "h") + cat("00-nen.js", "money") + cat("09-tinh-tien-quay.js", "posChipNut") + \
-		cat("13-khuyen-mai.js", "kmHangChip") + cat("09-tinh-tien-quay.js", "posNgayVn")
+		cat("13-khuyen-mai.js", "kmHangChip") + loc_gon_ma.ma() + cat("09-tinh-tien-quay.js", "posNgayVn")
 	man = (goc / "14-bao-cao.js").read_text(encoding="utf-8")
 	kich = r"""
 const vm = require('vm');

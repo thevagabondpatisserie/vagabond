@@ -638,7 +638,8 @@ function llvVe() {
   /* Yêu cầu là các yêu cầu gần nhất, không theo khoảng ngày của lịch: ẩn hàng Khoảng ngày cho khỏi hiểu nhầm. */
   var laYc = s.nguon === 'yc' || s.nguon === 'cho_toi';
   var loc = '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' + ccNhanHang('Xem') + ccHang(hN) +
-    ccNhanHang('Trạng thái') + ccHang(hT) + (laYc ? '<div style="font-size:13px;color:var(--ui-text-2,#475467)">Các yêu cầu gần đây nhất, mới nhất ở trên.</div>' : ccNhanHang('Khoảng ngày') + ccHang(hK)) + '</div>';
+    locGon([{ ten: 'Trạng thái', html: ccHang(hT) }, { ten: 'Khoảng ngày', ngay: 1, html: laYc ? '' : ccHang(hK) }]) +
+    (laYc ? '<div style="font-size:13px;color:var(--ui-text-2,#475467)">Các yêu cầu gần đây nhất, mới nhất ở trên.</div>' : '') + '</div>';
   var than;
   if (s.nguon === 'yc' || s.nguon === 'cho_toi') {
     var ds0 = s.nguon === 'yc' ? yc.cua_toi : yc.cho_toi, ds = llvLocYc(ds0, s.tt);
@@ -1353,8 +1354,9 @@ async function scrHuDau() {
     '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px;line-height:1.5">Những lời cảm ơn đồng nghiệp gửi riêng cho bạn. Không ai khác thấy, không có bảng xếp hạng.</div></div>';
   var loc = '<div class="card" style="padding:12px 16px;display:flex;flex-direction:column;gap:10px">' +
     ccNhanHang('Xem') + ccHang(ccNutChip('data-bdhxem="nhan"', 'Nhận được', dem.nhan, nhan) + ccNutChip('data-bdhxem="gui"', 'Đã tặng', dem.gui, !nhan)) +
-    ccNhanHang('Tặng kèm') + ccHang(ccNutChip('data-bdhkem2=""', 'Tất cả', null, !bdhHuS.kem) + ccNutChip('data-bdhkem2="cho_moi"', 'Chờ mời', dem.cho_moi, bdhHuS.kem === 'cho_moi', 'y') + ccNutChip('data-bdhkem2="da_moi"', 'Đã mời', dem.da_moi, bdhHuS.kem === 'da_moi', 'g')) +
-    ccNhanHang('Khoảng ngày') + ccHang(ccNutChip('data-bdhkh="tuan"', 'Tuần này', null, bdhHuS.khoang === 'tuan') + ccNutChip('data-bdhkh="thang"', 'Tháng này', null, bdhHuS.khoang === 'thang') + ccNutChip('data-bdhkh="tat"', 'Tất cả', null, bdhHuS.khoang === 'tat')) + '</div>';
+    locGon([
+      { ten: 'Tặng kèm', html: ccHang(ccNutChip('data-bdhkem2=""', 'Tất cả', null, !bdhHuS.kem) + ccNutChip('data-bdhkem2="cho_moi"', 'Chờ mời', dem.cho_moi, bdhHuS.kem === 'cho_moi', 'y') + ccNutChip('data-bdhkem2="da_moi"', 'Đã mời', dem.da_moi, bdhHuS.kem === 'da_moi', 'g')) },
+      { ten: 'Khoảng ngày', ngay: 1, html: ccHang(ccNutChip('data-bdhkh="tuan"', 'Tuần này', null, bdhHuS.khoang === 'tuan') + ccNutChip('data-bdhkh="thang"', 'Tháng này', null, bdhHuS.khoang === 'thang') + ccNutChip('data-bdhkh="tat"', 'Tất cả', null, bdhHuS.khoang === 'tat')) }]) + '</div>';
   var list = '<div class="card" style="padding:4px 16px">' + (ds.length ? ds.map(function (x, i) {
     return '<div style="display:flex;flex-direction:row;gap:12px;padding:12px 0;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' +
       '<img src="' + bdhAnhDau(x.kem) + '" alt="" style="width:56px;height:56px;margin:-6px -6px 0 -8px;image-rendering:pixelated;flex:none">' +

@@ -93,6 +93,7 @@ function dungMan(canh) {
     layHam(SRC, 'stkIcon'), layHam(SRC, 'stkAnh'), layHam(SRC, 'stkTag'), layHam(SRC, 'stkTai'),
     layHam(SRC, 'scrStock'), layHam(SRC, 'stkDoi'), layHam(SRC, 'stkChiTiet'), layHam(SRC, 'stkSheetHtml'),
   ].join('\n');
+  require('./loc_gon_that.js')(that);
   vm.runInNewContext(ma, that, { filename: '05-san-xuat.js#tra-ton' });
   return { g: that, tai: tai, khung: khung, goi: goi };
 }

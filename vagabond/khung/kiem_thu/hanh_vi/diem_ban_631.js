@@ -90,6 +90,7 @@ function dungMoi(o) {
     },
   };
   that.window = that;
+  require('./loc_gon_that.js')(that);
   vm.runInNewContext(HAM, that, { filename: 'ham-631.js' });
   return { g: that, tai: tai, khung: khung, goi: goi, toast: toastDs, tin: tin, dieuHuong: dieuHuong, luu: luu };
 }

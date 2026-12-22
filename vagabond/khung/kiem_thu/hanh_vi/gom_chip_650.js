@@ -26,7 +26,7 @@ var g = {
   dmy: function (x) { var p = String(x).split('-'); return p[2] + '/' + p[1] + '/' + p[0]; },
   anhMon: function () { return ''; }, today: function () { return '2026-11-12'; }, Math: Math, Date: Date, Number: Number, String: String
 };
-vm.createContext(g);
+vm.createContext(g); require('./loc_gon_that.js')(g);
 ['gmSoMua', 'gmTien', 'gmCachNgay', 'gmGap', 'gmChipMon', 'gmHopLoc', 'gmThue', 'gmStChip', 'gmMon', 'gmNhom', 'gmTienDo', 'gmChipLoc'].forEach(function (t) {
   var ma = layHam(SRC, t); if (ma) vm.runInContext(ma, g);
 });

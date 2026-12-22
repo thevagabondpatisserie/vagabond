@@ -184,7 +184,7 @@ function appMoi(kho, canh) {
   g.window = g;
   g.localStorage = kho;
   g.addEventListener = function (loai, ham) { (ngheTL['w:' + loai] = ngheTL['w:' + loai] || []).push(ham); };
-  vm.createContext(g);
+  vm.createContext(g); require('./loc_gon_that.js')(g);
 
   /* Tien ich nen ma khung va bao gia can luc chay. Ban gia, khong phai phan
      dang kiem. */
@@ -866,7 +866,7 @@ async function chayHet() {
       URL: URL, URLSearchParams: URLSearchParams, Blob: Blob, Intl: Intl, TextEncoder: TextEncoder,
     };
     g.window = g; g.self = g;
-    vm.createContext(g);
+    vm.createContext(g); require('./loc_gon_that.js')(g);
     vm.runInContext(src, g, { filename: 'app_bep.js' });
     var k = g.__sdKiem;
     dung('xuat duoc SD_MAN', !!k);

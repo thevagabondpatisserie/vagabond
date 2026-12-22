@@ -178,7 +178,7 @@ function bcThanhKy(anDiem) {
       '<input class="tin" id="bcTu" type="date" value="' + h(bcTu || today()) + '" style="flex:1">' +
       '<input class="tin" id="bcDen" type="date" value="' + h(bcDen || today()) + '" style="flex:1">' +
       '</div>'
-    : '<div style="display:flex;gap:7px;margin-top:8px">' +
+    : '<div style="display:flex;gap:7px;margin-top:8px;flex-wrap:wrap">' +
       posChipNut('data-bcnhay="-1"', '◀ Kỳ trước', false) +
       posChipNut('data-bcnhay="0"', 'Hiện tại', false) +
       posChipNut('data-bcnhay="1"', 'Kỳ sau ▸', false) + '</div>';
@@ -191,7 +191,7 @@ function bcThanhKy(anDiem) {
     (anDiem ? '' : posChipNut('data-bcnhap="1"', '🧾 Tính cả đơn chưa ghi sổ', bcNhapDangBat(), false, '#b45309')) +
     '</div>';
   return '<div class="card" style="padding:11px 12px">' +
-    kmHangChip(h1) + (anDiem ? '' : '<div style="height:7px"></div>' + kmHangChip(h2)) + dieu + ss + '</div>';
+    locGon([{ ten: 'Khoảng ngày', ngay: 1, html: kmHangChip(h1) }, { ten: 'Điểm bán', html: anDiem ? '' : kmHangChip(h2) }]) + dieu + ss + '</div>';
 }
 
 /* Noi tay mot to lap thang tren m-invoice vao don (v527, anh Viet chot
@@ -529,18 +529,20 @@ async function scrBaoCaoXem() {
 
   /* Chip loc nguon don va phuong thuc thanh toan: chi hien khi ky nay
      that su co nhieu hon mot gia tri, khoi bay chip vo ich. */
+  var hNguon = '', hPt = '';
   if ((kq.nguon_loc || []).length > 1) {
-    html += '<div class="card" style="padding:10px 12px">' + kmHangChip(
+    hNguon = kmHangChip(
       posChipNut('data-bcnguon=""', 'Mọi nguồn đơn', !bcLocNguon) +
       kq.nguon_loc.map(function (n) { return posChipNut('data-bcnguon="' + h(n) + '"', h(n), bcLocNguon === n); }).join('')
-    ) + '</div>';
+    );
   }
   if ((kq.pt_loc || []).length > 1) {
-    html += '<div class="card" style="padding:10px 12px">' + kmHangChip(
+    hPt = kmHangChip(
       posChipNut('data-bcpt=""', 'Mọi phương thức', !bcLocPt) +
       kq.pt_loc.map(function (n) { return posChipNut('data-bcpt="' + h(n) + '"', h(n), bcLocPt === n); }).join('')
-    ) + '</div>';
+    );
   }
+  html += locGonThe([{ ten: 'Nguồn đơn', html: hNguon }, { ten: 'Phương thức', html: hPt }]);
 
   html += '<div class="card" style="padding:10px 12px">' + kmHangChip(
     posChipNut('data-bcxem="bang"', '📋 Bảng', bcXem === 'bang') +

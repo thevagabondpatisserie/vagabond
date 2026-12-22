@@ -176,6 +176,7 @@ function dungMan(canh) {
     layHam(sx, 'scrMfgNew'),
   ].join('\n;\n');
 
+  require('./loc_gon_that.js')(bay);
   vm.runInNewContext(require('./tim_chung.js') + ma, bay, { filename: '05-san-xuat.js' });
   return { g: that, tai: tai, khung: khung, goiWO: goiWO, goiList: goiList };
 }

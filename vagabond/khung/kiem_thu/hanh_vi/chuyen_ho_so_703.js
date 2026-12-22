@@ -66,6 +66,7 @@ function dungMoi(vai) {
     }
   };
   that.window = that;
+  require('./loc_gon_that.js')(that);
   vm.runInNewContext(HAM, that, { filename: 'ham-nen.js' });
   vm.runInNewContext(TD, that, { filename: '60-tuyen-dung.js' });
   vm.runInNewContext(OB, that, { filename: '82-onboard.js' });

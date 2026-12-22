@@ -82,17 +82,17 @@ function bgdVe() {
   var dsDiem = ((CFGBH && CFGBH.diem) || []).filter(function (x) { return x.co_quay && x.co_bang_gia; });
   var html = '';
   if (dsDiem.length > 1) {
-    html += '<div class="card" style="padding:10px 12px">' + kmHangChip(dsDiem.map(function (x) {
+    html += locGonThe([{ ten: 'Điểm bán', phai: 1, html: kmHangChip(dsDiem.map(function (x) {
       return posChipNut('data-bgddiem="' + h(x.ma) + '"', h(x.ten_ngan || x.ma), x.ma === BGD.ma, false, '#0d9488');
-    }).join('')) + '</div>';
+    }).join('')) }]);
   }
   var chip = function (k, chu, so) { return posChipNut('data-bgdchip="' + h(k) + '"', chu + (so != null ? ' · ' + money(so) : ''), BGD.chip === k, false, '#0d9488'); };
   html += '<div class="card" style="padding:10px 12px;display:flex;flex-direction:column;gap:9px">' +
     '<div style="font-size:13.5px;color:#475467;line-height:1.5"><b style="color:#101828">' + h(d.ten || tenNgan) + '</b> · món có giá ở đây thì quầy bán giá này, ô trống là bán giá chung.</div>' +
-    kmHangChip(chip('da_ban', 'Đã bán ở ' + h(tenNgan) + ' ' + (kq.so_ngay || 30) + ' ngày', daBan.length) +
+    locGon([{ ten: 'Nhóm món', html: kmHangChip(chip('da_ban', 'Đã bán ở ' + h(tenNgan) + ' ' + (kq.so_ngay || 30) + ' ngày', daBan.length) +
       chip('chua_gia', 'Chưa có giá ' + h(tenNgan), chuaGia.length) +
       Object.keys(nhom).sort().map(function (n) { return chip('nhom:' + n, h(n), nhom[n]); }).join('') +
-      chip('tat_ca', 'Tất cả món bán', mon.length)) +
+      chip('tat_ca', 'Tất cả món bán', mon.length)) }]) +
     '<input class="tin" id="bgdTim" type="search" placeholder="🔎 Tìm tên món, mã món" value="' + h(BGD.tim) + '" style="width:100%;margin:0;height:44px"></div>';
   var ds = bgdLoc(mon, BGD.chip, BGD.tim);
   html += '<div class="card" style="padding:4px 12px">' +

@@ -8,6 +8,7 @@ import json
 import os
 import subprocess
 
+from vagabond.khung.kiem_thu import loc_gon_ma
 from vagabond.khung.kiem_thu.nen import ca, dung, la
 
 from vagabond.khung.kiem_thu import thu_so_don_745 as g  # noqa: E402
@@ -34,24 +35,25 @@ function vgbKhop(ds, q) { return ds.join(' ').toLowerCase().indexOf(String(q).to
 """
 
 
-@ca("v819 khuôn danh sách: màn khai cuon thì mỗi họ chip là MỘT hàng cuộn ngang không xuống dòng; màn chưa khai giữ hàng cũ; chip riêng nối cuối hàng")
+@ca("v952 khuôn danh sách (thay hàng cuộn v819): mọi bộ lọc chung MỘT hàng chip gọn, hàng chip của từng bộ lọc ẩn tới khi bấm; chip riêng nối cuối hàng")
 def _cuon():
 	ma = NEN + _js("13-khuyen-mai.js", "kmHangChip") + _js("09-tinh-tien-quay.js", "posChipNut") + \
-		_js("15-khuon-danh-sach.js", "dsccHang", "dsCongCu") + """
+		_js("15-khuon-danh-sach.js", "dsccHang", "dsCongCu") + loc_gon_ma.ma() + """
 var ho = [{ k: 'diem', chon: '', tatCa: 'Mọi điểm', dem: { tat_ca: 3, A: 2, B: 1 }, ds: [{ k: 'A', ten: 'A' }, { k: 'B', ten: 'B' }], them: '<button id="x">X</button>' }];
-process.stdout.write(JSON.stringify({ cuon: dsCongCu({ ma: 'sdd', cuon: 1, ho: ho }), cu: dsCongCu({ ma: 'k', ho: ho }) }));
+process.stdout.write(JSON.stringify({ gon: dsCongCu({ ma: 'sdd', ho: ho }) }));
 """
 	kq = _node(ma)
-	dung("cuộn ngang", 'class="cuon-ngang ds-cuon"' in kq["cuon"] and "flex-wrap:nowrap" in kq["cuon"] and "flex-wrap:wrap" not in kq["cuon"])
-	dung("màn cũ giữ xuống dòng", "flex-wrap:wrap" in kq["cu"] and "cuon-ngang" not in kq["cu"])
-	dung("chip riêng cuối hàng", kq["cuon"].index('id="x"') > kq["cuon"].index('data-dscc="diem|B"'))
+	dung("một hàng cuộn ngang", kq["gon"].count('class="cuon-ngang lcg-h"') == 1)
+	dung("một chip cho bộ lọc Điểm", kq["gon"].count("data-lcgn=") == 1 and 'title="Điểm"' in kq["gon"])
+	dung("hàng chip của bộ lọc ẩn sẵn", kq["gon"].index(" hidden>") < kq["gon"].index('data-dscc="diem|"'))
+	dung("chip riêng cuối hàng", kq["gon"].index('id="x"') > kq["gon"].index('data-dscc="diem|B"'))
 
 
-@ca("v819 màn Quản lý đơn hàng đặt trước khai cuon, chip Chọn ngày nằm trong hàng ngày; sheet điểm làm đơn web dùng hộp chọn chuẩn, không còn nút .btn hai dòng")
+@ca("v819 màn Quản lý đơn hàng đặt trước dùng thanh công cụ chung, chip Chọn ngày nằm trong hàng ngày; sheet điểm làm đơn web dùng hộp chọn chuẩn, không còn nút .btn hai dòng")
 def _man():
 	src = open(os.path.join(GOC_JS, "63-don-dat-truoc.js"), encoding="utf-8").read()
 	man = g._ham_js(src, "scrSoDonDatTruoc")
-	dung("cuon", "ma: 'sdd', cuon: 1" in man)
+	dung("thanh công cụ chung", "ma: 'sdd'," in man and "dsCongCu(" in man)
 	dung("chip ngày", "them: chipNgay" in man and "id=\"sddBoNgay\"" not in man)
 	cd = g._ham_js(src, "sddCaiDat")
 	dung("hoiChon", "hoiChon(" in cd and "class=\"btn" not in cd)

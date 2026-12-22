@@ -174,7 +174,7 @@ async function scrCongNo() {
       { k: 'Huy', nhan: '🚫 Đã huỷ', loc: function (p) { return p.trang_thai === 'Huy'; } }
     ];
     var fp = locTim(CPL, cnLocPhieu); cnLocPhieu = fp.k;
-    html += '<div class="card" style="padding:10px 12px">' + locHang(CPL, cnLocPhieu, 'data-cnlp', phieu) + '</div>';
+    html += locGonThe([{ ten: 'Trạng thái', html: locHang(CPL, cnLocPhieu, 'data-cnlp', phieu) }]);
     var dsP = phieu.filter(fp.loc);
     if (!dsP.length) html += '<div class="card"><div class="emp" style="padding:26px"><div class="e1">📭</div><div>Chưa có phiếu nào thuộc nhóm này.</div></div></div>';
     dsP.forEach(function (p) {
@@ -980,7 +980,7 @@ function hdChip(nhan, dem, dang, ma, kieu) {
     : (kieu === 'viec'
       ? 'background:#fffbeb;border-color:#fde68a;color:#92400e'
       : 'background:#fff;border-color:#e5e7eb;color:#4b5563');
-  return '<button class="btn gh" data-hdchip="' + h(ma) + '" data-hdkieu="' + h(kieu) + '" ' +
+  return '<button class="posc' + (dang ? ' posc-on' : '') + '" data-hdchip="' + h(ma) + '" data-hdkieu="' + h(kieu) + '" ' +
     'style="margin:0;width:auto;flex:none;white-space:nowrap;padding:5px 12px;font-size:12.5px;' +
     'border-radius:999px;font-weight:700;' + mau + '">' + h(nhan) +
     (dem === null || dem === undefined ? '' : ' <span style="opacity:.72;font-weight:500">' + dem + '</span>') +
@@ -1032,12 +1032,11 @@ async function scrHopDong() {
     ['Đã thanh lý', 'Đã thanh lý', dem['Đã thanh lý']],
     ['Huỷ', 'Huỷ', dem['Huỷ']]
   ];
-  var html = '<div style="display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px">';
+  var hTt = '', hViec = '';
   tt.forEach(function (o) {
     if (o[0] && !o[2]) return;
-    html += hdChip(o[1], o[2] || 0, (hdLoc || '') === o[0], 'tt:' + o[0], 'tt');
+    hTt += hdChip(o[1], o[2] || 0, (hdLoc || '') === o[0], 'tt:' + o[0], 'tt');
   });
-  html += '</div>';
 
   /* Chip nao dem ra 0 thi tu an. Bay mot hang chip rong la bat sales doc
      mot dong khong noi gi. */
@@ -1048,11 +1047,8 @@ async function scrHopDong() {
     ['chua_nguoi_ky', '✍️ Chưa có người ký', dem.chua_nguoi_ky],
     ['chua_ban_chot', '📎 Chưa có bản chốt', dem.chua_ban_chot]
   ].filter(function (o) { return Number(o[2] || 0) > 0; });
-  if (viec.length) {
-    html += '<div style="display:flex;gap:7px;overflow-x:auto;padding:0 0 8px">';
-    viec.forEach(function (o) { html += hdChip(o[1], o[2], hdViec === o[0], 'viec:' + o[0], 'viec'); });
-    html += '</div>';
-  }
+  viec.forEach(function (o) { hViec += hdChip(o[1], o[2], hdViec === o[0], 'viec:' + o[0], 'viec'); });
+  var html = locGonThe([{ ten: 'Trạng thái', html: kmHangChip(hTt) }, { ten: 'Việc cần làm', chon: 1, html: hViec && kmHangChip(hViec) }]);
 
   var loc = ds.filter(function (r) { return hdViecKhop(r, hdViec); });
   html += '<div class="sec">' + loc.length + ' hợp đồng · bấm vào để xem chi tiết</div><div class="card">';
@@ -2044,15 +2040,15 @@ function htDsVe() {
       'border-radius:9px;padding:0 13px;font-size:14px">✕</button>' : '') +
     '</div>';
 
-  html += '<div style="display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px">' +
+  html += '<div style="padding:2px 0 10px">' + locGon([{ ten: 'Trạng thái', html: '<div style="display:flex;gap:7px">' +
     loc.map(function (x) {
       var on = htDsLoc === x[0];
-      return '<button class="htf" data-htf="' + x[0] + '" style="flex:none;border:1.5px solid ' +
+      return '<button class="posc htf' + (on ? ' posc-on' : '') + '" data-htf="' + x[0] + '" style="flex:none;border:1.5px solid ' +
         (on ? '#0f766e' : '#e5e7eb') + ';background:' + (on ? '#ccfbf1' : '#fff') + ';color:' +
         (on ? '#0f766e' : '#374151') + ';border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:' +
         (on ? '800' : '600') + ';white-space:nowrap">' + h(x[1]) +
         (dem[x[0]] !== undefined ? ' · ' + money(dem[x[0]]) : '') + '</button>';
-    }).join('') + '</div>';
+    }).join('') + '</div>' }]) + '</div>';
 
   if (d.kho_huy) {
     html += '<div style="font-size:11.5px;color:#98a2b3;padding:0 2px 10px;line-height:1.6">' +
@@ -3588,15 +3584,15 @@ function mvVeSanPham(ds) {
     ['con', 'Còn bán', '#0a8a4a'],
     ['hop', 'Theo hộp', '#7c3aed']
   ];
-  return '<div style="display:flex;gap:6px;overflow-x:auto;padding:0 2px 9px">' +
+  return '<div style="padding:0 2px 9px">' + locGon([{ ten: 'Tình trạng', html: '<div style="display:flex;gap:6px">' +
     CHIP.map(function (c) {
       if (!dem[c[0]] && c[0] !== 'all') return '';
       var on = MV.loc === c[0];
-      return '<button data-mvloc="' + c[0] + '" style="flex:0 0 auto;border:1.5px solid ' +
+      return '<button class="posc' + (on ? ' posc-on' : '') + '" data-mvloc="' + c[0] + '" style="flex:0 0 auto;border:1.5px solid ' +
         (on ? c[2] : '#e5e7eb') + ';background:' + (on ? c[2] : '#fff') + ';color:' +
         (on ? '#fff' : c[2]) + ';border-radius:999px;padding:6px 13px;font-size:12px;font-weight:800">' +
         h(c[1]) + ' ' + dem[c[0]] + '</button>';
-    }).join('') + '</div>' +
+    }).join('') + '</div>' }]) + '</div>' +
     '<div style="padding:0 2px 10px">' +
     '<input id="mvTim" placeholder="Tìm theo tên bánh, mã hàng hoặc nhãn" value="' + h(MV.tim) +
     '" style="width:100%;box-sizing:border-box;border:1px solid #d0d5dd;border-radius:10px;' +
@@ -3889,15 +3885,15 @@ function mvChipNgay(d) {
     x = mvNgaySau(x);
   }
   if (ra.indexOf(MV.cbNgay) < 0) ra.unshift(MV.cbNgay);
-  return '<div style="display:flex;gap:6px;overflow-x:auto;padding:0 0 10px;-webkit-overflow-scrolling:touch">' +
+  return '<div style="padding:0 0 10px">' + locGon([{ ten: 'Ngày giao', ngay: 1, html: '<div style="display:flex;gap:6px">' +
     ra.map(function (ng) {
       var on = ng === MV.cbNgay;
-      return '<button data-cbngay="' + h(ng) + '" style="flex:0 0 auto;border:1.5px solid ' +
+      return '<button class="posc' + (on ? ' posc-on' : '') + '" data-cbngay="' + h(ng) + '" style="flex:0 0 auto;border:1.5px solid ' +
         (on ? '#0f766e' : '#e5e7eb') + ';background:' + (on ? '#ccfbf1' : '#fff') +
         ';color:' + (on ? '#0f766e' : '#374151') + ';border-radius:999px;padding:6px 13px;' +
         'font-size:12px;font-weight:' + (on ? '800' : '600') + ';white-space:nowrap">' +
         h(mvNgayDay(ng)) + (ng === hn ? ' ·' : '') + '</button>';
-    }).join('') + '</div>';
+    }).join('') + '</div>' }]) + '</div>';
 }
 
 function mvKep(x, a, b) {

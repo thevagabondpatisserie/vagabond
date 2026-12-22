@@ -162,9 +162,8 @@ function tdChipLoc(rows, loc) {
     if (!demNg[n] && tdThem.nguon !== n) return;
     them.push(chip('data-tdnguon="' + h(n) + '"', h(TD_NGUON_NGAN[n] || n), demNg[n], tdThem.nguon === n, '#4338ca'));
   });
-  var nhan = function (c) { return '<div style="font-size:12.5px;font-weight:700;color:#667085;margin:0 0 -3px">' + c + '</div>'; };
   return '<div class="card" data-tdchiploc="1" style="padding:10px 12px;display:flex;flex-direction:column;gap:9px">' +
-    nhan('Trạng thái') + kmHangChip(tt.join('')) + nhan('Lọc thêm') + kmHangChip(them.join('')) + '</div>';
+    locGon([{ ten: 'Trạng thái', html: kmHangChip(tt.join('')) }, { ten: 'Lọc thêm', nhieu: 1, html: kmHangChip(them.join('')) }]) + '</div>';
 }
 
 function tdTomTatHtml(t) {

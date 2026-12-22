@@ -343,23 +343,25 @@ async function scrDsvnBill() {
     (L.ky ? '' : ' Mọi ngày là 14 ngày gần nhất, tới hôm qua.') +
     (kq.cat ? ' Khoảng chọn dài quá 92 ngày nên máy chỉ xét 92 ngày cuối.' : '') + '</div>';
   var cc = { ma: 'dsvnb', ho: [], ky: { chon: L.ky, tu: L.tu, den: L.den }, tim: { gt: L.tim, goiY: 'Tìm mã bill hoặc mã chuẩn chi...' } };
-  html += dsCongCu(cc);
-  html += '<div class="chips" style="padding:0 2px">' + DSVN_BILL_TT.map(function (x) {
+  var hTt = '<div class="chips">' + DSVN_BILL_TT.map(function (x) {
     return dsvnChipBill('tt', x[0], x[1], x[0] ? (dem[x[0]] || 0) : kq.can_xu_ly, L.tt);
   }).join('') + '</div>';
-  html += '<div style="font-size:12.5px;color:#667085;padding:0 4px 6px">' + h(chuThich) + '</div>';
+  var hDiem = '', hKieu = '';
   var diemDs = Object.keys(kq.dem_diem || {}).sort();
   if (diemDs.length > 1 || L.diem) {
-    html += '<div class="chips" style="padding:0 2px">' + dsvnChipBill('diem', '', 'Mọi điểm bán', null, L.diem) + diemDs.map(function (d) {
+    hDiem = '<div class="chips">' + dsvnChipBill('diem', '', 'Mọi điểm bán', null, L.diem) + diemDs.map(function (d) {
       return dsvnChipBill('diem', d, tenDiem[d] || d || 'Chưa rõ điểm', kq.dem_diem[d], L.diem);
     }).join('') + '</div>';
   }
   var kieuDs = Object.keys(kq.dem_kieu || {}).sort();
   if (kieuDs.length > 1 || L.kieu) {
-    html += '<div class="chips" style="padding:0 2px">' + dsvnChipBill('kieu', '', 'Mọi đối tác', null, L.kieu) + kieuDs.map(function (k) {
+    hKieu = '<div class="chips">' + dsvnChipBill('kieu', '', 'Mọi đối tác', null, L.kieu) + kieuDs.map(function (k) {
       return dsvnChipBill('kieu', k, tenKieu[k] || k, kq.dem_kieu[k], L.kieu);
     }).join('') + '</div>';
   }
+  cc.hoThem = [{ ten: 'Trạng thái', html: hTt }, { ten: 'Điểm bán', html: hDiem }, { ten: 'Đối tác', html: hKieu }];
+  html += dsCongCu(cc);
+  html += '<div style="font-size:13px;color:#667085;padding:0 4px 6px">' + h(chuThich) + '</div>';
   var hang = kq.hang || [];
   if (!hang.length) {
     html += '<div class="emp"><div class="e1">✅</div><div>Không có bill nào trong mục này.</div></div>';
@@ -748,9 +750,9 @@ async function scrDsvnCt() {
   }
   DSVN.banSua = t.ban_sua || [];
   if (DSVN.banSua.length) html += dsvnBanSua(DSVN.banSua);
-  html += '<div class="chips" style="padding:0 2px">' + [['', 'Tất cả dòng'], ['chua_noi', 'Cần xem'], ['da_noi', 'Đã nối']].map(function (c) {
+  html += '<div style="padding:0 2px 10px">' + locGon([{ ten: 'Trạng thái', html: '<div class="chips">' + [['', 'Tất cả dòng'], ['chua_noi', 'Cần xem'], ['da_noi', 'Đã nối']].map(function (c) {
     return '<div class="chip' + (DSVN.loc === c[0] ? ' on' : '') + '" data-dsvnloc="' + c[0] + '">' + c[1] + '</div>';
-  }).join('') + '</div>';
+  }).join('') + '</div>' }]) + '</div>';
   var dong = kq.dong || [];
   if (!dong.length) {
     html += '<div class="emp"><div class="e1">✓</div><div>Không có dòng nào trong bộ lọc này.</div></div>';

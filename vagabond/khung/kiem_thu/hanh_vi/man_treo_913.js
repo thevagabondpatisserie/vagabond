@@ -48,7 +48,7 @@ ctx.getList = function () {
 ctx.api = function () { return Promise.resolve({ rows: [] }); };
 ctx.today = function () { return '2026-12-21'; };
 ctx.srchBox = function (id) { return '<input id="' + id + '"><button id="' + id + 'scan"></button>'; };
-vm.createContext(ctx);
+vm.createContext(ctx); require('./loc_gon_that.js')(ctx);
 vm.runInContext(catMotDong(nen, 'h') + cat(kho, 'errMsg') + cat(kho, 'bepMau') + kho.match(/\nvar BEPS = [^\n]*\n/)[0] + cat(kho, 'scrMRList') + cat(kho, 'mrEvent') + cat(kho, 'mrEventCon') + cat(kho, 'mrDongEvent') +
   ['render', 'vgbDangCho', 'vgbCauManHong', 'vgbTheManHong', 'vgbManHong'].map(function (t) { return cat(khung, t); }).join('') +
   'this.__ham = { render: render, scrMRList: scrMRList, vgbDangCho: vgbDangCho };', ctx);

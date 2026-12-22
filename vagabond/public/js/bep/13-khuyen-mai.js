@@ -893,8 +893,8 @@ function kmHtmlCt(ds) {
     if (loc === 'tat') return !x.bat;
     return x.cach_thuc === loc;
   });
-  var html = '<div class="card" style="padding:10px 12px">' + kmHangChip(
-    LOC.map(function (c) { return posChipNut('data-kmloc="' + h(c.k) + '"', c.nhan, c.k === loc); }).join('')) + '</div>';
+  var html = locGonThe([{ ten: 'Chương trình', html: kmHangChip(
+    LOC.map(function (c) { return posChipNut('data-kmloc="' + h(c.k) + '"', c.nhan, c.k === loc); }).join('')) }]);
   html += '<div class="sec">Chương trình</div><div class="card" style="padding:6px 14px">';
   if (!d2.length) html += '<div class="emp" style="padding:24px"><div class="e1">🎫</div><div>Chưa có chương trình nào ở nhóm này.<br>Bấm nút <b>+</b> góc dưới để tạo.</div></div>';
   d2.forEach(function (x) {

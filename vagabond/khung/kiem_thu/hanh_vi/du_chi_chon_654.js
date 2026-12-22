@@ -68,7 +68,7 @@ function appMoi(kho, may) {
     setTimeout: (f, ms) => { soHen++; hen.push({ id: soHen, f, luc: bayGio + (ms || 0) }); return soHen; },
     clearTimeout: id => { hen = hen.filter(x => x.id !== id); } };
   g.window = g; g.localStorage = kho; g.addEventListener = (l, f) => (nghe['w:' + l] = nghe['w:' + l] || []).push(f);
-  vm.createContext(g);
+  vm.createContext(g); require('./loc_gon_that.js')(g);
   g.__hop = hop;
   g.__api = async (m, a) => {
     goi.push({ m, a });
