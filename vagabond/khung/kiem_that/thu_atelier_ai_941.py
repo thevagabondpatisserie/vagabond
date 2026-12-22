@@ -96,9 +96,9 @@ def _sales_viet_bai():
 		la("nguồn bật sẵn: giọng văn và món; hỏi món nào, đăng ở đâu", (x["cau_hinh"]["cong_cu"], len(x["hoi"]), x["cau_hinh"]["phan_he"]),
 			(["giong_van", "mon"], 2, "chung"))
 		duoc = {c["k"]: c["duoc"] for c in x["cong_cu"]}
-		co_ds = bool(frappe.has_permission("Sales Invoice", "read", user=sales))
-		la("Sales đọc được giọng văn, món; doanh số đúng theo quyền Hoá đơn bán thật; không đọc báo giá",
-			(duoc["giong_van"], duoc["mon"], duoc["doanh_so"], duoc["bao_gia"]), (True, True, co_ds, False))
+		co_ds = True
+		la("Sales đọc được giọng văn, món, doanh số gộp theo món (anh Việt 22/12, dù vai gốc không mở Hoá đơn bán); không đọc báo giá",
+			(duoc["giong_van"], duoc["mon"], duoc["doanh_so"], duoc["bao_gia"]), (True, True, True, False))
 		dung("lưu app có nguồn không được đọc: chặn", isinstance(_loi(aa.luu, cau_hinh=frappe.as_json(dict(x["cau_hinh"], cong_cu=["bao_gia"]))),
 			frappe.ValidationError))
 		ch = dict(x["cau_hinh"], cong_cu=["giong_van", "mon"] + (["doanh_so"] if co_ds else []))
@@ -157,6 +157,18 @@ def _quyen_nguon():
 		la("công cụ không được bật cho app thì từ chối", aa._chay_cong_cu("doc_doanh_so", {}, ch, hr), {"loi": "Công cụ này không được bật cho app."})
 	with _La(kt):
 		la("Kế toán đọc được Hoá đơn bán: có nguồn Doanh số", "doanh_so" in aa.cong_cu_duoc(), True)
+	with _La(hr):
+		la("vai khác không đọc Hoá đơn bán, không phải Sales: không có Doanh số", "doanh_so" in aa.cong_cu_duoc(),
+			bool(frappe.has_permission("Sales Invoice", "read", user=hr)))
+	sales = _nguoi("kiem-941-sales@example.invalid", ["Sales User"])
+	tt0 = frappe.db.get_value("Territory", {}, "name")
+	if tt0:
+		up0 = frappe.get_doc({"doctype": "User Permission", "user": sales, "allow": "Territory", "for_value": tt0, "apply_to_all_doctypes": 1})
+		up0.insert(ignore_permissions=True)
+		nen._DA_TAO.append(("User Permission", up0.name))
+		frappe.clear_cache(user=sales)
+		with _La(sales):
+			la("Sales bị giới hạn Khu vực: vẫn không có Doanh số", "doanh_so" in aa.cong_cu_duoc(), False)
 	tt = frappe.db.get_value("Territory", {}, "name")
 	if tt:
 		up = frappe.get_doc({"doctype": "User Permission", "user": kt, "allow": "Territory", "for_value": tt, "apply_to_all_doctypes": 1})

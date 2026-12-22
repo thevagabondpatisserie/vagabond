@@ -58,9 +58,13 @@ _GIOI_HAN_HD_BAN = ("Customer", "Sales Invoice", "Warehouse", "Cost Center", "PO
 	"Customer Group", "Sales Person", "Project")
 
 
+_VAI_SALES_DOANH_SO = {"Sales User", "Sales Manager"}
+
+
 def _cty_doanh_so(nguoi):
 	"""False: không đọc được doanh số. None: đọc mọi công ty. list: chỉ các công ty này."""
-	if not frappe.has_permission("Sales Invoice", "read", user=nguoi):
+	# Sales đọc doanh số GỘP THEO MÓN dù vai gốc không mở Hoá đơn bán (anh Việt 22/12/2026). Câu SQL không có cột khách.
+	if not frappe.has_permission("Sales Invoice", "read", user=nguoi) and not (_VAI_SALES_DOANH_SO & set(frappe.get_roles(nguoi))):
 		return False
 	from frappe.permissions import get_user_permissions
 	up = get_user_permissions(nguoi) or {}
@@ -81,7 +85,7 @@ def _tran():
 def _goi_cau_hinh(ch, nguoi=None):
 	duoc = cong_cu_duoc(nguoi)
 	tran_app, tran_tiem = _tran()
-	return {"cau_hinh": ch, "mo_ta": ai.mo_ta(ch), "hoi": ai.hoi_lai(ch.get("loi_dan")),
+	return {"cau_hinh": ch, "mo_ta": ai.mo_ta(ch), "hoi": ai.hoi_lai(ch.get("loi_dan")) + ai.hoi_lich(ch.get("loi_dan")),
 		"cong_cu": [{"k": k, "ten": v["ten"], "giai": v["giai"], "nhom": v["nhom"], "duoc": k in duoc} for k, v in ai.CONG_CU.items()],
 		"lich": [{"k": k, "ten": v["ten"], "giai": v["giai"]} for k, v in ai.LICH.items()],
 		"tran_app": tran_app, "tran_tiem": tran_tiem, "uoc": _uoc(ch)}

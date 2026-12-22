@@ -129,7 +129,7 @@ _MAU_MON_CU_THE = re.compile(r"\b(?:banh|mon|croissant|tart|entremet|cookie|mous
 
 _MAU_LICH = (
 	("sang", re.compile(r"\b(?:moi sang|hang sang|moi ngay|hang ngay|sang nao)\b")),
-	("tuan", re.compile(r"\b(?:moi tuan|hang tuan|dau tuan|cuoi tuan|moi (?:thu (?:hai|ba|tu|nam|sau|bay)|chu nhat)|(?:thu (?:hai|ba|tu|nam|sau|bay)|chu nhat) hang tuan)\b")),
+	("tuan", re.compile(r"\b(?:moi tuan|hang tuan|dau tuan|moi thu hai|thu hai hang tuan)\b")),
 	("thang", re.compile(r"\b(?:moi thang|hang thang|dau thang|dau moi thang|ngay 1)\b")),
 )
 
@@ -209,8 +209,24 @@ def hoi_lai(loi_dan):
 	return ra
 
 
+# Lịch Mỗi tuần chỉ chạy sáng thứ Hai (LICH["tuan"]). Lời dặn đòi ngày khác trong tuần thì KHÔNG tự đổi thành thứ Hai
+# (Codex #924): để lịch Khi bấm nút và hỏi lại lúc tạo app.
+_MAU_THU_HAI = re.compile(r"\b(?:moi thu hai|thu hai hang tuan)\b")
+_MAU_THU_KHAC_LICH = re.compile(r"\b(?:cuoi tuan|moi (?:thu (?:ba|tu|nam|sau|bay)|chu nhat)|(?:thu (?:ba|tu|nam|sau|bay)|chu nhat) hang tuan)\b")
+
+
+def hoi_lich(loi_dan):
+	"""Câu hỏi lúc tạo app khi lời dặn đòi chạy một ngày trong tuần mà lịch chưa có (chỉ có sáng thứ Hai). THUẦN."""
+	if _MAU_THU_KHAC_LICH.search(_kd(loi_dan)):
+		return ["Lịch Mỗi tuần chạy 7 giờ sáng thứ Hai, chưa chạy được ngày khác trong tuần. Chọn Mỗi tuần (thứ Hai) "
+			"hay Khi bấm nút ở mục Chạy khi nào?"]
+	return []
+
+
 def goi_y_lich(cau):
 	kd = _kd(cau)
+	if _MAU_THU_KHAC_LICH.search(kd) and not _MAU_THU_HAI.search(kd):
+		return "tay"
 	for k, m in _MAU_LICH:
 		if m.search(kd):
 			return k

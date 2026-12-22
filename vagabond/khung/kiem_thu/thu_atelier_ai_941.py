@@ -38,8 +38,14 @@ def _nguon_theo_viec():
 @ca("v941 Codex #924: câu gợi ý và lời dặn nói ngày trong tuần ra lịch Mỗi tuần; mọi gợi ý App AI ra đúng lịch câu nói")
 def _lich_theo_cau():
 	from vagabond import atelier_core as ac
-	la("Mỗi thứ Hai, thứ Sáu hằng tuần, mỗi chủ nhật: Mỗi tuần", [ai.goi_y_lich("Mỗi thứ Hai viết caption"),
-		ai.goi_y_lich("Thứ Sáu hằng tuần báo món bán ít"), ai.goi_y_lich("Mỗi chủ nhật tóm tắt")], ["tuan", "tuan", "tuan"])
+	la("Mỗi thứ Hai, thứ Hai hằng tuần, mỗi tuần: Mỗi tuần (sáng thứ Hai)", [ai.goi_y_lich("Mỗi thứ Hai viết caption"),
+		ai.goi_y_lich("Thứ Hai hằng tuần báo món bán ít"), ai.goi_y_lich("Mỗi tuần tóm tắt")], ["tuan", "tuan", "tuan"])
+	# Codex #924 vòng 3: ngày khác trong tuần không tự đổi thành thứ Hai; để Khi bấm nút và hỏi lại lúc tạo.
+	khac = ["Mỗi thứ Sáu viết caption Instagram cho bánh Noel", "Mỗi chủ nhật tóm tắt món bán chạy", "Thứ Tư hằng tuần báo tồn kho",
+		"Cuối tuần tổng kết doanh số"]
+	la("thứ Sáu, chủ nhật, thứ Tư, cuối tuần: Khi bấm nút, có câu hỏi lịch", [(ai.goi_y_lich(c), len(ai.hoi_lich(c))) for c in khac],
+		[("tay", 1)] * 4)
+	la("thứ Hai, không nói lịch: không hỏi lịch", [ai.hoi_lich("Mỗi thứ Hai viết caption"), ai.hoi_lich("Viết bài cho bánh Noel")], [[], []])
 	la("nói thứ Hai tuần trước (không phải lịch): khi bấm nút", ai.goi_y_lich("Thứ hai tuần trước bán gì"), "tay")
 	mong = {"Caption món bán chạy": "tuan", "Món bán chạy, món bán ít": "sang", "Nguyên liệu sắp hết": "sang",
 		"Nguồn trái cây theo mùa": "thang"}

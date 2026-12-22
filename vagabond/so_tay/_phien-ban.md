@@ -19,6 +19,7 @@ Mới: App AI mở cho mọi nhân viên, máy tự chọn nguồn hợp việc:
 Mới: App AI viết content trả bài hoàn chỉnh có nút Chép; lời dặn thiếu thì máy hỏi lại trước khi chạy, không tốn tiền. | App AI viết bài theo giọng Vagabond
 Việc Marketing: Tạo app bằng câu như Mỗi thứ Hai viết 3 caption cho món bán chạy tuần qua, mỗi lần chạy ghi món, kênh ở ô Lần này làm gì. | App AI viết bài theo giọng Vagabond
 Việc Bếp / Kho: Tạo app Mỗi sáng liệt kê nguyên liệu sắp hết hàng để xem tồn kho mỗi sáng. | Vagabond Atelier: App AI tự làm việc theo lời dặn
+Việc Sales / Quầy: Tạo app Mỗi sáng tóm tắt món bán chạy, món bán ít 7 ngày qua; Sales đọc được doanh số gộp theo món, không có tên khách. | Vagabond Atelier: App AI tự làm việc theo lời dặn
 
 ## v940
 - Lên đơn event, tea break có chi tiết gói

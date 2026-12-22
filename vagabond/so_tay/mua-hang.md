@@ -899,7 +899,7 @@ App AI làm theo lời dặn, ví dụ: Mỗi sáng liệt kê nguyên liệu s�
 4. Chọn Chạy khi nào, bấm [[Lưu và chạy thử]]. Sau 1 tới 3 phút có tóm tắt, bài viết (nút Chép), link nguồn, việc đề xuất.
 
 **Lưu ý**
-- AI không đọc dữ liệu khách, lương, công nợ; doanh số chỉ gộp theo món. Tìm trên mạng chỉ gửi lời dặn.
+- AI không đọc dữ liệu khách, lương, công nợ; doanh số chỉ gộp theo món (Sales, Kế toán, giám đốc đọc được). Tìm trên mạng chỉ gửi lời dặn.
 - Trần tiền AI: 50.000 đ mỗi app, 300.000 đ cả tiệm một tháng; mỗi người chạy tối đa 10 lần một ngày.
 - Chia sẻ là chia sẻ cách làm: ai chạy thì AI đọc theo quyền người đó.
 
