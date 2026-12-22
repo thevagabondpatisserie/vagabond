@@ -34,6 +34,8 @@ MIEN_KHACH = "order.thevagabondpatisserie.com"
 MIEN_CHINH = "thevagabondpatisserie.com"
 # v930 (anh Việt 21/12/2026): link theo dõi giao hàng gửi khách. Xem theo_doi_giao.py.
 MIEN_GIAO = "delivery.thevagabondpatisserie.com"  # trùng theo_doi_giao_thuan.MIEN_GIAO, ca thu_theo_doi_giao_930 chốt
+# v944 (anh Việt 22/12/2026): trang Biến động nhân sự cho Phòng Nhân sự bên ngoài. Xem trang_doi_tac_ns.py.
+MIEN_NS = "hr.thevagabondpatisserie.com"
 CAC_MIEN_KHACH = (MIEN_KHACH, MIEN_CHINH, "www." + MIEN_CHINH)
 
 # Trang chu cua tung mien.
@@ -311,6 +313,17 @@ def cong_tac_mien_chinh():
 
 
 
+def chuyen_mien_ns(host, duong):
+	"""THUẦN v944: tên miền hr chỉ phát trang nhân sự ở "/". Đường khác về "/", để người ngoài không thấy
+	app, Desk hay trang đăng nhập nội bộ trên tên miền này. Trả "" nếu cho đi tiếp."""
+	if _mien(host) != MIEN_NS:
+		return ""
+	d = "/" + str(duong or "").lstrip("/")
+	if d == "/" or d in ("/favicon.ico", "/robots.txt") or any(d.startswith(x) for x in ("/api/", "/assets/", "/.well-known/")):
+		return ""
+	return "/"
+
+
 def truoc_request():
 	"""Hook before_request. Chỉ đọc Cài đặt khi tên miền thuộc ba tên miền khách.
 
@@ -331,6 +344,9 @@ def truoc_request():
 			from vagabond import theo_doi_giao_thuan
 
 			kq = theo_doi_giao_thuan.chuyen_mien_giao(req.host, req.path)
+			kq = (kq, 302) if kq else None
+		elif m == MIEN_NS:
+			kq = chuyen_mien_ns(req.host, req.path)
 			kq = (kq, 302) if kq else None
 		elif m not in (MIEN_KHACH, MIEN_CHINH, MIEN_WWW):
 			return

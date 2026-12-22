@@ -1,0 +1,67 @@
+{
+ "actions": [],
+ "autoname": "BCNS-.YY.-.####",
+ "creation": "2026-12-22 10:00:00.000000",
+ "description": "Số liệu nhân sự và tính lương chụp lại lúc khoá kỳ công (v944, luong_ky.py). Tệp của bản đã khoá luôn đọc từ đây.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "thang",
+  "ban",
+  "khoa",
+  "so_nguoi",
+  "du_lieu"
+ ],
+ "fields": [
+  {
+   "fieldname": "thang",
+   "fieldtype": "Data",
+   "label": "Tháng",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ban",
+   "fieldtype": "Int",
+   "label": "Bản số",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "khoa",
+   "fieldtype": "Data",
+   "label": "Khoá",
+   "reqd": 1,
+   "unique": 1,
+   "description": "tháng:bản"
+  },
+  {
+   "fieldname": "so_nguoi",
+   "fieldtype": "Int",
+   "label": "Số người",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "du_lieu",
+   "fieldtype": "Long Text",
+   "label": "Số liệu (JSON)"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-22 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Ban Chot NS",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "report": 1,
+   "role": "System Manager"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0
+}

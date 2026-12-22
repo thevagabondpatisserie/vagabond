@@ -1087,7 +1087,15 @@ def _cho_man(doc):
 		"tai_san": _tai_san(doc),
 		# v917: phần Công việc ở tiệm của hồ sơ mời bằng số (None khi không có).
 		"cong_viec": _cong_viec_cho_man(doc, tt, tra, la_chu),
+		# v944: hồ sơ đã duyệt, chính chủ tự sửa liên hệ và gửi tài khoản nhận lương mới (lich_su_ns).
+		"tu_sua": 1 if la_chu and tt == DA_DUYET else 0,
+		"tk_cho": _tk_cho(doc) if tt == DA_DUYET else None,
 	}
+
+
+def _tk_cho(doc):
+	from vagabond import lich_su_ns
+	return lich_su_ns.tai_khoan_cho(doc.name)
 
 
 def _cong_viec_cho_man(doc, tt, tra, la_chu):

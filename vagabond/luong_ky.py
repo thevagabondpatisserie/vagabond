@@ -2,8 +2,9 @@
 
 Anh Việt chốt 11/12/2026 (docs/nhan-su/ke-hoach-tu-dong-thay-adecco-12-2026.md, mục 3 tới 5):
 Phòng Nhân sự bên ngoài chỉ nhận dữ liệu để tính lương. Máy tự khoá kỳ công tháng trước vào ngày
-ngay_khoa_ky (mặc định ngày 2) trong Cài đặt chấm công, rồi tự gửi email kèm tệp tính lương ba
-trang: Bảng công, Nghỉ theo loại, Biến động trong tháng. Phòng Nhân sự còn một tài khoản xem để
+ngay_khoa_ky (mặc định ngày 2) trong Cài đặt chấm công, rồi tự gửi email kèm tệp tính lương.
+v944 (anh Việt 22/12/2026): tệp theo đúng cấu trúc bảng lương Phòng Nhân sự đang dùng
+(tep_luong_mau), thêm ba trang Bảng công, Nghỉ theo loại, Biến động trong tháng ở cuối. Phòng Nhân sự còn một tài khoản xem để
 tải lại tệp của tháng đã khoá.
 
 Luật chống gửi trùng:
@@ -13,16 +14,20 @@ Luật chống gửi trùng:
 - Thư nằm hàng đợi chưa phải đã gửi: chỉ Email Queue ở trạng thái Sent mới là Đã gửi.
 - Lỗi gửi báo Kế toán qua nhóm Zalo nhân sự; Error Log chỉ để kỹ thuật.
 
-Tệp chỉ có cột cần để tính lương: không ảnh, vị trí, giấy tờ, số tài khoản.
+Lúc khoá kỳ, máy chụp nguyên số liệu của tháng vào Vagabond Ban Chot NS trong cùng giao dịch: hồ sơ
+sửa sau đó không làm đổi tệp của bản đã chốt. Tệp gửi EMAIL không có số căn cước, mã số thuế, số tài
+khoản; bản tải ở app và ở trang nhân sự (đã đăng nhập) mới có. Không tệp nào có ảnh, vị trí, giấy tờ.
 """
 import datetime
 import hashlib
+import json
 
 CHO_GUI = "Chờ gửi"
 DANG_GUI = "Đang gửi"
 DA_GUI = "Đã gửi"
 LOI = "Lỗi"
 KHONG_GUI = "Không gửi"
+LINK_TRANG_NS = "https://hr.thevagabondpatisserie.com"  # trùng ten_mien.MIEN_NS, ca thu_trang_ns_944 chốt
 MAU_TT = {CHO_GUI: "y", DANG_GUI: "y", DA_GUI: "g", LOI: "r", KHONG_GUI: "x"}
 
 COT_NGHI_DAU = ("Mã nhân viên", "Họ tên", "Bộ phận")
@@ -151,7 +156,8 @@ def thu_than(thang, ban, so_nguoi, lien_ket):
 	t = "%s/%s" % (str(thang)[5:7], str(thang)[:4])
 	dong = ["Kính gửi Phòng Nhân sự,", "",
 		"The Vagabond gửi dữ liệu tính lương tháng %s (đã khoá kỳ công), %d nhân viên có công trong tháng." % (t, so_nguoi),
-		"Tệp đính kèm có ba trang: Bảng công, Nghỉ theo loại, Biến động trong tháng (người mới, chính thức, nghỉ việc, đổi lương, chức vụ)."]
+		"Tệp đính kèm theo cấu trúc bảng lương Phòng Nhân sự đang dùng (Salary, chấm công tháng, AL, MTF, Resigned, Changed data), kèm ba trang tóm tắt ở cuối: Bảng công, Nghỉ theo loại, Biến động trong tháng.",
+		"Tệp gửi qua email không có số căn cước, mã số thuế, số tài khoản. Bản đủ tải ở trang nhân sự: %s" % LINK_TRANG_NS]
 	if ban > 1:
 		dong.append("Đây là bản thay thế lần %d: vui lòng dùng bản này thay mọi bản đã gửi trước của tháng %s." % (ban - 1, t))
 	if lien_ket:
@@ -172,6 +178,7 @@ def dong_tinh_trang(r):
 import frappe  # noqa: E402
 
 DT = "Vagabond Gui Luong"
+DT_CHOT = "Vagabond Ban Chot NS"
 
 
 def _cc():
@@ -221,8 +228,30 @@ def dat_khoa(thang, khoa, nguoi, tu_dong=False):
 	doc.flags.vgb_cc_ky = True
 	doc.save(ignore_permissions=True)
 	if khoa:
+		chup(thang, ban)
 		xep_gui(thang, ban)
 	return {"khoa": khoa, "ban": ban, "doi": 1}
+
+
+def chup(thang, ban):
+	"""Chụp số liệu của bản vừa chốt. Chạy cùng giao dịch khoá kỳ: chụp hỏng thì kỳ cũng không khoá, để
+	không bao giờ có bản đã chốt mà thiếu số."""
+	from vagabond import bang_ns
+	khoa = "%s:%d" % (thang, ban)
+	if frappe.db.exists(DT_CHOT, {"khoa": khoa}):
+		return
+	du = dict(du_lieu_tep(thang), ns=bang_ns.du_lieu(thang))
+	du.pop("nguoi", None)
+	doc = frappe.get_doc({"doctype": DT_CHOT, "thang": thang, "ban": ban, "khoa": khoa, "so_nguoi": du["so_nguoi"],
+		"du_lieu": json.dumps(du, ensure_ascii=False, default=str)})
+	doc.flags.vgb_luong_ky = True
+	doc.insert(ignore_permissions=True)
+
+
+def ban_chot(thang, ban):
+	"""Số liệu đã chụp của một bản chốt, None nếu bản đó khoá từ trước v944."""
+	tho = frappe.db.get_value(DT_CHOT, {"khoa": "%s:%d" % (thang, int(ban or 0))}, "du_lieu")
+	return json.loads(tho) if tho else None
 
 
 def xep_gui(thang, ban):
@@ -415,21 +444,26 @@ def _nghi_thang(thang, chi_nv=None):
 	return ra, nguoi
 
 
-def lam_tep(thang, ban, chi_ma=None, chi_nv=None):
-	"""Tệp Excel ba trang (bytes) và số người có công."""
+def lam_tep(thang, ban, chi_ma=None, chi_nv=None, kin=True, tam=False):
+	"""Tệp Excel (bytes) và số người có công. Bản đã chốt đọc số đã chụp; tháng khoá từ trước v944 và
+	tháng còn mở (tam=True, trang nhân sự tải giữa tháng) thì tính tại chỗ. kin: bỏ số căn cước, mã số
+	thuế, số tài khoản (tệp gửi email)."""
 	import io
 	from openpyxl import Workbook
-	du = du_lieu_tep(thang, chi_ma, chi_nv)
+	from vagabond import bang_ns, tep_luong_mau
+	du = None if tam or chi_ma is not None else ban_chot(thang, ban)
+	if not du:
+		du = dict(du_lieu_tep(thang, chi_ma, chi_nv), ns=bang_ns.du_lieu(thang, chi_ma, chi_nv))
+	dau = "Số liệu tạm tính tháng %s/%s, kỳ công chưa chốt, còn có thể đổi." % (thang[5:7], thang[:4]) if tam else ghi_chu_ban(thang, ban)
 	wb = Workbook()
-	ws = wb.active
-	ws.title = "Bang cong"
-	for dong in [[ghi_chu_ban(thang, ban)]] + du["bang"]:
-		ws.append(dong)
-	for ten, dong_ds in (("Nghi theo loai", du["nghi"]), ("Bien dong trong thang", du["bien"])):
+	wb.remove(wb.active)
+	tep_luong_mau.dung(wb, du["ns"], kin)
+	wb["Salary"]["D8"] = dau
+	for ten, dong_ds in (("Bang cong", du["bang"]), ("Nghi theo loai", du["nghi"]), ("Bien dong trong thang", du["bien"])):
 		w = wb.create_sheet(ten)
-		w.append([ghi_chu_ban(thang, ban)])
+		w.append([dau])
 		for dong in dong_ds:
-			w.append(dong)
+			w.append([tep_luong_mau.an_toan(x) for x in dong])
 	b = io.BytesIO()
 	wb.save(b)
 	return b.getvalue(), du["so_nguoi"]
@@ -549,5 +583,5 @@ def tai_tep(thang=None):
 	if not int(ky.get("khoa") or 0):
 		frappe.throw("Tháng này chưa khoá kỳ công nên chưa có tệp tính lương.")
 	import base64
-	tep, _so = lam_tep(thang, int(ky.get("ban") or 1))
+	tep, _so = lam_tep(thang, int(ky.get("ban") or 1), kin=False)
 	return {"ten": ten_tep(thang, int(ky.get("ban") or 1)), "tep": base64.b64encode(tep).decode()}

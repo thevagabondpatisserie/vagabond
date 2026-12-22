@@ -771,5 +771,5 @@ def viec(nguoi, vai):
 			d["mo"] = "lich"
 			ra.append(d)
 	# v794: phiếu biến động nhân sự chờ Kế toán, giám đốc duyệt (cùng nhóm Yêu cầu nhân sự).
-	from vagabond import bien_dong_ns
-	return ra + bien_dong_ns.viec(nguoi, vai)
+	from vagabond import bien_dong_ns, lich_su_ns
+	return ra + bien_dong_ns.viec(nguoi, vai) + lich_su_ns.viec(vai)
