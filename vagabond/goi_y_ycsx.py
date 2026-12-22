@@ -349,11 +349,11 @@ def goi_y(ngay=None):
 	tho += d3
 	ghi_chu += c3
 	# v964: món của đơn đặt trước mà bảng Kiểm bánh không theo dõi (bánh ngọt nhỏ, bánh mì...).
-	don = {}
+	don, tong = {}, {}
 	try:
 		from vagabond import don_ve_erp
 
-		d4, don = don_ve_erp.goi_y_cho(str(ng), da_co)
+		d4, don, tong = don_ve_erp.goi_y_cho(str(ng), da_co)
 		tho += d4
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "goi_y_ycsx don dat truoc")
@@ -368,4 +368,6 @@ def goi_y(ngay=None):
 		"tong": len(dong),
 		# Món nào của đơn đặt trước nào, để phiếu lập từ gợi ý đánh dấu đúng đơn Đã lên YCSX.
 		"don": {d["ma_hang"]: don[d["ma_hang"]] for d in dong if don.get(d["ma_hang"])},
+		# Phần các đơn đó đã có bánh sẵn (Kiểm bánh trừ tồn): phiếu làm ít hơn tổng đơn vẫn phủ đủ.
+		"don_bu": {d["ma_hang"]: tong[d["ma_hang"]] - d["can"] for d in dong if tong.get(d["ma_hang"], 0) > d["can"]},
 	}
