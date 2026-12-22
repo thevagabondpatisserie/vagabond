@@ -1295,6 +1295,20 @@ def toi():
 	return r
 
 
+def chua_noi():
+	"""v942: tài khoản chưa chấm công được thì trả đang đăng nhập tài khoản ai và hồ sơ nhân sự
+	kẹt ở bước nào, để màn tự chỉ việc kế tiếp thay vì bảo đi hỏi."""
+	from vagabond import ho_so_nhan_su as hs_m
+	from vagabond.moi_nhan_vien import la_email_ao
+	u = frappe.db.get_value("User", frappe.session.user, ["full_name", "mobile_no"], as_dict=True) or {}
+	tk = frappe.session.user
+	if la_email_ao(tk):
+		tk = u.get("mobile_no") or tk.split("@")[0]
+	r = frappe.get_all(hs_m.DT, filters={"nguoi_dung": frappe.session.user}, fields=["trang_thai"],
+		order_by="creation desc", limit_page_length=1)
+	return {"co_ho_so": 0, "bay_gio": str(_bay_gio())[:16], "ten_tk": u.get("full_name") or "", "tk": tk, "hs_tt": r[0].trang_thai if r else ""}
+
+
 def dong_y_cua(hs):
 	try:
 		d = json.loads((hs or {}).get("cc_dong_y") or "{}")
@@ -1605,7 +1619,7 @@ def cua_toi(tb=None):
 	vị trí tính lại lúc bấm), lời đồng ý, các ca gần đây."""
 	hs = toi()
 	if not hs:
-		return {"co_ho_so": 0}
+		return chua_noi()
 	cd = _cd()
 	bg = _bay_gio()
 	hn = bg.date()
@@ -1636,7 +1650,19 @@ def cua_toi(tb=None):
 		"gan_day": [_cho_man_dong(r, t, hn) for r, t in reversed(tinh) if t["k"] not in ("sap_toi",)][:7],
 		"tb_tt": tb_tt, "kiem": cd["kiem"], "viec": _viec_cua_ca(hs, [x for x in (ca, nut.get("ca2")) if x], bg),
 		"ban_dong_hanh": _phan_vui(hs, "ban_dong_hanh", ca, bg), "dau": _phan_vui(hs, "dau_tich_phuoc", ca, bg),
+		"nhac_hs": _nhac_ho_so(hs),
 	}
+
+
+def _nhac_ho_so(hs):
+	"""v943 (anh Việt 22/12/2026): nhắc bổ sung hồ sơ, hiện mỗi lần mở màn tới khi đủ, kèm cảnh báo
+	sẽ không được chấm công nếu quá hạn. Máy chỉ cảnh báo, không khoá nút; lỗi đọc hồ sơ cũng không được làm hỏng màn chấm công."""
+	try:
+		from vagabond import ho_so_nhan_su
+		return ho_so_nhan_su.nhac_cham_cong(hs.name)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "cham_cong: nhac ho so")
+		return None
 
 
 def _phan_vui(hs, mo_dun, ca, bg):

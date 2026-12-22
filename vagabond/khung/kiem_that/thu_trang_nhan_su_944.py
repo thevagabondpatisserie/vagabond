@@ -175,6 +175,31 @@ def _lich_su():
 	_ = nv
 
 
+@ca("v964 hồ sơ iPOS còn tên ngân hàng cũ trên ERPNext thật: gửi lại đúng số đang dùng thì báo đang dùng, không tạo yêu cầu; chính chủ có thẻ tự sửa và phần bổ sung; email bổ sung có dòng lịch sử")
+def _gop_ho_so():
+	hs, _nv, _bp, _ho = _nguoi("GH" + uuid.uuid4().hex[:5], 1)
+	ten = "Ngân hàng Thử 964 " + uuid.uuid4().hex[:5]
+	b = frappe.get_doc({"doctype": "Bank", "bank_name": ten}).insert(ignore_permissions=True)
+	nen._DA_TAO.append(("Bank", b.name))
+	frappe.db.set_value(hs_m.DT, hs[0], {"trang_thai": hs_m.DA_DUYET, "ngan_hang": "NH964", "so_tai_khoan": "9990000964", "chu_tai_khoan": "KIEM THU"})
+	goc = hs_m._ten_nh
+	with patch.object(hs_m, "_la_chu", lambda d: True), patch.object(ls, "_bao", lambda *a: None), \
+			patch.object(hs_m, "_ten_nh", lambda t: b.name if t == "NH964" else goc(t)):
+		loi = ""
+		try:
+			ls.doi_tai_khoan(hs[0], json.dumps({"ngan_hang": b.name, "so_tai_khoan": "9990000964", "chu_tai_khoan": "KIEM THU"}))
+		except frappe.ValidationError as e:
+			loi = str(e)
+		dung("báo đang dùng", "đang là tài khoản nhận lương" in loi)
+		la("không tạo yêu cầu", frappe.db.count(ls.DT, {"ho_so": hs[0], "muc": "tai_khoan"}), 0)
+		m = hs_m._cho_man(hs_m._doc_khoa(hs[0]))
+		la("đủ ô của hai bên", (m["tu_sua"], m["tk_cho"], m["ho_so"]["ngan_hang"], "nhac" in m, "bo_sung" in m), (1, None, b.name, True, True))
+		frappe.db.set_value(hs_m.DT, hs[0], "email", "")
+		doc = hs_m._doc_khoa(hs[0])
+		hs_m._bo_sung_email(doc, {"email": "gop964@example.com"})
+	la("email bổ sung có lịch sử", frappe.get_all(ls.DT, filters={"ho_so": hs[0], "muc": "email"}, pluck="moi"), ["gop964@example.com"])
+
+
 @ca("v944 đăng nhập trang nhân sự trên ERPNext thật: email không được cấp không có mã; đúng mã một lần thì vào; tắt tài khoản là phiên hết hiệu lực ngay; danh sách không lộ số kín")
 def _dang_nhap():
 	em = "pns-%s@example.com" % uuid.uuid4().hex[:6]

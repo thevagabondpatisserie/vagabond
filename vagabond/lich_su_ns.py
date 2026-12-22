@@ -267,7 +267,9 @@ def doi_tai_khoan(ma=None, du_lieu=None, ban_luu=None):
 	doc, ra = _mo(ma, ban_luu)
 	if ra:
 		return ra
-	loi, gt = kiem_tai_khoan(_doc_du(du_lieu), doc)
+	# v964: hồ sơ iPOS còn tên ngân hàng cũ ("TPBank") thì so theo tên trong danh mục, không coi là số mới.
+	dang = dict({o: doc.get(o) for o in O_TK}, ngan_hang=hs._ten_nh(doc.get("ngan_hang")))
+	loi, gt = kiem_tai_khoan(_doc_du(du_lieu), dang)
 	if loi:
 		frappe.throw(loi)
 	if not frappe.db.exists("Bank", gt["ngan_hang"]):

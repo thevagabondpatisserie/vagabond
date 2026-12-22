@@ -256,6 +256,76 @@ Nhân điểm là một chương trình khuyến mãi, không mặc định trê
 - Mức nhân, ngày chạy: việc này do giám đốc quyết.
 
 
+## Giao brief thiết kế cho Designer
+Từ khoá: brief, thiết kế, designer, giao việc, bao bì, hộp bánh, video, poster, menu, bài đăng, deadline
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, quản lý, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[＋ Brief mới]] |
+
+Mỗi việc thiết kế là một brief: đủ yêu cầu, một người làm, một hạn. Chữ gõ dở tự lưu trên máy.
+
+**Các bước**
+1. Mở Khách hàng & Marketing, chọn Brief thiết kế, bấm [[＋ Brief mới]].
+2. Chọn loại: Mạng xã hội, Bao bì, Video hoặc In ấn. Khổ ảnh, khổ video tự điền theo nơi đăng.
+3. Điền Tên việc, Chữ bắt buộc có (chép đúng từng chữ), thêm ảnh mẫu.
+4. Chọn Cần xong trước và Giao cho, bấm [[Gửi Designer]].
+5. Cần đổi yêu cầu, hạn hay người làm: mở brief, bấm [[Sửa yêu cầu, đổi hạn, đổi người]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Còn thiếu: Chữ bắt buộc có | Ghi đủ chữ; ảnh không có chữ thì ghi Không có chữ |
+| Brief đang chờ duyệt nên không sửa yêu cầu được | Duyệt hoặc trả lại bản đó trước |
+
+**Lưu ý**
+- Danh sách mở sẵn chip [[Đang mở]]; chip [[Quá hạn]] là brief trễ. Dòng Đang ở cho biết brief chờ ai.
+- 08:20 mỗi sáng, người đang giữ brief tới hạn hoặc quá hạn nhận tin Zalo riêng.
+- Brief làm nhầm thì bấm [[Huỷ brief]] kèm lý do.
+
+## Nhận brief, nộp bản thiết kế
+Từ khoá: designer, nhận việc, nộp bản, tải ảnh, link Drive, Canva, sửa bản, bản 2
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Designer | Brief thiết kế (/brief-thiet-ke) | [[Nhận việc]] |
+
+Brief mới hiện ở Việc cần làm và tin Zalo riêng, bấm link là mở đúng brief. Designer chỉ thấy brief của mình. Ô Brief thiết kế hiện từ khi được giao brief đầu tiên.
+
+**Các bước**
+1. Mở brief, đọc yêu cầu, bấm [[Nhận việc]].
+2. Làm xong bấm [[＋ Chọn tệp]] (JPG, PNG, PDF, AI, PSD, ZIP) hoặc [[Dán link]] cho video, tệp nặng.
+3. Bấm Nộp bản 1. Brief chuyển sang Chờ duyệt.
+4. Bị trả lại: xem từng góp ý đánh số trên ảnh, sửa xong góp ý nào bấm [[Đánh dấu đã sửa]].
+5. Chọn tệp mới, bấm Nộp bản 2. Bản cũ vẫn giữ để so.
+
+**Lưu ý**
+- Tệp gửi nguyên gốc, không nén, không cắt.
+- Link phải mở quyền xem cho người có link.
+- Designer gửi tệp qua đường khác thì Marketing nộp hộ bằng [[Nộp bản giúp designer]].
+
+## Góp ý và duyệt bản thiết kế
+Từ khoá: duyệt thiết kế, góp ý, ghim, trả lại, sửa bản, duyệt bao bì, duyệt video, tạo bài đăng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[Duyệt]] |
+
+Mạng xã hội, In ấn: Marketing duyệt là xong. Bao bì, Video: Marketing duyệt trước, giám đốc duyệt cuối.
+
+**Các bước**
+1. Mở brief Chờ duyệt, xem bản mới nhất.
+2. Chạm vào đúng chỗ cần sửa trên ảnh, ghi góp ý. Góp ý không gắn chỗ nào: [[＋ Góp ý chung]].
+3. Bấm Trả lại (kèm số góp ý) để Designer sửa, hoặc [[Duyệt]].
+4. Bản sau: số xanh là góp ý đã sửa, số đỏ là chưa sửa.
+5. Brief mạng xã hội đã duyệt: bấm [[Tạo bài đăng]], bài nháp mở sẵn kèm ảnh.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Người làm không tự duyệt bản của mình | Nhờ người khác trong Marketing hoặc giám đốc duyệt |
+| Brief vừa đổi ở máy khác, đã nạp bản mới | Xem lại rồi bấm tiếp |
+
 ## Soạn và duyệt bài đăng mạng xã hội
 Từ khoá: bài đăng, mạng xã hội, Facebook, Instagram, Threads, Zalo OA, Story, lịch đăng, AI soạn chữ, giờ vàng
 
@@ -1492,3 +1562,23 @@ Ghi chú đang gõ dở được máy tự lưu trên máy. Rời màn rồi m�
 | Chưa thấy trên sao kê thẻ | Chờ sao kê thẻ về; kế toán vẫn duyệt được |
 | Không thấy lần trừ tiền nào | Bấm [[Đọc lại từ Meta]]; kiểm Business Suite gửi thư biên lai về hoadon@ |
 
+
+
+## App AI viết bài theo giọng Vagabond
+Từ khoá: app ai viết content, caption, bài đăng, giọng văn vagabond, chép bài, lần này làm gì, hỏi lại
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, Sales, mọi nhân viên | Ô App, [[+ Tạo app]], hoặc nút trợ lý | [[Chạy ngay]], [[Chép]] |
+
+App AI viết bài thật theo giọng văn Vagabond (bản Marketing giữ ở màn Giọng văn AI) và đọc món đang bán: tên, mô tả, giá, ảnh.
+
+1. Tạo app bằng một câu, ví dụ: Mỗi thứ Hai viết 3 caption Instagram cho 3 món bán chạy nhất tuần qua. Máy tự bật Giọng văn Vagabond và Món đang bán; nói bán chạy thì bật thêm Doanh số theo món.
+2. Lời dặn chưa nói viết cho món nào hay đăng ở đâu thì khung vàng "Máy cần biết thêm" hỏi ngay, chưa tốn tiền.
+3. Trên trang app, ô Lần này làm gì để dặn riêng lần chạy này, ví dụ: bài cho bánh Noel, đăng Facebook. Bấm [[Chạy ngay]]. Ô trống mà lời dặn còn thiếu thì máy hỏi lại trước khi chạy; bấm [[Chạy luôn, để AI tự chọn]] nếu muốn AI tự chọn món.
+4. Kết quả có từng bài kèm ảnh món. Bấm [[Chép]] rồi dán vào Facebook, Instagram, Zalo. Đây là bản nháp, đọc lại trước khi đăng.
+
+| Máy báo | Cách gỡ |
+|---|---|
+| Chưa có giọng văn | Marketing mở Giọng văn AI, bấm Lưu |
+| Tài khoản của bạn không được đọc | Bỏ chip nét đứt hoặc nhờ quản trị cấp quyền |

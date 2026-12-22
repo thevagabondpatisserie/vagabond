@@ -1396,6 +1396,8 @@ del _dt_ma, _cu_ma, _dt_ma_ct, _dt_tt_ct
 # v701 (nhân sự đợt 1b): nhân viên đã nghỉ quá số ngày giữ trong Cài đặt nhân sự thì xoá
 # ảnh và tệp giấy tờ (anh Việt chốt 30 ngày, tài liệu nhân sự 8.1).
 scheduler_events.setdefault("cron", {}).setdefault("35 2 * * *", []).append("vagabond.ho_so_nhan_su.xoa_giay_to_nghi_viec")
+# v943 (anh Việt 22/12/2026): 08:20 báo Kế toán nhân viên quá hạn bổ sung hồ sơ (ho_so_qua_han.py).
+scheduler_events.setdefault("cron", {}).setdefault("20 8 * * *", []).append("vagabond.ho_so_qua_han.bao_ke_toan")
 
 # v702 (nhân sự đợt 1c): tạo phiếu đánh giá thử việc khi còn số ngày nhắc trong Cài đặt nhân sự
 # tới ngày hết thử việc, để phiếu vào Việc cần làm của trưởng bộ phận đầu buổi sáng.
@@ -1457,12 +1459,18 @@ permission_query_conditions = {
 	"Vagabond Atelier App": "vagabond.atelier.dieu_kien_doc_app",
 	"Vagabond Atelier Nhat Ky": "vagabond.atelier.dieu_kien_doc_nk",
 	"Vagabond Atelier Lan Chay": "vagabond.atelier_ai.dieu_kien_doc_lan",
+	# v942: nhân viên giao hàng chỉ đọc vận đơn của mình, kể cả mở bằng link.
+	"Van Don": "vagabond.van_don.dieu_kien_doc",
 }
 has_permission = {
 	"Vagabond Atelier App": "vagabond.atelier.co_quyen_doc_app",
 	"Vagabond Atelier Nhat Ky": "vagabond.atelier.co_quyen_doc_nk",
 	"Vagabond Atelier Lan Chay": "vagabond.atelier_ai.co_quyen_doc_lan",
+	"Van Don": "vagabond.van_don.co_quyen_doc",
 }
 
 # v890: từng lần Meta trừ tiền thẻ (nhật ký tài khoản quảng cáo) thành dòng chờ Marketing lập hồ sơ.
 scheduler_events.setdefault("hourly", []).append("vagabond.meta_tru_the.dong_bo_tu_dong")
+
+# v949 Brief thiết kế: 08:20 nhắc brief tới hạn, quá hạn cho đúng người đang giữ.
+scheduler_events.setdefault("cron", {}).setdefault("20 8 * * *", []).append("vagabond.brief_thiet_ke.nhac_han")

@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v957
+## v964
 - Trang nhân sự cho Phòng Nhân sự
 - Sửa thông tin sau khi hồ sơ đã duyệt
 - Phép năm cộng dần và số phép còn lại
@@ -21,6 +21,65 @@ Mới: Phòng Nhân sự có trang riêng để xem nhân sự, công, phép, l�
 Mới: Nhân viên tự sửa email, nơi ở, mã số thuế ở Hồ sơ nhân sự; đổi tài khoản nhận lương thì Kế toán xác nhận. | Sửa thông tin sau khi hồ sơ đã duyệt
 Mới: Phép năm cộng mỗi tháng một ngày, tính tiếp từ số còn lại của bảng lương. | Phép năm cộng dần và số phép còn lại
 Việc Kế toán / Thu mua: Cấp người xem ở màn Trang nhân sự, xem chip Còn thiếu trước khi khoá kỳ. | Trang nhân sự cho Phòng Nhân sự
+
+## v963
+- Hỏi trợ lý hướng dẫn trong app
+- Xem câu sổ tay còn thiếu để viết bổ sung
+Mới: Trợ lý hiểu câu hỏi nói thường và tìm đúng mục sổ tay hơn. Sổ tay chưa có thì AI gợi ý nên mở màn nào, có nhãn vàng. | Hỏi trợ lý hướng dẫn trong app
+Mới: Cài đặt, Trợ lý có thêm Câu sổ tay còn thiếu: câu nhân viên hỏi mà sổ tay chưa có, đánh dấu khi đã viết. | Xem câu sổ tay còn thiếu để viết bổ sung
+
+## v962
+- Không đổi thao tác: app bớt chậm lúc chọn món ở hai chi nhánh. Máy chủ giữ thêm một bản số tab In store của trang đặt bánh ngoài bộ nhớ đệm, nên khi bộ nhớ đệm bị xoá (khoảng 8 phút một lần) máy không còn tính lại 15-60 giây ngay lúc khách mở trang, chiếm chỗ làm các nút trên app phải chờ.
+
+## v961
+- Giao brief thiết kế cho Designer
+- Nhận brief, nộp bản thiết kế
+- Góp ý và duyệt bản thiết kế
+Mới: Ô Brief thiết kế ở Khách hàng & Marketing: giao việc bài đăng, bao bì, video, in ấn cho Designer trong app, xem brief đang ở đâu, bản nào mới nhất, quá hạn mấy ngày. | Giao brief thiết kế cho Designer
+Mới: Chạm vào ảnh để ghim góp ý đúng chỗ; Designer nộp lại thì thấy góp ý nào đã sửa. | Góp ý và duyệt bản thiết kế
+Việc Marketing: Việc thiết kế mới thì mở Brief thiết kế, bấm Brief mới, không nhắn lắt nhắt qua Zalo nữa. Designer nhận và nộp bản ngay trong brief đó. | Giao brief thiết kế cho Designer
+
+## v960
+- Đổi gói chức vụ và phân quyền cho nhân viên
+Mới: Chỉ Giám đốc, Chủ công ty cấp hoặc gỡ được quyền giám đốc; người quản lý người dùng không tự thêm quyền cho chính mình. | Đổi gói chức vụ và phân quyền cho nhân viên
+
+## v959
+- Duyệt hồ sơ chuyển từ iPOS
+Mới: Hồ sơ chuyển từ iPOS lưu được Tài khoản nhận lương: tên ngân hàng cũ (TPBank, Vietcombank...) tự đổi về đúng tên trong danh mục. | Duyệt hồ sơ chuyển từ iPOS
+Việc Kế toán / Thu mua: Nhân viên nào từng lưu Tài khoản nhận lương bị báo ngân hàng không có trong danh mục thì nhắc mở lại phần đó và bấm Lưu phần này. | Duyệt hồ sơ chuyển từ iPOS
+
+## v958
+- Bổ sung hồ sơ trong 30 ngày sau khi vào làm
+- Thay tệp tải nhầm khi hồ sơ đã duyệt
+- Cài đặt nhân sự: mục hồ sơ bắt buộc, ẩn và nén ảnh
+Mới: Mục hồ sơ có thêm mức Bổ sung trong 30 ngày: thiếu vẫn gửi duyệt và đi làm được, màn Chấm công cảnh báo tới khi bổ sung đủ. | Bổ sung hồ sơ trong 30 ngày sau khi vào làm
+Mới: Nhân viên quá hạn bổ sung hồ sơ hiện ở Việc cần làm của Kế toán, kèm tin Zalo 08:20. | Bổ sung hồ sơ trong 30 ngày sau khi vào làm
+Mới: Hồ sơ đã duyệt thay được tệp tải nhầm: tự thay trong 24 giờ, sau đó Kế toán bấm Cho tải lại. | Thay tệp tải nhầm khi hồ sơ đã duyệt
+Việc Kế toán / Thu mua: Mở Cài đặt nhân sự, nhóm Hồ sơ nhân sự, chọn Bổ sung trong 30 ngày cho từng mục cần, rồi bấm Lưu cài đặt. | Bổ sung hồ sơ trong 30 ngày sau khi vào làm
+
+## v957
+- Chưa chấm công được vì hồ sơ chưa xong
+- Shipper chỉ thấy vận đơn của mình
+Mới: Chấm công luôn chào đủ họ và tên, ghi đang đăng nhập tài khoản nào; hồ sơ nhân sự chưa xong thì có nút Điền hồ sơ, Sửa hồ sơ ngay trên màn. | Chưa chấm công được vì hồ sơ chưa xong
+Mới: Shipper chỉ mở được vận đơn phân công cho mình, kể cả khi có link đơn của người khác. | Shipper chỉ thấy vận đơn của mình
+
+## v956
+- In giấy cho bếp
+Mới: Máy soạn từ Yêu cầu sản xuất in Sổ kho có sẵn tồn bán thành phẩm ở phần Đếm kho buổi sáng; kế toán chọn đúng món đó rồi in phiếu cân mẻ, kèm số tờ trống. | In giấy cho bếp
+Việc Bếp / Kho: Sáng cân tủ ghi Tồn ở phần 3 Sổ kho, đánh dấu Làm hôm nay, chụp gửi kế toán; chỉ nhận phiếu cân mẻ của món đã đánh dấu. | In giấy cho bếp
+
+## v955
+- Vagabond Atelier: App AI tự làm việc theo lời dặn
+- App AI viết bài theo giọng Vagabond
+Mới: App AI mở cho mọi nhân viên, máy tự chọn nguồn hợp việc: giọng văn Vagabond, món đang bán và ảnh, sổ tay, tồn kho, doanh số theo món. | Vagabond Atelier: App AI tự làm việc theo lời dặn
+Mới: App AI viết content trả bài hoàn chỉnh có nút Chép; lời dặn thiếu thì máy hỏi lại trước khi chạy, không tốn tiền. | App AI viết bài theo giọng Vagabond
+Việc Marketing: Tạo app bằng câu như Mỗi thứ Hai viết 3 caption cho món bán chạy tuần qua, mỗi lần chạy ghi món, kênh ở ô Lần này làm gì. | App AI viết bài theo giọng Vagabond
+Việc Bếp / Kho: Tạo app Mỗi sáng liệt kê nguyên liệu sắp hết hàng để xem tồn kho mỗi sáng. | Vagabond Atelier: App AI tự làm việc theo lời dặn
+Việc Sales / Quầy: Tạo app Mỗi sáng tóm tắt món bán chạy, món bán ít 7 ngày qua; Sales đọc được doanh số gộp theo món, không có tên khách. | Vagabond Atelier: App AI tự làm việc theo lời dặn
+
+## v954
+- Tin Zalo đề nghị chi, hoàn tiền và cảnh báo kế toán tới đúng người
+Việc Kế toán / Thu mua: Giám đốc chọn người giữ mảng Tiền, Hoá đơn ở Cài đặt > Ai đã nhận tin Zalo; người lập đề nghị chi nối Zalo riêng. | Tin Zalo đề nghị chi, hoàn tiền và cảnh báo kế toán tới đúng người
 
 ## v953
 - Nhân viên tự nhận ca, nhường ca

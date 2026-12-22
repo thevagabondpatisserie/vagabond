@@ -522,13 +522,57 @@ Từ khoá: cài đặt hồ sơ nhân sự, mục bắt buộc, ẩn mục, né
 | Kế toán, giám đốc | Nhân sự, Cài đặt nhân sự, nhóm Hồ sơ nhân sự | [[Lưu cài đặt]] |
 
 **Các bước**
-1. Bấm từng mục (ví dụ Giấy khám sức khoẻ), chọn Bắt buộc, Không bắt buộc hoặc Ẩn.
+1. Bấm từng mục (ví dụ Giấy khám sức khoẻ), chọn Bắt buộc, Bổ sung trong 30 ngày, Không bắt buộc hoặc Ẩn.
 2. Ghi cạnh dài và dung lượng ảnh, số ngày nhắc, số ngày giữ giấy tờ sau khi nghỉ việc.
 3. Bấm [[Lưu cài đặt]].
 
 **Lưu ý**
+- Mục người mới hay chuẩn bị không kịp thì chọn Bổ sung trong 30 ngày: xem mục Bổ sung hồ sơ trong 30 ngày sau khi vào làm.
 - Ô để trống dùng mặc định: 1.600 điểm ảnh, 500 KB, nhắc 1 ngày, giữ 30 ngày, nhắc hết hạn 30 ngày.
 - Ghi 0 ngày nhắc là không nhắc. Ngày sinh luôn bắt buộc vì hồ sơ Nhân viên cần.
+
+## Bổ sung hồ sơ trong 30 ngày sau khi vào làm
+Từ khoá: bổ sung hồ sơ, 30 ngày, hồ sơ còn thiếu, nhắc hồ sơ, quá hạn hồ sơ, đi làm gấp, email nhận bảng lương
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc chọn mức; nhân viên bổ sung | Cài đặt nhân sự, nhóm Hồ sơ nhân sự; Chấm công | [[Lưu cài đặt]] [[Lưu phần này]] |
+
+**Kế toán, giám đốc**
+1. Mở Cài đặt nhân sự, bấm Mục hồ sơ bắt buộc và ẩn, bấm mục cần (ví dụ Sơ yếu lý lịch), chọn Bổ sung trong 30 ngày.
+2. Bấm [[Lưu cài đặt]]. Chưa chọn mức này cho mục nào thì mục đó giữ như cũ.
+
+**Nhân viên**
+1. Thiếu các mục này vẫn bấm được [[Gửi duyệt]] và đi làm.
+2. Mở Chấm công, bấm thẻ Hồ sơ còn thiếu ở đầu màn.
+3. Bấm phần có nhãn Bổ sung sau, điền hoặc tải tệp, bấm [[Lưu phần này]]. Đủ hết thì thẻ tự mất.
+
+**Lưu ý**
+- Hạn là 30 ngày từ ngày vào làm. Người vào làm từ trước thì tính từ ngày lưu mức này hoặc ngày được mời làm hồ sơ, lấy ngày muộn hơn.
+- Thẻ ghi rõ: hết hạn mà chưa đủ sẽ không được chấm công nữa. Quá hạn thì thẻ đỏ. Máy chỉ cảnh báo, chưa khoá nút chấm công.
+- Quá hạn thì Kế toán thấy dòng Nhân viên quá hạn bổ sung hồ sơ ở Việc cần làm, và nhận tin Zalo lúc 08:20, nhắc lại mỗi 7 ngày.
+- Người mời bằng số điện thoại chưa có email cũng được nhắc, để nhận bảng lương và hợp đồng gửi ký.
+- Hồ sơ đã duyệt chỉ điền thêm ô còn trống. Tải nhầm tệp: xem mục Thay tệp tải nhầm khi hồ sơ đã duyệt.
+
+## Thay tệp tải nhầm khi hồ sơ đã duyệt
+Từ khoá: tải nhầm tệp, thay giấy tờ, tải lại ảnh, ảnh mờ, cho tải lại, hồ sơ đã duyệt
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Nhân viên; Kế toán, giám đốc | Hồ sơ nhân sự, phần có tệp cần thay | [[Tải lại]] [[Cho tải lại]] [[Giữ tệp này]] |
+
+**Nhân viên**
+1. Tệp tự tải sau khi hồ sơ đã duyệt: trong 24 giờ mở lại phần đó, bấm [[Tải lại]].
+2. Quá 24 giờ, hoặc tệp đã có lúc duyệt: nhờ Kế toán cho tải lại.
+3. Được cho tải lại thì màn Chấm công nhắc. Bấm thẻ, mở phần có nhãn Cần tải lại, bấm [[Tải lại]].
+
+**Kế toán, giám đốc**
+1. Mở Nhân sự, Nhân viên, chọn người, mở hồ sơ, bấm phần có tệp sai.
+2. Bấm [[Cho tải lại]] ở đúng tệp, ghi lý do. Bấm nhầm thì bấm [[Giữ tệp này]].
+
+**Lưu ý**
+- Chỉ tệp được chọn mở lại, các ô và tệp khác vẫn khoá. Tệp cũ giữ tới khi có tệp mới.
+- Mỗi lần thay đều ghi trong Nhật ký của hồ sơ.
 
 ## Đánh giá thử việc và báo Phòng Nhân sự ký hợp đồng
 Từ khoá: thử việc, đánh giá thử việc, pass thử việc, đạt thử việc, ký hợp đồng chính thức, kết thúc thử việc, Adecco, Phòng Nhân sự
@@ -687,6 +731,7 @@ Từ khoá: duyệt hồ sơ, hồ sơ chưa gửi, duyệt hết, duyệt theo 
 - Duyệt theo thông tin đã chuyển từ iPOS HRM, không chờ nhân viên tự gửi. Hồ sơ khoá sau khi duyệt. Nhật ký hồ sơ ghi "Duyệt theo iPOS HRM" kèm phần còn thiếu.
 - Lời đồng ý dùng thông tin hồ sơ là của chính nhân viên, hệ thống không ghi thay.
 - Nhân viên còn thiếu nhận việc "Bổ sung hồ sơ nhân sự" trong Việc cần làm: mở Hồ sơ nhân sự, bấm [[Tôi đã đọc và đồng ý]], điền ô còn trống, tải giấy tờ còn thiếu. Ô và tệp đã có không sửa được; cần đổi thì báo Kế toán. Đủ hết thì hồ sơ khoá hẳn.
+- Tài khoản nhận lương: tên ngân hàng kiểu iPOS (ví dụ TPBank) được đổi về đúng tên trong danh mục khi mở và lưu. Ngân hàng hoặc số tài khoản đã duyệt mà gõ khác thì hệ thống giữ nguyên và báo rõ ô nào.
 - Bấm lại không duyệt lần hai.
 
 ## Chấm công: vào ca, ra ca
@@ -712,7 +757,20 @@ Nút [[Chấm công]] lớn ở đầu phân hệ Nhân sự.
 - Bấm lại trong 1 phút sau lượt vừa ghi thì hệ thống không ghi thêm. Từ v720 màn nói rõ, ví dụ "Vừa chấm Vào ca lúc 15:10. Chưa chấm Ra ca: đợi 40 giây rồi bấm lại."
 - Từ v720: lịch chọn ngày dùng được bằng bàn phím: Tab tới ngày, mũi tên đi ngày, tuần, Enter để chọn.
 - Quên chấm thì bấm [[Bổ sung công]].
-- Tài khoản chưa nối hồ sơ nhân viên vẫn thấy nút [[Vào ca]] nhưng nút mờ, có câu nhờ Phòng Nhân sự nối hồ sơ.
+
+## Chưa chấm công được vì hồ sơ chưa xong
+Từ khoá: chưa có hồ sơ nhân viên, nút vào ca mờ, chưa nối hồ sơ, không chấm công được, nhầm tài khoản, đổi tài khoản
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Nhân viên mới | Chấm công (/cham-cong) | [[Điền hồ sơ]], [[Sửa hồ sơ]] |
+
+Đầu màn chào đủ họ và tên, ghi đang đăng nhập tài khoản nào. Nút [[Vào ca]] mờ cho tới khi hồ sơ nhân sự được duyệt.
+
+**Các bước**
+1. Xem tên và email ở đầu màn. Không phải của mình thì bấm [[Không phải bạn? Đổi tài khoản]], đăng xuất rồi vào lại bằng tài khoản của mình.
+2. Hồ sơ chưa gửi: bấm [[Điền hồ sơ]], điền đủ rồi bấm [[Gửi duyệt]]. Hồ sơ bị trả lại: bấm [[Sửa hồ sơ]].
+3. Hồ sơ đang chờ duyệt thì chỉ cần đợi. Được duyệt là mở lại màn Chấm công chấm được ngay.
 
 ## Pháp ngữ hôm nay và Thở 3 nhịp trên màn Chấm công
 Từ khoá: pháp ngữ hôm nay, câu cho hôm nay, câu khác, ngạn ngữ, danh ngôn, thở 3 nhịp, chánh niệm, lời chào, chấm công, ra ca, nghỉ ngơi, thiền, quy sơn cảnh sách, làng mai, thích nhất hạnh, chữa lành
@@ -721,7 +779,7 @@ Từ khoá: pháp ngữ hôm nay, câu cho hôm nay, câu khác, ngạn ngữ, d
 |---|---|---|
 | Mọi nhân viên | Chấm công (/cham-cong) | [[Câu khác]], [[Thở 3 nhịp trước khi vào ca]], nút Xong |
 
-Đầu thẻ chấm công có lời chào theo buổi và tên, ví dụ "Chào buổi sáng, Ngọc". Ngay dưới nút tròn là thẻ Pháp ngữ hôm nay: một câu để suy ngẫm hoặc chữa lành về tay nghề, chánh niệm, sự tử tế, chọn trong 100 câu (Làng Mai, Kinh Pháp Cú, Lão Tử, Khổng Tử, phái Khắc kỷ, Montaigne, Tagore, Gibran, Saint-Exupéry, tục ngữ Việt Nam...), ghi rõ tác giả, tác phẩm. Dòng "Ý cho ca hôm nay" nói câu đó áp vào việc ở tiệm thế nào.
+Đầu thẻ chấm công có lời chào theo buổi và đủ họ tên, ví dụ "Chào buổi sáng, Trần Thử Ngọc". Ngay dưới nút tròn là thẻ Pháp ngữ hôm nay: một câu để suy ngẫm hoặc chữa lành về tay nghề, chánh niệm, sự tử tế, chọn trong 100 câu (Làng Mai, Kinh Pháp Cú, Lão Tử, Khổng Tử, phái Khắc kỷ, Montaigne, Tagore, Gibran, Saint-Exupéry, tục ngữ Việt Nam...), ghi rõ tác giả, tác phẩm. Dòng "Ý cho ca hôm nay" nói câu đó áp vào việc ở tiệm thế nào.
 
 Lúc Ra ca, thẻ lấy bộ 100 câu riêng về nghỉ ngơi, buông việc, trở về nhà, dòng dưới là "Ý cho lúc nghỉ". Không có câu nói tới chết hay trách móc.
 

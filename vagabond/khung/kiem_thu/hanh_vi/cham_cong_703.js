@@ -593,6 +593,28 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     bang('không chấm', goiCua(m, 'vagabond.cham_cong.cham').length, 0);
   });
 
+  await ca('v942 Chấm công khi hồ sơ chưa xong: nói đang đăng nhập ai, kẹt ở bước nào, bấm là mở đúng màn', async function () {
+    for (var x of [['Chưa gửi', 'Điền hồ sơ'], ['Trả lại', 'Sửa hồ sơ'], ['Chờ duyệt', 'Xem hồ sơ']]) {
+      TRA_THEO = { 'vagabond.cham_cong.cua_toi': { co_ho_so: 0, bay_gio: '2026-12-22 08:10', ten_tk: 'Trần <b>Thử', tk: 'thu@example.com', hs_tt: x[0] } };
+      var m = dungMoi(['Sales User']), mo = [];
+      m.g.scrHsns = function () { mo.push('hs'); }; m.g.scrAccount = function () { mo.push('tk'); };
+      await m.g.scrCc(); await tick();
+      dung('tên và tài khoản ' + x[0], chu(q(m, '[data-ccai]')).indexOf('thu@example.com') >= 0 && chu(m.khung).indexOf('Đang đăng nhập') >= 0);
+      bang('chào đủ họ tên ' + x[0], chu(q(m, '[data-ccchao]')).replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim(), 'Chào buổi sáng, Trần <b>Thử');
+      dung('không bảo đi hỏi ' + x[0], chu(m.khung).indexOf('Phòng Nhân sự') < 0);
+      bang('nút ' + x[0], chu(q(m, '[data-ccdienhs]')).trim(), x[1]);
+      bam(q(m, '[data-ccdienhs]')); await tick();
+      m.g.S.stack = []; bam(q(m, '[data-ccdoitk]')); await tick();
+      bang('mở đúng màn ' + x[0], mo, ['hs', 'tk']);
+      bang('không chấm ' + x[0], goiCua(m, 'vagabond.cham_cong.cham').length, 0);
+    }
+    TRA_THEO = { 'vagabond.cham_cong.cua_toi': { co_ho_so: 0, ten_tk: 'Trần Thử', tk: 'thu@example.com', hs_tt: '' } };
+    m = dungMoi([]);
+    await m.g.scrCc(); await tick();
+    dung('không có hồ sơ: không có nút điền', !q(m, '[data-ccdienhs]') && !!q(m, '[data-ccdoitk]'));
+    dung('không có hồ sơ: giữ câu gỡ', chu(m.khung).indexOf('chưa nối với hồ sơ nhân viên') >= 0);
+  });
+
   await ca('v706 Đăng ký ca: chọn hai ca, ngày qua hạn khoá, gửi đúng ngày và ca; bỏ một ca rồi gửi lại', async function () {
     var DK = { co_ho_so: 1, bat: 1, tuan: '2026-12-07', hom_nay: '2026-12-01', truoc_ngay: 1, ten_bo_phan: 'Phục vụ',
       lua_chon: [{ k: 'fs|d1', ca: 'fs', diem: 'd1', ten: 'Full Sáng', gio: '06:00 - 14:30', ten_diem: 'Điểm Mẫu' }, { k: 'ft|d1', ca: 'ft', diem: 'd1', ten: 'Full Tối', gio: '14:30 - 22:00', ten_diem: 'Điểm Mẫu' }],

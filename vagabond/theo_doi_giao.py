@@ -75,6 +75,9 @@ def lay_link(name):
 	"""Nút "Chép link theo dõi gửi khách" trên Chi tiết vận đơn."""
 	_kiem_quyen()
 	doc = frappe.get_doc(DT, name)
+	from vagabond.van_don import _kiem_don
+
+	_kiem_don(doc)
 	u = link_cua(doc)
 	if not u:
 		frappe.throw("Đơn khách tự lấy hay điều chuyển nội bộ không có link theo dõi giao hàng.")

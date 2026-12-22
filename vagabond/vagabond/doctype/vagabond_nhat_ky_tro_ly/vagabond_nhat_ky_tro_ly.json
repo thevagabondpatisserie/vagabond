@@ -11,9 +11,11 @@
   "ngay",
   "man",
   "mo_hinh",
+  "loai_tra_loi",
   "cb1",
   "bao_loi",
   "ly_do_bao_loi",
+  "da_bo_sung",
   "sec_hoi",
   "cau_hoi",
   "tra_loi",
@@ -43,6 +45,14 @@
    "read_only": 1
   },
   {
+   "fieldname": "loai_tra_loi",
+   "fieldtype": "Select",
+   "label": "Loại trả lời",
+   "options": "\nTheo sổ tay\nAI gợi ý\nSổ tay thiếu\nNgoài phạm vi",
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
    "fieldname": "cb1",
    "fieldtype": "Column Break"
   },
@@ -59,6 +69,13 @@
    "fieldtype": "Small Text",
    "label": "Ly do bao",
    "depends_on": "bao_loi"
+  },
+  {
+   "fieldname": "da_bo_sung",
+   "fieldtype": "Check",
+   "label": "Đã bổ sung sổ tay",
+   "default": "0",
+   "read_only": 1
   },
   {
    "fieldname": "sec_hoi",
@@ -91,7 +108,7 @@
   }
  ],
  "links": [],
- "modified": "2026-08-26 12:00:00.000000",
+ "modified": "2026-12-22 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Nhat Ky Tro Ly",

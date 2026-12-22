@@ -884,21 +884,22 @@ Từ khoá: ô app, app của tôi, app bộ phận, chia sẻ app, gợi ý app
 - Ô App chỉ hiện với người tạo được app.
 
 ## Vagabond Atelier: App AI tự làm việc theo lời dặn
-Từ khoá: app ai, lời dặn, tìm nguồn, trái cây theo mùa, chạy ngay, trần tiền ai, kết quả nháp
+Từ khoá: app ai, lời dặn, tìm nguồn, trái cây theo mùa, chạy ngay, trần tiền ai, kết quả nháp, mọi bộ phận, tồn kho, doanh số
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Người tạo được app (hiện cần quyền Thu mua) | Nút trợ lý, hoặc ô App, [[+ Tạo app]] | [[Lưu và chạy thử]], [[Chạy ngay]], [[Sửa]] |
+| Mọi nhân viên của tiệm (từ v941) | Nút trợ lý, hoặc ô App, [[+ Tạo app]] | [[Lưu và chạy thử]], [[Chạy ngay]] |
 
-App AI làm theo lời dặn, ví dụ: Đầu mỗi tháng tìm nguồn trái cây theo mùa ở Đà Lạt. AI chỉ đọc, không ghi sổ, không đặt hàng, không gửi tin. Kết quả là bản nháp để bạn kiểm lại.
+App AI làm theo lời dặn, ví dụ: Mỗi sáng liệt kê nguyên liệu sắp hết; Mỗi thứ Hai viết 3 caption cho món bán chạy. AI chỉ đọc, không ghi sổ, không đặt hàng, không gửi tin. Kết quả là bản nháp.
 
 **Các bước**
-1. Nói hoặc gõ việc muốn làm. Câu không so giá một mặt hàng trong danh mục thì màn App AI tự mở, không đòi chọn mặt hàng.
-2. Xem tên, lời dặn. Bấm chip AI được đọc: Danh mục mặt hàng, Nhà cung cấp, Báo giá, Tìm trên mạng. Chip nét đứt là phần bạn không được xem.
-3. Chọn Chạy khi nào: Khi bấm nút, Mỗi sáng, Mỗi tuần, Ngày 1 hằng tháng (7 giờ sáng).
-4. Bấm [[Lưu và chạy thử]]. Sau 1 tới 3 phút kết quả hiện trên trang app: tóm tắt, link nguồn, việc đề xuất.
+1. Nói hoặc gõ việc muốn làm. Thu mua nói so giá, theo dõi giá một mặt hàng thì vẫn ra app So giá, Theo dõi giá.
+2. Máy tự bật nguồn hợp việc; bấm chip để đổi: Giọng văn Vagabond, Món đang bán, Sổ tay, Tồn kho, Doanh số theo món, Mặt hàng mua, Nhà cung cấp, Báo giá, Tìm trên mạng. Chip nét đứt là phần bạn không được xem.
+3. Lời dặn thiếu thì khung vàng "Máy cần biết thêm" hiện, chưa tốn tiền: thêm vào lời dặn, hoặc ghi ở ô Lần này làm gì mỗi lần chạy.
+4. Chọn Chạy khi nào, bấm [[Lưu và chạy thử]]. Sau 1 tới 3 phút có tóm tắt, bài viết (nút Chép), link nguồn, việc đề xuất.
 
 **Lưu ý**
-- Bước tìm trên mạng chỉ gửi lời dặn, không gửi số của tiệm. AI không đọc dữ liệu khách, lương, công nợ.
-- Tiền AI: mỗi app tối đa 50.000 đ, cả tiệm 300.000 đ một tháng (giám đốc đổi ở Cài đặt Vagabond Atelier). Hết trần thì app nghỉ tới tháng sau. Mỗi người chạy tối đa 10 lần một ngày.
-- Chia sẻ chỉ chia sẻ cách làm: ai bấm chạy thì AI đọc theo quyền người đó, kết quả chỉ người đó xem. Chạy theo lịch dùng quyền chủ app.
+- AI không đọc dữ liệu khách, lương, công nợ; doanh số chỉ gộp theo món (Sales, Kế toán, giám đốc đọc được). Tìm trên mạng chỉ gửi lời dặn.
+- Trần tiền AI: 50.000 đ mỗi app, 300.000 đ cả tiệm một tháng; mỗi người chạy tối đa 10 lần một ngày.
+- Chia sẻ là chia sẻ cách làm: ai chạy thì AI đọc theo quyền người đó.
+
