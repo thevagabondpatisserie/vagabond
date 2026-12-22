@@ -857,6 +857,27 @@ Từ khoá: đăng ký ca, chọn ca, ca muốn làm, đăng ký lịch, nhận 
 - Đăng ký trước ngày làm ít nhất 1 ngày (Kế toán đổi ở Cài đặt chấm công, nhóm Yêu cầu và duyệt, mục Đăng ký ca). Ngày qua hạn có chip Qua hạn.
 - Ngày đã được duyệt nghỉ hoặc ca trùng giờ với lịch đã có thì không đăng ký được.
 
+## Nhân viên tự nhận ca, nhường ca
+Từ khoá: tự lo lịch, tự nhận ca, nhận ca, nhường ca, thôi nhường, đổi người, bận đột xuất, giờ tối đa tuần
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Nhân viên bộ phận đã bật; Kế toán, giám đốc bật | Của tôi, Đăng ký ca (/dang-ky-ca), Lịch làm việc (/lich-lam-viec) | [[Nhận ca]], [[Nhường ca]] |
+
+**Các bước**
+1. Mở Cài đặt nhân sự, mục Bộ phận và người phụ trách, chọn bộ phận, bật Nhân viên tự lo lịch, ghi Giờ tối đa mỗi người một tuần rồi lưu. Mặc định là tắt.
+2. Thiếu người: nhân viên mở Đăng ký ca, bấm [[Nhận ca]] ở ca còn thiếu. Ca vào Lịch làm việc ngay, không chờ duyệt.
+3. Bận: mở Lịch làm việc, chạm ca, bấm [[Nhường ca]]. Đồng nghiệp cùng bộ phận nhận được sẽ có tin báo.
+4. Ai bấm nhận trước thì ca chuyển sang người đó, người nhường được báo lại.
+
+**Lưu ý**
+- Chưa có người nhận thì ca vẫn là của người nhường, vẫn phải đi làm. Đổi ý thì bấm [[Thôi nhường ca]].
+- Chỉ người hôm đó chưa có ca, không nghỉ và chưa quá giờ tối đa trong tuần mới nhận được, nên nhường ca không thành tăng ca.
+- Còn dưới 24 giờ mà chưa ai nhận thì người phụ trách được báo.
+- Người đã được duyệt nghỉ không tính là đứng ca: ca lại hiện còn thiếu để người khác nhận.
+- Ca chưa khai số người cần thì hiện Quản lý xếp, không tự nhận được.
+- Ca đang nhường và ca nhân viên tự đổi hiện ở màn Xếp lịch.
+
 ## Lịch làm việc và gửi yêu cầu
 Từ khoá: lịch làm việc, xin nghỉ, xin đi muộn, xin về sớm, đổi ca, nhờ làm thay, bổ sung công, phép năm
 

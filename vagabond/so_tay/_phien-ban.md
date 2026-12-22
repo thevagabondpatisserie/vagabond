@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v953
+- Nhân viên tự nhận ca, nhường ca
+Mới: Bộ phận bật Nhân viên tự lo lịch thì nhân viên tự nhận ca còn thiếu người và tự nhường ca cho đồng nghiệp hôm đó chưa có ca, không ai phải duyệt. Mặc định tắt. | Nhân viên tự nhận ca, nhường ca
+Việc Sales / Quầy: Chọn một bộ phận thử trước, nhờ Kế toán bật Nhân viên tự lo lịch ở Cài đặt nhân sự. Ca phải khai số người cần mới tự nhận được. | Nhân viên tự nhận ca, nhường ca
+
 ## v950
 - Xếp lịch cả tuần trên một trang, xem từng giờ
 Mới: Xếp lịch có cách xem Cả tuần: mỗi người một dòng, bảy ngày trên một trang, thấy tổng giờ từng người; chạm ngày để xem từng giờ có mấy người. | Xếp lịch cả tuần trên một trang, xem từng giờ
