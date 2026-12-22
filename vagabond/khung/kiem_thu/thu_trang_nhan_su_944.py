@@ -175,11 +175,24 @@ def _xac_nhan():
 
 # ------------------------------------------------------------- trang và đăng nhập
 
-@ca("v944 đường: chỉ '/' trên hr và đường dự phòng trên miền khác; app, Desk trên tên miền hr thì về trang")
+@ca("v944 đường: trang chỉ có ở '/' của hr; tên miền khách, app, ERP không mở được trang này và trang khách không có link sang hr, ERP")
 def _duong():
 	m = mien.MIEN_NS
 	la("bốn đường", (tr.la_trang(m, "/", m), tr.la_trang(m.upper() + ":443", "", m), tr.la_trang(m, "/bep", m), tr.la_trang(mien.MIEN_APP, "/", m)), (True, True, False, False))
-	la("dự phòng", (tr.la_trang(mien.MIEN_APP, "/doi-tac-nhan-su", m), tr.la_trang(m, "/doi-tac-nhan-su", m)), (True, False))
+	khac = (mien.MIEN_APP, mien.MIEN_DESK, mien.MIEN_GIAO, "vagabond.s.frappe.cloud") + tuple(mien.CAC_MIEN_KHACH)
+	la("miền khác không mở được", [(h, d) for h in khac for d in ("/", "/doi-tac-nhan-su", "/hr") if tr.la_trang(h, d, m)], [])
+	la("hr không ra trang khách, app, Desk, đăng nhập nội bộ",
+		[mien.chuyen_mien_ns(m, d) for d in ("/banh", "/mon/x", "/thanh-vien", "/tt/x", "/bep", "/app", "/desk", "/login", "/doi-tac-nhan-su")], ["/"] * 9)
+	la("miền khác không bị đẩy sang hr", [h for h in khac if mien.chuyen_mien_ns(h, "/banh")], [])
+	goc, lech = os.path.join(GOC, "vagabond"), []
+	for thu_muc in ("public/web_vue", "public/web_order", "www", "web_moi"):
+		for g, _d, tep in os.walk(os.path.join(goc, thu_muc)):
+			for t in tep:
+				if t.endswith((".html", ".js", ".py", ".vue", ".css", ".xml", ".txt")):
+					with open(os.path.join(g, t), encoding="utf-8", errors="ignore") as f:
+						s = f.read()
+					lech += ["%s: %s" % (t, x) for x in (mien.MIEN_NS, mien.MIEN_DESK) if x in s]
+	la("trang khách không nhắc hr, erp", lech, [])
 	dung("đăng ký trang", "vagabond.trang_doi_tac_ns.TrangDoiTacNS" in _doc("vagabond/hooks.py"))
 	dung("có lịch dọn", '"vagabond.trang_doi_tac_ns.don_dep"' in _doc("vagabond/hooks.py"))
 

@@ -19,7 +19,6 @@ MA_SAI_TOI_DA = 5
 MA_MOI_30_PHUT = 5
 PHIEN_GIO = 12
 SO_THANG = 4
-DUONG_DU_PHONG = "doi-tac-nhan-su"
 RE_EMAIL = re.compile(r"^[^@\s,;<>\"']+@[^@\s,;<>\"']+\.[a-z]{2,}$")
 CAU_GUI = "Nếu email này được cấp quyền, mã đăng nhập đã được gửi tới hộp thư. Mã dùng trong 10 phút."
 
@@ -33,11 +32,11 @@ def chuan_email(v):
 
 
 def la_trang(host, duong, mien):
-	"""THUẦN: đường này có phải trang nhân sự không: "/" trên tên miền hr, và đường dự phòng trên tên
-	miền khác (dùng khi DNS của hr chưa trỏ xong)."""
+	"""THUẦN: trang nhân sự CHỈ có ở "/" của tên miền hr. Không có đường nào trên tên miền khách, app
+	hay ERP mở được trang này (anh Việt 22/12/2026: link nội bộ và link khách từng bị lẫn)."""
 	h = str(host or "").split(":")[0].strip().lower()
 	d = str(duong or "").strip("/ ")
-	return d == "" if h == mien else d == DUONG_DU_PHONG
+	return h == mien and d == ""
 
 
 def cac_thang(hom_nay, so=SO_THANG):
