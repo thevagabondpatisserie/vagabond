@@ -14,8 +14,9 @@ from vagabond.khung.kiem_thu.thu_tro_ly_cho_556 import _HetGio, _nap
 
 ST = [
 	{"loai": "so_tay", "ten": "Đổi ca", "mo_ta": "Từ khoá: đổi ca, xin nghỉ", "duong": "",
-		"chi_tiet": "Màn Lịch làm việc (/lich-lam-viec), bấm [[Gửi yêu cầu]] rồi [[Đổi ca]]."},
-	{"loai": "so_tay", "ten": "Sao kê", "mo_ta": "Từ khoá: tiền về", "duong": "", "chi_tiet": "Màn Sao kê (/sao-ke), bấm [[Duyệt]]."},
+		"chi_tiet": "| Ai dùng | Màn hình | Nút chính |\n|---|---|---|\n| Mọi người | Lịch làm việc (/lich-lam-viec) | [[Gửi yêu cầu]], [[Đổi ca]] |\n"
+			"Xem thêm Sao kê (/sao-ke), bấm [[Nút Màn Khác]]."},
+	{"loai": "so_tay", "ten": "Sao kê", "mo_ta": "Từ khoá: tiền về", "duong": "", "chi_tiet": "| Kế toán | Sao kê (/sao-ke) | [[Duyệt]] |\n| Kế toán | Sao kê (/sao-ke), Lịch (/lich-lam-viec) | [[Nút Hai Màn]] |"},
 	{"loai": "man", "ten": "Lịch làm việc", "mo_ta": "Xem ca của tôi", "duong": "/lich-lam-viec", "chi_tiet": ""},
 	{"loai": "man", "ten": "Sao kê", "mo_ta": "Tiền vào ra", "duong": "/sao-ke", "chi_tiet": ""},
 	{"loai": "ma", "ten": "doan ma nguon", "mo_ta": "khong duoc vao muc luc", "duong": "", "chi_tiet": ""},
@@ -84,6 +85,19 @@ def _chot():
 	la("quên khai nguồn thì thành gợi ý", A.chot_tra_loi("Mở màn Lịch.", True, "", [LICH], nut)[0], A.GOI_Y)
 	la("nút bịa", A.chot_tra_loi(gy + " Rồi [[Nút Bịa]].", True, "", [LICH], nut)[0], A.THIEU)
 	la("màn bịa", A.chot_tra_loi(gy + " Hoặc (/man-bia).", True, "", [LICH], nut)[0], A.THIEU)
+	nut2 = A.nut_theo_man(ST, [LICH, SAO_KE])
+	la("nút chỉ gán theo dòng ghi đúng một màn (Codex #936)", nut2, {"/lich-lam-viec": ["Gửi yêu cầu", "Đổi ca"], "/sao-ke": ["Duyệt"]})
+
+	def xet(than):
+		return A.chot_tra_loi("NGUON: GOI_Y\n" + than, True, "", [LICH, SAO_KE], nut2)[0]
+
+	la("nút đúng màn, hai màn trong một câu", xet("Mở Lịch làm việc (/lich-lam-viec), bấm [[Đổi ca]]. Hoặc Sao kê (/sao-ke), bấm nút [[Duyệt]]."), A.GOI_Y)
+	la("nút của màn khác", xet("Mở Sao kê (/sao-ke), bấm [[Đổi ca]]."), A.THIEU)
+	la("nút đứng trước địa chỉ vẫn phải đúng màn", xet("Bấm [[Duyệt]] ở Lịch làm việc (/lich-lam-viec)."), A.THIEU)
+	la("nút không viết trong ngoặc thì không đối chiếu được", xet("Mở Sao kê (/sao-ke), bấm Đổi ca."), A.THIEU)
+	for x in ("(/app/doi-ca)", "/app/doi-ca", "https://vi-du.invalid/x", "vi-du.invalid/lich-lam-viec", "(/Lich-La)", "/lich-lam-viec/an", "/lich_la"):
+		la("địa chỉ ngoài danh sách: " + x, xet("Mở Lịch làm việc (/lich-lam-viec) rồi " + x + "."), A.THIEU)
+	la("dấu gạch chéo thường không phải địa chỉ", xet("Xem ca sáng/chiều 22/12 ở Lịch làm việc (/lich-lam-viec)."), A.GOI_Y)
 	loai, chu = A.chot_tra_loi(gy, True, "tien", [LICH], nut)
 	la("việc tiền không gợi ý, chỉ hỏi Kế toán", (loai, "Kế toán" in chu, "[[Đổi ca]]" in chu), (A.THIEU, True, False))
 	la("mô hình nói không đủ căn cứ", A.chot_tra_loi("NGUON: KHONG", True, "", [LICH], nut), (A.THIEU, A.cau_thieu("", [LICH])))

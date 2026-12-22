@@ -78,7 +78,8 @@ NGUON: GOI_Y
 NGUON: KHONG
 - SO_TAY: các mục sổ tay trong TƯ LIỆU trả lời được câu hỏi. Chỉ dùng điều có trong các mục đó.
 - GOI_Y: sổ tay không trả lời được, nhưng danh sách MÀN CÓ THẬT cho thấy nên mở màn nào. Chỉ nói nên mở màn nào và
-  bấm nút nào trong danh sách đó, viết màn dạng Tên màn (/dia-chi). Không khẳng định phần mềm làm được điều
+  bấm nút nào trong danh sách đó, viết màn dạng Tên màn (/dia-chi) trước, rồi mới tới nút của chính màn đó, nút luôn
+  viết dạng [[Tên nút]]. Màn không có dòng Nút thì chỉ nói mở màn, không nhắc bấm gì. Không khẳng định phần mềm làm được điều
   không thấy trong danh sách. Tối đa bốn câu.
 - KHONG: không đủ căn cứ cho cả hai cách trên. Chỉ viết dòng khai nguồn rồi dừng.
 - Chỉ một phần câu trả lời là suy đoán thì cả câu là GOI_Y.
@@ -161,24 +162,43 @@ def _nut_trong(chu):
 	return [_nfc(x).strip() for x in re.findall(r"\[\[([^\]]+)\]\]", str(chu or ""))]
 
 
+# Mọi địa chỉ có trong câu, kể cả nhiều tầng (/app/doi-ca) hay cả tên miền: khuôn hẹp là để lọt địa chỉ bịa.
+_DUONG = r"(?:https?://|www\.)[^\s)\]]+|[\w-]+(?:\.[\w-]+)+/[^\s)\]]*|(?<![\w/])/\w[^\s)\],;]*"
+
+
 def _duong_trong(chu):
-	return re.findall(r"\((/[a-z0-9][a-z0-9-]*)\)", str(chu or ""))
+	return [x.rstrip(".:!?*`'\"") for x in re.findall(_DUONG, str(chu or ""))]
+
+
+def _nut_dung_man(than, nut):
+	"""Mọi nút trong câu gợi ý phải là nút của đúng màn câu đang nói tới: màn có địa chỉ nhắc gần nhất
+	phía trước, chưa có thì màn nhắc đầu tiên. Chữ "bấm", "nhấn", "nút" mà không kèm [[Tên nút]] thì
+	không đối chiếu được nên cũng không nhận."""
+	t = _nfc(than)
+	if re.search(r"(?<!\w)(?:bấm|nhấn|nút)(?!\w)(?!\s+(?:(?:vào|nút)\s+){0,2}\[\[)", t, re.I):
+		return False
+	duong = _duong_trong(t)
+	dang = duong[0] if duong else ""
+	for m in re.finditer(r"\[\[([^\]]+)\]\]|" + _DUONG, t):
+		if m.group(1) is None:
+			dang = _duong_trong(m.group(0))[0]
+		elif m.group(1).strip() not in (nut or {}).get(dang, ()):
+			return False
+	return True
 
 
 def nut_theo_man(so_tay, man):
-	"""{địa chỉ màn: [nút]} lấy từ các mục sổ tay nói về đúng màn đó. Tên nút trong sổ tay đã được ca
-	thu_so_tay_554 đối chiếu với giao diện, nên đây là danh sách nút có thật."""
-	can = [m.get("duong") for m in man or [] if m.get("duong")]
-	ra = {d: [] for d in can}
+	"""{địa chỉ màn: [nút]}, chỉ lấy từ dòng "| Ai dùng | Màn hình | Nút chính |" của mục sổ tay có ô Màn
+	hình là đúng một màn "Tên màn (/dia-chi)". Đó là chỗ duy nhất sổ tay ghi rõ nút nào thuộc màn nào: thân mục
+	hay kể nhiều màn, lấy cả thân là gán nút của bill cho màn Máy in (Codex #936)."""
+	ra = {m.get("duong"): [] for m in man or [] if m.get("duong")}
 	for m in so_tay or []:
 		if m.get("loai") != "so_tay":
 			continue
-		for d in set(_duong_trong(m.get("chi_tiet"))):
-			if d not in ra:
-				continue
-			for n in _nut_trong(m.get("chi_tiet")):
-				if n not in ra[d]:
-					ra[d].append(n)
+		for d in re.findall(r"^\|[^|\n]*\|[^|\n(]*\((/[a-z0-9][a-z0-9-]*)\)\s*\|([^|\n]*)\|", str(m.get("chi_tiet") or ""), re.M):
+			for n in _nut_trong(d[1]):
+				if d[0] in ra and n not in ra[d[0]]:
+					ra[d[0]].append(n)
 	return {d: x[:TRAN_NUT_MAN] for d, x in ra.items()}
 
 
@@ -229,9 +249,8 @@ def chot_tra_loi(chu, co_muc, linh_vuc, man, nut):
 	if nguon == THIEU or not than:
 		return THIEU, cau_thieu(linh_vuc, man)
 	if nguon == GOI_Y:
-		nut_that = {n for x in (nut or {}).values() for n in x}
 		duong_that = {m.get("duong") for m in man or [] if m.get("duong")}
-		if linh_vuc or [n for n in _nut_trong(than) if n not in nut_that] or [d for d in _duong_trong(than) if d not in duong_that]:
+		if linh_vuc or [d for d in _duong_trong(than) if d not in duong_that] or not _nut_dung_man(than, nut):
 			return THIEU, cau_thieu(linh_vuc, man)
 	return nguon, than
 

@@ -4,7 +4,8 @@ Tầng khung kiểm phép chọn và chốt câu. Tầng này hỏi điều tầ
 Đã bổ sung có thật trên doctype không, bộ lọc ngày đúng không, quản lý thường có mở được danh sách không.
 
 Mô hình AI giả (thay _chon_bang_ai và _goi_mo_hinh), không gọi mạng, không ghi chi phí. Cài đặt RIÊNG của ca.
-Câu hỏi mang mã riêng của lượt chạy; ca chỉ đánh dấu dòng do ca tạo, dòng thật chỉ bị đọc.
+Mọi truy vấn nhật ký (danh sách lẫn phép đếm hạn mức) bị khoá ngay ở điều kiện lọc vào các mã do ca tạo,
+nên dòng thật không bị đọc, không bị đếm, không bị sửa.
 """
 
 from unittest.mock import patch
@@ -17,12 +18,24 @@ from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import _DA_TAO, ca, dung, la
 
 S = "Vagabond Settings"
+_MA = []
+
+
+def _cua_rieng(ham):
+	"""Thêm điều kiện mã do ca tạo vào chính truy vấn, trước khi đọc."""
+	return lambda loc: ham(dict(loc, name=["in", list(_MA) or ["khong-co-951"]]))
+
+
+def _cach_ly():
+	del _MA[:]
+	return patch.multiple(tro_ly, _dem=_cua_rieng(tro_ly._dem), _doc_dong=_cua_rieng(tro_ly._doc_dong))
 
 
 def _hoi(cau, chon, tra=""):
 	"""Gọi thật hoi() với kết quả mô hình giả, trả (loại, mã nhật ký)."""
 	with patch.object(tro_ly, "_chon_bang_ai", lambda *a: chon), patch.object(tro_ly, "_goi_mo_hinh", lambda *a: (tra, "mo-hinh-gia")):
 		r = tro_ly.hoi(cau, "Trang chủ")
+	_MA.append(r["nhat_ky"])
 	_DA_TAO.append((tro_ly.NHAT_KY, r["nhat_ky"]))
 	return r["loai"], r["nhat_ky"]
 
@@ -33,6 +46,11 @@ def _cua_ca(dau, so_ngay=30):
 
 @ca("v951 trợ lý thật: câu theo sổ tay, gợi ý, thiếu ghi đúng Loại; danh sách câu thiếu gom, đánh dấu và quay lại khi có người hỏi lại")
 def _luong():
+	with _cach_ly():
+		_chay_luong()
+
+
+def _chay_luong():
 	for o, v in (("tro_ly_bat", 1), ("tro_ly_luot_ngay", 1000), ("tro_ly_luot_thang", 1000000)):
 		frappe.db.set_single_value(S, o, v)
 	frappe.clear_document_cache(S, S)
@@ -45,6 +63,7 @@ def _luong():
 	co = _hoi(dau + " a", {"muc": muc, "man": [], "trong_app": True, "linh_vuc": ""}, "NGUON: SO_TAY\nLàm theo mục.")
 	gy = _hoi(dau + " b", {"muc": [], "man": man, "trong_app": True, "linh_vuc": ""}, "NGUON: GOI_Y\nMở màn (%s)." % man[0]["duong"])
 	t1 = _hoi(dau + " c?", thieu)
+	la("phép đếm chỉ thấy dòng của ca", tro_ly._dem({}), 3)
 	la("loại trả ra", (co[0], gy[0], t1[0]), ("so_tay", "goi_y", "thieu"))
 	la("loại lưu thật", [frappe.db.get_value(tro_ly.NHAT_KY, x[1], "loai_tra_loi") for x in (co, gy, t1)],
 		["Theo sổ tay", "AI gợi ý", "Sổ tay thiếu"])

@@ -163,6 +163,11 @@ def _dem(loc):
 	return frappe.db.count(NHAT_KY, loc)
 
 
+def _doc_dong(loc):
+	return frappe.get_all(NHAT_KY, filters=loc, limit_page_length=0,
+		fields=["name", "creation", "cau_hoi", "tra_loi", "loai_tra_loi", "bao_loi", "da_bo_sung"])
+
+
 def _soat_han_muc(c):
 	"""Chặn trước khi gọi mô hình, không phải sau."""
 	ngay, thang = _han_muc(c)
@@ -330,8 +335,7 @@ def cau_thieu(so_ngay=30):
 	so_ngay = cint(so_ngay)
 	if so_ngay not in SO_NGAY_GOM:
 		frappe.throw("Khoảng ngày không đúng.")
-	dong = frappe.get_all(NHAT_KY, filters={"ngay": [">", add_days(nowdate(), -so_ngay)]},
-		fields=["name", "creation", "cau_hoi", "tra_loi", "loai_tra_loi", "bao_loi", "da_bo_sung"], limit_page_length=0)
+	dong = _doc_dong({"ngay": [">", add_days(nowdate(), -so_ngay)]})
 	return {"ds": tro_ly_ai_thuan.gom_cau(dong), "so_ngay": so_ngay}
 
 
