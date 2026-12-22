@@ -190,6 +190,50 @@ def _han_gio():
 			goi[0][1] <= 15 and lau + goi[1][1] <= han - 5 and goi[1][1] >= 30)
 
 
+@ca("v951 trợ lý: mô hình bị ngừng phải đổi giữa chừng, hay hết sạch giờ, thì báo quá lâu, không đưa timeout âm (Codex #952)")
+def _het_gio():
+	r, goi, nk = _hoi("đổi ca", '{"muc":["S1"],"man":[]}', "NGUON: SO_TAY\nx", lau=55)
+	la("bước chọn mất 55 giây: không gọi lượt hai, báo quá lâu, không ghi nhật ký", ("quá lâu" in str(r), len(goi), nk), (True, 1, []))
+	r, goi, nk = _hoi("zzz qqq", "het_gio", lau=55)
+	la("hết giờ mà không chọn được mục: báo đang bận", ("đang bận" in str(r), nk), (True, []))
+
+	from vagabond import mo_hinh_ai as M
+
+	gio, goi = [0.0], []
+
+	class Loi404:
+		status_code, text = 404, ""
+
+		def json(self):
+			return {"type": "error", "error": {"type": "not_found_error", "message": "model: ten-cu"}}
+
+	class DanhSach:
+		status_code, text = 200, ""
+
+		def json(self):
+			return {"data": [], "has_more": False}
+
+	def mang(ma, lau):
+		def f(*a, **k):
+			goi.append((ma, k["timeout"]))
+			gio[0] += lau
+			return Loi404() if ma == "post" else DanhSach()
+		return f
+
+	def thu(lau_ds):
+		gio[0] = 0.0
+		del goi[:]
+		rq = M.CoHan(types.SimpleNamespace(post=mang("post", 4), get=mang("get", lau_ds), Timeout=_HetGio), 15, lambda: gio[0])
+		try:
+			M._goi_that(rq, "khoa-gia", "claude-haiku-5-5", lambda m: {"model": m}, 15, "api")
+			return "xong"
+		except _HetGio:
+			return "het_gio"
+
+	la("còn giờ: mỗi lời gọi chỉ chờ phần còn lại", (thu(5), goi), ("xong", [("post", 15), ("get", 11.0), ("post", 6.0)]))
+	la("đọc danh sách hết giờ: không gọi lại", (thu(11), goi), ("het_gio", [("post", 15), ("get", 11.0)]))
+
+
 @ca("v951 trợ lý: sổ tay thiếu thì gợi ý theo màn có thật; việc tiền và câu ngoài lề không gọi mô hình trả lời")
 def _hoi_thieu():
 	r, goi, _nk = _hoi("xem ca tuần sau", '{"muc":[],"man":["M1"],"trong_app":true,"linh_vuc":""}', "NGUON: GOI_Y\nMở Lịch làm việc (/lich-lam-viec).")
