@@ -163,6 +163,42 @@ def _quet_nhieu():
 	la("chỉ hỏi danh sách", len([g for g in may.goi[truoc:] if "messages" in g[0]]), 0)
 
 
+@ca("v964 Codex #948: 601 hội thoại một lượt và hội thoại 301 tin đều đọc đủ, không bỏ phần cũ nhất rồi dời mốc")
+def _quet_rat_nhieu():
+	bay = int(time.time())
+	ht = [_ht("c%03d" % i, updated_at=_iso(bay - 700 + i), **{"from": {"id": "k%03d" % i}}) for i in range(601)]
+	tin = {h["id"]: [_m(h["id"] + "-1", luc=h["updated_at"], tu=h["from"]["id"])] for h in ht}
+	may = May(ht, tin)
+	la("601 hội thoại", (_quet(may, Doi({"pc_fb_tu": bay - 1000, "pc_fb_moc": bay - 800})), "c000-1" in {x["ma_tin"] for x in may.ghi}), (601, True))
+	may = May([ht[0]], {"c000": [_m("d%03d" % i, luc=_iso(bay - 60 - i), tu="k000") for i in range(301)]})
+	la("301 tin", _quet(may, Doi({"pc_fb_tu": bay - 1000, "pc_fb_moc": bay - 800})), 301)
+
+
+@ca("v964 Codex #948 (cùng loại): hết giờ giữa lượt thì mốc đứng yên, lượt sau đọc nốt cả tin cũ của hội thoại chưa tới lượt")
+def _het_gio():
+	from vagabond import pancake_tin as pt
+
+	bay = int(time.time())
+	ht = [_ht("c1", updated_at=_iso(bay - 100), **{"from": {"id": "k1"}}), _ht("c2", updated_at=_iso(bay - 10), **{"from": {"id": "k2"}})]
+	tin = {"c1": [_m("c1-1", luc=_iso(bay - 100), tu="k1")], "c2": [_m("c2-2", luc=_iso(bay - 10), tu="k2"), _m("c2-1", luc=_iso(bay - 800), tu="k2")]}
+	may, c = May(ht, tin), Doi({"pc_fb_tu": bay - 1000, "pc_fb_moc": bay - 850})
+	gio = [0]
+	goc = may.__call__
+
+	def goi(pt_, duong, *a, **k):
+		if "/c1/" in duong:
+			gio[0] = 1000
+		return goc(pt_, duong, *a, **k)
+	with um.patch.object(pt.time, "monotonic", lambda: gio[0]):
+		may2 = lambda *a, **k: goi(*a, **k)  # noqa: E731
+		may2.bo, may2.ghi, may2.o = may.bo, may.ghi, may.o
+		la("lượt một", (_quet(may2, c), "pc_fb_moc" in may.o), (1, False))
+	la("lượt hai", (_quet(may, c), sorted(x["ma_tin"] for x in may.ghi)), (2, ["c1-1", "c2-1", "c2-2"]))
+	may3 = May(ht, tin)
+	with um.patch.object(pt.time, "monotonic", um.Mock(side_effect=[0, 0] + [999] * 9)):
+		nem("lật danh sách quá giờ thì báo, không coi là đủ", lambda: _quet(may3, Doi({"pc_fb_tu": bay - 1000, "pc_fb_moc": bay - 850})), pt.LoiPancakeTin)
+
+
 @ca("v964 lượt quét: một hội thoại hỏng không chặn hội thoại khác, mốc đứng lại để đọc bù; ba hội thoại hỏng liền thì dừng và báo")
 def _quet_hong():
 	from vagabond import pancake_tin as pt

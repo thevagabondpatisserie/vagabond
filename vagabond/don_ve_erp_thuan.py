@@ -42,7 +42,7 @@ def mang_dau(cu, moi):
 		ds = kho.get(r.get("item_code"))
 		if ds:
 			x = ds.pop(0)
-			for k in ("vgb_ycsx", "vgb_ycsx_sl", "vgb_ycsx_ngay"):
+			for k in ("vgb_ycsx", "vgb_ycsx_sl", "vgb_ycsx_ngay", "vgb_ycsx_phan"):
 				r[k] = x.get(k)
 	return any(kho.values())
 
@@ -90,6 +90,20 @@ def chon_theo_so(rows, sl):
 	return ra
 
 
+def chia_lai(dang, ung, phu):
+	"""Một mã món của một phiếu YCSX phủ được phu cái: (dòng phải bỏ dấu, dòng đánh dấu thêm).
+	dang: dòng đang mang dấu phiếu này, tính phần phiếu phủ (vgb_ycsx_phan). ung: dòng còn thiếu, theo giờ nhận."""
+	con, bo = float(phu or 0), []
+	for r in dang or []:
+		phan = float(r.get("vgb_ycsx_phan") or 0)
+		if phan > con + 1e-9:
+			bo.append(r)
+		else:
+			con -= phan
+	co = {r.get("name") for r in dang or []}
+	return bo, chon_theo_so([r for r in ung or [] if r.get("name") not in co], con)
+
+
 def gop_goi_y(rows, bo_ma, ten):
 	"""Dòng món của đơn đặt trước -> dòng gợi ý YCSX theo mã (bỏ mã đã có ở bảng Kiểm bánh)."""
 	gom = {}
@@ -117,3 +131,12 @@ def doc_danh_sach(chu):
 	if not isinstance(d, dict):
 		return {}
 	return {str(k)[:140]: [str(x) for x in v] for k, v in d.items() if isinstance(v, list)}
+
+
+def doc_bu(chu):
+	"""{mã món: số bánh của các đơn trong danh sách đã có sẵn, không cần làm}: gợi ý từ Kiểm bánh đã trừ tồn."""
+	try:
+		d = json.loads(chu or "{}").get("_bu") or {}
+		return {str(k): max(0.0, float(v or 0)) for k, v in d.items()}
+	except (ValueError, TypeError, AttributeError):
+		return {}

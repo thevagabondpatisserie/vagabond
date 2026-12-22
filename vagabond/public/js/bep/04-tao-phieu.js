@@ -429,6 +429,8 @@ async function goiYSheet() {
       /* v964: nhớ món này của những đơn đặt trước nào, lưu phiếu thì các đơn đó thành Đã lên YCSX. */
       d.donDat = d.donDat || {};
       d.donDat[x.ma_hang] = ((kq.don || {})[x.ma_hang] || []).slice();
+      d.donBu = d.donBu || {};
+      d.donBu[x.ma_hang] = Number((kq.don_bu || {})[x.ma_hang]) || 0;
       them++;
     });
     dong();
@@ -677,14 +679,16 @@ function addPhoto(file) {
 }
 
 /* THUẦN (v964): {món: [đơn]} của gợi ý thành {đơn: [món]} chỉ với món còn trong phiếu. */
-function donDatCuaPhieu(donDat, items) {
-  var ra = {};
+function donDatCuaPhieu(donDat, items, donBu) {
+  var ra = {}, bu = {}, coBu = 0;
   (items || []).forEach(function (it) {
+    if ((donBu || {})[it.item_code] > 0 && ((donDat || {})[it.item_code] || []).length) { bu[it.item_code] = donBu[it.item_code]; coBu = 1; }
     ((donDat || {})[it.item_code] || []).forEach(function (so) {
       ra[so] = ra[so] || [];
       if (ra[so].indexOf(it.item_code) < 0) ra[so].push(it.item_code);
     });
   });
+  if (coBu) ra._bu = bu;
   return Object.keys(ra).length ? JSON.stringify(ra) : '';
 }
 async function saveDraft(submitIt) {
@@ -699,7 +703,7 @@ async function saveDraft(submitIt) {
       bo_phan_yeu_cau: shortDep(d.bo_phan) || undefined,
       nguoi_yeu_cau: d.nguoi_yeu_cau || undefined,
       custom_bep_nhan: (T.key === 'Manufacture' ? d.bep_nhan : '') || undefined,
-      vgb_don_dat: (T.key === 'Manufacture' ? donDatCuaPhieu(d.donDat, d.items) : '') || undefined,
+      vgb_don_dat: (T.key === 'Manufacture' ? donDatCuaPhieu(d.donDat, d.items, d.donBu) : '') || undefined,
       items: d.items.map(function (it) {
         return {
           doctype: 'Material Request Item', item_code: it.item_code, item_name: it.item_name,

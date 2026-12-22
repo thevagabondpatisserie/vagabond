@@ -57,6 +57,8 @@ TRUONG_MOI = {
 			allow_on_submit=1),
 		dict(_RO, fieldname="vgb_ycsx_ngay", label="Ngày nhận lúc lên YCSX", fieldtype="Date", insert_after="vgb_ycsx_sl",
 			allow_on_submit=1),
+		dict(_RO, fieldname="vgb_ycsx_phan", label="Số lượng YCSX này làm cho dòng", fieldtype="Float", insert_after="vgb_ycsx_ngay",
+			allow_on_submit=1),
 	],
 	MR: [
 		dict(_RO, fieldname="vgb_don_dat", label="Đơn đặt trước của phiếu", fieldtype="Long Text", insert_after="schedule_date",
@@ -315,21 +317,22 @@ def _dong_can(ngay, ma=None):
 
 
 def goi_y_cho(ngay, bo_ma):
-	"""Nguồn "Đơn đặt trước" của Gợi ý từ hệ thống. Trả (dòng gợi ý, {mã món: [phiếu đặt]}).
+	"""Nguồn "Đơn đặt trước" của Gợi ý từ hệ thống. Trả (dòng gợi ý, {mã món: [phiếu đặt]}, {mã món: tổng cần}).
 	bo_ma: mã đã có số ở bảng Kiểm bánh (bảng đó đã trừ tồn), không cộng thêm."""
 	if not bat():
-		return [], {}
+		return [], {}, {}
 	rows = _dong_can(ngay)
 	bep = mon_bep_lam([r.item_code for r in rows])
 	rows = [r for r in rows if r.item_code in bep]
-	don = {}
+	don, tong = {}, {}
 	for r in rows:
+		tong[r.item_code] = tong.get(r.item_code, 0) + t.can_them(r)
 		if t.can_them(r) > 0 and r.parent not in don.setdefault(r.item_code, []):
 			don[r.item_code].append(r.parent)
 	ds = t.gop_goi_y(rows, bo_ma, {k: v.item_name for k, v in bep.items()})
 	for d in ds:
 		d["hinh"] = bep[d["ma_hang"]].image or ""
-	return ds, don
+	return ds, don, tong
 
 
 def _phieu_hien_tai(ten):
@@ -342,15 +345,17 @@ def _phieu_hien_tai(ten):
 
 
 def _danh_dau(r, mr):
-	frappe.db.set_value("Sales Order Item", r.name, {"vgb_ycsx": mr, "vgb_ycsx_sl": r.qty, "vgb_ycsx_ngay": r.delivery_date},
-		update_modified=False)
+	frappe.db.set_value("Sales Order Item", r.name, {"vgb_ycsx": mr, "vgb_ycsx_sl": r.qty, "vgb_ycsx_ngay": r.delivery_date,
+		"vgb_ycsx_phan": t.can_them(r)}, update_modified=False)
 
 
-def _bo_dau(mr, giu_ma=()):
+def _bo_dau(mr, dong=None):
 	dk, gt = "", [mr]
-	if giu_ma:
-		dk, gt = " and item_code not in %s", gt + [tuple(giu_ma)]
-	frappe.db.sql("update `tabSales Order Item` set vgb_ycsx = null, vgb_ycsx_sl = 0, vgb_ycsx_ngay = null where vgb_ycsx = %s" + dk,
+	if dong is not None:
+		if not dong:
+			return
+		dk, gt = " and name in %s", gt + [tuple(dong)]
+	frappe.db.sql("update `tabSales Order Item` set vgb_ycsx = null, vgb_ycsx_sl = 0, vgb_ycsx_ngay = null, vgb_ycsx_phan = 0 where vgb_ycsx = %s" + dk,
 		tuple(gt))
 
 
@@ -368,10 +373,6 @@ def khi_ycsx(doc, method=None):
 		sl = {}
 		for d in doc.items:
 			sl[d.item_code] = sl.get(d.item_code, 0) + flt(d.qty)
-		if method == "on_submit":
-			_bo_dau(doc.name, giu_ma=list(sl))
-			if frappe.db.exists("Sales Order Item", {"vgb_ycsx": doc.name}):
-				return
 		_noi(doc, sl)
 	except Exception:
 		frappe.db.rollback(save_point="vgb_ycsx_don")
@@ -379,16 +380,23 @@ def khi_ycsx(doc, method=None):
 
 
 def _noi(doc, sl):
-	rows = [r for r in _dong_can(doc.schedule_date, list(sl)) if t.can_them(r) > 0] if sl else []
-	ds = t.doc_danh_sach(doc.get("vgb_don_dat"))
-	if ds:
-		chon = {(_phieu_hien_tai(k), ma) for k, v in ds.items() for ma in v}
-		for r in rows:
-			if (r.parent, r.item_code) in chon:
-				_danh_dau(r, doc.name)
-		return
+	"""Chia số bánh THẬT của phiếu cho các đơn, lúc lập và chia lại lúc gửi (bản nháp có thể đã đổi món, số,
+	ngày). Món có trong danh sách đơn của gợi ý thì chỉ chia cho các đơn đó."""
+	dang = frappe.db.sql("""select i.name, i.item_code, i.vgb_ycsx_ngay, i.vgb_ycsx_phan from `tabSales Order Item` i
+		join `tabSales Order` s on s.name = i.parent where s.docstatus < 2 and i.vgb_ycsx = %s order by i.creation, i.idx""", (doc.name,), as_dict=True)
+	lech = [r for r in dang if r.item_code not in sl or str(r.vgb_ycsx_ngay) != str(doc.schedule_date)]
+	_bo_dau(doc.name, [r.name for r in lech])
+	dang = [r for r in dang if r not in lech]
+	rows = _dong_can(doc.schedule_date, list(sl)) if sl else []
+	chon, bu = {}, t.doc_bu(doc.get("vgb_don_dat"))
+	for k, v in t.doc_danh_sach(doc.get("vgb_don_dat")).items():
+		for ma in v:
+			chon.setdefault(ma, set()).add(_phieu_hien_tai(k))
 	for ma, so_luong in sl.items():
-		for r in t.chon_theo_so([x for x in rows if x.item_code == ma], so_luong):
+		bo, them = t.chia_lai([r for r in dang if r.item_code == ma],
+			[r for r in rows if r.item_code == ma and (ma not in chon or r.parent in chon[ma])], so_luong + (bu.get(ma, 0) if ma in chon else 0))
+		_bo_dau(doc.name, [r.name for r in bo])
+		for r in them:
 			_danh_dau(r, doc.name)
 
 
@@ -446,7 +454,7 @@ def da_bao_bep(so=None):
 	if not d or not (d.vgb_pc_id or d.vgb_cht_ma):
 		frappe.throw("Không thấy đơn đặt trước này.")
 	if d.docstatus == 2:
-		frappe.db.sql("update `tabSales Order Item` set vgb_ycsx = null, vgb_ycsx_sl = 0, vgb_ycsx_ngay = null where parent = %s", (d.name,))
+		frappe.db.sql("update `tabSales Order Item` set vgb_ycsx = null, vgb_ycsx_sl = 0, vgb_ycsx_ngay = null, vgb_ycsx_phan = 0 where parent = %s", (d.name,))
 	else:
 		frappe.db.sql("""update `tabSales Order Item` set vgb_ycsx_sl = qty, vgb_ycsx_ngay = delivery_date
 			where parent = %s and ifnull(vgb_ycsx, '') != ''""", (d.name,))

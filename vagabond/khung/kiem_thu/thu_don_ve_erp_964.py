@@ -67,6 +67,25 @@ def _tt():
 		["", "chua", "mot_phan", "du", "doi", "doi", "doi", "doi", "", "doi"])
 
 
+@ca("v964 Codex #948: phiếu chia theo số thật: hạ số thì bỏ đơn không còn đủ, thêm số thì chia tiếp; phần đã có bánh sẵn tính vào; gửi lại y nguyên thì không đổi")
+def _chia():
+	a, b = _r(qty=2, name="a"), _r(qty=4, name="b")
+
+	def chay(dang, ung, phu):
+		bo, them = t.chia_lai(dang, ung, phu)
+		return [r["name"] for r in bo], [r["name"] for r in them]
+	la("đơn 2 và 4, hạ còn 1", chay([], [a, b], 1), ([], []))
+	la("đủ 6", chay([], [a, b], 6), ([], ["a", "b"]))
+	da = [dict(_r(qty=2, mr="M", sl=2, name="a"), vgb_ycsx_phan=2), dict(_r(qty=4, mr="M", sl=4, name="b"), vgb_ycsx_phan=4)]
+	la("gửi y nguyên", chay(da, da, 6), ([], []))
+	la("nháp hạ còn 2", chay(da, da, 2), (["b"], []))
+	la("nháp tăng", chay(da[:1], da[:1] + [b], 6), ([], ["b"]))
+	la("nháp tăng chưa đủ: phần đã chia không tính lại lần nữa", chay(da[:1], da[:1] + [b], 5), ([], []))
+	la("đơn vừa tăng số sau khi lập nháp: giữ dấu cũ, phần thêm chờ", chay([dict(da[0], qty=5)], [dict(da[0], qty=5)], 2), ([], []))
+	la("bù", [t.doc_bu(x) for x in ('{"S": ["A"], "_bu": {"A": 3, "B": -1}}', '{"S": ["A"]}', "hỏng", None, '{"_bu": [1]}')], [{"A": 3.0, "B": 0.0}, {}, {}, {}, {}])
+	la("bù không lẫn vào danh sách đơn", t.doc_danh_sach('{"S": ["A"], "_bu": {"A": 3}}'), {"S": ["A"]})
+
+
 @ca("v964 phiếu lập tay: phủ đơn nhận trước, dừng ở đơn không phủ trọn; dòng đã đủ thì bỏ qua")
 def _tay():
 	rows = [_r(qty=2, name="1"), _r(qty=1, mr="M", sl=1, name="2"), _r(qty=3, name="3"), _r(qty=1, name="4")]
@@ -157,6 +176,7 @@ def _js():
 		"\n".join(_ham_js(s63, x) for x in ("sddYcKhoa", "sddYcTen", "sddYcChip", "sddKhoi", "sddDongXem", "sddKhoiErp")) + """
 process.stdout.write(JSON.stringify({
  p: donDatCuaPhieu({ A: ['S1', 'S2'], B: ['S1'], C: ['S3'] }, [{ item_code: 'A' }, { item_code: 'B' }, { item_code: 'A' }]),
+ bu: donDatCuaPhieu({ A: ['S1'], B: ['S1'] }, [{ item_code: 'A' }], { A: 3, B: 2 }),
  trong: [donDatCuaPhieu(null, [{ item_code: 'A' }]), donDatCuaPhieu({ A: ['S1'] }, [])],
  k: [{ tt: 'cho_giao', ycsx: 'chua' }, { tt: 'da_giao', ycsx: 'du' }, { tt: 'da_huy', ycsx: 'doi' }, { tt: 'da_huy', ycsx: 'chua' }, { tt: 'cho_giao', erp_loi: 'x', ycsx: 'du' }, { tt: 'cho_giao' }].map(sddYcKhoa),
  chip: [sddYcChip({ tt: 'da_huy', ycsx: 'doi' }), sddYcChip({ tt: 'cho_giao' })],
@@ -166,6 +186,7 @@ process.stdout.write(JSON.stringify({
 	la("node", (r.returncode, r.stderr.decode()[-300:]), (0, ""))
 	k = json.loads(r.stdout.decode())
 	la("đơn kèm phiếu", json.loads(k["p"]), {"S1": ["A", "B"], "S2": ["A"]})
+	la("phần có bánh sẵn chỉ của món còn trong phiếu", json.loads(k["bu"]), {"S1": ["A"], "_bu": {"A": 3}})
 	la("không có gì thì rỗng", k["trong"], ["", ""])
 	la("khoá", k["k"], ["chua", "", "doi", "", "loi", ""])
 	dung("huỷ sau YCSX", "Huỷ sau YCSX" in k["chip"][0] and k["chip"][1] == "")

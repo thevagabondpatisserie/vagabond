@@ -115,6 +115,28 @@ def _vong_doi():
 		la("huỷ đơn còn nháp: giữ dấu vết", frappe.db.get_value("Sales Order", ten, "docstatus"), 2)
 
 
+def _chia_theo_so(ma, ngay, a, b, dau):
+	"""Codex #948: đơn a cần 5, đơn b cần 4, danh sách gợi ý có cả hai."""
+	ds = {_phieu(a).name: [ma], _phieu(b).name: [ma]}
+	mr = _ycsx(ma, 1, ngay, ds)
+	la("hạ còn 1: không đơn nào được phủ", (dau(a)[0], dau(b)[0]), (None, None))
+	mr.items[0].qty = 9
+	mr.save(ignore_permissions=True)
+	mr.submit()
+	la("nháp sửa lên 9 rồi gửi: chia lại, đủ cả hai", (dau(a), dau(b)), ((mr.name, 5.0), (mr.name, 4.0)))
+	mr.cancel()
+	mr = _ycsx(ma, 9, ngay, ds)
+	la("lúc lập đủ cả hai", (dau(a)[0], dau(b)[0]), (mr.name, mr.name))
+	mr.items[0].qty = 5
+	mr.save(ignore_permissions=True)
+	mr.submit()
+	la("nháp hạ còn 5 rồi gửi: bỏ dấu đơn không còn đủ bánh", sum(1 for x in (dau(a), dau(b)) if x[0]), 1)
+	mr.cancel()
+	mr = _ycsx(ma, 6, ngay, dict(ds, _bu={ma: 3}))
+	la("Kiểm bánh đã trừ 3 cái tồn: phiếu 6 phủ đơn 9", (dau(a)[0], dau(b)[0]), (mr.name, mr.name))
+	mr.delete(ignore_permissions=True)
+
+
 @ca("v964 nối YCSX: phiếu từ gợi ý đánh dấu đúng đơn, đổi số lượng thì phiếu thay thế mang dấu và báo đổi, Đã báo bếp chốt lại, huỷ YCSX bỏ dấu; phiếu tay phủ đơn theo số")
 def _noi_ycsx():
 	ma, goc = _mon(None), "THU964-" + frappe.generate_hash(length=10)
@@ -123,7 +145,7 @@ def _noi_ycsx():
 	with _Canh(ma):
 		_lam(_don(a, ma, sl=2, tt=1, ngay=ngay))
 		_lam(_don(b, ma, sl=4, tt=0, ngay=ngay))
-		ds, don = D.goi_y_cho(ngay, set())
+		ds, don, _ = D.goi_y_cho(ngay, set())
 		la("gợi ý gộp hai đơn", ([(d["ma_hang"], d["can"]) for d in ds], sorted(don.get(ma) or [])), ([(ma, 6)], sorted([_phieu(a).name, _phieu(b).name])))
 		la("mã Kiểm bánh đã có thì không cộng thêm, vẫn biết đơn", (D.goi_y_cho(ngay, {ma})[0], len(D.goi_y_cho(ngay, {ma})[1][ma])), ([], 2))
 		mr = _ycsx(ma, 2, ngay, {_phieu(a).name: [ma]})
@@ -146,9 +168,12 @@ def _noi_ycsx():
 		mr.cancel()
 		la("huỷ YCSX bỏ dấu", dau(a)[0], None)
 		tay = _ycsx(ma, 5, ngay)
-		la("phiếu tay 5 cái phủ đơn 5, không phủ nửa đơn 4", (dau(a), dau(b)[0]), ((tay.name, 5.0), None))
+		# Cùng giờ nhận thì phiếu lập trước đứng trước: đơn b (4 cái) trước phiếu thay thế của đơn a (5 cái).
+		la("phiếu tay 5 cái phủ đơn 4, không phủ nửa đơn 5", (dau(a)[0], dau(b)), (None, (tay.name, 4.0)))
 		tay.delete(ignore_permissions=True)
-		la("xoá phiếu nháp bỏ dấu", dau(a)[0], None)
+		la("xoá phiếu nháp bỏ dấu", dau(b)[0], None)
+		_chia_theo_so(ma, ngay, a, b, dau)
+		la("xoá phiếu nháp bỏ dấu cả hai", (dau(a)[0], dau(b)[0]), (None, None))
 
 
 @ca("v964 đơn có món thiếu mã: không ra phiếu, lý do nằm ở Vận đơn, đơn khác cùng lượt vẫn vào; sửa xong thì hết báo")

@@ -19,10 +19,10 @@ KHOA = "vgb_pancake_tin"
 KHOA_TT = "vgb_pancake_tin_tt:"
 KHOA_XONG = "vgb_pancake_tin_ht:"
 CHO_MAN = 15
-# Một lượt quét tối đa chừng này giây; phần còn lại lượt sau làm tiếp từ mốc.
+# Một lượt quét tối đa chừng này giây; mốc đứng yên, lượt sau làm tiếp các hội thoại chưa xong.
 TRAN_GIAY = 45
-TRAN_TRANG_HT = 10
-TRAN_TRANG_TIN = 10
+# Lật danh sách, lật tin tới hết. Chỉ dừng vì hết giờ, và khi đó báo lỗi chứ không coi là đã đọc đủ.
+TRAN_GIAY_LAT = 90
 
 
 class LoiPancakeTin(Exception):
@@ -82,10 +82,16 @@ def tinh_trang(kenh):
 		return {}
 
 
+def _con_gio(han, viec):
+	if time.monotonic() > han:
+		raise LoiPancakeTin("Pancake trả %s quá chậm nên chưa đọc hết. Hệ thống đọc lại ở lượt sau." % viec)
+
+
 def _hoi_thoai_moi(trang, tok, tu):
-	"""Hội thoại tin nhắn đổi từ mốc tu, cũ trước. Quá trần trang thì báo để mốc không nhảy cóc."""
-	ra, cuoi = {}, None
-	for _ in range(TRAN_TRANG_HT):
+	"""Mọi hội thoại tin nhắn đổi từ mốc tu, cũ trước. Chưa lật hết mà hết giờ thì ném lỗi."""
+	ra, cuoi, han = {}, None, time.monotonic() + TRAN_GIAY_LAT
+	while True:
+		_con_gio(han, "danh sách hội thoại")
 		ts = {"type": "INBOX", "since": int(tu), "until": int(time.time()) + 60, "order_by": "updated_at"}
 		if cuoi:
 			ts["last_conversation_id"] = cuoi
@@ -96,20 +102,20 @@ def _hoi_thoai_moi(trang, tok, tu):
 		if len(ds) < P.TRANG_HT or not moi:
 			break
 		cuoi = ds[-1]["id"]
-	else:
-		frappe.log_error(title="Chat tư vấn khách: quá nhiều hội thoại Pancake một lượt",
-			message="Trang %s có hơn %d hội thoại đổi trong một lượt đọc." % (trang, TRAN_TRANG_HT * P.TRANG_HT))
 	return sorted((h for h in ra.values() if str(h.get("type") or "INBOX") == "INBOX"), key=lambda h: P.giay_utc(h.get("updated_at")))
 
 
 def _tin_cua(trang, tok, ma, tu):
 	"""Tin của một hội thoại từ mốc tu: lật trang tới khi gặp tin cũ hơn mốc."""
-	ra = []
-	for _ in range(TRAN_TRANG_TIN):
+	ra, co, han = [], set(), time.monotonic() + TRAN_GIAY_LAT
+	while True:
+		_con_gio(han, "tin của một hội thoại")
 		ts = {"current_count": len(ra)} if ra else {}
 		ds = _goi("GET", "pages/%s/conversations/%s/messages" % (trang, ma), tok, ts).get("messages") or []
+		moi = [m for m in ds if m.get("id") not in co]
+		co |= {m.get("id") for m in ds}
 		ra += ds
-		if len(ds) < P.TRANG_TIN or min(P.giay_utc(m.get("inserted_at")) for m in ds) < tu:
+		if len(ds) < P.TRANG_TIN or not moi or min(P.giay_utc(m.get("inserted_at")) for m in ds) < tu:
 			break
 	return ra
 
@@ -140,10 +146,15 @@ def _quet_kenh(c, kenh, han):
 		_ghi_o(o["tu"], tu)
 		frappe.db.commit()
 	moc = max(tu, cint(c.get(o["moc"])))
-	# giu: có hội thoại chưa đọc được thì mốc đứng lại, lượt sau đọc bù; các hội thoại khác vẫn chạy.
+	# Mốc chỉ dời khi đã đọc hết mọi hội thoại của lượt: dời giữa chừng thì tin cũ hơn mốc của hội thoại
+	# chưa tới lượt bị bỏ sót. Hội thoại đã xong nhớ ở bộ đệm nên lượt sau không đọc lại.
+	# giu: có hội thoại chưa đọc được thì mốc đứng lại, các hội thoại khác vẫn chạy.
 	n, xong_het, giu, lien = 0, True, False, 0
 	doc_tu = moc - P.LUI_GIAY
-	for h in _hoi_thoai_moi(trang, tok, doc_tu):
+	ds_ht = _hoi_thoai_moi(trang, tok, doc_tu)
+	# Lật danh sách lâu vẫn còn giờ xử lý: không thì lượt nào cũng chỉ lật mà không ghi.
+	han = max(han, time.monotonic() + 20)
+	for h in ds_ht:
 		if time.monotonic() > han:
 			xong_het = False
 			break
@@ -162,12 +173,8 @@ def _quet_kenh(c, kenh, han):
 			if not isinstance(e, LoiPancakeTin):
 				loi_gian.ghi("pancake_tin: lỗi xử lý tin %s" % kenh, frappe.get_traceback(), gio=1, fr=frappe)
 			continue
-		moi = int(P.giay_utc(doi))
-		if moi > moc and not giu:
-			moc = moi
-			_ghi_o(o["moc"], moc)
 		frappe.db.commit()
-		frappe.cache().set_value(khoa_ht, doi, expires_in_sec=3600)
+		frappe.cache().set_value(khoa_ht, doi, expires_in_sec=86400)
 	if xong_het and not giu and bat_dau > moc:
 		_ghi_o(o["moc"], bat_dau)
 		frappe.db.commit()
