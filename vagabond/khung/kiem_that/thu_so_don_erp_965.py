@@ -23,7 +23,7 @@ from vagabond import van_don as vd
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, khong_nem, la
 from vagabond.khung.kiem_that.thu_cua_thue_243 import _mon
-from vagabond.khung.kiem_that.thu_don_chat_erp_747 import _khach, _sao_ke
+from vagabond.khung.kiem_that.thu_don_chat_erp_747 import _khach, _mau_thue, _sao_ke
 from vagabond.khung.kiem_that.thu_ho_so_tt_v445 import _tk_ngan_hang
 from vagabond.khung.kiem_that.thu_sepay_mb_247 import _tai_khoan_cong_ty_moi
 
@@ -165,7 +165,7 @@ def _cua_api():
 		la("đơn ERP vẫn đọc được", C.qua(requests).get(ds + "/" + o["id"]).status_code, 200)
 
 
-@ca("v965 tiền chuyển khoản mang mã đơn: lên đơn đúng một lần dù quét lại, dòng thứ hai cộng thêm, dòng mang hai mã bỏ qua; đủ tiền thì trang QR báo đã thanh toán; dòng sao kê không bị sửa")
+@ca("v965 tiền chuyển khoản mang mã đơn: lên đơn đúng một lần dù quét lại, dòng thứ hai cộng thêm, dòng mang hai mã bỏ qua, đơn giao đã lâu thôi dò; đủ tiền thì trang QR báo đã thanh toán; dòng sao kê không bị sửa")
 def _tien():
 	ct = nen.cong_ty()
 	ma, ba = _banh(100000), _tai_khoan_cong_ty_moi(_tk_ngan_hang(ct)).name
@@ -183,6 +183,12 @@ def _tien():
 		_sao_ke(ba, 50000, "MBVCB.1.%s.CT tu 0123" % a.lower())
 		khong_nem("quét lần ba", lambda: C.quet_tien([a, b]))
 		la("đủ", (C.doc(a)["prepaid"], C.doc(a)["con_thu"], frappe.db.get_value("Vagabond Yeu Cau TT", yc.name, "tinh_trang")), (200000, 0, "Da thanh toan"))
+		for lui, mong in ((C.NGAY_DO_TIEN + 5, 0), (C.NGAY_DO_TIEN - 5, 200000)):
+			frappe.db.set_value(C.DT, b, "giao_luc", str(add_days(today(), -lui)) + " 10:00:00", update_modified=False)
+			if lui > C.NGAY_DO_TIEN:
+				_sao_ke(ba, 200000, b)
+			khong_nem("quét đơn đã giao", lambda: C.quet_tien([b]))
+			la("đơn giao %s ngày trước" % lui, C.doc(b)["prepaid"], mong)
 		g.reload()
 		la("sao kê giữ nguyên", (flt(g.unallocated_amount), len(g.payment_entries)), (150000.0, 0))
 		la("không chứng từ", _so_sach(a), (0, 0, 0))
@@ -200,8 +206,11 @@ def _hoa_don():
 		rows, thieu = ban_hang._dong_hang(o)
 		la("dòng món tính như đơn Pancake, không thiếu mã", (ban_hang._lech_pancake(o, rows), thieu), (0, []))
 		khach = _khach()
-		khong_nem("lập nháp", lambda: ban_hang._upsert_hoa_don(o, NGAY, ct, khach))
-		khong_nem("đồng bộ lại", lambda: ban_hang._upsert_hoa_don(C.doc(d), NGAY, ct, khach))
+		# Nhịp đồng bộ thật bật cờ vgb_dong_bo quanh mỗi lượt. Ngày hôm nay: ngày mười năm sau chưa có năm tài chính.
+		with patch.object(frappe.local, "vgb_dong_bo", True, create=True), patch("vagabond.hoa_don_thue_vnd.nap_mau_thue", _mau_thue(ct)), \
+				patch("vagabond.nhap_khach.khach_cho_don", lambda *a: khach):
+			khong_nem("lập nháp", lambda: ban_hang._upsert_hoa_don(o, today(), ct, khach))
+			khong_nem("đồng bộ lại", lambda: ban_hang._upsert_hoa_don(C.doc(d), today(), ct, khach))
 		ds = frappe.get_all("Sales Invoice", filters={"custom_pancake_id": d}, fields=["name", "docstatus", "grand_total", "rounded_total"])
 		la("một hoá đơn nháp bằng tổng đơn", [(x.docstatus, flt(x.rounded_total) or flt(x.grand_total)) for x in ds], [(0, 200000.0)])
 		la("không bút toán", frappe.db.count("GL Entry", {"voucher_no": ["in", [x.name for x in ds] or [""]]}), 0)

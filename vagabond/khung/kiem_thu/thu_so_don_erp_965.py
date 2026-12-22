@@ -249,3 +249,17 @@ def _cua_hang_dong():
 			um.patch.object(E, "_xem", lambda ma: {"p": {"cua_hang": "KH2"}}):
 		la("đơn mới", [c["ma"] for c in E.mo()["cua_hang"]], ["TCV"])
 		la("đơn cũ ở cửa hàng đã đóng", [c["ma"] for c in E.mo("VGB2701E0001")["cua_hang"]], ["TCV", "KH2"])
+
+
+@ca("v965 dựng đơn ở máy chủ: thẻ khung giờ và thẻ yêu cầu cùng đọc được tên, mốc giao lưu một dạng UTC, sửa không gửi ngày thì giữ mốc cũ")
+def _dung_may_chu():
+	from vagabond import cua_don as C
+
+	than = {"bill_full_name": "Khách Giả", "estimate_delivery_date": "2027-01-03T06:00:00Z", "items": [{"variation_id": "A", "quantity": 1}], "tags": [33]}
+	with um.patch.object(C, "_san_pham", lambda items: SP):
+		o, giao = C._dung({}, C._than(dict(than, api_key="bí mật")))
+		la("mốc giao", (giao, o["estimate_delivery_date"]), (GIO, S.utc_iso(GIO)))
+		la("tên thẻ", sorted(x["name"] for x in o["tags"]), sorted([C._ten_the()[33], "13h - 15h"]))
+		dung("không giữ ô lạ", "api_key" not in o)
+		o2, giao2 = C._dung(o, {"shipping_fee": 5000}, giao)
+		la("sửa phí", (giao2, o2["estimate_delivery_date"], o2["total_price_after_sub_discount"]), (GIO, S.utc_iso(GIO), 105000))

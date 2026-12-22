@@ -15,13 +15,16 @@ như trước. Phần thuần ở so_don_erp_thuan.py."""
 import json
 
 import frappe
-from frappe.utils import cint, get_datetime, now_datetime, nowdate
+from frappe.utils import add_days, cint, get_datetime, now_datetime, nowdate
 
 from vagabond import so_don_erp_thuan as t
 
 DT = t.DT
 CD = "Vagabond Cai Dat Hop Thu"
 la_ma = t.la_ma
+# Đơn giao quá số ngày này thì thôi tự dò tiền: đơn trả tiền mặt không bao giờ có dòng sao kê, giữ mãi thì
+# mỗi nhịp phải dò lại cả sổ. Tiền tới muộn hơn vẫn nằm ở màn Sao kê chưa có chứng từ cho kế toán.
+NGAY_DO_TIEN = 45
 
 
 # ---------------------------------------------------------------- công tắc
@@ -163,7 +166,7 @@ def _san_pham(items):
 def _ten_the():
 	from vagabond.don_hang import TEN_THE
 
-	return dict(t.THE_GIO, **TEN_THE)
+	return {**t.THE_GIO, **TEN_THE}
 
 
 def _giao_vn(o):
@@ -310,11 +313,11 @@ def tim(p):
 def quet_tien(chi=None):
 	"""Mỗi 5 phút: dòng sao kê mang mã đơn ERP thì ghi số đã trả lên đơn, trang QR của khách chuyển sang
 	Đã thanh toán. Việc Pancake từng làm với tài khoản ảo. Chỉ ghi trên đơn, không lập chứng từ.
-	chi: danh sách mã đơn (ca kiểm)."""
+	Đơn đã qua ngày giao NGAY_DO_TIEN ngày thì thôi dò. chi: danh sách mã đơn (ca kiểm)."""
 	from vagabond.ban_hang import _sepay_theo_don
 	from vagabond.lib import cfg
 
-	loc = {"trang_thai": ["not in", list(t.DA_HUY)]}
+	loc = {"trang_thai": ["not in", list(t.DA_HUY)], "giao_luc": [">=", add_days(nowdate(), -NGAY_DO_TIEN)]}
 	if chi is not None:
 		loc["name"] = ["in", list(chi) or [""]]
 	ds = [r.name for r in frappe.get_all(DT, filters=loc, fields=["name", "phai_tra", "da_tra"], order_by="creation desc",
