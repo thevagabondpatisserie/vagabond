@@ -538,3 +538,178 @@ async function inNgamTinhTrang(diem) {
     tuyen: IN_QZ.tuyen
   };
 }
+
+/* ---------------- Bill bếp (v948, anh Việt 22/12/2026)
+   Yêu cầu sản xuất ghi sổ là máy in bill ở bếp tự in, như quán ăn. Màn này để xem bill nào đã ra
+   giấy, in lại, và cài máy in cho từng bếp. Máy chủ: vagabond/in_bep.py. Tiền tố bb. */
+var BB = { tt: '', bep: '', ngay: '0', tim: '' };
+var BB_TEN = 'Bill bếp', BB_CAI = 'Cài đặt máy in bếp';
+var BB_TT = [{ k: 'Chờ in', ten: 'Chờ in' }, { k: 'Đang in', ten: 'Đang in' }, { k: 'Đã in', ten: 'Đã in' }, { k: 'Bỏ qua', ten: 'Bỏ qua' }];
+var BB_NGAY = [{ k: '0', ten: 'Hôm nay' }, { k: '6', ten: '7 ngày' }, { k: '29', ten: '30 ngày' }];
+
+function bbTrong(ic, chu) { return '<div class="emp"><div class="e1">' + ic + '</div><div>' + h(chu) + '</div></div>'; }
+
+/* THUẦN: chip trạng thái của một dòng [chữ, nền, viền, màu chữ]. */
+function bbChip(d) {
+  if (d.trang_thai === 'Đã in') return ['Đã in', '#ecfdf3', '#a6f4c5', '#05603a'];
+  if (d.trang_thai === 'Bỏ qua') return ['Bỏ qua', '#f8fafc', '#e2e8f0', '#64748b'];
+  if (d.loi) return ['Chưa in được', '#fef2f2', '#fecaca', '#b3261e'];
+  return [d.trang_thai, '#fffbeb', '#fcd34d', '#92400e'];
+}
+function bbChipHtml(c) {
+  return '<span style="background:' + c[1] + ';border:1px solid ' + c[2] + ';color:' + c[3] +
+    ';border-radius:20px;padding:2px 9px;font-size:13px;white-space:nowrap;display:inline-block;line-height:1.5">' + h(c[0]) + '</span>';
+}
+
+/* THUẦN: lọc theo chip và ô tìm; bo là họ chip bỏ qua khi đếm cho chính họ đó. */
+function bbLoc(ds, bo) {
+  return (ds || []).filter(function (d) {
+    return (bo === 'tt' || !BB.tt || d.trang_thai === BB.tt) && (bo === 'bep' || !BB.bep || d.bep === BB.bep) &&
+      (!BB.tim || vgbKhop([d.phieu, d.mon, d.ai, d.bep], BB.tim));
+  });
+}
+
+function bbDong(d) {
+  var dau = d.loai === 'In thử' ? 'Tờ in thử' : (d.loai === 'Huỷ' ? 'HUỶ: ' : '') + (d.mon || d.phieu) + (d.so_mon > 2 ? ' và ' + (d.so_mon - 2) + ' món nữa' : '');
+  var phu = [d.bep, d.can ? 'cần ' + dmy(d.can) : '', d.ai].filter(Boolean).join(' · ');
+  var gio = d.trang_thai === 'Đã in' ? 'In lúc ' + d.in_luc.slice(11) : 'Gửi lúc ' + d.creation.slice(11);
+  return '<div class="it" style="display:flex;gap:10px;align-items:flex-start;padding:12px 13px;border-bottom:1px solid #eef0f3">' +
+    (d.loai === 'In thử' ? '' : anhMon(d.anh)) +
+    '<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:15px;overflow-wrap:anywhere">' + h(dau) + '</div>' +
+    '<div style="font-size:13px;color:#5a6070;margin-top:3px;overflow-wrap:anywhere">' + h(phu) + '</div>' +
+    '<div style="font-size:13px;color:#5a6070;margin-top:2px">' + (BB.ngay === '0' ? '' : dmy(d.creation) + ' · ') + gio +
+    (d.lan > 1 && d.loai !== 'In thử' ? ' · in lần ' + d.lan : '') + (d.phieu ? ' · ' + h(d.phieu) : '') + '</div>' +
+    '<div style="margin-top:6px">' + bbChipHtml(bbChip(d)) +
+    (d.huy && d.loai !== 'Huỷ' ? ' ' + bbChipHtml(['Phiếu đã huỷ', '#f8fafc', '#e2e8f0', '#64748b']) : '') + '</div>' +
+    (d.loi ? '<div style="font-size:13px;color:' + (d.trang_thai === 'Bỏ qua' ? '#64748b' : '#b3261e') + ';margin-top:5px">' + h(d.loi) + '</div>' : '') + '</div>' +
+    (d.loai !== 'In thử' && (d.trang_thai === 'Đã in' || d.trang_thai === 'Bỏ qua') ?
+      '<button class="btn gh" data-bblai="' + h(d.name) + '" style="flex:0 0 auto;width:auto;margin:0;min-height:44px;padding:0 12px;font-size:14px;white-space:nowrap">In lại</button>' : '') + '</div>';
+}
+
+/* Câu tình trạng ở đầu màn: máy in chưa chạy thì người bếp phải biết ngay để quay lại đọc Zalo. */
+function bbTinhTrang(kq) {
+  var bat = (kq.may || []).filter(function (m) { return m.bat; });
+  var xanh = kq.hop.mau === 'xanh';
+  var c = !bat.length ? ['Chưa bật máy in', '#f8fafc', '#e2e8f0', '#64748b'] :
+    [kq.hop.chu, xanh ? '#ecfdf3' : '#fef2f2', xanh ? '#a6f4c5' : '#fecaca', xanh ? '#05603a' : '#b3261e'];
+  return '<div class="card" style="padding:12px 13px">' + bbChipHtml(c) +
+    '<div style="font-size:14px;color:#344054;line-height:1.5;margin-top:7px">' +
+    (!bat.length ? 'Chưa bếp nào dùng máy in bill. Đọc Yêu cầu sản xuất trên Zalo hoặc trong app như trước.' :
+      xanh ? 'Phiếu mới tự ra giấy ở ' + h(bat.map(function (m) { return m.bep; }).join(', ')) + '.' :
+        'Máy tính chạy chương trình in đang tắt hoặc mất mạng. Mở máy lên là bill tự in bù. Trong lúc chờ, đọc phiếu trên Zalo.') + '</div>' +
+    (kq.duoc_cai ? '<button class="btn gh" id="bbCai" style="margin:10px 0 0;min-height:44px">⚙️ Cài đặt máy in</button>' : '') + '</div>';
+}
+
+async function scrBillBep() {
+  frame(BB_TEN, bbTrong('⏳', 'Đang đọc danh sách bill...'));
+  var conMan = vgbManNay(scrBillBep), kq;
+  try { kq = await api('vagabond.in_bep.danh_sach', { ngay: ngayCong(today(), -Number(BB.ngay)) }); }
+  catch (e) {
+    if (!conMan()) return;
+    frame(BB_TEN, bbTrong('⚠️', errMsg(e)) + '<button class="btn gh" id="bbThu" style="min-height:44px">Thử lại</button>');
+    document.getElementById('bbThu').onclick = scrBillBep;
+    return;
+  }
+  if (!conMan()) return;
+  /* Chip và ô tìm lọc trên danh sách đã đọc, chỉ đổi ngày mới hỏi lại máy chủ. */
+  function ve() {
+    var ds = bbLoc(kq.ds);
+    var cc = { ma: 'bb', cuon: true,
+      ho: [{ k: 'tt', ds: BB_TT, dem: dsDemTheo(bbLoc(kq.ds, 'tt'), function (d) { return d.trang_thai; }), chon: BB.tt, tatCa: 'Mọi bill', mau: '#0d9488', hienDu: true },
+        { k: 'bep', ds: kq.may.map(function (m) { return { k: m.bep, ten: m.bep }; }), dem: dsDemTheo(bbLoc(kq.ds, 'bep'), function (d) { return d.bep; }), chon: BB.bep, tatCa: 'Mọi bếp' },
+        { k: 'ngay', ds: BB_NGAY, chon: BB.ngay, mau: '#0369a1' }],
+      tim: { gt: BB.tim, goiY: 'Tìm món, mã phiếu, người gửi' } };
+    frame(BB_TEN, bbTinhTrang(kq) + dsCongCu(cc) + '<div class="sec">' + ds.length + ' bill</div><div class="card" id="bbDs">' +
+      (ds.length ? ds.map(bbDong).join('') : bbTrong('🧾', kq.ds.length ? 'Không có bill nào khớp bộ lọc.' : 'Chưa có bill nào. Có Yêu cầu sản xuất mới là bill hiện ở đây.')) + '</div>');
+    dsCongCuNoi(document.getElementById('vgbBody'), cc, function (ho, k) {
+      BB[ho] = k;
+      if (ho === 'ngay') scrBillBep(); else ve();
+    });
+    var cai = document.getElementById('bbCai');
+    if (cai) cai.onclick = function () { go(scrBillBepCai); };
+    document.getElementById('bbDs').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-bblai]');
+      if (b) bbInLai(kq.ds.filter(function (d) { return d.name === b.getAttribute('data-bblai'); })[0]);
+    });
+  }
+  ve();
+}
+
+async function bbInLai(d) {
+  if (!d || !await confirmSheet('In lại bill này?', 'Bill ra ở máy in ' + d.bep + ', có dòng IN LẠI để bếp không làm hai lần.', 'In lại')) return;
+  await bbGoi('in_lai', { ten: d.name }, scrBillBep);
+}
+
+/* Gọi một việc rồi vẽ lại màn; máy chủ trả câu nào thì báo câu đó. */
+async function bbGoi(ham, bien, xong) {
+  busy(true);
+  try {
+    var r = await api('vagabond.in_bep.' + ham, bien);
+    busy(false);
+    if (r && r.cau) toast(r.cau);
+    if (xong) xong(r);
+  } catch (e) { busy(false); toast(errMsg(e)); }
+}
+
+async function scrBillBepCai() {
+  frame(BB_CAI, bbTrong('⏳', 'Đang đọc cài đặt...'));
+  var conMan = vgbManNay(scrBillBepCai), kq;
+  try { kq = await api('vagabond.in_bep.danh_sach', { ngay: today() }); }
+  catch (e) { if (conMan()) frame(BB_CAI, bbTrong('⚠️', errMsg(e))); return; }
+  if (conMan()) bbVeCai(kq);
+}
+
+function bbVeCai(kq) {
+  var tt = kq.hop, xanh = tt.mau === 'xanh';
+  var html = '<div class="card" style="padding:12px 13px"><b style="font-size:15px">Chương trình in trên máy tính của Sales</b>' +
+    '<div style="margin-top:7px">' + bbChipHtml([tt.chu, xanh ? '#ecfdf3' : '#fef2f2', xanh ? '#a6f4c5' : '#fecaca', xanh ? '#05603a' : '#b3261e']) + '</div>' +
+    '<div style="font-size:14px;color:#5a6070;line-height:1.5;margin-top:7px">Chạy ngầm trên máy tính chung mạng với máy in, lấy bill về in. Cài một lần, dán khoá bên dưới vào.</div>' +
+    '<button class="btn gh" id="bbKhoa" style="margin:10px 0 0;min-height:44px">' + (tt.co_khoa ? 'Tạo khoá mới' : 'Tạo khoá cho chương trình in') + '</button></div>';
+  kq.may.forEach(function (m, i) {
+    var goiY = tt.tim_thay.filter(function (ip) { return ip !== m.ip; });
+    html += '<div class="sec">' + h(m.bep) + '</div><div class="card" style="padding:12px 13px" data-bbmay="' + i + '">' +
+      '<div style="font-size:14px;color:#344054;margin-bottom:6px">Địa chỉ máy in trong mạng</div>' +
+      '<input class="tin" data-bbip="' + i + '" inputmode="decimal" placeholder="Ví dụ 192.168.1.50" aria-label="Địa chỉ máy in ' + h(m.bep) + '" value="' + h(m.ip) + '" style="height:46px;width:100%;box-sizing:border-box">' +
+      (goiY.length ? '<div style="font-size:13px;color:#5a6070;margin:8px 0 5px">Máy in tìm thấy trong mạng, chạm để chọn</div>' + kmHangChip(goiY.map(function (ip) {
+        return posChipNut('data-bbchon="' + i + '|' + h(ip) + '"', h(ip), false, false, '#4338ca'); }).join('')) : '') +
+      '<label style="display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;margin-top:6px"><input type="checkbox" data-bbbat="' + i + '"' + (m.bat ? ' checked' : '') + ' style="width:22px;height:22px">Tự in khi có Yêu cầu sản xuất</label>' +
+      '<label style="display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px"><input type="checkbox" data-bbkeu="' + i + '"' + (m.keu ? ' checked' : '') + ' style="width:22px;height:22px">Máy in kêu khi ra bill, đơn GẤP kêu lâu hơn</label>' +
+      '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" data-bbluu="' + i + '" style="margin:0;min-height:44px;flex:1">Lưu</button>' +
+      (m.bat ? '<button class="btn gh" data-bbthu="' + i + '" style="margin:0;min-height:44px;flex:1">In thử</button>' : '') + '</div></div>';
+  });
+  frame(BB_CAI, html);
+  var than = document.getElementById('vgbBody');
+  var o = function (ten, i) { return than.querySelector('[data-' + ten + '="' + i + '"]'); };
+  document.getElementById('bbKhoa').onclick = function () { bbTaoKhoa(tt.co_khoa); };
+  than.addEventListener('click', function (e) {
+    var c = e.target.closest('[data-bbchon]'), l = e.target.closest('[data-bbluu]'), t = e.target.closest('[data-bbthu]'), i;
+    if (c) { i = c.getAttribute('data-bbchon').split('|'); o('bbip', i[0]).value = i[1]; }
+    if (l) {
+      i = l.getAttribute('data-bbluu');
+      bbGoi('luu_may', { bep: kq.may[i].bep, ip: o('bbip', i).value.trim(), bat: o('bbbat', i).checked ? 1 : 0, keu: o('bbkeu', i).checked ? 1 : 0 },
+        function () { toast('Đã lưu máy in ' + kq.may[i].bep); scrBillBepCai(); });
+    }
+    if (t) bbGoi('in_thu', { bep: kq.may[t.getAttribute('data-bbthu')].bep });
+  });
+}
+
+async function bbTaoKhoa(daCo) {
+  if (daCo && !await confirmSheet('Tạo khoá mới?', 'Khoá đang dùng hết hiệu lực ngay. Máy tính đang in phải dán lại khoá mới thì mới in tiếp.', 'Tạo khoá mới', true)) return;
+  await bbGoi('tao_khoa', {}, function (r) {
+    var ov = document.createElement('div'); ov.className = 'sh';
+    ov.innerHTML = '<div class="shb" style="padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 16px)">' +
+      '<div style="font-size:17px;font-weight:700;margin-bottom:8px">Khoá cho chương trình in</div>' +
+      '<div style="font-size:15px;color:#5a6070;line-height:1.5;margin-bottom:12px">Chỉ hiện một lần. Sao chép rồi dán vào cửa sổ cài đặt trên máy tính của Sales.</div>' +
+      '<input class="tin" id="bbKhoaO" readonly aria-label="Khoá" style="height:46px;width:100%;box-sizing:border-box">' +
+      '<button class="btn" id="bbKhoaChep" style="margin-top:12px;min-height:44px">Sao chép</button>' +
+      '<button class="btn gh" id="bbKhoaDong" style="margin-top:9px;min-height:44px">Đã dán xong, đóng</button></div>';
+    document.body.appendChild(ov);
+    var oKhoa = ov.querySelector('#bbKhoaO');
+    oKhoa.value = r.khoa;
+    ov.querySelector('#bbKhoaChep').onclick = function () {
+      oKhoa.select();
+      navigator.clipboard.writeText(r.khoa).then(function () { toast('Đã sao chép'); }, function () { toast('Chạm giữ vào ô khoá để sao chép'); });
+    };
+    ov.querySelector('#bbKhoaDong').onclick = function () { ov.remove(); scrBillBepCai(); };
+  });
+}

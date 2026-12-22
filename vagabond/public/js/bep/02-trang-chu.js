@@ -169,7 +169,8 @@ async function tcDungHtml(can) {
       /* v880: ô riêng cho phiếu đề xuất công thức (trước chỉ là nút ở đáy Danh mục công thức). */
       card('📝', 'Đề xuất công thức', 'Chụp trang sổ công thức, máy đọc thành phiếu, gửi Kế toán duyệt', 0, 'DXCT') +
       /* v929 (anh Việt 21/12/2026): bếp ghi giấy, chụp gửi quản lý, máy nhập. Tự in mẫu giấy tại đây. */
-      card('🖨️', 'In giấy cho bếp', 'Sổ lệnh sản xuất, sổ kho bếp, danh mục bán thành phẩm, phiếu cân mẻ in sẵn công thức', 0, 'INGIAY') + '</div>';
+      card('🖨️', 'In giấy cho bếp', 'Sổ lệnh sản xuất, sổ kho bếp, danh mục bán thành phẩm, phiếu cân mẻ in sẵn công thức', 0, 'INGIAY') +
+      card('🧾', 'Bill bếp', 'Yêu cầu sản xuất tự in ra giấy ở bếp: xem bill đã ra, in lại, cài máy in', 0, 'BILLBEP') + '</div>';
   } else if (ctXemDuoc()) {
     /* Quay Bar va ke toan gia thanh KHONG phai bep: ho khong co viec gi voi
        Bang bep hay Lenh san xuat, chi can dung mot the Cong thuc. Nguoi bep
@@ -775,9 +776,9 @@ var VGB_NHOM = [
   },
   {
     k: 'SX', ten: 'Sản xuất', icon: '🧑‍🍳',
-    keys: ['Manufacture', 'KIT', 'MFG', 'KHSX', 'INGIAY', 'BTPO', 'CTBOM', 'DXCT', 'TIEC', 'EVSAP', 'DXMON'],
+    keys: ['Manufacture', 'KIT', 'MFG', 'KHSX', 'INGIAY', 'BILLBEP', 'BTPO', 'CTBOM', 'DXCT', 'TIEC', 'EVSAP', 'DXMON'],
     nhom: [
-      { t: 'Việc bếp hôm nay', p: '', keys: ['KIT', 'Manufacture', 'MFG', 'INGIAY'] },
+      { t: 'Việc bếp hôm nay', p: '', keys: ['KIT', 'Manufacture', 'MFG', 'INGIAY', 'BILLBEP'] },
       { t: 'Kế hoạch', p: '', keys: ['KHSX', 'TIEC', 'EVSAP'] },
       { t: 'Công thức', p: '', keys: ['CTBOM', 'DXCT', 'BTPO', 'DXMON'] }
     ]
@@ -2292,6 +2293,7 @@ var VGB_DUONG = {
   'bien-dong-nhan-su': 'NSBD',
   'bien-nhan-nop-tien-mat': 'BNTM',
   'bien-tap-menu': 'BTM',
+  'bill-bep': 'BILLBEP',
   'but-toan': 'BT',
   'cai-dat-cham-cong': 'NSCDC',
   'cai-dat-cuoi-ngay': 'CDCN',
@@ -2691,6 +2693,7 @@ function vgbGo(k) {
   if (k === 'CTNHATKY') return go(scrCongThucNhatKy);
   if (k === 'KHSX') return go(scrKeHoachSX);
   if (k === 'INGIAY') return go(scrInGiay);
+  if (k === 'BILLBEP') return go(scrBillBep);
   if (k === 'TIEC') return go(scrDonTiec);
   if (k === 'EVT') return go(scrDonEvent);
   if (k === 'EVSAP') return go(scrEventSapToi);

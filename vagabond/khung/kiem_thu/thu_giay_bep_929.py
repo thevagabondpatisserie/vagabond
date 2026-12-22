@@ -277,5 +277,5 @@ def _o():
 		m = f.read()
 	dung("có trong danh mục màn", ("INGIAY", "In giấy cho bếp", None) in MAN)
 	dung("có nhánh mở màn", "if (k === 'INGIAY') return go(scrInGiay);" in m)
-	dung("nằm trong nhóm Việc bếp hôm nay", "keys: ['KIT', 'Manufacture', 'MFG', 'INGIAY']" in m)
+	dung("nằm trong nhóm Việc bếp hôm nay", "keys: ['KIT', 'Manufacture', 'MFG', 'INGIAY'" in m)
 	dung("có địa chỉ riêng", "'in-giay-cho-bep': 'INGIAY'" in m)

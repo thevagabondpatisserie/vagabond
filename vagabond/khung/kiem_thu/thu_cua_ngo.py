@@ -620,6 +620,7 @@ CUA_NGO = {
 	"ke_hoach_mua.py": ["luu_du_ban", "luu_hao", "nhap_excel", "tao_yeu_cau_mua", "xem", "xuat_excel"],
 	# v859 phiếu Đề xuất công thức: tải tệp mẫu, đọc tệp Excel thành dữ liệu phiếu (không lưu).
 	"de_xuat_cong_thuc_excel.py": ["doc_excel", "mau_excel"],
+	"in_bep.py": ["lay", "bao", "danh_sach", "in_lai", "luu_may", "in_thu", "tao_khoa"],
 	"giay_bep.py": ["danh_sach_btp", "tep_in", "tom_tat_ycsx", "tep_ycsx"],
 	# v880 chụp trang sổ công thức: lưu ảnh vào phiếu nháp rồi máy đọc nền; đọc lại khi lỗi.
 	"doc_so_cong_thuc.py": ["doc_anh", "doc_lai"],

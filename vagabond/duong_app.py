@@ -293,6 +293,7 @@ MAN = (
 	("DXCT", "Đề xuất công thức", None),
 	# v929 (anh Việt 21/12/2026): bếp ghi giấy, chụp gửi, máy nhập; tự in mẫu giấy.
 	("INGIAY", "In giấy cho bếp", None),
+	("BILLBEP", "Bill bếp", None),
 	# Ke hoach san xuat trong ngay (anh Viet giao 28/08/2026). Dung Production
 	# Plan co san cua ERPNext, khong de them doctype.
 	("KHSX", "Lập kế hoạch sản xuất", None),

@@ -199,6 +199,40 @@ Hoàn tất là lúc máy trừ nguyên liệu, nhập thành phẩm. Bút toán
 - Số cân phải là số cân thật: xem mục "Ghi số cân thật để tính được hao hụt".
 - Bị chặn: xem mục "Vì sao không hoàn tất được lệnh sản xuất".
 
+## Bill bếp: Yêu cầu sản xuất tự in ra giấy
+Từ khoá: bill bếp, máy in bill, tự in, Xprinter, yêu cầu sản xuất, in lại, hết giấy, đơn gấp, phiếu huỷ, chương trình in
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp, quản lý sản xuất | Bill bếp (/bill-bep) | [[In lại]] |
+
+Có Yêu cầu sản xuất là máy in của bếp nhận tự ra bill, gửi từ đâu cũng in.
+
+**Các bước**
+1. Nghe kêu thì lấy bill. Đơn cần hôm nay có dải đen GẤP.
+2. Đếm món với dòng cuối bill, làm xong món nào tích ô món đó.
+3. Bill có dải đen HUỶ: bỏ bill cũ cùng mã phiếu, không làm.
+4. Bill mất hay mờ: Trang chủ, [[Bill bếp]], bấm [[In lại]] ở đúng dòng.
+
+**Lắp máy lần đầu (quản lý sản xuất, giám đốc)**
+1. Cắm máy in Xprinter khổ 80mm vào mạng của bếp, lắp giấy.
+2. Trong [[Bill bếp]], bấm [[Cài đặt máy in]], giám đốc bấm [[Tạo khoá cho chương trình in]].
+3. Cài chương trình in trên máy tính của Sales (chung mạng), dán khoá.
+4. Chạm địa chỉ máy in tìm thấy, tích [[Tự in khi có Yêu cầu sản xuất]], bấm [[Lưu]] rồi [[In thử]].
+
+**Vì sao bill chưa ra**
+| Máy báo | Cách gỡ |
+|---|---|
+| Chương trình in mất kết nối | Mở máy tính của Sales, xem mạng; bill tự in bù |
+| Máy in hết giấy, Máy in đang mở nắp | Thay giấy, đóng nắp; khoảng 30 giây sau bill tự ra |
+| Không nối được máy in | Bật máy in, xem dây mạng |
+
+**Lưu ý**
+- Bill chờ quá 5 phút thì Zalo báo nhóm nhận tin Yêu cầu sản xuất mới.
+- Bill ghi IN LẠI, xem đã có bill này chưa: so mã phiếu, bỏ tờ thừa.
+- Phiếu đã qua ngày cần thì không in bù (Bỏ qua).
+- Bill không thay Sổ lệnh sản xuất, Sổ kho bếp và phiếu cân mẻ. Đơn event chưa ra bill.
+
 ## In giấy cho bếp
 Từ khoá: in giấy, phiếu máy soạn, yêu cầu sản xuất, sổ lệnh sản xuất, sổ kho bếp, danh mục bán thành phẩm, danh mục nguyên liệu, phiếu cân mẻ, món mới, event
 

@@ -1201,6 +1201,9 @@ for _dt_v611, _sk_v611, _ham_v611 in (
 	("Material Request", "on_submit", "vagabond.tin_kho.khi_co_yeu_cau_sx"),
 	("Material Request", "on_submit", "vagabond.tin_kho.khi_co_yeu_cau_chuyen"),
 	("Material Request", "on_cancel", "vagabond.tin_kho.khi_huy_yeu_cau_sx"),
+	# v948: Yêu cầu sản xuất tự in ra bill ở bếp.
+	("Material Request", "on_submit", "vagabond.in_bep.khi_gui"),
+	("Material Request", "on_cancel", "vagabond.in_bep.khi_huy"),
 ):
 	_cu_v611 = doc_events.setdefault(_dt_v611, {}).get(_sk_v611, [])
 	doc_events[_dt_v611][_sk_v611] = ([_cu_v611] if isinstance(_cu_v611, str) else list(_cu_v611)) + [_ham_v611]
@@ -1209,6 +1212,9 @@ scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("v
 scheduler_events.setdefault("cron", {}).setdefault("30 20 * * *", []).append("vagabond.tin_kho.nhac_ycsx_ngay_mai")
 scheduler_events.setdefault("cron", {}).setdefault("40 5 * * *", []).append("vagabond.tin_kho.nhac_ycdc_treo")
 scheduler_events.setdefault("cron", {}).setdefault("0 8 * * *", []).append("vagabond.tin_ban_hang.nhac_tien_chua_gan")
+
+scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.in_bep.kiem_ket")
+scheduler_events.setdefault("cron", {}).setdefault("30 3 * * *", []).append("vagabond.in_bep.don_so")
 
 # v613 (anh Việt 27/10/2026): tin Zalo tồn kho, sản xuất (có ảnh bảng) và từng bước duyệt
 # phiếu chi APP. Phiếu chi báo ở cả on_update (app lưu bước rồi mới ghi sổ) lẫn on_submit

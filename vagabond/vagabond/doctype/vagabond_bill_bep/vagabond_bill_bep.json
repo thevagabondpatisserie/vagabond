@@ -1,0 +1,141 @@
+{
+ "actions": [],
+ "creation": "2026-12-22 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "khoa",
+  "phieu",
+  "bep",
+  "loai",
+  "lan",
+  "trang_thai",
+  "cho_den",
+  "da_giao",
+  "nghi_trung",
+  "giao",
+  "in_luc",
+  "so_lan_loi",
+  "loi",
+  "nguoi_in_lai"
+ ],
+ "fields": [
+  {
+   "fieldname": "khoa",
+   "fieldtype": "Data",
+   "label": "Khoá chống trùng",
+   "unique": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "phieu",
+   "fieldtype": "Data",
+   "label": "Phiếu yêu cầu sản xuất",
+   "read_only": 1,
+   "search_index": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "bep",
+   "fieldtype": "Data",
+   "label": "Bếp",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "loai",
+   "fieldtype": "Select",
+   "label": "Loại bill",
+   "options": "Mới\nHuỷ\nIn thử",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "lan",
+   "fieldtype": "Int",
+   "label": "Lần in",
+   "read_only": 1
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "options": "Chờ in\nĐang in\nĐã in\nBỏ qua",
+   "read_only": 1,
+   "search_index": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cho_den",
+   "fieldtype": "Datetime",
+   "label": "Giao lại sau lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "da_giao",
+   "fieldtype": "Check",
+   "label": "Đã giao cho chương trình in",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nghi_trung",
+   "fieldtype": "Check",
+   "label": "Có thể đã ra giấy",
+   "read_only": 1
+  },
+  {
+   "fieldname": "giao",
+   "fieldtype": "Data",
+   "label": "Mã lượt giao",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "in_luc",
+   "fieldtype": "Datetime",
+   "label": "In xong lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "so_lan_loi",
+   "fieldtype": "Int",
+   "label": "Số lần in hỏng",
+   "read_only": 1
+  },
+  {
+   "fieldname": "loi",
+   "fieldtype": "Data",
+   "label": "Lý do chưa in",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi_in_lai",
+   "fieldtype": "Data",
+   "label": "Người bấm in",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-22 14:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Bill Bep",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Manufacturing Manager",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "hash",
+ "description": "Sổ bill bếp"
+}
