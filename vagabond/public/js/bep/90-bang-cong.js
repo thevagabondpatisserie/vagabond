@@ -139,7 +139,7 @@ function bcVe() {
           var t = x.tong;
           return '<div role="button" tabindex="0" data-phim="1" data-bcnguoi="' + h(x.nhan_vien) + '" style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:60px;padding:10px 0;cursor:pointer;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' +
             '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + h(x.ho_ten) + '</div><div style="font-size:13px;color:var(--ui-text-2,#475467)">' +
-            h([t.cong + ' công', t.gio + ' giờ', t.gio_ps != null && t.can_ps_gio != null ? 'phát sinh ' + bcSo(t.gio_ps) + '/' + bcSo(t.can_ps_gio) + ' tiếng' + (+t.thieu_ps_gio > 0 ? ', thiếu ' + bcSo(t.thieu_ps_gio) : '') : '', t.di_muon ? 'đi muộn ' + t.di_muon + ' lần' : '', (t.quen_vao + t.quen_ra) ? 'quên chấm ' + (t.quen_vao + t.quen_ra) : '', t.nghi_phep ? 'phép ' + t.nghi_phep : ''].filter(Boolean).join(' · ')) +
+            h([t.cong + ' công', t.gio + ' giờ', t.gio_ps != null && t.can_ps_gio != null ? 'phát sinh ' + bcSo(t.gio_ps) + '/' + bcSo(t.can_ps_gio) + ' tiếng' + (+t.thieu_ps_gio > 0 ? ', thiếu ' + bcSo(t.thieu_ps_gio) : '') : '', (+t.tc_15 || +t.tc_20 || +t.tc_30) ? 'tăng ca ' + bcSo((+t.tc_15 || 0) + (+t.tc_20 || 0) + (+t.tc_30 || 0)) + ' giờ' : '', t.di_muon ? 'đi muộn ' + t.di_muon + ' lần' : '', (t.quen_vao + t.quen_ra) ? 'quên chấm ' + (t.quen_vao + t.quen_ra) : '', t.nghi_phep ? 'phép ' + t.nghi_phep : ''].filter(Boolean).join(' · ')) +
             '</div></div>' + ccChip(x.chu, x.mau) + '</div>';
         }).join('') + '</div>');
     /* v712: ai xem được bảng công tháng thì xuất được Excel (tệp chỉ gồm người trong phạm vi của họ); khoá kỳ vẫn chỉ Kế toán, giám đốc. */
@@ -182,6 +182,7 @@ function bcCaVe() {
     '<div style="margin-top:8px">' + o('Giờ máy chấm', (x.vao ? 'vào ' + x.vao : 'chưa vào') + ' · ' + (x.ra ? 'ra ' + x.ra : 'chưa ra')) +
     (((x.vao_dung || '') !== (x.vao || '') || (x.ra_dung || '') !== (x.ra || '')) ? o('Giờ đang dùng tính công', (x.vao_dung ? 'vào ' + x.vao_dung : 'chưa vào') + ' · ' + (x.ra_dung ? 'ra ' + x.ra_dung : 'chưa ra')) : '') +
     o(+x.phat_sinh ? 'Giờ công' : 'Công', bcCongChu(x, x.gio_chuan_ps) || 'Chưa xong ca, chưa tính') +
+    (+x.tc_phut ? o('Tăng ca đã duyệt', otcPhut(x.tc_phut) + ', hệ số ' + bcSo(x.tc_he_so)) : '') +
     (x.ps_thang ? o('Tháng ' + String(x.ps_thang.thang || '').slice(5, 7).replace(/^0/, ''), bcSo(x.ps_thang.gio) + '/' + bcSo(x.ps_thang.can) + ' tiếng') : '') + '</div>' +
     (+x.phat_sinh ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:6px;line-height:1.5">Ca phát sinh cộng giờ cả tháng' +
       (x.ps_thang ? ', chuẩn ' + bcSo(x.ps_thang.gio_thang) + ' tiếng' + (+x.ps_thang.thieu > 0 ? ', còn thiếu ' + bcSo(x.ps_thang.thieu) + ' tiếng' : ', đã đủ') : '') +

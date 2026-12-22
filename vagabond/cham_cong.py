@@ -33,7 +33,9 @@ TEN_KIEM = {"wifi_dinh_vi": "Wifi công ty + Định vị", "wifi": "Chỉ Wifi 
 LOAI_YC = ("nghi", "di_muon", "ve_som", "doi_ca", "lam_thay", "bo_sung")
 TEN_YC = {"nghi": "Xin nghỉ", "di_muon": "Xin đi muộn", "ve_som": "Xin về sớm", "doi_ca": "Đổi ca",
 	"lam_thay": "Nhờ làm thay", "bo_sung": "Bổ sung công", "phat_sinh": "Ca phát sinh",
-	"thiet_bi": "Thiết bị mới", "khuon_mat": "Ảnh khuôn mặt", "xac_nhan": "Xác nhận lượt chấm"}
+	"thiet_bi": "Thiết bị mới", "khuon_mat": "Ảnh khuôn mặt", "xac_nhan": "Xác nhận lượt chấm", "tang_ca": "Tăng ca"}
+# v957: ở lại tối đa 4 giờ sau giờ hết ca vẫn chấm ra được đúng ca đó (khi bật Tăng ca).
+TC_CA_PHUT = 240
 
 MAC_DINH = {
 	"kiem": "wifi_dinh_vi",
@@ -85,6 +87,11 @@ MAC_DINH = {
 	# mỗi tháng cũng chặn. Hai công tắc để anh tự chỉnh; tắt thì chỉ cảnh báo, người duyệt quyết.
 	"chan_het_phep": 1,
 	"chan_vuot_thang": 1,
+	# v957: tăng ca (tang_ca.py), mặc định tắt. Ngày lễ từng năm có sẵn ở tang_ca.le_cua_nam;
+	# ngay_le: ngày thêm, bo_le: ngày có sẵn mà tiệm bỏ.
+	"tang_ca": 0,
+	"ngay_le": [],
+	"bo_le": [],
 	# v706: quyền nhân sự gán cho từng tài khoản: {email: {duyet, xep_lich, bang_cong, nhan_vien: 0/1,
 	# bo_phan: [mã bộ phận]}}; bo_phan trống là toàn tiệm.
 	"quyen": {},
@@ -98,7 +105,7 @@ GIOI_HAN = {"giu_anh_thang": (1, 36), "vao_som_phut": (0, 240), "ra_muon_phut": 
 	"ngay_khoa_ky": (0, 28), "gio_chuan_phat_sinh": (1, 12)}
 RE_THANG = re.compile(r"^(20\d\d)-(0[1-9]|1[0-2])$")
 CONG_TAC = ("cham_diem_khac", "ngoai_vi_tri_cho_duyet", "chup_anh", "chi_thiet_bi", "dung_gio_sua", "noi_tiep",
-	"dang_ky_ca", "nhac_quen_cham", "chan_het_phep", "chan_vuot_thang")
+	"dang_ky_ca", "nhac_quen_cham", "chan_het_phep", "chan_vuot_thang", "tang_ca")
 # v706: các nút nhân sự gán được cho từng tài khoản (Quyền nhân sự).
 CHUC_NS = (("duyet", "Cấp quản lý duyệt đơn"), ("xep_lich", "Xếp lịch"), ("bang_cong", "Bảng chấm công"), ("nhan_vien", "Nhân viên"))
 RE_GIO = re.compile(r"^([01]?\d|2[0-3]):([0-5]\d)$")
@@ -219,6 +226,11 @@ def _so(v, mac_dinh, gh=None, cho_none=False):
 	return n
 
 
+def chuan_ngay_le(ds):
+	"""THUẦN: danh sách ngày lễ đã khai, bỏ ngày hỏng và ngày trùng, xếp theo ngày."""
+	return sorted({str(ngay(x)) for x in (ds if isinstance(ds, list) else []) if ngay(x)})[:60]
+
+
 def lay_cai_dat(tho):
 	"""THUẦN: khối JSON cài đặt chấm công (đã lưu) gộp với mặc định. Ô 0 là 0 (is None)."""
 	tho = tho if isinstance(tho, dict) else {}
@@ -231,6 +243,8 @@ def lay_cai_dat(tho):
 			cd[k] = 1 if int(bool(tho.get(k))) else 0
 	if tho.get("kiem") in KIEM:
 		cd["kiem"] = tho["kiem"]
+	for k in ("ngay_le", "bo_le"):
+		cd[k] = chuan_ngay_le(tho.get(k))
 	if RE_THANG.match(str(tho.get("gui_luong_tu") or "")):
 		cd["gui_luong_tu"] = str(tho["gui_luong_tu"])
 	if isinstance(tho.get("theo_ca"), dict):
@@ -389,6 +403,9 @@ def kiem_cai_dat(du, cu):
 		if not RE_THANG.match(str(du["gui_luong_tu"] or "")):
 			return "Tháng bắt đầu tự gửi tệp tính lương phải dạng 2027-01.", None
 		ra["gui_luong_tu"] = str(du["gui_luong_tu"])
+	for k in ("ngay_le", "bo_le"):
+		if k in du:
+			ra[k] = chuan_ngay_le(du[k])
 	if "theo_ca" in du and isinstance(du["theo_ca"], dict):
 		ra["theo_ca"] = {k: 1 if du["theo_ca"].get(k) else 0 for k in MAC_DINH["theo_ca"]}
 	if "yeu_cau" in du and isinstance(du["yeu_cau"], dict):
@@ -839,6 +856,13 @@ def gio_dung(r, cd):
 	return vao, ra
 
 
+def ra_muon_nhat(r, cd):
+	"""THUẦN v957: số phút sau giờ hết ca còn chấm ra được cho ca đó. Bật Tăng ca thì ít nhất 4 giờ, để người ở lại
+	làm thêm không bị ghi thành Ca phát sinh mới."""
+	p = int(cd["ra_muon_phut"])
+	return max(p, TC_CA_PHUT) if cd.get("tang_ca") and not int(r.get("phat_sinh") or 0) else p
+
+
 def tinh_ca(r, cd, bay_gio, nghi_duyet=None, xin=None):
 	"""THUẦN: tình trạng một dòng lịch. r: gio_vao, gio_ra, ngay, vao_luc, ra_luc, sua_vao, sua_ra,
 	nghi_giua, cho_muon, cho_som, can_ra, he_so, loai_nv, phat_sinh, trang_thai.
@@ -872,7 +896,7 @@ def tinh_ca(r, cd, bay_gio, nghi_duyet=None, xin=None):
 			return _kq("chua_cham", 0, 0, 0, 0)
 		return _kq("nghi_khong_phep", 0, 0, 0, 0)
 	if vao and not ra:
-		if bay_gio and bay_gio < kt + datetime.timedelta(minutes=cd["ra_muon_phut"]):
+		if bay_gio and bay_gio < kt + datetime.timedelta(minutes=ra_muon_nhat(r, cd)):
 			k = _kq("dang_lam" if muon <= cho_muon else "di_muon", muon if muon > cho_muon else 0, 0, 0, 0)
 			if k["k"] == "di_muon":
 				k["chu"] = "Đi muộn %d phút" % muon
@@ -891,7 +915,7 @@ def tinh_ca(r, cd, bay_gio, nghi_duyet=None, xin=None):
 		tinh_vao = bd
 	if som and ((som <= cho_som and tc["som_trong_" + duoi]) or (som > cho_som and tc["som_qua_" + duoi])):
 		tinh_ra = kt
-	# Giờ công chỉ tính trong khung ca (vào sớm, ra trễ không cộng thêm; tăng ca chưa làm).
+	# Giờ công chỉ tính trong khung ca (vào sớm, ra trễ không cộng thêm). Tăng ca đã duyệt đi riêng: tang_ca.tinh.
 	tinh_vao = max(tinh_vao, bd)
 	tinh_ra = min(tinh_ra, kt)
 	gio = _gio(tinh_vao, tinh_ra, int(r.get("nghi_giua") or 0))
@@ -994,6 +1018,14 @@ def chon_ca_cham(dong, bay_gio, cd):
 	bay_gio = luc(bay_gio)
 	som = datetime.timedelta(minutes=cd["vao_som_phut"])
 	tre = datetime.timedelta(minutes=cd["ra_muon_phut"])
+
+	def con_ra(kt, r, sau):
+		"""Còn chấm ra cho ca r được không. Phần nới của Tăng ca dừng khi đã tới giờ chấm vào của ca kế tiếp."""
+		if bay_gio <= kt + tre:
+			return True
+		return bay_gio <= kt + datetime.timedelta(minutes=ra_muon_nhat(r, cd)) and not any(
+			b - som <= bay_gio and not y.get("vao_luc") for b, _k, y in sau)
+
 	ds = []
 	for r in dong:
 		if r.get("trang_thai") not in (DA_GUI, CHO_DUYET):
@@ -1013,9 +1045,9 @@ def chon_ca_cham(dong, bay_gio, cd):
 			bd2, kt2, x = ds[i + 1]
 			if bd2 <= kt and not x.get("vao_luc"):
 				n = (bd2, kt2, x)
-		if n and bay_gio >= n[0] and bay_gio <= n[1] + tre:
+		if n and bay_gio >= n[0] and con_ra(n[1], n[2], ds[i + 2:]):
 			return "ra", r, n[2]
-		if bay_gio <= kt + tre:
+		if con_ra(kt, r, ds[i + 1:]):
 			return "ra", r, None
 	for bd, kt, r in ds:
 		if not r.get("vao_luc") and bd - som <= bay_gio <= kt:
@@ -1070,6 +1102,10 @@ def tinh_trang_tb(ma, ds_tb):
 
 # ------------------------------------------------------------- thuần: bảng công
 
+# v957: giờ tăng ca đã duyệt theo từng hệ số, cột riêng, không cộng vào công hay giờ công.
+TC_COT = ((1.5, "tc_15"), (2.0, "tc_20"), (3.0, "tc_30"))
+
+
 def tong_hop(dong_tinh, chuan=None):
 	"""THUẦN: cộng các ca đã tính của một người trong kỳ. dong_tinh: [{k, muon, som, gio, cong, ps}].
 	v869: Ca phát sinh (ps) cộng giờ cả kỳ; chuan (chuan_thang_ps của tháng, chỉ bảng công THÁNG) đặt
@@ -1077,7 +1113,7 @@ def tong_hop(dong_tinh, chuan=None):
 	trừ theo tỉ lệ, dư không cộng. MỘT chỗ tính cho màn, tệp xuất, tệp tính lương."""
 	t = {"so_ca": 0, "cong": 0.0, "gio": 0.0, "di_muon": 0, "phut_muon": 0, "ve_som": 0, "phut_som": 0,
 		"quen_vao": 0, "quen_ra": 0, "nghi_phep": 0, "nghi_khong_phep": 0, "phat_sinh": 0, "chua_cham": 0}
-	cong_lich, cong_ps, gio_ps, co_ps, gio_tong = 0.0, 0.0, 0.0, False, 0.0
+	cong_lich, cong_ps, gio_ps, co_ps, gio_tong, tc = 0.0, 0.0, 0.0, False, 0.0, {}
 	for d in dong_tinh:
 		k = d["k"]
 		if k in ("huy", "sap_toi"):
@@ -1103,6 +1139,11 @@ def tong_hop(dong_tinh, chuan=None):
 				t[kk] += 1
 		if d.get("phat_sinh_da_duyet"):
 			t["phat_sinh"] += 1
+		if d.get("tc_phut"):
+			tc[d["tc_he_so"]] = tc.get(d["tc_he_so"], 0) + int(d["tc_phut"])
+	for hs, o in TC_COT:
+		if tc.get(hs):
+			t[o] = round(tc[hs] / 60.0, 2)
 	if co_ps and chuan:
 		con = max(0.0, float(chuan["ngay_cong"]) - cong_lich)
 		cong_ps = min(cong_ps, con)
@@ -1432,7 +1473,8 @@ def cai_dat_xem():
 	goi_y = _soat_diem_gan_day(cd)
 	if goi_y:
 		tt["diem"] = ("Cần xem %d gợi ý" % len(goi_y), "y")
-	return {"cd": ra, "ban": _ban_cd(), "tinh_trang": tt, "ds_bo_phan": bp, "ten_yc": TEN_YC, "goi_y_diem": goi_y,
+	from vagabond import tang_ca
+	return {"cd": ra, "le_san": tang_ca.le_cho_man(_hom_nay()), "ban": _ban_cd(), "tinh_trang": tt, "ds_bo_phan": bp, "ten_yc": TEN_YC, "goi_y_diem": goi_y,
 		"ten_kiem": TEN_KIEM, "ip_hien_tai_co": 1 if _ip() else 0, "ip_hien_tai": _ip(), "chuc_ns": [{"k": k, "t": t} for k, t in CHUC_NS]}
 
 
@@ -1585,7 +1627,7 @@ def _ghi_nk_cd(cu, moi):
 
 F_LICH = ["name", "ngay", "nhan_vien", "ho_ten", "bo_phan", "diem", "ca", "ten_ca", "gio_vao", "gio_ra", "nghi_giua", "cho_muon",
 	"cho_som", "can_ra", "he_so", "loai_nv", "trang_thai", "phat_sinh", "vao_luc", "ra_luc", "sua_vao", "sua_ra", "ly_do_sua",
-	"nguoi_sua", "cho_xac_nhan", "ban_luu", "nhac_vao", "nhac_ra", "nhuong_luc", "nhuong_tu", "nhuong_tu_ten", "chu_ca"]
+	"nguoi_sua", "cho_xac_nhan", "ban_luu", "nhac_vao", "nhac_ra", "nhuong_luc", "nhuong_tu", "nhuong_tu_ten", "chu_ca", "khong_tc"]
 
 
 def dong_lich(loc, chi_ma=None):
@@ -1610,6 +1652,9 @@ def tinh_nhieu(ds, cd=None, bay_gio=None):
 		t = tinh_ca(r, cd, bay_gio, x.get("nghi"), x)
 		if r.phat_sinh and r.trang_thai == DA_GUI:
 			t["phat_sinh_da_duyet"] = 1
+		if x.get("tang_ca") and t["k"] not in ("huy", "nghi_phep"):
+			from vagabond import tang_ca
+			t.update(tang_ca.tinh(r, cd, x["tang_ca"]))
 		ra.append((r, t))
 	return ra
 
@@ -1619,7 +1664,7 @@ def _cho_man_dong(r, t, hom_nay):
 		("Ca phát sinh" if r.phat_sinh else ""), "gio": "%s - %s" % (r.gio_vao or "", r.gio_ra or ""), "diem": r.diem or "",
 		"vao": str(luc(r.vao_luc) or "")[11:16], "ra": str(luc(r.ra_luc) or "")[11:16],
 		"sua_vao": str(luc(r.sua_vao) or "")[11:16], "sua_ra": str(luc(r.sua_ra) or "")[11:16],
-		"chu": t["chu"], "mau": t["mau"], "k": t["k"], "gio_cong": t["gio"], "cong": t["cong"],
+		"chu": t["chu"], "mau": t["mau"], "k": t["k"], "gio_cong": t["gio"], "cong": t["cong"], "tc_phut": t.get("tc_phut") or 0, "tc_he_so": t.get("tc_he_so") or 0,
 		"nhan_vien": r.nhan_vien, "ho_ten": r.ho_ten or "", "bo_phan": r.bo_phan or "", "trang_thai": r.trang_thai,
 		"phat_sinh": int(r.phat_sinh or 0), "cho_xac_nhan": int(r.cho_xac_nhan or 0), "nhuong": 1 if r.get("nhuong_luc") else 0}
 
@@ -1652,6 +1697,7 @@ def cua_toi(tb=None):
 	tinh = tinh_nhieu(gan, cd, bg)
 	ca = nut["ca"]
 	anh_dk = frappe.db.get_value("Vagabond Ho So Nhan Su", hs.name, ["anh_dang_ky_tt"], as_dict=True) or {}
+	from vagabond import tang_ca
 	return {
 		"co_ho_so": 1, "ho_ten": hs.ho_ten, "bay_gio": str(bg)[:16], "nut": {"viec": nut["viec"], "chu": nut["chu"]},
 		"ca": {"ma": ca.name, "ten_ca": ca.ten_ca, "gio": "%s - %s" % (ca.gio_vao, ca.gio_ra), "ten_ngay": ten_ngay(ca.ngay, hn),
@@ -1662,6 +1708,7 @@ def cua_toi(tb=None):
 		"anh_dang_ky": anh_dk.get("anh_dang_ky_tt") or "",
 		"gan_day": [_cho_man_dong(r, t, hn) for r, t in reversed(tinh) if t["k"] not in ("sap_toi",)][:7],
 		"tb_tt": tb_tt, "kiem": cd["kiem"], "viec": _viec_cua_ca(hs, [x for x in (ca, nut.get("ca2")) if x], bg),
+		"tang_ca": tang_ca.cho_man(hs, gan, cd),
 		"ban_dong_hanh": _phan_vui(hs, "ban_dong_hanh", ca, bg), "dau": _phan_vui(hs, "dau_tich_phuoc", ca, bg),
 		"nhac_hs": _nhac_ho_so(hs),
 	}
@@ -2804,7 +2851,8 @@ COT_XUAT = (("Mã nhân viên", "ma"), ("Họ tên", "ho_ten"), ("Bộ phận", 
 	("Về sớm (phút)", "phut_som"), ("Quên chấm vào", "quen_vao"), ("Quên chấm ra", "quen_ra"), ("Nghỉ phép", "nghi_phep"),
 	("Nghỉ không phép", "nghi_khong_phep"), ("Ca phát sinh", "phat_sinh"),
 	# v869: Ca phát sinh tính theo giờ tháng: giờ đã làm và giờ cần để đủ ngày công chuẩn.
-	("Giờ Ca phát sinh", "gio_ps"), ("Giờ Ca phát sinh cần", "can_ps_gio"))
+	("Giờ Ca phát sinh", "gio_ps"), ("Giờ Ca phát sinh cần", "can_ps_gio"),
+	("Giờ tăng ca hệ số 1,5", "tc_15"), ("Giờ tăng ca hệ số 2", "tc_20"), ("Giờ tăng ca hệ số 3", "tc_30"))
 
 
 def ghi_chu_ky(thang, ky):

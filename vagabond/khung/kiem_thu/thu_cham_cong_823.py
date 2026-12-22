@@ -118,7 +118,7 @@ def _sua_va_tong():
 	tong = cc.tong_hop([t1], cc.chuan_thang_ps("2026-12", _cd()))
 	la("tổng: 1 công, 0 về sớm, 1 Ca phát sinh", (tong["cong"], tong["ve_som"], tong["phut_som"], tong["phat_sinh"]), (1.0, 0, 0, 1))
 	la("cần xem: Có ca phát sinh, không phải Về sớm", cc.can_xem(tong)[0], "Có ca phát sinh")
-	la("tệp xuất có cột giờ Ca phát sinh và giờ cần", [c for c, _k in cc.COT_XUAT][-2:], ["Giờ Ca phát sinh", "Giờ Ca phát sinh cần"])
+	la("tệp xuất có cột giờ Ca phát sinh và giờ cần", [c for c, _k in cc.COT_XUAT][-5:-3], ["Giờ Ca phát sinh", "Giờ Ca phát sinh cần"])
 
 
 @ca("v823 Cài đặt: chuẩn giờ Ca phát sinh mặc định 8, từ 1 tới 12, ô sai bị chặn; công tắc Tự duyệt ca phát sinh không còn (giá trị cũ bị bỏ qua)")

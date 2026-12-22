@@ -955,6 +955,26 @@ Từ khoá: lịch tự chạy, tự lặp lịch, tự gửi lịch, tự nhắ
 - Trước giờ gửi vẫn sửa tay được ở Xếp lịch. Bật sau giờ gửi của tuần này thì chạy từ tuần sau.
 - Chỉ báo thiếu ở ca và điểm bộ phận có người làm tuần trước hoặc tuần này.
 
+## Tăng ca: gửi, duyệt và vào tệp tính lương
+Từ khoá: tăng ca, làm thêm giờ, OT, overtime, hệ số 1,5, ngày lễ, ở lại trễ, quá 40 giờ, giờ tăng ca
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Nhân viên gửi; người phụ trách, Kế toán duyệt | Chấm công (/cham-cong); Duyệt | [[Gửi tăng ca]], [[Không làm thêm]], [[Duyệt]] |
+
+**Các bước**
+1. Kế toán bật Cho nhân viên gửi tăng ca ở Cài đặt nhân sự, xem ngày lễ điền sẵn theo từng năm rồi bấm [[Lưu]].
+2. Ở lại làm thêm thì chấm Ra ca lúc về thật. Trễ từ 30 phút, màn Chấm công hỏi có làm thêm không: bấm [[Gửi tăng ca]], chọn lý do, bấm [[Gửi]].
+3. Tới 20 giờ một tháng người phụ trách duyệt. Trên 20 tới 40 giờ Kế toán duyệt. Quá 40 giờ thì không gửi được.
+4. Giờ đã duyệt vào Bảng chấm công và tệp tính lương, ba cột riêng theo hệ số 1,5, 2 và 3.
+
+**Lưu ý**
+- Hệ số 1,5 ngày thường, 2 cho ngày làm thứ bảy trong tuần, 3 cho ngày lễ.
+- Ngày lễ 2026, 2027 điền sẵn, gồm Tết, 27/7 từ 2027 và 24/11. Nghỉ Tết khác ngày thì bấm [[Bỏ]] rồi [[+ Thêm ngày lễ]].
+- Lỡ bấm [[Không làm thêm]] hoặc bị từ chối thì gửi lại ở mục Gần đây, trong 7 ngày và trước khi khoá kỳ.
+- Mỗi ca tối đa 4 giờ, mỗi năm tối đa 200 giờ. Tăng ca chưa duyệt thì không tính.
+- Ca phát sinh tính theo giờ tháng nên không gửi tăng ca.
+
 ## Lịch làm việc và gửi yêu cầu
 Từ khoá: lịch làm việc, xin nghỉ, xin đi muộn, xin về sớm, đổi ca, nhờ làm thay, bổ sung công, phép năm
 

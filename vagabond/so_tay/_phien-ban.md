@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v971
+- Tăng ca: gửi, duyệt và vào tệp tính lương
+Mới: Ra ca trễ từ 30 phút thì app hỏi có làm thêm không, bấm một nút là gửi. Tới 20 giờ một tháng người phụ trách duyệt, tới 40 giờ Kế toán duyệt. Mặc định tắt. | Tăng ca: gửi, duyệt và vào tệp tính lương
+Việc Kế toán / Thu mua: Bật Cho nhân viên gửi tăng ca ở Cài đặt nhân sự, xem lại ngày lễ 2026, 2027 đã điền sẵn. | Tăng ca: gửi, duyệt và vào tệp tính lương
+Việc Sales / Quầy: Ở lại làm thêm thì chỉ chấm Ra ca lúc về thật, rồi bấm Gửi tăng ca ngay trên màn Chấm công. | Tăng ca: gửi, duyệt và vào tệp tính lương
+
 ## v970
 - Lịch tự chạy mỗi tuần
 Mới: Bật Lịch tự chạy thì mỗi tuần lịch người toàn thời gian tự lặp, người chưa có ca được nhắc, tới giờ lịch tự gửi. Thiếu người mới báo người phụ trách. | Lịch tự chạy mỗi tuần
