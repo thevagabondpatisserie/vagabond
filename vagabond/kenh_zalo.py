@@ -84,6 +84,9 @@ TIN = {
 	# mọi bước (tin_ho_so_tt.py), gửi Zalo riêng đích danh (nguoi_giu.py), link mở đúng hồ sơ.
 	"bgd_hstt_cho_duyet": ("Ban giám đốc", "Hồ sơ thanh toán chờ giám đốc duyệt",
 		"Kế toán đã kiểm hồ sơ thanh toán, chờ giám đốc duyệt. Gửi người có vai duyệt giám đốc.", "viec", "cong_no"),
+	# v949 (anh Việt 22/12/2026): bao bì, video Marketing đã duyệt, chờ giám đốc duyệt cuối.
+	"bgd_brief_cho_duyet": ("Ban giám đốc", "Thiết kế chờ giám đốc duyệt",
+		"Marketing đã duyệt bản thiết kế bao bì hoặc video, chờ giám đốc duyệt cuối.", "viec", "don_web"),
 	# v784 (anh Việt duyệt 11/12/2026): nút Gửi BGĐ trên lô chi (lo_chi.gui_bgd).
 	"bgd_lo_chi": ("Ban giám đốc", "Lô chi chờ duyệt lệnh trên MB",
 		"Kế toán bấm Gửi BGĐ trên lô chi đã duyệt: tổng tiền theo nhóm nhà cung cấp, chờ giám đốc duyệt lệnh trên MB.", "viec", "cong_no"),
@@ -446,6 +449,9 @@ TIN = {
 	# v666 (anh Việt 17/11/2026): Marketing gửi giám đốc duyệt; giám đốc duyệt, đồng ý nội dung hay trả lại.
 	"mkt_bai_gd_duyet": ("Marketing", "Giám đốc duyệt hoặc trả lại bài đăng",
 		"Giám đốc vừa duyệt, đồng ý nội dung hoặc trả lại kèm góp ý một bài đăng gửi giám đốc duyệt.", "viec", "don_web"),
+	# v949 (anh Việt 22/12/2026): brief thiết kế (brief_thiet_ke.py), gửi riêng đúng người tới lượt.
+	"mkt_brief": ("Marketing", "Brief thiết kế tới lượt bạn",
+		"Brief mới, đổi yêu cầu, bản chờ duyệt, cần sửa, đã duyệt, tới hạn (08:20): gửi riêng đúng người giữ.", "viec", "don_web"),
 	# v674 (anh Việt 18/11/2026): đọc chi phí quảng cáo Meta (quang_cao_meta.py) bị dừng.
 	"mkt_meta_loi": ("Marketing", "Đọc chi phí quảng cáo Meta bị dừng",
 		"Mã Meta hết hạn, thiếu quyền hoặc bị từ chối: số chi quảng cáo ngừng cập nhật. Mỗi lỗi báo một lần mỗi ngày.", "canh_bao", "he_thong"),
@@ -475,6 +481,8 @@ TIN_GOP, GOP = tin_gop.dung_danh_muc(TIN, BO_PHAN)
 # gửi. Mã kiểm -> hàm(nguon) trả True nếu việc vẫn cần làm. Chỉ tra trong bảng
 # này, không gọi hàm theo tên tuỳ ý.
 DIEU_KIEN = {
+	# v949: brief thiết kế đã sang bước khác thì bỏ tin của bước cũ.
+	"brief_con_mo": "vagabond.brief_thiet_ke.con_mo",
 	# v712: tin nhắc quên chấm công bị giữ qua giờ im; mọi người trong tin đã chấm hoặc ca đã qua thì bỏ.
 	"quen_cham": "vagabond.cham_cong.con_quen_cham",
 	# v752: nhắc việc của ca đã xong, đã báo không làm được hoặc đã quá hạn thì bỏ.
@@ -576,6 +584,8 @@ def chu_chua_nhom(loai, chu_de, nguon=None, ma_tin=None):
 # lọc cần nhận thì khai ở đây một mã MỐC đã có: nhóm nào đang nhận mã mốc thì bản
 # vá của bản đó tích thêm mã mới (tich_theo_moc). Nhóm để trống Tin nhận vẫn nhận tất.
 TIN_MOC = {
+	"mkt_brief": "mkt_bai_cho_duyet",
+	"bgd_brief_cho_duyet": "bgd_app_cho_duyet",
 	"mkt_bai_gd_duyet": "mkt_bai_cho_duyet",
 	"bh_weborder_moi": "bh_goi_mon_tai_ban",
 	# v727: nhóm đang nhận tin đơn giao mới nhận thêm tin tài xế GreenSM huỷ.

@@ -522,7 +522,7 @@ var sdApiGoc = api;
 api = async function (method, args) {
   var dk = SD.dk, loai = SD.loai;
   var kq = await sdApiGoc(method, args);
-  try { if (dk && sdLaLuu(loai, method, args) && sdDaTaoPhieu(kq)) sdDaLuu(dk); } catch (e) { }
+  try { if (dk && sdLaLuu(loai, method, args) && sdDaTaoPhieu(kq) && !(SD_MAN[loai].chuaLuu && SD_MAN[loai].chuaLuu(kq))) sdDaLuu(dk); } catch (e) { }
   return kq;
 };
 
@@ -947,6 +947,18 @@ sdKhai('de_xuat_mon', 'scrDxmPhieu', {
   tieuDe: sdTieuDe('#dxmTen', 'ten_mon'),
   luu: ['vagabond.de_xuat_mon.gui']
 });
+/* v949: Brief thiết kế (75-bai-dang.js, sau 48). Form nằm ở BRF.f (ô chữ, tệp mẫu đã tải lên, khoá lượt gửi);
+   dat() để vào brfKhoiPhuc, màn tự ghép lúc dựng. Gửi hay lưu thành công là xong nháp trên máy. */
+sdKhai('brief', 'scrBrfSoan', {
+  ten: 'Brief thiết kế',
+  lay: function () { return BRF.f || null; },
+  dat: function (v) { brfKhoiPhuc = v || null; },
+  ma: function (a) { return a[0] || ''; },
+  tieuDe: sdTieuDe('#brfTen', 'ten'),
+  luu: ['vagabond.brief_thiet_ke.tao', 'vagabond.brief_thiet_ke.sua'],
+  /* Codex #932: máy khác vừa đổi brief thì máy chủ trả xung_dot, chưa ghi gì: giữ bản nháp. */
+  chuaLuu: function (kq) { return !!(kq && kq.xung_dot); }
+});
 /* v838: khai máy và ghi nhật ký bảo trì (45-xuat-kho-them.js, đứng trước 48): ô đang gõ nằm ở
    TBI.f, TBI.g; màn ghép lại từ tbiKhoiPhuc, tbiGhiKhoiPhuc lúc dựng. Lưu thành công là xong nháp. */
 sdKhai('thiet_bi', 'scrTbiSua', {
@@ -1122,6 +1134,7 @@ scrDuChiThem = sdBoc('du_chi_tay', 'scrDuChiThem', scrDuChiThem);
 scrLichChi = sdBoc('lich_chi', 'scrLichChi', scrLichChi);
 scrDxSua = sdBoc('de_xuat_ct', 'scrDxSua', scrDxSua);
 scrDxmPhieu = sdBoc('de_xuat_mon', 'scrDxmPhieu', scrDxmPhieu);
+scrBrfSoan = sdBoc('brief', 'scrBrfSoan', scrBrfSoan);
 scrTbiSua = sdBoc('thiet_bi', 'scrTbiSua', scrTbiSua);
 scrTbiGhi = sdBoc('bao_tri_ghi', 'scrTbiGhi', scrTbiGhi);
 scrTsGiao = sdBoc('ban_giao_ts', 'scrTsGiao', scrTsGiao);
