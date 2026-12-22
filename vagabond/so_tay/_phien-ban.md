@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v950
+- Không đổi thao tác: app bớt chậm lúc chọn món ở hai chi nhánh. Máy chủ giữ thêm một bản số tab In store của trang đặt bánh ngoài bộ nhớ đệm, nên khi bộ nhớ đệm bị xoá (khoảng 8 phút một lần) máy không còn tính lại 15-60 giây ngay lúc khách mở trang, chiếm chỗ làm các nút trên app phải chờ.
+
 ## v940
 - Lên đơn event, tea break có chi tiết gói
 - Xem event sắp tới và khách đổi gì
