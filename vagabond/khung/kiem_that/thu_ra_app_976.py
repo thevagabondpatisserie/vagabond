@@ -1,0 +1,120 @@
+"""v976 Rà hồ sơ chờ giám đốc duyệt, trên ERPNext thật.
+
+Cổng kế toán H10.5: `ra_app.duyet` không lập bút toán riêng, chỉ gọi cửa duyệt
+giám đốc sẵn có. Ca này chứng minh trên ERPNext thật:
+  - hồ sơ sạch, tiền đã ra: xếp Nên duyệt; bấm duyệt cả nhóm thì ghi sổ Nợ 331
+    đúng hoá đơn, Có đúng tài khoản ngân hàng, đủ tiền (chính sách v727);
+  - hồ sơ người nhận chưa khai tài khoản: Chưa nên duyệt, không duyệt, không có
+    bút toán;
+  - hồ sơ đổi tài khoản nhận sau khi rà: không duyệt theo bản cũ;
+  - các phép đọc phiếu nhập, giá mua chạy đúng cột thật.
+
+Cách ly: chỉ gọi duyệt với hồ sơ, nhà cung cấp, ngân hàng, sao kê GIẢ của ca
+(cách dựng của ca v727). Thư báo nhà cung cấp bị chặn trong ca.
+"""
+import frappe
+from frappe.utils import add_days, flt, today
+from unittest.mock import patch
+
+from vagabond import ho_so_tt as hs
+from vagabond import ra_app as ra
+from vagabond.khung.kiem_that import nen
+from vagabond.khung.kiem_that.nen import ca, dung, khong_nem, la, _DA_TAO
+from vagabond.khung.kiem_that.thu_mua_hddt_227 import _luu, _phieu
+from vagabond.khung.kiem_that.thu_tu_ghi_nhan_727 import _cho_giam_doc, _dem_that
+from vagabond.ngan_hang import chuan_hoa_hoac_bao
+
+DT = "Vagabond Ho So TT"
+
+
+def _khai_tk(h, so):
+	"""Khai tài khoản nhận GIẢ cho nhà cung cấp của ca, từ 60 ngày trước."""
+	nh = chuan_hoa_hoac_bao("MB")
+	b = _luu(frappe.get_doc({"doctype": "Bank Account", "account_name": "Nhận 976 " + frappe.generate_hash(length=8),
+		"bank": nh, "party_type": "Supplier", "party": h.nha_cung_cap, "bank_account_no": so}))
+	frappe.db.set_value("Bank Account", b.name, "modified", add_days(today(), -60), update_modified=False)
+	frappe.db.set_value(DT, h.name, {"stk_nhan": so, "ngan_hang_nhan": nh, "ten_nhan": "NCC GIA 976"}, update_modified=False)
+
+
+def _hang():
+	return {r["ma"]: r for r in ra.ds()["rows"]}
+
+
+def _duyet(ds, ca_nhom=1):
+	# Màn duyệt khoá từng hồ sơ một giao dịch; trong ca thì commit, rollback phải nằm yên trong điểm lưu.
+	with patch.object(hs, "_tu_gui_thu_bao", return_value={"gui": 0, "vi_sao": "Chặn thư trong ca kiểm"}), \
+			patch.object(frappe.db, "commit", lambda *a, **k: None), patch.object(frappe.db, "rollback", lambda *a, **k: None):
+		return {r["ma"]: r for r in ra.duyet(frappe.as_json(ds), ca_nhom)["ket_qua"]}
+
+
+def _bo(h):
+	bo = hs._but_toan_cua_ho_so(h.name)
+	_DA_TAO.extend((b["doctype"], b["name"]) for b in bo)
+	return bo
+
+
+@ca("v976 rà hồ sơ: duyệt cả nhóm ghi sổ đúng hồ sơ Nên duyệt (Nợ 331 đúng hoá đơn, Có đúng ngân hàng, đủ tiền); hồ sơ chưa khai tài khoản nhận không duyệt, không bút toán")
+def _ca_nhom():
+	tien = 3260000
+	truoc = _dem_that()
+	hd, h, g = _cho_giam_doc(tien)
+	_khai_tk(h, "0009760001")
+	hd2, h2, g2 = _cho_giam_doc(1540000)
+	r = _hang()
+	la("hồ sơ sạch, lý do %s" % r[h.name]["ly"], r[h.name]["muc"], ra.DAT)
+	la("thấy tiền đã ra", r[h.name]["tien_ra"], ra.TIEN_ROI)
+	la("hồ sơ chưa khai tài khoản nhận", r[h2.name]["muc"], ra.CHAN)
+	kq = _duyet([{"ma": h.name, "dau": r[h.name]["dau"]}, {"ma": h2.name, "dau": r[h2.name]["dau"]}])
+	bo, bo2 = _bo(h), _bo(h2)
+	la("kết quả %s" % kq, (kq[h.name]["ok"], kq[h2.name]["ok"]), (1, 0))
+	la("hồ sơ Chưa nên duyệt giữ nguyên", frappe.db.get_value(DT, h2.name, "trang_thai"), hs.TT_CHO_GD)
+	la("không có bút toán", bo2, [])
+	la("ghi nhận theo v727", (kq[h.name]["da_tra"], frappe.db.get_value(DT, h.name, "trang_thai")), (1, hs.TT_DA_TRA))
+	la("một bút toán", len(bo), 1)
+	gl = frappe.get_all("GL Entry", filters={"voucher_type": bo[0]["doctype"], "voucher_no": bo[0]["name"], "is_cancelled": 0},
+		fields=["account", "debit", "credit", "party"])
+	la("Nợ phải trả của đúng nhà cung cấp", [(x.account, flt(x.debit), x.party) for x in gl if flt(x.debit) > 0], [(hd.credit_to, flt(tien), hd.supplier)])
+	la("Có đúng tài khoản ngân hàng của dòng sao kê", [(x.account, flt(x.credit)) for x in gl if flt(x.credit) > 0],
+		[(frappe.db.get_value("Bank Account", g.bank_account, "account"), flt(tien))])
+	la("hoá đơn hết nợ", flt(frappe.db.get_value("Purchase Invoice", hd.name, "outstanding_amount")), 0.0)
+	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
+
+
+@ca("v976 rà hồ sơ: đổi tài khoản nhận sau khi rà thì không duyệt theo bản cũ")
+def _doi_sau_ra():
+	hd, h, g = _cho_giam_doc(2170000)
+	_khai_tk(h, "0009760002")
+	r = _hang()[h.name]
+	la("lúc rà", r["muc"], ra.DAT)
+	_khai_tk(h, "0009760003")
+	kq = _duyet([{"ma": h.name, "dau": r["dau"]}])[h.name]
+	la("không duyệt", kq["ok"], 0)
+	dung("nói vừa thay đổi: %s" % kq["cau"], "vừa thay đổi" in kq["cau"])
+	la("hồ sơ giữ nguyên", frappe.db.get_value(DT, h.name, "trang_thai"), hs.TT_CHO_GD)
+	la("không bút toán", _bo(h), [])
+
+
+@ca("v976 rà hồ sơ: đọc phiếu nhập và giá lần mua trước bằng cột thật")
+def _doc_that():
+	p = khong_nem("phiếu nhập 40 x 100.000", lambda: nen.phieu_nhap_ao(40, 100000))
+	if not p:
+		return
+	d = p.items[0]
+	hds = []
+	for sl, gia in ((10, 50000), (30, 110000)):
+		pi = _phieu([("Món thử v976", sl, gia)], d.item_code, p.supplier)
+		pi.items[0].update({"uom": d.uom, "conversion_factor": d.conversion_factor, "warehouse": d.warehouse,
+			"purchase_receipt": p.name, "pr_detail": d.name})
+		if not khong_nem("lưu hoá đơn", lambda: _luu(pi)):
+			return
+		khong_nem("ghi sổ hoá đơn", lambda: pi.submit())
+		hds.append(pi.name)
+	n = {x["hoa_don"]: x for x in ra._nhap_cua(hds)}
+	la("số lượng phiếu nhập", flt(n[hds[0]]["sl_nhap"]), flt(d.stock_qty))
+	la("cộng hai hoá đơn bằng phiếu nhập", flt(n[hds[0]]["sl_moi_hd"]), flt(d.stock_qty))
+	la("tiền hoá đơn hai", flt(n[hds[1]]["tien_hd"]), 3300000.0)
+	ly, nhac = ra.so_phieu_nhap(list(n.values()), dict(ra.lc.MAC_DINH))
+	la("chỉ hoá đơn giá cao bị nêu", ([hds[1] in c for _m, c in ly], [hds[0] in c for c in nhac]), ([True], [True]))
+	gia = ra._gia_cua([hds[1]])
+	la("một món so được giá", len(gia), 1)
+	la("gấp 2,2 lần lần mua trước", round(gia[0]["gia"] / gia[0]["gia_truoc"], 4), 2.2)

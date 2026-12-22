@@ -704,6 +704,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tro_ly_951,
 	# v952 mỗi loại thư gửi đi có banner chủ đề riêng (anh Việt duyệt 22/12/2026).
 	thu_banner_email_952,
+	# v976 rà hồ sơ chờ giám đốc duyệt, một nút duyệt nhóm Nên duyệt (anh Việt 22/12/2026).
+	thu_ra_app_976,
 )
 
 

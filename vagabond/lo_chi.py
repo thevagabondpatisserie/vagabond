@@ -291,6 +291,20 @@ def kiem_nguon(x):
 	return ra
 
 
+def kiem_hoa_don(ds):
+	"""Hoá đơn mua trên hồ sơ còn hiệu lực và còn đủ nợ. THUẦN.
+
+	Một nguồn cho Lô chi và màn Rà hồ sơ chờ duyệt (v976, `ra_app`)."""
+	ly = []
+	for hd in ds or []:
+		if hd.get("docstatus") != 1:
+			ly.append((CHAN, "Hoá đơn mua %s chưa ghi sổ hoặc đã huỷ." % hd.get("ten")))
+		elif float(hd.get("so_tien") or 0) > float(hd.get("con_no") or 0) + DUNG_SAI:
+			ly.append((CHAN, "Hồ sơ trả hoá đơn %s %s đ, vượt dư nợ còn %s đ." % (
+				hd.get("ten"), tien_vn(hd.get("so_tien")), tien_vn(hd.get("con_no")))))
+	return ly
+
+
 def kiem_dong(x, cd):
 	"""Kiểm một hồ sơ trong lô. THUẦN. Trả {ket_qua, ly_do: [(muc, cau)], nhac}.
 
@@ -323,12 +337,7 @@ def kiem_dong(x, cd):
 		ly.append((CHAN, "Số trên lô %s đ khác số hồ sơ còn phải chuyển %s đ. Bấm Kiểm lại." % (tien_vn(so_tien), tien_vn(pc))))
 	if so_tien >= float(cd["lo_chi_nguong_xem"] or 0) > 0:
 		ly.append((XEM, "Khoản từ %s đ trở lên luôn cần kế toán xem lại." % tien_vn(cd["lo_chi_nguong_xem"])))
-	for hd in x.get("hoa_don") or []:
-		if hd.get("docstatus") != 1:
-			ly.append((CHAN, "Hoá đơn mua %s chưa ghi sổ hoặc đã huỷ." % hd.get("ten")))
-		elif float(hd.get("so_tien") or 0) > float(hd.get("con_no") or 0) + DUNG_SAI:
-			ly.append((CHAN, "Hồ sơ trả hoá đơn %s %s đ, vượt dư nợ còn %s đ." % (
-				hd.get("ten"), tien_vn(hd.get("so_tien")), tien_vn(hd.get("con_no")))))
+	ly += kiem_hoa_don(x.get("hoa_don"))
 	if int(x.get("khoan_khong_hd") or 0):
 		ly.append((XEM, "Có %d khoản chưa có hoá đơn mua (chi trước, hoá đơn về sau)." % int(x["khoan_khong_hd"])))
 	nhac += list(x.get("nhac_nh") or [])

@@ -1,0 +1,38 @@
+/* v976: thẻ "Hệ thống đã rà" trên Việc cần làm và màn Rà hồ sơ chờ duyệt, chụp bằng ĐÚNG
+ * app_bep.js với giao diện mới và máy chủ giả. Dữ liệu bịa, không lấy từ site thật.
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_976_ra_ho_so.cjs --che-do bat \
+ *     --khung 390x844 --ra /tmp/anh976
+ */
+'use strict';
+function hs(so, ten, tien, muc, them) {
+  return Object.assign({ ma: 'APP-261221-000' + so, ten: ten, loai: 'NCC', loai_nhan: 'Công nợ nhà cung cấp', tien: tien, so_khoan: 2, ngay: '2026-12-21',
+    muc: muc, nhan: { 'Dat': 'Nên duyệt', 'Can xem': 'Cần xem', 'Bi chan': 'Chưa nên duyệt' }[muc], ly: [], nhac: [], tien_ra: 'roi', ky_duoc: 1, sinh_hd: 0, dau: 'x' }, them || {});
+}
+var ROWS = [
+  hs(901, 'CÔNG TY BỘT MÌ MẪU', 3590000, 'Bi chan', { tien_ra: 'chua', ly: [{ muc: 'Bi chan', cau: 'Số tài khoản nhận chưa khai cho nhà cung cấp này.' }] }),
+  hs(902, 'CÔNG TY TNHH THƯƠNG MẠI RAU QUẢ VÀ THỰC PHẨM MẪU', 7000000, 'Can xem', { ly: [{ muc: 'Can xem', cau: 'Hoá đơn HDM-26-12-0999 cao hơn phiếu nhập 200.000 đ (hoá đơn 7.000.000 đ, phiếu nhập 6.800.000 đ).' }] }),
+  hs(903, 'CÔNG TY SỮA MẪU', 12480000, 'Dat', {}),
+  hs(904, 'Nhân viên Mẫu', 1650000, 'Dat', { loai: 'Hoan ung', loai_nhan: 'Hoàn ứng không hoá đơn', sinh_hd: 1, tien_ra: 'chua', nhac: ['Khoản này không có hoá đơn, chỉ có ảnh chuyển khoản.'] }),
+  hs(905, 'CÔNG TY NƯỚC MẪU', 820000, 'Dat', { so_khoan: 1 })
+];
+function duLieu(rows) {
+  var ds = rows.map(function (r) {
+    return { loai: 'ho_so_tt', ma: r.ma, nhom: 'Chờ giám đốc duyệt', phu: r.ten, tien: r.tien, ngay: r.ngay, tt: 'tre_hen', nhan_tt: 'trễ hẹn', mau: '#c0392b' };
+  });
+  return {
+    'vagabond.viec_can_lam.danh_sach': { message: { ds: ds, tong: ds.length, vai_chinh: 'Giám đốc', chip_loai: [], chip_trang_thai: [], dem_loai: {}, dem_trang_thai: {} } },
+    'vagabond.ra_app.ds': { message: { rows: rows, tong: 0, moi_luot: 5 } }
+  };
+}
+async function viec(t) {
+  await t.goto('http://vgb.thu/viec-can-lam');
+  await t.waitForSelector('#raMo .btn', { timeout: 10000 });
+  await t.waitForTimeout(500);
+}
+async function ra(t) { await viec(t); await t.click('#raMo .btn'); await t.waitForSelector('[data-ramuc], .emp', { timeout: 10000 }); await t.waitForTimeout(500); }
+module.exports = [
+  { ten: 'v976-viec-can-lam', cho: '.gwrap', du_lieu: duLieu(ROWS), mo: viec },
+  { ten: 'v976-ra-ho-so', cho: '.gwrap', du_lieu: duLieu(ROWS), mo: ra },
+  { ten: 'v976-ra-cuoi', cho: '.gwrap', du_lieu: duLieu(ROWS), mo: async function (t) { await ra(t); await t.evaluate(function () { var e = document.querySelectorAll('.hub[data-ra]'); e[e.length - 1].scrollIntoView({ block: 'end' }); }); await t.waitForTimeout(300); } },
+  { ten: 'v976-hoi-lai', cho: '.gwrap', du_lieu: duLieu(ROWS), mo: async function (t) { await ra(t); await t.click('#raCaNhom'); await t.waitForTimeout(500); } }
+];

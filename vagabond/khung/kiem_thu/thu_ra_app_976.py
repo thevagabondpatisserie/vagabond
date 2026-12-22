@@ -1,0 +1,210 @@
+# -*- coding: utf-8 -*-
+"""v976 Rà hồ sơ chờ giám đốc duyệt (anh Việt 22/12/2026).
+
+Phép thuần xếp ba nhóm, chốt duyệt cả nhóm, và chuỗi bấm thật trên màn
+(hanh_vi/ra_ho_so_976.js). Dữ liệu trong ca là dữ liệu giả.
+"""
+
+import datetime as dt
+import os
+import subprocess
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
+
+fr = gia_lap()
+
+from vagabond import lo_chi as lc  # noqa: E402
+from vagabond import ra_app as ra  # noqa: E402
+
+GOI = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+D = dt.date
+CD = dict(lc.MAC_DINH)
+HOM = D(2026, 12, 22)
+NH = "NGAN HANG GIA - Chi nhanh gia"
+
+
+def _x(**doi):
+	x = {
+		"ma": "APP-GIA-976", "loai": "NCC", "so_tien": 2500000,
+		"hoa_don": [{"ten": "PI-GIA-1", "docstatus": 1, "con_no": 2500000, "so_tien": 2500000}],
+		"stk": "0009998887", "ds_tk_ncc": [{"so": "0009998887", "sua": D(2026, 5, 1), "nh": NH}], "ncc_khac": [],
+		"ngan_hang_chuan": NH, "ngan_hang": NH, "hom_nay": HOM, "sepay": {},
+		"ruot": [{"ten": "PI-GIA-1", "so_tien": 2500000}],
+	}
+	x.update(doi)
+	return x
+
+
+def _xep(**doi):
+	return ra.xep(_x(**doi), CD)
+
+
+def _cau(kq):
+	return " ".join(c for _m, c in kq["ly"])
+
+
+@ca("v976 rà hồ sơ: hồ sơ sạch là Nên duyệt dù tiền đã ra hay chưa; tiền ra dư là Chưa nên duyệt")
+def _tien():
+	la("sạch, chưa chuyển", (_xep()["muc"], _xep()["tien_ra"]), (ra.DAT, ra.TIEN_CHUA))
+	kq = _xep(sepay={"chi": 2500000, "so_gd": 1})
+	la("đã chuyển đúng số vẫn Nên duyệt", (kq["muc"], kq["tien_ra"]), (ra.DAT, ra.TIEN_ROI))
+	kq = _xep(sepay={"chi": 2500000, "so_gd": 1, "gop": 90000000})
+	la("chuyển trong lô, dòng gộp đúng tổng", (kq["muc"], kq["tien_ra"]), (ra.DAT, ra.TIEN_ROI))
+	dung("nói trong lô chi", "lô chi" in kq["tien_ra_cau"])
+	la("dòng gộp lệch tổng", _xep(sepay={"chi": 90000000, "so_gd": 1, "gop": 90000000})["muc"], ra.XEM)
+	la("chuyển hai lần", _xep(sepay={"chi": 5000000, "so_gd": 2})["muc"], ra.CHAN)
+	la("chuyển một phần", _xep(sepay={"chi": 1000000, "so_gd": 1})["tien_ra"], ra.TIEN_MOT_PHAN)
+	kq = _xep(goi_y=[{"date": "2026-12-21"}])
+	la("dòng đúng tiền không mang mã", (kq["muc"], kq["tien_ra"]), (ra.DAT, ra.TIEN_CO_THE))
+
+
+@ca("v976 rà hồ sơ: hoá đơn huỷ, vượt dư nợ, hồ sơ khác giữ, số tiền không dương là Chưa nên duyệt")
+def _hoa_don():
+	la("hoá đơn huỷ", _xep(hoa_don=[{"ten": "PI-1", "docstatus": 2, "con_no": 0, "so_tien": 1}])["muc"], ra.CHAN)
+	la("vượt dư nợ", _xep(hoa_don=[{"ten": "PI-1", "docstatus": 1, "con_no": 100, "so_tien": 2500000}])["muc"], ra.CHAN)
+	la("hồ sơ khác giữ", _xep(loi_giu="APP khác đang giữ")["muc"], ra.CHAN)
+	la("0 đồng", _xep(so_tien=0)["muc"], ra.CHAN)
+	la("chưa tính được số", _xep(loi_so_tien="thiếu bút toán")["muc"], ra.XEM)
+
+
+@ca("v976 rà hồ sơ: một phiếu nhập chia hai hoá đơn không báo lệch; hoá đơn cao hơn mới Cần xem, thấp hơn chỉ nhắc")
+def _nhap():
+	def n(**k):
+		o = {"hoa_don": "PI-1", "mon": "Bột giả", "sl_hd": 1, "tien_hd": 400000, "sl_nhap": 4, "tien_nhap": 1600000, "sl_moi_hd": 4}
+		o.update(k)
+		return o
+	kq = _xep(nhap=[n(), n(hoa_don="PI-2", sl_hd=3, tien_hd=1200000)])
+	la("chia hai hoá đơn", (kq["muc"], kq["nhac"]), (ra.DAT, []))
+	kq = _xep(nhap=[n(sl_moi_hd=5)])
+	la("mọi hoá đơn cộng lại quá phiếu nhập", kq["muc"], ra.XEM)
+	dung("câu nói 5 và 4", "tính 5" in _cau(kq) and "có 4" in _cau(kq))
+	kq = _xep(nhap=[n(tien_hd=450000)])
+	la("đơn giá cao hơn 12%", kq["muc"], ra.XEM)
+	dung("nói chênh 50.000", "cao hơn phiếu nhập 50.000 đ" in _cau(kq))
+	kq = _xep(nhap=[n(tien_hd=350000)])
+	la("thấp hơn chỉ nhắc", (kq["muc"], len(kq["nhac"])), (ra.DAT, 1))
+	la("cao hơn 1% trong ngưỡng", _xep(nhap=[n(tien_hd=404000)])["muc"], ra.DAT)
+	la("hoá đơn có số lượng, phiếu nhập không có", _xep(nhap=[n(sl_nhap=0, tien_nhap=0)])["muc"], ra.XEM)
+
+
+@ca("v976 rà hồ sơ: giá mua tăng từ 10% và chênh đủ tiền mới Cần xem; chênh nhỏ chỉ nhắc; giảm hay tăng 9% im")
+def _gia():
+	def g(gia, sl=10):
+		return [{"mon": "Bơ giả", "gia": gia, "gia_truoc": 200000, "ngay_truoc": "2026-11-20", "sl": sl}]
+	la("tăng 10%, chênh 200.000", _xep(gia=g(220000))["muc"], ra.XEM)
+	dung("câu", "tăng giá 10% so lần mua 20/11/2026, dòng này chênh 200.000 đ" in _cau(_xep(gia=g(220000))))
+	kq = _xep(gia=g(420000, 0.5))
+	la("tăng 110% chênh 110.000", (kq["muc"], len(kq["nhac"])), (ra.DAT, 1))
+	la("tăng 9%", (_xep(gia=g(218000))["muc"], _xep(gia=g(218000))["nhac"]), (ra.DAT, []))
+	la("giảm", _xep(gia=g(100000))["nhac"], [])
+	la("giá trước 0", _xep(gia=[{"gia": 5, "gia_truoc": 0, "sl": 1}])["muc"], ra.DAT)
+
+
+@ca("v976 rà hồ sơ: gấp đôi mức thường trả, chỉ khi đã trả từ ba lần và vượt cả lần cao nhất")
+def _thuong():
+	la("gấp 2,5", _xep(muc_da_tra=[1000000, 1000000, 900000])["muc"], ra.XEM)
+	la("mới trả hai lần", ra.vuot_muc_thuong(9000000, [1000000, 1000000]), "")
+	la("đã có lần trả cao hơn", ra.vuot_muc_thuong(2500000, [1000000, 1000000, 3000000]), "")
+	la("đúng gấp đôi chưa báo", ra.vuot_muc_thuong(2000000, [1000000] * 3), "")
+
+
+@ca("v976 rà hồ sơ: trùng số tiền 30 ngày là Cần xem, khoản đều hằng tháng thì không; qua cuối tháng, tháng hai")
+def _trung():
+	la("trùng", _xep(trung=["APP-GIA-1"])["muc"], ra.XEM)
+	la("định kỳ", _xep(trung=["APP-GIA-1"], dinh_ky=True)["muc"], ra.DAT)
+	dung("ba kỳ tháng", ra.dinh_ky("2026-12-15", ["2026-11-15", D(2026, 10, 16)]))
+	dung("31/01, 28/02, 31/03", ra.dinh_ky("2026-03-31", ["2026-02-28", "2026-01-31"]))
+	dung("hai kỳ chưa đủ", not ra.dinh_ky("2026-12-15", ["2026-11-15"]))
+	dung("trả lại sau 5 ngày không phải định kỳ", not ra.dinh_ky("2026-12-15", ["2026-12-10", "2026-11-10", "2026-10-10"]))
+	dung("cùng ngày không tính hai kỳ", not ra.dinh_ky("2026-12-15", ["2026-12-15", "2026-11-15"]))
+
+
+@ca("v976 rà hồ sơ: tài khoản mới khai hay dùng chung là đáng xem, trừ khi đã trả vào đó từ 30 ngày trước")
+def _tk():
+	moi = [{"so": "0009998887", "sua": D(2026, 12, 21), "nh": NH}]
+	la("mới khai", _xep(ds_tk_ncc=moi)["muc"], ra.XEM)
+	quen = [{"stk": "0009998887", "ngay": "2026-11-20"}]
+	la("mới sửa danh mục nhưng đã trả 32 ngày trước", _xep(ds_tk_ncc=moi, tk_da_tra=quen)["muc"], ra.DAT)
+	la("mới trả 1 ngày trước chưa tính", _xep(ds_tk_ncc=moi, tk_da_tra=[{"stk": "0009998887", "ngay": "2026-12-21"}])["muc"], ra.XEM)
+	la("đã trả nhưng vào số khác", _xep(ds_tk_ncc=moi, tk_da_tra=[{"stk": "111", "ngay": "2026-01-01"}])["muc"], ra.XEM)
+	la("nhà khác khai cùng số, chưa từng trả", _xep(ncc_khac=["NCC GIA B"])["muc"], ra.CHAN)
+	kq = _xep(ncc_khac=["NCC GIA B"], tk_da_tra=quen)
+	la("tài khoản thu hộ chung đã quen", (kq["muc"], len(kq["nhac"])), (ra.DAT, 1))
+	la("chưa có số", _xep(stk="")["muc"], ra.CHAN)
+	kq = _xep(stk="123", tk_da_tra=[{"stk": "123", "ngay": "2026-01-01"}])
+	la("số không có trong danh mục, kể cả từng trả", kq["muc"], ra.CHAN)
+	dung("không nhắc nút của màn Lô chi", "Khai tài khoản này" not in _cau(kq))
+	la("tên ngân hàng lạ chỉ Cần xem", _xep(ngan_hang_chuan="")["muc"], ra.XEM)
+
+
+@ca("v976 rà hồ sơ: không có hoá đơn, ghi thẳng chi phí, người lập là người ký chỉ nhắc; hoá đơn chưa về, thiếu tệp, từ 100 triệu, không ký được là Cần xem")
+def _khac():
+	kq = _xep(khong_hd=2, tien_khong_hd=5539000, lap_la_ky=True)
+	la("chỉ nhắc", (kq["muc"], len(kq["nhac"])), (ra.DAT, 2))
+	dung("nêu tổng", "5.539.000 đ" in kq["nhac"][0])
+	la("hoá đơn chưa về", _xep(cho_hoa_don=1)["muc"], ra.XEM)
+	la("thiếu tệp", _xep(thieu_ct=[{"noi_dung": "Khoản giả", "so_tien": 300000, "vi_sao": "chưa đính"}])["muc"], ra.XEM)
+	la("100 triệu", _xep(so_tien=100000000, hoa_don=[])["muc"], ra.XEM)
+	la("không ký được", _xep(khong_ky="Bạn là người lập")["muc"], ra.XEM)
+	kq = _xep(cho_hoa_don=1, loi_giu="giữ")
+	la("nặng nhất thắng và đứng đầu", (kq["muc"], kq["ly"][0][0]), (ra.CHAN, ra.CHAN))
+
+
+@ca("v976 rà hồ sơ: nút cả nhóm chỉ duyệt mức Nên duyệt, đúng bản đã xem; từng hồ sơ nhận thêm Cần xem; Chưa nên duyệt không qua")
+def _chot():
+	x, dat = _x(), _xep()
+	d = ra.dau(x, dat)
+	la("đúng bản", ra.duoc_duyet(dat, d, d, 1), "")
+	dung("bản khác", ra.duoc_duyet(dat, "cu", d, 1) != "")
+	dung("thiếu dấu", ra.duoc_duyet(dat, "", "", 0) != "")
+	xem = _xep(cho_hoa_don=1)
+	dung("cả nhóm không nhận Cần xem", ra.duoc_duyet(xem, "a", "a", 1) != "")
+	la("từng hồ sơ nhận Cần xem", ra.duoc_duyet(xem, "a", "a", 0), "")
+	dung("Chưa nên duyệt không qua", ra.duoc_duyet(_xep(loi_giu="x"), "a", "a", 0) != "")
+	for k, v in (("so_tien", 2500001), ("stk", "1"), ("ten_nhan", "B"), ("ngan_hang", "C"), ("ruot", [{"ten": "PI-2", "so_tien": 2500000}])):
+		dung("đổi %s thì đổi dấu" % k, ra.dau(_x(**{k: v}), dat) != d)
+	dung("đổi kết quả rà thì đổi dấu", ra.dau(x, xem) != d)
+
+
+@ca("v976 rà hồ sơ: duyệt khoá rồi rà lại từng hồ sơ, đi đúng cửa ho_so_tt.duyet cấp giám đốc; hồ sơ đổi hay hỏng không chặn hồ sơ sau; quá số một lượt bị từ chối")
+def _duyet():
+	goi, khoa = [], []
+	hs = SimpleNamespace(VAI_GD={"GD"}, NHAN={}, duyet=lambda ma, buoc: _cua(ma, buoc))
+
+	def _cua(ma, buoc):
+		goi.append((ma, buoc))
+		if ma == "HONG":
+			raise fr.ValidationError("cửa duyệt từ chối")
+		return {"tu_ghi_nhan": {"ok": 1} if ma == "A" else {"ok": 0}}
+
+	def tt(dt_, ma, o, **k):
+		khoa.append((ma, k.get("for_update")))
+		return "Da duyet" if ma == "XONG" else lc.HS_CHO_GD
+	dat = _xep()
+	dau = {m: ra.dau(_x(ma=m), dat) for m in ("A", "B", "HONG", "DOI", "XONG")}
+	gui = [{"ma": m, "dau": "khac" if m == "DOI" else dau[m]} for m in ("XONG", "HONG", "DOI", "A", "B")]
+	db = SimpleNamespace(commit=lambda: None, rollback=lambda: None, get_value=tt)
+	with patch.object(lc, "_hs", lambda: hs), patch.object(lc, "_chan", lambda *a: None), patch.object(lc, "cai_dat", lambda: CD), \
+			patch.object(fr, "db", db), patch.object(fr, "get_doc", lambda dt_, ma: SimpleNamespace(name=ma)), \
+			patch.object(ra, "_ra", lambda doc, cd, nho: (_x(ma=doc.name), dat)):
+		kq = {r["ma"]: r for r in ra.duyet(gui, 1)["ket_qua"]}
+		la("cửa duyệt gọi đúng", goi, [("HONG", "gd"), ("A", "gd"), ("B", "gd")])
+		la("khoá mọi hồ sơ", [k for _m, k in khoa], [True] * 5)
+		la("kết quả", {m: r["ok"] for m, r in kq.items()}, {"XONG": 0, "HONG": 0, "DOI": 0, "A": 1, "B": 1})
+		la("tự ghi nhận", (kq["A"]["da_tra"], kq["B"]["da_tra"]), (1, 0))
+		for sai in ([], None, ["A"], [{"ma": "A"}] * (ra.MOI_LUOT + 1)):
+			try:
+				ra.duyet(sai, 1)
+				dung("phải từ chối %r" % (sai,), False)
+			except fr.ValidationError:
+				pass
+
+
+@ca("v976 màn Rà hồ sơ chờ duyệt: bấm thật thẻ, chip, nút cả nhóm, Duyệt, Trả lại (hanh_vi/ra_ho_so_976.js)")
+def _man():
+	r = subprocess.run(["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "ra_ho_so_976.js")],
+		capture_output=True, text=True, timeout=120)
+	dung("bộ hành vi chạy đạt:\n" + (r.stdout + r.stderr)[-2500:], r.returncode == 0)
+	dung("đủ 8 ca", "8 ca dat, 0 ca hong" in r.stdout)
