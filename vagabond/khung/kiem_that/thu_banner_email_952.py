@@ -5,6 +5,7 @@ import inspect
 from unittest.mock import patch
 
 import frappe
+from frappe.core.doctype.communication import communication
 
 from vagabond import atelier, nhan_su, thu_banner, thu_khung
 from vagabond.khung.kiem_that.nen import ca, dung, la, _DA_TAO
@@ -19,7 +20,9 @@ def _luu_thu(loai, noi_dung):
 		"content": noi_dung, "recipients": "kt952@vidu.example.com", "sender": "kt952@vidu.example.com",
 		"reference_doctype": loai, "reference_name": "KT952-" + frappe.generate_hash(length=8)})
 	doc.flags.ignore_links = True
-	with patch.object(thu_khung, "goc_anh", lambda: GOC):
+	# Mã chứng từ là giả nên chặn riêng bước Frappe mở chứng từ gốc để đổi trạng thái.
+	with patch.object(thu_khung, "goc_anh", lambda: GOC), \
+			patch.object(communication, "get_parent_doc", lambda d: None):
 		doc.insert(ignore_permissions=True, ignore_links=True)
 	_DA_TAO.append(("Communication", doc.name))
 	return frappe.db.get_value("Communication", doc.name, "content")
@@ -54,13 +57,27 @@ def _dat_lai_mk():
 	dung("lớp User của app", isinstance(u, nhan_su.NguoiDung))
 	lk = GOC + "/update-password?key=kt952"
 	goc, gui = inspect.signature(frappe.sendmail), []
-	with patch.object(frappe, "sendmail", lambda **kw: gui.append(kw)):
+
+	def gia(**kw):
+		gui.append(kw)
+
+	gia.__signature__ = goc  # bản giả nhận đúng tham số của Frappe đang chạy
+	with patch.object(frappe, "sendmail", gia):
 		u.password_reset_mail(lk)
 		la("gửi một thư", len(gui), 1)
 		goc.bind(**gui[0])  # tham số lạ với Frappe thật thì ném lỗi ở đây
 		dung("có banner", "banner-dat_lai_mat_khau.png" in gui[0]["message"])
 		dung("có link", lk in gui[0]["message"])
-		dung("giấu link sau khi gửi", gui[0]["redact_message_after_send"])
+		# Hai đời Frappe: đời cũ chưa có tham số giấu link, đời mới có.
+		ten = "redact_message_after_send"
+		khong = [p for p in goc.parameters.values() if p.name != ten]
+		moi = khong + [inspect.Parameter(ten, inspect.Parameter.KEYWORD_ONLY, default=False)]
+		for nhan, ts in (("cũ", khong), ("mới", moi)):
+			gui.clear()
+			gia.__signature__ = goc.replace(parameters=ts)
+			u.password_reset_mail(lk)
+			la("Frappe đời " + nhan + ": vẫn gửi, giấu link khi có hỗ trợ",
+				[k.get(ten, False) for k in gui], [nhan == "mới"])
 		u.enabled = 0
 		u.password_reset_mail(lk)
 		la("tài khoản tắt không gửi", len(gui), 1)

@@ -8,6 +8,7 @@ Cach hoat dong: doctype User duoc thay bang lop NguoiDung ben duoi (khai o
 hooks.override_doctype_class), chi ghi de dung ham gui thu chao mung.
 """
 
+import inspect
 import json
 
 import frappe
@@ -167,15 +168,18 @@ class NguoiDung(User):
 		except Exception:
 			frappe.log_error(frappe.get_traceback(), "vagabond: dung thu dat lai mat khau loi")
 			return super().password_reset_mail(link)
-		frappe.sendmail(
+		tham_so = dict(
 			recipients=self.email,
 			subject="Đặt lại mật khẩu - The Vagabond Pâtisserie",
 			message=html,
 			delayed=False,
 			retry=3,
-			# Link đặt mật khẩu không được nằm lại trong hàng đợi thư.
-			redact_message_after_send=True,
 		)
+		# Link đặt mật khẩu không nên nằm lại trong hàng đợi thư. Frappe 16.27
+		# chưa có tham số này, truyền vào là lỗi và người ta không nhận được thư.
+		if "redact_message_after_send" in inspect.signature(frappe.sendmail).parameters:
+			tham_so["redact_message_after_send"] = True
+		frappe.sendmail(**tham_so)
 
 
 @frappe.whitelist()
