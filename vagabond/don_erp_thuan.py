@@ -194,7 +194,10 @@ def _dong_gui(mon, cu):
 
 
 def _nhu_cu(dong, cu):
-	return [(x["variation_id"], x["quantity"]) for x in dong] == [(x.get("variation_id"), x.get("quantity")) for x in cu or []]
+	"""Bộ dòng gửi đi y hệt đơn đang có, kể cả giảm giá và quà tặng của từng dòng."""
+	o = lambda ds: [(x.get("variation_id"), S.so(x.get("quantity")), S.so(x.get("discount_each_product")), bool(x.get("is_discount_percent")),  # noqa: E731
+		bool(x.get("is_bonus_product"))) for x in ds or []]
+	return o(dong) == o(cu)
 
 
 def than_don(p, cu, ds_ch, hoa_don=None):
@@ -275,16 +278,26 @@ def thay_doi(a, b):
 		if int(S.so(a.get(k))) != int(S.so(b.get(k))):
 			ra.append("%s: %s thành %s" % (ten, S.vnd(a.get(k)), S.vnd(b.get(k))))
 
+	# So từng DÒNG: hai dòng cùng món có thể khác mức giảm hay là quà tặng, cộng theo mã thì mất thay đổi giữa chúng.
+	cu = {x["dong"]: x for x in a.get("mon") or [] if x.get("dong")}
+
 	def gop(ds):
-		r, ten = {}, {}
+		r, dong = {}, {}
 		for x in ds or []:
-			r[x["ma"]] = r.get(x["ma"], 0) + int(S.so(x.get("sl")))
-			ten[x["ma"]] = x.get("ten") or x["ma"]
-		return r, ten
-	(ma, ta), (mb, tb) = gop(a.get("mon")), gop(b.get("mon"))
-	for k in list(ma) + [x for x in mb if x not in ma]:
-		if ma.get(k, 0) != mb.get(k, 0):
-			ra.append("%s: %d thành %d" % (ta.get(k) or tb.get(k), ma.get(k, 0), mb.get(k, 0)))
+			g = cu.get(x.get("dong"))
+			k = (x["ma"], x["dong"] if g and g["ma"] == x["ma"] else None)
+			r[k] = r.get(k, 0) + int(S.so(x.get("sl")))
+			dong.setdefault(k, x)
+		return r, dong
+	(ma, da), (mb, db) = gop(a.get("mon")), gop(b.get("mon"))
+	khoa = list(ma) + [k for k in mb if k not in ma]
+	for k in khoa:
+		if ma.get(k, 0) == mb.get(k, 0):
+			continue
+		x, chu = da.get(k) or db[k], ""
+		if len([1 for z in khoa if z[0] == k[0]]) > 1:
+			chu = " (quà tặng)" if x.get("qua") else " (đã giảm %s)" % S.vnd(x["giam"]) if S.so(x.get("giam")) else " (dòng mới)" if k not in ma else ""
+		ra.append("%s%s: %d thành %d" % (x.get("ten") or k[0], chu, ma.get(k, 0), mb.get(k, 0)))
 	if sorted(a.get("the") or []) != sorted(b.get("the") or []):
 		ra.append("Đổi yêu cầu kèm theo")
 	return ra

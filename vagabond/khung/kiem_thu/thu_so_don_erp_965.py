@@ -424,6 +424,28 @@ def _moi_o():
 	la("đang không lấy hoá đơn thì ô công ty không tính", F.thay_doi(dict(m, hd=0), dict(m, hd=0, ten_cty="X")), [])
 
 
+@ca("v975 hai dòng cùng món khác mức giảm hay quà tặng: đổi số giữa hai dòng, xoá dòng quà thêm dòng mới đều là thay đổi, câu báo phân biệt dòng nào")
+def _hai_dong():
+	o = _don(items=[{"variation_id": "A", "quantity": 1, "is_bonus_product": True, "discount_each_product": 100000}, {"variation_id": "A", "quantity": 2}, {"variation_id": "B", "quantity": 1}])
+	m = F.ra_man(o, GIO, CH)
+
+	def thu(sl, them=()):
+		p = F.ra_the(m)
+		p["mon"] = [dict(x, sl=n) for x, n in zip(p["mon"], sl)] + list(them)
+		return F.thay_doi(m, F.tu_the(p, m, {"A": "Bánh A", "B": "Bánh B"})[0])
+	la("giữ nguyên", thu((1, 2, 1)), [])
+	la("dồn sang dòng quà", thu((2, 1, 1)), ["Bánh A (quà tặng): 1 thành 2", "Bánh A: 2 thành 1"])
+	la("bỏ dòng quà, thêm dòng thường", thu((0, 2, 1), [{"ma": "A", "sl": 1}]), ["Bánh A (quà tặng): 1 thành 0", "Bánh A (dòng mới): 0 thành 1"])
+	o2 = _don(items=[{"variation_id": "A", "quantity": 1, "is_bonus_product": True, "discount_each_product": 100000}, {"variation_id": "A", "quantity": 1}])
+	m2 = F.ra_man(o2, GIO, CH)
+	p2 = F.ra_the(m2)
+	p2["mon"] = [p2["mon"][1], {"ma": "A", "sl": 1}]
+	than = F.than_don(F.tu_the(p2, m2, {"A": "Bánh A"})[0], o2, CH)
+	la("bỏ quà thêm dòng thường, cùng mã cùng số từng vị trí: vẫn phải gửi món", [(x["is_bonus_product"], x["discount_each_product"]) for x in than.get("items") or []], [(False, 0)] * 2)
+	la("món chỉ có một dòng", thu((1, 2, 3)), ["Bánh B: 1 thành 3"])
+	la("món mới", thu((1, 2, 0), [{"ma": "B", "sl": 0}]), ["Bánh B: 1 thành 0"])
+
+
 @ca("v975 ô của đơn qua thẻ rồi về lại không đổi gì; dòng quà, món ngừng bán giữ nguyên; món mới phải còn bán; tự lấy thì không phí giao")
 def _doi_o():
 	o = _don(note="Cửa hàng làm và giao: Tiệm Giả 1\nDòng một\nDòng hai", note_print="Chúc vui",
