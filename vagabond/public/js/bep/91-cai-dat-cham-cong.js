@@ -194,6 +194,7 @@ function cdcVeMot() {
         '<a class="btn gh" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(cdcToaDo(x)) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;min-height:48px;text-decoration:none;margin-bottom:8px">Mở trên Google Maps</a>' : '') +
       '<button type="button" class="btn gh" data-cdcvt="1" style="min-height:48px">Lấy vị trí ở đây</button>' +
       cdcO('ban_kinh', 'Bán kính cho phép chấm (m)', x.ban_kinh, 'Từ 20 tới 2000 m.', 'so') +
+      [10, 15, 19].map(function (g) { return cdcO('can_' + g, 'Số người cần lúc ' + g + 'h', x['can_' + g], g === 10 ? 'Tính cả điểm, mọi bộ phận. Xếp lịch cả tuần báo đỏ khi thiếu. Để trống: chỉ đếm, không báo.' : '', 'so'); }).join('') +
       '<div style="padding:10px 0;border-top:1px solid #f2f4f7"><div style="font-size:14px;font-weight:700;margin-bottom:6px">Phụ trách quầy</div>' +
       '<button type="button" class="btn gh" data-cdcpt="1" style="min-height:48px">' + h(x.phu_trach ? cdcTenNguoi(x.phu_trach) : '+ Chọn người') + '</button>' +
       '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px">Người duyệt mặc định cho nhân viên của điểm. Không cộng thêm tiền.</div></div>' +
@@ -414,7 +415,7 @@ async function cdcBam(e) {
     if (e.target.closest('[data-cdcxong]')) {
       if (!String(x.ten || '').trim()) { toast('Ghi tên.', 3000); return; }
       if (x._toa_sai) { toast('Tọa độ chưa đúng dạng. Ví dụ: 10.776889, 106.700806.', 4000); return; }
-      ['ban_kinh', 'nghi_giua', 'cho_muon', 'cho_som', 'so_nguoi', 'ngay_nam', 'toi_da_thang'].forEach(function (o) { if (x[o] === '') x[o] = null; });
+      ['ban_kinh', 'nghi_giua', 'cho_muon', 'cho_som', 'so_nguoi', 'ngay_nam', 'toi_da_thang', 'can_10', 'can_15', 'can_19'].forEach(function (o) { if (x[o] === '') x[o] = null; });
       if (x.he_so != null) x.he_so = String(x.he_so).replace(',', '.');
       var ds = s.sua[s.nhom].slice();
       if (!x.ma) x.ma = cdcMa(x.ten, ds);
@@ -451,7 +452,7 @@ function scrCdcBp(ma) {
   if (!cdcBpS || cdcBpS.ma !== ma) {
     var b = (cdcBp.bo_phan || []).filter(function (x) { return x.ma === ma; })[0] || { ma: '', ten: '', dung: 1 };
     var v = ((cdcKq.cd || {}).bo_phan || {})[ma] || {};
-    cdcBpS = { ma: ma, ten: b.ten, dung: +b.dung ? 1 : 0, phu_trach: (v.phu_trach || []).slice(), toi_da: +v.toi_da || 1,
+    cdcBpS = { ma: ma, ten: b.ten, dung: +b.dung ? 1 : 0, phu_trach: (v.phu_trach || []).slice(), toi_da: +v.toi_da || 1, tu_lo: +v.tu_lo ? 1 : 0, gio_tuan: v.gio_tuan == null ? 48 : v.gio_tuan,
       nguoi: (cdcBp.nguoi || []).filter(function (n) { return ma && n.bo_phan === ma; }).map(function (n) { return n.k; }) };
   }
   cdcBpVe();
@@ -471,6 +472,8 @@ function cdcBpVe() {
       '<button type="button" class="btn gh" data-cdcbppt="1" style="min-height:48px;text-align:left;padding:0 14px">' + h(b.phu_trach.length ? b.phu_trach.map(cdcTenNguoi).join(', ') : '+ Chọn người phụ trách') + '</button>' +
       '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px">Duyệt yêu cầu, xếp lịch và xem bảng chấm công của bộ phận.</div></div>' +
       (b.ma ? cdcBat('dung', 'Đang dùng', b.dung, 'Tắt khi bộ phận không còn ai. Bộ phận ngừng dùng không hiện ở các ô chọn.') : '')) +
+    cdcThe(cdcBat('tu_lo', 'Nhân viên tự lo lịch', b.tu_lo, 'Bật: ca còn thiếu người thì nhân viên bấm Nhận ca là vào lịch, bận thì Nhường ca cho đồng nghiệp hôm đó không có ca. Không ai phải duyệt. Tắt: đăng ký rồi chờ người phụ trách nhận.') +
+      (b.tu_lo ? cdcO('gio_tuan', 'Giờ tối đa mỗi người một tuần', b.gio_tuan, 'Từ 1 tới 48. Quá số này thì không tự nhận thêm ca được.', 'so') : '')) +
     '<div class="card" style="padding:4px 16px 8px"><div style="display:flex;flex-direction:row;align-items:center;margin:10px 0 2px"><div style="flex:1;font-size:13px;font-weight:700;color:var(--ui-text-2,#667085)">NGƯỜI THUỘC BỘ PHẬN</div>' +
       ccChip(b.nguoi.length + ' người', b.nguoi.length ? 'g' : 'x') + '</div>' +
       (dsNguoi || '<div style="font-size:14px;color:var(--ui-text-2,#475467);padding:10px 0">Chưa có ai.</div>') + '</div>' +
@@ -488,8 +491,9 @@ var cdcBpDang = 0;
 async function cdcBpBam(e) {
   var b = cdcBpS, t, k = document.querySelector('#vgbBody') || document;
   var o = k.querySelector('[data-cdco="ten"]'); if (o) b.ten = o.value;
+  var og = k.querySelector('[data-cdco="gio_tuan"]'); if (og) b.gio_tuan = og.value;
   var sw = e.target.closest('[data-cdcb]');
-  if (sw) { b.dung = sw.getAttribute('aria-checked') === 'true' ? 0 : 1; cdcBpVe(); return; }
+  if (sw) { b[sw.getAttribute('data-cdcb')] = sw.getAttribute('aria-checked') === 'true' ? 0 : 1; cdcBpVe(); return; }
   if ((t = e.target.closest('[data-cdcbpbo]'))) { b.nguoi.splice(+t.getAttribute('data-cdcbpbo'), 1); cdcBpVe(); return; }
   if (e.target.closest('[data-cdcbppt]')) {
     var chon = await hoiChonNhieu('Người phụ trách', 'Chọn một hoặc vài người. Bấm Thôi để giữ như cũ.', (cdcNguoi || []).map(function (n) { return { k: n.ma, nhan: n.ten, mo_ta: n.ma }; }), b.phu_trach, 'Chọn');
@@ -509,6 +513,7 @@ async function cdcBpBam(e) {
   if (e.target.closest('[data-cdcbpthoi]')) { cdcBpS = null; back(); return; }
   if (!e.target.closest('[data-cdcbpluu]') || cdcBpDang) return;
   if (!String(b.ten || '').trim()) { toast('Ghi tên bộ phận.', 3000); return; }
+  if (b.tu_lo && !(+b.gio_tuan >= 1 && +b.gio_tuan <= 48)) { toast('Giờ tối đa mỗi tuần từ 1 tới 48.', 3500); return; }
   cdcBpDang = 1;
   try {
     var r = await api('vagabond.bo_phan_ns.luu', { ma: b.ma, ten: b.ten, nguoi: JSON.stringify(b.nguoi), dung: b.dung });
@@ -518,7 +523,7 @@ async function cdcBpBam(e) {
     cdcKq = await api('vagabond.cham_cong.cai_dat_xem', {});
     var bpCd = JSON.parse(JSON.stringify((cdcKq.cd || {}).bo_phan || {}));
     if (b.ma && r.ma !== b.ma) delete bpCd[b.ma];
-    bpCd[r.ma] = { phu_trach: b.phu_trach, toi_da: Math.max(1, b.phu_trach.length, b.toi_da) };
+    bpCd[r.ma] = { phu_trach: b.phu_trach, toi_da: Math.max(1, b.phu_trach.length, b.toi_da), tu_lo: b.tu_lo, gio_tuan: b.gio_tuan };
     if (await cdcLuu({ bo_phan: bpCd })) {
       try { cdcKq = await api('vagabond.cham_cong.cai_dat_xem', {}); } catch (er) { }
       toast('Đã lưu ' + b.ten + (r.them || r.bo ? ': thêm ' + r.them + ', bỏ ' + r.bo + ' người.' : '.'), 4000);

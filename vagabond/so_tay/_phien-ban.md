@@ -22,6 +22,16 @@ Mới: Nhân viên tự sửa email, nơi ở, mã số thuế ở Hồ sơ nhâ
 Mới: Phép năm cộng mỗi tháng một ngày, tính tiếp từ số còn lại của bảng lương. | Phép năm cộng dần và số phép còn lại
 Việc Kế toán / Thu mua: Cấp người xem ở màn Trang nhân sự, xem chip Còn thiếu trước khi khoá kỳ. | Trang nhân sự cho Phòng Nhân sự
 
+## v953
+- Nhân viên tự nhận ca, nhường ca
+Mới: Bộ phận bật Nhân viên tự lo lịch thì nhân viên tự nhận ca còn thiếu người và tự nhường ca cho đồng nghiệp hôm đó chưa có ca, không ai phải duyệt. Mặc định tắt. | Nhân viên tự nhận ca, nhường ca
+Việc Sales / Quầy: Chọn một bộ phận thử trước, nhờ Kế toán bật Nhân viên tự lo lịch ở Cài đặt nhân sự. Ca phải khai số người cần mới tự nhận được. | Nhân viên tự nhận ca, nhường ca
+
+## v950
+- Xếp lịch cả tuần trên một trang, xem từng giờ
+Mới: Xếp lịch có cách xem Cả tuần: mỗi người một dòng, bảy ngày trên một trang, thấy tổng giờ từng người; chạm ngày để xem từng giờ có mấy người. | Xếp lịch cả tuần trên một trang, xem từng giờ
+Việc Sales / Quầy: Người xếp lịch mở Xếp lịch, bấm Cả tuần để cân ca giữa mọi người rồi gửi một lần. Khai số người cần lúc 10h, 15h, 19h ở điểm làm thì giờ thiếu người mới tô đỏ. | Xếp lịch cả tuần trên một trang, xem từng giờ
+
 ## v948
 - Xếp lịch làm việc theo tuần
 Mới: Xếp lịch đang chọn Tất cả bộ phận vẫn Gửi lịch cả tuần, Chép tuần trước, Nhận hết được, không phải vào từng bộ phận. | Xếp lịch làm việc theo tuần

@@ -654,7 +654,8 @@ def _them_thong_tin(dong):
 			l = frappe.db.get_value(cc.DT_LICH, r.lich_ca, ["ca", "ngay", "diem", "bo_phan"], as_dict=True)
 			c = next((y for y in cd["ca"] if l and y["ma"] == l.ca), None)
 			if c and c.get("so_nguoi") and r.loai == "nghi":
-				co = frappe.db.count(cc.DT_LICH, {"ca": l.ca, "ngay": l.ngay, "diem": l.diem, "trang_thai": cc.DA_GUI})
+				ds = cc.dong_lich({"ca": l.ca, "ngay": l.ngay, "diem": l.diem, "trang_thai": cc.DA_GUI})
+				co = len(ds) - len(cc.ma_nghi(ds))
 				if co - 1 < c["so_nguoi"]:
 					x["canh_bao"] = " ".join(y for y in (x.get("canh_bao"), "Duyệt thì ca %s còn %d/%d người." % (c["ten"], co - 1, c["so_nguoi"])) if y)
 		x["phu"] = " · ".join(phu)
@@ -785,7 +786,7 @@ def _doi_nguoi(lich_ma, nv, ten):
 	r = frappe.db.sql("select name, vao_luc, ra_luc from `tab%s` where name=%%s for update" % cc.DT_LICH, (lich_ma,), as_dict=True)
 	if not r or r[0].vao_luc or r[0].ra_luc:
 		frappe.throw("Ca đã có giờ chấm nên không đổi người được.")
-	frappe.db.set_value(cc.DT_LICH, lich_ma, {"nhan_vien": nv, "ho_ten": ten})
+	frappe.db.set_value(cc.DT_LICH, lich_ma, {"nhan_vien": nv, "ho_ten": ten, "nhuong_luc": None, "nhuong_bao": 0})
 
 
 def _ap_bo_sung(doc):
