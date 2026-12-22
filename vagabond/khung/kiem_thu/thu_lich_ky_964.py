@@ -39,6 +39,29 @@ def _gio():
 	la("hôm nay: giờ đã qua không lấy", [g("2026-12-22"), K.gio_dien("2026-12-22", [], vang, datetime(2026, 12, 22, 21, 30))], ["19:30", ""])
 
 
+@ca("v964 ca bench cách ly: danh sách mã lọc ngay ở từng truy vấn, màn thật đọc đủ (Codex #947)")
+def _cach_ly():
+	import inspect
+	from unittest import mock
+	goi, ts = [], []
+
+	def chay(**k):
+		goi.clear()
+		with mock.patch.object(K, "_bac", lambda: (True, False)), mock.patch.object(K, "_b", lambda: mock.Mock(_hom_nay=lambda: K.ngay("2026-12-22"))), \
+			mock.patch.object(bd, "gio_vang", lambda: ["07:30"]), mock.patch.object(K.frappe, "get_all", lambda dt, **a: goi.append(("get_all", a["filters"].get("name"))) or [], create=True), \
+			mock.patch.object(K.frappe, "db", mock.Mock(sql=lambda q, gt=(), **a: (ts.extend(gt), goi.append(("sql", "name in %s" in q, gt[-1]))) and []), create=True):
+			K._lich_ky("thang", "2026-12-01", **k)
+		return list(goi)
+	r = chay(chi_bai=["BD-GIA"], chi_kh=["KHM-GIA"])
+	la("bốn truy vấn đều chỉ đọc mã của ca", r,
+		[("sql", True, "2026-12-31 23:59:59"), ("sql", True, ("KHM-GIA",)), ("get_all", ["in", ("KHM-GIA",)]), ("get_all", ["in", ("KHM-GIA",)])])
+	la("mã bài nằm trong tham số", ("BD-GIA",) in ts, True)
+	la("danh sách rỗng là không đọc gì", [x[1:] for x in chay(chi_bai=[], chi_kh=[])],
+		[(True, "2026-12-31 23:59:59"), (True, ("",)), (["in", ("",)],), (["in", ("",)],)])
+	la("màn thật không lọc", [x[1] for x in chay()], [False, False, None, None])
+	la("cửa ngoài không nhận danh sách mã", list(inspect.signature(K.lich_ky).parameters), ["xem", "moc", "hieu"])
+
+
 @ca("v964 màn lịch tháng, quý chạy thật: ô ngày, kỳ trước sau, soạn bài đúng giờ, thêm việc đúng kế hoạch, trả lời muộn")
 def _man():
 	goc = os.path.dirname(os.path.abspath(__file__))

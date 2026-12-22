@@ -471,6 +471,12 @@ def lich():
 def lich_ky(xem="thang", moc=None, hieu=None):
 	"""Lịch nhìn cả tháng hoặc cả quý: ngày nào đã có bài, ngày nào còn trống, kèm việc của kế hoạch và dịp.
 	Bài đọc cùng nguồn với màn Bài đăng mạng xã hội (bai_dang._doc_bai). hieu trống là mọi thương hiệu."""
+	return _lich_ky(xem, moc, hieu)
+
+
+def _lich_ky(xem="thang", moc=None, hieu=None, chi_bai=None, chi_kh=None):
+	"""Phần đọc của lich_ky. chi_bai, chi_kh: chỉ đọc các bài, kế hoạch có mã này ngay ở truy vấn (ca bench
+	cách ly bản ghi); None là đọc hết. Không mở hai ô này ra cửa ngoài."""
 	from vagabond import bai_dang as bd
 	soan, _gd = _bac()
 	if not soan:
@@ -479,17 +485,20 @@ def lich_ky(xem="thang", moc=None, hieu=None):
 	xem = "quy" if xem == "quy" else "thang"
 	k = ky_lich(xem, ngay(moc) or hn)
 	hieu = hieu if hieu in bd.TEN_HIEU else ""
+	ma_kh = None if chi_kh is None else (tuple(chi_kh) or ("",))
+	loc_kh = {} if ma_kh is None else {"name": ["in", ma_kh]}
 	theo, gio_co, viec_n, dip_n, kh = {}, {}, {}, {}, {}
-	for t in bd._doc_bai("%s 00:00:00" % k["tu"], "%s 23:59:59" % k["den"]):
+	for t in bd._doc_bai("%s 00:00:00" % k["tu"], "%s 23:59:59" % k["den"], chi=chi_bai):
 		if t["hieu"] == bd.HIEU_VGB:
 			# Bài soạn từ lịch là bài The Vagabond, nên giờ điền sẵn tránh bài The Vagabond dù đang lọc thương hiệu nào.
 			gio_co.setdefault(t["ngay"], []).append(t["gio"])
 		if not hieu or t["hieu"] == hieu:
 			theo.setdefault(t["ngay"], []).append({x: t[x] for x in ("name", "tieu_de", "gio", "trang_thai", "kieu", "hieu")})
 	for v in frappe.db.sql("""select k.name as ma, k.ten as ke_hoach, v.ten, v.han, v.xong from `tab%s` v join `tab%s` k on k.name = v.parent and v.parenttype = '%s'
-		where k.trang_thai != %%s and v.han between %%s and %%s order by v.han asc, k.ngay asc, v.idx asc""" % (DT_VIEC, DT, DT), (TT_HUY, k["tu"], k["den"]), as_dict=True):
+		where k.trang_thai != %%s and v.han between %%s and %%s%s order by v.han asc, k.ngay asc, v.idx asc""" % (DT_VIEC, DT, DT, "" if ma_kh is None else " and k.name in %s"),
+		(TT_HUY, k["tu"], k["den"]) + (() if ma_kh is None else (ma_kh,)), as_dict=True):
 		viec_n.setdefault(str(v.han), []).append({"ma": v.ma, "ke_hoach": v.ke_hoach, "ten": v.ten, "xong": int(v.xong or 0)})
-	for r in frappe.get_all(DT, filters={"ngay": ["between", [k["tu"], k["den"]]], "trang_thai": ["!=", TT_HUY]}, fields=["name", "ten", "ngay"], order_by="creation asc", limit_page_length=0):
+	for r in frappe.get_all(DT, filters=dict(loc_kh, ngay=["between", [k["tu"], k["den"]]], trang_thai=["!=", TT_HUY]), fields=["name", "ten", "ngay"], order_by="creation asc", limit_page_length=0):
 		kh.setdefault(str(r.ngay), []).append({"name": r.name, "ten": r.ten})
 	so = (k["den"] - k["tu"]).days + 1
 	for d in cac_dip(k["tu"], so):
@@ -503,7 +512,7 @@ def lich_ky(xem="thang", moc=None, hieu=None):
 		if ngay(n) >= hn:
 			o["gio"] = gio_dien(n, gio_co.get(n, []), vang, gio)
 		ra.append(o)
-	mo = frappe.get_all(DT, filters={"trang_thai": ["in", TT_MO]}, fields=["name", "ten", "ngay"], order_by="ngay asc", limit_page_length=0)
+	mo = frappe.get_all(DT, filters=dict(loc_kh, trang_thai=["in", TT_MO]), fields=["name", "ten", "ngay"], order_by="ngay asc", limit_page_length=0)
 	return {"xem": xem, "moc": k["tu"].isoformat(), "ten": k["ten"], "truoc": k["truoc"], "sau": k["sau"], "hom_nay": hn.isoformat(), "hieu": hieu, "ngay": ra,
 		"so_trong": sum(1 for x in ra if x["muc"] == "trong"), "ke_hoach_mo": [{"name": r.name, "ten": r.ten, "ngay": str(r.ngay)} for r in mo]}
 

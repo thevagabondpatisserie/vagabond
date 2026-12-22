@@ -1654,9 +1654,13 @@ def _the_lich(d, kenh_bai):
 		"kenh": [{"k": k, "tt": kenh_bai.get((d.name, k)) if d.trang_thai in (TT_HEN, TT_TAY, TT_XONG) else ""} for k in chuan_kenh(d.kenh_chon, d.kieu)]}
 
 
-def _doc_bai(tu=None, den=None, loc_kenh=None, trang_thai=None, khong_gio=False, gioi_han=None):
-	"""Bài cho màn lịch. Lịch tuần, tháng đọc đủ (không LIMIT) vì là số để nhìn trùng giờ."""
+def _doc_bai(tu=None, den=None, loc_kenh=None, trang_thai=None, khong_gio=False, gioi_han=None, chi=None):
+	"""Bài cho màn lịch. Lịch tuần, tháng đọc đủ (không LIMIT) vì là số để nhìn trùng giờ.
+	chi: danh sách mã bài được đọc (ca bench cách ly), None là mọi bài, danh sách rỗng là không bài nào."""
 	dk, gt = ["b.trang_thai != %s"], [TT_HUY]
+	if chi is not None:
+		dk.append("b.name in %s")
+		gt.append(tuple(chi) or ("",))
 	if tu and den:
 		dk.append("coalesce(b.hen_luc, b.duyet_luc) between %s and %s")
 		gt += [tu, den]
