@@ -1,4 +1,4 @@
-"""v951 Nhân viên tự lo lịch: tự nhận ca còn thiếu người, tự nhường ca cho đồng nghiệp.
+"""v953 Nhân viên tự lo lịch: tự nhận ca còn thiếu người, tự nhường ca cho đồng nghiệp.
 
 Anh Việt chốt 22/12/2026: nhận ca còn chỗ là vào lịch luôn, nhường ca không ai duyệt, quản lý chỉ xử chỗ
 thiếu. Nhường ca không được thành tăng ca: chỉ người hôm đó không có ca, và nhận thêm vẫn trong số giờ tối

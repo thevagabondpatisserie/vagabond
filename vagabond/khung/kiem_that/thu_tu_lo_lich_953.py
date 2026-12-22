@@ -1,4 +1,4 @@
-"""v951 Nhân viên tự nhận ca, nhường ca trên ERPNext THẬT.
+"""v953 Nhân viên tự nhận ca, nhường ca trên ERPNext THẬT.
 
 Tầng khung chốt luật thuần. Tầng này hỏi điều bản giả không trả lời được: trường mới có trên doctype, dòng
 nhận vào lịch ngay, ca nhường đổi đúng người, việc nền báo đúng một lần.
@@ -29,10 +29,10 @@ def _loi(f, *a):
 	return ""
 
 
-@ca("v951 tự nhận ca và nhường ca trên ERPNext thật: nhận là Đã gửi ngay, đủ người thì chặn, quá giờ tuần thì chặn; nhường rồi ca vẫn của người cũ tới khi có người nhận; người đã có ca hôm đó không nhận được; người thứ hai bấm bị báo; việc nền báo người phụ trách đúng một lần")
+@ca("v953 tự nhận ca và nhường ca trên ERPNext thật: nhận là Đã gửi ngay, đủ người thì chặn, quá giờ tuần thì chặn; nhường rồi ca vẫn của người cũ tới khi có người nhận; người đã có ca hôm đó không nhận được; người thứ hai bấm bị báo; việc nền báo người phụ trách đúng một lần")
 def _tu_lo():
 	_hs, nv, bp, ho = _nguoi(uuid.uuid4().hex[:6], 3)
-	cd = _cd(dang_ky_ca=1, dang_ky_truoc_ngay=1, bo_phan={bp: {"phu_trach": ["ql-951@example.com"], "toi_da": 1, "tu_lo": 1, "gio_tuan": 14}})
+	cd = _cd(dang_ky_ca=1, dang_ky_truoc_ngay=1, bo_phan={bp: {"phu_trach": ["ql-953@example.com"], "toi_da": 1, "tu_lo": 1, "gio_tuan": 14}})
 	t = cc.dau_tuan(frappe.utils.getdate(frappe.utils.nowdate())) + datetime.timedelta(days=42)
 	n = [str(t + datetime.timedelta(days=i)) for i in range(7)]
 	ai, tin = [ho[0]], []
@@ -87,7 +87,7 @@ def _tu_lo():
 		la("còn hơn 24 giờ chưa báo", tl.bao_chua_ai_nhan([b], bd - datetime.timedelta(hours=25)), {"bao": 0})
 		la("dưới 24 giờ báo", tl.bao_chua_ai_nhan([b], bd - datetime.timedelta(hours=23)), {"bao": 1})
 		la("lần sau thôi", tl.bao_chua_ai_nhan([b], bd - datetime.timedelta(hours=22)), {"bao": 0})
-		la("đúng người phụ trách", [x[0] for x in tin], [["ql-951@example.com"]])
+		la("đúng người phụ trách", [x[0] for x in tin], [["ql-953@example.com"]])
 		la("ca vẫn của người cũ", dong(b).nhan_vien, nv[1])
 
 		cd["bo_phan"][bp]["tu_lo"] = 0

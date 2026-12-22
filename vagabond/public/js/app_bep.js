@@ -30334,7 +30334,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '951';
+var APPVER = '953';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -97474,7 +97474,7 @@ async function llvBam(e) {
       { value: 'lam_thay', label: 'Nhờ làm thay', phu: 'Người khác làm ca này thay bạn', icon: '🤝' },
       { value: 'bo_sung', label: 'Bổ sung công', phu: 'Quên chấm vào hoặc quên chấm ra', icon: '✍️' }
     ].filter(function (m) { return (kq.loai_yc || []).some(function (l) { return l.k === m.value && +l.bat; }); });
-    /* v951: bộ phận bật tự lo lịch thì Nhường ca thay cho Nhờ làm thay (không chờ duyệt). */
+    /* v953: bộ phận bật tự lo lịch thì Nhường ca thay cho Nhờ làm thay (không chờ duyệt). */
     if (+kq.tu_lo) muc = muc.filter(function (m) { return m.value !== 'lam_thay'; });
     if (+r.nhuong) muc.unshift({ value: 'thoi', label: 'Thôi nhường ca', phu: 'Giữ lại ca này, không chờ người nhận nữa', icon: '↩️' });
     else if (+kq.tu_lo && r.k === 'sap_toi') muc.unshift({ value: 'nhuong', label: 'Nhường ca', phu: 'Đồng nghiệp hôm đó không có ca bấm nhận là xong', icon: '🤝' });
@@ -98481,7 +98481,7 @@ function xepVe() {
   if (vf) vf.onclick = xepBam;
 }
 
-/* THUẦN: v951 thẻ ca đang nhường chưa có người nhận trong tuần đang xem; không có thì không hiện gì. */
+/* THUẦN: v953 thẻ ca đang nhường chưa có người nhận trong tuần đang xem; không có thì không hiện gì. */
 function tlhTheXep(kq) {
   var ds = (kq.dong || []).filter(function (r) { return +r.nhuong; }), xong = (kq.dong || []).filter(function (r) { return r.nhuong_tu_ten; });
   return (ds.length ? '<div class="card" style="padding:12px 16px;background:#fffaeb;font-size:14px;line-height:1.5"><b>' + ds.length + ' ca đang nhường, chưa có người nhận</b>' + ds.slice(0, 5).map(function (r) {
@@ -99811,7 +99811,7 @@ async function dkBam(e) {
   finally { dkDang = 0; }
 }
 
-/* ==================== v951 Nhân viên tự lo lịch ====================
+/* ==================== v953 Nhân viên tự lo lịch ====================
 Anh Việt chọn 22/12/2026: ca còn thiếu người thì bấm Nhận ca là vào lịch luôn; ca của mình thì Nhường ca, đồng
 nghiệp hôm đó không có ca bấm nhận là ca chuyển sang người đó. Bật theo từng bộ phận ở Cài đặt chấm công; bộ
 phận chưa bật vẫn dùng Gửi đăng ký như trên. Máy chủ kiểm chỗ, giờ tuần, trùng ca (tu_lo_lich.py). */

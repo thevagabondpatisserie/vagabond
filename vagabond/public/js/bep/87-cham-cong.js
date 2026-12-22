@@ -703,7 +703,7 @@ async function llvBam(e) {
       { value: 'lam_thay', label: 'Nhờ làm thay', phu: 'Người khác làm ca này thay bạn', icon: '🤝' },
       { value: 'bo_sung', label: 'Bổ sung công', phu: 'Quên chấm vào hoặc quên chấm ra', icon: '✍️' }
     ].filter(function (m) { return (kq.loai_yc || []).some(function (l) { return l.k === m.value && +l.bat; }); });
-    /* v951: bộ phận bật tự lo lịch thì Nhường ca thay cho Nhờ làm thay (không chờ duyệt). */
+    /* v953: bộ phận bật tự lo lịch thì Nhường ca thay cho Nhờ làm thay (không chờ duyệt). */
     if (+kq.tu_lo) muc = muc.filter(function (m) { return m.value !== 'lam_thay'; });
     if (+r.nhuong) muc.unshift({ value: 'thoi', label: 'Thôi nhường ca', phu: 'Giữ lại ca này, không chờ người nhận nữa', icon: '↩️' });
     else if (+kq.tu_lo && r.k === 'sap_toi') muc.unshift({ value: 'nhuong', label: 'Nhường ca', phu: 'Đồng nghiệp hôm đó không có ca bấm nhận là xong', icon: '🤝' });

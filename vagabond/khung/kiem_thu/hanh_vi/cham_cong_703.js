@@ -1030,7 +1030,7 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
       cho: { '2026-12-07#fs|d1': { thieu: 1, mo: 1, ly_do: 'Quá hạn nhận ca.' }, '2026-12-08#fs|d1': { thieu: 0, mo: 1, ly_do: 'Hôm đó bạn đã có ca.', cua_toi: { ma: 'L1', nhuong: 0 } }, '2026-12-08#ft|d1': { thieu: 1, mo: 1, ly_do: 'Hôm đó bạn đã có ca.' },
         '2026-12-09#fs|d1': { thieu: 2, mo: 1, ly_do: '' }, '2026-12-09#ft|d1': { thieu: 0, mo: 1, ly_do: '' }, '2026-12-10#fs|d1': { thieu: 1, mo: 1, ly_do: 'Nhận thêm là 49 giờ tuần này, quá 48 giờ.' }, '2026-12-10#ft|d1': { thieu: 0, mo: 0, ly_do: '' } } }, them || {});
   }
-  await ca('v951 Đăng ký ca khi bộ phận bật tự lo lịch: chỉ ca còn thiếu và nhận được mới có nút Nhận ca; nhận gọi đúng ngày, ca rồi đọc lại; ca của mình thì Nhường ca có hỏi lại', async function () {
+  await ca('v953 Đăng ký ca khi bộ phận bật tự lo lịch: chỉ ca còn thiếu và nhận được mới có nút Nhận ca; nhận gọi đúng ngày, ca rồi đọc lại; ca của mình thì Nhường ca có hỏi lại', async function () {
     TRA_THEO = { 'vagabond.cham_cong.dang_ky_xem': tlDk(), 'vagabond.tu_lo_lich.nhuong_ca': { moi: 0 } };
     var m = dungMoi([]); await m.g.scrDkCa(); await tick();
     bang('nút Nhận ca', m.khung.querySelectorAll('[data-tlnhan]').map(function (b) { return b.getAttribute('data-tlnhan'); }), ['2026-12-09#fs|d1']);
@@ -1044,7 +1044,7 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     m.g._dongY = true; bam(q(m, '[data-tlnhuong="L1"]')); await tick(); await tick();
     dung('không ai nhận được thì nói ca vẫn là của mình', m.toast.join().indexOf('ca vẫn là của bạn') >= 0);
   });
-  await ca('v951 vừa có người khác nhận: báo lỗi máy chủ, đọc lại màn; đang ghi mà sang màn khác thì không bị kéo về', async function () {
+  await ca('v953 vừa có người khác nhận: báo lỗi máy chủ, đọc lại màn; đang ghi mà sang màn khác thì không bị kéo về', async function () {
     TRA_THEO = { 'vagabond.cham_cong.dang_ky_xem': tlDk(), 'vagabond.tu_lo_lich.nhan_ca': new Error('Ca này đã đủ người. Chọn ca khác.') };
     var m = dungMoi([]); await m.g.go(m.g.scrDkCa); await tick(); bam(q(m, '[data-tlnhan]')); await tick(); await tick();
     dung('báo', m.toast.join().indexOf('đã đủ người') >= 0); bang('đọc lại', goiCua(m, 'vagabond.cham_cong.dang_ky_xem').length, 2);
@@ -1052,7 +1052,7 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     bam(q(m, '[data-tlnhan]')); await tick(); m.g.go(function () { m.g.frame('Màn khác', 'x'); }); tha({ ma: 'L2' }); await tick(); await tick();
     bang('giữ màn khác', m.g._t, 'Màn khác');
   });
-  await ca('v951 Lịch làm việc: thẻ ca đồng nghiệp đang nhường, nhận có hỏi lại; bấm ca của mình có Nhường ca thay Nhờ làm thay; bộ phận chưa bật thì như cũ', async function () {
+  await ca('v953 Lịch làm việc: thẻ ca đồng nghiệp đang nhường, nhận có hỏi lại; bấm ca của mình có Nhường ca thay Nhờ làm thay; bộ phận chưa bật thì như cũ', async function () {
     var L = { co_ho_so: 1, hom_nay: HN, phep: [], yeu_cau: { cua_toi: [], cho_toi: [] }, loai_yc: ['nghi', 'doi_ca', 'lam_thay'].map(function (k) { return { k: k, bat: 1 }; }), tu_lo: 1,
       dong: [{ ma: 'L1', ten_ngay: 'Thứ Tư 02/12', ten_ca: 'Full Sáng', gio: '06:00 - 14:30', k: 'sap_toi', chu: 'Sắp tới', mau: 'x' }, { ma: 'L2', ten_ngay: 'Thứ Năm 03/12', ten_ca: 'Full Sáng', gio: '06:00 - 14:30', k: 'sap_toi', chu: 'Sắp tới', mau: 'x', nhuong: 1 }],
       ca_moi: [{ ma: 'L7', ten_ngay: 'Thứ Sáu 04/12', ten_ca: 'Full Tối', gio: '14:30 - 22:00', ho_ten: 'Nhân Viên B', gio_sau: '15,5', gio_toi_da: 48 }], da_nhuong: [{ ma: 'L8', ten_ngay: 'Thứ Bảy 05/12', ten_ca: 'Full Tối', gio: '', ho_ten: 'Nhân Viên C' }] };
@@ -1068,7 +1068,7 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     dung('chưa bật: như cũ', chu(sheet(m)).indexOf('Nhường ca') < 0 && chu(sheet(m)).indexOf('Nhờ làm thay') >= 0);
   });
 
-  await ca('v951 Cài đặt bộ phận: mặc định tắt; bật thì hiện ô giờ tối đa, số ngoài 1 tới 48 không cho lưu; lưu gửi đủ hai ô, bộ phận khác giữ nguyên; mở lại thấy đang bật', async function () {
+  await ca('v953 Cài đặt bộ phận: mặc định tắt; bật thì hiện ô giờ tối đa, số ngoài 1 tới 48 không cho lưu; lưu gửi đủ hai ô, bộ phận khác giữ nguyên; mở lại thấy đang bật', async function () {
     var X = CD6(); X.cd.bo_phan['BP2 - TV'] = { phu_trach: [], toi_da: 1, tu_lo: 1, gio_tuan: 40 };
     TRA_THEO = { 'vagabond.cham_cong.cai_dat_xem': X, 'vagabond.cham_cong.cai_dat_luu': X, 'vagabond.cham_cong.ds_nguoi': [],
       'vagabond.bo_phan_ns.ds': { bo_phan: [{ ma: 'BP1 - TV', ten: 'Phục vụ', dung: 1, so_nguoi: 0 }, { ma: 'BP2 - TV', ten: 'Pha chế', dung: 1, so_nguoi: 0 }], nguoi: [] },

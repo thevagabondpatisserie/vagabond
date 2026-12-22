@@ -92,7 +92,7 @@ async function dkBam(e) {
   finally { dkDang = 0; }
 }
 
-/* ==================== v951 Nhân viên tự lo lịch ====================
+/* ==================== v953 Nhân viên tự lo lịch ====================
 Anh Việt chọn 22/12/2026: ca còn thiếu người thì bấm Nhận ca là vào lịch luôn; ca của mình thì Nhường ca, đồng
 nghiệp hôm đó không có ca bấm nhận là ca chuyển sang người đó. Bật theo từng bộ phận ở Cài đặt chấm công; bộ
 phận chưa bật vẫn dùng Gửi đăng ký như trên. Máy chủ kiểm chỗ, giờ tuần, trùng ca (tu_lo_lich.py). */

@@ -168,7 +168,7 @@ function xepVe() {
   if (vf) vf.onclick = xepBam;
 }
 
-/* THUẦN: v951 thẻ ca đang nhường chưa có người nhận trong tuần đang xem; không có thì không hiện gì. */
+/* THUẦN: v953 thẻ ca đang nhường chưa có người nhận trong tuần đang xem; không có thì không hiện gì. */
 function tlhTheXep(kq) {
   var ds = (kq.dong || []).filter(function (r) { return +r.nhuong; }), xong = (kq.dong || []).filter(function (r) { return r.nhuong_tu_ten; });
   return (ds.length ? '<div class="card" style="padding:12px 16px;background:#fffaeb;font-size:14px;line-height:1.5"><b>' + ds.length + ' ca đang nhường, chưa có người nhận</b>' + ds.slice(0, 5).map(function (r) {

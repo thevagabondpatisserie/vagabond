@@ -284,7 +284,7 @@ def pham_vi_quyen(quyen, nguoi, chuc=None):
 
 
 MOC_CAN = (10, 15, 19)
-GIO_TUAN = 48   # v951: giờ làm bình thường tối đa một tuần khi bộ phận chưa khai số khác
+GIO_TUAN = 48   # v953: giờ làm bình thường tối đa một tuần khi bộ phận chưa khai số khác
 
 
 def chuan_diem(d):
@@ -429,7 +429,7 @@ def kiem_cai_dat(du, cu):
 			toi_da = _so(v.get("toi_da"), 1, (1, 10))
 			if len(ds) > toi_da:
 				return "Bộ phận %s có %d người phụ trách, quá mức tối đa %d." % (ma, len(ds), toi_da), None
-			# v951: màn cũ không gửi hai ô này thì giữ giá trị đang lưu, không tự tắt.
+			# v953: màn cũ không gửi hai ô này thì giữ giá trị đang lưu, không tự tắt.
 			cu_bp = ((cu or {}).get("bo_phan") or {}).get(str(ma)) or {}
 			bp[str(ma)] = {"phu_trach": ds, "toi_da": toi_da, "tu_lo": 1 if int(v.get("tu_lo", cu_bp.get("tu_lo")) or 0) else 0,
 				"gio_tuan": _so(v.get("gio_tuan", cu_bp.get("gio_tuan")), GIO_TUAN, (1, 48))}

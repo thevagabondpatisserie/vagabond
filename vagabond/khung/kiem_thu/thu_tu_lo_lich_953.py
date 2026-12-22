@@ -1,7 +1,7 @@
-"""Ca kiểm v951: nhân viên tự nhận ca, tự nhường ca.
+"""Ca kiểm v953: nhân viên tự nhận ca, tự nhường ca.
 
 Phần thuần và cửa vào với bản giả; màn chạy trong hanh_vi/cham_cong_703.js; khoá, ghi, đọc lại thật trên
-ERPNext ở kiem_that/thu_tu_lo_lich_951.py. Dữ liệu giả.
+ERPNext ở kiem_that/thu_tu_lo_lich_953.py. Dữ liệu giả.
 """
 
 import datetime
@@ -18,7 +18,7 @@ def _r(ngay, vao="06:00", ra="14:30", nghi=30, **k):
 	return D(dict({"ma": "L-" + ngay, "ngay": ngay, "gio_vao": vao, "gio_ra": ra, "nghi_giua": nghi, "phat_sinh": 0}, **k))
 
 
-@ca("v951 luật nhận ca: hôm đó đã có ca, đã nghỉ, trùng ca đêm, quá giờ tuần thì không; vừa đủ giờ thì được; ca tuần khác và ca của chính dòng đó không tính")
+@ca("v953 luật nhận ca: hôm đó đã có ca, đã nghỉ, trùng ca đêm, quá giờ tuần thì không; vừa đủ giờ thì được; ca tuần khác và ca của chính dòng đó không tính")
 def _nhan():
 	moi = _r("2026-12-09")
 
@@ -39,7 +39,7 @@ def _nhan():
 	la("ca phát sinh không đoán giờ", tl.phut_lam(_r("2026-12-09", phat_sinh=1)), 0)
 
 
-@ca("v951 luật nhường ca: chỉ ca Đã gửi, chưa bắt đầu, chưa chấm, không có đơn đang chờ")
+@ca("v953 luật nhường ca: chỉ ca Đã gửi, chưa bắt đầu, chưa chấm, không có đơn đang chờ")
 def _nhuong():
 	bg = datetime.datetime(2026, 12, 9, 5, 59)
 	r = _r("2026-12-09", trang_thai=cc.DA_GUI)
@@ -51,7 +51,7 @@ def _nhuong():
 	dung("có đơn", "Huỷ đơn" in tl.ly_do_khong_nhuong(r, bg, True))
 
 
-@ca("v951 cài đặt: mặc định tắt; bật theo bộ phận; màn cũ không gửi hai ô mới thì giữ giá trị đang lưu; tắt thật thì tắt; người phụ trách nhận tin lấy bộ phận trước, điểm làm sau")
+@ca("v953 cài đặt: mặc định tắt; bật theo bộ phận; màn cũ không gửi hai ô mới thì giữ giá trị đang lưu; tắt thật thì tắt; người phụ trách nhận tin lấy bộ phận trước, điểm làm sau")
 def _cai():
 	la("chưa khai", tl.cai_dat_bp({}, "BP1"), (False, 48))
 	cu = {"bo_phan": {"BP1": {"phu_trach": ["a@example.com"], "toi_da": 1, "tu_lo": 1, "gio_tuan": 40}}}
@@ -69,7 +69,7 @@ def _cai():
 	la("rồi tới điểm", tl.phu_trach_cua(cd, {"bo_phan": "BP2", "diem": "d1"}), ["b@example.com"])
 
 
-@ca("v951 cửa vào: bộ phận chưa bật thì không tự nhận, không nhường, không nhận nhường được; bật rồi thì đường đăng ký cũ bị chặn; nhận ca khoá bộ phận trước khi đếm chỗ")
+@ca("v953 cửa vào: bộ phận chưa bật thì không tự nhận, không nhường, không nhận nhường được; bật rồi thì đường đăng ký cũ bị chặn; nhận ca khoá bộ phận trước khi đếm chỗ")
 def _cua():
 	hs = D(name="H1", nhan_vien="E1", ho_ten="Người Một", bo_phan="BP1", loai_nv="", ten_bo_phan="Bộ Phận Một")
 	cd = cc.lay_cai_dat({})

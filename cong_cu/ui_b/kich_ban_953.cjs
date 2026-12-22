@@ -1,6 +1,6 @@
-/* v951: kịch bản máy chụp phần nhân viên tự nhận ca, nhường ca. Dữ liệu bịa cho việc chụp.
+/* v953: kịch bản máy chụp phần nhân viên tự nhận ca, nhường ca. Dữ liệu bịa cho việc chụp.
  *
- *   node cong_cu/ui_b/chup.cjs --ra /tmp/anh --che-do bat --khung 390x844,1366x860 --kich-ban cong_cu/ui_b/kich_ban_951.cjs
+ *   node cong_cu/ui_b/chup.cjs --ra /tmp/anh --che-do bat --khung 390x844,1366x860 --kich-ban cong_cu/ui_b/kich_ban_953.cjs
  */
 'use strict';
 
