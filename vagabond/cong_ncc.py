@@ -5,7 +5,7 @@ ngay lúc đó, thay cho thư qua lại.
 
 - Không tài khoản, không mật khẩu: mỗi nhà cung cấp một link riêng, mã trong link suy từ khoá bí mật của
   site (doi_chieu_ncc.ma_link), Thu mua đổi link là link cũ chết. Mất link thì nhập email đã nhận thư.
-- Mọi hàm ở đây chỉ trả đúng nhà cung cấp của mã, và chỉ những kỳ Thu mua đã gửi.
+- Mọi hàm ở đây chỉ trả đúng nhà cung cấp VÀ đúng công ty của mã, và chỉ những kỳ Thu mua đã gửi.
 - Không có hàm nào ghi sổ. Xác nhận chỉ lưu lời xác nhận kèm bản chụp số lúc đó.
 """
 import hmac
@@ -31,14 +31,14 @@ CAU_PDF = "Tệp PDF này không mở được. Xuất lại PDF, hoặc chụp 
 def _cong(ma):
 	"""Dòng link của mã, None nếu mã sai hay đã bị đổi."""
 	m = RE_MA.match(str(ma or ""))
-	c = frappe.db.get_value(dc.DT_CONG, m.group(1), ["name", "ncc", "email", "lan_link"], as_dict=True) if m else None
+	c = frappe.db.get_value(dc.DT_CONG, m.group(1), ["name", "ncc", "cong_ty", "email", "lan_link"], as_dict=True) if m else None
 	return c if c and hmac.compare_digest(dc.ma_link(c), str(ma)) else None
 
 
 def _bb(c, bb, khoa=False):
-	"""Bản đối chiếu ĐÚNG của nhà cung cấp này và đã được gửi, không thì None."""
-	r = frappe.db.sql("select name from `tab%s` where name=%%s and ncc=%%s and trang_thai!=%%s%s" % (dc.DT, " for update" if khoa else ""),
-		(str(bb or "")[:40], c.ncc, t.LAP))
+	"""Bản đối chiếu ĐÚNG của nhà cung cấp và công ty này và đã được gửi, không thì None."""
+	r = frappe.db.sql("select name from `tab%s` where name=%%s and ncc=%%s and cong_ty=%%s and trang_thai!=%%s%s" % (dc.DT, " for update" if khoa else ""),
+		(str(bb or "")[:40], c.ncc, c.cong_ty, t.LAP))
 	return frappe.get_doc(dc.DT, r[0][0], for_update=khoa) if r else None
 
 
@@ -64,7 +64,7 @@ def du_lieu(ma=None, bb=None):
 	c = _cong(ma)
 	if not c:
 		return LINK_SAI
-	ds = frappe.get_all(dc.DT, filters={"ncc": c.ncc, "trang_thai": ["!=", t.LAP]}, fields=["name", "ky", "den_ngay", "trang_thai"],
+	ds = frappe.get_all(dc.DT, filters={"ncc": c.ncc, "cong_ty": c.cong_ty, "trang_thai": ["!=", t.LAP]}, fields=["name", "ky", "den_ngay", "trang_thai"],
 		order_by="den_ngay desc, creation desc", limit_page_length=0)
 	if not ds:
 		return KHONG_THAY
@@ -224,9 +224,9 @@ def gui_lai_link(email=None):
 
 def cac_cong_cua(email):
 	"""Các nhà cung cấp đã nhận thư ở ĐÚNG email này (không khớp một phần) và có kỳ đã gửi."""
-	ds = frappe.get_all(dc.DT_CONG, filters={"email": ["like", "%%%s%%" % email.replace("%", "").replace("_", "\\_")]}, fields=["name", "ncc", "email", "lan_link"], limit_page_length=0)
+	ds = frappe.get_all(dc.DT_CONG, filters={"email": ["like", "%%%s%%" % email.replace("%", "").replace("_", "\\_")]}, fields=["name", "ncc", "cong_ty", "email", "lan_link"], limit_page_length=0)
 	ds = [c for c in ds if email in [x.strip().lower() for x in str(c.email or "").split(",")]]
-	return [c for c in ds if frappe.db.exists(dc.DT, {"ncc": c.ncc, "trang_thai": ["!=", t.LAP]})]
+	return [c for c in ds if frappe.db.exists(dc.DT, {"ncc": c.ncc, "cong_ty": c.cong_ty, "trang_thai": ["!=", t.LAP]})]
 
 
 def gui_thu_link(email):
@@ -236,7 +236,8 @@ def gui_thu_link(email):
 		return 0
 	than = k.doan("Kính gửi quý công ty,") + k.doan("Dưới đây là link vào trang đối chiếu công nợ với The Vagabond Pâtisserie.")
 	for c in ds:
-		than += k.doan("<b>%s</b>" % k.h(frappe.db.get_value("Supplier", c.ncc, "supplier_name") or "")) + k.nut(dc.link(c), "Mở trang đối chiếu")
+		than += k.doan("<b>%s</b> với %s" % (k.h(frappe.db.get_value("Supplier", c.ncc, "supplier_name") or ""),
+			k.h(frappe.db.get_value("Company", c.cong_ty, "company_name") or c.cong_ty))) + k.nut(dc.link(c), "Mở trang đối chiếu")
 	than += k.doan("Link dành riêng cho quý công ty, xin không chuyển cho bên khác. Nếu quý công ty không yêu cầu, xin bỏ qua thư này.")
 	frappe.sendmail(recipients=[email], subject="[THE VAGABOND] Link đối chiếu công nợ", now=True,
 		message=k.khung("Link đối chiếu công nợ", than, chan="ncc", nhan="Đối chiếu công nợ", banner="doi_chieu_cong_no"))

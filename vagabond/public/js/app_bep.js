@@ -36448,7 +36448,7 @@ async function scrDoiChieuCt(ts) {
     if (e.target.closest('#dcDoi')) {
       if (!await confirmSheet('Đổi link của nhà cung cấp này?', 'Link cũ hết dùng ngay, kể cả link trong email đã gửi. Sau đó gửi lại email hoặc chép link mới.', 'Đổi link', true)) return;
       busy(1);
-      try { await api('vagabond.doi_chieu_ncc.doi_link', { ncc: r.ncc }); } catch (loi2) { busy(0); return baoTin(errMsg(loi2), 'Chưa đổi được link'); }
+      try { await api('vagabond.doi_chieu_ncc.doi_link', { cong_ty: r.cong_ty, ncc: r.ncc }); } catch (loi2) { busy(0); return baoTin(errMsg(loi2), 'Chưa đổi được link'); }
       busy(0); toast('Đã đổi link. Gửi link mới cho nhà cung cấp.', 4000); lai();
     }
   };

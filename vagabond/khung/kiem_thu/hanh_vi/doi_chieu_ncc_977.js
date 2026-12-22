@@ -75,6 +75,22 @@ async function app(api, tim) {
   assert(!t.html.includes('data-mo="xac"') && t.html.includes('data-mo="lech"') && t.html.includes('data-ky="BB0"'), 'chưa hết kỳ: báo lệch được, chưa xác nhận được');
   t.bam('data-mo', 'lech'); t.gui('lech'); await nghi();
   assert(t.html.includes('Số quý công ty báo: <b>0 đ') && !t.html.includes('<u>'), 'số 0 vẫn hiện, ghi chú thoát ký tự');
+  /* Codex vòng 2: gửi ở kỳ 2026 rồi bấm sang kỳ 2025 lúc chờ mạng, trả lời muộn không được kéo màn về 2026. */
+  for (const hong of [0, 1]) {
+    let mo;
+    t = trang((ten, d) => ten === 'du_lieu' ? { ok: 1, ten: 'A', bb: d.bb === 'BB0' ? BB({ ma: 'BB0', ten_ky: 'Năm 2025', tu: '2025-01-01', den: '2025-12-31' }) : BB(), ds: [{ ma: 'BB1', ten: 'Năm 2026', tt: 'Đã gửi' }, { ma: 'BB0', ten: 'Năm 2025', tt: 'Đã gửi' }] } : {});
+    await nghi();
+    const goc = t.hop.fetch;
+    t.hop.fetch = (u, x) => u.includes('bao_lech') ? new Promise((r, l) => { mo = () => hong ? l(new Error('đứt mạng')) : r({ ok: true, status: 200, json: async () => ({ message: { ok: 1, bb: BB({ tt: 'Có lệch' }) } }) }); }) : goc(u, x);
+    t.bam('data-mo', 'lech'); t.go('ten', 'Người Mẫu'); t.gui('lech'); await nghi();
+    t.bam('data-ky', 'BB0'); await nghi();
+    assert(t.html.includes('<h3>Năm 2025'), 'đã sang kỳ 2025');
+    mo(); await nghi();
+    assert(t.html.includes('<h3>Năm 2025') && !t.html.includes('Đã báo chênh lệch') && !t.html.includes('role="alert"'), 'trả lời muộn không đè kỳ đang xem');
+    assert(!t.html.includes(' disabled'), 'nút mở khoá lại');
+    t.hop.nhip(); await nghi();
+    assert.strictEqual(JSON.parse(t.goi[t.goi.length - 1][1].body).bb, 'BB0', 'lần tự tải sau vẫn là kỳ đang xem');
+  }
   t = trang(() => ({ ok: 0, ly_do: 'link_sai' })); await nghi();
   assert(t.html.includes('không còn dùng được') && t.html.includes('Gửi lại link'), 'link chết thì mời nhập email');
   t = trang(() => { throw new Error('không được gọi'); }, '#linh-tinh'); await nghi();

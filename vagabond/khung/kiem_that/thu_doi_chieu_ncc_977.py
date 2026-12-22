@@ -232,10 +232,10 @@ def _cong_chan():
 			frappe.set_user(thuong)
 			for ham, kw in ((dc.danh_sach, {}), (dc.chi_tiet, {"ncc": a}), (dc.chep_link, {"ncc": a}), (dc.gui_loat, {}), (dc.tai_bien_ban, {"ncc": a})):
 				_bi_chan("nhân viên thường: %s" % ham.__name__, ham, cong_ty=cty, ky=nam, **kw)
-			_bi_chan("nhân viên thường không đổi link", dc.doi_link, ncc=a)
+			_bi_chan("nhân viên thường không đổi link", dc.doi_link, cong_ty=cty, ncc=a)
 			frappe.set_user(mua)
 			la("Thu mua xem được", dc.chi_tiet(cong_ty=cty, ky=nam, ncc=a)["chip"], "cho")
-			dc.doi_link(ncc=a)
+			dc.doi_link(cong_ty=cty, ncc=a)
 			han_che = _nguoi("Purchase User")
 			frappe.set_user(truoc)
 			up = frappe.get_doc({"doctype": "User Permission", "user": han_che, "allow": "Supplier", "for_value": a, "apply_to_all_doctypes": 1}).insert(ignore_permissions=True)
@@ -244,7 +244,7 @@ def _cong_chan():
 			la("chỉ được xem A: danh sách chỉ có A", {r["ncc"] for r in dc.danh_sach(cong_ty=cty, ky=nam)["dong"]}, {a})
 			la("chỉ được xem A: mở A được", dc.chi_tiet(cong_ty=cty, ky=nam, ncc=a)["ncc"], a)
 			for ten, ham, kw in (("mở", dc.chi_tiet, {"cong_ty": cty, "ky": nam, "ncc": b}), ("mở từ tin", dc.chi_tiet, {"ma": la_b[1]}), ("cấp link", dc.chep_link, {"cong_ty": cty, "ky": nam, "ncc": b}),
-				("gửi", dc.gui, {"cong_ty": cty, "ky": nam, "ncc": b, "email": "x@example.invalid"}), ("tải biên bản", dc.tai_bien_ban, {"cong_ty": cty, "ky": nam, "ncc": b}), ("đổi link", dc.doi_link, {"ncc": b}), ("tải tệp", dc.tai_tep, {"ma": la_b[1], "tep": "x"})):
+				("gửi", dc.gui, {"cong_ty": cty, "ky": nam, "ncc": b, "email": "x@example.invalid"}), ("tải biên bản", dc.tai_bien_ban, {"cong_ty": cty, "ky": nam, "ncc": b}), ("đổi link", dc.doi_link, {"cong_ty": cty, "ncc": b}), ("tải tệp", dc.tai_tep, {"ma": la_b[1], "tep": "x"})):
 				_bi_chan("chỉ được xem A: %s B bị chặn" % ten, ham, **kw)
 		finally:
 			frappe.set_user(truoc)
@@ -257,7 +257,7 @@ def _cong_chan():
 		doc = frappe.get_doc(dc.DT, la_a[1])
 		doc.trang_thai = t.XONG
 		_bi_chan("sửa tay trên Desk", doc.save, ignore_permissions=True)
-		_bi_chan("tạo tay link", frappe.get_doc({"doctype": dc.DT_CONG, "ncc": b, "lan_link": 0}).insert, ignore_permissions=True)
+		_bi_chan("tạo tay link", frappe.get_doc({"doctype": dc.DT_CONG, "khoa": "tay-977", "ncc": b, "cong_ty": cty, "lan_link": 0}).insert, ignore_permissions=True)
 
 
 @ca("v977 gửi cả loạt: chỉ gửi nhà chưa gửi, thiếu email thì nêu tên, một nhà hỏng không chặn nhà khác")
@@ -306,3 +306,44 @@ def _gui_lai_qua_zalo():
 		la("không gửi thư nào", len(thu), 0)
 		moi = _ncc("Chưa Có Gì")
 		_bi_chan("nhà cung cấp chưa từng phát sinh", dc.chep_link, cong_ty=cty, ky=nam, ncc=moi)
+
+
+@ca("v977 một nhà cung cấp bán cho hai công ty: link của công ty A không thấy, không đụng được biên bản công ty B; đổi link A không giết link B")
+def _hai_cong_ty():
+	ncc = _ncc("Hai Công Ty Mẫu")
+	hd = _hoa_don_mua(1000000, ncc)
+	cty, nam = hd.company, str(getdate(nowdate()).year)
+	ma_b = "KT977 " + frappe.generate_hash(length=6)
+	# Chỉ dòng công ty, không dựng hệ thống tài khoản: ca này thử phạm vi link, không ghi sổ ở công ty B.
+	b = frappe.get_doc({"doctype": "Company", "name": ma_b, "company_name": ma_b, "abbr": ma_b[-6:], "default_currency": "VND", "country": "Vietnam"})
+	b.db_insert()
+	nen._DA_TAO.append(("Company", ma_b))
+	tu, den, _ten = t.doc_ky(nam, nowdate())
+	with _ngoai(sau_ky=True) as (thu, _tin):
+		cb = dc.cong(ncc, ma_b)
+		bb_b = dc.luu(frappe.get_doc({"doctype": dc.DT, "khoa": "KT977-" + ma_b, "ncc": ncc, "cong_ty": ma_b, "ky": nam, "tu_ngay": tu, "den_ngay": den, "trang_thai": t.GUI, "so_lan_gui": 1}), True)
+		link_b = dc.ma_link(cb)
+		truoc, mua = frappe.session.user, _nguoi("Purchase User")
+		up = frappe.get_doc({"doctype": "User Permission", "user": mua, "allow": "Company", "for_value": cty, "apply_to_all_doctypes": 1}).insert(ignore_permissions=True)
+		nen._DA_TAO.append((up.doctype, up.name))
+		try:
+			frappe.set_user(mua)
+			ma, bb_a = dc.gui(cong_ty=cty, ky=nam, ncc=ncc, email="hai@example.invalid")["link"].split("#")[1].split(".")
+			_bi_chan("không được cấp link công ty B", dc.chep_link, cong_ty=ma_b, ky=nam, ncc=ncc)
+			_bi_chan("không đổi được link công ty B", dc.doi_link, cong_ty=ma_b, ncc=ncc)
+			frappe.set_user("Guest")
+			k = _goi(cn.du_lieu, ma=ma, bb=bb_b.name)
+			la("link A chỉ thấy biên bản A", (k["bb"]["ma"], [x["ma"] for x in k["ds"]]), (bb_a, [bb_a]))
+			for ten, ham, kw in (("xác nhận", cn.xac_nhan, {"dau": t.dau_so([]), "ten_nguoi": "Kẻ lạ"}), ("báo lệch", cn.bao_lech, {"ten_nguoi": "Kẻ lạ", "so_ncc": "1"}), ("tải biên bản", cn.tai_bien_ban, {})):
+				la("link A %s B" % ten, _goi(ham, ma=ma, bb=bb_b.name, **kw), cn.KHONG_THAY)
+			la("link A gửi tệp cho B", cn._nhan_tep(cn._cong(ma), bb_b.name, _pdf_hop_le("977-ab"), "a.pdf"), cn.KHONG_THAY)
+			la("link B mở đúng B", _goi(cn.du_lieu, ma=link_b)["bb"]["ma"], bb_b.name)
+			frappe.set_user(mua)
+			dc.doi_link(cong_ty=cty, ncc=ncc)
+			frappe.set_user("Guest")
+			la("đổi link A: A chết, B còn", (_goi(cn.du_lieu, ma=ma), _goi(cn.du_lieu, ma=link_b)["ok"]), (cn.LINK_SAI, 1))
+		finally:
+			frappe.set_user(truoc)
+			_nho(ncc)
+		thu.clear()
+		la("lấy lại link: chỉ công ty đã gửi tới email này", (cn.gui_thu_link("hai@example.invalid"), len(thu)), (1, 1))

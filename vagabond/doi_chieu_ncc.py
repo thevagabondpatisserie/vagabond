@@ -68,18 +68,19 @@ def luu(doc, them=False):
 	return doc.insert(ignore_permissions=True) if them else doc.save(ignore_permissions=True)
 
 
-def cong(ncc, khoa=True):
-	"""Link của một nhà cung cấp, chưa có thì tạo. khoa: giữ khoá dòng tới hết giao dịch, để hai người
-	bấm gửi cùng lúc không tạo hai bản ghi."""
-	sql = "select name, ncc, email, lan_link from `tab%s` where ncc=%%s" % DT_CONG + (" for update" if khoa else "")
-	r = frappe.db.sql(sql, (ncc,), as_dict=True)
+def cong(ncc, cong_ty):
+	"""Link của một nhà cung cấp với MỘT công ty, chưa có thì tạo. Tách theo công ty vì người gửi chỉ được cấp link
+	mở đúng công ty mình được xem. Giữ khoá dòng tới hết giao dịch, để hai người bấm gửi cùng lúc không tạo hai bản ghi."""
+	khoa = hashlib.sha256(("%s\n%s" % (ncc, cong_ty)).encode()).hexdigest()[:40]
+	sql = "select name, ncc, cong_ty, email, lan_link from `tab%s` where khoa=%%s for update" % DT_CONG
+	r = frappe.db.sql(sql, (khoa,), as_dict=True)
 	if not r:
 		frappe.db.savepoint("vgb_cong_ncc")
 		try:
-			luu(frappe.get_doc({"doctype": DT_CONG, "ncc": ncc, "lan_link": 0}), True)
-		except frappe.DuplicateEntryError:
+			luu(frappe.get_doc({"doctype": DT_CONG, "khoa": khoa, "ncc": ncc, "cong_ty": cong_ty, "lan_link": 0}), True)
+		except (frappe.DuplicateEntryError, frappe.UniqueValidationError):
 			frappe.db.rollback(save_point="vgb_cong_ncc")
-		r = frappe.db.sql(sql + ("" if khoa else " for update"), (ncc,), as_dict=True)
+		r = frappe.db.sql(sql, (khoa,), as_dict=True)
 	return r[0]
 
 
@@ -230,7 +231,7 @@ def chi_tiet(cong_ty=None, ky=None, ncc=None, ma=None):
 	n = _ncc_duoc_xem(ncc)
 	bb = frappe.db.get_value(DT, {"cong_ty": co.name, "ky": k, "ncc": ncc}, "*", as_dict=True)
 	khoi = doc_so(co.name, x[0], x[1], ncc).get(ncc) or []
-	c = frappe.db.get_value(DT_CONG, {"ncc": ncc}, ["email", "lan_cuoi"], as_dict=True) or {}
+	c = frappe.db.get_value(DT_CONG, {"ncc": ncc, "cong_ty": co.name}, ["email", "lan_cuoi"], as_dict=True) or {}
 	hn = getdate(nowdate())
 	ra = _dong(n, khoi, bb, hn)
 	ra.update({"cong_ty": co.name, "ky": k, "ten_ky": x[2], "tu": str(x[0]), "den": str(x[1]), "het_ky": int(t.het_ky(x[1], hn)), "khoi": khoi,
@@ -291,7 +292,7 @@ def _gui(co, k, x, ncc, email=None, phan_hoi="", lan=None, bang_link=False, moi=
 			frappe.throw(str(e))
 		if not nhan:
 			frappe.throw("Nhập email của nhà cung cấp, hoặc bấm Chép link để gửi qua Zalo.")
-	c = cong(ncc)
+	c = cong(ncc, co.name)
 	bb = _ban_ghi(co.name, k, ncc)
 	khoi = doc_so(co.name, x[0], x[1], ncc).get(ncc) or []
 	if bang_link and bb and bb.trang_thai != t.LAP and not moi:
@@ -363,7 +364,7 @@ def gui_loat(cong_ty=None, ky=None, nhom="", tu_khoa="", sau=""):
 	kq = {"ok": 1, "da_gui": 0, "thieu": [], "loi": [], "con": max(0, len(cho) - MOI_LUOT_GUI), "sau": sau or ""}
 	for r in cho[:MOI_LUOT_GUI]:
 		kq["sau"] = r["ncc"]
-		em = _email_mac_dinh(r["ncc"], frappe.db.get_value(DT_CONG, {"ncc": r["ncc"]}, "email"))
+		em = _email_mac_dinh(r["ncc"], frappe.db.get_value(DT_CONG, {"ncc": r["ncc"], "cong_ty": co.name}, "email"))
 		if not em:
 			kq["thieu"].append(r["ten"])
 			continue
@@ -381,13 +382,15 @@ def gui_loat(cong_ty=None, ky=None, nhom="", tu_khoa="", sau=""):
 
 
 @frappe.whitelist(methods=["POST"])
-def doi_link(ncc=None):
+def doi_link(cong_ty=None, ncc=None):
 	"""Link lọt ra ngoài: đổi link, link cũ hết hiệu lực ngay. Phải gửi link mới cho nhà cung cấp."""
-	_cong_ty(None)
+	_cty, co = _cong_ty(cong_ty)
+	if not co:
+		frappe.throw("Chọn công ty.")
 	_ncc_duoc_xem(ncc)
-	if not frappe.db.exists(DT_CONG, {"ncc": ncc}):
+	if not frappe.db.exists(DT_CONG, {"ncc": ncc, "cong_ty": co.name}):
 		frappe.throw("Nhà cung cấp này chưa có link.")
-	c = cong(ncc)
+	c = cong(ncc, co.name)
 	cd = frappe.get_doc(DT_CONG, c.name)
 	cd.lan_link = cint(cd.lan_link) + 1
 	luu(cd)

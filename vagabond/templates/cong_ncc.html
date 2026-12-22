@@ -189,16 +189,19 @@ function tepHtml(b) {
 function nhan(kq, cau) { S.kq.bb = kq.bb; S.kq.ds.forEach(function (x) { if (x.ma === kq.bb.ma) x.tt = kq.bb.tt; }); S.bao = cau || ''; }
 async function gui(viec, ten, du, cau) {
   if (S.ban) return;
+  /* Chip kỳ vẫn bấm được lúc chờ mạng: đã sang kỳ khác thì trả lời này chỉ mở khoá nút, không đè màn. */
+  var kyGui = S.bb;
   S.ban = viec; S.loiMau = ''; S.loiTep = ''; S.bao = ''; S.luot++; ve();
   try {
     var kq = await goi(ten, du);
     S.ban = false;
+    if (S.bb !== kyGui) { ve(); return; }
     if (+kq.ok) { S.mo = ''; nhan(kq, cau); } else {
       if (kq.bb) nhan(kq);
       if (kq.ly_do === 'da_xac_nhan') S.mo = '';
       S[viec === 'tep' ? 'loiTep' : 'loiMau'] = kq.cau || LY_DO[kq.ly_do] || 'Chưa gửi được. Thử lại.';
     }
-  } catch (e) { S.ban = false; if (e.het) return; S[viec === 'tep' ? 'loiTep' : 'loiMau'] = e.message; }
+  } catch (e) { S.ban = false; if (e.het) return; if (S.bb !== kyGui) { ve(); return; } S[viec === 'tep' ? 'loiTep' : 'loiMau'] = e.message; }
   ve();
 }
 goc.addEventListener('submit', function (ev) {
@@ -234,6 +237,7 @@ goc.addEventListener('click', async function (ev) {
   if (c('data-chontep')) { goc.querySelector('[data-tep]').click(); return; }
   if (c('data-pdf')) {
     if (S.ban) return;
+    var kyTai = S.bb;
     S.ban = 'pdf'; S.loiMau = ''; S.luot++; ve();
     try {
       var kq = await goi('tai_bien_ban', { ma: S.ma, bb: S.kq.bb.ma });
@@ -242,8 +246,8 @@ goc.addEventListener('click', async function (ev) {
         var s = atob(kq.tep), u = new Uint8Array(s.length), j;
         for (j = 0; j < s.length; j++) u[j] = s.charCodeAt(j);
         var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([u], { type: 'application/pdf' })); a.download = kq.ten; document.body.appendChild(a); a.click(); a.remove();
-      } else S.loiMau = LY_DO[kq.ly_do] || 'Chưa tải được biên bản.';
-    } catch (e) { S.ban = false; if (e.het) return; S.loiMau = e.message; }
+      } else if (S.bb === kyTai) S.loiMau = LY_DO[kq.ly_do] || 'Chưa tải được biên bản.';
+    } catch (e) { S.ban = false; if (e.het) return; if (S.bb === kyTai) S.loiMau = e.message; }
     ve();
   }
 });
