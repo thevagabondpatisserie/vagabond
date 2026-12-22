@@ -879,6 +879,12 @@ sdKhai('chien_dich', 'scrCrmCd', {
   ten: 'Chiến dịch', lay: function () { return crmCdNhap(); }, dat: function (v) { crmCdKhoiPhuc = v; },
   ma: function (a) { return a[0] || ''; }, tieuDe: sdTieuDe('ten'), luu: ['vagabond.crm.luu_chien_dich']
 });
+/* v964 Mẫu tin Zalo (58, sau 48): ghép bằng dat() vào mzKhoiPhuc, xem scrMauZaloSoan. */
+sdKhai('mau_zalo', 'scrMauZaloSoan', {
+  ten: 'Mẫu tin Zalo', khongO: 1, lay: function () { return mzNhap(); }, dat: function (v) { mzKhoiPhuc = v; },
+  ma: function (a) { return a[0] || ''; }, tieuDe: function (v) { return (v && v.mau && (v.mau.ten_mau || v.mau.tieu_de)) || ''; },
+  luu: ['vagabond.mau_zalo.luu_ban']
+});
 /* v646 Codex 549: màn Gom yêu cầu mua (70, sau 48), ghép bằng dat() vào
    gmKhoiPhuc. Chỉ giữ số thu mua đã sửa (khongO): số máy điền sẵn đổi theo
    phiếu xin mới, điền lại số cũ vào ô là sai. Chốt một nhóm chỉ tính là xong
@@ -1149,6 +1155,7 @@ gvtManPhieu = sdBoc('gia_thu', 'gvtManPhieu', gvtManPhieu);
 scrSoDuNap = sdBoc('nap_tra_truoc', 'scrSoDuNap', scrSoDuNap);
 scrHoanCoc = sdBoc('hoan_coc', 'scrHoanCoc', scrHoanCoc);
 scrCrmCd = sdBoc('chien_dich', 'scrCrmCd', scrCrmCd);
+scrMauZaloSoan = sdBoc('mau_zalo', 'scrMauZaloSoan', scrMauZaloSoan);
 scrTdViTri = sdBoc('vi_tri_tuyen', 'scrTdViTri', scrTdViTri);
 scrTdThemHs = sdBoc('ho_so_ung_vien', 'scrTdThemHs', scrTdThemHs);
 scrObPhieu = sdBoc('onboard', 'scrObPhieu', scrObPhieu);

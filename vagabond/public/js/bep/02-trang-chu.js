@@ -331,6 +331,8 @@ async function tcDungHtml(can) {
       card('📣', 'Chiến dịch', 'Chọn nhóm khách, món giới thiệu, mã ưu đãi riêng, chia cho Sales', 0, 'CRMCD') +
       card('📊', 'Hiệu quả chiến dịch', 'Doanh thu nhóm được liên hệ so với nhóm đối chứng', 0, 'CRMHQ') +
       card('🤖', 'Tin Zalo tự động', 'Máy tự gửi khách: cảm ơn sau mua hàng, sinh nhật, mời quay lại', 0, 'CRMZL') +
+      /* v964 Mẫu tin Zalo (mau_zalo.py, cuối 58-crm.js): xem duyệt, gửi thử, tạo mẫu, khỏi đăng nhập trang Zalo. */
+      card('💬', 'Mẫu tin Zalo', 'Mẫu nào đã được Zalo duyệt, gửi thử tới số của bạn, soạn mẫu mới', 0, 'MAUZL') +
       /* v662 Bài đăng mạng xã hội (75-bai-dang.js): Marketing tải ảnh, AI soạn chữ, duyệt, đăng tay. */
       (coQuyenBaiDang() ? card('🗓️', 'Bài đăng mạng xã hội', 'Lịch đăng Facebook, Instagram, Threads, Zalo OA: tải ảnh, AI soạn chữ, duyệt', 0, 'BAIDANG') : '') +
       /* v668 Gợi ý mua thêm (78-mon-di-kem.js): duyệt cặp Món đi kèm, mức giữ tại bếp, kết quả. */
@@ -823,12 +825,12 @@ var VGB_NHOM = [
      mẫu 27/10/2026. */
   {
     k: 'KHG', ten: 'Khách hàng & Marketing', icon: '💝',
-    keys: ['HOMNAY', 'CRMGOI', 'KH', 'CRMNHOM', 'CRMDY', 'CRMCD', 'CRMHQ', 'CRMZL', 'KHMKT', 'BRIEF', 'TIMSI', 'BAIDANG', 'QCMETA', 'GRABLAI', 'GIAMGIA', 'MONDK', 'DXMON'],
+    keys: ['HOMNAY', 'CRMGOI', 'KH', 'CRMNHOM', 'CRMDY', 'CRMCD', 'CRMHQ', 'CRMZL', 'MAUZL', 'KHMKT', 'BRIEF', 'TIMSI', 'BAIDANG', 'QCMETA', 'GRABLAI', 'GIAMGIA', 'MONDK', 'DXMON'],
     nhom: [
       { t: 'Việc hôm nay', p: '', keys: ['HOMNAY', 'CRMGOI'] },
       { t: 'Hồ sơ khách', p: '', keys: ['KH', 'CRMNHOM', 'CRMDY'] },
       { t: 'Chiến dịch', p: '', keys: ['CRMCD', 'CRMHQ'] },
-      { t: 'Tin tự động', p: '', keys: ['CRMZL'] },
+      { t: 'Tin tự động', p: '', keys: ['CRMZL', 'MAUZL'] },
       { t: 'Kế hoạch, thiết kế', p: '', keys: ['KHMKT', 'BRIEF'] },
       { t: 'Khách sỉ mới', p: '', keys: ['TIMSI'] },
       { t: 'Mạng xã hội', p: '', keys: ['BAIDANG', 'QCMETA'] },
@@ -2397,6 +2399,7 @@ var VGB_DUONG = {
   'lich-lam-viec': 'NSLV',
   'ma-otp': 'OTP',
   'mau-in': 'CDMU',
+  'mau-tin-zalo': 'MAUZL',
   'may-in': 'CDMI',
   'moi-nhan-vien': 'NSMOI',
   'mon-di-kem': 'MONDK',
@@ -2771,6 +2774,7 @@ function vgbGo(k) {
   if (k === 'GIAMGIA') return go(function () { return scrGga(); });
   if (k === 'TIMSI') return go(function () { return scrTks(); });
   if (k === 'BRIEF') return go(function () { return scrBrief(); });
+  if (k === 'MAUZL') return go(scrMauZalo);
   if (k === 'BAIDANG') return go(function () { return scrBaiDang(); });
   if (k === 'MONDK') return go(function () { return scrMonDiKem(); });
   if (k === 'HDG') return go(scrHopDongHub);

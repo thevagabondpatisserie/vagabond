@@ -148,6 +148,8 @@ MAN = (
 	("CRMHQ", "Hiệu quả chiến dịch", None),
 	# v621 Tin Zalo tự động (zalo_kich_ban.py, 58-crm.js).
 	("CRMZL", "Tin Zalo tự động", None),
+	# v964 Mẫu tin Zalo (mau_zalo.py, 58-crm.js).
+	("MAUZL", "Mẫu tin Zalo", None),
 	# v662 Bài đăng mạng xã hội (bai_dang.py, 75-bai-dang.js).
 	("BAIDANG", "Bài đăng mạng xã hội", None),
 	# v949 Brief thiết kế (brief_thiet_ke.py, 75-bai-dang.js); tin Zalo mở ?mo=<mã brief>.
