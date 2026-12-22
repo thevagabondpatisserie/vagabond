@@ -341,9 +341,10 @@ async function tcDungHtml(can) {
       (coQuyenMonDiKem() ? card('🥐', 'Món đi kèm', 'Duyệt món gợi ý mua thêm trên web, mức giữ bánh khô tại bếp, kết quả', 0, 'MONDK') : '') + '</div>';
   }
   /* v949 Brief thiết kế (75-bai-dang.js): đứng ngoài khối CRM vì designer không có vai CRM vẫn phải thấy việc của mình. */
-  if (S.coBrief) {
-    html += '<div class="sec">Thiết kế</div><div class="card">' +
-      card('🎨', 'Brief thiết kế', 'Giao việc cho designer, xem đang tới đâu, góp ý trên ảnh và duyệt', 0, 'BRIEF') + '</div>';
+  if (S.coKeHoach || S.coBrief) {
+    html += '<div class="sec">Kế hoạch, thiết kế</div><div class="card">' +
+      (S.coKeHoach ? card('🗓️', 'Kế hoạch marketing', 'Lịch các dịp, việc lùi ngày từ Ngày chính, ai làm, hạn nào, ngân sách', 0, 'KHMKT') : '') +
+      (S.coBrief ? card('🎨', 'Brief thiết kế', 'Giao việc cho designer, xem đang tới đâu, góp ý trên ảnh và duyệt', 0, 'BRIEF') : '') + '</div>';
   }
   /* Anh Viet 14/08/2026: doi ten nut 'Hop dong event, catering' thanh
      'Quan ly hop dong mua ban' va mo cho Loan Anh (Sales), thu mua va ke
@@ -819,13 +820,13 @@ var VGB_NHOM = [
      mẫu 27/10/2026. */
   {
     k: 'KHG', ten: 'Khách hàng & Marketing', icon: '💝',
-    keys: ['HOMNAY', 'CRMGOI', 'KH', 'CRMNHOM', 'CRMDY', 'CRMCD', 'CRMHQ', 'CRMZL', 'BRIEF', 'BAIDANG', 'QCMETA', 'GRABLAI', 'MONDK', 'DXMON'],
+    keys: ['HOMNAY', 'CRMGOI', 'KH', 'CRMNHOM', 'CRMDY', 'CRMCD', 'CRMHQ', 'CRMZL', 'KHMKT', 'BRIEF', 'BAIDANG', 'QCMETA', 'GRABLAI', 'MONDK', 'DXMON'],
     nhom: [
       { t: 'Việc hôm nay', p: '', keys: ['HOMNAY', 'CRMGOI'] },
       { t: 'Hồ sơ khách', p: '', keys: ['KH', 'CRMNHOM', 'CRMDY'] },
       { t: 'Chiến dịch', p: '', keys: ['CRMCD', 'CRMHQ'] },
       { t: 'Tin tự động', p: '', keys: ['CRMZL'] },
-      { t: 'Thiết kế', p: '', keys: ['BRIEF'] },
+      { t: 'Kế hoạch, thiết kế', p: '', keys: ['KHMKT', 'BRIEF'] },
       { t: 'Mạng xã hội', p: '', keys: ['BAIDANG', 'QCMETA', 'GRABLAI'] },
       { t: 'Web đặt bánh', p: '', keys: ['MONDK', 'DXMON'] }
     ]
@@ -2020,7 +2021,7 @@ function vclIcon(l) {
     kiem_ke: '🧮', sai_kho: '⚠️', ycmh: '🛒', de_nghi_chi: '🧾', hoan_tien: '💸',
     ho_so_tt: '🏦', don_mua: '⚠️', tang_qua: '🎁',
     nop_quy: '💵', hang_tang: '🎁', doi_soat_duyet: '📨', goi_y: '📌',
-    ke_hoach_sx: '📋', ghi_nhan_sx: '✅', ycsx_thieu: '🎂', gom_mua: '🧺', ycmh_nhap: '🛒', du_chi: '📅', hoa_don_thu: '📧', de_xuat_ct: '📝', de_xuat_mon: '🆕', gia_hd_si: '🤝', bai_dang: '📣', brief: '🎨', onboard: '🧑‍💼', ho_so_nv: '🪪', thu_viec: '⭐', yeu_cau_ns: '🗓️',
+    ke_hoach_sx: '📋', ghi_nhan_sx: '✅', ycsx_thieu: '🎂', gom_mua: '🧺', ycmh_nhap: '🛒', du_chi: '📅', hoa_don_thu: '📧', de_xuat_ct: '📝', de_xuat_mon: '🆕', gia_hd_si: '🤝', bai_dang: '📣', brief: '🎨', ke_hoach_mkt: '🗓️', onboard: '🧑‍💼', ho_so_nv: '🪪', thu_viec: '⭐', yeu_cau_ns: '🗓️',
     bao_tri: '🧊', tai_san: '📷', meta_tru_the: '🧾'
   }[l] || '';
 }
@@ -2110,6 +2111,7 @@ function vclMo(x) {
   if (l === 'meta_tru_the') return go(function () { return qmtHoSo(x.ma); });
   /* v666: bài đăng chờ giám đốc duyệt, hoặc bị giám đốc trả lại: mở thẳng bài. */
   if (l === 'brief') return go(function () { return scrBrfXem(x.ma); });
+  if (l === 'ke_hoach_mkt') return go(function () { return scrKmkXem(x.ma); });
   if (l === 'bai_dang') return go(function () { return scrBaiDangSoan(x.ma); });
   /* v699: phiếu onboard chờ duyệt, chờ gửi, chờ Phòng Nhân sự hoặc bị trả lại. */
   if (l === 'onboard') return go(function () { return scrObPhieu(x.ung_vien, x.ma); });
@@ -2368,6 +2370,7 @@ var VGB_DUONG = {
   'huong-dan-che-bien': 'HDCB',
   'in-giay-cho-bep': 'INGIAY',
   'in-qr-tai-ban': 'GMBQR',
+  'ke-hoach-marketing': 'KHMKT',
   'ke-hoach-mua-hang': 'KHMUA',
   'khach-hang': 'KH',
   'khach-si-web': 'BSIKH',
@@ -2753,6 +2756,7 @@ function vgbGo(k) {
   if (k === 'CRMCD') return go(scrCrmCdDs);
   if (k === 'CRMHQ') return go(scrCrmHqDs);
   if (k === 'CRMZL') return go(scrCrmZalo);
+  if (k === 'KHMKT') return go(function () { return scrKmk(); });
   if (k === 'BRIEF') return go(function () { return scrBrief(); });
   if (k === 'BAIDANG') return go(function () { return scrBaiDang(); });
   if (k === 'MONDK') return go(function () { return scrMonDiKem(); });

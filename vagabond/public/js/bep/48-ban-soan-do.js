@@ -959,6 +959,16 @@ sdKhai('brief', 'scrBrfSoan', {
   /* Codex #932: máy khác vừa đổi brief thì máy chủ trả xung_dot, chưa ghi gì: giữ bản nháp. */
   chuaLuu: function (kq) { return !!(kq && kq.xung_dot); }
 });
+/* v950: Kế hoạch marketing (75-bai-dang.js, sau 48). Form nằm ở KMK.f; dat() để vào kmkKhoiPhuc, màn tự ghép lúc dựng. */
+sdKhai('ke_hoach_mkt', 'scrKmkSoan', {
+  ten: 'Kế hoạch marketing',
+  lay: function () { return KMK.f || null; },
+  dat: function (v) { kmkKhoiPhuc = v || null; },
+  ma: function (a) { return a[0] || ''; },
+  tieuDe: sdTieuDe('#kmkTen', 'ten'),
+  luu: ['vagabond.ke_hoach_marketing.tao', 'vagabond.ke_hoach_marketing.sua'],
+  chuaLuu: function (kq) { return !!(kq && kq.xung_dot); }
+});
 /* v838: khai máy và ghi nhật ký bảo trì (45-xuat-kho-them.js, đứng trước 48): ô đang gõ nằm ở
    TBI.f, TBI.g; màn ghép lại từ tbiKhoiPhuc, tbiGhiKhoiPhuc lúc dựng. Lưu thành công là xong nháp. */
 sdKhai('thiet_bi', 'scrTbiSua', {
@@ -1135,6 +1145,7 @@ scrLichChi = sdBoc('lich_chi', 'scrLichChi', scrLichChi);
 scrDxSua = sdBoc('de_xuat_ct', 'scrDxSua', scrDxSua);
 scrDxmPhieu = sdBoc('de_xuat_mon', 'scrDxmPhieu', scrDxmPhieu);
 scrBrfSoan = sdBoc('brief', 'scrBrfSoan', scrBrfSoan);
+scrKmkSoan = sdBoc('ke_hoach_mkt', 'scrKmkSoan', scrKmkSoan);
 scrTbiSua = sdBoc('thiet_bi', 'scrTbiSua', scrTbiSua);
 scrTbiGhi = sdBoc('bao_tri_ghi', 'scrTbiGhi', scrTbiGhi);
 scrTsGiao = sdBoc('ban_giao_ts', 'scrTsGiao', scrTsGiao);

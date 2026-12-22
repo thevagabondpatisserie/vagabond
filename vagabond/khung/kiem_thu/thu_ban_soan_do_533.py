@@ -44,6 +44,7 @@ MAN_LAP_PHIEU = [
 	"scrBdTao",  # v794 Codex #744: phiếu biến động nhân sự (nghỉ việc, đổi lương, chức vụ)
 	"scrDxmPhieu",  # v732: đề xuất món mới (tên, nhóm, giá, thành phần)
 	"scrBrfSoan",  # v949: brief thiết kế (yêu cầu, chữ bắt buộc, khổ, hạn)
+	"scrKmkSoan",  # v950: kế hoạch marketing (tên, Ngày chính, ngân sách)
 	"scrTdViTri", "scrTdThemHs",  # v622: thêm, sửa vị trí tuyển dụng; thêm hồ sơ ứng viên tay
 	"scrQuyKiem", "scrQuyNop",  # v628 Codex #527 vòng 2: kiểm quỹ, nộp tiền mặt vào ngân hàng
 	"scrQuyChotDau",  # v635 Codex #536 vòng 2: chốt số dư đầu quỹ
@@ -107,7 +108,9 @@ SAU_48_DUOC_BOC = {"gvtManPhieu": "53-gia-von-tam.js",
 	# v732: phiếu Đề xuất món mới ở 95, ghép bằng dat() vào dxmKhoiPhuc, màn tự ghép lúc dựng.
 	"scrDxmPhieu": "96-de-xuat-mon.js",
 	# v949: Brief thiết kế ở 75, ghép bằng dat() vào brfKhoiPhuc, màn tự ghép lúc dựng.
-	"scrBrfSoan": "75-bai-dang.js"}
+	"scrBrfSoan": "75-bai-dang.js",
+	# v950: Kế hoạch marketing cũng ở 75, cùng cách ghép (kmkKhoiPhuc).
+	"scrKmkSoan": "75-bai-dang.js"}
 # Man ten giong man lap phieu nhung CO Y khong boc, kem ly do.
 MIEN = {
 	# v662: bài đăng mạng xã hội tạo bản nháp trên máy chủ ngay khi mở, tự lưu sau mỗi lần gõ (bai_dang.luu).

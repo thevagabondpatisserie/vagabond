@@ -279,7 +279,18 @@ def khoi_dong():
 		# (thấy Duyệt, Xếp lịch, Bảng chấm công), số yêu cầu chờ mình duyệt.
 		"cham_cong": _cham_cong(),
 		# v949: ô Brief thiết kế trên trang chủ: người soạn, hoặc người đang được giao brief.
-		"brief": _co_brief()}
+		"brief": _co_brief(),
+		# v950: ô Kế hoạch marketing: người lập kế hoạch, hoặc người có việc được giao.
+		"ke_hoach_mkt": _co_ke_hoach_mkt()}
+
+
+def _co_ke_hoach_mkt():
+	try:
+		from vagabond import ke_hoach_marketing
+		return 1 if ke_hoach_marketing.co_ke_hoach() else 0
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "nhan_su: o ke hoach marketing")
+		return 0
 
 
 def _co_brief():

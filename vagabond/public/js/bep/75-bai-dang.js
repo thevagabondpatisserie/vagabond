@@ -1992,7 +1992,7 @@ async function scrBrief() {
     var t = e.target.closest('[data-brf]');
     if (t) { var ma = t.getAttribute('data-brf'); go(function () { return scrBrfXem(ma); }); }
   };
-  brfNut(b, 'brfMoi', brfMoi);
+  brfNut(b, 'brfMoi', function () { brfMoi(); });
   brfNut(b, 'brfTruoc', function () { BRF.trang = Math.max(1, kq.trang - 1); scrBrief(); });
   brfNut(b, 'brfSau', function () { BRF.trang = kq.trang + 1; scrBrief(); });
   dsCongCuNoi(b, cc, function (k, v) {
@@ -2048,9 +2048,10 @@ function brfTepNho(ds, thuoc) {
 /* ---------------- form giao việc, sửa yêu cầu ---------------- */
 function brfTrang() {
   return { name: '', ban_luu: 0, khoa: Date.now().toString(36) + Math.random().toString(36).slice(2, 10), loai: 'Mạng xã hội', ten: '', muc_dich: '', chu_bat_buoc: '', luu_y: '',
-    co: [], dai: '', rong: '', cao: '', co_khac: '', nha_in: '', chat_lieu: '', thoi_luong: '', han: '', han_cu: '', nguoi_lam: '', tep: [] };
+    co: [], dai: '', rong: '', cao: '', co_khac: '', nha_in: '', chat_lieu: '', thoi_luong: '', han: '', han_cu: '', nguoi_lam: '', tep: [], tu_viec: '' };
 }
-function brfMoi() { BRF.f = brfTrang(); go(function () { return scrBrfSoan(''); }); }
+/* san: ô điền sẵn khi viết brief từ một việc của Kế hoạch marketing (v950). */
+function brfMoi(san) { BRF.f = Object.assign(brfTrang(), san || {}); go(function () { return scrBrfSoan(''); }); }
 /* Ô của form lấy từ brief máy chủ trả về. THUẦN. */
 var BRF_GHEP = ['loai', 'han', 'nguoi_lam', 'nha_in', 'co'].concat(BRF_O);
 function brfTu(d) {
@@ -2187,7 +2188,7 @@ async function brfGui() {
   busy(true);
   try {
     d = f.name ? await api('vagabond.brief_thiet_ke.sua', { ma: f.name, ban_luu: f.ban_luu, du_lieu: JSON.stringify(gui), nguoi_lam: f.nguoi_lam, tep: tep })
-      : await api('vagabond.brief_thiet_ke.tao', { du_lieu: JSON.stringify(gui), nguoi_lam: f.nguoi_lam, tep: tep, khoa_tao: f.khoa });
+      : await api('vagabond.brief_thiet_ke.tao', { du_lieu: JSON.stringify(gui), nguoi_lam: f.nguoi_lam, tep: tep, khoa_tao: f.khoa, tu_viec: f.tu_viec || '' });
   } catch (e) { busy(false); BRF.dangGui = 0; return baoTin(errMsg(e)); }
   busy(false); BRF.dangGui = 0;
   if (BRF.f !== f) return;
@@ -2381,4 +2382,422 @@ async function brfNopBan() {
   if (BRF.d !== d) return;
   var r = await brfLam('nop', { ma: d.name, ban_luu: d.ban_luu, tep: JSON.stringify(n.tep.map(function (t) { return t.ma; })), link: n.link }, 'Đã nộp bản ' + v + ', chờ duyệt.');
   if (r) { BRF.nop = { ma: d.name, tep: [], link: '' }; BRF.xem = null; brfVe(r); }
+}
+
+/* ================= v950 Kế hoạch marketing (anh Việt 22/12/2026) =================
+
+   Phần hai của app Marketing. Bốn màn: danh sách kế hoạch (scrKmk), lịch các dịp (scrKmkLich),
+   form lập hoặc sửa (scrKmkSoan, bản nháp tự lưu ở 48) và một kế hoạch (scrKmkXem): việc theo ngày,
+   ngân sách, khoản đã chi. Mẫu việc, lịch âm, quyền do máy chủ quyết (ke_hoach_marketing.py). */
+
+var KMK = { cai: null, tt: 'mo', mau: '', khoang: '', tim: '', trang: 1, f: null, d: null, lich: null, loaiDip: 'chinh', sv: null, sc: null, cuaToi: 0 };
+var kmkKhoiPhuc = null;
+var KMK_MAU = { 'Chờ giám đốc': 'w', 'Trả lại': 'r', 'Đang chạy': 'w', 'Đã xong': 'g', 'Đã huỷ': 'n' };
+
+/* Địa chỉ /ke-hoach-marketing?mo=<mã> từ tin Zalo: mở thẳng đúng kế hoạch. THUẦN. */
+function kmkMoTuDiaChi(tim, duong) {
+  if (String(duong || '').replace(/\/+$/, '') !== '/ke-hoach-marketing') return '';
+  var mo = '';
+  try { mo = new URLSearchParams(String(tim || '')).get('mo') || ''; } catch (e) { return ''; }
+  mo = String(mo).trim();
+  return /^[A-Za-z0-9-]{3,40}$/.test(mo) ? mo : '';
+}
+var KMK_MO = '';
+try { KMK_MO = kmkMoTuDiaChi(location.search, location.pathname); } catch (eKmkMo) { KMK_MO = ''; }
+
+/* 'còn 12 ngày', 'hôm nay', 'đã qua 3 ngày'. THUẦN. */
+function kmkCon(n) { n = +n || 0; return n > 1 ? 'còn ' + n + ' ngày' : n === 1 ? 'ngày mai' : n === 0 ? 'hôm nay' : 'đã qua ' + (-n) + ' ngày'; }
+/* 'T7 06/02/2027'. THUẦN. */
+function kmkNgayNam(iso) { return iso ? brfNgay(iso) + '/' + String(iso).slice(0, 4) : ''; }
+/* Việc theo mẫu với ngày cụ thể để xem trước; việc lỡ ngày dồn về hôm nay, đúng luật viec_tu_mau ở máy chủ. THUẦN. */
+function kmkXemTruoc(mau, ngay, homNay) {
+  if (!mau || !ngay) return [];
+  return (mau.viec || []).map(function (v) { var n = brfCong(ngay, -v.lech); return { ten: v.ten, han: n < homNay ? homNay : n, don: n < homNay }; });
+}
+/* Ô còn thiếu trên form, cùng luật với ke_hoach_marketing.thieu. THUẦN. */
+function kmkThieu(f, homNay) {
+  var ra = [];
+  if (!f.mau) ra.push('Mẫu việc');
+  if (!String(f.ten || '').trim()) ra.push('Tên kế hoạch');
+  if (!f.ngay) ra.push('Ngày chính');
+  else if (f.ngay < homNay && f.ngay !== f.ngay_cu) ra.push('Ngày chính (ngày đã qua)');
+  if (!f.name && !f.nguoi) ra.push('Người phụ trách');
+  return ra;
+}
+function kmkCss() {
+  brfCss();
+  if (document.getElementById('kmkCss')) return;
+  var s = document.createElement('style'); s.id = 'kmkCss';
+  s.textContent = '.kmk-v{height:8px;border-radius:4px;background:#e6eaf0;overflow:hidden;margin-top:8px}.kmk-v i{display:block;height:100%;background:#0f7a43}.kmk-v.qua i{background:#c0262b}' +
+    '.kmk-x{flex:none;width:44px;height:44px;margin:-8px 0 0 -8px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}' +
+    '.kmk-x span{width:26px;height:26px;border-radius:8px;border:2px solid #667085;box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:700;background:#fff}' +
+    '.kmk-x.ok span{background:#0f7a43;border-color:#0f7a43}.kmk-x[disabled]{cursor:default;opacity:.55}' +
+    '.kmk-w{display:flex;flex-direction:row;gap:6px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #eef0f4}.kmk-w:last-child{border-bottom:0}' +
+    '.kmk-w .nd{flex:1;min-width:0}.kmk-w.ok .brf-t{color:#5a6070;font-weight:500;text-decoration:line-through}' +
+    '.kmk-n{flex:0 0 62px;text-align:center}.kmk-n b{display:block;font-size:17px}.kmk-n span{font-size:13px;color:#5a6070}' +
+    '.kmk-2{display:flex;flex-direction:row;gap:12px;margin-top:12px}.kmk-2>div{flex:1;min-width:0;font-size:13px;color:#5a6070}.kmk-2 b{display:block;font-size:16px;color:#101828;margin-top:2px}.kmk-2 b.do{color:#a82626}';
+  document.head.appendChild(s);
+}
+async function kmkCai() {
+  if (!KMK.cai) KMK.cai = await api('vagabond.ke_hoach_marketing.cai_dat', {});
+  return KMK.cai;
+}
+/* Hai mục đầu màn: Kế hoạch, Lịch dịp (chỉ người lập kế hoạch). */
+function kmkMuc(o) {
+  return '<div class="brf-c" style="margin-bottom:10px">' + posChipNut('data-kmkmuc="ke"', 'Kế hoạch', o === 'ke', false, '#121619') + posChipNut('data-kmkmuc="lich"', '🗓️ Lịch dịp', o === 'lich', false, '#121619') + '</div>';
+}
+/* Lịch dịp đứng ngang hàng danh sách: Quay lại từ đây về trang chủ, không chồng màn. */
+function kmkMucBam(e) {
+  var t = e.target.closest('[data-kmkmuc]'); if (!t) return false;
+  if (t.getAttribute('data-kmkmuc') === 'lich') go(function () { return scrKmkLich(); }, true); else go(function () { return scrKmk(); }, true);
+  return true;
+}
+
+/* ---------------- danh sách ---------------- */
+function kmkCongCu(kq, cai) {
+  var tt = [['mo', 'Đang mở'], ['tre', 'Có việc trễ'], ['Chờ giám đốc', 'Chờ giám đốc'], ['Trả lại', 'Trả lại'], ['Đang chạy', 'Đang chạy'], ['Đã xong', 'Đã xong'], ['Đã huỷ', 'Đã huỷ']];
+  return { ma: 'kmk', cuon: 1,
+    ho: [
+      { k: 'tt', ds: tt.map(function (x) { return { k: x[0], ten: x[1] }; }), dem: kq.dem_tt, chon: KMK.tt, tatCa: 'Mọi trạng thái', mau: '#0d9488' },
+      { k: 'mau', ds: (cai.mau || []).map(function (x) { return { k: x.k, ten: x.ten }; }), dem: kq.dem_mau, chon: KMK.mau, tatCa: 'Mọi mẫu' },
+      { k: 'khoang', ds: [{ k: 'thang_nay', ten: 'Tháng này' }, { k: 'thang_sau', ten: 'Tháng sau' }], chon: KMK.khoang, tatCa: 'Mọi ngày', mau: '#b45309' }
+    ],
+    tim: { gt: KMK.tim, goiY: 'Tìm tên kế hoạch' } };
+}
+function kmkDong(r) {
+  var dong = r.trang_thai === 'Đã xong' || r.trang_thai === 'Đã huỷ';
+  return '<div class="brf-d" role="button" tabindex="0" data-phim="1" data-kmk="' + h(r.name) + '">' +
+    '<div class="kmk-n"><b>' + h(brfNgay(r.ngay).slice(3)) + '</b><span>' + h(brfNgay(r.ngay).slice(0, 2)) + '</span></div>' +
+    '<div style="flex:1;min-width:0"><div class="brf-t">' + h(r.ten) + '</div>' +
+    '<div class="brf-c" style="gap:6px;margin-top:6px"><span class="st brf-tt ' + (KMK_MAU[r.trang_thai] || 'n') + '">' + h(r.trang_thai) + '</span>' +
+    (r.so_tre ? '<span class="st brf-tt r">' + r.so_tre + ' việc trễ</span>' : '') + '</div>' +
+    '<div class="brf-p">' + h([r.ten_mau, dong ? '' : kmkCon(r.con_ngay), r.so_xong + '/' + r.so_viec + ' việc xong'].filter(Boolean).join(' · ')) + '</div>' +
+    (r.tiep ? '<div class="brf-p" style="margin-top:0">' + h('Việc kế tiếp: ' + r.tiep.ten + ', hạn ' + brfNgay(r.tiep.han)) + '</div>' : '') + '</div></div>';
+}
+async function scrKmk() {
+  if (KMK_MO) {
+    var mo = KMK_MO; KMK_MO = '';
+    return go(function () { return scrKmkXem(mo); });
+  }
+  var tieu = 'Kế hoạch marketing', con = vgbManNay(scrKmk), kq, cai;
+  kmkCss();
+  brfTai(tieu, 'Đang đọc kế hoạch...');
+  try {
+    cai = await kmkCai();
+    kq = await api('vagabond.ke_hoach_marketing.danh_sach', { trang_thai: KMK.tt, mau: KMK.mau, khoang: KMK.khoang, tim: KMK.tim, trang: KMK.trang });
+  } catch (e) { if (con()) brfLoi(tieu, e, function () { scrKmk(); }); return; }
+  if (!con()) return;
+  var cc = kmkCongCu(kq, cai), trong = !(kq.dem_tt || {}).tat_ca && !KMK.mau && !KMK.khoang && !KMK.tim, coLoc = KMK.mau || KMK.khoang || KMK.tim || KMK.tt !== 'mo';
+  var html = (kq.soan ? kmkMuc('ke') : '') + dsCongCu(cc) + (kq.ds.length ? '<div class="card" style="padding:2px 14px">' + kq.ds.map(kmkDong).join('') + '</div>'
+    : '<div class="emp"><div class="e1">🗓️</div><div class="e2">' + (trong
+      ? (kq.soan ? 'Chưa có kế hoạch nào. Bấm Lịch dịp để chọn dịp sắp tới, hoặc bấm Lập kế hoạch.' : 'Chưa có kế hoạch nào giao việc cho bạn.')
+      : (coLoc ? 'Không có kế hoạch khớp bộ lọc. Bấm Mọi trạng thái, Mọi mẫu, Mọi ngày hoặc xoá ô tìm.' : 'Không còn kế hoạch nào đang mở. Bấm Mọi trạng thái để xem kế hoạch đã xong.')) + '</div></div>') +
+    (kq.trang > 1 || kq.con_nua ? '<div class="brf-f" style="margin-top:10px"><button class="btn gh" id="kmkTruoc"' + (kq.trang > 1 ? '' : ' disabled') + '>Trang trước</button>' +
+      '<button class="btn gh" id="kmkSau"' + (kq.con_nua ? '' : ' disabled') + '>Trang sau</button></div>' : '');
+  var b = frame(tieu, html, kq.soan ? { footer: '<button class="btn" id="kmkMoi" style="margin:0">＋ Lập kế hoạch</button>' } : null);
+  b.onclick = function (e) {
+    if (kmkMucBam(e)) return;
+    var t = e.target.closest('[data-kmk]');
+    if (t) { var ma = t.getAttribute('data-kmk'); go(function () { return scrKmkXem(ma); }); }
+  };
+  brfNut(b, 'kmkMoi', function () { kmkMoi(); });
+  brfNut(b, 'kmkTruoc', function () { KMK.trang = Math.max(1, kq.trang - 1); scrKmk(); });
+  brfNut(b, 'kmkSau', function () { KMK.trang = kq.trang + 1; scrKmk(); });
+  dsCongCuNoi(b, cc, function (k, v) {
+    if (k === 'tt' || k === 'mau' || k === 'khoang' || k === 'tim') KMK[k] = v || '';
+    KMK.trang = 1;
+    scrKmk();
+  });
+}
+
+/* ---------------- lịch dịp ---------------- */
+function kmkLocDip(ds, loai) {
+  return (ds || []).filter(function (x) { return loai === 'tat' || (loai === 'chinh' ? x.loai !== 'Ngày đôi' : x.loai === loai); });
+}
+async function scrKmkLich() {
+  var tieu = 'Kế hoạch marketing', con = vgbManNay(scrKmkLich), kq;
+  kmkCss();
+  brfTai(tieu, 'Đang đọc lịch dịp...');
+  try { kq = await api('vagabond.ke_hoach_marketing.lich', {}); }
+  catch (e) { if (con()) brfLoi(tieu, e, function () { scrKmkLich(); }); return; }
+  if (!con()) return;
+  KMK.lich = kq.ds;
+  kmkVeLich();
+}
+function kmkVeLich() {
+  var hn = today(), ds = kmkLocDip(KMK.lich, KMK.loaiDip), loai = [['chinh', 'Dịp chính']].concat(['Tặng quà', 'Âm lịch', 'Nghỉ lễ', 'Ngày đôi'].map(function (x) { return [x, x]; }), [['tat', 'Tất cả']]);
+  var html = kmkMuc('lich') + '<div class="brf-c" style="margin-bottom:10px">' + loai.map(function (x) {
+    return posChipNut('data-kmkloai="' + x[0] + '"', x[1] + ' (' + kmkLocDip(KMK.lich, x[0]).length + ')', KMK.loaiDip === x[0], false, '#0d9488');
+  }).join('') + '</div>' + (ds.length ? '<div class="card" style="padding:2px 14px">' + ds.map(function (x) {
+    var i = KMK.lich.indexOf(x), nen = x.ke_hoach.length ? '' : x.bat_dau > hn ? 'Nên bắt đầu từ ' + brfNgay(x.bat_dau) : 'Nên bắt đầu ngay';
+    return '<div class="brf-r"><div class="kmk-n"><b>' + h(brfNgay(x.ngay).slice(3)) + '</b><span>' + h(brfNgay(x.ngay).slice(0, 2)) + '</span></div><div style="flex:1;min-width:0"><div class="brf-t">' + h(x.ten) + '</div>' +
+      '<div class="brf-p">' + h([x.loai, kmkCon(x.con)].join(' · ')) + (nen ? '<br>' + h(nen) : '') + '</div>' +
+      '<div class="brf-c" style="margin-top:8px">' + x.ke_hoach.map(function (k) { return '<button class="btn gh brf-nho" data-kmkmo="' + h(k.name) + '">Mở: ' + h(k.ten.length > 26 ? k.ten.slice(0, 25) + '…' : k.ten) + '</button>'; }).join('') +
+      '<button class="btn gh brf-nho" data-kmkdip="' + i + '">' + (x.ke_hoach.length ? 'Lập thêm' : 'Lập kế hoạch') + '</button></div></div></div>';
+  }).join('') + '</div>' : '<div class="emp"><div class="e1">🗓️</div><div class="e2">Không có dịp nào loại này trong 13 tháng tới.</div></div>') +
+    '<div class="brf-g">Lịch âm hệ thống tự tính. Dịp riêng của tiệm thì bấm Lập kế hoạch rồi chọn Ngày chính.</div>';
+  var b = frame('Kế hoạch marketing', html, { footer: '<button class="btn" id="kmkMoi" style="margin:0">＋ Lập kế hoạch</button>' });
+  b.onclick = function (e) {
+    var t;
+    if (kmkMucBam(e)) return;
+    if ((t = e.target.closest('[data-kmkloai]'))) { KMK.loaiDip = t.getAttribute('data-kmkloai'); return kmkVeLich(); }
+    if ((t = e.target.closest('[data-kmkmo]'))) { var ma = t.getAttribute('data-kmkmo'); return go(function () { return scrKmkXem(ma); }); }
+    if ((t = e.target.closest('[data-kmkdip]'))) { var x = KMK.lich[+t.getAttribute('data-kmkdip')]; kmkMoi({ mau: x.mau, ten: x.ten + ' ' + x.ngay.slice(0, 4), ngay: x.ngay }); }
+  };
+  brfNut(b, 'kmkMoi', function () { kmkMoi(); });
+}
+
+/* ---------------- form lập, sửa ---------------- */
+function kmkTrang() {
+  return { name: '', ban_luu: 0, khoa: Date.now().toString(36) + Math.random().toString(36).slice(2, 10), mau: 'letang', ten: '', ngay: '', ngay_cu: '', ngan_sach: '', nguoi: '', tt: '' };
+}
+function kmkMoi(san) { KMK.f = Object.assign(kmkTrang(), san || {}); go(function () { return scrKmkSoan(''); }); }
+function kmkTu(d) { return { ten: d.ten, ngay: d.ngay, ngan_sach: d.ngan_sach ? money(d.ngan_sach) : '' }; }
+function kmkSua(d) {
+  KMK.f = Object.assign(kmkTrang(), kmkTu(d), { name: d.name, ban_luu: d.ban_luu, mau: d.mau, ngay_cu: d.ngay, tt: d.trang_thai, ns_cu: d.ngan_sach, goc: kmkTu(d) });
+  go(function () { return scrKmkSoan(d.name); });
+}
+/* Người khác vừa đổi kế hoạch lúc mình đang sửa: ô chưa đụng lấy bản mới, ô đã gõ giữ nguyên. THUẦN. */
+function kmkGhep(f, d) {
+  var moi = kmkTu(d), goc = f.goc || {}, chung = [], ten = { ten: 'Tên kế hoạch', ngay: 'Ngày chính', ngan_sach: 'Ngân sách' };
+  ['ten', 'ngay', 'ngan_sach'].forEach(function (k) {
+    if (String(f[k] || '') === String(goc[k] || '')) f[k] = moi[k];
+    else if (String(moi[k] || '') !== String(goc[k] || '') && String(moi[k] || '') !== String(f[k] || '')) chung.push(ten[k]);
+  });
+  f.goc = moi; f.ban_luu = d.ban_luu; f.ngay_cu = d.ngay; f.tt = d.trang_thai; f.ns_cu = d.ngan_sach;
+  return chung;
+}
+function kmkDoc() {
+  var f = KMK.f, a = document.getElementById('kmkTen'), b = document.getElementById('kmkNs');
+  if (!f) return;
+  if (a) f.ten = a.value;
+  if (b) f.ngan_sach = b.value;
+}
+/* Câu dưới ô ngân sách: ai duyệt. THUẦN. */
+function kmkChuNs(f, gd) {
+  var n = soTien(f.ngan_sach);
+  if (!n) return 'Để trống là không chi tiền, chạy được ngay.';
+  if (gd) return 'Bạn là giám đốc nên ngân sách được duyệt luôn.';
+  if (f.name && f.tt === 'Đang chạy' && n <= (+f.ns_cu || 0)) return 'Không tăng so với mức đã duyệt nên không phải duyệt lại.';
+  return 'Giám đốc duyệt rồi mới ghi được khoản chi. Việc không tốn tiền vẫn làm trước được.';
+}
+function scrKmkSoan(ma) {
+  ma = ma || '';
+  var tieu = ma ? 'Sửa kế hoạch' : 'Lập kế hoạch', con = vgbManNay(scrKmkSoan);
+  kmkCss();
+  if (kmkKhoiPhuc) { KMK.f = Object.assign(kmkTrang(), kmkKhoiPhuc); kmkKhoiPhuc = null; }
+  if (!KMK.f || (KMK.f.name || '') !== ma) {
+    if (ma) return go(function () { return scrKmkXem(ma); }, true);
+    KMK.f = kmkTrang();
+  }
+  if (!KMK.cai) {
+    brfTai(tieu, 'Đang đọc mẫu việc...');
+    return kmkCai().then(function () { if (con()) scrKmkSoan(ma); }, function (e) { if (con()) brfLoi(tieu, e, function () { scrKmkSoan(ma); }); });
+  }
+  var f = KMK.f, c = KMK.cai, nguoi = c.nguoi || [], hn = today();
+  if (!ma && !f.nguoi && nguoi.some(function (x) { return x.user === S.user; })) f.nguoi = S.user;
+  var pt = nguoi.filter(function (x) { return x.user === f.nguoi; })[0], mau = (c.mau || []).filter(function (x) { return x.k === f.mau; })[0], xt = kmkXemTruoc(mau, f.ngay, hn);
+  var don = xt.filter(function (x) { return x.don; }).length;
+  var html = '<div class="card" style="padding:14px">' +
+    (ma ? '' : '<div class="brf-n">Mẫu việc</div><div class="brf-c">' + c.mau.map(function (x) { return posChipNut('data-kmkmau="' + x.k + '"', h(x.ten), f.mau === x.k, false, '#0d9488'); }).join('') + '</div>' +
+      '<div class="brf-g">' + h(mau ? mau.mo + (mau.viec.length ? ' ' + mau.viec.length + ' việc, bắt đầu trước ' + mau.viec[0].lech + ' ngày.' : '') : 'Chọn mẫu gần nhất, việc nào thừa thì bỏ sau.') + '</div>') +
+    '<label class="brf-n" for="kmkTen" style="display:block">Tên kế hoạch</label><input class="nt" id="kmkTen" value="' + h(f.ten) + '" placeholder="Ví dụ: Valentine 2027" style="margin:0;min-height:48px">' +
+    '<div class="brf-n">Ngày chính <span>(ngày lễ, ngày lên kệ, ngày sự kiện)</span></div>' + brfOChon('kmkNgay', f.ngay ? kmkNgayNam(f.ngay) : '', 'Chọn ngày') +
+    (ma && f.ngay !== f.ngay_cu ? '<div class="brf-g">Các việc chưa xong dời theo cùng số ngày.</div>' : '') +
+    '<label class="brf-n" for="kmkNs" style="display:block">Ngân sách <span>(đồng, nếu có chi)</span></label><input class="nt tien" id="kmkNs" inputmode="numeric" value="' + h(f.ngan_sach) + '" placeholder="Ví dụ: 5.000.000" style="margin:0;min-height:48px">' +
+    '<div class="brf-g" id="kmkNsChu">' + h(kmkChuNs(f, c.gd)) + '</div>' +
+    (ma ? '' : '<div class="brf-n">Người phụ trách</div>' + brfOChon('kmkNguoi', pt ? pt.ten : '', 'Chọn người phụ trách', pt ? [pt.chuc_danh, pt.bo_phan].filter(Boolean).join(' · ') : '') +
+      '<div class="brf-g">Mọi việc giao cho người này trước, vào kế hoạch rồi đổi từng việc sau.</div>') + '</div>';
+  if (!ma && xt.length) {
+    html += '<div class="card" style="padding:14px"><div class="brf-n">Việc sẽ tạo (' + xt.length + ')</div>' + (don ? '<div class="brf-g" style="margin:0 0 6px;color:#8a5200">' + don + ' việc đã lỡ ngày so với mẫu nên dồn về hôm nay.</div>' : '') +
+      xt.map(function (x) { return '<div class="brf-tep"><span style="flex:0 0 72px;color:' + (x.don ? '#8a5200' : '#4b5563') + '">' + brfNgay(x.han) + '</span><span style="flex:1;min-width:0">' + h(x.ten) + '</span></div>'; }).join('') + '</div>';
+  }
+  var b = frame(tieu, html, { footer: '<button class="btn" id="kmkGui" style="margin:0">' + (ma ? (f.tt === 'Trả lại' && soTien(f.ngan_sach) && !c.gd ? 'Lưu và gửi giám đốc' : 'Lưu') : 'Tạo kế hoạch') + '</button>' });
+  var veLai = function () { kmkDoc(); scrKmkSoan(ma); };
+  b.onclick = function (e) {
+    var t = e.target.closest('[data-kmkmau]');
+    if (t) { kmkDoc(); f.mau = t.getAttribute('data-kmkmau'); scrKmkSoan(ma); }
+  };
+  b.oninput = function () { kmkDoc(); var o = document.getElementById('kmkNsChu'); if (o) o.textContent = kmkChuNs(f, c.gd); };
+  brfNut(b, 'kmkNgay', function () {
+    kmkDoc();
+    hoiNgay(f.ngay || brfCong(hn, 28), 'Ngày chính của kế hoạch').then(function (v) { if (v && KMK.f === f) { f.ngay = v; if (con()) veLai(); } });
+  });
+  brfNut(b, 'kmkNguoi', function () { kmkDoc(); kmkChonNguoi('Người phụ trách', f.nguoi, function (u) { f.nguoi = u; veLai(); }); });
+  brfNut(b, 'kmkGui', kmkGui);
+}
+function kmkChonNguoi(tua, dang, xong) {
+  sheet(tua, ((KMK.cai || {}).nguoi || []).map(function (x) { return { value: x.user, label: x.ten, phu: [x.chuc_danh, x.bo_phan].filter(Boolean).join(' · ') }; }), dang, function (it) { xong(it.value); }, 'tim');
+}
+async function kmkGui() {
+  kmkDoc();
+  var f = KMK.f, thieu = kmkThieu(f, today()), d;
+  if (thieu.length) return toast('Còn thiếu: ' + thieu.join(', ') + '.', 5000);
+  if (KMK.dangGui) return;
+  var gui = JSON.stringify({ mau: f.mau, ten: f.ten, ngay: f.ngay, ngan_sach: soTien(f.ngan_sach) });
+  /* Cờ đang gửi nằm ngoài form để không lọt vào bản nháp (bài học Codex #932). */
+  KMK.dangGui = 1; busy(true);
+  try {
+    d = f.name ? await api('vagabond.ke_hoach_marketing.sua', { ma: f.name, ban_luu: f.ban_luu, du_lieu: gui })
+      : await api('vagabond.ke_hoach_marketing.tao', { du_lieu: gui, nguoi: f.nguoi, khoa_tao: f.khoa });
+  } catch (e) { busy(false); KMK.dangGui = 0; return baoTin(errMsg(e)); }
+  busy(false); KMK.dangGui = 0;
+  if (KMK.f !== f) return;
+  if (d.xung_dot) {
+    var chung = kmkGhep(f, d);
+    scrKmkSoan(f.name);
+    return baoTin('Người khác vừa đổi kế hoạch này nên chưa lưu. Chữ bạn đang sửa vẫn còn' + (chung.length ? '; hai bên cùng đổi: ' + chung.join(', ') + '. Bấm Lưu lần nữa thì lấy bản của bạn.' : ', ô kia đã lấy bản mới. Xem lại rồi bấm Lưu lần nữa.'));
+  }
+  KMK.f = null;
+  toast(d.trang_thai === 'Chờ giám đốc' ? 'Đã lưu, giám đốc nhận tin duyệt ngân sách.' : f.name ? 'Đã lưu kế hoạch.' : 'Đã tạo ' + d.viec.length + ' việc.');
+  if (f.name) return back();
+  var ma = d.name;
+  go(function () { return scrKmkXem(ma); }, true);
+}
+
+/* ---------------- một kế hoạch ---------------- */
+async function scrKmkXem(ma) {
+  var con = vgbManNay(scrKmkXem), d;
+  kmkCss();
+  brfTai('Kế hoạch marketing', 'Đang mở kế hoạch...');
+  try { d = await api('vagabond.ke_hoach_marketing.chi_tiet', { ma: ma }); if (d.quyen.viec) await kmkCai(); }
+  catch (e) { if (con()) brfLoi('Kế hoạch marketing', e, function () { scrKmkXem(ma); }); return; }
+  if (!con()) return;
+  /* Quay lại đúng kế hoạch đang sửa dở một việc hay một khoản chi thì giữ chữ đã gõ. */
+  if (KMK.sv && KMK.sv.kh !== ma) KMK.sv = null;
+  if (KMK.sc && KMK.sc.kh !== ma) KMK.sc = null;
+  kmkVe(d);
+}
+function kmkO(id, nhan, gt, goiY, lop) {
+  return '<label class="brf-n" for="' + id + '" style="display:block">' + nhan + '</label><input class="nt' + (lop ? ' ' + lop : '') + '" id="' + id + '"' + (lop === 'tien' ? ' inputmode="numeric"' : '') + ' value="' + h(gt || '') + '" placeholder="' + h(goiY || '') + '" style="margin:0;min-height:48px">';
+}
+function kmkFormViec(v) {
+  var ng = ((KMK.cai || {}).nguoi || []).filter(function (x) { return x.user === v.nguoi; })[0];
+  return '<div class="card" id="kmkFv" style="padding:14px;border:1.5px solid #0d9488"><div class="brf-n">' + (v.ma ? 'Sửa việc' : 'Thêm việc') + '</div>' + kmkO('kmkVTen', 'Tên việc', v.ten, 'Ví dụ: Chụp ảnh hộp quà') +
+    '<div class="brf-n">Hạn</div>' + brfOChon('kmkVHan', v.han ? kmkNgayNam(v.han) : '', 'Chọn ngày') + '<div class="brf-n">Người làm</div>' + brfOChon('kmkVNguoi', ng ? ng.ten : (v.ten_nguoi || ''), 'Chọn người làm') +
+    '<div class="brf-f" style="margin-top:14px"><button class="btn gh" id="kmkVThoi">Thôi</button><button class="btn" id="kmkVLuu">Lưu việc</button></div>' +
+    (v.ma ? '<button class="btn dg" id="kmkVBo" style="margin:10px 0 0">Bỏ việc này</button>' : '') + '</div>';
+}
+function kmkDongViec(v, q) {
+  var nut = '';
+  if (v.loai === 'brief' || v.brief) nut = v.brief ? (q.viec ? '<button class="btn gh brf-nho" data-kmkbrf="' + h(v.brief) + '">Mở brief' + (v.tt_brief ? ' · ' + h(v.tt_brief) : '') + '</button>' : '') : (q.viec && !v.xong ? '<button class="btn gh brf-nho" data-kmkvb="' + h(v.ma) + '">Viết brief</button>' : '');
+  else if (v.loai === 'bai' || v.bai_dang) nut = q.viec ? (v.bai_dang ? '<button class="btn gh brf-nho" data-kmkbai="' + h(v.bai_dang) + '">Mở bài đăng</button>' : (!v.xong ? '<button class="btn gh brf-nho" data-kmkvd="' + h(v.ma) + '">Viết bài</button>' : '')) : '';
+  if (q.viec) nut += '<button class="btn gh brf-nho" data-kmksua="' + h(v.ma) + '" aria-label="Sửa việc ' + h(v.ten) + '">Sửa</button>';
+  return '<div class="kmk-w' + (v.xong ? ' ok' : '') + '"><button type="button" class="kmk-x' + (v.xong ? ' ok' : '') + '" role="checkbox" aria-checked="' + !!v.xong + '" aria-label="Xong: ' + h(v.ten) + '" data-kmkx="' + h(v.ma) + '" data-xong="' + (v.xong ? 0 : 1) + '"' + (v.danh_dau ? '' : ' disabled') + '><span>' + (v.xong ? '✓' : '') + '</span></button>' +
+    '<div class="nd"><div class="brf-t">' + h(v.ten) + '</div><div class="brf-p" style="margin-top:2px">' + h((v.xong ? 'Xong ' + brfNgay(v.xong_luc) : 'Hạn ' + brfNgay(v.han)) + ' · ' + (v.ten_nguoi || 'chưa giao ai')) + '</div>' +
+    (v.tre ? '<div style="margin-top:6px"><span class="st brf-tt r">Trễ ' + v.tre + ' ngày</span></div>' : '') + (nut ? '<div class="brf-c" style="margin-top:8px">' + nut + '</div>' : '') + '</div></div>';
+}
+function kmkDocO() {
+  var o, v = KMK.sv, c = KMK.sc;
+  if (v && (o = document.getElementById('kmkVTen'))) v.ten = o.value;
+  if (c && (o = document.getElementById('kmkCNd'))) c.noi_dung = o.value;
+  if (c && (o = document.getElementById('kmkCTien'))) c.so_tien = o.value;
+}
+function kmkVe(d) {
+  KMK.d = d;
+  var q = d.quyen, xong = d.viec.filter(function (v) { return v.xong; }).length, n = d.viec.length, qua = d.da_chi > d.ngan_sach, toi = d.viec.filter(function (v) { return v.nguoi === S.user; }), sv = KMK.sv, sc = KMK.sc;
+  var coNhieu = toi.length && toi.length < n, ds = KMK.cuaToi && coNhieu ? toi : d.viec, ve = function () { kmkDocO(); kmkVe(d); };
+  var html = '<div class="card" style="padding:14px"><div class="brf-c" style="align-items:center;justify-content:space-between"><span class="st brf-tt ' + (KMK_MAU[d.trang_thai] || 'n') + '">' + h(d.trang_thai) + '</span><span style="font-size:14px;color:#4b5563">' + h(d.ten_mau) + '</span></div>' +
+    '<div class="brf-t" style="font-size:17px;margin-top:10px">' + h(d.ten) + '</div>' +
+    '<div class="kmk-2"><div>Ngày chính<b>' + kmkNgayNam(d.ngay) + '</b>' + (d.trang_thai === 'Đã huỷ' ? '' : kmkCon(d.con_ngay)) + '</div><div>Đã xong<b>' + xong + ' / ' + n + ' việc</b>' + h(d.ten_lap) + ' lập</div></div>' +
+    '<div class="kmk-v" role="img" aria-label="Xong ' + xong + ' trên ' + n + ' việc"><i style="width:' + (n ? Math.round(xong / n * 100) : 0) + '%"></i></div>' +
+    (d.trang_thai === 'Đã huỷ' ? '<div class="brf-g">Lý do huỷ: ' + h(d.ly_do_huy) + '</div>' : '') + '</div>';
+  if (d.trang_thai === 'Trả lại') html += '<div class="card" style="padding:12px 14px;background:#fef2f2;border:1.5px solid #fecaca"><div style="font-size:14px;font-weight:700;color:#991b1b">Giám đốc trả lại ngân sách ' + money(d.ngan_sach) + ' đ</div><div style="font-size:14px;color:#7f1d1d;margin-top:4px;line-height:1.5;white-space:pre-line">' + h(d.ly_do_tra) + '</div></div>';
+  if (d.ngan_sach) {
+    html += '<div class="card" style="padding:14px"><div class="kmk-2" style="margin-top:0"><div>Ngân sách<b>' + money(d.ngan_sach) + ' đ</b></div><div>Đã chi<b' + (qua ? ' class="do"' : '') + '>' + money(d.da_chi) + ' đ</b></div></div>' +
+      '<div class="kmk-v' + (qua ? ' qua' : '') + '"><i style="width:' + Math.min(100, Math.round(d.da_chi / d.ngan_sach * 100)) + '%"></i></div>' +
+      '<div class="brf-g">' + (d.trang_thai === 'Chờ giám đốc' ? 'Chờ giám đốc duyệt nên chưa ghi khoản chi được. Việc không tốn tiền vẫn làm.' : d.trang_thai === 'Trả lại' ? 'Sửa ngân sách rồi gửi lại.' : (qua ? 'Vượt ngân sách ' + money(d.da_chi - d.ngan_sach) + ' đ. ' : 'Còn ' + money(d.ngan_sach - d.da_chi) + ' đ. ') + 'Số đã chi để theo dõi, không ghi sổ kế toán.') + '</div>' +
+      d.chi.map(function (c) { return '<div class="brf-r" style="align-items:center"><div class="nd">' + h(c.noi_dung) + '<div class="brf-g" style="margin-top:2px">' + brfNgay(c.ngay) + ' · ' + h(c.nguoi) + '</div></div><b style="font-size:15px;white-space:nowrap">' + money(c.so_tien) + ' đ</b>' + (c.xoa ? '<button class="btn gh brf-nho" data-kmkcbo="' + h(c.ma) + '" aria-label="Bỏ khoản chi ' + h(c.noi_dung) + '">Bỏ</button>' : '') + '</div>'; }).join('') +
+      (q.chi ? (sc ? kmkO('kmkCNd', 'Chi cho việc gì', sc.noi_dung, 'Ví dụ: thuê chụp ảnh') + kmkO('kmkCTien', 'Số tiền', sc.so_tien, 'Ví dụ: 1.500.000', 'tien') + '<div class="brf-n">Ngày chi</div>' + brfOChon('kmkCNgay', kmkNgayNam(sc.ngay), 'Chọn ngày') +
+        '<div class="brf-f" style="margin-top:14px"><button class="btn gh" id="kmkCThoi">Thôi</button><button class="btn" id="kmkCLuu">Lưu khoản chi</button></div>' : '<button class="btn gh brf-nho" id="kmkCThem" style="margin-top:8px">＋ Ghi khoản đã chi</button>') : '') + '</div>';
+  }
+  if (sv && !sv.ma && q.viec) html += kmkFormViec(sv);
+  html += '<div class="card" style="padding:4px 14px"><div class="brf-c" style="align-items:center;justify-content:space-between;padding:8px 0"><div class="brf-n" style="margin:0">Việc theo ngày</div>' + (q.viec && !(sv && !sv.ma) ? '<button class="btn gh brf-nho" id="kmkVThem">＋ Thêm việc</button>' : '') + '</div>' +
+    (coNhieu ? '<div class="brf-c" style="padding-bottom:6px">' + posChipNut('data-kmktoi="0"', 'Mọi việc (' + n + ')', !KMK.cuaToi, false, '#0d9488') + posChipNut('data-kmktoi="1"', 'Của tôi (' + toi.length + ')', !!KMK.cuaToi, false, '#0d9488') + '</div>' : '') +
+    (ds.length ? ds.map(function (v) { return sv && sv.ma === v.ma && q.viec ? kmkFormViec(sv) : kmkDongViec(v, q); }).join('') : '<div class="brf-g" style="padding-bottom:12px">Chưa có việc nào.' + (q.viec ? ' Bấm Thêm việc.' : '') + '</div>') + '</div>';
+  var phu = [];
+  if (q.sua) phu.push('<button class="btn gh" id="kmkSua" style="margin:0">Sửa tên, Ngày chính, ngân sách</button>');
+  if (q.huy) phu.push('<button class="btn dg" id="kmkHuy" style="margin:0">Huỷ kế hoạch</button>');
+  if (phu.length) html += '<div style="display:flex;flex-direction:column;gap:10px;margin:4px 0 12px">' + phu.join('') + '</div>';
+  if ((d.nhat_ky || []).length) html += '<details class="card" style="padding:4px 14px" id="kmkNk"' + (KMK.nkMo ? ' open' : '') + '><summary style="min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;cursor:pointer">Nhật ký (' + d.nhat_ky.length + ')</summary>' +
+    d.nhat_ky.map(function (x) { return '<div style="font-size:14px;line-height:1.5;padding:8px 0;border-top:1px solid #eef0f4;overflow-wrap:anywhere">' + h(x.chu) + '<div class="brf-g" style="margin-top:0">' + h(x.nguoi) + ' · ' + h(String(x.luc).slice(11, 16)) + ' ' + brfNgay(x.luc) + '</div></div>'; }).join('') + '</details>';
+  var b = frame('Kế hoạch marketing', html, q.duyet ? { footer: '<div class="brf-f"><button class="btn gh" id="kmkTra">Trả lại</button><button class="btn" id="kmkDuyet">Duyệt ngân sách</button></div>' } : null);
+  var nk = document.getElementById('kmkNk'); if (nk) nk.ontoggle = function () { KMK.nkMo = nk.open; };
+  b.oninput = kmkDocO;
+  b.onclick = function (e) { kmkBam(e, d); };
+  brfNut(b, 'kmkVThem', function () { kmkDocO(); KMK.sv = { kh: d.name, ma: '', ten: '', han: '', nguoi: S.user }; kmkVe(d); var o = document.getElementById('kmkFv'); if (o && o.scrollIntoView) o.scrollIntoView({ block: 'center' }); });
+  brfNut(b, 'kmkVThoi', function () { KMK.sv = null; ve(); });
+  brfNut(b, 'kmkVHan', function () { kmkDocO(); hoiNgay(sv.han || today(), 'Hạn của việc').then(function (v) { if (v && KMK.sv === sv && KMK.d === d) { sv.han = v; ve(); } }); });
+  brfNut(b, 'kmkVNguoi', function () { kmkDocO(); kmkChonNguoi('Người làm', sv.nguoi, function (u) { if (KMK.sv === sv && KMK.d === d) { sv.nguoi = u; ve(); } }); });
+  brfNut(b, 'kmkVLuu', async function () {
+    kmkDocO();
+    if (!String(sv.ten || '').trim() || !sv.han || !sv.nguoi) return toast('Điền tên việc, chọn hạn và người làm.');
+    kmkLam('luu_viec', { ma: d.name, dong: sv.ma, ten: sv.ten, han: sv.han, nguoi: sv.nguoi }, 'Đã lưu việc.', function () { if (KMK.sv === sv) KMK.sv = null; });
+  });
+  brfNut(b, 'kmkVBo', async function () {
+    if (!(await confirmSheet('Bỏ việc này?', 'Việc "' + sv.ten + '" không còn trong kế hoạch. Nhật ký vẫn ghi lại.', 'Bỏ việc', true)) || KMK.d !== d) return;
+    kmkLam('xoa_viec', { ma: d.name, dong: sv.ma }, 'Đã bỏ việc.', function () { if (KMK.sv === sv) KMK.sv = null; });
+  });
+  brfNut(b, 'kmkCThem', function () { kmkDocO(); KMK.sc = { kh: d.name, noi_dung: '', so_tien: '', ngay: today(), khoa: Date.now().toString(36) + Math.random().toString(36).slice(2, 8) }; kmkVe(d); });
+  brfNut(b, 'kmkCThoi', function () { KMK.sc = null; ve(); });
+  brfNut(b, 'kmkCNgay', function () { kmkDocO(); hoiNgay(sc.ngay, 'Ngày chi').then(function (v) { if (v && KMK.sc === sc && KMK.d === d) { sc.ngay = v; ve(); } }); });
+  brfNut(b, 'kmkCLuu', function () {
+    kmkDocO();
+    if (!String(sc.noi_dung || '').trim() || !soTien(sc.so_tien)) return toast('Ghi chi cho việc gì và số tiền.');
+    kmkLam('ghi_chi', { ma: d.name, so_tien: soTien(sc.so_tien), noi_dung: sc.noi_dung, ngay_chi: sc.ngay, khoa: sc.khoa }, 'Đã ghi khoản chi.', function () { if (KMK.sc === sc) KMK.sc = null; });
+  });
+  brfNut(b, 'kmkSua', function () { kmkSua(d); });
+  brfNut(b, 'kmkDuyet', async function () {
+    if (!(await confirmSheet('Duyệt ngân sách ' + money(d.ngan_sach) + ' đ?', 'Marketing được chi trong mức này cho kế hoạch ' + d.ten + '. Tăng thêm thì phải duyệt lại.', 'Duyệt ' + money(d.ngan_sach) + ' đ')) || KMK.d !== d) return;
+    kmkLam('duyet', { ma: d.name, ban_luu: d.ban_luu }, 'Đã duyệt ngân sách.');
+  });
+  brfNut(b, 'kmkTra', async function () {
+    var v = await hoiChu('Trả lại ngân sách', 'Marketing nhận tin kèm lý do này.', brfNho('kmk_tra', d), { goi_y: 'Ví dụ: giảm xuống dưới 5 triệu', nhieu_dong: 1, bat_buoc: 1, nut: 'Trả lại' });
+    if (!v || KMK.d !== d) return;
+    brfNho('kmk_tra', d, v);
+    kmkLam('tra_lai', { ma: d.name, ban_luu: d.ban_luu, ly_do: v }, 'Đã trả lại, Marketing nhận tin.', function () { brfNho('kmk_tra', d, ''); });
+  });
+  brfNut(b, 'kmkHuy', async function () {
+    var v = await hoiChu('Huỷ kế hoạch này', 'Người đang có việc nhận tin và thôi làm. Kế hoạch vẫn xem lại được.', brfNho('kmk_huy', d), { goi_y: 'Lý do huỷ', nhieu_dong: 1, bat_buoc: 1, nut: 'Huỷ kế hoạch' });
+    if (!v || KMK.d !== d) return;
+    brfNho('kmk_huy', d, v);
+    kmkLam('huy', { ma: d.name, ly_do: v }, 'Đã huỷ kế hoạch.', function () { brfNho('kmk_huy', d, ''); });
+  });
+}
+/* Một đường cho mọi thao tác: gọi máy chủ, vẽ lại bằng bản trả về; trả lời muộn không vẽ đè màn khác.
+   sauOk chỉ chạy khi máy chủ đã ghi, trước lúc vẽ lại: gửi hỏng thì chữ đang gõ còn nguyên. */
+async function kmkLam(viec, tham, xong, sauOk) {
+  if (KMK.dang) return null;
+  var d0 = KMK.d, top = S.stack[S.stack.length - 1], r;
+  KMK.dang = 1; busy(true);
+  try { r = await api('vagabond.ke_hoach_marketing.' + viec, tham); }
+  catch (e) { KMK.dang = 0; busy(false); baoTin(errMsg(e)); return null; }
+  KMK.dang = 0; busy(false);
+  if (!r.xung_dot && sauOk) sauOk();
+  if (S.stack[S.stack.length - 1] !== top || KMK.d !== d0) return null;
+  if (r.xung_dot) toast('Kế hoạch vừa đổi ở máy khác, đã nạp bản mới. Xem lại rồi bấm tiếp.', 5000);
+  else if (xong) toast(xong);
+  kmkDocO();
+  kmkVe(r);
+  return r.xung_dot ? null : r;
+}
+async function kmkBam(e, d) {
+  var t, tim = function (ma) { return d.viec.filter(function (v) { return v.ma === ma; })[0]; }, v;
+  if ((t = e.target.closest('[data-kmkx]'))) return kmkLam('danh_dau', { ma: d.name, dong: t.getAttribute('data-kmkx'), xong: t.getAttribute('data-xong') }, '');
+  if ((t = e.target.closest('[data-kmktoi]'))) { kmkDocO(); KMK.cuaToi = +t.getAttribute('data-kmktoi'); return kmkVe(d); }
+  if ((t = e.target.closest('[data-kmksua]'))) { kmkDocO(); v = tim(t.getAttribute('data-kmksua')); KMK.sv = { kh: d.name, ma: v.ma, ten: v.ten, han: v.han, nguoi: v.nguoi, ten_nguoi: v.ten_nguoi }; return kmkVe(d); }
+  if ((t = e.target.closest('[data-kmkbrf]'))) { var br = t.getAttribute('data-kmkbrf'); return go(function () { return scrBrfXem(br); }); }
+  if ((t = e.target.closest('[data-kmkbai]'))) { var bd = t.getAttribute('data-kmkbai'); return go(function () { return scrBaiDangSoan(bd); }); }
+  /* Brief viết từ kế hoạch: điền sẵn tên và mục đích, gửi xong thì việc này tự đánh dấu xong. */
+  if ((t = e.target.closest('[data-kmkvb]'))) { v = tim(t.getAttribute('data-kmkvb')); return brfMoi({ ten: d.ten, muc_dich: d.ten + ', ngày chính ' + kmkNgayNam(d.ngay), tu_viec: d.name + '|' + v.ma }); }
+  if ((t = e.target.closest('[data-kmkvd]'))) {
+    var r = await kmkLam('tao_bai', { ma: d.name, dong: t.getAttribute('data-kmkvd') }, '');
+    if (r && r.bai_moi) { var bm = r.bai_moi; go(function () { return scrBaiDangSoan(bm); }); }
+    return;
+  }
+  if ((t = e.target.closest('[data-kmkcbo]'))) {
+    var c = d.chi.filter(function (x) { return x.ma === t.getAttribute('data-kmkcbo'); })[0];
+    if (!(await confirmSheet('Bỏ khoản chi này?', c.noi_dung + ', ' + money(c.so_tien) + ' đ.', 'Bỏ khoản chi', true)) || KMK.d !== d) return;
+    return kmkLam('xoa_chi', { ma: d.name, dong: c.ma }, 'Đã bỏ khoản chi.');
+  }
 }

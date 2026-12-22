@@ -555,9 +555,9 @@ def _kiem_nha_in(d):
 
 
 @frappe.whitelist()
-def tao(du_lieu=None, nguoi_lam=None, tep=None, khoa_tao=None):
+def tao(du_lieu=None, nguoi_lam=None, tep=None, khoa_tao=None, tu_viec=None):
 	"""Gửi brief mới cho người làm. khoa_tao do màn sinh một lần cho mỗi form: bấm hai lần hay
-	mạng gửi lại thì vẫn đúng một brief."""
+	mạng gửi lại thì vẫn đúng một brief. tu_viec: "mã kế hoạch|dòng việc" khi viết từ Kế hoạch marketing (v950)."""
 	if not _bac()[0]:
 		frappe.throw("Chỉ Marketing, quản lý và giám đốc lập được brief thiết kế.", frappe.PermissionError)
 	khoa_tao = str(khoa_tao or "").strip()[:60]
@@ -594,6 +594,9 @@ def tao(du_lieu=None, nguoi_lam=None, tep=None, khoa_tao=None):
 	_luu(doc, "Giao brief cho %s" % _ten(nguoi_lam))
 	_chia_se(doc)
 	_bao(doc, "giao", [doc.nguoi_lam])
+	if tu_viec:
+		from vagabond import ke_hoach_marketing
+		ke_hoach_marketing.noi_brief(tu_viec, doc.name)
 	return _cho_man(doc)
 
 

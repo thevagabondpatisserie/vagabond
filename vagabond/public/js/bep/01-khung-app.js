@@ -482,6 +482,8 @@ async function loadMasters() {
   S.chamCong = _kd && _kd.cham_cong || null;
   /* v949: ô Brief thiết kế: người soạn, hoặc designer đang được giao brief (máy chủ quyết). */
   S.coBrief = _kd && _kd.brief || 0;
+  /* v950: ô Kế hoạch marketing: người lập, hoặc người có việc được giao trong kế hoạch. */
+  S.coKeHoach = _kd && _kd.ke_hoach_mkt || 0;
   var r = (_kd && _kd.kho) ? [
     _kd.kho.map(function (n) { return { name: n }; }),
     _kd.nhom || [],

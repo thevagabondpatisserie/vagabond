@@ -256,6 +256,60 @@ Nhân điểm là một chương trình khuyến mãi, không mặc định trê
 - Mức nhân, ngày chạy: việc này do giám đốc quyết.
 
 
+## Lập kế hoạch marketing theo dịp
+Từ khoá: kế hoạch marketing, lịch dịp, lễ, Tết, Trung thu, Valentine, ngày đôi, Black Friday, ra mắt bánh, ngân sách, mẫu việc
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, quản lý, giám đốc | Kế hoạch marketing (/ke-hoach-marketing) | [[＋ Lập kế hoạch]] |
+
+Chọn dịp là có sẵn danh sách việc lùi ngày từ Ngày chính, khỏi nhớ trong đầu.
+
+**Các bước**
+1. Mở Khách hàng & Marketing, chọn Kế hoạch marketing, bấm chip [[Lịch dịp]].
+2. Ở dịp cần làm bấm [[Lập kế hoạch]]. Mẫu việc, tên và Ngày chính điền sẵn.
+3. Có chi tiền thì điền Ngân sách; để trống là chạy được ngay.
+4. Chọn Người phụ trách, xem danh sách việc sẽ tạo, bấm [[Tạo kế hoạch]].
+5. Dời ngày hay đổi ngân sách: mở kế hoạch, bấm [[Sửa tên, Ngày chính, ngân sách]]. Việc chưa xong dời theo cùng số ngày.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Còn thiếu: Ngày chính (ngày đã qua) | Chọn ngày từ hôm nay trở đi |
+| Kế hoạch đã ghi khoản chi nên ngân sách phải lớn hơn 0 | Bỏ khoản chi ghi nhầm trước, hoặc giữ ngân sách |
+
+**Lưu ý**
+- Lịch âm hệ thống tự tính. Dịp riêng của tiệm: bấm [[＋ Lập kế hoạch]] rồi tự chọn Ngày chính.
+- Lập trễ so với mẫu thì các việc đã lỡ ngày dồn về hôm nay.
+- Ngân sách do giám đốc duyệt. Tăng ngân sách đã duyệt thì phải duyệt lại.
+
+## Làm việc và ghi khoản chi trong kế hoạch marketing
+Từ khoá: việc marketing, tới hạn, trễ, đánh dấu xong, viết brief, viết bài, khoản chi, duyệt ngân sách, trả lại
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người được giao việc, giám đốc | Kế hoạch marketing (/ke-hoach-marketing) | [[Duyệt ngân sách]] |
+
+08:20 mỗi sáng, ai có việc tới hạn hoặc trễ thì nhận một tin Zalo riêng. Việc tới hạn trong 3 ngày cũng hiện ở Việc cần làm.
+
+**Các bước**
+1. Mở kế hoạch, bấm ô vuông trước việc đã làm xong. Mọi việc xong thì kế hoạch thành Đã xong.
+2. Việc thiết kế: bấm [[Viết brief]]. Gửi brief xong thì việc tự đánh dấu xong.
+3. Việc viết bài: bấm [[Viết bài]], bài nháp mở trong Bài đăng mạng xã hội.
+4. Đổi tên việc, hạn, người làm: bấm [[Sửa]] ở việc đó. Việc mới: [[＋ Thêm việc]].
+5. Đã chi tiền: bấm [[＋ Ghi khoản đã chi]]. Quá ngân sách thì số hiện đỏ.
+6. Giám đốc: mở kế hoạch Chờ giám đốc, bấm [[Duyệt ngân sách]] hoặc [[Trả lại]] kèm lý do.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Ngân sách chưa được duyệt nên chưa ghi khoản chi được | Chờ giám đốc duyệt; việc không tốn tiền vẫn làm được |
+| Việc này giao cho người khác nên không đánh dấu được | Nhờ người được giao hoặc người lập kế hoạch bấm |
+
+**Lưu ý**
+- Khoản đã chi chỉ để theo dõi, không ghi sổ kế toán. Trả tiền thật vẫn lập hồ sơ thanh toán như cũ.
+- Người ngoài Marketing được giao việc chỉ thấy kế hoạch có việc của mình.
+
 ## Giao brief thiết kế cho Designer
 Từ khoá: brief, thiết kế, designer, giao việc, bao bì, hộp bánh, video, poster, menu, bài đăng, deadline
 
