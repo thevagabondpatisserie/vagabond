@@ -122,5 +122,21 @@ function may(d) {
   await a.mo('go(function () { return scrTksXem("' + MA + '"); })'); await a.mo('go(function () { return scrTks(); })'); xong(quan({ ten: 'Trả lời muộn' })); await nghi(); await nghi();
   ra.muon = String(a.tl.body.innerHTML).indexOf('Trả lời muộn') < 0;
   ra.si = [a.chay('tksChuSi({ khach: "Mẫu" })').indexOf('đã là khách sỉ') > 0, a.chay('tksChuSi({ dang_ky: "Chờ duyệt" })').indexOf('chờ Sales duyệt') > 0, a.chay('tksChuSi({ dang_ky: "Từ chối" })').indexOf('từ chối') > 0, a.chay('tksChuSi({})')];
+  /* Codex #942: 60 lần liên hệ chỉ bày ba lần, phần sau gập và đếm số. */
+  s = may(quan({ nhat_ky: Array.from({ length: 60 }, (_, i) => ({ luc: '2026-12-20 09:00:00', nguoi: 'Mẫu', chu: 'Lần ' + i, kq: 'Đã liên hệ', hen: '' })) })); a = appMoi(s);
+  await a.mo('go(function () { return scrTksXem("' + MA + '"); })');
+  const nk = String(a.tl.body.innerHTML), cat = nk.indexOf('<details id="tksNk"');
+  ra.nk = [cat > 0 ? (nk.slice(0, cat).match(/Lần \d+/g) || []).length : -1, nk.indexOf('Nhật ký (60)') > 0, nk.indexOf('Xem 57 lần trước') > 0];
+  ra.roi = [];
+  for (const kieu of ['tao', 'sua', 'xung_dot']) {
+    s = may(quan()); a = appMoi(s); a.g.__d = quan(); let tra = null;
+    await a.mo('go(function () { return scrTks(); })'); await a.mo(kieu === 'tao' ? 'tksMoi()' : 'tksSua(window.__d)'); await nghi();
+    if (kieu === 'tao') { await a.go('#tksTen', 'Quán mới'); await a.bam('[data-tksk="Brunch"]'); } else await a.go('#tksTen', 'Tên tôi sửa');
+    s.tra[kieu === 'tao' ? 'tao' : 'sua'] = () => new Promise(r => { tra = r; });
+    a.chay('tksLuu()'); await nghi(); await a.mo('go(function () { return scrTks(); })');
+    const truoc = a.chay('S.stack.length'), man = String(a.tl.body.innerHTML);
+    if (tra) tra(quan(kieu === 'xung_dot' ? { xung_dot: 1, ban_luu: 9 } : {})); await nghi(); await nghi();
+    ra.roi.push([!!tra, a.chay('S.stack.length') === truoc, String(a.tl.body.innerHTML) === man, a.chay('!!TKS.f') === (kieu === 'xung_dot')]);
+  }
   process.stdout.write(JSON.stringify(ra));
 })().catch(e => { console.error(e.stack || e); process.exit(1); });
