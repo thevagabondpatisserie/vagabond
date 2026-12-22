@@ -203,7 +203,8 @@ def du_lieu(thang, chi_ma=None, chi_nv=None):
 	nguoi.sort(key=lambda x: (x["ho_ten"] or "", x["ma"]))
 	ma = {n["nhan_vien"]: n["ma"] for n in nguoi}
 	thay_doi = [{"luc": str(x.luc)[:16], "nhan_vien": x.nhan_vien, "ma": ma.get(x.nhan_vien, ""), "ho_ten": x.ho_ten, "muc": x.muc,
-		"ten_muc": x.ten_muc, "cu": x.cu or "", "moi": x.moi or "", "nguon": x.nguon} for x in doi]
+		"ten_muc": x.ten_muc, "cu": x.cu or "", "moi": x.moi or "", "nguon": x.nguon,
+		"hieu_luc": str(x.hieu_luc or "")[:10]} for x in doi]
 	return {"thang": thang, "nguoi": nguoi, "cham": cham, "thay_doi": thay_doi}
 
 

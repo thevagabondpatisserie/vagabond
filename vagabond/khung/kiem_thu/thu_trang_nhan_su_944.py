@@ -91,10 +91,10 @@ def _dan_chu():
 	la("14 ngày", [yc.ngay_cong(14, n) for n in (1, 6, 12)], [1.0, 7.0, 14.0])
 	p = yc.con_dan(LN, yc.goc_phep(_moc(0.5), "pn", None, False), {}, D(2026, 12, 5))
 	la("dòng duyệt", yc.chu_phep(p), "đang có 1,5 ngày phép")
-	la("vượt", yc.canh_bao_phep(p, 2), "Xin 2 ngày, số ngày phép đang có chỉ còn 1,5.")
-	la("đủ", yc.canh_bao_phep(p, 1), "")
-	tv = dict(p, thu_viec=1, con_nam=0)
-	dung("thử việc", "đang thử việc" in yc.canh_bao_phep(tv, 1) and "thử việc" in yc.chu_phep(tv))
+	la("vượt", yc.canh_bao_phep(p, 2, "2026-12-05", "2026-12-06"), "Xin 2 ngày, số ngày phép đang có chỉ còn 1,5.")
+	la("đủ", yc.canh_bao_phep(p, 1, "2026-12-05", "2026-12-05"), "")
+	tv = yc.con_dan(LN, dict(yc.goc_phep(_moc(0.5), "pn", None, False), thu_viec=1), {}, D(2026, 12, 5))
+	dung("thử việc", "đang thử việc" in yc.canh_bao_phep(tv, 1, "2026-12-05", "2026-12-05") and "thử việc" in yc.chu_phep(tv))
 
 
 @ca("v944 loại nghỉ: cách cộng mỗi tháng chỉ khi có số ngày mỗi năm; cài đặt cũ giữ cách cả năm")
@@ -275,6 +275,48 @@ def _excel():
 def _cot_an(ws):
 	"""Số thứ tự các cột đang ẩn. Khi đọc lại, openpyxl gộp cột liền nhau vào một khoảng min tới max."""
 	return {c for d in ws.column_dimensions.values() if d.hidden for c in range(d.min, d.max + 1)}
+
+
+@ca("v957 nghỉ vắt qua tháng: mỗi tháng tính với phép có tới tháng đó; phép tháng sau không cho mượn về tháng trước; mức tối đa cũng xét từng tháng")
+def _nghi_qua_thang():
+	cd = cc.lay_cai_dat({})
+	def xin(so, tu, den, da=(), ln=LN):
+		goc = yc.goc_phep(_moc(so, "2026-10-31"), "pn", None, False)
+		p = yc.con_dan(ln, goc, yc.theo_thang(da, goc["den"]), D(*map(int, tu.split("-"))))
+		du = {"ly_do": "việc nhà", "loai_nghi": "pn", "tu_ngay": tu, "den_ngay": den}
+		so_ngay = (D(*map(int, den.split("-"))) - D(*map(int, tu.split("-")))).days + 1
+		return yc.kiem_gui("nghi", du, None, cd, 0, "2026-11-20 09:00", p), yc.canh_bao_phep(p, so_ngay, tu, den)
+	la("30/11 tới 01/12, mỗi tháng một ngày", xin(0, "2026-11-30", "2026-12-01"), ("", ""))
+	la("29/11 tới 30/11 chỉ có một ngày", xin(0, "2026-11-29", "2026-11-30"),
+		("Số ngày phép đang có là 1, xin 2 ngày. Chọn loại nghỉ khác.", "Xin 2 ngày, số ngày phép đang có chỉ còn 1."))
+	la("29/11 tới 01/12: tháng 11 đã thiếu", xin(0, "2026-11-29", "2026-12-01"),
+		("Tới hết tháng 11/2026 có 1 ngày phép, xin 2 ngày. Chọn loại nghỉ khác.", "Tới hết tháng 11/2026 xin 2 ngày, chỉ có 1 ngày phép."))
+	la("30/11 tới 02/12: tháng 12 thiếu", xin(0, "2026-11-30", "2026-12-02"),
+		("Tới hết tháng 12/2026 có 2 ngày phép, xin 3 ngày. Chọn loại nghỉ khác.", "Tới hết tháng 12/2026 xin 3 ngày, chỉ có 2 ngày phép."))
+	da = [("2026-12-10", "2026-12-10")]
+	la("phép tháng 12 đã duyệt cho ngày khác", bool(xin(0, "2026-11-30", "2026-12-01", da)[0]), True)
+	la("qua năm mới", xin(0, "2026-12-31", "2027-01-02"), ("", ""))
+	la("qua năm mới, thiếu", bool(xin(0, "2026-12-31", "2027-01-03")[0]), True)
+	it = dict(LN, toi_da_thang=1)
+	la("mức một ngày mỗi tháng, mỗi tháng một ngày", xin(5, "2026-11-30", "2026-12-01", ln=it), ("", ""))
+	la("mức một ngày mỗi tháng, tháng 12 hai ngày", xin(5, "2026-11-30", "2026-12-02", ln=it),
+		("Loại nghỉ này còn 1 ngày trong tháng 12/2026, xin 2 ngày.", "Tháng 12/2026 xin 2 ngày, loại nghỉ này chỉ còn 1 ngày trong tháng."))
+	tv = yc.con_dan(LN, yc.goc_phep("", "pn", "2026-10-20", True), {}, D(2026, 11, 30))
+	dung("thử việc qua tháng", "đang thử việc" in yc.canh_bao_phep(tv, 2, "2026-11-30", "2026-12-01"))
+	json.dumps(tv)
+	dung("màn duyệt đưa đúng khoảng ngày", "canh_bao_phep(pl, so, r.tu_ngay or r.ngay, r.den_ngay or r.ngay)" in _doc("vagabond/yeu_cau_ns.py"))
+
+
+@ca("v957 Changed data: cột Effective Date là ngày hiệu lực của phiếu, không phải ngày duyệt; sửa hồ sơ thường thì là ngày sửa; hai ngày hiệu lực là hai dòng")
+def _ngay_hieu_luc():
+	doi = [{"luc": "2026-12-22 09:00", "hieu_luc": hl, "ma": "VG071", "ho_ten": "Người Thử", "muc": m, "moi": v} for hl, m, v in (
+		("", "email", "moi@example.com"), ("2026-12-01", "chuc_vu", "Tổ trưởng"), ("2026-12-01", "ten_bo_phan", "Bếp"), ("2026-11-15", "loai_nv", "Toàn thời gian"))]
+	ra = tm.dong_doi(doi)
+	la("ngày từng dòng", [k[0] for k, _c in ra], ["2026-11-15", "2026-12-01", "2026-12-22"])
+	la("cùng ngày hiệu lực thì một dòng", [len(c) for _k, c in ra], [1, 2, 1])
+	if _co_openpyxl():
+		ws = _tep([_nguoi()], False, None, doi)["Changed data"]
+		la("cột Effective Date", [str(c.value)[:10] for h in ws.iter_rows(min_row=12, min_col=69, max_col=69) for c in h if c.value], ["2026-11-15", "2026-12-01", "2026-12-22"])
 
 
 @ca("v957 Excel: cột ngày hiện đúng số ngày của tháng; cột nào có số thì không bị ẩn, kể cả email và tài khoản ở trang Changed data")

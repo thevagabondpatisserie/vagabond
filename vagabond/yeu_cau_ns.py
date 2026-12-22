@@ -83,12 +83,20 @@ def kiem_gui(loai, du, lich, cd, so_lan_thang, bay_gio, phep=None):
 		# (chan_het_phep, chan_vuot_thang), mặc định bật; tắt thì vẫn gửi được, người duyệt thấy
 		# số còn và câu vượt mức (canh_bao_phep) rồi quyết.
 		so = 1 if lich else (den - tu).days + 1
-		if phep:
-			if cd.get("chan_het_phep") and phep.get("dan") and so > phep["con_nam"]:
+		if phep and phep.get("dan"):
+			a, b = (cc.ngay(lich["ngay"]),) * 2 if lich else (tu, den)
+			vuot = vuot_phep_dan(phep, a, b)
+			if cd.get("chan_het_phep") and vuot:
 				if phep.get("thu_viec"):
 					return "Đang thử việc nên chưa dùng được loại nghỉ này. Chọn loại nghỉ khác."
-				return ("Đã dùng hết số ngày phép đang có." if phep["con_nam"] <= 0 else
-					"Số ngày phép đang có là %s, xin %d ngày." % (so_chu(phep["con_nam"]), so)) + " Chọn loại nghỉ khác."
+				thang, xin, co = vuot
+				return ("Đã dùng hết số ngày phép đang có." if co <= 0 else
+					"Số ngày phép đang có là %s, xin %d ngày." % (so_chu(co), xin) if mot_thang(a, b) else
+					"Tới hết tháng %s có %s ngày phép, xin %d ngày." % (thang, so_chu(co), xin)) + " Chọn loại nghỉ khác."
+			vuot = vuot_thang_dan(phep, a, b)
+			if cd.get("chan_vuot_thang") and vuot:
+				return "Loại nghỉ này còn %s ngày trong tháng%s, xin %d ngày." % (so_chu(vuot[2]), "" if mot_thang(a, b) else " " + vuot[0], vuot[1])
+		elif phep:
 			if cd.get("chan_het_phep") and phep.get("con_nam") is not None and so > phep["con_nam"]:
 				return ("Đã hết phép năm của loại nghỉ này." if phep["con_nam"] <= 0 else
 					"Loại nghỉ này còn %s ngày trong năm, xin %d ngày." % (so_chu(phep["con_nam"]), so)) + " Chọn loại nghỉ khác."
@@ -167,6 +175,7 @@ def con_phep(loai_nghi, da_nam, da_thang, cho_duyet=0, ngoai=0):
 # tính từ tháng vào làm, sớm nhất tháng 6/2026 là tháng Adecco bắt đầu cộng; đang thử việc thì chưa
 # dùng được, hết thử việc thì cộng lại từ tháng vào làm. Bật theo từng loại nghỉ: cach_cong = "thang".
 CONG_TU = datetime.date(2026, 6, 1)
+THANG_XET = 4   # một yêu cầu tối đa 61 ngày nên chạm nhiều nhất bốn tháng (31/12 tới 01/03)
 
 
 def so_thang(den, d):
@@ -218,18 +227,54 @@ def theo_thang(khoang, den, het=None):
 
 def con_dan(loai_nghi, goc, da, d, cho_duyet=0):
 	"""THUẦN: số phép đang có vào tháng của d theo cách cộng dần. da: theo_thang của ngày ĐÃ DUYỆT.
-	Ngày đã duyệt ở tháng sau được trừ bằng phép tháng đó, thiếu mới lấn vào phép đang có."""
+	Ngày đã duyệt ở tháng sau được trừ bằng phép tháng đó, thiếu mới lấn vào phép đang có.
+	theo: từ tháng của d trở đi, "co" là tổng số ngày xin được tới hết tháng đó, "muc" là mức tối đa còn lại
+	của riêng tháng đó; một yêu cầu vắt qua nhiều tháng được kiểm theo từng tháng (Codex #925)."""
 	d = max(d, goc["den"])
 	def ton(n, t):
 		x = datetime.date(n, t, 1)
 		return goc["so"] + ngay_cong(loai_nghi.get("ngay_nam"), so_thang(goc["den"], x)) - sum(v for k, v in da.items() if k <= (n, t))
-	con = min([ton(d.year, d.month)] + [ton(*k) for k in da if k > (d.year, d.month)])
-	da_dung = sum(v for k, v in da.items() if k <= (d.year, d.month))
 	da_thang, toi_da = da.get((d.year, d.month), 0), loai_nghi.get("toi_da_thang")
-	con = 0 if goc.get("thu_viec") else max(0, con)
+	theo = []
+	for i in range(THANG_XET):
+		k = ((d.year * 12 + d.month - 1 + i) // 12, (d.month - 1 + i) % 12 + 1)
+		con = 0 if goc.get("thu_viec") else max(0, min([ton(*k)] + [ton(*x) for x in da if x > k]))
+		theo.append({"thang": "%04d-%02d" % k, "co": int(con) if con == int(con) else con,
+			"muc": None if toi_da is None else max(0, toi_da - da.get(k, 0))})
+	da_dung = sum(v for k, v in da.items() if k <= (d.year, d.month))
 	return {"dan": 1, "thu_viec": goc.get("thu_viec") or 0, "moc": str(goc["den"]) if goc.get("moc") else "",
-		"con_nam": int(con) if con == int(con) else con, "ngay_nam": loai_nghi.get("ngay_nam"), "da_nam": da_dung, "da_thang": da_thang,
+		"theo": theo, "con_nam": theo[0]["co"], "ngay_nam": loai_nghi.get("ngay_nam"), "da_nam": da_dung, "da_thang": da_thang,
 		"con_thang": None if toi_da is None else max(0, toi_da - da_thang), "toi_da_thang": toi_da, "cho_duyet": cho_duyet, "ngoai": 0}
+
+
+def mot_thang(tu, den):
+	"""THUẦN: khoảng nghỉ nằm gọn trong một tháng."""
+	return str(tu)[:7] == str(den)[:7]
+
+
+def vuot_phep_dan(phep, tu, den):
+	"""THUẦN: tháng đầu tiên mà số ngày xin cộng dồn vượt số phép có tới hết tháng đó: (tháng, xin, có) hoặc None."""
+	tong = 0
+	for t, so in _xin_theo_thang(tu, den):
+		tong += so
+		co = next((x["co"] for x in phep["theo"] if x["thang"] == t), phep["con_nam"])
+		if tong > co:
+			return "%s/%s" % (t[5:], t[:4]), tong, co
+	return None
+
+
+def vuot_thang_dan(phep, tu, den):
+	"""THUẦN: tháng đầu tiên mà số ngày xin vượt mức tối đa còn lại của riêng tháng đó: (tháng, xin, còn) hoặc None."""
+	for t, so in _xin_theo_thang(tu, den):
+		muc = next((x["muc"] for x in phep["theo"] if x["thang"] == t), phep["con_thang"])
+		if muc is not None and so > muc:
+			return "%s/%s" % (t[5:], t[:4]), so, muc
+	return None
+
+
+def _xin_theo_thang(tu, den):
+	dem = theo_thang([(tu, den)], cc.ngay(tu) - datetime.timedelta(days=1))
+	return [("%04d-%02d" % k, dem[k]) for k in sorted(dem)]
 
 
 def dang_thu_viec(het_thu_viec, ngay_chinh_thuc, d):
@@ -247,13 +292,23 @@ def so_chu(x):
 	return str(int(x)) if x == int(x) else ("%g" % x).replace(".", ",")
 
 
-def canh_bao_phep(phep, so_ngay):
-	"""THUẦN: câu cho người duyệt khi yêu cầu nghỉ vượt số ngày còn (đã trừ ngày đã duyệt)."""
+def canh_bao_phep(phep, so_ngay, tu=None, den=None):
+	"""THUẦN: câu cho người duyệt khi yêu cầu nghỉ vượt số ngày còn (đã trừ ngày đã duyệt). Phép cộng dần cần
+	thêm khoảng ngày tu, den để kiểm từng tháng."""
 	if not phep:
 		return ""
-	if phep.get("dan") and so_ngay > phep["con_nam"]:
-		return "Xin %d ngày, " % so_ngay + ("người này đang thử việc nên chưa dùng được loại nghỉ này." if phep.get("thu_viec") else
-			"số ngày phép đang có chỉ còn %s." % so_chu(phep["con_nam"]))
+	if phep.get("dan"):
+		vuot = vuot_phep_dan(phep, tu, den)
+		if vuot and phep.get("thu_viec"):
+			return "Xin %d ngày, người này đang thử việc nên chưa dùng được loại nghỉ này." % so_ngay
+		if vuot:
+			return "Xin %d ngày, số ngày phép đang có chỉ còn %s." % (so_ngay, so_chu(vuot[2])) if mot_thang(tu, den) else \
+				"Tới hết tháng %s xin %d ngày, chỉ có %s ngày phép." % (vuot[0], vuot[1], so_chu(vuot[2]))
+		vuot = vuot_thang_dan(phep, tu, den)
+		if vuot:
+			return "Xin %d ngày, loại nghỉ này chỉ còn %s ngày trong tháng." % (so_ngay, so_chu(vuot[2])) if mot_thang(tu, den) else \
+				"Tháng %s xin %d ngày, loại nghỉ này chỉ còn %s ngày trong tháng." % (vuot[0], vuot[1], so_chu(vuot[2]))
+		return ""
 	if phep.get("con_nam") is not None and so_ngay > phep["con_nam"]:
 		return "Xin %d ngày, loại nghỉ này chỉ còn %s ngày trong năm." % (so_ngay, so_chu(phep["con_nam"]))
 	if phep.get("con_thang") is not None and so_ngay > phep["con_thang"]:
@@ -649,8 +704,9 @@ def _them_thong_tin(dong):
 				if chu_phep(pl):
 					phu.append(chu_phep(pl))
 				so = so_ngay_trong(r.tu_ngay, r.den_ngay, r.tu_ngay, r.den_ngay) if (r.tu_ngay and r.den_ngay) else 1
-				if canh_bao_phep(pl, so):
-					x["canh_bao"] = canh_bao_phep(pl, so)
+				vuot = canh_bao_phep(pl, so, r.tu_ngay or r.ngay, r.den_ngay or r.ngay)
+				if vuot:
+					x["canh_bao"] = vuot
 		if r.loai in ("nghi", "lam_thay") and r.lich_ca:
 			l = frappe.db.get_value(cc.DT_LICH, r.lich_ca, ["ca", "ngay", "diem", "bo_phan"], as_dict=True)
 			c = next((y for y in cd["ca"] if l and y["ma"] == l.ca), None)

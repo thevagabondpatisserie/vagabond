@@ -1310,6 +1310,7 @@ Từ khoá: trang nhân sự, hr, Adecco xem nhân sự, cấp quyền xem, link
 - Số căn cước, tài khoản chỉ hiện khi mở từng người; mỗi lần mở có ghi nhật ký.
 - Người nghỉ việc ở Phòng Nhân sự: bấm [[Tắt]], người đó bị đăng xuất ngay.
 - Tháng chưa khoá thì tệp Excel ghi tạm tính.
+- Đổi lương, chức vụ, bộ phận bằng phiếu biến động: lịch sử và tệp Excel ghi ngày hiệu lực của phiếu.
 
 ## Sửa thông tin sau khi hồ sơ đã duyệt
 Từ khoá: đổi email, đổi số tài khoản, đổi nơi ở, mã số thuế, người phụ thuộc, sửa hồ sơ đã duyệt, tài khoản nhận lương
@@ -1344,6 +1345,7 @@ Từ khoá: phép năm, phép còn lại, cộng phép mỗi tháng, phép Adecc
 
 **Lưu ý**
 - Từ tháng sau hệ thống tự cộng 1 ngày mỗi tháng và trừ ngày nghỉ đã duyệt.
+- Xin nghỉ vắt qua hai tháng: mỗi tháng tính với số phép có tới tháng đó.
 - Đang thử việc chưa dùng được phép. Hết thử việc thì được cộng từ tháng vào làm.
 - Đổi phép ra tiền thì nhập lại số còn lại của tháng đó.
 

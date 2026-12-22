@@ -167,7 +167,7 @@ def kiem_xu_ly(tt, la_kt_gd, la_gd, la_chu, dong_y, ly_do):
 import frappe  # noqa: E402
 
 DT = "Vagabond Lich Su NS"
-F = ["name", "ho_so", "nhan_vien", "ho_ten", "muc", "ten_muc", "cu", "moi", "nguon", "luc", "trang_thai", "ly_do"]
+F = ["name", "ho_so", "nhan_vien", "ho_ten", "muc", "ten_muc", "cu", "moi", "nguon", "luc", "hieu_luc", "trang_thai", "ly_do"]
 
 
 def _hs():
@@ -188,13 +188,14 @@ def _la_may():
 	return frappe.session.user in ("Administrator", "Guest", None, "")
 
 
-def ghi_mot(hs, muc, cu, moi, nguon=None, trang_thai=DA_DOI, gia_tri=None):
-	"""MỘT nơi thêm dòng lịch sử. hs: hồ sơ (doc hoặc dict có name, nhan_vien, ho_ten, nguoi_dung)."""
+def ghi_mot(hs, muc, cu, moi, nguon=None, trang_thai=DA_DOI, gia_tri=None, hieu_luc=None):
+	"""MỘT nơi thêm dòng lịch sử. hs: hồ sơ (doc hoặc dict có name, nhan_vien, ho_ten, nguoi_dung).
+	hieu_luc: ngày hiệu lực của phiếu biến động, có thể khác ngày duyệt; sửa hồ sơ thường thì để trống."""
 	u = frappe.session.user
 	doc = frappe.get_doc({"doctype": DT, "ho_so": hs.get("name"), "nhan_vien": hs.get("nhan_vien"), "ho_ten": hs.get("ho_ten"),
 		"muc": muc, "ten_muc": TEN_MUC.get(muc, muc), "cu": cu or "", "moi": moi or "", "nguoi": u,
 		"nguon": nguon or ten_nguon(bool(hs.get("nguoi_dung")) and hs.get("nguoi_dung") == u, frappe.get_roles(u), _la_may()),
-		"luc": _bay_gio(), "trang_thai": trang_thai, "gia_tri": json.dumps(gia_tri, ensure_ascii=False) if gia_tri else ""})
+		"luc": _bay_gio(), "hieu_luc": hieu_luc or None, "trang_thai": trang_thai, "gia_tri": json.dumps(gia_tri, ensure_ascii=False) if gia_tri else ""})
 	doc.flags.vgb_lich_su = True
 	doc.insert(ignore_permissions=True)
 	return doc.name
@@ -206,20 +207,20 @@ def sau_luu(doc):
 	if not cu or not cu.get("nhan_vien") or not doc.get("nhan_vien"):
 		return
 	for muc, a, b in so_sanh(cu, doc, doc.flags.get("vgb_bo_lich_su") or ()):
-		ghi_mot(doc, muc, a, b, doc.flags.get("vgb_nguon"))
+		ghi_mot(doc, muc, a, b, doc.flags.get("vgb_nguon"), hieu_luc=doc.flags.get("vgb_hieu_luc"))
 
 
-def ghi_luong(hs, cu, moi):
+def ghi_luong(hs, cu, moi, hieu_luc=None):
 	"""Phiếu biến động vừa áp có đổi lương hoặc phụ cấp."""
 	from vagabond.luong_ky import chu_luong, so_tien
 	sau = dict(cu or {}, **(moi or {}))
 	if "luong" in moi or "cach_luong" in moi:
 		ghi_mot(hs, "luong", chu_luong((cu or {}).get("cach_luong"), (cu or {}).get("luong")), chu_luong(sau.get("cach_luong"), sau.get("luong")),
-			NGUON_PHIEU)
+			NGUON_PHIEU, hieu_luc=hieu_luc)
 	if "phu_cap" in moi or "ten_phu_cap" in moi:
 		def chu(d):
 			return ("%s %s đ" % (d.get("ten_phu_cap") or "", so_tien(d.get("phu_cap")))).strip() if d.get("phu_cap") else ""
-		ghi_mot(hs, "phu_cap", chu(cu or {}), chu(sau), NGUON_PHIEU)
+		ghi_mot(hs, "phu_cap", chu(cu or {}), chu(sau), NGUON_PHIEU, hieu_luc=hieu_luc)
 
 
 def _mo(ma, ban_luu):

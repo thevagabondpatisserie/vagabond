@@ -785,7 +785,7 @@ function ycVe() {
         (p0.con_thang != null ? oP(p0.con_thang, 'ngày còn tháng này', +p0.con_thang > 0 ? '#f8fafc' : '#fef3f2') : '') + oP(p0.cho_duyet || 0, 'ngày chờ duyệt', +p0.cho_duyet ? '#fffaeb' : '#f8fafc') + '</div>';
       var het = +p0.con_nam <= 0 ? 'nam' : (p0.con_thang != null && +p0.con_thang <= 0 ? 'thang' : '');
       if (het) html += '<div style="font-size:13px;color:#b42318;margin-top:6px">' + (het === 'nam' ? (+p0.thu_viec ? 'Đang thử việc nên chưa dùng được loại nghỉ này. ' : +p0.dan ? 'Đã dùng hết số ngày phép đang có. ' : 'Đã hết phép năm của loại nghỉ này. ') : 'Đã dùng hết mức tối đa tháng này của loại nghỉ này. ') +
-        (+p0[het === 'nam' ? 'chan_nam' : 'chan_thang'] ? 'Chọn loại nghỉ khác.' : 'Vẫn gửi được; người phụ trách xem số còn rồi quyết khi duyệt.') + '</div>';
+        (+p0[het === 'nam' ? 'chan_nam' : 'chan_thang'] ? (+p0.dan && !+p0.thu_viec ? 'Nghỉ trong tháng này thì chọn loại nghỉ khác.' : 'Chọn loại nghỉ khác.') : 'Vẫn gửi được; người phụ trách xem số còn rồi quyết khi duyệt.') + '</div>';
     }
     if (!st.lich) {
       html += lab('Ngày nghỉ') + '<div style="display:flex;flex-direction:row;gap:8px"><button type="button" class="btn gh" data-ycngay="tu_ngay" style="flex:1;min-height:48px">' + h(st.tu_ngay ? 'Từ ' + ccDm(st.tu_ngay) : 'Từ ngày') + '</button>' +

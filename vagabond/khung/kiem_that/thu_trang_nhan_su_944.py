@@ -87,6 +87,36 @@ def _thang_cu():
 	la("ngày nghỉ chỉ hiện từ tháng nghỉ", (cu[nv[1]]["ngay_nghi"], moi[nv[1]]["ngay_nghi"]), ("", str(dau)))
 
 
+@ca("v957 phiếu hiệu lực đầu tháng duyệt muộn trên ERPNext thật: lịch sử giữ ngày hiệu lực; tệp ghi Effective Date là ngày hiệu lực; sửa hồ sơ thường không có ngày hiệu lực; đơn nghỉ qua hai tháng gửi được khi mỗi tháng đủ phép")
+def _hieu_luc():
+	from vagabond import bien_dong_ns as bd
+	from vagabond import tep_luong_mau as tm
+	hs, nv, _bp, ho = _nguoi("HL" + uuid.uuid4().hex[:5], 1)
+	loai = "Bán thời gian" if frappe.db.get_value(hs_m.DT, hs[0], "loai_nv") != "Bán thời gian" else "Toàn thời gian"
+	hl = bd._hom_nay().replace(day=1) - datetime.timedelta(days=1)
+	p = frappe.get_doc({"doctype": bd.DT, "ho_so": hs[0], "nhan_vien": nv[0], "ho_ten": ho[0].ho_ten, "loai": bd.DOI, "ngay_hieu_luc": hl,
+		"ly_do": "Ca thử", "trang_thai": bd.DUYET, "ban_luu": 0, "cu": json.dumps({"luong": 7000000, "cach_luong": "Theo tháng"}),
+		"moi": json.dumps({"loai_nv": loai, "luong": 8000000, "cach_luong": "Theo tháng"})})
+	p.flags.vgb_bien_dong = True
+	p.insert(ignore_permissions=True)
+	nen._DA_TAO.append((bd.DT, p.name))
+	bd.ap(p.name, chi_ma=[])
+	la("phiếu đã áp", frappe.db.get_value(bd.DT, p.name, ["trang_thai", "ap_ghi"])[0], bd.AP)
+	doc = hs_m._doc_khoa(hs[0])
+	doc.noi_o = "Số 2 đường Thử"
+	hs_m._luu(doc)
+	r = {x.muc: str(x.hieu_luc or "") for x in ls.ds(chi_nv=nv)}
+	la("ngày hiệu lực trên lịch sử", (r.get("loai_nv"), r.get("luong"), r.get("noi_o")), (str(hl), str(hl), ""))
+	d = bang_ns.du_lieu(str(bd._hom_nay())[:7], chi_ma=[], chi_nv=nv)
+	la("ngày trên tệp", sorted({k[0] for k, _c in tm.dong_doi(d["thay_doi"])}), sorted({str(hl), str(bd._hom_nay())}))
+	dau = bd._hom_nay().replace(day=1)
+	goc = {"den": hl.replace(day=1) - datetime.timedelta(days=1), "so": 0}
+	frappe.db.set_value(hs_m.DT, hs[0], "phep_ipos", json.dumps({"moc": {LOAI["ma"]: {"den": str(goc["den"]), "so": 0}}}))
+	pl = yc.phep_loai(nv[0], LOAI, hl)
+	la("mỗi tháng một ngày thì không vượt; hai ngày cuối tháng trước thì vượt", (yc.canh_bao_phep(pl, 2, hl, dau),
+		bool(yc.canh_bao_phep(pl, 2, hl - datetime.timedelta(days=1), hl))), ("", True))
+
+
 @ca("v944 lịch sử trên ERPNext thật: sửa email ở hồ sơ là có dòng trước, sau; người khác không tự sửa hộ được; tài khoản mới chờ Kế toán, xác nhận xong mới áp; dòng lịch sử không sửa, không xoá được")
 def _lich_su():
 	hs, nv, _bp, _ho = _nguoi("LS" + uuid.uuid4().hex[:5], 1)

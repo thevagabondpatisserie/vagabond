@@ -653,9 +653,10 @@ def _ap_doi(doc):
 	if any(o in moi for o in ("bo_phan", "chuc_vu", "loai_nv", "chi_nhanh")):
 		hs_m._ghi_nk(h, "Áp phiếu biến động %s" % doc.name, noi_dung({}, {k: v for k, v in moi.items() if k not in O_LUONG}))
 		h.flags.vgb_nguon = lich_su_ns.NGUON_PHIEU
+		h.flags.vgb_hieu_luc = doc.ngay_hieu_luc
 		hs_m._luu(h)
 	if any(o in moi for o in O_LUONG):
-		lich_su_ns.ghi_luong(h, _j(doc.cu, {}), moi)
+		lich_su_ns.ghi_luong(h, _j(doc.cu, {}), moi, doc.ngay_hieu_luc)
 	if doc.nhan_vien and frappe.db.exists("Employee", doc.nhan_vien):
 		e = {}
 		if "bo_phan" in moi:

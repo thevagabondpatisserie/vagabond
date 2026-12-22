@@ -300,7 +300,7 @@ function veDs() {
   }).join('') + '</div>';
 }
 function dongDoi(x, ten) {
-  return '<div class="v"><time>' + h(luc(x.luc)) + '</time><div class="cham" style="--m:' + mauBp(x.ten_muc) + '"><i></i></div><div><b>' + h(ten ? ten + ', ' + x.ten_muc.charAt(0).toLowerCase() + x.ten_muc.slice(1) : x.ten_muc) + '</b><p>' + (x.cu ? '<del>' + h(x.cu) + '</del> &nbsp;→&nbsp; ' : '') + '<ins>' + h(x.moi || 'để trống') + '</ins></p></div><div class="ng">' + h(x.nguon) + '</div></div>';
+  return '<div class="v"><time>' + h(luc(x.luc)) + '</time><div class="cham" style="--m:' + mauBp(x.ten_muc) + '"><i></i></div><div><b>' + h(ten ? ten + ', ' + x.ten_muc.charAt(0).toLowerCase() + x.ten_muc.slice(1) : x.ten_muc) + '</b><p>' + (x.cu ? '<del>' + h(x.cu) + '</del> &nbsp;→&nbsp; ' : '') + '<ins>' + h(x.moi || 'để trống') + '</ins></p></div><div class="ng">' + h(x.nguon) + (x.hieu_luc ? '<br>hiệu lực ' + ngay(x.hieu_luc) : '') + '</div></div>';
 }
 
 /* ---------- một người ---------- */

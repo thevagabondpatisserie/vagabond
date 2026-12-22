@@ -75,14 +75,15 @@ def _gia_tri(n, o, kin):
 
 
 def dong_doi(thay_doi, kin=False):
-	"""Mỗi (người, ngày) một dòng của trang Changed data. Hai lần đổi cùng mục trong ngày giữ lần sau.
+	"""Mỗi (người, ngày hiệu lực) một dòng của trang Changed data. Phiếu biến động ghi ngày hiệu lực của phiếu dù
+	duyệt muộn; sửa hồ sơ thường thì là ngày sửa. Hai lần đổi cùng mục trong ngày giữ lần sau.
 	thay_doi: mới trước, như lich_su_ns.ds."""
 	gom = {}
 	for d in reversed(thay_doi or []):
 		cot = COT_DOI.get(d.get("muc"))
 		if not cot or (kin and d.get("muc") in KIN + ("tai_khoan",)):
 			continue
-		k = (str(d.get("luc") or "")[:10], d.get("ma") or "", d.get("ho_ten") or "")
+		k = (str(d.get("hieu_luc") or d.get("luc") or "")[:10], d.get("ma") or "", d.get("ho_ten") or "")
 		gom.setdefault(k, {})[cot] = d.get("moi") or ""
 	for x in gom.values():
 		if x.get(68):   # mẫu không có cột nơi ở hiện tại, ghi ở cột Remark
