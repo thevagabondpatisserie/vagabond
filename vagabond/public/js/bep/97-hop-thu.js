@@ -2912,7 +2912,7 @@ function htkKetNoiGan(el, c) {
   if (luu) luu.onclick = async function () {
     if (el.hkKnLuu) return;
     htkKnGiu(el, kn);
-    var goi = { bat: kn.bat, bo_pancake: kn.bo_pancake ? 1 : 0, bo_pancake_tu: kn.bo_pancake_tu || '', pancake_doc_cu: kn.pancake_doc_cu ? 1 : 0, len_don_erp: kn.len_don_erp ? 1 : 0, sua_don_pancake: kn.sua_don_pancake ? 1 : 0, don_ve_erp: kn.don_ve_erp ? 1 : 0 };
+    var goi = { bat: kn.bat, bo_pancake: kn.bo_pancake ? 1 : 0, bo_pancake_tu: kn.bo_pancake_tu || '', pancake_doc_cu: kn.pancake_doc_cu === undefined || kn.pancake_doc_cu ? 1 : 0, len_don_erp: kn.len_don_erp ? 1 : 0, sua_don_pancake: kn.sua_don_pancake ? 1 : 0, don_ve_erp: kn.don_ve_erp ? 1 : 0 };
     (kn.pancake || []).forEach(function (p) {
       goi[p.o_nguon] = p.nguon;
       if (p.nguon === 'Pancake' && kn.nhap[p.o_trang] !== undefined) goi[p.o_trang] = kn.nhap[p.o_trang].trim();

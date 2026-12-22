@@ -339,8 +339,13 @@ def danh_sach(tu=None, den=None):
 	from vagabond import diem_ban
 
 	cua_toi = diem_ban.diem_cua_nguoi(diem_ban.ds(), frappe.session.user)
+	from vagabond import cua_don, don_erp
+
+	for r in rows:
+		if cua_don.la_ma(r.get("pancake_id")):
+			r["don_erp"] = r["pancake_id"]
 	return {
-		"don_ve_erp": don_ve_erp, "rows": t.sap_xep(rows), "tu": tu, "den": den, "hom_nay": hom_nay,
+		"len_don": 1 if cua_don.bat() and don_erp._duoc_ghi() else 0, "don_ve_erp": don_ve_erp, "rows": t.sap_xep(rows), "tu": tu, "den": den, "hom_nay": hom_nay,
 		"cac_diem": [{"ma": d["ma"], "ten": d.get("ten_ngan") or d.get("ngan") or d["ten"]} for d in ds_diem],
 		"diem_cua_toi": cua_toi[0] if cua_toi else "",
 		"nguon": [{"k": k, "ten": v} for k, v in t.NGUON], "tt": [{"k": k, "ten": v} for k, v in t.TT],

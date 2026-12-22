@@ -1,0 +1,205 @@
+"""Màn Lên đơn, sửa đơn của sổ đơn ERP (v965), phần THUẦN: ô trên màn <-> đơn dạng Pancake."""
+
+import datetime
+import re
+
+from vagabond import so_don_erp_thuan as S
+from vagabond.so_don_thuan import diem_theo_dia_chi, diem_theo_ten
+
+# Thẻ yêu cầu Sales bấm trên màn. Mã theo don_hang.TEN_THE (một nguồn tên thẻ).
+THE_CHON = (33, 32, 73, 98)
+TEN_CHIP = {33: "Gọi trước", 32: "Chụp ảnh trước", 73: "Cấp đông", 98: "Viết thiệp"}
+THE_HD = 74
+DAU_LAM = "Cửa hàng làm và giao: "
+DAU_NHAN = "Nhận tại quầy: "
+# Cách trả ghi tay -> ô tiền của đơn.
+CACH_TRA = {"tien_mat": ("cash", "Tiền mặt"), "chuyen_khoan": ("transfer_money", "Chuyển khoản"), "the": ("charged_by_card", "Quẹt thẻ")}
+VD_KHOA = ("Đang giao", "Đã giao")
+
+
+def _chu(v, n=500):
+	return str(v or "").strip()[:n]
+
+
+def _so_dt(v):
+	return re.sub(r"\D", "", str(v or ""))[:15]
+
+
+def khung_cua(o, giao_vn):
+	"""Khung giờ hai tiếng của đơn: thẻ khung giờ, không có thì theo giờ giao."""
+	for x in o.get("tags") or []:
+		if S.RE_THE_GIO.match(x.get("name") or ""):
+			return x["name"]
+	the = S.the_gio_tu_moc(giao_vn)
+	return the["name"] if the else ""
+
+
+def tach_ghi_chu(note):
+	"""(tên cửa hàng, phần ghi chú còn lại)."""
+	ch, con = "", []
+	for d in str(note or "").splitlines():
+		dau = next((x for x in (DAU_LAM, DAU_NHAN) if d.strip().startswith(x)), "")
+		if dau and not ch:
+			ch = d.strip()[len(dau):].strip()
+		else:
+			con.append(d)
+	return ch, "\n".join(con).strip()
+
+
+def ra_man(o, giao_vn, ds_ch):
+	"""Đơn -> các ô trên màn sửa đơn."""
+	sa = o.get("shipping_address") or {}
+	ten, sdt = o.get("bill_full_name") or "", o.get("bill_phone_number") or ""
+	nhan, sdt_nhan = sa.get("full_name") or "", sa.get("phone_number") or ""
+	ch, ghi_chu = tach_ghi_chu(o.get("note"))
+	hd = ((o.get("invoice_info_list") or [{}])[0] or {}).get("invoice_detail") or {}
+	the = {x.get("id") for x in o.get("tags") or []}
+	return {"ten": ten, "sdt": sdt, "ten_nhan": nhan, "sdt_nhan": sdt_nhan,
+		"nhan_rieng": 1 if (nhan and nhan != ten) or (sdt_nhan and sdt_nhan != sdt) else 0,
+		"tu_lay": 1 if o.get("received_at_shop") else 0, "cua_hang": diem_theo_ten(ch, ds_ch) or (diem_theo_dia_chi(sa.get("address"), ds_ch) if o.get("received_at_shop") else ""),
+		"dia_chi": "" if o.get("received_at_shop") else sa.get("full_address") or sa.get("address") or "",
+		"ngay": giao_vn.strftime("%Y-%m-%d") if giao_vn else "", "khung_gio": khung_cua(o, giao_vn),
+		"mon": [{"dong": x.get("id"), "ma": x["variation_id"], "ten": x["variation_info"]["name"], "sl": x["quantity"],
+			"gia": x["variation_info"]["retail_price"], "giam": x.get("total_discount") or 0,
+			"anh": (x["variation_info"].get("images") or [""])[0], "qua": 1 if x.get("is_bonus_product") else 0} for x in o.get("items") or []],
+		"phi_giao": int(S.so(o.get("shipping_fee"))), "giam": int(S.so(o.get("total_discount"))), "loi_chuc": o.get("note_print") or "", "ghi_chu": ghi_chu,
+		"the": [x for x in THE_CHON if x in the], "hd": 1 if hd.get("company_tax_id") else 0, "mst": hd.get("company_tax_id") or "",
+		"ten_cty": hd.get("company_name") or "", "dia_chi_cty": hd.get("company_address") or "", "email_hd": hd.get("company_email") or ""}
+
+
+def moc_giao(ngay, khung):
+	"""datetime giờ Việt Nam từ ngày và khung giờ; sai thì None."""
+	try:
+		d = datetime.datetime.strptime(str(ngay or "")[:10], "%Y-%m-%d")
+	except ValueError:
+		return None
+	m = re.match(r"^(\d{1,2})h", str(khung or ""))
+	return d.replace(hour=int(m.group(1))) if m and int(m.group(1)) < 24 else None
+
+
+def loi_o(p, ds_ch, hom_nay, ngay_cu=""):
+	"""Các ô còn thiếu hay sai, câu nào cũng nói phải làm gì."""
+	ra = []
+	if not _chu(p.get("ten")):
+		ra.append("Điền tên người đặt.")
+	if not 9 <= len(_so_dt(p.get("sdt"))) <= 15:
+		ra.append("Điền số điện thoại người đặt.")
+	if p.get("nhan_rieng") and _so_dt(p.get("sdt_nhan")) and len(_so_dt(p.get("sdt_nhan"))) < 9:
+		ra.append("Số điện thoại người nhận chưa đủ số.")
+	if p.get("tu_lay") and p.get("cua_hang") not in {c["ma"] for c in ds_ch}:
+		ra.append("Chọn cửa hàng khách tới lấy.")
+	if not p.get("tu_lay") and len(_chu(p.get("dia_chi"))) < 8:
+		ra.append("Điền địa chỉ giao đủ số nhà, đường, phường.")
+	if not moc_giao(p.get("ngay"), p.get("khung_gio")):
+		ra.append("Chọn ngày nhận và khung giờ.")
+	elif str(p["ngay"])[:10] < str(hom_nay)[:10] and str(p["ngay"])[:10] != str(ngay_cu)[:10]:
+		ra.append("Ngày nhận đã qua, chọn lại ngày.")
+	mon = p.get("mon") or []
+	if not any(S.so(x.get("sl")) > 0 for x in mon):
+		ra.append("Thêm ít nhất một món.")
+	if any(S.so(x.get("sl")) != int(S.so(x.get("sl"))) or S.so(x.get("sl")) > 9999 for x in mon):
+		ra.append("Số lượng món phải là số nguyên, tối đa 9999.")
+	if S.so(p.get("phi_giao")) < 0 or S.so(p.get("giam")) < 0:
+		ra.append("Phí giao và giảm giá không được âm.")
+	if p.get("hd") and not re.fullmatch(r"[0-9]{10}(-?[0-9]{3})?", _chu(p.get("mst")).replace(" ", "")):
+		ra.append("Mã số thuế phải có 10 hoặc 13 chữ số.")
+	return ra
+
+
+def _dong_gui(mon, cu):
+	"""Dòng món gửi đi: dòng cũ giữ giảm giá, quà tặng, lời nhắn của nó."""
+	theo = {x.get("id"): x for x in cu or []}
+	ra = []
+	for m in mon or []:
+		sl = S.so(m.get("sl"))
+		if sl <= 0:
+			continue
+		g = theo.get(m.get("dong")) or {}
+		if g and g.get("variation_id") != m.get("ma"):
+			g = {}
+		ra.append({"variation_id": _chu(m.get("ma"), 140), "quantity": int(sl), "discount_each_product": g.get("discount_each_product") or 0,
+			"is_discount_percent": bool(g.get("is_discount_percent")), "is_bonus_product": bool(g.get("is_bonus_product")),
+			"note_product": g.get("note_product") or ""})
+	return ra
+
+
+def _nhu_cu(dong, cu):
+	return [(x["variation_id"], x["quantity"]) for x in dong] == [(x.get("variation_id"), x.get("quantity")) for x in cu or []]
+
+
+def than_don(p, cu, ds_ch, hoa_don=None):
+	"""Các ô trên màn -> thân ghi vào sổ đơn. cu: đơn đang có ({} khi lập mới).
+	Món không đổi thì không gửi items: giữ nguyên từng dòng như lúc khách đặt."""
+	ch = next((c for c in ds_ch if c["ma"] == p.get("cua_hang")), None) or {}
+	tu_lay = bool(p.get("tu_lay"))
+	ten, sdt = _chu(p.get("ten"), 140), _so_dt(p.get("sdt"))
+	nhan, sdt_nhan = (_chu(p.get("ten_nhan"), 140) or ten, _so_dt(p.get("sdt_nhan")) or sdt) if p.get("nhan_rieng") else (ten, sdt)
+	dia_chi = _chu(ch.get("dia_chi")) if tu_lay else _chu(p.get("dia_chi"))
+	ghi = [((DAU_NHAN if tu_lay else DAU_LAM) + (ch.get("ten") or ch.get("ngan") or ""))] if ch else []
+	if _chu(p.get("ghi_chu"), 2000):
+		ghi.append(_chu(p.get("ghi_chu"), 2000))
+	khung = _chu(p.get("khung_gio"), 20)
+	giu = [x for x in (cu or {}).get("tags") or [] if x.get("id") not in THE_CHON + (THE_HD,) and not S.RE_THE_GIO.match(x.get("name") or "")]
+	ma_gio = next((k for k, v in S.THE_GIO.items() if v == khung), 0)
+	than = {"bill_full_name": ten, "bill_phone_number": sdt,
+		"shipping_address": {"full_name": nhan, "phone_number": sdt_nhan, "address": dia_chi, "full_address": dia_chi},
+		"note": "\n".join(ghi), "note_print": _chu(p.get("loi_chuc"), 1000), "received_at_shop": tu_lay,
+		"shipping_fee": 0 if tu_lay else int(S.so(p.get("phi_giao"))), "total_discount": int(S.so(p.get("giam"))),
+		"estimate_delivery_date": S.utc_iso(moc_giao(p.get("ngay"), khung)),
+		"tags": giu + ([{"id": ma_gio, "name": khung}] if khung else []) + [x for x in THE_CHON if x in (p.get("the") or [])] + ([THE_HD] if p.get("hd") else []),
+		"invoice_info_list": (hoa_don or []) if p.get("hd") else []}
+	dong = _dong_gui(p.get("mon"), (cu or {}).get("items"))
+	if not _nhu_cu(dong, (cu or {}).get("items")):
+		than["items"] = dong
+	return than
+
+
+def ly_do_khoa(tt, vd="", hoa_don_ghi_so=0):
+	"""Vì sao không sửa nội dung đơn được; rỗng là sửa được."""
+	if tt in S.DA_HUY:
+		return "Đơn đã huỷ."
+	if hoa_don_ghi_so:
+		return "Đơn đã ghi sổ hoá đơn. Cần đổi thì làm phiếu hoàn tiền hoặc báo kế toán."
+	if tt >= S.TT_DA_GUI or vd in VD_KHOA:
+		return "Đơn đang giao hoặc đã giao, không sửa nội dung nữa."
+	return ""
+
+
+def loi_doi_tt(tu, sang, ly_do, khoa):
+	if khoa:
+		return khoa
+	if sang == S.TT_XAC_NHAN:
+		return "" if tu == S.TT_MOI else "Đơn đã xác nhận rồi."
+	if sang == S.TT_HUY:
+		return "" if len(_chu(ly_do)) >= 5 else "Ghi lý do huỷ, ít nhất 5 ký tự."
+	return "Không đổi được sang trạng thái này."
+
+
+def thay_doi(a, b):
+	"""Câu ngắn từng thay đổi giữa hai bản ô trên màn, để Sales đọc trước khi lưu và để lưu vết."""
+	ra = []
+	for k, ten in (("ten", "Tên người đặt"), ("sdt", "Số điện thoại"), ("ten_nhan", "Người nhận"), ("sdt_nhan", "Điện thoại nhận"),
+			("dia_chi", "Địa chỉ"), ("ngay", "Ngày nhận"), ("khung_gio", "Khung giờ"), ("loi_chuc", "Lời chúc"), ("ghi_chu", "Ghi chú"), ("mst", "Mã số thuế")):
+		if _chu(a.get(k)) != _chu(b.get(k)):
+			ra.append("%s: %s thành %s" % (ten, _chu(a.get(k), 60) or "trống", _chu(b.get(k), 60) or "trống"))
+	if bool(a.get("tu_lay")) != bool(b.get("tu_lay")):
+		ra.append("Đổi sang khách tự lấy" if b.get("tu_lay") else "Đổi sang giao tận nơi")
+	if a.get("cua_hang") != b.get("cua_hang"):
+		ra.append("Đổi cửa hàng")
+	for k, ten in (("phi_giao", "Phí giao"), ("giam", "Giảm giá")):
+		if int(S.so(a.get(k))) != int(S.so(b.get(k))):
+			ra.append("%s: %s thành %s" % (ten, S.vnd(a.get(k)), S.vnd(b.get(k))))
+
+	def gop(ds):
+		r, ten = {}, {}
+		for x in ds or []:
+			r[x["ma"]] = r.get(x["ma"], 0) + int(S.so(x.get("sl")))
+			ten[x["ma"]] = x.get("ten") or x["ma"]
+		return r, ten
+	(ma, ta), (mb, tb) = gop(a.get("mon")), gop(b.get("mon"))
+	for k in list(ma) + [x for x in mb if x not in ma]:
+		if ma.get(k, 0) != mb.get(k, 0):
+			ra.append("%s: %d thành %d" % (ta.get(k) or tb.get(k), ma.get(k, 0), mb.get(k, 0)))
+	if sorted(a.get("the") or []) != sorted(b.get("the") or []):
+		ra.append("Đổi yêu cầu kèm theo")
+	return ra

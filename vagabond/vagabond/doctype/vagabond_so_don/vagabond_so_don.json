@@ -63,7 +63,8 @@
   "nguon",
   "huy_ly_do",
   "sb_dl",
-  "du_lieu"
+  "du_lieu",
+  "khoa_gui"
  ],
  "fields": [
   {
@@ -146,6 +147,15 @@
    "fieldname": "du_lieu",
    "fieldtype": "Long Text",
    "label": "Nội dung đơn (máy ghi)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "khoa_gui",
+   "fieldtype": "Data",
+   "label": "Khoá lần lên đơn (máy)",
+   "unique": 1,
+   "hidden": 1,
+   "no_copy": 1,
    "read_only": 1
   }
  ]

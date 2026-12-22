@@ -204,8 +204,12 @@ def _giu_ben():
 	frappe.db.commit()
 
 
-def tao(than, nguon="", trang_thai=None):
-	"""Lập đơn mới. Trả đơn dạng Pancake."""
+def tao(than, nguon="", trang_thai=None, khoa_gui=None):
+	"""Lập đơn mới. Trả đơn dạng Pancake. khoa_gui: gửi lại cùng khoá thì trả đúng đơn đã lập."""
+	if khoa_gui:
+		cu = frappe.db.get_value(DT, {"khoa_gui": khoa_gui}, "name")
+		if cu:
+			return doc(cu)
 	than = _than(than)
 	if trang_thai is not None:
 		than["status"] = trang_thai
@@ -214,10 +218,17 @@ def tao(than, nguon="", trang_thai=None):
 	if thieu:
 		raise t.LoiDon("Đơn còn thiếu %s." % ", ".join(thieu))
 	d = frappe.new_doc(DT)
+	d.khoa_gui = khoa_gui or None
 	d.nguon = str(nguon or o.get("account_name") or "Lên tay trong ERP")[:140]
 	o["order_sources_name"] = d.nguon
-	ra = _ghi(d, o, giao)
+	try:
+		ra = _ghi(d, o, giao)
+	except frappe.UniqueValidationError:
+		# Hai lần bấm tới cùng lúc: lần kia đã lập đơn này rồi.
+		frappe.db.rollback()
+		return doc(frappe.db.get_value(DT, {"khoa_gui": khoa_gui}, "name"))
 	_giu_ben()
+	_keo_ngay(giao)
 	return ra
 
 
@@ -230,7 +241,28 @@ def sua(ma, than, ly_do=None):
 	o, giao = _dung(json.loads(d.du_lieu or "{}"), _than(than), get_datetime(d.giao_luc) if d.giao_luc else None)
 	if ly_do is not None:
 		d.huy_ly_do = str(ly_do)[:140]
-	return _ghi(d, o, giao)
+	ra = _ghi(d, o, giao)
+	_keo_ngay(giao)
+	return ra
+
+
+def _keo_ngay(giao):
+	"""Đưa đơn vừa ghi sang Vận đơn và đơn đặt trước ngay, không chờ nhịp 5 phút."""
+	if giao:
+		ngay = str(giao)[:10]
+		frappe.enqueue("vagabond.cua_don.keo_ngay", queue="short", enqueue_after_commit=True, job_id="vgb_keo_don_" + ngay, deduplicate=True, ngay=ngay)
+
+
+def keo_ngay(ngay):
+	from frappe.utils.file_lock import LockTimeoutError
+
+	from vagabond import van_don
+
+	try:
+		van_don._dong_bo_pancake(ngay, cho=van_don.CHO_KHOA_LICH)
+	except LockTimeoutError:
+		# Lượt kéo khác đang chạy; nhịp 5 phút kế tiếp sẽ lấy đơn này.
+		pass
 
 
 def _doi(r):

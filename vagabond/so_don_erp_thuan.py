@@ -63,6 +63,10 @@ def _tron(v):
 	return int(round(so(v)))
 
 
+def vnd(v):
+	return "{:,}".format(_tron(v)).replace(",", ".") + " đ"
+
+
 def dang_bat(cong_tac, tu_ngay, hom_nay):
 	"""Công tắc bật và đã tới ngày bắt đầu. Ngày trống là có hiệu lực ngay khi bật."""
 	if str(cong_tac or 0) not in ("1", "True"):
@@ -172,7 +176,10 @@ def ap_than(o, than, sp, ten_the, giao_vn=None):
 			sa["commune_name"] = phuong_tu_dia_chi(sa.get("full_address") or sa.get("address"))
 		o["shipping_address"] = sa
 	if "items" in than:
-		o["items"] = dong_mon(than["items"], sp)
+		# Món đã có trong đơn giữ giá, tên lúc lên đơn: bảng giá đổi hay món ngừng bán không đổi đơn cũ.
+		cu = {x["variation_id"]: {"ten": x["variation_info"]["name"], "gia": x["variation_info"]["retail_price"],
+			"anh": (x["variation_info"].get("images") or [""])[0]} for x in o.get("items") or []}
+		o["items"] = dong_mon(than["items"], dict(sp, **cu))
 	if not o.get("items"):
 		raise LoiDon("Đơn chưa có món nào.")
 	if "tags" in than:
