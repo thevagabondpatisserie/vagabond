@@ -1102,8 +1102,17 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     go(m, q(m, '[data-cdco="gio_tuan"]'), '44'); bam(q(m, '[data-cdcbpluu]')); await tick(); await tick(); await tick(); await tick();
     var d = JSON.parse(goiCua(m, 'vagabond.cham_cong.cai_dat_luu')[0].ts.du_lieu).bo_phan;
     bang('gửi', [d['BP1 - TV'].tu_lo, +d['BP1 - TV'].gio_tuan, d['BP2 - TV'].tu_lo, d['BP2 - TV'].gio_tuan], [1, 44, 1, 40]);
+    bang('v955 lịch tự chạy mặc định tắt', [d['BP1 - TV'].tu_chay, d['BP1 - TV'].gui_thu, d['BP1 - TV'].gui_gio], [0, 5, '09:00']);
     m = dungMoi(['Accounts Manager']); m.g.nsgMoCdc('bp'); await tick(); await tick(); await tick(); await tick(); bam(q(m, '[data-cdcbp="BP2 - TV"]')); await tick();
     dung('mở lại đang bật', q(m, '[data-cdcb="tu_lo"]').getAttribute('aria-checked') === 'true' && String(q(m, '[data-cdco="gio_tuan"]').value) === '40');
+    /* v955: bật lịch tự chạy phải có người phụ trách; chọn ngày giờ gửi thì các mốc đổi theo. */
+    dung('chưa bật thì chưa hỏi ngày giờ', !q(m, '[data-tlthu]')); bam(q(m, '[data-cdcb="tu_chay"]')); await tick();
+    bam(q(m, '[data-cdcbpluu]')); await tick(); dung('thiếu người phụ trách', m.toast.join().indexOf('Chọn người phụ trách trước') >= 0 && !goiCua(m, 'vagabond.bo_phan_ns.luu').length);
+    m.g.cdcBpS.phu_trach = ['ql@example.com']; go(m, q(m, '[data-cdco="gui_gio"]'), '22:30'); bam(q(m, '[data-tlthu="3"]')); await tick();
+    dung('mốc đổi theo, giờ đang gõ còn', chu(m.khung).indexOf('Lặp lịch Thứ Hai, nhắc Thứ Ba, mời người rảnh 18:00 Thứ Tư, gửi Thứ Năm') >= 0 && q(m, '[data-cdco="gui_gio"]').value === '22:30');
+    bam(q(m, '[data-cdcbpluu]')); await tick(); bang('giờ khuya chưa lưu', goiCua(m, 'vagabond.bo_phan_ns.luu').length, 0);
+    TRA_THEO['vagabond.bo_phan_ns.luu'].ma = 'BP2 - TV'; go(m, q(m, '[data-cdco="gui_gio"]'), '08:15'); bam(q(m, '[data-cdcbpluu]')); await tick(); await tick(); await tick(); await tick();
+    d = JSON.parse(goiCua(m, 'vagabond.cham_cong.cai_dat_luu')[0].ts.du_lieu).bo_phan['BP2 - TV']; bang('lưu', [d.tu_chay, d.gui_thu, d.gui_gio], [1, 3, '08:15']);
   });
 
   console.log('\n  v703 Chấm công: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');

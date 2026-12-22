@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v955
+- Lịch tự chạy mỗi tuần
+Mới: Bật Lịch tự chạy thì mỗi tuần lịch người toàn thời gian tự lặp, người chưa có ca được nhắc, tới giờ lịch tự gửi. Thiếu người mới báo người phụ trách. | Lịch tự chạy mỗi tuần
+Việc Sales / Quầy: Khi bộ phận đã quen tự nhận ca, nhờ Kế toán bật Lịch tự chạy mỗi tuần và chọn ngày giờ gửi. | Lịch tự chạy mỗi tuần
+
 ## v953
 - Nhân viên tự nhận ca, nhường ca
 Mới: Bộ phận bật Nhân viên tự lo lịch thì nhân viên tự nhận ca còn thiếu người và tự nhường ca cho đồng nghiệp hôm đó chưa có ca, không ai phải duyệt. Mặc định tắt. | Nhân viên tự nhận ca, nhường ca

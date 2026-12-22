@@ -201,6 +201,12 @@ def dau_tuan(d):
 
 # ------------------------------------------------------------- thuần: cài đặt
 
+def _gio_gui(v):
+	"""Giờ gửi lịch tự chạy, trong giờ thức (07:00 tới 21:00); sai thì về mặc định."""
+	p = phut(v)
+	return hhmm(p) if p is not None and 420 <= p <= 1260 else GUI_GIO
+
+
 def _so(v, mac_dinh, gh=None, cho_none=False):
 	if v is None or v == "":
 		return None if cho_none else mac_dinh
@@ -285,6 +291,8 @@ def pham_vi_quyen(quyen, nguoi, chuc=None):
 
 MOC_CAN = (10, 15, 19)
 GIO_TUAN = 48   # v953: giờ làm bình thường tối đa một tuần khi bộ phận chưa khai số khác
+# v955: lịch tự chạy gửi vào Thứ Bảy 09:00 khi chưa chọn khác. Thứ 0 là Thứ Hai; chỉ cho Thứ Năm tới Chủ Nhật để còn đủ ngày lặp và nhắc.
+GUI_THU, GUI_GIO = 5, "09:00"
 
 
 def chuan_diem(d):
@@ -432,7 +440,12 @@ def kiem_cai_dat(du, cu):
 			# v953: màn cũ không gửi hai ô này thì giữ giá trị đang lưu, không tự tắt.
 			cu_bp = ((cu or {}).get("bo_phan") or {}).get(str(ma)) or {}
 			bp[str(ma)] = {"phu_trach": ds, "toi_da": toi_da, "tu_lo": 1 if int(v.get("tu_lo", cu_bp.get("tu_lo")) or 0) else 0,
-				"gio_tuan": _so(v.get("gio_tuan", cu_bp.get("gio_tuan")), GIO_TUAN, (1, 48))}
+				"gio_tuan": _so(v.get("gio_tuan", cu_bp.get("gio_tuan")), GIO_TUAN, (1, 48)),
+				"tu_chay": 1 if int(v.get("tu_chay", cu_bp.get("tu_chay")) or 0) else 0, "gui_thu": _so(v.get("gui_thu", cu_bp.get("gui_thu")), GUI_THU, (3, 6)),
+				"gui_gio": _gio_gui(v.get("gui_gio", cu_bp.get("gui_gio")))}
+			# v955: lịch tự chạy chỉ báo khi thiếu người, nên phải có người nhận tin.
+			if bp[str(ma)]["tu_lo"] and bp[str(ma)]["tu_chay"] and not ds and not int(cu_bp.get("tu_chay") or 0):
+				return "Chọn người phụ trách trước khi bật Lịch tự chạy, để có người nhận tin khi thiếu người.", None
 		ra["bo_phan"] = bp
 	if "quyen" in du:
 		loi, q = chuan_quyen(du["quyen"])
@@ -2010,6 +2023,15 @@ def ma_nghi(ds):
 	return {m for m, x in (_nghi_va_xin([r.name for r in ds]) or {}).items() if x.get("nghi")} if ds else set()
 
 
+def gui_dong(ds):
+	"""Các dòng Nháp thành Đã gửi; trả số dòng. Nguồn duy nhất của việc gửi lịch."""
+	n = 0
+	for r in ds:
+		frappe.db.sql("update `tab%s` set trang_thai=%%s, modified=%%s where name=%%s and trang_thai=%%s" % DT_LICH, (DA_GUI, _bay_gio(), r.name, NHAP))
+		n += 1
+	return n
+
+
 def _dong_xep(r, nghi=()):
 	return {"nghi_ca": 1 if r.name in nghi else 0, "ma": r.name, "ngay": str(r.ngay), "ca": r.ca or "", "nhan_vien": r.nhan_vien, "ho_ten": r.ho_ten,
 		"trang_thai": r.trang_thai, "gio_vao": r.gio_vao, "gio_ra": r.gio_ra, "phat_sinh": int(r.phat_sinh or 0),
@@ -2058,6 +2080,7 @@ def xep_lich_xem(tuan=None, diem=None, bo_phan=None, tat_ca=None):
 	from vagabond import yeu_cau_ns as yc
 	nghi = yc.nghi_trong(bd, kt, [n["nhan_vien"] for n in nv])
 	nc = ma_nghi(dong + khac + truoc)
+	from vagabond import lich_tu_chay
 	return {"tuan": str(bd), "diem": diem, "bo_phan": bo_phan, "tat_ca": tat_ca, "ds_xem": ds_xem if tat_ca else [],
 		"ds_diem": [{"ma": d["ma"], "ten": d["ten"]} for d in diem_ds],
 		"ds_bo_phan": [{"ma": b, "ten": _ten_bp(b)} for b in ds_bp], "ca": ca, "nhan_vien": nv, "nghi": nghi,
@@ -2067,7 +2090,7 @@ def xep_lich_xem(tuan=None, diem=None, bo_phan=None, tat_ca=None):
 		# Số cần là của cả điểm: chỉ trả khi người xem thấy đủ mọi bộ phận ở điểm này, không thì so ra thiếu oan (Codex #933).
 		"can_gio": {str(g): diem_cd.get("can_%d" % g) if tat_ca and (pv[0] or diem in pv[2]) else None for g in MOC_CAN},
 		"dong_truoc": [_dong_xep(r, nc) for r in truoc], "du_gio": 1 if pv[0] or set(ds_xem) <= set(pv[1]) else 0,
-		"mau": [] if tat_ca else mau_cho_man(_mau_tho(), diem, bo_phan)}
+		"mau": [] if tat_ca else mau_cho_man(_mau_tho(), diem, bo_phan), **lich_tu_chay.cho_xep_lich(cd, ds_xem, ds_bp, bd, diem, pv)}
 
 
 def _nhan_vien_bp(bo_phan, chi_nv=None):
@@ -2410,16 +2433,7 @@ def gui_lich(tuan=None, diem=None, bo_phan=None, tat_ca=None):
 	ds_bp = _bp_ghi(pv, diem, bo_phan, tat_ca)
 	bd = dau_tuan(ngay(tuan) or _hom_nay())
 	ds = dong_lich({"ngay": ["between", [bd, bd + datetime.timedelta(days=6)]], "bo_phan": ["in", ds_bp], "trang_thai": NHAP})
-	n = 0
-	for r in ds:
-		if diem and r.diem and r.diem != diem:
-			continue
-		if not _trong_pham_vi({"bo_phan": r.bo_phan, "diem": r.diem}, pv):
-			continue
-		frappe.db.sql("update `tab%s` set trang_thai=%%s, modified=%%s where name=%%s and trang_thai=%%s" % DT_LICH,
-			(DA_GUI, _bay_gio(), r.name, NHAP))
-		n += 1
-	return {"so": n}
+	return {"so": gui_dong([r for r in ds if not (diem and r.diem and r.diem != diem) and _trong_pham_vi({"bo_phan": r.bo_phan, "diem": r.diem}, pv)])}
 
 
 # ---------- Đăng ký ca (v706)

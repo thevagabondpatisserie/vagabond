@@ -136,6 +136,30 @@ async function mo(k, tra) {
     await bam(m, '[data-xtdoi="2026-12-21"]'); bang('Thứ Hai lúc 5h', m.g.xtSoNguoi(k, '2026-12-21', 5), 1);
     await bam(m, '[data-xtca="N0"]'); dung('chỉ sang tuần trước', m.toast.join().indexOf('Mở tuần trước') >= 0 && !m.mo.length);
   });
+  function chay(them) { return kq(Object.assign({ tat_ca: 0, bo_phan: 'A', tu_chay: [{ bo_phan: 'A', ten: 'Pha chế', da_gui: 1, buoc: [{ k: 'lap', ten: 'Lặp lịch tuần trước', luc: '', so: 4, tt: 'xong' }, { k: 'nhac', ten: 'Nhắc', luc: '', so: 0, tt: 'bo_qua' }, { k: 'gui', ten: 'Gửi lịch', luc: 'Thứ Bảy 26/12, 09:00', so: 0, tt: 'cho' }],
+    thieu: [1, 2, 3, 4].map(function (i) { return { ngay: '2026-12-2' + i, ten_ngay: 'Ngày ' + i, ca: 'ft', ten_ca: 'Full Tối', diem: 'd1', gio_vao: '14:00', gio_ra: '22:30', thieu: 1 }; }) }] }, them || {})); }
+  async function moNgay(k, tra) { var m = dung1(Object.assign({ xep_lich_xem: k }, tra || {})); await m.g.go(m.g.scrXepLich); await tick(); return m; }
+  await ca('v955 lịch tự chạy: chỗ thiếu hiện hai dòng đầu, còn lại thu gọn; các bước là một dòng đóng sẵn; không bật thì không hiện gì', async function () {
+    var m = await moNgay(chay()), t = m.khung.innerHTML, gon = t.indexOf('Còn 2 ca thiếu người');
+    dung('đếm và thu gọn', t.indexOf('còn 4 chỗ chưa ai nhận') >= 0 && t.slice(0, gon).split('data-tlcho').length === 3 && t.split('data-tlcho').length === 5);
+    dung('bước', chu(m.khung).indexOf('Đã lặp 4 ca cho người toàn thời gian') >= 0 && chu(m.khung).indexOf('Thứ Bảy 26/12, 09:00') >= 0 && !/<details[^>]* open/.test(t));
+    m = await moNgay(kq({ tat_ca: 0, bo_phan: 'A', tu_chay: [], thieu_sau: [] })); dung('tắt', m.khung.innerHTML.indexOf('Lịch tự chạy') < 0);
+  });
+  await ca('v955 Chọn người: hỏi đúng chỗ thiếu, xếp vào đúng người rồi đọc lại; không còn ai thì nói cách làm; sang màn khác lúc đang hỏi thì không mở hộp chọn', async function () {
+    var ts = { bo_phan: 'A', ngay_ca: '2026-12-22', ca: 'ft', diem: 'd1' };
+    var m = await moNgay(chay(), { nguoi_cho: [{ nhan_vien: 'E3', ho_ten: 'Người E3', loai_nv: 'Bán thời gian', gio: '7,5' }], xep_vao: { ma: 'X' } });
+    await bam(m, '[data-tlcho="0|1"]'); bang('hỏi', m.goi.filter(function (x) { return x[0] === 'nguoi_cho'; })[0][1], ts); dung('giờ tuần', m.mo[0].ds[0].phu.indexOf('7,5 giờ') >= 0);
+    await m.mo[0].chon(m.mo[0].ds[0]); await tick(); bang('xếp', m.goi.filter(function (x) { return x[0] === 'xep_vao'; })[0][1], Object.assign({ nhan_vien: 'E3' }, ts));
+    bang('đọc lại', m.goi.filter(function (x) { return x[0] === 'xep_lich_xem'; }).length, 2);
+    m = await moNgay(chay(), { nguoi_cho: [] }); await bam(m, '[data-tlcho="0|0"]'); dung('không ai', !m.mo.length && m.toast.join().indexOf('Không còn ai') >= 0);
+    m = await moNgay(chay()); var goc = m.g.api, tha; m.g.api = function (d, x) { return /nguoi_cho/.test(d) ? new Promise(function (r) { tha = r; }) : goc(d, x); };
+    await bam(m, '[data-tlcho="0|0"]'); m.g.S.stack.push(function () { }); tha([{ nhan_vien: 'E3', ho_ten: 'E3', gio: '0' }]); await tick(); bang('không mở', m.mo.length, 0);
+  });
+  await ca('v955 đang xem tuần này mà tuần sau thiếu: bấm Xem mở đúng tuần, bộ phận, điểm', async function () {
+    var m = await moNgay(kq({ thieu_sau: [{ bo_phan: 'B', ten: 'Phục vụ', diem: 'd1', so: 3 }] }));
+    dung('chữ', chu(m.khung).indexOf('Tuần sau còn 3 chỗ chưa ai nhận') >= 0 && chu(m.khung).indexOf('Phục vụ · Điểm Một') >= 0);
+    await bam(m, '[data-tlsau="0"]'); bang('mở', m.goi.pop()[1], { tuan: '2026-12-28', diem: 'd1', bo_phan: 'B', tat_ca: 0 });
+  });
   console.log('\n  v950 Xếp lịch cả tuần: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');
   process.exit(ket.hong ? 1 : 0);
 })();

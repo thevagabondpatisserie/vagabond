@@ -1,0 +1,83 @@
+"""v955 Lịch tự chạy trên ERPNext THẬT: doctype mới, ghi Nháp rồi Đã gửi, chạy lại không ghi hai lần.
+
+Luật bench #592: người, bộ phận, dòng lịch do ca tự tạo; việc nền chỉ nhận bộ phận của ca (chi_bp); cài đặt là
+khối giả qua patch; tin báo thay bằng danh sách ghi lại, không gửi ra ngoài.
+"""
+
+import datetime
+import uuid
+from unittest.mock import patch
+
+import frappe
+
+from vagabond import cham_cong as cc
+from vagabond import ho_so_nhan_su as hs_m
+from vagabond import lich_tu_chay as lt
+from vagabond import tu_lo_lich as tl
+from vagabond import yeu_cau_ns as yc
+from vagabond.khung.kiem_that import nen
+from vagabond.khung.kiem_that.nen import ca, dung, la
+from vagabond.khung.kiem_that.thu_nhan_su_them_712 import _cd, _nguoi
+from vagabond.khung.kiem_that.thu_tu_lo_lich_953 import _loi
+
+
+@ca("v955 lịch tự chạy trên ERPNext thật: lặp thành Nháp bỏ ngày nghỉ, nhắc, mời, gửi đúng một lần mỗi bước; thiếu mới báo người phụ trách; Xếp vào chỗ thiếu là Đã gửi ngay, đủ rồi thì chặn")
+def _chay():
+	hs, nv, bp, ho = _nguoi(uuid.uuid4().hex[:6], 3)
+	for i, x in enumerate(hs):
+		frappe.db.set_value(hs_m.DT, x, "loai_nv", lt.TOAN_TG if i == 0 else "Bán thời gian")
+	cd = _cd(dang_ky_ca=1, dang_ky_truoc_ngay=1, bo_phan={bp: {"phu_trach": ["ql-955@example.com"], "toi_da": 1, "tu_lo": 1, "gio_tuan": 48, "tu_chay": 1, "gui_thu": 5, "gui_gio": "09:00"}})
+	t = cc.dau_tuan(frappe.utils.getdate(frappe.utils.nowdate())) + datetime.timedelta(days=42)
+	n = [t + datetime.timedelta(days=i) for i in range(7)]
+	khai = {c["ma"]: c for c in cd["ca"]}
+	mot = datetime.timedelta(days=7)
+	for i, ma, ngay in ((0, "sang-km", n[0] - mot), (0, "sang-km", n[1] - mot), (0, "sang-km", n[2] - mot), (1, "toi-km", n[0] - mot)):
+		nen._DA_TAO.append((cc.DT_LICH, cc.dong_moi(ngay, ho[i], khai[ma], "d-km", cc.DA_GUI).name))
+	don = frappe.get_doc({"doctype": yc.DT, "loai": "nghi", "nhan_vien": nv[0], "ho_ten": ho[0].ho_ten, "bo_phan": bp, "tu_ngay": n[1], "den_ngay": n[1], "ten_loai_nghi": "Phép năm thử",
+		"trang_thai": yc.DA_DUYET, "ly_do": "Ca kiểm"})
+	don.flags.vgb_yc = True  # cửa ghi của app (doctype chặn Desk)
+	don.insert(ignore_permissions=True)
+	nen._DA_TAO.append((yc.DT, don.name))
+	gui = datetime.datetime.combine(t - datetime.timedelta(days=2), datetime.time(9, 0))
+	tin = []
+
+	def dong():
+		ds = frappe.get_all(cc.DT_LICH, filters={"bo_phan": bp, "ngay": ["between", [n[0], n[6]]]}, fields=["name", "nhan_vien", "ngay", "ca", "trang_thai"], order_by="ngay asc, ca asc")
+		for r in ds:
+			if (cc.DT_LICH, r.name) not in nen._DA_TAO:
+				nen._DA_TAO.append((cc.DT_LICH, r.name))
+		return [(nv.index(r.nhan_vien), (cc.ngay(r.ngay) - t).days, r.ca, r.trang_thai) for r in ds]
+
+	def chay(luc):
+		tin.clear()
+		return lt.chay([bp], str(luc)).get(bp)
+
+	with patch.object(cc, "_cd", lambda: cd), patch.object(cc, "_hom_nay", lambda: t - datetime.timedelta(days=4)), patch.object(cc, "toi", lambda: ho[1]), \
+			patch.object(tl, "_tai_khoan", lambda nvs: list(nvs)), patch.object(tl, "_bao", lambda nguoi, tieu_de, *a: tin.append((sorted(nguoi), tieu_de))):
+		nen._DA_TAO.append((lt.DT, lt._khoa_ma(bp, t)))
+		la("chưa tới giờ", chay(gui - datetime.timedelta(days=3, minutes=1)), None)
+		la("lặp", chay(gui - datetime.timedelta(days=3)), ["lap"])
+		lap = [(0, 0, "sang-km", cc.NHAP), (0, 2, "sang-km", cc.NHAP)]
+		la("hai ca Nháp, bỏ ngày nghỉ", dong(), lap)
+		la("chạy lại không lặp hai lần", (chay(gui - datetime.timedelta(days=3) + datetime.timedelta(minutes=15)), dong()), (None, lap))
+		la("nhắc hai người chưa có ca", (chay(gui - datetime.timedelta(days=2)), sorted(x[0][0] for x in tin)), (["nhac"], sorted(nv[1:])))
+		tl.nhan_ca(str(n[0]), "toi-km|d-km")
+		la("mời", (chay(datetime.datetime.combine(gui.date() - datetime.timedelta(days=1), datetime.time(18, 0))), len(tin)), (["moi"], 3))
+		la("gửi", chay(gui), ["gui"])
+		la("đều Đã gửi", dong(), [(0, 0, "sang-km", cc.DA_GUI), (1, 0, "toi-km", cc.DA_GUI), (0, 2, "sang-km", cc.DA_GUI)])
+		la("người có ca, rồi người phụ trách vì còn thiếu", [x[0] for x in tin], [sorted(nv[:2]), ["ql-955@example.com"]])
+		la("gửi đúng một lần", chay(gui + datetime.timedelta(hours=1)), None)
+		la("sổ ghi số từng bước", list(frappe.db.get_value(lt.DT, lt._khoa_ma(bp, t), ["lap_so", "nhac_so", "moi_so", "gui_so"])), [2, 2, 3, 2])
+
+		man = cc.xep_lich_xem(str(t), "d-km", bp)["tu_chay"][0]
+		la("màn Xếp lịch", (man["da_gui"], [b["tt"] for b in man["buoc"]], sum(x["thieu"] for x in man["thieu"])), (1, ["xong"] * 4, 11))
+		la("tuần này chỉ đường sang tuần sau", [(x["bo_phan"], x["diem"], x["so"]) for x in _sau(t, bp)], [(bp, "d-km", 11)])
+		la("người nhận được, ít giờ trước; người có ca hôm đó không hiện", [x["nhan_vien"] for x in lt.nguoi_cho(bp, str(n[2]), "toi-km", "d-km")], [nv[2], nv[1]])
+		dung("người đã nghỉ không xếp vào được", "nghỉ" in _loi(lt.xep_vao, bp, str(n[1]), "sang-km", "d-km", nv[0]))
+		lt.xep_vao(bp, str(n[1]), "sang-km", "d-km", nv[2])
+		dung("vào lịch Đã gửi ngay", (2, 1, "sang-km", cc.DA_GUI) in dong())
+		dung("đủ rồi thì chặn", "đủ người" in _loi(lt.xep_vao, bp, str(n[1]), "sang-km", "d-km", nv[1]))
+
+
+def _sau(t, bp):
+	return [x for x in cc.xep_lich_xem(str(t - datetime.timedelta(days=7)), "d-km", bp)["thieu_sau"] if x["bo_phan"] == bp]

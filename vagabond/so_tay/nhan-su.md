@@ -878,6 +878,25 @@ Từ khoá: tự lo lịch, tự nhận ca, nhận ca, nhường ca, thôi như�
 - Ca chưa khai số người cần thì hiện Quản lý xếp, không tự nhận được.
 - Ca đang nhường và ca nhân viên tự đổi hiện ở màn Xếp lịch.
 
+## Lịch tự chạy mỗi tuần
+Từ khoá: lịch tự chạy, tự lặp lịch, tự gửi lịch, tự nhắc, lịch toàn thời gian, chỗ chưa ai nhận, thiếu người tuần sau
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc bật; người phụ trách xử chỗ thiếu | Cài đặt nhân sự, Bộ phận và người phụ trách; Xếp lịch (/xep-lich) | [[Lưu bộ phận]], [[Chọn người]] |
+
+**Các bước**
+1. Mở bộ phận, chọn người phụ trách, bật Nhân viên tự lo lịch rồi bật Lịch tự chạy mỗi tuần. Chọn ngày, giờ gửi lịch tuần sau, bấm [[Lưu bộ phận]].
+2. Ba ngày trước giờ gửi, người toàn thời gian lặp lại lịch tuần trước. Hai ngày trước, người chưa có ca được nhắc. 18:00 hôm trước, người còn rảnh được mời.
+3. Tới giờ, lịch tự gửi và nhân viên có tin báo.
+4. Còn thiếu người thì người phụ trách có tin báo: mở Xếp lịch, bấm [[Chọn người]] ở ca thiếu, chọn một người là xong.
+
+**Lưu ý**
+- Đủ người thì người phụ trách không nhận tin nào.
+- Lặp lịch bỏ qua ngày đã duyệt nghỉ, ngày đã có ca và ca quá giờ tối đa tuần. Ca đã nhường lặp cho người chủ ca.
+- Trước giờ gửi vẫn sửa tay được ở Xếp lịch. Bật sau giờ gửi của tuần này thì chạy từ tuần sau.
+- Chỉ báo thiếu ở ca và điểm bộ phận có người làm tuần trước hoặc tuần này.
+
 ## Lịch làm việc và gửi yêu cầu
 Từ khoá: lịch làm việc, xin nghỉ, xin đi muộn, xin về sớm, đổi ca, nhờ làm thay, bổ sung công, phép năm
 
