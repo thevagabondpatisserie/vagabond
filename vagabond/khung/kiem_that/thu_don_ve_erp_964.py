@@ -157,8 +157,19 @@ def _hai_phieu(ma, ngay, c, dau):
 	la("phiếu làm bù 2 cái", xem(), (5.0, "du", sorted([m2.name, m3.name])))
 	m2.cancel()
 	la("huỷ phiếu sau: còn phần làm bù", xem(), (2.0, "mot_phan", [m3.name]))
+	# Phiếu làm bù bị huỷ giữa lúc phiếu 3 cái đã chọn đơn mà chưa khoá dòng: đọc lại thấy thiếu 5, chỉ được ghi 3.
+	doc_goc = D._dong_can
+
+	def doc_roi_huy(*x):
+		ra = doc_goc(*x)
+		D._bo_dau(m3.name)
+		return ra
+	with patch.object(D, "_dong_can", doc_roi_huy):
+		m4 = _ycsx(ma, 3, ngay, {_phieu(c).name: [ma]})
+	la("không ghi quá số bánh của phiếu", xem(), (3.0, "mot_phan", [m4.name]))
+	m4.delete(ignore_permissions=True)
 	m3.delete(ignore_permissions=True)
-	la("xoá phiếu bù: về chưa lên", xem(), (0.0, "chua", []))
+	la("xoá hết phiếu: về chưa lên", xem(), (0.0, "chua", []))
 
 
 @ca("v964 nối YCSX: phiếu từ gợi ý đánh dấu đúng đơn, đổi số lượng thì phiếu thay thế mang dấu và báo đổi, Đã báo bếp chốt lại, huỷ YCSX bỏ dấu; phiếu tay phủ đơn theo số")
