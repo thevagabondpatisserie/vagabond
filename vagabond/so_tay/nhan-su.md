@@ -712,7 +712,20 @@ Nút [[Chấm công]] lớn ở đầu phân hệ Nhân sự.
 - Bấm lại trong 1 phút sau lượt vừa ghi thì hệ thống không ghi thêm. Từ v720 màn nói rõ, ví dụ "Vừa chấm Vào ca lúc 15:10. Chưa chấm Ra ca: đợi 40 giây rồi bấm lại."
 - Từ v720: lịch chọn ngày dùng được bằng bàn phím: Tab tới ngày, mũi tên đi ngày, tuần, Enter để chọn.
 - Quên chấm thì bấm [[Bổ sung công]].
-- Tài khoản chưa nối hồ sơ nhân viên vẫn thấy nút [[Vào ca]] nhưng nút mờ, có câu nhờ Phòng Nhân sự nối hồ sơ.
+
+## Chưa chấm công được vì hồ sơ chưa xong
+Từ khoá: chưa có hồ sơ nhân viên, nút vào ca mờ, chưa nối hồ sơ, không chấm công được, nhầm tài khoản, đổi tài khoản
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Nhân viên mới | Chấm công (/cham-cong) | [[Điền hồ sơ]], [[Sửa hồ sơ]] |
+
+Đầu màn chào đủ họ và tên, ghi đang đăng nhập tài khoản nào. Nút [[Vào ca]] mờ cho tới khi hồ sơ nhân sự được duyệt.
+
+**Các bước**
+1. Xem tên và email ở đầu màn. Không phải của mình thì bấm [[Không phải bạn? Đổi tài khoản]], đăng xuất rồi vào lại bằng tài khoản của mình.
+2. Hồ sơ chưa gửi: bấm [[Điền hồ sơ]], điền đủ rồi bấm [[Gửi duyệt]]. Hồ sơ bị trả lại: bấm [[Sửa hồ sơ]].
+3. Hồ sơ đang chờ duyệt thì chỉ cần đợi. Được duyệt là mở lại màn Chấm công chấm được ngay.
 
 ## Pháp ngữ hôm nay và Thở 3 nhịp trên màn Chấm công
 Từ khoá: pháp ngữ hôm nay, câu cho hôm nay, câu khác, ngạn ngữ, danh ngôn, thở 3 nhịp, chánh niệm, lời chào, chấm công, ra ca, nghỉ ngơi, thiền, quy sơn cảnh sách, làng mai, thích nhất hạnh, chữa lành
@@ -721,7 +734,7 @@ Từ khoá: pháp ngữ hôm nay, câu cho hôm nay, câu khác, ngạn ngữ, d
 |---|---|---|
 | Mọi nhân viên | Chấm công (/cham-cong) | [[Câu khác]], [[Thở 3 nhịp trước khi vào ca]], nút Xong |
 
-Đầu thẻ chấm công có lời chào theo buổi và tên, ví dụ "Chào buổi sáng, Ngọc". Ngay dưới nút tròn là thẻ Pháp ngữ hôm nay: một câu để suy ngẫm hoặc chữa lành về tay nghề, chánh niệm, sự tử tế, chọn trong 100 câu (Làng Mai, Kinh Pháp Cú, Lão Tử, Khổng Tử, phái Khắc kỷ, Montaigne, Tagore, Gibran, Saint-Exupéry, tục ngữ Việt Nam...), ghi rõ tác giả, tác phẩm. Dòng "Ý cho ca hôm nay" nói câu đó áp vào việc ở tiệm thế nào.
+Đầu thẻ chấm công có lời chào theo buổi và đủ họ tên, ví dụ "Chào buổi sáng, Trần Thử Ngọc". Ngay dưới nút tròn là thẻ Pháp ngữ hôm nay: một câu để suy ngẫm hoặc chữa lành về tay nghề, chánh niệm, sự tử tế, chọn trong 100 câu (Làng Mai, Kinh Pháp Cú, Lão Tử, Khổng Tử, phái Khắc kỷ, Montaigne, Tagore, Gibran, Saint-Exupéry, tục ngữ Việt Nam...), ghi rõ tác giả, tác phẩm. Dòng "Ý cho ca hôm nay" nói câu đó áp vào việc ở tiệm thế nào.
 
 Lúc Ra ca, thẻ lấy bộ 100 câu riêng về nghỉ ngơi, buông việc, trở về nhà, dòng dưới là "Ý cho lúc nghỉ". Không có câu nói tới chết hay trách móc.
 
