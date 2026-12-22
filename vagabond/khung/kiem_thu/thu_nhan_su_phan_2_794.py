@@ -322,7 +322,7 @@ def _dong_tep():
 	d = bd.dong_cho_tep({"loai": bd.DOI, "ho_ten": "A", "ngay_hieu_luc": "2027-02-01", "cu": {"luong": 8000000, "cach_luong": "Theo tháng"},
 		"moi": {"luong": 9000000, "chuc_vu": "Quản lý điểm bán"}}, "NV9")
 	la("đổi lương", (d["loai"], d["luong_cu"], d["luong_moi"]), ("Đổi lương", "8.000.000 đ/tháng", "9.000.000 đ/tháng"))
-	dung("nội dung có chức vụ", "Chức vụ: trống thành Quản lý điểm bán" in d["noi_dung"])
+	dung("nội dung có cấp quản lý", "Cấp quản lý: trống thành Quản lý điểm bán" in d["noi_dung"])
 	c = bd.dong_cho_tep({"loai": bd.DOI, "ho_ten": "A", "ngay_hieu_luc": "2027-02-01", "cu": {}, "moi": {"loai_nv": "Bán thời gian"}}, "NV9")
 	la("chỉ đổi loại nhân viên", (c["loai"], c["luong_moi"]), ("Thay đổi", ""))
 

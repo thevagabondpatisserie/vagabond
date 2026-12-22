@@ -34,7 +34,7 @@ var NSG_NHOM = [
     { t: 'Quyền nhân sự', p: 'Ai được dùng Cấp quản lý duyệt đơn, Xếp lịch, Bảng chấm công, Nhân viên', tu: 'phan quyen gan quyen duyet don', mo: function () { go(scrQuyenNs); } }] },
   /* v752 (anh Việt 08/12/2026): Công việc như iPOS HRM, xong việc của ca mới Ra ca. */
   { k: 'viec', i: '📋', t: 'Công việc', muc: [
-    { t: 'Giao việc tự động', p: 'Việc lặp lại theo ca, bộ phận, chức vụ, nhân viên; khung giờ, vi phạm', tu: 'giao viec tu dong checklist cong viec', moi: 1, mo: function () { go(scrCvCai); } },
+    { t: 'Giao việc tự động', p: 'Việc lặp lại theo ca, bộ phận, cấp quản lý, nhân viên; khung giờ, vi phạm', tu: 'giao viec tu dong checklist cong viec', moi: 1, mo: function () { go(scrCvCai); } },
     { t: 'Mẫu công việc', p: 'Lưu bộ việc hay dùng: mở cửa, đóng cửa, vệ sinh tuần', tu: 'mau cong viec', moi: 1, mo: function () { go(scrCvCai); } },
     { t: 'Điểm hoàn thành việc', p: 'Thang 10, mức đạt mỗi tháng, giữ video bằng chứng', tu: 'diem danh gia thang muc dat video', moi: 1, mo: function () { go(scrCvCai); } },
     { t: 'Xong việc mới được Ra ca', p: 'Bật thì nút Ra ca khoá tới khi xong việc của ca', tu: 'ra ca checkout bat buoc', moi: 1, mo: function () { go(scrCvCai); } }] },
@@ -462,7 +462,7 @@ async function cvDiemBam(e) {
 
 /* ---------- Giao việc tự động: công tắc chung, các cấu hình, mẫu công việc ---------- */
 var cvC = { tt: '', dt: '', tim: '' }, cvCKq = null, cvCDang = 0;
-var CV_DT_TEN = { ca: 'Ca làm việc', bo_phan: 'Bộ phận', chuc_vu: 'Chức vụ', nhan_vien: 'Nhân viên' };
+var CV_DT_TEN = { ca: 'Ca làm việc', bo_phan: 'Bộ phận', chuc_vu: 'Cấp quản lý', nhan_vien: 'Nhân viên' };
 var CV_LAP_TEN = { ngay: 'Mỗi ngày có ca', thu: 'Chọn thứ', mot_lan: 'Một lần' };
 var CV_THU = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 async function scrCvCai() {
@@ -745,7 +745,7 @@ async function cvQMau() {
 
 /* ==================== v794 Biến động nhân sự ====================
 Anh Việt chốt 11/12/2026: Phòng Nhân sự bên ngoài không thao tác trên app nữa. Quản lý đề xuất
-báo nghỉ việc, đổi lương, phụ cấp, chức vụ, loại nhân viên, bộ phận, địa điểm; Kế toán hoặc
+báo nghỉ việc, đổi lương, phụ cấp, cấp quản lý, loại nhân viên, bộ phận, địa điểm; Kế toán hoặc
 giám đốc duyệt; máy áp vào đúng ngày hiệu lực và đưa vào tệp tính lương. Máy chủ: bien_dong_ns.py.
 Danh sách: ba hàng chip (trạng thái có đếm, loại phiếu, khoảng ngày theo ngày hiệu lực), ô tìm,
 chip trạng thái trên từng dòng. Màn đề xuất có bản nháp tự lưu (48-ban-soan-do.js). */
@@ -830,7 +830,7 @@ async function bdBam(e) {
     if (!ng.length) { toast('Chưa có người đang làm nào trong phạm vi bạn quản lý.', 4000); return; }
     sheet('Đề xuất cho ai', ng.map(function (n) { return { value: n.ma, label: n.ho_ten, phu: [n.bo_phan, n.chuc_vu, n.chi_nhanh].filter(Boolean).join(' · ') }; }), '', function (it) {
       sheet('Loại phiếu', [{ value: 'Nghỉ việc', label: 'Báo nghỉ việc', phu: 'Ngày làm cuối, lý do, ngày nhân viên báo' },
-        { value: 'Thay đổi', label: 'Đổi lương, chức vụ', phu: 'Lương, phụ cấp, chức vụ, loại nhân viên, bộ phận, địa điểm' }], '', function (l) {
+        { value: 'Thay đổi', label: 'Đổi lương, cấp quản lý', phu: 'Lương, phụ cấp, cấp quản lý, loại nhân viên, bộ phận, địa điểm' }], '', function (l) {
         bdMoPhieu(it.value, it.label, l.value);
       });
     }, true);
@@ -878,7 +878,7 @@ async function scrBdTao(hoSo, hoTen, loai) {
   var nhap = bdKhoiPhuc; bdKhoiPhuc = null;
   if (nhap && nhap.ho_so === hoSo && nhap.loai === loai) bdTay = nhap;
   else if (!bdTay || bdTay.ho_so !== hoSo || bdTay.loai !== loai) bdTay = { ho_so: hoSo, ho_ten: hoTen, loai: loai, ngay_hieu_luc: '', ngay_bao: '', ly_do: '' };
-  frame(loai === 'Nghỉ việc' ? 'Báo nghỉ việc' : 'Đổi lương, chức vụ', ccCho('Đang đọc thông tin hiện tại...'));
+  frame(loai === 'Nghỉ việc' ? 'Báo nghỉ việc' : 'Đổi lương, cấp quản lý', ccCho('Đang đọc thông tin hiện tại...'));
   try { bdTay._cu = await api('vagabond.bien_dong_ns.cu_cua', { ho_so: hoSo }); }
   catch (e) { var k0 = frame('Biến động nhân sự', ccLoi(errMsg(e), 'data-bdtl="1"')); k0.onclick = function (ev) { if (ev.target.closest('[data-bdtl]')) go(function () { return scrBdTao(hoSo, hoTen, loai); }, true); }; return; }
   bdTaoVe();
@@ -907,14 +907,14 @@ function bdTaoVe() {
       nhan('Lương mới (đồng)', 'Hiện tại: ' + luong + '. Để trống nếu giữ nguyên.') + o('luong', 'inputmode="numeric"', st.luong) +
       nhan('Tên phụ cấp', 'Hiện tại: ' + (cu.ten_phu_cap || 'không có')) + o('ten_phu_cap', '', st.ten_phu_cap) +
       nhan('Phụ cấp (đồng/tháng)', 'Hiện tại: ' + (cu.phu_cap ? money(cu.phu_cap) + ' đ' : 'không có')) + o('phu_cap', 'inputmode="numeric"', st.phu_cap) +
-      nhan('Chức vụ', 'Chức vụ quản lý tự cấp thêm quyền như màn Mời nhân viên') + chipHang('chuc_vu', Object.keys(chon.chuc_vu || {}), st.chuc_vu || '') +
+      nhan('Cấp quản lý', 'Chọn cấp quản lý khác Nhân viên thì tự cấp thêm quyền như màn Mời nhân viên') + chipHang('chuc_vu', Object.keys(chon.chuc_vu || {}), st.chuc_vu || '') +
       nhan('Loại nhân viên') + chipHang('loai_nv', Object.keys(chon.loai_nv || {}), st.loai_nv || '') +
       nhan('Bộ phận') + the('bo_phan', 'Bộ phận', st.bo_phan ? (chon.bo_phan || {})[st.bo_phan] || st.bo_phan : '', 'Hiện tại: ' + ((chon.bo_phan || {})[cu.bo_phan] || cu.bo_phan || 'chưa có')) +
       nhan('Địa điểm làm việc') + the('chi_nhanh', 'Địa điểm', st.chi_nhanh, 'Hiện tại: ' + (cu.chi_nhanh || 'chưa có')) +
       nhan('Lý do thay đổi') + '<textarea class="nt" data-bdo="ly_do" rows="3" style="margin-top:4px;min-height:88px">' + h(st.ly_do || '') + '</textarea>';
   }
   html += '</div>';
-  var k = frame(nghi ? 'Báo nghỉ việc' : 'Đổi lương, chức vụ', html + '<div style="height:20px"></div>',
+  var k = frame(nghi ? 'Báo nghỉ việc' : 'Đổi lương, cấp quản lý', html + '<div style="height:20px"></div>',
     { footer: '<button type="button" class="btn" data-bdgui="1" style="min-height:48px"' + (x.dang_mo ? ' disabled' : '') + '>Gửi Kế toán duyệt</button>' });
   Array.prototype.forEach.call(k.querySelectorAll('[data-bdo]'), function (i) { i.oninput = i.onchange = function () { bdTay[i.getAttribute('data-bdo')] = i.value; }; });
   ccGanBam(k, bdTaoBam);

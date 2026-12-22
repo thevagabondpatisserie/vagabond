@@ -296,7 +296,7 @@ def _xuat():
 		"ngay": bc.bang_ngay_xuat([{"ho_ten": "Người Mẫu", "ten_bo_phan": "Bếp", "ten_ca": "Ca sáng", "gio": "06:00 - 14:30", "vao": "06:01", "ra": "",
 			"chu": "Quên chấm ra", "gio_cong": 0, "cong": 0, "diem": "tcv", "nhan_vien": "E1"}], "2026-12-03"),
 		"nv": bc.nhan_vien_xuat([{"ho_ten": "Người Mẫu", "ten_bo_phan": "Bếp", "ngay_vao": "2026-11-01", "het_thu_viec": "2026-12-31", "chu": "Thử việc",
-			"phu": "Hết thử việc 31/12", "ho_so": "HS-1", "nhan_vien": "E1"}], "2026-12-03"),
+			"phu": "Hết thử việc 31/12", "ho_so": "HS-1", "nhan_vien": "E1", "chuc_danh": "Pha chế"}], "2026-12-03"),
 		"lich": bc.lich_tuan_xuat([{"ngay": "2026-12-02", "ca": "sang", "gio_vao": "06:00", "gio_ra": "14:30", "ho_ten": "B", "trang_thai": "Nháp"},
 			{"ngay": "2026-11-30", "ca": "sang", "gio_vao": "06:00", "gio_ra": "14:30", "ho_ten": "A", "trang_thai": "Đã gửi"}], "2026-11-30", "Điểm mẫu", "Bếp", {"sang": "Ca sáng"}),
 		"don": bc.don_xuat([{"ngay": "2026-12-02", "ho_ten": "Người Mẫu", "bo_phan": "BEP", "ten_loai": "Xin nghỉ", "tom_tat": "Phép năm",
@@ -311,7 +311,7 @@ def _xuat():
 		la("%s: không có chữ cấm" % ten, [c for c in bc.COT_CAM if c in chu], [])
 		dung("%s: dòng đầu là tiêu đề một ô" % ten, len(b[0]) == 1 and b[0][0])
 	la("ngày: dòng dữ liệu không lọt mã điểm, mã nhân viên", bang["ngay"][2], ["Người Mẫu", "Bếp", "Ca sáng", "06:00 - 14:30", "06:01", "", "", "", "Quên chấm ra", 0, 0])
-	la("nhân viên", bang["nv"][2], ["Người Mẫu", "Bếp", "01/11/2026", "31/12/2026", "Thử việc", "Hết thử việc 31/12"])
+	la("nhân viên", bang["nv"][2], ["Người Mẫu", "Bếp", "Pha chế", "01/11/2026", "31/12/2026", "Thử việc", "Hết thử việc 31/12"])
 	la("lịch xếp theo ngày", [d[5] for d in bang["lich"][2:]], ["A", "B"])
 	la("lịch có thứ và tên ca", bang["lich"][2][:3], ["30/11/2026", "Thứ Hai", "Ca sáng"])
 	la("đơn: có cột Lý do (anh Việt chốt 03/12 chiều)", bang["don"][1][5], "Lý do")

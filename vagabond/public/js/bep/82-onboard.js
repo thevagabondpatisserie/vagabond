@@ -193,6 +193,16 @@ function obVe(kq) {
     return '<div style="display:flex;flex-direction:row;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #f2f4f7;font-size:15px">' +
       '<span style="color:var(--ui-text-2,#475467)">' + t + '</span><b style="text-align:right;overflow-wrap:anywhere">' + h(v || 'Chưa có') + '</b></div>';
   };
+  /* v950: chức vụ khai theo bộ phận (màn Bộ phận). Bộ phận đã khai thì chọn, chưa khai thì gõ như cũ. */
+  var obDsCv = function (bp) { return (bp && (kq.chuc_vu_bo_phan || {})[bp]) || []; };
+  var obOCv = function () {
+    var dsCv = obDsCv(s.bo_phan);
+    if (!dsCv.length) return o('ob_chuc_danh', s.chuc_danh, ' maxlength="140"');
+    var co = dsCv.indexOf(s.chuc_danh) >= 0;
+    return '<button type="button" data-obcv="1" style="margin:0;min-height:46px;width:100%;text-align:left;padding:8px 12px;border-radius:10px;border:1.5px solid #d0d5dd;background:#fff;cursor:pointer;font-size:15px">' +
+      (co ? h(s.chuc_danh) : '<span style="color:var(--ui-text-2,#475467)">Chọn chức vụ</span>') + ' <span style="float:right;color:var(--ui-text-3,#98a2b3)">›</span></button>' +
+      (!co && s.chuc_danh ? '<div style="font-size:13px;color:#b42318;margin-top:4px">Đang ghi ' + h(s.chuc_danh) + ', chưa có trong bộ phận này. Chọn lại chức vụ trước khi đề xuất.</div>' : '');
+  };
   var het = obHetThuViec(s.ngay_bat_dau, s.thang_thu_viec);
   var than = '';
   if (suaDuoc) {
@@ -212,7 +222,7 @@ function obVe(kq) {
       nhan('Email', 'Không bắt buộc. Bỏ trống thì máy tự mời bằng số điện thoại; có email thì mời ở màn Mời nhân viên.') + o('ob_email', s.email, ' type="email" maxlength="140"') +
       nhan('Bộ phận') + '<button type="button" data-obbp="1" style="margin:0;min-height:46px;width:100%;text-align:left;padding:8px 12px;border-radius:10px;border:1.5px solid #d0d5dd;background:#fff;cursor:pointer;font-size:15px">' +
       (s.ten_bo_phan ? h(s.ten_bo_phan) : '<span style="color:var(--ui-text-3,#98a2b3)">Chọn bộ phận</span>') + ' <span style="float:right;color:var(--ui-text-3,#98a2b3)">›</span></button>' +
-      nhan('Chức danh', 'Ghi trên hợp đồng và email onboard, ví dụ Baker, Nhân viên bán hàng.') + o('ob_chuc_danh', s.chuc_danh, ' maxlength="140"') +
+      nhan('Chức vụ', obDsCv(s.bo_phan).length ? 'Chọn trong các chức vụ của bộ phận. Ghi trên hợp đồng và email onboard.' : 'Ghi trên hợp đồng và email onboard, ví dụ Baker, Nhân viên bán hàng.') + obOCv() +
       nhan('Trưởng bộ phận', 'Người phụ trách trực tiếp, ghi như đang ghi trong tin onboard.') + o('ob_truong_bo_phan', s.truong_bo_phan, ' maxlength="140"') +
       nhan('Nơi làm', 'Điểm bán hoặc xưởng người mới đến làm.') + chipLc('data-obnl', lc.noi_lam, s.noi_lam, '#4338ca') +
       nhan('Hình thức làm việc', 'Điền sẵn từ vị trí tuyển, sửa nếu người mới làm khác.') + chipLc('data-obht', lc.hinh_thuc, s.hinh_thuc, '#0d9488') +
@@ -240,7 +250,7 @@ function obVe(kq) {
   } else {
     than = '<div class="card" style="padding:8px 16px 12px">' +
       xem('Họ và tên', s.ho_ten) + xem('Số điện thoại', s.sdt) + xem('Email', s.email) + xem('Bộ phận', s.ten_bo_phan) +
-      xem('Chức danh', s.chuc_danh) + xem('Trưởng bộ phận', s.truong_bo_phan) + xem('Nơi làm', s.noi_lam) + xem('Hình thức làm việc', obNangPl(s).hinh_thuc) +
+      xem('Chức vụ', s.chuc_danh) + xem('Trưởng bộ phận', s.truong_bo_phan) + xem('Nơi làm', s.noi_lam) + xem('Hình thức làm việc', obNangPl(s).hinh_thuc) +
       xem('Phân loại nhân viên', obNangPl(s).phan_loai) + xem('Bắt đầu tính lương', obDmy(s.ngay_bat_dau)) +
       xem('Cách tính lương', obCachTinh(s.cach_tinh_luong)) +
       (obCachTinh(s.cach_tinh_luong) === 'Theo giờ' ? xem('Lương giờ', s.luong_gio ? money(s.luong_gio) + ' đ/giờ' : '')
@@ -355,6 +365,12 @@ function obVe(kq) {
     for (var a in chipO) {
       if ((t = e.target.closest('[' + a + ']'))) { obDocO(k); obTay[chipO[a]] = t.getAttribute(a); veLai(); return; }
     }
+    if (e.target.closest('[data-obcv]')) {
+      obDocO(k);
+      var dsCv = obDsCv(obTay.bo_phan);
+      sheet('Chọn chức vụ', dsCv.map(function (x) { return { value: x, label: x }; }), obTay.chuc_danh, function (it) { obTay.chuc_danh = it.value; veLai(); }, dsCv.length > 8 ? 'tim' : false);
+      return;
+    }
     if (e.target.closest('[data-obbp]')) {
       obDocO(k);
       var bp = ((tdKq && tdKq.bo_phan) || []).map(function (x) { return { value: x.k, label: x.ten }; });
@@ -369,6 +385,8 @@ function obVe(kq) {
           var lich = (kq.lich_bo_phan || {})[it.value];
           obTay.gio_chuan_tuan = lich ? lich.gio_chuan_tuan : null;
           obTay.ngay_nghi = lich ? lich.ngay_nghi : '';
+          /* v950: bộ phận mới có khai chức vụ mà không có chức vụ đang ghi thì để trống cho chọn lại. */
+          if (obDsCv(it.value).length && obDsCv(it.value).indexOf(obTay.chuc_danh) < 0) obTay.chuc_danh = '';
         }
         veLai();
       }, true);

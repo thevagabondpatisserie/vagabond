@@ -271,7 +271,7 @@ var VGB_ZALO_TIN = {
 	ns_diem_lech: ['Nhân sự', 'Điểm làm cần sửa mạng hoặc vị trí (08:15)', '08:15 mỗi sáng: Wifi điểm làm đổi địa chỉ, hoặc ghim vị trí lệch chỗ nhân viên chấm. Mỗi vấn đề báo một lần.'],
 	ns_khoa_ky: ['Nhân sự', 'Kỳ công chưa tự khoá được', 'Tới ngày tự khoá mà còn dòng Cần sửa, yêu cầu chờ duyệt: tên người, mỗi ngày một tin tới khi khoá.'],
 	ns_gui_luong: ['Nhân sự', 'Gửi tệp tính lương cho Phòng Nhân sự', 'Khoá kỳ xong: đã gửi tệp tính lương (người nhận, số người), hoặc lỗi kèm lý do để Kế toán bấm Gửi lại.'],
-	ns_bien_dong: ['Nhân sự', 'Phiếu biến động nhân sự chờ duyệt', 'Quản lý vừa đề xuất nghỉ việc, đổi lương, phụ cấp hay chức vụ của một người: chờ Kế toán hoặc giám đốc duyệt.'],
+	ns_bien_dong: ['Nhân sự', 'Phiếu biến động nhân sự chờ duyệt', 'Quản lý đề xuất nghỉ việc, đổi lương, phụ cấp, cấp quản lý của một người: chờ Kế toán hoặc giám đốc duyệt.'],
 	mkt_banh_cho_anh: ['Marketing', 'Bánh mới chờ ảnh trên web', 'Ngay khi có người bấm Đưa lên web, và 08:41 mỗi sáng còn bánh chưa có ảnh: khách chưa thấy các bánh này.'],
 	mkt_mon_moi: ['Marketing', 'Đề xuất món mới: đã có mã hoặc bị trả lại', 'Kế toán tạo mã cho món mới, hoặc trả lại đề xuất của Marketing kèm lý do: tên món, mã, người đề xuất.'],
 	mkt_bao_cao_uu_dai: ['Marketing', 'Báo cáo ưu đãi Zalo (Thứ Hai 09:07)', 'Thứ Hai hằng tuần: tin đã gửi khách, mã đã phát và đã dùng, doanh thu từ mã, hiệu quả so với nhóm đối chứng.'],

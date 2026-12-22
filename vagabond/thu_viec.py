@@ -1197,7 +1197,8 @@ def loc_nv_theo_pham_vi(kq, pv):
 
 def danh_sach_nv(vai, chi_hs=None, chi_nv=None):
 	"""Phần đọc của ô Nhân viên (đã kiểm quyền ở chỗ gọi). chi_hs, chi_nv: ca bench truyền đúng
-	hồ sơ nhân sự và hồ sơ Nhân viên của ca để không đọc bản ghi thật."""
+	hồ sơ nhân sự và hồ sơ Nhân viên của ca để không đọc bản ghi thật. v950: chuc_danh là chức vụ trong
+	bộ phận (Employee.designation, chuc_vu_ns); chuc_vu là cấp quản lý trên hồ sơ nhân sự."""
 	from vagabond import ho_so_nhan_su as hs_m
 	hn = _hom_nay()
 	loc_hs = {"name": ["in", list(chi_hs) or [""]]} if chi_hs is not None else {}
@@ -1235,6 +1236,7 @@ def danh_sach_nv(vai, chi_hs=None, chi_nv=None):
 			"nhan_vien": e.name if e else "", "nguon": r.nguon or "", "chi_nhanh": r.chi_nhanh or "",
 			"chua_tk": 0 if r.nguoi_dung else 1, "chuc_vu": r.chuc_vu or "", "loai_nv": r.loai_nv or "",
 			"anh": anh_tk.get(r.nguoi_dung) or (e.image if e else "") or "",
+			"chuc_danh": (e.get("designation") if e else "") or "",
 			"tv_ipos": r.tv_ipos if (r.tv_ipos in TV_IPOS_THEO_DOI and nhom == "thu_viec") else ""})
 	for e in emp.values():
 		if e.name in da_emp:
@@ -1247,7 +1249,7 @@ def danh_sach_nv(vai, chi_hs=None, chi_nv=None):
 			"ngay_vao": str(e.date_of_joining or "")[:10], "het_thu_viec": "", "nhom": nhom, "chu": chu, "mau": mau, "phu": phu,
 			"ho_so": "", "ho_so_nhan": [], "ho_so_duyet": 0, "xem_ho_so": 0, "onboard": "", "danh_gia": "", "dg_tt": "",
 			"nhan_vien": e.name, "nguon": "", "chi_nhanh": "", "chua_tk": 0, "tv_ipos": "",
-			"chuc_vu": e.designation or "", "loai_nv": e.employment_type or "", "anh": e.image or ""})
+			"chuc_vu": "", "chuc_danh": e.get("designation") or "", "loai_nv": e.employment_type or "", "anh": e.image or ""})
 	ra.sort(key=lambda x: (x["ngay_vao"] or ""), reverse=True)
 	return {"dong": ra, "hom_nay": str(hn), "quyen_danh_gia": 1 if la_nguoi_duyet(vai) else 0,
 		"chuyen_ho_so": 1 if hs_m.thao_tac_duoc(vai) else 0, "ghi_nhan_tv": 1 if (la_nguoi_duyet(vai) or _pns_thao_tac(vai)) else 0}

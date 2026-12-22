@@ -235,23 +235,27 @@ function thuMau() {
     for (var i = 0; i < ds.length; i++) if (ds[i].getAttribute('data-nvthem') === k && ds[i].getAttribute('data-gt') === gt) return ds[i];
     return null;
   }
-  await ca('v793 ô Nhân viên: lọc Địa điểm làm việc, Chức vụ, Loại nhân viên có đếm; bấm chip lọc đúng người; chip Mọi về tất cả; ảnh đại diện thay chữ cái', async function () {
+  await ca('v793 ô Nhân viên: lọc Địa điểm làm việc, Chức vụ, Cấp quản lý, Loại nhân viên có đếm; bấm chip lọc đúng người; chip Mọi về tất cả; ảnh đại diện thay chữ cái', async function () {
     NVKQ = { dong: [nvDong('N1', { anh: '/files/anh-dai-dien-gia.jpg' }), nvDong('N2', { chi_nhanh: 'Điểm Mẫu B', loai_nv: 'Bán thời gian' }),
-      nvDong('N3', { chi_nhanh: 'Điểm Mẫu B', chuc_vu: 'Quản lý' }), nvDong('N4', { chi_nhanh: '' })], hom_nay: HN, quyen_danh_gia: 1, chuyen_ho_so: 1 };
+      nvDong('N3', { chi_nhanh: 'Điểm Mẫu B', chuc_vu: 'Quản lý bộ phận', chuc_danh: 'Designer' }), nvDong('N4', { chi_nhanh: '' })], hom_nay: HN, quyen_danh_gia: 1, chuyen_ho_so: 1 };
     var m = dungMoi(['VGB - Phòng Nhân sự']);
     await m.g.scrNv(); await tick();
     var c = chu(m.khung);
     dung('hàng Địa điểm làm việc', c.indexOf('Địa điểm làm việc') >= 0 && c.indexOf('Mọi địa điểm 4') >= 0);
     dung('đếm theo địa điểm', c.indexOf('Điểm Mẫu B 2') >= 0 && c.indexOf('Điểm Mẫu A 1') >= 0 && c.indexOf('Chưa ghi 1') >= 0);
-    dung('hàng Chức vụ, Loại nhân viên', c.indexOf('Quản lý 1') >= 0 && c.indexOf('Bán thời gian 1') >= 0);
+    dung('hàng Chức vụ (v950), Cấp quản lý, Loại nhân viên', c.indexOf('Designer 1') >= 0 && c.indexOf('Quản lý bộ phận 1') >= 0 && c.indexOf('Mọi chức vụ 4') >= 0 && c.indexOf('Mọi cấp 4') >= 0 && c.indexOf('Bán thời gian 1') >= 0);
     var anh = m.khung.querySelectorAll('img');
     bang('một dòng có ảnh đại diện', anh.length, 1);
     bang('đúng tệp ảnh', anh[0].getAttribute('src'), '/files/anh-dai-dien-gia.jpg');
     bam(chipThem(m, 'dd', 'Điểm Mẫu B')); await tick();
     bang('lọc đúng địa điểm', m.khung.querySelectorAll('[data-nvdong]').length, 2);
     dung('dòng phụ có địa điểm', chu(m.khung).indexOf('Điểm Mẫu B') >= 0);
-    bam(chipThem(m, 'cv', 'Quản lý')); await tick();
+    bam(chipThem(m, 'cv', 'Designer')); await tick();
     bang('lọc chồng chức vụ', m.khung.querySelectorAll('[data-nvdong]').length, 1);
+    dung('dòng ghi chức vụ', chu(m.khung.querySelectorAll('[data-nvdong]')[0]).indexOf('Designer') >= 0);
+    bam(chipThem(m, 'cql', 'Nhân viên')); await tick();
+    bang('chồng cấp quản lý khác thì không còn ai', m.khung.querySelectorAll('[data-nvdong]').length, 0);
+    bam(chipThem(m, 'cql', '')); await tick();
     bam(chipThem(m, 'cv', '')); await tick();
     bam(chipThem(m, 'dd', '')); await tick();
     bang('chip Mọi ... về tất cả', m.khung.querySelectorAll('[data-nvdong]').length, 4);

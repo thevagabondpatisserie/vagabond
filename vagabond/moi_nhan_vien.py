@@ -127,7 +127,7 @@ def kiem_chuc_vu(v):
 	"""THUẦN: (câu lỗi, khoá chức vụ). Trống là Nhân viên."""
 	cv = str(v or "").strip() or "nhan_vien"
 	if cv not in TEN_CV:
-		return "Chức vụ không hợp lệ. Chọn lại chức vụ.", None
+		return "Cấp quản lý không hợp lệ. Chọn lại cấp quản lý.", None
 	return "", cv
 
 
@@ -683,7 +683,7 @@ def _moi_nv(p):
 	doc.insert(ignore_permissions=True)
 	bao = _cap_quyen(nguoi, p["chuc_vu"], p["bo_phan"], p["diem"])
 	if bao:
-		hs_m._ghi_nk(doc, "Cấp quyền theo chức vụ " + TEN_CV[p["chuc_vu"]], bao)
+		hs_m._ghi_nk(doc, "Cấp quyền theo cấp quản lý " + TEN_CV[p["chuc_vu"]], bao)
 		hs_m._luu(doc)
 	q = _gui(p["email"], nguoi, moi_tao, p, False, hs_m.DT, doc.name)
 	frappe.db.set_value(hs_m.DT, doc.name, "email_moi", q, update_modified=False)
@@ -804,7 +804,7 @@ def _kiem_cap_chuc_vu(cv):
 	"""Chức vụ quản lý cấp quyền (Quyền nhân sự, phụ trách điểm): chỉ Kế toán và giám đốc chọn được,
 	đúng những người sửa được Cài đặt nhân sự. Phòng Nhân sự mời được Nhân viên."""
 	if cv != "nhan_vien" and not _quyen()[1]:
-		frappe.throw("Chức vụ quản lý cấp quyền duyệt và xếp lịch nên chỉ Kế toán và giám đốc chọn được. "
+		frappe.throw("Cấp quản lý này có quyền duyệt và xếp lịch nên chỉ Kế toán và giám đốc chọn được. "
 			"Chọn Nhân viên, hoặc nhờ Kế toán mời.", frappe.PermissionError)
 
 
@@ -920,7 +920,7 @@ def _moi_tu_onboard(d):
 		diem = diem_theo_ten(ob.noi_lam, _diem_co())
 		if not diem:
 			frappe.throw("Nơi làm trên đề xuất onboard không khớp điểm làm nào trong Cài đặt chấm công nên chưa "
-				"cấp được Quản lý điểm bán. Chọn chức vụ khác hoặc sửa nơi làm ở đề xuất onboard.")
+				"cấp được Quản lý điểm bán. Chọn cấp quản lý khác hoặc sửa nơi làm ở đề xuất onboard.")
 	ma = hs_m.tao_tu_onboard(ob)
 	doc = hs_m._doc_khoa(ma)
 	# Codex #686: tao_tu_onboard ghi lỗi gửi thư rồi đi tiếp (đúng cho bước Phòng Nhân sự duyệt).
@@ -930,10 +930,10 @@ def _moi_tu_onboard(d):
 		frappe.throw("Chưa gửi được email mời tới %s nên chưa tạo lời mời. Kiểm email ở đề xuất onboard rồi bấm Mời "
 			"lại; vẫn lỗi thì báo quản trị xem hộp thư gửi đi." % email)
 	doc.chuc_vu = TEN_CV[cv]
-	hs_m._ghi_nk(doc, "Mời từ màn Mời nhân viên", "Chức vụ " + TEN_CV[cv])
+	hs_m._ghi_nk(doc, "Mời từ màn Mời nhân viên", "Cấp quản lý: " + TEN_CV[cv])
 	bao = _cap_quyen(doc.nguoi_dung, cv, doc.bo_phan, diem)
 	if bao:
-		hs_m._ghi_nk(doc, "Cấp quyền theo chức vụ " + TEN_CV[cv], bao)
+		hs_m._ghi_nk(doc, "Cấp quyền theo cấp quản lý " + TEN_CV[cv], bao)
 	hs_m._luu(doc)
 	ob_m._ghi_nk(ob, "Mời người mới vào app", email or doc.sdt)
 	ob_m._luu(ob)

@@ -303,7 +303,7 @@ function scrMoiNvForm() {
   var chipDiem = chips('data-mnvdiem', [{ k: '', t: 'Chưa chọn' }].concat((kq.diem || []).map(function (x) { return { k: x.k, t: x.ten }; })), s.diem, '#4338ca');
   /* Chức vụ quản lý cấp quyền duyệt, xếp lịch: chỉ Kế toán, giám đốc (moi_pns) thấy; máy chủ chặn lần nữa. */
   var dsCv = +kq.moi_pns ? MNV_CHUC_VU : MNV_CHUC_VU.slice(0, 1);
-  var chucVu = nhan('Chức vụ', phuCua(MNV_CHUC_VU, s.chuc_vu) + (+kq.moi_pns ? (s.chuc_vu !== 'nhan_vien' ? ' Tự cấp quyền trong Quyền nhân sự khi gửi lời mời.' : '') : ' Chức vụ quản lý do Kế toán hoặc giám đốc chọn.')) +
+  var chucVu = nhan('Cấp quản lý', phuCua(MNV_CHUC_VU, s.chuc_vu) + (+kq.moi_pns ? (s.chuc_vu !== 'nhan_vien' ? ' Tự cấp quyền trong Quyền nhân sự khi gửi lời mời.' : '') : ' Cấp quản lý do Kế toán hoặc giám đốc chọn.')) +
     chips('data-mnvcv', dsCv, s.chuc_vu, '#0d9488');
   var than;
   if (tuOb) {

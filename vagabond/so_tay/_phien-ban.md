@@ -12,6 +12,15 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v950
+- Chức vụ trong từng bộ phận
+- Chức vụ, giờ làm, bảo hiểm và thực tập trên phiếu onboard
+- Mời người mới từ đề xuất onboard và cấp quản lý
+- Biến động nhân sự: báo nghỉ việc, đổi lương, cấp quản lý
+Mới: Mỗi bộ phận khai được các chức vụ và chọn chức vụ cho từng người (Marketing có Designer, Digital Marketer). | Chức vụ trong từng bộ phận
+Mới: Ô Chức vụ cũ (Nhân viên, Quản lý bộ phận...) nay tên là Cấp quản lý, cách dùng và quyền như cũ. | Biến động nhân sự: báo nghỉ việc, đổi lương, cấp quản lý
+Việc Kế toán / Thu mua: Mở Nhân sự, Cài đặt chấm công, Bộ phận: bấm + Thêm chức vụ, chọn chức vụ cho từng người rồi Lưu bộ phận. | Chức vụ trong từng bộ phận
+
 ## v940
 - Lên đơn event, tea break có chi tiết gói
 - Xem event sắp tới và khách đổi gì
@@ -107,7 +116,7 @@ Việc Bếp / Kho: Nguyên liệu ghi số cân lúc lấy ra, Một mẻ ra đ
 
 ## v922
 - Mời nhân viên và tài khoản Phòng Nhân sự
-- Mời người mới từ đề xuất onboard và chức vụ
+- Mời người mới từ đề xuất onboard và cấp quản lý
 - Gói quyền tự xếp khi mời nhân viên theo bộ phận
 - Công việc ở tiệm trong hồ sơ người mời bằng số
 
@@ -243,7 +252,7 @@ Mới: Nối Zalo nhận tin việc không cần chép mã: nhắn bot một ch�
 - Lô chi MB: đính tệp zip UNC cả lô
 
 ## v889
-- Chức danh, giờ làm, bảo hiểm và thực tập trên phiếu onboard
+- Chức vụ, giờ làm, bảo hiểm và thực tập trên phiếu onboard
 
 ## v888
 - Nhắc sinh nhật sắp tới qua Zalo
@@ -512,7 +521,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 
 ## v796
 - Khoá kỳ tự động và gửi tệp tính lương
-- Biến động nhân sự: báo nghỉ việc, đổi lương, chức vụ
+- Biến động nhân sự: báo nghỉ việc, đổi lương, cấp quản lý
 - Phép đã dùng từ iPOS
 - Hồ sơ giám đốc tự duyệt
 - Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
@@ -673,7 +682,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 
 ## v750
 - Mời nhân viên và tài khoản Phòng Nhân sự
-- Mời người mới từ đề xuất onboard và chức vụ
+- Mời người mới từ đề xuất onboard và cấp quản lý
 - Gói quyền tự xếp khi mời nhân viên theo bộ phận
 - Chấm công: vào ca, ra ca
 

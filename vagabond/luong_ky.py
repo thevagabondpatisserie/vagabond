@@ -151,7 +151,7 @@ def thu_than(thang, ban, so_nguoi, lien_ket):
 	t = "%s/%s" % (str(thang)[5:7], str(thang)[:4])
 	dong = ["Kính gửi Phòng Nhân sự,", "",
 		"The Vagabond gửi dữ liệu tính lương tháng %s (đã khoá kỳ công), %d nhân viên có công trong tháng." % (t, so_nguoi),
-		"Tệp đính kèm có ba trang: Bảng công, Nghỉ theo loại, Biến động trong tháng (người mới, chính thức, nghỉ việc, đổi lương, chức vụ)."]
+		"Tệp đính kèm có ba trang: Bảng công, Nghỉ theo loại, Biến động trong tháng (người mới, chính thức, nghỉ việc, đổi lương, cấp quản lý)."]
 	if ban > 1:
 		dong.append("Đây là bản thay thế lần %d: vui lòng dùng bản này thay mọi bản đã gửi trước của tháng %s." % (ban - 1, t))
 	if lien_ket:

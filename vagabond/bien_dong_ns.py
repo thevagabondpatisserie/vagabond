@@ -1,4 +1,4 @@
-"""v794 Phiếu biến động nhân sự: báo nghỉ việc, đổi lương, phụ cấp, chức vụ, loại nhân viên,
+"""v794 Phiếu biến động nhân sự: báo nghỉ việc, đổi lương, phụ cấp, cấp quản lý, loại nhân viên,
 bộ phận, địa điểm. Có bước duyệt của Kế toán hoặc giám đốc.
 
 Anh Việt chốt 11/12/2026 (docs/nhan-su/ke-hoach-tu-dong-thay-adecco-12-2026.md mục 4): Phòng Nhân
@@ -7,9 +7,9 @@ viên ở Quyền nhân sự) đề xuất, Kế toán hoặc giám đốc duy�
 vào trang Biến động trong tháng của tệp tính lương.
 
 Áp dụng:
-- Thay đổi: từ ngày hiệu lực, ghi lên hồ sơ nhân sự và hồ sơ Nhân viên (bộ phận, chức vụ, loại
+- Thay đổi: từ ngày hiệu lực, ghi lên hồ sơ nhân sự và hồ sơ Nhân viên (bộ phận, cấp quản lý, loại
   nhân viên, địa điểm). Lương, phụ cấp nằm ở chính phiếu (nguồn "lương hiện tại" cho phiếu sau và
-  tệp tính lương). Chức vụ quản lý thì cấp thêm quyền như màn Mời nhân viên (chỉ thêm, không thu).
+  tệp tính lương). Cấp quản lý khác Nhân viên thì cấp thêm quyền như màn Mời nhân viên (chỉ thêm, không thu).
 - Nghỉ việc: duyệt xong huỷ ca sau ngày làm cuối chưa chấm; hết ngày làm cuối thì hồ sơ Nhân viên
   thành Đã nghỉ (Left, ngày nghỉ việc), tắt tài khoản app từ hôm sau. Ghi ngày nhân viên báo để
   tính số ngày báo trước (Điều 35 Bộ luật Lao động 2019). Không trừ lương (Điều 127).
@@ -29,7 +29,7 @@ MAU = {CHO: "y", DUYET: "b", AP: "g", TU_CHOI: "r", HUY: "x"}
 CACH_LUONG = ("Theo tháng", "Theo giờ")
 # Ô thay đổi: (mã, tên trên màn). Lương đi một cặp cách tính và số tiền.
 O_DOI = (("cach_luong", "Cách tính lương"), ("luong", "Lương"), ("ten_phu_cap", "Tên phụ cấp"), ("phu_cap", "Phụ cấp"),
-	("chuc_vu", "Chức vụ"), ("loai_nv", "Loại nhân viên"), ("bo_phan", "Bộ phận"), ("chi_nhanh", "Địa điểm"))
+	("chuc_vu", "Cấp quản lý"), ("loai_nv", "Loại nhân viên"), ("bo_phan", "Bộ phận"), ("chi_nhanh", "Địa điểm"))
 TEN_O = dict(O_DOI)
 O_LUONG = ("cach_luong", "luong", "ten_phu_cap", "phu_cap")
 LUI_TOI_DA = 62   # ngày hiệu lực lùi tối đa bao nhiêu ngày (ghi bù việc đã xảy ra)
@@ -174,7 +174,7 @@ def chu_gia_tri(o, v, cu=None, chon=None):
 
 
 def noi_dung(cu, moi, chon=None):
-	"""THUẦN: "Lương: 8.000.000 đ/tháng thành 9.000.000 đ/tháng; Chức vụ: Nhân viên thành ..."."""
+	"""THUẦN: "Lương: 8.000.000 đ/tháng thành 9.000.000 đ/tháng; Cấp quản lý: Nhân viên thành ..."."""
 	cu, moi = cu or {}, moi or {}
 	sau = dict(cu, **moi)
 	ra = []
@@ -352,7 +352,7 @@ def _thay_luong(vai):
 
 
 def chon_danh_muc():
-	"""Danh mục cho ô chọn: chức vụ, loại nhân viên, bộ phận, địa điểm (theo tên trên hồ sơ)."""
+	"""Danh mục cho ô chọn: cấp quản lý, loại nhân viên, bộ phận, địa điểm (theo tên trên hồ sơ)."""
 	from vagabond import moi_nhan_vien as mnv
 	from vagabond.onboard import _ten_bp
 	hs_m = _hs_m()
@@ -653,8 +653,6 @@ def _ap_doi(doc):
 		e = {}
 		if "bo_phan" in moi:
 			e["department"] = moi["bo_phan"]
-		if "chuc_vu" in moi and frappe.db.exists("Designation", moi["chuc_vu"]):
-			e["designation"] = moi["chuc_vu"]
 		if e:
 			frappe.db.set_value("Employee", doc.nhan_vien, e)
 	if "bo_phan" in moi:
@@ -730,7 +728,7 @@ def viec(nguoi, vai):
 	ds_p = frappe.get_all(DT, filters={"trang_thai": CHO}, fields=["name", "ngay_hieu_luc"], limit_page_length=0)
 	if not ds_p:
 		return []
-	d = vtd.dong_viec("yeu_cau_ns", "bien_dong", "Biến động nhân sự chờ duyệt", "%d phiếu nghỉ việc, đổi lương, chức vụ" % len(ds_p),
+	d = vtd.dong_viec("yeu_cau_ns", "bien_dong", "Biến động nhân sự chờ duyệt", "%d phiếu nghỉ việc, đổi lương, cấp quản lý" % len(ds_p),
 		min(r.ngay_hieu_luc for r in ds_p), False)
 	d["mo"] = "bien_dong"
 	return [d]

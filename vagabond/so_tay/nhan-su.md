@@ -296,17 +296,17 @@ Email gửi Phòng Nhân sự có một dòng Thử việc và một dòng Thờ
 - Phiếu gửi trước bản này chưa có thời hạn: sửa phiếu, bấm [[Đề xuất onboard]] rồi [[Gửi bản cập nhật]].
 - Thời hạn 12, 24, 36 tháng hoặc Không thời hạn được điền sẵn vào phiếu Đánh giá thử việc.
 
-## Chức danh, giờ làm, bảo hiểm và thực tập trên phiếu onboard
-Từ khoá: chức danh, giờ chuẩn, giờ làm một tuần, nghỉ thứ 7, nghỉ chủ nhật, xoay ca, bảo hiểm xã hội, BHXH, thực tập sinh, thoả thuận thực tập
+## Chức vụ, giờ làm, bảo hiểm và thực tập trên phiếu onboard
+Từ khoá: chức danh, chức vụ, giờ chuẩn, giờ làm một tuần, nghỉ thứ 7, nghỉ chủ nhật, xoay ca, bảo hiểm xã hội, BHXH, thực tập sinh, thoả thuận thực tập
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Quản lý được xem Tuyển dụng | Phiếu onboard, thẻ Giờ làm và bảo hiểm | [[Đề xuất onboard]] |
 
-Phiếu ghi đủ bốn điều hay bị hỏi lại: chức danh, giờ làm một tuần, ngày nghỉ, bảo hiểm xã hội.
+Phiếu ghi đủ bốn điều hay bị hỏi lại: chức vụ, giờ làm một tuần, ngày nghỉ, bảo hiểm xã hội.
 
 **Các bước**
-1. Gõ Chức danh ngay dưới Bộ phận, ví dụ Baker.
+1. Chọn Bộ phận rồi chọn Chức vụ ngay dưới. Bộ phận chưa khai chức vụ (màn Bộ phận) thì gõ tay, ví dụ Baker.
 2. Chọn Bộ phận: giờ chuẩn và ngày nghỉ điền sẵn theo phiếu đã duyệt gần nhất của bộ phận đó. Sửa nếu người mới khác.
 3. Chọn chip Nghỉ thứ 7 và CN, Nghỉ chủ nhật hoặc Nghỉ xoay ca.
 4. Xem dòng Bảo hiểm xã hội rồi bấm [[Đề xuất onboard]].
@@ -378,20 +378,20 @@ Từ v917 chỉ cần SỐ ĐIỆN THOẠI. Người được mời tự điền
 - Số đã có hồ sơ hoặc đã gắn tài khoản thì máy chặn: người đó đăng nhập bằng mã Zalo được luôn.
 - Tin Zalo cần quản trị khai Mã mẫu ZNS mời nhân viên ở Cài đặt. Chưa khai thì dùng nút chép lời mời.
 
-## Mời người mới từ đề xuất onboard và chức vụ
-Từ khoá: mời từ onboard, onboard đã duyệt chờ mời, mời người mới, chức vụ, quản lý bộ phận, quản lý điểm bán, quản lý nhân sự, cấp quyền
+## Mời người mới từ đề xuất onboard và cấp quản lý
+Từ khoá: mời từ onboard, onboard đã duyệt chờ mời, mời người mới, cấp quản lý, quản lý bộ phận, quản lý điểm bán, quản lý nhân sự, cấp quyền
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Kế toán, giám đốc, Phòng Nhân sự | Mời nhân viên, mục Onboard đã duyệt, chờ mời | [[Mời]] [[Gửi lời mời]] |
 
 **Các bước**
-1. Đề xuất không có email: Kế toán hoặc giám đốc duyệt [[Đề xuất onboard]] xong là máy mời luôn (từ v917): tin Zalo tới số trên đề xuất, chức vụ Nhân viên. Mời chưa được (số trùng...) thì người đó hiện ở mục Onboard đã duyệt, chờ mời. Sửa số trên đề xuất rồi duyệt lại khi người mới chưa gửi hồ sơ thì máy đổi sang tài khoản của số đúng.
+1. Đề xuất không có email: Kế toán hoặc giám đốc duyệt [[Đề xuất onboard]] xong là máy mời luôn (từ v917): tin Zalo tới số trên đề xuất, cấp quản lý Nhân viên. Mời chưa được (số trùng...) thì người đó hiện ở mục Onboard đã duyệt, chờ mời. Sửa số trên đề xuất rồi duyệt lại khi người mới chưa gửi hồ sơ thì máy đổi sang tài khoản của số đúng.
 2. Đề xuất có email, hoặc mời chưa được: bấm [[Mời]]. Tên, email, ngày vào, chi nhánh, bộ phận, loại nhân viên, lương, thử việc lấy từ đề xuất, không nhập lại.
-3. Chọn Chức vụ, bấm [[Gửi lời mời]]. Phòng Nhân sự duyệt onboard sau thì không gửi thư mời lần hai.
+3. Chọn Cấp quản lý, bấm [[Gửi lời mời]]. Phòng Nhân sự duyệt onboard sau thì không gửi thư mời lần hai.
 
-**Chức vụ khi gửi lời mời**
-| Chức vụ | Quyền tự cấp |
+**Cấp quản lý khi gửi lời mời**
+| Cấp quản lý | Quyền tự cấp |
 |---|---|
 | Nhân viên | Không thêm quyền |
 | Quản lý bộ phận | Quyền nhân sự trong bộ phận đó |
@@ -399,7 +399,7 @@ Từ khoá: mời từ onboard, onboard đã duyệt chờ mời, mời người
 | Quản lý nhân sự | Quyền nhân sự toàn tiệm |
 
 **Lưu ý**
-- Chức vụ quản lý chỉ Kế toán, giám đốc chọn được. Chỉ thêm quyền, không bớt.
+- Cấp khác Nhân viên chỉ Kế toán, giám đốc chọn được. Chỉ thêm quyền, không bớt.
 - Chi nhánh đã có người phụ trách thì giữ người cũ, sửa ở Cài đặt chấm công.
 - Email trên đề xuất không bắt buộc. Không có email thì mời bằng số điện thoại, người mới đăng nhập bằng mã Zalo.
 
@@ -438,7 +438,7 @@ Chỉ hồ sơ mời bằng số điện thoại có phần này (v917). Ngườ
 
 **Lưu ý**
 - Trước khi duyệt, người mới chỉ điền hồ sơ, chưa vào phân hệ nào.
-- Chức vụ quản lý: cấp sau ở Quyền nhân sự.
+- Cấp quản lý: cấp sau ở Quyền nhân sự.
 
 ## Hoàn thiện hồ sơ nhân sự của người mới
 Từ khoá: hồ sơ nhân sự, người mới, căn cước, CCCD, tài khoản nhận lương, bằng THPT, sơ yếu lý lịch, giấy khám sức khoẻ
@@ -570,14 +570,14 @@ Từ khoá: nhân viên, danh sách nhân viên, thử việc sắp hết, quá 
 Một danh sách mọi người có hồ sơ trên app. Không hiện lương, giấy tờ.
 
 **Các bước**
-1. Chọn chip Trạng thái (Đang làm, Thử việc, Chính thức, Đã nghỉ), Bộ phận, Địa điểm làm việc, Chức vụ, Loại nhân viên, Ngày vào làm; gõ tên, địa điểm hoặc chức vụ vào ô tìm.
+1. Chọn chip Trạng thái (Đang làm, Thử việc, Chính thức, Đã nghỉ), Bộ phận, Địa điểm làm việc, Chức vụ, Cấp quản lý, Loại nhân viên, Ngày vào làm; gõ tên, địa điểm hoặc chức vụ vào ô tìm.
 2. Bấm ô [[Sắp hết thử việc]] (7 ngày tới) hoặc [[Quá hạn đánh giá]] để lọc người cần lo trước. Ô này đếm cả người chip đỏ Quá hạn ghi nhận.
 3. Chạm tên người: mở hồ sơ nhân sự, đánh giá thử việc hoặc phiếu onboard.
 
 **Lưu ý**
 - Người mới có trong danh sách khi Phòng Nhân sự đã duyệt onboard. Nhân viên đang làm có sau khi chuyển hồ sơ từ iPOS HRM.
 - Hồ sơ có giấy tờ chỉ Phòng Nhân sự và giám đốc mở được; Kế toán thấy trạng thái.
-- Hàng Địa điểm làm việc, Chức vụ, Loại nhân viên lấy từ hồ sơ nhân sự, chỉ hiện khi có từ hai giá trị trở lên. Chip Chưa ghi là người chưa điền ô đó: sửa trong hồ sơ nhân sự.
+- Chức vụ (Designer, Barista) chọn ở màn Bộ phận. Địa điểm làm việc, Cấp quản lý, Loại nhân viên lấy từ hồ sơ nhân sự. Mỗi hàng chỉ hiện khi có từ hai giá trị trở lên. Chip Chưa ghi là người chưa điền ô đó.
 - Ảnh tròn đầu dòng là ảnh đại diện nhân viên tự đổi ở màn Tài khoản; chưa đổi thì hiện chữ cái đầu tên.
 
 ## Cài đặt nhân sự: tiêu chí và nhắc đánh giá thử việc
@@ -976,6 +976,28 @@ Từ khoá: cài đặt chấm công, điểm làm, địa chỉ mạng, ca làm
 - Từ v720: dưới ô giờ ca có câu đọc lại giờ ca; giờ 00:xx hay ca qua đêm có dòng nhắc (12:30 SA là nửa đêm, 12:30 CH là trưa).
 - Thêm người vào bộ phận là chuyển người đó khỏi bộ phận cũ, đổi cả hồ sơ nhân viên và tài khoản app (phiếu sản xuất người đó thấy theo bộ phận mới). Bộ phận còn người thì không ngừng dùng được.
 
+## Chức vụ trong từng bộ phận
+Từ khoá: chức vụ, chức danh, designer, digital marketer, barista, thu ngân, khai chức vụ, đổi chức vụ, bộ phận có những ai
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc, người có vai Cài đặt nhân sự | Nhân sự, Cài đặt chấm công, nhóm Bộ phận (/cai-dat-cham-cong) | [[+ Thêm chức vụ]], [[Lưu bộ phận]] |
+
+Bộ phận là Marketing, chức vụ là việc của từng người trong đó: Designer, Digital Marketer.
+
+**Các bước**
+1. Chạm một bộ phận. Ở thẻ Chức vụ trong bộ phận bấm [[+ Thêm chức vụ]], gõ tên.
+2. Ở thẻ Người thuộc bộ phận, chạm nút Chưa chọn chức vụ dưới tên từng người rồi chọn.
+3. Bấm [[Lưu bộ phận]].
+
+**Lưu ý**
+- Chạm tên chức vụ để đổi tên: người đang giữ đổi theo. Bấm × để bỏ: người đang giữ về Chưa chọn chức vụ.
+- Chức vụ không kèm quyền nào. Quyền xếp lịch, duyệt đơn đi theo Cấp quản lý (Nhân viên, Quản lý bộ phận, Quản lý điểm bán, Quản lý nhân sự).
+- Chuyển người sang bộ phận khác thì chọn lại chức vụ, trừ khi bộ phận mới có đúng chức vụ đó.
+- Phiếu onboard của bộ phận đã khai chức vụ thì chọn trong danh sách này; hồ sơ được duyệt là người mới có sẵn chức vụ.
+- Người chưa có hồ sơ nhân viên thì chưa chọn được chức vụ.
+- Màn Nhân viên lọc theo Chức vụ khi có người đã được chọn.
+
 ## Mạng Wifi đổi, ghim điểm làm lệch
 Từ khoá: wifi đổi, địa chỉ mạng đổi, chấm ngoài vị trí, ghim lệch, máy thấy cần sửa, thêm mạng này, dời ghim
 
@@ -1226,24 +1248,24 @@ Từ khoá: khoá kỳ tự động, ngày 2, gửi Phòng Nhân sự, tệp tí
 - Thẻ chỉ ghi Đã gửi khi hệ thống email báo gửi xong. Lỗi thì Kế toán bấm [[Gửi lại]].
 - Tháng bắt đầu tự gửi mặc định 2027-01: tháng 12/2026 chạy thử, khoá được nhưng không tự gửi. Ngày tự khoá để 0 là tắt.
 
-## Biến động nhân sự: báo nghỉ việc, đổi lương, chức vụ
-Từ khoá: nghỉ việc, báo nghỉ, thôi việc, đổi lương, tăng lương, phụ cấp, đổi chức vụ, chuyển bộ phận, chuyển địa điểm, biến động nhân sự
+## Biến động nhân sự: báo nghỉ việc, đổi lương, cấp quản lý
+Từ khoá: nghỉ việc, báo nghỉ, thôi việc, đổi lương, tăng lương, phụ cấp, đổi cấp quản lý, chuyển bộ phận, chuyển địa điểm, biến động nhân sự
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Quản lý đề xuất; Kế toán hoặc giám đốc duyệt | Nhân sự, Nhân viên (chạm một người), Biến động nhân sự (/bien-dong-nhan-su) | [[Báo nghỉ việc]] [[Đổi lương, chức vụ]] [[Gửi Kế toán duyệt]] [[Duyệt]] [[Từ chối]] |
+| Quản lý đề xuất; Kế toán hoặc giám đốc duyệt | Nhân sự, Nhân viên (chạm một người), Biến động nhân sự (/bien-dong-nhan-su) | [[Báo nghỉ việc]] [[Đổi lương, cấp quản lý]] [[Gửi Kế toán duyệt]] [[Duyệt]] [[Từ chối]] |
 
 **Các bước**
-1. Ở ô Nhân viên chạm tên người, chọn [[Báo nghỉ việc]] hoặc [[Đổi lương, chức vụ]]; hoặc ở Biến động nhân sự bấm [[+ Đề xuất mới]].
+1. Ở ô Nhân viên chạm tên người, chọn [[Báo nghỉ việc]] hoặc [[Đổi lương, cấp quản lý]]; hoặc ở Biến động nhân sự bấm [[+ Đề xuất mới]].
 2. Báo nghỉ việc: ghi ngày làm cuối, lý do, ngày nhân viên báo. Dưới 30 ngày báo trước thì màn ghi lưu ý.
-3. Đổi lương, chức vụ: màn hiện số đang có; chỉ điền ô cần đổi và ngày hiệu lực.
+3. Đổi lương, cấp quản lý: màn hiện số đang có; chỉ điền ô cần đổi và ngày hiệu lực.
 4. Bấm [[Gửi Kế toán duyệt]]. Kế toán, giám đốc nhận việc trong Việc cần làm và tin Zalo nhóm Nhân sự.
 5. Kế toán mở Biến động nhân sự, chạm phiếu, bấm [[Duyệt]] hoặc [[Từ chối]] (ghi lý do).
 6. Tới ngày hiệu lực máy tự áp vào hồ sơ. Nghỉ việc: từ hôm sau ngày làm cuối, Nhân viên ghi đã nghỉ, tài khoản app tắt, ca sau ngày đó bị huỷ.
 
 **Lưu ý**
 - Mỗi người chỉ một phiếu đang mở. Người đề xuất huỷ được khi phiếu còn Chờ duyệt; phiếu đã áp dụng không huỷ.
-- Đổi chức vụ thì quyền trên app đổi theo chức vụ mới (Quyền nhân sự).
+- Đổi cấp quản lý thì được thêm quyền của cấp mới (Quyền nhân sự); quyền cũ Kế toán thu tay. Chức vụ đổi ở màn Bộ phận.
 - Phiếu đã áp nằm ở trang Biến động trong tháng của tệp tính lương.
 - Tài khoản giám đốc, quản trị không bị tắt khi nghỉ việc: tắt tay trên Desk.
 

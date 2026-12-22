@@ -3,7 +3,7 @@
  "name": "Vagabond Ho So Nhan Su",
  "module": "Vagabond",
  "engine": "InnoDB",
- "modified": "2026-12-19 12:00:00.000000",
+ "modified": "2026-12-22 15:00:00.000000",
  "autoname": "HSNS-.YY.-.MM.-.####",
  "track_changes": 0,
  "title_field": "ho_ten",
@@ -158,7 +158,7 @@
   {
    "fieldname": "chuc_vu",
    "fieldtype": "Data",
-   "label": "Chức vụ (iPOS)",
+   "label": "Cấp quản lý",
    "read_only": 1
   },
   {

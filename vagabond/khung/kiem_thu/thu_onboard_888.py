@@ -43,7 +43,7 @@ def _du(**k):
 
 @ca("v888 chức danh: ô gõ bắt buộc khi đề xuất, lưu nháp cho thiếu, cắt 140 ký tự, vào nhóm ô khoá")
 def _chuc_danh():
-	la("đề xuất thiếu", ob.chuan_phieu(_du(chuc_danh=" "), {}, de_xuat=True)[0], "Còn thiếu: Chức danh.")
+	la("đề xuất thiếu", ob.chuan_phieu(_du(chuc_danh=" "), {}, de_xuat=True)[0], "Còn thiếu: Chức vụ.")
 	la("lưu nháp cho thiếu", ob.chuan_phieu(_du(chuc_danh=None), {}, de_xuat=False)[0], "")
 	la("cắt khoảng trắng và 140 ký tự", (ob.chuan_phieu(_du(chuc_danh="  Baker  "), {})[1]["chuc_danh"],
 		len(ob.chuan_phieu(_du(chuc_danh="x" * 300), {})[1]["chuc_danh"])), ("Baker", 140))

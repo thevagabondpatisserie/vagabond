@@ -368,6 +368,25 @@ async function mo(vai, kq) { XEM = kq; LUU_TRA = null; var m = dungMoi(vai); awa
     console.log('  bang bhxh ' + BANG_BHXH.length + ' dong');
   });
 
+  await ca('v950 bộ phận đã khai chức vụ thì chọn trong danh sách, không gõ; đổi bộ phận thì xoá chức vụ không thuộc bộ phận mới; bộ phận chưa khai thì gõ như cũ', async function () {
+    var kq = Object.assign(kqMan('', { luu: 1, de_xuat: 1 }), { chuc_vu_bo_phan: { 'Văn phòng - VGB': ['Kế toán viên', 'Thủ quỹ'] } });
+    var m = await mo(['VGB - Tuyển dụng'], kq);
+    m.g.document.getElementById('ob_chuc_danh').value = 'Nhân viên giao hàng';
+    bam(q(m.khung, '[data-obbp]')); await tick(); await tick();
+    bam(sheet(m).querySelectorAll('.shi')[1]); await tick(); await tick();
+    bang('không còn ô gõ, chức vụ cũ bị xoá', [!!m.g.document.getElementById('ob_chuc_danh'), m.g.obTay.chuc_danh], [false, '']);
+    dung('mời chọn', chu(q(m.khung, '[data-obcv]')).indexOf('Chọn chức vụ') >= 0);
+    bam(q(m.khung, '[data-obcv]')); await tick();
+    bang('đúng chức vụ của bộ phận', sheet(m).querySelectorAll('.shi').length, 2);
+    bam(sheet(m).querySelectorAll('.shi')[1]); await tick(); await tick();
+    dung('hiện chức vụ đã chọn', chu(q(m.khung, '[data-obcv]')).indexOf('Thủ quỹ') >= 0);
+    bam(q(m.khung, '[data-obluu]')); await tick(); await tick();
+    bang('gửi chức vụ đã chọn', JSON.parse(goiTen(m, 'luu')[0].ts.du_lieu).chuc_danh, 'Thủ quỹ');
+    var cu = await mo(['VGB - Tuyển dụng'], Object.assign(kqMan('Nháp', { luu: 1, de_xuat: 1 }), { phieu: Object.assign({}, PHIEU, { bo_phan: 'Văn phòng - VGB', chuc_danh: 'Tên cũ' }),
+      chuc_vu_bo_phan: { 'Văn phòng - VGB': ['Kế toán viên'] } }));
+    dung('phiếu cũ ghi tên ngoài danh sách: báo chọn lại', chu(cu.khung).indexOf('Đang ghi Tên cũ, chưa có trong bộ phận này') >= 0);
+  });
+
   await ca('v888 phiếu mới: gõ chức danh, chọn bộ phận thì điền giờ chuẩn và ngày nghỉ của bộ phận, chip ngày nghỉ, BHXH theo ngày gõ; Đề xuất gửi đủ ba ô', async function () {
     var m = await mo(['VGB - Tuyển dụng'], kqMan('', { luu: 1, de_xuat: 1 }));
     dung('có ô chức danh', !!m.g.document.getElementById('ob_chuc_danh'));
