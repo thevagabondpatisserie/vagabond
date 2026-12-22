@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v944
+## v957
 - Trang nhân sự cho Phòng Nhân sự
 - Sửa thông tin sau khi hồ sơ đã duyệt
 - Phép năm cộng dần và số phép còn lại
@@ -21,6 +21,11 @@ Mới: Phòng Nhân sự có trang riêng để xem nhân sự, công, phép, l�
 Mới: Nhân viên tự sửa email, nơi ở, mã số thuế ở Hồ sơ nhân sự; đổi tài khoản nhận lương thì Kế toán xác nhận. | Sửa thông tin sau khi hồ sơ đã duyệt
 Mới: Phép năm cộng mỗi tháng một ngày, tính tiếp từ số còn lại của bảng lương. | Phép năm cộng dần và số phép còn lại
 Việc Kế toán / Thu mua: Cấp người xem ở màn Trang nhân sự, xem chip Còn thiếu trước khi khoá kỳ. | Trang nhân sự cho Phòng Nhân sự
+
+## v948
+- Xếp lịch làm việc theo tuần
+Mới: Xếp lịch đang chọn Tất cả bộ phận vẫn Gửi lịch cả tuần, Chép tuần trước, Nhận hết được, không phải vào từng bộ phận. | Xếp lịch làm việc theo tuần
+Việc Sales / Quầy: Người xếp lịch chọn Tất cả, xếp xong bấm Gửi lịch cả tuần một lần cho mọi bộ phận của điểm mình. | Xếp lịch làm việc theo tuần
 
 ## v940
 - Lên đơn event, tea break có chi tiết gói

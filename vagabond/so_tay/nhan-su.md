@@ -915,7 +915,8 @@ Từ khoá: xếp lịch, xếp ca, chép tuần trước, gửi lịch, ca thi�
 - Chưa gửi là nháp, nhân viên chưa thấy.
 - Người đã duyệt nghỉ hoặc đã có ca cùng giờ không thêm được.
 - Từ v720: dòng cuối màn nói đúng tình trạng tuần đang xem: chưa có ca nào, còn đăng ký chưa nhận, còn nháp, hay đã gửi hết kèm số ca.
-- Từ v807: hàng Bộ phận có chip [[Tất cả]] đứng đầu. Chọn Tất cả thì thấy ca của mọi bộ phận mình được xếp ở điểm đang chọn; [[Thêm người]] hiện đủ người các bộ phận đó, mỗi người kèm tên bộ phận. Ca riêng của một bộ phận chỉ nhận người bộ phận đó. Gửi lịch, Chép tuần trước, Nhận hết, Mẫu lịch, Xuất Excel và định biên từng ca vẫn làm khi chọn một bộ phận.
+- Từ v807: hàng Bộ phận có chip [[Tất cả]] đứng đầu. Chọn Tất cả thì thấy ca của mọi bộ phận mình được xếp ở điểm đang chọn; [[Thêm người]] hiện đủ người các bộ phận đó, mỗi người kèm tên bộ phận. Ca riêng của một bộ phận chỉ nhận người bộ phận đó. Mẫu lịch, Xuất Excel và định biên từng ca làm khi chọn một bộ phận.
+- Từ v948: đang chọn [[Tất cả]] vẫn bấm được [[Gửi lịch cả tuần]], [[Chép tuần trước]], [[Nhận hết]]. Ba nút làm cho mọi bộ phận mình được xếp ở điểm đang chọn, không đụng điểm khác. Trước khi gửi, hộp hỏi lại ghi rõ số ca của từng bộ phận.
 
 ## Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
 Từ khoá: bảng chấm công, bảng công tháng, sửa giờ chấm, khoá kỳ, xuất bảng công

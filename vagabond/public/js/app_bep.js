@@ -30336,7 +30336,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '944';
+var APPVER = '957';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -98418,7 +98418,8 @@ var xepLuot = 0;
 
 /* ---------- #762 chip Tất cả ở hàng Bộ phận (anh Việt 14/12/2026) ----------
    Tất cả là cờ lọc riêng (xepS.tat_ca), không phải mã bộ phận: xem mọi bộ phận được phép ở điểm đang
-   chọn. Định biên từng ca, Mẫu lịch, Chép tuần trước, Nhận hết, Gửi lịch, Xuất Excel vẫn theo từng bộ phận. */
+   chọn. v948: Gửi lịch, Chép tuần trước, Nhận hết làm được cho mọi bộ phận đang xem; Định biên từng ca,
+   Mẫu lịch, Xuất Excel vẫn theo từng bộ phận. */
 function xepTenBp(kq, ma) {
   var b = (kq.ds_bo_phan || []).filter(function (x) { return x.ma === ma; })[0];
   return b ? b.ten : (ma || 'Chưa có bộ phận');
@@ -98456,6 +98457,14 @@ function xepNguoiChoCa(kq, c, ngay) {
     var phu = [+kq.tat_ca ? xepTenBp(kq, n.bo_phan) : '', n.loai_nv || '', dem[n.ho_ten + '|' + n.bo_phan] > 1 ? n.nhan_vien : ''].filter(Boolean).join(' · ');
     return { value: n.nhan_vien, label: n.ho_ten + (ly ? ' (không thêm được)' : ''), phu: ly ? ly + (phu ? ' · ' + phu : '') : phu, mo: !!ly };
   });
+}
+
+/* THUẦN v948: đếm dòng theo bộ phận để hỏi lại trước khi gửi: "Phục vụ 5, Pha chế 3 và 2 bộ phận nữa". */
+function xepDemBp(kq, tt) {
+  var dem = {}, ds = (kq.dong || []).filter(function (r) { return r.trang_thai === tt; });
+  ds.forEach(function (r) { dem[r.bo_phan] = (dem[r.bo_phan] || 0) + 1; });
+  var ma = Object.keys(dem).sort(function (a, b) { return dem[b] - dem[a] || (xepTenBp(kq, a) < xepTenBp(kq, b) ? -1 : 1); });
+  return { so: ds.length, chu: ma.slice(0, 4).map(function (b) { return xepTenBp(kq, b) + ' ' + dem[b]; }).join(', ') + (ma.length > 4 ? ' và ' + (ma.length - 4) + ' bộ phận nữa' : '') };
 }
 
 /* THUẦN: ngày trong tuần còn ca thiếu người (theo số người cần của ca). */
@@ -98537,8 +98546,8 @@ function xepVe() {
   var nhap = (kq.dong || []).filter(function (r) { return r.trang_thai === 'Nháp'; }).length;
   var soDk = (kq.dong || []).filter(function (r) { return r.trang_thai === 'Đăng ký'; }).length;
   var bangDk = soDk ? '<div class="card" style="padding:12px 16px;display:flex;flex-direction:row;align-items:center;gap:10px;background:#fffaeb">' +
-    '<div style="flex:1;min-width:0;font-size:14px;line-height:1.45"><b>' + soDk + ' ca nhân viên tự đăng ký</b> trong tuần, chưa vào lịch.' + (tatCa ? ' Nhận từng ca bên dưới, hoặc chọn một bộ phận để Nhận hết.' : '') + '</div>' +
-    (tatCa ? '' : '<button type="button" class="btn" data-xlnhanhet="1" style="margin:0;width:auto;min-height:44px;padding:0 14px">Nhận hết</button>') + '</div>' : '';
+    '<div style="flex:1;min-width:0;font-size:14px;line-height:1.45"><b>' + soDk + ' ca nhân viên tự đăng ký</b> trong tuần, chưa vào lịch.</div>' +
+    '<button type="button" class="btn" data-xlnhanhet="1" style="margin:0;width:auto;min-height:44px;padding:0 14px">Nhận hết</button></div>' : '';
   var tuan = '<div class="card" style="padding:6px 8px;display:flex;flex-direction:row;align-items:center"><button type="button" data-xltuan="-7" aria-label="Tuần trước" style="min-width:44px;min-height:44px;border:0;background:none;font-size:20px;cursor:pointer">‹</button>' +
     '<div style="flex:1;text-align:center;font-size:15px;font-weight:700">Tuần ' + ccDm(s.tuan) + ' - ' + ccDm(ccCong(s.tuan, 6)) + '</div>' +
     '<button type="button" data-xltuan="7" aria-label="Tuần sau" style="min-width:44px;min-height:44px;border:0;background:none;font-size:20px;cursor:pointer">›</button></div>';
@@ -98549,14 +98558,13 @@ function xepVe() {
     '<div style="display:flex;flex-direction:row;gap:8px;margin-top:10px"><button type="button" data-xlmau="xep" style="flex:1;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid #98a2b3;background:#fff;color:#175cd3;font-size:14px;font-weight:700;cursor:pointer' + (soMau ? '' : ';opacity:.45') + '"' + (soMau ? '' : ' disabled') + '>Xếp theo mẫu</button>' +
     '<button type="button" data-xlmau="luu" style="flex:1;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid #98a2b3;background:#fff;color:#175cd3;font-size:14px;font-weight:700;cursor:pointer">Lưu thành mẫu</button></div>' +
     (soMau ? '<button type="button" data-xlmau="xoa" style="width:100%;min-height:44px;margin-top:6px;border:0;background:none;color:#b42318;font-size:14px;font-weight:700;cursor:pointer">Xoá bớt mẫu</button>' : '') + '</div>';
-  /* #762: xem Tất cả thì các thao tác cả tuần theo bộ phận ẩn; lời giải thích là khối chỉ đọc nên thu một dòng, bấm mới mở,
+  /* #762: xem Tất cả thì Mẫu lịch, Xuất Excel, định biên từng ca ẩn; lời giải thích là khối chỉ đọc nên thu một dòng, bấm mới mở,
      đặt DƯỚI các thẻ ca (luật 17 bep/AGENTS.md: không lấn chỗ + Thêm người). */
   var giuaTc = '<details class="card" data-xltcghi="1" style="padding:0 16px"><summary style="min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:700;color:#175cd3;cursor:pointer">Đang xem tất cả bộ phận · Xem cách dùng</summary>' +
-    '<div style="font-size:13px;line-height:1.5;color:var(--ui-text-2,#475467);padding:0 0 12px">Thêm, bỏ người từng ca được ngay. Định biên từng ca, Mẫu lịch, Chép tuần trước, Gửi lịch cả tuần và Xuất Excel làm theo từng bộ phận: chọn một bộ phận ở trên. Chấm đỏ dưới ngày là có bộ phận còn thiếu người.</div></details>';
+    '<div style="font-size:13px;line-height:1.5;color:var(--ui-text-2,#475467);padding:0 0 12px">Thêm, bỏ người, Chép tuần trước, Nhận hết và Gửi lịch cả tuần làm cho mọi bộ phận đang xem ở điểm này. Định biên từng ca, Mẫu lịch và Xuất Excel làm theo từng bộ phận: chọn một bộ phận ở trên. Chấm đỏ dưới ngày là có bộ phận còn thiếu người.</div></details>';
   var k = frame('Xếp lịch', xepLoc(kq) + tuan + (tatCa ? '' : mau + nsNutXuat('data-xlxuat="1"', 'Xuất Excel lịch tuần')) + bangDk + ngay + the + (tatCa ? giuaTc : '') + '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:4px 16px">' +
     h(xepChanMan(kq.dong)) + '</div><div style="height:20px"></div>', {
-    footer: tatCa ? '<div style="font-size:13px;line-height:1.45;color:var(--ui-text-2,#475467);padding:4px 4px 0">Chọn một bộ phận ở trên để Gửi lịch cả tuần hoặc Chép tuần trước.</div>' :
-      '<div style="display:flex;flex-direction:row;gap:8px"><button type="button" class="btn gh" data-xlchep="1" style="flex:1;min-height:48px">Chép tuần trước</button>' +
+    footer: '<div style="display:flex;flex-direction:row;gap:8px"><button type="button" class="btn gh" data-xlchep="1" style="flex:1;min-height:48px">Chép tuần trước</button>' +
       '<button type="button" class="btn" data-xlgui="1" style="flex:1;min-height:48px"' + (nhap ? '' : ' disabled') + '>Gửi lịch cả tuần</button></div>'
   });
   k.onclick = xepBam;
@@ -98598,7 +98606,9 @@ async function xepBam(e) {
     }, muc.length > 7);
     return;
   }
-  var viec = null, ts = { tuan: xepS.tuan, diem: xepS.diem, bo_phan: xepS.bo_phan };
+  var viec = null, ts = { tuan: xepS.tuan, diem: xepS.diem, bo_phan: xepS.bo_phan }, tc = !!xepS.tat_ca;
+  /* v948: thao tác cả tuần kèm cờ Tất cả; máy chủ tự tính các bộ phận được phép ở điểm này. */
+  var tsTuan = tc ? { tuan: xepS.tuan, diem: xepS.diem, bo_phan: '', tat_ca: 1 } : ts;
   if ((t = e.target.closest('[data-xlmau]'))) {
     if (t.getAttribute('data-xlmau') === 'xep') {
       sheet('Xếp tuần ' + ccDm(xepS.tuan) + ' theo mẫu', (kq.mau || []).map(function (m) { return { value: m.ma, label: m.ten, phu: m.so_ca + ' ca · lưu ngày ' + ccDm(m.ngay_luu) }; }), '', async function (it) {
@@ -98635,15 +98645,16 @@ async function xepBam(e) {
   if ((t = e.target.closest('[data-xlbo]'))) { viec = ['vagabond.cham_cong.xep_bo', { ma: t.getAttribute('data-xlbo') }]; }
   else if ((t = e.target.closest('[data-xlnhan]'))) { viec = ['vagabond.cham_cong.xep_nhan', { ma: t.getAttribute('data-xlnhan') }]; }
   else if (e.target.closest('[data-xlnhanhet]')) {
-    if (!await hoiCo('Nhận hết đăng ký tuần này?', 'Các ca nhân viên đăng ký vào lịch dạng nháp. Trùng giờ hoặc đang nghỉ thì bỏ qua. Xong bấm Gửi lịch cả tuần.', 'Nhận hết')) return;
-    viec = ['vagabond.cham_cong.xep_nhan_het', ts];
+    if (!await hoiCo('Nhận hết đăng ký tuần này?', (tc ? 'Của tất cả bộ phận đang xem: ' + xepDemBp(kq, 'Đăng ký').chu + '. ' : '') + 'Các ca nhân viên đăng ký vào lịch dạng nháp. Trùng giờ hoặc đang nghỉ thì bỏ qua. Xong bấm Gửi lịch cả tuần.', 'Nhận hết')) return;
+    viec = ['vagabond.cham_cong.xep_nhan_het', tsTuan];
   }
   else if (e.target.closest('[data-xlchep]')) {
-    if (!await hoiCo('Chép lịch tuần trước?', 'Các ca tuần trước của bộ phận này được chép sang tuần ' + ccDm(xepS.tuan) + ' dạng nháp. Người đã nghỉ, đã có ca cùng giờ thì bỏ qua.', 'Chép lịch')) return;
-    viec = ['vagabond.cham_cong.chep_tuan_truoc', ts];
+    if (!await hoiCo('Chép lịch tuần trước?', 'Các ca tuần trước ' + (tc ? 'của tất cả bộ phận đang xem' : 'của bộ phận này') + ' được chép sang tuần ' + ccDm(xepS.tuan) + ' dạng nháp. Người đã nghỉ, đã có ca cùng giờ thì bỏ qua.', 'Chép lịch')) return;
+    viec = ['vagabond.cham_cong.chep_tuan_truoc', tsTuan];
   } else if (e.target.closest('[data-xlgui]')) {
-    if (!await hoiCo('Gửi lịch cả tuần?', 'Nhân viên thấy ca trong Lịch làm việc ngay sau khi gửi.', 'Gửi lịch')) return;
-    viec = ['vagabond.cham_cong.gui_lich', ts];
+    var gd = xepDemBp(kq, 'Nháp');
+    if (!await hoiCo(tc ? 'Gửi ' + gd.so + ' ca của tất cả bộ phận?' : 'Gửi lịch cả tuần?', (tc ? gd.chu + '. ' : '') + 'Nhân viên thấy ca trong Lịch làm việc ngay sau khi gửi.', 'Gửi lịch')) return;
+    viec = ['vagabond.cham_cong.gui_lich', tsTuan];
   }
   if (!viec) return;
   xepDang = 1;
