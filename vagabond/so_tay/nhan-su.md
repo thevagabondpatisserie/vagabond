@@ -522,13 +522,57 @@ Từ khoá: cài đặt hồ sơ nhân sự, mục bắt buộc, ẩn mục, né
 | Kế toán, giám đốc | Nhân sự, Cài đặt nhân sự, nhóm Hồ sơ nhân sự | [[Lưu cài đặt]] |
 
 **Các bước**
-1. Bấm từng mục (ví dụ Giấy khám sức khoẻ), chọn Bắt buộc, Không bắt buộc hoặc Ẩn.
+1. Bấm từng mục (ví dụ Giấy khám sức khoẻ), chọn Bắt buộc, Bổ sung trong 30 ngày, Không bắt buộc hoặc Ẩn.
 2. Ghi cạnh dài và dung lượng ảnh, số ngày nhắc, số ngày giữ giấy tờ sau khi nghỉ việc.
 3. Bấm [[Lưu cài đặt]].
 
 **Lưu ý**
+- Mục người mới hay chuẩn bị không kịp thì chọn Bổ sung trong 30 ngày: xem mục Bổ sung hồ sơ trong 30 ngày sau khi vào làm.
 - Ô để trống dùng mặc định: 1.600 điểm ảnh, 500 KB, nhắc 1 ngày, giữ 30 ngày, nhắc hết hạn 30 ngày.
 - Ghi 0 ngày nhắc là không nhắc. Ngày sinh luôn bắt buộc vì hồ sơ Nhân viên cần.
+
+## Bổ sung hồ sơ trong 30 ngày sau khi vào làm
+Từ khoá: bổ sung hồ sơ, 30 ngày, hồ sơ còn thiếu, nhắc hồ sơ, quá hạn hồ sơ, đi làm gấp, email nhận bảng lương
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc chọn mức; nhân viên bổ sung | Cài đặt nhân sự, nhóm Hồ sơ nhân sự; Chấm công | [[Lưu cài đặt]] [[Lưu phần này]] |
+
+**Kế toán, giám đốc**
+1. Mở Cài đặt nhân sự, bấm Mục hồ sơ bắt buộc và ẩn, bấm mục cần (ví dụ Sơ yếu lý lịch), chọn Bổ sung trong 30 ngày.
+2. Bấm [[Lưu cài đặt]]. Chưa chọn mức này cho mục nào thì mục đó giữ như cũ.
+
+**Nhân viên**
+1. Thiếu các mục này vẫn bấm được [[Gửi duyệt]] và đi làm.
+2. Mở Chấm công, bấm thẻ Hồ sơ còn thiếu ở đầu màn.
+3. Bấm phần có nhãn Bổ sung sau, điền hoặc tải tệp, bấm [[Lưu phần này]]. Đủ hết thì thẻ tự mất.
+
+**Lưu ý**
+- Hạn là 30 ngày từ ngày vào làm. Người vào làm từ trước thì tính từ ngày lưu mức này hoặc ngày được mời làm hồ sơ, lấy ngày muộn hơn.
+- Thẻ ghi rõ: hết hạn mà chưa đủ sẽ không được chấm công nữa. Quá hạn thì thẻ đỏ. Máy chỉ cảnh báo, chưa khoá nút chấm công.
+- Quá hạn thì Kế toán thấy dòng Nhân viên quá hạn bổ sung hồ sơ ở Việc cần làm, và nhận tin Zalo lúc 08:20, nhắc lại mỗi 7 ngày.
+- Người mời bằng số điện thoại chưa có email cũng được nhắc, để nhận bảng lương và hợp đồng gửi ký.
+- Hồ sơ đã duyệt chỉ điền thêm ô còn trống. Tải nhầm tệp: xem mục Thay tệp tải nhầm khi hồ sơ đã duyệt.
+
+## Thay tệp tải nhầm khi hồ sơ đã duyệt
+Từ khoá: tải nhầm tệp, thay giấy tờ, tải lại ảnh, ảnh mờ, cho tải lại, hồ sơ đã duyệt
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Nhân viên; Kế toán, giám đốc | Hồ sơ nhân sự, phần có tệp cần thay | [[Tải lại]] [[Cho tải lại]] [[Giữ tệp này]] |
+
+**Nhân viên**
+1. Tệp tự tải sau khi hồ sơ đã duyệt: trong 24 giờ mở lại phần đó, bấm [[Tải lại]].
+2. Quá 24 giờ, hoặc tệp đã có lúc duyệt: nhờ Kế toán cho tải lại.
+3. Được cho tải lại thì màn Chấm công nhắc. Bấm thẻ, mở phần có nhãn Cần tải lại, bấm [[Tải lại]].
+
+**Kế toán, giám đốc**
+1. Mở Nhân sự, Nhân viên, chọn người, mở hồ sơ, bấm phần có tệp sai.
+2. Bấm [[Cho tải lại]] ở đúng tệp, ghi lý do. Bấm nhầm thì bấm [[Giữ tệp này]].
+
+**Lưu ý**
+- Chỉ tệp được chọn mở lại, các ô và tệp khác vẫn khoá. Tệp cũ giữ tới khi có tệp mới.
+- Mỗi lần thay đều ghi trong Nhật ký của hồ sơ.
 
 ## Đánh giá thử việc và báo Phòng Nhân sự ký hợp đồng
 Từ khoá: thử việc, đánh giá thử việc, pass thử việc, đạt thử việc, ký hợp đồng chính thức, kết thúc thử việc, Adecco, Phòng Nhân sự

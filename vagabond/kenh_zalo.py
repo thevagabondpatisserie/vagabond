@@ -423,6 +423,9 @@ TIN = {
 		"Khoá kỳ xong: đã gửi tệp tính lương (người nhận, số người), hoặc lỗi kèm lý do để Kế toán bấm Gửi lại.", "viec", "tuyen_dung"),
 	"ns_bien_dong": ("Nhân sự", "Phiếu biến động nhân sự chờ duyệt",
 		"Quản lý vừa đề xuất nghỉ việc, đổi lương, phụ cấp hay chức vụ của một người: chờ Kế toán hoặc giám đốc duyệt.", "viec", "tuyen_dung"),
+	# v943 (anh Việt 22/12/2026): ho_so_qua_han.bao_ke_toan.
+	"ns_ho_so_qua_han": ("Nhân sự", "Nhân viên quá hạn bổ sung hồ sơ (08:20)",
+		"Nhân viên quá hạn 30 ngày mà hồ sơ còn thiếu, nhắc lại mỗi 7 ngày: tên người, link mở đúng hồ sơ.", "viec", "tuyen_dung"),
 	# v644 (anh Việt duyệt 07/11/2026): bánh đưa lên web chờ Marketing thêm ảnh (banh_web.py).
 	"mkt_banh_cho_anh": ("Marketing", "Bánh mới chờ ảnh trên web",
 		"Ngay khi có người bấm Đưa lên web, và 08:41 mỗi sáng còn bánh chưa có ảnh: khách chưa thấy các bánh này.", "viec", "don_web"),
@@ -495,6 +498,8 @@ DIEU_KIEN = {
 	"banh_cho_anh": "vagabond.banh_web.con_cho_anh",
 	# v802: phiếu điều chuyển trong tin đã được kho nhận xác nhận hết (hoặc huỷ) thì bỏ.
 	"dc_chua_nhan": "vagabond.tin_kho.con_chua_nhan",
+	# v943: nhân viên đã bổ sung đủ hồ sơ thì bỏ tin.
+	"ho_so_qua_han": "vagabond.ho_so_qua_han.con_qua_han",
 	# v930: hồ sơ thanh toán đã sang bước khác thì bỏ tin của bước cũ.
 	"hstt_cho_ke_toan": "vagabond.tin_ho_so_tt.con_cho_ke_toan",
 	"hstt_cho_giam_doc": "vagabond.tin_ho_so_tt.con_cho_giam_doc",
@@ -509,6 +514,7 @@ DIEU_KIEN = {
 SOAN_LAI = {
 	"viec_chua_xong": "vagabond.cong_viec.soan_lai_nhac",
 	"dc_chua_nhan": "vagabond.tin_kho.soan_lai_chua_nhan",
+	"ho_so_qua_han": "vagabond.ho_so_qua_han.soan_lai",
 }
 BO_QUA = "Bỏ qua (đã xử lý)"
 CHO_GUI = "Chờ gửi"
