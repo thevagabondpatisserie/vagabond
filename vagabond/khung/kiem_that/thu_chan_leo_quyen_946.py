@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v945 trên ERPNext thật: người giữ gói Giám đốc vận hành (có Quản lý người dùng) không lên được Giám đốc.
+"""v946 trên ERPNext thật: người giữ gói Giám đốc vận hành (có Quản lý người dùng) không lên được Giám đốc.
 
 Chỉ tạo và đổi tài khoản giả của ca.
 """
@@ -33,7 +33,7 @@ def _bi_chan(ten, goi, chu):
 	dung("%s phải bị chặn" % ten, False)
 
 
-@ca("v945 Quản lý người dùng trên ERPNext thật: không cấp quyền giám đốc cho mình, người khác hay lời mời; Giám đốc cấp được")
+@ca("v946 Quản lý người dùng trên ERPNext thật: không cấp quyền giám đốc cho mình, người khác hay lời mời; Giám đốc cấp được")
 def _leo_quyen():
 	co = set(frappe.get_all("Role", filters={"disabled": 0}, pluck="name"))
 	for v in (nd.VAI_QLND, nd.ROLE_GIAM_DOC, "AP Giám đốc", "Accounts Manager"):

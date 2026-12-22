@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v945
+## v946
 - Đổi gói chức vụ và phân quyền cho nhân viên
 Mới: Chỉ Giám đốc, Chủ công ty cấp hoặc gỡ được quyền giám đốc; người quản lý người dùng không tự thêm quyền cho chính mình. | Đổi gói chức vụ và phân quyền cho nhân viên
 

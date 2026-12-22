@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v945: người chỉ giữ Quản lý người dùng không cấp được quyền giám đốc, không tự thêm quyền cho mình.
+"""v946: người chỉ giữ Quản lý người dùng không cấp được quyền giám đốc, không tự thêm quyền cho mình.
 
 Anh Việt 22/12/2026. Các ca đổi quyền chạy THẬT dat_goi, sua_quyen_le, moi qua cửa _chan_leo_quyen
 (lớp giả _Canh của bộ cũ tắt cửa này, nên ở đây trả cửa thật lại).
@@ -15,7 +15,7 @@ GD = {nd.ROLE_GIAM_DOC, nd.VAI_QLND}
 QT = {nd.VAI_QUAN_TRI}
 
 
-@ca("v945 phép chặn: quyền giám đốc với mọi tài khoản, thêm quyền cho chính mình, gỡ bớt của mình thì được")
+@ca("v946 phép chặn: quyền giám đốc với mọi tài khoản, thêm quyền cho chính mình, gỡ bớt của mình thì được")
 def _phep():
 	f = nd.loi_leo_quyen
 	for v in sorted(nd.VAI_CAP_GD):
@@ -48,7 +48,7 @@ def _chay(vai_toi, email, vai_dau, viec, toi="ql@vgb"):
 	return doc
 
 
-@ca("v945 đổi gói và chỉnh quyền lẻ: Quản lý người dùng không cấp được Giám đốc cho mình hay cho ai; Giám đốc cấp được")
+@ca("v946 đổi gói và chỉnh quyền lẻ: Quản lý người dùng không cấp được Giám đốc cho mình hay cho ai; Giám đốc cấp được")
 def _duong_ghi():
 	vh = set(G["gdvh"]["vai"])
 	nem("tự xếp gói Giám đốc", lambda: _chay(vh, "ql@vgb", vh, lambda: nd.dat_goi("ql@vgb", "giamdoc")))
@@ -60,7 +60,7 @@ def _duong_ghi():
 	la("Giám đốc cấp được gói Giám đốc", _chay(GD, "a@vgb", set(), lambda: nd.dat_goi("a@vgb", "giamdoc")).vai(), _vai("giamdoc"))
 
 
-@ca("v945 mời tài khoản mới với gói Giám đốc: chặn trước khi tạo tài khoản, thư mời không đi")
+@ca("v946 mời tài khoản mới với gói Giám đốc: chặn trước khi tạo tài khoản, thư mời không đi")
 def _moi():
 	tao = []
 	cu_gv = nd.frappe.db.get_value

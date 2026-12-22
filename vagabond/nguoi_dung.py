@@ -925,7 +925,7 @@ def loi_leo_quyen(vai_toi, vai_moi, vai_cu, la_minh=False):
 	vai_toi: vai của người đang bấm. vai_moi, vai_cu: vai của tài khoản bị đổi, sau và trước.
 	la_minh: đang đổi quyền của chính mình.
 
-	v945 (anh Việt 22/12/2026): người chỉ giữ Quản lý người dùng từng tự xếp được gói Giám đốc.
+	v946 (anh Việt 22/12/2026): người chỉ giữ Quản lý người dùng từng tự xếp được gói Giám đốc.
 	Vai giám đốc chặn với MỌI tài khoản chứ không riêng mình, không thì cấp cho một tài khoản
 	khác rồi đăng nhập vào đó là qua. Với chính mình thì chặn thêm mọi quyền (như gói Kế toán).
 	"""
