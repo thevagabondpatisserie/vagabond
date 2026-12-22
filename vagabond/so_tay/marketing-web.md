@@ -426,7 +426,7 @@ Từ khoá: điền giúp, điền tự động, điền cả bài, đỡ thao t
 **Lưu ý**
 - Nút không duyệt, không đăng bài. Luôn đọc lại chữ trước khi duyệt.
 - Mỗi lần bấm dùng tối đa hai lượt AI trong số lượt của tháng.
-- Báo chữ các kênh chưa soạn được: các ô khác đã lưu, bấm lại nút để điền nốt phần chữ.
+- Báo chữ các kênh chưa soạn được: các ô khác đã lưu. Bấm [[✨ Điền tiếp ô còn trống]] ngay dưới bảng để điền nốt phần chữ.
 - Story không có nút này vì chữ in sẵn trên ảnh.
 
 ## Đặt tiêu đề và chọn chủ đề gợi ý cho bài đăng

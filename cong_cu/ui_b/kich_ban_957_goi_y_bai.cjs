@@ -33,6 +33,12 @@ function duDien() {
   d['vagabond.bai_dang.soan_ai'] = bai(Object.assign({}, DIEN, { ban_luu: 6, kenh_trong: [], ban: { fb: { chu: 'Bàn tiệc nhỏ của tiệm đã lên đèn.' }, ig: { chu: 'Mùa lễ ở tiệm.' } } }));
   return d;
 }
+/* Lượt soạn chữ chưa xong: kênh vẫn trống, nút điền tiếp nằm dưới bảng. */
+function duDienDo() {
+  var d = duDien();
+  d['vagabond.bai_dang.soan_ai'] = { message: Object.assign({ xung_dot: 1 }, bai(DIEN).message) };
+  return d;
+}
 async function moBai(t) {
   await t.click('.gt[data-nhom="KHG"]'); await t.waitForSelector('[data-go="BAIDANG"]'); await t.click('[data-go="BAIDANG"]');
   await t.click('[data-bdxem="bt"]'); await t.waitForSelector('[data-bdbai]'); await t.click('[data-bdbai]'); await t.waitForSelector('[data-bdman]', { state: 'attached' }); await t.waitForTimeout(400);
@@ -47,5 +53,6 @@ module.exports = [
   m('957-5-story', bai({ kieu: 'Story', y_chinh: '', tieu_de: '', kenh_chon: ['fb'], goi_y_cd: [Object.assign({ vi: 'Kiểu bài là Story' }, CD.ds[1])] })),
   m('957-6-da-dang', bai({ sua: false, trang_thai: 'Đã đăng', tieu_de: 'Bàn tiệc Giáng sinh ở tiệm', ten_tay: 1, goi_y_cd: [] })),
   m('957-7-nut-dien', bai(), async function (t) { await t.evaluate(function () { document.querySelector('[data-bddien]').scrollIntoView({ block: 'center' }); }); }),
-  Object.assign(m('957-8-da-dien', bai(), async function (t) { await t.click('[data-bddien]'); await t.waitForSelector('[data-bdandien]'); await t.evaluate(function () { document.querySelector('[data-bdandien]').scrollIntoView({ block: 'center' }); }); }), { du_lieu: duDien() })
+  Object.assign(m('957-8-da-dien', bai(), async function (t) { await t.click('[data-bddien]'); await t.waitForSelector('[data-bdandien]'); await t.evaluate(function () { document.querySelector('[data-bdandien]').scrollIntoView({ block: 'center' }); }); }), { du_lieu: duDien() }),
+  Object.assign(m('957-9-dien-do', bai(), async function (t) { await t.click('[data-bddien]'); await t.waitForSelector('[data-bdandien]'); await t.evaluate(function () { document.querySelector('[data-bdandien]').scrollIntoView({ block: 'center' }); }); }), { du_lieu: duDienDo() })
 ];

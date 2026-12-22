@@ -89327,12 +89327,14 @@ function bdKhoiGoiYCd(bai) {
 function bdConTrong(bai) { return !bai.ten_tay || !bai.chu_de || !(bai.the || []).length || !bai.hen_luc || (bai.kenh_trong || []).length > 0; }
 function bdKhoiDien(bai) {
   var da = BD.vuaDien[bai.name];
-  if (da) return '<div style="margin:4px 6px 10px;padding:10px 12px 4px;border-radius:14px;background:#E4F9FD;color:#05323C"><div style="font-size:14px;font-weight:800;margin-bottom:6px">' +
-    (da.length ? 'Hệ thống vừa điền ' + da.length + ' ô. Đọc lại, sửa chỗ chưa ưng rồi gửi duyệt.' : 'Các ô đã đủ hoặc chưa có căn cứ để điền thêm.') + '</div>' +
+  /* Bảng đã điền KHÔNG thay nút: còn ô trống (lượt soạn chữ lỗi, hết giờ) thì nút vẫn nằm dưới
+     bảng để bấm tiếp, chỉ điền chỗ còn thiếu (Codex #944). */
+  var bang = !da ? '' : '<div style="margin:4px 6px 10px;padding:10px 12px 4px;border-radius:14px;background:#E4F9FD;color:#05323C"><div style="font-size:14px;font-weight:800;margin-bottom:6px">' +
+    (da.length ? 'Hệ thống vừa điền ' + da.length + ((bai.kenh_trong || []).length ? ' ô, còn thiếu chữ ' + bai.kenh_trong.map(function (k) { return bdKenh(k).ten; }).join(', ') + '.' : ' ô. Đọc lại, sửa chỗ chưa ưng rồi gửi duyệt.') : 'Các ô đã đủ hoặc chưa có căn cứ để điền thêm.') + '</div>' +
     da.map(function (x) { return '<div style="display:flex;gap:8px;font-size:13.5px;line-height:1.45;padding:3px 0"><b style="flex:0 0 76px">' + h(x[0]) + '</b><span style="flex:1;min-width:0;overflow-wrap:anywhere">' + h(x[1]) + '</span></div>'; }).join('') +
     '<button data-bdandien="1" style="min-height:44px;border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:#0B7C93;padding:0;cursor:pointer">Đã xem, ẩn bảng này</button></div>';
-  if (!bdConTrong(bai)) return '';
-  return '<button class="btn" data-bddien="1" style="margin:6px 6px 0;width:calc(100% - 12px);min-height:48px;font-size:15px">✨ Điền giúp cả bài</button>' +
+  if (!bdConTrong(bai)) return bang;
+  return bang + '<button class="btn" data-bddien="1" style="margin:6px 6px 0;width:calc(100% - 12px);min-height:48px;font-size:15px">' + (da ? '✨ Điền tiếp ô còn trống' : '✨ Điền giúp cả bài') + '</button>' +
     '<div style="font-size:13px;color:#667085;margin:6px 8px 10px;line-height:1.45">Điền các ô còn trống: tiêu đề, chủ đề, thẻ, kênh, giờ đăng, chân bài, chữ từng kênh. Ô bạn đã điền giữ nguyên.</div>';
 }
 async function bdDienGiup() {
@@ -89350,13 +89352,14 @@ async function bdDienGiup() {
   if (trong.length) {
     try {
       var d2 = await api(BD_P + 'soan_ai', { ma: ma, ban_luu: dl.bai.ban_luu, chi_trong: 1 });
-      if (d2.xung_dot) toast('Bài vừa được sửa ở máy khác nên chữ các kênh chưa điền. Bấm Điền giúp cả bài lần nữa.', 4500);
+      if (d2.xung_dot) toast('Bài vừa được sửa ở máy khác nên chữ các kênh chưa điền. Bấm Điền tiếp ô còn trống.', 4500);
       else da = da.concat([['Chữ kênh', trong.map(function (k) { return bdKenh(k).ten; }).join(', ')]]);
       dl = d2;
     } catch (e) { toast('Đã điền các ô, riêng chữ các kênh chưa soạn được: ' + (errMsg(e) || 'thử lại sau ít phút.'), 5000); }
   }
   busy(false);
-  BD.vuaDien[ma] = da;
+  /* Bấm tiếp khi bảng còn mở: giữ dòng của lần trước, ô trùng tên lấy lần mới. */
+  BD.vuaDien[ma] = (BD.vuaDien[ma] || []).filter(function (x) { return !da.some(function (m) { return m[0] === x[0]; }); }).concat(da);
   bdVeLai(dl);
 }
 async function bdGoiYAi() {
@@ -89444,7 +89447,7 @@ async function scrBaiDangSoan(ma, dl) {
     (khoa ? '<div style="order:3">' + bdViecDangTay(bai) + '</div>' : '') +
     (!khoa && !story ? '<div style="order:4"><div style="font-size:13px;font-weight:800;color:#667085;margin:14px 2px 6px">TIÊU ĐỀ VÀ NỘI DUNG GỐC</div>' +
       '<div class="card" style="padding:4px 4px 8px">' + bdKhoiTen(bai, false, true) + '<div style="border-top:1px solid #f2f4f7;margin:4px 6px"></div><textarea id="bdY" rows="' + Math.min(14, Math.max(3, dongY + 1)) + '" placeholder="Gõ hoặc dán nội dung: món, dịp, câu chuyện, ưu đãi nếu có. AI viết chữ từng kênh theo đúng nội dung này." style="display:block;width:100%;box-sizing:border-box;border:0;padding:8px 10px;font:inherit;font-size:15px;line-height:1.5;resize:vertical">' + h(bai.y_chinh || '') + '</textarea>' +
-      '<div id="bdGoiYO">' + bdKhoiGoiYCd(bai) + '</div>' + bdKhoiDien(bai) +
+      '<div id="bdGoiYO">' + bdKhoiGoiYCd(bai) + '</div><div id="bdDienO">' + bdKhoiDien(bai) + '</div>' +
       '<div id="bdLechO">' + bdKhoiLech(bai) + '</div>' +
       '<div style="border-top:1px solid #f2f4f7;margin:4px 6px 0;padding-top:6px"><div style="font-size:13px;font-weight:700;color:#667085;padding:0 4px">Muốn AI viết thế nào (không bắt buộc)</div>' +
       '<textarea id="bdYc" rows="2" placeholder="Ví dụ: giọng khoa học, kể nguồn gốc Ruby Chocolate; Facebook dài, Threads một câu." style="display:block;width:100%;box-sizing:border-box;border:0;padding:6px 4px;font:inherit;font-size:15px;line-height:1.5;resize:vertical">' + h(bai.yeu_cau_ai || '') + '</textarea></div>' +
@@ -89516,7 +89519,7 @@ async function scrBaiDangSoan(ma, dl) {
     if ((t = e.target.closest('[data-bdsua]'))) return bdSuaTheoKiem(t.getAttribute('data-bdsua'));
     if (e.target.closest('[data-bdchude]')) return bdSheetChonChuDe();
     if (e.target.closest('[data-bddien]')) return bdMotLan(bdDienGiup);
-    if ((t = e.target.closest('[data-bdandien]'))) { delete BD.vuaDien[BD.bai.name]; t.parentNode.remove(); return; }
+    if ((t = e.target.closest('[data-bdandien]'))) { delete BD.vuaDien[BD.bai.name]; document.getElementById('bdDienO').innerHTML = bdKhoiDien(BD.bai); return; }
     if (e.target.closest('[data-bdgoiten]')) return bdMotLan(bdGoiYAi);
     if ((t = e.target.closest('[data-bdchonten]'))) {
       var tenMoi = bdAiGoi(BD.bai).tieu_de[+t.getAttribute('data-bdchonten')];

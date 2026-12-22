@@ -1482,6 +1482,28 @@ var MKT = ['Marketing'];
     bang('đủ ô thì không có nút', m.goc.querySelectorAll('[data-bddien]').length, 0);
   });
 
+  await ca('Codex #944 vòng 2: lượt soạn chữ lỗi thì vẫn thấy ô đã điền VÀ còn nút để điền tiếp kênh trống; ẩn bảng xong nút vẫn còn; bấm tiếp chỉ gọi kênh trống', async function () {
+    var sau = baiMau({ ban_luu: 7, tieu_de: 'Một', ten_tay: 1, the: ['noel'], hen_luc: '2026-12-23 07:30', chu_de: { ma: 'CD-7', ten: 'Không gian', bt: '', cta: [] }, kenh_trong: ['fb', 'ig'] });
+    var lan = 0, m = dungMoi(MKT, { xem: baiMau({ kenh_trong: ['fb', 'ig'] }),
+      dien_giup: function () { return Object.assign({}, sau, { da_dien: lan ? [] : [['Tiêu đề', 'Một']], goi_y: { y_chinh: '', tieu_de: [] } }); },
+      soan_ai: function () { if (lan++ < 2) throw new Error('hết thời gian'); return baiMau(Object.assign({}, sau.bai, { ban_luu: 8, kenh_trong: [] })); } });
+    await m.g.scrBaiDangSoan('BD-1');
+    bam(m, mot(m.goc, '[data-bddien]'));
+    await choDen(function () { return m.goc.querySelectorAll('[data-bdandien]').length === 1; });
+    bang('lỗi: còn nút', m.goc.querySelectorAll('[data-bddien]').length, 1);
+    dung('tên nút', chu(m.goc).indexOf('Điền tiếp ô còn trống') >= 0 && chu(m.goc).indexOf('Chữ kênh') < 0 && chu(m.goc).indexOf('còn thiếu chữ Facebook') >= 0);
+    bam(m, mot(m.goc, '[data-bddien]'));
+    await choDen(function () { return lan === 2; }); await cho(30);
+    dung('bấm tiếp lúc bảng còn mở: dòng lần trước còn', chu(m.goc).indexOf('vừa điền 1 ô') >= 0);
+    bam(m, mot(m.goc, '[data-bdandien]'));
+    bang('ẩn bảng: còn nút', [m.goc.querySelectorAll('[data-bdandien]').length, m.goc.querySelectorAll('[data-bddien]').length], [0, 1]);
+    dung('ẩn bảng: tên nút về như đầu', chu(m.goc).indexOf('Điền giúp cả bài') >= 0 && chu(m.goc).indexOf('Điền tiếp') < 0);
+    bam(m, mot(m.goc, '[data-bddien]'));
+    await choDen(function () { return m.goc.querySelectorAll('[data-bdandien]').length === 1; });
+    bang('bấm tiếp', goiTen(m, 'soan_ai').map(function (x) { return x.ts.chi_trong; }), [1, 1, 1]);
+    bang('đủ ô thì hết nút', m.goc.querySelectorAll('[data-bddien]').length, 0);
+  });
+
   await ca('v957 Điền giúp cả bài: sửa ở máy khác thì không soạn chữ tiếp; nội dung trống thì không gọi; đủ chữ thì chỉ một lượt', async function () {
     var m = dungMoi(MKT, { xem: baiMau({ kenh_trong: ['fb'] }), dien_giup: Object.assign({ xung_dot: 1 }, baiMau({ ban_luu: 9, kenh_trong: ['fb'] })) });
     await m.g.scrBaiDangSoan('BD-1');
