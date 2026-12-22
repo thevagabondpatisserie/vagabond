@@ -48,7 +48,22 @@ th small, .nh span { color:#4a5455; opacity:1; font-weight:400; }
 .vd td, .thong td.n, td.cu { background:#fff !important; }
 .ket tr.chinh td, td.vang, th.vang { background:#fff !important; border:3px solid #1d2324 !important; }
 .goi { display:block; font-size:8pt; line-height:1.15; color:#6b7576; font-style:italic; font-weight:400; }
+td.g::after { content:"g"; float:right; color:#8a9394; font-size:8.5pt; }
+.ket td.sz { padding:4px 6px; }
+.ket .size td { height:17px; border:1px solid #1d2324; padding:0 3px; font-size:8.5pt; text-align:center; font-weight:600; }
+.ket .size td.so { height:28px; text-align:right; vertical-align:bottom; font-weight:400; }
+.ket .size td.so::after { content:"cái"; color:#8a9394; font-size:8pt; }
+.khac { margin-top:4px; font-size:9pt; }
+.gach { display:inline-block; width:70px; border-bottom:1px solid #1d2324; }
 """
+
+# v975 (anh Việt 22/12): ô số cái in sẵn từng size để bếp chỉ điền số, đơn vị in sẵn (bếp từng
+# ghi "6 cái size 12 / 4 cái size 16" vào ô gram). Không theo size thì ghi số và đánh dấu đơn vị.
+CAC_SIZE = ("12", "14", "16", "18", "20")
+O_RA_CAI = ('  <tr><td class="n">Ra được bao nhiêu<small>ghi số vào ô đúng size. Không theo size thì ghi ở dòng dưới, đánh dấu đơn vị</small></td>'
+	'<td colspan="2" class="sz"><table class="size"><tr>%s<td>Size khác ...</td></tr><tr>%s<td class="so"></td></tr></table>'
+	'<div class="khac">Không theo size: <span class="gach"></span> &#9744; cái &#9744; tấm &#9744; khuôn &#9744; hũ</div></td></tr>') % (
+	"".join("<td>Size %s</td>" % z for z in CAC_SIZE), '<td class="so"></td>' * len(CAC_SIZE))
 
 MAU_CAN_ME = r'''<!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><title>Phiếu cân mẻ</title>
@@ -68,17 +83,17 @@ table { border-collapse: collapse; width: 100%; }
 h2 { font-size: 12pt; margin: 10px 0 4px; }
 h2 span { font-weight: 400; font-size: 9.5pt; color: #4a5455; }
 .nl th { background: #1d2324; color: #fff; font-size: 10pt; padding: 4px 6px; border: 1.2px solid #1d2324; }
-.nl td { border: 1.2px solid #1d2324; height: 29px; padding: 0 6px; font-size: 10pt; }
+.nl td { border: 1.2px solid #1d2324; height: 27px; padding: 0 6px; font-size: 10pt; }
 .nl td.stt { width: 7%; text-align: center; color: #4a5455; }
 .nl .c1 { width: 45%; } .nl .c2 { width: 20%; } .nl .c3 { width: 28%; }
 .vd td { color: #6b7576; font-style: italic; background: #fafafa; }
-.ket td { border: 1.2px solid #1d2324; height: 38px; padding: 0 8px; font-size: 10.5pt; }
+.ket td { border: 1.2px solid #1d2324; height: 34px; padding: 0 8px; font-size: 10.5pt; }
 .ket td.n { width: 50%; } .ket td.v { width: 38%; }
 .ket td.n small { display: block; font-size: 8.8pt; color: #4a5455; line-height: 1.25; }
 .ket tr.chinh td { background: #fff6dc; font-weight: 700; }
 .ket td.dv { width: 12%; text-align: center; color: #4a5455; }
 .ky { display: flex; gap: 16px; margin-top: 9px; }
-.ky div { flex: 1; border: 1.2px solid #1d2324; height: 66px; padding: 4px 8px; font-size: 9.5pt; color: #4a5455; }
+.ky div { flex: 1; border: 1.2px solid #1d2324; height: 58px; padding: 4px 8px; font-size: 9.5pt; color: #4a5455; }
 .chan { margin-top: 6px; font-size: 8.8pt; color: #4a5455; line-height: 1.35; }
 </style></head><body>
 <div class="dau">
@@ -101,24 +116,24 @@ h2 span { font-weight: 400; font-size: 9.5pt; color: #4a5455; }
   <tr><th>#</th><th class="c1">Nguyên liệu hoặc BTP<small>chép đúng tên ở Danh mục nguyên liệu, không viết tắt; BTP ghi cả mã</small></th><th class="c2">Cân lấy ra (g)<small>chỉ ghi số gram</small></th><th class="c3">Ghi chú<small>hàng thay thì ghi "thay ..."</small></th></tr>
   <tr class="vd"><td class="stt">VD</td><td>Dứa nguyên trái (cả vỏ, cuống)</td><td>1.500</td><td>2 trái</td></tr>
   <tr class="vd"><td class="stt">VD</td><td>Whipping cream Anchor</td><td>500</td><td>thay Elle &amp; Vire</td></tr>
-  <tr><td class="stt">1</td><td></td><td></td><td></td></tr>
-  <tr><td class="stt">2</td><td></td><td></td><td></td></tr>
-  <tr><td class="stt">3</td><td></td><td></td><td></td></tr>
-  <tr><td class="stt">4</td><td></td><td></td><td></td></tr>
-  <tr><td class="stt">5</td><td></td><td></td><td></td></tr>
-  <tr><td class="stt">6</td><td></td><td></td><td></td></tr>
-  <tr><td class="stt">7</td><td></td><td></td><td></td></tr>
-  <tr><td class="stt">8</td><td></td><td></td><td></td></tr>
-  <tr><td class="stt">9</td><td></td><td></td><td></td></tr>
-  <tr><td class="stt">10</td><td></td><td></td><td></td></tr>
-  <tr><td class="stt">11</td><td></td><td></td><td></td></tr>
+  <tr><td class="stt">1</td><td></td><td class="g"></td><td></td></tr>
+  <tr><td class="stt">2</td><td></td><td class="g"></td><td></td></tr>
+  <tr><td class="stt">3</td><td></td><td class="g"></td><td></td></tr>
+  <tr><td class="stt">4</td><td></td><td class="g"></td><td></td></tr>
+  <tr><td class="stt">5</td><td></td><td class="g"></td><td></td></tr>
+  <tr><td class="stt">6</td><td></td><td class="g"></td><td></td></tr>
+  <tr><td class="stt">7</td><td></td><td class="g"></td><td></td></tr>
+  <tr><td class="stt">8</td><td></td><td class="g"></td><td></td></tr>
+  <tr><td class="stt">9</td><td></td><td class="g"></td><td></td></tr>
+  <tr><td class="stt">10</td><td></td><td class="g"></td><td></td></tr>
+  <tr><td class="stt">11</td><td></td><td class="g"></td><td></td></tr>
   </table>
 
 <h2>2. Sau khi làm xong</h2>
 <table class="ket">
   <tr><td class="n">Phần bỏ đi<small>rìa cắt, vỏ, cuống, mắt, xác ép, vụn, phần hỏng. Không có thì ghi 0</small></td><td class="v"></td><td class="dv">g</td></tr>
   <tr class="chinh"><td class="n">★ Cân phần dùng được = MỘT MẺ RA ĐƯỢC<small style="font-weight:400">bắt buộc, cân sau cùng đúng phần cất kho hoặc dùng tiếp. CHỈ GHI GRAM, không ghi số cái</small></td><td class="v"><span class="goi">vd 3.450</span></td><td class="dv">g</td></tr>
-  <tr><td class="n">Ra được bao nhiêu cái, khuôn, tấm, hũ<small>ghi theo từng size, khuôn</small></td><td class="v"><span class="goi">vd 6 cái size 12, 4 cái size 16</span></td><td class="dv">cái</td></tr>
+@@RA_CAI@@
   <tr><td class="n">Ghi chú<small>mẻ hỏng, làm khác công thức, máy hư...</small></td><td colspan="2"></td></tr>
 </table>
 
@@ -346,6 +361,7 @@ def sap_danh_muc(ds):
 
 
 # v975: gắn CSS in đen trắng vào cuối CSS của bốn mẫu tĩnh (các tờ máy soạn dựng từ chúng nên có theo).
+MAU_CAN_ME = MAU_CAN_ME.replace("@@RA_CAI@@", O_RA_CAI, 1)
 MAU_CAN_ME, MAU_SO_LENH, MAU_SO_KHO, MAU_XUAT_EVENT = (
 	m.replace("</style>", _CSS_DEN_TRANG + "</style>", 1) for m in (MAU_CAN_ME, MAU_SO_LENH, MAU_SO_KHO, MAU_XUAT_EVENT))
 
@@ -487,12 +503,12 @@ def _trang_in_san(btp):
 		note = (d.get("note") or "").strip()
 		o_note = '<small class="note">%s</small>' % e(note) if note else ""
 		dong += ('<tr><td class="stt">%d</td><td class="ten">%s%s</td><td class="cu">%s</td>'
-			'<td class="moi"></td><td>%s</td></tr>') % (i, e(ten), phu, cu, o_note)
-	them = "".join('<tr class="them"><td class="stt">+</td><td></td><td class="cu"></td><td class="moi"></td><td></td></tr>'
+			'<td class="moi g"></td><td>%s</td></tr>') % (i, e(ten), phu, cu, o_note)
+	them = "".join('<tr class="them"><td class="stt">+</td><td></td><td class="cu"></td><td class="moi g"></td><td></td></tr>'
 		for _ in range(3))
 	return """<div class="trang">
 <div class="dau"><h1>CÂN MẺ: %(ten)s</h1><span class="mato">%(ma)s</span></div>
-<div class="luat"><b>Mỗi mẻ BTP làm là một tờ</b>, máy lấy tờ này ghi sản xuất (không ghi BTP ở Sổ lệnh sản xuất). <b>Luật cân:</b> cột "Cân lấy ra thật" ghi số cân <b>lúc lấy ra</b>, kể cả phần sẽ cắt, gọt, bỏ đi. Làm đúng như công thức thì vẫn cân và ghi lại số thật, không để trống. <b>Ô ★ viền đậm</b> cuối trang chỉ ghi <b>số GRAM phần dùng được</b> sau khi làm xong, không ghi số cái.</div>
+<div class="luat"><b>Mỗi mẻ BTP làm là một tờ</b>, không ghi BTP ở Sổ lệnh sản xuất. Cột "Cân lấy ra thật" ghi số gram <b>lúc lấy ra</b>, kể cả phần sẽ bỏ; làm đúng công thức vẫn cân và ghi số thật. <b>Ô ★ viền đậm</b> chỉ ghi <b>số GRAM phần dùng được</b>, số cái ghi theo size ở dòng dưới.</div>
 <table class="thong">
   <tr><td class="n">Ngày</td><td style="width:32%%">&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ 20</td><td class="n">Người làm</td><td><span class="goi">họ tên người cân</span></td></tr>
   <tr><td class="n">Bếp</td><td>&#9744; Pastry &#9744; Baker &#9744; Lab &#9744; D1</td><td class="n">Làm mấy mẻ</td><td><span class="goi">thường là 1</span></td></tr>
@@ -500,7 +516,7 @@ def _trang_in_san(btp):
 </table>
 <h2>1. Nguyên liệu lấy ra <span>(cột xám là số công thức đang ghi trên hệ thống, mỗi mẻ)</span></h2>
 <table class="nl">
-<tr><th>#</th><th>Nguyên liệu</th><th>Công thức đang ghi (g)</th><th>Cân lấy ra thật (g)<small>chỉ ghi số gram</small></th><th>Ghi chú<small>hàng thay thì ghi "thay ..."</small></th></tr>
+<tr><th>#</th><th>Nguyên liệu</th><th>Công thức đang ghi (g)</th><th>Cân lấy ra thật (g)</th><th>Ghi chú<small>hàng thay thì ghi "thay ..."</small></th></tr>
 %(dong)s
 <tr><td colspan="5" style="height:20px;font-size:9pt;color:#4a5455;background:#fafafa">Nguyên liệu dùng thêm ngoài công thức ghi vào các dòng dấu +, chép đúng tên theo Danh mục nguyên liệu, không viết tắt</td></tr>
 %(them)s
@@ -509,11 +525,11 @@ def _trang_in_san(btp):
 <table class="ket">
   <tr><td class="n">Phần bỏ đi<small>rìa cắt, vỏ, xác ép, vụn, phần hỏng. Không có thì ghi 0</small></td><td class="v"></td><td class="dv">g</td></tr>
   <tr class="chinh"><td class="n">★ Cân phần dùng được = MỘT MẺ RA ĐƯỢC<small style="font-weight:400">bắt buộc, cân sau cùng đúng phần cất kho hoặc dùng tiếp. CHỈ GHI GRAM, không ghi số cái</small></td><td class="v"><span class="goi">vd 3.450</span></td><td class="dv">g</td></tr>
-  <tr><td class="n">Ra được bao nhiêu cái, tấm, hũ<small>ghi theo từng size, khuôn</small></td><td class="v"><span class="goi">vd 6 cái size 12, 4 cái size 16</span></td><td class="dv">cái</td></tr>
+%(ra_cai)s
   <tr><td class="n">Ghi chú<small>mẻ hỏng, làm khác công thức...</small></td><td colspan="2"></td></tr>
 </table>
 <div class="ky"><div>Người làm ký, ghi rõ tên</div><div>Bếp trưởng kiểm (đã cân lại ô ★)</div></div>
-</div>""" % {"ten": e(ten_gon(btp.get("ten"))), "ma": e(btp.get("ma")), "dong": dong, "them": them}
+</div>""" % {"ten": e(ten_gon(btp.get("ten"))), "ma": e(btp.get("ma")), "dong": dong, "them": them, "ra_cai": O_RA_CAI}
 
 
 def html_can_me_in_san(cac_btp, so_to):

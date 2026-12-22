@@ -332,7 +332,11 @@ def _den_trang_975():
 		la(ten + ": ô ★ phần dùng được", h.count("★ Cân phần dùng được = MỘT MẺ RA ĐƯỢC"), 1)
 		dung(ten + ": dặn chỉ ghi gram, không ghi số cái", "CHỈ GHI GRAM, không ghi số cái" in h and "số GRAM phần dùng được" in h)
 		dung(ten + ": dặn phần bỏ đi không có ghi 0", "Không có thì ghi 0" in h)
-		dung(ten + ": dặn ghi số cái theo size", "vd 6 cái size 12, 4 cái size 16" in h)
+		la(ten + ": một ô số cái cho từng size, đơn vị in sẵn", [h.count("<td>Size %s</td>" % z) for z in g.CAC_SIZE], [1] * len(g.CAC_SIZE))
+		la(ten + ": ô số size đủ (5 size + size khác)", h.count('<td class="so"></td>'), len(g.CAC_SIZE) + 1)
+		dung(ten + ": không theo size thì đánh dấu đơn vị", "Không theo size:" in h and "&#9744; tấm" in h)
+		dung(ten + ": ô cân lấy ra in sẵn đơn vị g", 'td.g::after { content:"g"' in h and 'class="moi g"' in h or h.count('<td class="g"></td>') == 11)
+		dung(ten + ": không còn ô gõ tay số cái chung", "ghi theo từng size, khuôn" not in h)
 		dung(ten + ": dặn người làm, nhập kho", '<span class="goi">họ tên người cân</span>' in h and "kho cất BTP làm xong" in h)
 		dung(ten + ": ký ghi tên, bếp trưởng cân lại ô ★", "Người làm ký, ghi rõ tên" in h and "đã cân lại ô ★" in h)
 	h = to["cân mẻ trống"]

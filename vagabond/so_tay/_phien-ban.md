@@ -14,8 +14,8 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v975
 - In giấy cho bếp
-Mới: Giấy bếp in máy đen trắng vẫn rõ: ô bắt buộc viền đậm dấu ★, phiếu cân mẻ ghi cách điền ngay trong từng ô, ô ★ dặn chỉ ghi gram. | In giấy cho bếp
-Việc Bếp / Kho: Bếp in lại phiếu cân mẻ mới; ô ★ ghi gram phần dùng được, số cái theo size ghi dòng dưới, phần bỏ đi không có ghi 0. | In giấy cho bếp
+Mới: Giấy bếp in đen trắng vẫn rõ: ô bắt buộc viền đậm dấu ★; phiếu cân mẻ in sẵn đơn vị g, ô số cái từng size 12 đến 20 và cách điền trong từng ô. | In giấy cho bếp
+Việc Bếp / Kho: Bếp in lại phiếu cân mẻ mới; ô ★ chỉ ghi gram phần dùng được, số cái điền vào ô đúng size, phần bỏ đi không có ghi 0. | In giấy cho bếp
 
 ## v974
 - Xem, gửi thử và tạo mẫu tin Zalo
