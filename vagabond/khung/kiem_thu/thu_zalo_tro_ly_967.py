@@ -168,7 +168,9 @@ def _diem_nhan():
 class _The:
 	"""Một lượt chạy tra_loi với mô hình, Zalo, nhật ký giả."""
 
-	def __init__(self, hieu=None, tra=None, user=NV, gd=(GD, "u-gd", "1"), hong=()):
+	def __init__(self, hieu=None, tra=None, user=NV, gd=(GD, "u-gd", "1"), hong=(), bat=True, chu=None, vai=("Giám đốc",)):
+		# chu: ai đang đứng tên từng Zalo lúc CHẠY NỀN (nhận tin xong có thể đã đổi).
+		self.bat, self.chu, self.vai = bat, {"u-nv": NV, "u-gd": GD} if chu is None else chu, vai
 		self.gui, self.nk, self.ghi, self.hoi, self.ai, self.c = [], [], [], [], [], _Cache()
 		self.hieu, self.tra, self.user, self.gd, self.hong, self.dong = hieu, tra, user, gd, hong, []
 
@@ -182,7 +184,7 @@ class _The:
 			raise self.tra
 		return dict(self.tra, nhat_ky="NK-1")
 
-	def chay(self, chu, anh=(), khoi=None, chat="u-nv", nhom=0):
+	def chay(self, chu, anh=(), khoi=None, chat="u-nv", nhom=0, viec="hoi", tu=None):
 		f = Z.frappe
 		self.dang = "may"
 
@@ -203,9 +205,10 @@ class _The:
 					(f, "session", types.SimpleNamespace(user="may")), (f, "log_error", lambda *a, **k: None), (f, "get_traceback", lambda: ""),
 					(kz, "_gui_zalo", self._zalo), (kz, "_goi", lambda *a: None), (lien_ket_app, "goc_app", lambda: "https://a.vn"),
 					(Z, "_tai_anh", lambda ds: khoi if khoi is not None else [{"type": "image"}] * len(ds)), (Z, "_hieu", lambda c, chu, k, tr: self.hieu),
-					(Z, "nguoi_nhan", lambda: self.gd)):
+					(Z, "nguoi_nhan", lambda: self.gd), (Z, "dang_bat", lambda: self.bat), (Z, "nguoi_cua", self.chu.get),
+					(f, "get_roles", lambda *a: list(self.vai))):
 				s.enter_context(patch.object(o, t, v, create=True))
-			Z.tra_loi(chat, "u-nv", nhom, "1", self.user, "hoi", chu, list(anh))
+			Z.tra_loi(chat, tu or ("u-gd" if self.user == GD else "u-nv"), nhom, "1", self.user, viec, chu, list(anh))
 		return self
 
 
@@ -273,6 +276,30 @@ def _gd():
 	t = _The(HOI, {"loai": "ngoai", "tra_loi": "x"}, user=GD)
 	t.dong = [_dong()]
 	la("trong nhóm không nhận lệnh", [x[0] for x in t.chay("#12 ok", chat="g-1", nhom=1).gui], ["g-1"])
+
+
+@ca("v967 Codex #954: tin đã vào hàng đợi rồi mới tắt bot, tắt tài khoản hay đổi chủ Zalo thì không đọc, không gọi mô hình, không gửi")
+def _kiem_lai():
+	so = {"loai": "so_tay", "tra_loi": "a"}
+	for ten, k in (("tắt bot", {"bat": False}), ("tắt tài khoản hoặc bỏ nối", {"chu": {}}), ("Zalo đổi chủ", {"chu": {"u-nv": "khac@vi-du.vn"}})):
+		for viec in ("hoi", "khong_doc_duoc", "cho_hoi"):
+			t = _The(HOI, so, **k).chay("in sao", [ANH], viec=viec)
+			la("%s, %s" % (ten, viec), (t.gui, t.hoi, t.nk, t.ghi, t.ai), ([], [], [], [], []))
+	la("câu nhắc người chưa nối: vẫn gửi", [x[1] for x in _The(user=None, chu={}).chay("", viec="chua_noi", tu="u-la").gui], [T.CAU_NHOM_CHUA_NOI])
+	la("người chưa nối vừa nối xong: khỏi nhắc", _The(user=None, chu={"u-la": NV}).chay("", viec="chua_noi", tu="u-la").gui, [])
+	la("đang bật, đúng chủ: trả lời", len(_The(HOI, so).chay("in sao").gui), 1)
+
+
+@ca("v967 Codex #954: giám đốc trả lời câu của người đã nghỉ thì không gửi, không ghi đã trả lời; người không còn là giám đốc không trả lời thay được")
+def _gd_kiem_lai():
+	for ten, chu in (("đã nghỉ", {"u-gd": GD}), ("Zalo nay của người khác", {"u-gd": GD, "u-nv": "khac@vi-du.vn"})):
+		t = _The(HOI, {"loai": "ngoai", "tra_loi": "x"}, user=GD, chu=chu)
+		t.dong = [_dong()]
+		t.chay("#12 ok", chat="u-gd")
+		la(ten, ([x[0] for x in t.gui], "chưa gửi được" in t.gui[0][1], t.ghi), (["u-gd"], True, []))
+	t = _The(HOI, {"loai": "ngoai", "tra_loi": "câu thường"}, user=GD, vai=("Sales User",))
+	t.dong = [_dong()]
+	la("hết vai giám đốc", (t.chay("#12 ok", chat="u-gd").gui, t.ghi), ([("u-gd", "câu thường", None)], []))
 
 
 @ca("v967 báo sai: cắm cờ đúng câu vừa trả lời, không gọi mô hình")

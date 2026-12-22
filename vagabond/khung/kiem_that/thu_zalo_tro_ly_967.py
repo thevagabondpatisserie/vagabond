@@ -74,10 +74,14 @@ def _luong():
 		la("câu đóng", frappe.db.get_value(tro_ly.NHAT_KY, so[0].name, ["trang_thai_chuyen", "gd_tra_loi"]), ("Đã trả lời", "Đơn nào vậy?"))
 		la("câu kia còn chờ", frappe.db.get_value(tro_ly.NHAT_KY, so[1].name, "trang_thai_chuyen"), "Chờ giám đốc")
 		la("trả lời lần hai không gửi nữa", [x[0] for x in nhan(chat_gd, gd, "#%d khác" % so[0].so_chuyen)], [chat_gd])
+		# Codex #954: người hỏi nghỉ trong lúc câu còn chờ, dòng nối Zalo vẫn bật.
+		frappe.db.set_value("User", nv, "enabled", 0)
+		la("người đã nghỉ không nhận câu trả lời", [x[0] for x in nhan(chat_gd, gd, "#%d ok" % so[1].so_chuyen)], [chat_gd])
+		la("câu vẫn chưa đóng", frappe.db.get_value(tro_ly.NHAT_KY, so[1].name, "trang_thai_chuyen"), "Chờ giám đốc")
+		la("tin của người đã nghỉ còn trong hàng đợi", nhan(chat_nv, nv, "in tem ở đâu"), [])
 	la("trả lại tài khoản", frappe.session.user, cu)
 	frappe.db.set_value(zalo_tro_ly.NOI, noi_gd, "bat", 0)
 	la("giám đốc ngừng nhận", zalo_tro_ly.nguoi_nhan()[1], "")
-	frappe.db.set_value("User", nv, "enabled", 0)
 	la("người đã nghỉ", zalo_tro_ly.nguoi_cua(chat_nv), None)
 
 

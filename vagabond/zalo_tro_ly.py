@@ -126,6 +126,9 @@ CAU_NGAN = {"chua_noi": T.CAU_NHOM_CHUA_NOI, "khong_doc_duoc": T.CAU_CHI_CHU_ANH
 
 def tra_loi(chat_id, nguoi, nhom=0, bot=None, user=None, viec="hoi", chu="", anh=None):
 	"""Worker: trả lời một tin. Chạy bằng chính tài khoản người hỏi để nhật ký và hạn mức tính đúng người."""
+	# Tin có thể nằm hàng đợi một lúc: công tắc, tài khoản và chủ Zalo phải đọc lại, không tin bản lúc nhận.
+	if not dang_bat() or nguoi_cua(nguoi) != user:
+		return
 	if viec in CAU_NGAN:
 		return _gui(chat_id, CAU_NGAN[viec], bot)
 	cu = frappe.session.user
@@ -315,6 +318,8 @@ def _tra_loi_gd(user, so, chu, cid, bot):
 	người này (khi đó tin được coi là câu hỏi thường)."""
 	from vagabond import tro_ly
 
+	if "Giám đốc" not in frappe.get_roles(user):
+		return False
 	# Khoá dòng rồi mới đọc trạng thái: hai tin trả lời sát nhau thì chỉ một câu được gửi.
 	d = frappe.db.sql("""select name, owner, cau_hoi, cau_soan, trang_thai_chuyen from `tab%s`
 		where so_chuyen = %%s and nguoi_giu = %%s for update""" % tro_ly.NHAT_KY, (so, user), as_dict=True)
@@ -329,8 +334,8 @@ def _tra_loi_gd(user, so, chu, cid, bot):
 		z = frappe.db.get_value(NOI, {"user": d.owner, "bat": 1}, ["chat_id", "bot"], as_dict=True) or {}
 		if not gui or (T.la_dong_y_nhap(chu) and not d.cau_soan):
 			bao = "Câu #%d chưa có câu soạn sẵn. Nhắn #%d rồi câu trả lời." % (so, so)
-		elif not z.get("chat_id"):
-			bao = "%s không còn nối Zalo nên chưa gửi được. Nhắn trực tiếp giúp." % ten
+		elif not z.get("chat_id") or nguoi_cua(z.get("chat_id")) != d.owner:
+			bao = "%s đã nghỉ hoặc không còn nối Zalo nên chưa gửi được câu #%d." % (ten, so)
 		elif not _gui(z.chat_id, T.tin_tra_loi_gd(d.cau_hoi, gui), z.bot):
 			bao = "Chưa gửi được cho %s. Nhắn lại #%d để thử lần nữa." % (ten, so)
 		else:
