@@ -2444,8 +2444,8 @@ def dang_ky_xem(tuan=None):
 	som = hn + datetime.timedelta(days=int(cd["dang_ky_truoc_ngay"] or 0))
 	dk = _dong_dk(hs, bd, kt)
 	from vagabond import tu_lo_lich
-	quanh = [dict(r, ma=r.name) for r in dong_lich({"nhan_vien": hs.nhan_vien, "ngay": ["between", [bd - datetime.timedelta(days=1), kt + datetime.timedelta(days=1)]],
-		"trang_thai": ["in", [NHAP, DA_GUI, CHO_DUYET]]})]
+	# Cùng một phép đọc với đường nhận ca, có cờ ca đã duyệt nghỉ, để màn và máy chủ không tính giờ khác nhau (Codex #938).
+	quanh = tu_lo_lich._lich([hs.nhan_vien], bd, kt)[hs.nhan_vien]
 	lc = lua_chon_dang_ky(cd, hs.bo_phan)
 	return {"co_ho_so": 1, "bat": int(cd["dang_ky_ca"]), "tuan": str(bd), "hom_nay": str(hn), "truoc_ngay": int(cd["dang_ky_truoc_ngay"] or 0),
 		"lua_chon": lc, "ten_bo_phan": hs.ten_bo_phan or "", **tu_lo_lich.cho_dang_ky(hs, cd, bd, lc, quanh, nghi, som),

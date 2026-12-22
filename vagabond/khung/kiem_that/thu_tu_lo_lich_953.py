@@ -71,6 +71,9 @@ def _tu_lo():
 		la("màn báo thiếu một", cc.dang_ky_xem(n[0])["cho"][n[2] + "#toi-km|d-km"]["thieu"], 1)
 		thay = nhan(n[2], "toi-km|d-km")
 		la("hai dòng: người nghỉ và người thay", (dong(tay).nhan_vien, dong(thay).nhan_vien, dong(tay).trang_thai), (nv[1], nv[2], cc.DA_GUI))
+		la_ai(1)
+		la("ca đã nghỉ không cộng giờ trên màn", cc.dang_ky_xem(n[0])["gio_tuan"], "6,5")
+		la_ai(2)
 		la("đủ lại", cc.dang_ky_xem(n[0])["cho"][n[2] + "#toi-km|d-km"]["thieu"], 0)
 
 		la_ai(0)

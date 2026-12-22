@@ -116,3 +116,23 @@ def _nghi_khong_dem():
 		la("cần hai, một người nghỉ, người đi muộn vẫn tính", (o["thieu"], o["ly_do"]), (1, ""))
 		la("cờ nghỉ trên Xếp lịch", [cc._dong_xep(r, cc.ma_nghi(ds))["nghi_ca"] for r in ds], [1, 0])
 		la("giờ tuần chỉ còn ca đi làm", tl.phut_tuan(tl._lich(["E2", "E3"], cc.ngay("2026-12-09"), cc.ngay("2026-12-09"))["E2"], "2026-12-09"), 0)
+
+
+@ca("v953 màn Đăng ký ca và đường ghi tính giờ tuần như nhau (Codex #938): sáu ca 8 giờ, một ca đã duyệt nghỉ, thì vẫn nhận được ca Chủ Nhật cho đủ 48 giờ; không nghỉ ca nào thì không")
+def _gio_man_va_ghi():
+	hs = D(name="H1", nhan_vien="E1", ho_ten="Người Một", bo_phan="BP1", loai_nv="", ten_bo_phan="Bộ Phận Một")
+	cd = cc.lay_cai_dat({})
+	cd.update({"dang_ky_ca": 1, "dang_ky_truoc_ngay": 1, "bo_phan": {"BP1": {"tu_lo": 1, "gio_tuan": 48}}, "diem": [],
+		"ca": [{"ma": "fs", "ten": "Full Sáng", "vao": "06:00", "ra": "14:30", "nghi_giua": 30, "so_nguoi": 1, "diem": [], "bo_phan": [], "hoat_dong": 1}]})
+	ds = [D(_r("2026-12-%02d" % n), name="L%d" % n, nhan_vien="E1", ho_ten="Người Một", bo_phan="BP1", ten_ca="Full Sáng", ca="fs", diem="", trang_thai=cc.DA_GUI, nhuong_luc=None) for n in range(7, 13)]
+	from vagabond import yeu_cau_ns as yc
+	kq = []
+	for nghi in ({}, {"L9": {"nghi": "Phép năm"}}):
+		with patch.object(cc, "toi", lambda: hs), patch.object(cc, "_cd", lambda: cd), patch.object(cc, "_hom_nay", lambda: cc.ngay("2026-12-01")), \
+				patch.object(cc, "_bay_gio", lambda: datetime.datetime(2026, 12, 1, 9, 0)), patch.object(cc, "_dong_dk", lambda *a: []), patch.object(yc, "nghi_trong", lambda *a: {}), \
+				patch.object(cc, "dong_lich", lambda *a, **k: ds), patch.object(cc, "_nghi_va_xin", lambda ds_ma, n=nghi: n), patch.object(cc.frappe.db, "sql", lambda q, *a, **k: ds if cc.DT_LICH in q else []):
+			x = cc.dang_ky_xem("2026-12-07")
+			o = next(v for k, v in x["cho"].items() if k.startswith("2026-12-13#"))
+			ghi = tl.ly_do_khong_nhan(_r("2026-12-13"), tl._lich_khoa("E1", cc.ngay("2026-12-13")), [], 48)
+			kq.append((x["gio_tuan"], o["ly_do"], ghi))
+	la("(giờ trên màn, lý do trên màn, lý do khi ghi)", kq, [("48", "Nhận thêm là 56 giờ tuần này, quá 48 giờ.", "Nhận thêm là 56 giờ tuần này, quá 48 giờ."), ("40", "", "")])
