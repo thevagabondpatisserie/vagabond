@@ -43,6 +43,12 @@ def _the_gioi():
 		"khac": _nguoi(tag, "nguoi-khac", []), "gd": _nguoi(tag, "giam-doc", ["Giám đốc"])}
 
 
+def _theo_vai_cua_ca(w):
+	"""Người theo vai, chỉ tìm trong tài khoản của ca: không đọc Marketing hay giám đốc khác trên site."""
+	return um.patch("vagabond.giao_viec._nguoi_theo_vai", lambda vai: sorted(set(frappe.get_all("Has Role",
+		filters={"parenttype": "User", "parent": ["in", [v for k, v in w.items() if k != "tag"]], "role": ["in", list(vai)]}, pluck="parent"))))
+
+
 def _tep(tag, so, rieng=1):
 	"""Tệp ảnh thật do người đang đăng nhập tải lên, chưa gắn vào đâu."""
 	from PIL import Image
@@ -80,11 +86,19 @@ def _qua_ho_so():
 	frappe.db.set_value("Employee", nv_cu, {"user_id": None, "status": "Inactive"})
 	frappe.db.set_value("Employee", nv[0], "user_id", None)
 	frappe.db.set_value(hs_m.DT, hs[0], "nguoi_dung", w["khac"])
-	chon = [r["user"] for r in B._nguoi_chon()]
+	goc, da_doc = frappe.db.sql, []
+
+	def ghi(*a, **k):
+		kq = goc(*a, **k)
+		da_doc.extend(r.get("user") for r in kq if isinstance(r, dict))
+		return kq
+	with um.patch.object(frappe.db, "sql", ghi):
+		chon = [r["user"] for r in B._nguoi_chon([w["khac"], w["ds"]])]
+		B._kiem_nguoi_lam(w["khac"])
+	la("truy vấn chỉ đọc người được hỏi, không đọc người khác trong ca", set(da_doc) - {None}, {w["khac"], w["ds"]})
 	la("có đúng một dòng, người gắn user_id vẫn có", (chon.count(w["khac"]), chon.count(w["ds"])), (1, 1))
-	B._kiem_nguoi_lam(w["khac"])
 	frappe.db.set_value("User", w["khac"], "enabled", 0)
-	dung("tắt tài khoản", w["khac"] not in [r["user"] for r in B._nguoi_chon()])
+	dung("tắt tài khoản", not B._nguoi_chon([w["khac"]]))
 
 
 @ca("v949 brief mạng xã hội: giao, nhận, nộp, ghim góp ý, trả lại, nộp lại, duyệt, tạo bài đăng; designer không vai chỉ thấy brief của mình")
@@ -92,7 +106,7 @@ def _mang_xa_hoi():
 	w, tin = _the_gioi(), []
 	that = _dem_that(w["tag"])
 	ghi = lambda *a, **k: tin.append((k.get("ma_tin"), k.get("nguoi_giu")))
-	with um.patch("vagabond.kenh_zalo.bao", ghi):
+	with um.patch("vagabond.kenh_zalo.bao", ghi), _theo_vai_cua_ca(w):
 		with _Doi(w["ds"]):
 			_nem("designer không lập được brief", lambda: B.tao(_o(w["tag"]), w["ds"], "[]", "khoa-gia-0"), frappe.PermissionError)
 			dung("chưa được giao thì chưa có ô Brief", not B.co_brief())
@@ -114,7 +128,7 @@ def _mang_xa_hoi():
 			dung("designer có ô Brief", B.co_brief())
 			dung("designer đọc được tệp riêng tư của brief", frappe.has_permission("File", "read", doc=frappe.get_doc("File", tep_mau), user=w["ds"]))
 			la("danh sách chỉ có brief của mình", [r["name"] for r in B.danh_sach("mo", tim=w["tag"])["ds"]], [ma])
-			la("Việc cần làm có brief mới", [(x["ma"], x["nhom"]) for x in B.viec(w["ds"], ["Employee"])], [(ma, "Brief thiết kế mới")])
+			la("Việc cần làm có brief mới", [(x["ma"], x["nhom"]) for x in B.viec(w["ds"], ["Employee"], [ma])], [(ma, "Brief thiết kế mới")])
 			d = B.nhan(ma)
 			la("đang làm", d["trang_thai"], B.TT_LAM)
 			_nem("không mượn được tệp người khác", lambda: B.nop(ma, d["ban_luu"], json.dumps([muon])), frappe.ValidationError)
@@ -157,7 +171,7 @@ def _bao_bi():
 	w, tin = _the_gioi(), []
 	that = _dem_that(w["tag"])
 	ghi = lambda *a, **k: tin.append((k.get("ma_tin"), k.get("nguoi_giu")))
-	with um.patch("vagabond.kenh_zalo.bao", ghi):
+	with um.patch("vagabond.kenh_zalo.bao", ghi), _theo_vai_cua_ca(w):
 		d = _tao(w, tin, loai=B.L_BAO_BI, dai="24", rong="24", cao="8,5")
 		ma = d["name"]
 		la("cỡ hộp số lẻ", d["kho_chu"], "Hộp 24 x 24 x 8,5 cm")
@@ -174,14 +188,14 @@ def _bao_bi():
 		with _Doi(w["mkt"]):
 			d = B.nop(ma, B.nhan(ma)["ban_luu"], "[]", "https://drive.example/hop")
 			_nem("người làm có vai Marketing không tự duyệt", lambda: B.duyet(ma, d["ban_luu"]), frappe.PermissionError)
-		mkt2 = _nguoi(w["tag"], "marketing-hai", ["Marketing"])
+		mkt2 = w["mkt2"] = _nguoi(w["tag"], "marketing-hai", ["Marketing"])
 		tin.clear()
 		with _Doi(mkt2):
 			d = B.duyet(ma, d["ban_luu"])
 			la("Marketing duyệt xong chờ giám đốc", d["trang_thai"], B.TT_GD)
 			_nem("Marketing không duyệt thay giám đốc", lambda: B.duyet(ma, d["ban_luu"]), frappe.PermissionError)
-		la("báo giám đốc", (tin[-1][0], w["gd"] in tin[-1][1][0]), ("bgd_brief_cho_duyet", True))
-		dung("Việc cần làm của giám đốc có thiết kế này", ma in json.dumps(B.viec(w["gd"], ["Giám đốc"]), default=str))
+		la("báo giám đốc", tin[-1], ("bgd_brief_cho_duyet", [[w["gd"]]]))
+		dung("Việc cần làm của giám đốc có thiết kế này", ma in json.dumps(B.viec(w["gd"], ["Giám đốc"], [ma]), default=str))
 		with _Doi(w["gd"]):
 			d = B.duyet(ma, d["ban_luu"])
 			la("giám đốc duyệt cuối", (d["trang_thai"], d["quyen"]["tao_bai"]), (B.TT_XONG, False))
