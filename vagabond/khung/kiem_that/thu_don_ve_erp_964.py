@@ -137,6 +137,30 @@ def _chia_theo_so(ma, ngay, a, b, dau):
 	mr.delete(ignore_permissions=True)
 
 
+def _hai_phieu(ma, ngay, c, dau):
+	"""Codex #948 vòng 2: đơn 2 cái đã có phiếu, khách thêm thành 5, phiếu thứ hai làm 3 cái thêm; huỷ lần lượt từng phiếu."""
+	_lam(_don(c, ma, sl=2, tt=1, ngay=ngay))
+	m1 = _ycsx(ma, 2, ngay, {_phieu(c).name: [ma]})
+	m1.submit()
+	_lam(_don(c, ma, sl=5, tt=1, ngay=ngay))
+	m2 = _ycsx(ma, 3, ngay, {_phieu(c).name: [ma]})
+	m2.submit()
+
+	def xem():
+		r = [{"pancake_id": c, "tt": "cho_giao"}]
+		D.gan_vao_dong(r)
+		return dau(c)[1], r[0]["ycsx"], r[0]["ycsx_phieu"]
+	la("hai phiếu cùng làm", xem(), (5.0, "du", sorted([m1.name, m2.name])))
+	m1.cancel()
+	la("huỷ phiếu đầu: còn phần phiếu sau", xem(), (3.0, "mot_phan", [m2.name]))
+	m3 = _ycsx(ma, 2, ngay, {_phieu(c).name: [ma]})
+	la("phiếu làm bù 2 cái", xem(), (5.0, "du", sorted([m2.name, m3.name])))
+	m2.cancel()
+	la("huỷ phiếu sau: còn phần làm bù", xem(), (2.0, "mot_phan", [m3.name]))
+	m3.delete(ignore_permissions=True)
+	la("xoá phiếu bù: về chưa lên", xem(), (0.0, "chua", []))
+
+
 @ca("v964 nối YCSX: phiếu từ gợi ý đánh dấu đúng đơn, đổi số lượng thì phiếu thay thế mang dấu và báo đổi, Đã báo bếp chốt lại, huỷ YCSX bỏ dấu; phiếu tay phủ đơn theo số")
 def _noi_ycsx():
 	ma, goc = _mon(None), "THU964-" + frappe.generate_hash(length=10)
@@ -173,6 +197,7 @@ def _noi_ycsx():
 		tay.delete(ignore_permissions=True)
 		la("xoá phiếu nháp bỏ dấu", dau(b)[0], None)
 		_chia_theo_so(ma, ngay, a, b, dau)
+		_hai_phieu(ma, ngay, goc + "C", dau)
 		la("xoá phiếu nháp bỏ dấu cả hai", (dau(a)[0], dau(b)[0]), (None, None))
 
 

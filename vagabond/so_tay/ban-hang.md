@@ -3243,7 +3243,7 @@ Hàng chip này chỉ hiện khi quản trị đã bật "Mọi đơn thành đ�
 | Chip | Nghĩa |
 |---|---|
 | Chưa lên YCSX | Bếp chưa có phiếu cho món của đơn |
-| Lên một phần | Còn món chưa có trong phiếu nào |
+| Lên một phần | Còn món hoặc còn số bánh chưa có trong phiếu nào |
 | Đã lên YCSX | Mọi món bếp làm đã có phiếu |
 | Đổi sau YCSX, Huỷ sau YCSX | Đơn khác lúc gửi bếp, phải báo bếp |
 | Chưa vào ERP | Mở đơn đọc lý do, thường là món chưa có mã hoặc chưa có ngày giao; sửa trên Pancake |

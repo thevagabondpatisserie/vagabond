@@ -47,18 +47,83 @@ def mang_dau(cu, moi):
 	return any(kho.values())
 
 
+# Trong ô phân bổ: phần Sales báo miệng cho bếp ngoài số của phiếu, và số của đơn lúc lên YCSX gần nhất.
+P_BAO, P_DON = "_bao", "_don"
+
+
+def doc_phan(r):
+	"""({phiếu YCSX: số bánh phiếu đó làm cho dòng này, _bao: phần báo miệng}, số của đơn lúc lên YCSX).
+	Một dòng có thể nằm ở nhiều phiếu: khách đặt thêm thì phiếu sau làm phần thêm."""
+	try:
+		p = json.loads(r.get("vgb_ycsx_phan") or "{}")
+		p = {str(k): float(v or 0) for k, v in p.items()}
+	except (ValueError, TypeError, AttributeError):
+		p = {}
+	if not p and r.get("vgb_ycsx"):
+		p = {str(r["vgb_ycsx"]): float(r.get("vgb_ycsx_sl") or 0)}
+	don = p.pop(P_DON, float(r.get("vgb_ycsx_sl") or 0))
+	return p, don
+
+
+def cac_phieu(r):
+	return [k for k in doc_phan(r)[0] if k != P_BAO]
+
+
+def ghi_phan(p, don, ngay):
+	"""Bốn ô dấu YCSX của dòng món. Không còn phiếu thật nào thì bỏ hết dấu."""
+	that = [k for k in p if k != P_BAO]
+	if not that:
+		return {"vgb_ycsx": None, "vgb_ycsx_sl": 0, "vgb_ycsx_ngay": None, "vgb_ycsx_phan": None}
+	return {"vgb_ycsx": that[-1], "vgb_ycsx_sl": sum(p.values()), "vgb_ycsx_ngay": ngay,
+		"vgb_ycsx_phan": json.dumps(dict(p, **{P_DON: don}), ensure_ascii=False)}
+
+
+def _dung_ngay(r):
+	return str(r.get("vgb_ycsx_ngay") or "")[:10] == str(r.get("delivery_date") or "")[:10]
+
+
+def them_phieu(r, mr):
+	"""Phiếu mr làm phần còn thiếu của dòng. Phiếu trước giữ phần của nó, trừ khi làm cho ngày khác."""
+	p = doc_phan(r)[0] if _dung_ngay(r) else {}
+	if can_them(r) > 0:
+		p[mr] = p.get(mr, 0) + can_them(r)
+	return ghi_phan(p, float(r.get("qty") or 0), r.get("delivery_date"))
+
+
+def bot_phieu(r, mr):
+	"""Phiếu mr huỷ hay không còn đủ bánh: chỉ trừ phần của phiếu đó."""
+	p, don = doc_phan(r)
+	p.pop(mr, None)
+	return ghi_phan(p, don, r.get("vgb_ycsx_ngay"))
+
+
+def chot_bao_bep(r):
+	"""Đã báo bếp: dấu theo số và ngày hiện tại. Thêm thì ghi phần báo miệng, bớt thì trừ từ phần sau cùng."""
+	p, _ = doc_phan(r)
+	don = float(r.get("qty") or 0)
+	lech = don - sum(p.values())
+	if lech > 0:
+		p[P_BAO] = p.get(P_BAO, 0) + lech
+	for k in sorted(list(p)[::-1], key=lambda k: k != P_BAO):
+		if lech >= 0:
+			break
+		tru = min(p[k], -lech)
+		p[k] -= tru
+		lech += tru
+	return ghi_phan({k: v for k, v in p.items() if v > 0 or k != P_BAO}, don, r.get("delivery_date"))
+
+
 def can_them(r):
 	"""Số còn phải đưa vào YCSX của một dòng món."""
 	sl = float(r.get("qty") or 0)
-	if not r.get("vgb_ycsx") or str(r.get("vgb_ycsx_ngay") or "")[:10] != str(r.get("delivery_date") or "")[:10]:
+	if not r.get("vgb_ycsx") or not _dung_ngay(r):
 		return sl
 	return max(0.0, sl - float(r.get("vgb_ycsx_sl") or 0))
 
 
 def dong_doi(r):
 	"""Dòng đã lên YCSX mà số lượng hay ngày nhận khác lúc lên."""
-	return bool(r.get("vgb_ycsx")) and (float(r.get("qty") or 0) != float(r.get("vgb_ycsx_sl") or 0)
-		or str(r.get("vgb_ycsx_ngay") or "")[:10] != str(r.get("delivery_date") or "")[:10])
+	return bool(r.get("vgb_ycsx")) and (float(r.get("qty") or 0) != doc_phan(r)[1] or not _dung_ngay(r))
 
 
 def tinh_trang_ycsx(rows, mat_mon=False, huy=False):
@@ -72,7 +137,7 @@ def tinh_trang_ycsx(rows, mat_mon=False, huy=False):
 		return ""
 	if not co:
 		return YC_CHUA
-	return YC_DU if len(co) == len(rows) else YC_MOT_PHAN
+	return YC_MOT_PHAN if any(can_them(r) > 0 for r in rows) else YC_DU
 
 
 def chon_theo_so(rows, sl):
@@ -92,10 +157,10 @@ def chon_theo_so(rows, sl):
 
 def chia_lai(dang, ung, phu):
 	"""Một mã món của một phiếu YCSX phủ được phu cái: (dòng phải bỏ dấu, dòng đánh dấu thêm).
-	dang: dòng đang mang dấu phiếu này, tính phần phiếu phủ (vgb_ycsx_phan). ung: dòng còn thiếu, theo giờ nhận."""
+	dang: dòng đang mang dấu phiếu này, phan là số phiếu này làm cho dòng. ung: dòng còn thiếu, theo giờ nhận."""
 	con, bo = float(phu or 0), []
 	for r in dang or []:
-		phan = float(r.get("vgb_ycsx_phan") or 0)
+		phan = float(r.get("phan") or 0)
 		if phan > con + 1e-9:
 			bo.append(r)
 		else:

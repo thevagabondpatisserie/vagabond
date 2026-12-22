@@ -76,7 +76,7 @@ def _chia():
 		return [r["name"] for r in bo], [r["name"] for r in them]
 	la("đơn 2 và 4, hạ còn 1", chay([], [a, b], 1), ([], []))
 	la("đủ 6", chay([], [a, b], 6), ([], ["a", "b"]))
-	da = [dict(_r(qty=2, mr="M", sl=2, name="a"), vgb_ycsx_phan=2), dict(_r(qty=4, mr="M", sl=4, name="b"), vgb_ycsx_phan=4)]
+	da = [dict(_r(qty=2, mr="M", sl=2, name="a"), phan=2), dict(_r(qty=4, mr="M", sl=4, name="b"), phan=4)]
 	la("gửi y nguyên", chay(da, da, 6), ([], []))
 	la("nháp hạ còn 2", chay(da, da, 2), (["b"], []))
 	la("nháp tăng", chay(da[:1], da[:1] + [b], 6), ([], ["b"]))
@@ -84,6 +84,38 @@ def _chia():
 	la("đơn vừa tăng số sau khi lập nháp: giữ dấu cũ, phần thêm chờ", chay([dict(da[0], qty=5)], [dict(da[0], qty=5)], 2), ([], []))
 	la("bù", [t.doc_bu(x) for x in ('{"S": ["A"], "_bu": {"A": 3, "B": -1}}', '{"S": ["A"]}', "hỏng", None, '{"_bu": [1]}')], [{"A": 3.0, "B": 0.0}, {}, {}, {}, {}])
 	la("bù không lẫn vào danh sách đơn", t.doc_danh_sach('{"S": ["A"], "_bu": {"A": 3}}'), {"S": ["A"]})
+
+
+@ca("v964 Codex #948: hai phiếu làm cho cùng một dòng đơn, huỷ phiếu nào chỉ mất phần phiếu đó; Đã báo bếp rồi huỷ cũng đúng phần")
+def _hai_phieu():
+	def sau(r, d):
+		return dict(r, **d)
+
+	def xem(r):
+		return t.can_them(r), t.tinh_trang_ycsx([r]), t.cac_phieu(r)
+	mot = sau(_r(qty=2), t.them_phieu(_r(qty=2), "M1"))
+	la("phiếu đầu", xem(mot), (0, "du", ["M1"]))
+	them = dict(mot, qty=5)
+	la("khách thêm 3", xem(them), (3, "doi", ["M1"]))
+	hai = sau(them, t.them_phieu(them, "M2"))
+	la("phiếu sau làm phần thêm", (xem(hai), t.doc_phan(hai)[0]), ((0, "du", ["M1", "M2"]), {"M1": 2, "M2": 3}))
+	la("huỷ phiếu đầu: thiếu 2", xem(sau(hai, t.bot_phieu(hai, "M1"))), (2, "mot_phan", ["M2"]))
+	bo2 = sau(hai, t.bot_phieu(hai, "M2"))
+	la("huỷ phiếu sau: thiếu 3", (xem(bo2), bo2["vgb_ycsx"]), ((3, "mot_phan", ["M1"]), "M1"))
+	la("huỷ cả hai", xem(sau(bo2, t.bot_phieu(bo2, "M1"))), (5, "chua", []))
+	bao = sau(them, t.chot_bao_bep(them))
+	la("báo miệng phần thêm", xem(bao), (0, "du", ["M1"]))
+	la("báo miệng rồi huỷ phiếu duy nhất", xem(sau(bao, t.bot_phieu(bao, "M1"))), (5, "chua", []))
+	bot = sau(dict(hai, qty=3), t.chot_bao_bep(dict(hai, qty=3)))
+	la("khách bớt còn 3, đã báo: trừ ở phiếu sau", (xem(bot), t.doc_phan(bot)[0]), ((0, "du", ["M1", "M2"]), {"M1": 2, "M2": 1}))
+	la("rồi huỷ phiếu đầu: thiếu 2", xem(sau(bot, t.bot_phieu(bot, "M1")))[0], 2)
+	bao3 = sau(dict(bao, qty=4), t.chot_bao_bep(dict(bao, qty=4)))
+	la("bớt sau khi báo miệng: trừ phần báo miệng trước", t.doc_phan(bao3)[0], {"M1": 2, "_bao": 2})
+	xen = sau(dict(bao, qty=7), t.them_phieu(dict(bao, qty=7), "M2"))
+	la("có phiếu sau phần báo miệng: bớt vẫn trừ phần báo miệng trước", t.doc_phan(dict(xen, **t.chot_bao_bep(dict(xen, qty=5))))[0], {"M1": 2, "_bao": 1, "M2": 2})
+	doi = dict(hai, delivery_date="2026-12-26")
+	la("dời ngày: phiếu mới của ngày mới, không cộng phiếu ngày cũ", t.doc_phan(sau(doi, t.them_phieu(doi, "M3")))[0], {"M3": 5})
+	la("dời ngày rồi báo bếp", xem(sau(doi, t.chot_bao_bep(doi))), (0, "du", ["M1", "M2"]))
 
 
 @ca("v964 phiếu lập tay: phủ đơn nhận trước, dừng ở đơn không phủ trọn; dòng đã đủ thì bỏ qua")

@@ -57,8 +57,8 @@ TRUONG_MOI = {
 			allow_on_submit=1),
 		dict(_RO, fieldname="vgb_ycsx_ngay", label="Ngày nhận lúc lên YCSX", fieldtype="Date", insert_after="vgb_ycsx_sl",
 			allow_on_submit=1),
-		dict(_RO, fieldname="vgb_ycsx_phan", label="Số lượng YCSX này làm cho dòng", fieldtype="Float", insert_after="vgb_ycsx_ngay",
-			allow_on_submit=1),
+		dict(_RO, fieldname="vgb_ycsx_phan", label="Phần của từng YCSX (máy)", fieldtype="Small Text", insert_after="vgb_ycsx_ngay",
+			allow_on_submit=1, hidden=1),
 	],
 	MR: [
 		dict(_RO, fieldname="vgb_don_dat", label="Đơn đặt trước của phiếu", fieldtype="Long Text", insert_after="schedule_date",
@@ -309,7 +309,7 @@ def _dong_can(ngay, ma=None):
 	them, gt = "", [str(ngay)]
 	if ma:
 		them, gt = " and i.item_code in %s", gt + [tuple(ma)]
-	return frappe.db.sql("""select i.name, i.parent, i.item_code, i.qty, i.delivery_date, i.vgb_ycsx, i.vgb_ycsx_sl, i.vgb_ycsx_ngay
+	return frappe.db.sql("""select i.name, i.parent, i.item_code, i.qty, i.delivery_date, i.vgb_ycsx, i.vgb_ycsx_sl, i.vgb_ycsx_ngay, i.vgb_ycsx_phan
 		from `tabSales Order Item` i join `tabSales Order` s on s.name = i.parent
 		where s.docstatus < 2 and s.status not in ('Closed', 'Completed', 'Cancelled') and i.delivery_date = %s
 		and (ifnull(s.vgb_pc_id, '') != '' or ifnull(s.vgb_cht_ma, '') != '')""" + them +
@@ -344,19 +344,33 @@ def _phieu_hien_tai(ten):
 	return None
 
 
+O_DAU = ["name", "item_code", "qty", "delivery_date", "vgb_ycsx", "vgb_ycsx_sl", "vgb_ycsx_ngay", "vgb_ycsx_phan"]
+
+
+def _sua_dau(ten, ham):
+	"""Đọc lại dòng SAU khi khoá rồi mới tính: hai phiếu YCSX ghi cùng lúc thì không phiếu nào mất phần."""
+	r = frappe.db.get_value("Sales Order Item", ten, O_DAU, as_dict=True, for_update=True)
+	if r:
+		frappe.db.set_value("Sales Order Item", ten, ham(r), update_modified=False)
+
+
+def _dong_cua_phieu(mr):
+	"""Mọi dòng món mang phần của phiếu YCSX này, kể cả khi phiếu khác làm thêm cho cùng dòng. phan: số của phiếu này."""
+	ds = frappe.db.sql("""select i.name, i.item_code, i.qty, i.delivery_date, i.vgb_ycsx, i.vgb_ycsx_sl, i.vgb_ycsx_ngay, i.vgb_ycsx_phan, s.docstatus
+		from `tabSales Order Item` i join `tabSales Order` s on s.name = i.parent
+		where i.vgb_ycsx is not null and instr(i.vgb_ycsx_phan, %s) > 0 order by i.creation, i.idx""", ('"%s"' % mr,), as_dict=True)
+	for r in ds:
+		r["phan"] = t.doc_phan(r)[0].get(mr, 0)
+	return ds
+
+
 def _danh_dau(r, mr):
-	frappe.db.set_value("Sales Order Item", r.name, {"vgb_ycsx": mr, "vgb_ycsx_sl": r.qty, "vgb_ycsx_ngay": r.delivery_date,
-		"vgb_ycsx_phan": t.can_them(r)}, update_modified=False)
+	_sua_dau(r.name, lambda x: t.them_phieu(x, mr))
 
 
 def _bo_dau(mr, dong=None):
-	dk, gt = "", [mr]
-	if dong is not None:
-		if not dong:
-			return
-		dk, gt = " and name in %s", gt + [tuple(dong)]
-	frappe.db.sql("update `tabSales Order Item` set vgb_ycsx = null, vgb_ycsx_sl = 0, vgb_ycsx_ngay = null, vgb_ycsx_phan = 0 where vgb_ycsx = %s" + dk,
-		tuple(gt))
+	for r in _dong_cua_phieu(mr) if dong is None else dong:
+		_sua_dau(r.name, lambda x: t.bot_phieu(x, mr))
 
 
 def khi_ycsx(doc, method=None):
@@ -382,10 +396,9 @@ def khi_ycsx(doc, method=None):
 def _noi(doc, sl):
 	"""Chia số bánh THẬT của phiếu cho các đơn, lúc lập và chia lại lúc gửi (bản nháp có thể đã đổi món, số,
 	ngày). Món có trong danh sách đơn của gợi ý thì chỉ chia cho các đơn đó."""
-	dang = frappe.db.sql("""select i.name, i.item_code, i.vgb_ycsx_ngay, i.vgb_ycsx_phan from `tabSales Order Item` i
-		join `tabSales Order` s on s.name = i.parent where s.docstatus < 2 and i.vgb_ycsx = %s order by i.creation, i.idx""", (doc.name,), as_dict=True)
+	dang = [r for r in _dong_cua_phieu(doc.name) if r.docstatus < 2]
 	lech = [r for r in dang if r.item_code not in sl or str(r.vgb_ycsx_ngay) != str(doc.schedule_date)]
-	_bo_dau(doc.name, [r.name for r in lech])
+	_bo_dau(doc.name, lech)
 	dang = [r for r in dang if r not in lech]
 	rows = _dong_can(doc.schedule_date, list(sl)) if sl else []
 	chon, bu = {}, t.doc_bu(doc.get("vgb_don_dat"))
@@ -395,7 +408,7 @@ def _noi(doc, sl):
 	for ma, so_luong in sl.items():
 		bo, them = t.chia_lai([r for r in dang if r.item_code == ma],
 			[r for r in rows if r.item_code == ma and (ma not in chon or r.parent in chon[ma])], so_luong + (bu.get(ma, 0) if ma in chon else 0))
-		_bo_dau(doc.name, [r.name for r in bo])
+		_bo_dau(doc.name, bo)
 		for r in them:
 			_danh_dau(r, doc.name)
 
@@ -420,7 +433,7 @@ def gan_vao_dong(rows):
 	theo_ten = {s.name: s for s in (frappe.get_all(SO, filters={"name": ["in", so_ds]}, fields=truong, limit_page_length=0) if so_ds else [])}
 	ten = sorted({s.name for s in list(phieu.values()) + list(theo_ten.values())})
 	mon = frappe.get_all("Sales Order Item", filters={"parent": ["in", ten]}, fields=["parent", "item_code", "qty", "delivery_date",
-		"vgb_ycsx", "vgb_ycsx_sl", "vgb_ycsx_ngay"], limit_page_length=0) if ten else []
+		"vgb_ycsx", "vgb_ycsx_sl", "vgb_ycsx_ngay", "vgb_ycsx_phan"], limit_page_length=0) if ten else []
 	bep = mon_bep_lam([m.item_code for m in mon])
 	theo = {}
 	for m in mon:
@@ -439,7 +452,7 @@ def gan_vao_dong(rows):
 		ds = theo.get(s.name) or []
 		k = t.tinh_trang_ycsx(ds, cint(s.vgb_pc_doi), s.docstatus == 2)
 		r.update({"so": s.name, "ycsx": k, "ycsx_ten": t.YC_NHAN.get(k, ""),
-			"ycsx_phieu": sorted({m.vgb_ycsx for m in ds if m.vgb_ycsx})})
+			"ycsx_phieu": sorted({p for m in ds for p in t.cac_phieu(m)})})
 	return dang_bat
 
 
@@ -454,10 +467,10 @@ def da_bao_bep(so=None):
 	if not d or not (d.vgb_pc_id or d.vgb_cht_ma):
 		frappe.throw("Không thấy đơn đặt trước này.")
 	if d.docstatus == 2:
-		frappe.db.sql("update `tabSales Order Item` set vgb_ycsx = null, vgb_ycsx_sl = 0, vgb_ycsx_ngay = null, vgb_ycsx_phan = 0 where parent = %s", (d.name,))
+		frappe.db.sql("update `tabSales Order Item` set vgb_ycsx = null, vgb_ycsx_sl = 0, vgb_ycsx_ngay = null, vgb_ycsx_phan = null where parent = %s", (d.name,))
 	else:
-		frappe.db.sql("""update `tabSales Order Item` set vgb_ycsx_sl = qty, vgb_ycsx_ngay = delivery_date
-			where parent = %s and ifnull(vgb_ycsx, '') != ''""", (d.name,))
+		for ten in frappe.get_all("Sales Order Item", filters={"parent": d.name, "vgb_ycsx": ["is", "set"]}, pluck="name", limit_page_length=0):
+			_sua_dau(ten, t.chot_bao_bep)
 	frappe.db.set_value(SO, d.name, "vgb_pc_doi", 0, update_modified=False)
 	frappe.get_doc({"doctype": "Comment", "comment_type": "Info", "reference_doctype": SO, "reference_name": d.name,
 		"content": "Đã báo bếp thay đổi của đơn sau khi lên YCSX."}).insert(ignore_permissions=True)
