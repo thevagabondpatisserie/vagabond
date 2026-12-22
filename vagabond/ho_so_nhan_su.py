@@ -105,6 +105,8 @@ CHE_DO = ("bb", "han", "khong", "an")
 TEN_CHE_DO = {"bb": "Bắt buộc", "han": "Bổ sung trong 30 ngày", "khong": "Không bắt buộc", "an": "Ẩn"}
 HAN_BO_SUNG_NGAY = 30
 SAP_HAN_BO_SUNG = 7
+# Tệp nhân viên tự tải sau khi hồ sơ đã duyệt mà nhầm: tự thay trong chừng này giờ, quá thì nhờ Kế toán.
+GIO_TU_THAY = 24
 # Anh Việt 12/12/2026: hồ sơ của giám đốc không bắt buộc bằng THPT và sơ yếu lý lịch. Chỉ hạ
 # Bắt buộc xuống Không bắt buộc; mục đang Ẩn vẫn ẩn; nhân viên khác giữ cài đặt chung.
 MIEN_GIAM_DOC = ("bang_thpt", "syll")
@@ -339,6 +341,42 @@ def muc_cua_khe(khe):
 	return None
 
 
+TEN_KHE = {"cccd_1": "Ảnh căn cước mặt trước", "cccd_2": "Ảnh căn cước mặt sau", "bang_thpt": "Bằng tốt nghiệp THPT",
+	"syll": "Sơ yếu lý lịch", "kham_sk": "Giấy khám sức khoẻ"}
+
+
+def ten_khe(khe):
+	"""THUẦN (v943): tên giấy tờ của một khe tệp, để ghi vào lời nhắc và nhật ký."""
+	if khe in TEN_KHE:
+		return TEN_KHE[khe]
+	m = RE_KHE_DS.match(str(khe or ""))
+	return "%s %s" % ("Bằng sau THPT" if m.group(1) == "bang" else "Chứng chỉ", m.group(2)) if m else ""
+
+
+def tep_cho_tai_lai(tep, che_do):
+	"""THUẦN (v943): các khe tệp Kế toán đã bấm Cho tải lại mà nhân viên chưa thay. Mục đang ẩn thì bỏ."""
+	return [k for k, v in (tep or {}).items() if isinstance(v, dict) and v.get("mo_lai") and khe_hop_le(k)
+		and (che_do or {}).get(muc_cua_khe(k)) != "an"]
+
+
+def thay_tep_duoc(tt, la_chu, muc, bay_gio):
+	"""THUẦN (v943, anh Việt 22/12/2026): hồ sơ ĐÃ DUYỆT, chính chủ thay được tệp này không. Được khi Kế
+	toán đã cho tải lại, hoặc chính người đó vừa tải sau duyệt chưa quá GIO_TU_THAY giờ (tải nhầm thì tự
+	sửa). Tệp người duyệt đã xem mà chưa được mở lại thì không."""
+	if tt != DA_DUYET or not la_chu or not isinstance(muc, dict):
+		return False
+	if muc.get("mo_lai"):
+		return True
+	if not muc.get("sau_duyet"):
+		return False
+	try:
+		luc = datetime.strptime(str(muc.get("luc") or "")[:16], "%Y-%m-%d %H:%M")
+		nay = datetime.strptime(str(bay_gio)[:16], "%Y-%m-%d %H:%M")
+	except ValueError:
+		return False
+	return timedelta(0) <= nay - luc <= timedelta(hours=GIO_TU_THAY)
+
+
 def ten_tep(ho_ten, khe, loai, them=""):
 	"""THUẦN: tên tệp theo luật 8.1: <tên không dấu>-cccd-1, -bang-thpt, -syll...
 	Trùng tên người khác thì thêm `them` (mã hồ sơ) sau tên."""
@@ -498,13 +536,14 @@ def con_thieu(hs, che_do, da_dong_y, ca_han=False):
 	return thieu
 
 
-def nhac_bo_sung(hs, che_do, da_dong_y, ngay_bat_dau, moc_han, hom_nay, cong_viec=None, ngay_moi=None):
+def nhac_bo_sung(hs, che_do, da_dong_y, ngay_bat_dau, moc_han, hom_nay, cong_viec=None, ngay_moi=None, tai_lai=()):
 	"""THUẦN (v943): lời nhắc hoàn thiện hồ sơ cho màn Chấm công, Việc cần làm và màn hồ sơ. MỘT nơi tính
 	hạn. None khi đã đủ. Hạn mỗi mục là 30 ngày từ ngày vào làm, hoặc từ ngày mục đó được chuyển sang
 	mức này, ngày mời làm hồ sơ (ngay_moi) nếu muộn hơn: người làm lâu năm mới được mời không quá hạn
 	ngay ngày đầu. cong_viec: phần Công việc ở tiệm của hồ sơ mời bằng số (ô Email). Lời nhắc lấy hạn sớm nhất trong các mục còn thiếu. Mục Bắt buộc còn thiếu
-	(hồ sơ chuyển từ iPOS) không có hạn, chỉ nhắc bổ sung."""
+	(hồ sơ chuyển từ iPOS) không có hạn, chỉ nhắc bổ sung. tai_lai: khe tệp Kế toán cho tải lại, cũng không có hạn."""
 	thieu = con_thieu_du(hs, che_do, da_dong_y, cong_viec, True)
+	thieu += ["%s: tải lại %s" % (TEN_PHAN[khe_hop_le(k)[0]], ten_khe(k).lower().replace("thpt", "THPT")) for k in tai_lai]
 	if not thieu:
 		return None
 	vao, hn = _ngay(ngay_bat_dau), _ngay(hom_nay)
@@ -514,12 +553,21 @@ def nhac_bo_sung(hs, che_do, da_dong_y, ngay_bat_dau, moc_han, hom_nay, cong_vie
 	ds = [max([d for d in (vao, _ngay(ngay_moi), _ngay((moc_han or {}).get(k))) if d] or [hn]) + timedelta(days=HAN_BO_SUNG_NGAY)
 		for k in khoa]
 	ra = {"so": len(thieu), "thieu": thieu, "cau": cau_con_thieu(thieu, 2), "han": "", "con": None, "tt": "cho_lam",
-		"chu": "Cần bổ sung"}
+		"chu": "Cần bổ sung", "canh_bao": ""}
 	if ds:
 		con = (min(ds) - hn).days
 		ra.update({"han": str(min(ds)), "con": con, "tt": "qua_han" if con < 0 else ("sap_han" if con <= SAP_HAN_BO_SUNG else "cho_lam"),
 			"chu": "Quá hạn %d ngày" % -con if con < 0 else ("Hạn hôm nay" if con == 0 else "Còn %d ngày" % con)})
+		ra["canh_bao"] = cau_canh_bao(ra["han"], con)
 	return ra
+
+
+def cau_canh_bao(han, con):
+	"""THUẦN (v943, anh Việt 22/12/2026: "phải warning là không được chấm công nữa cho sợ mà bổ sung cho
+	kịp"): câu cảnh báo ở thẻ Chấm công và màn hồ sơ. Có ngay từ lúc còn hạn, không đợi quá hạn mới nói."""
+	if con < 0:
+		return "Đã quá hạn từ %s. Bổ sung ngay, nếu không bạn sẽ không được chấm công nữa." % _dmy(han)
+	return "%s mà chưa đủ, bạn sẽ không được chấm công nữa." % ("Hết hôm nay" if con == 0 else "Hết ngày %s" % _dmy(han))
 
 
 def so_phan_xong(phan):
@@ -1099,7 +1147,21 @@ def nhac_cua(doc, cd=None):
 		return None
 	cd = cd or _cd()
 	return nhac_bo_sung(_hs(doc), muc_cua(doc, cd), _da_dong_y(doc), doc.get("ngay_bat_dau"), cd.get("moc_han"), _hom_nay(),
-		_cong_viec(doc), str(doc.get("creation") or "")[:10])
+		_cong_viec(doc), str(doc.get("creation") or "")[:10], _tai_lai(doc, cd))
+
+
+def _tai_lai(doc, cd=None):
+	return tep_cho_tai_lai(_j(doc.get("tep"), {}), muc_cua(doc, cd)) if doc.get("trang_thai") == DA_DUYET else []
+
+
+def _thay_duoc(doc, khe):
+	"""v943: chính chủ thay được tệp ở khe này sau khi hồ sơ đã duyệt (thay_tep_duoc)."""
+	return not int(doc.get("da_xoa_giay_to") or 0) and thay_tep_duoc(doc.trang_thai, _la_chu(doc), _j(doc.get("tep"), {}).get(khe), _bay_gio())
+
+
+def _cho_mo_lai(doc):
+	"""v943: người đang mở bấm được Cho tải lại trên hồ sơ này: hồ sơ đã duyệt, giấy tờ còn giữ."""
+	return doc.trang_thai == DA_DUYET and not int(doc.get("da_xoa_giay_to") or 0) and thao_tac_duoc(_vai())
 
 
 def nhac_cham_cong(ma):
@@ -1109,6 +1171,9 @@ def nhac_cham_cong(ma):
 	if ra:
 		ra.pop("thieu")
 		ra.update({"ma": doc.name, "cho_duyet": 1 if doc.trang_thai == CHO_DUYET else 0})
+		if ra["cho_duyet"]:
+			# Đang chờ duyệt thì nhân viên chưa bổ sung được: không doạ người không làm gì được.
+			ra["canh_bao"] = ""
 	return ra
 
 
@@ -1149,15 +1214,19 @@ def _cho_man(doc):
 	phan = tinh_phan(hs, muc)
 	nhac = nhac_cua(doc, cd)
 	bo_sung = co_bo_sung(tt, la_chu, nhac)
+	tai_lai = _tai_lai(doc, cd)
 	for p in phan:
 		p["sua"] = 1 if la_chu and (phan_sua_duoc(tt, p["k"], tra) or (bo_sung and (p["thieu"] or p["thieu_han"]))) else 0
 		p["bi_tra"] = 1 if tt == TRA_LAI and p["k"] in tra else 0
+		p["tai_lai"] = [ten_khe(k) for k in tai_lai if khe_hop_le(k)[0] == p["k"]]
 	xong, tong = so_phan_xong(phan)
 	da = _da_dong_y(doc)
 	quyen = {v: 0 if kiem_viec(tt, v, la_chu, duyet_duoc)[0] else 1 for v in VIEC}
 	if bo_sung:
 		quyen["luu"] = 1
-	tep = {k: {"ten": v.get("ten"), "kb": v.get("kb"), "loai": v.get("loai")} for k, v in hs["tep"].items() if isinstance(v, dict)}
+	tep = {k: {"ten": v.get("ten"), "kb": v.get("kb"), "loai": v.get("loai"),
+		"mo_lai": (v.get("mo_lai") or {}).get("ly_do") if k in tai_lai else "", "thay": 1 if _thay_duoc(doc, k) else 0}
+		for k, v in hs["tep"].items() if isinstance(v, dict)}
 	hs["tep"] = tep
 	return {
 		"ma": doc.name, "trang_thai": tt, "nhan": list(nhan_ho_so(tt)), "ban_luu": int(doc.ban_luu or 0),
@@ -1165,7 +1234,7 @@ def _cho_man(doc):
 		"ho_ten": doc.ho_ten or "", "email": doc.email or "", "sdt": doc.sdt or "", "ten_bo_phan": doc.ten_bo_phan or "",
 		"ngay_bat_dau": str(doc.ngay_bat_dau or "")[:10], "het_thu_viec": str(doc.het_thu_viec or "")[:10],
 		"nhan_vien": doc.nhan_vien or "", "phan": phan, "xong": xong, "tong": tong, "che_do": muc,
-		"ho_so": hs, "da_dong_y": 1 if da else 0, "bo_sung": 1 if bo_sung else 0, "nhac": nhac, "dong_y_luc": str(doc.dong_y_luc or "")[:16],
+		"ho_so": hs, "da_dong_y": 1 if da else 0, "bo_sung": 1 if bo_sung else 0, "nhac": nhac, "cho_mo_lai": 1 if _cho_mo_lai(doc) else 0, "dong_y_luc": str(doc.dong_y_luc or "")[:16],
 		"loi_dong_y": LOI_DONG_Y.format(ngay=cd["giu_giay_to_ngay"]), "phien_ban_dong_y": PHIEN_BAN_DONG_Y,
 		"thieu": con_thieu_du(hs, muc, da, _cong_viec(doc)), "phan_tra_lai": tra, "ly_do_tra_lai": doc.ly_do_tra_lai or "",
 		"email_tt": _email_tt(doc), "da_xoa_giay_to": int(doc.da_xoa_giay_to or 0), "nguon": doc.get("nguon") or "",
@@ -1226,14 +1295,15 @@ def _ket_qua(doc, them=None):
 	return ra
 
 
-def _mo_de_sua(ma, ban_luu, viec="luu"):
-	"""Khoá dòng, kiểm quyền xem trước mọi nhánh trả màn, rồi kiểm bước."""
+def _mo_de_sua(ma, ban_luu, viec="luu", khe=None):
+	"""Khoá dòng, kiểm quyền xem trước mọi nhánh trả màn, rồi kiểm bước. khe: tệp sắp tải (v943, thay
+	tệp trên hồ sơ đã duyệt)."""
 	doc = _doc_khoa(ma)
 	_kiem_xem(doc)
 	if _xung_dot(doc, ban_luu):
 		return doc, _ket_qua(doc, "xung_dot")
 	loi, _moi = kiem_viec(doc.trang_thai, viec, _la_chu(doc), nguoi_duyet_duoc(_vai(), _co_tk_pns()))
-	if loi and viec == "luu" and _bo_sung(doc):
+	if loi and viec == "luu" and (_bo_sung(doc) or (khe and _thay_duoc(doc, khe))):
 		# v793, Codex #741: hồ sơ duyệt thay theo iPOS còn thiếu: chính chủ đồng ý, bổ sung ô trống.
 		doc.flags.vgb_bo_sung = True
 		return doc, None
@@ -1424,17 +1494,18 @@ def tai_tep(ma=None, khe=None, ban_luu=None):
 def _tai(ma, khe, du, ban_luu):
 	"""Phần xử lý của tai_tep (ca bench gọi thẳng với bytes của ca): khoá dòng, kiểm
 	quyền, bước, phần, mục ẩn, lời đồng ý, dòng danh sách, rồi ghi tệp."""
-	doc, ra = _mo_de_sua(ma, ban_luu)
+	doc, ra = _mo_de_sua(ma, ban_luu, khe=khe)
 	if ra:
 		return ra
 	k = khe_hop_le(khe)
 	if not k:
 		frappe.throw("Không có chỗ tải tệp này.")
 	cd = _cd()
-	if not _phan_mo(doc, k[0], cd):
+	thay = _thay_duoc(doc, khe)
+	if not thay and not _phan_mo(doc, k[0], cd):
 		frappe.throw("Phần này không mở để sửa.")
-	if doc.flags.get("vgb_bo_sung") and _j(doc.get("tep"), {}).get(khe):
-		frappe.throw("Hồ sơ đã duyệt: chỉ tải tệp còn thiếu. Cần thay tệp đã có thì báo Kế toán.")
+	if doc.flags.get("vgb_bo_sung") and _j(doc.get("tep"), {}).get(khe) and not thay:
+		frappe.throw("Hồ sơ đã duyệt: chỉ tải tệp còn thiếu. Tải nhầm quá %d giờ thì nhờ Kế toán bấm Cho tải lại." % GIO_TU_THAY)
 	if cd["muc"].get(muc_cua_khe(khe)) == "an":
 		frappe.throw("Mục này đang ẩn trong Cài đặt nhân sự.")
 	if not _da_dong_y(doc):
@@ -1473,11 +1544,13 @@ def _tai(ma, khe, du, ban_luu):
 	_xoa_file(cu)
 	tep[khe] = {"file": fd.name, "ten": ten, "kb": int((len(du) + 1023) // 1024), "loai": "pdf" if loai == "pdf" else "anh",
 		"luc": str(_bay_gio())[:16]}
+	if doc.flags.get("vgb_bo_sung"):
+		tep[khe]["sau_duyet"] = 1
 	if do:
 		# v787: số đo ảnh gốc gắn với đúng tệp này; tải lại thì số đo đổi theo tệp mới.
 		tep[khe]["kiem"] = do
 	doc.tep = json.dumps(tep, ensure_ascii=False)
-	_ghi_nk(doc, "Tải %s" % ten)
+	_ghi_nk(doc, ("Thay %s" if thay else "Tải %s") % ten)
 	_luu(doc)
 	ra = _cho_man(doc)
 	# v787: cảnh báo của chính ảnh vừa tải, để màn báo ngay sau khi tải.
@@ -1500,6 +1573,41 @@ def xoa_tep(ma=None, khe=None, ban_luu=None):
 		doc.tep = json.dumps(tep, ensure_ascii=False)
 		_ghi_nk(doc, "Xoá %s" % (cu.get("ten") or khe))
 		_luu(doc)
+	return _cho_man(doc)
+
+
+@frappe.whitelist(methods=["POST"])
+def mo_lai_tep(ma=None, khe=None, ly_do=None, mo=1, ban_luu=None):
+	"""v943 (anh Việt 22/12/2026): Kế toán, giám đốc cho nhân viên tải lại MỘT tệp của hồ sơ đã duyệt, vì
+	tải nhầm hay ảnh không đọc được. Tệp cũ giữ tới khi có tệp mới; các ô, tệp khác vẫn khoá. mo=0: thôi,
+	giữ tệp đang có."""
+	doc = _doc_khoa(ma)
+	_kiem_xem(doc)
+	if not thao_tac_duoc(_vai()):
+		frappe.throw("Chỉ Kế toán, giám đốc cho tải lại giấy tờ được.", frappe.PermissionError)
+	if _xung_dot(doc, ban_luu):
+		return _ket_qua(doc, "xung_dot")
+	if not _cho_mo_lai(doc):
+		frappe.throw("Hồ sơ chưa duyệt thì bấm Trả lại để nhân viên sửa." if doc.trang_thai != DA_DUYET
+			else "Giấy tờ của hồ sơ này đã xoá sau khi nghỉ việc.")
+	tep = _j(doc.get("tep"), {})
+	muc = tep.get(khe)
+	if not khe_hop_le(khe) or not isinstance(muc, dict):
+		frappe.throw("Chưa có tệp ở mục này.")
+	if str(mo) in ("0", "false", "False"):
+		if not muc.pop("mo_lai", None):
+			return _cho_man(doc)
+		_ghi_nk(doc, "Thôi cho tải lại %s" % ten_khe(khe))
+	else:
+		ly_do = str(ly_do or "").strip()[:200]
+		if len(ly_do) < 3:
+			frappe.throw("Ghi lý do để nhân viên biết cần tải lại gì.")
+		if muc_cua(doc).get(muc_cua_khe(khe)) == "an":
+			frappe.throw("Mục này đang ẩn trong Cài đặt nhân sự.")
+		muc["mo_lai"] = {"ly_do": ly_do, "luc": str(_bay_gio())[:16], "nguoi": frappe.session.user}
+		_ghi_nk(doc, "Cho tải lại %s" % ten_khe(khe), ly_do)
+	doc.tep = json.dumps(tep, ensure_ascii=False)
+	_luu(doc)
 	return _cho_man(doc)
 
 
@@ -1972,6 +2080,12 @@ def viec(nguoi, vai, chi_ma=None):
 			# v839: nói rõ đây là hồ sơ của chính người xem (Thu mua 16/12 tưởng hồ sơ người khác).
 			them(r, "Hồ sơ của bạn còn thiếu", cau_con_thieu(nhac["thieu"]) + (" · hạn %s" % _dmy(nhac["han"]) if nhac["han"] else ""),
 				nhac["tt"], "ho_so", nhac["han"] or str(r.modified)[:10])
+	if vai & VAI_KE_TOAN:
+		# v943: nhân viên quá hạn bổ sung hồ sơ, mỗi người một dòng mở thẳng hồ sơ người đó.
+		from vagabond import ho_so_qua_han
+		for r, nhac in ho_so_qua_han.danh_sach(chi_ma, cd):
+			if r.nguoi_dung != nguoi:
+				them(r, ho_so_qua_han.NHOM, ho_so_qua_han.cau_dong(r, nhac), "qua_han", "ho_so", nhac["han"])
 	duyet_duoc = nguoi_duyet_duoc(vai, _co_tk_pns())
 	if duyet_duoc:
 		for r in frappe.get_all(DT, filters=dict(loc0, trang_thai=CHO_DUYET), fields=F, order_by="modified asc", limit_page_length=0):

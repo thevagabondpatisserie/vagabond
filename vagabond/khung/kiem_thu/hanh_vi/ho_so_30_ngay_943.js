@@ -142,6 +142,51 @@ function hoSo(them) {
     dung('chờ duyệt nói rõ chưa bổ sung được', chu(m.khung).indexOf('duyệt xong là bổ sung tiếp') >= 0);
   });
 
+  await ca('Chấm công: cảnh báo không được chấm công hiện trên thẻ, quá hạn vẫn bấm chấm được', async function () {
+    var cau = 'Đã quá hạn từ 18/12/2026. Bổ sung ngay, nếu không bạn sẽ không được chấm công nữa.';
+    TRA_THEO = { 'vagabond.cham_cong.cua_toi': cc(Object.assign({}, NHAC, { tt: 'qua_han', con: -4, chu: 'Quá hạn 4 ngày', canh_bao: cau })), 'vagabond.cham_cong.cham': { ok: 1, loai: 'Vào ca', luc: '05:52' } };
+    var m = dungMoi([]);
+    await m.g.scrCc(); await tick();
+    dung('có câu cảnh báo', chu(q(m, '[data-ccnhaccb]')).indexOf(cau) >= 0);
+    bam(q(m, '[data-cccham]')); await tick(); await tick(); await tick();
+    bang('nút chấm vẫn chạy', goiCua(m, 'vagabond.cham_cong.cham').length, 1);
+    TRA_THEO['vagabond.cham_cong.cua_toi'] = cc(Object.assign({}, NHAC, { canh_bao: '' }));
+    m = dungMoi([]);
+    await m.g.scrCc(); await tick();
+    dung('không có câu thì không vẽ dòng trống', !q(m, '[data-ccnhaccb]'));
+  });
+
+  await ca('Kế toán bấm Cho tải lại: hỏi lý do, gửi đúng tệp; nhân viên thấy lý do, chỉ tệp đó có nút Tải lại; Giữ tệp này gửi mo 0', async function () {
+    var T = { syll: { ten: 'syll.jpg', kb: 90, loai: 'anh', mo_lai: '', thay: 0 }, kham_sk: { ten: 'kham.jpg', kb: 80, loai: 'anh', mo_lai: '', thay: 0 } };
+    var kt = hoSo({ la_chu: 0, bo_sung: 0, cho_mo_lai: 1, nhac: null }); kt.ho_so.tep = JSON.parse(JSON.stringify(T)); kt.phan[1].sua = 0; kt.phan[1].thieu_han = [];
+    var sau = JSON.parse(JSON.stringify(kt)); sau.ban_luu = 8; sau.ho_so.tep.syll.mo_lai = 'Ảnh mờ'; sau.phan[1].tai_lai = ['Sơ yếu lý lịch'];
+    TRA_THEO = { 'vagabond.ho_so_nhan_su.xem': kt, 'vagabond.ho_so_nhan_su.mo_lai_tep': sau };
+    var m = dungMoi(['Accounts Manager']);
+    await m.g.scrHsns('HSNS-GIA-1'); await tick();
+    bam(q(m, '[data-hsphan="hoc_van"]')); await tick();
+    dung('Kế toán không có nút Tải lại, Xoá', !q(m, '[data-hstai]') && !q(m, '[data-hsxoatep]'));
+    bam(q(m, '[data-hsmolai="syll"]')); await tick();
+    bam(sheet(m).querySelectorAll('[data-y]')[0]); await tick();
+    bang('thiếu lý do thì không gửi', goiCua(m, 'vagabond.ho_so_nhan_su.mo_lai_tep').length, 0);
+    bam(q(m, '[data-hsmolai="syll"]')); await tick();
+    sheet(m).querySelectorAll('textarea')[0].value = 'Ảnh mờ';
+    bam(sheet(m).querySelectorAll('[data-y]')[0]); await tick(); await tick();
+    var g = goiCua(m, 'vagabond.ho_so_nhan_su.mo_lai_tep');
+    bang('gửi đúng', [g.length, g[0].ts.khe, g[0].ts.ly_do, g[0].ts.mo, g[0].ts.ban_luu], [1, 'syll', 'Ảnh mờ', 1, 7]);
+    dung('hiện Chờ tải lại', chu(m.khung).indexOf('Chờ tải lại') >= 0);
+    bam(q(m, '[data-hsgiutep="syll"]')); await tick(); await tick();
+    g = goiCua(m, 'vagabond.ho_so_nhan_su.mo_lai_tep');
+    bang('Giữ tệp này', [g.length, g[1].ts.mo, g[1].ts.khe], [2, 0, 'syll']);
+    var nv = JSON.parse(JSON.stringify(sau)); nv.la_chu = 1; nv.cho_mo_lai = 0; nv.bo_sung = 1; nv.ho_so.tep.syll.thay = 1;
+    TRA_THEO = { 'vagabond.ho_so_nhan_su.xem': nv };
+    m = dungMoi([]);
+    await m.g.scrHsns('HSNS-GIA-1'); await tick();
+    dung('phần có nhãn Cần tải lại', chu(q(m, '[data-hsphan="hoc_van"]')).indexOf('Cần tải lại: Sơ yếu lý lịch') >= 0);
+    bam(q(m, '[data-hsphan="hoc_van"]')); await tick();
+    bang('chỉ tệp đó tải lại được', m.khung.querySelectorAll('[data-hstai]').map(function (x) { return x.getAttribute('data-hstai'); }), ['syll']);
+    dung('thấy lý do, không có nút của Kế toán', chu(m.khung).indexOf('Lý do: Ảnh mờ') >= 0 && !q(m, '[data-hsgiutep]') && !q(m, '[data-hsmolai]'));
+  });
+
   await ca('Hồ sơ đã duyệt còn thiếu: ghi rõ mục, hạn; phần Công việc chỉ mở ô Email, lưu gửi đúng email và bản lưu', async function () {
     TRA_THEO = { 'vagabond.ho_so_nhan_su.xem': hoSo(), 'vagabond.ho_so_nhan_su.luu_cong_viec': hoSo({ ban_luu: 8 }) };
     var m = dungMoi([]);

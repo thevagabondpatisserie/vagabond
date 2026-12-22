@@ -549,9 +549,30 @@ Từ khoá: bổ sung hồ sơ, 30 ngày, hồ sơ còn thiếu, nhắc hồ sơ
 
 **Lưu ý**
 - Hạn là 30 ngày từ ngày vào làm. Người vào làm từ trước thì tính từ ngày lưu mức này hoặc ngày được mời làm hồ sơ, lấy ngày muộn hơn.
-- Quá hạn thẻ đổi sang đỏ và vẫn nhắc. Máy không chặn chấm công.
+- Thẻ ghi rõ: hết hạn mà chưa đủ sẽ không được chấm công nữa. Quá hạn thì thẻ đỏ. Máy chỉ cảnh báo, chưa khoá nút chấm công.
+- Quá hạn thì Kế toán thấy dòng Nhân viên quá hạn bổ sung hồ sơ ở Việc cần làm, và nhận tin Zalo lúc 08:20, nhắc lại mỗi 7 ngày.
 - Người mời bằng số điện thoại chưa có email cũng được nhắc, để nhận bảng lương và hợp đồng gửi ký.
-- Hồ sơ đã duyệt chỉ điền thêm ô còn trống. Tải nhầm tệp thì báo Kế toán.
+- Hồ sơ đã duyệt chỉ điền thêm ô còn trống. Tải nhầm tệp: xem mục Thay tệp tải nhầm khi hồ sơ đã duyệt.
+
+## Thay tệp tải nhầm khi hồ sơ đã duyệt
+Từ khoá: tải nhầm tệp, thay giấy tờ, tải lại ảnh, ảnh mờ, cho tải lại, hồ sơ đã duyệt
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Nhân viên; Kế toán, giám đốc | Hồ sơ nhân sự, phần có tệp cần thay | [[Tải lại]] [[Cho tải lại]] [[Giữ tệp này]] |
+
+**Nhân viên**
+1. Tệp tự tải sau khi hồ sơ đã duyệt: trong 24 giờ mở lại phần đó, bấm [[Tải lại]].
+2. Quá 24 giờ, hoặc tệp đã có lúc duyệt: nhờ Kế toán cho tải lại.
+3. Được cho tải lại thì màn Chấm công nhắc. Bấm thẻ, mở phần có nhãn Cần tải lại, bấm [[Tải lại]].
+
+**Kế toán, giám đốc**
+1. Mở Nhân sự, Nhân viên, chọn người, mở hồ sơ, bấm phần có tệp sai.
+2. Bấm [[Cho tải lại]] ở đúng tệp, ghi lý do. Bấm nhầm thì bấm [[Giữ tệp này]].
+
+**Lưu ý**
+- Chỉ tệp được chọn mở lại, các ô và tệp khác vẫn khoá. Tệp cũ giữ tới khi có tệp mới.
+- Mỗi lần thay đều ghi trong Nhật ký của hồ sơ.
 
 ## Đánh giá thử việc và báo Phòng Nhân sự ký hợp đồng
 Từ khoá: thử việc, đánh giá thử việc, pass thử việc, đạt thử việc, ký hợp đồng chính thức, kết thúc thử việc, Adecco, Phòng Nhân sự

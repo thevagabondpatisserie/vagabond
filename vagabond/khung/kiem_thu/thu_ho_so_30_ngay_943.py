@@ -171,6 +171,68 @@ def _cua():
 	la("thẻ", (n["ma"], n["cho_duyet"], n["so"], "thieu" in n), ("HSNS-GIA-9", 1, 1, False))
 
 
+@ca("v943 cảnh báo không được chấm công: có ngay khi còn hạn, đổi câu lúc hết hạn hôm nay và quá hạn; không có hạn thì không doạ; chờ duyệt thì không doạ")
+def _canh_bao():
+	md = _md(syll="han")
+	la("còn hạn", _nhac({}, md)["canh_bao"], "Hết ngày 31/12/2026 mà chưa đủ, bạn sẽ không được chấm công nữa.")
+	la("hạn hôm nay", _nhac({}, md, hom="2026-12-31")["canh_bao"], "Hết hôm nay mà chưa đủ, bạn sẽ không được chấm công nữa.")
+	la("quá hạn", _nhac({}, md, hom="2027-01-01")["canh_bao"], "Đã quá hạn từ 31/12/2026. Bổ sung ngay, nếu không bạn sẽ không được chấm công nữa.")
+	la("chỉ thiếu mục Bắt buộc", _nhac({}, _md(ngay_sinh="bb"))["canh_bao"], "")
+	la("chỉ có tệp cần tải lại", _nhac({"tep": {"syll": {"ten": "a"}}}, md, tai_lai=["syll"])["canh_bao"], "")
+	for tt, co in ((hs.DA_DUYET, True), (hs.CHO_DUYET, False)):
+		with patch.object(hs.frappe, "get_doc", lambda *a: NS(name="X", trang_thai=tt), create=True), \
+				patch.object(hs, "nhac_cua", lambda d: _nhac({}, md, hom="2027-01-05")):
+			la(tt, bool(hs.nhac_cham_cong("X")["canh_bao"]), co)
+
+
+@ca("v943 thay tệp sau duyệt: tự thay trong 24 giờ sau khi tải nhầm; tệp người duyệt đã xem thì chờ Kế toán cho tải lại; người khác, hồ sơ chưa duyệt thì không")
+def _thay_tep():
+	def duoc(muc, tt=hs.DA_DUYET, chu=True, luc="2026-12-22 10:00"):
+		return hs.thay_tep_duoc(tt, chu, muc, luc)
+	moi = {"luc": "2026-12-21 10:00", "sau_duyet": 1}
+	la("đúng 24 giờ", duoc(moi), True)
+	la("24 giờ 1 phút", duoc(moi, luc="2026-12-22 10:01"), False)
+	la("mốc sau hiện tại", duoc(moi, luc="2026-12-21 09:59"), False)
+	la("đã duyệt cùng hồ sơ", duoc({"luc": "2026-12-22 09:00"}), False)
+	lai = {"luc": "2026-10-01 10:00", "mo_lai": {"ly_do": "mờ"}}
+	la("Kế toán cho tải lại", duoc(lai), True)
+	la("không phải chính chủ", (duoc(lai, chu=False), duoc(moi, chu=False)), (False, False))
+	la("chờ duyệt, chưa gửi", (duoc(lai, tt=hs.CHO_DUYET), duoc(lai, tt=None)), (False, False))
+	la("không có tệp, mốc hỏng", (duoc(None), duoc({"sau_duyet": 1}), duoc({"sau_duyet": 1, "luc": "hong"})), (False, False, False))
+	tep = {"syll": lai, "kham_sk": {"ten": "a"}, "chung_chi_2": lai, "la": lai}
+	la("khe chờ tải lại, bỏ mục đang ẩn và khe lạ", (hs.tep_cho_tai_lai(tep, {}), hs.tep_cho_tai_lai(tep, {"syll": "an"})),
+		(["syll", "chung_chi_2"], ["chung_chi_2"]))
+	n = _nhac({"tep": {"syll": lai}}, _md(syll="han"), tai_lai=["syll", "bang_thpt"])
+	la("nhắc đúng tên giấy tờ, không có hạn", (n["thieu"], n["han"], n["tt"]),
+		(["Học vấn và giấy tờ: tải lại sơ yếu lý lịch", "Học vấn và giấy tờ: tải lại bằng tốt nghiệp THPT"], "", "cho_lam"))
+	dung("mỗi khe cố định có tên", all(hs.ten_khe(k) for k in hs.KHE_CO_DINH) and hs.ten_khe("bang_2") == "Bằng sau THPT 2" and hs.ten_khe("la") == "")
+
+
+@ca("v943 báo Kế toán quá hạn: báo ngày đầu rồi mỗi 7 ngày; một người một hồ sơ mới nhất; tin một người, nhiều người đúng chữ, không có số điện thoại")
+def _bao_ke_toan():
+	if not hasattr(hs.frappe.utils, "get_url"):
+		hs.frappe.utils.get_url = lambda *a, **k: "https://vagabond.test" + (a[0] if a else "")
+	from vagabond import ho_so_qua_han as qh
+	la("ngày báo", [c for c in range(3, -17, -1) if qh.toi_ngay_bao(c)], [-1, -8, -15])
+	la("không có hạn", qh.toi_ngay_bao(None), False)
+	hai = [{"name": "A", "nhan_vien": "E1", "creation": "2026-01-01"}, {"name": "B", "nhan_vien": "E1", "creation": "2026-12-01"},
+		{"name": "C", "nhan_vien": "E2", "creation": "2026-01-01"}]
+	la("hồ sơ mới nhất", [r["name"] for r in qh.loc_mot_ho_so(hai)], ["B", "C"])
+	n = _nhac({}, _md(syll="han"), hom="2027-01-01")
+	r = {"name": "HSNS-GIA-1", "ho_ten": "Nguyễn Thử", "ten_bo_phan": "Quầy", "sdt": "0900000318"}
+	la("một người", qh.soan([(r, n)], "L"), "VIỆC CẦN LÀM | Hồ sơ nhân sự. Nhắc Nguyễn Thử (Quầy) bổ sung hồ sơ, đã quá hạn 1 ngày. "
+		"Còn thiếu: Học vấn và giấy tờ (sơ yếu lý lịch).\nMở hồ sơ: L")
+	t = qh.soan([(dict(r, ho_ten="Người %d" % i), n) for i in range(3)], "L")
+	dung("nhiều người", "Nhắc 3 nhân viên quá hạn bổ sung hồ sơ: Người 0, Người 1, Người 2." in t and "0900" not in t)
+	la("dòng Việc cần làm", qh.cau_dong(r, n), "Nguyễn Thử · Quầy · quá hạn 1 ngày · Còn thiếu: Học vấn và giấy tờ (sơ yếu lý lịch)")
+	from vagabond import kenh_zalo, tin_gop
+	js = (GOC / "vagabond/public/js/cai_dat_loi_chung.js").read_text(encoding="utf-8")
+	x = kenh_zalo.TIN["ns_ho_so_qua_han"]
+	dung("Cài đặt có loại tin, trùng từng chữ", "ns_ho_so_qua_han: ['Nhân sự', '%s', '%s']" % (x[1], x[2]) in js)
+	la("gom chung nhóm nhân sự", tin_gop.LOAI_CUA_MA["ns_ho_so_qua_han"], "v20")
+	dung("kiểm lại trước khi gửi", "ho_so_qua_han" in kenh_zalo.DIEU_KIEN and "ho_so_qua_han" in kenh_zalo.SOAN_LAI)
+
+
 @ca("v943 màn app chạy thật trong DOM giả: chọn mức ở Cài đặt, thẻ nhắc Chấm công, ô Email sau duyệt (hanh_vi/ho_so_30_ngay_943.js)")
 def _app():
 	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/ho_so_30_ngay_943.js"], cwd=GOC, capture_output=True, text=True, timeout=120)

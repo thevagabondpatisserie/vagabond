@@ -1631,8 +1631,8 @@ def cua_toi(tb=None):
 
 
 def _nhac_ho_so(hs):
-	"""v943 (anh Việt 22/12/2026): nhắc bổ sung hồ sơ, hiện mỗi lần mở màn tới khi đủ. Chỉ nhắc, không
-	chặn chấm công; lỗi đọc hồ sơ cũng không được làm hỏng màn chấm công."""
+	"""v943 (anh Việt 22/12/2026): nhắc bổ sung hồ sơ, hiện mỗi lần mở màn tới khi đủ, kèm cảnh báo
+	sẽ không được chấm công nếu quá hạn. Máy chỉ cảnh báo, không khoá nút; lỗi đọc hồ sơ cũng không được làm hỏng màn chấm công."""
 	try:
 		from vagabond import ho_so_nhan_su
 		return ho_so_nhan_su.nhac_cham_cong(hs.name)

@@ -76006,7 +76006,7 @@ async function scrChuong() {
 /* ==================== v802 Việc được nhắc ====================
    Anh Việt 13/12/2026, mục 2 "Nhắc việc đã giao": tin Zalo VIỆC CẦN LÀM có một link mở đúng chỗ làm.
    Một việc thì mở thẳng bước cần làm; nhiều việc thì mở đúng tập việc trong tin:
-   /viec-duoc-nhac?loai=cv|dc&ds=MA1,MA2. Máy chủ (nhac_viec.tap) lọc theo quyền người mở và đọc
+   /viec-duoc-nhac?loai=cv|dc|hs&ds=MA1,MA2. Máy chủ (nhac_viec.tap) lọc theo quyền người mở và đọc
    trạng thái HIỆN TẠI; mở màn chỉ xem, không tạo, không duyệt, không đánh dấu xong. */
 var VDN = { loai: '', ds: '', tt: '', nhom: '', tim: '' }, vdnKq = null;
 /* THUẦN: đọc loai, ds từ địa chỉ; chỉ nhận đúng đường của màn này, mã gồm chữ, số, gạch nối. */
@@ -76015,7 +76015,7 @@ function vdnTuDiaChi(tim, duong) {
   var q;
   try { q = new URLSearchParams(String(tim || '')); } catch (e) { return null; }
   var loai = (q.get('loai') || '').trim();
-  if (loai !== 'cv' && loai !== 'dc') return null;
+  if (['cv', 'dc', 'hs'].indexOf(loai) < 0) return null;
   var ds = (q.get('ds') || '').split(',').map(function (x) { return x.trim(); }).filter(function (x) { return /^[A-Za-z0-9][A-Za-z0-9-]{2,39}$/.test(x); });
   if (!ds.length) return null;
   return { loai: loai, ds: ds.slice(0, 30).join(',') };
@@ -76056,6 +76056,7 @@ function vdnTuMo(kq) {
 }
 function vdnMo(r, thay) {
   if (r.mo === 'cham_cong') { ccMoSau = r.ma; return go(scrCc, thay); }
+  if (r.mo === 'hs') return go(function () { return scrHsns(r.ma); }, thay);
   if (r.mo === 'cv_ct') return go(function () { return scrCvCt(r.ma); }, thay);
   if (r.mo === 'dc_xn') return go(function () { return scrNhanDcXacNhan(r.ma); }, thay);
   if (r.mo === 'dc_xem') { HVK.mo = r.ma; HVK.ngay = 30; return go(scrHangVeKho, thay); }
@@ -76097,7 +76098,7 @@ function vdnVe() {
   var c1 = ccNutChip('data-vdntt=""', 'Tất cả', dong.length, !VDN.tt) + vdnDem(dong, 'chu').map(function (x) {
     return ccNutChip('data-vdntt="' + h(x.t) + '"', x.t, x.so, VDN.tt === x.t, x.mau === 'r' ? '#b42318' : '#0d9488');
   }).join('');
-  var c2 = ccNutChip('data-vdnnhom=""', kq.loai === 'dc' ? 'Mọi kho' : 'Mọi điểm', null, !VDN.nhom, '#4338ca') + vdnDem(dong, 'nhom').map(function (x) {
+  var c2 = ccNutChip('data-vdnnhom=""', { dc: 'Mọi kho', hs: 'Mọi bộ phận' }[kq.loai] || 'Mọi điểm', null, !VDN.nhom, '#4338ca') + vdnDem(dong, 'nhom').map(function (x) {
     return ccNutChip('data-vdnnhom="' + h(x.t) + '"', x.t, x.so, VDN.nhom === x.t, '#4338ca');
   }).join('');
   var c3 = ccNutChip('data-vdntap="1"', 'Trong tin nhắc', +kq.tong || 0, true, '#075985') + (mr.khoa ? ccNutChip('data-vdnrong="1"', mr.chu, null, false, '#075985') : '');
@@ -76105,7 +76106,7 @@ function vdnVe() {
     '<div style="font-size:14px;color:var(--ui-ink,#101828);line-height:1.5">' + h(kq.ten || '') + '. Trạng thái đọc lúc mở màn, bấm một dòng để mở đúng chỗ làm.</div>' +
     (dong.length > 4 ? '<input class="nt" id="vdnTim" type="search" placeholder="Tìm tên việc, người, phiếu" value="' + h(VDN.tim) + '" style="height:46px;text-align:left;font-size:15px;font-weight:400;padding:0 14px">' : '') +
     /* Không xem được việc nào: hai hàng lọc không có gì để lọc, chỉ giữ hàng Phạm vi để mở màn của mình. */
-    (dong.length ? ccNhanHang('Trạng thái') + ccHang(c1) + ccNhanHang(kq.loai === 'dc' ? 'Kho nhận' : 'Điểm làm') + ccHang(c2) : '') + ccNhanHang('Phạm vi') + ccHang(c3) +
+    (dong.length ? ccNhanHang('Trạng thái') + ccHang(c1) + ccNhanHang({ dc: 'Kho nhận', hs: 'Bộ phận' }[kq.loai] || 'Điểm làm') + ccHang(c2) : '') + ccNhanHang('Phạm vi') + ccHang(c3) +
     (+kq.an ? '<div style="font-size:13px;color:#93370d;line-height:1.5">' + h(kq.an + ' việc trong tin không thuộc phạm vi của bạn nên không hiện.') + '</div>' : '') + '</div>';
   var k = frame('Việc được nhắc', dau + '<div id="vdnDs">' + vdnDsHtml() + '</div><div style="height:20px"></div>');
   var o = k.querySelector('#vdnTim');
@@ -94962,6 +94963,10 @@ function hsVe(kq) {
     '<div style="margin-top:8px;display:flex;flex-direction:row;flex-wrap:wrap;gap:8px">' + hsChip(nhan[0], nhan[1]) +
     hsChip(hsSoPhan(kq).xong + ' / ' + hsSoPhan(kq).tong + ' phần', hsSoPhan(kq).xong >= hsSoPhan(kq).tong ? 'g' : 'y') +
     (kq.email_tt === 'loi' ? hsChip('Email mời chưa gửi được', 'r') : '') + '</div></div></div>';
+  /* v943: cảnh báo quá hạn của chính nhân viên, cùng câu với thẻ ở màn Chấm công. */
+  if (+kq.la_chu && tt !== 'Chờ duyệt' && kq.nhac && kq.nhac.canh_bao) {
+    dau += '<div class="card" data-hscanhbao="1" style="padding:12px 16px;background:#fef3f2;border:1px solid #fecdca;font-size:14px;font-weight:700;color:var(--ui-loi,#b42318);line-height:1.45">⚠️ ' + h(kq.nhac.canh_bao) + '</div>';
+  }
   if (tt === 'Trả lại' && kq.ly_do_tra_lai) {
     dau += '<div class="card" style="padding:12px 16px;background:#fef3f2;border:1px solid #fecdca"><div style="font-size:13px;color:#b42318;font-weight:700">' + h(ndc) + ' trả lại, cần sửa phần có nhãn đỏ</div>' +
       '<div style="font-size:15px;color:var(--ui-ink,#101828);margin-top:4px;white-space:pre-line">' + h(kq.ly_do_tra_lai) + '</div></div>';
@@ -94981,9 +94986,10 @@ function hsVe(kq) {
       '<button type="button" class="btn" data-hsdy="1" style="margin:12px 0 0;min-height:48px">Tôi đã đọc và đồng ý</button></div>';
   }
   var dong = (kq.phan || []).filter(function (p) { return p.tt !== 'an'; }).map(function (p) {
-    var n = +p.bi_tra ? ['Cần sửa', 'r'] : (HS_PHAN_NHAN[p.tt] || ['Chưa điền', 'r']);
+    var pLai = p.tai_lai || [];
+    var n = +p.bi_tra ? ['Cần sửa', 'r'] : pLai.length ? ['Cần tải lại', 'r'] : (HS_PHAN_NHAN[p.tt] || ['Chưa điền', 'r']);
     var pThieu = p.tt !== 'chua' ? (p.thieu || []) : [], pHan = p.thieu_han || [];
-    var phu = [pThieu.length ? 'Còn thiếu: ' + pThieu.join(', ').toLowerCase() : '', pHan.length ? 'Bổ sung trong 30 ngày: ' + pHan.join(', ').toLowerCase() : ''].filter(Boolean).join('. ') || p.mo;
+    var phu = [pLai.length ? 'Cần tải lại: ' + pLai.join(', ') : '', pThieu.length ? 'Còn thiếu: ' + pThieu.join(', ').toLowerCase() : '', pHan.length ? 'Bổ sung trong 30 ngày: ' + pHan.join(', ').toLowerCase() : ''].filter(Boolean).join('. ') || p.mo;
     return '<div role="button" tabindex="0" data-phim="1" data-hsphan="' + h(p.k) + '" style="display:flex;flex-direction:row;align-items:center;gap:12px;min-height:56px;padding:12px 0;border-top:1px solid #f2f4f7;cursor:pointer">' +
       '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">' + h(p.ten) + '</div>' +
       '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px;overflow-wrap:anywhere">' + h(phu) + '</div></div>' +
@@ -95012,7 +95018,7 @@ function hsVe(kq) {
     /* v793, Codex #741: duyệt thay theo iPOS khi chưa tự gửi: chính chủ bổ sung mục còn thiếu. */
     var thieuBs = (kq.nhac || {}).thieu || kq.thieu || [];
     ghiChu = (kq.nguon === 'iPOS HRM' ? 'Hồ sơ đã duyệt theo thông tin iPOS.' : 'Hồ sơ đã duyệt.') + ' Bổ sung mục còn thiếu: ' + thieuBs.slice(0, 4).join('; ') + (thieuBs.length > 4 ? '; và ' + (thieuBs.length - 4) + ' mục khác' : '') +
-      (kq.nhac && kq.nhac.han ? ', hạn ' + hsDmy(kq.nhac.han) + ' (' + kq.nhac.chu.toLowerCase() + ')' : '') + '. Thông tin đã có không sửa được, cần đổi thì báo Kế toán.';
+      (kq.nhac && kq.nhac.han ? ', hạn ' + hsDmy(kq.nhac.han) + ' (' + kq.nhac.chu.toLowerCase() + ')' : '') + '. Thông tin đã có không sửa được, cần đổi thì báo Kế toán. Tệp vừa tải nhầm thì tự tải lại được trong 24 giờ.';
   } else if (tt === 'Đã duyệt' && kq.nhac) {
     ghiChu = hsCauHan(kq.nhac, 'Hồ sơ đã duyệt, nhân viên còn ' + kq.nhac.so + ' mục cần bổ sung');
   } else if (tt === 'Đã duyệt') {
@@ -95284,15 +95290,22 @@ function hsPhanVe(kq, k, giuTay) {
     var t = tep[khe];
     var nut = '';
     if (t) nut += '<button type="button" class="btn gh" data-hsxem="' + khe + '" style="margin:0;min-height:44px;flex:1 1 0">Xem</button>';
-    if (sua && !(bs && t)) {
+    if (t && +t.thay) {
+      nut += '<button type="button" class="btn' + (t.mo_lai ? '' : ' gh') + '" data-hstai="' + khe + '" style="margin:0;min-height:44px;flex:1 1 0">Tải lại</button>';
+    } else if (sua && !(bs && t)) {
       nut += '<button type="button" class="btn' + (t ? ' gh' : '') + '" data-hstai="' + khe + '" style="margin:0;min-height:44px;flex:1 1 0">' + (t ? 'Tải lại' : (khe.indexOf('cccd') === 0 ? 'Chụp hoặc chọn ảnh' : 'Tải ảnh hoặc PDF')) + '</button>';
       if (t) nut += '<button type="button" class="btn gh" data-hsxoatep="' + khe + '" aria-label="Xoá tệp ' + h(ten) + '" style="margin:0;min-height:44px;width:52px;flex:none">🗑</button>';
     }
-    return '<div data-hskhe="' + khe + '" style="border:1.5px ' + (t ? 'solid #86efac;background:#f0fdf4' : 'dashed #d0d5dd;background:#fff') + ';border-radius:var(--ui-r-18,12px);padding:12px;margin-top:8px">' +
+    if (t && +kq.cho_mo_lai) {
+      nut += t.mo_lai ? '<button type="button" class="btn gh" data-hsgiutep="' + khe + '" style="margin:0;min-height:44px;flex:1 1 0">Giữ tệp này</button>'
+        : '<button type="button" class="btn gh" data-hsmolai="' + khe + '" style="margin:0;min-height:44px;flex:1 1 0">Cho tải lại</button>';
+    }
+    return '<div data-hskhe="' + khe + '" style="border:1.5px ' + (t && t.mo_lai ? 'solid #fecdca;background:#fef3f2' : t ? 'solid #86efac;background:#f0fdf4' : 'dashed #d0d5dd;background:#fff') + ';border-radius:var(--ui-r-18,12px);padding:12px;margin-top:8px">' +
       '<div style="display:flex;flex-direction:row;justify-content:space-between;gap:8px;align-items:center">' +
       '<div style="min-width:0"><div style="font-size:15px;font-weight:700">' + h(ten) + '</div>' +
       '<div style="font-size:13px;color:var(--ui-text-2,#475467);overflow-wrap:anywhere">' + h(t ? (t.ten + ' · ' + t.kb + ' KB') : (phu || 'Chưa tải')) + '</div></div>' +
-      (t ? hsChip('Đã tải', 'g') : hsChip('Chưa tải', 'x')) + '</div>' +
+      (t && t.mo_lai ? hsChip(+kq.la_chu ? 'Cần tải lại' : 'Chờ tải lại', 'r') : t ? hsChip('Đã tải', 'g') : hsChip('Chưa tải', 'x')) + '</div>' +
+      (t && t.mo_lai ? '<div style="font-size:13px;color:var(--ui-loi,#b42318);margin-top:8px;line-height:1.45;overflow-wrap:anywhere">Lý do: ' + h(t.mo_lai) + '</div>' : '') +
       (nut ? '<div style="display:flex;flex-direction:row;gap:8px;margin-top:8px">' + nut + '</div>' : '') + '</div>';
   };
   var than = '';
@@ -95377,6 +95390,7 @@ function hsPhanVe(kq, k, giuTay) {
   }
   var ghi = '';
   if (sua && !+kq.da_dong_y && (k === 'cccd' || k === 'hoc_van')) ghi = 'Bấm Tôi đã đọc và đồng ý ở màn Hồ sơ nhân sự trước khi tải giấy tờ.';
+  else if (!sua && +kq.la_chu && Object.keys(tep).some(function (x) { return +tep[x].thay && hsPhanCuaKhe(x) === k; })) ghi = 'Hồ sơ đã duyệt. Phần này chỉ thay được tệp có nút Tải lại.';
   else if (!sua && +kq.la_chu) ghi = kq.trang_thai === 'Trả lại' ? 'Phần này không bị trả lại nên giữ nguyên.' : 'Hồ sơ đang chờ duyệt hoặc đã duyệt nên không sửa được.';
   /* Codex #737: câu máy kiểm của đúng phần này hiện ngay trong phần (sau khi lưu là thấy, kèm báo
      lúc lưu). Khối chỉ đọc nên nằm dưới các ô, tối đa hai câu, còn lại đếm số (luật 17). */
@@ -95435,6 +95449,20 @@ function hsPhanVe(kq, k, giuTay) {
     }
     if (e.target.closest('[data-hsluu]')) return luu('Đã lưu ' + p.ten.toLowerCase() + '.');
     if ((t = e.target.closest('[data-hsxem]'))) return hsXemTep(kq.ma, t.getAttribute('data-hsxem'));
+    if ((t = e.target.closest('[data-hsmolai],[data-hsgiutep]'))) {
+      var moLai = t.hasAttribute('data-hsmolai'), kheM = t.getAttribute(moLai ? 'data-hsmolai' : 'data-hsgiutep'), lyDo = '';
+      if (moLai) {
+        lyDo = await promptSheet('Vì sao cần tải lại tệp này?', 'Ví dụ: ảnh mờ, tải nhầm giấy tờ khác');
+        if (lyDo == null) return;
+        if (String(lyDo).trim().length < 3) { toast('Ghi lý do để nhân viên biết cần tải lại gì.', 4000); return; }
+      }
+      busy(true);
+      try {
+        var moiM = await api('vagabond.ho_so_nhan_su.mo_lai_tep', { ma: kq.ma, khe: kheM, ly_do: lyDo, mo: moLai ? 1 : 0, ban_luu: kq.ban_luu });
+        hsTraVe(moiM, moLai ? 'Đã cho tải lại. Nhân viên thấy ở Chấm công và Việc cần làm.' : 'Đã giữ tệp đang có.'); hsTay = null; hsPhanVe(moiM, k);
+      } catch (e4) { busy(false); toast(errMsg(e4), 5000); }
+      return;
+    }
     if ((t = e.target.closest('[data-hsxoatep]'))) {
       var khe0 = t.getAttribute('data-hsxoatep');
       if (!(await confirmSheet('Xoá tệp này?', (tep[khe0] || {}).ten || '', 'Xoá tệp', true))) return;
@@ -96992,14 +97020,17 @@ function ccHinhNut(ra) {
       : '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/>') + '</svg>';
 }
 /* v943 (anh Việt 22/12/2026): thẻ nhắc hoàn thiện hồ sơ ở đầu màn, hiện mỗi lần mở tới khi đủ (máy chủ
-   ho_so_nhan_su.nhac_cham_cong tính). Chỉ nhắc: không khoá nút chấm công, không có nút tắt thẻ. */
+   ho_so_nhan_su.nhac_cham_cong tính). Có câu cảnh báo sẽ không được chấm công nếu quá hạn (anh Việt
+   22/12/2026: "cho sợ mà bổ sung cho kịp"). Máy chỉ cảnh báo, không khoá nút; không có nút tắt thẻ. */
 function ccNhacHs(n) {
   if (!n || !+n.so) return '';
-  return '<div role="button" tabindex="0" data-phim="1" data-ccnhachs="' + h(n.ma) + '" class="card" style="padding:12px 16px;display:block;min-height:56px;cursor:pointer">' +
+  var qua = n.tt === 'qua_han' && !+n.cho_duyet;
+  return '<div role="button" tabindex="0" data-phim="1" data-ccnhachs="' + h(n.ma) + '" class="card" style="padding:12px 16px;display:block;min-height:56px;cursor:pointer' + (qua ? ';background:#fef3f2;border:1.5px solid #f04438' : '') + '">' +
     '<div style="display:flex;flex-direction:row;align-items:center;gap:8px"><div style="flex:1;min-width:0;font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">Hồ sơ còn thiếu ' + (+n.so) + ' mục</div>' +
     ccChip(n.chu, n.tt === 'qua_han' ? 'r' : 'y') + '<div aria-hidden="true" style="font-size:20px;color:#475467;flex:none">›</div></div>' +
     '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px;line-height:1.45;overflow-wrap:anywhere">' +
-    h(+n.cho_duyet ? 'Hồ sơ đang chờ duyệt, duyệt xong là bổ sung tiếp được.' : n.cau + '. Bấm để bổ sung.') + '</div></div>';
+    h(+n.cho_duyet ? 'Hồ sơ đang chờ duyệt, duyệt xong là bổ sung tiếp được.' : n.cau + '. Bấm để bổ sung.') + '</div>' +
+    (n.canh_bao ? '<div data-ccnhaccb="1" style="font-size:14px;font-weight:700;color:var(--ui-loi,#b42318);margin-top:8px;line-height:1.45">⚠️ ' + h(n.canh_bao) + '</div>' : '') + '</div>';
 }
 function ccVe() {
   var kq = ccKq || {};
