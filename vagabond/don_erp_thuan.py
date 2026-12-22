@@ -24,8 +24,10 @@ def da_tra_cach(o, cach):
 def ghi_tra(o, cach, so):
 	"""Tổng mới Sales ghi cho một cách -> (thân sửa, câu lỗi). Phần sao kê đã báo về không ghi lần hai."""
 	so, tong = int(S.so(so)), int(S.so(o.get("total_price_after_sub_discount")))
-	khac = int(S.so(o.get("prepaid"))) - da_tra_cach(o, cach)
-	if so < 0 or so + max(0, khac) > tong:
+	cu = da_tra_cach(o, cach)
+	khac = int(S.so(o.get("prepaid"))) - cu
+	# Đơn đang ghi dư (bớt món sau khi trả) thì sửa GIẢM luôn được, chỉ chặn ghi thêm.
+	if so < 0 or (so > cu and so + max(0, khac) > tong):
 		return None, "Số đã trả không được âm và không vượt tổng đơn %s." % S.vnd(tong)
 	nh = int(S.tu_ngan_hang(o)) if cach == "chuyen_khoan" else 0
 	if so < nh:

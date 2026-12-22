@@ -79872,7 +79872,9 @@ function ddeVe() {
     (khoa ? '' : don ? '<button class="btn" id="ddeLuu" style="margin:16px 0 0;width:100%;min-height:50px">Lưu thay đổi</button>'
       : '<button class="btn" id="ddeXn" style="margin:16px 0 0;width:100%;min-height:50px">Lên đơn, khách đã chốt</button><button class="btn gh" id="ddeLuu" style="margin:10px 0 0;width:100%;min-height:48px">Lưu tạm, chờ khách chốt</button>') +
     (don && !khoa ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">' + (don.tt === 0 ? '<button class="btn gh" id="ddeChot" style="margin:0;min-height:48px;grid-column:1/-1">Khách đã chốt đơn</button>' : '') +
-      (don.tien.con > 0 ? '<button class="btn gh" id="ddeQr" style="margin:0;min-height:48px">Mã QR, link</button><button class="btn gh" id="ddeTra" style="margin:0;min-height:48px">Ghi đã trả</button>' : '') +
+      (don.tien.con > 0 ? '<button class="btn gh" id="ddeQr" style="margin:0;min-height:48px">Mã QR, link</button>' : '') +
+      /* Đã ghi đủ vẫn mở lại được: ghi nhầm mà không sửa được thì nhân viên giao hàng không thu phần còn thiếu. */
+      (don.tien.con > 0 || don.tien.da_tra > 0 ? '<button class="btn gh" id="ddeTra" style="margin:0;min-height:48px' + (don.tien.con > 0 ? '' : ';grid-column:1/-1') + '">Ghi đã trả</button>' : '') +
       '<button class="btn gh" id="ddeHuy" style="margin:0;min-height:48px;color:#b42318;grid-column:1/-1">Huỷ đơn</button></div>' : '') + '</div>';
   var than = frame(don ? 'Đơn đặt bánh' : 'Lên đơn', html), w = than.querySelector('#ddeW');
   function lai(id, x) { var el = w.querySelector('#' + id); if (el) el.innerHTML = x; if (id === 'ddeNhan') cuon(); }
@@ -79980,6 +79982,8 @@ function ddeHoiHuy() {
 function ddeGhiTra() {
   var don = dde.don, cach = 'tien_mat';
   function so(k) { return Number((don.tra.filter(function (x) { return x.k === k; })[0] || {}).so) || 0; }
+  /* Hết số còn thu thì mở ra để sửa số đã ghi: vào thẳng cách đang có tiền. */
+  if (!(don.tien.con > 0)) don.tra.some(function (x) { if (so(x.k)) cach = x.k; return so(x.k); });
   function ve() {
     var nh = cach === 'chuyen_khoan' ? Number(don.tu_ngan_hang) || 0 : 0;
     return sddHangChip(don.tra.map(function (x) { return sddChipChon('data-ddecach', x.k, h(x.ten), x.k === cach); }).join('')) + ddeOSo('so', 'Tổng khách đã trả bằng cách này', so(cach) || don.tien.con) +

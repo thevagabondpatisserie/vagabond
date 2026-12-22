@@ -22,6 +22,9 @@ dl['vagabond.don_erp.mo'] = { message: CHUNG };
 dl['vagabond.don_erp.tim_mon'] = { message: [{ ma: 'M1', ten: 'Classic Panettone 680gr', gia: 760000, anh: '' }, { ma: 'M3', ten: 'Bánh sinh nhật Candle 18cm', gia: 890000, anh: '' }] };
 dl['vagabond.don_erp.luu'] = { message: Object.assign({}, DON, { loi_nhan: 'Đã lên đơn ' + MA + '.' }) };
 var dlSua = Object.assign({}, dl, { 'vagabond.don_erp.mo': { message: Object.assign({}, CHUNG, { don: DON }) } });
+/* Ghi nhầm đủ tiền: vẫn phải mở lại sửa được. */
+var dlDu = Object.assign({}, dl, { 'vagabond.don_erp.mo': { message: Object.assign({}, CHUNG, { don: Object.assign({}, DON, { tt: 1, tt_ten: 'Đã xác nhận', tu_ngan_hang: 0,
+  tien: Object.assign({}, DON.tien, { da_tra: 1527000, con: 0 }), tra: [{ k: 'tien_mat', ten: 'Tiền mặt', so: 0 }, { k: 'chuyen_khoan', ten: 'Chuyển khoản', so: 0 }, { k: 'the', ten: 'Quẹt thẻ', so: 1527000 }] }) }) } });
 var dlKhoa = Object.assign({}, dl, { 'vagabond.don_erp.mo': { message: Object.assign({}, CHUNG, { don: Object.assign({}, DON, { tt: 2, tt_ten: 'Đang giao', khoa: 'Đơn đang giao hoặc đã giao, không sửa nội dung nữa.' }) }) } });
 
 async function moMoi(t) { await goc[0].mo(t); await t.click('#sddLenDon'); await t.waitForSelector('#ddeXn'); await t.waitForTimeout(400); }
@@ -61,6 +64,8 @@ module.exports = [
   { ten: 'sua-duoi', cho: '.gwrap', du_lieu: dlSua, mo: async function (t) { await moSua(t); await duoi(t, '#ddeHuy'); } },
   { ten: 'ghi-tra', cho: '.gwrap', du_lieu: dlSua, mo: async function (t) { await moSua(t); await t.click('#ddeTra'); await t.waitForSelector('#ddeTraOk'); await t.waitForTimeout(300); } },
   { ten: 'ghi-tra-ck', cho: '.gwrap', du_lieu: dlSua, mo: async function (t) { await moSua(t); await t.click('#ddeTra'); await t.waitForSelector('#ddeTraOk'); await t.click('[data-ddecach="chuyen_khoan"]'); await t.waitForTimeout(300); } },
+  { ten: 'da-du-tien', cho: '.gwrap', du_lieu: dlDu, mo: async function (t) { await moSua(t); sai(!(await t.$('#ddeQr')), 'đủ tiền mà còn nút mã QR'); await duoi(t, '#ddeHuy'); } },
+  { ten: 'da-du-tien-sua', cho: '.gwrap', du_lieu: dlDu, mo: async function (t) { await moSua(t); await t.click('#ddeTra'); await t.waitForSelector('#ddeTraOk'); await t.waitForTimeout(300); } },
   { ten: 'nhap-do', cho: '.gwrap', du_lieu: dlSua, mo: nhapDo },
   { ten: 'huy-don', cho: '.gwrap', du_lieu: dlSua, mo: async function (t) { await moSua(t); await t.click('#ddeHuy'); await t.waitForSelector('#ddeHuyOk'); await t.waitForTimeout(300); } },
   { ten: 'don-khoa', cho: '.gwrap', du_lieu: dlKhoa, mo: moSua },

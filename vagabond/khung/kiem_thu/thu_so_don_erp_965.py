@@ -13,7 +13,7 @@ import sys
 import types
 import unittest.mock as um
 
-from vagabond.khung.kiem_thu.nen import Doi, ca, dung, gia_lap, la, nem
+from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la, nem
 
 frappe = gia_lap()
 
@@ -107,6 +107,9 @@ def _ck_ghi_tay():
 	dung("nhỏ hơn sao kê thì báo", "150.000" in tay(o, 100000))
 	dung("quá tổng thì báo", "không vượt" in tay(o, 280001))
 	la("cách khác vẫn cộng", tien(tay(o, 130000, "tien_mat")), (280000, 0, 150000))
+	du = dict(tay(tay(_don(), 140000, "tien_mat"), 140000, "the"), total_price_after_sub_discount=100000)
+	la("ghi dư thì giảm được từng cách", F.ghi_tra(du, "tien_mat", 0), ({"cash": 0}, ""))
+	dung("ghi dư thì không tăng được", "không vượt" in F.ghi_tra(du, "tien_mat", 140001)[1])
 	la("số hiện ở ô Chuyển khoản", (F.da_tra_cach(tay(o, 250000), "chuyen_khoan"), F.da_tra_cach(o, "tien_mat")), (250000, 0))
 
 
@@ -132,7 +135,7 @@ def _erp_o_man():
 def _man_don():
 	r = subprocess.run(["node", os.path.join(GOC, "khung", "kiem_thu", "hanh_vi", "don_erp_965.js")], capture_output=True, timeout=60)
 	kq = json.loads((r.stdout.decode().strip().splitlines() or ["{}"])[-1])
-	la("bộ hành vi", (kq.get("so"), kq.get("loi"), r.returncode), (7, [], 0))
+	la("bộ hành vi", (kq.get("so"), kq.get("loi"), r.returncode), (8, [], 0))
 
 
 @ca("v965 tách đường API: danh sách, một đơn; mã QR, sản phẩm, nơi khác không phải đơn")

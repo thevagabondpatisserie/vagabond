@@ -125,6 +125,17 @@ var CA = {
     await a.nha(); await a.mo('H'); bang('đơn huỷ', [!!a.q('[data-sddbao]'), a.q('#ddeW').innerHTML.indexOf('Huỷ sau YCSX') >= 0], [true, true]);
     await a.nha(); await a.mo('L'); bang('chưa vào ERP', a.q('#ddeW').innerHTML.indexOf('Món chưa có mã') >= 0, true);
   },
+  'ghi nhầm đủ tiền vẫn mở lại sửa được, mở đúng cách đã ghi; hết số còn thu chỉ ẩn mã QR; đơn khoá thì ẩn cả hai': async function () {
+    var tra = [{ k: 'tien_mat', ten: 'Tiền mặt', so: 0 }, { k: 'the', ten: 'Quẹt thẻ', so: 200000 }], t = { hang: 200000, giam: 0, phi: 0, tong: 200000, da_tra: 200000, con: 0 };
+    var may = mayChu({ A: don('A', { tra: tra, tien: t }), B: don('B'), K: don('K', { tra: tra, tien: t, khoa: 'Đơn đang giao.' }), O: don('O', { tien: Object.assign({}, t, { tong: 0, da_tra: 0 }) }) });
+    var a = appMoi(khoMay(), may); await a.nha();
+    async function nut(ma) { await a.nha(); await a.mo(ma); return [!!a.q('#ddeQr'), !!a.q('#ddeTra')]; }
+    bang('còn thu', await nut('B'), [true, true]); bang('đơn khoá', await nut('K'), [false, false]); bang('đơn 0 đồng', await nut('O'), [false, false]);
+    bang('đã đủ', await nut('A'), [false, true]);
+    await a.bam('#ddeTra'); var o = a.q('[data-sddo="so"]'); bang('số đang ghi', String(o.value).replace(/\D/g, ''), '200000');
+    o.value = '100000'; await a.bam('#ddeTraOk');
+    bang('gửi', may.goi.filter(function (x) { return x[0] === 'vagabond.don_erp.ghi_da_tra'; }).map(function (x) { return [x[1].ma, x[1].cach, x[1].so]; }), [['A', 'the', 100000]]);
+  },
   'tìm món: câu trả lời tới muộn không đổi danh sách đang hiện': async function () {
     var may = mayChu(), a = appMoi(khoMay(), may); await a.nha(); await a.mo('');
     await a.bam('#ddeThem'); var o = a.q('#ddeTim');

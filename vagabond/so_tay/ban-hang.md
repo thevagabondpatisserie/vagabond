@@ -3274,7 +3274,7 @@ Nút này hiện khi quản trị đã bật "Bỏ Pancake, lên đơn trong ERP
 - Bấm hai lần vì mạng chậm vẫn chỉ ra một đơn.
 - Đang gõ mà lỡ thoát hoặc tải lại trang: mở lại từ mục Phiếu đang soạn dở trên trang chủ.
 - Sales ghi chuyển khoản trước, sao kê báo về sau thì hệ thống chỉ tính một lần.
-- Khách trả tiền mặt, quẹt thẻ, hay chuyển khoản quên ghi mã: mở đơn bấm Ghi đã trả. Số này để nhân viên giao hàng biết còn thu bao nhiêu, không thay phiếu thu của Kế toán.
+- Khách trả tiền mặt, quẹt thẻ, hay chuyển khoản quên ghi mã: mở đơn bấm Ghi đã trả. Số này để nhân viên giao hàng biết còn thu bao nhiêu, không thay phiếu thu của Kế toán. Ghi nhầm thì bấm lại Ghi đã trả để sửa, kể cả khi đơn đã đủ tiền.
 
 ## Sửa, huỷ đơn đặt bánh trong ERP
 Từ khoá: sửa đơn ERP, đổi món, đổi ngày, huỷ đơn, đơn bị khoá, bỏ bản sửa dở
