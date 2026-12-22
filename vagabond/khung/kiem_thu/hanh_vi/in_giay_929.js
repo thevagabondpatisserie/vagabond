@@ -20,6 +20,27 @@ const KHUNG = doc('01-khung-app.js'), SX = doc('05-san-xuat.js');
 const PHAN = SX.slice(SX.indexOf('var IG = '));
 assert(PHAN.indexOf('function scrInGiay') > 0, 'thấy màn In giấy cho bếp trong 05');
 
+/* Codex #921 vòng 3: dựng dòng ô chọn bằng hàm sheet() THẬT của 00-nen.js (bản trong appMoi chỉ là giả). */
+const NEN = doc('00-nen.js');
+const SHEET_THAT = (function () {
+  const i = NEN.indexOf('function sheet(');
+  assert(i > 0, 'thấy hàm sheet trong 00-nen');
+  let sau = 0, j = NEN.indexOf('{', i);
+  for (; j < NEN.length; j++) { if (NEN[j] === '{') sau++; else if (NEN[j] === '}' && --sau === 0) break; }
+  return NEN.slice(i, j + 1);
+})();
+function dongSheetThat(ds) {
+  const tl = dom.taiLieuGia();
+  const g = { console, String, Array, Object, document: tl, scanBarcode: async () => null };
+  vm.createContext(g);
+  vm.runInContext('function h(s) { return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }' +
+    'function vgbKhop() { return true; }\n' + SHEET_THAT, g);
+  g.sheet('Thử', ds, null, () => {}, 'tim');
+  const l = tl.querySelector('.shl');
+  assert(l, 'sheet thật dựng danh sách');
+  return l.innerHTML;
+}
+
 async function nghi() { for (let i = 0; i < 12; i++) await Promise.resolve(); await new Promise(r => setImmediate(r)); }
 const sao = x => JSON.parse(JSON.stringify(x));
 
@@ -113,6 +134,11 @@ const DS = { ds: [{ ma: 'BTPB90001', ten: 'Cốt thử', nhom: 'C', anh: '/files
   assert.equal(a.goi.filter(x => /danh_sach_btp$/.test(x.m)).length, 1, 'danh sách bán thành phẩm nạp một lần');
   assert.equal(a.g.__sheet[0].tim, 'tim', 'ô chọn có ô tìm');
   assert.equal(a.g.__sheet[0].ds[0].img, '/files/cot-thu.jpg', 'ô chọn bán thành phẩm có ảnh món');
+  { const ht = dongSheetThat(a.g.__sheet[0].ds);
+    assert(ht.indexOf('src="/files/cot-thu.jpg"') >= 0, 'sheet thật: món có ảnh hiện ảnh');
+    const coAnh = (ht.match(/src="/g) || []).length, giuCho = (ht.match(/class="shic">🍰/g) || []).length;
+    assert.equal(coAnh + giuCho, a.g.__sheet[0].ds.length, 'sheet thật: mọi dòng có ảnh hoặc ô giữ chỗ 🍰 (Codex #921 vòng 3)');
+    assert(giuCho >= 1, 'sheet thật: món chưa có ảnh có ô giữ chỗ'); }
   assert(a.html().indexOf('src="/files/cot-thu.jpg"') >= 0 && a.html().indexOf('immp') >= 0, 'món đã chọn hiện ảnh, chưa có ảnh thì giữ chỗ (Codex #921)');
   /* 3. Món đã chọn không hiện lại. */
   assert.deepEqual(a.g.__sheet[1].ds.map(x => x.value), ['BTPB90002', 'BTPB90003'], 'món đã chọn không hiện lại');
@@ -209,6 +235,8 @@ const DS = { ds: [{ ma: 'BTPB90001', ten: 'Cốt thử', nhom: 'C', anh: '/files
   assert.equal(a.tl.querySelector('[data-igycmon="BTPB90005"]').getAttribute('aria-pressed'), 'true', 'món thêm hiện và đã chọn');
   assert(a.html().indexOf('Món thêm ngoài phiếu (1)') >= 0, 'món thêm có nhóm riêng');
   assert.equal(a.g.__sheet[0].ds[0].img, '/files/mon-ngoai.jpg', 'ô chọn món khác có ảnh');
+  { const ds2 = [{ ma: 'BTPB90006', ten: 'Chưa ảnh' }].map(a.g.igMucBtp);
+    assert(dongSheetThat(ds2).indexOf('class="shic">🍰') >= 0, 'ô chọn món khác: món chưa có ảnh có ô giữ chỗ'); }
   assert(a.tl.querySelector('[data-igycmon="BTPB90005"]').innerHTML.indexOf('src="/files/mon-ngoai.jpg"') >= 0, 'món thêm giữ ảnh');
   await a.bam('[data-igycmon="BTPB90005"]');
   /* Bỏ hết món và chọn Không tờ trống: nút khoá, không gọi máy chủ. */

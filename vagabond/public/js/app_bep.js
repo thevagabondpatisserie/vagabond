@@ -13472,6 +13472,11 @@ function igYcLoc(tim) {
   if (r) r.style.display = con ? 'none' : 'block';
 }
 
+/* v942 (Codex #921 vòng 3): một dòng bán thành phẩm cho mọi ô chọn (sheet). Món chưa có ảnh vẫn có ô
+   giữ chỗ 🍰 qua icon của sheet(), như anhMon trên màn. */
+function igMucBtp(x) {
+  return { value: x.ma, label: x.ten, phu: x.ma, tim: x.ma + ' ' + x.ten, img: x.anh ? h(x.anh) : '', icon: x.anh ? '' : '🍰', anh: x.anh || '' };
+}
 async function igYcThem() {
   var yc = IG.yc;
   if (!IG.ds) {
@@ -13484,7 +13489,7 @@ async function igYcThem() {
   var da = {};
   (yc.ds || []).concat(yc.them).forEach(function (x) { da[x.ma] = 1; });
   var items = IG.ds.filter(function (x) { return !da[x.ma]; }).map(function (x) {
-    return { value: x.ma, label: x.ten, phu: x.ma, tim: x.ma + ' ' + x.ten, img: x.anh ? h(x.anh) : '', anh: x.anh || '' };
+    return igMucBtp(x);
   });
   if (!items.length) return toast('Không còn bán thành phẩm nào khác có công thức đang dùng.');
   sheet('Món khác bếp làm hôm nay', items, null, function (it) {
@@ -13587,7 +13592,7 @@ async function igChon() {
   }
   var da = {}; IG.chon.forEach(function (x) { da[x.ma] = 1; });
   var items = IG.ds.filter(function (x) { return !da[x.ma]; }).map(function (x) {
-    return { value: x.ma, label: x.ten, phu: x.ma, tim: x.ma + ' ' + x.ten, img: x.anh ? h(x.anh) : '', anh: x.anh || '' };
+    return igMucBtp(x);
   });
   if (!items.length) return toast(IG.ds.length ? 'Đã chọn hết bán thành phẩm.' : 'Chưa có bán thành phẩm nào có công thức đang dùng.');
   sheet('Chọn bán thành phẩm', items, null, function (it) {
