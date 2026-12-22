@@ -277,7 +277,18 @@ def khoi_dong():
 		"ho_so_nv": _ho_so_nv(),
 		# v703: chấm công: có hồ sơ nhân viên (thấy Chấm công, Lịch làm việc), là quản lý
 		# (thấy Duyệt, Xếp lịch, Bảng chấm công), số yêu cầu chờ mình duyệt.
-		"cham_cong": _cham_cong()}
+		"cham_cong": _cham_cong(),
+		# v949: ô Brief thiết kế trên trang chủ: người soạn, hoặc người đang được giao brief.
+		"brief": _co_brief()}
+
+
+def _co_brief():
+	try:
+		from vagabond import brief_thiet_ke
+		return 1 if brief_thiet_ke.co_brief() else 0
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "nhan_su: o brief thiet ke")
+		return 0
 
 
 def _cham_cong():

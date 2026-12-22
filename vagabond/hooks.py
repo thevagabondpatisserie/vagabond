@@ -1462,3 +1462,6 @@ has_permission = {
 
 # v890: từng lần Meta trừ tiền thẻ (nhật ký tài khoản quảng cáo) thành dòng chờ Marketing lập hồ sơ.
 scheduler_events.setdefault("hourly", []).append("vagabond.meta_tru_the.dong_bo_tu_dong")
+
+# v949 Brief thiết kế: 08:20 nhắc brief tới hạn, quá hạn cho đúng người đang giữ.
+scheduler_events.setdefault("cron", {}).setdefault("20 8 * * *", []).append("vagabond.brief_thiet_ke.nhac_han")

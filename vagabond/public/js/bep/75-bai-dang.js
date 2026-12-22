@@ -1813,3 +1813,538 @@ async function bdHuy() {
   toast('Đã huỷ bài');
   back();
 }
+
+/* ================= v949 Brief thiết kế (anh Việt 22/12/2026) =================
+
+   Phần đầu của app Marketing: giao việc cho designer trong app thay nhắn lắt nhắt qua
+   Zalo. Ba màn: danh sách (scrBrief), form giao hoặc sửa yêu cầu (scrBrfSoan, bản nháp tự
+   lưu ở 48), và màn theo dõi một brief (scrBrfXem): xem từng bản, chạm ảnh để ghim góp ý,
+   nộp bản, trả lại, duyệt. Quyền và bước do máy chủ quyết (brief_thiet_ke.quyen), màn chỉ
+   vẽ nút theo quyen máy chủ trả về. */
+
+var BRF_P = 'vagabond.brief_thiet_ke.';
+var BRF = { cai: null, tt: 'mo', loai: '', han: '', tim: '', trang: 1, kq: null, f: null, d: null, xem: null, nop: null };
+var brfKhoiPhuc = null;
+var BRF_MAU = { 'Chờ nhận': 'n', 'Đang làm': 'w', 'Chờ duyệt': 'w', 'Cần sửa': 'r', 'Chờ giám đốc': 'w', 'Đã duyệt': 'g', 'Đã huỷ': 'n' };
+var BRF_LOAI = [
+  { k: 'Mạng xã hội', ic: '📱', giai: 'Ảnh bài đăng, story, banner. Marketing duyệt là xong.' },
+  { k: 'Bao bì', ic: '📦', giai: 'Hộp, túi, tem. Marketing duyệt rồi giám đốc duyệt cuối.' },
+  { k: 'Video', ic: '▶️', giai: 'Reels, TikTok, video ngang. Nộp bằng link, giám đốc duyệt cuối.' },
+  { k: 'In ấn', ic: '🖨️', giai: 'Menu, poster, standee, thiệp. Marketing duyệt là xong.' }
+];
+var BRF_O = ['ten', 'muc_dich', 'chu_bat_buoc', 'luu_y', 'dai', 'rong', 'cao', 'co_khac', 'chat_lieu', 'thoi_luong'];
+var BRF_THU = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+var BRF_NHAN_TEP = '.jpg,.jpeg,.png,.webp,.gif,.pdf,.ai,.psd,.svg,.zip,image/*,application/pdf';
+
+/* Địa chỉ /brief-thiet-ke?mo=<mã> từ tin Zalo: mở thẳng đúng brief. THUẦN. */
+function brfMoTuDiaChi(tim, duong) {
+  if (String(duong || '').replace(/\/+$/, '') !== '/brief-thiet-ke') return '';
+  var mo = '';
+  try { mo = new URLSearchParams(String(tim || '')).get('mo') || ''; } catch (e) { return ''; }
+  mo = String(mo).trim();
+  return /^[A-Za-z0-9-]{3,40}$/.test(mo) ? mo : '';
+}
+var BRF_MO = '';
+try { BRF_MO = brfMoTuDiaChi(location.search, location.pathname); } catch (eBrfMo) { BRF_MO = ''; }
+
+/* 'T4 23/12'. THUẦN. */
+function brfNgay(iso) {
+  var p = String(iso || '').slice(0, 10).split('-');
+  if (p.length < 3) return '';
+  var d = new Date(Date.UTC(+p[0], (+p[1] || 1) - 1, +p[2] || 1));
+  return BRF_THU[d.getUTCDay()] + ' ' + p[2] + '/' + p[1];
+}
+/* Cộng ngày trên chuỗi ISO, không qua múi giờ máy. THUẦN. */
+function brfCong(iso, n) {
+  var p = String(iso).split('-'), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n));
+  return d.toISOString().slice(0, 10);
+}
+function brfIcon(loai) {
+  for (var i = 0; i < BRF_LOAI.length; i++) if (BRF_LOAI[i].k === loai) return BRF_LOAI[i].ic;
+  return '🎨';
+}
+/* Tệp của một bản (vong 0 là ảnh mẫu của brief). THUẦN. */
+function brfTepCua(d, vong) { return (d.tep || []).filter(function (t) { return +t.vong === +vong; }); }
+/* Góp ý cần xem khi đứng ở một bản: góp ý ghi cho bản đó, và góp ý của các bản trước mà
+   tới lúc nộp bản này còn mở hoặc vừa được sửa trong bản này. THUẦN. */
+function brfGopYCua(d, vong) {
+  return (d.gop_y || []).filter(function (g) {
+    if (+g.vong === +vong) return true;
+    return +g.vong < +vong && (!+g.sua_vong || +g.sua_vong >= +vong);
+  });
+}
+/* Ghim nằm trên ảnh nào của bản đang xem: góp ý bản trước đặt lên ảnh cùng thứ tự. THUẦN. */
+function brfGhimAnh(d, vong) {
+  var ra = {}, anh = brfTepCua(d, vong).filter(function (t) { return t.anh; });
+  brfGopYCua(d, vong).forEach(function (g) {
+    if (!g.tep) return;
+    var i = brfTepCua(d, g.vong).filter(function (t) { return t.anh; }).map(function (t) { return t.ma; }).indexOf(g.tep);
+    if (i < 0 || !anh[i]) return;
+    (ra[anh[i].ma] = ra[anh[i].ma] || []).push(g);
+  });
+  return ra;
+}
+function brfSoMo(d) { return (d.gop_y || []).filter(function (g) { return !+g.sua_vong; }).length; }
+/* Bước đang đứng cho thanh tiến độ. THUẦN. */
+function brfBuoc(d) {
+  var ds = [{ ten: 'Nhận việc' }, { ten: 'Thiết kế', loi: d.trang_thai === 'Cần sửa' }, { ten: 'Marketing duyệt' }];
+  if (d.can_gd) ds.push({ ten: 'Giám đốc duyệt' });
+  var o = { 'Chờ nhận': 0, 'Đang làm': 1, 'Cần sửa': 1, 'Chờ duyệt': 2, 'Chờ giám đốc': 3, 'Đã duyệt': ds.length }[d.trang_thai];
+  return { ds: ds, o: o == null ? 0 : o };
+}
+/* Ô còn thiếu trên form, cùng luật với brief_thiet_ke.thieu ở máy chủ (máy chủ kiểm lại). THUẦN. */
+function brfThieu(f, homNay) {
+  var so = function (v) { return parseFloat(String(v == null ? '' : v).replace(',', '.')) > 0; }, co = function (v) { return !!String(v || '').trim(); };
+  if (!f.loai) return ['Cần làm gì'];
+  var ra = [];
+  if (!co(f.ten)) ra.push('Tên việc');
+  if ((f.loai === 'Mạng xã hội' || f.loai === 'Video') && !(f.co || []).length) ra.push(f.loai === 'Video' ? 'Khổ video' : 'Đăng ở đâu');
+  if (f.loai === 'Bao bì' && !(so(f.dai) && so(f.rong) && so(f.cao))) ra.push('Dài, Rộng, Cao của hộp');
+  if (f.loai === 'In ấn' && !co(f.co_khac)) ra.push('Khổ cần in');
+  if (!co(f.chu_bat_buoc)) ra.push('Chữ bắt buộc có');
+  if (!f.han) ra.push('Cần xong trước');
+  else if (f.han < homNay && f.han !== f.han_cu) ra.push('Cần xong trước (ngày đã qua)');
+  if (!f.nguoi_lam) ra.push('Giao cho');
+  return ra;
+}
+
+function brfCss() {
+  if (document.getElementById('brfCss')) return;
+  var s = document.createElement('style'); s.id = 'brfCss';
+  s.textContent = '.brf-n{font-size:13px;font-weight:700;color:#4b5563;margin:16px 0 6px}.brf-n:first-child{margin-top:0}.brf-n span{font-weight:400;color:#5a6070}' +
+    '.brf-c{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px}' +
+    '.brf-g{font-size:13px;color:#5a6070;line-height:1.5;margin-top:6px}' +
+    '.brf-d{display:flex;flex-direction:row;gap:12px;align-items:center;min-height:44px;padding:12px 0;border-bottom:1px solid #eef0f4;cursor:pointer}.brf-d:last-child{border-bottom:0}' +
+    '.brf-i{width:60px;height:60px;border-radius:12px;flex:none;object-fit:cover;background:#eef4f6;display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden}' +
+    '.brf-i img{width:100%;height:100%;object-fit:cover;display:block}' +
+    '.brf-t{font-size:15px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}.brf-p{font-size:13px;color:#5a6070;line-height:1.45;margin-top:4px}' +
+    '.brf-a{position:relative;border-radius:14px;overflow:hidden;background:#eef0f4;margin-top:10px}.brf-a img{width:100%;display:block}.brf-a.ghim{cursor:crosshair}' +
+    '.brf-gh{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer}' +
+    '.brf-s{flex:none;width:28px;height:28px;border-radius:14px;background:#c0262b;border:2px solid #fff;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;box-sizing:border-box}' +
+    '.brf-s.ok{background:#0f7a43}' +
+    '.brf-r{display:flex;flex-direction:row;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #eef0f4}.brf-r:last-child{border-bottom:0}' +
+    '.brf-r .nd{flex:1;min-width:0;font-size:15px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-line}' +
+    '.vb .btn.brf-nho{min-height:44px;width:auto!important;flex:none;margin:0;padding:0 16px;font-size:14px}' +
+    /* Chữ trạng thái đậm hơn .st chung để đọc rõ (tương phản từ 4,5). */
+    '.st.brf-tt{font-size:13px;margin:0}.st.brf-tt.w{color:#8a5200}.st.brf-tt.g{color:#0b6b36}.st.brf-tt.r{color:#a82626}.st.brf-tt.n{color:#4b5563}' +
+    '.brf-tep{display:flex;flex-direction:row;align-items:center;gap:10px;min-height:44px;padding:6px 0;font-size:14px;overflow-wrap:anywhere}' +
+    '.brf-f{display:flex;flex-direction:row;gap:10px}.brf-f .btn{flex:1;margin:0;padding-left:8px;padding-right:8px}' +
+    '.brf-m{position:relative;width:76px;height:76px}.brf-m .brf-i{width:76px;height:76px}.brf-m button{position:absolute;right:-8px;top:-8px;width:44px;height:44px;border:0;background:transparent;padding:0;display:flex;align-items:flex-start;justify-content:flex-end;cursor:pointer}' +
+    '.brf-m button span{width:24px;height:24px;border-radius:12px;background:#121619;color:#fff;font-size:15px;line-height:24px;text-align:center}' +
+    '.brf-o{display:flex;flex-direction:row;align-items:center;gap:10px;min-height:48px;padding:8px 12px;border:1.5px solid #d7dce5;border-radius:11px;cursor:pointer;background:#fff}';
+  document.head.appendChild(s);
+}
+function brfTai(tieuDe, chu) { return frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div class="e2">' + h(chu) + '</div></div>'); }
+function brfLoi(tieuDe, e, lai) {
+  var b = frame(tieuDe, '<div class="emp"><div class="e1">⚠️</div><div class="e2">' + h(errMsg(e)) + '</div><button class="btn gh" id="brfLai" style="margin-top:12px;min-height:48px">Thử lại</button></div>');
+  b.querySelector('#brfLai').onclick = lai;
+}
+async function brfCai() {
+  if (!BRF.cai) BRF.cai = await api('vagabond.brief_thiet_ke.cai_dat', {});
+  return BRF.cai;
+}
+function brfNut(b, id, fn) { var o = document.getElementById(id); if (o) o.onclick = fn; }
+
+/* ---------------- danh sách ---------------- */
+function brfCongCu(kq) {
+  var tt = [['mo', 'Đang mở'], ['qua_han', 'Quá hạn'], ['Chờ nhận', 'Chờ nhận'], ['Đang làm', 'Đang làm'], ['Chờ duyệt', 'Chờ duyệt'], ['Cần sửa', 'Cần sửa'],
+    ['Chờ giám đốc', 'Chờ giám đốc'], ['Đã duyệt', 'Đã duyệt'], ['Đã huỷ', 'Đã huỷ']];
+  return { ma: 'brf', cuon: 1,
+    ho: [
+      { k: 'tt', ds: tt.map(function (x) { return { k: x[0], ten: x[1] }; }), dem: kq.dem_tt, chon: BRF.tt, tatCa: 'Mọi trạng thái', mau: '#0d9488' },
+      { k: 'loai', ds: BRF_LOAI.map(function (x) { return { k: x.k, ten: x.k }; }), dem: kq.dem_loai, chon: BRF.loai, tatCa: 'Mọi loại' },
+      { k: 'han', ds: [{ k: 'tuan_nay', ten: 'Hạn tuần này' }, { k: 'thang_nay', ten: 'Hạn tháng này' }], chon: BRF.han, tatCa: 'Mọi ngày', mau: '#b45309' }
+    ],
+    tim: { gt: BRF.tim, goiY: 'Tìm tên việc, người làm' } };
+}
+function brfDong(r) {
+  var han = r.han ? (r.trang_thai === 'Đã duyệt' || r.trang_thai === 'Đã huỷ' ? '' : 'Hạn ' + brfNgay(r.han)) : '';
+  return '<div class="brf-d" role="button" tabindex="0" data-phim="1" data-brf="' + h(r.name) + '">' +
+    '<div class="brf-i">' + (r.anh ? '<img src="' + h(r.anh) + '" alt="" loading="lazy">' : brfIcon(r.loai)) + '</div>' +
+    '<div style="flex:1;min-width:0"><div class="brf-t">' + h(r.ten) + '</div>' +
+    '<div class="brf-c" style="gap:6px;margin-top:6px">' +
+    '<span class="st brf-tt ' + (BRF_MAU[r.trang_thai] || 'n') + '">' + h(r.trang_thai) + '</span>' +
+    (r.qua_han ? '<span class="st brf-tt r">Quá hạn ' + r.qua_han + ' ngày</span>' : '') + '</div>' +
+    '<div class="brf-p">' + h([r.loai, r.vong ? 'bản ' + r.vong : '', han].filter(Boolean).join(' · ')) + '</div>' +
+    '<div class="brf-p" style="margin-top:0">' + h((r.giu ? 'Đang ở: ' + r.giu + ' · ' : '') + (r.ten_lam || '') + ' làm') + '</div></div></div>';
+}
+async function scrBrief() {
+  if (BRF_MO) {
+    var mo = BRF_MO; BRF_MO = '';
+    return go(function () { return scrBrfXem(mo); });
+  }
+  var tieu = 'Brief thiết kế', con = vgbManNay(scrBrief), kq;
+  brfCss();
+  brfTai(tieu, 'Đang đọc brief...');
+  try { kq = await api('vagabond.brief_thiet_ke.danh_sach', { trang_thai: BRF.tt, loai: BRF.loai, han: BRF.han, tim: BRF.tim, trang: BRF.trang }); }
+  catch (e) { if (con()) brfLoi(tieu, e, function () { scrBrief(); }); return; }
+  if (!con()) return;
+  BRF.kq = kq;
+  var cc = brfCongCu(kq), coLoc = BRF.loai || BRF.han || BRF.tim || BRF.tt !== 'mo', trong = !(kq.dem_tt || {}).tat_ca && !BRF.loai && !BRF.han && !BRF.tim;
+  var html = dsCongCu(cc) + (kq.ds.length ? '<div class="card" style="padding:2px 14px">' + kq.ds.map(brfDong).join('') + '</div>'
+    : '<div class="emp"><div class="e1">🎨</div><div class="e2">' + (trong
+      ? (kq.soan ? 'Chưa có brief nào. Bấm Brief mới, điền việc cần thiết kế rồi gửi Designer.' : 'Chưa có brief nào giao cho bạn.')
+      : (coLoc ? 'Không có brief khớp bộ lọc. Bấm Mọi trạng thái, Mọi loại, Mọi ngày hoặc xoá ô tìm.' : 'Không còn brief nào đang mở. Bấm Mọi trạng thái để xem brief đã xong.')) + '</div></div>') +
+    (kq.trang > 1 || kq.con_nua ? '<div class="brf-f" style="margin-top:10px"><button class="btn gh" id="brfTruoc"' + (kq.trang > 1 ? '' : ' disabled') + '>Trang trước</button>' +
+      '<button class="btn gh" id="brfSau"' + (kq.con_nua ? '' : ' disabled') + '>Trang sau</button></div>' : '');
+  var b = frame(tieu, html, kq.soan ? { footer: '<button class="btn" id="brfMoi" style="margin:0">＋ Brief mới</button>' } : null);
+  b.onclick = function (e) {
+    var t = e.target.closest('[data-brf]');
+    if (t) { var ma = t.getAttribute('data-brf'); go(function () { return scrBrfXem(ma); }); }
+  };
+  brfNut(b, 'brfMoi', brfMoi);
+  brfNut(b, 'brfTruoc', function () { BRF.trang = Math.max(1, kq.trang - 1); scrBrief(); });
+  brfNut(b, 'brfSau', function () { BRF.trang = kq.trang + 1; scrBrief(); });
+  dsCongCuNoi(b, cc, function (k, v) {
+    if (k === 'tt' || k === 'loai' || k === 'han' || k === 'tim') BRF[k] = v || '';
+    BRF.trang = 1;
+    scrBrief();
+  });
+}
+
+/* ---------------- tải tệp gốc ---------------- */
+/* Không nén, không cắt: bản thiết kế phải giữ nguyên tệp designer xuất ra. Tệp riêng tư,
+   máy chủ gắn vào brief lúc gửi hay nộp. */
+async function brfUp(f) {
+  function ban() {
+    var fd = new FormData();
+    fd.append('file', f, f.name || ('anh-' + Date.now() + '.jpg'));
+    fd.append('is_private', '1');
+    fd.append('folder', 'Home');
+    return fetch('/api/method/upload_file', { method: 'POST', credentials: 'same-origin', headers: { 'X-Frappe-CSRF-Token': csrfTok() }, body: fd });
+  }
+  var r = await ban();
+  if (r.status === 400 || r.status === 403) { if (await refreshCsrf()) r = await ban(); }
+  var j = {};
+  try { j = await r.json(); } catch (e) { }
+  if (r.status === 413) throw new Error('Tệp ' + (f.name || '') + ' quá nặng. Đưa lên Drive rồi bấm Dán link.');
+  if (!r.ok || !j.message || !j.message.name) throw new Error('Chưa tải được tệp ' + (f.name || '') + '. Kiểm mạng rồi chọn lại; tệp quá nặng thì đưa lên Drive rồi bấm Dán link.');
+  return { ma: j.message.name, ten: j.message.file_name || f.name, url: j.message.file_url };
+}
+function brfLaAnh(ten) { return /\.(jpe?g|png|webp|gif)$/i.test(String(ten || '')); }
+/* kho: mảng đang giữ tệp ({ma, ten, url}). xong() gọi sau khi thêm xong. */
+function brfChonTep(kho, xong) {
+  var o = document.createElement('input');
+  o.type = 'file'; o.multiple = true; o.accept = BRF_NHAN_TEP;
+  o.onchange = async function () {
+    var ds = Array.prototype.slice.call(o.files || []);
+    if (!ds.length) return;
+    if (kho.length + ds.length > 10) return toast('Mỗi lần tối đa 10 tệp.');
+    busy(true);
+    try { for (var i = 0; i < ds.length; i++) kho.push(await brfUp(ds[i])); }
+    catch (e) { toast((e && e.message) || 'Chưa tải được tệp.', 6000); }
+    busy(false);
+    xong();
+  };
+  o.click();
+}
+function brfTepNho(ds, thuoc) {
+  return ds.map(function (t, i) {
+    return '<div class="brf-m"><div class="brf-i" style="font-size:13px;color:#4b5563">' + (brfLaAnh(t.ten) ? '<img src="' + h(t.url) + '" alt="' + h(t.ten) + '">' : h((String(t.ten || '').split('.').pop() || 'tệp').toUpperCase())) + '</div>' +
+      '<button type="button" ' + thuoc + '="' + i + '" aria-label="Bỏ tệp ' + h(t.ten) + '"><span>&times;</span></button></div>';
+  }).join('');
+}
+
+/* ---------------- form giao việc, sửa yêu cầu ---------------- */
+function brfTrang() {
+  return { name: '', ban_luu: 0, khoa: Date.now().toString(36) + Math.random().toString(36).slice(2, 10), loai: 'Mạng xã hội', ten: '', muc_dich: '', chu_bat_buoc: '', luu_y: '',
+    co: [], dai: '', rong: '', cao: '', co_khac: '', nha_in: '', chat_lieu: '', thoi_luong: '', han: '', han_cu: '', nguoi_lam: '', tep: [] };
+}
+function brfMoi() { BRF.f = brfTrang(); go(function () { return scrBrfSoan(''); }); }
+function brfSua(d) {
+  var f = brfTrang();
+  ['name', 'ban_luu', 'loai', 'han', 'nguoi_lam', 'nha_in'].concat(BRF_O).forEach(function (k) { f[k] = d[k] || ''; });
+  ['dai', 'rong', 'cao', 'thoi_luong'].forEach(function (k) { f[k] = d[k] ? String(d[k]).replace('.', ',') : ''; });
+  f.co = String(d.co || '').split(',').filter(Boolean);
+  f.han_cu = d.han;
+  BRF.f = f;
+  go(function () { return scrBrfSoan(d.name); });
+}
+function brfDoc() {
+  var f = BRF.f; if (!f) return;
+  BRF_O.forEach(function (k) { var o = document.getElementById('brf' + k.charAt(0).toUpperCase() + k.slice(1).replace(/_/g, '')); if (o) f[k] = o.value; });
+}
+function brfO(k, nhan, phu, goiY, dong, so) {
+  var id = 'brf' + k.charAt(0).toUpperCase() + k.slice(1).replace(/_/g, ''), v = h(BRF.f[k] || '');
+  return '<label class="brf-n" for="' + id + '" style="display:block">' + nhan + (phu ? ' <span>' + phu + '</span>' : '') + '</label>' +
+    (dong ? '<textarea class="nt" id="' + id + '" rows="' + dong + '" placeholder="' + h(goiY) + '" style="margin:0">' + v + '</textarea>'
+      : '<input class="nt" id="' + id + '"' + (so ? ' inputmode="decimal"' : '') + ' value="' + v + '" placeholder="' + h(goiY) + '" style="margin:0;min-height:48px">');
+}
+function brfOChon(id, chu, goiY, phu) {
+  return '<div class="brf-o" id="' + id + '" role="button" tabindex="0" data-phim="1"><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:600;color:' + (chu ? '#101828' : '#5a6070') + '">' + h(chu || goiY) + '</div>' +
+    (phu ? '<div class="brf-g" style="margin-top:0">' + h(phu) + '</div>' : '') + '</div><span aria-hidden="true" style="color:#5a6070;font-size:20px">&#8250;</span></div>';
+}
+function scrBrfSoan(ma) {
+  ma = ma || '';
+  var tieu = ma ? 'Sửa yêu cầu' : 'Brief mới', con = vgbManNay(scrBrfSoan);
+  brfCss();
+  if (brfKhoiPhuc) { BRF.f = Object.assign(brfTrang(), brfKhoiPhuc); brfKhoiPhuc = null; }
+  if (!BRF.f || (BRF.f.name || '') !== ma) {
+    if (ma) return go(function () { return scrBrfXem(ma); }, true);
+    BRF.f = brfTrang();
+  }
+  if (!BRF.cai) {
+    brfTai(tieu, 'Đang đọc danh mục...');
+    return brfCai().then(function () { if (con()) scrBrfSoan(ma); }, function (e) { if (con()) brfLoi(tieu, e, function () { scrBrfSoan(ma); }); });
+  }
+  var f = BRF.f, c = BRF.cai, nguoi = c.nguoi || [];
+  if (!f.nguoi_lam && !ma) {
+    /* Người vừa giao gần nhất; chưa giao ai thì người có chức danh Designer. */
+    var gan = nguoi.filter(function (x) { return x.user === c.nguoi_gan; })[0] || nguoi.filter(function (x) { return /design|thiết kế/i.test(x.chuc_danh || ''); })[0];
+    if (gan) f.nguoi_lam = gan.user;
+  }
+  var lam = nguoi.filter(function (x) { return x.user === f.nguoi_lam; })[0], hn = today();
+  var chip = function (tt, chu, chon) { return posChipNut(tt, chu, chon, false, '#0d9488'); };
+  var kho = (c.kho || []).filter(function (x) { return x.loai === f.loai; });
+  var html = '<div class="card" style="padding:14px">' +
+    '<div class="brf-n">Cần làm gì</div><div class="brf-c">' + BRF_LOAI.map(function (x) { return chip('data-brfloai="' + h(x.k) + '"', x.ic + ' ' + h(x.k), f.loai === x.k); }).join('') + '</div>' +
+    '<div class="brf-g">' + h((BRF_LOAI.filter(function (x) { return x.k === f.loai; })[0] || {}).giai || '') + '</div>' +
+    brfO('ten', 'Tên việc', '', f.loai === 'Bao bì' ? 'Ví dụ: Hộp bánh Tết 6 món' : 'Ví dụ: Bài Facebook khúc cây Giáng sinh') +
+    brfO('muc_dich', 'Để làm gì, cho ai xem', '', 'Ví dụ: nhắc khách đặt bánh Giáng sinh trước 24/12', 2);
+  if (kho.length) {
+    html += '<div class="brf-n">' + (f.loai === 'Video' ? 'Khổ video' : 'Đăng ở đâu') + ' <span>(chọn được nhiều, khổ tự điền)</span></div><div class="brf-c">' +
+      kho.map(function (x) { return chip('data-brfco="' + x.k + '"', h(x.ten), f.co.indexOf(x.k) >= 0); }).join('') + '</div>' +
+      kho.filter(function (x) { return f.co.indexOf(x.k) >= 0; }).map(function (x) { return '<div class="brf-g">' + h(x.ten + ': ' + x.co + ', ' + x.dang) + '</div>'; }).join('');
+  }
+  if (f.loai === 'Video') html += brfO('thoi_luong', 'Thời lượng', '(giây, để trống nếu tuỳ designer)', 'Ví dụ: 30', 0, 1);
+  if (f.loai === 'Bao bì') {
+    html += '<div class="brf-n">Kích thước hộp <span>(cm)</span></div><div style="display:flex;flex-direction:row;gap:8px">' + [['dai', 'Dài'], ['rong', 'Rộng'], ['cao', 'Cao']].map(function (x) {
+      return '<label style="flex:1;min-width:0;font-size:13px;color:#4b5563">' + x[1] + '<input class="nt" id="brf' + x[0].charAt(0).toUpperCase() + x[0].slice(1) + '" inputmode="decimal" value="' + h(f[x[0]] || '') + '" style="margin:4px 0 0;min-height:48px;width:100%;box-sizing:border-box"></label>';
+    }).join('') + '</div>';
+  }
+  if (f.loai === 'In ấn') html += brfO('co_khac', 'Khổ cần in', '', 'Ví dụ: A5 dọc, in hai mặt');
+  if (f.loai === 'Bao bì' || f.loai === 'In ấn') {
+    var ni = (c.nha_in || []).filter(function (x) { return x.name === f.nha_in; })[0];
+    html += '<div class="brf-n">Nhà in <span>(nếu đã biết)</span></div>' + brfOChon('brfNhaIn', ni ? ni.ten : '', 'Chọn nhà cung cấp') +
+      brfO('chat_lieu', 'Chất liệu, số lượng in', '(nếu đã biết)', 'Ví dụ: giấy ivory 300, 1.000 hộp');
+  }
+  html += brfO('chu_bat_buoc', 'Chữ bắt buộc có', '(chép đúng từng chữ)', f.loai === 'Bao bì' ? 'Ví dụ: thành phần, hạn dùng, nơi sản xuất' : 'Ví dụ: Nhận đặt tới hết 23/12. Không có chữ thì ghi Không có chữ', 3) +
+    brfO('luu_y', 'Lưu ý', '(nếu có)', 'Màu, phong cách, điều cần tránh', 2) +
+    '<div class="brf-n">Ảnh mẫu, ảnh món' + (ma ? ' <span>(thêm vào ảnh đã có)</span>' : '') + '</div><div class="brf-c" style="gap:14px 12px;align-items:center">' + brfTepNho(f.tep, 'data-brfbo') +
+    '<button type="button" class="btn gh brf-nho" id="brfThemTep">＋ Thêm ảnh, tệp</button></div>' +
+    '</div><div class="card" style="padding:14px">' +
+    '<div class="brf-n">Cần xong trước</div><div class="brf-c">' + [[2, '2 ngày nữa'], [4, '4 ngày nữa'], [7, '1 tuần nữa']].map(function (x) {
+      var n = brfCong(hn, x[0]); return chip('data-brfhan="' + n + '"', x[1], f.han === n);
+    }).join('') + chip('data-brfhan=""', 'Chọn ngày', !!f.han && [2, 4, 7].map(function (n) { return brfCong(hn, n); }).indexOf(f.han) < 0) + '</div>' +
+    '<div class="brf-g">' + (f.han ? 'Hạn: <b>' + brfNgay(f.han) + '</b>.' : 'Chưa chọn ngày.') + (f.loai === 'Bao bì' || f.loai === 'In ấn' ? ' Ngày này chưa tính thời gian nhà in làm.' : '') + '</div>' +
+    '<div class="brf-n">Giao cho</div>' + brfOChon('brfNguoi', lam ? lam.ten : '', 'Chọn người làm', lam ? [lam.chuc_danh, lam.bo_phan].filter(Boolean).join(' · ') : 'Người được chọn nhận tin Zalo và thấy ở Việc cần làm') + '</div>';
+  var b = frame(tieu, html, { footer: '<button class="btn" id="brfGui" style="margin:0">' + (ma ? 'Lưu và báo Designer' : 'Gửi Designer') + '</button>' });
+  var veLai = function () { brfDoc(); scrBrfSoan(ma); };
+  b.onclick = function (e) {
+    var t;
+    if ((t = e.target.closest('[data-brfloai]'))) { brfDoc(); f.loai = t.getAttribute('data-brfloai'); f.co = []; return scrBrfSoan(ma); }
+    if ((t = e.target.closest('[data-brfco]'))) {
+      var k = t.getAttribute('data-brfco'), i = f.co.indexOf(k);
+      if (i < 0) f.co.push(k); else f.co.splice(i, 1);
+      return veLai();
+    }
+    if ((t = e.target.closest('[data-brfbo]'))) { f.tep.splice(+t.getAttribute('data-brfbo'), 1); return veLai(); }
+    if ((t = e.target.closest('[data-brfhan]'))) {
+      var n = t.getAttribute('data-brfhan');
+      if (n) { f.han = n; return veLai(); }
+      brfDoc();
+      return hoiNgay(f.han || brfCong(hn, 3), 'Cần xong trước ngày nào').then(function (v) { if (v && BRF.f === f) { f.han = v; if (con()) scrBrfSoan(ma); } });
+    }
+  };
+  b.oninput = brfDoc;
+  brfNut(b, 'brfThemTep', function () { brfDoc(); brfChonTep(f.tep, function () { if (BRF.f === f && con()) veLai(); }); });
+  brfNut(b, 'brfNguoi', function () {
+    brfDoc();
+    sheet('Giao cho', nguoi.map(function (x) { return { value: x.user, label: x.ten, phu: [x.chuc_danh, x.bo_phan].filter(Boolean).join(' · ') }; }), f.nguoi_lam, function (it) { f.nguoi_lam = it.value; veLai(); }, 'tim');
+  });
+  brfNut(b, 'brfNhaIn', function () {
+    brfDoc();
+    sheet('Nhà in', [{ value: '', label: 'Chưa chọn nhà in' }].concat((c.nha_in || []).map(function (x) { return { value: x.name, label: x.ten || x.name, phu: x.nhom || '' }; })), f.nha_in, function (it) { f.nha_in = it.value; veLai(); }, 'tim');
+  });
+  brfNut(b, 'brfGui', brfGui);
+}
+async function brfGui() {
+  brfDoc();
+  var f = BRF.f, thieu = brfThieu(f, today());
+  if (thieu.length) return toast('Còn thiếu: ' + thieu.join(', ') + '.', 5000);
+  if (f.dangGui) return;
+  var gui = { loai: f.loai, co: f.co, han: f.han, nha_in: f.nha_in }, tep = JSON.stringify(f.tep.map(function (t) { return t.ma; })), d;
+  BRF_O.forEach(function (k) { gui[k] = f[k]; });
+  f.dangGui = 1;
+  busy(true);
+  try {
+    d = f.name ? await api('vagabond.brief_thiet_ke.sua', { ma: f.name, ban_luu: f.ban_luu, du_lieu: JSON.stringify(gui), nguoi_lam: f.nguoi_lam, tep: tep })
+      : await api('vagabond.brief_thiet_ke.tao', { du_lieu: JSON.stringify(gui), nguoi_lam: f.nguoi_lam, tep: tep, khoa_tao: f.khoa });
+  } catch (e) { busy(false); f.dangGui = 0; return baoTin(errMsg(e)); }
+  busy(false);
+  if (BRF.f !== f) return;
+  BRF.f = null;
+  var ma = d.name;
+  if (BRF.cai && !f.name) BRF.cai.nguoi_gan = f.nguoi_lam;
+  if (d.xung_dot) toast('Brief vừa được đổi ở máy khác nên chưa lưu. Xem lại rồi sửa tiếp.', 5000);
+  else toast(f.name ? 'Đã lưu, designer nhận tin những ô vừa đổi.' : 'Đã gửi ' + d.ten_lam + '.');
+  if (f.name) return back();
+  go(function () { return scrBrfXem(ma); }, true);
+}
+
+/* ---------------- theo dõi một brief ---------------- */
+async function scrBrfXem(ma) {
+  var con = vgbManNay(scrBrfXem), d;
+  brfCss();
+  brfTai('Brief thiết kế', 'Đang mở brief...');
+  try { d = await api('vagabond.brief_thiet_ke.chi_tiet', { ma: ma }); }
+  catch (e) { if (con()) brfLoi('Brief thiết kế', e, function () { scrBrfXem(ma); }); return; }
+  if (!con()) return;
+  /* Quay lại đúng brief đang nộp dở thì giữ tệp vừa chọn; brief khác thì bắt đầu trống. */
+  if (!BRF.nop || BRF.nop.ma !== ma) BRF.nop = { ma: ma, tep: [], link: '' };
+  BRF.xem = null;
+  brfVe(d);
+}
+function brfDongTep(t) {
+  var url = t.link || t.url;
+  return '<div class="brf-tep"><span aria-hidden="true">' + (t.link ? '🔗' : '📎') + '</span><span style="flex:1;min-width:0">' + h(t.ten || t.link) + '</span>' +
+    '<a class="btn gh brf-nho" href="' + h(url) + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">' + (t.link ? 'Mở link' : 'Mở tệp') + '</a></div>';
+}
+function brfHtmlBan(d, v) {
+  var ghim = brfGhimAnh(d, v), tep = brfTepCua(d, v), moi = v === +d.vong, choGhim = moi && d.quyen.duyet;
+  return tep.map(function (t) {
+    if (!t.anh) return brfDongTep(t);
+    return '<div class="brf-a' + (choGhim ? ' ghim' : '') + '" data-brfanh="' + h(t.ma) + '"><img src="' + h(t.url) + '" alt="' + h(t.ten) + '">' +
+      (ghim[t.ma] || []).map(function (g) {
+        return '<button type="button" class="brf-gh" data-brfghim="' + h(g.ma) + '" aria-label="Góp ý ' + g.so + '" style="left:' + (+g.x || 0) + '%;top:' + (+g.y || 0) + '%"><span class="brf-s' + (+g.sua_vong ? ' ok' : '') + '">' + g.so + '</span></button>';
+      }).join('') + '</div>' + brfDongTep(t);
+  }).join('') + (choGhim ? '<div class="brf-g">' + (tep.some(function (t) { return t.anh; }) ? 'Chạm vào ảnh để góp ý đúng chỗ đó.' : 'Bản này không phải ảnh: bấm Góp ý chung để ghi chỗ cần sửa.') + '</div>' : '');
+}
+function brfHtmlBrief(d) {
+  var dong = function (t, v) { return v ? '<div style="display:flex;flex-direction:row;gap:12px;padding:9px 0;border-top:1px solid #eef0f4"><div style="font-size:13px;color:#5a6070;flex:0 0 96px">' + t + '</div><div style="font-size:15px;line-height:1.5;flex:1;min-width:0;white-space:pre-line;overflow-wrap:anywhere">' + h(v) + '</div></div>' : ''; };
+  return dong('Loại', d.loai) + dong('Khổ', d.kho_chu) + dong('Đăng ở', d.dang_o) + dong('Chữ bắt buộc có', d.chu_bat_buoc) + dong('Để làm gì', d.muc_dich) + dong('Lưu ý', d.luu_y) +
+    dong('Nhà in', d.ten_nha_in) + dong('Chất liệu', d.chat_lieu) + dong('Người giao', d.ten_giao) + dong('Người làm', d.ten_lam) +
+    (brfTepCua(d, 0).length ? '<div class="brf-n">Ảnh mẫu</div>' + brfTepCua(d, 0).map(function (t) { return (t.anh ? '<div class="brf-a"><img src="' + h(t.url) + '" alt="' + h(t.ten) + '"></div>' : '') + brfDongTep(t); }).join('') : '');
+}
+function brfVe(d) {
+  BRF.d = d;
+  var q = d.quyen, lam = d.nguoi_lam === S.user, vong = +d.vong || 0, chip = function (tt, chu, chon) { return posChipNut(tt, chu, chon, false, '#0d9488'); };
+  /* Mở ra thấy ngay thứ cần xem: có bản thì bản mới nhất, chưa có bản thì đọc brief. */
+  var xem = BRF.xem == null ? (vong ? vong : 'brief') : BRF.xem, bc = brfBuoc(d), n = BRF.nop, dangNop = q.nop && ((lam && !q.nhan) || n.mo);
+  var gy = xem === 'brief' ? [] : brfGopYCua(d, xem), so = brfSoMo(d);
+  var html = '<div class="card" style="padding:14px"><div class="brf-c" style="align-items:center;justify-content:space-between">' +
+    '<div class="brf-c" style="gap:6px"><span class="st brf-tt ' + (BRF_MAU[d.trang_thai] || 'n') + '">' + h(d.trang_thai) + '</span>' +
+    (d.qua_han ? '<span class="st brf-tt r">Quá hạn ' + d.qua_han + ' ngày</span>' : '') + '</div>' +
+    '<span style="font-size:14px;color:#4b5563">' + (d.trang_thai === 'Đã duyệt' ? 'Duyệt ' + brfNgay(d.duyet_luc) : 'Hạn ' + brfNgay(d.han)) + '</span></div>' +
+    '<div class="brf-t" style="font-size:17px;margin-top:10px">' + h(d.ten) + '</div>' +
+    '<div class="brf-p">' + h((d.giu ? 'Đang ở: ' + d.giu + ' · ' : '') + d.ten_lam + ' làm, ' + d.ten_giao + ' giao') + '</div>' +
+    (d.trang_thai === 'Đã huỷ' ? '<div class="brf-g">Lý do huỷ: ' + h(d.ly_do_huy) + '</div>' : '<div style="margin-top:12px">' + veBuoc(bc.ds, bc.o, 'Tiến độ brief') + '</div>') + '</div>';
+  if (d.trang_thai === 'Cần sửa' && (d.ly_do_tra || so)) {
+    html += '<div class="card" style="padding:12px 14px;background:#fef2f2;border:1.5px solid #fecaca"><div style="font-size:14px;font-weight:700;color:#991b1b">Bản ' + vong + ' bị trả lại' + (so ? ', còn ' + so + ' góp ý chưa sửa' : '') + '</div>' +
+      (d.ly_do_tra ? '<div style="font-size:14px;color:#7f1d1d;margin-top:4px;line-height:1.5;white-space:pre-line">' + h(d.ly_do_tra) + '</div>' : '') + '</div>';
+  }
+  if (dangNop) {
+    html += '<div class="card" style="padding:14px"><div class="brf-n">Bản ' + (vong + 1) + (lam ? '' : ' <span>(nộp giúp designer)</span>') + '</div>' +
+      (n.tep.length ? '<div class="brf-c" style="gap:14px 12px;margin-bottom:12px">' + brfTepNho(n.tep, 'data-brfnbo') + '</div>' : '') +
+      (n.link ? '<div class="brf-tep"><span aria-hidden="true">🔗</span><span style="flex:1;min-width:0">' + h(n.link) + '</span><button class="btn gh brf-nho" id="brfBoLink">Bỏ link</button></div>' : '') +
+      '<div class="brf-c"><button class="btn gh brf-nho" id="brfNTep">＋ Chọn tệp</button><button class="btn gh brf-nho" id="brfNLink">' + (n.link ? 'Đổi link' : 'Dán link') + '</button></div>' +
+      '<div class="brf-g">Tệp gửi nguyên gốc, không nén. Video và tệp nặng thì dán link Drive, Canva.</div></div>';
+  }
+  html += '<div class="card" style="padding:14px"><div class="brf-c">';
+  for (var v = vong; v >= 1; v--) html += chip('data-brfxem="' + v + '"', 'Bản ' + v + (v === vong && vong > 1 ? ' (mới)' : ''), xem === v);
+  html += chip('data-brfxem="brief"', 'Xem brief', xem === 'brief') + '</div>' + (xem === 'brief' ? '<div style="margin-top:12px">' + brfHtmlBrief(d) + '</div>' : brfHtmlBan(d, xem)) + '</div>';
+  if (xem !== 'brief' && (gy.length || q.duyet)) {
+    html += '<div class="card" style="padding:14px"><div class="brf-n">Góp ý' + (gy.length ? ' (' + gy.length + ')' : '') + '</div>' +
+      (gy.length ? gy.map(function (g) {
+        var sua = +g.sua_vong;
+        return '<div class="brf-r" id="brfGy_' + h(g.ma) + '"><span class="brf-s' + (sua ? ' ok' : '') + '">' + g.so + '</span><div class="nd">' + h(g.chu) +
+          '<div class="brf-g" style="margin-top:2px;white-space:normal">' + (sua ? 'Designer đã sửa ở bản ' + sua : 'Chưa sửa') + (+g.vong !== xem ? ' · góp ý từ bản ' + g.vong : '') + '</div>' +
+          (q.danh_dau && xem === vong && (!sua || sua === vong + 1) ? '<button class="btn gh brf-nho" data-brfsua="' + h(g.ma) + '" data-xong="' + (sua ? 0 : 1) + '" style="margin-top:6px">' + (sua ? 'Chưa sửa xong' : 'Đánh dấu đã sửa') + '</button>' : '') + '</div>' +
+          (g.xoa ? '<button class="btn gh brf-nho" data-brfxoa="' + h(g.ma) + '" aria-label="Bỏ góp ý ' + g.so + '">Bỏ</button>' : '') + '</div>';
+      }).join('') : '<div class="brf-g" style="margin-top:0">Chưa có góp ý.</div>') +
+      (q.duyet && xem === vong ? '<button class="btn gh brf-nho" id="brfGyChung" style="margin-top:8px">＋ Góp ý chung</button>' : '') + '</div>';
+  }
+  var phu = [];
+  if (q.nop && !lam && !dangNop) phu.push('<button class="btn gh" id="brfNopGiup" style="margin:0">Nộp bản giúp designer</button>');
+  if (q.sua) phu.push('<button class="btn gh" id="brfSuaYc" style="margin:0">Sửa yêu cầu, đổi hạn, đổi người</button>');
+  if (q.huy) phu.push('<button class="btn dg" id="brfHuy" style="margin:0">Huỷ brief</button>');
+  if (phu.length) html += '<div style="display:flex;flex-direction:column;gap:10px;margin:4px 0 12px">' + phu.join('') + '</div>';
+  if ((d.nhat_ky || []).length) {
+    html += '<details class="card" style="padding:4px 14px"' + (BRF.nkMo ? ' open' : '') + ' id="brfNk"><summary style="min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;cursor:pointer">Nhật ký (' + d.nhat_ky.length + ')</summary>' +
+      d.nhat_ky.map(function (x) { return '<div style="font-size:14px;line-height:1.5;padding:8px 0;border-top:1px solid #eef0f4">' + h(x.chu) + '<div class="brf-g" style="margin-top:0">' + h(x.nguoi) + ' · ' + h(String(x.luc).slice(11, 16)) + ' ' + brfNgay(x.luc) + '</div></div>'; }).join('') + '</details>';
+  }
+  var chan = '';
+  if (q.nhan) chan = '<button class="btn" id="brfNhan" style="margin:0">Nhận việc</button>';
+  else if (dangNop) chan = '<button class="btn" id="brfNop" style="margin:0"' + (n.tep.length || n.link ? '' : ' disabled') + '>Nộp bản ' + (vong + 1) + '</button>';
+  else if (q.duyet) chan = '<div class="brf-f"><button class="btn gh" id="brfTra">' + (so ? 'Trả lại ' + so + ' góp ý' : 'Trả lại') + '</button><button class="btn" id="brfDuyet">Duyệt</button></div>';
+  else if (q.tao_bai) chan = '<button class="btn" id="brfBai" style="margin:0">' + (d.bai_dang ? 'Mở bài đăng' : 'Tạo bài đăng') + '</button>';
+  var b = frame('Brief thiết kế', html, chan ? { footer: chan } : null);
+  var nk = document.getElementById('brfNk'); if (nk) nk.ontoggle = function () { BRF.nkMo = nk.open; };
+  b.onclick = function (e) { brfBam(e, d, xem); };
+  brfNut(b, 'brfNhan', function () { brfLam('nhan', { ma: d.name }, 'Đã nhận việc.'); });
+  brfNut(b, 'brfNopGiup', function () { n.mo = 1; brfVe(d); });
+  brfNut(b, 'brfSuaYc', function () { brfSua(d); });
+  brfNut(b, 'brfNTep', function () { brfChonTep(n.tep, function () { if (BRF.nop === n && BRF.d && BRF.d.name === d.name && document.getElementById('brfNTep')) brfVe(BRF.d); }); });
+  brfNut(b, 'brfBoLink', function () { n.link = ''; brfVe(d); });
+  brfNut(b, 'brfNLink', async function () {
+    var v = await hoiChu('Dán link bản thiết kế', 'Link Drive, Canva, Figma. Mở quyền xem cho người có link.', n.link, { goi_y: 'https://', bat_buoc: 1, kiem: function (x) { return /^https?:\/\/[^\s"'<>]{4,}$/i.test(x) ? '' : 'Chép nguyên link bắt đầu bằng https://.'; } });
+    if (v && BRF.d === d) { n.link = v; brfVe(d); }
+  });
+  brfNut(b, 'brfNop', brfNopBan);
+  brfNut(b, 'brfGyChung', function () { brfGhiGopY(d, '', null, null); });
+  brfNut(b, 'brfTra', brfTraLai);
+  brfNut(b, 'brfDuyet', async function () {
+    var chuyen = d.chuyen_gd;
+    if (!(await confirmSheet('Duyệt bản ' + vong + '?', (so ? 'Còn ' + so + ' góp ý chưa sửa. ' : '') + (chuyen ? 'Bản này chuyển giám đốc duyệt cuối.' : 'Brief đóng lại, designer nhận tin đã duyệt.'), 'Duyệt bản ' + vong))) return;
+    brfLam('duyet', { ma: d.name, ban_luu: d.ban_luu }, chuyen ? 'Đã duyệt, chờ giám đốc duyệt.' : 'Đã duyệt bản ' + vong + '.');
+  });
+  brfNut(b, 'brfHuy', async function () {
+    var v = await hoiChu('Huỷ brief này', 'Designer thôi làm việc này. Brief và các bản đã nộp vẫn xem lại được.', '', { goi_y: 'Lý do huỷ', nhieu_dong: 1, bat_buoc: 1, nut: 'Huỷ brief' });
+    if (v) brfLam('huy', { ma: d.name, ly_do: v }, 'Đã huỷ brief.');
+  });
+  brfNut(b, 'brfBai', async function () {
+    if (d.bai_dang) return go(function () { return scrBaiDangSoan(d.bai_dang); });
+    var r = await brfLam('tao_bai', { ma: d.name }, '');
+    if (!r || !r.bai_dang) return;
+    if (r.khong_anh) toast('Bản duyệt không có ảnh JPG, PNG nên bài chưa có ảnh. Tải ảnh lên trong bài.', 5000);
+    else if (r.bo_anh) toast(r.bo_anh + ' ảnh không đọc được, tải lại trong bài.', 5000);
+    go(function () { return scrBaiDangSoan(r.bai_dang); });
+  });
+}
+/* Một đường cho mọi thao tác: gọi máy chủ, vẽ lại bằng bản máy chủ trả về. Trả lời muộn khi
+   người dùng đã sang màn hay brief khác thì không vẽ đè. */
+async function brfLam(viec, tham, xong) {
+  if (BRF.dang) return null;
+  var d0 = BRF.d, top = S.stack[S.stack.length - 1], r;
+  BRF.dang = 1; busy(true);
+  try { r = await api(BRF_P + viec, tham); }
+  catch (e) { BRF.dang = 0; busy(false); baoTin(errMsg(e)); return null; }
+  BRF.dang = 0; busy(false);
+  if (S.stack[S.stack.length - 1] !== top || BRF.d !== d0) return null;
+  if (r.xung_dot) { toast('Brief vừa đổi ở máy khác, đã nạp bản mới. Xem lại rồi bấm tiếp.', 5000); BRF.xem = null; }
+  else if (xong) toast(xong);
+  brfVe(r);
+  return r.xung_dot ? null : r;
+}
+async function brfBam(e, d, xem) {
+  var t;
+  if ((t = e.target.closest('[data-brfxem]'))) { var k = t.getAttribute('data-brfxem'); BRF.xem = k === 'brief' ? k : +k; return brfVe(d); }
+  if ((t = e.target.closest('[data-brfnbo]'))) { BRF.nop.tep.splice(+t.getAttribute('data-brfnbo'), 1); return brfVe(d); }
+  if ((t = e.target.closest('[data-brfghim]'))) { var o = document.getElementById('brfGy_' + t.getAttribute('data-brfghim')); if (o) o.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+  if ((t = e.target.closest('[data-brfsua]'))) return brfLam('danh_dau', { ma: d.name, dong: t.getAttribute('data-brfsua'), xong: t.getAttribute('data-xong') }, '');
+  if ((t = e.target.closest('[data-brfxoa]'))) return brfLam('xoa_gop_y', { ma: d.name, dong: t.getAttribute('data-brfxoa') }, 'Đã bỏ góp ý.');
+  if ((t = e.target.closest('.brf-a.ghim')) && xem === +d.vong) {
+    var r = t.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    var tron = function (x) { return Math.round(Math.max(0, Math.min(100, x)) * 10) / 10; };
+    return brfGhiGopY(d, t.getAttribute('data-brfanh'), tron((e.clientX - r.left) / r.width * 100), tron((e.clientY - r.top) / r.height * 100));
+  }
+}
+async function brfGhiGopY(d, tep, x, y) {
+  var v = await hoiChu(tep ? 'Góp ý chỗ này' : 'Góp ý chung', '', '', { goi_y: 'Ví dụ: cho bánh sáng hơn một chút', nhieu_dong: 1, bat_buoc: 1, nut: 'Ghi góp ý' });
+  if (v && BRF.d === d) brfLam('gop_y', { ma: d.name, vong: d.vong, chu: v, tep: tep, x: x, y: y }, '');
+}
+async function brfTraLai() {
+  var d = BRF.d, so = brfSoMo(d);
+  var v = await hoiChu('Trả lại designer', so ? so + ' góp ý chưa sửa sẽ gửi designer. Ghi thêm lời nhắn nếu cần.' : 'Chưa ghim góp ý nào, ghi rõ cần sửa gì.', '', { goi_y: 'Lời nhắn cho designer', nhieu_dong: 1, bat_buoc: !so, nut: 'Trả lại' });
+  if (v === null || BRF.d !== d) return;
+  brfLam('tra_lai', { ma: d.name, ban_luu: d.ban_luu, loi_nhan: v }, 'Đã trả lại, designer nhận tin Zalo.');
+}
+async function brfNopBan() {
+  var d = BRF.d, n = BRF.nop, so = brfSoMo(d), v = (+d.vong || 0) + 1;
+  if (!n.tep.length && !n.link) return toast('Chọn tệp hoặc dán link bản thiết kế.');
+  if (d.trang_thai === 'Cần sửa' && so && !(await confirmSheet('Còn ' + so + ' góp ý chưa đánh dấu đã sửa', 'Nộp bản ' + v + ' thì người duyệt vẫn thấy các góp ý đó là Chưa sửa.', 'Vẫn nộp bản ' + v))) return;
+  if (BRF.d !== d) return;
+  var r = await brfLam('nop', { ma: d.name, ban_luu: d.ban_luu, tep: JSON.stringify(n.tep.map(function (t) { return t.ma; })), link: n.link }, 'Đã nộp bản ' + v + ', chờ duyệt.');
+  if (r) { BRF.nop = { ma: d.name, tep: [], link: '' }; BRF.xem = null; brfVe(r); }
+}

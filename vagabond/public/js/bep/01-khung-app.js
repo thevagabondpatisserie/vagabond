@@ -480,6 +480,8 @@ async function loadMasters() {
   /* v701: hồ sơ nhân sự của chính người này (ô Hồ sơ nhân sự của tôi trên trang chủ). */
   S.hoSoNv = _kd && _kd.ho_so_nv || null;
   S.chamCong = _kd && _kd.cham_cong || null;
+  /* v949: ô Brief thiết kế: người soạn, hoặc designer đang được giao brief (máy chủ quyết). */
+  S.coBrief = _kd && _kd.brief || 0;
   var r = (_kd && _kd.kho) ? [
     _kd.kho.map(function (n) { return { name: n }; }),
     _kd.nhom || [],

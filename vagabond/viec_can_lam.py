@@ -103,6 +103,8 @@ LOAI_PHIEU = (
 	("gia_hd_si", "Giá hợp đồng sỉ chờ duyệt", "🤝"),
 	# v666 (anh Việt 17/11): bài đăng gửi giám đốc duyệt; bài giám đốc trả lại cho Marketing.
 	("bai_dang", "Bài đăng mạng xã hội", "📣"),
+	# v949 (anh Việt 22/12/2026): brief thiết kế giao cho mình, bản chờ mình duyệt (brief_thiet_ke.viec, tự lọc theo người).
+	("brief", "Brief thiết kế", "🎨"),
 	# v699 (nhân sự đợt 1a, #632): onboard nhân viên mới (onboard.viec).
 	("onboard", "Onboard nhân viên mới", "🧑‍💼"),
 	# v701 (nhân sự đợt 1b): hồ sơ nhân sự người mới tự hoàn thiện (ho_so_nhan_su.viec).
@@ -157,12 +159,12 @@ VIEC_DICH_DANH = ("goi_y",)
 # v701: loại việc tự lọc theo đúng người đang đăng nhập (hồ sơ của chính mình, hồ sơ
 # mình là người duyệt), không theo ma trận vai. Ai cũng "thấy được" loại này; hàm gom
 # chỉ trả đúng dòng của người đó.
-VIEC_THEO_NGUOI = ("ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "tai_san")
+VIEC_THEO_NGUOI = ("ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "tai_san", "brief")
 
 # v701: hai loại nhân sự không cần cổng bán hàng. Tài khoản Phòng Nhân sự (người ngoài
 # công ty) và người mới chưa có gói chức vụ không mang vai bán hàng, trước đây bị cổng
 # chặn hoặc chỉ thấy việc giao đích danh nên không thấy việc onboard, hồ sơ của mình.
-VIEC_KHONG_CAN_BAN_HANG = ("onboard", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "bao_tri", "tai_san", "meta_tru_the")
+VIEC_KHONG_CAN_BAN_HANG = ("onboard", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "bao_tri", "tai_san", "meta_tru_the", "brief")
 # v732: de_xuat_mon cũng tự lọc theo người (de_xuat_mon.viec): Kế toán thấy đề xuất chờ
 # tạo mã, người đề xuất thấy phiếu của mình bị trả lại. Mọi tài khoản gửi đề xuất được
 # (anh Việt 07/12/2026), nên người không mang vai bán hàng cũng phải thấy phiếu bị trả.
@@ -967,6 +969,12 @@ def _viec_bai_dang(vai):
 	return bai_dang.viec(set(vai))
 
 
+def _viec_brief(nguoi, vai):
+	"""v949: brief thiết kế tới lượt người này (brief_thiet_ke.viec)."""
+	from vagabond import brief_thiet_ke
+	return brief_thiet_ke.viec(nguoi, set(vai))
+
+
 def _viec_du_chi(vai):
 	"""v653 (#555): đợt dự chi đúng bước của người xem (du_chi.viec)."""
 	from vagabond import du_chi
@@ -1020,7 +1028,7 @@ def danh_sach(loai="", trang_thai=""):
 	chi_viec_giao = False
 	if not (QUYEN_BAN_HANG & set(vai)):
 		# v838: người giữ kho không mang vai bán hàng vẫn vào được để thấy việc bảo trì máy.
-		if not (_viec_goi_y(nguoi) or _co_viec_nhan_su(nguoi, vai) or thay_duoc("bao_tri", vai) or _co_viec_tai_san(nguoi, vai) or thay_duoc("meta_tru_the", vai)):
+		if not (_viec_goi_y(nguoi) or _co_viec_nhan_su(nguoi, vai) or thay_duoc("bao_tri", vai) or _co_viec_tai_san(nguoi, vai) or thay_duoc("meta_tru_the", vai) or _viec_brief(nguoi, vai)):
 			_kiem_quyen()
 		chi_viec_giao = True
 	kho = _kho_cua(nguoi)
@@ -1054,6 +1062,7 @@ def danh_sach(loai="", trang_thai=""):
 		("de_xuat_mon", lambda: _viec_de_xuat_mon(nguoi, vai)),
 		("gia_hd_si", lambda: _viec_gia_hd_si(vai)),
 		("bai_dang", lambda: _viec_bai_dang(vai)),
+		("brief", lambda: _viec_brief(nguoi, vai)),
 		("onboard", lambda: _viec_onboard(vai)),
 		("ho_so_nv", lambda: _viec_ho_so_nv(nguoi, vai)),
 		("thu_viec", lambda: _viec_thu_viec(nguoi, vai)),
