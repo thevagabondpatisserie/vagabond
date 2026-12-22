@@ -128,7 +128,11 @@ def _bo_sung_sau_duyet():
 			("Nhà  cũ thử", "Quê thử"))
 		k = hs_m._tai(ma, "cccd_1", _anh_jpg(400, 300), k["ban_luu"])
 		dung("tải tệp còn thiếu", "cccd_1" in json.loads(frappe.db.get_value(hs_m.DT, ma, "tep") or "{}"))
-		for ten, goi in (("tải lại tệp đã có", lambda: hs_m._tai(ma, "cccd_1", _anh_jpg(400, 300), None)),
+		# v943 (anh Việt 22/12/2026): tệp vừa tự tải thay được trong 24 giờ; quá giờ thì khoá như cũ.
+		t = json.loads(frappe.db.get_value(hs_m.DT, ma, "tep"))
+		t["cccd_1"]["luc"] = str(frappe.utils.add_to_date(frappe.utils.now_datetime(), hours=-25))[:16]
+		frappe.db.set_value(hs_m.DT, ma, "tep", json.dumps(t), update_modified=False)
+		for ten, goi in (("tải lại tệp đã có quá 24 giờ", lambda: hs_m._tai(ma, "cccd_1", _anh_jpg(400, 300), None)),
 				("xoá tệp", lambda: hs_m.xoa_tep(ma, "cccd_1", None))):
 			try:
 				goi()
