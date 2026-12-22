@@ -403,6 +403,32 @@ Trước đây mọi bản thảo nằm chung một danh sách. Từ nay bản t
 - Ô tìm tìm cả tên, nội dung và #thẻ, gõ không dấu cũng được.
 - Chỉ Marketing và giám đốc tạo, sửa được chủ đề.
 
+## Điền giúp cả bài đăng
+Từ khoá: điền giúp, điền tự động, điền cả bài, đỡ thao tác, thẻ bài đăng, giờ vàng, giờ đăng gợi ý, chân bài, soạn nhanh bài đăng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, giám đốc | Bài đăng, dưới ô nội dung gốc | [[✨ Điền giúp cả bài]] |
+
+**Các bước**
+1. Gõ hoặc dán nội dung gốc: món, dịp, có ưu đãi hay không. Tải ảnh lên nếu đã có, AI nhìn ảnh đầu tiên khi soạn chữ.
+2. Bấm [[✨ Điền giúp cả bài]], chờ khoảng một phút.
+3. Đọc bảng Hệ thống vừa điền: tiêu đề, chủ đề, thẻ, kênh, giờ đăng, chân bài, chữ từng kênh. Chưa ưng ô nào thì sửa ngay ô đó.
+4. Bấm Duyệt hoặc [[👔 Gửi giám đốc duyệt]] như mọi bài.
+
+**Hệ thống chọn thế nào**
+- Chỉ điền ô còn trống. Ô bạn đã điền giữ nguyên. Kênh nào đã có chữ thì chữ đó giữ nguyên.
+- Thẻ: ưu tiên thẻ tiệm đã dùng, thêm tối đa hai thẻ mới.
+- Kênh: theo các bài đã duyệt gần đây của cùng chủ đề. Chủ đề chưa đủ ba bài đã duyệt thì giữ các kênh đang tích.
+- Lúc đăng: giờ vàng gần nhất, sau lúc bấm ít nhất một tiếng, chưa có bài khác cùng kênh trong hai tiếng quanh đó. Muốn đăng liền thì người duyệt bấm [[⚡ Đăng ngay]], hoặc đổi giờ ở dòng Lúc đăng.
+- Chân bài: một câu hợp với bài, lấy trong chân bài mẫu của chủ đề. Chủ đề chưa có câu mẫu thì để trống.
+
+**Lưu ý**
+- Nút không duyệt, không đăng bài. Luôn đọc lại chữ trước khi duyệt.
+- Mỗi lần bấm dùng tối đa hai lượt AI trong số lượt của tháng.
+- Báo chữ các kênh chưa soạn được: các ô khác đã lưu, bấm lại nút để điền nốt phần chữ.
+- Story không có nút này vì chữ in sẵn trên ảnh.
+
 ## Đặt tiêu đề và chọn chủ đề gợi ý cho bài đăng
 Từ khoá: tiêu đề bài đăng, tên bài, đặt tên bài, gợi ý tiêu đề, gợi ý chủ đề, đoán chủ đề, chưa chọn chủ đề, Evernote
 

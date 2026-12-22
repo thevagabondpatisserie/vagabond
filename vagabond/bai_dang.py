@@ -690,6 +690,27 @@ def khung_trong(ngay, gio_bai, gio_vang, bay_gio, phut=CACH_TRUNG_PHUT):
 	return ra
 
 
+SO_NGAY_DE_XUAT = 14
+PHUT_KIP_DUYET = 60
+
+
+def gio_de_xuat(vang, kenh, bai_khac, bay_gio):
+	"""THUẦN (v957): giờ vàng gần nhất còn kịp duyệt mà chưa bài nào cùng kênh đăng quanh đó.
+	Hai tuần kín hết thì trả rỗng, người soạn tự chọn."""
+	for i in range(SO_NGAY_DE_XUAT):
+		ngay = (bay_gio + timedelta(days=i)).strftime("%Y-%m-%d")
+		for g in sorted(vang or []):
+			luc = _dt("%s %s" % (ngay, g))
+			if luc and luc >= bay_gio + timedelta(minutes=PHUT_KIP_DUYET) and not tim_trung_gio(luc, kenh, bai_khac):
+				return luc.strftime("%Y-%m-%d %H:%M")
+	return ""
+
+
+def kenh_chua_chu(ban, kenh, chan_bai):
+	"""THUẦN (v957): kênh chưa có chữ nào ngoài chân bài tự gắn."""
+	return [k for k in kenh or [] if not chu_than(((ban or {}).get(k) or {}).get("chu"), chan_bai)]
+
+
 def tieu_de_tu(y_chinh, ban):
 	"""THUẦN: tên ngắn của bài trên lịch: dòng đầu của ý chính, không có thì của chữ Facebook."""
 	for s in (y_chinh, (ban.get("fb") or {}).get("chu") if ban else "", (ban.get("ig") or {}).get("chu") if ban else ""):
@@ -1593,6 +1614,7 @@ def _cho_man(doc):
 	bai["lech"] = kenh_lech(doc.y_chinh, ban, kenh, doc.get("chan_bai"), kieu) if sua else []
 	# v957: đoán chủ đề từ chữ của bài, để người soạn chỉ bấm chọn.
 	bai["goi_y_cd"] = goi_y_bai.doan_chu_de(doc.y_chinh, _chu_de_gon(), doc.tieu_de if bai["ten_tay"] else "", kieu == KIEU_STORY) if sua else []
+	bai["kenh_trong"] = kenh_chua_chu(ban, kenh, doc.get("chan_bai")) if sua and kieu != KIEU_STORY else []
 	bai["kiem"] = kiem_bai(bai, _bay_gio(), _trung_gio(doc), _anh_cu(doc), noi) if sua else []
 	bai["cho_kenh"] = {k: anh_cho_kenh(anh, k, kieu) for k in kenh}
 	return {"bai": bai, "duyet": _la_duyet(), "gio_vang": gio_vang(), "la_gd": _la_gd()}
@@ -2134,8 +2156,9 @@ def _bai_mau(doc, hieu):
 		return []
 
 
-def _goi_ai(doc, noi, hieu):
-	"""Giữ lượt tháng, gọi mô hình (NGOÀI khoá dòng, mất 10 tới 60 giây), trả chữ mô hình viết."""
+def _goi_ai(doc, noi, hieu, he=None):
+	"""he: lời dặn riêng của việc không trả chữ theo kênh (v957), để trống là lời dặn soạn bài.
+	Giữ lượt tháng, gọi mô hình (NGOÀI khoá dòng, mất 10 tới 60 giây), trả chữ mô hình viết."""
 	from vagabond.tuyen_dung_ai import _khoa_mo_hinh
 	khoa, mo_hinh = _khoa_mo_hinh()
 	if not khoa:
@@ -2146,7 +2169,7 @@ def _goi_ai(doc, noi, hieu):
 	if requests is None:
 		frappe.throw("Máy chủ thiếu thư viện gọi mạng.")
 	try:
-		he = loi_dan_ai(_giong_van(hieu), hieu)
+		he = he or loi_dan_ai(_giong_van(hieu), hieu)
 		r, mo_hinh = mo_hinh_ai.goi(requests, khoa, mo_hinh,
 			lambda m: mo_hinh_ai.than_yeu_cau(m, he, noi, 5000, 0.7, MUC_AI_VIET), 150, viec="soan_bai")
 	except Exception:
@@ -2178,7 +2201,7 @@ def _kiem_ai_duoc(ma):
 	return doc
 
 
-def _ghi_ket_ai(ma, ban_luu, ket, goc_ai):
+def _ghi_ket_ai(ma, ban_luu, ket, goc_ai, giu_ten=False):
 	"""Khoá dòng, kiểm lại trạng thái và bản lưu SAU khoá, rồi mới ghi chữ AI vào từng kênh.
 	goc_ai (v773): nội dung gốc ĐÃ GỬI cho AI, đọc trước lúc gọi; kênh ghi dấu theo bản đó, nên
 	người duyệt sửa gốc trong lúc AI viết thì kênh vẫn báo lệch. Mọi đường AI ghi chữ kênh
@@ -2197,7 +2220,7 @@ def _ghi_ket_ai(ma, ban_luu, ket, goc_ai):
 		r2.chu = v["chu"]
 		r2.ai_soan = 1
 		r2.goc_bam = bam_goc(goc_ai)
-		if k == "zl":
+		if k == "zl" and not (giu_ten and str(r2.tieu_de or "").strip()):
 			r2.tieu_de = v.get("tieu_de") or r2.tieu_de
 	_ghi_sua_duyet(doc, list(ket), doc.y_chinh)
 	_dat_ten(doc, tay)
@@ -2207,15 +2230,21 @@ def _ghi_ket_ai(ma, ban_luu, ket, goc_ai):
 
 
 @frappe.whitelist()
-def soan_ai(ma=None, ban_luu=None, kenh=None):
+def soan_ai(ma=None, ban_luu=None, kenh=None, chi_trong=0):
 	"""AI soạn chữ cho các kênh (hoặc một kênh). Gọi mô hình NGOÀI khoá dòng (mất 10 tới
-	60 giây), rồi khoá, kiểm lại trạng thái và bản lưu, mới ghi."""
+	60 giây), rồi khoá, kiểm lại trạng thái và bản lưu, mới ghi. chi_trong=1 (v957, Điền giúp
+	cả bài): chỉ kênh chưa có chữ, kênh người soạn đã viết giữ nguyên."""
+	chi_trong = int(chi_trong or 0)
 	doc = _kiem_ai_duoc(ma)
 	if not str(doc.y_chinh or "").strip():
 		frappe.throw("Ghi vài dòng ý chính (món, dịp, có ưu đãi hay không) rồi bấm AI soạn chữ.")
 	can = kenh_cua_hieu([kenh] if kenh else doc.kenh_chon, doc.kieu, hieu_chu_de(doc.get("chu_de")))
 	if not can:
 		frappe.throw("Chọn ít nhất một kênh trước khi soạn chữ.")
+	if chi_trong:
+		can = kenh_chua_chu(_ban_doc(doc), can, doc.get("chan_bai"))
+		if not can or _xung_dot(doc, ban_luu):
+			return dict(_cho_man(doc), xung_dot=1) if can else _cho_man(doc)
 	anh = (doc.get("anh") or [None])[0]
 	noi = []
 	khoi_anh = _anh_cho_ai(anh.file_url) if anh else None
@@ -2230,7 +2259,7 @@ def soan_ai(ma=None, ban_luu=None, kenh=None):
 	ket = doc_tra_loi_ai(_goi_ai(doc, noi, hieu), can)
 	if not ket:
 		frappe.throw("AI trả lời chưa đúng dạng. Bấm AI soạn chữ lần nữa.")
-	return _ghi_ket_ai(ma, ban_luu, ket, goc_ai)
+	return _ghi_ket_ai(ma, ban_luu, ket, goc_ai, giu_ten=bool(chi_trong))
 
 
 @frappe.whitelist()
@@ -2279,10 +2308,90 @@ def goi_y_ai(ma=None):
 		frappe.throw("Ghi vài dòng nội dung (món, dịp) rồi bấm Gợi ý tiêu đề.")
 	cds = _chu_de_gon()
 	goi = [{"type": "text", "text": goi_y_bai.cau_hoi_goi_y(doc.y_chinh, cds)}]
-	ra = goi_y_bai.doc_goi_y(_goi_ai(doc, goi, hieu_chu_de(doc.get("chu_de"))), cds)
+	ra = goi_y_bai.doc_goi_y(_goi_ai(doc, goi, hieu_chu_de(doc.get("chu_de")), he=goi_y_bai.LOI_DAN), cds)
 	if not ra["tieu_de"]:
 		frappe.throw("AI trả lời chưa đúng dạng. Bấm Gợi ý tiêu đề lần nữa.")
 	return dict(ra, y_chinh=doc.y_chinh or "")
+
+
+def _the_da_dung():
+	"""v957: thẻ hay dùng nhất trong 300 bài mới sửa, để gợi ý không đẻ thêm thẻ gần giống."""
+	dem = {}
+	for d in frappe.get_all(DT, filters={"the_bai": ["is", "set"], "trang_thai": ["!=", TT_HUY]}, fields=["the_bai"], order_by="modified desc", limit_page_length=300):
+		for t in chuan_the(d.the_bai):
+			dem[t] = dem.get(t, 0) + 1
+	return sorted(dem, key=lambda t: (-dem[t], t))[:60]
+
+
+def _kenh_bai_chu_de(ma, chu_de):
+	"""v957: kênh của mười bài đã duyệt gần nhất cùng chủ đề."""
+	return [chuan_kenh(d.kenh_chon) for d in frappe.get_all(DT, filters={"chu_de": chu_de, "kieu": KIEU_BAI, "name": ["!=", ma], "trang_thai": ["in", list(TT_DA_DUYET)]},
+		fields=["kenh_chon"], order_by="duyet_luc desc", limit_page_length=10)]
+
+
+@frappe.whitelist()
+def dien_giup(ma=None, ban_luu=None):
+	"""v957 (anh Việt 22/12/2026): một nút điền các ô còn TRỐNG của bài: tiêu đề, chủ đề, thẻ,
+	kênh, giờ đăng, chân bài. Ô người soạn đã điền giữ nguyên. Chữ từng kênh do màn gọi tiếp
+	soan_ai(chi_trong=1): hai lượt AI trong một yêu cầu dễ quá giờ của máy chủ web.
+	Ghi qua luu() để cùng một khoá, một phép dò sửa chồng và một chỗ gắn chân bài. Không duyệt,
+	không đăng: bài vẫn phải có người bấm Duyệt."""
+	doc = _kiem_ai_duoc(ma)
+	if not str(doc.y_chinh or "").strip():
+		frappe.throw("Ghi vài dòng nội dung (món, dịp) rồi bấm Điền giúp cả bài.")
+	if _xung_dot(doc, ban_luu):
+		return dict(_cho_man(doc), xung_dot=1)
+	cds = _chu_de_gon()
+	cu = {"tieu_de": _ten_tay(doc), "chu_de": doc.get("chu_de"), "the": chuan_the(doc.get("the_bai")), "chan_bai": chuan_cta(doc.get("chan_bai"))}
+	kenh = kenh_cua_hieu(doc.kenh_chon, doc.kieu, hieu_chu_de(doc.get("chu_de")))
+	# Kênh nào đã có chữ là người soạn đã bắt tay vào: không đổi kênh, không chèn chân bài vào chữ đó.
+	chua_viet = len(kenh_chua_chu(_ban_doc(doc), KENH, [])) == len(KENH)
+	cta_cd = {c.name: chuan_cta(c.cta) for c in frappe.get_all(DT_CHU_DE, fields=["name", "cta"], limit_page_length=0)}
+	cta = chuan_cta([d for c in cds if not cu["chu_de"] or c["ma"] == cu["chu_de"] for d in cta_cd.get(c["ma"], [])]) if chua_viet and not cu["chan_bai"] else []
+	thay, da, con = {}, [], []
+	if not cu["tieu_de"] or not cu["chu_de"] or not cu["the"] or cta:
+		the_cu = _the_da_dung()
+		chu = _goi_ai(doc, [{"type": "text", "text": goi_y_bai.cau_hoi_goi_y(doc.y_chinh, cds, the_cu, cta)}], hieu_chu_de(doc.get("chu_de")), he=goi_y_bai.LOI_DAN)
+		ai = goi_y_bai.doc_goi_y(chu, cds)
+		if not cu["tieu_de"] and ai["tieu_de"]:
+			thay["tieu_de"], con = ai["tieu_de"][0], ai["tieu_de"][1:]
+			da.append(["Tiêu đề", thay["tieu_de"]])
+		if not cu["chu_de"]:
+			# AI không chọn được thì lấy chủ đề đoán theo chữ; cả hai không có căn cứ thì để trống.
+			cd = (ai["chu_de"] or goi_y_bai.doan_chu_de(doc.y_chinh, cds) or [None])[0]
+			if cd:
+				thay["chu_de"] = cd["ma"]
+				da.append(["Chủ đề", cd["ten"]])
+		the = goi_y_bai.doc_the(chu, the_cu)
+		if not cu["the"] and the:
+			thay["the_bai"] = chu_the(the)
+			da.append(["Thẻ", thay["the_bai"]])
+		cau = goi_y_bai.doc_chan_bai(chu, cta)
+		if cau and cau in cta_cd.get(thay.get("chu_de") or cu["chu_de"], []):
+			thay["chan_bai"] = [cau]
+	chu_de = thay.get("chu_de") or cu["chu_de"]
+	hieu = hieu_chu_de(chu_de)
+	kenh = [k for k in kenh if k in KENH_HIEU[hieu]]
+	if chu_de and chua_viet and set(kenh) in (set(), set(k for k in KENH_MAC_DINH if k in KENH_HIEU[hieu])):
+		quen = goi_y_bai.kenh_thoi_quen(_kenh_bai_chu_de(doc.name, chu_de), KENH_HIEU[hieu])
+		if quen and set(quen) != set(kenh):
+			kenh = thay["kenh_chon"] = quen
+			da.append(["Kênh", ", ".join(KENH[k]["ten"] for k in quen)])
+	if not doc.hen_luc and kenh:
+		bay_gio = _bay_gio()
+		# Tính cả bài Nháp đã có giờ: hai bản nháp điền liền nhau không được cùng một khung.
+		khac = _bai_khac(doc.name, bay_gio - timedelta(minutes=CACH_TRUNG_PHUT), bay_gio + timedelta(days=SO_NGAY_DE_XUAT + 1),
+			trang_thai=(TT_NHAP, TT_CHO, TT_HEN, TT_TAY, TT_XONG), hieu=hieu)
+		luc = gio_de_xuat(gio_vang(), kenh, khac, bay_gio)
+		if luc:
+			thay["hen_luc"] = luc
+			da.append(["Lúc đăng", "%s ngày %s/%s" % (luc[11:16], luc[8:10], luc[5:7])])
+	if "chan_bai" in thay:
+		da.append(["Chân bài", thay["chan_bai"][0]])
+	ra = luu(ma=ma, ban_luu=ban_luu, thay=json.dumps(thay)) if thay else _cho_man(doc)
+	if ra.get("xung_dot"):
+		return ra
+	return dict(ra, da_dien=da, goi_y={"y_chinh": ra["bai"]["y_chinh"], "tieu_de": con})
 
 
 @frappe.whitelist()

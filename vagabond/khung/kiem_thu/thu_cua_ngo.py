@@ -141,6 +141,8 @@ CUA_NGO = {
 		# v666 Sổ chủ đề, gắn sao, gửi giám đốc duyệt.
 		# v957 AI gợi ý tiêu đề, chủ đề (chỉ trả lựa chọn, không ghi).
 		"goi_y_ai",
+		# v957 Điền giúp cả bài: chỉ điền ô còn trống của bài đang soạn, không duyệt, không đăng.
+		"dien_giup",
 		"gui_giam_doc", "gd_dong_y", "gd_tra_lai", "gan_sao", "chu_de_ds", "chu_de_luu",
 		# v774 AI sửa theo góp ý, câu mở bài, giọng văn AI Marketing tự sửa.
 		"viet_lai_ai", "dung_mo_bai", "giong_ai", "luu_giong_ai"],

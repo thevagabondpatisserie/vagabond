@@ -88480,7 +88480,7 @@ var BD_TT = {
 var BD_THU = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 var BD_DS_LOC = [['', 'Mọi bài'], ['chua_gio', 'Chưa hẹn giờ'], ['Chờ duyệt', 'Chờ duyệt'], ['Chờ đăng tay', 'Chờ đăng tay'],
   ['Đã hẹn giờ', 'Đã hẹn giờ'], ['Đã đăng', 'Đã đăng'], ['Nháp', 'Nháp']];
-var BD = { aiGoi: {}, veGoi: {}, dk: {}, dkSo: 0, cd: '', theLoc: '', chon: {}, xemK: '', td: 0, tdCho: 5000, xem: 'tuan', moc: '', ngay: '', loc: [], tt: '', dl: null, bai: null, ban: 0, cho: null, thay: {}, thayMa: '', banMa: {}, loiMa: {}, xdLan: {}, chuoi: Promise.resolve(), tab: 0 };
+var BD = { aiGoi: {}, vuaDien: {}, veGoi: {}, dk: {}, dkSo: 0, cd: '', theLoc: '', chon: {}, xemK: '', td: 0, tdCho: 5000, xem: 'tuan', moc: '', ngay: '', loc: [], tt: '', dl: null, bai: null, ban: 0, cho: null, thay: {}, thayMa: '', banMa: {}, loiMa: {}, xdLan: {}, chuoi: Promise.resolve(), tab: 0 };
 
 /* Bố cục: một cột trên điện thoại; từ 900 px hai cột kiểu trang Tạo bài viết của Meta.
    Điện thoại dùng display:contents cho cột trái để thứ tự các khối giữ như cũ. */
@@ -89283,7 +89283,9 @@ function bdDongTinh(khoa, ic, nhan, gt, attr) {
 
 /* v957 (anh Việt 22/12/2026): tiêu đề riêng của bài như sổ Evernote, và chủ đề hệ thống đoán
    sẵn để chỉ việc bấm chọn. Tiêu đề chỉ để tìm bài trong app, không đăng lên kênh. */
-function bdAiGoi(bai) { var x = BD.aiGoi[bai.name]; return x && x.y === (bai.y_chinh || '') ? x : { tieu_de: [], chu_de: [] }; }
+/* So với nội dung ĐANG GÕ, không phải bản đã lưu: sửa một chữ là gợi ý cũ hết dùng ngay (Codex #944). */
+function bdYDang(bai) { return (BD.bai && BD.bai.name === bai.name ? bdGt('y_chinh') : bai.y_chinh) || ''; }
+function bdAiGoi(bai) { var x = BD.aiGoi[bai.name]; return x && x.y === bdYDang(bai) ? x : { tieu_de: [], chu_de: [] }; }
 function bdTenPhu(bai) {
   if (bai.ten_tay || !bai.tieu_de) return 'Tên để tìm bài trên lịch và Kho bản thảo, không đăng lên kênh.';
   return 'Chưa đặt nên đang lấy dòng đầu: ' + bai.tieu_de;
@@ -89291,7 +89293,7 @@ function bdTenPhu(bai) {
 function bdTenDs(bai) {
   var ds = bdAiGoi(bai).tieu_de;
   if (!ds.length) return '';
-  return '<div style="padding:4px 6px 8px"><div style="font-size:13px;font-weight:700;color:#667085;margin:0 2px 6px">Chạm một tiêu đề để dùng, vẫn sửa được</div>' + ds.map(function (x, i) {
+  return '<div style="padding:4px 6px 8px"><div style="font-size:13px;font-weight:700;color:#667085;margin:0 2px 6px">' + (bai.ten_tay ? 'Tiêu đề khác, chạm để đổi' : 'Chạm một tiêu đề để dùng, vẫn sửa được') + '</div>' + ds.map(function (x, i) {
     return '<button data-bdchonten="' + i + '" style="display:block;width:100%;text-align:left;min-height:44px;border:1px solid #e4e7ec;border-radius:12px;background:#fff;font:inherit;font-size:15px;font-weight:700;color:#101828;padding:8px 12px;margin-bottom:6px;line-height:1.35;cursor:pointer">' + h(x) + '</button>';
   }).join('') + '</div>';
 }
@@ -89320,6 +89322,43 @@ function bdKhoiGoiYCd(bai) {
       return '<button data-bdgoicd="' + h(x.ma) + '" style="display:inline-flex;align-items:center;gap:6px;min-height:44px;max-width:100%;border:1px solid #9ADCE8;border-radius:999px;background:#fff;font:inherit;font-size:14px;font-weight:700;color:#05323C;padding:4px 14px;margin-bottom:6px;text-align:left;cursor:pointer"><span>' + (x.bt || '🗂️') + '</span><span>' + h(x.ten) + '</span>' + bdChipHieu(x.hieu) + '</button>';
     }).join('') + '</div></div>';
 }
+/* v957 Điền giúp cả bài (anh Việt 22/12/2026): dán nội dung, bấm một lần, hệ thống điền các ô
+   còn trống. Ô đã điền tay giữ nguyên; bài vẫn phải có người duyệt mới đăng. */
+function bdConTrong(bai) { return !bai.ten_tay || !bai.chu_de || !(bai.the || []).length || !bai.hen_luc || (bai.kenh_trong || []).length > 0; }
+function bdKhoiDien(bai) {
+  var da = BD.vuaDien[bai.name];
+  if (da) return '<div style="margin:4px 6px 10px;padding:10px 12px 4px;border-radius:14px;background:#E4F9FD;color:#05323C"><div style="font-size:14px;font-weight:800;margin-bottom:6px">' +
+    (da.length ? 'Hệ thống vừa điền ' + da.length + ' ô. Đọc lại, sửa chỗ chưa ưng rồi gửi duyệt.' : 'Các ô đã đủ hoặc chưa có căn cứ để điền thêm.') + '</div>' +
+    da.map(function (x) { return '<div style="display:flex;gap:8px;font-size:13.5px;line-height:1.45;padding:3px 0"><b style="flex:0 0 76px">' + h(x[0]) + '</b><span style="flex:1;min-width:0;overflow-wrap:anywhere">' + h(x[1]) + '</span></div>'; }).join('') +
+    '<button data-bdandien="1" style="min-height:44px;border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:#0B7C93;padding:0;cursor:pointer">Đã xem, ẩn bảng này</button></div>';
+  if (!bdConTrong(bai)) return '';
+  return '<button class="btn" data-bddien="1" style="margin:6px 6px 0;width:calc(100% - 12px);min-height:48px;font-size:15px">✨ Điền giúp cả bài</button>' +
+    '<div style="font-size:13px;color:#667085;margin:6px 8px 10px;line-height:1.45">Điền các ô còn trống: tiêu đề, chủ đề, thẻ, kênh, giờ đăng, chân bài, chữ từng kênh. Ô bạn đã điền giữ nguyên.</div>';
+}
+async function bdDienGiup() {
+  var y = document.getElementById('bdY');
+  if (y && !y.value.trim()) { y.focus(); return toast('Ghi vài dòng nội dung trước: món, dịp, có ưu đãi không.', 3500); }
+  if (!(await bdLuuChac())) return;
+  var ma = BD.bai.name, dl, da, trong;
+  busy(true);
+  try { dl = await api(BD_P + 'dien_giup', { ma: ma, ban_luu: BD.ban }); }
+  catch (e) { busy(false); return bdLoi(e); }
+  if (dl.xung_dot) { busy(false); toast('Bài vừa được sửa ở máy khác, đã nạp bản mới nhất. Bấm lại nếu cần.', 4000); return bdVeLai(dl); }
+  da = dl.da_dien || []; trong = dl.bai.kenh_trong || [];
+  BD.aiGoi[ma] = { y: dl.goi_y.y_chinh || '', tieu_de: dl.goi_y.tieu_de || [], chu_de: [] };
+  /* Các ô đã lưu xong; chữ kênh là lượt AI thứ hai, hỏng thì phần đã điền vẫn còn. */
+  if (trong.length) {
+    try {
+      var d2 = await api(BD_P + 'soan_ai', { ma: ma, ban_luu: dl.bai.ban_luu, chi_trong: 1 });
+      if (d2.xung_dot) toast('Bài vừa được sửa ở máy khác nên chữ các kênh chưa điền. Bấm Điền giúp cả bài lần nữa.', 4500);
+      else da = da.concat([['Chữ kênh', trong.map(function (k) { return bdKenh(k).ten; }).join(', ')]]);
+      dl = d2;
+    } catch (e) { toast('Đã điền các ô, riêng chữ các kênh chưa soạn được: ' + (errMsg(e) || 'thử lại sau ít phút.'), 5000); }
+  }
+  busy(false);
+  BD.vuaDien[ma] = da;
+  bdVeLai(dl);
+}
 async function bdGoiYAi() {
   var y = document.getElementById('bdY');
   if (y && !y.value.trim()) { y.focus(); return toast('Ghi vài dòng nội dung trước: món, dịp. AI đặt tiêu đề theo nội dung đó.', 3500); }
@@ -89333,6 +89372,19 @@ async function bdGoiYAi() {
   /* Chỉ thay hai khối gợi ý, không vẽ lại màn: chữ đang gõ dở không mất. */
   if (!BD.bai || BD.bai.name !== ma || !bdDangMo(ma)) return;
   bdVeGoiY(BD.bai);
+  if (!bdAiGoi(BD.bai).tieu_de.length) toast('Nội dung vừa đổi trong lúc AI đọc. Bấm Gợi ý tiêu đề lần nữa.', 3500);
+}
+/* Chủ đề đoán theo bản đã lưu. Nội dung còn đang sửa thì lưu xong mới xét: chủ đề vừa chạm
+   không còn hợp thì vẽ gợi ý mới, để người soạn chọn lại (Codex #944). */
+async function bdChonGoiYCd(ma) {
+  if (bdYDang(BD.bai) !== (BD.bai.y_chinh || '')) {
+    if (!(await bdLuuChac())) return;
+    if (!bdGoiYCd(BD.bai).some(function (x) { return x.ma === ma; })) {
+      bdVeGoiY(BD.bai);
+      return toast('Nội dung vừa đổi nên gợi ý đã cập nhật. Chọn lại chủ đề.', 3500);
+    }
+  }
+  return bdLuuVeLai({ chu_de: ma });
 }
 /* Khối không đổi thì không đụng DOM: lượt tự lưu trả lời đúng lúc ngón tay đang chạm một
    gợi ý mà thay nút thì lần chạm đó mất. */
@@ -89392,11 +89444,11 @@ async function scrBaiDangSoan(ma, dl) {
     (khoa ? '<div style="order:3">' + bdViecDangTay(bai) + '</div>' : '') +
     (!khoa && !story ? '<div style="order:4"><div style="font-size:13px;font-weight:800;color:#667085;margin:14px 2px 6px">TIÊU ĐỀ VÀ NỘI DUNG GỐC</div>' +
       '<div class="card" style="padding:4px 4px 8px">' + bdKhoiTen(bai, false, true) + '<div style="border-top:1px solid #f2f4f7;margin:4px 6px"></div><textarea id="bdY" rows="' + Math.min(14, Math.max(3, dongY + 1)) + '" placeholder="Gõ hoặc dán nội dung: món, dịp, câu chuyện, ưu đãi nếu có. AI viết chữ từng kênh theo đúng nội dung này." style="display:block;width:100%;box-sizing:border-box;border:0;padding:8px 10px;font:inherit;font-size:15px;line-height:1.5;resize:vertical">' + h(bai.y_chinh || '') + '</textarea>' +
-      '<div id="bdGoiYO">' + bdKhoiGoiYCd(bai) + '</div>' +
+      '<div id="bdGoiYO">' + bdKhoiGoiYCd(bai) + '</div>' + bdKhoiDien(bai) +
       '<div id="bdLechO">' + bdKhoiLech(bai) + '</div>' +
       '<div style="border-top:1px solid #f2f4f7;margin:4px 6px 0;padding-top:6px"><div style="font-size:13px;font-weight:700;color:#667085;padding:0 4px">Muốn AI viết thế nào (không bắt buộc)</div>' +
       '<textarea id="bdYc" rows="2" placeholder="Ví dụ: giọng khoa học, kể nguồn gốc Ruby Chocolate; Facebook dài, Threads một câu." style="display:block;width:100%;box-sizing:border-box;border:0;padding:6px 4px;font:inherit;font-size:15px;line-height:1.5;resize:vertical">' + h(bai.yeu_cau_ai || '') + '</textarea></div>' +
-      '<button class="btn' + (Object.keys(bai.ban || {}).some(function (k) { return (bai.ban[k] || {}).chu; }) ? ' gh' : '') + '" data-bdsoan="1" style="margin:0 6px;width:calc(100% - 12px);min-height:44px;font-size:15px">✨ AI soạn chữ cho ' + chon.length + ' kênh</button>' +
+      '<button class="btn' + (bdConTrong(bai) || Object.keys(bai.ban || {}).some(function (k) { return (bai.ban[k] || {}).chu; }) ? ' gh' : '') + '" data-bdsoan="1" style="margin:0 6px;width:calc(100% - 12px);min-height:44px;font-size:15px">✨ AI soạn chữ cho ' + chon.length + ' kênh</button>' +
       '<div style="font-size:13px;color:#667085;margin:6px 8px 0;line-height:1.45">AI viết theo giọng văn ' + h(bai.ten_hieu || 'The Vagabond') + ', học cách viết từ bài ' + (bai.chu_de ? 'chủ đề ' + h(bai.chu_de.ten) : 'của tiệm') + ' đã gắn sao ★ hoặc đã đăng; tên bánh, vị, giá chỉ lấy từ Nội dung gốc' + ((bai.chan_bai || []).length ? ', rồi gắn chân bài đã tích' : '') + '. Chưa ưng thì bấm ✨ Sửa bằng AI dưới từng kênh.</div>' +
       '<button data-bdgiong="1" style="display:flex;align-items:center;gap:8px;width:calc(100% - 12px);margin:6px 6px 0;min-height:44px;border:0;border-top:1px solid #f2f4f7;background:none;font:inherit;font-size:14px;font-weight:700;color:#0B7C93;text-align:left;padding:0 2px;cursor:pointer">✍️ Giọng văn AI ' + h(bai.ten_hieu || 'The Vagabond') + '<span style="margin-left:auto;color:#98a2b3;font-size:20px">›</span></button></div>' +
       bdTheCta(bai) + '</div>' : '') +
@@ -89422,7 +89474,7 @@ async function scrBaiDangSoan(ma, dl) {
   var vf = document.querySelector('.vf'); if (vf) vf.onclick = function (e) { return bdMotLan(function () { return bdBamDay(e); }); };
   b.oninput = function (e) {
     var t = e.target, k;
-    if (t.id === 'bdY') return bdHenLuu({ y_chinh: t.value });
+    if (t.id === 'bdY') { bdHenLuu({ y_chinh: t.value }); return bdVeGoiY(BD.bai); }
     if (t.id === 'bdTen') return bdHenLuu({ tieu_de: t.value });
     if (t.id === 'bdYc') return bdHenLuu({ yeu_cau_ai: t.value });
     if (t.getAttribute('data-bdthevao')) return bdHenLuu({ the_bai: t.value });
@@ -89463,14 +89515,16 @@ async function scrBaiDangSoan(ma, dl) {
     if ((t = e.target.closest('[data-bdthemlink]'))) return bdThemLink(t.getAttribute('data-bdthemlink'));
     if ((t = e.target.closest('[data-bdsua]'))) return bdSuaTheoKiem(t.getAttribute('data-bdsua'));
     if (e.target.closest('[data-bdchude]')) return bdSheetChonChuDe();
+    if (e.target.closest('[data-bddien]')) return bdMotLan(bdDienGiup);
+    if ((t = e.target.closest('[data-bdandien]'))) { delete BD.vuaDien[BD.bai.name]; t.parentNode.remove(); return; }
     if (e.target.closest('[data-bdgoiten]')) return bdMotLan(bdGoiYAi);
     if ((t = e.target.closest('[data-bdchonten]'))) {
       var tenMoi = bdAiGoi(BD.bai).tieu_de[+t.getAttribute('data-bdchonten')];
-      if (!tenMoi) return;
+      if (!tenMoi) return bdVeGoiY(BD.bai);
       BD.aiGoi[BD.bai.name].tieu_de = [];
       return bdLuuVeLai({ tieu_de: tenMoi });
     }
-    if ((t = e.target.closest('[data-bdgoicd]'))) return bdLuuVeLai({ chu_de: t.getAttribute('data-bdgoicd') });
+    if ((t = e.target.closest('[data-bdgoicd]'))) { var cdGoi = t.getAttribute('data-bdgoicd'); return bdMotLan(function () { return bdChonGoiYCd(cdGoi); }); }
     if (e.target.closest('[data-bdsaobai]')) return bdMotLan(bdSaoBai);
     if ((t = e.target.closest('[data-bdcta]'))) {
       var cx = bdCacCta(BD.bai)[+t.getAttribute('data-bdcta')], dang = (bdGt('chan_bai') || []).slice();

@@ -1431,6 +1431,75 @@ var MKT = ['Marketing'];
     bang('không gọi AI', goiTen(n, 'goi_y_ai').length, 0);
   });
 
+  await ca('v957 Codex #944: sửa nội dung thì tiêu đề AI cũ mất ngay trước cả khi lưu; chủ đề gợi ý cũ không còn hợp thì không lưu', async function () {
+    var moi = baiMau({ ban_luu: 6, y_chinh: 'Tuyển dụng thợ bánh', goi_y_cd: [GOI_Y[1]] });
+    var m = dungMoi(MKT, { xem: baiMau({ goi_y_cd: GOI_Y }), luu: moi,
+      goi_y_ai: { y_chinh: 'Croissant ra lò', tieu_de: ['Một', 'Hai', 'Ba'], chu_de: [] } });
+    await m.g.scrBaiDangSoan('BD-1');
+    bam(m, mot(m.goc, '[data-bdgoiten]'));
+    await choDen(function () { return m.goc.querySelectorAll('[data-bdchonten]').length === 3; });
+    go(m, mot(m.goc, '#bdY'), 'Tuyển dụng thợ bánh');
+    bang('mất ngay khi gõ', m.goc.querySelectorAll('[data-bdchonten]').length, 0);
+    bang('không còn lựa chọn nào để lưu', m.g.bdAiGoi(m.g.BD.bai).tieu_de.length, 0);
+    bang('chưa lưu gì', goiTen(m, 'luu').length, 0);
+    var cdCu = m.goc.querySelectorAll('[data-bdgoicd]')[0];
+    bang('chạm chủ đề cũ', cdCu.getAttribute('data-bdgoicd'), GOI_Y[0].ma);
+    bam(m, cdCu);
+    await choDen(function () { return m.goc.querySelectorAll('[data-bdgoicd]').length === 1; });
+    await cho(30);
+    bang('chỉ lưu nội dung, không lưu chủ đề hay tiêu đề cũ', goiTen(m, 'luu').map(function (x) { return JSON.parse(x.ts.thay); }), [{ y_chinh: 'Tuyển dụng thợ bánh' }]);
+    bam(m, mot(m.goc, '[data-bdgoicd]'));
+    await choDen(function () { return goiTen(m, 'luu').length === 2; });
+    bang('chọn lại thì lưu', JSON.parse(goiTen(m, 'luu')[1].ts.thay), { chu_de: GOI_Y[1].ma });
+  });
+
+  await ca('v957 Codex #944: nội dung đổi trong lúc AI đọc thì không hiện tiêu đề của nội dung cũ', async function () {
+    var m = dungMoi(MKT, { goi_y_ai: { y_chinh: 'Nội dung lúc AI đọc', tieu_de: ['Một'], chu_de: [] } });
+    await m.g.scrBaiDangSoan('BD-1');
+    bam(m, mot(m.goc, '[data-bdgoiten]'));
+    await choDen(function () { return goiTen(m, 'goi_y_ai').length === 1; });
+    await cho(30);
+    bang('không hiện', m.goc.querySelectorAll('[data-bdchonten]').length, 0);
+  });
+
+  await ca('v957 Điền giúp cả bài: một lần bấm gọi điền ô rồi soạn chữ kênh trống bằng số lần lưu mới; hiện bảng đã điền; ẩn được; tiêu đề khác vẫn đổi được', async function () {
+    var sau = baiMau({ ban_luu: 7, tieu_de: 'Một', ten_tay: 1, the: ['noel'], hen_luc: '2026-12-23 07:30', chu_de: { ma: 'CD-7', ten: 'Không gian', bt: '', cta: [] }, kenh_trong: ['fb', 'ig'] });
+    var m = dungMoi(MKT, { xem: baiMau({ kenh_trong: ['fb', 'ig'] }),
+      dien_giup: Object.assign({}, sau, { da_dien: [['Tiêu đề', 'Một'], ['Thẻ', '#noel']], goi_y: { y_chinh: sau.bai.y_chinh, tieu_de: ['Hai'] } }),
+      soan_ai: baiMau(Object.assign({}, sau.bai, { ban_luu: 8, kenh_trong: [] })) });
+    await m.g.scrBaiDangSoan('BD-1');
+    bam(m, mot(m.goc, '[data-bddien]'));
+    await choDen(function () { return m.goc.querySelectorAll('[data-bdandien]').length === 1; });
+    bang('điền ô một lượt', goiTen(m, 'dien_giup').length, 1);
+    bang('soạn chữ', goiTen(m, 'soan_ai').map(function (x) { return [x.ts.ban_luu, x.ts.chi_trong]; }), [[7, 1]]);
+    bang('không tự duyệt', goiTen(m, 'duyet').length + goiTen(m, 'gui_giam_doc').length, 0);
+    var t = chu(m.goc);
+    dung('bảng đã điền', t.indexOf('vừa điền 3 ô') >= 0 && t.indexOf('#noel') >= 0 && t.indexOf('Chữ kênh') >= 0);
+    dung('tiêu đề khác', t.indexOf('Tiêu đề khác, chạm để đổi') >= 0);
+    bam(m, mot(m.goc, '[data-bdandien]'));
+    bang('ẩn bảng', m.goc.querySelectorAll('[data-bdandien]').length, 0);
+    await m.g.scrBaiDangSoan('BD-1', baiMau(Object.assign({}, sau.bai, { kenh_trong: [] })));
+    bang('đủ ô thì không có nút', m.goc.querySelectorAll('[data-bddien]').length, 0);
+  });
+
+  await ca('v957 Điền giúp cả bài: sửa ở máy khác thì không soạn chữ tiếp; nội dung trống thì không gọi; đủ chữ thì chỉ một lượt', async function () {
+    var m = dungMoi(MKT, { xem: baiMau({ kenh_trong: ['fb'] }), dien_giup: Object.assign({ xung_dot: 1 }, baiMau({ ban_luu: 9, kenh_trong: ['fb'] })) });
+    await m.g.scrBaiDangSoan('BD-1');
+    bam(m, mot(m.goc, '[data-bddien]'));
+    await choDen(function () { return goiTen(m, 'dien_giup').length === 1; }); await cho(30);
+    bang('dừng', [goiTen(m, 'soan_ai').length, m.goc.querySelectorAll('[data-bdandien]').length], [0, 0]);
+    var n = dungMoi(MKT, { xem: baiMau({ y_chinh: '' }) });
+    await n.g.scrBaiDangSoan('BD-1');
+    bam(n, mot(n.goc, '[data-bddien]')); await cho(30);
+    bang('trống', goiTen(n, 'dien_giup').length, 0);
+    var d = baiMau({ ban_luu: 6, kenh_trong: [] });
+    var o = dungMoi(MKT, { xem: baiMau({ kenh_trong: [] }), dien_giup: Object.assign({ da_dien: [], goi_y: { y_chinh: '', tieu_de: [] } }, d) });
+    await o.g.scrBaiDangSoan('BD-1');
+    bam(o, mot(o.goc, '[data-bddien]'));
+    await choDen(function () { return o.goc.querySelectorAll('[data-bdandien]').length === 1; });
+    bang('không soạn chữ', goiTen(o, 'soan_ai').length, 0);
+  });
+
   await ca('v957 Story: có ô tiêu đề và gợi ý chủ đề, không có nút AI; bài đã duyệt chỉ hiện tiêu đề, không có ô gõ hay gợi ý', async function () {
     var m = dungMoi(MKT, { xem: baiMau({ kieu: 'Story', y_chinh: '', tieu_de: '', goi_y_cd: GOI_Y, kenh_chon: ['fb'] }) });
     await m.g.scrBaiDangSoan('BD-1');

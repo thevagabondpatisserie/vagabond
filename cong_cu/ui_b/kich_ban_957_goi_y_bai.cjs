@@ -14,7 +14,7 @@ function bai(them) {
   return { message: { duyet: true, la_gd: false, gio_vang: ['07:30', '11:30', '19:30'], bai: Object.assign({ name: 'BD-26-12-0099', tieu_de: 'Mùa Giáng sinh năm nay, tiệm bày một bàn tiệc nhỏ với cành thông và cam sấy', ten_tay: 0,
     trang_thai: 'Nháp', kieu: 'Bài đăng', y_chinh: NOI, kenh_chon: ['fb', 'ig'], hen_luc: '', ban_luu: 4, anh: [], ban: { fb: { chu: '' }, ig: { chu: '' } }, kenh: [], duyet_luc: '',
     luu_luc: '16:01', sua: true, tu_dong: [], hieu: 'vagabond', ten_hieu: 'The Vagabond', kenh_hieu: ['fb', 'ig', 'th', 'zl', 'gg'], chu_de: null, goi_y_cd: CD.goi, the: [], sao: 0,
-    chan_bai: [], yeu_cau_ai: '', cho_gd: 0, kiem: [], lech: [], cho_kenh: { fb: [], ig: [] } }, them || {}) } };
+    chan_bai: [], kenh_trong: ['fb', 'ig'], yeu_cau_ai: '', cho_gd: 0, kiem: [], lech: [], cho_kenh: { fb: [], ig: [] } }, them || {}) } };
 }
 var LICH = { message: { xem: 'bt', moc: '2026-12-22', hom_nay: '2026-12-22', gio_nay: '16:00', loc_kenh: [], duyet: true, gio_vang: [], ky_chu: '',
   viec: { cho_duyet: 0, dang_tay: 0, chua_gio: 1, dem: { '': 1 } }, chu_de: { ds: [], so_sao: 0, tong: 1, khong_chu_de: 1, sua: true }, chon_cd: '',
@@ -23,6 +23,15 @@ function du(b) {
   return { 'vagabond.bai_dang.lich': LICH, 'vagabond.bai_dang.xem': b, 'vagabond.bai_dang.luu': b,
     'vagabond.bai_dang.chu_de_ds': { message: { ds: CD.ds.map(function (x) { return Object.assign({ cta: ['a', 'b', 'c', 'd'], so: 0 }, x); }), sua: true } },
     'vagabond.bai_dang.goi_y_ai': { message: { y_chinh: NOI, tieu_de: ['Bàn tiệc Giáng sinh ở tiệm', 'Năm món bánh cho một mùa lễ', 'Khúc cây hạt dẻ và lời chúc năm mới'], chu_de: [Object.assign({ vi: 'AI đọc bài và chọn' }, CD.ds[7])] } } };
+}
+var DIEN = { tieu_de: 'Bàn tiệc Giáng sinh ở tiệm', ten_tay: 1, chu_de: { ma: 'CD-08', ten: 'Seasonal Item', bt: '🍂', cta: [] }, the: ['giangsinh', 'khuccay'], hen_luc: '2026-12-23 07:30',
+  goi_y_cd: [], chan_bai: ['🛒 Đặt bánh online ở trang tiệm'], ban_luu: 5 };
+function duDien() {
+  var d = du(bai()), b5 = bai(DIEN);
+  d['vagabond.bai_dang.dien_giup'] = { message: Object.assign({}, b5.message, { da_dien: [['Tiêu đề', DIEN.tieu_de], ['Chủ đề', 'Seasonal Item'], ['Thẻ', '#giangsinh #khuccay'], ['Lúc đăng', '07:30 ngày 23/12'], ['Chân bài', DIEN.chan_bai[0]]],
+    goi_y: { y_chinh: NOI, tieu_de: ['Năm món bánh cho một mùa lễ', 'Khúc cây hạt dẻ và lời chúc năm mới'] } }) };
+  d['vagabond.bai_dang.soan_ai'] = bai(Object.assign({}, DIEN, { ban_luu: 6, kenh_trong: [], ban: { fb: { chu: 'Bàn tiệc nhỏ của tiệm đã lên đèn.' }, ig: { chu: 'Mùa lễ ở tiệm.' } } }));
+  return d;
 }
 async function moBai(t) {
   await t.click('.gt[data-nhom="KHG"]'); await t.waitForSelector('[data-go="BAIDANG"]'); await t.click('[data-go="BAIDANG"]');
@@ -36,5 +45,7 @@ module.exports = [
   m('957-3-hop-chu-de', bai(), async function (t) { await t.click('[data-bdchude]'); await t.waitForSelector('[data-bdchoncd]'); }),
   m('957-4-da-dat', bai({ tieu_de: 'Bàn tiệc Giáng sinh ở tiệm', ten_tay: 1, chu_de: { ma: 'CD-08', ten: 'Seasonal Item', bt: '🍂', cta: [] } })),
   m('957-5-story', bai({ kieu: 'Story', y_chinh: '', tieu_de: '', kenh_chon: ['fb'], goi_y_cd: [Object.assign({ vi: 'Kiểu bài là Story' }, CD.ds[1])] })),
-  m('957-6-da-dang', bai({ sua: false, trang_thai: 'Đã đăng', tieu_de: 'Bàn tiệc Giáng sinh ở tiệm', ten_tay: 1, goi_y_cd: [] }))
+  m('957-6-da-dang', bai({ sua: false, trang_thai: 'Đã đăng', tieu_de: 'Bàn tiệc Giáng sinh ở tiệm', ten_tay: 1, goi_y_cd: [] })),
+  m('957-7-nut-dien', bai(), async function (t) { await t.evaluate(function () { document.querySelector('[data-bddien]').scrollIntoView({ block: 'center' }); }); }),
+  Object.assign(m('957-8-da-dien', bai(), async function (t) { await t.click('[data-bddien]'); await t.waitForSelector('[data-bdandien]'); await t.evaluate(function () { document.querySelector('[data-bdandien]').scrollIntoView({ block: 'center' }); }); }), { du_lieu: duDien() })
 ];
