@@ -1,0 +1,190 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-22 23:50:00.000000",
+ "description": "Một lần đối chiếu công nợ với một nhà cung cấp trong một kỳ (v977).",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "khoa",
+  "ncc",
+  "cong_ty",
+  "ky",
+  "tu_ngay",
+  "den_ngay",
+  "trang_thai",
+  "cb_gui",
+  "nguoi_gui",
+  "gui_luc",
+  "so_lan_gui",
+  "email",
+  "han",
+  "phan_hoi",
+  "tong_gui",
+  "cb_ncc",
+  "xem_luc",
+  "tra_loi_luc",
+  "ten_nguoi",
+  "chuc_vu",
+  "so_ncc",
+  "ghi_chu",
+  "ban_chup",
+  "tep"
+ ],
+ "fields": [
+  {
+   "fieldname": "khoa",
+   "fieldtype": "Data",
+   "label": "Khoá",
+   "unique": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "ncc",
+   "fieldtype": "Link",
+   "label": "Nhà cung cấp",
+   "options": "Supplier",
+   "reqd": 1,
+   "search_index": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cong_ty",
+   "fieldtype": "Link",
+   "label": "Công ty",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "ky",
+   "fieldtype": "Data",
+   "label": "Kỳ",
+   "reqd": 1,
+   "search_index": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "tu_ngay",
+   "fieldtype": "Date",
+   "label": "Từ ngày"
+  },
+  {
+   "fieldname": "den_ngay",
+   "fieldtype": "Date",
+   "label": "Đến ngày"
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "options": "Chưa gửi\nĐã gửi\nCó lệch\nĐã xác nhận",
+   "default": "Chưa gửi",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cb_gui",
+   "fieldtype": "Section Break",
+   "label": "Gửi"
+  },
+  {
+   "fieldname": "nguoi_gui",
+   "fieldtype": "Link",
+   "label": "Người gửi",
+   "options": "User"
+  },
+  {
+   "fieldname": "gui_luc",
+   "fieldtype": "Datetime",
+   "label": "Gửi lúc"
+  },
+  {
+   "fieldname": "so_lan_gui",
+   "fieldtype": "Int",
+   "label": "Số lần gửi",
+   "default": "0"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Small Text",
+   "label": "Email đã gửi"
+  },
+  {
+   "fieldname": "han",
+   "fieldtype": "Date",
+   "label": "Hạn trả lời"
+  },
+  {
+   "fieldname": "phan_hoi",
+   "fieldtype": "Small Text",
+   "label": "Trả lời của Thu mua"
+  },
+  {
+   "fieldname": "tong_gui",
+   "fieldtype": "Small Text",
+   "label": "Số lúc gửi (máy ghi)"
+  },
+  {
+   "fieldname": "cb_ncc",
+   "fieldtype": "Section Break",
+   "label": "Nhà cung cấp trả lời"
+  },
+  {
+   "fieldname": "xem_luc",
+   "fieldtype": "Datetime",
+   "label": "Mở xem lần cuối"
+  },
+  {
+   "fieldname": "tra_loi_luc",
+   "fieldtype": "Datetime",
+   "label": "Trả lời lúc"
+  },
+  {
+   "fieldname": "ten_nguoi",
+   "fieldtype": "Data",
+   "label": "Người trả lời"
+  },
+  {
+   "fieldname": "chuc_vu",
+   "fieldtype": "Data",
+   "label": "Chức vụ"
+  },
+  {
+   "fieldname": "so_ncc",
+   "fieldtype": "Data",
+   "label": "Số của nhà cung cấp"
+  },
+  {
+   "fieldname": "ghi_chu",
+   "fieldtype": "Small Text",
+   "label": "Ghi chú chỗ lệch"
+  },
+  {
+   "fieldname": "ban_chup",
+   "fieldtype": "Long Text",
+   "label": "Bản chụp lúc xác nhận (máy ghi)"
+  },
+  {
+   "fieldname": "tep",
+   "fieldtype": "Long Text",
+   "label": "Tệp đã gửi (máy ghi)"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-22 23:50:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Doi Chieu NCC",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "report": 1,
+   "role": "System Manager"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0
+}

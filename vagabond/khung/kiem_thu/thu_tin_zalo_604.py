@@ -52,6 +52,7 @@ NOI_PHAT = {
 	("minvoice_chung_tu.py", "canh_bao_tac_nhip"): "hd_dau_vao",
 	("cong_no_ncc.py", "lap_truoc_erp"): "kt_tra_truoc_erp",
 	("hoan_tien.py", "_bao_ke_toan"): "kt_hoan_tien",
+	("doi_chieu_ncc.py", "bao_thu_mua"): "tm_ncc_doi_chieu",
 	("de_nghi_chi.py", "_bao_zalo"): "kt_de_nghi_chi",
 	("tra_truoc.py", "_bao_ke_toan"): "kt_tra_truoc_kiem",
 	("diem_han.py", "_bao_nguoi"): "kt_diem_het_han",

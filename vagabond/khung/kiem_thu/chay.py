@@ -704,6 +704,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tro_ly_951,
 	# v952 mỗi loại thư gửi đi có banner chủ đề riêng (anh Việt duyệt 22/12/2026).
 	thu_banner_email_952,
+	# v977 đối chiếu công nợ với nhà cung cấp, trang supplier (anh Việt 22/12/2026).
+	thu_doi_chieu_ncc_977,
 )
 
 

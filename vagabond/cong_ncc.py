@@ -1,0 +1,271 @@
+"""v977 Trang đối chiếu công nợ cho nhà cung cấp: supplier.thevagabondpatisserie.com.
+
+Anh Việt 22/12/2026: nhà cung cấp xem số, xác nhận hoặc báo lệch trên một trang web, số đồng bộ với app
+ngay lúc đó, thay cho thư qua lại.
+
+- Không tài khoản, không mật khẩu: mỗi nhà cung cấp một link riêng, mã trong link suy từ khoá bí mật của
+  site (doi_chieu_ncc.ma_link), Thu mua đổi link là link cũ chết. Mất link thì nhập email đã nhận thư.
+- Mọi hàm ở đây chỉ trả đúng nhà cung cấp của mã, và chỉ những kỳ Thu mua đã gửi.
+- Không có hàm nào ghi sổ. Xác nhận chỉ lưu lời xác nhận kèm bản chụp số lúc đó.
+"""
+import hmac
+import json
+import os
+import re
+
+import frappe
+from frappe.rate_limiter import rate_limit
+from frappe.utils import getdate, now_datetime, nowdate
+
+from vagabond import doi_chieu_ncc as dc
+from vagabond import doi_chieu_ncc_thuan as t
+
+RE_MA = re.compile(r"^([a-z0-9]{6,20})-([a-f0-9]{40})$")
+LINK_SAI = {"ok": 0, "ly_do": "link_sai"}
+KHONG_THAY = {"ok": 0, "ly_do": "khong_thay"}
+CAU_GUI_LAI = "Nếu email này đã từng nhận thư đối chiếu, link đã được gửi lại tới hộp thư."
+CAU_TEP = "Chỉ nhận tệp PDF, ảnh JPG, PNG hoặc Excel (xlsx), tối đa 8 MB."
+
+
+def _cong(ma):
+	"""Dòng link của mã, None nếu mã sai hay đã bị đổi."""
+	m = RE_MA.match(str(ma or ""))
+	c = frappe.db.get_value(dc.DT_CONG, m.group(1), ["name", "ncc", "email", "lan_link"], as_dict=True) if m else None
+	return c if c and hmac.compare_digest(dc.ma_link(c), str(ma)) else None
+
+
+def _bb(c, bb, khoa=False):
+	"""Bản đối chiếu ĐÚNG của nhà cung cấp này và đã được gửi, không thì None."""
+	r = frappe.db.sql("select name from `tab%s` where name=%%s and ncc=%%s and trang_thai!=%%s%s" % (dc.DT, " for update" if khoa else ""),
+		(str(bb or "")[:40], c.ncc, t.LAP))
+	return frappe.get_doc(dc.DT, r[0][0], for_update=khoa) if r else None
+
+
+def _chu(v, dai):
+	return " ".join(str(v or "").split())[:dai]
+
+
+def _tra(bb):
+	"""Nội dung một kỳ cho trang. Đã xác nhận thì đúng bản lúc xác nhận."""
+	xong = bb.trang_thai == t.XONG
+	khoi = json.loads(bb.ban_chup or "[]") if xong else dc.so_mot(bb)
+	hn = getdate(nowdate())
+	return {"ma": bb.name, "ten_ky": t.doc_ky(bb.ky, bb.den_ngay)[2], "tu": str(bb.tu_ngay), "den": str(bb.den_ngay), "han": str(bb.han or ""), "tt": bb.trang_thai,
+		"cong_ty": frappe.db.get_value("Company", bb.cong_ty, "company_name") or bb.cong_ty, "phan_hoi": bb.phan_hoi or "", "het_ky": int(t.het_ky(bb.den_ngay, hn)),
+		"khoi": khoi, "dau": t.dau_so(khoi), "luc": str(now_datetime())[:16], "tra_loi_luc": str(bb.tra_loi_luc or "")[:16], "ten_nguoi": bb.ten_nguoi or "",
+		"chuc_vu": bb.chuc_vu or "", "so_ncc": bb.so_ncc or "", "ghi_chu": bb.ghi_chu or "", "tep": [{"ten": f["ten"], "luc": f["luc"]} for f in dc._doc_tep(bb)]}
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=300, seconds=600)
+def du_lieu(ma=None, bb=None):
+	"""Các kỳ đã gửi cho nhà cung cấp này và nội dung một kỳ. bb trống: kỳ mới nhất còn chờ trả lời."""
+	c = _cong(ma)
+	if not c:
+		return LINK_SAI
+	ds = frappe.get_all(dc.DT, filters={"ncc": c.ncc, "trang_thai": ["!=", t.LAP]}, fields=["name", "ky", "den_ngay", "trang_thai"],
+		order_by="den_ngay desc, creation desc", limit_page_length=0)
+	if not ds:
+		return KHONG_THAY
+	chon = next((r.name for r in ds if r.name == bb), None) or next((r.name for r in ds if r.trang_thai != t.XONG), ds[0].name)
+	doc = _bb(c, chon)
+	luc = now_datetime()
+	frappe.db.set_value(dc.DT, chon, "xem_luc", luc, update_modified=False)
+	frappe.db.set_value(dc.DT_CONG, c.name, "lan_cuoi", luc, update_modified=False)
+	return {"ok": 1, "ten": frappe.db.get_value("Supplier", c.ncc, "supplier_name") or "", "bb": _tra(doc),
+		"ds": [{"ma": r.name, "ten": t.doc_ky(r.ky, r.den_ngay)[2], "tt": r.trang_thai} for r in ds]}
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=30, seconds=600)
+def xac_nhan(ma=None, bb=None, dau=None, ten_nguoi=None, chuc_vu=None):
+	"""Nhà cung cấp xác nhận đúng số đang thấy. Khoá dòng, đọc lại sổ, số vừa đổi thì không nhận."""
+	c = _cong(ma)
+	if not c:
+		return LINK_SAI
+	doc = _bb(c, bb, khoa=True)
+	if not doc:
+		return KHONG_THAY
+	if doc.trang_thai == t.XONG:
+		return {"ok": 1, "bb": _tra(doc)}
+	if not t.het_ky(doc.den_ngay, nowdate()):
+		return {"ok": 0, "ly_do": "chua_het_ky"}
+	ten = _chu(ten_nguoi, 100)
+	if len(ten) < 2:
+		return {"ok": 0, "ly_do": "thieu_ten"}
+	khoi = dc.so_mot(doc)
+	if not dau or t.dau_so(khoi) != str(dau):
+		return {"ok": 0, "ly_do": "so_doi", "bb": _tra(doc)}
+	doc.update({"trang_thai": t.XONG, "tra_loi_luc": now_datetime(), "ten_nguoi": ten, "chuc_vu": _chu(chuc_vu, 100), "ban_chup": json.dumps(khoi, ensure_ascii=False)})
+	dc.luu(doc)
+	so = ", ".join(t.tien(k["cuoi"], k["tien_te"]) for k in khoi) or "0 đ"
+	doc.add_comment("Comment", frappe.utils.escape_html("Nhà cung cấp xác nhận còn lại %s. Người xác nhận: %s." % (so, ten)))
+	dc.bao_thu_mua(doc, "Nhà cung cấp đã xác nhận công nợ", ["Còn lại đến %s: %s" % (t.ngay_vn(doc.den_ngay), so), "Người xác nhận: %s" % ten],
+		"ncc_dc_xong:%s:%s" % (doc.name, doc.so_lan_gui))
+	return {"ok": 1, "bb": _tra(doc)}
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=20, seconds=600)
+def bao_lech(ma=None, bb=None, ten_nguoi=None, so_ncc=None, ghi_chu=None):
+	"""Nhà cung cấp báo số của họ và chỗ lệch. Báo lại nhiều lần được, lần sau thay lần trước, có vết."""
+	c = _cong(ma)
+	if not c:
+		return LINK_SAI
+	doc = _bb(c, bb, khoa=True)
+	if not doc:
+		return KHONG_THAY
+	if doc.trang_thai == t.XONG:
+		return {"ok": 0, "ly_do": "da_xac_nhan", "bb": _tra(doc)}
+	ten, ghi = _chu(ten_nguoi, 100), str(ghi_chu or "").strip()[:2000]
+	so = t.doc_so(so_ncc)
+	if str(so_ncc or "").strip() and so is None:
+		return {"ok": 0, "ly_do": "so_sai"}
+	if len(ten) < 2:
+		return {"ok": 0, "ly_do": "thieu_ten"}
+	if so is None and len(ghi) < 5:
+		return {"ok": 0, "ly_do": "thieu_lech"}
+	doc.update({"trang_thai": t.LECH, "tra_loi_luc": now_datetime(), "ten_nguoi": ten, "so_ncc": "" if so is None else str(so), "ghi_chu": ghi})
+	dc.luu(doc)
+	dong = ["Số của họ: %s" % t.tien(so)] if so is not None else []
+	dong += [ghi[:200]] if ghi else []
+	doc.add_comment("Comment", frappe.utils.escape_html("Nhà cung cấp báo lệch. Người báo: %s. %s" % (ten, " ".join(dong))))
+	dc.bao_thu_mua(doc, "Nhà cung cấp báo lệch công nợ", dong + ["Người báo: %s" % ten], "ncc_dc_lech:%s:%s" % (doc.name, doc.tra_loi_luc))
+	return {"ok": 1, "bb": _tra(doc)}
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=30, seconds=600)
+def nop_tep(ma=None, bb=None):
+	"""Bảng kê hoặc biên bản đã ký, đóng dấu. Tệp riêng tư, chỉ Thu mua, Kế toán tải được trong app."""
+	c = _cong(ma)
+	if not c:
+		return LINK_SAI
+	f = frappe.request.files.get("tep") if getattr(frappe, "request", None) else None
+	return _nhan_tep(c, bb, f.stream.read(t.MAX_TEP + 1) if f else b"", f.filename if f else "")
+
+
+def _nhan_tep(c, bb, b, ten_goc):
+	doc = _bb(c, bb, khoa=True)
+	if not doc:
+		return KHONG_THAY
+	duoi = t.duoi_tep(b) if len(b) <= t.MAX_TEP else ""
+	if duoi in ("jpg", "png") and not _anh_doc_duoc(b):
+		duoi = ""
+	if not duoi:
+		return {"ok": 0, "ly_do": "tep_sai", "cau": CAU_TEP}
+	ds = dc._doc_tep(doc)
+	if len(ds) >= t.SO_TEP:
+		return {"ok": 0, "ly_do": "du_tep", "cau": "Đã đủ %d tệp cho kỳ này. Gửi thêm qua email cho bộ phận Thu mua." % t.SO_TEP}
+	ten = (re.sub(r"[^\w .-]", "", str(ten_goc or "").rsplit(".", 1)[0]).strip(" .")[:60] or "tep-%d" % (len(ds) + 1)) + "." + duoi
+	f = frappe.get_doc({"doctype": "File", "file_name": "doi-chieu-%s-%d.%s" % (doc.name, len(ds) + 1, duoi), "content": b, "is_private": 1,
+		"attached_to_doctype": dc.DT, "attached_to_name": doc.name, "attached_to_field": "tep"}).insert(ignore_permissions=True)
+	doc.tep = json.dumps(ds + [{"ma": f.name, "ten": ten, "luc": str(now_datetime())[:16]}], ensure_ascii=False)
+	dc.luu(doc)
+	dc.bao_thu_mua(doc, "Nhà cung cấp gửi tệp đối chiếu", [ten], "ncc_dc_tep:%s:%d" % (doc.name, len(ds) + 1))
+	return {"ok": 1, "bb": _tra(doc)}
+
+
+def _anh_doc_duoc(b):
+	from io import BytesIO
+
+	from PIL import Image
+	try:
+		with Image.open(BytesIO(b)) as a:
+			if a.width * a.height > 60000000:
+				return False
+			a.verify()
+		return True
+	except Exception:
+		return False
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=20, seconds=600)
+def tai_bien_ban(ma=None, bb=None):
+	"""Biên bản PDF để in, ký, đóng dấu."""
+	c = _cong(ma)
+	if not c:
+		return LINK_SAI
+	doc = _bb(c, bb)
+	if not doc:
+		return KHONG_THAY
+	import base64
+	ten, noi = dc.bien_ban_pdf(doc)
+	return {"ok": 1, "ten": ten, "tep": base64.b64encode(noi).decode()}
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=5, seconds=600)
+def gui_lai_link(email=None):
+	"""Mất link: nhập email đã nhận thư. Luôn trả cùng một câu, để không dò được ai là nhà cung cấp."""
+	from vagabond.trang_doi_tac_ns import chuan_email
+	e = chuan_email(email)
+	khoa = "vgb_ncc_gui_lai:%s" % e
+	if e and not frappe.cache().get_value(khoa):
+		frappe.cache().set_value(khoa, 1, expires_in_sec=600)
+		if not getattr(frappe.flags, "vagabond_kiem_that", False):
+			frappe.enqueue("vagabond.cong_ncc.gui_thu_link", queue="short", email=e, enqueue_after_commit=True)
+	return {"ok": 1, "cau": CAU_GUI_LAI}
+
+
+def cac_cong_cua(email):
+	"""Các nhà cung cấp đã nhận thư ở ĐÚNG email này (không khớp một phần) và có kỳ đã gửi."""
+	ds = frappe.get_all(dc.DT_CONG, filters={"email": ["like", "%%%s%%" % email.replace("%", "").replace("_", "\\_")]}, fields=["name", "ncc", "email", "lan_link"], limit_page_length=0)
+	ds = [c for c in ds if email in [x.strip().lower() for x in str(c.email or "").split(",")]]
+	return [c for c in ds if frappe.db.exists(dc.DT, {"ncc": c.ncc, "trang_thai": ["!=", t.LAP]})]
+
+
+def gui_thu_link(email):
+	from vagabond import thu_khung as k
+	ds = cac_cong_cua(email)
+	if not ds:
+		return 0
+	than = k.doan("Kính gửi quý công ty,") + k.doan("Dưới đây là link vào trang đối chiếu công nợ với The Vagabond Pâtisserie.")
+	for c in ds:
+		than += k.doan("<b>%s</b>" % k.h(frappe.db.get_value("Supplier", c.ncc, "supplier_name") or "")) + k.nut(dc.link(c), "Mở trang đối chiếu")
+	than += k.doan("Link dành riêng cho quý công ty, xin không chuyển cho bên khác. Nếu quý công ty không yêu cầu, xin bỏ qua thư này.")
+	frappe.sendmail(recipients=[email], subject="[THE VAGABOND] Link đối chiếu công nợ", now=True,
+		message=k.khung("Link đối chiếu công nợ", than, chan="ncc", nhan="Đối chiếu công nợ", banner="doi_chieu_cong_no"))
+	return len(ds)
+
+
+# ------------------------------------------------------------- dựng trang
+
+def dung_html():
+	with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates", "cong_ncc.html"), encoding="utf-8") as f:
+		return f.read()
+
+
+try:
+	from frappe.website.page_renderers.base_renderer import BaseRenderer
+except Exception:  # bộ kiểm khung không có Frappe
+	BaseRenderer = object
+
+
+class TrangCongNCC(BaseRenderer):
+	"""Phát trang ở "/" của tên miền supplier. Trang rỗng, số liệu chỉ tải khi có mã đúng."""
+
+	def __init__(self, path=None, http_status_code=None):
+		self.path = str(path or "").strip("/ ")
+		self.http_status_code = http_status_code or 200
+		self.headers = None
+		self.dung_trang = False
+		try:
+			from vagabond.ten_mien import MIEN_NCC
+			req = getattr(frappe.local, "request", None)
+			self.dung_trang = bool(req) and t.la_trang(req.host, req.path, MIEN_NCC)
+		except Exception:
+			self.dung_trang = False
+
+	def can_render(self):
+		return self.dung_trang
+
+	def render(self):
+		from werkzeug.wrappers import Response
+		r = Response(dung_html(), mimetype="text/html")
+		r.headers["Cache-Control"] = "no-store"
+		r.headers["X-Robots-Tag"] = "noindex, nofollow"
+		r.headers["X-Frame-Options"] = "DENY"
+		r.headers["Referrer-Policy"] = "no-referrer"
+		return r

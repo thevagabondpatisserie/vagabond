@@ -1,0 +1,111 @@
+/* v977: chạy THẬT mã trang supplier (templates/cong_ncc.html) và thẻ Đối chiếu công nợ của màn Công nợ
+   phải trả trên trình duyệt giả. Dữ liệu giả. */
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
+const dom = require('./dom_gia');
+const GOC = path.join(__dirname, '..', '..', '..');
+const doc = (p) => fs.readFileSync(path.join(GOC, p), 'utf8');
+const nghi = async () => { for (let i = 0; i < 6; i++) await new Promise((r) => setImmediate(r)); };
+const MA = 'abcdef1234-' + 'a'.repeat(40);
+const dongHd = { ngay: '2026-11-02', ngay_goc: '2026-11-01', loai: 'Hoá đơn', ma: 'HDM-1', so_hd: '<b>123', phat_sinh: 5000000, thanh_toan: 0, dieu_chinh: 0 };
+const khoi = () => [{ tien_te: 'VND', dau: 0, phat_sinh: 5000000, thanh_toan: 0, dieu_chinh: 0, cuoi: 5000000, dong: [dongHd] }];
+const BB = (them) => Object.assign({ ma: 'BB1', ten_ky: 'Năm 2026', tu: '2026-01-01', den: '2026-12-31', han: '2027-01-05', tt: 'Đã gửi', cong_ty: 'Công ty Mẫu', phan_hoi: '', het_ky: 1,
+  khoi: khoi(), dau: 'DAU1', luc: '2027-01-02 09:14', tra_loi_luc: '', ten_nguoi: '', chuc_vu: '', so_ncc: '', ghi_chu: '', tep: [] }, them || {});
+
+/* ---------- trang supplier ---------- */
+function trang(traLoi, hash) {
+  const js = doc('templates/cong_ncc.html').match(/<script>([\s\S]*)<\/script>/)[1];
+  const o = {}, nghe = {}, goi = [];
+  let khung = '', dong = null;
+  const the = (k) => o[k] || (o[k] = { innerHTML: '', textContent: '', focus() {}, click() {}, querySelector: () => null });
+  const goc = { set innerHTML(v) { khung = v; Object.keys(o).forEach((k) => delete o[k]); }, get innerHTML() { return khung; }, addEventListener(t, f) { nghe[t] = f; },
+    querySelector: (s) => { const m = s.match(/\[(data-[a-z]+)\]/); return m ? (khung.includes(m[1] + '=') ? the(s) : null) : khung.includes('<' + s) ? (dong = { querySelector: () => ({ value: 'a@example.com' }) }) : null; } };
+  const hop = { document: { getElementById: () => goc, hidden: false, createElement: () => ({ click() { hop.taiVe = 1; }, remove() {} }), body: { appendChild() {} } }, location: { hash: hash == null ? '#' + MA + '.BB1' : hash },
+    fetch: async (u, x) => { goi.push([u.split('cong_ncc.')[1], x]); const r = traLoi(u.split('cong_ncc.')[1], x.body && typeof x.body === 'string' ? JSON.parse(x.body) : x.body); return { ok: !r.http, status: r.http || 200, json: async () => ({ message: r }) }; },
+    FormData: class { constructor() { this.d = {}; } append(k, v) { this.d[k] = v; } }, setInterval(f) { hop.nhip = f; }, addEventListener(t, f) { nghe[t] = f; }, console };
+  hop.window = hop;
+  vm.runInNewContext(js, hop);
+  const bam = (a, v) => nghe.click({ target: { closest: (s) => s === '[' + a + ']' ? { getAttribute: () => v } : null } });
+  const go = (ten, v) => nghe.input({ target: { closest: (s) => s === '[data-o]' ? { getAttribute: () => ten, value: v } : null } });
+  const gui = (f) => nghe.submit({ preventDefault() {}, target: { closest: () => ({ getAttribute: () => f }) } });
+  return { hop, goi, bam, go, gui, nghe, get html() { return khung; }, get ds() { return the('[data-ds]').innerHTML; }, get dong() { return dong; } };
+}
+
+/* ---------- thẻ trên app ---------- */
+async function app(api, tim) {
+  const document = dom.taiLieuGia(), root = document.createElement('div'), goi = [], mo = [], tin = [];
+  root.id = 'vgb'; document.body.appendChild(root);
+  const g = { document, root, console, Promise, JSON, Math, Number, String, Object, Array, Date, Error, RegExp, parseInt, parseFloat, setTimeout, clearTimeout, URLSearchParams, encodeURIComponent,
+    location: { href: 'https://app/cong-no-phai-tra', pathname: '/cong-no-phai-tra', hostname: 'app', search: tim || '', hash: '' }, history: { pushState() {}, replaceState() {}, back() {} }, requestAnimationFrame: (f) => f(), navigator: { clipboard: { writeText: async (x) => tin.push('chep:' + x) } },
+    frappe: { session: { user: 'thu' } }, h: (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), money: (n) => String(n), ngayNgan: String, toast: (x) => tin.push(x), busy() {}, baoTin: (x) => tin.push(x), dSkin() {}, errMsg: (e) => e.message,
+    posChipNut: (a, n, c) => '<button ' + a + (c ? ' data-chon="1"' : '') + '>' + n + '</button>', kmHangChip: (s) => '<div>' + s + '</div>', hsChip: (c) => '[' + c + ']', confirmSheet: async () => true, hsCoQuyenCanCoc: () => false, hasRole: () => true,
+    open: (u) => mo.push(u), sheet() {}, api: async (m, a) => { goi.push([m.split('.').pop(), a]); const r = api(m.split('.').pop(), a); if (r instanceof Error) throw r; return r; } };
+  g.window = g; vm.createContext(g);
+  vm.runInContext(doc('public/js/bep/01-khung-app.js'), g); vm.runInContext(doc('public/js/bep/15-khuon-danh-sach.js'), g);
+  const h7 = doc('public/js/bep/07-hop-thoai.js'); vm.runInContext(h7.slice(h7.indexOf('function hopKhung'), h7.indexOf('/* Chon mot')), g);
+  const s = doc('public/js/bep/16-mua-hang.js'); vm.runInContext(s.slice(s.indexOf('/* Công nợ NCC:'), s.indexOf('/* ---------------- Hoa don ban ra')), g);
+  g.render = () => {}; vm.runInContext('S.stack = [scrNoPhaiTra]; S.duong = [""]; S.cuon = [0];', g);
+  await g.scrNoPhaiTra(); await nghi();
+  return { g, root, document, goi, mo, tin, async bam(sel) { const el = document.querySelector ? document.body.querySelector(sel) : root.querySelector(sel); assert(el, 'không thấy ' + sel); el.dispatchEvent(dom.suKien('click', {}, el)); await nghi(); } };
+}
+
+(async () => {
+  let bb = BB();
+  let t = trang((ten) => ten === 'du_lieu' ? { ok: 1, ten: '<img src=x>', bb, ds: [{ ma: 'BB1', ten: 'Năm 2026', tt: bb.tt }] } : ten === 'xac_nhan' ? { ok: 0, ly_do: 'so_doi', bb: BB({ dau: 'DAU2' }) } : {});
+  await nghi();
+  assert(!t.html.includes('<img src=x') && t.html.includes('&lt;img'), 'tên nhà cung cấp phải thoát ký tự');
+  assert(!t.ds.includes('<b>123') && t.ds.includes('&lt;b&gt;123'), 'số hoá đơn phải thoát ký tự');
+  assert(t.html.includes('5.000.000 đ') && t.ds.includes('+5.000.000 đ'), 'có số tiền');
+  assert(t.goi.every((x) => x[1].method === 'POST' && x[1].credentials === 'omit' && !x[0].includes('abcdef')), 'mã link không nằm trên đường gọi, không gửi cookie');
+  t.bam('data-mo', 'xac'); t.go('ten', 'Người Mẫu'); t.go('cv', 'Kế toán');
+  t.gui('xac'); t.gui('xac'); await nghi();
+  let x = t.goi.filter((g) => g[0] === 'xac_nhan');
+  assert.strictEqual(x.length, 1, 'bấm hai lần chỉ gửi một');
+  assert.deepStrictEqual(JSON.parse(x[0][1].body), { ma: MA, bb: 'BB1', dau: 'DAU1', ten_nguoi: 'Người Mẫu', chuc_vu: 'Kế toán' });
+  assert(t.html.includes('Số vừa đổi') && t.html.includes('Người Mẫu'), 'số đổi thì báo và giữ chữ đã gõ');
+  t.gui('xac'); await nghi();
+  assert.strictEqual(JSON.parse(t.goi.filter((g) => g[0] === 'xac_nhan')[1][1].body).dau, 'DAU2', 'lần sau gửi dấu mới');
+  let n = t.goi.length; t.hop.nhip(); await nghi();
+  assert.strictEqual(t.goi.length, n, 'đang gõ thì không tự tải lại');
+  t.bam('data-huy'); t.hop.nhip(); await nghi();
+  assert.strictEqual(t.goi.length, n + 1, 'mỗi phút tự lấy số mới');
+
+  t = trang((ten) => ten === 'du_lieu' ? { ok: 1, ten: 'A', bb: BB({ het_ky: 0 }), ds: [{ ma: 'BB1', ten: 'Năm 2026' }, { ma: 'BB0', ten: 'Năm 2025' }] } : { ok: 1, bb: BB({ tt: 'Có lệch', so_ncc: '0', ghi_chu: '<u>' }) });
+  await nghi();
+  assert(!t.html.includes('data-mo="xac"') && t.html.includes('data-mo="lech"') && t.html.includes('data-ky="BB0"'), 'chưa hết kỳ: báo lệch được, chưa xác nhận được');
+  t.bam('data-mo', 'lech'); t.gui('lech'); await nghi();
+  assert(t.html.includes('Số quý công ty báo: <b>0 đ') && !t.html.includes('<u>'), 'số 0 vẫn hiện, ghi chú thoát ký tự');
+  t = trang(() => ({ ok: 0, ly_do: 'link_sai' })); await nghi();
+  assert(t.html.includes('không còn dùng được') && t.html.includes('Gửi lại link'), 'link chết thì mời nhập email');
+  t = trang(() => { throw new Error('không được gọi'); }, '#linh-tinh'); await nghi();
+  assert(t.goi.length === 0 && t.html.includes('Email đã nhận thư'), 'không có mã thì không gọi máy chủ');
+  t = trang(() => ({ http: 502 })); await nghi();
+  assert(t.html.includes('Máy chủ đang bận') && t.html.includes('data-thu'), 'lỗi thì có nút thử lại');
+
+  /* app */
+  const HD = { cong_ty: 'CTY', cac_cong_ty: ['CTY'], cac_nhom: [], ngay_doc: '2026-12-22', so_hd: 0, so_ncc: 0, dem: {}, dong: [] };
+  const R = { ncc: 'N1', ma: 'N1', ten: '<i>Bơ', nhom: 'NL', chip: 'lech', tong: { VND: { cuoi: 100 } }, bb: 'BB1', gui_luc: '2027-01-02 09:00', han: '2027-01-05', qua_han: 0, xem_luc: '', tra_loi_luc: '2027-01-03 10:00', so_ncc: '0', so_tep: 1, so_lan_gui: 1 };
+  const DS = { dong: [R], so: 1, con_nua: false, dem: { tat_ca: 1, lech: 1, chua_gui: 25 }, tong: { VND: 100 }, cong_ty: 'CTY', cac_cong_ty: ['CTY'], cac_nhom: ['NL'], ky: '2026', ten_ky: 'Năm 2026', den: '2026-12-31', het_ky: 1, cac_ky: [{ k: '2026', ten: 'Năm trước' }] };
+  const CT = Object.assign({}, R, { cong_ty: 'CTY', ky: '2026', ten_ky: 'Năm 2026', tu: '2026-01-01', den: '2026-12-31', het_ky: 1, khoi: khoi(), email: 'a@example.com', han_moi: '2027-01-08', co_link: 1, nguoi_gui: 'Người Gửi', phan_hoi: '', ten_nguoi: 'Kế Toán Mẫu', chuc_vu: '', ghi_chu: '<u>', tong_luu: null, tep: [{ ma: 'F1', ten: '<s>.pdf', luc: '' }] });
+  let lan = 0, loiGui = null;
+  const may = (m) => m === 'danh_sach' ? (m = DS) : m === 'chi_tiet' ? CT : m === 'gui_loat' ? (++lan === 1 ? { da_gui: 20, thieu: ['Không Email'], loi: [], con: 5, sau: 'N20' } : { da_gui: 4, thieu: [], loi: [], con: 0, sau: 'N25' }) : m === 'gui' ? (loiGui || { ok: 1 }) : { ok: 1, link: 'https://x/#1' };
+  let a = await app((m, x2) => m === 'danh_sach' && x2.trang_thai === 'con_no' ? HD : may(m));
+  assert(a.root.innerHTML.includes('data-cntthe="dc"'), 'có hai thẻ trên màn Công nợ phải trả');
+  await a.bam('[data-cntthe="dc"]'); await a.g.scrNoPhaiTra(); await nghi();
+  assert(a.root.innerHTML.includes('[Có lệch]') && a.root.innerHTML.includes('Số của họ 0 đ') && !a.root.innerHTML.includes('<i>Bơ'), 'dòng có chip, số 0 vẫn hiện, thoát ký tự');
+  await a.bam('#dcLoat');
+  assert.deepStrictEqual(a.goi.filter((g) => g[0] === 'gui_loat').map((g) => g[1].sau), ['', 'N20'], 'gửi hết các lượt, lượt sau nối từ mã cuối');
+  assert(a.tin.some((s) => s.includes('Đã gửi 24') && s.includes('Không Email')), 'báo số đã gửi và ai thiếu email');
+
+  a = await app(may, '?mo=BB1');
+  await a.g.scrDoiChieuCt({ ma: 'BB1' }); await nghi();
+  assert(a.goi.some((g) => g[0] === 'chi_tiet' && g[1].ma === 'BB1'), 'tin Zalo mở thẳng nhà cung cấp');
+  assert(!a.root.innerHTML.match(/<u>|<s>|<i>Bơ/) && a.root.innerHTML.includes('Trả lời và gửi lại'), 'thoát ký tự, nút đúng trạng thái');
+  await a.bam('[data-dctep]'); assert(a.mo[0].includes('tai_tep?ma=BB1&tep=F1'));
+  await a.bam('#dcGui'); loiGui = new Error('Ghi câu trả lời'); await a.bam('[data-dcgui]');
+  assert(a.document.body.querySelector('[data-dcloi]').textContent.includes('Ghi câu trả lời'), 'lỗi hiện trong hộp, không mất chữ đã gõ');
+  loiGui = null; await a.bam('[data-dcgui]');
+  const gui = a.goi.filter((g) => g[0] === 'gui');
+  assert.strictEqual(gui.length, 2); assert.strictEqual(gui[1][1].lan, 1, 'gửi kèm số lần gửi đang thấy');
+  console.log('XONG');
+})().catch((e) => { console.error(e.stack || e); process.exit(1); });

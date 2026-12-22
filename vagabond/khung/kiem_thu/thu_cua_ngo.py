@@ -122,6 +122,9 @@ CUA_NGO = {
 	"yeu_cau_ns.py": ["gui", "ds_duyet", "xu_ly"],
 	# v794: tệp tính lương, khoá kỳ tự động; phiếu biến động nhân sự.
 	"lich_su_ns.py": ["tu_sua", "doi_tai_khoan", "xu_ly_tai_khoan"],
+	# v977 đối chiếu công nợ: màn Thu mua và trang supplier (khách không đăng nhập, theo mã link).
+	"doi_chieu_ncc.py": ["danh_sach", "chi_tiet", "gui", "chep_link", "gui_loat", "doi_link", "tai_tep", "tai_bien_ban"],
+	"cong_ncc.py": ["du_lieu", "xac_nhan", "bao_lech", "nop_tep", "tai_bien_ban", "gui_lai_link"],
 	"trang_doi_tac_ns.py": ["gui_ma", "xac_thuc", "thoat", "du_lieu", "chi_tiet", "tai_excel", "quan_ly", "cap", "bat_tat", "hien_nguoi"],
 	"luong_ky.py": ["tinh_trang", "gui_lai", "tai_tep"],
 	"bien_dong_ns.py": ["ds", "nguoi_chon", "cu_cua", "tao", "xu_ly"],
