@@ -7,6 +7,7 @@ app_bep.js vào node. Lưu nhật ký và quyền thật kiểm ở khung/kiem_t
 import json
 import os
 import subprocess
+import types
 
 from vagabond import tro_ly_ai_thuan as A
 from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
@@ -80,9 +81,9 @@ def _chot():
 	la("nút lấy từ sổ tay của đúng màn", nut, {"/lich-lam-viec": ["Gửi yêu cầu", "Đổi ca"]})
 	gy = "NGUON: GOI_Y\nMở Lịch làm việc (/lich-lam-viec), bấm [[Đổi ca]]."
 	la("sổ tay", A.chot_tra_loi("NGUON: SO_TAY\nBấm [[Đổi ca]].", True, "", [LICH], nut), (A.SO_TAY, "Bấm [[Đổi ca]]."))
-	la("gợi ý sạch", A.chot_tra_loi(gy, True, "", [LICH], nut), (A.GOI_Y, gy.split("\n", 1)[1]))
-	la("khai sổ tay mà không có mục thì thành gợi ý", A.chot_tra_loi("NGUON: SO_TAY\nMở màn Lịch.", False, "", [LICH], nut)[0], A.GOI_Y)
-	la("quên khai nguồn thì thành gợi ý", A.chot_tra_loi("Mở màn Lịch.", True, "", [LICH], nut)[0], A.GOI_Y)
+	la("gợi ý sạch", A.chot_tra_loi(gy, True, "", [LICH], nut), (A.GOI_Y, "Nên mở thử:\n- Lịch làm việc (/lich-lam-viec): Xem ca của tôi. Nút liên quan: [[Đổi ca]]."))
+	la("khai sổ tay mà không có mục thì thành gợi ý", A.chot_tra_loi("NGUON: SO_TAY\n(/lich-lam-viec)", False, "", [LICH], nut)[0], A.GOI_Y)
+	la("quên khai nguồn thì thành gợi ý", A.chot_tra_loi("(/lich-lam-viec)", True, "", [LICH], nut)[0], A.GOI_Y)
 	la("nút bịa", A.chot_tra_loi(gy + " Rồi [[Nút Bịa]].", True, "", [LICH], nut)[0], A.THIEU)
 	la("màn bịa", A.chot_tra_loi(gy + " Hoặc (/man-bia).", True, "", [LICH], nut)[0], A.THIEU)
 	nut2 = A.nut_theo_man(ST, [LICH, SAO_KE])
@@ -94,7 +95,10 @@ def _chot():
 	la("nút đúng màn, hai màn trong một câu", xet("Mở Lịch làm việc (/lich-lam-viec), bấm [[Đổi ca]]. Hoặc Sao kê (/sao-ke), bấm nút [[Duyệt]]."), A.GOI_Y)
 	la("nút của màn khác", xet("Mở Sao kê (/sao-ke), bấm [[Đổi ca]]."), A.THIEU)
 	la("nút đứng trước địa chỉ vẫn phải đúng màn", xet("Bấm [[Duyệt]] ở Lịch làm việc (/lich-lam-viec)."), A.THIEU)
-	la("nút không viết trong ngoặc thì không đối chiếu được", xet("Mở Sao kê (/sao-ke), bấm Đổi ca."), A.THIEU)
+	for x in ("bấm Đổi ca", "chọn Xoá toàn bộ lịch", "ấn Xoá", "vào mục Xoá lịch"):
+		la("lời văn của mô hình không ra màn: " + x, A.chot_tra_loi("NGUON: GOI_Y\nMở Lịch làm việc (/lich-lam-viec), %s." % x, True, "", [LICH], nut2),
+			(A.GOI_Y, "Nên mở thử:\n- Lịch làm việc (/lich-lam-viec): Xem ca của tôi."))
+	la("không nêu màn nào", xet("Mở màn Lịch, bấm [[Đổi ca]]."), A.THIEU)
 	for x in ("(/app/doi-ca)", "/app/doi-ca", "https://vi-du.invalid/x", "vi-du.invalid/lich-lam-viec", "(/Lich-La)", "/lich-lam-viec/an", "/lich_la"):
 		la("địa chỉ ngoài danh sách: " + x, xet("Mở Lịch làm việc (/lich-lam-viec) rồi " + x + "."), A.THIEU)
 	la("dấu gạch chéo thường không phải địa chỉ", xet("Xem ca sáng/chiều 22/12 ở Lịch làm việc (/lich-lam-viec)."), A.GOI_Y)
@@ -134,20 +138,22 @@ class _Kq:
 		return {"content": [{"type": "text", "text": self.chu}], "usage": {}}
 
 
-def _hoi(cau, chon, tra="", ma_chon=200):
+def _hoi(cau, chon, tra="", ma_chon=200, lau=0):
 	"""Gọi thật hoi() với mô hình giả. Trả (kết quả hoặc câu lỗi, các mô hình đã gọi, dòng nhật ký)."""
-	goi, nk = [], []
+	goi, nk, gio = [], [], [100.0]
 
 	def post(url, headers=None, data=None, timeout=None, **k):
 		than = json.loads(data)
 		goi.append((than["model"], timeout, str(than)))
 		if "haiku" in than["model"]:
+			gio[0] += lau
 			if chon == "het_gio":
 				raise _HetGio("qua gio")
 			return _Kq(chon, ma_chon)
 		return _Kq(tra)
 
 	m, _fr = _nap(post)
+	m.time = types.SimpleNamespace(monotonic=lambda: gio[0])
 	m._quyen = m._soat_han_muc = lambda *a: None
 	m.cfg = lambda: {"tro_ly_bat": 1}
 	cu = m.tro_ly_so_tay.so_tay
@@ -167,9 +173,21 @@ def _hoi_so_tay():
 	r, goi, nk = _hoi("em muốn đổi ca", '{"muc":["S1"],"man":["M1"],"trong_app":true,"linh_vuc":""}', "NGUON: SO_TAY\nBấm [[Đổi ca]].")
 	la("kết quả", r, {"tra_loi": "Bấm [[Đổi ca]].", "nhat_ky": "NK-1", "nguon": ["Đổi ca"], "loai": "so_tay"})
 	la("hai lượt gọi, mô hình rẻ trước", ["haiku" in g[0] for g in goi], [True, False])
-	dung("tổng thời gian chờ dưới 120 giây", sum(g[1] for g in goi) < 120)
+	dung("lượt hai chờ ít nhất 30 giây khi lượt một nhanh", goi[1][1] >= 30)
 	dung("mô hình chính nhận thân mục và màn có thật", "Gửi yêu cầu" in goi[1][2] and "MÀN CÓ THẬT" in goi[1][2])
 	la("nhật ký", (nk[0][3], nk[0][5]), (["Đổi ca"], "so_tay"))
+
+
+@ca("v951 trợ lý: hai lượt gọi cộng lại xong trước lúc app tự huỷ, kể cả lượt một chờ hết hạn (Codex #936)")
+def _han_gio():
+	import re
+
+	with open(os.path.join(os.path.dirname(A.__file__), "public", "js", "bep", "00-nen.js"), encoding="utf-8") as f:
+		han = int(re.search(r"var API_HAN_GIO = (\d+);", f.read()).group(1)) / 1000.0
+	for lau in (0, 12, 15):
+		_r, goi, _nk = _hoi("đổi ca", '{"muc":["S1"],"man":[]}', "NGUON: SO_TAY\nx", lau=lau)
+		dung("lượt một mất %d giây: tổng %.1f dưới %d, lượt hai còn %.1f" % (lau, lau + goi[1][1], han, goi[1][1]),
+			goi[0][1] <= 15 and lau + goi[1][1] <= han - 5 and goi[1][1] >= 30)
 
 
 @ca("v951 trợ lý: sổ tay thiếu thì gợi ý theo màn có thật; việc tiền và câu ngoài lề không gọi mô hình trả lời")

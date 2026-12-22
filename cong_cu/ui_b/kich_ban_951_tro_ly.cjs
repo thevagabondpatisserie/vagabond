@@ -27,7 +27,7 @@ async function moCd(t) {
 }
 async function moThieu(t) { await moCd(t); await t.click('[data-tlcthieu]'); await t.waitForSelector('#tltDs'); await t.waitForTimeout(300); }
 module.exports = [
-  { ten: 'goi-y', cho: '.gwrap', du_lieu: dl({ 'vagabond.tro_ly.hoi': hoi('goi_y', 'Mở màn Lịch làm việc (/lich-lam-viec), bấm [[Tuần sau]] để xem ca của cả nhóm.') }),
+  { ten: 'goi-y', cho: '.gwrap', du_lieu: dl({ 'vagabond.tro_ly.hoi': hoi('goi_y', 'Nên mở thử:\n- Lịch làm việc (/lich-lam-viec): Xem ca của tôi và của cả nhóm. Nút liên quan: [[Tuần sau]].') }),
     mo: async function (t) { await moTl(t, 'Xem ca làm tuần sau của cả nhóm ở đâu?'); } },
   { ten: 'thieu', cho: '.gwrap', du_lieu: dl({ 'vagabond.tro_ly.hoi': hoi('thieu', 'Sổ tay chưa có mục này. Việc này liên quan tiền hoặc sổ sách nên Hệ thống không gợi ý cách làm. Hỏi Kế toán trước khi làm.\nMàn có thể liên quan:\n- Sao kê (/sao-ke)\nCâu hỏi đã được ghi lại để bổ sung sổ tay.') }),
     mo: async function (t) { await moTl(t, 'Khách chuyển dư tiền thì làm sao?'); } },

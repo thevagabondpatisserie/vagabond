@@ -55,6 +55,7 @@ mô hình trả lời: gọi mà không đưa tư liệu là mời nó bịa. Ph
 nằm ở `tro_ly_ai_thuan.py`, không trông vào lời dặn mô hình.
 """
 
+import time
 
 import frappe
 import requests
@@ -89,8 +90,10 @@ DAI_TRA_LOI = 900
 # Pancake, SePay...). Cau tra loi 900 token tren tu lieu 9000 ky tu that su
 # mat 10 toi 25 giay. Duoi tran 120 giay cua may chu web.
 CHO_MO_HINH = 50
-# Bước chọn mục chỉ trả về vài mã nên chờ ngắn; cộng CHO_MO_HINH vẫn dưới 120 giây.
-CHO_CHON_MUC = 25
+# Bước chọn mục chỉ trả về vài mã nên chờ ngắn. Hai bước cộng lại phải dưới 60 giây: app tự huỷ lời gọi ở
+# giây thứ 60 (API_HAN_GIO trong bep/00-nen.js), quá đó là câu trả lời có cũng không tới người hỏi.
+CHO_CHON_MUC = 15
+CHO_CA_HAI = 54
 DAI_CHON_MUC = 300
 CAU_CHUA_TRA_DUOC = ("Trợ lý đang bận nên chưa tra được sổ tay cho câu này. Bạn bấm Gửi lại, "
 	"hoặc mở nút Sổ tay để tra thẳng.")
@@ -238,7 +241,7 @@ def _chon_bang_ai(c, cau_hoi, man, so_tay):
 	return tro_ly_ai_thuan.doc_chon(mo_hinh_ai.doc_chu(r.json()), bang)
 
 
-def _goi_mo_hinh(c, cau_hoi, tu_lieu, man):
+def _goi_mo_hinh(c, cau_hoi, tu_lieu, man, cho=CHO_MO_HINH):
 	khoa = key(c, "tro_ly_khoa")
 	if not khoa:
 		frappe.throw("Chưa khai khoá API cho trợ lý trong màn Cài đặt.")
@@ -252,7 +255,7 @@ def _goi_mo_hinh(c, cau_hoi, tu_lieu, man):
 	try:
 		r, mo_hinh = mo_hinh_ai.goi(requests, khoa, mo_hinh,
 			lambda m: mo_hinh_ai.than_yeu_cau(m, LUAT + tu_lieu, nguoi, DAI_TRA_LOI, NHIET_DO),
-			CHO_MO_HINH, API, viec="tro_ly_huong_dan")
+			cho, API, viec="tro_ly_huong_dan")
 	except (requests.Timeout, requests.ConnectionError) as e:
 		# 03/10/2026 v556: truoc day dung TIMEOUT chung 12 giay cua lib. Tu
 		# khi co so tay (v554) tu lieu dai hon nen cau tra loi hay qua 12 giay,
@@ -278,6 +281,7 @@ def hoi(cau_hoi=None, man=None):
 
 	A = tro_ly_ai_thuan
 	st = tro_ly_so_tay.so_tay()
+	bat_dau = time.monotonic()
 	chon = _chon_bang_ai(c, cau_hoi, man, st)
 	du_phong = chon is None
 	if du_phong:
@@ -301,7 +305,8 @@ def hoi(cau_hoi=None, man=None):
 	# da chon (Codex #412: tran 9000 ky tu co the cat bot muc cuoi).
 	tu_lieu, da_goi = tro_ly_so_tay.dong_goi_tu_lieu(chon["muc"])
 	nut = A.nut_theo_man(st, chon["man"])
-	tra_loi, mo_hinh = _goi_mo_hinh(c, cau_hoi, (tu_lieu or "(sổ tay không có mục nào)") + "\n\n" + A.khoi_man(chon["man"], nut), man)
+	tra_loi, mo_hinh = _goi_mo_hinh(c, cau_hoi, (tu_lieu or "(sổ tay không có mục nào)") + "\n\n" + A.khoi_man(chon["man"], nut), man,
+		min(CHO_MO_HINH, CHO_CA_HAI - (time.monotonic() - bat_dau)))
 	loai, tra_loi = A.chot_tra_loi(tra_loi, bool(da_goi), linh_vuc, chon["man"], nut)
 	if du_phong and loai != A.SO_TAY:
 		frappe.throw(CAU_CHUA_TRA_DUOC, title="Trợ lý đang bận")

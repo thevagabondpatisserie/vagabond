@@ -13,8 +13,8 @@ Nên bước một là mô hình rẻ đọc MỤC LỤC rồi chọn mục, bư
 BA ĐIỀU MÁY CHỦ TỰ GIỮ, KHÔNG TRÔNG VÀO LỜI DẶN MÔ HÌNH
 =======================================================
 1. Câu không có mục sổ tay làm gốc thì không bao giờ được hiện như câu theo sổ tay.
-2. Câu gợi ý nhắc nút hay địa chỉ màn không có thật thì bỏ cả câu, không bỏ riêng dòng đó: cách
-   làm thiếu một bước nguy hiểm hơn không có cách làm.
+2. Câu gợi ý do máy chủ viết từ màn và nút đã đối chiếu, không hiện lời văn của mô hình. Có một nút
+   hay địa chỉ không đúng thì bỏ cả câu.
 3. Việc tiền, kho, phân quyền, chính sách thì không gợi ý, chỉ nói nên hỏi ai.
 """
 
@@ -77,10 +77,9 @@ NGUON: SO_TAY
 NGUON: GOI_Y
 NGUON: KHONG
 - SO_TAY: các mục sổ tay trong TƯ LIỆU trả lời được câu hỏi. Chỉ dùng điều có trong các mục đó.
-- GOI_Y: sổ tay không trả lời được, nhưng danh sách MÀN CÓ THẬT cho thấy nên mở màn nào. Chỉ nói nên mở màn nào và
-  bấm nút nào trong danh sách đó, viết màn dạng Tên màn (/dia-chi) trước, rồi mới tới nút của chính màn đó, nút luôn
-  viết dạng [[Tên nút]]. Màn không có dòng Nút thì chỉ nói mở màn, không nhắc bấm gì. Không khẳng định phần mềm làm được điều
-  không thấy trong danh sách. Tối đa bốn câu.
+- GOI_Y: sổ tay không trả lời được, nhưng danh sách MÀN CÓ THẬT cho thấy nên mở màn nào. Không viết lời văn, chỉ
+  viết tối đa ba dòng, mỗi dòng một màn trong danh sách, kèm nút của chính màn đó nếu liên quan, đúng dạng:
+  Tên màn (/dia-chi) [[Tên nút]] [[Tên nút]]
 - KHONG: không đủ căn cứ cho cả hai cách trên. Chỉ viết dòng khai nguồn rồi dừng.
 - Chỉ một phần câu trả lời là suy đoán thì cả câu là GOI_Y.
 - Việc về tiền, kho, phân quyền, chính sách mà sổ tay không trả lời được thì dùng KHONG, không dùng GOI_Y.
@@ -170,21 +169,37 @@ def _duong_trong(chu):
 	return [x.rstrip(".:!?*`'\"") for x in re.findall(_DUONG, str(chu or ""))]
 
 
-def _nut_dung_man(than, nut):
-	"""Mọi nút trong câu gợi ý phải là nút của đúng màn câu đang nói tới: màn có địa chỉ nhắc gần nhất
-	phía trước, chưa có thì màn nhắc đầu tiên. Chữ "bấm", "nhấn", "nút" mà không kèm [[Tên nút]] thì
-	không đối chiếu được nên cũng không nhận."""
+def dung_goi_y(than, man, nut):
+	"""Câu gợi ý do MÁY CHỦ viết từ màn và nút đã đối chiếu, không đưa lời văn của mô hình ra màn: lời văn
+	tự do thì không đối chiếu hết được ("chọn Xoá toàn bộ lịch" không có dấu hiệu nào là tên nút, Codex #936).
+
+	Lấy từ câu mô hình: địa chỉ màn và [[nút]]. Nút thuộc màn có địa chỉ nhắc gần nhất phía trước, chưa có thì
+	màn nhắc đầu tiên. Có một địa chỉ hay nút không đúng thì trả "" (bỏ cả câu)."""
 	t = _nfc(than)
-	if re.search(r"(?<!\w)(?:bấm|nhấn|nút)(?!\w)(?!\s+(?:(?:vào|nút)\s+){0,2}\[\[)", t, re.I):
-		return False
+	bang = {m["duong"]: m for m in man or [] if m.get("duong")}
 	duong = _duong_trong(t)
-	dang = duong[0] if duong else ""
+	if not duong or [d for d in duong if d not in bang]:
+		return ""
+	chon, dang = {d: [] for d in duong}, duong[0]
 	for m in re.finditer(r"\[\[([^\]]+)\]\]|" + _DUONG, t):
 		if m.group(1) is None:
 			dang = _duong_trong(m.group(0))[0]
-		elif m.group(1).strip() not in (nut or {}).get(dang, ()):
-			return False
-	return True
+			continue
+		ten = m.group(1).strip()
+		if ten not in (nut or {}).get(dang, ()):
+			return ""
+		if ten not in chon[dang]:
+			chon[dang].append(ten)
+	ra = ["Nên mở thử:"]
+	for d, cac_nut in chon.items():
+		dong = "- %s (%s)" % (bang[d].get("ten") or "", d)
+		mo_ta = str(bang[d].get("mo_ta") or "").strip().rstrip(".")
+		if mo_ta:
+			dong += ": %s" % mo_ta
+		if cac_nut:
+			dong += ". Nút liên quan: " + ", ".join("[[%s]]" % x for x in cac_nut)
+		ra.append(dong + ".")
+	return "\n".join(ra)
 
 
 def nut_theo_man(so_tay, man):
@@ -249,8 +264,8 @@ def chot_tra_loi(chu, co_muc, linh_vuc, man, nut):
 	if nguon == THIEU or not than:
 		return THIEU, cau_thieu(linh_vuc, man)
 	if nguon == GOI_Y:
-		duong_that = {m.get("duong") for m in man or [] if m.get("duong")}
-		if linh_vuc or [d for d in _duong_trong(than) if d not in duong_that] or not _nut_dung_man(than, nut):
+		than = "" if linh_vuc else dung_goi_y(than, man, nut)
+		if not than:
 			return THIEU, cau_thieu(linh_vuc, man)
 	return nguon, than
 
