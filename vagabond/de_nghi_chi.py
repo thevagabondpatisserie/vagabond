@@ -1320,11 +1320,56 @@ def _bao_buoc_ke_tiep(doc):
 		frappe.log_error(frappe.get_traceback(), "de_nghi_chi: bao buoc ke tiep loi")
 
 
+DUONG_TTNB = "/danh-sach-thanh-toan-noi-bo"
+
+
+def duong_mo(ma):
+	"""THUẦN: link mở thẳng một phiếu trên màn Thanh toán nội bộ (16-mua-hang.js ttnbMoTuDiaChi)."""
+	from urllib.parse import quote_plus
+
+	return "%s?mo=%s" % (DUONG_TTNB, quote_plus(str(ma or "")))
+
+
+# Người duyệt mỗi bước, bỏ System Manager: quản trị hệ thống không phải người giữ việc duyệt chi.
+VAI_GIU_BUOC = {
+	TT_CHO_DUYET: VAI_DUYET - {"System Manager"},
+	TT_CHO_GIAM_DOC: VAI_GIAM_DOC - {"System Manager"},
+}
+
+
+def giu_cua_buoc(trang_thai, nguoi_tao):
+	"""THUẦN (B1, B2 bộ tin Kế toán trưởng): ai giữ việc khi phiếu tới bước này.
+	Trả dict: vai_buoc (vai cần tìm người), mang, nguoi_giu, vai_giu, tru_giu. {} là bước không báo ai riêng.
+	- Chờ mua hàng duyệt, chờ giám đốc: đúng người có vai duyệt bước đó, trừ người lập.
+	- Chờ kế toán hạch toán: người giữ mảng Tiền, còn vai kế toán, trừ người lập.
+	- Bị trả lại: đúng người lập."""
+	lap = [nguoi_tao] if nguoi_tao else []
+	if trang_thai in VAI_GIU_BUOC:
+		return {"vai_buoc": sorted(VAI_GIU_BUOC[trang_thai]), "vai_giu": sorted(VAI_BUOC[trang_thai]), "tru_giu": lap}
+	if trang_thai == TT_CHO_KE_TOAN:
+		return {"mang": "kt_tien", "vai_giu": sorted(VAI_KE_TOAN), "tru_giu": lap}
+	if trang_thai == TT_TRA_LAI:
+		return {"nguoi_giu": [lap]} if lap else {}
+	return {}
+
+
+def _giu(doc):
+	"""Đổi `vai_buoc` của giu_cua_buoc thành danh sách người có vai đó (một bậc)."""
+	g = dict(giu_cua_buoc(doc.trang_thai, doc.get("nguoi_tao")))
+	vai = g.pop("vai_buoc", None)
+	if vai:
+		g["nguoi_giu"] = [sorted(set(frappe.get_all("Has Role", filters={"role": ["in", vai], "parenttype": "User"},
+			pluck="parent")))]
+	return g
+
+
 def _bao_zalo(doc, tieu_de, them=None):
 	"""v604: tin Zalo cho đề nghị chi chuyển bước hoặc bị trả lại. Nuốt lỗi lẻ.
 
 	Khoá theo phiếu, trạng thái và mốc sửa: hook chạy lặp không gửi hai lần,
-	còn phiếu bị trả lại rồi gửi lại thì vẫn có tin mới."""
+	còn phiếu bị trả lại rồi gửi lại thì vẫn có tin mới.
+	v940: gửi Zalo riêng đúng người giữ bước (giu_cua_buoc), link mở thẳng phiếu. Chuông app đã do
+	giao_viec rung khi giao phiếu, nên tin này không rung thêm (chuong_giu=0)."""
 	try:
 		from vagabond import kenh_zalo
 
@@ -1333,9 +1378,9 @@ def _bao_zalo(doc, tieu_de, them=None):
 		dong += list(them or [])
 		kenh_zalo.bao_hoac_ghi_loi(
 			"viec", "cong_no", tieu_de, dong,
-			link=frappe.utils.get_url("/danh-sach-thanh-toan-noi-bo"),
+			link=frappe.utils.get_url(duong_mo(doc.name)),
 			khoa="de-nghi-chi:%s:%s:%s" % (doc.name, doc.trang_thai, str(doc.get("modified") or "")[:19]),
-			nguon=doc.name, ma_tin="kt_de_nghi_chi")
+			nguon=doc.name, ma_tin="kt_de_nghi_chi", chuong_giu=0, **_giu(doc))
 	except Exception as e:
 		from vagabond.loi_csdl import chet_giao_dich
 		if chet_giao_dich(e):
@@ -2141,9 +2186,11 @@ def _bao_da_chi(doc, ma_gd=""):
 			"Người lập: %s" % (frappe.utils.get_fullname(doc.get("nguoi_tao")) if doc.get("nguoi_tao") else "chưa rõ")]
 		if ma_gd:
 			dong.append("Đã khớp giao dịch ngân hàng %s" % ma_gd)
+		# v940 (B3): tiền đã đi thì người LẬP là người cần biết; chưa nối Zalo thì cả phòng như cũ.
+		lap = doc.get("nguoi_tao")
 		kenh_zalo.bao_hoac_ghi_loi("thong_bao", "cong_no", "Đề nghị chi %s đã chi xong" % doc.name, dong,
-			link=frappe.utils.get_url("/danh-sach-thanh-toan-noi-bo"), khoa="de-nghi-chi-da-chi:%s" % doc.name,
-			nguon=doc.name, ma_tin="kt_de_nghi_chi_da_chi")
+			link=frappe.utils.get_url(duong_mo(doc.name)), khoa="de-nghi-chi-da-chi:%s" % doc.name,
+			nguon=doc.name, ma_tin="kt_de_nghi_chi_da_chi", nguoi_giu=[[lap]] if lap else None)
 		frappe.db.commit()
 	except Exception as e:
 		from vagabond.loi_csdl import chet_giao_dich

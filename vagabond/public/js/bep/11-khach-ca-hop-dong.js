@@ -2001,7 +2001,14 @@ async function hdGuiMail(hd) {
 }
 
 
+/* v940: link tin Zalo hoàn tiền mở thẳng phiếu (/hoan-tien?mo=<mã>), một lần; lùi về là danh sách. */
+var HT_MO = null;
+try { HT_MO = vgbMoTuDiaChi(location.search, location.pathname, '/hoan-tien'); } catch (eHtMo) { HT_MO = null; }
 async function scrHoanTien() {
+  if (HT_MO) {
+    var moHt = HT_MO; HT_MO = null;
+    return go(function () { return htChiTiet(moHt); });
+  }
   frame('Phiếu hoàn tiền (Cash-back)', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc phiếu hoàn tiền...</div></div>');
   try { htDsData = await api('vagabond.hoan_tien.ds', { trang_thai: htDsLoc, tim: htDsTim }); }
   catch (e) {
