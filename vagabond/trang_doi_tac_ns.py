@@ -133,7 +133,7 @@ def gui_thu_ma(email, ten, ma):
 		t.o_kem('<span style="font-size:28px;font-weight:700;letter-spacing:6px">%s</span>' % t.h(ma)) + \
 		t.doan("Mã dùng được trong %d phút, một lần. Nếu bạn không yêu cầu mã này thì bỏ qua thư." % MA_SONG_PHUT)
 	frappe.sendmail(recipients=[email], subject="Mã đăng nhập trang nhân sự The Vagabond", now=True,
-		message=t.khung("Mã đăng nhập", than, chan="ncc", nhan="Trang nhân sự"))
+		message=t.khung("Mã đăng nhập", than, chan="ncc", nhan="Trang nhân sự", banner="du_lieu_tinh_luong"))
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
