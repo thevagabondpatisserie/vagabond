@@ -47,7 +47,8 @@ def _nhom():
 def _mon(duoi):
 	it = frappe.new_doc("Item")
 	it.item_code = "ATL889-" + duoi
-	it.item_name = "Bơ kiểm Atelier %s" % duoi
+	# Tên không mang chữ số: đuôi ngẫu nhiên kiểu "32254d" bị đọc thành giá 32.254 đồng, ca đỏ ngẫu nhiên (bench #953).
+	it.item_name = "Bơ kiểm Atelier %s" % duoi.translate(str.maketrans("0123456789", "ghijklmnop"))
 	it.item_group = _nhom()
 	it.stock_uom = _uom("Gram")
 	it.is_stock_item = 1
