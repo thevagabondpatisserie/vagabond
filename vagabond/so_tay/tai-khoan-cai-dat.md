@@ -757,6 +757,51 @@ Trợ lý trả lời cách dùng app theo sổ tay. Sổ tay chưa có thì AI 
 - Hỏi bằng câu nói thường cũng được. Việc tiền, kho, phân quyền, chính sách mà sổ tay chưa có thì trợ lý chỉ nói nên hỏi ai.
 - Câu trả lời có ghi chưa xác minh thì kiểm lại với quản lý trước khi làm. Việc cần quyết thì hỏi giám đốc.
 
+## Hỏi bot Zalo cách dùng app, gửi ảnh màn hình
+Từ khoá: bot Zalo, hỏi bot, nhắn bot, gửi ảnh lỗi, chụp màn hình, trợ lý Zalo, tag bot, hỏi giám đốc trên Zalo, hỗ trợ dùng app
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên đã nối Zalo | Chat riêng với bot trong Zalo | Gửi tin |
+
+Bot trả lời cách dùng app theo sổ tay. Bot không xem được tồn kho hay đơn hàng thật.
+
+**Các bước**
+1. Chưa nối Zalo thì nối một lần, xem mục Nhận tin việc qua Zalo riêng.
+2. Mở chat riêng với bot, gõ câu hỏi. Bị báo lỗi thì gửi kèm ảnh chụp màn hình.
+3. Trong nhóm có bot: tag đúng tên bot rồi hỏi. Tag người khác thì bot không biết.
+4. Bot trả lời chưa đúng thì nhắn: sai. Rồi hỏi lại rõ hơn.
+
+**Bot trả lời thế nào**
+| Câu hỏi | Bot làm gì |
+|---|---|
+| Cách dùng app, câu máy báo lỗi | Trả lời ngay |
+| Xin duyệt, lương, giá, chính sách | Chuyển giám đốc, có trả lời thì nhắn riêng bạn |
+| Sổ tay chưa có | Chuyển giám đốc, hoặc gợi ý màn nên mở |
+
+**Lưu ý**
+- Che số điện thoại, địa chỉ khách trước khi gửi ảnh nếu không cần cho câu hỏi.
+- Mỗi người có số lượt hỏi mỗi ngày, tính chung với trợ lý trong app.
+- Bot không trả lời ghi âm và nhãn dán.
+
+## Bật bot Zalo và trả lời câu cần giám đốc quyết
+Từ khoá: bật bot Zalo, tắt bot Zalo, câu chuyển giám đốc, trả lời nhân viên qua bot, câu soạn sẵn, duyệt trên Zalo
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc | Trợ lý (/tro-ly), khung Bot Zalo | [[Lưu cấu hình]] |
+
+**Các bước**
+1. Giám đốc nối Zalo của mình trước, xem mục Nhận tin việc qua Zalo riêng.
+2. Mở [[Cài đặt]], bấm [[Trợ lý hướng dẫn dùng app]]. Ở khung Bot Zalo bấm [[Đang tắt]] để bật, rồi bấm [[Lưu cấu hình]].
+3. Câu cần quyết gửi vào Zalo của giám đốc đã bật, có số, ví dụ câu hỏi #12.
+4. Nhắn bot: #12 ok để gửi câu soạn sẵn. Hoặc #12 rồi câu trả lời của mình. Bot gửi riêng cho người hỏi.
+
+**Lưu ý**
+- Trả lời qua bot chỉ là lời nhắn. Duyệt chi, duyệt đơn vẫn phải bấm trong app.
+- Phải có dấu # trước số. Mỗi câu trả lời một lần.
+- Muốn giám đốc khác nhận: tắt, lưu, rồi người đó bật lại.
+
 ## Xem câu sổ tay còn thiếu để viết bổ sung
 Từ khoá: sổ tay thiếu, câu chưa có tài liệu, câu AI gợi ý, câu bị báo sai, bổ sung sổ tay, nhật ký trợ lý
 
@@ -764,7 +809,7 @@ Từ khoá: sổ tay thiếu, câu chưa có tài liệu, câu AI gợi ý, câu
 |---|---|---|
 | Giám đốc, quản lý hệ thống | Trợ lý (/tro-ly), thẻ Câu sổ tay còn thiếu | [[Đánh dấu đã viết]] |
 
-Danh sách câu quản lý đã hỏi trợ lý mà sổ tay chưa có, câu AI phải gợi ý và câu bị báo sai. Câu giống nhau gộp một thẻ, có số lần hỏi.
+Danh sách câu đã hỏi trợ lý hay bot Zalo mà sổ tay chưa có, câu AI phải gợi ý và câu bị báo sai. Câu giống nhau gộp một thẻ, có số lần hỏi.
 
 **Các bước**
 1. Trang chủ, ô [[Cài đặt]], bấm [[Trợ lý hướng dẫn dùng app]], chạm thẻ Câu sổ tay còn thiếu.
@@ -919,7 +964,7 @@ Từ khoá: cài đặt trợ lý, khoá API, API key, Anthropic, hạn mức, l
 - Màn có số lượt đã hỏi tháng này, hôm nay, và số câu bị báo chưa hữu ích.
 - Mô hình AI áp chung cho trợ lý hướng dẫn, đọc hồ sơ ứng viên, AI soạn chữ bài đăng và trợ lý trả lời khách. Danh sách chỉ có mô hình Anthropic còn phục vụ; cần khai khoá API trước thì mới mở được danh sách.
 - Mô hình đang dùng bị Anthropic ngừng thì hệ thống tự chuyển sang bản mới nhất cùng dòng, AI vẫn chạy, và màn này hiện khung vàng cảnh báo. Chọn lại mô hình rồi lưu là tắt cảnh báo.
-- Mở trợ lý cho thêm người thì báo kỹ thuật.
+- Trợ lý trong app mở cho quản lý. Nhân viên hỏi qua bot Zalo, bật ở khung Bot Zalo trên màn này.
 
 ## Nối tin Facebook, Instagram, Zalo vào Chat tư vấn khách
 Từ khoá: nối kênh, webhook, đăng ký nhận tin Trang, Instagram, Messenger, Zalo OA, OA Secret Key, token nhắn tin

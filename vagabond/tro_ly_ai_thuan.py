@@ -22,9 +22,10 @@ import json
 import re
 import unicodedata
 
-SO_TAY, GOI_Y, THIEU, NGOAI = "so_tay", "goi_y", "thieu", "ngoai"
+SO_TAY, GOI_Y, THIEU, NGOAI, CHUYEN = "so_tay", "goi_y", "thieu", "ngoai", "chuyen"
 # Chữ lưu trong nhật ký (ô Select Loại trả lời). Mã trả ra màn là khoá.
-TEN_LOAI = {SO_TAY: "Theo sổ tay", GOI_Y: "AI gợi ý", THIEU: "Sổ tay thiếu", NGOAI: "Ngoài phạm vi"}
+TEN_LOAI = {SO_TAY: "Theo sổ tay", GOI_Y: "AI gợi ý", THIEU: "Sổ tay thiếu", NGOAI: "Ngoài phạm vi",
+	CHUYEN: "Chuyển giám đốc"}
 
 TRAN_MUC = 5
 TRAN_MAN = 6

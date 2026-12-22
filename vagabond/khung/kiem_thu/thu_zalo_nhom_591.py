@@ -89,6 +89,7 @@ def _goi_nhan(cu, cap, luc, enq=None, loi=None):
 			patch.object(f.db, "sql", lambda q, *a, **k: [(json.dumps(cu),)] if "select value" in q else [], create=True), \
 			patch.object(f.db, "set_single_value", lambda dt, k, v: ghi.__setitem__(k, v), create=True), \
 			patch.object(f.db, "commit", lambda: None, create=True), \
+			patch.object(f.db, "get_single_value", lambda *a, **k: 0, create=True), \
 			patch.object(f, "enqueue", enqueue, create=True), \
 			patch.object(f, "log_error", lambda *a, **k: (loi if loi is not None else []).append(a), create=True), \
 			patch.object(kz, "now_datetime", lambda: luc):

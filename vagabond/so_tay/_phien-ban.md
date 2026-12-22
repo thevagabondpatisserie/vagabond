@@ -12,6 +12,16 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v967
+- Hỏi bot Zalo cách dùng app, gửi ảnh màn hình
+- Bật bot Zalo và trả lời câu cần giám đốc quyết
+Mới: Nhân viên đã nối Zalo nhắn riêng bot, gửi được ảnh màn hình, bot trả lời cách dùng app theo sổ tay. Mặc định tắt. | Hỏi bot Zalo cách dùng app, gửi ảnh màn hình
+Mới: Câu xin duyệt, lương, giá, chính sách hay sổ tay chưa có thì bot nhắn riêng giám đốc, trả lời ngay trong Zalo. | Bật bot Zalo và trả lời câu cần giám đốc quyết
+Việc Sales / Quầy: Nối Zalo với app nếu chưa nối. Có thông báo bật bot thì hỏi cách dùng app bằng bot thay vì tag giám đốc. | Hỏi bot Zalo cách dùng app, gửi ảnh màn hình
+Việc Bếp / Kho: Nối Zalo với app nếu chưa nối. Có thông báo bật bot thì hỏi cách dùng app bằng bot thay vì tag giám đốc. | Hỏi bot Zalo cách dùng app, gửi ảnh màn hình
+Việc Kế toán / Thu mua: Nối Zalo với app nếu chưa nối. Có thông báo bật bot thì hỏi cách dùng app bằng bot thay vì tag giám đốc. | Hỏi bot Zalo cách dùng app, gửi ảnh màn hình
+Việc Marketing: Nối Zalo với app nếu chưa nối. Có thông báo bật bot thì hỏi cách dùng app bằng bot thay vì tag giám đốc. | Hỏi bot Zalo cách dùng app, gửi ảnh màn hình
+
 ## v953
 - Nhân viên tự nhận ca, nhường ca
 Mới: Bộ phận bật Nhân viên tự lo lịch thì nhân viên tự nhận ca còn thiếu người và tự nhường ca cho đồng nghiệp hôm đó chưa có ca, không ai phải duyệt. Mặc định tắt. | Nhân viên tự nhận ca, nhường ca

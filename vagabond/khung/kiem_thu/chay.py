@@ -682,6 +682,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_giay_bep_929,
 	# v951 trợ lý sổ tay: AI chọn mục, câu gợi ý có nhãn, câu sổ tay còn thiếu (anh Việt 22/12/2026).
 	thu_tro_ly_951,
+	# v967 bot Zalo hỗ trợ nhân viên: đọc ảnh, trả lời theo sổ tay, chuyển giám đốc (anh Việt 22/12/2026).
+	thu_zalo_tro_ly_967,
 )
 
 

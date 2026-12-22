@@ -250,6 +250,8 @@ LOC_LIEN_KET = {
 	# tai_khoan_btp.loi_tai_khoan: Stock, chi tiết, còn dùng, VND.
 	"tk_ton_btp_cap1": {"company": "@cong_ty", "is_group": 0, "disabled": 0, "account_type": "Stock", "account_currency": "VND"},
 	"tk_ton_btp_cap2": {"company": "@cong_ty", "is_group": 0, "disabled": 0, "account_type": "Stock", "account_currency": "VND"},
+	# zalo_tro_ly.nguoi_nhan (v967): người nhận câu cần quyết, lúc gửi còn kiểm vai Giám đốc.
+	"tro_ly_zalo_nguoi": {"enabled": 1, "user_type": "System User"},
 }
 
 
