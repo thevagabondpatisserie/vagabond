@@ -184,6 +184,29 @@ def cac_dip(tu, so_ngay=SO_NGAY_LICH):
 	return ra
 
 
+def ky_lich(xem, moc):
+	"""THUẦN: kỳ của lịch nhìn cả tháng, cả quý chứa ngày `moc`: {tu, den, ten, truoc, sau}."""
+	d = ngay(moc)
+	n = 3 if xem == "quy" else 1
+	dau = date(d.year, (d.month - 1) // n * n + 1, 1)
+
+	def lui(k):
+		m = dau.month - 1 + k * n
+		return date(dau.year + m // 12, m % 12 + 1, 1)
+	ten = "Quý %d/%d" % ((dau.month - 1) // 3 + 1, dau.year) if n == 3 else "Tháng %02d/%d" % (dau.month, dau.year)
+	return {"tu": dau, "den": lui(1) - timedelta(days=1), "ten": ten, "truoc": lui(-1).isoformat(), "sau": lui(1).isoformat()}
+
+
+def muc_ngay(d, hom_nay, trang_thai, chac):
+	"""THUẦN: một ngày trên lịch đang thế nào, MỘT nguồn cho màu ô và số ngày trống. trang_thai: trạng thái
+	các bài có giờ trong ngày; chac: các trạng thái đã chắc lên bài. Ngày đã qua mà không có bài thì không gọi là trống."""
+	if any(t in chac for t in trang_thai):
+		return "chac"
+	if trang_thai:
+		return "dang_soan"
+	return "trong" if ngay(d) >= ngay(hom_nay) else "qua"
+
+
 # ------------------------------------------------------------ kế hoạch
 
 def viec_tu_mau(mau, ngay_chinh, hom_nay):
@@ -435,6 +458,45 @@ def lich():
 		d["con"] = (ngay(d["ngay"]) - hn).days
 		d["ke_hoach"] = co.get(d["ngay"], [])
 	return {"ds": ds, "loai": [L_QUA, L_AM, L_LE, L_DOI]}
+
+
+@frappe.whitelist()
+def lich_ky(xem="thang", moc=None, hieu=None):
+	"""Lịch nhìn cả tháng hoặc cả quý: ngày nào đã có bài, ngày nào còn trống, kèm việc của kế hoạch và dịp.
+	Bài đọc cùng nguồn với màn Bài đăng mạng xã hội (bai_dang._doc_bai). hieu trống là mọi thương hiệu."""
+	from vagabond import bai_dang as bd
+	soan, _gd = _bac()
+	if not soan:
+		frappe.throw("Lịch dành cho Marketing, quản lý và giám đốc.", frappe.PermissionError)
+	hn, gio = _b()._hom_nay(), bd._bay_gio()
+	xem = "quy" if xem == "quy" else "thang"
+	k = ky_lich(xem, ngay(moc) or hn)
+	hieu = hieu if hieu in bd.TEN_HIEU else ""
+	theo, viec_n, dip_n, kh = {}, {}, {}, {}
+	for t in bd._doc_bai("%s 00:00:00" % k["tu"], "%s 23:59:59" % k["den"]):
+		if not hieu or t["hieu"] == hieu:
+			theo.setdefault(t["ngay"], []).append({x: t[x] for x in ("name", "tieu_de", "gio", "trang_thai", "kieu", "hieu")})
+	for v in frappe.db.sql("""select k.name as ma, k.ten as ke_hoach, v.ten, v.han, v.xong from `tab%s` v join `tab%s` k on k.name = v.parent and v.parenttype = '%s'
+		where k.trang_thai != %%s and v.han between %%s and %%s order by v.han asc, k.ngay asc, v.idx asc""" % (DT_VIEC, DT, DT), (TT_HUY, k["tu"], k["den"]), as_dict=True):
+		viec_n.setdefault(str(v.han), []).append({"ma": v.ma, "ke_hoach": v.ke_hoach, "ten": v.ten, "xong": int(v.xong or 0)})
+	for r in frappe.get_all(DT, filters={"ngay": ["between", [k["tu"], k["den"]]], "trang_thai": ["!=", TT_HUY]}, fields=["name", "ten", "ngay"], order_by="creation asc", limit_page_length=0):
+		kh.setdefault(str(r.ngay), []).append({"name": r.name, "ten": r.ten})
+	so = (k["den"] - k["tu"]).days + 1
+	for d in cac_dip(k["tu"], so):
+		dip_n.setdefault(d["ngay"], []).append({"ten": d["ten"], "mau": d["mau"]})
+	vang, ra = bd.gio_vang(), []
+	for i in range(so):
+		n = (k["tu"] + timedelta(days=i)).isoformat()
+		bai = theo.get(n, [])
+		muc = muc_ngay(n, hn, [b["trang_thai"] for b in bai], bd.TT_DA_DUYET)
+		o = {"ngay": n, "muc": muc, "bai": bai, "viec": viec_n.get(n, []), "dip": dip_n.get(n, []), "ke_hoach": kh.get(n, [])}
+		if ngay(n) >= hn:
+			# Giờ hẹn điền sẵn khi soạn bài cho ngày này: giờ vàng còn trống đầu tiên; hôm nay qua hết giờ vàng thì để trống.
+			o["gio"] = (bd.khung_trong(n, [b["gio"] for b in bai], vang, gio) or ([] if ngay(n) == hn else vang) or [""])[0]
+		ra.append(o)
+	mo = frappe.get_all(DT, filters={"trang_thai": ["in", TT_MO]}, fields=["name", "ten", "ngay"], order_by="ngay asc", limit_page_length=0)
+	return {"xem": xem, "moc": k["tu"].isoformat(), "ten": k["ten"], "truoc": k["truoc"], "sau": k["sau"], "hom_nay": hn.isoformat(), "hieu": hieu, "ngay": ra,
+		"so_trong": sum(1 for x in ra if x["muc"] == "trong"), "ke_hoach_mo": [{"name": r.name, "ten": r.ten, "ngay": str(r.ngay)} for r in mo]}
 
 
 @frappe.whitelist()

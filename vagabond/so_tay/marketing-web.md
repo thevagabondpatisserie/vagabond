@@ -266,7 +266,7 @@ Từ khoá: kế hoạch marketing, lịch dịp, lễ, Tết, Trung thu, Valent
 Chọn dịp là có sẵn danh sách việc lùi ngày từ Ngày chính, khỏi nhớ trong đầu.
 
 **Các bước**
-1. Mở Khách hàng & Marketing, chọn Kế hoạch marketing, bấm chip [[Lịch dịp]].
+1. Mở Khách hàng & Marketing, chọn Kế hoạch marketing, bấm [[🗓️ Lịch]], chọn [[Danh sách dịp]].
 2. Ở dịp cần làm bấm [[Lập kế hoạch]]. Mẫu việc, tên và Ngày chính điền sẵn.
 3. Có chi tiền thì điền Ngân sách; để trống là chạy được ngay.
 4. Chọn Người phụ trách, xem danh sách việc sẽ tạo, bấm [[Tạo kế hoạch]].
@@ -282,6 +282,23 @@ Chọn dịp là có sẵn danh sách việc lùi ngày từ Ngày chính, khỏ
 - Lịch âm hệ thống tự tính. Dịp riêng của tiệm: bấm [[＋ Lập kế hoạch]] rồi tự chọn Ngày chính.
 - Lập trễ so với mẫu thì các việc đã lỡ ngày dồn về hôm nay.
 - Ngân sách do giám đốc duyệt. Tăng ngân sách đã duyệt thì phải duyệt lại.
+
+## Tìm ngày trống trên lịch marketing
+Từ khoá: lịch tháng, lịch quý, ngày trống, chưa lên bài, lịch đăng bài, xem cả tháng, cả quý
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, quản lý, giám đốc | Kế hoạch marketing (/ke-hoach-marketing), mục Lịch | [[＋ Soạn bài cho ngày này]] |
+
+**Các bước**
+1. Mở Kế hoạch marketing, bấm [[🗓️ Lịch]], chọn [[Tháng]] hoặc [[Quý]].
+2. Ô viền đứt là ngày còn trống. Vàng là bài đang soạn hoặc chờ duyệt, xanh là bài đã hẹn hoặc đã đăng, ★ là có dịp.
+3. Bấm ngày trống, bấm [[＋ Soạn bài cho ngày này]]. Giờ hẹn lấy giờ vàng còn trống đầu tiên, sửa được.
+4. Muốn giao việc: bấm [[＋ Thêm việc vào ngày này]], chọn kế hoạch, ghi tên việc rồi [[Lưu việc]].
+
+**Lưu ý**
+- Ngày trống tính theo bài có giờ hẹn hoặc đã đăng. Bài nháp chưa hẹn giờ không nằm trên lịch.
+- Xem riêng từng thương hiệu: bấm [[The Vagabond]] hoặc [[Sonneto]].
 
 ## Làm việc và ghi khoản chi trong kế hoạch marketing
 Từ khoá: việc marketing, tới hạn, trễ, đánh dấu xong, viết brief, viết bài, khoản chi, duyệt ngân sách, trả lại

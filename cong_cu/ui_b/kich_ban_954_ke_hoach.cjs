@@ -33,6 +33,7 @@ function sach(k) {
     kho: [{ k: 'post', loai: 'Mạng xã hội', ten: 'Bài đăng dọc', co: '1080 x 1350 px', dang: 'Facebook, Instagram, Threads' }, { k: 'story', loai: 'Mạng xã hội', ten: 'Story', co: '1080 x 1920 px', dang: 'Facebook, Instagram' }] } };
   r['vagabond.brief_thiet_ke.danh_sach'] = { message: { ds: [], dem_tt: {}, dem_loai: {}, trang: 1, con_nua: 0, soan: 1 } };
   r['vagabond.chu_len_hinh.goi_y'] = { message: { bo: [{ chinh: 'Khúc cây Giáng sinh', phu: 'Nhận đặt tới hết 23/12', keu_goi: 'Đặt trước trên web' }, { chinh: 'Đêm Noel, cắt lát đầu tiên', phu: 'Khúc cây cho bàn tiệc cả nhà', keu_goi: 'Chọn cỡ bánh của bạn' }, { chinh: 'Còn khúc cây cho 24/12', phu: '', keu_goi: 'Đặt trước 23/12' }], hoi: ['Giá từ bao nhiêu?'] } };
+  r[P + 'lich_ky'] = { message: { xem: 'thang', moc: ngay(0), ten: 'Tháng mẫu', truoc: ngay(-30), sau: ngay(30), hom_nay: ngay(0), hieu: '', ngay: [{ ngay: ngay(0), muc: 'trong', bai: [], viec: [], dip: [], ke_hoach: [], gio: '19:30' }], so_trong: 1, ke_hoach_mo: [] } };
   r[P + 'lich'] = { message: { ds: DIP } };
   r[P + 'chi_tiet'] = { message: k || kh() };
   return r;
@@ -44,7 +45,7 @@ var DY = { luu: [{ k: 'YTM-GIA', ten: 'Quay cảnh khách mở hộp quà', mo: 
 async function yt(t) { await ds(t); await t.click('[data-kmkmuc="y"]'); await t.waitForSelector('[data-kmkyv]'); await t.waitForTimeout(400); }
 async function hub(t) { await t.click('.gt[data-nhom="KHG"]'); await t.waitForSelector('[data-go="KHMKT"]'); await t.waitForTimeout(300); }
 async function ds(t) { await hub(t); await t.click('[data-go="KHMKT"]'); await t.waitForSelector('[data-kmk]'); await t.waitForTimeout(400); }
-async function lich(t) { await ds(t); await t.click('[data-kmkmuc="lich"]'); await t.waitForSelector('[data-kmkdip]'); await t.waitForTimeout(400); }
+async function lich(t) { await ds(t); await t.click('[data-kmkmuc="lich"]'); await t.waitForSelector('[data-kmklx="dip"]'); await t.click('[data-kmklx="dip"]'); await t.waitForSelector('[data-kmkdip]'); await t.waitForTimeout(400); }
 async function xem(t) { await ds(t); await t.click('[data-kmk="KHM-GIA-1"]'); await t.waitForSelector('[data-kmkx]'); await t.waitForTimeout(400); }
 module.exports = [
   { ten: 'v954-0-hub', cho: '.gwrap', du_lieu: sach(), mo: hub },

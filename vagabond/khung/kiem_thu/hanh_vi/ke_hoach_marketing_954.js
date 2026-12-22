@@ -94,7 +94,7 @@ function may(d, soan) {
   await a.mo('scrKmk()'); ra.ds_html = String(a.tl.body.innerHTML);
   let s2 = may(kh(), 0), a2 = appMoi(s2, 'lam@vagabond.invalid');
   await a2.mo('scrKmk()'); ra.ds_lam = [!!a2.tim('#kmkMoi'), !!a2.tim('[data-kmkmuc="lich"]')];
-  await a.bam('[data-kmkmuc="lich"]');
+  a.chay('KMK.lx = "dip"'); await a.bam('[data-kmkmuc="lich"]');
   ra.lich = ['chinh', 'Ngày đôi', 'tat'].map(x => a.chay('kmkLocDip(KMK.lich, "' + x + '").length'));
   await a.bam('[data-kmkdip="1"]'); await nghi();
   ra.dip = JSON.parse(a.chay('JSON.stringify([KMK.f.mau, KMK.f.ten, KMK.f.ngay, KMK.f.nguoi])'));
@@ -179,7 +179,7 @@ function may(d, soan) {
     if (kieu === 'tao') a.chay('Object.assign(KMK.f, { ten: "Mẫu", ngay: "2027-02-06" }); scrKmkSoan("")');
     s.tra[kieu === 'tao' ? 'tao' : 'sua'] = () => new Promise(r => { tra = r; });
     a.chay('kmkGui()'); await nghi();
-    await a.mo('go(function () { return scrKmkLich(); })');
+    a.chay('KMK.lx = "dip"'); await a.mo('go(function () { return scrKmkLich(); })');
     const truoc = a.chay('S.stack.length'), man = String(a.tl.body.innerHTML);
     tra(kh(kieu === 'xung_dot' ? { xung_dot: 1, ban_luu: 9 } : {})); await nghi(); await nghi();
     ra.roi.push([a.chay('S.stack.length') === truoc, String(a.tl.body.innerHTML) === man, a.chay('!!KMK.f') === (kieu === 'xung_dot')]);
