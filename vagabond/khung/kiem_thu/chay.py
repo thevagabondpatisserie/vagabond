@@ -691,6 +691,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_giay_bep_929,
 	# v943 mục hồ sơ Bổ sung trong 30 ngày, nhắc trên màn Chấm công (anh Việt 22/12/2026).
 	thu_ho_so_30_ngay_943,
+	# v951 trợ lý sổ tay: AI chọn mục, câu gợi ý có nhãn, câu sổ tay còn thiếu (anh Việt 22/12/2026).
+	thu_tro_ly_951,
 )
 
 
