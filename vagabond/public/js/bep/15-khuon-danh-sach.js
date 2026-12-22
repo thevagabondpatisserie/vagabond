@@ -631,13 +631,19 @@ function veBuoc(buoc, hienTai, nhan) {
 var LCG_NHIEU = 8;
 
 var LCG_CHIP = '.posc,.chip,[aria-pressed]';
+/* THUẦN: chip có đang chọn không. Chip có lớp posc, chip thì theo lớp: màn đổi lớp tại chỗ mà aria-pressed do
+   vgbChipPhim gắn lúc vẽ vẫn còn giá trị cũ (Codex #939). Chip không có hai lớp đó mới theo aria-pressed. */
+function locGonDang(lop, pressed) {
+  if (lop.indexOf('posc') >= 0 || lop.indexOf('chip') >= 0) return lop.indexOf('posc-on') >= 0 || lop.indexOf('on') >= 0;
+  return pressed;
+}
 /* THUẦN: đọc một hàng chip (chuỗi HTML) ra danh sách { chu, on, ca }. Chip nhận theo lớp posc, chip hay thuộc tính aria-pressed. ca là chip "tất cả". */
 function locGonDoc(html) {
   var ra = [], m, mau = /<(button|div|span)\b([^>]*(?:\bclass="[^"]*\b(?:posc|chip)\b[^"]*"|\baria-pressed=")[^>]*)>([\s\S]*?)<\/\1>/g;
   while ((m = mau.exec(String(html || '')))) {
     var lop = (m[2].match(/\bclass="([^"]*)"/) || ['', ''])[1].split(/\s+/);
     var tron = m[3].replace(/<[^>]*>/g, ' ').replace(/^[^0-9a-zà-ỹđ]+/i, '').trim();
-    ra.push({ chu: m[3], on: lop.indexOf('posc-on') >= 0 || lop.indexOf('on') >= 0 || /\baria-pressed="true"/.test(m[2]), ca: /^(tất cả|mọi|cả các|xem hết)(\s|$)/i.test(tron) });
+    ra.push({ chu: m[3], on: locGonDang(lop, /\baria-pressed="true"/.test(m[2])), ca: /^(tất cả|mọi|cả các|xem hết)(\s|$)/i.test(tron) });
   }
   return ra;
 }
@@ -692,6 +698,9 @@ function locGonMo(khoi, i) {
 function locGonLamMoi(khoi) {
   var c = khoi.querySelector('.lcg-c');
   if (!c) return;
+  Array.prototype.forEach.call(khoi.querySelectorAll('[aria-pressed]'), function (x) {
+    x.setAttribute('aria-pressed', locGonDang(String(x.className || '').split(/\s+/), x.getAttribute('aria-pressed') === 'true') ? 'true' : 'false');
+  });
   c.innerHTML = locGonHang(Array.prototype.map.call(khoi.querySelectorAll('[data-lcgo]'), function (o) {
     return { ten: o.getAttribute('data-lcgten'), ngay: o.hasAttribute('data-lcgngay'), nhieu: o.hasAttribute('data-lcgnhieu'), chon: o.hasAttribute('data-lcgchon'), phai: o.hasAttribute('data-lcgphai'), chu: o.getAttribute('data-lcgchu') || '', html: o.innerHTML };
   }));
@@ -707,7 +716,7 @@ function locGonBam(e) {
     if (so > LCG_NHIEU && !o.hasAttribute('data-lcgnhieu') && !o.querySelector('input,select')) {
       var dang = -1;
       var muc = chip.map(function (c, j) {
-        if (c.classList.contains('posc-on') || c.classList.contains('on') || c.getAttribute('aria-pressed') === 'true') dang = j;
+        if (locGonDang(String(c.className || '').split(/\s+/), c.getAttribute('aria-pressed') === 'true')) dang = j;
         return { value: String(j), label: c.textContent.replace(/\s+/g, ' ').trim(), tim: c.getAttribute('title') || '' };
       });
       sheet(o.getAttribute('data-lcgten'), muc, String(dang), function (m) { chip[+m.value].click(); }, 'tim');

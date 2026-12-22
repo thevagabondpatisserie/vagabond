@@ -54,6 +54,24 @@ function gan(ma, k) { Array.prototype.forEach.call(tai.body.querySelectorAll('[d
   ds[1].click(); await cho();
   kq.tai_cho = { bam: bam.slice(), gon: gon(), mo: mo() };
 
+  /* Codex #939: màn Atelier. vgbChipPhim THẬT gắn aria-pressed lúc vẽ, atlNLoc, atlLoc THẬT chỉ đổi lớp on. */
+  function cat(tep, ten) { var s = fs.readFileSync(path.join(__dirname, '../../../public/js/bep', tep), 'utf8'), i = s.indexOf('\nfunction ' + ten + '('); return s.slice(i, s.indexOf('\n}\n', i) + 3); }
+  vm.runInContext(cat('00-nen.js', 'vgbChipPhim') + cat('70-gom-mua.js', 'atlNLoc') + cat('70-gom-mua.js', 'atlLoc'), g);
+  kq.atl = {};
+  [['atlnloc', 'atlNLoc'], ['atlloc', 'atlLoc']].forEach(function (x) { kq.atl[x[1]] = []; });
+  for (var cap of [['atlnloc', 'atlNLoc'], ['atlloc', 'atlLoc']]) {
+    tai.body.innerHTML = '<div id="man">' + g.locGon([{ ten: 'Trạng thái', html: '<div class="chips">' + [['tat', 'Tất cả 3'], ['cho', 'Chờ duyệt 2'], ['bo', 'Đã bỏ 1']].map(function (x, i) {
+      return '<span class="chip' + (i ? '' : ' on') + '" data-' + cap[0] + '="' + x[0] + '">' + x[1] + '</span>'; }).join('') + '</div>' }]) + '</div>';
+    g.vgbChipPhim(tai.getElementById('man'));
+    for (var k of ['cho', 'bo', 'tat']) {
+      nut('Trạng thái').click();
+      var c = tai.body.querySelector('[data-' + cap[0] + '="' + k + '"]');
+      g[cap[1]](c); c.click(); await cho();
+      kq.atl[cap[1]].push([gon()[0], mo().length, Array.prototype.filter.call(tai.body.querySelectorAll('.chip'), function (y) { return y.getAttribute('aria-pressed') === 'true'; }).length, c.getAttribute('aria-pressed')]);
+    }
+  }
+  goc.diem = '';
+
   /* Quá 8 lựa chọn: mở bảng có ô tìm, chọn là bấm đúng chip gốc. */
   bam = []; goc.diem = 'd2'; ve(); gan('diem', 'diem');
   nut('Điểm').click();

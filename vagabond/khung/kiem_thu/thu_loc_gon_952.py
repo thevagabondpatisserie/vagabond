@@ -56,6 +56,12 @@ def _tai_cho():
 	la("kết quả", _chay()["tai_cho"], {"bam": [["tt", "cho"]], "gon": ["Chờ giao 3*", "Hôm nay", "Điểm"], "mo": []})
 
 
+@ca("v952 chip lọc gọn: màn Atelier (Codex #939): chip đổi lớp tại chỗ mà aria-pressed còn cũ thì chip gọn vẫn ghi đúng giá trị, aria-pressed theo kịp; chọn lại Tất cả thì về tên bộ lọc")
+def _atelier():
+	mong = [["Chờ duyệt 2*", 0, 1, "true"], ["Đã bỏ 1*", 0, 1, "true"], ["Trạng thái", 0, 1, "true"]]
+	la("nguồn tìm trên mạng và danh sách báo giá", _chay()["atl"], {"atlNLoc": mong, "atlLoc": mong})
+
+
 @ca("v952 chip lọc gọn: quá 8 lựa chọn mở bảng có ô tìm, đánh dấu cái đang chọn, chọn thì chạy đúng chip gốc")
 def _nhieu():
 	la("kết quả", _chay()["nhieu"], {"mo": [], "ten": "Điểm", "so": 10, "chon": "2", "kieu": "tim", "nhan": "Điểm giả 2", "bam": [["diem", "d4"]]})
