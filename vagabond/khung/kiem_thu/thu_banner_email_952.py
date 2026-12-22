@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v949: mỗi loại thư gửi đi có banner chủ đề riêng (anh Việt duyệt 22/12/2026).
+"""v952: mỗi loại thư gửi đi có banner chủ đề riêng (anh Việt duyệt 22/12/2026).
 
 Giữ bốn điều:
   1. Mọi chỗ dựng thư đều truyền một mã banner có thật. Thêm loại thư mới mà
@@ -53,7 +53,7 @@ def _loi_goi():
 	return ra
 
 
-@ca("v949 banner: mọi chỗ dựng thư đều truyền mã banner có thật")
+@ca("v952 banner: mọi chỗ dựng thư đều truyền mã banner có thật")
 def _():
 	ds = _loi_goi()
 	dung("quét thấy đủ các chỗ dựng thư", len(ds) >= 18)
@@ -66,7 +66,7 @@ def _():
 		sorted(set(bn.BANNER) - da_dung), ["thong_bao_noi_bo"])
 
 
-@ca("v949 banner: sổ và tệp ảnh khớp hai chiều, đúng cỡ, không quá nặng")
+@ca("v952 banner: sổ và tệp ảnh khớp hai chiều, đúng cỡ, không quá nặng")
 def _():
 	co = {t for t in os.listdir(ANH) if t.startswith("banner-")}
 	la("đủ ảnh, không thừa ảnh", co, {bn.tep(m) for m in bn.BANNER})
@@ -83,7 +83,7 @@ def _():
 		dung("mã lạ phải báo lỗi", False)
 
 
-@ca("v949 banner: thư có banner thay dải logo và tiêu đề lớn, tiêu đề còn ở dòng xem trước")
+@ca("v952 banner: thư có banner thay dải logo và tiêu đề lớn, tiêu đề còn ở dòng xem trước")
 def _():
 	for ma in bn.BANNER:
 		t = tk.khung_thuan("Tiêu đề <thử>", tk.doan("Thân"), goc_anh="https://app.x", banner=ma)
@@ -102,7 +102,7 @@ def _thu_desk(**them):
 	return d
 
 
-@ca("v949 banner thư Desk: chỉ đụng loại khai trong sổ, thư gửi đi, qua email")
+@ca("v952 banner thư Desk: chỉ đụng loại khai trong sổ, thư gửi đi, qua email")
 def _():
 	la("đơn mua", bn.banner_cho(_thu_desk()), "don_mua_hang")
 	la("yêu cầu báo giá", bn.banner_cho(_thu_desk(reference_doctype="Request for Quotation")), "yeu_cau_bao_gia")
@@ -113,7 +113,7 @@ def _():
 		la("không đụng %s" % dt, bn.banner_cho(_thu_desk(reference_doctype=dt)), "")
 
 
-@ca("v949 banner thư Desk: giữ nguyên thân, chữ thường giữ xuống dòng, không gắn hai lần")
+@ca("v952 banner thư Desk: giữ nguyên thân, chữ thường giữ xuống dòng, không gắn hai lần")
 def _():
 	mot = bn.gan_dau("<p>Kính gửi</p>", "don_mua_hang", "https://app.x")
 	dung("thân còn nguyên ở cuối", mot.endswith("<p>Kính gửi</p>"))
@@ -128,7 +128,7 @@ class _Doc(dict):
 		self[ten] = gia_tri
 
 
-@ca("v949 banner thư Desk: lỗi hoặc thiếu địa chỉ ảnh thì thư vẫn đi nguyên bản")
+@ca("v952 banner thư Desk: lỗi hoặc thiếu địa chỉ ảnh thì thư vẫn đi nguyên bản")
 def _():
 	d = _Doc(_thu_desk())
 	with um.patch.object(tk, "goc_anh", lambda: "https://app.x"):
@@ -151,7 +151,7 @@ def _():
 	la("lỗi thì thân nguyên", d["content"], "<p>Kính gửi</p>")
 
 
-@ca("v949 khuôn thư và banner nạp được trên máy không có Frappe")
+@ca("v952 khuôn thư và banner nạp được trên máy không có Frappe")
 def _():
 	import subprocess
 	import sys
@@ -161,7 +161,7 @@ def _():
 	la("dựng được thư", (k.stdout.strip(), k.stderr[-300:]), ("True", ""))
 
 
-@ca("v949 thư mẫu: gửi thử được đủ 20 banner, không còn gọi anh chị chung chung")
+@ca("v952 thư mẫu: gửi thử được đủ 20 banner, không còn gọi anh chị chung chung")
 def _():
 	thay = set()
 	for ma, _ten, _c in tk.MAU_THU:

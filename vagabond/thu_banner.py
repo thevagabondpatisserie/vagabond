@@ -13,7 +13,7 @@ Banner là ẢNH vì Gmail bỏ phông riêng. Luôn kèm bgcolor và alt để 
 ảnh vẫn đọc được chủ đề. Ảnh nằm ở public/images/thu/banner-<mã>.png.
 
 SỔ BANNER là một nguồn: thêm loại thư mới thì thêm một dòng ở đây, thêm ảnh,
-và truyền banner="<mã>" cho thu_khung.khung. Ca `thu_banner_email_949` chặn thư
+và truyền banner="<mã>" cho thu_khung.khung. Ca `thu_banner_email_952` chặn thư
 gửi đi mà quên banner.
 
 Phần thuần ở trên; chỉ `gan_thu_desk` chạm hệ.

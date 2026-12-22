@@ -70,7 +70,7 @@ def _():
 def _():
 	t = _thu_mau()
 	dung("dai dau lot anh", 'background="https://app.x/assets/vagabond/images/thu/lot-xanh.png" bgcolor="%s"' % tk.XANH in t)
-	# v949 (anh Viet duyet 22/12/2026): nut nen muc chu trang, o kem am khong vach xanh.
+	# v952 (anh Viet duyet 22/12/2026): nut nen muc chu trang, o kem am khong vach xanh.
 	n = tk.nut("https://x", "Mở", goc_anh="https://app.x")
 	dung("nut nen muc chu trang", 'bgcolor="%s"' % tk.MUC in n and "color:#FFFFFF" in n)
 	p = tk.nut("https://x", "Mở", phu=True)

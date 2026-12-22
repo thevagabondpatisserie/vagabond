@@ -127,7 +127,7 @@ def thu_moi_html(ten, link_dat_mat_khau, dia_chi_app):
 
 
 def thu_dat_lai_mk_html(ten, lien_ket, phut=0):
-	"""Thư đặt lại mật khẩu, thay mẫu tiếng Anh mặc định của Frappe (v949)."""
+	"""Thư đặt lại mật khẩu, thay mẫu tiếng Anh mặc định của Frappe (v952)."""
 	goc = _tk.goc_anh()
 	han = " Link dùng được trong %d phút." % int(phut) if phut else ""
 	than = (

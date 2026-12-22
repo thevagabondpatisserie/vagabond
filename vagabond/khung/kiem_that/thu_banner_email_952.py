@@ -1,4 +1,4 @@
-"""v949 banner email trên Frappe thật: bộ lọc HTML của Communication không được
+"""v952 banner email trên Frappe thật: bộ lọc HTML của Communication không được
 bóc mất banner, thư đặt lại mật khẩu đúng tham số của Frappe. Không gửi thư thật,
 không đọc chứng từ thật."""
 import inspect
@@ -15,9 +15,9 @@ GOC = "https://app.vidu.vn"
 def _luu_thu(loai, noi_dung):
 	"""Lưu một Communication của riêng ca, trỏ tới mã không có thật, không gửi."""
 	doc = frappe.get_doc({"doctype": "Communication", "communication_type": "Communication",
-		"communication_medium": "Email", "sent_or_received": "Sent", "subject": "KT949",
-		"content": noi_dung, "recipients": "kt949@vidu.example.com", "sender": "kt949@vidu.example.com",
-		"reference_doctype": loai, "reference_name": "KT949-" + frappe.generate_hash(length=8)})
+		"communication_medium": "Email", "sent_or_received": "Sent", "subject": "KT952",
+		"content": noi_dung, "recipients": "kt952@vidu.example.com", "sender": "kt952@vidu.example.com",
+		"reference_doctype": loai, "reference_name": "KT952-" + frappe.generate_hash(length=8)})
 	doc.flags.ignore_links = True
 	with patch.object(thu_khung, "goc_anh", lambda: GOC):
 		doc.insert(ignore_permissions=True, ignore_links=True)
@@ -25,7 +25,7 @@ def _luu_thu(loai, noi_dung):
 	return frappe.db.get_value("Communication", doc.name, "content")
 
 
-@ca("v949 thư đơn mua gửi bằng nút Email có banner sau khi Frappe lọc HTML; loại khác giữ nguyên")
+@ca("v952 thư đơn mua gửi bằng nút Email có banner sau khi Frappe lọc HTML; loại khác giữ nguyên")
 def _thu_don_mua():
 	c = _luu_thu("Purchase Order", "<p>Kính gửi quý công ty</p>")
 	la("đúng một banner", c.count(GOC + "/assets/vagabond/images/thu/banner-don_mua_hang.png"), 1)
@@ -36,7 +36,7 @@ def _thu_don_mua():
 	dung("thư loại khác không bị đụng", thu_banner.DAU_VET not in k)
 
 
-@ca("v949 thư xin báo giá của Atelier: khuôn chung còn đủ banner và chân thư sau khi lưu")
+@ca("v952 thư xin báo giá của Atelier: khuôn chung còn đủ banner và chân thư sau khi lưu")
 def _thu_atelier():
 	with patch.object(thu_khung, "goc_anh", lambda: GOC):
 		html = atelier._thu_xin_bao_gia("Xin báo giá hộp", "Kính gửi\nCần <2.000> hộp")
@@ -46,13 +46,13 @@ def _thu_atelier():
 	dung("còn chân thư nhà cung cấp", "CÔNG TY TNHH PATISSERIE VAGABOND" in c)
 
 
-@ca("v949 đặt lại mật khẩu: thư tiếng Việt có banner, giấu link sau khi gửi, dựng hỏng thì về thư Frappe")
+@ca("v952 đặt lại mật khẩu: thư tiếng Việt có banner, giấu link sau khi gửi, dựng hỏng thì về thư Frappe")
 def _dat_lai_mk():
 	from frappe.core.doctype.user.user import User
 	u = frappe.new_doc("User")
-	u.update({"name": "kt949@vidu.example.com", "email": "kt949@vidu.example.com", "first_name": "Mẫu", "enabled": 1})
+	u.update({"name": "kt952@vidu.example.com", "email": "kt952@vidu.example.com", "first_name": "Mẫu", "enabled": 1})
 	dung("lớp User của app", isinstance(u, nhan_su.NguoiDung))
-	lk = GOC + "/update-password?key=kt949"
+	lk = GOC + "/update-password?key=kt952"
 	goc, gui = inspect.signature(frappe.sendmail), []
 	with patch.object(frappe, "sendmail", lambda **kw: gui.append(kw)):
 		u.password_reset_mail(lk)

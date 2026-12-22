@@ -26,7 +26,7 @@ Bộ nhận diện (cùng nguồn với mẫu in, xem vagabond/mau_in/thuong_hie
   #05323C  chữ đặt TRÊN nền robin egg (robin egg sáng, chữ trắng không đọc được)
   #F5E6D3  kem ấm, ô nhấn và chân thư
 
-Đầu thư là banner chủ đề theo từng loại thư (v949), sổ ở vagabond/thu_banner.py.
+Đầu thư là banner chủ đề theo từng loại thư (v952), sổ ở vagabond/thu_banner.py.
 
 Phông: Arial. Thư hiện trên máy NGƯỜI NHẬN; Vagabond Sans và Qualy không
 nhúng được vào thư (Gmail bỏ @font-face), nhét tên phông lạ vào là mỗi hộp
@@ -411,7 +411,7 @@ BANNER_MAU = {
 	"dat_lai_mk": "dat_lai_mat_khau",
 }
 
-# Ruột các thư mẫu thêm ở v949: (đoạn mở, các dòng thông tin). Toàn dữ liệu giả.
+# Ruột các thư mẫu thêm ở v952: (đoạn mở, các dòng thông tin). Toàn dữ liệu giả.
 _RUOT_MAU = {
 	"don_mua": ("Kính gửi <b>Công ty Nguyên liệu Mẫu</b>, The Vagabond Pâtisserie gửi quý công ty đơn mua hàng dưới đây.",
 		[("Mặt hàng", "Bơ lạt khối, 20 kg"), ("Giao tới", "Kho 9 Trần Cao Vân"), ("Ngày cần hàng", "26/12/2026")]),

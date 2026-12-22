@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v949
+## v952
 - Email gửi đi có banner theo từng loại
 - Quên mật khẩu, đặt lại mật khẩu
 Mới: Mỗi loại email app gửi đi có banner chủ đề riêng ở đầu: đơn mua hàng, thanh toán công nợ, báo giá, đặt bàn, hồ sơ nhân sự. | Email gửi đi có banner theo từng loại
