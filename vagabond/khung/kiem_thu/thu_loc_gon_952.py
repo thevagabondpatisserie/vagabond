@@ -42,6 +42,7 @@ def _dang_loc():
 	k = _chay()
 	la("đang lọc", k["dang_loc"], ["Chờ giao 3*", "7 ngày", "Điểm"])
 	la("mọi ngày", k["moi_ngay"], ["Trạng thái", "Khoảng ngày", "Điểm"])
+	la("bộ lọc đang dùng đứng trước cả Trạng thái", k["dang_dau"], ["Điểm giả 3*", "Trạng thái", "Khoảng ngày"])
 
 
 @ca("v952 chip lọc gọn: bấm chip nào sổ đúng bộ lọc đó, mở bộ lọc khác thì cái trước thu, bấm lại thì thu")

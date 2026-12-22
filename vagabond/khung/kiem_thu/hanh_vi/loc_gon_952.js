@@ -44,6 +44,7 @@ function gan(ma, k) { Array.prototype.forEach.call(tai.body.querySelectorAll('[d
   nut('Khoảng ngày').click(); kq.bam_lai = mo();
   goc.tt = 'cho'; goc.ng = '7'; ve(); kq.dang_loc = gon();
   goc.ng = ''; goc.tt = ''; ve(); kq.moi_ngay = gon();
+  goc.diem = 'd3'; ve(); kq.dang_dau = gon(); goc.diem = '';
 
   /* Màn chỉ đổi lớp chip tại chỗ, không vẽ lại cả màn. */
   goc = { tt: '', ng: '0', diem: '' }; ve(); gan('tt', 'tt');
