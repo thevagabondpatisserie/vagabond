@@ -979,6 +979,17 @@ sdKhai('tim_khach_si', 'scrTksSoan', {
   luu: ['vagabond.tim_khach_si.tao', 'vagabond.tim_khach_si.sua'],
   chuaLuu: function (kq) { return !!(kq && kq.xung_dot); }
 });
+/* v958: Giảm giá Food App (80-chi-phi-meta.js, sau 48). Giữ mức, ngày, ghi chú ở GGA.f; lãi và tồn không giữ, màn đọc
+   lại từ máy chủ khi mở tiếp. Đợt đã sang bước khác (không sửa được nữa) thì bản nháp hết tác dụng, xoá luôn. */
+sdKhai('giam_gia_app', 'scrGgaLap', {
+  ten: 'Đợt giảm giá',
+  lay: function () { return GGA.f ? ggaNhap(GGA.f) : null; },
+  dat: function (v) { ggaKhoiPhuc = v || null; },
+  ma: function (a) { return a[0] || ''; },
+  tieuDe: sdTieuDe('ten'), khongO: 1,
+  luu: ['vagabond.giam_gia_app.gui'],
+  chuaLuu: function (kq) { return !!(kq && kq.xung_dot && kq.quyen && kq.quyen.sua); }
+});
 /* v838: khai máy và ghi nhật ký bảo trì (45-xuat-kho-them.js, đứng trước 48): ô đang gõ nằm ở
    TBI.f, TBI.g; màn ghép lại từ tbiKhoiPhuc, tbiGhiKhoiPhuc lúc dựng. Lưu thành công là xong nháp. */
 sdKhai('thiet_bi', 'scrTbiSua', {
@@ -1157,6 +1168,7 @@ scrDxmPhieu = sdBoc('de_xuat_mon', 'scrDxmPhieu', scrDxmPhieu);
 scrBrfSoan = sdBoc('brief', 'scrBrfSoan', scrBrfSoan);
 scrKmkSoan = sdBoc('ke_hoach_mkt', 'scrKmkSoan', scrKmkSoan);
 scrTksSoan = sdBoc('tim_khach_si', 'scrTksSoan', scrTksSoan);
+scrGgaLap = sdBoc('giam_gia_app', 'scrGgaLap', scrGgaLap);
 scrTbiSua = sdBoc('thiet_bi', 'scrTbiSua', scrTbiSua);
 scrTbiGhi = sdBoc('bao_tri_ghi', 'scrTbiGhi', scrTbiGhi);
 scrTsGiao = sdBoc('ban_giao_ts', 'scrTsGiao', scrTsGiao);

@@ -46,6 +46,7 @@ MAN_LAP_PHIEU = [
 	"scrBrfSoan",  # v949: brief thiết kế (yêu cầu, chữ bắt buộc, khổ, hạn)
 	"scrKmkSoan",  # v954: kế hoạch marketing (tên, Ngày chính, ngân sách)
 	"scrTksSoan",  # v956: quán đang chào sỉ (tên, khu vực, hẹn)
+	"scrGgaLap",  # v958: đợt giảm giá Food App (mức, ngày, ghi chú)
 	"scrTdViTri", "scrTdThemHs",  # v622: thêm, sửa vị trí tuyển dụng; thêm hồ sơ ứng viên tay
 	"scrQuyKiem", "scrQuyNop",  # v628 Codex #527 vòng 2: kiểm quỹ, nộp tiền mặt vào ngân hàng
 	"scrQuyChotDau",  # v635 Codex #536 vòng 2: chốt số dư đầu quỹ
@@ -113,13 +114,11 @@ SAU_48_DUOC_BOC = {"gvtManPhieu": "53-gia-von-tam.js",
 	# v954: Kế hoạch marketing cũng ở 75, cùng cách ghép (kmkKhoiPhuc).
 	"scrKmkSoan": "75-bai-dang.js",
 	# v956: Tìm khách sỉ ở 64, cùng cách ghép (tksKhoiPhuc).
-	"scrTksSoan": "64-banh-si.js"}
+	"scrTksSoan": "64-banh-si.js", "scrGgaLap": "80-chi-phi-meta.js"}
 # Man ten giong man lap phieu nhung CO Y khong boc, kem ly do.
 MIEN = {
 	# v662: bài đăng mạng xã hội tạo bản nháp trên máy chủ ngay khi mở, tự lưu sau mỗi lần gõ (bai_dang.luu).
 	"scrBaiDangSoan": "bài đăng tự lưu lên máy chủ sau mỗi lần gõ, có đếm lần lưu",
-	# v958: chọn mức, ngày, số ngày bằng chip rồi gửi một lần; số lãi phải tính lại từ máy chủ nên không giữ bản cũ.
-	"scrGgaLap": "ba lựa chọn và một ghi chú ngắn, mở lại là đọc lãi, tồn mới từ máy chủ",
 	"scrKkNew": "kiểm kê đã tự lưu lên máy chủ mỗi 3 giây",
 	# v711: màn chỉ chọn MỘT ngày chi rồi bấm soạn; không có ô gõ nào để mất. Đợt soạn ra lưu ngay trên máy chủ.
 	"scrDuChiSoan": "chỉ chọn một ngày chi rồi bấm soạn, đợt soạn ra lưu ngay trên máy chủ",

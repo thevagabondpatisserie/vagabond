@@ -7,7 +7,7 @@ function ngay(cong) { var d = new Date(); d.setDate(d.getDate() + cong); return 
 var P = 'vagabond.giam_gia_app.';
 function muc(m, gia, lai, them, tuan) { return { muc: m, gia: gia, lai: lai, them: them, tuan: tuan }; }
 var BANG = [muc(5, 95000, 36500, 10, 8), muc(10, 90000, 33000, 22, 9), muc(15, 85000, 29500, 36, 10), muc(20, 80000, 26000, 54, 11)];
-function mon(ma, ten, nhom, m, ly, them) { return Object.assign({ item: ma, ten: ten, anh: '', ban: 28, ton: 12, co_kho: 1, so_ngay: 27, du: 1, nhom: nhom, muc: m, ly_do: ly, bang: BANG, gia: 100000, tra: 100000, lai_nay: 40000, dang_giam: 0, tuan: 7 }, them || {}); }
+function mon(ma, ten, nhom, m, ly, them) { return Object.assign({ item: ma, ten: ten, anh: '', ban: 28, ban_du: 28, ton: 12, co_kho: 1, so_ngay: 27, du: 1, nhom: nhom, muc: m, ly_do: ly, bang: BANG, gia: 100000, tra: 100000, lai_nay: 40000, dang_giam: 0, tuan: 7 }, them || {}); }
 var MON = [mon('GIA-1', 'Bánh kem Mẫu Một', 'giam', 10, 'Bán chậm, thuộc nhóm thấp nhất của cửa hàng.'), mon('GIA-2', 'Hộp bánh Mẫu Hai có tên khá dài để thử xuống dòng', 'giam', 15, 'Tồn đủ bán khoảng 6 ngày, nhiều hơn mức 3 ngày.', { dot: { ma: 'GGA-GIA-1', tt: 'Chờ giám đốc duyệt', muc: 15 } }),
   mon('GIA-3', 'Croissant Mẫu Ba', 'combo', 0, 'Bán được nhưng lãi mỏng. Ghép với món lãi cao.', { bang: [] }), mon('GIA-4', 'Trà Mẫu Bốn', 'giu', 0, 'Bán đều. Giảm lúc này chỉ mất lãi.', { co_kho: 0, ton: null }), mon('GIA-5', 'Mứt Mẫu Năm', 'chua', 0, 'Chưa đủ giá vốn thật để tính lãi.', { du: 0, bang: [], gia: undefined })];
 function dot(tt, them, q) {

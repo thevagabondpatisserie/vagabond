@@ -65,7 +65,7 @@ def _tinh(merchant, chi=None):
 
 def _mon_man(s, ban_ds):
 	nhom, muc, ly = T.xet(s, ban_ds)
-	r = {k: s[k] for k in ("item", "ten", "anh", "ban", "ton", "co_kho", "so_ngay", "du")}
+	r = {k: s[k] for k in ("item", "ten", "anh", "ban", "ban_du", "ton", "co_kho", "so_ngay", "du")}
 	r.update(nhom=nhom, muc=muc, ly_do=ly, bang=T.bang(s))
 	if s["du"]:
 		r.update(gia=round(s["gia"]), tra=round(s["tra"]), lai_nay=round(s["lai_nay"]), dang_giam=round(s["dang_giam"]), tuan=round(s["ban"] / float(s["so_ngay"]) * 7, 1))
@@ -338,7 +338,7 @@ def _gui_trong_khoa(du_lieu, khoa_tao, ma, ban_luu, chi):
 	if muc > T.toi_da(s):
 		frappe.throw("Giảm %d%% thì lãi thấp hơn %d%% giá bán. Mức giảm cao nhất của món này là %d%%." % (muc, T.LAI_TOI_THIEU, T.toi_da(s)))
 	r = next(x for x in T.bang(s) if x["muc"] == muc)
-	luu = dict(r, gia_nay=round(s["tra"]), lai_nay=round(s["lai_nay"]), ban=s["ban"], so_ngay_doc=s["so_ngay"], ban_ngay=s["ban"] / float(s["so_ngay"]), ton=s["ton"])
+	luu = dict(r, gia_nay=round(s["tra"]), lai_nay=round(s["lai_nay"]), ban=s["ban"], ban_du=s["ban_du"], so_ngay_doc=s["so_ngay"], ban_ngay=s["ban"] / float(s["so_ngay"]), ton=s["ton"])
 	moi = {"muc": muc, "tu_ngay": tu, "den_ngay": tu + timedelta(days=so_ngay - 1), "ghi_chu": str(d.get("ghi_chu") or "").strip()[:500], "so": json.dumps(luu)}
 	chu = "Gửi giám đốc duyệt giảm %d%%, %s" % (muc, _khoang(moi["tu_ngay"], moi["den_ngay"]))
 	if doc:

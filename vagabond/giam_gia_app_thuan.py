@@ -105,9 +105,11 @@ def tt_xem(tt, den, hom_nay):
 def ket_qua(s, ban_ngay, lai_cu, so_ngay):
 	"""So với không giảm: s là số món trong đợt (None: không bán được phần nào)."""
 	thuong = ban_ngay * so_ngay
-	ra = {"so_ngay": so_ngay, "thuong": round(thuong, 1), "lai_thuong": round(thuong * lai_cu), "ban": 0, "lai": 0}
+	ra = {"so_ngay": so_ngay, "thuong": round(thuong, 1), "lai_thuong": round(thuong * lai_cu), "ban": 0, "ban_du": 0, "lai": 0}
 	if s:
-		ra["ban"], ra["lai"] = s["ban"], round(s["lai_nay"] * s["ban"]) if s["du"] else None
+		# Còn phần chưa đủ giá vốn thì chưa kết luận lãi: không lấy lãi của phần đã đủ nhân cho cả đợt.
+		ra["ban"], ra["ban_du"] = s["ban"], s["ban_du"]
+		ra["lai"] = round(s["lai_nay"] * s["ban"]) if s["du"] and s["ban_du"] >= s["ban"] - 1e-6 else None
 	ra["hon"] = None if ra["lai"] is None else ra["lai"] - ra["lai_thuong"]
 	return ra
 

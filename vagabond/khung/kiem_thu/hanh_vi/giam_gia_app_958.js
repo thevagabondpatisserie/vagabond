@@ -64,7 +64,7 @@ const P = 'vagabond.giam_gia_app.', MA = 'GGA-26-0001', TOI = 'mkt@vagabond.inva
 const M = (m, gia, l, t, n) => ({ muc: m, gia: gia, lai: l, them: t, tuan: n });
 const BANG = () => [M(5, 95000, 36500, 10, 8), M(10, 90000, 33000, 22, 9), M(15, 85000, 29500, 36, 10)];
 function mon(them) {
-  return Object.assign({ item: 'GIA-A', ten: 'Bánh mẫu', anh: '', ban: 28, ton: 12, co_kho: 1, so_ngay: 28, du: 1, nhom: 'giam', muc: 10, ly_do: 'Bán chậm.', bang: BANG(), gia: 100000, tra: 100000, lai_nay: 40000, dang_giam: 0, tuan: 7 }, them || {});
+  return Object.assign({ item: 'GIA-A', ten: 'Bánh mẫu', anh: '', ban: 28, ban_du: 28, ton: 12, co_kho: 1, so_ngay: 28, du: 1, nhom: 'giam', muc: 10, ly_do: 'Bán chậm.', bang: BANG(), gia: 100000, tra: 100000, lai_nay: 40000, dang_giam: 0, tuan: 7 }, them || {});
 }
 function deXuat(them) {
   return Object.assign({ merchant: '5-GIA', kenh: 'GrabFood', kenh_ds: ['GrabFood', 'ShopeeFood'], lap: 1, gd: 0, cua_hang: [{ ma: '5-GIA', ten: 'Cửa hàng mẫu' }], so_ngay: 28, so_don: 100, so_don_du: 90, den: '2026-12-21', tran: 20, san: 20, cho_duyet: 1, cho_cai: 0,
@@ -129,8 +129,31 @@ function may(d, dx) {
     lech(dot({ nay: mon({ bang: [M(10, 90000, 30000, 22, 9)] }) })).indexOf('30.000') > 0, lech(dot({ trang_thai: 'Đã cài', nay: null }))];
   const kq = k => { a.g.__d = dot({ trang_thai: 'Đã cài', ket_qua: k }); return a.chay('ggaKetQua(window.__d)'); };
   const K = { ban: 10, thuong: 5, lai: 330000, lai_thuong: 200000, hon: 130000, so_ngay: 3, tong_ngay: 5 };
-  ra.kq = [kq(null).indexOf('Chưa có báo cáo') > 0, kq(K).indexOf('Lãi hơn 130.000 đ') > 0 && kq(K).indexOf('3/5 ngày') > 0, kq(Object.assign({}, K, { hon: -5000 })).indexOf('Lãi kém 5.000 đ') > 0];
+  ra.kq = [kq(null).indexOf('Chưa có báo cáo') > 0, kq(K).indexOf('Lãi hơn 130.000 đ') > 0 && kq(K).indexOf('3/5 ngày') > 0, kq(Object.assign({}, K, { hon: -5000 })).indexOf('Lãi kém 5.000 đ') > 0, kq(Object.assign({}, K, { hon: null, ban_du: 5 })).indexOf('đủ giá vốn 5/10 phần') > 0];
   await mo(dot({ nhat_ky: Array.from({ length: 12 }, (_, i) => ({ luc: '2026-12-22 09:00:00', nguoi: 'Mẫu', chu: 'Dòng ' + i })) }));
   const n = html(a), cat = n.indexOf('<details data-kmkgon'); ra.nk = [cat > 0 ? (n.slice(0, cat).match(/Dòng \d+/g) || []).length : -1, n.indexOf('Xem 7 dòng nữa') > 0];
+
+  /* Codex #945: bản nháp tự lưu trên máy, qua đúng đường sdBoc. */
+  const F = c => JSON.parse(a.chay('JSON.stringify(' + c + ')')), kho = () => F('sdDs()');
+  s = may(dot()); a = appMoi(s); await a.mo(vao); await a.bam('[data-ggalap="GIA-A"]'); await a.bam('[data-ggam="15"]'); await a.bam('[data-ggan="7"]'); await a.go('#ggaGc', 'Ghi chú giả');
+  a.chay('sdLuuNgay()');
+  const n1 = kho()[0], g1 = JSON.parse(n1.js).s;
+  ra.nhap = ['mon' in g1, g1.muc, g1.so_ngay, g1.ghi_chu, n1.tieu_de === 'Bánh mẫu'];
+  const khoaN = n1.khoa, luu = Object.assign({}, n1); delete luu.khoa;
+  const taiLai = async (dx, sua) => {
+    const b = JSON.parse(JSON.stringify(luu)), j = JSON.parse(b.js); Object.assign(j.s, sua || {}); b.js = JSON.stringify(j); b.luc = Date.now();
+    s = may(dot(), dx); a = appMoi(s); a.g.localStorage.setItem(khoaN, JSON.stringify(b));
+  };
+  await taiLai(deXuat({ mon: [mon({ muc: 5, bang: [M(5, 95000, 30000, 1, 8), M(15, 85000, 21000, 90, 14)] })] }));
+  a.chay('sdHoi = function () { window.__hoiNhap = 1; return Promise.resolve("tiep"); }');
+  await a.mo(vao); await a.bam('[data-ggalap="GIA-A"]'); await nghi();
+  let f2 = F('GGA.f'); ra.mo_lai = [a.g.__hoiNhap ? 'tiep' : '', f2.muc, f2.so_ngay, f2.ghi_chu, html(a).indexOf('21.000 đ') > 0, html(a).indexOf('Ghi chú giả') > 0];
+  await taiLai(deXuat({ mon: [mon({ bang: [M(5, 95000, 30000, 1, 8)] })] }), { tu_ngay: '2026-12-01' });
+  await a.mo('sdMoLai(' + JSON.stringify(khoaN) + ')'); f2 = F('GGA.f'); ra.ha_muc = [f2.muc, f2.tu_ngay, html(a).indexOf('30.000 đ') > 0];
+  await taiLai(deXuat({ mon: [mon({ bang: [] })] })); await a.mo('sdMoLai(' + JSON.stringify(khoaN) + ')'); await nghi();
+  ra.het_muc = [a.g.__bao.some(x => x.indexOf('không lập tiếp được') > 0), F('GGA.f') === null];
+  await taiLai(); await a.mo('sdMoLai(' + JSON.stringify(khoaN) + ')'); await a.bam('#ggaGui');
+  ra.xoa_nhap = [kho().length, a.chay('SD_MAN.giam_gia_app.chuaLuu({ xung_dot: 1, quyen: { sua: 1 } })'), a.chay('SD_MAN.giam_gia_app.chuaLuu({ xung_dot: 1, quyen: { sua: 0 } })')];
+  ra.thieu_von = [a.chay('ggaDuVon({ ban: 28, ban_du: 20 })'), a.chay('ggaDuVon({ ban: 28, ban_du: 28 })')];
   process.stdout.write(JSON.stringify(ra));
 })().catch(e => { console.error(e.stack || e); process.exit(1); });
