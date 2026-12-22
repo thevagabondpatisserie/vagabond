@@ -151,10 +151,12 @@ async function tlhNhuong(ma, veLai) {
 async function tlhGoi(ham, ts, chu, veLai) {
   if (tlhDang) return;
   tlhDang = 1;
+  /* Đang ghi mà sang màn khác thì không kéo người dùng về (Codex #933). */
+  var man = S.stack && S.stack[S.stack.length - 1];
   try { var r = await api('vagabond.tu_lo_lich.' + ham, ts); toast(chu(r || {}), 4500); }
   catch (er) { toast(errMsg(er), 6000); }
   finally { tlhDang = 0; }
-  go(veLai, true);
+  if ((S.stack && S.stack[S.stack.length - 1]) === man) go(veLai, true);
 }
 /* Nhận cú bấm của mọi nút tự lo lịch (màn Đăng ký ca và Lịch làm việc); trả true là đã xử lý. */
 async function tlhBam(e, veLai) {
