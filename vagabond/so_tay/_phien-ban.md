@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v970
+- Lịch tự chạy mỗi tuần
+Mới: Bật Lịch tự chạy thì mỗi tuần lịch người toàn thời gian tự lặp, người chưa có ca được nhắc, tới giờ lịch tự gửi. Thiếu người mới báo người phụ trách. | Lịch tự chạy mỗi tuần
+Việc Sales / Quầy: Khi bộ phận đã quen tự nhận ca, nhờ Kế toán bật Lịch tự chạy mỗi tuần và chọn ngày giờ gửi. | Lịch tự chạy mỗi tuần
+
 ## v969
 - Email gửi đi có banner theo từng loại
 - Quên mật khẩu, đặt lại mật khẩu

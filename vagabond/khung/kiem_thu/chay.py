@@ -600,6 +600,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_xep_lich_tat_ca_762,
 	thu_xep_lich_ca_tuan_950,
 	thu_tu_lo_lich_953,
+	thu_lich_tu_chay_955,
 	# v811 Trợ lý trả lời khách: tư liệu mới, câu mẫu, học từ Sales, sổ tay chia mục, bộ đề (#774 mục 7, anh Việt 14/12/2026).
 	thu_tro_ly_811,
 	# v824 phiếu onboard: thời hạn hợp đồng, không thử việc là 100% lương (anh Việt 15/12/2026).
