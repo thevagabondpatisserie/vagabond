@@ -255,13 +255,18 @@ def loi_doi_tt(tu, sang, ly_do, khoa):
 	return "Không đổi được sang trạng thái này."
 
 
+O_CTY = (("mst", "Mã số thuế"), ("ten_cty", "Tên công ty"), ("dia_chi_cty", "Địa chỉ công ty"), ("email_hd", "Email nhận hoá đơn"))
+
+
 def thay_doi(a, b):
 	"""Câu ngắn từng thay đổi giữa hai bản ô trên màn, để Sales đọc trước khi lưu và để lưu vết."""
 	ra = []
 	for k, ten in (("ten", "Tên người đặt"), ("sdt", "Số điện thoại"), ("ten_nhan", "Người nhận"), ("sdt_nhan", "Điện thoại nhận"),
-			("dia_chi", "Địa chỉ"), ("ngay", "Ngày nhận"), ("khung_gio", "Khung giờ"), ("loi_chuc", "Lời chúc"), ("ghi_chu", "Ghi chú"), ("mst", "Mã số thuế")):
-		if _chu(a.get(k)) != _chu(b.get(k)):
+			("dia_chi", "Địa chỉ"), ("ngay", "Ngày nhận"), ("khung_gio", "Khung giờ"), ("loi_chuc", "Lời chúc"), ("ghi_chu", "Ghi chú")) + (O_CTY if b.get("hd") else ()):
+		if _chu(a.get(k), 2000) != _chu(b.get(k), 2000):
 			ra.append("%s: %s thành %s" % (ten, _chu(a.get(k), 60) or "trống", _chu(b.get(k), 60) or "trống"))
+	if bool(a.get("hd")) != bool(b.get("hd")):
+		ra.append("Xuất hoá đơn VAT: %s" % ("không thành có" if b.get("hd") else "có thành không"))
 	if bool(a.get("tu_lay")) != bool(b.get("tu_lay")):
 		ra.append("Đổi sang khách tự lấy" if b.get("tu_lay") else "Đổi sang giao tận nơi")
 	if a.get("cua_hang") != b.get("cua_hang"):

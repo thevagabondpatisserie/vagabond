@@ -402,6 +402,28 @@ def _mo_the():
 		la("sửa", (k["sua"]["don_goc"], k["sua"]["da_tra"], k["sua"]["tong_cu"], k["ma"]), (1, 50000, 280000, ""))
 
 
+@ca("v975 sửa đúng MỘT ô bất kỳ còn mở trên thẻ thì phải thấy thay đổi và nội dung gửi đi có ô đó; kể cả ô xuất hoá đơn và tắt xuất hoá đơn")
+def _moi_o():
+	hd = [{"invoice_detail": {"company_tax_id": "0100000001", "company_name": "Công ty Giả", "company_address": "1 Đường Bịa", "company_email": "a@vidu.test"}}]
+	o = _don(note="Cửa hàng làm và giao: Tiệm Giả 1\nDòng một", note_print="Chúc vui", invoice_info_list=hd)
+	m = F.ra_man(o, GIO, CH)
+	doi = {"ten": "Tên Khác", "sdt": "0900000009", "dia_chi": "2 Đường Bịa, Phường Mẫu", "cua_hang": "KH2", "ngay": "2027-01-09", "khung_gio": "9h - 11h", "loi_chuc": "Lời khác",
+		"ghi_chu": "Dòng\nmột", "phi_giao": 1000, "giam": 2000, "mst": "0100000002", "ten_cty": "Công ty Khác", "dia_chi_cty": "9 Đường Bịa", "email_hd": "b@vidu.test", "vat": 0, "tai_quay": 1}
+	la("đủ ô của thẻ", sorted(set(F.O_CHUNG) - set(doi)), ["sdt_nhan", "ten_nhan"])
+
+	def thu(**k):
+		ve, _loi = F.tu_the(dict(F.ra_the(m), **k), m, {})
+		goc = F.than_don(F.tu_the(F.ra_the(m), m, {})[0], o, CH, hd)
+		moi = F.than_don(ve, o, CH, [{k2: ve.get(k2) for k2 in ("mst", "ten_cty", "dia_chi_cty", "email_hd")}] if ve["hd"] and any(x in k for x in ("mst", "ten_cty", "dia_chi_cty", "email_hd")) else hd)
+		return len(F.thay_doi(m, ve)) > 0, moi != goc
+	la("không thấy", [k for k, v in doi.items() if thu(**{k: v}) != (True, True)], [])
+	la("người nhận khác", [thu(nguoi_nhan_la_nguoi_dat=0, ten_nhan="Người Khác"), thu(nguoi_nhan_la_nguoi_dat=0, sdt_nhan="0900000008")], [(True, True)] * 2)
+	dai = dict(m, ghi_chu="x" * 900 + "a")
+	la("ghi chú dài đổi ở cuối", len(F.thay_doi(dai, dict(dai, ghi_chu="x" * 900 + "b"))), 1)
+	la("chữ cho Sales đọc", F.thay_doi(m, dict(m, hd=0)), ["Xuất hoá đơn VAT: có thành không"])
+	la("đang không lấy hoá đơn thì ô công ty không tính", F.thay_doi(dict(m, hd=0), dict(m, hd=0, ten_cty="X")), [])
+
+
 @ca("v975 ô của đơn qua thẻ rồi về lại không đổi gì; dòng quà, món ngừng bán giữ nguyên; món mới phải còn bán; tự lấy thì không phí giao")
 def _doi_o():
 	o = _don(note="Cửa hàng làm và giao: Tiệm Giả 1\nDòng một\nDòng hai", note_print="Chúc vui",

@@ -157,7 +157,8 @@ def _vong_doi():
 		la("xác nhận", khong_nem("chốt", lambda: E.doi_trang_thai(d["ma"], 1))["tt"], 1)
 		_keo()
 		v = _vd(d["ma"])
-		la("Vận đơn theo bản sửa", (v.dia_chi, flt(v.mon[0].so_luong), flt(v.tien_thu_ho), frappe.db.count("Van Don", {"pancake_id": d["ma"]})), ("2 Đường Mới, Phường Mẫu", 3.0, 630000.0, 1))
+		# Giảm 10.000 chia 3 bánh không chẵn nên đơn tách dòng 2 + 1 (don_hang._gan_giam_pancake): đếm tổng số bánh.
+		la("Vận đơn theo bản sửa", (v.dia_chi, sum(flt(m.so_luong) for m in v.mon), flt(v.tien_thu_ho), frappe.db.count("Van Don", {"pancake_id": d["ma"]})), ("2 Đường Mới, Phường Mẫu", 3.0, 630000.0, 1))
 		frappe.db.set_value("Van Don", v.name, "trang_thai", "Đang giao", update_modified=False)
 		nem("đang giao thì khoá sửa", lambda: SD.cap_nhat_don(d["ma"], json.dumps(p), None))
 		nem("đang giao thì khoá huỷ", lambda: E.doi_trang_thai(d["ma"], 6, "Khách đổi ý"))
