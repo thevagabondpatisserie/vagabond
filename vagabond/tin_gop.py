@@ -99,8 +99,10 @@ LOAI_CUA_MA = {
 	"bgd_lo_chi": "v17", "bgd_kiem_quy_lech": "v17", "bgd_ds_tai_tay": "v17",
 	"ns_ung_vien_moi": "v18", "ns_ung_vien_qua_han": "v18", "bgd_ung_vien_qua_han": "v18",
 	"ns_quen_cham": "v19", "ns_viec_nhac": "v19", "ns_viec_khong": "v19", "ns_viec_danh_gia": "v19", "ns_diem_lech": "v19",
-	"ns_khoa_ky": "v20", "ns_gui_luong": "v20", "ns_bien_dong": "v20",
+	"ns_khoa_ky": "v20", "ns_gui_luong": "v20", "ns_bien_dong": "v20", "ns_ho_so_qua_han": "v20",
 	"mkt_banh_cho_anh": "v21", "mkt_bai_cho_duyet": "v21", "mkt_bai_dang_den_gio": "v21", "mkt_bai_gd_duyet": "v21",
+	# v949: brief thiết kế (brief_thiet_ke.py).
+	"mkt_brief": "v21", "bgd_brief_cho_duyet": "v17",
 	# Cảnh báo khẩn
 	"hd_ket_ghi_so": "c1", "hd_don_chua_ghi_so": "c1", "hd_hddt_sot": "c1", "hd_giu_ngay_cu": "c1", "hd_trung": "c1",
 	"bgd_ket_lech": "c2",

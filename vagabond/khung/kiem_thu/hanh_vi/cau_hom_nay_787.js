@@ -124,12 +124,12 @@ function viTri(m, chon) { var s = m.khung.innerHTML || ''; return s.indexOf(chon
 (async function () {
   var G = dungMoi([]).g;
 
-  await ca('lời chào theo buổi và tên gọi (chữ cuối của họ tên); thiếu giờ, thiếu tên vẫn có câu chào', async function () {
-    bang('sáng', G.ccLoiChao('2026-12-01 05:52', 'Trần Thử Ngọc'), 'Chào buổi sáng, Ngọc');
+  await ca('lời chào theo buổi và đủ họ tên; thiếu giờ, thiếu tên vẫn có câu chào', async function () {
+    bang('sáng', G.ccLoiChao('2026-12-01 05:52', 'Trần Thử Ngọc'), 'Chào buổi sáng, Trần Thử Ngọc');
     bang('10:59 còn sáng', G.ccLoiChao('2026-12-01 10:59', 'Ngọc'), 'Chào buổi sáng, Ngọc');
-    bang('trưa', G.ccLoiChao('2026-12-01 11:00', 'Lê Nam'), 'Chào buổi trưa, Nam');
-    bang('chiều', G.ccLoiChao('2026-12-01 13:00', 'Lê Nam'), 'Chào buổi chiều, Nam');
-    bang('tối', G.ccLoiChao('2026-12-01 18:00', '  Lê   Nam  '), 'Chào buổi tối, Nam');
+    bang('trưa', G.ccLoiChao('2026-12-01 11:00', 'Lê Nam'), 'Chào buổi trưa, Lê Nam');
+    bang('chiều', G.ccLoiChao('2026-12-01 13:00', 'Lê Nam'), 'Chào buổi chiều, Lê Nam');
+    bang('tối', G.ccLoiChao('2026-12-01 18:00', '  Lê   Nam  '), 'Chào buổi tối, Lê Nam');
     bang('nửa đêm là tối', G.ccLoiChao('2026-12-01 23:59', 'Nam'), 'Chào buổi tối, Nam');
     bang('thiếu giờ', G.ccLoiChao('', 'Nam'), 'Chào, Nam');
     bang('thiếu tên', G.ccLoiChao('2026-12-01 05:00', ''), 'Chào buổi sáng');
@@ -171,7 +171,7 @@ function viTri(m, chon) { var s = m.khung.innerHTML || ''; return s.indexOf(chon
     var m = moMan(kqVao(), [0]);
     await m.g.scrCc(); await tick();
     var c = chu(m.khung);
-    dung('lời chào', c.indexOf('Chào buổi sáng, Ngọc') >= 0);
+    dung('lời chào', c.indexOf('Chào buổi sáng, Trần Thử Ngọc') >= 0);
     var the = q(m, '[data-ccthecau]');
     dung('có thẻ câu', !!the);
     var q0 = m.g.CC_CAU[+q(m, '[data-cccau]').getAttribute('data-cccau')];

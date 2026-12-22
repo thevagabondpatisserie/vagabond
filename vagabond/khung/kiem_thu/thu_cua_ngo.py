@@ -90,7 +90,7 @@ CUA_NGO = {
 	# v699: onboard nhân viên mới và Cài đặt nhân sự (nhân sự đợt 1a, #632).
 	"onboard.py": ["xem", "luu", "duyet", "tra_lai", "gui", "pns_duyet", "pns_tra_lai", "cai_dat_xem", "cai_dat_luu"],
 	# v701: hồ sơ nhân sự người mới tự hoàn thiện (nhân sự đợt 1b).
-	"ho_so_nhan_su.py": ["cua_toi", "xem", "dong_y", "luu_phan", "luu_cong_viec", "tai_tep", "xoa_tep", "xem_tep", "gui", "duyet", "tra_lai",
+	"ho_so_nhan_su.py": ["cua_toi", "xem", "dong_y", "luu_phan", "luu_cong_viec", "tai_tep", "xoa_tep", "mo_lai_tep", "xem_tep", "gui", "duyet", "tra_lai",
 		"ngan_hang_chon", "gui_lai_thu_moi"],
 	# v702: đánh giá thử việc, báo Phòng Nhân sự ký hợp đồng và ô Nhân viên (nhân sự đợt 1c).
 	"thu_viec.py": ["mo", "xem", "luu", "duyet", "tra_lai", "gui", "pns_xong", "pns_tra_lai", "nhan_vien", "ghi_nhan_tv", "chay_thu_ct", "ghi_ct"],
@@ -136,6 +136,8 @@ CUA_NGO = {
 	# v662 (anh Việt 15/11): bài đăng mạng xã hội, Marketing soạn, duyệt, đăng tay.
 	# v668 Gợi ý mua thêm: hai cửa cho trang khách, các cửa màn Món đi kèm.
 	"goi_y_mua.py": ["bao_cao_goi_y", "cap_quay", "danh_muc", "dat_muc_giu", "doi_nhieu", "duoi_muc_giu", "goi_y_dat_truoc", "luu_cai_dat", "luu_cap", "man_hinh"],
+	# v949 Brief thiết kế: quyền theo brief_thiet_ke.quyen ở máy chủ (người soạn, người duyệt, đúng người được giao).
+	"brief_thiet_ke.py": ["cai_dat", "chi_tiet", "danh_dau", "danh_sach", "duyet", "gop_y", "huy", "nhan", "nop", "sua", "tao", "tao_bai", "tra_lai", "xoa_gop_y"],
 	"bai_dang.py": ["cai_dat", "da_dang", "doi_moc", "dong_bo_goc", "duyet", "gio_trong", "gui_duyet", "huy", "lich", "luu", "nhap_tep", "soan_ai",
 		"tao", "them_anh", "thu_lai", "tra_ve", "xem", "xoa_anh",
 		# v666 Sổ chủ đề, gắn sao, gửi giám đốc duyệt.
@@ -621,7 +623,7 @@ CUA_NGO = {
 	"ke_hoach_mua.py": ["luu_du_ban", "luu_hao", "nhap_excel", "tao_yeu_cau_mua", "xem", "xuat_excel"],
 	# v859 phiếu Đề xuất công thức: tải tệp mẫu, đọc tệp Excel thành dữ liệu phiếu (không lưu).
 	"de_xuat_cong_thuc_excel.py": ["doc_excel", "mau_excel"],
-	"giay_bep.py": ["danh_sach_btp", "tep_in", "tom_tat_ycsx", "tep_ycsx"],
+	"giay_bep.py": ["danh_sach_btp", "tep_in", "tom_tat_ycsx", "tep_ycsx", "tep_can_me_chon"],
 	# v880 chụp trang sổ công thức: lưu ảnh vào phiếu nháp rồi máy đọc nền; đọc lại khi lỗi.
 	"doc_so_cong_thuc.py": ["doc_anh", "doc_lai"],
 	# v916 Ký hiệu viết tắt của Bếp (anh Việt 19/12/2026): cả ba cửa kiểm vai lập phiếu đề xuất.
@@ -894,7 +896,8 @@ CUA_NGO = {
 	# `tro_ly_so_tay.py` truoc v554 KHONG mo cua nao. Tu v554 mo dung MOT cua
 	# `doc_so_tay` cho man So tay: chi doc tep .md trong thu muc so_tay, khong
 	# cham du lieu nghiep vu, ai dang nhap cung xem duoc.
-	"tro_ly.py": ["bao_loi", "cai_dat", "danh_sach_mo_hinh", "hoi", "luu_cai_dat"],
+	"tro_ly.py": ["bao_loi", "cai_dat", "cau_thieu", "danh_dau_bo_sung", "danh_sach_mo_hinh", "hoi", "luu_cai_dat"],
+	"tro_ly_ai_thuan.py": [],
 	"tro_ly_so_tay.py": ["doc_so_tay"],
 	# Huong dan che bien di kem moi BOM (them 25/08/2026, v301).
 	"huong_dan_che_bien.py": [

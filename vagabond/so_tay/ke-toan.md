@@ -532,6 +532,35 @@ Mỗi lần hồ sơ đổi bước, máy gửi Zalo riêng cho đúng người 
 - Trước khi gửi máy đọc lại hồ sơ: đã sang bước khác thì bỏ tin cũ.
 - Tin cho Thu mua không ghi số tiền.
 
+## Tin Zalo đề nghị chi, hoàn tiền và cảnh báo kế toán tới đúng người
+Từ khoá: tin đề nghị chi, đề nghị chi bị trả lại, đã chi xong, hoàn tiền chờ chi, đối soát, hoá đơn kẹt ghi sổ, người giữ mảng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người lập đề nghị chi, Mua hàng, Giám đốc, Kế toán | Thanh toán nội bộ (/danh-sach-thanh-toan-noi-bo), Phiếu hoàn tiền (/hoan-tien) | [[Duyệt]] |
+
+Tin Zalo của đề nghị chi gửi riêng cho đúng người làm bước kế tiếp. Bấm link trong tin là mở thẳng đúng phiếu.
+
+| Đề nghị chi sang bước | Ai nhận tin |
+|---|---|
+| Chờ mua hàng duyệt | Người có vai duyệt mua hàng (trừ người lập) |
+| Chờ giám đốc duyệt | Giám đốc |
+| Chờ kế toán hạch toán | Người giữ mảng Tiền và đối soát (chưa chọn thì cả phòng Kế toán) |
+| Bị trả lại | Người lập, kèm lý do |
+| Đã chi xong | Người lập |
+
+Các tin kế toán khác đi theo người giữ mảng chọn ở Cài đặt > Ai đã nhận tin Zalo:
+
+| Mảng | Tin |
+|---|---|
+| Công nợ nhà cung cấp | Trả trước chờ kiểm, phiếu chi chờ chuyển tiền, hoá đơn mua vào tắc nhịp |
+| Tiền và đối soát | Hoàn tiền, hoàn cọc, tiền chưa gắn chứng từ, OnePay, cà thẻ phiếu đòi nợ, đối soát đối tác |
+| Hoá đơn và giá sỉ | Kẹt ghi sổ, chưa xuất hoá đơn điện tử, hoá đơn trùng, giá sỉ chờ duyệt |
+
+**Lưu ý**
+- Người giữ việc chưa nối Zalo riêng thì tin đi cả phòng như cũ; nhóm Zalo đã tích loại tin vẫn nhận.
+- Đề nghị chi đã giao việc kèm chuông app, nên người chưa nối Zalo không bị rung thêm lần hai.
+
 ## Chuyển tiền trước, giám đốc duyệt sau: máy tự ghi nhận đã thanh toán
 Từ khoá: chuyển tiền trước, duyệt sau, tự ghi nhận, đã duyệt chờ chuyển tiền, trễ hẹn, uỷ nhiệm chi, UNC, SePay
 
