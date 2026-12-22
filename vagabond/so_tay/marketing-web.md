@@ -310,6 +310,35 @@ Từ khoá: việc marketing, tới hạn, trễ, đánh dấu xong, viết brie
 - Khoản đã chi chỉ để theo dõi, không ghi sổ kế toán. Trả tiền thật vẫn lập hồ sơ thanh toán như cũ.
 - Người ngoài Marketing được giao việc chỉ thấy kế hoạch có việc của mình.
 
+## Theo dõi quán đang chào bánh sỉ
+Từ khoá: tìm khách sỉ, quán cà phê, chào bánh, hẹn gọi lại, liên hệ, dùng thử, khách sỉ mới, bánh sỉ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, Sales, quản lý, giám đốc | Tìm khách sỉ (/tim-khach-si) | [[＋ Thêm quán]], [[Ghi lần liên hệ]] |
+
+Sổ chung các quán tiệm đang chào bánh: ai phụ trách, quán nói gì, hôm nào gọi lại. Mở ở Khách hàng & Marketing > Khách sỉ mới.
+
+**Thêm quán**
+1. Bấm [[＋ Thêm quán]], ghi tên, chọn kiểu quán, khu vực, số điện thoại nếu có.
+2. Chọn Ngày hẹn liên hệ và Người phụ trách, bấm [[Thêm quán]]. Giao cho người khác thì người đó nhận tin Zalo.
+
+**Mỗi lần gọi hoặc ghé quán**
+1. Mở quán, bấm [[Ghi lần liên hệ]], chọn kết quả: Đã liên hệ, Dùng thử, Đã đặt hoặc Không hợp.
+2. Ghi quán nói gì, chọn ngày hẹn gọi lại, bấm [[Lưu lần liên hệ]].
+3. 08:20 sáng ngày hẹn, người phụ trách nhận một tin Zalo gom các quán cần gọi. Việc cũng nằm ở Việc cần làm.
+
+**Quán chốt mua**
+1. Ghi lần liên hệ với kết quả Đã đặt.
+2. Bấm [[Chép link đăng ký sỉ]], gửi quán tự đăng ký. Đăng ký bằng đúng số điện thoại đã ghi thì màn này báo quán đang chờ duyệt.
+3. Sales bấm [[Mở Khách sỉ web]] để duyệt, gán bảng giá.
+
+| Hệ thống báo | Cách gỡ |
+|---|---|
+| Số này đã có ở quán khác | Mở quán đó rồi ghi lần liên hệ, không thêm mới |
+| Số này đã là khách sỉ của tiệm | Không chào lại; việc giá và đơn làm ở Khách sỉ web, Đơn sỉ web |
+| Chọn ngày hẹn gọi lại | Quán còn theo luôn phải có ngày hẹn; quán không mua thì chọn Không hợp |
+
 ## Lấy ý tưởng bài viết
 Từ khoá: ý tưởng, hết ý, viết gì, bài đăng, theo dịp, quanh năm, lưu ý tưởng
 

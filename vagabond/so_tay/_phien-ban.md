@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v956
+- Theo dõi quán đang chào bánh sỉ
+Mới: Màn Tìm khách sỉ ở Khách hàng & Marketing: ghi quán đang chào bánh, ai phụ trách, quán nói gì, tới ngày hẹn thì Zalo nhắc gọi lại. | Theo dõi quán đang chào bánh sỉ
+Việc Marketing: Mở Tìm khách sỉ, nhập các quán đang chào bánh dở, mỗi quán một ngày hẹn gọi lại. | Theo dõi quán đang chào bánh sỉ
+Việc Sales: Quán gọi hỏi mua sỉ mà chưa đăng ký thì ghi vào Tìm khách sỉ để không ai chào trùng. | Theo dõi quán đang chào bánh sỉ
+
 ## v954
 - Lập kế hoạch marketing theo dịp
 - Làm việc và ghi khoản chi trong kế hoạch marketing

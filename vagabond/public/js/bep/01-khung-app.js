@@ -484,6 +484,8 @@ async function loadMasters() {
   S.coBrief = _kd && _kd.brief || 0;
   /* v954: ô Kế hoạch marketing: người lập, hoặc người có việc được giao trong kế hoạch. */
   S.coKeHoach = _kd && _kd.ke_hoach_mkt || 0;
+  /* v956: ô Tìm khách sỉ: Marketing, Sales, quản lý, giám đốc. */
+  S.coTimSi = _kd && _kd.tim_si || 0;
   var r = (_kd && _kd.kho) ? [
     _kd.kho.map(function (n) { return { name: n }; }),
     _kd.nhom || [],

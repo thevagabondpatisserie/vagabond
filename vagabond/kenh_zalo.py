@@ -455,6 +455,9 @@ TIN = {
 	# v954: việc trong kế hoạch marketing, gửi riêng đúng người được giao.
 	"mkt_ke_hoach": ("Marketing", "Việc kế hoạch marketing của bạn",
 		"Việc mới giao, việc tới hạn (08:20, gom một tin), ngân sách duyệt hay trả lại: gửi riêng đúng người.", "viec", "don_web"),
+	# v956: quán đang chào bánh sỉ (tim_khach_si.py), gửi riêng người phụ trách.
+	"mkt_khach_si_hen": ("Marketing", "Quán sỉ tới hẹn liên hệ",
+		"Quán mới giao cho bạn theo, quán tới ngày hẹn gọi lại (08:20, gom một tin): gửi riêng đúng người phụ trách.", "viec", "don_web"),
 	# v674 (anh Việt 18/11/2026): đọc chi phí quảng cáo Meta (quang_cao_meta.py) bị dừng.
 	"mkt_meta_loi": ("Marketing", "Đọc chi phí quảng cáo Meta bị dừng",
 		"Mã Meta hết hạn, thiếu quyền hoặc bị từ chối: số chi quảng cáo ngừng cập nhật. Mỗi lỗi báo một lần mỗi ngày.", "canh_bao", "he_thong"),
@@ -488,6 +491,8 @@ DIEU_KIEN = {
 	"brief_con_mo": "vagabond.brief_thiet_ke.con_mo",
 	# v954: kế hoạch marketing đã qua bước đó, hoặc hết việc tới hạn, thì bỏ tin.
 	"ke_hoach_mkt_con_mo": "vagabond.ke_hoach_marketing.con_mo",
+	# v956: quán đã đổi người, đã đóng hoặc hết quán tới hẹn thì bỏ tin.
+	"tim_khach_si_con_mo": "vagabond.tim_khach_si.con_mo",
 	# v712: tin nhắc quên chấm công bị giữ qua giờ im; mọi người trong tin đã chấm hoặc ca đã qua thì bỏ.
 	"quen_cham": "vagabond.cham_cong.con_quen_cham",
 	# v752: nhắc việc của ca đã xong, đã báo không làm được hoặc đã quá hạn thì bỏ.
@@ -589,6 +594,7 @@ TIN_MOC = {
 	"mkt_brief": "mkt_bai_cho_duyet",
 	"bgd_brief_cho_duyet": "bgd_app_cho_duyet",
 	"mkt_ke_hoach": "mkt_bai_cho_duyet",
+	"mkt_khach_si_hen": "mkt_bai_cho_duyet",
 	"bgd_ke_hoach_cho_duyet": "bgd_app_cho_duyet",
 	"mkt_bai_gd_duyet": "mkt_bai_cho_duyet",
 	"bh_weborder_moi": "bh_goi_mon_tai_ban",

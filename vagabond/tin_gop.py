@@ -105,6 +105,8 @@ LOAI_CUA_MA = {
 	"mkt_brief": "v21", "bgd_brief_cho_duyet": "v17",
 	# v954: kế hoạch marketing (ke_hoach_marketing.py).
 	"mkt_ke_hoach": "v21", "bgd_ke_hoach_cho_duyet": "v17",
+	# v956: quán sỉ tới hẹn (tim_khach_si.py).
+	"mkt_khach_si_hen": "v21",
 	# Cảnh báo khẩn
 	"hd_ket_ghi_so": "c1", "hd_don_chua_ghi_so": "c1", "hd_hddt_sot": "c1", "hd_giu_ngay_cu": "c1", "hd_trung": "c1",
 	"bgd_ket_lech": "c2",

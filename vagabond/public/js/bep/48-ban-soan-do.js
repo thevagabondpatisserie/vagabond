@@ -969,6 +969,16 @@ sdKhai('ke_hoach_mkt', 'scrKmkSoan', {
   luu: ['vagabond.ke_hoach_marketing.tao', 'vagabond.ke_hoach_marketing.sua'],
   chuaLuu: function (kq) { return !!(kq && kq.xung_dot); }
 });
+/* v956: Tìm khách sỉ (64-banh-si.js, sau 48). Form ở TKS.f; dat() để vào tksKhoiPhuc, màn tự ghép lúc dựng. */
+sdKhai('tim_khach_si', 'scrTksSoan', {
+  ten: 'Quán sỉ',
+  lay: function () { return TKS.f || null; },
+  dat: function (v) { tksKhoiPhuc = v || null; },
+  ma: function (a) { return a[0] || ''; },
+  tieuDe: sdTieuDe('#tksTen', 'ten'),
+  luu: ['vagabond.tim_khach_si.tao', 'vagabond.tim_khach_si.sua'],
+  chuaLuu: function (kq) { return !!(kq && kq.xung_dot); }
+});
 /* v838: khai máy và ghi nhật ký bảo trì (45-xuat-kho-them.js, đứng trước 48): ô đang gõ nằm ở
    TBI.f, TBI.g; màn ghép lại từ tbiKhoiPhuc, tbiGhiKhoiPhuc lúc dựng. Lưu thành công là xong nháp. */
 sdKhai('thiet_bi', 'scrTbiSua', {
@@ -1146,6 +1156,7 @@ scrDxSua = sdBoc('de_xuat_ct', 'scrDxSua', scrDxSua);
 scrDxmPhieu = sdBoc('de_xuat_mon', 'scrDxmPhieu', scrDxmPhieu);
 scrBrfSoan = sdBoc('brief', 'scrBrfSoan', scrBrfSoan);
 scrKmkSoan = sdBoc('ke_hoach_mkt', 'scrKmkSoan', scrKmkSoan);
+scrTksSoan = sdBoc('tim_khach_si', 'scrTksSoan', scrTksSoan);
 scrTbiSua = sdBoc('thiet_bi', 'scrTbiSua', scrTbiSua);
 scrTbiGhi = sdBoc('bao_tri_ghi', 'scrTbiGhi', scrTbiGhi);
 scrTsGiao = sdBoc('ban_giao_ts', 'scrTsGiao', scrTsGiao);

@@ -1468,3 +1468,6 @@ scheduler_events.setdefault("cron", {}).setdefault("20 8 * * *", []).append("vag
 
 # v954 Kế hoạch marketing: 08:20 mỗi người một tin gom việc tới hạn, việc trễ.
 scheduler_events.setdefault("cron", {}).setdefault("20 8 * * *", []).append("vagabond.ke_hoach_marketing.nhac_han")
+
+# v956 Tìm khách sỉ: 08:20 mỗi người một tin gom quán tới hẹn liên hệ.
+scheduler_events.setdefault("cron", {}).setdefault("20 8 * * *", []).append("vagabond.tim_khach_si.nhac_hen")

@@ -281,7 +281,18 @@ def khoi_dong():
 		# v949: ô Brief thiết kế trên trang chủ: người soạn, hoặc người đang được giao brief.
 		"brief": _co_brief(),
 		# v954: ô Kế hoạch marketing: người lập kế hoạch, hoặc người có việc được giao.
-		"ke_hoach_mkt": _co_ke_hoach_mkt()}
+		"ke_hoach_mkt": _co_ke_hoach_mkt(),
+		# v956: ô Tìm khách sỉ: Marketing, Sales, quản lý, giám đốc.
+		"tim_si": _co_tim_si()}
+
+
+def _co_tim_si():
+	try:
+		from vagabond import tim_khach_si
+		return 1 if tim_khach_si.duoc_dung() else 0
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "nhan_su: o tim khach si")
+		return 0
 
 
 def _co_ke_hoach_mkt():

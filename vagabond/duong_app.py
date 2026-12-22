@@ -154,6 +154,8 @@ MAN = (
 	("BRIEF", "Brief thiết kế", None),
 	# v954 Kế hoạch marketing (ke_hoach_marketing.py, 75-bai-dang.js); tin Zalo mở ?mo=<mã kế hoạch>.
 	("KHMKT", "Kế hoạch marketing", None),
+	# v956 Tìm khách sỉ (tim_khach_si.py, 64-banh-si.js); tin Zalo mở ?mo=<mã quán>.
+	("TIMSI", "Tìm khách sỉ", None),
 	# v668 Gợi ý mua thêm: duyệt bảng Món đi kèm, mức giữ tại bếp (goi_y_mua.py, 78-mon-di-kem.js).
 	("MONDK", "Món đi kèm", None),
 	# v674 Chi phí quảng cáo Meta theo ngày cho Marketing (quang_cao_meta.py, 80-chi-phi-meta.js).
