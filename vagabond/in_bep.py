@@ -43,13 +43,25 @@ def _la_ycsx(doc):
 	return (doc.get("material_request_type") or "") == "Manufacture"
 
 
+def _may_dang_bat():
+	"""{bếp: máy in} của các bếp đang bật. Mọi nơi hỏi "bếp nào đang in" đều qua đây."""
+	return {m.name: m for m in frappe.get_all(MAY, filters={"bat": 1}, fields=["name", "ip", "cong", "keu"])}
+
+
 def _bep_bat():
-	return frappe.get_all(MAY, filters={"bat": 1}, pluck="name")
+	return list(_may_dang_bat())
+
+
+def _trong(chi):
+	"""Bộ lọc giới hạn hàm quét hàng đợi vào các phiếu nêu tên (ca kiểm trên site thật); None là mọi phiếu."""
+	return {} if chi is None else {"phieu": ["in", list(chi) or [""]]}
 
 
 def _them(phieu, bep, loai, lan=1, nguoi=None):
 	b = frappe.new_doc(BILL)
-	b.update({"khoa": "%s|%s|%s|%d" % (phieu, bep, loai, lan), "phieu": phieu, "bep": bep, "loai": loai, "lan": lan,
+	# In thử không có phiếu để chống trùng: khoá ngẫu nhiên, không đếm dòng cũ vì sổ được dọn định kỳ.
+	khoa = "%s|%s|%s" % (loai, bep, frappe.generate_hash(length=12)) if loai == t.THU else "%s|%s|%s|%d" % (phieu, bep, loai, lan)
+	b.update({"khoa": khoa, "phieu": phieu, "bep": bep, "loai": loai, "lan": lan,
 		"trang_thai": t.CHO, "cho_den": now_datetime(), "nguoi_in_lai": nguoi})
 	b.flags.ignore_permissions = True
 	b.insert()
@@ -146,14 +158,14 @@ def _ghi_thay(tim_thay):
 	frappe.cache.set_value(KHOA_THAY, {"luc": str(now_datetime()), "tim_thay": ips})
 
 
-def _giao_viec(luc):
-	may = {m.name: m for m in frappe.get_all(MAY, filters={"bat": 1, "ip": ["!=", ""]}, fields=["name", "ip", "cong", "keu"])}
+def _giao_viec(luc, chi=None):
+	may = {b: m for b, m in _may_dang_bat().items() if m.ip}
 	if not may:
 		return []
 	# Đọc KHÔNG khoá để tìm ứng viên, rồi khoá từng dòng theo tên và xét lại: quét có khoá trên cả
 	# bảng sẽ chặn (hoặc deadlock với) phiếu đang ghi sổ cùng lúc.
 	ung = frappe.get_all(BILL, filters={"trang_thai": ["in", [t.CHO, t.DANG]], "bep": ["in", list(may)],
-		"cho_den": ["<=", luc]}, order_by="creation asc, name asc", limit_page_length=MOI_LUOT * 4, pluck="name")
+		"cho_den": ["<=", luc], **_trong(chi)}, order_by="creation asc, name asc", limit_page_length=MOI_LUOT * 4, pluck="name")
 	ra = []
 	for ten in ung:
 		if len(ra) >= MOI_LUOT:
@@ -349,8 +361,10 @@ def danh_sach(ngay=None, bep=None):
 		for i in frappe.get_all("Material Request Item", filters={"parent": ["in", phieu]},
 				fields=["parent", "item_name", "item_code", "qty"], order_by="parent, idx", limit_page_length=0):
 			mon.setdefault(i.parent, []).append(i)
+		meta = frappe.get_meta("Material Request")  # hai ô này tạo trên site, không nằm trong mã
+		co = [f for f in ("bo_phan_yeu_cau", "nguoi_yeu_cau") if meta.has_field(f)]
 		tt = {p.name: p for p in frappe.get_all("Material Request", filters={"name": ["in", phieu]},
-			fields=["name", "schedule_date", "bo_phan_yeu_cau", "nguoi_yeu_cau", "docstatus"], limit_page_length=0)}
+			fields=["name", "schedule_date", "docstatus"] + co, limit_page_length=0)}
 	anh = _anh_mon({i.item_code for ds_mon in mon.values() for i in ds_mon})
 	for d in ds:
 		p, m = tt.get(d.phieu) or {}, mon.get(d.phieu) or []
@@ -433,7 +447,7 @@ def in_thu(bep):
 	_kiem(QUYEN_CAI, "Chỉ bếp trưởng, quản lý sản xuất và giám đốc in thử được.")
 	if bep not in _bep_bat():
 		frappe.throw("Bật máy in của bếp này trước rồi in thử.")
-	_them("", bep, t.THU, 1 + frappe.db.count(BILL, {"bep": bep, "loai": t.THU}), frappe.session.user)
+	_them("", bep, t.THU, 1, frappe.session.user)
 	return {"cau": "Đã xếp tờ in thử, giấy ra sau vài giây."}
 
 
@@ -454,7 +468,7 @@ def tao_khoa():
 # ------------------------------------------------------------- lịch
 
 
-def kiem_ket():
+def kiem_ket(chi=None):
 	"""Mỗi 5 phút: bill chờ quá KET_PHUT phút thì báo Zalo một lần cho mỗi đợt kẹt.
 
 	Dùng cùng tin nhận với "Yêu cầu sản xuất mới": đúng những người cần quay lại đọc phiếu trên Zalo."""
@@ -464,7 +478,7 @@ def kiem_ket():
 	for bep in _bep_bat():
 		try:
 			ds = frappe.get_all(BILL, filters={"bep": bep, "trang_thai": ["in", [t.CHO, t.DANG]], "loai": ["!=", t.THU],
-				"creation": ["<=", moc]}, fields=["name", "phieu", "loi", "creation"], order_by="creation asc, name asc", limit_page_length=0)
+				"creation": ["<=", moc], **_trong(chi)}, fields=["name", "phieu", "loi", "creation"], order_by="creation asc, name asc", limit_page_length=0)
 			if not ds:
 				continue
 			kenh_zalo.bao("viec", "san_xuat", "Bill %s chưa in được" % bep, soan_tin_ket(ds),
@@ -484,6 +498,6 @@ def soan_tin_ket(ds):
 		"Đọc phiếu trên Zalo trong lúc chờ. Máy in chạy lại thì bill tự ra, không cần bấm in lại."]
 
 
-def don_so():
+def don_so(chi=None):
 	"""Mỗi ngày: xoá dòng sổ bill quá GIU_NGAY ngày đã xong. Đây là sổ in, không phải chứng từ."""
-	frappe.db.delete(BILL, {"creation": ["<", add_days(nowdate(), -GIU_NGAY)], "trang_thai": ["in", [t.DA, t.BO]]})
+	frappe.db.delete(BILL, {"creation": ["<", add_days(nowdate(), -GIU_NGAY)], "trang_thai": ["in", [t.DA, t.BO]], **_trong(chi)})
