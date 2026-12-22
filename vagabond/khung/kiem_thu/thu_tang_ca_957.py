@@ -34,6 +34,7 @@ def _o_lai():
 	la("ca qua đêm", tc.phut_o_lai(_r("2026-12-16 03:00:00", gio_ra="02:00"), _cd()), 60)
 	la("tối đa 4 giờ", tc.phut_o_lai(_r("2026-12-16 05:00:00"), _cd()), 240)
 	la("giờ sửa đè giờ chấm", tc.phut_o_lai(_r("2026-12-15 23:47:00", sua_ra="2026-12-15 22:20:00"), _cd()), 20)
+	la("vào sau giờ hết ca (Codex 955): chỉ tính từ giờ vào", tc.phut_o_lai(_r("2026-12-15 23:45:00", sua_vao="2026-12-15 23:00:00", sua_ra="2026-12-15 23:45:00"), _cd()), 45)
 	la("ra sớm, chưa ra, phát sinh", [tc.phut_o_lai(r, _cd()) for r in (_r("2026-12-15 21:00:00"), _r(), _r("2026-12-15 23:47:00", phat_sinh=1))], [0, 0, 0])
 
 

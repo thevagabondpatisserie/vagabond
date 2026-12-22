@@ -43,7 +43,10 @@ def phut_o_lai(r, cd):
 	vao, ra = cc.gio_dung(r, cd)
 	if not kt or not vao or not ra or ra <= kt:
 		return 0
-	return min(cc.TC_CA_PHUT, int((ra - kt).total_seconds() // 60))
+	tu = max(kt, vao)  # vào sau giờ hết ca thì chỉ tính từ lúc vào (Codex 955)
+	if ra <= tu:
+		return 0
+	return min(cc.TC_CA_PHUT, int((ra - tu).total_seconds() // 60))
 
 
 def lam_tron(phut):
