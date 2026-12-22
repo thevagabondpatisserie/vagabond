@@ -381,6 +381,30 @@ def _ghi_chi_phi(viec, mo_hinh, r):
 		pass
 
 
+class CoHan:
+	"""requests có HẠN TỔNG: mọi lời gọi qua nó, kể cả đọc danh sách mô hình và gọi lại khi đổi mô hình
+	trong goi(), chỉ được chờ phần thời gian còn lại tới het_luc. Hết giờ thì ném rq.Timeout như một
+	lần chờ quá lâu bình thường, không đưa timeout âm cho requests (Codex #952).
+
+	timeout của requests tính cho TỪNG lời gọi, nên một lượt goi() đổi mô hình có thể chờ gấp mấy lần."""
+
+	def __init__(self, rq, het_luc, dong_ho):
+		self._rq, self._het_luc, self._dong_ho = rq, het_luc, dong_ho
+
+	def _goi(self, ham, *a, **k):
+		con = self._het_luc - self._dong_ho()
+		if con < 1:
+			raise self._rq.Timeout("het han tong")
+		k["timeout"] = min(k.get("timeout") or con, con)
+		return ham(*a, **k)
+
+	def get(self, *a, **k):
+		return self._goi(self._rq.get, *a, **k)
+
+	def post(self, *a, **k):
+		return self._goi(self._rq.post, *a, **k)
+
+
 def goi(rq, khoa, mo_hinh, dung_than, cho, api="https://api.anthropic.com/v1/messages", viec="khac"):
 	"""Gọi /v1/messages. Mô hình không có (bị ngừng) thì tự gọi lại MỘT lần bằng
 	bản thay thế, ghi cảnh báo. Trả (phản hồi, tên mô hình thật đã dùng).

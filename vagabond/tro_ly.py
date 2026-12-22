@@ -218,7 +218,7 @@ def _nem_loi_mo_hinh(r, mo_hinh):
 		title="Trợ lý không gọi được mô hình")
 
 
-def _chon_bang_ai(c, cau_hoi, man, so_tay):
+def _chon_bang_ai(c, cau_hoi, man, so_tay, rq):
 	"""Mô hình rẻ đọc mục lục, chọn mục và màn. Trả None khi không dùng được (nơi gọi dùng phép
 	chọn theo chữ). Chạm trần chi hay hết số dư thì báo luôn: bước sau cũng sẽ dừng y như vậy."""
 	khoa = key(c, "tro_ly_khoa")
@@ -227,7 +227,7 @@ def _chon_bang_ai(c, cau_hoi, man, so_tay):
 	chu, bang = tro_ly_ai_thuan.muc_luc(so_tay)
 	nguoi = ("Màn đang mở: %s\n" % man if man else "") + "Câu hỏi: " + cau_hoi
 	try:
-		r, mo_hinh = mo_hinh_ai.goi(requests, khoa, mo_hinh_ai.MO_HINH_DOC_ANH,
+		r, mo_hinh = mo_hinh_ai.goi(rq, khoa, mo_hinh_ai.MO_HINH_DOC_ANH,
 			lambda m: mo_hinh_ai.than_yeu_cau(m, tro_ly_ai_thuan.LUAT_CHON + chu, nguoi, DAI_CHON_MUC, NHIET_DO),
 			CHO_CHON_MUC, API, viec="tro_ly_huong_dan")
 	except (requests.Timeout, requests.ConnectionError) as e:
@@ -241,7 +241,7 @@ def _chon_bang_ai(c, cau_hoi, man, so_tay):
 	return tro_ly_ai_thuan.doc_chon(mo_hinh_ai.doc_chu(r.json()), bang)
 
 
-def _goi_mo_hinh(c, cau_hoi, tu_lieu, man, cho=CHO_MO_HINH):
+def _goi_mo_hinh(c, cau_hoi, tu_lieu, man, rq=requests):
 	khoa = key(c, "tro_ly_khoa")
 	if not khoa:
 		frappe.throw("Chưa khai khoá API cho trợ lý trong màn Cài đặt.")
@@ -253,9 +253,9 @@ def _goi_mo_hinh(c, cau_hoi, tu_lieu, man, cho=CHO_MO_HINH):
 	# neu gui, nen than_yeu_cau tu bo. Chong bia van dua vao LUAT va tu lieu.
 	# v746: mo hinh bi ngung thi goi() tu goi lai bang ban thay the.
 	try:
-		r, mo_hinh = mo_hinh_ai.goi(requests, khoa, mo_hinh,
+		r, mo_hinh = mo_hinh_ai.goi(rq, khoa, mo_hinh,
 			lambda m: mo_hinh_ai.than_yeu_cau(m, LUAT + tu_lieu, nguoi, DAI_TRA_LOI, NHIET_DO),
-			cho, API, viec="tro_ly_huong_dan")
+			CHO_MO_HINH, API, viec="tro_ly_huong_dan")
 	except (requests.Timeout, requests.ConnectionError) as e:
 		# 03/10/2026 v556: truoc day dung TIMEOUT chung 12 giay cua lib. Tu
 		# khi co so tay (v554) tu lieu dai hon nen cau tra loi hay qua 12 giay,
@@ -270,6 +270,7 @@ def _goi_mo_hinh(c, cau_hoi, tu_lieu, man, cho=CHO_MO_HINH):
 @frappe.whitelist()
 def hoi(cau_hoi=None, man=None):
 	"""Hỏi trợ lý một câu về cách dùng app. CHỈ ĐỌC sổ tay, không chạm dữ liệu."""
+	bat_dau = time.monotonic()
 	_quyen()
 	cau_hoi = str(cau_hoi or "").strip()[:DAI_CAU_HOI]
 	if not cau_hoi:
@@ -281,8 +282,12 @@ def hoi(cau_hoi=None, man=None):
 
 	A = tro_ly_ai_thuan
 	st = tro_ly_so_tay.so_tay()
-	bat_dau = time.monotonic()
-	chon = _chon_bang_ai(c, cau_hoi, man, st)
+
+	def co_han(giay):
+		# Hạn của cả bước, không bao giờ quá hạn chung tính từ lúc nhận câu hỏi.
+		return mo_hinh_ai.CoHan(requests, min(time.monotonic() + giay, bat_dau + CHO_CA_HAI), time.monotonic)
+
+	chon = _chon_bang_ai(c, cau_hoi, man, st, co_han(CHO_CHON_MUC))
 	du_phong = chon is None
 	if du_phong:
 		chon = {"muc": tro_ly_so_tay.chon_muc(cau_hoi, st), "man": [], "trong_app": True, "linh_vuc": ""}
@@ -305,8 +310,7 @@ def hoi(cau_hoi=None, man=None):
 	# da chon (Codex #412: tran 9000 ky tu co the cat bot muc cuoi).
 	tu_lieu, da_goi = tro_ly_so_tay.dong_goi_tu_lieu(chon["muc"])
 	nut = A.nut_theo_man(st, chon["man"])
-	tra_loi, mo_hinh = _goi_mo_hinh(c, cau_hoi, (tu_lieu or "(sổ tay không có mục nào)") + "\n\n" + A.khoi_man(chon["man"], nut), man,
-		min(CHO_MO_HINH, CHO_CA_HAI - (time.monotonic() - bat_dau)))
+	tra_loi, mo_hinh = _goi_mo_hinh(c, cau_hoi, (tu_lieu or "(sổ tay không có mục nào)") + "\n\n" + A.khoi_man(chon["man"], nut), man, co_han(CHO_MO_HINH))
 	loai, tra_loi = A.chot_tra_loi(tra_loi, bool(da_goi), linh_vuc, chon["man"], nut)
 	if du_phong and loai != A.SO_TAY:
 		frappe.throw(CAU_CHUA_TRA_DUOC, title="Trợ lý đang bận")
