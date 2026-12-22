@@ -522,13 +522,36 @@ Từ khoá: cài đặt hồ sơ nhân sự, mục bắt buộc, ẩn mục, né
 | Kế toán, giám đốc | Nhân sự, Cài đặt nhân sự, nhóm Hồ sơ nhân sự | [[Lưu cài đặt]] |
 
 **Các bước**
-1. Bấm từng mục (ví dụ Giấy khám sức khoẻ), chọn Bắt buộc, Không bắt buộc hoặc Ẩn.
+1. Bấm từng mục (ví dụ Giấy khám sức khoẻ), chọn Bắt buộc, Bổ sung trong 30 ngày, Không bắt buộc hoặc Ẩn.
 2. Ghi cạnh dài và dung lượng ảnh, số ngày nhắc, số ngày giữ giấy tờ sau khi nghỉ việc.
 3. Bấm [[Lưu cài đặt]].
 
 **Lưu ý**
+- Mục người mới hay chuẩn bị không kịp thì chọn Bổ sung trong 30 ngày: xem mục Bổ sung hồ sơ trong 30 ngày sau khi vào làm.
 - Ô để trống dùng mặc định: 1.600 điểm ảnh, 500 KB, nhắc 1 ngày, giữ 30 ngày, nhắc hết hạn 30 ngày.
 - Ghi 0 ngày nhắc là không nhắc. Ngày sinh luôn bắt buộc vì hồ sơ Nhân viên cần.
+
+## Bổ sung hồ sơ trong 30 ngày sau khi vào làm
+Từ khoá: bổ sung hồ sơ, 30 ngày, hồ sơ còn thiếu, nhắc hồ sơ, quá hạn hồ sơ, đi làm gấp, email nhận bảng lương
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc chọn mức; nhân viên bổ sung | Cài đặt nhân sự, nhóm Hồ sơ nhân sự; Chấm công | [[Lưu cài đặt]] [[Lưu phần này]] |
+
+**Kế toán, giám đốc**
+1. Mở Cài đặt nhân sự, bấm Mục hồ sơ bắt buộc và ẩn, bấm mục cần (ví dụ Sơ yếu lý lịch), chọn Bổ sung trong 30 ngày.
+2. Bấm [[Lưu cài đặt]]. Chưa chọn mức này cho mục nào thì mục đó giữ như cũ.
+
+**Nhân viên**
+1. Thiếu các mục này vẫn bấm được [[Gửi duyệt]] và đi làm.
+2. Mở Chấm công, bấm thẻ Hồ sơ còn thiếu ở đầu màn.
+3. Bấm phần có nhãn Bổ sung sau, điền hoặc tải tệp, bấm [[Lưu phần này]]. Đủ hết thì thẻ tự mất.
+
+**Lưu ý**
+- Hạn là 30 ngày từ ngày vào làm. Người vào làm từ trước thì tính từ ngày lưu mức này hoặc ngày được mời làm hồ sơ, lấy ngày muộn hơn.
+- Quá hạn thẻ đổi sang đỏ và vẫn nhắc. Máy không chặn chấm công.
+- Người mời bằng số điện thoại chưa có email cũng được nhắc, để nhận bảng lương và hợp đồng gửi ký.
+- Hồ sơ đã duyệt chỉ điền thêm ô còn trống. Tải nhầm tệp thì báo Kế toán.
 
 ## Đánh giá thử việc và báo Phòng Nhân sự ký hợp đồng
 Từ khoá: thử việc, đánh giá thử việc, pass thử việc, đạt thử việc, ký hợp đồng chính thức, kết thúc thử việc, Adecco, Phòng Nhân sự

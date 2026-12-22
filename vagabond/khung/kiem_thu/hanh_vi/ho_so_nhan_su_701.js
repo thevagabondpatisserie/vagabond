@@ -402,7 +402,7 @@ async function mo(vai, k) { TRA = k; MOI = null; var m = dungMoi(vai); await m.g
   });
 
   await ca('v793 Codex #741: hồ sơ duyệt thay theo iPOS còn thiếu: có lời đồng ý, câu bổ sung; ô đã có khoá, ô trống sửa được; tệp đã có không tải lại, không xoá; tệp thiếu tải được', async function () {
-    var k = kq('Đã duyệt', { bo_sung: 1, quyen: { luu: 1, gui: 0, duyet: 0, tra_lai: 0 }, thieu: ['Đồng ý cho dùng thông tin hồ sơ', 'Căn cước: ảnh căn cước hai mặt'] });
+    var k = kq('Đã duyệt', { bo_sung: 1, nguon: 'iPOS HRM', quyen: { luu: 1, gui: 0, duyet: 0, tra_lai: 0 }, thieu: ['Đồng ý cho dùng thông tin hồ sơ', 'Căn cước: ảnh căn cước hai mặt'] });
     k.phan.forEach(function (p) { p.sua = p.k === 'cccd' ? 1 : 0; });
     k.ho_so.so_cccd = '079000000412'; k.ho_so.tep = { cccd_1: { ten: 'phan-gia-huy-cccd-1.jpg', kb: 312, loai: 'anh' } };
     var m = await mo([], k);

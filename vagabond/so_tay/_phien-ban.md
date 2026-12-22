@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v943
+- Bổ sung hồ sơ trong 30 ngày sau khi vào làm
+- Cài đặt nhân sự: mục hồ sơ bắt buộc, ẩn và nén ảnh
+Mới: Mục hồ sơ có thêm mức Bổ sung trong 30 ngày: thiếu vẫn gửi duyệt và đi làm được, màn Chấm công nhắc tới khi bổ sung đủ. | Bổ sung hồ sơ trong 30 ngày sau khi vào làm
+Việc Kế toán / Thu mua: Mở Cài đặt nhân sự, nhóm Hồ sơ nhân sự, chọn Bổ sung trong 30 ngày cho từng mục cần, rồi bấm Lưu cài đặt. | Bổ sung hồ sơ trong 30 ngày sau khi vào làm
+
 ## v940
 - Lên đơn event, tea break có chi tiết gói
 - Xem event sắp tới và khách đổi gì
