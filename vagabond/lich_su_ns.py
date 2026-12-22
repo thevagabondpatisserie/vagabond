@@ -370,6 +370,13 @@ def viec(vai):
 	return [d]
 
 
+def mot_dong(x, ma=""):
+	"""THUẦN: MỘT khuôn dòng lịch sử cho danh sách, hồ sơ từng người và tệp tính lương (Codex #925: hai nơi tự
+	dựng thì hồ sơ thiếu ngày hiệu lực)."""
+	return {"luc": str(x["luc"])[:16], "nhan_vien": x["nhan_vien"], "ma": ma, "ho_ten": x["ho_ten"], "muc": x["muc"], "ten_muc": x["ten_muc"],
+		"cu": x["cu"] or "", "moi": x["moi"] or "", "nguon": x["nguon"], "hieu_luc": str(x["hieu_luc"] or "")[:10]}
+
+
 def ds(tu=None, den=None, nhan_vien=None, chi_nv=None, gioi_han=0):
 	"""Dòng lịch sử ĐÃ ĐỔI, mới trước. tu, den: ngày (gồm cả hai đầu)."""
 	loc = [[DT, "trang_thai", "=", DA_DOI]]

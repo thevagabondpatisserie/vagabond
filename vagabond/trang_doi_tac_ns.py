@@ -255,8 +255,7 @@ def chi_tiet(token=None, nhan_vien=None, thang=None):
 	if ky["khoa"]:
 		ls = [x for x in d["thay_doi"] if x["nhan_vien"] == nhan_vien]
 	else:
-		ls = [{"luc": str(x.luc)[:16], "ten_muc": x.ten_muc, "cu": x.cu or "", "moi": x.moi or "", "nguon": x.nguon}
-			for x in lich_su_ns.ds(nhan_vien=nhan_vien, gioi_han=50)]
+		ls = [lich_su_ns.mot_dong(x, n["ma"]) for x in lich_su_ns.ds(nhan_vien=nhan_vien, gioi_han=50)]
 	_nk(p.name, p.email, "Xem hồ sơ", n["ma"])
 	return {"ok": 1, "nguoi": dict(n, thieu=bang_ns.thieu_gi(n)), "cham": d["cham"].get(nhan_vien) or {}, "lich_su": ls}
 

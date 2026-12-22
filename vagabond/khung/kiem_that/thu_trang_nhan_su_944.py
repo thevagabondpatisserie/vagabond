@@ -109,6 +109,11 @@ def _hieu_luc():
 	la("ngày hiệu lực trên lịch sử", (r.get("loai_nv"), r.get("luong"), r.get("noi_o")), (str(hl), str(hl), ""))
 	d = bang_ns.du_lieu(str(bd._hom_nay())[:7], chi_ma=[], chi_nv=nv)
 	la("ngày trên tệp", sorted({k[0] for k, _c in tm.dong_doi(d["thay_doi"])}), sorted({str(hl), str(bd._hom_nay())}))
+	mo = getattr(tr.chi_tiet, "__wrapped__", tr.chi_tiet)
+	with patch.object(tr, "_phien", lambda t: frappe._dict(name="THU", email="thu@example.com")), patch.object(tr, "_nk", lambda *a: None), \
+			patch.object(tr, "_lay", lambda t: (d, {"khoa": 0})):
+		ct = {x["muc"]: x["hieu_luc"] for x in mo("thu", nv[0], str(bd._hom_nay())[:7])["lich_su"]}
+	la("mở từng người cũng có ngày hiệu lực", (ct.get("luong"), ct.get("noi_o")), (str(hl), ""))
 	dau = bd._hom_nay().replace(day=1)
 	goc = {"den": hl.replace(day=1) - datetime.timedelta(days=1), "so": 0}
 	frappe.db.set_value(hs_m.DT, hs[0], "phep_ipos", json.dumps({"moc": {LOAI["ma"]: {"den": str(goc["den"]), "so": 0}}}))

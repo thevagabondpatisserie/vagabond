@@ -319,6 +319,16 @@ def _ngay_hieu_luc():
 		la("cột Effective Date", [str(c.value)[:10] for h in ws.iter_rows(min_row=12, min_col=69, max_col=69) for c in h if c.value], ["2026-11-15", "2026-12-01", "2026-12-22"])
 
 
+@ca("v957 lịch sử ở danh sách và ở hồ sơ từng người cùng một khuôn dòng, đủ ngày hiệu lực; không nơi nào tự dựng dòng riêng")
+def _mot_khuon_dong():
+	x = {"luc": dt.datetime(2026, 12, 22, 9, 0, 5), "nhan_vien": "NV1", "ho_ten": "Người Thử", "muc": "luong", "ten_muc": "Lương", "cu": None, "moi": "9 đ",
+		"nguon": ls.NGUON_PHIEU, "hieu_luc": D(2026, 12, 1)}
+	r = ls.mot_dong(x, "VG071")
+	la("ngày hiệu lực, ngày sửa, ô trống", (r["hieu_luc"], r["luc"], r["cu"], r["ma"]), ("2026-12-01", "2026-12-22 09:00", "", "VG071"))
+	la("sửa hồ sơ thường", ls.mot_dong(dict(x, hieu_luc=None))["hieu_luc"], "")
+	la("hai nơi cùng gọi", [_doc(p).count("mot_dong(") for p in ("vagabond/bang_ns.py", "vagabond/trang_doi_tac_ns.py")], [1, 1])
+
+
 @ca("v957 Excel: cột ngày hiện đúng số ngày của tháng; cột nào có số thì không bị ẩn, kể cả email và tài khoản ở trang Changed data")
 def _excel_cot_an():
 	if not _co_openpyxl():
