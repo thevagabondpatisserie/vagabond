@@ -27,6 +27,7 @@ body{font:400 16px/1.5 BVP,sans-serif;font-feature-settings:"tnum";color:var(--m
 .hai{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.hai>*{min-width:0}
 .k{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--ke)}.k:first-of-type{border:0}.k span{color:var(--c2)}.k b{font-weight:600;text-align:right;white-space:nowrap}.k.to b,.k.to span{font-size:18px;color:var(--muc);font-weight:600}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}.chip{min-height:44px;padding:0 13px;border-radius:999px;background:rgba(255,255,255,.7);border:1px solid var(--vien);color:var(--c2);display:inline-flex;gap:8px;align-items:center;font-size:15px}
+@media(max-width:480px){.loc .chips{gap:4px}.loc .chip{padding:0 10px;font-size:14px}}
 .chip.on{border:1.5px solid var(--muc);color:var(--muc);font-weight:600;background:radial-gradient(60px 40px at 100% 0,rgba(79,219,242,.55),transparent),#fff}
 .nutc,.vien{min-height:52px;border-radius:999px;font-weight:600;font-size:16px;padding:0 24px;display:inline-flex;align-items:center;justify-content:center;text-align:center}
 .nutc{background:var(--muc);color:#fff;width:100%}.vien{border:1px solid var(--muc);width:100%;margin-top:10px}button[disabled]{opacity:.5;cursor:default}
@@ -176,7 +177,7 @@ function veDs() {
   than = '<div data-dong="1" style="margin-top:8px">' + than + '</div>' + (ra.length > S.hien ? '<button type="button" class="vien" data-them="1">Xem thêm ' + (ra.length - S.hien) + ' dòng</button>' : '');
   var cu = cho.querySelector('[data-tim]');
   if (cu) { cho.querySelector('[data-loc]').innerHTML = chip; cho.querySelector('[data-kq]').innerHTML = than; return; }
-  cho.innerHTML = '<div data-loc="1">' + chip + '</div><input class="nhap" type="search" data-tim="1" aria-label="Tìm chứng từ" placeholder="Tìm số hoá đơn, ngày" value="' + h(S.tim) + '"><div data-kq="1">' + than + '</div>';
+  cho.innerHTML = '<div data-loc="1" class="loc">' + chip + '</div><input class="nhap" type="search" data-tim="1" aria-label="Tìm chứng từ" placeholder="Tìm số hoá đơn, ngày" value="' + h(S.tim) + '"><div data-kq="1">' + than + '</div>';
 }
 function tepHtml(b) {
   return '<section class="kinh"><h3>Tệp đã gửi</h3>' + (b.tep.length ? b.tep.map(function (f) { return '<div class="k"><span style="min-width:0;overflow-wrap:anywhere;color:var(--muc)">' + h(f.ten) + '</span><b style="font-weight:400">' + luc(f.luc) + '</b></div>'; }).join('') : '<p class="nhe">Chưa có tệp nào.</p>') +

@@ -36315,7 +36315,7 @@ function dcTien(v, t) { return money(v) + ' ' + (t === 'VND' ? 'đ' : t); }
 function dcTong(tong, cot) { return Object.keys(tong || {}).map(function (t) { return dcTien(cot ? tong[t][cot] : tong[t], t); }).join(' · ') || '0 đ'; }
 function dcLuc(s) { var m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}:\d{2})/.exec(s || ''); return m ? m[4] + ' ' + m[3] + '/' + m[2] : ''; }
 /* Một câu nói việc đang ở đâu, dưới tên nhà cung cấp. */
-function dcCau(r) {
+function dcCauNcc(r) {
   if (r.chip === 'chua_gui') return 'Chưa gửi đối chiếu';
   if (r.chip === 'xong') return 'Xác nhận lúc ' + dcLuc(r.tra_loi_luc);
   if (r.chip === 'doi') return 'Đã xác nhận nhưng sổ vừa đổi, xem lại rồi gửi lại';
@@ -36348,7 +36348,7 @@ async function scrDoiChieuNcc() {
   if (!kq.dong.length) html += '<div class="emp">Không có nhà cung cấp nào theo bộ lọc. Bấm "Tất cả" hoặc chọn kỳ khác.</div>';
   html += kq.dong.map(function (r, i) {
     return '<div class="card" role="button" tabindex="0" data-phim="1" data-dcmo="' + i + '" style="padding:14px;cursor:pointer"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><b style="min-width:0;overflow-wrap:anywhere">' + h(r.ten) + '</b>' + dcChip(r) + '</div>' +
-      '<div style="font-size:18px;font-weight:700;margin:4px 0 2px">' + h(dcTong(r.tong, 'cuoi')) + '</div><div style="font-size:13px">' + h(dcCau(r)) + (r.so_tep ? ' · ' + r.so_tep + ' tệp' : '') + '</div></div>';
+      '<div style="font-size:18px;font-weight:700;margin:4px 0 2px">' + h(dcTong(r.tong, 'cuoi')) + '</div><div style="font-size:13px">' + h(dcCauNcc(r)) + (r.so_tep ? ' · ' + r.so_tep + ' tệp' : '') + '</div></div>';
   }).join('');
   if (dcLoc.trang || kq.con_nua) html += '<div style="display:flex;gap:8px"><button class="btn gh" id="dcTruoc" ' + (dcLoc.trang ? '' : 'disabled') + '>Trang trước</button><button class="btn gh" id="dcSau" ' + (kq.con_nua ? '' : 'disabled') + '>Trang sau</button></div>';
   var b = frame('Công nợ phải trả', html), lai = function () { go(scrNoPhaiTra, true); };
@@ -36421,7 +36421,7 @@ async function scrDoiChieuCt(ts) {
   var khoa = { cong_ty: r.cong_ty, ky: r.ky, ncc: r.ncc }, lai = function () { go(function () { return scrDoiChieuCt(khoa); }, true); };
   var nutGui = { chua_gui: 'Gửi email đối chiếu', cho: 'Gửi nhắc lại', lech: 'Trả lời và gửi lại', doi: 'Gửi lại số mới' }[r.chip];
   var html = '<div class="card" style="padding:14px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><b style="font-size:17px;min-width:0;overflow-wrap:anywhere">' + h(r.ten) + '</b>' + dcChip(r) + '</div>' +
-    '<div style="font-size:13px;margin:4px 0 12px">' + h(r.ten_ky) + ' · ' + h(dcCau(r)) + (r.nguoi_gui ? ' · người gửi ' + h(r.nguoi_gui) : '') + '</div>' +
+    '<div style="font-size:13px;margin:4px 0 12px">' + h(r.ten_ky) + ' · ' + h(dcCauNcc(r)) + (r.nguoi_gui ? ' · người gửi ' + h(r.nguoi_gui) : '') + '</div>' +
     (nutGui && r.khoi.length ? '<button class="btn" id="dcGui">' + nutGui + '</button>' : '') +
     '<div style="display:flex;gap:8px;margin-top:8px">' + (r.khoi.length ? '<button class="btn gh" id="dcLink" style="flex:1;min-width:0">Chép link Zalo</button>' : '') + '<button class="btn gh" id="dcPdf" style="flex:1;min-width:0">Tải biên bản</button></div></div>';
   html += dcTraLoiHtml(r);
