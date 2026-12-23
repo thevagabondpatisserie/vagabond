@@ -695,6 +695,11 @@ function nhpNhac(x) {
   return '<div style="font-size:12.5px;line-height:1.5;padding:0 12px 8px">' + ra.join('<br>') + '</div>';
 }
 
+/* v991: hãng và quy cách đã đặt, để Kho nhận đúng hàng (một mã có nhiều hãng). */
+function nhpHang(x) {
+  return x.hang ? '<div style="font-size:14px;font-weight:700;color:#0B7C93;line-height:1.4;word-break:break-word">' + h(x.hang) + '</div>' : '';
+}
+
 function nhpBaSo(x) {
   function o(nhan, gt, mau, dam) {
     return '<div style="flex:1;min-width:0;text-align:center">' +
@@ -721,7 +726,7 @@ async function scrNhpDon(don) {
     anh1: '', anh2: '', scan: '',
     lines: (d.mon || []).map(function (m) {
       return {
-        dong: m.dong, code: m.ma, nm: m.ten, uom: m.dvt, wh: m.kho,
+        dong: m.dong, code: m.ma, nm: m.ten, hang: m.hang || '', uom: m.dvt, wh: m.kho,
         dat: m.sl_dat, daNhan: m.sl_da_nhan, con: m.sl_con,
         /* MAC DINH BANG CON LAI. Day la chot chan chong nhap trung lo.
            v930: hàng cân thì để 0, kho cân rồi gõ số kí (hang_can.py). */
@@ -848,11 +853,11 @@ async function scrNhpDon(don) {
       if (het) {
         return '<div class="ic1" data-nr="' + i + '" style="opacity:.5">' +
           '<div class="ih"><div class="n">✓</div>' +
-          '<div class="in">' + h(x.nm) + '<div class="ig">' + h(x.code) + ' · đã nhận đủ ' + num(x.dat) + ' ' + h(x.uom) + '</div></div></div></div>';
+          '<div class="in">' + h(x.nm) + nhpHang(x) + '<div class="ig">' + h(x.code) + ' · đã nhận đủ ' + num(x.dat) + ' ' + h(x.uom) + '</div></div></div></div>';
       }
       return '<div class="ic1' + (x.ok ? ' ok' : '') + (nhkLaKhong(x) ? ' zero' : '') + '" data-nr="' + i + '">' +
         '<div class="ih"><div class="n">' + (i + 1) + '</div>' +
-        '<div class="in">' + h(x.nm) +
+        '<div class="in">' + h(x.nm) + nhpHang(x) +
         '<div class="ig">' + h(x.code) + ' · ' + h(shortWh(x.wh) || '') + '</div></div>' +
         nhkNutDem('data-nok', i, x.ok) + '</div>' +
         nhpBaSo({ sl_dat: x.dat, sl_da_nhan: x.daNhan, sl_con: x.con }) +

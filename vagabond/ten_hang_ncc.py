@@ -1,0 +1,318 @@
+# -*- coding: utf-8 -*-
+"""v991: một mã hàng, nhiều hãng. Hãng là TÊN HÀNG của nhà cung cấp trên dòng mua.
+
+Anh Việt chốt 23/12/2026 (theo Khải): nguyên liệu cùng tính chất dùng MỘT mã cho
+mua, kho, công thức. Hãng không đẻ ra mã mới. Vậy lúc đặt và lúc nhận phải nhìn
+thấy đang mua hãng nào, quy cách nào.
+
+Không lập danh mục hãng. Tên hàng nhà cung cấp đã có sẵn ở hai chỗ:
+  - MInvoice NCC Map: tên trên hoá đơn điện tử nối với Món, kèm đơn vị đã đối chiếu;
+  - hoá đơn mua đã ghi sổ: tên, đơn vị, hệ số, giá của từng lần mua.
+Tệp này ghép hai nguồn đó thành danh sách lựa chọn cho từng món. Tên được chọn
+nằm ở ô `vgb_hang_mua` trên dòng đơn mua; ERPNext tự chép ô cùng tên sang phiếu nhập.
+
+Ô này cố ý KHÁC tên với `ten_hang_ncc` của hoá đơn mua: ô kia là chữ nguyên văn trên
+hoá đơn điện tử, dung_lai_hddt và quy_cach_ncc so đúng từng chữ, không được để chữ
+trên đơn mua chảy sang.
+
+Phần THUẦN đứng trước vạch, phần chạm hệ đứng sau.
+"""
+
+import re
+
+import frappe
+from frappe.utils import add_days, cint, flt, nowdate
+
+O_HANG = "vgb_hang_mua"
+NHAN = "Hàng đặt: "
+# Giá và quy cách chỉ đọc hoá đơn trong khoảng này; tên cũ hơn chỉ còn nếu có trong ánh xạ.
+SO_NGAY_GIA = 365
+
+TRUONG_MOI = {
+	"Purchase Order Item": [
+		{"fieldname": O_HANG, "label": "Tên hàng nhà cung cấp", "fieldtype": "Data", "length": 140,
+			"insert_after": "item_name", "allow_on_submit": 0,
+			"description": "Hãng và quy cách đang đặt, đúng tên nhà cung cấp ghi. Máy điền theo lần mua gần nhất."},
+	],
+	"Purchase Receipt Item": [
+		{"fieldname": O_HANG, "label": "Tên hàng nhà cung cấp", "fieldtype": "Data", "length": 140,
+			"insert_after": "item_name", "read_only": 1,
+			"description": "Chép từ đơn mua, để Kho nhận đúng hãng đã đặt."},
+	],
+}
+
+
+# ================================================================== THUẦN
+
+
+def khoa(ten):
+	"""Khoá so tên hàng: gọn khoảng trắng, không phân biệt hoa thường, giữ dấu. THUẦN."""
+	return " ".join(str(ten or "").split()).casefold()
+
+
+def gom_lua_chon(anh_xa, hoa_don, don_vi, dvt_kho):
+	"""Ghép ánh xạ và hoá đơn thành lựa chọn của từng món. THUẦN.
+
+	anh_xa: [{ma, ten, ncc: [mã nhà cung cấp], dvt}].
+	hoa_don: MỚI NHẤT TRƯỚC [{ma, ten, ncc, dvt, cf, gia, ngay, dvt_kho}], `ma` là Món mà
+	ánh xạ hiện đang trỏ tới (hoá đơn cũ có thể còn mang mã cũ).
+	don_vi: {ma: {đơn vị: hệ số}}; dvt_kho: {ma: đơn vị kho}.
+	Trả {ma: [{ten, ncc, dvt, he_so, gia, ngay}]}, lần mua gần nhất đứng đầu. `gia` theo
+	MỘT đơn vị kho. Đơn vị không còn trên Món, hay hệ số đã đổi, thì bỏ trống đơn vị."""
+	ra = {}
+
+	def _dat(ma, ncc, ten):
+		return ra.setdefault(ma, {}).setdefault((ncc, khoa(ten)),
+			{"ten": str(ten).strip()[:140], "ncc": ncc, "dvt": "", "he_so": 0.0, "gia": 0.0, "ngay": ""})
+
+	for r in hoa_don or []:
+		if not khoa(r.get("ten")) or not r.get("ncc") or r.get("ma") not in dvt_kho:
+			continue
+		o = _dat(r["ma"], r["ncc"], r["ten"])
+		if o["ngay"]:
+			continue
+		o["ngay"] = str(r.get("ngay") or "")
+		cf = flt(r.get("cf"))
+		# Khác đơn vị kho (mã cũ tính Gram, mã chung tính ML) thì giá không so được.
+		if cf <= 0 or r.get("dvt_kho") != dvt_kho[r["ma"]]:
+			continue
+		o["gia"] = flt(r.get("gia")) / cf
+		if abs(flt((don_vi.get(r["ma"]) or {}).get(r.get("dvt"))) - cf) < 1e-6:
+			o["dvt"], o["he_so"] = r["dvt"], cf
+	for a in anh_xa or []:
+		if not khoa(a.get("ten")) or a.get("ma") not in dvt_kho:
+			continue
+		for ncc in a.get("ncc") or []:
+			o = _dat(a["ma"], ncc, a["ten"])
+			hs = flt((don_vi.get(a["ma"]) or {}).get(a.get("dvt")))
+			# Đơn vị người đã đối chiếu thắng đơn vị đọc từ hoá đơn cũ.
+			if a.get("dvt") and hs > 0:
+				o["dvt"], o["he_so"] = a["dvt"], hs
+	return {ma: sorted(sorted(ds.values(), key=lambda x: khoa(x["ten"])), key=lambda x: x["ngay"], reverse=True)
+		for ma, ds in ra.items()}
+
+
+def mac_dinh(lua_chon, ncc):
+	"""Tên điền sẵn: lần mua gần nhất của đúng nhà cung cấp. Nhóm chưa có nhà cung cấp
+	thì lấy lần mua gần nhất của bất kỳ nhà nào. Không có thì None. THUẦN."""
+	for o in lua_chon or []:
+		if not ncc or o["ncc"] == ncc:
+			return o
+	return None
+
+
+def tim(lua_chon, ten, ncc):
+	"""Lựa chọn đúng tên và đúng nhà cung cấp, không có thì None. THUẦN."""
+	k = khoa(ten)
+	for o in lua_chon or []:
+		if k and o["ncc"] == ncc and khoa(o["ten"]) == k:
+			return o
+	return None
+
+
+def gia_mot_don_vi_kho(hang, lua_chon, gia_chung):
+	"""Giá đặt cho một đơn vị kho. THUẦN.
+
+	Món chỉ có một tên thì theo giá mua chung (gia_mua, #825: mọi màn một nguồn giá).
+	Có từ hai tên thì giá chung là giá của tên mua sau cùng, đặt cho tên kia là sai,
+	nên lấy giá lần mua gần nhất của chính tên đó."""
+	if hang and len(lua_chon or []) > 1 and flt(hang.get("gia")) > 0:
+		return flt(hang["gia"])
+	return flt(gia_chung)
+
+
+def cat_phan(cac_dong, phan):
+	"""Rải các phần (từng hãng) lên các dòng phiếu xin theo thứ tự. THUẦN.
+
+	cac_dong: [(tên dòng, lượng)], phan: [(khoá phần, lượng)], cùng đơn vị kho và cùng
+	tổng. Trả [(tên dòng, khoá phần, lượng)], bỏ lượng 0."""
+	ra, con = [], [[k, flt(sl)] for k, sl in phan or [] if flt(sl) > 1e-6]
+	for ten, sl in cac_dong or []:
+		can = flt(sl)
+		while can > 1e-6 and con:
+			lay = min(can, con[0][1])
+			ra.append((ten, con[0][0], round(lay, 6)))
+			can = round(can - lay, 6)
+			con[0][1] = round(con[0][1] - lay, 6)
+			if con[0][1] <= 1e-6:
+				con.pop(0)
+	return ra
+
+
+def don_vi_dat(sl_kho, hang, dvt, cf):
+	"""Đơn vị ghi trên đơn mua: quy cách của tên hàng nếu ra số chẵn, không thì giữ đơn vị
+	của phiếu xin. Trả (số lượng, đơn vị, hệ số). THUẦN."""
+	hs = flt((hang or {}).get("he_so"))
+	if hs > 0 and hang.get("dvt"):
+		sl = flt(sl_kho) / hs
+		if sl > 0 and abs(sl - round(sl)) < 1e-6:
+			return float(round(sl)), hang["dvt"], hs
+	cf = flt(cf) or 1.0
+	return round(flt(sl_kho) / cf, 6), dvt, cf
+
+
+def xep_dong_nhap(dong_nhap, ten, gia_kho, ten_dong_khac=()):
+	"""Thứ tự thử nối một dòng hoá đơn vào các dòng phiếu nhập cùng món. THUẦN.
+
+	Phiếu chỉ có một tên hàng (hay chưa ghi tên) thì giữ nguyên thứ tự cũ. Có từ hai tên:
+	đúng tên trước, rồi dòng chưa ghi tên, rồi dòng tên khác, sau cùng là dòng mà một dòng
+	hoá đơn khác gọi đúng tên. Cùng hạng thì dòng có giá gần giá hoá đơn hơn đứng trước."""
+	ds = list(dong_nhap or [])
+	if len({khoa(r.get(O_HANG)) for r in ds if khoa(r.get(O_HANG))}) < 2:
+		return ds
+	k, khac = khoa(ten), {khoa(x) for x in ten_dong_khac or () if khoa(x)} - {khoa(ten)}
+
+	def _hang(r):
+		t = khoa(r.get(O_HANG))
+		if k and t == k:
+			return 0
+		if not t:
+			return 1
+		return 3 if t in khac else 2
+
+	def _lech(r):
+		return abs(flt(r.get("rate")) / (flt(r.get("hs")) or flt(r.get("conversion_factor")) or 1.0) - flt(gia_kho))
+
+	return sorted(ds, key=lambda r: (_hang(r), round(_lech(r), 6)))
+
+
+def khong_gop(ten_hoa_don, dong_nhap):
+	"""Hai dòng hoá đơn khác tên hàng thì không gộp khi phiếu nhập cũng tách theo tên. THUẦN."""
+	return (len({khoa(t) for t in ten_hoa_don or () if khoa(t)}) > 1
+		and len({khoa(r.get(O_HANG)) for r in dong_nhap or () if khoa(r.get(O_HANG))}) > 1)
+
+
+_CO = re.compile(r"(\d+(?:[.,]\d+)?)\s*(kg|kilogram|gram|gr|g|ml|lít|lit|l)(?![a-zà-ỹ])", re.I)
+_SO = re.compile(r"(?<![\d.,])(\d{1,3})(?![\d.,%]|\s*%)")
+_DON_VI_DO = {"gram", "g", "gr", "kg", "kilogram", "ml", "lít", "lit", "l", "litre", "liter"}
+
+
+def quy_cach_trong_ten(ten):
+	"""Các lượng (gam hoặc ml) đọc được trong tên hàng. "Kem 12x1L" ra {1000, 12000}. THUẦN."""
+	chu, co = str(ten or ""), []
+	for m in _CO.finditer(chu):
+		so = float(m.group(1).replace(",", "."))
+		co.append(so * (1000 if m.group(2).lower() in ("kg", "kilogram", "lít", "lit", "l") else 1))
+	con = _CO.sub(" ", chu)
+	ra = {c for c in co if c > 0}
+	for m in _SO.finditer(con.replace("x", " ").replace("X", " ").replace("*", " ")):
+		if int(m.group(1)) > 1:
+			ra |= {c * int(m.group(1)) for c in co if c > 0}
+	return ra
+
+
+def lech_quy_cach(ten, dvt, he_so, dvt_kho):
+	"""Tên hàng ghi một cỡ, mà đơn vị đang khai trên Món ra cỡ khác. THUẦN.
+
+	Ca cần chặn: Món đã khai "Hộp" 1.000 ml, nhà cung cấp mới cũng ghi "Hộp" nhưng hộp
+	500 ml. Lấy hệ số cũ là nhập kho gấp đôi. Chỉ xét đơn vị đóng gói của món kho tính
+	theo gam hay ml, và chỉ khi tên CÓ ghi cỡ; sai số 5% (1 lít kem khoảng 1.000 gam)."""
+	if khoa(dvt_kho) not in ("gram", "g", "ml") or khoa(dvt) in _DON_VI_DO or flt(he_so) <= 0:
+		return False
+	co = quy_cach_trong_ten(ten)
+	return bool(co) and all(abs(c - flt(he_so)) > 0.05 * flt(he_so) for c in co)
+
+
+def mo_ta_moi(mo_ta, ten):
+	"""Mô tả dòng đơn mua có câu "Hàng đặt: ..." ở đầu, đổi tên thì thay câu cũ. THUẦN."""
+	cu = str(mo_ta or "")
+	cu = re.sub(r"^(<div>)?%s.*?(</div>|<br>|$)" % re.escape(NHAN), "", cu, count=1, flags=re.S)
+	if not khoa(ten):
+		return cu
+	dau = NHAN + frappe.utils.escape_html(str(ten).strip())
+	return "<div>%s</div>%s" % (dau, cu)
+
+
+# ============================================================ PHẦN CHẠM HỆ
+
+
+def lua_chon(cac_ma):
+	"""{mã món: [lựa chọn]} cho mọi nhà cung cấp đang dùng. Xem gom_lua_chon."""
+	cac_ma = sorted({m for m in cac_ma or [] if m})
+	if not cac_ma:
+		return {}
+	from vagabond.hd_dieu_chinh import sql_bo_to_chenh
+
+	dvt_kho = {i.name: i.stock_uom for i in frappe.get_all("Item", filters={"name": ["in", cac_ma]},
+		fields=["name", "stock_uom"], limit_page_length=0)}
+	don_vi = {m: {u: 1.0} for m, u in dvt_kho.items()}
+	for r in frappe.get_all("UOM Conversion Detail", filters={"parent": ["in", cac_ma], "parenttype": "Item"},
+			fields=["parent", "uom", "conversion_factor"], limit_page_length=0):
+		don_vi.setdefault(r.parent, {}).setdefault(r.uom, flt(r.conversion_factor))
+
+	ncc_theo_mst, mst_cua = {}, {}
+	for s in frappe.get_all("Supplier", filters={"disabled": 0}, fields=["name", "tax_id"],
+			order_by="name asc", limit_page_length=0):
+		mst = str(s.tax_id or "").strip().split("-")[0]
+		mst_cua[s.name] = mst
+		if mst:
+			ncc_theo_mst.setdefault(mst, []).append(s.name)
+
+	anh_xa = []
+	if frappe.db.exists("DocType", "MInvoice NCC Map"):
+		cot = ["supplier_mst", "ten_ncc", "item_code"]
+		if frappe.get_meta("MInvoice NCC Map").has_field("vgb_uom"):
+			cot.append("vgb_uom")
+		for a in frappe.get_all("MInvoice NCC Map", filters={"item_code": ["in", cac_ma], "ten_ncc": ["!=", ""]},
+				fields=cot, limit_page_length=0):
+			anh_xa.append({"ma": a.item_code, "ten": a.ten_ncc, "dvt": a.get("vgb_uom") or "",
+				"mst": str(a.supplier_mst or "").strip().split("-")[0]})
+
+	cot_huy = " and ifnull(pi.vgb_huy, 0) = 0" if frappe.db.has_column("Purchase Invoice", "vgb_huy") else ""
+	ten_ax = sorted({a["ten"] for a in anh_xa}) or [""]
+	hd = frappe.db.sql("""select pii.item_code as ma, pii.ten_hang_ncc as ten, pi.supplier as ncc, pii.uom as dvt,
+			pii.conversion_factor as cf, pii.base_rate as gia, pi.posting_date as ngay, pii.stock_uom as dvt_kho
+		from `tabPurchase Invoice Item` pii join `tabPurchase Invoice` pi on pi.name = pii.parent
+		where pi.docstatus = 1 and ifnull(pii.ten_hang_ncc, '') != '' and pi.posting_date >= %(tu)s
+			and (pii.item_code in %(ma)s or pii.ten_hang_ncc in %(ten)s)""" + cot_huy + sql_bo_to_chenh("pi") + """
+		order by pi.posting_date desc, pi.creation desc, pii.idx asc""",
+		{"tu": add_days(nowdate(), -SO_NGAY_GIA), "ma": tuple(cac_ma), "ten": tuple(ten_ax)}, as_dict=True)
+
+	# Món hiện hành của (MST, tên) theo ánh xạ, kể cả tên đã chuyển sang món ngoài danh sách hỏi.
+	tro = {(a["mst"], khoa(a["ten"])): a["ma"] for a in anh_xa}
+	ten_hd = sorted({r.ten for r in hd})
+	if ten_hd and frappe.db.exists("DocType", "MInvoice NCC Map"):
+		for a in frappe.get_all("MInvoice NCC Map", filters={"ten_ncc": ["in", ten_hd], "item_code": ["!=", ""]},
+				fields=["supplier_mst", "ten_ncc", "item_code"], limit_page_length=0):
+			tro.setdefault((str(a.supplier_mst or "").strip().split("-")[0], khoa(a.ten_ncc)), a.item_code)
+	dong, da_ban = [], {}
+	for r in hd:
+		if r.ncc not in mst_cua:
+			continue
+		mst = mst_cua[r.ncc]
+		r["ma"] = tro.get((mst, khoa(r.ten))) or r["ma"]
+		if r["ma"] not in dvt_kho:
+			continue
+		dong.append(r)
+		if mst:
+			da_ban.setdefault((mst, khoa(r.ten)), set()).add(r.ncc)
+	for a in anh_xa:
+		# Một MST có nhiều hồ sơ nhà cung cấp (chi nhánh): lấy đúng hồ sơ đã từng bán tên này.
+		a["ncc"] = sorted(da_ban.get((a["mst"], khoa(a["ten"])), ())) or ncc_theo_mst.get(a["mst"], [])
+	return gom_lua_chon(anh_xa, dong, don_vi, dvt_kho)
+
+
+def dien_don_mua(doc, method=None):
+	"""Đơn mua MỚI, mọi đường lập (app, Desk): dòng chưa ghi tên hàng thì điền tên của lần
+	mua gần nhất từ đúng nhà cung cấp. Hỏng thì bỏ qua, không chặn việc mua hàng."""
+	if cint(doc.get("docstatus")) != 0 or not doc.get("supplier"):
+		return
+	trong = [r for r in doc.get("items") or [] if r.get("item_code") and not khoa(r.get(O_HANG))]
+	if not trong or not doc.is_new():
+		return
+	try:
+		lc = lua_chon([r.item_code for r in trong])
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "ten_hang_ncc: điền đơn mua")
+		return
+	for r in trong:
+		o = mac_dinh(lc.get(r.item_code), doc.supplier)
+		if o:
+			r.set(O_HANG, o["ten"])
+
+
+def ghi_mo_ta(doc, method=None):
+	"""Đưa tên hàng vào mô tả dòng để bản đơn mua gửi nhà cung cấp ghi rõ hãng."""
+	for r in doc.get("items") or []:
+		if khoa(r.get(O_HANG)) or NHAN in str(r.get("description") or ""):
+			r.description = mo_ta_moi(r.get("description"), r.get(O_HANG))

@@ -760,6 +760,16 @@ def bo_duyet(name, dong_ten, ly_do=None):
 # ------------------------------------------------- hang rao cho ha nguon
 
 
+def _ty_le_dvt(dong_don, dong_xin):
+	"""1 đơn vị trên dòng đơn mua bằng bao nhiêu đơn vị của dòng xin. THUẦN.
+
+	Cùng đơn vị, hay thiếu hệ số ở một bên, thì là 1 (so số với số như trước v991)."""
+	if (dong_don.get("uom") or "") == (dong_xin.get("uom") or ""):
+		return 1.0
+	a, b = flt(dong_don.get("conversion_factor")), flt(dong_xin.get("conversion_factor"))
+	return a / b if a > 0 and b > 0 else 1.0
+
+
 def dong_bo_don_mua_theo_duyet(doc, method=None):
 	"""Hook before_validate cua Don mua hang: don PHAI theo so thu mua duyet.
 
@@ -807,17 +817,22 @@ def dong_bo_don_mua_theo_duyet(doc, method=None):
 				"Material Request Item",
 				filters={"name": ["in", khoa]},
 				fields=["name", "item_name", "item_code", "qty", "sl_duyet",
-					"ly_do_duyet", "nguoi_duyet_dong"],
+					"ly_do_duyet", "nguoi_duyet_dong", "uom", "conversion_factor"],
 				limit_page_length=0,
 			)
 		}
 		giu, vet = [], []
+		# v991: một dòng xin có thể tách nhiều dòng đơn (hai hãng), mỗi dòng một quy
+		# cách. Số đã duyệt là của CẢ dòng xin, nên trừ dần qua từng dòng đơn.
+		con_duyet = {k: flt(m.get("sl_duyet")) for k, m in duyet.items()}
+		da_dat = {}
 		for r in doc.get("items") or []:
 			m = duyet.get(r.get("material_request_item"))
 			if not m or not _da_duyet(m):
 				giu.append(r)
 				continue
 			ten = m.get("item_name") or m.get("item_code")
+			ty = _ty_le_dvt(r, m)
 			cho = flt(m["sl_duyet"])
 			if cho <= EPS:
 				vet.append(
@@ -825,18 +840,27 @@ def dong_bo_don_mua_theo_duyet(doc, method=None):
 					% (ten, (", %s" % m["ly_do_duyet"]) if m.get("ly_do_duyet") else "")
 				)
 				continue
-			if flt(r.qty) > cho + EPS:
+			con = con_duyet[r.material_request_item]
+			if con <= EPS:
+				vet.append("Bỏ một dòng %s: các dòng trên đã đủ số thu mua duyệt %s" % (ten, _so(cho)))
+				continue
+			cho = con / ty
+			if flt(r.qty) * ty > con + EPS:
 				vet.append(
 					"Hạ %s từ %s xuống %s theo số thu mua duyệt"
 					% (ten, _so(r.qty), _so(cho))
 				)
 				r.qty = cho
-			elif flt(r.qty) < cho - EPS:
+			con_duyet[r.material_request_item] = con - flt(r.qty) * ty
+			da_dat[r.material_request_item] = da_dat.get(r.material_request_item, 0) + flt(r.qty) * ty
+			giu.append(r)
+		for k, dat in da_dat.items():
+			if con_duyet[k] > EPS:
 				vet.append(
 					"%s: thu mua duyệt %s, đơn này mới đặt %s, còn %s chưa đặt"
-					% (ten, _so(cho), _so(r.qty), _so(cho - flt(r.qty)))
+					% (duyet[k].get("item_name") or duyet[k].get("item_code"),
+						_so(duyet[k]["sl_duyet"]), _so(dat), _so(con_duyet[k]))
 				)
-			giu.append(r)
 		if not vet:
 			return
 		if not giu:
@@ -884,12 +908,18 @@ def chan_don_mua_trai_duyet(doc, method=None):
 			filters={"name": ["in", khoa]},
 			fields=[
 				"name", "item_name", "item_code", "qty",
-				"sl_duyet", "ly_do_duyet", "nguoi_duyet_dong",
+				"sl_duyet", "ly_do_duyet", "nguoi_duyet_dong", "uom", "conversion_factor",
 			],
 			limit_page_length=0,
 		)
 	}
 	loi = []
+	# v991: cộng mọi dòng đơn cùng một dòng xin, quy về đơn vị của dòng xin.
+	tong, da_bao = {}, set()
+	for r in doc.get("items") or []:
+		m = duyet.get(r.get("material_request_item"))
+		if m:
+			tong[r.material_request_item] = tong.get(r.material_request_item, 0) + flt(r.qty) * _ty_le_dvt(r, m)
 	for r in doc.get("items") or []:
 		m = duyet.get(r.get("material_request_item"))
 		if not m:
@@ -910,10 +940,11 @@ def chan_don_mua_trai_duyet(doc, method=None):
 				"%s đã bị thu mua từ chối%s"
 				% (ten, (": %s" % m["ly_do_duyet"]) if m.get("ly_do_duyet") else "")
 			)
-		elif flt(r.qty) > cho + EPS:
+		elif tong[r.material_request_item] > cho + EPS and r.material_request_item not in da_bao:
+			da_bao.add(r.material_request_item)
 			loi.append(
 				"%s: thu mua chỉ duyệt %s nhưng đơn đang đặt %s"
-				% (ten, _so(cho), _so(r.qty))
+				% (ten, _so(cho), _so(tong[r.material_request_item]))
 			)
 	if loi:
 		frappe.throw(

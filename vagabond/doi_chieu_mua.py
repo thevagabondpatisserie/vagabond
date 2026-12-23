@@ -24,7 +24,7 @@ Nhung cai KHONG lam, co y:
 import frappe
 from frappe.utils import cint, flt, getdate, nowdate, add_days
 
-from vagabond import dvt_mua
+from vagabond import dvt_mua, ten_hang_ncc
 from vagabond.quy_cach_doi_chieu import dong_hieu_luc, luong_da_ghi
 
 QUYEN = {
@@ -201,7 +201,7 @@ def _dong_pnk(ten_pnk):
 		filters={"parent": ten_pnk, "docstatus": 1},
 		fields=[
 			"name", "item_code", "item_name", "qty", "rate", "amount", "billed_amt",
-			"uom", "conversion_factor", "stock_uom", "stock_qty",
+			"uom", "conversion_factor", "stock_uom", "stock_qty", "vgb_hang_mua",
 		],
 		order_by="idx asc",
 		limit_page_length=0,
@@ -1187,6 +1187,9 @@ def _gop_truoc_khi_noi(doc, kho):
 			if dvt_mua.xet_don_vi(dau.get("uom"), hs, r.get("uom"), r["hs"]) != dvt_mua.DVT_LECH]
 		if not chia_luong_vao_phieu(dvt_mua.ton(sl, hs), ds):
 			continue
+		# v991: phiếu nhập tách theo hãng thì hai dòng hoá đơn hai hãng để riêng.
+		if ten_hang_ncc.khong_gop([x.get("ten_hang_ncc") for x in [dau] + list(bo)], ds):
+			continue
 		cau = cau_dong_gop(dau, bo)
 		dau.qty = sl
 		dau.rate = gia
@@ -1204,6 +1207,14 @@ def _gop_truoc_khi_noi(doc, kho):
 	return bao
 
 
+def _xep_theo_hang(doc, d, ds):
+	"""v991: một mã nhiều hãng, thử nối dòng phiếu nhập đúng tên hàng trước."""
+	return ten_hang_ncc.xep_dong_nhap(ds, d.get("ten_hang_ncc"),
+		flt(d.get("rate")) / dvt_mua.he_so(d.get("conversion_factor")),
+		[x.get("ten_hang_ncc") for x in doc.items
+			if x is not d and x.get("item_code") == d.get("item_code") and not x.get("pr_detail")])
+
+
 def _noi(doc, phieu, chi_tiet=False):
 	"""Chia dòng qua các phiếu đủ lượng rồi dùng cùng cửa kiểm đơn vị/giá."""
 	kho = _kho_con_lai(doc, phieu)
@@ -1219,7 +1230,7 @@ def _noi(doc, phieu, chi_tiet=False):
 			dong.append(d)
 			continue
 		hs = dvt_mua.he_so(d.get("conversion_factor"))
-		ds = [r for r in du_kien.get(d.get("item_code"), [])
+		ds = [r for r in _xep_theo_hang(doc, d, du_kien.get(d.get("item_code"), []))
 			if dvt_mua.xet_don_vi(d.get("uom"), hs, r.get("uom"), r["hs"]) != dvt_mua.DVT_LECH]
 		chia = chia_luong_vao_phieu(dvt_mua.ton(d.get("qty"), hs), ds)
 		if len(chia) < 2:
@@ -1347,7 +1358,7 @@ def _noi_tung_dong(doc, phieu, chi_tiet=False, kho=None):
 		dvt_kho = d.get("stock_uom") or (ds[0].get("stock_uom") if ds else "") or ""
 		chon = None
 		trung = None
-		for r in ds:
+		for r in _xep_theo_hang(doc, d, ds):
 			if r["con"] >= can - 0.0001 and dvt_mua.xet_don_vi(d.get("uom"), hs_hd, r.get("uom"), r["hs"]) != dvt_mua.DVT_LECH:
 				if r["name"] in chu_dong:
 					trung = trung or r
@@ -2228,6 +2239,36 @@ def gan_ma_hang(name, dong, item_code, nho=1, doi=0, he_so=None, he_so_cho=None,
 		if dvt_mua.cung_don_vi(ten_thu, dvt_kho):
 			dung_uom, he_so_moi, tim_thay = dvt_kho, 1.0, True
 			break
+
+	# v991: một mã nhiều hãng. Món đã khai "Hộp" theo hãng cũ mà tên hàng mới ghi
+	# cỡ khác thì hỏi đơn vị đúng cỡ, không lấy hệ số của hãng cũ. Người đã trả lời
+	# (dvt_khai kèm đúng Món được hỏi) thì dùng câu trả lời đó.
+	if la_kho and not khai_cho:
+		from vagabond.ten_hang_ncc import lech_quy_cach
+
+		tra_loi = str(dvt_khai or "").strip() if str(he_so_cho or "").strip() == item_code else ""
+		if tra_loi and flt(he_so) > 0:
+			_kiem_dvt_danh_muc(tra_loi)
+			da_co = 1.0 if dvt_mua.cung_don_vi(tra_loi, dvt_kho) else dvt_mua.he_so_cua_mon(item_code, tra_loi)
+			if da_co and abs(da_co - flt(he_so)) > 1e-6:
+				frappe.throw('Món %s đã khai 1 %s = %g %s. Quy cách mới là %g thì chọn đơn vị khác '
+					'(ví dụ đơn vị có ghi cỡ), không dùng lại "%s".'
+					% (item_code, tra_loi, da_co, dvt_kho, flt(he_so), tra_loi))
+			if not da_co:
+				_ghi_quy_doi(item_code, tra_loi, flt(he_so), dvt_kho)
+			khai_cho = dvt_ncc = tra_loi
+			dung_uom, he_so_moi, tim_thay = tra_loi, flt(he_so), True
+		elif tim_thay and lech_quy_cach(ten_ncc, dung_uom, he_so_moi, dvt_kho):
+			return {
+				"name": doc.name, "idx": idx, "item_code": item_code, "can_dvt": 1,
+				"dvt_kho": dvt_kho, "de_xuat": 0, "dvt_ds": _ds_don_vi(),
+				"loi_nhan": (
+					'Món %s đang khai 1 %s = %g %s, nhưng tên hàng "%s" ghi cỡ khác. '
+					"Chọn đơn vị đúng cỡ của hàng này rồi gõ 1 đơn vị đó bằng bao nhiêu %s. "
+					"Máy nhớ riêng cho tên hàng này."
+					% (item_code, dung_uom, he_so_moi, dvt_kho, ten_ncc, dvt_kho)
+				),
+			}
 
 	# #358 (anh Việt 22/09/2026): chưa biết quy đổi thì KHÔNG gắn tạm hệ số 1
 	# nữa. Người gõ hệ số thì ghi luôn vào bảng quy đổi của Món, lần sau máy

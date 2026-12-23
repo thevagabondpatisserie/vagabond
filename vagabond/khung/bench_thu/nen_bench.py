@@ -264,6 +264,10 @@ def dung():
 		{"fieldname": "vgb_dvt_ncc", "fieldtype": "Data", "label": "DVT NCC", "insert_after": "item_name"},
 		{"fieldname": "vgb_mon_may_doan", "fieldtype": "Data", "label": "Mon may doan", "insert_after": "item_name"},
 	])
+	# v991: tên hàng nhà cung cấp trên đơn mua, phiếu nhập (một mã nhiều hãng).
+	from vagabond.ten_hang_ncc import TRUONG_MOI as _o_hang
+	for _dt, _ds in _o_hang.items():
+		_truong(_dt, _ds)
 	# 5. Danh mục: kho, món bán, món mua dịch vụ, khách, NCC.
 	kho = frappe.db.get_value("Warehouse", {"company": CTY, "is_group": 0}, "name")
 	if not kho:

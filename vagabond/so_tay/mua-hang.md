@@ -122,7 +122,7 @@ Hàng đã có ở kho khác của tiệm thì xin kho đó soạn và chuyển 
 - Cách nhận hàng chuyển về: xem chương Kho.
 
 ## Gom yêu cầu mua thành đơn mua
-Từ khoá: gom yêu cầu mua, gom đơn, tổng hợp yêu cầu mua, lập đơn mua nhanh, chốt đơn mua, đơn mua theo nhà cung cấp, purchase order, consolidate
+Từ khoá: gom yêu cầu mua, gom đơn, tổng hợp yêu cầu mua, lập đơn mua nhanh, chốt đơn mua, đơn mua theo nhà cung cấp, mua hãng nào, nhiều hãng một mã, đổi hãng, mua thêm hãng khác, tên hàng nhà cung cấp, purchase order, consolidate
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -135,19 +135,24 @@ Máy gom yêu cầu mua đã gửi mà chưa duyệt, chia theo nhà cung cấp,
 2. Mỗi thẻ là một nhà cung cấp. Số mua điền sẵn bằng tổng số xin. Chip dưới tên món: ngày cần (đỏ là gấp), tồn Kho tổng, Đang chờ về, VAT.
 3. Bấm chip [[N phiếu xin]] để xem từng phiếu. Lọc bằng chip đầu màn hoặc ô tìm.
 4. Sửa ô số mua: mua chẵn thùng gõ nhiều hơn, chưa mua gõ 0. Số đã sửa máy tự lưu.
-5. Bấm [[Chốt đơn N món]] cuối thẻ (Tạm tính đã cộng VAT) rồi [[Chốt đơn]]. Máy duyệt phiếu xin, lập và xác nhận đơn mua.
-6. Gửi đơn cho nhà cung cấp ở màn Đơn mua hàng như thường.
+5. Dòng dưới món ghi đang mua hãng nào: tên hàng, quy cách, giá, ngày mua gần nhất. Đúng rồi thì không bấm gì. Muốn hãng khác bấm [[Đổi]]. Mua hai hãng cùng lúc bấm [[＋ Mua thêm hãng khác]], gõ số cho hãng thêm, hãng đầu tự trừ còn lại.
+6. Bấm [[Chốt đơn N món]] cuối thẻ (Tạm tính đã cộng VAT) rồi [[Chốt đơn]]. Máy duyệt phiếu xin, lập và xác nhận đơn mua.
+7. Gửi đơn cho nhà cung cấp ở màn Đơn mua hàng như thường. Mô tả từng món trên đơn có câu "Hàng đặt: tên hàng".
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
 | ... vừa được người khác duyệt | Bấm tải lại góc trên rồi chốt lại |
+| Số mua của hãng thêm đang trống hoặc lớn hơn số mua của món | Gõ số cho hãng thêm, hoặc bấm ✕ để bỏ hãng đó |
+| Tên hàng ... không còn trong danh sách | Bấm tải lại góc trên rồi chọn lại hãng |
 | Nhóm này chưa có nhà cung cấp | Chọn nhà cung cấp trong danh sách, hoặc gán cho món ở Danh mục nhà cung cấp |
 | Đã lập đơn mua ... ở dạng NHÁP | Thường do thiếu giá: mở đơn trên máy tính, điền giá rồi xác nhận |
 
 **Lưu ý**
 - Số xin của nhân viên giữ nguyên, phần thu mua quyết nằm ở số duyệt. Gõ 0 là từ chối, máy ghi lý do "chưa mua đợt này".
 - Mua ít hơn tổng xin: phiếu cần sớm nhất được trước.
+- Tên hàng lấy từ hoá đơn mua đã ghi sổ và tên hoá đơn đã gắn món. Hãng mới chưa mua lần nào thì chưa có trong danh sách: lần đầu ghi hãng vào ghi chú của đơn, từ lần sau máy tự có.
+- Hai hãng của hai nhà cung cấp thì máy lập hai đơn, hộp xác nhận ghi rõ tên từng nhà.
 - VAT theo mẫu thuế khai trên món; chip Món chưa khai VAT thì sửa món trước khi chốt.
 
 ## Kế hoạch mua hàng cho bánh theo mùa

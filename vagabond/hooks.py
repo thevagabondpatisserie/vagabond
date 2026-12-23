@@ -382,7 +382,9 @@ doc_events = {
 	# `dong_bo_don_mua_theo_duyet` de biet ca that ngay 27/08/2026.
 	"Purchase Order": {
 		"before_validate": ["vagabond.duyet_ycmh.dong_bo_don_mua_theo_duyet",
-			"vagabond.thue_don_mua.theo_mau_dau_phieu"],
+			"vagabond.thue_don_mua.theo_mau_dau_phieu",
+			# v991: một mã nhiều hãng, điền tên hàng nhà cung cấp cho mọi đường lập đơn.
+			"vagabond.ten_hang_ncc.dien_don_mua"],
 		"validate": [
 			"vagabond.duyet_ycmh.chan_don_mua_trai_duyet",
 			# v930: món hàng cân (trái cây giao theo thùng nặng khác nhau)
@@ -399,6 +401,7 @@ doc_events = {
 			# day thi ca nut ben app lan nut ben Desk deu chiu chung mot luat,
 			# va nhung duong minh chua biet cung bi chan luon.
 			"vagabond.he_so_chung_tu.kiem",
+			"vagabond.ten_hang_ncc.ghi_mo_ta",
 		],
 		# v930 (anh Việt họp Kho 21/12/2026): món còn đơn cũ quá hẹn chưa giao thì
 		# nhắc khi ghi sổ đơn mới, mọi đường lập đơn; KHÔNG chặn (don_mua_cho.py).

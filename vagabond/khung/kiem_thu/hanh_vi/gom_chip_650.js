@@ -19,7 +19,7 @@ function layHam(src, ten) {
   throw new Error(ten);
 }
 var g = {
-  GM: { d: null, sua: {}, mo: {}, tim: '', loc: '' },
+  GM: { d: null, sua: {}, mo: {}, tim: '', loc: '', hang: {} },
   h: function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); },
   kl: function (v, d) { return String(v).replace('.', ',') + ' ' + d; },
   num: function (v) { return String(v); }, money: function (v) { return Number(v).toLocaleString('vi-VN'); },
@@ -27,7 +27,7 @@ var g = {
   anhMon: function () { return ''; }, today: function () { return '2026-11-12'; }, Math: Math, Date: Date, Number: Number, String: String
 };
 vm.createContext(g); require('./loc_gon_that.js')(g);
-['gmSoMua', 'gmTien', 'gmCachNgay', 'gmGap', 'gmChipMon', 'gmHopLoc', 'gmThue', 'gmStChip', 'gmMon', 'gmNhom', 'gmTienDo', 'gmChipLoc'].forEach(function (t) {
+['gmSoMua', 'gmTimHang', 'gmPhan', 'gmTienMon', 'gmMoTaHang', 'gmKhoiHang', 'gmTien', 'gmCachNgay', 'gmGap', 'gmChipMon', 'gmHopLoc', 'gmThue', 'gmStChip', 'gmMon', 'gmNhom', 'gmTienDo', 'gmChipLoc'].forEach(function (t) {
   var ma = layHam(SRC, t); if (ma) vm.runInContext(ma, g);
 });
 
