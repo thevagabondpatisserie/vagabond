@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v980
+- Lọc danh sách bằng hàng chip gọn
+Mới: Chip lọc trên mọi màn danh sách gom một hàng: mỗi bộ lọc một chip, bấm mới sổ lựa chọn; đang lọc thì chip tô đậm và ghi giá trị. | Lọc danh sách bằng hàng chip gọn
+Việc Sales / Quầy: Không thấy chip trạng thái quen thì bấm chip Trạng thái đầu danh sách, lựa chọn sổ ra ngay dưới. | Lọc danh sách bằng hàng chip gọn
+Việc Bếp / Kho: Lọc bếp, kho, ngày bằng cách bấm chip của bộ lọc đó rồi chọn. | Lọc danh sách bằng hàng chip gọn
+Việc Kế toán / Thu mua: Danh sách ít hơn bình thường thì nhìn chip tô đậm đầu hàng, đó là bộ lọc đang áp. | Lọc danh sách bằng hàng chip gọn
+
 ## v979
 - Đối chiếu công nợ với nhà cung cấp qua link
 - Duyệt người nhận mã xác nhận công nợ của nhà cung cấp

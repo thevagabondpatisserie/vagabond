@@ -171,6 +171,8 @@ function cuoi(t) { var x = t.pc.chay[t.pc.chay.length - 1] || {}; return x; }
 
 async function bamChip(t, k) {
   var n = t.pc.chay.length;
+  /* v952: chip kỳ nằm trong ô sổ của hàng chip gọn, bấm chip Khoảng ngày trước như người dùng. */
+  if (!await t.trang.isVisible('[data-bcky="' + k + '"]')) await t.trang.click('.lcg:has([data-bcky]) [data-lcgn]');
   await t.trang.click('[data-bcky="' + k + '"]');
   if (!await choKy(t, n)) throw new Error('Bấm chip ' + k + ' không vẽ lại kỳ');
 }

@@ -278,7 +278,8 @@ def _man_hinh():
 		and "(dm.ten_tt_lien_he || {})[p.tt_lien_he] || p.tt_lien_he" in js, True)
 	la("ô chọn mẫu có dòng Thêm mẫu lời chúc", "label: 'Thêm mẫu lời chúc'" in js and "vagabond.tang_qua.luu_mau" in js, True)
 	la("dịp trong ô chọn mẫu có dấu", "(dm.ten_dip || {})[x.dip]" in js, True)
-	la("ba hàng chip: trạng thái, nhóm và Của tôi, ngày giao", "chip + chipNhom + chipNgay + '</div>' + tomTat + otim" in js, True)
+	la("ba bộ lọc: trạng thái, nhóm khách và Của tôi, ngày giao, gom trong hàng chip gọn (v952)",
+		"locGon([{ ten: 'Trạng thái', html: chip }, { ten: 'Nhóm khách', html: chipNhom }, { ten: 'Ngày giao', ngay: 1, html: chipNgay }]) + '</div>' + tomTat + otim" in js, True)
 	la("nút Lên đơn tặng lưu phiếu trước rồi mới gọi máy chủ", js.index("await tqLuu(p, 0, 1)") < js.index("api('vagabond.tang_qua_don.len_don'"), True)
 	la("không ô select, không ô gõ giờ giao tự do", ("<select" in js, "tqGioGiao" in js), (False, False))
 	chip = js[js.index("var TQ_CHIP = ["):js.index("function tqCauNganSach(")]

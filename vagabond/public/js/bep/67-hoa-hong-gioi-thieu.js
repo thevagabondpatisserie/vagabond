@@ -76,14 +76,14 @@ function hhgtVe() {
   var tiem = HHGT.che === 'tiem', kq = (tiem ? HHGT.tiem : HHGT.kq) || {};
   var rows = kq.ds || [], tong = kq.tong || {}, html = '';
   var xemTiem = tiem || +((HHGT.kq || {}).xem_toan_tiem) === 1;
-  var hang = [kmHangChip(hhgtCacKy(today()).map(function (x) {
+  var hang = [{ ten: 'Tháng', ngay: 1, html: kmHangChip(hhgtCacKy(today()).map(function (x) {
     return posChipNut('data-hhgtky="' + h(x.k) + '"', h(x.ten), HHGT.ky === x.k, false, '#b45309');
-  }).join(''))];
+  }).join('')) }];
   if (xemTiem) {
-    hang.unshift(kmHangChip(posChipNut('data-hhgtche="toi"', 'Của tôi', !tiem, false, '#0d9488') +
-      posChipNut('data-hhgtche="tiem"', 'Toàn tiệm', tiem, false, '#0d9488')));
+    hang.unshift({ ten: 'Phạm vi', html: kmHangChip(posChipNut('data-hhgtche="toi"', 'Của tôi', !tiem, false, '#0d9488') +
+      posChipNut('data-hhgtche="tiem"', 'Toàn tiệm', tiem, false, '#0d9488')) });
   }
-  html += '<div class="card" style="padding:10px 12px;display:flex;flex-direction:column;gap:9px">' + hang.join('') + '</div>';
+  html += locGonThe(hang);
   if (+kq.bat === 0) {
     html += '<div style="font-size:12.5px;color:#92400e;margin:2px 16px 8px;line-height:1.5">Hoa hồng giới thiệu đang tắt trong Cài đặt: ô Mã giới thiệu đã ẩn khỏi web. Đơn nhận trước lúc tắt vẫn được tính.</div>';
   }
@@ -114,7 +114,7 @@ function hhgtVe() {
     var dem = hhgtDem(rows), loc = hhgtLoc(rows, HHGT.tt, HHGT.tim);
     var chip = function (k, chu) { return posChipNut('data-hhgttt-chon="' + k + '"', chu + (dem[k || 'tat_ca'] ? ' · ' + dem[k || 'tat_ca'] : ''), HHGT.tt === k, false, '#4338ca'); };
     html += '<div class="card" style="padding:10px 12px;display:flex;flex-direction:column;gap:9px">' +
-      kmHangChip(chip('', 'Mọi đơn') + chip('ghi_so', 'Đã ghi sổ') + chip('cho', 'Chờ') + chip('huy', 'Đơn huỷ')) +
+      locGon([{ ten: 'Trạng thái', html: kmHangChip(chip('', 'Mọi đơn') + chip('ghi_so', 'Đã ghi sổ') + chip('cho', 'Chờ') + chip('huy', 'Đơn huỷ')) }]) +
       '<input class="tin" id="hhgtTim" type="search" placeholder="🔎 Tìm mã đơn" value="' + h(HHGT.tim) + '" style="width:100%;margin:0;height:44px"></div>';
     html += '<div class="card" style="padding:2px 12px">' + (loc.length ? loc.map(function (r) { return hhgtDongDon(r, false); }).join('')
       : '<div style="padding:18px 4px;color:#667085;text-align:center;line-height:1.6">' + (rows.length ? 'Không có đơn nào khớp bộ lọc. Bấm Mọi đơn để xem hết.'

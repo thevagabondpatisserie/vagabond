@@ -47,7 +47,7 @@ function mdkVeCap(tieuDe, dl) {
   var nhom = mdkGom(dl.cap);
   var html = mdkPhan() +
     '<div style="font-size:13.5px;color:#667085;margin:10px 2px 6px">Web chỉ dùng cặp Đã duyệt. Món chưa có cặp duyệt thì web gợi ý theo nhóm, câu chung ở Cài đặt.</div>' +
-    '<div style="display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px">' + MDK_TT.map(function (x) { return mdkChip('data-mdktt', x[0], x[1], MDK.tt === x[0], dem[x[0]] || 0); }).join('') + '</div>' +
+    '<div style="padding-bottom:9px">' + locGon([{ ten: 'Trạng thái', html: '<div class="chips">' + MDK_TT.map(function (x) { return mdkChip('data-mdktt', x[0], x[1], MDK.tt === x[0], dem[x[0]] || 0); }).join('') + '</div>' }]) + '</div>' +
     '<input id="mdkTim" type="search" value="' + h(MDK.tim) + '" placeholder="Tìm món gốc, món gợi ý, câu lý do" style="width:100%;box-sizing:border-box;min-height:48px;border:1px solid #d0d5dd;border-radius:12px;padding:0 14px;font:inherit;font-size:16px;margin-bottom:8px">' +
     (nhom.length ? nhom.map(function (g) {
       var tatCa = g.ds.every(function (c) { return MDK.chon[c.name]; });

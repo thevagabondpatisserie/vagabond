@@ -44,13 +44,13 @@ async function scrKhopSepay(o, loc, giuTim) {
     (nhieu ? '<div style="font-size:13px;color:#4b5563;margin-top:4px">Bấm từng dòng sao kê để chọn. Ngân hàng tách một khoản thành nhiều lệnh thì chọn đủ các lệnh, tổng đủ tiền mới Gán được.</div>' : '') + '</div>';
   html += '<div style="padding:0 12px"><input class="tin" id="ksTim" aria-label="Tìm sao kê" placeholder="Tìm nội dung, mã hoặc số tiền" value="' + h(loc.tu_khoa) + '"></div>';
   function chip(thuoc, ds, daChon) {
-    return '<div class="chips" style="padding:2px 12px 8px">' + ds.map(function (t) {
+    return '<div class="chips">' + ds.map(function (t) {
       return '<button class="chip' + (String(daChon) === String(t.ma) ? ' on' : '') + '" ' + thuoc + '="' + h(t.ma) + '" title="' + h(t.ten_day_du || t.nhan) + '" style="min-height:44px">' + h(t.nhan) + '</button>';
     }).join('') + '</div>';
   }
-  html += chip('data-sepaytk', [{ma:'',nhan:'Tất cả'}].concat(kq.tai_khoan_sepay || []), loc.tai_khoan);
-  html += chip('data-ksngay', [{ma:45,nhan:'45 ngày'},{ma:120,nhan:'4 tháng'},{ma:365,nhan:'1 năm'},{ma:1200,nhan:'40 tháng'}], loc.so_ngay);
-  html += chip('data-ksxep', [{ma:'goi_y',nhan:'Gợi ý'},{ma:'moi_nhat',nhan:'Mới nhất'}], loc.thu_tu);
+  html += '<div style="padding:2px 12px 8px">' + locGon([{ ten: 'Tài khoản', html: chip('data-sepaytk', [{ma:'',nhan:'Tất cả'}].concat(kq.tai_khoan_sepay || []), loc.tai_khoan) },
+    { ten: 'Khoảng ngày', ngay: 1, html: chip('data-ksngay', [{ma:45,nhan:'45 ngày'},{ma:120,nhan:'4 tháng'},{ma:365,nhan:'1 năm'},{ma:1200,nhan:'40 tháng'}], loc.so_ngay) },
+    { ten: 'Xếp theo', html: chip('data-ksxep', [{ma:'goi_y',nhan:'Gợi ý'},{ma:'moi_nhat',nhan:'Mới nhất'}], loc.thu_tu) }]) + '</div>';
   if (!(kq.tai_khoan_sepay || []).length) html += '<div style="padding:8px 12px;font-size:13px">Chưa có tài khoản SePay đang hoạt động. Nhờ kế toán kiểm tra Cài đặt SePay.</div>';
   if (!rows.length) html += '<div class="emp">Không có giao dịch khớp bộ lọc. Đã đọc ' + Number(cd.so_dong_quet || 0) + ' dòng trong ' + Number(cd.so_ngay || loc.so_ngay) + ' ngày. Thử chọn Tất cả, mở rộng ngày hoặc bỏ từ tìm.</div>';
   rows.forEach(function (r) {

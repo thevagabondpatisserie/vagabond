@@ -4862,8 +4862,8 @@ la("mot nguon loi khong lam sap ca man", "frappe.log_error" in _ds43, True)
 la("chip chi bay loai duoc thay", "if thay_duoc(k, vai) and dem_loai.get(k)" in _ds43, True)
 
 # --- Chip tren man ---
-la("man co chip loai phieu", 'class="vclL"' in _tc43, True)
-la("man co chip trang thai", 'class="vclT"' in _tc43, True)
+la("man co chip loai phieu", 'class="posc vclL' in _tc43, True)
+la("man co chip trang thai", 'class="posc vclT' in _tc43, True)
 la("doi chip loai thi bo chip trang thai cu",
    "vclLoc.trang_thai = '';" in _tc43, True)
 

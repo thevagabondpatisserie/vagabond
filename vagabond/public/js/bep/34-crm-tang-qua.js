@@ -46,7 +46,7 @@ function tqCss() {
     '.tqr .r0{display:flex;gap:10px;align-items:flex-start}' +
     '.tqr .r0 .th{flex:1;min-width:0}' +
     '.tqr .mui{color:#c3c8d4;font-size:20px;line-height:40px;flex:0 0 auto}' +
-    '.tqds .vt{min-height:44px;display:inline-flex;align-items:center}' +
+    '.tqds .chip{min-height:44px;display:inline-flex;align-items:center}' +
     '.tqmon .vxx{min-width:44px;min-height:44px}' +
     '.tqr .rw{font-size:13px}' +
     '.tqr .rg{font-size:13px;color:#667085;margin-top:8px;line-height:1.45;' +
@@ -124,11 +124,10 @@ async function scrTqDot() {
   }
   var dsGoc = kq.ds || [];
   var ds = tqLocDot(dsGoc, tqLocTtDot);
-  /* Hàng chip cuộn ngang, chừa lề hai bên, như hàng chip ở danh sách khách của đợt (Codex #643 P2). */
-  var chipTt = dsGoc.length ? '<div class="vtb">' +
+  var chipTt = dsGoc.length ? '<div style="padding:10px 12px 4px">' + locGon([{ ten: 'Trạng thái', html: '<div class="chips">' +
     (kq.chip_tt || []).map(function (t) {
       return posChipNut('data-tqtt="' + h(t.k) + '"', h(t.ten) + ' <b>' + (t.so || 0) + '</b>', tqLocTtDot === t.k, false, TQ_MAU_TT_DOT[t.k]);
-    }).join('') + '</div>' : '';
+    }).join('') + '</div>' }]) + '</div>' : '';
   var than = ds.length ? ds.map(function (d) {
     return '<div class="tqd" data-dot="' + h(d.name) + '" data-ten="' + h(d.ten_dot) + '">' +
       '<div class="t1">' + h(d.ten_dot) + tqChipTtDot(d) + '</div>' +
@@ -224,28 +223,28 @@ var TQ_CHIP_BO_MON_MOI = { chua_tang: 1, da_tang: 1 };
 function tqVeDs(kq) {
   var dem = kq.dem || {};
   tq.monMoi = tqLaMonMoi(kq.dot);
-  var chip = '<div class="vtb">' + TQ_CHIP.map(function (c) {
+  var chip = '<div class="chips">' + TQ_CHIP.map(function (c) {
     var so = dem[c[0]] || 0;
     if (c[0] === 'da_huy' && !so) return '';
     if (tq.monMoi && TQ_CHIP_BO_MON_MOI[c[0]]) return '';
-    return '<span class="vt' + (kq.loc === c[0] ? ' on' : '') + '" data-loc="' + c[0] + '">' +
-      h(c[1]) + '<b>' + so + '</b></span>';
+    return '<span class="chip' + (kq.loc === c[0] ? ' on' : '') + '" data-loc="' + c[0] + '">' +
+      h(c[1]) + ' <b>' + so + '</b></span>';
   }).join('') + '</div>';
 
   /* Hang hai: nhom khach va nguoi phu trach. Chip Cua toi loc phieu minh
      giu quan he hoac duoc giao lam. */
-  var chipNhom = '<div class="vtb">' +
-    '<span class="vt' + (kq.nhom || kq.cua ? '' : ' on') + '" data-nhom="">Mọi nhóm</span>' +
-    '<span class="vt' + (kq.cua === 'toi' ? ' on' : '') + '" data-cua="toi">Của tôi<b>' + (dem.cua_toi || 0) + '</b></span>' +
+  var chipNhom = '<div class="chips">' +
+    '<span class="chip' + (kq.nhom || kq.cua ? '' : ' on') + '" data-nhom="">Mọi nhóm</span>' +
+    '<span class="chip' + (kq.cua === 'toi' ? ' on' : '') + '" data-cua="toi">Của tôi <b>' + (dem.cua_toi || 0) + '</b></span>' +
     (kq.chip_nhom || []).map(function (n) {
-      return '<span class="vt' + (kq.nhom === n.k ? ' on' : '') + '" data-nhom="' + h(n.k) + '">' +
-        h(n.k) + '<b>' + n.so + '</b></span>';
+      return '<span class="chip' + (kq.nhom === n.k ? ' on' : '') + '" data-nhom="' + h(n.k) + '">' +
+        h(n.k) + ' <b>' + n.so + '</b></span>';
     }).join('') + '</div>';
 
   var dn = kq.dem_ngay || {};
-  var chipNgay = '<div class="vtb">' + TQ_NGAY.map(function (c) {
-    return '<span class="vt' + ((kq.ngay || '') === c[0] ? ' on' : '') + '" data-ngay="' + c[0] + '">' +
-      h(c[1]) + (c[0] ? '<b>' + (dn[c[0]] || 0) + '</b>' : '') + '</span>';
+  var chipNgay = '<div class="chips">' + TQ_NGAY.map(function (c) {
+    return '<span class="chip' + ((kq.ngay || '') === c[0] ? ' on' : '') + '" data-ngay="' + c[0] + '">' +
+      h(c[1]) + (c[0] ? ' <b>' + (dn[c[0]] || 0) + '</b>' : '') + '</span>';
   }).join('') + '</div>';
 
   var tomTat = '<div class="tqtk">' + (tq.monMoi
@@ -263,7 +262,7 @@ function tqVeDs(kq) {
       '<div class="e3">Thử bỏ bớt bộ lọc, hoặc bấm chip Tất cả</div></div>';
 
   var b = frame(tq.ten_dot || 'Danh sách tặng quà',
-    '<div class="tqds">' + chip + chipNhom + chipNgay + '</div>' + tomTat + otim + '<div style="padding-top:4px">' + than + '</div>',
+    '<div class="tqds" style="padding:10px 12px 0">' + locGon([{ ten: 'Trạng thái', html: chip }, { ten: 'Nhóm khách', html: chipNhom }, { ten: 'Ngày giao', ngay: 1, html: chipNgay }]) + '</div>' + tomTat + otim + '<div style="padding-top:4px">' + than + '</div>',
     {
       fab: 1, onFab: function () { tq.form = null; go(scrTqSua); },
       /* Nut cong o goc phai mo tung phieu mot, nut nay them ca chuc nguoi
@@ -1289,12 +1288,12 @@ function tqVeThemLoat(kq) {
   var ds = kq.ds || [];
   var soChon = Object.keys(tqb.chon).length;
 
-  var chipHang = '<div class="vtb">' +
-    '<span class="vt' + (tqb.hang ? '' : ' on') + '" data-hg="">Mọi hạng</span>' +
+  var chipHang = '<div style="padding:10px 12px 4px">' + locGon([{ ten: 'Hạng khách', html: '<div class="chips">' +
+    '<span class="chip' + (tqb.hang ? '' : ' on') + '" data-hg="">Mọi hạng</span>' +
     (kq.hang || []).map(function (x) {
-      return '<span class="vt' + (tqb.hang === x ? ' on' : '') + '" data-hg="' + h(x) + '">' +
+      return '<span class="chip' + (tqb.hang === x ? ' on' : '') + '" data-hg="' + h(x) + '">' +
         h(x) + '</span>';
-    }).join('') + '</div>';
+    }).join('') + '</div>' }]) + '</div>';
 
   var otim = '<div style="padding:8px 12px 4px">' +
     '<input class="vxi" id="tqbTim" placeholder="Tìm theo tên hoặc mã khách" value="' +

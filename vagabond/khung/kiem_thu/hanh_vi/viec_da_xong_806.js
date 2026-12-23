@@ -31,7 +31,7 @@ function moi(apiTra) {
     document: { querySelector: function () { return null; }, getElementById: function () { return null; } },
     setTimeout: setTimeout, clearTimeout: clearTimeout, navigator: {}, localStorage: { getItem: function () { return ''; }, setItem: function () {} }
   };
-  vm.createContext(g);
+  vm.createContext(g); require('./loc_gon_that.js')(g);
   vm.runInContext(doc('87-cham-cong.js'), g, { filename: '87-cham-cong.js' });
   vm.runInContext(doc('94-nhan-su-them.js'), g, { filename: '94-nhan-su-them.js' });
   return g;

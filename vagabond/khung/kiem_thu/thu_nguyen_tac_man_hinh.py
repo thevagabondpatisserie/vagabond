@@ -106,5 +106,5 @@ def _agents():
 	dung("có mục 2b", "## 2b. Nguyên tắc thiết kế màn hình app" in s)
 	dung("chọn là tìm", "Chọn là tìm" in s)
 	dung("ảnh món", "có tên món thì có ảnh món" in s)
-	dung("ba hàng chip", "Ba hàng chip" in s)
+	dung("ba bộ lọc gom một hàng chip gọn", "Ba bộ lọc trên mọi màn danh sách, gom trong một hàng chip gọn" in s)
 	dung("nhắc tới ca kiểm này", "thu_nguyen_tac_man_hinh.py" in s)

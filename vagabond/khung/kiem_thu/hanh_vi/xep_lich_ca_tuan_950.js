@@ -27,7 +27,7 @@ function dung1(tra) {
     toast: function (m) { toast.push(m); }, sheet: function (t, ds, c, chon) { mo.push({ t: t, ds: ds, chon: chon }); },
     hoiCo: function (t) { g.goiHoi.push(t); return Promise.resolve(true); }, nsNutXuat: function () { return ''; },
     api: function (d, ts) { goi.push([d.split('.').pop(), ts]); var r = tra[d.split('.').pop()]; return r instanceof Error ? Promise.reject(r) : Promise.resolve(JSON.parse(JSON.stringify(r || { ok: 1 }))); } };
-  g.window = g; vm.runInNewContext(NEN, g); vm.runInNewContext(doc('89-xep-lich.js'), g);
+  g.window = g; vm.runInNewContext(NEN, g); require('./loc_gon_that.js')(g); vm.runInNewContext(doc('89-xep-lich.js'), g);
   return { g: g, khung: khung, chan: chan, goi: goi, toast: toast, mo: mo };
 }
 var ket = { dat: 0, hong: 0 };
