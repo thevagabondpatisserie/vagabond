@@ -126,7 +126,7 @@ def xac_nhan(ma=None, bb=None, dau=None, ten_nguoi=None, chuc_vu=None, kenh=None
 	doc.update(xm.dau_vet(kd, str(kenh)))
 	dc.luu(doc)
 	if not getattr(frappe.flags, "vagabond_kiem_that", False):
-		frappe.enqueue("vagabond.xac_minh_ncc.gui_bien_nhan", queue="short", bb=doc.name, email=kd.xm_email, enqueue_after_commit=True)
+		frappe.enqueue("vagabond.xac_minh_ncc.gui_bien_nhan", queue="short", enqueue_after_commit=True, **xm.ban_xac_nhan(doc, kd))
 	so = ", ".join(t.tien(k["cuoi"], k["tien_te"]) for k in khoi) or "0 đ"
 	doc.add_comment("Comment", frappe.utils.escape_html("Nhà cung cấp xác nhận còn lại %s. Người xác nhận: %s. Mã gửi tới %s." % (so, ten, doc.xn_noi)))
 	dc.bao_thu_mua(doc, "Nhà cung cấp đã xác nhận công nợ", ["Còn lại đến %s: %s" % (t.ngay_vn(doc.den_ngay), so), "Người xác nhận: %s" % ten],

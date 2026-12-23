@@ -417,7 +417,8 @@ def _dung_nguoi():
 		vet = frappe.db.get_value(dc.DT, bb, ["xn_kenh", "xn_noi"])
 		la("lưu mã đã gửi tới đâu", tuple(vet), ("Zalo", "0900000977"))
 		thu.clear()
-		la("xác nhận bằng Zalo, nơi nhận đổi ngay sau đó: biên nhận vẫn về email đã duyệt lúc xác nhận", (len(gui), xm.gui_bien_nhan(gui[0]["bb"], gui[0]["email"]), thu[0]["recipients"], len(thu[0]["attachments"]), ma in thu[0]["message"]), (1, 1, ["khac-977@ncc.invalid"], 1, True))
+		la("xác nhận xong xếp đúng một thư biên bản", len(gui), 1)
+		thu_sau = {k: v for k, v in gui[0].items() if k in ("email", "link", "ban")}
 		c = xm.khoa_dong(ma.split("-")[0])
 		la("mã đã dùng thì hết", xm.doi_ma(c, bb, moi, "zalo", x[2]), "ma_het_han")
 		tin.clear()
@@ -428,6 +429,21 @@ def _dung_nguoi():
 		dc.chep_link(moi=1, phan_hoi="Đã kiểm lại", lan=1, **kw)
 		xm._ghi(c.name, ma_dem=0)
 		la("trần năm mã mỗi 30 phút", [_xin(ma, bb, moi)[0].get("ly_do", "") for _i in range(6)], [""] * 5 + ["gui_nhieu"])
+		xm._ghi(c.name, ma_dem=0)
+		lan_dau = json.loads(thu_sau["ban"]["ban_chup"])
+		bat = []
+		for buoc in ("đã gửi lại số", "đã xác nhận lần hai bằng số khác, người khác"):
+			if bat:
+				_hoa_don_mua(4000000, ncc)
+				moi2 = _goi(cn.du_lieu, ma=ma)["bb"]["dau"]
+				la("xác nhận lần hai", _xn(ma, bb, moi2, ten="Lê Thử")["ok"], 1)
+				dc.doi_link(cong_ty=cty, ncc=ncc)
+				_nho(ncc)
+			thu.clear()
+			with patch.object(dc, "html_bien_ban", lambda d, khoi, *a: bat.append((khoi, d.ten_nguoi)) or "<p>Biên bản</p>"):
+				xm.gui_bien_nhan(**thu_sau)
+			la("thư lần đầu chạy muộn khi " + buoc, (thu[0]["recipients"], len(thu[0]["attachments"]), ma in thu[0]["message"], "Trần Mẫu" in thu[0]["message"], "Lê Thử" in thu[0]["message"], bat[-1]),
+				(["khac-977@ncc.invalid"], 1, True, True, False, (lan_dau, "Trần Mẫu")))
 
 
 @ca("v977 người nhận mã: Thu mua đề nghị, Kế toán khác người duyệt; email, số của nhân viên bị từ chối; chưa duyệt thì nơi cũ vẫn dùng")

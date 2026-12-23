@@ -297,18 +297,21 @@ def dau_vet(c, kenh):
 		"xn_may": str(req.headers.get("User-Agent") or "")[:140] if req else ""}
 
 
-def gui_bien_nhan(bb, email):
-	"""Biên bản vừa xác nhận về ĐÚNG email đã duyệt LÚC xác nhận, để chủ hộp thư biết ngay nếu người khác bấm.
-	email đi kèm lệnh xếp hàng: Kế toán duyệt nơi nhận mới trước khi thư chạy cũng không đổi người được báo."""
+def ban_xac_nhan(doc, c):
+	"""Đóng băng cả lá thư ngay lúc xác nhận: người nhận, số, người bấm, giờ, link. Hàng đợi chạy sau không đọc lại
+	biên bản hay dòng link, vì trong lúc chờ có thể đã gửi lại, xác nhận lần hai, đổi nơi nhận hoặc đổi link."""
+	cot = ("name", "ncc", "cong_ty", "ky", "tu_ngay", "den_ngay", "trang_thai", "tra_loi_luc", "ten_nguoi", "chuc_vu", "ban_chup", "xn_noi")
+	return {"email": c.xm_email, "link": dc.link(c, doc.name), "ban": {k: str(doc.get(k) or "") for k in cot}}
+
+
+def gui_bien_nhan(email, link, ban):
+	"""Biên bản của đúng lần xác nhận về đúng email đã duyệt lúc đó, để chủ hộp thư biết ngay nếu người khác bấm."""
 	from vagabond import thu_khung as k
-	doc = frappe.get_doc(dc.DT, bb)
-	c = frappe.db.get_value(dc.DT_CONG, {"ncc": doc.ncc, "cong_ty": doc.cong_ty}, ["name", "lan_link"], as_dict=True)
-	if doc.trang_thai != t.XONG or not c or not email:
-		return 0
+	doc = frappe._dict(ban)
 	ten, noi = dc.bien_ban_pdf(doc)
 	than = k.doan("Kính gửi quý công ty,") + k.doan("The Vagabond Pâtisserie đã nhận xác nhận công nợ đến hết %s. Người xác nhận: <b>%s</b>, lúc %s %s. Biên bản đính kèm thư này." % (
 		t.ngay_vn(doc.den_ngay), k.h(doc.ten_nguoi or ""), str(doc.tra_loi_luc)[11:16], t.ngay_vn(doc.tra_loi_luc)))
-	than += k.doan("Nếu <b>không phải</b> quý công ty xác nhận, xin mở trang dưới đây và bấm Không phải chúng tôi xác nhận.") + k.nut(dc.link(c, doc.name), "Mở biên bản")
+	than += k.doan("Nếu <b>không phải</b> quý công ty xác nhận, xin mở trang dưới đây và bấm Không phải chúng tôi xác nhận.") + k.nut(link, "Mở biên bản")
 	frappe.sendmail(recipients=[email], subject="[THE VAGABOND] Đã nhận xác nhận công nợ", now=True, attachments=[{"fname": ten, "fcontent": noi}],
 		message=k.khung("Đã nhận xác nhận công nợ", than, chan="ncc", nhan="Đối chiếu công nợ", banner="doi_chieu_cong_no"), reference_doctype=dc.DT, reference_name=doc.name)
 	return 1
