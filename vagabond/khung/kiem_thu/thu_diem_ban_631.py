@@ -417,6 +417,7 @@ def _tao_mon():
 		um.patch.object(dm, "_kiem_quyen", lambda: None), um.patch.object(dm, "_duoc_tao", lambda: True),
 		um.patch.object(dm, "_ma_moi", lambda tt: tt + "0001"), um.patch.object(dm, "_dvt_quen", lambda n: "Ly"),
 		um.patch.object(dm, "_co_truong", lambda *a: False),
+		um.patch.object(dm.ma_trung, "tim", lambda *a, **k: {"trung": [], "gan": []}),
 		um.patch.object(fr.db, "exists", lambda *a, **k: True, create=True),
 		um.patch.object(fr.db, "get_value", lambda *a, **k: 0, create=True),
 		um.patch.object(fr.db, "get_default", lambda *a, **k: "", create=True),
@@ -428,15 +429,15 @@ def _tao_mon():
 	for v in vas:
 		v.start()
 	try:
-		kq = dm.tao(nhom="Nước", loai="thanh_pham", ten="Trà Hoa Lài", gia_ban="95000", tien_to="TRA", bo_qua_trung=1,
+		kq = dm.tao(nhom="Nước", loai="thanh_pham", ten="Trà Hoa Lài", gia_ban="95000", tien_to="TRA", 
 			gia_diem='{"NVHTN": "70.000", "TCV": ""}')
 		la("mở mã rồi lưu giá NVH", (tao, dat, kq["gia_diem"]), (["TRA0001"], [("NVHTN", "TRA0001", 70000)], {"NVHTN": 70000}))
 		for gd, mo in (('{"NVHTN": "bảy chục"}', "không phải số"), ('{"TCV": "70000"}', "đang bán giá chung")):
 			del tao[:], dat[:]
-			loi = _loi(lambda: dm.tao(nhom="Nước", loai="thanh_pham", ten="Trà Hoa Lài", tien_to="TRA", bo_qua_trung=1, gia_diem=gd))
+			loi = _loi(lambda: dm.tao(nhom="Nước", loai="thanh_pham", ten="Trà Hoa Lài", tien_to="TRA", gia_diem=gd))
 			dung("%s: %s" % (mo, loi), mo in loi)
 			la("chặn trước khi mở mã", (tao, dat), ([], []))
-		loi = _loi(lambda: dm.tao(nhom="Bột", loai="nvl", ten="Bột mì số 13", tien_to="BOT", bo_qua_trung=1, gia_diem='{"NVHTN": 1000}'))
+		loi = _loi(lambda: dm.tao(nhom="Bột", loai="nvl", ten="Bột mì số 13", tien_to="BOT", gia_diem='{"NVHTN": 1000}'))
 		dung("loại không bán: " + loi, "không bán" in loi and not tao)
 	finally:
 		for v in reversed(vas):

@@ -443,21 +443,15 @@ async function dxmGui() {
   go(scrDxMon, true);
 }
 
-async function dxmDuyet(boQuaTrung) {
+async function dxmDuyet() {
   var f = DXM.f, ot = document.getElementById('dxmTt');
   busy(true);
   var r;
   try {
-    r = await api('vagabond.de_xuat_mon.duyet', { name: f.name, nhom: f.nhom, tien_to: ot ? String(ot.value || '').trim().toUpperCase() : null,
-      bo_qua_trung: boQuaTrung ? 1 : 0 });
+    r = await api('vagabond.de_xuat_mon.duyet', { name: f.name, nhom: f.nhom, tien_to: ot ? String(ot.value || '').trim().toUpperCase() : null });
   } catch (e) {
     busy(false);
-    var msg = errMsg(e);
-    if (!boQuaTrung && msg.indexOf('Đã có mã') === 0) {
-      if (await confirmSheet('Món này đã có mã rồi', msg, 'Vẫn tạo mã mới', true)) return dxmDuyet(1);
-      return;
-    }
-    return baoTin(msg);
+    return baoTin(errMsg(e));
   }
   busy(false);
   DXM.f = Object.assign({}, r, { gia_ban: money(r.gia_ban) });

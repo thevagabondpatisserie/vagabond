@@ -126,6 +126,19 @@
   - Web vẫn ngừng nhận đơn MỚI của món đã hết; đó là nhận đơn, không phải hoá đơn.
   - Ca chốt: `thu_moi_nguon_xuat_988` (khung), `kiem_hddt_266` (bench).
 
+- **QT-36. Cùng tính chất thì một mã, hãng không đẻ ra mã mới.** Anh Việt chốt
+  23/12/2026, sau khi whipping cùng tính chất có tám mã theo tám hãng.
+
+  - Một mã dùng cho mua, kho và công thức. Hãng, quy cách của nhà cung cấp ghi ở tên
+    hàng nhà cung cấp trên dòng đơn mua và phiếu nhập (`ten_hang_ncc`, v991).
+  - Mã riêng chỉ khi đổi sang mã kia phải sửa công thức, khác dị ứng, khác bảo quản,
+    hoặc là loại hàng khác hẳn. Khác hãng, khác quy cách không phải lý do.
+  - Trùng y hệt tên với mã đang dùng thì không lưu, ở mọi cửa tạo mã kể cả Desk
+    (`ma_trung.kiem_mon`, v992). Mã cũ không bị đụng tới khi sửa ô khác.
+  - Tiền tố mã lấy ở ô Mã master của nhóm hàng, số thứ tự lấy ở `danh_muc._ma_moi`.
+  - Mã cũ nên ngừng: lập danh sách cho anh duyệt trước, máy không tự ngừng.
+  - Ca chốt: `thu_ma_trung_992` (khung và bench).
+
 ---
 
 ## Bỏ Pancake, đơn nằm ở sổ đơn ERP (anh Việt 22/12/2026, v965)

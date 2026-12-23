@@ -150,6 +150,32 @@ Máy gom yêu cầu mua đã gửi mà chưa duyệt, chia theo nhà cung cấp,
 - Mua ít hơn tổng xin: phiếu cần sớm nhất được trước.
 - VAT theo mẫu thuế khai trên món; chip Món chưa khai VAT thì sửa món trước khi chốt.
 
+## Tạo mã hàng mới: khi nào dùng mã cũ, khi nào cần mã riêng
+Từ khoá: tạo mã, mã trùng, trùng tên, đã có mã, mã cùng loại, mã riêng, mã mới, hãng mới, danh mục sản phẩm, master code
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, Thu mua | Danh mục sản phẩm; máy tính bàn: Item | [[➕ Tạo mã hàng]] |
+
+Cùng tính chất thì một mã, dù mua hãng nào. Hãng ghi lúc đặt mua, xem mục "Một mã hàng mua nhiều hãng".
+
+**Các bước**
+1. Gõ tên hàng trước, xem khối Đã có mã cùng loại.
+2. Chỉ khác hãng hoặc quy cách: dùng mã cũ, không tạo.
+3. Thật sự khác: chọn vì sao cần mã riêng, rồi bấm [[➕ Tạo mã hàng]].
+4. Trên máy tính bàn: chọn ở ô Vì sao cần mã riêng dưới ô tên, rồi lưu lại.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Đã có mã ... đang dùng đúng tên này | Dùng mã đó. Là hàng khác thì ghi tên khác đi |
+| Đã có mã cùng loại | Dùng mã cũ, hoặc chọn vì sao cần mã riêng |
+
+**Lưu ý**
+- Tên nguyên liệu ghi loại hàng trước dấu phẩy, ví dụ "Kem sữa béo 35%". Hệ thống so phần này để tìm mã cùng loại.
+- Mã đã khoá không bị tính là trùng. Hàng mua lại thì mở lại mã cũ, đừng tạo mã mới.
+- Câu hỏi mã cùng loại chỉ hiện với nguyên liệu mua vào. Bánh, nước, bán thành phẩm chỉ bị chặn khi trùng y hệt tên.
+
 ## Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
 Từ khoá: mua hãng nào, nhiều hãng một mã, đổi hãng, mua thêm hãng khác, tên hàng nhà cung cấp, quy cách, whipping, brand
 

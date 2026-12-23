@@ -30556,7 +30556,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '991';
+var APPVER = '992';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -40488,7 +40488,7 @@ function dmDraw(giuCuon) {
   var on = document.getElementById('dmNhom');
   if (on) on.onchange = function () { dmDoc(); dmHoiXem(); dmDraw(); };
   var nt = document.getElementById('dmTao');
-  if (nt) nt.onclick = function () { dmTao(0); };
+  if (nt) nt.onclick = function () { dmTao(); };
   dmVeXem();
   dmHoiXem();
 }
@@ -40502,7 +40502,10 @@ function dmDoc() {
   var v = function (id) { var o = document.getElementById(id); return o ? o.value : null; };
   var g;
   if ((g = v('dmNhom')) !== null) dmVe.nhom = g;
-  if ((g = v('dmTen')) !== null) dmVe.ten = g;
+  if ((g = v('dmTen')) !== null) {
+    if (g !== dmVe.ten) dmVe.ly_do = '';
+    dmVe.ten = g;
+  }
   if ((g = v('dmQc')) !== null) dmVe.quy_cach = g;
   if ((g = v('dmGia')) !== null) dmVe.gia = g;
   if ((g = v('dmBep')) !== null) dmVe.bep = g;
@@ -40579,17 +40582,18 @@ function dmVeXem() {
     if ((k.trung || []).length) {
       var nang = (k.trung || []).filter(function (x) { return x.muc >= 3; }).length;
       html += '<div class="card" style="padding:12px 14px;border:1.5px solid ' + (nang ? '#fecaca' : '#e5e7eb') + ';background:' + (nang ? '#fef2f2' : '#fff') + '">' +
-        '<div style="font-size:12px;font-weight:800;color:' + (nang ? '#991b1b' : '#6b7280') + '">' +
-        (nang ? '⚠️ ĐÃ CÓ MÓN TRÙNG TÊN' : 'MÓN GẦN GIỐNG ĐÃ CÓ') + '</div>' +
-        '<div style="font-size:12px;color:#6b7280;margin:4px 0 8px;line-height:1.6">' +
+        '<div style="font-size:13px;font-weight:800;color:' + (nang ? '#991b1b' : '#6b7280') + '">' +
+        (nang ? '⚠️ ĐÃ CÓ MÓN TRÙNG TÊN' : (k.can_ly_do ? 'ĐÃ CÓ MÃ CÙNG LOẠI' : 'MÓN GẦN GIỐNG ĐÃ CÓ')) + '</div>' +
+        '<div style="font-size:13px;color:#6b7280;margin:4px 0 8px;line-height:1.6">' +
         'Mở thêm mã cho món đã có là tồn kho bị tách vụn, báo cáo bán chạy bị chia nhỏ, ' +
-        'và về sau gộp lại phải kéo theo mọi hoá đơn đã trỏ tới.</div>' +
+        'và về sau gộp lại phải kéo theo mọi hoá đơn đã trỏ tới.' +
+        (k.can_ly_do ? ' Chỉ khác hãng hoặc quy cách thì dùng mã cũ: hãng chọn lúc đặt mua.' : '') + '</div>' +
         (k.trung || []).map(function (x) {
           return '<div style="display:flex;gap:9px;align-items:baseline;padding:6px 0;border-top:1px solid #f2f4f7">' +
-            '<b style="font-size:12.5px;flex:none">' + h(x.ma) + '</b>' +
+            '<b style="font-size:13px;flex:none">' + h(x.ma) + '</b>' +
             '<div style="flex:1;min-width:0"><div style="font-size:13px">' + h(x.ten) + '</div>' +
-            '<div style="font-size:11.5px;color:#98a2b3">' + h(x.nhom) + ' · ' + h(x.vi_sao) + (x.tat ? ' · đã khoá' : '') + '</div></div></div>';
-        }).join('') + '</div>';
+            '<div style="font-size:13px;color:#667085">' + h(x.nhom) + ' · ' + h(x.vi_sao) + (x.tat ? ' · đã khoá' : '') + '</div></div></div>';
+        }).join('') + dmLyDoHtml(k) + '</div>';
     }
   }
   /* ---------- Tim mot ma CU de day sang Pancake ----------
@@ -40608,6 +40612,8 @@ function dmVeXem() {
 
   o.innerHTML = html;
 
+  dmLyDoNoi(k);
+
   var oTim = document.getElementById('dmTimMa');
   if (oTim) {
     oTim.oninput = function () {
@@ -40622,6 +40628,37 @@ function dmVeXem() {
   if (np) np.onclick = function () { dmDayMot(dmVuaTao.ma, np, 0); };
   var nw = document.getElementById('dmWeb');
   if (nw) nw.onclick = function () { dmWebMot(dmVuaTao.ma, nw, 'dmWebBao'); };
+}
+
+/* v992 (anh Việt 23/12/2026): nguyên liệu đã có mã cùng loại thì phải nói vì sao cần
+   mã riêng. Không có lựa chọn "khác hãng": hãng ghi lúc đặt mua. */
+function dmLyDoHtml(k) {
+  if (!k.can_ly_do) return '';
+  var ds = (dmCai && dmCai.ly_do) || [];
+  var chon = ds.filter(function (x) { return x.k === dmVe.ly_do; })[0];
+  return '<div id="dmLyDo" style="border-top:1px solid #e5e7eb;margin-top:6px;padding-top:10px">' +
+    '<div style="font-size:14px;font-weight:700">Vẫn cần mã riêng? Chọn vì sao</div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' + ds.map(function (x) {
+      var on = dmVe.ly_do === x.k;
+      return '<button type="button" data-dmlydo="' + h(x.k) + '" aria-pressed="' + (on ? 'true' : 'false') + '" style="min-height:44px;padding:0 14px;border-radius:999px;font-size:14px;font-family:inherit;border:1.5px solid ' +
+        (on ? '#0f766e;background:#ccfbf1;color:#0f766e;font-weight:700' : '#d0d5dd;background:#fff;color:#344054') + '">' + h(x.k) + '</button>';
+    }).join('') + '</div>' +
+    '<div style="font-size:13px;color:#667085;margin-top:8px;line-height:1.5">' +
+    h(chon ? chon.mo : 'Không chọn được dòng nào thì dùng mã cũ ở trên.') + '</div></div>';
+}
+
+/* Chạm chip chỉ vẽ lại khối lý do, không vẽ lại cả phần xem trước (phần đó hỏi lại máy chủ). */
+function dmLyDoNoi(k) {
+  var o = document.getElementById('dmLyDo');
+  if (!o) return;
+  o.onclick = function (e) {
+    var b = e.target.closest('[data-dmlydo]');
+    if (!b) return;
+    var v = b.getAttribute('data-dmlydo');
+    dmVe.ly_do = dmVe.ly_do === v ? '' : v;
+    o.outerHTML = dmLyDoHtml(k);
+    dmLyDoNoi(k);
+  };
 }
 
 /* v644: trạng thái web của bánh chứa mã (máy chủ banh_web.trang_thai_theo_ma). */
@@ -40770,11 +40807,16 @@ async function dmKiemMot(ma, nut) {
   dmNutSau(ma, nut, r && r.trang_thai);
 }
 
-async function dmTao(boQuaTrung) {
+async function dmTao() {
   dmDoc();
   var s = dmVe;
   if (!s.nhom) return toast('Chọn nhóm món trước đã.');
   if (String(s.ten || '').trim().length < 3) return toast('Vui lòng gõ tên mặt hàng.');
+  if (dmKq && dmKq.can_ly_do && !s.ly_do) {
+    var olyDo = document.getElementById('dmLyDo');
+    if (olyDo) olyDo.scrollIntoView({ block: 'center' });
+    return toast('Đã có mã cùng loại. Dùng mã cũ, hoặc chọn vì sao cần mã riêng.');
+  }
   busy(true);
   var r;
   try {
@@ -40782,17 +40824,12 @@ async function dmTao(boQuaTrung) {
       nhom: s.nhom, loai: s.loai, ten: s.ten, quy_cach: s.quy_cach,
       gia_ban: String(s.gia || '').replace(/[^0-9]/g, ''),
       bep: s.bep, mo_ta: s.mo_ta, dvt: s.dvt, tien_to: s.tien_to,
-      bo_qua_trung: boQuaTrung ? 1 : 0,
+      ly_do: s.ly_do || '',
       gia_diem: JSON.stringify(dmLoai(s.loai).ban ? (s.gia_diem || {}) : {})
     });
   } catch (e) {
     busy(false);
     var msg = (e && e.message) || 'Không tạo được';
-    if (!boQuaTrung && msg.indexOf('Đã có mã') === 0) {
-      var ok = await confirmSheet('Món này đã có mã rồi', msg, 'Vẫn tạo mã mới', true);
-      if (ok) return dmTao(1);
-      return;
-    }
     baoTin(msg);
     return;
   }
@@ -40800,7 +40837,7 @@ async function dmTao(boQuaTrung) {
   dmVuaTao = r;
   /* Xoa o nhap de go tiep mon sau, giu lai nhom va loai hang: nguoi ta hay
      mo mot loat ma cung nhom trong mot luot. */
-  dmVe.ten = ''; dmVe.quy_cach = ''; dmVe.gia = ''; dmVe.mo_ta = ''; dmVe.gia_diem = {};
+  dmVe.ten = ''; dmVe.quy_cach = ''; dmVe.gia = ''; dmVe.mo_ta = ''; dmVe.gia_diem = {}; dmVe.ly_do = '';
   dmKq = null;
   toast('Đã mở mã ' + r.ma);
   dmDraw();
@@ -106285,21 +106322,15 @@ async function dxmGui() {
   go(scrDxMon, true);
 }
 
-async function dxmDuyet(boQuaTrung) {
+async function dxmDuyet() {
   var f = DXM.f, ot = document.getElementById('dxmTt');
   busy(true);
   var r;
   try {
-    r = await api('vagabond.de_xuat_mon.duyet', { name: f.name, nhom: f.nhom, tien_to: ot ? String(ot.value || '').trim().toUpperCase() : null,
-      bo_qua_trung: boQuaTrung ? 1 : 0 });
+    r = await api('vagabond.de_xuat_mon.duyet', { name: f.name, nhom: f.nhom, tien_to: ot ? String(ot.value || '').trim().toUpperCase() : null });
   } catch (e) {
     busy(false);
-    var msg = errMsg(e);
-    if (!boQuaTrung && msg.indexOf('Đã có mã') === 0) {
-      if (await confirmSheet('Món này đã có mã rồi', msg, 'Vẫn tạo mã mới', true)) return dxmDuyet(1);
-      return;
-    }
-    return baoTin(msg);
+    return baoTin(errMsg(e));
   }
   busy(false);
   DXM.f = Object.assign({}, r, { gia_ban: money(r.gia_ban) });

@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v992
+- Tạo mã hàng mới: khi nào dùng mã cũ, khi nào cần mã riêng
+- Đề xuất món mới và Kế toán tạo mã
+Mới: Tạo mã hàng trùng tên với mã đang dùng thì hệ thống không cho lưu, cả trên app lẫn máy tính bàn. | Tạo mã hàng mới: khi nào dùng mã cũ, khi nào cần mã riêng
+Mới: Nguyên liệu đã có mã cùng loại thì phải chọn vì sao cần mã riêng. Chỉ khác hãng thì dùng mã cũ. | Tạo mã hàng mới: khi nào dùng mã cũ, khi nào cần mã riêng
+Việc Kế toán / Thu mua: Mua hãng mới của món đã có thì không tạo mã, chọn hãng lúc gom đơn mua. | Tạo mã hàng mới: khi nào dùng mã cũ, khi nào cần mã riêng
+
 ## v991
 - Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
 - Nhận hàng đợt sau khi nhà cung cấp giao thiếu
