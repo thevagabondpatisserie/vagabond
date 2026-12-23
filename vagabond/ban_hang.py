@@ -62,6 +62,9 @@ from vagabond.lib import TIMEOUT, cache_get, cache_set, cfg, cfg_o, giau_khoa, k
 TT_DOANH_SO = {3, 16}
 
 KHACH_LE = "Khách lẻ Online"
+# v981: hoá đơn quầy của các nguồn này có số điện thoại thì có hồ sơ khách. Đơn
+# app giao hàng thì không: số trên đơn là số của app, không phải của khách.
+NGUON_TAO_KHACH = ("Tại chỗ", "Mang về")
 # DVBH00001 la item "Phí Dịch Vụ Vận Chuyển" co san ben Next (bo ma chuan).
 MA_PHI_GIAO = "DVBH00001"
 
@@ -4717,6 +4720,23 @@ def _khach_chon(khach_ma):
 	return ma
 
 
+def _khach_moi_tai_quay(nguon, dien_thoai, ten, khach_no="", khach_ma=""):
+	"""v981 (quầy TCV 23/12/2026: "khách tạo hôm qua, hôm nay nhập số không ra").
+
+	Thu ngân gõ tên và số của khách mới rồi lưu hoá đơn thì trước đây số chỉ nằm
+	trong ghi chú, không ai có hồ sơ. Nay dựng hồ sơ và hoá đơn đứng tên khách đó.
+	Chỉ gắn để biết khách và tích điểm, KHÔNG đưa vào phép tính khuyến mãi: số
+	tiền phải đúng con số thu ngân đang thấy. Đơn web xác nhận tại quầy mượn
+	nguồn Mang về (cờ vgb_nguon_luat) thì không đi đường này."""
+	if (khach_no or "").strip() or (khach_ma or "").strip() or not (dien_thoai or "").strip():
+		return ""
+	if nguon not in NGUON_TAO_KHACH or frappe.flags.get("vgb_nguon_luat"):
+		return ""
+	from vagabond import thanh_vien
+
+	return thanh_vien.ghi_danh(dien_thoai, ten)[0]
+
+
 def mo_ta_dong(ten_mon, cbo="", tc="", gcm=""):
 	"""Mô tả dòng hoá đơn: tên món, rồi dòng combo (◈), tuỳ chọn pha chế trong
 	ngoặc vuông, ghi chú riêng của món (※). Màn bill quầy đọc ngược đúng ba dấu
@@ -4827,6 +4847,7 @@ def tao_don_tay(
 	if nguon not in [n["v"] for n in _nguon_don()]:
 		frappe.throw("Nguồn đơn %s không có trong danh mục." % (nguon or "(trống)"))
 	quay = _quay_cua_nguon(nguon, quay)
+	khach_sdt = _khach_moi_tai_quay(nguon, dien_thoai, ten_khach, khach_no, khach_ma)
 	# v631 (anh Việt 02/11/2026): điểm có bảng giá riêng (NVH) thì máy chủ đặt
 	# lại giá các món có giá ở điểm đó, TRƯỚC khi tính khuyến mãi, để không ai
 	# sửa tay giá trên máy khách. Món chưa khai giá riêng giữ giá chung.
@@ -4955,7 +4976,7 @@ def tao_don_tay(
 			# 11/08/2026): chon roi thi hoa don mang ten khach do, khong don
 			# vao "Khach le Online" nua - co vay moi cham soc theo hang va
 			# chuc mung sinh nhat duoc.
-			"customer": _khach_cong_no(khach_no, pt) or _khach_chon(khach_ma) or _khach_le(),
+			"customer": _khach_cong_no(khach_no, pt) or _khach_chon(khach_ma) or _khach_chon(khach_sdt) or _khach_le(),
 			"posting_date": str(ngay),
 			"set_posting_time": 1,
 			"due_date": str(ngay),
@@ -5070,6 +5091,8 @@ def tao_don_tay(
 		"name": si.name,
 		"grand_total": si.grand_total,
 		"tru_diem": diem_da_tru,
+		# v981: hoá đơn vừa gắn khách theo số điện thoại (hồ sơ mới hoặc có sẵn).
+		"khach_sdt": khach_sdt if si.customer == khach_sdt else "",
 		# Khoi diem de IN LEN BILL (anh Viet 13/08/2026). Tinh o day chu
 		# khong doi hook on_submit: luc in bill hoa don thuong con la ban
 		# nhap chua ghi so, diem thuc su chi cong khi ghi so - nhung khach

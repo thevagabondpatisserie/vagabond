@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v981
+- Khách mới tại quầy: gõ số là có hồ sơ
+- Ưu đãi theo hạng thành viên tự áp vào hoá đơn
+- Tra cứu khách hàng, hạng khách và điểm thành viên
+Mới: Màn Tính tiền: gõ tên và số điện thoại của khách mới rồi lưu hoá đơn là có hồ sơ khách, lần sau nhập số là ra. Màn báo rõ số mới, số trùng hay số sai. | Khách mới tại quầy: gõ số là có hồ sơ
+Việc Sales / Quầy: Khách chưa có hồ sơ thì gõ tên và số vào màn Tính tiền rồi lưu như bình thường, đọc lại số cho khách nghe trước khi lưu. | Khách mới tại quầy: gõ số là có hồ sơ
+
 ## v974
 - Xem, gửi thử và tạo mẫu tin Zalo
 Mới: Màn Mẫu tin Zalo: xem mẫu nào Zalo đã duyệt, gửi thử một tin, soạn mẫu mới và gửi duyệt ngay trong app, không phải đăng nhập trang Zalo. | Xem, gửi thử và tạo mẫu tin Zalo

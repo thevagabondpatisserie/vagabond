@@ -198,6 +198,33 @@ Mã quà chào mừng, mã Ví quà thành viên và voucher gửi qua tin Zalo 
 | Mã quà này của khách ..., chỉ dùng cho hoá đơn của chính khách đó. Bỏ khách đang chọn rồi áp lại. | Bỏ khách đang chọn nếu nhầm, hoặc khách dùng mã của chính mình |
 | mã quà này là của số điện thoại khác, chỉ dùng cho chính người nhận | Đơn đang mang số khác số của người nhận mã |
 
+## Khách mới tại quầy: gõ số là có hồ sơ
+Từ khoá: khách mới, tạo khách, tạo thành viên, nhập số điện thoại không ra, tìm khách không thấy, khách vừa đăng ký, lưu khách tại quầy, thêm khách hàng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân | Bán tại quầy (/ban-tai-quay) | Không có nút riêng |
+
+Khách tại chỗ hay mang về để lại số điện thoại thì lưu hoá đơn xong là có hồ sơ khách. Khách xác minh số trên trang thành viên cũng có hồ sơ ngay.
+
+**Các bước**
+1. Gõ số vào ô Số điện thoại rồi rời ô. Đã có hồ sơ thì máy tự gắn khách.
+2. Dưới ô hiện "Số mới, chưa có hồ sơ khách" thì gõ thêm tên khách ở ô phía trên, đọc lại số cho khách nghe.
+3. Bấm Thu tiền hoặc in phiếu tạm tính như bình thường. Máy tạo hồ sơ và gắn hoá đơn cho khách đó.
+4. Lỡ gõ số vào ô tìm tên thì bấm [[Dùng số này cho khách mới]], máy chuyển số xuống đúng ô.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Có ... hồ sơ khách cùng số này | Tìm số ở ô phía trên rồi chọn đúng khách. Máy không tự chọn |
+| Số này đang nằm trong danh bạ của ... | Đúng là khách đó thì chọn ở ô phía trên |
+| Số điện thoại chưa đúng | Gõ lại đủ 10 số di động, bắt đầu bằng số 0 |
+
+**Lưu ý**
+- Không gõ tên thì hồ sơ tạm mang tên "Khách" kèm 4 số cuối.
+- Đơn GrabFood, ShopeeFood, BeFood, GreenSM không tạo hồ sơ khách.
+- Ưu đãi theo hạng chỉ tính khi khách đã được gắn trước lúc thu tiền.
+
 ## Ưu đãi theo hạng thành viên tự áp vào hoá đơn
 Từ khoá: ưu đãi hạng, giảm theo hạng, giảm tự động, Ambassador, Family, Owner, gõ số điện thoại không giảm, hạng thành viên, khuyến mãi theo hạng, không cộng dồn
 
@@ -209,7 +236,7 @@ Khách thuộc hạng đang bật phần trăm giảm thì máy tự giảm ngay
 
 **Các bước**
 1. Gắn khách vào hoá đơn: chọn ở ô tìm khách, hoặc gõ đủ số vào ô Số điện thoại rồi rời ô.
-2. Số khớp đúng một hồ sơ thì máy tự gắn khách. Nhiều hồ sơ cùng số thì máy không đoán, chọn tay ở ô tìm khách.
+2. Số khớp đúng một hồ sơ thì máy tự gắn khách. Nhiều hồ sơ cùng số thì máy báo ngay dưới ô, chọn tay ở ô tìm khách.
 3. Đọc dòng Ưu đãi hạng <tên hạng>, ghi "giảm ...% theo hạng thành viên".
 
 **Vì sao bị chặn**
@@ -837,7 +864,7 @@ Từ khoá: khách hàng, tra khách, khách sỉ, khách lẻ, hạng khách, h
 **Lưu ý**
 - Hạng theo chi tiêu máy tự xét lại mỗi đêm. Hạng gán tay (nhân viên, đại sứ, người nhà) máy không đụng.
 - Đơn đã ghi sổ thì gắn khách chỉ để theo dõi công nợ, bút toán giữ nguyên.
-- Khách chưa có trong danh mục thì kế toán tạo trước.
+- Khách lẻ mới tại quầy: gõ tên và số ở màn Tính tiền, lưu hoá đơn là có hồ sơ. Khách sỉ, khách công nợ chưa có trong danh mục thì kế toán tạo trước.
 - Đầu màn có ô ĐANG XEM và CHI TIÊU 12 THÁNG; màn hiện 200 khách chi nhiều nhất, gõ tìm để ra khách khác.
 - Mốc chi tiêu, phần trăm giảm, tỷ lệ tích điểm: việc này do giám đốc quyết.
 

@@ -945,6 +945,7 @@ async function scrPosQuay() {
        lớp .tin đang dùng ở 109 chỗ khắp các màn, đổi nó là đổi cả những màn
        không ai yêu cầu và không ai kiểm lại. */
     '<input class="tin" id="posSdt" placeholder="Số điện thoại" inputmode="tel" style="margin-top:12px" value="' + h(posDon.sdt || '') + '">' +
+    '<div id="posSdtBao" aria-live="polite">' + posSdtBaoHtml() + '</div>' +
     '<input class="tin" id="posGhiChu" placeholder="Ghi chú bill: gói quà, để lạnh, giao lầu 2..." style="margin-top:12px" value="' + h(posDon.ghi_chu || '') + '">' +
     '</div>';
   /* Hang, so diem hien co, so diem se tich, va o tru tien bang diem.
@@ -2390,6 +2391,7 @@ async function posLuuDon() {
     '<div style="font-size:19px;font-weight:700;margin:6px 0 2px">Đã thu ' + money(thu) + ' đ</div>' +
     (thoi ? '<div style="font-size:17px;color:#0f766e;font-weight:700">Thối khách ' + money(thoi) + ' đ</div>' : '') +
     '<div style="font-size:12.5px;color:#a0a6b4;margin-top:6px">' + h((r && r.name) || '') + ' · ghi sổ ngay tại quầy trong Hoá đơn hôm nay</div>' +
+    (r && r.khach_sdt ? '<div style="font-size:13px;color:#0b7c93;margin-top:6px">Hoá đơn đã gắn hồ sơ khách ' + h(posBillVua.ten || r.khach_sdt) + '. Lần sau nhập số là ra.</div>' : '') +
     '<div style="display:flex;gap:8px;margin-top:16px">' +
     '<button class="btn gh" data-in style="flex:1;margin:0">🖨 In hoá đơn</button>' +
     '<button class="btn" data-y style="flex:1;margin:0">🧾 Hoá đơn mới</button></div>' +
