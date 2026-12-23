@@ -280,6 +280,10 @@ def _bam_vao(email, ma):
 	return _bam("vao-ncc:%s:%s" % (email, ma))
 
 
+def _khoa_ma(email, bam):
+	return frappe.cache().make_key(_khoa_vao("ma", "%s:%s" % (email, bam)))
+
+
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 @rate_limit(limit=12, seconds=600)
 def gui_ma_vao(email=None):
@@ -299,9 +303,14 @@ def phat_ma_vao(email):
 		return 0
 	ma = "".join(secrets.choice("0123456789") for _ in range(6))
 	r = frappe.cache()
-	r.delete_value(_khoa_vao("bam", email))
+	moi, giu, giay = _bam_vao(email, ma), r.make_key(_khoa_vao("giu", email)), xm.MA_SONG_PHUT * 60
 	r.delete(r.make_key(_khoa_vao("sai", email)))
-	r.set_value(_khoa_vao("bam", email), _bam_vao(email, ma), expires_in_sec=xm.MA_SONG_PHUT * 60)
+	# Mỗi mã một khoá riêng. Đổi chỗ giữ bằng một lệnh nên hai lượt xin cùng lúc cũng chỉ còn một mã sống.
+	r.set(_khoa_ma(email, moi), "1", ex=giay)
+	cu = r.getset(giu, moi)
+	r.expire(giu, giay)
+	if cu and cu.decode() != moi:
+		r.delete(_khoa_ma(email, cu.decode()))
 	xm.thu_ma(email, frappe.db.get_value("Supplier", ds[0].ncc, "supplier_name"), ma, "Mã đăng nhập Cổng nhà cung cấp của The Vagabond Pâtisserie:", "Mã đăng nhập Cổng nhà cung cấp")
 	return 1
 
@@ -317,10 +326,9 @@ def vao(email=None, ma_so=None):
 	# Đếm TRƯỚC khi đối: thử dồn cùng lúc cũng không quá số lần cho phép.
 	if _dem_vao("sai", e, xm.MA_SONG_PHUT * 60) > xm.MA_SAI_TOI_DA:
 		return {"ok": 0, "ly_do": "vao_sai"}
-	bam = frappe.cache().get_value(_khoa_vao("bam", e), expires=True)
-	if not bam or not hmac.compare_digest(str(bam), _bam_vao(e, so)):
+	# Đối và dùng mã là MỘT lệnh xoá: hai người gõ cùng lúc chỉ một người vào, và không chạm mã khác vừa gửi.
+	if not frappe.cache().delete(_khoa_ma(e, _bam_vao(e, so))):
 		return {"ok": 0, "ly_do": "vao_sai"}
-	frappe.cache().delete_value(_khoa_vao("bam", e))
 	ds = cac_cong_cua(e)
 	if not ds:
 		return {"ok": 0, "ly_do": "vao_sai"}

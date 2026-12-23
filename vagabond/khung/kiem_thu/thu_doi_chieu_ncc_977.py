@@ -5,6 +5,7 @@ Số khớp sổ cái thật, khoá, quyền chạy ở bench (kiem_that/thu_doi
 """
 import ast
 import datetime as dt
+import hashlib
 import io
 import json
 import os
@@ -191,6 +192,135 @@ def _ho_so_dung_ngay():
 	ds = [("a@example.com", False), ("b@example.com", True), ("c@example.com", True)]
 	la("chọn", [xm.chon_ho_so(ds, u) for u in ([], ["c@example.com"], ["a@example.com"], ["la@example.com", "c@example.com"])], ["b@example.com", "c@example.com", "b@example.com", "c@example.com"])
 	la("không có email tin được", [xm.chon_ho_so([], ["a@example.com"]), xm.chon_ho_so(ds[:1], ["a@example.com"])], ["", ""])
+
+
+class _KhoGia:
+	"""Redis giả vừa đủ cho đăng nhập: cộng nguyên tử, hạn sống, xoá."""
+
+	def __init__(self):
+		self.d, self.han, self.gio, self.chen = {}, {}, 0, None
+
+	def _con(self, k):
+		if k in self.han and self.han[k] <= self.gio:
+			self.d.pop(k, None)
+			self.han.pop(k)
+		return k in self.d
+
+	def make_key(self, k):
+		return k
+
+	def incrby(self, k, n):
+		self.d[k] = (self.d[k] if self._con(k) else 0) + n
+		return self.d[k]
+
+	def expire(self, k, giay):
+		self.han[k] = self.gio + giay
+
+	def ttl(self, k):
+		return -2 if not self._con(k) else self.han[k] - self.gio if k in self.han else -1
+
+	def set(self, k, v, ex=None):
+		self.d[k] = v.encode()
+		self.expire(k, ex)
+
+	def getset(self, k, v):
+		self._nhuong()
+		cu = self.d[k] if self._con(k) else None
+		self.han.pop(k, None)
+		self.d[k] = v.encode()
+		return cu
+
+	def _nhuong(self):
+		"""Cho người khác chen vào đúng trước lệnh sắp chạy."""
+		viec, self.chen = self.chen, None
+		if viec:
+			viec()
+
+	def delete(self, k):
+		self._nhuong()
+		co = self._con(k)
+		self.d.pop(k, None)
+		self.han.pop(k, None)
+		return int(co)
+
+
+@ca("v996 đăng nhập bằng mã: đúng email, đúng mã mới vào; dùng một lần; sai 5 lần, hết 10 phút, mã cũ đều chặn; tối đa 5 mã mỗi 30 phút")
+def _vao_bang_ma():
+	import sys
+	import types
+	from unittest import mock
+	if "frappe.rate_limiter" not in sys.modules:
+		sys.modules["frappe.rate_limiter"] = types.ModuleType("frappe.rate_limiter")
+		sys.modules["frappe.rate_limiter"].rate_limit = lambda **k: (lambda f: f)
+	from vagabond import cong_ncc as cn
+	from vagabond import dang_nhap as dn
+	kho, thu, xep = _KhoGia(), [], []
+	A, B, LA = "ketoan@example.com", "khac@example.com", "la@example.com"
+	cong = {A: [types.SimpleNamespace(ncc="NCC-A", cong_ty="CT")], B: [types.SimpleNamespace(ncc="NCC-B", cong_ty="CT")]}
+	fr = types.SimpleNamespace(cache=lambda: kho, flags={}, enqueue=lambda *a, **k: xep.append(k["email"]),
+		db=types.SimpleNamespace(get_value=lambda dt_, ten, cot: ten))
+	with mock.patch.object(cn, "frappe", fr), mock.patch.object(cn, "cac_cong_cua", lambda e: cong.get(e, [])), \
+			mock.patch.object(cn.dc, "ma_link", lambda c: "link-" + c.ncc), mock.patch.object(dn, "_bam", lambda x: hashlib.sha256(x.encode()).hexdigest()), \
+			mock.patch.object(cn.xm, "thu_ma", lambda e, ten, ma, *k: thu.append((e, ma))):
+		def vao(e, ma):
+			r = cn.vao(e, ma)
+			return [x["ma"] for x in r["ds"]] if r["ok"] else r["ly_do"]
+
+		def khac(ma):
+			return "%06d" % ((int(ma) + 1) % 1000000)
+
+		dung("email thật, email lạ, email sai dạng trả cùng một câu", cn.gui_ma_vao(A) == cn.gui_ma_vao(LA) == cn.gui_ma_vao("sai dạng"))
+		la("tra và gửi đều để việc nền làm", xep, [A, LA])
+		la("email lạ không có thư", (cn.phat_ma_vao(LA), thu), (0, []))
+		la("email trên hồ sơ có thư", cn.phat_ma_vao(A), 1)
+		m1 = thu[-1][1]
+		dung("mã 6 số", re.match(r"^[0-9]{6}$", m1))
+		dung("không cất mã trần", all(m1 not in str(k) + str(v) for k, v in kho.d.items()))
+		la("mã của email này không mở được email khác", vao(B, m1), "vao_sai")
+		la("đúng mã thì vào đúng công ty", vao(A, m1), ["link-NCC-A"])
+		la("mã dùng một lần", vao(A, m1), "vao_sai")
+		cn.phat_ma_vao(A)
+		m2 = thu[-1][1]
+		la("sai 4 lần, lần 5 đúng vẫn vào", [vao(A, khac(m2)) for _ in range(4)] + [vao(A, m2)], ["vao_sai"] * 4 + [["link-NCC-A"]])
+		cn.phat_ma_vao(A)
+		m3 = thu[-1][1]
+		la("sai 5 lần thì mã hỏng, kể cả gõ đúng", [vao(A, khac(m3)) for _ in range(5)] + [vao(A, m3)], ["vao_sai"] * 6)
+		cn.phat_ma_vao(A)
+		m4 = thu[-1][1]
+		kho.gio += 601
+		la("quá 10 phút thì mã hết hạn", vao(A, m4), "vao_sai")
+		cn.phat_ma_vao(A)
+		m5 = thu[-1][1]
+		la("mã thứ 6 trong 30 phút không gửi", (cn.phat_ma_vao(A), len(thu)), (0, 5))
+		la("mã cuối vẫn dùng được khi hết lượt xin", vao(A, m5), ["link-NCC-A"])
+		kho.gio += 1800
+		la("qua 30 phút thì xin lại được", cn.phat_ma_vao(A), 1)
+		m6 = thu[-1][1]
+		cn.phat_ma_vao(A)
+		dung("mã mới thay mã cũ", thu[-1][1] == m6 or vao(A, m6) == "vao_sai")
+		kho.gio += 1801
+		cn.phat_ma_vao(A)
+		m7, kq = thu[-1][1], []
+		kho.chen = lambda: kq.append(vao(A, m7))
+		kq.append(vao(A, m7))
+		la("hai người gõ cùng một mã cùng lúc: chỉ một người vào", sorted(map(str, kq)), ["['link-NCC-A']", "vao_sai"])
+		cn.phat_ma_vao(A)
+		m8 = thu[-1][1]
+		kho.chen = lambda: cn.phat_ma_vao(A)
+		cu = vao(A, m8)
+		dung("mã vừa bị thay thì không vào được nữa", thu[-1][1] == m8 or cu == "vao_sai")
+		la("mã cũ không xoá nhầm mã mới vừa gửi", vao(A, thu[-1][1]), ["link-NCC-A"])
+		kho.gio += 1801
+		cn.phat_ma_vao(A)
+		m9, xoa = thu[-1][1], kho.delete
+		kho.delete = lambda k: (xoa(k), setattr(kho, "chen", lambda: (setattr(kho, "delete", xoa), cn.phat_ma_vao(A))))[0]
+		cn.phat_ma_vao(A)
+		song = [m for m in dict.fromkeys(x[1] for x in thu[-3:]) if vao(A, m) != "vao_sai"]
+		dung("hai lượt xin mã cùng lúc: chỉ một mã còn sống", m9 in [x[1] for x in thu[-3:]] and len(song) == 1)
+		kho.d["vgb_ncc_vao:dem:" + B] = 9  # lượt đếm đầu đứt trước khi đặt hạn
+		cn.phat_ma_vao(B)
+		kho.gio += 1801
+		la("đếm thiếu hạn thì được đặt bù, không khoá email mãi", cn.phat_ma_vao(B), 1)
 
 
 @ca("v977 hai doctype chỉ quản trị đọc, không ai sửa tay; mô-đun chặn lưu ngoài mã app")
