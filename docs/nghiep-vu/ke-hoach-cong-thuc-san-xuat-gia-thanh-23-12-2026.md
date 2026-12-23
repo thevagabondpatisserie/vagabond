@@ -32,14 +32,17 @@ Ba luật:
 - A1. Cổng công thức (mục 4).
 - A2. Nạp nhiều trang sổ một lần: mở rộng `doc_so_cong_thuc.py`, vẫn ra phiếu nháp để người duyệt.
 - A3. Soát công thức mỗi đêm: món đang bán thiếu công thức, dòng giá 0, mã đã ngừng, mẻ ra bằng tổng nguyên liệu, đơn vị lệch, giá vốn vượt giá bán. Thêm nhóm vào màn Dữ liệu hao hụt và Sức khoẻ hệ thống, không vẽ màn mới.
-- A4. Phiếu nhập kho có giá một đơn vị kho lệch nhiều lần so với các lần mua trước thì dừng hỏi. Hiện `gia_khi_nhan.py` chỉ ghi chú, không chặn.
+- A4. Phiếu nhập kho có giá một đơn vị kho lệch nhiều lần so với các lần mua trước thì dừng hỏi. Hiện `gia_khi_nhan.py` chỉ ghi chú. Hàng rào tổng tiền theo hoá đơn điện tử (`mua_dich_vu.chan_lech_tong`) không bắt được loại này: sai quy đổi thì tổng tiền vẫn đúng, chỉ số lượng kho và giá một gram sai. Mốc so là trung vị các lần nhập gần nhất của đúng mã, theo đơn vị kho. Lệch từ 3 lần trở lên thì hỏi lại, người nhập xác nhận kèm lý do thì cho qua; lệch ít hơn chỉ ghi chú để không chặn nhầm hàng tăng giá theo mùa. Ngưỡng 3 lần chờ thử trên phiếu nhập cũ trước khi chốt.
 - A5. Lưu vết giá vốn tạm tính mỗi đêm bằng phép tính của `gia_von_tam.py`.
 
 **Chặng 2, sản xuất.**
-- B1. Chụp phiếu cân mẻ, sổ lệnh giấy; máy soạn nháp hoàn tất lệnh và mẻ bán thành phẩm; bếp trưởng duyệt rồi mới ghi kho.
+- B1. Chụp phiếu cân mẻ, sổ lệnh giấy; máy soạn **phiếu đề xuất riêng**; bếp trưởng duyệt rồi mới ghi kho.
+  - Không lưu nháp thành phiếu kho gắn lệnh: `hoan_tat_phieu()` gọi `_don_phieu_nhap_mo_coi()`, hàm này coi mọi phiếu nháp của lệnh là rác và tháo khỏi lệnh (Codex, #978).
+  - Lúc duyệt đi qua đúng cửa hoàn tất đang có: khoá dòng lệnh, đọc lại lượng đã hoàn tất sau khoá, ghi chứng từ và liên kết với phiếu đề xuất trong cùng giao dịch. Lượng trên giấy vượt phần còn lại của lệnh thì dừng hỏi, vì có thể mẻ đó đã bấm trên app.
+  - Mỗi tờ in ra mang một số tờ duy nhất kèm mã QR (`giay_bep` hiện chưa có). Khoá chống gửi lại là số tờ cộng số dòng trên tờ, không phải mã lệnh vì một lệnh có thể hoàn tất nhiều đợt, không phải mã ảnh vì chụp lại là ra ảnh khác. Tờ trống không có số thì phải chọn tay và máy cảnh báo khi trùng món, ngày, số lượng.
 - B2. Đối chiếu cuối ngày từng món: làm ra, chuyển, bán, huỷ, tặng, tồn.
 - B3. Đủ ba lần cân mẻ thì máy soạn phiếu điều chỉnh công thức.
-- B4. Danh sách 10 món đếm mỗi sáng chọn theo rủi ro thay vì lần lượt.
+- B4. Đếm hôm nay (`kiem_ke.ds_dem_hom_nay`) đã tự chọn 10 món theo giá trị và món lâu chưa đếm. Chỉ thêm một tiêu chí: món lệch nhiều ở lần đếm trước hoặc ở B2 được lên trước.
 
 **Chặng 3, giá thành.**
 - C1. Màn Giá vốn tạm tính thêm lớp bao bì, hao hụt thật, và (chỉ để xem) công, chi phí chung.
@@ -58,12 +61,17 @@ Anh Việt 23/12/2026: "Chặn bán khi không có công thức cũng ok đó". 
 |---|---|
 | Cấp mã mới (`de_xuat_mon.duyet`, `danh_muc.mo_ma`, Desk) | Món tiệm tự làm mà chưa có phiếu công thức thì vẫn tạo được mã, nhưng ở trạng thái chưa được bán |
 | Danh sách món để chọn (quầy, QR tại bàn, web, bánh sỉ, đơn chat, báo giá) | Món chưa đủ công thức bị ẩn hoặc mờ, kèm câu nói rõ thiếu gì và ai làm |
-| Máy chủ lúc thêm món vào đơn MỚI | Kiểm lại cùng một hàm, không chỉ ẩn ở giao diện |
+| Máy chủ lúc nhận một lần bán MỚI với khách (bill tại quầy, thêm món vào bill đang mở, QR, web, sỉ, chat) | Kiểm lại cùng một hàm, không chỉ ẩn ở giao diện |
+| Đơn sàn nhập tay (GrabFood, BeFood, GreenSM Food, ShopeeFood), cả lúc chọn món lẫn lúc lưu | KHÔNG chặn. Khách đã mua trên sàn, chỉ là ghi nhận lại. Hiện dòng nhắc thiếu công thức và ghi việc cần xử. Muốn ngừng bán thì tắt món trên sàn |
 | Đơn đã có, đơn đồng bộ từ kênh ngoài, thu tiền, ghi sổ hoá đơn, xuất hoá đơn điện tử, trả hàng | KHÔNG chặn. Cho qua, ghi việc cần xử cho bếp trưởng |
 
-**Một hàm quyết định duy nhất**, ví dụ `cong_ban.duoc_ban(ma)`, trả lời được hay không và lý do. Món phải có công thức khi là món tiệm tự làm. Miễn: hàng mua về bán, bao bì, dịch vụ, phí giao, thẻ, topping lấy thẳng nguyên liệu.
+**Mới là mới với khách, không phải mới trên máy** (Codex, #978). `ban_hang.tao_don_tay()` vừa phục vụ bán tại quầy vừa nhập lại đơn sàn đã nhận, nên không đặt cổng theo `is_new()` của chứng từ và không chặn chung trong hàm đó. Máy chủ xét theo nguồn đơn đã chuẩn hoá trong danh mục nguồn, không tin cờ do máy khách gửi. Lần gửi lại của một yêu cầu đã nhận cũng không bị chặn.
 
-**Thế nào là có công thức:** có bản đang dùng, đã ghi sổ, mặc định, và mọi bán thành phẩm bên trong cũng có công thức. Dòng giá 0 chỉ cảnh báo.
+**Một hàm quyết định duy nhất**, ví dụ `cong_ban.duoc_ban(ma)`, trả lời được hay không và lý do. Món phải có công thức khi là món tiệm tự làm.
+
+**Nhận ra món tiệm tự làm:** dùng ô Bếp phụ trách đang có, đọc qua `kho_san_xuat._bep_cua_mon` (món, rồi leo nhóm hàng). Món nước pha tại quầy xét theo nhóm món nước. Chưa cần ô mới, nhưng nhiều thành phẩm còn trống Bếp phụ trách, nên phải phân loại xong trước khi bật. Món không xác định được thì đưa vào danh sách cần phân loại, không tự chặn. Miễn: hàng mua về bán, bao bì, dịch vụ, phí giao, thẻ, topping lấy thẳng nguyên liệu.
+
+**Thế nào là có công thức:** có bản đang dùng, đã ghi sổ, mặc định, và mọi bán thành phẩm bên trong cũng có công thức. Dòng giá 0 chỉ cảnh báo. Sửa công thức trên app không tạo khoảng trống vì `cong_thuc.ghi_so` đổi bản mặc định trong cùng một yêu cầu. Huỷ công thức trên Desk rồi mới nộp bản mới thì có khoảng trống: món đã từng có công thức được bán tiếp 24 giờ và báo bếp trưởng.
 
 **Bật dần:**
 1. Chạy thử: chỉ liệt kê món sẽ bị chặn, không chặn ai.
@@ -72,16 +80,18 @@ Anh Việt 23/12/2026: "Chặn bán khi không có công thức cũng ok đó". 
 
 **Van an toàn:** giám đốc hoặc quản lý mở bán tạm một món tới một ngày cụ thể, có lý do, tự hết hạn (nếp của `tat_ban_web.py`).
 
-## 5. Câu hỏi cho Codex
+## 5. Đã trả lời và còn mở
 
-1. Cổng ở mục 4 còn sót cửa bán nào trong mã hiện tại? Có cửa nào mà chặn sẽ làm hỏng đơn đã nhận, đồng bộ, đổi trả hay hoá đơn điện tử?
-2. Phân biệt "món tiệm tự làm" với "hàng mua về bán" bằng dữ liệu nào đang có trên Item? Có cần ô mới không?
-3. Điều kiện "có công thức" có nên đòi cả bán thành phẩm bên trong? Sửa đổi công thức (huỷ bản cũ, nộp bản mới) có tạo khoảng trống làm món đang bán bị chặn không, và tránh thế nào?
-4. B1: từ phiếu giấy tới phiếu kho nháp, điểm nào dễ ghi trùng với lệnh đã hoàn tất trên app? Khoá chống trùng nên là gì?
-5. B2: nguồn dữ liệu nào đang có đủ để đối chiếu cuối ngày mà không tính lại ở nơi thứ hai?
-6. A4: so giá với mốc nào để bắt sai quy đổi (lệch 5 đến 1.000 lần) mà không chặn nhầm hàng tăng giá theo mùa?
-7. Thứ tự bốn chặng có chỗ nào nên đổi? Phần nào thừa, phần nào đã có trong app mà bản này chưa nhận ra?
-8. Có cách nào ít thao tác hơn cho bếp và triệt để hơn không?
+| Câu | Trả lời |
+|---|---|
+| Cổng còn sót cửa nào | Đơn sàn nhập tay, đã thêm ở mục 4 (Codex) |
+| Phân biệt món tự làm | Ô Bếp phụ trách đang có, phân loại trước khi bật |
+| Khoảng trống khi sửa công thức | App không có, Desk có, cho 24 giờ |
+| Khoá chống trùng giấy và app | Số tờ cộng dòng, duyệt qua cửa hoàn tất, khoá theo lệnh (Codex) |
+| Phần đã có trong app | Đếm 10 món đã chọn theo giá trị, B4 thu gọn |
+| Ngưỡng giá nhập | Đề xuất 3 lần, thử trên phiếu cũ trước khi chốt |
+
+Còn mở: nguồn số cho đối chiếu cuối ngày (B2). Hướng: đọc sổ kho theo món và kho, phân theo loại chứng từ, không tính lại từ hoá đơn. Bill chưa trừ kho (Hoá đơn chưa trừ kho) phải tách thành một dòng riêng để không báo lệch giả.
 
 ## 6. Việc này không làm
 
