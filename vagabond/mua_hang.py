@@ -190,6 +190,7 @@ def xem_po(name):
 				"dong": r.name,
 				"ma": r.item_code,
 				"ten": r.item_name,
+				"hang": r.get("vgb_hang_mua") or "",
 				"sl": dat,
 				"da_nhan": nhan,
 				"con_lai": con if con > 0.0001 else 0.0,
