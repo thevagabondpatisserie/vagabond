@@ -61,6 +61,8 @@ def _bang():
 	la("hook không đổi lại tên đã duyệt", lech[:3], [])
 	la("kho mới không phải 307", [m for m, v in d.items() if v.get("kho") == B.KHO_GOC], [])
 	la("đổi kho có kho cũ để so", [m for m, v in d.items() if v.get("kho") and not v.get("kho_cu")], [])
+	# Anh Việt 23/12/2026: gộp Monsoon về BTPB00286-89 (giữ), NBTP00070-73 do thread gộp mã tắt sau.
+	la("không tắt 4 mã Monsoon BTPB", [m for m in ("BTPB00286", "BTPB00287", "BTPB00288", "BTPB00289") if d[m].get("tat")], [])
 	la("bếp đúng lựa chọn ô Select", sorted({v["bep"] for v in d.values() if v.get("bep")} - {"Bếp Pastry", "Bếp Baker", "Bếp Lab"}), [])
 
 
