@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v997
+- Xem, gửi thử và tạo mẫu tin Zalo
+Mới: Soạn mẫu tin Zalo chỉ còn hai loại nút Zalo nhận là Mở web tiệm và Gọi điện, bỏ Xem chi tiết vì Zalo trả lỗi. | Xem, gửi thử và tạo mẫu tin Zalo
+
 ## v996
 - Đối soát chi phí quảng cáo Meta và bút toán tháng
 Mới: Đối soát chi phí Meta: sao kê thẻ Shinhan đủ tới hết tháng là lập được bút toán tháng đó, không chờ thêm sao kê tháng sau; giao dịch ngân hàng ghi trễ thì lập bút toán bổ sung. | Đối soát chi phí quảng cáo Meta và bút toán tháng

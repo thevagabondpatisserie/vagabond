@@ -90,9 +90,10 @@ O_SAN = (
 	{"ten": "ngay_het_han", "nhan": "Ngày điểm hết hạn", "kieu": "11", "vd": "31/01/2027"},
 )
 
+# Không có loại 12 "Xem chi tiết": Zalo chỉ nhận loại đó ở mẫu voucher, mẫu tự
+# soạn bị trả lỗi -113 "Button invalid" (gửi thật 23/12/2026).
 NUT = (
-	{"k": "1", "ten": "Mở web tiệm", "phu": "Bấm vào mở trang web của tiệm."},
-	{"k": "12", "ten": "Xem chi tiết", "phu": "Bấm vào mở trang chi tiết đơn, hồ sơ."},
+	{"k": "1", "ten": "Mở web tiệm", "phu": "Bấm vào mở một trang trên web của tiệm: đơn hàng, thành viên, đặt bánh."},
 	{"k": "2", "ten": "Gọi điện", "phu": "Bấm vào gọi số điện thoại của tiệm."},
 )
 

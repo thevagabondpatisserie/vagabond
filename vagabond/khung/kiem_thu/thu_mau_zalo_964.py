@@ -68,6 +68,8 @@ def _luat():
 		("không nút", {"nut": []}, 1), ("nút http", {"nut": [{"loai": "1", "chu": "Xem đơn", "den": "http://vi-du.vn"}]}, 1),
 		("ô giữa đường dẫn", {"nut": [{"loai": "1", "chu": "Xem đơn", "den": "https://vi-du.vn/<link>/x"}]}, 1),
 		("ô là tên miền", {"nut": [{"loai": "1", "chu": "Xem đơn", "den": "https://<link>"}]}, 1),
+		# Loại 12 "Xem chi tiết" Zalo chỉ nhận ở mẫu voucher, mẫu tự soạn bị lỗi -113.
+		("nút của mẫu voucher", {"nut": [{"loai": "12", "chu": "Xem đơn", "den": "https://vi-du.vn"}]}, 1),
 		("nút gọi", {"nut": [{"loai": "2", "chu": "Gọi tiệm", "den": "0900 000 000"}]}, 0),
 		("loại tin lạ", {"loai_tin": "9"}, 1), ("dấu lẻ", {"doan": ["Điểm của bạn < 100 điểm"]}, 1),
 	):
