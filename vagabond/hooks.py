@@ -462,7 +462,10 @@ doc_events = {
 	# Co "Lam tuoi" chi danh cho chang BTP thanh phan. Ngay 28/08/2026 do
 	# duoc 23 tren 23 ma Banh khuon C2 mang co nay, tuc ca lo bi bat chu
 	# khong phai lo tay mot lan. Xem dau muc trong phantom.py.
-	"Item": {"validate": ["vagabond.phantom.chan_lam_tuoi_sai_chang",
+	"Item": {"validate": [
+		# v994: tên BTP theo khuôn "Anh, Việt", kho mặc định theo bếp (ten_btp.py).
+		"vagabond.ten_btp.khi_luu_mon",
+		"vagabond.phantom.chan_lam_tuoi_sai_chang",
 		"vagabond.san_xuat_desktop.kiem_mon", "vagabond.gram_bom_252.kiem_mon",
 		# #307: o Chang ban thanh pham dien tai khoan ton kho vao Item Default.
 		"vagabond.tai_khoan_btp.khi_luu_mon",
