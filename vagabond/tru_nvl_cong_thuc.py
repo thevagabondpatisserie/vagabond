@@ -74,8 +74,7 @@ def bung_cong_thuc(dong, kho, la_ton, bom_cua, sau=SAU_TOI_DA):
 
 	def pha_tai_quay(ma):
 		"""v975: bán thành phẩm theo dõi tồn mà công thức ghi kho nguồn là kho điểm bán."""
-		b = bom_cua(ma)
-		return bool(b) and (b.get("kho") or "") == kho and float(b.get("sl") or 0) > 0
+		return pha_tai(kho, bom_cua(ma))
 
 	def bung(ma, sl, cap, da_qua):
 		b = bom_cua(ma)
@@ -103,6 +102,47 @@ def bung_cong_thuc(dong, kho, la_ton, bom_cua, sau=SAU_TOI_DA):
 			continue
 		bung(ma, sl, 1, {ma})
 	return {k: round(v, 6) for k, v in ra.items() if v > 0.000001}
+
+
+def pha_tai(kho, b):
+	"""Công thức con `b` (dạng bom_cua) pha ngay tại kho `kho`. THUẦN.
+
+	Một nguồn cho hai việc: máy trừ kho lúc bán (bung_cong_thuc) và ô Không
+	triển khai trên dòng công thức (co_dong_diem_ban, v993).
+	"""
+	return bool(kho) and bool(b) and (b.get("kho") or "") == kho and float(b.get("sl") or 0) > 0
+
+
+def co_dong_diem_ban(kho, b_con):
+	"""Cờ của một dòng trong công thức món pha tại điểm bán `kho` (v993). THUẦN.
+
+	Anh Việt 23/12/2026, theo cách Khải đánh dấu trên Desk:
+	- Bán thành phẩm pha ngay tại quầy (công thức con ghi kho nguồn là kho điểm
+	  bán): phân rã ra nguyên liệu. Không triển khai = 0, trỏ công thức con.
+	- Bán thành phẩm làm ở bếp khác (Lab, Pastry) rồi chuyển sang: trừ bằng chính
+	  mã đó. Không triển khai = 1, bỏ công thức con.
+	- Dòng không có công thức con (nguyên liệu mua vào): không đổi gì, trả {}.
+	b_con: công thức mặc định đang dùng của mã dòng (dạng bom_cua) hoặc None.
+	"""
+	if not b_con or not b_con.get("ten"):
+		return {}
+	if pha_tai(kho, b_con):
+		return {"do_not_explode": 0, "bom_no": b_con["ten"], "is_phantom_item": 1 if b_con.get("phantom") else 0}
+	return {"do_not_explode": 1, "bom_no": "", "is_phantom_item": 0}
+
+
+def dong_can_doi(kho, dong, bom_cua):
+	"""[(chỉ số dòng, {ô: giá trị mới})] cho các dòng đang lệch luật. THUẦN.
+
+	dong: [{"item_code", "do_not_explode", "bom_no", "is_phantom_item"}].
+	"""
+	ra = []
+	for i, d in enumerate(dong or []):
+		can = co_dong_diem_ban(kho, bom_cua(d.get("item_code")))
+		doi = {k: v for k, v in can.items() if (d.get(k) or (0 if k != "bom_no" else "")) != v}
+		if doi:
+			ra.append((i, doi))
+	return ra
 
 
 # Dòng bill "đổi thành phần": mã dòng -> (mã bỏ ra, mã thay vào), cùng số lượng.
@@ -173,6 +213,7 @@ def doc_luu(txt):
 
 
 import frappe
+from frappe.utils import cint
 
 
 def _nho():
@@ -191,12 +232,13 @@ def bom_cua(ma):
 	b = None
 	ten = frappe.get_cached_value("Item", ma, "default_bom") if ma else None
 	if ten and not frappe.db.exists("Product Bundle", {"new_item_code": ma, "disabled": 0}):
-		g = frappe.db.get_value("BOM", ten, ["quantity", "default_source_warehouse", "is_active", "docstatus", "item"],
+		g = frappe.db.get_value("BOM", ten, ["quantity", "default_source_warehouse", "is_active", "docstatus", "item",
+			"is_phantom_bom"],
 			as_dict=True)
 		if g and g.docstatus == 1 and g.is_active and g.item == ma:
 			tp = frappe.get_all("BOM Item", filters={"parent": ten, "parenttype": "BOM"},
 				fields=["item_code", "stock_qty"], order_by="idx asc", limit_page_length=0)
-			b = {"sl": g.quantity, "kho": g.default_source_warehouse or "",
+			b = {"sl": g.quantity, "kho": g.default_source_warehouse or "", "ten": ten, "phantom": cint(g.is_phantom_bom),
 				"tp": [(d.item_code, d.stock_qty) for d in tp]}
 	nho[ma] = b
 	return b
@@ -235,3 +277,55 @@ def an_kho_dich():
 
 	for o in O_AN_BOM:
 		make_property_setter("BOM", o, "hidden", 1, "Check", validate_fields_for_doctype=False)
+
+
+def kho_diem():
+	"""Kho của các điểm bán (Cài đặt điểm bán, ô kho tặng/kho bán)."""
+	from vagabond.tru_kho_bu import tat_ca_kho_diem
+	return tat_ca_kho_diem()
+
+
+def dat_co_dong(doc, method=None):
+	"""v993: BOM before_validate. Công thức có kho nguồn là kho điểm bán thì máy tự
+	đặt ô Không triển khai từng dòng theo co_dong_diem_ban, người không phải tích.
+
+	Chỉ áp công thức của điểm bán: công thức bếp (bánh, ruột C1, khuôn C2) giữ
+	hợp đồng riêng (de_xuat_cong_thuc.co_dong, phantom.py). Công thức đã duyệt
+	không sửa được dòng: bản vá v993_co_dong_diem_ban lo phần đã có.
+	"""
+	kho = doc.get("default_source_warehouse")
+	if not kho or cint(doc.get("docstatus")) > 1 or kho not in kho_diem():
+		return
+	frappe.local.vgb_bom_ct = {}
+	dong = list(doc.get("items") or [])
+	for i, doi in dong_can_doi(kho, [d.as_dict() for d in dong], bom_cua):
+		for k, v in doi.items():
+			dong[i].set(k, v)
+
+
+def sua_cong_thuc_da_duyet(ten_ds=None):
+	"""v993: công thức đã duyệt, đang dùng, kho nguồn là kho điểm bán: đặt lại cờ
+	từng dòng lệch luật rồi dựng lại bảng nổ. Trả {công thức: số dòng đã sửa}.
+
+	ten_ds: chỉ xét các công thức này (ca bench truyền công thức của ca).
+	"""
+	kho_ds = sorted(kho_diem())
+	if not kho_ds:
+		return {}
+	loc = {"docstatus": 1, "is_active": 1, "default_source_warehouse": ["in", kho_ds]}
+	if ten_ds is not None:
+		loc["name"] = ["in", list(ten_ds) or [""]]
+	frappe.local.vgb_bom_ct = {}
+	ra = {}
+	for b in frappe.get_all("BOM", filters=loc, fields=["name", "default_source_warehouse"], limit_page_length=0):
+		dong = frappe.get_all("BOM Item", filters={"parent": b.name, "parenttype": "BOM"},
+			fields=["name", "item_code", "do_not_explode", "bom_no", "is_phantom_item"],
+			order_by="idx asc", limit_page_length=0)
+		doi = dong_can_doi(b.default_source_warehouse, dong, bom_cua)
+		if not doi:
+			continue
+		for i, gt in doi:
+			frappe.db.set_value("BOM Item", dong[i].name, gt, update_modified=False)
+		frappe.get_doc("BOM", b.name).update_exploded_items(save=True)
+		ra[b.name] = len(doi)
+	return ra

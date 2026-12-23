@@ -262,5 +262,43 @@ def _doi_sua_976():
 		{(sua, kho): 100.0, (ym, kho): 100.0, (duong, kho): 10.0})
 
 
+@ca("v993 lưu công thức món của điểm bán: máy đặt Không triển khai cho BTP Lab, phân rã BTP pha tại quầy; bản vá sửa công thức đã duyệt và dựng lại bảng nổ")
+@_sach_ct
+def _co_dong_993():
+	from unittest.mock import patch
+	from vagabond import tru_nvl_cong_thuc as tnc
+	from vagabond.patches import v993_co_dong_diem_ban as bv
+	ct, kho, tk621, tk154, tk632 = _nen("KT993-")
+	h = frappe.generate_hash(length=8)
+	hat = _mon_thu("KT993-HAT-" + h)
+	binh = _mon_thu("KT993-BINH-" + h)
+	sot = _mon_thu("KT993-SOT-" + h)
+	ly = _khong_ton("KT993-LY-" + h, "mon nuoc")
+	with patch.object(tnc, "kho_diem", lambda: {kho}):
+		b_binh = _cong_thuc(ct, binh, 250, [(hat, 50)], kho)
+		# Sốt làm ở bếp khác: công thức không ghi kho điểm bán.
+		_cong_thuc(ct, sot, 100, [(hat, 10)], None)
+		b_ly = _cong_thuc(ct, ly, 1, [(binh, 90), (sot, 30)], kho)
+		cot = {d.item_code: (d.do_not_explode, d.bom_no or "") for d in b_ly.items}
+		la("lưu mới: bình pha tại quầy phân rã, sốt bếp khác Không triển khai", cot,
+			{binh: (0, b_binh.name), sot: (1, "")})
+		la("bảng nổ: hạt của bình và chính mã sốt",
+			sorted((d.item_code, d.stock_qty) for d in frappe.get_doc("BOM", b_ly.name).exploded_items),
+			sorted([(hat, 18.0), (sot, 30.0)]))
+		# Công thức đã duyệt kiểu cũ (dòng sốt chưa tích): bản vá đặt lại.
+		ds = frappe.get_all("BOM Item", filters={"parent": b_ly.name, "item_code": sot}, pluck="name")
+		frappe.db.set_value("BOM Item", ds[0], {"do_not_explode": 0, "bom_no": frappe.db.get_value("Item", sot, "default_bom")})
+		goc = tnc.sua_cong_thuc_da_duyet
+		with patch.object(tnc, "sua_cong_thuc_da_duyet", lambda ten_ds=None: goc([b_ly.name])):
+			bv.execute()
+		la("bản vá tích lại dòng sốt",
+			[(x or "") if i else x for i, x in enumerate(frappe.db.get_value("BOM Item", ds[0], ["do_not_explode", "bom_no"]))],
+			[1, ""])
+		la("bản vá dựng lại bảng nổ",
+			sorted((d.item_code, d.stock_qty) for d in frappe.get_doc("BOM", b_ly.name).exploded_items),
+			sorted([(hat, 18.0), (sot, 30.0)]))
+		la("chạy lại: không còn dòng lệch", goc([b_ly.name]), {})
+
+
 # Cách ly Cài đặt (Codex #833, #793): ca chỉ đọc, ghi Vagabond Settings và Stock Settings giả.
 nen.cai_dat_rieng_cho_tep(__name__, "Vagabond Settings", "Stock Settings")
