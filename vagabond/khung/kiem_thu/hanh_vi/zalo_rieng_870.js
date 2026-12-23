@@ -82,6 +82,7 @@ function dungMoi(vai) {
     }
   };
   that.window = that; CTX = that;
+  require('./loc_gon_that.js')(that);
   vm.runInNewContext(HAM, that, { filename: 'ham-nen.js' });
   vm.runInNewContext(MAN, that, { filename: '59-chuong.js (v870)' });
   return { g: that, tai: tai, khung: khung, goi: goi, toast: toastDs, bao: bao, man: man };

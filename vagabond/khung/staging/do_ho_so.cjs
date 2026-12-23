@@ -2,6 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const {chromium} = require('playwright');
+const {bamChip} = require('./chip_gon.cjs');
 (async () => {
   if (process.env.GITHUB_ACTIONS !== 'true') throw new Error('Chỉ dùng CI riêng.');
   const dich = process.env.VGB_ARTIFACTS;
@@ -38,7 +39,7 @@ const {chromium} = require('playwright');
           const expected = initial.rows.filter(r => !status || r.trang_thai === status);
           const before = listCalls;
           const oldInput = await p.locator('#hsTimO').elementHandle();
-          await p.locator('[data-hstt="' + status + '"]').click();
+          await bamChip(p, '[data-hstt="' + status + '"]');
           await p.waitForFunction(o => !o.isConnected, oldInput);
           await oldInput.dispose();
           const shown = await p.locator('[data-hs]').evaluateAll(rows => rows.map(r => r.getAttribute('data-hs')).sort());
@@ -80,7 +81,7 @@ const {chromium} = require('playwright');
           for (const status of ['Nhap', '']) {
             const before = listCalls;
             const oldInput = await p.locator('#hsTimO').elementHandle();
-            await p.locator('[data-hstt="' + status + '"]').click();
+            await bamChip(p, '[data-hstt="' + status + '"]');
             await p.waitForFunction(o => !o.isConnected, oldInput);
             await oldInput.dispose();
             const shown = await p.locator('[data-hs]').evaluateAll(rows => rows.map(r => r.getAttribute('data-hs')).sort());

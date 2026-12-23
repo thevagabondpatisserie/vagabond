@@ -134,6 +134,8 @@ MIEN = {
 	"scrMfgNew": "danh sách lệnh do máy tính từ nhu cầu, mở lại là tính lại; bấm tạo là tạo lệnh ngay",
 	"scrPhLap": "chỉ là màn chọn loại việc và chọn đơn, form hoàn tiền phía sau đã có bản nháp",
 	"scrNhapSaoKe": "nhập tệp sao kê, không có ô gõ tay",
+	# v975: thẻ Tạo đơn của Chat tư vấn khách mở ngoài chat; htkLuuNhap lưu từng lần gõ lên máy chủ theo Sales.
+	"scrTaoDonNgoai": "thẻ Tạo đơn tự lưu nháp lên máy chủ sau mỗi lần gõ, mở lại còn đủ",
 	"scrHuongDanSoan": "soạn hướng dẫn, không phải lập phiếu",
 	"scrDiemBanSua": "màn cài đặt", "scrHangSua": "màn cài đặt", "scrMayInSua": "màn cài đặt",
 	"scrPtSua": "màn cài đặt", "scrTaiKhoanSua": "màn cài đặt",

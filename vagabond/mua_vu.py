@@ -47,7 +47,7 @@ from datetime import datetime, timedelta
 
 import frappe
 
-from vagabond import pancake_nhip, tat_ban_web
+from vagabond import cua_don, pancake_nhip, tat_ban_web
 from vagabond.anh_web import chon_anh
 from frappe.utils import cint, getdate, now_datetime
 
@@ -772,7 +772,7 @@ def _keo_don(c, k, dau, cuoi):
 
 	ra = []
 	for trang in range(1, MAX_TRANG + 1):
-		r = requests.get(
+		r = cua_don.qua(requests).get(
 			"%s/shops/%s/orders" % (PANCAKE, c.pancake_shop_id),
 			params={
 				"api_key": k,

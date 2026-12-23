@@ -1478,8 +1478,8 @@ function uiBCss() {
     'html.ui-b :is(#vgb,.sh) :is(button,.chip,[role=button],.posc)[style*="#0d9488"]:not([style*="background:#0d9488"]):not([style*="background: #0d9488"]),html.ui-b :is(#vgb,.sh) :is(button,.chip,[role=button],.posc)[style*="#0f766e"]:not([style*="background:#0f766e"]):not([style*="background: #0f766e"]),html.ui-b :is(#vgb,.sh) :is(button,.chip,[role=button],.posc)[style*="#115e59"]:not([style*="background:#115e59"]):not([style*="background: #115e59"]),html.ui-b :is(#vgb,.sh) :is(button,.chip,[role=button],.posc)[style*="#14b8a6"]:not([style*="background:#14b8a6"]):not([style*="background: #14b8a6"]),html.ui-b :is(#vgb,.sh) :is(button,.chip,[role=button],.posc)[style*="#7c3aed"]:not([style*="background:#7c3aed"]):not([style*="background: #7c3aed"]){border-color:var(--ui-line)!important;color:var(--ui-ink)!important}' +
     /* v819: mục ĐANG CHỌN của hoiChon (nền --ui-hc-chon, màu dự phòng #0f766e) bị luật trên tô chữ đen
        trên nền đen, mất tên mục (ảnh Cài đặt điểm làm đơn web 15/12/2026). Trả lại chữ trắng. */
-    'html.ui-b :is(#vgb,.sh) [data-hc][role=button][tabindex][data-phim][style*="--ui-hc-chon"]{color:#fff!important}' +
-    'html.ui-b [data-hc][style*="--ui-hc-chon"] .hcic{color:#fff}' +
+    'html.ui-b :is(#vgb,.sh) :is([data-hc],[data-hcn])[role=button][tabindex][data-phim][style*="--ui-hc-chon"]{color:#fff!important}' +
+    'html.ui-b :is([data-hc],[data-hcn])[style*="--ui-hc-chon"] .hcic{color:#fff}' +
     'html.ui-b :is(#vgb,.sh) :is(button,.chip,[role=button],.posc)[style*="#b45309"],html.ui-b :is(#vgb,.sh) :is(button,.chip,[role=button],.posc)[style*="#92400e"],html.ui-b :is(#vgb,.sh) :is(button,.chip,[role=button],.posc)[style*="#78350f"]{color:var(--ui-cho)!important;border-color:var(--ui-line)!important;background:var(--ui-glass-solid)!important}' +
     /* posChipNut, locHang: lop chung (posc, posc-on), dang chon la nen muc nhu .chip.on. */
     /* v693 (test live #614 UI99): chip trong hang cuon ngang khong duoc co nho hon chu (Tat ca 52 diem

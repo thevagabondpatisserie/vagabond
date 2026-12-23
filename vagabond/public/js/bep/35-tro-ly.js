@@ -468,6 +468,17 @@ function tlcVe() {
     posChipNut('data-tlcbat="1"', d.bat ? '● Đang bật' : '○ Đang tắt', !!d.bat)) +
     '<div style="font-size:13px;color:#667085;margin-top:7px">Tắt thì nút trợ lý vẫn hiện nhưng không trả lời.</div></div>';
 
+  /* v967: bot Zalo dùng chung sổ tay, khoá và hạn mức với trợ lý này. Người bật là người nhận câu cần quyết. */
+  html += '<div class="sec">Bot Zalo</div><div class="card" id="tlcZalo" style="padding:11px 12px">' + kmHangChip(
+    posChipNut('data-tlczalo="1"', d.zalo_bat ? '● Đang bật' : '○ Đang tắt', !!d.zalo_bat)) +
+    '<div style="font-size:13px;color:#374151;margin-top:7px;line-height:1.6">Nhân viên đã nối Zalo nhắn bot, gửi được ảnh màn hình. ' +
+    'Bot trả lời theo sổ tay. Xin duyệt, lương, giá, chính sách hay sổ tay chưa có thì bot nhắn riêng giám đốc.</div>' +
+    '<div style="font-size:13px;color:#667085;margin-top:6px;line-height:1.6">' + num(d.zalo_da_noi || 0) + ' người đã nối Zalo. ' +
+    (d.zalo_nguoi ? 'Câu cần quyết gửi cho ' + h(d.zalo_nguoi) + '.' : 'Giám đốc nào bật thì câu cần quyết gửi vào Zalo người đó.') + '</div>' +
+    (d.zalo_bat && !d.doiZalo && !d.zalo_nguoi_noi
+      ? '<div style="font-size:13px;color:#b45309;margin-top:6px;line-height:1.6">⚠️ ' + h(d.zalo_nguoi || 'Chưa có giám đốc nào') + (d.zalo_nguoi ? ' chưa nối Zalo nên không nhận được câu cần quyết.' : ' nhận câu cần quyết. Tắt, lưu, rồi giám đốc bật lại.') + '</div>' : '') +
+    '</div>';
+
   html += '<div class="sec">Khoá API</div><div class="card" style="padding:12px 14px">' +
     (d.co_khoa
       ? '<div style="font-size:13px;color:#15803d;font-weight:600">✅ Đã khai khoá</div>' +
@@ -525,6 +536,7 @@ function tlcVe() {
   b.onclick = function (e) {
     var t = e.target.closest('[data-tlcbat]');
     if (t) { tlcGiuO(); tlcD.bat = tlcD.bat ? 0 : 1; return tlcVe(); }
+    if (e.target.closest('[data-tlczalo]')) { tlcGiuO(); tlcD.zalo_bat = tlcD.zalo_bat ? 0 : 1; tlcD.doiZalo = 1; return tlcVe(); }
     if (e.target.closest('[data-tlcmh]')) return tlcChonMh();
     if (e.target.closest('[data-tlcthieu]')) return go(scrTroLyThieu);
   };
@@ -574,7 +586,8 @@ async function tlcLuu() {
       /* Trống là giữ nguyên; 'theo_he_thong' là bỏ mô hình riêng (tro_ly.MO_HINH_THEO_HE_THONG). */
       mo_hinh: tlcD.doiMh ? (tlcD.mo_hinh || 'theo_he_thong') : '',
       luot_ngay: (document.getElementById('tlcNgay') || {}).value || 0,
-      luot_thang: (document.getElementById('tlcThang') || {}).value || 0
+      luot_thang: (document.getElementById('tlcThang') || {}).value || 0,
+      zalo_bat: tlcD.doiZalo ? (tlcD.zalo_bat ? 1 : 0) : null
     });
     busy(false);
     toast(tlcD.co_khoa ? 'Đã lưu. Trợ lý sẵn sàng trả lời.' : 'Đã lưu. Vẫn chưa có khoá API.', 3500);
@@ -644,11 +657,9 @@ function tltVe() {
   }
   stCss(); tlCss();
   var dem = function (tt) { return tltLoc(TLT.ds, tt, TLT_LOAI, TLT_TIM).length; };
-  var html = kmHangChip(TLT_TT_DS.map(function (n) { return tltChip('data-tlttt="' + n[0] + '"', h(n[1]) + ' <span data-dem="1">' + dem(n[0]) + '</span>', TLT_TT === n[0]); }).join('')) +
-    '<div style="height:7px"></div>' +
-    kmHangChip(TLT_LOAI_DS.map(function (n) { return tltChip('data-tltloai="' + h(n[0]) + '"', h(n[1]), TLT_LOAI === n[0]); }).join('')) +
-    '<div style="height:7px"></div>' +
-    kmHangChip(TLT_NGAY_DS.map(function (n) { return tltChip('data-tltngay="' + n[0] + '"', h(n[1]), TLT_NGAY === n[0]); }).join('')) +
+  var html = locGonThe([{ ten: 'Trạng thái', html: kmHangChip(TLT_TT_DS.map(function (n) { return tltChip('data-tlttt="' + n[0] + '"', h(n[1]) + ' <span data-dem="1">' + dem(n[0]) + '</span>', TLT_TT === n[0]); }).join('')) },
+    { ten: 'Loại', html: kmHangChip(TLT_LOAI_DS.map(function (n) { return tltChip('data-tltloai="' + h(n[0]) + '"', h(n[1]), TLT_LOAI === n[0]); }).join('')) },
+    { ten: 'Khoảng ngày', ngay: 1, html: kmHangChip(TLT_NGAY_DS.map(function (n) { return tltChip('data-tltngay="' + n[0] + '"', h(n[1]), TLT_NGAY === n[0]); }).join('')) }]) +
     '<div class="card" style="padding:10px 12px;margin-top:10px"><input class="tin" id="tltTim" style="min-height:44px;font-size:15px;font-weight:500;text-align:left;padding:0 16px" placeholder="Tìm trong câu hỏi" value="' + h(TLT_TIM) + '"></div>' +
     '<div id="tltDs">' + tltDanhSach() + '</div>';
   var b = frame('Câu sổ tay còn thiếu', html);
@@ -658,6 +669,7 @@ function tltVe() {
     TLT_TIM = e.target.value;
     document.getElementById('tltDs').innerHTML = tltDanhSach();
     TLT_TT_DS.forEach(function (n) { var o = b.querySelector('[data-tlttt="' + n[0] + '"] [data-dem]'); if (o) o.textContent = dem(n[0]); });
+    locGonLamMoi(b.querySelector('[data-lcg]'));
   };
 }
 

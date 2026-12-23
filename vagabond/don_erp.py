@@ -1,0 +1,279 @@
+"""Đơn trong sổ đơn ERP (v965, v975): xem, sửa, xác nhận, huỷ, ghi đã trả, lấy mã QR.
+
+Thay phần Sales từng làm trên Pancake POS. Lên đơn và sửa đơn dùng thẻ Tạo đơn của Chat tư vấn khách
+(hop_thu_don, sua_don); tệp này lo đơn không lên từ thẻ. Mọi bước ghi đi qua cua_don.sua. Không lập
+chứng từ nào: "Ghi đã trả" chỉ ghi số lên đơn như ô tiền của Pancake, hoá đơn vẫn do kế toán chốt."""
+
+import json
+
+import frappe
+from frappe.utils import cint, get_datetime, nowdate
+
+from vagabond import cua_don
+from vagabond import don_erp_thuan as t
+from vagabond import hop_thu_don as D
+from vagabond import so_don_erp_thuan as S
+
+QUYEN_GHI = ("Sales User", "Sales Manager", "System Manager", "VGB - Quản lý cửa hàng")
+
+
+def _duoc_ghi():
+	return bool(set(QUYEN_GHI) & set(frappe.get_roles()))
+
+
+def _kiem_ghi():
+	if not _duoc_ghi():
+		frappe.throw("Chỉ Sales và quản lý cửa hàng lên đơn, sửa đơn được.", frappe.PermissionError)
+
+
+def _ma(ma):
+	ma = str(ma or "").strip().upper()
+	if not cua_don.la_ma(ma):
+		frappe.throw("Đơn này không nằm trong sổ đơn ERP.")
+	return ma
+
+
+def _doc(ma, khoa=False):
+	ma = _ma(ma)
+	if khoa:
+		frappe.db.sql("select name from `tab%s` where name=%%s for update" % cua_don.DT, (ma,))
+	r = frappe.db.get_value(cua_don.DT, ma, ["name", "giao_luc", "modified", "nguon", "owner", "huy_ly_do", "creation"], as_dict=True)
+	if not r:
+		frappe.throw("Không tìm thấy đơn %s." % ma)
+	return r, cua_don.doc(ma)
+
+
+def _ly_do_khoa(o):
+	vd = frappe.db.get_value("Van Don", {"pancake_id": o["id"]}, "trang_thai") or ""
+	hd = frappe.db.exists("Sales Invoice", {"custom_pancake_id": o["id"], "docstatus": 1})
+	return t.ly_do_khoa(o["status"], vd, 1 if hd else 0)
+
+
+def _ds_ch():
+	"""Cửa hàng đang bật, đúng danh sách màn Quản lý đơn hàng đặt trước dùng để đọc điểm từ ghi chú."""
+	from vagabond import so_don
+
+	return so_don._ds_diem()
+
+
+def _erp(o):
+	"""Số đơn đặt trước ERP, tình trạng yêu cầu sản xuất, lỗi chưa vào ERP: cùng nguồn với thẻ ở danh sách."""
+	from vagabond import so_don
+
+	tt = o["status"]
+	r = {"pancake_id": o["id"], "tt": "da_huy" if tt in S.DA_HUY else "da_giao" if tt == S.TT_DA_NHAN else "cho_giao"}
+	so_don._gan_erp([r])
+	return {k: r.get(k) or "" for k in ("tt", "so", "erp_loi", "ycsx")} | {"ycsx_phieu": r.get("ycsx_phieu") or []}
+
+
+def _xem(ma):
+	r, o = _doc(ma)
+	giao = get_datetime(r.giao_luc) if r.giao_luc else None
+	khoa = _ly_do_khoa(o)
+	return {"ma": r.name, "p": t.ra_man(o, giao, _ds_ch()), "tt": o["status"], "tt_ten": S.CHU_TT[o["status"]], "khoa": khoa,
+		"phien_ban": str(get_datetime(r.modified)), "nguon": r.nguon or "", "huy_ly_do": r.huy_ly_do or "", "len_luc": str(r.creation)[:16],
+		"tien": {"hang": o["total_price"], "giam": sum(int(S.so(x.get("total_discount"))) for x in o["items"]) + int(S.so(o.get("total_discount"))),
+			"phi": int(S.so(o.get("shipping_fee"))), "tong": o["total_price_after_sub_discount"], "da_tra": o["prepaid"], "con": o["con_thu"]},
+		"tra": [{"k": k, "ten": ten, "so": t.da_tra_cach(o, k)} for k, (_o, ten) in t.CACH_TRA.items()],
+		"tu_ngan_hang": int(S.tu_ngan_hang(o)), "erp": _erp(o)}
+
+
+@frappe.whitelist()
+def mo(ma=None):
+	"""Một đơn trong sổ đơn ERP cho bảng xem đơn ở Quản lý đơn hàng đặt trước."""
+	from vagabond import so_don
+
+	so_don._kiem_quyen()
+	return {"don": _xem(ma), "duoc_ghi": 1 if _duoc_ghi() else 0}
+
+
+def _doc_p(du_lieu):
+	p = json.loads(du_lieu) if isinstance(du_lieu, str) else du_lieu
+	if not isinstance(p, dict):
+		frappe.throw("Nội dung đơn không đọc được. Mở lại màn rồi thử lại.")
+	return p
+
+
+def _than(m, cu):
+	from vagabond.don_hang import _hoa_don_pancake
+
+	hd = _hoa_don_pancake({"tax_code": m.get("mst"), "name": m.get("ten_cty"), "address": m.get("dia_chi_cty"), "email": m.get("email_hd")}) if m.get("hd") else None
+	return t.than_don(m, cu, _ds_ch(), hd)
+
+
+def _ghi(ham):
+	try:
+		return ham()
+	except S.LoiDon as e:
+		frappe.throw(str(e), title="Chưa lưu được đơn")
+
+
+def _vet(ma, chu):
+	frappe.get_doc({"doctype": "Comment", "comment_type": "Info", "reference_doctype": cua_don.DT, "reference_name": ma,
+		"content": frappe.utils.escape_html(chu)}).insert(ignore_permissions=True)
+
+
+def _man_cu(r, o):
+	"""Các ô của đơn đang có."""
+	return t.ra_man(o, get_datetime(r.giao_luc) if r.giao_luc else None, _ds_ch())
+
+
+# ---------------------------------------------------------------- sửa bằng thẻ Tạo đơn (sua_don gọi vào)
+
+def _doc_the(du_lieu, m_cu):
+	"""Nội dung thẻ gửi lên -> (các ô của đơn, câu lỗi)."""
+	p = _doc_p(du_lieu)
+	ma = [str((x or {}).get("ma") or "").strip() for x in p.get("mon") or []]
+	return t.tu_the(p, m_cu, {k: v["ten"] for k, v in D._gia_mon([x for x in ma if x]).items()})
+
+
+def _thieu(m, m_cu, p):
+	from vagabond import hop_thu_thuan as T
+
+	moi = dict(t.ra_the(m), ly_do_giam=p.get("ly_do_giam") or "")
+	return t.thieu_the(T.o_thieu(moi), T.o_thieu(t.ra_the(m_cu)), int(S.so(m.get("giam"))) != int(S.so(m_cu.get("giam"))))
+
+
+def _tinh_thu(o, m):
+	"""Tiền của đơn nếu lưu bản đang sửa: cùng phép với lúc lưu, không ghi gì."""
+	than = {"total_discount": max(0, int(S.so(m.get("giam")))), "shipping_fee": max(0, int(S.so(m.get("phi_giao"))))}
+	dong = t._dong_gui(m.get("mon"), o["items"])
+	if not t._nhu_cu(dong, o["items"]):
+		than["items"] = dong
+	return _ghi(lambda: cua_don._dung(o, than)[0])
+
+
+def _tong(o):
+	return {"tien_mon": o["total_price"], "phi_khach": int(S.so(o.get("shipping_fee"))), "diem": 0, "tong": o["total_price_after_sub_discount"],
+		"giam": sum(int(S.so(x.get("total_discount"))) for x in o["items"]) + int(S.so(o.get("total_discount")))}
+
+
+def mo_the(ma):
+	"""Thẻ Tạo đơn ở chế độ Sửa đơn cho đơn không lên từ thẻ (web, đơn tặng)."""
+	from vagabond import nhap_khach
+
+	_kiem_ghi()
+	r, o = _doc(ma)
+	khoa = _ly_do_khoa(o)
+	if khoa:
+		frappe.throw(khoa, title="Chưa sửa được đơn %s" % r.name)
+	m, kq = _man_cu(r, o), D._the_tao_don(None)
+	khach = nhap_khach.tim_theo_sdt(m["sdt"]) or ""
+	# Cửa hàng đã đóng không cho chọn mới, trừ khi đơn đang nằm ở đó.
+	ch = kq["cua_hang"] + [{"ma": c["ma"], "ten": c.get("ten") or c["ma"], "ngan": c.get("ten_ngan") or c.get("ngan") or "", "dia_chi": c.get("dia_chi") or ""}
+		for c in _ds_ch() if c["ma"] == m["cua_hang"] and c["ma"] not in {x["ma"] for x in kq["cua_hang"]}]
+	kq.update({"ma": "", "trang_thai": "Nháp", "da_len": [], "p": t.ra_the(m), "tong": _tong(o), "cua_hang": ch, "phien_ban": "",
+		"so_dia_chi": D.so_dia_chi_cua(khach) if khach else [],
+		"ht": {"kenh": "", "ten_kenh": "", "khach": khach, "ten_kenh_khach": "", "anh": "", "nguon": r.nguon or ""},
+		"sua": {"ma": r.name, "ma_don": r.name, "nguon": "ERP", "trong_erp": 1, "don_goc": 1, "tong_cu": o["total_price_after_sub_discount"],
+			"da_tra": o["prepaid"], "phien_ban": str(get_datetime(r.modified)), "giu_giam": 0}})
+	return kq
+
+
+def tong_the(ma, du_lieu):
+	"""Tổng tiền và ô còn thiếu của bản đang sửa trên thẻ (hop_thu_don.xem_tong)."""
+	_kiem_ghi()
+	r, o = _doc(ma)
+	m_cu = _man_cu(r, o)
+	m, loi = _doc_the(du_lieu, m_cu)
+	thieu = _thieu(m, m_cu, _doc_p(du_lieu))
+	return {"tong": _tong(_tinh_thu(o, m)), "mon": m["mon"], "loi": loi, "thieu": [c for _k, c in thieu], "o_thieu": [k for k, _c in thieu]}
+
+
+def _soat_the(r, o, du_lieu):
+	"""(các ô mới, thay đổi, câu lỗi) của bản sửa: MỘT nơi cho xem trước và lúc lưu."""
+	p, m_cu = _doc_p(du_lieu), _man_cu(r, o)
+	m, loi = _doc_the(p, m_cu)
+	loi = loi + [c for _k, c in _thieu(m, m_cu, p)] or t.loi_o(m, _ds_ch(), nowdate(), m_cu["ngay"])
+	thay = t.thay_doi(m_cu, m)
+	if thay and int(S.so(m.get("giam"))) != int(S.so(m_cu["giam"])) and str(p.get("ly_do_giam") or "").strip():
+		thay.append("Lý do giảm: %s" % str(p["ly_do_giam"]).strip()[:200])
+	return m, thay, loi
+
+
+def xem_the(ma, du_lieu):
+	"""Xem trước bản sửa, không ghi gì. Cùng dạng trả với sua_don.xem_sua."""
+	from vagabond import sua_don_thuan as SS
+
+	_kiem_ghi()
+	r, o = _doc(ma)
+	m, thay, loi = _soat_the(r, o, du_lieu)
+	tong = _tinh_thu(o, m)["total_price_after_sub_discount"]
+	c = SS.chenh_lech(tong, o["prepaid"])
+	return {"thay_doi": thay, "tong_cu": o["total_price_after_sub_discount"], "tong_moi": tong, "da_tra": o["prepaid"], "chenh": c,
+		"cau": t.cau_tien(c), "loi": loi}
+
+
+def luu_the(ma, du_lieu, phien_ban):
+	"""Lưu bản sửa từ thẻ. Khoá đơn, kiểm lại mọi điều kiện, so phiên bản."""
+	from vagabond import sua_don_thuan as SS
+
+	_kiem_ghi()
+	r, o = _doc(ma, khoa=True)
+	khoa = _ly_do_khoa(o)
+	if khoa:
+		frappe.throw(khoa, title="Chưa sửa được")
+	if str(phien_ban or "") != str(get_datetime(r.modified)):
+		frappe.throw("Đơn vừa được đổi ở máy khác. Mở lại đơn để xem bản mới rồi sửa.", title="Đơn đã đổi")
+	m, thay, loi = _soat_the(r, o, du_lieu)
+	if loi:
+		frappe.throw("<br>".join("- " + x for x in loi), title="Chưa cập nhật được đơn")
+	if not thay:
+		return {"ok": 1, "khong_doi": 1, "loi_nhan": "Đơn không có gì thay đổi."}
+	moi = _ghi(lambda: cua_don.sua(r.name, _than(m, o)))
+	_vet(r.name, "Sửa đơn: " + "; ".join(thay))
+	tong, c = moi["total_price_after_sub_discount"], SS.chenh_lech(moi["total_price_after_sub_discount"], moi["prepaid"])
+	return {"ok": 1, "ma_don": r.name, "tong": tong, "tong_cu": o["total_price_after_sub_discount"], "chenh": c, "gui_qr": 0,
+		"loi_nhan": "Đã cập nhật đơn %s, tổng mới %s. %s" % (r.name, S.vnd(tong), t.cau_tien(c))}
+
+
+@frappe.whitelist(methods=["POST"])
+def doi_trang_thai(ma=None, tt=None, ly_do=None):
+	"""Xác nhận hoặc huỷ đơn. Đơn huỷ đã có tiền thì vào màn Đơn huỷ để hoàn cho khách."""
+	_kiem_ghi()
+	r, o = _doc(ma, khoa=True)
+	sang = cint(tt)
+	loi = t.loi_doi_tt(o["status"], sang, ly_do, _ly_do_khoa(o))
+	if loi:
+		frappe.throw(loi, title="Chưa đổi được")
+	_ghi(lambda: cua_don.sua(r.name, {"status": sang}, ly_do=ly_do if sang == S.TT_HUY else None))
+	_vet(r.name, "Huỷ đơn: %s" % ly_do if sang == S.TT_HUY else "Xác nhận đơn")
+	chu = "Đã huỷ đơn %s." % r.name if sang == S.TT_HUY else "Đã xác nhận đơn %s." % r.name
+	if sang == S.TT_HUY and o["prepaid"] > 0:
+		chu += " Khách đã trả %s, làm hoàn tiền ở màn Đơn huỷ." % S.vnd(o["prepaid"])
+	return dict(_xem(r.name), loi_nhan=chu)
+
+
+@frappe.whitelist(methods=["POST"])
+def ghi_da_tra(ma=None, cach=None, so=None):
+	"""Ghi tổng số khách đã trả bằng MỘT cách (thay số cũ của cách đó). Tiền chuyển khoản có mã đơn thì
+	hệ thống tự ghi, không ghi ở đây."""
+	_kiem_ghi()
+	if cach not in t.CACH_TRA:
+		frappe.throw("Chọn cách khách trả tiền.")
+	r, o = _doc(ma, khoa=True)
+	khoa = _ly_do_khoa(o)
+	if khoa:
+		frappe.throw(khoa, title="Chưa ghi được")
+	ten, so = t.CACH_TRA[cach][1], int(S.so(so))
+	than, loi = t.ghi_tra(o, cach, so)
+	if loi:
+		frappe.throw(loi, title="Chưa ghi được")
+	_ghi(lambda: cua_don.sua(r.name, than))
+	_vet(r.name, "Ghi khách đã trả %s: %s" % (ten, S.vnd(so)))
+	return dict(_xem(r.name), loi_nhan="Đã ghi %s %s." % (ten.lower(), S.vnd(so)))
+
+
+@frappe.whitelist(methods=["POST"])
+def lay_qr(ma=None, gui_zalo=0):
+	"""Link trang mã QR của đơn, theo số còn thiếu. gui_zalo=1 thì gửi luôn tin Zalo cho khách."""
+	from vagabond import qr_chuyen_khoan, thanh_toan
+
+	_kiem_ghi()
+	ma = _ma(ma)
+	c, yc, minh_tinh, s84, ten = thanh_toan.chuan_bi_yeu_cau(ma)
+	ra = {"link": thanh_toan.link_yeu_cau(c, yc), "so_tien": int(yc.so_tien or 0), "noi_dung": yc.noi_dung_ck or ma, "anh": qr_chuyen_khoan.anh_tu_chuoi(yc.qr_text)}
+	if cint(gui_zalo):
+		kq = thanh_toan._gui_yeu_cau(c, yc, ma, "zalo", minh_tinh, s84, ten)
+		ra.update({"da_gui": kq["ok"], "loi_gui": "" if kq["ok"] else (kq["kenh"].get("zalo") or {}).get("loi") or "Zalo chưa nhận tin."})
+	return ra

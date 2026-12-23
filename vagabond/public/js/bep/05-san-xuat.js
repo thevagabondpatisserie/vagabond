@@ -42,7 +42,7 @@ async function scrStock() {
       '<div class="card"><div class="fld" data-w><div class="fi">🏬</div><div class="ft"><div class="fl">Kho</div>' +
       '<div class="fv">' + h(shortWh(stk.wh)) + '</div></div><div class="fc">&#8250;</div></div></div>' +
       srchBox('sq', 'Tìm tên hoặc mã hàng', stk.q, true) +
-      '<div class="chips">' + chips + '</div>' +
+      locGonThe([{ ten: 'Loại hàng', html: '<div class="chips">' + chips + '</div>' }]) +
       '<div style="display:flex;align-items:center;gap:8px;margin:-2px 0 9px;flex-wrap:wrap">' +
       '<div style="font-size:12.5px;color:#0f766e;background:#ccfbf1;border-radius:8px;padding:7px 11px;flex:1;min-width:0;line-height:1.5">📊 ' + h(d.tom_tat || '') + (d.dang_loc ? '<div style="color:#5a6070;margin-top:2px">Cả kho: ' + h(d.tom_tat_kho || '') + '</div>' : '') + '</div>' +
       '<div style="display:flex;gap:6px">' + sap + '</div></div>' +
@@ -205,16 +205,17 @@ async function scrKitchen() {
   function draw() {
     var doneN = order.filter(gDone).length, allN = order.length;
     var pct = allN ? Math.round(doneN * 100 / allN) : 0;
+    /* v952: hàng ngày gom thành chip ghi ngày đang xem; chip lọc bếp là nút bật tắt nên nằm ngay trên hàng. */
     var chips = [['prev', 'Hôm qua', addDays(td, -1)], ['td', 'Hôm nay', td], ['tm', 'Ngày mai', addDays(td, 1)]]
       .map(function (c) { return '<div class="chip' + (kit.date === c[2] ? ' on' : '') + '" data-d="' + c[2] + '">' + c[1] + '</div>'; }).join('') +
-      '<div class="chip" data-pick>📅 ' + dmy(kit.date) + '</div>' +
+      '<div class="chip" data-pick>📅 Chọn ngày</div>', nutBep =
       (meBep ? '<div class="chip' + (kit.mine ? ' on' : '') + '" data-bep>' + (kit.mine ? '🧑‍🍳 ' + meBep : '👥 Tất cả bếp') + '</div>' : '');
 
     var warn = (late.length && kit.date === td) ?
       '<div class="kwn">⚠️ Còn ' + late.length + ' phiếu của những ngày trước chưa xác nhận xong. Bấm vào chip Hôm qua để xem.</div>' : '';
     if (meBep && kit.mine && an > 0) warn += '<div class="kwn" style="background:#E4F9FD;color:#05323C">Đang lọc phiếu gửi cho ' + h(meBep) + '. Còn ' + an + ' phiếu gửi cho bếp khác, bấm chip bên trên để xem tất cả.</div>';
 
-    var body = '<div class="kbar">' + chips + '</div>' + warn;
+    var body = '<div class="kbar">' + locGon([{ ten: 'Ngày làm', ngay: 1, chu: dmy(kit.date), html: '<div class="chips">' + chips + '</div>' }], { nut: nutBep }) + '</div>' + warn;
 
     if (!allN) {
       body += '<div class="emp"><div class="e1">🎂</div><div class="e2">Ngày ' + dmy(kit.date) + ' chưa có phiếu sản xuất nào</div></div>';
@@ -739,14 +740,15 @@ async function scrMfgList() {
     ['done', 'Đã xong'], ['all', 'Tất cả']].map(function (c) {
       return '<div class="chip' + (mfg.tab === c[0] ? ' on' : '') + '" data-t="' + c[0] + '">' + c[1] + '</div>';
     }).join('');
-    var cLoc = [['bep', '', 'Mọi bếp']].concat((kq.cac_bep || []).map(function (b) {
-      return ['bep', b.ma, b.ten];
-    })).concat([['han', 'qua', '⏰ Quá hạn'], ['han', 'nay', '📅 Cần hôm nay'],
-    ['han', 'thieu', '⚠️ Thiếu nguyên liệu']])
-      .map(function (c) {
+    var veLoc = function (ds) {
+      return ds.map(function (c) {
         var on = (c[0] === 'bep') ? (mfg.bep === c[1]) : (mfg.han === c[1]);
         return '<div class="chip' + (on ? ' on' : '') + '" data-f="' + c[0] + '" data-v="' + h(c[1]) + '">' + h(c[2]) + '</div>';
       }).join('');
+    };
+    var cBep = veLoc([['bep', '', 'Mọi bếp']].concat((kq.cac_bep || []).map(function (b) { return ['bep', b.ma, b.ten]; })));
+    /* Bấm lại chip hạn đang chọn là bỏ lọc, nên hàng này không có chip "tất cả". */
+    var cHan = veLoc([['han', 'qua', '⏰ Quá hạn'], ['han', 'nay', '📅 Cần hôm nay'], ['han', 'thieu', '⚠️ Thiếu nguyên liệu']]);
 
     /* Dang loc theo mot mon (vua quet ma) thi hien mot chip rieng, bam la
        bo loc. Khong co no thi bep quet nham mot mon roi khong hieu vi sao
@@ -757,8 +759,8 @@ async function scrMfgList() {
       '<div class="row2" style="margin-bottom:12px">' +
       '<button class="btn gh" id="mNoBom">🧾 Món chưa có công thức</button>' +
       '<button class="btn gh" id="mQuet">📷 Quét mã mẻ</button></div>' +
-      '<div class="chips">' + cTt + '</div>' +
-      '<div class="chips">' + cMon + cLoc + '</div>' +
+      locGonThe([{ ten: 'Trạng thái', html: '<div class="chips">' + cTt + '</div>' }, { ten: 'Bếp', html: '<div class="chips">' + cBep + '</div>' },
+        { ten: 'Hạn', chon: 1, html: '<div class="chips">' + cHan + '</div>' }], { nut: cMon }) +
       (f.length ? '<div class="lst">' + nhom.map(function (g) {
         return g.gop ? theGop(g) : hangLenh(g.con[0], 0);
       }).join('') + '</div>'
@@ -1079,7 +1081,7 @@ async function scrMfgNew() {
         (chonHet ? '✕ Bỏ chọn hết' : '✓ Chọn tất cả ' + coBom.length + ' món đang cần') + '</div>'
       : '';
 
-    var body = mfgWhCard(true) + '<div class="chips">' + chips + chipChon + '</div>' +
+    var body = mfgWhCard(true) + locGonThe([{ ten: 'Hạn cần', ngay: 1, html: '<div class="chips">' + chips + '</div>' }], { nut: chipChon }) +
       '<div style="padding:2px 0 8px;display:flex;gap:8px;align-items:center">' +
       '<input class="nt" id="mfgQ" placeholder="Tìm tên hoặc mã món" ' +
       'style="height:46px;padding:0 12px;flex:1;min-width:0" value="' + h(mfgN.q || '') + '">' +

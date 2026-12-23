@@ -355,13 +355,14 @@ def _tao(gt):
 	return doc
 
 
-def _nk(doc, viec, ghi=""):
+def _nk(doc, viec, ghi="", nguoi=None):
+	"""nguoi: để trống là người đang đăng nhập; việc hệ thống tự làm truyền "Hệ thống"."""
 	try:
 		nk = json.loads(doc.get("nhat_ky") or "[]")
 	except ValueError:
 		nk = []
 	from frappe.utils import get_fullname
-	nk.append({"luc": str(cc._bay_gio())[:16], "nguoi": get_fullname(frappe.session.user), "viec": viec, "ghi": str(ghi or "")[:300]})
+	nk.append({"luc": str(cc._bay_gio())[:16], "nguoi": nguoi or get_fullname(frappe.session.user), "viec": viec, "ghi": str(ghi or "")[:300]})
 	doc.nhat_ky = json.dumps(nk[-40:], ensure_ascii=False)
 
 
@@ -655,7 +656,9 @@ def _dong(r, nguoi=None, pv=None, kt_gd=False):
 		"ten_ngay": cc.ten_ngay(r.ngay), "tt": tt, "mau": CHIP_TT.get(tt, "x"), "tom_tat": tom, "ly_do": r.ly_do or "",
 		"ly_do_tu_choi": r.ly_do_tu_choi or "", "nguoi_nhan_ten": r.nguoi_nhan_ten or "", "ban_luu": int(r.ban_luu or 0),
 		"co_anh": 1 if r.luot_cham else 0, "luot_cham": r.luot_cham or "", "creation": str(r.creation)[:16],
-		"thong_tin": r.thong_tin or ""}
+		"thong_tin": r.thong_tin or "",
+		# v978: đơn hệ thống tự duyệt nói rõ duyệt vì sao (tu_duyet_cham.py).
+		"tu_duyet": (r.thong_tin or "") if r.loai == "xac_nhan" and tt == DA_DUYET else ""}
 	if nguoi is not None:
 		d["duyet"] = 1 if duyet_duoc(tt, nguoi, r.nguoi_gui, _quyen_kt(r, cc._vai(), kt_gd), _la_phu_trach(r, pv)) else 0
 		# v876: dòng của chính người xem không có nút Duyệt (không ai tự duyệt): màn nói rõ vì sao.
@@ -708,9 +711,11 @@ def lam_ds_duyet(tt="cho", tu=None, den=None, chi_ma=None):
 def _them_thong_tin(dong):
 	"""Thông tin giúp quyết ngay trên thẻ: phép còn (Xin nghỉ), số lần trong tháng (đi muộn, về
 	sớm), ca còn bao nhiêu người nếu duyệt (nghỉ, làm thay)."""
+	from vagabond import tu_duyet_cham
 	cd = cc._cd()
+	tu_duyet_cham.gan_bang_chung([x for x in dong if x["tt"] == CHO_DUYET], cd)
 	for x in dong:
-		if x["tt"] not in (CHO_DUYET, CHO_CAP_2):
+		if x["tt"] not in (CHO_DUYET, CHO_CAP_2) or x["loai"] == "xac_nhan":
 			continue
 		r = frappe.db.get_value(DT, x["ma"], F, as_dict=True)
 		phu = []
@@ -737,11 +742,14 @@ def _them_thong_tin(dong):
 		if r.loai in ("nghi", "lam_thay") and r.lich_ca:
 			l = frappe.db.get_value(cc.DT_LICH, r.lich_ca, ["ca", "ngay", "diem", "bo_phan"], as_dict=True)
 			c = next((y for y in cd["ca"] if l and y["ma"] == l.ca), None)
-			if c and c.get("so_nguoi") and r.loai == "nghi":
-				ds = cc.dong_lich({"ca": l.ca, "ngay": l.ngay, "diem": l.diem, "trang_thai": cc.DA_GUI})
+			# Bộ phận có số người riêng thì chỉ đếm người bộ phận đó; chưa có thì so cả cửa hàng như số chung của ca.
+			rieng = cc.co_so_rieng(cd, l.bo_phan) if l else False
+			can = cc.so_nguoi_ca(cd, l.bo_phan, c)[0] if c else 0
+			if can and r.loai == "nghi":
+				ds = cc.dong_lich(dict({"ca": l.ca, "ngay": l.ngay, "diem": l.diem, "trang_thai": cc.DA_GUI}, **({"bo_phan": l.bo_phan} if rieng else {})))
 				co = len(ds) - len(cc.ma_nghi(ds))
-				if co - 1 < c["so_nguoi"]:
-					x["canh_bao"] = " ".join(y for y in (x.get("canh_bao"), "Duyệt thì ca %s còn %d/%d người." % (c["ten"], co - 1, c["so_nguoi"])) if y)
+				if co - 1 < can:
+					x["canh_bao"] = " ".join(y for y in (x.get("canh_bao"), "Duyệt thì ca %s còn %d/%d người." % (c["ten"], co - 1, can)) if y)
 		x["phu"] = " · ".join(phu)
 
 

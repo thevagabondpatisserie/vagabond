@@ -754,7 +754,7 @@ Hoá đơn bán lúc kho điểm bán chưa có hàng vẫn ghi sổ doanh thu. 
 - Trang đặt bánh web không trừ thêm lần nữa vì đã giữ hàng lúc lưu hoá đơn.
 
 ## Món nước pha tại quầy trừ nguyên liệu theo công thức
-Từ khoá: món nước, đồ uống, pha chế, trừ nguyên liệu theo công thức, công thức món, BOM, không theo dõi tồn kho, NU, cheesefoam, bán thành phẩm pha tại quầy, trừ thẳng nguyên liệu
+Từ khoá: món nước, đồ uống, pha chế, trừ nguyên liệu theo công thức, công thức món, BOM, không theo dõi tồn kho, NU, cheesefoam, sữa yến mạch, bán thành phẩm pha tại quầy, trừ thẳng nguyên liệu, kho nguồn, kho đích, bình cà phê phin
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -763,20 +763,21 @@ Từ khoá: món nước, đồ uống, pha chế, trừ nguyên liệu theo cô
 Món không theo dõi tồn kho mà có công thức thì bấm Bill bán là máy trừ thẳng nguyên liệu theo công thức, không cần lệnh sản xuất.
 
 **Các bước (kế toán làm một lần)**
-1. Mở công thức mặc định của món, ô Kho nguồn mặc định chọn kho điểm bán pha món (ví dụ Kho D1), bấm [[Lưu]].
+1. Mở công thức mặc định của món, tab BOM Configuration, ô Kho nguồn mặc định chọn kho điểm bán pha món (ví dụ Kho D1 - TV), bấm [[Lưu]]. Ô kho khác, ô ĐMNVL ảo để trống. Công thức đã duyệt thì bấm Sửa đổi.
 2. Mở Vagabond Settings, mục Hạch toán kho, ô Trừ nguyên liệu theo công thức từ ngày, chọn ngày bắt đầu.
-3. Từ ngày đó, ngừng phiếu xuất gộp nguyên liệu pha chế cuối tháng của điểm bán đó.
+3. Từ ngày đó, ngừng phiếu xuất gộp nguyên liệu pha chế cuối tháng.
 
 **Hạch toán**
 | Nợ | Có | Khi nào |
 |---|---|---|
-| 632 Giá vốn hàng bán | Tài khoản kho điểm bán | Khi hoá đơn ghi sổ (máy lập phiếu PXD gắn hoá đơn) |
+| 632 Giá vốn hàng bán | Kho điểm bán | Khi hoá đơn ghi sổ (phiếu PXD gắn hoá đơn) |
 
 **Lưu ý**
-- Bán thành phẩm pha tại quầy (tắt theo dõi tồn, có công thức) được bung tiếp ra nguyên liệu.
-- Bán thành phẩm nhận từ Lab (có theo dõi tồn) thì trừ bán thành phẩm.
-- Nước lọc không theo dõi tồn nên không trừ.
-- Thiếu nguyên liệu vẫn bán; hoá đơn hiện ở Hoá đơn chưa trừ kho và tự trừ bù khi hàng về.
+- Bán thành phẩm có công thức ghi kho nguồn là kho điểm bán (pha tại quầy: Cheesefoam, bình phin...) được bung ra nguyên liệu, kể cả khi bật theo dõi tồn. Không lập lệnh sản xuất các mã này.
+- Bán thành phẩm nhận từ Lab, Pastry thì trừ tồn ở kho điểm bán, bếp phải lập phiếu chuyển sang.
+- Nước lọc không trừ.
+- Khách đổi sữa: thêm dòng Thay Sữa Yến Mạch sau ly đó, máy trừ sữa yến mạch thay sữa tươi.
+- Thiếu nguyên liệu vẫn bán, máy tự trừ bù khi hàng về (màn Hoá đơn chưa trừ kho).
 
 ## Lô hàng và hạn sử dụng khi nhập, xuất kho
 Từ khoá: lô, lô hàng, batch, mẻ, quản lý theo mẻ, hạn sử dụng, HSD, hết hạn, cận hạn, FEFO, gói số seri và lô, lô quá hạn, hạn dùng tối thiểu
@@ -1016,7 +1017,7 @@ Từ khoá: ảnh tem, đọc tem, hãng, model, công suất, số seri, bảo 
 5. Lưu, in tem QR như cũ.
 
 **Lưu ý**
-- Danh sách máy có hàng chip nhóm máy để lọc (tủ lạnh, lò nướng, máy bếp, dụng cụ làm bánh...).
+- Danh sách máy có chip Nhóm máy để lọc, bấm sổ ra các nhóm (tủ lạnh, lò nướng, máy bếp, dụng cụ làm bánh...).
 - Bấm [[Đã vệ sinh]] thì màn hiện các bước vệ sinh của loại máy đó để làm theo.
 - Máy khai trước bản này: bộ phận cũ (Cửa hàng, Bếp, Kho) được giữ để tin Zalo đi đúng nhóm. Khi sửa máy, Kho chọn lại bộ phận theo danh sách Nhân sự.
 - Tin máy hỏng của từng bộ phận đi tới nhóm Zalo Bếp, Bán hàng hoặc Kho. Quản trị chỉnh ở Desk > Department, ô Nhóm Zalo nhận tin; để trống thì app chọn theo tên bộ phận.

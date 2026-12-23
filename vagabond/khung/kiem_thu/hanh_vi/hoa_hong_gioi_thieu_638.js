@@ -86,6 +86,7 @@ function dungMoi(duLieu) {
     },
   };
   that.window = that;
+  require('./loc_gon_that.js')(that);
   vm.runInNewContext(HAM, that, { filename: 'ham-nen.js' });
   vm.runInNewContext(doc('67-hoa-hong-gioi-thieu.js'), that, { filename: '67-hoa-hong-gioi-thieu.js' });
   return { g: that, khung: khung, day: day, goi: goi, toast: toastDs, hoi: hoi, xuat: xuat, sheet: sheetDs, chu: chuDs };

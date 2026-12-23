@@ -228,8 +228,8 @@ async function scrKeHoachSX() {
 
     var than = dau + loi +
       '<div class="chips">' + tabs + '</div>' +
-      '<div class="chips">' + beps + '</div>' +
-      '<div class="chips">' + mucs + '</div>' +
+      '<div style="padding-bottom:10px">' + locGon([{ ten: 'Trạng thái', html: '<div class="chips">' + mucs + '</div>' },
+        { ten: 'Bếp', html: '<div class="chips">' + beps + '</div>' }]) + '</div>' +
       '<input class="tin" id="khsxTim" placeholder="Tìm theo tên hoặc mã món" value="' + h(khsx.tim) + '" ' +
       'style="text-align:left;font-size:14.5px;padding:0 13px;margin-bottom:9px;width:100%">' +
       (ds.length ? '<div class="lst">' + ds.map(function (x) { return khsxThe(x, khsx.tab); }).join('') + '</div>'

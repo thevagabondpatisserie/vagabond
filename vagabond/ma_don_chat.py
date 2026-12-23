@@ -30,6 +30,10 @@ TIEN_TO_DOC = (TIEN_TO, TIEN_TO_CU)
 MAU = r"VGB[0-9]{2}(?:0[1-9]|1[0-2])D[0-9]{4}|CHT[0-9]{4}D[0-9]{4}"
 RE_MA = re.compile(MAU)
 
+# v965: đơn của sổ đơn ERP (so_don_erp_thuan): chữ E thay chữ D, cùng luật tháng nên cũng
+# không trùng mã bill và không trùng mã đơn chat.
+MAU_SO_DON = r"VGB[0-9]{2}(?:0[1-9]|1[0-2])E[0-9]{4,6}"
+
 
 def la_ma(ma):
 	"""Chuỗi có đúng là một mã đơn chat (VGB mới hoặc CHT cũ) không. THUẦN."""

@@ -40,19 +40,6 @@ html body .bar .go .vt-so{
   display:grid;place-items:center;color:var(--vt-ink);font:600 15px/1 var(--sans,sans-serif);letter-spacing:0;
 }
 
-/* Khung chọn bánh có nút hỗ trợ: một vành chung bao viên chữ và nút tròn 48px. Nút đóng vai
-   mặt trăng nên viên chữ không có mặt trăng riêng. v722: nút gọi điện đổi thành nút Zalo
-   (anh Việt 05/12/2026 không đưa số điện thoại lên web), đĩa trắng để logo Zalo gốc rõ màu. */
-html body .cta:has(>a.ho-tro)>button.btn:not(.btn-xs){min-height:58px;padding:0 70px 0 22px}
-html body .cta:has(>a.ho-tro)>button.btn:not(.btn-xs)::before{right:62px}
-html body .cta:has(>a.ho-tro)>button.btn:not(.btn-xs)::after{display:none}
-html body .cta>a.ho-tro{
-  position:relative;z-index:1;align-self:center;flex:0 0 48px;width:48px;height:48px;min-height:48px;
-  margin-left:-63px;margin-right:5px;border:0;border-radius:50%;background:#fff;display:grid;place-items:center;
-}
-html body .cta>a.ho-tro img{width:30px;height:30px;border-radius:8px;display:block}
-html body .sheet.mua .cta:has(>a.ho-tro)>button.btn{border-color:var(--amber,#DB7E2A)}
-
 /* ---------- 2. Nút phụ: viên viền xanh mờ, nền xanh 6%, chữ xanh in hoa ---------- */
 html body :is(.cart-add,.sua-gio,.huong-size,.td-them,.ctr-nut-vien,.vsk-rong a,nav.dich-vu a){
   border:1px solid rgba(79,219,242,.5);border-radius:999px;background:rgba(79,219,242,.06);color:var(--vt-xanh);
@@ -120,11 +107,11 @@ html body .c-them:hover,html body .c-them:focus-visible{color:var(--vt-ink);filt
 html body .qty button:first-child{border:1px solid rgba(255,255,255,.2);border-radius:50%;background:#0B0B0B;color:var(--paper,#fff);box-shadow:none}
 html body .qty button:first-child:disabled{opacity:.45}
 /* Đóng, quay lại: tròn, viền xanh, nền đen 60%, biểu tượng xanh. */
-html body :is(.close,.hs-x,.kenh-dong,.bk,a.td-lui){
+html body :is(.close,.chia-se,.hs-x,.kenh-dong,.bk,a.td-lui){
   width:44px;height:44px;min-width:44px;min-height:44px;border:1px solid var(--vt-xanh);border-radius:50%;
   background:rgba(0,0,0,.6);color:var(--vt-xanh);display:inline-grid;place-items:center;
 }
-html body :is(.close,.bk) svg{stroke:var(--vt-xanh)}
+html body :is(.close,.chia-se,.bk) svg{stroke:var(--vt-xanh)}
 /* Mạng xã hội chân trang: tròn 46, kiểu nút phụ. */
 html body a.ctr-mxh-nut{width:46px;height:46px;min-width:46px;min-height:46px;border:1px solid rgba(79,219,242,.5);border-radius:50%;background:rgba(79,219,242,.06);color:var(--vt-xanh);display:inline-grid;place-items:center}
 /* Ô đánh dấu bật tắt độc lập: ô vuông bo 6, cỡ 22, viền xanh, chọn thì đặc xanh
@@ -169,8 +156,6 @@ html body aside.kenh-noi.thu .kenh-bang{display:none}
 /* Luật cũ ".cta .btn:not(.btn-md):not(.btn-lg):not(.btn-xs)" (thao-tac.css) có độ ưu tiên
    cao hơn nhóm :is ở trên, nên nút trong thanh .cta phải nhắc lại hình viên tròn. */
 html body .cta button.btn:not(.btn-md):not(.btn-lg):not(.btn-xs){border-radius:999px;min-height:52px;padding:0 60px 0 22px;letter-spacing:var(--nut-gian,.06em);font-size:var(--nut-chu,16px)}
-html body .cta:has(>a.ho-tro)>button.btn:not(.btn-md):not(.btn-lg):not(.btn-xs){min-height:58px;padding:0 70px 0 22px}
-html body .cta>a.ho-tro:not(.x){border-radius:50%;width:48px;min-height:48px;flex:0 0 48px}
 
 /* ---------- 6. Tab Tại quầy gọn vùng đầu (v667, anh Việt 17/11/2026) ----------
    Chọn cửa hàng bằng thanh gạt, một dòng nhãn, ô tìm có nút kính lúp tròn,
@@ -201,8 +186,6 @@ html body :is(.gb-tang,.gb-chips) button[aria-pressed=true]::before{background:v
 html body .gb-tang button b{font:600 13px/1 var(--sans,sans-serif);letter-spacing:.12em;text-transform:uppercase}
 html body .gb-tang button span{font-size:13px;opacity:.75}
 html body .gb-chips button{padding:0 14px;display:inline-flex}
-/* Ghi chú cuối danh sách: Messenger và số điện thoại là chữ xanh gạch chân trong câu. */
-html body .store-note a{display:inline;padding:0;border:0;background:none;color:var(--vt-xanh);text-decoration:underline;text-underline-offset:3px;font:inherit;letter-spacing:normal;text-transform:none}
 
 /* ---------- 7. Tab Đặc biệt tuần này (v667, anh Việt duyệt 17/11/2026) ----------
    Tiêu đề Vagabond Sans, chữ thường Qualy, nhãn và nút phông thanh mục. */

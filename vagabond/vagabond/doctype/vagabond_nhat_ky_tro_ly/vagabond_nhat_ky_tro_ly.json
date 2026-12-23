@@ -12,6 +12,7 @@
   "man",
   "mo_hinh",
   "loai_tra_loi",
+  "kenh",
   "cb1",
   "bao_loi",
   "ly_do_bao_loi",
@@ -20,7 +21,14 @@
   "cau_hoi",
   "tra_loi",
   "sec_nguon",
-  "nguon"
+  "nguon",
+  "sec_chuyen",
+  "so_chuyen",
+  "trang_thai_chuyen",
+  "nguoi_giu",
+  "cb_chuyen",
+  "cau_soan",
+  "gd_tra_loi"
  ],
  "fields": [
   {
@@ -48,7 +56,15 @@
    "fieldname": "loai_tra_loi",
    "fieldtype": "Select",
    "label": "Loại trả lời",
-   "options": "\nTheo sổ tay\nAI gợi ý\nSổ tay thiếu\nNgoài phạm vi",
+   "options": "\nTheo sổ tay\nAI gợi ý\nSổ tay thiếu\nNgoài phạm vi\nChuyển giám đốc",
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "kenh",
+   "fieldtype": "Select",
+   "label": "Kênh hỏi",
+   "options": "\nApp\nZalo",
    "in_standard_filter": 1,
    "read_only": 1
   },
@@ -105,10 +121,53 @@
    "label": "Muc so tay da dua vao",
    "read_only": 1,
    "description": "Tro ly chi duoc dua vao may muc nay. Cau tra loi sai ma cot nay trong nghia la so tay thieu, khong phai mo hinh bia."
+  },
+  {
+   "fieldname": "sec_chuyen",
+   "fieldtype": "Section Break",
+   "label": "Chuyển giám đốc (bot Zalo)"
+  },
+  {
+   "fieldname": "so_chuyen",
+   "fieldtype": "Int",
+   "label": "Số câu chuyển",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "trang_thai_chuyen",
+   "fieldtype": "Select",
+   "label": "Trạng thái chuyển",
+   "options": "\nChờ giám đốc\nĐã trả lời\nChưa chuyển được",
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi_giu",
+   "fieldtype": "Link",
+   "options": "User",
+   "label": "Người nhận câu chuyển",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_chuyen",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cau_soan",
+   "fieldtype": "Small Text",
+   "label": "Câu soạn sẵn",
+   "read_only": 1
+  },
+  {
+   "fieldname": "gd_tra_loi",
+   "fieldtype": "Small Text",
+   "label": "Giám đốc trả lời",
+   "read_only": 1
   }
  ],
  "links": [],
- "modified": "2026-12-22 15:00:00.000000",
+ "modified": "2026-12-22 21:30:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Nhat Ky Tro Ly",

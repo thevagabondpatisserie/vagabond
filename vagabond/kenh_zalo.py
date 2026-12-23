@@ -346,6 +346,9 @@ TIN = {
 		"Kế toán hoặc giám đốc từ chối hồ sơ thanh toán, gửi đúng người lập kèm lý do.", "viec", "cong_no"),
 	"tm_hstt_thu_loi": ("Thu mua", "Hồ sơ đã chuyển tiền nhưng thư báo chưa gửi",
 		"Máy chưa gửi được thư báo thanh toán cho nhà cung cấp, người lập gửi lại thư.", "viec", "cong_no"),
+	# v977 (anh Việt 22/12/2026, doi_chieu_ncc.py): nhà cung cấp trả lời trên trang supplier.
+	"tm_ncc_doi_chieu": ("Thu mua", "Nhà cung cấp trả lời đối chiếu công nợ",
+		"Nhà cung cấp xác nhận, báo lệch hoặc gửi tệp trên trang đối chiếu, gửi đúng người đã gửi thư.", "viec", "cong_no"),
 	"tm_hstt_da_chi": ("Thu mua", "Hồ sơ thanh toán của bạn đã chuyển tiền",
 		"Hồ sơ người lập đã chuyển tiền xong, vào nhật ký cuối ngày 22:00.", "thong_bao", "cong_no"),
 	# v930 (anh Việt họp Kho 21/12/2026, don_mua_cho.py): bộ phận bấm Nhắc Thu mua
@@ -1973,8 +1976,9 @@ def _chi_quan_tri():
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 def nhan():
-	"""Zalo gọi khi có người nhắn hoặc @nhắc bot. Chỉ ghi lại mã chat để
-	quản trị gán vào nhóm; không lưu nội dung tin nhắn."""
+	"""Zalo gọi khi có người nhắn hoặc @nhắc bot. Ghi lại mã chat để quản trị gán
+	vào nhóm. v967: công tắc bot trả lời nhân viên bật thì tin của người đã nối
+	được chuyển cho zalo_tro_ly (câu hỏi có lưu nhật ký); tắt thì không đọc nội dung."""
 	bi_mat = {}
 	try:
 		bi_mat[BOT_CHINH] = _mat("zalo_bi_mat", BOT_CHINH)
@@ -2029,11 +2033,24 @@ def nhan():
 				if chet_giao_dich(e):
 					raise
 				frappe.log_error("Chưa xét được gửi link nối Zalo riêng %s." % ma_ngan(cid), "kenh_zalo: link rieng loi")
+	# v967: người đã nối Zalo hỏi bot thì trả lời (zalo_tro_ly). Nhóm chưa khai trong Cài đặt vẫn
+	# được trả lời mã nhóm như cũ. Lỗi ở phần này không được chặn điểm nhận.
+	hoi = None
+	if moi and not noi and not gui_link:
+		try:
+			from vagabond import zalo_tro_ly
+			nhom = str(moi.get("loai") or "").upper() == "GROUP"
+			if zalo_tro_ly.dang_bat() and (not nhom or moi["chat_id"] in [str(x.get("chat_id") or "").strip() for x in _chi_nhom()]):
+				hoi = zalo_tro_ly.nhan_tin(goi, bot)
+		except Exception as e:
+			if chet_giao_dich(e):
+				raise
+			frappe.log_error(frappe.get_traceback(), "kenh_zalo: tro ly loi")
 	if moi:
 		# v591: nhóm nhắc bot lần đầu (hoặc lâu rồi chưa được trả lời) thì bot trả lời
 		# mã nhóm ngay trong nhóm. Ghi mốc trước khi commit để hai lần nhắc liền nhau
 		# không cùng trả lời (đã khoá dòng Cài đặt ở trên).
-		if str(moi.get("loai") or "").upper() == "GROUP" and can_chao(cu, moi["chat_id"], moi["luc"]):
+		if str(moi.get("loai") or "").upper() == "GROUP" and not hoi and can_chao(cu, moi["chat_id"], moi["luc"]):
 			moi["chao"] = moi["luc"]
 			chao = True
 		frappe.db.set_single_value("Vagabond Settings", "zalo_chat_moi", json.dumps(ds, ensure_ascii=False))
@@ -2048,6 +2065,11 @@ def nhan():
 			frappe.enqueue("vagabond.zalo_rieng.gui_link", queue="short", chat_id=gui_link[0], bot=bot, ten_zalo=gui_link[1])
 		except Exception:
 			frappe.log_error("Chưa xếp được link nối Zalo riêng %s." % ma_ngan(gui_link[0]), "kenh_zalo: link rieng loi")
+	if hoi:
+		try:
+			frappe.enqueue("vagabond.zalo_tro_ly.tra_loi", queue="short", **hoi)
+		except Exception:
+			frappe.log_error("Chưa xếp được câu hỏi trên Zalo %s." % ma_ngan(moi["chat_id"]), "kenh_zalo: tro ly loi")
 	if chao:
 		try:
 			frappe.enqueue("vagabond.kenh_zalo.chao_nhom", queue="short", chat_id=moi["chat_id"], bot=bot)

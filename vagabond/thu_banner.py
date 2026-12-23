@@ -44,6 +44,7 @@ BANNER = {
 	"don_mua_hang": ("ncc", "Đơn mua hàng"),
 	"yeu_cau_bao_gia": ("ncc", "Yêu cầu báo giá"),
 	"thanh_toan_cong_no": ("ncc", "Thanh toán công nợ"),
+	"doi_chieu_cong_no": ("ncc", "Đối chiếu công nợ"),
 	"bang_bao_gia": ("dn", "Bảng báo giá"),
 	"hop_dong": ("dn", "Hợp đồng mua bán"),
 	"phieu_thanh_toan": ("dn", "Phiếu thanh toán"),

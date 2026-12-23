@@ -67,7 +67,7 @@ LOAI_CUA_MA = {
 	"kt_app_da_chi": "v1", "kt_de_nghi_chi_da_chi": "v1",
 	# v930: hồ sơ thanh toán trên app (tin_ho_so_tt.py).
 	"kt_hstt_cho_kiem": "v1", "kt_hstt_da_duyet": "v1", "bgd_hstt_cho_duyet": "v1", "tm_hstt_tra_lai": "v14",
-	"tm_hstt_thu_loi": "v14", "tm_hstt_da_chi": "b2",
+	"tm_hstt_thu_loi": "v14", "tm_ncc_doi_chieu": "v14", "tm_hstt_da_chi": "b2",
 	"kt_hoan_tien": "v2", "bh_hoan_tien_xong": "v2", "kt_hoan_coc_xong": "v2",
 	"kt_cong_thuc_cho": "v3", "kt_mon_moi_cho": "v3", "bh_mon_moi": "v3", "bep_cong_thuc_tra_lai": "v3",
 	"bep_mon_moi": "v3", "mkt_mon_moi": "v3",

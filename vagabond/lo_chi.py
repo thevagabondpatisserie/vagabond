@@ -291,6 +291,20 @@ def kiem_nguon(x):
 	return ra
 
 
+def kiem_hoa_don(ds):
+	"""Hoá đơn mua trên hồ sơ còn hiệu lực và còn đủ nợ. THUẦN.
+
+	Một nguồn cho Lô chi và màn Rà hồ sơ chờ duyệt (v976, `ra_app`)."""
+	ly = []
+	for hd in ds or []:
+		if hd.get("docstatus") != 1:
+			ly.append((CHAN, "Hoá đơn mua %s chưa ghi sổ hoặc đã huỷ." % hd.get("ten")))
+		elif float(hd.get("so_tien") or 0) > float(hd.get("con_no") or 0) + DUNG_SAI:
+			ly.append((CHAN, "Hồ sơ trả hoá đơn %s %s đ, vượt dư nợ còn %s đ." % (
+				hd.get("ten"), tien_vn(hd.get("so_tien")), tien_vn(hd.get("con_no")))))
+	return ly
+
+
 def kiem_dong(x, cd):
 	"""Kiểm một hồ sơ trong lô. THUẦN. Trả {ket_qua, ly_do: [(muc, cau)], nhac}.
 
@@ -323,12 +337,7 @@ def kiem_dong(x, cd):
 		ly.append((CHAN, "Số trên lô %s đ khác số hồ sơ còn phải chuyển %s đ. Bấm Kiểm lại." % (tien_vn(so_tien), tien_vn(pc))))
 	if so_tien >= float(cd["lo_chi_nguong_xem"] or 0) > 0:
 		ly.append((XEM, "Khoản từ %s đ trở lên luôn cần kế toán xem lại." % tien_vn(cd["lo_chi_nguong_xem"])))
-	for hd in x.get("hoa_don") or []:
-		if hd.get("docstatus") != 1:
-			ly.append((CHAN, "Hoá đơn mua %s chưa ghi sổ hoặc đã huỷ." % hd.get("ten")))
-		elif float(hd.get("so_tien") or 0) > float(hd.get("con_no") or 0) + DUNG_SAI:
-			ly.append((CHAN, "Hồ sơ trả hoá đơn %s %s đ, vượt dư nợ còn %s đ." % (
-				hd.get("ten"), tien_vn(hd.get("so_tien")), tien_vn(hd.get("con_no")))))
+	ly += kiem_hoa_don(x.get("hoa_don"))
 	if int(x.get("khoan_khong_hd") or 0):
 		ly.append((XEM, "Có %d khoản chưa có hoá đơn mua (chi trước, hoá đơn về sau)." % int(x["khoan_khong_hd"])))
 	nhac += list(x.get("nhac_nh") or [])
@@ -1162,6 +1171,64 @@ def _sepay_lo(lo, ds_dong):
 	return gop_vao_sepay(sp, dong, g), g
 
 
+def phan_cua_ho_so(ho_so, phai):
+	"""Phần của MỘT hồ sơ trên dòng tiền ra gộp của lô chứa nó.
+
+	Cùng phép chia với màn Lô chi (`_sepay_lo`, `chia_gop`). Trả None khi hồ sơ
+	không nằm trong lô nào có dòng gộp; {lo, bt, ngay, cau} với bt rỗng khi máy
+	không tách được (cau nói vì sao). Số trên lô khác số còn phải chuyển, hay
+	hai lô cùng nhận hồ sơ, thì không đoán."""
+	ds_lo = frappe.db.sql(
+		"""select distinct l.name from `tabVagabond Lo Chi Dong` d
+		join `tabVagabond Lo Chi` l on l.name = d.parent
+		where d.ho_so = %s and l.trang_thai != %s order by l.name""",
+		(ho_so, TT_HUY),
+	)
+	ra = []
+	for (ma,) in ds_lo:
+		lo = frappe.get_doc(DT, ma)
+		ds = [{"ho_so": d.ho_so, "so_tien": flt(d.so_tien)} for d in lo.dong]
+		_sp, g = _sepay_lo(lo, ds)
+		if not g["ket_qua"]:
+			continue
+		so_lo = next(d["so_tien"] for d in ds if d["ho_so"] == ho_so)
+		o = {"lo": ma, "bt": "", "ngay": None, "cau": g["cau"]}
+		if g["ket_qua"] == "khop":
+			if ho_so not in g["ho_so"]:
+				o["cau"] = "Bảng kết quả MB của lô %s không báo lệnh của hồ sơ này thành công." % ma
+			elif abs(so_lo - flt(phai)) > DUNG_SAI:
+				o["cau"] = "Số trên lô %s là %s đ, khác số hồ sơ còn phải chuyển %s đ." % (ma, tien_vn(so_lo), tien_vn(phai))
+			else:
+				o.update(bt=g["bt"], ngay=ngay_chi_lo(_kq_mb(lo)), cau="")
+		ra.append(o)
+	co = [o for o in ra if o["bt"]]
+	if len(co) > 1:
+		return {"lo": co[0]["lo"], "bt": "", "ngay": None,
+			"cau": "Hồ sơ nằm trong nhiều lô đã trừ tiền: %s. Kế toán đối chiếu tay." % ", ".join(o["lo"] for o in co)}
+	return co[0] if co else (ra[0] if ra else None)
+
+
+def _con_chua_ghi(ds_ho_so):
+	return frappe.get_all(DT_HS, filters={"name": ["in", list(ds_ho_so) or [""]], "trang_thai": ["!=", HS_DA_TRA]},
+		pluck="name", limit_page_length=0)
+
+
+def dong_lo_xong(ma):
+	"""Ghi nhận ngay trong hồ sơ cuối cùng của lô thì lô cũng thành Đã ghi nhận đủ.
+
+	Gọi SAU khi lượt ghi nhận đã commit, trong lượt riêng: không giữ khoá hồ sơ
+	lúc xin khoá lô, và hai người ghi hai hồ sơ cuối cùng lúc thì người sau
+	thấy đủ. Hỏng ở đây không ảnh hưởng bút toán đã ghi."""
+	try:
+		lo = _mo(ma)
+		if lo.trang_thai in TT_SONG and lo.dong and not _con_chua_ghi(d.ho_so for d in lo.dong):
+			lo.trang_thai = TT_XONG
+			_luu(lo)
+		frappe.db.commit()
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "lo_chi: dong lo %s" % ma)
+
+
 def _kiem_lai(lo):
 	"""Đọc lại từng hồ sơ, dựng dòng tệp, kiểm, đặt bản. Không lưu."""
 	cd = cai_dat()
@@ -1839,7 +1906,7 @@ def ghi_nhan_khop(ma):
 		finally:
 			frappe.flags.pop("vgb_tu_ghi_nhan_gd", None)
 	lo = _mo(ma)
-	con = frappe.get_all(DT_HS, filters={"name": ["in", [t for t, _s in ds] or [""]], "trang_thai": ["!=", HS_DA_TRA]}, pluck="name")
+	con = _con_chua_ghi(t for t, _s in ds)
 	if ds and not con and lo.trang_thai in TT_SONG:
 		lo.trang_thai = TT_XONG
 		_luu(lo)
