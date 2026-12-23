@@ -441,7 +441,7 @@ Có link thì chỉ xem và báo lệch. Muốn xác nhận, nhà cung cấp ph�
 3. Nhà cung cấp xác nhận xong, máy gửi biên bản về email nhận mã.
 
 **Lưu ý**
-- Không có link, nhà cung cấp vào supplier.thevagabondpatisserie.com, nhập email, bấm Nhận mã rồi gõ mã 6 số.
+- Không có link, nhà cung cấp vào supplier.thevagabondpatisserie.com, nhập email, bấm Nhận mã đăng nhập qua email rồi gõ mã 6 số.
 - Người đề nghị không tự duyệt được. Email, số của nhân viên tiệm bị từ chối.
 - Nhà cung cấp bấm Không phải chúng tôi xác nhận thì lời xác nhận bị huỷ. Gọi họ theo số trên hồ sơ để kiểm.
 

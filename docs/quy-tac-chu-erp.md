@@ -80,6 +80,8 @@ MISA dùng cặp **Ghi sổ / Bỏ ghi**, Odoo dùng **Vào sổ**. App mình đ
 
 Nút trong hộp hỏi lại phải **nhắc lại động từ và số lượng**: "Ghi sổ 3 phiếu", "Huỷ phiếu PDC-26-11-0012". Không dùng "OK", "Đồng ý", "Có".
 
+Nút trên trang cho người ngoài (khách, nhà cung cấp) **viết đủ việc và nơi nhận** (anh Việt 23/12/2026): "Nhận mã đăng nhập qua email", không viết trống "Nhận mã". Không ghép hai tên công ty bằng chữ "với"; cần phân biệt thì ghi rõ vai, ví dụ "Bên mua: ...".
+
 **Trạng thái (đã xảy ra hoặc đang chờ), dùng chung mọi loại phiếu:**
 
 Màu giữ đúng bốn màu của AGENTS 2b.3: xanh xong, vàng chờ, đỏ cần xử lý, xám dừng.
