@@ -230,5 +230,37 @@ def _binh_quay_975():
 	la("tồn bình vẫn 0", _ton(binh, kho), 0)
 
 
+@ca("v976 bill 2 ly latte có 1 dòng Thay Sữa Yến Mạch: phiếu xuất dùng trừ sữa tươi 100 và sữa yến mạch 100, Nợ 632")
+@_sach_ct
+def _doi_sua_976():
+	from unittest.mock import patch
+	from vagabond import tru_nvl_cong_thuc as tnc
+	ct, kho, tk621, tk154, tk632 = _nen("KT976-")
+	_bat(hk.O_CT_TU)
+	h = frappe.generate_hash(length=8)
+	sua = _mon_thu("KT976-SUA-" + h)
+	ym = _mon_thu("KT976-YM-" + h)
+	duong = _mon_thu("KT976-DUONG-" + h)
+	ly = _khong_ton("KT976-LY-" + h, "latte")
+	doi = _khong_ton("KT976-DOI-" + h, "thay sua yen mach")
+	_cong_thuc(ct, ly, 1, [(sua, 100), (duong, 5)], kho)
+	for m in (sua, ym, duong):
+		_nhap(ct, kho, m, 500)
+	# Bảng đổi của ca (mã giả của ca), cùng hàm thật đọc tnc.DOI_SUA.
+	with patch.object(tnc, "DOI_SUA", {doi: (sua, ym)}):
+		hd = _ghi_so(_hoa_don(ct, ly, 2, dong=[(ly, 2), (doi, 1)]))
+	bu = _bu(hd.name)
+	la("một phiếu xuất dùng gắn hoá đơn", [b.purpose for b in bu], ["Material Issue"])
+	sle = _sle_bu(bu[0].name)
+	la("sổ kho: sữa tươi 100 (một ly), yến mạch 100 (ly đổi), đường 10",
+		sorted((d.item_code, d.warehouse, d.actual_qty) for d in sle),
+		sorted([(sua, kho, -100), (ym, kho, -100), (duong, kho, -10)]))
+	gl = _gl("Stock Entry", bu[0].name)
+	la("Nợ 632 đúng giá trị kho giảm", _so(gl, tk632), round(-sum(d.stock_value_difference for d in sle), 2))
+	la("hoá đơn chốt số đã đổi vào ô nguyên liệu công thức",
+		tnc.doc_luu(frappe.db.get_value("Sales Invoice", hd.name, "vgb_nvl_ct")),
+		{(sua, kho): 100.0, (ym, kho): 100.0, (duong, kho): 10.0})
+
+
 # Cách ly Cài đặt (Codex #833, #793): ca chỉ đọc, ghi Vagabond Settings và Stock Settings giả.
 nen.cai_dat_rieng_cho_tep(__name__, "Vagabond Settings", "Stock Settings")

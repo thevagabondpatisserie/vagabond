@@ -80,6 +80,61 @@ def _btp_quay_975():
 		_bung_975([("NU-PHIN", 1)], sau=1)[("BTP-BINH", KHO)], 90.0)
 
 
+# v976: dòng "Thay Sữa Yến Mạch" đổi sữa tươi sang sữa yến mạch cho đúng số ly.
+TON_976 = TON | {"NVL-YM"}
+BOM_976 = dict(BOM, **{
+	"NU-LATTE": {"sl": 1, "kho": KHO, "tp": [("NVL-DUONG", 5), ("NVL-SUA", 100)]},
+	# Ly có foam: sữa tươi nằm cả ở ly (40) lẫn trong foam bung ra (60 * 100 / 300 = 20).
+	"NU-FOAM": {"sl": 1, "kho": KHO, "tp": [("NVL-SUA", 40), ("BTP-FOAM2", 60)]},
+	"NU-DEN": {"sl": 1, "kho": KHO, "tp": [("NVL-DUONG", 5), ("NUOC", 100)]},
+	"BTP-FOAM2": {"sl": 300, "kho": KHO, "tp": [("NVL-SUA", 100), ("NVL-KEM", 200)]},
+})
+DOI_976 = {"DOI-YM": ("NVL-SUA", "NVL-YM")}
+
+
+def _bill_976(dong, kho=KHO):
+	return ct.bung_ca_bill(dong, kho, lambda m: m in TON_976, BOM_976.get, DOI_976)
+
+
+@ca("v976 dòng Thay Sữa Yến Mạch: ly đứng trước gần nhất đổi sữa tươi sang yến mạch đúng số ly, ly khác giữ sữa tươi")
+def _doi_sua_976():
+	la("không dòng đổi: như cũ", _bill_976([("NU-LATTE", 2)]),
+		{("NVL-DUONG", KHO): 10.0, ("NVL-SUA", KHO): 200.0})
+	la("hai ly latte, đổi một ly", _bill_976([("NU-LATTE", 2), ("DOI-YM", 1)]),
+		{("NVL-DUONG", KHO): 10.0, ("NVL-SUA", KHO): 100.0, ("NVL-YM", KHO): 100.0})
+	la("đổi cả hai ly", _bill_976([("NU-LATTE", 2), ("DOI-YM", 2)]),
+		{("NVL-DUONG", KHO): 10.0, ("NVL-YM", KHO): 200.0})
+	la("đổi gắn ly đứng trước gần nhất, ly đầu giữ sữa tươi",
+		_bill_976([("NU-LATTE", 1), ("NU-FOAM", 1), ("DOI-YM", 1)]),
+		{("NVL-DUONG", KHO): 5.0, ("NVL-SUA", KHO): 100.0, ("NVL-YM", KHO): 60.0, ("NVL-KEM", KHO): 40.0})
+	la("thu ngân bấm đổi trước ly: gán ly đứng sau", _bill_976([("DOI-YM", 1), ("NU-LATTE", 1)]),
+		{("NVL-DUONG", KHO): 5.0, ("NVL-YM", KHO): 100.0})
+	la("đổi nhiều hơn số ly của dòng trước: tràn sang ly kế tiếp",
+		_bill_976([("NU-LATTE", 1), ("NU-FOAM", 1), ("DOI-YM", 2)]),
+		{("NVL-DUONG", KHO): 5.0, ("NVL-YM", KHO): 160.0, ("NVL-KEM", KHO): 40.0})
+	la("dòng đổi nằm giữa hai ly: gán ly đứng trước, không gán ly đứng sau",
+		_bill_976([("NU-LATTE", 1), ("DOI-YM", 1), ("NU-FOAM", 1)]),
+		{("NVL-DUONG", KHO): 5.0, ("NVL-YM", KHO): 100.0, ("NVL-SUA", KHO): 60.0, ("NVL-KEM", KHO): 40.0})
+	la("hai dòng đổi riêng cho một dòng 2 ly: đổi đủ cả hai ly",
+		_bill_976([("NU-LATTE", 2), ("DOI-YM", 1), ("DOI-YM", 1)]),
+		{("NVL-DUONG", KHO): 10.0, ("NVL-YM", KHO): 200.0})
+	la("một ly chỉ đổi một lần", _bill_976([("NU-LATTE", 1), ("DOI-YM", 1), ("DOI-YM", 1)]),
+		{("NVL-DUONG", KHO): 5.0, ("NVL-YM", KHO): 100.0})
+	la("bill không có ly sữa tươi: bỏ qua dòng đổi", _bill_976([("NU-DEN", 1), ("DOI-YM", 1)]),
+		{("NVL-DUONG", KHO): 5.0})
+	la("bán ở điểm khác: không bung, không đổi", _bill_976([("NU-LATTE", 1), ("DOI-YM", 1)], KHAC), {})
+	dung("bảng đổi mặc định: Thay Sữa Yến Mạch đổi sữa tươi Meiji sang Oatside",
+		ct.DOI_SUA.get("NUTP00006") == ("NVLT00012", "NVLT00017"))
+
+
+@ca("v976 số cần trừ của hoá đơn (ghi sổ, Trừ bù, Excel) đi qua bảng đổi sữa theo đúng thứ tự dòng")
+def _doi_sua_mot_nguon_976():
+	items = [{"item_code": "NU-TRA", "stock_qty": 1}, {"item_code": "DOI-YM", "stock_qty": 1}]
+	vua = _vua("2026-12-17") + [patch.object(ct, "DOI_SUA", {"DOI-YM": ("NVL-SUA", "NVL-YM")})]
+	ra = _chay(vua, lambda: tb.can_tu_dong(items, [], KHO, "2026-12-17"))
+	la("sữa của ly trà sữa chuyển sang yến mạch", ra, {("BTP-LAB", KHO): 150.0, ("NVL-YM", KHO): 10.0})
+
+
 @ca("v877 bán thành phẩm nhận từ Lab (theo dõi tồn) thì trừ bán thành phẩm, không bung tiếp")
 def _btp_lab():
 	la("trà sữa", _bung([("NU-TRA", 3)]), {("BTP-LAB", KHO): 450.0, ("NVL-SUA", KHO): 30.0})

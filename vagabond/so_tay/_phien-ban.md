@@ -17,6 +17,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 Mới: Bán món nước có Cheesefoam, kẹo dalgona, cà phê phin, trà sữa Lài pha tại quầy thì máy trừ thẳng nguyên liệu của các bán thành phẩm này, không trừ tồn bình. | Món nước pha tại quầy trừ nguyên liệu theo công thức
 Việc Kế toán / Thu mua: Không nhập tồn, không lập lệnh sản xuất cho 4 bán thành phẩm pha tại D1. Công thức món chỉ cần ô Kho nguồn mặc định = Kho D1 - TV, các ô kho khác để trống. | Món nước pha tại quầy trừ nguyên liệu theo công thức
 Việc Sales / Quầy: Pha bình như thường, không ghi lệnh sản xuất. Từ 01/01/2027 bấm Bill là máy tự trừ nguyên liệu. | Món nước pha tại quầy trừ nguyên liệu theo công thức
+Việc Sales / Quầy: Khách đổi sang sữa yến mạch thì thêm dòng Thay Sữa Yến Mạch ngay sau ly đó, máy trừ sữa yến mạch Oatside thay sữa tươi Meiji. | Món nước pha tại quầy trừ nguyên liệu theo công thức
 
 ## v974
 - Xem, gửi thử và tạo mẫu tin Zalo
