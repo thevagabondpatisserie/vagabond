@@ -1,10 +1,10 @@
-"""v981 (quầy TCV 23/12/2026): "khách tạo hôm qua, hôm nay nhập số không ra".
+"""v987 (quầy TCV 23/12/2026): "khách tạo hôm qua, hôm nay nhập số không ra".
 
 Đo trên site: khách mới gõ tên và số ở màn Tính tiền, hay xác minh số trên trang
 thành viên mà không bấm Lưu hồ sơ, đều KHÔNG có hồ sơ khách. Màn lại im lặng nên
 thu ngân tưởng đã lưu. Các ca chốt: có số là có hồ sơ, một số một hồ sơ, đơn app
 không tạo, lỗi tạo hồ sơ không chặn bán hàng, màn nói rõ số đang ra sao.
-Dữ liệu giả. Phần chạm ERPNext thật ở kiem_that/thu_ho_so_khach_quay_981.py.
+Dữ liệu giả. Phần chạm ERPNext thật ở kiem_that/thu_ho_so_khach_quay_987.py.
 """
 import ast
 import json
@@ -29,7 +29,7 @@ from vagabond.khung.kiem_thu.thu_su_co_290 import nap  # noqa: E402
 GOI = Path(__file__).resolve().parents[2]
 
 
-@ca("v981 hồ sơ khách: đọc đúng tên và số thu ngân đã gõ trong ghi chú hoá đơn quầy; ghi chú khác thì bỏ qua")
+@ca("v987 hồ sơ khách: đọc đúng tên và số thu ngân đã gõ trong ghi chú hoá đơn quầy; ghi chú khác thì bỏ qua")
 def _ghi_chu():
 	doc = tv.khach_trong_ghi_chu
 	la("đủ tên và số", doc("Tại chỗ #ABC123 - Lan Giả - 0901234567 - Quầy TCV"), ("0901234567", "Lan Giả"))
@@ -69,7 +69,7 @@ def _ghi_danh(tao, khoa=1, so="0901 234 567"):
 		return tv.ghi_danh(so, "Lan"), db.viec, len(loi)
 
 
-@ca("v981 hồ sơ khách: khoá theo số rồi mới đọc và tạo, ghi xong mới mở khoá; lỗi thì lùi sạch, không ném ra ngoài")
+@ca("v987 hồ sơ khách: khoá theo số rồi mới đọc và tạo, ghi xong mới mở khoá; lỗi thì lùi sạch, không ném ra ngoài")
 def _khoa():
 	la("đường thường", _ghi_danh(lambda s, t: (s + t, "")), (("0901234567Lan", ""), ["commit", "khoá", "tạo", "commit", "mở khoá"], 0))
 	la("trùng hồ sơ: không đoán", _ghi_danh(lambda s, t: (None, "can_doi_chieu"))[0], ("", "can_doi_chieu"))
@@ -81,7 +81,7 @@ def _khoa():
 	la("số sai: không chạm hệ", _ghi_danh(hong, so="12345"), (("", "so_khong_dung"), [], 0))
 
 
-@ca("v981 hồ sơ khách: chỉ khách tại chỗ và mang về chưa chọn hồ sơ mới tạo; đơn app, đơn web xác nhận ở quầy thì không")
+@ca("v987 hồ sơ khách: chỉ khách tại chỗ và mang về chưa chọn hồ sơ mới tạo; đơn app, đơn web xác nhận ở quầy thì không")
 def _khi_nao():
 	# ban_hang.py kéo requests, CI không có: nạp đúng hàm và hằng số thật từ mã nguồn.
 	cay = ast.parse((GOI / "ban_hang.py").read_text(encoding="utf-8"))
@@ -102,7 +102,7 @@ def _khi_nao():
 		la(ten, thu(**k), ("", 0))
 
 
-@ca("v981 tạo bù: chỉ tạo số chưa có hồ sơ, số đã có thì bỏ qua, một số hỏng không làm dừng các số sau")
+@ca("v987 tạo bù: chỉ tạo số chưa có hồ sơ, số đã có thì bỏ qua, một số hỏng không làm dừng các số sau")
 def _bu():
 	da = []
 	with um.patch.object(tv, "_khach_cua_so", lambda s: (({"name": "KL1"} if s == "0901234567" else None), "")), \
@@ -112,16 +112,16 @@ def _bu():
 	la("không đụng số đã có", da, [("0912345678", "Trùng"), ("0987654321", "Mới")])
 
 
-@ca("v981 đầu số di động trên màn quầy khớp đúng danh sách của máy chủ")
+@ca("v987 đầu số di động trên màn quầy khớp đúng danh sách của máy chủ")
 def _dau_so():
 	src = (GOI / "public/js/bep/10-bill-quay.js").read_text(encoding="utf-8")
 	mau = re.search(r"return /(\^0\(.*?\$)/\.test", src).group(1)
 	la("cùng tập đầu số", {"%02d" % i for i in range(100) if re.match(mau, "0%02d1234567" % i)}, set(lib.DAU_SO))
 
 
-@ca("v981 màn Tính tiền: nhập số khách mới, số trùng, số sai, lỗi mạng đều nói rõ; số gõ nhầm ô tên chuyển được bằng một nút")
+@ca("v987 màn Tính tiền: nhập số khách mới, số trùng, số sai, lỗi mạng đều nói rõ; số gõ nhầm ô tên chuyển được bằng một nút")
 def _man():
-	r = subprocess.run(["node", str(GOI / "khung/kiem_thu/hanh_vi/ho_so_khach_quay_981.js")], capture_output=True)
+	r = subprocess.run(["node", str(GOI / "khung/kiem_thu/hanh_vi/ho_so_khach_quay_987.js")], capture_output=True)
 	la("node chạy được: " + r.stderr.decode("utf-8")[:400], r.returncode, 0)
 	k = json.loads(r.stdout.decode("utf-8"))
 	dung("số mới: " + k["moi"], "Số mới" in k["moi"] and "Lưu hoá đơn" in k["moi"])

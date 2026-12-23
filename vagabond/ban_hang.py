@@ -62,7 +62,7 @@ from vagabond.lib import TIMEOUT, cache_get, cache_set, cfg, cfg_o, giau_khoa, k
 TT_DOANH_SO = {3, 16}
 
 KHACH_LE = "Khách lẻ Online"
-# v981: hoá đơn quầy của các nguồn này có số điện thoại thì có hồ sơ khách. Đơn
+# v987: hoá đơn quầy của các nguồn này có số điện thoại thì có hồ sơ khách. Đơn
 # app giao hàng thì không: số trên đơn là số của app, không phải của khách.
 NGUON_TAO_KHACH = ("Tại chỗ", "Mang về")
 # DVBH00001 la item "Phí Dịch Vụ Vận Chuyển" co san ben Next (bo ma chuan).
@@ -4721,7 +4721,7 @@ def _khach_chon(khach_ma):
 
 
 def _khach_moi_tai_quay(nguon, dien_thoai, ten, khach_no="", khach_ma=""):
-	"""v981 (quầy TCV 23/12/2026: "khách tạo hôm qua, hôm nay nhập số không ra").
+	"""v987 (quầy TCV 23/12/2026: "khách tạo hôm qua, hôm nay nhập số không ra").
 
 	Thu ngân gõ tên và số của khách mới rồi lưu hoá đơn thì trước đây số chỉ nằm
 	trong ghi chú, không ai có hồ sơ. Nay dựng hồ sơ và hoá đơn đứng tên khách đó.
@@ -5091,7 +5091,7 @@ def tao_don_tay(
 		"name": si.name,
 		"grand_total": si.grand_total,
 		"tru_diem": diem_da_tru,
-		# v981: hoá đơn vừa gắn khách theo số điện thoại (hồ sơ mới hoặc có sẵn).
+		# v987: hoá đơn vừa gắn khách theo số điện thoại (hồ sơ mới hoặc có sẵn).
 		"khach_sdt": khach_sdt if si.customer == khach_sdt else "",
 		# Khoi diem de IN LEN BILL (anh Viet 13/08/2026). Tinh o day chu
 		# khong doi hook on_submit: luc in bill hoa don thuong con la ban

@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v981
+## v987
 - Khách mới tại quầy: gõ số là có hồ sơ
 - Ưu đãi theo hạng thành viên tự áp vào hoá đơn
 - Tra cứu khách hàng, hạng khách và điểm thành viên
