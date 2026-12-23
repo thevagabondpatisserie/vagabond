@@ -40401,14 +40401,14 @@ function dmLoai(k) {
 
 function dmDraw(giuCuon) {
   var s = dmVe, l = dmLoai(s.loai);
-  var xin = 'width:100%;box-sizing:border-box;padding:10px 11px;border:1.5px solid #e5e7eb;border-radius:9px;font-size:15px;font-family:inherit';
+  var xin = 'width:100%;box-sizing:border-box;min-height:44px;padding:10px 11px;border:1.5px solid #e5e7eb;border-radius:9px;font-size:15px;font-family:inherit';
   var nhan = function (t, phu) {
-    return '<div style="font-size:12px;color:#6b7280;margin:12px 0 5px;font-weight:700">' + t +
+    return '<div style="font-size:13px;color:#6b7280;margin:12px 0 5px;font-weight:700">' + t +
       (phu ? ' <span style="font-weight:400;color:#98a2b3">' + phu + '</span>' : '') + '</div>';
   };
 
   var html = '<div class="card" style="padding:13px 14px">' +
-    '<div style="font-size:12px;color:#98a2b3">MỞ MÃ HÀNG MỚI</div>' +
+    '<div style="font-size:13px;color:#98a2b3">MỞ MÃ HÀNG MỚI</div>' +
     '<div style="font-size:13.5px;color:#374151;line-height:1.6;margin-top:4px">' +
     'Chỉ điền bảy ô. Mã hàng, đơn vị tính và ba cờ mua - bán - tồn kho thì máy tự đặt theo loại hàng.</div></div>';
 
@@ -40424,7 +40424,7 @@ function dmDraw(giuCuon) {
   html += kmHangChip(((dmCai && dmCai.loai) || []).map(function (x) {
     return posChipNut('data-dmloai="' + h(x.k) + '"', x.ten, s.loai === x.k);
   }).join(''));
-  html += '<div style="font-size:11.5px;color:#98a2b3;margin-top:6px;line-height:1.5">' + h(l.mo || '') + '</div>';
+  html += '<div style="font-size:13px;color:#98a2b3;margin-top:6px;line-height:1.5">' + h(l.mo || '') + '</div>';
   html += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px">' +
     dmCo('Cho mua', l.mua) + dmCo('Cho bán', l.ban) + dmCo('Quản lý tồn kho', l.ton) + '</div>';
 
@@ -40445,11 +40445,11 @@ function dmDraw(giuCuon) {
       '<div style="font-size:13.5px;font-weight:700;color:#344054">Giá riêng theo điểm bán</div>' +
       dsGiaDiem.map(function (d) {
         return '<div style="display:flex;flex-direction:row;align-items:center;gap:10px;margin-top:8px"><div style="flex:1;min-width:0">' +
-          '<div style="font-size:14px;color:#101828">' + h(d.ten) + '</div><div style="font-size:12.5px;color:#667085">Bảng giá ' + h(d.ten_ngan) + '</div></div>' +
+          '<div style="font-size:14px;color:#101828">' + h(d.ten) + '</div><div style="font-size:13px;color:#667085">Bảng giá ' + h(d.ten_ngan) + '</div></div>' +
           '<input id="dmGiaDiem_' + h(d.ma) + '" data-dmgd="' + h(d.ma) + '" inputmode="numeric" value="' + h(s.gia_diem[d.ma] || '') + '" placeholder="trống" ' +
           'style="flex:0 0 120px;width:120px;text-align:right;' + xin + '"></div>';
       }).join('') +
-      '<div style="font-size:12.5px;color:#667085;margin-top:8px;line-height:1.5">Để trống thì điểm đó bán đúng giá bán chung ở trên.</div></div>';
+      '<div style="font-size:13px;color:#667085;margin-top:8px;line-height:1.5">Để trống thì điểm đó bán đúng giá bán chung ở trên.</div></div>';
   }
 
   if (dmCai && dmCai.co_bep) {
@@ -40495,7 +40495,7 @@ function dmDraw(giuCuon) {
 
 function dmCo(ten, on) {
   return '<span style="display:inline-block;background:' + (on ? '#ccfbf1' : '#f3f4f6') + ';color:' + (on ? '#0f766e' : '#9ca3af') +
-    ';border-radius:999px;padding:3px 11px;font-size:12px;font-weight:700">' + (on ? '✓ ' : '✕ ') + ten + '</span>';
+    ';border-radius:999px;padding:3px 11px;font-size:13px;font-weight:700">' + (on ? '✓ ' : '✕ ') + ten + '</span>';
 }
 
 function dmDoc() {
@@ -40548,23 +40548,23 @@ function dmVeXem() {
 
   if (dmVuaTao) {
     html += '<div class="card" style="padding:14px;background:#f0fdf4;border:1.5px solid #86efac">' +
-      '<div style="font-size:12px;color:#15803d;font-weight:800">VỪA MỞ XONG</div>' +
+      '<div style="font-size:13px;color:#15803d;font-weight:800">VỪA MỞ XONG</div>' +
       '<div style="font-size:18px;font-weight:800;margin-top:3px">' + h(dmVuaTao.ma) + '</div>' +
       '<div style="font-size:13.5px;color:#374151;margin-top:2px">' + h(dmVuaTao.ten) + '</div>' +
-      '<div style="font-size:12px;color:#6b7280;margin-top:3px">' + h(dmVuaTao.nhom) + ' · ' + h(dmVuaTao.dvt) +
+      '<div style="font-size:13px;color:#6b7280;margin-top:3px">' + h(dmVuaTao.nhom) + ' · ' + h(dmVuaTao.dvt) +
       (dmVuaTao.gia_ban ? ' · ' + money(dmVuaTao.gia_ban) + ' đ' : ' · chưa có giá bán') + '</div>' +
       '<button class="btn gh" id="dmPan" style="margin-top:10px">🔄 Đồng bộ mã này sang Pancake</button>' +
-      '<div id="dmPanBao" style="font-size:12.5px;color:#374151;margin-top:7px;line-height:1.5"></div>' +
+      '<div id="dmPanBao" style="font-size:13px;color:#374151;margin-top:7px;line-height:1.5"></div>' +
       /* v644 (anh Việt duyệt 07/11/2026): ERP tạo mã, đồng bộ Pancake, rồi Đưa lên web. */
       '<button class="btn gh" id="dmWeb" style="margin-top:10px">Đưa lên web</button>' +
-      '<div style="font-size:11.5px;color:#6b7280;margin-top:4px;line-height:1.5">Tạo thẻ bánh trên trình biên tập web và nhắn Marketing thêm ảnh. Khách chưa thấy tới khi Marketing bật. Giá, tồn vẫn lấy từ ERP.</div>' +
-      '<div id="dmWebBao" style="font-size:12.5px;color:#374151;margin-top:7px;line-height:1.5"></div></div>';
+      '<div style="font-size:13px;color:#6b7280;margin-top:4px;line-height:1.5">Tạo thẻ bánh trên trình biên tập web và nhắn Marketing thêm ảnh. Khách chưa thấy tới khi Marketing bật. Giá, tồn vẫn lấy từ ERP.</div>' +
+      '<div id="dmWebBao" style="font-size:13px;color:#374151;margin-top:7px;line-height:1.5"></div></div>';
   }
 
   var k = dmKq;
   if (k) {
     html += '<div class="card" style="padding:13px 14px">' +
-      '<div style="font-size:12px;color:#98a2b3;font-weight:700">MÁY SẼ ĐẶT</div>' +
+      '<div style="font-size:13px;color:#98a2b3;font-weight:700">MÁY SẼ ĐẶT</div>' +
       '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:5px">' +
       '<span style="font-size:13px;color:#6b7280">Mã hàng</span>' +
       '<b style="font-size:16px">' + h(k.ma_du_kien || 'chưa đoán được') + '</b></div>' +
@@ -40573,7 +40573,7 @@ function dmVeXem() {
       '<b style="font-size:13.5px;text-align:right">' + h(k.ten_day_du || '') + '</b></div>' +
       (k.dvt_goi_y ? '<div style="display:flex;justify-content:space-between;margin-top:5px">' +
         '<span style="font-size:13px;color:#6b7280">Đơn vị tính</span><b style="font-size:13.5px">' + h(k.dvt_goi_y) + '</b></div>' : '') +
-      '<div style="font-size:11.5px;color:#98a2b3;margin-top:7px">Số cuối chỉ là dự kiến. Máy cấp số thật lúc bấm Tạo.</div></div>';
+      '<div style="font-size:13px;color:#98a2b3;margin-top:7px">Số cuối chỉ là dự kiến. Máy cấp số thật lúc bấm Tạo.</div></div>';
 
     (k.canh_bao || []).forEach(function (c) {
       html += '<div class="card" style="padding:12px 14px;background:#fffbeb;border:1.5px solid #fcd34d;font-size:13px;color:#92400e;line-height:1.6">⚠️ ' + h(c) + '</div>';
@@ -40607,7 +40607,7 @@ function dmVeXem() {
   html += '<div class="card" style="padding:14px;margin-top:12px">' +
     '<div style="font-weight:800;font-size:14px">Tìm mã cũ để đẩy sang Pancake</div>' +
     '<div style="font-size:13px;color:#6b7280;margin-top:2px">Gõ mã hoặc tên món. Bỏ trống thì hiện mã mới mở gần đây.</div>' +
-    '<input id="dmTimMa" class="inp" style="margin-top:8px" placeholder="Ví dụ BAWC00148 hoặc Very Cherry" value="' + h(dmTimTu) + '">' +
+    '<input id="dmTimMa" class="inp" style="width:100%;box-sizing:border-box;min-height:44px;padding:8px 11px;border:1.5px solid #e5e7eb;border-radius:9px;font-size:15px;font-family:inherit;margin-top:8px" placeholder="Ví dụ BAWC00148 hoặc Very Cherry" value="' + h(dmTimTu) + '">' +
     '<div id="dmTimKq" style="margin-top:8px"></div></div>';
 
   o.innerHTML = html;
