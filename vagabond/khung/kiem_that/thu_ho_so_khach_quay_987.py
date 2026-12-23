@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 import frappe
 
-from vagabond import ban_hang, cong_no, thanh_vien
+from vagabond import ban_hang, cong_no, diem_ban, thanh_vien
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, khong_nem, la
 from vagabond.khung.kiem_that.thu_cua_thue_243 import _mon, _nen
@@ -36,6 +36,8 @@ def _lap(**k):
 	ct, tk, _ = _nen()
 	mon = _mon(tk)
 	le = frappe.db.get_value("Customer", {"disabled": 0, "is_internal_customer": 0}, "name")
+	# Tại chỗ, Mang về dùng chung nhiều điểm bán: máy chủ đòi chọn điểm trước khi lưu.
+	k.setdefault("quay", (diem_ban.diem_cua_nguon(k["nguon"]) or [""])[0])
 
 	def lam():
 		with patch.object(ban_hang, "_cong_ty", return_value=ct), patch.object(ban_hang, "_khach_le", return_value=le):

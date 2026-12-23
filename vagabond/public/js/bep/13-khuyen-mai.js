@@ -337,6 +337,11 @@ function posNoiTimKhach() {
   var nBo = document.getElementById('posBoKhach');
   if (nBo) nBo.onclick = async function () {
     posDoc();
+    await goKhach();
+    go(scrPosQuay, true);
+  };
+  /* Một đường gỡ khách cho nút Bỏ khách và nút Dùng số này cho khách mới. */
+  async function goKhach() {
     /* Bo khach thi phai bo luon ve tru diem: ve gan voi MOT khach cu the,
        de lai thi may chu se tu choi luc chot bill va thu ngan khong hieu
        vi sao. */
@@ -347,8 +352,7 @@ function posNoiTimKhach() {
     posDiemDat();
     posDon.khach_ma = ''; posDon.khach_hang = '';
     posDon.kmKq = null;
-    go(scrPosQuay, true);
-  };
+  }
   function dong() {
     hop.innerHTML = '';
     /* Man tinh tien da ve lai hoac da roi man: bo luon hop noi cu. */
@@ -389,18 +393,23 @@ function posNoiTimKhach() {
       /* v987: gõ số của khách mới vào ô tìm tên thì trước đây chỉ thấy "không
          có khách nào khớp" rồi số bị lưu nhầm vào chỗ tên. Đưa một nút chuyển
          số xuống đúng ô, lưu hoá đơn là có hồ sơ. */
-      var soMoi = posTaoKhachDuoc() ? pbSoMoi(q) : '';
+      var soMoi = posTaoKhachDuoc() && !(posDon.khach_no && posDon.khach_no.ma) ? pbSoMoi(q) : '';
       if (soMoi) {
         hop.innerHTML = '<div style="box-sizing:border-box;background:#fff;border:1.5px solid #7fe5f6;border-radius:10px;padding:11px 13px;font-size:13px;color:#475467;box-shadow:0 6px 18px rgba(16,24,40,.12)">Chưa có khách nào mang số ' + h(soMoi) + '.' +
           '<button type="button" class="btn" id="posDungSo" style="width:100%;min-height:44px;margin:9px 0 0;font-size:14px">Dùng số này cho khách mới</button></div>';
         neo(hop.firstElementChild);
-        document.getElementById('posDungSo').onclick = function () {
+        document.getElementById('posDungSo').onclick = async function () {
           var oSo = document.getElementById('posSdt');
           if (!document.body.contains(o) || !oSo) return dong();
           o.value = ''; oSo.value = soMoi;
           posDoc();
-          posSdtDat('moi');
           dong();
+          /* Codex #967: đang gắn khách khác thì phải gỡ khách đó cùng hạng, khuyến
+             mãi và vé điểm, không thì hoá đơn vẫn đứng tên khách cũ. */
+          var dangGan = !!posDon.khach_ma;
+          if (dangGan) await goKhach();
+          posSdtDat('moi');
+          if (dangGan) go(scrPosQuay, true);
         };
         return;
       }

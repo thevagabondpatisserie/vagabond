@@ -95,5 +95,20 @@ var C = { name: 'KS1', customer_name: 'Công ty Giả C', mobile_no: '' };
   ra.sau_bam = [g.document.getElementById('posTen').value, g.document.getElementById('posSdt').value, g.posDon.sdt, g.posDon.ten, chu(g)];
   ra.ten_thuong_khong_nut = !(await tim(khoi(ds([])), 'Lan Anh'));
   ra.app_khong_nut = !(await tim(khoi(ds([]), 'GrabFood'), '0901234567'));
+  /* Codex #967: đang gắn khách A, đã xác nhận trừ điểm của A, rồi gõ số khách mới
+     vào ô tìm tên và bấm nút: phải gỡ A cùng hạng, khuyến mãi, vé điểm. */
+  g = khoi(ds([]));
+  vm.runInContext('Object.assign(posDon, { khach_ma: "KL1", khach_hang: "VIP", ten: "Khách Giả A", sdt: "0912345678", diemVe: { ve: "VE-A" }, kmKq: { tong_giam: 5000 } });', g);
+  g.document.getElementById('posSdt').value = '0912345678';
+  g.__goi.length = 0;
+  nut = await tim(g, '0901234567');
+  if (nut) { nut.click(); await nghi(); }
+  ra.dang_gan = [g.posDon.khach_ma, g.posDon.khach_hang, g.posDon.ten, g.posDon.sdt, g.posDon.diemVe || null, g.posDon.kmKq];
+  ra.dang_gan_ve = [g.__goi.filter(function (a) { return a && a.phien; }).map(function (a) { return a.phien; }), g.__ve];
+  ra.dang_gan_chu = String(g.posSdtBaoHtml());
+  /* Đang bán công nợ cho khách sỉ: không có nút tạo khách lẻ. */
+  g = khoi(ds([]));
+  vm.runInContext('posDon.khach_no = { ma: "KS1" };', g);
+  ra.cong_no_khong_nut = !(await tim(g, '0901234567'));
   process.stdout.write(JSON.stringify(ra));
 })().catch(function (e) { process.stderr.write(String(e && e.stack || e)); process.exit(1); });

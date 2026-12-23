@@ -140,5 +140,10 @@ def _man():
 	la("bấm: số sang đúng ô, ô tên trống", k["sau_bam"][:4], ["", "0901234567", "0901234567", ""])
 	dung("báo số mới ngay", "Số mới" in k["sau_bam"][4])
 	la("gõ tên thường hay đơn app không có nút", (k["ten_thuong_khong_nut"], k["app_khong_nut"]), (True, True))
+	la("Codex #967 đang gắn khách A: gỡ A cùng hạng, vé điểm, khuyến mãi; giữ đúng số mới",
+		k["dang_gan"], ["", "", "", "0901234567", None, None])
+	la("trả vé điểm của A cho máy chủ, vẽ lại màn", k["dang_gan_ve"], [["VE-A"], 1])
+	dung("màn báo số mới", "Số mới" in k["dang_gan_chu"])
+	la("bán công nợ: không có nút", k["cong_no_khong_nut"], True)
 	man = (GOI / "public/js/bep/09-tinh-tien-quay.js").read_text(encoding="utf-8")
 	dung("màn thật có chỗ hiện câu", '<div id="posSdtBao" aria-live="polite">\' + posSdtBaoHtml()' in man)
