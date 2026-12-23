@@ -2304,6 +2304,20 @@ def viet_lai_ai(ma=None, ban_luu=None, kenh=None, nhanh=None, gop_y=None, kieu="
 	return _ghi_ket_ai(ma, ban_luu, ket, goc_ai)
 
 
+def _hoi_goi_y(doc, cds, the=None, cta=None):
+	"""v978: hỏi AI tiêu đề, chủ đề (và thẻ, chân bài). Thử trên site 23/12/2026: 1 trong 7 lượt AI trả
+	lời sai dạng, các ô để trống mà màn không báo. Câu hỏi nào cũng xin tiêu đề, nên không đọc được
+	tiêu đề là lượt hỏng: tự hỏi lại đúng MỘT lần. Trả (chữ AI, kết quả đã đọc)."""
+	noi = [{"type": "text", "text": goi_y_bai.cau_hoi_goi_y(doc.y_chinh, cds, the, cta)}]
+	for _lan in range(2):
+		chu = _goi_ai(doc, noi, hieu_chu_de(doc.get("chu_de")), he=goi_y_bai.LOI_DAN)
+		ra = goi_y_bai.doc_goi_y(chu, cds)
+		if ra["tieu_de"]:
+			break
+		frappe.log_error(str(chu)[:2000] or "(trả lời rỗng)", "bai_dang: AI gợi ý trả lời sai dạng")
+	return chu, ra
+
+
 @frappe.whitelist()
 def goi_y_ai(ma=None):
 	"""v957: AI đọc nội dung gốc đã lưu, trả ba tiêu đề và chủ đề hợp nhất. CHỈ trả lựa chọn,
@@ -2312,8 +2326,7 @@ def goi_y_ai(ma=None):
 	if not str(doc.y_chinh or "").strip():
 		frappe.throw("Ghi vài dòng nội dung (món, dịp) rồi bấm Gợi ý tiêu đề.")
 	cds = _chu_de_gon()
-	goi = [{"type": "text", "text": goi_y_bai.cau_hoi_goi_y(doc.y_chinh, cds)}]
-	ra = goi_y_bai.doc_goi_y(_goi_ai(doc, goi, hieu_chu_de(doc.get("chu_de")), he=goi_y_bai.LOI_DAN), cds)
+	ra = _hoi_goi_y(doc, cds)[1]
 	if not ra["tieu_de"]:
 		frappe.throw("AI trả lời chưa đúng dạng. Bấm Gợi ý tiêu đề lần nữa.")
 	return dict(ra, y_chinh=doc.y_chinh or "")
@@ -2353,11 +2366,11 @@ def dien_giup(ma=None, ban_luu=None):
 	chua_viet = len(kenh_chua_chu(_ban_doc(doc), KENH, [])) == len(KENH)
 	cta_cd = {c.name: chuan_cta(c.cta) for c in frappe.get_all(DT_CHU_DE, fields=["name", "cta"], limit_page_length=0)}
 	cta = chuan_cta([d for c in cds if not cu["chu_de"] or c["ma"] == cu["chu_de"] for d in cta_cd.get(c["ma"], [])]) if chua_viet and not cu["chan_bai"] else []
-	thay, da, con = {}, [], []
+	thay, da, con, hong = {}, [], [], False
 	if not cu["tieu_de"] or not cu["chu_de"] or not cu["the"] or cta:
 		the_cu = _the_da_dung()
-		chu = _goi_ai(doc, [{"type": "text", "text": goi_y_bai.cau_hoi_goi_y(doc.y_chinh, cds, the_cu, cta)}], hieu_chu_de(doc.get("chu_de")), he=goi_y_bai.LOI_DAN)
-		ai = goi_y_bai.doc_goi_y(chu, cds)
+		chu, ai = _hoi_goi_y(doc, cds, the_cu, cta)
+		hong = not ai["tieu_de"]
 		if not cu["tieu_de"] and ai["tieu_de"]:
 			thay["tieu_de"], con = ai["tieu_de"][0], ai["tieu_de"][1:]
 			da.append(["Tiêu đề", thay["tieu_de"]])
@@ -2379,9 +2392,11 @@ def dien_giup(ma=None, ban_luu=None):
 	kenh = [k for k in kenh if k in KENH_HIEU[hieu]]
 	if chu_de and chua_viet and set(kenh) in (set(), set(k for k in KENH_MAC_DINH if k in KENH_HIEU[hieu])):
 		quen = goi_y_bai.kenh_thoi_quen(_kenh_bai_chu_de(doc.name, chu_de), KENH_HIEU[hieu])
-		if quen and set(quen) != set(kenh):
-			kenh = thay["kenh_chon"] = quen
-			da.append(["Kênh", ", ".join(KENH[k]["ten"] for k in quen)])
+		# v978: chỉ tích THÊM. Bài cũ của chủ đề không tích Facebook không có nghĩa bài này muốn bỏ Facebook.
+		them = [k for k in quen if k not in kenh]
+		if them:
+			kenh = thay["kenh_chon"] = kenh + them
+			da.append(["Kênh thêm", ", ".join(KENH[k]["ten"] for k in them)])
 	if not doc.hen_luc and kenh:
 		bay_gio = _bay_gio()
 		# Tính cả bài Nháp đã có giờ: hai bản nháp điền liền nhau không được cùng một khung.
@@ -2396,7 +2411,7 @@ def dien_giup(ma=None, ban_luu=None):
 	ra = luu(ma=ma, ban_luu=ban_luu, thay=json.dumps(thay)) if thay else _cho_man(doc)
 	if ra.get("xung_dot"):
 		return ra
-	return dict(ra, da_dien=da, goi_y={"y_chinh": ra["bai"]["y_chinh"], "tieu_de": con})
+	return dict(ra, da_dien=da, ai_hong=int(hong), goi_y={"y_chinh": ra["bai"]["y_chinh"], "tieu_de": con})
 
 
 @frappe.whitelist()

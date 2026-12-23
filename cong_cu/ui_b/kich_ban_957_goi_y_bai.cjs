@@ -39,6 +39,12 @@ function duDienDo() {
   d['vagabond.bai_dang.soan_ai'] = { message: Object.assign({ xung_dot: 1 }, bai(DIEN).message) };
   return d;
 }
+/* v978: AI trả lời sai dạng cả hai lượt, chỉ điền được chủ đề đoán theo chữ. */
+function duAiHong() {
+  var d = duDien(), it = { chu_de: DIEN.chu_de, goi_y_cd: [], hen_luc: DIEN.hen_luc, ban_luu: 5, kenh_trong: [] };
+  d['vagabond.bai_dang.dien_giup'] = { message: Object.assign({}, bai(it).message, { ai_hong: 1, da_dien: [['Chủ đề', 'Seasonal Item'], ['Lúc đăng', '07:30 ngày 23/12']], goi_y: { y_chinh: NOI, tieu_de: [] } }) };
+  return d;
+}
 async function moBai(t) {
   await t.click('.gt[data-nhom="KHG"]'); await t.waitForSelector('[data-go="BAIDANG"]'); await t.click('[data-go="BAIDANG"]');
   await t.click('[data-bdxem="bt"]'); await t.waitForSelector('[data-bdbai]'); await t.click('[data-bdbai]'); await t.waitForSelector('[data-bdman]', { state: 'attached' }); await t.waitForTimeout(400);
@@ -54,5 +60,6 @@ module.exports = [
   m('957-6-da-dang', bai({ sua: false, trang_thai: 'Đã đăng', tieu_de: 'Bàn tiệc Giáng sinh ở tiệm', ten_tay: 1, goi_y_cd: [] })),
   m('957-7-nut-dien', bai(), async function (t) { await t.evaluate(function () { document.querySelector('[data-bddien]').scrollIntoView({ block: 'center' }); }); }),
   Object.assign(m('957-8-da-dien', bai(), async function (t) { await t.click('[data-bddien]'); await t.waitForSelector('[data-bdandien]'); await t.evaluate(function () { document.querySelector('[data-bdandien]').scrollIntoView({ block: 'center' }); }); }), { du_lieu: duDien() }),
-  Object.assign(m('957-9-dien-do', bai(), async function (t) { await t.click('[data-bddien]'); await t.waitForSelector('[data-bdandien]'); await t.evaluate(function () { document.querySelector('[data-bdandien]').scrollIntoView({ block: 'center' }); }); }), { du_lieu: duDienDo() })
+  Object.assign(m('957-9-dien-do', bai(), async function (t) { await t.click('[data-bddien]'); await t.waitForSelector('[data-bdandien]'); await t.evaluate(function () { document.querySelector('[data-bdandien]').scrollIntoView({ block: 'center' }); }); }), { du_lieu: duDienDo() }),
+  Object.assign(m('978-1-ai-hong', bai(), async function (t) { await t.click('[data-bddien]'); await t.waitForSelector('[data-bdandien]'); await t.evaluate(function () { document.querySelector('[data-bdandien]').scrollIntoView({ block: 'center' }); }); }), { du_lieu: duAiHong() })
 ];

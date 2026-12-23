@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v978
+- Điền giúp cả bài đăng
+Mới: Nút Điền giúp cả bài tự hỏi lại AI khi AI trả lời hỏng, và chỉ tích thêm kênh, không bỏ kênh đang tích. | Điền giúp cả bài đăng
+
 ## v974
 - Xem, gửi thử và tạo mẫu tin Zalo
 Mới: Màn Mẫu tin Zalo: xem mẫu nào Zalo đã duyệt, gửi thử một tin, soạn mẫu mới và gửi duyệt ngay trong app, không phải đăng nhập trang Zalo. | Xem, gửi thử và tạo mẫu tin Zalo

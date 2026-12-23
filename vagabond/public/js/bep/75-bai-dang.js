@@ -85,7 +85,7 @@ var BD_TT = {
 var BD_THU = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 var BD_DS_LOC = [['', 'Mọi bài'], ['chua_gio', 'Chưa hẹn giờ'], ['Chờ duyệt', 'Chờ duyệt'], ['Chờ đăng tay', 'Chờ đăng tay'],
   ['Đã hẹn giờ', 'Đã hẹn giờ'], ['Đã đăng', 'Đã đăng'], ['Nháp', 'Nháp']];
-var BD = { aiGoi: {}, vuaDien: {}, veGoi: {}, dk: {}, dkSo: 0, cd: '', theLoc: '', chon: {}, xemK: '', td: 0, tdCho: 5000, xem: 'tuan', moc: '', ngay: '', loc: [], tt: '', dl: null, bai: null, ban: 0, cho: null, thay: {}, thayMa: '', banMa: {}, loiMa: {}, xdLan: {}, chuoi: Promise.resolve(), tab: 0 };
+var BD = { aiGoi: {}, vuaDien: {}, dienHong: {}, veGoi: {}, dk: {}, dkSo: 0, cd: '', theLoc: '', chon: {}, xemK: '', td: 0, tdCho: 5000, xem: 'tuan', moc: '', ngay: '', loc: [], tt: '', dl: null, bai: null, ban: 0, cho: null, thay: {}, thayMa: '', banMa: {}, loiMa: {}, xdLan: {}, chuoi: Promise.resolve(), tab: 0 };
 
 /* Bố cục: một cột trên điện thoại; từ 900 px hai cột kiểu trang Tạo bài viết của Meta.
    Điện thoại dùng display:contents cho cột trái để thứ tự các khối giữ như cũ. */
@@ -937,6 +937,7 @@ function bdKhoiDien(bai) {
   var bang = !da ? '' : '<div style="margin:4px 6px 10px;padding:10px 12px 4px;border-radius:14px;background:#E4F9FD;color:#05323C"><div style="font-size:14px;font-weight:800;margin-bottom:6px">' +
     (da.length ? 'Hệ thống vừa điền ' + da.length + ((bai.kenh_trong || []).length ? ' ô, còn thiếu chữ ' + bai.kenh_trong.map(function (k) { return bdKenh(k).ten; }).join(', ') + '.' : ' ô. Đọc lại, sửa chỗ chưa ưng rồi gửi duyệt.') : 'Các ô đã đủ hoặc chưa có căn cứ để điền thêm.') + '</div>' +
     da.map(function (x) { return '<div style="display:flex;gap:8px;font-size:13.5px;line-height:1.45;padding:3px 0"><b style="flex:0 0 76px">' + h(x[0]) + '</b><span style="flex:1;min-width:0;overflow-wrap:anywhere">' + h(x[1]) + '</span></div>'; }).join('') +
+    (BD.dienHong[bai.name] ? '<div style="font-size:13.5px;line-height:1.45;padding:3px 0;font-weight:700">AI chưa trả lời đúng dạng nên tiêu đề, thẻ, chân bài có thể còn trống. Bấm nút bên dưới để thử lại.</div>' : '') +
     '<button data-bdandien="1" style="min-height:44px;border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:#0B7C93;padding:0;cursor:pointer">Đã xem, ẩn bảng này</button></div>';
   if (!bdConTrong(bai)) return bang;
   return bang + '<button class="btn" data-bddien="1" style="margin:6px 6px 0;width:calc(100% - 12px);min-height:48px;font-size:15px">' + (da ? '✨ Điền tiếp ô còn trống' : '✨ Điền giúp cả bài') + '</button>' +
@@ -946,12 +947,12 @@ async function bdDienGiup() {
   var y = document.getElementById('bdY');
   if (y && !y.value.trim()) { y.focus(); return toast('Ghi vài dòng nội dung trước: món, dịp, có ưu đãi không.', 3500); }
   if (!(await bdLuuChac())) return;
-  var ma = BD.bai.name, dl, da, trong;
+  var ma = BD.bai.name, dl, da, trong, hong;
   busy(true);
   try { dl = await api(BD_P + 'dien_giup', { ma: ma, ban_luu: BD.ban }); }
   catch (e) { busy(false); return bdLoi(e); }
   if (dl.xung_dot) { busy(false); toast('Bài vừa được sửa ở máy khác, đã nạp bản mới nhất. Bấm lại nếu cần.', 4000); return bdVeLai(dl); }
-  da = dl.da_dien || []; trong = dl.bai.kenh_trong || [];
+  hong = !!dl.ai_hong; da = dl.da_dien || []; trong = dl.bai.kenh_trong || [];
   BD.aiGoi[ma] = { y: dl.goi_y.y_chinh || '', tieu_de: dl.goi_y.tieu_de || [], chu_de: [] };
   /* Các ô đã lưu xong; chữ kênh là lượt AI thứ hai, hỏng thì phần đã điền vẫn còn. */
   if (trong.length) {
@@ -964,6 +965,7 @@ async function bdDienGiup() {
   }
   busy(false);
   /* Bấm tiếp khi bảng còn mở: giữ dòng của lần trước, ô trùng tên lấy lần mới. */
+  BD.dienHong[ma] = hong;
   BD.vuaDien[ma] = (BD.vuaDien[ma] || []).filter(function (x) { return !da.some(function (m) { return m[0] === x[0]; }); }).concat(da);
   bdVeLai(dl);
 }

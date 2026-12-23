@@ -1504,6 +1504,16 @@ var MKT = ['Marketing'];
     bang('đủ ô thì hết nút', m.goc.querySelectorAll('[data-bddien]').length, 0);
   });
 
+  await ca('v978: AI trả lời hỏng cả hai lượt thì màn báo rõ ô nào chưa điền được, nút điền tiếp vẫn còn', async function () {
+    var sau = baiMau({ ban_luu: 7, chu_de: { ma: 'CD-7', ten: 'Không gian', bt: '', cta: [] }, hen_luc: '2026-12-23 07:30', kenh_trong: [] });
+    var m = dungMoi(MKT, { xem: baiMau({ kenh_trong: [] }), dien_giup: Object.assign({}, sau, { ai_hong: 1, da_dien: [['Chủ đề', 'Không gian']], goi_y: { y_chinh: '', tieu_de: [] } }) });
+    await m.g.scrBaiDangSoan('BD-1');
+    bam(m, mot(m.goc, '[data-bddien]'));
+    await choDen(function () { return m.goc.querySelectorAll('[data-bdandien]').length === 1; });
+    dung('câu báo', chu(m.goc).indexOf('AI chưa trả lời đúng dạng') >= 0);
+    bang('còn nút', m.goc.querySelectorAll('[data-bddien]').length, 1);
+  });
+
   await ca('v957 Điền giúp cả bài: sửa ở máy khác thì không soạn chữ tiếp; nội dung trống thì không gọi; đủ chữ thì chỉ một lượt', async function () {
     var m = dungMoi(MKT, { xem: baiMau({ kenh_trong: ['fb'] }), dien_giup: Object.assign({ xung_dot: 1 }, baiMau({ ban_luu: 9, kenh_trong: ['fb'] })) });
     await m.g.scrBaiDangSoan('BD-1');

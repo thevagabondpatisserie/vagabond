@@ -639,13 +639,13 @@ Từ khoá: điền giúp, điền tự động, điền cả bài, đỡ thao t
 **Hệ thống chọn thế nào**
 - Chỉ điền ô còn trống. Ô bạn đã điền giữ nguyên. Kênh nào đã có chữ thì chữ đó giữ nguyên.
 - Thẻ: ưu tiên thẻ tiệm đã dùng, thêm tối đa hai thẻ mới.
-- Kênh: theo các bài đã duyệt gần đây của cùng chủ đề. Chủ đề chưa đủ ba bài đã duyệt thì giữ các kênh đang tích.
+- Kênh: giữ các kênh đang tích, tích thêm kênh mà các bài đã duyệt gần đây của cùng chủ đề hay đăng. Chủ đề chưa đủ ba bài đã duyệt thì không tích thêm.
 - Lúc đăng: giờ vàng gần nhất, sau lúc bấm ít nhất một tiếng, chưa có bài khác cùng kênh trong hai tiếng quanh đó. Muốn đăng liền thì người duyệt bấm [[⚡ Đăng ngay]], hoặc đổi giờ ở dòng Lúc đăng.
 - Chân bài: một câu hợp với bài, lấy trong chân bài mẫu của chủ đề. Chủ đề chưa có câu mẫu thì để trống.
 
 **Lưu ý**
 - Nút không duyệt, không đăng bài. Luôn đọc lại chữ trước khi duyệt.
-- Mỗi lần bấm dùng tối đa hai lượt AI trong số lượt của tháng.
+- Mỗi lần bấm thường dùng hai lượt AI trong số lượt của tháng. AI trả lời hỏng thì hệ thống tự hỏi lại, tốn thêm một lượt; vẫn hỏng thì bảng báo rõ, bấm [[✨ Điền tiếp ô còn trống]].
 - Báo chữ các kênh chưa soạn được: các ô khác đã lưu. Bấm [[✨ Điền tiếp ô còn trống]] ngay dưới bảng để điền nốt phần chữ.
 - Story không có nút này vì chữ in sẵn trên ảnh.
 
