@@ -934,7 +934,7 @@ Từ khoá: hướng dẫn chế biến, cách làm, quy trình làm bánh, SOP 
 
 **Các bước**
 1. Ở màn Công thức bấm nút hình quyển sách trên thẻ món, hoặc [[Hướng dẫn chế biến]] trong chi tiết công thức.
-   Món gần giống món đã soạn thì bấm [[Chép từ món khác]]. Ghi giấy trước: xem "Tờ giấy Hướng dẫn chế biến".
+   Món gần giống món đã soạn thì bấm [[Chép từ món khác]]. Ghi giấy: xem "Tờ giấy Hướng dẫn chế biến".
 2. Điền Mẻ chuẩn theo mẻ lớn làm thật, Ra bao nhiêu thành phẩm, thời gian.
 3. Bấm [[Nạp từ công thức đang dùng]]: máy nhân nguyên liệu theo Mẻ chuẩn.
 4. Bấm [[Thêm bước]]: Công đoạn, Cách làm, Thông số, Nhiệt độ, Thời gian, Điểm tới hạn (Bước thường, OPRP, CCP).
@@ -949,7 +949,7 @@ Từ khoá: hướng dẫn chế biến, cách làm, quy trình làm bánh, SOP 
 | Mẻ chuẩn ghi bằng ..., công thức tính theo ... | Ghi Mẻ chuẩn cùng đơn vị công thức |
 
 **Lưu ý**
-- Khung cam "dòng lệch tỷ lệ công thức": lệch hơn 5%. Cân lại, hoặc đề xuất điều chỉnh nếu công thức sai.
+- Bấm khung cam "dòng lệch tỷ lệ công thức" xem dòng lệch trên 5%. Cân lại, hoặc đề xuất điều chỉnh nếu công thức sai.
 - Trạng thái hướng dẫn: Nháp, Đang dùng, Ngừng dùng.
 - Nạp lại chỉ thay phần Định lượng.
 - Nút đỏ [[Soát lại HD]]: công thức đã đổi sau khi soạn; soát rồi lưu để gỡ.

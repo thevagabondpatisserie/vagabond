@@ -27,6 +27,7 @@ GACH = "-"
 _NHOM = (("dung", "Cách đựng"), ("khach", "Dặn khách"), ("vet", "Có thể lẫn"), ("an_kieng", "Lưu ý"))
 # Tổng các dòng cân và ô Tổng lấy ra được lệch nhau chừng này phần trăm.
 SAI_SO_TONG = 2.0
+DAI_O = 140
 
 
 def _trong(v):
@@ -35,6 +36,18 @@ def _trong(v):
 
 def _chu(v):
 	return str(v).strip() if v is not None else ""
+
+
+def _cac(v):
+	"""Danh sách dòng của gói; dòng sai dạng thành dòng trống để bị trả lại như ô chưa ghi."""
+	return [x if isinstance(x, dict) else {} for x in v] if isinstance(v, (list, tuple)) else []
+
+
+def _dai(nhan, v, thieu):
+	"""Ô một dòng trên app chứa được DAI_O ký tự. Dài hơn thì báo, KHÔNG cắt âm thầm (Codex #969)."""
+	if len(v) > DAI_O:
+		thieu.append("%s dài quá %d ký tự. Viết gọn lại." % (nhan, DAI_O))
+	return v
 
 
 def _me(to, ct, thieu):
@@ -60,7 +73,7 @@ def _me(to, ct, thieu):
 def _nguyen_lieu(to, ct, lay_ra, thieu):
 	"""Mục 2. Trả (dòng định lượng, {số thứ tự: tên} của các dòng có dùng)."""
 	theo_so, dong, dung = {}, [], {}
-	for x in to.get("nguyen_lieu") or []:
+	for x in _cac(to.get("nguyen_lieu")):
 		n = so(x.get("so"))
 		if n is None or n != int(n) or n < 1 or int(n) in theo_so:
 			thieu.append("Mục 2: số thứ tự nguyên liệu \"%s\" sai hoặc trùng." % _chu(x.get("so")))
@@ -88,7 +101,8 @@ def _nguyen_lieu(to, ct, lay_ra, thieu):
 		du_gram = du_gram and g is not None
 		tong += g or 0
 		dung[i] = ten
-		dong.append({"ma_hang": d.get("ma"), "ten": ten, "so_luong": can, "dvt": dvt, "tach_tu": _chu(x.get("tach_tu")),
+		dong.append({"ma_hang": d.get("ma"), "ten": _dai("Mục 2: tên dòng %d" % i, ten, thieu), "so_luong": can, "dvt": dvt,
+			"tach_tu": _dai("Mục 2: tách từ dòng %d" % i, _chu(x.get("tach_tu")), thieu),
 			"ghi_chu": _chu(x.get("ghi_chu")) or _chu(d.get("note"))})
 	if not dong:
 		thieu.append("Mục 2: chưa có nguyên liệu nào có số cân.")
@@ -159,7 +173,7 @@ def _an_toan(to, thieu):
 def _buoc(to, dung, thieu):
 	"""Mục 6: mỗi nguyên liệu có dùng phải nằm trong ít nhất một bước."""
 	ra, da_vao = [], set()
-	for i, b in enumerate(to.get("buoc") or [], 1):
+	for i, b in enumerate(_cac(to.get("buoc")), 1):
 		if not _chu(b.get("lam")):
 			thieu.append("Bước %d: chưa ghi Làm gì." % i)
 		for k, ten in (("phut", "Phút"), ("do", "Nhiệt độ"), ("xong", "Xong khi")):
@@ -178,9 +192,10 @@ def _buoc(to, dung, thieu):
 			thieu.append("Bước %d: số nguyên liệu %s không có số cân ở mục 2." % (i, ", ".join(str(n) for n in la)))
 		da_vao.update(vao)
 		nd = _chu(b.get("do"))
-		ra.append({"cong_doan": "Bước %d" % i, "mo_ta": _chu(b.get("lam")),
-			"thong_so": ("Cho vào: " + ", ".join(dung[n] for n in vao if n in dung))[:140] if vao else "",
-			"thoi_gian_phut": phut, "nhiet_do": "" if nd in ("", GACH) else nd + " °C",
+		# Nguyên liệu của bước nằm ở ô Cách làm (chữ dài), có số thứ tự: không giới hạn 140 ký tự.
+		cho = "Cho vào: %s.\n" % "; ".join("%d. %s" % (n, dung[n]) for n in vao if n in dung) if vao else ""
+		ra.append({"cong_doan": "Bước %d" % i, "mo_ta": cho + _chu(b.get("lam")), "thong_so": "",
+			"thoi_gian_phut": phut, "nhiet_do": "" if nd in ("", GACH) else _dai("Bước %d: Nhiệt độ" % i, nd + " °C", thieu),
 			"ghi_chu": "" if _chu(b.get("xong")) in ("", GACH) else "Xong khi: " + _chu(b.get("xong"))})
 	if not ra:
 		thieu.append("Mục 6: chưa có bước nào.")
@@ -199,11 +214,11 @@ def _tieu_chi(to, thieu):
 	for ma, k in (to.get("do") or {}).items():
 		tu, den = (list(k or []) + [None, None])[:2]
 		ra.append({"tieu_chi": ten_do.get(ma, ma), "loai_do": ma, "do_tu": tu, "do_den": den})
-	for x in to.get("nhin") or []:
+	for x in _cac(to.get("nhin")):
 		if not _chu(x.get("xem")) or not _chu(x.get("dat")):
 			thieu.append("Mục 8: có dòng thiếu Xem gì hoặc Thế nào là đạt.")
 			continue
-		ra.append({"tieu_chi": _chu(x["xem"]), "dat_khi": _chu(x["dat"])})
+		ra.append({"tieu_chi": _dai("Mục 8: Xem gì", _chu(x["xem"]), thieu), "dat_khi": _chu(x["dat"])})
 	if not ra:
 		thieu.append("Mục 7, 8: cần ít nhất một tiêu chí đo hoặc nhìn.")
 	xong = []
@@ -249,6 +264,6 @@ def soat_to(to, ct):
 			thieu.append(str(loi))
 	return {"thieu": thieu, "lech": lech, "an_toan": an_toan, "huong_dan": {
 		"trang_thai": "Nháp", "bom_soan_theo": ct.get("bom"), "me_chuan": me, "dvt_me": dvt_me,
-		"nang_suat": _chu((to.get("me") or {}).get("ra_chu")), "tg_chuan_bi": tg["chuan_bi"], "tg_lam": tg["lam"], "tg_nghi": tg["nghi"],
+		"nang_suat": _dai("Mục 1: Ra bao nhiêu", _chu((to.get("me") or {}).get("ra_chu")), thieu), "tg_chuan_bi": tg["chuan_bi"], "tg_lam": tg["lam"], "tg_nghi": tg["nghi"],
 		"dung_cu": _chu(to.get("dung_cu")), "dinh_luong": dong, "buoc": buoc, "tieu_chi": tieu_chi,
 		"ghi_chu": "Nhập từ tờ giấy. Người ghi: %s. Bếp trưởng kiểm: %s." % (_chu(to.get("nguoi_ghi")), _chu(to.get("bep_truong")))}}

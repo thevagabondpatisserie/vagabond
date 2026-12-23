@@ -32,6 +32,6 @@ module.exports = [
   m('989-2-chon', async function (t) { await inGiay(t); await t.click('#igHdChon'); await t.waitForSelector('.shi'); }),
   m('989-3-da-chon', async function (t) { await inGiay(t); await chon(t, 'BTPB90001'); await chon(t, 'BTPB90002'); await toi(t, '#igHdIn'); }),
   m('989-4-cho-soat', async function (t) { await soan(t); }),
-  m('989-5-lech', async function (t) { await soan(t); await t.evaluate(function () { document.querySelector('.hd-bang').previousElementSibling.scrollIntoView({ block: 'center' }); }); }),
+  m('989-5-lech', async function (t) { await soan(t); await t.click('details.card summary'); await t.evaluate(function () { document.querySelector('.hd-bang').previousElementSibling.scrollIntoView({ block: 'center' }); }); }),
   m('989-6-hoi-luu', async function (t) { await soan(t); await t.click('#hdLuu'); })
 ];

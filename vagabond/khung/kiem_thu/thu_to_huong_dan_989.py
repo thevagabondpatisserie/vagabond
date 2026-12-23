@@ -114,7 +114,7 @@ def _doc_du():
 	la("định lượng là số bếp cân", [(d["ma_hang"], d["so_luong"]) for d in hd["dinh_luong"]], [("NVLT90001", 2100.0), ("NVLT90002", 400.0), ("NVLT90003", 60.0)])
 	la("ba dòng gấp đôi tỷ lệ công thức đều báo", [x["phan_tram"] for x in kq["lech"]], [100, 100, 100])
 	la("gạch ngang thành trống", (hd["buoc"][1]["nhiet_do"], hd["buoc"][1]["ghi_chu"]), ("", ""))
-	la("tên nguyên liệu trong bước", hd["buoc"][0]["thong_so"], "Cho vào: Purée thử, Thùng 10 kg, Đường thử, Bao 50 kg")
+	la("bước mang số và tên nguyên liệu, rồi cách làm", hd["buoc"][0]["mo_ta"], "Cho vào: 1. Purée thử, Thùng 10 kg; 2. Đường thử, Bao 50 kg.\nNấu")
 	la("tiêu chí đo", (hd["tieu_chi"][0]["do_den"], hd["tieu_chi"][0]["xu_ly"], bool(hd["tieu_chi"][0]["dat_khi"])), (24.5, "Làm lại", True))
 	at = kq["an_toan"]
 	la("0 giữ là Không áp dụng, -1 giữ là chữ riêng", (at["chang"]["dong"], at["chang"]["trung_bay"], at["chang"]["chinh"]), (0, -1, 48))
@@ -161,6 +161,24 @@ def _doc_nham():
 	t = N.soat_to(_to(me=dict(TO["me"], ra=24)), dict(CT, dvt="Cái", me=1))
 	la("công thức theo cái thì mẻ theo số cái", (t["thieu"], t["huong_dan"]["me_chuan"], t["huong_dan"]["dvt_me"]), ([], 24.0, "Cái"))
 	dung("công thức theo cái mà thiếu số cái", any("Ra bao nhiêu" in x for x in N.soat_to(TO, dict(CT, dvt="Cái", me=1))["thieu"]))
+
+
+@ca("v989 đọc tờ (Codex #969 vòng 2): bước nhiều nguyên liệu tên dài không mất nguyên liệu nào; ô quá dài hay sai dạng thì trả lại, không cắt, không nổ")
+def _khong_cat():
+	ten = ["Nguyên liệu thử tên rất dài số %02d, thùng lớn, hãng mẫu" % i for i in range(1, 21)]
+	ct = dict(CT, me=2000, dong=[{"ma": "NVLT9%04d" % i, "ten": t, "sl": 100, "dvt": "Gram"} for i, t in enumerate(ten)])
+	t = _to(me={"lay_ra": 2000, "bo_di": 0, "dung_duoc": 2000}, nguyen_lieu=[{"so": i, "can": 100} for i in range(1, 21)],
+		buoc=[dict(TO["buoc"][0], cho_vao=list(range(1, 21)))])
+	kq = N.soat_to(t, ct)
+	la("không thiếu", kq["thieu"], [])
+	la("đủ 20 nguyên liệu trong bước", [x for i, x in enumerate(ten, 1) if "%d. %s" % (i, x) not in kq["huong_dan"]["buoc"][0]["mo_ta"]], [])
+	dai = "x" * 141
+	for nhan, sua in (("Nhiệt độ", {"buoc": [dict(TO["buoc"][0], cho_vao=[1, 2, 3], do=dai)]}), ("Ra bao nhiêu", {"me": dict(TO["me"], ra_chu=dai)}),
+			("Xem gì", {"nhin": [{"xem": dai, "dat": "mịn"}]})):
+		kq = N.soat_to(_to(**sua), CT)["thieu"]
+		dung("%s dài quá thì nói: %s" % (nhan, kq), len(kq) == 1 and nhan in kq[0] and "140" in kq[0])
+	for k in ("nguyen_lieu", "buoc", "nhin"):
+		dung("%s sai dạng thì trả lại, không nổ" % k, bool(N.soat_to(_to(**{k: ["chữ"]}), CT)["thieu"]))
 
 
 @ca("v989 màn Hướng dẫn chế biến chạy thật trong node: nạp theo mẻ, dòng lệch, hạn dùng từ tờ giấy phải soát mới lưu")

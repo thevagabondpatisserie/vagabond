@@ -200,7 +200,7 @@ def _to_huong_dan():
 		"chang": dict({x["ma"]: 0 for x in at.danh_muc()["chang"]}, chinh={"gio": 48, "ngay": 2, "le": 0}),
 		"dung": "khong", "khach": "khong", "vet": "khong", "an_kieng": "khong", "ra_dong": "khong", "cap_dong_lai": False,
 		"buoc": [{"cho_vao": [1, 2], "lam": "Trộn", "phut": 5, "do": "-", "xong": "mịn"}],
-		"tg": {"chuan_bi": 5, "lam": 5, "nghi": 0}, "dung_cu": "-", "do": {}, "nhin": ["Mịn"], "xu_ly": ["Làm lại"]}
+		"tg": {"chuan_bi": 5, "lam": 5, "nghi": 0}, "dung_cu": "-", "do": {}, "nhin": [{"xem": "Bề mặt", "dat": "mịn, bóng"}], "xu_ly": ["Làm lại"]}
 	thieu = hd.nhap_tu_giay(ma, json.dumps(dict(to, bao_quan=None)), 1)
 	dung("tờ thiếu ô thì không tạo bản", bool(thieu["thieu"]) and not frappe.db.exists(hd.DT, {"ma_mon": ma}))
 	kq = hd.nhap_tu_giay(ma, json.dumps(to), 1)
@@ -208,7 +208,7 @@ def _to_huong_dan():
 	ten = frappe.db.get_value(hd.DT, {"ma_mon": ma})
 	la("có bản Nháp", frappe.db.get_value(hd.DT, ten, "trang_thai"), "Nháp")
 	la("Món giữ nguyên sau khi nhập tờ giấy", frappe.db.get_value("Item", ma, o_mon, as_dict=True), truoc)
-	ct = hd.chi_tiet(ma)
+	ct = hd.chi_tiet(ma_mon=ma)
 	la("màn thấy số trên giấy", (ct["an_toan"]["tt"]["chang"]["chinh"], ct["an_toan"]["tt"]["bao_quan"]), (48, "mat"))
 	dung("màn báo chờ soát", bool(ct["cho_soat"]))
 	gui = {k2: ct.get(k2) for k2 in ("name", "ma_mon", "trang_thai", "me_chuan", "dvt_me", "bom_soan_theo", "dinh_luong", "buoc", "tieu_chi")}
@@ -228,7 +228,7 @@ def _to_huong_dan():
 		dung("đổi Đang dùng ngoài màn cũng bị chặn", True)
 	hd.luu(json.dumps(dict(gui, da_soat_giay=1), default=str))
 	la("soát rồi mới lên Món", at.doc_mon(ma)["tt"]["chang"]["chinh"], 48)
-	la("hết chờ soát", hd.chi_tiet(ma)["cho_soat"], None)
+	la("hết chờ soát", hd.chi_tiet(ma_mon=ma)["cho_soat"], None)
 	try:
 		hd.nhap_tu_giay(ma, json.dumps(to), 1)
 		dung("không ghi đè bản đã có nội dung", False)

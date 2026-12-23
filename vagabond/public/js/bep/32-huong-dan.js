@@ -350,17 +350,18 @@ async function hdNapTuBom() {
 /* Dòng lệch tỷ lệ công thức (máy chủ tính trên bản đã lưu). Chỉ nhắc, không chặn: có khi bếp đúng, công thức sai. */
 function hdLechCt(ds) {
   if (!ds || !ds.length) return '';
-  return '<div class="card" style="padding:10px 12px;background:#fff4e5;color:#7a4a00;font-size:13px;line-height:1.5">' +
-    '<b>⚠️ ' + ds.length + ' dòng lệch tỷ lệ công thức</b>' + ds.map(function (x) {
+  return '<details class="card" style="padding:0 12px;background:#fff4e5;color:#7a4a00;font-size:13px;line-height:1.5">' +
+    '<summary style="min-height:44px;line-height:44px;cursor:pointer;font-weight:700">⚠️ ' + ds.length + ' dòng lệch tỷ lệ công thức</summary><div style="padding-bottom:10px">' +
+    ds.map(function (x) {
       return '<div>' + h(x.ten) + ': đang ghi ' + num(x.co) + ', theo công thức ' + num(x.dung) + ' ' + h(x.dvt) + ' (' + (x.phan_tram > 0 ? '+' : '') + x.phan_tram + '%)</div>';
-    }).join('') + '</div>';
+    }).join('') + '</div></details>';
 }
 
 /* Hạn dùng, bảo quản nhập từ tờ giấy: tem vẫn in số cũ cho tới khi bếp trưởng soát và đồng ý lúc Lưu. */
 function hdChoSoat(c) {
   if (!c) return '';
   return '<div style="margin:0 14px 12px;padding:10px 12px;border-radius:9px;background:#fff4e5;color:#7a4a00;font-size:13px;line-height:1.5">' +
-    '⚠️ Nhập từ tờ giấy, chưa lên tem. Tem đang in: ' + h(hdTemCu(c)) + '. Đối chiếu tờ giấy rồi bấm Lưu.</div>';
+    '⚠️ Số từ tờ giấy, chưa lên tem. Tem đang in: ' + h(hdTemCu(c)) + '.</div>';
 }
 function hdTemCu(c) { return (c.gio ? c.gio + ' giờ' : 'chưa có hạn') + (c.bao_quan ? ', ' + c.bao_quan.toLowerCase().replace(/°c/g, '°C') : ''); }
 

@@ -60,6 +60,7 @@ const lanLuu = () => goi.filter(x => x.url.endsWith('.luu'));
   assert.strictEqual(hoi.length, truoc, 'không có tờ giấy thì lưu không hỏi'); assert.strictEqual(lanLuu().length, 1);
   assert(html().indexOf('1 dòng lệch tỷ lệ công thức') >= 0 && html().indexOf('đang ghi 540, theo công thức 480 Gram (+12%)') >= 0, 'hiện dòng lệch');
   assert(html().indexOf('Đường &lt;thử&gt;') >= 0, 'tên được thoát');
+  assert(/<details[^>]*><summary[^>]*min-height:44px[^>]*>[^<]*1 dòng lệch/.test(html()) && !/<details[^>]* open/.test(html()), 'cảnh báo lệch thu gọn một dòng, bấm mới mở (Codex #969)');
   /* 3. Tờ giấy chờ soát */
   choSoat = { gio: 72, bao_quan: 'BẢO QUẢN MÁT 0 - 5°C' };
   await box.scrHuongDanSoan('TP1', 'Bánh Mẫu');
