@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v981
+- Hoá đơn điện tử: khi nào xuất, xem trạng thái, ngày cũ chưa xuất
+- Kiểm bánh theo mùa (Trung thu, Tết, panettone)
+Mới: Bán quá số ở Kiểm bánh theo mùa vẫn ghi sổ và xuất hoá đơn bình thường. Số đó chỉ để tham chiếu và nhắc bếp. | Kiểm bánh theo mùa (Trung thu, Tết, panettone)
+Mới: Hoá đơn của mọi nguồn đơn đều tự xuất hoá đơn điện tử, kể cả gọi món QR tại bàn và đơn web. Có nguồn mới thì hệ thống tự thêm. | Hoá đơn điện tử: khi nào xuất, xem trạng thái, ngày cũ chưa xuất
+Mới: Đơn hết báo lệch tổng so với Pancake khi chỉ khác phần phí giao; khách ghi mã số thuế 12 số trên web và link hoá đơn đều nhận. | Hoá đơn điện tử: khi nào xuất, xem trạng thái, ngày cũ chưa xuất
+
 ## v974
 - Xem, gửi thử và tạo mẫu tin Zalo
 Mới: Màn Mẫu tin Zalo: xem mẫu nào Zalo đã duyệt, gửi thử một tin, soạn mẫu mới và gửi duyệt ngay trong app, không phải đăng nhập trang Zalo. | Xem, gửi thử và tạo mẫu tin Zalo

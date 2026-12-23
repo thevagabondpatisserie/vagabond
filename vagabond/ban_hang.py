@@ -53,7 +53,7 @@ except Exception:  # pragma: no cover
 		yield
 
 from vagabond import chung_tu, diem_ban, mau_in_quay, may_in, noi_bo, pancake_nhip, pt_thanh_toan, quyen_quay, so_do_ban, tai_khoan
-from vagabond import ghi_so_dieu_kien, hddt_bu, hddt_cho_xuat, khop_tien, luat_thanh_toan, ma_bill, pt_ck
+from vagabond import ghi_so_dieu_kien, hddt_bu, hddt_cho_xuat, khop_tien, loi_gian, luat_thanh_toan, ma_bill, pt_ck
 from vagabond.kiem_banh import _keo_don, _khoang_unix
 from vagabond.vagabond.doctype.anh_xa_ma_si.anh_xa_ma_si import doi_ma as doi_ma_si
 from vagabond.lib import TIMEOUT, cache_get, cache_set, cfg, cfg_o, giau_khoa, key
@@ -431,20 +431,20 @@ def _lech_pancake(o, rows, giam_don=0):
 	tong_pk = flt((o or {}).get("total_price") or 0)
 	if tong_pk <= 0:
 		return 0.0
-	d = flt(gia_pancake.lech_tong(_tong_niem_yet(o), tong_pk, nguong=1.0))
+	# v981: total_price khi gồm khi không gồm phí giao, khớp một trong hai là khớp.
+	phi = max(0.0, flt((o or {}).get("shipping_fee") or 0))
+	d = flt(gia_pancake.lech_niem_yet(_tong_niem_yet(o) - phi, phi, tong_pk, nguong=1.0))
 	if d:
-		# v904: gọi bằng tên tham số. Gọi theo vị trí (lời, tiêu đề) thì Frappe lấy LỜI làm tiêu đề
-		# khi lời không xuống dòng, nên mỗi đơn lệch thành một tiêu đề riêng trên Error Log.
-		frappe.log_error(
-			title="ban_hang: lech tong don Pancake",
-			message="Đơn %s lệch %s đồng. Tổng theo giá niêm yết của hệ thống %s, "
-			"tổng bên Pancake %s. Phụ thu Pancake %s, giảm cấp đơn %s."
+		# v981: nhịp kéo đơn 30 phút một lượt, mỗi đơn lệch chỉ ghi một dòng trong 24 giờ.
+		loi_gian.ghi(
+			"ban_hang: lech tong don Pancake %s" % ((o or {}).get("display_id") or (o or {}).get("id") or "?"),
+			"Đơn %s lệch %s đồng. Tổng theo giá niêm yết của hệ thống %s, "
+			"tổng bên Pancake %s. Phí giao %s, phụ thu Pancake %s, giảm cấp đơn %s."
 			% (
 				(o or {}).get("display_id") or (o or {}).get("id") or "?",
-				d, _tong_niem_yet(o), tong_pk,
+				d, _tong_niem_yet(o), tong_pk, phi,
 				flt((o or {}).get("surcharge") or 0), flt(giam_don or 0),
-			),
-		)
+			), gio=24, fr=frappe)
 	return d
 
 
@@ -3114,7 +3114,8 @@ def _ghi_so_mot_don(si, sepay=None, cho_xuat=True):
 	except Exception as e:
 		frappe.db.rollback()
 		frappe.local.message_log = []
-		frappe.log_error(frappe.get_traceback(), "ban_hang tu ghi so: %s" % si.name)
+		# v981: nhịp vét thử lại mỗi 5 phút, một đơn kẹt để 20 dòng một đêm. Giãn theo TỪNG đơn.
+		loi_gian.ghi("ban_hang tu ghi so: %s" % si.name, frappe.get_traceback(), fr=frappe)
 		# v611: m-invoice chê thông tin người mua thì báo Zalo nhóm Sales, không
 		# chỉ nằm im trong Error Log (bill 95914 nằm nháp ba ngày vì email sai).
 		try:
@@ -3771,6 +3772,7 @@ def _phat_hanh_theo_lo(ngay, moi_lo=MOI_LO_HDDT, toi_da_lo=TOI_DA_LO_HDDT, trong
 	đơn ngày cũ gọi không có tham số này vì nó cố ý làm ngày cũ.
 	"""
 	ds = []
+	hddt_cho_xuat.bo_sung_nguon(ngay)
 	while True:
 		if trong_ngay and not _con_trong_ngay(trong_ngay):
 			ds.append({"tim_thay": 0, "tao_ok": 0, "loi": [QUA_NUA_DEM % trong_ngay]})
@@ -3945,6 +3947,7 @@ def _dem_hddt_sot(ngay):
 	vẫn là nợ cần đối soát, không phải một lệnh cho phép gửi lại.
 	"""
 	try:
+		hddt_cho_xuat.bo_sung_nguon(ngay)
 		_stg, nguon, quay = hddt_cho_xuat._cai_dat_minvoice()
 		ds = frappe.db.get_all(
 			"Sales Invoice",
@@ -4594,7 +4597,8 @@ def luu_cai_dat_cuoi_ngay(bat=None, gio=None, ghi_so=None, hddt=None):
 			"MInvoice Phat Hanh Settings",
 			"MInvoice Phat Hanh Settings",
 			"nguon",
-			"\n".join(nguon),
+			# Luôn đủ nguồn máy ghi (QR tại bàn, đơn web): lưu màn này không được làm rơi (QT-33).
+			"\n".join(hddt_cho_xuat.du_nguon(nguon)),
 		)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "ban_hang: luu nguon xuat HDDT")

@@ -134,6 +134,9 @@ def _doc_loi(bay_gio, tien_to=None):
 	# v904: bỏ dòng hạ tầng ngay trong câu đọc, để vài trăm dòng lúc deploy không chiếm chỗ
 	# của dòng thật dưới trần 5000 (sổ mẫu lỗi loại 2).
 	sql = "select method, creation from `tabError Log` where creation >= %(tu)s and method not in %(bo)s"
+	# v981: lịch chạy bị gọi đúng lúc site bảo trì (deploy) là lời của Frappe, không phải lỗi. Lọc theo NỘI DUNG
+	# vì tiêu đề chung với lỗi thật của lõi.
+	sql += " and not (method like 'frappe.%%' and error like '%%in maintenance mode%%')"
 	tham = {"tu": frappe.utils.add_to_date(bay_gio, hours=-24), "bo": list(T.BO_QUA_LOI_LAP)}
 	if tien_to is not None:
 		sql += " and method like %(tt)s"
@@ -153,8 +156,8 @@ def _nguon_loi_lap(bay_gio, dong=None, tien_to=None):
 	if not nhom:
 		return [T.quan_sat("loi_lap", T.ON)]
 	return [T.quan_sat("loi_lap", T.LOI, pham_vi=n, nguyen_nhan=n, muc=T.muc_loi_lap(x["so"], x.get("gian")), so=x["so"],
-		anh_huong=("Một lỗi vẫn đang lặp (máy ghi thưa lại, %d dòng trong 24 giờ)." % x["so"]) if x.get("gian")
-			else "Một lỗi lặp %d lần trong 24 giờ." % x["so"],
+		anh_huong=T.cau_nhom(n, ("Một lỗi vẫn đang lặp (máy ghi thưa lại, %d dòng trong 24 giờ)." % x["so"]) if x.get("gian")
+			else "Một lỗi lặp %d lần trong 24 giờ." % x["so"]),
 		hanh_dong="Báo kỹ thuật đọc Error Log theo mã bên dưới; không xoá log.") for n, x in sorted(nhom.items())]
 
 

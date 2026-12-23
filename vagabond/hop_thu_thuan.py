@@ -19,6 +19,7 @@ Mọi hàm ở đây nhận dữ liệu thô, trả dữ liệu thô để ca ki
 thẳng. Phần chạm hệ ở hop_thu.py, hop_thu_don.py, hop_thu_tro_ly.py.
 """
 
+import hashlib
 import re
 import unicodedata
 
@@ -326,6 +327,19 @@ def _loai_tep(t):
 
 def _chu_tep(loai):
 	return {"Ảnh": "[Ảnh]", "Nhãn dán": "[Nhãn dán]", "Vị trí": "[Vị trí]", "Tệp": "[Tệp đính kèm]"}.get(loai, "[Tin khác]")
+
+
+DAI_MA_TIN = 140  # ô ma_tin là Data 140 ký tự
+
+
+def khoa_tin(kenh, ma):
+	"""THUẦN: khoá duy nhất của một tin trong sổ (kênh + mã tin). Mã Instagram có khi dài hơn 140 ký
+	tự: ghi thẳng thì cả hội thoại bị từ chối và không vào Chat tư vấn khách (23/12/2026). Dài quá
+	thì băm; mã ngắn giữ nguyên để khớp tin đã ghi trước đây."""
+	k = "%s:%s" % (kenh, ma)
+	if len(k) <= DAI_MA_TIN:
+		return k
+	return "%s:h.%s" % (kenh, hashlib.sha256(str(ma).encode("utf-8")).hexdigest())
 
 
 def _tin(kenh, ma_kenh, ma_khach, ma_tin, chieu, luc_ms, noi_dung="", loai="Chữ", tep="", ten="", quang_cao="",

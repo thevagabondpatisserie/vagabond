@@ -726,6 +726,24 @@ def chay():
 					if so_no < 1 or tien_no < 80000:
 						raise AssertionError('Phép đếm không thấy tờ vừa hoãn')
 				kq['phan'].append({'ten': 'hoãn phát hành vẫn submit và GL', 'dat': True})
+				# v981 (QT-33): nguồn chưa có trong danh sách của điểm ĐANG BẬT phải tự vào danh sách
+				# trên doctype thật và được đếm là tờ sót; điểm tắt thì không. Trả lại như cũ sau khi kiểm.
+				DT_PH = 'MInvoice Phat Hanh Settings'
+				frappe.db.set_value('Sales Invoice', cho_ghi.name, 'custom_nguon', 'Kênh thử 981', update_modified=False)
+				frappe.db.set_single_value('Vagabond Settings', 'vgb_hddt_quay', 'QUAY-THU')
+				frappe.clear_document_cache('Vagabond Settings', 'Vagabond Settings')
+				_bang('điểm tắt không tự bật nguồn', hddt_cho_xuat.bo_sung_nguon(hom_nay), [])
+				frappe.db.set_single_value('Vagabond Settings', 'vgb_hddt_quay', '@')
+				frappe.clear_document_cache('Vagabond Settings', 'Vagabond Settings')
+				_bang('điểm bật thêm đúng nguồn mới', hddt_cho_xuat.bo_sung_nguon(hom_nay), ['Kênh thử 981'])
+				_bang('cài đặt đọc lại có nguồn mới', 'Kênh thử 981' in hddt_cho_xuat._cai_dat_minvoice()[1], True)
+				_bang('gọi lại không thêm nữa', hddt_cho_xuat.bo_sung_nguon(hom_nay), [])
+				_bang('tờ nguồn mới vẫn được đếm là sót', ban_hang._dem_hddt_sot(hom_nay), (so_no, tien_no))
+				frappe.db.set_value('Sales Invoice', cho_ghi.name, 'custom_nguon', 'Pancake', update_modified=False)
+				frappe.db.set_value(DT_PH, DT_PH, 'nguon', 'Pancake')
+				frappe.clear_document_cache(DT_PH, DT_PH)
+				_bang('không POST khi bổ sung nguồn', len(gui), truoc)
+				kq['phan'].append({'ten': 'nguồn mới tự vào danh sách xuất hoá đơn', 'dat': True})
 				with patch.object(hddt_cho_xuat, 'nowdate', lambda: str(add_days(hom_nay, 1))):
 					if str(hom_nay) not in [str(n) for n in hddt_cho_xuat.ngay_cu_can_bao_ve()]:
 						raise AssertionError('Tờ hoãn bị mất khỏi nợ ngày sau')
@@ -738,6 +756,26 @@ def chay():
 						raise AssertionError('Tự mở rộng tập gửi khi chưa có quyết định xử lý')
 				_bang('xem ngày sau không POST', len(gui), truoc)
 				kq['phan'].append({'ten': 'tờ hoãn hiện trên màn ngày cũ hôm sau, chưa tự gửi', 'dat': True})
+				# v981 (QT-34): món có trong mùa vụ chỉ khai làm 1 mà bill bán 5 thì vẫn ghi sổ,
+				# đúng số tiền trên sổ cái, và vẫn phát hành. Trước đây hook chan_ban_lo ném lỗi ở đây.
+				from vagabond import mua_vu
+				vuot = _hoa_don(hom_nay, gia=(10000,), sl=[5], ghi_so=False)
+				ma_mon = vuot.items[0].item_code
+				frappe.get_doc(dict(doctype='Vagabond Mua Vu', ten_mua='Mùa thử 981', tinh_trang='Dang ban',
+					tu_ngay=hom_nay, den_ngay=hom_nay,
+					dong=[dict(ma_hang=ma_mon, ten_banh='Bánh thử 981', sx_dau_mua=1)])).insert(ignore_permissions=True)
+				_bang('phép nhắc vẫn thấy vượt số', len(mua_vu.kiem_han_muc([dict(item_code=ma_mon, qty=5)], hom_nay)), 1)
+				truoc = len(gui)
+				with patch.object(ban_hang, '_chuan_bi_ghi_so', lambda *a: None):
+					_bang('vượt số Kiểm bánh vẫn ghi sổ', ban_hang._ghi_so_mot_don(vuot, cho_xuat=True), (1, 0, ''))
+				tong = frappe.db.get_value('Sales Invoice', vuot.name, 'grand_total')
+				no = frappe.db.sql("""select sum(debit) from `tabGL Entry` where voucher_type='Sales Invoice'
+					and voucher_no=%s and is_cancelled=0 and account=%s""", (vuot.name, vuot.debit_to))[0][0]
+				_bang('Nợ phải thu đúng tổng bill', float(no or 0), float(tong))
+				_bang('vượt số Kiểm bánh vẫn phát hành một lần', len(gui) - truoc, 1)
+				if not frappe.db.get_value('Sales Invoice', vuot.name, 'custom_minvoice_id'):
+					raise AssertionError('Bill vượt số Kiểm bánh không có mã hoá đơn điện tử')
+				kq['phan'].append({'ten': 'bán quá số Kiểm bánh vẫn ghi sổ và phát hành', 'dat': True})
 				# Chiều ngược phải đi qua safe_exec thật: không được bịt hook vĩnh viễn.
 				duoc_ghi = _hoa_don(hom_nay, gia=(90000,), ghi_so=False)
 				duoc_ghi.flags.vgb_hoan_phat_hanh = True

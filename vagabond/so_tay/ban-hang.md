@@ -1202,7 +1202,7 @@ Từ khoá: doanh thu, doanh số, doanh thu Sales, đơn online, Pancake, đồ
 | Hiện tượng | Cách gỡ |
 |---|---|
 | Khối Đơn bị trùng phiếu | Bấm [[Rà và gỡ phiếu trùng]], không thì doanh thu tính đôi |
-| Tổng đơn lệch so với Pancake | Báo kỹ thuật trước khi ghi sổ và xuất hoá đơn |
+| Tổng đơn lệch so với Pancake (đã trừ phần khác do phí giao) | Báo kỹ thuật trước khi ghi sổ và xuất hoá đơn |
 
 **Hạch toán**
 | Nợ | Có | Khi nào |
@@ -1810,6 +1810,7 @@ Dành cho hàng làm một lô số lượng giới hạn, để không nhận �
 
 **Lưu ý**
 - Mùa đang bán thì máy tự kéo đơn Pancake mỗi phút, kể cả đơn khách sửa món hay số lượng.
+- Số trên màn này chỉ để tham chiếu: đơn bán quá số vẫn ghi sổ và xuất hoá đơn. Bếp làm thêm thì sửa lại số để web nhận đơn tiếp.
 
 ## Bánh mùa Giáng sinh trên web: gộp size, loại bánh và nhãn size
 Từ khoá: in season, panettone, bûche, buche, gộp size, nhóm trên web, nhãn size, loại trên web, bánh lớn, bánh mini, giáng sinh, noel, mùa vụ trên web

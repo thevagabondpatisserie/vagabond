@@ -1002,6 +1002,8 @@ Chỉ hoá đơn bán ĐÃ GHI SỔ mới phát hành sang m-invoice. Điểm b�
 
 **Lưu ý**
 - Xem trạng thái: mở Hoá đơn bán, mỗi dòng ghi số và trạng thái, hoặc "chưa xuất hoá đơn điện tử".
+- Mọi nguồn đơn đều xuất: bán tại quầy, gọi món QR tại bàn, đơn web, Pancake, Grab, ShopeeFood. Điểm bán đang bật mà có nguồn đơn mới thì hệ thống tự thêm vào danh sách xuất.
+- Mã số thuế khách ghi: 10, 12 (hộ kinh doanh) hoặc 13 số. Ghi sai thì m-invoice từ chối, tờ nằm chờ đối chiếu; hỏi lại khách mã đúng rồi sửa.
 - Khung "Khoá gốc bên m-invoice đang chặn": m-invoice đang tắt phát hành hoặc tắt ký, báo kế toán mở lại.
 - Sửa, huỷ, thay thế hoá đơn điện tử đã phát hành: liên hệ kế toán trưởng. Không tự làm.
 

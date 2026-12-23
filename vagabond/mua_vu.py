@@ -423,7 +423,7 @@ def con_ban_duoc(san_xuat, da_dat, cho_chot, don_khac, trong_hop=0):
 	"""Con ban duoc cua mot dong. THUAN.
 
 	Tra ve so co the AM: am nghia la da ban lo, va con so am do chinh la
-	thu de man hinh to do va de chot chan nem loi. Ep ve 0 la giau mat mot
+	thu de man hinh to do va nhac. Ep ve 0 la giau mat mot
 	su that dang co.
 	"""
 	return (
@@ -438,8 +438,7 @@ def con_ban_duoc(san_xuat, da_dat, cho_chot, don_khac, trong_hop=0):
 def con_sau_khi_them(dong, dinh_muc, ma_hang, so_them, doi_ruot=None):
 	"""Neu them so_them cai ma_hang nua thi con lai bao nhieu. THUAN.
 
-	Day la phep chot chan dung truoc khi cho ghi so mot don (anh Viet chot
-	18/08/2026: tuyet doi khong cho ban lo).
+	Dung de nhac ban lo va de web thoi nhan don moi; khong chan ghi so (QT-34).
 
 	Tra (con_lai, cac_dong_bi_am):
 	  con_lai       - so con lai cua CHINH ma do sau khi them
@@ -2161,18 +2160,11 @@ def tim_san_pham(tu_khoa="", mua=None):
 #
 # Chan o dau, va mot chuyen phai noi ro
 # -------------------------------------
-# Don Pancake duoc TAO o ben Pancake, khong o he minh. Nen he KHONG chan
-# duoc luc sales bam luu ben do - minh khong dung giua ho va cai nut. Cho
-# he chan duoc la khi don ay keo ve thanh hoa don, va moi cua ghi so khac:
-# don tao tay tren app, POS, va duong dong bo Pancake.
-#
-# Anh Viet chon muc "chan o moi cua ghi so cua he". Nghia la don Pancake
-# vuot han muc se bi TREO lai kem ly do ro rang chu khong ghi so, va sales
-# phai vao cap nhat dot hang moi day tiep duoc.
-#
-# Vi sao chan o before_submit chu khong o validate: bill con nhap la sales
-# dang go, chan giua luc go la lam ho ket khong luu duoc gi. Ghi so moi la
-# luc so that su vao sach.
+# Tu 23/12/2026 (QT-34) so o Kiem banh theo mua chi de THAM CHIEU: bep lam gia
+# giam duoc, nen no khong duoc chan luu bill, ghi so hay xuat hoa don dien tu.
+# Truoc do co hook chan_ban_lo o before_submit cua Sales Invoice: mot don Buche
+# vuot so da khai lam ca bill khong len so va khong ra hoa don. Phep kiem con
+# lai chi de nhac tren man va de web thoi nhan don moi cua mon da het.
 
 TT_DANG_BAN = "Dang ban"
 
@@ -2265,18 +2257,17 @@ def _ban_ghi_mua(ma_mua):
 	return frappe.get_doc(DT, ma)
 
 
-def kiem_han_muc(cac_dong_ban, ngay=None, bo_qua_hoa_don=None, khi_loi=None):
+def kiem_han_muc(cac_dong_ban, ngay=None, khi_loi=None):
 	"""Cac dong hang nay co vuot han muc mua vu nao khong.
 
 	cac_dong_ban: list dict co item_code va qty.
 
 	Tra list cau canh bao, rong nghia la ban duoc. KHONG nem loi o day -
-	nguoi goi quyet dinh nem hay chi nhac, vi cung mot phep dung o ba cho
-	voi ba muc do khac nhau.
+	nguoi goi quyet dinh.
 
-	bo_qua_hoa_don: ma hoa don dang xet. Can thiet vi hoa don do co the DA
-	nam trong so dem cua bang (neu no la don Pancake da keo ve), va luc ay
-	dem lai la tru hai lan.
+	QT-34 (anh Viet 23/12/2026): so o Kiem banh theo mua chi de THAM CHIEU,
+	bep lam gia giam duoc. Khong duoc noi phep nay vao duong ghi so hay xuat
+	hoa don cua Sales Invoice; chi dung de nhac va de web thoi nhan don moi.
 	"""
 	gop = {}
 	for r in cac_dong_ban or []:
@@ -2298,11 +2289,8 @@ def kiem_han_muc(cac_dong_ban, ngay=None, bo_qua_hoa_don=None, khi_loi=None):
 				khi_loi()
 			continue
 		ma_trong_mua = {str(d.get("ma_hang") or "") for d in dong}
-		# Don nay da nam trong so dem cua bang chua? Neu roi thi khong tru
-		# them lan nua - day la cho de sai nhat cua ca chot chan.
-		da_dem = _da_dem_trong_bang(bo_qua_hoa_don, ma_mua)
 		for ma, sl in gop.items():
-			if ma not in ma_trong_mua or da_dem:
+			if ma not in ma_trong_mua:
 				continue
 			con, am = con_sau_khi_them(dong, dinh_muc, ma, sl, doi_ruot)
 			if con is None:
@@ -2312,14 +2300,14 @@ def kiem_han_muc(cac_dong_ban, ngay=None, bo_qua_hoa_don=None, khi_loi=None):
 				if ma_am == ma:
 					nhac.append(
 						"%s chỉ còn %d cái bán được mà đơn này lấy %d cái, thiếu %d. "
-						"Vào màn Kiểm bánh theo mùa, thêm đợt hàng mới cho %s rồi ghi "
-						"sổ lại."
+						"Vào màn Kiểm bánh theo mùa, thêm đợt hàng mới cho %s nếu "
+						"bếp làm thêm."
 						% (ten, cint(con) + sl, sl, -cint(con_am), ten)
 					)
 				else:
 					nhac.append(
 						"Bán %d %s sẽ lấy hết %s bên trong hộp và thiếu %d cái. Vào màn "
-						"Kiểm bánh theo mùa, thêm đợt hàng mới cho %s rồi ghi sổ lại."
+						"Kiểm bánh theo mùa, thêm đợt hàng mới cho %s nếu bếp làm thêm."
 						% (sl, _ten_dong(dong, ma), ten, -cint(con_am), ten)
 					)
 	return nhac
@@ -2332,69 +2320,12 @@ def _ten_dong(dong, ma):
 	return ma
 
 
-def _da_dem_trong_bang(ma_hoa_don, ma_mua):
-	"""Hoa don nay da duoc bang mua vu dem chua.
-
-	Don Pancake da keo ve thi so cua no NAM SAN trong cot Da dat, nen tru
-	them lan nua la tru hai lan. Nhan biet bang cach: hoa don co ma don
-	Pancake, va bang vua dong bo sau khi hoa don duoc lap.
-	"""
-	if not ma_hoa_don:
-		return False
-	try:
-		d = frappe.db.get_value(
-			SI, ma_hoa_don, ["custom_nguon", "custom_pancake_display_id"], as_dict=True
-		)
-		if not d:
-			return False
-		nguon = str(d.get("custom_nguon") or "").strip().lower()
-		if nguon not in ("", "pancake"):
-			# Don kenh khac duoc dem qua duong hoa don (cot Kenh khac), va
-			# duong do doc theo posting_date nen bill dang ghi so CHUA vao.
-			return False
-		return bool(str(d.get("custom_pancake_display_id") or "").strip())
-	except Exception:
-		return False
-
-
-def chan_ban_lo(doc, method=None):
-	"""Hook before_submit cua Sales Invoice: khong cho ghi so don ban lo.
-
-	Chan o BACKEND chu khong chi nhac tren man: nhac tren man thi bo qua
-	duoc, ma anh Viet noi "tuyet doi khong cho phep ban lo".
-
-	Hoa don TRA HANG khong bi chan: no tra hang VE, lam han muc rong ra chu
-	khong an vao.
-	"""
-	try:
-		if cint(doc.get("is_return")):
-			return
-		if cint(doc.get("vgb_huy")):
-			return
-		nhac = kiem_han_muc(
-			[{"item_code": d.item_code, "qty": d.qty} for d in doc.get("items") or []],
-			doc.get("posting_date"),
-			doc.name,
-		)
-		if nhac:
-			frappe.throw(
-				"Đơn này vượt số lượng sản xuất của mùa vụ nên chưa ghi sổ được.\n\n"
-				+ "\n\n".join(nhac)
-			)
-	except frappe.ValidationError:
-		raise
-	except Exception:
-		# Chot chan hong KHONG duoc lam nghen ca duong ghi so: mot loi doc
-		# bang mua vu khong the chan ke toan chot doanh thu ca ngay.
-		frappe.log_error(frappe.get_traceback(), "mua_vu: chan ban lo loi")
-
-
 @frappe.whitelist()
 def kiem_truoc_khi_ban(items=None, ngay=None):
 	"""Man POS va man tao don goi truoc khi luu, de nhac som.
 
-	Tra {"duoc": 1} hoac {"duoc": 0, "nhac": [...]}. Man dung de to do va
-	chan nut, con chot chan that van nam o before_submit.
+	Tra {"duoc": 1} hoac {"duoc": 0, "nhac": [...]}. Chi de NHAC tren man,
+	khong noi nao duoc dua vao day de chan ghi so (QT-34).
 	"""
 	from vagabond.ban_hang import _kiem_quyen
 

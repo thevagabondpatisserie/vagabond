@@ -771,6 +771,13 @@ def dat_truong(ma, cap, vet=""):
 	return d
 
 
+def _du_nguon(dang):
+	"""Cùng một hàm với màn Cài đặt cuối ngày: nguồn máy ghi không bao giờ rơi khỏi danh sách (QT-33)."""
+	from vagabond.hddt_cho_xuat import du_nguon
+
+	return du_nguon(dang)
+
+
 def _theo_kip_nguon(cu, moi):
 	"""Doi ten mot nguon don thi keo theo cau hinh xuat hoa don dien tu.
 
@@ -805,7 +812,7 @@ def _theo_kip_nguon(cu, moi):
 			"MInvoice Phat Hanh Settings",
 			"MInvoice Phat Hanh Settings",
 			"nguon",
-			"\n".join(dict.fromkeys(dang)),
+			"\n".join(_du_nguon(dang)),
 		)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "diem_ban: cap nhat nguon xuat HDDT")

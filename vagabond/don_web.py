@@ -559,7 +559,7 @@ except Exception:  # pragma: no cover
 		yield
 
 from vagabond.lib import cfg, cfg_o, key
-from vagabond import mien_phi_km
+from vagabond import loi_gian, mien_phi_km
 
 
 def _khoa_bi_mat():
@@ -929,7 +929,8 @@ def gui_capi(ten, loai, ip=None, ua=None):
 		if 400 <= r.status_code < 500 and r.status_code != 429:
 			break
 	frappe.db.set_value(DOCTYPE, ten, "capi_loi", ("%s: %s" % (loai, loi))[:300], update_modified=False)
-	frappe.log_error(title="Don web: chua gui duoc su kien Meta", message="Ban ghi %s, su kien %s: %s" % (ten, loai, loi))
+	# v981: mã truy cập hỏng thì MỌI đơn đều lỗi như nhau. Từng đơn đã có ô capi_loi; Error Log một dòng.
+	loi_gian.ghi("Don web: chua gui duoc su kien Meta", "Ban ghi %s, su kien %s: %s" % (ten, loai, loi), fr=frappe)
 	frappe.db.commit()
 
 
