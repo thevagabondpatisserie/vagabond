@@ -5,12 +5,13 @@ lời: Customer và Contact thật có lập được không, hoá đơn có đ�
 lần sau tra số có ra không, chạy lại có đẻ hồ sơ thứ hai không, và bản vá xếp việc.
 Số điện thoại GIẢ sinh trong ca; ca chỉ chạy tạo bù trên danh sách của chính nó.
 """
+import inspect
 import random
 from unittest.mock import patch
 
 import frappe
 
-from vagabond import ban_hang, cong_no, diem_ban, thanh_vien
+from vagabond import ban_hang, cong_no, diem_ban, nhap_khach, thanh_vien
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, khong_nem, la
 from vagabond.khung.kiem_that.thu_cua_thue_243 import _mon, _nen
@@ -35,7 +36,10 @@ def _khach(so):
 def _lap(**k):
 	ct, tk, _ = _nen()
 	mon = _mon(tk)
-	le = frappe.db.get_value("Customer", {"disabled": 0, "is_internal_customer": 0}, "name")
+	# Khách lẻ dùng chung GIẢ của riêng ca, không mượn khách có sẵn trên site.
+	so_le = _so_la()
+	le = nhap_khach.tao_khach_le(so_le, "Khách Lẻ Giả 989")
+	_khach(so_le)
 	# Tại chỗ, Mang về dùng chung nhiều điểm bán: máy chủ đòi chọn điểm trước khi lưu.
 	k.setdefault("quay", (diem_ban.diem_cua_nguon(k["nguon"]) or [""])[0])
 
@@ -81,13 +85,43 @@ def _tao_bu():
 		return
 	# Dựng lại đúng dạng hoá đơn cũ: số chỉ nằm trong ghi chú, hoá đơn đứng tên khách lẻ.
 	frappe.db.set_value("Sales Invoice", ra["name"], "remarks", "Tại chỗ #KT989 - Khách Bù Giả - %s - Quầy KT" % so)
+	so_web = _so_la()
+	ph = frappe.get_doc(dict(doctype="Vagabond Phien Khach", sdt=so_web, token_bam=frappe.generate_hash(length=40),
+		het_han=frappe.utils.add_days(frappe.utils.now_datetime(), 1)))
+	ph.insert(ignore_permissions=True)
+	nen._DA_TAO.append((ph.doctype, ph.name))
+	# Chỉ đọc đúng hoá đơn và phiên của ca (luật bench: không đọc bản ghi ngoài ca).
 	with patch.object(ban_hang, "KHACH_LE", le):
-		quet = khong_nem("quét", thanh_vien._so_thieu_ho_so) or {}
-	la("quét ra đúng tên", quet.get(so), "Khách Bù Giả")
+		quet = khong_nem("quét", lambda: thanh_vien._so_thieu_ho_so(hoa_don=[ra["name"]], phien=[ph.name])) or {}
+		la("danh sách rỗng thì không quét cả hệ", thanh_vien._so_thieu_ho_so(hoa_don=[], phien=[]), {})
+	la("quét ra đúng hai số, đúng tên", quet, {so: "Khách Bù Giả", so_web: ""})
 	la("lần đầu tạo", khong_nem("tạo bù", lambda: thanh_vien.bu_ho_so({so: quet.get(so)})), {"tong": 1, "tao": 1, "co_san": 0, "bo_qua": 0})
 	la("một hồ sơ", [k.customer_name for k in _khach(so)], ["Khách Bù Giả"])
 	la("chạy lại không tạo thêm", thanh_vien.bu_ho_so({so: "Tên khác"}), {"tong": 1, "tao": 0, "co_san": 1, "bo_qua": 0})
 	la("hoá đơn cũ giữ nguyên khách", frappe.db.get_value("Sales Invoice", ra["name"], "customer"), le)
+
+
+@ca("v989 thật (Codex #967): khách xác minh số xong có hồ sơ tên tạm, khai tên trên trang thành viên thì quầy tìm theo tên và theo số đều ra tên thật; khai lại tên khác thì giữ tên đã có")
+def _doi_ten():
+	so = _so_la()
+	ma, ly = thanh_vien.ghi_danh(so)
+	ds = _khach(so)
+	la("hồ sơ tên tạm", ([(k.name, k.customer_name) for k in ds], ly), ([(ma, "Khách %s" % so[-4:])], ""))
+	ten = "Mai Giả " + frappe.generate_hash(length=8)
+	luu = inspect.unwrap(thanh_vien.luu_ho_so)
+
+	def khai(t):
+		with patch.object(thanh_vien, "_so_phien", lambda: so), patch.object(thanh_vien, "_khong_cache", lambda: None):
+			return khong_nem("lưu hồ sơ", lambda: luu({"ten": t}))
+	la("lưu được", khai(ten), {"ok": 1})
+	for hs in frappe.get_all("Vagabond Ho So CRM", filters={"name": ma}, pluck="name"):
+		nen._DA_TAO.append(("Vagabond Ho So CRM", hs))
+	la("tìm theo tên", [k.get("name") for k in cong_no.tim_khach(ten)["khach"]], [ma])
+	la("tìm theo số thấy tên thật", [k.get("customer_name") for k in cong_no.tim_khach(so)["khach"]], [ten])
+	lh = frappe.db.get_value("Contact", ds[0].customer_primary_contact, ["first_name", "last_name"]) if ds else ()
+	la("liên hệ cùng tên", " ".join(x for x in lh if x), ten)
+	khai("Tên Khác Giả")
+	la("tên thật đã có thì giữ", [k.customer_name for k in _khach(so)], [ten])
 
 
 @ca("v989 thật: bản vá chạy thân thật, chỉ xếp một việc nền sau khi migrate ghi xong, không tự tạo hồ sơ")

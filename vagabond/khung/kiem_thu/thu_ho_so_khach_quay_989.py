@@ -102,6 +102,33 @@ def _khi_nao():
 		la(ten, thu(**k), ("", 0))
 
 
+@ca("v989 Codex #967: hồ sơ đang mang tên máy tự đặt thì đổi sang tên thật khi khách khai hay thu ngân gõ; tên thật có sẵn thì giữ")
+def _ten_tam():
+	def thu(ten_cu, ten_moi):
+		ghi = []
+		db = types.SimpleNamespace(set_value=lambda dt, ma, v, **k: ghi.append((dt, ma, v)), get_value=lambda *a, **k: "LH1")
+		with um.patch.object(tv.frappe, "db", db, create=True), \
+				um.patch.object(tv, "_dn", lambda: types.SimpleNamespace(_sdt_noi_dia=lambda s: s)), \
+				um.patch.object(tv, "_khach_cua_so", lambda s: ({"name": "KL1", "customer_name": ten_cu}, "")):
+			la("vẫn đúng khách", tv._khach_hoac_tao("0901234567", ten_moi), ("KL1", ""))
+		return ghi
+	la("tên tạm thành tên thật, cả liên hệ", thu("Khách 4567", "Lan Anh Giả"), [
+		("Customer", "KL1", {"customer_name": "Lan Anh Giả"}), ("Contact", "LH1", {"first_name": "Lan Anh", "last_name": "Giả"})])
+	la("tên thật có sẵn: giữ", thu("Chị Lan Giả", "Tên khác"), [])
+	for ten in ("", "0901234567", "Khách 9999"):
+		la("không có tên thật để đổi: %r" % ten, thu("Khách 4567", ten), [])
+
+
+@ca("v989 thu ngân gõ số vào chỗ tên thì hồ sơ không mang tên là dãy số")
+def _ten_la_so():
+	nhan = []
+	with um.patch.object(tv.frappe, "db", _Db(), create=True), \
+			um.patch.object(tv, "_khach_hoac_tao", lambda s, t: nhan.append(t) or ("KL1", "")):
+		for t in ("0901234567", " Lan   Giả ", "a" * 80):
+			tv.ghi_danh("0901234567", t)
+	la("tên đưa vào hồ sơ", nhan, ["", "Lan Giả", "a" * 60])
+
+
 @ca("v989 tạo bù: chỉ tạo số chưa có hồ sơ, số đã có thì bỏ qua, một số hỏng không làm dừng các số sau")
 def _bu():
 	da = []

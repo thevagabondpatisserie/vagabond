@@ -221,7 +221,7 @@ Khách tại chỗ hay mang về để lại số điện thoại thì lưu hoá
 | Số điện thoại chưa đúng | Gõ lại đủ 10 số di động, bắt đầu bằng số 0 |
 
 **Lưu ý**
-- Không gõ tên thì hồ sơ tạm mang tên "Khách" kèm 4 số cuối.
+- Không gõ tên thì hồ sơ tạm mang tên "Khách" kèm 4 số cuối. Lần sau thu ngân gõ tên, hoặc khách khai tên trên trang thành viên, thì hệ thống đổi sang tên thật.
 - Đơn GrabFood, ShopeeFood, BeFood, GreenSM không tạo hồ sơ khách.
 - Ưu đãi theo hạng chỉ tính khi khách đã được gắn trước lúc thu tiền.
 

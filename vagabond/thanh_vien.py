@@ -569,6 +569,7 @@ def _khach_hoac_tao(so, ten=""):
 	if ly:
 		return None, ly
 	if kh:
+		_doi_ten_tam(kh, ten)
 		return kh["name"], ""
 	from vagabond.nhap_khach import tao_khach_le, tim_theo_sdt
 
@@ -578,6 +579,21 @@ def _khach_hoac_tao(so, ten=""):
 		return None, "can_doi_chieu"
 	ma = tao_khach_le(noi_dia, ten)
 	return (ma, "") if ma else (None, "khong_tao_duoc")
+
+
+def _doi_ten_tam(kh, ten):
+	"""Hồ sơ dựng lúc chưa biết tên mang tên máy tự đặt ("Khách 3412"). Có tên
+	thật thì đổi, để quầy tìm theo tên ra khách (Codex #967). Tên thật giữ nguyên."""
+	ten = ten_that(chuan_ten(ten)[0])
+	if not ten or ten_that(kh.get("customer_name")):
+		return
+	from vagabond.nhap_khach import _tach_ten
+
+	frappe.db.set_value("Customer", kh["name"], {"customer_name": ten})
+	lh = frappe.db.get_value("Customer", kh["name"], "customer_primary_contact")
+	if lh:
+		ho, dem = _tach_ten(ten)
+		frappe.db.set_value("Contact", lh, {"first_name": ho, "last_name": dem})
 
 
 def ghi_danh(so, ten=""):
@@ -592,6 +608,8 @@ def ghi_danh(so, ten=""):
 	noi_dia = sdt_chuan(so)
 	if not noi_dia:
 		return "", "so_khong_dung"
+	# Thu ngân lỡ gõ số vào chỗ tên thì bỏ, hồ sơ mang tên tạm.
+	ten = chuan_ten(str(ten or "")[:60])[0]
 	khoa = "vgb_ghi_danh_%s" % noi_dia
 	da_khoa = False
 	try:
@@ -626,20 +644,26 @@ def khach_trong_ghi_chu(ghi_chu):
 	return so, "" if ten == "Khách lẻ" else ten
 
 
-def _so_thieu_ho_so():
+def _so_thieu_ho_so(hoa_don=None, phien=None):
 	"""{số: tên} khách đã để lại số mà có thể chưa có hồ sơ: phiên trang thành
-	viên còn hạn, và hoá đơn quầy (Tại chỗ, Mang về) đang đứng tên khách lẻ."""
+	viên còn hạn, và hoá đơn quầy (Tại chỗ, Mang về) đang đứng tên khách lẻ.
+
+	hoa_don, phien: danh sách tên bản ghi được đọc; None là quét cả hệ."""
 	from vagabond import ban_hang
 
 	ra = {}
-	for ghi_chu in frappe.get_all("Sales Invoice", filters={"customer": ban_hang.KHACH_LE, "docstatus": ["<", 2],
-			"custom_nguon": ["in", list(ban_hang.NGUON_TAO_KHACH)], "remarks": ["like", "% - Quầy %"]},
-			pluck="remarks", order_by="creation asc", limit_page_length=0):
+	loc = {"customer": ban_hang.KHACH_LE, "docstatus": ["<", 2],
+		"custom_nguon": ["in", list(ban_hang.NGUON_TAO_KHACH)], "remarks": ["like", "% - Quầy %"]}
+	if hoa_don is not None:
+		loc["name"] = ["in", list(hoa_don) or [""]]
+	for ghi_chu in frappe.get_all("Sales Invoice", filters=loc, pluck="remarks", order_by="creation asc", limit_page_length=0):
 		so, ten = khach_trong_ghi_chu(ghi_chu)
 		if so:
 			ra[so] = ten or ra.get(so, "")
-	for s in frappe.get_all("Vagabond Phien Khach", filters={"het_han": [">", frappe.utils.now_datetime()]},
-			pluck="sdt", limit_page_length=0):
+	loc = {"het_han": [">", frappe.utils.now_datetime()]}
+	if phien is not None:
+		loc["name"] = ["in", list(phien) or [""]]
+	for s in frappe.get_all("Vagabond Phien Khach", filters=loc, pluck="sdt", limit_page_length=0):
 		so = sdt_chuan(s)
 		if so:
 			ra.setdefault(so, "")
