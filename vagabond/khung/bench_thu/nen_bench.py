@@ -264,6 +264,10 @@ def dung():
 		{"fieldname": "vgb_dvt_ncc", "fieldtype": "Data", "label": "DVT NCC", "insert_after": "item_name"},
 		{"fieldname": "vgb_mon_may_doan", "fieldtype": "Data", "label": "Mon may doan", "insert_after": "item_name"},
 	])
+	# Ô tạo tay trên Desk ngày trước, gom_mua.dong_cho_gom và don_mua_cho đọc bằng SQL.
+	_truong("Material Request", [
+		{"fieldname": "bo_phan_yeu_cau", "fieldtype": "Data", "label": "Bộ phận yêu cầu", "insert_after": "schedule_date"},
+	])
 	# v991: tên hàng nhà cung cấp trên đơn mua, phiếu nhập (một mã nhiều hãng).
 	from vagabond.ten_hang_ncc import TRUONG_MOI as _o_hang
 	for _dt, _ds in _o_hang.items():
