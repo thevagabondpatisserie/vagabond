@@ -12,6 +12,15 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v995
+- Đặt tên bán thành phẩm và kho mặc định
+- Sức khoẻ hệ thống trên Hôm nay của giám đốc
+Mới: 376 mã bán thành phẩm giữ mã, đổi tên theo khuôn "Tên tiếng Anh, tên tiếng Việt", điền bếp phụ trách, kho mặc định về kho bếp thay Kho tổng 307; 42 mã không còn dùng được tắt. | Đặt tên bán thành phẩm và kho mặc định
+Mới: Lưu mã bán thành phẩm trên Desk thì máy tự dọn tên và chặn tên sai khuôn. | Đặt tên bán thành phẩm và kho mặc định
+Mới: Sức khoẻ hệ thống báo bánh tươi còn tồn quá 7 ngày không nhập xuất (tồn ảo). | Sức khoẻ hệ thống trên Hôm nay của giám đốc
+Việc Kế toán / Thu mua: Tạo mã bán thành phẩm mới thì gõ tên theo khuôn và chọn Bếp phụ trách; tìm mã cũ theo tên mới. | Đặt tên bán thành phẩm và kho mặc định
+Việc Bếp / Kho: Tên bán thành phẩm trên phiếu in và màn bếp đổi sang tên mới, mã giữ nguyên. | Đặt tên bán thành phẩm và kho mặc định
+
 ## v994
 - Tạo mã hàng mới: khi nào dùng mã cũ, khi nào cần mã riêng
 - Đề xuất món mới và Kế toán tạo mã

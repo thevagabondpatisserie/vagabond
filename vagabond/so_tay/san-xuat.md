@@ -791,6 +791,28 @@ Bốn chữ đầu của mã cho biết loại món. Mã chuẩn là đầu mã 
 - Chặng cụ thể của bán thành phẩm xem mục "Chặng bán thành phẩm là gì".
 - Thêm đầu mã mới: Việc này do giám đốc quyết.
 
+## Đặt tên bán thành phẩm và kho mặc định
+Từ khoá: tên bán thành phẩm, tên BTP, đặt tên, đổi tên, dấu phẩy, tiếng Anh tiếng Việt, kho mặc định, Kho tổng 307, bếp phụ trách, chặn tên
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, bếp trưởng | Mã hàng (Item) trên Desk, phiếu Đề xuất công thức | [[Lưu]] |
+
+Từ 23/12/2026 mọi mã bán thành phẩm (BTPB, BTPN, NBTP) giữ nguyên mã, đặt tên theo một khuôn: "Tên tiếng Anh/Pháp, tên tiếng Việt (ghi chú)". Ví dụ "Vanilla Chantilly, kem tươi vani".
+
+**Các bước**
+1. Gõ tên tiếng Anh hoặc tiếng Pháp trước, rồi một dấu phẩy, rồi tên tiếng Việt viết thường.
+2. Phần thêm (hãng, biến thể) để trong ngoặc ở cuối, ví dụ "(Cát Chu)".
+3. Chọn ô Bếp phụ trách. Bấm [[Lưu]].
+4. Máy tự bỏ mã, ngày, chữ BAKER, PASTRY, NEW và chữ BTP ở đầu tên, sửa vài lỗi chính tả quen (Pitaschio, Creamux...).
+5. Tên còn mã hàng hoặc có hơn một dấu phẩy ngoài ngoặc thì máy chặn và chỉ cách sửa.
+
+**Lưu ý**
+- Mã lắp ráp theo size giữ kiểu "BTP CAP2 Tên bánh Size 14".
+- Kho mặc định đang trống hoặc là Kho tổng 307 thì máy đặt về kho nguyên liệu của bếp phụ trách (Pastry, Baker) hoặc Kho Lab. Kho tổng 307 chỉ chứa hàng mua về, không chứa bán thành phẩm.
+- Mã cũ lưu vì việc khác (sửa giá, ô khác) không bị chặn vì tên cũ; chỉ khi sửa tên mới kiểm khuôn.
+- Tên trên phiếu, hoá đơn cũ giữ nguyên tên lúc lập.
+
 ## Chặng bán thành phẩm là gì
 Từ khoá: chặng, chặng bán thành phẩm, BTP thành phần, BTP sơ cấp, BTP sẵn sàng, cấp 1, cấp 2, ruột bánh, bánh khuôn, C1, C2, kho đích, kho nhập thành phẩm, máy sửa kho đích theo chặng
 
