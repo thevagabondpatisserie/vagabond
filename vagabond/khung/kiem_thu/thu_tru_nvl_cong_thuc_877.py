@@ -203,6 +203,18 @@ def _hook_co_dong_993():
 		la("công thức bếp (kho không phải điểm bán): để yên", d["items"][0]["do_not_explode"], 0)
 
 
+@ca("v993 bản vá (Codex #973): công thức cha của công thức vừa sửa cũng dựng lại, con trước cha sau, vòng lặp không treo")
+def _thu_tu_cha_993():
+	cap = [("LY", "BINH"), ("BINH", "SOT"), ("SET", "LY"), ("BANH", "KEM")]
+	tt = ct.thu_tu_dung_lai_cha(["BINH"], cap)
+	la("đủ công thức cha, không kéo công thức lạ", sorted(tt), ["BINH", "LY", "SET"])
+	dung("con trước cha sau", tt.index("BINH") < tt.index("LY") < tt.index("SET"))
+	tt = ct.thu_tu_dung_lai_cha(["SET", "BINH"], cap)
+	dung("sửa cả cha lẫn con: con vẫn trước", tt.index("BINH") < tt.index("LY") < tt.index("SET"))
+	la("vòng lặp: mỗi công thức một lần", sorted(ct.thu_tu_dung_lai_cha(["A"], [("A", "B"), ("B", "A")])), ["A", "B"])
+	la("không sửa gì: không dựng gì", ct.thu_tu_dung_lai_cha([], cap), [])
+
+
 @ca("v993 bản vá đặt lại cờ công thức đã duyệt: có trong patches.txt sau dòng v993, gọi đúng hàm sửa")
 def _ban_va_993():
 	import os

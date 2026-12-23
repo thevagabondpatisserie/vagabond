@@ -262,7 +262,7 @@ def _doi_sua_976():
 		{(sua, kho): 100.0, (ym, kho): 100.0, (duong, kho): 10.0})
 
 
-@ca("v993 lưu công thức món của điểm bán: máy đặt Không triển khai cho BTP Lab, phân rã BTP pha tại quầy; bản vá sửa công thức đã duyệt và dựng lại bảng nổ")
+@ca("v993 lưu công thức món của điểm bán: máy đặt Không triển khai cho BTP Lab, phân rã BTP pha tại quầy; bản vá sửa công thức đã duyệt, tính lại giá, dựng lại bảng nổ cả công thức cha")
 @_sach_ct
 def _co_dong_993():
 	from unittest.mock import patch
@@ -274,30 +274,54 @@ def _co_dong_993():
 	binh = _mon_thu("KT993-BINH-" + h)
 	sot = _mon_thu("KT993-SOT-" + h)
 	ly = _khong_ton("KT993-LY-" + h, "mon nuoc")
+	# Giá tồn của sốt (5/g) khác giá theo công thức sốt (10 g hạt x 3 / 100 g = 0,3/g).
+	for ma, gia in ((hat, 3), (sot, 5), (binh, 1)):
+		frappe.db.set_value("Item", ma, "valuation_rate", gia, update_modified=False)
+	goc = tnc.sua_cong_thuc_da_duyet
+
+	def no(ten):
+		return sorted((d.item_code, round(d.stock_qty, 3)) for d in frappe.get_doc("BOM", ten).exploded_items)
+
+	def kieu_cu(bom, ma):
+		"""Dòng chưa tích như công thức nạp trước v993: trỏ công thức con, giá theo công thức con."""
+		ds = frappe.get_all("BOM Item", filters={"parent": bom, "item_code": ma}, fields=["name", "qty"])
+		frappe.db.set_value("BOM Item", ds[0].name, {"do_not_explode": 0, "is_phantom_item": 0,
+			"bom_no": frappe.db.get_value("Item", ma, "default_bom"), "rate": 0.3, "amount": 0.3 * ds[0].qty})
+		return ds[0].name
+
 	with patch.object(tnc, "kho_diem", lambda: {kho}):
-		b_binh = _cong_thuc(ct, binh, 250, [(hat, 50)], kho)
-		# Sốt làm ở bếp khác: công thức không ghi kho điểm bán.
-		_cong_thuc(ct, sot, 100, [(hat, 10)], None)
+		_cong_thuc(ct, sot, 100, [(hat, 10)], None)  # sốt làm ở bếp khác
+		b_binh = _cong_thuc(ct, binh, 250, [(hat, 50), (sot, 20)], kho)
 		b_ly = _cong_thuc(ct, ly, 1, [(binh, 90), (sot, 30)], kho)
 		cot = {d.item_code: (d.do_not_explode, d.bom_no or "") for d in b_ly.items}
 		la("lưu mới: bình pha tại quầy phân rã, sốt bếp khác Không triển khai", cot,
 			{binh: (0, b_binh.name), sot: (1, "")})
-		la("bảng nổ: hạt của bình và chính mã sốt",
-			sorted((d.item_code, d.stock_qty) for d in frappe.get_doc("BOM", b_ly.name).exploded_items),
-			sorted([(hat, 18.0), (sot, 30.0)]))
-		# Công thức đã duyệt kiểu cũ (dòng sốt chưa tích): bản vá đặt lại.
-		ds = frappe.get_all("BOM Item", filters={"parent": b_ly.name, "item_code": sot}, pluck="name")
-		frappe.db.set_value("BOM Item", ds[0], {"do_not_explode": 0, "bom_no": frappe.db.get_value("Item", sot, "default_bom")})
-		goc = tnc.sua_cong_thuc_da_duyet
+		dung_no = sorted([(hat, 18.0), (sot, 37.2)])
+		la("bảng nổ món: hạt của bình, chính mã sốt (của bình và của món)", no(b_ly.name), dung_no)
+
+		# Ba tầng (Codex #973): chỉ công thức bình còn dòng sốt kiểu cũ; bảng nổ món theo bình cũ.
+		kieu_cu(b_binh.name, sot)
+		frappe.get_doc("BOM", b_binh.name).update_exploded_items(save=True)
+		frappe.get_doc("BOM", b_ly.name).update_exploded_items(save=True)
+		dung("dựng sẵn trạng thái cũ: bảng nổ món có hạt của sốt", no(b_ly.name) != dung_no)
+		with patch.object(tnc, "sua_cong_thuc_da_duyet", lambda ten_ds=None: goc([b_binh.name])):
+			bv.execute()
+		la("bản vá chỉ sửa công thức bình", frappe.db.get_value("BOM Item",
+			{"parent": b_binh.name, "item_code": sot}, "do_not_explode"), 1)
+		la("bảng nổ công thức món (cha, không dòng lệch) dựng lại theo bình mới", no(b_ly.name), dung_no)
+
+		# Giá: dòng sốt của món kiểu cũ giá 0,3/g; sau bản vá lấy giá tồn 5/g, tổng công thức tính lại.
+		ds = kieu_cu(b_ly.name, sot)
 		with patch.object(tnc, "sua_cong_thuc_da_duyet", lambda ten_ds=None: goc([b_ly.name])):
 			bv.execute()
-		la("bản vá tích lại dòng sốt",
-			[(x or "") if i else x for i, x in enumerate(frappe.db.get_value("BOM Item", ds[0], ["do_not_explode", "bom_no"]))],
-			[1, ""])
-		la("bản vá dựng lại bảng nổ",
-			sorted((d.item_code, d.stock_qty) for d in frappe.get_doc("BOM", b_ly.name).exploded_items),
-			sorted([(hat, 18.0), (sot, 30.0)]))
-		la("chạy lại: không còn dòng lệch", goc([b_ly.name]), {})
+		d = frappe.db.get_value("BOM Item", ds, ["do_not_explode", "bom_no", "rate", "amount"], as_dict=True)
+		la("bản vá tích lại dòng sốt", (d.do_not_explode, d.bom_no or ""), (1, ""))
+		la("giá dòng sốt theo giá tồn", (round(d.rate, 3), round(d.amount, 3)), (5.0, 150.0))
+		gia_binh = frappe.db.get_value("BOM", b_binh.name, "total_cost") / 250
+		la("tổng nguyên liệu công thức món tính lại",
+			round(frappe.db.get_value("BOM", b_ly.name, "raw_material_cost"), 3), round(90 * gia_binh + 150, 3))
+		la("bảng nổ món sau sửa", no(b_ly.name), dung_no)
+		la("chạy lại: không còn dòng lệch", goc([b_ly.name, b_binh.name]), {})
 
 
 # Cách ly Cài đặt (Codex #833, #793): ca chỉ đọc, ghi Vagabond Settings và Stock Settings giả.

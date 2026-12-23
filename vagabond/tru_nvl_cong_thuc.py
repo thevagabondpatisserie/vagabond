@@ -303,9 +303,31 @@ def dat_co_dong(doc, method=None):
 			dong[i].set(k, v)
 
 
+def thu_tu_dung_lai_cha(sua, cap):
+	"""v993 (Codex #973): THUẦN. sua: công thức vừa đổi cờ; cap: [(cha, con)] giữa
+	các công thức đang dùng. Trả các công thức phải tính lại giá và dựng lại bảng nổ
+	(sua và mọi công thức phía trên), CON TRƯỚC CHA SAU, vòng lặp không treo."""
+	from vagabond.patches.no_phantom_chuan import thu_tu_dung_lai
+	cha_cua = {}
+	for cha, con in cap:
+		cha_cua.setdefault(con, set()).add(cha)
+	thay, hang = set(sua), list(sua)
+	while hang:
+		for c in cha_cua.get(hang.pop(), ()):
+			if c not in thay:
+				thay.add(c)
+				hang.append(c)
+	con_cua = {t: [] for t in thay}
+	for cha, con in cap:
+		if cha in thay and con in thay:
+			con_cua[cha].append(con)
+	return thu_tu_dung_lai(con_cua)
+
+
 def sua_cong_thuc_da_duyet(ten_ds=None):
 	"""v993: công thức đã duyệt, đang dùng, kho nguồn là kho điểm bán: đặt lại cờ
-	từng dòng lệch luật rồi dựng lại bảng nổ. Trả {công thức: số dòng đã sửa}.
+	từng dòng lệch luật, rồi tính lại giá và dựng lại bảng nổ của chúng và mọi
+	công thức cha, con trước cha sau (Codex #973). Trả {công thức: số dòng đã sửa}.
 
 	ten_ds: chỉ xét các công thức này (ca bench truyền công thức của ca).
 	"""
@@ -322,10 +344,19 @@ def sua_cong_thuc_da_duyet(ten_ds=None):
 			fields=["name", "item_code", "do_not_explode", "bom_no", "is_phantom_item"],
 			order_by="idx asc", limit_page_length=0)
 		doi = dong_can_doi(b.default_source_warehouse, dong, bom_cua)
-		if not doi:
-			continue
 		for i, gt in doi:
 			frappe.db.set_value("BOM Item", dong[i].name, gt, update_modified=False)
-		frappe.get_doc("BOM", b.name).update_exploded_items(save=True)
-		ra[b.name] = len(doi)
+		if doi:
+			ra[b.name] = len(doi)
+	if not ra:
+		return ra
+	dang = [x.name for x in frappe.get_all("BOM", filters={"docstatus": 1, "is_active": 1},
+		fields=["name"], limit_page_length=0)]
+	cap = [(d.parent, d.bom_no) for d in frappe.get_all("BOM Item", filters={"parenttype": "BOM",
+		"parent": ["in", dang], "bom_no": ["!=", ""]}, fields=["parent", "bom_no"], limit_page_length=0)]
+	for ten in thu_tu_dung_lai_cha(list(ra), cap):
+		doc = frappe.get_doc("BOM", ten)
+		# Giá dòng BTP đổi nguồn (giá tồn thay giá công thức con) rồi mới chép vào bảng nổ.
+		doc.update_cost(update_parent=False, from_child_bom=True, update_hour_rate=False, save=True)
+		doc.update_exploded_items(save=True)
 	return ra
