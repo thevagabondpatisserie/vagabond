@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v985
+- Chat tư vấn khách: tên, ảnh, giới tính, ngày sinh của khách
+- Nhận tin Facebook, Instagram, TikTok qua Pancake
+Mới: Chat tư vấn khách hiện tên và ảnh thật của khách thay cho "Khách Facebook", thêm giới tính, ngày sinh khi khách có khai. | Chat tư vấn khách: tên, ảnh, giới tính, ngày sinh của khách
+Mới: Tin khách nhắn TikTok về chung Chat tư vấn khách, trả lời trong 48 giờ. Quản trị hệ thống khai mã trang và bật ở Kết nối kênh. | Nhận tin Facebook, Instagram, TikTok qua Pancake
+Việc Sales / Quầy: Mở Chat tư vấn khách, bấm tên khách để xem giới tính, ngày sinh; hỏi lại khách trước khi nhập ngày sinh vào hồ sơ. | Chat tư vấn khách: tên, ảnh, giới tính, ngày sinh của khách
+
 ## v984
 - Hỏi bot Zalo cách dùng app, gửi ảnh màn hình
 - Bật bot Zalo và trả lời câu cần giám đốc quyết

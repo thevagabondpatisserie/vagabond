@@ -2772,13 +2772,13 @@ Thay nhóm Zalo "Tạo code món mới".
 - Tin Zalo cho Bán hàng, Marketing không ghi giá; giá xem trên màn Đề xuất món mới.
 
 ## Chat tư vấn khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
-Từ khoá: chat tư vấn khách, tin nhắn khách, inbox, Messenger, Instagram, Zalo OA, WhatsApp, trả lời khách, thay Pancake, trợ lý soạn, câu mẫu
+Từ khoá: chat tư vấn khách, tin nhắn khách, inbox, Messenger, Instagram, TikTok, Zalo OA, WhatsApp, trả lời khách, thay Pancake, trợ lý soạn, câu mẫu
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Sales | Chat tư vấn khách (/chat-tu-van-khach) | [[Gửi]], [[Câu mẫu]], [[Gửi món]], [[Việc khác]] |
 
-Tin khách nhắn Facebook, Instagram, Zalo OA, WhatsApp về chung một danh sách. Sales trả lời ngay trong app.
+Tin khách nhắn Facebook, Instagram, TikTok, Zalo OA, WhatsApp về chung một danh sách. Sales trả lời ngay trong app.
 
 **Các bước**
 1. Phân hệ Bán hàng, bấm [[Chat tư vấn khách]]. Chip lọc theo trạng thái, kênh, khoảng ngày.
@@ -2790,13 +2790,36 @@ Tin khách nhắn Facebook, Instagram, Zalo OA, WhatsApp về chung một danh s
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Không nhắn được lúc này | Khách nhắn quá 24 giờ (Zalo 7 ngày). Chờ khách nhắn lại hoặc gọi điện |
+| Không nhắn được lúc này | Khách nhắn quá 24 giờ (TikTok 48 giờ, Zalo 7 ngày). Chờ khách nhắn lại hoặc gọi điện |
 | Câu có số tài khoản ngân hàng | Bấm [[Gửi QR]] để gửi mã thanh toán của đơn |
 | Chưa bật nhận tin trên kênh này | Quản lý Sales bật kênh ở Cài đặt Chat tư vấn khách |
 
 **Lưu ý**
 - Không gõ số tài khoản vào tin: hệ thống chặn để giữ an toàn cho trang Facebook.
-- Pancake dùng song song tới hết mùa Giáng sinh; tin cũ trước lúc bật kênh xem ở Pancake.
+- Tin cũ trước lúc bật kênh xem ở Pancake.
+
+## Chat tư vấn khách: tên, ảnh, giới tính, ngày sinh của khách
+Từ khoá: tên khách, Khách Facebook, ảnh đại diện, giới tính, ngày sinh, thông tin khách, Pancake, TikTok, Instagram
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách, một hội thoại, thẻ Thông tin | Tên khách |
+
+Kênh nhận tin qua Pancake thì hệ thống tự lấy tên và ảnh đại diện của khách. Giới tính, ngày sinh chỉ hiện khi khách có khai và Pancake trả về.
+
+**Các bước**
+1. Mở [[Chat tư vấn khách]]: danh sách hiện tên và ảnh thật của khách.
+2. Bấm tên khách, mở thẻ [[Thông tin]]: giới tính, ngày sinh nằm cạnh số điện thoại và ở mục Các kênh của khách.
+
+**Vì sao chưa thấy**
+| Đang thấy | Lý do |
+|---|---|
+| Vẫn là "Khách Facebook" | Hội thoại cũ được lấy tên dần, mỗi lượt 10 hội thoại, mới nhất trước |
+| Không có ngày sinh | Khách không khai hoặc để riêng tư; phần lớn là vậy |
+
+**Lưu ý**
+- Giới tính, ngày sinh ở đây khách tự khai trên mạng xã hội, không tự ghi sang hồ sơ khách. Hỏi lại khách rồi mới nhập ngày sinh.
+- Hội thoại đã nối hồ sơ khách thì vẫn hiện tên theo hồ sơ.
 
 ## Chat tư vấn khách: nối hồ sơ khách và tự nối khi trùng số WhatsApp
 Từ khoá: nối hồ sơ, chưa nối hồ sơ, trùng số điện thoại, tự nối, hồ sơ khách, WhatsApp, ảnh đại diện
