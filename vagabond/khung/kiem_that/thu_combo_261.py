@@ -12,6 +12,7 @@ def _bill_hoan(giam=0):
     a,b = _mon(tk),_mon(tk)
     cha=frappe.copy_doc(frappe.get_doc('Item',a))
     cha.item_code='KMCB-KIEM-'+frappe.generate_hash(length=8)
+    cha.item_name='Combo '+cha.item_code
     cha.insert(ignore_permissions=True); nen._DA_TAO.append((cha.doctype,cha.name))
     cb=frappe.get_doc(dict(doctype='Vagabond Combo',ten='Combo kiểm hoàn tiền',ma_hang=cha.name,bat=1,
         kieu='Gia tron goi',gia_combo=155000,dong=[dict(item_code=a,so_luong=3,gia_goc=45000),
@@ -136,6 +137,7 @@ def _tien():
     a, b = _mon(tk), _mon(tk)
     cha = frappe.copy_doc(frappe.get_doc('Item', a))
     cha.item_code = 'KMCB-KIEM-' + frappe.generate_hash(length=8)
+    cha.item_name = 'Combo ' + cha.item_code
     cha.insert(ignore_permissions=True); nen._DA_TAO.append((cha.doctype, cha.name))
     cb = frappe.get_doc(dict(doctype='Vagabond Combo',ten='Combo kiểm tiền',ma_hang=cha.name,bat=1,
         kieu='Gia tron goi',gia_combo=155000,dong=[dict(item_code=a,so_luong=3,gia_goc=45000),

@@ -34,6 +34,7 @@ def _ma(ma, ten, nhom):
 	it.item_code = ma
 	it.item_name = ten
 	it.item_group = nhom
+	it.vgb_ly_do_ma_rieng = "Loại hàng khác hẳn"  # v992: tên thử của ca giống nhau
 	it.stock_uom = "Gram"
 	it.is_stock_item = 1
 	it.flags.ignore_permissions = True
