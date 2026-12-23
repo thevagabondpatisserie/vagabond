@@ -1334,6 +1334,7 @@ Máy tự kiểm mỗi 15 phút cả khi không ai mở app: việc tự động
 **Lưu ý**
 - Hết lỗi thì sự cố tự đóng; lỗi quay lại thì mở lại đúng sự cố cũ, ghi số lần tái phát.
 - Nguồn chưa kiểm được không bao giờ được tính là ổn.
+- Từ v994 có thêm nguồn Tồn bánh tươi để lâu trong kho: bánh lạnh, bánh nướng, bánh ổ sinh nhật, bánh sỉ còn tồn mà 7 ngày không nhập xuất là tồn ảo. Kế toán kiểm kê kho đó, đưa dòng không còn thật về 0 bằng phiếu Kiểm kê.
 
 ## Trần chi AI mỗi ngày
 Từ khoá: chi phí AI, trần chi, USD, Anthropic, hết tiền AI, tạm dừng AI, đã dùng AI bao nhiêu

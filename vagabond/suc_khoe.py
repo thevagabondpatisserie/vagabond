@@ -205,6 +205,20 @@ def _nguon_sao_luu(bay_gio, cac_tep=None, thu_muc=None):
 	return ra
 
 
+def _nguon_ton_banh_cu(bay_gio, dong=None):
+	"""Dòng tồn dương của bánh tươi và ngày nhập xuất cuối ở kho đó (chỉ đọc)."""
+	if dong is None:
+		try:
+			dong = frappe.db.sql("""select b.item_code ma, b.warehouse kho, b.actual_qty sl, b.stock_value gt,
+				(select max(s.posting_date) from `tabStock Ledger Entry` s where s.item_code=b.item_code
+					and s.warehouse=b.warehouse and s.is_cancelled=0) cuoi
+				from `tabBin` b join `tabItem` i on i.name=b.item_code
+				where b.actual_qty>0 and i.item_group in %(nhom)s""", {"nhom": T.NHOM_BANH_TUOI}, as_dict=True)
+		except Exception:
+			dong = None
+	return [T.danh_gia_ton_banh_cu(dong, bay_gio)]
+
+
 def doc_nguon(bay_gio, gia=None):
 	"""Mọi quan sát của một lượt. gia (ca kiểm): {nguồn: dữ liệu giả} thay cho đọc site."""
 	gia = gia or {}
@@ -214,6 +228,7 @@ def doc_nguon(bay_gio, gia=None):
 	ra += _nguon_loi_lap(bay_gio, gia.get("loi"))
 	ra += _nguon_ai(bay_gio, gia.get("ai"))
 	ra += _nguon_sao_luu(bay_gio, gia.get("sao_luu"))
+	ra += _nguon_ton_banh_cu(bay_gio, gia.get("ton_banh_cu", [] if gia else None))
 	return ra
 
 

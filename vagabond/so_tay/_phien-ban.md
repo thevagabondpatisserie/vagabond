@@ -21,6 +21,37 @@ Mới: Mỗi bộ phận khai được các chức danh và chọn chức danh c
 Mới: Ô Chức vụ cũ (Nhân viên, Quản lý bộ phận...) nay tên là Cấp quản lý, cách dùng và quyền như cũ. | Biến động nhân sự: báo nghỉ việc, đổi lương, cấp quản lý
 Việc Kế toán / Thu mua: Mở Nhân sự, Cài đặt chấm công, Bộ phận: bấm + Thêm chức danh, chọn chức danh cho từng người rồi Lưu bộ phận. | Chức danh trong từng bộ phận
 
+## v998
+- Bill bếp: Yêu cầu sản xuất tự in ra giấy
+Mới: Có Yêu cầu sản xuất là máy in bill ở bếp tự in, đơn cần hôm nay ghi GẤP, phiếu huỷ in bill HUỶ; màn Bill bếp xem bill đã ra và in lại. | Bill bếp: Yêu cầu sản xuất tự in ra giấy
+Việc Bếp / Kho: Sau khi lắp máy in, làm theo bill giấy; bill mất hay mờ thì vào Bill bếp bấm In lại. | Bill bếp: Yêu cầu sản xuất tự in ra giấy
+Việc Sales / Quầy: Máy tính cài chương trình in phải mở trong giờ bếp làm; tắt máy thì bill nằm chờ. | Bill bếp: Yêu cầu sản xuất tự in ra giấy
+
+## v997
+- Xem, gửi thử và tạo mẫu tin Zalo
+Mới: Soạn mẫu tin Zalo chỉ còn hai loại nút Zalo nhận là Mở web tiệm và Gọi điện, bỏ Xem chi tiết vì Zalo trả lỗi. | Xem, gửi thử và tạo mẫu tin Zalo
+
+## v996
+- Đối soát chi phí quảng cáo Meta và bút toán tháng
+Mới: Đối soát chi phí Meta: sao kê thẻ Shinhan đủ tới hết tháng là lập được bút toán tháng đó, không chờ thêm sao kê tháng sau; giao dịch ngân hàng ghi trễ thì lập bút toán bổ sung. | Đối soát chi phí quảng cáo Meta và bút toán tháng
+Việc Kế toán / Thu mua: Mở Đối soát chi phí Meta, tháng 11/2026, bấm Lập bút toán nháp, kiểm rồi ghi sổ. | Đối soát chi phí quảng cáo Meta và bút toán tháng
+
+## v995
+- Đặt tên bán thành phẩm và kho mặc định
+- Sức khoẻ hệ thống trên Hôm nay của giám đốc
+Mới: 376 mã bán thành phẩm giữ mã, đổi tên theo khuôn "Tên tiếng Anh, tên tiếng Việt", điền bếp phụ trách, kho mặc định về kho bếp thay Kho tổng 307; 38 mã không còn dùng được tắt. | Đặt tên bán thành phẩm và kho mặc định
+Mới: Lưu mã bán thành phẩm trên Desk thì máy tự dọn tên và chặn tên sai khuôn. | Đặt tên bán thành phẩm và kho mặc định
+Mới: Sức khoẻ hệ thống báo bánh tươi còn tồn quá 7 ngày không nhập xuất (tồn ảo). | Sức khoẻ hệ thống trên Hôm nay của giám đốc
+Việc Kế toán / Thu mua: Tạo mã bán thành phẩm mới thì gõ tên theo khuôn và chọn Bếp phụ trách; tìm mã cũ theo tên mới. | Đặt tên bán thành phẩm và kho mặc định
+Việc Bếp / Kho: Tên bán thành phẩm trên phiếu in và màn bếp đổi sang tên mới, mã giữ nguyên. | Đặt tên bán thành phẩm và kho mặc định
+
+## v994
+- Tạo mã hàng mới: khi nào dùng mã cũ, khi nào cần mã riêng
+- Đề xuất món mới và Kế toán tạo mã
+Mới: Tạo mã hàng trùng tên với mã đang dùng thì hệ thống không cho lưu, cả trên app lẫn máy tính bàn. | Tạo mã hàng mới: khi nào dùng mã cũ, khi nào cần mã riêng
+Mới: Nguyên liệu đã có mã cùng loại thì phải chọn vì sao cần mã riêng. Chỉ khác hãng thì dùng mã cũ. | Tạo mã hàng mới: khi nào dùng mã cũ, khi nào cần mã riêng
+Việc Kế toán / Thu mua: Mua hãng mới của món đã có thì không tạo mã, chọn hãng lúc gom đơn mua. | Tạo mã hàng mới: khi nào dùng mã cũ, khi nào cần mã riêng
+
 ## v993
 - Món nước pha tại quầy trừ nguyên liệu theo công thức
 Mới: Công thức món của điểm bán: máy tự đặt ô Không triển khai khi lưu (pha tại quầy để trống, Lab và Pastry chuyển sang thì tích), công thức đã duyệt được đặt lại một lần. | Món nước pha tại quầy trừ nguyên liệu theo công thức

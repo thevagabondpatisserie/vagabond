@@ -32,7 +32,7 @@ import frappe
 from frappe.model.naming import getseries
 from frappe.utils import cint, flt
 
-from vagabond import diem_ban
+from vagabond import diem_ban, ma_trung
 
 QUYEN_TAO = {
 	"System Manager",
@@ -110,13 +110,26 @@ def chuan_ten(s):
 	return " ".join(s.split())
 
 
+def _tien_to_khai(nhom):
+	"""Tiền tố khai ở ô Mã master của nhóm hàng, một nguồn cho mọi đường cấp mã (v992).
+	Khai sai khuôn (có dấu, có gạch) thì coi như chưa khai."""
+	if not _co_truong("Item Group", "custom_ma_master"):
+		return ""
+	tt = str(frappe.db.get_value("Item Group", nhom, "custom_ma_master") or "").strip().upper()
+	return tt if re.match(r"^[A-Z]{2,6}$", tt) else ""
+
+
 def tien_to_nhom(nhom):
-	"""Tien to ma dang dung THAT cua mot nhom hang.
+	"""Tien to ma cua mot nhom hang: o Ma master cua nhom truoc, chua khai thi
+	doc tien to dang dung THAT.
 
 	Doc tu chinh danh muc chu khong tra bang cai cung: danh muc that dang
 	co 33 tien to, ma nguon chi biet 13. Nhom nao chua co ma nao thi tra ve
 	rong, luc do man hinh hoi nguoi dung go tien to mot lan.
 	"""
+	khai = _tien_to_khai(nhom)
+	if khai:
+		return khai
 	try:
 		rows = frappe.get_all(
 			"Item", filters={"item_group": nhom}, fields=["name"], limit_page_length=0
@@ -243,6 +256,7 @@ def cai_dat():
 			if r["name"] != NHOM_V524
 		],
 		"loai": LOAI_HANG,
+		"ly_do": [{"k": k, "mo": m} for k, m in ma_trung.LY_DO],
 		"tao_duoc": 1 if _duoc_tao() else 0,
 		"co_bep": 1 if _co_truong("Item", "custom_bep_phu_trach") else 0,
 		# v631: điểm có bảng giá riêng (NVH): ô giá riêng ngay lúc tạo món.
@@ -305,13 +319,26 @@ def xem_truoc(nhom=None, loai=None, ten=None, quy_cach=None):
 		canh_bao.append(
 			"Quy cách của hàng mua vào không nên nằm trong tên món: hôm nhà cung cấp đổi túi 1 kg thành hai túi 500 gram là tên món thành sai. Nên ghi quy cách xuống phần mô tả, còn quy đổi đơn vị thì khai ở bảng quy đổi."
 		)
+	trung = tim_trung(ten=ten, quy_cach=quy_cach, nhom=nhom, loai=loai)
+	ten_moi = _ten_day_du(l, ten, qc)
+	kq = ma_trung.tim(ten_moi, nhom) if len(chuan_ten(ten_moi)) >= 3 else {"trung": [], "gan": []}
+	chan, gan = kq["trung"], kq["gan"]
+	if gan:
+		ma_gan = {g["ma"] for g in gan}
+		trung = [t for t in trung if t["muc"] >= 3] + [
+			{"ma": g["ma"], "ten": g["ten"], "nhom": g.get("nhom") or "", "tat": 0, "muc": 2, "vi_sao": "cùng loại"}
+			for g in gan] + [t for t in trung if t["muc"] < 3 and t["ma"] not in ma_gan]
+		trung = trung[:8]
 	return {
 		"tien_to": tt,
 		"ma_du_kien": ("%s%s" % (tt, str(so).zfill(SO_CHU_SO))) if (tt and so) else "",
 		"ten_day_du": _ten_day_du(l, ten, qc),
 		"dvt_goi_y": _dvt_quen(nhom) if nhom else "",
 		"canh_bao": canh_bao,
-		"trung": tim_trung(ten=ten, quy_cach=quy_cach, nhom=nhom, loai=loai),
+		"trung": trung,
+		# v992: có mã cùng loại thì phải chọn vì sao cần mã riêng; trùng y hệt tên thì không tạo.
+		"can_ly_do": 1 if gan and not chan else 0,
+		"chan": 1 if chan else 0,
 	}
 
 
@@ -391,10 +418,10 @@ def tao(
 	mo_ta=None,
 	dvt=None,
 	tien_to=None,
-	bo_qua_trung=0,
+	ly_do=None,
 	gia_diem=None,
 ):
-	"""Mo mot ma hang moi.
+	"""Mo mot ma hang moi. ly_do (v992): vì sao cần mã riêng, khi đã có mã cùng loại.
 
 	gia_diem (v631): {ma diem: gia} cho cac diem co bang gia rieng; o trong
 	nghia la diem do ban gia chung."""
@@ -402,7 +429,7 @@ def tao(
 	if not _duoc_tao():
 		frappe.throw("Chỉ kế toán, thu mua hoặc giám đốc mới mở được mã hàng mới.")
 	kq = mo_ma(nhom=nhom, loai=loai, ten=ten, quy_cach=quy_cach, gia_ban=gia_ban, bep=bep, mo_ta=mo_ta,
-		dvt=dvt, tien_to=tien_to, bo_qua_trung=bo_qua_trung, gia_diem=gia_diem)
+		dvt=dvt, tien_to=tien_to, ly_do=ly_do, gia_diem=gia_diem)
 	frappe.db.commit()
 	return kq
 
@@ -442,7 +469,7 @@ def mo_ma(
 	mo_ta=None,
 	dvt=None,
 	tien_to=None,
-	bo_qua_trung=0,
+	ly_do=None,
 	gia_diem=None,
 	anh=None,
 ):
@@ -470,14 +497,15 @@ def mo_ma(
 	qc = " ".join(str(quy_cach or "").split())
 	day_du = _ten_day_du(l, ten, qc)
 
-	if not cint(bo_qua_trung):
-		trung = [t for t in _tim_trung(ten=ten, quy_cach=qc, nhom=nhom, loai=loai) if t["muc"] >= 3]
-		if trung:
-			frappe.throw(
-				"Đã có mã %s tên \"%s\" (nhóm %s). Dùng lại mã đó, hoặc bấm Tạo "
-				"lần nữa nếu chắc chắn đây là món khác."
-				% (trung[0]["ma"], trung[0]["ten"], trung[0]["nhom"])
-			)
+	# v992: cùng phép kiểm với hook của Item, chạy sớm để chưa cấp số đã báo.
+	ly_do = str(ly_do or "").strip()
+	if ly_do and ly_do not in [k for k, _m in ma_trung.LY_DO]:
+		frappe.throw("Lý do cần mã riêng không có trong danh sách. Tải lại màn rồi chọn lại.")
+	kq = ma_trung.tim(day_du, nhom)
+	if kq["trung"]:
+		frappe.throw(ma_trung.cau_trung(kq["trung"]))
+	if kq["gan"] and not ly_do:
+		frappe.throw(ma_trung.cau_gan(kq["gan"]))
 
 	tt = str(tien_to or "").strip().upper() or tien_to_nhom(nhom)
 	if not tt:
@@ -523,6 +551,8 @@ def mo_ma(
 	doc.item_name = day_du
 	doc.item_group = nhom
 	doc.stock_uom = dv
+	if ly_do:
+		doc.set(ma_trung.O_LY_DO, ly_do)
 	doc.is_stock_item = l["ton"]
 	doc.is_sales_item = l["ban"]
 	doc.is_purchase_item = l["mua"]

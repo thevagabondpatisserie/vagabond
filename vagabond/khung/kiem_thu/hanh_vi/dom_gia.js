@@ -255,6 +255,16 @@ Object.defineProperty(ElementGia.prototype, 'outerHTML', {
     if (VOID[ten]) return t;
     return t + trongHTML(this) + '</' + ten + '>';
   },
+  /* v992: gán outerHTML thay CHÍNH thẻ này trong trang, như trình duyệt. */
+  set: function (v) {
+    var cha = this.parentNode;
+    if (!cha) return;
+    var moi = doc(String(v == null ? '' : v), new ElementGia('div')).slice();
+    moi.forEach(function (c) { c.parentNode = cha; });
+    cha.children.splice.apply(cha.children, [cha.children.indexOf(this), 1].concat(moi));
+    this.parentNode = null;
+    for (var n = cha; n; n = n.parentNode) n._html = null;
+  },
 });
 
 Object.defineProperty(ElementGia.prototype, 'textContent', {
@@ -382,6 +392,11 @@ function doc(html, cha) {
       var dong = ngan[ngan.length - 1];
       if (ngan.length > 1 && dong.tagName === 'TEXTAREA') {
         dong.value = String(dong._chu || '').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+      }
+      /* <option selected>: value ban đầu của <select>, như trình duyệt (v992). */
+      if (ngan.length > 1 && dong.tagName === 'SELECT') {
+        var chon = dong.children.filter(function (c) { return c.tagName === 'OPTION' && c.hasAttribute('selected'); }).pop();
+        if (chon) dong.value = chon.getAttribute('value') || '';
       }
       if (ngan.length > 1) ngan.pop();
       continue;
