@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1000
+- Duyệt người nhận mã xác nhận công nợ của nhà cung cấp
+Mới: Email có sẵn trên hồ sơ nhà cung cấp dùng luôn để đăng nhập Cổng nhà cung cấp và nhận mã, Kế toán chỉ duyệt nơi nhận khác hồ sơ. | Duyệt người nhận mã xác nhận công nợ của nhà cung cấp
+
 ## v998
 - Bill bếp: Yêu cầu sản xuất tự in ra giấy
 Mới: Có Yêu cầu sản xuất là máy in bill ở bếp tự in, đơn cần hôm nay ghi GẤP, phiếu huỷ in bill HUỶ; màn Bill bếp xem bill đã ra và in lại. | Bill bếp: Yêu cầu sản xuất tự in ra giấy
