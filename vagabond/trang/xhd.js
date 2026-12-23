@@ -43,7 +43,7 @@
       oB = document.getElementById('xBao'), oL = document.getElementById('xLuu');
     oM.onblur = function () {
       var so = (oM.value || '').replace(/[^0-9]/g, '');
-      if (so.length !== 10 && so.length !== 13) { oB.textContent = so ? 'Mã số thuế phải 10 hoặc 13 số.' : ''; return; }
+      if (so.length !== 10 && so.length !== 12 && so.length !== 13) { oB.textContent = so ? 'Mã số thuế phải 10, 12 hoặc 13 số.' : ''; return; }
       oB.textContent = 'Đang tra mã số thuế...';
       goi('xhd_khach_tra_mst', { mst: so }).then(function (kq) {
         if (kq && kq.ok) {
@@ -63,7 +63,7 @@
     };
     oL.onclick = function () {
       var so = (oM.value || '').replace(/[^0-9]/g, '');
-      if (so.length !== 10 && so.length !== 13) return alert('Mã số thuế phải 10 hoặc 13 số.');
+      if (so.length !== 10 && so.length !== 12 && so.length !== 13) return alert('Mã số thuế phải 10, 12 hoặc 13 số.');
       if (!oT.value.trim()) return alert('Thiếu tên pháp nhân trên hoá đơn.');
       var mail = (oE.value || '').trim();
       if (!mail || mail.indexOf('@') < 0 || mail.indexOf('.') < 0) return alert('Vui lòng nhập email để tiệm gửi hoá đơn điện tử cho anh chị.');

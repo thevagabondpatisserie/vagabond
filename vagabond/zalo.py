@@ -235,7 +235,8 @@ def gui_mau(c, sdt84, template_id, du_lieu, dau_vet=None):
 	except Exception:
 		frappe.log_error(title="Vagabond: ZNS loi mang", message=frappe.get_traceback())
 		return {"error": -1, "message": "Không gọi được Zalo"}
-	if j.get("error") not in (0, None):
+	# -118: số này không có tài khoản Zalo. Nơi gọi vẫn nhận mã lỗi; không phải hỏng hóc để ghi log.
+	if j.get("error") not in (0, None, -118):
 		frappe.log_error(title="Vagabond: ZNS khong gui duoc", message=json.dumps(j)[:1000])
 	return j if isinstance(j, dict) else {"error": -1, "message": "Zalo không trả lời rõ ràng"}
 

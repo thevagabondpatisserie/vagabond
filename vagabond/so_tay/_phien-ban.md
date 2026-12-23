@@ -11,7 +11,6 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-
 ## v989
 - Tờ giấy Hướng dẫn chế biến
 - Soạn hướng dẫn chế biến
@@ -19,6 +18,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 Mới: In giấy cho bếp có tờ Hướng dẫn chế biến in sẵn nguyên liệu, mỗi món ghi một lần theo mẻ lớn, ô nào chưa ghi thì bị trả lại. | Tờ giấy Hướng dẫn chế biến
 Mới: Nạp từ công thức tự nhân theo Mẻ chuẩn và chỉ dòng lệch tỷ lệ công thức. | Soạn hướng dẫn chế biến
 Việc Bếp / Kho: Bếp trưởng in tờ cho món chưa có hướng dẫn, cân mẻ lớn rồi ghi, ký, chụp đủ các mặt gửi quản lý; nhập xong thì đối chiếu trên app và bấm Đã soát, lưu. | Tờ giấy Hướng dẫn chế biến
+
+## v988
+- Hoá đơn điện tử: khi nào xuất, xem trạng thái, ngày cũ chưa xuất
+- Kiểm bánh theo mùa (Trung thu, Tết, panettone)
+Mới: Bán quá số ở Kiểm bánh theo mùa vẫn ghi sổ và xuất hoá đơn bình thường. Số đó chỉ để tham chiếu và nhắc bếp. | Kiểm bánh theo mùa (Trung thu, Tết, panettone)
+Mới: Hoá đơn của mọi nguồn đơn đều tự xuất hoá đơn điện tử, kể cả gọi món QR tại bàn và đơn web. Có nguồn mới thì hệ thống tự thêm. | Hoá đơn điện tử: khi nào xuất, xem trạng thái, ngày cũ chưa xuất
+Mới: Đơn hết báo lệch tổng so với Pancake khi chỉ khác phần phí giao; khách ghi mã số thuế 12 số trên web và link hoá đơn đều nhận. | Hoá đơn điện tử: khi nào xuất, xem trạng thái, ngày cũ chưa xuất
 
 ## v986
 - Khách tìm món toàn trang và chia sẻ đúng bánh

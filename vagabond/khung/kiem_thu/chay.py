@@ -277,6 +277,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_loi_lap_872,
 	# v904 lỗi lặp giãn theo bảng Error Log, kéo XML M-Invoice dừng sớm, sao lưu kho ngoài (anh Việt hỏi 18/12/2026).
 	thu_loi_gian_904,
+	thu_moi_nguon_xuat_988,
 	thu_cache_ai_874,
 	# v923 (#885) rà một lần mọi chỗ gọi AI: trần không miễn việc nào, bảng món vào cache, soạn theo nhịp hẹn.
 	thu_chan_chi_ai_923,
