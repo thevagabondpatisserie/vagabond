@@ -73,8 +73,8 @@ class _Kho:
 		ds = [(ma, e) for ma, e in self.nv.items() if ma in trong and filters.get("department", e[0]) == e[0] and filters.get("designation", e[1]) == e[1]]
 		return [ma for ma, _e in ds] if pluck else [NS(name=ma, designation=e[1]) for ma, e in ds]
 
-	def ghi_mot(self, hs, muc, cu, moi, *a, **k):
-		self.lich_su.append((hs.nhan_vien, muc, cu, moi or ""))
+	def ghi_mot(self, hs, muc, cu, moi, nguon=None, hieu_luc=None):
+		self.lich_su.append((hs.nhan_vien, muc, cu, moi or "") + ((nguon, hieu_luc) if nguon or hieu_luc else ()))
 
 	def get_value(self, dt, ten, o):
 		if dt == "Designation":
@@ -112,7 +112,10 @@ class _Kho:
 				patch.object(cv.frappe, "throw", throw), patch.object(cv.frappe.db, "get_value", self.get_value, create=True), \
 				patch.object(cv.frappe.db, "set_value", self.set_value, create=True), patch.object(cv.frappe.db, "delete", self.delete, create=True), \
 				patch.object(cv.frappe.db, "sql", self.sql, create=True):
-			return cv.luu(bp, goi, ds_k)
+			truoc = cv.dang_giu(bp, [x[2:] for x in ds_k])
+			so = cv.luu(bp, goi, ds_k)
+			cv.ghi_lich_su(truoc)
+			return so
 
 
 @ca("v997 lưu chức danh: hai chức danh đổi tên cho nhau không lẫn người; bộ phận khác dùng chung tên không bị đổi; bỏ chức danh thì người đang giữ về trống")
@@ -141,33 +144,41 @@ def _chuyen():
 		k = _Kho({"D1": ("BEP", "Quản lý")}, {"1": [bp, "Quản lý"]}, ["Quản lý"])
 		with patch.object(ls, "ghi_mot", k.ghi_mot), patch.object(cv.frappe, "get_all", k.get_all), patch.object(cv.frappe.db, "get_value", k.get_value, create=True), \
 				patch.object(cv.frappe.db, "set_value", k.set_value, create=True):
-			cv.giu_khi_chuyen("1", bp)
-		la("sang %s" % bp, (k.nv["1"][1], k.lich_su), (mong, [] if mong else [("1", "chuc_danh", "Quản lý", "")]))
+			cv.ghi_lich_su({"1": cv.giu_khi_chuyen("1", bp)}, "Phiếu biến động", "2026-12-01")
+		la("sang %s" % bp, (k.nv["1"][1], k.lich_su), (mong, [] if mong else [("1", "chuc_danh", "Quản lý", "", "Phiếu biến động", "2026-12-01")]))
 
 
 @ca("v997 thêm hay đổi tên chức danh rồi chuyển người đang giữ đúng tên đó sang trong cùng lượt lưu: vẫn giữ chức danh (Codex #935)")
 def _chuyen_cung_luot():
-	def luu(dong, nv, goc, ds, nguoi):
+	def luu(dong, nv, goc, ds, nguoi, bo=(), chi_ls=False):
 		k = _Kho(dong, nv, ["A", "B"])
 		ds_nguoi = lambda chi=None: [{"k": "E:" + m, "bo_phan": e[0]} for m, e in k.nv.items()]
 
-		def dat(kk, bp):
+		def dat(kk, bp, ghi_cv=True):
 			k.nv[kk[2:]][0] = bp
-			cv.giu_khi_chuyen(kk[2:], bp)
+			cu = cv.giu_khi_chuyen(kk[2:], bp)
+			if ghi_cv:
+				cv.ghi_lich_su({kk[2:]: cu})
 		co = NS(name="MK", is_group=0, department_name="MK")
 		goc_gv = k.get_value
 		k.get_value = lambda dt, ten, o, **x: co if dt == "Department" else goc_gv(dt, ten, o)
 		goc_sv = k.set_value
 		k.set_value = lambda dt, ten, o, v: None if dt == "Department" else goc_sv(dt, ten, o, v)
 		goi = {"goc": goc, "ds": [{"cu": a, "ten": b} for a, b in ds], "nguoi": nguoi}
-		k.luu = lambda: bpn._luu("MK", "MK", ["E:" + m for m in nv], 1, None, goi)
+		k.luu = lambda: bpn._luu("MK", "MK", ["E:" + m for m in nv if m not in bo], 1, None, goi)
 		with patch.object(ls, "ghi_mot", k.ghi_mot), patch.object(bpn, "_ds_bo_phan", lambda *a: [co]), patch.object(bpn, "_nguoi", ds_nguoi), \
 				patch.object(bpn, "_ds", lambda *a: {}), patch.object(bpn, "_dat_bo_phan", dat), patch.object(bpn, "ten_ngan_bo_phan", lambda b: b), \
 				patch.object(cv.frappe, "get_all", k.get_all), patch.object(cv.frappe, "get_doc", k.get_doc, create=True), \
 				patch.object(cv.frappe.db, "get_value", k.get_value, create=True), patch.object(cv.frappe.db, "set_value", k.set_value, create=True), \
 				patch.object(cv.frappe.db, "delete", k.delete, create=True), patch.object(cv.frappe.db, "sql", k.sql, create=True):
 			r = k.luu()
+		if chi_ls:
+			return sorted(k.lich_su)
 		return {m: e[1] for m, e in k.nv.items()}, r["doi_chuc_danh"]
+	la("đổi tên A thành B rồi bỏ người đang giữ khỏi bộ phận: đúng một dòng", luu({"D1": ("MK", "A")}, {"1": ["MK", "A"], "2": ["MK", "A"]}, ["A"],
+		[("A", "B")], {}, ["1"], True), [("1", "chuc_danh", "A", ""), ("2", "chuc_danh", "A", "B")])
+	la("chuyển vào rồi chọn chức danh khác: một dòng", luu({}, {"1": ["BEP", "A"]}, [], [("", "B")], {"E:1": "B"}, (), True), [("1", "chuc_danh", "A", "B")])
+	la("bỏ khỏi bộ phận mà không sửa danh mục", luu({"D1": ("MK", "A")}, {"1": ["MK", "A"]}, ["A"], [("A", "A")], {}, ["1"], True), [("1", "chuc_danh", "A", "")])
 	la("vừa thêm A, người bộ phận khác đang là A", luu({}, {"1": ["BEP", "A"]}, [], [("", "A")], {}), ({"1": "A"}, 0))
 	la("vừa đổi A thành B, người bộ phận khác đang là B", luu({"D1": ("MK", "A")}, {"1": ["MK", "A"], "2": ["BEP", "B"]}, ["A"], [("A", "B")], {}),
 		({"1": "B", "2": "B"}, 0))

@@ -157,8 +157,9 @@ def _cong_ty():
 	return cty
 
 
-def _dat_bo_phan(k, bp):
-	"""Đổi bộ phận của một người (bp None là bỏ khỏi bộ phận), ở cả hồ sơ nhân viên và tài khoản app."""
+def _dat_bo_phan(k, bp, nguon=None, hieu_luc=None, ghi_cv=True):
+	"""Đổi bộ phận của một người (bp None là bỏ khỏi bộ phận), ở cả hồ sơ nhân viên và tài khoản app.
+	nguon, hieu_luc: của phiếu biến động, cho dòng lịch sử. ghi_cv False: nơi gọi tự ghi lịch sử chức danh cuối lượt."""
 	from vagabond import ho_so_nhan_su as hs_m
 	loai, ma = k.split(":", 1)
 	email = ""
@@ -167,13 +168,15 @@ def _dat_bo_phan(k, bp):
 			frappe.throw("Không thấy nhân viên %s." % ma)
 		frappe.db.set_value("Employee", ma, "department", bp)
 		from vagabond import chuc_danh_ns
-		chuc_danh_ns.giu_khi_chuyen(ma, bp)
+		cv_cu = chuc_danh_ns.giu_khi_chuyen(ma, bp)
+		if ghi_cv:
+			chuc_danh_ns.ghi_lich_su({ma: cv_cu}, nguon, hieu_luc)
 		for h in frappe.get_all(hs_m.DT, filters={"nhan_vien": ma}, fields=["name", "nguoi_dung", "nhan_vien", "ho_ten", "bo_phan",
 				"ten_bo_phan"], limit_page_length=0):
 			if (h.bo_phan or None) != (bp or None):
 				# v944: ghi thẳng ô nên không qua controller hồ sơ, tự ghi lịch sử sửa ở đây.
 				from vagabond import lich_su_ns
-				lich_su_ns.ghi_mot(h, "ten_bo_phan", h.ten_bo_phan, ten_ngan_bo_phan(bp) if bp else "")
+				lich_su_ns.ghi_mot(h, "ten_bo_phan", h.ten_bo_phan, ten_ngan_bo_phan(bp) if bp else "", nguon, hieu_luc=hieu_luc)
 			frappe.db.set_value(hs_m.DT, h.name, {"bo_phan": bp, "ten_bo_phan": ten_ngan_bo_phan(bp) if bp else ""}, update_modified=False)
 			email = email or h.nguoi_dung or ""
 		email = email or frappe.db.get_value("Employee", ma, "user_id") or ""
@@ -262,14 +265,16 @@ def _luu(ma, ten, ds_k, dung, chi=None, cv=None):
 		frappe.throw("Bộ phận còn %d người. Chuyển hết người sang bộ phận khác rồi mới ngừng dùng." % len(ds_k))
 	# Ghi danh mục chức danh TRƯỚC khi chuyển người: chức danh vừa thêm hay vừa đổi tên trong lượt lưu này đã có thì
 	# người chuyển sang đang giữ đúng tên đó mới được giữ (Codex #935).
+	from vagabond import chuc_danh_ns
+	truoc = chuc_danh_ns.dang_giu(ma, [k[2:] for k in list(ds_k) + bo if k.startswith("E:")])
 	so_cv = 0
 	if cv is not None:
-		from vagabond import chuc_danh_ns
 		so_cv = chuc_danh_ns.luu(ma, cv, ds_k)
 	for k in them:
-		_dat_bo_phan(k, ma)
+		_dat_bo_phan(k, ma, ghi_cv=False)
 	for k in bo:
-		_dat_bo_phan(k, None)
+		_dat_bo_phan(k, None, ghi_cv=False)
+	chuc_danh_ns.ghi_lich_su(truoc)
 	frappe.db.set_value("Department", ma, "disabled", 0 if dung else 1)
 	kq = _ds(chi)
 	kq["ma"] = ma

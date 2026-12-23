@@ -4,6 +4,8 @@ Bộ phận, nhân viên, ứng viên và tên chức danh đều là dữ liệ
 không đọc, không sửa bản ghi thật.
 """
 
+import datetime
+import json
 import unittest.mock as um
 import uuid
 
@@ -138,3 +140,29 @@ def _onboard():
 	e = hs_m._tao_nhan_vien(gia)
 	nen._DA_TAO.append(("Employee", e))
 	la("Nhân viên mới có sẵn chức danh", frappe.db.get_value("Employee", e, ["department", "designation"]), (bp, a))
+
+
+@ca("v997 lịch sử chức danh trên ERPNext thật: đổi tên rồi bỏ người khỏi bộ phận trong một lượt chỉ một dòng; phiếu chuyển bộ phận duyệt muộn thì cùng ngày hiệu lực với dòng đổi bộ phận (Codex #935)")
+def _mot_dong_va_ngay():
+	from vagabond import bien_dong_ns as bd
+	tag = uuid.uuid4().hex[:5]
+	hs, nv, bp, ho = _nguoi("CG" + tag, 2)
+	k, a, b = ["E:" + x for x in nv], "Ve hinh %s" % tag, "Dung phim %s" % tag
+	_luu(bp, k, [], [("", a)], {k[0]: a, k[1]: a})
+	bpn._luu_khoa(bp, ten_ngan_bo_phan(bp), [k[1]], 1, k, {"goc": [a], "ds": [{"cu": a, "ten": b}], "nguoi": {}})
+	for x in frappe.get_all(cv.DT, filters={"bo_phan": bp}, fields=["name", "chuc_danh"]):
+		nen._DA_TAO += [(cv.DT, x.name), ("Designation", x.chuc_danh)]
+	la("một lượt một dòng", (_lich_su(nv[0]), _lich_su(nv[1])), ([("", a), (a, "")], [("", a), (a, b)]))
+	bp2 = _bo_phan_rieng("CK" + tag)
+	hl = bd._hom_nay().replace(day=1) - datetime.timedelta(days=1)
+	p = frappe.get_doc({"doctype": bd.DT, "ho_so": hs[1], "nhan_vien": nv[1], "ho_ten": ho[1].ho_ten, "loai": bd.DOI, "ngay_hieu_luc": hl,
+		"ly_do": "Ca thử", "trang_thai": bd.DUYET, "ban_luu": 0, "cu": json.dumps({"bo_phan": bp}), "moi": json.dumps({"bo_phan": bp2})})
+	p.flags.vgb_bien_dong = True
+	p.insert(ignore_permissions=True)
+	nen._DA_TAO.append((bd.DT, p.name))
+	bd.ap(p.name, chi_ma=[])
+	la("phiếu đã áp", frappe.db.get_value(bd.DT, p.name, "trang_thai"), bd.AP)
+	ds = [x for x in ls.ds(chi_nv=[nv[1]]) if x.nguon == ls.NGUON_PHIEU]
+	la("hai mục cùng ngày hiệu lực", sorted((x.muc, x.cu or "", str(x.hieu_luc or "")) for x in ds),
+		sorted([("chuc_danh", b, str(hl)), ("ten_bo_phan", ten_ngan_bo_phan(bp), str(hl))]))
+	_lich_su(nv[1])

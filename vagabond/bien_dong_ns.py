@@ -629,11 +629,12 @@ def ap(ma, chi_ma=None):
 def _dong_bo_tai_khoan(doc, h, bp):
 	"""Codex #746: chuyển bộ phận phải đổi cả tài khoản app (User.custom_phong_ban, custom_bo_phan), vì lọc việc
 	sản xuất và chọn người nhận yêu cầu đọc các ô đó. Dùng chung đường đổi bộ phận của màn Bộ phận."""
-	from vagabond import bo_phan_ns as bpn
+	from vagabond import bo_phan_ns as bpn, lich_su_ns
+	nguon = {"nguon": lich_su_ns.NGUON_PHIEU, "hieu_luc": doc.ngay_hieu_luc}   # cùng ngày với các mục khác của phiếu (Codex #935)
 	if doc.nhan_vien and frappe.db.exists("Employee", doc.nhan_vien):
-		bpn._dat_bo_phan("E:%s" % doc.nhan_vien, bp or None)
+		bpn._dat_bo_phan("E:%s" % doc.nhan_vien, bp or None, **nguon)
 	elif h.nguoi_dung and h.nguoi_dung not in bpn.BO_QUA_USER and frappe.db.exists("User", h.nguoi_dung):
-		bpn._dat_bo_phan("U:%s" % h.nguoi_dung, bp or None)
+		bpn._dat_bo_phan("U:%s" % h.nguoi_dung, bp or None, **nguon)
 
 
 def _ap_doi(doc):
