@@ -23,6 +23,7 @@ GOC = "https://pages.fm/api/public_api"
 KHOA = "vgb_pancake_tin"
 KHOA_TT = "vgb_pancake_tin_tt:"
 KHOA_XONG = "vgb_pancake_tin_ht:"
+KHOA_BU = "vgb_pancake_tin_bu:"
 CHO_MAN = 15
 # Một lượt quét tối đa chừng này giây; mốc đứng yên, lượt sau làm tiếp các hội thoại chưa xong.
 TRAN_GIAY = 45
@@ -174,14 +175,19 @@ def _ghi_ho_so(H, ten, hs):
 
 def _bu_ho_so(c, kenh, han):
 	"""Hỏi hồ sơ cho hội thoại có từ trước, mới nhất trước. Hội thoại Pancake từ chối hẳn thì đánh dấu đã
-	hỏi để không chặn hội thoại sau; mất mạng, sai khoá, quá lượt thì ném lỗi, lượt sau hỏi lại."""
+	hỏi. Lỗi khác (mất mạng, máy chủ lỗi, sai khoá) thì để dành hội thoại đó vài giờ rồi hỏi lại, ba lần
+	liền thì dừng lượt: một hội thoại hỏng không chặn các hội thoại sau."""
 	from vagabond import hop_thu_khach as H
 
 	trang, tok = _khai(c, kenh)
 	if not (trang and tok):
 		return 0
-	n = 0
-	for h in frappe.get_all(H.DT_HT, filters={"kenh": kenh, "ma_kenh": P.ma_kenh(trang), "ho_so_luc": ["is", "not set"]},
+	n, lien, khoa = 0, 0, KHOA_BU + kenh
+	hong = list(frappe.cache().get_value(khoa) or [])
+	loc = {"kenh": kenh, "ma_kenh": P.ma_kenh(trang), "ho_so_luc": ["is", "not set"]}
+	if hong:
+		loc["name"] = ["not in", hong]
+	for h in frappe.get_all(H.DT_HT, filters=loc,
 			fields=["name", "ma_khach_kenh", "pc_hoi_thoai"], order_by="tin_cuoi_luc desc", limit_page_length=BU_HO_SO):
 		if time.monotonic() > han:
 			break
@@ -191,6 +197,14 @@ def _bu_ho_so(c, kenh, han):
 				hs = P.ho_so(None, _goi("GET", _duong_tin(trang, ma), tok), trang, h.ma_khach_kenh)
 			except LoiTuChoi:
 				pass
+			except LoiPancakeTin:
+				lien += 1
+				hong.append(h.name)
+				frappe.cache().set_value(khoa, hong, expires_in_sec=6 * 3600)
+				if lien >= 3:
+					raise
+				continue
+		lien = 0
 		_ghi_ho_so(H, h.name, hs)
 		frappe.db.commit()
 		n += 1

@@ -109,28 +109,31 @@ def _ghi():
 	la("không có gì: chỉ đánh dấu đã hỏi", ghi, [("HT", {"ho_so_luc": "L"})])
 
 
-@ca("v979 hỏi bù hội thoại cũ: hội thoại Pancake từ chối hẳn không chặn hội thoại sau; mất mạng, sai khoá thì dừng và không đánh dấu; hết giờ thì để lượt sau")
+@ca("v979 hỏi bù hội thoại cũ: hội thoại Pancake từ chối hẳn hay lỗi riêng không chặn hội thoại sau; lỗi thì không đánh dấu, để dành hỏi lại; ba lần liền thì dừng; hết giờ thì để lượt sau")
 def _bu():
 	from vagabond import pancake_tin as pt
 
 	ds = [Doi({"name": "H%d" % i, "ma_khach_kenh": "7%d" % i, "pc_hoi_thoai": ""}) for i in range(3)]
 
+	bo = {}
+
 	def chay(goi, han=None):
 		xong, loc = [], []
+		ca_ = um.Mock(get_value=lambda k: bo.get(k), set_value=lambda k, v, **kw: bo.__setitem__(k, list(v)))
 		with um.patch.object(pt, "_khai", lambda c, k: (TRANG, "tok")), um.patch.object(pt, "_goi", goi), \
 				um.patch.object(pt, "_ghi_ho_so", lambda H, ten, hs: xong.append((ten, hs.get("ten", "")))), \
 				um.patch.object(pt.frappe, "get_all", lambda *a, **k: loc.append(k) or ds, create=True), \
-				um.patch.object(pt.frappe, "db", um.Mock(), create=True):
+				um.patch.object(pt.frappe, "cache", lambda: ca_, create=True), um.patch.object(pt.frappe, "db", um.Mock(), create=True):
 			try:
 				pt._bu_ho_so({}, "facebook", time.monotonic() + 9 if han is None else han)
 			except pt.LoiPancakeTin as e:
 				return xong, type(e).__name__, loc
 		return xong, "", loc
 
-	def goi(loi=None):
+	def goi(loi=None, moi=False):
 		def f(pt_, duong, tok, params=None, than=None, phien="v1"):
 			k = duong.split("/")[3].split("_")[1]
-			if k == "71" and loi:
+			if loi and (moi or k == "71"):
 				raise loi("x")
 			return {"messages": [], "customers": [{"fb_id": k, "name": "Tên " + k}]}
 		return f
@@ -138,8 +141,10 @@ def _bu():
 	la("đủ ba", (xong, loi), ([("H0", "Tên 70"), ("H1", "Tên 71"), ("H2", "Tên 72")], ""))
 	la("có trần một lượt, chỉ hội thoại chưa hỏi", (loc[0]["limit_page_length"], loc[0]["filters"]["ho_so_luc"]), (pt.BU_HO_SO, ["is", "not set"]))
 	la("từ chối riêng", chay(goi(pt.LoiTuChoi))[:2], ([("H0", "Tên 70"), ("H1", ""), ("H2", "Tên 72")], ""))
-	la("mất mạng", chay(goi(pt.LoiMang))[:2], ([("H0", "Tên 70")], "LoiMang"))
-	la("sai khoá", chay(goi(pt.LoiPancakeTin))[:2], ([("H0", "Tên 70")], "LoiPancakeTin"))
+	la("một hội thoại lỗi", chay(goi(pt.LoiMang))[:2], ([("H0", "Tên 70"), ("H2", "Tên 72")], ""))
+	la("lượt sau để dành hội thoại đó", chay(goi())[2][0]["filters"]["name"], ["not in", ["H1"]])
+	bo.clear()
+	la("sai khoá", chay(goi(pt.LoiPancakeTin, True))[:2], ([], "LoiPancakeTin"))
 	la("hết giờ", chay(goi(), han=0)[:2], ([], ""))
 	la("phân loại lỗi", [P.tu_choi_rieng(*x) for x in ((404, {}), (200, {"success": False}), (400, {"message": "x"}), (401, {}), (429, {}), (500, {}), (200, {"error_code": 102}))],
 		[True, True, True, False, False, False, False])
