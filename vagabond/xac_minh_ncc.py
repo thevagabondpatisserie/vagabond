@@ -21,6 +21,7 @@ MA_SAI_TOI_DA = 5
 MA_MOI_30_PHUT = 5
 EMAIL, ZALO = "email", "zalo"
 MIEN_TIEM = "thevagabondpatisserie.com"
+HO_SO_SAN = "2026-12-24"  # hồ sơ khai trước ngày này là dữ liệu đã nạp sẵn, ai sửa cuối cũng tin
 CAU_KHONG_PHAI = "Nhà cung cấp báo: không phải quý công ty đã xác nhận lần này."
 
 
@@ -51,6 +52,17 @@ def dem_luot(c, bay_gio):
 	if not tu or bay_gio - tu >= datetime.timedelta(minutes=30):
 		return 0, bay_gio
 	return int(c.get("ma_dem") or 0), tu
+
+
+def tin_ho_so(nguoi_sua, sua_luc, nguoi):
+	"""Email trên hồ sơ dùng ngay được, trừ khi chính người đang gửi vừa sửa hồ sơ: tự khai email rồi tự xác nhận thì phải qua Kế toán."""
+	return str(sua_luc or "")[:10] < HO_SO_SAN or (nguoi_sua or "") != nguoi
+
+
+def chon_ho_so(ds, uu_tien):
+	"""ds: [(email, tin được)]. Email được tin, ưu tiên cái đang gửi thư tới, không thì cái đầu trên hồ sơ. "" là không có."""
+	tin = [e for e, ok in ds if ok]
+	return next((e for e in uu_tien if e in tin), tin[0] if tin else "")
 
 
 def loi_duyet(c, email, sdt, nguoi):
@@ -122,11 +134,41 @@ def _dat(c, email, sdt):
 	_vet(c.name, "Đề nghị người nhận mã: %s." % ", ".join(x for x in (email, "0" + sdt if sdt else "") if x))
 
 
-def tu_de_nghi(ten, email):
-	"""Gửi thư lần đầu: lấy luôn email đó làm đề nghị, để Thu mua không phải gõ hai lần. Vẫn phải có người khác duyệt."""
+def email_ho_so(ncc, nguoi=""):
+	"""[(email, tin được)] khai trên hồ sơ nhà cung cấp, bỏ địa chỉ hỏng và địa chỉ của tiệm. Một email khai nhiều chỗ thì một chỗ tin được là đủ."""
+	from vagabond.thu_ncc import nguon_ho_so_ncc, tach_email
+	ra = {}
+	for chuoi, sua, luc in nguon_ho_so_ncc(ncc):
+		try:
+			ds = tach_email(chuoi)
+		except ValueError:
+			continue
+		for e in ds:
+			ra[e] = ra.get(e) or tin_ho_so(sua, luc, nguoi)
+	return [(e, ok) for e, ok in ra.items() if not cua_tiem(e, "")]
+
+
+def _dung_ho_so(c, email):
+	"""Email nằm trên hồ sơ thì dùng ngay, không chờ duyệt. xm_duyet trống là dấu "lấy từ hồ sơ"."""
+	kw = {"cho_email": "", "cho_sdt": "", "cho_nguoi": None, "cho_luc": None} if c.cho_email == email and not c.cho_sdt else {}
+	_ghi(c.name, xm_email=email, xm_sdt="", xm_duyet=None, xm_duyet_luc=_bay_gio(), ma_bam="", ma_han=None, **kw)
+	_vet(c.name, "Người nhận mã lấy từ hồ sơ nhà cung cấp: %s." % email)
+
+
+def tu_dat(ten, nhan=()):
+	"""Lúc gửi đối chiếu: email có trên hồ sơ thì dùng luôn. Không có, hoặc chính người gửi vừa sửa hồ sơ, thì thành đề nghị chờ Kế toán duyệt."""
 	c = khoa_dong(ten)
-	if c and not (c.xm_email or c.xm_sdt or c.cho_nguoi) and not cua_tiem(email, ""):
-		_dat(c, email, "")
+	if not c:
+		return
+	ds = email_ho_so(c.ncc, frappe.session.user)
+	if c.xm_email and (c.xm_duyet or c.xm_email in [e for e, _ok in ds]):
+		return
+	e = chon_ho_so(ds, nhan)
+	if e:
+		return _dung_ho_so(c, e)
+	e = nhan[0] if nhan else ds[0][0] if ds else ""
+	if e and not c.cho_nguoi and not cua_tiem(e, ""):
+		_dat(c, e, "")
 
 
 def _mo(cong_ty, ncc):
@@ -158,6 +200,9 @@ def de_nghi(cong_ty=None, ncc=None, email="", sdt=""):
 		frappe.throw("Email hoặc số này là của tài khoản, nhân viên The Vagabond. Nhập của nhà cung cấp.")
 	if not c.cho_nguoi and (c.xm_email or "", c.xm_sdt or "") == (e, so):
 		frappe.throw("Người nhận mã này đã được duyệt rồi.")
+	if not so and (e, True) in email_ho_so(c.ncc, frappe.session.user):
+		_dung_ho_so(c, e)
+		return {"ok": 1, "xong": 1}
 	_dat(c, e, so)
 	return {"ok": 1}
 
@@ -190,13 +235,9 @@ def duyet(cong_ty=None, ncc=None, email="", sdt="", dong_y=1):
 
 def _hien(c, them=None):
 	"""Một dòng cho màn trong app: đang dùng gì, đang chờ duyệt gì, email có nằm trên hồ sơ nhà cung cấp không."""
-	from vagabond.thu_ncc import dia_chi_ncc
-	try:
-		ho_so = dia_chi_ncc(c.ncc)
-	except ValueError:
-		ho_so = []
+	ho_so = [e for e, _ok in email_ho_so(c.ncc)]
 	ten = lambda u: frappe.utils.get_fullname(u) if u else ""
-	return dict({"ncc": c.ncc, "email": c.xm_email or "", "sdt": c.xm_sdt or "", "nguoi_duyet": ten(c.xm_duyet), "cho_email": c.cho_email or "", "cho_sdt": c.cho_sdt or "",
+	return dict({"ncc": c.ncc, "email": c.xm_email or "", "sdt": c.xm_sdt or "", "nguoi_duyet": ten(c.xm_duyet), "tu_ho_so": int(bool(c.xm_email) and not c.xm_duyet), "cho_email": c.cho_email or "", "cho_sdt": c.cho_sdt or "",
 		"cho": int(bool(c.cho_nguoi)), "nguoi_de_nghi": ten(c.cho_nguoi), "cua_toi": int(c.cho_nguoi == frappe.session.user), "khop_ho_so": int(bool(c.cho_email) and c.cho_email in ho_so)}, **(them or {}))
 
 

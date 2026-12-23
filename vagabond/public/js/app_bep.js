@@ -30605,7 +30605,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '993';
+var APPVER = '996';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -36691,15 +36691,15 @@ function dcTraLoiHtml(r) {
   ra += (r.tep || []).map(function (f, i) { return '<button class="btn gh" data-dctep="' + i + '" style="margin-top:8px;text-align:left;overflow-wrap:anywhere">📎 ' + h(f.ten) + '</button>'; }).join('');
   return ra + '</div>';
 }
-/* Ai được nhận mã 6 số để xác nhận công nợ. Thu mua đặt, Kế toán khác người duyệt (xac_minh_ncc.py). */
+/* Ai được nhận mã 6 số để xác nhận công nợ. Email trên hồ sơ nhà cung cấp dùng luôn; nơi nhận khác thì Kế toán duyệt (xac_minh_ncc.py). */
 function dcNoi(email, sdt) { return [email, sdt ? 'Zalo 0' + sdt : ''].filter(Boolean).join(', '); }
 function dcNhanMaHtml(x) {
   if (!x) return '';
   var dang = dcNoi(x.email, x.sdt), cho = dcNoi(x.cho_email, x.cho_sdt);
-  return '<div class="card" style="padding:14px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><b>Người nhận mã xác nhận</b>' + (x.cho ? hsChip('Chờ duyệt', 'y') : dang ? hsChip('Đã duyệt', 'g') : hsChip('Chưa có', 'x')) + '</div>' +
-    (dang ? '<div style="margin-top:4px;overflow-wrap:anywhere">' + h(dang) + '</div><div style="font-size:13px">Duyệt bởi ' + h(x.nguoi_duyet) + '</div>' : '') +
+  return '<div class="card" style="padding:14px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><b>Người nhận mã xác nhận</b>' + (x.cho ? hsChip('Chờ duyệt', 'y') : dang ? hsChip('Đang dùng', 'g') : hsChip('Chưa có', 'x')) + '</div>' +
+    (dang ? '<div style="margin-top:4px;overflow-wrap:anywhere">' + h(dang) + '</div><div style="font-size:13px">' + (x.tu_ho_so ? 'Lấy từ hồ sơ nhà cung cấp.' : 'Duyệt bởi ' + h(x.nguoi_duyet)) + '</div>' : '') +
     (x.cho ? '<div style="margin-top:6px;overflow-wrap:anywhere">Đề nghị: <b>' + h(cho) + '</b></div><div style="font-size:13px">' + h(x.nguoi_de_nghi) + ' đề nghị. ' + dcKhop(x) + '</div>' : '') +
-    (!dang ? '<div style="font-size:13px;margin-top:4px">Chưa duyệt thì nhà cung cấp xem và báo lệch được, chưa xác nhận được.</div>' : '') +
+    (!dang ? '<div style="font-size:13px;margin-top:4px">Email trên hồ sơ nhà cung cấp được dùng khi gửi đối chiếu. Chưa có thì họ xem và báo lệch được, chưa xác nhận được.</div>' : '') +
     (x.cho && x.duoc_duyet ? '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn gh" data-dcxm="0" style="flex:1;margin:0">Không duyệt</button>' + (x.cua_toi ? '' : '<button class="btn" data-dcxm="1" style="flex:1;margin:0">Duyệt</button>') + '</div>' : '') +
     '<button class="btn gh" id="dcNhanMa" style="margin-top:8px">' + (dang || x.cho ? 'Đổi người nhận mã' : 'Đặt người nhận mã') + '</button></div>';
 }
@@ -36707,10 +36707,10 @@ function dcKhop(x) { return !x.cho_email ? 'Gọi lại nhà cung cấp để ki
 function dcGoiDuyet(cty, x, dongY) { return api('vagabond.xac_minh_ncc.duyet', { cong_ty: cty, ncc: x.ncc, email: x.cho_email, sdt: x.cho_sdt, dong_y: dongY }); }
 function dcHopNhanMa(r, lai) {
   var x = r.xm || {}, o = 'style="width:100%;height:46px;padding:0 12px;font-size:16px;font-weight:400;text-align:left;margin:6px 0 12px"';
-  var k = hopKhung('Người nhận mã xác nhận', '<div style="font-size:14px;margin-bottom:10px">Mã 6 số gửi tới đây mỗi lần ' + h(r.ten) + ' xác nhận công nợ. Nhập email của kế toán bên họ, thêm số Zalo nếu muốn. Biên bản đã xác nhận gửi về email. Kế toán duyệt xong mới dùng.</div>' +
+  var k = hopKhung('Người nhận mã xác nhận', '<div style="font-size:14px;margin-bottom:10px">Mã 6 số gửi tới đây mỗi lần ' + h(r.ten) + ' xác nhận công nợ. Nhập email của kế toán bên họ, thêm số Zalo nếu muốn. Biên bản đã xác nhận gửi về email. Email có trên hồ sơ nhà cung cấp thì dùng ngay, nơi nhận khác thì Kế toán duyệt.</div>' +
     '<label for="dcXmEmail" style="font-size:14px;font-weight:700">Email</label><input class="tin" id="dcXmEmail" type="email" autocomplete="off" value="' + h(x.cho_email || x.email || '') + '" ' + o + '>' +
     '<label for="dcXmSdt" style="font-size:14px;font-weight:700">Số Zalo (không bắt buộc)</label><input class="tin" id="dcXmSdt" type="tel" autocomplete="off" value="' + h(x.cho_sdt || x.sdt ? '0' + (x.cho_sdt || x.sdt) : '') + '" ' + o + '><div data-dcloi role="alert" style="color:#b3261e;font-size:14px;font-weight:700"></div>',
-    '<button class="btn" data-dcxmgui style="flex:1;margin:0">Gửi Kế toán duyệt</button>');
+    '<button class="btn" data-dcxmgui style="flex:1;margin:0">Lưu người nhận mã</button>');
   k.ov.onclick = function (e) { if (e.target === k.ov) k.dong(); };
   k.box.onclick = async function (e) {
     if (e.target.closest('.x')) return k.dong();
@@ -36718,8 +36718,8 @@ function dcHopNhanMa(r, lai) {
     if (!nut || nut.disabled) return;
     nut.disabled = true;
     try {
-      await api('vagabond.xac_minh_ncc.de_nghi', { cong_ty: r.cong_ty, ncc: r.ncc, email: k.box.querySelector('#dcXmEmail').value, sdt: k.box.querySelector('#dcXmSdt').value });
-      k.dong(); toast('Đã gửi Kế toán duyệt.', 3000); lai();
+      var kq = await api('vagabond.xac_minh_ncc.de_nghi', { cong_ty: r.cong_ty, ncc: r.ncc, email: k.box.querySelector('#dcXmEmail').value, sdt: k.box.querySelector('#dcXmSdt').value });
+      k.dong(); toast(kq && kq.xong ? 'Email có trên hồ sơ, dùng được ngay.' : 'Đã gửi Kế toán duyệt.', 3000); lai();
     } catch (loi) { nut.disabled = false; k.box.querySelector('[data-dcloi]').textContent = errMsg(loi); }
   };
 }

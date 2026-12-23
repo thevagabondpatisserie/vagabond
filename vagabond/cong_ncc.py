@@ -25,7 +25,7 @@ from vagabond import xac_minh_ncc as xm
 RE_MA = re.compile(r"^([a-z0-9]{6,20})-([a-f0-9]{40})$")
 LINK_SAI = {"ok": 0, "ly_do": "link_sai"}
 KHONG_THAY = {"ok": 0, "ly_do": "khong_thay"}
-CAU_GUI_LAI = "Nếu email này đã từng nhận thư đối chiếu, link đã được gửi lại tới hộp thư."
+CAU_GUI_LAI = "Nếu email này có trên hồ sơ nhà cung cấp và đã có kỳ đối chiếu, link đăng nhập đã được gửi tới hộp thư."
 CAU_TEP = "Chỉ nhận tệp PDF, ảnh JPG, PNG hoặc Excel (xlsx), tối đa 8 MB."
 CAU_PDF = "Tệp PDF này không mở được. Xuất lại PDF, hoặc chụp ảnh rồi gửi."
 
@@ -262,7 +262,7 @@ def tai_bien_ban(ma=None, bb=None):
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 @rate_limit(limit=5, seconds=600)
 def gui_lai_link(email=None):
-	"""Mất link: nhập email đã nhận thư. Luôn trả cùng một câu, để không dò được ai là nhà cung cấp."""
+	"""Đăng nhập bằng email trên hồ sơ: link vào trang gửi tới đúng hộp thư đó. Luôn trả cùng một câu, để không dò được ai là nhà cung cấp."""
 	from vagabond.trang_doi_tac_ns import chuan_email
 	e = chuan_email(email)
 	khoa = "vgb_ncc_gui_lai:%s" % e
@@ -274,9 +274,13 @@ def gui_lai_link(email=None):
 
 
 def cac_cong_cua(email):
-	"""Các nhà cung cấp đã nhận thư ở ĐÚNG email này (không khớp một phần) và có kỳ đã gửi."""
-	ds = frappe.get_all(dc.DT_CONG, filters={"email": ["like", "%%%s%%" % email.replace("%", "").replace("_", "\\_")]}, fields=["name", "ncc", "cong_ty", "email", "lan_link"], limit_page_length=0)
-	ds = [c for c in ds if email in [x.strip().lower() for x in str(c.email or "").split(",")]]
+	"""Các nhà cung cấp có ĐÚNG email này (không khớp một phần) và có kỳ đã gửi: email trên hồ sơ, email nhận mã, hoặc email đã nhận thư."""
+	from vagabond.thu_ncc import ncc_co_email
+	cot = ["name", "ncc", "cong_ty", "email", "xm_email", "lan_link"]
+	ho_so = {n for n in ncc_co_email(email) if email in [e for e, _ok in xm.email_ho_so(n)]}
+	loc = [{"email": ["like", "%%%s%%" % email.replace("%", "").replace("_", "\\_")]}, {"xm_email": email}] + ([{"ncc": ["in", list(ho_so)]}] if ho_so else [])
+	ds = {c.name: c for f in loc for c in frappe.get_all(dc.DT_CONG, filters=f, fields=cot, limit_page_length=0)}
+	ds = [c for _ten, c in sorted(ds.items()) if c.ncc in ho_so or c.xm_email == email or email in [x.strip().lower() for x in str(c.email or "").split(",")]]
 	return [c for c in ds if frappe.db.exists(dc.DT, {"ncc": c.ncc, "cong_ty": c.cong_ty, "trang_thai": ["!=", t.LAP]})]
 
 
@@ -285,13 +289,13 @@ def gui_thu_link(email):
 	ds = cac_cong_cua(email)
 	if not ds:
 		return 0
-	than = k.doan("Kính gửi quý công ty,") + k.doan("Dưới đây là link vào trang đối chiếu công nợ với The Vagabond Pâtisserie.")
+	than = k.doan("Kính gửi quý công ty,") + k.doan("Dưới đây là link đăng nhập Cổng nhà cung cấp của The Vagabond Pâtisserie.")
 	for c in ds:
 		than += k.doan("<b>%s</b> với %s" % (k.h(frappe.db.get_value("Supplier", c.ncc, "supplier_name") or ""),
-			k.h(frappe.db.get_value("Company", c.cong_ty, "company_name") or c.cong_ty))) + k.nut(dc.link(c), "Mở trang đối chiếu")
+			k.h(frappe.db.get_value("Company", c.cong_ty, "company_name") or c.cong_ty))) + k.nut(dc.link(c), "Vào Cổng nhà cung cấp")
 	than += k.doan("Link dành riêng cho quý công ty, xin không chuyển cho bên khác. Nếu quý công ty không yêu cầu, xin bỏ qua thư này.")
-	frappe.sendmail(recipients=[email], subject="[THE VAGABOND] Link đối chiếu công nợ", now=True,
-		message=k.khung("Link đối chiếu công nợ", than, chan="ncc", nhan="Đối chiếu công nợ", banner="doi_chieu_cong_no"))
+	frappe.sendmail(recipients=[email], subject="[THE VAGABOND] Link đăng nhập Cổng nhà cung cấp", now=True,
+		message=k.khung("Link đăng nhập Cổng nhà cung cấp", than, chan="ncc", nhan="Đối chiếu công nợ", banner="doi_chieu_cong_no"))
 	return len(ds)
 
 

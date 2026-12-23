@@ -487,3 +487,56 @@ def _duyet_nguoi_nhan():
 			la("không duyệt thì giữ nơi cũ", doc(), ("ba-977@ncc.invalid", "", ""))
 		finally:
 			frappe.set_user(truoc)
+
+
+@ca("v996 email có sẵn trên hồ sơ: dùng luôn để nhận mã và đăng nhập, không phải duyệt; người gửi vừa tự sửa hồ sơ thì vẫn chờ Kế toán")
+def _email_ho_so():
+	a, b, d = _ncc("Hồ Sơ Có Email"), _ncc("Hồ Sơ Tự Sửa"), _ncc("Hồ Sơ Email Tiệm")
+	mua, kt = _nguoi("Purchase User"), _nguoi("Accounts User")
+	duoi = frappe.generate_hash(length=6)
+	e = {k: "%s-%s@ncc.invalid" % (k, duoi) for k in ("mot", "hai", "ba", "bon")}
+
+	def lien_he(ncc, *ds):
+		c = frappe.get_doc({"doctype": "Contact", "first_name": "KT996 " + frappe.generate_hash(length=6), "links": [{"link_doctype": "Supplier", "link_name": ncc}],
+			"email_ids": [{"email_id": x, "is_primary": int(not i)} for i, x in enumerate(ds)]}).insert(ignore_permissions=True)
+		nen._DA_TAO.append((c.doctype, c.name))
+		return c.name
+
+	def sua_boi(ten, u):
+		frappe.db.set_value("Contact", ten, "modified_by", u, update_modified=False)
+
+	lien_he(a, e["mot"], e["hai"])
+	lh_b = lien_he(b, e["ba"])
+	lien_he(d, kt, e["bon"])
+	cty = [_hoa_don_mua(1000000, x).company for x in (a, b, d)][0]
+	nam = str(getdate(nowdate()).year)
+	truoc = frappe.session.user
+	doc = lambda n: tuple(x or "" for x in frappe.db.get_value(dc.DT_CONG, {"ncc": n, "cong_ty": cty}, ["xm_email", "xm_duyet", "cho_email"]) or ())
+	kw = lambda n: {"cong_ty": cty, "ncc": n}
+	with patch.object(xm, "HO_SO_SAN", "2000-01-01"), _ngoai() as (thu, _tin):
+		try:
+			sua_boi(lh_b, mua)
+			frappe.set_user(mua)
+			ma = dc.chep_link(ky=nam, **kw(a))["link"].split("#")[1].split(".")[0]
+			la("chép link Zalo cũng lấy email hồ sơ", doc(a), (e["mot"], "", ""))
+			x = dc.chi_tiet(ky=nam, **kw(a))["xm"]
+			la("màn ghi lấy từ hồ sơ, không có gì chờ duyệt", (x["email"], x["tu_ho_so"], x["cho"]), (e["mot"], 1, 0))
+			la("đổi sang email khác trên hồ sơ: dùng ngay", (xm.de_nghi(email=e["hai"], **kw(a)).get("xong"), doc(a)), (1, (e["hai"], "", "")))
+			la("thêm số Zalo thì phải duyệt", (xm.de_nghi(email=e["hai"], sdt="0900000996", **kw(a)).get("xong"), doc(a)), (None, (e["hai"], "", e["hai"])))
+			dc.chep_link(ky=nam, **kw(b))
+			la("người gửi vừa sửa hồ sơ: chờ duyệt", doc(b), ("", "", e["ba"]))
+			la("người gửi vừa sửa hồ sơ: đặt tay cũng chờ duyệt", (xm.de_nghi(email=e["ba"], **kw(b)).get("xong"), doc(b)[0]), (None, ""))
+			dc.chep_link(ky=nam, **kw(d))
+			la("email của tài khoản tiệm nằm trên hồ sơ thì bỏ qua", doc(d)[0], e["bon"])
+			frappe.set_user("Guest")
+			la("trang thấy email hồ sơ đã che", _goi(cn.du_lieu, ma=ma)["kenh"], [{"k": "email", "noi": xm.che_email(e["hai"])}])
+			thu.clear()
+			la("đăng nhập bằng email trên hồ sơ, dù chưa từng nhận thư", (cn.gui_thu_link(e["mot"]), thu[0]["recipients"], ma in thu[0]["message"]), (1, [e["mot"]], True))
+			la("email gần giống, email tiệm không đăng nhập được", [cn.gui_thu_link(z) for z in (e["mot"][1:], "x" + e["mot"], kt)], [0, 0, 0])
+			frappe.set_user(truoc)
+			sua_boi(lh_b, kt)
+			frappe.set_user(mua)
+			dc.chep_link(ky=nam, moi=1, lan=1, **kw(b))
+			la("người khác sửa hồ sơ thì dùng ngay, đề nghị cũ hết", doc(b), (e["ba"], "", ""))
+		finally:
+			frappe.set_user(truoc)

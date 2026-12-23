@@ -104,9 +104,9 @@ async function app(api, tim) {
     assert.strictEqual(JSON.parse(t.goi[t.goi.length - 1][1].body).bb, 'BB0', 'lần tự tải sau vẫn là kỳ đang xem');
   }
   t = trang(() => ({ ok: 0, ly_do: 'link_sai' })); await nghi();
-  assert(t.html.includes('không còn dùng được') && t.html.includes('Gửi lại link'), 'link chết thì mời nhập email');
+  assert(t.html.includes('không còn dùng được') && t.html.includes('Nhận link đăng nhập'), 'link chết thì mời nhập email');
   t = trang(() => { throw new Error('không được gọi'); }, '#linh-tinh'); await nghi();
-  assert(t.goi.length === 0 && t.html.includes('Email đã nhận thư'), 'không có mã thì không gọi máy chủ');
+  assert(t.goi.length === 0 && t.html.includes('Đăng nhập bằng email'), 'không có mã thì không gọi máy chủ');
   t = trang(() => ({ http: 502 })); await nghi();
   assert(t.html.includes('Máy chủ đang bận') && t.html.includes('data-thu'), 'lỗi thì có nút thử lại');
 
@@ -156,5 +156,8 @@ async function app(api, tim) {
   assert(!a.document.body.querySelector('[data-dcduyet="0"]') && a.goi.filter((g) => g[0] === 'duyet').length === 2, 'duyệt xong dòng đó thì hết nút');
   XM.cua_toi = 1; a = await app(may); await a.g.scrDoiChieuCt({ ma: 'BB1' }); await nghi();
   assert(!a.root.innerHTML.includes('data-dcxm="1"') && a.root.innerHTML.includes('data-dcxm="0"'), 'tự đề nghị thì không tự duyệt');
+  Object.assign(XM, { email: 'ho-so@example.com', tu_ho_so: 1, nguoi_duyet: '', cho: 0, cho_email: '', cho_sdt: '' });
+  a = await app(may); await a.g.scrDoiChieuCt({ ma: 'BB1' }); await nghi();
+  assert(a.root.innerHTML.includes('Lấy từ hồ sơ nhà cung cấp') && !a.root.innerHTML.includes('Duyệt bởi') && !a.root.innerHTML.includes('data-dcxm'), 'email trên hồ sơ: dùng luôn, không có gì phải duyệt');
   console.log('XONG');
 })().catch((e) => { console.error(e.stack || e); process.exit(1); });

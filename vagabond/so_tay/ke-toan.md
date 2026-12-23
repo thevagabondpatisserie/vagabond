@@ -426,21 +426,22 @@ Máy lập biên bản từ sổ cho từng nhà cung cấp. Nhà cung cấp m�
 - Link lọt ra ngoài thì bấm [[Đổi link (khi link lọt ra ngoài)]], rồi gửi link mới.
 
 ## Duyệt người nhận mã xác nhận công nợ của nhà cung cấp
-Từ khoá: mã xác nhận, mã 6 số, người nhận mã, duyệt email nhà cung cấp, giả mạo, xác nhận hộ, không phải chúng tôi xác nhận
+Từ khoá: mã xác nhận, mã 6 số, người nhận mã, đăng nhập nhà cung cấp, duyệt email nhà cung cấp, giả mạo, xác nhận hộ, không phải chúng tôi xác nhận
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Thu mua | Công nợ phải trả, thẻ [[Đối chiếu công nợ]], mở nhà cung cấp | [[Đặt người nhận mã]] |
 | Kế toán | Công nợ phải trả, thẻ [[Đối chiếu công nợ]] | [[Duyệt]] |
 
-Có link thì chỉ xem và báo lệch. Muốn xác nhận, nhà cung cấp phải nhập mã 6 số gửi tới email hoặc Zalo đã duyệt.
+Có link thì chỉ xem và báo lệch. Muốn xác nhận, nhà cung cấp phải nhập mã 6 số. Email có trên hồ sơ nhà cung cấp dùng luôn để đăng nhập và nhận mã, không phải duyệt.
 
 **Các bước**
-1. Thu mua mở nhà cung cấp, bấm [[Đặt người nhận mã]], nhập email của kế toán bên họ, thêm số Zalo nếu muốn. Gửi email đối chiếu lần đầu thì máy tự đề nghị email đó.
-2. Kế toán bấm nút Duyệt người nhận mã trên đầu danh sách. Email không có trên hồ sơ nhà cung cấp thì gọi lại để kiểm, rồi bấm [[Duyệt]] hoặc [[Không duyệt]].
-3. Nhà cung cấp xác nhận xong, máy gửi biên bản về email đã duyệt.
+1. Gửi đối chiếu là máy tự lấy email trên hồ sơ. Muốn email khác hoặc thêm số Zalo thì mở nhà cung cấp, bấm [[Đặt người nhận mã]] hoặc [[Đổi người nhận mã]].
+2. Nơi nhận không có trên hồ sơ, hoặc hồ sơ do chính người gửi vừa sửa, thì Kế toán bấm nút Duyệt người nhận mã trên đầu danh sách, gọi lại để kiểm, rồi bấm [[Duyệt]] hoặc [[Không duyệt]].
+3. Nhà cung cấp xác nhận xong, máy gửi biên bản về email nhận mã.
 
 **Lưu ý**
+- Nhà cung cấp mất link thì vào supplier.thevagabondpatisserie.com, nhập email, bấm Nhận link đăng nhập.
 - Người đề nghị không tự duyệt được. Email, số của nhân viên tiệm bị từ chối.
 - Nhà cung cấp bấm Không phải chúng tôi xác nhận thì lời xác nhận bị huỷ. Gọi họ theo số trên hồ sơ để kiểm.
 

@@ -184,6 +184,15 @@ def _nguoi_nhan():
 	la("che", [xm.che_email("ketoan@example.com"), xm.che_email("abc@example.com"), xm.che_email(""), xm.che_sdt("900000111"), xm.che_sdt("")], ["ke***@example.com", "a***@example.com", "", "090 *** 111", ""])
 
 
+@ca("v996 email trên hồ sơ dùng ngay; chính người gửi vừa sửa hồ sơ thì không; ưu tiên email đang gửi thư tới")
+def _ho_so_dung_ngay():
+	mua, cu, moi = "mua@example.com", xm.HO_SO_SAN[:8] + "01 09:00:00", xm.HO_SO_SAN + " 00:00:00"
+	la("tin được", [xm.tin_ho_so(*x) for x in ((mua, cu, mua), (mua, moi, mua), ("ke-toan@example.com", moi, mua), (None, moi, mua), (mua, None, mua))], [True, False, True, True, True])
+	ds = [("a@example.com", False), ("b@example.com", True), ("c@example.com", True)]
+	la("chọn", [xm.chon_ho_so(ds, u) for u in ([], ["c@example.com"], ["a@example.com"], ["la@example.com", "c@example.com"])], ["b@example.com", "c@example.com", "b@example.com", "c@example.com"])
+	la("không có email tin được", [xm.chon_ho_so([], ["a@example.com"]), xm.chon_ho_so(ds[:1], ["a@example.com"])], ["", ""])
+
+
 @ca("v977 hai doctype chỉ quản trị đọc, không ai sửa tay; mô-đun chặn lưu ngoài mã app")
 def _doctype():
 	for d in ("vagabond_cong_ncc", "vagabond_doi_chieu_ncc"):

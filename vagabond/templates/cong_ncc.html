@@ -84,7 +84,7 @@ async function goi(ten, du) {
   if (r.status === 413) throw new Error('Tệp quá lớn, tối đa 8 MB.');
   if (!r.ok) throw new Error('Máy chủ đang bận. Thử lại sau ít phút.');
   var kq = (await r.json()).message || {};
-  if (kq.ly_do === 'link_sai') { S.ma = ''; S.kq = null; cua('Link này không còn dùng được. Nhập email đã nhận thư đối chiếu để lấy link mới.'); var l = new Error(''); l.het = 1; throw l; }
+  if (kq.ly_do === 'link_sai') { S.ma = ''; S.kq = null; cua('Link này không còn dùng được. Đăng nhập lại bằng email của quý công ty.'); var l = new Error(''); l.het = 1; throw l; }
   return kq;
 }
 function dau() { return '<header class="dau"><img src="/assets/vagabond/web_order/logo-trang.png" style="filter:invert(1)" alt="The Vagabond Pâtisserie"></header>'; }
@@ -93,8 +93,8 @@ function dau() { return '<header class="dau"><img src="/assets/vagabond/web_orde
 function cua(loi, xong) {
   goc.innerHTML = '<main class="khung hep">' + dau() + '<section class="dem"><div class="tinh"></div><h1>Cổng nhà cung cấp</h1><h2>Dành cho nhà cung cấp của The Vagabond Pâtisserie</h2></section>' +
     (xong ? '<div class="kinh" role="status"><h3>Kiểm hộp thư</h3><p>' + h(xong) + '</p><p class="nhe" style="margin-top:8px">Không thấy thư sau 5 phút, xin nhắn người phụ trách mua hàng của The Vagabond.</p></div>' :
-      '<form class="kinh" novalidate><h3>Lấy lại link</h3><p class="nhe">Mỗi nhà cung cấp có một link riêng trong thư hoặc tin Zalo của bộ phận Thu mua.</p>' + (loi ? '<p class="loi" role="alert">' + h(loi) + '</p>' : '') +
-      '<label for="em">Email đã nhận thư đối chiếu</label><input id="em" class="nhap" type="email" inputmode="email" autocomplete="email" placeholder="ten@congty.com"><button class="nutc" style="margin-top:14px" type="submit">Gửi lại link</button></form>') + '</main>';
+      '<form class="kinh" novalidate><h3>Đăng nhập bằng email</h3><p class="nhe">Nhập email quý công ty đã đăng ký với The Vagabond. Link đăng nhập gửi tới hộp thư đó, không cần mật khẩu.</p>' + (loi ? '<p class="loi" role="alert">' + h(loi) + '</p>' : '') +
+      '<label for="em">Email</label><input id="em" class="nhap" type="email" inputmode="email" autocomplete="email" placeholder="ten@congty.com"><button class="nutc" style="margin-top:14px" type="submit">Nhận link đăng nhập</button></form>') + '</main>';
   var f = goc.querySelector('form');
   if (f) f.onsubmit = async function (ev) {
     ev.preventDefault();
