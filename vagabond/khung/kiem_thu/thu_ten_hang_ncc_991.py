@@ -256,6 +256,10 @@ def _gop_trong_hang():
 		la(ten, ([(d.qty, d.pr_detail) for d in t.items], ra["loi"], len(ra["da_gop"])), ([(5, "R0"), (5, "R1")], [], 1))
 	noi, ra, t = _noi([_hd("Hãng Y", 1, 100000), _hd("Hãng X", 2, 100000), _hd("Hãng Y", 4, 100000), _hd("Hãng X", 3, 100000)], pn)
 	la("cả hai hãng cùng tách", ([(d.qty, d.pr_detail) for d in t.items], ra["loi"]), ([(5, "R1"), (5, "R0")], []))
+	noi, ra, t = _noi([_hd("Hãng X", 2, 100000), _hd("", 3, 100000)], pn)
+	la("dòng chưa ghi tên đi cùng một hãng: gộp như trước", ([(d.qty, d.pr_detail) for d in t.items], ra["loi"]), ([(5, "R0")], []))
+	noi, ra, t = _noi([_hd("Hãng X", 2, 100000), _hd("Hãng Y", 3, 100000)], _pn(("Hãng X", 5, 100000)))
+	la("phiếu chỉ một tên: gộp như trước", ([(d.qty, d.pr_detail) for d in t.items], ra["loi"]), ([(5, "R0")], []))
 	noi, ra, t = _noi([_hd("Hãng X", 2, 100000), _hd("Hãng X", 3, 100000), _hd("Hãng Y", 5, 120000)], _pn(("Hãng X", 5, 100000), ("Hãng Y", 5, 120000)))
 	la("hai hãng khác giá", ([(d.qty, d.pr_detail) for d in t.items], ra["loi"]), ([(5, "R0"), (5, "R1")], []))
 
