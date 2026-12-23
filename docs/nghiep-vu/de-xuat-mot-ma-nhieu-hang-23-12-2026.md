@@ -19,12 +19,14 @@ Chưa chốt: cách ghi hãng lúc mua, và ai xác nhận một hãng mới là
 - Thu mua đề xuất hãng mới, bếp trưởng xác nhận.
 - Nhược điểm: thêm một danh mục phải nuôi, thêm một bước duyệt, thêm ô phải nhìn ở mỗi đơn.
 
-### Cách 2: dùng chính tên hàng của nhà cung cấp (đang nghiêng về cách này)
-Hệ đã có `Anh Xa Mat Hang NCC` (nhà cung cấp + tên hàng họ ghi trên hoá đơn, trỏ về mã của tiệm). Tên đó thường đã có hãng và quy cách. Vậy hãng không cần danh mục mới:
-- Mỗi dòng đơn mua mang thêm "tên hàng nhà cung cấp". Máy điền sẵn tên của lần mua gần nhất ở nhà đó.
+### Cách 2: dùng chính tên hàng của nhà cung cấp (khuyên dùng)
+Nguồn chuẩn là `MInvoice NCC Map`: mã số thuế nhà cung cấp + tên hàng nguyên văn trên hoá đơn, trỏ về mã của tiệm (`item_code`) và quy cách đã đối chiếu (`vgb_uom`). Bước Gắn mã hàng (`doi_chieu_mua.gan_ma_hang`) và `dung_lai_hddt.hoc_ma_hang` đều ghi vào đây. `Anh Xa Mat Hang NCC` là bảng cũ, chỉ còn được đọc dự phòng, không ghi thêm. Tên đó thường đã có hãng, nên không cần danh mục hãng mới:
+- Mỗi dòng đơn mua mang thêm tên hàng nhà cung cấp VÀ quy cách của đúng tên đó. Máy điền sẵn tên của lần mua gần nhất ở nhà đó.
+- Giá điền sẵn lấy từ hoá đơn gần nhất của đúng nhà cung cấp và đúng tên hàng đó (`Purchase Invoice Item.ten_hang_ncc`), không thêm bảng giá.
 - Chỉ khi muốn mua hai loại trong một đơn thì thu mua mới bấm tách dòng.
-- Đơn gửi đi và màn Nhận hàng hiện tên này. Kho không nhập gì thêm.
-- Hoá đơn về mang tên mới chưa ánh xạ: bước Gắn mã hàng đang có chính là chỗ xác nhận cùng tính chất, không thêm màn.
+- Đơn gửi đi và màn Nhận hàng hiện tên và quy cách này. Kho không nhập gì thêm khi quy cách đã xác nhận.
+- Hoá đơn mang tên chưa ánh xạ: xác nhận một lần ở bước Gắn mã hàng đang có. Màn hỏi lại quy cách khi tên mới trỏ vào mã đã có tên khác, kể cả khi mã đã có hệ số cho đơn vị đó.
+- Tên không có hãng (nhà cung cấp ghi chung chung): thu mua gõ thêm vào ghi chú dòng, máy không tự đoán hãng.
 
 ## 4. Số thao tác thêm cho từng bên
 | Bên | Cách 1 | Cách 2 |
@@ -35,7 +37,7 @@ Hệ đã có `Anh Xa Mat Hang NCC` (nhà cung cấp + tên hàng họ ghi trên
 | Kho nhận | 0, đọc tên hãng | 0, đọc tên hãng |
 | Bếp Hoàn tất lệnh | 0 | 0 |
 | Kế toán nối hoá đơn | như cũ | như cũ |
-| Hãng mới | đề xuất rồi duyệt | một lần, ở bước Gắn mã hàng |
+| Hãng hoặc quy cách mới | đề xuất rồi duyệt | một lần, ở bước Gắn mã hàng: chọn mã và xác nhận quy cách |
 
 ## 5. Chỗ trong mã đang ngầm hiểu "một mã là một loại hàng"
 Đã đọc trên main `16fe7914`:
@@ -44,21 +46,29 @@ Hệ đã có `Anh Xa Mat Hang NCC` (nhà cung cấp + tên hàng họ ghi trên
 3. `doi_chieu_mua._noi` nối hoá đơn với phiếu nhập theo mã hàng rồi lấy dòng đủ lượng ĐẦU TIÊN. Phiếu có hai dòng cùng mã khác giá thì dòng hoá đơn hãng A có thể nối vào dòng nhập hãng B, ra chênh giá giả.
 4. `gom_mua._ncc_cua` chọn một nhà cung cấp cho một mã. Hai hãng ở hai nhà khác nhau thì hiện không tách được.
 5. `lo_hang._cac_ma_thay_the` (mặt hàng thay thế) chỉ còn cần cho hàng thật sự khác mã; cặp thay thế giữa các hãng phải ngừng sau khi gom.
+6. `dvt_mua.he_so_cua_mon` tra một hệ số theo (mã, đơn vị). Hai hãng cùng ghi "Hộp" mà một bên 1 lít, một bên 500 ml thì `gan_ma_hang` lấy hệ số đã có, không hỏi lại, lượng kho sai. `gan_ma_hang` hiện chỉ ghi `vgb_uom` khi người tự khai đơn vị, nên tên thường không có quy cách riêng. Đường chọn đúng theo tên đã có: `quy_cach_ncc.lay`, `minvoice_chung_tu.quy_doi_theo_ma`. Mỗi quy cách cần một đơn vị riêng trên mã chung (ví dụ "Hộp 1L", "Hộp 500ml") và `vgb_uom` trỏ đúng đơn vị đó.
+7. `minvoice_chung_tu._tra_ma_hang` đọc `quy_cach_ncc.tim_mon` trước, `Anh Xa Mat Hang NCC` sau. `quy_cach_ncc.chan_tat_mon` chặn ngừng mã hãng khi còn ánh xạ trỏ vào.
+8. `nhan_hang.tao_phieu` nhập kho theo mã trên đơn mua gốc: đổi ánh xạ không đổi mã của đơn đã gửi.
 
 ## 6. Chuyển từ nhiều mã sang một mã
 Không gộp mã bằng đổi tên (rename merge) vì sẽ viết lại sổ kho đã ghi. Hướng dự kiến:
-1. Bếp và kho kiểm kê thật các mã hãng.
-2. Kế toán duyệt một phiếu chuyển tồn từ mã hãng sang mã chung, giữ nguyên tổng giá trị.
-3. Ánh xạ tên hàng nhà cung cấp trỏ sang mã chung; công thức chuyển qua luồng phiên bản mới đang có.
-4. Đơn mua còn mở của mã cũ nhận cho hết rồi mới ngừng mã hãng.
+1. Khai mã chung đủ đơn vị theo quy cách. Chuyển ánh xạ ở `MInvoice NCC Map` cả mã lẫn quy cách, rồi chuyển bảng cũ cho khớp. Một tên trỏ hai mã khác nhau thì liệt kê cho người chọn, máy không tự quyết.
+2. Từ ngày chuyển, đơn mua mới chỉ dùng mã chung. Đơn mua mã cũ còn mở: nhận cho hết hoặc đóng phần còn lại trước khi chuyển tồn.
+3. Hoàn tất hoặc đóng lệnh sản xuất, phiếu xin và kiểm kê nháp còn mang mã cũ. Công thức chuyển qua luồng phiên bản mới đang có.
+4. Bếp và kho kiểm kê thật các mã hãng, kế toán duyệt phiếu chuyển tồn sang mã chung, giữ nguyên tổng giá trị sau kiểm kê.
+5. Hàng của đơn cũ vẫn về sau đó: mỗi đợt một phiếu chuyển bổ sung do kế toán duyệt.
+6. Chỉ ngừng mã hãng khi tồn bằng 0, không còn ánh xạ và không còn chứng từ mở có thể ghi vào mã đó.
 
 Mã chung phải đặt cách tính giá bình quân di động, cùng đơn vị kho với các mã hãng.
 
-## 7. Câu hỏi cho bên rà
-1. Có cách nào triệt để hơn cách 2 không, tức là vẫn một mã mà ít thao tác hơn nữa?
-2. Dùng tên hàng nhà cung cấp làm "hãng" có đủ tin không: hoá đơn đổi cách ghi tên, tên chung chung không có hãng, một tên nhiều quy cách?
-3. Nối hoá đơn với phiếu nhập khi có hai dòng cùng mã khác giá: nên dựa vào tên hàng nhà cung cấp, vào giá, hay dòng đơn mua?
-4. Giá điền sẵn: giữ một giá theo mã, hay theo (mã, nhà cung cấp, tên hàng)? Chỗ nào đọc giá cần đổi theo?
-5. Ai xác nhận cùng tính chất, có cần bước duyệt không, hay bước Gắn mã hàng kèm một câu cảnh báo là đủ?
-6. Thứ tự chuyển ở mục 6 còn sót đường ghi nào: phiếu xin, đơn mua mở, lệnh sản xuất mở, kiểm kê nháp, công thức nháp, trừ nguyên liệu theo bill?
-7. Mục 5 còn thiếu chỗ nào trong mã?
+## 7. Trả lời các câu đã đặt ra
+1. Triệt để hơn cách 2: không để ai nhập hãng, máy lấy từ hoá đơn. Người chỉ chạm khi mua hai loại một đơn hoặc gặp tên mới.
+2. Tên hàng đủ tin khi đi cùng quy cách đã xác nhận. Đổi cách ghi tên thì coi là tên mới, hỏi lại một lần.
+3. Hai dòng cùng mã khác giá: nối theo tên hàng trước, rồi theo giá trùng khớp. Vẫn còn hơn một dòng hợp lệ thì để người chọn, không lấy dòng đầu tiên.
+4. Giá điền sẵn theo (nhà cung cấp, tên hàng). Giá chung theo mã chỉ dùng khi chưa có. Cần đổi: `gom_mua._gia_anh`, `gom_mua._lap_don`; rà thêm `ke_hoach_mua` và so giá.
+5. Không thêm bước duyệt: Gắn mã hàng hiện các tên đang dùng chung mã và câu hỏi "có cùng tính chất không". Chờ anh Việt chốt.
+6. Đường ghi khi chuyển mã: xem mục 6, đã thêm lệnh sản xuất, phiếu xin, kiểm kê nháp và đơn mua về muộn.
+
+## 8. Thứ tự làm
+1. PR mã: tên hàng và quy cách trên dòng đơn mua, giá theo tên hàng, nối hoá đơn đúng dòng. Có ca bench đối chiếu lượng kho và tiền.
+2. Whipping chạy thử trước. Đúng thì làm tiếp bơ lạt, sữa tươi, cream cheese, mascarpone, bột cacao, chocolate trắng, mật ong. Puree làm sau cùng, khi bếp xác nhận độ ngọt từng loại quả.
