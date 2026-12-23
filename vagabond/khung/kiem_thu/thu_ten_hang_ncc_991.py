@@ -337,3 +337,13 @@ def _mau_in():
 	with um.patch.object(th.frappe.db, "get_value", um.Mock(side_effect=RuntimeError("x"))), \
 			um.patch.object(th.frappe, "log_error", lambda *a, **k: None):
 		la("hỏng thì không ngã lượt cập nhật site", th.them_vao_mau_in(), 0)
+
+
+@ca("v991 app: ô số lượng tự chấm hàng nghìn khi gõ, 7.5 không thành 75, 24.000 không thành 24")
+def _o_so_luong():
+	import os
+	import subprocess
+
+	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "o_so_luong_991.js")
+	r = subprocess.run(["node", tep], capture_output=True, text=True)
+	la("o_so_luong_991.js", (r.returncode, r.stdout.strip() or r.stderr[-400:]), (0, "OK"))

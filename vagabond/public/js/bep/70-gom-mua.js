@@ -165,10 +165,10 @@ function gmKhoiHang(m, nccNhom) {
         'min-height:44px;background:#f2f7f8;border:1px solid #d6e6ea;border-radius:10px;padding:7px 10px">' + chu + '<span style="float:right;color:#0B7C93;font-size:13px">Đổi</span></button>'
         : '<div style="' + kieu + '">' + chu + '</div>') +
       (tach ? '<div style="flex:1;text-align:right;font-size:13px;color:#5a6070">' + (i ? 'Số mua' : 'Còn lại') + ' (' + h(m.dvt) + ')</div>' : '') +
-      (i ? '<input class="tin" data-gmthem="' + h(m.ma) + '" data-gmphan="' + i + '" inputmode="decimal" value="' + h(p.sl == null ? '' : p.sl) +
-        '" style="width:84px;margin:0;text-align:center;flex:none" aria-label="Số mua ' + h(p.o.ten) + '">' +
+      (i ? '<input class="tin" data-gmthem="' + h(m.ma) + '" data-gmphan="' + i + '" inputmode="decimal" data-sl="1" value="' + h(slChuoi(p.sl)) +
+        '" style="width:120px;margin:0;padding-left:4px;padding-right:4px;text-align:center;flex:none" aria-label="Số mua ' + h(p.o.ten) + '">' +
         '<button type="button" data-gmbo="' + h(m.ma) + '" data-gmphan="' + i + '" aria-label="Bỏ hãng này" style="width:44px;height:44px;flex:none;border:0;background:none;font-size:18px;color:#6b7280">✕</button>'
-        : tach ? '<div data-gmcon="' + h(m.ma) + '" style="width:84px;flex:none;text-align:center;font-size:14px;font-weight:700">' + (isNaN(p.sl) ? '?' : num(p.sl)) + '</div><div style="width:44px;flex:none"></div>' : '') + '</div>';
+        : tach ? '<div data-gmcon="' + h(m.ma) + '" style="width:120px;flex:none;text-align:center;font-size:14px;font-weight:700">' + (isNaN(p.sl) ? '?' : num(p.sl)) + '</div><div style="width:44px;flex:none"></div>' : '') + '</div>';
   }).join('') +
     (ds.length > phan.length && phan[0].o ? '<button type="button" data-gmthemhang="' + h(m.ma) + '" style="min-height:44px;border:0;background:none;color:#0B7C93;font-size:13.5px;font-weight:700;padding:0">＋ Mua thêm hãng khác</button>' : '') +
     '</div>';
@@ -182,8 +182,8 @@ function gmMon(m, i, nccNhom) {
     '<div class="l2">Xin ' + kl(m.xin, m.dvt) + ((m.hang || []).length ? '' : m.gia ? ' · giá lần trước ' + money(m.gia) + ' đ' : ' · chưa có giá mua') + '</div>' +
     '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">' + gmChipMon(m, today(), lech).map(gmStChip).join('') +
     gmStChip({ t: m.phieu.length + ' phiếu xin ' + (mo ? '▴' : '▾'), c: 'n' }) + '</div></div>' +
-    '<input class="tin" data-gmsl="' + h(m.ma) + '" inputmode="decimal" value="' + h(gmSoMua(m)) + '" ' +
-    'style="width:84px;margin:0;text-align:center;flex:none' + (lech ? ';border-color:#0B7C93;font-weight:700' : '') + '" aria-label="Số mua ' + h(m.ten) + '">' +
+    '<input class="tin" data-gmsl="' + h(m.ma) + '" inputmode="decimal" data-sl="1" value="' + h(slChuoi(gmSoMua(m))) + '" ' +
+    'style="width:120px;margin:0;padding-left:4px;padding-right:4px;text-align:center;flex:none' + (lech ? ';border-color:#0B7C93;font-weight:700' : '') + '" aria-label="Số mua ' + h(m.ten) + '">' +
     '</div>' + gmKhoiHang(m, nccNhom) +
     ((m.don_qua_hen || []).length ? '<div style="padding:0 14px 10px 14px">' + dcKhoi(m.don_qua_hen, !!(GM.dcMo || {})[m.ma], m.ma) + '</div>' : '') +
     (mo ? '<div style="padding:0 14px 10px 14px;font-size:13px;color:#5a6070;line-height:1.7">' +
@@ -295,14 +295,14 @@ async function scrGomMua(giu) {
   Array.prototype.forEach.call(b.querySelectorAll('[data-gmsl]'), function (o) {
     o.onclick = function (ev) { ev.stopPropagation(); };
     o.oninput = function () {
-      var v = parseFloat(String(o.value).replace(',', '.'));
-      GM.sua[o.dataset.gmsl] = isNaN(v) ? null : v;
+      var v = slDoc(o.value);
+      GM.sua[o.dataset.gmsl] = v == null || isNaN(v) ? null : v;
       gmVeCon(b, o.dataset.gmsl);
     };
   });
   Array.prototype.forEach.call(b.querySelectorAll('[data-gmthem]'), function (o) {
     o.oninput = function () {
-      var v = parseFloat(String(o.value).replace(',', '.')), g = GM.hang[o.dataset.gmthem];
+      var v = slDoc(o.value), g = GM.hang[o.dataset.gmthem];
       if (g && g.them && g.them[+o.dataset.gmphan - 1]) g.them[+o.dataset.gmphan - 1].sl = isNaN(v) ? null : v;
       gmVeCon(b, o.dataset.gmthem);
     };
@@ -541,11 +541,7 @@ function khmLoc(tab, ds, loc, tim) {
 
 /* THUẦN: đọc ô số người gõ. Trả số, null khi ô trống, NaN khi gõ sai. */
 function khmDocSo(v, nguyen) {
-  var s = String(v == null ? '' : v).trim();
-  if (s === '') return null;
-  s = nguyen ? s.replace(/[.,\s]/g, '') : s.replace(/\s/g, '').replace(',', '.');
-  if (!/^\d+(\.\d+)?$/.test(s)) return NaN;
-  return Number(s);
+  return slDoc(nguyen ? String(v == null ? '' : v).replace(/[.,]/g, '') : v);
 }
 
 function khmSt(x) { return '<span class="khm-st ' + x.c + '">' + h(x.t) + '</span>'; }
@@ -621,7 +617,7 @@ function khmTheNvl(x) {
     (thieu && tien != null ? '<div class="khm-phu" style="margin-top:5px">Tạm tính <b data-khmtien="' + h(x.ma) + '">' + money(tien) + ' đ</b></div>' : '') +
     (KHM.d.quyen.mua ? '<div style="margin-top:6px">' + khmNutHao(x) + '</div>' : '') +
     '</div>' +
-    (thieu && KHM.d.quyen.mua ? '<div class="khm-cot"><input class="tin khm-o" data-khmsl="' + h(x.ma) + '" inputmode="decimal" value="' + h(String(so).replace('.', ',')) + '"' +
+    (thieu && KHM.d.quyen.mua ? '<div class="khm-cot"><input class="tin khm-o" data-khmsl="' + h(x.ma) + '" inputmode="decimal" data-sl="1" value="' + h(slChuoi(so)) + '"' +
       ' style="' + (sua ? 'border-color:#0B7C93;font-weight:700' : '') + '" aria-label="Số mua ' + h(x.ten) + '">' +
       '<div class="khm-dv">' + h(khmDonViMua(x)) + '</div></div>' : '') +
     '</div></div>';
@@ -648,7 +644,7 @@ function khmTheDb(x) {
     '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">' + khmChips('db', x) + '</div>' +
     (x.co_du_ban && x.du_ban_boi ? '<div class="khm-phu" style="margin-top:5px">' + h(x.du_ban_boi) + ' nhập ' + h(dmy(x.du_ban_luc).slice(0, 5)) + '</div>' : '') +
     '</div>' +
-    '<div class="khm-cot"><input class="tin khm-o" data-khmdb="' + h(x.ma) + '" inputmode="numeric" value="' + (x.co_du_ban ? h(String(x.du_ban)) : '') + '"' +
+    '<div class="khm-cot"><input class="tin khm-o" data-khmdb="' + h(x.ma) + '" inputmode="numeric" data-sl="nguyen" value="' + (x.co_du_ban ? h(slChuoi(x.du_ban)) : '') + '"' +
     (khmDuocNhapDb() ? '' : ' disabled') + ' placeholder="Số" aria-label="Dự bán ' + h(x.ten) + '"><div class="khm-dv">dự bán</div></div>' +
     '</div></div>';
 }
@@ -668,7 +664,7 @@ function khmBang(tab, ds) {
         '<td class="tr">' + khmChips('nvl', x) + '</td><td>' + kl(x.hao > 0 ? x.can_hao : x.can, x.dvt) + (x.hao > 0 ? '<small class="khm-nho">công thức ' + kl(x.can, x.dvt) + '</small>' : '') +
         '</td><td class="tr">' + khmNutHao(x) + '</td><td>' + kl(x.ton, x.dvt) + '</td><td>' +
         (x.cho_ve > 0 ? kl(x.cho_ve, x.dvt) : '') + '</td><td>' + (x.cho_duyet > 0 ? kl(x.cho_duyet, x.dvt) : '') + '</td><td>' + (thieu ? kl(x.thieu, x.dvt) : '') + '</td><td>' +
-        (thieu && KHM.d.quyen.mua ? '<input class="tin" data-khmsl="' + h(x.ma) + '" inputmode="decimal" value="' + h(String(khmSoMua(x, KHM.sua)).replace('.', ',')) +
+        (thieu && KHM.d.quyen.mua ? '<input class="tin" data-khmsl="' + h(x.ma) + '" inputmode="decimal" data-sl="1" value="' + h(slChuoi(khmSoMua(x, KHM.sua))) +
           '" aria-label="Số mua ' + h(x.ten) + '">' : '') + '</td><td class="tr">' + (thieu ? h(khmDonViMua(x)) : '') + '</td>' +
         '<td>' + (thieu && tien != null ? '<span data-khmtien="' + h(x.ma) + '">' + money(tien) + ' đ</span>' : '') + '</td>';
     };
@@ -683,8 +679,8 @@ function khmBang(tab, ds) {
     dau = ['Bánh', 'Trạng thái', 'Dự bán cả mùa', 'Bếp đã làm', 'Nằm trong hộp', 'Còn phải làm', 'Người nhập'];
     dong = function (x) {
       return khmOTen(x, x.la_hop ? 'Hộp, bánh bên trong tính theo định mức' : '') +
-        '<td class="tr">' + khmChips('db', x) + '</td><td><input class="tin" data-khmdb="' + h(x.ma) + '" inputmode="numeric" value="' +
-        (x.co_du_ban ? h(String(x.du_ban)) : '') + '"' + (khmDuocNhapDb() ? '' : ' disabled') + ' placeholder="Số" aria-label="Dự bán ' + h(x.ten) + '"></td>' +
+        '<td class="tr">' + khmChips('db', x) + '</td><td><input class="tin" data-khmdb="' + h(x.ma) + '" inputmode="numeric" data-sl="nguyen" value="' +
+        (x.co_du_ban ? h(slChuoi(x.du_ban)) : '') + '"' + (khmDuocNhapDb() ? '' : ' disabled') + ' placeholder="Số" aria-label="Dự bán ' + h(x.ten) + '"></td>' +
         '<td>' + num(x.da_lam) + '</td><td>' + (x.tu_hop ? num(x.tu_hop) : '') + '</td><td>' + num(x.can_lam) + '</td>' +
         '<td class="tr">' + (x.co_du_ban ? h((x.du_ban_boi || '') + ' ' + dmy(x.du_ban_luc).slice(0, 5)) : '') + '</td>';
     };
@@ -763,7 +759,7 @@ async function khmTai() {
 /* Chữ đang có trong mô hình của một ô Dự bán (để biết ô nào người dùng đang gõ dở). */
 function khmChuDb(ma) {
   var x = ((KHM.d || {}).banh || []).filter(function (y) { return y.ma === ma; })[0];
-  return x && x.co_du_ban ? String(x.du_ban) : '';
+  return x && x.co_du_ban ? slChuoi(x.du_ban) : '';
 }
 
 /* Vẽ lại màn sau một lượt tải nền mà KHÔNG làm mất gì người dùng đang gõ:

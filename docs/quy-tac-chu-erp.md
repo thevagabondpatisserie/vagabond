@@ -150,6 +150,8 @@ Khuôn ba vế, tối đa hai câu:
 
 Giữ như AGENTS 2b.14: tiền có dấu chấm nghìn và chữ đ (120.000 đ), ngày dd/mm, giờ HH:MM, khối lượng qua hàm chung. Không dấu gạch dài.
 
+Số trong Ô GÕ cũng phải có dấu chấm hàng nghìn như chữ bên cạnh (24.000), dấu phẩy là số lẻ (7,5), máy tự chấm khi gõ (anh Việt 23/12/2026). Ô tiền khai `class="tien"`; ô số lượng khai `data-sl="1"`, vẽ bằng `slChuoi()`, đọc bằng `slDoc()`.
+
 ---
 
 ## Phần C. Ví dụ đã sửa ở v657 (chữ thật trên app)
