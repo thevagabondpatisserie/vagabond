@@ -60,8 +60,19 @@ def _rai():
 		[("r1", 0, 4000), ("r1", 1, 1000), ("r2", 1, 1000)])
 	la("phần 0 bỏ qua", th.cat_phan([("r1", 10)], [(0, 0), (1, 10)]), [("r1", 1, 10)])
 	ds = _lua()["KEM"]
-	la("4000 ml là 4 hộp", th.don_vi_dat(4000, ds[0], "ML", 1), (4.0, "Hộp", 1000))
-	la("4200 ml không chẵn hộp thì giữ đơn vị phiếu xin", th.don_vi_dat(4200, ds[0], "ML", 1), (4200.0, "ML", 1.0))
+	la("4000 ml là 4 hộp", th.don_vi_dat(4000, ds[0], "ML", 1, "ML"), (4.0, "Hộp", 1000))
+	la("4200 ml không chẵn hộp thì giữ đơn vị phiếu xin", th.don_vi_dat(4200, ds[0], "ML", 1, "ML"), (4200.0, "ML", 1.0))
+	la("Codex #971: phiếu xin theo Hộp 1000 mà hãng Y hộp 500, mua 750 ml: ghi 750 ml, không ghi 0,75 Hộp",
+		th.don_vi_dat(750, ds[1], "Hộp", 1000, "ML"), (750.0, "ML", 1.0))
+	la("phiếu xin đúng cỡ của hãng thì giữ số lẻ", th.don_vi_dat(1500, ds[0], "Hộp", 1000, "ML"), (1.5, "Hộp", 1000.0))
+	la("theo Lít thì hãng nào cũng đúng", th.don_vi_dat(750, ds[1], "Lít", 1000, "ML"), (0.75, "Lít", 1000.0))
+	la("không chọn hãng: như cũ", th.don_vi_dat(750, None, "Hộp", 1000, "ML"), (0.75, "Hộp", 1000.0))
+	thung = dict(ds[0], ten="Kem Hãng X 12x1L")
+	la("thùng 12 hộp ghi trong tên là đúng cỡ, thùng 6 hộp thì không",
+		[th.dung_quy_cach(thung, "Thùng", cf, "ML") for cf in (12000, 6000)], [True, False])
+	la("tên không ghi cỡ mà quy cách đã đối chiếu khác", th.dung_quy_cach({"ten": "Kem Hãng Z", "he_so": 500}, "Hộp", 1000, "ML"), False)
+	trong = {"ten": "Kem Hãng Z", "he_so": 0}
+	la("chưa biết quy cách, tên không ghi cỡ: không có gì để bác", th.dung_quy_cach(trong, "Hộp", 1000, "ML"), True)
 
 
 @ca("v991 đọc cỡ trong tên hàng: chỉ hỏi khi tên ghi cỡ khác hệ số đang khai của đơn vị đóng gói")
@@ -86,10 +97,14 @@ def _mo_ta():
 	la("lưu lại không đổi", th.mo_ta_moi(b, Y), b)
 
 
-def _chot(so, lua=None, ncc="A", ncc_chon=None):
+def _chot(so, lua=None, ncc="A", ncc_chon=None, hop=False):
 	dong = [dict(ten="r1", phieu="YC-1", ma="KEM", xin=5000, cf=1, uom="ML", dvt="ML", kho="K", ngay="2026-12-24", cong_ty="TV"),
 		dict(ten="r2", phieu="YC-2", ma="KEM", xin=1000, cf=1, uom="ML", dvt="ML", kho="K", ngay="2026-12-25", cong_ty="TV")]
-	phieu = {"YC-%d" % i: _Phieu("YC-%d" % i, [_Dong(name="r%d" % i, qty=q, ordered_qty=0, conversion_factor=1, item_code="KEM", item_name="Kem")])
+	if hop:
+		for d in dong:
+			d.update(cf=1000, uom="Hộp")
+	k = 1000 if hop else 1
+	phieu = {"YC-%d" % i: _Phieu("YC-%d" % i, [_Dong(name="r%d" % i, qty=q / k, ordered_qty=0, conversion_factor=k, item_code="KEM", item_name="Kem")])
 		for i, q in ((1, 5000), (2, 1000))}
 	don = []
 
@@ -135,6 +150,9 @@ def _chot_khac():
 	la("nhà cung cấp theo tên hàng", (r.get("loi"), [d.supplier for d in don]), (None, ["B"]))
 	r, don, _ = _chot([{"ma": "KEM", "sl": 6000}], ncc="")
 	dung("không tên, không nhà cung cấp: hỏi", "chưa có nhà cung cấp" in r.get("loi", ""))
+	r, don, _ = _chot([{"ma": "KEM", "sl": 750, "ten": Y, "ncc": "B"}], hop=True)
+	la("Codex #971: xin theo Hộp 1000, mua hãng hộp 500 số lẻ: đơn ghi 750 ML đúng tiền", (r.get("loi"),
+		[(x.qty, x.uom, x.conversion_factor, x.rate) for x in don[0].items]), (None, [(750.0, "ML", 1.0, 120)]))
 	r, don, _ = _chot([{"ma": "KEM", "sl": 6000}])
 	la("không gửi tên: đơn vị và giá như cũ", [(x.qty, x.uom, x.rate, x.get("vgb_hang_mua")) for x in don[0].items],
 		[(5000.0, "ML", 105, None), (1000.0, "ML", 105, None)])
@@ -281,6 +299,12 @@ def _dien():
 		for x in (a, b, c, d):
 			th.dien_don_mua(x)
 		la("điền, giữ, không đụng đơn cũ, nhà lạ để trống", [x["items"][0].get("vgb_hang_mua") for x in (a, b, c, d)], [Y, X, None, None])
+	with um.patch.object(th, "lua_chon", lambda m: _lua()):
+		f = po()
+		f["items"] = [_Po(item_code="KEM", uom="Hộp", conversion_factor=1000, stock_uom="ML"),
+			_Po(item_code="KEM", uom="Hộp 500ml", conversion_factor=500, stock_uom="ML")]
+		th.dien_don_mua(f)
+		la("Codex #971: dòng Hộp 1000 không mang tên hãng hộp 500", [x.get("vgb_hang_mua") for x in f["items"]], [None, Y])
 	with um.patch.object(th, "lua_chon", um.Mock(side_effect=RuntimeError("x"))), um.patch.object(th.frappe, "log_error", lambda *a, **k: None):
 		e = po()
 		th.dien_don_mua(e)

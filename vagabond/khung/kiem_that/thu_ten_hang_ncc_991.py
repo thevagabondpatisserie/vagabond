@@ -157,7 +157,13 @@ def _hang_rao():
 			for sl, dvt, cf in ((3, w.h1, 1000), (8, w.h5, 500))]})
 	_luu(po)
 	la("hạ dòng sau cho tổng đúng 5.000", [(flt(x.qty), flt(x.conversion_factor)) for x in po.items], [(3, 1000), (4, 500)])
-	la("điền tên hàng của nhà B", [x.get(ten_hang_ncc.O_HANG) for x in po.items], [Y, Y])
+	la("điền tên hàng của nhà B, chỉ cho dòng đúng cỡ", [x.get(ten_hang_ncc.O_HANG) or "" for x in po.items], ["", Y])
+	khong_hs = _luu(frappe.get_doc({"doctype": "Purchase Order", "company": w.ct, "supplier": w.b, "currency": "VND",
+		"conversion_rate": 1, "transaction_date": today(), "schedule_date": add_days(today(), 2), "ignore_pricing_rule": 1,
+		"items": [{"item_code": w.mon, "qty": 3, "uom": dvt, "rate": 1000, "warehouse": w.kho, "schedule_date": add_days(today(), 2)}
+			for dvt in (w.h1, w.h5)]}))
+	la("đơn gõ tay không ghi hệ số: ERPNext điền hệ số trước, rồi mới so cỡ",
+		[(flt(x.conversion_factor), x.get(ten_hang_ncc.O_HANG) or "") for x in khong_hs.items], [(1000, ""), (500, Y)])
 	po.items[1].qty = 8
 	loi = ""
 	try:

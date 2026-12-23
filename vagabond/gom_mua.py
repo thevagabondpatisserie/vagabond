@@ -388,7 +388,7 @@ def _lap_don(ncc, dong, chia, phan=None, lua_chon=None):
 		if flt(sl_kho) <= EPS:
 			continue
 		d = theo_ten[ten]
-		sl, dvt, cf = th.don_vi_dat(sl_kho, hang, d.get("uom") or d.get("dvt"), d.get("cf"))
+		sl, dvt, cf = th.don_vi_dat(sl_kho, hang, d.get("uom") or d.get("dvt"), d.get("cf"), d.get("dvt"))
 		dong_po = {"item_code": d["ma"], "qty": sl, "uom": dvt,
 			"stock_uom": d.get("dvt"), "conversion_factor": cf, "warehouse": d.get("kho"),
 			"schedule_date": max(getdate(d["ngay"]), po.schedule_date) if d.get("ngay") else po.schedule_date,

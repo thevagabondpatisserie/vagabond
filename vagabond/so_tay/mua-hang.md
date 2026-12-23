@@ -173,6 +173,7 @@ Dưới mỗi món ghi sẵn hãng của lần mua gần nhất: tên hàng, quy
 
 **Lưu ý**
 - Bản in đơn đặt hàng gửi nhà cung cấp ghi tên hàng ngay dưới tên món. Kho thấy cùng tên đó khi nhận.
+- Số mua không chẵn hộp của hãng đã chọn thì đơn ghi theo gram hoặc ml, không ghi số hộp lẻ của cỡ khác.
 - Tên hàng lấy từ hoá đơn mua đã ghi sổ và tên trên hoá đơn đã gắn món. Hãng chưa mua lần nào thì chưa có: lần đầu ghi hãng vào ghi chú của đơn, lần sau máy tự có.
 
 ## Kế hoạch mua hàng cho bánh theo mùa

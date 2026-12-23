@@ -139,14 +139,34 @@ def cat_phan(cac_dong, phan):
 	return ra
 
 
-def don_vi_dat(sl_kho, hang, dvt, cf):
-	"""Đơn vị ghi trên đơn mua: quy cách của tên hàng nếu ra số chẵn, không thì giữ đơn vị
-	của phiếu xin. Trả (số lượng, đơn vị, hệ số). THUẦN."""
+def dung_quy_cach(hang, dvt, cf, dvt_kho):
+	"""Dòng ghi đơn vị `dvt` (1 = `cf` đơn vị kho) có mang tên hàng này được không. THUẦN.
+
+	Ghi "0,75 Hộp" cạnh tên hàng hộp 500 ml trong khi hệ số là 1.000 thì nhà cung cấp giao
+	một đằng, kho nhập một nẻo. Đơn vị kho và đơn vị cân đong thì hãng nào cũng đúng; đơn
+	vị đóng gói phải đúng quy cách của tên hàng, hoặc đúng một cỡ ghi trong tên."""
+	cf = flt(cf) or 1.0
+	if not hang or cf == 1 or khoa(dvt) == khoa(dvt_kho) or khoa(dvt) in _DON_VI_DO:
+		return True
+	hs = flt(hang.get("he_so"))
+	if hs > 0 and abs(cf - hs) < 1e-6:
+		return True
+	co = quy_cach_trong_ten(hang.get("ten")) if khoa(dvt_kho) in ("gram", "g", "ml") else set()
+	if co:
+		return any(abs(c - cf) <= 0.05 * cf for c in co)
+	return hs <= 0
+
+
+def don_vi_dat(sl_kho, hang, dvt, cf, dvt_kho):
+	"""Đơn vị ghi trên đơn mua: quy cách của tên hàng nếu ra số chẵn; không thì đơn vị của
+	phiếu xin nếu đúng cỡ của tên hàng; không nữa thì đơn vị kho. Trả (số, đơn vị, hệ số). THUẦN."""
 	hs = flt((hang or {}).get("he_so"))
 	if hs > 0 and hang.get("dvt"):
 		sl = flt(sl_kho) / hs
 		if sl > 0 and abs(sl - round(sl)) < 1e-6:
 			return float(round(sl)), hang["dvt"], hs
+	if not dung_quy_cach(hang, dvt, cf, dvt_kho):
+		return round(flt(sl_kho), 6), dvt_kho, 1.0
 	cf = flt(cf) or 1.0
 	return round(flt(sl_kho) / cf, 6), dvt, cf
 
@@ -308,7 +328,8 @@ def lua_chon(cac_ma):
 
 def dien_don_mua(doc, method=None):
 	"""Đơn mua MỚI, mọi đường lập (app, Desk): dòng chưa ghi tên hàng thì điền tên của lần
-	mua gần nhất từ đúng nhà cung cấp. Hỏng thì bỏ qua, không chặn việc mua hàng."""
+	mua gần nhất từ đúng nhà cung cấp, chỉ khi đơn vị của dòng đúng cỡ của tên đó (khác cỡ
+	thì để trống, không đoán hãng khác). Hỏng thì bỏ qua, không chặn việc mua hàng."""
 	if cint(doc.get("docstatus")) != 0 or not doc.get("supplier"):
 		return
 	trong = [r for r in doc.get("items") or [] if r.get("item_code") and not khoa(r.get(O_HANG))]
@@ -321,7 +342,7 @@ def dien_don_mua(doc, method=None):
 		return
 	for r in trong:
 		o = mac_dinh(lc.get(r.item_code), doc.supplier)
-		if o:
+		if o and dung_quy_cach(o, r.get("uom"), r.get("conversion_factor"), r.get("stock_uom")):
 			r.set(O_HANG, o["ten"])
 
 
