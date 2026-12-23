@@ -99,4 +99,9 @@
     gợi ý (`uu_tien_mua`, anh Việt 19/12: chocolate hay đứt hàng); bán thành phẩm luôn giữ.
   - Thêm màn mới có chọn nguyên liệu cho công thức thì dùng đúng nguồn trên.
 
+- **QT-33. Chấm công chỉ dùng Wifi tiệm.** Anh Việt 23/12/2026: "Chỉ cho phép sử dụng Wi-Fi
+  ở cửa hàng thôi". Dùng 4G hay mạng khác thì lượt chờ quản lý duyệt, dù định vị đang ở tiệm;
+  định vị chỉ là bằng chứng cho người duyệt. Hệ thống tự duyệt lượt đủ bằng chứng
+  (`vagabond/tu_duyet_cham.py`), không tự thêm mạng mới vào danh sách Wifi của điểm làm.
+
 ---

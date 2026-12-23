@@ -676,8 +676,42 @@ def soan_nhac(dau, ds):
 # ------------------------------------------------------------- thuần: điều kiện chấm
 
 CAU_MANG_LECH = "Mạng đang dùng chưa có trong danh sách Wifi của điểm làm. Máy xét định vị khi bấm."
+# v978 (anh Việt chốt 23/12/2026): chỉ dùng Wifi tiệm; 4G thì chờ quản lý duyệt dù định vị đang ở tiệm.
+CAU_CHAN_WIFI = "Chưa kết nối Wifi công ty. Kết nối rồi bấm lại."
+CAU_NOI_WIFI = "Chưa vào Wifi công ty. Nối Wifi rồi hãy bấm: bấm lúc này thì lượt chấm chờ quản lý duyệt."
 CAU_TB_MOI = "Thiết bị mới. Bấm chấm công để gửi quản lý duyệt thiết bị."
 CAU_TB_CHO = "Thiết bị mới đang chờ quản lý duyệt."
+
+def cach_chu(m):
+	"""THUẦN: khoảng cách cho người đọc: 180 m, 2,3 km."""
+	return "%d m" % round(m) if m < 995 else ("%.1f km" % (m / 1000.0)).replace(".", ",")
+
+
+def ly_do_ngoai(kiem, co_vi_tri, gan):
+	"""THUẦN (v978, anh Việt 23/12/2026): lý do lượt chấm phải chờ xác nhận khi mạng, vị trí không khớp.
+	Trước đây mọi trường hợp đều ghi "chấm ngoài vị trí": điện thoại không lấy được định vị trông y
+	như người đứng xa, quản lý không biết đường duyệt. gan: (mét, điểm gần nhất) hoặc None."""
+	ld = []
+	if kiem in ("wifi_dinh_vi", "wifi"):
+		ld.append("không đúng Wifi công ty")
+	if kiem in ("wifi_dinh_vi", "dinh_vi"):
+		if not co_vi_tri:
+			ld.append("điện thoại không lấy được định vị")
+		elif gan:
+			ld.append("đứng cách %s khoảng %s" % (gan[1].get("ten") or "điểm làm", cach_chu(gan[0])))
+		else:
+			ld.append("điểm làm chưa khai vị trí")
+	return ", ".join(ld)
+
+
+def dong_y_tat(dy, cd):
+	"""THUẦN (v978): mục đồng ý đang tắt làm MỌI lượt chấm phải chờ quản lý xác nhận, theo cài đặt
+	đang dùng. Mục tắt mà cài đặt không cần tới thì không kể. Chưa trả lời lời đồng ý thì rỗng (màn hỏi)."""
+	if not dy:
+		return []
+	can = {"anh": cd.get("chup_anh"), "vi_tri": cd.get("kiem") in ("wifi_dinh_vi", "wifi", "dinh_vi"), "thiet_bi": cd.get("chi_thiet_bi")}
+	return [k for k in O_DONG_Y if can[k] and not dy.get(k)]
+
 
 def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y):
 	"""THUẦN: ba điều kiện trước khi bấm. diem_ds: các điểm làm đang được chấm (điểm của ca, hoặc
@@ -686,6 +720,7 @@ def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y):
 	nhưng phải quản lý xác nhận, "chan": câu chặn hoặc ""}."""
 	dk = []
 	diem_khop, ly_do_duyet = "", []
+	gan = None
 	dung_wifi = cd["kiem"] in ("wifi_dinh_vi", "wifi")
 	dung_dv = cd["kiem"] in ("wifi_dinh_vi", "dinh_vi")
 	khong_dong_y_vt = not (dong_y or {}).get("vi_tri")
@@ -702,7 +737,7 @@ def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y):
 			# nên câu không được bảo "kết nối rồi bấm lại" như thể bị chặn (Test chấm công 16/12/2026).
 			dk.append({"k": "wifi", "ok": 0, "chu": "Wifi công ty", "cach": CAU_MANG_LECH})
 		else:
-			dk.append({"k": "wifi", "ok": 0, "chu": "Wifi công ty", "cach": "Chưa kết nối Wifi công ty. Kết nối rồi bấm lại."})
+			dk.append({"k": "wifi", "ok": 0, "chu": "Wifi công ty", "cach": CAU_NOI_WIFI if cd["ngoai_vi_tri_cho_duyet"] else CAU_CHAN_WIFI})
 	if dung_dv:
 		if khong_dong_y_vt:
 			dk.append({"k": "vi_tri", "ok": 0, "chu": "Đúng vị trí", "cach": "Bạn chưa đồng ý ghi vị trí: lượt chấm chờ quản lý xác nhận."})
@@ -711,7 +746,6 @@ def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y):
 		elif vi_do is None or kinh_do is None:
 			dk.append({"k": "vi_tri", "ok": 0, "chu": "Đúng vị trí", "cach": "Chưa lấy được vị trí. Bật định vị cho trình duyệt rồi bấm lại."})
 		else:
-			gan = None
 			for d in diem_ds:
 				if d.get("vi_do") is None:
 					continue
@@ -745,7 +779,7 @@ def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y):
 	chan = ""
 	if sai_mang_vt and not khong_dong_y_vt:
 		if cd["ngoai_vi_tri_cho_duyet"]:
-			ly_do_duyet.append("chấm ngoài vị trí")
+			ly_do_duyet.append(ly_do_ngoai(cd["kiem"], vi_do is not None and kinh_do is not None, gan))
 		else:
 			chan = sai_mang_vt[0]["cach"]
 	tb = [x for x in dk if x["k"] == "thiet_bi" and not x["ok"]]
@@ -806,9 +840,11 @@ def soat_diem(diem_ds, luot_ds):
 	- mang_moi: nhà mạng đổi địa chỉ mạng của điểm. Nhiều người đứng trong bán kính điểm mà mạng
 	  không có trong danh sách. Bỏ mạng đã thuộc điểm khác và mạng từng gặp ở ngoài mọi điểm
 	  (4G, mạng nhà), vì thêm nhầm là cho chấm từ xa.
+	  v978: mạng 4G của vài người cùng nhà mạng cũng trông như vậy. Mạng tiệm mà đổi thật thì mạng cũ
+	  im hẳn; sau lần đầu gặp mạng mới mà mạng đã khai vẫn được dùng không ít hơn thì không gợi ý.
 	- ghim_lech: ghim vị trí đặt sai. Nhiều người vào đúng mạng của điểm mà định vị luôn ngoài
 	  bán kính và tụ về một chỗ: gợi ý dời ghim về chỗ tụ.
-	luot_ds: [{nhan_vien, ip, vi_do, kinh_do}]. Trả danh sách gợi ý, mỗi gợi ý có ma, ten, loai,
+	luot_ds: [{nhan_vien, ip, vi_do, kinh_do, luc}]. Trả danh sách gợi ý, mỗi gợi ý có ma, ten, loai,
 	so_luot, so_nguoi, và ip (mang_moi) hoặc vi_do, kinh_do, cach_m (ghim_lech)."""
 	diem = [d for d in (diem_ds or []) if d.get("hoat_dong", 1)]
 	mang_cu = {ip for d in diem for ip in (d.get("ip") or [])}
@@ -829,9 +865,10 @@ def soat_diem(diem_ds, luot_ds):
 		d = gan_nhat(x) if co_vt else None
 		if ip and ip not in mang_cu and co_vt:
 			if d:
-				m = moi.setdefault((d["ma"], ip), {"nguoi": set(), "luot": 0})
+				m = moi.setdefault((d["ma"], ip), {"nguoi": set(), "luot": 0, "luc": []})
 				m["nguoi"].add(x.get("nhan_vien"))
 				m["luot"] += 1
+				m["luc"].append(luc(x.get("luc")))
 			else:
 				xa.add(ip)
 		if ip and ip in mang_cu and co_vt:
@@ -842,9 +879,15 @@ def soat_diem(diem_ds, luot_ds):
 				elif not d:
 					lech.setdefault(cua[0]["ma"], []).append(x)
 	ten = {d["ma"]: d.get("ten") or d["ma"] for d in diem}
+	mang_cua = {d["ma"]: set(d.get("ip") or []) for d in diem}
+
+	def mang_cu_con_dung(ma, m):
+		dau = min((t for t in m["luc"] if t), default=None)
+		return dau is not None and sum(1 for x in luot_ds if x.get("ip") in mang_cua[ma] and luc(x.get("luc")) and luc(x["luc"]) > dau) >= m["luot"]
+
 	ra = []
 	for (ma, ip), m in sorted(moi.items(), key=lambda z: (-z[1]["luot"], z[0])):
-		if ip in xa or len(m["nguoi"]) < SOAT_NGUOI or m["luot"] < SOAT_LUOT:
+		if ip in xa or len(m["nguoi"]) < SOAT_NGUOI or m["luot"] < SOAT_LUOT or mang_cu_con_dung(ma, m):
 			continue
 		ra.append({"ma": ma, "ten": ten[ma], "loai": "mang_moi", "ip": ip, "so_luot": m["luot"], "so_nguoi": len(m["nguoi"])})
 	for d in ghim:
@@ -1528,7 +1571,7 @@ def _soat_diem_gan_day(cd, bay_gio=None, chi_luot=None):
 	loc = {"luc": [">=", bg - datetime.timedelta(days=SOAT_NGAY)]}
 	if chi_luot is not None:
 		loc["name"] = ["in", list(chi_luot) or [""]]
-	ds = frappe.get_all(DT_LUOT, filters=loc, fields=["nhan_vien", "ip", "vi_do", "kinh_do"], limit_page_length=0)
+	ds = frappe.get_all(DT_LUOT, filters=loc, fields=["nhan_vien", "ip", "vi_do", "kinh_do", "luc"], limit_page_length=0)
 	return soat_diem(cd["diem"], ds)
 
 
@@ -1597,6 +1640,10 @@ def _ghi_cd(cu, moi):
 	"""Ghi khối cài đặt chấm công, tăng số phiên bản và ghi nhật ký. Gọi khi đang giữ khoá vgb_cai_dat_cham_cong."""
 	frappe.db.set_single_value(DT_CD, {"cham_cong": json.dumps(moi, ensure_ascii=False), "ban_cham_cong": _ban_cd() + 1})
 	_ghi_nk_cd(cu, moi)
+	if (cu or {}).get("diem") != (moi or {}).get("diem"):
+		# v978: thêm mạng, dời ghim xong thì các lượt chờ duyệt vì chuyện đó được xét lại ngay.
+		from vagabond import tu_duyet_cham
+		tu_duyet_cham.xep_chay()
 
 
 def doi_ma_bo_phan_cd(tho, cu, moi):
@@ -1747,7 +1794,7 @@ def cua_toi(tb=None):
 			"vao": str(luc(ca.vao_luc) or "")[11:16], "diem": ca.diem, "phat_sinh": int(ca.phat_sinh or 0)} if ca else None,
 		"gio_chuan_ps": gio_mot_cong_ps(cd), "ps_thang": ps_thang_cua(hs.nhan_vien, hn, cd, bg),
 		"dk": dk["dk"], "chan": cm["chan"], "gui_tb": cm["gui_tb"], "cho_duyet": dk["cho_duyet"],
-		"dong_y": dy, "phien_ban_dong_y": PHIEN_BAN_DONG_Y, "chup_anh": cd["chup_anh"] and bool((dy or {}).get("anh")),
+		"dong_y": dy, "dong_y_tat": dong_y_tat(dy, cd), "phien_ban_dong_y": PHIEN_BAN_DONG_Y, "chup_anh": cd["chup_anh"] and bool((dy or {}).get("anh")),
 		"anh_dang_ky": anh_dk.get("anh_dang_ky_tt") or "",
 		"gan_day": [_cho_man_dong(r, t, hn) for r, t in reversed(tinh) if t["k"] not in ("sap_toi",)][:7],
 		"tb_tt": tb_tt, "kiem": cd["kiem"], "viec": _viec_cua_ca(hs, [x for x in (ca, nut.get("ca2")) if x], bg),
@@ -1914,7 +1961,7 @@ def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None):
 		from vagabond import yeu_cau_ns as yc
 		yc.tao_xac_nhan_luot(luot, hs)
 	return {"ok": 1, "loai": luot.loai, "lich_ca": lich, "luc": str(bg)[11:16], "cho_xac_nhan": 1 if cho_xn else 0,
-		"noi_tiep": 1 if r2 else 0}
+		"ly_do": luot.ly_do_xac_nhan or "", "noi_tiep": 1 if r2 else 0}
 
 
 CAU_DA_GUI_TB = "Đã gửi quản lý duyệt điện thoại này. Quản lý duyệt xong, bấm chấm công lại."

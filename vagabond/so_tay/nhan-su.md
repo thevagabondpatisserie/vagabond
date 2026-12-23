@@ -734,6 +734,24 @@ Từ khoá: duyệt hồ sơ, hồ sơ chưa gửi, duyệt hết, duyệt theo 
 - Tài khoản nhận lương: tên ngân hàng kiểu iPOS (ví dụ TPBank) được đổi về đúng tên trong danh mục khi mở và lưu. Ngân hàng hoặc số tài khoản đã duyệt mà gõ khác thì hệ thống giữ nguyên và báo rõ ô nào.
 - Bấm lại không duyệt lần hai.
 
+## Chấm công, đồng ý dữ liệu chấm công
+Từ khoá: đồng ý dữ liệu chấm công, không đồng ý ghi mạng, không đồng ý đăng ký thiết bị, bật lại đồng ý, mỗi lượt chấm chờ duyệt
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Nhân sự, Chấm công (/cham-cong) | [[Xem lại lựa chọn]], [[Lưu lựa chọn]] |
+
+Ai chọn không đồng ý một mục (ảnh khuôn mặt, vị trí và mạng, thiết bị) thì vẫn chấm công được, nhưng mỗi lượt chờ quản lý xác nhận.
+
+**Các bước**
+1. Mở Chấm công. Có thẻ "Mỗi lượt chấm đang chờ quản lý xác nhận" thì bấm [[Xem lại lựa chọn]].
+2. Đọc lại, bật mục mình đồng ý, bấm [[Lưu lựa chọn]]. Không muốn đổi thì bấm [[Giữ như cũ]].
+
+**Lưu ý**
+- Thẻ chỉ hiện với người đang tắt một mục mà Cài đặt chấm công cần tới.
+- Đồng ý hay không là quyền của từng người, quản lý không bật thay.
+- Lượt đã chờ duyệt trước đó vẫn phải duyệt ở Cấp quản lý duyệt đơn.
+
 ## Chấm công: vào ca, ra ca
 Từ khoá: chấm công, vào ca, ra ca, wifi công ty, định vị, chụp ảnh, thiết bị mới
 
@@ -745,7 +763,7 @@ Nút [[Chấm công]] lớn ở đầu phân hệ Nhân sự.
 
 **Các bước**
 1. Lần đầu: đọc Đồng ý dữ liệu chấm công, tích các ô đồng ý, bấm [[Xác nhận và tiếp tục]].
-2. Kết nối Wifi công ty, bấm nút tròn [[Vào ca]], chụp một ảnh. Cuối ca bấm [[Ra ca]].
+2. Nối Wifi của tiệm, bấm nút tròn [[Vào ca]], chụp một ảnh. Cuối ca bấm [[Ra ca]]. Màn báo "Chưa vào Wifi công ty" thì nối Wifi rồi bấm [[Kiểm lại]]; bấm [[Vẫn chấm]] thì lượt chờ quản lý duyệt.
 3. Ba chip dưới nút phải xanh: Wifi công ty, Đúng vị trí, Thiết bị đúng. Chip đỏ có dòng hướng dẫn ngay bên dưới.
 
 **Lưu ý**
@@ -753,9 +771,8 @@ Nút [[Chấm công]] lớn ở đầu phân hệ Nhân sự.
 - Đổi điện thoại thì lượt đầu gửi quản lý duyệt thiết bị.
 - Chấm khi chưa có ca trong lịch thành Ca phát sinh, chờ quản lý duyệt. Hai ca liền nhau thì tự vào ca sau.
 - Từ v720: bấm [[Vào ca]] là máy ảnh mở ngay; chụp xong hệ thống mới lấy vị trí, chờ tối đa 10 giây rồi gửi. Lỡ đóng máy ảnh thì có câu "Chưa chụp ảnh", bấm lại là mở lại.
-- Chip Đúng vị trí màu xám là chưa đo, hệ thống đo lúc bấm. Wifi công ty đã xanh thì không cần vị trí.
+- Chip Đúng vị trí màu xám là chưa đo, hệ thống đo lúc bấm.
 - Bấm lại trong 1 phút sau lượt vừa ghi thì hệ thống không ghi thêm. Từ v720 màn nói rõ, ví dụ "Vừa chấm Vào ca lúc 15:10. Chưa chấm Ra ca: đợi 40 giây rồi bấm lại."
-- Từ v720: lịch chọn ngày dùng được bằng bàn phím: Tab tới ngày, mũi tên đi ngày, tuần, Enter để chọn.
 - Quên chấm thì bấm [[Bổ sung công]].
 
 ## Chưa chấm công được vì hồ sơ chưa xong
@@ -1033,6 +1050,27 @@ Từ khoá: cấp quản lý duyệt đơn, duyệt yêu cầu, duyệt nghỉ, 
 - Ô này trước tên là Duyệt.
 - Dòng đỏ xin quá số ngày còn chỉ hiện khi Cài đặt đã tắt luật chặn hết phép; khi đó người duyệt quyết.
 - Tệp xuất có cột Lý do.
+- Đơn Xác nhận lượt chấm: xem mục "Lượt chấm chờ duyệt, hệ thống tự duyệt".
+
+## Lượt chấm chờ duyệt, hệ thống tự duyệt
+Từ khoá: xác nhận lượt chấm, tự duyệt, đúng wifi tiệm, wifi lạ, máy dùng chung, bằng chứng chấm công
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người phụ trách bộ phận, Kế toán, giám đốc | Nhân sự, Cấp quản lý duyệt đơn (/duyet-nhan-su) | [[Xem ảnh lượt chấm]], [[Duyệt]], [[Từ chối]] |
+
+**Các bước**
+1. Đọc hàng chip trên thẻ: Đúng Wifi tiệm hay Wifi lạ, Đúng vị trí hay Cách bao xa, Đúng điện thoại, Có ảnh.
+2. Có dòng đỏ (Máy dùng chung, định vị ở nơi khác) thì hỏi lại người chấm trước.
+3. Bấm [[Xem ảnh lượt chấm]] khi còn phân vân, rồi [[Duyệt]] hoặc [[Từ chối]]. Từ chối thì giờ của lượt đó bị bỏ.
+
+**Hệ thống tự duyệt khi nào**
+- Wifi tiệm vừa đổi địa chỉ: Kế toán bấm [[Thêm mạng này]] ở Cài đặt chấm công một lần, các lượt đã chấm đúng Wifi đó tự được duyệt trong vài phút. Mỗi sáng 08:05 hệ thống xét lại hàng chờ.
+- Lượt phải đúng Wifi hoặc đúng vị trí, đúng điện thoại đã đăng ký, có ảnh nếu tiệm đang bắt chụp.
+- Đơn tự duyệt nằm ở chip Đã duyệt, ghi "Hệ thống tự duyệt" và vì sao.
+
+**Hệ thống để người duyệt quyết khi**
+- Wifi lạ, đứng xa, thiếu ảnh, điện thoại còn chấm cho người khác trong 30 ngày, người chấm tắt mục đồng ý, tháng đã khoá kỳ công, lượt cũ hơn 14 ngày.
 
 ## Xếp lịch làm việc theo tuần
 Từ khoá: xếp lịch, xếp ca, chép tuần trước, gửi lịch, ca thiếu người, tất cả bộ phận, gắn ca
@@ -1126,10 +1164,10 @@ Từ khoá: cài đặt chấm công, điểm làm, địa chỉ mạng, ca làm
 4. Bộ phận: bấm [[+ Thêm bộ phận]] hoặc chạm một bộ phận để đổi tên, chọn người phụ trách, thêm hay bỏ người thuộc bộ phận, bấm [[Lưu bộ phận]].
 
 **Lưu ý**
+- Cách kiểm Chỉ Wifi công ty: dùng 4G phải chờ duyệt, dù đứng ở tiệm.
 - Mặc định theo iPOS: chấm sớm 60 phút, ra muộn 60 phút, giờ quản lý sửa dùng để tính công.
 - Ô để trống là không giới hạn; 0 là không cho.
 - Trình duyệt trên điện thoại không đọc được tên Wifi, nên tên Wifi là ô tự ghi; hệ thống kiểm bằng địa chỉ mạng.
-- Back ở một mục về danh sách nhóm, Back nữa về Cài đặt chấm công.
 - Từ v720: dưới ô giờ ca có câu đọc lại giờ ca; giờ 00:xx hay ca qua đêm có dòng nhắc (12:30 SA là nửa đêm, 12:30 CH là trưa).
 - Thêm người vào bộ phận là chuyển người đó khỏi bộ phận cũ, đổi cả hồ sơ nhân viên và tài khoản app (phiếu sản xuất người đó thấy theo bộ phận mới). Bộ phận còn người thì không ngừng dùng được.
 
@@ -1140,12 +1178,12 @@ Từ khoá: wifi đổi, địa chỉ mạng đổi, chấm ngoài vị trí, gh
 |---|---|---|
 | Kế toán, giám đốc, người có vai Cài đặt nhân sự | Nhân sự, Cài đặt chấm công, nhóm Điểm làm (/cai-dat-cham-cong) | [[Thêm mạng này]], [[Dời ghim về chỗ này]] |
 
-Nhà mạng hay đổi địa chỉ mạng của Wifi tiệm khi khởi động lại modem. Khi đó chip Wifi không khớp; người nào điện thoại không lấy được định vị (trong nhà, tầng trệt) sẽ rơi vào hàng chờ duyệt "chấm ngoài vị trí".
+Nhà mạng hay đổi địa chỉ mạng của Wifi tiệm khi khởi động lại modem. Khi đó chip Wifi không khớp; người nào điện thoại không lấy được định vị (trong nhà, tầng trệt) sẽ rơi vào hàng chờ duyệt.
 
 **Các bước**
 1. Mỗi sáng 08:15 máy đọc lượt chấm 7 ngày qua. Thấy vấn đề thì báo nhóm Zalo đã tích tin "Điểm làm cần sửa mạng hoặc vị trí (08:15)", mỗi vấn đề báo một lần.
 2. Mở Cài đặt chấm công: nhóm Điểm làm có chip vàng "Cần xem". Bấm vào, đọc thẻ MÁY THẤY CẦN SỬA.
-3. Mạng đổi: bấm [[Thêm mạng này]]. Mạng cũ vẫn giữ.
+3. Mạng đổi: bấm [[Thêm mạng này]]. Mạng cũ vẫn giữ. Chỉ thêm khi Wifi tiệm vừa đổi.
 4. Ghim lệch: bấm [[Dời ghim về chỗ này]], hoặc ra tiệm bấm [[Lấy vị trí ở đây]].
 
 **Lưu ý**
