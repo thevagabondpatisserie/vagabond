@@ -15,7 +15,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v994
 - Đặt tên bán thành phẩm và kho mặc định
 - Sức khoẻ hệ thống trên Hôm nay của giám đốc
-Mới: 376 mã bán thành phẩm giữ mã, đổi tên theo khuôn "Tên tiếng Anh, tên tiếng Việt", điền bếp phụ trách, kho mặc định về kho bếp thay Kho tổng 307; 42 mã không còn dùng được tắt. | Đặt tên bán thành phẩm và kho mặc định
+Mới: 376 mã bán thành phẩm giữ mã, đổi tên theo khuôn "Tên tiếng Anh, tên tiếng Việt", điền bếp phụ trách, kho mặc định về kho bếp thay Kho tổng 307; 38 mã không còn dùng được tắt. | Đặt tên bán thành phẩm và kho mặc định
 Mới: Lưu mã bán thành phẩm trên Desk thì máy tự dọn tên và chặn tên sai khuôn. | Đặt tên bán thành phẩm và kho mặc định
 Mới: Sức khoẻ hệ thống báo bánh tươi còn tồn quá 7 ngày không nhập xuất (tồn ảo). | Sức khoẻ hệ thống trên Hôm nay của giám đốc
 Việc Kế toán / Thu mua: Tạo mã bán thành phẩm mới thì gõ tên theo khuôn và chọn Bếp phụ trách; tìm mã cũ theo tên mới. | Đặt tên bán thành phẩm và kho mặc định
