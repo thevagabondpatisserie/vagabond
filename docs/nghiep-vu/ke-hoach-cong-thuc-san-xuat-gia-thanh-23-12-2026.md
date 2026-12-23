@@ -63,7 +63,8 @@ Anh Việt 23/12/2026: "Chặn bán khi không có công thức cũng ok đó". 
 | Danh sách món để chọn (quầy, QR tại bàn, web, bánh sỉ, đơn chat, báo giá) | Món chưa đủ công thức bị ẩn hoặc mờ, kèm câu nói rõ thiếu gì và ai làm |
 | Máy chủ lúc nhận một lần bán MỚI với khách (bill tại quầy, thêm món vào bill đang mở, QR, web, sỉ, chat) | Kiểm lại cùng một hàm, không chỉ ẩn ở giao diện |
 | Đơn sàn nhập tay (GrabFood, BeFood, GreenSM Food, ShopeeFood), cả lúc chọn món lẫn lúc lưu | KHÔNG chặn. Khách đã mua trên sàn, chỉ là ghi nhận lại. Hiện dòng nhắc thiếu công thức và ghi việc cần xử. Muốn ngừng bán thì tắt món trên sàn |
-| Đơn đã có, đơn đồng bộ từ kênh ngoài, thu tiền, ghi sổ hoá đơn, xuất hoá đơn điện tử, trả hàng | KHÔNG chặn. Cho qua, ghi việc cần xử cho bếp trưởng |
+| Sửa đơn, bill đang mở (`ban_hang.pos_sua_don`, `goi_mon_ban._vao_phieu_tam`) | Chỉ kiểm món thêm mới hoặc phần lượng TĂNG so với dòng máy chủ đã lưu (cộng theo mã, đọc sau khoá). Giữ nguyên, giảm, bỏ món thì luôn qua. Gọi món QR kiểm lúc khách gửi lượt gọi; lượt đã nhận thì quầy đưa vào bill không bị chặn |
+| Phần khách đã đặt trong đơn đã có, đơn đồng bộ từ kênh ngoài, thu tiền, ghi sổ hoá đơn, xuất hoá đơn điện tử, trả hàng | KHÔNG chặn. Cho qua, ghi việc cần xử cho bếp trưởng |
 
 **Mới là mới với khách, không phải mới trên máy** (Codex, #978). `ban_hang.tao_don_tay()` vừa phục vụ bán tại quầy vừa nhập lại đơn sàn đã nhận, nên không đặt cổng theo `is_new()` của chứng từ và không chặn chung trong hàm đó. Máy chủ xét theo nguồn đơn đã chuẩn hoá trong danh mục nguồn, không tin cờ do máy khách gửi. Lần gửi lại của một yêu cầu đã nhận cũng không bị chặn.
 
@@ -85,6 +86,7 @@ Anh Việt 23/12/2026: "Chặn bán khi không có công thức cũng ok đó". 
 | Câu | Trả lời |
 |---|---|
 | Cổng còn sót cửa nào | Đơn sàn nhập tay, đã thêm ở mục 4 (Codex) |
+| Thêm món vào đơn đang mở | Kiểm phần tăng thêm, không miễn cả đơn (Codex) |
 | Phân biệt món tự làm | Ô Bếp phụ trách đang có, phân loại trước khi bật |
 | Khoảng trống khi sửa công thức | App không có, Desk có, cho 24 giờ |
 | Khoá chống trùng giấy và app | Số tờ cộng dòng, duyệt qua cửa hoàn tất, khoá theo lệnh (Codex) |
