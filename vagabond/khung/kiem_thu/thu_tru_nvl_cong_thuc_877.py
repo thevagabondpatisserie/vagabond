@@ -135,6 +135,99 @@ def _doi_sua_mot_nguon_976():
 	la("sữa của ly trà sữa chuyển sang yến mạch", ra, {("BTP-LAB", KHO): 150.0, ("NVL-YM", KHO): 10.0})
 
 
+# v993: ô Không triển khai trên dòng công thức món của điểm bán, máy tự đặt.
+BOM_993 = {
+	"BTP-QUAY": {"ten": "BOM-BTP-QUAY-001", "sl": 400, "kho": KHO, "phantom": 1, "tp": []},
+	"BTP-BINH": {"ten": "BOM-BTP-BINH-001", "sl": 250, "kho": KHO, "phantom": 0, "tp": []},
+	"BTP-LAB": {"ten": "BOM-BTP-LAB-001", "sl": 620, "kho": "Kho Lab - TV", "phantom": 0, "tp": []},
+	"BTP-RA0": {"ten": "BOM-BTP-RA0-001", "sl": 0, "kho": KHO, "phantom": 0, "tp": []},
+}
+
+
+@ca("v993 ô Không triển khai: BTP pha tại quầy phân rã, BTP Lab chuyển sang tích, nguyên liệu để yên; cùng luật với máy trừ kho")
+def _co_dong_993():
+	co = lambda m, kho=KHO: ct.co_dong_diem_ban(kho, BOM_993.get(m))
+	la("BTP pha tại quầy, công thức phantom", co("BTP-QUAY"),
+		{"do_not_explode": 0, "bom_no": "BOM-BTP-QUAY-001", "is_phantom_item": 1})
+	la("BTP pha tại quầy có theo dõi tồn (bình phin): vẫn phân rã", co("BTP-BINH"),
+		{"do_not_explode": 0, "bom_no": "BOM-BTP-BINH-001", "is_phantom_item": 0})
+	la("BTP Lab chuyển sang: Không triển khai", co("BTP-LAB"),
+		{"do_not_explode": 1, "bom_no": "", "is_phantom_item": 0})
+	la("công thức số ra 0: không coi là pha tại quầy", co("BTP-RA0"),
+		{"do_not_explode": 1, "bom_no": "", "is_phantom_item": 0})
+	la("bình phin dùng ở điểm khác: không pha tại đó", co("BTP-BINH", KHAC),
+		{"do_not_explode": 1, "bom_no": "", "is_phantom_item": 0})
+	la("nguyên liệu (không công thức): để yên", co("NVL-SUA"), {})
+	dong = [
+		{"item_code": "BTP-LAB", "do_not_explode": 0, "bom_no": "BOM-BTP-LAB-001", "is_phantom_item": 0},
+		{"item_code": "BTP-QUAY", "do_not_explode": 0, "bom_no": "BOM-BTP-QUAY-001", "is_phantom_item": 1},
+		{"item_code": "NVL-SUA", "do_not_explode": 0, "bom_no": None, "is_phantom_item": 0},
+		{"item_code": "BTP-BINH", "do_not_explode": 1, "bom_no": "", "is_phantom_item": 0},
+	]
+	la("chỉ sửa dòng lệch luật", ct.dong_can_doi(KHO, dong, BOM_993.get),
+		[(0, {"do_not_explode": 1, "bom_no": ""}), (3, {"do_not_explode": 0, "bom_no": "BOM-BTP-BINH-001"})])
+	# Cùng một nguồn với máy trừ kho: BTP nào phân rã ở ô cờ thì cũng bung lúc bán.
+	for m in BOM_993:
+		dung("%s: ô cờ và máy trừ kho cùng luật" % m,
+			(co(m).get("do_not_explode") == 0) == ct.pha_tai(KHO, BOM_993[m]))
+
+
+@ca("v993 lưu công thức món của điểm bán: hook BOM before_validate đặt cờ từng dòng; công thức bếp không phải điểm bán để yên")
+def _hook_co_dong_993():
+	import vagabond.hooks as hk
+	dung("hook đăng ký ở BOM before_validate",
+		"vagabond.tru_nvl_cong_thuc.dat_co_dong" in hk.doc_events["BOM"]["before_validate"])
+
+	class Dong(dict):
+		__getattr__ = dict.get
+
+		def set(self, k, v):
+			self[k] = v
+
+		def as_dict(self):
+			return dict(self)
+
+	def doc(kho):
+		return Item(default_source_warehouse=kho, docstatus=0, items=[
+			Dong(item_code="BTP-LAB", do_not_explode=0, bom_no="BOM-BTP-LAB-001", is_phantom_item=0),
+			Dong(item_code="BTP-BINH", do_not_explode=1, bom_no="", is_phantom_item=0)])
+	with patch.object(ct, "kho_diem", lambda: {KHO}), patch.object(ct, "bom_cua", BOM_993.get), \
+			patch.object(ct.frappe, "local", NS(), create=True):
+		d = doc(KHO)
+		ct.dat_co_dong(d)
+		la("dòng Lab tích Không triển khai, bỏ công thức con", (d["items"][0]["do_not_explode"], d["items"][0]["bom_no"]), (1, ""))
+		la("dòng bình phin phân rã, trỏ công thức con", (d["items"][1]["do_not_explode"], d["items"][1]["bom_no"]),
+			(0, "BOM-BTP-BINH-001"))
+		d = doc("Pastry - TV")
+		ct.dat_co_dong(d)
+		la("công thức bếp (kho không phải điểm bán): để yên", d["items"][0]["do_not_explode"], 0)
+
+
+@ca("v993 bản vá (Codex #973): công thức cha của công thức vừa sửa cũng dựng lại, con trước cha sau, vòng lặp không treo")
+def _thu_tu_cha_993():
+	cap = [("LY", "BINH"), ("BINH", "SOT"), ("SET", "LY"), ("BANH", "KEM")]
+	tt = ct.thu_tu_dung_lai_cha(["BINH"], cap)
+	la("đủ công thức cha, không kéo công thức lạ", sorted(tt), ["BINH", "LY", "SET"])
+	dung("con trước cha sau", tt.index("BINH") < tt.index("LY") < tt.index("SET"))
+	tt = ct.thu_tu_dung_lai_cha(["SET", "BINH"], cap)
+	dung("sửa cả cha lẫn con: con vẫn trước", tt.index("BINH") < tt.index("LY") < tt.index("SET"))
+	la("vòng lặp: mỗi công thức một lần", sorted(ct.thu_tu_dung_lai_cha(["A"], [("A", "B"), ("B", "A")])), ["A", "B"])
+	la("không sửa gì: không dựng gì", ct.thu_tu_dung_lai_cha([], cap), [])
+
+
+@ca("v993 bản vá đặt lại cờ công thức đã duyệt: có trong patches.txt sau dòng v993, gọi đúng hàm sửa")
+def _ban_va_993():
+	import os
+	from vagabond.patches import v993_co_dong_diem_ban as bv
+	goc = os.path.dirname(os.path.dirname(os.path.abspath(ct.__file__)))
+	dong = [x.strip() for x in open(os.path.join(goc, "vagabond", "patches.txt"), encoding="utf-8")]
+	dung("có dòng bản vá", "vagabond.patches.v993_co_dong_diem_ban" in dong)
+	goi = []
+	with patch.object(ct, "sua_cong_thuc_da_duyet", lambda ten_ds=None: goi.append(ten_ds) or {}):
+		bv.execute()
+	la("execute gọi hàm sửa cho mọi công thức", goi, [None])
+
+
 @ca("v877 bán thành phẩm nhận từ Lab (theo dõi tồn) thì trừ bán thành phẩm, không bung tiếp")
 def _btp_lab():
 	la("trà sữa", _bung([("NU-TRA", 3)]), {("BTP-LAB", KHO): 450.0, ("NVL-SUA", KHO): 30.0})

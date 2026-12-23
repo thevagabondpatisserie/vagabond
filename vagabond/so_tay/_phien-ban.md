@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v993
+- Món nước pha tại quầy trừ nguyên liệu theo công thức
+Mới: Công thức món của điểm bán: máy tự đặt ô Không triển khai khi lưu (pha tại quầy để trống, Lab và Pastry chuyển sang thì tích), công thức đã duyệt được đặt lại một lần. | Món nước pha tại quầy trừ nguyên liệu theo công thức
+Việc Kế toán / Thu mua: Không cần Sửa đổi công thức món nước để tích ô Không triển khai. | Món nước pha tại quầy trừ nguyên liệu theo công thức
+
 ## v991
 - Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
 - Nhận hàng đợt sau khi nhà cung cấp giao thiếu
