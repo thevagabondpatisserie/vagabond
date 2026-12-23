@@ -222,6 +222,8 @@ def _noi_dung_hang():
 	pn = _pn(("Hãng X", 5, 100000), ("Hãng Y", 5, 100000))
 	noi, ra, t = _noi([_hd("Hãng Y", 5, 100000), _hd("Hãng X", 5, 100000)], pn)
 	la("cùng giá: để riêng hai dòng", (noi, len(t.items), ra["da_gop"]), (["R1", "R0"], 2, []))
+	noi, ra, t = _noi([_hd("hãng y", 5, 100000)], _pn(("Hãng X", 5, 100000), ("Hãng Y", 5, 120000)))
+	la("hoá đơn chỉ có hãng Y, giá lại gần hãng X hơn: tên thắng giá", noi, ["R1"])
 	noi, ra, t = _noi([_hd("Tên lạ trên hoá đơn", 5, 119000), _hd("Hãng X khác chữ", 5, 100000)], _pn(("Hãng X", 5, 100000), ("Hãng Y", 5, 120000)))
 	la("tên không khớp thì theo giá gần nhất", noi, ["R1", "R0"])
 	noi, ra, t = _noi([_hd("Tên lạ", 5, 100000), _hd("Hãng X", 5, 100000)], _pn(("Hãng X", 5, 100000), ("Hãng Y", 5, 120000)))

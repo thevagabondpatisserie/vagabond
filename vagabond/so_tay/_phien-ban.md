@@ -13,12 +13,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 
 ## v991
-- Gom yêu cầu mua thành đơn mua
+- Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
 - Nhận hàng đợt sau khi nhà cung cấp giao thiếu
-- Đối chiếu hoá đơn mua với phiếu nhập kho và ghi sổ
-Mới: Một mã hàng mua được nhiều hãng. Màn Gom yêu cầu mua ghi sẵn hãng của lần mua gần nhất, đổi hãng hoặc mua hai hãng cùng lúc ngay dưới món. | Gom yêu cầu mua thành đơn mua
+- Tên hàng ghi cỡ khác đơn vị đang khai của món
+Mới: Một mã hàng mua được nhiều hãng. Màn Gom yêu cầu mua ghi sẵn hãng của lần mua gần nhất, đổi hãng hoặc mua hai hãng cùng lúc ngay dưới món. | Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
 Mới: Màn Nhập kho hiện tên hàng của nhà cung cấp dưới tên món để đếm đúng hãng đã đặt. | Nhận hàng đợt sau khi nhà cung cấp giao thiếu
-Việc Kế toán / Thu mua: Khi chốt đơn, nhìn dòng tên hàng dưới món; đúng hãng thì chốt luôn, khác thì bấm Đổi. | Gom yêu cầu mua thành đơn mua
+Mới: Khi gắn món cho hoá đơn mà hộp khác cỡ hộp đang khai, máy hỏi đúng quy cách để không nhập kho dư. | Tên hàng ghi cỡ khác đơn vị đang khai của món
+Việc Kế toán / Thu mua: Khi chốt đơn, nhìn dòng tên hàng dưới món; đúng hãng thì chốt luôn, khác thì bấm Đổi. | Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
 Việc Bếp / Kho: Đối chiếu tên hàng trên màn với nhãn trên thùng trước khi bấm nhận. | Nhận hàng đợt sau khi nhà cung cấp giao thiếu
 
 ## v989

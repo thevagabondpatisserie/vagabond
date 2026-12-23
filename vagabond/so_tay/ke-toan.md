@@ -949,7 +949,6 @@ Hoá đơn từ m-invoice về ở dạng nháp. Màn này tìm phiếu nhập k
 |---|---|
 | Phiếu nhập ... không phải của nhà cung cấp này. | Chọn phiếu đúng nhà cung cấp |
 | Chip "Phiếu nhập đã bị hoá đơn khác lấy" | Nhờ kế toán kiểm, không nhập thêm kho |
-| Món đang khai 1 Hộp = 1000, nhưng tên hàng ghi cỡ khác | Chọn đơn vị có ghi cỡ của hàng này rồi gõ 1 đơn vị đó bằng bao nhiêu gram hay ml. Máy nhớ cho tên hàng đó |
 
 **Hạch toán**
 | Nợ | Có | Khi nào |

@@ -269,6 +269,24 @@ Hoá đơn ghi một đơn vị (20 KG), phiếu nhập ghi đơn vị khác (2 
 - Nút [[Đổi đơn vị dòng này thành ...]] chỉ đổi tên đơn vị, giữ nguyên số lượng: 20 KG thành 20 Thùng là gấp mười lần hàng. Chỉ dùng khi hai bên khác lượng thật.
 - Dòng đã nối phiếu nhập thì bỏ nối trước khi quy đổi.
 
+## Tên hàng ghi cỡ khác đơn vị đang khai của món
+Từ khoá: hộp khác cỡ, hộp 500 ml, quy cách mới, đơn vị có ghi cỡ, gắn món hoá đơn, nhập kho dư, hệ số quy đổi
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kế toán | Đối chiếu mua (/doi-chieu-mua) | Ô chọn món của dòng |
+
+Món đã khai 1 Hộp = 1.000 ml, hãng mới cũng ghi "Hộp" nhưng hộp 500 ml. Dùng hệ số cũ là nhập kho gấp đôi, nên máy dừng lại hỏi.
+
+**Các bước**
+1. Gắn món cho dòng hoá đơn. Máy báo "tên hàng ghi cỡ khác".
+2. Chọn đơn vị có ghi cỡ, ví dụ Hộp 500ml.
+3. Gõ 1 đơn vị đó bằng bao nhiêu ml hay gram. Máy nhớ riêng cho tên hàng đó.
+
+**Lưu ý**
+- Đơn vị đã khai rồi thì không gõ cỡ khác cho nó được: chọn đơn vị khác.
+- Tên hàng không ghi cỡ thì máy không so được, tự xem nhãn trên thùng.
+
 ## Xác nhận hàng chuyển về kho tôi
 Từ khoá: nhận điều chuyển, nhận hàng điều chuyển, hàng chuyển về, hàng về kho bếp, hàng về cửa hàng, xác nhận nhận hàng, nhận thiếu, kho khác chuyển sang, transfer receipt, PDC
 
