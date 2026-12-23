@@ -328,7 +328,7 @@ async function posInTamTinh() {
   posInBill(posBillVua);
   posDon = posMoi();
   posHomNayTxt = null;
-  toast('Đã lưu hoá đơn tạm tính ' + ((r && r.name) || ''));
+  toast('Đã lưu hoá đơn tạm tính ' + ((r && r.name) || '') + (r && r.khach_sdt ? ', đã gắn hồ sơ khách theo số điện thoại' : ''));
   go(scrPosDs, true);
 }
 
@@ -852,12 +852,13 @@ function pbKhoiTv(d) {
     '<div id="pbTvGoi" style="margin-top:6px"></div></div></div>';
   return html;
 }
-/* Số điện thoại Việt Nam đủ 10 số bắt đầu bằng 0 (bỏ dấu cách, +84). THUẦN. */
+/* Số di động Việt Nam đủ 10 số bắt đầu bằng 0 (bỏ dấu cách, +84). Đầu số khớp
+   DAU_SO ở lib.py: máy chủ không nhận đầu số nào thì ở đây cũng không. THUẦN. */
 function pbSoMoi(q) {
   var s = String(q || '').replace(/[^0-9+]/g, '');
   if (s.indexOf('+84') === 0) s = '0' + s.slice(3);
   else if (s.indexOf('84') === 0 && s.length === 11) s = '0' + s.slice(2);
-  return /^0[0-9]{9}$/.test(s) ? s : '';
+  return /^0(3[2-9]|5[25689]|7[06-9]|8[1-9]|9[0-46-9])[0-9]{7}$/.test(s) ? s : '';
 }
 function pbNoiTv(d, veLai) {
   var o = document.getElementById('pbTv');

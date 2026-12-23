@@ -22,7 +22,7 @@ from datetime import date
 
 import frappe
 from frappe.rate_limiter import rate_limit
-from vagabond.lib import cfg, key
+from vagabond.lib import cfg, key, sdt as sdt_chuan
 
 COOKIE = 'vgb_thanh_vien'
 
@@ -420,6 +420,9 @@ def xac_thuc(sdt, ma):
 	# đúng hostname khách đăng nhập, không chia sẻ sang app/ERP subdomain.
 	frappe.local.cookie_manager.set_cookie(COOKIE, r['token'], httponly=True,
 		secure=True, samesite='Strict', max_age=_dn().PHIEN_SONG_NGAY*86400)
+	# v989: xác minh số xong là có hồ sơ khách, quầy gõ số ra ngay. Trước đây chỉ
+	# có hồ sơ khi khách bấm Lưu hồ sơ. Lỗi ở đây không chặn đăng nhập.
+	ghi_danh(sdt)
 	_khong_cache()
 	return {'ok':1}
 
@@ -566,6 +569,7 @@ def _khach_hoac_tao(so, ten=""):
 	if ly:
 		return None, ly
 	if kh:
+		_doi_ten_tam(kh, ten)
 		return kh["name"], ""
 	from vagabond.nhap_khach import tao_khach_le, tim_theo_sdt
 
@@ -575,6 +579,137 @@ def _khach_hoac_tao(so, ten=""):
 		return None, "can_doi_chieu"
 	ma = tao_khach_le(noi_dia, ten)
 	return (ma, "") if ma else (None, "khong_tao_duoc")
+
+
+def _doi_ten_tam(kh, ten):
+	"""Hồ sơ dựng lúc chưa biết tên mang tên máy tự đặt ("Khách 3412"). Có tên
+	thật thì đổi, để quầy tìm theo tên ra khách (Codex #967). Tên thật giữ nguyên."""
+	ten = ten_that(chuan_ten(ten)[0])
+	if not ten or ten_that(kh.get("customer_name")):
+		return
+	# Đọc lại sau khoá dòng: khách khai tên trên web cùng lúc thu ngân lưu bill.
+	if ten_that(frappe.db.get_value("Customer", kh["name"], "customer_name", for_update=True)):
+		return
+	from vagabond.nhap_khach import _tach_ten
+
+	frappe.db.set_value("Customer", kh["name"], {"customer_name": ten})
+	lh = frappe.db.get_value("Customer", kh["name"], "customer_primary_contact")
+	if lh:
+		ho, dem = _tach_ten(ten)
+		frappe.db.set_value("Contact", lh, {"first_name": ho, "last_name": dem})
+
+
+def dat_ten_that(ma, so, ten):
+	"""Màn quầy tự gắn khách theo số (khách đã chọn) rồi thu ngân gõ tên thật: đổi
+	tên tạm của đúng hồ sơ đó. Chỉ khi số trên màn là số của hồ sơ, để tên người
+	khác không dán nhầm. Lỗi thì ghi lại, không chặn việc bán hàng. Commit trước
+	khi đọc như ghi_danh, nên CHỈ gọi khi giao dịch đang chạy chưa ghi gì dở."""
+	ten = ten_that(chuan_ten(str(ten or "")[:60])[0])
+	noi_dia = sdt_chuan(so)
+	if not ten or not noi_dia:
+		return
+	try:
+		frappe.db.commit()
+		kh = frappe.db.get_value("Customer", ma, ["name", "customer_name", "mobile_no"], as_dict=True)
+		if not kh or sdt_chuan(kh.get("mobile_no")) != noi_dia:
+			return
+		_doi_ten_tam(kh, ten)
+		frappe.db.commit()
+	except Exception:
+		frappe.db.rollback()
+		frappe.log_error(frappe.get_traceback(), "thanh_vien: chưa đổi được tên khách")
+
+
+def ghi_danh(so, ten=""):
+	"""v989 (quầy TCV 23/12/2026): có số là có hồ sơ khách ngay. Trả (mã khách, lý do).
+
+	Cùng luật với trang thành viên (_khach_hoac_tao): đúng một hồ sơ mang số thì
+	dùng, chưa có thì dựng khách lẻ, trùng hay cần đối chiếu thì không đoán.
+	Khoá theo SỐ rồi mới đọc, để hai máy cùng gõ một số mới không ra hai hồ sơ;
+	commit trước khi khoá để đọc trên ảnh chụp mới, nên CHỈ gọi khi giao dịch
+	đang chạy chưa ghi gì dở. Lỗi thì trả rỗng, không chặn việc bán hàng.
+	"""
+	noi_dia = sdt_chuan(so)
+	if not noi_dia:
+		return "", "so_khong_dung"
+	# Thu ngân lỡ gõ số vào chỗ tên thì bỏ, hồ sơ mang tên tạm.
+	ten = chuan_ten(str(ten or "")[:60])[0]
+	khoa = "vgb_ghi_danh_%s" % noi_dia
+	da_khoa = False
+	try:
+		frappe.db.commit()
+		da_khoa = bool((frappe.db.sql("select get_lock(%s, 10)", (khoa,)) or [[0]])[0][0])
+		if not da_khoa:
+			return "", "dang_ban"
+		ma, ly = _khach_hoac_tao(noi_dia, ten)
+		frappe.db.commit()
+		return ma or "", ly
+	except Exception:
+		frappe.db.rollback()
+		frappe.log_error(frappe.get_traceback(), "thanh_vien: chưa tạo được hồ sơ khách")
+		return "", "khong_tao_duoc"
+	finally:
+		if da_khoa:
+			frappe.db.sql("select release_lock(%s)", (khoa,))
+
+
+# Dòng ghi chú hoá đơn quầy do ban_hang.tao_don_tay dựng:
+# "Tại chỗ #MÃ - Tên khách - 0901234567 - Quầy TCV".
+_GHI_CHU_BILL = re.compile(r"^.*? #\S+ - (?P<ten>.*) - (?P<so>\+?[\d .]{9,16}) - Quầy \S+\s*$")
+
+
+def khach_trong_ghi_chu(ghi_chu):
+	"""(số, tên) thu ngân đã gõ trong ghi chú hoá đơn quầy, không có thì ("", ""). THUẦN."""
+	m = _GHI_CHU_BILL.match((str(ghi_chu or "").splitlines() or [""])[0])
+	so = sdt_chuan(m.group("so")) if m else ""
+	if not so:
+		return "", ""
+	ten = " ".join(m.group("ten").split())
+	return so, "" if ten == "Khách lẻ" else ten
+
+
+def _so_thieu_ho_so(hoa_don=None, phien=None):
+	"""{số: tên} khách đã để lại số mà có thể chưa có hồ sơ: phiên trang thành
+	viên còn hạn, và hoá đơn quầy (Tại chỗ, Mang về) đang đứng tên khách lẻ.
+
+	hoa_don, phien: danh sách tên bản ghi được đọc; None là quét cả hệ."""
+	from vagabond import ban_hang
+
+	ra = {}
+	loc = {"customer": ban_hang.KHACH_LE, "docstatus": ["<", 2],
+		"custom_nguon": ["in", list(ban_hang.NGUON_TAO_KHACH)], "remarks": ["like", "% - Quầy %"]}
+	if hoa_don is not None:
+		loc["name"] = ["in", list(hoa_don) or [""]]
+	for ghi_chu in frappe.get_all("Sales Invoice", filters=loc, pluck="remarks", order_by="creation asc", limit_page_length=0):
+		so, ten = khach_trong_ghi_chu(ghi_chu)
+		if so:
+			ra[so] = ten or ra.get(so, "")
+	loc = {"het_han": [">", frappe.utils.now_datetime()]}
+	if phien is not None:
+		loc["name"] = ["in", list(phien) or [""]]
+	for s in frappe.get_all("Vagabond Phien Khach", filters=loc, pluck="sdt", limit_page_length=0):
+		so = sdt_chuan(s)
+		if so:
+			ra.setdefault(so, "")
+	return ra
+
+
+def bu_ho_so(ds=None):
+	"""Dựng bù hồ sơ khách cho các số đã để lại (v989, bản vá xếp chạy nền).
+
+	Chỉ tạo hồ sơ mới. Hoá đơn cũ giữ nguyên khách, không cộng điểm lùi. Chạy lại
+	thì số đã có hồ sơ được bỏ qua. ds: {số: tên}, để trống là quét cả hệ.
+	"""
+	ds = _so_thieu_ho_so() if ds is None else ds
+	kq = {"tong": len(ds), "tao": 0, "co_san": 0, "bo_qua": 0}
+	for so, ten in ds.items():
+		if _khach_cua_so(sdt_chuan(so))[0]:
+			kq["co_san"] += 1
+		elif ghi_danh(so, ten)[0]:
+			kq["tao"] += 1
+		else:
+			kq["bo_qua"] += 1
+	return kq
 
 
 @frappe.whitelist(allow_guest=True, methods=['POST'])

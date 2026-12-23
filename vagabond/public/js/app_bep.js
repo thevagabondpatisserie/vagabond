@@ -20054,6 +20054,7 @@ async function scrPosQuay() {
        lớp .tin đang dùng ở 109 chỗ khắp các màn, đổi nó là đổi cả những màn
        không ai yêu cầu và không ai kiểm lại. */
     '<input class="tin" id="posSdt" placeholder="Số điện thoại" inputmode="tel" style="margin-top:12px" value="' + h(posDon.sdt || '') + '">' +
+    '<div id="posSdtBao" aria-live="polite">' + posSdtBaoHtml() + '</div>' +
     '<input class="tin" id="posGhiChu" placeholder="Ghi chú bill: gói quà, để lạnh, giao lầu 2..." style="margin-top:12px" value="' + h(posDon.ghi_chu || '') + '">' +
     '</div>';
   /* Hang, so diem hien co, so diem se tich, va o tru tien bang diem.
@@ -21498,6 +21499,7 @@ async function posLuuDon() {
     '<div style="font-size:19px;font-weight:700;margin:6px 0 2px">Đã thu ' + money(thu) + ' đ</div>' +
     (thoi ? '<div style="font-size:17px;color:#0f766e;font-weight:700">Thối khách ' + money(thoi) + ' đ</div>' : '') +
     '<div style="font-size:12.5px;color:#a0a6b4;margin-top:6px">' + h((r && r.name) || '') + ' · ghi sổ ngay tại quầy trong Hoá đơn hôm nay</div>' +
+    (r && r.khach_sdt ? '<div style="font-size:13px;color:#0b7c93;margin-top:6px">Hoá đơn đã gắn hồ sơ khách ' + h(posBillVua.ten || r.khach_sdt) + '. Lần sau nhập số là ra.</div>' : '') +
     '<div style="display:flex;gap:8px;margin-top:16px">' +
     '<button class="btn gh" data-in style="flex:1;margin:0">🖨 In hoá đơn</button>' +
     '<button class="btn" data-y style="flex:1;margin:0">🧾 Hoá đơn mới</button></div>' +
@@ -21844,7 +21846,7 @@ async function posInTamTinh() {
   posInBill(posBillVua);
   posDon = posMoi();
   posHomNayTxt = null;
-  toast('Đã lưu hoá đơn tạm tính ' + ((r && r.name) || ''));
+  toast('Đã lưu hoá đơn tạm tính ' + ((r && r.name) || '') + (r && r.khach_sdt ? ', đã gắn hồ sơ khách theo số điện thoại' : ''));
   go(scrPosDs, true);
 }
 
@@ -22368,12 +22370,13 @@ function pbKhoiTv(d) {
     '<div id="pbTvGoi" style="margin-top:6px"></div></div></div>';
   return html;
 }
-/* Số điện thoại Việt Nam đủ 10 số bắt đầu bằng 0 (bỏ dấu cách, +84). THUẦN. */
+/* Số di động Việt Nam đủ 10 số bắt đầu bằng 0 (bỏ dấu cách, +84). Đầu số khớp
+   DAU_SO ở lib.py: máy chủ không nhận đầu số nào thì ở đây cũng không. THUẦN. */
 function pbSoMoi(q) {
   var s = String(q || '').replace(/[^0-9+]/g, '');
   if (s.indexOf('+84') === 0) s = '0' + s.slice(3);
   else if (s.indexOf('84') === 0 && s.length === 11) s = '0' + s.slice(2);
-  return /^0[0-9]{9}$/.test(s) ? s : '';
+  return /^0(3[2-9]|5[25689]|7[06-9]|8[1-9]|9[0-46-9])[0-9]{7}$/.test(s) ? s : '';
 }
 function pbNoiTv(d, veLai) {
   var o = document.getElementById('pbTv');
@@ -32211,6 +32214,11 @@ function posNoiTimKhach() {
   var nBo = document.getElementById('posBoKhach');
   if (nBo) nBo.onclick = async function () {
     posDoc();
+    await goKhach();
+    go(scrPosQuay, true);
+  };
+  /* Một đường gỡ khách cho nút Bỏ khách và nút Dùng số này cho khách mới. */
+  async function goKhach() {
     /* Bo khach thi phai bo luon ve tru diem: ve gan voi MOT khach cu the,
        de lai thi may chu se tu choi luc chot bill va thu ngan khong hieu
        vi sao. */
@@ -32221,8 +32229,7 @@ function posNoiTimKhach() {
     posDiemDat();
     posDon.khach_ma = ''; posDon.khach_hang = '';
     posDon.kmKq = null;
-    go(scrPosQuay, true);
-  };
+  }
   function dong() {
     hop.innerHTML = '';
     /* Man tinh tien da ve lai hoac da roi man: bo luon hop noi cu. */
@@ -32258,8 +32265,31 @@ function posNoiTimKhach() {
       el.style.maxHeight = Math.max(140, duoi - 16) + 'px';
     }
   }
-  function ve(ds) {
+  function ve(ds, q) {
     if (!ds.length) {
+      /* v989: gõ số của khách mới vào ô tìm tên thì trước đây chỉ thấy "không
+         có khách nào khớp" rồi số bị lưu nhầm vào chỗ tên. Đưa một nút chuyển
+         số xuống đúng ô, lưu hoá đơn là có hồ sơ. */
+      var soMoi = posTaoKhachDuoc() && !(posDon.khach_no && posDon.khach_no.ma) ? pbSoMoi(q) : '';
+      if (soMoi) {
+        hop.innerHTML = '<div style="box-sizing:border-box;background:#fff;border:1.5px solid #7fe5f6;border-radius:10px;padding:11px 13px;font-size:13px;color:#475467;box-shadow:0 6px 18px rgba(16,24,40,.12)">Chưa có khách nào mang số ' + h(soMoi) + '.' +
+          '<button type="button" class="btn" id="posDungSo" style="width:100%;min-height:44px;margin:9px 0 0;font-size:14px">Dùng số này cho khách mới</button></div>';
+        neo(hop.firstElementChild);
+        document.getElementById('posDungSo').onclick = async function () {
+          var oSo = document.getElementById('posSdt');
+          if (!document.body.contains(o) || !oSo) return dong();
+          o.value = ''; oSo.value = soMoi;
+          posDoc();
+          dong();
+          /* Codex #967: đang gắn khách khác thì phải gỡ khách đó cùng hạng, khuyến
+             mãi và vé điểm, không thì hoá đơn vẫn đứng tên khách cũ. */
+          var dangGan = !!posDon.khach_ma;
+          if (dangGan) await goKhach();
+          posSdtDat('moi');
+          if (dangGan) go(scrPosQuay, true);
+        };
+        return;
+      }
       hop.innerHTML = '<div style="background:#fff;border:1.5px solid #e5e7eb;border-radius:10px;padding:11px 13px;font-size:13px;color:#98a2b3;box-shadow:0 6px 18px rgba(16,24,40,.12)">Không có khách nào khớp. Cứ gõ tên tự do cũng được.</div>';
       neo(hop.firstElementChild);
       return;
@@ -32301,7 +32331,7 @@ function posNoiTimKhach() {
     try {
       var kq = await api('vagabond.cong_no.tim_khach', { tu_khoa: q });
       if (!document.body.contains(o)) return dong();
-      ve((kq && kq.khach) || []);
+      ve((kq && kq.khach) || [], q);
     } catch (e) {
       /* Truoc day loi may chu thi lang lang dong hop: thu ngan tuong khong
          co khach. Nay noi ro loi de con bao quan ly. */
@@ -32328,7 +32358,11 @@ function posNoiTimKhach() {
      the hang ngay tren man. Nhieu ho so cung so thi khong doan, de thu ngan
      chon o tren. */
   var oS = document.getElementById('posSdt');
-  if (oS) oS.onchange = function () { posGanKhachTheoSdt(oS.value); };
+  if (oS) {
+    oS.onchange = function () { posGanKhachTheoSdt(oS.value); };
+    /* Đang sửa số thì câu trạng thái của số cũ phải mất ngay. */
+    oS.oninput = function () { posDoc(); posSdtBaoVe(); };
+  }
 }
 
 /* So dien thoai Viet Nam ve 9 so cuoi de so khop: bo dau cach, bo +84/84/0. */
@@ -32337,15 +32371,48 @@ function posDuoiSdt(s) {
   return so.length >= 9 ? so.slice(-9) : '';
 }
 
+/* v989 (quầy TCV 23/12/2026): "khách tạo hôm qua, hôm nay nhập số không ra".
+   Trước đây rời ô Số điện thoại mà không gắn được khách thì màn im lặng, thu
+   ngân tưởng khách đã được lưu. Nay luôn nói rõ số này đang ra sao. Kết quả
+   nhớ theo SỐ: vẽ lại màn thì câu còn nguyên, đổi số hay mở hoá đơn mới thì
+   câu cũ tự mất. */
+var posSdtTt = { so: '', loai: '' };
+/* Chỉ khách ngồi tại chỗ và mang về mới có hồ sơ theo số; số trên đơn app giao
+   hàng là số của app. Khớp NGUON_TAO_KHACH ở ban_hang.py. */
+function posTaoKhachDuoc() {
+  return posDon.che_do === 'Tại chỗ' || posDon.che_do === 'Mang về';
+}
+function posSdtBaoHtml() {
+  if (!posDon || posDon.khach_ma || (posDon.khach_no && posDon.khach_no.ma) || !posTaoKhachDuoc()) return '';
+  var tt = posSdtTt;
+  if (!tt.loai || tt.so !== String(posDon.sdt || '').replace(/\D/g, '').slice(-9)) return '';
+  var cau = {
+    moi: ['#0b7c93', 'Số mới, chưa có hồ sơ khách. Lưu hoá đơn là hệ thống tạo hồ sơ với số này.'],
+    nhieu: ['#b54708', 'Có ' + tt.n + ' hồ sơ khách cùng số này. Tìm số ở ô phía trên rồi chọn đúng khách.'],
+    khac: ['#b54708', 'Số này đang nằm trong danh bạ của ' + h(tt.ten || 'khách khác') + '. Tìm số ở ô phía trên rồi chọn khách đó nếu đúng.'],
+    sai: ['#b3261e', 'Số điện thoại chưa đúng nên chưa tìm được khách. Cần 10 số di động, bắt đầu bằng số 0.'],
+    loi: ['#b3261e', 'Chưa kiểm tra được số này: ' + h(tt.ten || 'lỗi kết nối') + '. Hoá đơn vẫn lưu được.']
+  }[tt.loai];
+  return '<div style="font-size:13px;line-height:1.45;margin-top:6px;color:' + cau[0] + '">' + cau[1] + '</div>';
+}
+function posSdtBaoVe() {
+  var o = document.getElementById('posSdtBao');
+  if (o) o.innerHTML = posSdtBaoHtml();
+}
+function posSdtDat(loai, them) {
+  posSdtTt = Object.assign({ so: String(posDon.sdt || '').replace(/\D/g, '').slice(-9), loai: loai }, them || {});
+  posSdtBaoVe();
+}
+
 async function posGanKhachTheoSdt(gt) {
   posDoc();
   if (posDon.khach_ma || (posDon.khach_no && posDon.khach_no.ma)) return;
   var duoi = posDuoiSdt(gt);
-  if (!duoi) return;
-  var kq;
-  try { kq = await api('vagabond.cong_no.tim_khach', { tu_khoa: duoi }); } catch (e) { return; }
-  var khop = ((kq && kq.khach) || []).filter(function (k) { return posDuoiSdt(k.mobile_no) === duoi; });
-  if (khop.length !== 1) return;
+  if (!duoi || !pbSoMoi(gt)) return posSdtDat(String(gt || '').trim() ? 'sai' : '');
+  var kq, loi = null;
+  try { kq = await api('vagabond.cong_no.tim_khach', { tu_khoa: duoi }); } catch (e) { loi = e; }
+  var ds = (kq && kq.khach) || [];
+  var khop = ds.filter(function (k) { return posDuoiSdt(k.mobile_no) === duoi; });
   /* Trong luc cho may chu, thu ngan co the da chon khach khac: khong de. */
   if (posDon.khach_ma || (posDon.khach_no && posDon.khach_no.ma)) return;
   /* Codex #493 vong 9: thu ngan co the da sua so trong luc cho, va cau tra loi
@@ -32353,6 +32420,9 @@ async function posGanKhachTheoSdt(gt) {
      khong thi bo cau tra loi nay, cau cua so moi se tu gan. */
   posDoc();
   if (posDuoiSdt(posDon.sdt) !== duoi) return;
+  if (loi) return posSdtDat('loi', { ten: errMsg(loi) });
+  if (khop.length > 1) return posSdtDat('nhieu', { n: khop.length });
+  if (!khop.length) return ds.length ? posSdtDat('khac', { ten: ds[0].customer_name || ds[0].name }) : posSdtDat('moi');
   posDiemDat();
   posDon.khach_ma = khop[0].name;
   posDon.ten = khop[0].customer_name || khop[0].name;
