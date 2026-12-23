@@ -354,9 +354,6 @@ def sua_cong_thuc_da_duyet(ten_ds=None):
 		fields=["name"], limit_page_length=0)]
 	cap = [(d.parent, d.bom_no) for d in frappe.get_all("BOM Item", filters={"parenttype": "BOM",
 		"parent": ["in", dang], "bom_no": ["!=", ""]}, fields=["parent", "bom_no"], limit_page_length=0)]
-	for ten in thu_tu_dung_lai_cha(list(ra), cap):
-		doc = frappe.get_doc("BOM", ten)
-		# Giá dòng BTP đổi nguồn (giá tồn thay giá công thức con) rồi mới chép vào bảng nổ.
-		doc.update_cost(update_parent=False, from_child_bom=True, update_hour_rate=False, save=True)
-		doc.update_exploded_items(save=True)
+	for ten in ra:
+		frappe.get_doc("BOM", ten).update_exploded_items(save=True)
 	return ra
