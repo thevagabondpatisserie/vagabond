@@ -11,7 +11,21 @@
   "khoa",
   "email",
   "lan_link",
-  "lan_cuoi"
+  "lan_cuoi",
+  "cb_xm",
+  "xm_email",
+  "xm_sdt",
+  "xm_duyet",
+  "xm_duyet_luc",
+  "cho_email",
+  "cho_sdt",
+  "cho_nguoi",
+  "cho_luc",
+  "ma_bam",
+  "ma_han",
+  "ma_sai",
+  "ma_dem",
+  "ma_tu"
  ],
  "fields": [
   {
@@ -55,11 +69,88 @@
    "fieldtype": "Datetime",
    "label": "Lần mở gần nhất",
    "in_list_view": 1
+  },
+  {
+   "fieldname": "cb_xm",
+   "fieldtype": "Section Break",
+   "label": "Người nhận mã xác nhận"
+  },
+  {
+   "fieldname": "xm_email",
+   "fieldtype": "Data",
+   "label": "Email đã duyệt"
+  },
+  {
+   "fieldname": "xm_sdt",
+   "fieldtype": "Data",
+   "label": "Số Zalo đã duyệt"
+  },
+  {
+   "fieldname": "xm_duyet",
+   "fieldtype": "Link",
+   "label": "Người duyệt",
+   "options": "User"
+  },
+  {
+   "fieldname": "xm_duyet_luc",
+   "fieldtype": "Datetime",
+   "label": "Duyệt lúc"
+  },
+  {
+   "fieldname": "cho_email",
+   "fieldtype": "Data",
+   "label": "Email chờ duyệt"
+  },
+  {
+   "fieldname": "cho_sdt",
+   "fieldtype": "Data",
+   "label": "Số Zalo chờ duyệt"
+  },
+  {
+   "fieldname": "cho_nguoi",
+   "fieldtype": "Link",
+   "label": "Người đề nghị",
+   "options": "User"
+  },
+  {
+   "fieldname": "cho_luc",
+   "fieldtype": "Datetime",
+   "label": "Đề nghị lúc"
+  },
+  {
+   "fieldname": "ma_bam",
+   "fieldtype": "Data",
+   "label": "Mã đang chờ, bản băm",
+   "hidden": 1
+  },
+  {
+   "fieldname": "ma_han",
+   "fieldtype": "Datetime",
+   "label": "Mã hết hạn",
+   "hidden": 1
+  },
+  {
+   "fieldname": "ma_sai",
+   "fieldtype": "Int",
+   "label": "Số lần nhập sai",
+   "hidden": 1
+  },
+  {
+   "fieldname": "ma_dem",
+   "fieldtype": "Int",
+   "label": "Số mã đã gửi trong 30 phút",
+   "hidden": 1
+  },
+  {
+   "fieldname": "ma_tu",
+   "fieldtype": "Datetime",
+   "label": "Đếm từ lúc",
+   "hidden": 1
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-22 23:50:00.000000",
+ "modified": "2026-12-23 08:30:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Cong NCC",

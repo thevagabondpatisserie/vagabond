@@ -14,6 +14,7 @@ import zipfile
 
 from vagabond import doi_chieu_ncc_thuan as t
 from vagabond import ten_mien as mien
+from vagabond import xac_minh_ncc as xm
 from vagabond.khung.kiem_thu.nen import ca, dung, la
 
 GOI = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -143,14 +144,14 @@ def _mien():
 def _cua():
 	cay = ast.parse(_doc("cong_ncc.py"))
 	mo = [f for f in cay.body if isinstance(f, ast.FunctionDef) and any("whitelist" in ast.dump(d) for d in f.decorator_list)]
-	la("sáu cửa", sorted(f.name for f in mo), ["bao_lech", "du_lieu", "gui_lai_link", "nop_tep", "tai_bien_ban", "xac_nhan"])
+	la("tám cửa", sorted(f.name for f in mo), ["bao_lech", "du_lieu", "gui_lai_link", "gui_ma", "khong_phai_toi", "nop_tep", "tai_bien_ban", "xac_nhan"])
 	for f in mo:
 		tt = " ".join(ast.unparse(d) for d in f.decorator_list)
 		dung("%s: POST, có giới hạn lượt" % f.name, "methods=['POST']" in tt and "rate_limit(" in tt)
 		if f.name != "gui_lai_link":
 			than = [ast.unparse(x) for x in f.body if not (isinstance(x, ast.Expr) and isinstance(x.value, ast.Constant))]
 			la("%s kiểm mã đầu tiên" % f.name, than[:2], ["c = _cong(ma)", "if not c:\n    return LINK_SAI"])
-	for p in ("cong_ncc.py", "doi_chieu_ncc.py"):
+	for p in ("cong_ncc.py", "doi_chieu_ncc.py", "xac_minh_ncc.py"):
 		ma = _doc(p)
 		la("%s không tạo hay duyệt chứng từ kế toán" % p, re.findall(r"\.submit\(|\.cancel\(|new_doc\(|make_gl|\"doctype\": \"(?:Journal Entry|Payment Entry|Purchase Invoice)\"", ma), [])
 	dung("mã link sau dấu #, không lên máy chủ khi mở trang", '"https://%s/#%s%s"' in _doc("doi_chieu_ncc.py"))
@@ -160,7 +161,27 @@ def _cua():
 @ca("v977 không tự gửi ra ngoài: không có lịch chạy nào gọi tới đối chiếu công nợ")
 def _lich():
 	h = _doc("hooks.py")
-	la("trong hooks chỉ có bộ dựng trang", re.findall(r"vagabond\.(?:doi_chieu_ncc|cong_ncc)[\w.]*", h), ["vagabond.cong_ncc.TrangCongNCC"])
+	la("trong hooks chỉ có bộ dựng trang", re.findall(r"vagabond\.(?:doi_chieu_ncc|cong_ncc|xac_minh_ncc)[\w.]*", h), ["vagabond.cong_ncc.TrangCongNCC"])
+
+
+@ca("v977 mã xác nhận: đúng mới qua, hết hạn, đã dùng, sai 5 lần đều chặn; tối đa 5 mã mỗi 30 phút")
+def _ma_xn():
+	bg = dt.datetime(2027, 1, 3, 9, 0)
+	c = {"ma_bam": "dung", "ma_han": bg + dt.timedelta(minutes=1), "ma_sai": 4}
+	la("kết luận", [xm.ket_luan_ma(dict(c, **k), b, bg) for k, b in (({}, "dung"), ({}, "khac"), ({"ma_sai": 5}, "dung"), ({"ma_han": bg}, "dung"), ({"ma_han": None}, "dung"), ({"ma_bam": ""}, ""), ({"ma_bam": None}, "dung"))],
+		["", "ma_sai", "ma_sai_nhieu", "ma_het_han", "ma_het_han", "ma_het_han", "ma_het_han"])
+	la("đếm trong 30 phút", [xm.dem_luot({"ma_dem": 5, "ma_tu": bg - dt.timedelta(minutes=p)}, bg)[0] for p in (0, 29, 30)] + [xm.dem_luot({}, bg)[0]], [5, 5, 0, 0])
+
+
+@ca("v977 người nhận mã: người đề nghị không tự duyệt; đề nghị vừa bị sửa thì phải xem lại; địa chỉ hiện ra ngoài đã che")
+def _nguoi_nhan():
+	c = {"cho_nguoi": "mua@example.com", "cho_email": "a@example.com", "cho_sdt": ""}
+	la("người khác duyệt được", xm.loi_duyet(c, "a@example.com", "", "ke-toan@example.com"), "")
+	dung("tự duyệt bị chặn", "không tự duyệt" in xm.loi_duyet(c, "a@example.com", "", "mua@example.com"))
+	dung("email đã đổi", "vừa được sửa" in xm.loi_duyet(c, "cu@example.com", "", "ke-toan@example.com"))
+	dung("số đã đổi", "vừa được sửa" in xm.loi_duyet(dict(c, cho_sdt="900000111"), "a@example.com", "", "ke-toan@example.com"))
+	dung("không còn đề nghị", "Không còn" in xm.loi_duyet({}, "", "", "ke-toan@example.com"))
+	la("che", [xm.che_email("ketoan@example.com"), xm.che_email("abc@example.com"), xm.che_email(""), xm.che_sdt("900000111"), xm.che_sdt("")], ["ke***@example.com", "a***@example.com", "", "090 *** 111", ""])
 
 
 @ca("v977 hai doctype chỉ quản trị đọc, không ai sửa tay; mô-đun chặn lưu ngoài mã app")

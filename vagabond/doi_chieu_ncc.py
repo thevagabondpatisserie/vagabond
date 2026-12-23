@@ -204,7 +204,12 @@ def danh_sach(cong_ty=None, ky=None, trang_thai="", nhom="", tu_khoa="", trang=0
 	hn = getdate(nowdate())
 	return {"dong": ra[dau:dau + MOI_TRANG], "so": len(ra), "con_nua": dau + MOI_TRANG < len(ra), "dem": dem, "tong": tong,
 		"cong_ty": co.name if co else "", "cac_cong_ty": [c.name for c in cty], "cac_nhom": sorted({r["nhom"] for r in ds}),
-		"ky": k, "ten_ky": x[2], "den": str(x[1]), "het_ky": int(t.het_ky(x[1], hn)), "cac_ky": t.cac_ky(hn)[0]}
+		"ky": k, "ten_ky": x[2], "den": str(x[1]), "het_ky": int(t.het_ky(x[1], hn)), "cac_ky": t.cac_ky(hn)[0], "cho_duyet": _so_cho_duyet(co)}
+
+
+def _so_cho_duyet(co):
+	from vagabond import xac_minh_ncc
+	return xac_minh_ncc.so_cho(co)
 
 
 def _email_mac_dinh(ncc, da_luu=""):
@@ -231,15 +236,18 @@ def chi_tiet(cong_ty=None, ky=None, ncc=None, ma=None):
 	n = _ncc_duoc_xem(ncc)
 	bb = frappe.db.get_value(DT, {"cong_ty": co.name, "ky": k, "ncc": ncc}, "*", as_dict=True)
 	khoi = doc_so(co.name, x[0], x[1], ncc).get(ncc) or []
-	c = frappe.db.get_value(DT_CONG, {"ncc": ncc, "cong_ty": co.name}, ["email", "lan_cuoi"], as_dict=True) or {}
+	c = frappe.db.get_value(DT_CONG, {"ncc": ncc, "cong_ty": co.name}, ["name", "email", "lan_cuoi"], as_dict=True) or {}
 	hn = getdate(nowdate())
 	ra = _dong(n, khoi, bb, hn)
 	ra.update({"cong_ty": co.name, "ky": k, "ten_ky": x[2], "tu": str(x[0]), "den": str(x[1]), "het_ky": int(t.het_ky(x[1], hn)), "khoi": khoi,
 		"email": _email_mac_dinh(ncc, c.get("email")), "han_moi": str(t.han_tra_loi(x[1], hn)), "co_link": int(bool(c))})
+	from vagabond import xac_minh_ncc
+	ra["xm"] = xac_minh_ncc.cua_mot(c.get("name"))
 	if bb:
 		ra.update({"nguoi_gui": frappe.utils.get_fullname(bb.nguoi_gui) if bb.nguoi_gui else "", "phan_hoi": bb.phan_hoi or "", "ten_nguoi": bb.ten_nguoi or "",
 			"chuc_vu": bb.chuc_vu or "", "ghi_chu": bb.ghi_chu or "", "tong_luu": _tong_luu(bb) if bb.trang_thai == t.XONG else None,
-			"tep": [{"ma": f["ma"], "ten": f["ten"], "luc": f["luc"]} for f in _doc_tep(bb)]})
+			"tep": [{"ma": f["ma"], "ten": f["ten"], "luc": f["luc"]} for f in _doc_tep(bb)],
+			"xn": {"kenh": bb.xn_kenh or "", "noi": bb.xn_noi or "", "ip": bb.xn_ip or "", "may": bb.xn_may or ""}})
 	return ra
 
 
@@ -261,7 +269,7 @@ def _thu(bb, ten, khoi, duong):
 		than += k.cap([("Còn lại đến %s" % den, k.h(t.tien(0)))])
 	if not het:
 		than += k.doan("Kỳ chưa kết thúc nên đây là số tạm tính đến hôm nay. Nút xác nhận mở sau ngày %s, số trên trang tự cập nhật." % den)
-	than += k.doan("Quý công ty mở trang dưới đây để xem từng hoá đơn, từng lần thanh toán rồi bấm xác nhận. Trang không cần tài khoản hay mật khẩu.")
+	than += k.doan("Quý công ty mở trang dưới đây để xem từng hoá đơn, từng lần thanh toán rồi bấm xác nhận. Trang không cần tài khoản hay mật khẩu, chỉ cần mã gửi về email hoặc Zalo khi xác nhận.")
 	nut = k.nut(duong, "Xem và xác nhận công nợ")
 	than += nut + k.doan("Số liệu có chênh lệch, quý công ty bấm Báo chênh lệch trên trang và gửi kèm bảng kê chi tiết.")
 	than += k.doan("Xin phản hồi trước ngày <b>%s</b>. Link này dành riêng cho quý công ty, xin không chuyển cho bên khác." % t.ngay_vn(bb.han))
@@ -320,9 +328,11 @@ def _gui(co, k, x, ncc, email=None, phan_hoi="", lan=None, bang_link=False, moi=
 		vet = "Chép link gửi nhà cung cấp." if bang_link else "Gửi email tới %s." % ", ".join(nhan)
 	bb.add_comment("Comment", vet + (" Trả lời: " + frappe.utils.escape_html(phan_hoi) if phan_hoi else ""))
 	if nhan:
-		cd = frappe.get_doc(DT_CONG, c.name)
+		cd = frappe.get_doc(DT_CONG, c.name, for_update=True)
 		cd.email = ", ".join(nhan)
 		luu(cd)
+		from vagabond import xac_minh_ncc
+		xac_minh_ncc.tu_de_nghi(c.name, nhan[0])
 		_gui_thu(bb, c, n.supplier_name, khoi, nhan)
 	return {"ok": 1, "link": link(c, bb.name)}
 
@@ -391,7 +401,7 @@ def doi_link(cong_ty=None, ncc=None):
 	if not frappe.db.exists(DT_CONG, {"ncc": ncc, "cong_ty": co.name}):
 		frappe.throw("Nhà cung cấp này chưa có link.")
 	c = cong(ncc, co.name)
-	cd = frappe.get_doc(DT_CONG, c.name)
+	cd = frappe.get_doc(DT_CONG, c.name, for_update=True)
 	cd.lan_link = cint(cd.lan_link) + 1
 	luu(cd)
 	cd.add_comment("Comment", "Đổi link, link cũ hết hiệu lực.")
@@ -445,6 +455,13 @@ def bien_ban_pdf(bb):
 	return "doi-chieu-cong-no-%s-%s.pdf" % (frappe.scrub(n.supplier_name or "")[:40].replace("_", "-") or "ncc", bb.ky), noi
 
 
+def _dong_bang_chung(bb):
+	from vagabond import xac_minh_ncc as x
+	noi = str(bb.get("xn_noi") or "")
+	che = x.che_email(noi) if "@" in noi else x.che_sdt(noi[1:])
+	return "<p>Xác nhận bằng mã một lần gửi tới %s.</p>" % che if che else ""
+
+
 def html_bien_ban(bb, khoi, ncc, cty, hom_nay):
 	"""Một tờ A4: hai bên, số tổng, từng chứng từ, ô ký. Không chạm hệ."""
 	from vagabond.hop_dong_pdf import khung_style
@@ -473,17 +490,18 @@ def html_bien_ban(bb, khoi, ncc, cty, hom_nay):
 		p.append("<p>Không có công nợ hay phát sinh trong kỳ.</p>")
 	if xong:
 		p.append("<p>Bên bán đã xác nhận trên trang đối chiếu công nợ lúc %s %s, người xác nhận: %s%s.</p>" % (str(bb.tra_loi_luc)[11:16], t.ngay_vn(bb.tra_loi_luc),
-			h(bb.ten_nguoi or ""), ", " + h(bb.chuc_vu) if bb.chuc_vu else ""))
+			h(bb.ten_nguoi or ""), ", " + h(bb.chuc_vu) if bb.chuc_vu else "") + _dong_bang_chung(bb))
 	p.append("<table class='k'><tr><td><b>ĐẠI DIỆN BÊN MUA</b><br>(ký, đóng dấu)</td><td><b>ĐẠI DIỆN BÊN BÁN</b><br>(ký, đóng dấu)</td></tr></table></body></html>")
 	return "".join(p)
 
 
 # ------------------------------------------------------------- báo Thu mua
 
-def bao_thu_mua(bb, tieu, dong, khoa):
-	"""Tin Zalo riêng cho người đã gửi, link mở thẳng đúng nhà cung cấp."""
+def bao_thu_mua(bb, tieu, dong, khoa, giu=False):
+	"""Tin Zalo riêng cho người đã gửi, link mở thẳng đúng nhà cung cấp. giu: tài khoản khác nhận, None là cả nhóm."""
 	from vagabond import kenh_zalo
 	from vagabond.nhan_su import link_app
 	ten = frappe.db.get_value("Supplier", bb.ncc, "supplier_name") or bb.ncc
+	u = bb.nguoi_gui if giu is False else giu
 	kenh_zalo.bao("viec", "cong_no", "%s: %s" % (tieu, ten), dong, link="%s/cong-no-phai-tra?mo=%s" % (link_app(), bb.name), khoa=khoa, nguoi="Thu mua",
-		nguon=bb.name, ma_tin="tm_ncc_doi_chieu", nguoi_giu=[[bb.nguoi_gui]] if bb.nguoi_gui else None)
+		nguon=bb.name, ma_tin="tm_ncc_doi_chieu", nguoi_giu=[[u]] if u else None)

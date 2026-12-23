@@ -14,9 +14,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v977
 - Đối chiếu công nợ với nhà cung cấp qua link
+- Duyệt người nhận mã xác nhận công nợ của nhà cung cấp
 - Nhà cung cấp báo lệch công nợ: xem và trả lời
-Mới: Máy lập biên bản đối chiếu công nợ từ sổ, gửi mỗi nhà cung cấp một link riêng; nhà cung cấp xem từng chứng từ, xác nhận hoặc báo lệch ngay trên trang web, không cần tài khoản. | Đối chiếu công nợ với nhà cung cấp qua link
+Mới: Máy lập biên bản đối chiếu công nợ từ sổ, gửi mỗi nhà cung cấp một link riêng để xem từng chứng từ, xác nhận bằng mã 6 số hoặc báo lệch. | Đối chiếu công nợ với nhà cung cấp qua link
 Việc Kế toán / Thu mua: Vào Công nợ phải trả, thẻ Đối chiếu công nợ, xem lại số từng nhà cung cấp rồi mới bấm gửi; nhà nào báo lệch thì kiểm chứng từ và bấm Trả lời và gửi lại. | Đối chiếu công nợ với nhà cung cấp qua link
+Việc Kế toán: Duyệt email, số Zalo nhận mã của từng nhà cung cấp; chưa duyệt thì họ chưa xác nhận được. | Duyệt người nhận mã xác nhận công nợ của nhà cung cấp
 
 ## v974
 - Xem, gửi thử và tạo mẫu tin Zalo

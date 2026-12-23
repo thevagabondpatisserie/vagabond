@@ -18,7 +18,9 @@ var KHOI = [{ tien_te: 'VND', dau: 0, phat_sinh: 55350000, thanh_toan: 36900000,
   { ngay: '2026-12-15', ngay_goc: '2026-12-14', loai: 'Hoá đơn', ma: 'HDM-26-12-0042', so_hd: '00000187', phat_sinh: 18450000, thanh_toan: 0, dieu_chinh: 0 }] }];
 var CT = Object.assign({}, LECH, { cong_ty: 'Công ty Mẫu', ky: '2026', ten_ky: 'Năm 2026', tu: '2026-01-01', den: '2026-12-31', het_ky: 1, khoi: KHOI, email: 'ketoan@example.com', han_moi: '2027-01-08', co_link: 1,
   nguoi_gui: 'Nhân viên Thu mua', phan_hoi: '', ten_nguoi: 'Trần Thị Mẫu', chuc_vu: 'Kế toán công nợ', ghi_chu: 'Hoá đơn số 00000201 ngày 28/12 chưa thấy trong danh sách.', tong_luu: null, tep: [{ ma: 'F1', ten: 'bang-ke-cong-no-2026.xlsx', luc: '2027-01-03 10:22' }] });
-var DU = { 'vagabond.doi_chieu_ncc.danh_sach': { message: DS }, 'vagabond.doi_chieu_ncc.chi_tiet': { message: CT },
+CT.xm = { ncc: 'N1', ten: CT.ten, email: '', sdt: '', cho: 1, cho_email: 'ketoan@example.com', cho_sdt: '900000111', nguoi_de_nghi: 'Nhân viên Thu mua', cua_toi: 0, khop_ho_so: 1, duoc_duyet: 1 };
+DS.cho_duyet = 2;
+var DU = { 'vagabond.xac_minh_ncc.ds_cho': { message: { dong: [CT.xm, Object.assign({}, CT.xm, { ncc: 'N2', ten: 'Công ty Bơ Sữa Mẫu Sài Gòn', cho_email: 'la@example.com', cho_sdt: '', khop_ho_so: 0 })] } }, 'vagabond.doi_chieu_ncc.danh_sach': { message: DS }, 'vagabond.doi_chieu_ncc.chi_tiet': { message: CT },
   'vagabond.cong_no_ncc.danh_sach': { message: { cong_ty: 'Công ty Mẫu', cac_cong_ty: ['Công ty Mẫu'], cac_nhom: [], ngay_doc: '2027-01-03', so_hd: 0, so_ncc: 0, tong_theo_tien: {}, dem: {}, con_nua: false, dong: [] } } };
 async function vao(t) {
   await t.click('.gt[data-nhom="KT"]').catch(function () {});
@@ -31,6 +33,8 @@ async function vao(t) {
 }
 async function ct(t) { await vao(t); await t.click('[data-dcmo="0"]'); await t.waitForSelector('#dcGui'); await t.waitForTimeout(400); }
 module.exports = [
+  { ten: 'dc-duyet', cho: '.gwrap', du_lieu: DU, mo: async function (t) { await vao(t); await t.click('#dcDuyet'); await t.waitForSelector('[data-dcduyet]'); await t.waitForTimeout(300); } },
+  { ten: 'dc-nhanma', cho: '.gwrap', du_lieu: DU, mo: async function (t) { await ct(t); await t.click('#dcNhanMa'); await t.waitForSelector('#dcXmEmail'); await t.waitForTimeout(300); } },
   { ten: 'dc-ds', cho: '.gwrap', du_lieu: DU, mo: vao },
   { ten: 'dc-ct', cho: '.gwrap', du_lieu: DU, mo: ct },
   { ten: 'dc-gui', cho: '.gwrap', du_lieu: DU, mo: async function (t) { await ct(t); await t.click('#dcGui'); await t.waitForSelector('#dcEmail'); await t.waitForTimeout(300); } }

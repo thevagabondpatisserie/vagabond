@@ -1,0 +1,312 @@
+"""v977 Chứng minh ĐÚNG nhà cung cấp là người xác nhận công nợ, không phải người lạ cầm link hay người của tiệm.
+
+Anh Việt 23/12/2026: "làm sao để biết được là của bên kia đã đối chiếu chứ không phải của một hacker đối
+chiếu hay là mình tự đi đối chiếu". Có link thì chỉ xem và báo lệch được. Muốn XÁC NHẬN phải có đủ:
+
+1. Mã 6 số gửi tới email hoặc Zalo ĐÃ DUYỆT của nhà cung cấp. Mã gắn với đúng biên bản, đúng số tiền và đúng
+   người nhận; sổ đổi hay đổi người nhận thì mã cũ hết dùng.
+2. Người nhận mã do Thu mua đề nghị, người KHÁC có vai kế toán duyệt. Email, số điện thoại của tài khoản
+   hay nhân viên tiệm bị từ chối. Không ai một mình vừa đặt người nhận vừa duyệt.
+3. Biên bản gửi về email đã duyệt ngay sau khi xác nhận; trang có nút báo không phải họ xác nhận.
+
+Không chặn được: hộp thư của nhà cung cấp bị chiếm, hoặc người của hai bên cùng gian lận.
+Mã nằm ở dòng link (Vagabond Cong NCC), chỉ lưu bản băm. Khoá luôn theo thứ tự dòng link rồi tới biên bản.
+"""
+import datetime
+import re
+import secrets
+
+MA_SONG_PHUT = 10
+MA_SAI_TOI_DA = 5
+MA_MOI_30_PHUT = 5
+EMAIL, ZALO = "email", "zalo"
+MIEN_TIEM = "thevagabondpatisserie.com"
+CAU_KHONG_PHAI = "Nhà cung cấp báo: không phải quý công ty đã xác nhận lần này."
+
+
+# ------------------------------------------------------------- thuần
+
+def che_email(e):
+	"""ketoan@cty.vn -> ke***@cty.vn, đủ để chủ hộp thư nhận ra mà người lạ không biết trọn địa chỉ."""
+	ten, _, mien = str(e or "").partition("@")
+	return "%s***@%s" % (ten[:2] if len(ten) > 3 else ten[:1], mien) if ten and mien else ""
+
+
+def che_sdt(so9):
+	return "0%s *** %s" % (so9[:2], so9[-3:]) if len(str(so9 or "")) == 9 else ""
+
+
+def ket_luan_ma(c, bam, bay_gio):
+	"""Đối mã với dòng link ĐÃ KHOÁ: "" là đúng, còn lại là lý do."""
+	if not c.get("ma_bam") or not c.get("ma_han") or c["ma_han"] <= bay_gio:
+		return "ma_het_han"
+	if int(c.get("ma_sai") or 0) >= MA_SAI_TOI_DA:
+		return "ma_sai_nhieu"
+	return "" if secrets.compare_digest(str(c["ma_bam"]), str(bam)) else "ma_sai"
+
+
+def dem_luot(c, bay_gio):
+	"""(số mã đã gửi, mốc bắt đầu) trong cửa sổ 30 phút hiện tại."""
+	tu = c.get("ma_tu")
+	if not tu or bay_gio - tu >= datetime.timedelta(minutes=30):
+		return 0, bay_gio
+	return int(c.get("ma_dem") or 0), tu
+
+
+def loi_duyet(c, email, sdt, nguoi):
+	"""Câu chặn khi duyệt người nhận mã, "" là duyệt được. Đối với đúng cái người duyệt đang nhìn thấy."""
+	if not c.get("cho_nguoi"):
+		return "Không còn đề nghị nào chờ duyệt. Tải lại màn."
+	if (c.get("cho_email") or "") != (email or "") or (c.get("cho_sdt") or "") != (sdt or ""):
+		return "Người nhận mã vừa được sửa. Tải lại màn rồi xem lại."
+	if c["cho_nguoi"] == nguoi:
+		return "Bạn là người đề nghị nên không tự duyệt được. Nhờ người khác ở bộ phận Kế toán duyệt."
+	return ""
+
+
+# ------------------------------------------------------------- phần chạm Frappe
+
+import frappe  # noqa: E402
+from frappe.utils import cint  # noqa: E402
+
+from vagabond import doi_chieu_ncc as dc  # noqa: E402
+from vagabond import doi_chieu_ncc_thuan as t  # noqa: E402
+
+COT = "name, ncc, cong_ty, email, lan_link, xm_email, xm_sdt, xm_duyet, xm_duyet_luc, cho_email, cho_sdt, cho_nguoi, cho_luc, ma_bam, ma_han, ma_sai, ma_dem, ma_tu"
+
+
+def _bay_gio():
+	return frappe.utils.now_datetime().replace(microsecond=0)
+
+
+def khoa_dong(ten):
+	r = frappe.db.sql("select %s from `tab%s` where name=%%s for update" % (COT, dc.DT_CONG), (ten,), as_dict=True)
+	return r[0] if r else None
+
+
+def _ghi(ten, **kw):
+	frappe.db.set_value(dc.DT_CONG, ten, kw)
+
+
+def _vet(ten, cau):
+	frappe.get_doc(dc.DT_CONG, ten).add_comment("Comment", frappe.utils.escape_html(cau))
+
+
+def _bam(c, bb, dau, kenh, noi, ma):
+	from vagabond.dang_nhap import _bam as b
+	return b("xm-ncc:%s:%s:%s:%s:%s:%s" % (c.name, bb, dau, kenh, noi, ma))
+
+
+def cua_tiem(email, sdt):
+	"""Email hay số này là của tài khoản, nhân viên tiệm. Người của mình không nhận hộ mã của nhà cung cấp."""
+	from vagabond.dang_nhap_nv import chin_so
+	if email:
+		mien = email.split("@")[-1]
+		if mien == MIEN_TIEM or mien.endswith("." + MIEN_TIEM) or frappe.db.exists("User", {"email": email}) or frappe.db.exists("User", email):
+			return True
+		for cot in ("personal_email", "company_email", "prefered_email"):
+			if frappe.db.exists("Employee", {cot: email}):
+				return True
+		if frappe.db.exists("Vagabond Ho So Nhan Su", {"email": email}):
+			return True
+	if sdt:
+		so = frappe.get_all("User", filters={"mobile_no": ["is", "set"]}, pluck="mobile_no", limit_page_length=0) + \
+			frappe.get_all("Employee", filters={"cell_number": ["is", "set"]}, pluck="cell_number", limit_page_length=0) + \
+			frappe.get_all("Vagabond Ho So Nhan Su", filters={"sdt": ["is", "set"]}, pluck="sdt", limit_page_length=0)
+		return any(chin_so(s) == sdt for s in so)
+	return False
+
+
+def _dat(c, email, sdt):
+	_ghi(c.name, cho_email=email, cho_sdt=sdt, cho_nguoi=frappe.session.user, cho_luc=_bay_gio())
+	_vet(c.name, "Đề nghị người nhận mã: %s." % ", ".join(x for x in (email, "0" + sdt if sdt else "") if x))
+
+
+def tu_de_nghi(ten, email):
+	"""Gửi thư lần đầu: lấy luôn email đó làm đề nghị, để Thu mua không phải gõ hai lần. Vẫn phải có người khác duyệt."""
+	c = khoa_dong(ten)
+	if c and not (c.xm_email or c.xm_sdt or c.cho_nguoi) and not cua_tiem(email, ""):
+		_dat(c, email, "")
+
+
+def _mo(cong_ty, ncc):
+	_cty, co = dc._cong_ty(cong_ty)
+	if not co:
+		frappe.throw("Chọn công ty.")
+	dc._ncc_duoc_xem(ncc)
+	return khoa_dong(dc.cong(ncc, co.name).name)
+
+
+@frappe.whitelist(methods=["POST"])
+def de_nghi(cong_ty=None, ncc=None, email="", sdt=""):
+	"""Thu mua đặt hoặc đổi người nhận mã. Người đang dùng giữ nguyên tới khi đề nghị mới được duyệt."""
+	from vagabond.dang_nhap_nv import chin_so
+	from vagabond.thu_ncc import tach_email
+	c = _mo(cong_ty, ncc)
+	try:
+		ds = tach_email(email or "")
+	except ValueError as e:
+		frappe.throw(str(e))
+	if len(ds) > 1:
+		frappe.throw("Chỉ một email nhận mã.")
+	e, so = ds[0] if ds else "", chin_so(sdt)
+	if str(sdt or "").strip() and not so:
+		frappe.throw("Số Zalo chưa đúng. Nhập số di động 10 số.")
+	if not e and not so:
+		frappe.throw("Nhập email hoặc số Zalo của nhà cung cấp.")
+	if cua_tiem(e, so):
+		frappe.throw("Email hoặc số này là của tài khoản, nhân viên The Vagabond. Nhập của nhà cung cấp.")
+	if not c.cho_nguoi and (c.xm_email or "", c.xm_sdt or "") == (e, so):
+		frappe.throw("Người nhận mã này đã được duyệt rồi.")
+	_dat(c, e, so)
+	return {"ok": 1}
+
+
+def duoc_duyet():
+	from vagabond import ho_so_tt as hs
+	return bool(hs.VAI_FIN & hs._vai())
+
+
+@frappe.whitelist(methods=["POST"])
+def duyet(cong_ty=None, ncc=None, email="", sdt="", dong_y=1):
+	"""Kế toán duyệt hoặc bỏ đề nghị. email, sdt: đúng cái đang hiện trên màn người duyệt."""
+	c = _mo(cong_ty, ncc)
+	if not duoc_duyet():
+		frappe.throw("Chỉ Kế toán duyệt được người nhận mã của nhà cung cấp.")
+	loi = loi_duyet(c, email, sdt, frappe.session.user if cint(dong_y) else "")
+	if loi:
+		frappe.throw(loi)
+	trong = {"cho_email": "", "cho_sdt": "", "cho_nguoi": None, "cho_luc": None}
+	if not cint(dong_y):
+		_ghi(c.name, **trong)
+		_vet(c.name, "Không duyệt người nhận mã.")
+		return {"ok": 1}
+	if cua_tiem(c.cho_email, c.cho_sdt):  # đề nghị trước, hôm nay mới thành số của nhân viên
+		frappe.throw("Email hoặc số này là của tài khoản, nhân viên The Vagabond. Bấm Không duyệt.")
+	_ghi(c.name, xm_email=c.cho_email or "", xm_sdt=c.cho_sdt or "", xm_duyet=frappe.session.user, xm_duyet_luc=_bay_gio(), ma_bam="", ma_han=None, **trong)
+	_vet(c.name, "Duyệt người nhận mã: %s." % ", ".join(x for x in (c.cho_email, "0" + c.cho_sdt if c.cho_sdt else "") if x))
+	return {"ok": 1}
+
+
+def _hien(c, them=None):
+	"""Một dòng cho màn trong app: đang dùng gì, đang chờ duyệt gì, email có nằm trên hồ sơ nhà cung cấp không."""
+	from vagabond.thu_ncc import dia_chi_ncc
+	try:
+		ho_so = dia_chi_ncc(c.ncc)
+	except ValueError:
+		ho_so = []
+	ten = lambda u: frappe.utils.get_fullname(u) if u else ""
+	return dict({"ncc": c.ncc, "email": c.xm_email or "", "sdt": c.xm_sdt or "", "nguoi_duyet": ten(c.xm_duyet), "cho_email": c.cho_email or "", "cho_sdt": c.cho_sdt or "",
+		"cho": int(bool(c.cho_nguoi)), "nguoi_de_nghi": ten(c.cho_nguoi), "cua_toi": int(c.cho_nguoi == frappe.session.user), "khop_ho_so": int(bool(c.cho_email) and c.cho_email in ho_so)}, **(them or {}))
+
+
+def cua_mot(ten):
+	r = frappe.db.sql("select %s from `tab%s` where name=%%s" % (COT, dc.DT_CONG), (ten or "",), as_dict=True)
+	return dict(_hien(r[0]) if r else {"cho": 0, "email": "", "sdt": ""}, duoc_duyet=int(duoc_duyet()))
+
+
+def _dang_cho(co):
+	"""Đề nghị chờ duyệt của các nhà cung cấp tài khoản này được xem (get_list giữ User Permission)."""
+	r = frappe.db.sql("select %s from `tab%s` where cong_ty=%%s and ifnull(cho_nguoi,'')!='' order by cho_luc" % (COT, dc.DT_CONG), (co.name,), as_dict=True)
+	ten = {n.name: n.supplier_name for n in frappe.get_list("Supplier", filters={"name": ["in", [x.ncc for x in r] or [""]]}, fields=["name", "supplier_name"], limit_page_length=0)}
+	return [(x, ten[x.ncc]) for x in r if x.ncc in ten]
+
+
+def so_cho(co):
+	return len(_dang_cho(co)) if co and duoc_duyet() else 0
+
+
+@frappe.whitelist()
+def ds_cho(cong_ty=None):
+	_cty, co = dc._cong_ty(cong_ty)
+	if not co or not duoc_duyet():
+		frappe.throw("Chỉ Kế toán duyệt được người nhận mã của nhà cung cấp.")
+	return {"dong": [_hien(c, {"ten": ten}) for c, ten in _dang_cho(co)]}
+
+
+# ------------------------------------------------------------- trang nhà cung cấp
+
+def kenh_cua(c):
+	"""Nơi nhận mã đã duyệt, che bớt, cho trang ngoài."""
+	r = frappe.db.get_value(dc.DT_CONG, c.name, ["xm_email", "xm_sdt"], as_dict=True) or {}
+	return [{"k": k, "noi": noi} for k, noi in ((EMAIL, che_email(r.get("xm_email"))), (ZALO, che_sdt(r.get("xm_sdt")))) if noi]
+
+
+def _noi(c, kenh):
+	return c.xm_sdt if kenh == ZALO else c.xm_email if kenh == EMAIL else ""
+
+
+def phat_ma(ten, bb, dau, kenh):
+	"""Gửi mã cho đúng biên bản, đúng số. Khoá dòng link rồi mới đếm. Không bao giờ trả mã về trình duyệt."""
+	c = khoa_dong(ten)
+	noi = _noi(c, kenh)
+	if not noi:
+		return {"ok": 0, "ly_do": "chua_lien_he"}
+	bg = _bay_gio()
+	so, tu = dem_luot(c, bg)
+	if so >= MA_MOI_30_PHUT:
+		return {"ok": 0, "ly_do": "gui_nhieu"}
+	ma = "".join(secrets.choice("0123456789") for _ in range(6))
+	_ghi(c.name, ma_bam=_bam(c, bb, dau, kenh, noi, ma), ma_han=bg + datetime.timedelta(minutes=MA_SONG_PHUT), ma_sai=0, ma_dem=so + 1, ma_tu=tu)
+	if not _gui(c, kenh, noi, ma):
+		return {"ok": 0, "ly_do": "khong_gui_duoc"}
+	return {"ok": 1, "noi": che_sdt(noi) if kenh == ZALO else che_email(noi)}
+
+
+def _gui(c, kenh, noi, ma):
+	if kenh == ZALO:
+		from vagabond import dang_nhap, kenh_khach
+		cf = dang_nhap.cfg()
+		so84 = "84" + noi
+		return kenh_khach.gui_otp(cf, so84, ma, lambda: dang_nhap._gui_zns(cf, so84, ma), kenh_khach.ZALO)[0] != kenh_khach.KHONG
+	frappe.enqueue("vagabond.xac_minh_ncc.gui_thu_ma", queue="short", email=noi, ncc=c.ncc, ma=ma, enqueue_after_commit=True)
+	return True
+
+
+def gui_thu_ma(email, ncc, ma):
+	from vagabond import thu_khung as k
+	than = k.doan("Kính gửi <b>%s</b>," % k.h(frappe.db.get_value("Supplier", ncc, "supplier_name") or "quý công ty")) + \
+		k.doan("Mã để xác nhận công nợ với The Vagabond Pâtisserie:") + k.o_kem('<span style="font-size:28px;font-weight:700;letter-spacing:6px">%s</span>' % k.h(ma)) + \
+		k.doan("Mã dùng được trong %d phút, một lần. Chỉ nhập mã trên trang của The Vagabond, không đọc mã cho ai, kể cả nhân viên The Vagabond." % MA_SONG_PHUT) + \
+		k.doan("Nếu quý công ty không yêu cầu mã này, xin bỏ qua thư và báo bộ phận Thu mua.")
+	frappe.sendmail(recipients=[email], subject="[THE VAGABOND] Mã xác nhận công nợ", now=True,
+		message=k.khung("Mã xác nhận công nợ", than, chan="ncc", nhan="Đối chiếu công nợ", banner="doi_chieu_cong_no"))
+
+
+def doi_ma(c, bb, dau, kenh, ma):
+	"""c: dòng link đã khoá. "" là đúng và mã đã dùng xong; sai thì đếm, lý do trả về cho trang."""
+	noi, so = _noi(c, kenh), re.sub(r"\D", "", str(ma or ""))
+	if not noi:
+		return "chua_lien_he"
+	if len(so) != 6:
+		return "ma_sai"
+	ly = ket_luan_ma(c, _bam(c, bb, dau, kenh, noi, so), _bay_gio())
+	if ly == "ma_sai":
+		_ghi(c.name, ma_sai=cint(c.ma_sai) + 1)
+	if not ly:
+		_ghi(c.name, ma_bam="", ma_han=None)
+	return ly
+
+
+def dau_vet(c, kenh):
+	"""Ghi kèm lời xác nhận: mã tới đâu, bấm từ đâu."""
+	req = getattr(frappe.local, "request", None)
+	noi = _noi(c, kenh)
+	return {"xn_kenh": "Zalo" if kenh == ZALO else "Email", "xn_noi": "0" + noi if kenh == ZALO else noi, "xn_ip": str(getattr(frappe.local, "request_ip", "") or "")[:60],
+		"xn_may": str(req.headers.get("User-Agent") or "")[:140] if req else ""}
+
+
+def gui_bien_nhan(bb):
+	"""Biên bản vừa xác nhận về ĐÚNG email đã duyệt, để chủ hộp thư biết ngay nếu người khác bấm."""
+	from vagabond import thu_khung as k
+	doc = frappe.get_doc(dc.DT, bb)
+	c = frappe.db.get_value(dc.DT_CONG, {"ncc": doc.ncc, "cong_ty": doc.cong_ty}, ["name", "lan_link", "xm_email"], as_dict=True)
+	if doc.trang_thai != t.XONG or not c or not c.xm_email:
+		return 0
+	ten, noi = dc.bien_ban_pdf(doc)
+	than = k.doan("Kính gửi quý công ty,") + k.doan("The Vagabond Pâtisserie đã nhận xác nhận công nợ đến hết %s. Người xác nhận: <b>%s</b>, lúc %s %s. Biên bản đính kèm thư này." % (
+		t.ngay_vn(doc.den_ngay), k.h(doc.ten_nguoi or ""), str(doc.tra_loi_luc)[11:16], t.ngay_vn(doc.tra_loi_luc)))
+	than += k.doan("Nếu <b>không phải</b> quý công ty xác nhận, xin mở trang dưới đây và bấm Không phải chúng tôi xác nhận.") + k.nut(dc.link(c, doc.name), "Mở biên bản")
+	frappe.sendmail(recipients=[c.xm_email], subject="[THE VAGABOND] Đã nhận xác nhận công nợ", now=True, attachments=[{"fname": ten, "fcontent": noi}],
+		message=k.khung("Đã nhận xác nhận công nợ", than, chan="ncc", nhan="Đối chiếu công nợ", banner="doi_chieu_cong_no"), reference_doctype=dc.DT, reference_name=doc.name)
+	return 1

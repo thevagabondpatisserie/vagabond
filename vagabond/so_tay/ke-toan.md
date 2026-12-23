@@ -404,7 +404,7 @@ Từ khoá: đối chiếu công nợ, xác nhận công nợ, biên bản đố
 |---|---|---|
 | Thu mua, Kế toán | Công nợ phải trả (/cong-no-phai-tra), thẻ [[Đối chiếu công nợ]] | [[Gửi email đối chiếu]] |
 
-Máy lập biên bản từ sổ cho từng nhà cung cấp. Nhà cung cấp mở link riêng ở supplier.thevagabondpatisserie.com để xác nhận hoặc báo lệch, không cần tài khoản.
+Máy lập biên bản từ sổ cho từng nhà cung cấp. Nhà cung cấp mở link riêng ở supplier.thevagabondpatisserie.com để xác nhận bằng mã 6 số hoặc báo lệch.
 
 **Các bước**
 1. Mở Công nợ phải trả, chọn thẻ [[Đối chiếu công nợ]], chọn kỳ [[Năm nay]], [[Năm trước]], [[Tháng này]] hoặc [[Tháng trước]].
@@ -424,6 +424,25 @@ Máy lập biên bản từ sổ cho từng nhà cung cấp. Nhà cung cấp m�
 - Hàng đã nhận mà chưa có hoá đơn trên sổ thì chưa nằm trong công nợ.
 - Nhà cung cấp chỉ xác nhận được sau ngày cuối kỳ. Gửi sớm thì số là tạm tính.
 - Link lọt ra ngoài thì bấm [[Đổi link (khi link lọt ra ngoài)]], rồi gửi link mới.
+
+## Duyệt người nhận mã xác nhận công nợ của nhà cung cấp
+Từ khoá: mã xác nhận, mã 6 số, người nhận mã, duyệt email nhà cung cấp, giả mạo, xác nhận hộ, không phải chúng tôi xác nhận
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Công nợ phải trả, thẻ [[Đối chiếu công nợ]], mở nhà cung cấp | [[Đặt người nhận mã]] |
+| Kế toán | Công nợ phải trả, thẻ [[Đối chiếu công nợ]] | [[Duyệt]] |
+
+Có link thì chỉ xem và báo lệch. Muốn xác nhận, nhà cung cấp phải nhập mã 6 số gửi tới email hoặc Zalo đã duyệt.
+
+**Các bước**
+1. Thu mua mở nhà cung cấp, bấm [[Đặt người nhận mã]], nhập email hoặc số Zalo của kế toán bên họ. Gửi email đối chiếu lần đầu thì máy tự đề nghị email đó.
+2. Kế toán bấm nút Duyệt người nhận mã trên đầu danh sách. Email không có trên hồ sơ nhà cung cấp thì gọi lại để kiểm, rồi bấm [[Duyệt]] hoặc [[Không duyệt]].
+3. Nhà cung cấp xác nhận xong, máy gửi biên bản về email đã duyệt.
+
+**Lưu ý**
+- Người đề nghị không tự duyệt được. Email, số của nhân viên tiệm bị từ chối.
+- Nhà cung cấp bấm Không phải chúng tôi xác nhận thì lời xác nhận bị huỷ. Gọi họ theo số trên hồ sơ để kiểm.
 
 ## Nhà cung cấp báo lệch công nợ: xem và trả lời
 Từ khoá: báo lệch, chênh lệch công nợ, bảng kê, số nhà cung cấp khác sổ, trả lời nhà cung cấp, thiếu hoá đơn, công nợ sai

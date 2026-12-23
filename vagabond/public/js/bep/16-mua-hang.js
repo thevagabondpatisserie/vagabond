@@ -931,6 +931,7 @@ async function scrDoiChieuNcc() {
   html += dsCongCu(cc);
   html += '<div style="display:flex;gap:8px"><button class="btn gh" id="dcCongTy" style="flex:1;min-width:0">' + h(kq.cong_ty || 'Chọn công ty') + '</button><button class="btn gh" id="dcNhom" style="flex:1;min-width:0">Nhóm: ' + h(dcLoc.nhom || 'Tất cả') + '</button></div>';
   if (kq.dem.chua_gui && (!dcLoc.trang_thai || dcLoc.trang_thai === 'chua_gui')) html += '<button class="btn" id="dcLoat" style="margin-top:10px">Gửi ' + kq.dem.chua_gui + ' nhà cung cấp chưa gửi</button>';
+  if (kq.cho_duyet) html += '<button class="btn gh" id="dcDuyet" style="margin-top:10px">Duyệt ' + kq.cho_duyet + ' người nhận mã</button>';
   html += '<div style="height:12px"></div>';
   if (!kq.dong.length) html += '<div class="emp">Không có nhà cung cấp nào theo bộ lọc. Bấm "Tất cả" hoặc chọn kỳ khác.</div>';
   html += kq.dong.map(function (r, i) {
@@ -944,6 +945,7 @@ async function scrDoiChieuNcc() {
     var t = e.target.closest('[data-dcmo]'), r = t && kq.dong[Number(t.getAttribute('data-dcmo'))];
     if (r) return go(function () { return scrDoiChieuCt({ cong_ty: kq.cong_ty, ky: kq.ky, ncc: r.ncc }); });
     if (e.target.closest('#dcLoat')) return dcGuiLoat(kq);
+    if (e.target.closest('#dcDuyet')) return dcHopDuyet(kq.cong_ty, lai);
     if (e.target.closest('#dcTruoc')) { dcLoc.trang = Math.max(0, dcLoc.trang - 1); return lai(); }
     if (e.target.closest('#dcSau')) { dcLoc.trang++; return lai(); }
     if (e.target.closest('#dcCongTy')) return sheet('Chọn công ty', kq.cac_cong_ty.map(function (x) { return { value: x, label: x }; }), kq.cong_ty, function (x) { dcLoc.cong_ty = x.value; dcLoc.nhom = ''; dcLoc.trang = 0; lai(); }, 'tim');
@@ -986,12 +988,72 @@ function dcTraLoiHtml(r) {
   if (!r.tra_loi_luc && !(r.tep || []).length) return '';
   var ra = '<div class="card" style="padding:14px"><b>Nhà cung cấp trả lời</b>';
   if (r.tra_loi_luc) ra += '<div style="font-size:13px;margin-bottom:6px">' + h(r.ten_nguoi) + (r.chuc_vu ? ', ' + h(r.chuc_vu) : '') + ' · ' + dcLuc(r.tra_loi_luc) + '</div>';
+  if ((r.chip === 'xong' || r.chip === 'doi') && r.xn && r.xn.noi) ra += '<div style="font-size:13px;margin-bottom:6px;overflow-wrap:anywhere">Mã gửi tới ' + h(r.xn.noi) + ' · địa chỉ mạng ' + h(r.xn.ip || 'không rõ') + '</div>';
   if (r.chip === 'xong') ra += '<div>Đã xác nhận còn lại <b>' + h(dcTong(r.tong, 'cuoi')) + '</b>.</div>';
   if (r.chip === 'doi') ra += '<div>Đã xác nhận còn lại <b>' + h(dcTong(r.tong_luu, 'cuoi')) + '</b>. Sổ nay là <b>' + h(dcTong(r.tong, 'cuoi')) + '</b>. Kiểm chứng từ vừa thêm hoặc sửa, đúng thì gửi lại.</div>';
   if (r.so_ncc !== '' && r.chip !== 'xong' && r.chip !== 'doi') ra += '<div>Số của họ: <b>' + h(dcTien(+r.so_ncc, 'VND')) + '</b>' + (r.tong.VND ? ', lệch <b>' + h(dcTien(r.so_ncc - r.tong.VND.cuoi, 'VND')) + '</b> so với sổ' : '') + '</div>';
   if (r.ghi_chu && r.chip !== 'xong' && r.chip !== 'doi') ra += '<div style="white-space:pre-line;overflow-wrap:anywhere;margin-top:4px">' + h(r.ghi_chu) + '</div>';
   ra += (r.tep || []).map(function (f, i) { return '<button class="btn gh" data-dctep="' + i + '" style="margin-top:8px;text-align:left;overflow-wrap:anywhere">📎 ' + h(f.ten) + '</button>'; }).join('');
   return ra + '</div>';
+}
+/* Ai được nhận mã 6 số để xác nhận công nợ. Thu mua đặt, Kế toán khác người duyệt (xac_minh_ncc.py). */
+function dcNoi(email, sdt) { return [email, sdt ? 'Zalo 0' + sdt : ''].filter(Boolean).join(', '); }
+function dcNhanMaHtml(x) {
+  if (!x) return '';
+  var dang = dcNoi(x.email, x.sdt), cho = dcNoi(x.cho_email, x.cho_sdt);
+  return '<div class="card" style="padding:14px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><b>Người nhận mã xác nhận</b>' + (x.cho ? hsChip('Chờ duyệt', 'y') : dang ? hsChip('Đã duyệt', 'g') : hsChip('Chưa có', 'x')) + '</div>' +
+    (dang ? '<div style="margin-top:4px;overflow-wrap:anywhere">' + h(dang) + '</div><div style="font-size:13px">Duyệt bởi ' + h(x.nguoi_duyet) + '</div>' : '') +
+    (x.cho ? '<div style="margin-top:6px;overflow-wrap:anywhere">Đề nghị: <b>' + h(cho) + '</b></div><div style="font-size:13px">' + h(x.nguoi_de_nghi) + ' đề nghị. ' + dcKhop(x) + '</div>' : '') +
+    (!dang ? '<div style="font-size:13px;margin-top:4px">Chưa duyệt thì nhà cung cấp xem và báo lệch được, chưa xác nhận được.</div>' : '') +
+    (x.cho && x.duoc_duyet ? '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn gh" data-dcxm="0" style="flex:1;margin:0">Không duyệt</button>' + (x.cua_toi ? '' : '<button class="btn" data-dcxm="1" style="flex:1;margin:0">Duyệt</button>') + '</div>' : '') +
+    '<button class="btn gh" id="dcNhanMa" style="margin-top:8px">' + (dang || x.cho ? 'Đổi người nhận mã' : 'Đặt người nhận mã') + '</button></div>';
+}
+function dcKhop(x) { return !x.cho_email ? 'Gọi lại nhà cung cấp để kiểm số này.' : x.khop_ho_so ? 'Email có trên hồ sơ nhà cung cấp.' : 'Email KHÔNG có trên hồ sơ nhà cung cấp, gọi lại để kiểm.'; }
+function dcGoiDuyet(cty, x, dongY) { return api('vagabond.xac_minh_ncc.duyet', { cong_ty: cty, ncc: x.ncc, email: x.cho_email, sdt: x.cho_sdt, dong_y: dongY }); }
+function dcHopNhanMa(r, lai) {
+  var x = r.xm || {}, o = 'style="width:100%;height:46px;padding:0 12px;font-size:16px;font-weight:400;text-align:left;margin:6px 0 12px"';
+  var k = hopKhung('Người nhận mã xác nhận', '<div style="font-size:14px;margin-bottom:10px">Mã 6 số gửi tới đây mỗi lần ' + h(r.ten) + ' xác nhận công nợ. Nhập email hoặc số của kế toán bên họ, có thể cả hai. Kế toán duyệt xong mới dùng.</div>' +
+    '<label for="dcXmEmail" style="font-size:14px;font-weight:700">Email</label><input class="tin" id="dcXmEmail" type="email" autocomplete="off" value="' + h(x.cho_email || x.email || '') + '" ' + o + '>' +
+    '<label for="dcXmSdt" style="font-size:14px;font-weight:700">Số Zalo</label><input class="tin" id="dcXmSdt" type="tel" autocomplete="off" value="' + h(x.cho_sdt || x.sdt ? '0' + (x.cho_sdt || x.sdt) : '') + '" ' + o + '><div data-dcloi role="alert" style="color:#b3261e;font-size:14px;font-weight:700"></div>',
+    '<button class="btn" data-dcxmgui style="flex:1;margin:0">Gửi Kế toán duyệt</button>');
+  k.ov.onclick = function (e) { if (e.target === k.ov) k.dong(); };
+  k.box.onclick = async function (e) {
+    if (e.target.closest('.x')) return k.dong();
+    var nut = e.target.closest('[data-dcxmgui]');
+    if (!nut || nut.disabled) return;
+    nut.disabled = true;
+    try {
+      await api('vagabond.xac_minh_ncc.de_nghi', { cong_ty: r.cong_ty, ncc: r.ncc, email: k.box.querySelector('#dcXmEmail').value, sdt: k.box.querySelector('#dcXmSdt').value });
+      k.dong(); toast('Đã gửi Kế toán duyệt.', 3000); lai();
+    } catch (loi) { nut.disabled = false; k.box.querySelector('[data-dcloi]').textContent = errMsg(loi); }
+  };
+}
+/* Kế toán duyệt lần lượt trong một hộp, khỏi mở từng nhà cung cấp. */
+async function dcHopDuyet(cty, lai) {
+  var kq, xong = {};
+  busy(1);
+  try { kq = await api('vagabond.xac_minh_ncc.ds_cho', { cong_ty: cty }); } catch (e) { busy(0); return baoTin(errMsg(e), 'Chưa mở được'); }
+  busy(0);
+  var k = hopKhung('Duyệt người nhận mã', '<div style="font-size:14px;margin-bottom:6px">Email, số Zalo này sẽ nhận mã để xác nhận công nợ. Chỉ duyệt khi chắc là của nhà cung cấp.</div><div data-dcds></div>'), than = k.box.querySelector('[data-dcds]');
+  function veDuyet() {
+    than.innerHTML = kq.dong.map(function (x, i) {
+      return '<div style="padding:12px 0;border-top:1px solid rgba(120,130,150,.22)"><b>' + h(x.ten) + '</b><div style="overflow-wrap:anywhere">' + h(dcNoi(x.cho_email, x.cho_sdt)) + '</div><div style="font-size:13px">' + h(x.nguoi_de_nghi) + ' đề nghị. ' + dcKhop(x) + '</div>' +
+        (xong[i] ? '<div style="font-size:14px;font-weight:700;margin-top:6px">' + h(xong[i]) + '</div>' : '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn gh" data-dckhong="' + i + '" style="flex:1;margin:0">Không duyệt</button>' +
+          (x.cua_toi ? '' : '<button class="btn" data-dcduyet="' + i + '" style="flex:1;margin:0">Duyệt</button>') + '</div>' + (x.cua_toi ? '<div style="font-size:13px;margin-top:4px">Bạn đề nghị nên người khác duyệt.</div>' : '')) + '</div>';
+    }).join('') || '<div class="emp">Không còn đề nghị nào chờ duyệt.</div>';
+  }
+  veDuyet();
+  var dong = function () { k.dong(); lai(); }, dangGui = false;
+  k.ov.onclick = function (e) { if (e.target === k.ov) dong(); };
+  k.box.onclick = async function (e) {
+    if (e.target.closest('.x')) return dong();
+    var co = e.target.closest('[data-dcduyet]'), nut = co || e.target.closest('[data-dckhong]');
+    if (!nut || dangGui) return;
+    var i = Number(nut.getAttribute(co ? 'data-dcduyet' : 'data-dckhong'));
+    dangGui = true; busy(1);
+    try { await dcGoiDuyet(cty, kq.dong[i], co ? 1 : 0); xong[i] = co ? 'Đã duyệt' : 'Đã bỏ đề nghị'; } catch (loi) { xong[i] = errMsg(loi); }
+    dangGui = false; busy(0); veDuyet();
+  };
 }
 /* Một nhà cung cấp: nút cần bấm ở đầu, rồi câu trả lời của họ, rồi số và từng chứng từ. */
 async function scrDoiChieuCt(ts) {
@@ -1011,7 +1073,7 @@ async function scrDoiChieuCt(ts) {
     '<div style="font-size:13px;margin:4px 0 12px">' + h(r.ten_ky) + ' · ' + h(dcCauNcc(r)) + (r.nguoi_gui ? ' · người gửi ' + h(r.nguoi_gui) : '') + '</div>' +
     (nutGui && (r.khoi.length || r.bb) ? '<button class="btn" id="dcGui">' + nutGui + '</button>' : '') +
     '<div style="display:flex;gap:8px;margin-top:8px">' + ((r.khoi.length || r.bb) && r.chip !== 'doi' ? '<button class="btn gh" id="dcLink" style="flex:1;min-width:0">Chép link Zalo</button>' : '') + '<button class="btn gh" id="dcPdf" style="flex:1;min-width:0">Tải biên bản</button></div></div>';
-  html += dcTraLoiHtml(r);
+  html += dcTraLoiHtml(r) + dcNhanMaHtml(r.xm);
   if (r.phan_hoi) html += '<div class="card" style="padding:14px"><b>Thu mua đã trả lời</b><div style="white-space:pre-line;overflow-wrap:anywhere;margin-top:4px">' + h(r.phan_hoi) + '</div></div>';
   html += r.khoi.map(function (k) {
     return '<div class="card" style="padding:14px"><b>Số trên sổ, từ ' + ngayNgan(r.tu) + ' đến ' + ngayNgan(r.den) + '</b>' + [['Số dư đầu kỳ', k.dau], ['Phát sinh trong kỳ', k.phat_sinh], ['Đã thanh toán', k.thanh_toan], ['Điều chỉnh, cấn trừ', k.dieu_chinh], ['Còn lại', k.cuoi]].map(function (x, i) {
@@ -1026,8 +1088,16 @@ async function scrDoiChieuCt(ts) {
     if (t) { x = r.tep[Number(t.getAttribute('data-dctep'))]; return window.open('/api/method/vagabond.doi_chieu_ncc.tai_tep?ma=' + encodeURIComponent(r.bb) + '&tep=' + encodeURIComponent(x.ma), '_blank', 'noopener'); }
     if (e.target.closest('#dcPdf')) return window.open('/api/method/vagabond.doi_chieu_ncc.tai_bien_ban?cong_ty=' + encodeURIComponent(r.cong_ty) + '&ky=' + encodeURIComponent(r.ky) + '&ncc=' + encodeURIComponent(r.ncc), '_blank', 'noopener');
     if (e.target.closest('#dcGui')) return dcHopGui(r, khoa, lai);
+    if (e.target.closest('#dcNhanMa')) return dcHopNhanMa(r, lai);
+    if ((t = e.target.closest('[data-dcxm]'))) {
+      var dongY = Number(t.getAttribute('data-dcxm'));
+      if (dongY && !await confirmSheet('Duyệt người nhận mã?', dcNoi(r.xm.cho_email, r.xm.cho_sdt) + ' sẽ nhận mã để xác nhận công nợ thay ' + r.ten + '. ' + dcKhop(r.xm), 'Duyệt')) return;
+      busy(1);
+      try { await dcGoiDuyet(r.cong_ty, Object.assign({ ncc: r.ncc }, r.xm), dongY); } catch (loi3) { busy(0); return baoTin(errMsg(loi3), 'Chưa lưu được'); }
+      busy(0); toast(dongY ? 'Đã duyệt người nhận mã.' : 'Đã bỏ đề nghị.', 3000); return lai();
+    }
     if (e.target.closest('#dcLink')) {
-      if (r.chip === 'chua_gui' && !await confirmSheet('Lấy link gửi Zalo?', 'Nhà cung cấp mở link là thấy số và xác nhận được. Máy ghi nhà cung cấp này là đã gửi, hạn trả lời ' + ngayNgan(r.han_moi) + '.', 'Lấy link')) return;
+      if (r.chip === 'chua_gui' && !await confirmSheet('Lấy link gửi Zalo?', 'Nhà cung cấp mở link là thấy số và báo lệch được, xác nhận cần thêm mã 6 số. Máy ghi nhà cung cấp này là đã gửi, hạn trả lời ' + ngayNgan(r.han_moi) + '.', 'Lấy link')) return;
       busy(1);
       try { x = await api('vagabond.doi_chieu_ncc.chep_link', khoa); } catch (loi) { busy(0); return baoTin(errMsg(loi), 'Chưa lấy được link'); }
       busy(0); return dcHopLink(x.link, r, lai);
@@ -1041,7 +1111,7 @@ async function scrDoiChieuCt(ts) {
   };
 }
 function dcHopLink(link, r, lai) {
-  var k = hopKhung('Link của ' + r.ten, '<div style="font-size:14px;margin-bottom:8px">Dán vào Zalo cho nhà cung cấp. Link chỉ dành cho họ, ai có link đều xem được số.</div><input class="tin" readonly value="' + h(link) + '" style="width:100%;height:46px;font-size:16px;font-weight:400;text-align:left;padding:0 12px">',
+  var k = hopKhung('Link của ' + r.ten, '<div style="font-size:14px;margin-bottom:8px">Dán vào Zalo cho nhà cung cấp. Link chỉ dành cho họ, ai có link đều xem được số. Xác nhận thì cần mã 6 số.</div><input class="tin" readonly value="' + h(link) + '" style="width:100%;height:46px;font-size:16px;font-weight:400;text-align:left;padding:0 12px">',
     '<button class="btn" data-dcchep style="flex:1;margin:0">Chép link</button>');
   var xong = function () { k.dong(); lai(); };
   k.box.onclick = async function (e) {

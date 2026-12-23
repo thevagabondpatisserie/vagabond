@@ -1,4 +1,4 @@
-"""v977 Trang đối chiếu công nợ cho nhà cung cấp: supplier.thevagabondpatisserie.com.
+"""v977 Cổng nhà cung cấp, mục đối chiếu công nợ: supplier.thevagabondpatisserie.com.
 
 Anh Việt 22/12/2026: nhà cung cấp xem số, xác nhận hoặc báo lệch trên một trang web, số đồng bộ với app
 ngay lúc đó, thay cho thư qua lại.
@@ -6,6 +6,7 @@ ngay lúc đó, thay cho thư qua lại.
 - Không tài khoản, không mật khẩu: mỗi nhà cung cấp một link riêng, mã trong link suy từ khoá bí mật của
   site (doi_chieu_ncc.ma_link), Thu mua đổi link là link cũ chết. Mất link thì nhập email đã nhận thư.
 - Mọi hàm ở đây chỉ trả đúng nhà cung cấp VÀ đúng công ty của mã, và chỉ những kỳ Thu mua đã gửi.
+- Có link thì xem và báo lệch được; XÁC NHẬN thì phải có mã gửi tới email, Zalo đã duyệt (xac_minh_ncc.py).
 - Không có hàm nào ghi sổ. Xác nhận chỉ lưu lời xác nhận kèm bản chụp số lúc đó.
 """
 import hmac
@@ -19,6 +20,7 @@ from frappe.utils import getdate, now_datetime, nowdate
 
 from vagabond import doi_chieu_ncc as dc
 from vagabond import doi_chieu_ncc_thuan as t
+from vagabond import xac_minh_ncc as xm
 
 RE_MA = re.compile(r"^([a-z0-9]{6,20})-([a-f0-9]{40})$")
 LINK_SAI = {"ok": 0, "ly_do": "link_sai"}
@@ -73,17 +75,37 @@ def du_lieu(ma=None, bb=None):
 	luc = now_datetime()
 	frappe.db.set_value(dc.DT, chon, "xem_luc", luc, update_modified=False)
 	frappe.db.set_value(dc.DT_CONG, c.name, "lan_cuoi", luc, update_modified=False)
-	return {"ok": 1, "ten": frappe.db.get_value("Supplier", c.ncc, "supplier_name") or "", "bb": _tra(doc),
+	return {"ok": 1, "ten": frappe.db.get_value("Supplier", c.ncc, "supplier_name") or "", "kenh": xm.kenh_cua(c), "bb": _tra(doc),
 		"ds": [{"ma": r.name, "ten": t.doc_ky(r.ky, r.den_ngay)[2], "tt": r.trang_thai} for r in ds]}
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 @rate_limit(limit=30, seconds=600)
-def xac_nhan(ma=None, bb=None, dau=None, ten_nguoi=None, chuc_vu=None):
-	"""Nhà cung cấp xác nhận đúng số đang thấy. Khoá dòng, đọc lại sổ, số vừa đổi thì không nhận."""
+def gui_ma(ma=None, bb=None, dau=None, kenh=None):
+	"""Gửi mã xác nhận tới email hoặc Zalo đã duyệt. Người bấm không tự chọn được địa chỉ nhận."""
 	c = _cong(ma)
 	if not c:
 		return LINK_SAI
+	doc = _bb(c, bb)
+	if not doc:
+		return KHONG_THAY
+	if doc.trang_thai == t.XONG:
+		return {"ok": 0, "ly_do": "da_xac_nhan", "bb": _tra(doc)}
+	if not t.het_ky(doc.den_ngay, nowdate()):
+		return {"ok": 0, "ly_do": "chua_het_ky"}
+	if not dau or t.dau_so(dc.so_mot(doc)) != str(dau):
+		return {"ok": 0, "ly_do": "so_doi", "bb": _tra(doc)}
+	return xm.phat_ma(c.name, doc.name, str(dau), str(kenh or ""))
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=30, seconds=600)
+def xac_nhan(ma=None, bb=None, dau=None, ten_nguoi=None, chuc_vu=None, kenh=None, ma_so=None):
+	"""Nhà cung cấp xác nhận đúng số đang thấy, bằng mã vừa nhận. Khoá dòng, đọc lại sổ, số vừa đổi thì không nhận."""
+	c = _cong(ma)
+	if not c:
+		return LINK_SAI
+	kd = xm.khoa_dong(c.name)
 	doc = _bb(c, bb, khoa=True)
 	if not doc:
 		return KHONG_THAY
@@ -97,12 +119,41 @@ def xac_nhan(ma=None, bb=None, dau=None, ten_nguoi=None, chuc_vu=None):
 	khoi = dc.so_mot(doc)
 	if not dau or t.dau_so(khoi) != str(dau):
 		return {"ok": 0, "ly_do": "so_doi", "bb": _tra(doc)}
+	ly = xm.doi_ma(kd, doc.name, str(dau), str(kenh or ""), ma_so)
+	if ly:
+		return {"ok": 0, "ly_do": ly}
 	doc.update({"trang_thai": t.XONG, "tra_loi_luc": now_datetime(), "ten_nguoi": ten, "chuc_vu": _chu(chuc_vu, 100), "ban_chup": json.dumps(khoi, ensure_ascii=False)})
+	doc.update(xm.dau_vet(kd, str(kenh)))
 	dc.luu(doc)
+	if not getattr(frappe.flags, "vagabond_kiem_that", False):
+		frappe.enqueue("vagabond.xac_minh_ncc.gui_bien_nhan", queue="short", bb=doc.name, enqueue_after_commit=True)
 	so = ", ".join(t.tien(k["cuoi"], k["tien_te"]) for k in khoi) or "0 đ"
-	doc.add_comment("Comment", frappe.utils.escape_html("Nhà cung cấp xác nhận còn lại %s. Người xác nhận: %s." % (so, ten)))
+	doc.add_comment("Comment", frappe.utils.escape_html("Nhà cung cấp xác nhận còn lại %s. Người xác nhận: %s. Mã gửi tới %s." % (so, ten, doc.xn_noi)))
 	dc.bao_thu_mua(doc, "Nhà cung cấp đã xác nhận công nợ", ["Còn lại đến %s: %s" % (t.ngay_vn(doc.den_ngay), so), "Người xác nhận: %s" % ten],
 		"ncc_dc_xong:%s:%s" % (doc.name, doc.so_lan_gui))
+	return {"ok": 1, "bb": _tra(doc)}
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=10, seconds=600)
+def khong_phai_toi(ma=None, bb=None):
+	"""Nhà cung cấp nhận biên bản mà không phải họ bấm: mở lại thành Có lệch, báo cả Thu mua lẫn Kế toán đã duyệt người nhận mã."""
+	c = _cong(ma)
+	if not c:
+		return LINK_SAI
+	doc = _bb(c, bb, khoa=True)
+	if not doc:
+		return KHONG_THAY
+	if doc.trang_thai != t.XONG:
+		return {"ok": 1, "bb": _tra(doc)}
+	vet = "%s Lần xác nhận bị báo: %s, lúc %s, mã gửi tới %s, địa chỉ mạng %s." % (xm.CAU_KHONG_PHAI, doc.ten_nguoi, str(doc.tra_loi_luc)[:16], doc.xn_noi or "", doc.xn_ip or "")
+	doc.update({"trang_thai": t.LECH, "tra_loi_luc": now_datetime(), "ghi_chu": xm.CAU_KHONG_PHAI, "so_ncc": ""})
+	dc.luu(doc)
+	doc.add_comment("Comment", frappe.utils.escape_html(vet))
+	nguoi = frappe.db.get_value(dc.DT_CONG, c.name, "xm_duyet")
+	for i, u in enumerate([None] + ([nguoi] if nguoi else [])):  # cả nhóm Thu mua, và đúng Kế toán đã duyệt
+		dc.bao_thu_mua(doc, "Báo động: nhà cung cấp nói không phải họ xác nhận", ["Gọi nhà cung cấp theo số trên hồ sơ, không theo số trong tin nhắn."],
+			"ncc_dc_gia:%s:%s:%d" % (doc.name, doc.tra_loi_luc, i), giu=u)
 	return {"ok": 1, "bb": _tra(doc)}
 
 

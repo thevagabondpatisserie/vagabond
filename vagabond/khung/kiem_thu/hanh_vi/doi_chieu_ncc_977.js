@@ -51,25 +51,37 @@ async function app(api, tim) {
 
 (async () => {
   let bb = BB();
-  let t = trang((ten) => ten === 'du_lieu' ? { ok: 1, ten: '<img src=x>', bb, ds: [{ ma: 'BB1', ten: 'Năm 2026', tt: bb.tt }] } : ten === 'xac_nhan' ? { ok: 0, ly_do: 'so_doi', bb: BB({ dau: 'DAU2' }) } : {});
+  let t = trang((ten) => ten === 'du_lieu' ? { ok: 1, ten: '<img src=x>', kenh: [{ k: 'email', noi: 'ke***@example.com' }, { k: 'zalo', noi: '090 *** 111' }], bb, ds: [{ ma: 'BB1', ten: 'Năm 2026', tt: bb.tt }] } : ten === 'gui_ma' ? { ok: 1, noi: '090 *** 111' } : ten === 'xac_nhan' ? { ok: 0, ly_do: 'so_doi', bb: BB({ dau: 'DAU2' }) } : {});
   await nghi();
   assert(!t.html.includes('<img src=x') && t.html.includes('&lt;img'), 'tên nhà cung cấp phải thoát ký tự');
   assert(!t.ds.includes('<b>123') && t.ds.includes('&lt;b&gt;123'), 'số hoá đơn phải thoát ký tự');
   assert(t.html.includes('5.000.000<span class="dv"> đ</span>') && t.ds.includes('+5.000.000<span class="dv"> đ</span>'), 'có số tiền, chữ đ nằm riêng để nhỏ hơn số');
   assert(t.goi.every((x) => x[1].method === 'POST' && x[1].credentials === 'omit' && !x[0].includes('abcdef')), 'mã link không nằm trên đường gọi, không gửi cookie');
   t.bam('data-mo', 'xac'); t.go('ten', 'Người Mẫu'); t.go('cv', 'Kế toán');
-  t.gui('xac'); t.gui('xac'); await nghi();
+  assert(t.html.includes('Gửi mã xác nhận') && !t.html.includes('Xác nhận số này'), 'chưa có mã thì chưa có nút xác nhận');
+  t.bam('data-kenh', 'zalo'); t.gui('xac'); t.gui('xac'); await nghi();
+  assert.deepStrictEqual(t.goi.filter((g) => g[0] === 'gui_ma').map((g) => JSON.parse(g[1].body)), [{ ma: MA, bb: 'BB1', dau: 'DAU1', kenh: 'zalo' }], 'bấm hai lần chỉ xin một mã, đúng nơi nhận đã chọn');
+  assert(!t.goi.some((g) => g[0] === 'xac_nhan') && t.html.includes('090 *** 111') && t.html.includes('data-o="ma"'), 'gửi mã rồi mới hỏi mã, chưa xác nhận gì');
+  t.go('ma', '123 456'); t.gui('xac'); t.gui('xac'); await nghi();
   let x = t.goi.filter((g) => g[0] === 'xac_nhan');
   assert.strictEqual(x.length, 1, 'bấm hai lần chỉ gửi một');
-  assert.deepStrictEqual(JSON.parse(x[0][1].body), { ma: MA, bb: 'BB1', dau: 'DAU1', ten_nguoi: 'Người Mẫu', chuc_vu: 'Kế toán' });
+  assert.deepStrictEqual(JSON.parse(x[0][1].body), { ma: MA, bb: 'BB1', dau: 'DAU1', ten_nguoi: 'Người Mẫu', chuc_vu: 'Kế toán', kenh: 'zalo', ma_so: '123 456' });
   assert(t.html.includes('Số vừa đổi') && t.html.includes('Người Mẫu'), 'số đổi thì báo và giữ chữ đã gõ');
-  t.gui('xac'); await nghi();
+  assert(t.html.includes('Gửi mã xác nhận') && !t.html.includes('data-o="ma"'), 'số đổi thì mã cũ bỏ, phải xin mã mới');
+  t.gui('xac'); await nghi(); t.go('ma', '654321'); t.gui('xac'); await nghi();
   assert.strictEqual(JSON.parse(t.goi.filter((g) => g[0] === 'xac_nhan')[1][1].body).dau, 'DAU2', 'lần sau gửi dấu mới');
   let n = t.goi.length; t.hop.nhip(); await nghi();
   assert.strictEqual(t.goi.length, n, 'đang gõ thì không tự tải lại');
   t.bam('data-huy'); t.hop.nhip(); await nghi();
   assert.strictEqual(t.goi.length, n + 1, 'mỗi phút tự lấy số mới');
 
+  t = trang((ten) => ten === 'du_lieu' ? { ok: 1, ten: 'A', kenh: [], bb: BB(), ds: [{ ma: 'BB1', ten: 'Năm 2026' }] } : {}); await nghi();
+  t.bam('data-mo', 'xac');
+  assert(t.html.includes('chưa duyệt nơi nhận mã') && !t.html.includes('type="submit"'), 'chưa có nơi nhận mã đã duyệt thì không có nút nào xác nhận được');
+  t = trang((ten) => ten === 'du_lieu' ? { ok: 1, ten: 'A', kenh: [], bb: BB({ tt: 'Đã xác nhận', ten_nguoi: 'X' }), ds: [{ ma: 'BB1', ten: 'Năm 2026' }] } : { ok: 1, bb: BB({ tt: 'Có lệch' }) }); await nghi();
+  t.bam('data-mo', 'gia'); assert(!t.goi.some((g) => g[0] === 'khong_phai_toi'), 'báo không phải họ thì hỏi lại trước');
+  t.bam('data-gia'); await nghi();
+  assert(t.goi.some((g) => g[0] === 'khong_phai_toi') && t.html.includes('Đã báo chênh lệch'), 'báo xong thì mở lại');
   t = trang((ten) => ten === 'du_lieu' ? { ok: 1, ten: 'A', bb: BB({ het_ky: 0 }), ds: [{ ma: 'BB1', ten: 'Năm 2026' }, { ma: 'BB0', ten: 'Năm 2025' }] } : { ok: 1, bb: BB({ tt: 'Có lệch', so_ncc: '0', ghi_chu: '<u>' }) });
   await nghi();
   assert(!t.html.includes('data-mo="xac"') && t.html.includes('data-mo="lech"') && t.html.includes('data-ky="BB0"'), 'chưa hết kỳ: báo lệch được, chưa xác nhận được');
@@ -131,5 +143,18 @@ async function app(api, tim) {
   CT.chip = 'doi'; CT.khoi = []; CT.tong = {}; CT.tong_luu = { VND: { cuoi: 100 } };
   a = await app(may); await a.g.scrDoiChieuCt({ ma: 'BB1' }); await nghi();
   assert(a.root.innerHTML.includes('Gửi lại số mới') && !a.root.innerHTML.includes('id="dcLink"'), 'sổ về 0 vẫn gửi lại được; không có nút chép link mang số cũ');
+  /* người nhận mã */
+  const XM = { ncc: 'N1', ten: '<i>Bơ', email: '', sdt: '', cho_email: 'moi@example.com', cho_sdt: '900000111', cho: 1, nguoi_de_nghi: '<b>Mua', cua_toi: 0, khop_ho_so: 0, duoc_duyet: 1 };
+  CT.xm = XM; DS.cho_duyet = 2;
+  a = await app((m) => m === 'ds_cho' ? { dong: [XM, Object.assign({}, XM, { ncc: 'N2', cua_toi: 1 })] } : may(m)); await a.g.scrDoiChieuCt({ ma: 'BB1' }); await nghi();
+  assert(a.root.innerHTML.includes('KHÔNG có trên hồ sơ') && !a.root.innerHTML.includes('<b>Mua'), 'người duyệt thấy cảnh báo email lạ');
+  await a.bam('[data-dcxm="1"]');
+  assert.deepStrictEqual(a.goi.filter((g) => g[0] === 'duyet').map((g) => ({ ...g[1] })), [{ cong_ty: 'CTY', ncc: 'N1', email: 'moi@example.com', sdt: '900000111', dong_y: 1 }], 'duyệt đúng cái đang thấy');
+  await a.g.dcHopDuyet('CTY', () => {}); await nghi();
+  assert(a.document.body.querySelector('[data-dcduyet="0"]') && !a.document.body.querySelector('[data-dcduyet="1"]'), 'việc mình đề nghị thì không có nút Duyệt');
+  await a.bam('[data-dcduyet="0"]');
+  assert(!a.document.body.querySelector('[data-dcduyet="0"]') && a.goi.filter((g) => g[0] === 'duyet').length === 2, 'duyệt xong dòng đó thì hết nút');
+  XM.cua_toi = 1; a = await app(may); await a.g.scrDoiChieuCt({ ma: 'BB1' }); await nghi();
+  assert(!a.root.innerHTML.includes('data-dcxm="1"') && a.root.innerHTML.includes('data-dcxm="0"'), 'tự đề nghị thì không tự duyệt');
   console.log('XONG');
 })().catch((e) => { console.error(e.stack || e); process.exit(1); });
