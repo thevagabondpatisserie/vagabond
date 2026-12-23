@@ -3240,7 +3240,7 @@
     "nhom": "dat_banh",
     "mac_dinh": "{so} người"
   },
-  "huong_size_meo": {
+  "huong_size_meo_980": {
     "ten": "Hộp chọn size: lời khuyên",
     "nhom": "dat_banh",
     "mac_dinh": "Tiệc đông người hoặc ăn thay bữa thì chọn lớn hơn một size."
@@ -9747,7 +9747,7 @@
     "nhom": "dat_banh",
     "mac_dinh": "Trải nghiệm"
   },
-  "mm_tat_ca_muc": {
+  "mm980_muc": {
     "ten": "Thanh Đang xem: nút mở bảng chọn mục",
     "nhom": "dat_banh",
     "mac_dinh": "Mục"
@@ -9771,11 +9771,6 @@
     "ten": "Nút Zalo: tên đọc cho trình đọc màn hình",
     "nhom": "dat_banh",
     "mac_dinh": "Mở chat Zalo của The Vagabond"
-  },
-  "mm_hoac_zalo": {
-    "ten": "Tại quầy: chữ giữa Messenger và Zalo",
-    "nhom": "dat_banh",
-    "mac_dinh": "hoặc"
   },
   "zalo_ho_tro_dat_banh": {
     "ten": "Nút Zalo tròn cạnh Thêm vào giỏ (đọc cho trình đọc màn hình)",

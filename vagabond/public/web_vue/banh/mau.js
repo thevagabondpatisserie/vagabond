@@ -646,7 +646,7 @@ export const MAU = `
     <div class="hs-luoi" id="hs-luoi"><div class="hs-o" v-for="(z, i) in HUONG_SIZE" :key="z.cm"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><line v-for="l in kho.T.duongCat(z.lat)" :key="l.x2 + ',' + l.y2" x1="50" y1="50" :x2="l.x2" :y2="l.y2"/></svg>
       <div class="hs-so">{{ t('huong_size_so','Size {so}',{so: i + 1}) }}</div><div class="hs-cm">Ø {{ z.cm }} cm</div>
       <div class="hs-mieng">{{ t('huong_size_mieng','{so} miếng',{so: z.mieng}) }}</div><div class="hs-nguoi">{{ t('huong_size_nguoi','{so} người',{so: z.nguoi}) }}</div></div></div>
-    <p class="hs-meo">{{ t('huong_size_meo','Tiệc đông người hoặc ăn thay bữa thì chọn lớn hơn một size.') }}</p>
+    <p class="hs-meo">{{ t('huong_size_meo_980','Tiệc đông người hoặc ăn thay bữa thì chọn lớn hơn một size.') }}</p>
     <button type="button" class="btn hs-ok" @click="dongHuongSize"><span>{{ t('huong_size_ok','Đã hiểu, chọn size') }}</span></button>
   </div>
 </div>

@@ -1174,6 +1174,7 @@ hoi_bo_giu
 hom_nay_het_khung
 huong_size_dong
 huong_size_meo
+huong_size_meo_980
 huong_size_mieng
 huong_size_mo_ta
 huong_size_nguoi
@@ -1223,6 +1224,7 @@ mc_mo_ta
 mc_se_in
 mien_phi_ngoai_km
 mien_phi_tu_trong_km
+mm980_muc
 mm_banh_o_hom_nay
 mm_blog
 mm_chon_muc

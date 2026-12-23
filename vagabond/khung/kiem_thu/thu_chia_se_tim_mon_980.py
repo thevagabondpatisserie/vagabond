@@ -31,7 +31,7 @@ def _khong_moi_nhan():
 	la("hàng nút có link nhắn tin", [h[:80] for h in hang if re.search(r"zalo|messenger|<a ", h, re.I)], [])
 	dung("bảng Tìm món", not re.search(r"zaloTiem|zalo\.me|messenger|m\.me", (VUE / "tim-mon.js").read_text(encoding="utf-8"), re.I))
 	so = json.loads((APP / "public/web_order/chu-mac-dinh.json").read_text(encoding="utf-8"))
-	la("câu mời nhắn", [k for k in so if (k.startswith(("tm_", "cs_")) or k in ("huong_size_meo", "quay_ghi_chu_980")) and re.search("zalo|messenger|nhắn", so[k]["mac_dinh"], re.I)], [])
+	la("câu mời nhắn", [k for k in so if (k.startswith(("tm_", "cs_")) or k in ("huong_size_meo_980", "quay_ghi_chu_980")) and re.search("zalo|messenger|nhắn", so[k]["mac_dinh"], re.I)], [])
 
 
 @ca("v980 câu Google mặc định của trang trùng máy chủ (noi_dung_web.NHAN)")

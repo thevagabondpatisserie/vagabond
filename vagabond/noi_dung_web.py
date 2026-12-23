@@ -193,6 +193,9 @@ NHAN_DA_GO = frozenset((
     "bsi_dk_loi_mst", "bsi_dk_mst", "bsi_dk_mst_vd", "bsi_the_dk", "bsi_tieu_de_phu",
     # v770 (#704 đợt 2): khách sỉ gửi Ngày muốn nhận, Sales chốt ngày giao.
     "bsi_ngay_giao", "bsi_giao", "bsi_dat_don", "bsi_giao_ngay",
+    # v980 trang đặt bánh: nút "Tất cả mục" rút còn "Mục", bỏ các câu mời nhắn Zalo trong luồng đặt. Đổi khoá để chữ cũ
+    # đã lưu ở Biên tập web không đè chữ mới.
+    "mm_tat_ca_muc", "huong_size_meo", "mm_hoac_zalo",
 ))
 
 

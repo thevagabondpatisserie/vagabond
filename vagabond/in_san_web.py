@@ -315,7 +315,7 @@ def _menu_muc(t, dang):
 		'<span class="mm-dang-nhan">%s</span><span class="mm-dang-ten">%s</span></button>' % (
 			e(t("mm_dang_xem", "Đang xem")), e(ten or t("mm_chon_muc", "Chọn mục"))),
 		'<button type="button" class="mm-tim" id="mmTim" aria-haspopup="dialog" aria-label="%s"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>' % e(t("goi_ban_tim_nut", "Tìm món")),
-		'<button type="button" class="mm-nut-mo" aria-haspopup="dialog" aria-controls="mmBang"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h12M3 9h12M3 13h12"/></svg><span>%s</span></button></div>' % e(t("mm_tat_ca_muc", "Mục")),
+		'<button type="button" class="mm-nut-mo" aria-haspopup="dialog" aria-controls="mmBang"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h12M3 9h12M3 13h12"/></svg><span>%s</span></button></div>' % e(t("mm980_muc", "Mục")),
 		'<div class="mm-bang" id="mmBang" role="dialog" aria-modal="true" aria-label="%s" hidden><nav class="mm-ds" aria-label="%s">%s</nav></div></div>' % (
 			e(t("vanh_nhan", "Các mục của trang")), e(t("vanh_nhan", "Các mục của trang")), "".join(nhom))])
 
