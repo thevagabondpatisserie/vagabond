@@ -306,13 +306,18 @@ def _gui(c, kenh, noi, ma):
 
 
 def gui_thu_ma(email, ncc, ma):
+	thu_ma(email, frappe.db.get_value("Supplier", ncc, "supplier_name"), ma, "Mã để xác nhận công nợ với The Vagabond Pâtisserie:", "Mã xác nhận công nợ")
+
+
+def thu_ma(email, ten, ma, cau, tieu):
+	"""Thư mang mã một lần, dùng chung cho đăng nhập và xác nhận công nợ."""
 	from vagabond import thu_khung as k
-	than = k.doan("Kính gửi <b>%s</b>," % k.h(frappe.db.get_value("Supplier", ncc, "supplier_name") or "quý công ty")) + \
-		k.doan("Mã để xác nhận công nợ với The Vagabond Pâtisserie:") + k.o_kem('<span style="font-size:28px;font-weight:700;letter-spacing:6px">%s</span>' % k.h(ma)) + \
+	than = k.doan("Kính gửi <b>%s</b>," % k.h(ten or "quý công ty")) + \
+		k.doan(k.h(cau)) + k.o_kem('<span style="font-size:28px;font-weight:700;letter-spacing:6px">%s</span>' % k.h(ma)) + \
 		k.doan("Mã dùng được trong %d phút, một lần. Chỉ nhập mã trên trang của The Vagabond, không đọc mã cho ai, kể cả nhân viên The Vagabond." % MA_SONG_PHUT) + \
 		k.doan("Nếu quý công ty không yêu cầu mã này, xin bỏ qua thư và báo bộ phận Thu mua.")
-	frappe.sendmail(recipients=[email], subject="[THE VAGABOND] Mã xác nhận công nợ", now=True,
-		message=k.khung("Mã xác nhận công nợ", than, chan="ncc", nhan="Đối chiếu công nợ", banner="doi_chieu_cong_no"))
+	frappe.sendmail(recipients=[email], subject="[THE VAGABOND] %s" % tieu, now=True,
+		message=k.khung(tieu, than, chan="ncc", nhan="Đối chiếu công nợ", banner="doi_chieu_cong_no"))
 
 
 def doi_ma(c, bb, dau, kenh, ma):

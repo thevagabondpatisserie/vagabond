@@ -51,13 +51,14 @@ button:focus-visible{outline:2px solid var(--robin-chu);outline-offset:2px}
 'use strict';
 var API = '/api/method/vagabond.cong_ncc.', GIAY = 60, MOI_LAN = 40;
 var goc = document.getElementById('goc');
-var S = { ma: '', bb: '', kq: null, loi: '', mo: '', nhap: {}, loiMau: '', bao: '', loai: '', tim: '', hien: MOI_LAN, ban: false, luot: 0, kenh: '', noiMa: '' };
+var S = { ma: '', bb: '', kq: null, loi: '', mo: '', nhap: {}, loiMau: '', bao: '', loai: '', tim: '', hien: MOI_LAN, ban: false, luot: 0, kenh: '', noiMa: '', vao: { b: '', em: '', ma: '', cau: '', loi: '', ds: [], ban: 0 } };
 var LY_DO = {
   thieu_ten: 'Ghi họ tên người trả lời.', so_sai: 'Số tiền chưa đọc được. Ví dụ đúng: 12.500.000.', thieu_lech: 'Ghi số của quý công ty hoặc mô tả chỗ chênh lệch.',
   chua_het_ky: 'Kỳ chưa kết thúc nên chưa xác nhận được. Quý công ty quay lại sau ngày cuối kỳ.',
   so_doi: 'Số vừa đổi vì có chứng từ mới ghi sổ. Xem lại số mới rồi bấm xác nhận lần nữa.', da_xac_nhan: 'Kỳ này đã được xác nhận trước đó.',
   chua_lien_he: 'The Vagabond chưa duyệt nơi nhận mã của quý công ty. Xin nhắn bộ phận Thu mua.', gui_nhieu: 'Đã gửi 5 mã trong 30 phút. Đợi một lúc rồi thử lại.', khong_gui_duoc: 'Chưa gửi được mã. Thử lại, hoặc chọn nơi nhận khác nếu có.',
   ma_sai: 'Mã chưa đúng. Kiểm lại rồi nhập lại.', ma_het_han: 'Mã đã hết hạn hoặc đã dùng. Bấm Gửi mã khác.', ma_sai_nhieu: 'Đã nhập sai 5 lần. Bấm Gửi mã khác.',
+  vao_sai: 'Mã chưa đúng hoặc đã hết hạn. Kiểm lại thư, hoặc bấm Gửi mã khác.',
   khong_thay: 'Không thấy kỳ đối chiếu này. Tải lại trang.'
 };
 function h(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -89,21 +90,39 @@ async function goi(ten, du) {
 }
 function dau() { return '<header class="dau"><img src="/assets/vagabond/web_order/logo-trang.png" style="filter:invert(1)" alt="The Vagabond Pâtisserie"></header>'; }
 
-/* ---------- chưa có link ---------- */
-function cua(loi, xong) {
-  goc.innerHTML = '<main class="khung hep">' + dau() + '<section class="dem"><div class="tinh"></div><h1>Cổng nhà cung cấp</h1><h2>Dành cho nhà cung cấp của The Vagabond Pâtisserie</h2></section>' +
-    (xong ? '<div class="kinh" role="status"><h3>Kiểm hộp thư</h3><p>' + h(xong) + '</p><p class="nhe" style="margin-top:8px">Không thấy thư sau 5 phút, xin nhắn người phụ trách mua hàng của The Vagabond.</p></div>' :
-      '<form class="kinh" novalidate><h3>Đăng nhập bằng email</h3><p class="nhe">Nhập email quý công ty đã đăng ký với The Vagabond. Link đăng nhập gửi tới hộp thư đó, không cần mật khẩu.</p>' + (loi ? '<p class="loi" role="alert">' + h(loi) + '</p>' : '') +
-      '<label for="em">Email</label><input id="em" class="nhap" type="email" inputmode="email" autocomplete="email" placeholder="ten@congty.com"><button class="nutc" style="margin-top:14px" type="submit">Nhận link đăng nhập</button></form>') + '</main>';
-  var f = goc.querySelector('form');
-  if (f) f.onsubmit = async function (ev) {
-    ev.preventDefault();
-    var e = f.querySelector('input').value.trim(), nut = f.querySelector('button');
-    if (!/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(e)) { cua('Email chưa đúng. Ví dụ đúng: ten@congty.com.'); return; }
-    nut.disabled = true;
-    try { cua('', (await goi('gui_lai_link', { email: e })).cau); } catch (x) { if (!x.het) cua(x.message); }
-  };
+/* ---------- đăng nhập: email, mã 6 số, chọn công ty nếu có nhiều ---------- */
+function cua(loi) { S.vao.b = ''; S.vao.ma = ''; S.vao.loi = loi || ''; veVao(); }
+function veVao() {
+  var v = S.vao, tat = v.ban ? ' disabled' : '', loi = v.loi ? '<p class="loi" role="alert">' + h(v.loi) + '</p>' : '', than;
+  if (v.b === 'chon') than = '<div class="kinh"><h3>Chọn công ty</h3>' + v.ds.map(function (x, i) {
+    return '<button type="button" class="vien" style="padding-top:8px;padding-bottom:8px;border-radius:20px" data-chon="' + i + '">' + h(x.ten) + ', với ' + h(x.cong_ty) + '</button>'; }).join('') + '</div>';
+  else if (v.b === 'ma') than = '<form class="kinh" data-form="vaoma" novalidate><h3>Nhập mã đăng nhập</h3><p class="nhe">' + h(v.cau) + '</p><p style="margin-top:8px;font-weight:600;overflow-wrap:anywhere">' + h(v.em) + '</p>' +
+    '<label for="vm">Mã 6 số</label><input id="vm" class="nhap" data-o="vm" inputmode="numeric" autocomplete="one-time-code" maxlength="9" placeholder="6 số" value="' + h(v.ma) + '">' + loi +
+    '<button class="nutc" style="margin-top:14px" type="submit"' + tat + '>' + (v.ban ? 'Đang gửi...' : 'Đăng nhập') + '</button><button type="button" class="vien" data-vao="lai"' + tat + '>Gửi mã khác</button><button type="button" class="vien" data-vao="doi"' + tat + '>Đổi email</button>' +
+    '<p class="nhe" style="margin-top:12px">Không thấy thư sau 5 phút, xin nhắn người phụ trách mua hàng của The Vagabond.</p></form>';
+  else than = '<form class="kinh" data-form="vao" novalidate><h3>Đăng nhập</h3><p class="nhe">Nhập email quý công ty đã đăng ký với The Vagabond để nhận mã 6 số. Không cần mật khẩu.</p>' + loi +
+    '<label for="em">Email</label><input id="em" class="nhap" data-o="em" type="email" inputmode="email" autocomplete="email" placeholder="ten@congty.com" value="' + h(v.em) + '"><button class="nutc" style="margin-top:14px" type="submit"' + tat + '>' + (v.ban ? 'Đang gửi...' : 'Nhận mã') + '</button></form>';
+  goc.innerHTML = '<main class="khung hep">' + dau() + '<section class="dem"><div class="tinh"></div><h1>Cổng nhà cung cấp</h1><h2>Dành cho nhà cung cấp của The Vagabond Pâtisserie</h2></section>' + than + '</main>';
 }
+async function guiVao(buoc) {
+  var v = S.vao, kq;
+  if (v.ban) return;
+  if (buoc === 'em' && !/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(v.em = v.em.trim())) { v.loi = 'Email chưa đúng. Ví dụ đúng: ten@congty.com.'; veVao(); return; }
+  if (buoc === 'ma' && v.ma.replace(/\D/g, '').length !== 6) { v.loi = 'Mã gồm 6 số. Kiểm lại thư rồi nhập lại.'; veVao(); return; }
+  v.ban = 1; v.loi = ''; veVao();
+  try {
+    kq = await goi(buoc === 'em' ? 'gui_ma_vao' : 'vao', buoc === 'em' ? { email: v.em } : { email: v.em, ma_so: v.ma });
+    v.ban = 0;
+    if (S.ma) return; /* đã mở bằng link trong lúc chờ */
+    if (buoc === 'em') { v.b = 'ma'; v.ma = ''; v.cau = kq.cau || ''; }
+    else if (!+kq.ok) v.loi = LY_DO[kq.ly_do] || 'Chưa đăng nhập được. Thử lại.';
+    else { v.ma = ''; v.ds = kq.ds; if (kq.ds.length === 1) { vaoCong(kq.ds[0].ma); return; } v.b = 'chon'; }
+  } catch (e) { v.ban = 0; if (S.ma) return; v.loi = e.message; }
+  veVao();
+  var o = goc.querySelector('input'); if (o && o.focus) o.focus();
+}
+/* Giữ mã trong địa chỉ để tải lại trang không phải đăng nhập lại; phần sau dấu # không gửi lên máy chủ. */
+function vaoCong(ma) { S.ma = ma; S.bb = ''; S.vao.b = ''; window.history.replaceState(null, '', '#' + ma); tai(); }
 
 /* ---------- tải số ---------- */
 async function tai(im) {
@@ -230,6 +249,8 @@ goc.addEventListener('submit', function (ev) {
   var f = ev.target.closest('[data-form]');
   if (!f) return;
   ev.preventDefault();
+  var ten = f.getAttribute('data-form');
+  if (ten === 'vao' || ten === 'vaoma') { guiVao(ten === 'vao' ? 'em' : 'ma'); return; }
   var b = S.kq.bb, n = S.nhap;
   if (f.getAttribute('data-form') === 'xac' && !S.noiMa) xinMa();
   else if (f.getAttribute('data-form') === 'xac') gui('mau', 'xac_nhan', { ma: S.ma, bb: b.ma, dau: b.dau, ten_nguoi: n.ten || '', chuc_vu: n.cv || '', kenh: S.kenh, ma_so: n.ma || '' }, 'Đã ghi nhận xác nhận của quý công ty. Cảm ơn quý công ty.');
@@ -237,7 +258,7 @@ goc.addEventListener('submit', function (ev) {
 });
 goc.addEventListener('input', function (ev) {
   var x = ev.target.closest('[data-o]');
-  if (x) { S.nhap[x.getAttribute('data-o')] = x.value; return; }
+  if (x) { var k = x.getAttribute('data-o'); if (k === 'em') S.vao.em = x.value; else if (k === 'vm') S.vao.ma = x.value; else S.nhap[k] = x.value; return; }
   if (ev.target.closest('[data-tim]')) { S.tim = ev.target.value; S.hien = MOI_LAN; veDs(); }
 });
 goc.addEventListener('change', function (ev) {
@@ -252,6 +273,8 @@ goc.addEventListener('change', function (ev) {
 goc.addEventListener('click', async function (ev) {
   var c = function (a) { return ev.target.closest('[' + a + ']'); }, x;
   if (c('data-thu')) { tai(); return; }
+  if ((x = c('data-vao'))) { if (x.getAttribute('data-vao') === 'lai') guiVao('em'); else cua(''); return; }
+  if ((x = c('data-chon'))) { vaoCong(S.vao.ds[+x.getAttribute('data-chon')].ma); return; }
   if ((x = c('data-mo'))) { S.mo = x.getAttribute('data-mo'); S.loiMau = ''; S.bao = ''; var b0 = S.kq.bb; if (S.mo === 'lech' && b0.tt === 'Có lệch') S.nhap = { so: b0.so_ncc, ghi: b0.ghi_chu, ten: b0.ten_nguoi }; ve(); var i = goc.querySelector('[data-form] .nhap'); if (i) i.focus(); return; }
   if ((x = c('data-kenh'))) { S.kenh = x.getAttribute('data-kenh'); S.loiMau = ''; ve(); return; }
   if (c('data-mamoi')) { S.noiMa = ''; S.nhap.ma = ''; S.loiMau = ''; ve(); return; }

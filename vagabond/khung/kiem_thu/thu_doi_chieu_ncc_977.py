@@ -144,11 +144,11 @@ def _mien():
 def _cua():
 	cay = ast.parse(_doc("cong_ncc.py"))
 	mo = [f for f in cay.body if isinstance(f, ast.FunctionDef) and any("whitelist" in ast.dump(d) for d in f.decorator_list)]
-	la("tám cửa", sorted(f.name for f in mo), ["bao_lech", "du_lieu", "gui_lai_link", "gui_ma", "khong_phai_toi", "nop_tep", "tai_bien_ban", "xac_nhan"])
+	la("chín cửa", sorted(f.name for f in mo), ["bao_lech", "du_lieu", "gui_ma", "gui_ma_vao", "khong_phai_toi", "nop_tep", "tai_bien_ban", "vao", "xac_nhan"])
 	for f in mo:
 		tt = " ".join(ast.unparse(d) for d in f.decorator_list)
 		dung("%s: POST, có giới hạn lượt" % f.name, "methods=['POST']" in tt and "rate_limit(" in tt)
-		if f.name != "gui_lai_link":
+		if f.name not in ("gui_ma_vao", "vao"):
 			than = [ast.unparse(x) for x in f.body if not (isinstance(x, ast.Expr) and isinstance(x.value, ast.Constant))]
 			la("%s kiểm mã đầu tiên" % f.name, than[:2], ["c = _cong(ma)", "if not c:\n    return LINK_SAI"])
 	for p in ("cong_ncc.py", "doi_chieu_ncc.py", "xac_minh_ncc.py"):

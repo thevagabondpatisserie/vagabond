@@ -5,6 +5,7 @@ gửi ra ngoài. Mọi con số so thẳng với tổng sổ cái của đúng n
 """
 import datetime
 import json
+import re
 from contextlib import contextmanager
 from unittest.mock import patch
 
@@ -275,7 +276,7 @@ def _cong_chan():
 		la("link mới mở được", _goi(cn.du_lieu, ma=moi)["ok"], 1)
 		la("lấy lại link chỉ khớp đúng email", [c.ncc for c in cn.cac_cong_cua("a@example.invalid")], [a])
 		thu.clear()
-		la("email lạ không nhận thư", (cn.gui_thu_link("la@example.invalid"), len(thu)), (0, 0))
+		la("email lạ không nhận mã", (cn.phat_ma_vao("la@example.invalid"), len(thu)), (0, 0))
 		doc = frappe.get_doc(dc.DT, la_a[1])
 		doc.trang_thai = t.XONG
 		_bi_chan("sửa tay trên Desk", doc.save, ignore_permissions=True)
@@ -368,8 +369,7 @@ def _hai_cong_ty():
 		finally:
 			frappe.set_user(truoc)
 			_nho(ncc)
-		thu.clear()
-		la("lấy lại link: chỉ công ty đã gửi tới email này", (cn.gui_thu_link("hai@example.invalid"), len(thu)), (1, 1))
+		la("đăng nhập: chỉ công ty đã gửi tới email này", len(cn.cac_cong_cua("hai@example.invalid")), 1)
 
 
 @ca("v977 chỉ người giữ email, Zalo đã duyệt mới xác nhận được: có link mà không có mã, mã sai, mã của số cũ, mã đã dùng, mã gửi nơi đã đổi đều không qua")
@@ -531,8 +531,26 @@ def _email_ho_so():
 			frappe.set_user("Guest")
 			la("trang thấy email hồ sơ đã che", _goi(cn.du_lieu, ma=ma)["kenh"], [{"k": "email", "noi": xm.che_email(e["hai"])}])
 			thu.clear()
-			la("đăng nhập bằng email trên hồ sơ, dù chưa từng nhận thư", (cn.gui_thu_link(e["mot"]), thu[0]["recipients"], ma in thu[0]["message"]), (1, [e["mot"]], True))
-			la("email gần giống, email tiệm không đăng nhập được", [cn.gui_thu_link(z) for z in (e["mot"][1:], "x" + e["mot"], kt)], [0, 0, 0])
+			la("đăng nhập bằng email trên hồ sơ, dù chưa từng nhận thư", (cn.phat_ma_vao(e["mot"]), thu[0]["recipients"], ma in thu[0]["message"]), (1, [e["mot"]], False))
+			la("email gần giống, email tiệm không nhận mã", [cn.phat_ma_vao(z) for z in (e["mot"][1:], "x" + e["mot"], kt)], [0, 0, 0])
+			la("xin mã: email lạ và email có thật trả cùng một câu", _goi(cn.gui_ma_vao, email="la-%s@ncc.invalid" % duoi), _goi(cn.gui_ma_vao, email=e["mot"]))
+			doc_ma = lambda: re.search(r">(\d{6})<", thu[-1]["message"]).group(1)
+			vao = lambda so, em=e["mot"]: _goi(cn.vao, email=em, ma_so=so)
+			sai = {"ok": 0, "ly_do": "vao_sai"}
+			so = doc_ma()
+			khac = "%06d" % ((int(so) + 1) % 1000000)
+			la("mã sai; mã của người khác", (vao(khac), vao(so, e["ba"])), (sai, sai))
+			la("mã đúng: vào đúng một công ty", [x["ma"] for x in vao(so)["ds"]], [ma])
+			la("mã đã dùng thì hết", vao(so), sai)
+			cn.phat_ma_vao(e["mot"])
+			cu = doc_ma()
+			cn.phat_ma_vao(e["mot"])
+			moi = doc_ma()
+			dung("mã mới thay mã cũ", cu == moi or vao(cu) == sai)
+			for _i in range(5):
+				vao("%06d" % ((int(moi) + 1) % 1000000))
+			la("sai quá năm lần thì mã đúng cũng hết dùng", vao(moi), sai)
+			la("trần năm mã mỗi 30 phút", [cn.phat_ma_vao(e["mot"]) for _i in range(3)], [1, 1, 0])
 			frappe.set_user(truoc)
 			sua_boi(lh_b, kt)
 			frappe.set_user(mua)
