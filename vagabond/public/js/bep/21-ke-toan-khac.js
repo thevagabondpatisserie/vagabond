@@ -53,14 +53,13 @@ async function scrTaiSan() {
     ['het_khau_hao', '🏁 Hết khấu hao', dem.het_khau_hao],
     ['da_thanh_ly', '🚫 Đã thanh lý', dem.da_thanh_ly]
   ];
-  html += '<div class="card" style="padding:10px 12px">' + kmHangChip(CHIP.map(function (x) {
+  html += locGonThe([{ ten: 'Trạng thái', html: kmHangChip(CHIP.map(function (x) {
     return posChipNut('data-tsc="' + x[0] + '"', x[1] + ' · ' + (x[2] || 0), (tsChip || '') === x[0]);
-  }).join('')) + '</div>';
-
-  html += '<div class="card" style="padding:10px 12px">' + kmHangChip(
+  }).join('')) },
+    { ten: 'Nhóm tài sản', html: kmHangChip(
     [['', '🏷 Mọi nhóm']].concat((kq.nhom || []).map(function (n) { return [n.ten, n.icon + ' ' + n.ten]; })).map(function (x) {
       return posChipNut('data-tsn="' + h(x[0]) + '"', h(x[1]), (tsNhom || '') === x[0]);
-    }).join('')) + '</div>';
+    }).join('')) }]);
 
   html += '<div class="card" style="padding:12px 14px;background:#f0fdfa;border:1.5px solid #99f6e4">' +
     '<div style="font-size:11.5px;color:#0f766e;font-weight:800">THEO BỘ LỌC</div>' +
@@ -328,18 +327,18 @@ async function scrButToan() {
     ['da_ghi', '📗 Đã ghi sổ', dem.da_ghi],
     ['da_huy', '🚫 Đã huỷ', dem.da_huy]
   ];
-  html += '<div class="card" style="padding:10px 12px">' + kmHangChip(CHIP.map(function (x) {
+  var hTt = kmHangChip(CHIP.map(function (x) {
     return posChipNut('data-btc="' + x[0] + '"', x[1] + ' · ' + (x[2] || 0), (btChip || '') === x[0]);
-  }).join('')) + '</div>';
+  }).join(''));
 
-  /* v718: hàng chip thứ hai theo việc gắn sao kê ngân hàng, hàng thứ ba theo khoảng ngày (mục 2b.3). */
+  /* v718: thêm bộ lọc theo việc gắn sao kê ngân hàng và khoảng ngày (mục 2b.3). */
   var CHIP_SK = [['', 'Mọi bút toán', null], ['chua', 'Chưa gắn sao kê', dem.chua_gan], ['du', 'Đã gắn sao kê', dem.da_gan]];
-  html += '<div class="card" style="padding:10px 12px">' + kmHangChip(CHIP_SK.map(function (x) {
+  html += locGonThe([{ ten: 'Trạng thái', html: hTt }, { ten: 'Sao kê', html: kmHangChip(CHIP_SK.map(function (x) {
     return posChipNut('data-btsk="' + x[0] + '"', x[1] + (x[2] == null ? '' : ' · ' + (x[2] || 0)), btSaoKe === x[0]);
-  }).join('')) +
-    kmHangChip([30, 60, 90, 180].map(function (n) {
+  }).join('')) },
+    { ten: 'Khoảng ngày', ngay: 1, html: kmHangChip([30, 60, 90, 180].map(function (n) {
       return posChipNut('data-btng="' + n + '"', n + ' ngày', btSoNgay === n);
-    }).join('')) + '</div>';
+    }).join('')) }]);
 
   if (kq.lap_duoc) html += '<button class="btn" id="btMoi">✍️ Lập bút toán</button>';
 
@@ -797,16 +796,16 @@ async function scrSaoKeCho() {
     (+kq.duyet_duoc && ms.so ? '<button class="btn" id="skcLoat" style="margin:10px 0 0;width:100%;min-height:44px">Duyệt ' + ms.so + ' khoản máy soạn sẵn · ' + money(ms.tien) + ' đ</button>' : '') +
     '</div>';
 
-  html += '<div class="card" style="padding:10px 12px">' +
+  html += locGonThe([{ ten: 'Chiều tiền', html:
     kmHangChip([['', 'Tất cả'], ['vao', 'Tiền vào'], ['ra', 'Tiền ra']].map(function (x) {
       return posChipNut('data-skcchieu="' + x[0] + '"', x[1] + ' · ' + (dc[x[0]] || 0), skcLoc.chieu === x[0]);
-    }).join('')) +
-    kmHangChip([posChipNut('data-skcnhom=""', 'Mọi nhóm', !skcLoc.nhom)].concat((kq.dem_nhom || []).map(function (x) {
+    }).join('')) },
+    { ten: 'Nhóm', html: kmHangChip([posChipNut('data-skcnhom=""', 'Mọi nhóm', !skcLoc.nhom)].concat((kq.dem_nhom || []).map(function (x) {
       return posChipNut('data-skcnhom="' + h(x.ma) + '" title="' + h(x.ten) + '"', skcNhanNhom(x.ma, x.ten) + ' · ' + x.so, skcLoc.nhom === x.ma);
-    })).join('')) +
-    kmHangChip([[0, 'Từ ' + hsNgayVn(kq.moc).slice(0, 5)], [7, '7 ngày'], [30, '30 ngày']].map(function (x) {
+    })).join('')) },
+    { ten: 'Khoảng ngày', ngay: 1, html: kmHangChip([[0, 'Từ ' + hsNgayVn(kq.moc).slice(0, 5)], [7, '7 ngày'], [30, '30 ngày']].map(function (x) {
       return posChipNut('data-skcngay="' + x[0] + '"', x[1], +skcLoc.so_ngay === x[0]);
-    }).join('')) + '</div>';
+    }).join('')) }]);
 
   html += '<div class="card">';
   if (!rows.length) html += '<div class="emp" style="padding:24px"><div class="e1">' + (dangLoc ? '🔎' : '✅') + '</div><div>' +
@@ -1156,11 +1155,10 @@ async function scrTimGiaoDich(maHoSo, soTien) {
       '<div class="vxl">Lọc đúng số tiền (để 0 là bỏ lọc)</div>' +
       '<input class="tin" id="tgdT" type="tel" inputmode="numeric" style="margin:0;text-align:right" value="' + (tgdSoTien ? money(tgdSoTien) : '') + '" placeholder="0">') + '</div>';
 
-  html += '<div class="card" style="padding:10px 12px">' + kmHangChip(
+  html += locGonThe([{ ten: 'Khoảng ngày', ngay: 1, html: kmHangChip(
     [[30, '30 ngày'], [120, '4 tháng'], [365, '1 năm'], [1200, 'Tất cả']].map(function (x) {
       return posChipNut('data-tgdn="' + x[0] + '"', x[1], tgdNgay === x[0]);
-    }).join('') + posChipNut('data-tgdg="1"', '🚫 Ẩn giao dịch đã gom', !!tgdChuaGom)
-  ) + '</div>';
+    }).join('')) }], { nut: posChipNut('data-tgdg="1"', '🚫 Ẩn giao dịch đã gom', !!tgdChuaGom) });
 
   html += '<div class="sec">' + d.tong + ' giao dịch khớp bộ lọc</div><div class="card">';
   if (!rows.length) html += '<div class="emp" style="padding:24px"><div class="e1">🏦</div><div>Không có giao dịch nào khớp. ' + (tgdHoSo ? 'Nới bộ lọc ngày; nếu chuyển tách lần hoặc có phí, kế toán dùng Đối chiếu ngân hàng.' : 'Nới bộ lọc ngày hoặc bỏ lọc số tiền.') + '</div></div>';
@@ -1239,17 +1237,16 @@ async function scrCanhBaoTT() {
     '<span style="font-size:14px;color:#374151">' + (rows.length ? 'Cần xem lại' : 'Không có hoá đơn nào sai') + '</span>' +
     '<b style="font-size:22px;color:' + (rows.length ? '#b91c1c' : '#166534') + '">' + d.tong + '</b></div></div>';
 
-  html += '<div class="card" style="padding:10px 12px">' + kmHangChip(
+  html += locGonThe([{ ten: 'Khoảng ngày', ngay: 1, html: kmHangChip(
     [[7, '7 ngày'], [30, '30 ngày'], [90, '3 tháng']].map(function (x) {
       return posChipNut('data-cbn="' + x[0] + '"', x[1], cbNgay === x[0]);
-    }).join('')) + '</div>';
-
-  html += '<div class="card" style="padding:10px 12px">' + kmHangChip(
+    }).join('')) },
+    { ten: 'Loại lỗi', html: kmHangChip(
     [['', '📚 Tất cả', d.tong]].concat(Object.keys(MAU).map(function (k) {
       return [k, MAU[k][3] + ' ' + MAU[k][4], dem[k] || 0];
     })).map(function (x) {
       return posChipNut('data-cbl="' + x[0] + '"', x[1] + ' · ' + (x[2] || 0), (cbLoai || '') === x[0]);
-    }).join('')) + '</div>';
+    }).join('')) }]);
 
   var loc = cbLoai ? rows.filter(function (r) { return r.loi === cbLoai; }) : rows;
   html += '<div class="sec">Bấm để mở hoá đơn</div><div class="card">';
@@ -1455,9 +1452,9 @@ async function scrBangGia() {
     ['co_gia', '✅ Đã có giá', dem.co_gia],
     ['lech_dvt', '⚠️ Thiếu quy đổi', dem.lech_dvt]
   ];
-  html += '<div class="card" style="padding:10px 12px">' + kmHangChip(CHIP.map(function (x) {
+  html += locGonThe([{ ten: 'Trạng thái', html: kmHangChip(CHIP.map(function (x) {
     return posChipNut('data-bgc="' + x[0] + '"', x[1] + ' · ' + (x[2] || 0), (bgChip || '') === x[0]);
-  }).join('')) + '</div>';
+  }).join('')) }]);
 
   if (kq.sua_duoc) {
     html += '<div style="display:flex;gap:8px;margin-bottom:10px">' +
@@ -1663,14 +1660,13 @@ async function scrNopQuy() {
     return;
   }
   var ds = kq.ds || [], dem = kq.dem || {};
-  var html = '<div class="card" style="padding:10px 12px">' +
-    mkChipNgay([[7, '7 ngày'], [30, '30 ngày'], [90, '3 tháng'], [0, 'Tất cả']], nqNgay, 'data-nqngay') + '</div>';
-  html += '<div class="card" style="padding:10px 12px"><div style="display:flex;flex-wrap:wrap;gap:8px">' +
+  var html = locGonThe([{ ten: 'Trạng thái', html: '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
     [['', 'Tất cả'], ['Nháp', 'Nháp'], ['Chờ ký nhận', 'Chờ ký nhận'], ['Đã nộp quỹ', 'Đã nộp quỹ'], ['Đã huỷ', 'Đã huỷ']].map(function (c) {
       var on = nqLoc === c[0];
       var so = dem[c[0]] !== undefined ? dem[c[0]] : 0;
       return '<button class="chip' + (on ? ' on' : '') + '" data-nqloc="' + h(c[0]) + '" style="font-family:inherit">' + h(c[1]) + ' · ' + so + '</button>';
-    }).join('') + '</div></div>';
+    }).join('') + '</div>' },
+    { ten: 'Khoảng ngày', ngay: 1, html: mkChipNgay([[7, '7 ngày'], [30, '30 ngày'], [90, '3 tháng'], [0, 'Tất cả']], nqNgay, 'data-nqngay') }]);
   html += '<div style="display:flex;gap:9px;margin:2px 0 6px">' +
     '<button class="btn" id="nqTao" style="flex:2;margin:0">＋ Lập phiếu nộp quỹ</button>' +
     '<button class="btn gh" id="nqXls" style="flex:1;margin:0">⬇ Tải Excel</button></div>';

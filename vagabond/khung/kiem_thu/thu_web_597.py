@@ -206,7 +206,7 @@ def _thanh_vien():
 @ca('v597 nhãn mới đều có trong sổ nhãn Editor, không đại từ cũ')
 def _nhan():
     mau = json.loads((GOC / 'public/web_order/chu-mac-dinh.json').read_text())
-    for k in ('huong_size_nut', 'huong_size_tieu_de', 'huong_size_mo_ta', 'huong_size_meo', 'huong_size_ok', 'huong_size_dong',
+    for k in ('huong_size_nut', 'huong_size_tieu_de', 'huong_size_mo_ta', 'huong_size_meo_980', 'huong_size_ok', 'huong_size_dong',
               'huong_size_so', 'huong_size_mieng', 'huong_size_nguoi', 'pk_co_san_muc', 'pk_co_san_tieu_de', 'pk_co_san_mo_ta',
               'pk_co_san_nhan', 'pk_theo_yeu_cau', 'pk_theo_yeu_cau_mo', 'so_dia_ba_mia', 'so_thiep_nho', 'dung_cu_thiep_gio',
               'pk_mua_them_muc', 'pk_mua_them_dan', 'pk_mua_them_mo', 'pk_du_phong_hoi', 'pk_du_phong_mo', 'pk_hop_banh',

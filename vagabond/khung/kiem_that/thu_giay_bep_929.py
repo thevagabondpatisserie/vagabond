@@ -138,7 +138,7 @@ def _ycsx():
 	la("tóm tắt có danh sách chọn", [(x["ma"], x["can"], x["chac"]) for x in t["ds"]], [(btp, 2200, 1)])
 	dung("dòng chọn có ô ảnh món (Item.image, Codex #921)", "anh" in t["ds"][0])
 	dung("danh sách bán thành phẩm có ô ảnh", all("anh" in x for x in giay_bep.danh_sach_btp()["ds"]))
-	dung("tờ tồn có ô Tồn trong tủ", "Tồn trong tủ (g)" in h)
+	dung("tờ tồn có ô Tồn trong tủ", "Tồn trong tủ (gram)" in h)
 	r2 = giay_bep.tep_can_me_chon(json.dumps([btp]), 2)
 	la("in món chọn + 2 tờ trống", (r2["so_to"], r2["html"].count('<div class="trang">'), r2["html"].count("page-break-before:always")), (3, 1, 2))
 	la("chỉ tờ trống", giay_bep.tep_can_me_chon("[]", 4)["so_to"], 4)

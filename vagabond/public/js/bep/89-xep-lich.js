@@ -67,9 +67,11 @@ function xepDungCa(r) { return r.trang_thai !== 'Đã huỷ' && r.trang_thai !==
 function xepThieu(kq, ngay) {
   /* #762: xem Tất cả thì ngày thiếu người khi có một bộ phận còn thiếu ở một ca, đếm như lúc chọn từng bộ phận. */
   if (+kq.tat_ca) return (kq.ca || []).some(function (c) {
-    var can = c._so_nguoi != null ? c._so_nguoi : +c.so_nguoi;
-    return can && xepBpCuaCa(kq, c).some(function (b) {
-      return (kq.dong || []).filter(function (r) { return r.ngay === ngay && r.ca === c.ma && r.bo_phan === b && xepDungCa(r); }).length < can;
+    var chung = c._so_nguoi != null ? c._so_nguoi : +c.so_nguoi;
+    return xepBpCuaCa(kq, c).some(function (b) {
+      /* v976: bộ phận có số người riêng thì so với số riêng (máy chủ tính sẵn ở so_bp). */
+      var can = (c.so_bp || {})[b] == null ? chung : +c.so_bp[b];
+      return can && (kq.dong || []).filter(function (r) { return r.ngay === ngay && r.ca === c.ma && r.bo_phan === b && xepDungCa(r); }).length < can;
     });
   });
   return (kq.ca || []).some(function (c) {
@@ -185,9 +187,9 @@ function xepLoc(kq) {
   /* #762: chip Tất cả đứng đầu hàng Bộ phận (khi được xếp từ hai bộ phận trở lên). */
   var hB = ((kq.ds_bo_phan || []).length > 1 ? ccNutChip('data-xlbptc="1"', 'Tất cả', null, !!s.tat_ca, '#4338ca') : '') +
     (kq.ds_bo_phan || []).map(function (b) { return ccNutChip('data-xlbp="' + h(b.ma) + '"', b.ten, null, !s.tat_ca && s.bo_phan === b.ma, '#4338ca'); }).join('');
-  return '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' + ccNhanHang('Điểm làm') +
-    (hD ? ccHang(hD) : '<div style="font-size:13px;color:#b42318">Chưa khai điểm làm. Kế toán khai ở Cài đặt chấm công.</div>') +
-    ccNhanHang('Bộ phận') + ccHang(hB) + ccNhanHang('Cách xem') + ccHang(ccNutChip('data-xtkieu=""', 'Từng ngày', null, s.kieu !== 'tuan', '#0f2b46') + ccNutChip('data-xtkieu="tuan"', 'Cả tuần', null, s.kieu === 'tuan', '#0f2b46')) + '</div>';
+  return '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' + locGon([{ ten: 'Điểm làm', phai: 1, html: hD && ccHang(hD) }, { ten: 'Bộ phận', phai: 1, html: ccHang(hB) }]) +
+    (hD ? '' : '<div style="font-size:13px;color:#b42318">Chưa khai điểm làm. Kế toán khai ở Cài đặt chấm công.</div>') +
+    ccNhanHang('Cách xem') + ccHang(ccNutChip('data-xtkieu=""', 'Từng ngày', null, s.kieu !== 'tuan', '#0f2b46') + ccNutChip('data-xtkieu="tuan"', 'Cả tuần', null, s.kieu === 'tuan', '#0f2b46')) + '</div>';
 }
 
 var xepDang = 0;

@@ -227,8 +227,8 @@ def _tang_qua_chip_tt_v708():
 	la("chip thẻ đợt: chữ có dấu từ máy chủ, màu theo mã", "Đang chạy" in k["chip"] and "#15803d" in k["chip"] and "#b45309" in k["chip_c"], True)
 	la("màn không tự viết chữ trạng thái: không còn 'Đang chạy' ngoài câu nhắc xuất hoá đơn",
 		[x.strip()[:40] for x in src.splitlines() if "'Đang chạy'" in x or "ten: 'Nháp'" in x], [])
-	la("hàng chip trạng thái đợt là hàng cuộn ngang vtb, không xuống dòng (AGENTS.md bep, Codex #643 P2)",
-		"var chipTt = dsGoc.length ? '<div class=\"vtb\">' +" in src, True)
+	la("chip trạng thái đợt gom trong hàng chip gọn (v952, thay hàng cuộn vtb của Codex #643)",
+		"locGon([{ ten: 'Trạng thái', html: '<div class=\"chips\">' +" in src, True)
 	la("màn vẽ hàng chip từ kq.chip_tt bằng posChipNut kèm số, bấm chip vẽ lại màn",
 		"(kq.chip_tt || []).map(" in src and "h(t.ten) + ' <b>' + (t.so || 0) + '</b>'" in src and "tqLocTtDot = tt.getAttribute('data-tqtt') || ''" in src, True)
 

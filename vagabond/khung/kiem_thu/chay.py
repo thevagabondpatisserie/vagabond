@@ -40,6 +40,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_man_treo_913,
 	thu_goi_gdvh_914, thu_chan_leo_quyen_946,
 	thu_giay_bep_929,
+	thu_so_don_erp_965,
 	thu_cham_vip_zalo_914,
 	thu_ca_moi_diem, thu_cai_dat_web_va_in_store, thu_card_khong_la_flex, thu_chan_man, thu_chi_loi_qz, thu_chot_ca_tien_mat_296,
 	thu_chon_pt_moi_man,
@@ -244,8 +245,11 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_so_don_745,
 	thu_don_ve_erp_964,
 	thu_pancake_tin_964,
+	thu_ho_so_tiktok_979,
 	# v819 Quản lý đơn hàng đặt trước: chip cuộn ngang, hộp Điểm làm đơn web (anh Việt 15/12/2026).
 	thu_so_don_chip_819,
+	# v952 chip lọc gọn, mỗi bộ lọc một chip bấm mới sổ (anh Việt 22/12/2026).
+	thu_loc_gon_952,
 	thu_so_don_sua_828,
 	thu_so_don_con_lam_793,
 	# v747 đơn chat lên thẳng ERP, phiếu đặt mã CHT (anh Việt duyệt 08/12/2026).
@@ -405,6 +409,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_indexnow_716,
 	# v722 thanh Đang xem và bảng chọn mục thay Vành nghiêng; web không đưa số điện thoại, hỗ trợ qua Zalo OA (anh Việt 05/12/2026).
 	thu_menu_muc_722,
+	# v980 chia sẻ đúng bánh đang mở, bảng Tìm món toàn trang, bỏ nút Zalo cạnh Thêm vào giỏ (anh Việt 23/12/2026).
+	thu_chia_se_tim_mon_980,
 	# v725 SEO bánh Giáng sinh: trang /mon có mô tả thật, đường dẫn mục, bánh cùng nhóm; ItemList ở /in-season (06/12/2026).
 	thu_seo_noel_725,
 	# v784 nút Đặt bánh trên trang /mon mở thẳng đúng bánh (anh Việt 11/12/2026).
@@ -559,6 +565,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_lo_chi_816,
 	# v848 Lô chi: tên ngân hàng có chi nhánh tự khớp danh mục MB, khai tài khoản ngay trên lô (kế toán 16/12/2026).
 	thu_lo_chi_848,
+	thu_lo_chi_ho_so_976,
 	# v886 Lô chi: ô UNC cả lô nhận tệp zip UNC của BIZ MBBank (anh Việt 17/12/2026).
 	thu_lo_chi_886,
 	# v787 Pancake huỷ đơn thì Chat, Quản lý đơn hàng đặt trước, mã QR cùng biết (kiểm thử Sales 11/12/2026).
@@ -577,6 +584,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_cham_cong_823,
 	# v876 mạng Wifi điểm làm đổi, ghim lệch, chip Wifi không doạ (Test chấm công 16/12/2026).
 	thu_cham_cong_876,
+	# v978 lý do chờ xác nhận lượt chấm ghi rõ, bật lại mục đồng ý lỡ tắt (anh Việt 23/12/2026).
+	thu_cham_cong_978,
 	# v797 đối soát nhà cung cấp: tải tay đã duyệt thôi báo thư chưa về; lượt mỗi giờ nối lại Chuyến đi (chị Dung 12/12/2026).
 	thu_doi_soat_tai_tay_795,
 	# v839 đối soát: dòng nguồn không nén chữ, ghi chú OnePay chưa có hoá đơn, Đọc lại tệp tải tay lỗi (chị Dung 16/12/2026).
@@ -605,6 +614,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_xep_lich_ca_tuan_950,
 	thu_tu_lo_lich_953,
 	thu_lich_tu_chay_955,
+	thu_so_nguoi_bo_phan_976,
 	thu_tang_ca_957,
 	# v964 màn Mẫu tin Zalo: xem duyệt, gửi thử, tạo mẫu (anh Việt 22/12/2026).
 	thu_mau_zalo_964,
@@ -698,12 +708,20 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_shipper_don_minh_942,
 	# v929 In giấy cho bếp: 5 mẫu A4 bếp ghi tay, in ngay từ app (anh Việt 21/12/2026).
 	thu_giay_bep_929,
+	# v965 bỏ hẳn Pancake, sổ đơn ERP (anh Việt 22/12/2026).
+	thu_so_don_erp_965,
 	# v943 mục hồ sơ Bổ sung trong 30 ngày, nhắc trên màn Chấm công (anh Việt 22/12/2026).
 	thu_ho_so_30_ngay_943,
 	# v951 trợ lý sổ tay: AI chọn mục, câu gợi ý có nhãn, câu sổ tay còn thiếu (anh Việt 22/12/2026).
 	thu_tro_ly_951,
 	# v952 mỗi loại thư gửi đi có banner chủ đề riêng (anh Việt duyệt 22/12/2026).
 	thu_banner_email_952,
+	# v976 rà hồ sơ chờ giám đốc duyệt, một nút duyệt nhóm Nên duyệt (anh Việt 22/12/2026).
+	thu_ra_app_976,
+	# v977 đối chiếu công nợ với nhà cung cấp, trang supplier (anh Việt 22/12/2026).
+	thu_doi_chieu_ncc_977,
+	# v967 bot Zalo hỗ trợ nhân viên: đọc ảnh, trả lời theo sổ tay, chuyển giám đốc (anh Việt 22/12/2026).
+	thu_zalo_tro_ly_967,
 )
 
 

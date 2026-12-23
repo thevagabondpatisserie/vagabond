@@ -12,16 +12,104 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v986
+- Khách tìm món toàn trang và chia sẻ đúng bánh
+- Thanh Đang xem và bảng chọn mục trên trang đặt bánh
+- Web không hiện số điện thoại, khách nhắn Zalo
+Mới: Trang đặt bánh có kính lúp tìm món trên mọi mục, và nút Chia sẻ trên ảnh bánh; bấm chia sẻ của trình duyệt cũng ra đúng bánh đang mở. | Khách tìm món toàn trang và chia sẻ đúng bánh
+Mới: Bỏ nút Zalo cạnh Thêm vào giỏ để khách đặt thẳng trên web. | Web không hiện số điện thoại, khách nhắn Zalo
+Việc Sales / Quầy: Gửi bánh cho khách thì mở bánh đó trên web, bấm nút Chia sẻ trên ảnh rồi gửi link. | Khách tìm món toàn trang và chia sẻ đúng bánh
+Việc Marketing: Ghi vị bánh (cherry, sô cô la, trà) vào mô tả bánh vì khách tìm được theo mô tả. | Khách tìm món toàn trang và chia sẻ đúng bánh
+
+## v985
+- Chat tư vấn khách: tên, ảnh, giới tính, ngày sinh của khách
+- Nhận tin Facebook, Instagram, TikTok qua Pancake
+Mới: Chat tư vấn khách hiện tên và ảnh thật của khách thay cho "Khách Facebook", thêm giới tính, ngày sinh khi khách có khai. | Chat tư vấn khách: tên, ảnh, giới tính, ngày sinh của khách
+Mới: Tin khách nhắn TikTok về chung Chat tư vấn khách, trả lời trong 48 giờ. Quản trị hệ thống khai mã trang và bật ở Kết nối kênh. | Nhận tin Facebook, Instagram, TikTok qua Pancake
+Mới: Tin khách nhắn Instagram đã vào Chat tư vấn khách, trước đó bị kẹt không ghi được. | Nhận tin Facebook, Instagram, TikTok qua Pancake
+Việc Sales / Quầy: Mở Chat tư vấn khách, bấm tên khách để xem giới tính, ngày sinh; hỏi lại khách trước khi nhập ngày sinh vào hồ sơ. | Chat tư vấn khách: tên, ảnh, giới tính, ngày sinh của khách
+
+## v984
+- Hỏi bot Zalo cách dùng app, gửi ảnh màn hình
+- Bật bot Zalo và trả lời câu cần giám đốc quyết
+Mới: Nhân viên đã nối Zalo nhắn riêng bot, gửi được ảnh màn hình, bot trả lời cách dùng app theo sổ tay. Mặc định tắt. | Hỏi bot Zalo cách dùng app, gửi ảnh màn hình
+Mới: Câu xin duyệt, lương, giá, chính sách hay sổ tay chưa có thì bot nhắn riêng giám đốc, trả lời ngay trong Zalo. | Bật bot Zalo và trả lời câu cần giám đốc quyết
+Việc Sales / Quầy: Nối Zalo với app nếu chưa nối. Có thông báo bật bot thì hỏi cách dùng app bằng bot thay vì tag giám đốc. | Hỏi bot Zalo cách dùng app, gửi ảnh màn hình
+Việc Bếp / Kho: Nối Zalo với app nếu chưa nối. Có thông báo bật bot thì hỏi cách dùng app bằng bot thay vì tag giám đốc. | Hỏi bot Zalo cách dùng app, gửi ảnh màn hình
+Việc Kế toán / Thu mua: Nối Zalo với app nếu chưa nối. Có thông báo bật bot thì hỏi cách dùng app bằng bot thay vì tag giám đốc. | Hỏi bot Zalo cách dùng app, gửi ảnh màn hình
+Việc Marketing: Nối Zalo với app nếu chưa nối. Có thông báo bật bot thì hỏi cách dùng app bằng bot thay vì tag giám đốc. | Hỏi bot Zalo cách dùng app, gửi ảnh màn hình
+
+## v983
+- Lên đơn đặt bánh ngay trong ERP, không qua Pancake
+- Sửa, huỷ đơn đặt bánh trong ERP
+- Bỏ Pancake, chuyển mọi đơn vào ERP
+- Hệ thống nhắc gì trước khi tạo đơn, đơn tính hoa hồng cho ai
+Mới: Thẻ Tạo đơn trong chat nay mở được ở Quản lý đơn hàng đặt trước cho khách gọi điện, tới tiệm; sửa được cả đơn web, đơn tặng. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
+Mới: Một công tắc hẹn ngày đưa đơn web, chat, đơn tặng, đơn lên tay vào ERP, không gửi sang Pancake. Mặc định tắt. | Bỏ Pancake, chuyển mọi đơn vào ERP
+Mới: Bấm Tạo đơn thì hệ thống chặn ngày giờ đã qua, nhắc đơn trùng số cùng ngày, giao gấp dưới 3 giờ, thiếu bánh hôm nay. | Hệ thống nhắc gì trước khi tạo đơn, đơn tính hoa hồng cho ai
+Mới: Sales chốt đơn trên thẻ tự sang ô Người bán của hoá đơn để tính hoa hồng, không phải gán tay. | Hệ thống nhắc gì trước khi tạo đơn, đơn tính hoa hồng cho ai
+Việc Sales / Quầy: Khi công tắc bật, thôi lên đơn trên Pancake; bấm + Tạo đơn ở Quản lý đơn hàng đặt trước. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
+
+## v982
+- Điền giúp cả bài đăng
+Mới: Nút Điền giúp cả bài tự hỏi lại AI khi AI trả lời hỏng, và chỉ tích thêm kênh, không bỏ kênh đang tích. | Điền giúp cả bài đăng
+
+## v981
+- Chấm công, đồng ý dữ liệu chấm công
+- Lượt chấm chờ duyệt, hệ thống tự duyệt
+- Chấm công: vào ca, ra ca
+Mới: Chọn cách kiểm Chỉ Wifi công ty thì chấm bằng 4G phải chờ quản lý duyệt, dù đứng ở tiệm. Màn Chấm công nhắc nối Wifi trước khi ghi. | Chấm công: vào ca, ra ca
+Mới: Đơn Xác nhận lượt chấm hiện bằng chứng: đúng Wifi tiệm chưa, cách điểm làm bao xa, đúng điện thoại không. Đơn đủ bằng chứng thì hệ thống tự duyệt. | Lượt chấm chờ duyệt, hệ thống tự duyệt
+Mới: Ai lỡ chọn không đồng ý ghi vị trí, thiết bị thì đổi lại được ngay trên màn Chấm công, nút Xem lại lựa chọn. | Chấm công, đồng ý dữ liệu chấm công
+
+## v980
+- Lọc danh sách bằng hàng chip gọn
+Mới: Chip lọc trên mọi màn danh sách gom một hàng: mỗi bộ lọc một chip, bấm mới sổ lựa chọn; đang lọc thì chip tô đậm và ghi giá trị. | Lọc danh sách bằng hàng chip gọn
+Việc Sales / Quầy: Không thấy chip trạng thái quen thì bấm chip Trạng thái đầu danh sách, lựa chọn sổ ra ngay dưới. | Lọc danh sách bằng hàng chip gọn
+Việc Bếp / Kho: Lọc bếp, kho, ngày bằng cách bấm chip của bộ lọc đó rồi chọn. | Lọc danh sách bằng hàng chip gọn
+Việc Kế toán / Thu mua: Danh sách ít hơn bình thường thì nhìn chip tô đậm đầu hàng, đó là bộ lọc đang áp. | Lọc danh sách bằng hàng chip gọn
+
+## v979
+- Đối chiếu công nợ với nhà cung cấp qua link
+- Duyệt người nhận mã xác nhận công nợ của nhà cung cấp
+- Nhà cung cấp báo lệch công nợ: xem và trả lời
+Mới: Máy lập biên bản đối chiếu công nợ từ sổ, gửi mỗi nhà cung cấp một link riêng để xem từng chứng từ, xác nhận bằng mã 6 số hoặc báo lệch. | Đối chiếu công nợ với nhà cung cấp qua link
+Việc Kế toán / Thu mua: Vào Công nợ phải trả, thẻ Đối chiếu công nợ, xem lại số từng nhà cung cấp rồi mới bấm gửi; nhà nào báo lệch thì kiểm chứng từ và bấm Trả lời và gửi lại. | Đối chiếu công nợ với nhà cung cấp qua link
+Việc Kế toán: Duyệt email, số Zalo nhận mã của từng nhà cung cấp; chưa duyệt thì họ chưa xác nhận được. | Duyệt người nhận mã xác nhận công nợ của nhà cung cấp
+
+## v978
+- Số người mỗi ca của từng bộ phận
+Mới: Mỗi bộ phận ghi được số người cần và tối đa mỗi ca, chọn được ca mình đứng. Ca dùng chung nhiều bộ phận không còn báo thiếu người ảo. | Số người mỗi ca của từng bộ phận
+Việc Kế toán / Thu mua: Trước khi bật Nhân viên tự lo lịch cho một bộ phận dùng chung ca với bộ phận khác, ghi Số người mỗi ca của bộ phận đó. | Số người mỗi ca của từng bộ phận
+
+## v977
+- Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
+Mới: Hệ thống rà mọi hồ sơ thanh toán chờ giám đốc duyệt, nêu điểm bất thường, xếp ba nhóm và có một nút duyệt cả nhóm Nên duyệt. | Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
+- Lô chi MB: MB trừ cả lô một dòng sao kê
+Sửa: Hồ sơ nằm trong lô MB trừ gộp một dòng: nút Ghi nhận đã thanh toán và Dò SePay ngay trong hồ sơ nay nhận ra tiền của lô, không còn báo chưa thấy giao dịch. | Lô chi MB: MB trừ cả lô một dòng sao kê
+
+## v976
+- In giấy cho bếp
+Mới: Giấy bếp in đen trắng vẫn rõ, ô bắt buộc viền đậm ★. Đơn vị in sẵn: gram, cái, ô đánh dấu gram hoặc cái; phiếu cân mẻ có ô số cái từng size 12 đến 20. | In giấy cho bếp
+Việc Bếp / Kho: Bếp in lại phiếu cân mẻ mới; ô ★ chỉ ghi gram phần dùng được, số cái điền vào ô đúng size, phần bỏ đi không có ghi 0. | In giấy cho bếp
+
+## v975
+- Món nước pha tại quầy trừ nguyên liệu theo công thức
+Mới: Bán món nước có Cheesefoam, kẹo dalgona, cà phê phin, trà sữa Lài pha tại quầy thì máy trừ thẳng nguyên liệu của các bán thành phẩm này, không trừ tồn bình. | Món nước pha tại quầy trừ nguyên liệu theo công thức
+Việc Kế toán / Thu mua: Không nhập tồn, không lập lệnh sản xuất cho 4 bán thành phẩm pha tại D1. Công thức món chỉ cần ô Kho nguồn mặc định = Kho D1 - TV, các ô kho khác để trống. | Món nước pha tại quầy trừ nguyên liệu theo công thức
+Việc Sales / Quầy: Pha bình như thường, không ghi lệnh sản xuất. Từ 01/01/2027 bấm Bill là máy tự trừ nguyên liệu. | Món nước pha tại quầy trừ nguyên liệu theo công thức
+Việc Sales / Quầy: Khách đổi sang sữa yến mạch thì thêm dòng Thay Sữa Yến Mạch ngay sau ly đó, máy trừ sữa yến mạch Oatside thay sữa tươi Meiji. | Món nước pha tại quầy trừ nguyên liệu theo công thức
+
 ## v974
 - Xem, gửi thử và tạo mẫu tin Zalo
 Mới: Màn Mẫu tin Zalo: xem mẫu nào Zalo đã duyệt, gửi thử một tin, soạn mẫu mới và gửi duyệt ngay trong app, không phải đăng nhập trang Zalo. | Xem, gửi thử và tạo mẫu tin Zalo
 Việc Sales / Quầy: Sales Manager cần mẫu tin mới thì soạn ở Mẫu tin Zalo rồi bấm Gửi Zalo duyệt; duyệt xong gửi thử trước khi gắn vào Tin Zalo tự động. | Xem, gửi thử và tạo mẫu tin Zalo
 
 ## v973
-- Nhận tin Facebook, Instagram qua Pancake
+- Nhận tin Facebook, Instagram, TikTok qua Pancake
 - Mọi đơn thành đơn đặt trước ERP, nối yêu cầu sản xuất
 - Đơn đặt trước đã lên yêu cầu sản xuất chưa, đơn đổi sau khi gửi bếp
-Mới: Facebook, Instagram chọn lấy tin từ Pancake hay từ Meta ở mục Kết nối kênh; chọn Pancake thì tin vào Chat tư vấn khách mỗi phút và trả lời đi qua Pancake. | Nhận tin Facebook, Instagram qua Pancake
+Mới: Facebook, Instagram chọn lấy tin từ Pancake hay từ Meta ở mục Kết nối kênh; chọn Pancake thì tin vào Chat tư vấn khách mỗi phút và trả lời đi qua Pancake. | Nhận tin Facebook, Instagram, TikTok qua Pancake
 Mới: Một công tắc đưa mọi đơn (web, chat, tặng, Pancake) thành đơn đặt trước ERP, thấy đơn nào đã lên yêu cầu sản xuất. Mặc định tắt. | Mọi đơn thành đơn đặt trước ERP, nối yêu cầu sản xuất
 Việc Sales / Quầy: Khi công tắc bật, lập YCSX bằng nút Gợi ý từ hệ thống để đơn tự đánh dấu Đã lên YCSX; đơn có chip Đổi sau YCSX thì báo bếp rồi bấm Đã báo bếp. | Đơn đặt trước đã lên yêu cầu sản xuất chưa, đơn đổi sau khi gửi bếp
 

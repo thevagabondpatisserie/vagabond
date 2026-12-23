@@ -99,4 +99,16 @@
     gợi ý (`uu_tien_mua`, anh Việt 19/12: chocolate hay đứt hàng); bán thành phẩm luôn giữ.
   - Thêm màn mới có chọn nguyên liệu cho công thức thì dùng đúng nguồn trên.
 
+- **QT-33. Chấm công chỉ dùng Wifi tiệm.** Anh Việt 23/12/2026: "Chỉ cho phép sử dụng Wi-Fi
+  ở cửa hàng thôi". Dùng 4G hay mạng khác thì lượt chờ quản lý duyệt, dù định vị đang ở tiệm;
+  định vị chỉ là bằng chứng cho người duyệt. Hệ thống tự duyệt lượt đủ bằng chứng
+  (`vagabond/tu_duyet_cham.py`), không tự thêm mạng mới vào danh sách Wifi của điểm làm.
+
 ---
+
+## Bỏ Pancake, đơn nằm ở sổ đơn ERP (anh Việt 22/12/2026, v965)
+- Mọi lời gọi API đơn của Pancake đi qua MỘT cửa `cua_don.qua(requests)`. Không gọi thẳng `{PANCAKE}/shops/../orders`; ca chốt ở `thu_so_don_erp_965`.
+- Công tắc `bo_pancake`, ngày `bo_pancake_tu`: đơn MỚI vào doctype `Vagabond So Don` (mã VGB...). Đơn cũ vẫn đọc từ Pancake khi `pancake_doc_cu` bật.
+- Giá món do máy chủ đọc từ ERP, không tin giá màn gửi lên. Đơn sửa giữ giá lúc lên.
+- Tiền chuyển khoản có mã đơn chỉ được CỘNG LÊN ĐƠN, không ghi sổ. Đường hoá đơn giữ như cũ: máy lập nháp, Kế toán ghi sổ.
+- Đơn đang giao, đã giao, hay hoá đơn đã ghi sổ thì khoá sửa.

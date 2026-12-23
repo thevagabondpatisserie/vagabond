@@ -327,6 +327,8 @@ def _moi_truong_tao_don(pancake, trung=None, km=None, phi=None, cauhinh=None, to
 		_gia_va_ten=lambda ds: ({m: 450000 for m in ds}, {m: "Bánh " + m for m in ds}),
 		_ip_va_trinh_duyet=lambda: ("203.0.113.9", "Trinh duyet thu"),
 		khuyen_mai=km or _km_gia(),
+		# v965: công tắc bỏ Pancake tắt thì cửa đơn trả lại đúng thư viện mạng.
+		cua_don=types.SimpleNamespace(qua=lambda m: m, bat=lambda: False, la_ma=lambda m: False),
 		# v645: ưu đãi đơn đầu tiên trên web. Mặc định số đã có đơn web (không
 		# giảm) để các ca cũ giữ nguyên; ca v645 truyền `dau` riêng.
 		contextlib=contextlib, don_dau_web=dau or _dau_gia(),
@@ -2273,7 +2275,7 @@ def _():
 			raise loi
 		ham = nap("don_hang.py", "_doc_lai_don_pancake", {
 			"requests": types.SimpleNamespace(get=hong, RequestException=LoiMang),
-			"PANCAKE": "https://example.invalid", "TIMEOUT": 1})
+			"cua_don": types.SimpleNamespace(qua=lambda m: m), "PANCAKE": "https://example.invalid", "TIMEOUT": 1})
 		la("lỗi đọc thành chưa đọc được", ham("SHOP", "KEY-THU", "DON"), None)
 
 

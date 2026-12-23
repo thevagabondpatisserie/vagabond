@@ -35,14 +35,13 @@ async function scrDoiChieuMua() {
     'Một nút <b>Khớp và ghi sổ</b> làm cả hai việc: nối phiếu rồi ghi sổ.</div>' +
     mkNhacCat(kq.bi_cat, 'hoá đơn') + '</div>';
 
-  html += '<div class="card" style="padding:10px 12px">' +
-    mkChipNgay([[30, '30 ngày'], [60, '60 ngày'], [90, '3 tháng'], [365, '1 năm']], dcmNgay, 'data-dcmngay') + '</div>';
-  html += '<div class="card" style="padding:10px 12px">' + kmHangChip(
+  html += locGonThe([{ ten: 'Trạng thái', html: kmHangChip(
     (kq.nhom || []).map(function (n) {
       var so = (kq.dem || {})[n.k] || 0;
       if (!so && n.k) return '';
       return posChipNut('data-dcmnhom="' + h(n.k) + '"', n.ic + ' ' + n.ten + ' ' + so, dcmNhom === n.k);
-    }).join('')) + '</div>';
+    }).join('')) },
+    { ten: 'Khoảng ngày', ngay: 1, html: mkChipNgay([[30, '30 ngày'], [60, '60 ngày'], [90, '3 tháng'], [365, '1 năm']], dcmNgay, 'data-dcmngay') }]);
   html += mkOTim('dcmTim', dcmTim, 'Tìm theo mã phiếu, tên nhà cung cấp, số hoá đơn NCC...');
 
   if (!ds.length) {
@@ -1606,10 +1605,10 @@ async function scrDonTreo() {
   /* Bootstrap cua Frappe dat .card{display:flex;flex-direction:column} nen chip
      nhet thang vao .card se xep DOC va gian het be ngang. Luon boc mot lop
      div rieng - xem kmHangChip. */
-  html += '<div class="card" style="padding:10px 12px">' + kmHangChip(
+  var hNgay = kmHangChip(
     [7, 14, 30, 90].map(function (n) {
       return posChipNut('data-dtng="' + n + '"', n + ' ngày', dtNgay === n);
-    }).join('')) + '</div>';
+    }).join(''));
 
   var DTL = [{ k: '', nhan: 'Tất cả', loc: function () { return true; } }];
   ['san_sang', 'chua_ve_tien', 'chua_pt', 'pt_sai_nguon'].forEach(function (k) {
@@ -1619,7 +1618,7 @@ async function scrDonTreo() {
   });
   if (!locTim(DTL, dtLoc) || locTim(DTL, dtLoc).k !== dtLoc) dtLoc = '';
   var f = locTim(DTL, dtLoc);
-  html += '<div class="card" style="padding:10px 12px">' + locHang(DTL, dtLoc, 'data-dtloc', rows) + '</div>';
+  html += locGonThe([{ ten: 'Lý do', html: locHang(DTL, dtLoc, 'data-dtloc', rows) }, { ten: 'Khoảng ngày', ngay: 1, html: hNgay }]);
 
   var loc = rows.filter(f.loc);
   html += locKhoiTong(loc, dtLoc ? f.nhan : '');

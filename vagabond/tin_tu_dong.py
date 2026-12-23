@@ -8,7 +8,7 @@ Chữ mẫu, điền ô, xưng hô nằm ở tin_tu_dong_thuan (thuần). Tệp 
   - gửi qua ĐÚNG cửa gửi chung hop_thu_khach.gui_trong_khoa (chặn số tài khoản,
     kênh chưa bật, hết giờ nhắn). Mỗi sự kiện có khoá gửi riêng: chạy lại, bấm hai
     lần hay việc nền chạy hai lượt vẫn chỉ một tin;
-  - hết giờ nhắn (Facebook, Instagram, WhatsApp 24 giờ; Zalo 7 ngày) hoặc kênh chưa
+  - hết giờ nhắn (Facebook, Instagram, WhatsApp 24 giờ; TikTok 48 giờ; Zalo 7 ngày) hoặc kênh chưa
     bật gửi: KHÔNG gửi, ghi một dòng nội bộ vào hội thoại để Sales gọi khách;
   - nút Mời đánh giá Google (Sales bấm) và chip xưng hô Anh/Chị trên hội thoại.
 

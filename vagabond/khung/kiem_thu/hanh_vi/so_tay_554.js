@@ -53,6 +53,7 @@ function dungMan() {
     errMsg: function (e) { return String(e); },
   };
   that.globalThis = that;
+  require('./loc_gon_that.js')(that);
   vm.runInNewContext(SRC, that, { filename: '50-so-tay.js' });
   return { g: that, tai: tai, khung: khung, goi: goi };
 }

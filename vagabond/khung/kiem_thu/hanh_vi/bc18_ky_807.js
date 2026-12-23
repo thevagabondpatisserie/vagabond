@@ -48,7 +48,7 @@ function moi(duong, tim, traLoi, nac) {
     vgbGocApp: function () { return '/bep'; },
     document: { getElementById: function () { return null; } }
   };
-  vm.createContext(g);
+  vm.createContext(g); require('./loc_gon_that.js')(g);
   vm.runInContext(doc('14-bao-cao.js'), g, { filename: '14-bao-cao.js' });
   var tc = doc('02-trang-chu.js');
   vm.runInContext(catHam(tc, 'vgbApDiaChi'), g, { filename: '02-trang-chu.js#vgbApDiaChi' });

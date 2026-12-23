@@ -38,7 +38,7 @@ function moi(traLoi) {
     document: { querySelector: function () { return null; }, getElementById: function () { return null; } },
     setTimeout: setTimeout, clearTimeout: clearTimeout, navigator: {}, localStorage: { getItem: function () { return ''; }, setItem: function () {} }
   };
-  vm.createContext(g);
+  vm.createContext(g); require('./loc_gon_that.js')(g);
   vm.runInContext(doc('87-cham-cong.js'), g, { filename: '87-cham-cong.js' });
   vm.runInContext(doc('58-crm.js'), g, { filename: '58-crm.js' });
   return g;

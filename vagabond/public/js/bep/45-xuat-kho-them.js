@@ -338,11 +338,11 @@ function xktManDanhSach(cfg) {
     return (cfg.moTa ? '<div style="font-size:11.5px;color:#98a2b3;padding:0 2px 8px;line-height:1.6">' + cfg.moTa + '</div>' : '') +
       srchBox('xktTim', cfg.timNhac || 'Tìm số phiếu, tên, người lập...', st.tim) +
       xktTomTat(cfg.ds, cfg.tienCua, cfg.tenPhieu || 'phiếu') +
-      xktChipNhom(XKT_TT, st.tab, 'data-tb', demTT) +
-      xktChipNhom(nhoms, st.nhom, 'data-nh', demNhom) +
-      xktHangChip(XKT_NGAY.map(function (n) {
+      '<div style="padding-bottom:9px">' + locGon([{ ten: 'Trạng thái', html: xktChipNhom(XKT_TT, st.tab, 'data-tb', demTT) },
+        { ten: 'Nhóm', html: xktChipNhom(nhoms, st.nhom, 'data-nh', demNhom) },
+        { ten: 'Khoảng ngày', ngay: 1, html: xktHangChip(XKT_NGAY.map(function (n) {
         return xktChip('data-ng="' + n[0] + '"', h(n[1]), Number(st.ngay) === n[0]);
-      }).join('')) +
+      }).join('')) }]) + '</div>' +
       /* Hien dong doi chieu bat cu khi nao hai con so LECH nhau, chu khong
          chi khi bam chip tab/nhom/tim. Chip NGAY cung la mot bo loc, va no
          co san gia tri mac dinh - man Xuat ban si keo ve 365 ngay roi bay
@@ -1417,7 +1417,7 @@ async function scrTbi() {
   var demDiem = dsDemTheo(nen, function (x) { return x.diem; });
   var demNhom = dsDemTheo(nenNhom, function (x) { return x.nhom || 'Khác'; });
   var demHan = dsDemKhoangToi(nenHan.map(function (x) { return { ngay: x.han }; }), hn);
-  var cc = { ma: 'tbi', cuon: 1,
+  var cc = { ma: 'tbi',
     chang: { ds: TBI_TT.map(function (c) { return { k: c[0], ten: c[1] }; }), dem: demTt, chon: TBI.tt || '', tatCa: 'Tất cả' },
     ho: [{ k: 'diem', ds: (TBI.cai.diem || []).map(function (d) { return { k: d.ma, ten: dsNhanGon(d.ten) }; }), dem: demDiem, chon: TBI.diem, tatCa: 'Mọi điểm' },
       { k: 'nhom', ds: (TBI.cai.nhom || []).map(function (n) { return { k: n.ten, ten: n.ten }; }), dem: demNhom, chon: TBI.nhom, tatCa: 'Mọi nhóm máy', mau: '#0f766e' },

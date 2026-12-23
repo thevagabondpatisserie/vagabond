@@ -66,15 +66,15 @@ async function scrQcMeta() {
     '<div style="font-size:13px;color:#667085;text-align:center;margin-top:6px">' + ngayNgan(d.tu) + ' tới ' + ngayNgan(d.den) + '. Số Meta báo đã tiêu là số tham khảo, chưa phải số trừ thẻ.</div></div>' +
     (canh.length ? canh.slice(0, 2).map(function (c) { return '<div style="background:' + c[0] + ';color:' + c[1] + ';border-radius:12px;padding:9px 12px;font-size:13.5px;margin:0 0 8px">' + h(c[2]) + '</div>'; }).join('') +
       (canh.length > 2 ? '<div style="font-size:13px;color:#667085;margin:-4px 2px 8px">và ' + (canh.length - 2) + ' nhắc nữa</div>' : '') : '') +
-    cp2HangChip([['', 'Tất cả'], ['Đã chốt', 'Đã chốt'], ['Meta còn điều chỉnh', 'Còn điều chỉnh'], ['Chưa đọc', 'Chưa đọc'], ['Không chi', 'Không chi']].map(function (x) {
+    '<div style="padding-bottom:9px">' + locGon([{ ten: 'Trạng thái', html: cp2HangChip([['', 'Tất cả'], ['Đã chốt', 'Đã chốt'], ['Meta còn điều chỉnh', 'Còn điều chỉnh'], ['Chưa đọc', 'Chưa đọc'], ['Không chi', 'Không chi']].map(function (x) {
       return cp2Chip('data-qcmtt', x[0], x[1], QCM.tt === x[0], dem[x[0]] || 0);
-    }).join('')) +
-    cp2HangChip([['', 'Mọi tài khoản']].concat((d.tai_khoan || []).map(function (t) { return [t.ma, (t.ten || t.ma).slice(0, 14)]; })).map(function (x) {
+    }).join('')) },
+    { ten: 'Tài khoản', html: cp2HangChip([['', 'Mọi tài khoản']].concat((d.tai_khoan || []).map(function (t) { return [t.ma, (t.ten || t.ma).slice(0, 14)]; })).map(function (x) {
       return cp2Chip('data-qcmtk', x[0], x[1], QCM.tk === x[0]);
-    }).join('')) +
-    cp2HangChip([['7', '7 ngày'], ['30', '30 ngày'], ['thang', 'Tháng này'], ['thang_truoc', 'Tháng trước']].map(function (x) {
+    }).join('')) },
+    { ten: 'Khoảng ngày', ngay: 1, html: cp2HangChip([['7', '7 ngày'], ['30', '30 ngày'], ['thang', 'Tháng này'], ['thang_truoc', 'Tháng trước']].map(function (x) {
       return cp2Chip('data-qcmkh', x[0], x[1], QCM.khoang === x[0]);
-    }).join('')) +
+    }).join('')) }]) + '</div>' +
     ((d.rows || []).length ? '<div class="card" style="padding:4px 12px">' + d.rows.map(function (r) {
       var tl = (r.chi && r.chi.VND && r.doanh_thu_web) ? ' · Chi trên doanh thu web ' + Math.round(r.chi.VND * 100 / r.doanh_thu_web) + '%' : '';
       return '<button type="button" data-qcmngay="' + h(r.ngay) + '" style="display:flex;gap:10px;align-items:center;width:100%;min-height:60px;border:0;border-bottom:1px solid #f2f4f7;background:none;font:inherit;text-align:left;padding:8px 0">' +
@@ -157,10 +157,10 @@ async function qcmScrMoi() {
     }).join('') + '</div><div style="font-size:13px;color:#667085;text-align:center;margin-top:6px">' + ngayNgan(d.tu) + ' tới ' + ngayNgan(d.den) +
     ' · Đơn thật là lượt mua Meta khớp được: đơn web, và đơn chat, đơn quầy khi đã bật Gửi đơn thật về Meta.</div></div>' +
     qcmTabs() +
-    cp2HangChip([['', 'Mọi tài khoản']].concat((d.tai_khoan || []).map(function (x) { return [x.ma, (x.ten || x.ma).slice(0, 14)]; })).map(function (x) {
+    '<div style="padding-bottom:9px">' + locGon([{ ten: 'Tài khoản', html: cp2HangChip([['', 'Mọi tài khoản']].concat((d.tai_khoan || []).map(function (x) { return [x.ma, (x.ten || x.ma).slice(0, 14)]; })).map(function (x) {
       return cp2Chip('data-qcmtk', x[0], x[1], QCM.tk === x[0]);
-    }).join('')) +
-    cp2HangChip([['7', '7 ngày'], ['14', '14 ngày'], ['30', '30 ngày'], ['thang', 'Tháng này']].map(function (x) { return cp2Chip('data-qcgn', x[0], x[1], QCM.n === x[0]); }).join(''));
+    }).join('')) },
+    { ten: 'Khoảng ngày', ngay: 1, html: cp2HangChip([['7', '7 ngày'], ['14', '14 ngày'], ['30', '30 ngày'], ['thang', 'Tháng này']].map(function (x) { return cp2Chip('data-qcgn', x[0], x[1], QCM.n === x[0]); }).join('')) }]) + '</div>';
   if (QCM.tab === 'cd') html += qcgTheCd(d, kq);
   else if (QCM.tab === 'gio') html += qcgTheGio(d);
   else html += qcgTheGy(d);
@@ -180,9 +180,9 @@ function qcgTheCd(d, kq) {
   var ds = d.chien_dich || [], dem = { '': ds.length };
   ds.forEach(function (c) { dem[c.loai] = (dem[c.loai] || 0) + 1; });
   var hien = ds.filter(function (c) { return !QCM.loai || c.loai === QCM.loai; });
-  var chip = cp2HangChip([['', 'Tất cả'], ['tot', 'Ra khách tốt'], ['theo', 'Theo dõi'], ['ton', 'Tốn tiền'], ['xam', 'Nhận biết']].map(function (x) {
+  var chip = '<div style="padding-bottom:9px">' + locGon([{ ten: 'Đánh giá', html: cp2HangChip([['', 'Tất cả'], ['tot', 'Ra khách tốt'], ['theo', 'Theo dõi'], ['ton', 'Tốn tiền'], ['xam', 'Nhận biết']].map(function (x) {
     return cp2Chip('data-qcgloai', x[0], x[1], QCM.loai === x[0], dem[x[0]] || 0);
-  }).join(''));
+  }).join('')) }]) + '</div>';
   if (!ds.length) return chip + '<div class="emp"><div class="e1">📭</div><div>Khoảng ngày này không có chiến dịch nào tiêu tiền.</div></div>';
   if (!hien.length) return chip + '<div class="emp"><div class="e1">🔎</div><div>Không có chiến dịch nào khớp bộ lọc.</div><button class="btn gh" data-qcgbo="1" style="margin-top:12px;min-height:48px">Bỏ lọc</button></div>';
   return chip + '<div class="card" style="padding:4px 12px">' + hien.map(function (c) {
@@ -293,13 +293,13 @@ async function scrDsMeta() {
   var dem = d.dem || {};
   var html = (d.cho_duyet_sao_ke ? '<div style="background:#fffaeb;color:#b54708;border-radius:12px;padding:9px 12px;font-size:13.5px;margin-bottom:8px">' + d.cho_duyet_sao_ke +
       ' sao kê thẻ tải tay đang chờ giám đốc duyệt nên chưa tính vào đây.</div>' : '') +
-    cp2HangChip([['', 'Tất cả'], ['Khớp', 'Khớp'], ['Lệch', 'Lệch'], ['Chưa đủ chứng từ', 'Thiếu chứng từ'], ['Chưa có sao kê', 'Chưa có sao kê']].map(function (x) {
+    '<div style="padding-bottom:9px">' + locGon([{ ten: 'Trạng thái', html: cp2HangChip([['', 'Tất cả'], ['Khớp', 'Khớp'], ['Lệch', 'Lệch'], ['Chưa đủ chứng từ', 'Thiếu chứng từ'], ['Chưa có sao kê', 'Chưa có sao kê']].map(function (x) {
       return cp2Chip('data-dsmtt', x[0], x[1], DSM.tt === x[0], dem[x[0]] || 0);
-    }).join('')) +
-    cp2HangChip([['', 'Mọi bút toán'], ['Chưa lập', 'Chưa lập'], ['Nháp chờ ghi sổ', 'Nháp chờ ghi'], ['Đã ghi sổ', 'Đã ghi sổ']].map(function (x) {
+    }).join('')) },
+    { ten: 'Bút toán', html: cp2HangChip([['', 'Mọi bút toán'], ['Chưa lập', 'Chưa lập'], ['Nháp chờ ghi sổ', 'Nháp chờ ghi'], ['Đã ghi sổ', 'Đã ghi sổ']].map(function (x) {
       return cp2Chip('data-dsmbt', x[0], x[1], DSM.bt === x[0], demBt[x[0]] || 0);
-    }).join('')) +
-    cp2HangChip([['6', '6 tháng'], ['12', '12 tháng']].map(function (x) { return cp2Chip('data-dsmso', x[0], x[1], DSM.so === x[0]); }).join('')) +
+    }).join('')) },
+    { ten: 'Khoảng tháng', ngay: 1, html: cp2HangChip([['6', '6 tháng'], ['12', '12 tháng']].map(function (x) { return cp2Chip('data-dsmso', x[0], x[1], DSM.so === x[0]); }).join('')) }]) + '</div>' +
     (hien.length ? hien.map(function (r) {
       return '<button type="button" data-dsmky="' + h(r.ky) + '" class="card" style="display:block;width:100%;box-sizing:border-box;border:0;font:inherit;text-align:left;padding:12px 14px;min-height:64px">' +
         '<span style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:16px">Tháng ' + h(r.ky.slice(5, 7) + '/' + r.ky.slice(0, 4)) + '</b>' + qcmChipMau(DSM_TT, r.trang_thai, DSM_TT_NHAN[r.trang_thai]) + '</span>' +
@@ -720,12 +720,12 @@ async function qmtScr() {
     '<div style="flex:1;min-width:0"><div style="font-size:13px;color:#667085">Chưa duyệt</div><div style="font-size:16px;font-weight:800;color:' + (chuaDuyet ? '#b42318' : '#067647') + '">' + chuaDuyet + ' lần</div></div></div>' +
     '<div style="font-size:13px;color:#667085;text-align:center;margin-top:6px">' + ngayNgan(d.tu) + ' tới ' + ngayNgan(d.den) + '. Máy đọc từng lần Meta trừ tiền mỗi giờ và thư biên lai ở hộp hoadon@, rồi tự soát biên lai, sao kê thẻ, số tiền. Hồ sơ không ghi sổ: chi phí vào sổ ở Đối soát chi phí Meta.</div></div>' +
     (d.doc_luc ? '' : '<div style="background:#f2f4f7;color:#475467;border-radius:12px;padding:9px 12px;font-size:13.5px;margin:0 0 8px">Đọc chi phí Meta đang tắt nên máy chỉ nhận lần trừ tiền từ thư biên lai. Quản trị bật ở Cài đặt, mục Chi phí quảng cáo Meta.</div>') +
-    cp2HangChip([['', 'Tất cả'], ['Chưa lập', 'Chưa lập'], ['Chờ duyệt', 'Chờ duyệt'], ['Trả lại', 'Trả lại'], ['Đã duyệt', 'Đã duyệt']].map(function (x) {
+    '<div style="padding-bottom:9px">' + locGon([{ ten: 'Trạng thái', html: cp2HangChip([['', 'Tất cả'], ['Chưa lập', 'Chưa lập'], ['Chờ duyệt', 'Chờ duyệt'], ['Trả lại', 'Trả lại'], ['Đã duyệt', 'Đã duyệt']].map(function (x) {
       return cp2Chip('data-qmttt', x[0], x[1], QMT.tt === x[0], dem[x[0]] || 0);
-    }).join('')) +
-    cp2HangChip([['thang', 'Tháng này'], ['thang_truoc', 'Tháng trước'], ['3thang', '3 tháng']].map(function (x) {
+    }).join('')) },
+    { ten: 'Khoảng ngày', ngay: 1, html: cp2HangChip([['thang', 'Tháng này'], ['thang_truoc', 'Tháng trước'], ['3thang', '3 tháng']].map(function (x) {
       return cp2Chip('data-qmtkh', x[0], x[1], QMT.khoang === x[0]);
-    }).join(''));
+    }).join('')) }]) + '</div>';
   if (rows.length) {
     html += '<div class="card" style="padding:4px 12px">' + rows.map(function (r) {
       /* v925: Marketing chỉ còn việc khi thiếu biên lai hay bị trả lại. */
@@ -1015,11 +1015,11 @@ function ggaMon(r, lap) {
 function ggaVe() {
   var kq = GGA.kq, dem = { tat_ca: 0 };
   ggaLocMon(kq.mon, '', GGA.tim).forEach(function (r) { dem.tat_ca++; dem[r.nhom] = (dem[r.nhom] || 0) + 1; });
-  var ds = ggaLocMon(kq.mon, GGA.nhom, GGA.tim), cc = { ma: 'gga', cuon: 1,
+  var ds = ggaLocMon(kq.mon, GGA.nhom, GGA.tim), cc = { ma: 'gga',
     ho: [{ k: 'nhom', ds: Object.keys(GGA_NHOM).map(function (k) { return { k: k, ten: GGA_NHOM[k][0] }; }), dem: dem, chon: GGA.nhom, tatCa: 'Mọi món', mau: '#0d9488' }], tim: { gt: GGA.tim, goiY: 'Tìm tên món' } };
   var dau = '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:10px">' +
     (kq.kenh_ds.length > 1 ? glThanh(kq.kenh_ds.map(function (k) { return { ma: k, chu: k, dang: k === kq.kenh }; }), 'data-ggakenh') : '') +
-    (kq.cua_hang.length ? '<div class="brf-c">' + kq.cua_hang.map(function (c) { return ccNutChip('data-ggach="' + h(c.ma) + '"', h(c.ten), null, c.ma === kq.merchant, '#4338ca'); }).join('') + '</div>' : '') +
+    (kq.cua_hang.length ? locGon([{ ten: 'Cửa hàng', phai: 1, html: kmHangChip(kq.cua_hang.map(function (c) { return ccNutChip('data-ggach="' + h(c.ma) + '"', h(c.ten), null, c.ma === kq.merchant, '#4338ca'); }).join('')) }]) : '') +
     '<div class="brf-g" style="margin:0">' + h(kq.so_ngay ? 'Số thật của ' + kq.so_ngay + ' ngày có báo cáo, tới ' + brfNgay(kq.den) + '. Đủ hoá đơn và giá vốn: ' + money(kq.so_don_du) + '/' + money(kq.so_don) + ' đơn. Lãi đã trừ phí sàn, thuế, giá vốn, chưa trừ quảng cáo. Mức giảm giữ lãi từ ' + kq.san + '% giá bán, không quá ' + kq.tran + '%.'
       : 'Chưa có báo cáo bán hàng của sàn trong 28 ngày qua. Báo cáo sàn gửi về hộp thư đối soát thì món tự hiện ở đây.') + '</div></div>';
   var html = ggaTab(kq.cho_duyet + kq.cho_cai) + dau + (kq.mon.length ? dsCongCu(cc) : '') + (ds.length ? ds.slice(0, GGA.hien).map(function (r) { return ggaMon(r, kq.lap); }).join('')
@@ -1139,7 +1139,7 @@ async function ggaDot() {
   try { kq = await api(GGA_P + 'danh_sach', { trang_thai: GGA.tt, kenh: GGA.dkenh, khoang: GGA.khoang, tim: GGA.dtim, trang: GGA.trang }); }
   catch (e) { if (con()) brfLoi(GGA_TEN, e, function () { scrGga(); }); return; }
   if (!con() || GGA.tab !== 'dot') return;
-  var cc = { ma: 'ggad', cuon: 1, ho: [
+  var cc = { ma: 'ggad', ho: [
     { k: 'tt', ds: Object.keys(GGA_MAU).map(function (x) { return { k: x, ten: x }; }), dem: kq.dem_tt, chon: GGA.tt, tatCa: 'Mọi trạng thái', mau: '#0d9488' },
     { k: 'dkenh', ds: ['GrabFood', 'ShopeeFood'].map(function (x) { return { k: x, ten: x }; }), dem: kq.dem_kenh, chon: GGA.dkenh, tatCa: 'Mọi sàn' },
     { k: 'khoang', ds: [{ k: 'd30', ten: '30 ngày qua' }, { k: 'd90', ten: '90 ngày qua' }], chon: GGA.khoang, tatCa: 'Mọi ngày', mau: '#b45309' }], tim: { gt: GGA.dtim, goiY: 'Tìm tên món, cửa hàng' } };

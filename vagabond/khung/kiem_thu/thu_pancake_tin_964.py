@@ -122,12 +122,13 @@ class May:
 		return {"messages": self.tin.get(ma, [])[i:i + P.TRANG_TIN]}
 
 
-def _quet(may, c, tran=None):
+def _quet(may, c, tran=None, kenh="facebook", trang=TRANG):
 	from vagabond import hop_thu_khach as H
 	from vagabond import pancake_tin as pt
 
 	ca_ = um.Mock(get_value=lambda k: may.bo.get(k), set_value=lambda k, v, **kw: may.bo.__setitem__(k, v))
 	da = {x["ma_tin"] for x in may.ghi}
+	hs_ = may.hs = []
 
 	def ghi(tin, nguon="Meta"):
 		if tin["ma_tin"] in da:
@@ -136,11 +137,12 @@ def _quet(may, c, tran=None):
 		may.ghi.append(tin)
 		return "T"
 	db = um.Mock(get_value=lambda *a, **k: "HT", sql=lambda *a: [])
-	with um.patch.object(pt, "_goi", may), um.patch.object(pt, "_khai", lambda c_, k: (TRANG, "tok")), \
+	with um.patch.object(pt, "_goi", may), um.patch.object(pt, "_khai", lambda c_, k: (trang, "tok")), \
+			um.patch.object(pt, "_ghi_ho_so", lambda H_, ten, hs: hs_.append(hs)), \
 			um.patch.object(pt, "_ghi_o", lambda o, v: (may.o.__setitem__(o, v), c.__setitem__(o, v))), \
 			um.patch.object(H, "ghi_tin", ghi), um.patch.object(pt.frappe, "db", db, create=True), \
 			um.patch.object(pt.frappe, "cache", lambda: ca_, create=True), um.patch.object(pt.frappe, "log_error", lambda **k: None, create=True):
-		return pt._quet_kenh(c, "facebook", time.monotonic() + 20)
+		return pt._quet_kenh(c, kenh, time.monotonic() + 20)
 
 
 def _iso(giay):

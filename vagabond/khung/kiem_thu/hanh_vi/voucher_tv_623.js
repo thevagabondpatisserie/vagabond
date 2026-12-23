@@ -51,7 +51,7 @@ function khoiApp(kmCo) {
     document: domGia.taiLieuGia(), __goi: goi, __tin: tin,
     __api: function (m, a) { goi.push({ m: m, a: a }); return Promise.resolve(m === 'vagabond.khuyen_mai.xem_ctkm' ? { km: kmCo } : {}); } };
   g.window = g;
-  vm.createContext(g);
+  vm.createContext(g); require('./loc_gon_that.js')(g);
   vm.runInContext([
     'var CFGBH = null; /* 08-doanh-so-sales.js: cấu hình bán hàng chưa nạp */',
     'function toast(s) { __tin.push(s); } function go() {} function scrKhuyenMai() {}',

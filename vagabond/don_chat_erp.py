@@ -233,7 +233,12 @@ TRUONG_MOI = {
 
 
 def bat():
-	"""Công tắc "Lên đơn chat vào ERP". Chưa từng lưu (None) là tắt."""
+	"""Công tắc "Lên đơn chat vào ERP". Chưa từng lưu (None) là tắt. v965: đã bỏ Pancake thì đơn chat
+	vào chung sổ đơn ERP với đơn web, đơn tặng (cua_don), không đi đường riêng này."""
+	from vagabond import cua_don
+
+	if cua_don.bat():
+		return 0
 	v = frappe.db.sql("select value from `tabSingles` where doctype=%s and field='len_don_erp'", (CD,))
 	return 1 if v and cint(v[0][0]) else 0
 
