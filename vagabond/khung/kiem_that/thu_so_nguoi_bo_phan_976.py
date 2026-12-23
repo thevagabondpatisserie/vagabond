@@ -55,7 +55,7 @@ def _so_rieng():
 
 		def canh_bao(can):
 			cd["bo_phan"][bp]["can_ca"] = can
-			x = {"ma": don.name, "tt": yc.CHO_DUYET}
+			x = {"ma": don.name, "tt": yc.CHO_DUYET, "loai": "nghi", "luot_cham": ""}  # đủ khoá như dòng thật của màn duyệt (gộp 960 với 962)
 			yc._them_thong_tin([x])
 			return x.get("canh_bao") or ""
 		la("nghỉ một còn một, cần một: không cảnh báo", canh_bao(1), "")
