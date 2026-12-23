@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v976
+- In giấy cho bếp
+Mới: Giấy bếp in đen trắng vẫn rõ, ô bắt buộc viền đậm ★. Đơn vị in sẵn: gram, cái, ô đánh dấu gram hoặc cái; phiếu cân mẻ có ô số cái từng size 12 đến 20. | In giấy cho bếp
+Việc Bếp / Kho: Bếp in lại phiếu cân mẻ mới; ô ★ chỉ ghi gram phần dùng được, số cái điền vào ô đúng size, phần bỏ đi không có ghi 0. | In giấy cho bếp
+
 ## v975
 - Món nước pha tại quầy trừ nguyên liệu theo công thức
 Mới: Bán món nước có Cheesefoam, kẹo dalgona, cà phê phin, trà sữa Lài pha tại quầy thì máy trừ thẳng nguyên liệu của các bán thành phẩm này, không trừ tồn bình. | Món nước pha tại quầy trừ nguyên liệu theo công thức
