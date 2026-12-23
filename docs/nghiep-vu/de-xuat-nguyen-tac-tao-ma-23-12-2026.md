@@ -29,9 +29,9 @@ Trang SAP và Odoo ở trên là bản tài liệu cũ, dùng để đọc nguy�
 | # | Nguyên tắc | Đổi gì |
 |---|---|---|
 | 1 | **Khi nào mở mã mới.** Đổi sang hàng kia mà không phải sửa công thức, không đổi nhãn dị ứng, không đổi cách bảo quản thì dùng chung mã. Khác một trong ba thì mã riêng | câu hỏi ở màn tạo mã |
-| 2 | **Những thứ không đẻ ra mã mới:** hãng, nhà cung cấp, quy cách đóng gói, giá, khách sỉ hay lẻ, điểm bán | hãng và quy cách ghi theo tên hàng nhà cung cấp; giá theo bảng giá |
+| 2 | **Những thứ không đẻ ra mã mới:** hãng, nhà cung cấp, quy cách đóng gói của nhà cung cấp, giá, khách sỉ hay lẻ, điểm bán. Riêng hàng BÁN RA thì cỡ và trọng lượng vẫn là mã riêng (bánh 110 gram khác bánh 150 gram, `danh_muc._ten_day_du`), vì đổi sản phẩm và lượng tiêu hao | hãng và quy cách ghi theo tên hàng nhà cung cấp; giá theo bảng giá |
 | 3 | **Tên theo khuôn:** loại hàng + đặc tính quyết định (độ béo, phần trăm cacao, loại quả). Không hãng, không quy cách với hàng mua vào | máy ghép từ các ô, cảnh báo khi tên có hãng |
-| 4 | **Một cửa cấp mã.** Mọi đường tạo mã dùng chung một bộ đếm, một tiền tố khai ở nhóm, một phép tìm trùng, kể cả tạo trên Desk | gộp hai bộ cấp mã |
+| 4 | **Một cửa cấp mã.** Mọi đường tạo mã dùng chung một bộ đếm, một tiền tố khai ở nhóm, một phép tìm trùng, kể cả tạo trên Desk. Ngoại lệ là mã hệ thống cố định, xem dưới bảng | gộp hai bộ cấp mã |
 | 5 | **Gần giống cũng phải trả lời.** Có mã gần giống thì người tạo chọn dùng mã cũ hoặc ghi vì sao khác | nâng phép tìm trùng đang có |
 | 6 | **Vòng đời bốn bước:** Thử nghiệm, Đang dùng, Ngừng mua (dùng nốt tồn), Ngừng hẳn. Mỗi bước tự chặn đúng việc | thêm một ô trạng thái |
 | 7 | **Đơn vị kho chọn một lần theo loại hàng,** không đổi khi đã có chứng từ. Hộp, thùng là quy đổi | khoá ô, điền sẵn |
@@ -39,6 +39,8 @@ Trang SAP và Odoo ở trên là bản tài liệu cũ, dùng để đọc nguy�
 | 9 | **Mã thay thế chỉ dành cho hàng thật sự khác mã,** có tỉ lệ và chiều thay | dọn các cặp giữa các hãng sau khi gom |
 | 10 | **Rà định kỳ mỗi quý:** mã không nhập, xuất, bán và không nằm trong công thức trong 12 tháng được liệt kê để Kế toán ngừng. Máy không tự tắt | một danh sách ở màn Danh mục |
 | 11 | **Mã hàng khác số tem.** Mã hàng chỉ loại máy, dùng để mua. Số tem (TB-00001) chỉ từng chiếc, dùng để sửa và bảo hành. Mỗi số tem phải trỏ về một mã hàng | nối sổ thiết bị với danh mục, mục 3b |
+
+Ngoại lệ của nguyên tắc 4, mã hệ thống cố định: `ban_hang._item_phi_giao` (phí giao hàng) và `tai_san._bao_dam_item` (`TSCD-<nhóm>`) tìm lại bản ghi bằng đúng mã cố định nên không lấy số mới. Phép kiểm trùng của chúng là "mã đã có thì dùng lại". Hai mã này khai trong một danh sách ngoại lệ có ca kiểm; đường tạo mã thứ ba xuất hiện ngoài danh sách thì ca đỏ. Riêng `TSCD-<nhóm>` chỉ để ghi sổ tài sản, không dùng làm mã hàng để mua máy (mục 3b).
 
 ## 3b. Thiết bị (anh Việt nêu 23/12/2026)
 Đang thiếu: `Vagabond Thiet Bi` có hãng, model, số seri và ô nối Tài sản kế toán (Asset), nhưng không có mã hàng, đơn mua hay nhà cung cấp đã bán. Muốn mua lại đúng máy phải tự tìm. `tai_san._bao_dam_item` lại dùng một mã hàng cho cả nhóm tài sản, nên mã đó cũng không chỉ ra được loại máy.
