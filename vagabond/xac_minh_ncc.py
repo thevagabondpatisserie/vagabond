@@ -152,8 +152,8 @@ def de_nghi(cong_ty=None, ncc=None, email="", sdt=""):
 	e, so = ds[0] if ds else "", chin_so(sdt)
 	if str(sdt or "").strip() and not so:
 		frappe.throw("Số Zalo chưa đúng. Nhập số di động 10 số.")
-	if not e and not so:
-		frappe.throw("Nhập email hoặc số Zalo của nhà cung cấp.")
+	if not e:  # biên bản sau xác nhận chỉ gửi được bằng email, thiếu thì người giữ Zalo không biết ai đã bấm
+		frappe.throw("Nhập email của nhà cung cấp. Biên bản sau khi xác nhận gửi về email này; số Zalo là nơi nhận mã thêm.")
 	if cua_tiem(e, so):
 		frappe.throw("Email hoặc số này là của tài khoản, nhân viên The Vagabond. Nhập của nhà cung cấp.")
 	if not c.cho_nguoi and (c.xm_email or "", c.xm_sdt or "") == (e, so):
@@ -228,12 +228,13 @@ def ds_cho(cong_ty=None):
 
 def kenh_cua(c):
 	"""Nơi nhận mã đã duyệt, che bớt, cho trang ngoài."""
-	r = frappe.db.get_value(dc.DT_CONG, c.name, ["xm_email", "xm_sdt"], as_dict=True) or {}
-	return [{"k": k, "noi": noi} for k, noi in ((EMAIL, che_email(r.get("xm_email"))), (ZALO, che_sdt(r.get("xm_sdt")))) if noi]
+	r = frappe.db.get_value(dc.DT_CONG, c.name, ["xm_email", "xm_sdt"], as_dict=True)
+	return [{"k": k, "noi": noi} for k, noi in ((EMAIL, che_email(_noi(r, EMAIL))), (ZALO, che_sdt(_noi(r, ZALO)))) if noi] if r else []
 
 
 def _noi(c, kenh):
-	return c.xm_sdt if kenh == ZALO else c.xm_email if kenh == EMAIL else ""
+	"""Zalo chỉ dùng khi đã có email duyệt, vì biên bản sau xác nhận phải tới được tay họ."""
+	return "" if not c.xm_email else c.xm_sdt if kenh == ZALO else c.xm_email if kenh == EMAIL else ""
 
 
 def phat_ma(ten, bb, dau, kenh):
@@ -296,17 +297,18 @@ def dau_vet(c, kenh):
 		"xn_may": str(req.headers.get("User-Agent") or "")[:140] if req else ""}
 
 
-def gui_bien_nhan(bb):
-	"""Biên bản vừa xác nhận về ĐÚNG email đã duyệt, để chủ hộp thư biết ngay nếu người khác bấm."""
+def gui_bien_nhan(bb, email):
+	"""Biên bản vừa xác nhận về ĐÚNG email đã duyệt LÚC xác nhận, để chủ hộp thư biết ngay nếu người khác bấm.
+	email đi kèm lệnh xếp hàng: Kế toán duyệt nơi nhận mới trước khi thư chạy cũng không đổi người được báo."""
 	from vagabond import thu_khung as k
 	doc = frappe.get_doc(dc.DT, bb)
-	c = frappe.db.get_value(dc.DT_CONG, {"ncc": doc.ncc, "cong_ty": doc.cong_ty}, ["name", "lan_link", "xm_email"], as_dict=True)
-	if doc.trang_thai != t.XONG or not c or not c.xm_email:
+	c = frappe.db.get_value(dc.DT_CONG, {"ncc": doc.ncc, "cong_ty": doc.cong_ty}, ["name", "lan_link"], as_dict=True)
+	if doc.trang_thai != t.XONG or not c or not email:
 		return 0
 	ten, noi = dc.bien_ban_pdf(doc)
 	than = k.doan("Kính gửi quý công ty,") + k.doan("The Vagabond Pâtisserie đã nhận xác nhận công nợ đến hết %s. Người xác nhận: <b>%s</b>, lúc %s %s. Biên bản đính kèm thư này." % (
 		t.ngay_vn(doc.den_ngay), k.h(doc.ten_nguoi or ""), str(doc.tra_loi_luc)[11:16], t.ngay_vn(doc.tra_loi_luc)))
 	than += k.doan("Nếu <b>không phải</b> quý công ty xác nhận, xin mở trang dưới đây và bấm Không phải chúng tôi xác nhận.") + k.nut(dc.link(c, doc.name), "Mở biên bản")
-	frappe.sendmail(recipients=[c.xm_email], subject="[THE VAGABOND] Đã nhận xác nhận công nợ", now=True, attachments=[{"fname": ten, "fcontent": noi}],
+	frappe.sendmail(recipients=[email], subject="[THE VAGABOND] Đã nhận xác nhận công nợ", now=True, attachments=[{"fname": ten, "fcontent": noi}],
 		message=k.khung("Đã nhận xác nhận công nợ", than, chan="ncc", nhan="Đối chiếu công nợ", banner="doi_chieu_cong_no"), reference_doctype=dc.DT, reference_name=doc.name)
 	return 1

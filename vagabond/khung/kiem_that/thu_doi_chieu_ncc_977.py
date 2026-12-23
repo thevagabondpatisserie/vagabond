@@ -385,6 +385,8 @@ def _dung_nguoi():
 		tra = lambda so, kenh="email", d=None: _goi(cn.xac_nhan, ma=ma, bb=bb, dau=d or dau, ten_nguoi="Trần Mẫu", kenh=kenh, ma_so=so).get("ly_do", "")
 		chua = lambda: frappe.db.get_value(dc.DT, bb, "trang_thai")
 		la("chưa duyệt nơi nhận thì không gửi mã", _xin(ma, bb, dau), ({"ok": 0, "ly_do": "chua_lien_he"}, None))
+		_nhan_ma(ncc, cty, email="", sdt="900000977")
+		la("chỉ có Zalo: không mở kênh nào", (_goi(cn.du_lieu, ma=ma)["kenh"], _xin(ma, bb, dau, "zalo")[1]), ([], None))
 		_nhan_ma(ncc, cty, sdt="900000977")
 		la("trang chỉ thấy nơi nhận đã che", _goi(cn.du_lieu, ma=ma)["kenh"], [{"k": "email", "noi": "ma***@ncc.invalid"}, {"k": "zalo", "noi": "090 *** 977"}])
 		la("có link mà chưa xin mã", [tra(x) for x in (None, "", "000000")], ["ma_sai", "ma_sai", "ma_het_han"])
@@ -400,16 +402,24 @@ def _dung_nguoi():
 		moi = _goi(cn.du_lieu, ma=ma)["bb"]["dau"]
 		la("sổ đổi thì mã của số cũ không dùng cho số mới", (tra(x[2]), tra(x[2], d=moi), chua()), ("so_doi", "ma_sai", t.GUI))
 		_k, x = _xin(ma, bb, moi)
-		_nhan_ma(ncc, cty, email="khac-977@ncc.invalid")
+		_nhan_ma(ncc, cty, email="khac-977@ncc.invalid", sdt="900000977")
 		la("đổi nơi nhận thì mã gửi nơi cũ chết", (tra(x[2], d=moi), chua()), ("ma_sai", t.GUI))
-		_k, x = _xin(ma, bb, moi)
-		la("mã đúng thì xác nhận", (tra(x[2], d=moi), chua()), ("", t.XONG))
+		_k, x = _xin(ma, bb, moi, "zalo")
+		hang = []
+		frappe.flags.vagabond_kiem_that = False
+		try:
+			with patch.object(frappe, "enqueue", lambda ham=None, *a, **k: hang.append((ham, k))):
+				la("mã đúng thì xác nhận", (tra(x[2], "zalo", moi), chua()), ("", t.XONG))
+		finally:
+			frappe.flags.vagabond_kiem_that = True
+		gui = [k for ham, k in hang if ham == "vagabond.xac_minh_ncc.gui_bien_nhan"]
+		_nhan_ma(ncc, cty, email="moi-977@ncc.invalid", sdt="900000977")
 		vet = frappe.db.get_value(dc.DT, bb, ["xn_kenh", "xn_noi"])
-		la("lưu mã đã gửi tới đâu", tuple(vet), ("Email", "khac-977@ncc.invalid"))
+		la("lưu mã đã gửi tới đâu", tuple(vet), ("Zalo", "0900000977"))
 		thu.clear()
-		la("biên nhận về đúng email đã duyệt, có biên bản và link", (xm.gui_bien_nhan(bb), thu[0]["recipients"], len(thu[0]["attachments"]), ma in thu[0]["message"]), (1, ["khac-977@ncc.invalid"], 1, True))
+		la("xác nhận bằng Zalo, nơi nhận đổi ngay sau đó: biên nhận vẫn về email đã duyệt lúc xác nhận", (len(gui), xm.gui_bien_nhan(gui[0]["bb"], gui[0]["email"]), thu[0]["recipients"], len(thu[0]["attachments"]), ma in thu[0]["message"]), (1, 1, ["khac-977@ncc.invalid"], 1, True))
 		c = xm.khoa_dong(ma.split("-")[0])
-		la("mã đã dùng thì hết", xm.doi_ma(c, bb, moi, "email", x[2]), "ma_het_han")
+		la("mã đã dùng thì hết", xm.doi_ma(c, bb, moi, "zalo", x[2]), "ma_het_han")
 		tin.clear()
 		k = _goi(cn.khong_phai_toi, ma=ma, bb=bb)
 		la("báo không phải họ: huỷ lời xác nhận, báo động", (k["bb"]["tt"], chua(), len(tin) >= 1), (t.LECH, t.LECH, True))
@@ -442,7 +452,8 @@ def _duyet_nguoi_nhan():
 			frappe.set_user(truoc)
 			frappe.db.set_value("User", kt2, "mobile_no", "0900 000 978")
 			frappe.set_user(mua)
-			_bi_chan("số của nhân viên tiệm", xm.de_nghi, sdt="+84900000978", **kw)
+			_bi_chan("số của nhân viên tiệm", xm.de_nghi, email="ba-977@ncc.invalid", sdt="+84900000978", **kw)
+			_bi_chan("chỉ có Zalo thì không có nơi gửi biên bản", xm.de_nghi, sdt="0900000979", **kw)
 			_bi_chan("không nhập gì", xm.de_nghi, **kw)
 			frappe.set_user(kt)
 			xm.de_nghi(email="ba-977@ncc.invalid", sdt="0900000979", **kw)

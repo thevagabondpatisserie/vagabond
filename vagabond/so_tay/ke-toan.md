@@ -436,7 +436,7 @@ Từ khoá: mã xác nhận, mã 6 số, người nhận mã, duyệt email nhà
 Có link thì chỉ xem và báo lệch. Muốn xác nhận, nhà cung cấp phải nhập mã 6 số gửi tới email hoặc Zalo đã duyệt.
 
 **Các bước**
-1. Thu mua mở nhà cung cấp, bấm [[Đặt người nhận mã]], nhập email hoặc số Zalo của kế toán bên họ. Gửi email đối chiếu lần đầu thì máy tự đề nghị email đó.
+1. Thu mua mở nhà cung cấp, bấm [[Đặt người nhận mã]], nhập email của kế toán bên họ, thêm số Zalo nếu muốn. Gửi email đối chiếu lần đầu thì máy tự đề nghị email đó.
 2. Kế toán bấm nút Duyệt người nhận mã trên đầu danh sách. Email không có trên hồ sơ nhà cung cấp thì gọi lại để kiểm, rồi bấm [[Duyệt]] hoặc [[Không duyệt]].
 3. Nhà cung cấp xác nhận xong, máy gửi biên bản về email đã duyệt.
 
