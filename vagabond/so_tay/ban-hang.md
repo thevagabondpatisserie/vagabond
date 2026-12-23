@@ -2795,7 +2795,7 @@ Thay nhóm Zalo "Tạo code món mới".
 
 **Lưu ý**
 - Giá do người đề xuất chốt; Kế toán không sửa giá, sai thì Trả lại.
-- Báo "Đã có mã": dùng mã cũ, chắc là món khác thì bấm Vẫn tạo mã mới.
+- Báo "Đã có mã": món đã có rồi thì dùng mã cũ. Là món khác thì bấm [[Trả lại người đề xuất]] để đổi tên cho khác.
 - Nhóm chưa có tiền tố: Kế toán điền ô Tiền tố mã (2 đến 6 chữ in hoa) một lần.
 - Tin Zalo cho Bán hàng, Marketing không ghi giá; giá xem trên màn Đề xuất món mới.
 

@@ -46,6 +46,7 @@ def _lich_su():
 	dung("đủ cột hoá đơn", all(frappe.db.has_column("Sales Invoice", c) for c in ("vgb_huy", "custom_pancake_display_id", "custom_pancake_id")))
 	cty, tk, mau = _nen()
 	mon = _mon(tk)
+	ten_mon = frappe.db.get_value("Item", mon, "item_name")
 	kh1, kh2 = _khach(1), _khach(2)
 	duoi = frappe.generate_hash(length=8)
 	so_a, so_c, so_k = "KT731A-" + duoi, "KT731C-" + duoi, "KT731K-" + duoi
@@ -68,14 +69,14 @@ def _lich_su():
 	la("đếm tổng", khong_nem("đếm hoá đơn", lambda: ls._dem_hoa_don(kh1)), 2)
 	la("chia trang: bỏ qua một dòng", [h["name"] for h in ls._doc_hoa_don(kh1, 1, 21)], [ten["d"]])
 	mon_hd = khong_nem("đọc dòng hàng", lambda: ls._doc_mon([ten["a"], ten["d"]]))
-	la("dòng hàng", (mon_hd or {}).get(ten["a"]), [{"ma": mon, "ten": "Món kiểm thuế app", "sl": 2}])
+	la("dòng hàng", (mon_hd or {}).get(ten["a"]), [{"ma": mon, "ten": ten_mon, "sl": 2}])
 	la("đơn Pancake đã có hoá đơn, kể cả đã huỷ; không lẫn khách khác",
 		khong_nem("tra số đơn đã có", lambda: ls._ma_da_co(kh1, [so_a, so_c, so_k, "KT731-KHONG-CO"])), sorted([so_a, so_c]))
 
 	pk = [{"ma_don": so_a, "ma_hien": so_a, "ngay_dat": "2026-11-26", "trang_thai": "Đang giao", "mau_trang_thai": "vang", "tong": 900000, "mon": []},
 		{"ma_don": so_c, "ma_hien": so_c, "ngay_dat": "2026-11-24", "trang_thai": "Đã giao", "mau_trang_thai": "xanh", "tong": 900000, "mon": []},
 		{"ma_don": "KT731M-" + duoi, "ma_hien": "KT731M-" + duoi, "ngay_dat": "2026-12-07", "trang_thai": "Đơn mới", "mau_trang_thai": "vang", "tong": 500000,
-			"mon": [{"ma": mon, "ten": "Món kiểm thuế app", "sl": 1}]}]
+			"mon": [{"ma": mon, "ten": ten_mon, "sl": 1}]}]
 	t = khong_nem("trang đầu lịch sử", lambda: ls.trang(kh1, 0, pk, "2026-12-07"))
 	if not t:
 		return

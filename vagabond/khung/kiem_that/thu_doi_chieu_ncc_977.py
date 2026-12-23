@@ -489,7 +489,7 @@ def _duyet_nguoi_nhan():
 			frappe.set_user(truoc)
 
 
-@ca("v996 email có sẵn trên hồ sơ: dùng luôn để nhận mã và đăng nhập, không phải duyệt; người gửi vừa tự sửa hồ sơ thì vẫn chờ Kế toán")
+@ca("v1000 email có sẵn trên hồ sơ: dùng luôn để nhận mã và đăng nhập, không phải duyệt; người gửi vừa tự sửa hồ sơ thì vẫn chờ Kế toán")
 def _email_ho_so():
 	a, b, d = _ncc("Hồ Sơ Có Email"), _ncc("Hồ Sơ Tự Sửa"), _ncc("Hồ Sơ Email Tiệm")
 	mua, kt = _nguoi("Purchase User"), _nguoi("Accounts User")

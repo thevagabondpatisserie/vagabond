@@ -185,7 +185,7 @@ def _nguoi_nhan():
 	la("che", [xm.che_email("ketoan@example.com"), xm.che_email("abc@example.com"), xm.che_email(""), xm.che_sdt("900000111"), xm.che_sdt("")], ["ke***@example.com", "a***@example.com", "", "090 *** 111", ""])
 
 
-@ca("v996 email trên hồ sơ dùng ngay; chính người gửi vừa sửa hồ sơ thì không; ưu tiên email đang gửi thư tới")
+@ca("v1000 email trên hồ sơ dùng ngay; chính người gửi vừa sửa hồ sơ thì không; ưu tiên email đang gửi thư tới")
 def _ho_so_dung_ngay():
 	mua, cu, moi = "mua@example.com", xm.HO_SO_SAN[:8] + "01 09:00:00", xm.HO_SO_SAN + " 00:00:00"
 	la("tin được", [xm.tin_ho_so(*x) for x in ((mua, cu, mua), (mua, moi, mua), ("ke-toan@example.com", moi, mua), (None, moi, mua), (mua, None, mua))], [True, False, True, True, True])
@@ -244,7 +244,7 @@ class _KhoGia:
 		return int(co)
 
 
-@ca("v996 đăng nhập bằng mã: đúng email, đúng mã mới vào; dùng một lần; sai 5 lần, hết 10 phút, mã cũ đều chặn; tối đa 5 mã mỗi 30 phút")
+@ca("v1000 đăng nhập bằng mã: đúng email, đúng mã mới vào; dùng một lần; sai 5 lần, hết 10 phút, mã cũ đều chặn; tối đa 5 mã mỗi 30 phút")
 def _vao_bang_ma():
 	import sys
 	import types

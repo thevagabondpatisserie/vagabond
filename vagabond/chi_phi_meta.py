@@ -12,8 +12,9 @@ Quyết định đã chốt (anh Việt và chị Dung, 18/11/2026; prompt anh d
   đi kèm dòng FACEBK vào Nợ 6427 / Có 3411 cùng bút toán. Lãi thẻ, phí thường
   niên không thuộc luồng này. Không tách VAT, không làm hoá đơn mua.
 - Kỳ theo NGÀY GIAO DỊCH trong tháng dương lịch, không theo kỳ sao kê. Chỉ lập
-  khi sao kê của ngân hàng đã phủ đủ các ngày có thể ghi nợ giao dịch của tháng;
-  thiếu thì báo "Chưa đủ sao kê", không lập số thiếu.
+  phần thẻ Shinhan khi sao kê của ngân hàng đã phủ đủ các ngày CỦA THÁNG. v947: các
+  ngày đầu tháng sau (giao dịch cuối tháng ngân hàng ghi trễ, nằm ở sao kê kỳ sau)
+  không còn chặn; sao kê đó về mà có giao dịch của tháng thì lập bút toán bổ sung.
 - Trả dư nợ thẻ (Nợ 3411 / Có 112) là việc kế toán, máy không làm.
 
 Loại trùng (mục 4)
@@ -169,7 +170,8 @@ def giao_dich_mb(dong):
 def chon_lap(vao, thieu, het_thang):
 	"""Giao dịch được đưa vào bút toán lần bấm này. THUẦN.
 
-	Phần thẻ Shinhan chờ sao kê thẻ phủ đủ; phần thẻ MB có sao kê hằng ngày nên chỉ
+	thieu: khoảng ngày CỦA THÁNG còn thiếu sao kê (phần đầu của tach_thieu).
+	Phần thẻ Shinhan chờ sao kê thẻ phủ đủ tháng; phần thẻ MB có sao kê hằng ngày nên chỉ
 	chờ hết tháng. Phần nào chưa đủ thì để lần lập sau (bút toán bổ sung)."""
 	shinhan = [g for g in vao if g.get("nguon") != NGUON_MB]
 	mb = [g for g in vao if g.get("nguon") == NGUON_MB]
@@ -255,7 +257,8 @@ def thieu_sao_ke(chu_ky, ky, hom_nay, tre=NGAY_TRE):
 
 	Giao dịch của tháng ky có thể được ngân hàng ghi nợ tới tre ngày sau cuối
 	tháng, nên cần phủ [đầu tháng, cuối tháng + tre]. chu_ky: [(từ, đến)] của sao
-	kê PDF ngân hàng (chu kỳ do ngân hàng in, không phải kỳ máy suy ra)."""
+	kê PDF ngân hàng (chu kỳ do ngân hàng in, không phải kỳ máy suy ra). Phần nào chặn
+	lập, phần nào chỉ để báo: xem tach_thieu."""
 	a = BN.ngay_dau_thang(ky)
 	b = BN.ngay_cuoi_thang(ky) + timedelta(days=tre)
 	if b >= hom_nay:
@@ -274,6 +277,17 @@ def thieu_sao_ke(chu_ky, ky, hom_nay, tre=NGAY_TRE):
 	if thieu_sau and not any(t[0] <= thieu_sau[0] <= t[1] for t in thieu):
 		thieu.append(thieu_sau)
 	return thieu
+
+
+def tach_thieu(thieu, ky):
+	"""v947: tách khoảng thiếu sao kê thành (của tháng, sang tháng sau). THUẦN.
+
+	Phần của tháng chặn lập bút toán. Phần sang tháng sau chỉ để báo: đó là giao dịch
+	cuối tháng ngân hàng ghi trễ, nằm ở sao kê kỳ sau, về thì vào bút toán bổ sung."""
+	cuoi = BN.ngay_cuoi_thang(ky)
+	chan = [(a, min(b, cuoi)) for a, b in thieu if a <= cuoi]
+	sau = [(max(a, cuoi + timedelta(days=1)), b) for a, b in thieu if b > cuoi]
+	return chan, sau
 
 
 def cac_khoa(g):
@@ -612,7 +626,7 @@ def tinh_thang(cty, ky, bg=None):
 	gd_thang += giao_dich_mb(_doc_dong_mb(cty, ky))
 	vao = chon_giao_dich(gd_thang, qd, da_ghi_khoa)
 	chu_ky = _chu_ky(cty)
-	thieu = thieu_sao_ke(chu_ky, ky, getdate(nowdate()))
+	thieu, cho_ky_sau = tach_thieu(thieu_sao_ke(chu_ky, ky, getdate(nowdate())), ky)
 	het_thang = getdate(nowdate()) > BN.ngay_cuoi_thang(ky)
 	vao_lap = chon_lap(vao, thieu, het_thang)
 	ct = _chung_tu_khac(cty, ky, tk_qc)
@@ -623,7 +637,7 @@ def tinh_thang(cty, ky, bg=None):
 	co_sk = bool(gd_thang) or any(y >= BN.ngay_dau_thang(ky) and x <= BN.ngay_cuoi_thang(ky) for x, y in chu_ky)
 	return {
 		"ky": ky, "giao_dich": gd_thang, "vao": vao, "vao_lap": vao_lap, "het_thang": het_thang,
-		"thieu": [(str(a), str(b)) for a, b in thieu],
+		"thieu": [(str(a), str(b)) for a, b in thieu], "cho_ky_sau": [(str(a), str(b)) for a, b in cho_ky_sau],
 		"chung_tu_khac": [dict(c, da_xem=1 if ("ct:%s:%s" % (c["doctype"], c["name"])) in qd else 0) for c in ct],
 		"ct_chua_xem": ct_chua_xem, "con_quyet": con_quyet, "da_tru": da_tru, "da_ghi_so": da_ghi_so,
 		"da_tieu": _da_tieu_meta(ky), "trang_thai": trang_thai_thang(co_sk, thieu, con_quyet, ct_chua_xem, da_tru, da_ghi_so),
@@ -667,7 +681,7 @@ def ds_thang(so_thang=6, trang_thai=None):
 			continue
 		rows.append({"ky": ky, "trang_thai": t["trang_thai"], "da_tieu": t["da_tieu"], "da_tru": t["da_tru"],
 			"da_ghi_so": t["da_ghi_so"], "so_giao_dich": len(t["giao_dich"]), "so_cho": len(t["con_quyet"]),
-			"thieu": t["thieu"], "but_toan": tt, "journal_entry": bg.journal_entry if bg else ""})
+			"thieu": t["thieu"], "cho_ky_sau": t["cho_ky_sau"], "but_toan": tt, "journal_entry": bg.journal_entry if bg else ""})
 	return {"rows": rows, "dem": dem, "cho_duyet_sao_ke": _sao_ke_cho_duyet(cty),
 		"duoc_lap": 1 if BN.co_quyen(BN.QUYEN_LAP) else 0, "duoc_ghi": 1 if BN.co_quyen(BN.QUYEN_GHI) else 0}
 
@@ -690,7 +704,7 @@ def chi_tiet_thang(ky):
 			"nut_tay": nut_tay(g, t.get("quyet_dinh"))})
 	return {
 		"ky": ky, "trang_thai": t["trang_thai"], "da_tieu": t["da_tieu"], "da_tru": t["da_tru"], "da_ghi_so": t["da_ghi_so"],
-		"thieu": t["thieu"], "giao_dich": gd, "chung_tu_khac": t["chung_tu_khac"],
+		"thieu": t["thieu"], "cho_ky_sau": t["cho_ky_sau"], "chan_lap": dieu_kien_lap(t, ky), "giao_dich": gd, "chung_tu_khac": t["chung_tu_khac"],
 		"but_toan": {"trang_thai": tt, "journal_entry": bg.journal_entry if bg else "", "du_kien_qc": qc, "du_kien_phi": phi,
 			"nhap_cu": kiem_cu_thang(cty, ky, bg) if tt in (BN.TT_NHAP, BN.TT_SUA_TAY) else "",
 			"dong": [dict(d, debit=BN.lam_tron_dong(d["debit"]), credit=BN.lam_tron_dong(d["credit"])) for d in dong]},
@@ -779,9 +793,8 @@ def dieu_kien_lap(t, ky):
 		return "Tháng %s/%s chưa hết. Phần trừ thẻ Visa MB lập sau ngày cuối tháng." % (ky[5:7], ky[:4])
 	if t["thieu"] and not t.get("vao_lap"):
 		a, b = t["thieu"][0]
-		return ("Chưa đủ sao kê: chưa có sao kê thẻ của ngân hàng cho ngày bút toán %s tới %s. Giao dịch tháng %s/%s có thể "
-			"được ghi nợ tới %d ngày sau cuối tháng. Chờ sao kê về rồi bấm lại." % (
-				getdate(a).strftime("%d/%m/%Y"), getdate(b).strftime("%d/%m/%Y"), ky[5:7], ky[:4], NGAY_TRE))
+		return ("Chưa đủ sao kê: chưa có sao kê thẻ Shinhan cho ngày %s tới %s. Chờ sao kê về rồi bấm lại." % (
+			getdate(a).strftime("%d/%m/%Y"), getdate(b).strftime("%d/%m/%Y")))
 	if t["con_quyet"]:
 		return "Còn %d dòng chờ kế toán chọn. Chọn xong rồi bấm lại." % len(t["con_quyet"])
 	if t["ct_chua_xem"]:

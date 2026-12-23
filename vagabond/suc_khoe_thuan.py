@@ -48,6 +48,7 @@ NGUON = (
 	("ai", "Dịch vụ AI và trần chi", "Giám đốc", "HNGD"),
 	("sao_luu", "Bản sao lưu dữ liệu", "Hệ thống", ""),
 	("phuc_hoi_thu", "Phục hồi thử bản sao lưu", "Hệ thống", ""),
+	("ton_banh_cu", "Tồn bánh tươi để lâu trong kho", "Kế toán / Thu mua", ""),
 )
 CHUA_NOI = (
 	("email_doi_soat", "Email đối soát đủ theo kỳ, theo cửa hàng", "Kế toán / Thu mua"),
@@ -262,6 +263,43 @@ def danh_gia_sao_luu(lan_cuoi, bay_gio, doc_duoc=True):
 	if bay_gio - lan_cuoi > timedelta(hours=26):
 		return CU
 	return ON
+
+
+# v994 (anh Việt 23/12/2026): kho "Pastry - Thành phẩm" treo khoảng 27 triệu bánh tươi
+# từ tháng 11 vì từ tháng 12 bánh nhập thẳng kho điểm bán, tồn cũ không ai trừ. Bánh tươi
+# không thể nằm kho quá vài ngày: dòng tồn không nhúc nhích quá SO_NGAY_BANH_CU ngày là tồn ảo.
+NHOM_BANH_TUOI = ("Bánh lạnh", "Bánh nướng", "Bánh ổ sinh nhật", "Bánh Wholesale")
+SO_NGAY_BANH_CU = 7
+
+
+def danh_gia_ton_banh_cu(dong, bay_gio, so_ngay=SO_NGAY_BANH_CU):
+	"""dong: [{"ma", "kho", "sl", "gt", "cuoi"}] các dòng tồn dương của bánh tươi, cuoi là ngày
+	nhập xuất cuối ở kho đó. None là không đọc được (THIẾU NGUỒN, không xanh). Trả một quan sát:
+	có dòng để quá so_ngay ngày là LỖI, kèm số dòng, giá trị và các kho."""
+	if dong is None:
+		return quan_sat("ton_banh_cu", THIEU_NGUON)
+	moc = (bay_gio - timedelta(days=so_ngay)).date()
+	cu = []
+	for d in dong:
+		ngay = d.get("cuoi")
+		if isinstance(ngay, datetime):
+			ngay = ngay.date()
+		elif isinstance(ngay, str):
+			try:
+				ngay = datetime.strptime(ngay[:10], "%Y-%m-%d").date()
+			except ValueError:
+				ngay = None
+		if (d.get("sl") or 0) > 0 and ngay is not None and ngay < moc:
+			cu.append(d)
+	if not cu:
+		return quan_sat("ton_banh_cu", ON)
+	gt = sum(float(d.get("gt") or 0) for d in cu)
+	kho = sorted({str(d.get("kho") or "").replace(" - TV", "") for d in cu})
+	return quan_sat("ton_banh_cu", LOI, nguyen_nhan="ton_ao", muc=VUA, so=len(cu),
+		anh_huong="%d dòng bánh tươi còn tồn quá %d ngày không nhập xuất (khoảng %s đồng) ở %s: "
+			"tồn ảo làm giá trị kho và lãi lỗ sai." % (len(cu), so_ngay, "{:,.0f}".format(gt).replace(",", "."), ", ".join(kho)),
+		hanh_dong="Kế toán kiểm kê các kho này, đưa dòng bánh không còn thật về 0 bằng phiếu Kiểm kê; "
+			"rồi tìm khâu chuyển kho hay trừ bán bị sót.")
 
 
 # ------------------------------------------------------------ vòng đời sự cố
