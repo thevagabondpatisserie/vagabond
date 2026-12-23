@@ -57,7 +57,8 @@ Không gộp mã bằng đổi tên (rename merge) vì sẽ viết lại sổ kh
 3. Hoàn tất hoặc đóng lệnh sản xuất, phiếu xin và kiểm kê nháp còn mang mã cũ. Công thức chuyển qua luồng phiên bản mới đang có.
 4. Bếp và kho kiểm kê thật các mã hãng, kế toán duyệt phiếu chuyển tồn sang mã chung, giữ nguyên tổng giá trị sau kiểm kê.
 5. Hàng của đơn cũ vẫn về sau đó: mỗi đợt một phiếu chuyển bổ sung do kế toán duyệt.
-6. Chỉ ngừng mã hãng khi tồn bằng 0, không còn ánh xạ và không còn chứng từ mở có thể ghi vào mã đó.
+6. Hàng đã nhận bằng mã cũ mà hoá đơn về sau ngày chuyển: phiếu nhập giữ nguyên mã cũ, `doi_chieu_mua._noi_tung_dong` chỉ nối cùng mã nên dòng hoá đơn đó phải mang mã cũ. Máy tự đặt mã cũ khi nhà cung cấp còn đúng một dòng nhập mã cũ chưa có hoá đơn khớp tên và lượng. Không rõ thì kế toán chọn. Ghi nhớ tên hàng vẫn trỏ mã chung (`gan_ma_hang` với `nho=0`), đơn mới không bị ảnh hưởng.
+7. Chỉ ngừng mã hãng khi tồn bằng 0, không còn ánh xạ, không còn chứng từ mở và không còn phiếu nhập mã đó chờ hoá đơn.
 
 Mã chung phải đặt cách tính giá bình quân di động, cùng đơn vị kho với các mã hãng.
 
