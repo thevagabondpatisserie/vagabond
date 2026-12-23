@@ -55,7 +55,7 @@ async function app(api, tim) {
   await nghi();
   assert(!t.html.includes('<img src=x') && t.html.includes('&lt;img'), 'tên nhà cung cấp phải thoát ký tự');
   assert(!t.ds.includes('<b>123') && t.ds.includes('&lt;b&gt;123'), 'số hoá đơn phải thoát ký tự');
-  assert(t.html.includes('5.000.000 đ') && t.ds.includes('+5.000.000 đ'), 'có số tiền');
+  assert(t.html.includes('5.000.000<span class="dv"> đ</span>') && t.ds.includes('+5.000.000<span class="dv"> đ</span>'), 'có số tiền, chữ đ nằm riêng để nhỏ hơn số');
   assert(t.goi.every((x) => x[1].method === 'POST' && x[1].credentials === 'omit' && !x[0].includes('abcdef')), 'mã link không nằm trên đường gọi, không gửi cookie');
   t.bam('data-mo', 'xac'); t.go('ten', 'Người Mẫu'); t.go('cv', 'Kế toán');
   t.gui('xac'); t.gui('xac'); await nghi();
@@ -74,7 +74,7 @@ async function app(api, tim) {
   await nghi();
   assert(!t.html.includes('data-mo="xac"') && t.html.includes('data-mo="lech"') && t.html.includes('data-ky="BB0"'), 'chưa hết kỳ: báo lệch được, chưa xác nhận được');
   t.bam('data-mo', 'lech'); t.gui('lech'); await nghi();
-  assert(t.html.includes('Số quý công ty báo: <b>0 đ') && !t.html.includes('<u>'), 'số 0 vẫn hiện, ghi chú thoát ký tự');
+  assert(t.html.includes('Số quý công ty báo: <b>0<span class="dv"> đ') && !t.html.includes('<u>'), 'số 0 vẫn hiện, ghi chú thoát ký tự');
   /* Codex vòng 2: gửi ở kỳ 2026 rồi bấm sang kỳ 2025 lúc chờ mạng, trả lời muộn không được kéo màn về 2026. */
   for (const hong of [0, 1]) {
     let mo;
@@ -84,9 +84,9 @@ async function app(api, tim) {
     t.hop.fetch = (u, x) => u.includes('bao_lech') ? new Promise((r, l) => { mo = () => hong ? l(new Error('đứt mạng')) : r({ ok: true, status: 200, json: async () => ({ message: { ok: 1, bb: BB({ tt: 'Có lệch' }) } }) }); }) : goc(u, x);
     t.bam('data-mo', 'lech'); t.go('ten', 'Người Mẫu'); t.gui('lech'); await nghi();
     t.bam('data-ky', 'BB0'); await nghi();
-    assert(t.html.includes('<h3>Năm 2025'), 'đã sang kỳ 2025');
+    assert(t.html.includes('<h3>Đối chiếu công nợ, năm 2025'), 'đã sang kỳ 2025');
     mo(); await nghi();
-    assert(t.html.includes('<h3>Năm 2025') && !t.html.includes('Đã báo chênh lệch') && !t.html.includes('role="alert"'), 'trả lời muộn không đè kỳ đang xem');
+    assert(t.html.includes('<h3>Đối chiếu công nợ, năm 2025') && !t.html.includes('Đã báo chênh lệch') && !t.html.includes('role="alert"'), 'trả lời muộn không đè kỳ đang xem');
     assert(!t.html.includes(' disabled'), 'nút mở khoá lại');
     t.hop.nhip(); await nghi();
     assert.strictEqual(JSON.parse(t.goi[t.goi.length - 1][1].body).bb, 'BB0', 'lần tự tải sau vẫn là kỳ đang xem');
