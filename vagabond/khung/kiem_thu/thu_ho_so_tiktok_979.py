@@ -57,6 +57,9 @@ def _khoa():
 	a, b = t.khoa_hoi_thoai("tiktok", TT + "y" * 60, KTT), t.khoa_hoi_thoai("tiktok", TT + "y" * 60, KTT.lower())
 	dung("vừa ô", len(a) <= 140)
 	dung("khác nhau khi so không phân biệt hoa thường", a.lower() != b.lower())
+	dai = "ttm_" + "a" * 76
+	la("mã trang dài nhất được nhận", (t.kiem_ket_noi({"pc_tt_trang": dai})[1], len(t.kiem_ket_noi({"pc_tt_trang": dai + "a"})[1])), ([], 1))
+	dung("mã trang dài nhất vẫn vừa ô, còn chỗ cho mã hội thoại 59 ký tự", len(t.khoa_hoi_thoai("tiktok", dai, KTT)) <= 140 and len(dai) + 60 <= 140)
 
 
 @ca("v979 khoá tin: mã ngắn giữ nguyên dạng cũ; mã tin Instagram dài vẫn vừa ô 140 ký tự, hai mã chỉ khác hoa thường là hai tin")

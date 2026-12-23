@@ -41,7 +41,8 @@ TRANG_TIN = 30
 # Đọc lùi một chút so với mốc lần trước, tin trùng mã thì cửa ghi bỏ qua.
 LUI_GIAY = 120
 RE_TRANG = re.compile(r"^(igo_)?\d{5,30}$")
-RE_TRANG_TT = re.compile(r"^ttm_[A-Za-z0-9_-]{5,120}$")
+# Mã thật dài khoảng 40 ký tự. Chặn ở 80 để khoá hội thoại và mã hội thoại Pancake (ghép mã trang) vừa ô 140.
+RE_TRANG_TT = re.compile(r"^ttm_[A-Za-z0-9_-]{5,76}$")
 GOC_ANH = "https://pages.fm/api/v1/pages/%s/avatar/%s"
 # Tên ô khoá trên màn Pancake, để câu chỉ chỗ khớp chữ người dùng thấy.
 TEN_O_MA = "Public API access token"
