@@ -106,7 +106,7 @@ Mở thư ra là thấy ngay việc gì. Người gửi không phải chọn ban
 
 | Màu | Gửi ai | Banner |
 |---|---|---|
-| Xanh lá đậm | Nhà cung cấp | Đơn mua hàng, Yêu cầu báo giá, Thanh toán công nợ |
+| Xanh lá đậm | Nhà cung cấp | Đơn mua hàng, Yêu cầu báo giá, Thanh toán công nợ, Đối chiếu công nợ |
 | Xanh đêm | Khách doanh nghiệp | Bảng báo giá, Hợp đồng mua bán, Phiếu thanh toán, Đã nhận thanh toán, Hoá đơn điện tử |
 | Cam đất | Khách lẻ | Đặt bàn thành công, Đặt bàn hẹn dịp khác, Mã ưu đãi |
 | Đen | Phòng Nhân sự, Kế toán | Onboard nhân sự mới, Kết quả thử việc, Dữ liệu tính lương, Bàn giao tài sản |

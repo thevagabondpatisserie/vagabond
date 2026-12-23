@@ -1155,7 +1155,8 @@ scheduler_events.setdefault("cron", {}).setdefault("30 7 * * *", []).append("vag
 # delivery.thevagabondpatisserie.com/<mã> và đường dự phòng /theo-doi/<mã>, đặt TRƯỚC
 # bộ dựng trang đặt bánh. Xem vagabond/theo_doi_giao.py.
 # v944 (anh Việt 22/12/2026): trang Biến động nhân sự cho Phòng Nhân sự, hr.thevagabondpatisserie.com.
-page_renderer = ["vagabond.theo_doi_giao.TrangTheoDoi", "vagabond.trang_doi_tac_ns.TrangDoiTacNS", "vagabond.trang_banh_vue.TrangBanhVue"]
+# v977 (anh Việt 22/12/2026): trang đối chiếu công nợ cho nhà cung cấp, supplier.thevagabondpatisserie.com.
+page_renderer = ["vagabond.theo_doi_giao.TrangTheoDoi", "vagabond.trang_doi_tac_ns.TrangDoiTacNS", "vagabond.cong_ncc.TrangCongNCC", "vagabond.trang_banh_vue.TrangBanhVue"]
 
 # v605 (anh Việt 18/10/2026): tên miền chính thevagabondpatisserie.com phát
 # trang đặt bánh, order. và www. chuyển 301 về đó. Chạy ở before_request để

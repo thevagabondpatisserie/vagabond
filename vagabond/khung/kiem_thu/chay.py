@@ -708,6 +708,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_banner_email_952,
 	# v976 rà hồ sơ chờ giám đốc duyệt, một nút duyệt nhóm Nên duyệt (anh Việt 22/12/2026).
 	thu_ra_app_976,
+	# v977 đối chiếu công nợ với nhà cung cấp, trang supplier (anh Việt 22/12/2026).
+	thu_doi_chieu_ncc_977,
 )
 
 

@@ -161,14 +161,14 @@ def _():
 	la("dựng được thư", (k.stdout.strip(), k.stderr[-300:]), ("True", ""))
 
 
-@ca("v952 thư mẫu: gửi thử được đủ 20 banner, không còn gọi anh chị chung chung")
+@ca("v952 thư mẫu: gửi thử được đủ mọi banner, không còn gọi anh chị chung chung")
 def _():
 	thay = set()
 	for ma, _ten, _c in tk.MAU_THU:
 		html = tk.khung_thuan("x", tk._than_mau(ma), banner=tk.BANNER_MAU.get(ma, "thong_bao_noi_bo"))
 		thay |= {b for b in bn.BANNER if bn.tep(b) in html}
 		dung("%s không ghi anh chị" % ma, "anh chị" not in html.lower())
-	la("đủ 20 banner", thay, set(bn.BANNER))
+	la("đủ mọi banner", thay, set(bn.BANNER))
 	from vagabond import dat_ban_thu as db
 	d = {"ten": "Lan", "ngay": "2026-12-24", "gio": "15:30", "so_khach": 4, "co_so": "D1", "dia_chi": "9 Trần Cao Vân"}
 	for t in (db.thu_xac_nhan(d), db.thu_huy(d, "Kín bàn")):

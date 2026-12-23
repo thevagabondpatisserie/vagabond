@@ -36,6 +36,10 @@ MIEN_CHINH = "thevagabondpatisserie.com"
 MIEN_GIAO = "delivery.thevagabondpatisserie.com"  # trùng theo_doi_giao_thuan.MIEN_GIAO, ca thu_theo_doi_giao_930 chốt
 # v944 (anh Việt 22/12/2026): trang Biến động nhân sự cho Phòng Nhân sự bên ngoài. Xem trang_doi_tac_ns.py.
 MIEN_NS = "hr.thevagabondpatisserie.com"
+# v977 (anh Việt 22/12/2026): trang đối chiếu công nợ cho nhà cung cấp. Xem cong_ncc.py.
+MIEN_NCC = "supplier.thevagabondpatisserie.com"
+# Tên miền cho người ngoài chỉ có MỘT trang ở "/": đường khác đều về "/".
+CAC_MIEN_MOT_TRANG = (MIEN_NS, MIEN_NCC)
 CAC_MIEN_KHACH = (MIEN_KHACH, MIEN_CHINH, "www." + MIEN_CHINH)
 
 # Trang chu cua tung mien.
@@ -331,9 +335,9 @@ def cong_tac_mien_chinh():
 
 
 def chuyen_mien_ns(host, duong):
-	"""THUẦN v944: tên miền hr chỉ phát trang nhân sự ở "/". Đường khác về "/", để người ngoài không thấy
-	app, Desk hay trang đăng nhập nội bộ trên tên miền này. Trả "" nếu cho đi tiếp."""
-	if _mien(host) != MIEN_NS:
+	"""THUẦN v944: tên miền hr (v977 thêm supplier) chỉ phát một trang ở "/". Đường khác về "/", để người
+	ngoài không thấy app, Desk hay trang đăng nhập nội bộ trên tên miền này. Trả "" nếu cho đi tiếp."""
+	if _mien(host) not in CAC_MIEN_MOT_TRANG:
 		return ""
 	d = "/" + str(duong or "").lstrip("/")
 	if d == "/" or d in ("/favicon.ico", "/robots.txt") or any(d.startswith(x) for x in ("/api/", "/assets/", "/.well-known/")):
@@ -362,7 +366,7 @@ def truoc_request():
 
 			kq = theo_doi_giao_thuan.chuyen_mien_giao(req.host, req.path)
 			kq = (kq, 302) if kq else None
-		elif m == MIEN_NS:
+		elif m in CAC_MIEN_MOT_TRANG:
 			kq = chuyen_mien_ns(req.host, req.path)
 			kq = (kq, 302) if kq else None
 		elif m not in (MIEN_KHACH, MIEN_CHINH, MIEN_WWW):
