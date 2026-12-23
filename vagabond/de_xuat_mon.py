@@ -514,7 +514,7 @@ def _bao_bo_phan(ma_tin, loai, tieu_de, dong, khoa, nguon):
 
 
 @frappe.whitelist(methods=["POST"])
-def duyet(name, nhom=None, tien_to=None, bo_qua_trung=0):
+def duyet(name, nhom=None, tien_to=None):
 	"""Kế toán duyệt: máy cấp mã bằng danh_muc.mo_ma (một nguồn với màn Danh mục sản
 	phẩm), giá là giá người đề xuất chốt, ảnh của phiếu. Nhóm Kế toán đổi được."""
 	_kiem_duyet()
@@ -525,7 +525,7 @@ def duyet(name, nhom=None, tien_to=None, bo_qua_trung=0):
 	_kiem_nhom(nhom)
 	from vagabond import danh_muc
 	kq = danh_muc.mo_ma(nhom=nhom, loai="thanh_pham", ten=doc.ten_mon, quy_cach=doc.quy_cach,
-		gia_ban=cint(doc.gia_ban), mo_ta=doc.mo_ta, tien_to=tien_to, bo_qua_trung=bo_qua_trung, anh=doc.anh)
+		gia_ban=cint(doc.gia_ban), mo_ta=doc.mo_ta, tien_to=tien_to, anh=doc.anh)
 	doc.nhom = nhom
 	doc.ma_mon = kq["ma"]
 	doc.trang_thai = TT_XONG

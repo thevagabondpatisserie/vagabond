@@ -765,18 +765,6 @@ def trung_ct_cho_ma(dong):
 	return loi
 
 
-def ma_tiep(tien_to, ma_lon_nhat):
-	"""Mã kế tiếp theo nếp Client Script "Item - Tự ghép tên & sinh mã": tiền tố
-	cộng 5 chữ số. THUẦN."""
-	n = 0
-	if ma_lon_nhat and ma_lon_nhat.startswith(tien_to):
-		try:
-			n = int(ma_lon_nhat[len(tien_to):])
-		except ValueError:
-			n = 0
-	return "%s%05d" % (tien_to, n + 1)
-
-
 def ghep_ten(*phan):
 	"""Ghép tên mặt hàng như Client Script trên Desk (bỏ phần trống, nối dấu phẩy). THUẦN."""
 	return ", ".join(p.strip() for p in phan if p and str(p).strip())
@@ -1444,10 +1432,9 @@ def gia_ma(ma, dvt=None):
 # --------------------------------------------- Khải tạo mã và công thức nháp
 
 def _tao_ma(nhom, ten_mat_hang, quy_cach, dvt, ton_kho, chang_ma, ten_day_du=None, cai_dat=None):
-	tien_to = ""
-	if frappe.get_meta("Item Group").has_field("custom_ma_master"):
-		tien_to = (frappe.db.get_value("Item Group", nhom, "custom_ma_master") or "").strip().upper()
-	tien_to = tien_to or TIEN_TO_MAC_DINH.get(nhom, "")
+	# v992: tiền tố và số thứ tự lấy ở danh_muc, một bộ đếm cho mọi đường tạo mã.
+	from vagabond import danh_muc
+	tien_to = danh_muc._tien_to_khai(nhom) or TIEN_TO_MAC_DINH.get(nhom, "")
 	if not frappe.db.exists("Item Group", nhom):
 		frappe.throw("Chưa có nhóm hàng %s trên hệ. Tạo nhóm này trên Desk rồi bấm lại." % nhom)
 	if not tien_to:
@@ -1455,8 +1442,7 @@ def _tao_ma(nhom, ten_mat_hang, quy_cach, dvt, ton_kho, chang_ma, ten_day_du=Non
 	if not frappe.db.sql("select get_lock(%s, 20)", ("vgb_ma_" + tien_to,))[0][0]:
 		frappe.throw("Đang có người tạo mã cùng nhóm, bấm lại sau ít giây.")
 	try:
-		lon = frappe.db.sql("select max(name) from `tabItem` where name like %s", (tien_to + "%",))[0][0]
-		ma = ma_tiep(tien_to, lon)
+		ma = danh_muc._ma_moi(tien_to)
 		it = frappe.new_doc("Item")
 		it.item_code = ma
 		it.item_name = (ten_day_du or ghep_ten(ten_mat_hang, quy_cach))[:140]

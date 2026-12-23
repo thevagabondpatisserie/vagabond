@@ -422,6 +422,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_ho_so_khach_quay_989,
 	# v991 một mã nhiều hãng: tên hàng nhà cung cấp trên đơn mua, nhận hàng, hoá đơn (anh Việt 23/12/2026).
 	thu_ten_hang_ncc_991,
+	# v992 chặn tạo mã hàng trùng ở mọi cửa (anh Việt 23/12/2026).
+	thu_ma_trung_992,
 	# v693 đệm 30 giây hai hàm trang khách gọi theo nhịp (sự cố hết trần máy chủ 25/11/2026).
 	thu_bo_dem_web_693,
 	# v694 nhập kho: hỏi lại dòng chưa đánh dấu Đã đếm (giám đốc chốt 26/11/2026).

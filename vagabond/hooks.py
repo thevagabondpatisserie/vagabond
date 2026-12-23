@@ -470,7 +470,9 @@ doc_events = {
 		# tat mon con anh xa hoa don mua tro vao (ca Kahlua 23/09/2026).
 		"vagabond.ccdc_dung_ngay.khi_luu_mon", "vagabond.quy_cach_ncc.chan_tat_mon",
 		# v930: tích Hàng cân thì đơn vị mua mặc định về Kg (hang_can.py).
-		"vagabond.hang_can.kiem_mon"]},
+		"vagabond.hang_can.kiem_mon",
+		# v992: chặn mã trùng ở mọi cửa tạo, kể cả Desk (ma_trung.py).
+		"vagabond.ma_trung.kiem_mon"]},
 	# Nguyen lieu thay the: may soat cap va dien cac o cot ngay luc luu.
 	# Chi la o tro giup, hong thi ghi Error Log chu KHONG chan ai luu.
 	"Item Alternative": {"validate": "vagabond.nvl_thay_the.khi_luu"},
@@ -1414,6 +1416,8 @@ after_migrate.append("vagabond.kenh_zalo.don_tin_da_bo")
 after_migrate.append("vagabond.tru_nvl_cong_thuc.an_kho_dich")
 # v991 (anh Việt 23/12/2026): bản in đơn mua gửi nhà cung cấp ghi rõ hãng đang đặt.
 after_migrate.append("vagabond.ten_hang_ncc.them_vao_mau_in")
+# v992: chỉ mục cho phép đọc mã hàng vừa sửa khi chặn mã trùng.
+after_migrate.append("vagabond.ma_trung.dung_chi_muc")
 del _dt_ma, _cu_ma, _dt_ma_ct, _dt_tt_ct
 
 # v701 (nhân sự đợt 1b): nhân viên đã nghỉ quá số ngày giữ trong Cài đặt nhân sự thì xoá

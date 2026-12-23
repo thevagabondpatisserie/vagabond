@@ -143,8 +143,6 @@ def _kiem():
 
 @ca("v656: mã kế tiếp, tên cấp theo nếp đang có trên site, việc cần làm đúng người")
 def _ma_ten_viec():
-	la("mã kế tiếp sau NBTP00069", x.ma_tiep("NBTP", "NBTP00069"), "NBTP00070")
-	la("nhóm chưa có mã nào", x.ma_tiep("BTPB", None), "BTPB00001")
 	la("tên cấp 2 size 16 theo nếp Khải", x.ten_cap("cap2", "Very Berry", "16"), ("BTP CAP2 Very Berry", "Size 16"))
 	la("tên cấp 1 slice", x.ten_cap("cap1", "Pinkpom", "Slice"), ("BTP CAP1 Pinkpom", "Slice"))
 	la("tên đầy đủ nối dấu cách như Khải gõ", x.ten_day_du_cap("cap2", "Monsoon", "12"), "BTP CAP2 Monsoon Size 12")

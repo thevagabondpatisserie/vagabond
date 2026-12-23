@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v994
+- Tạo mã hàng mới: khi nào dùng mã cũ, khi nào cần mã riêng
+- Đề xuất món mới và Kế toán tạo mã
+Mới: Tạo mã hàng trùng tên với mã đang dùng thì hệ thống không cho lưu, cả trên app lẫn máy tính bàn. | Tạo mã hàng mới: khi nào dùng mã cũ, khi nào cần mã riêng
+Mới: Nguyên liệu đã có mã cùng loại thì phải chọn vì sao cần mã riêng. Chỉ khác hãng thì dùng mã cũ. | Tạo mã hàng mới: khi nào dùng mã cũ, khi nào cần mã riêng
+Việc Kế toán / Thu mua: Mua hãng mới của món đã có thì không tạo mã, chọn hãng lúc gom đơn mua. | Tạo mã hàng mới: khi nào dùng mã cũ, khi nào cần mã riêng
+
 ## v993
 - Món nước pha tại quầy trừ nguyên liệu theo công thức
 Mới: Công thức món của điểm bán: máy tự đặt ô Không triển khai khi lưu (pha tại quầy để trống, Lab và Pastry chuyển sang thì tích), công thức đã duyệt được đặt lại một lần. | Món nước pha tại quầy trừ nguyên liệu theo công thức
