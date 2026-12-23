@@ -106310,7 +106310,7 @@ function scrDxmPhieu(name) {
   noi('dxmNhom', function () { dxmDoc(); dxmChonNhom(false); });
   noi('dxmNhomKt', function () { dxmChonNhomKt(); });
   noi('dxmGui', dxmGui);
-  noi('dxmDuyet', function () { dxmDuyet(0); });
+  noi('dxmDuyet', function () { dxmDuyet(); });
   noi('dxmTra', dxmTra);
   noi('dxmHuy', dxmHuy);
   noi('dxmPan', function () { dmDayMot(f.ma_mon, document.getElementById('dxmPan'), 0); });
