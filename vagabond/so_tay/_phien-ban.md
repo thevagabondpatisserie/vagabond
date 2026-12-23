@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v982
+- Điền giúp cả bài đăng
+Mới: Nút Điền giúp cả bài tự hỏi lại AI khi AI trả lời hỏng, và chỉ tích thêm kênh, không bỏ kênh đang tích. | Điền giúp cả bài đăng
+
 ## v981
 - Chấm công, đồng ý dữ liệu chấm công
 - Lượt chấm chờ duyệt, hệ thống tự duyệt

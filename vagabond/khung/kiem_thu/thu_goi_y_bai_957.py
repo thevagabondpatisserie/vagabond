@@ -177,12 +177,12 @@ def _dien_du():
 	doc = _trong()
 	ra, n = _dien(doc, TRA, quen=[["fb", "ig"], ["fb", "ig", "gg"], ["fb"]])
 	la("ô đã điền", ra["da_dien"], [["Tiêu đề", "Khúc cây đêm lễ"], ["Chủ đề", "Seasonal Item"], ["Thẻ", "#giangsinh #khuccay #mot"],
-		["Kênh", "Facebook, Instagram"], ["Lúc đăng", "07:30 ngày 17/11"], ["Chân bài", CTA[0]]])
+		["Lúc đăng", "07:30 ngày 17/11"], ["Chân bài", CTA[0]]])
 	la("trên bài", (doc.tieu_de, doc.tieu_de_tay, doc.chu_de, doc.the_bai, doc.kenh_chon, str(doc.hen_luc)[:16], doc.chan_bai),
-		("Khúc cây đêm lễ", 1, "CD-8", "#giangsinh #khuccay #mot", "fb,ig", "2026-11-17 07:30", CTA[0]))
+		("Khúc cây đêm lễ", 1, "CD-8", "#giangsinh #khuccay #mot", "fb,ig,th,zl", "2026-11-17 07:30", CTA[0]))
 	la("một lần ghi, một lượt AI", (len(n["luu"]), n["luot"], doc.ban_luu), (1, 1, 4))
 	la("vẫn là nháp, không gọi kênh nào", (doc.trang_thai, n["goi"], n["xep"]), (x.TT_NHAP, [], []))
-	la("kênh chỉ có chân bài vẫn là chưa có chữ", ra["bai"]["kenh_trong"], ["fb", "ig"])
+	la("kênh chỉ có chân bài vẫn là chưa có chữ", ra["bai"]["kenh_trong"], ["fb", "ig", "th", "zl"])
 	la("tiêu đề còn lại để đổi", ra["goi_y"], {"y_chinh": doc.y_chinh, "tieu_de": ["Hai", "Ba"]})
 	dung("giờ tính cả bài nháp khác", x.TT_NHAP in n["hoi_gio"][0]["trang_thai"])
 
@@ -219,8 +219,38 @@ def _dien_xung_dot():
 	nem("trống", lambda: _dien(_trong(y_chinh=" "), TRA))
 	nem("Story", lambda: _dien(_trong(kieu=x.KIEU_STORY), TRA))
 	hong = _trong()
-	ra, _ = _dien(hong, "xin lỗi")
+	ra, n = _dien(hong, "xin lỗi")
+	la("hỏng cả hai lượt: báo cho màn biết", (n["luot"], ra["ai_hong"]), (2, 1))
 	la("AI trả hỏng: chủ đề lấy theo chữ, giờ vẫn có, tiêu đề về dòng đầu", ([d[0] for d in ra["da_dien"]], hong.chu_de, hong.tieu_de_tay), (["Chủ đề", "Lúc đăng"], "CD-8", 0))
+
+
+@ca("v978 (thử trên site 23/12): AI trả lời hỏng một lần thì tự hỏi lại, điền đủ ô, không báo hỏng; Gợi ý tiêu đề cũng vậy")
+def _hoi_lai():
+	for ham, goi in ((x.dien_giup, _dien), (x.goi_y_ai, None)):
+		doc, dem = _trong(), []
+
+		def tra_loi(*a, **k):
+			dem.append(k.get("he"))
+			return "xin lỗi" if len(dem) == 1 else json.dumps(TRA)
+		with um.patch.object(x, "_goi_ai", tra_loi):
+			if goi:
+				ra, _ = goi(doc, TRA)
+				la("đủ ô", ([d[0] for d in ra["da_dien"]], ra["ai_hong"]), (["Tiêu đề", "Chủ đề", "Thẻ", "Lúc đăng", "Chân bài"], 0))
+			else:
+				with um.patch.object(x, "_chu_de_gon", lambda: CDS):
+					la("tiêu đề", t7._ai(doc, "", ham=ham, ma=doc.name)[0]["tieu_de"], TRA["tieu_de"])
+		la("đúng hai lượt, cùng lời dặn", dem, [g.LOI_DAN] * 2)
+
+
+@ca("v978 Điền giúp cả bài: kênh chủ đề hay đăng thì tích thêm, kênh đang tích không bị bỏ")
+def _them_kenh():
+	doc = _trong()
+	ra, _ = _dien(doc, TRA, quen=[["ig", "gg"]] * 3)
+	la("thêm Google, giữ Facebook", doc.kenh_chon, "fb,ig,th,zl,gg")
+	la("bảng chỉ ghi kênh thêm", [d for d in ra["da_dien"] if d[0].startswith("Kênh")], [["Kênh thêm", x.KENH["gg"]["ten"]]])
+	it = _trong()
+	ra, _ = _dien(it, TRA, quen=[["ig"]] * 5)
+	la("chủ đề ít dùng Facebook: vẫn giữ", (it.kenh_chon, any(d[0].startswith("Kênh") for d in ra["da_dien"])), ("fb,ig,th,zl", False))
 
 
 @ca("v957 phép thuần của Điền giúp: giờ vàng kịp duyệt và không trùng, thói quen kênh từ ba bài, thẻ cũ trước thẻ mới, chân bài đúng chủ đề")
