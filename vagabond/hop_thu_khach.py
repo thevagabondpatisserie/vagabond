@@ -166,7 +166,7 @@ def ghi_tin(tin, nguon="Meta"):
 		return ""
 	if tin["kenh"] in P.KENH and P.qua_pancake(c, tin["kenh"]) != (nguon == "Pancake"):
 		return ""
-	ma_tin = "%s:%s" % (tin["kenh"], tin["ma_tin"])
+	ma_tin = t.khoa_tin(tin["kenh"], tin["ma_tin"])
 	if frappe.db.exists(DT_TIN, {"ma_tin": ma_tin}):
 		return ""
 	ht, moi = _hoi_thoai_cua(tin)
@@ -640,8 +640,8 @@ def gui_trong_khoa(ht, chu, nguon, nguoi, khoa_gui, du_thao=None, tin_khach_cuoi
 			return {"ok": 0, "tin": d.name, "loi": str(e)}
 		ma = None
 	cap = {"trang_thai": "Đã gửi"}
-	if ma and not frappe.db.exists(DT_TIN, {"ma_tin": "%s:%s" % (h.kenh, ma)}):
-		cap["ma_tin"] = "%s:%s" % (h.kenh, ma)
+	if ma and not frappe.db.exists(DT_TIN, {"ma_tin": t.khoa_tin(h.kenh, ma)}):
+		cap["ma_tin"] = t.khoa_tin(h.kenh, ma)
 	frappe.db.set_value(DT_TIN, d.name, cap)
 	# Khoá và đọc lại hội thoại SAU lời gọi kênh: khách có thể đã nhắn thêm trong
 	# lúc chờ (commit trước khi gọi kênh đã nhả khoá).

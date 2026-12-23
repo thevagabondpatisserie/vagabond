@@ -207,6 +207,13 @@ def khoa_hoi_thoai(kenh, ma_kenh, ma_khach):
 	return "%s:%s:%s" % (kenh, ma_kenh, ma_khach)
 
 
+def khoa_tin(kenh, ma):
+	"""Khoá duy nhất của một tin. MỘT nơi ghép. Mã tin Instagram dài hơn 140 ký tự của ô Mã tin
+	(23/12/2026: tin Instagram đầu tiên không ghi được), nên khoá dài thì dùng bản băm."""
+	khoa = "%s:%s" % (kenh, ma)
+	return khoa if len(khoa) <= 140 else "%s:bam:%s" % (kenh, hashlib.sha256(str(ma).encode("utf-8")).hexdigest())
+
+
 def cua_so(kenh, khach_nhan_cuoi, bay_gio):
 	"""Cửa sổ được nhắn của một hội thoại. THUẦN.
 
