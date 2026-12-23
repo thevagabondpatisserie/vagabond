@@ -276,6 +276,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_loi_lap_872,
 	# v904 lỗi lặp giãn theo bảng Error Log, kéo XML M-Invoice dừng sớm, sao lưu kho ngoài (anh Việt hỏi 18/12/2026).
 	thu_loi_gian_904,
+	thu_moi_nguon_xuat_988,
 	thu_cache_ai_874,
 	# v923 (#885) rà một lần mọi chỗ gọi AI: trần không miễn việc nào, bảng món vào cache, soạn theo nhịp hẹn.
 	thu_chan_chi_ai_923,
@@ -418,7 +419,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tang_qua_len_don_709,
 	# v750 ô tìm khách trên màn Tính tiền và nút Lưu phiếu tặng quà ở giao diện mới (Felix 08/12/2026).
 	thu_tim_khach_luu_tang_qua_750,
-	thu_ho_so_khach_quay_987,
+	thu_ho_so_khach_quay_989,
 	# v693 đệm 30 giây hai hàm trang khách gọi theo nhịp (sự cố hết trần máy chủ 25/11/2026).
 	thu_bo_dem_web_693,
 	# v694 nhập kho: hỏi lại dòng chưa đánh dấu Đã đếm (giám đốc chốt 26/11/2026).

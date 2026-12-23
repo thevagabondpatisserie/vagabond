@@ -26,7 +26,7 @@ import frappe
 import requests
 from frappe.rate_limiter import rate_limit
 
-from vagabond import cua_don, diem_web, don_dau_web, don_web, khuyen_mai, nguon_den, phuong_giao
+from vagabond import cua_don, diem_web, don_dau_web, don_web, khuyen_mai, loi_gian, nguon_den, phuong_giao
 from vagabond.giao_hang import phi_giao
 from vagabond.lib import PANCAKE, TIMEOUT, cache_get, cache_set, cfg, key
 
@@ -621,7 +621,8 @@ def _gui_pancake(shop_id, k, body, ten):
 			du_lieu = r.json()
 		except ValueError:
 			du_lieu = None
-		if ma_http not in (200, 201):
+		# v988: bị chặn vì thẻ thì don_hang gửi lại ngay và ghi dòng riêng, không ghi hai dòng một đơn.
+		if ma_http not in (200, 201) and not (la_loi_the(ma_http, du_lieu) and len((body or {}).get("tags") or []) > 1):
 			frappe.log_error(title="Vagabond: Pancake tu choi don", message="%s HTTP %s: %s" % (ten, ma_http, (r.text or "")[:800]))
 	except Exception:
 		loi_mang = True
@@ -807,7 +808,7 @@ def tao_don(don=None):
 	except Exception:
 		# Hong phep kiem KHONG duoc chan don thuong. Ghi log roi di tiep: chan
 		# nham ca tiem vi mot loi phu la cai gia dat hon nhieu so voi mot don
-		# mua vu lot qua, ma don do van con chot chan o before_submit ben trong.
+		# mua vu lot qua, ma Sales con xem lai don do truoc khi lam.
 		ton_don_web.bao_loi(ngay)
 
 	# v693 (anh Việt chốt 26/11/2026): hàng mùa vụ Giáng sinh có lịch nhận riêng
@@ -1243,9 +1244,9 @@ def tao_don(don=None):
 		body["tags"] = giu
 		body["note_print"] = _them_dong(body.get("note_print"), chu)
 		body["note"] = _them_dong(body.get("note"), chu)
-		frappe.log_error(title="Vagabond: Pancake chan the don web",
-			message="%s: Pancake chan the, da gui lai chi the khung gio. Kiem cau hinh nhom the "
-			"tren Pancake (nhom chi cho mot the). %s" % (ban_ghi.name, chu))
+		loi_gian.ghi("Vagabond: Pancake chan the don web",
+			"%s: Pancake chan the, da gui lai chi the khung gio. Kiem cau hinh nhom the "
+			"tren Pancake (nhom chi cho mot the). %s" % (ban_ghi.name, chu), fr=frappe)
 		ma_http, du_lieu, loi_mang = _gui_pancake(shop_id, k, body, ban_ghi.name)
 
 	kq = don_web.phan_loai_pancake(ma_http, du_lieu, loi_mang)

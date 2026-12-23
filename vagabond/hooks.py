@@ -842,7 +842,8 @@ doc_events = {
 		# dang go, chan giua luc go la lam ho ket khong luu duoc gi. Ghi so
 		# moi la luc so that su vao sach.
 		# Hai viec o before_submit:
-		#   1. Chan ban le han muc mua vu.
+		#   1. KHONG co buoc nao doc so Kiem banh o day (QT-35, 23/12/2026):
+		#      so bep lam chi de tham chieu, khong chan ghi so hay xuat hoa don.
 		#   2. Noi ghi chu "(Hang tang khong thu tien)" vao dien giai tung
 		#      dong cua hoa don qua, va kiem tai khoan chi phi bieu tang da
 		#      khai chua TRUOC khi to vao so.
@@ -854,7 +855,6 @@ doc_events = {
 		#      hon vi nhin vao tuong da tach roi.
 		"before_submit": [
 			"vagabond.he_so_chung_tu.kiem",
-			"vagabond.mua_vu.chan_ban_lo",
 			"vagabond.qua_tang_hoa_don.truoc_khi_ghi_so",
 			"vagabond.hang_tang.truoc_khi_ghi_so",
 			"vagabond.thanh_toan_nhieu.kiem_truoc_ghi_so",

@@ -12,12 +12,19 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v987
+## v989
 - Khách mới tại quầy: gõ số là có hồ sơ
 - Ưu đãi theo hạng thành viên tự áp vào hoá đơn
 - Tra cứu khách hàng, hạng khách và điểm thành viên
 Mới: Màn Tính tiền: gõ tên và số điện thoại của khách mới rồi lưu hoá đơn là có hồ sơ khách, lần sau nhập số là ra. Màn báo rõ số mới, số trùng hay số sai. | Khách mới tại quầy: gõ số là có hồ sơ
 Việc Sales / Quầy: Khách chưa có hồ sơ thì gõ tên và số vào màn Tính tiền rồi lưu như bình thường, đọc lại số cho khách nghe trước khi lưu. | Khách mới tại quầy: gõ số là có hồ sơ
+
+## v988
+- Hoá đơn điện tử: khi nào xuất, xem trạng thái, ngày cũ chưa xuất
+- Kiểm bánh theo mùa (Trung thu, Tết, panettone)
+Mới: Bán quá số ở Kiểm bánh theo mùa vẫn ghi sổ và xuất hoá đơn bình thường. Số đó chỉ để tham chiếu và nhắc bếp. | Kiểm bánh theo mùa (Trung thu, Tết, panettone)
+Mới: Hoá đơn của mọi nguồn đơn đều tự xuất hoá đơn điện tử, kể cả gọi món QR tại bàn và đơn web. Có nguồn mới thì hệ thống tự thêm. | Hoá đơn điện tử: khi nào xuất, xem trạng thái, ngày cũ chưa xuất
+Mới: Đơn hết báo lệch tổng so với Pancake khi chỉ khác phần phí giao; khách ghi mã số thuế 12 số trên web và link hoá đơn đều nhận. | Hoá đơn điện tử: khi nào xuất, xem trạng thái, ngày cũ chưa xuất
 
 ## v986
 - Khách tìm món toàn trang và chia sẻ đúng bánh

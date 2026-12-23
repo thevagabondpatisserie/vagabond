@@ -27775,7 +27775,7 @@ async function mvSuaSx(ma) {
     { value: 'nhan_ngan', label: 'Nhãn ngắn hiện trong ô lịch', phu: x.nhan_ngan ? 'đang là ' + x.nhan_ngan : 'máy tự đặt' },
     {
       value: 'khong_tran', label: x.khong_tran ? 'Bỏ đánh dấu "chỉ làm theo hộp"' : 'Đánh dấu "chỉ làm theo hộp"',
-      phu: x.khong_tran ? 'bật lại chốt chặn bán lố cho mã này' : 'không đặt trần riêng, không chặn bán lố, không lên chip cảnh báo'
+      phu: x.khong_tran ? 'nhắc bán lố trở lại cho mã này' : 'không đặt trần riêng, không nhắc bán lố, không lên chip cảnh báo'
     },
     /* v693: ba ô quyết cách bánh hiện trên tab In season của web đặt bánh. */
     { value: 'nhom_web', label: 'Nhóm trên web', phu: x.nhom_web ? 'đang là ' + x.nhom_web : 'chưa đặt, bánh đứng một thẻ riêng trên web' },
@@ -30551,7 +30551,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '987';
+var APPVER = '989';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -32215,7 +32215,7 @@ function posNoiTimKhach() {
   }
   function ve(ds, q) {
     if (!ds.length) {
-      /* v987: gõ số của khách mới vào ô tìm tên thì trước đây chỉ thấy "không
+      /* v989: gõ số của khách mới vào ô tìm tên thì trước đây chỉ thấy "không
          có khách nào khớp" rồi số bị lưu nhầm vào chỗ tên. Đưa một nút chuyển
          số xuống đúng ô, lưu hoá đơn là có hồ sơ. */
       var soMoi = posTaoKhachDuoc() && !(posDon.khach_no && posDon.khach_no.ma) ? pbSoMoi(q) : '';
@@ -32319,7 +32319,7 @@ function posDuoiSdt(s) {
   return so.length >= 9 ? so.slice(-9) : '';
 }
 
-/* v987 (quầy TCV 23/12/2026): "khách tạo hôm qua, hôm nay nhập số không ra".
+/* v989 (quầy TCV 23/12/2026): "khách tạo hôm qua, hôm nay nhập số không ra".
    Trước đây rời ô Số điện thoại mà không gắn được khách thì màn im lặng, thu
    ngân tưởng khách đã được lưu. Nay luôn nói rõ số này đang ra sao. Kết quả
    nhớ theo SỐ: vẽ lại màn thì câu còn nguyên, đổi số hay mở hoá đơn mới thì

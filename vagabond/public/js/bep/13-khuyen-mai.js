@@ -390,7 +390,7 @@ function posNoiTimKhach() {
   }
   function ve(ds, q) {
     if (!ds.length) {
-      /* v987: gõ số của khách mới vào ô tìm tên thì trước đây chỉ thấy "không
+      /* v989: gõ số của khách mới vào ô tìm tên thì trước đây chỉ thấy "không
          có khách nào khớp" rồi số bị lưu nhầm vào chỗ tên. Đưa một nút chuyển
          số xuống đúng ô, lưu hoá đơn là có hồ sơ. */
       var soMoi = posTaoKhachDuoc() && !(posDon.khach_no && posDon.khach_no.ma) ? pbSoMoi(q) : '';
@@ -494,7 +494,7 @@ function posDuoiSdt(s) {
   return so.length >= 9 ? so.slice(-9) : '';
 }
 
-/* v987 (quầy TCV 23/12/2026): "khách tạo hôm qua, hôm nay nhập số không ra".
+/* v989 (quầy TCV 23/12/2026): "khách tạo hôm qua, hôm nay nhập số không ra".
    Trước đây rời ô Số điện thoại mà không gắn được khách thì màn im lặng, thu
    ngân tưởng khách đã được lưu. Nay luôn nói rõ số này đang ra sao. Kết quả
    nhớ theo SỐ: vẽ lại màn thì câu còn nguyên, đổi số hay mở hoá đơn mới thì

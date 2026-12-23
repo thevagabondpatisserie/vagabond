@@ -420,7 +420,7 @@ def xac_thuc(sdt, ma):
 	# đúng hostname khách đăng nhập, không chia sẻ sang app/ERP subdomain.
 	frappe.local.cookie_manager.set_cookie(COOKIE, r['token'], httponly=True,
 		secure=True, samesite='Strict', max_age=_dn().PHIEN_SONG_NGAY*86400)
-	# v987: xác minh số xong là có hồ sơ khách, quầy gõ số ra ngay. Trước đây chỉ
+	# v989: xác minh số xong là có hồ sơ khách, quầy gõ số ra ngay. Trước đây chỉ
 	# có hồ sơ khi khách bấm Lưu hồ sơ. Lỗi ở đây không chặn đăng nhập.
 	ghi_danh(sdt)
 	_khong_cache()
@@ -581,7 +581,7 @@ def _khach_hoac_tao(so, ten=""):
 
 
 def ghi_danh(so, ten=""):
-	"""v987 (quầy TCV 23/12/2026): có số là có hồ sơ khách ngay. Trả (mã khách, lý do).
+	"""v989 (quầy TCV 23/12/2026): có số là có hồ sơ khách ngay. Trả (mã khách, lý do).
 
 	Cùng luật với trang thành viên (_khach_hoac_tao): đúng một hồ sơ mang số thì
 	dùng, chưa có thì dựng khách lẻ, trùng hay cần đối chiếu thì không đoán.
@@ -647,7 +647,7 @@ def _so_thieu_ho_so():
 
 
 def bu_ho_so(ds=None):
-	"""Dựng bù hồ sơ khách cho các số đã để lại (v987, bản vá xếp chạy nền).
+	"""Dựng bù hồ sơ khách cho các số đã để lại (v989, bản vá xếp chạy nền).
 
 	Chỉ tạo hồ sơ mới. Hoá đơn cũ giữ nguyên khách, không cộng điểm lùi. Chạy lại
 	thì số đã có hồ sơ được bỏ qua. ds: {số: tên}, để trống là quét cả hệ.

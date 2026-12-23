@@ -83,6 +83,60 @@ def da_co_hddt(r):
 	return any(str(r.get(o) or "").strip() for o in ("custom_minvoice_id", "custom_hddt_id", "custom_hddt_so"))
 
 
+# Nguồn đơn do MÁY ghi lên phiếu (gọi món QR tại bàn, đơn web trả tại quầy), không nằm trong
+# danh sách nguồn người khai ở Cài đặt điểm bán. Anh Việt chốt 23/12/2026 (QT-34): hoá đơn của MỌI
+# nguồn đều phải xuất. Từ 13/11 tới 22/12/2026 hai nguồn này rơi khỏi danh sách nên 61 tờ đã ghi
+# sổ không có hoá đơn điện tử, và phép đếm tờ sót dùng cùng danh sách nên cũng không báo.
+NGUON_MAY = ("QR tại bàn", "WEBORDER", "Web giao")
+
+
+def du_nguon(nguon):
+	"""THUẦN: danh sách nguồn xuất hoá đơn, bỏ trùng, luôn đủ nguồn máy ghi. Rỗng giữ rỗng
+	(không điểm nào bật xuất thì không tự bật thay người)."""
+	ra = [str(x or "").strip() for x in nguon or []]
+	ra = [x for x in ra if x]
+	return list(dict.fromkeys(ra + list(NGUON_MAY))) if ra else []
+
+
+def nguon_con_thieu(rows, ds_nguon, ds_quay):
+	"""THUẦN: nguồn đang có trên tờ đã ghi sổ của điểm bán BẬT xuất mà danh sách chưa có.
+	Phiếu không mang nguồn (kế toán lập tay trên Desk) không tính."""
+	ra = []
+	for r in rows or []:
+		n = str(r.get("custom_nguon") or "").strip()
+		if n and n not in ds_nguon and n not in ra and thuoc_diem_dang_xuat(r, [n], ds_quay):
+			ra.append(n)
+	return ra
+
+
+def bo_sung_nguon(ngay):
+	"""Thêm nguồn mới của ngày `ngay` vào danh sách xuất hoá đơn TRƯỚC khi kịch bản m-invoice lọc
+	(QT-34). Trả danh sách nguồn vừa thêm. Lỗi thì ghi Error Log, không chặn phát hành."""
+	try:
+		stg, ds_nguon, ds_quay = _cai_dat_minvoice()
+		# Ô nguồn RỖNG là tắt hết điểm bán (luu_cai_dat_cuoi_ngay), không tự bật thay người; đọc ô gốc
+		# vì _cai_dat_minvoice thay rỗng bằng Pancake. Ô quầy rỗng mà có nguồn là cài đặt kiểu cũ, không
+		# lọc quầy (thuoc_diem_dang_xuat), nguồn mới vẫn phải thêm (Codex #968).
+		if not str(stg.get("nguon") or "").strip():
+			return []
+		rows = frappe.db.get_all("Sales Invoice",
+			filters={"posting_date": getdate(ngay), "docstatus": 1, "grand_total": [">", 0],
+				"vgb_huy": ["!=", 1], "vgb_tam_tinh": ["!=", 1]},
+			fields=["custom_nguon", "vgb_quay"], distinct=True, limit_page_length=0)
+		them = nguon_con_thieu(rows, ds_nguon, ds_quay)
+		if them:
+			frappe.db.set_value("MInvoice Phat Hanh Settings", "MInvoice Phat Hanh Settings", "nguon",
+				"\n".join(du_nguon(ds_nguon + them)))
+			frappe.db.commit()
+			frappe.clear_document_cache("MInvoice Phat Hanh Settings", "MInvoice Phat Hanh Settings")
+			frappe.log_error(title="hddt_cho_xuat: them nguon xuat hoa don",
+				message="Nguồn đơn mới chưa có trong danh sách xuất hoá đơn điện tử, máy đã thêm: " + ", ".join(them))
+		return them
+	except Exception:
+		frappe.log_error(title="hddt_cho_xuat: khong them duoc nguon xuat hoa don", message=frappe.get_traceback())
+		return []
+
+
 def thuoc_diem_dang_xuat(r, ds_nguon, ds_quay):
 	"""Cùng bộ lọc với kịch bản phát hành: nguồn đơn nằm trong cài đặt
 	m-invoice, và (nếu đã khai) mã quầy nằm trong Vagabond Settings

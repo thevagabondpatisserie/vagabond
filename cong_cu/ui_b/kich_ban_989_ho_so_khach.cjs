@@ -1,6 +1,6 @@
-/* v987: màn Tính tiền báo rõ số khách mới, số trùng, và nút chuyển số gõ nhầm ô tên.
+/* v989: màn Tính tiền báo rõ số khách mới, số trùng, và nút chuyển số gõ nhầm ô tên.
  * Đúng app_bep.js, máy chủ giả, dữ liệu bịa.
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_987_ho_so_khach.cjs --che-do bat --khung 390x844 --ra /tmp/anh987
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_989_ho_so_khach.cjs --che-do bat --khung 390x844 --ra /tmp/anh989
  */
 'use strict';
 var CFG = { message: { quay: [{ ma: 'TCV', ten: 'Trần Cao Vân', ten_ngan: 'TCV', tai_cho: 'Tại chỗ', mang_ve: 'Mang về' }],
@@ -25,9 +25,9 @@ async function goSo(t) {
   await t.waitForSelector('#posSdtBao div');
 }
 module.exports = [
-  { ten: 'v987-so-moi', cho: '.gwrap', du_lieu: dl([]), mo: goSo },
-  { ten: 'v987-trung-so', cho: '.gwrap', du_lieu: dl([k('KL900001', 'Khách Mẫu A'), k('KL900002', 'Khách Mẫu B')]), mo: goSo },
-  { ten: 'v987-nham-o', cho: '.gwrap', du_lieu: dl([]), mo: async function (t) {
+  { ten: 'v989-so-moi', cho: '.gwrap', du_lieu: dl([]), mo: goSo },
+  { ten: 'v989-trung-so', cho: '.gwrap', du_lieu: dl([k('KL900001', 'Khách Mẫu A'), k('KL900002', 'Khách Mẫu B')]), mo: goSo },
+  { ten: 'v989-nham-o', cho: '.gwrap', du_lieu: dl([]), mo: async function (t) {
     await mo(t);
     await t.fill('#posTen', '0901234567');
     await t.waitForSelector('#posDungSo');

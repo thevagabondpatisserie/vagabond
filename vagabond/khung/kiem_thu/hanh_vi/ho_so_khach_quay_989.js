@@ -1,7 +1,7 @@
-/* v987 (quầy TCV 23/12/2026): nhập số khách mới ở màn Tính tiền thì màn phải nói
+/* v989 (quầy TCV 23/12/2026): nhập số khách mới ở màn Tính tiền thì màn phải nói
  * rõ số đang ra sao, không im lặng. Nạp NGUYÊN 13-khuyen-mai.js, pbSoMoi thật của
  * 10-bill-quay.js, gõ đúng chuỗi thao tác của thu ngân. Dữ liệu giả.
- * In JSON, ca Python (thu_ho_so_khach_quay_987.py) đọc và chốt. */
+ * In JSON, ca Python (thu_ho_so_khach_quay_989.py) đọc và chốt. */
 'use strict';
 var fs = require('fs');
 var path = require('path');
