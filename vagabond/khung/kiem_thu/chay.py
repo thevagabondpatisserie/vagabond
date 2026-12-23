@@ -244,6 +244,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_so_don_745,
 	thu_don_ve_erp_964,
 	thu_pancake_tin_964,
+	thu_ho_so_tiktok_979,
 	# v819 Quản lý đơn hàng đặt trước: chip cuộn ngang, hộp Điểm làm đơn web (anh Việt 15/12/2026).
 	thu_so_don_chip_819,
 	thu_so_don_sua_828,

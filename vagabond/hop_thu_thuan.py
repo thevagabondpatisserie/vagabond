@@ -19,22 +19,24 @@ Mọi hàm ở đây nhận dữ liệu thô, trả dữ liệu thô để ca ki
 thẳng. Phần chạm hệ ở hop_thu.py, hop_thu_don.py, hop_thu_tro_ly.py.
 """
 
+import hashlib
 import re
 import unicodedata
 
 from vagabond import pancake_tin_thuan as P
 
-KENH = ("facebook", "instagram", "zalo", "whatsapp")
-TEN_KENH = {"facebook": "Facebook", "instagram": "Instagram", "zalo": "Zalo", "whatsapp": "WhatsApp"}
+KENH = ("facebook", "instagram", "tiktok", "zalo", "whatsapp")
+TEN_KENH = {"facebook": "Facebook", "instagram": "Instagram", "tiktok": "TikTok", "zalo": "Zalo", "whatsapp": "WhatsApp"}
 
 # Cửa sổ được nhắn tính từ tin cuối của KHÁCH (giờ).
 # - Messenger, Instagram: 24 giờ (chuẩn của Meta). Ngoài 24 giờ phải có thẻ
 #   tin (HUMAN_AGENT cần Meta xét duyệt), nên hệ thống không gửi.
 # - WhatsApp: 24 giờ phiên chăm sóc; ngoài đó chỉ gửi được tin mẫu.
+# - TikTok: 48 giờ, tối đa 10 tin liền nhau khi khách chưa trả lời (v979, qua Pancake).
 # - Zalo OA: tin tư vấn gửi được trong 7 ngày sau tương tác của khách, trong
 #   48 giờ đầu không tính phí (bảng giá gói Tăng trưởng).
-CUA_SO_GIO = {"facebook": 24, "instagram": 24, "whatsapp": 24, "zalo": 168}
-MIEN_PHI_GIO = {"facebook": 24, "instagram": 24, "whatsapp": 24, "zalo": 48}
+CUA_SO_GIO = {"facebook": 24, "instagram": 24, "tiktok": 48, "whatsapp": 24, "zalo": 168}
+MIEN_PHI_GIO = {"facebook": 24, "instagram": 24, "tiktok": 48, "whatsapp": 24, "zalo": 48}
 
 GIAI_DOAN = ("Mới hỏi", "Tư vấn", "Lên đơn", "Thanh toán", "Đã nhận")
 GIAI_THICH_GIAI_DOAN = {
@@ -196,6 +198,14 @@ def so_tai_khoan_trong(chu):
 
 
 # ---------------------------------------------------------------- cửa sổ nhắn
+
+def khoa_hoi_thoai(kenh, ma_kenh, ma_khach):
+	"""Khoá duy nhất của hội thoại. MỘT nơi ghép. Mã khách TikTok dài tới gần trăm ký tự và phân biệt
+	hoa thường (ô khoá chỉ 140 ký tự, cơ sở dữ liệu không phân biệt), nên dùng bản băm."""
+	if kenh == "tiktok":
+		ma_khach = hashlib.sha256(str(ma_khach).encode("utf-8")).hexdigest()[:40]
+	return "%s:%s:%s" % (kenh, ma_kenh, ma_khach)
+
 
 def cua_so(kenh, khach_nhan_cuoi, bay_gio):
 	"""Cửa sổ được nhắn của một hội thoại. THUẦN.
@@ -1306,12 +1316,13 @@ def ket_qua_dang_ky_trang(j):
 
 # v743 (anh Việt 08/12/2026): bật kênh và khai khoá Meta làm ngay trên màn Trợ lý trả
 # lời khách, mục Kết nối kênh, thay cho trang Desk (anh không mở được Desk).
-O_KET_NOI_BAT = ("bat", "len_don_erp", "don_ve_erp", "sua_don_pancake", "fb_nhan", "fb_gui", "ig_nhan", "ig_gui", "zl_nhan", "zl_gui", "wa_nhan", "wa_gui")
-O_KET_NOI_KHOA = ("meta_verify_token", "meta_app_secret", "pc_fb_ma", "pc_ig_ma")
+O_KET_NOI_BAT = ("bat", "len_don_erp", "don_ve_erp", "sua_don_pancake", "fb_nhan", "fb_gui", "ig_nhan", "ig_gui", "tt_nhan", "tt_gui", "zl_nhan", "zl_gui", "wa_nhan", "wa_gui")
+O_KET_NOI_KHOA = ("meta_verify_token", "meta_app_secret", "pc_fb_ma", "pc_ig_ma", "pc_tt_ma")
 TEN_KHOA = {"meta_verify_token": "Verify token Messenger", "meta_app_secret": "App Secret của ứng dụng Meta",
-	"pc_fb_ma": "Mã truy cập trang Facebook trên Pancake", "pc_ig_ma": "Mã truy cập trang Instagram trên Pancake"}
+	"pc_fb_ma": "Mã truy cập trang Facebook trên Pancake", "pc_ig_ma": "Mã truy cập trang Instagram trên Pancake",
+	"pc_tt_ma": "Mã truy cập trang TikTok trên Pancake"}
 # Mã truy cập trang của Pancake là chuỗi JWT, dài hơn khoá Meta.
-TRAN_KHOA = {"pc_fb_ma": 2000, "pc_ig_ma": 2000}
+TRAN_KHOA = {o: 2000 for o in P.O_MA}
 
 
 def loi_hai_cong_tac_don(c):
@@ -1354,8 +1365,8 @@ def kiem_ket_noi(d):
 				loi.append("Nguồn tin chỉ chọn Meta hoặc Pancake.")
 		elif k in P.O_TRANG:
 			chu = "" if v is None else str(v).strip()
-			if chu and not P.RE_TRANG.match(chu):
-				loi.append("Mã trang trên Pancake chỉ gồm chữ số (Instagram có igo_ đứng trước).")
+			if chu and P.loi_trang(k, chu):
+				loi.append(P.loi_trang(k, chu))
 			else:
 				ra[k] = chu
 		else:

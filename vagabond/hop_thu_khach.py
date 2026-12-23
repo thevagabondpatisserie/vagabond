@@ -37,7 +37,7 @@ VAI_XEM = ("Sales User", "Sales Manager", "System Manager", "VGB - Quản lý c�
 VAI_CAI = ("Sales Manager", "System Manager", "Giám đốc")
 VAI_KET_NOI = ("System Manager",)
 O_KENH = {"facebook": ("fb_nhan", "fb_gui"), "instagram": ("ig_nhan", "ig_gui"),
-	"zalo": ("zl_nhan", "zl_gui"), "whatsapp": ("wa_nhan", "wa_gui")}
+	"tiktok": ("tt_nhan", "tt_gui"), "zalo": ("zl_nhan", "zl_gui"), "whatsapp": ("wa_nhan", "wa_gui")}
 TRANG_DS = 50
 TRANG_TIN = 60
 SU_KIEN = "vgb_hop_thu"
@@ -115,7 +115,7 @@ def _sql_luc(dt):
 def _hoi_thoai_cua(tin, tao=True):
 	"""Tên hội thoại của tin, khoá dòng. Chưa có thì tạo (hai sự kiện cùng lúc:
 	một bên tạo, bên kia gặp trùng khoá thì đọc lại)."""
-	khoa = "%s:%s:%s" % (tin["kenh"], tin["ma_kenh"], tin["ma_khach"])
+	khoa = t.khoa_hoi_thoai(tin["kenh"], tin["ma_kenh"], tin["ma_khach"])
 	ten = frappe.db.get_value(DT_HT, {"khoa": khoa}, "name", for_update=True)
 	if ten or not tao:
 		return ten, False
@@ -160,7 +160,7 @@ def _xac_nhan_chua_ro(ht, tin, ma_tin):
 def ghi_tin(tin, nguon="Meta"):
 	"""Ghi một tin từ kênh vào sổ. Trả tên tin vừa ghi, hoặc "" (kênh tắt, tin
 	trùng, tin vọng của chính mình). Gọi trong giao dịch của cửa nhận.
-	nguon (v964): cửa đưa tin vào; Facebook, Instagram chỉ nhận từ cửa đang chọn, không ghi hai lần."""
+	nguon (v964): cửa đưa tin vào; Facebook, Instagram chỉ nhận từ cửa đang chọn, TikTok chỉ từ Pancake, không ghi hai lần."""
 	c = cd()
 	if tin.get("kenh") not in t.KENH or not nhan_bat(c, tin["kenh"]):
 		return ""
@@ -393,7 +393,7 @@ def lay_ten(ht):
 	Lỗi thì để nguyên tên tạm, không làm hỏng gì."""
 	h = frappe.db.get_value(DT_HT, ht, ["kenh", "ma_khach_kenh", "khach", "ten_kenh_khach"], as_dict=True)
 	if not h or P.qua_pancake(cd(), h.kenh):
-		# Nguồn Pancake: tên khách đã đi kèm tin, không hỏi Meta (ứng dụng có thể chưa được duyệt).
+		# Nguồn Pancake: tên, ảnh đã đi kèm tin (pancake_tin._ghi_ho_so), không hỏi Meta.
 		return
 	ten, anh = "", ""
 	try:
@@ -1127,13 +1127,13 @@ def thong_tin(ht=None):
 	các kênh của khách, dòng thời gian. Chưa nối hồ sơ thì chỉ có phần kênh."""
 	_kiem()
 	h = frappe.db.get_value(DT_HT, ht, ["name", "kenh", "khach", "sdt", "ten_hien", "ten_kenh_khach", "giai_doan",
-		"sales", "khach_nhan_cuoi", "han_nhan"], as_dict=True)
+		"sales", "khach_nhan_cuoi", "han_nhan", "anh_dai_dien", "gioi_tinh_kenh", "ngay_sinh_kenh"], as_dict=True)
 	if not h:
 		frappe.throw("Không tìm thấy hội thoại.")
 	bay_gio = now_datetime()
 	ra = {"ht": {k: str(v) if k in ("khach_nhan_cuoi", "han_nhan") and v else v for k, v in h.items()}, "khach": None}
 	kenh = frappe.get_all(DT_HT, filters={"khach": h.khach} if h.khach else {"name": ht},
-		fields=["name", "kenh", "ten_kenh_khach", "khach_nhan_cuoi", "tin_cuoi_luc"], order_by="tin_cuoi_luc desc",
+		fields=["name", "kenh", "ten_kenh_khach", "khach_nhan_cuoi", "tin_cuoi_luc", "gioi_tinh_kenh", "ngay_sinh_kenh"], order_by="tin_cuoi_luc desc",
 		limit_page_length=10)
 	for k in kenh:
 		cs = t.cua_so(k.kenh, _giay(k.khach_nhan_cuoi), _giay(bay_gio))
@@ -1225,6 +1225,8 @@ def ten_noi_mua(nguon, ten_diem):
 		return "Zalo"
 	if "instagram" in n:
 		return "Instagram"
+	if "tiktok" in n:
+		return "TikTok"
 	if ten_diem:
 		return "Tại quầy %s" % ten_diem
 	return nguon or "Khác"
@@ -1396,15 +1398,15 @@ def luu_ket_noi(du_lieu=None):
 	if loi:
 		frappe.throw(" ".join(loi))
 	c = cd()
-	truoc = {k: P.qua_pancake(c, k) for k in P.KENH}
+	truoc = {k: (P.qua_pancake(c, k), str(c.get(P.O[k]["trang"]) or "")) for k in P.KENH}
 	for k, v in thay.items():
 		c.set(k, v)
 	loi = P.kiem_nguon(lambda o: _gia_tri_sau(c, o, thay), thay) + t.loi_hai_cong_tac_don(c)
 	if loi:
 		frappe.throw(" ".join(loi))
 	for k in P.KENH:
-		if P.qua_pancake(c, k) and not truoc[k]:
-			# Vừa chuyển sang Pancake: chỉ nhận tin từ lúc này, không đổ lại lịch sử cũ thành tin mới.
+		if P.qua_pancake(c, k) and truoc[k] != (True, str(c.get(P.O[k]["trang"]) or "")):
+			# Vừa chuyển sang Pancake, hoặc đổi sang trang khác: chỉ nhận tin từ lúc này, không đổ lại lịch sử cũ thành tin mới.
 			c.set(P.O[k]["tu"], int(time.time()))
 			c.set(P.O[k]["moc"], 0)
 	c.flags.ignore_permissions = True

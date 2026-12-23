@@ -70,7 +70,7 @@ def _bo_loc():
 	la("tìm hai từ thành hai điều kiện", w.count("h.ten_hien like %s"), 2)
 	w2, p2 = t.dk_loc("", "", 0, "0901 234 567", "", "2026-08-15 09:00:00")
 	dung("tìm theo số", "h.sdt like %s" in w2 and "%901234567%" in p2)
-	nem("kênh lạ", lambda: t.dk_loc("", "tiktok", 1, "", "", "x"), ValueError)
+	nem("kênh lạ", lambda: t.dk_loc("", "telegram", 1, "", "", "x"), ValueError)
 	nem("giai đoạn lạ", lambda: t.dk_loc("", "", 1, "", "", "x", "Đã chốt"), ValueError)
 	nem("bộ lọc lạ", lambda: t.dk_loc("la", "", 1, "", "", "x"), ValueError)
 	for ma in t.LOC_TT:
@@ -813,8 +813,8 @@ def _ket_noi_kenh():
 	la("Sales Manager: thấy tình trạng, không sửa được", kn["sua"], 0)
 	la("cờ khoá: App Secret đã khai, Verify token chưa, WhatsApp có", (kn["khoa"]["meta_app_secret"], kn["khoa"]["meta_verify_token"], kn["khoa"]["wa_app_secret"]), (1, 0, 1))
 	la("không trả chữ khoá ra màn", BI_MAT in json.dumps(r) or "WA-GIA" in json.dumps(r), False)
-	la("đủ bốn kênh kèm tên ô", [(k["ma"], k["o_nhan"], k["o_gui"]) for k in kn["kenh"]],
-		[("facebook", "fb_nhan", "fb_gui"), ("instagram", "ig_nhan", "ig_gui"), ("zalo", "zl_nhan", "zl_gui"), ("whatsapp", "wa_nhan", "wa_gui")])
+	la("đủ năm kênh kèm tên ô", [(k["ma"], k["o_nhan"], k["o_gui"]) for k in kn["kenh"]],
+		[("facebook", "fb_nhan", "fb_gui"), ("instagram", "ig_nhan", "ig_gui"), ("tiktok", "tt_nhan", "tt_gui"), ("zalo", "zl_nhan", "zl_gui"), ("whatsapp", "wa_nhan", "wa_gui")])
 	goi = json.dumps({"bat": 1, "ig_nhan": 1, "meta_verify_token": "token-moi"})
 	e, _ = loi_cua(lambda: chay(("Sales Manager",), lambda hk: hk.luu_ket_noi(goi), cd))
 	la("Sales Manager không lưu được, không ghi gì", (e or "").startswith("Chỉ quản trị hệ thống"), True)
@@ -844,6 +844,8 @@ def _ket_noi_kenh_man():
 	la("không phải quản trị: công tắc khoá, không ô khoá, không nút lưu", k.get("chi_xem"), {"cong_tac_mo": 0, "o_khoa": 0, "nut_luu": False, "bao": True})
 	la("bấm Nhận Instagram: đổi đúng ô, chữ khoá đang gõ còn", k.get("bam_ig"), {"ig_nhan": 1, "ig_gui": 0, "go_con": "khoa-dang-go"})
 	la("Lưu kết nối: gói gửi đi", k.get("goi"), {"bat": 1, "len_don_erp": 0, "sua_don_pancake": 0, "don_ve_erp": 0, "fb_nguon": "Meta", "ig_nguon": "Meta", "fb_nhan": 1, "fb_gui": 1, "ig_nhan": 1, "ig_gui": 0, "zl_nhan": 0, "zl_gui": 0, "wa_nhan": 0, "wa_gui": 0, "meta_verify_token": "khoa-dang-go"})
+	la("v979 TikTok: không có lựa chọn nguồn, có ô mã trang và khoá; Lưu gửi đúng ô, không gửi ô nguồn trống", k.get("tiktok"),
+		{"nguon": ["fb_nguon", "ig_nguon"], "nguon_goi": [], "trang": "ttm_giaGIA01", "ma": "ma-gia", "nhan": 1, "la": False})
 	la("sau lưu: vẽ theo máy chủ, ô khoá trống, báo đã lưu", k.get("sau_luu"), {"chip": "Đã khai", "o_trong": True, "toast": "Đã lưu kết nối kênh.", "so_tay": "Câu hẹn đang gõ"})
 	la("lời trả muộn sau khi rời màn: không vẽ, không báo", k.get("tra_muon"), {"ve": False, "toast": 0})
 	la("Codex #680 vòng 3: rời màn lúc đang lưu rồi mở lại, màn mới không bị khoá trước và sau lời trả", k.get("mo_lai_khi_dang_luu"),

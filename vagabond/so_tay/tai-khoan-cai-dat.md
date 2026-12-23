@@ -971,21 +971,21 @@ Từ khoá: nối kênh, webhook, đăng ký nhận tin Trang, Instagram, Messen
 **Lưu ý**
 - Khi ứng dụng Meta chưa qua xét duyệt, chỉ tin của tài khoản có vai trò trong ứng dụng về được.
 
-## Nhận tin Facebook, Instagram qua Pancake
-Từ khoá: Pancake, Meta, nguồn tin, chọn nguồn tin, tin nhắn Pancake, mã truy cập trang, Page Access Token, mã trang, Facebook, Instagram
+## Nhận tin Facebook, Instagram, TikTok qua Pancake
+Từ khoá: Pancake, Meta, nguồn tin, tin nhắn Pancake, mã truy cập trang, Public API access token, mã trang, Facebook, Instagram, TikTok
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Quản trị hệ thống | Chat tư vấn khách, bánh răng, mục Kết nối kênh | [[Lưu kết nối]], [[Thử kết nối Pancake]] |
 
-Dùng khi Meta chưa duyệt ứng dụng nhắn tin, hoặc muốn giữ Pancake làm nơi nhận tin. Chọn riêng cho từng kênh.
+Chọn riêng cho từng kênh.
 
 **Các bước**
-1. Pancake: mở trang, vào Cài đặt trang, Công cụ, chép Page Access Token. Cần quyền quản trị trang.
-2. Hệ thống: Chat tư vấn khách, bánh răng, mục Kết nối kênh. Ở "Facebook lấy tin từ" (hoặc Instagram) chọn Pancake.
-3. Điền Mã trang trên Pancake (Instagram có igo_ đứng trước), dán Mã truy cập trang, bấm [[Lưu kết nối]].
+1. Pancake: mở trang, vào Cài đặt trang, Công cụ, ô Public API access token: Tạo Token rồi Sao chép. Mỗi trang một mã. Cần quyền quản trị trang.
+2. Hệ thống: Chat tư vấn khách, bánh răng, mục Kết nối kênh. Ở "Facebook lấy tin từ" (hoặc Instagram) chọn Pancake. TikTok chỉ có Pancake, không phải chọn.
+3. Điền Mã trang trên Pancake (Instagram có igo_, TikTok có ttm_ đứng trước), dán Mã truy cập trang, bấm [[Lưu kết nối]].
 4. Bấm [[Thử kết nối Pancake]]: máy báo số hội thoại trong 24 giờ qua.
-5. Bật Nhận (và Trả lời) của kênh, bấm [[Lưu kết nối]]. Tin mới vào sau tối đa một phút.
+5. Bật Nhận (và Trả lời) của kênh, bấm [[Lưu kết nối]]. Tin mới vào sau vài phút, mở màn chat thì nhanh hơn.
 
 **Vì sao chưa có tin**
 | Máy báo | Cách gỡ |
@@ -996,6 +996,7 @@ Dùng khi Meta chưa duyệt ứng dụng nhắn tin, hoặc muốn giữ Pancak
 **Lưu ý**
 - Chỉ nhận tin từ lúc chọn Pancake, không kéo lịch sử cũ. Bình luận bài đăng không vào.
 - Gửi món qua Pancake: mỗi món một tin chữ kèm link đặt, không có thẻ ảnh.
+- TikTok cho trả lời trong 48 giờ từ tin cuối của khách, tối đa 10 tin liền nhau.
 - Chọn lại Meta là tin vào thẳng như cũ, hội thoại giữ nguyên. Hệ thống không ghi một tin từ cả hai nguồn.
 
 ## Trang chủ app và cách tìm màn hình

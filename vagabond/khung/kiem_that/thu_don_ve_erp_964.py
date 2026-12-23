@@ -238,11 +238,12 @@ def _tin():
 	bay = int(time.time())
 	luc = lambda g: time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(g))  # noqa: E731
 	ht = {"id": trang + "_" + khach, "type": "INBOX", "updated_at": luc(bay), "from": {"id": khach, "name": "Khách Kiểm 964"}}
+	nha = {"gender": "female", "birthday": {"date": 5, "month": 3, "year": 0}, "customers": [{"fb_id": khach, "name": "Khách Kiểm 964"}]}
 	tin = [{"id": "m964b" + khach, "type": "INBOX", "original_message": "tiệm chào", "from": {"id": trang}, "inserted_at": luc(bay)},
 		{"id": "m964a" + khach, "type": "INBOX", "original_message": "còn bánh không", "from": {"id": khach}, "inserted_at": luc(bay - 5)}]
 
 	def goi(pt_, duong, tok, params=None, than=None, phien="v1"):
-		return {"conversations": [ht]} if duong.endswith("/conversations") else {"messages": tin}
+		return {"conversations": [ht]} if duong.endswith("/conversations") else dict(nha, messages=tin)
 	with nen.singles_rieng(H.DT_CD), patch.object(frappe.db, "commit", lambda *a, **k: None), patch.object(frappe.db, "rollback", lambda *a, **k: None), \
 			patch.object(frappe, "enqueue", lambda *a, **k: None), patch.object(pt, "_goi", goi):
 		for o, v in (("bat", 1), ("fb_nhan", 1), ("fb_nguon", "Pancake"), ("pc_fb_trang", trang), ("pc_fb_tu", bay - 100)):
@@ -254,5 +255,44 @@ def _tin():
 		ten = frappe.db.get_value(H.DT_HT, {"khoa": "facebook:%s:%s" % (trang, khach)}, ["name", "pc_hoi_thoai"], as_dict=True)
 		la("mã hội thoại Pancake", ten and ten.pc_hoi_thoai, ht["id"])
 		la("chiều tin", sorted(frappe.get_all(H.DT_TIN, filters={"hoi_thoai": ten.name}, pluck="chieu")) if ten else None, ["Ra", "Vào"])
+		hs = ["ten_hien", "ten_kenh_khach", "gioi_tinh_kenh", "ngay_sinh_kenh"]
+		la("v979 hồ sơ khách", frappe.db.get_value(H.DT_HT, ten.name, hs), ("Khách Kiểm 964", "Khách Kiểm 964", "Nữ", "05/03"))
+		dung("v979 ảnh, dấu đã hỏi", all(frappe.db.get_value(H.DT_HT, ten.name, ["anh_dai_dien", "ho_so_luc"])))
+		# Hội thoại có từ trước (tin Meta), chưa có tên: hỏi bù một lần rồi thôi.
+		frappe.db.set_value(H.DT_HT, ten.name, {"ten_hien": "Khách Facebook", "ten_kenh_khach": "", "pc_hoi_thoai": "", "ho_so_luc": None})
+		with patch.object(pt, "_khai", lambda c, k: (trang, "tok")):
+			la("v979 hỏi bù", (khong_nem("hỏi bù", lambda: pt._bu_ho_so(H.cd(), "facebook", time.monotonic() + 20)), frappe.db.get_value(H.DT_HT, ten.name, "ten_hien")), (1, "Khách Kiểm 964"))
+			la("v979 hỏi rồi thì thôi", pt._bu_ho_so(H.cd(), "facebook", time.monotonic() + 20), 0)
+		la("v979 thẻ Thông tin", (H.thong_tin(ten.name)["ht"]["gioi_tinh_kenh"], H.thong_tin(ten.name)["kenh"][0]["ngay_sinh_kenh"]), ("Nữ", "05/03"))
 		la("Meta bị bỏ", H.ghi_tin(t._tin("facebook", trang, khach, "meta964", "Vào", bay * 1000, "từ Meta", "Chữ", "")), "")
 	frappe.cache().delete_value("%s%s:%s" % (pt.KHOA_XONG, trang, ht["id"]))
+
+
+@ca("v979 tin TikTok qua Pancake: mã khách dài vẫn tạo được hội thoại thật, hai khách khác hoa thường là hai hội thoại, giờ nhắn 48 giờ, chưa bật thì không ghi")
+def _tin_tiktok():
+	from vagabond import hop_thu_khach as H
+	from vagabond import pancake_tin as pt
+
+	bay = int(time.time())
+	trang, khach = "ttm_-gia" + str(bay) + "x" * 24, "ttm_AbC" + str(bay) + "z" * 74 + "=="
+	luc = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(bay - 5))
+	hts = [{"id": "%s_c%d" % (trang, i), "type": "INBOX", "updated_at": luc, "from": {"id": k, "name": "Khách Tóp %d" % i}, "customers": [{"fb_id": k, "name": "Khách Tóp %d" % i}]}
+		for i, k in enumerate((khach, khach.replace("AbC", "aBc")))]
+
+	def goi(pt_, duong, tok, params=None, than=None, phien="v1"):
+		if duong.endswith("/conversations"):
+			return {"conversations": hts}
+		h = next(x for x in hts if x["id"] in duong)
+		return {"messages": [{"id": "ttm" + h["id"][-2:] + str(bay), "type": "INBOX", "original_message": "còn bánh không", "from": h["from"], "inserted_at": luc}]}
+	with nen.singles_rieng(H.DT_CD), patch.object(frappe.db, "commit", lambda *a, **k: None), patch.object(frappe.db, "rollback", lambda *a, **k: None), \
+			patch.object(frappe, "enqueue", lambda *a, **k: None), patch.object(pt, "_goi", goi), patch.object(pt, "_khai", lambda c, k: (trang, "tok")):
+		for o, v in (("bat", 1), ("tt_nhan", 0), ("pc_tt_trang", trang), ("pc_tt_tu", bay - 100), ("pc_tt_moc", 0)):
+			frappe.db.set_single_value(H.DT_CD, o, v, update_modified=False)
+		dung("chưa bật: kênh không nằm trong lượt quét", "tiktok" not in pt._kenh_dang_nhan(H.cd()))
+		frappe.db.set_single_value(H.DT_CD, "tt_nhan", 1, update_modified=False)
+		la("hai tin mới", khong_nem("quét", lambda: pt._quet_kenh(H.cd(), "tiktok", time.monotonic() + 20)), 2)
+		ds = frappe.get_all(H.DT_HT, filters={"ma_kenh": trang}, fields=["name", "kenh", "ma_khach_kenh", "ten_hien", "pc_hoi_thoai", "khach_nhan_cuoi", "han_nhan"], order_by="ten_hien")
+		la("hai hội thoại", [(x.kenh, x.ma_khach_kenh, x.ten_hien, x.pc_hoi_thoai) for x in ds], [("tiktok", h["from"]["id"], h["from"]["name"], h["id"]) for h in hts])
+		la("48 giờ", [int((x.han_nhan - x.khach_nhan_cuoi).total_seconds()) for x in ds], [48 * 3600] * 2)
+	for h in hts:
+		frappe.cache().delete_value("%s%s:%s" % (pt.KHOA_XONG, trang, h["id"]))

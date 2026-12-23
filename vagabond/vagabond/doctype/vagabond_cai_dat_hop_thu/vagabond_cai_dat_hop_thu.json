@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Cai Dat Hop Thu",
- "modified": "2026-12-22 20:00:00.000000",
+ "modified": "2026-12-23 11:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Cài đặt Chat tư vấn khách: kênh nhận và gửi tin, khoá Meta, chế độ trợ lý trả lời khách.",
@@ -34,11 +34,13 @@
   "sb_kenh",
   "fb_nhan",
   "ig_nhan",
+  "tt_nhan",
   "zl_nhan",
   "wa_nhan",
   "cb_kenh",
   "fb_gui",
   "ig_gui",
+  "tt_gui",
   "zl_gui",
   "wa_gui",
   "sb_meta",
@@ -56,6 +58,11 @@
   "pc_ig_ma",
   "pc_ig_tu",
   "pc_ig_moc",
+  "cb_pancake_tt",
+  "pc_tt_trang",
+  "pc_tt_ma",
+  "pc_tt_tu",
+  "pc_tt_moc",
   "sb_tro_ly",
   "tro_ly_bat",
   "che_do",
@@ -122,6 +129,11 @@
    "label": "Nhận tin Instagram"
   },
   {
+   "fieldname": "tt_nhan",
+   "fieldtype": "Check",
+   "label": "Nhận tin TikTok"
+  },
+  {
    "fieldname": "zl_nhan",
    "fieldtype": "Check",
    "label": "Nhận tin Zalo OA"
@@ -144,6 +156,11 @@
    "fieldname": "ig_gui",
    "fieldtype": "Check",
    "label": "Trả lời Instagram từ hệ thống"
+  },
+  {
+   "fieldname": "tt_gui",
+   "fieldtype": "Check",
+   "label": "Trả lời TikTok từ hệ thống"
   },
   {
    "fieldname": "zl_gui",
@@ -194,7 +211,7 @@
    "fieldtype": "Password",
    "length": 2000,
    "label": "Mã truy cập trang Facebook trên Pancake",
-   "description": "Lấy ở Pancake, Cài đặt trang, Công cụ. Quản trị trang tự dán."
+   "description": "Lấy ở Pancake, Cài đặt trang, Công cụ, ô Public API access token. Quản trị trang tự dán."
   },
   {
    "fieldname": "pc_fb_tu",
@@ -231,7 +248,7 @@
    "fieldtype": "Password",
    "length": 2000,
    "label": "Mã truy cập trang Instagram trên Pancake",
-   "description": "Lấy ở Pancake, Cài đặt trang, Công cụ. Quản trị trang tự dán."
+   "description": "Lấy ở Pancake, Cài đặt trang, Công cụ, ô Public API access token. Quản trị trang tự dán."
   },
   {
    "fieldname": "pc_ig_tu",
@@ -244,6 +261,36 @@
    "fieldname": "pc_ig_moc",
    "fieldtype": "Int",
    "label": "Instagram: mốc đã đọc Pancake (giây)",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_pancake_tt",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "pc_tt_trang",
+   "fieldtype": "Data",
+   "label": "Mã trang TikTok trên Pancake"
+  },
+  {
+   "fieldname": "pc_tt_ma",
+   "fieldtype": "Password",
+   "length": 2000,
+   "label": "Mã truy cập trang TikTok trên Pancake",
+   "description": "Lấy ở Pancake, Cài đặt trang, Công cụ, ô Public API access token. Quản trị trang tự dán."
+  },
+  {
+   "fieldname": "pc_tt_tu",
+   "fieldtype": "Int",
+   "label": "TikTok: nhận tin Pancake từ (giây)",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "pc_tt_moc",
+   "fieldtype": "Int",
+   "label": "TikTok: mốc đã đọc Pancake (giây)",
    "hidden": 1,
    "read_only": 1
   },
