@@ -105,10 +105,10 @@ Mới: Màn Mẫu tin Zalo: xem mẫu nào Zalo đã duyệt, gửi thử một 
 Việc Sales / Quầy: Sales Manager cần mẫu tin mới thì soạn ở Mẫu tin Zalo rồi bấm Gửi Zalo duyệt; duyệt xong gửi thử trước khi gắn vào Tin Zalo tự động. | Xem, gửi thử và tạo mẫu tin Zalo
 
 ## v973
-- Nhận tin Facebook, Instagram qua Pancake
+- Nhận tin Facebook, Instagram, TikTok qua Pancake
 - Mọi đơn thành đơn đặt trước ERP, nối yêu cầu sản xuất
 - Đơn đặt trước đã lên yêu cầu sản xuất chưa, đơn đổi sau khi gửi bếp
-Mới: Facebook, Instagram chọn lấy tin từ Pancake hay từ Meta ở mục Kết nối kênh; chọn Pancake thì tin vào Chat tư vấn khách mỗi phút và trả lời đi qua Pancake. | Nhận tin Facebook, Instagram qua Pancake
+Mới: Facebook, Instagram chọn lấy tin từ Pancake hay từ Meta ở mục Kết nối kênh; chọn Pancake thì tin vào Chat tư vấn khách mỗi phút và trả lời đi qua Pancake. | Nhận tin Facebook, Instagram, TikTok qua Pancake
 Mới: Một công tắc đưa mọi đơn (web, chat, tặng, Pancake) thành đơn đặt trước ERP, thấy đơn nào đã lên yêu cầu sản xuất. Mặc định tắt. | Mọi đơn thành đơn đặt trước ERP, nối yêu cầu sản xuất
 Việc Sales / Quầy: Khi công tắc bật, lập YCSX bằng nút Gợi ý từ hệ thống để đơn tự đánh dấu Đã lên YCSX; đơn có chip Đổi sau YCSX thì báo bếp rồi bấm Đã báo bếp. | Đơn đặt trước đã lên yêu cầu sản xuất chưa, đơn đổi sau khi gửi bếp
 
