@@ -100095,7 +100095,24 @@ function ccBienNhan(r, viec) {
 }
 /* ccDang: lúc bắt đầu lượt chấm đang chạy. Quá 2 phút coi như lượt cũ đã treo, cho bấm lại. */
 var ccDang = 0;
-async function ccBam(e) {
+/* THUẦN: v978 tiệm bắt buộc Wifi công ty mà điện thoại đang ở mạng khác: bấm là lượt chờ duyệt. */
+function ccThieuWifi(kq) {
+  return kq.kiem === 'wifi' && !!(kq.dong_y && +kq.dong_y.vi_tri) && (kq.dk || []).some(function (x) { return x.k === 'wifi' && x.ok === 0; });
+}
+/* Hỏi trước khi ghi: nối Wifi thì khỏi chờ ai duyệt. Bấm Vẫn chấm thì chạy tiếp NGAY trong lượt bấm đó
+   (iPhone chỉ mở máy ảnh trong lượt bấm, v720). */
+function ccHoiWifi(e) {
+  var hk = hopKhung('Chưa vào Wifi công ty', '<div style="font-size:15px;line-height:1.5;color:var(--ui-ink,#101828)">Nối Wifi của tiệm rồi bấm Kiểm lại thì chấm công xong ngay. Nếu vẫn chấm bằng mạng này, lượt chấm phải chờ quản lý duyệt.</div>',
+    '<button type="button" class="btn gh" data-ccvancham="1" style="flex:1;margin:0;min-height:48px">Vẫn chấm</button>' +
+    '<button type="button" class="btn" data-cckiemlai="1" style="flex:1;margin:0;min-height:48px">Kiểm lại</button>');
+  hk.box.onclick = function (ev) {
+    if (ev.target.closest('.x')) { hk.dong(); return; }
+    if (ev.target.closest('[data-cckiemlai]')) { hk.dong(); go(scrCc, true); return; }
+    if (ev.target.closest('[data-ccvancham]')) { hk.dong(); ccBam(e, 1); }
+  };
+  hk.ov.onclick = function (ev) { if (ev.target === hk.ov) hk.dong(); };
+}
+async function ccBam(e, boHoiWifi) {
   var kq = ccKq || {};
   /* Bản dựng thử PR 808: Bạn đồng hành, Đậu tích phước (87-ban-dong-hanh.js). */
   if (e.target.closest('[data-bdhchon]')) { bdhChon(); return; }
@@ -100145,6 +100162,7 @@ async function ccBam(e) {
   if (!e.target.closest('[data-cccham]')) return;
   if (ccDang && Date.now() - ccDang < 120000) return;
   if (kq.chan) { toast(kq.chan, 5000); return; }
+  if (!boHoiWifi && !ccConViec(kq) && ccThieuWifi(kq)) { ccHoiWifi(e); return; }
   ccDang = Date.now();
   if (ccConViec(kq)) {
     /* Codex #690: việc chung có thể vừa được người khác bấm Đã xong ở máy khác: đọc lại trước khi chặn. */
@@ -100169,7 +100187,8 @@ async function ccBam(e) {
       ts.anh = await ccChupAnh();
       if (!ts.anh) { toast('Chưa chụp ảnh nên chưa chấm công. Bấm lại để chụp.', 3500); return; }
     }
-    if (kq.dong_y && +kq.dong_y.vi_tri && kq.kiem !== 'wifi') {
+    /* v978: kiểu Chỉ Wifi vẫn lấy vị trí làm bằng chứng cho người duyệt và để hệ thống biết khi Wifi tiệm đổi địa chỉ. */
+    if (kq.dong_y && +kq.dong_y.vi_tri) {
       toast('Đang lấy vị trí...', 2500);
       var vt = await ccViTri();
       if (vt) { ts.vi_do = vt.vi_do; ts.kinh_do = vt.kinh_do; }
@@ -102532,7 +102551,7 @@ function cdcVeNhom() {
   } else if (s.nhom === 'cham') {
     var kiem = Object.keys(cdcKq.ten_kiem || {}).map(function (k) { return ccNutChip('data-cdckiem="' + k + '"', cdcKq.ten_kiem[k], null, st.kiem === k, '#0f2b46'); }).join('');
     html = cdcThe('<div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#667085);margin:12px 0 6px">CÁCH KIỂM KHI CHẤM CÔNG</div>' + ccHang(kiem) +
-      '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:6px 0">Wifi công ty + Định vị: đúng một trong hai là chấm được.</div>' +
+      '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:6px 0">' + h(cdcCauKiem(st)) + '</div>' +
       cdcBat('cham_diem_khac', 'Chấm ở điểm khác cùng công ty', st.cham_diem_khac, 'Bật: chấm bằng mạng của mọi điểm. Tắt: chỉ điểm được xếp lịch.') +
       cdcBat('ngoai_vi_tri_cho_duyet', 'Chấm ngoài vị trí thì chờ duyệt', st.ngoai_vi_tri_cho_duyet, 'Tắt: không cho chấm khi ở ngoài. Bật: vẫn ghi, quản lý xác nhận.') +
       cdcBat('chup_anh', 'Chụp ảnh khuôn mặt', st.chup_anh, 'Người không đồng ý chụp ảnh: quản lý xác nhận từng lượt.') +
@@ -102704,13 +102723,21 @@ function cdcGoiYHtml(ds) {
     ds.map(function (g, i) {
       var mang = g.loai === 'mang_moi';
       var td = mang ? g.ten + ': mạng Wifi có vẻ đã đổi' : g.ten + ': ghim vị trí lệch khoảng ' + g.cach_m + ' m';
-      var phu = mang ? g.so_luot + ' lượt của ' + g.so_nguoi + ' người đứng đúng vị trí mà mạng không có trong danh sách. Thêm thì giữ cả mạng cũ.'
+      var phu = mang ? g.so_luot + ' lượt của ' + g.so_nguoi + ' người đứng đúng vị trí mà mạng không có trong danh sách. Thêm thì giữ cả mạng cũ. Chỉ thêm khi Wifi tiệm vừa đổi hay khởi động lại: thêm nhầm mạng 4G là chấm được từ nơi khác.'
         : g.so_luot + ' lượt của ' + g.so_nguoi + ' người vào đúng Wifi của điểm mà định vị tụ ở một chỗ khác ghim.';
       return '<div style="padding:10px 0;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' +
         '<div style="display:flex;flex-direction:row;align-items:center;gap:8px"><div style="flex:1;min-width:0;font-size:15px;font-weight:700">' + h(td) + '</div>' + ccChip(mang ? 'Mạng đổi' : 'Ghim lệch', 'y') + '</div>' +
         '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:4px 0 8px;line-height:1.5">' + h(phu) + '</div>' +
         '<button type="button" class="btn" data-cdcgy="' + i + '" style="min-height:48px">' + (mang ? 'Thêm mạng này' : 'Dời ghim về chỗ này') + '</button></div>';
     }).join('') + '</div>';
+}
+
+/* THUẦN: v978 cách kiểm đang chọn nghĩa là gì. */
+function cdcCauKiem(st) {
+  var ngoai = +st.ngoai_vi_tri_cho_duyet ? 'chờ quản lý duyệt' : 'không chấm được';
+  if (st.kiem === 'wifi') return 'Bắt buộc Wifi công ty: dùng 4G hay mạng khác thì ' + ngoai + ', dù đứng ở tiệm. Định vị vẫn ghi làm bằng chứng.';
+  if (st.kiem === 'dinh_vi') return 'Chỉ xét định vị: đứng ngoài điểm làm thì ' + ngoai + '.';
+  return 'Đúng một trong hai là chấm được: người dùng 4G mà đứng ở tiệm vẫn chấm được. Sai cả hai thì ' + ngoai + '.';
 }
 
 /* THUẦN: tọa độ gọn để hiện và để mở bản đồ. */

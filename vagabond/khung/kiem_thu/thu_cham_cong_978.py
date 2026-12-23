@@ -138,3 +138,27 @@ def _noi_day():
 		la("thêm mạng", len(goi), 1)
 	hk = open(os.path.join(os.path.dirname(cc.__file__), "hooks.py"), encoding="utf-8").read()
 	dung("lịch 08:05", '"5 8 * * *", []).append("vagabond.tu_duyet_cham.chay")' in hk)
+
+
+@ca("v978 bắt buộc Wifi tiệm (anh Việt chốt 23/12/2026): đứng đúng tiệm mà dùng 4G thì chờ duyệt, không tự duyệt; đúng Wifi thì xong ngay; tắt chờ duyệt thì chặn")
+def _bat_wifi():
+	o = {"vd": 10.8001, "kd": 106.67, "kiem": "wifi"}
+	k = _k(**o)
+	la("4G ở đúng tiệm", (k["cho_duyet"], k["chan"], k["ly_do_duyet"]), (1, "", "không đúng Wifi công ty"))
+	la("đúng Wifi", _k(ip="198.51.100.4", kiem="wifi")["cho_duyet"], 0)
+	la("tắt chờ duyệt", _k(ngoai_vi_tri_cho_duyet=0, **o)["chan"], cc.CAU_CHAN_WIFI)
+	l = _luot(ip="192.0.2.9", vi_do=10.8001, kinh_do=106.67, ly_do_xac_nhan="không đúng Wifi công ty")
+	la("hệ thống không tự duyệt vì định vị", td.xet(_cd(kiem="wifi"), [A], l, "dung", False), "")
+	b = td.bang_chung(_cd(kiem="wifi"), [A], l, "dung", False, (0, ""), False)
+	la("người duyệt vẫn thấy định vị", [x["chu"] for x in b["chip"]][:2], ["Wifi lạ", "Đúng vị trí"])
+
+
+@ca("v978 gợi ý Thêm mạng: mạng cũ im hẳn thì gợi ý; vài người dùng 4G trong khi Wifi tiệm vẫn chạy thì không gợi ý")
+def _goi_y_4g():
+	def x(nv, gio, ip):
+		return {"nhan_vien": nv, "ip": ip, "vi_do": 10.8, "kinh_do": 106.67, "luc": "2026-12-20 %s:00" % gio}
+	moi = [x("NV1", "08:00", "192.0.2.9"), x("NV2", "09:00", "192.0.2.9"), x("NV1", "17:00", "192.0.2.9")]
+	cu = "198.51.100.4"
+	la("đổi thật: mạng cũ chỉ có trước đó", [g["loai"] for g in cc.soat_diem([A], moi + [x("NV%d" % i, "07:0%d" % i, cu) for i in range(5)])], ["mang_moi"])
+	la("Wifi tiệm vẫn chạy", cc.soat_diem([A], moi + [x("NV%d" % i, "1%d:00" % i, cu) for i in range(3)]), [])
+	la("một lượt mạng cũ lẻ loi không che lần đổi thật", len(cc.soat_diem([A], moi + [x("NV3", "10:00", cu)])), 1)

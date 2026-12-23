@@ -633,6 +633,9 @@ def soan_nhac(dau, ds):
 # ------------------------------------------------------------- thuần: điều kiện chấm
 
 CAU_MANG_LECH = "Mạng đang dùng chưa có trong danh sách Wifi của điểm làm. Máy xét định vị khi bấm."
+# v978 (anh Việt chốt 23/12/2026): chỉ dùng Wifi tiệm; 4G thì chờ quản lý duyệt dù định vị đang ở tiệm.
+CAU_CHAN_WIFI = "Chưa kết nối Wifi công ty. Kết nối rồi bấm lại."
+CAU_NOI_WIFI = "Chưa vào Wifi công ty. Nối Wifi rồi hãy bấm: bấm lúc này thì lượt chấm chờ quản lý duyệt."
 CAU_TB_MOI = "Thiết bị mới. Bấm chấm công để gửi quản lý duyệt thiết bị."
 CAU_TB_CHO = "Thiết bị mới đang chờ quản lý duyệt."
 
@@ -691,7 +694,7 @@ def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y):
 			# nên câu không được bảo "kết nối rồi bấm lại" như thể bị chặn (Test chấm công 16/12/2026).
 			dk.append({"k": "wifi", "ok": 0, "chu": "Wifi công ty", "cach": CAU_MANG_LECH})
 		else:
-			dk.append({"k": "wifi", "ok": 0, "chu": "Wifi công ty", "cach": "Chưa kết nối Wifi công ty. Kết nối rồi bấm lại."})
+			dk.append({"k": "wifi", "ok": 0, "chu": "Wifi công ty", "cach": CAU_NOI_WIFI if cd["ngoai_vi_tri_cho_duyet"] else CAU_CHAN_WIFI})
 	if dung_dv:
 		if khong_dong_y_vt:
 			dk.append({"k": "vi_tri", "ok": 0, "chu": "Đúng vị trí", "cach": "Bạn chưa đồng ý ghi vị trí: lượt chấm chờ quản lý xác nhận."})
@@ -794,9 +797,11 @@ def soat_diem(diem_ds, luot_ds):
 	- mang_moi: nhà mạng đổi địa chỉ mạng của điểm. Nhiều người đứng trong bán kính điểm mà mạng
 	  không có trong danh sách. Bỏ mạng đã thuộc điểm khác và mạng từng gặp ở ngoài mọi điểm
 	  (4G, mạng nhà), vì thêm nhầm là cho chấm từ xa.
+	  v978: mạng 4G của vài người cùng nhà mạng cũng trông như vậy. Mạng tiệm mà đổi thật thì mạng cũ
+	  im hẳn; sau lần đầu gặp mạng mới mà mạng đã khai vẫn được dùng không ít hơn thì không gợi ý.
 	- ghim_lech: ghim vị trí đặt sai. Nhiều người vào đúng mạng của điểm mà định vị luôn ngoài
 	  bán kính và tụ về một chỗ: gợi ý dời ghim về chỗ tụ.
-	luot_ds: [{nhan_vien, ip, vi_do, kinh_do}]. Trả danh sách gợi ý, mỗi gợi ý có ma, ten, loai,
+	luot_ds: [{nhan_vien, ip, vi_do, kinh_do, luc}]. Trả danh sách gợi ý, mỗi gợi ý có ma, ten, loai,
 	so_luot, so_nguoi, và ip (mang_moi) hoặc vi_do, kinh_do, cach_m (ghim_lech)."""
 	diem = [d for d in (diem_ds or []) if d.get("hoat_dong", 1)]
 	mang_cu = {ip for d in diem for ip in (d.get("ip") or [])}
@@ -817,9 +822,10 @@ def soat_diem(diem_ds, luot_ds):
 		d = gan_nhat(x) if co_vt else None
 		if ip and ip not in mang_cu and co_vt:
 			if d:
-				m = moi.setdefault((d["ma"], ip), {"nguoi": set(), "luot": 0})
+				m = moi.setdefault((d["ma"], ip), {"nguoi": set(), "luot": 0, "luc": []})
 				m["nguoi"].add(x.get("nhan_vien"))
 				m["luot"] += 1
+				m["luc"].append(luc(x.get("luc")))
 			else:
 				xa.add(ip)
 		if ip and ip in mang_cu and co_vt:
@@ -830,9 +836,15 @@ def soat_diem(diem_ds, luot_ds):
 				elif not d:
 					lech.setdefault(cua[0]["ma"], []).append(x)
 	ten = {d["ma"]: d.get("ten") or d["ma"] for d in diem}
+	mang_cua = {d["ma"]: set(d.get("ip") or []) for d in diem}
+
+	def mang_cu_con_dung(ma, m):
+		dau = min((t for t in m["luc"] if t), default=None)
+		return dau is not None and sum(1 for x in luot_ds if x.get("ip") in mang_cua[ma] and luc(x.get("luc")) and luc(x["luc"]) > dau) >= m["luot"]
+
 	ra = []
 	for (ma, ip), m in sorted(moi.items(), key=lambda z: (-z[1]["luot"], z[0])):
-		if ip in xa or len(m["nguoi"]) < SOAT_NGUOI or m["luot"] < SOAT_LUOT:
+		if ip in xa or len(m["nguoi"]) < SOAT_NGUOI or m["luot"] < SOAT_LUOT or mang_cu_con_dung(ma, m):
 			continue
 		ra.append({"ma": ma, "ten": ten[ma], "loai": "mang_moi", "ip": ip, "so_luot": m["luot"], "so_nguoi": len(m["nguoi"])})
 	for d in ghim:
@@ -1516,7 +1528,7 @@ def _soat_diem_gan_day(cd, bay_gio=None, chi_luot=None):
 	loc = {"luc": [">=", bg - datetime.timedelta(days=SOAT_NGAY)]}
 	if chi_luot is not None:
 		loc["name"] = ["in", list(chi_luot) or [""]]
-	ds = frappe.get_all(DT_LUOT, filters=loc, fields=["nhan_vien", "ip", "vi_do", "kinh_do"], limit_page_length=0)
+	ds = frappe.get_all(DT_LUOT, filters=loc, fields=["nhan_vien", "ip", "vi_do", "kinh_do", "luc"], limit_page_length=0)
 	return soat_diem(cd["diem"], ds)
 
 

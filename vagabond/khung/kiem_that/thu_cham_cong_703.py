@@ -310,6 +310,16 @@ def _tu_duyet_978():
 		la("lượt hết chờ", frappe.db.get_value(cc.DT_LUOT, d0.luot_cham, "cho_xac_nhan"), 0)
 		la("đơn bị từ chối vẫn không có giờ vào", frappe.db.get_value(cc.DT_LICH, lich[1], "vao_luc"), None)
 		la("chạy lại không đổi gì", (td.chay(don, bg), frappe.db.get_value(yc.DT, don[0], "ban_luu")), ([], d0.ban_luu))
+		# Anh Việt chốt 23/12/2026: bắt buộc Wifi tiệm. Định vị đúng tiệm mà dùng 4G thì chờ duyệt, định vị vẫn được ghi.
+		cd["kiem"] = "wifi"
+		cd["diem"][0].update({"vi_do": 10.8, "kinh_do": 106.67})
+		with patch.object(cc, "_ip", lambda: "2001:db8:ffff::1"):
+			r = cc._cham(ho[0], du, cd, tb[0], 10.8001, 106.67, None, "Máy thử", bay_gio="%s 14:31:00" % nay)
+		la("4G ở tiệm: ghi, chờ duyệt", (r["ok"], r["cho_xac_nhan"], r["ly_do"]), (1, 1, "không đúng Wifi công ty"))
+		m4 = frappe.db.get_value(yc.DT, {"nhan_vien": nv[0], "loai": "xac_nhan", "trang_thai": yc.CHO_DUYET}, "name")
+		nen._DA_TAO.append((yc.DT, m4))
+		la("hệ thống không tự duyệt lượt 4G", td.chay([m4], bg), [])
+		la("người duyệt thấy đứng đúng tiệm", [x["chu"] for x in yc.lam_ds_duyet("cho", nay, nay, chi_ma=[m4])["dong"][0]["bang_chung"]][:2], ["Wifi lạ", "Đúng vị trí"])
 		dung("đơn đã duyệt hiện vì sao", yc.lam_ds_duyet("da_duyet", nay, nay, chi_ma=[don[0]])["dong"][0]["tu_duyet"].startswith("Hệ thống tự duyệt"))
 
 

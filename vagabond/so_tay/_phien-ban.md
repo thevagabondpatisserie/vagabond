@@ -15,6 +15,8 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v978
 - Chấm công, đồng ý dữ liệu chấm công
 - Lượt chấm chờ duyệt, hệ thống tự duyệt
+- Chấm công: vào ca, ra ca
+Mới: Chọn cách kiểm Chỉ Wifi công ty thì chấm bằng 4G phải chờ quản lý duyệt, dù đứng ở tiệm. Màn Chấm công nhắc nối Wifi trước khi ghi. | Chấm công: vào ca, ra ca
 Mới: Đơn Xác nhận lượt chấm hiện bằng chứng: đúng Wifi tiệm chưa, cách điểm làm bao xa, đúng điện thoại không. Đơn đủ bằng chứng thì hệ thống tự duyệt. | Lượt chấm chờ duyệt, hệ thống tự duyệt
 Mới: Ai lỡ chọn không đồng ý ghi vị trí, thiết bị thì đổi lại được ngay trên màn Chấm công, nút Xem lại lựa chọn. | Chấm công, đồng ý dữ liệu chấm công
 

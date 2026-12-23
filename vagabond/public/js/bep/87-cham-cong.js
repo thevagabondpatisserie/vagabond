@@ -419,7 +419,24 @@ function ccBienNhan(r, viec) {
 }
 /* ccDang: lúc bắt đầu lượt chấm đang chạy. Quá 2 phút coi như lượt cũ đã treo, cho bấm lại. */
 var ccDang = 0;
-async function ccBam(e) {
+/* THUẦN: v978 tiệm bắt buộc Wifi công ty mà điện thoại đang ở mạng khác: bấm là lượt chờ duyệt. */
+function ccThieuWifi(kq) {
+  return kq.kiem === 'wifi' && !!(kq.dong_y && +kq.dong_y.vi_tri) && (kq.dk || []).some(function (x) { return x.k === 'wifi' && x.ok === 0; });
+}
+/* Hỏi trước khi ghi: nối Wifi thì khỏi chờ ai duyệt. Bấm Vẫn chấm thì chạy tiếp NGAY trong lượt bấm đó
+   (iPhone chỉ mở máy ảnh trong lượt bấm, v720). */
+function ccHoiWifi(e) {
+  var hk = hopKhung('Chưa vào Wifi công ty', '<div style="font-size:15px;line-height:1.5;color:var(--ui-ink,#101828)">Nối Wifi của tiệm rồi bấm Kiểm lại thì chấm công xong ngay. Nếu vẫn chấm bằng mạng này, lượt chấm phải chờ quản lý duyệt.</div>',
+    '<button type="button" class="btn gh" data-ccvancham="1" style="flex:1;margin:0;min-height:48px">Vẫn chấm</button>' +
+    '<button type="button" class="btn" data-cckiemlai="1" style="flex:1;margin:0;min-height:48px">Kiểm lại</button>');
+  hk.box.onclick = function (ev) {
+    if (ev.target.closest('.x')) { hk.dong(); return; }
+    if (ev.target.closest('[data-cckiemlai]')) { hk.dong(); go(scrCc, true); return; }
+    if (ev.target.closest('[data-ccvancham]')) { hk.dong(); ccBam(e, 1); }
+  };
+  hk.ov.onclick = function (ev) { if (ev.target === hk.ov) hk.dong(); };
+}
+async function ccBam(e, boHoiWifi) {
   var kq = ccKq || {};
   /* Bản dựng thử PR 808: Bạn đồng hành, Đậu tích phước (87-ban-dong-hanh.js). */
   if (e.target.closest('[data-bdhchon]')) { bdhChon(); return; }
@@ -469,6 +486,7 @@ async function ccBam(e) {
   if (!e.target.closest('[data-cccham]')) return;
   if (ccDang && Date.now() - ccDang < 120000) return;
   if (kq.chan) { toast(kq.chan, 5000); return; }
+  if (!boHoiWifi && !ccConViec(kq) && ccThieuWifi(kq)) { ccHoiWifi(e); return; }
   ccDang = Date.now();
   if (ccConViec(kq)) {
     /* Codex #690: việc chung có thể vừa được người khác bấm Đã xong ở máy khác: đọc lại trước khi chặn. */
@@ -493,7 +511,8 @@ async function ccBam(e) {
       ts.anh = await ccChupAnh();
       if (!ts.anh) { toast('Chưa chụp ảnh nên chưa chấm công. Bấm lại để chụp.', 3500); return; }
     }
-    if (kq.dong_y && +kq.dong_y.vi_tri && kq.kiem !== 'wifi') {
+    /* v978: kiểu Chỉ Wifi vẫn lấy vị trí làm bằng chứng cho người duyệt và để hệ thống biết khi Wifi tiệm đổi địa chỉ. */
+    if (kq.dong_y && +kq.dong_y.vi_tri) {
       toast('Đang lấy vị trí...', 2500);
       var vt = await ccViTri();
       if (vt) { ts.vi_do = vt.vi_do; ts.kinh_do = vt.kinh_do; }

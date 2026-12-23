@@ -19,7 +19,12 @@ Object.assign(ds[1], { bang_chung: [{ chu: 'Wifi lạ', mau: 'y' }, { chu: 'Các
 var dd = JSON.parse(JSON.stringify(dy)), d0 = dd['vagabond.yeu_cau_ns.ds_duyet'].message.dong[0];
 Object.assign(d0, { tt: 'Đã duyệt', mau: 'g', duyet: 0, bang_chung: [], goi_y: '', tu_duyet: 'Hệ thống tự duyệt: đúng Wifi Điểm Mẫu, đúng điện thoại đã đăng ký, có ảnh.' });
 async function cuon(t) { await t.evaluate(function () { var e = document.querySelector('[data-ccdythe]'); if (e) e.scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(300); }
+var wf = JSON.parse(JSON.stringify(cc));
+Object.assign(wf['vagabond.cham_cong.cua_toi'].message, { kiem: 'wifi', dong_y: { anh: 1, vi_tri: 1, thiet_bi: 1 }, dong_y_tat: [], chan: '', viec: null, dk: [
+  { k: 'wifi', ok: 0, chu: 'Wifi công ty', cach: 'Chưa vào Wifi công ty. Nối Wifi rồi hãy bấm: bấm lúc này thì lượt chấm chờ quản lý duyệt.' }, { k: 'thiet_bi', ok: 1, chu: 'Thiết bị đúng', cach: '' }] });
 module.exports = [
+  { ten: 'v978-wifi', cho: '.gwrap', du_lieu: wf, mo: async function (t) { await moCua('cham-cong')(t); await t.waitForTimeout(600); } },
+  { ten: 'v978-hoi-wifi', cho: '.gwrap', du_lieu: wf, mo: async function (t) { await moCua('cham-cong')(t); await t.waitForTimeout(600); await t.click('[data-cccham]'); await t.waitForTimeout(400); } },
   { ten: 'v978-the', cho: '.gwrap', du_lieu: cc, mo: async function (t) { await moCua('cham-cong')(t); await t.waitForTimeout(600); await cuon(t); } },
   { ten: 'v978-lua-chon', cho: '.gwrap', du_lieu: cc, mo: async function (t) { await moCua('cham-cong')(t); await t.waitForTimeout(600); await t.click('[data-ccdysua]'); await t.waitForTimeout(400); } },
   { ten: 'v978-duyet', cho: '.gwrap', du_lieu: dy, mo: async function (t) { await moCua('duyet-ns')(t); await t.waitForTimeout(400); await t.evaluate(function () { var e = document.querySelector('[data-dybc]'); if (e) e.parentNode.scrollIntoView(); }); await t.waitForTimeout(300); } },

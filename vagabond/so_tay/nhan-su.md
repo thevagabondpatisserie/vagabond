@@ -763,7 +763,7 @@ Nút [[Chấm công]] lớn ở đầu phân hệ Nhân sự.
 
 **Các bước**
 1. Lần đầu: đọc Đồng ý dữ liệu chấm công, tích các ô đồng ý, bấm [[Xác nhận và tiếp tục]].
-2. Kết nối Wifi công ty, bấm nút tròn [[Vào ca]], chụp một ảnh. Cuối ca bấm [[Ra ca]].
+2. Nối Wifi của tiệm, bấm nút tròn [[Vào ca]], chụp một ảnh. Cuối ca bấm [[Ra ca]]. Màn báo "Chưa vào Wifi công ty" thì nối Wifi rồi bấm [[Kiểm lại]]; bấm [[Vẫn chấm]] thì lượt chờ quản lý duyệt.
 3. Ba chip dưới nút phải xanh: Wifi công ty, Đúng vị trí, Thiết bị đúng. Chip đỏ có dòng hướng dẫn ngay bên dưới.
 
 **Lưu ý**
@@ -771,9 +771,8 @@ Nút [[Chấm công]] lớn ở đầu phân hệ Nhân sự.
 - Đổi điện thoại thì lượt đầu gửi quản lý duyệt thiết bị.
 - Chấm khi chưa có ca trong lịch thành Ca phát sinh, chờ quản lý duyệt. Hai ca liền nhau thì tự vào ca sau.
 - Từ v720: bấm [[Vào ca]] là máy ảnh mở ngay; chụp xong hệ thống mới lấy vị trí, chờ tối đa 10 giây rồi gửi. Lỡ đóng máy ảnh thì có câu "Chưa chụp ảnh", bấm lại là mở lại.
-- Chip Đúng vị trí màu xám là chưa đo, hệ thống đo lúc bấm. Wifi công ty đã xanh thì không cần vị trí.
+- Chip Đúng vị trí màu xám là chưa đo, hệ thống đo lúc bấm.
 - Bấm lại trong 1 phút sau lượt vừa ghi thì hệ thống không ghi thêm. Từ v720 màn nói rõ, ví dụ "Vừa chấm Vào ca lúc 15:10. Chưa chấm Ra ca: đợi 40 giây rồi bấm lại."
-- Từ v720: lịch chọn ngày dùng được bằng bàn phím: Tab tới ngày, mũi tên đi ngày, tuần, Enter để chọn.
 - Quên chấm thì bấm [[Bổ sung công]].
 
 ## Chưa chấm công được vì hồ sơ chưa xong
@@ -1147,10 +1146,10 @@ Từ khoá: cài đặt chấm công, điểm làm, địa chỉ mạng, ca làm
 4. Bộ phận: bấm [[+ Thêm bộ phận]] hoặc chạm một bộ phận để đổi tên, chọn người phụ trách, thêm hay bỏ người thuộc bộ phận, bấm [[Lưu bộ phận]].
 
 **Lưu ý**
+- Cách kiểm Chỉ Wifi công ty: dùng 4G phải chờ duyệt, dù đứng ở tiệm.
 - Mặc định theo iPOS: chấm sớm 60 phút, ra muộn 60 phút, giờ quản lý sửa dùng để tính công.
 - Ô để trống là không giới hạn; 0 là không cho.
 - Trình duyệt trên điện thoại không đọc được tên Wifi, nên tên Wifi là ô tự ghi; hệ thống kiểm bằng địa chỉ mạng.
-- Back ở một mục về danh sách nhóm, Back nữa về Cài đặt chấm công.
 - Từ v720: dưới ô giờ ca có câu đọc lại giờ ca; giờ 00:xx hay ca qua đêm có dòng nhắc (12:30 SA là nửa đêm, 12:30 CH là trưa).
 - Thêm người vào bộ phận là chuyển người đó khỏi bộ phận cũ, đổi cả hồ sơ nhân viên và tài khoản app (phiếu sản xuất người đó thấy theo bộ phận mới). Bộ phận còn người thì không ngừng dùng được.
 
@@ -1166,7 +1165,7 @@ Nhà mạng hay đổi địa chỉ mạng của Wifi tiệm khi khởi động 
 **Các bước**
 1. Mỗi sáng 08:15 máy đọc lượt chấm 7 ngày qua. Thấy vấn đề thì báo nhóm Zalo đã tích tin "Điểm làm cần sửa mạng hoặc vị trí (08:15)", mỗi vấn đề báo một lần.
 2. Mở Cài đặt chấm công: nhóm Điểm làm có chip vàng "Cần xem". Bấm vào, đọc thẻ MÁY THẤY CẦN SỬA.
-3. Mạng đổi: bấm [[Thêm mạng này]]. Mạng cũ vẫn giữ.
+3. Mạng đổi: bấm [[Thêm mạng này]]. Mạng cũ vẫn giữ. Chỉ thêm khi Wifi tiệm vừa đổi.
 4. Ghim lệch: bấm [[Dời ghim về chỗ này]], hoặc ra tiệm bấm [[Lấy vị trí ở đây]].
 
 **Lưu ý**

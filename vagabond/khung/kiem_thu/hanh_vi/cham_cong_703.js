@@ -143,6 +143,35 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     dung('hết thẻ nhắc, có nút chấm', !q(m, '[data-ccdythe]') && !!q(m, '[data-cccham]'));
   });
 
+  await ca('v978 bắt buộc Wifi: chưa vào Wifi thì hỏi trước; Kiểm lại chỉ đọc lại màn; Vẫn chấm thì gửi kèm định vị; đúng Wifi hay cách kiểm khác thì không hỏi', async function () {
+    function kq(ok, kiem) { return { co_ho_so: 1, dong_y: { anh: 0, vi_tri: 1, thiet_bi: 1 }, nut: { viec: 'vao', chu: 'Vào ca' }, bay_gio: '2026-12-23 08:00', chup_anh: 0, kiem: kiem || 'wifi',
+      dk: [{ k: 'wifi', ok: ok, chu: 'Wifi công ty', cach: ok ? '' : 'Chưa vào Wifi công ty.' }], gan_day: [] }; }
+    async function mo(k) {
+      TRA_THEO = { 'vagabond.cham_cong.cua_toi': k, 'vagabond.cham_cong.cham': { ok: 1, loai: 'Vào ca', luc: '08:00' } };
+      var m = dungMoi([]);
+      m.g.navigator.geolocation = { getCurrentPosition: function (ok) { ok({ coords: { latitude: 10.8, longitude: 106.67 } }); } };
+      await m.g.scrCc(); await tick();
+      bam(q(m, '[data-cccham]')); await tick(); await tick(); await tick();
+      return m;
+    }
+    function hop(m, s) { return m.g.document.querySelector(s); }
+    function so(m) { return goiCua(m, 'vagabond.cham_cong.cham').length; }
+    var m = await mo(kq(0));
+    bang('chưa ghi gì, có hộp hỏi', [so(m), !!hop(m, '[data-ccvancham]')], [0, true]);
+    bam(hop(m, '[data-cckiemlai]')); await tick(); await tick();
+    bang('Kiểm lại đọc lại màn, không ghi', [so(m), goiCua(m, 'vagabond.cham_cong.cua_toi').length], [0, 2]);
+    m = await mo(kq(0));
+    bam(hop(m, '[data-ccvancham]')); await tick(); await tick(); await tick();
+    var g = goiCua(m, 'vagabond.cham_cong.cham');
+    bang('Vẫn chấm: một lượt, có định vị', [g.length, g[0].ts.vi_do, g[0].ts.kinh_do], [1, 10.8, 106.67]);
+    m = await mo(kq(1));
+    bang('đúng Wifi: ghi luôn, vẫn gửi định vị', [so(m), goiCua(m, 'vagabond.cham_cong.cham')[0].ts.vi_do], [1, 10.8]);
+    m = await mo(kq(0, 'wifi_dinh_vi'));
+    bang('Wifi + Định vị: không hỏi', so(m), 1);
+    var c = [m.g.cdcCauKiem({ kiem: 'wifi', ngoai_vi_tri_cho_duyet: 1 }), m.g.cdcCauKiem({ kiem: 'wifi', ngoai_vi_tri_cho_duyet: 0 }), m.g.cdcCauKiem({ kiem: 'wifi_dinh_vi', ngoai_vi_tri_cho_duyet: 1 })];
+    dung('màn cài đặt nói đúng nghĩa từng cách', c[0].indexOf('chờ quản lý duyệt') > 0 && c[1].indexOf('không chấm được') > 0 && c[2].indexOf('một trong hai') > 0);
+  });
+
   await ca('v978 biên nhận chờ xác nhận nói lý do để người chấm tự sửa', async function () {
     var m = dungMoi([]);
     bang('có lý do', m.g.ccBienNhan({ ok: 1, loai: 'Vào ca', luc: '08:00', cho_xac_nhan: 1, ly_do: 'điện thoại không lấy được định vị' }, 'vao'), 'Vào ca lúc 08:00. Chờ quản lý xác nhận: điện thoại không lấy được định vị.');
