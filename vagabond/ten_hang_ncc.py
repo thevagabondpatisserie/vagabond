@@ -223,6 +223,20 @@ def mo_ta_moi(mo_ta, ten):
 	return "<div>%s</div>%s" % (dau, cu)
 
 
+O_IN = "{{ row.item_name }}</td>"
+
+
+def chen_vao_mau_in(html):
+	"""Mẫu in đơn mua thêm tên hàng dưới tên món. Đã có thì giữ nguyên; không thấy đúng một
+	ô tên món thì trả None, không đoán chỗ chèn. THUẦN."""
+	html = str(html or "")
+	if O_HANG in html:
+		return html
+	if html.count(O_IN) != 1:
+		return None
+	return html.replace(O_IN, "{{ row.item_name }}{%% if row.%s %%}<br><b>{{ row.%s | e }}</b>{%% endif %%}</td>" % (O_HANG, O_HANG))
+
+
 # ============================================================ PHẦN CHẠM HỆ
 
 
@@ -316,3 +330,30 @@ def ghi_mo_ta(doc, method=None):
 	for r in doc.get("items") or []:
 		if khoa(r.get(O_HANG)) or NHAN in str(r.get("description") or ""):
 			r.description = mo_ta_moi(r.get("description"), r.get(O_HANG))
+
+
+MAU_IN_DON_MUA = "Vagabond - Đơn đặt hàng"
+
+
+def them_vao_mau_in(ten=MAU_IN_DON_MUA):
+	"""after_migrate: bản in đơn mua gửi nhà cung cấp phải ghi hãng đang đặt.
+
+	Mẫu này lập tay trên Desk, chỉ in mã và tên món, không in mô tả. Chỉ chèn đúng một
+	chỗ, chạy lại không đổi gì; mẫu đã bị sửa khác đi thì ghi nhật ký chứ không làm ngã
+	lượt cập nhật site."""
+	try:
+		cu = frappe.db.get_value("Print Format", ten, "html")
+		if not cu:
+			return 0
+		moi = chen_vao_mau_in(cu)
+		if moi is None:
+			frappe.log_error("Mẫu in %s không còn đúng một ô tên món, chưa chèn được tên hàng." % ten, "ten_hang_ncc: mẫu in đơn mua")
+			return 0
+		if moi == cu:
+			return 0
+		frappe.db.set_value("Print Format", ten, "html", moi)
+		frappe.clear_cache(doctype="Print Format")
+		return 1
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "ten_hang_ncc: mẫu in đơn mua")
+		return 0

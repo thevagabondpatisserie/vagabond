@@ -172,7 +172,7 @@ Dưới mỗi món ghi sẵn hãng của lần mua gần nhất: tên hàng, quy
 | Tên hàng ... không còn trong danh sách | Bấm tải lại góc trên rồi chọn lại |
 
 **Lưu ý**
-- Mô tả món trên đơn gửi nhà cung cấp có câu "Hàng đặt: tên hàng". Kho thấy cùng tên đó khi nhận.
+- Bản in đơn đặt hàng gửi nhà cung cấp ghi tên hàng ngay dưới tên món. Kho thấy cùng tên đó khi nhận.
 - Tên hàng lấy từ hoá đơn mua đã ghi sổ và tên trên hoá đơn đã gắn món. Hãng chưa mua lần nào thì chưa có: lần đầu ghi hãng vào ghi chú của đơn, lần sau máy tự có.
 
 ## Kế hoạch mua hàng cho bánh theo mùa

@@ -83,6 +83,12 @@ def _hai_nha():
 	la("đơn A", _dong(don[0]), [(X, 4, 1000, 100000)])
 	la("đơn B rải lên hai dòng yêu cầu", _dong(don[1]), [(Y, 2, 500, 60000), (Y, 2, 500, 60000)])
 	dung("mô tả gửi nhà cung cấp có tên hàng", X in (don[0].items[0].description or ""))
+	mau = _luu(frappe.get_doc({"doctype": "Print Format", "name": "KT991 " + uuid.uuid4().hex[:8], "doc_type": "Purchase Order",
+		"standard": "No", "custom_format": 1, "print_format_type": "Jinja",
+		"html": "{% for row in doc.items %}<table><tr><td>{{ row.item_name }}</td></tr></table>{% endfor %}"}))
+	la("chèn vào mẫu in, lần hai không đổi", (ten_hang_ncc.them_vao_mau_in(mau.name), ten_hang_ncc.them_vao_mau_in(mau.name)), (1, 0))
+	html = frappe.db.get_value("Print Format", mau.name, "html")
+	dung("bản in thật có tên hàng", ("<b>%s</b>" % X) in frappe.render_template(html, {"doc": don[0]}))
 	w.yc.reload()
 	la("yêu cầu mua đã đặt đủ", [flt(d.ordered_qty) for d in w.yc.items], [5000, 1000])
 	la("không còn chờ gom", gom_mua.dong_cho_gom([w.mon]), [])
