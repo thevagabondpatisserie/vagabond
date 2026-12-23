@@ -115,8 +115,8 @@ def _bang_nl(m, tu, den, tong):
 
 def _bang_buoc(tu, so):
 	dong = "".join('<tr><td class="stt">%d</td><td></td><td></td><td></td><td></td><td></td></tr>' % i for i in range(tu, tu + so))
-	return ('<table class="buoc"><tr><th>#</th><th style="width:14%%">★ Cho vào<small>số nguyên liệu, vd 1, 2</small></th>'
-		'<th>Làm gì<small>máy, tốc độ, thao tác</small></th><th style="width:9%%">★ Phút</th><th style="width:11%%">★ Nhiệt độ<small>°C</small></th>'
+	return ('<table class="buoc"><tr><th>#</th><th style="width:14%%">★ Cho vào<small>số nguyên liệu</small></th>'
+		'<th>★ Làm gì<small>máy, tốc độ, thao tác</small></th><th style="width:9%%">★ Phút</th><th style="width:11%%">★ Nhiệt độ<small>°C</small></th>'
 		'<th style="width:24%%">★ Xong khi<small>nhìn, sờ, đo thấy gì</small></th></tr>%s</table>') % dong
 
 

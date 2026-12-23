@@ -3016,9 +3016,9 @@ function igHdKhung() {
       '<b style="font-size:15px;display:block">📖 Tờ Hướng dẫn chế biến in sẵn nguyên liệu</b>' +
       '<div style="font-size:13px;line-height:1.4;color:#4b5563;margin:3px 0 10px">Mỗi món ghi một lần theo mẻ lớn bếp làm. In hai mặt.</div>' +
       (IG.hd.length ? IG.hd.map(function (x, i) {
-        return '<div style="display:flex;align-items:center;gap:10px;min-height:48px;border-top:1px solid #eef0f4">' + anhMon(x.anh) +
+        return '<div style="display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 0;border-top:1px solid #eef0f4">' + anhMon(x.anh) +
           '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600">' + h(x.ten) + '</div>' +
-          '<div style="font-size:13px;color:#5a6070">' + h(x.ma) + '</div>' +
+          '<div style="font-size:13px;color:#5a6070;margin:2px 0 4px">' + h(x.ma) + '</div>' +
           '<span class="st ' + (x.tt === 'Đang dùng' ? 'g' : x.tt === 'Nháp' ? 'w' : 'n') + '" style="font-size:13px">' + h(igHdTt(x.tt)) + '</span></div>' +
           '<button class="btn gh" data-ighdbo="' + i + '" aria-label="Bỏ ' + h(x.ten) + '" style="flex:none;width:48px;min-height:44px;padding:0;font-size:16px">✕</button></div>';
       }).join('') : '<div class="emp" style="padding:8px 0"><div class="e2">Chưa chọn món nào.</div></div>') +

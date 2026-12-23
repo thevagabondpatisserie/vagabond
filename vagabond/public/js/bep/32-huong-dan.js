@@ -362,7 +362,7 @@ function hdChoSoat(c) {
   return '<div style="margin:0 14px 12px;padding:10px 12px;border-radius:9px;background:#fff4e5;color:#7a4a00;font-size:13px;line-height:1.5">' +
     '⚠️ Nhập từ tờ giấy, chưa lên tem. Tem đang in: ' + h(hdTemCu(c)) + '. Đối chiếu tờ giấy rồi bấm Lưu.</div>';
 }
-function hdTemCu(c) { return (c.gio ? c.gio + ' giờ' : 'chưa có hạn') + (c.bao_quan ? ', ' + c.bao_quan.toLowerCase() : ''); }
+function hdTemCu(c) { return (c.gio ? c.gio + ' giờ' : 'chưa có hạn') + (c.bao_quan ? ', ' + c.bao_quan.toLowerCase().replace(/°c/g, '°C') : ''); }
 
 async function hdLuu() {
   var soat = hdE.cho_soat;

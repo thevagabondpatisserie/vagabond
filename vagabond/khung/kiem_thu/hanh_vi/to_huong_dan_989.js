@@ -63,7 +63,7 @@ const lanLuu = () => goi.filter(x => x.url.endsWith('.luu'));
   /* 3. Tờ giấy chờ soát */
   choSoat = { gio: 72, bao_quan: 'BẢO QUẢN MÁT 0 - 5°C' };
   await box.scrHuongDanSoan('TP1', 'Bánh Mẫu');
-  assert(html().indexOf('chưa lên tem. Tem đang in: 72 giờ, bảo quản mát 0 - 5°c') >= 0, 'báo số tem đang in');
+  assert(html().indexOf('chưa lên tem. Tem đang in: 72 giờ, bảo quản mát 0 - 5°C') >= 0, 'báo số tem đang in');
   dongY = false; await box.hdLuu(); await nghi();
   assert.strictEqual(lanLuu().length, 1, 'chưa đồng ý thì không lưu');
   assert(/Tem sẽ in 48 giờ, Mát 0 - 5°C\. Trước đó: 72 giờ/.test(hoi.slice(-1)[0].m), hoi.slice(-1)[0].m);
