@@ -91,9 +91,10 @@ def _bien():
 def _chot():
 	# Tệp: số chỗ. Thêm hàng chip LỌC mới thì dùng locGon, locGonThe hoặc dsCongCu, đừng tăng số ở đây.
 	# 17, 18, 30, 55 là màn khai báo, form: chip ở đó để điền.
+	# 35: hai công tắc bật tắt (trợ lý, bot Zalo v967), không phải hàng chip lọc.
 	cho_phep = {
 		"11-khach-ca-hop-dong.js": 1, "13-khuyen-mai.js": 1, "14-bao-cao.js": 1, "15-khuon-danh-sach.js": 1, "16-mua-hang.js": 1,
-		"17-cai-dat.js": 16, "18-doi-chieu-may-in.js": 4, "19-ho-so-tt.js": 3, "30-tra-truoc.js": 1, "35-tro-ly.js": 1,
+		"17-cai-dat.js": 16, "18-doi-chieu-may-in.js": 4, "19-ho-so-tt.js": 3, "30-tra-truoc.js": 1, "35-tro-ly.js": 2,
 		"55-so-du-tra-truoc.js": 2, "60-tuyen-dung.js": 1,
 	}
 	thay = {}
