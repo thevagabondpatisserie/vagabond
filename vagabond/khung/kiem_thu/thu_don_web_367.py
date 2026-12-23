@@ -336,6 +336,8 @@ def _moi_truong_tao_don(pancake, trung=None, km=None, phi=None, cauhinh=None, to
 		phuong_giao=__import__("vagabond.phuong_giao", fromlist=["x"]),
 		# v835: khách đến từ đâu là mô đun THUẦN, dùng bản thật.
 		nguon_den=__import__("vagabond.nguon_den", fromlist=["x"]),
+		# v988: báo thẻ đi qua lời ghi giãn; giữ vết tiêu đề ở vet.log.
+		loi_gian=types.SimpleNamespace(ghi=lambda td, *a, **k: vet.log.append(td)),
 	)
 	vet.km = g["khuyen_mai"]
 	vet.km.vet.su = vet.su

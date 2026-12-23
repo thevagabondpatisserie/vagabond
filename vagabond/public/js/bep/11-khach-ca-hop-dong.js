@@ -3761,7 +3761,7 @@ async function mvSuaSx(ma) {
     { value: 'nhan_ngan', label: 'Nhãn ngắn hiện trong ô lịch', phu: x.nhan_ngan ? 'đang là ' + x.nhan_ngan : 'máy tự đặt' },
     {
       value: 'khong_tran', label: x.khong_tran ? 'Bỏ đánh dấu "chỉ làm theo hộp"' : 'Đánh dấu "chỉ làm theo hộp"',
-      phu: x.khong_tran ? 'bật lại chốt chặn bán lố cho mã này' : 'không đặt trần riêng, không chặn bán lố, không lên chip cảnh báo'
+      phu: x.khong_tran ? 'nhắc bán lố trở lại cho mã này' : 'không đặt trần riêng, không nhắc bán lố, không lên chip cảnh báo'
     },
     /* v693: ba ô quyết cách bánh hiện trên tab In season của web đặt bánh. */
     { value: 'nhom_web', label: 'Nhóm trên web', phu: x.nhom_web ? 'đang là ' + x.nhom_web : 'chưa đặt, bánh đứng một thẻ riêng trên web' },
