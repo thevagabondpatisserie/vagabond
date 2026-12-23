@@ -227,7 +227,11 @@ def _to_huong_dan():
 	except frappe.ValidationError:
 		dung("đổi Đang dùng ngoài màn cũng bị chặn", True)
 	hd.luu(json.dumps(dict(gui, da_soat_giay=1), default=str))
-	la("soát rồi mới lên Món", at.doc_mon(ma)["tt"]["chang"]["chinh"], 48)
+	sau = at.doc_mon(ma)["tt"]
+	la("soát rồi mới lên Món", (sau["moc"], sau["bao_quan"]), ("hoan_thien", "mat"))
+	# Ô giờ của tem do site tạo trên Desk; bench cài mới có thể chưa có (như ca v928).
+	if at._co_o(at.O_GIO):
+		la("ô giờ của tem", frappe.db.get_value("Item", ma, at.O_GIO), 48)
 	la("hết chờ soát", hd.chi_tiet(ma_mon=ma)["cho_soat"], None)
 	try:
 		hd.nhap_tu_giay(ma, json.dumps(to), 1)

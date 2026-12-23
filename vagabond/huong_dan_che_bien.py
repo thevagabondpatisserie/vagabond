@@ -311,6 +311,7 @@ def _them_cho_soat(d):
 	from vagabond import an_toan_mon as at
 
 	giay = d.pop(O_GIAY, None)
+	d["cho_soat"] = None
 	if not giay or not d.get("an_toan"):
 		return
 	cu = d["an_toan"]["tt"]
