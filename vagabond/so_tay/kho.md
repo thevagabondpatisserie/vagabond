@@ -95,6 +95,7 @@ Thẻ [[Còn phải nhận]] liệt kê mọi đơn mua đã xác nhận còn m�
 **Lưu ý**
 - Mỗi đợt máy tự lập một phiếu nhập kho mới, không cần thu mua tạo phiếu nháp.
 - Món đã nhận đủ bị làm mờ, không gõ được.
+- Dưới tên món có dòng tên hàng của nhà cung cấp (hãng, cỡ): so với nhãn trên thùng. Giao hãng khác hoặc cỡ khác thì báo thu mua trước khi nhận.
 
 ## Nhà cung cấp giao dư hoặc báo không giao nữa
 Từ khoá: giao dư, giao thừa, nhận dư, vượt số đặt, dung sai, ngưỡng kho, over delivery, tolerance, đóng đơn, không giao nữa, hết hàng, đóng phần còn lại, huỷ phần còn lại
@@ -267,6 +268,24 @@ Hoá đơn ghi một đơn vị (20 KG), phiếu nhập ghi đơn vị khác (2 
 **Lưu ý**
 - Nút [[Đổi đơn vị dòng này thành ...]] chỉ đổi tên đơn vị, giữ nguyên số lượng: 20 KG thành 20 Thùng là gấp mười lần hàng. Chỉ dùng khi hai bên khác lượng thật.
 - Dòng đã nối phiếu nhập thì bỏ nối trước khi quy đổi.
+
+## Tên hàng ghi cỡ khác đơn vị đang khai của món
+Từ khoá: hộp khác cỡ, hộp 500 ml, quy cách mới, đơn vị có ghi cỡ, gắn món hoá đơn, nhập kho dư, hệ số quy đổi
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kế toán | Đối chiếu mua (/doi-chieu-mua) | Ô chọn món của dòng |
+
+Món đã khai 1 Hộp = 1.000 ml, hãng mới cũng ghi "Hộp" nhưng hộp 500 ml. Dùng hệ số cũ là nhập kho gấp đôi, nên máy dừng lại hỏi.
+
+**Các bước**
+1. Gắn món cho dòng hoá đơn. Máy báo "tên hàng ghi cỡ khác".
+2. Chọn đơn vị có ghi cỡ, ví dụ Hộp 500ml.
+3. Gõ 1 đơn vị đó bằng bao nhiêu ml hay gram. Máy nhớ riêng cho tên hàng đó.
+
+**Lưu ý**
+- Đơn vị đã khai rồi thì không gõ cỡ khác cho nó được: chọn đơn vị khác.
+- Tên hàng không ghi cỡ thì máy không so được, tự xem nhãn trên thùng.
 
 ## Xác nhận hàng chuyển về kho tôi
 Từ khoá: nhận điều chuyển, nhận hàng điều chuyển, hàng chuyển về, hàng về kho bếp, hàng về cửa hàng, xác nhận nhận hàng, nhận thiếu, kho khác chuyển sang, transfer receipt, PDC
@@ -754,16 +773,16 @@ Hoá đơn bán lúc kho điểm bán chưa có hàng vẫn ghi sổ doanh thu. 
 - Trang đặt bánh web không trừ thêm lần nữa vì đã giữ hàng lúc lưu hoá đơn.
 
 ## Món nước pha tại quầy trừ nguyên liệu theo công thức
-Từ khoá: món nước, đồ uống, pha chế, trừ nguyên liệu theo công thức, công thức món, BOM, không theo dõi tồn kho, NU, cheesefoam, sữa yến mạch, bán thành phẩm pha tại quầy, trừ thẳng nguyên liệu, kho nguồn, kho đích, bình cà phê phin
+Từ khoá: món nước, đồ uống, pha chế, trừ nguyên liệu theo công thức, công thức món, BOM, không theo dõi tồn kho, NU, cheesefoam, sữa yến mạch, bán thành phẩm pha tại quầy, trừ thẳng nguyên liệu, kho nguồn, kho đích, không triển khai
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Kế toán | Desk: Vagabond Settings, công thức (BOM) của món | [[Lưu]] |
 
-Món không theo dõi tồn kho mà có công thức thì bấm Bill bán là máy trừ thẳng nguyên liệu theo công thức, không cần lệnh sản xuất.
+Món có công thức thì bấm Bill bán là máy trừ thẳng nguyên liệu, không cần lệnh sản xuất.
 
 **Các bước (kế toán làm một lần)**
-1. Mở công thức mặc định của món, tab BOM Configuration, ô Kho nguồn mặc định chọn kho điểm bán pha món (ví dụ Kho D1 - TV), bấm [[Lưu]]. Ô kho khác, ô ĐMNVL ảo để trống. Công thức đã duyệt thì bấm Sửa đổi.
+1. Mở công thức mặc định của món, tab BOM Configuration, ô Kho nguồn mặc định chọn kho điểm bán pha món (ví dụ Kho D1 - TV), bấm [[Lưu]]. Ô kho khác, ô ĐMNVL ảo để trống.
 2. Mở Vagabond Settings, mục Hạch toán kho, ô Trừ nguyên liệu theo công thức từ ngày, chọn ngày bắt đầu.
 3. Từ ngày đó, ngừng phiếu xuất gộp nguyên liệu pha chế cuối tháng.
 
@@ -774,10 +793,11 @@ Món không theo dõi tồn kho mà có công thức thì bấm Bill bán là m�
 
 **Lưu ý**
 - Bán thành phẩm có công thức ghi kho nguồn là kho điểm bán (pha tại quầy: Cheesefoam, bình phin...) được bung ra nguyên liệu, kể cả khi bật theo dõi tồn. Không lập lệnh sản xuất các mã này.
-- Bán thành phẩm nhận từ Lab, Pastry thì trừ tồn ở kho điểm bán, bếp phải lập phiếu chuyển sang.
+- Bán thành phẩm từ Lab, Pastry trừ tồn kho điểm bán, bếp lập phiếu chuyển sang.
+- Ô Không triển khai máy tự đặt khi lưu (pha tại quầy: trống; Lab, Pastry: tích).
 - Nước lọc không trừ.
 - Khách đổi sữa: thêm dòng Thay Sữa Yến Mạch sau ly đó, máy trừ sữa yến mạch thay sữa tươi.
-- Thiếu nguyên liệu vẫn bán, máy tự trừ bù khi hàng về (màn Hoá đơn chưa trừ kho).
+- Thiếu nguyên liệu vẫn bán, máy trừ bù khi hàng về.
 
 ## Lô hàng và hạn sử dụng khi nhập, xuất kho
 Từ khoá: lô, lô hàng, batch, mẻ, quản lý theo mẻ, hạn sử dụng, HSD, hết hạn, cận hạn, FEFO, gói số seri và lô, lô quá hạn, hạn dùng tối thiểu

@@ -51,6 +51,11 @@ def _in():
 		la("%d nguyên liệu: số thứ tự liền" % n, so, list(range(1, len(so) + 1)))
 		dung("%d nguyên liệu: còn ít nhất 2 dòng ghi thêm" % n, len(so) >= n + 2)
 		dung("mọi mặt có mã và công thức", all(">BTPB90001<" in x and CT["bom"] in x for x in ds))
+	# Tên song ngữ (v994) dài thì thu chữ, tên ngắn giữ cỡ; bán thành phẩm in cả tên Việt kèm mã.
+	h = "".join(G.cac_mat(dict(CT, dong=[{"ma": "BTPB90002", "ten": "Raspberry thử mousse, mousse phô mai mâm xôi thử", "sl": 5, "dvt": "Gram"},
+		{"ma": "BTPB90003", "ten": "Gel thử, gel mâm xôi", "sl": 5, "dvt": "Gram"}])))
+	dung("tên dài thu chữ", '<td class="dai">Raspberry thử mousse, mousse phô mai mâm xôi thử <small>(BTPB90002)</small>' in h)
+	dung("tên ngắn giữ cỡ, có tên Việt", '<td>Gel thử, gel mâm xôi <small>(BTPB90003)</small>' in h)
 	h = G.html_huong_dan([CT, {}])
 	la("gọi in một lần", h.count("window.print()"), 1)
 	dung("chữ được thoát, ghi chú công thức in sẵn", "rây &lt;mịn&gt;" in h and "<mịn>" not in h)

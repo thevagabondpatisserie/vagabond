@@ -449,7 +449,7 @@ def _ttnb_hoan_ung_502():
 			if not frappe.db.exists('Item', ma_mon):
 				mon=frappe.copy_doc(frappe.get_doc('Item',_mon_dich_vu()))
 				mon.item_code=ma_mon
-				mon.item_name='Dịch vụ thử hoàn ứng'
+				mon.item_name='Dịch vụ thử hoàn ứng '+ma_mon
 				mon.insert(ignore_permissions=True)
 				_DA_TAO.append(('Item',mon.name))
 		h.reload()

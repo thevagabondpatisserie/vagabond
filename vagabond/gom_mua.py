@@ -30,7 +30,7 @@ Phần THUẦN đứng trước vạch, phần chạm hệ đứng sau.
 import json
 
 import frappe
-from frappe.utils import cint, flt, getdate, now_datetime, nowdate
+from frappe.utils import flt, getdate, now_datetime, nowdate
 
 EPS = 0.0001
 CHUA_CO_NCC = ""
@@ -138,9 +138,36 @@ def doc_dong_chot(dong):
 			return None, "Số mua của %s chưa đúng." % ma
 		if sl < 0:
 			return None, "Số mua của %s không được âm." % ma
-		ra[ma] = sl
+		# v991: một món có thể gửi nhiều dòng (mua hai hãng), số mua là tổng.
+		ra[ma] = round(ra.get(ma, 0) + sl, 6)
 	if not ra:
 		return None, "Chưa có món nào để chốt."
+	return ra, ""
+
+
+def doc_phan_chot(dong, lua_chon, ncc_nhom):
+	"""Các phần (từng hãng) của mỗi món gửi lên. THUẦN, gọi sau `doc_dong_chot`.
+
+	Trả ({ma: [{sl, ncc, hang}]}, lỗi). `hang` là lựa chọn đọc từ máy chủ, không tin tên
+	gửi lên: tên không còn trong danh sách thì từ chối. Dòng không gửi tên thì mua của
+	nhà cung cấp của nhóm, `hang` trống."""
+	from vagabond import ten_hang_ncc as th
+
+	if isinstance(dong, str):
+		dong = json.loads(dong or "[]")
+	ra = {}
+	for x in dong or []:
+		ma = str((x or {}).get("ma") or "").strip()
+		if not ma:
+			continue
+		ten, ncc = str(x.get("ten") or "").strip(), str(x.get("ncc") or "").strip() or ncc_nhom
+		hang = th.tim(lua_chon.get(ma), ten, ncc) if ten else None
+		if ten and not hang:
+			return None, "Tên hàng \"%s\" không còn trong danh sách của món %s. Tải lại màn rồi chọn lại." % (ten, ma)
+		sl = float(str(x.get("sl")).replace(",", "."))
+		if sl > EPS and not ncc:
+			return None, "Món %s chưa có nhà cung cấp. Chọn nhà cung cấp rồi chốt." % ma
+		ra.setdefault(ma, []).append({"sl": sl, "ncc": ncc, "hang": hang})
 	return ra, ""
 
 
@@ -275,8 +302,36 @@ def ds():
 				m["don_qua_hen"] = don_mua_cho.don_chan(cu, [m["ma"]])
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "gom_mua: đơn cũ quá hẹn")
+	# v991: tên hàng từng nhà cung cấp của món (hãng, quy cách, giá), điền sẵn lần mua gần nhất.
+	try:
+		_gan_ten_hang(nhom, cac_ma)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "gom_mua: tên hàng nhà cung cấp")
 	return {"nhom": nhom, "so_dong": len(dong), "so_mon": len(cac_ma),
 		"so_phieu": len({d["phieu"] for d in dong})}
+
+
+def _gan_ten_hang(nhom, cac_ma):
+	"""Gắn `hang` (các lựa chọn) và `hang_chon` (vị trí điền sẵn, -1 là chưa có) vào từng món."""
+	from vagabond import ten_hang_ncc as th
+
+	lc = th.lua_chon(cac_ma)
+	cac_ncc = sorted({o["ncc"] for ds_ in lc.values() for o in ds_})
+	ten = {s.name: s.supplier_name for s in frappe.get_all("Supplier", filters={"name": ["in", cac_ncc]},
+		fields=["name", "supplier_name"], limit_page_length=0)} if cac_ncc else {}
+	for g in nhom:
+		for m in g["mon"]:
+			ds_ = lc.get(m["ma"]) or []
+			chon = th.mac_dinh(ds_, g["ncc"])
+			m["hang"] = [dict(o, ten_ncc=ten.get(o["ncc"]) or o["ncc"],
+				gia=th.gia_mot_don_vi_kho(o, ds_, m["gia"])) for o in ds_]
+			m["hang_chon"] = next((i for i, o in enumerate(ds_) if o is chon), -1)
+		g["tien"] = round(sum(m["mua"] * _gia_hien(m) for m in g["mon"]))
+		g["tien_thue"] = round(sum(m["mua"] * _gia_hien(m) * flt(m.get("thue")) / 100 for m in g["mon"]))
+
+
+def _gia_hien(m):
+	return flt(m["hang"][m["hang_chon"]]["gia"]) if m.get("hang_chon", -1) >= 0 else flt(m.get("gia"))
 
 
 def _ghi_duyet(dong_theo_phieu, nguoi, luc, ly_do_0):
@@ -311,26 +366,38 @@ def _ghi_duyet(dong_theo_phieu, nguoi, luc, ly_do_0):
 			dy._ghi_vet(phieu, "Gom yêu cầu mua: " + "; ".join(vet))
 
 
-def _lap_don(ncc, dong, chia):
-	"""Đơn mua cho một nhà cung cấp, mỗi dòng nối về đúng dòng phiếu xin."""
+def _lap_don(ncc, dong, chia, phan=None, lua_chon=None):
+	"""Đơn mua cho một nhà cung cấp, mỗi dòng nối về đúng dòng phiếu xin.
+
+	phan: [(tên dòng phiếu xin, lựa chọn tên hàng hoặc None, lượng theo đơn vị kho)] của
+	riêng nhà này. Không truyền thì lập theo `chia`, không ghi tên hàng."""
+	from vagabond import ten_hang_ncc as th
+
 	po = frappe.new_doc("Purchase Order")
 	po.supplier = ncc
 	po.company = dong[0].get("cong_ty")
 	po.transaction_date = getdate(nowdate())
-	ngay = [getdate(d["ngay"]) for d in dong if d.get("ngay")]
+	if phan is None:
+		phan = [(d["ten"], None, flt(chia.get(d["ten"]))) for d in dong]
+	theo_ten = {d["ten"]: d for d in dong}
+	co_mat = {x[0] for x in phan}
+	ngay = [getdate(d["ngay"]) for d in dong if d.get("ngay") and d["ten"] in co_mat]
 	po.schedule_date = max(min(ngay), getdate(nowdate())) if ngay else getdate(nowdate())
 	gia, _ = _gia_anh(sorted({d["ma"] for d in dong}))
-	for d in dong:
-		sl_kho = flt(chia.get(d["ten"]))
-		if sl_kho <= EPS:
+	for ten, hang, sl_kho in phan:
+		if flt(sl_kho) <= EPS:
 			continue
-		cf = flt(d.get("cf")) or 1
-		dong_po = {"item_code": d["ma"], "qty": round(sl_kho / cf, 6), "uom": d.get("uom") or d.get("dvt"),
+		d = theo_ten[ten]
+		sl, dvt, cf = th.don_vi_dat(sl_kho, hang, d.get("uom") or d.get("dvt"), d.get("cf"), d.get("dvt"))
+		dong_po = {"item_code": d["ma"], "qty": sl, "uom": dvt,
 			"stock_uom": d.get("dvt"), "conversion_factor": cf, "warehouse": d.get("kho"),
 			"schedule_date": max(getdate(d["ngay"]), po.schedule_date) if d.get("ngay") else po.schedule_date,
 			"material_request": d["phieu"], "material_request_item": d["ten"]}
-		if gia.get(d["ma"]):
-			dong_po["rate"] = round(gia[d["ma"]] * cf, 4)
+		if hang:
+			dong_po[th.O_HANG] = hang["ten"]
+		g = th.gia_mot_don_vi_kho(hang, (lua_chon or {}).get(d["ma"]), gia.get(d["ma"]))
+		if g:
+			dong_po["rate"] = round(g * cf, 4)
 		po.append("items", dong_po)
 	return po
 
@@ -372,12 +439,21 @@ def chot(ncc, dong, ncc_chon=None):
 	so, loi = doc_dong_chot(dong)
 	if loi:
 		frappe.throw(loi)
+	goc = json.loads(dong or "[]") if isinstance(dong, str) else dong
 	ncc = (ncc or "").strip()
 	ncc_that = (ncc_chon or "").strip() or ncc
-	if not ncc_that:
-		frappe.throw("Nhóm này chưa có nhà cung cấp. Chọn nhà cung cấp rồi chốt.")
-	if not frappe.db.exists("Supplier", ncc_that):
-		frappe.throw("Không tìm thấy nhà cung cấp %s trong danh mục." % ncc_that)
+	lua_chon = {}
+	if any(str((x or {}).get("ten") or "").strip() for x in goc or []):
+		from vagabond import ten_hang_ncc
+
+		lua_chon = ten_hang_ncc.lua_chon(sorted(so))
+	phan_mon, loi = doc_phan_chot(goc, lua_chon, ncc_that)
+	if loi:
+		frappe.throw(loi)
+	cac_ncc = sorted({p["ncc"] for ds_ in phan_mon.values() for p in ds_ if p["sl"] > EPS})
+	for n in cac_ncc or [ncc_that]:
+		if n and not frappe.db.exists("Supplier", n):
+			frappe.throw("Không tìm thấy nhà cung cấp %s trong danh mục." % n)
 
 	dong_all = dong_cho_gom(sorted(so))
 	cac_ma = sorted({d["ma"] for d in dong_all})
@@ -397,34 +473,53 @@ def chot(ncc, dong, ncc_chon=None):
 		for d in cac:
 			theo_phieu.setdefault(d["phieu"], {})[d["ten"]] = phan.get(d["ten"], 0)
 
+	# Rải từng hãng lên các dòng phiếu xin, rồi tách theo nhà cung cấp: mỗi nhà một đơn.
+	from vagabond.ten_hang_ncc import cat_phan
+
+	theo_ncc = {}
+	for ma, ds_ in phan_mon.items():
+		cac = [(d["ten"], chia.get(d["ten"])) for d in dong if d["ma"] == ma]
+		for ten, i, sl in cat_phan(cac, [(i, p["sl"]) for i, p in enumerate(ds_)]):
+			theo_ncc.setdefault(ds_[i]["ncc"], []).append((ten, ds_[i]["hang"], sl))
+
 	nguoi, luc = frappe.session.user, now_datetime()
 	ly_do_0 = "Thu mua gom đơn %s: chưa mua đợt này" % getdate(nowdate()).strftime("%d/%m")
+	cac_po = []
 	frappe.db.savepoint("gom_mua_chot")
 	try:
 		_ghi_duyet(theo_phieu, nguoi, luc, ly_do_0)
-		po = _lap_don(ncc_that, dong, chia)
-		if not po.items:
+		if not theo_ncc:
 			frappe.db.commit()
-			return {"ok": 1, "don": "", "ghi_chu": "Đã ghi: mọi món nhóm này để 0, không lập đơn mua."}
-		po.flags.ignore_permissions = True
-		po.insert()
+			return {"ok": 1, "don": "", "cac_don": [], "ghi_chu": "Đã ghi: mọi món nhóm này để 0, không lập đơn mua."}
+		# Nhà cung cấp của nhóm đứng trước, màn mở đơn đó sau khi chốt.
+		for n in sorted(theo_ncc, key=lambda x: (x != ncc_that, x)):
+			po = _lap_don(n, dong, chia, theo_ncc[n], lua_chon)
+			po.flags.ignore_permissions = True
+			po.insert()
+			cac_po.append(po)
 	except Exception:
 		frappe.db.rollback(save_point="gom_mua_chot")
 		raise
 	frappe.db.commit()
 	# Ghi sổ đơn là bước riêng: thiếu giá hay ngày thì đơn còn NHÁP, phần
 	# duyệt và đơn nháp vẫn giữ, thu mua mở đơn sửa rồi xác nhận.
-	frappe.db.savepoint("gom_mua_ghi_so")
-	try:
-		po.submit()
-		frappe.db.commit()
-		return {"ok": 1, "don": po.name, "da_xac_nhan": 1, "ghi_chu": "Đã lập và xác nhận đơn mua %s cho %s, %d dòng. "
-			"Gửi đơn cho nhà cung cấp ở màn Đơn mua hàng." % (po.name, ncc_that, len(po.items))}
-	except Exception as e:
-		frappe.db.rollback(save_point="gom_mua_ghi_so")
-		frappe.db.commit()
-		return {"ok": 1, "don": po.name, "da_xac_nhan": 0, "ghi_chu": "Đã lập đơn mua %s ở dạng NHÁP, chưa xác nhận được: %s"
-			% (po.name, frappe.utils.strip_html(str(e))[:300])}
+	xong, nhap = [], []
+	for po in cac_po:
+		frappe.db.savepoint("gom_mua_ghi_so")
+		try:
+			po.submit()
+			frappe.db.commit()
+			xong.append("%s cho %s, %d dòng" % (po.name, po.supplier, len(po.items)))
+		except Exception as e:
+			frappe.db.rollback(save_point="gom_mua_ghi_so")
+			frappe.db.commit()
+			nhap.append("Đã lập đơn mua %s ở dạng NHÁP, chưa xác nhận được: %s"
+				% (po.name, frappe.utils.strip_html(str(e))[:300]))
+	cau = []
+	if xong:
+		cau.append("Đã lập và xác nhận đơn mua %s. Gửi đơn cho nhà cung cấp ở màn Đơn mua hàng." % "; ".join(xong))
+	return {"ok": 1, "don": cac_po[0].name, "cac_don": [p.name for p in cac_po], "da_xac_nhan": 0 if nhap else 1,
+		"ghi_chu": " ".join(cau + nhap)}
 
 
 def dem_cho_gom():

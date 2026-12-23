@@ -25,6 +25,8 @@ import html as _html
 import json
 import re
 
+from vagabond.ten_btp import la_ma_btp
+
 
 LOAI_MAU = ("so_lenh", "so_kho", "danh_muc", "danh_muc_nvl", "can_me", "can_me_in_san", "xuat_event",
 	"huong_dan", "huong_dan_trong")
@@ -114,7 +116,7 @@ h2 span { font-weight: 400; font-size: 9.5pt; color: #4a5455; }
 
 <table class="thong">
   <tr><td class="n">Ngày</td><td style="width:32%">&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ 20</td><td class="n">Bếp, điểm làm</td><td>&#9744; Pastry &#9744; Baker &#9744; Lab &#9744; D1</td></tr>
-  <tr><td class="n">Mã BTP làm</td><td><span class="goi">chép ở tờ Danh mục BTP, vd BTPB00138. Chưa có thì ghi MỚI</span></td><td class="n">Tên BTP</td><td><span class="goi">tên đầy đủ, vd Mousse Hannari</span></td></tr>
+  <tr><td class="n">Mã BTP làm</td><td><span class="goi">chép ở tờ Danh mục BTP, vd BTPB00138. Chưa có thì ghi MỚI</span></td><td class="n">Tên BTP</td><td><span class="goi">tên đầy đủ, vd Hannari mousse, mousse Hannari</span></td></tr>
   <tr><td class="n">Người làm</td><td><span class="goi">họ tên người cân</span></td><td class="n">Nhập kho nào</td><td><span class="goi">kho cất BTP làm xong, vd Kho bếp bánh</span></td></tr>
 </table>
 
@@ -297,11 +299,12 @@ NHOM_BTP = (
 )
 # Thứ tự xét quan trọng: "Nhân kem" là nhân, "Crumble" trước "cream".
 _LUAT_NHOM = (
-	("D", r"dough|\bmen\b|poolish|yudane|laomian"),
+	("D", r"dough|\bmen\b|poolish|yudane|laomian|canelé batter"),
 	("G", r"crunchy|crumble|tuile|feuil|feulletine|cracquelin|craquelin"),
-	("N", r"^nhân|\bnhân\b|xốt|sốt|mayonnaise|patechaud|lớp mặt"),
+	# "hạnh nhân" là hạt, không phải nhân bánh (tên song ngữ từ v994).
+	("N", r"(?<!hạnh )\bnhân\b|xốt|sốt|mayonnaise|patechaud|lớp mặt"),
 	("C", r"^cốt|\bcốt\b|sponge|biscuit|bisscuit|castella|katsutera|dacquoise|daquoise|lady finger|choux"
-		r"|medovik|sable|naked|cheesecake|cheescake|cheese tart|flan|dango|crepe batter|cookie|biscotti"),
+		r"|ladyfinger|bông lan|roll cake|tart shell|pandoro|medovik|sable|sablé|naked|cheesecake|cheescake|cheese tart|flan|dango|crepe batter|cookie|biscotti"),
 	("K", r"cream|crem|kem|mousse|ganache|chantilly|chantily|custard|montee|diplomat"),
 )
 
@@ -332,14 +335,14 @@ def la_btp_can(ma, ten, dvt, ngung):
 	"""Bán thành phẩm đưa vào danh mục cân mẻ. THUẦN.
 
 	Chỉ mã BTPB/BTPN tính bằng gram, đang dùng. Bỏ mã cấp theo cái (ruột bánh,
-	bánh khuôn: lắp ráp cả bánh, không cân mẻ) và mã quy đổi trứng (tên có mã
-	nguyên liệu NVLT, chỉ để quy trứng ra gram).
+	bánh khuôn: lắp ráp cả bánh, không cân mẻ) và mã quy đổi trứng, chỉ để quy trứng
+	ra gram: tên cũ có mã nguyên liệu NVLT, tên từ v994 ghi "(1 quả 36 gram)".
 	"""
 	if ngung or dvt != "Gram":
 		return False
 	if not re.match(r"^BTP[BN]\d{5}$", ma or ""):
 		return False
-	return not re.search(r"NVLT\d{5}", ten or "")
+	return not re.search(r"NVLT\d{5}|\(1 quả \d+ ?gram\)", ten or "")
 
 
 def so_vn(x):
@@ -479,6 +482,7 @@ def _css_can_me():
 .nl td.cu { color: #6b7576; text-align: right; background: #f4f5f5; width: 14%; }
 .nl td.moi { width: 17%; }
 .nl td.ten small { color: #6b7576; font-size: 8.5pt; }
+.nl td.dai, .nl td.dai small { font-size: 8.6pt; line-height: 1.05; }
 .them td { height: 27px; }
 """ + _CSS_DEN_TRANG
 
@@ -490,8 +494,9 @@ def ten_nguyen_lieu(ten):
 
 def ten_dong_in(cac_dong):
 	"""Tên in cho từng dòng công thức: tên gọn, nhưng hai dòng trùng tên gọn (chỉ khác hãng,
-	quy cách sau dấu phẩy) thì in tên đủ để bếp và người nhập ảnh phân biệt. THUẦN."""
-	gon = [ten_nguyen_lieu(d.get("ten")) for d in cac_dong]
+	quy cách sau dấu phẩy) thì in tên đủ để bếp và người nhập ảnh phân biệt. Bán thành phẩm
+	luôn in tên đủ: từ v994 sau dấu phẩy là tên tiếng Việt, không phải quy cách. THUẦN."""
+	gon = [ten_gon(d.get("ten")) if la_ma_btp(d.get("ma")) else ten_nguyen_lieu(d.get("ten")) for d in cac_dong]
 	dem = {}
 	for t in gon:
 		dem[t.lower()] = dem.get(t.lower(), 0) + 1
@@ -513,8 +518,8 @@ def _trang_in_san(btp):
 		# Ghi chú của dòng công thức (BOM Item custom_note, vd "chỉ lấy lòng trắng") in sẵn, chữ nhỏ.
 		note = (d.get("note") or "").strip()
 		o_note = '<small class="note">%s</small>' % e(note) if note else ""
-		dong += ('<tr><td class="stt">%d</td><td class="ten">%s%s</td><td class="cu">%s</td>'
-			'%s<td>%s</td></tr>') % (i, e(ten), phu, cu, o_moi, o_note)
+		dong += ('<tr><td class="stt">%d</td><td class="ten%s">%s%s</td><td class="cu">%s</td>'
+			'%s<td>%s</td></tr>') % (i, " dai" if ma.startswith("BTP") and len(ten) > 26 else "", e(ten), phu, cu, o_moi, o_note)
 	them = "".join('<tr class="them"><td class="stt">+</td><td></td><td class="cu g"></td><td class="moi g"></td><td></td></tr>'
 		for _ in range(3))
 	return """<div class="trang">

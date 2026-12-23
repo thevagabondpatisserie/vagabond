@@ -30,7 +30,7 @@ function layHam(src, ten) {
   throw new Error('Hàm ' + ten + ' không đóng ngoặc');
 }
 const NEN = doc('00-nen.js'), HOP = doc('07-hop-thoai.js');
-const TIM = [layHam(NEN, 'vgbChuan'), layHam(NEN, 'vgbKhop'), HOP.match(/^var VGB_NGUONG_TIM = \d+;$/m)[0],
+const TIM = [layHam(NEN, 'slDoc'), layHam(NEN, 'slCham'), layHam(NEN, 'slChuoi'), layHam(NEN, 'vgbChuan'), layHam(NEN, 'vgbKhop'), HOP.match(/^var VGB_NGUONG_TIM = \d+;$/m)[0],
   layHam(HOP, 'vgbCanOTim'), layHam(HOP, 'vgbOTim')].join('\n');
 /* v930: thẻ món Gom mua dùng khối đơn cũ quá hẹn của màn Đơn mua hàng (16-mua-hang.js). */
 const MUA = doc('16-mua-hang.js');
@@ -129,6 +129,58 @@ function duLieuDai() {
 
 (async () => {
   {
+    /* v991 một mã nhiều hãng: chọn hãng, mua thêm hãng khác, chặn số sai, bản nháp giữ hãng. */
+    const X = { ten: 'Kem Hãng X 1L', ncc: 'NCC-A', ten_ncc: 'Nhà A', dvt: 'Hộp', he_so: 1000, gia: 100, ngay: '2026-12-20' };
+    const Y = { ten: 'Kem Hãng Y 500ml', ncc: 'NCC-B', ten_ncc: 'Nhà B', dvt: 'Hộp 500ml', he_so: 500, gia: 120, ngay: '2026-12-10' };
+    const du = () => ({ so_dong: 1, so_phieu: 1, nhom: [{ ncc: 'NCC-A', ten_ncc: 'Nhà A', so_mon: 1, so_phieu: 1,
+      mon: [{ ma: 'WH', ten: 'Kem sữa 35%', mua: 6000, xin: 6000, dvt: 'ML', ton: 0, cho_ve: 0, gia: 100, thue: 8, hang: [X, Y], hang_chon: 0, phieu: [{ phieu: 'YC-1', xin: 6000 }] }] }] });
+    const kho = khoMay(), may = { d: du(), so: 0 };
+    let a = appMoi(kho, may);
+    await a.moMan();
+    const bam = async s => { const el = a.tl.querySelector(s); assert(el, 'thiếu ' + s); await a.tl.getElementById('vgbBody').onclick({ target: el }); await nghi(); };
+    const dong = () => JSON.parse(JSON.stringify(a.g.gmDongChot(a.g.GM.d.nhom[0])));
+    assert.deepEqual(dong(), [{ ma: 'WH', sl: 6000, ten: X.ten, ncc: 'NCC-A' }], 'điền sẵn hãng lần trước, không phải bấm gì');
+    assert.equal(a.g.gmTien(a.g.GM.d.nhom[0]), 600000);
+    let hoi = null;
+    a.g.hoiChon = (t, m, ds) => { hoi = ds.map(x => x.nhan); return Promise.resolve('0'); };
+    await bam('[data-gmthemhang="WH"]');
+    assert.deepEqual(hoi, [Y.ten], 'hãng đang dùng không hiện lại');
+    const cau = () => a.tl.querySelector('[data-gmtien="0"]').innerHTML;
+    assert(/chưa tính được tiền/.test(cau()), 'hãng thêm chưa có số thì không hiện tổng thiếu');
+    let chot = a.goi.length, tin = a.g.__tin;
+    a.g.confirmSheet = (t, m) => { hoi = m; return Promise.resolve(true); };
+    await a.bamChot(0);
+    assert.equal(a.goi.length, chot, 'hãng thêm chưa có số thì chưa gửi');
+    assert(/hãng thêm đang trống/.test(tin[tin.length - 1]), tin[tin.length - 1]);
+    const go = async v => { const o = a.tl.querySelector('[data-gmthem="WH"]'); o.value = v; o.oninput(); await nghi(); };
+    await go('7000');
+    await a.bamChot(0);
+    assert.equal(a.goi.length, chot, 'hãng thêm nhiều hơn số mua thì chưa gửi');
+    await go('2000');
+    assert.equal(a.tl.querySelector('[data-gmcon="WH"]').textContent, '4000', 'hãng đầu tự còn 4000');
+    assert.deepEqual(dong().map(x => [x.ncc, x.sl]), [['NCC-A', 4000], ['NCC-B', 2000]]);
+    assert(/Tạm tính 640000 đ \+ VAT 51200 đ = <b>691200 đ/.test(cau()), 'gõ số là tạm tính đổi theo: ' + cau());
+    assert.equal(a.g.gmTien(a.g.GM.d.nhom[0]), 640000, 'tiền theo giá từng hãng');
+    assert.equal(a.g.gmThue(a.g.GM.d.nhom[0]), 51200, 'thuế theo tiền từng hãng');
+    const nho = (a.tl.getElementById('vgbBody').innerHTML.match(/font-size:\s*(\d+(?:\.\d+)?)px/g) || []).map(x => parseFloat(x.replace(/[^\d.]/g, ''))).filter(x => x < 13);
+    assert.deepEqual(nho, [], 'chữ từ 13 điểm');
+    await a.tua(5000);
+    a = appMoi(kho, may); await a.moMan();
+    assert.deepEqual(dong().map(x => [x.ncc, x.sl]), [['NCC-A', 4000], ['NCC-B', 2000]], 'tải lại trang còn đủ hai hãng');
+    a.g.confirmSheet = (t, m) => { hoi = m; return Promise.resolve(true); };
+    await a.bamChot(0);
+    assert(/Lập 2 đơn riêng: Nhà A, Nhà B/.test(hoi), hoi);
+    assert.equal(a.goi.filter(x => x.m === 'vagabond.gom_mua.chot').length, 1);
+    assert.deepEqual(Object.keys(a.g.GM.hang), [], 'chốt xong bỏ lựa chọn hãng');
+    may.d = du(); a = appMoi(kho, may); await a.moMan();
+    a.g.hoiChon = () => Promise.resolve('0');
+    await bam('[data-gmthemhang="WH"]'); await bam('[data-gmbo="WH"]');
+    assert.deepEqual(dong().map(x => [x.ncc, x.sl]), [['NCC-A', 6000]], 'bỏ hãng thêm thì về một hãng đủ số');
+    a.g.hoiChon = () => Promise.resolve('1');
+    await bam('[data-gmhang="WH"]');
+    assert.deepEqual(dong().map(x => [x.ncc, x.sl]), [['NCC-B', 6000]], 'đổi hãng');
+  }
+  {
     /* Codex #553 (P1, AGENTS.md mục 13): cả dòng món là vùng bấm mở phiếu xin
        (cao ít nhất 44 điểm), không phải một chip nhỏ 24 điểm; bấm ô số mua thì
        không mở; chữ trên màn tối thiểu 13 điểm. Bấm THẬT qua onclick của màn. */
@@ -180,22 +232,22 @@ function duLieuDai() {
   assert.equal(nhap(kho).length, 1, 'đã có bản nháp trên máy');
   const b = appMoi(kho, may);
   await b.moMan();
-  assert.equal(String(b.o('BO').value), '6000', 'tải lại trang vẫn còn số Bơ đã sửa');
+  assert.equal(String(b.o('BO').value), '6.000', 'tải lại trang vẫn còn số Bơ đã sửa');
   assert.equal(String(b.o('KEM').value), '0', 'tải lại trang vẫn còn số 0 (từ chối) của Kem');
   assert.equal(String(b.o('SUA').value), '12', 'món chưa sửa giữ số máy');
 
   // 2. Bấm nút làm mới (↻) ngay trên màn, rồi mở lại màn: không mất số đã sửa.
   b.g.GM.d = null; await b.g.scrGomMua(); await nghi();
-  assert.equal(String(b.o('BO').value), '6000', 'nút làm mới trên màn không xoá số đã sửa');
+  assert.equal(String(b.o('BO').value), '6.000', 'nút làm mới trên màn không xoá số đã sửa');
   await b.lamMoi();
-  assert.equal(String(b.o('BO').value), '6000', 'mở lại màn không xoá số đã sửa');
+  assert.equal(String(b.o('BO').value), '6.000', 'mở lại màn không xoá số đã sửa');
 
   // 3. Có phiếu xin mới: Bơ máy điền 9000, nhưng Bơ đã sửa nên giữ 6000; Sữa chưa sửa thì theo số mới.
   may.d.nhom[1].mon[0].mua = 20; may.d.nhom[1].mon[0].xin = 20;
   const c = appMoi(kho, may);
   await c.moMan();
   assert.equal(String(c.o('SUA').value), '20', 'món chưa sửa hiện số máy MỚI, không bị điền đè số cũ');
-  assert.equal(String(c.o('BO').value), '6000', 'món đã sửa vẫn theo số đã sửa');
+  assert.equal(String(c.o('BO').value), '6.000', 'món đã sửa vẫn theo số đã sửa');
 
   // 4. Chốt nhóm An Phú (Bơ) khi nhóm Long Thành còn Kem đã sửa: bản nháp còn.
   await c.bamChot(0);
@@ -212,10 +264,10 @@ function duLieuDai() {
   may.d.nhom.unshift({ ncc: 'NCC-A', ten_ncc: 'Bơ sữa An Phú', so_mon: 1, so_phieu: 1,
     mon: [{ ma: 'BO', ten: 'Bơ lạt', mua: 9000, xin: 9000, dvt: 'Gram', ton: 0, cho_ve: 0, gia: 0.25, phieu: [{ phieu: 'YC-9', xin: 9000 }] }] });
   await c.lamMoi();
-  assert.equal(String(c.o('BO').value), '9000', 'cùng phiên: Bơ mới hiện 9000, không phải 6000 đã chốt');
+  assert.equal(String(c.o('BO').value), '9.000', 'cùng phiên: Bơ mới hiện 9000, không phải 6000 đã chốt');
   const e = appMoi(kho, may);
   await e.moMan();
-  assert.equal(String(e.o('BO').value), '9000', 'tải lại trang: bản nháp không còn số Bơ đã chốt');
+  assert.equal(String(e.o('BO').value), '9.000', 'tải lại trang: bản nháp không còn số Bơ đã chốt');
   assert.equal(String(e.o('KEM').value), '0', 'số Kem đã sửa vẫn còn');
   may.d.nhom.shift();
   await d.lamMoi();

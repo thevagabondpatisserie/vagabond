@@ -62,7 +62,7 @@ def chay():
     names=['THU210-CHET','THU210-HAI-JOB','THU210-HAI-REQUEST']
     for ma in names:
         if frappe.db.exists('Item',ma):raise RuntimeError('Fixture đã tồn tại.')
-        frappe.get_doc(dict(doctype='Item',item_code=ma,item_name='Món kiểm210',item_group='All Item Groups',stock_uom='Nos',is_stock_item=0,is_sales_item=1,standard_rate=15000)).insert(ignore_permissions=True)
+        frappe.get_doc(dict(doctype='Item',item_code=ma,item_name='Món kiểm210 '+ma,item_group='All Item Groups',stock_uom='Nos',is_stock_item=0,is_sales_item=1,standard_rate=15000)).insert(ignore_permissions=True)
     ids=[_goi(pc,ma) for ma in names[:2]]
     base=[sys.executable,'-m','vagabond.khung.staging.day_pancake_ci']
     ps=[subprocess.Popen(base+['request',names[2]]) for _ in range(2)]

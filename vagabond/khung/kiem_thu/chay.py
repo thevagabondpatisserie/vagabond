@@ -41,6 +41,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_goi_gdvh_914, thu_chan_leo_quyen_946,
 	thu_giay_bep_929,
 	thu_so_don_erp_965,
+	thu_in_bep_948,
 	thu_cham_vip_zalo_914,
 	thu_ca_moi_diem, thu_cai_dat_web_va_in_store, thu_card_khong_la_flex, thu_chan_man, thu_chi_loi_qz, thu_chot_ca_tien_mat_296,
 	thu_chon_pt_moi_man,
@@ -421,6 +422,12 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v750 ô tìm khách trên màn Tính tiền và nút Lưu phiếu tặng quà ở giao diện mới (Felix 08/12/2026).
 	thu_tim_khach_luu_tang_qua_750,
 	thu_ho_so_khach_quay_989,
+	# v991 một mã nhiều hãng: tên hàng nhà cung cấp trên đơn mua, nhận hàng, hoá đơn (anh Việt 23/12/2026).
+	thu_ten_hang_ncc_991,
+	# v992 chặn tạo mã hàng trùng ở mọi cửa (anh Việt 23/12/2026).
+	thu_ma_trung_992,
+	# v994 thống nhất tên, bếp, kho mặc định mã bán thành phẩm (anh Việt 23/12/2026).
+	thu_ten_btp_994,
 	# v693 đệm 30 giây hai hàm trang khách gọi theo nhịp (sự cố hết trần máy chủ 25/11/2026).
 	thu_bo_dem_web_693,
 	# v694 nhập kho: hỏi lại dòng chưa đánh dấu Đã đếm (giám đốc chốt 26/11/2026).
@@ -725,6 +732,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_doi_chieu_ncc_977,
 	# v967 bot Zalo hỗ trợ nhân viên: đọc ảnh, trả lời theo sổ tay, chuyển giám đốc (anh Việt 22/12/2026).
 	thu_zalo_tro_ly_967,
+	thu_in_bep_948,
 )
 
 

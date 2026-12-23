@@ -11,13 +11,61 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-## v990
+## v999
 - Tờ giấy Hướng dẫn chế biến
 - Soạn hướng dẫn chế biến
 - In giấy cho bếp
 Mới: In giấy cho bếp có tờ Hướng dẫn chế biến in sẵn nguyên liệu, mỗi món ghi một lần theo mẻ lớn, ô nào chưa ghi thì bị trả lại. | Tờ giấy Hướng dẫn chế biến
 Mới: Nạp từ công thức tự nhân theo Mẻ chuẩn và chỉ dòng lệch tỷ lệ công thức. | Soạn hướng dẫn chế biến
 Việc Bếp / Kho: Bếp trưởng in tờ cho món chưa có hướng dẫn, cân mẻ lớn rồi ghi, ký, chụp đủ các mặt gửi quản lý; nhập xong thì đối chiếu trên app và bấm Đã soát, lưu. | Tờ giấy Hướng dẫn chế biến
+
+## v998
+- Bill bếp: Yêu cầu sản xuất tự in ra giấy
+Mới: Có Yêu cầu sản xuất là máy in bill ở bếp tự in, đơn cần hôm nay ghi GẤP, phiếu huỷ in bill HUỶ; màn Bill bếp xem bill đã ra và in lại. | Bill bếp: Yêu cầu sản xuất tự in ra giấy
+Việc Bếp / Kho: Sau khi lắp máy in, làm theo bill giấy; bill mất hay mờ thì vào Bill bếp bấm In lại. | Bill bếp: Yêu cầu sản xuất tự in ra giấy
+Việc Sales / Quầy: Máy tính cài chương trình in phải mở trong giờ bếp làm; tắt máy thì bill nằm chờ. | Bill bếp: Yêu cầu sản xuất tự in ra giấy
+
+## v997
+- Xem, gửi thử và tạo mẫu tin Zalo
+Mới: Soạn mẫu tin Zalo chỉ còn hai loại nút Zalo nhận là Mở web tiệm và Gọi điện, bỏ Xem chi tiết vì Zalo trả lỗi. | Xem, gửi thử và tạo mẫu tin Zalo
+
+## v996
+- Đối soát chi phí quảng cáo Meta và bút toán tháng
+Mới: Đối soát chi phí Meta: sao kê thẻ Shinhan đủ tới hết tháng là lập được bút toán tháng đó, không chờ thêm sao kê tháng sau; giao dịch ngân hàng ghi trễ thì lập bút toán bổ sung. | Đối soát chi phí quảng cáo Meta và bút toán tháng
+Việc Kế toán / Thu mua: Mở Đối soát chi phí Meta, tháng 11/2026, bấm Lập bút toán nháp, kiểm rồi ghi sổ. | Đối soát chi phí quảng cáo Meta và bút toán tháng
+
+## v995
+- Đặt tên bán thành phẩm và kho mặc định
+- Sức khoẻ hệ thống trên Hôm nay của giám đốc
+Mới: 376 mã bán thành phẩm giữ mã, đổi tên theo khuôn "Tên tiếng Anh, tên tiếng Việt", điền bếp phụ trách, kho mặc định về kho bếp thay Kho tổng 307; 38 mã không còn dùng được tắt. | Đặt tên bán thành phẩm và kho mặc định
+Mới: Lưu mã bán thành phẩm trên Desk thì máy tự dọn tên và chặn tên sai khuôn. | Đặt tên bán thành phẩm và kho mặc định
+Mới: Sức khoẻ hệ thống báo bánh tươi còn tồn quá 7 ngày không nhập xuất (tồn ảo). | Sức khoẻ hệ thống trên Hôm nay của giám đốc
+Việc Kế toán / Thu mua: Tạo mã bán thành phẩm mới thì gõ tên theo khuôn và chọn Bếp phụ trách; tìm mã cũ theo tên mới. | Đặt tên bán thành phẩm và kho mặc định
+Việc Bếp / Kho: Tên bán thành phẩm trên phiếu in và màn bếp đổi sang tên mới, mã giữ nguyên. | Đặt tên bán thành phẩm và kho mặc định
+
+## v994
+- Tạo mã hàng mới: khi nào dùng mã cũ, khi nào cần mã riêng
+- Đề xuất món mới và Kế toán tạo mã
+Mới: Tạo mã hàng trùng tên với mã đang dùng thì hệ thống không cho lưu, cả trên app lẫn máy tính bàn. | Tạo mã hàng mới: khi nào dùng mã cũ, khi nào cần mã riêng
+Mới: Nguyên liệu đã có mã cùng loại thì phải chọn vì sao cần mã riêng. Chỉ khác hãng thì dùng mã cũ. | Tạo mã hàng mới: khi nào dùng mã cũ, khi nào cần mã riêng
+Việc Kế toán / Thu mua: Mua hãng mới của món đã có thì không tạo mã, chọn hãng lúc gom đơn mua. | Tạo mã hàng mới: khi nào dùng mã cũ, khi nào cần mã riêng
+
+## v993
+- Món nước pha tại quầy trừ nguyên liệu theo công thức
+Mới: Công thức món của điểm bán: máy tự đặt ô Không triển khai khi lưu (pha tại quầy để trống, Lab và Pastry chuyển sang thì tích), công thức đã duyệt được đặt lại một lần. | Món nước pha tại quầy trừ nguyên liệu theo công thức
+Việc Kế toán / Thu mua: Không cần Sửa đổi công thức món nước để tích ô Không triển khai. | Món nước pha tại quầy trừ nguyên liệu theo công thức
+
+## v991
+- Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
+- Nhận hàng đợt sau khi nhà cung cấp giao thiếu
+- Tên hàng ghi cỡ khác đơn vị đang khai của món
+- Gom yêu cầu mua thành đơn mua
+Mới: Một mã hàng mua được nhiều hãng. Màn Gom yêu cầu mua ghi sẵn hãng của lần mua gần nhất, đổi hãng hoặc mua hai hãng cùng lúc ngay dưới món. | Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
+Mới: Màn Nhập kho hiện tên hàng của nhà cung cấp dưới tên món để đếm đúng hãng đã đặt. | Nhận hàng đợt sau khi nhà cung cấp giao thiếu
+Mới: Khi gắn món cho hoá đơn mà hộp khác cỡ hộp đang khai, máy hỏi đúng quy cách để không nhập kho dư. | Tên hàng ghi cỡ khác đơn vị đang khai của món
+Mới: Ô số mua ở Gom yêu cầu mua và ô số ở Kế hoạch mua hàng tự thêm dấu chấm hàng nghìn khi gõ. | Gom yêu cầu mua thành đơn mua
+Việc Kế toán / Thu mua: Khi chốt đơn, nhìn dòng tên hàng dưới món; đúng hãng thì chốt luôn, khác thì bấm Đổi. | Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
+Việc Bếp / Kho: Đối chiếu tên hàng trên màn với nhãn trên thùng trước khi bấm nhận. | Nhận hàng đợt sau khi nhà cung cấp giao thiếu
 
 ## v989
 - Khách mới tại quầy: gõ số là có hồ sơ

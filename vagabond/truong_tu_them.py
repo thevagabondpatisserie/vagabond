@@ -60,6 +60,12 @@ def dung():
 	# v930: ô Hẹn giao lại trên đơn mua (chặn đặt trùng khi NCC chưa giao, don_mua_cho.py).
 	from vagabond import don_mua_cho
 	_dung_nhom(don_mua_cho.TRUONG_MOI, "don_mua_cho")
+	# v991: tên hàng nhà cung cấp (hãng, quy cách) trên dòng đơn mua và phiếu nhập.
+	from vagabond import ten_hang_ncc
+	_dung_nhom(ten_hang_ncc.TRUONG_MOI, "ten_hang_ncc")
+	# v992: ô Vì sao cần mã riêng trên Món (chặn tạo mã trùng).
+	from vagabond import ma_trung
+	_dung_nhom(ma_trung.TRUONG_MOI, "ma_trung")
 
 	# Hien HO TEN thay cho dia chi thu o moi o Link tro toi User, trong toan
 	# bo ERPNext ban may tinh. Anh Viet chot 02/09/2026. Mot dong, va moi o

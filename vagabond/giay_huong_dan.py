@@ -21,6 +21,8 @@ BUOC_NOI = 16
 # Hai chặng viết số giờ kèm số ngày: đọc nhầm một chữ số trong ảnh là lệch nhau ngay.
 CHANG_HAI_LAN = ("chinh", "dong", "sau_ra_dong")
 TIEU_CHI_NHIN = 5
+# Tên song ngữ dài hơn mức này thì xuống hai dòng: thu chữ để vẫn vừa một dòng kẻ, mặt 1 không tràn trang.
+TEN_MOT_DONG = 38
 
 _CSS = """
 @page { size: A4; margin: 9mm 11mm; }
@@ -28,7 +30,7 @@ _CSS = """
 body { font-family: "Be Vietnam Pro", "Noto Sans", Arial, sans-serif; color: #1d2324; margin: 0; font-size: 9.6pt; line-height: 1.3; }
 .mat { page-break-after: always; } .mat:last-child { page-break-after: auto; }
 .dau { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 2.5px solid #1d2324; padding-bottom: 4px; }
-.dau h1 { font-size: 14pt; margin: 0; line-height: 1.15; }
+.dau h1 { font-size: 14pt; margin: 0; line-height: 1.15; } .dau h1.dai { font-size: 10.6pt; line-height: 1.05; }
 .dau .nho { font-size: 8.6pt; color: #4a5455; margin-top: 2px; }
 .mato { flex: none; font-family: "DejaVu Sans Mono", monospace; font-size: 15pt; font-weight: 700; border: 2px solid #1d2324; padding: 1px 9px; border-radius: 4px; }
 .luat { margin: 5px 0; padding: 4px 8px; border: 1.5px solid #1d2324; border-radius: 5px; font-size: 8.8pt; line-height: 1.35; }
@@ -37,8 +39,9 @@ td, th { border: 1.1px solid #1d2324; padding: 0 6px; text-align: left; vertical
 th { font-size: 8.8pt; padding: 2px 6px; }
 td.n { font-weight: 600; } td.n small { display: block; font-weight: 400; font-size: 8pt; color: #4a5455; line-height: 1.15; }
 h2 { font-size: 10.8pt; margin: 7px 0 2px; } h2 span { font-weight: 400; font-size: 8.6pt; color: #4a5455; }
-.nl td { height: 23px; } .nl td.stt { width: 6%; text-align: center; font-weight: 700; }
+.nl td { height: 22px; } .nl td.stt { width: 6%; text-align: center; font-weight: 700; }
 .nl td.cu { width: 17%; text-align: right; color: #4a5455; } .nl td.can { width: 21%; }
+.nl td.dai, .nl td.dai small { font-size: 7.8pt; line-height: 1; }
 .han td { height: 24px; } .buoc td { height: 41px; } .buoc td.stt { width: 5%; text-align: center; font-weight: 700; }
 .thong td { height: 25px; }
 .o { display: inline-block; white-space: nowrap; margin: 2px 9px 2px 0; }
@@ -83,8 +86,9 @@ def _dau(m, mat, so_mat):
 		dong += "Tên món " + _gach(70) + " Mã " + _gach(28)
 	else:
 		dong += "Công thức %s. Chụp đủ các mặt gửi quản lý." % e(m.get("bom") or "chưa có")
-	return '<div class="dau"><div><h1>%s</h1><div class="nho">%s</div></div>%s</div>' % (
-		ten, dong, "" if trong else '<span class="mato">%s</span>' % e(m["ma"]))
+	dai = ' class="dai"' if len(ten_gon(m.get("ten"))) > TEN_MOT_DONG else ""
+	return '<div class="dau"><div><h1%s>%s</h1><div class="nho">%s</div></div>%s</div>' % (
+		dai, ten, dong, "" if trong else '<span class="mato">%s</span>' % e(m["ma"]))
 
 
 def _dong_nl(m, tu, den, tong):
@@ -98,8 +102,9 @@ def _dong_nl(m, tu, den, tong):
 			ma = d.get("ma") or ""
 			dv = don_vi(d.get("dvt"))
 			note = (d.get("note") or "").strip()
-			ra.append('<tr><td class="stt">%d</td><td>%s%s</td><td class="cu">%s %s</td><td class="can"><span class="dvr">%s</span></td><td>%s</td></tr>' % (
-				i + 1, e(ten[i]), " <small>(%s)</small>" % e(ma) if ma.startswith("BTP") else "",
+			dai = len(ten[i]) + (12 if ma.startswith("BTP") else 0) > TEN_MOT_DONG
+			ra.append('<tr><td class="stt">%d</td><td%s>%s%s</td><td class="cu">%s %s</td><td class="can"><span class="dvr">%s</span></td><td>%s</td></tr>' % (
+				i + 1, ' class="dai"' if dai else "", e(ten[i]), " <small>(%s)</small>" % e(ma) if ma.startswith("BTP") else "",
 				so_vn(d.get("sl")), e(dv), e(dv), '<small class="note">%s</small>' % e(note) if note else ""))
 		else:
 			ra.append('<tr class="them"><td class="stt">%d</td><td></td><td class="cu"></td><td class="can"><span class="dvr">gram</span></td><td></td></tr>' % (i + 1))

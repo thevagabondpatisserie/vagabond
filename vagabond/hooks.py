@@ -399,6 +399,10 @@ doc_events = {
 			# day thi ca nut ben app lan nut ben Desk deu chiu chung mot luat,
 			# va nhung duong minh chua biet cung bi chan luon.
 			"vagabond.he_so_chung_tu.kiem",
+			# v991: một mã nhiều hãng, điền tên hàng nhà cung cấp cho mọi đường lập đơn.
+			# Đặt ở validate vì cần đơn vị, hệ số ERPNext vừa điền để so cỡ hộp.
+			"vagabond.ten_hang_ncc.dien_don_mua",
+			"vagabond.ten_hang_ncc.ghi_mo_ta",
 		],
 		# v930 (anh Việt họp Kho 21/12/2026): món còn đơn cũ quá hẹn chưa giao thì
 		# nhắc khi ghi sổ đơn mới, mọi đường lập đơn; KHÔNG chặn (don_mua_cho.py).
@@ -448,7 +452,9 @@ doc_events = {
 		"before_submit": ["vagabond.tai_khoan_chi_phi.kiem", "vagabond.he_so_chung_tu.kiem"]},
 	"Subcontracting Inward Order": {"validate": "vagabond.he_so_chung_tu.kiem",
 		"before_submit": "vagabond.he_so_chung_tu.kiem"},
-	"BOM": {"before_validate": "vagabond.gram_bom_252.truoc_khi_luu",
+	# v993: công thức món của điểm bán, máy đặt ô Không triển khai từng dòng
+	# (tru_nvl_cong_thuc.co_dong_diem_ban), người không phải tích tay.
+	"BOM": {"before_validate": ["vagabond.gram_bom_252.truoc_khi_luu", "vagabond.tru_nvl_cong_thuc.dat_co_dong"],
 		"validate": "vagabond.he_so_chung_tu.kiem",
 		"before_submit": "vagabond.he_so_chung_tu.kiem"},
 	"Landed Cost Voucher": {"before_validate": "vagabond.tai_khoan_chi_phi.kiem",
@@ -456,7 +462,10 @@ doc_events = {
 	# Co "Lam tuoi" chi danh cho chang BTP thanh phan. Ngay 28/08/2026 do
 	# duoc 23 tren 23 ma Banh khuon C2 mang co nay, tuc ca lo bi bat chu
 	# khong phai lo tay mot lan. Xem dau muc trong phantom.py.
-	"Item": {"validate": ["vagabond.phantom.chan_lam_tuoi_sai_chang",
+	"Item": {"validate": [
+		# v994: tên BTP theo khuôn "Anh, Việt", kho mặc định theo bếp (ten_btp.py).
+		"vagabond.ten_btp.khi_luu_mon",
+		"vagabond.phantom.chan_lam_tuoi_sai_chang",
 		"vagabond.san_xuat_desktop.kiem_mon", "vagabond.gram_bom_252.kiem_mon",
 		# #307: o Chang ban thanh pham dien tai khoan ton kho vao Item Default.
 		"vagabond.tai_khoan_btp.khi_luu_mon",
@@ -464,7 +473,9 @@ doc_events = {
 		# tat mon con anh xa hoa don mua tro vao (ca Kahlua 23/09/2026).
 		"vagabond.ccdc_dung_ngay.khi_luu_mon", "vagabond.quy_cach_ncc.chan_tat_mon",
 		# v930: tích Hàng cân thì đơn vị mua mặc định về Kg (hang_can.py).
-		"vagabond.hang_can.kiem_mon"]},
+		"vagabond.hang_can.kiem_mon",
+		# v992: chặn mã trùng ở mọi cửa tạo, kể cả Desk (ma_trung.py).
+		"vagabond.ma_trung.kiem_mon"]},
 	# Nguyen lieu thay the: may soat cap va dien cac o cot ngay luc luu.
 	# Chi la o tro giup, hong thi ghi Error Log chu KHONG chan ai luu.
 	"Item Alternative": {"validate": "vagabond.nvl_thay_the.khi_luu"},
@@ -1216,6 +1227,9 @@ for _dt_v611, _sk_v611, _ham_v611 in (
 	("Material Request", "on_submit", "vagabond.don_ve_erp.khi_ycsx"),
 	("Material Request", "on_cancel", "vagabond.don_ve_erp.khi_ycsx"),
 	("Material Request", "on_trash", "vagabond.don_ve_erp.khi_ycsx"),
+	# v948: Yêu cầu sản xuất tự in ra bill ở bếp.
+	("Material Request", "on_submit", "vagabond.in_bep.khi_gui"),
+	("Material Request", "on_cancel", "vagabond.in_bep.khi_huy"),
 ):
 	_cu_v611 = doc_events.setdefault(_dt_v611, {}).get(_sk_v611, [])
 	doc_events[_dt_v611][_sk_v611] = ([_cu_v611] if isinstance(_cu_v611, str) else list(_cu_v611)) + [_ham_v611]
@@ -1224,6 +1238,9 @@ scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("v
 scheduler_events.setdefault("cron", {}).setdefault("30 20 * * *", []).append("vagabond.tin_kho.nhac_ycsx_ngay_mai")
 scheduler_events.setdefault("cron", {}).setdefault("40 5 * * *", []).append("vagabond.tin_kho.nhac_ycdc_treo")
 scheduler_events.setdefault("cron", {}).setdefault("0 8 * * *", []).append("vagabond.tin_ban_hang.nhac_tien_chua_gan")
+
+scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.in_bep.kiem_ket")
+scheduler_events.setdefault("cron", {}).setdefault("30 3 * * *", []).append("vagabond.in_bep.don_so")
 
 # v613 (anh Việt 27/10/2026): tin Zalo tồn kho, sản xuất (có ảnh bảng) và từng bước duyệt
 # phiếu chi APP. Phiếu chi báo ở cả on_update (app lưu bước rồi mới ghi sổ) lẫn on_submit
@@ -1406,6 +1423,10 @@ after_migrate.append("vagabond.ma_chung_tu.dung")
 after_migrate.append("vagabond.kenh_zalo.don_tin_da_bo")
 # v975 (anh Việt 22/12/2026): ẩn ô Kho đích mặc định trên form công thức (BOM).
 after_migrate.append("vagabond.tru_nvl_cong_thuc.an_kho_dich")
+# v991 (anh Việt 23/12/2026): bản in đơn mua gửi nhà cung cấp ghi rõ hãng đang đặt.
+after_migrate.append("vagabond.ten_hang_ncc.them_vao_mau_in")
+# v992: chỉ mục cho phép đọc mã hàng vừa sửa khi chặn mã trùng.
+after_migrate.append("vagabond.ma_trung.dung_chi_muc")
 del _dt_ma, _cu_ma, _dt_ma_ct, _dt_tt_ct
 
 # v701 (nhân sự đợt 1b): nhân viên đã nghỉ quá số ngày giữ trong Cài đặt nhân sự thì xoá

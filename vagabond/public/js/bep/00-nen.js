@@ -613,6 +613,54 @@ function tienGo(el) {
   try { el.setSelectionRange(i, i); } catch (e) { }
 }
 
+/* Ô SỐ LƯỢNG (anh Việt 23/12/2026: ô ghi "24000" cạnh chữ "48.000" là khó đọc, dễ gõ dư
+   một số 0). Khác ô tiền ở chỗ có số lẻ: dấu chấm ngăn hàng nghìn, dấu phẩy là số lẻ, y như
+   `num()`. Khai `data-sl="1"` (nhận số lẻ) hoặc `data-sl="nguyen"`; máy tự chấm khi gõ.
+   Vẽ giá trị bằng `slChuoi()`, đọc lại bằng `slDoc()`. */
+function slDoc(v) {
+  var s = String(v == null ? '' : v).replace(/\s/g, '');
+  if (s === '') return null;
+  if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.');
+  else if (/^[1-9]\d{0,2}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  return /^(\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : NaN;
+}
+function slCham(s) {
+  var p = s.split(',');
+  p[0] = p[0].replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+$)/g, '.');
+  return p.length > 1 ? p[0] + ',' + p.slice(1).join('') : p[0];
+}
+function slChuoi(n) {
+  if (n == null || n === '' || isNaN(n)) return '';
+  return slCham(String(Math.round(Number(n) * 1000) / 1000).replace('.', ','));
+}
+function slGo(el, kieu) {
+  var cu = String(el.value || ''), truoc = el.__sl == null ? String(el.defaultValue || '') : el.__sl;
+  var vt = el.selectionStart == null ? cu.length : el.selectionStart, nguyen = el.getAttribute('data-sl') === 'nguyen';
+  var dan = /Paste|Drop|Replacement/.test(kieu || '');
+  /* Có chữ lạ thì để nguyên cho màn báo viền đỏ, không lặng lẽ bỏ chữ. */
+  if (/[^\d.,\s]/.test(cu)) { el.__sl = cu; return; }
+  var s = cu, them = cu.length - truoc.length;
+  if (nguyen) s = s.replace(/[^\d]/g, '');
+  /* Bàn phím điện thoại tiếng Anh chỉ có dấu chấm: chấm vừa GÕ là số lẻ, vì dấu ngăn hàng
+     nghìn luôn do máy chèn. Dán cả cụm thì đoán theo cách viết. */
+  else if (!dan && them === 1 && s.charAt(vt - 1) === '.') s = (s.slice(0, vt - 1).replace(/\./g, '') + ',' + s.slice(vt).replace(/\./g, ''));
+  else if ((dan || them > 1) && s.indexOf(',') < 0 && !isNaN(slDoc(s))) s = String(slDoc(s) == null ? '' : slDoc(s)).replace('.', ',');
+  else s = s.replace(/[.\s]/g, '');
+  var dau = s.indexOf(',');
+  if (dau >= 0) s = s.slice(0, dau + 1) + s.slice(dau + 1).replace(/,/g, '');
+  var moi = slCham(s), dem = (cu.slice(0, vt).match(/[\d,]/g) || []).length;
+  if (!nguyen && !dan && them === 1 && cu.charAt(vt - 1) === '.') dem++;
+  el.__sl = moi;
+  if (moi === cu) return;
+  var cuoi = vt >= cu.length;
+  el.value = moi;
+  if (el.selectionStart == null) return;
+  var i = 0;
+  if (cuoi) i = moi.length;
+  else for (var d = 0; i < moi.length && d < dem; i++) if (moi.charAt(i) !== '.') d++;
+  try { el.setSelectionRange(i, i); } catch (e) { }
+}
+
 /* Một lần gắn cho cả app. Bắt ở tầng document nên màn nào vẽ ra sau cũng
    được hưởng, không phải nhớ gắn lại sau mỗi lần vẽ lại. */
 document.addEventListener('input', function (e) {
@@ -624,6 +672,7 @@ document.addEventListener('input', function (e) {
   if ((t.classList && t.classList.contains('tien')) || t.getAttribute('data-tien') === '1') {
     tienGo(t);
   }
+  if (t.getAttribute('data-sl')) slGo(t, e.inputType);
 }, true);
 function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 /* KHACH TREN MOT DON: MOT CHO DOC, MOI MAN DUNG CHUNG.
