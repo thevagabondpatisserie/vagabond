@@ -43,6 +43,11 @@ Cách viết hoa:
 
 Ngoại lệ được giữ tên người: tên người lập, người duyệt, người ghi sổ trong dấu vết phiếu (AGENTS 2b.11), vì đó là dữ liệu chứ không phải câu chữ của app.
 
+### B1b. Gọi khách và người giao hàng (anh Việt chốt 21/12/2026)
+- Chữ gửi khách không ghi "anh/chị" chung chung. Biết tên thì gọi theo tên; không có tên thì dùng "Quý khách".
+- Không dùng chữ "shipper". Người của tiệm là "nhân viên giao hàng", người của hãng là "tài xế".
+- Tin việc nội bộ gửi đúng người; đường dẫn trong tin mở thẳng đúng phiếu, không mở màn chung.
+
 ### B2. Thứ tự chọn chữ
 
 Khi phân vân giữa nhiều cách gọi một thứ, chọn theo thứ tự:
