@@ -30,7 +30,7 @@ function layHam(src, ten) {
   throw new Error('Hàm ' + ten + ' không đóng ngoặc');
 }
 const NEN = doc('00-nen.js'), HOP = doc('07-hop-thoai.js');
-const TIM = [layHam(NEN, 'vgbChuan'), layHam(NEN, 'vgbKhop'), HOP.match(/^var VGB_NGUONG_TIM = \d+;$/m)[0],
+const TIM = [layHam(NEN, 'slDoc'), layHam(NEN, 'slCham'), layHam(NEN, 'slChuoi'), layHam(NEN, 'vgbChuan'), layHam(NEN, 'vgbKhop'), HOP.match(/^var VGB_NGUONG_TIM = \d+;$/m)[0],
   layHam(HOP, 'vgbCanOTim'), layHam(HOP, 'vgbOTim')].join('\n');
 /* v930: thẻ món Gom mua dùng khối đơn cũ quá hẹn của màn Đơn mua hàng (16-mua-hang.js). */
 const MUA = doc('16-mua-hang.js');
@@ -232,22 +232,22 @@ function duLieuDai() {
   assert.equal(nhap(kho).length, 1, 'đã có bản nháp trên máy');
   const b = appMoi(kho, may);
   await b.moMan();
-  assert.equal(String(b.o('BO').value), '6000', 'tải lại trang vẫn còn số Bơ đã sửa');
+  assert.equal(String(b.o('BO').value), '6.000', 'tải lại trang vẫn còn số Bơ đã sửa');
   assert.equal(String(b.o('KEM').value), '0', 'tải lại trang vẫn còn số 0 (từ chối) của Kem');
   assert.equal(String(b.o('SUA').value), '12', 'món chưa sửa giữ số máy');
 
   // 2. Bấm nút làm mới (↻) ngay trên màn, rồi mở lại màn: không mất số đã sửa.
   b.g.GM.d = null; await b.g.scrGomMua(); await nghi();
-  assert.equal(String(b.o('BO').value), '6000', 'nút làm mới trên màn không xoá số đã sửa');
+  assert.equal(String(b.o('BO').value), '6.000', 'nút làm mới trên màn không xoá số đã sửa');
   await b.lamMoi();
-  assert.equal(String(b.o('BO').value), '6000', 'mở lại màn không xoá số đã sửa');
+  assert.equal(String(b.o('BO').value), '6.000', 'mở lại màn không xoá số đã sửa');
 
   // 3. Có phiếu xin mới: Bơ máy điền 9000, nhưng Bơ đã sửa nên giữ 6000; Sữa chưa sửa thì theo số mới.
   may.d.nhom[1].mon[0].mua = 20; may.d.nhom[1].mon[0].xin = 20;
   const c = appMoi(kho, may);
   await c.moMan();
   assert.equal(String(c.o('SUA').value), '20', 'món chưa sửa hiện số máy MỚI, không bị điền đè số cũ');
-  assert.equal(String(c.o('BO').value), '6000', 'món đã sửa vẫn theo số đã sửa');
+  assert.equal(String(c.o('BO').value), '6.000', 'món đã sửa vẫn theo số đã sửa');
 
   // 4. Chốt nhóm An Phú (Bơ) khi nhóm Long Thành còn Kem đã sửa: bản nháp còn.
   await c.bamChot(0);
@@ -264,10 +264,10 @@ function duLieuDai() {
   may.d.nhom.unshift({ ncc: 'NCC-A', ten_ncc: 'Bơ sữa An Phú', so_mon: 1, so_phieu: 1,
     mon: [{ ma: 'BO', ten: 'Bơ lạt', mua: 9000, xin: 9000, dvt: 'Gram', ton: 0, cho_ve: 0, gia: 0.25, phieu: [{ phieu: 'YC-9', xin: 9000 }] }] });
   await c.lamMoi();
-  assert.equal(String(c.o('BO').value), '9000', 'cùng phiên: Bơ mới hiện 9000, không phải 6000 đã chốt');
+  assert.equal(String(c.o('BO').value), '9.000', 'cùng phiên: Bơ mới hiện 9000, không phải 6000 đã chốt');
   const e = appMoi(kho, may);
   await e.moMan();
-  assert.equal(String(e.o('BO').value), '9000', 'tải lại trang: bản nháp không còn số Bơ đã chốt');
+  assert.equal(String(e.o('BO').value), '9.000', 'tải lại trang: bản nháp không còn số Bơ đã chốt');
   assert.equal(String(e.o('KEM').value), '0', 'số Kem đã sửa vẫn còn');
   may.d.nhom.shift();
   await d.lamMoi();

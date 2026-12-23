@@ -134,7 +134,7 @@ Máy gom yêu cầu mua đã gửi mà chưa duyệt, chia theo nhà cung cấp,
 1. Trang chủ, ô [[Thu mua]], bấm [[Gom yêu cầu mua]].
 2. Mỗi thẻ là một nhà cung cấp. Số mua điền sẵn bằng tổng số xin. Chip dưới tên món: ngày cần (đỏ là gấp), tồn Kho tổng, Đang chờ về, VAT.
 3. Bấm chip [[N phiếu xin]] để xem từng phiếu. Lọc bằng chip đầu màn hoặc ô tìm.
-4. Sửa ô số mua: mua chẵn thùng gõ nhiều hơn, chưa mua gõ 0. Số đã sửa máy tự lưu.
+4. Sửa ô số mua: mua chẵn thùng gõ nhiều hơn, chưa mua gõ 0. Số lẻ gõ dấu phẩy (7,5). Số đã sửa máy tự lưu.
 5. Bấm [[Chốt đơn N món]] cuối thẻ (Tạm tính đã cộng VAT) rồi [[Chốt đơn]]. Máy duyệt phiếu xin, lập và xác nhận đơn mua.
 6. Gửi đơn cho nhà cung cấp ở màn Đơn mua hàng như thường.
 

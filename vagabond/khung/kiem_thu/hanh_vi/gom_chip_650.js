@@ -27,6 +27,8 @@ var g = {
   anhMon: function () { return ''; }, today: function () { return '2026-11-12'; }, Math: Math, Date: Date, Number: Number, String: String
 };
 vm.createContext(g); require('./loc_gon_that.js')(g);
+var NEN = fs.readFileSync(path.join(GOC, 'vagabond', 'public', 'js', 'bep', '00-nen.js'), 'utf8');
+['slDoc', 'slCham', 'slChuoi'].forEach(function (t) { vm.runInContext(layHam(NEN, t), g); });
 ['gmSoMua', 'gmTimHang', 'gmPhan', 'gmTienMon', 'gmMoTaHang', 'gmKhoiHang', 'gmTien', 'gmCachNgay', 'gmGap', 'gmChipMon', 'gmHopLoc', 'gmThue', 'gmCauTien', 'gmStChip', 'gmMon', 'gmNhom', 'gmTienDo', 'gmChipLoc'].forEach(function (t) {
   var ma = layHam(SRC, t); if (ma) vm.runInContext(ma, g);
 });
