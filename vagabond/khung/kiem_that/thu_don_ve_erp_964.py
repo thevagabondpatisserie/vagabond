@@ -296,3 +296,37 @@ def _tin_tiktok():
 		la("48 giờ", [int((x.han_nhan - x.khach_nhan_cuoi).total_seconds()) for x in ds], [48 * 3600] * 2)
 	for h in hts:
 		frappe.cache().delete_value("%s%s:%s" % (pt.KHOA_XONG, trang, h["id"]))
+
+
+@ca("v979 tin Instagram qua Pancake: mã tin dài hơn 140 ký tự vẫn ghi được tin thật, đọc lại không ghi đôi; trả lời xong lưu được mã tin dài")
+def _tin_instagram():
+	from vagabond import hop_thu_khach as H
+	from vagabond import pancake_tin as pt
+
+	bay = int(time.time())
+	so, khach = "979" + str(bay), "7979" + str(bay)
+	trang = "igo_" + so
+	luc = lambda g: time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(g))  # noqa: E731
+	ht = {"id": trang + "_" + khach, "type": "INBOX", "updated_at": luc(bay - 5), "from": {"id": khach, "name": "Khách Ảnh"}}
+	dai = "aWdHaWE" + str(bay) + "Zk9" * 55
+	tin = [{"id": dai + "B", "type": "INBOX", "original_message": "còn bánh không", "from": {"id": khach}, "inserted_at": luc(bay - 5),
+			"attachments": [{"type": "photo", "url": "https://example.com/a.jpg"}]},
+		{"id": dai + "A", "type": "INBOX", "original_message": "chào tiệm", "from": {"id": khach}, "inserted_at": luc(bay - 9)}]
+
+	def goi(pt_, duong, tok, params=None, than=None, phien="v1"):
+		if than:
+			return {"id": dai + "C"}
+		return {"conversations": [ht]} if duong.endswith("/conversations") else {"messages": tin}
+	with nen.singles_rieng(H.DT_CD), patch.object(frappe.db, "commit", lambda *a, **k: None), patch.object(frappe.db, "rollback", lambda *a, **k: None), \
+			patch.object(frappe, "enqueue", lambda *a, **k: None), patch.object(pt, "_goi", goi), patch.object(pt, "_khai", lambda c, k: (trang, "tok")):
+		for o, v in (("bat", 1), ("ig_nhan", 1), ("ig_gui", 1), ("ig_nguon", "Pancake"), ("pc_ig_trang", trang), ("pc_ig_tu", bay - 100), ("pc_ig_moc", 0)):
+			frappe.db.set_single_value(H.DT_CD, o, v, update_modified=False)
+		quet = lambda: pt._quet_kenh(H.cd(), "instagram", time.monotonic() + 20)  # noqa: E731
+		la("hai chữ một ảnh", khong_nem("quét", quet), 3)
+		frappe.cache().delete_value("%s%s:%s" % (pt.KHOA_XONG, trang, ht["id"]))
+		la("quét lại không ghi đôi", khong_nem("quét lại", quet), 0)
+		ten = frappe.db.get_value(H.DT_HT, {"khoa": "instagram:%s:%s" % (so, khach)})
+		la("tin của khách", frappe.db.count(H.DT_TIN, {"hoi_thoai": ten, "chieu": "Vào"}), 3)
+		kq = khong_nem("trả lời", lambda: H.gui(ten, "dạ còn ạ", "khoa979" + str(bay)))
+		la("lưu mã tin gửi", kq and (kq["ok"], frappe.db.get_value(H.DT_TIN, kq["tin"], "ma_tin")), (1, H.t.khoa_tin("instagram", dai + "C")))
+	frappe.cache().delete_value("%s%s:%s" % (pt.KHOA_XONG, trang, ht["id"]))

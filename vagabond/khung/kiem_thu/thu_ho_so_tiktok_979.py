@@ -59,6 +59,18 @@ def _khoa():
 	dung("khác nhau khi so không phân biệt hoa thường", a.lower() != b.lower())
 
 
+@ca("v979 khoá tin: mã ngắn giữ nguyên dạng cũ; mã tin Instagram dài vẫn vừa ô 140 ký tự, hai mã chỉ khác hoa thường là hai tin")
+def _khoa_tin():
+	la("ngắn", t.khoa_tin("facebook", "m_abc#1"), "facebook:m_abc#1")
+	vua = "x" * (140 - len("instagram:"))
+	la("đúng 140 thì chưa băm", t.khoa_tin("instagram", vua), "instagram:" + vua)
+	dai = "aWdGia" + "Zk9" * 60
+	ds = [t.khoa_tin("instagram", x) for x in (dai, dai + "#1", dai.lower(), vua + "x")]
+	dung("vừa ô", all(len(x) <= 140 and x.startswith("instagram:") for x in ds))
+	la("mỗi tin một khoá", len({x.lower() for x in ds}), 4)
+	la("đọc lại ra đúng khoá cũ", t.khoa_tin("instagram", dai), ds[0])
+
+
 @ca("v979 lưu Kết nối kênh cho TikTok: bật Nhận hay Trả lời mà thiếu mã thì báo; tắt thì không đòi; mã trang sai kênh bị chặn")
 def _luu():
 	la("hợp lệ", t.kiem_ket_noi({"tt_nhan": 1, "pc_tt_trang": TT, "pc_tt_ma": "m" * 1500}), ({"tt_nhan": 1, "pc_tt_trang": TT, "pc_tt_ma": "m" * 1500}, []))

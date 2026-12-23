@@ -26,6 +26,7 @@ Việc Marketing: Ghi vị bánh (cherry, sô cô la, trà) vào mô tả bánh 
 - Nhận tin Facebook, Instagram, TikTok qua Pancake
 Mới: Chat tư vấn khách hiện tên và ảnh thật của khách thay cho "Khách Facebook", thêm giới tính, ngày sinh khi khách có khai. | Chat tư vấn khách: tên, ảnh, giới tính, ngày sinh của khách
 Mới: Tin khách nhắn TikTok về chung Chat tư vấn khách, trả lời trong 48 giờ. Quản trị hệ thống khai mã trang và bật ở Kết nối kênh. | Nhận tin Facebook, Instagram, TikTok qua Pancake
+Mới: Tin khách nhắn Instagram đã vào Chat tư vấn khách, trước đó bị kẹt không ghi được. | Nhận tin Facebook, Instagram, TikTok qua Pancake
 Việc Sales / Quầy: Mở Chat tư vấn khách, bấm tên khách để xem giới tính, ngày sinh; hỏi lại khách trước khi nhập ngày sinh vào hồ sơ. | Chat tư vấn khách: tên, ảnh, giới tính, ngày sinh của khách
 
 ## v984
