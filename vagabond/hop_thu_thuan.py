@@ -917,6 +917,52 @@ def thieu_de_len_don(p):
 	return [cau for _o, cau in o_thieu(p)]
 
 
+def _khung(khung_gio):
+	"""'13h - 15h' -> (13, 15); không đọc được thì None."""
+	m = re.match(r"^\s*(\d{1,2})h\s*-\s*(\d{1,2})h", str(khung_gio or ""))
+	return (int(m.group(1)), int(m.group(2))) if m else None
+
+
+def moc_da_qua(p, bay_gio):
+	"""THUẦN (v975): ngày hay khung giờ nhận đã qua, cùng dạng với o_thieu. Chỉ dùng cho đơn đang lập:
+	sửa đơn cũ giữ nguyên ngày của nó."""
+	ngay, hom_nay = str((p or {}).get("ngay") or "")[:10], bay_gio.strftime("%Y-%m-%d")
+	if not re.match(r"^\d{4}-\d{2}-\d{2}$", ngay):
+		return []
+	if ngay < hom_nay:
+		return [("ngay", "Ngày nhận %s đã qua." % "/".join(reversed(ngay.split("-"))))]
+	k = _khung(p.get("khung_gio"))
+	if ngay == hom_nay and k and bay_gio.hour >= k[1]:
+		return [("khung_gio", "Khung giờ %s hôm nay đã qua." % p["khung_gio"])]
+	return []
+
+
+GIO_GAP = 3
+
+
+def nhac_don(p, bay_gio, don_trung, con_ban):
+	"""THUẦN (v975): những điều Sales cần đọc lại trước khi tạo đơn. Không chặn.
+	don_trung: [{ma, tien}] đơn còn hiệu lực cùng số điện thoại, cùng ngày nhận.
+	con_ban: {mã món: số Bán được ở Kiểm bánh hôm nay}; món không có trong bảng thì không nhắc."""
+	p, ra = p or {}, []
+	if don_trung:
+		ra.append("Số %s đã có đơn nhận cùng ngày: %s. Kiểm lại có phải lên trùng không." % (p.get("sdt") or "",
+			", ".join(x["ma"] + (" (%s đ)" % "{:,}".format(int(x["tien"])).replace(",", ".") if x.get("tien") else "") for x in don_trung[:5])))
+	k = _khung(p.get("khung_gio"))
+	if str(p.get("ngay") or "")[:10] != bay_gio.strftime("%Y-%m-%d"):
+		return ra
+	if k and k[0] * 60 - (bay_gio.hour * 60 + bay_gio.minute) < GIO_GAP * 60:
+		ra.append("Đơn gấp: nhận %s hôm nay, bây giờ là %s. Hỏi cửa hàng làm kịp chưa." % (p["khung_gio"], bay_gio.strftime("%H:%M")))
+	can = {}
+	for x in p.get("mon") or []:
+		c = can.setdefault(x.get("ma"), [x.get("ten") or x.get("ma"), 0])
+		c[1] += int(x.get("sl") or 0)
+	for ma, (ten, sl) in can.items():
+		if ma in con_ban and con_ban[ma] < sl:
+			ra.append("%s: Kiểm bánh hôm nay còn bán được %d, đơn cần %d." % (ten, max(0, con_ban[ma]), sl))
+	return ra
+
+
 # ---------------------------------------------------------------- v754 Điền từ chat
 #
 # Anh Việt 08/12/2026 (góp ý thẻ Tạo đơn): trợ lý đọc hội thoại, điền sẵn các ô của bản nháp.
@@ -1306,7 +1352,9 @@ def ket_qua_dang_ky_trang(j):
 
 # v743 (anh Việt 08/12/2026): bật kênh và khai khoá Meta làm ngay trên màn Trợ lý trả
 # lời khách, mục Kết nối kênh, thay cho trang Desk (anh không mở được Desk).
-O_KET_NOI_BAT = ("bat", "len_don_erp", "don_ve_erp", "sua_don_pancake", "fb_nhan", "fb_gui", "ig_nhan", "ig_gui", "zl_nhan", "zl_gui", "wa_nhan", "wa_gui")
+# v965: ô ngày của mục Kết nối kênh.
+O_KET_NOI_NGAY = ("bo_pancake_tu",)
+O_KET_NOI_BAT = ("bat", "bo_pancake", "pancake_doc_cu", "len_don_erp", "don_ve_erp", "sua_don_pancake", "fb_nhan", "fb_gui", "ig_nhan", "ig_gui", "zl_nhan", "zl_gui", "wa_nhan", "wa_gui")
 O_KET_NOI_KHOA = ("meta_verify_token", "meta_app_secret", "pc_fb_ma", "pc_ig_ma")
 TEN_KHOA = {"meta_verify_token": "Verify token Messenger", "meta_app_secret": "App Secret của ứng dụng Meta",
 	"pc_fb_ma": "Mã truy cập trang Facebook trên Pancake", "pc_ig_ma": "Mã truy cập trang Instagram trên Pancake"}
@@ -1338,6 +1386,12 @@ def kiem_ket_noi(d):
 				ra[k] = 1 if v in (1, "1", True) else 0
 			else:
 				loi.append("Công tắc %s chỉ nhận bật hoặc tắt." % k)
+		elif k in O_KET_NOI_NGAY:
+			chu = "" if v is None else str(v).strip()
+			if chu and not re.fullmatch(r"20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])", chu):
+				loi.append("Ngày bắt đầu không đọc được.")
+			else:
+				ra[k] = chu or None
 		elif k in O_KET_NOI_KHOA:
 			chu = "" if v is None else str(v).strip()
 			if not chu:

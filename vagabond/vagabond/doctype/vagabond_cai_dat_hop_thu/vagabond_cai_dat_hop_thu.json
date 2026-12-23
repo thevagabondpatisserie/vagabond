@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Cai Dat Hop Thu",
- "modified": "2026-12-22 20:00:00.000000",
+ "modified": "2026-12-22 21:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Cài đặt Chat tư vấn khách: kênh nhận và gửi tin, khoá Meta, chế độ trợ lý trả lời khách.",
@@ -27,6 +27,9 @@
  "links": [],
  "field_order": [
   "bat",
+  "bo_pancake",
+  "bo_pancake_tu",
+  "pancake_doc_cu",
   "don_ve_erp",
   "len_don_erp",
   "sua_don_pancake",
@@ -80,6 +83,27 @@
    "fieldtype": "Check",
    "label": "Bật Chat tư vấn khách",
    "description": "Tắt thì hệ thống không ghi tin mới từ các kênh."
+  },
+  {
+   "fieldname": "bo_pancake",
+   "fieldtype": "Check",
+   "label": "Lên đơn thẳng trên ERP, bỏ Pancake",
+   "description": "Bật: đơn web, chat, tặng và đơn lên tay nằm ở sổ đơn ERP, không gửi sang Pancake. Mỗi đơn tự có đơn đặt trước ERP nối Yêu cầu sản xuất."
+  },
+  {
+   "fieldname": "bo_pancake_tu",
+   "fieldtype": "Date",
+   "label": "Bắt đầu từ ngày",
+   "depends_on": "bo_pancake",
+   "description": "Trống: có hiệu lực ngay khi bật. Có ngày: tới 0 giờ ngày đó mới chuyển."
+  },
+  {
+   "fieldname": "pancake_doc_cu",
+   "fieldtype": "Check",
+   "label": "Vẫn đọc đơn cũ trên Pancake",
+   "default": "1",
+   "depends_on": "bo_pancake",
+   "description": "Để bật tới khi các đơn đã nằm trên Pancake giao xong. Tắt thì hệ thống thôi hỏi Pancake về đơn."
   },
   {
    "fieldname": "don_ve_erp",

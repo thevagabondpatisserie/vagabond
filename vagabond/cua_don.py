@@ -1,0 +1,358 @@
+"""Cửa đơn: MỘT chỗ quyết đơn nằm ở sổ đơn ERP hay ở Pancake (v965).
+
+Anh Việt 22/12/2026: "Anh muốn bỏ qua Pancake luôn", chuyển toàn bộ từ 1/1/2027.
+
+Cách dùng: chỗ nào gọi API đơn của Pancake thì gọi qua `qua(requests)` thay cho `requests`.
+  - Công tắc tắt và ERP chưa có đơn nào: trả lại đúng thư viện mạng, không đổi gì.
+  - Công tắc bật: tạo đơn thì ghi vào sổ đơn ERP (Vagabond So Don), không ra mạng.
+  - Đọc danh sách: gộp đơn ERP với đơn cũ còn bên Pancake (tới khi tắt "Vẫn đọc đơn cũ").
+  - Đọc, sửa một đơn: theo mã. Mã VGB...E... là đơn ERP, còn lại là đơn Pancake.
+Tắt công tắc lại thì đơn ERP đã lập vẫn được đọc và sửa tới khi giao xong.
+
+Không bút toán, không kho: hoá đơn bán vẫn do nhịp đồng bộ của ban_hang lập nháp và kế toán chốt
+như trước. Phần thuần ở so_don_erp_thuan.py."""
+
+import json
+
+import frappe
+from frappe.utils import add_days, cint, get_datetime, now_datetime, nowdate
+
+from vagabond import so_don_erp_thuan as t
+
+DT = t.DT
+CD = "Vagabond Cai Dat Hop Thu"
+la_ma = t.la_ma
+# Đơn giao quá số ngày này thì thôi tự dò tiền: đơn trả tiền mặt không bao giờ có dòng sao kê, giữ mãi thì
+# mỗi nhịp phải dò lại cả sổ. Tiền tới muộn hơn vẫn nằm ở màn Sao kê chưa có chứng từ cho kế toán.
+NGAY_DO_TIEN = 45
+
+
+# ---------------------------------------------------------------- công tắc
+
+def _cai_dat():
+	"""{bo_pancake, bo_pancake_tu, pancake_doc_cu}. Đọc thẳng bảng Singles: ô chưa lưu lần nào thì không có dòng."""
+	cu = getattr(frappe.local, "vgb_cua_don", None)
+	if cu is None:
+		cu = {r[0]: r[1] for r in frappe.db.sql("select field, value from `tabSingles` where doctype=%s and field in "
+			"('bo_pancake', 'bo_pancake_tu', 'pancake_doc_cu')", (CD,))}
+		frappe.local.vgb_cua_don = cu
+	return cu
+
+
+def quen():
+	"""Gọi sau khi lưu cài đặt."""
+	frappe.local.vgb_cua_don = None
+
+
+def bat():
+	"""Đơn MỚI có vào sổ đơn ERP không."""
+	c = _cai_dat()
+	return t.dang_bat(c.get("bo_pancake"), c.get("bo_pancake_tu"), nowdate())
+
+
+def doc_pancake():
+	"""Còn hỏi Pancake về đơn không. Chưa lưu ô này lần nào là còn."""
+	v = _cai_dat().get("pancake_doc_cu")
+	return not bat() or v is None or cint(v) == 1
+
+
+def co_don():
+	return bool(frappe.db.sql("select name from `tab%s` limit 1" % DT))
+
+
+def ten_noi(ma=None):
+	"""Chữ gọi nơi giữ đơn trong câu báo: theo mã đơn, không có mã thì theo công tắc."""
+	return "ERP" if (la_ma(ma) if ma else bat()) else "Pancake"
+
+
+def chu(cau, ma=None):
+	"""Câu báo đúng nơi giữ đơn."""
+	return t.doi_chu(cau) if ten_noi(ma) == "ERP" else cau
+
+
+# ---------------------------------------------------------------- thay thư viện mạng
+
+class TraLoi:
+	"""Đủ những gì các chỗ gọi dùng ở phản hồi của requests."""
+
+	def __init__(self, status_code, body):
+		self.status_code, self._body = status_code, body
+		self.ok = status_code < 400
+
+	def json(self):
+		return self._body
+
+	@property
+	def text(self):
+		return json.dumps(self._body, ensure_ascii=False, default=str)
+
+	@property
+	def content(self):
+		return self.text.encode("utf-8")
+
+	def raise_for_status(self):
+		if not self.ok:
+			raise ValueError("Sổ đơn ERP trả mã %s: %s" % (self.status_code, (self._body or {}).get("message") or ""))
+
+
+class _Cua:
+	def __init__(self, mang):
+		self._mang = mang
+
+	def __getattr__(self, ten):
+		return getattr(self._mang, ten)
+
+	def get(self, url, params=None, **k):
+		loai, ma = _tach(url)
+		if loai == "don" and la_ma(ma):
+			o = doc(ma)
+			return TraLoi(200, {"success": True, "data": o}) if o else TraLoi(404, {"success": False, "message": "Không có đơn %s." % ma})
+		if loai == "ds" and la_ma((params or {}).get("search")):
+			# Tìm đúng một mã đơn ERP: Pancake không có đơn này và có hỏng cũng không liên quan.
+			return TraLoi(200, {"success": True, "data": tim(params) if cint(params.get("page_number") or 1) == 1 else []})
+		if loai == "ds":
+			erp = tim(params or {}) if cint((params or {}).get("page_number") or 1) == 1 else []
+			if not doc_pancake():
+				return TraLoi(200, {"success": True, "data": erp})
+			r = self._mang.get(url, params=params, **k)
+			if r.status_code != 200 or not erp:
+				return r
+			body = r.json()
+			if not isinstance(body, dict) or not isinstance(body.get("data"), list):
+				return r
+			return TraLoi(200, dict(body, data=t.gop_trang(erp, body["data"], 1)))
+		return self._mang.get(url, params=params, **k)
+
+	def post(self, url, params=None, json=None, **k):
+		if _tach(url)[0] == "ds" and bat():
+			return _tra(lambda: tao(json))
+		return self._mang.post(url, params=params, json=json, **k)
+
+	def put(self, url, params=None, json=None, **k):
+		loai, ma = _tach(url)
+		if loai == "don" and la_ma(ma):
+			return _tra(lambda: sua(ma, json))
+		return self._mang.put(url, params=params, json=json, **k)
+
+
+def _tach(url):
+	from vagabond.lib import PANCAKE
+
+	return t.tach_duong(url, PANCAKE)
+
+
+def _tra(ham):
+	try:
+		return TraLoi(200, {"success": True, "data": ham()})
+	except t.LoiDon as e:
+		return TraLoi(422, {"success": False, "message": str(e)})
+
+
+def qua(mang):
+	"""Thư viện mạng dùng cho các lượt gọi API đơn của Pancake."""
+	if bat() or co_don():
+		return _Cua(mang)
+	return mang
+
+
+# ---------------------------------------------------------------- sổ đơn
+
+def _san_pham(items):
+	"""Món đang bán trong ERP. Giá đọc ở đây, bên gửi không quyết giá."""
+	ma = sorted({str((x or {}).get("variation_id") or "").strip() for x in items or []} - {""})
+	if not ma:
+		return {}
+	return {r.name: {"ten": r.item_name or r.name, "gia": r.standard_rate or 0, "anh": r.image or ""} for r in frappe.get_all("Item",
+		filters={"name": ["in", ma], "disabled": 0, "is_sales_item": 1}, fields=["name", "item_name", "standard_rate", "image"], limit_page_length=0)}
+
+
+def _ten_the():
+	from vagabond.don_hang import TEN_THE
+
+	return {**t.THE_GIO, **TEN_THE}
+
+
+def _giao_vn(o):
+	"""Mốc giao theo giờ Việt Nam. Đọc bằng đúng hàm mọi chỗ khác dùng."""
+	from vagabond.ngay_pancake import unix_tu_iso
+
+	v = o.get("estimate_delivery_date")
+	giay = unix_tu_iso(v) if v else None
+	return t.tu_unix_vn(giay) if giay else None
+
+
+def _than(than):
+	if not isinstance(than, dict):
+		raise t.LoiDon("Nội dung đơn không đọc được.")
+	return {k: v for k, v in than.items() if k in t.O_SUA}
+
+
+def _ghi(d, o, giao):
+	d.update(dict(t.o_tim(o), giao_luc=giao, du_lieu=json.dumps(o, ensure_ascii=False)))
+	d.flags.qua_cua_don = True
+	d.flags.ignore_permissions = True
+	d.save() if d.name and not d.is_new() else d.insert()
+	return t.hien(d.name, o, get_datetime(d.creation), get_datetime(d.modified))
+
+
+def _dung(o, than, giao_goc=None):
+	giao = _giao_vn(than) if than.get("estimate_delivery_date") else giao_goc
+	moi = t.ap_than(o, than, _san_pham(than.get("items")), _ten_the(), giao)
+	if giao:
+		# Lưu một dạng duy nhất như Pancake trả: UTC, không khai múi giờ.
+		moi["estimate_delivery_date"] = t.utc_iso(giao)
+	return moi, giao
+
+
+def _giu_ben():
+	"""Đơn vừa lập phải còn dù bước sau của bên gọi hỏng, như đơn đã sang Pancake. Bên gọi đã commit
+	dấu "Đang gửi" ngay trước đó nên không có việc dở nào bị ghi kèm."""
+	frappe.db.commit()
+
+
+def tao(than, nguon="", trang_thai=None, khoa_gui=None):
+	"""Lập đơn mới. Trả đơn dạng Pancake. khoa_gui: gửi lại cùng khoá thì trả đúng đơn đã lập."""
+	if khoa_gui:
+		cu = frappe.db.get_value(DT, {"khoa_gui": khoa_gui}, "name")
+		if cu:
+			return doc(cu)
+	than = _than(than)
+	if trang_thai is not None:
+		than["status"] = trang_thai
+	o, giao = _dung({}, than)
+	thieu = t.thieu_gi(o, bool(giao))
+	if thieu:
+		raise t.LoiDon("Đơn còn thiếu %s." % ", ".join(thieu))
+	d = frappe.new_doc(DT)
+	d.khoa_gui = khoa_gui or None
+	d.nguon = str(nguon or o.get("account_name") or "Lên tay trong ERP")[:140]
+	o["order_sources_name"] = d.nguon
+	try:
+		ra = _ghi(d, o, giao)
+	except frappe.UniqueValidationError:
+		# Hai lần bấm tới cùng lúc: lần kia đã lập đơn này rồi.
+		frappe.db.rollback()
+		return doc(frappe.db.get_value(DT, {"khoa_gui": khoa_gui}, "name"))
+	_giu_ben()
+	_keo_ngay(giao)
+	return ra
+
+
+def sua(ma, than, ly_do=None):
+	"""Sửa đơn. Khoá dòng rồi mới đọc: hai người sửa cùng lúc thì người sau sửa trên bản mới."""
+	ma = str(ma or "").strip().upper()
+	if not frappe.db.sql("select name from `tab%s` where name=%%s for update" % DT, (ma,)):
+		raise t.LoiDon("Không có đơn %s." % ma)
+	d = frappe.get_doc(DT, ma)
+	o, giao = _dung(json.loads(d.du_lieu or "{}"), _than(than), get_datetime(d.giao_luc) if d.giao_luc else None)
+	if ly_do is not None:
+		d.huy_ly_do = str(ly_do)[:140]
+	ra = _ghi(d, o, giao)
+	_keo_ngay(giao)
+	return ra
+
+
+def _keo_ngay(giao):
+	"""Đưa đơn vừa ghi sang Vận đơn và đơn đặt trước ngay, không chờ nhịp 5 phút."""
+	if giao:
+		ngay = str(giao)[:10]
+		frappe.enqueue("vagabond.cua_don.keo_ngay", queue="short", enqueue_after_commit=True, job_id="vgb_keo_don_" + ngay, deduplicate=True, ngay=ngay)
+
+
+def keo_ngay(ngay):
+	from frappe.utils.file_lock import LockTimeoutError
+
+	from vagabond import van_don
+
+	try:
+		van_don._dong_bo_pancake(ngay, cho=van_don.CHO_KHOA_LICH)
+	except LockTimeoutError:
+		# Lượt kéo khác đang chạy; nhịp 5 phút kế tiếp sẽ lấy đơn này.
+		pass
+
+
+def _doi(r):
+	return t.hien(r.name, json.loads(r.du_lieu or "{}"), get_datetime(r.creation), get_datetime(r.modified))
+
+
+def doc(ma):
+	r = frappe.db.get_value(DT, str(ma or "").strip().upper(), ["name", "du_lieu", "creation", "modified"], as_dict=True)
+	return _doi(r) if r else None
+
+
+def tim(p):
+	"""Danh sách đơn ERP theo tham số của API Pancake: khoảng ngày giao, ngày cập nhật, ngày tạo, hoặc chữ tìm."""
+	dk, gt = [], []
+	cot = {"estimate_delivery_date": "giao_luc", "updated_at": "modified", "inserted_at": "creation"}.get(str(p.get("updateStatus") or ""), "creation")
+	if p.get("startDateTime"):
+		dk.append(cot + " >= %s")
+		gt.append(t.tu_unix_vn(p["startDateTime"]))
+	if p.get("endDateTime"):
+		# Pancake nhận mốc cuối tới hết giây đó.
+		dk.append(cot + " < date_add(%s, interval 1 second)")
+		gt.append(t.tu_unix_vn(p["endDateTime"]))
+	q = str(p.get("search") or "").strip()
+	if q:
+		so = "".join(c for c in q if c.isdigit())
+		if la_ma(q):
+			dk.append("name = %s")
+			gt.append(q.upper())
+		elif len(so) >= 8 and not any(c.isalpha() for c in q):
+			dk.append("(sdt like %s or sdt_nhan like %s)")
+			gt += ["%" + so[-9:]] * 2
+		else:
+			dk.append("ten_khach like %s")
+			gt.append("%" + q.replace("%", "") + "%")
+	if not dk:
+		return []
+	# Tìm theo chữ thì đủ một trang; theo khoảng ngày thì lấy hết, thiếu một đơn là bếp thiếu một bánh.
+	gioi_han = " limit %d" % max(1, min(cint(p.get("page_size") or 100), 200)) if q else ""
+	return [_doi(r) for r in frappe.db.sql("select name, du_lieu, creation, modified from `tab%s` where %s order by creation desc%s"
+		% (DT, " and ".join(dk), gioi_han), tuple(gt), as_dict=True)]
+
+
+# ---------------------------------------------------------------- tiền chuyển khoản
+
+def quet_tien(chi=None):
+	"""Mỗi 5 phút: dòng sao kê mang mã đơn ERP thì ghi số đã trả lên đơn, trang QR của khách chuyển sang
+	Đã thanh toán. Việc Pancake từng làm với tài khoản ảo. Chỉ ghi trên đơn, không lập chứng từ.
+	Đơn đã qua ngày giao NGAY_DO_TIEN ngày thì thôi dò. chi: danh sách mã đơn (ca kiểm)."""
+	from vagabond.ban_hang import _sepay_theo_don
+	from vagabond.lib import cfg
+
+	loc = {"trang_thai": ["not in", list(t.DA_HUY)], "giao_luc": [">=", add_days(nowdate(), -NGAY_DO_TIEN)]}
+	if chi is not None:
+		loc["name"] = ["in", list(chi) or [""]]
+	ds = [r.name for r in frappe.get_all(DT, filters=loc, fields=["name", "phai_tra", "da_tra"], order_by="creation desc",
+		limit_page_length=0) if r.da_tra < r.phai_tra - 0.5]
+	ra = 0
+	for i in range(0, len(ds), 100):
+		theo = _sepay_theo_don(cfg().pancake_shop_id or "0", ds[i:i + 100])
+		for ma, g in theo.items():
+			try:
+				ra += _ghi_tien(ma, g.get("gd") or [])
+				frappe.db.commit()
+			except Exception:
+				frappe.db.rollback()
+				frappe.log_error(title="Sổ đơn ERP: ghi tiền chuyển khoản", message=frappe.get_traceback())
+	return ra
+
+
+def _ghi_tien(ma, ten_gd):
+	gd = [{"name": r.name, "tien": (r.deposit or 0) - (r.withdrawal or 0), "luc": str(r.creation)[:19]} for r in frappe.get_all("Bank Transaction",
+		filters={"name": ["in", ten_gd or [""]]}, fields=["name", "deposit", "withdrawal", "creation", "description"],
+		order_by="creation asc", limit_page_length=0) if not t.nhieu_ma(r.description)]
+	frappe.db.sql("select name from `tab%s` where name=%%s for update" % DT, (ma,))
+	o = doc(ma)
+	than = t.ghi_ngan_hang(o or {}, gd)
+	if not o or not than:
+		return 0
+	tay = t.so(o.get("transfer_money"))
+	o = sua(ma, than)
+	if "transfer_money" in than:
+		frappe.get_doc({"doctype": "Comment", "comment_type": "Info", "reference_doctype": DT, "reference_name": ma,
+			"content": "Sao kê báo tiền về, trừ %s vào số chuyển khoản đã ghi trước để không cộng hai lần." % t.vnd(tay - than["transfer_money"])}).insert(ignore_permissions=True)
+	if o["con_thu"] <= 0:
+		for x in frappe.get_all("Vagabond Yeu Cau TT", filters={"ma_don": ma, "tinh_trang": "Cho thanh toan"}, pluck="name"):
+			frappe.db.set_value("Vagabond Yeu Cau TT", x, {"tinh_trang": "Da thanh toan", "tra_luc": now_datetime()})
+	return 1

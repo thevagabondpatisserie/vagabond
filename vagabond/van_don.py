@@ -237,7 +237,10 @@ def _mang():
 	"""
 	import requests
 
-	return requests
+	from vagabond import cua_don
+
+	# v965: API đơn đi qua cửa đơn; công tắc bỏ Pancake tắt thì cửa trả lại đúng requests.
+	return cua_don.qua(requests)
 
 
 def _lech_mui(duoi):
@@ -518,6 +521,9 @@ def _cod_tu_don(o, si):
 		if _pt_thu_tien_mat(si.get("vgb_pt_thanh_toan")) is False:
 			return 0.0
 		return flt(si.outstanding_amount or 0)
+	if o.get("so_don_erp"):
+		# Sổ đơn ERP tính sẵn: prepaid đã gồm mọi ô tiền, cộng lại là trừ hai lần.
+		return flt(o.get("con_thu"))
 	tong = flt(
 		o.get("total_price_after_sub_discount")
 		or o.get("total_price")
@@ -963,6 +969,22 @@ def _dong_bo_pancake(ngay=None, den=None, cho=1):
 		return ra
 
 
+def _keo_don_giao(c, k, dau, cuoi, loi):
+	"""Đơn giao trong khoảng, từ Pancake và sổ đơn ERP. v965: Pancake hỏng thì đơn nằm trong ERP vẫn sang
+	Vận đơn; đơn Pancake vắng ở lượt này không bị coi là huỷ (hàng đối chiếu theo mã lo)."""
+	from vagabond import cua_don
+
+	try:
+		return _keo_don(c, k, "estimate_delivery_date", dau, cuoi)
+	except Exception:
+		erp = cua_don.tim({"updateStatus": "estimate_delivery_date", "startDateTime": dau, "endDateTime": cuoi}) if cua_don.co_don() else []
+		if not erp:
+			raise
+		frappe.log_error(frappe.get_traceback().replace(k, "***"), "van_don: dong bo Pancake")
+		loi.append({"ma_don": "", "loi": "Pancake chưa trả dữ liệu. Lượt này chỉ lấy đơn nằm trong ERP."})
+		return erp
+
+
 def _dong_bo_pancake_ruot(ngay=None, den=None, don=None):
 	"""Ruot cua dong_bo_pancake, khong kiem quyen - de scheduler goi duoc.
 
@@ -980,7 +1002,7 @@ def _dong_bo_pancake_ruot(ngay=None, den=None, don=None):
 		cuoi = _khoang_unix(str(den))[1]
 	loi, doi_chieu = [], {}
 	try:
-		ds = _bo_sung_don_da_co(_keo_don(c, k, "estimate_delivery_date", dau, cuoi), ngay, c, k, loi, doi_chieu,
+		ds = _bo_sung_don_da_co(_keo_don_giao(c, k, dau, cuoi, loi), ngay, c, k, loi, doi_chieu,
 			den=den if den and str(den) > ngay else None)
 	except Exception:
 		frappe.log_error(frappe.get_traceback().replace(k, "***"), "van_don: dong bo Pancake")
