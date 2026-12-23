@@ -18,7 +18,7 @@ Ba luật:
 
 | Chỗ | Số đo |
 |---|---|
-| Bánh có bán trong 30 ngày | 168 mã, 55 mã chưa có công thức mặc định (có lẫn hàng mua về bán, bao bì, event, chưa phân loại) |
+| Bánh có bán trong 30 ngày | 168 mã, 55 mã chưa có công thức mặc định (chưa phân loại: có thể lẫn set, event) |
 | Món nước có bán trong 30 ngày | 89 mã, 32 mã chưa có công thức |
 | Bánh giữ tồn có bán | 141 mã, 34 mã không có phiếu sản xuất nào trong 30 ngày |
 | Bán thành phẩm bánh | 268 trên 291 mã có công thức, chỉ 22 mã có ghi sản xuất trong 30 ngày |
@@ -70,7 +70,12 @@ Anh Việt 23/12/2026: "Chặn bán khi không có công thức cũng ok đó". 
 
 **Một hàm quyết định duy nhất**, ví dụ `cong_ban.duoc_ban(ma)`, trả lời được hay không và lý do. Món phải có công thức khi là món tiệm tự làm.
 
-**Nhận ra món tiệm tự làm:** dùng ô Bếp phụ trách đang có, đọc qua `kho_san_xuat._bep_cua_mon` (món, rồi leo nhóm hàng). Món nước pha tại quầy xét theo nhóm món nước. Chưa cần ô mới, nhưng nhiều thành phẩm còn trống Bếp phụ trách, nên phải phân loại xong trước khi bật. Món không xác định được thì đưa vào danh sách cần phân loại, không tự chặn. Miễn: hàng mua về bán, bao bì, dịch vụ, phí giao, thẻ, topping lấy thẳng nguyên liệu.
+**Nhận ra món tiệm tự làm:** mặc định mọi mã bánh và nước bán ra đều phải có công thức, trừ mã được đánh dấu miễn.
+- Số đo 23/12: 87 mã bánh và nước có bán trong 30 ngày mà chưa có công thức, không mã nào từng có dòng nhập kho hay hoá đơn mua đã ghi sổ. Nghĩa là trong nhóm này chưa thấy hàng mua về bán.
+- Cờ được mua (`is_purchase_item`) không dùng làm dấu miễn được: 102 mã đang có công thức cũng bật cờ này.
+- Ô Bếp phụ trách để trống cũng không miễn được, vì `_bep_cua_mon` leo tiếp lên nhóm hàng (Codex, #978).
+- Dấu miễn: thêm một lựa chọn "Không qua bếp" vào chính ô Bếp phụ trách trên món, không thêm ô mới. Phép suy bếp ở máy chủ và ở app phải dừng tại lựa chọn này trước khi leo nhóm. Người có quyền danh mục đặt, có lưu vết.
+- Bao bì, dịch vụ, phí giao, thẻ miễn theo loại hàng của `danh_muc.LOAI_HANG`.
 
 **Thế nào là có công thức:** có bản đang dùng, đã ghi sổ, mặc định, và mọi bán thành phẩm bên trong cũng có công thức. Dòng giá 0 chỉ cảnh báo. Sửa công thức trên app không tạo khoảng trống vì `cong_thuc.ghi_so` đổi bản mặc định trong cùng một yêu cầu. Huỷ công thức trên Desk rồi mới nộp bản mới thì có khoảng trống: món đã từng có công thức được bán tiếp 24 giờ và báo bếp trưởng.
 
@@ -87,13 +92,15 @@ Anh Việt 23/12/2026: "Chặn bán khi không có công thức cũng ok đó". 
 |---|---|
 | Cổng còn sót cửa nào | Đơn sàn nhập tay, đã thêm ở mục 4 (Codex) |
 | Thêm món vào đơn đang mở | Kiểm phần tăng thêm, không miễn cả đơn (Codex) |
-| Phân biệt món tự làm | Ô Bếp phụ trách đang có, phân loại trước khi bật |
+| Phân biệt món tự làm | Mọi mã bánh, nước đều cần, trừ mã đặt "Không qua bếp" ở ô Bếp phụ trách (Codex) |
 | Khoảng trống khi sửa công thức | App không có, Desk có, cho 24 giờ |
 | Khoá chống trùng giấy và app | Số tờ cộng dòng, duyệt qua cửa hoàn tất, khoá theo lệnh (Codex) |
 | Phần đã có trong app | Đếm 10 món đã chọn theo giá trị, B4 thu gọn |
 | Ngưỡng giá nhập | Đề xuất 3 lần, thử trên phiếu cũ trước khi chốt |
 
-Còn mở: nguồn số cho đối chiếu cuối ngày (B2). Hướng: đọc sổ kho theo món và kho, phân theo loại chứng từ, không tính lại từ hoá đơn. Bill chưa trừ kho (Hoá đơn chưa trừ kho) phải tách thành một dòng riêng để không báo lệch giả.
+Nguồn số cho đối chiếu cuối ngày (B2), chia theo cách món được trừ kho (Codex):
+- **Món giữ tồn:** đọc sổ kho theo món và kho, phân theo loại chứng từ. Bill chưa trừ kho tách một dòng riêng để không báo lệch giả.
+- **Món không giữ tồn (nước):** sổ kho chỉ có nguyên liệu, vì phiếu xuất ghi mã nguyên liệu. Lượng bán lấy từ dòng hoá đơn, nối với phiếu xuất nguyên liệu qua `vgb_hd_tru_bu`. Không có số làm ra để so, nên chỉ kiểm bill nào chưa có phiếu xuất, không tính lại định mức.
 
 ## 6. Việc này không làm
 
