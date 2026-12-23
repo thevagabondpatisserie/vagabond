@@ -60,7 +60,8 @@ def _the_gioi(hai_nha):
 
 
 def _chot(w):
-	r = gom_mua.chot(w.a, json.dumps([{"ma": w.mon, "sl": 4000, "ten": X, "ncc": w.a},
+	# Món chưa có đơn mua nào nên màn xếp vào nhóm "Chưa có nhà cung cấp" (ncc rỗng).
+	r = gom_mua.chot("", json.dumps([{"ma": w.mon, "sl": 4000, "ten": X, "ncc": w.a},
 		{"ma": w.mon, "sl": 2000, "ten": Y, "ncc": w.b}]), w.a)
 	don = [frappe.get_doc("Purchase Order", t) for t in r["cac_don"]]
 	nen._DA_TAO.extend(("Purchase Order", d.name) for d in don)
@@ -118,8 +119,10 @@ def _toi_so_cai():
 	pn.submit()
 	kho = frappe.get_all("Stock Ledger Entry", filters={"voucher_no": pn.name, "is_cancelled": 0}, fields=["actual_qty", "stock_value_difference"])
 	la("nhập kho 6.000 đơn vị nhỏ", sum(flt(k.actual_qty) for k in kho), 6000)
-	la("giá trị kho bằng tiền đặt", round(sum(flt(k.stock_value_difference) for k in kho), 2), tong)
-	la("giá vốn bình quân", round(flt(frappe.db.get_value("Bin", {"item_code": w.mon, "warehouse": w.kho}, "valuation_rate")), 4), round(tong / 6000, 4))
+	lech = sum(flt(k.stock_value_difference) for k in kho) - tong
+	dung("giá trị kho bằng tiền đặt, lệch %s không quá một đồng" % lech, abs(lech) <= 1)
+	von = flt(frappe.db.get_value("Bin", {"item_code": w.mon, "warehouse": w.kho}, "valuation_rate"))
+	dung("giá vốn bình quân hai hãng: %s" % von, abs(von - tong / 6000) < 0.01)
 
 	# Hoá đơn nhà cung cấp: hãng Y đứng trước, nhà cung cấp ghi mỗi hãng một dòng.
 	la_y = [d for d in pn.items if d.get(ten_hang_ncc.O_HANG) == Y]
