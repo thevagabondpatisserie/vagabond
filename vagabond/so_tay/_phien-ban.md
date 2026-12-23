@@ -17,6 +17,18 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 Mới: Công thức món của điểm bán: máy tự đặt ô Không triển khai khi lưu (pha tại quầy để trống, Lab và Pastry chuyển sang thì tích), công thức đã duyệt được đặt lại một lần. | Món nước pha tại quầy trừ nguyên liệu theo công thức
 Việc Kế toán / Thu mua: Không cần Sửa đổi công thức món nước để tích ô Không triển khai. | Món nước pha tại quầy trừ nguyên liệu theo công thức
 
+## v991
+- Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
+- Nhận hàng đợt sau khi nhà cung cấp giao thiếu
+- Tên hàng ghi cỡ khác đơn vị đang khai của món
+- Gom yêu cầu mua thành đơn mua
+Mới: Một mã hàng mua được nhiều hãng. Màn Gom yêu cầu mua ghi sẵn hãng của lần mua gần nhất, đổi hãng hoặc mua hai hãng cùng lúc ngay dưới món. | Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
+Mới: Màn Nhập kho hiện tên hàng của nhà cung cấp dưới tên món để đếm đúng hãng đã đặt. | Nhận hàng đợt sau khi nhà cung cấp giao thiếu
+Mới: Khi gắn món cho hoá đơn mà hộp khác cỡ hộp đang khai, máy hỏi đúng quy cách để không nhập kho dư. | Tên hàng ghi cỡ khác đơn vị đang khai của món
+Mới: Ô số mua ở Gom yêu cầu mua và ô số ở Kế hoạch mua hàng tự thêm dấu chấm hàng nghìn khi gõ. | Gom yêu cầu mua thành đơn mua
+Việc Kế toán / Thu mua: Khi chốt đơn, nhìn dòng tên hàng dưới món; đúng hãng thì chốt luôn, khác thì bấm Đổi. | Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
+Việc Bếp / Kho: Đối chiếu tên hàng trên màn với nhãn trên thùng trước khi bấm nhận. | Nhận hàng đợt sau khi nhà cung cấp giao thiếu
+
 ## v989
 - Khách mới tại quầy: gõ số là có hồ sơ
 - Ưu đãi theo hạng thành viên tự áp vào hoá đơn

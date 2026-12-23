@@ -327,6 +327,8 @@ def chi_tiet(don):
 				"dong": r.name,
 				"ma": r.item_code,
 				"ten": r.item_name or r.item_code,
+				# v991: hãng và quy cách đã đặt, để Kho nhận đúng hàng.
+				"hang": r.get("vgb_hang_mua") or "",
 				"dvt": r.uom or r.stock_uom or "",
 				"kho": r.warehouse or d.get("set_warehouse") or "",
 				"sl_dat": dat,

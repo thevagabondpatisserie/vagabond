@@ -890,9 +890,12 @@ sdKhai('mau_zalo', 'scrMauZaloSoan', {
    phiếu xin mới, điền lại số cũ vào ô là sai. Chốt một nhóm chỉ tính là xong
    bản nháp khi không còn món đã sửa ở nhóm khác. */
 sdKhai('gom_mua', 'scrGomMua', {
-  ten: 'Gom yêu cầu mua', khongO: 1, lay: function () { return GM.d ? { sua: gmGiuSua(GM.sua, GM.d) } : null; },
-  dat: function (v) { gmKhoiPhuc = (v && v.sua) || null; },
-  tieuDe: function (v) { var n = v && v.sua ? Object.keys(v.sua).length : 0; return n ? n + ' món đã sửa số mua' : ''; },
+  ten: 'Gom yêu cầu mua', khongO: 1, lay: function () { return GM.d ? { sua: gmGiuSua(GM.sua, GM.d), hang: gmGiuSua(GM.hang, GM.d) } : null; },
+  dat: function (v) { gmKhoiPhuc = (v && v.sua) || null; gmKhoiPhucHang = (v && v.hang) || null; },
+  tieuDe: function (v) {
+    var n = v && v.sua ? Object.keys(v.sua).length : 0, k = v && v.hang ? Object.keys(v.hang).length : 0;
+    return [n ? n + ' món đã sửa số mua' : '', k ? k + ' món đã đổi hãng' : ''].filter(Boolean).join(', ');
+  },
   luu: [function (m, a) { return m === 'vagabond.gom_mua.chot' && !gmConSuaKhac(a); }]
 });
 /* v859 Kế hoạch mua hàng (70, sau 48): chỉ giữ số mua đã sửa của đúng mùa,

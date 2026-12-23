@@ -134,7 +134,7 @@ Máy gom yêu cầu mua đã gửi mà chưa duyệt, chia theo nhà cung cấp,
 1. Trang chủ, ô [[Thu mua]], bấm [[Gom yêu cầu mua]].
 2. Mỗi thẻ là một nhà cung cấp. Số mua điền sẵn bằng tổng số xin. Chip dưới tên món: ngày cần (đỏ là gấp), tồn Kho tổng, Đang chờ về, VAT.
 3. Bấm chip [[N phiếu xin]] để xem từng phiếu. Lọc bằng chip đầu màn hoặc ô tìm.
-4. Sửa ô số mua: mua chẵn thùng gõ nhiều hơn, chưa mua gõ 0. Số đã sửa máy tự lưu.
+4. Sửa ô số mua: mua chẵn thùng gõ nhiều hơn, chưa mua gõ 0. Số lẻ gõ dấu phẩy (7,5). Số đã sửa máy tự lưu.
 5. Bấm [[Chốt đơn N món]] cuối thẻ (Tạm tính đã cộng VAT) rồi [[Chốt đơn]]. Máy duyệt phiếu xin, lập và xác nhận đơn mua.
 6. Gửi đơn cho nhà cung cấp ở màn Đơn mua hàng như thường.
 
@@ -149,6 +149,32 @@ Máy gom yêu cầu mua đã gửi mà chưa duyệt, chia theo nhà cung cấp,
 - Số xin của nhân viên giữ nguyên, phần thu mua quyết nằm ở số duyệt. Gõ 0 là từ chối, máy ghi lý do "chưa mua đợt này".
 - Mua ít hơn tổng xin: phiếu cần sớm nhất được trước.
 - VAT theo mẫu thuế khai trên món; chip Món chưa khai VAT thì sửa món trước khi chốt.
+
+## Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
+Từ khoá: mua hãng nào, nhiều hãng một mã, đổi hãng, mua thêm hãng khác, tên hàng nhà cung cấp, quy cách, whipping, brand
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Gom yêu cầu mua (/gom-yeu-cau-mua) | [[Đổi]], [[＋ Mua thêm hãng khác]] |
+
+Dưới mỗi món ghi sẵn hãng của lần mua gần nhất: tên hàng, quy cách, giá, ngày mua.
+
+**Các bước**
+1. Đúng hãng rồi thì không bấm gì, chốt đơn như thường.
+2. Muốn hãng khác: bấm [[Đổi]], chọn tên hàng.
+3. Mua hai hãng cùng lúc: bấm [[＋ Mua thêm hãng khác]], gõ số cho hãng thêm. Hãng đầu tự trừ còn lại.
+4. Hai hãng của hai nhà cung cấp thì máy lập hai đơn, hộp xác nhận ghi tên từng nhà.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Số mua của hãng thêm đang trống hoặc lớn hơn số mua của món | Gõ lại số, hoặc bấm ✕ để bỏ hãng đó |
+| Tên hàng ... không còn trong danh sách | Bấm tải lại góc trên rồi chọn lại |
+
+**Lưu ý**
+- Bản in đơn đặt hàng gửi nhà cung cấp ghi tên hàng ngay dưới tên món. Kho thấy cùng tên đó khi nhận.
+- Số mua không chẵn hộp của hãng đã chọn thì đơn ghi theo gram hoặc ml, không ghi số hộp lẻ của cỡ khác.
+- Tên hàng lấy từ hoá đơn mua đã ghi sổ và tên trên hoá đơn đã gắn món. Hãng chưa mua lần nào thì chưa có: lần đầu ghi hãng vào ghi chú của đơn, lần sau máy tự có.
 
 ## Kế hoạch mua hàng cho bánh theo mùa
 Từ khoá: kế hoạch mua hàng, bánh mùa, bánh Tết, nguyên liệu cần mua, bán thành phẩm làm thêm, purchase plan

@@ -399,6 +399,10 @@ doc_events = {
 			# day thi ca nut ben app lan nut ben Desk deu chiu chung mot luat,
 			# va nhung duong minh chua biet cung bi chan luon.
 			"vagabond.he_so_chung_tu.kiem",
+			# v991: một mã nhiều hãng, điền tên hàng nhà cung cấp cho mọi đường lập đơn.
+			# Đặt ở validate vì cần đơn vị, hệ số ERPNext vừa điền để so cỡ hộp.
+			"vagabond.ten_hang_ncc.dien_don_mua",
+			"vagabond.ten_hang_ncc.ghi_mo_ta",
 		],
 		# v930 (anh Việt họp Kho 21/12/2026): món còn đơn cũ quá hẹn chưa giao thì
 		# nhắc khi ghi sổ đơn mới, mọi đường lập đơn; KHÔNG chặn (don_mua_cho.py).
@@ -1408,6 +1412,8 @@ after_migrate.append("vagabond.ma_chung_tu.dung")
 after_migrate.append("vagabond.kenh_zalo.don_tin_da_bo")
 # v975 (anh Việt 22/12/2026): ẩn ô Kho đích mặc định trên form công thức (BOM).
 after_migrate.append("vagabond.tru_nvl_cong_thuc.an_kho_dich")
+# v991 (anh Việt 23/12/2026): bản in đơn mua gửi nhà cung cấp ghi rõ hãng đang đặt.
+after_migrate.append("vagabond.ten_hang_ncc.them_vao_mau_in")
 del _dt_ma, _cu_ma, _dt_ma_ct, _dt_tt_ct
 
 # v701 (nhân sự đợt 1b): nhân viên đã nghỉ quá số ngày giữ trong Cài đặt nhân sự thì xoá
