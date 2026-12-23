@@ -12,6 +12,7 @@ from unittest.mock import patch
 import frappe
 
 from vagabond import ban_hang, cong_no, diem_ban, nhap_khach, thanh_vien
+from vagabond.hang_tang_so_cai import tai_khoan
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, khong_nem, la
 from vagabond.khung.kiem_that.thu_cua_thue_243 import _mon
@@ -34,14 +35,24 @@ def _khach(so):
 
 
 def _mau_thue():
-	return [frappe.get_all("Sales Taxes and Charges Template", fields=["name", "is_default", "modified"], order_by="name"),
+	return [frappe.get_all("Sales Taxes and Charges Template", filters={"title": ["not like", "KT989-%"]}, fields=["name", "is_default", "modified"], order_by="name"),
 		frappe.db.sql("select field, value from tabSingles where doctype='Accounts Settings' order by field")]
 
 
 def _lap(**k):
-	# Ca không hỏi về thuế nên KHÔNG gọi _nen của #243: hàm đó đổi Accounts Settings
-	# và mẫu thuế mặc định có sẵn (Codex #967, luật bench).
+	# KHÔNG gọi _nen của #243: hàm đó đổi Accounts Settings và mẫu thuế mặc định có
+	# sẵn (Codex #967, luật bench). Mẫu thuế của ca KHÔNG đặt mặc định, vì ERPNext sẽ
+	# tắt mặc định của mẫu khác; chỉ câu hỏi "mẫu mặc định là gì" được trả bằng mẫu này.
 	ct = nen.cong_ty()
+	mau = frappe.get_doc(dict(doctype="Sales Taxes and Charges Template", title="KT989-" + frappe.generate_hash(length=8),
+		company=ct, is_default=0, taxes=[dict(charge_type="On Net Total", account_head=tai_khoan(ct, "33311", "Liability"),
+			description="VAT đã gồm giá", rate=8, included_in_print_rate=1)]))
+	mau.insert(ignore_permissions=True)
+	nen._DA_TAO.append((mau.doctype, mau.name))
+	doc_goc = frappe.get_all
+
+	def doc(dt, *a, **kw):
+		return [mau.name] if dt == mau.doctype else doc_goc(dt, *a, **kw)
 	mon = _mon("")
 	# Khách lẻ dùng chung GIẢ của riêng ca, không mượn khách có sẵn trên site.
 	so_le = _so_la()
@@ -51,7 +62,8 @@ def _lap(**k):
 	k.setdefault("quay", (diem_ban.diem_cua_nguon(k["nguon"]) or [""])[0])
 
 	def lam():
-		with patch.object(ban_hang, "_cong_ty", return_value=ct), patch.object(ban_hang, "_khach_le", return_value=le):
+		with patch.object(ban_hang, "_cong_ty", return_value=ct), patch.object(ban_hang, "_khach_le", return_value=le), \
+				patch.object(frappe, "get_all", doc):
 			return ban_hang.tao_don_tay(ma_don="KT989-" + frappe.generate_hash(length=8),
 				items=[dict(item_code=mon, qty=1, rate=50000)], tam_tinh=1, **k)
 	ra = khong_nem("lưu hoá đơn quầy", lam) or {}
