@@ -734,6 +734,24 @@ Từ khoá: duyệt hồ sơ, hồ sơ chưa gửi, duyệt hết, duyệt theo 
 - Tài khoản nhận lương: tên ngân hàng kiểu iPOS (ví dụ TPBank) được đổi về đúng tên trong danh mục khi mở và lưu. Ngân hàng hoặc số tài khoản đã duyệt mà gõ khác thì hệ thống giữ nguyên và báo rõ ô nào.
 - Bấm lại không duyệt lần hai.
 
+## Chấm công, đồng ý dữ liệu chấm công
+Từ khoá: đồng ý dữ liệu chấm công, không đồng ý ghi mạng, không đồng ý đăng ký thiết bị, bật lại đồng ý, mỗi lượt chấm chờ duyệt
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Nhân sự, Chấm công (/cham-cong) | [[Xem lại lựa chọn]], [[Lưu lựa chọn]] |
+
+Ai chọn không đồng ý một mục (ảnh khuôn mặt, vị trí và mạng, thiết bị) thì vẫn chấm công được, nhưng mỗi lượt chờ quản lý xác nhận.
+
+**Các bước**
+1. Mở Chấm công. Có thẻ "Mỗi lượt chấm đang chờ quản lý xác nhận" thì bấm [[Xem lại lựa chọn]].
+2. Đọc lại, bật mục mình đồng ý, bấm [[Lưu lựa chọn]]. Không muốn đổi thì bấm [[Giữ như cũ]].
+
+**Lưu ý**
+- Thẻ chỉ hiện với người đang tắt một mục mà Cài đặt chấm công cần tới.
+- Đồng ý hay không là quyền của từng người, quản lý không bật thay.
+- Lượt đã chờ duyệt trước đó vẫn phải duyệt ở Cấp quản lý duyệt đơn.
+
 ## Chấm công: vào ca, ra ca
 Từ khoá: chấm công, vào ca, ra ca, wifi công ty, định vị, chụp ảnh, thiết bị mới
 
@@ -1015,6 +1033,7 @@ Từ khoá: cấp quản lý duyệt đơn, duyệt yêu cầu, duyệt nghỉ, 
 - Ô này trước tên là Duyệt.
 - Dòng đỏ xin quá số ngày còn chỉ hiện khi Cài đặt đã tắt luật chặn hết phép; khi đó người duyệt quyết.
 - Tệp xuất có cột Lý do.
+- Đơn Xác nhận lượt chấm ghi rõ lý do. "Điện thoại không lấy được định vị": nhờ người chấm bật định vị cho trình duyệt. "Đứng cách ... khoảng 2,3 km": người chấm ở xa điểm làm lúc bấm.
 
 ## Xếp lịch làm việc theo tuần
 Từ khoá: xếp lịch, xếp ca, chép tuần trước, gửi lịch, ca thiếu người, tất cả bộ phận, gắn ca
@@ -1122,7 +1141,7 @@ Từ khoá: wifi đổi, địa chỉ mạng đổi, chấm ngoài vị trí, gh
 |---|---|---|
 | Kế toán, giám đốc, người có vai Cài đặt nhân sự | Nhân sự, Cài đặt chấm công, nhóm Điểm làm (/cai-dat-cham-cong) | [[Thêm mạng này]], [[Dời ghim về chỗ này]] |
 
-Nhà mạng hay đổi địa chỉ mạng của Wifi tiệm khi khởi động lại modem. Khi đó chip Wifi không khớp; người nào điện thoại không lấy được định vị (trong nhà, tầng trệt) sẽ rơi vào hàng chờ duyệt "chấm ngoài vị trí".
+Nhà mạng hay đổi địa chỉ mạng của Wifi tiệm khi khởi động lại modem. Khi đó chip Wifi không khớp; người nào điện thoại không lấy được định vị (trong nhà, tầng trệt) sẽ rơi vào hàng chờ duyệt.
 
 **Các bước**
 1. Mỗi sáng 08:15 máy đọc lượt chấm 7 ngày qua. Thấy vấn đề thì báo nhóm Zalo đã tích tin "Điểm làm cần sửa mạng hoặc vị trí (08:15)", mỗi vấn đề báo một lần.

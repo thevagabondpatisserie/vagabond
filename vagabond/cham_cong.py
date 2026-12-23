@@ -636,6 +636,37 @@ CAU_MANG_LECH = "Mạng đang dùng chưa có trong danh sách Wifi của điể
 CAU_TB_MOI = "Thiết bị mới. Bấm chấm công để gửi quản lý duyệt thiết bị."
 CAU_TB_CHO = "Thiết bị mới đang chờ quản lý duyệt."
 
+def cach_chu(m):
+	"""THUẦN: khoảng cách cho người đọc: 180 m, 2,3 km."""
+	return "%d m" % round(m) if m < 995 else ("%.1f km" % (m / 1000.0)).replace(".", ",")
+
+
+def ly_do_ngoai(kiem, co_vi_tri, gan):
+	"""THUẦN (v978, anh Việt 23/12/2026): lý do lượt chấm phải chờ xác nhận khi mạng, vị trí không khớp.
+	Trước đây mọi trường hợp đều ghi "chấm ngoài vị trí": điện thoại không lấy được định vị trông y
+	như người đứng xa, quản lý không biết đường duyệt. gan: (mét, điểm gần nhất) hoặc None."""
+	ld = []
+	if kiem in ("wifi_dinh_vi", "wifi"):
+		ld.append("không đúng Wifi công ty")
+	if kiem in ("wifi_dinh_vi", "dinh_vi"):
+		if not co_vi_tri:
+			ld.append("điện thoại không lấy được định vị")
+		elif gan:
+			ld.append("đứng cách %s khoảng %s" % (gan[1].get("ten") or "điểm làm", cach_chu(gan[0])))
+		else:
+			ld.append("điểm làm chưa khai vị trí")
+	return ", ".join(ld)
+
+
+def dong_y_tat(dy, cd):
+	"""THUẦN (v978): mục đồng ý đang tắt làm MỌI lượt chấm phải chờ quản lý xác nhận, theo cài đặt
+	đang dùng. Mục tắt mà cài đặt không cần tới thì không kể. Chưa trả lời lời đồng ý thì rỗng (màn hỏi)."""
+	if not dy:
+		return []
+	can = {"anh": cd.get("chup_anh"), "vi_tri": cd.get("kiem") in ("wifi_dinh_vi", "wifi", "dinh_vi"), "thiet_bi": cd.get("chi_thiet_bi")}
+	return [k for k in O_DONG_Y if can[k] and not dy.get(k)]
+
+
 def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y):
 	"""THUẦN: ba điều kiện trước khi bấm. diem_ds: các điểm làm đang được chấm (điểm của ca, hoặc
 	mọi điểm khi Chấm ở điểm khác bật). tb_tt: dung / moi / cho / tu_choi / khong_dung.
@@ -643,6 +674,7 @@ def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y):
 	nhưng phải quản lý xác nhận, "chan": câu chặn hoặc ""}."""
 	dk = []
 	diem_khop, ly_do_duyet = "", []
+	gan = None
 	dung_wifi = cd["kiem"] in ("wifi_dinh_vi", "wifi")
 	dung_dv = cd["kiem"] in ("wifi_dinh_vi", "dinh_vi")
 	khong_dong_y_vt = not (dong_y or {}).get("vi_tri")
@@ -668,7 +700,6 @@ def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y):
 		elif vi_do is None or kinh_do is None:
 			dk.append({"k": "vi_tri", "ok": 0, "chu": "Đúng vị trí", "cach": "Chưa lấy được vị trí. Bật định vị cho trình duyệt rồi bấm lại."})
 		else:
-			gan = None
 			for d in diem_ds:
 				if d.get("vi_do") is None:
 					continue
@@ -702,7 +733,7 @@ def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y):
 	chan = ""
 	if sai_mang_vt and not khong_dong_y_vt:
 		if cd["ngoai_vi_tri_cho_duyet"]:
-			ly_do_duyet.append("chấm ngoài vị trí")
+			ly_do_duyet.append(ly_do_ngoai(cd["kiem"], vi_do is not None and kinh_do is not None, gan))
 		else:
 			chan = sai_mang_vt[0]["cach"]
 	tb = [x for x in dk if x["k"] == "thiet_bi" and not x["ok"]]
@@ -1704,7 +1735,7 @@ def cua_toi(tb=None):
 			"vao": str(luc(ca.vao_luc) or "")[11:16], "diem": ca.diem, "phat_sinh": int(ca.phat_sinh or 0)} if ca else None,
 		"gio_chuan_ps": gio_mot_cong_ps(cd), "ps_thang": ps_thang_cua(hs.nhan_vien, hn, cd, bg),
 		"dk": dk["dk"], "chan": cm["chan"], "gui_tb": cm["gui_tb"], "cho_duyet": dk["cho_duyet"],
-		"dong_y": dy, "phien_ban_dong_y": PHIEN_BAN_DONG_Y, "chup_anh": cd["chup_anh"] and bool((dy or {}).get("anh")),
+		"dong_y": dy, "dong_y_tat": dong_y_tat(dy, cd), "phien_ban_dong_y": PHIEN_BAN_DONG_Y, "chup_anh": cd["chup_anh"] and bool((dy or {}).get("anh")),
 		"anh_dang_ky": anh_dk.get("anh_dang_ky_tt") or "",
 		"gan_day": [_cho_man_dong(r, t, hn) for r, t in reversed(tinh) if t["k"] not in ("sap_toi",)][:7],
 		"tb_tt": tb_tt, "kiem": cd["kiem"], "viec": _viec_cua_ca(hs, [x for x in (ca, nut.get("ca2")) if x], bg),
@@ -1871,7 +1902,7 @@ def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None):
 		from vagabond import yeu_cau_ns as yc
 		yc.tao_xac_nhan_luot(luot, hs)
 	return {"ok": 1, "loai": luot.loai, "lich_ca": lich, "luc": str(bg)[11:16], "cho_xac_nhan": 1 if cho_xn else 0,
-		"noi_tiep": 1 if r2 else 0}
+		"ly_do": luot.ly_do_xac_nhan or "", "noi_tiep": 1 if r2 else 0}
 
 
 CAU_DA_GUI_TB = "Đã gửi quản lý duyệt điện thoại này. Quản lý duyệt xong, bấm chấm công lại."

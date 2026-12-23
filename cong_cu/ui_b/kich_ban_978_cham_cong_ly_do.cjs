@@ -1,0 +1,20 @@
+/* v978: màn Chấm công có thẻ mục đồng ý đang tắt, màn mở lại lựa chọn, đơn chờ duyệt ghi rõ lý do. Dữ liệu bịa.
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_978_cham_cong_ly_do.cjs --che-do bat --khung 390x844 --ra /tmp/anh978
+ */
+'use strict';
+var ns = require('./kich_ban_nhan_su.cjs');
+function lay(t) { return JSON.parse(JSON.stringify(ns.filter(function (m) { return m.ten === t; })[0].du_lieu)); }
+function moCua(t) { return ns.filter(function (m) { return m.ten === t; })[0].mo; }
+var cc = lay('cham-cong'), dy = lay('duyet-ns');
+Object.assign(cc['vagabond.cham_cong.cua_toi'].message, { dong_y: { anh: 1, vi_tri: 0, thiet_bi: 0 }, dong_y_tat: ['vi_tri', 'thiet_bi'], chan: '', dk: [
+  { k: 'wifi', ok: 0, chu: 'Wifi công ty', cach: 'Bạn chưa đồng ý ghi địa chỉ mạng: lượt chấm chờ quản lý xác nhận.' },
+  { k: 'vi_tri', ok: 0, chu: 'Đúng vị trí', cach: '' }, { k: 'thiet_bi', ok: 0, chu: 'Thiết bị đúng', cach: '' }] });
+var LD = ['Ra ca lúc 22:33: không đúng Wifi công ty, điện thoại không lấy được định vị', 'Ra ca lúc 15:10: không đúng Wifi công ty, đứng cách Điểm Mẫu khoảng 2,3 km'];
+var ds = dy['vagabond.yeu_cau_ns.ds_duyet'].message.dong;
+ds.slice(0, 2).forEach(function (x, i) { Object.assign(x, { loai: 'xac_nhan', nhom: 'cham_cong', ten_loai: 'Xác nhận lượt chấm', ly_do: LD[i], tom_tat: '', phu: '', canh_bao: '', co_anh: 1, luot_cham: 'LC' + i, tt: 'Chờ duyệt', mau: 'y' }); });
+async function cuon(t) { await t.evaluate(function () { var e = document.querySelector('[data-ccdythe]'); if (e) e.scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(300); }
+module.exports = [
+  { ten: 'v978-the', cho: '.gwrap', du_lieu: cc, mo: async function (t) { await moCua('cham-cong')(t); await t.waitForTimeout(600); await cuon(t); } },
+  { ten: 'v978-lua-chon', cho: '.gwrap', du_lieu: cc, mo: async function (t) { await moCua('cham-cong')(t); await t.waitForTimeout(600); await t.click('[data-ccdysua]'); await t.waitForTimeout(400); } },
+  { ten: 'v978-duyet', cho: '.gwrap', du_lieu: dy, mo: moCua('duyet-ns') }
+];

@@ -239,6 +239,14 @@ def _cham():
 				dung("ngoài mạng công ty phải bị chặn", False)
 			except frappe.ValidationError:
 				frappe.clear_messages()
+			# v978: bật chờ duyệt thì lượt vẫn ghi; lý do trên lượt, trên đơn chờ duyệt và trên biên nhận là một câu.
+			cd.update({"ngoai_vi_tri_cho_duyet": 1, "kiem": "wifi_dinh_vi"})
+			r = cc._cham(ho, dy, cd, tb, None, None, None, "Máy thử", bay_gio="%s 12:05:00" % mai)
+			cau = "không đúng Wifi công ty, điện thoại không lấy được định vị"
+			la("lượt ghi, chờ xác nhận, biên nhận có lý do", (r["ok"], r["cho_xac_nhan"], r["ly_do"]), (1, 1, cau))
+			dc = frappe.get_all(yc.DT, filters={"nhan_vien": nv[0], "loai": "xac_nhan"}, fields=["ly_do", "luot_cham"])
+			la("đơn chờ duyệt ghi đúng lý do", [x.ly_do for x in dc], ["Ra ca lúc 12:05: " + cau])
+			la("lượt chấm ghi đúng lý do", frappe.db.get_value(cc.DT_LUOT, dc[0].luot_cham, "ly_do_xac_nhan"), cau)
 
 
 @ca("v703 yêu cầu và duyệt trên ERPNext thật: không tự duyệt; quản lý khác duyệt Xin đi muộn thì ca không tính muộn; Đổi ca qua người nhận và hai cấp thì đổi đúng người hai dòng lịch; Từ chối phải có lý do")

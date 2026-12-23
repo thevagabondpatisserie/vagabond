@@ -156,6 +156,16 @@ var CC_DONG_Y = [
   { k: 'thiet_bi', t: 'Đồng ý đăng ký thiết bị chấm công', p: 'Chỉ chấm trên điện thoại đã đăng ký; đổi máy thì quản lý duyệt.' }
 ];
 var ccDy = null;
+/* THUẦN. v978 (anh Việt 23/12/2026): lời đồng ý chỉ hỏi một lần, ai lỡ tắt một mục thì mọi lượt chấm sau đó
+   đều chờ quản lý mà không có chỗ bật lại. Thẻ nói mục nào đang tắt, kèm nút mở lại đúng màn đồng ý. */
+var CC_DY_TEN = { anh: 'chụp ảnh khuôn mặt', vi_tri: 'ghi vị trí và địa chỉ mạng', thiet_bi: 'đăng ký thiết bị' };
+function ccTheDongY(kq) {
+  var ds = (kq.dong_y_tat || []).filter(function (x) { return CC_DY_TEN[x]; });
+  if (!ds.length) return '';
+  return '<div class="card" data-ccdythe="1" style="padding:12px 16px"><div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">Mỗi lượt chấm đang chờ quản lý xác nhận</div>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px;line-height:1.5">Vì bạn đã chọn không đồng ý: ' + h(ds.map(function (x) { return CC_DY_TEN[x]; }).join(', ')) + '. Đổi lựa chọn được bất cứ lúc nào.</div>' +
+    '<button type="button" class="btn gh" data-ccdysua="1" style="margin:10px 0 0;min-height:44px">Xem lại lựa chọn</button></div>';
+}
 
 function ccVeDongY() {
   var kq = ccKq, st = ccDy || (ccDy = { anh: 1, vi_tri: 1, thiet_bi: 1, mo: 0 });
@@ -164,7 +174,7 @@ function ccVeDongY() {
     ['Dùng để', 'Chấm công, tính công, tính lương, thưởng và giải quyết khiếu nại về công. Không dùng cho việc khác.'],
     ['Ai được xem', 'Quản lý trực tiếp, Kế toán phụ trách lương và giám đốc. Phòng Nhân sự chỉ nhận bảng tổng hợp công, không nhận ảnh hay vị trí.'],
     ['Lưu bao lâu', 'Ảnh mỗi lần chấm lưu theo Cài đặt nhân sự rồi xoá. Ảnh đăng ký và thiết bị xoá khi nghỉ việc. Giờ công lưu theo thời hạn pháp luật yêu cầu.'],
-    ['Quyền của bạn', 'Xem lại ảnh và giờ của mình; yêu cầu sửa bằng Bổ sung công; rút lại sự đồng ý bất cứ lúc nào bằng cách báo quản lý hoặc Kế toán.'],
+    ['Quyền của bạn', 'Xem lại ảnh và giờ của mình; yêu cầu sửa bằng Bổ sung công; rút lại sự đồng ý bất cứ lúc nào bằng cách báo quản lý hoặc Kế toán. Mục đang tắt thì bật lại được ngay trên màn Chấm công.'],
     ['Nếu không đồng ý', 'Bạn vẫn chấm công được, không bị trừ lương hay kỷ luật. Mỗi lượt chấm khi đó được quản lý xác nhận.']
   ];
   var html = '<div class="card" style="padding:16px"><div style="font-size:17px;font-weight:700;color:var(--ui-ink,#101828)">Đồng ý dữ liệu chấm công</div>' +
@@ -176,9 +186,11 @@ function ccVeDongY() {
     '<div class="card" style="padding:4px 16px">' + CC_DONG_Y.map(function (x) {
       return ccCongTac('data-ccdy="' + x.k + '"', st[x.k], x.t, x.p);
     }).join('') + '</div><div style="height:20px"></div>';
-  var k = frame('Chấm công', html, { footer: '<button type="button" class="btn" data-ccdyok="1" style="min-height:48px">Xác nhận và tiếp tục</button>' });
+  var ok = '<button type="button" class="btn" data-ccdyok="1" style="min-height:48px' + (st.sua ? ';flex:1;margin:0' : '') + '">' + (st.sua ? 'Lưu lựa chọn' : 'Xác nhận và tiếp tục') + '</button>';
+  var k = frame('Chấm công', html, { footer: st.sua ? '<div style="display:flex;flex-direction:row;gap:8px"><button type="button" class="btn gh" data-ccdythoi="1" style="flex:1;margin:0;min-height:48px">Giữ như cũ</button>' + ok + '</div>' : ok });
   ccGanBam(k, async function (e) {
     var t;
+    if (e.target.closest('[data-ccdythoi]')) { ccDy = null; ccVe(); return; }
     if (e.target.closest('[data-ccdymo]')) { st.mo = 1; ccVeDongY(); return; }
     if ((t = e.target.closest('[data-ccdy]'))) { var kk = t.getAttribute('data-ccdy'); st[kk] = +st[kk] ? 0 : 1; ccVeDongY(); return; }
     if (e.target.closest('[data-ccdyok]')) {
@@ -284,7 +296,7 @@ function ccVe() {
       conViec ? '<div style="font-size:14px;color:#b42318;margin-top:10px;line-height:1.5">Xong hết việc của ca mới Ra ca được. Còn ' + conViec + ' việc ở ngay dưới.</div>' :
       (cach.length ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:10px;line-height:1.5">' + h(cach[0]) + '</div>' :
         '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:10px">' + (+kq.chup_anh ? (ra ? 'Chụp ảnh để chấm công ra ca.' : 'Chụp ảnh để chấm công vào ca.') : 'Bấm nút là xong.') + '</div>')) + '</div>';
-  dau = ccNhacHs(kq.nhac_hs) + dau;
+  dau = ccNhacHs(kq.nhac_hs) + dau + ccTheDongY(kq);
   var anhDk = '';
   if (+kq.chup_anh && kq.anh_dang_ky !== 'Đã duyệt' && kq.anh_dang_ky !== 'Chờ duyệt') {
     anhDk = '<div class="card" style="padding:12px 16px;display:flex;flex-direction:row;align-items:center;gap:12px"><div style="flex:1;min-width:0">' +
@@ -396,7 +408,7 @@ function ccBienNhan(r, viec) {
   r = r || {};
   /* v913: máy mới vừa gửi quản lý duyệt, lượt chấm CHƯA ghi. */
   if (+r.cho_tb) return r.chu || 'Đã gửi quản lý duyệt điện thoại này. Quản lý duyệt xong, bấm chấm công lại.';
-  var cxn = +r.cho_xac_nhan ? ' Chờ quản lý xác nhận.' : '';
+  var cxn = +r.cho_xac_nhan ? ' Chờ quản lý xác nhận' + (r.ly_do ? ': ' + r.ly_do : '') + '.' : '';
   if (+r.lap) {
     var vuaRa = r.loai === 'Ra ca', muonRa = viec === 'ra';
     var lucCu = r.luc ? ' lúc ' + r.luc : '';
@@ -418,6 +430,11 @@ async function ccBam(e) {
   if (e.target.closest('[data-cclich]')) { go(scrLlv); return; }
   var nhacHs = e.target.closest('[data-ccnhachs]');
   if (nhacHs) { var maHs = nhacHs.getAttribute('data-ccnhachs'); go(function () { return scrHsns(maHs); }); return; }
+  if (e.target.closest('[data-ccdysua]')) {
+    var dyc = kq.dong_y || {};
+    ccDy = { anh: +dyc.anh || 0, vi_tri: +dyc.vi_tri || 0, thiet_bi: +dyc.thiet_bi || 0, mo: 0, sua: 1 };
+    ccVeDongY(); return;
+  }
   if (e.target.closest('[data-ccdk]')) { dkS.tuan = ''; go(scrDkCa); return; }
   if (e.target.closest('[data-ccvdx]')) { cvMoDaXong(); return; }
   if (e.target.closest('[data-ccbs]')) { go(function () { return scrYc('bo_sung', null); }); return; }

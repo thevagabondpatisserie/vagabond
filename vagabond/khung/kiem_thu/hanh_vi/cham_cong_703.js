@@ -119,6 +119,36 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     bang('chưa chấm', goiCua(m, 'vagabond.cham_cong.cham').length, 0);
   });
 
+  await ca('v978 mục đồng ý lỡ tắt: thẻ nói đúng mục, mở lại màn đồng ý GIỮ lựa chọn cũ (không tự bật), Giữ như cũ không gửi gì, bật rồi Lưu thì gửi đúng ba ô', async function () {
+    var kq = { co_ho_so: 1, dong_y: { anh: 1, vi_tri: 0, thiet_bi: 0 }, dong_y_tat: ['vi_tri', 'thiet_bi'], nut: { viec: 'vao', chu: 'Vào ca' }, bay_gio: '2026-12-23 08:00', dk: [] };
+    TRA_THEO = { 'vagabond.cham_cong.cua_toi': function () { return kq; }, 'vagabond.cham_cong.dong_y': function (ts) {
+      kq.dong_y = { anh: ts.anh, vi_tri: ts.vi_tri, thiet_bi: ts.thiet_bi }; kq.dong_y_tat = ts.thiet_bi ? [] : ['thiet_bi']; return kq.dong_y; } };
+    var m = dungMoi([]);
+    function o(k) { return m.khung.querySelectorAll('[data-ccdy="' + k + '"]')[0].getAttribute('aria-checked'); }
+    await m.g.scrCc(); await tick();
+    var the = chu(q(m, '[data-ccdythe]'));
+    dung('thẻ nói đúng hai mục', the.indexOf('ghi vị trí và địa chỉ mạng, đăng ký thiết bị') >= 0 && the.indexOf('khuôn mặt') < 0);
+    bam(q(m, '[data-ccdysua]')); await tick();
+    bang('giữ lựa chọn cũ', [o('anh'), o('vi_tri'), o('thiet_bi')], ['true', 'false', 'false']);
+    bam(q(m, '[data-ccdy="vi_tri"]')); await tick();
+    bam(q(m, '[data-ccdythoi]')); await tick();
+    dung('về màn Chấm công', !!q(m, '[data-cccham]'));
+    bang('chưa gửi gì', goiCua(m, 'vagabond.cham_cong.dong_y').length, 0);
+    bam(q(m, '[data-ccdysua]')); await tick();
+    bang('lần mở sau không dính lựa chọn đã bỏ', o('vi_tri'), 'false');
+    bam(q(m, '[data-ccdy="vi_tri"]')); await tick();
+    bam(q(m, '[data-ccdy="thiet_bi"]')); await tick();
+    bam(q(m, '[data-ccdyok]')); await tick(); await tick();
+    bang('gửi ba ô', goiCua(m, 'vagabond.cham_cong.dong_y').map(function (x) { return x.ts; }), [{ anh: 1, vi_tri: 1, thiet_bi: 1 }]);
+    dung('hết thẻ nhắc, có nút chấm', !q(m, '[data-ccdythe]') && !!q(m, '[data-cccham]'));
+  });
+
+  await ca('v978 biên nhận chờ xác nhận nói lý do để người chấm tự sửa', async function () {
+    var m = dungMoi([]);
+    bang('có lý do', m.g.ccBienNhan({ ok: 1, loai: 'Vào ca', luc: '08:00', cho_xac_nhan: 1, ly_do: 'điện thoại không lấy được định vị' }, 'vao'), 'Vào ca lúc 08:00. Chờ quản lý xác nhận: điện thoại không lấy được định vị.');
+    bang('không chờ thì không nói', m.g.ccBienNhan({ ok: 1, loai: 'Vào ca', luc: '08:00', cho_xac_nhan: 0, ly_do: '' }, 'vao'), 'Vào ca lúc 08:00.');
+  });
+
   await ca('chấm công: nút Vào ca, ba chip điều kiện, chip đỏ có cách xử lý; bấm thì gửi mã thiết bị; bị chặn thì không gọi máy chủ', async function () {
     var kq = { co_ho_so: 1, dong_y: { anh: 0, vi_tri: 0, thiet_bi: 1 }, nut: { viec: 'vao', chu: 'Vào ca' }, bay_gio: '2026-12-01 05:52',
       ca: { ma: 'L1', ten_ca: 'Full Sáng', gio: '06:00 - 14:30', ten_ngay: 'Hôm nay 01/12', diem: 'Điểm Mẫu' }, chup_anh: 0, kiem: 'wifi_dinh_vi',

@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v978
+- Chấm công, đồng ý dữ liệu chấm công
+- Duyệt yêu cầu nhân sự
+Mới: Lượt chấm chờ duyệt ghi rõ lý do: điện thoại không lấy được định vị, hay đứng cách điểm làm bao xa. | Duyệt yêu cầu nhân sự
+Mới: Ai lỡ chọn không đồng ý ghi vị trí, thiết bị thì đổi lại được ngay trên màn Chấm công, nút Xem lại lựa chọn. | Chấm công, đồng ý dữ liệu chấm công
+
 ## v974
 - Xem, gửi thử và tạo mẫu tin Zalo
 Mới: Màn Mẫu tin Zalo: xem mẫu nào Zalo đã duyệt, gửi thử một tin, soạn mẫu mới và gửi duyệt ngay trong app, không phải đăng nhập trang Zalo. | Xem, gửi thử và tạo mẫu tin Zalo
