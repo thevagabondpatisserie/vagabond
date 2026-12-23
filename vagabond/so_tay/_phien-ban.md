@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v977
+- Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
+Mới: Hệ thống rà mọi hồ sơ thanh toán chờ giám đốc duyệt, nêu điểm bất thường, xếp ba nhóm và có một nút duyệt cả nhóm Nên duyệt. | Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
+- Lô chi MB: MB trừ cả lô một dòng sao kê
+Sửa: Hồ sơ nằm trong lô MB trừ gộp một dòng: nút Ghi nhận đã thanh toán và Dò SePay ngay trong hồ sơ nay nhận ra tiền của lô, không còn báo chưa thấy giao dịch. | Lô chi MB: MB trừ cả lô một dòng sao kê
+
 ## v976
 - In giấy cho bếp
 Mới: Giấy bếp in đen trắng vẫn rõ, ô bắt buộc viền đậm ★. Đơn vị in sẵn: gram, cái, ô đánh dấu gram hoặc cái; phiếu cân mẻ có ô số cái từng size 12 đến 20. | In giấy cho bếp

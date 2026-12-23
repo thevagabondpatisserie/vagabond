@@ -1753,6 +1753,29 @@ Trước đây: duyệt từng APP. Từ nay: duyệt cả đợt một lần; g
 - Không ghi sổ gì ở bước này: ghi sổ khi kế toán xác nhận đã chuyển tiền trên APP như cũ.
 
 
+## Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
+Từ khoá: rà hồ sơ, giám đốc duyệt, duyệt APP, duyệt nhiều hồ sơ, hồ sơ bất thường, nên duyệt, cần xem, chưa nên duyệt
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc | Việc cần làm > nhóm Chờ giám đốc duyệt | [[Xem kết quả và duyệt]] |
+
+Hệ thống rà từng hồ sơ thanh toán Kế toán đã ký, xếp ba nhóm. Giám đốc vẫn là người bấm duyệt.
+
+**Các bước**
+1. Mở Việc cần làm, bấm [[Xem kết quả và duyệt]] ở đầu nhóm Chờ giám đốc duyệt.
+2. Nhóm Nên duyệt: bấm nút [[Duyệt ... hồ sơ nên duyệt]] ở đáy màn để duyệt cả nhóm.
+3. Nhóm Cần xem: đọc lý do trên thẻ, bấm [[Xem đủ ... điểm]] để mở hết, rồi bấm [[Duyệt]], [[Trả lại]] hoặc [[Xem]].
+4. Nhóm Chưa nên duyệt: bấm [[Trả lại]] kèm lý do, hoặc [[Xem]] để mở hồ sơ.
+
+**Lưu ý**
+- Từ 7 hồ sơ trở lên có ô tìm theo mã, tên hoặc số tiền. Lọc hay tìm không đổi số hồ sơ của nút duyệt cả nhóm.
+- Cần xem khi: hoá đơn cao hơn phiếu nhập quá 2% (tối đa 200.000 đ), giá mua tăng từ 10% và chênh từ 200.000 đ, số tiền hơn gấp đôi mức thường trả, trùng số tiền trong 30 ngày, tài khoản nhận mới khai, hoá đơn chưa về, khoản từ 100 triệu.
+- Chưa nên duyệt khi: hoá đơn đã huỷ hoặc trả vượt dư nợ, tài khoản nhận không có trong danh sách của người nhận, sao kê đã chi nhiều hơn số phải trả.
+- Khoản không có hoá đơn và hàng ghi thẳng chi phí chỉ được ghi chú, không xếp vào Cần xem.
+- Chip Đã chuyển tiền cho biết Kế toán đã chi trước khi duyệt. Hồ sơ thay đổi sau khi rà thì không được duyệt theo, xem lại kết quả mới.
+- Phiếu trả trước nhà cung cấp duyệt riêng ở Việc cần làm.
+
 ## Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô
 Từ khoá: lô chi, chuyển tiền theo lô, tệp lô MB, MB Biz, kiểm APP, xuất tệp chuyển khoản, ghi nhận các dòng đã khớp
 
@@ -1850,10 +1873,11 @@ MB có thể trừ cả lô một dòng ("VAGABOND TT Lo LC-... N GD ..."). Máy
 4. Thẻ "Dòng gộp đúng tổng" hiện thì bấm [[Ghi nhận các dòng đã khớp]]: máy ghi phiếu chi đúng số từng hồ sơ, nối vào phần tương ứng của dòng gộp.
 
 **Lưu ý**
+- Giám đốc duyệt sau: bấm lại [[Ghi nhận các dòng đã khớp]], hoặc mở hồ sơ bấm [[Ghi nhận đã thanh toán]].
 - Thẻ "Dòng gộp lệch" (kèm phí, thiếu lệnh): máy không tách, kế toán đối chiếu tay từng hồ sơ.
 - Đã có dòng gộp thì mọi lệnh trong lô bị chặn chuyển lần hai.
 - Chưa tải kết quả MB thì dòng gộp phải đúng tổng cả lô. Đã tải thì chỉ tính lệnh thành công.
-- Ảnh chụp không đọc được, phải là tệp tải từ BIZ MBBank. Tải lại không đính trùng UNC.
+- Phải là tệp tải từ BIZ MBBank, không nhận ảnh chụp. Tải lại không đính trùng UNC.
 - Zip UNC chỉ nhận khi đã có bảng kết quả của lô (tải trước hay cùng lúc), tờ khác số tham chiếu bị từ chối.
 - Tải hôm sau vẫn được: ngày chi ghi theo "Ngày khởi tạo" lệnh trên MB, không theo ngày tải.
 

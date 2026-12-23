@@ -2020,6 +2020,8 @@ function vclVe(kq) {
     if (!el) return;
     vclMo(ds[+el.dataset.v]);
   };
+  /* v976: thẻ kết quả rà đầu nhóm hồ sơ chờ giám đốc duyệt (19-ho-so-tt.js). */
+  raGanThe(b, ds);
 }
 
 function vclIcon(l) {
