@@ -35,6 +35,15 @@ async function scrNsDuyet() {
   dyVe();
 }
 
+/* THUẦN: v978 bằng chứng của lượt chấm (đúng Wifi tiệm, vị trí, điện thoại, ảnh) để quyết ngay trên thẻ,
+   và câu hệ thống tự duyệt vì sao ở đơn Đã duyệt. */
+function dyBangChung(r) {
+  var chip = (r.bang_chung || []).map(function (x) { return ccChip(x.chu, x.mau); }).join('');
+  var cau = r.tu_duyet || r.goi_y || '';
+  return (chip ? '<div data-dybc="1" style="display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;margin-top:8px">' + chip + '</div>' : '') +
+    (cau ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:6px;line-height:1.5">' + h(cau) + '</div>' : '');
+}
+
 function dyVe() {
   var kq = dyKq || { dong: [] }, s = dyS, hn = kq.hom_nay, dong = kq.dong || [];
   var dT = dyLoc(dong, s, hn, 'tt'), dN = dyLoc(dong, s, hn, 'nhom'), dK = dyLoc(dong, s, hn, 'khoang');
@@ -62,6 +71,7 @@ function dyVe() {
           '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h([r.bo_phan, r.diem].filter(Boolean).join(' · ')) + '</div></div>' + ccChip(r.tt, r.mau) + '</div>' +
           '<div style="font-size:15px;font-weight:700;margin-top:10px">' + h(r.ten_loai + ' · ' + r.ten_ngay) + '</div>' +
           '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:2px;line-height:1.5">' + h([r.tom_tat, r.phu, r.ly_do ? 'Lý do: ' + r.ly_do : ''].filter(Boolean).join(' · ')) + '</div>' +
+          dyBangChung(r) +
           (r.canh_bao ? '<div style="font-size:13px;color:#b42318;margin-top:4px">' + h(r.canh_bao) + '</div>' : '') +
           (r.ly_do_tu_choi ? '<div style="font-size:13px;color:#b42318;margin-top:4px">' + h('Từ chối: ' + r.ly_do_tu_choi) + '</div>' : '') +
           (+r.co_anh ? '<button type="button" class="btn gh" data-dyanh="' + h(r.luot_cham) + '" style="margin-top:8px;min-height:44px">Xem ảnh lượt chấm</button>' : '') + nut + '</div>';

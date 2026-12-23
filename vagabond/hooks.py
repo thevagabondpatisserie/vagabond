@@ -1422,6 +1422,8 @@ scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("v
 scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("vagabond.lich_tu_chay.chay")
 # v876: soát điểm làm (mạng đổi, ghim lệch) mỗi sáng 08:15 giờ site.
 scheduler_events.setdefault("cron", {}).setdefault("15 8 * * *", []).append("vagabond.cham_cong.bao_soat_diem")
+# v978: xét lại đơn Xác nhận lượt chấm đang chờ, tự duyệt đơn đủ bằng chứng, trước giờ quản lý mở màn.
+scheduler_events.setdefault("cron", {}).setdefault("5 8 * * *", []).append("vagabond.tu_duyet_cham.chay")
 # v752: Công việc của ca (cong_viec.py): dựng việc hôm qua, hôm nay; xoá video quá hạn giữ; nhắc trước hạn.
 scheduler_events.setdefault("cron", {}).setdefault("40 3 * * *", []).extend(["vagabond.cong_viec.dung_hang_ngay", "vagabond.cong_viec.xoa_video_cu"])
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.cong_viec.nhac_truoc_han")

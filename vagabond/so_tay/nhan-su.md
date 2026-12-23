@@ -1033,7 +1033,27 @@ Từ khoá: cấp quản lý duyệt đơn, duyệt yêu cầu, duyệt nghỉ, 
 - Ô này trước tên là Duyệt.
 - Dòng đỏ xin quá số ngày còn chỉ hiện khi Cài đặt đã tắt luật chặn hết phép; khi đó người duyệt quyết.
 - Tệp xuất có cột Lý do.
-- Đơn Xác nhận lượt chấm ghi rõ lý do. "Điện thoại không lấy được định vị": nhờ người chấm bật định vị cho trình duyệt. "Đứng cách ... khoảng 2,3 km": người chấm ở xa điểm làm lúc bấm.
+- Đơn Xác nhận lượt chấm: xem mục "Lượt chấm chờ duyệt, hệ thống tự duyệt".
+
+## Lượt chấm chờ duyệt, hệ thống tự duyệt
+Từ khoá: xác nhận lượt chấm, tự duyệt, đúng wifi tiệm, wifi lạ, máy dùng chung, bằng chứng chấm công
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người phụ trách bộ phận, Kế toán, giám đốc | Nhân sự, Cấp quản lý duyệt đơn (/duyet-nhan-su) | [[Xem ảnh lượt chấm]], [[Duyệt]], [[Từ chối]] |
+
+**Các bước**
+1. Đọc hàng chip trên thẻ: Đúng Wifi tiệm hay Wifi lạ, Đúng vị trí hay Cách bao xa, Đúng điện thoại, Có ảnh.
+2. Có dòng đỏ (Máy dùng chung, định vị ở nơi khác) thì hỏi lại người chấm trước.
+3. Bấm [[Xem ảnh lượt chấm]] khi còn phân vân, rồi [[Duyệt]] hoặc [[Từ chối]]. Từ chối thì giờ của lượt đó bị bỏ.
+
+**Hệ thống tự duyệt khi nào**
+- Wifi tiệm vừa đổi địa chỉ: Kế toán bấm [[Thêm mạng này]] ở Cài đặt chấm công một lần, các lượt đã chấm đúng Wifi đó tự được duyệt trong vài phút. Mỗi sáng 08:05 hệ thống xét lại hàng chờ.
+- Lượt phải đúng Wifi hoặc đúng vị trí, đúng điện thoại đã đăng ký, có ảnh nếu tiệm đang bắt chụp.
+- Đơn tự duyệt nằm ở chip Đã duyệt, ghi "Hệ thống tự duyệt" và vì sao.
+
+**Hệ thống để người duyệt quyết khi**
+- Wifi lạ, đứng xa, thiếu ảnh, điện thoại còn chấm cho người khác trong 30 ngày, người chấm tắt mục đồng ý, tháng đã khoá kỳ công, lượt cũ hơn 14 ngày.
 
 ## Xếp lịch làm việc theo tuần
 Từ khoá: xếp lịch, xếp ca, chép tuần trước, gửi lịch, ca thiếu người, tất cả bộ phận, gắn ca

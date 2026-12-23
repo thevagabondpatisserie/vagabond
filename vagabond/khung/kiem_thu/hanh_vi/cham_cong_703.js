@@ -1060,6 +1060,25 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     dung('đơn của mình không có nút', !q(m, '[data-dyok="Y9"]') && !!q(m, '[data-dyok="Y8"]'));
   });
 
+  await ca('v978 Duyệt: đơn chờ hiện chip bằng chứng và câu gợi ý, đơn khác không có; đơn Đã duyệt nói hệ thống tự duyệt vì sao; chữ được thoát', async function () {
+    var g0 = { nhom: 'cham_cong', ten_loai: 'Xác nhận lượt chấm', ten_ngay: 'Thứ Ba 01/12', ngay: '2026-12-01', loai: 'xac_nhan' };
+    var dy = { hom_nay: HN, dong: [
+      Object.assign({ ma: 'B1', ho_ten: 'Nhân Viên Một', tt: 'Chờ duyệt', mau: 'y', duyet: 1, bang_chung: [{ chu: 'Wifi lạ', mau: 'y' }, { chu: 'Cách 2,3 km', mau: 'r' }], goi_y: '2 đồng nghiệp <b>đứng đúng</b> Điểm A' }, g0),
+      Object.assign({ ma: 'B2', ho_ten: 'Nhân Viên Hai', tt: 'Chờ duyệt', mau: 'y', duyet: 1 }, g0),
+      Object.assign({ ma: 'B3', ho_ten: 'Nhân Viên Ba', tt: 'Đã duyệt', mau: 'g', duyet: 0, tu_duyet: 'Hệ thống tự duyệt: đúng Wifi Điểm A, có ảnh.' }, g0)] };
+    TRA_THEO = { 'vagabond.yeu_cau_ns.ds_duyet': dy };
+    var m = dungMoi(['Accounts Manager']);
+    m.g.dyS = { tt: 'cho', nhom: '', khoang: '' };
+    await m.g.scrNsDuyet(); await tick();
+    var c = chu(m.khung);
+    dung('chip và câu', c.indexOf('Wifi lạ') >= 0 && c.indexOf('Cách 2,3 km') >= 0 && c.indexOf('2 đồng nghiệp') >= 0);
+    dung('câu từ máy chủ được thoát thẻ', String(m.khung.innerHTML).indexOf('&lt;b&gt;đứng đúng') >= 0);
+    bang('chỉ đơn có bằng chứng mới có hàng chip', m.khung.querySelectorAll('[data-dybc]').length, 1);
+    dung('chưa thấy đơn đã duyệt', c.indexOf('Hệ thống tự duyệt') < 0);
+    m.g.dyS = { tt: 'da_duyet', nhom: '', khoang: '' }; m.g.dyVe();
+    dung('đơn đã duyệt nói vì sao', chu(m.khung).indexOf('Hệ thống tự duyệt: đúng Wifi Điểm A, có ảnh.') >= 0);
+  });
+
   await ca('v876 định vị: lượt chính xác cao hỏng (trong nhà) thì hỏi lại kiểu thường và lấy được vị trí; cả hai hỏng thì trả rỗng', async function () {
     var m = dungMoi([]), hoi = [];
     m.g.navigator.geolocation = { getCurrentPosition: function (ok, loi, tc) {

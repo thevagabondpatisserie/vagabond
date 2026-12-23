@@ -5,8 +5,9 @@ Anh Việt 23/12/2026 thấy hàng chờ duyệt dài toàn "chấm ngoài vị 
 lần, lỡ tắt là mọi lượt sau đều chờ duyệt mà app không có chỗ bật lại. Dữ liệu giả.
 """
 
-from vagabond.khung.kiem_thu.nen import ca, la
+from vagabond.khung.kiem_thu.nen import ca, dung, la
 from vagabond import cham_cong as cc
+from vagabond import tu_duyet_cham as td
 
 A = {"ma": "a", "ten": "Điểm A", "ip": ["198.51.100.4"], "vi_do": 10.8000, "kinh_do": 106.6700, "ban_kinh": 100, "hoat_dong": 1}
 DY = {"anh": 1, "vi_tri": 1, "thiet_bi": 1}
@@ -47,3 +48,93 @@ def _tat():
 	la("chưa hỏi", (cc.dong_y_tat(None, cd), cc.dong_y_tat({}, cd)), ([], []))
 	k = _k(ip="", dy={"anh": 1, "vi_tri": 0, "thiet_bi": 0})
 	la("vẫn chấm được, lý do giữ câu cũ", (k["chan"], k["cho_duyet"], k["ly_do_duyet"]), ("", 1, "không đồng ý ghi mạng, không đồng ý đăng ký thiết bị"))
+
+
+LD = "không đúng Wifi công ty, điện thoại không lấy được định vị"
+B = {"ma": "b", "ten": "Điểm B", "ip": ["198.51.100.8"], "vi_do": 10.9000, "kinh_do": 106.7000, "ban_kinh": 100, "hoat_dong": 1}
+
+
+def _luot(**k):
+	return dict({"nhan_vien": "NV1", "ip": "198.51.100.4", "vi_do": 0.0, "kinh_do": 0.0, "anh": "/x.jpg", "ly_do_xac_nhan": LD}, **k)
+
+
+def _cd(**k):
+	c = cc.lay_cai_dat({})
+	c.update(dict({"kiem": "wifi_dinh_vi", "ngoai_vi_tri_cho_duyet": 1, "chi_thiet_bi": 1, "chup_anh": 1}, **k))
+	return c
+
+
+@ca("v978 tự duyệt: mạng lúc bấm nay đã khai cho điểm làm, đúng điện thoại, có ảnh thì duyệt và ghi rõ vì sao; ghim đã dời về đúng chỗ thì đúng vị trí cũng đủ")
+def _tu_duyet_duoc():
+	la("đúng Wifi", td.xet(_cd(), [A], _luot(), "dung", False), "đúng Wifi Điểm A, đúng điện thoại đã đăng ký, có ảnh")
+	la("đúng vị trí, mạng 4G", td.xet(_cd(), [A], _luot(ip="192.0.2.9", vi_do=10.8001, kinh_do=106.67), "dung", False),
+		"đúng vị trí Điểm A, đúng điện thoại đã đăng ký, có ảnh")
+	la("cài đặt không cần ảnh, thiết bị", td.xet(_cd(chup_anh=0, chi_thiet_bi=0), [A], _luot(anh=None), "moi", False), "đúng Wifi Điểm A")
+	la("trong nhà định vị trôi vài trăm mét vẫn duyệt", bool(td.xet(_cd(), [A], _luot(vi_do=10.805, kinh_do=106.67), "dung", False)), True)
+
+
+@ca("v978 KHÔNG tự duyệt khi thiếu một bằng chứng: mạng lạ, mạng của điểm khác, máy chưa duyệt, thiếu ảnh, không đồng ý ghi dữ liệu, điện thoại dùng chung, định vị ở nơi khác hẳn")
+def _khong_tu_duyet():
+	def k(cd=None, diem=None, tb="dung", chung=False, **l):
+		return td.xet(cd or _cd(), diem or [A], _luot(**l), tb, chung)
+	la("ca nền đạt", bool(k()), True)
+	la("mạng lạ, không định vị", k(ip="192.0.2.9"), "")
+	la("không ghi mạng", k(ip=""), "")
+	la("mạng của điểm khác mà ca chỉ chấm ở A", k(ip="198.51.100.8"), "")
+	la("máy chờ duyệt, bị từ chối, lạ", [k(tb=x) for x in ("cho", "tu_choi", "moi", "dau")], [""] * 4)
+	la("thiếu ảnh", k(anh=None), "")
+	for ld in ("không đồng ý ghi mạng, không đồng ý đăng ký thiết bị", LD + ", không đồng ý đăng ký thiết bị", "không đồng ý chụp ảnh"):
+		la(ld, k(ly_do_xac_nhan=ld), "")
+	la("điện thoại chấm cho hai người", k(chung=True), "")
+	la("mạng khớp mà định vị cách hơn 2 km", k(vi_do=10.82, kinh_do=106.67), "")
+	la("định vị xa điểm A nhưng đứng đúng điểm B được chấm", bool(k(diem=[A, B], ip="198.51.100.8", vi_do=10.9, kinh_do=106.7)), True)
+	la("không có điểm nào", td.xet(_cd(), [], _luot(), "dung", False), "")
+
+
+@ca("v978 đồng nghiệp cùng mạng: đếm người khác đứng đúng điểm, không đếm chính mình; mạng cũng gặp ở ngoài điểm (4G) thì không kể")
+def _dong_nghiep():
+	l = _luot(ip="192.0.2.9")
+	def x(nv, vd=10.8, kd=106.67, ip="192.0.2.9"):
+		return {"nhan_vien": nv, "ip": ip, "vi_do": vd, "kinh_do": kd}
+	la("hai người", td.dong_nghiep_cung_mang(l, [x("NV1"), x("NV2"), x("NV2"), x("NV3"), x("NV4", ip="192.0.2.1"), x("NV5", 0, 0)], [A]), (2, "Điểm A"))
+	la("gặp ngoài điểm", td.dong_nghiep_cung_mang(l, [x("NV2"), x("NV3"), x("NV4", 10.85)], [A]), (0, ""))
+	la("chỉ có mình", td.dong_nghiep_cung_mang(l, [x("NV1")], [A]), (0, ""))
+	la("lượt không ghi mạng", td.dong_nghiep_cung_mang(_luot(ip=""), [x("NV2", ip="")], [A]), (0, ""))
+
+
+@ca("v978 bằng chứng trên đơn: chip nói đúng từng thứ, không lộ địa chỉ mạng; câu gợi ý chỉ hiện khi có việc làm được")
+def _bang_chung():
+	def b(cung=(0, ""), gy=False, tb="dung", chung=False, cd=None, **l):
+		r = td.bang_chung(cd or _cd(), [A], _luot(**l), tb, chung, cung, gy)
+		dung("không lộ địa chỉ mạng", "198.51" not in str(r) and "192.0.2" not in str(r))
+		dung("chip gọn", all(len(x["chu"]) <= 16 for x in r["chip"]))
+		return [x["chu"] for x in r["chip"]], r
+	la("đủ", b()[0], ["Đúng Wifi tiệm", "Không định vị", "Đúng điện thoại", "Có ảnh"])
+	c, r = b(cung=(3, "Điểm A"), gy=True, ip="192.0.2.9")
+	la("Wifi lạ", c[0], "Wifi lạ")
+	dung("đồng nghiệp và việc làm được", r["goi_y"].startswith("3 đồng nghiệp đứng đúng Điểm A") and "Thêm mạng này" in r["goi_y"])
+	dung("chưa đủ người thì không bảo thêm mạng", "Thêm mạng này" not in b(cung=(1, "Điểm A"), ip="192.0.2.9")[1]["goi_y"])
+	la("lý do cũ nói không đúng Wifi mà nay đã khai thì giải thích, không để chip và lý do trái nhau", b(cung=(3, "Điểm A"), gy=True)[1]["goi_y"],
+		"Lúc chấm, mạng này chưa khai cho Điểm A; nay đã khai nên là đúng Wifi tiệm.")
+	la("đứng xa", b(ip="192.0.2.9", vi_do=10.82, kinh_do=106.67)[0][:2], ["Wifi lạ", "Cách 2,2 km"])
+	dung("mạng khớp, định vị nơi khác: câu đỏ", "định vị ở nơi khác" in b(vi_do=10.82, kinh_do=106.67)[1]["canh_bao"])
+	c, r = b(chung=True)
+	dung("máy dùng chung: chip và câu đỏ", "Máy dùng chung" in c and "người khác" in r["canh_bao"])
+	c, r = b(ip="", ly_do_xac_nhan="không đồng ý ghi mạng", tb="moi", anh=None)
+	la("không đồng ý", c, ["Không ghi mạng", "Không định vị", "Máy chưa duyệt", "Không ảnh"])
+	dung("chỉ đường bật lại", "Xem lại lựa chọn" in r["goi_y"])
+
+
+@ca("v978 nối dây: đổi Điểm làm thì xét lại ngay, sửa ô khác thì không; việc nền 08:05 mỗi sáng")
+def _noi_day():
+	import os
+	from unittest.mock import patch
+	goi = []
+	with patch.object(cc.frappe, "db", create=True), patch.object(cc, "_ban_cd", lambda: 1), patch.object(cc, "_ghi_nk_cd", lambda a, b: None), \
+			patch.object(td, "xep_chay", lambda: goi.append(1)):
+		cc._ghi_cd({"diem": [A], "chup_anh": 1}, {"diem": [A], "chup_anh": 0})
+		la("sửa ô khác", len(goi), 0)
+		cc._ghi_cd({"diem": [A]}, {"diem": [dict(A, ip=A["ip"] + ["192.0.2.9"])]})
+		la("thêm mạng", len(goi), 1)
+	hk = open(os.path.join(os.path.dirname(cc.__file__), "hooks.py"), encoding="utf-8").read()
+	dung("lịch 08:05", '"5 8 * * *", []).append("vagabond.tu_duyet_cham.chay")' in hk)

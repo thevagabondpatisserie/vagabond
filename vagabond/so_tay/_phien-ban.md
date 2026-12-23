@@ -14,8 +14,8 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v978
 - Chấm công, đồng ý dữ liệu chấm công
-- Duyệt yêu cầu nhân sự
-Mới: Lượt chấm chờ duyệt ghi rõ lý do: điện thoại không lấy được định vị, hay đứng cách điểm làm bao xa. | Duyệt yêu cầu nhân sự
+- Lượt chấm chờ duyệt, hệ thống tự duyệt
+Mới: Đơn Xác nhận lượt chấm hiện bằng chứng: đúng Wifi tiệm chưa, cách điểm làm bao xa, đúng điện thoại không. Đơn đủ bằng chứng thì hệ thống tự duyệt. | Lượt chấm chờ duyệt, hệ thống tự duyệt
 Mới: Ai lỡ chọn không đồng ý ghi vị trí, thiết bị thì đổi lại được ngay trên màn Chấm công, nút Xem lại lựa chọn. | Chấm công, đồng ý dữ liệu chấm công
 
 ## v974

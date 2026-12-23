@@ -1585,6 +1585,10 @@ def _ghi_cd(cu, moi):
 	"""Ghi khối cài đặt chấm công, tăng số phiên bản và ghi nhật ký. Gọi khi đang giữ khoá vgb_cai_dat_cham_cong."""
 	frappe.db.set_single_value(DT_CD, {"cham_cong": json.dumps(moi, ensure_ascii=False), "ban_cham_cong": _ban_cd() + 1})
 	_ghi_nk_cd(cu, moi)
+	if (cu or {}).get("diem") != (moi or {}).get("diem"):
+		# v978: thêm mạng, dời ghim xong thì các lượt chờ duyệt vì chuyện đó được xét lại ngay.
+		from vagabond import tu_duyet_cham
+		tu_duyet_cham.xep_chay()
 
 
 def doi_ma_bo_phan_cd(tho, cu, moi):
