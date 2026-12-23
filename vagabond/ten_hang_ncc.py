@@ -196,10 +196,15 @@ def xep_dong_nhap(dong_nhap, ten, gia_kho, ten_dong_khac=()):
 	return sorted(ds, key=lambda r: (_hang(r), round(_lech(r), 6)))
 
 
-def khong_gop(ten_hoa_don, dong_nhap):
-	"""Hai dòng hoá đơn khác tên hàng thì không gộp khi phiếu nhập cũng tách theo tên. THUẦN."""
-	return (len({khoa(t) for t in ten_hoa_don or () if khoa(t)}) > 1
-		and len({khoa(r.get(O_HANG)) for r in dong_nhap or () if khoa(r.get(O_HANG))}) > 1)
+def khoa_gop_hang(ten, ten_cung_nhom, dong_nhap):
+	"""Phần khoá theo hãng khi gộp dòng hoá đơn trước lúc nối. THUẦN.
+
+	Hoá đơn và phiếu nhập CÙNG tách từ hai tên trở lên thì chỉ gộp các dòng cùng tên (hai
+	dòng hãng X gộp với nhau, hãng Y để riêng). Còn lại trả rỗng: gộp như trước v991."""
+	if (len({khoa(t) for t in ten_cung_nhom or () if khoa(t)}) < 2
+		or len({khoa(r.get(O_HANG)) for r in dong_nhap or () if khoa(r.get(O_HANG))}) < 2):
+		return ""
+	return khoa(ten)
 
 
 _CO = re.compile(r"(\d+(?:[.,]\d+)?)\s*(kg|kilogram|gram|gr|g|ml|lít|lit|l)(?![a-zà-ỹ])", re.I)

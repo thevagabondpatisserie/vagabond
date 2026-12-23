@@ -949,7 +949,7 @@ def gia_gop_duoc(ds):
 	return bool(gia) and max(gia) - min(gia) < 0.005
 
 
-def gop_dong_cung_ma(dong, dp):
+def gop_dong_cung_ma(dong, dp, khoa_them=None):
 	"""Gộp các dòng hoá đơn cùng món, cùng đơn vị, cùng đơn giá. THUẦN.
 
 	CA THẬT COMCO HDM-26-11-00140 (Thu mua báo 08/12/2026)
@@ -968,7 +968,8 @@ def gop_dong_cung_ma(dong, dp):
 	rõ bằng tiếng Việt.
 
 	`dong`: các dòng CHƯA nối phiếu, theo thứ tự trên tờ. `dp`: số lẻ (đơn
-	giá, tiền, số lượng) của tờ. Trả về danh sách nhóm
+	giá, tiền, số lượng) của tờ. `khoa_them(d)`: phần khoá thêm của dòng (v991:
+	tên hãng khi phiếu nhập tách theo hãng). Trả về danh sách nhóm
 	[(dong_giu, [dong_bo...], sl, gia, tien)], chưa đổi gì trên dòng.
 	"""
 	from vagabond import minvoice_chung_tu as mc
@@ -978,7 +979,7 @@ def gop_dong_cung_ma(dong, dp):
 	for d in dong:
 		if not gop_duoc_dong(d):
 			continue
-		k = khoa_gop_dong(d)
+		k = khoa_gop_dong(d) + ((khoa_them(d),) if khoa_them else ())
 		if k not in nhom:
 			nhom[k] = []
 			thu_tu.append(k)
@@ -1172,23 +1173,25 @@ def _gop_truoc_khi_noi(doc, kho):
 	nguyên tờ như hoá đơn. Trả về câu báo cho màn hình.
 	"""
 	cho = [d for d in doc.items if not (d.get("purchase_receipt") or "").strip()]
-	dem = {}
+	ten_nhom = {}
 	for d in cho:
 		if gop_duoc_dong(d):
-			k = khoa_gop_dong(d)
-			dem[k] = dem.get(k, 0) + 1
-	if not any(n > 1 for n in dem.values()):
+			ten_nhom.setdefault(khoa_gop_dong(d), []).append(d.get("ten_hang_ncc"))
+	if not any(len(t) > 1 for t in ten_nhom.values()):
 		return []
+
+	def _hang(d):
+		# v991: phiếu nhập tách theo hãng thì chỉ gộp các dòng hoá đơn cùng hãng.
+		return ten_hang_ncc.khoa_gop_hang(d.get("ten_hang_ncc"), ten_nhom.get(khoa_gop_dong(d)),
+			kho.get(d.get("item_code"), []))
+
 	bao = []
 	bo_het = []
-	for dau, bo, sl, gia, tien in gop_dong_cung_ma(cho, _do_chinh_xac_cua(doc)):
+	for dau, bo, sl, gia, tien in gop_dong_cung_ma(cho, _do_chinh_xac_cua(doc), _hang):
 		hs = dvt_mua.he_so(dau.get("conversion_factor"))
 		ds = [dict(r) for r in kho.get(dau.get("item_code"), [])
 			if dvt_mua.xet_don_vi(dau.get("uom"), hs, r.get("uom"), r["hs"]) != dvt_mua.DVT_LECH]
 		if not chia_luong_vao_phieu(dvt_mua.ton(sl, hs), ds):
-			continue
-		# v991: phiếu nhập tách theo hãng thì hai dòng hoá đơn hai hãng để riêng.
-		if ten_hang_ncc.khong_gop([x.get("ten_hang_ncc") for x in [dau] + list(bo)], ds):
 			continue
 		cau = cau_dong_gop(dau, bo)
 		dau.qty = sl

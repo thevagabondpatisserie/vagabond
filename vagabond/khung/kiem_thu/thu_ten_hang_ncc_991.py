@@ -248,6 +248,18 @@ def _noi_dung_hang():
 	la("tên lạ không giành dòng mà dòng khác gọi đúng tên", noi, ["R1", "R0"])
 
 
+@ca("v991 Codex #971 vòng 2: hoá đơn tách hai dòng cùng hãng thì gộp trong hãng đó, không dính hãng kia")
+def _gop_trong_hang():
+	pn = _pn(("Hãng X", 5, 100000), ("Hãng Y", 5, 100000))
+	for ten, thu_tu in (("X, X, Y", (("Hãng X", 2), ("Hãng X", 3), ("Hãng Y", 5))), ("X, Y, X", (("Hãng X", 2), ("Hãng Y", 5), ("hãng x", 3)))):
+		noi, ra, t = _noi([_hd(h, sl, 100000) for h, sl in thu_tu], pn)
+		la(ten, ([(d.qty, d.pr_detail) for d in t.items], ra["loi"], len(ra["da_gop"])), ([(5, "R0"), (5, "R1")], [], 1))
+	noi, ra, t = _noi([_hd("Hãng Y", 1, 100000), _hd("Hãng X", 2, 100000), _hd("Hãng Y", 4, 100000), _hd("Hãng X", 3, 100000)], pn)
+	la("cả hai hãng cùng tách", ([(d.qty, d.pr_detail) for d in t.items], ra["loi"]), ([(5, "R1"), (5, "R0")], []))
+	noi, ra, t = _noi([_hd("Hãng X", 2, 100000), _hd("Hãng X", 3, 100000), _hd("Hãng Y", 5, 120000)], _pn(("Hãng X", 5, 100000), ("Hãng Y", 5, 120000)))
+	la("hai hãng khác giá", ([(d.qty, d.pr_detail) for d in t.items], ra["loi"]), ([(5, "R0"), (5, "R1")], []))
+
+
 @ca("v991 nối hoá đơn: phiếu chưa ghi tên hoặc một tên thì giữ nguyên cách nối cũ, vẫn gộp dòng cùng giá")
 def _noi_nhu_cu():
 	noi, ra, t = _noi([_hd("Hãng X", 3, 100000), _hd("Hãng Y", 2, 100000)], _pn(("", 5, 100000)))
