@@ -32,7 +32,9 @@ async function vao(t) {
   await t.waitForTimeout(400);
 }
 async function ct(t) { await vao(t); await t.click('[data-dcmo="0"]'); await t.waitForSelector('#dcGui'); await t.waitForTimeout(400); }
+var HS = Object.assign({}, DU, { 'vagabond.doi_chieu_ncc.chi_tiet': { message: Object.assign({}, CT, { xm: Object.assign({}, CT.xm, { email: 'ketoan@example.com', tu_ho_so: 1, cho: 0, cho_email: '', cho_sdt: '' }) }) } });
 module.exports = [
+  { ten: 'dc-hoso', cho: '.gwrap', du_lieu: HS, mo: async function (t) { await ct(t); await t.evaluate(function () { document.querySelector('#dcNhanMa').scrollIntoView({ block: 'end' }); }); await t.waitForTimeout(300); } },
   { ten: 'dc-duyet', cho: '.gwrap', du_lieu: DU, mo: async function (t) { await vao(t); await t.click('#dcDuyet'); await t.waitForSelector('[data-dcduyet]'); await t.waitForTimeout(300); } },
   { ten: 'dc-nhanma', cho: '.gwrap', du_lieu: DU, mo: async function (t) { await ct(t); await t.click('#dcNhanMa'); await t.waitForSelector('#dcXmEmail'); await t.waitForTimeout(300); } },
   { ten: 'dc-ds', cho: '.gwrap', du_lieu: DU, mo: vao },

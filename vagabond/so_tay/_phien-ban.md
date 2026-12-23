@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v999
+## v1001
 - Chức danh trong từng bộ phận
 - Chức danh, giờ làm, bảo hiểm và thực tập trên phiếu onboard
 - Mời người mới từ đề xuất onboard và cấp quản lý
@@ -20,6 +20,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 Mới: Mỗi bộ phận khai được các chức danh và chọn chức danh cho từng người (Marketing có Designer, Digital Marketer). | Chức danh trong từng bộ phận
 Mới: Ô Chức vụ cũ (Nhân viên, Quản lý bộ phận...) nay tên là Cấp quản lý, cách dùng và quyền như cũ. | Biến động nhân sự: báo nghỉ việc, đổi lương, cấp quản lý
 Việc Kế toán / Thu mua: Mở Nhân sự, Cài đặt chấm công, Bộ phận: bấm + Thêm chức danh, chọn chức danh cho từng người rồi Lưu bộ phận. | Chức danh trong từng bộ phận
+
+## v1000
+- Duyệt người nhận mã xác nhận công nợ của nhà cung cấp
+Mới: Email có sẵn trên hồ sơ nhà cung cấp dùng luôn để đăng nhập Cổng nhà cung cấp và nhận mã, Kế toán chỉ duyệt nơi nhận khác hồ sơ. | Duyệt người nhận mã xác nhận công nợ của nhà cung cấp
 
 ## v998
 - Bill bếp: Yêu cầu sản xuất tự in ra giấy

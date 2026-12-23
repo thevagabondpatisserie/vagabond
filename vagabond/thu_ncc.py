@@ -34,23 +34,45 @@ def ten_unc(name,stt,ten):
     return 'UNC-%s-%s.%s' % (re.sub(r'[^a-zA-Z0-9_-]','-',name),stt,duoi)
 
 
-def nguon_email_ncc(ma,*them):
+def nguon_ho_so_ncc(ma):
+    """[(chuỗi email, người sửa cuối, giờ sửa cuối)] của mọi chỗ khai email trên hồ sơ nhà cung cấp, theo thứ tự ưu tiên."""
     import frappe
-    nguon=list(them)
-    if ma:
-        ncc=frappe.db.get_value('Supplier',ma,['email_id','supplier_primary_contact'],as_dict=True) or {}
-        nguon.append(ncc.get('email_id'))
-        if frappe.get_meta('Supplier').has_field('email_cc'):
-            nguon.append(frappe.db.get_value('Supplier',ma,'email_cc'))
-        # Dynamic Link được giới hạn cả DocType và mã NCC, không lấy liên hệ của NCC khác.
-        ds=frappe.db.sql("""select distinct c.name,c.email_id from `tabContact` c
-            left join `tabDynamic Link` l on l.parent=c.name and l.parenttype='Contact'
-            where (l.link_doctype='Supplier' and l.link_name=%s) or c.name=%s
-            order by c.name""",(ma,ncc.get('supplier_primary_contact') or ''),as_dict=True)
-        nguon += [c.email_id for c in ds]
-        if ds:
-            nguon += frappe.get_all('Contact Email',filters={'parent':['in',[c.name for c in ds]],'parenttype':'Contact'},pluck='email_id',order_by='parent, idx',limit_page_length=0)
+    if not ma:
+        return []
+    ncc=frappe.db.get_value('Supplier',ma,['email_id','supplier_primary_contact','modified_by','modified'],as_dict=True) or {}
+    ra=[(ncc.get('email_id'),ncc.get('modified_by'),ncc.get('modified'))]
+    if frappe.get_meta('Supplier').has_field('email_cc'):
+        ra.append((frappe.db.get_value('Supplier',ma,'email_cc'),ncc.get('modified_by'),ncc.get('modified')))
+    # Dynamic Link được giới hạn cả DocType và mã NCC, không lấy liên hệ của NCC khác.
+    ds=frappe.db.sql("""select distinct c.name,c.email_id,c.modified_by,c.modified from `tabContact` c
+        left join `tabDynamic Link` l on l.parent=c.name and l.parenttype='Contact'
+        where (l.link_doctype='Supplier' and l.link_name=%s) or c.name=%s
+        order by c.name""",(ma,ncc.get('supplier_primary_contact') or ''),as_dict=True)
+    ra += [(c.email_id,c.modified_by,c.modified) for c in ds]
+    if ds:
+        sua={c.name:(c.modified_by,c.modified) for c in ds}
+        ra += [(e.email_id,)+sua[e.parent] for e in frappe.get_all('Contact Email',filters={'parent':['in',list(sua)],'parenttype':'Contact'},fields=['parent','email_id'],order_by='parent, idx',limit_page_length=0)]
+    return [x for x in ra if str(x[0] or '').strip()]
+
+
+def nguon_email_ncc(ma,*them):
+    nguon=list(them)+[x[0] for x in nguon_ho_so_ncc(ma)]
     return list(dict.fromkeys(str(x).strip() for x in nguon if str(x or "").strip()))
+
+
+def ncc_co_email(email):
+    """Mã nhà cung cấp có thể mang email này. Chỉ là lọc thô bằng like, người gọi đối lại đúng từng địa chỉ."""
+    import frappe
+    m='%'+email.replace('\\','').replace('%','').replace('_','\\_')+'%'
+    ra=set(frappe.get_all('Supplier',filters={'email_id':['like',m]},pluck='name',limit_page_length=0))
+    if frappe.get_meta('Supplier').has_field('email_cc'):
+        ra|=set(frappe.get_all('Supplier',filters={'email_cc':['like',m]},pluck='name',limit_page_length=0))
+    lh=[r[0] for r in frappe.db.sql("""select name from `tabContact` where email_id like %s
+        union select parent from `tabContact Email` where parenttype='Contact' and email_id like %s""",(m,m))]
+    if lh:
+        ra|=set(frappe.get_all('Dynamic Link',filters={'parenttype':'Contact','parent':['in',lh],'link_doctype':'Supplier'},pluck='link_name',limit_page_length=0))
+        ra|=set(frappe.get_all('Supplier',filters={'supplier_primary_contact':['in',lh]},pluck='name',limit_page_length=0))
+    return ra
 
 
 def dia_chi_ncc(ma,*them):

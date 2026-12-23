@@ -125,7 +125,7 @@ CUA_NGO = {
 	# v977 đối chiếu công nợ: màn Thu mua và trang supplier (khách không đăng nhập, theo mã link).
 	"doi_chieu_ncc.py": ["danh_sach", "chi_tiet", "gui", "chep_link", "gui_loat", "doi_link", "tai_tep", "tai_bien_ban"],
 	"xac_minh_ncc.py": ["de_nghi", "duyet", "ds_cho"],
-	"cong_ncc.py": ["du_lieu", "gui_ma", "xac_nhan", "khong_phai_toi", "bao_lech", "nop_tep", "tai_bien_ban", "gui_lai_link"],
+	"cong_ncc.py": ["du_lieu", "gui_ma", "xac_nhan", "khong_phai_toi", "bao_lech", "nop_tep", "tai_bien_ban", "gui_ma_vao", "vao"],
 	"trang_doi_tac_ns.py": ["gui_ma", "xac_thuc", "thoat", "du_lieu", "chi_tiet", "tai_excel", "quan_ly", "cap", "bat_tat", "hien_nguoi"],
 	"luong_ky.py": ["tinh_trang", "gui_lai", "tai_tep"],
 	"bien_dong_ns.py": ["ds", "nguoi_chon", "cu_cua", "tao", "xu_ly"],

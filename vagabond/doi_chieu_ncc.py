@@ -331,8 +331,9 @@ def _gui(co, k, x, ncc, email=None, phan_hoi="", lan=None, bang_link=False, moi=
 		cd = frappe.get_doc(DT_CONG, c.name, for_update=True)
 		cd.email = ", ".join(nhan)
 		luu(cd)
-		from vagabond import xac_minh_ncc
-		xac_minh_ncc.tu_de_nghi(c.name, nhan[0])
+	from vagabond import xac_minh_ncc
+	xac_minh_ncc.tu_dat(c.name, nhan)
+	if nhan:
 		_gui_thu(bb, c, n.supplier_name, khoi, nhan)
 	return {"ok": 1, "link": link(c, bb.name)}
 

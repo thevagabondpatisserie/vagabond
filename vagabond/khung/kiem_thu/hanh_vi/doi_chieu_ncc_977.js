@@ -20,7 +20,7 @@ function trang(traLoi, hash) {
   const the = (k) => o[k] || (o[k] = { innerHTML: '', textContent: '', focus() {}, click() {}, querySelector: () => null });
   const goc = { set innerHTML(v) { khung = v; Object.keys(o).forEach((k) => delete o[k]); }, get innerHTML() { return khung; }, addEventListener(t, f) { nghe[t] = f; },
     querySelector: (s) => { const m = s.match(/\[(data-[a-z]+)\]/); return m ? (khung.includes(m[1] + '=') ? the(s) : null) : khung.includes('<' + s) ? (dong = { querySelector: () => ({ value: 'a@example.com' }) }) : null; } };
-  const hop = { document: { getElementById: () => goc, hidden: false, createElement: () => ({ click() { hop.taiVe = 1; }, remove() {} }), body: { appendChild() {} } }, location: { hash: hash == null ? '#' + MA + '.BB1' : hash },
+  const hop = { document: { getElementById: () => goc, hidden: false, createElement: () => ({ click() { hop.taiVe = 1; }, remove() {} }), body: { appendChild() {} } }, location: { hash: hash == null ? '#' + MA + '.BB1' : hash }, history: { replaceState(a, b, u) { hop.location.hash = u; } },
     fetch: async (u, x) => { goi.push([u.split('cong_ncc.')[1], x]); const r = traLoi(u.split('cong_ncc.')[1], x.body && typeof x.body === 'string' ? JSON.parse(x.body) : x.body); return { ok: !r.http, status: r.http || 200, json: async () => ({ message: r }) }; },
     FormData: class { constructor() { this.d = {}; } append(k, v) { this.d[k] = v; } }, setInterval(f) { hop.nhip = f; }, addEventListener(t, f) { nghe[t] = f; }, console };
   hop.window = hop;
@@ -58,7 +58,7 @@ async function app(api, tim) {
   assert(t.html.includes('5.000.000<span class="dv"> đ</span>') && t.ds.includes('+5.000.000<span class="dv"> đ</span>'), 'có số tiền, chữ đ nằm riêng để nhỏ hơn số');
   assert(t.goi.every((x) => x[1].method === 'POST' && x[1].credentials === 'omit' && !x[0].includes('abcdef')), 'mã link không nằm trên đường gọi, không gửi cookie');
   t.bam('data-mo', 'xac'); t.go('ten', 'Người Mẫu'); t.go('cv', 'Kế toán');
-  assert(t.html.includes('Gửi mã xác nhận') && !t.html.includes('Xác nhận số này'), 'chưa có mã thì chưa có nút xác nhận');
+  assert(t.html.includes('Nhận mã xác nhận qua email') && !t.html.includes('Xác nhận số này'), 'chưa có mã thì chưa có nút xác nhận');
   t.bam('data-kenh', 'zalo'); t.gui('xac'); t.gui('xac'); await nghi();
   assert.deepStrictEqual(t.goi.filter((g) => g[0] === 'gui_ma').map((g) => JSON.parse(g[1].body)), [{ ma: MA, bb: 'BB1', dau: 'DAU1', kenh: 'zalo' }], 'bấm hai lần chỉ xin một mã, đúng nơi nhận đã chọn');
   assert(!t.goi.some((g) => g[0] === 'xac_nhan') && t.html.includes('090 *** 111') && t.html.includes('data-o="ma"'), 'gửi mã rồi mới hỏi mã, chưa xác nhận gì');
@@ -67,7 +67,7 @@ async function app(api, tim) {
   assert.strictEqual(x.length, 1, 'bấm hai lần chỉ gửi một');
   assert.deepStrictEqual(JSON.parse(x[0][1].body), { ma: MA, bb: 'BB1', dau: 'DAU1', ten_nguoi: 'Người Mẫu', chuc_vu: 'Kế toán', kenh: 'zalo', ma_so: '123 456' });
   assert(t.html.includes('Số vừa đổi') && t.html.includes('Người Mẫu'), 'số đổi thì báo và giữ chữ đã gõ');
-  assert(t.html.includes('Gửi mã xác nhận') && !t.html.includes('data-o="ma"'), 'số đổi thì mã cũ bỏ, phải xin mã mới');
+  assert(t.html.includes('Nhận mã xác nhận qua Zalo') && !t.html.includes('data-o="ma"'), 'số đổi thì mã cũ bỏ, phải xin mã mới');
   t.gui('xac'); await nghi(); t.go('ma', '654321'); t.gui('xac'); await nghi();
   assert.strictEqual(JSON.parse(t.goi.filter((g) => g[0] === 'xac_nhan')[1][1].body).dau, 'DAU2', 'lần sau gửi dấu mới');
   let n = t.goi.length; t.hop.nhip(); await nghi();
@@ -87,6 +87,17 @@ async function app(api, tim) {
   assert(!t.html.includes('data-mo="xac"') && t.html.includes('data-mo="lech"') && t.html.includes('data-ky="BB0"'), 'chưa hết kỳ: báo lệch được, chưa xác nhận được');
   t.bam('data-mo', 'lech'); t.gui('lech'); await nghi();
   assert(t.html.includes('Số quý công ty báo: <b>0<span class="dv"> đ') && !t.html.includes('<u>'), 'số 0 vẫn hiện, ghi chú thoát ký tự');
+  t.bam('data-mo', 'lech'); let oSo = { value: '12500000' };
+  t.nghe.change({ target: { closest: (x) => x === '[data-o="so"]' ? oSo : null } });
+  assert.strictEqual(oSo.value, '12.500.000', 'số vừa gõ có dấu chấm hàng nghìn');
+  /* bảng chứng từ trên laptop: cộng từng cột, theo cả bộ lọc */
+  const ct = (loai, them) => Object.assign({ ngay: '2026-11-03', ngay_goc: '', loai, ma: loai, so_hd: '', phat_sinh: 0, thanh_toan: 0, dieu_chinh: 0 }, them);
+  const K = Object.assign(khoi()[0], { dong: [ct('Hoá đơn', { phat_sinh: 5000000 }), ct('Hàng trả lại', { phat_sinh: -500000 }), ct('Thanh toán', { thanh_toan: 1000000 })] });
+  const cong = () => (t.ds.split('dt cong')[1] || '').replace(/<[^>]+>/g, '|');
+  t = trang(() => ({ ok: 1, ten: 'A', bb: BB({ khoi: [K] }), ds: [{ ma: 'BB1', ten: 'Năm 2026' }] })); await nghi();
+  assert(/3 chứng từ\|+4\.500\.000\| đ\|+1\.000\.000\|/.test(cong()) && !t.ds.includes('co-dc'), 'cộng đúng từng cột, hàng trả lại trừ ra: ' + cong());
+  t = trang(() => ({ ok: 1, ten: 'A', bb: BB({ khoi: [K, Object.assign({}, K, { tien_te: 'USD' })] }), ds: [{ ma: 'BB1', ten: 'Năm 2026' }] })); await nghi();
+  assert(t.ds.includes('Phát sinh') && !cong(), 'hai loại tiền thì không cộng chung');
   /* Codex vòng 2: gửi ở kỳ 2026 rồi bấm sang kỳ 2025 lúc chờ mạng, trả lời muộn không được kéo màn về 2026. */
   for (const hong of [0, 1]) {
     let mo;
@@ -104,9 +115,34 @@ async function app(api, tim) {
     assert.strictEqual(JSON.parse(t.goi[t.goi.length - 1][1].body).bb, 'BB0', 'lần tự tải sau vẫn là kỳ đang xem');
   }
   t = trang(() => ({ ok: 0, ly_do: 'link_sai' })); await nghi();
-  assert(t.html.includes('không còn dùng được') && t.html.includes('Gửi lại link'), 'link chết thì mời nhập email');
+  assert(t.html.includes('không còn dùng được') && t.html.includes('Nhận mã đăng nhập qua email'), 'link chết thì mời nhập email');
   t = trang(() => { throw new Error('không được gọi'); }, '#linh-tinh'); await nghi();
-  assert(t.goi.length === 0 && t.html.includes('Email đã nhận thư'), 'không có mã thì không gọi máy chủ');
+  assert(t.goi.length === 0 && t.html.includes('Nhận mã đăng nhập qua email'), 'không có mã thì không gọi máy chủ');
+  /* đăng nhập bằng email và mã */
+  let dsVao = [{ ma: MA, ten: '<i>Bơ', cong_ty: 'Công ty Mẫu' }], sai = 1;
+  const vao = (ten) => ten === 'gui_ma_vao' ? { ok: 1, cau: 'Nếu email này có trên hồ sơ' } : ten === 'vao' ? (sai ? { ok: 0, ly_do: 'vao_sai' } : { ok: 1, ds: dsVao }) : { ok: 1, ten: 'A', kenh: [], bb: BB(), ds: [{ ma: 'BB1', ten: 'Năm 2026' }] };
+  t = trang(vao, ''); await nghi();
+  t.go('em', 'sai'); t.gui('vao'); await nghi();
+  assert(t.goi.length === 0 && t.html.includes('Email chưa đúng') && t.html.includes('value="sai"'), 'email sai thì báo, giữ chữ đã gõ');
+  t.go('em', ' a@example.com '); t.gui('vao'); t.gui('vao'); await nghi();
+  assert.deepStrictEqual(t.goi.map((g) => [g[0], JSON.parse(g[1].body)]), [['gui_ma_vao', { email: 'a@example.com' }]], 'bấm hai lần xin một mã');
+  t.go('vm', '12'); t.gui('vaoma'); await nghi();
+  assert(t.goi.length === 1 && t.html.includes('Mã gồm 6 số'), 'thiếu số thì chưa gọi');
+  t.go('vm', '123 456'); t.gui('vaoma'); await nghi();
+  assert(t.html.includes('Mã chưa đúng hoặc đã hết hạn') && !t.goi.some((g) => g[0] === 'du_lieu'), 'mã sai thì chưa vào');
+  t.bam('data-vao', 'lai'); await nghi();
+  assert.strictEqual(t.goi.filter((g) => g[0] === 'gui_ma_vao').length, 2, 'gửi mã khác');
+  sai = 0; t.go('vm', '654321'); t.gui('vaoma'); await nghi();
+  assert.deepStrictEqual(JSON.parse(t.goi.filter((g) => g[0] === 'vao')[1][1].body), { email: 'a@example.com', ma_so: '654321' });
+  assert(t.html.includes('Đối chiếu công nợ, năm 2026') && t.hop.location.hash === '#' + MA, 'một công ty thì vào thẳng, tải lại trang vẫn còn');
+  dsVao = [{ ma: 'zzzzzz1234-' + 'b'.repeat(40), ten: '<i>Bơ', cong_ty: 'B' }, dsVao[0]];
+  t = trang(vao, ''); await nghi(); t.go('em', 'a@example.com'); t.gui('vao'); await nghi(); t.go('vm', '654321'); t.gui('vaoma'); await nghi();
+  assert(t.html.includes('data-chon="1"') && !t.html.includes('<i>Bơ') && !t.goi.some((g) => g[0] === 'du_lieu'), 'nhiều công ty thì hỏi chọn, tên thoát ký tự');
+  assert(t.html.includes('Bên mua: Công ty Mẫu') && !t.html.includes(', với '), 'một nhà cung cấp bán cho hai công ty thì ghi rõ bên mua');
+  t.bam('data-chon', '1'); await nghi();
+  assert.strictEqual(JSON.parse(t.goi[t.goi.length - 1][1].body).ma, MA, 'vào đúng công ty đã chọn');
+  dsVao[0].ten = 'Bơ khác'; t = trang(vao, ''); await nghi(); t.go('em', 'a@example.com'); t.gui('vao'); await nghi(); t.go('vm', '654321'); t.gui('vaoma'); await nghi();
+  assert(t.html.includes('Bơ khác') && !t.html.includes('Bên mua'), 'tên khác nhau thì chỉ cần tên');
   t = trang(() => ({ http: 502 })); await nghi();
   assert(t.html.includes('Máy chủ đang bận') && t.html.includes('data-thu'), 'lỗi thì có nút thử lại');
 
@@ -156,5 +192,8 @@ async function app(api, tim) {
   assert(!a.document.body.querySelector('[data-dcduyet="0"]') && a.goi.filter((g) => g[0] === 'duyet').length === 2, 'duyệt xong dòng đó thì hết nút');
   XM.cua_toi = 1; a = await app(may); await a.g.scrDoiChieuCt({ ma: 'BB1' }); await nghi();
   assert(!a.root.innerHTML.includes('data-dcxm="1"') && a.root.innerHTML.includes('data-dcxm="0"'), 'tự đề nghị thì không tự duyệt');
+  Object.assign(XM, { email: 'ho-so@example.com', tu_ho_so: 1, nguoi_duyet: '', cho: 0, cho_email: '', cho_sdt: '' });
+  a = await app(may); await a.g.scrDoiChieuCt({ ma: 'BB1' }); await nghi();
+  assert(a.root.innerHTML.includes('Lấy từ hồ sơ nhà cung cấp') && !a.root.innerHTML.includes('Duyệt bởi') && !a.root.innerHTML.includes('data-dcxm'), 'email trên hồ sơ: dùng luôn, không có gì phải duyệt');
   console.log('XONG');
 })().catch((e) => { console.error(e.stack || e); process.exit(1); });
