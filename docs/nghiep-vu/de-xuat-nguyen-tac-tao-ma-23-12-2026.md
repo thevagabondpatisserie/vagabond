@@ -38,6 +38,18 @@ Trang SAP và Odoo ở trên là bản tài liệu cũ, dùng để đọc nguy�
 | 8 | **Khuôn theo loại hàng:** chọn nguyên liệu, bán thành phẩm, thành phẩm hay dịch vụ là đủ ô bắt buộc | mở rộng bốn loại đang có |
 | 9 | **Mã thay thế chỉ dành cho hàng thật sự khác mã,** có tỉ lệ và chiều thay | dọn các cặp giữa các hãng sau khi gom |
 | 10 | **Rà định kỳ mỗi quý:** mã không nhập, xuất, bán và không nằm trong công thức trong 12 tháng được liệt kê để Kế toán ngừng. Máy không tự tắt | một danh sách ở màn Danh mục |
+| 11 | **Mã hàng khác số tem.** Mã hàng chỉ loại máy, dùng để mua. Số tem (TB-00001) chỉ từng chiếc, dùng để sửa và bảo hành. Mỗi số tem phải trỏ về một mã hàng | nối sổ thiết bị với danh mục, mục 3b |
+
+## 3b. Thiết bị (anh Việt nêu 23/12/2026)
+Đang thiếu: `Vagabond Thiet Bi` có hãng, model, số seri và ô nối Tài sản kế toán (Asset), nhưng không có mã hàng, đơn mua hay nhà cung cấp đã bán. Muốn mua lại đúng máy phải tự tìm. `tai_san._bao_dam_item` lại dùng một mã hàng cho cả nhóm tài sản, nên mã đó cũng không chỉ ra được loại máy.
+
+Đề xuất:
+1. Thêm ô Mã hàng (Item) và Đơn mua hoặc Phiếu nhập vào sổ thiết bị; giữ mã TB làm số tem.
+2. Mã hàng theo loại và công suất; hãng, model theo tên hàng nhà cung cấp.
+3. Nút Mua lại trên chi tiết máy lập yêu cầu mua, điền sẵn mã hàng, hãng, model, nhà cung cấp và giá lần trước.
+4. Nhận máy mới thì sinh nháp dòng thiết bị theo số lượng nhận, Kho chụp tem bổ sung.
+
+Chờ anh Việt chọn phạm vi. Làm thành PR riêng sau phần một mã nhiều hãng.
 
 ## 4. Thứ tự đề nghị
 1. Một mã nhiều hãng (đang làm).
@@ -51,4 +63,5 @@ Trang SAP và Odoo ở trên là bản tài liệu cũ, dùng để đọc nguy�
 3. Nguyên tắc 6: thêm một ô trạng thái hay dùng các ô có sẵn của ERPNext (`disabled`, `end_of_life`, `is_purchase_item`)? Chỗ nào trong mã đọc `disabled` cần đổi theo?
 4. Đơn vị kho đang có cả gram và ml. Mã chung whipping nên giữ ml như công thức hiện tại hay chuyển gram trước khi có tồn?
 5. Còn đường tạo mã nào ngoài hai đường ở mục 2?
-6. Thiếu nguyên tắc nào mà phần mềm lớn coi là bắt buộc?
+6. Mục 3b: mã hàng thiết bị nên là tài sản cố định (`is_fixed_asset`), công cụ dụng cụ hay hàng không theo dõi tồn, để nhận hàng không ghi sổ sai hoặc sinh Asset hai lần với `tai_san.khai`?
+7. Thiếu nguyên tắc nào mà phần mềm lớn coi là bắt buộc?
