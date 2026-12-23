@@ -35,7 +35,6 @@ html body :is(.btn,.cta .btn:not(.btn-md):not(.btn-lg):not(.btn-xs)){
   border-radius:4px;min-height:52px;letter-spacing:.03em;
 }
 html body .cta .btn:not(.btn-md):not(.btn-lg):not(.btn-xs){padding:14px 12px;font-size:var(--nut-chu,16px)}
-html body .cta .ho-tro{width:52px;min-height:52px;border-radius:4px;flex:0 0 52px}
 html body .sheet .s-head{margin-top:20px;padding-top:0}
 html body .sheet .s-head h2{font-family:'Vagabond Sans',var(--sans);font-size:clamp(34px,4vw,54px);line-height:1.15;margin:0}
 html body .sheet .avail{margin-top:12px;letter-spacing:.06em;line-height:1.6}
@@ -86,6 +85,7 @@ html body footer .f-phap-nhan{margin-top:16px;line-height:1.9}
   html body .sheet .hero-img{max-height:42vh;width:100%;aspect-ratio:4/3;margin:0}
   html body .sheet .hero-img::after{display:none}
   html body .sheet .close{position:fixed;left:auto;right:12px;top:max(12px,env(safe-area-inset-top));z-index:5}
+  html body .sheet .chia-se{position:fixed;left:auto;right:66px;top:max(12px,env(safe-area-inset-top));z-index:5}
   html body .cart li:not(.cart-empty){display:grid;grid-template-columns:66px minmax(0,1fr);gap:12px}
   html body .cart .rt{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;width:100%}
   html body .cart .sua-gio{justify-self:start;padding-left:0}

@@ -3243,7 +3243,7 @@
   "huong_size_meo": {
     "ten": "Hộp chọn size: lời khuyên",
     "nhom": "dat_banh",
-    "mac_dinh": "Tiệc đông người hoặc ăn thay bữa thì chọn lớn hơn một size. Chưa chắc thì nhắn Zalo, chúng tôi tư vấn ngay."
+    "mac_dinh": "Tiệc đông người hoặc ăn thay bữa thì chọn lớn hơn một size."
   },
   "huong_size_ok": {
     "ten": "Hộp chọn size: nút đóng chính",
@@ -9750,7 +9750,7 @@
   "mm_tat_ca_muc": {
     "ten": "Thanh Đang xem: nút mở bảng chọn mục",
     "nhom": "dat_banh",
-    "mac_dinh": "Tất cả mục"
+    "mac_dinh": "Mục"
   },
   "mm_dang_xem": {
     "ten": "Thanh Đang xem: chữ nhỏ trước số thứ tự",
@@ -10580,5 +10580,70 @@
     "nhom": "banh_si",
     "mac_dinh": "The Vagabond Pâtisserie · Bảng giá gửi riêng quán đăng ký trên trang Khách sỉ.",
     "nhieu_dong": true
+  },
+  "tm_co_hom_nay": {
+    "ten": "Tìm món: chip bánh có sẵn hôm nay",
+    "nhom": "dat_banh",
+    "mac_dinh": "Có hôm nay"
+  },
+  "tm_xem_lich": {
+    "ten": "Tìm món: chip món đặc biệt chưa mở hoặc đã chốt đơn",
+    "nhom": "dat_banh",
+    "mac_dinh": "Xem lịch đặt"
+  },
+  "tm_moi_go": {
+    "ten": "Tìm món: câu dưới ô tìm khi chưa gõ",
+    "nhom": "dat_banh",
+    "mac_dinh": "Gõ tên bánh hoặc vị bánh, không dấu cũng được."
+  },
+  "tm_so_mon": {
+    "ten": "Tìm món: số món khớp",
+    "nhom": "dat_banh",
+    "mac_dinh": "{so} món khớp \"{tim}\""
+  },
+  "tm_dang_tai": {
+    "ten": "Tìm món: đang tải",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đang tải danh sách món..."
+  },
+  "tm_khong_co": {
+    "ten": "Tìm món: không có món khớp",
+    "nhom": "dat_banh",
+    "mac_dinh": "Không có món nào khớp \"{tim}\". Quý khách thử chữ khác, hoặc xem các món dưới đây."
+  },
+  "tm_o_goi_y": {
+    "ten": "Tìm món: chữ mờ trong ô tìm",
+    "nhom": "dat_banh",
+    "mac_dinh": "Tìm món, ví dụ cherry, trà lài"
+  },
+  "tm_loi_tai": {
+    "ten": "Tìm món: có mục chưa tải được",
+    "nhom": "dat_banh",
+    "mac_dinh": "Một số mục chưa tải được nên có thể thiếu món."
+  },
+  "tm_tai_lai": {
+    "ten": "Tìm món: nút tải lại",
+    "nhom": "dat_banh",
+    "mac_dinh": "Tải lại"
+  },
+  "cs_nut": {
+    "ten": "Khung chọn bánh: tên đọc của nút Chia sẻ",
+    "nhom": "dat_banh",
+    "mac_dinh": "Chia sẻ bánh này"
+  },
+  "cs_da_chep": {
+    "ten": "Chia sẻ bánh: đã chép link",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đã chép link bánh, quý khách dán để gửi."
+  },
+  "cs_loi": {
+    "ten": "Chia sẻ bánh: máy không cho chép link",
+    "nhom": "dat_banh",
+    "mac_dinh": "Máy chưa cho chép link. Quý khách chép trên thanh địa chỉ."
+  },
+  "quay_ghi_chu_980": {
+    "ten": "Giao bánh tại tiệm: ghi chú cuối danh sách",
+    "nhom": "dat_banh",
+    "mac_dinh": "Số bánh cập nhật theo từng hoá đơn tại quầy. Muốn giữ bánh, quý khách đặt ngay trên trang này."
   }
 }

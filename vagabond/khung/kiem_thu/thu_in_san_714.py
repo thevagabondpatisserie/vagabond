@@ -73,7 +73,7 @@ def _html():
 		[("/", ""), ("/dat-truoc", ""), ("/in-season", ' aria-current="page"'), ("/uu-dai", ""), ("/tuyen-dung", ""), ("/blog", "")])
 	# v722 (anh Việt 05/12/2026): web không đưa số điện thoại; thanh Đang xem ghi đúng mục đang xem.
 	dung("không có số điện thoại", "tel:" not in h and "0931" not in h)
-	dung("thanh Đang xem ghi mục đang xem", '<span class="mm-dang-ten">Đặt bánh của mùa</span>' in h and "Tất cả mục" in h)
+	dung("thanh Đang xem ghi mục đang xem", '<span class="mm-dang-ten">Đặt bánh của mùa</span>' in h and "<span>Mục</span></button>" in h and 'id="mmTim"' in h)
 	dung("không có chữ ẩn dành riêng cho máy", "display:none" not in h and "clip:rect" not in h and "visibility:hidden" not in h)
 	nd = {"nhan": {"nhan_seasonal": "Mùa lễ", "mv_gia_tu": " ", "dat_banh_00b018c50": "Xem <b>"}, "lien_he": {"dien_thoai": "028 1234 567", "dien_thoai_so": "+84 28 1234 567"},
 		"san_pham": {"GIA001": {"ten": "Panettone Cổ Điển", "mo_ta": "bỏ qua vì thẻ gộp"}, "GIA004": {"mo_ta": "1 x Bánh B"}}}

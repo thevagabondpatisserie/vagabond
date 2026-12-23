@@ -405,6 +405,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_indexnow_716,
 	# v722 thanh Đang xem và bảng chọn mục thay Vành nghiêng; web không đưa số điện thoại, hỗ trợ qua Zalo OA (anh Việt 05/12/2026).
 	thu_menu_muc_722,
+	# v980 chia sẻ đúng bánh đang mở, bảng Tìm món toàn trang, bỏ nút Zalo cạnh Thêm vào giỏ (anh Việt 23/12/2026).
+	thu_chia_se_tim_mon_980,
 	# v725 SEO bánh Giáng sinh: trang /mon có mô tả thật, đường dẫn mục, bánh cùng nhóm; ItemList ở /in-season (06/12/2026).
 	thu_seo_noel_725,
 	# v784 nút Đặt bánh trên trang /mon mở thẳng đúng bánh (anh Việt 11/12/2026).

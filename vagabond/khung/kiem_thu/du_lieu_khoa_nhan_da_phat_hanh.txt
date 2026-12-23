@@ -426,6 +426,9 @@ cm_thu_gon
 cm_ve
 cm_yeu_cau
 co784_da_het
+cs_da_chep
+cs_loi
+cs_nut
 ct630_banh_si
 ct630_chon_banh
 ct630_cua_hang
@@ -1368,6 +1371,7 @@ quay_chip_nuoc
 quay_chon_cua_hang
 quay_dong_con
 quay_dong_loai
+quay_ghi_chu_980
 quay_lai_chon_banh
 quay_rong
 rail_lui
@@ -1580,6 +1584,15 @@ tkr_tv_xong
 tkr_ve_ds
 tkr_xem_khac
 tkr_xem_thu
+tm_co_hom_nay
+tm_dang_tai
+tm_khong_co
+tm_loi_tai
+tm_moi_go
+tm_o_goi_y
+tm_so_mon
+tm_tai_lai
+tm_xem_lich
 ton_tai_loi
 tt_chon_diem
 tt_chon_gio

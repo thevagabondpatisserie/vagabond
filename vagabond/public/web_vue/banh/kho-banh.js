@@ -36,6 +36,8 @@ export function taoKho(moiTruong) {
     TODAY: {}, TRUOC: {}, TRUOC_RF: {}, TRUOC_MAI: {}, TRUOC_XA: {}, DBT: {}, chiHien: false, tonNapXong: false, tonLoi: false, tonDaThu: false, gioTon: null,
     MUA: {co: 0, mon: []}, muaDaTai: false,
     STORE: {quay: []}, storeLoi: false, storeDaTai: false, quayChon: '', nhomQuay: '', tangQuay: '', timQuay: '',
+    /* v980: bảng Tìm món toàn trang (tim-mon.js). */
+    timMo: false, tuTim: '',
     tab: 'today',
     /* lịch: ngày THẬT đã chọn (yyyy-mm-dd) là nguồn; độ lệch suy ra từ đó. */
     ngayChon: null, lechMacDinh: 2,

@@ -8,7 +8,7 @@
      #/in-season[/<ma>]  hàng mùa vụ         #/in-store    bánh trên tủ quầy
      #/uu-dai  #/ve-su-kien  #/tuyen-dung    ba chuyên mục (#/tiec cũ mở Vé sự kiện)
      #/tuyen-dung/<mã vị trí>                chi tiết một vị trí (v625) */
-import {createApp, computed, watch, nextTick} from '../lib/vue.esm-browser.prod.js';
+import {createApp, computed, ref, watch, nextTick} from '../lib/vue.esm-browser.prod.js';
 import {ND, t, tMon, napNoiDung, laXemThu, zaloTiem, mxh, anhWeb, docMoi, apMoi} from '../kho/chu.js';
 import {doc, ghi} from '../kho/api.js';
 import {taoKho} from './kho-banh.js';
@@ -19,7 +19,7 @@ import {KhoiNoiDung, TieuDeMuc, KenhNoi, ChuyenMuc, dsMuc, TD, UD} from './noi-d
 import {thuong} from './chu-giau.js';
 import {MAU} from './mau.js';
 import {ChanTrang, locChinhSach} from './chan-trang.js';
-import {ThietKeRieng, moTacPham, veDanhSach, dsTacPham} from './thiet-ke-rieng.js';
+import {ThietKeRieng, TKR, moTacPham, veDanhSach, dsTacPham} from './thiet-ke-rieng.js';
 import {GoiTaiBan, GoiTaiBanNoi} from './goi-tai-ban.js';
 import {dungQuayHien, tenQuayHaiDong} from './kho-goi-ban.js';
 import {MenuMuc, xepMuc, duongMuc} from './menu-muc.js';
@@ -29,6 +29,8 @@ import {GoiYMua} from './goi-y-mua.js';
 import {gaTuMeta} from '../kho/thuan.js';
 import {laMienSach, manHienTai, diaChiMan, doiLinkCu, hrefMan, docCo, boCo} from './duong-sach.js';
 import {nhipDoc} from './nhip-doc.js';
+import {TimMon} from './tim-mon.js';
+import {theCuaMan, taoTheTrang, chiaSe} from './the-trang.js';
 
 function luuTruAnToan() {
   try { const s = window.sessionStorage; s.getItem('x'); return s; } catch (e) { return null; }
@@ -72,13 +74,14 @@ export function khoiDong(goc = '#app') {
 
   const app = createApp({
     template: MAU,
-    components: {DongChu, BieuTuong, AnhMon, RailCuon, KhoiNoiDung, TieuDeMuc, KenhNoi, ChuyenMuc, ChanTrang, ThietKeRieng, GoiTaiBan, GoiTaiBanNoi, MenuMuc, VeSuKien, DacBietTuan, GoiYMua},
+    components: {DongChu, BieuTuong, AnhMon, RailCuon, KhoiNoiDung, TieuDeMuc, KenhNoi, ChuyenMuc, ChanTrang, ThietKeRieng, GoiTaiBan, GoiTaiBanNoi, MenuMuc, VeSuKien, DacBietTuan, GoiYMua, TimMon},
     setup() {
       const tab = computed(() => S.tab);
       const gioMo = computed(() => S.trang === 'gio');
       const coTiec = computed(() => dsMuc('tiec').length > 0);
       /* v630: tab Thiết kế riêng chỉ hiện khi có tác phẩm đang nhận đặt. */
       const coTkr = computed(() => dsTacPham().length > 0);
+      const tacPham = computed(() => dsTacPham());
       const coQuay = computed(() => true);
       /* v662 (anh Việt 15/11/2026): O2O là trang riêng chỉ mở bằng QR dán trên bàn.
          Link QR đúng thì vành chỉ còn Tại quầy (menu của đúng quầy đó), khách không
@@ -196,7 +199,22 @@ export function khoiDong(goc = '#app') {
           laBuche: g.loai === 'buche'};
       });
       const tienTom = n => kho.T.tienVN(n);
-      return {S, ND, TD, UD, kho, t, tMon, zaloTiem, LOGO, ANH_NEN, NUMS, ADDONS, DUNG_CU_DON, PAYS, HUONG_SIZE, THIEP_EP_KIM, ANH_CO, LOGO_TT, anhWeb, moHuongSize, dongHuongSize, tab, gioMo, coTiec, coTkr, coQuay, mucVanh, quayHien, tenQuayHaiDong, chuongQuay, nhacQr, gbDauHien, nhacQrHien, chinhSach, baoMat,
+      /* v980: tên trang, link chính thức, ảnh xem trước theo màn đang mở (the-trang.js). */
+      const theMan = computed(() => {
+        void S.nhip; const man = manHien.value, ct = chiTiet.value, mx = muaXem.value;
+        const ds = TD.mo ? dsMuc('tuyen_dung').find(k => k.ma === TD.mo) : UD.mo ? dsMuc('uu_dai').find(k => k.id === UD.mo) : null;
+        const tkr = /^\/thiet-ke-rieng\/./.test(man) ? dsTacPham().find(k => k.id === TKR.id) : null;
+        const muc = mucVanh.value.find(m => m.tab === S.tab);
+        const x = S.trang === 'banh' && ct ? {loai: 'banh', ten: ct.ten, moTa: ct.moTa, anh: ct.anhs[0], gia: tienTom(Math.min(...ct.c.sizes.map(s => s.p || 0)))}
+          : S.trang === 'mua' && mx ? {loai: 'mua', ten: mx.ten, moTa: mx.moTa, anh: mx.anh, mua: S.MUA.ten_mua || '', gia: tienTom(mx.g.gia_tu || 0)}
+            : TD.mo && ds ? {loai: 'tuyen_dung', ten: ds.tieu_de, moTa: ds.noi_dung, anh: ds.anh_the || ds.anh, noi: ds.noi_lam}
+              : UD.mo && ds ? {loai: 'uu_dai', ten: ds.tieu_de, moTa: ds.noi_dung, anh: ds.anh}
+                : tkr ? {loai: 'muc', ten: tkr.tieu_de, moTa: tkr.noi_dung, anh: tkr.anh}
+                  : S.trang === 'danh_muc' && muc && !['today', 'order', 'uu_dai', 'tuyen_dung'].includes(S.tab) ? {loai: 'muc', ten: muc.nhan} : null;
+        return {man, the: theCuaMan(man, x, t)};
+      });
+      if (!ND.xemThu) watch(theMan, x => { if (x.man) theTrang.gan(x.man, x.the); }, {flush: 'post', immediate: true});
+      return {S, ND, TD, UD, tacPham, moTim, moMonTim, chiaSeBanh, kho, t, tMon, zaloTiem, LOGO, ANH_NEN, NUMS, ADDONS, DUNG_CU_DON, PAYS, HUONG_SIZE, THIEP_EP_KIM, ANH_CO, LOGO_TT, anhWeb, moHuongSize, dongHuongSize, tab, gioMo, coTiec, coTkr, coQuay, mucVanh, quayHien, tenQuayHaiDong, chuongQuay, nhacQr, gbDauHien, nhacQrHien, chinhSach, baoMat,
         ngayBan, theHomNay, theDatTruoc, chiTiet, anhChon, kichThuocDong, tomTatLich, hangTomTat, monMua, muaXem, tienTom, thuong,
         go, nav, navBack, hm: x => hrefMan(SACH, x), moBanh: c => nav('#/banh/' + kho.T.slug(c.k)), themNhanh, themVaoGio, suaDongGio, moGio, guiDon,
         moMua: g => nav('#/in-season/' + encodeURIComponent(g.khoa)), themTuMua, THIEP_MUA, tgl, gioMo2: () => nav('#/gio-hang'), mxh, chonNguoiNhan, cuonToi, dongYBo, nhapOMa, phimOMa, doiSoDt};
@@ -207,6 +225,9 @@ export function khoiDong(goc = '#app') {
   /* v692: tên miền khách dùng đường sạch /<màn>, tên miền khác giữ #/<màn> (duong-sach.js). */
   const SACH = laMienSach(location.hostname);
   function man() { return manHienTai(SACH, location.pathname, location.hash); }
+  /* v980: màn máy chủ đã in thẻ (tên trang, link chính thức) là màn của địa chỉ LÚC nạp trang. */
+  const theTrang = taoTheTrang({doc: document, manGoc: SACH ? manHienTai(true, location.pathname, '') : '/', sach: SACH, origin: location.origin, pathname: location.pathname});
+  const manHien = ref('');
   function nav(h, thay) {
     /* v784: cỡ gửi kèm link (?co=) chỉ áp cho lần mở link, đi màn khác thì bỏ. */
     const url = diaChiMan(SACH, h, location.pathname, boCo(location.search));
@@ -233,6 +254,7 @@ export function khoiDong(goc = '#app') {
   function apDuongDan() {
     kho.nhip();
     const h = man();
+    manHien.value = h; S.timMo = false;
     const mBanh = h.match(/^\/banh\/(.+)$/), mMua = h.match(/^\/in-season\/(.+)$/);
     const truocDo = S.trang;
     /* v625: trang chi tiết một vị trí tuyển dụng. */
@@ -288,6 +310,26 @@ export function khoiDong(goc = '#app') {
     S.cur = null; S.dongDangSua = -1; kho.dongMuaXem(); S.trang = 'danh_muc';
   }
   window.addEventListener('popstate', apDuongDan);
+
+  /* v980: bảng Tìm món. Bánh mở đúng khung chọn bánh theo mục đã tìm thấy; món của quầy thì
+     mở đúng cửa hàng, cuộn tới món và viền sáng để khách bấm +. */
+  function moTim() { S.timMo = true; }
+  function moMonTim({tab, duong, quay, ma}) {
+    if (!ma) { S.tab = tab; nav(duong); if (/^#\/(thiet-ke-rieng|dac-biet)/.test(duong)) window.scrollTo(0, 0); return; }
+    if (!(kho.goiBan.G.ban && kho.goiBan.G.ban.ok)) S.quayChon = quay;
+    S.nhomQuay = ''; S.tangQuay = ''; S.timQuay = '';
+    nav(duong, man() === '/in-store');
+    nextTick(() => {
+      const el = [...document.querySelectorAll('#storeLuoi [data-ma]')].find(x => x.dataset.ma === ma); if (!el) return;
+      el.scrollIntoView({block: 'center', behavior: 'instant'}); el.classList.add('tm-noi'); setTimeout(() => el.classList.remove('tm-noi'), 2600);
+    });
+  }
+  /* Nút Chia sẻ trên ảnh bánh: đúng link của bánh đang mở. */
+  async function chiaSeBanh(ten) {
+    const kq = await chiaSe({title: ten + ' · The Vagabond Pâtisserie', url: theTrang.link(man())}, navigator);
+    if (kq === 'chep') kho.toast(t('cs_da_chep', 'Đã chép link bánh, quý khách dán để gửi.'));
+    else if (kq === 'loi') kho.toast(t('cs_loi', 'Máy chưa cho chép link. Quý khách chép trên thanh địa chỉ.'));
+  }
 
   function themNhanh(c, cheDo) { if (kho.themNhanh(c, cheDo) === 'mo') nav('#/banh/' + kho.T.slug(c.k)); else nhichThanh(); }
   function themVaoGio() {

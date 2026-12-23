@@ -1811,6 +1811,62 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     if(process.env.CHUP_L808_BN)await b.screenshot({path:process.env.CHUP_L808_BN});
     assert.deepEqual(loi,[]); await c.close();
   });
+  await test('F98 v980 chia sẻ đúng bánh và tìm món toàn trang (anh Việt 23/12/2026): trên tên miền khách mở bánh thì tên trang, link chính thức, og theo bánh, đóng thì trả thẻ máy chủ; nút Chia sẻ đưa đúng link; kính lúp mở bảng tìm, bấm món mở đúng món; khung chọn bánh không còn nút Zalo',async()=>{
+    const mien='https://thevagabondpatisserie.com';
+    const c=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,timezoneId:'Asia/Ho_Chi_Minh'});
+    /* Tên miền khách thật (đường sạch) phục vụ bằng máy chủ thử; thẻ máy chủ giả như trang chủ in ra. */
+    await c.route('**/*',async r=>{
+      const u=new URL(r.request().url()); if(u.origin!==mien)return r.abort();
+      const man=!/^\/(assets|api|files)\//.test(u.pathname);
+      let q=u.search; if(/hang_theo_mua/.test(u.pathname))q='?vgb_mua=noel';
+      const f=await r.fetch({url:url+(man?'/web_moi/banh':u.pathname)+(man?'':q),headers:{}}).catch(()=>null); if(!f)return r.abort().catch(()=>{});
+      if(!man)return r.fulfill({response:f}).catch(()=>{});
+      const goc=mien+(u.pathname==='/in-season/classic-panettone'?'/mon/classic-panettone':u.pathname);
+      return r.fulfill({response:f,body:(await f.text()).replace(/\{%[^%]*%\}/g,'').replace(/\{\{ seo\.title \| e \}\}/g,'Thẻ máy chủ').replace(/\{\{ seo\.url \| e \}\}/g,goc).replace(/\{\{ seo\.\w+ \| e \}\}/g,'')});
+    });
+    await c.route('**/api/method/vagabond.kiem_kho.con_tren_quay_web*',r=>r.fulfill({json:{message:{quay:[
+      {ma:'TCV',ten:'Quầy Một',mon:[{ma:'M1',ten:'Sừng bò thử',gia:10000,con:12,giao:1}]},
+      {ma:'NVHTN',ten:'Quầy Hai',mon:Array.from({length:30},(x,i)=>({ma:'NV'+i,ten:i===29?'Bánh thử nghiệm':'Món thứ '+i,gia:20000,con:3,giao:1}))}]}}}));
+    await c.addInitScript(()=>{window.__chiaSe=[];Object.defineProperty(navigator,'share',{configurable:true,value:async x=>{window.__chiaSe.push(x);}});});
+    const p=await c.newPage(); const loi=[]; p.on('pageerror',e=>loi.push(e.message));
+    const the=()=>p.evaluate(()=>[document.title,document.querySelector('link[rel="canonical"]').href,document.querySelector('meta[property="og:url"]').content,document.querySelector('meta[property="og:title"]').content]);
+    const cho=async(t,u)=>{await p.waitForFunction(([t,u])=>document.title.includes(t)&&document.querySelector('link[rel="canonical"]').href===u,[t,u],{timeout:5000}).catch(async()=>{throw new Error('chờ '+t+' '+u+', được '+JSON.stringify(await the()));});};
+    await p.goto(mien+'/?utm_source=thu'); await p.locator('#grid-today button.card').first().waitFor(); await sleep(400);
+    assert.deepEqual(await the(),['Thẻ máy chủ',mien+'/',mien+'/','Thẻ máy chủ'],'màn đầu giữ thẻ máy chủ');
+    await p.locator('#grid-today button.card').first().tap(); await p.waitForURL(/\/banh\//);
+    const link=mien+new URL(p.url()).pathname, ten=await p.locator('#s-name').innerText();
+    await cho('The Vagabond Pâtisserie',link);
+    assert.ok((await the())[0].toLowerCase().includes(ten.toLowerCase()),'tên trang có tên bánh');
+    assert.equal(await p.locator('#sheet .cta a, #sheetMua .cta a').count(),0,'không còn nút Zalo cạnh Thêm vào giỏ');
+    const hop=await p.evaluate(()=>['.chia-se','.close'].map(s=>{const b=document.querySelector('#sheet '+s).getBoundingClientRect();return [b.width,b.height,b.left,b.right];}));
+    assert.ok(hop.every(h=>h[0]>=44&&h[1]>=44)&&hop[0][3]<hop[1][2]&&hop[1][3]<=390,'nút Chia sẻ, Đóng 44 điểm, không đè nhau '+JSON.stringify(hop));
+    await p.locator('#sheet .chia-se').tap(); await p.waitForFunction(()=>window.__chiaSe.length===1);
+    assert.equal(await p.evaluate(()=>window.__chiaSe[0].url),link,'link chia sẻ đúng bánh, không kèm utm');
+    await p.locator('#sheet .close').tap(); await cho('Thẻ máy chủ',mien+'/');
+    /* Tìm món: con trỏ vào ô, khoá cuộn nền, không dấu, bấm mở đúng bánh mùa. */
+    await p.locator('#mmTim').tap(); await p.waitForFunction(()=>document.activeElement&&document.activeElement.id==='timO');
+    assert.equal(await p.evaluate(()=>getComputedStyle(document.documentElement).overflow),'hidden');
+    await p.fill('#timO','PANET'); await p.locator('[data-nhom="season"] .tm-mon').first().waitFor();
+    const nho=await p.$$eval('#timBang a,#timBang button',a=>a.filter(x=>x.getBoundingClientRect().height<44).map(x=>x.className));
+    assert.deepEqual(nho,[],'nút, dòng trong bảng tìm từ 44');
+    assert.deepEqual(await p.$$eval('#timBang *',a=>a.filter(x=>x.childElementCount===0&&x.textContent.trim()&&parseFloat(getComputedStyle(x).fontSize)<13).map(x=>x.textContent)),[],'chữ từ 13');
+    assert.equal(await p.locator('#timBang a[href*="zalo"]').count(),0,'bảng tìm không có nút nhắn tin');
+    await p.locator('[data-nhom="season"] .tm-mon').first().tap(); await p.waitForURL(/\/in-season\/classic-panettone$|\/in-season\/classic-panettone\?/);
+    await cho('Panettone',mien+'/in-season/classic-panettone');
+    assert.equal(await p.locator('#sheetMua .cta a').count(),0);
+    await p.keyboard.press('Escape'); await cho('Thẻ máy chủ',mien+'/');
+    /* Món chỉ có ở cửa hàng thứ hai: mở đúng cửa hàng, cuộn tới món. */
+    await p.locator('#mmTim').tap(); await p.fill('#timO','thu nghiem'); await p.locator('[data-nhom="store"] .tm-mon').tap(); await p.waitForURL(/\/in-store/);
+    await p.locator('.tm-noi[data-ma="NV29"]').waitFor(); const y=await p.$eval('[data-ma="NV29"]',e=>e.getBoundingClientRect().top); assert.ok(y>0&&y<844,'món nằm trong màn');
+    /* Esc đóng, trả con trỏ về kính lúp; không khớp thì có câu báo. */
+    await p.locator('#mmTim').tap(); await p.fill('#timO','khongcomon'); await p.waitForFunction(()=>/Không có món nào khớp/.test(document.getElementById('timBao').textContent));
+    await p.keyboard.press('Escape'); assert.equal(await p.evaluate(()=>[document.getElementById('timBang').hidden,document.activeElement.id].join()),'true,mmTim');
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),390,'390 không tràn');
+    /* Mở thẳng link bánh mùa: giữ link chính thức /mon máy chủ in cho Google. */
+    await p.goto(mien+'/in-season/classic-panettone'); await p.locator('#sheetMua.open #sm-name').waitFor(); await sleep(500);
+    assert.deepEqual((await the()).slice(0,2),['Thẻ máy chủ',mien+'/mon/classic-panettone'],'nạp thẳng không đè thẻ máy chủ');
+    assert.deepEqual(loi,[]); await c.unrouteAll({behavior:'ignoreErrors'}); await c.close();
+  });
   assert.deepEqual(errors,[]);
   console.log(`${passed} ca DOM đạt`);
 } finally {if(browser)await browser.close();server.kill();}})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1,8 +1,9 @@
 /* v722 (anh Việt duyệt bản Figma "E2 - căn phải, kiểu tạp chí" 05/12/2026):
    thanh "Đang xem" và bảng chọn mục thay cho Vành nghiêng (vanh.js, v658).
 
-   Thanh nằm dưới dòng ngày bán, ghi mục đang xem và số thứ tự, bên phải có nút
-   "Tất cả mục". Bấm cả thanh hay bấm nút đều mở bảng chọn phủ cả màn: hai nhóm
+   Thanh nằm dưới dòng ngày bán, ghi mục đang xem và số thứ tự, bên phải có kính lúp
+   mở bảng Tìm món (tim-mon.js, v980) và nút "Mục". Bấm tên mục hay bấm nút Mục đều
+   mở bảng chọn phủ cả màn: hai nhóm
    Giao hàng và Trải nghiệm, tên mục chữ Vagabond Sans căn phải, số đứng trước,
    mục đang xem màu xanh. Chân bảng có cột Dịch vụ (Đặt bàn, Khách sỉ, Thành
    viên) và cột Liên hệ (nút Zalo mở chat Zalo OA; anh Việt 05/12: không đưa số
@@ -66,6 +67,7 @@ export function soDangXem(ds, dang) {
 
 const X = () => h('svg', {viewBox: '0 0 24 24', 'aria-hidden': 'true'}, [h('path', {d: 'M4 4l16 16M20 4L4 20'})]);
 const DS = () => h('svg', {viewBox: '0 0 18 18', 'aria-hidden': 'true'}, [h('path', {d: 'M3 5h12M3 9h12M3 13h12'})]);
+const KINH = () => h('svg', {viewBox: '0 0 24 24', 'aria-hidden': 'true'}, [h('circle', {cx: 11, cy: 11, r: 7}), h('path', {d: 'M20 20l-3.5-3.5'})]);
 const HANH_TINH = () => h('svg', {class: 'mm-hanh-tinh', viewBox: '0 0 18 18', 'aria-hidden': 'true'}, [
   h('circle', {cx: 9, cy: 9, r: 3}), h('ellipse', {cx: 9, cy: 9, rx: 8, ry: 3, transform: 'rotate(-20 9 9)'})]);
 const ZALO_ANH = '/assets/vagabond/web_order/logo-kenh/zalo.png';
@@ -79,7 +81,7 @@ export const MenuMuc = {
     /* Đổi '#/...' thành địa chỉ thật của tên miền đang mở (duong-sach.js hrefMan). */
     href: {type: Function, default: d => d},
   },
-  emits: ['chon'],
+  emits: ['chon', 'tim'],
   setup(props, {emit}) {
     const mo = ref(false), nutDong = ref(null), nutMo = ref(null), bang = ref(null);
     let tranCuon = '';
@@ -116,15 +118,16 @@ export const MenuMuc = {
       const nhom = chiaNhom(props.muc);
       const dang = xepMuc(props.muc).find(m => m.tab === props.dang);
       const so = soDangXem(props.muc, props.dang);
-      const nhanMo = t('mm_tat_ca_muc', 'Tất cả mục');
+      const nhanMo = t('mm_tat_ca_muc', 'Mục');
       return h('div', {class: 'mm-khung' + (mo.value ? ' mo' : '')}, [
-        h('button', {ref: nutMo, type: 'button', class: 'mm-thanh', id: 'mmThanh', 'aria-haspopup': 'dialog', 'aria-expanded': mo.value ? 'true' : 'false',
-          'aria-controls': 'mmBang', onClick: moBang}, [
-          h('span', {class: 'mm-dang'}, [
+        h('div', {class: 'mm-hang'}, [
+          h('button', {ref: nutMo, type: 'button', class: 'mm-thanh', id: 'mmThanh', 'aria-haspopup': 'dialog', 'aria-expanded': mo.value ? 'true' : 'false',
+            'aria-controls': 'mmBang', onClick: moBang}, [
             h('span', {class: 'mm-dang-nhan'}, so ? t('mm_dang_xem', 'Đang xem') + ' · ' + so : t('mm_dang_xem', 'Đang xem')),
             h('span', {class: 'mm-dang-ten'}, dang ? dang.nhan : t('mm_chon_muc', 'Chọn mục')),
           ]),
-          h('span', {class: 'mm-nut-mo'}, [DS(), h('span', null, nhanMo)]),
+          h('button', {type: 'button', class: 'mm-tim', id: 'mmTim', 'aria-haspopup': 'dialog', 'aria-label': t('goi_ban_tim_nut', 'Tìm món'), onClick: () => emit('tim')}, [KINH()]),
+          h('button', {type: 'button', class: 'mm-nut-mo', 'aria-haspopup': 'dialog', 'aria-controls': 'mmBang', onClick: moBang}, [DS(), h('span', null, nhanMo)]),
         ]),
         h('div', {ref: bang, class: 'mm-bang' + (mo.value ? ' mo' : ''), id: 'mmBang', role: 'dialog', 'aria-modal': 'true',
           'aria-label': t('vanh_nhan', 'Các mục của trang'), hidden: !mo.value, onKeydown: phim}, [

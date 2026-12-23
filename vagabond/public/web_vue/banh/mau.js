@@ -11,7 +11,8 @@ export const MAU = `
 <div id="noi-dung-marketing" data-vgb-vi-tri="dau_trang" :aria-label="t('dat_banh_f4a541343','Lời chào từ chúng tôi')"><khoi-noi-dung vi-tri="dau_trang"/></div>
 <div id="danh-muc-banh" tabindex="-1"></div>
 <p class="ngay-ban" id="ngayBan">{{ ngayBan }}</p>
-<menu-muc :muc="mucVanh" :dang="tab" :logo="LOGO" :href="hm" @chon="go"/>
+<menu-muc :muc="mucVanh" :dang="tab" :logo="LOGO" :href="hm" @chon="go" @tim="moTim"/>
+<tim-mon :kho="kho" :muc="mucVanh" :tac-pham="tacPham" :logo="LOGO" :href="hm" @chon="moMonTim"/>
 
 <section class="wrap" id="uu_dai" :hidden="tab!=='uu_dai'"><header class="sec-head"><component :is="UD.mo ? 'div' : 'h1'" class="h1">{{ t('tab_uu_dai','Ưu đãi') }}</component></header><chuyen-muc v-if="tab==='uu_dai'" loai="uu_dai"/></section>
 <section class="wrap" id="tiec" :hidden="tab!=='tiec'"><ve-su-kien v-if="tab==='tiec'"/></section>
@@ -106,9 +107,7 @@ export const MAU = `
       </template>
       <template v-else-if="S.storeDaTai || S.storeLoi">{{ t('quay_rong','Chưa có dữ liệu tại điểm bán. Quý khách thử tải lại hoặc liên hệ chúng tôi.') }}<button class="cm-nut" @click="kho.napQuay()">{{ t('tai_lai_quay','Tải lại danh sách') }}</button></template>
     </div>
-    <div class="store-note">{{ t('dat_banh_3e8df5af5','Số bánh cập nhật theo từng hoá đơn tại quầy. Muốn giữ bánh thì nhắn') }}
-      <a v-if="mxh('messenger','https://m.me/thevagabond.saigon')" :href="mxh('messenger','https://m.me/thevagabond.saigon')" target="_blank">{{ t('dat_banh_68074b808','Messenger') }}</a> {{ t('mm_hoac_zalo','hoặc') }}
-      <a :href="zaloTiem()" target="_blank" rel="noopener">{{ t('nut_zalo','Zalo') }}</a>{{ t('dat_banh_499d32a3f',', chúng tôi để riêng cho quý khách tới lấy.') }}</div>
+    <div class="store-note">{{ t('quay_ghi_chu_980','Số bánh cập nhật theo từng hoá đơn tại quầy. Muốn giữ bánh, quý khách đặt ngay trên trang này.') }}</div>
   </section>
 </main>
 
@@ -485,6 +484,7 @@ export const MAU = `
   <template v-if="muaXem">
   <div class="wrap"><div class="hero-img">
     <button class="close" type="button" :aria-label="t('dong_chi_tiet_banh','Đóng chi tiết bánh')" @click="nav('#/in-season')"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <button class="chia-se" type="button" :aria-label="t('cs_nut','Chia sẻ bánh này')" @click="chiaSeBanh(muaXem.ten)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg></button>
     <anh-mon id="sm-img" :src="muaXem.anh" :lazy="false"/>
   </div></div>
   <div class="wrap">
@@ -560,7 +560,6 @@ export const MAU = `
 
     <div class="cta">
       <button class="btn" id="sm-cta" :disabled="!!muaXem.z.het" @click="themTuMua()">{{ muaXem.z.het ? t('dat_banh_a6001ad7a','Hết hàng') : t('dat_banh_34d469c70','Thêm vào giỏ · {gia_tri_a}',{gia_tri_a: tienTom(kho.tienNutMua.value)}) }}</button>
-      <a class="ho-tro" :aria-label="t('zalo_ho_tro_dat_banh','Nhắn Zalo hỗ trợ đặt bánh')" :href="zaloTiem()" target="_blank" rel="noopener"><img src="/assets/vagabond/web_order/logo-kenh/zalo.png" alt="" width="30" height="30"></a>
     </div>
   </div>
   </template>
@@ -570,6 +569,7 @@ export const MAU = `
   <template v-if="chiTiet">
   <div class="wrap"><div class="hero-img">
     <button class="close" type="button" :aria-label="t('dong_chi_tiet_banh','Đóng chi tiết bánh')" @click="navBack()"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <button class="chia-se" type="button" :aria-label="t('cs_nut','Chia sẻ bánh này')" @click="chiaSeBanh(chiTiet.ten)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg></button>
     <anh-mon id="s-img" :src="chiTiet.anhs[anhChon] || chiTiet.c.img" :lazy="false"/>
   </div></div>
   <div class="wrap">
@@ -633,7 +633,6 @@ export const MAU = `
 
     <div class="cta">
       <button class="btn" id="s-cta" @click="themVaoGio()">{{ S.dongDangSua >= 0 ? t('luu_banh','Lưu thay đổi') : t('dat_banh_34d469c70','Thêm vào giỏ · {gia_tri_a}',{gia_tri_a: tienTom(kho.tienNutThem.value)}) }}</button>
-      <a class="ho-tro" :aria-label="t('zalo_ho_tro_dat_banh','Nhắn Zalo hỗ trợ đặt bánh')" :href="zaloTiem()" target="_blank" rel="noopener"><img src="/assets/vagabond/web_order/logo-kenh/zalo.png" alt="" width="30" height="30"></a>
     </div>
   </div>
   </template>
@@ -647,7 +646,7 @@ export const MAU = `
     <div class="hs-luoi" id="hs-luoi"><div class="hs-o" v-for="(z, i) in HUONG_SIZE" :key="z.cm"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><line v-for="l in kho.T.duongCat(z.lat)" :key="l.x2 + ',' + l.y2" x1="50" y1="50" :x2="l.x2" :y2="l.y2"/></svg>
       <div class="hs-so">{{ t('huong_size_so','Size {so}',{so: i + 1}) }}</div><div class="hs-cm">Ø {{ z.cm }} cm</div>
       <div class="hs-mieng">{{ t('huong_size_mieng','{so} miếng',{so: z.mieng}) }}</div><div class="hs-nguoi">{{ t('huong_size_nguoi','{so} người',{so: z.nguoi}) }}</div></div></div>
-    <p class="hs-meo">{{ t('huong_size_meo','Tiệc đông người hoặc ăn thay bữa thì chọn lớn hơn một size. Chưa chắc thì nhắn Zalo, chúng tôi tư vấn ngay.') }}</p>
+    <p class="hs-meo">{{ t('huong_size_meo','Tiệc đông người hoặc ăn thay bữa thì chọn lớn hơn một size.') }}</p>
     <button type="button" class="btn hs-ok" @click="dongHuongSize"><span>{{ t('huong_size_ok','Đã hiểu, chọn size') }}</span></button>
   </div>
 </div>
