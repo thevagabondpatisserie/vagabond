@@ -526,18 +526,20 @@ function cdcBpNapCv(b, dsCv) {
   b.cvNg = {}; b.cvGoc = {};
   b.nguoi.forEach(function (k) { cdcBpNhanCv(b, k); });
 }
-/* Đọc chức danh đang có của một người vào bản đang sửa; chức danh không thuộc bộ phận này thì coi như chưa chọn. */
+/* Đọc chức danh đang có của một người vào bản đang sửa: đúng chức danh máy chủ sẽ giữ khi không ai chọn gì. */
 function cdcBpNhanCv(b, k) {
   var t = cdcBpTen(k).chuc_danh || '';
   b.cvGoc[k] = t;
-  b.cvNg[k] = b.cv.some(function (c) { return c.ten === t; }) ? t : '';
+  b.cvNg[k] = cdcBpCvTheo(b, k);
 }
 /* THUẦN: chức danh một người sẽ có nếu chỉ lưu danh mục mà không gửi gì cho người đó: đổi tên thì theo tên mới, bỏ thì
-   trống, người từ bộ phận khác sang chỉ giữ khi danh mục có đúng tên đó. */
+   trống; người vốn thuộc bộ phận mà chức danh chưa khai thì giữ nguyên (Codex #935); người từ bộ phận khác sang chỉ giữ
+   khi danh mục có đúng tên đó. */
 function cdcBpCvTheo(b, k) {
   var g = b.cvGoc[k] || '', cua = (b.cvDau || []).indexOf(g) >= 0;
   var c = b.cv.filter(function (x) { return cua ? x.cu === g : x.ten === g; })[0];
-  return g && c ? c.ten : '';
+  if (!g || c) return c && g ? c.ten : '';
+  return !cua && b.ma && cdcBpTen(k).bo_phan === b.ma ? g : '';
 }
 /* THUẦN: phần chức danh gửi máy chủ: danh mục và chức danh của những người vừa đổi (đang thuộc bộ phận). Gửi cả khi chọn
    lại đúng tên lúc mở màn mà tên đó vừa đổi sang tên khác (Codex #935). */
@@ -562,7 +564,7 @@ function cdcBpVe() {
     var n = cdcBpTen(kk);
     return '<div style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:56px;padding:6px 0;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' +
       '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + h(n.ten) + '</div><div style="font-size:13px;color:var(--ui-text-2,#475467)">' +
-      (n.loai === 'tk' ? 'Tài khoản app, chưa có hồ sơ nhân viên nên chưa chọn được chức danh' : (b.cv.length ? '' : 'Nhân viên')) + '</div>' +
+      (n.loai === 'tk' ? 'Tài khoản app, chưa có hồ sơ nhân viên nên chưa chọn được chức danh' : (b.cv.length ? '' : h(b.cvNg[kk] || 'Nhân viên'))) + '</div>' +
       (n.loai !== 'tk' && b.cv.length ? '<button type="button" data-cdcbpcvn="' + i + '" aria-label="Chức danh của ' + h(n.ten) + '" style="margin:2px 0 0;min-height:44px;max-width:100%;padding:0 12px;border-radius:10px;' +
         (b.cvNg[kk] ? 'border:1.5px solid #99d5cf;background:#f0fdfa;color:#115e59;font-weight:700' : 'border:1.5px solid #fcd34d;background:#fffbeb;color:#92400e') +
         ';font-size:14px;text-align:left;cursor:pointer;overflow-wrap:anywhere">' + h(b.cvNg[kk] || 'Chưa chọn chức danh') + ' ›</button>' : '') + '</div>' +
