@@ -199,6 +199,40 @@ Hoàn tất là lúc máy trừ nguyên liệu, nhập thành phẩm. Bút toán
 - Số cân phải là số cân thật: xem mục "Ghi số cân thật để tính được hao hụt".
 - Bị chặn: xem mục "Vì sao không hoàn tất được lệnh sản xuất".
 
+## Bill bếp: Yêu cầu sản xuất tự in ra giấy
+Từ khoá: bill bếp, máy in bill, tự in, Xprinter, yêu cầu sản xuất, in lại, hết giấy, đơn gấp, phiếu huỷ, chương trình in
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp, quản lý sản xuất | Bill bếp (/bill-bep) | [[In lại]] |
+
+Có Yêu cầu sản xuất là máy in của bếp nhận tự ra bill, gửi từ đâu cũng in.
+
+**Các bước**
+1. Nghe kêu thì lấy bill. Đơn cần hôm nay có dải đen GẤP.
+2. Đếm món với dòng cuối bill, làm xong món nào tích ô món đó.
+3. Bill có dải đen HUỶ: bỏ bill cũ cùng mã phiếu, không làm.
+4. Bill mất hay mờ: Trang chủ, [[Bill bếp]], bấm [[In lại]] ở đúng dòng.
+
+**Lắp máy lần đầu (quản lý sản xuất, giám đốc)**
+1. Cắm máy in Xprinter khổ 80mm vào mạng của bếp, lắp giấy.
+2. Trong [[Bill bếp]], bấm [[Cài đặt máy in]], giám đốc bấm [[Tạo khoá cho chương trình in]].
+3. Cài chương trình in trên máy tính của Sales (chung mạng), dán khoá.
+4. Chạm địa chỉ máy in tìm thấy, tích [[Tự in khi có Yêu cầu sản xuất]], bấm [[Lưu]] rồi [[In thử]].
+
+**Vì sao bill chưa ra**
+| Máy báo | Cách gỡ |
+|---|---|
+| Chương trình in mất kết nối | Mở máy tính của Sales, xem mạng; bill tự in bù |
+| Máy in hết giấy, Máy in đang mở nắp | Thay giấy, đóng nắp; khoảng 30 giây sau bill tự ra |
+| Không nối được máy in | Bật máy in, xem dây mạng |
+
+**Lưu ý**
+- Bill chờ quá 5 phút thì Zalo báo nhóm nhận tin Yêu cầu sản xuất mới.
+- Bill ghi IN LẠI, xem đã có bill này chưa: so mã phiếu, bỏ tờ thừa.
+- Phiếu đã qua ngày cần thì không in bù (Bỏ qua).
+- Bill không thay Sổ lệnh sản xuất, Sổ kho bếp và phiếu cân mẻ. Đơn event chưa ra bill.
+
 ## In giấy cho bếp
 Từ khoá: in giấy, phiếu máy soạn, yêu cầu sản xuất, tồn trong tủ, kiểm kê, sổ lệnh sản xuất, sổ kho bếp, danh mục bán thành phẩm, danh mục nguyên liệu, phiếu cân mẻ, món mới, event
 
@@ -790,6 +824,28 @@ Bốn chữ đầu của mã cho biết loại món. Mã chuẩn là đầu mã 
 **Lưu ý**
 - Chặng cụ thể của bán thành phẩm xem mục "Chặng bán thành phẩm là gì".
 - Thêm đầu mã mới: Việc này do giám đốc quyết.
+
+## Đặt tên bán thành phẩm và kho mặc định
+Từ khoá: tên bán thành phẩm, tên BTP, đặt tên, đổi tên, dấu phẩy, tiếng Anh tiếng Việt, kho mặc định, Kho tổng 307, bếp phụ trách, chặn tên
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, bếp trưởng | Mã hàng (Item) trên Desk, phiếu Đề xuất công thức | [[Lưu]] |
+
+Từ 23/12/2026 mọi mã bán thành phẩm (BTPB, BTPN, NBTP) giữ nguyên mã, đặt tên theo một khuôn: "Tên tiếng Anh/Pháp, tên tiếng Việt (ghi chú)". Ví dụ "Vanilla Chantilly, kem tươi vani".
+
+**Các bước**
+1. Gõ tên tiếng Anh hoặc tiếng Pháp trước, rồi một dấu phẩy, rồi tên tiếng Việt viết thường.
+2. Phần thêm (hãng, biến thể) để trong ngoặc ở cuối, ví dụ "(Cát Chu)".
+3. Chọn ô Bếp phụ trách. Bấm [[Lưu]].
+4. Máy tự bỏ mã, ngày, chữ BAKER, PASTRY, NEW và chữ BTP ở đầu tên, sửa vài lỗi chính tả quen (Pitaschio, Creamux...).
+5. Tên còn mã hàng hoặc có hơn một dấu phẩy ngoài ngoặc thì máy chặn và chỉ cách sửa.
+
+**Lưu ý**
+- Mã lắp ráp theo size giữ kiểu "BTP CAP2 Tên bánh Size 14".
+- Kho mặc định đang trống hoặc là Kho tổng 307 thì máy đặt về kho nguyên liệu của bếp phụ trách (Pastry, Baker) hoặc Kho Lab. Kho tổng 307 chỉ chứa hàng mua về, không chứa bán thành phẩm.
+- Mã cũ lưu vì việc khác (sửa giá, ô khác) không bị chặn vì tên cũ; chỉ khi sửa tên mới kiểm khuôn.
+- Tên trên phiếu, hoá đơn cũ giữ nguyên tên lúc lập.
 
 ## Chặng bán thành phẩm là gì
 Từ khoá: chặng, chặng bán thành phẩm, BTP thành phần, BTP sơ cấp, BTP sẵn sàng, cấp 1, cấp 2, ruột bánh, bánh khuôn, C1, C2, kho đích, kho nhập thành phẩm, máy sửa kho đích theo chặng

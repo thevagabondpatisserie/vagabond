@@ -27,8 +27,10 @@ def _nen():
 
 
 def _mon(tk,ts=None):
-    d=frappe.get_doc(dict(doctype='Item',item_code='KT243-'+frappe.generate_hash(length=10),
-        item_name='Món kiểm thuế app',item_group=frappe.db.get_value('Item Group',{'is_group':0},'name'),
+    # v992: hai mã không được trùng tên, nên tên mang đuôi riêng của mã.
+    duoi=frappe.generate_hash(length=10)
+    d=frappe.get_doc(dict(doctype='Item',item_code='KT243-'+duoi,
+        item_name='Món kiểm thuế app '+duoi,item_group=frappe.db.get_value('Item Group',{'is_group':0},'name'),
         stock_uom=frappe.db.get_value('UOM',{},'name'),is_stock_item=0,is_sales_item=1))
     if ts is not None: d.append('taxes',dict(item_tax_template=_mau(tk,ts)))
     d.insert(ignore_permissions=True); nen._DA_TAO.append((d.doctype,d.name))

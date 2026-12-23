@@ -1,0 +1,1774 @@
+{
+"BTPB00001": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "White crumble, crumble trắng"
+},
+"BTPB00002": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Dark chocolate crunchy, crunchy socola đen"
+},
+"BTPB00003": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Matcha crunchy, crunchy matcha"
+},
+"BTPB00004": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Feuilletine, bánh giòn feuilletine"
+},
+"BTPB00005": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Coconut crumble, crumble dừa"
+},
+"BTPB00006": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Pistachio crumble, crumble hạt dẻ cười"
+},
+"BTPB00007": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "White sponge, bông lan trắng"
+},
+"BTPB00008": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Dark chocolate sponge, bông lan socola đen"
+},
+"BTPB00009": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Dark cocoa biscuit, bông lan cacao đen (cho Naked)"
+},
+"BTPB00010": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Coffee sponge, bông lan cà phê"
+},
+"BTPB00011": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Matcha sponge, bông lan matcha"
+},
+"BTPB00012": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Raspberry gel, gel mâm xôi"
+},
+"BTPB00013": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Earl Grey custard, kem trứng trà bá tước"
+},
+"BTPB00014": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Matcha custard, kem trứng matcha"
+},
+"BTPB00015": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Caramel custard, kem trứng caramel"
+},
+"BTPB00016": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "Green rice custard, kem trứng cốm"
+},
+"BTPB00017": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Ube cheesecake, cheesecake khoai môn tím"
+},
+"BTPB00018": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Caramel ganache montée, kem ganache caramel"
+},
+"BTPB00019": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "Caramel tea ganache montée, kem ganache trà caramel"
+},
+"BTPB00020": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Milk chocolate ganache montée, kem ganache socola sữa"
+},
+"BTPB00021": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Vanilla chantilly cream, kem chantilly vani"
+},
+"BTPB00022": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "White chocolate ganache montée, kem ganache socola trắng"
+},
+"BTPB00023": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Tiramisu ganache montée, kem ganache tiramisu"
+},
+"BTPB00024": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Hojicha ganache montée, kem ganache hojicha"
+},
+"BTPB00025": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Matcha ganache montée, kem ganache matcha"
+},
+"BTPB00026": {
+"ten": "Pandan cream, kem lá dứa"
+},
+"BTPB00027": {
+"ten": "Pastry cream, kem trứng (cho crepe)"
+},
+"BTPB00028": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Cherry compote, mứt cherry"
+},
+"BTPB00029": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Blueberry compote, mứt việt quất"
+},
+"BTPB00030": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Mango pineapple compote, mứt xoài dứa"
+},
+"BTPB00031": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Yuzu confit, mứt yuzu"
+},
+"BTPB00032": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "Jackfruit banana confit, mứt mít chuối"
+},
+"BTPB00033": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Cherry confit, mứt cherry nấu đặc"
+},
+"BTPB00034": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "Red dragon fruit aloe compote, mứt thanh long đỏ nha đam"
+},
+"BTPB00035": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "Nectarine guava compote, mứt đào ổi"
+},
+"BTPB00036": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Strawberry confit, mứt dâu nấu đặc"
+},
+"BTPB00037": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "Crepe, vỏ crepe"
+},
+"BTPB00038": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Mirror glaze, lớp phủ gương"
+},
+"BTPB00039": {
+"ten": "Clear glaze, lớp phủ trong"
+},
+"BTPB00040": {
+"ten": "Caramel glaze, lớp phủ caramel"
+},
+"BTPB00041": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Neutral glaze, lớp phủ trung tính"
+},
+"BTPB00042": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Pistachio cheesecake, cheesecake hạt dẻ cười"
+},
+"BTPB00043": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Hokkaido avocado cheese mousse, mousse phô mai bơ Hokkaido"
+},
+"BTPB00044": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Avocado chantilly cream, kem chantilly bơ"
+},
+"BTPB00047": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Caramel, caramel"
+},
+"BTPB00048": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Flan, bánh flan"
+},
+"BTPB00049": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Katsutera, bông lan Katsutera"
+},
+"BTPB00050": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Earl Grey flan, bánh flan trà bá tước"
+},
+"BTPB00051": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Lime juice, nước cốt chanh"
+},
+"BTPB00053": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Yuzu crunchy, crunchy yuzu"
+},
+"BTPB00054": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Dark chocolate mousse, mousse socola đen"
+},
+"BTPB00055": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Raspberry cremeux, kem cremeux mâm xôi"
+},
+"BTPB00056": {
+"ten": "Almond biscuit, bông lan hạnh nhân"
+},
+"BTPB00057": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Flan cheesecake, bánh gan cheesecake"
+},
+"BTPB00058": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Black tuile, bánh tuile đen"
+},
+"BTPB00059": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Gelatine mass, gel mass (1 gel : 5 nước)"
+},
+"BTPB00060": {
+"ten": "Butter crumble, crumble bơ"
+},
+"BTPB00061": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Dango, bánh dango"
+},
+"BTPB00062": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Almond tuile, bánh tuile hạnh nhân"
+},
+"BTPB00063": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Flan cheesecake, bánh gan cheesecake (xay)"
+},
+"BTPB00064": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Yuzu jam, mứt yuzu dạng jam"
+},
+"BTPB00065": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Pandan mousse, mousse lá dứa"
+},
+"BTPB00066": {
+"ten": "Sablé, bánh quy bơ"
+},
+"BTPB00068": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Almond cream, kem hạnh nhân"
+},
+"BTPB00069": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Strawberry compote, mứt dâu"
+},
+"BTPB00071": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Medovik"
+},
+"BTPB00072": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Coffee cremeux, kem cremeux cà phê (cho Mead)"
+},
+"BTPB00073": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Tiramisu mousse, mousse tiramisu (3.0)"
+},
+"BTPB00074": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Baileys tiramisu chantilly, kem chantilly tiramisu Baileys"
+},
+"BTPB00075": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Craquelin, vỏ giòn craquelin"
+},
+"BTPB00076": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Choux, vỏ su"
+},
+"BTPB00077": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Castella sponge, bông lan Castella"
+},
+"BTPB00078": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Avocado mousse, mousse bơ"
+},
+"BTPB00079": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Kataifi pistachio crunchy, crunchy kataifi hạt dẻ cười"
+},
+"BTPB00080": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Coffee liquid, nước cà phê"
+},
+"BTPB00081": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Yogurt cream, kem sữa chua"
+},
+"BTPB00082": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Ladyfinger, bánh sâm panh"
+},
+"BTPB00083": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Coffee cremeux, kem cremeux cà phê"
+},
+"BTPB00084": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Coffee syrup, siro cà phê"
+},
+"BTPB00085": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Coffee syrup, siro cà phê (cho crepe)"
+},
+"BTPB00086": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Hannari mousse, mousse Hannari"
+},
+"BTPB00087": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Corn almond biscuit, bông lan bắp hạnh nhân"
+},
+"BTPB00088": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Épi filling, nhân Épi"
+},
+"BTPB00089": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Corn dacquoise, đế dacquoise bắp"
+},
+"BTPB00090": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Purple yam paste, khoai mỡ tím"
+},
+"BTPB00091": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Soft purple yam paste, khoai mỡ tím mềm"
+},
+"BTPB00092": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Corn mousse, mousse bắp"
+},
+"BTPB00093": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Very Cherry naked sponge, cốt bánh Very Cherry"
+},
+"BTPB00094": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Vanilla cherry chantilly, kem chantilly vani cherry"
+},
+"BTPB00096": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Shijuso burnt cheesecake, cheesecake nướng Shijuso"
+},
+"BTPB00097": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Raspberry cherry cheese mousse, mousse phô mai mâm xôi cherry"
+},
+"BTPB00098": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Tiramisu mousse, mousse tiramisu (cho verrine)"
+},
+"BTPB00099": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Hojicha cream, kem hojicha"
+},
+"BTPB00100": {
+"bep": "Bếp Baker",
+"kho": "Baker - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Plain croissant dough, bột croissant"
+},
+"BTPB00101": {
+"bep": "Bếp Baker",
+"kho": "Baker - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Matcha croissant dough, bột croissant matcha"
+},
+"BTPB00102": {
+"ten": "Matcha croissant filling, nhân croissant matcha"
+},
+"BTPB00103": {
+"bep": "Bếp Baker",
+"kho": "Baker - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Avocado croissant filling, nhân croissant bơ"
+},
+"BTPB00104": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Pain suisse dough, bột pain suisse"
+},
+"BTPB00105": {
+"bep": "Bếp Baker",
+"kho": "Baker - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Yuzu cream filling, nhân kem yuzu (cho pain suisse)"
+},
+"BTPB00106": {
+"bep": "Bếp Baker",
+"kho": "Baker - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Peach danish dough, bột danish đào"
+},
+"BTPB00107": {
+"bep": "Bếp Baker",
+"kho": "Baker - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Pastry cream, kem trứng (cho danish đào)"
+},
+"BTPB00108": {
+"kho": "Baker - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Triple chocolate dough, bột ba socola"
+},
+"BTPB00109": {
+"bep": "Bếp Baker",
+"kho": "Baker - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Tiramisu croissant dough, bột croissant tiramisu"
+},
+"BTPB00110": {
+"bep": "Bếp Baker",
+"kho": "Baker - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Tiramisu cream filling, nhân kem tiramisu (cho croissant)"
+},
+"BTPB00111": {
+"bep": "Bếp Baker",
+"kho": "Baker - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Charcoal croissant dough, bột croissant than tre"
+},
+"BTPB00112": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Cherry cream filling, nhân kem cherry"
+},
+"BTPB00113": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Laomian, bột men Laomian"
+},
+"BTPB00114": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Yudane, bột trụng Yudane"
+},
+"BTPB00115": {
+"bep": "Bếp Baker",
+"kho": "Baker - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Shokupan dough, bột shokupan"
+},
+"BTPB00116": {
+"bep": "Bếp Baker",
+"kho": "Baker - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Brioche dough, bột brioche"
+},
+"BTPB00117": {
+"bep": "Bếp Baker",
+"kho": "Baker - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Chocolate brioche dough, bột brioche socola"
+},
+"BTPB00118": {
+"bep": "Bếp Baker",
+"kho": "Baker - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Shiopan dough, bột shiopan"
+},
+"BTPB00119": {
+"bep": "Bếp Baker",
+"kho": "Baker - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Focaccia dough, bột focaccia"
+},
+"BTPB00120": {
+"kho": "Baker - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Garlic oil sauce, xốt dầu tỏi"
+},
+"BTPB00121": {
+"kho": "Baker - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Caramelized apple filling, nhân táo sên"
+},
+"BTPB00122": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Almond biscuit, bông lan hạnh nhân (cho Verum)"
+},
+"BTPB00123": {
+"bep": "Bếp Baker",
+"kho": "Baker - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Taro flan danish dough, bột danish gan khoai môn"
+},
+"BTPB00124": {
+"bep": "Bếp Baker",
+"kho": "Baker - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Taro flan danish filling, nhân danish gan khoai môn"
+},
+"BTPB00125": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Taro flan cream filling, nhân kem gan khoai môn"
+},
+"BTPB00127": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Canelé batter, bột canelé"
+},
+"BTPB00128": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Earl Grey canelé batter, bột canelé trà bá tước"
+},
+"BTPB00129": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Cocoa canelé batter, bột canelé cacao"
+},
+"BTPB00130": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Matcha canelé batter, bột canelé matcha"
+},
+"BTPB00131": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Lavender canelé batter, bột canelé oải hương"
+},
+"BTPB00132": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Pandan canelé batter, bột canelé lá dứa"
+},
+"BTPB00133": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "Rum-soaked raisins, nho ngâm rượu"
+},
+"BTPB00134": {
+"ten": "Greek yogurt, sữa chua Hy Lạp"
+},
+"BTPB00135": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Pastry cream, kem trứng (cho canelé)"
+},
+"BTPB00136": {
+"ten": "Ruby chocolate crunchy, crunchy socola ruby"
+},
+"BTPB00137": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Caramel sauce, xốt caramel (cho canelé)"
+},
+"BTPB00138": {
+"ten": "Pineapple jam, mứt dứa dạng jam"
+},
+"BTPB00139": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Corn milk, sữa bắp"
+},
+"BTPB00140": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Pistachio praline, praline hạt dẻ cười"
+},
+"BTPB00141": {
+"ten": "Biscotti"
+},
+"BTPB00142": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "Earl Grey cream, kem trà bá tước"
+},
+"BTPB00144": {
+"ten": "Biga starter, men Biga"
+},
+"BTPB00145": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "Mango pineapple confit, mứt xoài dứa nấu đặc"
+},
+"BTPB00146": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "Pandan kaya, kaya lá dứa"
+},
+"BTPB00147": {
+"ten": "Raspberry jam, mứt mâm xôi"
+},
+"BTPB00148": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "Buttercream, kem bơ"
+},
+"BTPB00149": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Caramel cake, cốt bánh caramel (cho Meraki)"
+},
+"BTPB00150": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Meraki filling, nhân Meraki"
+},
+"BTPB00151": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Corn cremeux, kem cremeux bắp"
+},
+"BTPB00153": {
+"ten": "Brown butter, bơ nâu"
+},
+"BTPB00154": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Winter melon pulp, thịt bí đao"
+},
+"BTPB00155": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Pineapple pulp, thịt dứa"
+},
+"BTPB00156": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Pineapple juice, nước ép dứa"
+},
+"BTPB00157": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Spray colour mix, hỗn hợp màu phun"
+},
+"BTPB00158": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Meraki mousse, mousse Meraki"
+},
+"BTPB00159": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Golden chocolate, socola vàng"
+},
+"BTPB00160": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Candied pistachio, hạt dẻ cười ngào đường"
+},
+"BTPB00162": {
+"bep": "Bếp Baker",
+"kho": "Baker - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Vanilla filling, nhân vani (cho croissant tart)"
+},
+"BTPB00163": {
+"bep": "Bếp Baker",
+"kho": "Baker - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Earl Grey filling, nhân trà bá tước (cho croissant tart)"
+},
+"BTPB00164": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Plum confit, mứt mận"
+},
+"BTPB00165": {
+"bep": "Bếp Baker",
+"kho": "Baker - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Pistachio filling, nhân hạt dẻ cười (cho croissant tart)"
+},
+"BTPB00166": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Mandarin yuzu compote, mứt quýt yuzu"
+},
+"BTPB00167": {
+"kho": "Baker - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Ube filling, nhân khoai môn tím (cho croissant tart)"
+},
+"BTPB00168": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Crepe batter, bột crepe"
+},
+"BTPB00169": {
+"ten": "Basque burnt cheesecake, cheesecake nướng Basque"
+},
+"BTPB00172": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Pandan sponge, bông lan lá dứa"
+},
+"BTPB00173": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Béchamel sauce, xốt Béchamel"
+},
+"BTPB00174": {
+"ten": "Soft shiopan dough, bột shiopan mềm"
+},
+"BTPB00175": {
+"kho": "Baker - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Garlic butter sauce, xốt bơ tỏi"
+},
+"BTPB00176": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Baker - Nguyên liệu - TV",
+"ten": "Cheese sauce, xốt phô mai"
+},
+"BTPB00177": {
+"kho": "Baker - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Salted egg cheese sauce, xốt phô mai trứng muối"
+},
+"BTPB00179": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Baileys diplomat cream, kem diplomat Baileys"
+},
+"BTPB00180": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Baileys glaze, lớp phủ Baileys"
+},
+"BTPB00181": {
+"ten": "Coconut dacquoise, đế dacquoise dừa"
+},
+"BTPB00182": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Yuzu cream, kem yuzu"
+},
+"BTPB00185": {
+"ten": "Mustard mayonnaise, xốt mù tạt mayonnaise"
+},
+"BTPB00186": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "Candied pork fat, mỡ đường"
+},
+"BTPB00189": {
+"ten": "Castella sponge, bông lan Castella (cho Shijuso)"
+},
+"BTPB00190": {
+"kho": "Baker - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Puff tart dough, bột tart ngàn lớp"
+},
+"BTPB00191": {
+"kho": "Baker - Nguyên liệu - TV",
+"kho_cu": "Pastry - Nguyên liệu - TV",
+"ten": "Pâté chaud filling, nhân bánh patê sô"
+},
+"BTPB00192": {
+"ten": "Black puff tart dough, bột tart ngàn lớp đen (cho Nhện đen)"
+},
+"BTPB00193": {
+"ten": "Sablé, bánh quy bơ (Baker)"
+},
+"BTPB00194": {
+"ten": "Matcha sablé, bánh quy bơ matcha"
+},
+"BTPB00195": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Baker - Nguyên liệu - TV",
+"ten": "Taro sablé, bánh quy bơ khoai môn"
+},
+"BTPB00196": {
+"tat": 1,
+"ten": "Corn cream filling, nhân kem bắp"
+},
+"BTPB00197": {
+"tat": 1,
+"ten": "Taro cream filling, nhân kem khoai môn"
+},
+"BTPB00198": {
+"ten": "Corn cremeux, kem cremeux bắp (Baker)"
+},
+"BTPB00199": {
+"ten": "Croissant tart dough, bột croissant tart"
+},
+"BTPB00200": {
+"ten": "Essential oil blend, tinh dầu"
+},
+"BTPB00201": {
+"ten": "Fruit puff tart shell, đế tart ngàn lớp trái cây (dâu, vải, nhãn)"
+},
+"BTPB00202": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Neutral gel, gel trung tính"
+},
+"BTPB00203": {
+"kho": "Baker - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "Leaf boat tart shell, đế tart chiếc lá con thuyền"
+},
+"BTPB00204": {
+"kho": "Baker - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Black spider puff tart shell, đế tart ngàn lớp con nhện đen"
+},
+"BTPB00205": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Cocoa glaze, lớp phủ cacao"
+},
+"BTPB00207": {
+"ten": "BTP CAP2 Griotte"
+},
+"BTPB00208": {
+"ten": "Black sesame sponge, bông lan mè đen"
+},
+"BTPB00209": {
+"ten": "Blackberry jam, mứt mâm xôi đen"
+},
+"BTPB00210": {
+"ten": "Sage ganache montée, kem ganache lá xô thơm"
+},
+"BTPB00211": {
+"ten": "Blackberry mousse, mousse mâm xôi đen"
+},
+"BTPB00212": {
+"ten": "Dark chocolate biscuit sponge, bông lan socola đen"
+},
+"BTPB00213": {
+"ten": "Caramel sauce, xốt caramel (Coffyn 74)"
+},
+"BTPB00214": {
+"ten": "Chocolate ganache, ganache socola"
+},
+"BTPB00215": {
+"ten": "Pomelo compote, mứt bưởi"
+},
+"BTPB00216": {
+"ten": "Cashew sponge, bông lan hạt điều"
+},
+"BTPB00217": {
+"ten": "Mung bean cremeux, kem cremeux đậu xanh"
+},
+"BTPB00218": {
+"ten": "BTP CAP2 Pinkpom"
+},
+"BTPB00219": {
+"ten": "Coconut mousse, mousse dừa"
+},
+"BTPB00220": {
+"ten": "Burnt cheese tart filling, nhân tart phô mai nướng"
+},
+"BTPB00221": {
+"ten": "Mango jam, mứt xoài"
+},
+"BTPB00222": {
+"ten": "Jasmine oolong cream, kem trà lài oolong"
+},
+"BTPB00223": {
+"ten": "Sugar veil, tấm màng đường trang trí"
+},
+"BTPB00224": {
+"ten": "BTP CAP2 Panlong"
+},
+"BTPB00226": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Egg white, lòng trắng trứng (1 quả 36 gram)"
+},
+"BTPB00227": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Egg yolk, lòng đỏ trứng (1 quả 18 gram)"
+},
+"BTPB00228": {
+"ten": "Chestnut sponge, bông lan hạt dẻ"
+},
+"BTPB00229": {
+"ten": "BTP CAP2 Roman Size 12"
+},
+"BTPB00230": {
+"ten": "BTP CAP2 Roman Size 16"
+},
+"BTPB00231": {
+"ten": "BTP CAP2 Roman Size 18"
+},
+"BTPB00232": {
+"ten": "BTP CAP2 Roman Size 20"
+},
+"BTPB00233": {
+"ten": "BTP CAP2 Epi Size 12"
+},
+"BTPB00234": {
+"ten": "BTP CAP2 Epi Size 16"
+},
+"BTPB00235": {
+"ten": "BTP CAP2 Epi Size 18"
+},
+"BTPB00236": {
+"ten": "BTP CAP2 Epi Size 20"
+},
+"BTPB00237": {
+"ten": "BTP CAP2 Mochamisu"
+},
+"BTPB00238": {
+"ten": "Pineapple compote, mứt dứa (tắc, mật ong)"
+},
+"BTPB00239": {
+"ten": "Pistachio sponge, bông lan hạt dẻ cười"
+},
+"BTPB00240": {
+"ten": "Pistachio crunchy, crunchy hạt dẻ cười"
+},
+"BTPB00241": {
+"ten": "Pistachio mousse, mousse hạt dẻ cười"
+},
+"BTPB00242": {
+"ten": "BTP CAP2 Takakia"
+},
+"BTPB00243": {
+"ten": "Matcha castella sponge, bông lan Castella matcha"
+},
+"BTPB00244": {
+"ten": "Lotus seed paste, nhân hạt sen"
+},
+"BTPB00245": {
+"ten": "Pond apple confit, mứt bình bát"
+},
+"BTPB00246": {
+"ten": "Jasmine tea mousse, mousse trà lài"
+},
+"BTPB00247": {
+"ten": "BTP CAP2 Solitude"
+},
+"BTPB00248": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Pineapple cookie dough, bột bánh dứa"
+},
+"BTPB00249": {
+"kho": "Kho Lab - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Pineapple cookie filling, nhân bánh dứa"
+},
+"BTPB00250": {
+"ten": "Pâte à choux, bột su"
+},
+"BTPB00251": {
+"ten": "Pistachio cookie stick, cookie que hạt dẻ cười"
+},
+"BTPB00252": {
+"ten": "Vanilla rose cookie stick, cookie que vani hoa hồng"
+},
+"BTPB00253": {
+"ten": "Ube coconut cookie stick, cookie que khoai môn dừa"
+},
+"BTPB00254": {
+"ten": "Cheese custard cookie stick, cookie que phô mai custard"
+},
+"BTPB00255": {
+"ten": "Matcha ganache, ganache matcha"
+},
+"BTPB00256": {
+"ten": "Persimmon compote, mứt hồng"
+},
+"BTPB00257": {
+"ten": "Chestnut chantilly cream, kem chantilly hạt dẻ"
+},
+"BTPB00258": {
+"ten": "BTP CAP2 Jorogumo"
+},
+"BTPB00259": {
+"ten": "Hojicha sponge, bông lan hojicha"
+},
+"BTPB00260": {
+"ten": "Yuzu cremeux, kem cremeux yuzu"
+},
+"BTPB00261": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Apple compote, mứt táo"
+},
+"BTPB00262": {
+"ten": "Almond chantilly cream, kem chantilly hạnh nhân"
+},
+"BTPB00263": {
+"ten": "BTP CAP2 Vesper"
+},
+"BTPB00264": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Soursop compote, mứt mãng cầu"
+},
+"BTPB00265": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Roasted rice crumble, crumble gạo rang"
+},
+"BTPB00266": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Green rice cremeux, kem cremeux cốm"
+},
+"BTPB00267": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Rice cream, kem gạo"
+},
+"BTPB00268": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "BTP CAP2 Khúc"
+},
+"BTPB00269": {
+"ten": "Coloured croissant layer, lớp mặt croissant màu"
+},
+"BTPB00270": {
+"kho": "Baker - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "Coloured croissant dough, bột croissant màu"
+},
+"BTPB00271": {
+"bep": "Bếp Baker",
+"kho": "Baker - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Sourdough starter, men tự nhiên"
+},
+"BTPB00272": {
+"kho": "Baker - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Earl Grey ganache montée, kem ganache trà bá tước (Baker)"
+},
+"BTPB00273": {
+"ten": "Cinnamon filling, nhân quế"
+},
+"BTPB00274": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Baker - Nguyên liệu - TV",
+"ten": "Whole egg, trứng nguyên quả (1 quả 60 gram)"
+},
+"BTPB00275": {
+"ten": "BTP CAP2 Basque Burnt Cheesecake"
+},
+"BTPB00276": {
+"ten": "BTP CAP2 Candle Size 12"
+},
+"BTPB00277": {
+"ten": "BTP CAP2 Candle Size 16"
+},
+"BTPB00278": {
+"bep": "Bếp Pastry",
+"ten": "BTP CAP2 Candle Size 18"
+},
+"BTPB00279": {
+"ten": "Almond cocoa biscuit, bông lan cacao hạnh nhân"
+},
+"BTPB00280": {
+"ten": "Pistachio chantilly cream, kem chantilly hạt dẻ cười"
+},
+"BTPB00281": {
+"ten": "Coffee ganache, ganache cà phê"
+},
+"BTPB00282": {
+"tat": 1,
+"ten": "BTP CAP2 Shijuso"
+},
+"BTPB00283": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Yuzu rare cheesecake, cheesecake yuzu không nướng"
+},
+"BTPB00284": {
+"kho": "Baker - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Poolish starter, men Poolish"
+},
+"BTPB00285": {
+"ten": "Pineapple compote, mứt dứa"
+},
+"BTPB00286": {
+"ten": "BTP CAP2 Monsoon Size 12"
+},
+"BTPB00287": {
+"ten": "BTP CAP2 Monsoon Size 16"
+},
+"BTPB00288": {
+"ten": "BTP CAP2 Monsoon Size 18"
+},
+"BTPB00289": {
+"ten": "BTP CAP2 Monsoon Size 20"
+},
+"BTPB00290": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "Brown rice crunchy, crunchy gạo lứt"
+},
+"BTPB00291": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "Rice cream, kem gạo (bản 2)"
+},
+"BTPB00292": {
+"ten": "Green rice, cốm"
+},
+"BTPB00293": {
+"ten": "Banana cremeux, kem cremeux chuối"
+},
+"BTPB00294": {
+"ten": "BTP CAP2 Obon Size 10"
+},
+"BTPB00295": {
+"ten": "Ruby chocolate cremeux, kem cremeux socola ruby"
+},
+"BTPB00296": {
+"ten": "Cherry cardamom compote, mứt cherry bạch đậu khấu"
+},
+"BTPB00297": {
+"ten": "Ruby chocolate chantilly cream, kem chantilly socola ruby"
+},
+"BTPB00298": {
+"ten": "Pistachio paste, sốt hạt dẻ cười"
+},
+"BTPB00299": {
+"ten": "Persimmon apricot compote, mứt hồng mơ"
+},
+"BTPB00300": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Persimmon pulp, thịt hồng"
+},
+"BTPB00301": {
+"ten": "Pomegranate mousse, mousse lựu"
+},
+"BTPB00302": {
+"ten": "Apricot compote, mứt mơ"
+},
+"BTPB00303": {
+"ten": "Saffron mousse, mousse nhụy hoa nghệ tây"
+},
+"BTPB00304": {
+"ten": "Honey saffron cremeux, kem cremeux mật ong nghệ tây"
+},
+"BTPB00305": {
+"ten": "Pandoro, bánh Pandoro"
+},
+"BTPB00306": {
+"ten": "Date mandarin confit, mứt chà là quýt"
+},
+"BTPB00307": {
+"ten": "Marshmallow, kẹo dẻo marshmallow"
+},
+"BTPB00308": {
+"ten": "Dark chocolate orange blossom, socola đen hoa cam"
+},
+"BTPB00309": {
+"ten": "Pineapple golden berry compote, mứt dứa tầm bóp"
+},
+"BTPB00310": {
+"ten": "Dark chocolate roll cake, bông lan cuộn socola (cho Buche)"
+},
+"BTPN00001": {
+"ten": "Cherry sauce, xốt cherry (túi 620 gram)"
+},
+"BTPN00002": {
+"ten": "Caramel sauce, xốt caramel (túi 330 gram)"
+},
+"BTPN00003": {
+"ten": "Persimmon sauce, xốt hồng (túi 1.000 gram)"
+},
+"BTPN00004": {
+"ten": "Palm sugar syrup, xốt thốt nốt nước (túi 320 gram)"
+},
+"BTPN00005": {
+"bep": "Bếp Lab",
+"ten": "Palm fruit sauce, xốt trái thốt nốt (túi 370 gram)"
+},
+"BTPN00006": {
+"bep": "Bếp Lab",
+"ten": "Frozen lychee, vải đông lạnh (túi 500 gram)"
+},
+"BTPN00008": {
+"ten": "Candied orange peel, mứt vỏ cam (túi 1.000 gram)"
+},
+"BTPN00009": {
+"ten": "Pink guava sauce, xốt ổi hồng (túi 520 gram)"
+},
+"BTPN00011": {
+"ten": "Dried orange slices, cam sấy lát (túi 500 gram)"
+},
+"BTPN00012": {
+"bep": "Bếp Lab",
+"ten": "Butternut squash, bí hạt đậu (túi 500 gram)"
+},
+"BTPN00014": {
+"ten": "Jasmine green tea blend, trà lài trộn trà xanh (túi 40 gram)"
+},
+"BTPN00015": {
+"ten": "Avocado cheese foam, cheese foam bơ"
+},
+"BTPN00016": {
+"ten": "Pumpkin cheese foam, cheese foam bí"
+},
+"BTPN00017": {
+"ten": "Cheese foam, cheese foam"
+},
+"BTPN00018": {
+"ten": "Dalgona candy, kẹo dalgona"
+},
+"BTPN00019": {
+"ten": "Thanh tra fruit, thanh trà (túi 500 gram)"
+},
+"BTPN00020": {
+"ten": "Phin coffee, cà phê phin (bình 250 gram)"
+},
+"BTPN00021": {
+"ten": "Jasmine milk tea, trà sữa lài (bình 570 gram)"
+},
+"BTPN00022": {
+"ten": "Plum, mận (túi 500 gram)"
+},
+"BTPN00023": {
+"ten": "Jasmine tea base, cốt trà lài"
+},
+"BTPN00024": {
+"ten": "Oolong tea base, cốt trà oolong"
+},
+"BTPN00025": {
+"ten": "Jasmine flower tea base, cốt trà hoa nhài"
+},
+"BTPN00026": {
+"ten": "Oolong pearls, trân châu oolong"
+},
+"BTPN00027": {
+"ten": "Taro sauce, xốt khoai môn (túi 500 gram)"
+},
+"BTPN00028": {
+"ten": "Taro milk sauce, xốt khoai môn sữa"
+},
+"BTPN00029": {
+"ten": "Espresso, cà phê espresso"
+},
+"BTPN00030": {
+"ten": "Spirulina cheese foam, cheese foam tảo"
+},
+"BTPN00031": {
+"ten": "Matcha coconut foam, foam matcha dừa"
+},
+"BTPN00032": {
+"ten": "Pond apple, bình bát (túi 500 gram)"
+},
+"BTPN00033": {
+"kho": "Kho Lab - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Soursop, mãng cầu (túi 500 gram)"
+},
+"BTPN00034": {
+"tat": 1,
+"ten": "Papaya sauce, xốt đu đủ (túi 500 gram)"
+},
+"BTPN00035": {
+"kho": "Kho Lab - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "Orange marmalade, mứt cam"
+},
+"NBTP00009": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "BTP CAP1 Epi Size 12"
+},
+"NBTP00010": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "BTP CAP1 Epi Size 16"
+},
+"NBTP00011": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "BTP CAP1 Epi Size 18"
+},
+"NBTP00012": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "BTP CAP2 Epi Size 12"
+},
+"NBTP00013": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "BTP CAP2 Epi Size 16"
+},
+"NBTP00014": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "BTP CAP2 Epi Size 18"
+},
+"NBTP00019": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "BTP CAP1 Meraki Size 12"
+},
+"NBTP00020": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "BTP CAP1 Meraki Size 16"
+},
+"NBTP00021": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "BTP CAP1 Meraki Size 18"
+},
+"NBTP00022": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "BTP CAP2 Meraki Size 12"
+},
+"NBTP00023": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "BTP CAP2 Meraki Size 16"
+},
+"NBTP00024": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "BTP CAP2 Meraki Size 18"
+},
+"NBTP00025": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "BTP CAP1 Tira Size 12"
+},
+"NBTP00026": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "BTP CAP1 Tira Size 16"
+},
+"NBTP00027": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "BTP CAP1 Tira Size 18"
+},
+"NBTP00028": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "BTP CAP1 Tira Size 20"
+},
+"NBTP00029": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "BTP CAP2 Tira Size 12"
+},
+"NBTP00030": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "BTP CAP2 Tira Size 16"
+},
+"NBTP00031": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "BTP CAP2 Tira Size 18"
+},
+"NBTP00032": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "BTP CAP2 Tira Size 20"
+},
+"NBTP00033": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "BTP CAP1 Hannari Size 12"
+},
+"NBTP00034": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "BTP CAP1 Hannari Size 16"
+},
+"NBTP00035": {
+"bep": "Bếp Pastry",
+"ten": "BTP CAP1 Hannari Size 18"
+},
+"NBTP00036": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "BTP CAP2 Hannari Size 12"
+},
+"NBTP00037": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "BTP CAP2 Hannari Size 16"
+},
+"NBTP00038": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "BTP CAP2 Hannari Size 18"
+},
+"NBTP00039": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "BTP CAP1 Very Berry Size 12"
+},
+"NBTP00040": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "BTP CAP1 Very Berry Size 16"
+},
+"NBTP00041": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "BTP CAP1 Very Berry Size 18"
+},
+"NBTP00042": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "BTP CAP1 Very Berry Size 20"
+},
+"NBTP00043": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "BTP CAP2 Very Berry Size 12"
+},
+"NBTP00044": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "BTP CAP2 Very Berry Size 16"
+},
+"NBTP00045": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "BTP CAP2 Very Berry Size 18"
+},
+"NBTP00046": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "BTP CAP2 Very Berry Size 20"
+},
+"NBTP00047": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "BTP CAP1 Kankin Size 12"
+},
+"NBTP00048": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "BTP CAP1 Kankin Size 16"
+},
+"NBTP00049": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "BTP CAP1 Kankin Size 18"
+},
+"NBTP00050": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "BTP CAP2 Kankin Size 12"
+},
+"NBTP00051": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "BTP CAP2 Kankin Size 16"
+},
+"NBTP00052": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"tat": 1,
+"ten": "BTP CAP2 Kankin Size 18"
+},
+"NBTP00053": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "BTP CAP1 Greengold Size 12"
+},
+"NBTP00054": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "BTP CAP1 Greengold Size 16"
+},
+"NBTP00055": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "BTP CAP1 Greengold Size 18"
+},
+"NBTP00056": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "BTP CAP2 Greengold Size 12"
+},
+"NBTP00057": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "BTP CAP2 Greengold Size 16"
+},
+"NBTP00058": {
+"bep": "Bếp Pastry",
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "BTP CAP2 Greengold Size 18"
+},
+"NBTP00062": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "BTP CAP2 Mekong Size 12"
+},
+"NBTP00063": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "BTP CAP2 Mekong Size 16"
+},
+"NBTP00064": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Kho tổng 307 - TV",
+"ten": "BTP CAP2 Mekong Size 18"
+},
+"NBTP00070": {
+"kho": "Pastry - Nguyên liệu - TV",
+"kho_cu": "Baker - Nguyên liệu - TV",
+"ten": "BTP CAP2 Monsoon Size 12"
+},
+"NBTP00071": {
+"ten": "BTP CAP2 Monsoon Size 16"
+},
+"NBTP00072": {
+"ten": "BTP CAP2 Monsoon Size 18"
+},
+"NBTP00073": {
+"ten": "BTP CAP2 Monsoon Size 20"
+}
+}

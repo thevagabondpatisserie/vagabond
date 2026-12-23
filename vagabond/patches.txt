@@ -776,3 +776,9 @@ vagabond.patches.v989_bu_ho_so_khach
 vagabond.patches.dong_bo_cau_truc #v991
 vagabond.patches.dong_bo_cau_truc #v993
 vagabond.patches.v993_co_dong_diem_ban
+vagabond.patches.dong_bo_cau_truc #v994
+vagabond.patches.dong_bo_cau_truc #v995
+vagabond.patches.v994_ten_btp
+vagabond.patches.dong_bo_cau_truc #v996
+vagabond.patches.dong_bo_cau_truc #v997
+vagabond.patches.dong_bo_cau_truc #v998
