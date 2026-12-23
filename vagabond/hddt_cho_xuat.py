@@ -84,7 +84,7 @@ def da_co_hddt(r):
 
 
 # Nguồn đơn do MÁY ghi lên phiếu (gọi món QR tại bàn, đơn web trả tại quầy), không nằm trong
-# danh sách nguồn người khai ở Cài đặt điểm bán. Anh Việt chốt 23/12/2026 (QT-33): hoá đơn của MỌI
+# danh sách nguồn người khai ở Cài đặt điểm bán. Anh Việt chốt 23/12/2026 (QT-34): hoá đơn của MỌI
 # nguồn đều phải xuất. Từ 13/11 tới 22/12/2026 hai nguồn này rơi khỏi danh sách nên 61 tờ đã ghi
 # sổ không có hoá đơn điện tử, và phép đếm tờ sót dùng cùng danh sách nên cũng không báo.
 NGUON_MAY = ("QR tại bàn", "WEBORDER", "Web giao")
@@ -111,7 +111,7 @@ def nguon_con_thieu(rows, ds_nguon, ds_quay):
 
 def bo_sung_nguon(ngay):
 	"""Thêm nguồn mới của ngày `ngay` vào danh sách xuất hoá đơn TRƯỚC khi kịch bản m-invoice lọc
-	(QT-33). Trả danh sách nguồn vừa thêm. Lỗi thì ghi Error Log, không chặn phát hành."""
+	(QT-34). Trả danh sách nguồn vừa thêm. Lỗi thì ghi Error Log, không chặn phát hành."""
 	try:
 		stg, ds_nguon, ds_quay = _cai_dat_minvoice()
 		# Ô nguồn RỖNG là tắt hết điểm bán (luu_cai_dat_cuoi_ngay), không tự bật thay người; đọc ô gốc

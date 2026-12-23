@@ -99,7 +99,12 @@
     gợi ý (`uu_tien_mua`, anh Việt 19/12: chocolate hay đứt hàng); bán thành phẩm luôn giữ.
   - Thêm màn mới có chọn nguyên liệu cho công thức thì dùng đúng nguồn trên.
 
-- **QT-33. Hoá đơn của MỌI nguồn đơn đều phải xuất hoá đơn điện tử.** Anh Việt chốt
+- **QT-33. Chấm công chỉ dùng Wifi tiệm.** Anh Việt 23/12/2026: "Chỉ cho phép sử dụng Wi-Fi
+  ở cửa hàng thôi". Dùng 4G hay mạng khác thì lượt chờ quản lý duyệt, dù định vị đang ở tiệm;
+  định vị chỉ là bằng chứng cho người duyệt. Hệ thống tự duyệt lượt đủ bằng chứng
+  (`vagabond/tu_duyet_cham.py`), không tự thêm mạng mới vào danh sách Wifi của điểm làm.
+
+- **QT-34. Hoá đơn của MỌI nguồn đơn đều phải xuất hoá đơn điện tử.** Anh Việt chốt
   23/12/2026, sau khi 61 tờ gọi món QR tại bàn và đơn web đã ghi sổ mà không có hoá
   đơn điện tử vì tên nguồn không nằm trong danh sách xuất, và không chuông nào kêu.
 
@@ -109,9 +114,9 @@
   - Danh sách nguồn luôn đi qua `hddt_cho_xuat.du_nguon`, không chỗ nào tự ghi.
   - Đây là chính sách tự động đã duyệt cho việc PHÁT HÀNH tờ đã ghi sổ; không thêm
     đường ghi sổ mới. Điểm bán tắt, phiếu không mang nguồn, đơn nội bộ: giữ như cũ.
-  - Ca chốt: `thu_moi_nguon_xuat_981` (khung), `kiem_hddt_266` (bench).
+  - Ca chốt: `thu_moi_nguon_xuat_988` (khung), `kiem_hddt_266` (bench).
 
-- **QT-34. Số ở Kiểm bánh chỉ để tham chiếu, không chặn ghi sổ và xuất hoá đơn.**
+- **QT-35. Số ở Kiểm bánh chỉ để tham chiếu, không chặn ghi sổ và xuất hoá đơn.**
   Anh Việt chốt 23/12/2026: *"cái số bên kiểm bánh là để tham chiếu thôi vì số lượng
   làm được cũng gia giảm mà, không để số đó chặn hệ thống như vậy, luồng xuất hoá đơn
   là luồng không được chặn"*. Thay luật 18/08/2026 (chặn bán lố ở cửa ghi sổ).
@@ -119,6 +124,13 @@
   - Kiểm bánh theo mùa và Kiểm bánh theo ngày không được nối vào bước lưu, ghi sổ hay
     phát hành của hoá đơn bán. Bán lố thì màn Kiểm bánh tô đỏ và nhắc.
   - Web vẫn ngừng nhận đơn MỚI của món đã hết; đó là nhận đơn, không phải hoá đơn.
-  - Ca chốt: `thu_moi_nguon_xuat_981` (khung), `kiem_hddt_266` (bench).
+  - Ca chốt: `thu_moi_nguon_xuat_988` (khung), `kiem_hddt_266` (bench).
 
 ---
+
+## Bỏ Pancake, đơn nằm ở sổ đơn ERP (anh Việt 22/12/2026, v965)
+- Mọi lời gọi API đơn của Pancake đi qua MỘT cửa `cua_don.qua(requests)`. Không gọi thẳng `{PANCAKE}/shops/../orders`; ca chốt ở `thu_so_don_erp_965`.
+- Công tắc `bo_pancake`, ngày `bo_pancake_tu`: đơn MỚI vào doctype `Vagabond So Don` (mã VGB...). Đơn cũ vẫn đọc từ Pancake khi `pancake_doc_cu` bật.
+- Giá món do máy chủ đọc từ ERP, không tin giá màn gửi lên. Đơn sửa giữ giá lúc lên.
+- Tiền chuyển khoản có mã đơn chỉ được CỘNG LÊN ĐƠN, không ghi sổ. Đường hoá đơn giữ như cũ: máy lập nháp, Kế toán ghi sổ.
+- Đơn đang giao, đã giao, hay hoá đơn đã ghi sổ thì khoá sửa.

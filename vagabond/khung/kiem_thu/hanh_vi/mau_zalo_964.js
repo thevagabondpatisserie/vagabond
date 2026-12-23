@@ -42,6 +42,7 @@ function dungMoi(tra, vai) {
     api: function (d, ts) { goi.push([d.replace(P, ''), ts]); var f = tra[d.replace(P, '')]; try { return Promise.resolve(typeof f === 'function' ? f(ts) : JSON.parse(JSON.stringify(f))); } catch (e) { return Promise.reject(e); } } };
   g.window = g; g.khung = khung; g.tai = tai;
   tai.getElementById = function (id) { return tai.body.querySelectorAll('#' + id)[0] || null; };
+  require('./loc_gon_that.js')(g);
   vm.runInNewContext(HAM + '\n' + MAN, g, { filename: '58-crm.js' });
   return g;
 }

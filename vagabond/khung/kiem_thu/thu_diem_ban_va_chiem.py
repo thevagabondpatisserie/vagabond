@@ -474,7 +474,7 @@ def _pancake_tra_ten_dong():
 	ma = io.open(os.path.join(GOI, "ban_hang.py"), encoding="utf-8").read()
 	i = ma.find("def _sepay_theo_don")
 	dung("tìm thấy _sepay_theo_don", i > 0)
-	than = ma[i:i + 2600]
+	than = ma[i:ma.index("\ndef ", i + 5)] if "\ndef " in ma[i + 5:] else ma[i:]
 	dung("câu truy vấn có lấy cột name", "select name, description" in than)
 	dung("kết quả có mang khoá gd", '"gd": []' in than)
 

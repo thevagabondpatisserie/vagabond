@@ -49,7 +49,7 @@ function moi(traLoi) {
     return function () { return n === so.ve && (!man || man.vgbLuot === m); };
   };
   g.dieuHuong = function () { so.ve++; };
-  vm.createContext(g);
+  vm.createContext(g); require('./loc_gon_that.js')(g);
   vm.runInContext(doc('87-cham-cong.js'), g, { filename: '87-cham-cong.js' });
   var goc = g.ccGanBam;
   g.ccGanBam = function (k, f) { ra.bam = f; return goc(k, f); };

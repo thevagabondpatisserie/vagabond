@@ -124,7 +124,7 @@ function napApp(tep, traMayChu, tuyChon) {
   };
   g.window = g;
   g.addEventListener = function () {};
-  vm.createContext(g);
+  vm.createContext(g); require('./loc_gon_that.js')(g);
   vm.runInContext([
     'var root = document.getElementById("vgb");',
     'function h(s) { return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }',

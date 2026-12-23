@@ -74,6 +74,7 @@ function moApp(diaChi) {
   that.window = that;
   var src = ['h', 'money'].map(function (t) { return layHam(NEN, t); }).join('\n') + '\n' +
     doanKhoiDong(KHO) + '\n' + layHam(KHO, 'scrHangVeKho') + '\nthis.HVK = HVK;';
+  require('./loc_gon_that.js')(that);
   vm.runInNewContext(src, that, { filename: '03-kho-chung-tu.js' });
   return { g: that, khung: khung, goi: goi, cuon: cuon };
 }

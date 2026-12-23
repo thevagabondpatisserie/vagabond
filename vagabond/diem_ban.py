@@ -772,7 +772,7 @@ def dat_truong(ma, cap, vet=""):
 
 
 def _du_nguon(dang):
-	"""Cùng một hàm với màn Cài đặt cuối ngày: nguồn máy ghi không bao giờ rơi khỏi danh sách (QT-33)."""
+	"""Cùng một hàm với màn Cài đặt cuối ngày: nguồn máy ghi không bao giờ rơi khỏi danh sách (QT-34)."""
 	from vagabond.hddt_cho_xuat import du_nguon
 
 	return du_nguon(dang)

@@ -47,7 +47,7 @@ from datetime import datetime, timedelta
 
 import frappe
 
-from vagabond import pancake_nhip, tat_ban_web
+from vagabond import cua_don, pancake_nhip, tat_ban_web
 from vagabond.anh_web import chon_anh
 from frappe.utils import cint, getdate, now_datetime
 
@@ -438,7 +438,7 @@ def con_ban_duoc(san_xuat, da_dat, cho_chot, don_khac, trong_hop=0):
 def con_sau_khi_them(dong, dinh_muc, ma_hang, so_them, doi_ruot=None):
 	"""Neu them so_them cai ma_hang nua thi con lai bao nhieu. THUAN.
 
-	Dung de nhac ban lo va de web thoi nhan don moi; khong chan ghi so (QT-34).
+	Dung de nhac ban lo va de web thoi nhan don moi; khong chan ghi so (QT-35).
 
 	Tra (con_lai, cac_dong_bi_am):
 	  con_lai       - so con lai cua CHINH ma do sau khi them
@@ -771,7 +771,7 @@ def _keo_don(c, k, dau, cuoi):
 
 	ra = []
 	for trang in range(1, MAX_TRANG + 1):
-		r = requests.get(
+		r = cua_don.qua(requests).get(
 			"%s/shops/%s/orders" % (PANCAKE, c.pancake_shop_id),
 			params={
 				"api_key": k,
@@ -2160,7 +2160,7 @@ def tim_san_pham(tu_khoa="", mua=None):
 #
 # Chan o dau, va mot chuyen phai noi ro
 # -------------------------------------
-# Tu 23/12/2026 (QT-34) so o Kiem banh theo mua chi de THAM CHIEU: bep lam gia
+# Tu 23/12/2026 (QT-35) so o Kiem banh theo mua chi de THAM CHIEU: bep lam gia
 # giam duoc, nen no khong duoc chan luu bill, ghi so hay xuat hoa don dien tu.
 # Truoc do co hook chan_ban_lo o before_submit cua Sales Invoice: mot don Buche
 # vuot so da khai lam ca bill khong len so va khong ra hoa don. Phep kiem con
@@ -2265,7 +2265,7 @@ def kiem_han_muc(cac_dong_ban, ngay=None, khi_loi=None):
 	Tra list cau canh bao, rong nghia la ban duoc. KHONG nem loi o day -
 	nguoi goi quyet dinh.
 
-	QT-34 (anh Viet 23/12/2026): so o Kiem banh theo mua chi de THAM CHIEU,
+	QT-35 (anh Viet 23/12/2026): so o Kiem banh theo mua chi de THAM CHIEU,
 	bep lam gia giam duoc. Khong duoc noi phep nay vao duong ghi so hay xuat
 	hoa don cua Sales Invoice; chi dung de nhac va de web thoi nhan don moi.
 	"""
@@ -2325,7 +2325,7 @@ def kiem_truoc_khi_ban(items=None, ngay=None):
 	"""Man POS va man tao don goi truoc khi luu, de nhac som.
 
 	Tra {"duoc": 1} hoac {"duoc": 0, "nhac": [...]}. Chi de NHAC tren man,
-	khong noi nao duoc dua vao day de chan ghi so (QT-34).
+	khong noi nao duoc dua vao day de chan ghi so (QT-35).
 	"""
 	from vagabond.ban_hang import _kiem_quyen
 

@@ -186,7 +186,7 @@ def _soat_han_muc(c):
 			"Vui lòng liên hệ bộ phận kỹ thuật.")
 
 
-def _ghi_nhat_ky(cau_hoi, tra_loi, man, nguon, mo_hinh, loai):
+def _ghi_nhat_ky(cau_hoi, tra_loi, man, nguon, mo_hinh, loai, kenh="App"):
 	d = frappe.get_doc({
 		"doctype": NHAT_KY,
 		"ngay": nowdate(),
@@ -196,11 +196,24 @@ def _ghi_nhat_ky(cau_hoi, tra_loi, man, nguon, mo_hinh, loai):
 		"nguon": ", ".join(nguon)[:500],
 		"mo_hinh": mo_hinh,
 		"loai_tra_loi": tro_ly_ai_thuan.TEN_LOAI[loai],
+		"kenh": kenh,
 	})
 	d.flags.ignore_permissions = True
 	d.insert()
 	frappe.db.commit()
 	return d.name
+
+
+def ghi_nhat_ky_zalo(cau_hoi, tra_loi, loai):
+	"""v967: dòng nhật ký cho câu trên bot Zalo không qua bước tra sổ tay (chào hỏi, câu cần quyết)."""
+	return _ghi_nhat_ky(cau_hoi, tra_loi, "", [], "", loai, "Zalo")
+
+
+def soat_han_muc(c):
+	"""v967: hạn mức chung cho app và bot Zalo; trợ lý tắt thì bot cũng dừng."""
+	if not cint(c.get("tro_ly_bat")):
+		frappe.throw("Trợ lý đang tắt.")
+	_soat_han_muc(c)
 
 
 def _nem_loi_mo_hinh(r, mo_hinh):
@@ -272,7 +285,12 @@ def hoi(cau_hoi=None, man=None):
 	"""Hỏi trợ lý một câu về cách dùng app. CHỈ ĐỌC sổ tay, không chạm dữ liệu."""
 	bat_dau = time.monotonic()
 	_quyen()
-	cau_hoi = str(cau_hoi or "").strip()[:DAI_CAU_HOI]
+	return tra_cuu(str(cau_hoi or "").strip()[:DAI_CAU_HOI], man, bat_dau)
+
+
+def tra_cuu(cau_hoi, man=None, bat_dau=None, kenh="App"):
+	"""Phần trả lời dùng chung cho app (hoi) và bot Zalo (zalo_tro_ly). Nơi gọi tự kiểm quyền người hỏi."""
+	bat_dau = time.monotonic() if bat_dau is None else bat_dau
 	if not cau_hoi:
 		frappe.throw("Vui lòng nhập câu hỏi.")
 	c = cfg()
@@ -297,7 +315,7 @@ def hoi(cau_hoi=None, man=None):
 	linh_vuc = chon["linh_vuc"] or A.linh_vuc_theo_chu(cau_hoi)
 
 	def xong(loai, tra_loi, nguon=(), mo_hinh=""):
-		ma = _ghi_nhat_ky(cau_hoi, tra_loi, man, nguon, mo_hinh, loai)
+		ma = _ghi_nhat_ky(cau_hoi, tra_loi, man, nguon, mo_hinh, loai, kenh)
 		return {"tra_loi": tra_loi, "nhat_ky": ma, "nguon": list(nguon), "loai": loai}
 
 	if not chon["muc"]:
@@ -406,7 +424,14 @@ def cai_dat():
 		"da_hoi_thang_nay": _dem({"ngay": [">=", hom_nay[:8] + "01"]}),
 		"bao_loi_thang_nay": _dem({"ngay": [">=", hom_nay[:8] + "01"], "bao_loi": 1}),
 		"vai_duoc_hoi": sorted(QUYEN_HOI),
+		**_zalo().trang_thai(),
 	}
+
+
+def _zalo():
+	from vagabond import zalo_tro_ly
+
+	return zalo_tro_ly
 
 
 # v746: gui chu nay len la bo mo hinh rieng, quay ve mac dinh cua he thong. O
@@ -458,7 +483,7 @@ def danh_sach_mo_hinh():
 
 
 @frappe.whitelist()
-def luu_cai_dat(bat=None, khoa=None, mo_hinh=None, luot_ngay=None, luot_thang=None):
+def luu_cai_dat(bat=None, khoa=None, mo_hinh=None, luot_ngay=None, luot_thang=None, zalo_bat=None):
 	"""Luu cau hinh tro ly.
 
 	O khoa: de TRONG nghia la GIU NGUYEN khoa cu, khong phai xoa. Day dung
@@ -469,6 +494,8 @@ def luu_cai_dat(bat=None, khoa=None, mo_hinh=None, luot_ngay=None, luot_thang=No
 	_quyen_sua()
 	d = frappe.get_single("Vagabond Settings")
 	d.tro_ly_bat = 1 if cint(bat) else 0
+	if zalo_bat is not None:
+		_zalo().dat_cong_tac(d, zalo_bat)
 	k = str(khoa or "").strip()
 	if k.lower() in ("xoa", "xoá"):
 		d.tro_ly_khoa = ""

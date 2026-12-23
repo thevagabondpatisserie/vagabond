@@ -842,7 +842,7 @@ doc_events = {
 		# dang go, chan giua luc go la lam ho ket khong luu duoc gi. Ghi so
 		# moi la luc so that su vao sach.
 		# Hai viec o before_submit:
-		#   1. KHONG co buoc nao doc so Kiem banh o day (QT-34, 23/12/2026):
+		#   1. KHONG co buoc nao doc so Kiem banh o day (QT-35, 23/12/2026):
 		#      so bep lam chi de tham chieu, khong chan ghi so hay xuat hoa don.
 		#   2. Noi ghi chu "(Hang tang khong thu tien)" vao dien giai tung
 		#      dong cua hoa don qua, va kiem tai khoan chi phi bieu tang da
@@ -993,6 +993,8 @@ doc_events["Sales Invoice"]["on_submit"] = ([_cu_dw] if isinstance(_cu_dw, str) 
 ]
 del _cu_dw
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.don_web.doi_soat_tu_dong")
+# v965: tiền chuyển khoản mang mã đơn ERP thì ghi số đã trả lên đơn (việc Pancake từng làm).
+scheduler_events["cron"]["*/5 * * * *"].append("vagabond.cua_don.quet_tien")
 # Trang bien nhan /banh/xong/<token> va ba trang chinh sach. Noi them vao
 # luat dinh tuyen cua app, KHONG thay: bo luat do mang moi man hinh cua /bep.
 website_route_rules = list(website_route_rules) + [
@@ -1155,7 +1157,8 @@ scheduler_events.setdefault("cron", {}).setdefault("30 7 * * *", []).append("vag
 # delivery.thevagabondpatisserie.com/<mã> và đường dự phòng /theo-doi/<mã>, đặt TRƯỚC
 # bộ dựng trang đặt bánh. Xem vagabond/theo_doi_giao.py.
 # v944 (anh Việt 22/12/2026): trang Biến động nhân sự cho Phòng Nhân sự, hr.thevagabondpatisserie.com.
-page_renderer = ["vagabond.theo_doi_giao.TrangTheoDoi", "vagabond.trang_doi_tac_ns.TrangDoiTacNS", "vagabond.trang_banh_vue.TrangBanhVue"]
+# v977 (anh Việt 22/12/2026): trang đối chiếu công nợ cho nhà cung cấp, supplier.thevagabondpatisserie.com.
+page_renderer = ["vagabond.theo_doi_giao.TrangTheoDoi", "vagabond.trang_doi_tac_ns.TrangDoiTacNS", "vagabond.cong_ncc.TrangCongNCC", "vagabond.trang_banh_vue.TrangBanhVue"]
 
 # v605 (anh Việt 18/10/2026): tên miền chính thevagabondpatisserie.com phát
 # trang đặt bánh, order. và www. chuyển 301 về đó. Chạy ở before_request để
@@ -1401,6 +1404,8 @@ after_migrate.append("vagabond.ma_chung_tu.dung")
 # v687 (anh Việt 23/11/2026): gỡ mã tin Zalo đã bỏ khỏi các nhóm, để một mã cũ
 # không chặn lưu cả trang Cài đặt (sự cố tin Zalo ngừng từ 22/11).
 after_migrate.append("vagabond.kenh_zalo.don_tin_da_bo")
+# v975 (anh Việt 22/12/2026): ẩn ô Kho đích mặc định trên form công thức (BOM).
+after_migrate.append("vagabond.tru_nvl_cong_thuc.an_kho_dich")
 del _dt_ma, _cu_ma, _dt_ma_ct, _dt_tt_ct
 
 # v701 (nhân sự đợt 1b): nhân viên đã nghỉ quá số ngày giữ trong Cài đặt nhân sự thì xoá
@@ -1422,6 +1427,8 @@ scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("v
 scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("vagabond.lich_tu_chay.chay")
 # v876: soát điểm làm (mạng đổi, ghim lệch) mỗi sáng 08:15 giờ site.
 scheduler_events.setdefault("cron", {}).setdefault("15 8 * * *", []).append("vagabond.cham_cong.bao_soat_diem")
+# v978: xét lại đơn Xác nhận lượt chấm đang chờ, tự duyệt đơn đủ bằng chứng, trước giờ quản lý mở màn.
+scheduler_events.setdefault("cron", {}).setdefault("5 8 * * *", []).append("vagabond.tu_duyet_cham.chay")
 # v752: Công việc của ca (cong_viec.py): dựng việc hôm qua, hôm nay; xoá video quá hạn giữ; nhắc trước hạn.
 scheduler_events.setdefault("cron", {}).setdefault("40 3 * * *", []).extend(["vagabond.cong_viec.dung_hang_ngay", "vagabond.cong_viec.xoa_video_cu"])
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.cong_viec.nhac_truoc_han")

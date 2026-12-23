@@ -13,7 +13,7 @@ async function man(rows, can=714138056, save) {
   const g={document, console, Number, Math, JSON, Object, String, Array, Promise, setTimeout, clearTimeout,
     h:s=>String(s ?? ''), money:s=>String(s), hsNgayVn:s=>s, baoTin:s=>tin.push(s),
     api:async()=>response, frame:(title, html)=>{document.body.innerHTML=html; return document.body;}};
-  vm.createContext(g); vm.runInContext(source,g);
+  vm.createContext(g); require('./loc_gon_that.js')(g); vm.runInContext(source,g);
   const o={loai:'app',ma:'APP-476',chon:async (...args)=>{calls.push(args); if(save) return save(...args);}};
   const render=async()=>g.scrKhopSepay(o);
   await render();

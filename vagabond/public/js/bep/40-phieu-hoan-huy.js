@@ -71,7 +71,7 @@ function phHangChip(thuoc, dsc, dem, chon, nhan_tat_ca, mau) {
     if (!n && chon !== o.k) return;
     s += posChipNut(thuoc + '="' + h(o.k) + '"', o.ten + ' · ' + n, chon === o.k, 0, mau);
   });
-  return '<div style="display:flex;gap:7px;flex-wrap:wrap;margin:7px 0">' + s + '</div>';
+  return '<div style="display:flex;gap:7px;flex-wrap:wrap">' + s + '</div>';
 }
 
 /* Một hàng nhãn nhỏ. Mỗi nhãn KHÔNG được gãy giữa chừng.
@@ -141,12 +141,10 @@ async function scrPhieuHoanHuy() {
       'danh sách.</div>' : '') +
     '</div>';
 
-  html += phHangChip('data-phd', kq.diem, kq.dem_diem || {}, phDiem,
-    'Mọi điểm bán', PH_MAU_CHIP.diem);
-  html += phHangChip('data-phlo', kq.loai, kq.dem_loai || {}, phLoai,
-    'Mọi loại phiếu', PH_MAU_CHIP.loai);
-  html += phHangChip('data-phl', phDsTt(kq), kq.dem || {}, phLoc,
-    'Mọi trạng thái', PH_MAU_CHIP.tt);
+  html += '<div style="margin:9px 0">' + locGon([
+    { ten: 'Trạng thái', html: phHangChip('data-phl', phDsTt(kq), kq.dem || {}, phLoc, 'Mọi trạng thái', PH_MAU_CHIP.tt) },
+    { ten: 'Điểm bán', html: phHangChip('data-phd', kq.diem, kq.dem_diem || {}, phDiem, 'Mọi điểm bán', PH_MAU_CHIP.diem) },
+    { ten: 'Loại phiếu', html: phHangChip('data-phlo', kq.loai, kq.dem_loai || {}, phLoai, 'Mọi loại phiếu', PH_MAU_CHIP.loai) }]) + '</div>';
 
   html += '<div class="card" style="padding:9px 11px"><input id="phTim" type="search" ' +
     'placeholder="Tìm theo mã đơn, hoá đơn, tên khách, số tài khoản, mã phiếu" value="' + h(phTim) + '" ' +
@@ -466,7 +464,7 @@ async function scrPhLap() {
   dsd.forEach(function (o) {
     sc += posChipNut('data-phld="' + h(o.k) + '"', o.ten, phlDiem === o.k);
   });
-  html += '<div style="display:flex;gap:7px;flex-wrap:wrap;margin:7px 0">' + sc + '</div>';
+  html += '<div style="margin:7px 0">' + locGon([{ ten: 'Điểm bán', html: '<div style="display:flex;gap:7px;flex-wrap:wrap">' + sc + '</div>' }]) + '</div>';
 
   html += '<div class="sec">Loại việc</div><div class="card">';
   PHL_KIEU.forEach(function (k) {

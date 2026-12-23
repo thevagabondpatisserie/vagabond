@@ -140,7 +140,7 @@ function cdcVeNhom() {
   } else if (s.nhom === 'cham') {
     var kiem = Object.keys(cdcKq.ten_kiem || {}).map(function (k) { return ccNutChip('data-cdckiem="' + k + '"', cdcKq.ten_kiem[k], null, st.kiem === k, '#0f2b46'); }).join('');
     html = cdcThe('<div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#667085);margin:12px 0 6px">CÁCH KIỂM KHI CHẤM CÔNG</div>' + ccHang(kiem) +
-      '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:6px 0">Wifi công ty + Định vị: đúng một trong hai là chấm được.</div>' +
+      '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:6px 0">' + h(cdcCauKiem(st)) + '</div>' +
       cdcBat('cham_diem_khac', 'Chấm ở điểm khác cùng công ty', st.cham_diem_khac, 'Bật: chấm bằng mạng của mọi điểm. Tắt: chỉ điểm được xếp lịch.') +
       cdcBat('ngoai_vi_tri_cho_duyet', 'Chấm ngoài vị trí thì chờ duyệt', st.ngoai_vi_tri_cho_duyet, 'Tắt: không cho chấm khi ở ngoài. Bật: vẫn ghi, quản lý xác nhận.') +
       cdcBat('chup_anh', 'Chụp ảnh khuôn mặt', st.chup_anh, 'Người không đồng ý chụp ảnh: quản lý xác nhận từng lượt.') +
@@ -312,13 +312,21 @@ function cdcGoiYHtml(ds) {
     ds.map(function (g, i) {
       var mang = g.loai === 'mang_moi';
       var td = mang ? g.ten + ': mạng Wifi có vẻ đã đổi' : g.ten + ': ghim vị trí lệch khoảng ' + g.cach_m + ' m';
-      var phu = mang ? g.so_luot + ' lượt của ' + g.so_nguoi + ' người đứng đúng vị trí mà mạng không có trong danh sách. Thêm thì giữ cả mạng cũ.'
+      var phu = mang ? g.so_luot + ' lượt của ' + g.so_nguoi + ' người đứng đúng vị trí mà mạng không có trong danh sách. Thêm thì giữ cả mạng cũ. Chỉ thêm khi Wifi tiệm vừa đổi hay khởi động lại: thêm nhầm mạng 4G là chấm được từ nơi khác.'
         : g.so_luot + ' lượt của ' + g.so_nguoi + ' người vào đúng Wifi của điểm mà định vị tụ ở một chỗ khác ghim.';
       return '<div style="padding:10px 0;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' +
         '<div style="display:flex;flex-direction:row;align-items:center;gap:8px"><div style="flex:1;min-width:0;font-size:15px;font-weight:700">' + h(td) + '</div>' + ccChip(mang ? 'Mạng đổi' : 'Ghim lệch', 'y') + '</div>' +
         '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:4px 0 8px;line-height:1.5">' + h(phu) + '</div>' +
         '<button type="button" class="btn" data-cdcgy="' + i + '" style="min-height:48px">' + (mang ? 'Thêm mạng này' : 'Dời ghim về chỗ này') + '</button></div>';
     }).join('') + '</div>';
+}
+
+/* THUẦN: v978 cách kiểm đang chọn nghĩa là gì. */
+function cdcCauKiem(st) {
+  var ngoai = +st.ngoai_vi_tri_cho_duyet ? 'chờ quản lý duyệt' : 'không chấm được';
+  if (st.kiem === 'wifi') return 'Bắt buộc Wifi công ty: dùng 4G hay mạng khác thì ' + ngoai + ', dù đứng ở tiệm. Định vị vẫn ghi làm bằng chứng.';
+  if (st.kiem === 'dinh_vi') return 'Chỉ xét định vị: đứng ngoài điểm làm thì ' + ngoai + '.';
+  return 'Đúng một trong hai là chấm được: người dùng 4G mà đứng ở tiệm vẫn chấm được. Sai cả hai thì ' + ngoai + '.';
 }
 
 /* THUẦN: tọa độ gọn để hiện và để mở bản đồ. */
@@ -502,6 +510,7 @@ function scrCdcBp(ma) {
     var v = ((cdcKq.cd || {}).bo_phan || {})[ma] || {};
     cdcBpS = { ma: ma, ten: b.ten, dung: +b.dung ? 1 : 0, phu_trach: (v.phu_trach || []).slice(), toi_da: +v.toi_da || 1, tu_lo: +v.tu_lo ? 1 : 0, gio_tuan: v.gio_tuan == null ? 48 : v.gio_tuan,
       tu_chay: +v.tu_chay ? 1 : 0, gui_thu: v.gui_thu == null ? 5 : +v.gui_thu, gui_gio: v.gui_gio || '09:00',
+      can_ca: v.can_ca == null ? '' : v.can_ca, toi_da_ca: v.toi_da_ca == null ? '' : v.toi_da_ca, ca_can: (v.ca_can || []).slice(),
       nguoi: (cdcBp.nguoi || []).filter(function (n) { return ma && n.bo_phan === ma; }).map(function (n) { return n.k; }) };
   }
   cdcBpVe();
@@ -524,6 +533,7 @@ function cdcBpVe() {
     cdcThe(cdcBat('tu_lo', 'Nhân viên tự lo lịch', b.tu_lo, 'Bật: ca còn thiếu người thì nhân viên bấm Nhận ca là vào lịch, bận thì Nhường ca cho đồng nghiệp hôm đó không có ca. Không ai phải duyệt. Tắt: đăng ký rồi chờ người phụ trách nhận.') +
       (b.tu_lo ? cdcO('gio_tuan', 'Giờ tối đa mỗi người một tuần', b.gio_tuan, 'Từ 1 tới 48. Quá số này thì không tự nhận thêm ca được.', 'so') +
         cdcBat('tu_chay', 'Lịch tự chạy mỗi tuần', b.tu_chay, 'Người toàn thời gian lặp lại lịch tuần trước, người chưa có ca được nhắc, tới giờ thì lịch tự gửi. Còn thiếu người mới báo người phụ trách.') + (b.tu_chay ? tlhGioGui(b) : '') : '')) +
+    cdcBpSoNguoi(b) +
     '<div class="card" style="padding:4px 16px 8px"><div style="display:flex;flex-direction:row;align-items:center;margin:10px 0 2px"><div style="flex:1;font-size:13px;font-weight:700;color:var(--ui-text-2,#667085)">NGƯỜI THUỘC BỘ PHẬN</div>' +
       ccChip(b.nguoi.length + ' người', b.nguoi.length ? 'g' : 'x') + '</div>' +
       (dsNguoi || '<div style="font-size:14px;color:var(--ui-text-2,#475467);padding:10px 0">Chưa có ai.</div>') + '</div>' +
@@ -537,16 +547,61 @@ function cdcBpVe() {
   var vf = k.parentNode && k.parentNode.querySelector('.vf');
   if (vf) vf.onclick = cdcBpBam;
 }
+/* v976: số người mỗi ca riêng của bộ phận. Ca khai chung cho cả cửa hàng (cần 5 người) thì một bộ phận 3 người
+   lúc nào cũng bị báo thiếu; để trống thì vẫn dùng số khai ở ca như trước. */
+/* Ca chọn được, kèm ca đã chọn mà nay ngừng dùng hoặc đã xoá: phải thấy thì mới bỏ chọn được (Codex #960). */
+function cdcBpDsCa(b) {
+  var het = (cdcKq.cd || {}).ca || [], ds = het.filter(function (c) { return +c.hoat_dong && (!(c.bo_phan || []).length || c.bo_phan.indexOf(b.ma) >= 0); });
+  return ds.concat(b.ca_can.filter(function (m) { return !ds.some(function (c) { return c.ma === m; }); }).map(function (m) {
+    var c = het.filter(function (x) { return x.ma === m; })[0];
+    return c ? { ma: m, ten: c.ten, phu: 'Không còn dùng cho bộ phận này' } : { ma: m, ten: 'Ca đã xoá', phu: 'Bỏ chọn ca này' };
+  }));
+}
+function cdcBpSoNguoi(b) {
+  /* Anh Việt 22/12/2026: tên ca nối liền trong một nút nhìn dính chùm. Mỗi ca một dòng, bỏ từng ca được. */
+  var ds = cdcBpDsCa(b).filter(function (c) { return b.ca_can.indexOf(c.ma) >= 0; });
+  var dong = ds.slice(0, 5).map(function (c, i) {
+    return '<div style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:56px;padding:6px 0;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '"><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + h(cdcCaGon(c.ten)) + '</div>' +
+      '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h(c.phu || c.vao + ' - ' + c.ra) + '</div></div>' +
+      '<button type="button" data-cdcbpcabo="' + h(c.ma) + '" aria-label="Bỏ ' + h(c.ten) + '" style="min-width:44px;min-height:44px;border:0;background:none;font-size:18px;cursor:pointer">×</button></div>';
+  }).join('') || '<div style="font-size:14px;color:var(--ui-text-2,#475467);padding:8px 0">Mọi ca của bộ phận.</div>';
+  if (ds.length > 5) dong += '<div style="font-size:13px;color:var(--ui-text-2,#475467);padding:8px 0">và ' + (ds.length - 5) + ' ca nữa, bấm Chọn ca để xem.</div>';
+  return cdcThe('<div style="font-size:15px;font-weight:700;margin-top:12px">Số người mỗi ca của bộ phận</div>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:4px 0 8px;line-height:1.5">Để trống thì dùng số người cần đã khai ở ca, là số chung cho mọi bộ phận.</div>' +
+    cdcO('can_ca', 'Cần ít nhất', b.can_ca, 'Dưới số này thì báo thiếu. 0 là không báo.', 'so') +
+    cdcO('toi_da_ca', 'Tối đa', b.toi_da_ca, 'Đủ số này thì không ai tự nhận thêm được. Để trống là bằng số cần.', 'so') +
+    '<div style="padding:10px 0;border-top:1px solid #f2f4f7"><div style="display:flex;flex-direction:row;align-items:center"><div style="flex:1;font-size:14px;font-weight:700">Ca cần người</div>' + ccChip(ds.length ? ds.length + ' ca' : 'Mọi ca', ds.length ? 'g' : 'x') + '</div>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:4px 0">Ca không chọn thì không báo thiếu, không tự lặp, nhân viên không tự nhận.</div>' + dong +
+    '<button type="button" class="btn gh" data-cdcbpca="1" style="min-height:48px;margin-top:6px">+ Chọn ca</button></div>');
+}
+/* THUẦN: tên ca bỏ phần giờ trong ngoặc ở cuối, vì giờ đã có dòng riêng. */
+function cdcCaGon(ten) { return String(ten || '').replace(/\s*\([^)]*\d[^)]*\)\s*$/, '') || String(ten || ''); }
+/* THUẦN: lỗi của ba ô số người, rỗng là lưu được. */
+function cdcBpLoiSo(b) {
+  function sai(x) { return x !== '' && !(/^\d+$/.test(x) && +x <= 50); }
+  var can = String(b.can_ca), nhieu = String(b.toi_da_ca);
+  if (sai(can) || sai(nhieu)) return 'Số người mỗi ca từ 0 tới 50.';
+  if (can === '' && (nhieu !== '' || b.ca_can.length)) return 'Ghi số Cần ít nhất, hoặc xoá số Tối đa và bỏ chọn ca.';
+  return nhieu !== '' && +nhieu < +can ? 'Số tối đa không được ít hơn số cần.' : '';
+}
 var cdcBpDang = 0;
 async function cdcBpBam(e) {
   var b = cdcBpS, t, k = document.querySelector('#vgbBody') || document;
   var o = k.querySelector('[data-cdco="ten"]'); if (o) b.ten = o.value;
   var og = k.querySelector('[data-cdco="gio_tuan"]'); if (og) b.gio_tuan = og.value;
+  ['can_ca', 'toi_da_ca'].forEach(function (x) { var os = k.querySelector('[data-cdco="' + x + '"]'); if (os) b[x] = String(os.value).trim(); });
   var oh = k.querySelector('[data-cdco="gui_gio"]'); if (oh) b.gui_gio = oh.value;
   var ot = e.target.closest('[data-tlthu]'); if (ot) { b.gui_thu = +ot.getAttribute('data-tlthu'); cdcBpVe(); return; }
   var sw = e.target.closest('[data-cdcb]');
   if (sw) { b[sw.getAttribute('data-cdcb')] = sw.getAttribute('aria-checked') === 'true' ? 0 : 1; cdcBpVe(); return; }
   if ((t = e.target.closest('[data-cdcbpbo]'))) { b.nguoi.splice(+t.getAttribute('data-cdcbpbo'), 1); cdcBpVe(); return; }
+  if ((t = e.target.closest('[data-cdcbpcabo]'))) { var maBo = t.getAttribute('data-cdcbpcabo'); b.ca_can = b.ca_can.filter(function (m) { return m !== maBo; }); cdcBpVe(); return; }
+  if (e.target.closest('[data-cdcbpca]')) {
+    var chonCa = await hoiChonNhieu('Ca cần người', 'Không chọn ca nào là mọi ca. Ca không chọn thì vẫn xếp tay được, nhưng không báo thiếu, không tự lặp và nhân viên không tự nhận.',
+      cdcBpDsCa(b).map(function (c) { return { k: c.ma, nhan: cdcCaGon(c.ten), mo_ta: c.phu || c.vao + ' - ' + c.ra }; }), b.ca_can, 'Chọn', 'Dùng cho mọi ca');
+    if (chonCa != null) { b.ca_can = chonCa; cdcBpVe(); }
+    return;
+  }
   if (e.target.closest('[data-cdcbppt]')) {
     var chon = await hoiChonNhieu('Người phụ trách', 'Chọn một hoặc vài người. Bấm Thôi để giữ như cũ.', (cdcNguoi || []).map(function (n) { return { k: n.ma, nhan: n.ten, mo_ta: n.ma }; }), b.phu_trach, 'Chọn');
     if (chon != null) { b.phu_trach = chon; cdcBpVe(); }
@@ -568,6 +623,7 @@ async function cdcBpBam(e) {
   if (b.tu_lo && !(+b.gio_tuan >= 1 && +b.gio_tuan <= 48)) { toast('Giờ tối đa mỗi tuần từ 1 tới 48.', 3500); return; }
   if (b.tu_lo && b.tu_chay && !(b.gui_gio >= '07:00' && b.gui_gio <= '21:00')) { toast('Giờ gửi lịch từ 07:00 tới 21:00.', 3500); return; }
   if (b.tu_lo && b.tu_chay && !b.phu_trach.length) { toast('Chọn người phụ trách trước, để có người nhận tin khi thiếu người.', 4000); return; }
+  var loiSo = cdcBpLoiSo(b); if (loiSo) { toast(loiSo, 4000); return; }
   cdcBpDang = 1;
   try {
     var r = await api('vagabond.bo_phan_ns.luu', { ma: b.ma, ten: b.ten, nguoi: JSON.stringify(b.nguoi), dung: b.dung });
@@ -577,7 +633,8 @@ async function cdcBpBam(e) {
     cdcKq = await api('vagabond.cham_cong.cai_dat_xem', {});
     var bpCd = JSON.parse(JSON.stringify((cdcKq.cd || {}).bo_phan || {}));
     if (b.ma && r.ma !== b.ma) delete bpCd[b.ma];
-    bpCd[r.ma] = { phu_trach: b.phu_trach, toi_da: Math.max(1, b.phu_trach.length, b.toi_da), tu_lo: b.tu_lo, gio_tuan: b.gio_tuan, tu_chay: b.tu_chay, gui_thu: b.gui_thu, gui_gio: b.gui_gio };
+    bpCd[r.ma] = { phu_trach: b.phu_trach, toi_da: Math.max(1, b.phu_trach.length, b.toi_da), tu_lo: b.tu_lo, gio_tuan: b.gio_tuan, tu_chay: b.tu_chay, gui_thu: b.gui_thu, gui_gio: b.gui_gio,
+      can_ca: b.can_ca === '' ? null : +b.can_ca, toi_da_ca: b.can_ca === '' || b.toi_da_ca === '' ? null : +b.toi_da_ca, ca_can: b.ca_can };
     if (await cdcLuu({ bo_phan: bpCd })) {
       try { cdcKq = await api('vagabond.cham_cong.cai_dat_xem', {}); } catch (er) { }
       toast('Đã lưu ' + b.ten + (r.them || r.bo ? ': thêm ' + r.them + ', bỏ ' + r.bo + ' người.' : '.'), 4000);

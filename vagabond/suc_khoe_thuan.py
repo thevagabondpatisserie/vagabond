@@ -180,7 +180,7 @@ def danh_gia_tac_vu(viec, bay_gio):
 
 
 # Tên mô-đun rồi tới ":" "." hay hết; theo sau là khoảng trắng thì chỉ nhận tên có gạch dưới
-# ("ban_hang tu ghi so"), để "argument of type ..." không thành nhóm "argument" (v981).
+# ("ban_hang tu ghi so"), để "argument of type ..." không thành nhóm "argument" (v988).
 _MO_DUN = re.compile(r"^([a-z][a-z0-9_]{2,40})(?=[:.]|$)|^([a-z][a-z0-9]*_[a-z0-9_]{1,40})(?=\s)")
 # Tiêu đề viết chữ thường của các phần cũ: đưa về đúng nhóm thay vì dồn hết vào "khac".
 _DAU_NHOM = (("Don web", "don_web"), ("Vagabond: Pancake", "don_web"), ("Vagabond: ZNS", "zalo"),

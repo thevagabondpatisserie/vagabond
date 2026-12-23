@@ -156,6 +156,18 @@ var CT = {
     bang('khong goi dat_goi', app.mc.dem('vagabond.nguoi_dung.dat_goi'), 0);
   });
 
+  await ca('v976 hop chon nhieu co chu nut luc rong: bo het van chot duoc, tra danh sach rong; khong co chu do thi nhu cu', async function () {
+    var app = appMoi(CT), kq = 'chua';
+    await app.g.scrNguoiDungXem('de@vgb'); await nghi();
+    app.g.hoiChonNhieu('Ca cần người', '', [{ k: 'a', nhan: 'Ca A' }], ['a'], 'Chọn', 'Dùng cho mọi ca').then(function (x) { kq = x; });
+    await nghi();
+    bang('dang chon mot', app.mot('[data-hcn-xong]').textContent, 'Chọn (1)');
+    await app.bam(app.mot('[data-hcn="a"]'));
+    bang('chu nut luc rong', app.mot('[data-hcn-xong]').textContent, 'Dùng cho mọi ca');
+    await app.bam(app.mot('[data-hcn-xong]')); await nghi();
+    bang('tra rong, khong phai Thoi', kq, []);
+  });
+
   await ca('Doi goi: bam Thoi thi khong goi may chu', async function () {
     var app = appMoi(CT);
     await app.g.scrNguoiDungXem('de@vgb'); await nghi();

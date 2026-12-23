@@ -38,6 +38,7 @@ import re
 import frappe
 from frappe.utils import add_days, cint, flt, now_datetime, nowdate
 
+from vagabond import so_don_erp_thuan
 from vagabond.lib import cfg, sdt
 
 DT = "Vagabond Hoan Tien"
@@ -235,6 +236,8 @@ def tran_huy_nhap(da_nhan, tong_don):
 def so_don_hop_le(v):
 	"""Số đơn Pancake người gõ: chỉ chữ số, bỏ số 0 đầu; khác thì rỗng. THUẦN."""
 	x = re.sub(r"\s+", "", str(v or "")).lstrip("#")
+	if so_don_erp_thuan.la_ma(x):
+		return x.upper()
 	return x.lstrip("0") if x.isdigit() and x.strip("0") else ""
 
 

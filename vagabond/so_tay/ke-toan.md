@@ -397,6 +397,74 @@ Xem còn nợ nhà cung cấp nào, hoá đơn nào quá hạn.
 - Lọc ngày là chọn tập hoá đơn, không tính lại dư tại ngày quá khứ.
 - Dư bằng 0 có thể do cấn trừ, không chứng minh có chuyển khoản mới.
 
+## Đối chiếu công nợ với nhà cung cấp qua link
+Từ khoá: đối chiếu công nợ, xác nhận công nợ, biên bản đối chiếu, công nợ cuối năm, gửi mail đối chiếu, supplier, statement of account
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kế toán | Công nợ phải trả (/cong-no-phai-tra), thẻ [[Đối chiếu công nợ]] | [[Gửi email đối chiếu]] |
+
+Máy lập biên bản từ sổ cho từng nhà cung cấp. Nhà cung cấp mở link riêng ở supplier.thevagabondpatisserie.com để xác nhận bằng mã 6 số hoặc báo lệch.
+
+**Các bước**
+1. Mở Công nợ phải trả, chọn thẻ [[Đối chiếu công nợ]], chọn kỳ [[Năm nay]], [[Năm trước]], [[Tháng này]] hoặc [[Tháng trước]].
+2. Mở một nhà cung cấp, xem lại số và từng chứng từ. Thiếu hoá đơn hay phiếu chi thì ghi sổ chứng từ đó trước.
+3. Bấm [[Gửi email đối chiếu]], kiểm ô email, bấm [[Gửi email]]. Gửi qua Zalo thì bấm [[Chép link Zalo]] rồi dán vào Zalo.
+4. Theo dõi bằng chip: [[Chờ trả lời]], [[Có lệch]], [[Số đã đổi]], [[Đã xác nhận]]. Quá hạn thì mở ra bấm [[Gửi nhắc lại]].
+5. Cần bản giấy thì bấm [[Tải biên bản]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Trang supplier.thevagabondpatisserie.com chưa chạy nên chưa gửi được | Báo quản trị hệ thống nối tên miền |
+| Nhập email của nhà cung cấp, hoặc bấm Chép link để gửi qua Zalo | Nhập email, máy nhớ cho lần sau |
+
+**Lưu ý**
+- Email đã gửi không thu lại được.
+- Hàng đã nhận mà chưa có hoá đơn trên sổ thì chưa nằm trong công nợ.
+- Nhà cung cấp chỉ xác nhận được sau ngày cuối kỳ. Gửi sớm thì số là tạm tính.
+- Link lọt ra ngoài thì bấm [[Đổi link (khi link lọt ra ngoài)]], rồi gửi link mới.
+
+## Duyệt người nhận mã xác nhận công nợ của nhà cung cấp
+Từ khoá: mã xác nhận, mã 6 số, người nhận mã, duyệt email nhà cung cấp, giả mạo, xác nhận hộ, không phải chúng tôi xác nhận
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Công nợ phải trả, thẻ [[Đối chiếu công nợ]], mở nhà cung cấp | [[Đặt người nhận mã]] |
+| Kế toán | Công nợ phải trả, thẻ [[Đối chiếu công nợ]] | [[Duyệt]] |
+
+Có link thì chỉ xem và báo lệch. Muốn xác nhận, nhà cung cấp phải nhập mã 6 số gửi tới email hoặc Zalo đã duyệt.
+
+**Các bước**
+1. Thu mua mở nhà cung cấp, bấm [[Đặt người nhận mã]], nhập email của kế toán bên họ, thêm số Zalo nếu muốn. Gửi email đối chiếu lần đầu thì máy tự đề nghị email đó.
+2. Kế toán bấm nút Duyệt người nhận mã trên đầu danh sách. Email không có trên hồ sơ nhà cung cấp thì gọi lại để kiểm, rồi bấm [[Duyệt]] hoặc [[Không duyệt]].
+3. Nhà cung cấp xác nhận xong, máy gửi biên bản về email đã duyệt.
+
+**Lưu ý**
+- Người đề nghị không tự duyệt được. Email, số của nhân viên tiệm bị từ chối.
+- Nhà cung cấp bấm Không phải chúng tôi xác nhận thì lời xác nhận bị huỷ. Gọi họ theo số trên hồ sơ để kiểm.
+
+## Nhà cung cấp báo lệch công nợ: xem và trả lời
+Từ khoá: báo lệch, chênh lệch công nợ, bảng kê, số nhà cung cấp khác sổ, trả lời nhà cung cấp, thiếu hoá đơn, công nợ sai
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kế toán | Công nợ phải trả (/cong-no-phai-tra), thẻ [[Đối chiếu công nợ]] | [[Trả lời và gửi lại]] |
+
+Nhà cung cấp báo lệch, xác nhận hoặc gửi tệp thì người đã gửi đối chiếu nhận tin Zalo, bấm link mở thẳng nhà cung cấp đó.
+
+**Các bước**
+1. Bấm chip [[Có lệch]], mở nhà cung cấp.
+2. Đọc số nhà cung cấp báo, chỗ lệch và mở bảng kê đính kèm.
+3. So với mục Chứng từ trong kỳ. Thiếu hoá đơn hay phiếu chi thì bổ sung chứng từ như thường ngày, số tự đổi.
+4. Bấm [[Trả lời và gửi lại]], ghi câu trả lời, bấm [[Gửi email]] hoặc [[Gửi qua Zalo]] để lấy link dán Zalo.
+5. Nhà cung cấp mở lại link, thấy câu trả lời và số mới rồi xác nhận.
+
+**Lưu ý**
+- Không sửa chứng từ đã ghi sổ chỉ để khớp số nhà cung cấp. Kế toán quyết cách điều chỉnh.
+- Dòng [[Số đã đổi]]: đã xác nhận mà sổ đổi. Kiểm lại rồi bấm [[Gửi lại số mới]].
+- Mỗi kỳ nhà cung cấp gửi được tối đa 10 tệp PDF, ảnh hoặc Excel, mỗi tệp 8 MB.
+
 ## Công nợ phải thu: gom hoá đơn và gửi QR đòi tiền khách
 Từ khoá: công nợ phải thu, phải thu khách hàng, 131, đòi nợ, khách sỉ, gom hoá đơn, phiếu đề nghị thanh toán, QR, accounts receivable, AR, khách nợ
 
@@ -1755,6 +1823,29 @@ Trước đây: duyệt từng APP. Từ nay: duyệt cả đợt một lần; g
 - Không ghi sổ gì ở bước này: ghi sổ khi kế toán xác nhận đã chuyển tiền trên APP như cũ.
 
 
+## Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
+Từ khoá: rà hồ sơ, giám đốc duyệt, duyệt APP, duyệt nhiều hồ sơ, hồ sơ bất thường, nên duyệt, cần xem, chưa nên duyệt
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc | Việc cần làm > nhóm Chờ giám đốc duyệt | [[Xem kết quả và duyệt]] |
+
+Hệ thống rà từng hồ sơ thanh toán Kế toán đã ký, xếp ba nhóm. Giám đốc vẫn là người bấm duyệt.
+
+**Các bước**
+1. Mở Việc cần làm, bấm [[Xem kết quả và duyệt]] ở đầu nhóm Chờ giám đốc duyệt.
+2. Nhóm Nên duyệt: bấm nút [[Duyệt ... hồ sơ nên duyệt]] ở đáy màn để duyệt cả nhóm.
+3. Nhóm Cần xem: đọc lý do trên thẻ, bấm [[Xem đủ ... điểm]] để mở hết, rồi bấm [[Duyệt]], [[Trả lại]] hoặc [[Xem]].
+4. Nhóm Chưa nên duyệt: bấm [[Trả lại]] kèm lý do, hoặc [[Xem]] để mở hồ sơ.
+
+**Lưu ý**
+- Từ 7 hồ sơ trở lên có ô tìm theo mã, tên hoặc số tiền. Lọc hay tìm không đổi số hồ sơ của nút duyệt cả nhóm.
+- Cần xem khi: hoá đơn cao hơn phiếu nhập quá 2% (tối đa 200.000 đ), giá mua tăng từ 10% và chênh từ 200.000 đ, số tiền hơn gấp đôi mức thường trả, trùng số tiền trong 30 ngày, tài khoản nhận mới khai, hoá đơn chưa về, khoản từ 100 triệu.
+- Chưa nên duyệt khi: hoá đơn đã huỷ hoặc trả vượt dư nợ, tài khoản nhận không có trong danh sách của người nhận, sao kê đã chi nhiều hơn số phải trả.
+- Khoản không có hoá đơn và hàng ghi thẳng chi phí chỉ được ghi chú, không xếp vào Cần xem.
+- Chip Đã chuyển tiền cho biết Kế toán đã chi trước khi duyệt. Hồ sơ thay đổi sau khi rà thì không được duyệt theo, xem lại kết quả mới.
+- Phiếu trả trước nhà cung cấp duyệt riêng ở Việc cần làm.
+
 ## Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô
 Từ khoá: lô chi, chuyển tiền theo lô, tệp lô MB, MB Biz, kiểm APP, xuất tệp chuyển khoản, ghi nhận các dòng đã khớp
 
@@ -1852,10 +1943,11 @@ MB có thể trừ cả lô một dòng ("VAGABOND TT Lo LC-... N GD ..."). Máy
 4. Thẻ "Dòng gộp đúng tổng" hiện thì bấm [[Ghi nhận các dòng đã khớp]]: máy ghi phiếu chi đúng số từng hồ sơ, nối vào phần tương ứng của dòng gộp.
 
 **Lưu ý**
+- Giám đốc duyệt sau: bấm lại [[Ghi nhận các dòng đã khớp]], hoặc mở hồ sơ bấm [[Ghi nhận đã thanh toán]].
 - Thẻ "Dòng gộp lệch" (kèm phí, thiếu lệnh): máy không tách, kế toán đối chiếu tay từng hồ sơ.
 - Đã có dòng gộp thì mọi lệnh trong lô bị chặn chuyển lần hai.
 - Chưa tải kết quả MB thì dòng gộp phải đúng tổng cả lô. Đã tải thì chỉ tính lệnh thành công.
-- Ảnh chụp không đọc được, phải là tệp tải từ BIZ MBBank. Tải lại không đính trùng UNC.
+- Phải là tệp tải từ BIZ MBBank, không nhận ảnh chụp. Tải lại không đính trùng UNC.
 - Zip UNC chỉ nhận khi đã có bảng kết quả của lô (tải trước hay cùng lúc), tờ khác số tham chiếu bị từ chối.
 - Tải hôm sau vẫn được: ngày chi ghi theo "Ngày khởi tạo" lệnh trên MB, không theo ngày tải.
 

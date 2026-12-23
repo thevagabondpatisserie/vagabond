@@ -35,7 +35,7 @@ function layHam(src, ten) {
   throw new Error('Ham ' + ten + ' khong dong ngoac');
 }
 var NEN_HAM = ['h', 'money', 'num', 'kl', 'anhMon', 'vgbChuan', 'vgbKhop'].map(function (t) { return layHam(NEN, t); }).join('\n') +
-  '\n' + layHam(POS, 'posChipNut');
+  '\n' + layHam(POS, 'posChipNut') + '\n' + layHam(fs.readFileSync(path.join(BEP, '13-khuyen-mai.js'), 'utf8'), 'kmHangChip');
 
 /* Dữ liệu màn dựng bằng chính phép máy chủ. */
 function tinhThat(them) {
@@ -237,6 +237,7 @@ function dungMan(tuyChon) {
     baoTin: function (m) { bao.push(m); },
   };
   that.window = that;
+  require('./loc_gon_that.js')(that);
   vm.runInNewContext(NEN_HAM, that, { filename: '00-nen.js' });
   vm.runInNewContext(SRC, that, { filename: '53-gia-von-tam.js' });
   return { g: that, tai: tai, khung: khung, goi: goi, toast: toastDs, hoi: hoi, bao: bao };

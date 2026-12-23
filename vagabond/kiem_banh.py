@@ -47,7 +47,10 @@ def _mang():
 	"""
 	import requests
 
-	return requests
+	from vagabond import cua_don
+
+	# v965: API đơn đi qua cửa đơn; công tắc bỏ Pancake tắt thì cửa trả lại đúng requests.
+	return cua_don.qua(requests)
 
 from vagabond.lib import PANCAKE_BO_QUA
 

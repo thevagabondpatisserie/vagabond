@@ -52,10 +52,11 @@ const DU = [
 ];
 const TAM = DU.filter(m => m.tab !== 'dac_biet');
 
+const demTim = {so: 0};
 async function gan(muc, dang) {
   const chon = [];
   const goc = nut('goc');
-  const app = createApp({render: () => h(MenuMuc, {muc, dang, logo: '/logo.png', href: d => '/web' + d.slice(1), onChon: tab => chon.push(tab)})});
+  const app = createApp({render: () => h(MenuMuc, {muc, dang, logo: '/logo.png', href: d => '/web' + d.slice(1), onChon: tab => chon.push(tab), onTim: () => { demTim.so++; }})});
   app.mount(goc);
   await nextTick();
   return {goc, chon, app};
@@ -104,8 +105,10 @@ await ca('đường của mục: MỘT nguồn cho bảng chọn, hàm go() củ
 await ca('bảng đóng: thanh ghi mục đang xem, các mục là liên kết đường thật nằm sẵn trong trang (cho máy tìm kiếm), bảng ẩn', async () => {
   const {goc} = await gan(TAM, 'season');
   const thanh = mot(goc, lop('mm-thanh'), 'thanh');
-  la('thanh', [chu(mot(thanh, lop('mm-dang-nhan'), 'dòng nhỏ')), chu(mot(thanh, lop('mm-dang-ten'), 'tên mục')), chu(mot(thanh, lop('mm-nut-mo'), 'nút'))],
-    ['Đang xem · 03 / 09', 'Đặt bánh của mùa', 'Tất cả mục']);
+  la('thanh', [chu(mot(thanh, lop('mm-dang-nhan'), 'dòng nhỏ')), chu(mot(thanh, lop('mm-dang-ten'), 'tên mục')), chu(mot(goc, lop('mm-nut-mo'), 'nút'))],
+    ['Đang xem · 03 / 09', 'Đặt bánh của mùa', 'Mục']);
+  /* v980: ba nút đứng cạnh nhau, không lồng nút trong nút. */
+  la('không lồng nút', tim(goc, n => n.the === 'button' && tim(n, x => x !== n && ['button', 'a'].includes(x.the)).length > 0).length, 0);
   la('thanh báo đang đóng', [thanh.props['aria-expanded'], thanh.props['aria-haspopup']], ['false', 'dialog']);
   const bang = mot(goc, lop('mm-bang'), 'bảng');
   dung('bảng ẩn', bang.props.hidden === true);
@@ -123,6 +126,12 @@ await ca('bấm thanh mở bảng; bấm một mục: chặn tải lại trang, 
   dung('bảng mở', mot(goc, lop('mm-bang'), 'bảng').props.hidden === false);
   la('thanh báo đang mở', mot(goc, lop('mm-thanh'), 'thanh').props['aria-expanded'], 'true');
   let chan = 0;
+  /* v980: nút Mục mở cùng bảng; kính lúp báo trang mở bảng Tìm món, không mở bảng chọn mục. */
+  mot(goc, lop('mm-dong'), 'nút Đóng').props.onClick({}); await nextTick();
+  mot(goc, lop('mm-tim'), 'kính lúp').props.onClick({}); await nextTick();
+  la('kính lúp', [demTim.so, mot(goc, lop('mm-bang'), 'bảng').props.hidden], [1, true]);
+  mot(goc, lop('mm-nut-mo'), 'nút Mục').props.onClick({}); await nextTick();
+  dung('nút Mục mở bảng', mot(goc, lop('mm-bang'), 'bảng').props.hidden === false);
   tim(goc, n => n.props['data-tab'] === 'order')[0].props.onClick({preventDefault: () => { chan++; }});
   await nextTick();
   la('chọn Đặt bánh ổ trước', [chon, chan], [['order'], 1]);

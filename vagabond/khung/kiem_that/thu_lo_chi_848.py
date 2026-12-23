@@ -230,6 +230,68 @@ def _gop_ghi():
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
 
 
+def _bam_ho_so(h):
+	"""Bấm Ghi nhận đã thanh toán NGAY trong hồ sơ, đúng tham số màn gửi."""
+	with patch.object(hs, "_tu_gui_thu_bao", return_value={"gui": 0, "vi_sao": "Chặn thư trong ca kiểm"}):
+		return hs.danh_dau_da_tra(h.name, ma_giao_dich="", ly_do_som="")
+
+
+@ca("v976 lô chi (kế toán 23/12): bấm Ghi nhận NGAY TRONG hồ sơ khi MB trừ gộp cả lô: đúng số từng hồ sơ, Nợ 331 đúng hoá đơn, Có đúng ngân hàng; giám đốc duyệt sau không tự ghi sổ; hồ sơ cuối đóng lô")
+def _gop_tung_ho_so():
+	from vagabond import tu_ghi_nhan_app as tg
+
+	truoc = _dem_that()
+	tk_ba = _ngan_hang_gia(cong_ty())
+	tien = [1370000, 2515000]
+	cap = [_ho_so_chung(tk_ba, t) for t in tien]
+	lo = _tao_lo([h.name for _hd, h in cap])
+	g = _dong_gop_gia(tk_ba[1], lo["ma"], sum(tien), len(tien))
+	do = hs.kiem_sepay(cap[0][1].name)["rows"][0]
+	la("Dò SePay thấy đúng phần của hồ sơ", (do["da_chi"], do["du"], do["ma_gd"]), (float(tien[0]), 1, g.name))
+	dung("giám đốc duyệt sau: máy không tự ghi, chỉ đúng lô", lo["ma"] in tg._xet(cap[0][1].name))
+	tk_nh = frappe.db.get_value("Bank Account", tk_ba[1], "account")
+	for i, ((hd, h), t) in enumerate(zip(cap, tien)):
+		_bam_ho_so(h)
+		bo = hs._but_toan_cua_ho_so(h.name)
+		_DA_TAO.extend((b["doctype"], b["name"]) for b in bo)
+		la("%s Đã thanh toán, một bút toán" % h.name, (frappe.db.get_value(DT, h.name, "trang_thai"), len(bo)), (hs.TT_DA_TRA, 1))
+		gl = frappe.get_all("GL Entry", filters={"voucher_type": bo[0]["doctype"], "voucher_no": bo[0]["name"], "is_cancelled": 0},
+			fields=["account", "debit", "credit", "party"])
+		la("%s Nợ 331 đúng hoá đơn, đúng số" % h.name,
+			[(r.account, float(r.debit), r.party) for r in gl if float(r.debit) > 0], [(hd.credit_to, float(t), hd.supplier)])
+		la("%s Có đúng ngân hàng, đúng số của hồ sơ" % h.name,
+			[(r.account, float(r.credit)) for r in gl if float(r.credit) > 0], [(tk_nh, float(t))])
+		la("%s hoá đơn hết nợ" % h.name, float(frappe.db.get_value("Purchase Invoice", hd.name, "outstanding_amount")), 0.0)
+		la("lô sau hồ sơ thứ %d" % (i + 1), frappe.db.get_value(lc.DT, lo["ma"], "trang_thai") == lc.TT_XONG, i == len(cap) - 1)
+	g.reload()
+	la("dòng gộp nối hai phiếu chi", sorted(float(r.allocated_amount) for r in g.payment_entries), sorted(float(t) for t in tien))
+	la("dòng gộp đối chiếu lõi đủ", g.status, "Reconciled")
+	_bam_ho_so(cap[0][1])
+	la("bấm lại không sinh thêm bút toán", len(hs._but_toan_cua_ho_so(cap[0][1].name)), 1)
+	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
+
+
+@ca("v976 lô chi: dòng gộp lệch tổng lô thì bấm trong hồ sơ cũng bị từ chối, câu báo nói đúng lô lệch, không sinh bút toán")
+def _gop_lech_tung_ho_so():
+	truoc = _dem_that()
+	tk_ba = _ngan_hang_gia(cong_ty())
+	tien = [1380000, 2525000]
+	cap = [_ho_so_chung(tk_ba, t) for t in tien]
+	lo = _tao_lo([h.name for _hd, h in cap])
+	_dong_gop_gia(tk_ba[1], lo["ma"], sum(tien) + 11000, len(tien))
+	h = cap[0][1]
+	frappe.db.savepoint("ca976_lech")
+	loi = ""
+	try:
+		_bam_ho_so(h)
+	except frappe.ValidationError as e:
+		loi = str(e)
+	frappe.db.rollback(save_point="ca976_lech")
+	dung("từ chối, nói dòng gộp khác tổng lô", "gộp của lô" in loi and "Chưa thấy giao dịch" in loi)
+	la("giữ Đã duyệt, không bút toán", (frappe.db.get_value(DT, h.name, "trang_thai"), hs._but_toan_cua_ho_so(h.name)), (hs.TT_DA_DUYET, []))
+	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
+
+
 @ca("v848 lô chi: dòng gộp lệch tổng lô (MB trừ kèm phí) thì máy không tách, không ghi sổ hồ sơ nào")
 def _gop_lech():
 	truoc = _dem_that()

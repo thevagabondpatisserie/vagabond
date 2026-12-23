@@ -25,17 +25,18 @@ import unicodedata
 
 from vagabond import pancake_tin_thuan as P
 
-KENH = ("facebook", "instagram", "zalo", "whatsapp")
-TEN_KENH = {"facebook": "Facebook", "instagram": "Instagram", "zalo": "Zalo", "whatsapp": "WhatsApp"}
+KENH = ("facebook", "instagram", "tiktok", "zalo", "whatsapp")
+TEN_KENH = {"facebook": "Facebook", "instagram": "Instagram", "tiktok": "TikTok", "zalo": "Zalo", "whatsapp": "WhatsApp"}
 
 # Cửa sổ được nhắn tính từ tin cuối của KHÁCH (giờ).
 # - Messenger, Instagram: 24 giờ (chuẩn của Meta). Ngoài 24 giờ phải có thẻ
 #   tin (HUMAN_AGENT cần Meta xét duyệt), nên hệ thống không gửi.
 # - WhatsApp: 24 giờ phiên chăm sóc; ngoài đó chỉ gửi được tin mẫu.
+# - TikTok: 48 giờ, tối đa 10 tin liền nhau khi khách chưa trả lời (v979, qua Pancake).
 # - Zalo OA: tin tư vấn gửi được trong 7 ngày sau tương tác của khách, trong
 #   48 giờ đầu không tính phí (bảng giá gói Tăng trưởng).
-CUA_SO_GIO = {"facebook": 24, "instagram": 24, "whatsapp": 24, "zalo": 168}
-MIEN_PHI_GIO = {"facebook": 24, "instagram": 24, "whatsapp": 24, "zalo": 48}
+CUA_SO_GIO = {"facebook": 24, "instagram": 24, "tiktok": 48, "whatsapp": 24, "zalo": 168}
+MIEN_PHI_GIO = {"facebook": 24, "instagram": 24, "tiktok": 48, "whatsapp": 24, "zalo": 48}
 
 GIAI_DOAN = ("Mới hỏi", "Tư vấn", "Lên đơn", "Thanh toán", "Đã nhận")
 GIAI_THICH_GIAI_DOAN = {
@@ -198,6 +199,21 @@ def so_tai_khoan_trong(chu):
 
 # ---------------------------------------------------------------- cửa sổ nhắn
 
+def khoa_hoi_thoai(kenh, ma_kenh, ma_khach):
+	"""Khoá duy nhất của hội thoại. MỘT nơi ghép. Mã khách TikTok dài tới gần trăm ký tự và phân biệt
+	hoa thường (ô khoá chỉ 140 ký tự, cơ sở dữ liệu không phân biệt), nên dùng bản băm."""
+	if kenh == "tiktok":
+		ma_khach = hashlib.sha256(str(ma_khach).encode("utf-8")).hexdigest()[:40]
+	return "%s:%s:%s" % (kenh, ma_kenh, ma_khach)
+
+
+def khoa_tin(kenh, ma):
+	"""Khoá duy nhất của một tin. MỘT nơi ghép. Mã tin Instagram dài hơn 140 ký tự của ô Mã tin
+	(23/12/2026: tin Instagram đầu tiên không ghi được), nên khoá dài thì dùng bản băm."""
+	khoa = "%s:%s" % (kenh, ma)
+	return khoa if len(khoa) <= 140 else "%s:bam:%s" % (kenh, hashlib.sha256(str(ma).encode("utf-8")).hexdigest())
+
+
 def cua_so(kenh, khach_nhan_cuoi, bay_gio):
 	"""Cửa sổ được nhắn của một hội thoại. THUẦN.
 
@@ -327,19 +343,6 @@ def _loai_tep(t):
 
 def _chu_tep(loai):
 	return {"Ảnh": "[Ảnh]", "Nhãn dán": "[Nhãn dán]", "Vị trí": "[Vị trí]", "Tệp": "[Tệp đính kèm]"}.get(loai, "[Tin khác]")
-
-
-DAI_MA_TIN = 140  # ô ma_tin là Data 140 ký tự
-
-
-def khoa_tin(kenh, ma):
-	"""THUẦN: khoá duy nhất của một tin trong sổ (kênh + mã tin). Mã Instagram có khi dài hơn 140 ký
-	tự: ghi thẳng thì cả hội thoại bị từ chối và không vào Chat tư vấn khách (23/12/2026). Dài quá
-	thì băm; mã ngắn giữ nguyên để khớp tin đã ghi trước đây."""
-	k = "%s:%s" % (kenh, ma)
-	if len(k) <= DAI_MA_TIN:
-		return k
-	return "%s:h.%s" % (kenh, hashlib.sha256(str(ma).encode("utf-8")).hexdigest())
 
 
 def _tin(kenh, ma_kenh, ma_khach, ma_tin, chieu, luc_ms, noi_dung="", loai="Chữ", tep="", ten="", quang_cao="",
@@ -931,6 +934,52 @@ def thieu_de_len_don(p):
 	return [cau for _o, cau in o_thieu(p)]
 
 
+def _khung(khung_gio):
+	"""'13h - 15h' -> (13, 15); không đọc được thì None."""
+	m = re.match(r"^\s*(\d{1,2})h\s*-\s*(\d{1,2})h", str(khung_gio or ""))
+	return (int(m.group(1)), int(m.group(2))) if m else None
+
+
+def moc_da_qua(p, bay_gio):
+	"""THUẦN (v975): ngày hay khung giờ nhận đã qua, cùng dạng với o_thieu. Chỉ dùng cho đơn đang lập:
+	sửa đơn cũ giữ nguyên ngày của nó."""
+	ngay, hom_nay = str((p or {}).get("ngay") or "")[:10], bay_gio.strftime("%Y-%m-%d")
+	if not re.match(r"^\d{4}-\d{2}-\d{2}$", ngay):
+		return []
+	if ngay < hom_nay:
+		return [("ngay", "Ngày nhận %s đã qua." % "/".join(reversed(ngay.split("-"))))]
+	k = _khung(p.get("khung_gio"))
+	if ngay == hom_nay and k and bay_gio.hour >= k[1]:
+		return [("khung_gio", "Khung giờ %s hôm nay đã qua." % p["khung_gio"])]
+	return []
+
+
+GIO_GAP = 3
+
+
+def nhac_don(p, bay_gio, don_trung, con_ban):
+	"""THUẦN (v975): những điều Sales cần đọc lại trước khi tạo đơn. Không chặn.
+	don_trung: [{ma, tien}] đơn còn hiệu lực cùng số điện thoại, cùng ngày nhận.
+	con_ban: {mã món: số Bán được ở Kiểm bánh hôm nay}; món không có trong bảng thì không nhắc."""
+	p, ra = p or {}, []
+	if don_trung:
+		ra.append("Số %s đã có đơn nhận cùng ngày: %s. Kiểm lại có phải lên trùng không." % (p.get("sdt") or "",
+			", ".join(x["ma"] + (" (%s đ)" % "{:,}".format(int(x["tien"])).replace(",", ".") if x.get("tien") else "") for x in don_trung[:5])))
+	k = _khung(p.get("khung_gio"))
+	if str(p.get("ngay") or "")[:10] != bay_gio.strftime("%Y-%m-%d"):
+		return ra
+	if k and k[0] * 60 - (bay_gio.hour * 60 + bay_gio.minute) < GIO_GAP * 60:
+		ra.append("Đơn gấp: nhận %s hôm nay, bây giờ là %s. Hỏi cửa hàng làm kịp chưa." % (p["khung_gio"], bay_gio.strftime("%H:%M")))
+	can = {}
+	for x in p.get("mon") or []:
+		c = can.setdefault(x.get("ma"), [x.get("ten") or x.get("ma"), 0])
+		c[1] += int(x.get("sl") or 0)
+	for ma, (ten, sl) in can.items():
+		if ma in con_ban and con_ban[ma] < sl:
+			ra.append("%s: Kiểm bánh hôm nay còn bán được %d, đơn cần %d." % (ten, max(0, con_ban[ma]), sl))
+	return ra
+
+
 # ---------------------------------------------------------------- v754 Điền từ chat
 #
 # Anh Việt 08/12/2026 (góp ý thẻ Tạo đơn): trợ lý đọc hội thoại, điền sẵn các ô của bản nháp.
@@ -1320,12 +1369,15 @@ def ket_qua_dang_ky_trang(j):
 
 # v743 (anh Việt 08/12/2026): bật kênh và khai khoá Meta làm ngay trên màn Trợ lý trả
 # lời khách, mục Kết nối kênh, thay cho trang Desk (anh không mở được Desk).
-O_KET_NOI_BAT = ("bat", "len_don_erp", "don_ve_erp", "sua_don_pancake", "fb_nhan", "fb_gui", "ig_nhan", "ig_gui", "zl_nhan", "zl_gui", "wa_nhan", "wa_gui")
-O_KET_NOI_KHOA = ("meta_verify_token", "meta_app_secret", "pc_fb_ma", "pc_ig_ma")
+# v965: ô ngày của mục Kết nối kênh.
+O_KET_NOI_NGAY = ("bo_pancake_tu",)
+O_KET_NOI_BAT = ("bat", "bo_pancake", "pancake_doc_cu", "len_don_erp", "don_ve_erp", "sua_don_pancake", "fb_nhan", "fb_gui", "ig_nhan", "ig_gui", "tt_nhan", "tt_gui", "zl_nhan", "zl_gui", "wa_nhan", "wa_gui")
+O_KET_NOI_KHOA = ("meta_verify_token", "meta_app_secret", "pc_fb_ma", "pc_ig_ma", "pc_tt_ma")
 TEN_KHOA = {"meta_verify_token": "Verify token Messenger", "meta_app_secret": "App Secret của ứng dụng Meta",
-	"pc_fb_ma": "Mã truy cập trang Facebook trên Pancake", "pc_ig_ma": "Mã truy cập trang Instagram trên Pancake"}
+	"pc_fb_ma": "Mã truy cập trang Facebook trên Pancake", "pc_ig_ma": "Mã truy cập trang Instagram trên Pancake",
+	"pc_tt_ma": "Mã truy cập trang TikTok trên Pancake"}
 # Mã truy cập trang của Pancake là chuỗi JWT, dài hơn khoá Meta.
-TRAN_KHOA = {"pc_fb_ma": 2000, "pc_ig_ma": 2000}
+TRAN_KHOA = {o: 2000 for o in P.O_MA}
 
 
 def loi_hai_cong_tac_don(c):
@@ -1352,6 +1404,12 @@ def kiem_ket_noi(d):
 				ra[k] = 1 if v in (1, "1", True) else 0
 			else:
 				loi.append("Công tắc %s chỉ nhận bật hoặc tắt." % k)
+		elif k in O_KET_NOI_NGAY:
+			chu = "" if v is None else str(v).strip()
+			if chu and not re.fullmatch(r"20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])", chu):
+				loi.append("Ngày bắt đầu không đọc được.")
+			else:
+				ra[k] = chu or None
 		elif k in O_KET_NOI_KHOA:
 			chu = "" if v is None else str(v).strip()
 			if not chu:
@@ -1368,8 +1426,8 @@ def kiem_ket_noi(d):
 				loi.append("Nguồn tin chỉ chọn Meta hoặc Pancake.")
 		elif k in P.O_TRANG:
 			chu = "" if v is None else str(v).strip()
-			if chu and not P.RE_TRANG.match(chu):
-				loi.append("Mã trang trên Pancake chỉ gồm chữ số (Instagram có igo_ đứng trước).")
+			if chu and P.loi_trang(k, chu):
+				loi.append(P.loi_trang(k, chu))
 			else:
 				ra[k] = chu
 		else:

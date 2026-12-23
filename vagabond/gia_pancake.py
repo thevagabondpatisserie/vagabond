@@ -152,7 +152,7 @@ def dong_gia(gia, dong):
 
 
 def lech_niem_yet(tien_hang, phi_giao, tong_pancake, nguong=1.0):
-	"""THUẦN: lệch giữa tổng niêm yết của mình và total_price của Pancake (v981).
+	"""THUẦN: lệch giữa tổng niêm yết của mình và total_price của Pancake (v988).
 
 	Pancake gửi total_price khi thì GỒM phí giao, khi thì KHÔNG: đo 619 hoá đơn 10-23/12/2026, 361
 	trên 362 đơn báo lệch lệch đúng bằng phí giao, tiền hoá đơn không sai. Khớp một trong hai cách là

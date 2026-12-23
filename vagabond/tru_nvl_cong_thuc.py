@@ -34,6 +34,22 @@ lập Phiếu xuất dùng gắn hoá đơn, Nợ 632. Thiếu nguyên liệu th
 đơn thì phiếu huỷ theo. Không lưu số cần ở chỗ thứ hai: tru_kho_bu.can_tu_dong
 gọi hàm này cho cả nút Trừ bù, màn Hoá đơn chưa trừ kho và Xuất Excel.
 
+v975 (anh Việt chọn 22/12/2026): bán thành phẩm pha tại quầy CÓ theo dõi tồn
+(Cheesefoam, kẹo dalgona, bình cà phê phin, bình trà sữa Lài ở D1 từng có
+phiếu kho nên không tắt được ô theo dõi tồn) cũng bung ra nguyên liệu, không
+trừ tồn bình. Dấu hiệu "pha tại quầy" là công thức mặc định của bán thành phẩm
+ghi Kho nguồn mặc định đúng kho điểm bán của hoá đơn; bán thành phẩm nhận từ
+Lab, Pastry ghi kho nguồn là kho bếp nên vẫn trừ tồn. Quy tắc chỉ áp cho thành
+phần bên trong công thức món; bán thẳng một mã theo dõi tồn vẫn đi luồng trừ
+kho cũ. Quầy không lập lệnh sản xuất cho các bán thành phẩm này nữa.
+
+v976 (anh Việt chọn 23/12/2026): khách đổi sang sữa yến mạch. Công thức ghi
+Sữa tươi Meiji mặc định; thu ngân bấm thêm dòng "Thay Sữa Yến Mạch" (NUTP00006,
+không theo dõi tồn, không công thức) ngay sau ly đó. Máy gán mỗi dòng đổi sữa
+cho ly có sữa tươi đứng trước gần nhất (không có thì ly đứng sau gần nhất),
+tối đa đúng số ly của dòng đổi, và chuyển phần sữa tươi của các ly đó sang Sữa
+yến mạch Oatside cùng số ml. Bảng đổi ở DOI_SUA.
+
 Phần thuần nằm trên vạch `import frappe`.
 """
 
@@ -47,12 +63,19 @@ def bung_cong_thuc(dong, kho, la_ton, bom_cua, sau=SAU_TOI_DA):
 	la_ton(mã) -> bool: món theo dõi tồn kho.
 	bom_cua(mã) -> None hoặc {"sl": số ra, "kho": kho nguồn, "tp": [(mã, số)]}.
 	Chỉ bung món gốc khi kho nguồn của công thức là kho điểm bán. Món con
-	không theo dõi tồn có công thức thì bung tiếp, tối đa `sau` tầng, bỏ qua
-	vòng lặp (công thức chứa lại chính nó).
+	không theo dõi tồn có công thức thì bung tiếp; món con theo dõi tồn mà
+	công thức ghi kho nguồn là kho điểm bán (pha tại quầy, v975) cũng bung
+	tiếp. Tối đa `sau` tầng, bỏ qua vòng lặp (công thức chứa lại chính nó);
+	chạm trần thì món con theo dõi tồn bị trừ nguyên mã.
 	"""
 	ra = {}
 	if not kho:
 		return ra
+
+	def pha_tai_quay(ma):
+		"""v975: bán thành phẩm theo dõi tồn mà công thức ghi kho nguồn là kho điểm bán."""
+		b = bom_cua(ma)
+		return bool(b) and (b.get("kho") or "") == kho and float(b.get("sl") or 0) > 0
 
 	def bung(ma, sl, cap, da_qua):
 		b = bom_cua(ma)
@@ -65,7 +88,7 @@ def bung_cong_thuc(dong, kho, la_ton, bom_cua, sau=SAU_TOI_DA):
 			can = sl * float(q or 0) / ra_sl
 			if not con or can <= 0:
 				continue
-			if la_ton(con):
+			if la_ton(con) and not (cap < sau and con not in da_qua and pha_tai_quay(con)):
 				k = (con, kho)
 				ra[k] = ra.get(k, 0) + can
 			elif cap < sau and con not in da_qua:
@@ -79,6 +102,52 @@ def bung_cong_thuc(dong, kho, la_ton, bom_cua, sau=SAU_TOI_DA):
 		if not b or (b.get("kho") or "") != kho:
 			continue
 		bung(ma, sl, 1, {ma})
+	return {k: round(v, 6) for k, v in ra.items() if v > 0.000001}
+
+
+# Dòng bill "đổi thành phần": mã dòng -> (mã bỏ ra, mã thay vào), cùng số lượng.
+DOI_SUA = {"NUTP00006": ("NVLT00012", "NVLT00017")}  # Thay Sữa Yến Mạch: Meiji -> Oatside
+
+
+def bung_ca_bill(dong, kho, la_ton, bom_cua, doi=None, sau=SAU_TOI_DA):
+	"""Như bung_cong_thuc cho cả hoá đơn, thêm dòng đổi thành phần (v976). THUẦN.
+
+	dong: [(mã, số lượng)] theo đúng thứ tự trên hoá đơn. Mỗi dòng đổi (mã có
+	trong `doi`) với số lượng n được gán cho n ly có thành phần bỏ ra: ưu tiên
+	ly đứng trước gần nhất, hết thì ly đứng sau gần nhất. Một ly chỉ đổi một
+	lần. Phần thành phần bỏ ra của mỗi ly được đổi chuyển sang mã thay vào.
+	Dòng đổi không gán được ly nào (bill không có ly sữa tươi) thì bỏ qua.
+	"""
+	doi = DOI_SUA if doi is None else doi
+	tung = [(ma, float(sl or 0), bung_cong_thuc([(ma, sl)], kho, la_ton, bom_cua, sau))
+		for ma, sl in dong or []]
+	da_doi = [0.0] * len(tung)
+	goc_ly = [{m: v for (m, k), v in c.items()} for _, _, c in tung]
+	for i, (ma, sl, _) in enumerate(tung):
+		cap = doi.get(ma)
+		if not cap or sl <= 0:
+			continue
+		cu, moi = cap
+		con = sl
+		for j in list(range(i - 1, -1, -1)) + list(range(i + 1, len(tung))):
+			if con <= 0:
+				break
+			_, slj, cj = tung[j]
+			# Một ly bằng số gốc của dòng chia số ly, không chia phần còn lại sau lần đổi trước.
+			goc = goc_ly[j].get(cu, 0)
+			trong = slj - da_doi[j]
+			if goc <= 0 or trong <= 0:
+				continue
+			n = min(con, trong)
+			chuyen = goc / slj * n
+			cj[(cu, kho)] = cj.get((cu, kho), 0) - chuyen
+			cj[(moi, kho)] = cj.get((moi, kho), 0) + chuyen
+			da_doi[j] += n
+			con -= n
+	ra = {}
+	for _, _, c in tung:
+		for k, v in c.items():
+			ra[k] = ra.get(k, 0) + v
 	return {k: round(v, 6) for k, v in ra.items() if v > 0.000001}
 
 
@@ -115,7 +184,7 @@ def _nho():
 
 
 def bom_cua(ma):
-	"""Công thức mặc định đang dùng của một món không theo dõi tồn, đọc một lần mỗi lượt."""
+	"""Công thức mặc định đang dùng của một món, đọc một lần mỗi lượt."""
 	nho = _nho()
 	if ma in nho:
 		return nho[ma]
@@ -147,4 +216,22 @@ def can_cong_thuc(items, kho, ngay):
 	if not kho or not ap_dung(ngay):
 		return {}
 	dong = [(d.get("item_code"), d.get("stock_qty")) for d in items or []]
-	return bung_cong_thuc(dong, kho, _la_ton, bom_cua)
+	return bung_ca_bill(dong, kho, _la_ton, bom_cua)
+
+
+O_AN_BOM = ("default_target_warehouse",)
+
+
+def an_kho_dich():
+	"""v975: ẩn ô Kho đích mặc định của công thức (BOM). Hook after_migrate trong hooks.py.
+
+	Anh Việt 22/12/2026: ô không dùng thì ẩn cho khỏi hoang mang. App không đọc
+	ô này: trừ nguyên liệu theo công thức chỉ đọc Kho nguồn mặc định, lệnh sản
+	xuất của bếp tự chọn kho thành phẩm theo bếp (kho_san_xuat). Chỉ ẩn trên
+	form, giá trị cũ giữ nguyên. Lặp lại được: make_property_setter ghi đè
+	đúng một bản ghi.
+	"""
+	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+
+	for o in O_AN_BOM:
+		make_property_setter("BOM", o, "hidden", 1, "Check", validate_fields_for_doctype=False)

@@ -275,11 +275,11 @@ def _chay(kho, ham, *a, da_tra=0, khoa_pc=None, doc_pc=None, cap_erp=None, cap_p
 		um.patch.object(hk, "_kiem", lambda: None),
 		um.patch.object(hk, "ds_sales", lambda: [{"ma": "sales@thu", "ten": "Sales Thử"}, {"ma": "sales2@thu", "ten": "Sales Hai"}]),
 		um.patch.object(D, "_sach", sach), um.patch.object(D, "_gia_mon", lambda ds: {m: {"ten": "Tên " + m, "gia": 1000, "anh": ""} for m in ds}),
-		um.patch.object(D, "mo_tao_don", lambda ht: {"ht": {"name": ht}, "p": {}, "ma": "", "da_len": [{"name": "DHT-1"}], "cua_hang": []}),
+		um.patch.object(D, "_the_tao_don", lambda ht: {"ht": {"name": ht}, "p": {}, "ma": "", "da_len": [{"name": "DHT-1"}], "cua_hang": []}),
 		um.patch.object(D, "_ten_cua_hang", lambda: {"D1": "9TCV"}),
 		um.patch.object(D, "_ghi_noi_bo", lambda ht, chu: kho.noi_bo.append((ht, chu))),
 		um.patch.object(D, "_sao_ke_khop", lambda y: "BT-1" if y.get("name") in kho.khop else None),
-		um.patch.object(sd, "_doc_pancake", lambda d: doc_pc),
+		um.patch.object(sd, "_doc_pancake", lambda d: doc_pc), um.patch.object(sd.cua_don, "qua", lambda m: m),
 		um.patch.object(sd, "now_datetime", lambda: datetime.datetime(2026, 12, 10, 23, 0)),
 		um.patch.object(sd, "get_datetime", lambda v: v)]
 	if da_tra is not None:
@@ -315,7 +315,7 @@ def _mo():
 	kho = _Kho(_don(), SO_OK)
 	kq = _chay(kho, sd.mo_sua_don, "DHT-1")
 	la("chế độ sửa", kq["sua"], {"ma": "DHT-1", "ma_don": "VGB2612D0001", "nguon": "ERP", "tong_cu": 820000,
-		"phien_ban": "2026-12-10 22:00:00", "giu_giam": 1})
+		"phien_ban": "2026-12-10 22:00:00", "giu_giam": 1, "trong_erp": 1})
 	la("giá đã lưu, không theo bảng giá", kq["p"]["mon"][0]["gia"], 400000)
 	la("tổng của thẻ", kq["tong"]["tong"], 820000)
 	la("thẻ không mang mã nháp", [kq["ma"], kq["trang_thai"]], ["", "Nháp"])
@@ -444,7 +444,7 @@ def _cap_pc():
 
 	gui = []
 	ma = [200]
-	mods = {"vagabond.don_hang": types.SimpleNamespace(_uuid_tu_ma=lambda c, k, ma: "u-" + ma, _ngay_pancake=lambda m: "2026-12-24T06:00",
+	mods = {"vagabond.don_hang": types.SimpleNamespace(_uuid_tu_ma=lambda c, k, ma, don=None: "u-" + ma, _ngay_pancake=lambda m: "2026-12-24T06:00",
 		_gan_giam_pancake=lambda *a: [])}
 	req = types.SimpleNamespace(put=lambda url, params=None, json=None, timeout=None: gui.append((url, json)) or types.SimpleNamespace(status_code=ma[0]))
 

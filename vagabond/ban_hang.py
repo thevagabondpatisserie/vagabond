@@ -429,13 +429,13 @@ def _lech_pancake(o, rows, giam_don=0):
 	im lang, khong bia ra mot con so lech.
 	"""
 	tong_pk = flt((o or {}).get("total_price") or 0)
-	if tong_pk <= 0:
+	if tong_pk <= 0 or (o or {}).get("so_don_erp"):
 		return 0.0
-	# v981: total_price khi gồm khi không gồm phí giao, khớp một trong hai là khớp.
+	# v988: total_price khi gồm khi không gồm phí giao, khớp một trong hai là khớp.
 	phi = max(0.0, flt((o or {}).get("shipping_fee") or 0))
 	d = flt(gia_pancake.lech_niem_yet(_tong_niem_yet(o) - phi, phi, tong_pk, nguong=1.0))
 	if d:
-		# v981: nhịp kéo đơn 30 phút một lượt, mỗi đơn lệch chỉ ghi một dòng trong 24 giờ.
+		# v988: nhịp kéo đơn 30 phút một lượt, mỗi đơn lệch chỉ ghi một dòng trong 24 giờ.
 		loi_gian.ghi(
 			"ban_hang: lech tong don Pancake %s" % ((o or {}).get("display_id") or (o or {}).get("id") or "?"),
 			"Đơn %s lệch %s đồng. Tổng theo giá niêm yết của hệ thống %s, "
@@ -1991,7 +1991,8 @@ def _sepay_theo_don(shop_id, ma_dons):
 	for m in khac:
 		# Chan hai dau bang ky tu khong phai chu so, de "WOO274" khong an
 		# nham giao dich cua "WOO2749".
-		ve.append("[^0-9A-Za-z]%s[^0-9A-Za-z]" % re.escape(m))
+		# v965: mã đứng đầu hoặc cuối nội dung cũng là của đơn (mã QR chỉ ghi đúng mã đơn).
+		ve.append("(^|[^0-9A-Za-z])%s([^0-9A-Za-z]|$)" % re.escape(m))
 	mau = "(%s)" % "|".join(ve)
 	try:
 		gds = frappe.db.sql(
@@ -3114,7 +3115,7 @@ def _ghi_so_mot_don(si, sepay=None, cho_xuat=True):
 	except Exception as e:
 		frappe.db.rollback()
 		frappe.local.message_log = []
-		# v981: nhịp vét thử lại mỗi 5 phút, một đơn kẹt để 20 dòng một đêm. Giãn theo TỪNG đơn.
+		# v988: nhịp vét thử lại mỗi 5 phút, một đơn kẹt để 20 dòng một đêm. Giãn theo TỪNG đơn.
 		loi_gian.ghi("ban_hang tu ghi so: %s" % si.name, frappe.get_traceback(), fr=frappe)
 		# v611: m-invoice chê thông tin người mua thì báo Zalo nhóm Sales, không
 		# chỉ nằm im trong Error Log (bill 95914 nằm nháp ba ngày vì email sai).
@@ -4597,7 +4598,7 @@ def luu_cai_dat_cuoi_ngay(bat=None, gio=None, ghi_so=None, hddt=None):
 			"MInvoice Phat Hanh Settings",
 			"MInvoice Phat Hanh Settings",
 			"nguon",
-			# Luôn đủ nguồn máy ghi (QR tại bàn, đơn web): lưu màn này không được làm rơi (QT-33).
+			# Luôn đủ nguồn máy ghi (QR tại bàn, đơn web): lưu màn này không được làm rơi (QT-34).
 			"\n".join(hddt_cho_xuat.du_nguon(nguon)),
 		)
 	except Exception:

@@ -65,6 +65,7 @@ function dungMoi(vai) {
     }
   };
   that.window = that;
+  require('./loc_gon_that.js')(that);
   vm.runInNewContext(HAM, that, { filename: 'ham-nen.js' });
   vm.runInNewContext(TD, that, { filename: '60-tuyen-dung.js' });
   vm.runInNewContext(OB, that, { filename: '82-onboard.js' });
@@ -75,7 +76,7 @@ function dungMoi(vai) {
   that.hoiCo = function (td) { that._hoi = td; return Promise.resolve(that._dongY !== false); };
   that.hoiChu = function (td, nhan) { that._hoiChu = (that._hoiChu || []).concat([nhan]); return Promise.resolve((that._traLoi || []).shift()); };
   that.hoiNgay = function () { return Promise.resolve((that._ngay || []).shift() || ''); };
-  that.hoiChonNhieu = function () { return Promise.resolve(that._chonNhieu || null); };
+  that.hoiChonNhieu = function () { var v = that._chonNhieu; return Promise.resolve(v && !v.length && !arguments[5] ? null : v || null); };
   that.obDmy = function (s) { var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; };
   /* Màn khác mà các màn này mở: ghi lại để ca kiểm biết đã mở đúng màn với đúng mã. */
   that.scrObPhieu = function (uv, ma) { diDen.push(['onboard', uv || '', ma || '']); };
@@ -117,6 +118,65 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     var g = goiCua(m, 'vagabond.cham_cong.dong_y');
     bang('gửi ba ô', [g.length, g[0].ts.anh, g[0].ts.vi_tri, g[0].ts.thiet_bi], [1, 0, 1, 1]);
     bang('chưa chấm', goiCua(m, 'vagabond.cham_cong.cham').length, 0);
+  });
+
+  await ca('v978 mục đồng ý lỡ tắt: thẻ nói đúng mục, mở lại màn đồng ý GIỮ lựa chọn cũ (không tự bật), Giữ như cũ không gửi gì, bật rồi Lưu thì gửi đúng ba ô', async function () {
+    var kq = { co_ho_so: 1, dong_y: { anh: 1, vi_tri: 0, thiet_bi: 0 }, dong_y_tat: ['vi_tri', 'thiet_bi'], nut: { viec: 'vao', chu: 'Vào ca' }, bay_gio: '2026-12-23 08:00', dk: [] };
+    TRA_THEO = { 'vagabond.cham_cong.cua_toi': function () { return kq; }, 'vagabond.cham_cong.dong_y': function (ts) {
+      kq.dong_y = { anh: ts.anh, vi_tri: ts.vi_tri, thiet_bi: ts.thiet_bi }; kq.dong_y_tat = ts.thiet_bi ? [] : ['thiet_bi']; return kq.dong_y; } };
+    var m = dungMoi([]);
+    function o(k) { return m.khung.querySelectorAll('[data-ccdy="' + k + '"]')[0].getAttribute('aria-checked'); }
+    await m.g.scrCc(); await tick();
+    var the = chu(q(m, '[data-ccdythe]'));
+    dung('thẻ nói đúng hai mục', the.indexOf('ghi vị trí và địa chỉ mạng, đăng ký thiết bị') >= 0 && the.indexOf('khuôn mặt') < 0);
+    bam(q(m, '[data-ccdysua]')); await tick();
+    bang('giữ lựa chọn cũ', [o('anh'), o('vi_tri'), o('thiet_bi')], ['true', 'false', 'false']);
+    bam(q(m, '[data-ccdy="vi_tri"]')); await tick();
+    bam(q(m, '[data-ccdythoi]')); await tick();
+    dung('về màn Chấm công', !!q(m, '[data-cccham]'));
+    bang('chưa gửi gì', goiCua(m, 'vagabond.cham_cong.dong_y').length, 0);
+    bam(q(m, '[data-ccdysua]')); await tick();
+    bang('lần mở sau không dính lựa chọn đã bỏ', o('vi_tri'), 'false');
+    bam(q(m, '[data-ccdy="vi_tri"]')); await tick();
+    bam(q(m, '[data-ccdy="thiet_bi"]')); await tick();
+    bam(q(m, '[data-ccdyok]')); await tick(); await tick();
+    bang('gửi ba ô', goiCua(m, 'vagabond.cham_cong.dong_y').map(function (x) { return x.ts; }), [{ anh: 1, vi_tri: 1, thiet_bi: 1 }]);
+    dung('hết thẻ nhắc, có nút chấm', !q(m, '[data-ccdythe]') && !!q(m, '[data-cccham]'));
+  });
+
+  await ca('v978 bắt buộc Wifi: chưa vào Wifi thì hỏi trước; Kiểm lại chỉ đọc lại màn; Vẫn chấm thì gửi kèm định vị; đúng Wifi hay cách kiểm khác thì không hỏi', async function () {
+    function kq(ok, kiem) { return { co_ho_so: 1, dong_y: { anh: 0, vi_tri: 1, thiet_bi: 1 }, nut: { viec: 'vao', chu: 'Vào ca' }, bay_gio: '2026-12-23 08:00', chup_anh: 0, kiem: kiem || 'wifi',
+      dk: [{ k: 'wifi', ok: ok, chu: 'Wifi công ty', cach: ok ? '' : 'Chưa vào Wifi công ty.' }], gan_day: [] }; }
+    async function mo(k) {
+      TRA_THEO = { 'vagabond.cham_cong.cua_toi': k, 'vagabond.cham_cong.cham': { ok: 1, loai: 'Vào ca', luc: '08:00' } };
+      var m = dungMoi([]);
+      m.g.navigator.geolocation = { getCurrentPosition: function (ok) { ok({ coords: { latitude: 10.8, longitude: 106.67 } }); } };
+      await m.g.scrCc(); await tick();
+      bam(q(m, '[data-cccham]')); await tick(); await tick(); await tick();
+      return m;
+    }
+    function hop(m, s) { return m.g.document.querySelector(s); }
+    function so(m) { return goiCua(m, 'vagabond.cham_cong.cham').length; }
+    var m = await mo(kq(0));
+    bang('chưa ghi gì, có hộp hỏi', [so(m), !!hop(m, '[data-ccvancham]')], [0, true]);
+    bam(hop(m, '[data-cckiemlai]')); await tick(); await tick();
+    bang('Kiểm lại đọc lại màn, không ghi', [so(m), goiCua(m, 'vagabond.cham_cong.cua_toi').length], [0, 2]);
+    m = await mo(kq(0));
+    bam(hop(m, '[data-ccvancham]')); await tick(); await tick(); await tick();
+    var g = goiCua(m, 'vagabond.cham_cong.cham');
+    bang('Vẫn chấm: một lượt, có định vị', [g.length, g[0].ts.vi_do, g[0].ts.kinh_do], [1, 10.8, 106.67]);
+    m = await mo(kq(1));
+    bang('đúng Wifi: ghi luôn, vẫn gửi định vị', [so(m), goiCua(m, 'vagabond.cham_cong.cham')[0].ts.vi_do], [1, 10.8]);
+    m = await mo(kq(0, 'wifi_dinh_vi'));
+    bang('Wifi + Định vị: không hỏi', so(m), 1);
+    var c = [m.g.cdcCauKiem({ kiem: 'wifi', ngoai_vi_tri_cho_duyet: 1 }), m.g.cdcCauKiem({ kiem: 'wifi', ngoai_vi_tri_cho_duyet: 0 }), m.g.cdcCauKiem({ kiem: 'wifi_dinh_vi', ngoai_vi_tri_cho_duyet: 1 })];
+    dung('màn cài đặt nói đúng nghĩa từng cách', c[0].indexOf('chờ quản lý duyệt') > 0 && c[1].indexOf('không chấm được') > 0 && c[2].indexOf('một trong hai') > 0);
+  });
+
+  await ca('v978 biên nhận chờ xác nhận nói lý do để người chấm tự sửa', async function () {
+    var m = dungMoi([]);
+    bang('có lý do', m.g.ccBienNhan({ ok: 1, loai: 'Vào ca', luc: '08:00', cho_xac_nhan: 1, ly_do: 'điện thoại không lấy được định vị' }, 'vao'), 'Vào ca lúc 08:00. Chờ quản lý xác nhận: điện thoại không lấy được định vị.');
+    bang('không chờ thì không nói', m.g.ccBienNhan({ ok: 1, loai: 'Vào ca', luc: '08:00', cho_xac_nhan: 0, ly_do: '' }, 'vao'), 'Vào ca lúc 08:00.');
   });
 
   await ca('chấm công: nút Vào ca, ba chip điều kiện, chip đỏ có cách xử lý; bấm thì gửi mã thiết bị; bị chặn thì không gọi máy chủ', async function () {
@@ -169,7 +229,7 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     await m.g.scrLlv(); await tick();
     var c = chu(m.khung);
     dung('phép còn 8 ngày', c.indexOf('8 ngày') >= 0 && c.indexOf('Tháng này đã nghỉ 1/3') >= 0);
-    dung('ba hàng', c.indexOf('Xem') >= 0 && c.indexOf('Trạng thái') >= 0 && c.indexOf('Khoảng ngày') >= 0);
+    dung('ba bộ lọc', c.indexOf('Xem') >= 0 && !!q(m, '[data-lcgten="Trạng thái"]') && !!q(m, '[data-lcgten="Khoảng ngày"]'));
     dung('chip có đếm', c.indexOf('Cần xử lý 1') >= 0 && c.indexOf('Chờ tôi đồng ý 1') >= 0);
     bam(q(m, '[data-llvtt="can"]')); await tick();
     bang('một dòng đỏ', m.khung.querySelectorAll('[data-llvca]').length, 1);
@@ -891,7 +951,7 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     var c = chu(m.khung);
     dung('chip theo yêu cầu có đếm', c.indexOf('Tất cả 3') >= 0 && c.indexOf('Đang chờ 2') >= 0 && c.indexOf('Từ chối, đã huỷ 1') >= 0);
     dung('đổi nguồn về Tất cả, đủ 3 dòng', m.g.llvS.tt === '' && c.indexOf('Xin nghỉ · Thứ Hai 30/11') >= 0);
-    dung('không có hàng Khoảng ngày', c.indexOf('Khoảng ngày') < 0 && c.indexOf('Các yêu cầu gần đây nhất') >= 0);
+    dung('không có bộ lọc Khoảng ngày', !q(m, '[data-lcgten="Khoảng ngày"]') && c.indexOf('Các yêu cầu gần đây nhất') >= 0);
     bam(q(m, '[data-llvtt="cho"]')); await tick();
     c = chu(m.khung);
     bang('vẫn ở Yêu cầu của tôi', m.g.llvS.nguon, 'yc');
@@ -903,7 +963,7 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     dung('Chờ tôi đồng ý: đếm theo danh sách của nó', m.g.llvS.tt === '' && c.indexOf('Tất cả 1') >= 0 && c.indexOf('Đang chờ 1') >= 0 && c.indexOf('Đồng Nghiệp Mẫu') >= 0);
     bam(q(m, '[data-llvng="ca"]')); await tick();
     c = chu(m.khung);
-    dung('về Ca: chip ca và hàng Khoảng ngày', c.indexOf('Cần xử lý 1') >= 0 && c.indexOf('Khoảng ngày') >= 0);
+    dung('về Ca: chip ca và bộ lọc Khoảng ngày', c.indexOf('Cần xử lý 1') >= 0 && !!q(m, '[data-lcgten="Khoảng ngày"]'));
   });
 
   /* v720 HRQA03: lịch chọn ngày dùng chung (pickDate, qua hoiNgay ở Xin nghỉ, Bổ sung công, Lịch, các màn kho...).
@@ -1030,6 +1090,25 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     dung('đơn của mình không có nút', !q(m, '[data-dyok="Y9"]') && !!q(m, '[data-dyok="Y8"]'));
   });
 
+  await ca('v978 Duyệt: đơn chờ hiện chip bằng chứng và câu gợi ý, đơn khác không có; đơn Đã duyệt nói hệ thống tự duyệt vì sao; chữ được thoát', async function () {
+    var g0 = { nhom: 'cham_cong', ten_loai: 'Xác nhận lượt chấm', ten_ngay: 'Thứ Ba 01/12', ngay: '2026-12-01', loai: 'xac_nhan' };
+    var dy = { hom_nay: HN, dong: [
+      Object.assign({ ma: 'B1', ho_ten: 'Nhân Viên Một', tt: 'Chờ duyệt', mau: 'y', duyet: 1, bang_chung: [{ chu: 'Wifi lạ', mau: 'y' }, { chu: 'Cách 2,3 km', mau: 'r' }], goi_y: '2 đồng nghiệp <b>đứng đúng</b> Điểm A' }, g0),
+      Object.assign({ ma: 'B2', ho_ten: 'Nhân Viên Hai', tt: 'Chờ duyệt', mau: 'y', duyet: 1 }, g0),
+      Object.assign({ ma: 'B3', ho_ten: 'Nhân Viên Ba', tt: 'Đã duyệt', mau: 'g', duyet: 0, tu_duyet: 'Hệ thống tự duyệt: đúng Wifi Điểm A, có ảnh.' }, g0)] };
+    TRA_THEO = { 'vagabond.yeu_cau_ns.ds_duyet': dy };
+    var m = dungMoi(['Accounts Manager']);
+    m.g.dyS = { tt: 'cho', nhom: '', khoang: '' };
+    await m.g.scrNsDuyet(); await tick();
+    var c = chu(m.khung);
+    dung('chip và câu', c.indexOf('Wifi lạ') >= 0 && c.indexOf('Cách 2,3 km') >= 0 && c.indexOf('2 đồng nghiệp') >= 0);
+    dung('câu từ máy chủ được thoát thẻ', String(m.khung.innerHTML).indexOf('&lt;b&gt;đứng đúng') >= 0);
+    bang('chỉ đơn có bằng chứng mới có hàng chip', m.khung.querySelectorAll('[data-dybc]').length, 1);
+    dung('chưa thấy đơn đã duyệt', c.indexOf('Hệ thống tự duyệt') < 0);
+    m.g.dyS = { tt: 'da_duyet', nhom: '', khoang: '' }; m.g.dyVe();
+    dung('đơn đã duyệt nói vì sao', chu(m.khung).indexOf('Hệ thống tự duyệt: đúng Wifi Điểm A, có ảnh.') >= 0);
+  });
+
   await ca('v876 định vị: lượt chính xác cao hỏng (trong nhà) thì hỏi lại kiểu thường và lấy được vị trí; cả hai hỏng thì trả rỗng', async function () {
     var m = dungMoi([]), hoi = [];
     m.g.navigator.geolocation = { getCurrentPosition: function (ok, loi, tc) {
@@ -1135,6 +1214,50 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     bam(q(m, '[data-cdcbpluu]')); await tick(); bang('giờ khuya chưa lưu', goiCua(m, 'vagabond.bo_phan_ns.luu').length, 0);
     TRA_THEO['vagabond.bo_phan_ns.luu'].ma = 'BP2 - TV'; go(m, q(m, '[data-cdco="gui_gio"]'), '08:15'); bam(q(m, '[data-cdcbpluu]')); await tick(); await tick(); await tick(); await tick();
     d = JSON.parse(goiCua(m, 'vagabond.cham_cong.cai_dat_luu')[0].ts.du_lieu).bo_phan['BP2 - TV']; bang('lưu', [d.tu_chay, d.gui_thu, d.gui_gio], [1, 3, '08:15']);
+  });
+
+  await ca('v976 số người mỗi ca riêng của bộ phận: để trống gửi rỗng; nhập ngược hoặc chọn ca mà chưa ghi số thì chưa lưu; số 0 giữ là 0; ca đã chọn mà nay ngừng dùng hoặc đã xoá vẫn thấy để bỏ chọn; mỗi ca một dòng, tối đa năm (Codex #960)', async function () {
+    var C = CD6(), BP = { bo_phan: [{ ma: 'BP1 - TV', ten: 'Phục vụ', dung: 1, so_nguoi: 0 }], nguoi: [] };
+    function c(ma, ten, dung) { return { ma: ma, ten: ten, vao: '06:00', ra: '14:30', so_nguoi: 5, hoat_dong: dung, diem: [], bo_phan: [] }; }
+    C.cd.ca = [c('fs', 'Full Sáng', 1), c('ft', 'Full Tối', 1), c('cu', 'Ca cũ', 0)];
+    C.cd.bo_phan = { 'BP1 - TV': { phu_trach: ['ql@example.com'], toi_da: 1, can_ca: 0, toi_da_ca: null, ca_can: ['cu', 'xoa'] } };
+    TRA_THEO = { 'vagabond.cham_cong.cai_dat_xem': C, 'vagabond.cham_cong.cai_dat_luu': C, 'vagabond.cham_cong.ds_nguoi': [], 'vagabond.bo_phan_ns.ds': BP, 'vagabond.bo_phan_ns.luu': Object.assign({}, BP, { ma: 'BP1 - TV', them: 0, bo: 0 }) };
+    async function mo() { var m = dungMoi(['Accounts Manager']); m.g.nsgMoCdc('bp'); await tick(); await tick(); await tick(); await tick(); bam(q(m, '[data-cdcbp="BP1 - TV"]')); await tick(); return m; }
+    async function luu(m) { bam(q(m, '[data-cdcbpluu]')); await tick(); await tick(); await tick(); await tick(); var g = goiCua(m, 'vagabond.cham_cong.cai_dat_luu')[0]; if (!g) return null; var v = JSON.parse(g.ts.du_lieu).bo_phan['BP1 - TV']; return [v.can_ca, v.toi_da_ca, v.ca_can]; }
+    var m = await mo();
+    bang('0 hiện là 0, không thành trống', String(q(m, '[data-cdco="can_ca"]').value), '0');
+    dung('ca ngừng dùng, ca đã xoá mỗi ca một dòng, bỏ được', !!q(m, '[data-cdcbpcabo="cu"]') && !!q(m, '[data-cdcbpcabo="xoa"]') && chu(m.khung).indexOf('Ca đã xoá') >= 0);
+    bang('có trong hộp chọn', m.g.cdcBpDsCa(m.g.cdcBpS).map(function (c) { return c.ma; }), ['fs', 'ft', 'cu', 'xoa']);
+    go(m, q(m, '[data-cdco="can_ca"]'), '2'); go(m, q(m, '[data-cdco="toi_da_ca"]'), '1');
+    bang('tối đa ít hơn cần thì chưa lưu', [await luu(m), goiCua(m, 'vagabond.bo_phan_ns.luu').length], [null, 0]);
+    go(m, q(m, '[data-cdco="can_ca"]'), ''); go(m, q(m, '[data-cdco="toi_da_ca"]'), '');
+    bang('còn ca đã chọn mà chưa ghi số thì chưa lưu', await luu(m), null);
+    go(m, q(m, '[data-cdco="can_ca"]'), '1'); go(m, q(m, '[data-cdco="toi_da_ca"]'), '2');
+    m.g._chonNhieu = ['fs', 'ft', 'cu']; bam(q(m, '[data-cdcbpca]')); await tick(); await tick();
+    bam(q(m, '[data-cdcbpcabo="ft"]')); await tick();
+    bang('bỏ đúng một ca, số đang gõ còn', [m.g.cdcBpS.ca_can, String(q(m, '[data-cdco="can_ca"]').value)], [['fs', 'cu'], '1']);
+    m.g.cdcBpS.ca_can = ['a', 'b', 'c', 'd', 'e', 'f', 'g']; m.g.cdcBpVe();
+    bang('nhiều ca thì hiện năm', [m.khung.querySelectorAll('[data-cdcbpcabo]').length, chu(m.khung).indexOf('và 2 ca nữa') >= 0], [5, true]);
+    bang('tên bỏ giờ trong ngoặc', [m.g.cdcCaGon('Ca Sáng (7:00 - 15:30)'), m.g.cdcCaGon('Ca (phụ)')], ['Ca Sáng', 'Ca (phụ)']);
+    m.g._chonNhieu = ['fs']; bam(q(m, '[data-cdcbpca]')); await tick(); await tick();
+    bang('số đang gõ còn, ca chọn thêm hiện tên', [String(q(m, '[data-cdco="can_ca"]').value), m.khung.querySelectorAll('[data-cdcbpcabo]').length], ['1', 1]);
+    bang('lưu, ca cũ bỏ chọn được', await luu(m), [1, 2, ['fs']]);
+    m = await mo(); m.g._chonNhieu = []; bam(q(m, '[data-cdcbpca]')); await tick(); await tick(); go(m, q(m, '[data-cdco="can_ca"]'), '');
+    bang('để trống là theo số của ca', await luu(m), [null, null, []]);
+  });
+
+  await ca('v976 màn Đăng ký ca và Xếp lịch theo số người riêng: đủ số cần mà chưa tới tối đa vẫn nhận được; ca bộ phận không tự nhận thì ẩn; chấm đỏ theo từng bộ phận', async function () {
+    var m = dungMoi([]), t = m.g.tlhTrangThai, x = m.g.xepThieu;
+    bang('thiếu', [t({ mo: 1, thieu: 1, con: 2 }).chu, t({ mo: 1, thieu: 1, con: 2 }).nut], ['Thiếu 1 người', 'nhan']);
+    bang('đủ, còn nhận', [t({ mo: 1, thieu: 0, con: 1 }).chu, t({ mo: 1, thieu: 0, con: 1 }).nut, t({ mo: 1, thieu: 0, con: 1, ly_do: 'a' }).nut], ['Còn nhận 1 người', 'nhan', '']);
+    bang('hết chỗ', t({ mo: 1, thieu: 0, con: 0 }).nut, '');
+    m.g.dkS = { tuan: '2026-12-07', chon: {} };
+    m.g.dkKq = { gio_tuan: '0', gio_toi_da: 48, lua_chon: [{ k: 'fs|', ten: 'Full Sáng', gio: '' }, { k: 'tr|', ten: 'Full Trưa', gio: '' }], lich: [], ngay: [{ ngay: '2026-12-07', ten: 'Thứ Hai' }],
+      cho: { '2026-12-07#fs|': { mo: 1, thieu: 1, con: 2, ngoai: 0 }, '2026-12-07#tr|': { mo: 0, thieu: 0, con: 0, ngoai: 1 } } };
+    m.g.tlhVe();
+    dung('chỉ hiện ca của bộ phận', chu(m.khung).indexOf('Full Sáng') >= 0 && chu(m.khung).indexOf('Full Trưa') < 0);
+    function kq(so, n) { return { tat_ca: 1, ds_xem: ['A', 'B'], ca: [{ ma: 'fs', so_nguoi: 5, so_bp: so, bo_phan: [] }], dong: ['A', 'B'].slice(0, n).map(function (b) { return { ngay: 'd', ca: 'fs', bo_phan: b, trang_thai: 'Nháp' }; }) }; }
+    bang('mỗi bộ phận so số của mình', [x(kq({ A: 1, B: 1 }, 2), 'd'), x(kq({ A: 1, B: 1 }, 1), 'd'), x(kq({ A: 1, B: 0 }, 1), 'd'), x(kq({ A: 1, B: 5 }, 2), 'd')], [false, true, false, true]);
   });
 
   await ca('v957 tăng ca: ra trễ thì có thẻ hỏi; số phút điền sẵn đúng giờ ở lại, chỉ giảm được; thiếu lý do không gửi; Không làm thêm rồi vẫn gửi được ở Gần đây; đã gửi thì hiện tình trạng; tắt thì không có gì', async function () {

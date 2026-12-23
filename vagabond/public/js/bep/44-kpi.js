@@ -72,12 +72,12 @@ async function scrKPI() {
       '</div></div>';
   }
 
-  html += '<div class="card" style="padding:10px 12px">' + kmHangChip(
+  html += locGonThe([{ ten: 'Bộ phận', html: kmHangChip(
     posChipNut('data-kpibo=""', 'Mọi bộ phận', !kpiBo, false, '#4338ca') +
     (kq.bo || []).map(function (b) {
       return posChipNut('data-kpibo="' + h(b.k) + '"', h(b.ten), kpiBo === b.k, false, '#4338ca');
     }).join('')
-  ) + '<div style="height:7px"></div>' + kmHangChip(
+  ) }, { ten: 'Trạng thái', html: kmHangChip(
     posChipNut('data-kpitt=""', 'Mọi trạng thái', !kpiTT) +
     (kq.trang_thai || []).map(function (t) {
       /* Chip hiện CHỮ CÓ DẤU, còn giá trị gửi lên máy chủ vẫn là chữ lưu
@@ -85,11 +85,11 @@ async function scrKPI() {
       return posChipNut('data-kpitt="' + h(t) + '"',
         h((kq.nhan_trang_thai || {})[t] || t), kpiTT === t);
     }).join('')
-  ) + '<div style="display:flex;gap:7px;margin-top:8px;flex-wrap:wrap">' +
+  ) }], { duoi: '<div style="display:flex;gap:7px;margin-top:8px;flex-wrap:wrap">' +
     posChipNut('data-kpiky="-1"', '◀ Kỳ trước', false) +
     posChipNut('data-kpiky="1"', 'Kỳ sau ▸', false) +
     posChipNut('data-kpidung="1"', '➕ Dựng phiếu cho người', false, false, '#b45309') +
-    '</div></div>';
+    '</div>' });
 
   if (!(kq.ds || []).length) {
     html += '<div class="card"><div class="emp" style="padding:26px"><div class="e1">🗂️</div>' +
