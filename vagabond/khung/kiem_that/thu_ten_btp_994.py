@@ -50,18 +50,36 @@ def _hook_994():
 	la("tên cũ giữ nguyên", frappe.db.get_value("Item", m.name, "item_name"), "Sablé, đế, bánh cũ thử")
 
 
-@ca("v994 bản vá áp bảng: đổi tên, bếp, kho chỉ khi còn kho cũ; tắt mã không dùng, giữ mã còn tồn")
+@ca("v994 bản vá áp bảng: đổi tên, bếp, kho chỉ khi còn giá trị lúc lập bảng; người dùng sửa sau thì giữ; tắt mã không dùng, giữ mã còn tồn; execute() chỉ chạy trên bảng của ca")
 def _ban_va_994():
+	from unittest.mock import patch
+
+	from frappe.utils import now_datetime
+
 	from vagabond.patches import v994_ten_btp as bv
 
 	ct = cong_ty()
 	k_cu, k_moi, k_rieng = (_kho_rieng(ct, "994-" + n)[0] for n in ("CU", "MOI", "RIENG"))
-	a, b, c, d = _ma(), _ma(), _ma(), _ma()
-	while len({a, b, c, d}) < 4:
-		d = _ma()
-	for ma, kho in ((a, k_cu), (b, k_rieng), (c, k_cu), (d, k_cu)):
-		khong_nem("dựng " + ma, lambda ma=ma, kho=kho: _luu(_mon(ma, "Tên cũ thử " + ma[-5:],
+	ma = []
+	while len(ma) < 6:
+		m = _ma()
+		if m not in ma:
+			ma.append(m)
+	a, b, c, d, e, ngoai = ma
+	for m, kho in ((a, k_cu), (b, k_rieng), (c, k_cu), (d, k_cu), (e, k_cu), (ngoai, k_cu)):
+		khong_nem("dựng " + m, lambda m=m, kho=kho: _luu(_mon(m, "Tên cũ thử " + m[-5:],
 			item_defaults=[{"company": ct, "default_warehouse": kho}])))
+	# Mốc lập bảng của ca: sau lúc dựng mã, trước lúc người dùng sửa.
+	moc = str(now_datetime().replace(microsecond=0))
+	frappe.db.sql("update `tabVersion` set creation=%s where ref_doctype='Item' and docname in %s and creation>=%s",
+		("2000-01-01", tuple(ma), moc))
+	# e: người dùng sửa tên và bếp trên Desk SAU lúc lập bảng (có vết Version) thì bản vá giữ.
+	sua = frappe.get_doc("Item", e)
+	sua.item_name = "Tên người dùng sửa thử, giữ"
+	if sua.meta.has_field("custom_bep_phu_trach"):
+		sua.custom_bep_phu_trach = "Bếp Baker"
+	khong_nem("người dùng sửa e trên Desk", lambda: sua.save(ignore_permissions=True))
+	dung("lần sửa có vết Version", bv._nguoi_da_sua(e, "item_name", moc))
 	# d còn tồn: một dòng Bin giả không qua sổ kho là đủ cho phép kiểm "còn dùng".
 	frappe.db.sql("""insert into `tabBin` (name, item_code, warehouse, actual_qty, creation, modified)
 		values (%s, %s, %s, 2, now(), now())""", (frappe.generate_hash(length=10), d, k_cu))
@@ -70,22 +88,27 @@ def _ban_va_994():
 		b: {"ten": "Sablé thử, đế bánh thử", "kho": k_moi, "kho_cu": k_cu},
 		c: {"ten": "Mã thừa thử, không dùng", "tat": 1},
 		d: {"ten": "Mã còn tồn thử, giữ", "tat": 1},
+		e: {"ten": "Tên trong bảng thử, cũ", "bep": "Bếp Pastry"},
 		"BTPB0000000X": {"ten": "Không có mã này, bỏ qua"},
 	}
-	dem = khong_nem("chạy bản vá trên mã của ca", lambda: bv.ap_bang(bang, chi_ma=set(bang)))
-	gv = lambda ma, f: frappe.db.get_value("Item", ma, f)  # noqa: E731
-	kho = lambda ma: frappe.db.get_value("Item Default", {"parent": ma, "company": ct}, "default_warehouse")  # noqa: E731
+	gv = lambda m, f: frappe.db.get_value("Item", m, f)  # noqa: E731
+	kho = lambda m: frappe.db.get_value("Item Default", {"parent": m, "company": ct}, "default_warehouse")  # noqa: E731
+	co_bep = frappe.get_meta("Item").has_field("custom_bep_phu_trach")
+	# Thân execute() chạy thật, nguồn bảng thay bằng bảng của ca (không đọc bảng phát hành).
+	with patch.object(bv, "doc_bang", lambda: bang), patch.object(bv, "MOC_BANG", moc), \
+			patch.object(bv.ap_bang, "__defaults__", (None, moc)):
+		khong_nem("execute() của bản vá trên bảng của ca", bv.execute)
 	la("tên a", gv(a, "item_name"), "Choux thử, vỏ su thử")
-	if frappe.get_meta("Item").has_field("custom_bep_phu_trach"):
+	if co_bep:
 		la("bếp a", gv(a, "custom_bep_phu_trach"), "Bếp Pastry")
+		la("bếp e người dùng đã sửa thì giữ", gv(e, "custom_bep_phu_trach"), "Bếp Baker")
 	la("kho a từ kho cũ sang kho mới", kho(a), k_moi)
 	la("kho b người dùng đã đổi thì giữ", kho(b), k_rieng)
 	la("c tắt", gv(c, "disabled"), 1)
 	la("d còn tồn thì giữ", gv(d, "disabled"), 0)
-	la("đếm", (dem["tat"], dem["giu"], dem["kho"]), (1, 1, 1))
-	dem2 = bv.ap_bang(bang, chi_ma=set(bang))
+	la("tên e người dùng đã sửa thì giữ", gv(e, "item_name"), "Tên người dùng sửa thử, giữ")
+	la("mã ngoài bảng không đổi", (gv(ngoai, "item_name"), gv(ngoai, "disabled"), kho(ngoai)),
+		("Tên cũ thử " + ngoai[-5:], 0, k_cu))
+	dem2 = bv.ap_bang(bang, chi_ma=set(bang), moc=moc)
 	la("chạy lại không đổi gì", (dem2["ten"], dem2["bep"], dem2["kho"], dem2["tat"]), (0, 0, 0, 0))
 	dung("bảng thật đọc được, 376 mã", len(bv.doc_bang()) == 376)
-	# Thân bản vá chạy thật như lượt cập nhật site (site thử: mã thật không có thì bỏ qua).
-	khong_nem("execute() của bản vá", bv.execute)
-	la("execute() không đụng mã của ca đã đúng", gv(a, "item_name"), "Choux thử, vỏ su thử")
