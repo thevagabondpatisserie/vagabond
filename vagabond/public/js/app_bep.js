@@ -85301,8 +85301,18 @@ function gmMon(m, i, nccNhom) {
     '</div>';
 }
 
-function gmNhom(g, i) {
+/* THUẦN: câu tạm tính dưới nhóm, vẽ lại mỗi lần gõ số. Ô số còn trống hay sai thì
+   không ra con số nào, để thu mua không đọc nhầm một tổng thiếu. */
+function gmCauTien(g) {
+  if (!g.ncc) return 'Bấm Chốt để chọn nhà cung cấp cho nhóm này.';
+  var thieu = (g.mon || []).some(function (m) { return gmPhan(m).some(function (p) { return p.sl == null || !(Number(p.sl) >= 0); }); });
+  if (thieu) return 'Còn ô số mua để trống hoặc chưa đúng, chưa tính được tiền.';
   var tien = gmTien(g), thue = gmThue(g);
+  return 'Tạm tính ' + money(tien) + ' đ' + (thue ? ' + VAT ' + money(thue) + ' đ = <b>' + money(tien + thue) + ' đ</b>' : '') +
+    '<div style="font-size:13px;color:#6b7280">Giá lần mua trước, thuế theo mẫu VAT khai trên từng món.</div>';
+}
+
+function gmNhom(g, i) {
   var chuaThue = (g.mon || []).filter(function (m) { return m.thue == null; }).length;
   return '<div class="card" data-gmnhom="' + i + '" data-gmncc="' + h((g.ten_ncc || '') + ' ' + (g.ncc || '')) + '" style="padding:12px 12px 14px;margin-bottom:14px">' +
     '<div style="font-size:15.5px;font-weight:700;line-height:1.35;word-break:break-word">' + h(g.ten_ncc) + '</div>' +
@@ -85311,10 +85321,7 @@ function gmNhom(g, i) {
     (g.ncc ? gmStChip({ t: 'Chờ thu mua chốt', c: 'b' }) : gmStChip({ t: 'Chưa có nhà cung cấp', c: 'w' })) +
     (chuaThue ? gmStChip({ t: chuaThue + ' món chưa khai VAT', c: 'w' }) : '') + '</div>' +
     '<div class="lst">' + g.mon.map(function (m, k) { return gmMon(m, k, g.ncc); }).join('') + '</div>' +
-    '<div style="font-size:13px;color:#374151;margin:10px 2px 8px;line-height:1.5">' +
-    (g.ncc ? 'Tạm tính ' + money(tien) + ' đ' + (thue ? ' + VAT ' + money(thue) + ' đ = <b>' + money(tien + thue) + ' đ</b>' : '') +
-      '<div style="font-size:13px;color:#6b7280">Giá lần mua trước, thuế theo mẫu VAT khai trên từng món.</div>'
-      : 'Bấm Chốt để chọn nhà cung cấp cho nhóm này.') + '</div>' +
+    '<div data-gmtien="' + i + '" style="font-size:13px;color:#374151;margin:10px 2px 8px;line-height:1.5">' + gmCauTien(g) + '</div>' +
     '<button class="btn gr" data-gmchot="' + i + '" style="margin:0">✅ Chốt đơn ' + g.so_mon + ' món</button></div>';
 }
 
@@ -85437,13 +85444,17 @@ function gmTimMon(ma) {
   return ra;
 }
 
-/* Gõ số thì chỉ vẽ lại số còn của hãng đầu, không vẽ lại cả màn (mất con trỏ gõ). */
+/* Gõ số thì chỉ vẽ lại số còn của hãng đầu và câu tạm tính, không vẽ lại cả màn (mất con trỏ gõ). */
 function gmVeCon(b, ma) {
   var m = gmTimMon(ma);
   if (!m) return;
   var sl = gmPhan(m)[0].sl;
   Array.prototype.forEach.call(b.querySelectorAll('[data-gmcon]'), function (o) {
     if (o.dataset.gmcon === ma) { o.textContent = sl == null || isNaN(sl) ? '?' : num(sl); o.style.color = sl < 0 ? '#b42318' : ''; }
+  });
+  Array.prototype.forEach.call(b.querySelectorAll('[data-gmtien]'), function (o) {
+    var g = ((GM.d && GM.d.nhom) || [])[+o.dataset.gmtien];
+    if (g && (g.mon || []).indexOf(m) >= 0) o.innerHTML = gmCauTien(g);
   });
 }
 

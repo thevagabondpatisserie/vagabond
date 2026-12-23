@@ -145,6 +145,8 @@ function duLieuDai() {
     a.g.hoiChon = (t, m, ds) => { hoi = ds.map(x => x.nhan); return Promise.resolve('0'); };
     await bam('[data-gmthemhang="WH"]');
     assert.deepEqual(hoi, [Y.ten], 'hãng đang dùng không hiện lại');
+    const cau = () => a.tl.querySelector('[data-gmtien="0"]').innerHTML;
+    assert(/chưa tính được tiền/.test(cau()), 'hãng thêm chưa có số thì không hiện tổng thiếu');
     let chot = a.goi.length, tin = a.g.__tin;
     a.g.confirmSheet = (t, m) => { hoi = m; return Promise.resolve(true); };
     await a.bamChot(0);
@@ -157,6 +159,7 @@ function duLieuDai() {
     await go('2000');
     assert.equal(a.tl.querySelector('[data-gmcon="WH"]').textContent, '4000', 'hãng đầu tự còn 4000');
     assert.deepEqual(dong().map(x => [x.ncc, x.sl]), [['NCC-A', 4000], ['NCC-B', 2000]]);
+    assert(/Tạm tính 640000 đ \+ VAT 51200 đ = <b>691200 đ/.test(cau()), 'gõ số là tạm tính đổi theo: ' + cau());
     assert.equal(a.g.gmTien(a.g.GM.d.nhom[0]), 640000, 'tiền theo giá từng hãng');
     assert.equal(a.g.gmThue(a.g.GM.d.nhom[0]), 51200, 'thuế theo tiền từng hãng');
     const nho = (a.tl.getElementById('vgbBody').innerHTML.match(/font-size:\s*(\d+(?:\.\d+)?)px/g) || []).map(x => parseFloat(x.replace(/[^\d.]/g, ''))).filter(x => x < 13);
