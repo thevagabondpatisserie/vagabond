@@ -314,8 +314,6 @@ def _tin_instagram():
 		{"id": dai + "A", "type": "INBOX", "original_message": "chào tiệm", "from": {"id": khach}, "inserted_at": luc(bay - 9)}]
 
 	def goi(pt_, duong, tok, params=None, than=None, phien="v1"):
-		if than:
-			return {"id": dai + "C"}
 		return {"conversations": [ht]} if duong.endswith("/conversations") else {"messages": tin}
 	with nen.singles_rieng(H.DT_CD), patch.object(frappe.db, "commit", lambda *a, **k: None), patch.object(frappe.db, "rollback", lambda *a, **k: None), \
 			patch.object(frappe, "enqueue", lambda *a, **k: None), patch.object(pt, "_goi", goi), patch.object(pt, "_khai", lambda c, k: (trang, "tok")):
@@ -327,6 +325,8 @@ def _tin_instagram():
 		la("quét lại không ghi đôi", khong_nem("quét lại", quet), 0)
 		ten = frappe.db.get_value(H.DT_HT, {"khoa": "instagram:%s:%s" % (so, khach)})
 		la("tin của khách", frappe.db.count(H.DT_TIN, {"hoi_thoai": ten, "chieu": "Vào"}), 3)
-		kq = khong_nem("trả lời", lambda: H.gui(ten, "dạ còn ạ", "khoa979" + str(bay)))
+		# Cửa gửi thật bị khoá trong lúc kiểm: thay riêng nó, phần ghi mã tin chạy trên ERPNext thật.
+		with patch.object(H, "_gui_kenh", lambda *a, **k: dai + "C"):
+			kq = khong_nem("trả lời", lambda: H.gui(ten, "dạ còn ạ", "khoa979" + str(bay)))
 		la("lưu mã tin gửi", kq and (kq["ok"], frappe.db.get_value(H.DT_TIN, kq["tin"], "ma_tin")), (1, H.t.khoa_tin("instagram", dai + "C")))
 	frappe.cache().delete_value("%s%s:%s" % (pt.KHOA_XONG, trang, ht["id"]))
