@@ -131,6 +131,9 @@ def _luu():
 		("3", "chuc_danh", "C", ""), ("5", "chuc_danh", "", "Mới")])
 	k.chay("MK", {"goc": sorted(c for b, c in k.dong.values() if b == "MK"), "ds": [{"cu": x, "ten": x} for x in ("A", "B", "Mới")], "nguoi": {"E:1": "B"}}, ["E:1"])
 	la("lưu lại không đổi gì thì không thêm dòng", k.lich_su, [])
+	k2 = _Kho({"D1": ("MK", "A")}, {"1": ["MK", "A"], "2": ["MK", "A"]}, ["A"])
+	k2.chay("MK", {"goc": ["A"], "ds": [{"cu": "A", "ten": "B"}, {"cu": "", "ten": "A"}], "nguoi": {"E:1": "A"}}, ["E:1", "E:2"])
+	la("đổi tên rồi thêm lại tên cũ và chọn lại: giữ đúng người", ({m: e[1] for m, e in k2.nv.items()}, k2.lich_su), ({"1": "A", "2": "B"}, [("2", "chuc_danh", "A", "B")]))
 	try:
 		k.chay("MK", {"goc": ["A"], "ds": [], "nguoi": {}}, [])
 		dung("danh mục cũ phải bị chặn", False)

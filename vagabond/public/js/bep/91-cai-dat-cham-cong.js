@@ -532,10 +532,21 @@ function cdcBpNhanCv(b, k) {
   b.cvGoc[k] = t;
   b.cvNg[k] = b.cv.some(function (c) { return c.ten === t; }) ? t : '';
 }
-/* THUẦN: phần chức danh gửi máy chủ: danh mục và chức danh của những người vừa đổi (đang thuộc bộ phận). */
+/* THUẦN: chức danh một người sẽ có nếu chỉ lưu danh mục mà không gửi gì cho người đó: đổi tên thì theo tên mới, bỏ thì
+   trống, người từ bộ phận khác sang chỉ giữ khi danh mục có đúng tên đó. */
+function cdcBpCvTheo(b, k) {
+  var g = b.cvGoc[k] || '', cua = (b.cvDau || []).indexOf(g) >= 0;
+  var c = b.cv.filter(function (x) { return cua ? x.cu === g : x.ten === g; })[0];
+  return g && c ? c.ten : '';
+}
+/* THUẦN: phần chức danh gửi máy chủ: danh mục và chức danh của những người vừa đổi (đang thuộc bộ phận). Gửi cả khi chọn
+   lại đúng tên lúc mở màn mà tên đó vừa đổi sang tên khác (Codex #935). */
 function cdcBpGoiCv(b) {
   var ng = {};
-  b.nguoi.forEach(function (k) { if (k.indexOf('E:') === 0 && (b.cvNg[k] || '') !== (b.cvGoc[k] || '')) ng[k] = b.cvNg[k] || ''; });
+  b.nguoi.forEach(function (k) {
+    var t = b.cvNg[k] || '';
+    if (k.indexOf('E:') === 0 && (t !== (b.cvGoc[k] || '') || t !== cdcBpCvTheo(b, k))) ng[k] = t;
+  });
   return { goc: b.cvDau || [], ds: b.cv.map(function (c) { return { cu: c.cu, ten: c.ten }; }), nguoi: ng };
 }
 /* THUẦN: lỗi của tên chức danh vừa gõ, i là vị trí đang đổi tên (-1 là thêm mới). */
