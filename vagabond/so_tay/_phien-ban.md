@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v998
+- Bill bếp: Yêu cầu sản xuất tự in ra giấy
+Mới: Có Yêu cầu sản xuất là máy in bill ở bếp tự in, đơn cần hôm nay ghi GẤP, phiếu huỷ in bill HUỶ; màn Bill bếp xem bill đã ra và in lại. | Bill bếp: Yêu cầu sản xuất tự in ra giấy
+Việc Bếp / Kho: Sau khi lắp máy in, làm theo bill giấy; bill mất hay mờ thì vào Bill bếp bấm In lại. | Bill bếp: Yêu cầu sản xuất tự in ra giấy
+Việc Sales / Quầy: Máy tính cài chương trình in phải mở trong giờ bếp làm; tắt máy thì bill nằm chờ. | Bill bếp: Yêu cầu sản xuất tự in ra giấy
+
 ## v997
 - Xem, gửi thử và tạo mẫu tin Zalo
 Mới: Soạn mẫu tin Zalo chỉ còn hai loại nút Zalo nhận là Mở web tiệm và Gọi điện, bỏ Xem chi tiết vì Zalo trả lỗi. | Xem, gửi thử và tạo mẫu tin Zalo

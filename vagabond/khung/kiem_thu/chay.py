@@ -41,6 +41,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_goi_gdvh_914, thu_chan_leo_quyen_946,
 	thu_giay_bep_929,
 	thu_so_don_erp_965,
+	thu_in_bep_948,
 	thu_cham_vip_zalo_914,
 	thu_ca_moi_diem, thu_cai_dat_web_va_in_store, thu_card_khong_la_flex, thu_chan_man, thu_chi_loi_qz, thu_chot_ca_tien_mat_296,
 	thu_chon_pt_moi_man,
@@ -730,6 +731,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_doi_chieu_ncc_977,
 	# v967 bot Zalo hỗ trợ nhân viên: đọc ảnh, trả lời theo sổ tay, chuyển giám đốc (anh Việt 22/12/2026).
 	thu_zalo_tro_ly_967,
+	thu_in_bep_948,
 )
 
 
