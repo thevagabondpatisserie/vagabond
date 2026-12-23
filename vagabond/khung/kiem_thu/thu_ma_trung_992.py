@@ -162,7 +162,7 @@ def _cung_luc():
 
 @ca("v992 mã cố định của phần mềm và mã con theo mẫu không bị chặn")
 def _ngoai_le():
-	from vagabond.ban_hang import MA_PHI_GIAO
+	from vagabond.phi_giao import MA_PHI_GIAO
 	ds = [_m("X", "Phí giao hàng"), _m("Y", "Nhà xưởng và cải tạo mặt bằng")]
 	la("phí giao", _luu(_Db(ds), item_code=MA_PHI_GIAO, item_name="Phí giao hàng", item_group="Dịch vụ"), "")
 	la("tài sản", _luu(_Db(ds), item_code="TSCD-NHAXUONG", item_name="Nhà xưởng và cải tạo mặt bằng", item_group="Tài sản"), "")

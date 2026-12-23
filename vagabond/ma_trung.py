@@ -100,7 +100,7 @@ def cau_gan(ds):
 
 def la_ma_he_thong(ma):
 	"""Mã cố định do phần mềm tự tạo một lần rồi tìm lại bằng đúng mã. THUẦN."""
-	from vagabond.ban_hang import MA_PHI_GIAO
+	from vagabond.phi_giao import MA_PHI_GIAO
 	from vagabond.tai_san import NHOM_MAU
 	return ma == MA_PHI_GIAO or ma in {"TSCD-" + n["k"].upper() for n in NHOM_MAU}
 
