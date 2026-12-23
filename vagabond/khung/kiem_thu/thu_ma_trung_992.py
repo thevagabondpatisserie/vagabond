@@ -137,6 +137,8 @@ def _ma_cu():
 	dung("đổi tên thành trùng", "BANH00901" in sua({"item_name": "Tên cũ", "disabled": 0}, item_name=ten)[0])
 	dung("bật lại mã trùng", "BANH00901" in sua({"item_name": ten, "disabled": 1}, item_name=ten)[0])
 	la("đổi tên thành tên riêng: không tự báo trùng chính nó", sua({"item_name": "Cũ", "disabled": 0}, item_name="Bánh tên riêng")[0], "")
+	la("chỉ sửa chữ hoa, dấu phẩy của chính nó", _luu(_Db(KHO), moi=False, cu={"item_name": "Bánh cuộn vị thử, size 16cm", "disabled": 0},
+		item_code="BANH00901", item_group="Bánh", item_name="BÁNH CUỘN vị thử size 16cm"), "")
 	la("khoá mã trùng thì cho", sua({"item_name": "Cũ", "disabled": 0}, item_name=ten, disabled=1)[0], "")
 	la("đổi tên nguyên liệu cũ: không hỏi lý do", _luu(_Db(KHO), moi=False, cu={"item_name": "Kem", "disabled": 0}, item_code="NVLT00902",
 		item_name="Kem sữa béo", item_group=NL), "")
