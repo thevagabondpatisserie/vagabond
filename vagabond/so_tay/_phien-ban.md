@@ -40,15 +40,15 @@ Việc Kế toán / Thu mua: Nối Zalo với app nếu chưa nối. Có thông 
 Việc Marketing: Nối Zalo với app nếu chưa nối. Có thông báo bật bot thì hỏi cách dùng app bằng bot thay vì tag giám đốc. | Hỏi bot Zalo cách dùng app, gửi ảnh màn hình
 
 ## v983
-- Lập kế hoạch marketing theo dịp
-- Làm việc và ghi khoản chi trong kế hoạch marketing
-- Lấy ý tưởng bài viết
-- Giao brief thiết kế cho Designer
-Mới: Viết brief chưa nghĩ ra chữ lên hình thì bấm Gợi ý chữ, AI viết sẵn ba bộ để chọn. | Giao brief thiết kế cho Designer
-Mới: Ô Kế hoạch marketing ở Khách hàng & Marketing: lịch các dịp lễ dương, âm lịch và ngày đôi, chọn dịp là ra sẵn danh sách việc kèm ngày, ai làm việc nào, trễ mấy ngày. | Lập kế hoạch marketing theo dịp
-Mới: Ngân sách của kế hoạch do giám đốc duyệt trong app, Marketing ghi khoản đã chi để biết còn bao nhiêu. | Làm việc và ghi khoản chi trong kế hoạch marketing
-Việc Marketing: Mở Kế hoạch marketing, bấm Lịch, chọn Danh sách dịp, lập kế hoạch cho dịp gần nhất rồi đổi người làm từng việc. | Lập kế hoạch marketing theo dịp
-Mới: Mục Ý tưởng trong Kế hoạch marketing: ý bài viết theo dịp sắp tới và quanh năm, lưu thêm ý của mình, bấm Viết bài là có bài nháp điền sẵn ý. | Lấy ý tưởng bài viết
+- Lên đơn đặt bánh ngay trong ERP, không qua Pancake
+- Sửa, huỷ đơn đặt bánh trong ERP
+- Bỏ Pancake, chuyển mọi đơn vào ERP
+- Hệ thống nhắc gì trước khi tạo đơn, đơn tính hoa hồng cho ai
+Mới: Thẻ Tạo đơn trong chat nay mở được ở Quản lý đơn hàng đặt trước cho khách gọi điện, tới tiệm; sửa được cả đơn web, đơn tặng. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
+Mới: Một công tắc hẹn ngày đưa đơn web, chat, đơn tặng, đơn lên tay vào ERP, không gửi sang Pancake. Mặc định tắt. | Bỏ Pancake, chuyển mọi đơn vào ERP
+Mới: Bấm Tạo đơn thì hệ thống chặn ngày giờ đã qua, nhắc đơn trùng số cùng ngày, giao gấp dưới 3 giờ, thiếu bánh hôm nay. | Hệ thống nhắc gì trước khi tạo đơn, đơn tính hoa hồng cho ai
+Mới: Sales chốt đơn trên thẻ tự sang ô Người bán của hoá đơn để tính hoa hồng, không phải gán tay. | Hệ thống nhắc gì trước khi tạo đơn, đơn tính hoa hồng cho ai
+Việc Sales / Quầy: Khi công tắc bật, thôi lên đơn trên Pancake; bấm + Tạo đơn ở Quản lý đơn hàng đặt trước. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
 
 ## v982
 - Điền giúp cả bài đăng
