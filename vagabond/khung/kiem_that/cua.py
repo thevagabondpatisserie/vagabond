@@ -285,3 +285,4 @@ from vagabond.khung.kiem_that import thu_don_ve_erp_964  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_ra_app_976  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_doi_chieu_ncc_977  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_so_don_erp_965  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_zalo_tro_ly_967  # noqa: F401,E402

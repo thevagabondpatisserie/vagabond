@@ -266,6 +266,8 @@
   "col_cd_23",
   "tro_ly_luot_ngay",
   "tro_ly_luot_thang",
+  "tro_ly_zalo_bat",
+  "tro_ly_zalo_nguoi",
   "ai_tran_bat",
   "ai_tran_usd_ngay",
   "sec_bai_dang_ai",
@@ -1798,6 +1800,21 @@
   },
   {
    "default": "0",
+   "description": "v967: nhân viên đã nối Zalo nhắn bot thì bot trả lời theo sổ tay. Bật ở màn Cài đặt, Trợ lý.",
+   "fieldname": "tro_ly_zalo_bat",
+   "fieldtype": "Check",
+   "label": "Bot Zalo trả lời nhân viên"
+  },
+  {
+   "description": "Giám đốc đã bật bot. Câu cần quyết gửi vào Zalo riêng của người này.",
+   "fieldname": "tro_ly_zalo_nguoi",
+   "fieldtype": "Link",
+   "label": "Người nhận câu cần quyết",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "default": "0",
    "description": "v822: bật thì mỗi ngày máy chỉ gọi AI tới trần dưới đây; chạm trần thì các việc AI tạm dừng tới ngày mai, riêng Trợ lý trả lời khách vẫn chạy. Giám đốc đặt ở màn Hôm nay của giám đốc.",
    "fieldname": "ai_tran_bat",
    "fieldtype": "Check",
@@ -1882,7 +1899,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-19 12:00:00.000000",
+ "modified": "2026-12-22 21:30:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Settings",
