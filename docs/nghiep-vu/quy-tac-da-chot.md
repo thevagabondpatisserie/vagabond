@@ -134,7 +134,7 @@
   - Mã riêng chỉ khi đổi sang mã kia phải sửa công thức, khác dị ứng, khác bảo quản,
     hoặc là loại hàng khác hẳn. Khác hãng, khác quy cách không phải lý do.
   - Trùng y hệt tên với mã đang dùng thì không lưu, ở mọi cửa tạo mã kể cả Desk
-    (`ma_trung.kiem_mon`, v992). Mã cũ không bị đụng tới khi sửa ô khác.
+    (`ma_trung.kiem_mon`, v994). Mã cũ không bị đụng tới khi sửa ô khác.
   - Tiền tố mã lấy ở ô Mã master của nhóm hàng, số thứ tự lấy ở `danh_muc._ma_moi`.
   - Mã cũ nên ngừng: lập danh sách cho anh duyệt trước, máy không tự ngừng.
   - Ca chốt: `thu_ma_trung_992` (khung và bench).
