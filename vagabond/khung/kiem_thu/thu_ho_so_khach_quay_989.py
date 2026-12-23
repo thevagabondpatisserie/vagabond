@@ -87,26 +87,58 @@ def _khi_nao():
 	cay = ast.parse((GOI / "ban_hang.py").read_text(encoding="utf-8"))
 	nguon_tao = next(ast.literal_eval(n.value) for n in cay.body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "NGUON_TAO_KHACH")
 	la("nguồn được tạo hồ sơ", nguon_tao, ("Tại chỗ", "Mang về"))
-	goi = []
+	goi, doi = [], []
 
 	def thu(co_luat=None, **k):
 		goi.clear()
+		doi.clear()
 		gia = types.SimpleNamespace(flags=types.SimpleNamespace(get=lambda x: co_luat))
 		ham = nap("ban_hang.py", "_khach_moi_tai_quay", {"frappe": gia, "NGUON_TAO_KHACH": nguon_tao})
 		with um.patch.object(tv, "ghi_danh", lambda so, ten: goi.append((so, ten)) or ("KL1", "")):
-			return ham(**dict(dict(nguon="Tại chỗ", dien_thoai="0901234567", ten="Lan"), **k)), len(goi)
+			with um.patch.object(tv, "dat_ten_that", lambda *a: doi.append(a), create=True):
+				return ham(**dict(dict(nguon="Tại chỗ", dien_thoai="0901234567", ten="Lan"), **k)), len(goi)
 	la("tại chỗ", thu(), ("KL1", 1))
 	la("mang về", thu(nguon="Mang về"), ("KL1", 1))
 	for ten, k in (("app giao hàng", dict(nguon="GrabFood")), ("WEBORDER", dict(nguon="WEBORDER")), ("đã chọn khách", dict(khach_ma="KL9")),
 			("bán công nợ", dict(khach_no="KS1")), ("không có số", dict(dien_thoai=" ")), ("đơn web mượn nguồn", dict(co_luat="WEBORDER"))):
 		la(ten, thu(**k), ("", 0))
+		la(ten + ": chỉ khách đã chọn mới xét đổi tên tạm", doi, [("KL9", "0901234567", "Lan")] if "khach_ma" in k else [])
+	thu(nguon="GrabFood", khach_ma="KL9")
+	la("đơn app đã gắn khách: không đổi tên", doi, [])
+
+
+@ca("v989 Codex #967: gõ số, màn tự gắn hồ sơ tên tạm, thu ngân gõ tên thật rồi lưu thì hồ sơ đổi tên; số không phải của khách đó hay tên thật có sẵn thì giữ")
+def _ten_tam_da_gan():
+	def thu(ten_cu="Khách 4567", so="0901 234 567", ten="Lan Giả", hong=False):
+		viec = []
+
+		def doc(dt, ma, cot=None, **k):
+			if cot == "customer_primary_contact":
+				return "LH1"
+			viec.append("khoá dòng" if k.get("for_update") else "đọc")
+			return ten_cu if cot == "customer_name" else {"name": ma, "customer_name": ten_cu, "mobile_no": "0901234567"}
+
+		def ghi(dt, ma, v, **k):
+			if hong:
+				raise RuntimeError("giả")
+			viec.append(v)
+		db = types.SimpleNamespace(commit=lambda: viec.append("commit"), rollback=lambda: viec.append("rollback"), get_value=doc, set_value=ghi)
+		with um.patch.object(tv.frappe, "db", db, create=True), um.patch.object(tv.frappe, "log_error", lambda *a, **k: None, create=True), \
+				um.patch.object(tv.frappe, "get_traceback", lambda: "", create=True):
+			tv.dat_ten_that("KL1", so, ten)
+		return viec
+	la("đổi tên, đọc lại sau khoá", thu(), ["commit", "đọc", "khoá dòng", {"customer_name": "Lan Giả"}, {"first_name": "Lan", "last_name": "Giả"}, "commit"])
+	for nhan, k in (("số của người khác", dict(so="0909999999")), ("đã có tên thật", dict(ten_cu="Chị Mai Giả")),
+			("không gõ tên", dict(ten="")), ("để nguyên tên tạm", dict(ten="Khách 4567"))):
+		dung(nhan, not [v for v in thu(**k) if isinstance(v, dict)])
+	la("lỗi thì lùi, không ném ra chặn bán", thu(hong=True)[-1], "rollback")
 
 
 @ca("v989 Codex #967: hồ sơ đang mang tên máy tự đặt thì đổi sang tên thật khi khách khai hay thu ngân gõ; tên thật có sẵn thì giữ")
 def _ten_tam():
 	def thu(ten_cu, ten_moi):
 		ghi = []
-		db = types.SimpleNamespace(set_value=lambda dt, ma, v, **k: ghi.append((dt, ma, v)), get_value=lambda *a, **k: "LH1")
+		db = types.SimpleNamespace(set_value=lambda dt, ma, v, **k: ghi.append((dt, ma, v)), get_value=lambda dt, ma, cot, **k: ten_cu if cot == "customer_name" else "LH1")
 		with um.patch.object(tv.frappe, "db", db, create=True), \
 				um.patch.object(tv, "_dn", lambda: types.SimpleNamespace(_sdt_noi_dia=lambda s: s)), \
 				um.patch.object(tv, "_khach_cua_so", lambda s: ({"name": "KL1", "customer_name": ten_cu}, "")):

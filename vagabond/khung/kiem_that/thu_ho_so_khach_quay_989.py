@@ -14,7 +14,7 @@ import frappe
 from vagabond import ban_hang, cong_no, diem_ban, nhap_khach, thanh_vien
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, khong_nem, la
-from vagabond.khung.kiem_that.thu_cua_thue_243 import _mon, _nen
+from vagabond.khung.kiem_that.thu_cua_thue_243 import _mon
 
 
 def _so_la():
@@ -33,9 +33,16 @@ def _khach(so):
 	return ds
 
 
+def _mau_thue():
+	return [frappe.get_all("Sales Taxes and Charges Template", fields=["name", "is_default", "modified"], order_by="name"),
+		frappe.db.sql("select field, value from tabSingles where doctype='Accounts Settings' order by field")]
+
+
 def _lap(**k):
-	ct, tk, _ = _nen()
-	mon = _mon(tk)
+	# Ca không hỏi về thuế nên KHÔNG gọi _nen của #243: hàm đó đổi Accounts Settings
+	# và mẫu thuế mặc định có sẵn (Codex #967, luật bench).
+	ct = nen.cong_ty()
+	mon = _mon("")
 	# Khách lẻ dùng chung GIẢ của riêng ca, không mượn khách có sẵn trên site.
 	so_le = _so_la()
 	le = nhap_khach.tao_khach_le(so_le, "Khách Lẻ Giả 989")
@@ -55,8 +62,9 @@ def _lap(**k):
 
 @ca("v989 thật: hoá đơn tại chỗ có tên và số khách mới thì có hồ sơ, hoá đơn đứng tên khách đó; lần sau tra số ra đúng và không đẻ hồ sơ thứ hai")
 def _tai_quay():
-	so = _so_la()
+	so, truoc = _so_la(), _mau_thue()
 	ra, _le = _lap(nguon="Tại chỗ", ten_khach="Khách Giả 989", dien_thoai=so)
+	la("mẫu thuế và Cài đặt kế toán có sẵn giữ nguyên", _mau_thue(), truoc)
 	if not ra.get("name"):
 		return
 	ds = _khach(so)
@@ -122,6 +130,20 @@ def _doi_ten():
 	la("liên hệ cùng tên", " ".join(x for x in lh if x), ten)
 	khai("Tên Khác Giả")
 	la("tên thật đã có thì giữ", [k.customer_name for k in _khach(so)], [ten])
+
+
+@ca("v989 thật (Codex #967): gõ số, màn tự gắn hồ sơ tên tạm, thu ngân gõ tên thật rồi lưu thì quầy tìm theo tên ra khách; số khác số của hồ sơ thì không đổi")
+def _ten_khi_da_gan():
+	so = _so_la()
+	ma, _ly = thanh_vien.ghi_danh(so)
+	_khach(so)
+	tam, ten = "Khách %s" % so[-4:], "Hoa Giả " + frappe.generate_hash(length=8)
+	_lap(nguon="Tại chỗ", ten_khach=ten, dien_thoai=_so_la(), khach_ma=ma)
+	la("số khác: giữ tên tạm", [k.customer_name for k in _khach(so)], [tam])
+	la("màn gắn theo số", [(k.get("name"), k.get("customer_name")) for k in cong_no.tim_khach(so)["khach"]], [(ma, tam)])
+	ra, _le = _lap(nguon="Tại chỗ", ten_khach=ten, dien_thoai=so, khach_ma=ma)
+	la("hoá đơn đứng tên khách đã gắn", frappe.db.get_value("Sales Invoice", ra.get("name"), "customer"), ma)
+	la("tìm theo tên ra khách", [k.get("name") for k in cong_no.tim_khach(ten)["khach"]], [ma])
 
 
 @ca("v989 thật: bản vá chạy thân thật, chỉ xếp một việc nền sau khi migrate ghi xong, không tự tạo hồ sơ")

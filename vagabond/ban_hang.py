@@ -4733,12 +4733,16 @@ def _khach_moi_tai_quay(nguon, dien_thoai, ten, khach_no="", khach_ma=""):
 	Chỉ gắn để biết khách và tích điểm, KHÔNG đưa vào phép tính khuyến mãi: số
 	tiền phải đúng con số thu ngân đang thấy. Đơn web xác nhận tại quầy mượn
 	nguồn Mang về (cờ vgb_nguon_luat) thì không đi đường này."""
-	if (khach_no or "").strip() or (khach_ma or "").strip() or not (dien_thoai or "").strip():
+	if (khach_no or "").strip() or not (dien_thoai or "").strip():
 		return ""
 	if nguon not in NGUON_TAO_KHACH or frappe.flags.get("vgb_nguon_luat"):
 		return ""
 	from vagabond import thanh_vien
 
+	if (khach_ma or "").strip():
+		# Màn đã tự gắn hồ sơ theo số: thu ngân gõ tên thật thì đổi tên tạm.
+		thanh_vien.dat_ten_that(khach_ma.strip(), dien_thoai, ten)
+		return ""
 	return thanh_vien.ghi_danh(dien_thoai, ten)[0]
 
 

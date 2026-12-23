@@ -587,6 +587,9 @@ def _doi_ten_tam(kh, ten):
 	ten = ten_that(chuan_ten(ten)[0])
 	if not ten or ten_that(kh.get("customer_name")):
 		return
+	# Đọc lại sau khoá dòng: khách khai tên trên web cùng lúc thu ngân lưu bill.
+	if ten_that(frappe.db.get_value("Customer", kh["name"], "customer_name", for_update=True)):
+		return
 	from vagabond.nhap_khach import _tach_ten
 
 	frappe.db.set_value("Customer", kh["name"], {"customer_name": ten})
@@ -594,6 +597,27 @@ def _doi_ten_tam(kh, ten):
 	if lh:
 		ho, dem = _tach_ten(ten)
 		frappe.db.set_value("Contact", lh, {"first_name": ho, "last_name": dem})
+
+
+def dat_ten_that(ma, so, ten):
+	"""Màn quầy tự gắn khách theo số (khách đã chọn) rồi thu ngân gõ tên thật: đổi
+	tên tạm của đúng hồ sơ đó. Chỉ khi số trên màn là số của hồ sơ, để tên người
+	khác không dán nhầm. Lỗi thì ghi lại, không chặn việc bán hàng. Commit trước
+	khi đọc như ghi_danh, nên CHỈ gọi khi giao dịch đang chạy chưa ghi gì dở."""
+	ten = ten_that(chuan_ten(str(ten or "")[:60])[0])
+	noi_dia = sdt_chuan(so)
+	if not ten or not noi_dia:
+		return
+	try:
+		frappe.db.commit()
+		kh = frappe.db.get_value("Customer", ma, ["name", "customer_name", "mobile_no"], as_dict=True)
+		if not kh or sdt_chuan(kh.get("mobile_no")) != noi_dia:
+			return
+		_doi_ten_tam(kh, ten)
+		frappe.db.commit()
+	except Exception:
+		frappe.db.rollback()
+		frappe.log_error(frappe.get_traceback(), "thanh_vien: chưa đổi được tên khách")
 
 
 def ghi_danh(so, ten=""):
