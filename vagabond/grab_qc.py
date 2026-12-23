@@ -43,11 +43,14 @@ def trang_thai_tai_khoan():
 # ---------------------------------------------------------------- đọc số
 
 
-def _mon(merchant, tu, den, chi=None):
-	"""Số bán từng món qua GrabFood trong khoảng, từ dòng đối soát đã nối hoá đơn.
+def _mon(merchant, tu, den, chi=None, kenh=GL.KENH_GRAB):
+	"""Số bán từng món qua một sàn trong khoảng, từ dòng đối soát đã nối hoá đơn.
+	Báo cáo ShopeeFood gửi chung mọi cửa hàng (nguồn không có mã) nên lọc theo cửa hàng ở dòng đơn.
 	chi: ca bench truyền {"nguon": [...]} để chỉ đọc nguồn của ca."""
-	nguon = {k: v for k, v in GL._nguon(tu, den, chi).items() if v["merchant"] == merchant and v["ok"]}
-	dong = [r for r in GL._dong(nguon) if r.loai == "ban" and r.sales_invoice and r.trang_thai_khop == "Đã nối"]
+	mau = tuple(m for m, k in GL.MAU_KENH.items() if k == kenh)
+	nguon = {k: v for k, v in GL._nguon(tu, den, chi, mau).items() if v["ok"] and (v["merchant"] == merchant or (kenh != GL.KENH_GRAB and not v["merchant"]))}
+	dong = [r for r in GL._dong(nguon) if r.loai == "ban" and r.sales_invoice and r.trang_thai_khop == "Đã nối" and r.merchant == merchant
+		and tu <= TL.d(r.ngay) <= den]
 	if not dong:
 		return []
 	hd = GL._hoa_don([r.sales_invoice for r in dong])
@@ -59,8 +62,11 @@ def _mon(merchant, tu, den, chi=None):
 		if s not in nhan:
 			h = hd.get(s) or {}
 			gv, _ = TL.gia_von_hoa_don(h) if h else (None, "")
-			nhan[s] = {"tn": -float(h.get("thue") or 0), "gv": gv, "ngay": TL.d(r.ngay)}
+			nhan[s] = {"tn": -float(h.get("thue") or 0), "gv": gv, "ngay": TL.d(r.ngay), "tra": 0.0, "gop": 0.0}
 		nhan[s]["tn"] += float(r.thuc_nhan or 0)
+		# tien_hang của mọi sàn là số SAU khuyến mại của quán (doi_soat_mau); cộng lại giảm giá ra giá trên app.
+		nhan[s]["tra"] += float(r.tien_hang or 0)
+		nhan[s]["gop"] += float(r.tien_hang or 0) + float(r.giam_gia or 0)
 	si = sorted(nhan)
 	dong_mon = []
 	for i in range(0, len(si), 200):
@@ -89,7 +95,8 @@ def _mon(merchant, tu, den, chi=None):
 		for x in ds:
 			ty = float(x[5] or 0) / tong_tien if tong_tien else 1.0 / len(ds)
 			m = gom.setdefault(x[2], {"item": x[2], "ten": x[3], "so_luong": 0.0, "doanh_thu_rong": 0.0, "gia_von": 0.0,
-				"co_hang_kho": int(x[7] or 0), "kho": x[6], "anh": x[8] or "", "ngay": set()})
+				"co_hang_kho": int(x[7] or 0), "kho": x[6], "anh": x[8] or "", "ngay": set(),
+				"sl_du": 0.0, "gop_du": 0.0, "tra_du": 0.0, "rong_du": 0.0, "von_du": 0.0})
 			m["so_luong"] += float(x[4] or 0)
 			m["doanh_thu_rong"] += n["tn"] * ty
 			m["ngay"].add(n["ngay"])
@@ -98,6 +105,11 @@ def _mon(merchant, tu, den, chi=None):
 				m["gia_von"] = None
 			else:
 				m["gia_von"] += sle.get(x[1], 0) + (n["gv"] - truc_tiep) * ty
+			# v958: các ô *_du chỉ cộng hoá đơn đã đủ giá vốn, để một đơn thiếu không xoá số của cả món.
+			if n["gv"] is not None:
+				for k, v in (("sl_du", float(x[4] or 0)), ("gop_du", n["gop"] * ty), ("tra_du", n["tra"] * ty), ("rong_du", n["tn"] * ty),
+						("von_du", sle.get(x[1], 0) + (n["gv"] - truc_tiep) * ty)):
+					m[k] += v
 	# Bộ món (Product Bundle): món cha không theo tồn, tồn là số bộ làm được từ thành phần.
 	bo = {}
 	if gom:

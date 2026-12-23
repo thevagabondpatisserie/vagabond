@@ -171,7 +171,7 @@ def _zalo():
 			kz.bao_hoac_ghi_loi("viec", "cong_no", "Dự chi", ma_tin=None)
 	la("một dòng", len(b.dong), 1)
 	dung("tiêu đề nói chưa có nhóm nhận", b.dong[0]["method"].startswith("Zalo: chưa có nhóm nhận"))
-	_con_su_co(b, "khac")
+	_con_su_co(b, "kenh_zalo")
 
 
 @ca("v904 gom lỗi lặp bỏ Session Stopped lúc deploy; thư mục sao lưu rỗng không mở sự cố, có tệp cũ vẫn báo cũ")

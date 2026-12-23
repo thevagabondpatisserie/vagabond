@@ -310,6 +310,7 @@ node vagabond/khung/kiem_thu/hanh_vi/dang_nhap_giu_dich_619.js
 node vagabond/khung/kiem_thu/hanh_vi/chuong_619.js
 # v621: man Tin Zalo tu dong (58-crm.js that): the kich ban, cong tac, cai dat, gui thu, tin da gui.
 node vagabond/khung/kiem_thu/hanh_vi/zalo_kb_621.js
+node vagabond/khung/kiem_thu/hanh_vi/mau_zalo_964.js
 # v662: man Bai dang mang xa hoi (75-bai-dang.js that): lich, soan, tu luu, duyet, dang tay.
 node vagabond/khung/kiem_thu/hanh_vi/bai_dang_662.js
 # v668: man Mon di kem (78-mon-di-kem.js that): xem theo mon goc, chon nhieu dong duyet mot lan, sua cau, cai dat, muc giu, ket qua.

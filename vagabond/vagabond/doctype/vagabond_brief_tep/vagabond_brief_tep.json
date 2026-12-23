@@ -1,0 +1,76 @@
+{
+ "actions": [],
+ "creation": "2026-12-22 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "loai",
+  "vong",
+  "ten_tep",
+  "file_url",
+  "link",
+  "nguoi",
+  "luc"
+ ],
+ "fields": [
+  {
+   "fieldname": "loai",
+   "fieldtype": "Select",
+   "label": "Loại tệp",
+   "read_only": 1,
+   "options": "Ảnh mẫu\nBản nộp",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "vong",
+   "fieldtype": "Int",
+   "label": "Bản số",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ten_tep",
+   "fieldtype": "Data",
+   "label": "Tên tệp",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "file_url",
+   "fieldtype": "Data",
+   "label": "Tệp",
+   "read_only": 1
+  },
+  {
+   "fieldname": "link",
+   "fieldtype": "Small Text",
+   "label": "Link",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi",
+   "fieldtype": "Link",
+   "label": "Người đưa lên",
+   "read_only": 1,
+   "options": "User"
+  },
+  {
+   "fieldname": "luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-22 14:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Brief Tep",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "editable_grid": 0
+}

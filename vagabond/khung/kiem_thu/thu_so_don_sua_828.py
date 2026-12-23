@@ -44,6 +44,7 @@ def _bien(tep, ten):
 NEN = """
 function h(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function money(n) { return String(Math.round(Number(n) || 0)).replace(/\\B(?=(\\d{3})+(?!\\d))/g, '.'); }
+function sddKhoiErp() { return ''; } function sddGanErp() {}
 function sddChipTt(r) { return '<span>' + h(r.nhan_tt || '') + '</span>'; }
 function sddNhanNgay(n, hn) { return n === hn ? 'Hôm nay' : 'Ngày ' + n; }
 function sddTenDiem(kq, m) { return m; }

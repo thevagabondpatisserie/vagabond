@@ -128,7 +128,11 @@ def _bo_sung_sau_duyet():
 			("Nhà  cũ thử", "Quê thử"))
 		k = hs_m._tai(ma, "cccd_1", _anh_jpg(400, 300), k["ban_luu"])
 		dung("tải tệp còn thiếu", "cccd_1" in json.loads(frappe.db.get_value(hs_m.DT, ma, "tep") or "{}"))
-		for ten, goi in (("tải lại tệp đã có", lambda: hs_m._tai(ma, "cccd_1", _anh_jpg(400, 300), None)),
+		# v943 (anh Việt 22/12/2026): tệp vừa tự tải thay được trong 24 giờ; quá giờ thì khoá như cũ.
+		t = json.loads(frappe.db.get_value(hs_m.DT, ma, "tep"))
+		t["cccd_1"]["luc"] = str(frappe.utils.add_to_date(frappe.utils.now_datetime(), hours=-25))[:16]
+		frappe.db.set_value(hs_m.DT, ma, "tep", json.dumps(t), update_modified=False)
+		for ten, goi in (("tải lại tệp đã có quá 24 giờ", lambda: hs_m._tai(ma, "cccd_1", _anh_jpg(400, 300), None)),
 				("xoá tệp", lambda: hs_m.xoa_tep(ma, "cccd_1", None))):
 			try:
 				goi()
@@ -150,6 +154,33 @@ def _bo_sung_sau_duyet():
 				dung("đủ rồi thì không sửa", False)
 			except frappe.ValidationError:
 				pass
+	finally:
+		frappe.set_user(goc)
+
+
+@ca("v945 hồ sơ iPOS đã duyệt ghi TPBank: chính chủ chọn đúng dòng danh mục, lưu tài khoản nhận lương được trên ERPNext thật")
+def _tk_luong_ten_ipos():
+	from vagabond import ngan_hang as nh
+	tag = uuid.uuid4().hex[:5]
+	hs, _nv, _bp, _ho = _nguoi("NH" + tag, 1)
+	ma, email = hs[0], "nh%s@example.com" % tag
+	frappe.get_doc({"doctype": "User", "email": email, "first_name": "Người thử ngân hàng", "send_welcome_email": 0}).insert(ignore_permissions=True)
+	nen._DA_TAO.append(("User", email))
+	chuan = nh.ten_chac("TPBank")
+	if not frappe.db.exists("Bank", chuan):
+		nen._DA_TAO.append(("Bank", frappe.get_doc({"doctype": "Bank", "bank_name": chuan}).insert(ignore_permissions=True).name))
+	frappe.db.set_value(hs_m.DT, ma, {"nguoi_dung": email, "ngan_hang": "TPBank", "so_tai_khoan": "0000001234", "chu_tai_khoan": ""})
+	ch.lam_duyet_ipos([ma])
+	goc = frappe.session.user
+	try:
+		frappe.set_user(email)
+		k = hs_m.cua_toi()
+		la("màn hiện đúng tên danh mục", k["ho_so"]["ngan_hang"], chuan)
+		dung("ô chọn có đúng dòng đó", chuan in hs_m.ngan_hang_chon())
+		k = hs_m.luu_phan(ma, "ngan_hang", json.dumps({"ngan_hang": chuan, "so_tai_khoan": "0000001234", "chu_tai_khoan": "Nguyễn Văn Giả"}), k["ban_luu"])
+		la("đã lưu", frappe.db.get_value(hs_m.DT, ma, ["ngan_hang", "so_tai_khoan", "chu_tai_khoan"]), (chuan, "0000001234", "NGUYEN VAN GIA"))
+		la("không ô nào bị giữ lại", k["giu_nguyen"], [])
+		la("vẫn Đã duyệt", frappe.db.get_value(hs_m.DT, ma, "trang_thai"), hs_m.DA_DUYET)
 	finally:
 		frappe.set_user(goc)
 

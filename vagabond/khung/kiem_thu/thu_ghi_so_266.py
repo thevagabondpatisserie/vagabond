@@ -54,7 +54,7 @@ def dem_no_doc_lap():
 		la('tiền đúng cùng tập tờ', kw['filters'], {'name':['in',['DUNG','CHUA-RO']]})
 		return [D(grand_total=80000), D(grand_total=20000)]
 	f = NS(db=NS(get_all=doc))
-	h = NS(_cai_dat_minvoice=lambda: (None, ['Pancake'], ['@']),
+	h = NS(_cai_dat_minvoice=lambda: (None, ['Pancake'], ['@']), bo_sung_nguon=lambda *a: [],
 		thuoc_diem_dang_xuat=pure.thuoc_diem_dang_xuat, da_co_hddt=pure.da_co_hddt)
 	g = dict(frappe=f, hddt_cho_xuat=h, getdate=lambda x:x, flt=float)
 	la('không bỏ tờ cần đối soát, không cộng quầy khác', nap('_dem_hddt_sot',g)('2026-09-12'), (2,100000))
@@ -189,7 +189,7 @@ def canh_bao():
 		dung('khoá tin theo cùng mốc để sổ Zalo chặn trùng khi Redis mất', str(tin[-1].get('khoa')).endswith('xuat-rai-e3b0c44298fc1c14'))
 		def dem_hong(*a):
 			raise RuntimeError('Không đọc được script')
-		g['hddt_cho_xuat']=NS(_cai_dat_minvoice=dem_hong)
+		g['hddt_cho_xuat']=NS(bo_sung_nguon=lambda *a: [], _cai_dat_minvoice=dem_hong)
 		g['cint']=lambda x:int(x or 0)
 		g['_dem_hddt_sot']=nap('_dem_hddt_sot',g)
 		nap('canh_bao_hddt_sot',g)()
@@ -199,7 +199,7 @@ def canh_bao():
 		dung('đếm hỏng không hướng dẫn chạy ngay', 'Cuối ngày >' not in tin[-1]['chu'])
 		from vagabond import hddt_bu
 		g['hddt_bu']=hddt_bu
-		g['hddt_cho_xuat']=NS(_cai_dat_minvoice=lambda: (None, ['Pancake'], ['@']), thuoc_diem_dang_xuat=lambda *a: True, da_co_hddt=lambda *a: False)
+		g['hddt_cho_xuat']=NS(bo_sung_nguon=lambda *a: [], _cai_dat_minvoice=lambda: (None, ['Pancake'], ['@']), thuoc_diem_dang_xuat=lambda *a: True, da_co_hddt=lambda *a: False)
 		g['getdate']=lambda x:x
 		f.db.get_all=lambda *a,**kw: [D(name='SI-%s' % i) for i in range(140)] if 'custom_nguon' in kw['fields'] else (_ for _ in ()).throw(RuntimeError('Tổng tiền lỗi'))
 		so_log=len(logs)

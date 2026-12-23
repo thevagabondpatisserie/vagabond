@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v951
+## v999
 - Chức danh trong từng bộ phận
 - Chức danh, giờ làm, bảo hiểm và thực tập trên phiếu onboard
 - Mời người mới từ đề xuất onboard và cấp quản lý
@@ -20,6 +20,277 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 Mới: Mỗi bộ phận khai được các chức danh và chọn chức danh cho từng người (Marketing có Designer, Digital Marketer). | Chức danh trong từng bộ phận
 Mới: Ô Chức vụ cũ (Nhân viên, Quản lý bộ phận...) nay tên là Cấp quản lý, cách dùng và quyền như cũ. | Biến động nhân sự: báo nghỉ việc, đổi lương, cấp quản lý
 Việc Kế toán / Thu mua: Mở Nhân sự, Cài đặt chấm công, Bộ phận: bấm + Thêm chức danh, chọn chức danh cho từng người rồi Lưu bộ phận. | Chức danh trong từng bộ phận
+
+## v993
+- Món nước pha tại quầy trừ nguyên liệu theo công thức
+Mới: Công thức món của điểm bán: máy tự đặt ô Không triển khai khi lưu (pha tại quầy để trống, Lab và Pastry chuyển sang thì tích), công thức đã duyệt được đặt lại một lần. | Món nước pha tại quầy trừ nguyên liệu theo công thức
+Việc Kế toán / Thu mua: Không cần Sửa đổi công thức món nước để tích ô Không triển khai. | Món nước pha tại quầy trừ nguyên liệu theo công thức
+
+## v991
+- Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
+- Nhận hàng đợt sau khi nhà cung cấp giao thiếu
+- Tên hàng ghi cỡ khác đơn vị đang khai của món
+- Gom yêu cầu mua thành đơn mua
+Mới: Một mã hàng mua được nhiều hãng. Màn Gom yêu cầu mua ghi sẵn hãng của lần mua gần nhất, đổi hãng hoặc mua hai hãng cùng lúc ngay dưới món. | Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
+Mới: Màn Nhập kho hiện tên hàng của nhà cung cấp dưới tên món để đếm đúng hãng đã đặt. | Nhận hàng đợt sau khi nhà cung cấp giao thiếu
+Mới: Khi gắn món cho hoá đơn mà hộp khác cỡ hộp đang khai, máy hỏi đúng quy cách để không nhập kho dư. | Tên hàng ghi cỡ khác đơn vị đang khai của món
+Mới: Ô số mua ở Gom yêu cầu mua và ô số ở Kế hoạch mua hàng tự thêm dấu chấm hàng nghìn khi gõ. | Gom yêu cầu mua thành đơn mua
+Việc Kế toán / Thu mua: Khi chốt đơn, nhìn dòng tên hàng dưới món; đúng hãng thì chốt luôn, khác thì bấm Đổi. | Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
+Việc Bếp / Kho: Đối chiếu tên hàng trên màn với nhãn trên thùng trước khi bấm nhận. | Nhận hàng đợt sau khi nhà cung cấp giao thiếu
+
+## v989
+- Khách mới tại quầy: gõ số là có hồ sơ
+- Ưu đãi theo hạng thành viên tự áp vào hoá đơn
+- Tra cứu khách hàng, hạng khách và điểm thành viên
+Mới: Màn Tính tiền: gõ tên và số điện thoại của khách mới rồi lưu hoá đơn là có hồ sơ khách, lần sau nhập số là ra. Màn báo rõ số mới, số trùng hay số sai. | Khách mới tại quầy: gõ số là có hồ sơ
+Việc Sales / Quầy: Khách chưa có hồ sơ thì gõ tên và số vào màn Tính tiền rồi lưu như bình thường, đọc lại số cho khách nghe trước khi lưu. | Khách mới tại quầy: gõ số là có hồ sơ
+
+## v988
+- Hoá đơn điện tử: khi nào xuất, xem trạng thái, ngày cũ chưa xuất
+- Kiểm bánh theo mùa (Trung thu, Tết, panettone)
+Mới: Bán quá số ở Kiểm bánh theo mùa vẫn ghi sổ và xuất hoá đơn bình thường. Số đó chỉ để tham chiếu và nhắc bếp. | Kiểm bánh theo mùa (Trung thu, Tết, panettone)
+Mới: Hoá đơn của mọi nguồn đơn đều tự xuất hoá đơn điện tử, kể cả gọi món QR tại bàn và đơn web. Có nguồn mới thì hệ thống tự thêm. | Hoá đơn điện tử: khi nào xuất, xem trạng thái, ngày cũ chưa xuất
+Mới: Đơn hết báo lệch tổng so với Pancake khi chỉ khác phần phí giao; khách ghi mã số thuế 12 số trên web và link hoá đơn đều nhận. | Hoá đơn điện tử: khi nào xuất, xem trạng thái, ngày cũ chưa xuất
+
+## v986
+- Khách tìm món toàn trang và chia sẻ đúng bánh
+- Thanh Đang xem và bảng chọn mục trên trang đặt bánh
+- Web không hiện số điện thoại, khách nhắn Zalo
+Mới: Trang đặt bánh có kính lúp tìm món trên mọi mục, và nút Chia sẻ trên ảnh bánh; bấm chia sẻ của trình duyệt cũng ra đúng bánh đang mở. | Khách tìm món toàn trang và chia sẻ đúng bánh
+Mới: Bỏ nút Zalo cạnh Thêm vào giỏ để khách đặt thẳng trên web. | Web không hiện số điện thoại, khách nhắn Zalo
+Việc Sales / Quầy: Gửi bánh cho khách thì mở bánh đó trên web, bấm nút Chia sẻ trên ảnh rồi gửi link. | Khách tìm món toàn trang và chia sẻ đúng bánh
+Việc Marketing: Ghi vị bánh (cherry, sô cô la, trà) vào mô tả bánh vì khách tìm được theo mô tả. | Khách tìm món toàn trang và chia sẻ đúng bánh
+
+## v985
+- Chat tư vấn khách: tên, ảnh, giới tính, ngày sinh của khách
+- Nhận tin Facebook, Instagram, TikTok qua Pancake
+Mới: Chat tư vấn khách hiện tên và ảnh thật của khách thay cho "Khách Facebook", thêm giới tính, ngày sinh khi khách có khai. | Chat tư vấn khách: tên, ảnh, giới tính, ngày sinh của khách
+Mới: Tin khách nhắn TikTok về chung Chat tư vấn khách, trả lời trong 48 giờ. Quản trị hệ thống khai mã trang và bật ở Kết nối kênh. | Nhận tin Facebook, Instagram, TikTok qua Pancake
+Mới: Tin khách nhắn Instagram đã vào Chat tư vấn khách, trước đó bị kẹt không ghi được. | Nhận tin Facebook, Instagram, TikTok qua Pancake
+Việc Sales / Quầy: Mở Chat tư vấn khách, bấm tên khách để xem giới tính, ngày sinh; hỏi lại khách trước khi nhập ngày sinh vào hồ sơ. | Chat tư vấn khách: tên, ảnh, giới tính, ngày sinh của khách
+
+## v984
+- Hỏi bot Zalo cách dùng app, gửi ảnh màn hình
+- Bật bot Zalo và trả lời câu cần giám đốc quyết
+Mới: Nhân viên đã nối Zalo nhắn riêng bot, gửi được ảnh màn hình, bot trả lời cách dùng app theo sổ tay. Mặc định tắt. | Hỏi bot Zalo cách dùng app, gửi ảnh màn hình
+Mới: Câu xin duyệt, lương, giá, chính sách hay sổ tay chưa có thì bot nhắn riêng giám đốc, trả lời ngay trong Zalo. | Bật bot Zalo và trả lời câu cần giám đốc quyết
+Việc Sales / Quầy: Nối Zalo với app nếu chưa nối. Có thông báo bật bot thì hỏi cách dùng app bằng bot thay vì tag giám đốc. | Hỏi bot Zalo cách dùng app, gửi ảnh màn hình
+Việc Bếp / Kho: Nối Zalo với app nếu chưa nối. Có thông báo bật bot thì hỏi cách dùng app bằng bot thay vì tag giám đốc. | Hỏi bot Zalo cách dùng app, gửi ảnh màn hình
+Việc Kế toán / Thu mua: Nối Zalo với app nếu chưa nối. Có thông báo bật bot thì hỏi cách dùng app bằng bot thay vì tag giám đốc. | Hỏi bot Zalo cách dùng app, gửi ảnh màn hình
+Việc Marketing: Nối Zalo với app nếu chưa nối. Có thông báo bật bot thì hỏi cách dùng app bằng bot thay vì tag giám đốc. | Hỏi bot Zalo cách dùng app, gửi ảnh màn hình
+
+## v983
+- Lên đơn đặt bánh ngay trong ERP, không qua Pancake
+- Sửa, huỷ đơn đặt bánh trong ERP
+- Bỏ Pancake, chuyển mọi đơn vào ERP
+- Hệ thống nhắc gì trước khi tạo đơn, đơn tính hoa hồng cho ai
+Mới: Thẻ Tạo đơn trong chat nay mở được ở Quản lý đơn hàng đặt trước cho khách gọi điện, tới tiệm; sửa được cả đơn web, đơn tặng. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
+Mới: Một công tắc hẹn ngày đưa đơn web, chat, đơn tặng, đơn lên tay vào ERP, không gửi sang Pancake. Mặc định tắt. | Bỏ Pancake, chuyển mọi đơn vào ERP
+Mới: Bấm Tạo đơn thì hệ thống chặn ngày giờ đã qua, nhắc đơn trùng số cùng ngày, giao gấp dưới 3 giờ, thiếu bánh hôm nay. | Hệ thống nhắc gì trước khi tạo đơn, đơn tính hoa hồng cho ai
+Mới: Sales chốt đơn trên thẻ tự sang ô Người bán của hoá đơn để tính hoa hồng, không phải gán tay. | Hệ thống nhắc gì trước khi tạo đơn, đơn tính hoa hồng cho ai
+Việc Sales / Quầy: Khi công tắc bật, thôi lên đơn trên Pancake; bấm + Tạo đơn ở Quản lý đơn hàng đặt trước. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
+
+## v982
+- Điền giúp cả bài đăng
+Mới: Nút Điền giúp cả bài tự hỏi lại AI khi AI trả lời hỏng, và chỉ tích thêm kênh, không bỏ kênh đang tích. | Điền giúp cả bài đăng
+
+## v981
+- Chấm công, đồng ý dữ liệu chấm công
+- Lượt chấm chờ duyệt, hệ thống tự duyệt
+- Chấm công: vào ca, ra ca
+Mới: Chọn cách kiểm Chỉ Wifi công ty thì chấm bằng 4G phải chờ quản lý duyệt, dù đứng ở tiệm. Màn Chấm công nhắc nối Wifi trước khi ghi. | Chấm công: vào ca, ra ca
+Mới: Đơn Xác nhận lượt chấm hiện bằng chứng: đúng Wifi tiệm chưa, cách điểm làm bao xa, đúng điện thoại không. Đơn đủ bằng chứng thì hệ thống tự duyệt. | Lượt chấm chờ duyệt, hệ thống tự duyệt
+Mới: Ai lỡ chọn không đồng ý ghi vị trí, thiết bị thì đổi lại được ngay trên màn Chấm công, nút Xem lại lựa chọn. | Chấm công, đồng ý dữ liệu chấm công
+
+## v980
+- Lọc danh sách bằng hàng chip gọn
+Mới: Chip lọc trên mọi màn danh sách gom một hàng: mỗi bộ lọc một chip, bấm mới sổ lựa chọn; đang lọc thì chip tô đậm và ghi giá trị. | Lọc danh sách bằng hàng chip gọn
+Việc Sales / Quầy: Không thấy chip trạng thái quen thì bấm chip Trạng thái đầu danh sách, lựa chọn sổ ra ngay dưới. | Lọc danh sách bằng hàng chip gọn
+Việc Bếp / Kho: Lọc bếp, kho, ngày bằng cách bấm chip của bộ lọc đó rồi chọn. | Lọc danh sách bằng hàng chip gọn
+Việc Kế toán / Thu mua: Danh sách ít hơn bình thường thì nhìn chip tô đậm đầu hàng, đó là bộ lọc đang áp. | Lọc danh sách bằng hàng chip gọn
+
+## v979
+- Đối chiếu công nợ với nhà cung cấp qua link
+- Duyệt người nhận mã xác nhận công nợ của nhà cung cấp
+- Nhà cung cấp báo lệch công nợ: xem và trả lời
+Mới: Máy lập biên bản đối chiếu công nợ từ sổ, gửi mỗi nhà cung cấp một link riêng để xem từng chứng từ, xác nhận bằng mã 6 số hoặc báo lệch. | Đối chiếu công nợ với nhà cung cấp qua link
+Việc Kế toán / Thu mua: Vào Công nợ phải trả, thẻ Đối chiếu công nợ, xem lại số từng nhà cung cấp rồi mới bấm gửi; nhà nào báo lệch thì kiểm chứng từ và bấm Trả lời và gửi lại. | Đối chiếu công nợ với nhà cung cấp qua link
+Việc Kế toán: Duyệt email, số Zalo nhận mã của từng nhà cung cấp; chưa duyệt thì họ chưa xác nhận được. | Duyệt người nhận mã xác nhận công nợ của nhà cung cấp
+
+## v978
+- Số người mỗi ca của từng bộ phận
+Mới: Mỗi bộ phận ghi được số người cần và tối đa mỗi ca, chọn được ca mình đứng. Ca dùng chung nhiều bộ phận không còn báo thiếu người ảo. | Số người mỗi ca của từng bộ phận
+Việc Kế toán / Thu mua: Trước khi bật Nhân viên tự lo lịch cho một bộ phận dùng chung ca với bộ phận khác, ghi Số người mỗi ca của bộ phận đó. | Số người mỗi ca của từng bộ phận
+
+## v977
+- Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
+Mới: Hệ thống rà mọi hồ sơ thanh toán chờ giám đốc duyệt, nêu điểm bất thường, xếp ba nhóm và có một nút duyệt cả nhóm Nên duyệt. | Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
+- Lô chi MB: MB trừ cả lô một dòng sao kê
+Sửa: Hồ sơ nằm trong lô MB trừ gộp một dòng: nút Ghi nhận đã thanh toán và Dò SePay ngay trong hồ sơ nay nhận ra tiền của lô, không còn báo chưa thấy giao dịch. | Lô chi MB: MB trừ cả lô một dòng sao kê
+
+## v976
+- In giấy cho bếp
+Mới: Giấy bếp in đen trắng vẫn rõ, ô bắt buộc viền đậm ★. Đơn vị in sẵn: gram, cái, ô đánh dấu gram hoặc cái; phiếu cân mẻ có ô số cái từng size 12 đến 20. | In giấy cho bếp
+Việc Bếp / Kho: Bếp in lại phiếu cân mẻ mới; ô ★ chỉ ghi gram phần dùng được, số cái điền vào ô đúng size, phần bỏ đi không có ghi 0. | In giấy cho bếp
+
+## v975
+- Món nước pha tại quầy trừ nguyên liệu theo công thức
+Mới: Bán món nước có Cheesefoam, kẹo dalgona, cà phê phin, trà sữa Lài pha tại quầy thì máy trừ thẳng nguyên liệu của các bán thành phẩm này, không trừ tồn bình. | Món nước pha tại quầy trừ nguyên liệu theo công thức
+Việc Kế toán / Thu mua: Không nhập tồn, không lập lệnh sản xuất cho 4 bán thành phẩm pha tại D1. Công thức món chỉ cần ô Kho nguồn mặc định = Kho D1 - TV, các ô kho khác để trống. | Món nước pha tại quầy trừ nguyên liệu theo công thức
+Việc Sales / Quầy: Pha bình như thường, không ghi lệnh sản xuất. Từ 01/01/2027 bấm Bill là máy tự trừ nguyên liệu. | Món nước pha tại quầy trừ nguyên liệu theo công thức
+Việc Sales / Quầy: Khách đổi sang sữa yến mạch thì thêm dòng Thay Sữa Yến Mạch ngay sau ly đó, máy trừ sữa yến mạch Oatside thay sữa tươi Meiji. | Món nước pha tại quầy trừ nguyên liệu theo công thức
+
+## v974
+- Xem, gửi thử và tạo mẫu tin Zalo
+Mới: Màn Mẫu tin Zalo: xem mẫu nào Zalo đã duyệt, gửi thử một tin, soạn mẫu mới và gửi duyệt ngay trong app, không phải đăng nhập trang Zalo. | Xem, gửi thử và tạo mẫu tin Zalo
+Việc Sales / Quầy: Sales Manager cần mẫu tin mới thì soạn ở Mẫu tin Zalo rồi bấm Gửi Zalo duyệt; duyệt xong gửi thử trước khi gắn vào Tin Zalo tự động. | Xem, gửi thử và tạo mẫu tin Zalo
+
+## v973
+- Nhận tin Facebook, Instagram, TikTok qua Pancake
+- Mọi đơn thành đơn đặt trước ERP, nối yêu cầu sản xuất
+- Đơn đặt trước đã lên yêu cầu sản xuất chưa, đơn đổi sau khi gửi bếp
+Mới: Facebook, Instagram chọn lấy tin từ Pancake hay từ Meta ở mục Kết nối kênh; chọn Pancake thì tin vào Chat tư vấn khách mỗi phút và trả lời đi qua Pancake. | Nhận tin Facebook, Instagram, TikTok qua Pancake
+Mới: Một công tắc đưa mọi đơn (web, chat, tặng, Pancake) thành đơn đặt trước ERP, thấy đơn nào đã lên yêu cầu sản xuất. Mặc định tắt. | Mọi đơn thành đơn đặt trước ERP, nối yêu cầu sản xuất
+Việc Sales / Quầy: Khi công tắc bật, lập YCSX bằng nút Gợi ý từ hệ thống để đơn tự đánh dấu Đã lên YCSX; đơn có chip Đổi sau YCSX thì báo bếp rồi bấm Đã báo bếp. | Đơn đặt trước đã lên yêu cầu sản xuất chưa, đơn đổi sau khi gửi bếp
+
+## v972
+- Đặt tiêu đề và chọn chủ đề gợi ý cho bài đăng
+- Điền giúp cả bài đăng
+Mới: Dán nội dung bài đăng, bấm Điền giúp cả bài một lần: hệ thống điền tiêu đề, chủ đề, thẻ, kênh, giờ đăng, chân bài và chữ từng kênh vào các ô còn trống. | Điền giúp cả bài đăng
+Mới: Bài đăng có ô Tiêu đề riêng trên đầu nội dung như Evernote, để tìm lại bài; nút Gợi ý tiêu đề cho AI viết sẵn ba tiêu đề. | Đặt tiêu đề và chọn chủ đề gợi ý cho bài đăng
+Mới: Bài chưa có chủ đề thì hệ thống đoán sẵn tối đa ba chủ đề ngay dưới nội dung, chạm một cái là chọn. | Đặt tiêu đề và chọn chủ đề gợi ý cho bài đăng
+Việc Marketing: Bài mới thì dán nội dung, tải ảnh, bấm Điền giúp cả bài, đọc lại từng ô rồi gửi duyệt. | Điền giúp cả bài đăng
+
+## v971
+- Tăng ca: gửi, duyệt và vào tệp tính lương
+Mới: Ra ca trễ từ 30 phút thì app hỏi có làm thêm không, bấm một nút là gửi. Tới 20 giờ một tháng người phụ trách duyệt, tới 40 giờ Kế toán duyệt. Mặc định tắt. | Tăng ca: gửi, duyệt và vào tệp tính lương
+Việc Kế toán / Thu mua: Bật Cho nhân viên gửi tăng ca ở Cài đặt nhân sự, xem lại ngày lễ 2026, 2027 đã điền sẵn. | Tăng ca: gửi, duyệt và vào tệp tính lương
+Việc Sales / Quầy: Ở lại làm thêm thì chỉ chấm Ra ca lúc về thật, rồi bấm Gửi tăng ca ngay trên màn Chấm công. | Tăng ca: gửi, duyệt và vào tệp tính lương
+
+## v970
+- Lịch tự chạy mỗi tuần
+Mới: Bật Lịch tự chạy thì mỗi tuần lịch người toàn thời gian tự lặp, người chưa có ca được nhắc, tới giờ lịch tự gửi. Thiếu người mới báo người phụ trách. | Lịch tự chạy mỗi tuần
+Việc Sales / Quầy: Khi bộ phận đã quen tự nhận ca, nhờ Kế toán bật Lịch tự chạy mỗi tuần và chọn ngày giờ gửi. | Lịch tự chạy mỗi tuần
+
+## v969
+- Email gửi đi có banner theo từng loại
+- Quên mật khẩu, đặt lại mật khẩu
+Mới: Mỗi loại email app gửi đi có banner chủ đề riêng ở đầu: đơn mua hàng, thanh toán công nợ, báo giá, đặt bàn, hồ sơ nhân sự. | Email gửi đi có banner theo từng loại
+Mới: Thư đặt lại mật khẩu viết bằng tiếng Việt, có nút Đặt mật khẩu mới. | Quên mật khẩu, đặt lại mật khẩu
+
+## v968
+- Tìm ngày trống trên lịch marketing
+- Lập kế hoạch marketing theo dịp
+Mới: Lịch trong Kế hoạch marketing nhìn được cả tháng, cả quý: ngày nào đã có bài, ngày nào còn trống, còn bao nhiêu ngày trống. | Tìm ngày trống trên lịch marketing
+Mới: Bấm vào ngày trống để soạn bài, giờ hẹn điền sẵn, hoặc thêm việc vào một kế hoạch đang mở. | Tìm ngày trống trên lịch marketing
+Việc Marketing: Đầu tuần mở Kế hoạch marketing, bấm Lịch, xem các ngày viền đứt rồi soạn bài hoặc thêm việc vào. | Tìm ngày trống trên lịch marketing
+
+## v967
+- Giảm giá món trên GrabFood, ShopeeFood
+Mới: Màn Giảm giá Food App ở Khách hàng & Marketing: hệ thống xem 28 ngày bán, gợi ý món nên giảm, giảm bao nhiêu và lãi còn lại mỗi phần. | Giảm giá món trên GrabFood, ShopeeFood
+Mới: Đợt giảm nào cũng phải giám đốc duyệt rồi Marketing mới cài trên sàn; chạy xong thấy lãi hơn hay kém so với không giảm. | Giảm giá món trên GrabFood, ShopeeFood
+Việc Marketing: Mở Giảm giá Food App, chọn món ở mục Nên giảm, bấm Lập đợt giảm rồi gửi giám đốc duyệt. Duyệt xong tự cài trên app của sàn và bấm Đã cài. | Giảm giá món trên GrabFood, ShopeeFood
+
+## v966
+- Theo dõi quán đang chào bánh sỉ
+Mới: Màn Tìm khách sỉ ở Khách hàng & Marketing: ghi quán đang chào bánh, ai phụ trách, quán nói gì, tới ngày hẹn thì Zalo nhắc gọi lại. | Theo dõi quán đang chào bánh sỉ
+Việc Marketing: Mở Tìm khách sỉ, nhập các quán đang chào bánh dở, mỗi quán một ngày hẹn gọi lại. | Theo dõi quán đang chào bánh sỉ
+Việc Sales: Quán gọi hỏi mua sỉ mà chưa đăng ký thì ghi vào Tìm khách sỉ để không ai chào trùng. | Theo dõi quán đang chào bánh sỉ
+
+## v965
+- Lập kế hoạch marketing theo dịp
+- Làm việc và ghi khoản chi trong kế hoạch marketing
+- Lấy ý tưởng bài viết
+- Giao brief thiết kế cho Designer
+Mới: Viết brief chưa nghĩ ra chữ lên hình thì bấm Gợi ý chữ, AI viết sẵn ba bộ để chọn. | Giao brief thiết kế cho Designer
+Mới: Ô Kế hoạch marketing ở Khách hàng & Marketing: lịch các dịp lễ dương, âm lịch và ngày đôi, chọn dịp là ra sẵn danh sách việc kèm ngày, ai làm việc nào, trễ mấy ngày. | Lập kế hoạch marketing theo dịp
+Mới: Ngân sách của kế hoạch do giám đốc duyệt trong app, Marketing ghi khoản đã chi để biết còn bao nhiêu. | Làm việc và ghi khoản chi trong kế hoạch marketing
+Việc Marketing: Mở Kế hoạch marketing, bấm Lịch, chọn Danh sách dịp, lập kế hoạch cho dịp gần nhất rồi đổi người làm từng việc. | Lập kế hoạch marketing theo dịp
+Mới: Mục Ý tưởng trong Kế hoạch marketing: ý bài viết theo dịp sắp tới và quanh năm, lưu thêm ý của mình, bấm Viết bài là có bài nháp điền sẵn ý. | Lấy ý tưởng bài viết
+
+## v964
+- Giao brief thiết kế cho Designer
+- Nhận brief, nộp bản thiết kế
+- Góp ý và duyệt bản thiết kế
+Mới: Ô Brief thiết kế ở Khách hàng & Marketing: giao việc bài đăng, bao bì, video, in ấn cho Designer trong app, xem brief đang ở đâu, bản nào mới nhất, quá hạn mấy ngày. | Giao brief thiết kế cho Designer
+Mới: Chạm vào ảnh để ghim góp ý đúng chỗ; Designer nộp lại thì thấy góp ý nào đã sửa. | Góp ý và duyệt bản thiết kế
+Việc Marketing: Việc thiết kế mới thì mở Brief thiết kế, bấm Brief mới, không nhắn lắt nhắt qua Zalo nữa. Designer nhận và nộp bản ngay trong brief đó. | Giao brief thiết kế cho Designer
+
+## v963
+- Trang nhân sự cho Phòng Nhân sự
+- Sửa thông tin sau khi hồ sơ đã duyệt
+- Phép năm cộng dần và số phép còn lại
+- Khoá kỳ tự động và gửi tệp tính lương
+Mới: Phòng Nhân sự có trang riêng để xem nhân sự, công, phép, lịch sử sửa; hồ sơ đổi là trang tự đổi, không ai phải báo ai. | Trang nhân sự cho Phòng Nhân sự
+Mới: Nhân viên tự sửa email, nơi ở, mã số thuế ở Hồ sơ nhân sự; đổi tài khoản nhận lương thì Kế toán xác nhận. | Sửa thông tin sau khi hồ sơ đã duyệt
+Mới: Phép năm cộng mỗi tháng một ngày, tính tiếp từ số còn lại của bảng lương. | Phép năm cộng dần và số phép còn lại
+Việc Kế toán / Thu mua: Cấp người xem ở màn Trang nhân sự, xem chip Còn thiếu trước khi khoá kỳ. | Trang nhân sự cho Phòng Nhân sự
+
+## v962
+- Hỏi trợ lý hướng dẫn trong app
+- Xem câu sổ tay còn thiếu để viết bổ sung
+Mới: Trợ lý hiểu câu hỏi nói thường và tìm đúng mục sổ tay hơn. Sổ tay chưa có thì AI gợi ý nên mở màn nào, có nhãn vàng. | Hỏi trợ lý hướng dẫn trong app
+Mới: Cài đặt, Trợ lý có thêm Câu sổ tay còn thiếu: câu nhân viên hỏi mà sổ tay chưa có, đánh dấu khi đã viết. | Xem câu sổ tay còn thiếu để viết bổ sung
+
+## v961
+- Không đổi thao tác: app bớt chậm lúc chọn món ở hai chi nhánh. Máy chủ giữ thêm một bản số tab In store của trang đặt bánh ngoài bộ nhớ đệm, nên khi bộ nhớ đệm bị xoá (khoảng 8 phút một lần) máy không còn tính lại 15-60 giây ngay lúc khách mở trang, chiếm chỗ làm các nút trên app phải chờ.
+
+## v960
+- Đổi gói chức vụ và phân quyền cho nhân viên
+Mới: Chỉ Giám đốc, Chủ công ty cấp hoặc gỡ được quyền giám đốc; người quản lý người dùng không tự thêm quyền cho chính mình. | Đổi gói chức vụ và phân quyền cho nhân viên
+
+## v959
+- Duyệt hồ sơ chuyển từ iPOS
+Mới: Hồ sơ chuyển từ iPOS lưu được Tài khoản nhận lương: tên ngân hàng cũ (TPBank, Vietcombank...) tự đổi về đúng tên trong danh mục. | Duyệt hồ sơ chuyển từ iPOS
+Việc Kế toán / Thu mua: Nhân viên nào từng lưu Tài khoản nhận lương bị báo ngân hàng không có trong danh mục thì nhắc mở lại phần đó và bấm Lưu phần này. | Duyệt hồ sơ chuyển từ iPOS
+
+## v958
+- Bổ sung hồ sơ trong 30 ngày sau khi vào làm
+- Thay tệp tải nhầm khi hồ sơ đã duyệt
+- Cài đặt nhân sự: mục hồ sơ bắt buộc, ẩn và nén ảnh
+Mới: Mục hồ sơ có thêm mức Bổ sung trong 30 ngày: thiếu vẫn gửi duyệt và đi làm được, màn Chấm công cảnh báo tới khi bổ sung đủ. | Bổ sung hồ sơ trong 30 ngày sau khi vào làm
+Mới: Nhân viên quá hạn bổ sung hồ sơ hiện ở Việc cần làm của Kế toán, kèm tin Zalo 08:20. | Bổ sung hồ sơ trong 30 ngày sau khi vào làm
+Mới: Hồ sơ đã duyệt thay được tệp tải nhầm: tự thay trong 24 giờ, sau đó Kế toán bấm Cho tải lại. | Thay tệp tải nhầm khi hồ sơ đã duyệt
+Việc Kế toán / Thu mua: Mở Cài đặt nhân sự, nhóm Hồ sơ nhân sự, chọn Bổ sung trong 30 ngày cho từng mục cần, rồi bấm Lưu cài đặt. | Bổ sung hồ sơ trong 30 ngày sau khi vào làm
+
+## v957
+- Chưa chấm công được vì hồ sơ chưa xong
+- Shipper chỉ thấy vận đơn của mình
+Mới: Chấm công luôn chào đủ họ và tên, ghi đang đăng nhập tài khoản nào; hồ sơ nhân sự chưa xong thì có nút Điền hồ sơ, Sửa hồ sơ ngay trên màn. | Chưa chấm công được vì hồ sơ chưa xong
+Mới: Shipper chỉ mở được vận đơn phân công cho mình, kể cả khi có link đơn của người khác. | Shipper chỉ thấy vận đơn của mình
+
+## v956
+- In giấy cho bếp
+Mới: Máy soạn từ Yêu cầu sản xuất in Sổ kho có sẵn tồn bán thành phẩm ở phần Đếm kho buổi sáng; kế toán chọn đúng món đó rồi in phiếu cân mẻ, kèm số tờ trống. | In giấy cho bếp
+Việc Bếp / Kho: Sáng cân tủ ghi Tồn ở phần 3 Sổ kho, đánh dấu Làm hôm nay, chụp gửi kế toán; chỉ nhận phiếu cân mẻ của món đã đánh dấu. | In giấy cho bếp
+
+## v955
+- Vagabond Atelier: App AI tự làm việc theo lời dặn
+- App AI viết bài theo giọng Vagabond
+Mới: App AI mở cho mọi nhân viên, máy tự chọn nguồn hợp việc: giọng văn Vagabond, món đang bán và ảnh, sổ tay, tồn kho, doanh số theo món. | Vagabond Atelier: App AI tự làm việc theo lời dặn
+Mới: App AI viết content trả bài hoàn chỉnh có nút Chép; lời dặn thiếu thì máy hỏi lại trước khi chạy, không tốn tiền. | App AI viết bài theo giọng Vagabond
+Việc Marketing: Tạo app bằng câu như Mỗi thứ Hai viết 3 caption cho món bán chạy tuần qua, mỗi lần chạy ghi món, kênh ở ô Lần này làm gì. | App AI viết bài theo giọng Vagabond
+Việc Bếp / Kho: Tạo app Mỗi sáng liệt kê nguyên liệu sắp hết hàng để xem tồn kho mỗi sáng. | Vagabond Atelier: App AI tự làm việc theo lời dặn
+Việc Sales / Quầy: Tạo app Mỗi sáng tóm tắt món bán chạy, món bán ít 7 ngày qua; Sales đọc được doanh số gộp theo món, không có tên khách. | Vagabond Atelier: App AI tự làm việc theo lời dặn
+
+## v954
+- Tin Zalo đề nghị chi, hoàn tiền và cảnh báo kế toán tới đúng người
+Việc Kế toán / Thu mua: Giám đốc chọn người giữ mảng Tiền, Hoá đơn ở Cài đặt > Ai đã nhận tin Zalo; người lập đề nghị chi nối Zalo riêng. | Tin Zalo đề nghị chi, hoàn tiền và cảnh báo kế toán tới đúng người
+
+## v953
+- Nhân viên tự nhận ca, nhường ca
+Mới: Bộ phận bật Nhân viên tự lo lịch thì nhân viên tự nhận ca còn thiếu người và tự nhường ca cho đồng nghiệp hôm đó chưa có ca, không ai phải duyệt. Mặc định tắt. | Nhân viên tự nhận ca, nhường ca
+Việc Sales / Quầy: Chọn một bộ phận thử trước, nhờ Kế toán bật Nhân viên tự lo lịch ở Cài đặt nhân sự. Ca phải khai số người cần mới tự nhận được. | Nhân viên tự nhận ca, nhường ca
+
+## v950
+- Xếp lịch cả tuần trên một trang, xem từng giờ
+Mới: Xếp lịch có cách xem Cả tuần: mỗi người một dòng, bảy ngày trên một trang, thấy tổng giờ từng người; chạm ngày để xem từng giờ có mấy người. | Xếp lịch cả tuần trên một trang, xem từng giờ
+Việc Sales / Quầy: Người xếp lịch mở Xếp lịch, bấm Cả tuần để cân ca giữa mọi người rồi gửi một lần. Khai số người cần lúc 10h, 15h, 19h ở điểm làm thì giờ thiếu người mới tô đỏ. | Xếp lịch cả tuần trên một trang, xem từng giờ
+
+## v948
+- Xếp lịch làm việc theo tuần
+Mới: Xếp lịch đang chọn Tất cả bộ phận vẫn Gửi lịch cả tuần, Chép tuần trước, Nhận hết được, không phải vào từng bộ phận. | Xếp lịch làm việc theo tuần
+Việc Sales / Quầy: Người xếp lịch chọn Tất cả, xếp xong bấm Gửi lịch cả tuần một lần cho mọi bộ phận của điểm mình. | Xếp lịch làm việc theo tuần
 
 ## v940
 - Lên đơn event, tea break có chi tiết gói

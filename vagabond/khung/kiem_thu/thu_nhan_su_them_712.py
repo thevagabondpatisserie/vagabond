@@ -228,7 +228,7 @@ def _phep():
 	la("không giới hạn thì không chặn", gui(cd, tu_do), "")
 	py = _doc("yeu_cau_ns.py")
 	la("màn gửi, kiểm lúc gửi và màn duyệt cùng gọi phep_loai", py.count("phep_loai("), 4)
-	la("không còn chỗ nào tự tính số còn", py.count("_da_nghi("), 4)
+	la("không còn chỗ nào tự tính số còn", py.count("_da_nghi("), 5)  # v944: thêm một chỗ đếm ngày chờ duyệt của cách cộng mỗi tháng, vẫn trong phep_loai
 	dung("Cài đặt có hai công tắc và lưu cả hai", all(x in _doc("public", "js", "bep", "91-cai-dat-cham-cong.js") for x in (
 		"cdcBat('chan_het_phep'", "cdcBat('chan_vuot_thang'", "chan_het_phep: st.chan_het_phep", "chan_vuot_thang: st.chan_vuot_thang")))
 

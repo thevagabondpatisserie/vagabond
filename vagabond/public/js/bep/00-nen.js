@@ -179,6 +179,20 @@ html.ui-b .hd-luoi .hd-chip.hd-do.on{background:#d93a2f;border-color:#d93a2f;col
 /* v700 (Codex #631 UI105): nhãn dài hơn cả hàng thì xuống dòng trong chip, không bị thẻ cha cắt. Chip vừa hàng giữ một dòng. */
 .chip{white-space:normal;overflow-wrap:anywhere}
 .chip:focus-visible{outline:2px solid #0B7C93;outline-offset:2px}
+/* v952: chip lọc gom một hàng (locGon, phần 15). */
+.lcg{width:100%;min-width:0}
+.lcg-h{display:flex;flex-direction:row;flex-wrap:nowrap;gap:7px;overflow-x:auto;padding:2px 0;align-items:center}
+.lcg-c{display:contents}
+#vgb .posc.lcg-n,.sh .posc.lcg-n,html.ui-b .posc.lcg-n{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;max-width:260px;padding:0 12px!important;border:1.5px solid #d7dce5;border-radius:999px;background:#fff;color:#374151;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap!important}
+#vgb .posc.lcg-n.posc-on,.sh .posc.lcg-n.posc-on{background:#0d9488;border-color:#0d9488;color:#fff;font-weight:800}
+.lcg-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lcg-m{flex:none;transition:transform .15s}
+.lcg-n[aria-expanded=true]{outline:2px solid #0B7C93;outline-offset:-2px}
+.lcg-n[aria-expanded=true] .lcg-m{transform:rotate(180deg)}
+.lcg-o{margin-top:9px;padding-top:11px;border-top:1px solid #e3e6ea}
+.lcg-o[hidden]{display:none!important}
+.lcg-o>div:not(.lcg-tu),.lcg-o .cuon-ngang,.lcg-o .chips{flex-wrap:wrap!important;overflow:visible!important}
+.lcg-o .chips,.lcg-o .cuon-ngang{padding:0!important;margin:0!important}
 .chip.on{background:#50DBF2;border-color:#50DBF2;color:#05323C}
 .srch{display:flex;align-items:center;gap:9px;background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(20,25,40,.07)}
 .srch input{flex:1;border:0;outline:0;font-size:16px;background:transparent;min-width:0}
@@ -599,6 +613,54 @@ function tienGo(el) {
   try { el.setSelectionRange(i, i); } catch (e) { }
 }
 
+/* Ô SỐ LƯỢNG (anh Việt 23/12/2026: ô ghi "24000" cạnh chữ "48.000" là khó đọc, dễ gõ dư
+   một số 0). Khác ô tiền ở chỗ có số lẻ: dấu chấm ngăn hàng nghìn, dấu phẩy là số lẻ, y như
+   `num()`. Khai `data-sl="1"` (nhận số lẻ) hoặc `data-sl="nguyen"`; máy tự chấm khi gõ.
+   Vẽ giá trị bằng `slChuoi()`, đọc lại bằng `slDoc()`. */
+function slDoc(v) {
+  var s = String(v == null ? '' : v).replace(/\s/g, '');
+  if (s === '') return null;
+  if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.');
+  else if (/^[1-9]\d{0,2}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  return /^(\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : NaN;
+}
+function slCham(s) {
+  var p = s.split(',');
+  p[0] = p[0].replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+$)/g, '.');
+  return p.length > 1 ? p[0] + ',' + p.slice(1).join('') : p[0];
+}
+function slChuoi(n) {
+  if (n == null || n === '' || isNaN(n)) return '';
+  return slCham(String(Math.round(Number(n) * 1000) / 1000).replace('.', ','));
+}
+function slGo(el, kieu) {
+  var cu = String(el.value || ''), truoc = el.__sl == null ? String(el.defaultValue || '') : el.__sl;
+  var vt = el.selectionStart == null ? cu.length : el.selectionStart, nguyen = el.getAttribute('data-sl') === 'nguyen';
+  var dan = /Paste|Drop|Replacement/.test(kieu || '');
+  /* Có chữ lạ thì để nguyên cho màn báo viền đỏ, không lặng lẽ bỏ chữ. */
+  if (/[^\d.,\s]/.test(cu)) { el.__sl = cu; return; }
+  var s = cu, them = cu.length - truoc.length;
+  if (nguyen) s = s.replace(/[^\d]/g, '');
+  /* Bàn phím điện thoại tiếng Anh chỉ có dấu chấm: chấm vừa GÕ là số lẻ, vì dấu ngăn hàng
+     nghìn luôn do máy chèn. Dán cả cụm thì đoán theo cách viết. */
+  else if (!dan && them === 1 && s.charAt(vt - 1) === '.') s = (s.slice(0, vt - 1).replace(/\./g, '') + ',' + s.slice(vt).replace(/\./g, ''));
+  else if ((dan || them > 1) && s.indexOf(',') < 0 && !isNaN(slDoc(s))) s = String(slDoc(s) == null ? '' : slDoc(s)).replace('.', ',');
+  else s = s.replace(/[.\s]/g, '');
+  var dau = s.indexOf(',');
+  if (dau >= 0) s = s.slice(0, dau + 1) + s.slice(dau + 1).replace(/,/g, '');
+  var moi = slCham(s), dem = (cu.slice(0, vt).match(/[\d,]/g) || []).length;
+  if (!nguyen && !dan && them === 1 && cu.charAt(vt - 1) === '.') dem++;
+  el.__sl = moi;
+  if (moi === cu) return;
+  var cuoi = vt >= cu.length;
+  el.value = moi;
+  if (el.selectionStart == null) return;
+  var i = 0;
+  if (cuoi) i = moi.length;
+  else for (var d = 0; i < moi.length && d < dem; i++) if (moi.charAt(i) !== '.') d++;
+  try { el.setSelectionRange(i, i); } catch (e) { }
+}
+
 /* Một lần gắn cho cả app. Bắt ở tầng document nên màn nào vẽ ra sau cũng
    được hưởng, không phải nhớ gắn lại sau mỗi lần vẽ lại. */
 document.addEventListener('input', function (e) {
@@ -610,6 +672,7 @@ document.addEventListener('input', function (e) {
   if ((t.classList && t.classList.contains('tien')) || t.getAttribute('data-tien') === '1') {
     tienGo(t);
   }
+  if (t.getAttribute('data-sl')) slGo(t, e.inputType);
 }, true);
 function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 /* KHACH TREN MOT DON: MOT CHO DOC, MOI MAN DUNG CHUNG.
@@ -1379,6 +1442,9 @@ function vgbGiuTieuDiem(cu) {
     if (dangO && dangO !== document.body && dangO.isConnected) return;
     var d = hopNutThay(cu);
     if (!d) return;
+    /* v952: chip vừa chọn nằm trong ô đã thu lại thì tiêu điểm về chip gọn của bộ lọc đó. */
+    var oThu = d.closest ? d.closest('[data-lcgo]') : null;
+    if (oThu && oThu.hasAttribute('hidden')) d = oThu.parentNode.querySelector('[data-lcgn="' + oThu.getAttribute('data-lcgo') + '"]') || d;
     /* v707: nút vừa bấm mở một hộp thì để tiêu điểm cho hộp, không kéo về nút nằm dưới hộp. */
     var ov = typeof hopTren === 'function' ? hopTren() : null;
     if (ov && !ov.contains(d)) return;

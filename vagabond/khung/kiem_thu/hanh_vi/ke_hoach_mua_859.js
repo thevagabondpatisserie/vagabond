@@ -30,6 +30,8 @@ var g = {
   window: { innerWidth: 390 }, Math: Math, Number: Number, String: String, Object: Object, isNaN: isNaN
 };
 vm.createContext(g);
+var NEN = require('fs').readFileSync(require('path').resolve(__dirname, '../../../public/js/bep/00-nen.js'), 'utf8');
+['slDoc', 'slCham', 'slChuoi'].forEach(function (t) { vm.runInContext(layHam(NEN, t), g); });
 ['khmGiuSua', 'khmSoMua', 'khmTien', 'khmSeMua', 'khmDonViMua', 'khmChip', 'khmKhoaLoc', 'khmDsLoc', 'khmLoc', 'khmDocSo', 'khmSt', 'khmChips',
   'khmDsNhac', 'khmTomTatNhap', 'khmLaRong', 'khmDuocNhapDb', 'khmChuHao', 'khmChuCan', 'khmNutHao', 'khmTheNvl', 'khmTheDb', 'khmOTen', 'khmBang'].forEach(function (t) { vm.runInContext(layHam(SRC, t), g); });
 vm.runInContext(layHam(SRC72, 'dxTomTatExcel'), g);

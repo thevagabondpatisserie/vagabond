@@ -8,7 +8,11 @@ var DS = { message: { ds: [
   { ma: 'BTPB90003', ten: 'Mứt dứa Mẫu', nhom: 'M' },
   { ma: 'BTPB90004', ten: 'Dough croissant Mẫu', nhom: 'D' }] } };
 var DU = { 'vagabond.giay_bep.danh_sach_btp': DS,
-  'vagabond.giay_bep.tom_tat_ycsx': { message: { so_phieu: 7, so_mon: 42, chac: 40, nho: 32, khong: 0, trong: 0 } } };
+  'vagabond.giay_bep.tom_tat_ycsx': { message: { so_phieu: 7, so_mon: 42, chac: 2, nho: 2, khong: 3, trong: 3, ds: [
+    { ma: 'BTPB90001', ten: 'Cốt bánh vani Mẫu', can: 1250, me: 2000, chac: 1 },
+    { ma: 'BTPB90002', ten: 'Kem phô mai Mẫu', can: 900, me: 1500, chac: 1 },
+    { ma: 'BTPB90003', ten: 'Mứt dứa Mẫu', can: 60, me: 800, chac: 0 },
+    { ma: 'BTPB90004', ten: 'Dough croissant Mẫu', can: 120, me: 3000, chac: 0 }] } } };
 async function moMan(t) {
   await t.click('.gt[data-nhom="SX"]'); await t.waitForSelector('[data-go="INGIAY"]'); await t.click('[data-go="INGIAY"]');
   await t.waitForSelector('#igChon'); await t.waitForTimeout(300);
@@ -25,5 +29,8 @@ module.exports = [
   m('929-3-chon', async function (t) { await moMan(t); await t.click('#igChon'); await t.waitForSelector('.shi'); }),
   m('929-4-da-chon', async function (t) { await moMan(t); await chon(t, 'BTPB90001'); await chon(t, 'BTPB90003');
     await t.evaluate(function () { var e = document.getElementById('igInSan'); if (e) e.scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(300); }),
-  m('929-5-may-soan', async function (t) { await moMan(t); await t.click('#igYcSoan'); await t.waitForSelector('[data-igyc]'); })
+  m('929-5-may-soan', async function (t) { await moMan(t); await t.click('#igYcSoan'); await t.waitForSelector('[data-igyc]'); }),
+  m('942-1-chon-mon', async function (t) { await moMan(t); await t.click('#igYcSoan'); await t.waitForSelector('[data-igycmon]');
+    await t.click('[data-igycmon="BTPB90001"]'); await t.click('[data-igycmon="BTPB90003"]'); await t.click('[data-igyctrong="10"]');
+    await t.evaluate(function () { document.querySelector('[data-igycmon]').scrollIntoView({ block: 'start' }); }); await t.waitForTimeout(300); })
 ];

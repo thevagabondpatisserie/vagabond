@@ -118,6 +118,8 @@ class _San:
 		chen() mô phỏng lượt khác commit xong trong lúc lượt này chờ khoá."""
 		import re
 		import sqlite3
+		if "tabVagabond Lo Chi" in cau:
+			return []  # hồ sơ tiện ích của ca không nằm trong lô chi nào (v976)
 		if self.chen:
 			self.chen(self)
 		self.cau_khoa.append("for update" in cau)

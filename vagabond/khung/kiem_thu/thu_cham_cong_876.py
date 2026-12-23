@@ -112,9 +112,9 @@ def _cau_wifi():
 	la("lúc mở màn: Wifi và vị trí xám", [(x["k"], x["ok"]) for x in m if x["k"] in ("wifi", "vi_tri")], [("wifi", None), ("vi_tri", None)])
 	k2 = cc.kiem_dieu_kien(cd, [A], "192.0.2.99", *_gan(A), "dung", dy)
 	la("đúng vị trí thì chấm được", (k2["chan"], k2["cho_duyet"], k2["diem"]), ("", 0, "a"))
-	k3 = cc.kiem_dieu_kien(dict(cd, kiem="wifi"), [A], "192.0.2.99", None, None, "dung", dy)
-	w3 = [x for x in k3["dk"] if x["k"] == "wifi"][0]
-	dung("chỉ Wifi: câu cũ", "Kết nối rồi bấm lại" in w3["cach"])
+	for cho, cau in ((0, cc.CAU_CHAN_WIFI), (1, cc.CAU_NOI_WIFI)):
+		k3 = cc.kiem_dieu_kien(dict(cd, kiem="wifi", ngoai_vi_tri_cho_duyet=cho), [A], "192.0.2.99", None, None, "dung", dy)
+		la("chỉ Wifi: câu theo cài đặt chặn hay chờ duyệt (v978)", [x["cach"] for x in k3["dk"] if x["k"] == "wifi"], [cau])
 	la("chỉ Wifi: lúc mở màn vẫn đỏ", [x["ok"] for x in cc.dk_luc_mo_man(k3["dk"]) if x["k"] == "wifi"], [0])
 
 

@@ -1475,7 +1475,7 @@ def _gui_mail_lo(lo, ten_ctkm, ds_ma, email, gui_cho, han):
 
 		e = _tk.h
 		than = (
-			_tk.doan("Chào anh chị,")
+			_tk.doan("Kính chào Quý khách,")
 			+ _tk.doan(
 				"Đây là danh sách <b>%d mã ưu đãi</b> của chương trình <b>%s</b> tại %s."
 				% (len(ds_ma), e(ten_ctkm or ""), _tk.TEN_TIEM)
@@ -1492,7 +1492,7 @@ def _gui_mail_lo(lo, ten_ctkm, ds_ma, email, gui_cho, han):
 			)
 			+ _tk.doan("Danh sách mã đầy đủ nằm trong tệp CSV đính kèm thư này.", cach=0)
 		)
-		noi_dung = _tk.khung("%d mã ưu đãi cho anh chị" % len(ds_ma), than, chan="khach", nhan="Ưu đãi")
+		noi_dung = _tk.khung("%d mã ưu đãi cho Quý khách" % len(ds_ma), than, chan="khach", nhan="Ưu đãi", banner="ma_uu_dai")
 		frappe.sendmail(
 			recipients=[email],
 			subject="[The Vagabond] %d mã ưu đãi - %s" % (len(ds_ma), ten_ctkm or ""),

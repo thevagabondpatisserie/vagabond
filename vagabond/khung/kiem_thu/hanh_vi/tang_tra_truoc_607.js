@@ -800,6 +800,7 @@ function chuTrongKhoi(k) { return k.tl.getElementById('pbTgForm').innerHTML; }
       'function posChipNut(a, t) { return "<button " + a + ">" + t + "</button>"; }',
       'function api(m, a) { return __mc.api(m, a); }',
     ].join('\n'), Object.assign(g, { __mc: mc }));
+    vm.runInContext(doc('10-bill-quay.js').match(/function pbSoMoi\(q\) \{[\s\S]*?\n\}/)[0], g);
     vm.runInContext(doc('13-khuyen-mai.js'), g);
     return { g: g, mc: mc };
   }

@@ -1,4 +1,4 @@
-"""Ca bench v951: chức danh trong từng bộ phận trên ERPNext thật (anh Việt 22/12/2026).
+"""Ca bench v997: chức danh trong từng bộ phận trên ERPNext thật (anh Việt 22/12/2026).
 
 Bộ phận, nhân viên, ứng viên và tên chức danh đều là dữ liệu giả của ca (tên chức danh có mã riêng của lượt chạy);
 không đọc, không sửa bản ghi thật.
@@ -12,6 +12,7 @@ import frappe
 from vagabond import bo_phan_ns as bpn
 from vagabond import chuc_danh_ns as cv
 from vagabond import ho_so_nhan_su as hs_m
+from vagabond import lich_su_ns as ls
 from vagabond import onboard as ob
 from vagabond import thu_viec as tv
 from vagabond.bo_phan_nguoi import ten_ngan_bo_phan
@@ -23,6 +24,14 @@ from vagabond.khung.kiem_that.thu_onboard_699 import _du, _ung_vien
 
 def _cd(nv):
 	return frappe.db.get_value("Employee", nv, "designation") or ""
+
+
+def _lich_su(nv):
+	"""Các lần đổi chức danh của một người theo thứ tự, [(trước, sau)]."""
+	ds = frappe.get_all(ls.DT, filters={"nhan_vien": nv, "muc": "chuc_danh"}, fields=["name", "cu", "moi"], order_by="creation asc, name asc")
+	for x in ds:
+		nen._DA_TAO.append((ls.DT, x.name))
+	return [(x.cu or "", x.moi or "") for x in ds]
 
 
 def _luu(bp, k, goc, ds, nguoi=None):
@@ -43,7 +52,7 @@ def _chan(viec, mo_ta):
 		frappe.clear_messages()
 
 
-@ca("v951 chức danh trên ERPNext thật: khai, chọn cho người, đổi tên cho nhau, sửa dấu, bỏ; bộ phận khác dùng chung tên không đổi; chuyển bộ phận thì về trống; app bản cũ lưu không mất chức danh; quyền không đổi")
+@ca("v997 chức danh trên ERPNext thật: khai, chọn cho người, đổi tên cho nhau, sửa dấu, bỏ; bộ phận khác dùng chung tên không đổi; chuyển bộ phận thì về trống; app bản cũ lưu không mất chức danh; quyền không đổi")
 def _chuc_danh():
 	tag = uuid.uuid4().hex[:5]
 	hs, nv, bp, _ho = _nguoi("CV" + tag, 2)
@@ -82,9 +91,23 @@ def _chuc_danh():
 	la("chuyển lại", _cd(nv[0]), c)
 	_luu(bp2, hai, [co_dau, c], [])
 	la("bỏ chức danh thì người đang giữ về trống", [_cd(x) for x in nv + nv2], ["", "", ""])
+	la("lịch sử hồ sơ đủ từng lần đổi, sửa dấu và lưu lại không đổi thì không ghi", _lich_su(nv[0]), [("", a), (a, b), (b, ""), ("", c), (c, "")])
 
 
-@ca("v951 đổi tên bộ phận trên ERPNext thật: danh mục chức danh và chức danh của người đi theo tên mới")
+@ca("v997 trang nhân sự trên ERPNext thật: cột chức vụ ghi chức danh đang chọn; chưa chọn thì ghi như trước")
+def _trang_nhan_su():
+	from vagabond import bang_ns
+	from vagabond import cham_cong as cc
+	tag = uuid.uuid4().hex[:5]
+	hs, nv, bp, _ho = _nguoi("CN" + tag, 2)
+	a = "Quay dung %s" % tag
+	_luu(bp, ["E:" + x for x in nv], [], [("", a)], {"E:" + nv[0]: a})
+	ds = {n["nhan_vien"]: n for n in bang_ns.du_lieu(str(cc._hom_nay())[:7], chi_ma=[], chi_nv=nv)["nguoi"]}
+	la("chức danh, và cấp quản lý khi chưa chọn", [ds[x]["chuc_vu"] for x in nv], [a, frappe.db.get_value(hs_m.DT, hs[1], "chuc_vu") or ""])
+	_lich_su(nv[0])
+
+
+@ca("v997 đổi tên bộ phận trên ERPNext thật: danh mục chức danh và chức danh của người đi theo tên mới")
 def _doi_ten_bo_phan():
 	from vagabond import cham_cong as cc
 	tag = uuid.uuid4().hex[:5]
@@ -93,13 +116,13 @@ def _doi_ten_bo_phan():
 	_luu(bp, k, [], [("", a)], {k[0]: a})
 	tho = {"tho": {"bo_phan": {}}}
 	with um.patch.object(cc, "_cd_tho", lambda: tho["tho"]), um.patch.object(cc, "_ghi_cd", lambda cu, m: tho.update(tho=m)):
-		r = bpn._luu_khoa(bp, "KT951 Đổi %s" % tag, k, 1, k, {"goc": [a], "ds": [{"cu": a, "ten": a}], "nguoi": {}})
+		r = bpn._luu_khoa(bp, "KT997 Đổi %s" % tag, k, 1, k, {"goc": [a], "ds": [{"cu": a, "ten": a}], "nguoi": {}})
 	nen._DA_TAO.append(("Department", r["ma"]))
 	dung("mã mới", r["ma"] != bp)
 	la("chức danh đi theo", (cv.cua_bo_phan(r["ma"]), cv.cua_bo_phan(bp), _cd(nv[0])), ([a], [], a))
 
 
-@ca("v951 onboard trên ERPNext thật: bộ phận đã khai chức danh thì đề xuất chức danh lạ bị chặn, chọn đúng thì lưu; tạo hồ sơ Nhân viên có sẵn chức danh")
+@ca("v997 onboard trên ERPNext thật: bộ phận đã khai chức danh thì đề xuất chức danh lạ bị chặn, chọn đúng thì lưu; tạo hồ sơ Nhân viên có sẵn chức danh")
 def _onboard():
 	tag = uuid.uuid4().hex[:5]
 	bp, a = _bo_phan_rieng("CO" + tag), "Thu kho %s" % tag

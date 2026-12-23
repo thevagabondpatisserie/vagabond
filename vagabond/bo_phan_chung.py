@@ -113,3 +113,9 @@ def nhom_tin(ma):
 	if not r:
 		return None
 	return chon_nhom_tin(r.get(O_NHOM_TIN), r.get("name"))
+
+
+def khoa(ma):
+	"""Khoá một bộ phận tới hết giao dịch, để hai người cùng bộ phận không ghi chồng nhau (nhận ca, nhường ca)."""
+	import frappe
+	frappe.db.sql("select name from `tabDepartment` where name=%s for update", ma)

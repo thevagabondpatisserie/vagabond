@@ -37,10 +37,17 @@ Bàn giao ghi màn đã kiểm, vai, SHA, kích thước, ảnh có CSS và ph�
 PR chỉ tài liệu ghi cổng giao diện không áp dụng. Sau triển khai áp mục 2c.6
 và chuẩn bị bản tin việc cần làm theo bộ phận cho anh Việt.
 
+Chạy một lần trên bản cuối, theo mục "Kiểm thử: đủ, không lặp" của [luật gốc](/AGENTS.md):
+
 ```
-python3 vagabond/khung/kiem_thu/chay.py -im
-python3 dung_app_bep.py --kiem
-sh kiem_truoc_deploy.sh
+mkdir -p /tmp/chanreq && printf 'raise ImportError("gia lap CI")\n' > /tmp/chanreq/requests.py
+PYTHONPATH=/tmp/chanreq sh kiem_truoc_deploy.sh
+```
+
+Trong lúc làm, chạy vài ca liên quan (vài giây, thay tên mô đun ca kiểm):
+
+```
+python3 -B -c "from vagabond.khung.kiem_thu import nen; nen.gia_lap(); from vagabond.khung.kiem_thu import thu_dem_nhom_769; import sys; sys.exit(1 if nen.chay_het(im=1) else 0)"
 ```
 
 PR đụng trang khách (web_vue, www, web_order, trang/banh.html) chạy thêm hai
@@ -49,14 +56,6 @@ bộ mà chay.py không gồm nhưng CI có (bài học v663):
 ```
 node cong_cu/kiem_web_vue_dom.cjs
 python3 cong_cu/ra_nut_web.py
-```
-
-Và giả lập CI tay không, vì máy chạy CI không có sẵn `requests`:
-
-```
-mkdir -p /tmp/chanreq
-printf 'raise ImportError("gia lap CI")\n' > /tmp/chanreq/requests.py
-PYTHONPATH=/tmp/chanreq python3 vagabond/khung/kiem_thu/chay.py -im
 ```
 
 <!-- Chuyển nguyên văn ngày 22/11/2026 (PR luật gọn), từ CLAUDE.md dòng 276 tới 289. Luật gốc: [AGENTS.md](/AGENTS.md). -->

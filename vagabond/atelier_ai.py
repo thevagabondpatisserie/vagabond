@@ -31,17 +31,47 @@ VIEC_NK_LUU = "Lưu"
 
 
 def cong_cu_duoc(nguoi=None):
-	"""Công cụ người này được dùng, đọc vai thật mỗi lần gọi."""
+	"""Công cụ người này được dùng, đọc vai thật mỗi lần gọi. v941: thêm nguồn cho mọi bộ phận; mỗi nguồn
+	theo quyền đọc doctype của chính nó, không mở rộng quyền ai."""
 	nguoi = nguoi or frappe.session.user
-	ra = []
+	ra = set()
+	if at.la_noi_bo(nguoi):
+		# Giọng văn và sổ tay là tài liệu chung của nhân viên (màn Sổ tay mở cho mọi nhân viên).
+		ra.update(("giong_van", "so_tay"))
 	if frappe.has_permission("Item", "read", user=nguoi):
-		ra.append("mat_hang")
+		ra.update(("mon", "mat_hang"))
+	if frappe.has_permission("Bin", "read", user=nguoi):
+		ra.add("ton_kho")
+	if _cty_doanh_so(nguoi) is not False:
+		ra.add("doanh_so")
 	if frappe.has_permission("Supplier", "read", user=nguoi):
-		ra.append("ncc")
+		ra.add("ncc")
 	if at.duoc_phan_he("thu_mua", nguoi) and frappe.has_permission("Supplier Quotation", "read", user=nguoi):
-		ra.append("bao_gia")
-	ra.append("web")
-	return ra
+		ra.add("bao_gia")
+	ra.add("web")
+	return [k for k in ai.CONG_CU if k in ra]
+
+
+# Quyền người dùng (User Permission) giới hạn hoá đơn bán theo các loại này thì doanh số gộp không lọc
+# đúng được: không mở nguồn doanh số cho người đó. Giới hạn theo Công ty thì lọc theo công ty được xem.
+_GIOI_HAN_HD_BAN = ("Customer", "Sales Invoice", "Warehouse", "Cost Center", "POS Profile", "Branch", "Territory",
+	"Customer Group", "Sales Person", "Project")
+
+
+_VAI_SALES_DOANH_SO = {"Sales User", "Sales Manager"}
+
+
+def _cty_doanh_so(nguoi):
+	"""False: không đọc được doanh số. None: đọc mọi công ty. list: chỉ các công ty này."""
+	# Sales đọc doanh số GỘP THEO MÓN dù vai gốc không mở Hoá đơn bán (anh Việt 22/12/2026). Câu SQL không có cột khách.
+	if not frappe.has_permission("Sales Invoice", "read", user=nguoi) and not (_VAI_SALES_DOANH_SO & set(frappe.get_roles(nguoi))):
+		return False
+	from frappe.permissions import get_user_permissions
+	up = get_user_permissions(nguoi) or {}
+	if any(up.get(k) for k in _GIOI_HAN_HD_BAN):
+		return False
+	cty = [x.get("doc") for x in (up.get("Company") or []) if x.get("doc")]
+	return cty or None
 
 
 def _tran():
@@ -55,8 +85,8 @@ def _tran():
 def _goi_cau_hinh(ch, nguoi=None):
 	duoc = cong_cu_duoc(nguoi)
 	tran_app, tran_tiem = _tran()
-	return {"cau_hinh": ch, "mo_ta": ai.mo_ta(ch),
-		"cong_cu": [{"k": k, "ten": v["ten"], "giai": v["giai"], "duoc": k in duoc} for k, v in ai.CONG_CU.items()],
+	return {"cau_hinh": ch, "mo_ta": ai.mo_ta(ch), "hoi": ai.hoi_lai(ch.get("loi_dan")) + ai.hoi_lich(ch.get("loi_dan")),
+		"cong_cu": [{"k": k, "ten": v["ten"], "giai": v["giai"], "nhom": v["nhom"], "duoc": k in duoc} for k, v in ai.CONG_CU.items()],
 		"lich": [{"k": k, "ten": v["ten"], "giai": v["giai"]} for k, v in ai.LICH.items()],
 		"tran_app": tran_app, "tran_tiem": tran_tiem, "uoc": _uoc(ch)}
 
@@ -89,7 +119,7 @@ def _mo_hinh():
 def xem_truoc(cau=None, cau_hinh=None):
 	"""Bản xem trước App AI từ câu (lần đầu) hoặc từ cấu hình người đang chỉnh trên màn. Không lưu gì."""
 	at._chan_neu_tat()
-	at._chan_quyen("thu_mua")
+	at._chan_quyen(ai.PHAN_HE)
 	nhap = at._doc_json(cau_hinh)
 	if isinstance(nhap, dict):
 		ch, loi = ai.kiem_cau_hinh(nhap)
@@ -99,7 +129,7 @@ def xem_truoc(cau=None, cau_hinh=None):
 			frappe.throw("Bạn nói hoặc gõ việc app cần làm.")
 		ch = ai.mac_dinh(cau)
 		duoc = cong_cu_duoc()
-		ch["cong_cu"] = [k for k in ch["cong_cu"] if k in duoc] or [k for k in ("mat_hang", "ncc") if k in duoc]
+		ch["cong_cu"] = [k for k in ch["cong_cu"] if k in duoc] or [k for k in ai.CONG_CU_MAC_DINH if k in duoc] or ["web"]
 		ch, loi = ai.kiem_cau_hinh(ch)
 	ra = _goi_cau_hinh(ch)
 	ra["hoi_lai"] = loi
@@ -110,7 +140,7 @@ def xem_truoc(cau=None, cau_hinh=None):
 def luu(cau_hinh=None, cau_goc=None, name=None):
 	"""Lưu App AI của chính người đang đăng nhập. Cấu hình kiểm lại toàn bộ, kể cả quyền từng công cụ."""
 	cd = at._chan_neu_tat()
-	at._chan_quyen("thu_mua")
+	at._chan_quyen(ai.PHAN_HE)
 	nguoi = frappe.session.user
 	sach, loi = ai.kiem_cau_hinh(at._doc_json(cau_hinh) or {}, duoc=cong_cu_duoc(nguoi))
 	if loi:
@@ -144,7 +174,7 @@ def luu(cau_hinh=None, cau_goc=None, name=None):
 def _goi_lan(r, chi_trang_thai=False):
 	ra = {"name": r.name, "trang_thai": r.trang_thai, "theo_lich": bool(r.get("theo_lich")),
 		"bat_dau": str(r.bat_dau or ""), "xong_luc": str(r.xong_luc or ""), "tien": int(round(float(r.tien_that or 0))),
-		"loi": r.loi or "", "da_xem": bool(r.da_xem)}
+		"loi": r.loi or "", "da_xem": bool(r.da_xem), "lan_nay": r.get("lan_nay") or ""}
 	if not chi_trang_thai:
 		try:
 			ra["ket_qua"] = json.loads(r.ket_qua or "null")
@@ -155,7 +185,7 @@ def _goi_lan(r, chi_trang_thai=False):
 
 def _lan_cua(app, nguoi, n=10):
 	return frappe.get_all(DT_LAN, filters={"app": app, "nguoi": nguoi},
-		fields=["name", "trang_thai", "theo_lich", "bat_dau", "xong_luc", "tien_that", "loi", "da_xem", "ket_qua"],
+		fields=["name", "trang_thai", "theo_lich", "bat_dau", "xong_luc", "tien_that", "loi", "da_xem", "ket_qua", "lan_nay"],
 		order_by="creation desc", limit_page_length=n)
 
 
@@ -226,9 +256,13 @@ def _dem_chay_hom_nay(nguoi):
 
 
 @frappe.whitelist(methods=["POST"])
-def chay(name=None):
+def chay(name=None, lan_nay=None, bo_hoi=0):
 	"""Bấm Chạy ngay: xếp một lần chạy nền bằng quyền của người bấm. Đang có lần chạy của người này
-	cho app này thì trả lần đó, không xếp thêm (bấm hai lần)."""
+	cho app này thì trả lần đó, không xếp thêm (bấm hai lần).
+
+	v941: lan_nay là ô "Lần này làm gì" (dặn thêm cho riêng lần chạy này). Lời dặn còn thiếu điều cần biết
+	(ai.hoi_lai) mà ô này trống thì trả {"hoi": [...]}, KHÔNG xếp lần chạy, không tốn tiền; bo_hoi=1 là người
+	dùng bấm chạy luôn để AI tự chọn."""
 	at._chan_neu_tat()
 	doc, _la_chu = at._app_dung_duoc(name)
 	if doc.loai != ai.LOAI or doc.trang_thai != at.TT_DUNG:
@@ -237,6 +271,13 @@ def chay(name=None):
 	_sach, loi = ai.kiem_cau_hinh(at._cau_hinh(doc), duoc=cong_cu_duoc(nguoi))
 	if loi:
 		frappe.throw("Chưa chạy được: " + " ".join(loi))
+	lan_nay, loi_ln = ai.kiem_lan_nay(lan_nay)
+	if loi_ln:
+		frappe.throw(loi_ln)
+	if not lan_nay and not frappe.utils.cint(bo_hoi):
+		hoi = ai.hoi_lai(_sach["loi_dan"])
+		if hoi:
+			return {"hoi": hoi}
 	at._khoa_nguoi(nguoi)
 	for r in frappe.get_all(DT_LAN, filters={"app": doc.name, "nguoi": nguoi, "trang_thai": ai.TT_CHAY},
 			fields=["name", "trang_thai", "bat_dau", "chay_luc", "loi"], limit_page_length=5):
@@ -246,7 +287,7 @@ def chay(name=None):
 	if _dem_chay_hom_nay(nguoi) >= ai.TOI_DA_CHAY_NGAY:
 		frappe.throw("Hôm nay bạn đã chạy App AI đủ %d lần. Mai chạy tiếp." % ai.TOI_DA_CHAY_NGAY, title="Hết lượt")
 	_can_khoa_ai()
-	lan = _tao_lan(doc, nguoi, theo_lich=0)
+	lan = _tao_lan(doc, nguoi, theo_lich=0, lan_nay=lan_nay)
 	at._ghi_nk(VIEC_NK_CHAY, app=doc.name, ket_qua="Chạy ngay")
 	frappe.enqueue("vagabond.atelier_ai.chay_nen", queue="long", timeout=900, enqueue_after_commit=True, lan=lan)
 	return {"lan": lan, "da_co": False}
@@ -258,10 +299,10 @@ def _can_khoa_ai():
 		frappe.throw("Chưa có khoá AI trong Cài đặt (ô khoá Trợ lý) nên App AI chưa chạy được. Báo quản trị hệ thống.")
 
 
-def _tao_lan(doc, nguoi, theo_lich, ky=""):
+def _tao_lan(doc, nguoi, theo_lich, ky="", lan_nay=""):
 	luc = now_datetime()
 	d = frappe.get_doc({"doctype": DT_LAN, "app": doc.name, "nguoi": nguoi, "thang": ai.thang_cua(luc),
-		"trang_thai": ai.TT_CHAY, "theo_lich": theo_lich, "bat_dau": luc,
+		"trang_thai": ai.TT_CHAY, "theo_lich": theo_lich, "bat_dau": luc, "lan_nay": lan_nay or "",
 		"khoa": ("%s:%s" % (doc.name, ky)) if ky else None})
 	d.flags.vgb_atelier = True
 	d.insert(ignore_permissions=True)
@@ -405,11 +446,11 @@ def _than(mo_hinh, he_thong, cau):
 	return mo_hinh_ai.than_yeu_cau(mo_hinh, he_thong, cau, ai.DAI_RA, 0)
 
 
-def _buoc_web(lan, ch, goi_ai=None):
+def _buoc_web(lan, ch, goi_ai=None, lan_nay=""):
 	"""Lượt 1: chỉ lời dặn + công cụ tìm của Anthropic. Không công cụ nội bộ, không số của tiệm."""
 	from vagabond import mo_hinh_ai
 	mo_hinh = _mo_hinh()
-	than = _than(mo_hinh, ai.HE_THONG_WEB, ai.cau_web(ch["loi_dan"]))
+	than = _than(mo_hinh, ai.HE_THONG_WEB, ai.cau_web(ch["loi_dan"], lan_nay))
 	than["tools"] = [{"type": "web_search_20260318" if mo_hinh_ai.doi_moi(mo_hinh) else "web_search_20250305",
 		"name": "web_search", "max_uses": ai.TOI_DA_TIM,
 		"user_location": {"type": "approximate", "country": "VN", "timezone": "Asia/Ho_Chi_Minh", "city": "Ho Chi Minh City"}}]
@@ -435,6 +476,16 @@ def _chay_cong_cu(ten, dau_vao, ch, nguoi):
 	if not k or k not in (ch.get("cong_cu") or []) or k not in cong_cu_duoc(nguoi):
 		return {"loi": "Công cụ này không được bật cho app."}
 	dau_vao = dau_vao if isinstance(dau_vao, dict) else {}
+	if k == "giong_van":
+		return _doc_giong_van()
+	if k == "mon":
+		return _doc_mon(str(dau_vao.get("tim") or "").strip()[:60])
+	if k == "so_tay":
+		return _doc_so_tay(str(dau_vao.get("hoi") or dau_vao.get("tim") or "").strip()[:200])
+	if k == "ton_kho":
+		return _doc_ton_kho(str(dau_vao.get("tim") or "").strip()[:60])
+	if k == "doanh_so":
+		return _doc_doanh_so(dau_vao.get("so_ngay"), str(dau_vao.get("tim") or "").strip()[:60], nguoi, dau_vao.get("xep"))
 	if k == "mat_hang":
 		tim = str(dau_vao.get("tim") or "").strip()[:60]
 		loc = {"disabled": 0, "is_purchase_item": 1}
@@ -464,6 +515,100 @@ def _chay_cong_cu(ten, dau_vao, ch, nguoi):
 	return {"loi": "Công cụ không có."}
 
 
+def _doc_giong_van():
+	"""Giọng văn AI của thương hiệu The Vagabond: bản Marketing lưu, chưa lưu thì bản đi kèm mã (bai_dang)."""
+	from vagabond import bai_dang
+	gv = bai_dang._giong_van()
+	if not str(gv or "").strip():
+		return {"loi": "Chưa có giọng văn. Marketing lưu ở màn Giọng văn AI."}
+	return {"giong_van": ai.cat_byte(gv, ai.tran_ket_qua("giong_van") - 400)}
+
+
+def _doc_mon(tim):
+	"""Món đang bán (một bộ lọc với Gửi món: đang bán, có giá, không phải mẫu biến thể), theo quyền người chạy."""
+	from vagabond import goi_mon_ban, hop_thu_don
+	from vagabond import google_merchant as gm
+	loc = dict(hop_thu_don._LOC_BAN)
+	if tim:
+		loc = tk.them_loc(loc, "Item", tim, ["item_name"])
+	ds = frappe.get_list("Item", filters=loc, fields=hop_thu_don._COT_THE, order_by="modified desc", limit_page_length=31)
+	kq = {"dong": [{"ma": x.name, "ten": x.item_name or x.name, "nhom": x.item_group or "", "gia": int(x.standard_rate or 0),
+		"mo_ta": goi_mon_ban.mo_ta_ngan(x.description, 300), "anh": gm.anh_tuyet_doi(x.image)} for x in ds[:30]]}
+	if len(ds) > 30:
+		kq["con_nua"] = "Còn món khác chưa hiện; tìm theo tên món để đọc đúng món."
+	return kq
+
+
+def _doc_so_tay(hoi):
+	"""Mục sổ tay sát câu hỏi (một phép chọn với trợ lý hướng dẫn)."""
+	from vagabond import tro_ly_so_tay as st
+	if not hoi:
+		return {"loi": "Cần câu hỏi hay chủ đề để tìm trong sổ tay."}
+	muc = st.chon_muc(hoi, st.so_tay(), so_muc=4)
+	if not muc:
+		return {"loi": "Sổ tay chưa có mục sát câu này."}
+	return {"so_tay": ai.cat_byte(st.gon_tu_lieu(muc, 6000), ai.tran_ket_qua("so_tay") - 400)}
+
+
+def _doc_ton_kho(tim):
+	"""Tồn từng kho của mặt hàng có quản lý kho, theo quyền đọc Item và Bin của người chạy. Xếp tồn thực tăng dần
+	TRƯỚC khi cắt trần (Codex #924): việc canh hàng sắp hết không bỏ sót mặt hàng nằm cuối bảng chữ cái."""
+	loc = {"disabled": 0, "is_stock_item": 1}
+	if tim:
+		loc = tk.them_loc(loc, "Item", tim, ["item_name"])
+	ma = frappe.get_list("Item", filters=loc, pluck="name", limit_page_length=0)
+	if not ma:
+		return {"dong": []}
+	bin_ = frappe.get_list("Bin", filters={"item_code": ["in", ma]}, fields=["item_code", "warehouse", "actual_qty",
+		"projected_qty"], order_by="actual_qty asc, item_code asc", limit_page_length=ai.TOI_DA_TON_KHO + 1)
+	con_nua = len(bin_) > ai.TOI_DA_TON_KHO
+	bin_ = bin_[:ai.TOI_DA_TON_KHO]
+	ten = {m.name: m for m in frappe.get_all("Item", filters={"name": ["in", list({b.item_code for b in bin_}) or [""]]},
+		fields=["name", "item_name", "stock_uom"])}
+	ra = []
+	for b in bin_:
+		m = ten.get(b.item_code)
+		ra.append({"ma": b.item_code, "ten": m.item_name if m else b.item_code, "kho": b.warehouse,
+			"ton": float(b.actual_qty or 0), "du_kien": float(b.projected_qty or 0), "don_vi": m.stock_uom if m else ""})
+	kq = {"dong": ra}
+	if con_nua:
+		kq["con_nua"] = "Còn dòng tồn cao hơn chưa hiện; tìm theo tên để xem mặt hàng cụ thể."
+	return kq
+
+
+def _doc_doanh_so(so_ngay, tim, nguoi, xep=None):
+	"""Số bán, tiền bán trước thuế từng món trong N ngày, gộp theo món ở máy chủ cơ sở dữ liệu. KHÔNG có cột
+	nào của khách (anh Việt 19/12: AI không đọc dữ liệu khách). Chỉ hoá đơn đã gửi, trừ hàng trả."""
+	cty = _cty_doanh_so(nguoi)
+	if cty is False:
+		return {"loi": "Tài khoản này không được đọc doanh số."}
+	try:
+		n = int(so_ngay)
+	except (TypeError, ValueError):
+		n = ai.SO_NGAY_DOANH_SO
+	n = min(max(n, 1), ai.TOI_DA_NGAY_DOANH_SO)
+	from frappe.utils import add_days
+	tu = add_days(nowdate(), -(n - 1))
+	den = nowdate()
+	dk = ["s.docstatus = 1", "s.posting_date between %(tu)s and %(den)s"]
+	tham = {"tu": tu, "den": den}
+	if cty:
+		dk.append("s.company in %(cty)s")
+		tham["cty"] = tuple(cty)
+	if tim:
+		dk.append("i.item_name like %(tim)s")
+		tham["tim"] = "%" + tim.replace("%", "").replace("_", "") + "%"
+	ds = frappe.db.sql("""select i.item_code ma, max(i.item_name) ten, sum(i.qty) so, sum(i.base_net_amount) tien,
+		count(distinct s.name) so_hd from `tabSales Invoice Item` i join `tabSales Invoice` s on s.name = i.parent
+		where %s group by i.item_code order by so %s, i.item_code limit 31""" % (" and ".join(dk),
+		"asc" if xep == "tang" else "desc"), tham, as_dict=True)
+	kq = {"tu_ngay": str(tu), "den_ngay": str(den), "dong": [{"ma": r.ma, "ten": r.ten, "so_ban": float(r.so or 0),
+		"tien_truoc_thue": int(round(float(r.tien or 0))), "so_hoa_don": int(r.so_hd or 0)} for r in ds[:30]]}
+	if len(ds) > 30:
+		kq["con_nua"] = "Còn món khác chưa hiện; đổi xep để xem đầu kia, hoặc tìm theo tên món."
+	return kq
+
+
 def _bao_gia_duoc_xem(dong):
 	"""Chỉ giữ dòng của báo giá mà NGƯỜI CHẠY đọc được (quyền từng chứng từ, User Permission theo
 	nhà cung cấp, công ty). frappe.get_list lọc theo người đang đăng nhập: chay_nen đã đổi sang người chạy."""
@@ -474,9 +619,10 @@ def _bao_gia_duoc_xem(dong):
 	return [d for d in dong if d.get("bao_gia") in duoc]
 
 
-def _buoc_noi_bo(lan, ch, ghi_chep, cho_phep, nguoi, goi_ai=None):
+def _buoc_noi_bo(lan, ch, ghi_chep, cho_phep, nguoi, goi_ai=None, lan_nay=""):
 	"""Lượt 2: công cụ nội bộ chỉ đọc, nhận ghi chép web dạng chữ, KHÔNG có công cụ tìm web."""
-	than = _than(_mo_hinh(), ai.HE_THONG_NOI_BO, ai.cau_noi_bo(ch["loi_dan"], ghi_chep, nowdate()))
+	than = _than(_mo_hinh(), ai.HE_THONG_NOI_BO, ai.cau_noi_bo(ch["loi_dan"], ghi_chep, nowdate(), lan_nay))
+	anh_duoc = set()
 	cong_cu = ai.khai_cong_cu(ch.get("cong_cu"))
 	if cong_cu:
 		than["tools"] = cong_cu
@@ -496,7 +642,7 @@ def _buoc_noi_bo(lan, ch, ghi_chep, cho_phep, nguoi, goi_ai=None):
 		j = _goi_mot(lan, t, 0, goi_ai)
 		dung = [b for b in (j.get("content") or []) if isinstance(b, dict) and b.get("type") == "tool_use"]
 		if j.get("stop_reason") != "tool_use" or not dung or cuoi:
-			kq = ai.doc_ket_qua(ai.chu_cuoi(j), cho_phep)
+			kq = ai.doc_ket_qua(ai.chu_cuoi(j), cho_phep, anh_duoc)
 			if kq is None:
 				raise RuntimeError("Máy chưa đọc được kết quả của AI. Bấm Chạy ngay để thử lại.")
 			return kq
@@ -508,7 +654,10 @@ def _buoc_noi_bo(lan, ch, ghi_chep, cho_phep, nguoi, goi_ai=None):
 			except frappe.PermissionError:
 				frappe.clear_messages()
 				v = {"loi": "Tài khoản này không được đọc phần này."}
-			tra.append({"type": "tool_result", "tool_use_id": b.get("id"), "content": ai.cat_json(v)})
+			k = ai.TEN_CONG_CU.get(b.get("name"))
+			if k in ai.CO_ANH:
+				anh_duoc |= ai.anh_tu_ket_qua(v)
+			tra.append({"type": "tool_result", "tool_use_id": b.get("id"), "content": ai.cat_json(v, ai.tran_ket_qua(k))})
 		tin = tin + [{"role": "user", "content": tra}]
 	raise RuntimeError("AI chưa trả lời xong. Bấm Chạy ngay để thử lại.")
 
@@ -532,16 +681,17 @@ def chay_nen(lan, goi_ai=None):
 		if at.cai_dat()["tat"] or doc.trang_thai != at.TT_DUNG or doc.loai != ai.LOAI:
 			raise DungLai("App đã tắt hoặc Vagabond Atelier đang tắt.")
 		if not frappe.db.get_value("User", r.nguoi, "enabled") or not at.duoc_phan_he(doc.phan_he, r.nguoi):
-			raise DungLai("Người chạy không còn quyền Thu mua.")
+			raise DungLai("Người chạy không còn quyền dùng app này.")
 		if doc.owner != r.nguoi and not at._cung_bo_phan(doc, r.nguoi):
 			raise DungLai("App không còn chia sẻ cho bộ phận của người chạy.")
 		ch, loi = ai.kiem_cau_hinh(at._cau_hinh(doc), duoc=cong_cu_duoc(r.nguoi))
 		if loi:
 			raise DungLai("Cấu hình app không còn hợp lệ: " + " ".join(loi))
 		gc, cho_phep = ([], set())
+		lan_nay = r.get("lan_nay") or ""
 		if "web" in ch["cong_cu"]:
-			gc, cho_phep = _buoc_web(lan, ch, goi_ai)
-		kq = _buoc_noi_bo(lan, ch, gc, cho_phep, r.nguoi, goi_ai)
+			gc, cho_phep = _buoc_web(lan, ch, goi_ai, lan_nay)
+		kq = _buoc_noi_bo(lan, ch, gc, cho_phep, r.nguoi, goi_ai, lan_nay)
 		frappe.db.set_value(DT_LAN, lan, {"trang_thai": ai.TT_XONG, "ket_qua": json.dumps(kq, ensure_ascii=False),
 			"xong_luc": now_datetime(), "loi": ""}, update_modified=False)
 		frappe.db.commit()

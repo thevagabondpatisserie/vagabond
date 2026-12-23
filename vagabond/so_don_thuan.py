@@ -41,6 +41,8 @@ NGUON = (
 	("quay", "Web tại quầy"),
 	("dat_truoc", "Thiết kế riêng"),
 	("si", "Sỉ"),
+	# v975: đơn trong sổ đơn ERP không tới từ chat, web: Sales lên ngoài chat, đơn tặng.
+	("tay", "Sales lên"),
 	("pancake", "Pancake"),
 )
 NHAN_NGUON = dict(NGUON)
@@ -55,7 +57,7 @@ KHOANG_TOI_DA = 92
 DAU_CUA_HANG = ("Nhận tại quầy:", "Cửa hàng làm và giao:")
 
 # Màn gốc của từng nguồn (khoá điều hướng của app /bep).
-MAN_GOC = {"chat": "HTK", "web": "VD", "pancake": "VD", "quay": "DGQ", "dat_truoc": "DDT", "si": "BSI"}
+MAN_GOC = {"chat": "HTK", "web": "VD", "tay": "VD", "pancake": "VD", "quay": "DGQ", "dat_truoc": "DDT", "si": "BSI"}
 
 
 def bo_dau(s):
@@ -299,15 +301,16 @@ def chot_tt(r):
 	Pancake chỉ biết khách đã chuyển khoản qua Van Don: đã có Van Don mà tiền thu
 	hộ về 0 là khách đã trả."""
 	vd_tt = r.get("_vd_tt") or ""
+	tu_the = r.get("nguon") in ("chat", "tay") and "_d_tt" in r
 	if r.get("nguon") == "chat" and r.get("_erp_tt"):
 		r["tt"] = r["_erp_tt"]
-	elif r.get("nguon") == "chat" and "_d_tt" in r:
+	elif tu_the:
 		cod = r.get("_vd_cod")
 		da_tra = bool(r.get("vd")) and cod is not None and float(cod or 0) <= 0
 		r["tt"] = tt_chat(r.get("_d_tt"), r.get("_pt"), da_tra, vd_tt, r.get("_huy"))
 	elif r.get("nguon") == "web" and "_web_tt" in r:
 		r["tt"] = tt_web(r.get("_web_tt"), r.get("_thu"), r.get("_pt"), vd_tt)
-	if r.get("nguon") in ("chat", "web"):
+	if tu_the or r.get("nguon") in ("chat", "web"):
 		r["nhan_tt"] = NHAN_TT.get(r["tt"], "")
 	for k in [k for k in r if k.startswith("_")]:
 		r.pop(k)

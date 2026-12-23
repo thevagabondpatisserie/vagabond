@@ -22,9 +22,9 @@ def dung(thu, dich):
     than = (thu.cap([('Địa chỉ email người phụ trách', dai + '@thevagabondpatisserie.com')])
             + thu.bang([('Hoá đơn', 'left'), ('Số tiền', 'right')], [[dai, '123.456.789.012 đ']], tong=('Tổng thanh toán', '123.456.789.012 đ'))
             + thu.o_kem(dai) + thu.o_canh_bao(dai) + thu.doan(dai))
-    mau['chu_dai'] = thu.khung_thuan(dai, than, nut_html=thu.nut('https://example.com', dai))
+    mau['chu_dai'] = thu.khung_thuan(dai, than, nut_html=thu.nut('https://example.com', dai), banner='thong_bao_noi_bo')
     for ma, html in mau.items():
-        for anh in ('dau.png', 'lot-xanh.png', 'lot-kem.png'):
+        for anh in sorted(p.name for p in (GOC / 'vagabond/public/images/thu').glob('*.png')):
             # Chỉ preview: nhúng ảnh để kiểm offline, không đổi URL email thật.
             du_lieu = base64.b64encode((GOC / 'vagabond/public/images/thu' / anh).read_bytes()).decode()
             html = html.replace('/assets/vagabond/images/thu/' + anh, 'data:image/png;base64,' + du_lieu)

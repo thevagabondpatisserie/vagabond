@@ -716,6 +716,7 @@ def _sau_rai_qua_dem():
 def _g_lo(trong):
 	goi = []
 	g = dict(frappe=NS(log_error=lambda *a, **kw: None, get_traceback=lambda: ""), hddt_bu=hddt_bu,
+		hddt_cho_xuat=NS(bo_sung_nguon=lambda ngay: []),
 		MOI_LO_HDDT=20, TOI_DA_LO_HDDT=40, QUA_NUA_DEM="qua %s", _con_trong_ngay=trong,
 		_goi_server_script=lambda ten, ts: goi.append(ten) or {"tim_thay": 20, "tao_ok": 20, "can_ky": 20, "da_ky": 20, "loi": []})
 	return g, goi

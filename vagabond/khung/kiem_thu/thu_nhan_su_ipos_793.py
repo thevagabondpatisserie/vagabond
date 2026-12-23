@@ -191,7 +191,7 @@ def _ghi_duyet():
 			patch.object(hs_m, "_cd", lambda: {"muc": {}}), \
 			patch.object(hs_m, "_hs", lambda d: {}), \
 			patch.object(hs_m, "_da_dong_y", lambda d: False), \
-			patch.object(hs_m, "con_thieu", lambda hs, muc, dy: ["Đồng ý cho dùng thông tin hồ sơ", "Căn cước: ảnh căn cước hai mặt"]), \
+			patch.object(hs_m, "con_thieu", lambda hs, muc, dy, ca_han=False: ["Đồng ý cho dùng thông tin hồ sơ", "Căn cước: ảnh căn cước hai mặt"]), \
 			patch.object(hs_m, "_bay_gio", lambda: "2026-12-12 12:00:00"), \
 			patch.object(hs_m, "_doc_khoa", lambda ma: thu.append(("khoa", ma)) or docs[ma]), \
 			patch.object(hs_m, "_ghi_nk", lambda d, t, c="": thu.append(("nk", d.name, t, c))), \

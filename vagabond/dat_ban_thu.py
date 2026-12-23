@@ -59,36 +59,36 @@ def thu_xac_nhan(d, loi_nhan="", goc_anh="", cac_quay=None):
 	"""HTML thư xác nhận. d: các ô của phiếu đặt bàn kèm ten_co_so, dia_chi."""
 	than = (
 		tk.doan("Chào %s," % tk.h(d.get("ten")))
-		+ tk.doan("Cảm ơn anh chị đã chọn The Vagabond Pâtisserie. Tiệm đã giữ bàn "
-			"cho anh chị theo thông tin dưới đây.")
-		+ tk.o_kem(tk.cap(_cap_dat_ban(d)), goc_anh)
+		+ tk.doan("Cảm ơn Quý khách đã chọn The Vagabond Pâtisserie. Tiệm đã giữ bàn "
+			"cho Quý khách theo thông tin dưới đây.")
+		+ tk.cap(_cap_dat_ban(d))
 	)
 	if (loi_nhan or "").strip():
 		than += tk.nhan_hoa("Lời nhắn từ cửa hàng") + tk.doan(tk.h(loi_nhan.strip()), 14)
 	than += tk.o_canh_bao(
-		"Nếu anh chị đến trễ, muốn đổi giờ hoặc không đến được, xin gọi "
+		"Quý khách đến trễ, muốn đổi giờ hoặc không đến được, xin gọi "
 		"<b>%s</b> để tiệm sắp xếp lại bàn kịp thời." % tk.h(tk.HOTLINE))
-	than += tk.doan("Hẹn gặp anh chị tại tiệm.", 4)
+	than += tk.doan("Hẹn gặp Quý khách tại tiệm.", 4)
 	nut = tk.nut("https://www.google.com/maps/search/?api=1&query=" + _q(d.get("dia_chi") or ""),
 		"Xem đường đến tiệm", goc_anh=goc_anh)
-	return tk.khung_thuan("Bàn của anh chị đã được giữ", than, nut, "khach",
-		"Xác nhận đặt bàn", goc_anh, cac_quay)
+	return tk.khung_thuan("Bàn của Quý khách đã được giữ", than, nut, "khach",
+		"Xác nhận đặt bàn", goc_anh, cac_quay, banner="dat_ban_thanh_cong")
 
 
 def thu_huy(d, ly_do, goc_anh="", cac_quay=None):
 	"""HTML thư báo tiệm không giữ được bàn, kèm lý do quản lý ghi."""
 	than = (
 		tk.doan("Chào %s," % tk.h(d.get("ten")))
-		+ tk.doan("Cảm ơn anh chị đã gửi yêu cầu đặt bàn tại The Vagabond Pâtisserie. "
-			"Rất tiếc, lần này tiệm chưa giữ được bàn cho anh chị.")
-		+ tk.o_kem(tk.cap(_cap_dat_ban(d)[:4] + [("Lý do", tk.h((ly_do or "").strip()))]), goc_anh)
-		+ tk.doan("Anh chị có thể chọn một khung giờ khác trên trang đặt bàn, hoặc gọi "
+		+ tk.doan("Cảm ơn Quý khách đã gửi yêu cầu đặt bàn tại The Vagabond Pâtisserie. "
+			"Rất tiếc, lần này tiệm chưa giữ được bàn cho Quý khách.")
+		+ tk.cap(_cap_dat_ban(d)[:4] + [("Lý do", tk.h((ly_do or "").strip()))])
+		+ tk.doan("Quý khách có thể chọn một khung giờ khác trên trang đặt bàn, hoặc gọi "
 			"<b>%s</b> để tiệm tư vấn giờ còn chỗ." % tk.h(tk.HOTLINE))
-		+ tk.doan("Mong sớm được đón anh chị.", 4)
+		+ tk.doan("Mong sớm được đón Quý khách.", 4)
 	)
 	nut = tk.nut(WEB_DAT_BAN, "Chọn giờ khác", goc_anh=goc_anh)
 	return tk.khung_thuan("Tiệm chưa giữ được bàn lần này", than, nut, "khach",
-		"Đặt bàn", goc_anh, cac_quay)
+		"Đặt bàn", goc_anh, cac_quay, banner="dat_ban_hen_lai")
 
 
 def _q(s):

@@ -2759,8 +2759,10 @@ def _ghi_nhan_da_tra(name, ngay=None, ma_giao_dich=None, phuong_thuc="Chuyển k
 		da_chi = flt(gd_doi_chieu.withdrawal) if gd_doi_chieu else 0.0
 		if not duyet_chi.sepay_du(phai_chuyen, da_chi):
 			if not (ly_do and (duyet_chi.VAI_BO_QUA_SEPAY & set(frappe.get_roles()))):
+				from vagabond.lo_chi import phan_cua_ho_so
+				cau_lo = (phan_cua_ho_so(doc.name, phai_chuyen) or {}).get("cau")
 				frappe.throw(
-					duyet_chi.cau_thieu(["chua_ve_tien"], phai_chuyen, da_chi),
+					duyet_chi.cau_thieu(["chua_ve_tien"], phai_chuyen, da_chi) + ("<br><br>" + cau_lo if cau_lo else ""),
 					title="Chưa thấy tiền ra khỏi tài khoản",
 				)
 			doc.vgb_tt_ly_do_som = ly_do
@@ -2832,6 +2834,11 @@ def _ghi_nhan_da_tra(name, ngay=None, ma_giao_dich=None, phuong_thuc="Chuyển k
 		(" - bút toán " + pe) if pe else "",
 		(" - ghi sổ sớm: " + ly_do) if (ly_do and phai_chuyen > 0 and not duyet_chi.sepay_du(phai_chuyen, da_chi)) else "",
 	))
+	ma_lo = (getattr(gd_doi_chieu, "flags", None) or {}).get("theo_lo") if gd_doi_chieu else None
+	if ma_lo:
+		from vagabond.lo_chi import dong_lo_xong
+		_ghi_vet(doc.name, "Tiền ra nằm trên dòng sao kê gộp của lô %s: %s, phần của hồ sơ %s đ." % (ma_lo, gd_doi_chieu.name, _tien(phai_chuyen)))
+		dong_lo_xong(ma_lo)
 	# Thu bao chi di SAU commit, va chi o luot ghi nhan that (luot bam lai
 	# thoat o tren, khong toi day).
 	thu = _tu_gui_thu_bao(doc, gui_thu)
@@ -3616,6 +3623,7 @@ def _thu_html(doc, dinh=None):
 	return _tk.khung(
 		"Thông báo thanh toán và đề nghị đối chiếu công nợ", than,
 		nut_html=_nut_doi_chieu(doc), chan="ncc", nhan="Thanh toán công nợ",
+		banner="thanh_toan_cong_no",
 	)
 
 
@@ -3630,7 +3638,7 @@ def _o_doi_chieu():
 	return (
 		'<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" '
 		'style="margin:16px 0 14px"><tr><td style="padding:14px 16px;border:2px solid '
-		+ _tk.XANH + ';border-radius:6px;font-family:' + _tk.PHONG + ';font-size:13.5px;'
+		+ _tk.XANH + ';font-family:' + _tk.PHONG + ';font-size:13.5px;'
 		'line-height:1.7;color:' + _tk.MUC + '">'
 		'<div style="font-weight:bold;font-size:14px;margin:0 0 6px">Đề nghị đối chiếu công nợ</div>'
 		"Kính mong quý công ty kiểm tra và phản hồi giúp ba điều:"
@@ -3652,8 +3660,8 @@ def _nut_doi_chieu(doc):
 	dia_chi = "mailto:%s?subject=%s" % (EMAIL_KE_TOAN, tieu_de.replace(" ", "%20"))
 	return (
 		_tk.nut(dia_chi, "Phản hồi đối chiếu công nợ", goc_anh=_tk.goc_anh())
-		+ '<div style="text-align:center;font-family:' + _tk.PHONG + ';font-size:12px;color:'
-		+ _tk.XAM + ';margin:9px 0 0">Hoặc bấm Trả lời ngay trong thư này.</div>'
+		+ '<div style="font-family:' + _tk.PHONG + ';font-size:13px;color:'
+		+ _tk.CHU_PHU + ';margin:0 0 8px">Hoặc bấm Trả lời ngay trong thư này.</div>'
 	)
 
 

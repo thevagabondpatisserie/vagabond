@@ -125,7 +125,7 @@ function moApp(tuy, roles) {
   a.chay('vgbNapGhim()'); await nghi(); await nghi();
   kq.co_tro_ly = { co: a.chay('VGB_ATL_TAO && !!document.getElementById("tlKhung")'), duoc: a.chay('tlDuocDung() ? 1 : 0'),
     o_app: a.chay('(function () { var w = document.querySelector(".gwrap"); var o = w.children; return [o[0].getAttribute("data-nhom"), o[1] && o[1].getAttribute("data-nhom")]; })()'),
-    goi: a.chay('document.getElementById("tlGoi").innerHTML').indexOf('Tạo app so giá') >= 0 };
+    goi: a.chay('document.getElementById("tlGoi").innerHTML').indexOf('Tạo app mỗi thứ Hai viết 3 caption') >= 0 };
   const b = moApp({ tao: false });
   b.chay('vgbNapGhim()'); await nghi(); await nghi();
   kq.khong_tao = { co: b.chay('!!document.getElementById("tlKhung")'), html: b.chay('atlOAppHtml()') };

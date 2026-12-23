@@ -70,7 +70,7 @@ function khoi(o) {
     return Promise.reject(new Error('api la: ' + m));
   };
   g.window = g;
-  vm.createContext(g);
+  vm.createContext(g); require('./loc_gon_that.js')(g);
   vm.runInContext([
     /* v690: màn hỏi vgbManNay (phần 01) trước khi vẽ; giả hàm đó luôn còn đứng. */
     'function vgbManNay() { return function () { return true; }; }',

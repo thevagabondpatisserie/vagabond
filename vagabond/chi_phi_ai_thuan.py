@@ -45,6 +45,7 @@ TEN_VIEC = {
 	"goi_y_sales": "Gợi ý cho Sales",
 	"dien_don": "Điền đơn từ chat",
 	"soan_bai": "AI soạn bài đăng",
+	"chu_len_hinh": "AI gợi ý chữ lên hình",
 	"ho_so_ung_vien": "Đọc hồ sơ ứng viên",
 	"tro_ly_huong_dan": "Trợ lý hướng dẫn",
 	"bo_de": "Bộ đề thử trợ lý",

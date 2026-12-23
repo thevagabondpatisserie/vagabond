@@ -22,6 +22,8 @@ Cách đệm:
 - gọi trong việc nền, ca bench, hàm nội bộ không có request: luôn tính lại.
 """
 
+import json
+import os
 import time
 
 import frappe
@@ -48,6 +50,12 @@ CHO_LANH = 2.0     # chờ tối đa khi chưa có bản nào và request khác 
 GIAY_GIU_NEN = 3 * 3600
 CHO_LANH_NEN = 12.0
 BUOC_CHO = 0.1
+# v950 (Request Logs 22/12/2026 07:00-14:05 VN, sau v913): tab In store vẫn tính trong
+# request 135 lượt, tổng 2.176 giây, có lượt 63 giây. Bản trên Redis mất khoảng 8 phút
+# một lần (dù hạn 3 giờ), lượt kế tiếp lại tính 15 giây, các lượt sau chờ 12 giây rồi
+# tính chồng. Hàm có việc nền nay ghi thêm một bản ra tệp của site: Redis mất bản thì
+# đọc tệp (cùng ngày, theo tên khoá) và đi đường bản cũ như thường.
+THU_MUC_TEP = "vgb_bo_dem"
 
 
 def khoa_dem(ten, ngay):
@@ -77,14 +85,78 @@ def _ghi(c, khoa, gt, luc, ten=None):
 		c.set_value(khoa, {"luc": luc, "gt": gt}, expires_in_sec=giay_giu(ten))
 	except Exception:
 		pass
+	if ten in NEN:
+		_ghi_tep(khoa, {"luc": luc, "gt": gt}, ten)
+
+
+def ten_tep(khoa):
+	"""THUẦN. Tên tệp bản dự phòng của một khoá (khoá có ngày nên tệp cũng theo ngày)."""
+	return "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in khoa) + ".json"
+
+
+def _duong_tep(khoa):
+	return frappe.get_site_path("private", THU_MUC_TEP, ten_tep(khoa))
+
+
+def _doc_tep(khoa):
+	"""Bản dự phòng trên tệp, hoặc None (chưa có, hỏng, đọc lỗi)."""
+	try:
+		with open(_duong_tep(khoa), encoding="utf-8") as f:
+			goi = json.load(f)
+	except Exception:
+		return None
+	if isinstance(goi, dict) and isinstance(goi.get("luc"), (int, float)) and "gt" in goi:
+		return goi
+	return None
+
+
+def _ghi_tep(khoa, goi, ten):
+	"""Ghi bản dự phòng (ghi tệp tạm rồi đổi tên, người đọc không gặp tệp viết dở) và
+	xoá tệp ngày cũ của cùng hàm. Lỗi thì bỏ qua: tệp chỉ là lớp dự phòng."""
+	try:
+		duong = _duong_tep(khoa)
+		thu_muc = os.path.dirname(duong)
+		os.makedirs(thu_muc, exist_ok=True)
+		tam = "%s.%s.tam" % (duong, os.getpid())
+		# Cùng bộ đổi kiểu như lúc Frappe trả JSON cho khách (Decimal ra số, ngày ra
+		# chuỗi), để bản đọc từ tệp giống hệt bản khách nhận từ Redis.
+		try:
+			from frappe.utils.response import json_handler as doi
+		except Exception:
+			doi = str
+		with open(tam, "w", encoding="utf-8") as f:
+			json.dump(goi, f, ensure_ascii=False, default=doi)
+		os.replace(tam, duong)
+		# Codex #934: việc nền xếp trước nửa đêm có thể ghi bản ngày cũ SAU bản ngày mới;
+		# chỉ dọn tệp của ngày CŨ HƠN khoá đang ghi (ngày dạng YYYY-MM-DD so được bằng chuỗi).
+		dau = ten_tep(khoa_dem(ten, ""))[: -len(".json")]
+		ngay_ghi = khoa.rsplit(":", 1)[-1]
+		for tep in os.listdir(thu_muc):
+			ngay_tep = tep[len(dau): -len(".json")]
+			if tep.startswith(dau) and tep.endswith(".json") and ngay_tep < ngay_ghi:
+				try:
+					os.remove(os.path.join(thu_muc, tep))
+				except Exception:
+					pass
+	except Exception:
+		pass
+
+
+def _doc_ca_hai(c, khoa, co_nen):
+	"""Redis trước; hàm có việc nền mà Redis mất bản thì đọc tệp dự phòng."""
+	goi, redis_song = _doc(c, khoa)
+	if goi is None and co_nen:
+		goi = _doc_tep(khoa)
+	return goi, redis_song
 
 
 def _giu_khoa(c, khoa, ex=GIAY_KHOA):
-	"""True khi request này được quyền tính lại. Redis lỗi thì cho tính."""
+	"""True khi request này được quyền tính lại, False khi request khác đang giữ,
+	None khi Redis lỗi (người gọi chọn: có bản dự phòng thì trả, không thì tính)."""
 	try:
 		return bool(c.set(c.make_key(khoa + ":dang_tinh"), 1, nx=True, ex=ex))
 	except Exception:
-		return True
+		return None
 
 
 def _tha_khoa(c, khoa):
@@ -104,24 +176,35 @@ def qua_bo_dem(ten, tinh, giay=GIAY_DEM, bay=None, ngu=None):
 	from frappe.utils import nowdate
 
 	khoa = khoa_dem(ten, nowdate())
+	co_nen = ten in NEN
 	try:
 		c = frappe.cache()
 	except Exception:
-		return tinh()
-	goi, redis_song = _doc(c, khoa)
+		# Codex #934: Redis hỏng hẳn thì hàm có việc nền trả bản dự phòng cùng ngày.
+		goi = _doc_tep(khoa) if co_nen else None
+		return goi["gt"] if goi else tinh()
+	goi, redis_song = _doc_ca_hai(c, khoa, co_nen)
 	if not redis_song:
-		return tinh()
+		# Redis lỗi: hàm có việc nền trả bản dự phòng cùng ngày nếu có, không tính.
+		return goi["gt"] if goi else tinh()
 	if goi and bay() - goi["luc"] < giay:
 		return goi["gt"]
-	co_nen = ten in NEN
 	nen = bool(goi) and co_nen
-	if _giu_khoa(c, khoa, GIAY_KHOA_NEN if co_nen else GIAY_KHOA):
+	giu = _giu_khoa(c, khoa, GIAY_KHOA_NEN if co_nen else GIAY_KHOA)
+	if giu is None:
+		# Codex #934: Redis mất kết nối (đọc nuốt lỗi trả None, đặt khoá ném lỗi): không
+		# khoá được thì mọi request sẽ cùng tính. Có bản dự phòng thì trả nó; hàng đợi
+		# cũng nằm trên Redis nên không xếp việc nền. Không có bản thì tính như trước.
+		if goi:
+			return goi["gt"]
+		giu = True
+	if giu:
 		giao_nen = False
 		try:
 			# Codex #622: giữa lúc đọc bản cũ và lúc giành khoá, request khác có thể
 			# vừa tính xong, ghi bản mới và nhả khoá. Đọc lại SAU khoá; còn tươi thì
 			# dùng luôn, không tính lần nữa.
-			moi, _ = _doc(c, khoa)
+			moi, _ = _doc_ca_hai(c, khoa, co_nen)
 			if moi and bay() - moi["luc"] < giay:
 				return moi["gt"]
 			# v912: có bản cũ thì trả ngay, việc nền tính lại và nhả khoá.
@@ -140,7 +223,7 @@ def qua_bo_dem(ten, tinh, giay=GIAY_DEM, bay=None, ngu=None):
 	# Đếm bước nguyên: cộng dồn 0,1 bằng số thực có thể lố thêm một bước.
 	for _ in range(int(round(tran_cho / BUOC_CHO))):
 		ngu(BUOC_CHO)
-		goi, _ = _doc(c, khoa)
+		goi, _ = _doc_ca_hai(c, khoa, co_nen)
 		if goi:
 			return goi["gt"]
 	return tinh()

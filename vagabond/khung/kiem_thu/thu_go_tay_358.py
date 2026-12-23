@@ -611,7 +611,7 @@ def _dvt_phai_co_trong_danh_muc():
 	la("đường cũ: không đụng đơn vị của ánh xạ", ghi3["uom_map"], [])
 	# Một nguồn duy nhất cho phép kiểm danh mục.
 	dung("cửa khai đơn vị dùng chung phép kiểm", MA_DCM.count("def _kiem_dvt_danh_muc(") == 1
-		and MA_DCM.count("_kiem_dvt_danh_muc(") == 3)
+		and MA_DCM.count("_kiem_dvt_danh_muc(") == 4)
 	dung("không còn chỗ nào tự lập UOM", '"doctype": "UOM"' not in MA_DCM)
 	# DÒ CHUỖI, không phải kiểm thử (điều 16). Dùng ở đây vì dây nối nằm trong
 	# `scrDcmXem` - một màn dựng cả trang, bộ giả lập node không dựng nổi. Hành

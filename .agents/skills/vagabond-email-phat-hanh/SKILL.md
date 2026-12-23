@@ -53,7 +53,7 @@ thật vào thông báo chung nếu người nhận không cần biết.
 ## Dựng đúng mẫu và kiểm hiển thị
 
 - Dùng `vagabond.thu_khung.khung_thuan` hoặc `khung`, chân `nhan_vien`, cùng
-  logo `images/thu/dau.png`, bảng màu và các helper có sẵn. Không vẽ branding
+  banner theo loại thư (sổ `vagabond/thu_banner.py`, thông báo nội bộ dùng `thong_bao_noi_bo`), bảng màu và các helper có sẵn. Không vẽ branding
   mới. Ảnh email thật phải có URL tuyệt đối của site đã xác minh.
 - Script nhận JSON nội dung và xuất HTML + TXT, chỉ lưu tệp, không gửi.
   Chạy từ checkout repo:

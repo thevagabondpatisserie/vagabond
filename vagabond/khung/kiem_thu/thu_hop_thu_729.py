@@ -70,7 +70,7 @@ def _bo_loc():
 	la("tìm hai từ thành hai điều kiện", w.count("h.ten_hien like %s"), 2)
 	w2, p2 = t.dk_loc("", "", 0, "0901 234 567", "", "2026-08-15 09:00:00")
 	dung("tìm theo số", "h.sdt like %s" in w2 and "%901234567%" in p2)
-	nem("kênh lạ", lambda: t.dk_loc("", "tiktok", 1, "", "", "x"), ValueError)
+	nem("kênh lạ", lambda: t.dk_loc("", "telegram", 1, "", "", "x"), ValueError)
 	nem("giai đoạn lạ", lambda: t.dk_loc("", "", 1, "", "", "x", "Đã chốt"), ValueError)
 	nem("bộ lọc lạ", lambda: t.dk_loc("la", "", 1, "", "", "x"), ValueError)
 	for ma in t.LOC_TT:
@@ -813,8 +813,8 @@ def _ket_noi_kenh():
 	la("Sales Manager: thấy tình trạng, không sửa được", kn["sua"], 0)
 	la("cờ khoá: App Secret đã khai, Verify token chưa, WhatsApp có", (kn["khoa"]["meta_app_secret"], kn["khoa"]["meta_verify_token"], kn["khoa"]["wa_app_secret"]), (1, 0, 1))
 	la("không trả chữ khoá ra màn", BI_MAT in json.dumps(r) or "WA-GIA" in json.dumps(r), False)
-	la("đủ bốn kênh kèm tên ô", [(k["ma"], k["o_nhan"], k["o_gui"]) for k in kn["kenh"]],
-		[("facebook", "fb_nhan", "fb_gui"), ("instagram", "ig_nhan", "ig_gui"), ("zalo", "zl_nhan", "zl_gui"), ("whatsapp", "wa_nhan", "wa_gui")])
+	la("đủ năm kênh kèm tên ô", [(k["ma"], k["o_nhan"], k["o_gui"]) for k in kn["kenh"]],
+		[("facebook", "fb_nhan", "fb_gui"), ("instagram", "ig_nhan", "ig_gui"), ("tiktok", "tt_nhan", "tt_gui"), ("zalo", "zl_nhan", "zl_gui"), ("whatsapp", "wa_nhan", "wa_gui")])
 	goi = json.dumps({"bat": 1, "ig_nhan": 1, "meta_verify_token": "token-moi"})
 	e, _ = loi_cua(lambda: chay(("Sales Manager",), lambda hk: hk.luu_ket_noi(goi), cd))
 	la("Sales Manager không lưu được, không ghi gì", (e or "").startswith("Chỉ quản trị hệ thống"), True)
@@ -840,15 +840,17 @@ def _ket_noi_kenh_man():
 	la("node chạy được", r.returncode, 0)
 	k = json.loads(r.stdout.decode("utf-8") or "{}")
 	la("không lỗi khi vẽ", k.get("loi"), None)
-	la("quản trị: có công tắc bật được, ô khoá, nút Lưu kết nối", k.get("quan_tri"), {"cong_tac_mo": 11, "o_khoa": 2, "nut_luu": True})
+	la("quản trị: có công tắc bật được, ô khoá, nút Lưu kết nối", k.get("quan_tri"), {"cong_tac_mo": 13, "o_khoa": 2, "nut_luu": True})
 	la("không phải quản trị: công tắc khoá, không ô khoá, không nút lưu", k.get("chi_xem"), {"cong_tac_mo": 0, "o_khoa": 0, "nut_luu": False, "bao": True})
 	la("bấm Nhận Instagram: đổi đúng ô, chữ khoá đang gõ còn", k.get("bam_ig"), {"ig_nhan": 1, "ig_gui": 0, "go_con": "khoa-dang-go"})
-	la("Lưu kết nối: gói gửi đi", k.get("goi"), {"bat": 1, "len_don_erp": 0, "sua_don_pancake": 0, "fb_nhan": 1, "fb_gui": 1, "ig_nhan": 1, "ig_gui": 0, "zl_nhan": 0, "zl_gui": 0, "wa_nhan": 0, "wa_gui": 0, "meta_verify_token": "khoa-dang-go"})
+	la("Lưu kết nối: gói gửi đi", k.get("goi"), {"bat": 1, "len_don_erp": 0, "sua_don_pancake": 0, "don_ve_erp": 0, "fb_nguon": "Meta", "ig_nguon": "Meta", "bo_pancake": 0, "bo_pancake_tu": "", "pancake_doc_cu": 1, "fb_nhan": 1, "fb_gui": 1, "ig_nhan": 1, "ig_gui": 0, "zl_nhan": 0, "zl_gui": 0, "wa_nhan": 0, "wa_gui": 0, "meta_verify_token": "khoa-dang-go"})
+	la("v979 TikTok: không có lựa chọn nguồn, có ô mã trang và khoá; Lưu gửi đúng ô, không gửi ô nguồn trống", k.get("tiktok"),
+		{"nguon": ["fb_nguon", "ig_nguon"], "nguon_goi": [], "trang": "ttm_giaGIA01", "ma": "ma-gia", "nhan": 1, "la": False})
 	la("sau lưu: vẽ theo máy chủ, ô khoá trống, báo đã lưu", k.get("sau_luu"), {"chip": "Đã khai", "o_trong": True, "toast": "Đã lưu kết nối kênh.", "so_tay": "Câu hẹn đang gõ"})
 	la("lời trả muộn sau khi rời màn: không vẽ, không báo", k.get("tra_muon"), {"ve": False, "toast": 0})
 	la("Codex #680 vòng 3: rời màn lúc đang lưu rồi mở lại, màn mới không bị khoá trước và sau lời trả", k.get("mo_lai_khi_dang_luu"),
-		{"mo_truoc": 11, "mo_sau": 11, "nut": "Lưu kết nối"})
-	la("lưu lỗi: báo lỗi, mở lại nút", k.get("luu_loi"), {"toast": "Chỉ quản trị hệ thống bật kênh và khai khoá được.", "nut": [False, "Lưu kết nối"], "cong_tac_mo": 11})
+		{"mo_truoc": 13, "mo_sau": 13, "nut": "Lưu kết nối"})
+	la("lưu lỗi: báo lỗi, mở lại nút", k.get("luu_loi"), {"toast": "Chỉ quản trị hệ thống bật kênh và khai khoá được.", "nut": [False, "Lưu kết nối"], "cong_tac_mo": 13})
 	nhac = "Đã lưu cài đặt trợ lý. Mục Kết nối kênh chưa lưu: bấm Lưu kết nối."
 	la("bấm công tắc Kết nối kênh rồi bấm Lưu cài đặt: công tắc giữ trên màn, nhắc bấm Lưu kết nối",
 		k.get("luu_cd_con_doi"), {"ig_gui": "true", "toast": nhac})
@@ -857,6 +859,6 @@ def _ket_noi_kenh_man():
 	la("Lưu cài đặt khi mục Kết nối kênh không đổi: báo như cũ", k.get("luu_cd_khong_doi"), {"toast": "Đã lưu cài đặt trợ lý."})
 	la("Codex #680 vòng 2: đang chờ lưu thì công tắc, ô khoá, nút lưu khoá lại kể cả khi màn vẽ lại; bấm công tắc không đổi; lời trả vẽ trạng thái máy chủ, mở lại công tắc",
 		k.get("dang_luu"), {"cong_tac_mo": 0, "o_khoa_khoa": True, "nut": [True, "Đang lưu..."], "sau_ve_lai_mo": 0, "ig_sau_bam": 0, "goi_luu": 1,
-			"sau": {"cong_tac_mo": 11, "ig_nhan": "true", "tro_ly_bat": "true", "so_tay": "Gõ trong lúc chờ", "toast": "Đã lưu kết nối kênh."}})
+			"sau": {"cong_tac_mo": 13, "ig_nhan": "true", "tro_ly_bat": "true", "so_tay": "Gõ trong lúc chờ", "toast": "Đã lưu kết nối kênh."}})
 	la("Codex #680: gõ khoá rồi bấm Bật trợ lý, chọn chế độ, nhóm tin, tự gửi: chữ khoá đang gõ còn", k.get("giu_khi_ve_lai"),
 		{"trolybat": "bi-mat-trolybat", "chedo": "bi-mat-chedo", "quan_trong": "bi-mat-quan_trong", "tu_dong": "bi-mat-tu_dong"})

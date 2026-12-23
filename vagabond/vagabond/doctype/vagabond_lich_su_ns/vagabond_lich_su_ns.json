@@ -1,0 +1,143 @@
+{
+ "actions": [],
+ "autoname": "LSNS-.YY.-.######",
+ "creation": "2026-12-22 10:00:00.000000",
+ "description": "Lịch sử sửa hồ sơ nhân sự (v944, lich_su_ns.py): từng mục đổi từ gì sang gì, ai đổi, lúc nào.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "ho_so",
+  "nhan_vien",
+  "ho_ten",
+  "muc",
+  "ten_muc",
+  "cu",
+  "moi",
+  "nguoi",
+  "nguon",
+  "luc",
+  "hieu_luc",
+  "trang_thai",
+  "gia_tri",
+  "nguoi_xu_ly",
+  "luc_xu_ly",
+  "ly_do"
+ ],
+ "fields": [
+  {
+   "fieldname": "ho_so",
+   "fieldtype": "Link",
+   "label": "Hồ sơ nhân sự",
+   "options": "Vagabond Ho So Nhan Su",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "nhan_vien",
+   "fieldtype": "Link",
+   "label": "Nhân viên",
+   "options": "Employee",
+   "search_index": 1
+  },
+  {
+   "fieldname": "ho_ten",
+   "fieldtype": "Data",
+   "label": "Họ tên",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "muc",
+   "fieldtype": "Data",
+   "label": "Mã mục",
+   "reqd": 1
+  },
+  {
+   "fieldname": "ten_muc",
+   "fieldtype": "Data",
+   "label": "Mục đổi",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cu",
+   "fieldtype": "Small Text",
+   "label": "Trước"
+  },
+  {
+   "fieldname": "moi",
+   "fieldtype": "Small Text",
+   "label": "Sau"
+  },
+  {
+   "fieldname": "nguoi",
+   "fieldtype": "Data",
+   "label": "Tài khoản đổi"
+  },
+  {
+   "fieldname": "nguon",
+   "fieldtype": "Data",
+   "label": "Người đổi",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc đổi",
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "hieu_luc",
+   "fieldtype": "Date",
+   "label": "Ngày hiệu lực",
+   "read_only": 1,
+   "description": "Ngày hiệu lực của phiếu biến động. Sửa hồ sơ thường thì để trống."
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "options": "Đã đổi\nChờ Kế toán\nKhông xác nhận\nĐã thay bằng yêu cầu khác",
+   "default": "Đã đổi",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "gia_tri",
+   "fieldtype": "Long Text",
+   "label": "Giá trị chờ xác nhận",
+   "description": "Chỉ có khi Chờ Kế toán; xử lý xong thì xoá."
+  },
+  {
+   "fieldname": "nguoi_xu_ly",
+   "fieldtype": "Data",
+   "label": "Người xử lý"
+  },
+  {
+   "fieldname": "luc_xu_ly",
+   "fieldtype": "Datetime",
+   "label": "Lúc xử lý"
+  },
+  {
+   "fieldname": "ly_do",
+   "fieldtype": "Small Text",
+   "label": "Lý do không xác nhận"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-22 18:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Lich Su NS",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "report": 1,
+   "role": "System Manager"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0
+}

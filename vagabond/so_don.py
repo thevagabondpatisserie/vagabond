@@ -14,6 +14,7 @@ import json
 import frappe
 from frappe.utils import add_days, flt, nowdate
 
+from vagabond import cua_don
 from vagabond import so_don_thuan as t
 
 QUYEN = ("Sales User", "Sales Manager", "System Manager", "VGB - Quản lý cửa hàng",
@@ -96,7 +97,7 @@ def _doc_chat(tu, den, ds_diem, pids=None):
 		if pids is None and not t.trong_khoang(ngay, tu, den):
 			continue
 		ch = str(p.get("cua_hang") or "").strip().upper()
-		r = t.dong("chat", d.ma_don or d.name, ngay, p.get("ten"), p.get("mon"), diem=ch if ch in ma_diem else "",
+		r = t.dong("chat" if d.hoi_thoai else "tay", d.ma_don or d.name, ngay, p.get("ten"), p.get("mon"), diem=ch if ch in ma_diem else "",
 			gio=t.gio_tu_khung(p.get("khung_gio")), tu_lay=p.get("tai_quay"), mo=d.hoi_thoai or "", sdt=p.get("sdt"),
 			dia_chi="" if p.get("tai_quay") else p.get("dia_chi"), pancake_id=d.don_pancake, tien=d.tong,
 			ghi_chu=p.get("ghi_chu"), thu=d.tong if p.get("thanh_toan") == "tien_mat" else 0,
@@ -124,6 +125,7 @@ def _ap_phieu_dat(ra):
 	for r in ra:
 		so = r.pop("_so", None)
 		if so:
+			r["so"] = so
 			tien = don_chat_erp.tom_tat(so)
 			t.ap_phieu_dat(r, tien, giao.get(so, False), bool(tien) and tien.get("cach") == don_chat_erp.PT_TM)
 	return ra
@@ -203,7 +205,7 @@ def _doc_van_don(tu, den, ds_diem):
 		if not diem and tu_lay:
 			diem = t.diem_theo_dia_chi(d.dia_chi, ds_diem)
 		g = t.tt_van_don(d.trang_thai) or "cho_giao"
-		dong = t.dong("pancake", d.ma_don or d.name, d.ngay_giao, d.khach, mon.get(d.name), diem=diem,
+		dong = t.dong("tay" if cua_don.la_ma(d.pancake_id) else "pancake", d.ma_don or d.name, d.ngay_giao, d.khach, mon.get(d.name), diem=diem,
 			gio=_gio_vd(d), tt=g, nhan_tt=d.trang_thai, tu_lay=tu_lay, mo=d.name,
 			sdt=d.sdt, dia_chi="" if tu_lay else d.dia_chi, pancake_id=d.pancake_id, thu=d.tien_thu_ho,
 			loi_chuc=d.ghi_chu_in)
@@ -330,6 +332,7 @@ def danh_sach(tu=None, den=None):
 	for r in rows:
 		r["tre"] = 1 if t.tre_giao(r, hom_nay) else 0
 	_ten_sales(rows)
+	don_ve_erp = _gan_erp(rows)
 	anh = _anh(rows)
 	for r in rows:
 		if not r.get("anh"):
@@ -337,13 +340,29 @@ def danh_sach(tu=None, den=None):
 	from vagabond import diem_ban
 
 	cua_toi = diem_ban.diem_cua_nguoi(diem_ban.ds(), frappe.session.user)
+	from vagabond import don_erp
+
+	for r in rows:
+		if cua_don.la_ma(r.get("pancake_id")):
+			r["don_erp"] = r["pancake_id"]
 	return {
-		"rows": t.sap_xep(rows), "tu": tu, "den": den, "hom_nay": hom_nay,
+		"len_don": 1 if cua_don.bat() and don_erp._duoc_ghi() else 0, "don_ve_erp": don_ve_erp, "rows": t.sap_xep(rows), "tu": tu, "den": den, "hom_nay": hom_nay,
 		"cac_diem": [{"ma": d["ma"], "ten": d.get("ten_ngan") or d.get("ngan") or d["ten"]} for d in ds_diem],
 		"diem_cua_toi": cua_toi[0] if cua_toi else "",
 		"nguon": [{"k": k, "ten": v} for k, v in t.NGUON], "tt": [{"k": k, "ten": v} for k, v in t.TT],
 		"an": list({x["nguon"]: x for x in an}.values()), "diem_giao_web": diem_giao_web(), "sua_cai_dat": 1 if _co_quyen(QUYEN_CAI) else 0,
 	}
+
+
+def _gan_erp(rows):
+	"""v964: số đơn đặt trước ERP và tình trạng YCSX của từng đơn. Hỏng thì màn vẫn chạy như cũ."""
+	try:
+		from vagabond import don_ve_erp
+
+		return don_ve_erp.gan_vao_dong(rows)
+	except Exception:
+		frappe.log_error(title="so_don: ghép đơn đặt trước ERP", message=frappe.get_traceback())
+		return 0
 
 
 def _quyen_tkr():

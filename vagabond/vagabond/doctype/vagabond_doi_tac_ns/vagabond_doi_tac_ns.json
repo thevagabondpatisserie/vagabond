@@ -1,0 +1,67 @@
+{
+ "actions": [],
+ "autoname": "DTNS-.#####",
+ "creation": "2026-12-22 10:00:00.000000",
+ "description": "Người bên Phòng Nhân sự được Kế toán cấp tài khoản xem trang nhân sự (v944, trang_doi_tac_ns.py).",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "email",
+  "ten",
+  "hoat_dong",
+  "lan_cuoi",
+  "nguoi_moi"
+ ],
+ "fields": [
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ten",
+   "fieldtype": "Data",
+   "label": "Họ tên",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "hoat_dong",
+   "fieldtype": "Check",
+   "label": "Đang mở",
+   "default": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "lan_cuoi",
+   "fieldtype": "Datetime",
+   "label": "Lần vào gần nhất",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "nguoi_moi",
+   "fieldtype": "Data",
+   "label": "Người cấp"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-22 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Doi Tac NS",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "report": 1,
+   "role": "System Manager"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0
+}

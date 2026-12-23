@@ -131,7 +131,7 @@
    "fieldtype": "Check",
    "label": "Khong dat tran",
    "default": "0",
-   "description": "Banh chi lam theo hop, khong co tran rieng. Bat thi khong bi chot chan ban lo va khong len chip canh bao."
+   "description": "Banh chi lam theo hop, khong co tran rieng. Bat thi khong bi nhac ban lo va khong len chip canh bao."
   },
   {
    "fieldname": "tran_ngay",
@@ -217,7 +217,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-12-16 15:00:00.000000",
+ "modified": "2026-12-23 13:20:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Mua Vu Dong",

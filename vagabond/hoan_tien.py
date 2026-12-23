@@ -38,6 +38,7 @@ import re
 import frappe
 from frappe.utils import add_days, cint, flt, now_datetime, nowdate
 
+from vagabond import so_don_erp_thuan
 from vagabond.lib import cfg, sdt
 
 DT = "Vagabond Hoan Tien"
@@ -235,6 +236,8 @@ def tran_huy_nhap(da_nhan, tong_don):
 def so_don_hop_le(v):
 	"""Số đơn Pancake người gõ: chỉ chữ số, bỏ số 0 đầu; khác thì rỗng. THUẦN."""
 	x = re.sub(r"\s+", "", str(v or "")).lstrip("#")
+	if so_don_erp_thuan.la_ma(x):
+		return x.upper()
 	return x.lstrip("0") if x.isdigit() and x.strip("0") else ""
 
 
@@ -1438,6 +1441,8 @@ def _bao_ke_toan(ho_so, si):
 	hong mot viec da thanh cong.
 	"""
 	try:
+		from urllib.parse import quote_plus
+
 		from vagabond import kenh_zalo
 
 		tien = "{:,.0f}".format(flt(ho_so.so_tien)).replace(",", ".")
@@ -1452,7 +1457,7 @@ def _bao_ke_toan(ho_so, si):
 				"Nội dung CK: %s" % (ho_so.noi_dung_ck or ""),
 				"Mở app, Bán hàng, Hoàn tiền / Trả hàng để xem tài khoản nhận, ảnh khách gửi và xuất thông tin chuyển khoản MB Biz.",
 				"Tiền chỉ ghi sổ sau khi có Uỷ nhiệm chi từ e-banking đính kèm."],
-			link=frappe.utils.get_url("/hoan-tien"), khoa="hoan-tien:" + ho_so.name,
+			link=frappe.utils.get_url("/hoan-tien?mo=" + quote_plus(ho_so.name)), khoa="hoan-tien:" + ho_so.name,
 			nguoi="Kế toán", nguon=ho_so.name, ma_tin="kt_hoan_tien")
 		return (1 if ten else 0), []
 	except Exception:

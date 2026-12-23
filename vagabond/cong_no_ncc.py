@@ -68,7 +68,8 @@ import frappe
 from frappe.utils import nowdate, cint
 
 
-def _doc(cong_ty=None):
+def chon_cong_ty(cong_ty=None):
+    """Kiểm quyền rồi trả (các công ty được xem, công ty đang chọn). Hai thẻ của màn cùng gọi vào đây."""
     from vagabond.mua_hang import _kiem_quyen
     _kiem_quyen()
     # get_list giữ User Permission; không lấy dữ liệu công ty ngoài quyền.
@@ -76,9 +77,14 @@ def _doc(cong_ty=None):
     ten = cong_ty or frappe.defaults.get_user_default("Company")
     if not ten and len(cty) == 1:
         ten = cty[0].name
-    co = next((r for r in cty if r.name == ten), None)
+    return cty, next((r for r in cty if r.name == ten), None)
+
+
+def _doc(cong_ty=None):
+    cty, co = chon_cong_ty(cong_ty)
     if not co:
         return cty, None, []
+    ten = co.name
     ds = frappe.get_list("Purchase Invoice", filters={"docstatus": 1, "company": ten,
         "is_return": 0, "outstanding_amount": [">=", 0]}, fields=["name", "supplier", "supplier_name",
         "posting_date", "bill_date", "bill_no", "due_date", "grand_total", "base_grand_total",

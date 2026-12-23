@@ -1,0 +1,342 @@
+{
+ "actions": [],
+ "creation": "2026-12-22 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "ten",
+  "loai",
+  "trang_thai",
+  "han",
+  "cb1",
+  "nguoi_lam",
+  "nguoi_giao",
+  "vong",
+  "sb1",
+  "muc_dich",
+  "chu_bat_buoc",
+  "luu_y",
+  "cb2",
+  "co",
+  "dang_o",
+  "dai",
+  "rong",
+  "cao",
+  "co_khac",
+  "nha_in",
+  "chat_lieu",
+  "thoi_luong",
+  "sb2",
+  "tep",
+  "gop_y",
+  "sb3",
+  "ly_do_tra",
+  "ly_do_huy",
+  "nguoi_duyet",
+  "duyet_luc",
+  "cb3",
+  "bai_dang",
+  "doi_luc",
+  "ban_luu",
+  "khoa_tao",
+  "nhat_ky"
+ ],
+ "fields": [
+  {
+   "fieldname": "ten",
+   "fieldtype": "Data",
+   "label": "Tên việc",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "loai",
+   "fieldtype": "Select",
+   "label": "Loại",
+   "read_only": 1,
+   "options": "Mạng xã hội\nBao bì\nVideo\nIn ấn",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "read_only": 1,
+   "options": "Chờ nhận\nĐang làm\nChờ duyệt\nCần sửa\nChờ giám đốc\nĐã duyệt\nĐã huỷ",
+   "default": "Chờ nhận",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "han",
+   "fieldtype": "Date",
+   "label": "Cần xong trước",
+   "read_only": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break",
+   "label": "",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi_lam",
+   "fieldtype": "Link",
+   "label": "Người làm",
+   "read_only": 1,
+   "options": "User",
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "nguoi_giao",
+   "fieldtype": "Link",
+   "label": "Người giao",
+   "read_only": 1,
+   "options": "User"
+  },
+  {
+   "fieldname": "vong",
+   "fieldtype": "Int",
+   "label": "Số bản đã nộp",
+   "read_only": 1,
+   "default": "0"
+  },
+  {
+   "fieldname": "sb1",
+   "fieldtype": "Section Break",
+   "label": "Yêu cầu",
+   "read_only": 1
+  },
+  {
+   "fieldname": "muc_dich",
+   "fieldtype": "Small Text",
+   "label": "Để làm gì, cho ai xem",
+   "read_only": 1
+  },
+  {
+   "fieldname": "chu_bat_buoc",
+   "fieldtype": "Small Text",
+   "label": "Chữ bắt buộc có",
+   "read_only": 1
+  },
+  {
+   "fieldname": "luu_y",
+   "fieldtype": "Small Text",
+   "label": "Lưu ý",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break",
+   "label": "",
+   "read_only": 1
+  },
+  {
+   "fieldname": "co",
+   "fieldtype": "Data",
+   "label": "Khổ đã chọn",
+   "read_only": 1,
+   "description": "Mã khổ, cách nhau dấu phẩy; tên khổ ở màn Brief thiết kế."
+  },
+  {
+   "fieldname": "dang_o",
+   "fieldtype": "Data",
+   "label": "Đăng ở đâu",
+   "read_only": 1
+  },
+  {
+   "fieldname": "dai",
+   "fieldtype": "Float",
+   "label": "Dài (cm)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "rong",
+   "fieldtype": "Float",
+   "label": "Rộng (cm)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cao",
+   "fieldtype": "Float",
+   "label": "Cao (cm)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "co_khac",
+   "fieldtype": "Data",
+   "label": "Khổ tự ghi",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nha_in",
+   "fieldtype": "Link",
+   "label": "Nhà in",
+   "read_only": 1,
+   "options": "Supplier"
+  },
+  {
+   "fieldname": "chat_lieu",
+   "fieldtype": "Data",
+   "label": "Chất liệu, số lượng in",
+   "read_only": 1
+  },
+  {
+   "fieldname": "thoi_luong",
+   "fieldtype": "Int",
+   "label": "Thời lượng (giây)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb2",
+   "fieldtype": "Section Break",
+   "label": "Tệp và góp ý",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tep",
+   "fieldtype": "Table",
+   "label": "Tệp",
+   "read_only": 1,
+   "options": "Vagabond Brief Tep"
+  },
+  {
+   "fieldname": "gop_y",
+   "fieldtype": "Table",
+   "label": "Góp ý",
+   "read_only": 1,
+   "options": "Vagabond Brief Gop Y"
+  },
+  {
+   "fieldname": "sb3",
+   "fieldtype": "Section Break",
+   "label": "Theo dõi",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ly_do_tra",
+   "fieldtype": "Small Text",
+   "label": "Lời nhắn khi trả lại",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ly_do_huy",
+   "fieldtype": "Small Text",
+   "label": "Lý do huỷ",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi_duyet",
+   "fieldtype": "Link",
+   "label": "Người duyệt",
+   "read_only": 1,
+   "options": "User"
+  },
+  {
+   "fieldname": "duyet_luc",
+   "fieldtype": "Datetime",
+   "label": "Duyệt lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb3",
+   "fieldtype": "Column Break",
+   "label": "",
+   "read_only": 1
+  },
+  {
+   "fieldname": "bai_dang",
+   "fieldtype": "Link",
+   "label": "Bài đăng đã tạo",
+   "read_only": 1,
+   "options": "Vagabond Bai Dang"
+  },
+  {
+   "fieldname": "doi_luc",
+   "fieldtype": "Datetime",
+   "label": "Vào trạng thái này lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ban_luu",
+   "fieldtype": "Int",
+   "label": "Lần lưu",
+   "read_only": 1,
+   "default": "1",
+   "hidden": 1
+  },
+  {
+   "fieldname": "khoa_tao",
+   "fieldtype": "Data",
+   "label": "Khoá lượt gửi",
+   "read_only": 1,
+   "hidden": 1,
+   "unique": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "nhat_ky",
+   "fieldtype": "Long Text",
+   "label": "Nhật ký",
+   "read_only": 1,
+   "hidden": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-22 14:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Brief Thiet Ke",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "print": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1
+  },
+  {
+   "role": "Marketing",
+   "read": 1,
+   "print": 1,
+   "report": 1
+  },
+  {
+   "role": "Giám đốc",
+   "read": 1,
+   "print": 1,
+   "report": 1
+  },
+  {
+   "role": "AP Giám đốc",
+   "read": 1,
+   "print": 1,
+   "report": 1
+  },
+  {
+   "role": "Sales Manager",
+   "read": 1,
+   "print": 1,
+   "report": 1
+  },
+  {
+   "role": "VGB - Quản lý cửa hàng",
+   "read": 1,
+   "print": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "format:BTK-{YY}-{MM}-{####}",
+ "title_field": "ten",
+ "track_changes": 1
+}

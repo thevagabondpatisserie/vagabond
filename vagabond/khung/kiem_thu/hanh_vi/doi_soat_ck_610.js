@@ -124,6 +124,7 @@ function dungMoi(vai) {
     },
   };
   that.window = that;
+  require('./loc_gon_that.js')(that);
   vm.runInNewContext(HAM, that, { filename: 'ham-nen.js' });
   vm.runInNewContext(MAN, that, { filename: '56-doi-soat-ck.js' });
   return { g: that, tai: tai, khung: khung, goi: goi, toast: toastDs, hoi: hoi, sau: sau };

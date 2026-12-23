@@ -1,0 +1,76 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-22 10:00:00.000000",
+ "description": "Mã đăng nhập và phiên của trang nhân sự cho Phòng Nhân sự (v944). Chỉ lưu bản băm.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "doi_tac",
+  "loai",
+  "bam",
+  "het_han",
+  "so_lan_sai",
+  "da_dung"
+ ],
+ "fields": [
+  {
+   "fieldname": "doi_tac",
+   "fieldtype": "Link",
+   "label": "Tài khoản",
+   "options": "Vagabond Doi Tac NS",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "loai",
+   "fieldtype": "Select",
+   "label": "Loại",
+   "options": "Mã\nPhiên",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "bam",
+   "fieldtype": "Data",
+   "label": "Bản băm",
+   "search_index": 1
+  },
+  {
+   "fieldname": "het_han",
+   "fieldtype": "Datetime",
+   "label": "Hết hạn",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "so_lan_sai",
+   "fieldtype": "Int",
+   "label": "Số lần gõ sai",
+   "default": "0"
+  },
+  {
+   "fieldname": "da_dung",
+   "fieldtype": "Check",
+   "label": "Đã dùng",
+   "default": "0"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-22 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Phien Doi Tac",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "report": 1,
+   "role": "System Manager"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0
+}

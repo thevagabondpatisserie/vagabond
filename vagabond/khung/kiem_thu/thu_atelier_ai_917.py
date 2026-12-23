@@ -26,7 +26,8 @@ def _phan_loai():
 	la("cấu hình máy đề xuất: lịch tháng, bật tìm web và nhà cung cấp, tên bỏ chữ tạo app và cụm lịch",
 		[ch["loai"], ch["lich"], "web" in ch["cong_cu"], "ncc" in ch["cong_cu"], ch["ten"]],
 		["app_ai", "thang", True, True, "Tìm nguồn trái cây theo mùa trên internet"])
-	la("câu không gợi ý công cụ nào thì bật danh mục và nhà cung cấp", ai.goi_y_cong_cu("Làm giúp tôi một việc"), ["mat_hang", "ncc"])
+	# v941: câu không gợi ý nguồn nào thì bật món đang bán và sổ tay (không còn mặc định danh mục mặt hàng mua).
+	la("câu không gợi ý công cụ nào thì bật món và sổ tay", ai.goi_y_cong_cu("Làm giúp tôi một việc"), ["mon", "so_tay"])
 	la("lịch theo câu", [ai.goi_y_lich("Mỗi sáng báo tôi"), ai.goi_y_lich("hằng tuần xem"), ai.goi_y_lich("Tìm nguồn")],
 		["sang", "tuan", "tay"])
 

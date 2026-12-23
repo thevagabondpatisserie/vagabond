@@ -47,7 +47,10 @@ def _mang():
 	"""
 	import requests
 
-	return requests
+	from vagabond import cua_don
+
+	# v965: API đơn đi qua cửa đơn; công tắc bỏ Pancake tắt thì cửa trả lại đúng requests.
+	return cua_don.qua(requests)
 
 from vagabond.lib import PANCAKE_BO_QUA
 
@@ -1015,6 +1018,9 @@ def khi_doi_phieu_dat(doc, method=None):
 	bánh sai một nhịp thì nhịp đồng bộ 5 phút chữa được, còn chặn không cho
 	sales lưu phiếu đặt của khách thì không chữa được bằng gì.
 	"""
+	if doc.get("vgb_pc_id"):
+		# v964: phiếu đặt sinh từ đơn Pancake không giữ chỗ (đơn Pancake đã đếm ở cột Đã đặt).
+		return
 	try:
 		from vagabond import dat_banh
 

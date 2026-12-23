@@ -23,7 +23,7 @@ from vagabond.khung.kiem_that.nen import ca, dung, la
 from vagabond.khung.kiem_that.thu_nhan_su_them_712 import _cd, _lich_cua, _nguoi
 
 
-@ca("#762 Xếp lịch Tất cả trên ERPNext thật: gộp đúng người và dòng lịch của hai bộ phận được xếp, không lặp; ca riêng của bộ phận B không nhận người bộ phận A; ca chung nhận và ghi đúng bộ phận của người; chọn lại một bộ phận chỉ thấy dòng bộ phận đó; Gửi lịch khi chưa chọn bộ phận bị chặn, dòng vẫn Nháp")
+@ca("#762 Xếp lịch Tất cả trên ERPNext thật: gộp đúng người và dòng lịch của hai bộ phận được xếp, không lặp; ca riêng của bộ phận B không nhận người bộ phận A; ca chung nhận và ghi đúng bộ phận của người; chọn lại một bộ phận chỉ thấy dòng bộ phận đó; Gửi lịch khi chưa chọn bộ phận bị chặn, dòng vẫn Nháp; v948 gửi với cờ Tất cả thì cả hai bộ phận thành Đã gửi, dòng điểm khác vẫn Nháp, chép sang tuần sau đủ hai bộ phận")
 def _tat_ca():
 	hs_a, nv_a, bp_a, _ = _nguoi(uuid.uuid4().hex[:6], 2)
 	hs_b, nv_b, bp_b, _ = _nguoi(uuid.uuid4().hex[:6], 1)
@@ -76,5 +76,17 @@ def _tat_ca():
 		except frappe.ValidationError:
 			frappe.clear_messages()
 		la("dòng vẫn Nháp", sorted(r.trang_thai for r in cc.dong_lich({}, chi_ma=[m1, m2])), [cc.NHAP, cc.NHAP])
-	la("chỉ hai dòng lịch của ca", len(_lich_cua(nv, t, t + datetime.timedelta(days=6))), 2)
+
+		# v948: gửi, chép cho mọi bộ phận đang xem ở điểm này; dòng ở điểm khác không bị gửi theo.
+		m3 = cc.xep_them(str(t + datetime.timedelta(days=2)), "sang-km", nv_a[1], "d-km")["ma"]
+		nen._DA_TAO.append((cc.DT_LICH, m3))
+		frappe.db.set_value(cc.DT_LICH, m3, "diem", "d-khac")
+		la("gửi hai ca của hai bộ phận", cc.gui_lich(str(t), "d-km", "", 1), {"so": 2})
+		la("trạng thái sau gửi", {r.name: r.trang_thai for r in cc.dong_lich({}, chi_ma=[m1, m2, m3])}, {m1: cc.DA_GUI, m2: cc.DA_GUI, m3: cc.NHAP})
+		sau = t + datetime.timedelta(days=7)
+		la("chép tuần trước cho cả hai bộ phận", cc.chep_tuan_truoc(str(sau), "d-km", "", 1), {"da": 2, "bo": 0})
+		chep = cc.dong_lich({"nhan_vien": ["in", nv], "ngay": ["between", [sau, sau + datetime.timedelta(days=6)]]})
+		nen._DA_TAO.extend([(cc.DT_LICH, r.name) for r in chep])
+		la("dòng chép là nháp, đúng bộ phận", sorted((r.bo_phan, r.trang_thai) for r in chep), sorted([(bp_a, cc.NHAP), (bp_b, cc.NHAP)]))
+	la("chỉ ba dòng lịch của ca trong tuần", len(_lich_cua(nv, t, t + datetime.timedelta(days=6))), 3)
 	dung("hồ sơ của ca còn", all(frappe.db.exists("Vagabond Ho So Nhan Su", x) for x in hs_a + hs_b))

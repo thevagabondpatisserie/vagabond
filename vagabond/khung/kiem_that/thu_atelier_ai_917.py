@@ -117,7 +117,7 @@ def _luong():
 	lan = frappe.get_doc(aa.DT_LAN, c1["lan"])
 	la("quyết toán theo usage, khoản giữ trả về", (lan.trang_thai, lan.giu, lan.giu_tt, lan.tien_that > 0, lan.da_xem), ("Xong", 0, "", True, 1))
 	with _La(kho):
-		dung("Kho không có quyền Thu mua: không mở được", isinstance(_loi(aa.mo_app, app), frappe.PermissionError))
+		dung("Kho không cùng bộ phận, app chưa chia sẻ: không mở được", isinstance(_loi(aa.mo_app, app), frappe.PermissionError))
 		dung("Kho không đọc lần chạy của người khác", isinstance(_loi(aa.lan_chay, c1["lan"]), frappe.PermissionError))
 		try:
 			thay = frappe.get_list(aa.DT_LAN, filters={"name": c1["lan"]}, pluck="name")

@@ -328,7 +328,7 @@ async function posInTamTinh() {
   posInBill(posBillVua);
   posDon = posMoi();
   posHomNayTxt = null;
-  toast('Đã lưu hoá đơn tạm tính ' + ((r && r.name) || ''));
+  toast('Đã lưu hoá đơn tạm tính ' + ((r && r.name) || '') + (r && r.khach_sdt ? ', đã gắn hồ sơ khách theo số điện thoại' : ''));
   go(scrPosDs, true);
 }
 
@@ -514,9 +514,9 @@ async function scrPosDs() {
       'padding:7px 10px;background:#f0fdfa;border-radius:10px;font-size:12.5px;color:#0f766e;line-height:1.5">' +
       '<div style="flex:1;min-width:0">🔎 Đang lọc: <b>' + dangLoc.join(' · ') + '</b>. Hoá đơn khác đang ẩn.</div>' +
       posChipNut('data-pbo="1"', '✕ Bỏ lọc', false, true) + '</div>' : '') +
-    locHang(PTT, posLocTt, 'data-ptt', ds) +
-    locHang(PNG, posLocNg, 'data-png', ds.filter(pTt.loc)) +
-    locHang(PHD, posLocHd, 'data-phd', ds.filter(pTt.loc)) + '</div>';
+    locGon([{ ten: 'Trạng thái', html: locHang(PTT, posLocTt, 'data-ptt', ds) },
+      { ten: 'Nguồn', html: locHang(PNG, posLocNg, 'data-png', ds.filter(pTt.loc)) },
+      { ten: 'Hoá đơn', html: locHang(PHD, posLocHd, 'data-phd', ds.filter(pTt.loc)) }]) + '</div>';
   var dsL = ds.filter(function (r) { return pTt.loc(r) && pNg.loc(r) && pHd.loc(r); });
   html += locKhoiTong(dsL, [
     posLocTt === 'tat_ca' ? '' : pTt.nhan, pNg.k ? pNg.nhan : '', pHd.k ? pHd.nhan : ''
@@ -852,12 +852,13 @@ function pbKhoiTv(d) {
     '<div id="pbTvGoi" style="margin-top:6px"></div></div></div>';
   return html;
 }
-/* Số điện thoại Việt Nam đủ 10 số bắt đầu bằng 0 (bỏ dấu cách, +84). THUẦN. */
+/* Số di động Việt Nam đủ 10 số bắt đầu bằng 0 (bỏ dấu cách, +84). Đầu số khớp
+   DAU_SO ở lib.py: máy chủ không nhận đầu số nào thì ở đây cũng không. THUẦN. */
 function pbSoMoi(q) {
   var s = String(q || '').replace(/[^0-9+]/g, '');
   if (s.indexOf('+84') === 0) s = '0' + s.slice(3);
   else if (s.indexOf('84') === 0 && s.length === 11) s = '0' + s.slice(2);
-  return /^0[0-9]{9}$/.test(s) ? s : '';
+  return /^0(3[2-9]|5[25689]|7[06-9]|8[1-9]|9[0-46-9])[0-9]{7}$/.test(s) ? s : '';
 }
 function pbNoiTv(d, veLai) {
   var o = document.getElementById('pbTv');

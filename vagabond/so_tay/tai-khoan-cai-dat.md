@@ -12,7 +12,7 @@ Tự đặt mật khẩu mới qua thư, dùng cả khi mới được cấp tà
 **Các bước**
 1. Ở màn đăng nhập, bấm [[Quên mật khẩu?]] ngay dưới nút [[Đăng nhập]].
 2. Màn Lấy lại mật khẩu chỉ có ô Email đăng nhập. Gõ email, bấm [[Gửi thư đặt lại mật khẩu]].
-3. Màn báo Đã nhận yêu cầu. Có tài khoản thì vài phút sau thư tới: mở thư (xem cả thư rác), bấm đường dẫn.
+3. Màn báo Đã nhận yêu cầu. Có tài khoản thì vài phút sau thư tới: mở thư (xem cả thư rác), bấm [[Đặt mật khẩu mới]].
 4. Trang Đặt mật khẩu mở ra: gõ Mật khẩu mới, gõ lại ở ô Xác nhận mật khẩu mới.
 5. Bấm [[Xác nhận]], rồi quay lại app đăng nhập bằng mật khẩu mới.
 
@@ -94,6 +94,29 @@ Mỗi bản có Có gì mới và việc của bốn bộ phận. Việc của b
 - Tài khoản chưa ghi bộ phận thấy việc cả bốn bộ phận. Sai bộ phận: nhờ quản trị sửa ô Bộ phận.
 - Bản chỉ sửa lỗi ngầm thì không báo. Bấm x trên bong bóng thì bong bóng gọn, nút vẫn nhấp nháy.
 - Máy bật Giảm chuyển động thì không nhấp nháy, chỉ có vòng đỏ đứng yên.
+
+## Email gửi đi có banner theo từng loại
+Từ khoá: banner email, email gửi đi, thư gửi khách, thư nhà cung cấp, mẫu email, đầu thư, logo email, màu email
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi bộ phận có gửi email | Màn đang gửi như cũ | Nút gửi như cũ |
+
+Mở thư ra là thấy ngay việc gì. Người gửi không phải chọn banner, máy tự gắn.
+
+| Màu | Gửi ai | Banner |
+|---|---|---|
+| Xanh lá đậm | Nhà cung cấp | Đơn mua hàng, Yêu cầu báo giá, Thanh toán công nợ, Đối chiếu công nợ |
+| Xanh đêm | Khách doanh nghiệp | Bảng báo giá, Hợp đồng mua bán, Phiếu thanh toán, Đã nhận thanh toán, Hoá đơn điện tử |
+| Cam đất | Khách lẻ | Đặt bàn thành công, Đặt bàn hẹn dịp khác, Mã ưu đãi |
+| Đen | Phòng Nhân sự, Kế toán | Onboard nhân sự mới, Kết quả thử việc, Dữ liệu tính lương, Bàn giao tài sản |
+| Robin egg | Nhân viên | Lời mời vào app, Tài khoản đã sẵn sàng, Hồ sơ nhân sự |
+| Cam đỏ | Chung | Thông báo nội bộ, Đặt lại mật khẩu |
+
+**Lưu ý**
+- Đơn mua hàng gửi bằng nút Email trên Desk cũng có banner, nội dung thư giữ nguyên như người gửi soạn.
+- Hộp thư chặn ảnh thì chỗ banner hiện mảng màu và tên loại thư.
+- Thư đã gửi trước đây không đổi.
 
 ## Đổi mật khẩu khi đang đăng nhập
 Từ khoá: đổi mật khẩu, thay mật khẩu, change password, update password, mật khẩu cũ, mật khẩu mới, đổi pass, update-password
@@ -241,12 +264,13 @@ Gói chức vụ là cụm quyền chọn sẵn theo công việc (Quầy, Sales
 | Máy báo | Cách gỡ |
 |---|---|
 | Chỉ tài khoản Chủ công ty mới cấp hoặc gỡ được quyền quản trị hệ thống. | Nhờ Chủ công ty làm |
-| Lưu quyền cho ... không ăn | Báo kỹ thuật, đừng bấm lại vì bấm lại cũng vậy |
+| Chỉ Giám đốc hoặc Chủ công ty mới cấp hoặc gỡ được quyền giám đốc... | Nhờ Giám đốc |
+| Không tự thêm quyền cho chính mình được. | Nhờ Giám đốc xếp giúp |
+| Lưu quyền cho ... không ăn | Báo kỹ thuật, đừng bấm lại |
 
 **Lưu ý**
 - Đổi xong, nhân viên tải lại app là thấy màn mới, không cần đăng xuất.
-- Đổi gói tự gỡ ô Hồ sơ vai trò trên Desk của người đó. Đừng gắn lại Hồ sơ vai trò trên Desk: nó ghi đè gói chức vụ mỗi lần lưu, quyền mất mà không báo (đã xảy ra 05/09/2026).
-- Ai được cấp gói nào là việc giám đốc quyết.
+- Đổi gói tự gỡ ô Hồ sơ vai trò trên Desk của người đó. Đừng gắn lại: nó ghi đè gói chức vụ mỗi lần lưu.
 
 ## Gói quyền tự xếp khi mời nhân viên theo bộ phận
 Từ khoá: nhân viên mới không thấy phân hệ, không thấy Giao hàng, không thấy Vận đơn, shipper mới, Sales mới, chưa xếp gói, gói theo bộ phận, tài khoản web
@@ -733,27 +757,93 @@ Từ khoá: trợ lý, hỏi trợ lý, chatbot, AI, hướng dẫn dùng app, n
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Cấp quản lý (đang dùng thử) | Nút tròn góc dưới bên trái mọi màn | [[Gửi]] |
+| Cấp quản lý (đang dùng thử) | Nút bong bóng góc trên bên phải mọi màn | [[Gửi]] |
 
-Trợ lý trả lời cách dùng app dựa trên sổ tay của phần mềm. Trợ lý chưa đọc dữ liệu thật của tiệm, nên không trả lời tồn kho hay tình trạng đơn.
+Trợ lý trả lời cách dùng app theo sổ tay. Sổ tay chưa có thì AI gợi ý nên mở màn nào. Trợ lý chưa đọc dữ liệu thật của tiệm, nên không trả lời tồn kho hay tình trạng đơn.
 
 **Các bước**
-1. Bấm nút tròn góc dưới bên trái. Nút che nút khác thì giữ và kéo sang chỗ khác, máy nhớ chỗ mới.
+1. Bấm nút bong bóng ở góc trên bên phải.
 2. Gõ câu hỏi vào ô Nhập câu hỏi về cách dùng app, bấm [[Gửi]].
-3. Trả lời sai hoặc không giúp được: bấm [[Báo cáo lỗi / Không hữu ích]] ngay dưới câu đó.
+3. Khung vàng ghi AI gợi ý là câu không có trong sổ tay: hỏi lại quản lý trước khi làm.
+4. Trả lời sai hoặc không giúp được: bấm [[Báo cáo lỗi / Không hữu ích]] ngay dưới câu đó.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Trợ lý đang mở cho cấp quản lý dùng thử. | Tài khoản chưa được hỏi. Tự tra bằng màn Sổ tay |
+| Trợ lý đang mở cho cấp quản lý dùng thử. | Tự tra ở màn Sổ tay |
 | Đã hết lượt hỏi trong ngày (... lượt). | Quay lại ngày mai |
 | Trợ lý đã dùng hết lượt của tháng này. | Báo bộ phận kỹ thuật |
 | Trợ lý đang tắt. / Chưa khai khoá API cho trợ lý | Báo người cài đặt trợ lý |
-| Hệ thống chưa có tài liệu cho câu hỏi này. | Sổ tay chưa viết việc đó. Hỏi quản lý, rồi bấm báo để bổ sung |
+| Sổ tay chưa có mục này. | Hỏi đúng bộ phận ghi trong câu. |
+| Trợ lý đang bận nên chưa tra được sổ tay | Bấm Gửi lại |
 
 **Lưu ý**
-- Hỏi đúng tên việc, ví dụ "tạo phiếu nhập kho", sẽ ra câu trả lời sát hơn.
+- Hỏi bằng câu nói thường cũng được. Việc tiền, kho, phân quyền, chính sách mà sổ tay chưa có thì trợ lý chỉ nói nên hỏi ai.
 - Câu trả lời có ghi chưa xác minh thì kiểm lại với quản lý trước khi làm. Việc cần quyết thì hỏi giám đốc.
+
+## Hỏi bot Zalo cách dùng app, gửi ảnh màn hình
+Từ khoá: bot Zalo, hỏi bot, nhắn bot, gửi ảnh lỗi, chụp màn hình, trợ lý Zalo, tag bot, hỏi giám đốc trên Zalo, hỗ trợ dùng app
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên đã nối Zalo | Chat riêng với bot trong Zalo | Gửi tin |
+
+Bot trả lời cách dùng app theo sổ tay. Bot không xem được tồn kho hay đơn hàng thật.
+
+**Các bước**
+1. Chưa nối Zalo thì nối một lần, xem mục Nhận tin việc qua Zalo riêng.
+2. Mở chat riêng với bot, gõ câu hỏi. Bị báo lỗi thì gửi kèm ảnh chụp màn hình.
+3. Trong nhóm có bot: tag đúng tên bot rồi hỏi. Tag người khác thì bot không biết.
+4. Bot trả lời chưa đúng thì nhắn: sai. Rồi hỏi lại rõ hơn.
+
+**Bot trả lời thế nào**
+| Câu hỏi | Bot làm gì |
+|---|---|
+| Cách dùng app, câu máy báo lỗi | Trả lời ngay |
+| Xin duyệt, lương, giá, chính sách | Chuyển giám đốc, có trả lời thì nhắn riêng bạn |
+| Sổ tay chưa có | Chuyển giám đốc, hoặc gợi ý màn nên mở |
+
+**Lưu ý**
+- Che số điện thoại, địa chỉ khách trước khi gửi ảnh nếu không cần cho câu hỏi.
+- Mỗi người có số lượt hỏi mỗi ngày, tính chung với trợ lý trong app.
+- Bot không trả lời ghi âm và nhãn dán.
+
+## Bật bot Zalo và trả lời câu cần giám đốc quyết
+Từ khoá: bật bot Zalo, tắt bot Zalo, câu chuyển giám đốc, trả lời nhân viên qua bot, câu soạn sẵn, duyệt trên Zalo
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc | Trợ lý (/tro-ly), khung Bot Zalo | [[Lưu cấu hình]] |
+
+**Các bước**
+1. Giám đốc nối Zalo của mình trước, xem mục Nhận tin việc qua Zalo riêng.
+2. Mở [[Cài đặt]], bấm [[Trợ lý hướng dẫn dùng app]]. Ở khung Bot Zalo bấm [[Đang tắt]] để bật, rồi bấm [[Lưu cấu hình]].
+3. Câu cần quyết gửi vào Zalo của giám đốc đã bật, có số, ví dụ câu hỏi #12.
+4. Nhắn bot: #12 ok để gửi câu soạn sẵn. Hoặc #12 rồi câu trả lời của mình. Bot gửi riêng cho người hỏi.
+
+**Lưu ý**
+- Trả lời qua bot chỉ là lời nhắn. Duyệt chi, duyệt đơn vẫn phải bấm trong app.
+- Phải có dấu # trước số. Mỗi câu trả lời một lần.
+- Muốn giám đốc khác nhận: tắt, lưu, rồi người đó bật lại.
+
+## Xem câu sổ tay còn thiếu để viết bổ sung
+Từ khoá: sổ tay thiếu, câu chưa có tài liệu, câu AI gợi ý, câu bị báo sai, bổ sung sổ tay, nhật ký trợ lý
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, quản lý hệ thống | Trợ lý (/tro-ly), thẻ Câu sổ tay còn thiếu | [[Đánh dấu đã viết]] |
+
+Danh sách câu đã hỏi trợ lý hay bot Zalo mà sổ tay chưa có, câu AI phải gợi ý và câu bị báo sai. Câu giống nhau gộp một thẻ, có số lần hỏi.
+
+**Các bước**
+1. Trang chủ, ô [[Cài đặt]], bấm [[Trợ lý hướng dẫn dùng app]], chạm thẻ Câu sổ tay còn thiếu.
+2. Chọn [[Cần viết]], loại câu và khoảng ngày.
+3. Chạm Xem câu đã trả lời để biết trợ lý đã nói gì.
+4. Sổ tay viết xong thì bấm [[Đánh dấu đã viết]].
+
+**Lưu ý**
+- Bấm nhầm thì mở [[Đã viết]], bấm [[Chuyển lại Cần viết]].
+- Đánh dấu rồi mà vẫn có người hỏi trúng câu đó thì câu tự quay lại Cần viết.
 
 ## Mở Sổ tay trong app
 Từ khoá: sổ tay, hướng dẫn, cẩm nang, tài liệu, manual, handbook, help, tra cứu, cách dùng app, đọc hướng dẫn, so-tay
@@ -898,7 +988,7 @@ Từ khoá: cài đặt trợ lý, khoá API, API key, Anthropic, hạn mức, l
 - Màn có số lượt đã hỏi tháng này, hôm nay, và số câu bị báo chưa hữu ích.
 - Mô hình AI áp chung cho trợ lý hướng dẫn, đọc hồ sơ ứng viên, AI soạn chữ bài đăng và trợ lý trả lời khách. Danh sách chỉ có mô hình Anthropic còn phục vụ; cần khai khoá API trước thì mới mở được danh sách.
 - Mô hình đang dùng bị Anthropic ngừng thì hệ thống tự chuyển sang bản mới nhất cùng dòng, AI vẫn chạy, và màn này hiện khung vàng cảnh báo. Chọn lại mô hình rồi lưu là tắt cảnh báo.
-- Mở trợ lý cho thêm người thì báo kỹ thuật.
+- Trợ lý trong app mở cho quản lý. Nhân viên hỏi qua bot Zalo, bật ở khung Bot Zalo trên màn này.
 
 ## Nối tin Facebook, Instagram, Zalo vào Chat tư vấn khách
 Từ khoá: nối kênh, webhook, đăng ký nhận tin Trang, Instagram, Messenger, Zalo OA, OA Secret Key, token nhắn tin
@@ -926,6 +1016,53 @@ Từ khoá: nối kênh, webhook, đăng ký nhận tin Trang, Instagram, Messen
 **Lưu ý**
 - Khi ứng dụng Meta chưa qua xét duyệt, chỉ tin của tài khoản có vai trò trong ứng dụng về được.
 
+## Bỏ Pancake, chuyển mọi đơn vào ERP
+Từ khoá: bỏ Pancake, công tắc chuyển đơn, ngày chuyển, sổ đơn ERP, quay lại Pancake, ngưng gói Pancake
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản trị hệ thống | Chat tư vấn khách, bánh răng, Kết nối kênh | [[Lưu kết nối]] |
+
+**Các bước**
+1. Bật "Bỏ Pancake, lên đơn trong ERP". Chọn ngày bắt đầu, để trống là chuyển ngay khi lưu.
+2. Giữ "Vẫn đọc đơn cũ trên Pancake" bật, để đơn đã nằm trên Pancake còn hiện ở Vận đơn, Kiểm bánh.
+3. Bấm [[Lưu kết nối]]. Từ 0 giờ ngày đã chọn, đơn web, chat, đơn tặng, đơn lên tay vào ERP.
+4. Dặn Sales thôi lên đơn trên Pancake, bấm + Tạo đơn ở Quản lý đơn hàng đặt trước.
+5. Đơn cũ giao hết thì tắt "Vẫn đọc đơn cũ trên Pancake".
+
+**Lưu ý**
+- Tắt công tắc: đơn mới lại lên Pancake; đơn đã vào ERP vẫn giao, thu tiền, ra hoá đơn đủ.
+- Chưa ngưng gói Pancake khi Facebook, Instagram còn nhận tin qua Pancake hoặc còn đơn cũ chưa giao.
+- Hoá đơn vẫn là bản nháp chờ Kế toán ghi sổ như trước.
+
+## Nhận tin Facebook, Instagram, TikTok qua Pancake
+Từ khoá: Pancake, Meta, nguồn tin, tin nhắn Pancake, mã truy cập trang, Public API access token, mã trang, Facebook, Instagram, TikTok
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản trị hệ thống | Chat tư vấn khách, bánh răng, mục Kết nối kênh | [[Lưu kết nối]], [[Thử kết nối Pancake]] |
+
+Chọn riêng cho từng kênh.
+
+**Các bước**
+1. Pancake: mở trang, vào Cài đặt trang, Công cụ, ô Public API access token: Tạo Token rồi Sao chép. Mỗi trang một mã. Cần quyền quản trị trang.
+2. Hệ thống: Chat tư vấn khách, bánh răng, mục Kết nối kênh. Ở "Facebook lấy tin từ" (hoặc Instagram) chọn Pancake. TikTok chỉ có Pancake, không phải chọn.
+3. Điền Mã trang trên Pancake (Instagram có igo_, TikTok có ttm_ đứng trước), dán Mã truy cập trang, bấm [[Lưu kết nối]].
+4. Bấm [[Thử kết nối Pancake]]: máy báo số hội thoại trong 24 giờ qua.
+5. Bật Nhận (và Trả lời) của kênh, bấm [[Lưu kết nối]]. Tin mới vào sau vài phút, mở màn chat thì nhanh hơn.
+
+**Vì sao chưa có tin**
+| Máy báo | Cách gỡ |
+|---|---|
+| Pancake không nhận Mã truy cập trang | Lấy lại mã ở bước 1, dán lại |
+| Lần lấy tin gần nhất: Bị lỗi | Đọc câu ghi bên dưới dòng đó, làm lại bước 4 |
+
+**Lưu ý**
+- Chỉ nhận tin từ lúc chọn Pancake, không kéo lịch sử cũ. Bình luận bài đăng không vào.
+- Gửi món qua Pancake: mỗi món một tin chữ kèm link đặt, không có thẻ ảnh.
+- TikTok cho trả lời trong 48 giờ từ tin cuối của khách, tối đa 10 tin liền nhau.
+- Chọn lại Meta là tin vào thẳng như cũ, hội thoại giữ nguyên. Hệ thống không ghi một tin từ cả hai nguồn.
+
 ## Trang chủ app và cách tìm màn hình
 Từ khoá: trang chủ, tìm màn hình, không thấy nút, không thấy màn, menu, phân hệ, ô lớn, đường dẫn, địa chỉ màn, ở đâu, home
 
@@ -943,6 +1080,31 @@ Trang chủ là lưới ô lớn, mỗi ô một phân hệ: Việc cần làm, 
 **Lưu ý**
 - App chỉ hiện ô bạn có quyền dùng. Thiếu ô cần thiết là tài khoản thiếu gói chức vụ, báo quản lý người dùng.
 - Tải lại trang vẫn ở đúng màn. Desk của ERPNext nằm ở địa chỉ riêng erp.thevagabondpatisserie.com.
+
+## Lọc danh sách bằng hàng chip gọn
+Từ khoá: chip lọc, bộ lọc, lọc danh sách, sổ ra, thu gọn, trạng thái, khoảng ngày, nhóm, nguồn, điểm bán, bỏ lọc, mất chip lọc, không thấy chip
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi người dùng app | Mọi màn danh sách (Vận đơn, Hồ sơ thanh toán, Sao kê chưa có chứng từ, Nhân viên...) | chip tên bộ lọc |
+
+Các hàng chip lọc xếp chồng trước đây nay gom thành một hàng. Mỗi bộ lọc một chip, bấm mới sổ lựa chọn.
+
+**Các bước**
+1. Bấm chip của bộ lọc cần dùng, ví dụ Trạng thái. Các lựa chọn sổ ra ngay dưới.
+2. Bấm một lựa chọn. Danh sách lọc theo, phần sổ ra tự thu lại.
+3. Bộ lọc có trên 8 lựa chọn thì mở bảng có ô tìm: gõ vài chữ rồi chọn.
+4. Muốn bỏ lọc: bấm lại chip đang tô đậm, chọn Tất cả hoặc Mọi...
+
+**Cách đọc chip**
+- Chip nhạt ghi tên bộ lọc: chưa lọc gì.
+- Chip tô đậm ghi giá trị (ví dụ Chờ giao 3): đang lọc theo giá trị đó, nằm đầu hàng.
+- Chip ngày luôn ghi khoảng ngày đang xem.
+- Hàng dài hơn màn thì vuốt ngang, máy tính bấm nút mũi tên ở mép.
+
+**Lưu ý**
+- Danh sách ít hơn bình thường: nhìn chip tô đậm đầu hàng trước, có thể đang lọc.
+- Chip trạng thái trên từng dòng, chip để điền phiếu và các thẻ chuyển màn giữ như cũ.
 
 ## Con số trên ô Trang chủ
 Từ khoá: số đỏ, con số trên ô, huy hiệu, số phiếu chờ, trang chủ chậm, số chưa cập nhật, số nhảy, đếm số

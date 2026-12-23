@@ -1,0 +1,68 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-22 10:00:00.000000",
+ "description": "Nhật ký xem và tải của tài khoản Phòng Nhân sự trên trang nhân sự (v944).",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "doi_tac",
+  "email",
+  "viec",
+  "chi_tiet",
+  "luc"
+ ],
+ "fields": [
+  {
+   "fieldname": "doi_tac",
+   "fieldtype": "Link",
+   "label": "Tài khoản",
+   "options": "Vagabond Doi Tac NS",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "viec",
+   "fieldtype": "Data",
+   "label": "Việc",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "chi_tiet",
+   "fieldtype": "Data",
+   "label": "Chi tiết",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc",
+   "in_list_view": 1,
+   "search_index": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-22 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Nhat Ky Doi Tac",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "report": 1,
+   "role": "System Manager"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0
+}

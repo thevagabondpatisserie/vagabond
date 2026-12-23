@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v951: Chức danh trong từng bộ phận (anh Việt 22/12/2026).
+"""v997: Chức danh trong từng bộ phận (anh Việt 22/12/2026).
 
 Anh: "ngoại trừ bộ phận thì cần phải chia nhỏ thêm nữa bên trong bộ phận là chức vụ": bộ phận là
 Marketing, chức danh là Designer, Digital Marketer, Content Marketing. Cùng ngày anh hỏi lại chữ: tên công việc gọi là chức danh, chức vụ
@@ -127,6 +127,31 @@ def giu_khi_chuyen(nhan_vien, bp):
 	cu = frappe.db.get_value("Employee", nhan_vien, "designation") or ""
 	if cu and not khop(cu, cua_bo_phan(bp)):
 		frappe.db.set_value("Employee", nhan_vien, "designation", None)
+		_ghi_lich_su({nhan_vien: cu})
+
+
+def _dang_giu(bp, them=()):
+	"""{mã nhân viên: chức danh đang ghi} của người thuộc bộ phận và những người trong them."""
+	ra = {}
+	for loc in ({"department": bp}, {"name": ["in", list(them) or [""]]}):
+		for e in frappe.get_all("Employee", filters=loc, fields=["name", "designation"], limit_page_length=0):
+			ra[e.name] = e.designation or ""
+	return ra
+
+
+def _ghi_lich_su(truoc):
+	"""MỘT nơi ghi lịch sử đổi chức danh: ô nằm ở hồ sơ Nhân viên nên không qua controller hồ sơ nhân sự. truoc:
+	{mã nhân viên: chức danh trước khi đổi}. Chỉ sửa cách viết (hoa thường, dấu) thì không phải đổi chức danh."""
+	from vagabond import ho_so_nhan_su as hs_m, lich_su_ns
+	from vagabond.bo_phan_ns import _chuan
+	if not truoc:
+		return
+	nay = {e.name: e.designation or "" for e in frappe.get_all("Employee", filters={"name": ["in", list(truoc)]},
+		fields=["name", "designation"], limit_page_length=0)}
+	doi = [ma for ma in truoc if _chuan(truoc[ma]) != _chuan(nay.get(ma))]
+	for h in frappe.get_all(hs_m.DT, filters={"nhan_vien": ["in", doi or [""]]}, fields=["name", "nguoi_dung", "nhan_vien", "ho_ten"],
+			limit_page_length=0):
+		lich_su_ns.ghi_mot(h, "chuc_danh", truoc[h.nhan_vien], nay.get(h.nhan_vien))
 
 
 def _lay(ten):
@@ -169,6 +194,7 @@ def luu(bp, goi, ds_k):
 	loi, nguoi = kiem_nguoi(goi.get("nguoi") or {}, ds_k, kh["ds"])
 	if loi:
 		frappe.throw(loi)
+	truoc = _dang_giu(bp, nguoi)
 	# Bỏ trước rồi mới đổi tên và thêm: đổi tên một chức danh thành đúng tên vừa bỏ thì không gộp nhầm người.
 	giu = {cu: (frappe.get_all(DT, filters={"bo_phan": bp, "chuc_danh": cu}, pluck="name", limit_page_length=0),
 		frappe.get_all("Employee", filters={"department": bp, "designation": cu}, pluck="name", limit_page_length=0)) for cu, _m in kh["doi"]}
@@ -187,4 +213,5 @@ def luu(bp, goi, ds_k):
 		if (frappe.db.get_value("Employee", ma, "designation") or "") != ten:
 			frappe.db.set_value("Employee", ma, "designation", ten or None)
 			so += 1
+	_ghi_lich_su(truoc)
 	return so

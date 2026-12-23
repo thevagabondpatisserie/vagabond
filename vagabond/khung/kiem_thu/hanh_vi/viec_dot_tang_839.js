@@ -42,7 +42,7 @@ function moi() {
     scrTqSua: function () { ghi.push({ man: 'phieu', ma: ctx.tq.form && ctx.tq.form.ma }); return 'phieu'; },
     console: console
   };
-  vm.createContext(ctx);
+  vm.createContext(ctx); require('./loc_gon_that.js')(ctx);
   vm.runInContext(layHam(TC, 'vclMo'), ctx);
   return { ctx: ctx, ghi: ghi };
 }
@@ -74,7 +74,7 @@ async function veSaoKe(rows) {
     money: function (n) { return String(n); }, hsNgayVn: function (d) { return String(d || ''); },
     kmHangChip: function (x) { return x; }, posChipNut: function (a, b) { return b; }, go: function () {}
   };
-  vm.createContext(ctx);
+  vm.createContext(ctx); require('./loc_gon_that.js')(ctx);
   vm.runInContext(layHam(KT, 'scrSaoKeCho') + '\n' + layHam(KT, 'skcNhanNhom'), ctx);
   await ctx.scrSaoKeCho();
   return ve[ve.length - 1];

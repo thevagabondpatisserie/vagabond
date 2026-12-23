@@ -882,7 +882,7 @@ def _nhan_khoa():
 			patch.object(f, "get_request_header", lambda k: "khoa-bi-mat-16-ky-tu", create=True), \
 			patch.object(f, "local", types.SimpleNamespace(response={}), create=True), \
 			patch.object(f.db, "sql", sql, create=True), \
-			patch.object(f.db, "get_single_value", lambda *a, **k: nk.append("doc_cache") or "[]", create=True), \
+			patch.object(f.db, "get_single_value", lambda dt, k, *a, **kw: 0 if k == "tro_ly_zalo_bat" else (nk.append("doc_cache") or "[]"), create=True), \
 			patch.object(f.db, "set_single_value", lambda dt, k, v: (nk.append("ghi"), ghi.__setitem__(k, v)), create=True), \
 			patch.object(f.db, "commit", lambda: nk.append("commit"), create=True), \
 			patch.object(kz, "now_datetime", lambda: "2026-10-03 10:00"):

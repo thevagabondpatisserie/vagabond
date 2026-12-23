@@ -42,7 +42,10 @@ def _goi_y():
 		la("gợi ý " + g["ten"], [r["doi"].get("loai"), bool(r["mat_hang_chu"]), r["hoi_lai"], r["tu_choi"], ac.la_cau_tao_app(g["cau"])],
 			[g["loai"], True, [], "", True])
 	la("không có phân hệ thì không gợi ý", ac.goi_y([]), [])
-	la("Thu mua có đủ gợi ý", len(ac.goi_y(["thu_mua"])), len(ac.GOI_Y))
+	# v941: gợi ý App AI thuộc phân hệ chung (mọi bộ phận); Thu mua thấy thêm gợi ý So giá, Theo dõi giá.
+	la("Thu mua cộng phân hệ chung có đủ gợi ý", len(ac.goi_y(["thu_mua", "chung"])), len(ac.GOI_Y))
+	la("người ngoài Thu mua chỉ thấy gợi ý App AI", sorted({g["loai"] for g in ac.goi_y(["chung"])}), ["app_ai"])
+	la("gợi ý So giá chỉ cho Thu mua", sorted({g["loai"] for g in ac.goi_y(["thu_mua"])}), ["so_gia", "theo_doi_gia"])
 	la("phân hệ khác không lấy gợi ý Thu mua", ac.goi_y(["marketing"]), [])
 
 

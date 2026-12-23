@@ -202,5 +202,127 @@ def _khong_bung():
 	la("tồn giữ nguyên", (_ton(cacao, kho), _ton(cacao2, kho)), (100, 100))
 
 
+@ca("v975 bình phin pha tại quầy CÓ theo dõi tồn: bán 2 ly trừ thẳng hạt cà phê theo công thức bình, không trừ tồn bình; sốt Lab vẫn trừ tồn, Nợ 632")
+@_sach_ct
+def _binh_quay_975():
+	ct, kho, tk621, tk154, tk632 = _nen("KT975-")
+	_bat(hk.O_CT_TU)
+	h = frappe.generate_hash(length=8)
+	hat = _mon_thu("KT975-HAT-" + h)
+	binh = _mon_thu("KT975-BINH-" + h)
+	sot = _mon_thu("KT975-SOT-" + h)
+	nuoc = _khong_ton("KT975-NUOC-" + h, "nuoc loc")
+	ly = _khong_ton("KT975-LY-" + h, "mon nuoc")
+	# Bình 250 ra từ 50 hạt + 200 nước, kho nguồn là kho điểm bán: pha tại quầy.
+	_cong_thuc(ct, binh, 250, [(hat, 50), (nuoc, 200)], kho)
+	_cong_thuc(ct, ly, 1, [(binh, 90), (sot, 30)], kho)
+	_nhap(ct, kho, hat, 100)
+	_nhap(ct, kho, sot, 100)
+	hd = _ghi_so(_hoa_don(ct, ly, 2))
+	bu = _bu(hd.name)
+	la("một phiếu xuất dùng gắn hoá đơn", [b.purpose for b in bu], ["Material Issue"])
+	sle = _sle_bu(bu[0].name)
+	la("sổ kho trừ hạt 36 và sốt 60, không có dòng bình",
+		sorted((d.item_code, d.warehouse, d.actual_qty) for d in sle), sorted([(hat, kho, -36), (sot, kho, -60)]))
+	gl = _gl("Stock Entry", bu[0].name)
+	la("Nợ 632 đúng giá trị kho giảm", _so(gl, tk632), round(-sum(d.stock_value_difference for d in sle), 2))
+	la("hết Chưa trừ kho dù bình không có tồn", (hd.vgb_chua_tru_kho, hd.vgb_tru_bu), (0, "Đủ"))
+	la("tồn bình vẫn 0", _ton(binh, kho), 0)
+
+
+@ca("v976 bill 2 ly latte có 1 dòng Thay Sữa Yến Mạch: phiếu xuất dùng trừ sữa tươi 100 và sữa yến mạch 100, Nợ 632")
+@_sach_ct
+def _doi_sua_976():
+	from unittest.mock import patch
+	from vagabond import tru_nvl_cong_thuc as tnc
+	ct, kho, tk621, tk154, tk632 = _nen("KT976-")
+	_bat(hk.O_CT_TU)
+	h = frappe.generate_hash(length=8)
+	sua = _mon_thu("KT976-SUA-" + h)
+	ym = _mon_thu("KT976-YM-" + h)
+	duong = _mon_thu("KT976-DUONG-" + h)
+	ly = _khong_ton("KT976-LY-" + h, "latte")
+	doi = _khong_ton("KT976-DOI-" + h, "thay sua yen mach")
+	_cong_thuc(ct, ly, 1, [(sua, 100), (duong, 5)], kho)
+	for m in (sua, ym, duong):
+		_nhap(ct, kho, m, 500)
+	# Bảng đổi của ca (mã giả của ca), cùng hàm thật đọc tnc.DOI_SUA.
+	with patch.object(tnc, "DOI_SUA", {doi: (sua, ym)}):
+		hd = _ghi_so(_hoa_don(ct, ly, 2, dong=[(ly, 2), (doi, 1)]))
+	bu = _bu(hd.name)
+	la("một phiếu xuất dùng gắn hoá đơn", [b.purpose for b in bu], ["Material Issue"])
+	sle = _sle_bu(bu[0].name)
+	la("sổ kho: sữa tươi 100 (một ly), yến mạch 100 (ly đổi), đường 10",
+		sorted((d.item_code, d.warehouse, d.actual_qty) for d in sle),
+		sorted([(sua, kho, -100), (ym, kho, -100), (duong, kho, -10)]))
+	gl = _gl("Stock Entry", bu[0].name)
+	la("Nợ 632 đúng giá trị kho giảm", _so(gl, tk632), round(-sum(d.stock_value_difference for d in sle), 2))
+	la("hoá đơn chốt số đã đổi vào ô nguyên liệu công thức",
+		tnc.doc_luu(frappe.db.get_value("Sales Invoice", hd.name, "vgb_nvl_ct")),
+		{(sua, kho): 100.0, (ym, kho): 100.0, (duong, kho): 10.0})
+
+
+@ca("v993 lưu công thức món của điểm bán: máy đặt Không triển khai cho BTP Lab, phân rã BTP pha tại quầy; bản vá sửa công thức đã duyệt, tính lại giá, dựng lại bảng nổ cả công thức cha")
+@_sach_ct
+def _co_dong_993():
+	from unittest.mock import patch
+	from vagabond import tru_nvl_cong_thuc as tnc
+	from vagabond.patches import v993_co_dong_diem_ban as bv
+	ct, kho, tk621, tk154, tk632 = _nen("KT993-")
+	h = frappe.generate_hash(length=8)
+	hat = _mon_thu("KT993-HAT-" + h)
+	binh = _mon_thu("KT993-BINH-" + h)
+	sot = _mon_thu("KT993-SOT-" + h)
+	ly = _khong_ton("KT993-LY-" + h, "mon nuoc")
+	# Giá tồn của sốt (5/g) khác giá theo công thức sốt (10 g hạt x 3 / 100 g = 0,3/g).
+	for ma, gia in ((hat, 3), (sot, 5), (binh, 1)):
+		frappe.db.set_value("Item", ma, "valuation_rate", gia, update_modified=False)
+	goc = tnc.sua_cong_thuc_da_duyet
+
+	def no(ten):
+		return sorted((d.item_code, round(d.stock_qty, 3)) for d in frappe.get_doc("BOM", ten).exploded_items)
+
+	def kieu_cu(bom, ma):
+		"""Dòng chưa tích như công thức nạp trước v993: trỏ công thức con, giá theo công thức con."""
+		ds = frappe.get_all("BOM Item", filters={"parent": bom, "item_code": ma}, fields=["name", "qty"])
+		frappe.db.set_value("BOM Item", ds[0].name, {"do_not_explode": 0, "is_phantom_item": 0,
+			"bom_no": frappe.db.get_value("Item", ma, "default_bom"), "rate": 0.3, "amount": 0.3 * ds[0].qty})
+		return ds[0].name
+
+	with patch.object(tnc, "kho_diem", lambda: {kho}):
+		_cong_thuc(ct, sot, 100, [(hat, 10)], None)  # sốt làm ở bếp khác
+		b_binh = _cong_thuc(ct, binh, 250, [(hat, 50), (sot, 20)], kho)
+		b_ly = _cong_thuc(ct, ly, 1, [(binh, 90), (sot, 30)], kho)
+		cot = {d.item_code: (d.do_not_explode, d.bom_no or "") for d in b_ly.items}
+		la("lưu mới: bình pha tại quầy phân rã, sốt bếp khác Không triển khai", cot,
+			{binh: (0, b_binh.name), sot: (1, "")})
+		dung_no = sorted([(hat, 18.0), (sot, 37.2)])
+		la("bảng nổ món: hạt của bình, chính mã sốt (của bình và của món)", no(b_ly.name), dung_no)
+
+		# Ba tầng (Codex #973): chỉ công thức bình còn dòng sốt kiểu cũ; bảng nổ món theo bình cũ.
+		kieu_cu(b_binh.name, sot)
+		frappe.get_doc("BOM", b_binh.name).update_exploded_items(save=True)
+		frappe.get_doc("BOM", b_ly.name).update_exploded_items(save=True)
+		dung("dựng sẵn trạng thái cũ: bảng nổ món có hạt của sốt", no(b_ly.name) != dung_no)
+		with patch.object(tnc, "sua_cong_thuc_da_duyet", lambda ten_ds=None: goc([b_binh.name])):
+			bv.execute()
+		la("bản vá chỉ sửa công thức bình", frappe.db.get_value("BOM Item",
+			{"parent": b_binh.name, "item_code": sot}, "do_not_explode"), 1)
+		la("bảng nổ công thức món (cha, không dòng lệch) dựng lại theo bình mới", no(b_ly.name), dung_no)
+
+		# Giá: dòng sốt của món kiểu cũ giá 0,3/g; sau bản vá lấy giá tồn 5/g, tổng công thức tính lại.
+		ds = kieu_cu(b_ly.name, sot)
+		with patch.object(tnc, "sua_cong_thuc_da_duyet", lambda ten_ds=None: goc([b_ly.name])):
+			bv.execute()
+		d = frappe.db.get_value("BOM Item", ds, ["do_not_explode", "bom_no", "rate", "amount"], as_dict=True)
+		la("bản vá tích lại dòng sốt", (d.do_not_explode, d.bom_no or ""), (1, ""))
+		la("giá dòng sốt theo giá tồn", (round(d.rate, 3), round(d.amount, 3)), (5.0, 150.0))
+		gia_binh = frappe.db.get_value("BOM", b_binh.name, "total_cost") / 250
+		la("tổng nguyên liệu công thức món tính lại",
+			round(frappe.db.get_value("BOM", b_ly.name, "raw_material_cost"), 3), round(90 * gia_binh + 150, 3))
+		la("bảng nổ món sau sửa", no(b_ly.name), dung_no)
+		la("chạy lại: không còn dòng lệch", goc([b_ly.name, b_binh.name]), {})
+
+
 # Cách ly Cài đặt (Codex #833, #793): ca chỉ đọc, ghi Vagabond Settings và Stock Settings giả.
 nen.cai_dat_rieng_cho_tep(__name__, "Vagabond Settings", "Stock Settings")

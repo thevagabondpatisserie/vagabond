@@ -35,7 +35,10 @@ vm.createContext(ctx);
 vm.runInContext(src, ctx);
 
 function kn(sua) {
-  return { sua: sua, bat: 1, khoa: { meta_verify_token: 0, meta_app_secret: 0, wa_app_secret: 1, zalo_oa_khoa_webhook: 0 },
+  return { sua: sua, bat: 1, don_ve_erp: 0, len_don_erp: 0,
+    pancake: [['facebook', 'Facebook', 'fb'], ['instagram', 'Instagram', 'ig']].map(function (x) {
+      return { kenh: x[0], ten: x[1], o_nguon: x[2] + '_nguon', o_trang: 'pc_' + x[2] + '_trang', o_ma: 'pc_' + x[2] + '_ma', nguon: 'Meta', trang: '', co_ma: 0, tt: {} };
+    }), khoa: { meta_verify_token: 0, meta_app_secret: 0, wa_app_secret: 1, zalo_oa_khoa_webhook: 0 },
     kenh: [['facebook', 'Facebook', 'fb', 1, 1], ['instagram', 'Instagram', 'ig', 0, 0], ['zalo', 'Zalo', 'zl', 0, 0], ['whatsapp', 'WhatsApp', 'wa', 0, 0]].map(function (x) {
       return { ma: x[0], ten: x[1], o_nhan: x[2] + '_nhan', o_gui: x[2] + '_gui', nhan: x[3], gui: x[4] };
     }) };
@@ -176,5 +179,20 @@ function nhanh() { return new Promise(function (ok) { setImmediate(ok); }); }
     giu[x[0]] = el.querySelector('[data-knkhoa="meta_app_secret"]').value;
   });
   kq.giu_khi_ve_lai = giu;
+
+  /* v979: TikTok chỉ có đường Pancake, ô nguồn trống. */
+  el = moi(); c = cd(1);
+  c.ket_noi.pancake.push({ kenh: 'tiktok', ten: 'TikTok', o_nguon: '', o_trang: 'pc_tt_trang', o_ma: 'pc_tt_ma', nguon: 'Pancake', trang: '', co_ma: 0, tt: {} });
+  c.ket_noi.kenh.splice(2, 0, { ma: 'tiktok', ten: 'TikTok', o_nhan: 'tt_nhan', o_gui: 'tt_gui', nhan: 0, gui: 0 });
+  ctx.htkVeCaiDat(el, c);
+  var ng = {};
+  el.querySelectorAll('[data-knnguon]').forEach(function (b) { ng[b.dataset.knnguon] = 1; });
+  el.querySelector('[data-kntrang="pc_tt_trang"]').value = 'ttm_giaGIA01';
+  el.querySelector('[data-knkhoa="pc_tt_ma"]').value = 'ma-gia';
+  el.querySelector('[data-kn="tt_nhan"]').onclick();
+  traApi = kn(1);
+  await el.querySelector('[data-luukn]').onclick();
+  var g = JSON.parse(goiApi[goiApi.length - 1][1].du_lieu);
+  kq.tiktok = { nguon: Object.keys(ng).sort(), nguon_goi: Object.keys(g).filter(function (k) { return /tt_nguon/.test(k); }), trang: g.pc_tt_trang, ma: g.pc_tt_ma, nhan: g.tt_nhan, la: '' in g };
   console.log(JSON.stringify(kq));
 })().catch(function (e) { console.log(JSON.stringify({ loi: String(e && e.stack || e) })); });

@@ -679,7 +679,7 @@ def _gui_bien_ban(doc):
 		than = thu_khung.doan("%s đã bấm Nhận tài sản trên ứng dụng. Biên bản đính kèm thư này, mở bằng trình duyệt để xem hoặc in." % thu_khung.h(doc.ho_ten or "")) + \
 			thu_khung.cap([(k, thu_khung.h(v)) for k, v in (("Tài sản", doc.ten_may), ("Giá trị", thu_khung.tien(doc.gia_tri) + " đ"),
 				("Người giao", doc.ten_nguoi_giao or doc.nguoi_giao), ("Lúc nhận", str(doc.nhan_luc or "")[:16]), ("Mã kiểm tra", doc.ma_kiem))])
-		frappe.sendmail(recipients=gui, subject=tieu, message=thu_khung.khung(tieu, than, chan="ncc", nhan="Bàn giao tài sản"),
+		frappe.sendmail(recipients=gui, subject=tieu, message=thu_khung.khung(tieu, than, chan="ncc", nhan="Bàn giao tài sản", banner="ban_giao_tai_san"),
 			attachments=[{"fname": "bien-ban-%s.html" % doc.name, "fcontent": doc.bien_ban_html or _bien_ban(frappe._dict(doc.as_dict()))}],
 			reference_doctype=DT, reference_name=doc.name, now=False)
 	except Exception:

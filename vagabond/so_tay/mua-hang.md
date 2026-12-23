@@ -134,7 +134,7 @@ Máy gom yêu cầu mua đã gửi mà chưa duyệt, chia theo nhà cung cấp,
 1. Trang chủ, ô [[Thu mua]], bấm [[Gom yêu cầu mua]].
 2. Mỗi thẻ là một nhà cung cấp. Số mua điền sẵn bằng tổng số xin. Chip dưới tên món: ngày cần (đỏ là gấp), tồn Kho tổng, Đang chờ về, VAT.
 3. Bấm chip [[N phiếu xin]] để xem từng phiếu. Lọc bằng chip đầu màn hoặc ô tìm.
-4. Sửa ô số mua: mua chẵn thùng gõ nhiều hơn, chưa mua gõ 0. Số đã sửa máy tự lưu.
+4. Sửa ô số mua: mua chẵn thùng gõ nhiều hơn, chưa mua gõ 0. Số lẻ gõ dấu phẩy (7,5). Số đã sửa máy tự lưu.
 5. Bấm [[Chốt đơn N món]] cuối thẻ (Tạm tính đã cộng VAT) rồi [[Chốt đơn]]. Máy duyệt phiếu xin, lập và xác nhận đơn mua.
 6. Gửi đơn cho nhà cung cấp ở màn Đơn mua hàng như thường.
 
@@ -149,6 +149,32 @@ Máy gom yêu cầu mua đã gửi mà chưa duyệt, chia theo nhà cung cấp,
 - Số xin của nhân viên giữ nguyên, phần thu mua quyết nằm ở số duyệt. Gõ 0 là từ chối, máy ghi lý do "chưa mua đợt này".
 - Mua ít hơn tổng xin: phiếu cần sớm nhất được trước.
 - VAT theo mẫu thuế khai trên món; chip Món chưa khai VAT thì sửa món trước khi chốt.
+
+## Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
+Từ khoá: mua hãng nào, nhiều hãng một mã, đổi hãng, mua thêm hãng khác, tên hàng nhà cung cấp, quy cách, whipping, brand
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Gom yêu cầu mua (/gom-yeu-cau-mua) | [[Đổi]], [[＋ Mua thêm hãng khác]] |
+
+Dưới mỗi món ghi sẵn hãng của lần mua gần nhất: tên hàng, quy cách, giá, ngày mua.
+
+**Các bước**
+1. Đúng hãng rồi thì không bấm gì, chốt đơn như thường.
+2. Muốn hãng khác: bấm [[Đổi]], chọn tên hàng.
+3. Mua hai hãng cùng lúc: bấm [[＋ Mua thêm hãng khác]], gõ số cho hãng thêm. Hãng đầu tự trừ còn lại.
+4. Hai hãng của hai nhà cung cấp thì máy lập hai đơn, hộp xác nhận ghi tên từng nhà.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Số mua của hãng thêm đang trống hoặc lớn hơn số mua của món | Gõ lại số, hoặc bấm ✕ để bỏ hãng đó |
+| Tên hàng ... không còn trong danh sách | Bấm tải lại góc trên rồi chọn lại |
+
+**Lưu ý**
+- Bản in đơn đặt hàng gửi nhà cung cấp ghi tên hàng ngay dưới tên món. Kho thấy cùng tên đó khi nhận.
+- Số mua không chẵn hộp của hãng đã chọn thì đơn ghi theo gram hoặc ml, không ghi số hộp lẻ của cỡ khác.
+- Tên hàng lấy từ hoá đơn mua đã ghi sổ và tên trên hoá đơn đã gắn món. Hãng chưa mua lần nào thì chưa có: lần đầu ghi hãng vào ghi chú của đơn, lần sau máy tự có.
 
 ## Kế hoạch mua hàng cho bánh theo mùa
 Từ khoá: kế hoạch mua hàng, bánh mùa, bánh Tết, nguyên liệu cần mua, bán thành phẩm làm thêm, purchase plan
@@ -884,21 +910,22 @@ Từ khoá: ô app, app của tôi, app bộ phận, chia sẻ app, gợi ý app
 - Ô App chỉ hiện với người tạo được app.
 
 ## Vagabond Atelier: App AI tự làm việc theo lời dặn
-Từ khoá: app ai, lời dặn, tìm nguồn, trái cây theo mùa, chạy ngay, trần tiền ai, kết quả nháp
+Từ khoá: app ai, lời dặn, tìm nguồn, trái cây theo mùa, chạy ngay, trần tiền ai, kết quả nháp, mọi bộ phận, tồn kho, doanh số
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Người tạo được app (hiện cần quyền Thu mua) | Nút trợ lý, hoặc ô App, [[+ Tạo app]] | [[Lưu và chạy thử]], [[Chạy ngay]], [[Sửa]] |
+| Mọi nhân viên của tiệm (từ v941) | Nút trợ lý, hoặc ô App, [[+ Tạo app]] | [[Lưu và chạy thử]], [[Chạy ngay]] |
 
-App AI làm theo lời dặn, ví dụ: Đầu mỗi tháng tìm nguồn trái cây theo mùa ở Đà Lạt. AI chỉ đọc, không ghi sổ, không đặt hàng, không gửi tin. Kết quả là bản nháp để bạn kiểm lại.
+App AI làm theo lời dặn, ví dụ: Mỗi sáng liệt kê nguyên liệu sắp hết; Mỗi thứ Hai viết 3 caption cho món bán chạy. AI chỉ đọc, không ghi sổ, không đặt hàng, không gửi tin. Kết quả là bản nháp.
 
 **Các bước**
-1. Nói hoặc gõ việc muốn làm. Câu không so giá một mặt hàng trong danh mục thì màn App AI tự mở, không đòi chọn mặt hàng.
-2. Xem tên, lời dặn. Bấm chip AI được đọc: Danh mục mặt hàng, Nhà cung cấp, Báo giá, Tìm trên mạng. Chip nét đứt là phần bạn không được xem.
-3. Chọn Chạy khi nào: Khi bấm nút, Mỗi sáng, Mỗi tuần, Ngày 1 hằng tháng (7 giờ sáng).
-4. Bấm [[Lưu và chạy thử]]. Sau 1 tới 3 phút kết quả hiện trên trang app: tóm tắt, link nguồn, việc đề xuất.
+1. Nói hoặc gõ việc muốn làm. Thu mua nói so giá, theo dõi giá một mặt hàng thì vẫn ra app So giá, Theo dõi giá.
+2. Máy tự bật nguồn hợp việc; bấm chip để đổi: Giọng văn Vagabond, Món đang bán, Sổ tay, Tồn kho, Doanh số theo món, Mặt hàng mua, Nhà cung cấp, Báo giá, Tìm trên mạng. Chip nét đứt là phần bạn không được xem.
+3. Lời dặn thiếu thì khung vàng "Máy cần biết thêm" hiện, chưa tốn tiền: thêm vào lời dặn, hoặc ghi ở ô Lần này làm gì mỗi lần chạy.
+4. Chọn Chạy khi nào, bấm [[Lưu và chạy thử]]. Sau 1 tới 3 phút có tóm tắt, bài viết (nút Chép), link nguồn, việc đề xuất.
 
 **Lưu ý**
-- Bước tìm trên mạng chỉ gửi lời dặn, không gửi số của tiệm. AI không đọc dữ liệu khách, lương, công nợ.
-- Tiền AI: mỗi app tối đa 50.000 đ, cả tiệm 300.000 đ một tháng (giám đốc đổi ở Cài đặt Vagabond Atelier). Hết trần thì app nghỉ tới tháng sau. Mỗi người chạy tối đa 10 lần một ngày.
-- Chia sẻ chỉ chia sẻ cách làm: ai bấm chạy thì AI đọc theo quyền người đó, kết quả chỉ người đó xem. Chạy theo lịch dùng quyền chủ app.
+- AI không đọc dữ liệu khách, lương, công nợ; doanh số chỉ gộp theo món (Sales, Kế toán, giám đốc đọc được). Tìm trên mạng chỉ gửi lời dặn.
+- Trần tiền AI: 50.000 đ mỗi app, 300.000 đ cả tiệm một tháng; mỗi người chạy tối đa 10 lần một ngày.
+- Chia sẻ là chia sẻ cách làm: ai chạy thì AI đọc theo quyền người đó.
+

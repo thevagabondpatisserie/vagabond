@@ -179,15 +179,36 @@ def danh_gia_tac_vu(viec, bay_gio):
 # ------------------------------------------------------------ lỗi lặp
 
 
-_MO_DUN = re.compile(r"^([a-z][a-z0-9_]{2,40})(?=[:.\s]|$)")
+# Tên mô-đun rồi tới ":" "." hay hết; theo sau là khoảng trắng thì chỉ nhận tên có gạch dưới
+# ("ban_hang tu ghi so"), để "argument of type ..." không thành nhóm "argument" (v988).
+_MO_DUN = re.compile(r"^([a-z][a-z0-9_]{2,40})(?=[:.]|$)|^([a-z][a-z0-9]*_[a-z0-9_]{1,40})(?=\s)")
+# Tiêu đề viết chữ thường của các phần cũ: đưa về đúng nhóm thay vì dồn hết vào "khac".
+_DAU_NHOM = (("Don web", "don_web"), ("Vagabond: Pancake", "don_web"), ("Vagabond: ZNS", "zalo"),
+	("Zalo:", "kenh_zalo"), ("Vagabond: xử HĐĐT", "hddt_cho_xuat"), ("Vagabond: xuất rải", "ban_hang"))
+# Tên nghiệp vụ hiện trên màn Hôm nay thay cho mã trơn. Nhóm chưa có tên thì hiện như trước.
+TEN_NHOM = {"ban_hang": "Bán hàng, ghi sổ hoá đơn", "don_web": "Đơn web", "zalo": "Tin Zalo cho khách",
+	"kenh_zalo": "Tin Zalo nội bộ", "hop_thu_khach": "Chat tư vấn khách", "pancake_tin": "Tin nhắn qua Pancake",
+	"chu_ky_cqt": "Hoá đơn mua, tệp XML", "dung_lai_hddt": "Hoá đơn mua, đọc dòng hàng",
+	"hddt_cho_xuat": "Hoá đơn điện tử chờ xuất", "mo_hinh_ai": "Trợ lý AI", "van_don": "Đơn giao hàng",
+	"frappe": "Máy chủ ERPNext", "khac": "Các phần khác"}
 
 
 def nhom_loi(tieu_de):
 	"""Tên nhóm hiện được của một dòng Error Log, KHÔNG lộ nội dung: chỉ lấy tên mô-đun viết
 	thường đứng đầu tiêu đề (vd. "hom_nay_gd: đọc chỉ số hỏng" -> "hom_nay_gd"). Tiêu đề không
 	theo dạng đó (có thể chứa tên khách, mã, nội dung thư) thì về nhóm chung."""
-	m = _MO_DUN.match(str(tieu_de or "").strip())
-	return m.group(1) if m else "khac"
+	td = str(tieu_de or "").strip()
+	for dau, nhom in _DAU_NHOM:
+		if td.startswith(dau):
+			return nhom
+	m = _MO_DUN.match(td)
+	return (m.group(1) or m.group(2)) if m else "khac"
+
+
+def cau_nhom(nhom, cau):
+	"""Câu trên màn Hôm nay, đứng đầu là tên nghiệp vụ của nhóm nếu có."""
+	ten = TEN_NHOM.get(nhom)
+	return "%s: %s%s" % (ten, cau[:1].lower(), cau[1:]) if ten else cau
 
 
 # v904: dòng Frappe tự ghi khi site đang cập nhật (bật chế độ bảo trì lúc deploy): mỗi lần

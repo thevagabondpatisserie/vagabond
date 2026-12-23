@@ -11,7 +11,7 @@ thấy phiếu sản xuất của bếp nào). Đổi ở đây thì đổi cả
 duyệt yêu cầu và phiếu sản xuất không chỉ ra hai bộ phận khác nhau. Người chưa có hồ sơ nhân
 viên (chưa chuyển từ iPOS) thì đổi theo tài khoản app.
 
-v951: màn này khai luôn chức danh của bộ phận và chọn chức danh cho từng người (chuc_danh_ns.py).
+v997: màn này khai luôn chức danh của bộ phận và chọn chức danh cho từng người (chuc_danh_ns.py).
 
 Khoá người: "E:<mã Employee>" hoặc "U:<email tài khoản>". Chỉ Kế toán và giám đốc.
 """
@@ -168,7 +168,12 @@ def _dat_bo_phan(k, bp):
 		frappe.db.set_value("Employee", ma, "department", bp)
 		from vagabond import chuc_danh_ns
 		chuc_danh_ns.giu_khi_chuyen(ma, bp)
-		for h in frappe.get_all(hs_m.DT, filters={"nhan_vien": ma}, fields=["name", "nguoi_dung"], limit_page_length=0):
+		for h in frappe.get_all(hs_m.DT, filters={"nhan_vien": ma}, fields=["name", "nguoi_dung", "nhan_vien", "ho_ten", "bo_phan",
+				"ten_bo_phan"], limit_page_length=0):
+			if (h.bo_phan or None) != (bp or None):
+				# v944: ghi thẳng ô nên không qua controller hồ sơ, tự ghi lịch sử sửa ở đây.
+				from vagabond import lich_su_ns
+				lich_su_ns.ghi_mot(h, "ten_bo_phan", h.ten_bo_phan, ten_ngan_bo_phan(bp) if bp else "")
 			frappe.db.set_value(hs_m.DT, h.name, {"bo_phan": bp, "ten_bo_phan": ten_ngan_bo_phan(bp) if bp else ""}, update_modified=False)
 			email = email or h.nguoi_dung or ""
 		email = email or frappe.db.get_value("Employee", ma, "user_id") or ""

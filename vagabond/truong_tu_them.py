@@ -60,6 +60,9 @@ def dung():
 	# v930: ô Hẹn giao lại trên đơn mua (chặn đặt trùng khi NCC chưa giao, don_mua_cho.py).
 	from vagabond import don_mua_cho
 	_dung_nhom(don_mua_cho.TRUONG_MOI, "don_mua_cho")
+	# v991: tên hàng nhà cung cấp (hãng, quy cách) trên dòng đơn mua và phiếu nhập.
+	from vagabond import ten_hang_ncc
+	_dung_nhom(ten_hang_ncc.TRUONG_MOI, "ten_hang_ncc")
 
 	# Hien HO TEN thay cho dia chi thu o moi o Link tro toi User, trong toan
 	# bo ERPNext ban may tinh. Anh Viet chot 02/09/2026. Mot dong, va moi o
@@ -347,6 +350,11 @@ def dung():
 	from vagabond import don_chat_erp
 
 	_dung_nhom(don_chat_erp.TRUONG_MOI, "don_chat_erp")
+	# v964 mọi đơn thành đơn đặt trước ERP: mã Pancake trên phiếu đặt (neo sau nhóm đơn chat),
+	# dấu Đã lên YCSX trên dòng món, danh sách đơn trên phiếu yêu cầu.
+	from vagabond import don_ve_erp
+
+	_dung_nhom(don_ve_erp.TRUONG_MOI, "don_ve_erp")
 	# Nhet phuong thuc thanh toan moi cua ma nguon vao cau hinh DA LUU tren
 	# site. Khong co buoc nay thi them mot dong vao MAC_DINH chi co tac dung
 	# tren site trong - xem `pt_thanh_toan.bo_sung_mac_dinh`.

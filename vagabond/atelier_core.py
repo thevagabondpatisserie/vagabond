@@ -29,6 +29,8 @@ import unicodedata
 
 PHAN_HE = {
 	"thu_mua": {"ten": "Thu mua"},
+	# v941: App AI của mọi bộ phận (anh Việt 22/12/2026). Quyền: mọi tài khoản nội bộ (atelier.duoc_phan_he).
+	"chung": {"ten": "Mọi bộ phận"},
 }
 
 # Nguồn đọc được (chỉ đọc). Thêm nguồn mới: thêm ở đây và ở bộ đọc của phân hệ.
@@ -837,7 +839,17 @@ GOI_Y = (
 		"cau": "Theo dõi giá socola đen, báo khi giá giảm hơn 5% so với giá đang mua",
 		"mo_ta": "Giá giảm thì biết ngay để mua thêm."},
 	# v917: App AI tự do (anh Việt chọn 19/12). Câu không gắn mặt hàng nên đi màn App AI, không đòi chọn mặt hàng.
-	{"phan_he": "thu_mua", "loai": "app_ai", "ten": "Nguồn trái cây theo mùa",
+	# v941: App AI thuộc phân hệ chung (mọi bộ phận), thêm gợi ý cho Marketing, Sales, Kho.
+	{"phan_he": "chung", "loai": "app_ai", "ten": "Caption món bán chạy",
+		"cau": "Mỗi thứ Hai viết 3 caption Instagram cho 3 món bán chạy nhất tuần qua, theo giọng văn Vagabond",
+		"mo_ta": "AI đọc giọng văn, món đang bán và doanh số rồi viết bài, bạn bấm Chép để đăng."},
+	{"phan_he": "chung", "loai": "app_ai", "ten": "Món bán chạy, món bán ít",
+		"cau": "Mỗi sáng tóm tắt món bán chạy và món bán ít trong 7 ngày qua, gợi ý món nên mời khách hôm nay",
+		"mo_ta": "Doanh số gộp theo món, không có tên khách."},
+	{"phan_he": "chung", "loai": "app_ai", "ten": "Nguyên liệu sắp hết",
+		"cau": "Mỗi sáng liệt kê nguyên liệu tồn kho thấp, sắp hết hàng",
+		"mo_ta": "AI đọc tồn kho từng kho, kết quả là bản nháp để Kho và Thu mua xem."},
+	{"phan_he": "chung", "loai": "app_ai", "ten": "Nguồn trái cây theo mùa",
 		"cau": "Đầu mỗi tháng tìm nguồn trái cây theo mùa ở TP HCM và Đà Lạt cho tiệm bánh, so với nhà cung cấp đang mua",
 		"mo_ta": "AI tìm trên mạng rồi đối chiếu nhà cung cấp trong danh mục, kết quả là bản nháp."},
 )

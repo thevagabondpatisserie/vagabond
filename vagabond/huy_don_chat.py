@@ -116,15 +116,15 @@ def doi_soat_mot_don(ma_don=None, ap=0):
 	ap=1 ghi đúng như ap_huy_pancake, có nhật ký đồng bộ. Chỉ quản lý Sales, quản trị."""
 	from frappe.utils import cint
 
-	from vagabond import thanh_toan
+	from vagabond import cua_don, thanh_toan
 	from vagabond.lib import cfg, key
 
 	vai = set(frappe.get_roles())
 	if not vai & {"System Manager", "Sales Manager"}:
 		frappe.throw("Chỉ quản lý Sales hoặc quản trị đối soát huỷ đơn.", frappe.PermissionError)
 	ma_don = str(ma_don or "").strip()
-	if not ma_don.isdigit():
-		frappe.throw("Nhập đúng mã đơn Pancake (chỉ chữ số).")
+	if not (ma_don.isdigit() or cua_don.la_ma(ma_don)):
+		frappe.throw("Nhập đúng mã đơn: đơn Pancake chỉ có chữ số, đơn ERP dạng VGB2701E0001.")
 	c = cfg()
 	k = key(c, "pancake_api_key")
 	if not (k and c.pancake_shop_id):

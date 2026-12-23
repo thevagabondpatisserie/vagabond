@@ -19,15 +19,17 @@ function layHam(src, ten) {
   throw new Error(ten);
 }
 var g = {
-  GM: { d: null, sua: {}, mo: {}, tim: '', loc: '' },
+  GM: { d: null, sua: {}, mo: {}, tim: '', loc: '', hang: {} },
   h: function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); },
   kl: function (v, d) { return String(v).replace('.', ',') + ' ' + d; },
   num: function (v) { return String(v); }, money: function (v) { return Number(v).toLocaleString('vi-VN'); },
   dmy: function (x) { var p = String(x).split('-'); return p[2] + '/' + p[1] + '/' + p[0]; },
   anhMon: function () { return ''; }, today: function () { return '2026-11-12'; }, Math: Math, Date: Date, Number: Number, String: String
 };
-vm.createContext(g);
-['gmSoMua', 'gmTien', 'gmCachNgay', 'gmGap', 'gmChipMon', 'gmHopLoc', 'gmThue', 'gmStChip', 'gmMon', 'gmNhom', 'gmTienDo', 'gmChipLoc'].forEach(function (t) {
+vm.createContext(g); require('./loc_gon_that.js')(g);
+var NEN = fs.readFileSync(path.join(GOC, 'vagabond', 'public', 'js', 'bep', '00-nen.js'), 'utf8');
+['slDoc', 'slCham', 'slChuoi'].forEach(function (t) { vm.runInContext(layHam(NEN, t), g); });
+['gmSoMua', 'gmTimHang', 'gmPhan', 'gmTienMon', 'gmMoTaHang', 'gmKhoiHang', 'gmTien', 'gmCachNgay', 'gmGap', 'gmChipMon', 'gmHopLoc', 'gmThue', 'gmCauTien', 'gmStChip', 'gmMon', 'gmNhom', 'gmTienDo', 'gmChipLoc'].forEach(function (t) {
   var ma = layHam(SRC, t); if (ma) vm.runInContext(ma, g);
 });
 

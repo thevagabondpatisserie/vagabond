@@ -33,6 +33,7 @@
   "ly_do_loi",
   "ghi_chu",
   "pancake_id",
+  "loi_don_erp",
   "da_bao_pancake",
   "da_doi_soat",
   "tag_gio",
@@ -243,6 +244,13 @@
    "fieldtype": "Data",
    "hidden": 1,
    "label": "Pancake ID"
+  },
+  {
+   "fieldname": "loi_don_erp",
+   "fieldtype": "Small Text",
+   "label": "Chưa thành đơn đặt trước ERP vì",
+   "read_only": 1,
+   "no_copy": 1
   },
   {
    "fieldname": "da_bao_pancake",
@@ -475,7 +483,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-21 22:00:00.000000",
+ "modified": "2026-12-22 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Van Don",

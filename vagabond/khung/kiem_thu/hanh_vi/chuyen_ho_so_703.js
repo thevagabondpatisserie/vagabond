@@ -66,6 +66,7 @@ function dungMoi(vai) {
     }
   };
   that.window = that;
+  require('./loc_gon_that.js')(that);
   vm.runInNewContext(HAM, that, { filename: 'ham-nen.js' });
   vm.runInNewContext(TD, that, { filename: '60-tuyen-dung.js' });
   vm.runInNewContext(OB, that, { filename: '82-onboard.js' });
@@ -243,7 +244,7 @@ function thuMau() {
     var c = chu(m.khung);
     dung('hàng Địa điểm làm việc', c.indexOf('Địa điểm làm việc') >= 0 && c.indexOf('Mọi địa điểm 4') >= 0);
     dung('đếm theo địa điểm', c.indexOf('Điểm Mẫu B 2') >= 0 && c.indexOf('Điểm Mẫu A 1') >= 0 && c.indexOf('Chưa ghi 1') >= 0);
-    dung('hàng Chức danh (v951), Cấp quản lý, Loại nhân viên', c.indexOf('Designer 1') >= 0 && c.indexOf('Quản lý bộ phận 1') >= 0 && c.indexOf('Mọi chức danh 4') >= 0 && c.indexOf('Mọi cấp 4') >= 0 && c.indexOf('Bán thời gian 1') >= 0);
+    dung('hàng Chức danh (v997), Cấp quản lý, Loại nhân viên', c.indexOf('Designer 1') >= 0 && c.indexOf('Quản lý bộ phận 1') >= 0 && c.indexOf('Mọi chức danh 4') >= 0 && c.indexOf('Mọi cấp 4') >= 0 && c.indexOf('Bán thời gian 1') >= 0);
     var anh = m.khung.querySelectorAll('img');
     bang('một dòng có ảnh đại diện', anh.length, 1);
     bang('đúng tệp ảnh', anh[0].getAttribute('src'), '/files/anh-dai-dien-gia.jpg');

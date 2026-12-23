@@ -1821,7 +1821,7 @@ def _thu_da_nhan_html(doc, ds_dong):
 			"hỗ trợ ngay." % _tk.TEN_TIEM, cach=0,
 		)
 	)
-	return _tk.khung("Đã nhận được thanh toán", than, chan="khach", nhan="Công nợ")
+	return _tk.khung("Đã nhận được thanh toán", than, chan="khach", nhan="Công nợ", banner="da_nhan_thanh_toan")
 
 
 def _hd_con_no_so_cai(doc):

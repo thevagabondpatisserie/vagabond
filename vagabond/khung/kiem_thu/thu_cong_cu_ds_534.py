@@ -724,6 +724,7 @@ DOT2 = "đợt 2 (Kế toán)"
 DOT3 = "đợt 3 (Kho, bếp, giao hàng)"
 KHONG_PHAI = "màn chọn trong lúc lập phiếu hoặc danh mục cài đặt ngắn, không phải sổ để tra"
 MIEN = {
+	"scrKmkY": "v954 mục Ý tưởng là danh mục gợi ý ngắn chia nhóm bằng chip, không phải sổ để tra",
 	"scrBienDong": "v794 màn nhân sự dùng ba hàng chip chuẩn E2 và ô tìm riêng như các màn Nhân sự khác",
 	"scrBangGiaSi": "v890 bảng tra giá như Bảng giá theo điểm bán: chip tên bảng, chip có giá, nhóm món và ô tìm riêng; không có khoảng ngày",
 	"scrZaloRiengDs": "v870 danh sách người nhận tin Zalo dùng ba hàng chip chuẩn E2 và ô tìm riêng như màn Mời nhân viên",

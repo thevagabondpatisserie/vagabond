@@ -35,6 +35,7 @@ DUONG = "/viec-duoc-nhac"
 LOAI = {
 	"cv": "Việc của ca",
 	"dc": "Hàng chuyển tới chưa xác nhận",
+	"hs": "Nhân viên quá hạn bổ sung hồ sơ",
 }
 TOI_DA_TAP = 8
 NGUON_TOI_DA = 140
@@ -186,6 +187,10 @@ def tap(loai=None, ds=None):
 		from vagabond import cong_viec
 
 		kq = cong_viec.tap_nhac(ma)
+	elif loai == "hs":
+		from vagabond import ho_so_qua_han
+
+		kq = ho_so_qua_han.tap(ma)
 	else:
 		from vagabond import tin_kho
 

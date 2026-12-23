@@ -78,7 +78,9 @@ def _hs_viec(nguoi, vai, co_tuyen_dung=True):
 	fr = _frappe_gia(HO_SO, PHIEU_OB)
 	cd = {"nhac_truoc_ngay": 3, "nhac_het_han_ngay": 0}
 	a, b = _vtd()
-	with a, b, patch.object(hs, "frappe", fr), patch.object(hs, "_cd", lambda: cd), \
+	# v943: dòng nhân viên quá hạn có ca riêng (thu_ho_so_30_ngay_943, bench).
+	from vagabond import ho_so_qua_han
+	with a, b, patch.object(ho_so_qua_han, "danh_sach", lambda *x: []), patch.object(hs, "frappe", fr), patch.object(hs, "_cd", lambda: cd), \
 			patch.object(hs, "_hom_nay", lambda: hs._ngay("2026-12-16")), \
 			patch.object(hs, "_co_tuyen_dung", lambda: co_tuyen_dung), patch.object(hs, "_co_tk_pns", lambda: False):
 		return [(d["ma"], d["nhom"]) for d in hs.viec(nguoi, vai, chi_ma=["HS-1", "HS-2"])]
