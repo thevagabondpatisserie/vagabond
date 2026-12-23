@@ -113,8 +113,11 @@ def bo_sung_nguon(ngay):
 	"""Thêm nguồn mới của ngày `ngay` vào danh sách xuất hoá đơn TRƯỚC khi kịch bản m-invoice lọc
 	(QT-33). Trả danh sách nguồn vừa thêm. Lỗi thì ghi Error Log, không chặn phát hành."""
 	try:
-		_stg, ds_nguon, ds_quay = _cai_dat_minvoice()
-		if not ds_nguon or not ds_quay:
+		stg, ds_nguon, ds_quay = _cai_dat_minvoice()
+		# Ô nguồn RỖNG là tắt hết điểm bán (luu_cai_dat_cuoi_ngay), không tự bật thay người; đọc ô gốc
+		# vì _cai_dat_minvoice thay rỗng bằng Pancake. Ô quầy rỗng mà có nguồn là cài đặt kiểu cũ, không
+		# lọc quầy (thuoc_diem_dang_xuat), nguồn mới vẫn phải thêm (Codex #968).
+		if not str(stg.get("nguon") or "").strip():
 			return []
 		rows = frappe.db.get_all("Sales Invoice",
 			filters={"posting_date": getdate(ngay), "docstatus": 1, "grand_total": [">", 0],

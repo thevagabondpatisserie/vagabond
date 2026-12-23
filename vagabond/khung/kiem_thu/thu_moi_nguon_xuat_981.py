@@ -62,14 +62,17 @@ def _site(nguon, quay, rows, no=False):
 		db=types.SimpleNamespace(get_all=lay, set_value=lambda *a, **k: ghi.append(a[-1]), commit=lambda: None),
 		clear_document_cache=lambda *a: None, log_error=lambda *a, **k: loi.append(k.get("title")),
 		get_traceback=lambda: "vết giả")
-	return fr, ghi, loi, um.patch.object(X, "_cai_dat_minvoice", lambda: (None, nguon, quay))
+	return fr, ghi, loi, um.patch.object(X, "_cai_dat_minvoice", lambda: ({"nguon": "\n".join(nguon)}, nguon or ["Pancake"], quay))
 
 
 @ca("v981 bổ sung nguồn trước khi phát hành: ghi đúng một lần; đủ rồi thì không ghi; đọc hỏng không ném")
 def _bo_sung():
 	rows = [{"custom_nguon": "QR tại bàn", "vgb_quay": "Q1"}]
 	for nguon, quay, no, mong in ((["Tại chỗ"], ["Q1"], False, 1), (["Tại chỗ", "QR tại bàn"], ["Q1"], False, 0),
-			(["Tại chỗ"], ["Q2"], False, 0), ([], ["Q1"], False, 0), (["Tại chỗ"], ["Q1"], True, 0)):
+			(["Tại chỗ"], ["Q2"], False, 0), ([], ["Q1"], False, 0),
+			# Codex #968: chưa khai danh sách quầy (cài đặt kiểu cũ) là không lọc quầy; còn tắt hết điểm
+			# thì ô nguồn rỗng, không được tự bật thay người.
+			(["Tại chỗ"], [], False, 1), ([], [], False, 0), (["Tại chỗ"], ["Q1"], True, 0)):
 		fr, ghi, loi, va = _site(nguon, quay, rows, no)
 		with va, um.patch.object(X, "frappe", fr), um.patch.object(X, "getdate", lambda x: x):
 			X.bo_sung_nguon("2026-12-23")
