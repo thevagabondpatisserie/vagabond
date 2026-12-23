@@ -67,6 +67,7 @@ def _desk():
 	b.reload()
 	b.disabled = 0
 	dung("bật lại thành trùng", a.name in _loi(lambda: b.save(ignore_permissions=True)))
+	dung("có chỉ mục để không khoá cả bảng", frappe.db.has_index("tabItem", "vgb_modified"))
 	la("còn khoá", frappe.db.get_value("Item", b.name, "disabled"), 1)
 
 

@@ -57,6 +57,8 @@ class _Db:
 		if "item_name = %s" in q:
 			return [d for d in self.ds + self.vua if d["ten"].lower() == t[0].lower()]
 		if "creation >" in q:
+			return [d for d in self.vua if not d.get("cu")]
+		if "modified >" in q:
 			return self.vua
 		return [d for d in self.ds if not d["disabled"]]
 
@@ -155,6 +157,12 @@ def _cung_luc():
 	la("nhả khoá", db.cau[-1], "select release_lock")
 	dung("vừa bị khoá thì bản mới thắng ảnh cũ", _luu(_Db([_m("A", "Tên thử một")], vua=[_m("A", "Tên thử một", 1)]),
 		item_code="M", item_name="Tên thử một", item_group="Bánh") == "")
+	# Codex 972: mã tạo từ lâu, người trước vừa đổi tên hoặc bật lại, tên khác dấu phẩy.
+	doi = _m("BANH00960", "Bánh thử mốc, size 16")
+	doi["cu"] = 1
+	for truoc in ([_m("BANH00960", "Tên cũ")], []):
+		dung("mã cũ vừa đổi tên hoặc bật lại", "BANH00960" in _luu(_Db(truoc, vua=[doi]),
+			item_code="M", item_name="Bánh thử mốc size 16", item_group="Bánh"))
 	db = _Db([], khoa=0)
 	dung("không lấy được khoá", "Đang có người tạo mã" in _luu(db, item_code="M", item_name="Tên", item_group="Bánh"))
 	la("không đọc khi chưa có khoá", (db.cau, db.sau), (["select get_lock"], []))

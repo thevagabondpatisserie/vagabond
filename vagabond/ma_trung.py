@@ -16,7 +16,7 @@ Chỉ kiểm lúc tạo mã, đổi tên hoặc bật lại mã. Mã cũ sửa �
 """
 
 import frappe
-from frappe.utils import cint
+from frappe.utils import add_to_date, cint, now_datetime
 
 O_LY_DO = "vgb_ly_do_ma_rieng"
 LY_DO = (
@@ -120,15 +120,23 @@ def la_nguyen_lieu(nhom):
 
 def _dang_dung(ten, tru=None):
 	"""Mọi mã đang dùng. Hai câu sau đọc bản đã ghi MỚI NHẤT (khoá chia sẻ): người vừa chờ
-	khoá xong vẫn cầm ảnh chụp cũ của giao dịch, không thấy mã người trước vừa tạo."""
+	khoá xong vẫn cầm ảnh chụp cũ của giao dịch, không thấy mã người trước vừa tạo, vừa đổi
+	tên hay vừa bật lại. Lấy theo `modified` vì mã đổi tên, bật lại có thể tạo từ lâu."""
 	cot = "select name as ma, item_name as ten, item_group as nhom, disabled from `tabItem` where "
 	dong = list(frappe.db.sql(cot + "disabled = 0", as_dict=True))
 	dong += list(frappe.db.sql(cot + "item_name = %s lock in share mode", (ten,), as_dict=True))
-	dong += list(frappe.db.sql(cot + "creation > date_sub(now(), interval 15 minute) lock in share mode", as_dict=True))
+	dong += list(frappe.db.sql(cot + "modified > %s lock in share mode",
+		(add_to_date(now_datetime(), minutes=-15),), as_dict=True))
 	ra = {}
 	for d in dong:
 		ra[d["ma"]] = d
 	return [d for ma, d in ra.items() if ma != tru and not cint(d.get("disabled"))]
+
+
+def dung_chi_muc():
+	"""after_migrate: câu đọc khoá theo `modified` chỉ khoá vài mã vừa sửa, không khoá cả bảng
+	làm đơn mua đang ghi sổ phải chờ. Đã có thì add_index tự bỏ qua."""
+	frappe.db.add_index("Item", ["modified"], "vgb_modified")
 
 
 def _khoa():
