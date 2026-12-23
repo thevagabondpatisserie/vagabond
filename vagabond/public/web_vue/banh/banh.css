@@ -47,7 +47,6 @@ main,header,footer,.sheet,.co{position:relative;z-index:2}
 .store-hd{padding:4px 0 6px}
 .store-hd .num{color:var(--cyan)}
 .store-note{font-family:var(--sans);font-size:13px;color:var(--fog-2);line-height:1.7;padding:14px 0 4px}
-.store-note a{color:var(--cyan);text-decoration:none;border-bottom:1px solid rgba(79,219,242,.5)}
 .store-empty{padding:26px 0 10px;color:var(--fog-2);font-family:var(--sans);font-size:13px;line-height:1.7}
 .mua-hd{padding:4px 0 18px}
 .mua-hd .num{color:var(--amber)}
@@ -167,6 +166,8 @@ body{padding-top:0!important}
 .hero-img::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,9,10,.55),rgba(8,9,10,0) 38%,rgba(8,9,10,.9))}
 .close{position:absolute;top:16px;left:16px;z-index:3;width:44px;height:44px;border:1px solid var(--line);background:rgba(0,0,0,.5);backdrop-filter:blur(8px);display:grid;place-items:center}
 .close svg{width:14px;height:14px;stroke:var(--paper);stroke-width:1.6}
+.chia-se{position:absolute;top:16px;left:70px;z-index:3}
+.chia-se svg{width:20px;height:20px;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .thumbs{display:flex;gap:8px;overflow-x:auto;padding:18px 20px;margin:0 -20px;scrollbar-width:none}
 @media(min-width:900px){.thumbs{padding:14px 40px;margin:0 -40px}}
 .thumbs::-webkit-scrollbar{display:none}
@@ -325,10 +326,8 @@ body.has-bar .sheet,body.has-bar main{padding-bottom:86px}
 
 .cta{position:sticky;bottom:0;background:linear-gradient(180deg,rgba(0,0,0,0),var(--bg) 30%);padding:24px 0 max(20px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 /* v598: dong bao loi, goi y trong hang nut xuong dong rieng, khong ep nut co lai (nut gui bi co tron 16/10). */
-.cta>:not(.btn):not(.ho-tro){flex:1 0 100%}
+.cta>:not(.btn){flex:1 0 100%}
 .cta .btn:not(.btn-md):not(.btn-lg):not(.btn-xs){flex:1;text-align:center;margin:0;padding:19px 10px;min-height:58px;font-size:var(--nut-chu,16px);display:flex;align-items:center;justify-content:center;gap:6px}
-.cta .ho-tro{width:64px;min-height:58px;display:grid;place-items:center;border:1px solid var(--cyan-dim)}
-.cta .ho-tro img{width:30px;height:30px;border-radius:8px;display:block}
 
 /* ---------- trang nhap don ---------- */
 .co{position:fixed;inset:0;z-index:70;background:var(--bg);overflow-y:auto;transform:translateY(100%);transition:transform .45s cubic-bezier(.22,.9,.24,1);visibility:hidden}
@@ -913,12 +912,16 @@ a.web-banner:focus-visible{outline:3px solid #4FDBF2;outline-offset:3px}
 .mm-khung::before{content:'';position:absolute;inset:0;z-index:-1;background:rgba(0,0,0,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);pointer-events:none}
 /* Bảng mở: nâng cả thanh lên trên thanh giỏ (50), sheet (60), màn thanh toán (70); dưới toast (90). */
 .mm-khung.mo{z-index:85}
-.mm-thanh{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:8px 10px 8px 16px;
-  border:1px solid rgba(79,219,242,.5);border-radius:16px;background:rgba(79,219,242,.06);color:var(--paper);text-align:left;cursor:pointer;font:inherit}
-.mm-dang{display:flex;flex-direction:column;min-width:0}
-.mm-dang-nhan{font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--fog)}
+.mm-hang{display:flex;align-items:center;gap:10px;min-height:64px;padding:0 10px 0 0;border:1px solid rgba(79,219,242,.5);border-radius:16px;background:rgba(79,219,242,.06)}
+.mm-thanh{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:62px;padding:8px 0 8px 16px;border:0;border-radius:16px;
+  background:none;color:var(--paper);text-align:left;cursor:pointer;font:inherit}
+.mm-thanh>span{max-width:100%}
+/* v980: kính lúp mở bảng Tìm món toàn trang. */
+.mm-tim{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--cyan);border-radius:50%;background:rgba(0,0,0,.6);color:var(--cyan);cursor:pointer}
+.mm-tim svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.mm-dang-nhan{font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--fog);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mm-dang-ten{font-family:'Vagabond Sans',var(--sans);font-size:28px;line-height:1.15;color:var(--cyan);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mm-nut-mo{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 14px;border-radius:999px;background:var(--cyan);color:var(--ink-on-cyan,#1A1A1A);
+.mm-nut-mo{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 14px;border:0;border-radius:999px;cursor:pointer;background:var(--cyan);color:var(--ink-on-cyan,#1A1A1A);
   font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:.02em;white-space:nowrap}
 .mm-nut-mo svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;fill:none}
 .mm-bang{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:var(--bg-2,#070707);overflow-y:auto;overscroll-behavior:contain;
@@ -952,6 +955,26 @@ a.web-banner:focus-visible{outline:3px solid #4FDBF2;outline-offset:3px}
 @media (min-width:768px){
   .mm-bang{left:auto;width:560px;box-shadow:0 0 0 100vmax rgba(0,0,0,.72);border-left:1px solid var(--line)}
 }
+/* ---------- v980 bảng Tìm món toàn trang: khung .mm-bang, ô nhập .gb-tim ---------- */
+.tm-bang{z-index:85}
+.tm-than{padding:4px 16px 0}
+/* Chữ 16 px: nhỏ hơn thì iPhone tự phóng to trang khi chạm vào ô. */
+html body .tm-than .gb-tim input{font-size:16px}
+.tm-bao,.tm-loi{margin:14px 4px 0;font:14px/1.5 var(--qualy,var(--sans));color:var(--fog)}
+.tm-tai-lai{min-height:44px;margin-left:8px;padding:0 8px;border:0;background:none;color:var(--cyan);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.tm-nhom-ten{margin:20px 4px 2px;font:600 13px/1.4 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--cyan)}
+.tm-mon{display:flex;align-items:center;gap:14px;min-height:82px;padding:9px 4px;border-bottom:1px solid var(--line);color:var(--paper);text-decoration:none}
+.tm-anh{flex:none;width:64px;height:64px;border-radius:12px;overflow:hidden;background:var(--bg-2)}
+.tm-anh img{width:100%;height:100%;object-fit:cover;display:block}
+.tm-chu{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-family:var(--qualy,var(--sans))}
+.tm-chu b{font-weight:400;font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+.tm-chu small{font-size:14px;line-height:1.35;color:var(--fog)}
+.tm-chip{flex:none;padding:5px 10px;border:1px solid rgba(79,219,242,.45);border-radius:999px;font:13px/1.4 var(--qualy,var(--sans));color:var(--cyan);white-space:nowrap}
+.tm-chip.mo{border-color:var(--line);color:var(--fog-2)}
+@media (hover:hover){.tm-mon:hover b{color:var(--cyan)}}
+/* Món vừa mở từ bảng Tìm món, trong danh sách Giao bánh tại tiệm. */
+#storeLuoi .tm-noi{outline:2px solid var(--cyan);outline-offset:4px;border-radius:12px}
+
 /* ---------- v658 Vé sự kiện (anh Việt chọn A 14/11/2026): thẻ tkr-the, ô ngày thay ảnh ---------- */
 .vsk-ds{margin-top:14px}
 .vsk-the{cursor:default;min-height:132px;align-items:stretch}

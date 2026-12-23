@@ -12,6 +12,15 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v986
+- Khách tìm món toàn trang và chia sẻ đúng bánh
+- Thanh Đang xem và bảng chọn mục trên trang đặt bánh
+- Web không hiện số điện thoại, khách nhắn Zalo
+Mới: Trang đặt bánh có kính lúp tìm món trên mọi mục, và nút Chia sẻ trên ảnh bánh; bấm chia sẻ của trình duyệt cũng ra đúng bánh đang mở. | Khách tìm món toàn trang và chia sẻ đúng bánh
+Mới: Bỏ nút Zalo cạnh Thêm vào giỏ để khách đặt thẳng trên web. | Web không hiện số điện thoại, khách nhắn Zalo
+Việc Sales / Quầy: Gửi bánh cho khách thì mở bánh đó trên web, bấm nút Chia sẻ trên ảnh rồi gửi link. | Khách tìm món toàn trang và chia sẻ đúng bánh
+Việc Marketing: Ghi vị bánh (cherry, sô cô la, trà) vào mô tả bánh vì khách tìm được theo mô tả. | Khách tìm món toàn trang và chia sẻ đúng bánh
+
 ## v985
 - Chat tư vấn khách: tên, ảnh, giới tính, ngày sinh của khách
 - Nhận tin Facebook, Instagram, TikTok qua Pancake

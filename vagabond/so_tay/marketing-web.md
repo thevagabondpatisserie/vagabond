@@ -155,16 +155,34 @@ Từ khoá: tất cả mục, thanh mục, menu trang đặt bánh, đổi mục
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Khách, Marketing | Trang đặt bánh (/banh), dưới dòng ngày | [[Tất cả mục]] |
+| Khách, Marketing | Trang đặt bánh (/banh), dưới dòng ngày | [[Mục]] |
 
 **Trước đây:** các mục nằm trên vành nghiêng, phải vuốt ngang để đổi mục, nhiều khách thấy rối.
-**Từ nay (v722):** dưới dòng ngày có thanh ghi mục đang xem kèm số thứ tự, ví dụ "Đang xem · 03 / 08, Đặt bánh của mùa". Bấm cả thanh hoặc nút [[Tất cả mục]] là mở bảng chọn phủ cả màn. Bảng chia hai nhóm:
+**Từ nay (v722):** dưới dòng ngày có thanh ghi mục đang xem kèm số thứ tự, ví dụ "Đang xem · 03 / 08, Đặt bánh của mùa". Bấm tên mục hoặc nút [[Mục]] là mở bảng chọn phủ cả màn. Bảng chia hai nhóm:
 - Giao hàng: Bánh ổ hôm nay, Đặt bánh ổ trước, Đặt bánh của mùa, Đặc biệt tuần này, Thiết kế riêng, Giao bánh tại tiệm;
 - Trải nghiệm: Vé sự kiện, Ưu đãi, Tuyển dụng.
 
 Mục đang xem có màu xanh. Chân bảng có Đặt bàn, Khách sỉ, Thành viên và nút Zalo. Thanh dính đầu màn khi cuộn xuống nên đổi mục lúc nào cũng được. Đặt bánh của mùa chỉ hiện khi có hàng mùa vụ, Đặc biệt tuần này chỉ hiện khi có đợt cuối tuần.
 
 **Bạn cần làm:** không cần làm gì. Tên mục đổi ở Biên tập web, mục Trang và chữ, tìm chữ "Bảng chọn mục".
+
+## Khách tìm món toàn trang và chia sẻ đúng bánh
+Từ khoá: kính lúp, tìm món, tìm bánh, chia sẻ bánh, gửi link bánh, share, link ra trang chủ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Khách, Sales, Marketing | Trang đặt bánh, thanh Đang xem | kính lúp Tìm món |
+| Khách, Sales, Marketing | Khung chọn bánh, trên ảnh | nút Chia sẻ |
+
+**Tìm món**
+1. Bấm kính lúp trên thanh Đang xem, gõ tên hoặc vị bánh, không dấu cũng được.
+2. Kết quả chia theo mục, có ảnh, giá và tình trạng. Bấm món là mở đúng bánh. Món ở mục Giao bánh tại tiệm thì trang cuộn tới món, bấm + để thêm.
+
+**Chia sẻ**
+1. Mở bánh, bấm nút Chia sẻ cạnh nút Đóng, chọn nơi gửi. Máy không có bảng chia sẻ thì link được chép sẵn.
+2. Bấm chia sẻ của trình duyệt cũng ra đúng bánh đang mở, trước đây ra trang chủ.
+
+**Marketing cần biết:** máy tìm cả trong mô tả và tầng hương, nên ghi vị bánh vào mô tả. Câu chữ sửa ở Biên tập web, mục Trang và chữ, tìm chữ "Tìm món".
 
 ## Web không hiện số điện thoại, khách nhắn Zalo
 Từ khoá: số điện thoại web, hotline, gọi điện, nhắn Zalo, Zalo OA, liên hệ, hỗ trợ khách
@@ -174,7 +192,7 @@ Từ khoá: số điện thoại web, hotline, gọi điện, nhắn Zalo, Zalo 
 | Khách, Sales trả lời khách, Marketing | Mọi trang web khách (đặt bánh, đặt bàn, thành viên, khách sỉ, ứng tuyển) | nút Zalo |
 
 **Trước đây:** đầu trang, chân trang, nút tròn cạnh nút Thêm vào giỏ và nhiều câu báo đều ghi số điện thoại của tiệm.
-**Từ nay (v722):** web không hiện số điện thoại nữa. Chỗ cần hỗ trợ có nút Zalo mở chat Zalo OA của tiệm; câu báo đổi thành "nhắn Zalo cho chúng tôi". Nút tròn cạnh nút Thêm vào giỏ là logo Zalo. Thẻ cửa hàng chỉ còn [[Chỉ đường]].
+**Từ nay (v722):** web không hiện số điện thoại nữa. Chỗ cần hỗ trợ có nút Zalo mở chat Zalo OA của tiệm; câu báo đổi thành "nhắn Zalo cho chúng tôi". Từ v980 bỏ nút Zalo cạnh Thêm vào giỏ để khách đặt thẳng trên web. Thẻ cửa hàng chỉ còn [[Chỉ đường]].
 
 **Bạn cần làm:** Sales theo dõi chat Zalo OA nhiều hơn vì khách chuyển sang nhắn. Link OA lấy ở Biên tập web, thẻ Liên hệ, ô Zalo; để trống thì dùng OA zalo.me/thevagabondsaigon. Chữ trên nút Zalo sửa ở Biên tập web, mục Trang và chữ, nhãn "Chữ trên nút và liên kết mở chat Zalo". Câu tagline "Nhà sáng tạo bánh ngọt tại Sài Gòn từ 2015" ở chân trang và đầu bảng chọn mục sửa ở nhãn "Tagline của tiệm".
 
