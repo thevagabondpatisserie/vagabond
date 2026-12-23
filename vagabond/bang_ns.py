@@ -148,7 +148,7 @@ def du_lieu(thang, chi_ma=None, chi_nv=None):
 	d1 = cc.cuoi_thang(d0)
 	loc = {"name": ["in", list(chi_nv) or [""]]} if chi_nv is not None else {}
 	nv = [e for e in frappe.get_all("Employee", filters=loc, fields=["name", "employee_number", "employee_name", "status", "department",
-		"date_of_joining", "relieving_date", "final_confirmation_date"], limit_page_length=0)
+		"designation", "date_of_joining", "relieving_date", "final_confirmation_date"], limit_page_length=0)
 		if trong_thang(e.date_of_joining, e.relieving_date, e.status, d0, d1)]
 	bo = an([e.name for e in nv])
 	nv = [e for e in nv if e.name not in bo]
@@ -190,9 +190,11 @@ def du_lieu(thang, chi_ma=None, chi_nv=None):
 		thu_viec = yc.dang_thu_viec(h.het_thu_viec, e.final_confirmation_date, min(d1, max(d0, hn)))
 		n = {k: (_chu_ngay(h.get(k)) if k in ("ngay_sinh", "ngay_cap", "het_thu_viec") else (h.get(k) or "")) for k in O_HS
 			if k not in ("name", "phep_ipos", "trang_ns", "bo_phan", "ten_bo_phan", "onboard")}
+		# Ô "chuc_vu" của dòng này là cột Position của Phòng Nhân sự: chức danh (Designer...), chưa chọn chức danh thì
+		# ghi cấp quản lý như trước. Giữ tên khoá vì bản chốt các tháng trước đã lưu theo khoá này.
 		n.update(nhan_vien=e.name, ma=e.employee_number or e.name, ho_ten=h.ho_ten or e.employee_name or "",
 			bo_phan=h.ten_bo_phan or (_ten_bp(e.department) if e.department else ""), dia_diem=h.chi_nhanh or o.noi_lam or "",
-			chuc_vu=h.chuc_vu or o.chuc_danh or "", loai=h.loai_nv or "", tinh_trang="Thử việc" if thu_viec else "Chính thức",
+			chuc_vu=e.designation or h.chuc_vu or o.chuc_danh or "", loai=h.loai_nv or "", tinh_trang="Thử việc" if thu_viec else "Chính thức",
 			ngay_vao=_chu_ngay(e.date_of_joining), ngay_nghi=_chu_ngay(nghi), ngay_chinh_thuc=_chu_ngay(e.final_confirmation_date),
 			ly_do_nghi=(ly_do.get(e.name) or "") if nghi else "", han_hd=o.thoi_han_hd or "",
 			cach_luong=("Lương theo giờ" if gio else "Lương theo tháng") if l.get("luong") else "", luong=float(l.get("luong") or 0) or None,

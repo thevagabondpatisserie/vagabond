@@ -769,8 +769,30 @@ def _xung_dot(doc, ban_luu):
 		return True
 
 
+def chuc_danh_dien(ten_vi_tri, ds):
+	"""THUẦN: chức danh điền sẵn từ tên vị trí tuyển. Bộ phận đã khai chức danh (ds) thì chỉ điền khi trùng một
+	chức danh của bộ phận, không trùng thì để trống cho người đề xuất chọn."""
+	from vagabond.chuc_danh_ns import khop
+	return khop(ten_vi_tri, ds) if ds else (ten_vi_tri or "")
+
+
+def _chuan_chuc_danh(gt, de_xuat):
+	"""v997: bộ phận đã khai chức danh thì chức danh của người mới phải là một trong số đó (kiểm ở máy chủ khi
+	đề xuất; lưu nháp thì cho để dở). Trùng tên thì ghi đúng cách viết của danh mục."""
+	from vagabond import chuc_danh_ns
+	ds = chuc_danh_ns.cua_bo_phan(gt.get("bo_phan"))
+	if not ds or not gt.get("chuc_danh"):
+		return
+	dung = chuc_danh_ns.khop(gt["chuc_danh"], ds)
+	if dung:
+		gt["chuc_danh"] = dung
+	elif de_xuat:
+		frappe.throw("Chức danh %s không có trong bộ phận %s. Chọn lại chức danh." % (gt["chuc_danh"], _ten_bp(gt.get("bo_phan"))))
+
+
 def _dien_san(ung_vien):
 	"""Phiếu mới: điền sẵn từ hồ sơ ứng viên và vị trí tuyển."""
+	from vagabond import chuc_danh_ns
 	uv = frappe.db.get_value(UV, ung_vien, ["ho_ten", "sdt", "email", "vi_tri", "ten_vi_tri"], as_dict=True) or {}
 	vt = frappe.db.get_value(VT, uv.get("vi_tri"), ["bo_phan", "noi_lam", "hinh_thuc"], as_dict=True) if uv.get("vi_tri") else None
 	vt = vt or {}
@@ -781,7 +803,7 @@ def _dien_san(ung_vien):
 		"ngay_bat_dau": None, "cach_tinh_luong": THEO_THANG, "luong_chinh_thuc": None, "luong_gio": None, "ten_phu_cap": "", "phu_cap": None,
 		"ty_le_thu_viec": float(cd["ty_le_thu_viec"]), "thang_thu_viec": int(cd["thang_thu_viec"]),
 		"het_thu_viec": None, "thoi_han_hd": "", "ten_vi_tri": uv.get("ten_vi_tri") or "",
-		"chuc_danh": uv.get("ten_vi_tri") or "", **_lich_bp(vt.get("bo_phan"))}
+		"chuc_danh": chuc_danh_dien(uv.get("ten_vi_tri"), chuc_danh_ns.cua_bo_phan(vt.get("bo_phan"))), **_lich_bp(vt.get("bo_phan"))}
 
 
 def _lich_cac_bo_phan():
@@ -791,6 +813,11 @@ def _lich_cac_bo_phan():
 	return lich_theo_bo_phan(frappe.get_all(DT, filters={"gio_chuan_tuan": [">", 0], "bo_phan": ["is", "set"],
 		"trang_thai": ["in", list(TT_LAM_MAU_LICH)]},
 		fields=["bo_phan", "gio_chuan_tuan", "ngay_nghi"], order_by="modified desc", limit_page_length=500))
+
+
+def _chuc_danh_cac_bo_phan():
+	from vagabond import chuc_danh_ns
+	return chuc_danh_ns.theo_bo_phan()
 
 
 def _lich_bp(bp):
@@ -867,6 +894,7 @@ def _cho_man(doc=None, ung_vien=None):
 			"phan_loai": list(PHAN_LOAI), "thoi_han_hd": list(THOI_HAN_HD), "noi_lam": ds_noi_lam(_noi_lam_mau(), p.get("noi_lam")),
 			"ngay_nghi": list(NGAY_NGHI)},
 		"lich_bo_phan": _lich_cac_bo_phan() if not (doc and doc.da_an_danh) else {},
+		"chuc_danh_bo_phan": _chuc_danh_cac_bo_phan(),
 	}
 
 
@@ -947,6 +975,7 @@ def luu(ung_vien=None, du_lieu=None, ban_luu=None, de_xuat=0):
 	if loi:
 		frappe.throw(loi)
 	_kiem_bo_phan(gt.get("bo_phan"))
+	_chuan_chuc_danh(gt, de_xuat)
 	_kiem_noi_lam(gt.get("noi_lam"), ung_vien, doc)
 	gt["ten_bo_phan"] = _ten_bp(gt.get("bo_phan"))
 	if doc:

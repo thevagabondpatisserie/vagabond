@@ -12,6 +12,15 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1001
+- Chức danh trong từng bộ phận
+- Chức danh, giờ làm, bảo hiểm và thực tập trên phiếu onboard
+- Mời người mới từ đề xuất onboard và cấp quản lý
+- Biến động nhân sự: báo nghỉ việc, đổi lương, cấp quản lý
+Mới: Mỗi bộ phận khai được các chức danh và chọn chức danh cho từng người (Marketing có Designer, Digital Marketer). | Chức danh trong từng bộ phận
+Mới: Ô Chức vụ cũ (Nhân viên, Quản lý bộ phận...) nay tên là Cấp quản lý, cách dùng và quyền như cũ. | Biến động nhân sự: báo nghỉ việc, đổi lương, cấp quản lý
+Việc Kế toán / Thu mua: Mở Nhân sự, Cài đặt chấm công, Bộ phận: bấm + Thêm chức danh, chọn chức danh cho từng người rồi Lưu bộ phận. | Chức danh trong từng bộ phận
+
 ## v1000
 - Duyệt người nhận mã xác nhận công nợ của nhà cung cấp
 Mới: Email có sẵn trên hồ sơ nhà cung cấp dùng luôn để đăng nhập Cổng nhà cung cấp và nhận mã, Kế toán chỉ duyệt nơi nhận khác hồ sơ. | Duyệt người nhận mã xác nhận công nợ của nhà cung cấp
@@ -413,7 +422,7 @@ Việc Bếp / Kho: Nguyên liệu ghi số cân lúc lấy ra, Một mẻ ra đ
 
 ## v922
 - Mời nhân viên và tài khoản Phòng Nhân sự
-- Mời người mới từ đề xuất onboard và chức vụ
+- Mời người mới từ đề xuất onboard và cấp quản lý
 - Gói quyền tự xếp khi mời nhân viên theo bộ phận
 - Công việc ở tiệm trong hồ sơ người mời bằng số
 
@@ -818,7 +827,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 
 ## v796
 - Khoá kỳ tự động và gửi tệp tính lương
-- Biến động nhân sự: báo nghỉ việc, đổi lương, chức vụ
+- Biến động nhân sự: báo nghỉ việc, đổi lương, cấp quản lý
 - Phép đã dùng từ iPOS
 - Hồ sơ giám đốc tự duyệt
 - Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
@@ -979,7 +988,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 
 ## v750
 - Mời nhân viên và tài khoản Phòng Nhân sự
-- Mời người mới từ đề xuất onboard và chức vụ
+- Mời người mới từ đề xuất onboard và cấp quản lý
 - Gói quyền tự xếp khi mời nhân viên theo bộ phận
 - Chấm công: vào ca, ra ca
 

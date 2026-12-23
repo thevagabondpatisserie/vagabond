@@ -32,7 +32,7 @@ def _chuc_vu_loai():
 	la("không lỗi", loi, "")
 	la("mặc định Nhân viên", ra["chuc_vu"], "nhan_vien")
 	la("loại nhân viên", ra["loai_nv"], "Bán thời gian")
-	dung("chức vụ lạ", _form(chuc_vu="giam_doc")[0].startswith("Chức vụ không hợp lệ"))
+	dung("cấp quản lý lạ", _form(chuc_vu="giam_doc")[0].startswith("Cấp quản lý không hợp lệ"))
 	dung("thiếu loại nhân viên", _form(loai_nv="")[0].startswith("Chưa chọn loại nhân viên"))
 	dung("loại nhân viên lạ (mã cũ Theo giờ)", _form(loai_nv="Theo giờ")[0].startswith("Chưa chọn loại nhân viên"))
 	la("Quản lý bộ phận", _form(chuc_vu="ql_bo_phan")[1]["chuc_vu"], "ql_bo_phan")

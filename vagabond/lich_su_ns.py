@@ -23,9 +23,10 @@ DA_THAY = "Đã thay bằng yêu cầu khác"
 MUC = (("ho_ten", "Họ tên"), ("email", "Email"), ("sdt", "Số điện thoại"), ("ngay_sinh", "Ngày sinh"), ("gioi_tinh", "Giới tính"),
 	("so_cccd", "Số căn cước"), ("ngay_cap", "Ngày cấp căn cước"), ("thuong_tru", "Nơi thường trú"), ("noi_o", "Nơi ở hiện tại"),
 	("tai_khoan", "Tài khoản nhận lương"), ("ma_so_thue", "Mã số thuế"), ("nguoi_phu_thuoc", "Người phụ thuộc"),
-	("ten_bo_phan", "Bộ phận"), ("chi_nhanh", "Địa điểm"), ("chuc_vu", "Chức vụ"), ("loai_nv", "Loại nhân viên"),
+	("ten_bo_phan", "Bộ phận"), ("chi_nhanh", "Địa điểm"), ("chuc_vu", "Cấp quản lý"), ("loai_nv", "Loại nhân viên"),
 	("ngay_bat_dau", "Ngày vào làm"), ("het_thu_viec", "Hết thử việc"))
-TEN_MUC = dict(MUC, luong="Lương", phu_cap="Phụ cấp")
+# chuc_danh nằm ở hồ sơ Nhân viên (chuc_danh_ns), không phải ô của hồ sơ nhân sự nên không nằm trong MUC.
+TEN_MUC = dict(MUC, chuc_danh="Chức danh", luong="Lương", phu_cap="Phụ cấp")
 O_TK = ("ngan_hang", "so_tai_khoan", "chu_tai_khoan")
 O_NGAY = ("ngay_sinh", "ngay_cap", "ngay_bat_dau", "het_thu_viec")
 # Ô chính chủ sửa được sau khi hồ sơ đã duyệt, áp ngay.

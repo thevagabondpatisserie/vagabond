@@ -29,8 +29,10 @@ COT_HO_SO = {3: "ma", 4: "tinh_trang", 5: "ho_ten", 6: "ngay_sinh", 7: "hon_nhan
 COT_NGHI = {2: "ma", 3: "ho_ten", 4: "chuc_vu", 5: "ngay_nghi", 6: "ly_do_nghi"}
 # Trang Changed data: mục của lịch sử -> cột ghi giá trị mới.
 COT_DOI = {"ho_ten": 4, "gioi_tinh": 6, "ngay_sinh": 7, "thuong_tru": 8, "email": 9, "ma_so_thue": 12, "sdt": 14, "tai_khoan": 17,
-	"nguoi_phu_thuoc": 20, "so_cccd": 26, "ngay_cap": 28, "loai_nv": 43, "chuc_vu": 41, "ten_bo_phan": 42, "chi_nhanh": 44,
+	"nguoi_phu_thuoc": 20, "so_cccd": 26, "ngay_cap": 28, "loai_nv": 43, "chuc_danh": 41, "chuc_vu": 68, "ten_bo_phan": 42, "chi_nhanh": 44,
 	"luong": 70, "phu_cap": 102, "noi_o": 68}
+COT_GHI_CHU = 68
+GHI_CHU = {"noi_o": "Nơi ở hiện tại", "chuc_vu": "Cấp quản lý"}
 O_NGAY = ("ngay_sinh", "ngay_cap", "ngay_vao", "ngay_nghi", "het_thu_viec", "ngay_chinh_thuc")
 COT_NGAY_1 = 11   # cột K: ngày 1 của trang chấm công
 
@@ -84,10 +86,15 @@ def dong_doi(thay_doi, kin=False):
 		if not cot or (kin and d.get("muc") in KIN + ("tai_khoan",)):
 			continue
 		k = (str(d.get("hieu_luc") or d.get("luc") or "")[:10], d.get("ma") or "", d.get("ho_ten") or "")
-		gom.setdefault(k, {})[cot] = d.get("moi") or ""
+		o = gom.setdefault(k, {})
+		if cot == COT_GHI_CHU:   # mẫu không có cột riêng cho mục này, ghi ở cột Remark
+			o.setdefault(cot, {})[GHI_CHU[d.get("muc")]] = d.get("moi") or ""
+		else:
+			o[cot] = d.get("moi") or ""
 	for x in gom.values():
-		if x.get(68):   # mẫu không có cột nơi ở hiện tại, ghi ở cột Remark
-			x[68] = "Nơi ở hiện tại: %s" % x[68]
+		chu = ["%s: %s" % c for c in (x.pop(COT_GHI_CHU, None) or {}).items() if c[1]]
+		if chu:
+			x[COT_GHI_CHU] = "; ".join(chu)
 	return [(k, gom[k]) for k in sorted(gom)]
 
 
