@@ -15,6 +15,8 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v976
 - Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
 Mới: Hệ thống rà mọi hồ sơ thanh toán chờ giám đốc duyệt, nêu điểm bất thường, xếp ba nhóm và có một nút duyệt cả nhóm Nên duyệt. | Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
+- Lô chi MB: MB trừ cả lô một dòng sao kê
+Sửa: Hồ sơ nằm trong lô MB trừ gộp một dòng: nút Ghi nhận đã thanh toán và Dò SePay ngay trong hồ sơ nay nhận ra tiền của lô, không còn báo chưa thấy giao dịch. | Lô chi MB: MB trừ cả lô một dòng sao kê
 
 ## v974
 - Xem, gửi thử và tạo mẫu tin Zalo

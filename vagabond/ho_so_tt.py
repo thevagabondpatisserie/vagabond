@@ -2759,8 +2759,10 @@ def _ghi_nhan_da_tra(name, ngay=None, ma_giao_dich=None, phuong_thuc="Chuyển k
 		da_chi = flt(gd_doi_chieu.withdrawal) if gd_doi_chieu else 0.0
 		if not duyet_chi.sepay_du(phai_chuyen, da_chi):
 			if not (ly_do and (duyet_chi.VAI_BO_QUA_SEPAY & set(frappe.get_roles()))):
+				from vagabond.lo_chi import phan_cua_ho_so
+				cau_lo = (phan_cua_ho_so(doc.name, phai_chuyen) or {}).get("cau")
 				frappe.throw(
-					duyet_chi.cau_thieu(["chua_ve_tien"], phai_chuyen, da_chi),
+					duyet_chi.cau_thieu(["chua_ve_tien"], phai_chuyen, da_chi) + ("<br><br>" + cau_lo if cau_lo else ""),
 					title="Chưa thấy tiền ra khỏi tài khoản",
 				)
 			doc.vgb_tt_ly_do_som = ly_do
@@ -2832,6 +2834,11 @@ def _ghi_nhan_da_tra(name, ngay=None, ma_giao_dich=None, phuong_thuc="Chuyển k
 		(" - bút toán " + pe) if pe else "",
 		(" - ghi sổ sớm: " + ly_do) if (ly_do and phai_chuyen > 0 and not duyet_chi.sepay_du(phai_chuyen, da_chi)) else "",
 	))
+	ma_lo = (getattr(gd_doi_chieu, "flags", None) or {}).get("theo_lo") if gd_doi_chieu else None
+	if ma_lo:
+		from vagabond.lo_chi import dong_lo_xong
+		_ghi_vet(doc.name, "Tiền ra nằm trên dòng sao kê gộp của lô %s: %s, phần của hồ sơ %s đ." % (ma_lo, gd_doi_chieu.name, _tien(phai_chuyen)))
+		dong_lo_xong(ma_lo)
 	# Thu bao chi di SAU commit, va chi o luot ghi nhan that (luot bam lai
 	# thoat o tren, khong toi day).
 	thu = _tu_gui_thu_bao(doc, gui_thu)

@@ -36,7 +36,7 @@ thời gian của hồ sơ và trả về cho màn hình. Lượt duyệt KHÔNG
 DUNG_SAI = 1.0
 
 
-def ly_do_chua_tu_ghi(da_duyet, phai_chuyen, tam_ung, co_can_ung, so_unc, co_gd, theo_mau, so_dong, tien_gd, co_vai_ke_toan=True, tien_con_lai=None):
+def ly_do_chua_tu_ghi(da_duyet, phai_chuyen, tam_ung, co_can_ung, so_unc, co_gd, theo_mau, so_dong, tien_gd, co_vai_ke_toan=True, tien_con_lai=None, theo_lo=""):
 	"""Vì sao chưa tự ghi nhận được. Chuỗi rỗng là được. THUẦN.
 
 	Mỗi điều kiện trả một câu nói việc kế toán cần làm, theo đúng thứ tự
@@ -72,6 +72,11 @@ def ly_do_chua_tu_ghi(da_duyet, phai_chuyen, tam_ung, co_can_ung, so_unc, co_gd,
 		return "Chưa thấy dòng sao kê mang mã hồ sơ. Tiền về sao kê thì kế toán bấm Ghi nhận đã thanh toán."
 	if theo_mau:
 		return "Dòng sao kê khớp theo mẫu nhà cung cấp, không mang mã hồ sơ. Kế toán kiểm rồi bấm Ghi nhận đã thanh toán."
+	if theo_lo:
+		# Dòng gộp cả lô: máy KHÔNG tự ghi sổ lúc giám đốc duyệt, kế toán bấm
+		# (anh Việt chốt 10/12/2026, giữ nguyên 23/12/2026).
+		return ("Tiền đã ra trong dòng gộp của lô %s. Kế toán bấm Ghi nhận đã thanh toán ở hồ sơ, "
+			"hoặc Ghi nhận các dòng đã khớp ở lô." % theo_lo)
 	if int(so_dong or 0) != 1:
 		return "Khoản chi tách nhiều dòng sao kê. Kế toán kiểm rồi bấm Ghi nhận đã thanh toán."
 	try:
@@ -247,6 +252,7 @@ def _xet(name):
 		so_unc=dem_unc(name),
 		co_gd=bool(gd),
 		theo_mau=bool(gd and gd.flags.get("theo_mau")),
+		theo_lo=(gd.flags.get("theo_lo") or "") if gd else "",
 		so_dong=len(bo),
 		tien_gd=flt(goc.withdrawal) if goc is not None else 0,
 		tien_con_lai=con_lai,

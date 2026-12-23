@@ -178,6 +178,7 @@ def chon(doc, ma=None, khoa=False):
 		return bs.chon(doc,cu['dong'],nguon[2],'ra',kiem,ghi=khoa)
 	ma=str(ma or doc.get('ma_giao_dich') or '').strip()
 	theo_mau=False
+	lo=None
 	if ma:
 		ten=ma if frappe.db.exists(BT,ma) else None
 		if not ten:
@@ -201,13 +202,40 @@ def chon(doc, ma=None, khoa=False):
 			if k['ket_qua']!='du':return None
 			dong=k['dong']
 		else:
-			ds=_theo_mau(doc,nguon,hang)
-			if not ds:return None
-			theo_mau=True
-			dong=[dict(name=ds[0],phan_bo=tien)]
+			lo=_theo_lo(doc,tien,kiem)
+			if lo:
+				dong=[dict(name=lo["bt"],phan_bo=tien)]
+			else:
+				ds=_theo_mau(doc,nguon,hang)
+				if not ds:return None
+				theo_mau=True
+				dong=[dict(name=ds[0],phan_bo=tien)]
 	g=bs.chon(doc,dong,nguon[2],'ra',kiem,ghi=khoa)
 	g.flags["theo_mau"]=theo_mau
+	if lo:
+		g.flags["theo_lo"]=lo["lo"]
+		# Cùng ngày chi với nút Ghi nhận các dòng đã khớp ở màn Lô chi.
+		g.date=lo["ngay"] or g.date
 	return g
+
+
+def _theo_lo(doc, tien, kiem):
+	"""Phần của hồ sơ trên dòng sao kê MB trừ GỘP cả lô chi, hoặc None.
+
+	Kế toán 23/12/2026: bấm Ghi nhận ngay trong hồ sơ thì máy báo chưa thấy
+	tiền, vì dòng gộp chỉ mang mã lô. Phép chia lấy từ lo_chi (một nguồn với
+	màn Lô chi). Dòng sai nguồn chi hay không còn đủ phần thì trả None, không
+	ném lỗi: Dò SePay quét mọi hồ sơ, một hồ sơ lỗi không được chặn cả lượt.
+	Lúc ghi, bo_sao_ke_db.chon kiểm lại dưới khoá."""
+	from vagabond import bo_sao_ke_db as bs, lo_chi
+
+	lo=lo_chi.phan_cua_ho_so(doc.name, tien)
+	if not lo or not lo["bt"]:
+		return None
+	g=frappe.get_doc(BT, lo["bt"])
+	if kiem(g) or flt(bs.con_lai(g,doc)) < flt(tien):
+		return None
+	return lo
 
 
 def _mau_cua_ncc(ncc):
