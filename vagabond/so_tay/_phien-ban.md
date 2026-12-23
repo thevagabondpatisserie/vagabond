@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v978
+- Số người mỗi ca của từng bộ phận
+Mới: Mỗi bộ phận ghi được số người cần và tối đa mỗi ca, chọn được ca mình đứng. Ca dùng chung nhiều bộ phận không còn báo thiếu người ảo. | Số người mỗi ca của từng bộ phận
+Việc Kế toán / Thu mua: Trước khi bật Nhân viên tự lo lịch cho một bộ phận dùng chung ca với bộ phận khác, ghi Số người mỗi ca của bộ phận đó. | Số người mỗi ca của từng bộ phận
+
 ## v977
 - Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
 Mới: Hệ thống rà mọi hồ sơ thanh toán chờ giám đốc duyệt, nêu điểm bất thường, xếp ba nhóm và có một nút duyệt cả nhóm Nên duyệt. | Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
