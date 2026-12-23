@@ -151,6 +151,7 @@ function hdVe() {
       '⚠️ Công thức của món này đã đổi sau khi soạn hướng dẫn. Soát lại định lượng ' +
       'rồi lưu để gỡ cảnh báo.</div>';
   }
+  html += hdChoSoat(d.cho_soat);
   html += '<div class="chips" style="padding:0 12px 12px">' + HD_TT.map(function (t) {
     return '<div class="chip' + (d.trang_thai === t ? ' on' : '') + '" data-tt="' + h(t) + '">' + h(t) + '</div>';
   }).join('') + '</div>' +
@@ -175,8 +176,8 @@ function hdVe() {
   html += '<div class="card" style="padding:10px 12px">' +
     '<button class="btn gh" id="hdNapBom" style="font-size:13.5px">⬇️ Nạp từ công thức đang dùng</button>' +
     '<div style="font-size:12px;color:#98a2b3;margin-top:7px;line-height:1.5">' +
-    'Kéo nguyên liệu, số lượng và cột Note từ công thức sang. Nạp lại sẽ thay ' +
-    'toàn bộ danh sách bên dưới.</div></div>';
+    'Ghi Mẻ chuẩn trước, máy nhân số lượng theo mẻ đó. Nạp lại thay toàn bộ danh sách bên dưới.</div></div>';
+  html += hdLechCt(d.lech_ct);
   html += '<div class="lst hd-bang">' + (d.dinh_luong || []).map(function (x, i) {
     return '<div class="card hd-dong hd-form" data-b="dinh_luong" data-i="' + i + '">' +
       '<div class="hd-so">Nguyên liệu ' + (i + 1) +
@@ -329,36 +330,50 @@ function hdGan(b) {
 
 async function hdNapTuBom() {
   busy(1);
-  var ds;
-  try {
-    ds = await api('vagabond.cong_thuc.danh_sach',
-      { tim: hdE.ma_mon, trang_thai: 'dang_dung' });
-  } catch (e) { busy(0); return toast(errMsg(e), 6000); }
-  var khop = ((ds && ds.ds) || []).filter(function (x) { return x.ma === hdE.ma_mon; });
-  if (!khop.length) {
-    busy(0);
-    return toast('Món này chưa có công thức nào đang dùng để nạp.', 6000);
-  }
   var ct;
-  try { ct = await api('vagabond.cong_thuc.chi_tiet', { name: khop[0].bom }); }
-  catch (e) { busy(0); return toast(errMsg(e), 6000); }
+  /* Máy chủ nhân theo Mẻ chuẩn (me_lon.py): công thức kế toán và mẻ lớn của bếp khác cỡ, cùng tỷ lệ. */
+  try { ct = await api('vagabond.huong_dan_che_bien.nap_cong_thuc', { ma_mon: hdE.ma_mon, me_chuan: hdE.me_chuan, dvt_me: hdE.dvt_me }); }
+  catch (e) { busy(0); return toast(errMsg(e), 8000); }
   busy(0);
-  if (!await confirmSheet('Nạp từ công thức ' + khop[0].bom + '?',
-    'Sẽ thay toàn bộ phần Định lượng bằng ' + ct.dong.length + ' dòng của công thức này. ' +
+  if (!await confirmSheet('Nạp từ công thức ' + ct.bom + '?',
+    'Sẽ thay toàn bộ phần Định lượng bằng ' + ct.dong.length + ' dòng, tính cho mẻ ' + num(ct.me_chuan) + ' ' + (ct.dvt_me || '') +
+    ' (công thức ghi cho ' + num(ct.me_ct) + ' ' + (ct.dvt_ct || '') + '). ' +
     'Phần các bước và tiêu chí QC không bị đụng tới.', 'Nạp')) return;
-  hdE.dinh_luong = ct.dong.map(function (m) {
-    return {
-      ma_hang: m.ma, ten: m.ten || m.ma, so_luong: m.sl,
-      dvt: m.dvt || '', tach_tu: '', ghi_chu: m.note || ''
-    };
-  });
+  hdE.dinh_luong = ct.dong;
   hdE.bom_soan_theo = ct.bom;
-  if (!hdE.me_chuan) { hdE.me_chuan = ct.so_luong; hdE.dvt_me = ct.dvt || ''; }
+  hdE.me_chuan = ct.me_chuan; hdE.dvt_me = ct.dvt_me || '';
+  hdE.lech_ct = [];
   hdVe();
   toast('Đã nạp ' + hdE.dinh_luong.length + ' dòng định lượng.', 4000);
 }
 
+/* Dòng lệch tỷ lệ công thức (máy chủ tính trên bản đã lưu). Chỉ nhắc, không chặn: có khi bếp đúng, công thức sai. */
+function hdLechCt(ds) {
+  if (!ds || !ds.length) return '';
+  return '<div class="card" style="padding:10px 12px;background:#fff4e5;color:#7a4a00;font-size:13px;line-height:1.5">' +
+    '<b>⚠️ ' + ds.length + ' dòng lệch tỷ lệ công thức</b>' + ds.map(function (x) {
+      return '<div>' + h(x.ten) + ': đang ghi ' + num(x.co) + ', theo công thức ' + num(x.dung) + ' ' + h(x.dvt) + ' (' + (x.phan_tram > 0 ? '+' : '') + x.phan_tram + '%)</div>';
+    }).join('') + '</div>';
+}
+
+/* Hạn dùng, bảo quản nhập từ tờ giấy: tem vẫn in số cũ cho tới khi bếp trưởng soát và đồng ý lúc Lưu. */
+function hdChoSoat(c) {
+  if (!c) return '';
+  return '<div style="margin:0 14px 12px;padding:10px 12px;border-radius:9px;background:#fff4e5;color:#7a4a00;font-size:13px;line-height:1.5">' +
+    '⚠️ Nhập từ tờ giấy, chưa lên tem. Tem đang in: ' + h(hdTemCu(c)) + '. Đối chiếu tờ giấy rồi bấm Lưu.</div>';
+}
+function hdTemCu(c) { return (c.gio ? c.gio + ' giờ' : 'chưa có hạn') + (c.bao_quan ? ', ' + c.bao_quan.toLowerCase() : ''); }
+
 async function hdLuu() {
+  var soat = hdE.cho_soat;
+  if (soat) {
+    var at = hdE.an_toan, gio = at.chang.chinh;
+    var bq = at.bao_quan === (hdDm && hdDm.khac) ? at.khac.bao_quan : hdTenDs((hdDm || {}).bao_quan || [], at.bao_quan);
+    if (!await confirmSheet('Đưa hạn dùng, bảo quản lên tem?',
+      'Tem sẽ in ' + (gio ? gio + ' giờ' : 'chưa có hạn') + (bq ? ', ' + bq : '') + '. Trước đó: ' + hdTemCu(soat) + '. Chỉ bấm khi đã đối chiếu với tờ giấy.',
+      'Đã soát, lưu')) return;
+    hdE.da_soat_giay = 1;
+  }
   busy(1);
   var r;
   try {
@@ -369,6 +384,8 @@ async function hdLuu() {
   hdE.phien_ban = r.phien_ban;
   hdE.moi = 0;
   hdE.cong_thuc_da_doi = 0;
+  hdE.lech_ct = r.lech_ct || [];
+  delete hdE.cho_soat; delete hdE.da_soat_giay;
   toast('Đã lưu bản ' + r.phien_ban + '.', 4000);
   hdVe();
 }

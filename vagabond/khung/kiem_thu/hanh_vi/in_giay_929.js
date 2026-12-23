@@ -276,7 +276,29 @@ const DS = { ds: [{ ma: 'BTPB90001', ten: 'Cốt thử', nhom: 'C', anh: '/files
   await a.bam('[data-igngaykhac]'); await nghi();
   await a.bam('#igYcSoan');
   assert(a.html().indexOf('Chưa soạn được: Máy chủ bận') >= 0, 'lỗi máy chủ có câu chữ');
+  /* v989 Tờ Hướng dẫn chế biến: chọn món có tìm, ảnh, trạng thái; in đúng mã; tờ trống. */
+  { let nap = 0;
+    may.danh_sach_mon_huong_dan = () => { nap++; return { ds: [{ ma: 'BTPB90001', ten: 'Cốt thử', anh: '', trang_thai: '' },
+      { ma: 'BANU90001', ten: 'Bánh thử', anh: '/files/banh.jpg', trang_thai: 'Đang dùng' }] }; };
+    const b = appMoi(may, () => true); await b.mo();
+    assert(b.tl.getElementById('igHdIn').getAttribute('disabled') !== null, 'chưa chọn món thì nút in tờ hướng dẫn bị khoá');
+    const truoc = b.goi.length; await b.bam('#igHdIn');
+    assert.equal(b.goi.length, truoc, 'nút khoá không gọi máy chủ');
+    b.g.__chon.push('BANU90001'); await b.bam('#igHdChon'); b.g.__chon.push('BTPB90001'); await b.bam('#igHdChon');
+    assert.deepEqual([nap, b.g.__sheet[0].tim, b.g.__sheet[1].ds.map(x => x.value)], [1, 'tim', ['BTPB90001']], 'nạp một lần, có ô tìm, món đã chọn không lặp');
+    assert(b.g.__sheet[0].ds[0].phu.indexOf('Chưa có hướng dẫn') > 0 && dongSheetThat(b.g.__sheet[0].ds).indexOf('src="/files/banh.jpg"') > 0, 'dòng chọn có trạng thái và ảnh');
+    assert(b.html().indexOf('In tờ hướng dẫn: 2 món') > 0 && b.html().indexOf('Đã có, Đang dùng') > 0, 'nút đếm món, chip trạng thái từng dòng');
+    chuanCham(b, ['#igHdChon', '#igHdIn', '[data-ighdbo]', '[data-ig="huong_dan_trong"]'], 'thẻ tờ Hướng dẫn chế biến');
+    await b.bam('[data-ighdbo="1"]'); await b.bam('#igHdIn');
+    let g = b.goi[b.goi.length - 1];
+    assert.deepEqual([g.a.loai, JSON.parse(g.a.ma)], ['huong_dan', ['BANU90001']], 'in đúng món còn lại');
+    assert.equal(b.cuaSo.pop().viet.join(''), '<html>GIAY huong_dan</html>');
+    await b.bam('[data-ig="huong_dan_trong"]'); g = b.goi[b.goi.length - 1];
+    assert.deepEqual(g.a, { loai: 'huong_dan_trong' }, 'tờ trống không kèm mã');
+    b.g.IG.hd = Array.from({ length: 30 }, (_, i) => ({ ma: 'X' + i, ten: 'X', anh: '', tt: '' }));
+    b.g.__chon.push('BTPB90001'); await b.bam('#igHdChon');
+    assert.equal(b.g.IG.hd.length, 30, 'quá 30 món thì nhắc, không thêm'); }
   /* Phép thuần số tờ. */
   assert.deepEqual([a.g.igSoTo(2, 3), a.g.igSoTo(0, 3), a.g.igSoTo(3, 9), a.g.igSoTo(1, 0), a.g.igSoTo(2, 7)], [6, 0, 21, 1, 14], 'igSoTo kẹp số tờ 1..7');
-  console.log('in_giay_929: 7 nhóm ca đạt');
+  console.log('in_giay_929: 8 nhóm ca đạt');
 })().catch(e => { console.error(e && e.stack || e); process.exit(1); });

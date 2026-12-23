@@ -17,6 +17,7 @@ Sáu mẫu (LOAI_MAU):
 - xuat_event: Phiếu xuất làm event (mỗi event một tờ): món làm không có định
   lượng, nguyên liệu lấy ra để làm, phần dư trả kho. Máy nhập thành phiếu xuất
   gắn đúng event (anh Việt 21/12/2026: xuất cho event chưa ai nắm).
+- huong_dan, huong_dan_trong: Tờ Hướng dẫn chế biến, ghi một lần cho mỗi món (giay_huong_dan.py).
 
 Tệp này THUẦN (không chạm Frappe). Phần đọc hệ thống ở giay_bep.py. Ca kiểm thu_giay_bep_929.py.
 """
@@ -25,7 +26,8 @@ import json
 import re
 
 
-LOAI_MAU = ("so_lenh", "so_kho", "danh_muc", "danh_muc_nvl", "can_me", "can_me_in_san", "xuat_event")
+LOAI_MAU = ("so_lenh", "so_kho", "danh_muc", "danh_muc_nvl", "can_me", "can_me_in_san", "xuat_event",
+	"huong_dan", "huong_dan_trong")
 TOI_DA_MON = 30
 TOI_DA_TO = 7
 

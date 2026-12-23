@@ -156,3 +156,81 @@ def _ycsx():
 			pass
 	t0 = giay_bep.tom_tat_ycsx("2096-01-01")
 	la("ngày không có phiếu", (t0["so_phieu"], t0["so_mon"], t0["chac"]), (0, 0, 0))
+
+
+@ca("v989 Tờ Hướng dẫn chế biến: in từ BOM thật, nạp theo mẻ lớn, nhập từ tờ giấy KHÔNG đổi hạn trên Món tới khi soát")
+def _to_huong_dan():
+	from vagabond import an_toan_mon as at
+	from vagabond import huong_dan_che_bien as hd
+
+	dung("ô chờ soát có trên doctype", bool(frappe.get_meta(hd.DT).has_field(hd.O_GIAY)))
+	tag = uuid.uuid4().hex[:4].upper()
+	a, c = _mon_thu("KT989-A-" + tag), _mon_thu("KT989-B-" + tag)
+	vao_nhom_nl(a, c)
+	for m in (a, c):
+		frappe.db.set_value("Item", m, "valuation_rate", 100, update_modified=False)
+	ma = _btp(_ma_btp(), "BTP Mousse thử " + tag)
+	dv = frappe.db.get_value("Item", a, "stock_uom")
+	b = frappe.get_doc({"doctype": "BOM", "item": ma, "company": cong_ty(), "quantity": 400, "is_active": 1, "is_default": 1,
+		"rm_cost_as_per": "Valuation Rate", "items": [{"item_code": a, "qty": 300, "uom": dv}, {"item_code": c, "qty": 100, "uom": dv}]})
+	b.insert(); nen._DA_TAO.append(("BOM", b.name)); b.submit()
+
+	ds = {x["ma"]: x for x in giay_bep.danh_sach_mon_huong_dan()["ds"]}
+	la("món chưa có hướng dẫn", ds[ma]["trang_thai"], "")
+	r = giay_bep.tep_in("huong_dan", json.dumps([ma]))
+	dung("tờ in mang mã, số công thức", ma in r["html"] and b.name in r["html"] and r["so_to"] == 1)
+
+	n = hd.nap_cong_thuc(ma, 1600, "Gram")
+	la("mẻ 1600 trên công thức 400 là 4 lần", [x["so_luong"] for x in n["dong"]], [1200.0, 400.0])
+	try:
+		hd.nap_cong_thuc(ma, 10, "Cái")
+		dung("gram với cái phải báo", False)
+	except frappe.ValidationError:
+		dung("gram với cái phải báo", True)
+
+	if not at._co_o(at.O_AN_TOAN):
+		dung("ô an toàn trên Món đã dựng sau cập nhật", False)
+		return
+	at.ghi_mon(ma, {"moc": "ra_lo", "bao_quan": "dong", "chang": {"chinh": 72}})
+	o_mon = [at.O_AN_TOAN] + [o for o in (at.O_GIO, at.O_BQ_CU) if at._co_o(o)]
+	truoc = frappe.db.get_value("Item", ma, o_mon, as_dict=True)
+	k = [{"so": 1, "can": 1200}, {"so": 2, "can": 400}]
+	to = {"bom": b.name, "nguoi_ghi": "Bếp A", "bep_truong": "Bếp B", "me": {"lay_ra": 1600, "bo_di": 0, "dung_duoc": 1600},
+		"nguyen_lieu": k, "moc": "hoan_thien", "bao_quan": "mat",
+		"chang": dict({x["ma"]: 0 for x in at.danh_muc()["chang"]}, chinh={"gio": 48, "ngay": 2, "le": 0}),
+		"dung": "khong", "khach": "khong", "vet": "khong", "an_kieng": "khong", "ra_dong": "khong", "cap_dong_lai": False,
+		"buoc": [{"cho_vao": [1, 2], "lam": "Trộn", "phut": 5, "do": "-", "xong": "mịn"}],
+		"tg": {"chuan_bi": 5, "lam": 5, "nghi": 0}, "dung_cu": "-", "do": {}, "nhin": ["Mịn"], "xu_ly": ["Làm lại"]}
+	thieu = hd.nhap_tu_giay(ma, json.dumps(dict(to, bao_quan=None)), 1)
+	dung("tờ thiếu ô thì không tạo bản", bool(thieu["thieu"]) and not frappe.db.exists(hd.DT, {"ma_mon": ma}))
+	kq = hd.nhap_tu_giay(ma, json.dumps(to), 1)
+	la("tờ đủ ô", kq["thieu"], [])
+	ten = frappe.db.get_value(hd.DT, {"ma_mon": ma})
+	la("có bản Nháp", frappe.db.get_value(hd.DT, ten, "trang_thai"), "Nháp")
+	la("Món giữ nguyên sau khi nhập tờ giấy", frappe.db.get_value("Item", ma, o_mon, as_dict=True), truoc)
+	ct = hd.chi_tiet(ma)
+	la("màn thấy số trên giấy", (ct["an_toan"]["tt"]["chang"]["chinh"], ct["an_toan"]["tt"]["bao_quan"]), (48, "mat"))
+	dung("màn báo chờ soát", bool(ct["cho_soat"]))
+	gui = {k2: ct.get(k2) for k2 in ("name", "ma_mon", "trang_thai", "me_chuan", "dvt_me", "bom_soan_theo", "dinh_luong", "buoc", "tieu_chi")}
+	gui["an_toan"] = ct["an_toan"]["tt"]
+	try:
+		hd.luu(json.dumps(gui, default=str))
+		dung("lưu khi chưa soát phải bị chặn", False)
+	except frappe.ValidationError:
+		dung("lưu khi chưa soát phải bị chặn", True)
+	la("bị chặn thì Món vẫn nguyên", frappe.db.get_value("Item", ma, o_mon, as_dict=True), truoc)
+	d = frappe.get_doc(hd.DT, ten)
+	d.trang_thai = "Đang dùng"
+	try:
+		d.save(ignore_permissions=True)
+		dung("đổi Đang dùng ngoài màn cũng bị chặn", False)
+	except frappe.ValidationError:
+		dung("đổi Đang dùng ngoài màn cũng bị chặn", True)
+	hd.luu(json.dumps(dict(gui, da_soat_giay=1), default=str))
+	la("soát rồi mới lên Món", at.doc_mon(ma)["tt"]["chang"]["chinh"], 48)
+	la("hết chờ soát", hd.chi_tiet(ma)["cho_soat"], None)
+	try:
+		hd.nhap_tu_giay(ma, json.dumps(to), 1)
+		dung("không ghi đè bản đã có nội dung", False)
+	except frappe.ValidationError:
+		dung("không ghi đè bản đã có nội dung", True)
