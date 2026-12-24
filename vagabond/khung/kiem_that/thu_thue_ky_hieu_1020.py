@@ -111,6 +111,8 @@ def _gia_han():
 		nhap, tk = _ban("2027-01-02")
 	with _han(datetime.date(2027, 6, 30)):
 		la("nháp về 8%", _so(_ghi(nhap), tk), (110000, 101852, 8148))
+		# Mở lại như mọi lượt sau: đối tượng vừa ghi sổ còn mang dấu đang ghi (_action).
+		da_ghi = frappe.get_doc("Sales Invoice", da_ghi.name)
 		da_ghi.calculate_taxes_and_totals()
 		la("tờ đã ghi không đổi", (da_ghi.net_total, da_ghi.total_taxes_and_charges), (100000, 10000))
 
