@@ -137,6 +137,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tem_lenh_560,
 	thu_an_toan_mon_928,
 	thu_chep_huong_dan_931,
+	thu_to_huong_dan_989,
 	thu_goi_y_tk_561,
 	thu_gom_nhom_565,
 	thu_gop_o_ban_hang_914,
@@ -626,8 +627,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tu_lo_lich_953,
 	thu_lich_tu_chay_955,
 	thu_so_nguoi_bo_phan_976,
-	thu_can_bang_lich_1002,
-	thu_lich_moi_quyen_1002,
+	thu_can_bang_lich_1005,
+	thu_lich_moi_quyen_1005,
 	thu_tang_ca_957,
 	# v964 màn Mẫu tin Zalo: xem duyệt, gửi thử, tạo mẫu (anh Việt 22/12/2026).
 	thu_mau_zalo_964,

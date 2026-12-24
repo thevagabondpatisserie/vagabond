@@ -1,4 +1,4 @@
-"""v1002 Lịch tự chạy tự chuyển người từ ca dư sang ca trống. Dữ liệu giả."""
+"""v1005 Lịch tự chạy tự chuyển người từ ca dư sang ca trống. Dữ liệu giả."""
 
 import datetime
 from unittest.mock import patch
@@ -43,7 +43,7 @@ def _lap(truoc, tay=(), nghi=None, gio=48, chi_diem=None, **k):
 DU = [(i, "E3", "fs") for i in range(6)]   # ca sáng thứ Hai tới thứ Bảy, trống Chủ Nhật
 
 
-@ca("v1002 ca trống mà ngày khác dư người thì chuyển một người sang, tổng số ca không đổi; không có chỗ dư, khác điểm, đã nghỉ, đã có ca hôm đó thì để trống")
+@ca("v1005 ca trống mà ngày khác dư người thì chuyển một người sang, tổng số ca không đổi; không có chỗ dư, khác điểm, đã nghỉ, đã có ca hôm đó thì để trống")
 def _chuyen():
 	hai = DU + [(2, "E1", "fs")]
 	co_1 = sorted([(i, "fs", "E3") for i in range(6)] + [(6, "fs", "E1")])
@@ -60,7 +60,7 @@ def _chuyen():
 	la("đủ 48 giờ vẫn chuyển được vì không thêm ca", _lap(hai, gio=48), co_1)
 
 
-@ca("v1002 chọn người: không bắt làm ca tối rồi ca sáng hôm sau khi còn người khác; không đụng ca xếp tay")
+@ca("v1005 chọn người: không bắt làm ca tối rồi ca sáng hôm sau khi còn người khác; không đụng ca xếp tay")
 def _chon():
 	# Chủ Nhật trống ca sáng. E1 và E2 cùng dư ở thứ Tư; E1 làm tối thứ Bảy.
 	truoc = [(i, "E3", "fs") for i in (0, 1, 3, 4, 5)] + [(2, "E1", "fs"), (2, "E2", "fs")]
@@ -70,7 +70,7 @@ def _chon():
 	la("ca xếp tay đứng yên", [x for x in _lap(DU[:2] + DU[3:] + [(2, "E1", "fs")], tay=[(2, "E2", "fs")]) if x[0] in (2, 6)], [(6, "fs", "E1")])
 
 
-@ca("v1002 (Codex #980) có người vừa tự nhận đủ ca trống sau lúc đọc danh sách: đếm lại bằng phép đọc có khoá, không chuyển thêm người")
+@ca("v1005 (Codex #980) có người vừa tự nhận đủ ca trống sau lúc đọc danh sách: đếm lại bằng phép đọc có khoá, không chuyển thêm người")
 def _dem_lai():
 	that = lt.cho_trong
 	co = {"ngay": str(T + datetime.timedelta(days=6)), "ca": "fs", "diem": "d1", "gio_vao": "06:00", "gio_ra": "14:30", "nghi_giua": 30, "thieu": 1}

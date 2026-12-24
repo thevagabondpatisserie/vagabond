@@ -147,7 +147,7 @@
   - Giờ chuẩn tuần chỉ giới hạn lúc máy tự lặp lịch, không giới hạn người.
   - Lặp lịch xong còn ca trống mà ca khác dư người thì máy tự chuyển ca nháp máy vừa lặp
     (`lich_tu_chay._can_bang`). Ca người phụ trách xếp tay không bị đụng.
-  - Ca chốt: `thu_tu_lo_lich_953`, `thu_can_bang_lich_1002` (khung), `thu_lich_tu_chay_955` (bench).
+  - Ca chốt: `thu_tu_lo_lich_953`, `thu_can_bang_lich_1005` (khung), `thu_lich_tu_chay_955` (bench).
 
 ---
 

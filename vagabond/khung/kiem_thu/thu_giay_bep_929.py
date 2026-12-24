@@ -44,6 +44,14 @@ def _loc():
 	dung("không: cấp 2 theo cái", not g.la_btp_can("BTPB90207", "BTP CAP2 Bánh X", "PCS", 0))
 	dung("không: mã ngưng", not g.la_btp_can("BTPB90001", "BTP Cốt", "Gram", 1))
 	dung("không: quy đổi trứng", not g.la_btp_can("BTPB90226", "BTP Lòng trắng trứng NVLT90041 chiếm 36gr", "Gram", 0))
+	# Tên theo khuôn v994: mã nguyên liệu không còn trong tên, "hạnh nhân" có chữ nhân.
+	dung("không: quy đổi trứng, tên mới", not g.la_btp_can("BTPB90226", "Egg white, lòng trắng trứng (1 quả 36 gram)", "Gram", 0))
+	dung("có: túi 40 gram không phải quy đổi trứng", g.la_btp_can("BTPN90014", "Jasmine tea blend, trà lài trộn (túi 40 gram)", "Gram", 0))
+	la("nhóm in theo tên song ngữ", [g.nhom_cua("BTPB1", t) for t in ("Almond biscuit, bông lan hạnh nhân", "Almond cream, kem hạnh nhân",
+		"Matcha sablé, bánh quy bơ matcha", "Ladyfinger, bánh sâm panh", "Canelé batter, bột canelé", "Fruit puff tart shell, đế tart ngàn lớp",
+		"Tiramisu cream filling, nhân kem tiramisu", "Raspberry gel, gel mâm xôi")], ["C", "K", "C", "C", "D", "C", "N", "M"])
+	la("dòng công thức: BTP in cả tên Việt, nguyên liệu vẫn bỏ quy cách", g.ten_dong_in([{"ma": "BTPB90001", "ten": "White crumble, crumble trắng"},
+		{"ma": "NVLT90001", "ten": "Bột mì, bao 25kg"}]), ["White crumble, crumble trắng", "Bột mì"])
 	dung("không: mã NBTP", not g.la_btp_can("NBTP90009", "BTP Cấp 1", "Gram", 0))
 	dung("không: mã lạ có hậu tố", not g.la_btp_can("BTPB90001X", "BTP Cốt", "Gram", 0))
 

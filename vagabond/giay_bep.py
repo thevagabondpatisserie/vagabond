@@ -30,6 +30,18 @@ def _btp_dang_dung():
 	return ra
 
 
+def _mon_huong_dan():
+	"""{mã: {ma, ten, bom, anh}} món cần hướng dẫn: bán thành phẩm cân gram và bánh có công thức
+	mặc định đang dùng. Bỏ mã cấp trung gian (BTP, NBTP theo cái) vì bếp không soạn hướng dẫn riêng."""
+	ra = dict(_btp_dang_dung())
+	for r in frappe.db.sql("""select b.item as ma, i.item_name as ten, b.name as bom, i.image as anh
+		from `tabBOM` b join `tabItem` i on i.name = b.item
+		where b.is_default = 1 and b.is_active = 1 and b.docstatus = 1 and i.disabled = 0
+			and b.item not like 'BTP%%' and b.item not like 'NBTP%%'""", as_dict=True):
+		ra[r.ma] = {"ma": r.ma, "ten": r.ten, "bom": r.bom, "anh": r.anh or ""}
+	return ra
+
+
 def _nvl_dang_dung():
 	"""[{ma, ten}] nguyên liệu còn dùng (thuộc nhóm nguyên liệu của công thức) đang có trong một
 	công thức mặc định, hoặc có hoá đơn, phiếu nhập mua trong NGAY_MUA_GAN ngày (cùng luật gợi ý
@@ -67,6 +79,35 @@ def danh_sach_btp():
 
 
 @frappe.whitelist()
+def danh_sach_mon_huong_dan():
+	"""Món cho ô chọn của tờ Hướng dẫn chế biến, món chưa có hướng dẫn lên đầu."""
+	_kiem_quyen()
+	from vagabond.huong_dan_che_bien import DT
+
+	tt = {r.ma_mon: r.trang_thai or "Nháp" for r in frappe.get_all(DT, fields=["ma_mon", "trang_thai"], limit_page_length=0)}
+	ds = [{"ma": d["ma"], "ten": ten_gon(d["ten"]), "anh": d["anh"], "trang_thai": tt.get(d["ma"]) or ""} for d in _mon_huong_dan().values()]
+	ds.sort(key=lambda d: (1 if d["trang_thai"] else 0, d["ten"].lower()))
+	return {"ds": ds}
+
+
+def _to_huong_dan(ma):
+	from vagabond.giay_huong_dan import cac_mat, html_huong_dan
+	from vagabond.huong_dan_che_bien import _cong_thuc_cua
+
+	cac_ma = doc_danh_sach_ma(ma)
+	if not cac_ma:
+		frappe.throw("Chọn ít nhất một món để in tờ Hướng dẫn chế biến.")
+	if len(cac_ma) > TOI_DA_MON:
+		frappe.throw("Mỗi lần in tối đa %d món. Bỏ bớt rồi in đợt sau." % TOI_DA_MON)
+	co = _mon_huong_dan()
+	thieu = [m for m in cac_ma if m not in co]
+	if thieu:
+		frappe.throw("Không có công thức đang dùng cho: %s. Chọn lại trong danh sách." % ", ".join(thieu[:5]))
+	mon = [dict(_cong_thuc_cua(m, co[m]["bom"]), ma=m, ten=co[m]["ten"]) for m in cac_ma]
+	return {"html": html_huong_dan(mon), "so_to": sum(len(cac_mat(m)) // 2 for m in mon)}
+
+
+@frappe.whitelist()
 def tep_in(loai, ma=None, so_to=1):
 	"""HTML một mẫu giấy để app mở cửa sổ in."""
 	_kiem_quyen()
@@ -80,6 +121,11 @@ def tep_in(loai, ma=None, so_to=1):
 		return {"html": html_tinh(MAU_CAN_ME)}
 	if loai == "xuat_event":
 		return {"html": html_tinh(MAU_XUAT_EVENT)}
+	if loai == "huong_dan":
+		return _to_huong_dan(ma)
+	if loai == "huong_dan_trong":
+		from vagabond.giay_huong_dan import html_huong_dan
+		return {"html": html_huong_dan([{}])}
 	if loai == "danh_muc_nvl":
 		ds = _nvl_dang_dung()
 		return {"html": html_danh_muc_nvl(ds, frappe.utils.formatdate(frappe.utils.nowdate(), "dd/MM/yyyy")),
