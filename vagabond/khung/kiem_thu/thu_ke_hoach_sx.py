@@ -1137,7 +1137,7 @@ def _():
 	dung("có hàm dùng chung", "async function mfgChayHoanTat(" in m)
 	dung("màn chi tiết gọi hàm đó", "mfgChayHoanTat(d, null)" in m)
 	dung("nút nhanh cũng gọi hàm đó", "mfgChayHoanTat(d, goc.cac_dvt" in m)
-	# v1020: dựng phiếu qua mfgPhieuTuLenh (bao_bi_sx.phieu_tu_lenh) thay gọi thẳng ERPNext.
+	# v1023: dựng phiếu qua mfgPhieuTuLenh (bao_bi_sx.phieu_tu_lenh) thay gọi thẳng ERPNext.
 	la("chỉ dựng phiếu kho ở một chỗ",
 		m.count("mfgPhieuTuLenh(d.name, q)"), 1)
 

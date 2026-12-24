@@ -2274,14 +2274,14 @@ async function mfgNvlCuaKe(plan, src, capToi, goc) {
 /* Kho một lệnh trừ nguyên liệu, cùng luật màn Lệnh sản xuất (scrMfgView):
    lệnh có bước chuyển kho (không bỏ qua chuyển, hoặc trừ từ kho dở dang) trừ
    ở kho dở dang; còn lại trừ ở kho nguồn của lệnh. Codex #553 (P2). */
-/* v1020: đọc lệnh sản xuất qua máy chủ thay frappe.client.get. Lệnh nộp trước v1020
+/* v1023: đọc lệnh sản xuất qua máy chủ thay frappe.client.get. Lệnh nộp trước v1023
    còn ghi kho bếp ở dòng hộp, túi; bản đọc này đã đặt theo kho nhận bánh (bao_bi_sx),
    để bước kiểm tồn, phiếu xin kho tổng khớp với kho phiếu hoàn tất sẽ trừ. */
 function mfgDocLenh(ten) {
   return api('vagabond.bao_bi_sx.doc_lenh', { ten: ten });
 }
 
-/* v1020 (Codex PR 990 vòng 3): dựng phiếu hoàn tất qua máy chủ thay gọi thẳng
+/* v1023 (Codex PR 990 vòng 3): dựng phiếu hoàn tất qua máy chủ thay gọi thẳng
    make_stock_entry, để dòng hộp, túi của lệnh cũ đã mang kho nhận bánh ngay trong `se`;
    ghi hỏng vì thiếu hàng thì dòng xin kho tổng dựng từ `se` cũng đúng kho. */
 function mfgPhieuTuLenh(ten, qty) {

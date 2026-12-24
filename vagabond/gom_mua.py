@@ -214,12 +214,18 @@ def _ncc_cua(cac_ma):
 	for r in frappe.get_all("Item Supplier", filters={"parent": ["in", cac_ma], "parenttype": "Item"},
 			fields=["parent", "supplier", "idx"], order_by="idx asc", limit_page_length=0):
 		cung.setdefault(r.parent, r.supplier)
+	# v1021: mã chung chưa có đơn nào thì theo nhà bán các mã theo hãng đã gom vào nó.
+	from vagabond.hang_duoc_mua import ma_con_cua
+
+	con = ma_con_cua(cac_ma)
 	cuoi = {}
 	for r in frappe.db.sql("""select poi.item_code as ma, po.supplier as ncc
 			from `tabPurchase Order Item` poi join `tabPurchase Order` po on po.name = poi.parent
 			where po.docstatus = 1 and poi.item_code in %(ma)s
-			order by po.transaction_date desc, po.creation desc""", {"ma": tuple(cac_ma)}, as_dict=True):
+			order by po.transaction_date desc, po.creation desc""", {"ma": tuple(sorted(set(cac_ma) | set(con)))}, as_dict=True):
 		cuoi.setdefault(r.ma, r.ncc)
+		if r.ma in con:
+			cuoi.setdefault(con[r.ma], r.ncc)
 	ncc = {m: chon_ncc(m, mac, cung, cuoi) for m in cac_ma}
 	ten = {s.name: s.supplier_name for s in frappe.get_all("Supplier",
 		filters={"name": ["in", sorted({v for v in ncc.values() if v})]}, fields=["name", "supplier_name"],
@@ -321,6 +327,7 @@ def ds():
 
 def _gan_ten_hang(nhom, cac_ma):
 	"""Gắn `hang` (các lựa chọn) và `hang_chon` (vị trí điền sẵn, -1 là chưa có) vào từng món."""
+	from vagabond import hang_duoc_mua as hdm
 	from vagabond import ten_hang_ncc as th
 
 	lc = th.lua_chon(cac_ma)
@@ -328,11 +335,13 @@ def _gan_ten_hang(nhom, cac_ma):
 	ten = {s.name: s.supplier_name for s in frappe.get_all("Supplier", filters={"name": ["in", cac_ncc]},
 		fields=["name", "supplier_name"], limit_page_length=0)} if cac_ncc else {}
 	for g in nhom:
+		hdm.gan(g["mon"])
 		for m in g["mon"]:
 			ds_ = lc.get(m["ma"]) or []
 			chon = th.mac_dinh(ds_, g["ncc"])
 			m["hang"] = [dict(o, ten_ncc=ten.get(o["ncc"]) or o["ncc"],
-				gia=th.gia_mot_don_vi_kho(o, ds_, m["gia"])) for o in ds_]
+				gia=th.gia_mot_don_vi_kho(o, ds_, m["gia"]),
+				da_chot=hdm.da_chot(o["ten"], m.get("hang_duoc_mua"))) for o in ds_]
 			m["hang_chon"] = next((i for i, o in enumerate(ds_) if o is chon), -1)
 		g["tien"] = round(sum(m["mua"] * _gia_hien(m) for m in g["mon"]))
 		g["tien_thue"] = round(sum(m["mua"] * _gia_hien(m) * flt(m.get("thue")) / 100 for m in g["mon"]))

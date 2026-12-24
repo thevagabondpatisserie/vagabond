@@ -408,7 +408,9 @@ doc_events = {
 		],
 		# v930 (anh Việt họp Kho 21/12/2026): món còn đơn cũ quá hẹn chưa giao thì
 		# nhắc khi ghi sổ đơn mới, mọi đường lập đơn; KHÔNG chặn (don_mua_cho.py).
-		"before_submit": ["vagabond.he_so_chung_tu.kiem", "vagabond.don_mua_cho.chan_dat_trung"],
+		"before_submit": ["vagabond.he_so_chung_tu.kiem",
+			# v1021: hãng ngoài danh sách được mua thì nhắc, không chặn.
+			"vagabond.hang_duoc_mua.nhac_don_mua", "vagabond.don_mua_cho.chan_dat_trung"],
 	},
 	# Tu chon lo cho nguyen lieu bi tru. Xem dau tep lo_hang.py: bep khong
 	# the go so lo tren dien thoai, va ba luong khac nhau cua app cung sinh
@@ -432,7 +434,7 @@ doc_events = {
 			"vagabond.tai_khoan_chi_phi.kiem",
 			"vagabond.lo_het_han.mo_chot",
 			"vagabond.kho_san_xuat.gan_kho_thanh_pham",
-			# v1020: SAU gan_kho_thanh_pham (đọc kho nhập bánh đã chốt) và TRƯỚC hai hook
+			# v1023: SAU gan_kho_thanh_pham (đọc kho nhập bánh đã chốt) và TRƯỚC hai hook
 			# lô, mã thay thế, để chúng đọc tồn ở kho đã đổi (bao_bi_sx.py, Codex PR 990).
 			"vagabond.bao_bi_sx.phieu_dat_kho",
 			# v552: mã KHÔNG theo lô thiếu thì lấy mã thay thế đã khai, trước
@@ -483,7 +485,9 @@ doc_events = {
 		# v930: tích Hàng cân thì đơn vị mua mặc định về Kg (hang_can.py).
 		"vagabond.hang_can.kiem_mon",
 		# v992: chặn mã trùng ở mọi cửa tạo, kể cả Desk (ma_trung.py).
-		"vagabond.ma_trung.kiem_mon"]},
+		"vagabond.ma_trung.kiem_mon",
+		# v1021: ô Đã gom vào mã trỏ đúng mã chung đang dùng (hang_duoc_mua.py).
+		"vagabond.hang_duoc_mua.kiem_mon"]},
 	# Nguyen lieu thay the: may soat cap va dien cac o cot ngay luc luu.
 	# Chi la o tro giup, hong thi ghi Error Log chu KHONG chan ai luu.
 	"Item Alternative": {"validate": "vagabond.nvl_thay_the.khi_luu"},
@@ -498,6 +502,8 @@ doc_events = {
 	# (Pending -> Ordered) SAU khi da ghi so, va do la luc phai go viec ra
 	# khoi hop cua thu mua.
 	"Material Request": {
+		# v1021: xin mua mang mã theo hãng thì về mã chung, mọi cửa lập phiếu.
+		"before_validate": "vagabond.hang_duoc_mua.ve_ma_chung",
 		# v930: phiếu xin mua món hàng cân theo Kg/Gram (hang_can.py).
 		"validate": ["vagabond.he_so_chung_tu.kiem", "vagabond.hang_can.kiem"],
 		"before_submit": "vagabond.he_so_chung_tu.kiem",
@@ -585,7 +591,7 @@ doc_events = {
 		# NGAY TRONG validate; dien muon hon la bang do da dung xong.
 		"before_validate": "vagabond.kho_san_xuat.gan_kho_lenh",
 		"validate": ["vagabond.kho_san_xuat.gan_kho_nguon", "vagabond.he_so_chung_tu.kiem_bom_lenh",
-			# v1020: bao bì lấy từ kho nhập bánh khi đó không phải kho bếp (bao_bi_sx.py).
+			# v1023: bao bì lấy từ kho nhập bánh khi đó không phải kho bếp (bao_bi_sx.py).
 			"vagabond.bao_bi_sx.lenh_dat_kho"],
 		"before_submit": "vagabond.he_so_chung_tu.kiem_bom_lenh",
 	},

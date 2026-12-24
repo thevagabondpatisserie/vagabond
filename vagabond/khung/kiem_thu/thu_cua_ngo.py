@@ -883,7 +883,7 @@ CUA_NGO = {
 	# v838: điền nhanh phiếu điều chuyển (theo yêu cầu cửa hàng, món hay chuyển).
 	# v1013: thông tin mua bao bì trên mã, tổng kết mùa.
 	"bao_bi.py": ["xem", "luu", "tong_ket"],
-	# v1020: app đọc lệnh sản xuất qua đây, dòng bao bì lệnh cũ theo kho nhận bánh.
+	# v1023: app đọc lệnh sản xuất qua đây, dòng bao bì lệnh cũ theo kho nhận bánh.
 	"bao_bi_sx.py": ["doc_lenh", "phieu_tu_lenh"],
 	"chuyen_nhanh.py": ["goi_y", "dien_yeu_cau", "dien_hay_chuyen"],
 	# Kiem ke xoay vong. Bon cua them 03/09/2026 cung dot nam nut hoc tu SAP.

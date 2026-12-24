@@ -12,10 +12,22 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1020
+## v1023
 - Hộp, túi trong công thức bánh trừ ở kho nhận bánh
 Mới: Bánh nhập thẳng kho Sales thì hộp, túi trong công thức trừ ở kho Sales lúc Bếp hoàn tất lệnh, Bếp không phải xoá tay dòng bao bì. | Hộp, túi trong công thức bánh trừ ở kho nhận bánh
 Việc Bếp / Kho: Kho chuyển hộp, túi từ Kho tổng 307 sang kho Sales trước ngày làm bánh; Bếp hoàn tất lệnh, không xoá dòng hộp, túi nữa. | Hộp, túi trong công thức bánh trừ ở kho nhận bánh
+
+## v1021
+- Tạo phiếu yêu cầu mua hàng
+- Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
+- Gom mã theo hãng về một mã chung
+- Nhận hàng đợt sau khi nhà cung cấp giao thiếu
+Mới: Xin mua hàng mỗi loại chỉ còn hiện một mã chung, các mã tách theo hãng được ẩn. | Tạo phiếu yêu cầu mua hàng
+Mới: Lúc tìm món để xin mua, dưới tên món hiện ngay Kho tổng còn bao nhiêu, hết thì ghi Kho tổng hết. | Tạo phiếu yêu cầu mua hàng
+Mới: Gom yêu cầu mua, đơn mua và lúc nhận hàng hiện Hãng được mua, Tiêu chuẩn của từng món. Chọn hãng ngoài danh sách thì nhắc, vẫn chốt được. | Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
+Mới: Hoá đơn ghi mã theo hãng vẫn nối được với phiếu nhập ghi mã chung. | Gom mã theo hãng về một mã chung
+Việc Bếp / Kho: Xin mua chọn mã chung, cần đúng hãng nào thì ghi ở Ghi chú của món. Lúc nhận hàng so nhãn trên thùng với dòng Hãng được mua. | Tạo phiếu yêu cầu mua hàng
+Việc Kế toán / Thu mua: Gom yêu cầu mua có dòng cam Chưa thấy ghi hãng được mua thì xem lại hãng trước khi chốt đơn. | Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
 
 ## v1018
 - Lên đơn đặt bánh ngay trong ERP, không qua Pancake

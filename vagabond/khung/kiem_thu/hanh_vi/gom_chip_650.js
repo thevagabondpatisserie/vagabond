@@ -29,6 +29,7 @@ var g = {
 vm.createContext(g); require('./loc_gon_that.js')(g);
 var NEN = fs.readFileSync(path.join(GOC, 'vagabond', 'public', 'js', 'bep', '00-nen.js'), 'utf8');
 ['slDoc', 'slCham', 'slChuoi'].forEach(function (t) { vm.runInContext(layHam(NEN, t), g); });
+vm.runInContext(layHam(fs.readFileSync(path.join(GOC, 'vagabond', 'public', 'js', 'bep', '06-nhap-kho-kiem-ke.js'), 'utf8'), 'hdmDong'), g);
 ['gmSoMua', 'gmTimHang', 'gmPhan', 'gmTienMon', 'gmMoTaHang', 'gmKhoiHang', 'gmTien', 'gmCachNgay', 'gmGap', 'gmChipMon', 'gmHopLoc', 'gmThue', 'gmCauTien', 'gmStChip', 'gmDaiChip', 'gmDan', 'gmHanDat', 'gmNutDu', 'gmVuong', 'gmKhoiDan', 'gmCacBo', 'gmKhoiBo', 'gmMon', 'gmNhom', 'gmTienDo', 'gmChipLoc'].forEach(function (t) {
   var ma = layHam(SRC, t); if (ma) vm.runInContext(ma, g);
 });
@@ -37,6 +38,16 @@ var ket = { dat: 0, hong: 0 };
 function ca(ten, fn) {
   try { fn(); ket.dat++; console.log('  DAT   ' + ten); } catch (e) { ket.hong++; console.log('  HONG  ' + ten + '\n        ' + e.message); }
 }
+ca('v1021 thẻ món: hiện hãng được mua, tiêu chuẩn cả khi chưa có tên hàng; chỉ tên chưa thấy hãng mới có dòng nhắc; chữ được thoát', function () {
+  var x = { hang_duoc_mua: 'Hãng <A>; Hãng B', tieu_chuan: 'Béo 35%' }, o = { ten: 'Kem Z', ncc: 'N', he_so: 1, dvt: 'Hộp', gia: 1 };
+  var ve = function (y) { return g.gmKhoiHang(mon(Object.assign({}, x, y)), 0, 'N'); };
+  var tran = ve({ hang: [] });
+  assert(tran.indexOf('Hãng &lt;A>, Hãng B') > 0 && tran.indexOf('Tiêu chuẩn: Béo 35%') > 0, tran);
+  assert.strictEqual(g.gmKhoiHang(mon({ hang: [] }), 0, 'N'), '');
+  [[false, true], [true, false], [null, false]].forEach(function (c) {
+    assert.strictEqual(ve({ hang: [Object.assign({ da_chot: c[0] }, o)], hang_chon: 0 }).indexOf('Chưa thấy ghi hãng được mua') > 0, c[1]);
+  });
+});
 function mon(x) { return Object.assign({ ma: 'M', ten: 'Hũ sốt giấy', dvt: 'Cái', xin: 2000, mua: 2000, ton: 0, cho_ve: 0, gia: 310, thue: 8, phieu: [{ phieu: 'YCMH-1' }], ngay_can: '' }, x); }
 var NCC_DAI = 'CÔNG TY CỔ PHẦN PARADISE FINE FOODS VIỆT NAM';
 

@@ -249,7 +249,7 @@ def _():
 		dung("phải chặn kho không phải kho bếp", False)
 	except Exception as e:
 		dung("chặn kho cửa hàng", "không phải kho bếp" in str(e))
-	# v1020 Codex PR 990: phiếu có hộp ở Kho Sales cạnh bột kho bếp thiếu: vẫn xin bột, bỏ dòng Sales.
+	# v1023 Codex PR 990: phiếu có hộp ở Kho Sales cạnh bột kho bếp thiếu: vẫn xin bột, bỏ dòng Sales.
 	he = _Xin({("BOT", BEP): 0}, kho_ok=True)
 	sales = "Kho Sales Thử - TV"
 	with patch.object(ksx, "bep_cua_kho", lambda k: None if k == sales else "Pastry"):
