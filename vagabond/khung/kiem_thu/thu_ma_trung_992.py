@@ -181,7 +181,7 @@ def _ngoai_le():
 @ca("v992 mọi cửa: hook ở Item, ô lý do được dựng, không cửa nào còn bỏ qua được")
 def _moi_cua():
 	hooks = io.open(os.path.join(GOC, "hooks.py"), encoding="utf-8").read()
-	khoi = hooks[hooks.index('\t"Item": {"validate"'):]
+	khoi = hooks[hooks.index('\t"Item": {'):]
 	dung("hook", "vagabond.ma_trung.kiem_mon" in khoi[:khoi.index('"Item Alternative"')])
 	dung("dựng ô", 'ma_trung.TRUONG_MOI' in io.open(os.path.join(GOC, "truong_tu_them.py"), encoding="utf-8").read())
 	con, tu_cap = [], []

@@ -427,6 +427,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_ten_hang_ncc_991,
 	# v992 chặn tạo mã hàng trùng ở mọi cửa (anh Việt 23/12/2026).
 	thu_ma_trung_992,
+	# v1004 mỗi loại mã một quy tắc, máy cấp số (anh Việt 24/12/2026).
+	thu_quy_tac_ma_1004,
 	# v994 thống nhất tên, bếp, kho mặc định mã bán thành phẩm (anh Việt 23/12/2026).
 	thu_ten_btp_994,
 	# v693 đệm 30 giây hai hàm trang khách gọi theo nhịp (sự cố hết trần máy chủ 25/11/2026).

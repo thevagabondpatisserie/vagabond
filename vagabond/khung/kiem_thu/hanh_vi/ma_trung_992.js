@@ -86,7 +86,7 @@ async function moMan(them, ten) {
 (async function () {
   /* 1. Thiếu lý do thì chưa gửi; chạm chip rồi Tạo thì gửi đúng lý do. */
   let m = await moMan({}, 'Kem sữa béo, Hãng Z');
-  assert.deepStrictEqual(m.lan('danh_muc.xem_truoc').pop(), { nhom: 'Nguyên liệu ví dụ', loai: 'nvl', ten: 'Kem sữa béo, Hãng Z', quy_cach: '' });
+  assert.deepStrictEqual(m.lan('danh_muc.xem_truoc').pop(), { nhom: 'Nguyên liệu ví dụ', loai: 'nvl', ten: 'Kem sữa béo, Hãng Z', quy_cach: '', thuong_hieu: '' });
   assert.strictEqual(m.tl.body.querySelectorAll('[data-dmlydo]').length, 2);
   assert(/NVLT00902/.test(m.tim('#dmXem').textContent) && /CÙNG LOẠI/.test(m.tim('#dmXem').textContent));
   await m.bam('#dmTao');
@@ -98,6 +98,13 @@ async function moMan(them, ten) {
   await m.bam(CHIP('Khác dị ứng')); assert(!chon(m, 'Khác dị ứng'), 'chạm lần hai phải bỏ chọn');
   await m.bam(CHIP('Khác bảo quản')); assert(chon(m, 'Khác bảo quản'));
 
+  /* v1004: hàng mua vào có ô thương hiệu, gõ xong là hỏi lại máy chủ; loại bán ra không có ô này. */
+  await m.go('#dmHang', 'Hãng Z'); await m.choXem();
+  assert.strictEqual(m.lan('danh_muc.xem_truoc').pop().thuong_hieu, 'Hãng Z');
+  await m.bam('[data-dmloai="thanh_pham"]'); await m.choXem();
+  assert(!m.co('#dmHang'), 'loại bán ra không có ô thương hiệu');
+  await m.bam('[data-dmloai="nvl"]'); await m.choXem();
+
   /* 2. Đổi tên thì bỏ lý do của tên cũ; vẽ lại màn mà tên không đổi thì giữ. */
   await m.go('#dmTen', 'Kem sữa béo, Hãng Q'); await m.choXem();
   assert(!chon(m, 'Khác bảo quản'), 'đổi tên mà còn giữ lý do của tên cũ');
@@ -107,7 +114,7 @@ async function moMan(them, ten) {
   assert(chon(m, 'Khác bảo quản'), 'vẽ lại màn mà mất lý do');
   await m.bam('#dmTao');
   const gui = m.lan('danh_muc.tao');
-  assert.deepStrictEqual([gui.length, gui[0].ten, gui[0].nhom, gui[0].ly_do], [1, 'Kem sữa béo, Hãng Q', 'Nguyên liệu ví dụ', 'Khác bảo quản']);
+  assert.deepStrictEqual([gui.length, gui[0].ten, gui[0].nhom, gui[0].ly_do, gui[0].thuong_hieu], [1, 'Kem sữa béo, Hãng Q', 'Nguyên liệu ví dụ', 'Khác bảo quản', 'Hãng Z']);
   assert(!('bo_qua_trung' in gui[0]));
 
   /* 3. Tạo xong gõ tiếp món khác: không mang lý do cũ theo. */

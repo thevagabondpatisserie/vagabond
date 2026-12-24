@@ -289,8 +289,17 @@ def _dvt_quen(nhom):
 	return sorted(dem.items(), key=lambda x: (-x[1], x[0]))[0][0]
 
 
+def _loi_ten_loai(nhom, ten, thuong_hieu=None):
+	"""v1004: câu báo tên sai khuôn của loại mã, cùng phép kiểm với hook của Item."""
+	from vagabond import quy_tac_ma
+	if nhom not in quy_tac_ma.NHOM_AP:
+		return ""
+	loi = quy_tac_ma.loi_ten(nhom, ten, quy_tac_ma.ds_hang({"custom_thuong_hieu": thuong_hieu}))
+	return quy_tac_ma.cau_loi(nhom, ten, loi) if loi else ""
+
+
 @frappe.whitelist()
-def xem_truoc(nhom=None, loai=None, ten=None, quy_cach=None):
+def xem_truoc(nhom=None, loai=None, ten=None, quy_cach=None, thuong_hieu=None):
 	"""Ma va ten may se dat, kem canh bao - hien ngay khi nguoi dung dang go.
 
 	Chi XEM, khong cap ma that: cap ma o day thi moi lan go them mot chu la
@@ -315,14 +324,13 @@ def xem_truoc(nhom=None, loai=None, ten=None, quy_cach=None):
 			'Mã mới trong nhóm "%s" tự được tick "Đi 242": hoá đơn mua vào thẳng 242, không quản kho, không cần phiếu nhập kho.' % nhom
 		)
 	qc = " ".join(str(quy_cach or "").split())
-	if qc and not l["ban"]:
-		canh_bao.append(
-			"Quy cách của hàng mua vào không nên nằm trong tên món: hôm nhà cung cấp đổi túi 1 kg thành hai túi 500 gram là tên món thành sai. Nên ghi quy cách xuống phần mô tả, còn quy đổi đơn vị thì khai ở bảng quy đổi."
-		)
 	trung = tim_trung(ten=ten, quy_cach=quy_cach, nhom=nhom, loai=loai)
 	ten_moi = _ten_day_du(l, ten, qc)
 	kq = ma_trung.tim(ten_moi, nhom) if len(chuan_ten(ten_moi)) >= 3 else {"trung": [], "gan": []}
 	chan, gan = kq["trung"], kq["gan"]
+	loi = _loi_ten_loai(nhom, ten_moi, thuong_hieu) if len(chuan_ten(ten_moi)) >= 3 else ""
+	if loi:
+		canh_bao.append(loi)
 	if gan:
 		ma_gan = {g["ma"] for g in gan}
 		trung = [t for t in trung if t["muc"] >= 3] + [
@@ -338,7 +346,7 @@ def xem_truoc(nhom=None, loai=None, ten=None, quy_cach=None):
 		"trung": trung,
 		# v992: có mã cùng loại thì phải chọn vì sao cần mã riêng; trùng y hệt tên thì không tạo.
 		"can_ly_do": 1 if gan and not chan else 0,
-		"chan": 1 if chan else 0,
+		"chan": 1 if chan or loi else 0,
 	}
 
 
@@ -420,6 +428,7 @@ def tao(
 	tien_to=None,
 	ly_do=None,
 	gia_diem=None,
+	thuong_hieu=None,
 ):
 	"""Mo mot ma hang moi. ly_do (v992): vì sao cần mã riêng, khi đã có mã cùng loại.
 
@@ -429,7 +438,7 @@ def tao(
 	if not _duoc_tao():
 		frappe.throw("Chỉ kế toán, thu mua hoặc giám đốc mới mở được mã hàng mới.")
 	kq = mo_ma(nhom=nhom, loai=loai, ten=ten, quy_cach=quy_cach, gia_ban=gia_ban, bep=bep, mo_ta=mo_ta,
-		dvt=dvt, tien_to=tien_to, ly_do=ly_do, gia_diem=gia_diem)
+		dvt=dvt, tien_to=tien_to, ly_do=ly_do, gia_diem=gia_diem, thuong_hieu=thuong_hieu)
 	frappe.db.commit()
 	return kq
 
@@ -472,6 +481,7 @@ def mo_ma(
 	ly_do=None,
 	gia_diem=None,
 	anh=None,
+	thuong_hieu=None,
 ):
 	"""Than mo mot ma hang moi, MOT nguon cho moi duong cap ma thanh pham.
 
@@ -501,13 +511,19 @@ def mo_ma(
 	ly_do = str(ly_do or "").strip()
 	if ly_do and ly_do not in [k for k, _m in ma_trung.LY_DO]:
 		frappe.throw("Lý do cần mã riêng không có trong danh sách. Tải lại màn rồi chọn lại.")
+	loi = _loi_ten_loai(nhom, day_du, thuong_hieu)
+	if loi:
+		frappe.throw(loi)
 	kq = ma_trung.tim(day_du, nhom)
 	if kq["trung"]:
 		frappe.throw(ma_trung.cau_trung(kq["trung"]))
 	if kq["gan"] and not ly_do:
 		frappe.throw(ma_trung.cau_gan(kq["gan"]))
 
+	khai = _tien_to_khai(nhom)
 	tt = str(tien_to or "").strip().upper() or tien_to_nhom(nhom)
+	if khai and tt != khai:
+		frappe.throw("Nhóm \"%s\" dùng tiền tố %s, không đặt tiền tố khác được." % (nhom, khai))
 	if not tt:
 		frappe.throw(
 			'Nhóm "%s" chưa có tiền tố mã. Vui lòng điền tiền tố (2 đến 6 chữ in hoa không dấu) một lần.' % nhom
@@ -561,6 +577,11 @@ def mo_ma(
 		# Quy cach cua hang mua vao khong vao ten thi phai nam o mot cho doc
 		# duoc, khong thi mat luon thong tin nguoi tao vua go.
 		doc.description = ("%s\nQuy cách: %s" % (doc.description, qc)).strip()
+	if l["mua"]:
+		# v1004: hãng và quy cách đã chốt nằm ở ô riêng để Thu mua mua đúng, không vào tên.
+		for o, v in (("custom_quy_cach", qc), ("custom_thuong_hieu", " ".join(str(thuong_hieu or "").split()))):
+			if v and _co_truong("Item", o):
+				doc.set(o, v)
 	# v732 (bench #672): KHÔNG đặt standard_rate trước insert. after_insert của ERPNext
 	# (Item.add_price) tự tạo Item Price mà không bỏ qua quyền, nên người có vai Kế toán
 	# không có quyền tạo Item Price bị lỗi Không đủ quyền giữa chừng. Giá bán chung đặt

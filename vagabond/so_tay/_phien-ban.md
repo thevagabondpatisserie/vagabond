@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1004
+- Tạo mã hàng mới: khi nào dùng mã cũ, khi nào cần mã riêng
+- Tên mã theo từng loại hàng: thiết bị, khuôn, dụng cụ, bao bì, văn phòng phẩm
+Mới: Mỗi loại hàng có một khuôn tên, tên có hãng, model, số seri hay cách đóng gói thì hệ thống không cho lưu và chỉ ô cần ghi. | Tên mã theo từng loại hàng: thiết bị, khuôn, dụng cụ, bao bì, văn phòng phẩm
+Mới: Số mã do máy cấp lúc lưu, kể cả khi tạo trên máy tính bàn. | Tạo mã hàng mới: khi nào dùng mã cũ, khi nào cần mã riêng
+Việc Kế toán / Thu mua: Tạo mã mới thì ghi hãng ở ô Thương hiệu, model và cách đóng gói ở ô Quy cách. | Tên mã theo từng loại hàng: thiết bị, khuôn, dụng cụ, bao bì, văn phòng phẩm
+
 ## v1001
 - Chức danh trong từng bộ phận
 - Chức danh, giờ làm, bảo hiểm và thực tập trên phiếu onboard
