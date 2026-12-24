@@ -436,14 +436,26 @@ def _viec_cua(doc, r=None):
 	return ra
 
 
+def _la_bao_bi(ma_ds):
+	"""Hàm mã -> True nếu mã thuộc nhóm Bao bì (một nguồn NHOM_BAO_BI), đọc nhóm một lần cho cả danh sách."""
+	from vagabond.de_xuat_cong_thuc import NHOM_BAO_BI
+
+	ma_ds = [m for m in set(ma_ds) if m]
+	bb = set(frappe.get_all("Item", filters={"name": ["in", ma_ds or [""]], "item_group": ["in", list(NHOM_BAO_BI)]},
+		pluck="name", limit_page_length=0))
+	return lambda ma: ma in bb
+
+
 def _cong_thuc_cua(ma_goc):
+	"""Công thức các bánh gốc, đã bỏ dòng bao bì (t.bo_bao_bi): hộp của đơn là hộp Sales chọn trên dòng."""
 	from vagabond import tru_nvl_cong_thuc as tnv
 
+	bom = {ma: tnv.bom_cua(ma) for ma in ma_goc}
+	la_bb = _la_bao_bi([c for b in bom.values() if b for c, _q in b["tp"]])
 	ra = {}
-	for ma in ma_goc:
-		b = tnv.bom_cua(ma)
+	for ma, b in bom.items():
 		if b:
-			ra[ma] = (flt(b["sl"]) or 1, [(c, flt(q)) for c, q in b["tp"]])
+			ra[ma] = (flt(b["sl"]) or 1, [(c, flt(q)) for c, q in t.bo_bao_bi(b["tp"], la_bb)])
 	return ra
 
 
@@ -496,19 +508,36 @@ def bo_phan_bam(ten=None, nut=None, ban_so=None):
 	return chi_tiet(doc.name)
 
 
+def _tach_nguon(nguon):
+	""""ev:<tên đơn>@<bản>" -> (tên đơn, bản hoặc None). Bản là bản đơn lúc Marketing mở form giao brief."""
+	x = str(nguon or "")[3:]
+	ten, _s, ban = x.partition("@")
+	return ten, (cint(ban) if ban.strip().isdigit() else None)
+
+
 def brief_cua_viec(nguon):
-	"""brief_thiet_ke.tao gọi trước khi tạo brief từ đơn event ("ev:<tên đơn>"): khoá đơn rồi đọc brief đã có."""
-	ten = str(nguon or "")[3:]
+	"""brief_thiet_ke.tao gọi trước khi tạo brief từ đơn event: khoá đơn, đối bản, rồi đọc brief đã có.
+
+	Codex #1002: form mở từ bản cũ (Sales vừa đổi nội dung in, ngày giao) thì chặn, để brief không mang yêu cầu cũ
+	mà vẫn được tính là đã cập nhật. Brief đã duyệt mà khách đổi nội dung in (việc Marketing ra nút Giao brief)
+	thì cho giao brief mới thay brief cũ: brief đã duyệt không sửa được nữa."""
+	ten, ban = _tach_nguon(nguon)
 	if not ten or not frappe.db.exists(DT, ten):
 		frappe.throw("Không thấy đơn event %s." % ten)
 	doc = _lay_khoa(ten)
+	if ban is not None and ban != cint(doc.ban_so):
+		frappe.throw("Đơn %s vừa được lưu bản %s, nội dung in có thể đã đổi. Mở lại đơn rồi bấm Giao brief thiết kế." % (
+			doc.ma_event, cint(doc.ban_so)), title="Chưa giao brief")
+	mkt = [x for x in _viec_cua(doc) if x["bp"] == t.BP_MKT]
+	if mkt and "giao_brief" in mkt[0]["nut"]:
+		return ""
 	b = _brief_cua(doc)
-	return b["ma"] if b and b.get("trang_thai") != "Đã huỷ" else ""
+	return b.get("ma") or ""
 
 
 def noi_brief(nguon, brief):
 	"""Brief in logo, thiệp vừa gửi từ đơn event: nối vào đơn và lưu dấu Marketing lúc giao."""
-	ten = str(nguon or "")[3:]
+	ten, _ban = _tach_nguon(nguon)
 	if not ten or not frappe.db.exists(DT, ten):
 		return
 	doc = _lay_khoa(ten)
@@ -565,6 +594,17 @@ def _tien_don(doc):
 		"cach": nhan.get(n.get(ttk.O_NGUON)) or n.mode_of_payment or "", "ngay": str(n.posting_date or "")[:10]} for n in nap]
 	r["tra_sau"] = cint(doc.get("tra_sau_hd"))
 	return r
+
+
+def _chan_doi_khach(doc):
+	"""Codex #1002: đơn đã có đề nghị thanh toán hoặc khoản khách trả thì không đổi hồ sơ khách. Khoản ứng trước
+	trên sổ cái thuộc khách cũ, hoá đơn khách mới không cấn được; đơn sẽ báo đã thu sai người. Đọc sau khoá đơn."""
+	td = _tien_don(doc)
+	con = [p["ma"] for p in td["phieu"] if not p["huy"]] + [n["ma"] for n in td["nap"]]
+	if con:
+		frappe.throw("Đơn %s đã có đề nghị thanh toán hoặc khoản khách trả (%s) đứng tên khách cũ. Kế toán huỷ các phiếu "
+			"đó trước, rồi mới đổi hồ sơ khách." % (doc.ma_event, ", ".join(con[:4]) + (" ..." if len(con) > 4 else "")),
+			title="Chưa đổi khách được")
 
 
 def phieu_cho_tien(ten, khach, tien):
@@ -629,13 +669,17 @@ def tinh_mon(mon_goc=None, ty_le=None, sl=None, hop=None):
 	b = tnv.bom_cua(mon_goc)
 	if not b:
 		return {"loi": "Bánh này chưa có công thức đang dùng, máy chưa tính được nguyên liệu."}
-	tong = flt(frappe.db.get_value("BOM", b["ten"], "total_cost"))
-	von = tong / (flt(b["sl"]) or 1) * tl
+	# Codex #1002: giá vốn tính trên các dòng công thức đã bỏ bao bì (cùng quy tắc nhu cầu, xuất cho event),
+	# rồi cộng hộp Sales chọn. Không lấy total_cost của BOM vì nó gồm cả hộp của bánh bán lẻ.
+	dong = [(r.item_code, flt(r.stock_qty), flt(r.amount)) for r in frappe.get_all("BOM Item",
+		filters={"parent": b["ten"], "parenttype": "BOM"}, fields=["item_code", "stock_qty", "amount"], limit_page_length=0)]
+	dong = t.bo_bao_bi(dong, _la_bao_bi([x[0] for x in dong]))
+	von = t.von_lam_tu(dong, b["sl"], tl)
 	gia_hop = flt(frappe.db.get_value("Item", hop, "valuation_rate")) if hop else 0
 	ban = _gia_ban(mon_goc)
 	return {"co": t.ten_co(tl), "von_cai": round(von + gia_hop), "von_hop": round(gia_hop),
 		"goi_y_cai": int(round(ban * tl / 1000.0)) * 1000 if ban else 0,
-		"so_nvl": len(b["tp"]), "sl": flt(sl)}
+		"so_nvl": len(dong), "sl": flt(sl)}
 
 
 @frappe.whitelist()
@@ -701,6 +745,8 @@ def luu(du_lieu=None, ten=None, ban_so=None):
 		or (doc.get("sdt_khach") or "") != b["sdt_khach"]
 	if loai_doi:
 		thay_doi.append("Loại %s → %s" % (t.TEN_LOAI.get(doc.loai, doc.loai), t.TEN_LOAI[b["loai"]]))
+	if (doc.khach_hang or "") != b["khach_hang"]:
+		_chan_doi_khach(doc)
 	if not thay_doi and not kh_doi:
 		return {"ten": doc.name, "ma": doc.ma_event, "ban_so": cint(doc.ban_so), "khong_doi": 1}
 	# Đổi riêng giá gói không đổi việc bếp làm: không cần bếp trưởng, không báo Bếp (Codex #913 vòng 5).

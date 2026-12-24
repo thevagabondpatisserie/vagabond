@@ -57,6 +57,12 @@ def _nvl():
 	la("cộng dồn nguyên liệu", nvl, [("BOT-GIA", 2000.0), ("BO-GIA", 800.0)])
 	la("hộp", hop, [("HOP-GIA", 12.0)])
 	la("thiếu", t.thieu_hang(nvl + hop, {"BOT-GIA": 2500, "BO-GIA": 300, "HOP-GIA": 12}), [("BO-GIA", 800.0, 300.0, 500.0)])
+	# Codex #1002: hộp của bánh bán lẻ trong công thức gốc không nhân cỡ; giá vốn cùng quy tắc.
+	bb = lambda ma: ma.startswith("HOP")
+	la("bỏ bao bì khỏi công thức gốc", t.bo_bao_bi([("BOT-GIA", 1000.0, 50000), ("HOP-LON", 1.0, 20000), ("", 1, 1)], bb),
+		[("BOT-GIA", 1000.0, 50000)])
+	la("giá vốn một cái không gồm hộp gốc", round(t.von_lam_tu(t.bo_bao_bi([("BOT-GIA", 1000.0, 60000), ("HOP-LON", 2.0, 40000)], bb), 2, "1/2")),
+		15000)
 	dung("cần kiểm hàng khi có bánh gốc hoặc hộp", t.can_thu_mua(mon) and not t.can_thu_mua([{"ma": "X", "sl": 1}]))
 
 
@@ -116,8 +122,11 @@ def _mkt():
 	x = m(don, luu, {"ma": "BRF-1", "trang_thai": "Đang làm"})
 	la("đang làm", (x.get("dang"), x["xong"], x["nut"]), (1, 0, ["mo_brief"]))
 	la("đã duyệt", m(don, luu, {"ma": "BRF-1", "trang_thai": "Đã duyệt"})["xong"], 1)
+	x = m(dict(don, noi_dung_in="Logo giả, thêm thiệp"), luu, {"ma": "BRF-1", "trang_thai": "Đang làm"})
+	la("đổi nội dung in khi brief đang làm: sửa brief", (x["xong"], x["mo_lai"], x["nut"]), (0, 1, ["mo_brief", "da_sua_brief"]))
+	# Codex #1002: brief đã duyệt không sửa được, khách đổi nội dung in thì giao brief mới thay.
 	x = m(dict(don, noi_dung_in="Logo giả, thêm thiệp"), luu, {"ma": "BRF-1", "trang_thai": "Đã duyệt"})
-	la("đổi nội dung in", (x["xong"], x["mo_lai"], x["nut"]), (0, 1, ["mo_brief", "da_sua_brief"]))
+	la("đổi nội dung in sau khi đã duyệt: giao brief mới", (x["xong"], x["mo_lai"], x["nut"]), (0, 1, ["giao_brief", "mo_brief"]))
 	la("brief huỷ thì giao lại", m(don, luu, {"ma": "BRF-1", "trang_thai": "Đã huỷ"})["nut"], ["giao_brief"])
 
 
@@ -176,4 +185,5 @@ def _hanh_vi():
 	la("khối thanh toán", k.get("tien"), {"con": True, "de_nghi": True, "ghi_tra": True, "ghi_so": False})
 	la("Ghi khách đã trả: khách khoá, không có TK Giám đốc, gửi mã đơn", k.get("nap"),
 		{"tieu_de": True, "gd": False, "don_event": "HDBH-2026-0001", "so_tien": 17000000})
+	la("giao brief mang bản đơn lúc mở form", k.get("brief"), "ev:HDBH-2026-0001@3")
 	la("xuất cho event điền sẵn theo kho", k.get("xuat"), [["BOT-GIA", 2000, 1500], ["HOP-GIA", 12, 0]])

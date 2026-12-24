@@ -138,6 +138,13 @@ def _tien():
 	la("đơn sau huỷ", (t["da_ghi_so"], t["cho_ghi_so"], t["con"]), (10000000.0, 15000000.0, 5000000.0))
 	la("hai phiếu thanh toán, hai phiếu nạp còn hiệu lực", (len(t["phieu"]), len(t["nap"])), (2, 2))
 
+	# Codex #1002: đơn đã có phiếu thanh toán, khoản trả đứng tên khách cũ thì không đổi hồ sơ khách.
+	with patch.object(de, "_bao_bep", side_effect=lambda *a, **k: None):
+		ban = frappe.db.get_value("Hop Dong Ban Hang", ten, "ban_so")
+		loi = _nem(lambda: de.luu(_don(kh2, [{"ma": ma, "sl": 100}]), ten=ten, ban_so=ban))
+	dung("đổi khách sau khi đã thu bị chặn: %s" % loi, "khách cũ" in loi)
+	la("khách của đơn giữ nguyên", frappe.db.get_value("Hop Dong Ban Hang", ten, "khach_hang"), kh)
+
 	sau = _that()
 	la("phiếu thanh toán thật giữ nguyên", {k: v for k, v in sau[0].items() if k in truoc[0]}, truoc[0])
 	la("phiếu nạp thật giữ nguyên", {k: v for k, v in sau[1].items() if k in truoc[1]}, truoc[1])
@@ -156,7 +163,9 @@ def _lam_tu():
 		frappe.get_doc({"doctype": "Item Group", "item_group_name": nhom, "parent_item_group": frappe.db.get_value("Item Group", {"is_group": 1}, "name")}).insert(ignore_permissions=True)
 	goc, khong_ct, nvl = _item("goc"), _item("khongct"), _item("nvl", ton=1)
 	hop, khong_hop = _item("hop", nhom=nhom, ton=1), _item("khonghop")
-	bom = {goc: {"sl": 2.0, "kho": "", "ten": "BOM-KIEM-1019", "phantom": 0, "tp": [(nvl, 900.0)]}}
+	hop_goc = _item("hopgoc", nhom=nhom, ton=1)
+	# Codex #1002: công thức bánh bán lẻ có cả hộp của nó; đơn dùng hộp Sales chọn, hộp gốc không được nhân cỡ.
+	bom = {goc: {"sl": 2.0, "kho": "", "ten": "BOM-KIEM-1019", "phantom": 0, "tp": [(nvl, 900.0), (hop_goc, 2.0)]}}
 	kh = t930._khach_ca()
 	dong = lambda **k: [dict({"ten": "", "mon_goc": goc, "ty_le": "1/3", "hop": hop, "sl": 20}, **k)]
 	with patch.object(tnv, "bom_cua", side_effect=lambda ma, *a, **k: bom.get(ma)), \
@@ -178,6 +187,7 @@ def _lam_tu():
 		dung("có việc Thu mua, Kế toán; không in thì không Marketing", "thu_mua" in v and "ke_toan" in v and "mkt" not in v)
 		nc = {x["ma"]: x["can"] for x in d.get("nhu_cau") or []}
 		la("đơn cần: nguyên liệu theo công thức nhân cỡ, mỗi cái một hộp", (nc.get(nvl), nc.get(hop)), (round(900.0 / 2 * 0.3333 * 20, 3), 20.0))
+		dung("hộp của bánh bán lẻ trong công thức gốc không vào nhu cầu", hop_goc not in nc)
 		loi = _nem(lambda: de.bo_phan_bam(ten, "du_hang", 99))
 		dung("bấm theo bản cũ bị chặn: %s" % loi, "vừa được lưu bản" in loi)
 		d = de.bo_phan_bam(ten, "du_hang", doc.ban_so)
@@ -186,6 +196,10 @@ def _lam_tu():
 		dung("Việc cần làm có dòng của đơn (Kế toán chưa kiểm)", len(viec) >= 1)
 		gy = {x["ma"]: x["sl"] for x in tiec.chi_tiet_tiec(ten).get("goi_y") or []}
 		la("Xuất cho event điền sẵn", (gy.get(nvl), gy.get(hop)), (round(900.0 / 2 * 0.3333 * 20, 3), 20.0))
+		dung("xuất cho event không điền hộp gốc", hop_goc not in gy)
+		# Codex #1002: form giao brief mở từ bản cũ thì chặn.
+		loi = _nem(lambda: de.brief_cua_viec("ev:%s@%s" % (ten, doc.ban_so + 5)))
+		dung("giao brief từ bản đơn cũ bị chặn: %s" % loi, "vừa được lưu bản" in loi)
 		# Khách đổi cỡ: lưu bản 2, Thu mua mở lại, Kế toán giữ nguyên.
 		d = de.luu(_don(kh, dong(ty_le="1/4")), ten=ten, ban_so=doc.ban_so)
 		v = {x["bp"]: x for x in de.chi_tiet(ten)["viec"]}

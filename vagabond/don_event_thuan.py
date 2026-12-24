@@ -189,6 +189,23 @@ def gom_nvl(*ds):
 	return [(ma, tong[ma]) for ma in thu_tu]
 
 
+def bo_bao_bi(tp, la_bao_bi):
+	"""Công thức bánh gốc bỏ dòng bao bì (hộp, túi của bánh bán lẻ). THUẦN.
+
+	Codex #1002: bánh làm từ món có sẵn dùng hộp Sales chọn trên dòng đơn; hộp gốc nhân cỡ thì đơn 10 cái cỡ 1/2
+	đòi thêm 5 hộp lớn và giá vốn đội giá hộp gốc. Một quy tắc cho nhu cầu, xuất cho event và giá vốn.
+	tp: [(mã, sl, ...)]; la_bao_bi: hàm mã -> True nếu mã thuộc nhóm Bao bì."""
+	return [x for x in tp or [] if x[0] and not la_bao_bi(x[0])]
+
+
+def von_lam_tu(dong_bom, so_ra, ty_le):
+	"""Giá vốn một cái làm từ bánh gốc: tổng thành tiền các dòng công thức (đã bỏ bao bì) chia số ra, nhân cỡ. THUẦN.
+	dong_bom: [(mã, sl, thành tiền)]."""
+	tl = chuan_ty_le(ty_le) or 0
+	tong = sum(float(x[2] or 0) for x in dong_bom or [])
+	return tong / (float(so_ra or 0) or 1) * tl
+
+
 def nhu_cau_don(mon, cong_thuc):
 	"""Nguyên liệu và hộp cả đơn cần, từ các dòng làm từ món có sẵn và dòng có hộp. THUẦN.
 
@@ -559,6 +576,10 @@ def viec_bo_phan(don, luu, brief=None):
 		dung = x.get("dau") == dau[BP_MKT]
 		if not b.get("ma") or b.get("trang_thai") == "Đã huỷ":
 			r = {"xong": 0, "mo_lai": 0, "tt": "Cần giao brief thiết kế", "nut": ["giao_brief"]}
+		elif not dung and b.get("trang_thai") == "Đã duyệt":
+			# Codex #1002: brief đã duyệt không sửa được nữa; khách đổi nội dung in thì giao brief mới thay brief cũ.
+			r = {"xong": 0, "mo_lai": 1, "tt": "Khách đổi nội dung in sau khi thiết kế đã duyệt: giao brief mới",
+				"nut": ["giao_brief", "mo_brief"]}
 		elif not dung:
 			r = {"xong": 0, "mo_lai": 1, "tt": "Khách đổi nội dung in: sửa brief", "nut": ["mo_brief", "da_sua_brief"]}
 		elif b.get("trang_thai") == "Đã duyệt":

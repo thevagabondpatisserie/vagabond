@@ -131,6 +131,7 @@ process.on('unhandledRejection', function (e) { NO_NEN.push(String(e && e.messag
   a.chay('go = function () {};');
   a.chay('tcMoXuat')(XUAT);
   kq.xuat = a.chay('tcX.dong').map(x => [x.ma, x.sl, x.ton]);
+  kq.brief = b.chay('evBriefSan')(DON).tu_viec;
   kq.no_nen = NO_NEN;
   process.stdout.write(JSON.stringify(kq));
 })().catch(function (e) { process.stderr.write(String(e && e.stack || e)); process.exit(1); });
