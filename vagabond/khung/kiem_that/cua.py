@@ -293,4 +293,5 @@ from vagabond.khung.kiem_that import thu_ten_hang_ncc_991  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_ma_trung_992  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_quy_tac_ma_1004  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_ten_btp_994  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_btp_thanh_pham_1009  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_chuc_danh_997  # noqa: F401,E402
