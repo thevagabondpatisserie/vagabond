@@ -12,6 +12,8 @@ bếp trưởng phải đồng ý mới lưu.
 """
 
 import datetime
+import hashlib
+import json
 import re
 
 # Mã đơn: EV + năm tháng + gạch + số chạy trong tháng (EV2612-015). Gạch ngang giữ mã không
@@ -102,17 +104,113 @@ def chuan_dong(ds):
 		x = x or {}
 		ten = _gon(x.get("ten"))
 		ma = _gon(x.get("ma"))
-		if not ten and not ma:
+		if not ten and not ma and not _gon(x.get("mon_goc")):
 			continue
 		sl = _so(x.get("sl"))
 		if sl is None or sl <= 0:
 			loi.append("Dòng %d (%s): số lượng phải lớn hơn 0." % (i + 1, ten or ma))
 			continue
-		ra.append({
+		d = {
 			"ma": ma, "ten": ten or ma, "sl": sl, "dvt": _gon(x.get("dvt")),
 			"ghi_chu": _gon(x.get("ghi_chu")), "lam_rieng": 0 if ma else 1,
-		})
+			"mon_goc": "", "ty_le": 0, "hop": "",
+		}
+		# v1019 (anh Việt 24/12): món làm riêng "Làm từ món có sẵn": bánh gốc, cỡ, hộp.
+		if not ma:
+			d["mon_goc"] = _gon(x.get("mon_goc"))
+			d["hop"] = _gon(x.get("hop"))
+			if d["mon_goc"]:
+				tl = chuan_ty_le(x.get("ty_le"))
+				if tl is None:
+					loi.append("Dòng %d (%s): chọn cỡ 1/2, 1/3, 1/4 hoặc ghi phần trăm từ 1 tới 100." % (i + 1, ten or d["mon_goc"]))
+					continue
+				d["ty_le"] = tl
+		ra.append(d)
 	return ra, loi
+
+
+# Cỡ hay dùng khi cắt nhỏ bánh có sẵn cho vừa ngân sách khách (Bûche cắt 1/3...).
+CO_SAN = (("1/2", 0.5), ("1/3", 0.3333), ("1/4", 0.25))
+
+
+def chuan_ty_le(x):
+	"""'1/3', '35%', '35', 0.5 -> tỷ lệ cỡ so với bánh gốc, trong (0, 1]. Sai dạng hay ngoài
+	khoảng -> None. Số lớn hơn 1 hiểu là phần trăm (35 là 35%). THUẦN."""
+	if x is None or isinstance(x, bool):
+		return None
+	s = str(x).strip().replace(" ", "").replace(",", ".")
+	if not s:
+		return None
+	try:
+		if "/" in s:
+			a, b = s.split("/", 1)
+			v = float(a) / float(b)
+		elif s.endswith("%"):
+			v = float(s[:-1]) / 100
+		else:
+			v = float(s)
+			if v > 1:
+				v = v / 100
+	except (ValueError, ZeroDivisionError):
+		return None
+	if not (0 < v <= 1):
+		return None
+	return round(v, 4)
+
+
+def ten_co(ty_le):
+	"""0.3333 -> '1/3', 0.35 -> '35%', 1 -> 'nguyên cỡ'. THUẦN."""
+	v = float(ty_le or 0)
+	if v >= 0.9999:
+		return "nguyên cỡ"
+	for ten, x in CO_SAN:
+		if abs(v - x) < 0.0005:
+			return ten
+	return "%s%%" % so_gon(round(v * 100, 1))
+
+
+def nvl_lam_tu(thanh_phan, so_ra, ty_le, sl):
+	"""Nguyên liệu cho sl cái cỡ ty_le, từ thành phần công thức bánh gốc. THUẦN.
+
+	thanh_phan: [(mã, số lượng)] cho so_ra cái bánh gốc. Trả [(mã, số lượng cần)]."""
+	he = float(ty_le or 0) * float(sl or 0) / (float(so_ra or 0) or 1)
+	return [(ma, float(q) * he) for ma, q in (thanh_phan or []) if ma and float(q or 0) > 0]
+
+
+def gom_nvl(*ds):
+	"""Cộng dồn nhiều danh sách [(mã, số lượng)], giữ thứ tự gặp đầu. THUẦN."""
+	thu_tu, tong = [], {}
+	for d in ds:
+		for ma, q in d or []:
+			if ma not in tong:
+				tong[ma] = 0.0
+				thu_tu.append(ma)
+			tong[ma] += float(q or 0)
+	return [(ma, tong[ma]) for ma in thu_tu]
+
+
+def nhu_cau_don(mon, cong_thuc):
+	"""Nguyên liệu và hộp cả đơn cần, từ các dòng làm từ món có sẵn và dòng có hộp. THUẦN.
+
+	cong_thuc: {mã bánh gốc: (số ra, [(mã, sl)])}; thiếu công thức thì bỏ qua dòng đó."""
+	nvl, hop = [], []
+	for m in mon or []:
+		if m.get("mon_goc") and m["mon_goc"] in cong_thuc:
+			so_ra, tp = cong_thuc[m["mon_goc"]]
+			nvl.append(nvl_lam_tu(tp, so_ra, m.get("ty_le"), m.get("sl")))
+		if m.get("hop"):
+			hop.append([(m["hop"], float(m.get("sl") or 0))])
+	return gom_nvl(*nvl), gom_nvl(*hop)
+
+
+def thieu_hang(can, ton):
+	"""[(mã, cần)] và {mã: tồn} -> [(mã, cần, tồn, thiếu)] chỉ dòng thiếu. THUẦN."""
+	ra = []
+	for ma, q in can or []:
+		co = float((ton or {}).get(ma) or 0)
+		if q - co > 1e-6:
+			ra.append((ma, q, co, q - co))
+	return ra
 
 
 def _khoa_dong(d):
@@ -170,6 +268,8 @@ DAU_DON = (
 	("so_khach", "Số khách", "so"),
 	("gia_tri", "Giá gói", "tien"),
 	("ghi_chu_bep", "Ghi chú bếp", None),
+	("co_in", "In logo, thiệp", "co"),
+	("noi_dung_in", "Nội dung in", None),
 )
 
 
@@ -183,6 +283,8 @@ def _hien(gt, kieu):
 		return so_gon(gt)
 	if kieu == "tien":
 		return tien(gt)
+	if kieu == "co":
+		return "Có" if gt else "Không"
 	return str(gt)
 
 
@@ -209,12 +311,20 @@ def so_sanh(cu, moi):
 			ra.append("Đơn vị %s: %s → %s" % (d["ten"], o.get("dvt") or "(trống)", d.get("dvt") or "(trống)"))
 		if (o.get("ghi_chu") or "") != (d.get("ghi_chu") or ""):
 			ra.append("Ghi chú %s: %s" % (d["ten"], d.get("ghi_chu") or "(bỏ)"))
+		if (o.get("mon_goc") or "") != (d.get("mon_goc") or ""):
+			ra.append("Bánh gốc %s: %s → %s" % (d["ten"], o.get("ten_goc") or o.get("mon_goc") or "(không)",
+				d.get("ten_goc") or d.get("mon_goc") or "(không)"))
+		elif d.get("mon_goc") and abs(float(o.get("ty_le") or 0) - float(d.get("ty_le") or 0)) > 1e-6:
+			ra.append("Cỡ %s: %s → %s" % (d["ten"], ten_co(o.get("ty_le")), ten_co(d.get("ty_le"))))
+		if (o.get("hop") or "") != (d.get("hop") or ""):
+			ra.append("Hộp %s: %s → %s" % (d["ten"], o.get("ten_hop") or o.get("hop") or "(không)",
+				d.get("ten_hop") or d.get("hop") or "(không)"))
 	for k, o in a.items():
 		if k not in b:
 			ra.append("Bỏ %s (%s)" % (o["ten"], _sl_dv(o)))
 	for k, nhan, kieu in DAU_DON:
 		x, y = cu.get(k), moi.get(k)
-		if kieu in ("so", "tien"):
+		if kieu in ("so", "tien", "co"):
 			x, y = float(x or 0), float(y or 0)
 		elif kieu == "ngay":
 			x, y = str(x or "")[:10], str(y or "")[:10]
@@ -229,8 +339,8 @@ def so_sanh(cu, moi):
 # đường khác sửa thì bỏ qua khoá 24 giờ, số bản, lịch sử và tin bếp.
 TRUONG_KHOA = ("ma_event", "trang_thai", "ten", "loai", "ngay_su_kien", "gio_giao", "thoi_gian_giao",
 	"dia_diem_giao", "so_khach", "gia_tri", "ghi_chu_bep", "khach_hang", "ten_khach", "sdt_khach", "mo_ta",
-	"ban_so", "bep_xem_ban", "lich_su_event", "doi_cho_bep")
-TRUONG_MON = ("item_code", "ten", "sl", "dvt", "ghi_chu", "lam_rieng")
+	"ban_so", "bep_xem_ban", "lich_su_event", "doi_cho_bep", "co_in", "noi_dung_in", "brief_in", "viec_bo_phan", "tra_sau_hd")
+TRUONG_MON = ("item_code", "ten", "sl", "dvt", "ghi_chu", "lam_rieng", "mon_goc", "ty_le", "hop")
 
 
 def _gt_so(v):
@@ -372,3 +482,161 @@ def doi_chua_xem(lich_su, bep_xem_ban):
 			ra.append({"ban": ban, "thay_doi": list(x.get("thay_doi") or [])})
 	ra.sort(key=lambda x: -x["ban"])
 	return ra
+
+
+# ============================================================ VIỆC CÁC BỘ PHẬN (v1019)
+#
+# Anh Việt 24/12/2026: "Gửi vào nhóm là chỉ để thông báo thôi, còn lại tất cả phải thiết kế được
+# luồng đồng bộ giữa các bộ phận ở trên app". Mỗi bộ phận có phần việc của mình trên đơn, bấm xong
+# thì bên kia thấy. Khách đổi đúng phần bộ phận đó cần thì việc của bộ phận mở lại.
+#
+# Dấu việc: băm các ô bộ phận đó dựa vào. Bộ phận bấm xong thì máy lưu dấu lúc đó; dấu hiện
+# tại khác dấu đã lưu là việc mở lại (Sales sửa hộp, cỡ, số lượng thì Thu mua phải xem lại).
+
+BP_BEP, BP_THU_MUA, BP_MKT, BP_KE_TOAN = "bep", "thu_mua", "mkt", "ke_toan"
+BO_PHAN_EV = (
+	(BP_BEP, "Bếp", "👩‍🍳"),
+	(BP_THU_MUA, "Thu mua", "🛒"),
+	(BP_MKT, "Marketing", "🎨"),
+	(BP_KE_TOAN, "Kế toán", "🧾"),
+)
+TEN_BP = {k: n for k, n, _i in BO_PHAN_EV}
+# Nút bộ phận bấm: khoá -> (bộ phận, chữ trạng thái sau khi bấm).
+NUT_BP = {
+	"du_hang": (BP_THU_MUA, "Đủ hàng"),
+	"da_dat": (BP_THU_MUA, "Đã đặt mua phần thiếu"),
+	"da_kiem": (BP_KE_TOAN, "Đã kiểm"),
+	"da_sua_brief": (BP_MKT, "Đã cập nhật brief"),
+}
+
+
+def _bam(x):
+	return hashlib.md5(json.dumps(x, ensure_ascii=False, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:12]
+
+
+def can_thu_mua(mon):
+	"""Đơn có dòng làm từ món có sẵn hoặc dòng có hộp thì Thu mua phải kiểm hàng. THUẦN."""
+	return any(m.get("mon_goc") or m.get("hop") for m in mon or [])
+
+
+def dau_viec(don):
+	"""Dấu từng bộ phận theo đúng ô bộ phận đó dựa vào. THUẦN.
+
+	don: {ngay, gia_tri, khach_hang, co_in, noi_dung_in, mon: [...]}."""
+	mon = don.get("mon") or []
+	return {
+		BP_THU_MUA: _bam([str(don.get("ngay") or "")[:10]] + sorted(
+			[m.get("mon_goc") or "", round(float(m.get("ty_le") or 0), 4), m.get("hop") or "", float(m.get("sl") or 0)]
+			for m in mon if m.get("mon_goc") or m.get("hop"))),
+		BP_MKT: _bam([1 if don.get("co_in") else 0, _gon(don.get("noi_dung_in")), str(don.get("ngay") or "")[:10]]),
+		BP_KE_TOAN: _bam([don.get("khach_hang") or "", float(don.get("gia_tri") or 0)]),
+	}
+
+
+def viec_bo_phan(don, luu, brief=None):
+	"""Trạng thái việc từng bộ phận cho khối "Việc các bộ phận". THUẦN.
+
+	luu: {bộ phận: {"tt", "dau", "nguoi", "luc"}} máy đã lưu khi bộ phận bấm.
+	brief: {"ma", "trang_thai"} brief in logo, thiệp đã giao (nếu có).
+	Mỗi dòng: {bp, ten, can (1 là đơn cần bộ phận này), xong, mo_lai, tt (chữ), nut: [khoá]}."""
+	luu = luu or {}
+	dau = dau_viec(don)
+	ra = []
+	ban, xem = int(don.get("ban_so") or 0), int(don.get("bep_xem_ban") or 0)
+	ra.append({"bp": BP_BEP, "xong": 1 if xem >= ban else 0, "mo_lai": 1 if 0 < xem < ban else 0,
+		"tt": ("Đã xem bản %d" % ban) if xem >= ban else ("Chưa xem bản %d" % ban), "nut": []})
+	# Thu mua
+	if can_thu_mua(don.get("mon")):
+		x = luu.get(BP_THU_MUA) or {}
+		dung = x.get("dau") == dau[BP_THU_MUA]
+		ra.append({"bp": BP_THU_MUA, "xong": 1 if dung else 0, "mo_lai": 1 if x and not dung else 0,
+			"tt": x.get("tt") if dung else ("Khách đổi hộp, cỡ, số lượng: kiểm lại" if x else "Cần kiểm hàng"),
+			"nut": [] if dung else ["du_hang", "da_dat"]})
+	# Marketing: chỉ khi có in logo, thiệp. Việc làm trên brief thiết kế (màn Brief thiết kế có sẵn).
+	if don.get("co_in"):
+		x = luu.get(BP_MKT) or {}
+		b = brief or {}
+		dung = x.get("dau") == dau[BP_MKT]
+		if not b.get("ma") or b.get("trang_thai") == "Đã huỷ":
+			r = {"xong": 0, "mo_lai": 0, "tt": "Cần giao brief thiết kế", "nut": ["giao_brief"]}
+		elif not dung:
+			r = {"xong": 0, "mo_lai": 1, "tt": "Khách đổi nội dung in: sửa brief", "nut": ["mo_brief", "da_sua_brief"]}
+		elif b.get("trang_thai") == "Đã duyệt":
+			r = {"xong": 1, "mo_lai": 0, "tt": "Thiết kế đã duyệt", "nut": ["mo_brief"]}
+		else:
+			r = {"xong": 0, "mo_lai": 0, "dang": 1, "tt": "Brief: %s" % (b.get("trang_thai") or ""), "nut": ["mo_brief"]}
+		r["bp"] = BP_MKT
+		ra.append(r)
+	x = luu.get(BP_KE_TOAN) or {}
+	dung = x.get("dau") == dau[BP_KE_TOAN]
+	cho = int(don.get("cho_ghi_so") or 0)
+	r = {"bp": BP_KE_TOAN, "xong": 1 if dung and not cho else 0, "mo_lai": 1 if x and not dung else 0,
+		"tt": x.get("tt") if dung else ("Khách hoặc giá gói đổi: kiểm lại" if x else "Cần kiểm khách, giá, cọc"),
+		"nut": [] if dung else ["da_kiem"]}
+	# v1019: phiếu thu (tiền mặt, thẻ, chuyển khoản) Sales ghi cho đơn chờ kế toán ghi sổ là việc của kế toán.
+	if cho:
+		r["tt"] = "%d phiếu thu chờ ghi sổ" % cho + ("" if dung else " · " + r["tt"])
+	ra.append(r)
+	for r in ra:
+		r["ten"] = TEN_BP[r["bp"]]
+	return ra
+
+
+def bam_xong(luu, don, nut, nguoi, luc):
+	"""Ghi lần bộ phận bấm nút: lưu dấu hiện tại của bộ phận đó. Trả bản luu mới. THUẦN."""
+	if nut not in NUT_BP:
+		raise ValueError(nut)
+	bp, tt = NUT_BP[nut]
+	moi = dict(luu or {})
+	moi[bp] = {"tt": tt, "dau": dau_viec(don)[bp], "nguoi": nguoi, "luc": luc}
+	return moi
+
+
+def gan_dau_brief(luu, don, nguoi, luc):
+	"""Giao brief in logo, thiệp: lưu dấu Marketing lúc giao. THUẦN."""
+	moi = dict(luu or {})
+	moi[BP_MKT] = {"tt": "Đã giao brief", "dau": dau_viec(don)[BP_MKT], "nguoi": nguoi, "luc": luc}
+	return moi
+
+
+
+# ============================================================ TIỀN CỦA ĐƠN (v1019)
+
+def tien_don(gia_tri, phieu, nap):
+	"""Giá gói, đã ghi sổ, chờ kế toán ghi sổ, còn phải thu. THUẦN.
+
+	phieu: phiếu thanh toán của đơn [{so_tien, da_thu, huy}]; da_thu chỉ cộng khi kế toán ghi sổ.
+	nap: phiếu nạp gắn các phiếu đó [{so_tien, docstatus}] (đã lọc bỏ phiếu huỷ). Chờ ghi sổ là nháp."""
+	da = sum(float(p.get("da_thu") or 0) for p in phieu or [])
+	cho = sum(float(n.get("so_tien") or 0) for n in nap or [] if int(n.get("docstatus") or 0) == 0)
+	gt = float(gia_tri or 0)
+	return {"gia_tri": gt, "da_ghi_so": round(da), "cho_ghi_so": round(cho), "con": round(max(0.0, gt - da - cho))}
+
+
+def xet_ghi_tien(tien, td):
+	"""Ghi khách trả `tien` cho đơn được không: lớn hơn 0, không vượt phần còn phải thu (lệch 1 đồng). THUẦN."""
+	t = float(tien or 0)
+	if t <= 0:
+		return False, "Số tiền phải lớn hơn 0."
+	if float(td.get("gia_tri") or 0) <= 0:
+		return False, "Đơn chưa có giá gói. Sales sửa đơn, ghi giá gói trước."
+	if t > float(td.get("con") or 0) + 1:
+		return False, "Khách trả %s đ, nhiều hơn số còn phải thu %s đ (đã tính cả phiếu chờ kế toán ghi sổ)." % (
+			tien_chu(t), tien_chu(td.get("con")))
+	return True, ""
+
+
+def tien_chu(x):
+	return "{:,.0f}".format(float(x or 0)).replace(",", ".")
+
+
+def chon_phieu_cho(tien, phieu, nap_cho):
+	"""Phiếu thanh toán đang chờ của đơn chứa được khoản này (còn = số tiền - đã thu - phiếu nạp chưa ghi sổ),
+	cũ trước. Không có thì "" (máy lập phiếu mới). THUẦN."""
+	for p in phieu or []:
+		if p.get("huy") or p.get("xong"):
+			continue
+		con = float(p.get("so_tien") or 0) - float(p.get("da_thu") or 0) - float((nap_cho or {}).get(p["ma"]) or 0)
+		if float(tien or 0) <= con + 1:
+			return p["ma"]
+	return ""

@@ -138,7 +138,9 @@ MAN = (
 	# v838: sổ tủ đông, tủ mát, máy lạnh của Kho; tem QR mở ?mo=<mã máy> (bao_tri.py, 45-xuat-kho-them.js).
 	("TBI", "Thiết bị và bảo trì", None),
 	# v930: đơn event, tea break có chi tiết gói (don_event.py, 33-don-tiec.js); Event sắp tới mở ?mo=<đơn>.
-	("EVT", "Đơn event", None),
+	# v1019 (anh Việt 24/12): đổi tên "Đơn event, bánh công ty" để Sales biết đơn sỉ làm riêng (Bûche cắt
+	# nhỏ theo ngân sách) lên ở đây; giữ slug cũ don-event cho link đã gửi.
+	("EVT", "Đơn event, bánh công ty", "don-event"),
 	("EVSAP", "Event sắp tới", None),
 	# v614 phân hệ Khách hàng (crm.py, 58-crm.js).
 	("CRMGOI", "Danh sách gọi của tôi", None),

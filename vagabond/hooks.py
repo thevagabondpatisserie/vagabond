@@ -1138,6 +1138,9 @@ doc_events["Payment Entry"]["before_validate"] = ([_cu_bo_sk] if isinstance(_cu_
 # v729 (Codex #670 vòng 3): huỷ phiếu nạp lập từ sao kê thì trừ lại phiếu thanh toán hợp đồng.
 _cu_huy_pe = doc_events.setdefault("Payment Entry", {}).get("on_cancel", [])
 doc_events["Payment Entry"]["on_cancel"] = ([_cu_huy_pe] if isinstance(_cu_huy_pe, str) else list(_cu_huy_pe)) + ["vagabond.sao_ke_duyet.khi_huy_phieu_nap"]
+# v1019: ghi sổ phiếu nạp gắn phiếu thanh toán hợp đồng (sao kê, đơn event) thì cộng tiền vào phiếu đó.
+_cu_ghi_pe = doc_events["Payment Entry"].get("on_submit", [])
+doc_events["Payment Entry"]["on_submit"] = ([_cu_ghi_pe] if isinstance(_cu_ghi_pe, str) else list(_cu_ghi_pe)) + ["vagabond.sao_ke_duyet.khi_ghi_so_phieu_nap"]
 
 # Frappe khóa phiếu trước validate, nên phải xin khóa BT ở biên Document.
 extend_doctype_class = {dt: ["vagabond.bo_sao_ke_document.KhoaBoSaoKe"] for dt in (

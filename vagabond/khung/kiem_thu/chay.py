@@ -679,6 +679,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bao_tri_838,
 	# v930 Đơn event, tea break có chi tiết gói, Event sắp tới cho bếp (anh Việt chọn hướng A 21/12/2026).
 	thu_don_event_930,
+	# v1019 Đơn event đợt 2: bánh công ty làm từ món có sẵn, việc các bộ phận, tiền mọi cách trả (anh Việt 24/12/2026).
+	thu_don_event_1019,
 	thu_bao_tri_tem_889,
 	# v926 chi tiết máy hiện đủ Thông tin máy, dòng trống ghi chưa có (anh Việt 21/12/2026).
 	thu_thong_tin_may_926,

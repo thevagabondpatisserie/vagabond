@@ -129,6 +129,8 @@ LOAI_PHIEU = (
 	("tai_san", "Tài sản bàn giao", "📷"),
 	# v890: từng lần Meta trừ tiền thẻ: Marketing lập hồ sơ, kế toán duyệt (meta_tru_the.viec).
 	("meta_tru_the", "Hồ sơ trừ tiền Meta", "🧾"),
+	# v1019 (anh Việt 24/12/2026): phần việc Thu mua, Kế toán, Marketing trên đơn event (don_event.viec).
+	("don_event", "Đơn event", "🎉"),
 )
 
 # ====================================================== CHẾ ĐỘ GIÁM ĐỐC
@@ -171,7 +173,7 @@ VIEC_THEO_NGUOI = ("lich_tuan", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_m
 # v701: hai loại nhân sự không cần cổng bán hàng. Tài khoản Phòng Nhân sự (người ngoài
 # công ty) và người mới chưa có gói chức vụ không mang vai bán hàng, trước đây bị cổng
 # chặn hoặc chỉ thấy việc giao đích danh nên không thấy việc onboard, hồ sơ của mình.
-VIEC_KHONG_CAN_BAN_HANG = ("lich_tuan", "onboard", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "bao_tri", "tai_san", "meta_tru_the", "brief", "ke_hoach_mkt", "tim_khach_si", "giam_gia_app")
+VIEC_KHONG_CAN_BAN_HANG = ("lich_tuan", "onboard", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "bao_tri", "tai_san", "meta_tru_the", "brief", "ke_hoach_mkt", "tim_khach_si", "giam_gia_app", "don_event")
 # v732: de_xuat_mon cũng tự lọc theo người (de_xuat_mon.viec): Kế toán thấy đề xuất chờ
 # tạo mã, người đề xuất thấy phiếu của mình bị trả lại. Mọi tài khoản gửi đề xuất được
 # (anh Việt 07/12/2026), nên người không mang vai bán hàng cũng phải thấy phiếu bị trả.
@@ -252,6 +254,8 @@ MA_TRAN = {
 	"bao_tri": VAI_KHO | VAI_QUAN_LY | {"Manufacturing Manager"} | VAI_GIAM_DOC,
 	# v890: Marketing lập, kế toán duyệt (anh Việt 16/12/2026: không cần giám đốc).
 	"meta_tru_the": VAI_MKT | {"AP Kiểm soát (FIN)", "Accounts Manager", "System Manager"},
+	# v1019: đơn event tự lọc theo bộ phận của người xem (don_event.viec).
+	"don_event": VAI_THU_MUA | VAI_KE_TOAN | VAI_MKT,
 }
 
 
@@ -929,6 +933,12 @@ def _viec_meta_tru_the(vai):
 	return meta_tru_the.viec(set(vai))
 
 
+def _viec_don_event(nguoi, vai):
+	"""v1019: đơn event còn phần việc của bộ phận người xem (don_event.viec)."""
+	from vagabond import don_event
+	return don_event.viec(nguoi, set(vai))
+
+
 def _viec_bao_tri(vai):
 	"""v838: máy đang hỏng, quá hạn, sắp tới hạn vệ sinh (bao_tri.viec)."""
 	from vagabond import bao_tri
@@ -1106,6 +1116,7 @@ def danh_sach(loai="", trang_thai=""):
 		("bao_tri", lambda: _viec_bao_tri(vai)),
 		("tai_san", lambda: _viec_tai_san(nguoi, vai)),
 		("meta_tru_the", lambda: _viec_meta_tru_the(vai)),
+		("don_event", lambda: _viec_don_event(nguoi, vai)),
 	]
 
 	if chi_viec_giao:

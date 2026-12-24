@@ -313,7 +313,7 @@ async function scrSoDuNap() {
     (n.so_tien ? money(n.so_tien) : '') + '"></div>' +
     '<div><div style="font-size:13px;font-weight:700;margin-bottom:6px">Tiền về đâu <b style="color:#b3261e">*</b></div>' +
     '<div id="sdtNguon" style="display:grid;gap:6px">' +
-    (cd.nguon || []).map(function (x) {
+    (cd.nguon || []).filter(function (x) { return !(n.don_ev && x.ma === 'gd_thu_ho'); }).map(function (x) {
       var on = x.ma === n.nguon;
       return '<button type="button" data-sdtng="' + h(x.ma) + '" style="display:flex;gap:9px;align-items:center;text-align:left;' +
         'min-height:44px;padding:9px 10px;border-radius:10px;font-size:13.5px;cursor:pointer;border:1.5px solid ' +
@@ -343,9 +343,10 @@ async function scrSoDuNap() {
     '<div><div style="font-size:13px;font-weight:700;margin-bottom:6px">Ghi chú</div>' +
     '<input class="tin" id="sdtGhiChu" style="margin:0" value="' + h(n.ghi_chu || '') + '" placeholder="Ví dụ: trả trước đặt bánh cả năm, trừ dần"></div>' +
     '<div style="font-size:12.5px;color:#475467;line-height:1.5;padding:8px 10px;background:#f8fafc;border-radius:9px">' +
-    'Không xuất hoá đơn lúc nạp. Hoá đơn điện tử xuất từng đơn khi giao bánh, như đơn bình thường.</div>' +
+    (n.don_ev ? 'Tiền này gắn đơn event ' + h(n.don_ev.ma) + ': kế toán ghi sổ thì đơn cộng tiền, hoá đơn của đơn cấn đúng khoản này.</div>'
+      : 'Không xuất hoá đơn lúc nạp. Hoá đơn điện tử xuất từng đơn khi giao bánh, như đơn bình thường.</div>') +
     '<button class="btn" id="sdtLuuNap" style="margin:0">Lưu và gửi kế toán ghi sổ</button></div>';
-  frame('Nạp tiền trả trước', html);
+  frame(n.don_ev ? 'Ghi khách đã trả · ' + n.don_ev.ma : 'Nạp tiền trả trước', html);
   function hut() {
     var o = document.getElementById('sdtSoTien');
     n.so_tien = Number(String((o && o.value) || '').replace(/[^0-9]/g, '')) || 0;
@@ -354,6 +355,8 @@ async function scrSoDuNap() {
   }
   document.getElementById('sdtChonKh').onclick = function () {
     hut();
+    /* v1019: ghi tiền cho đơn event thì khách là khách của đơn, không đổi ở đây. */
+    if (n.don_ev) return toast('Khách là khách của đơn ' + n.don_ev.ma + '. Đổi khách ở màn sửa đơn.', 4000);
     sheetTimKhach('Chọn khách nạp tiền', function (x) {
       n.khach = { ma: x.name, ten: x.customer_name || x.name };
       go(scrSoDuNap, true);
@@ -395,13 +398,15 @@ async function scrSoDuNap() {
       var kq = await api('vagabond.tra_truoc_khach.tao_phieu_nap', {
         khach: n.khach.ma, so_tien: n.so_tien, nguon: n.nguon, quay: n.quay || '',
         anh: n.anh.length ? JSON.stringify(n.anh) : '', ghi_chu: n.ghi_chu || '', ma_giao_dich: n.ma_gd || '',
-        ma_lan: n.ma_lan,
+        ma_lan: n.ma_lan, don_event: n.don_ev ? n.don_ev.ten : '',
       });
       busy(false);
       toast(kq && kq.trung ? 'Phiếu nạp này đã lập ở lần bấm trước, không lập thêm.'
         : 'Đã lập phiếu nạp, chờ kế toán ghi sổ.', 4000);
       sdtKhachMo = n.khach.ma;
+      var veDon = n.don_ev;
       sdtNap = null;
+      if (veDon) return back();
       go(scrSoDuKhach, true);
     } catch (e) { busy(false); baoTin(errMsg(e), 'Chưa lập phiếu nạp'); }
   };
