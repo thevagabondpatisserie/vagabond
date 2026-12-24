@@ -423,6 +423,21 @@ def trang_thai(token):
 	return khoi_thanh_toan(_doc(ten))
 
 
+def da_tra_online(cac_ma):
+	"""{mã đơn Pancake: số khách đã trả online trên bản ghi đơn web}. Đọc thẳng nguồn vì lần ghi sang Pancake
+	có thể hỏng và không tự thử lại: tin Pancake thì nhân viên giao hàng thu khách lần hai (v1010)."""
+	ma = tuple(sorted({str(x).strip().upper() for x in cac_ma or [] if str(x or "").strip()}))
+	if not ma:
+		return {}
+	ra = {}
+	for r in frappe.db.sql("select pancake_id, pancake_display_id, vgb_tt_da_thu from `tab%s` where vgb_tt_da_thu > 0 "
+			"and trang_thai != 'Da huy' and (pancake_id in %%(ma)s or pancake_display_id in %%(ma)s)" % DT, {"ma": ma}, as_dict=True):
+		for c in (r.get("pancake_id"), r.get("pancake_display_id")):
+			if c:
+				ra[str(c).upper()] = flt(r.get("vgb_tt_da_thu"))
+	return ra
+
+
 def tien_cho_hoa_don(pid, did):
 	"""Đơn web ứng với một hoá đơn Pancake (theo mã Pancake), kèm số đã thu
 	online. Rỗng khi không phải đơn web hay chưa thu gì."""
@@ -441,13 +456,18 @@ def tien_cho_hoa_don(pid, did):
 	return r
 
 
-def pt_hoa_don(pid, did):
+def pt_hoa_don(pid, did, tong_nay=0):
 	"""(phương thức, mã tham chiếu) cho hoá đơn đồng bộ của đơn web đã trả đủ
 	online. Đọc hỏng thì rỗng: không được làm hỏng nhịp đồng bộ."""
 	try:
 		r = tien_cho_hoa_don(pid, did)
 		# v801: quầy đã thu hộ thì phương thức theo cách quầy thu (tiền mặt, quẹt thẻ).
 		q = thq.pt_hoa_don(r)
+		if q is None and not r:
+			# v1010: đơn Sales lên tay (Zalo, Instagram) khách trả tại quầy.
+			from vagabond import thu_ho_pancake
+
+			q = thu_ho_pancake.cho_hoa_don(pid, did, tong_nay)
 		return q if q is not None else ttt.pt_cho_hoa_don(r)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "thanh_toan_web: phương thức hoá đơn đơn web")

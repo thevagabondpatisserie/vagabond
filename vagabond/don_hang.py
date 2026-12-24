@@ -585,12 +585,14 @@ def _tong_pancake(don):
 	91391 = 3.850.000 - 50.000 cấp đơn. Không trừ discount_each_product
 	trực tiếp: đó có thể là phần trăm, còn total_discount dòng là số tiền.
 	"""
+	from vagabond import gia_pancake
+
 	if not isinstance(don, dict):
 		return None
 	try:
 		giam_dong = sum(float(x.get("total_discount") or 0) for x in (don.get("items") or []))
 		return int(round(float(don.get("total_price")) - giam_dong
-			- float(don.get("total_discount") or 0) + float(don.get("shipping_fee") or 0)))
+			- float(don.get("total_discount") or 0) + gia_pancake.phi_thu_khach(don)))
 	except (TypeError, ValueError):
 		return None
 

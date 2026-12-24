@@ -298,6 +298,19 @@ def _thu(ten, ham, an):
 	return []
 
 
+def _bo_thu_quay(rows):
+	"""v1010: trừ khoản quầy đã thu hộ khỏi tiền cần thu của đơn chat, đơn web. Chạy TRƯỚC khi gộp Vận đơn:
+	số trên Vận đơn đã trừ rồi, trừ nữa là mất phần khách còn nợ khi đơn tăng tiền."""
+	from vagabond import thu_ho_quay
+
+	quay = _thu("pancake", lambda: thu_ho_quay.da_thu_theo_don([r.get("pancake_id") for r in rows]), []) or {}
+	for r in rows:
+		k = quay.get(str(r.get("pancake_id") or "").upper())
+		if k and r.get("thu"):
+			r["thu"] = min(flt(r["thu"]), max(0, flt(r.get("tien")) - flt(k["moc"])))
+	return rows
+
+
 @frappe.whitelist()
 def danh_sach(tu=None, den=None):
 	"""Mọi đơn có ngày nhận trong khoảng, mọi nguồn, kèm điểm bán đã suy ra.
@@ -322,7 +335,7 @@ def danh_sach(tu=None, den=None):
 	ma_pc = sorted({str(r.get("pancake_id")) for r in goc if r.get("pancake_id")})
 	ngay_vd = _thu("pancake", lambda: _ngay_van_don(ma_pc), an) or {}
 	goc = t.chot_ngay(goc, ngay_vd, tu, den)
-	rows = t.gop_van_don(goc, vd)
+	rows = t.gop_van_don(_bo_thu_quay(goc), vd)
 	rows += _thu("quay", lambda: _doc_quay(tu, den), an)
 	if _co_quyen(_quyen_tkr()):
 		rows += _thu("dat_truoc", lambda: _doc_tkr(tu, den, ds_diem), an)

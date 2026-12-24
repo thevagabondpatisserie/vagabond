@@ -53,7 +53,7 @@ except Exception:  # pragma: no cover
 		yield
 
 from vagabond import chung_tu, diem_ban, mau_in_quay, may_in, noi_bo, pancake_nhip, pt_thanh_toan, quyen_quay, so_do_ban, tai_khoan
-from vagabond import ghi_so_dieu_kien, hddt_bu, hddt_cho_xuat, khop_tien, loi_gian, luat_thanh_toan, ma_bill, pt_ck
+from vagabond import ghi_so_dieu_kien, hddt_bu, hddt_cho_xuat, khop_tien, loi_gian, luat_thanh_toan, ma_bill, pt_ck, the_pancake
 from vagabond.kiem_banh import _keo_don, _khoang_unix
 from vagabond.vagabond.doctype.anh_xa_ma_si.anh_xa_ma_si import doi_ma as doi_ma_si
 from vagabond.lib import TIMEOUT, cache_get, cache_set, cfg, cfg_o, giau_khoa, key
@@ -369,7 +369,7 @@ def _dong_hang(o):
 		# ma goc. Dong nao chua tich "Dang ap dung" thi giu nguyen ma si.
 		ma = doi_ma_si(ma)
 		rows.append(_dong_co_giam(ma, sl, bo_gia))
-	phi_giao = flt(o.get("shipping_fee") or 0)
+	phi_giao = gia_pancake.phi_thu_khach(o)
 	if phi_giao > 0:
 		rows.append({"item_code": _item_phi_giao(), "qty": 1, "rate": phi_giao})
 	return rows, thieu
@@ -386,7 +386,7 @@ def _tong_niem_yet(o):
 	for it in (o or {}).get("items") or []:
 		vi = it.get("variation_info") or {}
 		tong += flt(vi.get("retail_price") or 0) * flt(it.get("quantity") or 0)
-	phi = flt((o or {}).get("shipping_fee") or 0)
+	phi = gia_pancake.phi_thu_khach(o)
 	if phi > 0:
 		tong += phi
 	return tong
@@ -435,7 +435,7 @@ def _lech_pancake(o, rows, giam_don=0):
 	if tong_pk <= 0 or (o or {}).get("so_don_erp"):
 		return 0.0
 	# v988: total_price khi gồm khi không gồm phí giao, khớp một trong hai là khớp.
-	phi = max(0.0, flt((o or {}).get("shipping_fee") or 0))
+	phi = gia_pancake.phi_thu_khach(o)
 	d = flt(gia_pancake.lech_niem_yet(_tong_niem_yet(o) - phi, phi, tong_pk, nguong=1.0))
 	if d:
 		# v988: nhịp kéo đơn 30 phút một lượt, mỗi đơn lệch chỉ ghi một dòng trong 24 giờ.
@@ -1038,13 +1038,9 @@ PT_KENH = (
 	("charged_by_qrpay", "", "QR Pay"),
 )
 
-# Ma ket qua bao GIAO DICH THANH CONG trong payment_purchase_histories.
-#
-# Day la chot chan quan trong nhat cua ca phan nay. Do tren 340 don that:
-# onepay tra "0" khi thanh cong va "253" khi that bai, mbbank tra "00". Neu
-# anh xa theo `type` ma quen loc ma ket qua thi 19 giao dich HONG trong bay
-# ngay do se thanh 19 lan ghi nhan thu tien khong co that.
-MA_THANH_CONG = {"0", "00", "000"}
+# Phep doc giao dich thanh cong nam o gia_pancake (v1010): the Thu tai quay cung dung.
+MA_THANH_CONG = gia_pancake.MA_THANH_CONG
+_lich_su_thanh_toan = gia_pancake.lich_su_thanh_toan
 
 
 def _giam_tu_diem(si):
@@ -1163,34 +1159,6 @@ TRUONG_MOI = {
 }
 
 
-def _lich_su_thanh_toan(o):
-	"""Cac giao dich THANH CONG trong payment_purchase_histories.
-
-	Tra ve [{kieu, tien, luc}]. Giao dich hong bi loai ngay o day, khong de
-	no di sau vao trong.
-	"""
-	ra = []
-	for g in (o or {}).get("payment_purchase_histories") or []:
-		if not isinstance(g, dict):
-			continue
-		kieu = str(g.get("type") or "").strip().lower()
-		if not kieu:
-			continue
-		ma = g.get("result_code")
-		# Khong co ma ket qua thi coi la xong: vai kenh khong tra ma. Co ma
-		# ma khong nam trong danh sach thanh cong thi BO, du so tien co dep.
-		if ma is not None and str(ma).strip() not in MA_THANH_CONG:
-			continue
-		try:
-			tien = float(g.get("amount") or 0)
-		except (TypeError, ValueError):
-			tien = 0.0
-		if tien <= 0:
-			continue
-		ra.append({"kieu": kieu, "tien": tien, "luc": str(g.get("date") or "")})
-	return ra
-
-
 def nghi_cong_no(o):
 	"""Don da giao xong ma Pancake khong ghi nhan dong nao.
 
@@ -1245,6 +1213,26 @@ def _dien_dong_thanh_toan(si, o):
 	for d in moi:
 		si.append(ttn.BANG, {"pt": d["pt"], "so_tien": d["so_tien"],
 			"ma_tham_chieu": d.get("ma_tham_chieu") or "", "do_may": 1})
+
+
+def _dien_the_pancake(si, o, pt_tt):
+	"""v1010: đơn cà thẻ có mã chuẩn chi trong ghi chú Pancake thì điền luôn phương thức và mã.
+
+	Mã đã nằm trên hoá đơn khác trong 30 ngày thì không điền: một lần cà thẻ không trả được hai đơn, để
+	người xem lại. Luật còn lại ở the_pancake.chot."""
+	ma = the_pancake.ma_chuan_chi(o)
+	if ma and (
+		the_pancake.PT_THE not in _pt_cho_nguon("Pancake")
+		or not frappe.db.exists("Mode of Payment", the_pancake.PT_THE)
+		or frappe.db.exists("Sales Invoice", {
+			"vgb_ma_tham_chieu": ma, "vgb_pt_thanh_toan": the_pancake.PT_THE, "docstatus": ["<", 2],
+			"name": ["!=", si.name or ""], "posting_date": [">=", add_days(nowdate(), -30)]})
+	):
+		ma = ""
+	r = the_pancake.chot(si.get("vgb_pt_thanh_toan"), si.get("vgb_ma_tham_chieu"),
+		cint(si.get("vgb_pt_do_may")), pt_tt, ma)
+	if r:
+		si.vgb_pt_thanh_toan, si.vgb_ma_tham_chieu, si.vgb_pt_do_may = r
 
 
 def dong_thanh_toan_pancake(o):
@@ -1794,11 +1782,12 @@ def _upsert_hoa_don(o, ngay, cong_ty, khach):
 	# đoán từ ô tiền Pancake. Trước đây chỉ hỏi bản ghi khi phép đoán rỗng; nhưng
 	# Pancake đã tự xếp khoản thẻ vào ô cash nên phép đoán ra "Tiền mặt" và hoá
 	# đơn thẻ ghi sổ thành tiền mặt.
-	pt_web, ma_web = _pt_don_web(pid, did)
+	pt_web, ma_web = _pt_don_web(pid, did, flt(o.get("total_price_after_sub_discount")))
 	if pt_web:
 		if pt_web != pt_tt and ghi_tt:
 			ghi_tt = "Web đã thu online qua %s. %s" % (pt_web, ghi_tt)
 		pt_tt = pt_web
+	_dien_the_pancake(si, o, pt_tt)
 	if pt_tt and frappe.db.exists("Mode of Payment", pt_tt):
 		cu = (si.get("vgb_pt_thanh_toan") or "").strip()
 		do_may = cint(si.get("vgb_pt_do_may") or 0)
@@ -2702,13 +2691,13 @@ def _tien(n):
 	return "{:,.0f}".format(flt(n)).replace(",", ".")
 
 
-def _pt_don_web(pid, did):
+def _pt_don_web(pid, did, tong_nay=0):
 	"""v638: (phương thức, mã tham chiếu) của đơn web đã trả đủ online. Hỏng
 	thì rỗng: phép phụ không được làm hỏng nhịp đồng bộ."""
 	try:
 		from vagabond import thanh_toan_web
 
-		return thanh_toan_web.pt_hoa_don(pid, did)
+		return thanh_toan_web.pt_hoa_don(pid, did, tong_nay)
 	except Exception:
 		return "", ""
 

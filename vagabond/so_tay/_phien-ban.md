@@ -19,6 +19,17 @@ Mới: Hoá đơn gộp nhiều mã vào một dòng (nến số 0, 1, 2 ghi chu
 Mới: Hoá đơn không có phí thì không còn tự sinh dòng Phí khác theo hoá đơn; tờ nháp đang dính thì lưu lại là hết. | Vì sao không nối được phiếu nhập kho vào hoá đơn
 Việc Kế toán / Thu mua: Mở lại các tờ nháp đang có dòng Phí khác theo hoá đơn mà hoá đơn gốc không ghi phí, bấm nối phiếu lại là dòng đó tự hết. | Vì sao không nối được phiếu nhập kho vào hoá đơn
 
+## v1010
+- Đơn Pancake cà thẻ: ghi mã chuẩn chi để máy tự điền
+- Khách của Sales trả tiền tại quầy
+- Đối soát tiền COD shipper nộp về
+Sửa: Khách cọc trước một phần thì Vận đơn ghi đúng phần còn lại phải thu, không còn thu thiếu hay thu cả đơn. | Đối soát tiền COD shipper nộp về
+Sửa: Khách đã trả online trên đơn web thì Vận đơn không ghi phải thu lần hai, kể cả khi Pancake chưa nhận khoản đó. | Đơn web khách trả thẻ OnePay ghi lên Pancake
+Mới: Thẻ Thu tại quầy nhận mọi đơn Pancake (Zalo, Instagram, Facebook), không chỉ đơn web. | Khách của Sales trả tiền tại quầy
+Việc Sales / Quầy: Khách của Sales trả tiền tại quầy thì quầy mở Đơn giao của quầy, thẻ Thu tại quầy, bấm Thu ở đúng đơn. | Khách của Sales trả tiền tại quầy
+Mới: Đơn Pancake cà thẻ có ghi mcc kèm mã chuẩn chi trong ghi chú thì ERP tự điền Thẻ - ShinhanBank và mã. | Đơn Pancake cà thẻ: ghi mã chuẩn chi để máy tự điền
+Việc Sales / Quầy: Cà thẻ xong, ghi vào ghi chú đơn Pancake: mcc rồi mã chuẩn chi 6 ký tự trên bill. | Đơn Pancake cà thẻ: ghi mã chuẩn chi để máy tự điền
+
 ## v1009
 - Bếp phụ trách Quầy D1 và kho mặc định của thành phẩm
 Mới: Ô Bếp phụ trách có lựa chọn Quầy D1 cho bán thành phẩm và đồ uống pha tại quầy; thành phẩm có kho mặc định theo nơi làm ra, nơi bán, không còn Kho tổng 307. | Bếp phụ trách Quầy D1 và kho mặc định của thành phẩm
