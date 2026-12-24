@@ -166,6 +166,8 @@ def _som():
 		la("ca phát sinh 1,33 giờ, ca chính đủ công", (round(h.tinh(ps)["gio"], 2), h.tinh(a)["cong"]), (1.33, 1.0))
 		r = h.bam(1, "14:20", "quen_vao")
 		la("quên vào", (r["loai"], r["lich_ca"], h.doc(b).vao_luc, _gio(h.doc(b).ra_luc)), ("Ra ca", b, None, "14:20"))
+		r = h.bam(1, "14:22", "quen_vao")
+		la("trả lời Đang về lần nữa: vẫn là Ra ca, không ghi giờ vào", (r["loai"], r["lich_ca"], h.doc(b).vao_luc, _gio(h.doc(b).ra_luc)), ("Ra ca", b, None, "14:22"))
 		the = ch.the_thieu(h.ho[0], cc.tinh_nhieu(cc.dong_lich({"name": b}), h.cd, h.bg), h.cd, h.bg)
 		la("thẻ hỏi giờ đến", (the["ma"], the["dau"], [(x["gio"], x["ngay"]) for x in the["goi_y"]]), (b, "vao", [("06:00", 0)]))
 
@@ -187,6 +189,25 @@ def _bu():
 		dung("giờ chưa tới", "chưa tới" in _loi(ch.bu_gio, b, "ra", "15:30"))
 		with patch.object(cc, "toi", lambda: h.ho[1]):
 			dung("ca người khác", "Không thấy ca của bạn" in _loi(ch.bu_gio, b, "ra", "14:30"))
+
+
+@ca("v1022 thật (Codex 996): giờ giao xong đơn cuối chỉ lấy đơn trong đúng ca; đơn của ca tối không thành bằng chứng giờ về của ca sáng")
+def _giao_dung_ca():
+	from vagabond.khung.kiem_that.thu_shipper_don_minh_942 import _don
+	with _dung() as h:
+		n = h.ngay[0]
+		a = h.xep(0, vao_luc="%s 06:00:00" % n)
+		b = h.xep(0, gio_vao="18:00", gio_ra="22:00", vao_luc="%s 18:02:00" % n)
+
+		def giao(ma, gio):
+			ten = _don(ma, str(n), shipper="Administrator")
+			nen._DA_TAO.append(("Van Don", ten))
+			frappe.db.set_value("Van Don", ten, {"trang_thai": "Đã giao", "giao_luc": "%s %s:00" % (n, gio)}, update_modified=False)
+		k = lambda ma: _gio(ch.giao_cuoi("Administrator", cc.dong_lich({"name": ma})[0]))
+		giao("1022A", "20:00")
+		la("chỉ có đơn ca tối", (k(a), k(b)), (None, "20:00"))
+		giao("1022B", "14:10")
+		la("có đơn ca sáng", (k(a), k(b)), ("14:10", "20:00"))
 
 
 @ca("v1022 thật QT-33: bộ phận bật 4G: Ra ca xa điểm làm ghi ngay, Vào ca xa điểm làm chờ duyệt, ở điểm làm thì ghi ngay; bộ phận không bật thì 4G vẫn chờ duyệt")

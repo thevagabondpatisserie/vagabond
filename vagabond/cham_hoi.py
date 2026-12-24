@@ -35,7 +35,7 @@ def cau_hoi(nut, dong, bay_gio, cd):
 	lượt Vào ca có thể là lúc về. Không có gì để hỏi thì None."""
 	bg, ca = cc.luc(bay_gio), nut.get("ca")
 	if nut["viec"] == "ra":
-		if int(ca.get("phat_sinh") or 0) or nut.get("ca2") or ca.get("nghi_tu"):
+		if int(ca.get("phat_sinh") or 0) or nut.get("ca2") or ca.get("nghi_tu") or ca.get("ra_luc"):
 			return None
 		_bd, kt = cc.khung_ca(ca.get("ngay"), ca.get("gio_vao"), ca.get("gio_ra"))
 		return {"k": "ra", "ma": ca.get("name"), "ten": ca.get("ten_ca") or "Ca", "het": ca.get("gio_ra"), "con": int((kt - bg).total_seconds() // 60), "tc": 1 if cd.get("tang_ca") else 0}
@@ -131,6 +131,20 @@ def _gan(a, b):
 	return abs((a - b).total_seconds()) <= 3600
 
 
+def het_bang_chung(r, dong):
+	"""THUẦN: mốc cuối để giờ giao đơn còn là bằng chứng cho ca r: GIAO_TRONG_GIO giờ từ lúc vào, nhưng dừng ở lúc bắt đầu
+	ca kế tiếp (giờ ca, hoặc giờ đã vào nếu sớm hơn). Đơn của ca khác không được tự duyệt cho ca này (Codex 996)."""
+	vao = cc.luc(r.get("sua_vao")) or cc.luc(r.get("vao_luc"))
+	den = vao + datetime.timedelta(hours=GIAO_TRONG_GIO)
+	for x in dong:
+		if x.get("name") == r.get("name") or x.get("trang_thai") not in (cc.DA_GUI, cc.CHO_DUYET):
+			continue
+		bd, _kt = cc.khung_ca(x.get("ngay"), x.get("gio_vao"), x.get("gio_ra"))
+		dau = [t for t in (bd, cc.luc(x.get("sua_vao")) or cc.luc(x.get("vao_luc"))) if t and t > vao]
+		den = min([den] + dau)
+	return den
+
+
 # ------------------------------------------------------------- đọc, ghi
 
 def danh_tc(dong):
@@ -148,8 +162,9 @@ def giao_cuoi(nguoi, r):
 	vao = cc.luc(r.get("sua_vao")) or cc.luc(r.get("vao_luc"))
 	if not vao or not nguoi:
 		return None
-	x = frappe.db.sql("select max(giao_luc) from `tabVan Don` where shipper=%s and trang_thai='Đã giao' and giao_luc between %s and %s",
-		(nguoi, vao, vao + datetime.timedelta(hours=GIAO_TRONG_GIO)))
+	dong = cc.dong_lich({"nhan_vien": r.nhan_vien, "ngay": ["between", [cc.ngay(r.ngay), cc.ngay(r.ngay) + datetime.timedelta(days=1)]]})
+	x = frappe.db.sql("select max(giao_luc) from `tabVan Don` where shipper=%s and trang_thai='Đã giao' and giao_luc >= %s and giao_luc < %s",
+		(nguoi, vao, het_bang_chung(r, dong)))
 	return cc.luc(x[0][0]) if x and x[0][0] else None
 
 

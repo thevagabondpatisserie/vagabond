@@ -1228,8 +1228,12 @@ def chon_ca_cham(dong, bay_gio, cd):
 		if con_ra(kt, r, ds[i + 1:]):
 			return "ra", r, None
 	for bd, kt, r in ds:
-		if not r.get("vao_luc") and bd - som <= bay_gio <= kt:
+		if not r.get("vao_luc") and not r.get("ra_luc") and bd - som <= bay_gio <= kt:
 			return "vao", r, None
+	# v1022: đã ghi Ra ca mà còn thiếu giờ vào (lúc đến quên bấm): bấm lần nữa là về muộn hơn, không phải Vào ca (Codex 996).
+	for bd, kt, r in reversed(ds):
+		if not r.get("vao_luc") and r.get("ra_luc") and bd <= bay_gio <= kt + datetime.timedelta(minutes=VAO_LAI_PHUT):
+			return "ra", r, None
 	r = ca_vua_ra(ds, bay_gio)
 	return ("vao_lai", r, None) if r else ("phat_sinh", None, None)
 
@@ -1293,12 +1297,23 @@ def ca_quen_vao(dong, bay_gio, cd):
 	Màn hỏi người bấm đang đến hay đang về, không tự đoán."""
 	bg = luc(bay_gio)
 	for r in reversed(dong):
-		if r.get("trang_thai") != DA_GUI or int(r.get("phat_sinh") or 0) or r.get("vao_luc") or r.get("ra_luc") or r.get("sua_vao") or r.get("sua_ra"):
+		if r.get("trang_thai") != DA_GUI or int(r.get("phat_sinh") or 0) or r.get("vao_luc") or r.get("ra_luc") or r.get("sua_ra"):
 			continue
 		bd, kt = khung_ca(r.get("ngay"), r.get("gio_vao"), r.get("gio_ra"))
 		if bd and bd + (kt - bd) / 2 <= bg <= kt + datetime.timedelta(minutes=ra_muon_nhat(r, cd)):
 			return r
 	return None
+
+
+def theo_y(y, viec, r, r2, dong, bay_gio, cd):
+	"""THUẦN v1022: việc sẽ ghi sau khi người bấm đã trả lời. Nói Đang về mà không có ca nào để ghi Ra ca thì chặn, không
+	bao giờ ghi thành Vào ca (Codex 996)."""
+	if y != "quen_vao" or viec not in ("vao", "phat_sinh") or r2:
+		return viec, r, r2
+	q = ca_quen_vao(dong, bay_gio, cd)
+	if not q:
+		frappe.throw("Không có ca nào đang chờ giờ về. Kéo xuống để tải lại màn rồi bấm lại.")
+	return "ra", q, None
 
 
 def ca_noi_tiep_da_vao(r2):
@@ -2063,9 +2078,7 @@ def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None, y=None):
 		return bien_nhan_lap(vua[0], bg)
 	from vagabond import cham_hoi
 	cham_hoi.danh_tc(dong)
-	viec, r, r2 = chon_ca_cham(dong, bg, cd)
-	if y == "quen_vao" and viec in ("vao", "phat_sinh") and not r2 and ca_quen_vao(dong, bg, cd):
-		viec, r = "ra", ca_quen_vao(dong, bg, cd)
+	viec, r, r2 = theo_y(y, *chon_ca_cham(dong, bg, cd), dong, bg, cd)
 	nghi = y == "nghi" and viec == "ra" and not r2 and cham_hoi.nghi_duoc(r, bg)
 	ma_tb = ma_thiet_bi(tb)
 	ds_tb = frappe.get_all(DT_TB, filters={"nhan_vien": hs.nhan_vien}, fields=["name", "ma", "trang_thai"], limit_page_length=0)

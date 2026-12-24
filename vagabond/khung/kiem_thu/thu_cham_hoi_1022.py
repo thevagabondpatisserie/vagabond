@@ -145,6 +145,39 @@ def _gio_ao():
 	la("lúc về: ca chính là ca được ra", _viec(ds, "17:05"), ("ra", "P1", "L1"))
 
 
+@ca("v1022 đã ghi Ra ca mà còn thiếu giờ vào: bấm lần nữa là ra ca lúc muộn hơn, không bao giờ thành Vào ca sau giờ ra; ca kế tiếp vẫn vào được; trả lời Đang về mà không có ca nào để ghi thì chặn (Codex 996)")
+def _ve_hai_lan():
+	r = _r(None, "16:55")
+	la("trong ca, sau ca, quá 2 giờ", [_viec([r], x) for x in ("16:57", "17:20", "19:01")], [("ra", "L1", None), ("ra", "L1", None), ("phat_sinh", None, None)])
+	sang, chieu = _r(None, "11:55", gio_ra="12:00"), _r(name="L2", gio_vao="13:00", gio_ra="18:00")
+	la("tới giờ ca chiều thì vào ca chiều", _viec([sang, chieu], "12:30"), ("vao", "L2", None))
+	cd = _cd()
+	la("không hỏi lại đang đến hay đang về", ch.cau_hoi(cc.nut_cham([r], _t("16:57"), cd), [r], _t("16:57"), cd), None)
+	da_bu = _r(None, None, sua_vao=_t("08:00"))
+	la("quản lý đã điền giờ vào: lượt về vẫn ghi Ra ca", (cc.ca_quen_vao([da_bu], _t("17:00"), cd) or {}).get("name"), "L1")
+
+	def ve(ds, x):
+		try:
+			v, c, _n = cc.theo_y("quen_vao", *cc.chon_ca_cham(ds, _t(x), cd), ds, _t(x), cd)
+			return v, c["name"]
+		except cc.frappe.ValidationError as e:
+			return "tải lại màn" in str(e)
+	la("trả lời Đang về", [ve([_r()], "16:55"), ve([r], "16:57"), ve([], "16:57"), ve([_r()], "08:10")], [("ra", "L1"), ("ra", "L1"), True, True])
+
+
+@ca("v1022 giờ giao đơn chỉ là bằng chứng cho đúng ca: dừng ở lúc bắt đầu ca kế tiếp, không lấy đơn của ca tối cho ca sáng (Codex 996)")
+def _giao_dung_ca():
+	sang = _r("08:00", gio_ra="12:00")
+	toi = _r("18:05", name="L2", gio_vao="18:00", gio_ra="22:00")
+	som = _r("17:30", name="L2", gio_vao="18:00", gio_ra="22:00")
+	mai = _r(None, name="L3", ngay="2026-12-16")
+	k = lambda ds, r=sang: str(ch.het_bang_chung(r, ds))[5:16]
+	la("một ca: 16 giờ từ lúc vào", k([sang]), "12-16 00:00")
+	la("ca tối, vào ca tối sớm, ca tối chưa chấm", [k([sang, x]) for x in (toi, som, D(toi, vao_luc=None))], ["12-15 18:00", "12-15 17:30", "12-15 18:00"])
+	la("ca tối đã huỷ thì không tính", k([sang, D(toi, trang_thai=cc.HUY)]), "12-16 00:00")
+	la("ca trước không chặn ca sau, ca mai chặn ca tối", k([sang, toi, mai], toi), "12-16 08:00")
+
+
 @ca("v1022 câu hỏi trước khi ghi: số phút còn lại của ca, nửa ca đã qua mà chưa có giờ vào; ca phát sinh và người đang nghỉ thì không hỏi")
 def _cau_hoi():
 	def hoi(ds, x, **k):
