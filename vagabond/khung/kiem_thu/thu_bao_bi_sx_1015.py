@@ -144,3 +144,34 @@ def _loi_thieu():
 			cau = str(e)
 	la("nêu kho Sales", "kho Kho Sales Thử chưa đủ" in cau, True)
 	la("không đổ cho kho bếp", "Pastry" in cau, False)
+
+
+@ca("v1019 Codex PR 990 vòng 2: app đọc lệnh đã nộp trước bản này qua doc_lenh, dòng hộp ở kho bếp trả về kho nhận bánh để kiểm tồn và xin kho đúng kho; không lưu")
+def _doc_lenh():
+	def lenh(docstatus=1, fg=SALES, skip=1, wip=0, kho_hop=PASTRY_NL):
+		d = Doi(name="LSX-THU-9", docstatus=docstatus, fg_warehouse=fg, skip_transfer=skip, from_wip_warehouse=wip,
+			required_items=[Doi(item_code="MON00001", source_warehouse=PASTRY_NL),
+				Doi(item_code="BAOBI00001", source_warehouse=kho_hop)])
+		d.quyen, d.luu = [], []
+		d.check_permission = lambda q: d.quyen.append(q)
+		d.save = d.db_update = lambda *a, **k: d.luu.append(1)
+		d.as_dict = lambda: {"name": d.name, "required_items": [dict(item_code=x.item_code,
+			source_warehouse=x.source_warehouse) for x in d.required_items]}
+		return d
+
+	def doc(d):
+		with um.patch.object(B, "_bo_loc_bao_bi", lambda ma: _la), \
+				um.patch.object(frappe, "get_doc", lambda dt, ten: d, create=True):
+			return [x["source_warehouse"] for x in B.doc_lenh("LSX-THU-9")["required_items"]], d
+
+	kho, d = doc(lenh())
+	la("lệnh cũ: hộp về Kho Sales, bột giữ bếp", kho, [PASTRY_NL, SALES])
+	la("kiểm quyền đọc, không lưu", (d.quyen, d.luu), (["read"], []))
+	la("lệnh qua kho dở dang: giữ", doc(lenh(wip=1))[0], [PASTRY_NL, PASTRY_NL])
+	la("bánh nhập kho bếp: giữ", doc(lenh(fg=PASTRY_TP))[0], [PASTRY_NL, PASTRY_NL])
+	la("hộp người chọn kho khác: giữ", doc(lenh(kho_hop="Kho Khác Thử - TV"))[0], [PASTRY_NL, "Kho Khác Thử - TV"])
+	la("lệnh nháp: trả nguyên (hook lưu đã đặt)", doc(lenh(docstatus=0))[0], [PASTRY_NL, PASTRY_NL])
+	import os
+	js = open(os.path.join(os.path.dirname(B.__file__), "public", "js", "bep", "05-san-xuat.js"), encoding="utf-8").read()
+	la("màn sản xuất không còn đọc lệnh thẳng bằng frappe.client.get", "doctype: 'Work Order', name:" in js, False)
+	la("đọc qua doc_lenh", js.count("mfgDocLenh(") >= 6, True)

@@ -22,7 +22,13 @@ Hai chỗ, cùng một phép thuần `kho_bao_bi`:
   đụng, vì nguyên liệu lấy từ kho dở dang (`qua_kho_do_dang`, một nguồn với màn lệnh).
 - Hook phiếu chạy TRƯỚC hai hook chọn lô, mã thay thế (lo_hang) để chúng đọc tồn ở
   kho nhận bánh, không ở kho bếp.
+- `doc_lenh`: app /bep đọc lệnh qua hàm này (thay frappe.client.get). Lệnh đã nộp trước
+  bản này vẫn ghi kho bếp ở dòng bao bì; hàm trả lệnh với dòng bao bì đã theo cùng luật,
+  CHỈ trong bản đọc, không lưu gì, để bước kiểm tồn và phiếu xin kho tổng của app khớp
+  với kho phiếu sẽ trừ (Codex PR 990 vòng 2).
 """
+
+import frappe
 
 from vagabond.kho_san_xuat import bep_cua_kho
 
@@ -75,8 +81,6 @@ def doi_dong(dong, la_bao_bi, kho, o_kho, chi_kho_bep=False):
 
 def _bo_loc_bao_bi(cac_ma):
 	"""Hàm la_bao_bi cho một lượt: mã thuộc nhóm Bao bì hoặc nhóm con."""
-	import frappe
-
 	cac_ma = sorted({m for m in cac_ma if m})
 	if not cac_ma:
 		return lambda m: False
@@ -89,21 +93,38 @@ def _bo_loc_bao_bi(cac_ma):
 	return lambda m: cua.get(m) in nhom
 
 
-def lenh_dat_kho(doc, method=None):
-	"""Hook validate Work Order: dòng bao bì lấy từ kho nhập thành phẩm."""
-	if doc.docstatus != 0 or qua_kho_do_dang(doc.get("skip_transfer"), doc.get("from_wip_warehouse")):
-		return
+def _dat_kho_lenh(doc, chi_kho_bep):
+	"""Đặt kho dòng bao bì của một lệnh theo luật. Trả [(mã, kho cũ)]."""
+	if qua_kho_do_dang(doc.get("skip_transfer"), doc.get("from_wip_warehouse")):
+		return []
 	kho = kho_bao_bi(doc.get("fg_warehouse"))
 	dong = doc.get("required_items") or []
 	if not kho or not dong:
+		return []
+	return doi_dong(dong, _bo_loc_bao_bi([d.get("item_code") for d in dong]), kho, "source_warehouse",
+		chi_kho_bep=chi_kho_bep)
+
+
+def lenh_dat_kho(doc, method=None):
+	"""Hook validate Work Order: dòng bao bì lấy từ kho nhập thành phẩm."""
+	if doc.docstatus != 0:
 		return
-	doi_dong(dong, _bo_loc_bao_bi([d.get("item_code") for d in dong]), kho, "source_warehouse")
+	_dat_kho_lenh(doc, chi_kho_bep=False)
+
+
+@frappe.whitelist()
+def doc_lenh(ten):
+	"""App /bep đọc một lệnh sản xuất. Như frappe.client.get (cùng kiểm quyền đọc), thêm:
+	lệnh đã nộp mà dòng bao bì còn ở kho bếp thì bản trả về mang kho nhận bánh. Không lưu."""
+	doc = frappe.get_doc("Work Order", ten)
+	doc.check_permission("read")
+	if doc.docstatus == 1:
+		_dat_kho_lenh(doc, chi_kho_bep=True)
+	return doc.as_dict()
 
 
 def phieu_dat_kho(doc, method=None):
 	"""Hook before_validate Stock Entry Manufacture: dòng bao bì ở kho bếp về kho nhận bánh."""
-	import frappe
-
 	if doc.docstatus != 0 or (doc.get("purpose") or "") != "Manufacture":
 		return
 	dong = doc.get("items") or []

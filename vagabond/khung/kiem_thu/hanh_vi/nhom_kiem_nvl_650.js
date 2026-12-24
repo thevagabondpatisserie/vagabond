@@ -81,7 +81,9 @@ function theGioi(ton, tong, opt) {
     nowStamp: function () { return '2026-11-12 05:40:00'; },
     api: async function (m, a) {
       if (m === 'vagabond.kho_san_xuat.mon_tu_lam') return JSON.parse(a.ma).filter(function (c) { return c === 'C2'; });
-      if (m === 'frappe.client.get') {
+      // v1019: app đọc lệnh qua vagabond.bao_bi_sx.doc_lenh (đối số ten).
+      if (m === 'frappe.client.get' || m === 'vagabond.bao_bi_sx.doc_lenh') {
+        if (a.ten) a.name = a.ten;
         var w = lenh[a.name];
         return { name: a.name, qty: w.qty, docstatus: w.docstatus, production_item: w.code, bom_no: BOM[w.code].name,
           source_warehouse: w.src, fg_warehouse: w.src, stock_uom: 'Cái',
@@ -192,7 +194,7 @@ function theGioi(ton, tong, opt) {
   vm.createContext(the);
   ['inChunks', 'freshOf', 'mfgChiaSo', 'mfgHoanTatNhom', 'mfgHoanTatMot', 'mfgKiemNvlNhom', 'mfgPhanNvl', 'mfgCauThieuNhom',
     'mfgGhiLenh', 'mfgLaLoiThieuNvl', 'mfgDongXinCuaPhieu', 'mfgDongXinNhom', 'mfgHoiXinKhoTong', 'mfgGiuCuaLenh', 'mfgFreshPlan', 'mfgConLai', 'mfgChonLenhMo', 'mfgLenhChoTuLam',
-    'mfgRunFresh', 'mfgNvlCuaKe', 'mfgChipNvl', 'mfgKhoLenh', 'mfgCauThay'].forEach(function (t) {
+    'mfgRunFresh', 'mfgNvlCuaKe', 'mfgChipNvl', 'mfgKhoLenh', 'mfgCauThay', 'mfgDocLenh'].forEach(function (t) {
     var ma = layHam(SRC, t);
     if (ma) vm.runInContext(ma, the);
   });
