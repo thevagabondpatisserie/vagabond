@@ -26,6 +26,12 @@ Việc Sales / Quầy: Khách trả tiền đơn event thì bấm Ghi khách đ�
 Việc Kế toán / Thu mua: Mở Việc cần làm, dòng Đơn event: Thu mua bấm Đủ hàng; Kế toán bấm Đã kiểm và Ghi sổ phiếu thu. | Việc các bộ phận trên đơn event
 Việc Marketing: Đơn có in logo, thiệp thì bấm Giao brief thiết kế trên đơn. | Việc các bộ phận trên đơn event
 
+## v1023
+- Nối sao kê cho khoản hoàn cọc khách
+- Kế toán ghi sổ hoàn cọc khi TK cá nhân chưa nối sao kê
+Mới: Phiếu hoàn cọc có nút Nối sao kê, chọn được nhiều lệnh. Lệnh đã nối không còn hiện ở Sao kê quỹ tạm ứng, không hoàn ứng nhầm lần hai. | Nối sao kê cho khoản hoàn cọc khách
+Việc Kế toán / Thu mua: Mở phiếu hoàn cọc đã ghi sổ, bấm Nối sao kê, chọn các lệnh đã chuyển trả khách. Lần đầu chọn ô Tài khoản ngân hàng cá nhân Giám đốc trong Cài đặt. | Nối sao kê cho khoản hoàn cọc khách
+
 ## v1021
 - Tạo phiếu yêu cầu mua hàng
 - Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn

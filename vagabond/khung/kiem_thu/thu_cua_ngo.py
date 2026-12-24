@@ -692,7 +692,8 @@ CUA_NGO = {
 		"tim_tk_gd"],
 	# v851: hoàn cọc khách vào TK cá nhân Giám đốc. tao, huy, do_tien_ra, mo_form, chi_tiet,
 	# cac_ngan_hang kiểm vai bán hàng; ghi_so kiểm vai kế toán trong hàm.
-	"hoan_coc.py": ["cac_ngan_hang", "chi_tiet", "do_tien_ra", "ghi_so", "huy", "mo_form", "tao"],
+	"hoan_coc.py": ["bo_noi_sao_ke", "cac_ngan_hang", "chi_tiet", "do_tien_ra", "ghi_so", "huy", "mo_form",
+		"noi_sao_ke", "tao", "ung_vien_sao_ke"],
 	"thong_bao.py": ["dang_ky", "khoa_cong_khai", "tinh_hinh", "thu_gui"],
 	# v870: nhân viên nối Zalo riêng nhận tin việc; quản lý xem ai đã nối (kiểm quyền trong hàm).
 	"zalo_rieng.py": ["cua_toi", "danh_sach", "gui_thu", "lay_ma", "luu", "luu_link", "ngung", "nhac_chua_noi", "noi_bang_link", "xem_link"],
