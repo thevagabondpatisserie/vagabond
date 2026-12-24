@@ -70,7 +70,7 @@ def de_xuat_thanh_pham(mon, dich=None, nguon=None, ban=None, bep_con=None, da_mu
 	dich: {kho đích: số lệnh} của lệnh sản xuất ra món này từ NGAY_LSX
 	nguon: {kho nguyên liệu: số lệnh} trên các lệnh đó
 	ban: {kho: số dòng} hoá đơn bán SO_NGAY_BAN ngày qua
-	bep_con: [Bếp phụ trách của từng BTP trong công thức mặc định]
+	bep_con: [Bếp phụ trách của từng BTP trong công thức mặc định] (sau bước Quầy D1, xem ap)
 	da_mua: món từng được nhập mua (khi đó 307 có thể đúng, giữ)
 	Trả {"bep": ..., "kho": ..., "ly_do_bep": ..., "ly_do_kho": ...}; "kho": "" là bỏ 307.
 	"""
@@ -105,6 +105,13 @@ def de_xuat_thanh_pham(mon, dich=None, nguon=None, ban=None, bep_con=None, da_mu
 			elif kho == kho_goc and not da_mua:
 				ra.update(kho="", ly_do_kho="bo307")
 	return ra
+
+
+def bep_cac_con(cac_con, bep_moi=None):
+	"""THUẦN: bếp của từng BTP trong công thức, lấy bếp vừa điền ở bước Quầy D1 khi có
+	(Codex #981: dữ liệu đọc trước bước đó còn bếp cũ). cac_con: [(mã BTP, bếp lúc đọc)]."""
+	bep_moi = bep_moi or {}
+	return [bep_moi.get(con) or bep for con, bep in (cac_con or [])]
 
 
 def de_xuat_quay(ma, bep, kho_nguon_bom):
@@ -170,10 +177,10 @@ def doc_du_lieu(chi_ma=None):
 	bep_con = {}
 	if co_bep:
 		w, p = _loc("b.item", chi_ma)
-		for cha, bep in frappe.db.sql("""select b.item, ifnull(c.custom_bep_phu_trach, '')
+		for cha, con, bep in frappe.db.sql("""select b.item, bi.item_code, ifnull(c.custom_bep_phu_trach, '')
 				from `tabBOM` b join `tabBOM Item` bi on bi.parent=b.name join `tabItem` c on c.name=bi.item_code
 				where b.is_default=1 and b.is_active=1 and b.docstatus=1 and bi.item_code like 'BTP%%'{w}""".format(w=w), p):
-			bep_con.setdefault(cha, []).append(bep)
+			bep_con.setdefault(cha, []).append((con, bep))
 	quay = []
 	if co_bep:
 		w, p = _loc("i.name", chi_ma)
@@ -219,15 +226,18 @@ def ap(du, tat=TAT, chi_ma=None, moc=MOC_BANG, kho_goc=None):
 			continue
 		frappe.db.set_value("Item", ma, "disabled", 1, update_modified=False)
 		dem["tat"] += 1
+	bep_moi = {}
 	for q in du.get("quay") or []:
 		bep = de_xuat_quay(q["name"], q.get("bep"), q.get("kho_nguon"))
 		if bep and not (frappe.db.get_value("Item", q["name"], "custom_bep_phu_trach") or "").strip():
 			frappe.db.set_value("Item", q["name"], "custom_bep_phu_trach", bep, update_modified=False)
+			bep_moi[q["name"]] = bep
 			dem["quay"] += 1
 	for m in du.get("mon") or []:
 		ma = m["name"]
 		dx = de_xuat_thanh_pham(m, (du.get("dich") or {}).get(ma), (du.get("nguon") or {}).get(ma),
-			(du.get("ban") or {}).get(ma), (du.get("bep_con") or {}).get(ma), ma in (du.get("da_mua") or ()),
+			(du.get("ban") or {}).get(ma), bep_cac_con((du.get("bep_con") or {}).get(ma), bep_moi),
+			ma in (du.get("da_mua") or ()),
 			kho_goc)
 		if du.get("co_bep") and dx.get("bep") \
 				and not (frappe.db.get_value("Item", ma, "custom_bep_phu_trach") or "").strip():
@@ -236,8 +246,16 @@ def ap(du, tat=TAT, chi_ma=None, moc=MOC_BANG, kho_goc=None):
 		if "kho" not in dx or (dx["kho"] and not frappe.db.exists("Warehouse", dx["kho"])):
 			continue
 		cu = m.get("kho") or ""
-		for r in frappe.get_all("Item Default", filters={"parent": ma, "parenttype": "Item"},
-				fields=["name", "default_warehouse"], order_by="idx asc"):
+		dong = frappe.get_all("Item Default", filters={"parent": ma, "parenttype": "Item"},
+			fields=["name", "default_warehouse", "idx"], order_by="idx asc")
+		if not dong and not cu and dx["kho"]:
+			# Codex #981: thành phẩm chưa có dòng mặc định nào thì thêm dòng cho công ty của kho.
+			frappe.get_doc({"doctype": "Item Default", "parent": ma, "parenttype": "Item",
+				"parentfield": "item_defaults", "idx": 1, "default_warehouse": dx["kho"],
+				"company": frappe.db.get_value("Warehouse", dx["kho"], "company")}).db_insert()
+			dem["kho"] += 1
+			continue
+		for r in dong:
 			if (r.default_warehouse or "") != cu:
 				continue
 			frappe.db.set_value("Item Default", r.name, "default_warehouse", dx["kho"] or None,

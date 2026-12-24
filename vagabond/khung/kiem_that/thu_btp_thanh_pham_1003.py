@@ -113,3 +113,17 @@ def _ban_va_1003():
 	la("thành phẩm không làm không bán: bỏ 307", _kho(ba_307, ct), None)
 	la("thành phẩm kho người dùng chọn giữ", _kho(ba_rieng, ct), k_rieng)
 	la("chạy lại không đổi gì", (dem2["tat"], dem2["quay"], dem2["bep"], dem2["kho"], dem2["bo307"]), (0, 0, 0, 0, 0))
+	# Codex #981: thành phẩm chưa có dòng mặc định nào, kho đề xuất từ lệnh sản xuất: bản vá thêm
+	# dòng Item Default thật cho công ty của kho; mã mở và lưu lại được trên ERPNext.
+	ba_trong = _ma("BACF")
+	khong_nem("dựng " + ba_trong, lambda: _luu(_mon(ba_trong, ct, None)))
+	frappe.db.delete("Item Default", {"parent": ba_trong, "parenttype": "Item"})
+	with patch.object(V, "KHO_GOC", k307):
+		dem3 = V.ap({"co_bep": False, "mon": [{"name": ba_trong, "bep": "", "kho": None}],
+			"dich": {ba_trong: {k_rieng: 2}}}, tat=())
+	la("thêm một dòng kho", dem3["kho"], 1)
+	la("dòng mới đúng kho, công ty", _kho(ba_trong, ct), k_rieng)
+	d = frappe.get_doc("Item", ba_trong)
+	la("Item đọc được dòng mới", [(x.company, x.default_warehouse) for x in d.item_defaults], [(ct, k_rieng)])
+	d.description = "sửa mô tả thử 1003"
+	khong_nem("lưu lại mã có dòng mới", lambda: d.save(ignore_permissions=True))

@@ -247,9 +247,15 @@ class _DbAp:
 		return []
 
 
-def _ap(db, du, tat=()):
+def _ap(db, du, tat=(), them=None):
 	f = um.MagicMock()
 	f.db = db
+	f.db.get_value = lambda dt, ma, fld: "CT" if dt == "Warehouse" else _DbAp.get_value(db, dt, ma, fld)
+
+	class _Moi(Doi):
+		def db_insert(self):
+			(them if them is not None else []).append(dict(self))
+	f.get_doc = lambda d: _Moi(d)
 	f.get_all = lambda dt, filters=None, **k: [Doi(name=n, default_warehouse=w)
 		for n, (p, w) in sorted(db.dong.items()) if p == filters["parent"]]
 	with um.patch.dict("sys.modules", {"frappe": f}):
@@ -282,6 +288,26 @@ def _ap_hai_luot():
 	db = _DbAp({"BA-4": {"custom_bep_phu_trach": "Bếp Pastry"}}, {"D4": ("BA-4", "Kho Người Sửa - TV")}, kho_co={"Kho D1 - TV"})
 	_ap(db, {"co_bep": True, "mon": [{"name": "BA-4", "bep": "Bếp Pastry", "kho": K307}], "dich": {"BA-4": {"Kho D1 - TV": 1}}})
 	la("dòng kho người dùng vừa đổi thì giữ", db.dong["D4"], ("BA-4", "Kho Người Sửa - TV"))
+
+
+@ca("v1003 Codex #981: thành phẩm chưa có dòng mặc định thì thêm dòng; bếp thành phẩm suy từ BTP vừa điền Quầy D1 trong cùng lượt")
+def _codex_981():
+	db = _DbAp({"BA-5": {"custom_bep_phu_trach": "Bếp Pastry"}, "BA-6": {"custom_bep_phu_trach": ""},
+		"BTPN00002": {"custom_bep_phu_trach": ""}}, {}, kho_co={"Kho D1 - TV"})
+	them = []
+	dem = _ap(db, {"co_bep": True, "quay": [{"name": "BTPN00002", "bep": "", "kho_nguon": B.KHO_D1}],
+		"mon": [{"name": "BA-5", "bep": "Bếp Pastry", "kho": None}, {"name": "BA-6", "bep": "", "kho": "Kho X - TV"}],
+		"dich": {"BA-5": {"Kho D1 - TV": 3}}, "bep_con": {"BA-6": [("BTPN00002", ""), ("BTPB-X", "")]}}, them=them)
+	la("thêm đúng một dòng mặc định", [(x["parent"], x["parentfield"], x["company"], x["default_warehouse"]) for x in them],
+		[("BA-5", "item_defaults", "CT", "Kho D1 - TV")])
+	la("BA-6 nhận bếp Quầy D1 từ BTP vừa điền", db.mon["BA-6"]["custom_bep_phu_trach"], Q)
+	la("đếm", (dem["quay"], dem["bep"], dem["kho"]), (1, 1, 1))
+	la("bep_cac_con lấy bếp mới khi có", V.bep_cac_con([("A", "Bếp Lab"), ("B", "")], {"B": Q}), ["Bếp Lab", Q])
+	# Đã có dòng (dù kho khác) thì không thêm dòng thứ hai.
+	db = _DbAp({"BA-7": {"custom_bep_phu_trach": "x"}}, {"D7": ("BA-7", "Kho Riêng - TV")}, kho_co={"Kho D1 - TV"})
+	them = []
+	_ap(db, {"co_bep": True, "mon": [{"name": "BA-7", "bep": "x", "kho": None}], "dich": {"BA-7": {"Kho D1 - TV": 1}}}, them=them)
+	la("có dòng thì không thêm", them, [])
 
 
 @ca("v1003 danh sách tắt đúng 18 mã anh duyệt, không có 6 mã giữ; bản vá, hook đăng ký đúng chỗ")
