@@ -41,7 +41,7 @@ import json
 import frappe
 from frappe.utils import cint, flt
 
-from vagabond import mua_dich_vu
+from vagabond import dvt_mua, mua_dich_vu
 
 # BA HAM NAY DA DON SANG `minvoice_chung_tu` NGAY 16/09/2026 va nhap lai o
 # day de moi cho goi cu van chay. Ly do don: duong DUNG MOI o
@@ -135,8 +135,13 @@ def khoa_ten(ten):
 	Bỏ khoảng trắng thừa và hạ chữ thường. KHÔNG bỏ dấu, vì "Trân châu
 	khoai (ô long)" và "Trân châu khoai (khoai môn)" là hai món khác nhau
 	và nhập nhèm hai cái đó là gắn nhầm mã hàng.
+
+	Cắt đúng sức chứa của ô `ten_hang_ncc` ở CẢ HAI phía. Tên trên hoá đơn
+	điện tử có khi dài gần 200 ký tự, còn tên lưu trên chứng từ bị cắt ở 140;
+	so nguyên với cụt thì không bao giờ khớp, nên giá bị đổi lệch không kéo về
+	gốc được và mã người gắn không được nhớ (v1012).
 	"""
-	return " ".join(str(ten or "").strip().lower().split())
+	return " ".join(str(ten or "")[:dvt_mua.GIOI_HAN_TEN].strip().lower().split())
 
 
 def ten_ncc_cua_dong(d):
@@ -443,7 +448,13 @@ def ghim_lai_theo_goc(doc, g):
 		ma = str(d.get("item_code") or "").strip()
 		if not ma or doc.get("is_return") or d.get("pr_detail") or d.get("po_detail") or not x.get("dvt"):
 			continue
-		uom, he_so = mc.don_vi_theo_ma(ma, x.get("dvt"), (g.get("mst_doi_tac") or "").split("-")[0], x.get("ten"))
+		# Một dòng chưa khai quy đổi không được làm các dòng khác kẹt giá sai.
+		# `nan_quy_cach_tu_goc` ngay sau đó vẫn báo và vẫn chặn ghi sổ.
+		try:
+			uom, he_so = mc.don_vi_theo_ma(ma, x.get("dvt"), (g.get("mst_doi_tac") or "").split("-")[0], x.get("ten"))
+		except frappe.ValidationError:
+			frappe.clear_last_message()
+			continue
 		if nen_nan_don_vi(d.get("uom"), d.get("conversion_factor"), uom, he_so):
 			d.uom = uom
 			d.conversion_factor = he_so
@@ -484,11 +495,17 @@ def hoc_ma_hang(doc, g):
 			ten_goc.setdefault(khoa_ten(t), t[:140])
 	if not ten_goc:
 		return 0
+	# Một tên hoá đơn đã tách thành nhiều mã theo phiếu nhập (nến số 0, 1, 2)
+	# thì không mã nào trong đó là "mã của tên này". Học là tờ sau gắn bừa.
+	ma_theo_ten = {}
+	for d in doc.get("items") or []:
+		if str(d.get("item_code") or "").strip():
+			ma_theo_ten.setdefault(khoa_ten(ten_ncc_cua_dong(d)), set()).add(d.get("item_code"))
 	da = 0
 	for d in doc.get("items") or []:
 		ma = str(d.get("item_code") or "").strip()
 		ten = ten_goc.get(khoa_ten(ten_ncc_cua_dong(d)))
-		if not (ma and ten):
+		if not (ma and ten) or len(ma_theo_ten.get(khoa_ten(ten_ncc_cua_dong(d)), ())) > 1:
 			continue
 		cu = frappe.db.get_value(
 			"MInvoice NCC Map", {"supplier_mst": mst, "ten_ncc": ten}, "name"
@@ -589,6 +606,39 @@ def _dung_thue_tai_cho(doc, g):
 		})
 	doc.taxes_and_charges = ""
 	return tien_thue
+
+
+def _go_dong_phi_gia(doc, g):
+	"""Gỡ dòng "Phí khác" mà hoá đơn điện tử KHÔNG có. Trả True nếu đã gỡ.
+
+	Trước v1012, đơn giá bị điền đè lệch vài đồng là máy bù phần thiếu bằng
+	một dòng phí không mã hàng, dù đầu hoá đơn không có khoản phí nào. Dòng
+	đó làm tổng khớp, nên bước kéo giá về gốc không bao giờ chạy và tờ kẹt
+	"Thiếu mã hàng". Ở đây kéo giá về gốc trước, rồi mới gỡ dòng phí.
+
+	Chỉ gỡ khi: tên đúng dòng máy đặt, không mã hàng; đầu hoá đơn không có phí
+	ngoài thuế; và các dòng còn lại, sau khi kéo về gốc, khớp ĐÚNG tiền hàng.
+	Thiếu một điều kiện thì tờ giữ nguyên, kể cả đơn giá.
+	"""
+	if abs(mua_dich_vu.phi_ngoai_thue(g)) >= NGUONG:
+		return False
+	dong = list(doc.get("items") or [])
+	con = [d for d in dong if str(d.get("item_code") or "").strip()
+		or str(d.get("item_name") or "").strip() != mua_dich_vu.TEN_DONG_PHI]
+	if len(con) == len(dong) or not con:
+		return False
+	cac_o = ("qty", "rate", "price_list_rate", "discount_percentage", "discount_amount",
+		"margin_rate_or_amount", "uom", "conversion_factor")
+	cu = [(d, {o: d.get(o) for o in cac_o}) for d in con]
+	ghim_lai_theo_goc(doc, g)
+	tong = sum(flt(d.get("qty")) * flt(d.get("rate")) for d in con) - flt(doc.get("discount_amount"))
+	if mua_dich_vu.lech_qua_nguong(tong, muc_tieu_truoc_thue(g), NGUONG):
+		for d, o in cu:
+			for k, v in o.items():
+				d.set(k, v)
+		return False
+	doc.set("items", con)
+	return True
 
 
 def du_kien_tong(doc, g):
@@ -761,28 +811,40 @@ def dong_bo_luc_luu(doc, method=None):
 				phieu = _phieu_da_noi(doc)
 				_dung_dong_tai_cho(doc, g)
 				_noi_lai(doc, phieu)
-		nan_quy_cach_tu_goc(doc, g)
+		# TIỀN TRƯỚC, ĐƠN VỊ SAU (v1012). `nan_quy_cach_tu_goc` ném lỗi khi một
+		# dòng ghi đơn vị chưa khai quy đổi, và cả hook dừng ở đó. Để nó chạy
+		# trước thì một dòng "cái" chưa khai làm mọi dòng khác kẹt giá sai, tờ
+		# giữ luôn dòng phí giả.
 		muc_tieu = muc_tieu_truoc_thue(g)
+		da_ghim = 0
+		if muc_tieu:
+			if _go_dong_phi_gia(doc, g):
+				frappe.msgprint(
+					"Hoá đơn điện tử %s/%s không có khoản phí nào ngoài tiền hàng và thuế, "
+					"nên hệ thống bỏ dòng \"%s\" và lấy lại đúng đơn giá trên hoá đơn. "
+					"Tổng tiền giữ nguyên."
+					% (g.get("ky_hieu") or "", g.get("so_hd") or "", mua_dich_vu.TEN_DONG_PHI),
+					title="Giữ đúng số hoá đơn điện tử", indicator="orange",
+				)
+			# BƯỚC NHẸ TRƯỚC KHI TÍNH TỚI DỰNG LẠI. Kéo số lượng và đơn giá của
+			# từng dòng về đúng bản gốc mà không thay dòng nào. Đủ để chữa ca
+			# hay gặp nhất - gắn mã hàng xong ERPNext lấy giá bảng điền đè - mà
+			# không đụng tới mã hàng, đơn vị hay liên kết phiếu nhập của người.
+			if mua_dich_vu.lech_qua_nguong(_tong_dong_hien_tai(doc), muc_tieu, NGUONG):
+				da_ghim = ghim_lai_theo_goc(doc, g)
+		nan_quy_cach_tu_goc(doc, g)
 		if not muc_tieu:
 			return
 		if not mua_dich_vu.lech_qua_nguong(_tong_dong_hien_tai(doc), muc_tieu, NGUONG):
-			return
-		# BƯỚC NHẸ TRƯỚC KHI TÍNH TỚI DỰNG LẠI. Kéo số lượng và đơn giá của
-		# từng dòng về đúng bản gốc mà không thay dòng nào. Đủ để chữa ca
-		# hay gặp nhất - gắn mã hàng xong ERPNext lấy giá bảng điền đè - mà
-		# không đụng tới mã hàng, đơn vị hay liên kết phiếu nhập của người.
-		da_ghim = ghim_lai_theo_goc(doc, g)
-		if da_ghim and not mua_dich_vu.lech_qua_nguong(
-			_tong_dong_hien_tai(doc), muc_tieu, NGUONG
-		):
-			frappe.msgprint(
-				"Số lượng và đơn giá vừa bị đổi lệch khỏi hoá đơn điện tử %s/%s, "
-				"là số nhà cung cấp đã gửi cơ quan thuế, nên hệ thống kéo lại "
-				"đúng bản gốc trong lần lưu này. Mã hàng và phiếu nhập đã nối "
-				"trên tờ vẫn giữ nguyên."
-				% (g.get("ky_hieu") or "", g.get("so_hd") or ""),
-				title="Giữ đúng số hoá đơn điện tử", indicator="orange",
-			)
+			if da_ghim:
+				frappe.msgprint(
+					"Số lượng và đơn giá vừa bị đổi lệch khỏi hoá đơn điện tử %s/%s, "
+					"là số nhà cung cấp đã gửi cơ quan thuế, nên hệ thống kéo lại "
+					"đúng bản gốc trong lần lưu này. Mã hàng và phiếu nhập đã nối "
+					"trên tờ vẫn giữ nguyên."
+					% (g.get("ky_hieu") or "", g.get("so_hd") or ""),
+					title="Giữ đúng số hoá đơn điện tử", indicator="orange",
+				)
 			return
 		nen, vi_sao = dung_lai_co_loi_khong(doc, g)
 		if not nen:

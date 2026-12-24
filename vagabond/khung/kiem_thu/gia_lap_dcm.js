@@ -35,6 +35,7 @@ function cat(ten) {
 
 const ghi = { html: [], footer: [], api: [], api_args: [] };
 const phanTu = {};
+let khungMoi = null;
 function taoEl(id) {
   return phanTu[id] || (phanTu[id] = { id: id, innerHTML: '', onclick: null, addEventListener: function () {} });
 }
@@ -47,7 +48,7 @@ const ctx = {
   frame: function (title, body, opt) {
     ghi.html.push(body);
     if (opt && opt.footer) ghi.footer.push(opt.footer);
-    return { onclick: null, addEventListener: function () {} };
+    return (khungMoi = { onclick: null, addEventListener: function () {} });
   },
   api: async function (method, args) {
     ghi.api.push(method);
@@ -79,9 +80,17 @@ vm.runInContext(man, ctx);
   await new Promise(function (r) { setTimeout(r, 20); });
   if (bamNut) {
     Object.keys(datTruoc).forEach(function (k) { vm.runInContext(k + ' = ' + JSON.stringify(datTruoc[k]) + ';', ctx); });
+    /* v1012: nút trong bảng so sánh bắt bằng uỷ quyền, viết "data-abc=giá trị". */
+    const uy = /^(data-[a-z]+)=(.*)$/.exec(bamNut);
+    if (uy) {
+      if (taoEl('dcmSs').innerHTML.indexOf(uy[1] + '="' + uy[2] + '"') < 0) throw new Error('man khong ve nut ' + bamNut);
+      const o = { getAttribute: function (a) { return a === uy[1] ? uy[2] : null; } };
+      await khungMoi.onclick({ target: { closest: function (c) { return c === '[' + uy[1] + ']' ? o : null; } } });
+    } else {
     const nut = taoEl(bamNut);
     if (!nut.onclick) throw new Error('nut ' + bamNut + ' khong co onclick');
     await nut.onclick();
+    }
     await new Promise(function (r) { setTimeout(r, 20); });
   }
   process.stdout.write(JSON.stringify({

@@ -23,6 +23,13 @@ Mới: Lúc nhập kho, Kho thấy hàng giao cho bộ phận nào và báo đư
 Việc Bếp / Kho: Hàng có vấn đề thì chạm loại vấn đề ở mục Hàng hoá có vấn đề gì không trước khi xác nhận nhập kho. | Báo hàng có vấn đề lúc nhận: móp, thiếu, đóng chung
 Mới: Mùa vừa bán xong có thẻ Tổng kết ở Kiểm bánh theo mùa để họp rút kinh nghiệm. | Tổng kết mùa vụ: hàng có vấn đề, về trễ, còn dư
 
+## v1012
+- Hoá đơn gộp nhiều mã vào một dòng
+- Vì sao không nối được phiếu nhập kho vào hoá đơn
+Mới: Hoá đơn gộp nhiều mã vào một dòng (nến số 0, 1, 2 ghi chung) thì màn Đối chiếu mua có nút tách dòng theo phiếu nhập và nối luôn, tổng tiền giữ nguyên. | Hoá đơn gộp nhiều mã vào một dòng
+Mới: Hoá đơn không có phí thì không còn tự sinh dòng Phí khác theo hoá đơn; tờ nháp đang dính thì lưu lại là hết. | Vì sao không nối được phiếu nhập kho vào hoá đơn
+Việc Kế toán / Thu mua: Mở lại các tờ nháp đang có dòng Phí khác theo hoá đơn mà hoá đơn gốc không ghi phí, bấm nối phiếu lại là dòng đó tự hết. | Vì sao không nối được phiếu nhập kho vào hoá đơn
+
 ## v1011
 - Tải lại màn đang xem
 - Tải lại app khi có bản mới
