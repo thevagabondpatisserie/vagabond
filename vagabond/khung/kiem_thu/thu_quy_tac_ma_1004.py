@@ -48,7 +48,7 @@ def _loai():
 def _ten_dung():
 	for nhom, ds in (
 		(CC, ("Khuôn ring 16 x 6 cm", "Khuôn chữ nhật 26,3 x 6,3 x 3 cm", "Khuôn con gấu lớn", "Bếp từ công nghiệp 3,5 kW", "Máy lạnh âm trần 2,5 HP",
-			"Lò nướng xoay 10 khay", "Dù lệch tâm 3 x 3 m", "Lõi lọc nước XQ 110", "Lõi lọc nước XQ110", "Túi hút chân không 30x40cm", "Tấm giữ lạnh GN 1/1",
+			"Lò nướng xoay 10 khay", "Dù lệch tâm 3 x 3 m", "Lõi lọc nước XQ 110", "Lõi lọc nước XQ110", "Túi hút chân không 30x40cm", "Khuôn ring 16cmx6cm", "Khuôn ring 16cm×6cm", "Tấm giữ lạnh GN 1/1",
 			"Găng tay cao su size L", "Nến sinh nhật số 5", "Cồn thực phẩm 70 độ", "Bình bơm dung dịch sát khuẩn", "Gói hút ẩm 1 gram", "Đèn led 7 W")),
 		(BB, ("Hộp 4 bánh entremet", "Ly giấy 420 ml", "Hộp con Tết 2027", "Hộp bánh kem ribbon lớn")),
 		(VP, ("Giấy in A4", "Pin AAA", "Pin CR2032", "Kim bấm số 10", "Decal in tem 40 x 30 mm")),
@@ -95,10 +95,27 @@ def _cung_loai():
 		("Khuôn ring 16 x 6 cm", "Khuôn ring 160 x 6 mm", False), ("Khuôn 26,3 x 6 cm", "Khuôn 263 x 60 mm", True),
 		("Xô 5 lít", "Xô 5000ml", True), ("Xô 5 lít", "Xô 5.000 ml", True), ("Xô 5 lít", "Xô 5 kg", False),
 		("Bếp từ 3,5 kW", "Bếp từ 3500W", True), ("Gói hút ẩm 1 kg", "Gói hút ẩm 1000 gram", True), ("Dù 3 x 3 m", "Dù 300 x 300 cm", True),
+		("Khuôn ring 16cmx6cm", "Khuôn ring 160x60mm", True), ("Khuôn ring 16cmx6cm", "Khuôn ring 16x6mm", False),
+		("Khuôn ring 16cm×6cm", "Khuôn ring 160 mm * 60 mm", True), ("Khuôn ring 16CM X 6CM", "Khuôn ring 16 x H6 cm", True),
+		("Khuôn hộp 30cmx11cmx8cm", "Khuôn hộp 300x110x80mm", True), ("Khuôn hộp 30x11cmx8", "Khuôn hộp 30 x 11 x 8 cm", True),
+		("Khuôn hộp 30cmx11cmx8cm", "Khuôn hộp 30cmx11cmx6cm", False), ("Khuôn 26,3cmx6,3cm", "Khuôn 263x63mm", True),
 		("Khuôn ring 16", "Khuôn ring 16 cm", True), ("Khuôn ring 16 x 16 cm", "Khuôn ring 16 cm", False),
 		("Tủ đông 2 cánh", "Tủ đông 4 cánh", False), ("Nến sinh nhật số 1", "Nến sinh nhật số 2", False),
 	):
 		la("%s / %s" % (a, b), (qt.cung_loai(a, b), qt.cung_loai(b, a)), (mong, mong))
+
+
+@ca("v1004 mọi cách viết của một kích thước (dấu nhân, khoảng trắng, mm, cm, dm) đều là một cỡ, và đều là tên hợp lệ")
+def _cach_viet():
+	def viet(so, dv):
+		return ["Khuôn ring " + k for x in ("x", " x ", "X", "*", "×", " × ", "x ") for k in (
+			x.join(d + dv for d in so), x.join(d + " " + dv for d in so), x.join(so) + dv, x.join(so) + " " + dv)]
+	for cm, mm, dm_, khac in (
+		(("16", "6"), ("160", "60"), ("1,6", "0,6"), ("16", "7")), (("30", "11", "8"), ("300", "110", "80"), ("3", "1.1", "0.8"), ("30", "11", "6"))):
+		mot = viet(cm, "cm") + viet(mm, "mm") + viet(dm_, "dm")
+		la("tên hợp lệ", [t for t in mot if qt.loi_ten(CC, t)], [])
+		la("cùng cỡ", [(a, b) for a in mot for b in mot if not qt.cung_loai(a, b)][:5], [])
+		la("khác cỡ", [(a, b) for a in mot for b in viet(khac, "cm") + viet(cm, "mm") if qt.cung_loai(a, b)][:5], [])
 
 
 def _m(ma, ten, nhom=CC, tat=0):

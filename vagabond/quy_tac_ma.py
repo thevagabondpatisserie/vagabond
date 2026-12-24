@@ -85,7 +85,7 @@ def loai(nhom, ten):
 
 def _ky_hieu(ten):
 	"""THUẦN: chữ trông như model máy (có cả chữ và số, từ 4 ký tự), không phải cỡ đo."""
-	for w in re.split(r"[\s,;()]+", ten):
+	for w in re.split(r"[\s,;()]+", _tach_nhan(ten)):
 		w = w.strip(".-/")
 		if len(w) < 4 or not re.search(r"\d", w) or not re.search(r"[^\W\d_]", w):
 			continue
@@ -113,7 +113,7 @@ def loi_ten(nhom, ten, ds_hang=(), moi=True):
 	moi=False (sửa tên mã cũ): không đòi kích thước khuôn, năm của mẫu mùa, vì mã cũ có thể
 	không còn chỗ tra."""
 	l = loai(nhom, ten)
-	t = " ".join(str(ten or "").split())
+	t = " ".join(str(ten or "").replace("×", "x").split())
 	if not l or not t:
 		return []
 	loi = []
@@ -155,7 +155,15 @@ _QUY_VE = {
 	"w": ("cong suat", 1), "kw": ("cong suat", 1000),
 }
 _SO = r"\d+(?:[.,]\d+)?"
-_RE_DO = re.compile(r"(%s)\s*((?!x\s*\d)[a-z]+)?((?:\s*[x*]\s*%s\s*(?:%s)?\b)*)" % (_SO, _SO, "|".join(sorted(_QUY_VE, key=len, reverse=True))))
+_DV_DO = "|".join(sorted(_QUY_VE, key=len, reverse=True))
+# Dấu nhân viết liền kiểu nào cũng tách ra trước: "16cmx6cm", "16x6cm", "16 cm*H6 cm".
+_RE_NHAN = re.compile(r"(\d)\s*(%s)?\s*[x*]\s*(?:phi|[hdrwl])?\s*(?=\d)" % _DV_DO, re.IGNORECASE)
+_RE_DO = re.compile(r"(%s)(?:\s*(?!x\b)([a-z]+))?((?: x %s(?:\s*(?:%s)\b)?)*)" % (_SO, _SO, _DV_DO))
+
+
+def _tach_nhan(t):
+	"""THUẦN: "16cmx6cm" ra "16cm x 6cm"."""
+	return _RE_NHAN.sub(lambda m: "%s%s x " % (m.group(1), m.group(2) or ""), t)
 
 
 def _so(chu):
@@ -170,7 +178,7 @@ def _doc_co(dau):
 	co = []
 
 	def thay(m):
-		cap = re.findall(r"(%s)\s*([a-z]*)" % _SO, re.sub(r"[x*]\s*(?=\d)", " ", m.group(0)))
+		cap = re.findall(r"(%s)\s*([a-z]*)" % _SO, m.group(0).replace(" x ", " "))
 		dv = [d if d in _QUY_VE else "" for _s, d in cap]
 		chung = next((d for d in reversed(dv) if d), "")
 		for (so, _d), d in zip(cap, dv):
@@ -178,7 +186,7 @@ def _doc_co(dau):
 			co.append((loai_do, round(_so(so) * nhan, 2), _so(so)))
 		# Chữ sau số mà không phải đơn vị đo ("4 cánh") thì trả lại cho phần chữ.
 		return " " + " ".join(d for _s, d in cap if d and d not in _QUY_VE) + " "
-	con = _RE_DO.sub(thay, dau)
+	con = _RE_DO.sub(thay, _tach_nhan(dau))
 	return co, con
 
 
@@ -186,7 +194,7 @@ def _tach_co(ten):
 	"""THUẦN: (chữ, cỡ) của đoạn đầu tên. Cỡ gồm số đo, size chữ và lớn, nhỏ."""
 	from vagabond.danh_muc import khong_dau
 	dau = next((d for d in _RE_PHAY.split(str(ten or "")) if d.strip()), "")
-	dau = khong_dau(dau).lower()
+	dau = khong_dau(dau).lower().replace("×", "x")
 	co = [("chu", w, w) for w in re.findall(r"\bsize\s+([a-z]+)\b", dau)]
 	dau = re.sub(r"\bsize\b(?:\s+[a-z]+\b)?", " ", dau)
 	so_do, dau = _doc_co(dau)
