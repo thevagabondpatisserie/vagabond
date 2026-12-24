@@ -517,7 +517,7 @@ def _():
 	la("gửi lên máy chủ đúng tên ngân hàng", kq.get("gui_ngan_hang"), "TCB - Ngân hàng thử B")
 
 
-@ca("v1019 dòng sao kê nối được: đúng TK cá nhân Giám đốc, tiền ra, không lớn hơn số hoàn, phải lấy trọn dòng")
+@ca("v1023 dòng sao kê nối được: đúng TK cá nhân Giám đốc, tiền ra, không lớn hơn số hoàn, phải lấy trọn dòng")
 def _():
 	tk_gd = {"MB GD"}
 	g = {"bank_account": "MB GD", "withdrawal": 3000000}
@@ -543,7 +543,7 @@ HAI_DONG = (("BT-1", 3000000), ("BT-2", 2000000))
 DONG_GUI = '[{"name":"BT-1","phan_bo":3000000},{"name":"BT-2","phan_bo":2000000}]'
 
 
-@ca("v1019 dòng đã nối phiếu hoàn cọc thì màn hoàn ứng coi là đã có chủ, đủ mọi dòng, kể cả phiếu cũ chỉ có một mã")
+@ca("v1023 dòng đã nối phiếu hoàn cọc thì màn hoàn ứng coi là đã có chủ, đủ mọi dòng, kể cả phiếu cũ chỉ có một mã")
 def _():
 	from vagabond import ho_so_tt
 
@@ -559,7 +559,7 @@ def _():
 			la("nguồn chung của Sao kê quỹ tạm ứng và tìm giao dịch", ho_so_tt._gd_da_gom(), {"FT-MAU", "BT-1", "BT-2", "BT-9"})
 
 
-@ca("v1019 khoản hoàn ứng trỏ vào lệnh chuyển trả cọc thì bị chặn, nêu phiếu hoàn cọc")
+@ca("v1023 khoản hoàn ứng trỏ vào lệnh chuyển trả cọc thì bị chặn, nêu phiếu hoàn cọc")
 def _():
 	from vagabond import bo_sao_ke_db as bs
 	from vagabond import hoan_ung_noi_bo as hu
@@ -639,7 +639,7 @@ def _phieu(**k):
 		vgb_bo_sao_ke=None, canh_bao=""), **k)
 
 
-@ca("v1019 nối sao kê: phiếu chờ chuyển thì ghi sổ luôn; phiếu đã ghi sổ thì chỉ giữ dòng, KHÔNG lập thêm bút toán")
+@ca("v1023 nối sao kê: phiếu chờ chuyển thì ghi sổ luôn; phiếu đã ghi sổ thì chỉ giữ dòng, KHÔNG lập thêm bút toán")
 def _():
 	p = _phieu()
 	v, cac = _canh_noi(p)
@@ -664,7 +664,7 @@ def _():
 	la("trạng thái đọc sau khoá: không ghi sổ, không kéo lùi", (v["so"], "trang_thai" in v["ghi"][0]), ([], False))
 
 
-@ca("v1019 nối sao kê bị chặn: không phải kế toán, chưa khai TK, phiếu huỷ, huỷ đua, đã nối dòng khác; bấm lại thì trả trùng")
+@ca("v1023 nối sao kê bị chặn: không phải kế toán, chưa khai TK, phiếu huỷ, huỷ đua, đã nối dòng khác; bấm lại thì trả trùng")
 def _():
 	def thu(phieu, tim, **k):
 		v, cac = _canh_noi(phieu, **k)
@@ -682,7 +682,7 @@ def _():
 	la("bấm lại cùng các dòng", (loi, kq.get("trung"), v["giu"], v["ghi"]), ("", 1, [], []))
 
 
-@ca("v1019 nối được nhưng ghi sổ hỏng: dòng vẫn được giữ, trả câu lỗi và lưu cảnh báo trên phiếu")
+@ca("v1023 nối được nhưng ghi sổ hỏng: dòng vẫn được giữ, trả câu lỗi và lưu cảnh báo trên phiếu")
 def _():
 	import sys
 
@@ -708,7 +708,7 @@ def _():
 	la("nhả khoá khách trước khi ghi sổ", v["khoa"], ["lay", "nha"])
 
 
-@ca("v1019 bỏ nối: trả dòng về sao kê; phiếu đã ghi sổ giữ nguyên trạng thái; phiếu chưa ghi sổ về Chờ chuyển")
+@ca("v1023 bỏ nối: trả dòng về sao kê; phiếu đã ghi sổ giữ nguyên trạng thái; phiếu chưa ghi sổ về Chờ chuyển")
 def _():
 	for tt, sau in ((hc.TT_GHI_SO, hc.TT_GHI_SO), (hc.TT_DA_CHUYEN, hc.TT_CHO)):
 		p = _phieu(trang_thai=tt, gd_ra="BT-1", vgb_bo_sao_ke=_bo(*HAI_DONG))
@@ -723,7 +723,7 @@ def _():
 	dung("không phải kế toán thì chặn", "Chỉ kế toán" in loi and not v["luu"])
 
 
-@ca("v1019 máy thấy tiền ra nhưng dòng đã nằm ở hồ sơ hoàn ứng: không ghi sổ hoàn cọc, để cảnh báo cho kế toán")
+@ca("v1023 máy thấy tiền ra nhưng dòng đã nằm ở hồ sơ hoàn ứng: không ghi sổ hoàn cọc, để cảnh báo cho kế toán")
 def _():
 	p = _phieu(name="HC-2026-00001", creation="2026-12-16 10:00:00")
 	v, cac = _canh_noi(p)
@@ -739,7 +739,7 @@ def _():
 	dung("cảnh báo nêu hồ sơ đang dùng", "APP-MAU" in p["canh_bao"])
 
 
-@ca("v1019 màn Phiếu hoàn cọc: bấm Nối sao kê, chọn hai lệnh, gửi đúng hai dòng; bỏ nối; người không phải kế toán không có nút")
+@ca("v1023 màn Phiếu hoàn cọc: bấm Nối sao kê, chọn hai lệnh, gửi đúng hai dòng; bỏ nối; người không phải kế toán không có nút")
 def _():
 	import json
 	import shutil
@@ -749,13 +749,13 @@ def _():
 	if not shutil.which("node"):
 		dung("máy kiểm có node", False)
 		return
-	js = Path(hc.__file__).parent / "khung" / "kiem_thu" / "hanh_vi" / "hoan_coc_noi_sao_ke_1019.js"
+	js = Path(hc.__file__).parent / "khung" / "kiem_thu" / "hanh_vi" / "hoan_coc_noi_sao_ke_1023.js"
 	r = subprocess.run(["node", str(js)], capture_output=True, text=True, timeout=60)
 	dung("node chạy đạt: " + (r.stdout + r.stderr)[-900:], r.returncode == 0)
 	la("đủ ca, không ca hỏng", json.loads(r.stdout.strip().splitlines()[-1]) if r.returncode == 0 else None, {"dat": 8, "hong": 0})
 
 
-@ca("v1019 huỷ: đã chuyển trả một phần, lệnh mang mã phiếu, thì không cho huỷ")
+@ca("v1023 huỷ: đã chuyển trả một phần, lệnh mang mã phiếu, thì không cho huỷ")
 def _():
 	ds = [{"name": "BT-1", "withdrawal": 2000000, "description": "HOAN COC HC202600001", "bank_account": "MB GD", "date": "2026-12-16"}]
 	la("lệnh một phần có mã thì chặn", (hc.gd_chan_huy(ds, 5000000, "HC-2026-00001") or {}).get("name"), "BT-1")
@@ -773,7 +773,7 @@ def _():
 	la("không huỷ", hoi, [])
 
 
-@ca("v1019 sao kê về sau khi ghi sổ bằng ảnh: các lệnh mang mã cộng đủ thì máy tự nối, không ghi sổ thêm; thiếu, sai TK thì để kế toán")
+@ca("v1023 sao kê về sau khi ghi sổ bằng ảnh: các lệnh mang mã cộng đủ thì máy tự nối, không ghi sổ thêm; thiếu, sai TK thì để kế toán")
 def _():
 	def g(ten, tien, tk="MB GD"):
 		return {"name": ten, "withdrawal": tien, "description": "HOAN COC HC202600001", "bank_account": tk, "date": "2026-12-16"}
@@ -799,7 +799,7 @@ def _():
 		la("%s: không tự nối" % ten, (kq, v["ghi"], v["so"]), (False, [], []))
 
 
-@ca("v1019 nhắc phiếu hoàn cọc chưa nối: ở TK Giám đốc, hoặc khi chưa khai TK; không nhắc ở TK người khác")
+@ca("v1023 nhắc phiếu hoàn cọc chưa nối: ở TK Giám đốc, hoặc khi chưa khai TK; không nhắc ở TK người khác")
 def _():
 	fr = NS(get_all=lambda *a, **k: [D(name="HC-1", khach="KH", ten_khach="Công ty Mẫu", so_tien=5000000, trang_thai=hc.TT_GHI_SO)])
 	for tk_gd, tk_, so, kt in (({"MB GD"}, "MB GD", 1, 1), ({"MB GD"}, "OCB NV", 0, 1), (set(), "OCB NV", 1, 1), ({"MB GD"}, "MB GD", 1, 0)):

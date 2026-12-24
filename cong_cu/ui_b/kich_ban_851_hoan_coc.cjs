@@ -28,7 +28,7 @@ function so(cho) {
       { loai: 'nap', ngay: '2026-12-07', chung_tu: 'ACC-JV-2026-00031', doctype: 'Journal Entry', so: 17760000,
         ghi_chu: 'Tài khoản cá nhân Giám đốc', trang_thai: 'Đã ghi sổ', cho: 0 }]) } };
 }
-/* v1019: khoản hoàn chuyển làm hai lệnh. */
+/* v1023: khoản hoàn chuyển làm hai lệnh. */
 function lenh(ma, tien, them) {
   return Object.assign({ name: ma, date: '2026-12-16', tien: tien, con_lai: tien, bank_account: 'TK mẫu', nhan_ngan_hang: 'MB · cá nhân Giám đốc',
     mo_ta: 'CONG TY MAU HOAN TIEN COC', reference_number: 'FT-MAU-' + ma, dung_duoc: 1, khop_ma: 0, dung_tien: 0 }, them || {});

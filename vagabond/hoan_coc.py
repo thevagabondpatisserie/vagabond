@@ -37,7 +37,7 @@ LUỒNG
    hoàn, nên hoá đơn sau không cấn lại được phần đó. Báo nhóm Sales, không
    kèm số tiền, số tài khoản.
 
-5. Nối sao kê (v1019, kế toán báo 24/12/2026: đã hoàn cọc mà màn Sao kê quỹ
+5. Nối sao kê (v1023, kế toán báo 24/12/2026: đã hoàn cọc mà màn Sao kê quỹ
    tạm ứng vẫn bày hai lệnh chuyển trả): kế toán chọn một hay nhiều dòng tiền
    ra trên TK cá nhân Giám đốc cho phiếu (`noi_sao_ke`), trước hoặc sau khi
    ghi sổ. Phiếu giữ các dòng đó bằng bộ sao kê chung (`bo_sao_ke_db`), nên
@@ -215,7 +215,7 @@ def dong_mang_ma(ds_gd, so_tien, ten, da_dung=()):
 def gd_chan_huy(ds_gd, so_tien, ten, da_dung=()):
 	"""Dòng sao kê tiền ra mang mã phiếu, chưa phiếu khác dùng, từ BẤT KỲ tài khoản
 	nào: có thì không cho huỷ yêu cầu (Codex #819 vòng 2 P1). Kể cả mới chuyển một
-	phần (v1019): khách đã nhận tiền mà huỷ thì phần cọc đó lại trừ vào đơn sau. THUẦN."""
+	phần (v1023): khách đã nhận tiền mà huỷ thì phần cọc đó lại trừ vào đơn sau. THUẦN."""
 	hop = dong_mang_ma(ds_gd, so_tien, ten, da_dung)
 	return hop[0] if hop else None
 
@@ -626,7 +626,7 @@ def _gd_ung_vien(d, mot_phan=False):
 
 
 def _dong_giu(r):
-	"""Tên các dòng sao kê một phiếu đang giữ: bộ đã nối, phiếu trước v1019 chỉ có gd_ra."""
+	"""Tên các dòng sao kê một phiếu đang giữ: bộ đã nối, phiếu trước v1023 chỉ có gd_ra."""
 	from vagabond.bo_sao_ke import doc_bo
 
 	ds = [d["name"] for d in doc_bo(r.get("vgb_bo_sao_ke"))["dong"]]

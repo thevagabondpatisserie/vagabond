@@ -1873,7 +1873,7 @@ async function huLaySepay(taiKhoan) {
   go(function () { return scrHuSepay(kq); });
 }
 
-/* v1019: phiếu hoàn cọc chưa nối thì lệnh trả khách còn lẫn trong danh sách hoàn ứng. */
+/* v1023: phiếu hoàn cọc chưa nối thì lệnh trả khách còn lẫn trong danh sách hoàn ứng. */
 function huMoHoanCoc(kq) {
   var ds = kq.hoan_coc_cho.phieu;
   function mo(ma) { kq.doc_lai = 1; hcMo = ma; go(scrPhieuHoanCoc); }

@@ -408,7 +408,9 @@ doc_events = {
 		],
 		# v930 (anh Việt họp Kho 21/12/2026): món còn đơn cũ quá hẹn chưa giao thì
 		# nhắc khi ghi sổ đơn mới, mọi đường lập đơn; KHÔNG chặn (don_mua_cho.py).
-		"before_submit": ["vagabond.he_so_chung_tu.kiem", "vagabond.don_mua_cho.chan_dat_trung"],
+		"before_submit": ["vagabond.he_so_chung_tu.kiem",
+			# v1021: hãng ngoài danh sách được mua thì nhắc, không chặn.
+			"vagabond.hang_duoc_mua.nhac_don_mua", "vagabond.don_mua_cho.chan_dat_trung"],
 	},
 	# Tu chon lo cho nguyen lieu bi tru. Xem dau tep lo_hang.py: bep khong
 	# the go so lo tren dien thoai, va ba luong khac nhau cua app cung sinh
@@ -480,7 +482,9 @@ doc_events = {
 		# v930: tích Hàng cân thì đơn vị mua mặc định về Kg (hang_can.py).
 		"vagabond.hang_can.kiem_mon",
 		# v992: chặn mã trùng ở mọi cửa tạo, kể cả Desk (ma_trung.py).
-		"vagabond.ma_trung.kiem_mon"]},
+		"vagabond.ma_trung.kiem_mon",
+		# v1021: ô Đã gom vào mã trỏ đúng mã chung đang dùng (hang_duoc_mua.py).
+		"vagabond.hang_duoc_mua.kiem_mon"]},
 	# Nguyen lieu thay the: may soat cap va dien cac o cot ngay luc luu.
 	# Chi la o tro giup, hong thi ghi Error Log chu KHONG chan ai luu.
 	"Item Alternative": {"validate": "vagabond.nvl_thay_the.khi_luu"},
@@ -495,6 +499,8 @@ doc_events = {
 	# (Pending -> Ordered) SAU khi da ghi so, va do la luc phai go viec ra
 	# khoi hop cua thu mua.
 	"Material Request": {
+		# v1021: xin mua mang mã theo hãng thì về mã chung, mọi cửa lập phiếu.
+		"before_validate": "vagabond.hang_duoc_mua.ve_ma_chung",
 		# v930: phiếu xin mua món hàng cân theo Kg/Gram (hang_can.py).
 		"validate": ["vagabond.he_so_chung_tu.kiem", "vagabond.hang_can.kiem"],
 		"before_submit": "vagabond.he_so_chung_tu.kiem",

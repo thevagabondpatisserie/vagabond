@@ -742,7 +742,15 @@ function nhpNhac(x) {
 
 /* v991: hãng và quy cách đã đặt, để Kho nhận đúng hàng (một mã có nhiều hãng). */
 function nhpHang(x) {
-  return x.hang ? '<div style="font-size:14px;font-weight:700;color:#0B7C93;line-height:1.4;word-break:break-word">' + h(x.hang) + '</div>' : '';
+  return (x.hang ? '<div style="font-size:14px;font-weight:700;color:#0B7C93;line-height:1.4;word-break:break-word">' + h(x.hang) + '</div>' : '') + hdmDong(x);
+}
+
+/* v1021: hãng được mua và tiêu chuẩn đã chốt của một món (hang_duoc_mua.py), chung cho Gom yêu cầu mua,
+   Đơn mua hàng, Nhập kho. Món chưa khai thì không hiện gì. */
+function hdmDong(x) {
+  var hang = String(x.hang_duoc_mua || '').split(';').map(function (s) { return s.trim(); }).filter(Boolean).join(', ');
+  return (hang || x.tieu_chuan) ? '<div style="font-size:13px;line-height:1.5;color:#5a6070;word-break:break-word">' +
+    (hang ? 'Hãng được mua: <b>' + h(hang) + '</b>' : '') + (hang && x.tieu_chuan ? '<br>' : '') + (x.tieu_chuan ? 'Tiêu chuẩn: ' + h(x.tieu_chuan) : '') + '</div>' : '';
 }
 
 function nhpBaSo(x) {
@@ -771,7 +779,7 @@ async function scrNhpDon(don) {
     anh1: '', anh2: '', scan: '', vuong: [], vuong_ghi: '',
     lines: (d.mon || []).map(function (m) {
       return {
-        dong: m.dong, code: m.ma, nm: m.ten, hang: m.hang || '', giao: m.giao || '', dan: m.dan || '', uom: m.dvt, wh: m.kho,
+        dong: m.dong, code: m.ma, nm: m.ten, hang: m.hang || '', hang_duoc_mua: m.hang_duoc_mua || '', tieu_chuan: m.tieu_chuan || '', giao: m.giao || '', dan: m.dan || '', uom: m.dvt, wh: m.kho,
         dat: m.sl_dat, daNhan: m.sl_da_nhan, con: m.sl_con,
         /* MAC DINH BANG CON LAI. Day la chot chan chong nhap trung lo.
            v930: hàng cân thì để 0, kho cân rồi gõ số kí (hang_can.py). */
