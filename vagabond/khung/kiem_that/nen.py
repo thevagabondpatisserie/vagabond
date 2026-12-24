@@ -57,6 +57,7 @@ Anh Việt chốt 13/08/2026: dữ liệu quá khứ là vùng cấm.
 import traceback
 import types
 import re
+import uuid
 from contextlib import contextmanager
 from unittest.mock import patch
 
@@ -133,6 +134,12 @@ def cong_ty():
 
 def _mot(doctype, dieu_kien, sap_xep="creation desc"):
 	return frappe.db.get_value(doctype, dieu_kien, "name", order_by=sap_xep)
+
+
+def chu_thu(dai=8):
+	"""Chữ thường ngẫu nhiên để đặt tên thử. KHÔNG có số: "Hộp thử C1537" bị khuôn tên mã
+	(quy_tac_ma) hiểu là có model, ca đỏ lúc có lúc không tuỳ chữ rơi vào."""
+	return "".join(chr(97 + int(c, 16)) for c in uuid.uuid4().hex[:dai])
 
 
 def mot_nha_cung_cap():

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Quầy thu hộ tiền đơn Sales lên tay trên Pancake: Zalo, Instagram, Facebook (v1007, anh Việt chọn 24/12/2026).
+"""Quầy thu hộ tiền đơn Sales lên tay trên Pancake: Zalo, Instagram, Facebook (v1010, anh Việt chọn 24/12/2026).
 
 Thẻ Thu tại quầy (thu_ho_quay, v801) ghi khoản thu lên bản ghi đơn web, nên đơn không qua trang web không
 có chỗ ghi. Tệp này cho các đơn đó đi cùng màn, cùng luật: khoản thu nằm ở Vagabond Thu Ho Don với đúng

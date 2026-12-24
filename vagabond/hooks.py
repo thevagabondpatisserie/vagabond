@@ -57,7 +57,7 @@ app_include_js = "/assets/vagabond/js/vgb_khoa_xoa.js"
 # Dat HEP tren dung mot doctype, khong phai hook rong tren "*" (quy tac 6).
 doctype_js = {
 	"Stock Entry": "public/js/san_xuat_phieu.js",
-	"Item": "public/js/san_xuat_mon.js",
+	"Item": ["public/js/san_xuat_mon.js", "public/js/ma_hang.js"],
 	"Work Order": "public/js/san_xuat_lenh.js",
 	"Purchase Order": "public/js/purchase_order.js",
 	"Sales Invoice": ["public/js/minvoice_phieu.js", "public/js/sua_pkt_tang.js"],
@@ -462,7 +462,10 @@ doc_events = {
 	# Co "Lam tuoi" chi danh cho chang BTP thanh phan. Ngay 28/08/2026 do
 	# duoc 23 tren 23 ma Banh khuon C2 mang co nay, tuc ca lo bi bat chu
 	# khong phai lo tay mot lan. Xem dau muc trong phantom.py.
-	"Item": {"validate": [
+	"Item": {
+		# v1004: số mã do máy cấp, không lấy chữ gõ ở ô Mã hàng (quy_tac_ma.py).
+		"before_naming": "vagabond.quy_tac_ma.cap_so",
+		"validate": [
 		# v994: tên BTP theo khuôn "Anh, Việt", kho mặc định theo bếp (ten_btp.py).
 		"vagabond.ten_btp.khi_luu_mon",
 		"vagabond.phantom.chan_lam_tuoi_sai_chang",

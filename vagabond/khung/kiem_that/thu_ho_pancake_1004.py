@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1007: quầy thu hộ đơn Sales lên tay trên Pancake, từ màn quầy tới sổ cái, trên ERPNext thật.
+"""v1010: quầy thu hộ đơn Sales lên tay trên Pancake, từ màn quầy tới sổ cái, trên ERPNext thật.
 
 Đơn Pancake là dữ liệu giả của ca (không gọi mạng), quầy giả KT1004-... có ca mở thật. Ca chỉ đọc bản ghi
 của quầy giả và mã đơn giả, không đụng khoản thu hay hoá đơn thật."""
@@ -29,7 +29,7 @@ def _chan(ten, ham, chu):
 		dung(ten + " phải bị chặn", False)
 
 
-@ca("v1007 site: đơn Zalo trả tiền mặt tại quầy: ghi một lần, vào ca quầy, Vận đơn hết thu, hoá đơn Sales mang Tiền mặt và ghi sổ đúng")
+@ca("v1010 site: đơn Zalo trả tiền mặt tại quầy: ghi một lần, vào ca quầy, Vận đơn hết thu, hoá đơn Sales mang Tiền mặt và ghi sổ đúng")
 def _():
 	hd = _hoa_don(False)
 	pid = "KT" + frappe.generate_hash(length=10).upper()

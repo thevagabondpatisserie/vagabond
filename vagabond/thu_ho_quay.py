@@ -42,7 +42,7 @@ from vagabond import gia_pancake
 from vagabond import thanh_toan_web_thuan as ttt
 
 DT = "Vagabond Don Web"
-# v1007: khoản thu hộ của đơn Pancake không qua trang web, cùng tên ô (thu_ho_pancake).
+# v1010: khoản thu hộ của đơn Pancake không qua trang web, cùng tên ô (thu_ho_pancake).
 DT_PC = "Vagabond Thu Ho Don"
 
 # Năm ô trên Don Web, cùng một nguồn cho mọi chỗ đọc.
@@ -68,7 +68,7 @@ TT_THIEU = "thieu"
 TT_QUAY = "quay_da_thu"
 TT_ONLINE = "da_tra_online"
 TT_HUY = "da_huy"
-# v1007: Sales đã tự ghi tiền mặt hay cà thẻ trên Pancake, quầy chưa nhận là mình cầm.
+# v1010: Sales đã tự ghi tiền mặt hay cà thẻ trên Pancake, quầy chưa nhận là mình cầm.
 TT_SALES = "sales_ghi"
 # Chữ chip trên màn quầy, mỗi trạng thái một chữ (2b.3: màu luôn kèm chữ).
 NHAN_TT = {
@@ -151,7 +151,7 @@ def loi_thu(rec, snap, pt, ds_pt, so_bao, ma="", hd_da_ghi_so=False):
 
 
 def loi_chung(rec, tt, con, pt, ds_pt, so_bao, ma="", hd_da_ghi_so=False):
-	"""Các chốt chung của đơn web và đơn Pancake lên tay (v1007). THUẦN."""
+	"""Các chốt chung của đơn web và đơn Pancake lên tay (v1010). THUẦN."""
 	if tt == TT_HUY:
 		return "Đơn %s đã huỷ, không thu tiền." % _lay(rec, "name")
 	if tt == TT_QUAY:
@@ -433,7 +433,7 @@ def danh_sach(diem=None, khoang="dat1", tim=""):
 	snaps = [(r, _snap(r)) for r in ds]
 	anh = _anh_mon({m.get("ma") for _, sn in snaps for m in sn.get("mon") or [] if m.get("ma")})
 	the = [the_don(r, sn, anh) for r, sn in snaps]
-	# v1007: đơn Sales lên tay trên Pancake. Tìm đúng một mã đơn web thì thôi hỏi Pancake.
+	# v1010: đơn Sales lên tay trên Pancake. Tìm đúng một mã đơn web thì thôi hỏi Pancake.
 	ma_pc = _ma_pancake(tim)
 	pc, pc_loi = [], ""
 	if ma_pc or not _tim_ma(tim):

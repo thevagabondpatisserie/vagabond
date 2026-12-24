@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1007: khách cọc trước thì nhân viên giao hàng thu đúng phần còn lại, trên ERPNext thật.
+"""v1010: khách cọc trước thì nhân viên giao hàng thu đúng phần còn lại, trên ERPNext thật.
 
 Đơn Pancake là dữ liệu giả của ca (không gọi mạng), ngày giao mười năm sau nên không đụng vận đơn thật."""
 
@@ -15,7 +15,7 @@ from vagabond.khung.kiem_that.thu_hang_tang_227 import _hoa_don
 from vagabond.khung.kiem_that.thu_the_pancake_1004 import _dong_bo
 
 
-@ca("v1007 site: khách cọc chuyển khoản, Vận đơn và Đối soát COD ghi đúng phần còn lại trước và sau khi có hoá đơn")
+@ca("v1010 site: khách cọc chuyển khoản, Vận đơn và Đối soát COD ghi đúng phần còn lại trước và sau khi có hoá đơn")
 def _():
 	# Bench mới dựng chưa chắc có danh mục này; thiếu thì máy không biết đây không phải tiền mặt.
 	if not frappe.db.exists("Mode of Payment", "Chuyển khoản"):

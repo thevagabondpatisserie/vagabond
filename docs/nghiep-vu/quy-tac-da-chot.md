@@ -139,13 +139,37 @@
   - Mã cũ nên ngừng: lập danh sách cho anh duyệt trước, máy không tự ngừng.
   - Ca chốt: `thu_ma_trung_992` (khung và bench).
 
-- **Phí giao thu của khách trên đơn Pancake đọc ở một hàm** `gia_pancake.phi_thu_khach` (v1007).
+- **QT-37. Mỗi loại mã một quy tắc, máy cấp số.** Anh Việt chốt 23/12/2026, duyệt bảy
+  loại ngày 24/12/2026.
+
+  - Bảy loại: thiết bị; nội thất đặt làm; khuôn khay; dụng cụ; vật tư tiêu hao; bao bì;
+    văn phòng phẩm. Khuôn tên từng loại ở `quy_tac_ma.KHUON_TEN`.
+  - Hãng, model, số seri, số hợp đồng, cách đóng gói không vào tên. Hãng ở ô Thương hiệu
+    (nhiều hãng cách nhau dấu ;), model và quy cách ở ô Quy cách, để Thu mua mua đúng.
+  - Khuôn khay phải có kích thước trong tên. Bao bì theo mùa phải có năm. Linh kiện chỉ
+    lắp một máy được ghi ký hiệu.
+  - Số mã do máy cấp ở mọi cửa người tạo (`quy_tac_ma.cap_so`), không lấy chữ gõ tay.
+  - Loại chỉ để đặt tên. Vào 153, 242 hay tài sản cố định do Kế toán quyết theo nhóm hàng.
+  - Mã cũ không bị chặn khi sửa ô khác hay bật lại.
+  - Ca chốt: `thu_quy_tac_ma_1004` (khung và bench).
+
+- **QT-38. Đủ 48 giờ vẫn được tự nhận thêm ca, không bắt quản lý dời ca.** Anh Việt
+  chốt 24/12/2026: *"đủ 48 giờ thì vẫn tự nhận thêm thì có sao đâu"*.
+
+  - Áp cho tự nhận ca trống, nhận ca đồng nghiệp nhường và người phụ trách chọn người.
+    Điều còn giữ: hôm đó người nhận chưa có ca và không nghỉ (`tu_lo_lich.ly_do_khong_nhan`).
+  - Giờ chuẩn tuần chỉ giới hạn lúc máy tự lặp lịch, không giới hạn người.
+  - Lặp lịch xong còn ca trống mà ca khác dư người thì máy tự chuyển ca nháp máy vừa lặp
+    (`lich_tu_chay._can_bang`). Ca người phụ trách xếp tay không bị đụng.
+  - Ca chốt: `thu_tu_lo_lich_953`, `thu_can_bang_lich_1008` (khung), `thu_lich_tu_chay_955` (bench).
+
+- **Phí giao thu của khách trên đơn Pancake đọc ở một hàm** `gia_pancake.phi_thu_khach` (v1010).
   Đơn đánh dấu miễn phí giao thì bằng 0 dù ô phí giao còn số. Ca chốt: `thu_the_pancake_1004`.
 - **Khách còn nợ bao nhiêu trên đơn Pancake đọc ở một hàm** `gia_pancake.con_phai_thu` (anh Việt 24/12/2026,
-  v1007). Ô `prepaid` đã gồm mọi ô tiền từng kênh, không cộng thêm. Khách cọc thì nhân viên giao hàng thu đúng
+  v1010). Ô `prepaid` đã gồm mọi ô tiền từng kênh, không cộng thêm. Khách cọc thì nhân viên giao hàng thu đúng
   phần còn lại, kể cả khi máy tự điền phương thức theo khoản cọc. Ca chốt: `thu_con_phai_thu_1004`.
 - **Khách của Sales trả tiền ở quầy thì quầy ghi ở thẻ Thu tại quầy, cho mọi đơn Pancake** (anh Việt chọn
-  24/12/2026, v1007). Tiền vào ca của quầy đã cầm, hoá đơn vẫn của Sales và mang đúng cách quầy thu. Mọi chỗ
+  24/12/2026, v1010). Tiền vào ca của quầy đã cầm, hoá đơn vẫn của Sales và mang đúng cách quầy thu. Mọi chỗ
   hỏi "quầy đã thu đơn này chưa" gọi `thu_ho_quay.da_thu_theo_don`; đơn
   tăng tiền sau khi thu thì khách còn nợ phần thêm (`con_sau_quay`), không coi là đã trả đủ. Ca chốt: `thu_ho_pancake_1004`.
 

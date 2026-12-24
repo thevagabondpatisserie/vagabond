@@ -770,7 +770,7 @@ def _giu_truong_thieu(o, moi, co_si):
 	if "tags" not in o:
 		for k in ("tag_gio", "buoi", "the_don", "goi_truoc", "chup_truoc"):
 			moi.pop(k, None)
-	# v1007: None la khong nguon nao biet khach no bao nhieu, xem _thu_cap_nhat.
+	# v1010: None la khong nguon nao biet khach no bao nhieu, xem _thu_cap_nhat.
 	if moi.get("tien_thu_ho", 0) is None:
 		moi.pop("tien_thu_ho")
 	return moi
@@ -976,14 +976,14 @@ def _keo_don_giao(c, k, dau, cuoi, loi):
 
 
 def _quay_da_thu(ds):
-	"""v1007: {mã đơn: khoản quầy đã thu hộ}, để nhân viên giao hàng không thu khách lần hai."""
+	"""v1010: {mã đơn: khoản quầy đã thu hộ}, để nhân viên giao hàng không thu khách lần hai."""
 	from vagabond import thu_ho_quay
 
 	return thu_ho_quay.da_thu_theo_don([o.get("id") for o in ds])
 
 
 def _web_da_tra(ds):
-	"""v1007: {ma don: so khach da tra online tren ban ghi don web}."""
+	"""v1010: {ma don: so khach da tra online tren ban ghi don web}."""
 	from vagabond import thanh_toan_web
 
 	return thanh_toan_web.da_tra_online([o.get("id") for o in ds])
@@ -1002,7 +1002,7 @@ def _thu_khi_giao(o, si, thu, web=0):
 	khi hoa don ghi so VA co but toan thu tien, ca hai xay ra sau luc giao. Bat duoc 13/08/2026: hai don doi
 	thu lai du khach da chuyen khoan (Sales bao).
 
-	v1007 (anh Viet 24/12/2026): khach coc mot phan thi thu DUNG phan con lai. Tra None khi khong nguon nao
+	v1010 (anh Viet 24/12/2026): khach coc mot phan thi thu DUNG phan con lai. Tra None khi khong nguon nao
 	cho biet khach no bao nhieu."""
 	o, thu = dict(o or {}), thu or {}
 	co_tong, co_tra = _o_tien(o)

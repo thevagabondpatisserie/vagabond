@@ -30,7 +30,7 @@ def _loi(f, *a):
 	return ""
 
 
-@ca("v953 tự nhận ca và nhường ca trên ERPNext thật: nhận là Đã gửi ngay, đủ người thì chặn, quá giờ tuần thì chặn; nhường rồi ca vẫn của người cũ tới khi có người nhận; người đã có ca hôm đó không nhận được; người thứ hai bấm bị báo; việc nền báo người phụ trách đúng một lần")
+@ca("v953 tự nhận ca và nhường ca trên ERPNext thật: nhận là Đã gửi ngay, đủ người thì chặn, quá giờ chuẩn tuần vẫn nhận được (v1008); nhường rồi ca vẫn của người cũ tới khi có người nhận; người đã có ca hôm đó không nhận được; người thứ hai bấm bị báo; việc nền báo người phụ trách đúng một lần")
 def _tu_lo():
 	_hs, nv, bp, ho = _nguoi(uuid.uuid4().hex[:6], 3)
 	cd = _cd(dang_ky_ca=1, dang_ky_truoc_ngay=1, bo_phan={bp: {"phu_trach": ["ql-953@example.com"], "toi_da": 1, "tu_lo": 1, "gio_tuan": 15}})
@@ -55,7 +55,7 @@ def _tu_lo():
 		o = cc.dang_ky_xem(n[0])["cho"]
 		la("màn: ca của tôi, ca tối cùng ngày không nhận được", (o[n[0] + "#sang-km|d-km"]["cua_toi"], o[n[0] + "#toi-km|d-km"]["ly_do"]), ({"ma": a, "nhuong": 0}, "Hôm đó bạn đã có ca."))
 		dung("ca thứ hai trong ngày", "đã có ca" in _loi(tl.nhan_ca, n[0], "toi-km|d-km"))
-		dung("quá 15 giờ tuần", "quá 15 giờ" in _loi(tl.nhan_ca, n[1], "sang-km|d-km"))
+		la("quá 15 giờ chuẩn vẫn nhận (v1008)", dong(nhan(n[1], "sang-km|d-km")).trang_thai, cc.DA_GUI)
 		la_ai(1)
 		la("đủ người", _loi(tl.nhan_ca, n[0], "sang-km|d-km"), "Ca này đã đủ người. Chọn ca khác.")
 		b = nhan(n[0], "toi-km|d-km")

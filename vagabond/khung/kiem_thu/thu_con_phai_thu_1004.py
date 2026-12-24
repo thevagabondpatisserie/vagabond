@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1007 (anh Việt 24/12/2026): nhân viên giao hàng thu đúng số khách còn nợ.
+"""v1010 (anh Việt 24/12/2026): nhân viên giao hàng thu đúng số khách còn nợ.
 
 Khoản cọc từng bị trừ hai lần (`prepaid` đã gồm ô tiền từng kênh) khi đơn chưa có hoá đơn, bị bỏ quên khi
 hoá đơn còn nháp, và làm mất cả phần còn lại khi máy điền phương thức theo khoản cọc. Dữ liệu trong ca là giả."""
@@ -28,7 +28,7 @@ def _hd(pt="", may=0, ghi_so=0, no=540000):
 	return {"name": "HD-GIA", "docstatus": ghi_so, "grand_total": 540000, "outstanding_amount": no, "vgb_pt_thanh_toan": pt, "vgb_pt_do_may": may}
 
 
-@ca("v1007 khách còn nợ: khoản cọc trừ đúng một lần dù ghi ở ô nào, đơn giảm hết là 0, đơn sổ ERP đọc con_thu")
+@ca("v1010 khách còn nợ: khoản cọc trừ đúng một lần dù ghi ở ô nào, đơn giảm hết là 0, đơn sổ ERP đọc con_thu")
 def _():
 	for k in G.O_KENH:
 		la("cọc ở ô " + k, G.con_phai_thu(_don(**{"prepaid": 200000, k: 200000})), 340000.0)
@@ -41,7 +41,7 @@ def _():
 	la("sổ ERP", G.con_phai_thu(_don(so_don_erp=1, con_thu=120000, prepaid=0)), 120000.0)
 
 
-@ca("v1007 nhịp Vận đơn thu đúng phần còn lại ở mọi trạng thái hoá đơn: chạy thật, đơn mới và đơn đã có")
+@ca("v1010 nhịp Vận đơn thu đúng phần còn lại ở mọi trạng thái hoá đơn: chạy thật, đơn mới và đơn đã có")
 def _():
 	for ten, o, si, can in (
 		("cọc, chưa có hoá đơn", COC, None, 340000),
@@ -63,7 +63,7 @@ def _():
 			la(ten + ": đơn đã có", _dong_bo_van_don(_don(**o), 999, si), can)
 
 
-@ca("v1007 đơn web trả online mà Pancake chưa nhận: không thu lần hai, đơn tăng tiền hay phí giao trả sau thì thu đúng phần thiếu")
+@ca("v1010 đơn web trả online mà Pancake chưa nhận: không thu lần hai, đơn tăng tiền hay phí giao trả sau thì thu đúng phần thiếu")
 def _():
 	du, tang = {"900001": 540000}, {"total_price_after_sub_discount": 640000}
 	for ten, o, si, web, can in (
@@ -83,7 +83,7 @@ def _():
 			la(ten + ": đơn đã có", _dong_bo_van_don(_don(**o), 999, si, None, web), can)
 
 
-@ca("v1007 hoá đơn đã ghi sổ: không thu quá số còn nợ trên sổ dù quầy đã thu một phần; đơn tăng sau khi ghi sổ thì thu thêm phần tăng")
+@ca("v1010 hoá đơn đã ghi sổ: không thu quá số còn nợ trên sổ dù quầy đã thu một phần; đơn tăng sau khi ghi sổ thì thu thêm phần tăng")
 def _():
 	quay = {"900001": {"so": 540000, "moc": 540000, "tay_truoc": 0, "web": False, "pt": "Tiền mặt"}}
 	tang = {"total_price_after_sub_discount": 640000}
@@ -102,7 +102,7 @@ def _():
 			la(ten + ": đơn đã có", _dong_bo_van_don(_don(**o), 999, hd, thu, web), can)
 
 
-@ca("v1007 nhịp tạo vận đơn gặp đơn thiếu ô tiền: lấy theo hoá đơn, chưa có hoá đơn thì hoãn kèm câu báo, không ghi 0")
+@ca("v1010 nhịp tạo vận đơn gặp đơn thiếu ô tiền: lấy theo hoá đơn, chưa có hoá đơn thì hoãn kèm câu báo, không ghi 0")
 def _():
 	thieu = {"id": "900001", "display_id": "900001", "status": 1}
 	with patch.object(vd, "_pt_thu_tien_mat", _loai):
@@ -136,7 +136,7 @@ def _():
 		la("đơn đủ số thì tạo", vd._thu_don_moi(_don(), None, None, 0), 540000.0)
 
 
-@ca("v1007 một phép duy nhất tính tiền nhân viên giao hàng phải thu: không đường nào tự gọi phép trừ riêng")
+@ca("v1010 một phép duy nhất tính tiền nhân viên giao hàng phải thu: không đường nào tự gọi phép trừ riêng")
 def _():
 	import inspect
 
@@ -145,7 +145,7 @@ def _():
 	la("con_phai_thu gọi ở phép chung và ở phép hỏi cọc", ma.count("con_phai_thu("), 2)
 
 
-@ca("v1007 số khách trả online đọc theo cả hai mã đơn, bỏ đơn web đã huỷ")
+@ca("v1010 số khách trả online đọc theo cả hai mã đơn, bỏ đơn web đã huỷ")
 def _():
 	from vagabond import thanh_toan_web as ttw
 
@@ -161,7 +161,7 @@ def _():
 	la("bỏ đơn huỷ", "trang_thai != 'Da huy'" in cau[0][0], True)
 
 
-@ca("v1007 đơn thiếu ô tiền, vận đơn đã có: chỉ hạ khi có nguồn chắc, không nâng, không biết thì giữ; chạy thật cả lớp giữ trường")
+@ca("v1010 đơn thiếu ô tiền, vận đơn đã có: chỉ hạ khi có nguồn chắc, không nâng, không biết thì giữ; chạy thật cả lớp giữ trường")
 def _():
 	thieu, tong_thieu = {"id": "900001", "display_id": "900001", "status": 1}, dict({"id": "900001", "display_id": "900001", "status": 1}, prepaid=200000, transfer_money=200000)
 	for ten, o, cu, si, quay, web, can in (
@@ -184,7 +184,7 @@ def _():
 			la(ten, _dong_bo_van_don(o, cu, si, quay, web), can)
 
 
-@ca("v1007 lập vận đơn tay từ hoá đơn: cùng phép với nhịp đồng bộ; hoá đơn hết nợ thì không thu cả tổng")
+@ca("v1010 lập vận đơn tay từ hoá đơn: cùng phép với nhịp đồng bộ; hoá đơn hết nợ thì không thu cả tổng")
 def _():
 	def tao(o, si, quay=None, web=None):
 		with patch.object(vd, "_pt_thu_tien_mat", _loai), patch.object(vd, "_quay_da_thu", lambda ds: quay or {}), \
@@ -208,7 +208,7 @@ def _():
 	la("không có đơn Pancake, chuyển khoản", tao({}, _hd("Chuyển khoản")), 0.0)
 
 
-@ca("v1007 Đối soát COD và nút Đã nhận đủ cùng một số: phần còn lại của đơn cọc không bị xoá về 0, đơn trả sau vẫn về 0")
+@ca("v1010 Đối soát COD và nút Đã nhận đủ cùng một số: phần còn lại của đơn cọc không bị xoá về 0, đơn trả sau vẫn về 0")
 def _():
 	don = {"P1": (340000, _hd("Chuyển khoản", 1)), "P2": (540000, _hd("Chuyển khoản", 1)), "P3": (340000, _hd("Chuyển khoản")),
 		"P4": (540000, _hd("Tiền mặt")), "P5": (540000, _hd())}

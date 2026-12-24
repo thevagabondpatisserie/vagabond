@@ -8,7 +8,6 @@ công cụ bị lọc lại. Dữ liệu giả, mã thử ngẫu nhiên, điểm
 
 import json
 import unittest.mock as um
-import uuid
 
 import frappe
 
@@ -53,7 +52,7 @@ def _ma(ma, ten, nhom):
 @ca("v916 luật lõi: gợi ý mã cho công thức chỉ lấy nguyên liệu, bán thành phẩm (cả nhóm con); công cụ không bao giờ; bao bì chỉ khi xin")
 def _loc_nhom():
 	_uom("Gram")
-	tag = uuid.uuid4().hex[:5].upper()
+	tag = nen.chu_thu(5).upper()
 	nl = _nhom("Nguyên vật liệu Thô", la_nhom=1)
 	# Nhóm con dưới nhóm nguyên liệu: vẫn được nhận (lọc theo cây, không theo tên lá).
 	la_nl = _nhom("KT916 Sữa kem " + tag, nl) if frappe.db.get_value("Item Group", nl, "is_group") else nl
@@ -156,7 +155,7 @@ def _loc_nhom():
 def _chan_moi_duong():
 	from vagabond import cong_thuc as ct
 	_uom("Gram")
-	tag = uuid.uuid4().hex[:5].upper()
+	tag = nen.chu_thu(5).upper()
 	nl = _nhom("Nguyên vật liệu Thô")
 	btp = _nhom("Bán thành phẩm Bánh")
 	cc = _nhom("Công cụ Dụng cụ")

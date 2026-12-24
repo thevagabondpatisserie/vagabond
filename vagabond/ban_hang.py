@@ -1038,7 +1038,7 @@ PT_KENH = (
 	("charged_by_qrpay", "", "QR Pay"),
 )
 
-# Phep doc giao dich thanh cong nam o gia_pancake (v1007): the Thu tai quay cung dung.
+# Phep doc giao dich thanh cong nam o gia_pancake (v1010): the Thu tai quay cung dung.
 MA_THANH_CONG = gia_pancake.MA_THANH_CONG
 _lich_su_thanh_toan = gia_pancake.lich_su_thanh_toan
 
@@ -1216,7 +1216,7 @@ def _dien_dong_thanh_toan(si, o):
 
 
 def _dien_the_pancake(si, o, pt_tt):
-	"""v1007: đơn cà thẻ có mã chuẩn chi trong ghi chú Pancake thì điền luôn phương thức và mã.
+	"""v1010: đơn cà thẻ có mã chuẩn chi trong ghi chú Pancake thì điền luôn phương thức và mã.
 
 	Mã đã nằm trên hoá đơn khác trong 30 ngày thì không điền: một lần cà thẻ không trả được hai đơn, để
 	người xem lại. Luật còn lại ở the_pancake.chot."""

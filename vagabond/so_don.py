@@ -299,7 +299,7 @@ def _thu(ten, ham, an):
 
 
 def _bo_thu_quay(rows):
-	"""v1007: trừ khoản quầy đã thu hộ khỏi tiền cần thu của đơn chat, đơn web. Chạy TRƯỚC khi gộp Vận đơn:
+	"""v1010: trừ khoản quầy đã thu hộ khỏi tiền cần thu của đơn chat, đơn web. Chạy TRƯỚC khi gộp Vận đơn:
 	số trên Vận đơn đã trừ rồi, trừ nữa là mất phần khách còn nợ khi đơn tăng tiền."""
 	from vagabond import thu_ho_quay
 

@@ -425,7 +425,7 @@ def trang_thai(token):
 
 def da_tra_online(cac_ma):
 	"""{mã đơn Pancake: số khách đã trả online trên bản ghi đơn web}. Đọc thẳng nguồn vì lần ghi sang Pancake
-	có thể hỏng và không tự thử lại: tin Pancake thì nhân viên giao hàng thu khách lần hai (v1007)."""
+	có thể hỏng và không tự thử lại: tin Pancake thì nhân viên giao hàng thu khách lần hai (v1010)."""
 	ma = tuple(sorted({str(x).strip().upper() for x in cac_ma or [] if str(x or "").strip()}))
 	if not ma:
 		return {}
@@ -464,7 +464,7 @@ def pt_hoa_don(pid, did, tong_nay=0):
 		# v801: quầy đã thu hộ thì phương thức theo cách quầy thu (tiền mặt, quẹt thẻ).
 		q = thq.pt_hoa_don(r)
 		if q is None and not r:
-			# v1007: đơn Sales lên tay (Zalo, Instagram) khách trả tại quầy.
+			# v1010: đơn Sales lên tay (Zalo, Instagram) khách trả tại quầy.
 			from vagabond import thu_ho_pancake
 
 			q = thu_ho_pancake.cho_hoa_don(pid, did, tong_nay)
