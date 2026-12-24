@@ -12,9 +12,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1014
+## v1018
 - Tìm mã hàng trong ô chọn: gõ vài chữ đầu
 Mới: Ô chọn mã hàng trên Desk (công thức, phiếu kho, đơn mua, hoá đơn) tìm theo từng chữ, không cần liền nhau, không cần dấu; gõ "pitaschio s" vẫn ra Pistachio sponge. | Tìm mã hàng trong ô chọn: gõ vài chữ đầu
+
+## v1017
+- Gửi link từng mục trên web đặt bánh
+Mới: Mục Bánh ổ hôm nay có link riêng thevagabondpatisserie.com/banh-co-san-hom-nay; mở link mục nào trên web cũng vào thẳng mục đó, không còn dừng ở banner đầu trang. | Gửi link từng mục trên web đặt bánh
+Việc Sales / Quầy: Khách hỏi hôm nay còn bánh gì thì gửi link thevagabondpatisserie.com/banh-co-san-hom-nay. | Gửi link từng mục trên web đặt bánh
 
 ## v1013
 - Mua bao bì: đặt theo bộ, lời dặn nhà cung cấp, hạn đặt
