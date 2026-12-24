@@ -495,7 +495,7 @@ def doi_chua_xem(lich_su, bep_xem_ban):
 
 BP_BEP, BP_THU_MUA, BP_MKT, BP_KE_TOAN = "bep", "thu_mua", "mkt", "ke_toan"
 BO_PHAN_EV = (
-	(BP_BEP, "Bếp", "👩‍🍳"),
+	(BP_BEP, "Bếp", "🍳"),
 	(BP_THU_MUA, "Thu mua", "🛒"),
 	(BP_MKT, "Marketing", "🎨"),
 	(BP_KE_TOAN, "Kế toán", "🧾"),
