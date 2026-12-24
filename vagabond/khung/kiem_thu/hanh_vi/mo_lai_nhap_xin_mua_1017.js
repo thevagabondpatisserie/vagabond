@@ -71,6 +71,18 @@ async function app(buoc, items, hong) {
   await a.bam('s3next');
   assert(a.coNut('s3next'), 'chưa gõ số thì không sang bước 4');
 
+  /* Codex vòng 2 #993: số lượng đã xoá là "chưa nhập", đổi mã không được tự thành 1. */
+  a = await app('scrStep3', [mon('HX', 0, 'Hộp', 1000)], {});
+  assert.deepEqual(a.ds(), [['CHUNG', 0, 'Hộp']], 'số chưa nhập giữ nguyên là chưa nhập');
+  await a.bam('s3next');
+  assert(a.coNut('s3next'), 'chưa nhập số thì vẫn bị giữ lại');
+  a = await app('scrStep3', [mon('HX', 0, 'Hộp', 1000), mon('CHUNG', 3, 'Hộp', 1000)], {});
+  assert.deepEqual(a.ds(), [['CHUNG', 0, 'Hộp']], 'gộp với dòng chưa nhập số thì gõ lại, không lẳng lặng lấy 3');
+  await a.bam('s3next');
+  assert(a.coNut('s3next'), 'gộp dở cũng bị giữ lại');
+  a = await app('scrStep3', [mon('CHUNG', 3, 'Hộp', 1000), mon('HX', 0, 'Hộp', 1000)], {});
+  assert.deepEqual(a.ds(), [['CHUNG', 0, 'Hộp']], 'đổi thứ tự dòng cũng vậy');
+
   const hong = { v: 1 };
   a = await app('scrStep3', [mon('HX', 3, 'Hộp', 1000)], hong);
   assert.deepEqual(a.ds(), [['HX', 3, 'Hộp']], 'mất mạng: phiếu đang soạn giữ nguyên');

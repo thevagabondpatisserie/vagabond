@@ -131,6 +131,7 @@ async function xinMaChung(reqs, existing) {
   reqs.forEach(function (r0) {
     var cu = r0.item_code, it = (existing || []).filter(function (x) { return x.item_code === cu; })[0] || {};
     var r = Object.assign({}, r0, { qty: r0.qty || it.qty, uom: r0.uom || it.uom, note: r0.note || it.note, time: r0.time || it.time });
+    if (it.item_code && !(r.qty > 0)) r.trong = 1;  // dòng đang có mà chưa nhập số: không được tự thành 1
     if (ve[cu]) {
       r.item_code = ve[cu]; r.doi = 1;
       var a = hs[cu + '|' + r.uom], b = hs[ve[cu] + '|' + r.uom];
@@ -141,7 +142,7 @@ async function xinMaChung(reqs, existing) {
     /* Hai mã cũ về cùng một mã chung: cùng đơn vị thì cộng, khác thì gõ lại. */
     if (!co.uom && !r.uom) return;
     co.doi = 1;
-    if (!co.goLai && !r.goLai && r.uom === co.uom) co.qty = (Number(co.qty) || 0) + (Number(r.qty) || 0);
+    if (!co.goLai && !r.goLai && !co.trong && !r.trong && r.uom === co.uom) co.qty = (Number(co.qty) || 0) + (Number(r.qty) || 0);
     else { co.goLai = 1; co.uom = co.uom || r.uom; }
   });
   return ra;
@@ -228,7 +229,7 @@ async function buildItems(reqs, existing) {
         item_code: m.name, item_name: m.item_name, image: m.image || '',
         item_group: m.item_group || '', bep: m.custom_bep_phu_trach || '',
         stock_uom: m.stock_uom, uom: uom, cf: cf, uoms: us, hc: m.vgb_hang_can ? 1 : 0,
-        qty: boDvt ? 0 : (r.qty > 0 ? r.qty : 1), boDvt: boDvt ? r.uom : '', time: hm(r.time || d.time), note: r.note || '', ton: bm[m.name] || 0
+        qty: boDvt || r.trong ? 0 : (r.qty > 0 ? r.qty : 1), boDvt: boDvt ? r.uom : '', time: hm(r.time || d.time), note: r.note || '', ton: bm[m.name] || 0
       });
     });
   }
