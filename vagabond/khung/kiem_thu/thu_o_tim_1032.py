@@ -49,3 +49,6 @@ def _tim_cai_dat():
 	la("tên mục, không dấu", k["muc"], "ig zl phuIg chonIg luu")
 	la("một lựa chọn", k["chon"], "cd1 cd2")
 	la("không khớp", k["khong"], "")
+	la("nhãn trong nút chip, các nút không dính chữ vào nhau (Codex #1007)", k["chip"], [True, True])
+	dung("chữ trong ô gõ", "Giao hàng" in k["o_go"])
+	la("nguồn tin chỉ so tên lựa chọn", k["nguon"], "Meta Pancake")

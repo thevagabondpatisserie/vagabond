@@ -110499,6 +110499,15 @@ function htkCdKhop(ds, tim) {
     return r[i] || !!(x.lien && co(function (y) { return y.the === x.the && y.lien === x.lien; }));
   });
 }
+/* Chữ của một dòng để tìm: chữ trên màn cộng chữ đang nằm trong ô gõ (tên mục sổ tay, tiêu đề form), trừ ô khoá.
+   Cụm chọn nguồn tin Meta, Pancake chỉ so tên lựa chọn, vì lời giải thích của Meta nhắc cả Facebook lẫn Instagram. */
+function htkCdChu(d) {
+  var nguon = d.querySelectorAll('[data-knnguon] b');
+  if (nguon.length) return Array.prototype.map.call(nguon, function (b) { return b.textContent; }).join(' ');
+  /* Ghép từng mẩu chữ bằng dấu cách: textContent dính liền "24 giờ3 ngày" thì gõ "3 ngày" không ra. */
+  function gom(n) { return n.nodeType === 3 ? n.nodeValue : Array.prototype.map.call(n.childNodes || [], gom).join(' '); }
+  return gom(d) + ' ' + Array.prototype.map.call(d.querySelectorAll('input:not([type=password]),textarea'), function (o) { return o.value; }).join(' ');
+}
 /* Ẩn, hiện trên chính các dòng đã vẽ, không gỡ khỏi trang: chữ đang gõ và nút Lưu vẫn đọc đủ mọi ô. */
 function htkCdLoc(el) {
   var tim = el.hkTim || '', ds = [], nut = [], tieuDe = null, dau = [];
@@ -110512,9 +110521,7 @@ function htkCdLoc(el) {
     Array.prototype.forEach.call(k.children, function (d) {
       var laPhu = d.classList.contains('sec2') || (d.classList.contains('hk-o') && d.children.length === 1 && d.children[0].tagName === 'LABEL');
       if (laPhu) phu = d.textContent;
-      /* Cụm chọn "Facebook lấy tin từ": chỉ so tên lựa chọn, vì lời giải thích của Meta nhắc cả Instagram. */
-      var chu = d.getAttribute('role') === 'radiogroup' ? Array.prototype.map.call(d.querySelectorAll('b'), function (b) { return b.textContent; }).join(' ') : d.textContent;
-      ds.push({ muc: muc, phu: phu, chu: chu, the: the, loai: laPhu ? 'phu' : d.querySelector('[data-luukn]') ? 'luu' : '', lien: d.classList.contains('hk-cd') ? 'chon' : '' });
+      ds.push({ muc: muc, phu: phu, chu: htkCdChu(d), the: the, loai: laPhu ? 'phu' : d.querySelector('[data-luukn]') ? 'luu' : '', lien: d.classList.contains('hk-cd') ? 'chon' : '' });
       nut.push(d);
     });
   });

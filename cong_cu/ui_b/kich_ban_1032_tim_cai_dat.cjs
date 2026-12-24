@@ -7,6 +7,11 @@
 'use strict';
 var goc = require('./kich_ban_964_pancake.cjs').filter(function (m) { return m.ten === 'ket-noi-pancake'; })[0];
 var hop = require('./kich_ban_729_hop_thu.cjs').filter(function (m) { return m.ten === 'hop-thu'; })[0];
+/* Thêm mục Form đặt bánh gửi khách (dữ liệu bịa) vào bản cài đặt của kịch bản gốc. */
+var DU = JSON.parse(JSON.stringify(goc.du_lieu));
+DU['vagabond.hop_thu_khach.cai_dat'].message.form_khach = { tieu_de: 'Đặt bánh mẫu', loi_dan: '', han_gio: 24, o: {},
+  han_ds: [{ gio: 12, ten: '12 giờ' }, { gio: 24, ten: '24 giờ' }, { gio: 72, ten: '3 ngày' }], o_ds: [{ ma: 'nguoi_nhan', ten: 'Người nhận', giai_thich: 'Tên và số người nhận bánh' }] };
+goc = Object.assign({}, goc, { du_lieu: DU });
 async function mo(t, chu) {
   await goc.mo(t);
   await t.fill('[data-cdtim]', chu);
@@ -46,6 +51,18 @@ module.exports = [
   } }),
   Object.assign({}, goc, { ten: 'cai-dat-gio', mo: function (t) { return mo(t, 'gio lam viec'); }, kiem: async function (t) {
     var r = await thay(t); return r.muc.indexOf('Giờ trợ lý làm việc') >= 0 && r.muc.indexOf('Kết nối kênh') < 0 ? [] : ['gõ không dấu ra mục: ' + r.muc.join(', ')];
+  } }),
+  /* Codex #1007: hạn link nằm trong nút chip, tên mục sổ tay nằm trong ô gõ. Cả hai phải tìm ra. */
+  Object.assign({}, goc, { ten: 'cai-dat-han-link', mo: function (t) { return mo(t, '3 ngày'); }, kiem: async function (t) {
+    var r = await thay(t), loi = [];
+    if (!(await t.evaluate(function () { var c = document.querySelector('[data-fkhan]'); return !!c && c.getBoundingClientRect().height > 0; }))) loi.push('gõ 3 ngày không ra hạn link form: ' + r.muc.join(', '));
+    var ten = await t.evaluate(function () {
+      var i = document.querySelector('[data-o=gio_den]'), f = document.querySelector('[data-fk=tieu_de]');
+      f.value = 'Phiếu bánh mẫu xyz'; var o = document.querySelector('[data-cdtim]'); o.value = 'mau xyz'; o.oninput();
+      return f.getBoundingClientRect().height > 0 && i.getBoundingClientRect().height === 0;
+    });
+    if (!ten) loi.push('chữ trong ô gõ không tìm ra');
+    return loi;
   } }),
   Object.assign({}, goc, { ten: 'cai-dat-rong', mo: function (t) { return mo(t, 'khongcogi'); }, kiem: async function (t) {
     var r = await thay(t), loi = r.rong && !r.muc.length ? [] : ['không khớp mà không báo'];

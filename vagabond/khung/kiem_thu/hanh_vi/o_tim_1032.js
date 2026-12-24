@@ -11,7 +11,7 @@ function cat(tep, ten) {
 }
 var ctx = {};
 vm.createContext(ctx);
-vm.runInContext(cat('00-nen.js', 'vgbChuan') + cat('00-nen.js', 'vgbKhop') + cat('97-hop-thu.js', 'htkCdKhop'), ctx);
+vm.runInContext(cat('00-nen.js', 'vgbChuan') + cat('00-nen.js', 'vgbKhop') + cat('97-hop-thu.js', 'htkCdKhop') + cat('97-hop-thu.js', 'htkCdChu'), ctx);
 var DS = [
   { ma: 'bat', muc: '', phu: '', chu: 'Bật trợ lý', loai: '', lien: '', the: 0 },
   { ma: 'cd1', muc: 'Trợ lý trả lời thế nào', phu: '', chu: 'Duyệt từng tin', loai: '', lien: 'chon', the: 1 },
@@ -23,4 +23,9 @@ var DS = [
   { ma: 'luu', muc: 'Kết nối kênh', phu: 'Zalo OA', chu: 'Lưu kết nối', loai: 'luu', lien: '', the: 2 }
 ];
 function tim(q) { var r = ctx.htkCdKhop(DS, q); return DS.filter(function (x, i) { return r[i]; }).map(function (x) { return x.ma; }).join(' '); }
-process.stdout.write(JSON.stringify({ trong: tim('  '), ig: tim('instagram'), zalo: tim('ZALO'), muc: tim('ket noi kenh'), chon: tim('tu dong'), khong: tim('khongcogi') }));
+function dong(chu, nguon, o) {
+  return { nodeType: 1, childNodes: chu.map(function (c) { return { nodeType: 1, childNodes: [{ nodeType: 3, nodeValue: c }] }; }), querySelectorAll: function (c) { return c.indexOf('knnguon') >= 0 ? nguon : o; } };
+}
+var CHIP = ctx.htkCdChu(dong(['12 giờ', '24 giờ', '3 ngày'], [], []));
+process.stdout.write(JSON.stringify({ chip: [ctx.vgbKhop(CHIP, '12 giờ'), ctx.vgbKhop(CHIP, '3 ngay')], o_go: ctx.htkCdChu(dong(['Tên mục'], [], [{ value: 'Giao hàng' }])),
+  nguon: ctx.htkCdChu(dong(['Meta', 'Tin từ Instagram'], [{ textContent: 'Meta' }, { textContent: 'Pancake' }], [])), trong: tim('  '), ig: tim('instagram'), zalo: tim('ZALO'), muc: tim('ket noi kenh'), chon: tim('tu dong'), khong: tim('khongcogi') }));
