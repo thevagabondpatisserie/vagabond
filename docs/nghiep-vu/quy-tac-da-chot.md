@@ -139,6 +139,20 @@
   - Mã cũ nên ngừng: lập danh sách cho anh duyệt trước, máy không tự ngừng.
   - Ca chốt: `thu_ma_trung_992` (khung và bench).
 
+- **QT-37. Mỗi loại mã một quy tắc, máy cấp số.** Anh Việt chốt 23/12/2026, duyệt bảy
+  loại ngày 24/12/2026.
+
+  - Bảy loại: thiết bị; nội thất đặt làm; khuôn khay; dụng cụ; vật tư tiêu hao; bao bì;
+    văn phòng phẩm. Khuôn tên từng loại ở `quy_tac_ma.KHUON_TEN`.
+  - Hãng, model, số seri, số hợp đồng, cách đóng gói không vào tên. Hãng ở ô Thương hiệu
+    (nhiều hãng cách nhau dấu ;), model và quy cách ở ô Quy cách, để Thu mua mua đúng.
+  - Khuôn khay phải có kích thước trong tên. Bao bì theo mùa phải có năm. Linh kiện chỉ
+    lắp một máy được ghi ký hiệu.
+  - Số mã do máy cấp ở mọi cửa người tạo (`quy_tac_ma.cap_so`), không lấy chữ gõ tay.
+  - Loại chỉ để đặt tên. Vào 153, 242 hay tài sản cố định do Kế toán quyết theo nhóm hàng.
+  - Mã cũ không bị chặn khi sửa ô khác hay bật lại.
+  - Ca chốt: `thu_quy_tac_ma_1004` (khung và bench).
+
 ---
 
 ## Bỏ Pancake, đơn nằm ở sổ đơn ERP (anh Việt 22/12/2026, v965)
