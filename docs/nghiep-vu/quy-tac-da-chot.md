@@ -177,6 +177,9 @@
   hàng, không nằm trong đầu người mua. Lời dặn và vấn đề Kho báo nhớ theo nhà cung cấp và phần của bộ vì bao bì theo
   mùa mỗi năm một mã. "Đặt ít nhất" chỉ nhắc: không dùng `min_order_qty` của ERPNext vì ô đó chặn lưu đơn.
   Bộ phận giữ lấy từ Department. Một nguồn: `bao_bi.py`; ca chốt `thu_bao_bi_1013`.
+- **QT-40. Không bắt nhân viên ghi chú theo cú pháp để máy đọc.** Anh Việt 24/12/2026 (chê cách ghi mã
+  chuẩn chi vào ghi chú đơn). Dữ liệu máy cần thì nhập bằng nút, ô chọn ngay tại màn người đó đang làm,
+  hoặc máy tự khớp. Đơn khách tới lấy: quầy bấm thu ngay trên vận đơn, cho cả đơn Pancake và đơn lên bằng Tạo đơn.
 
   - Áp cho tự nhận ca trống, nhận ca đồng nghiệp nhường và người phụ trách chọn người.
     Điều còn giữ: hôm đó người nhận chưa có ca và không nghỉ (`tu_lo_lich.ly_do_khong_nhan`).
