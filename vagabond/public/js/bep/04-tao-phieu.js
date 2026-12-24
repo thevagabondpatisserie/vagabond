@@ -880,6 +880,8 @@ async function saveDraft(submitIt) {
       await api('frappe.client.submit', { doc: await api('frappe.client.get', { doctype: 'Material Request', name: phieuCk.name }) });
       /* Phiếu chuyển đã gửi: bỏ khỏi phiếu mua ngay, phần mua hỏng mà bấm lại thì không gửi chuyển hai lần. */
       d.items = d.items.filter(function (it) { return chuyen.du.indexOf(it) < 0; });
+      /* Bản soạn dở trên máy theo kịp ngay: còn phần mua thì giữ phần đó, hết thì xong nháp (Codex #997). */
+      if (d.items.length) sdLuuNgay(); else if (SD.dk) sdDaLuu(SD.dk);
       if (!d.items.length) {
         busy(0); toast('Đã gửi phiếu xin chuyển kho ' + phieuCk.name + ' cho Kho tổng, không phải mua', 5000);
         S.draft = null; reset(scrHome);

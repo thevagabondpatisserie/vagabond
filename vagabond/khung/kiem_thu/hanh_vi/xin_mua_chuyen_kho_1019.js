@@ -34,6 +34,7 @@ function moi(o) {
     if (f === 'frappe.client.submit') { a.doc.docstatus = 1; return a.doc; }
     throw new Error(f);
   };
+  g.SD = { dk: '' }; g.sdLuuNgay = () => 0; g.sdDaLuu = () => 0;
   vm.createContext(g);
   vm.runInContext("var KHO_TONG = '" + KT + "';" + ['async function tonKhoTong', 'function monKhoDu', 'function dongChuyen', 'async function hoiChuyenKho', 'async function ghiKem', 'async function saveDraft'].map(lay).join('\n'), g);
   return g;

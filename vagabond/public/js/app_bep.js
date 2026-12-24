@@ -10384,6 +10384,8 @@ async function saveDraft(submitIt) {
       await api('frappe.client.submit', { doc: await api('frappe.client.get', { doctype: 'Material Request', name: phieuCk.name }) });
       /* Phiếu chuyển đã gửi: bỏ khỏi phiếu mua ngay, phần mua hỏng mà bấm lại thì không gửi chuyển hai lần. */
       d.items = d.items.filter(function (it) { return chuyen.du.indexOf(it) < 0; });
+      /* Bản soạn dở trên máy theo kịp ngay: còn phần mua thì giữ phần đó, hết thì xong nháp (Codex #997). */
+      if (d.items.length) sdLuuNgay(); else if (SD.dk) sdDaLuu(SD.dk);
       if (!d.items.length) {
         busy(0); toast('Đã gửi phiếu xin chuyển kho ' + phieuCk.name + ' cho Kho tổng, không phải mua', 5000);
         S.draft = null; reset(scrHome);
@@ -69700,7 +69702,8 @@ sdKhai('phieu_kho', 'scrStep1', {
   ma: function () { return (S.draft && S.draft.type) || ''; },
   tieuDe: function (v) { return v ? (typeOf(v.type).title + ' · ' + (v.items || []).length + ' món') : ''; },
   mo: function (boc) { go(boc); },
-  luu: [sdChen('Material Request')]
+  /* v1025 Codex #997: phiếu mua có thể tách trước một phiếu xin chuyển. Chỉ phiếu ĐÚNG LOẠI đang soạn mới là đã lưu xong. */
+  luu: [function (m, a) { return sdChen('Material Request')(m, a) && (!S.draft || a.doc.material_request_type === S.draft.type); }]
 });
 sdKhai('xuat_huy', 'scrXkHuyNew', {
   ten: 'Phiếu xuất huỷ', lay: function () { return sdChon(XK, ['gio', 'kho', 'lyDo', 'ghiChu', 'anh']); },
