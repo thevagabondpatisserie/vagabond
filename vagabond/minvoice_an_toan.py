@@ -72,6 +72,11 @@ def chuan_goi(si, goi, ma_gop=None):
 	dd.update(nguoi_mua(si))
 	from vagabond.thue_vnd import chuan_tien
 	chuan_tien(si, dd, ma_gop)
+	# v1020: phiếu không đi luồng VND từng dòng được dựng gói bằng một mức cố
+	# định trong Cài đặt; đổi theo đúng mức chứng từ đã ghi sổ.
+	from vagabond import thue_ban_ra
+	if not si.get("vgb_thue_vnd"):
+		thue_ban_ra.tinh_lai_goi(dd, bool(si.get(thue_ban_ra.TRUONG_CO)))
 	# #266: tờ đã ghi sổ ngày cũ được kéo ngày lập HĐĐT sang hôm nay thì
 	# ngày lập gửi đi là ngày kéo; sổ vẫn giữ ngày bán. Một nguồn duy nhất
 	# cho ngày lập, không để kịch bản tự ghép từ posting_date nữa.
@@ -79,6 +84,10 @@ def chuan_goi(si, goi, ma_gop=None):
 	ngay = ngay_lap(si)
 	if ngay is not None:
 		dd["inv_invoiceIssuedDate"] = str(ngay)
+	# v1020: hai số năm trong ký hiệu theo năm của ngày lập, không theo Cài đặt.
+	if dd.get("inv_invoiceSeries"):
+		dd["inv_invoiceSeries"] = thue_ban_ra.ky_hieu_theo_ngay(
+			dd["inv_invoiceSeries"], dd.get("inv_invoiceIssuedDate"))
 	# Hai cửa dùng chung mã SI, tránh đơn quầy trống mã hoặc mã Pancake trùng.
 	dd["key_api"] = si.get("name")
 	if la_hang_tang(si):

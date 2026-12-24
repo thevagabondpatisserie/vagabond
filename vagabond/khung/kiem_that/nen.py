@@ -54,6 +54,7 @@ ca nào được sửa dữ liệu quá khứ, không ca nào được gọi `fr
 Anh Việt chốt 13/08/2026: dữ liệu quá khứ là vùng cấm.
 """
 
+import datetime
 import traceback
 import types
 import re
@@ -63,7 +64,10 @@ from unittest.mock import patch
 
 import frappe
 
+from vagabond import thue_ban_ra
 from vagabond.khung.kiem_that import cach_ly_thuan as clt
+
+HAN_8_THAT = thue_ban_ra.han_8
 
 # Tên điểm lưu. Một tên cố định là đủ, vì các ca chạy nối tiếp chứ không
 # lồng nhau.
@@ -380,7 +384,9 @@ def _cach_ly():
 	# #793 P0: điểm lưu không lùi được tác vụ đã đẩy vào hàng đợi Redis, thư gửi ngay
 	# hay lời gọi HTTP. Trong ca: thư câm, tác vụ nền chỉ ghi lại, gọi ra ngoài bị chặn.
 	# Tác vụ nền chặn ở rq.Queue.enqueue_call (xem _chan_viec): ca tự patch tầng đó vẫn đè được.
-	vo = []
+	# v1020: từ 01/01/2027 đơn ngày hôm nay tính 10%. Các ca cũ khai mẫu 8% và mong số 8%,
+	# nên trong ca hạn 8% đứng yên. Ca về mốc đổi thuế tự đặt hạn, xem thu_thue_ky_hieu_1020.
+	vo = [patch.object(thue_ban_ra, "han_8", lambda: datetime.date(2999, 12, 31))]
 	try:
 		import rq as _rq
 		vo.append(patch.object(_rq.Queue, "enqueue_call", _chan_viec))

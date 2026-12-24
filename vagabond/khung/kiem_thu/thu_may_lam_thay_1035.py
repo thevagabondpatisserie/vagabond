@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1028 (anh Việt chọn 24/12/2026, "Ba việc, anh vẫn bấm duyệt"): máy làm thay ba việc.
+"""v1035 (anh Việt chọn 24/12/2026, "Ba việc, anh vẫn bấm duyệt"): máy làm thay ba việc.
 
 1. Đính uỷ nhiệm chi vào hồ sơ giám đốc ĐÃ duyệt thì thử tự ghi nhận, cùng hàng rào
    v727. Giám đốc chưa duyệt thì tuyệt đối không thử.
@@ -31,7 +31,7 @@ from vagabond import tu_ghi_nhan_app as tg  # noqa: E402
 GOI = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
-@ca("v1028 đính uỷ nhiệm chi: chỉ hồ sơ Đã duyệt mới thử ghi nhận; chưa duyệt, đã trả, từ chối, huỷ thì không")
+@ca("v1035 đính uỷ nhiệm chi: chỉ hồ sơ Đã duyệt mới thử ghi nhận; chưa duyệt, đã trả, từ chối, huỷ thì không")
 def _chi_da_duyet():
 	for tt_hs in (hs.TT_CHO_FIN, hs.TT_CHO_GD, hs.TT_DA_TRA, "Tu choi", "Huy", None):
 		with patch.object(frappe.db, "get_value", return_value=tt_hs), patch.object(tg, "_thu") as thu:
@@ -44,7 +44,7 @@ def _chi_da_duyet():
 	dung("vết nói đúng lúc thử", "khi đính uỷ nhiệm chi" in vet.call_args[0][1])
 
 
-@ca("v1028 đính uỷ nhiệm chi: người khác vừa ghi nhận xong thì không ghi vết hay gửi thư lần hai")
+@ca("v1035 đính uỷ nhiệm chi: người khác vừa ghi nhận xong thì không ghi vết hay gửi thư lần hai")
 def _da_lam_roi():
 	with patch.object(frappe.db, "get_value", return_value=hs.TT_DA_DUYET), patch.object(tg, "_xet", return_value=""), \
 			patch.object(hs, "_ghi_nhan_da_tra", return_value={"ok": 1, "da_lam_roi": 1, "but_toan": "PE-GIA"}), \
@@ -53,7 +53,7 @@ def _da_lam_roi():
 	la("kết quả", (kq["ok"], kq["but_toan"], vet.call_count, lui.call_count), (1, "PE-GIA", 0, 0))
 
 
-@ca("v1028 nút Đính uỷ nhiệm chi: tờ được LƯU trước rồi mới thử ghi nhận; kết quả thử đi kèm, không thử thì không có")
+@ca("v1035 nút Đính uỷ nhiệm chi: tờ được LƯU trước rồi mới thử ghi nhận; kết quả thử đi kèm, không thử thì không có")
 def _thu_tu():
 	for tu in ({"ok": 1, "but_toan": "PE-GIA"}, {"ok": 0, "vi_sao": "Lý do"}, None):
 		nhat = []
@@ -74,7 +74,7 @@ def _hang(ma, muc, tien=1000000, cau="Lý do"):
 	return {"ma": ma, "ten": "Công ty Giả " + ma, "tien": tien, "muc": muc, "ly": [] if muc == "Dat" else [{"cau": cau + " " + ma}]}
 
 
-@ca("v1028 tin gộp: đếm đủ ba nhóm, đủ tiền, nêu hồ sơ phải xem trước, nhiều thì chỉ đếm; hết hồ sơ thì không tin")
+@ca("v1035 tin gộp: đếm đủ ba nhóm, đủ tiền, nêu hồ sơ phải xem trước, nhiều thì chỉ đếm; hết hồ sơ thì không tin")
 def _tin_gop():
 	la("không còn hồ sơ", th.ke_hoach_gop([], ["gd@vi-du.vn"], "2026-12-25"), None)
 	rows = [_hang("D%d" % i, "Dat") for i in range(8)] + [_hang("V%d" % i, "Can xem", 2000000) for i in range(6)] + \
@@ -93,7 +93,7 @@ def _tin_gop():
 	la("cùng ngày cùng khoá, chạy lại không gửi hai lần", k["khoa"], th.ke_hoach_gop(rows[:1], [], "2026-12-25")["khoa"])
 
 
-@ca("v1028 lịch 17:00: một lời gọi phát; rà hỏng vẫn báo đủ số hồ sơ; giám đốc duyệt hết trước lúc gửi thì bỏ tin")
+@ca("v1035 lịch 17:00: một lời gọi phát; rà hỏng vẫn báo đủ số hồ sơ; giám đốc duyệt hết trước lúc gửi thì bỏ tin")
 def _lich():
 	phat = []
 	with patch.object(th, "_phat", side_effect=phat.append), patch.object(th, "_gd_ds", return_value=["gd@vi-du.vn"]), \
@@ -118,7 +118,7 @@ def _lich():
 	dung("câu kiểm trỏ đúng hàm", kz.DIEU_KIEN["hstt_con_cho_gd"].endswith(".con_ho_so_cho_gd"))
 
 
-@ca("v1028 giá đơn mua: chọn lần mua gần nhất cùng nhà cung cấp, không có mới lấy nhà khác")
+@ca("v1035 giá đơn mua: chọn lần mua gần nhất cùng nhà cung cấp, không có mới lấy nhà khác")
 def _chon_lan():
 	def l(ncc, ngay, gia, luc="1"):
 		return {"ncc": ncc, "ngay": ngay, "luc": luc, "hd": ncc + ngay, "gia": gia}
@@ -129,7 +129,7 @@ def _chon_lan():
 	la("chưa mua", gd.chon_lan([], "A"), None)
 
 
-@ca("v1028 giá đơn mua: đổi về đơn vị của dòng; chưa mua, thiếu quy đổi, lệch từ 10 lần so bảng giá thì KHÔNG điền")
+@ca("v1035 giá đơn mua: đổi về đơn vị của dòng; chưa mua, thiếu quy đổi, lệch từ 10 lần so bảng giá thì KHÔNG điền")
 def _tinh():
 	lan = {"gia": 20.0}
 	la("một ký bằng 1000 gram", gd.tinh(lan, 21, 1000), (20000.0, ""))
@@ -184,7 +184,7 @@ def _d(**k):
 	return _Dong(dict(dict(item_code="BOT", item_name="Bột giả", qty=1, uom="Kg", conversion_factor=1000, rate=0, price_list_rate=0), **k))
 
 
-@ca("v1028 đơn mua: dòng mới 0 đ được điền và ghi vết; giá người gõ, hàng tặng, dòng người lập để lại 0 thì giữ nguyên")
+@ca("v1035 đơn mua: dòng mới 0 đ được điền và ghi vết; giá người gõ, hàng tặng, dòng người lập để lại 0 thì giữ nguyên")
 def _hook():
 	dong = [_d(), _d(rate=9), _d(price_list_rate=9), _d(is_free_item=1), _d(item_code="MOI", item_name="Món mới"), _d(uom="Gram", conversion_factor=0)]
 	don = _Don(dong)
@@ -198,7 +198,7 @@ def _hook():
 	la("dòng cũ người lập để 0: giữ 0; dòng đổi món, dòng thêm: điền", [r.rate for r in dong], [0, 25500, 25500])
 
 
-@ca("v1028 (Codex #1008) đơn mua dùng thuế đã gồm trong giá: không điền giá trước thuế vào, nhắc người lập; thuế cộng ngoài thì điền")
+@ca("v1035 (Codex #1008) đơn mua dùng thuế đã gồm trong giá: không điền giá trước thuế vào, nhắc người lập; thuế cộng ngoài thì điền")
 def _gom_thue():
 	co, khong = [_d(included_in_print_rate=0), _d(included_in_print_rate=1)], [_d(included_in_print_rate=0)]
 	for ten, k, mau in (("dòng thuế trên đơn", {"taxes": co}, None), ("bảng thuế trống, lấy từ mẫu", {}, co),
@@ -213,7 +213,7 @@ def _gom_thue():
 		la("%s: điền" % ten, don["items"][0].rate, 25500)
 
 
-@ca("v1028 (bench #1008) ERPNext tự lấy Bảng giá mua sau hook: không đưa lại giá vừa từ chối; đã có giá thì không nhắc còn 0")
+@ca("v1035 (bench #1008) ERPNext tự lấy Bảng giá mua sau hook: không đưa lại giá vừa từ chối; đã có giá thì không nhắc còn 0")
 def _loi_dien_sau():
 	d = _d(price_list_rate=None)
 	tin, _n = _chay(_Don([d], taxes=[_d(included_in_print_rate=1)]), loi_dien=42000)
@@ -229,7 +229,7 @@ def _loi_dien_sau():
 	la("chưa từng mua, bảng giá cũng trống: có nhắc", (d.rate, "chưa từng mua" in tin[0]), (0, True))
 
 
-@ca("v1028 đơn mua KHÔNG đụng: đơn đã xác nhận, đơn ngoại tệ, đơn gia công; đơn đủ giá thì không đọc hoá đơn")
+@ca("v1035 đơn mua KHÔNG đụng: đơn đã xác nhận, đơn ngoại tệ, đơn gia công; đơn đủ giá thì không đọc hoá đơn")
 def _khong_dung():
 	for ten, k in (("đã xác nhận", dict(docstatus=1)), ("ngoại tệ", dict(currency="USD")), ("gia công", dict(is_subcontracted=1))):
 		don = _Don([_d()], **k)
@@ -238,8 +238,8 @@ def _khong_dung():
 	la("đủ giá", _chay(_Don([_d(rate=5)])), ([], 0))
 
 
-@ca("v1028 màn Hồ sơ thanh toán: đính uỷ nhiệm chi báo đúng kết quả, link ?ra=1 mở màn Rà (hanh_vi/may_lam_thay_1028.js)")
+@ca("v1035 màn Hồ sơ thanh toán: đính uỷ nhiệm chi báo đúng kết quả, link ?ra=1 mở màn Rà (hanh_vi/may_lam_thay_1035.js)")
 def _man():
-	r = subprocess.run(["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "may_lam_thay_1028.js")],
+	r = subprocess.run(["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "may_lam_thay_1035.js")],
 		capture_output=True, text=True, timeout=120)
 	dung("bộ hành vi chạy đạt:\n" + (r.stdout + r.stderr)[-2500:], r.returncode == 0)

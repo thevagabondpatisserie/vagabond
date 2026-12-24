@@ -1,4 +1,4 @@
-"""v1028 (anh Việt chọn 24/12/2026): ba việc máy làm thay, trên ERPNext thật.
+"""v1035 (anh Việt chọn 24/12/2026): ba việc máy làm thay, trên ERPNext thật.
 
 Cổng kế toán H10.5: bút toán sinh lúc đính uỷ nhiệm chi phải là Nợ 331 của đúng
 hoá đơn, Có đúng tài khoản ngân hàng của dòng sao kê, đủ tiền; đính tờ thứ hai
@@ -22,7 +22,7 @@ from vagabond.khung.kiem_that.thu_tu_ghi_nhan_727 import DT, _cho_giam_doc, _dem
 
 
 def _to(ten):
-	return _luu(frappe.get_doc({"doctype": "File", "file_name": ten, "content": "UNC gia lap 1028 " + ten, "is_private": 1})).name
+	return _luu(frappe.get_doc({"doctype": "File", "file_name": ten, "content": "UNC gia lap 1035 " + ten, "is_private": 1})).name
 
 
 def _dinh(h, ten):
@@ -33,7 +33,7 @@ def _dinh(h, ten):
 	return kq, bo
 
 
-@ca("v1028 đính uỷ nhiệm chi sau khi giám đốc duyệt: Nợ 331 đúng hoá đơn, Có đúng ngân hàng, đủ tiền; tờ thứ hai không sinh bút toán lần hai")
+@ca("v1035 đính uỷ nhiệm chi sau khi giám đốc duyệt: Nợ 331 đúng hoá đơn, Có đúng ngân hàng, đủ tiền; tờ thứ hai không sinh bút toán lần hai")
 def _dinh_sau():
 	tien = 3270000
 	truoc = _dem_that()
@@ -41,7 +41,7 @@ def _dinh_sau():
 	kq, bo = _duyet(h)
 	la("duyệt lúc chưa có uỷ nhiệm chi: chưa ghi nhận", ((kq.get("tu_ghi_nhan") or {}).get("ok"), bo), (0, []))
 	la("hồ sơ ở Đã duyệt", frappe.db.get_value(DT, h.name, "trang_thai"), hs.TT_DA_DUYET)
-	kq, bo = _dinh(h, "unc-1028-a.txt")
+	kq, bo = _dinh(h, "unc-1035-a.txt")
 	la("đính xong tự ghi nhận", (kq.get("tu_ghi_nhan") or {}).get("ok"), 1)
 	la("hồ sơ Đã thanh toán", frappe.db.get_value(DT, h.name, "trang_thai"), hs.TT_DA_TRA)
 	la("một bút toán", len(bo), 1)
@@ -54,27 +54,27 @@ def _dinh_sau():
 	la("hoá đơn hết nợ", flt(frappe.db.get_value("Purchase Invoice", hd.name, "outstanding_amount")), 0.0)
 	g.reload()
 	la("sao kê đã đối chiếu, không còn tiền chưa phân bổ", (g.status, flt(g.unallocated_amount)), ("Reconciled", 0.0))
-	kq2, bo2 = _dinh(h, "unc-1028-b.txt")
+	kq2, bo2 = _dinh(h, "unc-1035-b.txt")
 	la("tờ thứ hai: không thử, không bút toán mới", (kq2.get("tu_ghi_nhan"), [b["name"] for b in bo2]), (None, [bo[0]["name"]]))
 	la("cả hai tờ đều nằm trên hồ sơ", len(kq2["tep"]), 2)
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
 
 
-@ca("v1028 đính uỷ nhiệm chi KHÔNG ghi sổ khi giám đốc chưa duyệt, hoặc sao kê lệch tiền; tờ vẫn được lưu")
+@ca("v1035 đính uỷ nhiệm chi KHÔNG ghi sổ khi giám đốc chưa duyệt, hoặc sao kê lệch tiền; tờ vẫn được lưu")
 def _khong_ghi():
 	hd, h, g = _cho_giam_doc(3270000, unc=False)
-	kq, bo = _dinh(h, "unc-1028-c.txt")
+	kq, bo = _dinh(h, "unc-1035-c.txt")
 	la("chưa duyệt: không thử, không bút toán", (kq.get("tu_ghi_nhan"), bo, len(kq["tep"])), (None, [], 1))
 	la("chưa duyệt: hồ sơ đứng yên", frappe.db.get_value(DT, h.name, "trang_thai"), hs.TT_CHO_GD)
 	hd, h, g = _cho_giam_doc(3270000, unc=False, tien_sao_ke=3260000)
 	_duyet(h)
-	kq, bo = _dinh(h, "unc-1028-d.txt")
+	kq, bo = _dinh(h, "unc-1035-d.txt")
 	la("lệch tiền: không ghi nhận, tờ còn", ((kq.get("tu_ghi_nhan") or {}).get("ok"), bo, len(kq["tep"])), (0, [], 1))
 	la("lệch tiền: giữ Đã duyệt", frappe.db.get_value(DT, h.name, "trang_thai"), hs.TT_DA_DUYET)
 	la("lệch tiền: hoá đơn còn nợ đủ", flt(frappe.db.get_value("Purchase Invoice", hd.name, "outstanding_amount")), 3270000.0)
 
 
-@ca("v1028 tin gộp giám đốc: lấy kết quả rà thật, một tin, không đổi trạng thái hồ sơ nào")
+@ca("v1035 tin gộp giám đốc: lấy kết quả rà thật, một tin, không đổi trạng thái hồ sơ nào")
 def _tin_gop():
 	_hd, h, _g = _cho_giam_doc(1510000)
 	phat = []
@@ -101,7 +101,7 @@ def _mon():
 	for t in ("Gram", "Kg"):
 		if not frappe.db.exists("UOM", t):
 			_luu(frappe.get_doc({"doctype": "UOM", "uom_name": t}))
-	ma = "NVLT-KIEM-1028-" + nen.chu_thu(6)
+	ma = "NVLT-KIEM-1035-" + nen.chu_thu(6)
 	return _luu(frappe.get_doc({"doctype": "Item", "item_code": ma, "item_name": "Bột thử " + nen.chu_thu(6),
 		"item_group": nen._mot("Item Group", {"is_group": 0}), "stock_uom": "Gram", "is_stock_item": 1, "is_purchase_item": 1,
 		"uoms": [{"uom": "Gram", "conversion_factor": 1}, {"uom": "Kg", "conversion_factor": 1000}]})).name
@@ -117,12 +117,12 @@ def _don(ncc, dong, thue=()):
 	return _luu(d)
 
 
-@ca("v1028 đơn mua 0 đ: điền giá hoá đơn gần nhất theo đúng đơn vị, tổng tiền đúng, không tự tạo giá trong bảng; người lập để lại 0 thì giữ 0")
+@ca("v1035 đơn mua 0 đ: điền giá hoá đơn gần nhất theo đúng đơn vị, tổng tiền đúng, không tự tạo giá trong bảng; người lập để lại 0 thì giữ 0")
 def _don_mua():
 	ncc, ma, moi = _ncc_gia(), _mon(), _mon()
 	hd = frappe.new_doc("Purchase Invoice")
 	hd.company, hd.supplier, hd.posting_date, hd.set_posting_time = cong_ty(), ncc, today(), 1
-	hd.bill_no, hd.bill_date = "KIEM1028-" + frappe.generate_hash(length=6), today()
+	hd.bill_no, hd.bill_date = "KIEM1035-" + frappe.generate_hash(length=6), today()
 	hd.append("items", {"item_code": ma, "qty": 3, "uom": "Kg", "conversion_factor": 1000, "rate": 42000})
 	_luu(hd)
 	hd.submit()
@@ -152,7 +152,7 @@ def _don_mua():
 	# Codex #1008: thuế đã gồm trong giá thì giá trước thuế không được đi vào ô giá; thuế cộng ngoài thì tiền hàng giữ đủ.
 	cha = frappe.db.get_value("Account", {"company": cong_ty(), "is_group": 1, "root_type": "Liability", "parent_account": ["is", "set"]}, "name")
 	tk = _luu(frappe.get_doc({"doctype": "Account", "company": cong_ty(), "parent_account": cha, "is_group": 0, "account_type": "Tax",
-		"account_name": "Thuế thử 1028 " + frappe.generate_hash(length=6)})).name
+		"account_name": "Thuế thử 1035 " + frappe.generate_hash(length=6)})).name
 	for gom, gia in ((1, 0.0), (0, 42000.0)):
 		po = _don(ncc, [{"item_code": ma, "uom": "Kg", "conversion_factor": 1000, "rate": 0}], thue=[{"charge_type": "On Net Total",
 			"account_head": tk, "description": "Thuế thử", "rate": 8, "included_in_print_rate": gom, "category": "Total", "add_deduct_tax": "Add"}])

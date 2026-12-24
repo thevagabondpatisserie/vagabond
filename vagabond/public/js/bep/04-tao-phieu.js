@@ -1065,7 +1065,8 @@ async function pvXacNhan(d, name) {
     if (lyDo === null) return;
     if (!lyDo) return toast('Phải ghi lý do thì mới ghi sổ sớm được');
   }
-  var ma = await promptSheet('Mã giao dịch ngân hàng', 'Số tham chiếu trên uỷ nhiệm chi. Bỏ trống cũng được.');
+  /* v1026: tiền ra bằng dòng gộp của lô chi thì máy lấy đúng dòng đó, khỏi gõ. */
+  var ma = th.lo_gop ? '' : await promptSheet('Mã giao dịch ngân hàng', 'Số tham chiếu trên uỷ nhiệm chi. Bỏ trống cũng được.');
   if (ma === null) return;
   if (!await confirmSheet('Xác nhận đã chuyển tiền?',
     'Phiếu ' + name + ' · ' + money(d.paid_amount) + ' đ cho ' + (d.party_name || d.party) +
@@ -1297,6 +1298,10 @@ function pvTheTraTruoc(d, tt) {
     '<div style="font-size:13px;color:#0f766e;margin-top:6px">🏦 ' + h(d.mode_of_payment || 'Chuyển khoản') + ' từ ' + h(d.paid_from || '-') + '</div>' +
     '</div>';
 }
+/* v1026: phiếu trả trước đang nằm trong lô chi. Tiền đi theo lô, chuyển lẻ nữa là chi hai lần. */
+function pvTheLo(lo) {
+  return lo ? '<button type="button" class="card" data-pvlo="' + h(lo) + '" style="display:block;width:100%;text-align:left;font:inherit;padding:10px 13px;background:#fffbeb;border:1.5px solid #fde68a;font-size:13.5px;color:#92400e;line-height:1.5;min-height:44px;cursor:pointer"><b>Phiếu đang nằm trong lô ' + h(lo) + '.</b> Tiền đi theo lô, không chuyển lẻ. Bấm mở lô.</button>' : '';
+}
 function pvChuoiDuyet(cd) {
   /* cd: kết quả vagabond.duyet_chi.chuoi_duyet (bốn bước, tên người thật, lượt gửi gần nhất). */
   var html = '<div class="sec">Chuỗi duyệt</div><div class="card">';
@@ -1427,7 +1432,7 @@ async function scrPayView(name) {
     html = pvTheTraTruoc(d, tt);
     /* Việc còn lại ngay dưới thẻ: chuyển tiền (trước ghi sổ) hoặc ba việc trả trước (sau ghi sổ). */
     var themCT = pvDuocThemCT(d);
-    html += '<div id="pvViecTT"></div>' + (themCT ? pvKhoiThemCT(hsCoQuyenCanCoc()) : '') + khoiGo + pvChuoiDuyet(cd);
+    html += pvTheLo(cd && cd.lo) + '<div id="pvViecTT"></div>' + (themCT ? pvKhoiThemCT(hsCoQuyenCanCoc()) : '') + khoiGo + pvChuoiDuyet(cd);
     if (refs) html += pvGon('🧾 Hoá đơn, đơn mua trên phiếu (' + (d.references || []).length + ')', refs);
     if (files.length) html += pvGon('📎 Chứng từ đính kèm (' + files.length + ')', tep);
     if (d.remarks) html += pvGon('📝 Diễn giải', '<div style="font-size:14px;line-height:1.55;color:#3a404e">' + h(String(d.remarks).replace(/<[^>]*>/g, '')) + '</div>');
@@ -1450,7 +1455,7 @@ async function scrPayView(name) {
       (th ? '<div style="margin-top:10px;display:flex;flex-direction:column;gap:6px;font-size:13.5px">' +
         '<div>' + (th.so_unc ? '✅' : '⬜') + ' Uỷ nhiệm chi: <b>' + (th.so_unc ? th.so_unc + ' tờ' : 'chưa có') + '</b></div>' +
         '<div>' + (th.du_tien ? '✅' : '⬜') + ' Ngân hàng báo đã chi: <b>' + money(th.da_chi) + ' đ</b> trên ' + money(th.tong_tien) + ' đ' +
-        (th.ma_gd ? ' · giao dịch ' + h(th.ma_gd) : '') + '</div></div>' : '') +
+        (th.ma_gd ? ' · giao dịch ' + h(th.ma_gd) : '') + '</div>' + (th.vi_sao_lo ? '<div style="color:#92400e">' + h(th.vi_sao_lo) + '</div>' : '') + '</div>' : '') +
       '<div id="pvUnc" style="margin-top:12px"></div>' +
       '</div>';
     pvTh = th;
@@ -1471,6 +1476,8 @@ async function scrPayView(name) {
   if (tt && tt.la_tra_truoc) pvNoiTraTruoc(tt, name);
   if (goDs && goDs.length) pvNoiGoHd(goDs, name);
   if (laTT && themCT) pvNoiThemCT(name);
+  var nutLo = document.querySelector('[data-pvlo]');
+  if (nutLo) nutLo.onclick = function () { go(function () { return scrLoChiXem(cd.lo); }); };
   if (chuyenTien) {
     var khungUnc = document.getElementById('pvUnc');
     if (khungUnc) {

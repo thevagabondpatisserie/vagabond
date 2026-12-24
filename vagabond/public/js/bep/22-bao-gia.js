@@ -1693,7 +1693,7 @@ async function scrBgSua(name) {
     }
     if (e.target.closest('[data-t="vatpt"]')) {
       bgDoc();
-      var v2 = await hoiSo('Thuế GTGT', 'Phần trăm thuế cộng lên tổng.', bgTay.thue_pt || 8);
+      var v2 = await hoiSo('Thuế GTGT', 'Phần trăm thuế cộng lên tổng.', bgMucThueMacDinh());
       if (v2 === null) return; bgTay.thue_pt = Math.min(100, Math.max(0, v2));
       return go(function () { return scrBgSua(name); }, true);
     }

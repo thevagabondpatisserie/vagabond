@@ -800,4 +800,15 @@ vagabond.patches.dong_bo_cau_truc #v1018
 vagabond.patches.dong_bo_cau_truc #v1021
 vagabond.patches.dong_bo_cau_truc #v1023
 vagabond.patches.dong_bo_cau_truc #v1024
+vagabond.patches.dong_bo_cau_truc #v1025
+vagabond.patches.dong_bo_cau_truc #v1026
+vagabond.patches.dong_bo_cau_truc #v1027
 vagabond.patches.dong_bo_cau_truc #v1028
+vagabond.patches.minvoice_v1020
+vagabond.patches.dong_bo_cau_truc #v1029
+vagabond.patches.dong_bo_cau_truc #v1030
+vagabond.patches.dong_bo_cau_truc #v1031
+vagabond.patches.dong_bo_cau_truc #v1032
+vagabond.patches.dong_bo_cau_truc #v1033
+vagabond.patches.dong_bo_cau_truc #v1034
+vagabond.patches.dong_bo_cau_truc #v1035

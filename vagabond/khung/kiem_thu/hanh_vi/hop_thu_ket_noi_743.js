@@ -28,7 +28,8 @@ var ctx = {
     if (m === 'vagabond.so_dia_chi.tien_do') return Promise.resolve({});
     goiApi.push([m, a]);
     if (hoan) return new Promise(function (ok) { hoan.ok = ok; });
-    return traApi instanceof Error ? Promise.reject(traApi) : Promise.resolve(traApi);
+    var tra = typeof traApi === 'function' ? traApi(m, a) : traApi;
+    return tra instanceof Error ? Promise.reject(tra) : Promise.resolve(tra);
   }
 };
 vm.createContext(ctx);
@@ -147,17 +148,34 @@ function nhanh() { return new Promise(function (ok) { setImmediate(ok); }); }
   el = moi(); c = cd(1);
   ctx.htkVeCaiDat(el, c);
   el.querySelector('[data-kn="ig_gui"]').onclick();
-  traApi = cd(1);
+  /* v1025 (anh Việt 24/12): Lưu cài đặt lưu luôn mục Kết nối kênh đang đổi. Máy chủ trả ig_gui đã bật. */
+  function traHai(m) { if (/luu_ket_noi$/.test(m)) { var r = kn(1); r.kenh[1].gui = 1; return r; } return cd(1); }
+  goiApi = [];
+  traApi = traHai;
   await bamLuuCd(el);
-  kq.luu_cd_con_doi = { ig_gui: el.querySelector('[data-kn="ig_gui"]').getAttribute('aria-checked'), toast: toasts[toasts.length - 1] };
+  var gkn = goiApi.filter(function (x) { return /luu_ket_noi$/.test(x[0]); });
+  kq.luu_cd_con_doi = { ig_gui: el.querySelector('[data-kn="ig_gui"]').getAttribute('aria-checked'), toast: toasts[toasts.length - 1],
+    goi_kn: gkn.length, ig_gui_goi: gkn.length ? JSON.parse(gkn[0][1].du_lieu).ig_gui : null, thu_tu: goiApi.map(function (x) { return x[0].split('.').pop(); }) };
 
   toasts = [];
   el = moi(); c = cd(1);
   ctx.htkVeCaiDat(el, c);
   el.querySelector('[data-knkhoa="meta_app_secret"]').value = 'bi-mat-dang-go';
-  traApi = cd(1);
+  goiApi = [];
+  traApi = traHai;
   await bamLuuCd(el);
-  kq.luu_cd_dang_go = { go_con: el.querySelector('[data-knkhoa="meta_app_secret"]').value, toast: toasts[toasts.length - 1] };
+  gkn = goiApi.filter(function (x) { return /luu_ket_noi$/.test(x[0]); });
+  kq.luu_cd_dang_go = { o_trong: el.querySelector('[data-knkhoa="meta_app_secret"]').value, toast: toasts[toasts.length - 1],
+    khoa_goi: gkn.length ? JSON.parse(gkn[0][1].du_lieu).meta_app_secret : null };
+
+  /* Lưu kết nối lỗi sau khi Lưu cài đặt đạt: báo lỗi, công tắc giữ trên màn để bấm lại. */
+  toasts = [];
+  el = moi(); c = cd(1);
+  ctx.htkVeCaiDat(el, c);
+  el.querySelector('[data-kn="ig_gui"]').onclick();
+  traApi = function (m) { return /luu_ket_noi$/.test(m) ? new Error('Chỉ quản trị hệ thống bật kênh và khai khoá được.') : cd(1); };
+  await bamLuuCd(el);
+  kq.luu_cd_kn_loi = { ig_gui: el.querySelector('[data-kn="ig_gui"]').getAttribute('aria-checked'), toast: toasts[toasts.length - 1] };
 
   toasts = [];
   el = moi(); c = cd(1);

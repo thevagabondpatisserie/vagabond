@@ -81,7 +81,9 @@ function theGioi(ton, tong, opt) {
     nowStamp: function () { return '2026-11-12 05:40:00'; },
     api: async function (m, a) {
       if (m === 'vagabond.kho_san_xuat.mon_tu_lam') return JSON.parse(a.ma).filter(function (c) { return c === 'C2'; });
-      if (m === 'frappe.client.get') {
+      // v1023: app đọc lệnh qua vagabond.bao_bi_sx.doc_lenh (đối số ten).
+      if (m === 'frappe.client.get' || m === 'vagabond.bao_bi_sx.doc_lenh') {
+        if (a.ten) a.name = a.ten;
         var w = lenh[a.name];
         return { name: a.name, qty: w.qty, docstatus: w.docstatus, production_item: w.code, bom_no: BOM[w.code].name,
           source_warehouse: w.src, fg_warehouse: w.src, stock_uom: 'Cái',
@@ -111,7 +113,7 @@ function theGioi(ton, tong, opt) {
         return ra0;
       }
       if (m === 'frappe.client.submit') { nhat.ghiNhap.push(a.doc.name); lenh[a.doc.name].docstatus = 1; return a.doc; }
-      if (m === 'erpnext.manufacturing.doctype.work_order.work_order.make_stock_entry') {
+      if (m === 'erpnext.manufacturing.doctype.work_order.work_order.make_stock_entry' || m === 'vagabond.bao_bi_sx.phieu_tu_lenh') {
         var w1 = lenh[a.work_order_id], b1 = BOM[w1.code];
         return { work_order: a.work_order_id, qty: a.qty, items: b1.dong.map(function (d) {
           var sl = r3(d.so * a.qty / b1.qty);
@@ -192,7 +194,7 @@ function theGioi(ton, tong, opt) {
   vm.createContext(the);
   ['inChunks', 'freshOf', 'mfgChiaSo', 'mfgHoanTatNhom', 'mfgHoanTatMot', 'mfgKiemNvlNhom', 'mfgPhanNvl', 'mfgCauThieuNhom',
     'mfgGhiLenh', 'mfgLaLoiThieuNvl', 'mfgDongXinCuaPhieu', 'mfgDongXinNhom', 'mfgHoiXinKhoTong', 'mfgGiuCuaLenh', 'mfgFreshPlan', 'mfgConLai', 'mfgChonLenhMo', 'mfgLenhChoTuLam',
-    'mfgRunFresh', 'mfgNvlCuaKe', 'mfgChipNvl', 'mfgKhoLenh', 'mfgCauThay'].forEach(function (t) {
+    'mfgRunFresh', 'mfgNvlCuaKe', 'mfgChipNvl', 'mfgKhoLenh', 'mfgCauThay', 'mfgDocLenh', 'mfgPhieuTuLenh'].forEach(function (t) {
     var ma = layHam(SRC, t);
     if (ma) vm.runInContext(ma, the);
   });

@@ -156,7 +156,7 @@ def _ho_so():
 	la("A1 người giữ mảng Công nợ", k["mang"], "kt_cong_no")
 	la("A1 trừ người lập", k["tru_giu"], ["tm1@vi-du.vn"])
 	la("A1 link", k["link"], "/ho-so-thanh-toan?mo=APP-261221-000007&buoc=Cho+ke+toan")
-	la("A2 không nhắn từng hồ sơ, gộp vào tin 17:00 (v1028)", th.ke_hoach("Cho ke toan", "Cho giam doc", HS), None)
+	la("A2 không nhắn từng hồ sơ, gộp vào tin 17:00 (v1035)", th.ke_hoach("Cho ke toan", "Cho giam doc", HS), None)
 	k = th.ke_hoach("Da duyet", "Cho giam doc", dict(HS, ky_lai=1))
 	la("A2 đổi tài khoản nhận: mã", k["ma_tin"], "bgd_hstt_cho_duyet")
 	la("A2 người có vai giám đốc", k["nguoi_giu"], [["gd@vi-du.vn"]])

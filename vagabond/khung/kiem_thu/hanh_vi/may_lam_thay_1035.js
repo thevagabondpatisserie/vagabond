@@ -1,8 +1,8 @@
-/* v1028: đính uỷ nhiệm chi báo đúng kết quả tự ghi nhận; tin gộp 17:00 mở thẳng màn Rà.
+/* v1035: đính uỷ nhiệm chi báo đúng kết quả tự ghi nhận; tin gộp 17:00 mở thẳng màn Rà.
  * Chạy NGUYÊN app_bep.js như trình duyệt (Codex #1008): địa chỉ thật, __boot thật, điều hướng thật.
  * Chỉ giả máy chủ ở tầng fetch và hộp chọn tệp. Dữ liệu giả. gia_lap_trang.js chỉ nạp được trang đặt
  * bánh của khách nên màn /bep nạp app ghép trên dom_gia như bill_bep_948.js.
- *   NGUON_APP=/tmp/app_cu.js node may_lam_thay_1028.js     chạy trên bản app khác
+ *   NGUON_APP=/tmp/app_cu.js node may_lam_thay_1035.js     chạy trên bản app khác
  */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');

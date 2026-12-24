@@ -191,6 +191,29 @@ def _tep(a):
 	return str(((a.get("video_data") or {}).get("url")) or a.get("url") or a.get("link") or "")
 
 
+# v1025 (anh Việt 24/12/2026): tin tiệm gửi từ Pancake hiện "[Tin khác]". Pancake trả đính kèm
+# loại "link" (thẻ chuyển khoản, liên kết, có tên) và "instagram_story_reply" (trả lời story,
+# mang story_link.url). Ghi chữ đọc được thay cho "[Tin khác]".
+LOAI_LIEN_KET = ("link", "share", "template", "fallback")
+LOAI_STORY = {"instagram_story_reply": "[Trả lời tin story]", "story_reply": "[Trả lời tin story]",
+	"reply_to_story": "[Trả lời tin story]", "story_mention": "[Nhắc tiệm trong tin story]",
+	"instagram_story_mention": "[Nhắc tiệm trong tin story]"}
+
+
+def dinh_kem(a):
+	"""Một đính kèm Pancake -> (loại, chữ, đường dẫn) để ghi tin."""
+	from vagabond import hop_thu_thuan as t
+
+	kieu = str(a.get("type") or "").lower()
+	if kieu in LOAI_STORY:
+		return "Khác", LOAI_STORY[kieu], str((a.get("story_link") or {}).get("url") or _tep(a))
+	if kieu in LOAI_LIEN_KET:
+		ten = " ".join(str(a.get("name") or a.get("title") or "").split())[:300]
+		return "Khác", ("[Liên kết] " + ten) if ten else "[Liên kết]", _tep(a)
+	loai = t._loai_tep("video" if "video" in kieu else kieu)
+	return loai, t._chu_tep(loai), _tep(a)
+
+
 def doc_tin(kenh, trang, ht, ds_tin, tu_giay):
 	"""Tin Pancake của MỘT hội thoại -> khuôn ghi_tin của hop_thu_khach, cũ trước.
 
@@ -218,11 +241,11 @@ def doc_tin(kenh, trang, ht, ds_tin, tu_giay):
 			ra.append(t._tin(kenh, ma_kenh(trang), khach, m["id"], chieu, ms, chu, "Chữ", "", **chung))
 		for i, a in enumerate(tep):
 			# TikTok gửi video chia sẻ với loại riêng (embed_ttm_video).
-			loai = t._loai_tep("video" if "video" in str(a.get("type") or "") else a.get("type"))
+			loai, chu_tep, duong = dinh_kem(a)
 			if chu and loai == "Khác":
 				continue
 			ra.append(t._tin(kenh, ma_kenh(trang), khach, "%s#%d" % (m["id"], i) if (chu or i) else m["id"], chieu, ms,
-				t._chu_tep(loai), loai, _tep(a), **chung))
+				chu_tep, loai, duong, **chung))
 	return sorted(ra, key=lambda x: x["luc_ms"])
 
 

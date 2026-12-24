@@ -1158,6 +1158,9 @@ function uiBCss() {
   f += '@font-face{font-family:"Doto";font-style:normal;font-display:swap;font-weight:800;src:url(' + P +
     'doto-latin-800-normal.woff2) format("woff2");unicode-range:U+0020,U+0025,U+002B-002E,U+0030-0039,U+2212}';
 
+  /* Các khung bo tròn có ô gõ KHÔNG viền bên trong: ô tìm chung, ô tìm Chat tư vấn khách, nút cộng trừ, ô tiền. */
+  var UIB_KHUNG_GO = ':is(.srch,.hk-tim,.stp,.otd .ow)';
+
   var bien = 'html.ui-b{' +
     '--ui-paper:#F3EFE7;--ui-glass:rgba(255,255,255,.72);--ui-glass-solid:#FEFEFD;' +
     '--ui-glass-line:rgba(255,255,255,.95);--ui-glass-shadow:0 10px 30px rgba(18,22,25,.06);' +
@@ -1197,7 +1200,15 @@ function uiBCss() {
     'html.ui-b .uicham{display:inline-block;width:12px;height:12px;border-radius:var(--ui-r-999);background:var(--ui-nhom)}' +
     'html.ui-b .uicham-xong{background:var(--ui-xong)}html.ui-b .uicham-cho{background:var(--ui-cho)}' +
     'html.ui-b .uicham-loi{background:var(--ui-loi)}html.ui-b .uicham-huy{background:var(--ui-huy)}' +
-    'html.ui-b #vgb :focus-visible{outline:2px solid var(--ui-robin-text);outline-offset:2px}';
+    'html.ui-b #vgb :focus-visible{outline:2px solid var(--ui-robin-text);outline-offset:2px}' +
+    /* Anh Việt 24/12/2026: bấm vào ô tìm thì vòng xanh ôm ô chữ bên trong, lệch khỏi khung bo tròn.
+       Ô gõ có viền riêng: vòng nằm đúng trên viền. Ô gõ không viền nằm trong khung (UIB_KHUNG_GO): vòng vẽ
+       trên khung, ô chữ bên trong không vẽ. Hai luật cuối cùng cần :has nên máy cũ không hiểu thì bỏ cả hai,
+       vẫn còn vòng ở ô chữ. Khung mới có ô gõ không viền phải thêm tên vào UIB_KHUNG_GO. */
+    'html.ui-b #vgb :is(input,textarea):not(:where([type=checkbox],[type=radio],[type=range],[type=file],[type=color])):focus-visible{outline-offset:-1px}' +
+    'html.ui-b #vgb :is(input,textarea)[style*="border:0"]:focus-visible{border-radius:var(--ui-r-14)}' +
+    'html.ui-b :is(#vgb,.sh) ' + UIB_KHUNG_GO + ':has(input:focus-visible){outline:2px solid var(--ui-robin-text);outline-offset:-1px}' +
+    'html.ui-b :is(#vgb,.sh) ' + UIB_KHUNG_GO + ':has(input:focus-visible) input:focus-visible{outline:0}';
 
   /* Dau trang */
   var dau =

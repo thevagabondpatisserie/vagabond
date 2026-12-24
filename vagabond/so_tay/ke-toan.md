@@ -1110,6 +1110,39 @@ Mỗi ngày một lần máy chạy liền ba bước: ghi sổ hoá đơn còn 
 - Qua nửa đêm máy dừng tờ của ngày đó, nhịp bù làm tiếp.
 - Chạy ngay không lùi lại được.
 
+## Đổi thuế 8% sang 10% và ký hiệu hoá đơn sang năm mới
+Từ khoá: thuế 8%, thuế 10%, VAT, GTGT, giảm thuế, gia hạn 8%, ký hiệu hoá đơn, dải hoá đơn, 1C26, 1C27, sang năm mới, đổi năm, tax rate
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, quản lý Sales | Cài đặt cuối ngày (/cai-dat-cuoi-ngay) | [[Kiểm dải mới trên m-invoice]], [[Lưu cấu hình]] |
+
+Thuế 8% áp dụng tới hết 31/12/2026. Đơn bán từ 01/01/2027 máy tự tính 10%. Không sửa mẫu thuế từng món, không sửa ký hiệu bằng tay.
+
+**Các bước (trước khi sang năm mới)**
+1. Mở Cài đặt cuối ngày, phần Thuế GTGT và ký hiệu hoá đơn.
+2. Bấm [[Kiểm dải mới trên m-invoice]]. Dòng đỏ là dải chưa mở: liên hệ m-invoice mở trước 01/01.
+3. Có văn bản gia hạn 8%: đổi ô Thuế 8% áp dụng đến hết ngày, bấm [[Lưu cấu hình]], đồng ý ở hộp hỏi.
+
+**Máy tính thế nào**
+| Trường hợp | Thuế | Ký hiệu |
+|---|---|---|
+| Bán 31/12, xuất hoá đơn mang ngày 31/12 | 8% | Năm 2026 |
+| Bán 31/12, hoá đơn phải lấy ngày lập năm 2027 | 8% | Năm 2027 |
+| Khách trả tiền tháng 12, nhận bánh từ 01/01 | 10%, khách không trả thêm | Năm 2027 |
+| Khách trả hàng của hoá đơn năm 2026 | 8% như hoá đơn gốc | Năm 2027 |
+
+**Hạch toán (bill 110.000 đ đã gồm thuế)**
+| Ngày bán | Nợ 131 | Có 5111 | Có 33311 |
+|---|---|---|---|
+| 31/12/2026 | 110.000 | 101.852 | 8.148 |
+| 01/01/2027 | 110.000 | 100.000 | 10.000 |
+
+**Lưu ý**
+- Món đang để 0%, 5% hoặc 10% giữ nguyên.
+- Hoá đơn đã ghi sổ không đổi khi sửa ngày gia hạn.
+- Báo giá, hợp đồng tính giá chưa thuế: chọn thuế theo ngày giao bánh. Tiệc từ 01/01/2027 để 10% và báo khách tổng tiền mới.
+
 ## Tin báo kẹt ghi sổ cuối ngày và việc cần làm
 Từ khoá: kẹt ghi sổ, kẹt hoá đơn, đơn chưa ghi sổ, tin Zalo cuối ngày, 23:20, 23:45, 23:55, 07:30, báo động, chủ đề Hoá đơn, thông tin xuất hoá đơn sai, thư báo đơn còn treo
 
@@ -1844,11 +1877,11 @@ Hệ thống rà từng hồ sơ thanh toán Kế toán đã ký, xếp ba nhóm
 4. Nhóm Chưa nên duyệt: bấm [[Trả lại]] kèm lý do, hoặc [[Xem]] để mở hồ sơ.
 
 **Lưu ý**
-- Từ 7 hồ sơ trở lên có ô tìm theo mã, tên hoặc số tiền. Lọc hay tìm không đổi số hồ sơ của nút duyệt cả nhóm.
-- Cần xem khi: hoá đơn cao hơn phiếu nhập quá 2% (tối đa 200.000 đ), giá mua tăng từ 10% và chênh từ 200.000 đ, số tiền hơn gấp đôi mức thường trả, trùng số tiền trong 30 ngày, tài khoản nhận mới khai, hoá đơn chưa về, khoản từ 100 triệu.
-- Chưa nên duyệt khi: hoá đơn đã huỷ hoặc trả vượt dư nợ, tài khoản nhận không có trong danh sách của người nhận, sao kê đã chi nhiều hơn số phải trả.
-- Khoản không có hoá đơn và hàng ghi thẳng chi phí chỉ được ghi chú, không xếp vào Cần xem.
-- Chip Đã chuyển tiền cho biết Kế toán đã chi trước khi duyệt. Hồ sơ thay đổi sau khi rà thì không được duyệt theo, xem lại kết quả mới.
+- Cần xem khi: hoá đơn cao hơn phiếu nhập quá 2% (tối đa 200.000 đ), giá mua tăng từ 10% và chênh từ 200.000 đ, số tiền hơn gấp đôi mức thường trả, trùng tiền trong 30 ngày, tài khoản nhận mới khai, hoá đơn chưa về, khoản từ 100 triệu.
+- Món phiếu nhập ghi 0 đ được so với giá lần mua trước. Chưa từng mua, hoặc hàng tặng mà vẫn bị tính tiền thì vào Cần xem.
+- Chưa nên duyệt khi: hoá đơn đã huỷ hoặc trả vượt dư nợ, tài khoản nhận chưa khai, sao kê đã chi nhiều hơn số phải trả.
+- Hoá đơn thấp hơn phiếu nhập và khoản không có hoá đơn chỉ được ghi chú.
+- Hồ sơ thay đổi sau khi rà thì không được duyệt theo, xem lại kết quả mới.
 - Phiếu trả trước nhà cung cấp duyệt riêng ở Việc cần làm.
 
 ## Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô
@@ -1868,7 +1901,8 @@ Chọn hồ sơ nhà cung cấp đã qua kế toán duyệt (chờ giám đốc 
 5. Giám đốc bấm [[Giám đốc duyệt bản]], trước hay sau khi tiền đi đều được.
 
 **Lưu ý**
-- Bị chặn: tài khoản không có trong danh sách của nhà cung cấp hay trùng nhà cung cấp khác, ngân hàng sai danh mục, sao kê đã có tiền ra, vượt dư nợ. Cần xem: tài khoản mới sửa 30 ngày, từ 100 triệu, lệch phiếu nhập quá 2% (tối đa 200.000 đ).
+- Bị chặn: tài khoản không có trong danh sách của nhà cung cấp hay trùng nhà cung cấp khác, ngân hàng sai danh mục, sao kê đã có tiền ra, vượt dư nợ. Cần xem: tài khoản mới sửa 30 ngày, từ 100 triệu, hoá đơn cao hơn phiếu nhập quá 2% (tối đa 200.000 đ), số lượng hoá đơn vượt phiếu nhập.
+- Món phiếu nhập ghi 0 đ được so với giá lần mua trước. Một phiếu nhập chia nhiều hoá đơn thì cộng các hoá đơn rồi mới so.
 - Sửa dữ liệu chi là lô sang bản mới, phải duyệt lại. Tệp bản cũ đã xuất: lệnh chưa duyệt OTP thì huỷ trên MB.
 - Số dư khả dụng ghi Chưa kiểm (không gồm hạn mức thấu chi). MB chỉ nhận tệp từ 2 lệnh.
 
@@ -1889,6 +1923,27 @@ Máy KHÔNG tự soát lúc tạo hay duyệt APP. Máy soát khi kế toán gom
 - Một lô chỉ chi từ MỘT tài khoản MB. Hồ sơ chi từ tài khoản khác tài khoản chung của lô, hay từ ngân hàng khác MB, bị chặn: bỏ khỏi lô, lập lô riêng hoặc chuyển tay.
 - Hoàn ứng: máy soát tài khoản nhận với tài khoản đã khai của chính người ứng.
 - Khoản không hoá đơn kèm chứng từ (hoàn ứng, TK công ty) máy chỉ nhắc; khoản chờ hoá đơn đến sau là Cần xem.
+
+## Lô chi MB cho phiếu trả trước nhà cung cấp
+Từ khoá: trả trước nhà cung cấp, đặt cọc nhà cung cấp, ứng trước đơn mua, phiếu trả trước vào lô, trả trước không vào lô chi, chi hai lần, lô chi
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, Giám đốc | Hồ sơ thanh toán > [[Lô chi MB: kiểm, xuất tệp, gửi UNC]] | [[Lập lô chi mới]], [[Ghi nhận các dòng đã khớp]] |
+
+Phiếu trả trước gắn đơn mua đi chung lô với các hồ sơ khác, không phải chuyển lẻ.
+
+**Các bước**
+1. Kế toán kiểm phiếu trả trước như cũ. Bấm [[Lập lô chi mới]], lọc chip Trả trước, tích phiếu cùng các hồ sơ khác, bấm [[Lập lô]].
+2. Làm tiếp như mục "Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô". Giám đốc bấm [[Giám đốc duyệt bản]] là duyệt luôn phiếu trả trước trong lô.
+3. Sao kê về, bấm [[Ghi nhận các dòng đã khớp]]: phiếu ghi sổ, Nợ 331, chờ hoá đơn về cấn trừ như cũ.
+4. Bấm lệnh, bấm [[Chia sẻ UNC]] để gửi nhà cung cấp: khoản trả trước không có thư tự gửi.
+
+**Lưu ý**
+- Phiếu đang nằm trong lô thì màn phiếu chi có dòng vàng "Tiền đi theo lô, không chuyển lẻ".
+- Bị chặn: đơn mua đã đóng, đã huỷ, hay trả trước vượt giá trị đơn; phiếu đã chuyển lẻ (sao kê có mã phiếu).
+- Cần xem: đơn mua đã có hoá đơn, còn phiếu trả trước khác chưa ghi sổ, hay cùng nhà cung cấp có khoản cùng số tiền trong 30 ngày.
+- Ghi nhận trong lô cần đủ: giám đốc đã duyệt, có UNC, sao kê đúng số tiền.
 
 ## Lô chi MB: gửi BGĐ, UNC cả lô và chia sẻ UNC
 Từ khoá: gửi BGĐ, tin tổng chi, nhóm Zalo ban giám đốc, UNC cả lô, bảng kê UNC, chia sẻ UNC, nhà cung cấp không có email

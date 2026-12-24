@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1028: dòng đơn mua để giá 0 đ thì điền giá lần mua trước.
+"""v1035: dòng đơn mua để giá 0 đ thì điền giá lần mua trước.
 
 Anh Việt chọn ngày 24/12/2026 ("Ba việc, anh vẫn bấm duyệt"). Đơn mua không giá
 kéo theo phiếu nhập kho 0 đ, rồi màn Rà hồ sơ so hoá đơn với phiếu nhập 0 đ và

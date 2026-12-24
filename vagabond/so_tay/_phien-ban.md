@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1028
+## v1035
 - Chuyển tiền trước, giám đốc duyệt sau: máy tự ghi nhận đã thanh toán
 - Tin Zalo hồ sơ thanh toán tới đúng người
 - Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
@@ -22,6 +22,64 @@ Mới: Giám đốc nhận một tin Zalo lúc 17:00 mỗi ngày gộp mọi h�
 Mới: Dòng đơn mua để giá 0 đ được điền giá tạm theo lần mua trước. | Đơn mua để giá 0 đ: hệ thống điền giá lần mua trước
 Việc Kế toán / Thu mua: Hồ sơ đã duyệt còn thiếu uỷ nhiệm chi thì chỉ cần đính, không phải bấm Ghi nhận đã thanh toán nếu hệ thống báo đã ghi nhận. | Chuyển tiền trước, giám đốc duyệt sau: máy tự ghi nhận đã thanh toán
 Việc Kế toán / Thu mua: Lập đơn mua xong đọc hộp Giá trên đơn mua, nhà cung cấp báo giá khác thì sửa lại trên đơn. | Đơn mua để giá 0 đ: hệ thống điền giá lần mua trước
+
+## v1034
+- Tìm nhanh trong cài đặt Trợ lý trả lời khách
+Mới: Màn Trợ lý trả lời khách (bánh răng ở Chat tư vấn khách) có ô tìm ở đầu màn. Gõ tên kênh hay việc cần chỉnh là chỉ còn đúng phần đó. | Tìm nhanh trong cài đặt Trợ lý trả lời khách
+Mới: Bấm vào ô tìm ở mọi màn, vòng viền xanh ôm đúng khung bo tròn, không còn lệch. | Tìm nhanh trong cài đặt Trợ lý trả lời khách
+
+## v1033
+- Xin chuyển nguyên liệu từ kho tổng về bếp
+Mới: Mỗi đêm 00:15 máy tự gửi phiếu xin Kho tổng 307 chuyển đúng phần nguyên liệu kho bếp còn thiếu cho kế hoạch hôm nay. Một món khai thiếu không còn chặn cả phiếu. | Xin chuyển nguyên liệu từ kho tổng về bếp
+Việc Bếp / Kho: Kho mở Việc cần làm, soạn và ghi sổ theo đúng phiếu máy gửi, đừng lập phiếu chuyển riêng. Bếp nhận tin món để riêng thì sửa theo chỗ ghi trong tin. | Xin chuyển nguyên liệu từ kho tổng về bếp
+
+## v1032
+- Nối tin Facebook, Instagram, Zalo vào Chat tư vấn khách
+Mới: Lưu cài đặt lưu luôn công tắc Kết nối kênh; tin Pancake (liên kết, trả lời story) hiện đúng chữ kèm nút Mở; hết lặp "Bạn: Bạn:". | Nối tin Facebook, Instagram, Zalo vào Chat tư vấn khách
+
+## v1031
+- Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
+- Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô
+Mới: Rà hồ sơ chờ duyệt không còn báo cao hơn phiếu nhập khi phiếu nhập chưa ghi giá; món đó được so với giá lần mua trước. | Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
+Mới: Câu báo lệch với phiếu nhập nêu tên món chênh và số tiền chênh. | Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
+Mới: Lô chi so hoá đơn với phiếu nhập giống màn Rà hồ sơ: một phiếu nhập chia nhiều hoá đơn không còn bị báo lệch, hoá đơn thấp hơn phiếu nhập chỉ ghi chú. | Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô
+
+## v1030
+- Làm thêm, nghỉ giữa ca, quên bấm: màn Chấm công hỏi một câu
+- Chấm công bằng 4G cho nhân viên giao hàng
+- Tăng ca: gửi, duyệt và vào tệp tính lương
+- Chấm công: vào ca, ra ca
+Mới: Ở lại làm thêm thì cứ làm, lúc về bấm Ra ca một lần, chọn một dòng là gửi tăng ca. Không phải ra ca rồi vào lại. | Làm thêm, nghỉ giữa ca, quên bấm: màn Chấm công hỏi một câu
+Mới: Bấm Ra ca khi chưa hết ca, hay quên bấm, thì màn Chấm công hỏi một câu để ghi đúng, không mất công. | Làm thêm, nghỉ giữa ca, quên bấm: màn Chấm công hỏi một câu
+Mới: Nhân viên giao hàng Ra ca bằng 4G ngay sau đơn cuối, không phải về tiệm bắt Wifi. | Chấm công bằng 4G cho nhân viên giao hàng
+Việc Kế toán / Thu mua: Bật Cho nhân viên gửi tăng ca, và bật Chấm công bằng 4G ở bộ phận Giao hàng. | Chấm công bằng 4G cho nhân viên giao hàng
+
+## v1029
+- Lô chi MB cho phiếu trả trước nhà cung cấp
+Mới: Phiếu trả trước nhà cung cấp vào chung Lô chi MB với công nợ, TK công ty, hoàn ứng; giám đốc duyệt lô là duyệt luôn, kế toán ghi nhận một lần. | Lô chi MB cho phiếu trả trước nhà cung cấp
+Mới: Phiếu trả trước đang nằm trong lô thì màn phiếu chi nhắc không chuyển lẻ, tránh chi hai lần. | Lô chi MB cho phiếu trả trước nhà cung cấp
+Việc Kế toán / Thu mua: Lập lô chi thì lọc thêm chip Trả trước, gom phiếu trả trước vào cùng lô, không chuyển lẻ nữa. | Lô chi MB cho phiếu trả trước nhà cung cấp
+
+## v1028
+- Đổi thuế 8% sang 10% và ký hiệu hoá đơn sang năm mới
+Mới: Đơn bán từ 01/01/2027 máy tự tính thuế 10% và dùng ký hiệu hoá đơn của năm 2027, khách vẫn trả đúng giá cũ. Đơn bán tới hết 31/12/2026 giữ 8% dù xuất hoá đơn trễ. | Đổi thuế 8% sang 10% và ký hiệu hoá đơn sang năm mới
+Việc Kế toán / Thu mua: Trước 01/01, mở Cài đặt cuối ngày bấm Kiểm dải mới trên m-invoice. Dải năm 2027 chưa mở thì liên hệ m-invoice mở ngay. | Đổi thuế 8% sang 10% và ký hiệu hoá đơn sang năm mới
+Việc Sales / Quầy: Báo giá, hợp đồng tính giá chưa thuế cho tiệc từ 01/01/2027 phải để thuế 10%, tổng tiền khách trả sẽ tăng. Báo khách trước khi ký. | Đổi thuế 8% sang 10% và ký hiệu hoá đơn sang năm mới
+
+## v1027
+- Hộp, túi trong công thức bánh trừ ở kho nhận bánh
+Mới: Bánh nhập thẳng kho Sales thì hộp, túi trong công thức trừ ở kho Sales lúc Bếp hoàn tất lệnh, Bếp không phải xoá tay dòng bao bì. | Hộp, túi trong công thức bánh trừ ở kho nhận bánh
+Việc Bếp / Kho: Kho chuyển hộp, túi từ Kho tổng 307 sang kho Sales trước ngày làm bánh; Bếp hoàn tất lệnh, không xoá dòng hộp, túi nữa. | Hộp, túi trong công thức bánh trừ ở kho nhận bánh
+
+## v1026
+- Tìm mã hàng trong ô chọn: gõ vài chữ đầu
+Mới: Ô chọn mã hàng trên Desk (công thức, phiếu kho, đơn mua, hoá đơn) tìm theo từng chữ, không cần liền nhau, không cần dấu; gõ "pitaschio s" vẫn ra Pistachio sponge. | Tìm mã hàng trong ô chọn: gõ vài chữ đầu
+
+## v1025
+- Chat tư vấn khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
+- Chat tư vấn khách: loại chat, Gợi ý cho Sales và tự điền nháp đơn
+Mới: Chat tư vấn khách xếp tin mới nhất luôn trên cùng; khiếu nại không còn đứng đầu, vẫn có nhãn đỏ. | Chat tư vấn khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
+Việc Sales / Quầy: Muốn xem hết khiếu nại chưa xong thì bấm Loại chat, chọn Khiếu nại. | Chat tư vấn khách: loại chat, Gợi ý cho Sales và tự điền nháp đơn
 
 ## v1024
 - Khách của Sales trả tiền tại quầy
