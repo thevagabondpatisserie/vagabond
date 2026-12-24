@@ -1021,7 +1021,7 @@ Mỗi món ghi một lần theo mẻ lớn, sửa khi đổi cách làm. Không 
 
 **Các bước**
 1. Trang chủ, [[In giấy cho bếp]], phần Hướng dẫn chế biến, bấm [[+ Chọn món]] (món chưa có hướng dẫn nằm trên), rồi [[In tờ hướng dẫn: N món]]. Chọn in hai mặt.
-2. Bếp cân mẻ lớn thật, ghi gram từng nguyên liệu, đánh số nguyên liệu vào từng bước.
+2. Bếp cân mẻ lớn thật, ghi gram từng nguyên liệu, đánh số nguyên liệu vào từng bước. Nguyên liệu không dùng thì ghi 0: app giữ dòng "Không dùng" và báo lệch công thức để bếp trưởng xem lại.
 3. Hạn dùng ghi số giờ và ghi lại bằng ngày bên cạnh. Mọi ô phải có dấu: không dùng thì Không áp dụng, Không có hoặc "-".
 4. Bếp trưởng ký, chụp đủ các mặt gửi quản lý để nhập vào app.
 5. Bếp trưởng mở món ở màn Hướng dẫn chế biến, đối chiếu tờ giấy, bấm [[Lưu]], chọn [[Đã soát, lưu]].

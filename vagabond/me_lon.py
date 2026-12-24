@@ -61,7 +61,8 @@ def lech_ty_le(dinh_luong, dong_ct, he_so):
 	"""Các dòng lệch tỷ lệ công thức quá LECH_PHAN_TRAM: [{ten, co, dung, dvt, phan_tram}].
 
 	Chỉ so dòng tương đương thật: cùng mã, mã đó có một dòng ở mỗi bên, không phải dòng tách
-	thành phần (lòng trắng từ quả trứng), cùng họ đơn vị. Lệch trong 1 gram là sai số cân, bỏ qua."""
+	thành phần (lòng trắng từ quả trứng), cùng họ đơn vị. Lệch trong 1 gram là sai số cân, bỏ qua,
+	trừ khi ghi 0: đó là bỏ hẳn nguyên liệu (men, gelatin chỉ vài phần gram vẫn phải hỏi lại)."""
 	def theo_ma(ds, khoa):
 		ra = {}
 		for d in ds or []:
@@ -78,7 +79,7 @@ def lech_ty_le(dinh_luong, dong_ct, he_so):
 			continue
 		lech = co - dung
 		gram = quy_doi(abs(lech), ds[0].get("dvt"), "Gram")
-		if abs(lech) / dung * 100 <= LECH_PHAN_TRAM or (gram is not None and gram <= LECH_GRAM):
+		if abs(lech) / dung * 100 <= LECH_PHAN_TRAM or (co and gram is not None and gram <= LECH_GRAM):
 			continue
 		ra.append({"ten": ds[0].get("ten") or ma, "co": round(co, 3), "dung": round(dung, 3), "dvt": ds[0].get("dvt") or "",
 			"phan_tram": round(lech / dung * 100)})

@@ -95,6 +95,12 @@ def _nguyen_lieu(to, ct, lay_ra, thieu):
 			thieu.append("Mục 2: dòng %d (%s) chưa có số cân. Không dùng thì ghi 0." % (i, ten))
 			continue
 		if can == 0:
+			# Nguyên liệu của công thức mà bếp không dùng: giữ dòng 0 để so tỷ lệ báo thiếu, cả lúc nhập
+			# lẫn khi mở bản Nháp. Không vào `dung` nên không bị đòi có mặt trong bước làm.
+			if d.get("ma"):
+				dong.append({"ma_hang": d["ma"], "ten": _dai("Mục 2: tên dòng %d" % i, ten, thieu), "so_luong": 0,
+					"dvt": _chu(d.get("dvt")) or "Gram", "tach_tu": "",
+					"ghi_chu": "Không dùng" + (". " + _chu(x.get("ghi_chu")) if _chu(x.get("ghi_chu")) else "")})
 			continue
 		dvt = _chu(x.get("dvt")) or _chu(d.get("dvt")) or "Gram"
 		g = quy_doi(can, dvt, "Gram")
@@ -104,7 +110,7 @@ def _nguyen_lieu(to, ct, lay_ra, thieu):
 		dong.append({"ma_hang": d.get("ma"), "ten": _dai("Mục 2: tên dòng %d" % i, ten, thieu), "so_luong": can, "dvt": dvt,
 			"tach_tu": _dai("Mục 2: tách từ dòng %d" % i, _chu(x.get("tach_tu")), thieu),
 			"ghi_chu": _chu(x.get("ghi_chu")) or _chu(d.get("note"))})
-	if not dong:
+	if not dung:
 		thieu.append("Mục 2: chưa có nguyên liệu nào có số cân.")
 	elif du_gram and lay_ra and abs(tong - lay_ra) > lay_ra * SAI_SO_TONG / 100:
 		thieu.append("Mục 2: cộng các dòng được %g gram, ô Tổng lấy ra ghi %g gram. Đọc lại số cân." % (round(tong, 1), lay_ra))

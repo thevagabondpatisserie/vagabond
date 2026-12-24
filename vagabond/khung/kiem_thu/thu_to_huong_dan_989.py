@@ -126,6 +126,24 @@ def _doc_du():
 	la("Không có thành danh sách rỗng", at["vet"], [])
 
 
+@ca("v1002 đọc tờ (Codex #969): nguyên liệu công thức ghi 0 thì báo lệch -100%, giữ trên bản Nháp, không đòi có trong bước")
+def _ghi_khong():
+	ct = dict(CT, dong=[{"ma": "NVLT90001", "ten": "Bột thử", "sl": 990, "dvt": "Gram"}, {"ma": "NVLT90002", "ten": "Men thử", "sl": 10, "dvt": "Gram"},
+		{"ma": "NVLT90003", "ten": "Phụ gia thử", "sl": 0.5, "dvt": "Gram"}])
+	to = _to(me={"lay_ra": 990, "bo_di": 0, "dung_duoc": 990}, nguyen_lieu=[{"so": 1, "can": 990}, {"so": 2, "can": 0}, {"so": 3, "can": 0},
+		{"so": 4, "can": 0, "ten": "Dòng ghi thêm không dùng"}],
+		buoc=[{"cho_vao": [1], "lam": "Trộn", "phut": 5, "do": "-", "xong": "mịn"}])
+	kq = N.soat_to(to, ct)
+	la("không thiếu ô", kq["thieu"], [])
+	la("báo cả men lẫn phụ gia dưới 1 gram", [(x["ten"], x["co"], x["phan_tram"]) for x in kq["lech"]], [("Men thử", 0, -100), ("Phụ gia thử", 0, -100)])
+	dl = kq["huong_dan"]["dinh_luong"]
+	la("bản Nháp giữ dòng 0 có ghi chú", [(d["ma_hang"], d["so_luong"], d["ghi_chu"]) for d in dl],
+		[("NVLT90001", 990.0, ""), ("NVLT90002", 0, "Không dùng"), ("NVLT90003", 0, "Không dùng")])
+	la("mở lại bản Nháp vẫn báo", len(M.lech_ty_le(dl, ct["dong"], M.he_so_me(990, "Gram", 1000, "Gram"))), 2)
+	het = N.soat_to(dict(to, nguyen_lieu=[{"so": i, "can": 0} for i in (1, 2, 3)]), ct)
+	dung("mọi dòng đều 0 thì trả tờ", any("chưa có nguyên liệu nào" in x for x in het["thieu"]))
+
+
 @ca("v989 đọc tờ: bỏ trống BẤT KỲ ô nào cũng bị trả lại, không ô nào tự suy ra Không áp dụng")
 def _thieu_o():
 	for k in TO:
