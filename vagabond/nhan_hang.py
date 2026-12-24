@@ -360,7 +360,7 @@ def chi_tiet(don):
 	# Mon da nhan du xuong cuoi va lam mo tren man hinh: thu kho chi nhin
 	# thay viec CON PHAI LAM.
 	mon.sort(key=lambda x: (1 if x["sl_con"] <= EPS else 0, x["ten"]))
-	# v1017: hãng được mua và tiêu chuẩn đã chốt, để Kho so với nhãn trên thùng.
+	# v1018: hãng được mua và tiêu chuẩn đã chốt, để Kho so với nhãn trên thùng.
 	from vagabond import hang_duoc_mua
 
 	hang_duoc_mua.gan(mon)

@@ -1,4 +1,4 @@
-"""v1017 xin mua chỉ hiện mã chung, Thu mua và Kho thấy hãng được mua.
+"""v1018 xin mua chỉ hiện mã chung, Thu mua và Kho thấy hãng được mua.
 
 Anh Việt 24/12/2026. Mọi tên, số trong ca là giả. Chỗ dễ sai: hoá đơn còn mang mã theo hãng mà
 phiếu nhập mang mã chung thì không nối được; 1 Hộp 500 ml bị hiểu thành 1 Hộp 1.000 ml; nhắc
@@ -19,7 +19,7 @@ GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 NHOM = {"HX": "KEM", "HY": "KEM"}
 
 
-@ca("v1017 hãng được mua: so không dấu, trọn chữ, ngoặc là tên gọi khác, viết liền vẫn nhận; chưa khai hãng thì không nhắc")
+@ca("v1018 hãng được mua: so không dấu, trọn chữ, ngoặc là tên gọi khác, viết liền vẫn nhận; chưa khai hãng thì không nhắc")
 def _da_chot():
 	for ten, hang, ra in (("Kem sữa HÃNG ẢO 1L", "Hãng Ảo; Hãng Bịa", True), ("Kem sua hang bia", "Hãng Ảo; Hãng Bịa", True),
 		("Kem sữa Hãng Khác 1L", "Hãng Ảo; Hãng Bịa", False), ("Sữa đặc nhãn đỏ Biabia", "Cụ Bịa (Biabia)", True),
@@ -28,7 +28,7 @@ def _da_chot():
 		la("%s / %s" % (ten, hang), hm.da_chot(ten, hang), ra)
 
 
-@ca("v1017 ô Đã gom vào mã: không trỏ vòng, không trỏ mã đang ngừng, không trỏ hai tầng, không ngừng mã chung còn mã con")
+@ca("v1018 ô Đã gom vào mã: không trỏ vòng, không trỏ mã đang ngừng, không trỏ hai tầng, không ngừng mã chung còn mã con")
 def _loi_gom():
 	tot = {"name": "KEM", "disabled": 0, "vgb_ma_chung": None}
 	la("đúng", hm.loi_gom("HX", tot, 0, []), "")
@@ -39,7 +39,7 @@ def _loi_gom():
 		dung(ten, hm.loi_gom(*a) != "")
 
 
-@ca("v1017 mã chung có tên hàng, giá của các mã theo hãng; đơn vị khác cỡ thì không mang theo; mã cũ vẫn tra được")
+@ca("v1018 mã chung có tên hàng, giá của các mã theo hãng; đơn vị khác cỡ thì không mang theo; mã cũ vẫn tra được")
 def _gop():
 	don_vi = {"KEM": {"ML": 1, "Hộp": 1000}, "HX": {"ML": 1, "Hộp": 1000}, "HY": {"ML": 1, "Hộp": 500}}
 	kho = {m: "ML" for m in don_vi}
@@ -72,7 +72,7 @@ def _phieu_ma(pn, *cac_ma):
 	return pn
 
 
-@ca("v1017 nối hoá đơn: hoá đơn mã theo hãng, phiếu nhập mã chung (và ngược lại) vẫn nối đúng dòng, giữ số, giá, tên trên hoá đơn")
+@ca("v1018 nối hoá đơn: hoá đơn mã theo hãng, phiếu nhập mã chung (và ngược lại) vẫn nối đúng dòng, giữ số, giá, tên trên hoá đơn")
 def _noi_nhom_ma():
 	hd = [_ma(_hd(Y, 5, 120000), "HY"), _ma(_hd(X, 5, 100000), "HX")]
 	noi, ra, t = _noi_nhom(hd, _pn((X, 5, 100000), (Y, 5, 120000)))
@@ -86,7 +86,7 @@ def _noi_nhom_ma():
 	la("hai mã cùng nhóm, tên lạ: giá gần nhất", (noi, t.items[0].item_code), (["R1"], "HY"))
 
 
-@ca("v1017 nối hoá đơn CỔNG CHẶN: mã đúng sẵn, mã ngoài nhóm, dòng đã nối, đơn vị kho khác mà không quy đổi được thì KHÔNG đổi mã")
+@ca("v1018 nối hoá đơn CỔNG CHẶN: mã đúng sẵn, mã ngoài nhóm, dòng đã nối, đơn vị kho khác mà không quy đổi được thì KHÔNG đổi mã")
 def _khong_doi():
 	noi, ra, t = _noi_nhom([_ma(_hd(X, 5, 100000), "HX")], _phieu_ma(_pn(("", 5, 90000), (X, 5, 100000)), "HX", "KEM"))
 	la("phiếu có đúng mã đó", (noi, t.items[0].item_code), (["R0"], "HX"))
@@ -104,7 +104,7 @@ def _khong_doi():
 	la("mã đích có khai Hộp: đổi", (noi, t.items[0].item_code, t.items[0].stock_uom), (["R0"], "KEM", "ML"))
 
 
-@ca("v1017 nối hoá đơn (Codex PR 993): mã đã hết lượng thì không chọn, dòng sau chỉ thấy phần dòng trước để lại")
+@ca("v1018 nối hoá đơn (Codex PR 993): mã đã hết lượng thì không chọn, dòng sau chỉ thấy phần dòng trước để lại")
 def _het_luong():
 	def _chon(hd, *pn):
 		ds = [{"name": n, "item_code": m, "vgb_hang_mua": t, "rate": g, "conversion_factor": 1000, "con": c} for n, m, t, g, c in pn]
@@ -128,7 +128,7 @@ class _DongDoc(dict):
 	__getattr__ = dict.get
 
 
-@ca("v1017 màn so sánh: dòng đọc từ cơ sở dữ liệu (frappe._dict, không có hàm set) vẫn đổi mã được")
+@ca("v1018 màn so sánh: dòng đọc từ cơ sở dữ liệu (frappe._dict, không có hàm set) vẫn đổi mã được")
 def _dong_doc():
 	d = _DongDoc(item_code="HX", qty=5, rate=100000, conversion_factor=1000, stock_uom="ML", ten_hang_ncc=X)
 	with um.patch.object(hm, "ma_chung_cua", lambda m: {k: v for k, v in NHOM.items() if k in m}):
@@ -146,7 +146,7 @@ def _tru(goc, ma):
 	return chay
 
 
-@ca("v1017 phiếu xin mua lưu với mã theo hãng: máy chủ đổi về mã chung mà lượng thật giữ nguyên; khác đơn vị kho thì để yên")
+@ca("v1018 phiếu xin mua lưu với mã theo hãng: máy chủ đổi về mã chung mà lượng thật giữ nguyên; khác đơn vị kho thì để yên")
 def _ve_chung():
 	nhom = {"HX": "KEM", "HY": "KEM", "HG": "KEM"}
 	kho = {"KEM": "ML", "HX": "ML", "HY": "ML", "HG": "Gram"}
@@ -157,7 +157,7 @@ def _ve_chung():
 		[(0, "KEM", None, None, 1000), (1, "KEM", 1500, "ML", 1.0), (4, "KEM", None, None, 1.0)])
 
 
-@ca("v1017 phiếu gợi ý ở màn Đối chiếu: mã theo hãng và mã chung là một mặt hàng")
+@ca("v1018 phiếu gợi ý ở màn Đối chiếu: mã theo hãng và mã chung là một mặt hàng")
 def _goi_y():
 	with um.patch.object(hm, "ma_chung_cua", lambda m: {k: v for k, v in NHOM.items() if k in m}), \
 			um.patch.object(dc, "_pnk_con_lai", lambda *a: [{"name": "P1"}, {"name": "P2"}]), \
@@ -166,7 +166,7 @@ def _goi_y():
 	la("chỉ phiếu cùng mặt hàng", [(p["name"], p["so_mon_trung"]) for p in ra], [("P1", 1)])
 
 
-@ca("v1017 đơn mua hãng ngoài danh sách: nhắc đúng món, KHÔNG chặn; đọc hỏng cũng không chặn")
+@ca("v1018 đơn mua hãng ngoài danh sách: nhắc đúng món, KHÔNG chặn; đọc hỏng cũng không chặn")
 def _nhac():
 	po = _Po(items=[_Po(item_code="KEM", item_name="Kem", vgb_hang_mua=X), _Po(item_code="KEM", item_name="Kem", vgb_hang_mua=Y),
 		_Po(item_code="KEM", item_name="Kem", vgb_hang_mua="")])
@@ -181,7 +181,7 @@ def _nhac():
 		la("màn đơn mua vẫn mở", hm.gan([{"ma": "KEM"}]), [{"ma": "KEM"}])
 
 
-@ca("v1017 chạy thật trong node: xin mua từ mẫu cũ, bản nháp, mã vạch đều về mã chung, không sai số lượng")
+@ca("v1018 chạy thật trong node: xin mua từ mẫu cũ, bản nháp, mã vạch đều về mã chung, không sai số lượng")
 def _node():
 	for tep in ("xin_ma_chung_1017.js", "mo_lai_nhap_xin_mua_1017.js"):
 		r = subprocess.run(["node", os.path.join(GOC, "khung", "kiem_thu", "hanh_vi", tep)], capture_output=True, text=True, timeout=60)

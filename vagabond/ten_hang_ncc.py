@@ -132,7 +132,7 @@ def gia_mot_don_vi_kho(hang, lua_chon, gia_chung):
 
 	Món chỉ có một tên thì theo giá mua chung (gia_mua, #825: mọi màn một nguồn giá).
 	Có từ hai tên thì giá chung là giá của tên mua sau cùng, đặt cho tên kia là sai,
-	nên lấy giá lần mua gần nhất của chính tên đó. Mã chung mới gom chưa có giá mua (v1017)
+	nên lấy giá lần mua gần nhất của chính tên đó. Mã chung mới gom chưa có giá mua (v1018)
 	cũng vậy."""
 	if hang and flt(hang.get("gia")) > 0 and (len(lua_chon or []) > 1 or flt(gia_chung) <= 0):
 		return flt(hang["gia"])
@@ -286,7 +286,7 @@ def chen_vao_mau_in(html):
 def lua_chon(cac_ma):
 	"""{mã món: [lựa chọn]} cho mọi nhà cung cấp đang dùng. Xem gom_lua_chon.
 
-	v1017: mã chung có thêm tên hàng của các mã theo hãng đã gom vào nó."""
+	v1018: mã chung có thêm tên hàng của các mã theo hãng đã gom vào nó."""
 	hoi = {m for m in cac_ma or [] if m}
 	if not hoi:
 		return {}

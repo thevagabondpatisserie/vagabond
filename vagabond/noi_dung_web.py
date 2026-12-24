@@ -129,6 +129,9 @@ NHAN = {
     # Mô tả nên dài 70 tới 160 ký tự. Khách vào trang không thấy các chữ này.
     "seo_td_trang_chu": {"ten": "Google: tiêu đề Trang chủ", "nhom": "seo", "mac_dinh": "The Vagabond Pâtisserie · Tiệm bánh ngọt thủ công tại Sài Gòn"},
     "seo_mt_trang_chu": {"ten": "Google: mô tả Trang chủ (70 tới 160 ký tự)", "nhom": "seo", "nhieu_dong": True, "mac_dinh": "Tiệm bánh ngọt Pháp thủ công tại 9 Trần Cao Vân, trung tâm Sài Gòn. Xem bánh có sẵn hôm nay, đặt bánh sinh nhật online, nhận tại tiệm hoặc giao tận nơi."},
+    # v1017: tên và mô tả hiện trong thẻ xem trước khi gửi link Bánh ổ hôm nay (trang này không đưa lên Google).
+    "seo_td_hom_nay": {"ten": "Google: tiêu đề khi gửi link Bánh ổ hôm nay", "nhom": "seo", "mac_dinh": "Bánh có sẵn hôm nay · The Vagabond Pâtisserie"},
+    "seo_mt_hom_nay": {"ten": "Google: mô tả khi gửi link Bánh ổ hôm nay (70 tới 160 ký tự)", "nhom": "seo", "nhieu_dong": True, "mac_dinh": "Bánh sinh nhật, entremet có sẵn hôm nay tại The Vagabond Pâtisserie, trung tâm Sài Gòn. Chọn bánh, đặt ngay trên web, nhận tại tiệm hoặc giao tận nơi."},
     "seo_td_dat_truoc": {"ten": "Google: tiêu đề trang Đặt bánh trước", "nhom": "seo", "mac_dinh": "Đặt bánh trước · The Vagabond Pâtisserie"},
     "seo_mt_dat_truoc": {"ten": "Google: mô tả trang Đặt bánh trước (70 tới 160 ký tự)", "nhom": "seo", "nhieu_dong": True, "mac_dinh": "Đặt trước bánh sinh nhật, entremet của The Vagabond Pâtisserie: chọn ngày và khung giờ nhận, nhận tại tiệm ở trung tâm Sài Gòn hoặc giao tận nơi."},
     "seo_td_uu_dai": {"ten": "Google: tiêu đề trang Ưu đãi", "nhom": "seo", "mac_dinh": "Ưu đãi · The Vagabond Pâtisserie"},

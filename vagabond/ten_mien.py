@@ -59,7 +59,9 @@ NHA = {
 # đường sạch. "tuyen-dung" trùng tên màn Tuyển dụng của app nội bộ: trên tên
 # miền khách là trang tuyển dụng cho khách, trên tên miền app vẫn là màn app.
 DUONG_SPA = ("dat-truoc", "in-season", "in-store", "uu-dai", "tuyen-dung", "ve-su-kien", "tiec",
-	"dac-biet-tuan-nay", "thiet-ke-rieng", "gio-hang")
+	"dac-biet-tuan-nay", "thiet-ke-rieng", "gio-hang",
+	# v1017 (anh Việt 24/12/2026): Bánh ổ hôm nay có link riêng để gửi khách, không chung "/" với trang chủ.
+	"banh-co-san-hom-nay")
 
 
 def la_duong_spa(duong):

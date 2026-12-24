@@ -1,4 +1,4 @@
-/* v1017 hành vi: xin mua chỉ dùng mã chung. Nạp thật hai hàm của 04-tao-phieu.js, máy chủ là bảng giả.
+/* v1018 hành vi: xin mua chỉ dùng mã chung. Nạp thật hai hàm của 04-tao-phieu.js, máy chủ là bảng giả.
  * Chạy: node vagabond/khung/kiem_thu/hanh_vi/xin_ma_chung_1017.js */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert/strict');

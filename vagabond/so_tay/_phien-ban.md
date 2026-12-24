@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1017
+## v1018
 - Tạo phiếu yêu cầu mua hàng
 - Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
 - Gom mã theo hãng về một mã chung
@@ -23,6 +23,11 @@ Mới: Gom yêu cầu mua, đơn mua và lúc nhận hàng hiện Hãng được
 Mới: Hoá đơn ghi mã theo hãng vẫn nối được với phiếu nhập ghi mã chung. | Gom mã theo hãng về một mã chung
 Việc Bếp / Kho: Xin mua chọn mã chung, cần đúng hãng nào thì ghi ở Ghi chú của món. Lúc nhận hàng so nhãn trên thùng với dòng Hãng được mua. | Tạo phiếu yêu cầu mua hàng
 Việc Kế toán / Thu mua: Gom yêu cầu mua có dòng cam Chưa thấy ghi hãng được mua thì xem lại hãng trước khi chốt đơn. | Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
+
+## v1017
+- Gửi link từng mục trên web đặt bánh
+Mới: Mục Bánh ổ hôm nay có link riêng thevagabondpatisserie.com/banh-co-san-hom-nay; mở link mục nào trên web cũng vào thẳng mục đó, không còn dừng ở banner đầu trang. | Gửi link từng mục trên web đặt bánh
+Việc Sales / Quầy: Khách hỏi hôm nay còn bánh gì thì gửi link thevagabondpatisserie.com/banh-co-san-hom-nay. | Gửi link từng mục trên web đặt bánh
 
 ## v1013
 - Mua bao bì: đặt theo bộ, lời dặn nhà cung cấp, hạn đặt

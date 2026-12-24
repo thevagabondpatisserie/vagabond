@@ -1394,6 +1394,7 @@ seo_mt_dat_ban
 seo_mt_dat_truoc
 seo_mt_dieu_khoan
 seo_mt_giao_hang_doi_tra
+seo_mt_hom_nay
 seo_mt_mua_banh
 seo_mt_thanh_vien
 seo_mt_trang_chu
@@ -1404,6 +1405,7 @@ seo_mt_uu_dai
 seo_mt_uu_dai_ct
 seo_td_banh
 seo_td_dat_truoc
+seo_td_hom_nay
 seo_td_mua_banh
 seo_td_trang_chu
 seo_td_tuyen_ct

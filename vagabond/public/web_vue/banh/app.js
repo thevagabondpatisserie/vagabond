@@ -27,7 +27,7 @@ import {VeSuKien, dongSheet as dongSheetVe} from './ve-su-kien.js';
 import {DacBietTuan} from './dac-biet-tuan.js';
 import {GoiYMua} from './goi-y-mua.js';
 import {gaTuMeta} from '../kho/thuan.js';
-import {laMienSach, manHienTai, diaChiMan, doiLinkCu, hrefMan, docCo, boCo} from './duong-sach.js';
+import {laMienSach, manHienTai, diaChiMan, doiLinkCu, hrefMan, docCo, boCo, canVeMuc, MAN_HOM_NAY} from './duong-sach.js';
 import {nhipDoc} from './nhip-doc.js';
 import {TimMon} from './tim-mon.js';
 import {theCuaMan, taoTheTrang, chiaSe} from './the-trang.js';
@@ -228,6 +228,25 @@ export function khoiDong(goc = '#app') {
   /* v980: màn máy chủ đã in thẻ (tên trang, link chính thức) là màn của địa chỉ LÚC nạp trang. */
   const theTrang = taoTheTrang({doc: document, manGoc: SACH ? manHienTai(true, location.pathname, '') : '/', sach: SACH, origin: location.origin, pathname: location.pathname});
   const manHien = ref('');
+  /* v1017 (anh Việt 24/12/2026): đang xem Bánh ổ hôm nay thì địa chỉ là /banh-co-san-hom-nay, chia sẻ ra đúng mục này. Chỉ
+     đổi khi khách đã chạm vào trang: máy tìm kiếm không chạm nên vẫn đọc "/" là trang chủ. */
+  let daCham = false;
+  function doiHomNay() {
+    if (!SACH || !daCham || ND.xemThu || S.trang !== 'danh_muc' || S.tab !== 'today' || man() !== '/') return;
+    history.replaceState(history.state, '', diaChiMan(SACH, MAN_HOM_NAY, location.pathname, location.search));
+    manHien.value = MAN_HOM_NAY;
+  }
+  function khiCham() { if (daCham) return; daCham = true; doiHomNay(); }
+  ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(k => window.addEventListener(k, khiCham, {capture: true, passive: true}));
+  /* Mở thẳng link một mục: đưa tới thanh Đang xem của mục, giữ đúng chỗ khi banner, bánh nạp xong đẩy trang
+     xuống; dừng ngay khi khách chạm, hoặc sau 8 giây. */
+  function veThangMuc() {
+    const ve = () => { const el = document.getElementById('ngayBan'); if (el && !daCham && S.trang === 'danh_muc') window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY, behavior: 'instant'}); };
+    nextTick(ve);
+    if (typeof ResizeObserver !== 'function') return;
+    const ob = new ResizeObserver(() => { if (daCham) ob.disconnect(); else ve(); });
+    ob.observe(document.body); setTimeout(() => ob.disconnect(), 8000);
+  }
   function nav(h, thay) {
     /* v784: cỡ gửi kèm link (?co=) chỉ áp cho lần mở link, đi màn khác thì bỏ. */
     const url = diaChiMan(SACH, h, location.pathname, boCo(location.search));
@@ -303,6 +322,7 @@ export function khoiDong(goc = '#app') {
     }
     dongHet();
     S.tab = /^\/in-season/.test(h) ? 'season' : /^\/in-store/.test(h) ? 'store' : /^\/dat-truoc/.test(h) ? 'order' : 'today';
+    doiHomNay();
   }
   function dongHet() {
     dongSheetVe();
@@ -467,6 +487,7 @@ export function khoiDong(goc = '#app') {
   /* ---------------- nạp dữ liệu ---------------- */
   kho.phucHoiGio();
   /* v692: link cũ /banh#/<màn> (đã gửi khách, in trên QR bàn) đổi ngay sang đường sạch. */
+  const kieuNap = ((performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {}).type;
   const cu = doiLinkCu(SACH, location.pathname, location.hash, location.search);
   if (cu) history.replaceState(history.state, '', cu);
   /* Thẻ <a href="#/..."> trong mẫu: đường sạch thì chặn lại, đi bằng nav để không gắn #. */
@@ -476,6 +497,7 @@ export function khoiDong(goc = '#app') {
     e.preventDefault(); nav(a.getAttribute('href')); window.scrollTo(0, 0);
   });
   apDuongDan();
+  if (!laXemThu(window) && canVeMuc(SACH, man(), location.hash, location.search, kieuNap)) veThangMuc();
   /* v761: link form đặt bánh Sales gửi từ Chat tư vấn khách (?f=<mã>): mở thẳng trang Thông tin
      đơn hàng khi máy chủ đã trả bánh, tên, số, sổ địa chỉ để điền sẵn. */
   const maForm = new URLSearchParams(location.search).get('f');

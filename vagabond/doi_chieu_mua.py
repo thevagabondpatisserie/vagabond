@@ -233,7 +233,7 @@ def _goi_y(hd, dong):
 	from vagabond.hang_duoc_mua import ma_chung_cua
 
 	cac = [(p, _dong_pnk(p["name"])) for p in _pnk_con_lai(hd.get("supplier"), hd.get("posting_date"))]
-	# v1017: mã theo hãng và mã chung của nó là một mặt hàng.
+	# v1018: mã theo hãng và mã chung của nó là một mặt hàng.
 	nhom = ma_chung_cua({r["item_code"] for r in dong} | {r["item_code"] for _, dp in cac for r in dp})
 	ma_hd = {nhom.get(r["item_code"], r["item_code"]) for r in dong}
 	ra = []
@@ -426,7 +426,7 @@ def danh_sach(so_ngay=60, nhom=None, tu_khoa=""):
 				limit_page_length=0,
 			):
 				dong_pnk.setdefault(r["parent"], set()).add(r["item_code"])
-	# v1017: đếm phiếu gợi ý theo mã chung, cùng phép với _goi_y ở màn chi tiết.
+	# v1018: đếm phiếu gợi ý theo mã chung, cùng phép với _goi_y ở màn chi tiết.
 	from vagabond.hang_duoc_mua import ma_chung_cua
 
 	nhom_ma = ma_chung_cua({m for ds_ in dong_pnk.values() for m in ds_}
@@ -1236,7 +1236,7 @@ def _kho_con_lai_tu_dong(ten_hd, cac_dong, phieu):
 	trỏ một phiếu, tờ kia ghi sổ trước). `con` thì không âm, để phép chia
 	lượng dùng.
 
-	v1017: dòng chưa nối mang mã theo hãng mà phiếu mang mã chung (hay ngược
+	v1018: dòng chưa nối mang mã theo hãng mà phiếu mang mã chung (hay ngược
 	lại) thì đổi mã dòng theo phiếu ngay ở đây, sau khi đã biết mã nào còn lượng, để màn so sánh, bước tách dòng
 	và bước nối cùng nhìn một mã.
 	"""
