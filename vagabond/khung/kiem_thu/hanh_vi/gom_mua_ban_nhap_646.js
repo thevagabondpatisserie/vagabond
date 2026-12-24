@@ -31,7 +31,7 @@ function layHam(src, ten) {
 }
 const NEN = doc('00-nen.js'), HOP = doc('07-hop-thoai.js');
 const TIM = [layHam(NEN, 'slDoc'), layHam(NEN, 'slCham'), layHam(NEN, 'slChuoi'), layHam(NEN, 'vgbChuan'), layHam(NEN, 'vgbKhop'), HOP.match(/^var VGB_NGUONG_TIM = \d+;$/m)[0],
-  layHam(HOP, 'vgbCanOTim'), layHam(HOP, 'vgbOTim')].join('\n');
+  layHam(doc('06-nhap-kho-kiem-ke.js'), 'hdmDong'), layHam(HOP, 'vgbCanOTim'), layHam(HOP, 'vgbOTim')].join('\n');
 /* v930: thẻ món Gom mua dùng khối đơn cũ quá hẹn của màn Đơn mua hàng (16-mua-hang.js). */
 const MUA = doc('16-mua-hang.js');
 const DON_CU = MUA.match(/^var DC_HIEN = \d+;$/m)[0] + '\n' + ['dcCau', 'dcKhoi', 'dcHuy', 'dcHen', 'dcBam'].map(t => (/^dc(Huy|Hen|Bam)$/.test(t) ? 'async ' : '') + layHam(MUA, t)).join('\n');

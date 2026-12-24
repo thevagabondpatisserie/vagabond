@@ -447,7 +447,7 @@ def tien_ra(ten_phieu):
 	"""Bằng chứng tiền ra của phiếu: {chi, so_gd, ma_gd, lo, vi_sao}.
 
 	Trước hết là dòng sao kê mang mã phiếu. Không có thì tìm phần của phiếu trên
-	dòng MB trừ GỘP cả lô chi (v1020), cùng phép chia với màn Lô chi; `lo` là mã
+	dòng MB trừ GỘP cả lô chi (v1023), cùng phép chia với màn Lô chi; `lo` là mã
 	lô, `vi_sao` nói vì sao dòng gộp không dùng được."""
 	from vagabond.ho_so_tt import _sepay_theo_ma_app
 
@@ -623,7 +623,7 @@ def chuoi_duyet(name):
 			b["ai"] = tn(b["ai"])
 	from vagabond.lo_chi import _lo_khac
 
-	# v1020: phiếu đang nằm trong lô chi thì tiền đi theo lô, không chuyển lẻ.
+	# v1023: phiếu đang nằm trong lô chi thì tiền đi theo lô, không chuyển lẻ.
 	return {"buoc": ra, "lo": _lo_khac(doc.name) if cint(doc.docstatus) == 0 else ""}
 
 
@@ -688,7 +688,7 @@ def tinh_hinh(name):
 		"so_unc": so_unc,
 		"da_chi": da_chi,
 		"ma_gd": ma_gd,
-		# v1020: lô chi đang giữ phiếu, lô có dòng tiền ra gộp, vì sao dòng gộp
+		# v1023: lô chi đang giữ phiếu, lô có dòng tiền ra gộp, vì sao dòng gộp
 		# chưa dùng được.
 		"lo": _lo_khac(doc.name),
 		"lo_gop": bc["lo"],
@@ -715,7 +715,7 @@ def xac_nhan_da_chuyen(name, ma_giao_dich=None, ly_do_som=None, unc=None):
 	mot loi hua co chu ky, khong phai mot khoan tien da di.
 	"""
 	_kiem_quyen_fin()
-	# v1020: khoá phiếu TRƯỚC khi đọc. Hai người cùng bấm (ở phiếu và ở lô chi)
+	# v1023: khoá phiếu TRƯỚC khi đọc. Hai người cùng bấm (ở phiếu và ở lô chi)
 	# thì người sau thấy phiếu đã ghi sổ, không ghi lần hai.
 	doc = frappe.get_doc(PE, name, for_update=True)
 	if cint(doc.docstatus) == 1:
@@ -860,7 +860,7 @@ def noi_sao_ke(ten_pe):
 			# thu...) thì không nối chồng; kế toán xử ở Đối chiếu ngân hàng.
 			from vagabond import bo_sao_ke_db as bs
 			if bs._cac_bo(g.name, True):
-				# v1020: riêng dòng MB trừ gộp cả lô chi thì phiếu lấy đúng phần của
+				# v1023: riêng dòng MB trừ gộp cả lô chi thì phiếu lấy đúng phần của
 				# nó, phần các hồ sơ khác đang giữ không bị đụng.
 				from vagabond.lo_chi import phan_cua_ho_so
 				lo = phan_cua_ho_so(pe.name, flt(pe.paid_amount))

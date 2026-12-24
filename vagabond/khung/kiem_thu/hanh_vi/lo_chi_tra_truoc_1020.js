@@ -1,4 +1,4 @@
-/* v1020: phiếu trả trước nhà cung cấp trong Lô chi, chạy THẬT mã màn.
+/* v1023: phiếu trả trước nhà cung cấp trong Lô chi, chạy THẬT mã màn.
  * Nạp lcVeTao, lcXemDong (19-ho-so-tt.js), pvTheLo, pvXacNhan (04-tao-phieu.js).
  * Thay: frame (ghi HTML), api, hộp hỏi. Dữ liệu giả.
  *   node vagabond/khung/kiem_thu/hanh_vi/lo_chi_tra_truoc_1020.js
@@ -100,6 +100,6 @@ async function ca(ten, f) {
       assert.equal(m.goi[0][1].ma_giao_dich, gop ? '' : 'FT-GIA');
     }
   });
-  console.log('\n  v1020 Tra truoc trong lo chi: ' + dat + ' ca dat, ' + hong + ' ca hong');
+  console.log('\n  v1023 Tra truoc trong lo chi: ' + dat + ' ca dat, ' + hong + ' ca hong');
   process.exit(hong ? 1 : 0);
 })();

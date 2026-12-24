@@ -1,4 +1,4 @@
-/* v1020: phiếu trả trước nhà cung cấp trong Lô chi: chip lọc, lệnh trong lô, dòng nhắc trên phiếu chi.
+/* v1023: phiếu trả trước nhà cung cấp trong Lô chi: chip lọc, lệnh trong lô, dòng nhắc trên phiếu chi.
  * Dữ liệu bịa.
  *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_lo_chi_tra_truoc_1020.cjs --che-do bat --khung 390x844 --ra /tmp/anh1020
  */
@@ -30,7 +30,7 @@ var cd = JSON.parse(JSON.stringify(dlPhieu['vagabond.duyet_chi.chuoi_duyet']));
 cd.message.lo = 'LC-261210-002';
 dlPhieu['vagabond.duyet_chi.chuoi_duyet'] = cd;
 module.exports = [
-  { ten: 'v1020-lap-lo', cho: '.gwrap', du_lieu: dl, mo: async function (t) { await moDs(t); await t.click('#lcMoi'); await t.waitForSelector('[data-uv]'); await t.click('[data-uv="APP-261210-000999"]'); await t.waitForTimeout(400); } },
-  { ten: 'v1020-lenh-tra-truoc', cho: '.gwrap', du_lieu: dl, mo: async function (t) { await moDs(t); await t.click('[data-lc="LC-261210-002"]'); await t.waitForTimeout(600); await t.click('[data-lcd="APP-261210-000999"]'); await t.waitForTimeout(400); } },
-  { ten: 'v1020-phieu-trong-lo', cho: '.gwrap', du_lieu: dlPhieu, mo: goc837.mo }
+  { ten: 'v1023-lap-lo', cho: '.gwrap', du_lieu: dl, mo: async function (t) { await moDs(t); await t.click('#lcMoi'); await t.waitForSelector('[data-uv]'); await t.click('[data-uv="APP-261210-000999"]'); await t.waitForTimeout(400); } },
+  { ten: 'v1023-lenh-tra-truoc', cho: '.gwrap', du_lieu: dl, mo: async function (t) { await moDs(t); await t.click('[data-lc="LC-261210-002"]'); await t.waitForTimeout(600); await t.click('[data-lcd="APP-261210-000999"]'); await t.waitForTimeout(400); } },
+  { ten: 'v1023-phieu-trong-lo', cho: '.gwrap', du_lieu: dlPhieu, mo: goc837.mo }
 ];

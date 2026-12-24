@@ -1,4 +1,4 @@
-"""v1020 Lô chi MB nhận phiếu trả trước nhà cung cấp, trên ERPNext thật.
+"""v1023 Lô chi MB nhận phiếu trả trước nhà cung cấp, trên ERPNext thật.
 
 Cổng kế toán H10.5: lô chi không có đường ghi sổ riêng cho khoản trả trước.
 Giám đốc duyệt lô đi đúng nút "Duyệt chi" của workflow phiếu chi (chỉ ký); kế
@@ -118,7 +118,7 @@ def _tu_choi(ham):
 	return ""
 
 
-@ca("v1020 lô chi: phiếu trả trước đi chung lô với hồ sơ, giám đốc duyệt lô chỉ ký, MB trừ một dòng gộp, ghi nhận đúng Nợ/Có từng khoản, bấm lại không ghi lần hai")
+@ca("v1023 lô chi: phiếu trả trước đi chung lô với hồ sơ, giám đốc duyệt lô chỉ ký, MB trừ một dòng gộp, ghi nhận đúng Nợ/Có từng khoản, bấm lại không ghi lần hai")
 def _tron_lo():
 	truoc = _dem_that()
 	with _workflow():
@@ -165,7 +165,7 @@ def _tron_lo():
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
 
 
-@ca("v1020 lô chi: tiền ra bằng dòng gộp, kế toán xác nhận NGAY TRONG phiếu trả trước: lấy đúng dòng gộp, đúng số; hồ sơ còn lại vẫn ghi nhận được sau đó")
+@ca("v1023 lô chi: tiền ra bằng dòng gộp, kế toán xác nhận NGAY TRONG phiếu trả trước: lấy đúng dòng gộp, đúng số; hồ sơ còn lại vẫn ghi nhận được sau đó")
 def _xac_nhan_le():
 	truoc = _dem_that()
 	with _workflow():
@@ -192,7 +192,7 @@ def _xac_nhan_le():
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
 
 
-@ca("v1020 lô chi: khoản đã chuyển lẻ thì lô chặn chuyển lần hai, vẫn ghi nhận theo dòng lẻ; đơn mua đóng hay vượt giá trị thì chặn")
+@ca("v1023 lô chi: khoản đã chuyển lẻ thì lô chặn chuyển lần hai, vẫn ghi nhận theo dòng lẻ; đơn mua đóng hay vượt giá trị thì chặn")
 def _chan():
 	truoc = _dem_that()
 	with _workflow():

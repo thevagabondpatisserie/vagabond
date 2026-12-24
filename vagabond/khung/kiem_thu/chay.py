@@ -433,6 +433,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_quy_tac_ma_1004,
 	# v1013 thông tin mua bao bì, lời dặn, vướng lúc nhận hàng, tổng kết mùa (anh Việt 24/12/2026).
 	thu_bao_bi_1013,
+	# v1021 xin mua chỉ hiện mã chung; hãng được mua khi đặt, khi nhận (anh Việt 24/12/2026).
+	thu_hang_duoc_mua_1017,
 	# v994 thống nhất tên, bếp, kho mặc định mã bán thành phẩm (anh Việt 23/12/2026).
 	thu_ten_btp_994,
 	# v1009 Quầy D1, bếp và kho mặc định thành phẩm, chặn Kho tổng 307 (anh Việt 24/12/2026).
@@ -585,7 +587,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v848 Lô chi: tên ngân hàng có chi nhánh tự khớp danh mục MB, khai tài khoản ngay trên lô (kế toán 16/12/2026).
 	thu_lo_chi_848,
 	thu_lo_chi_ho_so_976,
-	# v1020 Lô chi nhận phiếu trả trước nhà cung cấp, một khoản không chi hai lần (kế toán 24/12/2026).
+	# v1023 Lô chi nhận phiếu trả trước nhà cung cấp, một khoản không chi hai lần (kế toán 24/12/2026).
 	thu_lo_chi_tra_truoc_1020,
 	# v886 Lô chi: ô UNC cả lô nhận tệp zip UNC của BIZ MBBank (anh Việt 17/12/2026).
 	thu_lo_chi_886,
