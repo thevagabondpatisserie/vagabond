@@ -147,3 +147,6 @@
 - Giá món do máy chủ đọc từ ERP, không tin giá màn gửi lên. Đơn sửa giữ giá lúc lên.
 - Tiền chuyển khoản có mã đơn chỉ được CỘNG LÊN ĐƠN, không ghi sổ. Đường hoá đơn giữ như cũ: máy lập nháp, Kế toán ghi sổ.
 - Đơn đang giao, đã giao, hay hoá đơn đã ghi sổ thì khoá sửa.
+
+## Chat tư vấn khách xếp theo tin mới nhất (anh Việt 24/12/2026, v1003)
+- Danh sách luôn xếp tin mới nhất trên cùng, không đưa loại chat nào (kể cả Khiếu nại) lên đầu. Thứ tự lấy từ `hop_thu_thuan.THU_TU_DS`; ca chốt `thu_thu_tu_chat_783` (khung và bench).

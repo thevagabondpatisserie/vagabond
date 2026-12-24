@@ -10,6 +10,8 @@ Ca chốt chạy CÂU ORDER BY THẬT mà danh_sach gửi đi (bắt từ frappe
 nhớ: SQLite cũng coi NULL nhỏ nhất, desc xếp NULL cuối, giống MariaDB. Ca bench
 kiem_that/thu_thu_tu_chat_783 chạy lại trên MariaDB thật.
 
+v1003 (anh Việt 24/12/2026): tin mới nhất luôn trên cùng, khiếu nại không còn đứng đầu.
+
 Mọi tên, mã trong ca là dữ liệu giả.
 """
 
@@ -33,11 +35,11 @@ DONG = [
 	("HT-C", "", 1, "2026-12-11 08:25:00"),           # loại rỗng (Sales trả về trợ lý)
 	("HT-D", "Hỏi mua", 0, "2026-12-11 08:10:00"),
 	("HT-E", None, 0, "2026-12-11 07:49:00"),         # đã trả lời, chưa xếp loại
-	("HT-F", "Khiếu nại", 1, "2026-12-10 20:00:00"),  # khiếu nại chờ trả lời: lên đầu
+	("HT-F", "Khiếu nại", 1, "2026-12-10 20:00:00"),  # khiếu nại chờ trả lời từ hôm trước: theo giờ, nằm cuối
 	("HT-G", "Khiếu nại", 0, "2026-12-11 08:29:00"),  # khiếu nại đã trả lời: theo giờ
 	("HT-H", "Khác", None, "2026-12-11 08:27:00"),    # cho_tra_loi NULL (bản ghi cũ)
 ]
-MONG = ["HT-F", "HT-A", "HT-G", "HT-B", "HT-H", "HT-C", "HT-D", "HT-E"]
+MONG = ["HT-A", "HT-G", "HT-B", "HT-H", "HT-C", "HT-D", "HT-E", "HT-F"]
 
 
 def _xep(order_by):
@@ -72,7 +74,7 @@ def _cau_danh_sach(**k):
 	return cau[0]
 
 
-@ca("v783 danh sách Chat tư vấn khách: chat mới nhắn chưa xếp loại nằm ĐẦU, Khiếu nại chờ trả lời trên cùng (câu SQL thật của danh_sach)")
+@ca("v1003 danh sách Chat tư vấn khách: tin mới nhất luôn trên cùng, Khiếu nại cũ không che tin mới (câu SQL thật của danh_sach)")
 def _thu_tu_that():
 	for k in ({}, {"kenh": "zalo"}, {"tt": "chua_tra_loi"}, {"tim": "Test", "so_ngay": 7}):
 		q = _cau_danh_sach(**k)
