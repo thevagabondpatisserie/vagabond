@@ -98,7 +98,29 @@ def _loc_ban_le(tim):
 def tim_mon(tim=None):
 	"""Ô chọn món có tìm: món đang bán, có giá, kèm ảnh. Tối đa 30 món."""
 	hop_thu._kiem()
-	return _tim_mon(tim, 30)
+	return _mon_khong_tien(tim) + _tim_mon(tim, 30)
+
+
+def _dia_nia():
+	"""v1018: dĩa, nĩa tặng kèm cho thẻ Tạo đơn, cùng hai mã với trang đặt bánh. Mã nào ngừng bán hay có
+	giá thì không còn là đồ tặng, không trả."""
+	from vagabond.bien_nhan_web import MA_DIA, MA_NIA
+
+	gia = _gia_mon((MA_DIA, MA_NIA))
+	return [dict(g, ma=ma) for ma, g in gia.items() if not g["gia"]]
+
+
+def _mon_khong_tien(tim):
+	"""v1018: món 0 đ Sales vẫn phải ghi lên đơn để bếp thấy: dĩa, nĩa tặng, màu bánh mặc định. Chỉ ra
+	khi có chữ tìm; món 0 đ khác (dịch vụ, bao bì, bánh thiết kế riêng) không vào thẻ."""
+	if not str(tim or "").strip():
+		return []
+	from vagabond import mau_banh, tim_kiem
+
+	dia_nia = {x["ma"] for x in _dia_nia()}
+	khop = tim_kiem.ten_khop("Item", tim, ["name", "item_name"], 200) or []
+	return [dict(g, ma=ma, nhom="") for ma, g in _gia_mon(khop).items()
+		if not g["gia"] and (ma in dia_nia or mau_banh.tach_mon_mau(g["ten"]))]
 
 
 def _tim_mon(tim, gioi_han):
@@ -286,6 +308,7 @@ def _the_tao_don(ht):
 		"sales": hop_thu.ds_sales(), "diem_club": diem, "erp": erp, "ai": _co_ai() if ht else 0,
 		# v777: phiên bản nháp để hai máy cùng sửa không đè nhau; phần tự điền sau tin khách.
 		"phien_ban": _phien_ban(nhap[0].modified) if nhap else "", "tu_dien": _tu_dien(ht) if ht else {},
+		"dia_nia": _dia_nia(),
 	}
 
 

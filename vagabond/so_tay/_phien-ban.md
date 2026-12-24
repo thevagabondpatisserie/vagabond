@@ -24,6 +24,11 @@ Mới: Hoá đơn ghi mã theo hãng vẫn nối được với phiếu nhập g
 Việc Bếp / Kho: Xin mua chọn mã chung, cần đúng hãng nào thì ghi ở Ghi chú của món. Lúc nhận hàng so nhãn trên thùng với dòng Hãng được mua. | Tạo phiếu yêu cầu mua hàng
 Việc Kế toán / Thu mua: Gom yêu cầu mua có dòng cam Chưa thấy ghi hãng được mua thì xem lại hãng trước khi chốt đơn. | Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
 
+## v1018
+- Lên đơn đặt bánh ngay trong ERP, không qua Pancake
+Mới: Thẻ Tạo đơn có dòng Dĩa, nĩa tặng kèm, bấm một lần ra số bộ cho cả hai món; ô Thêm món tìm được cả màu bánh không tính tiền. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
+Việc Sales / Quầy: Khách xin dĩa nĩa thì bấm số bộ trên thẻ Tạo đơn, đừng ghi vào ghi chú, bếp mới thấy số để chuẩn bị. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
+
 ## v1017
 - Gửi link từng mục trên web đặt bánh
 Mới: Mục Bánh ổ hôm nay có link riêng thevagabondpatisserie.com/banh-co-san-hom-nay; mở link mục nào trên web cũng vào thẳng mục đó, không còn dừng ở banner đầu trang. | Gửi link từng mục trên web đặt bánh
