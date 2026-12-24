@@ -1091,6 +1091,8 @@ scheduler_events.setdefault("hourly", []).append("vagabond.kenh_zalo.xa_gio_im")
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.kenh_zalo.quet_cho_gui")
 # v817: gửi tin gom tới giờ (việc kho 06:00, kế toán 09:00, nhật ký kho 22:00, bản tin tối 23:50).
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.kenh_zalo.xa_tin_gom")
+# v1005: đếm tin bot Zalo đã gửi trong tháng, gần chạm hạn mức thì báo giám đốc trước.
+scheduler_events.setdefault("cron", {}).setdefault("5 8,17 * * *", []).append("vagabond.han_muc_bot.kiem")
 # v606: báo cáo cuối ngày cho chủ vào nhóm Zalo đã tích tin "Báo cáo cuối ngày".
 scheduler_events.setdefault("cron", {}).setdefault("30 23 * * *", []).append("vagabond.bao_cao_chu.gui_cuoi_ngay")
 # v585: bản tin phát hành (cùng nguồn [ĐÃ DEPLOY] với Telegram) vào nhóm Zalo.
