@@ -89,7 +89,7 @@ async function app(buoc, items, hong) {
   hong.v = 0;
   await a.bam('s3next');
   assert.deepEqual(a.ds(), [['CHUNG', 3, 'Hộp']], 'có mạng lại: soát ở nút Tiếp tục');
-  /* Codex #997 v1025: tách phiếu xin chuyển rồi phiếu mua hỏng thì bản soạn dở trên máy còn đúng phần mua. */
+  /* Codex #997 v1035: tách phiếu xin chuyển rồi phiếu mua hỏng thì bản soạn dở trên máy còn đúng phần mua. */
   const tach = async (n, h) => {
     const x = await app('scrStep4', [mon('CHUNG', 3, 'Hộp', 1000), mon('DUONG', 2, 'Kg', 1000)], h);
     x.g.hoiChuyenKho = async d => (d.items.length < 2 ? {} : { kho: 'KB', du: d.items.slice(0, n), dong: d.items.slice(0, n) });

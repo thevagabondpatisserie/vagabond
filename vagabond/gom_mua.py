@@ -202,7 +202,7 @@ def _kiem_quyen():
 	chan_neu_khong_thu_mua("gom yêu cầu mua thành đơn mua")
 
 
-# v1025: màn Duyệt yêu cầu mua đã gộp vào đây. Dòng duyệt ở màn cũ mà chưa ai lập đơn thì phải
+# v1035: màn Duyệt yêu cầu mua đã gộp vào đây. Dòng duyệt ở màn cũ mà chưa ai lập đơn thì phải
 # hiện lại, không thì mất hẳn; chỉ xét dòng duyệt trong chừng này ngày.
 SO_NGAY_DA_DUYET = 14
 
@@ -679,7 +679,7 @@ def chot(ncc, dong, ncc_chon=None, cho=None):
 def tu_choi(ma, ly_do, dong=None, cho=None):
 	"""Từ chối một món (mọi phiếu xin của món đó), hoặc một dòng phiếu xin.
 
-	v1025: thay nút Từ chối của màn Duyệt yêu cầu mua cũ. Không sửa số bộ phận xin, không
+	v1035: thay nút Từ chối của màn Duyệt yêu cầu mua cũ. Không sửa số bộ phận xin, không
 	xoá dòng; lý do hiện trên phiếu của người xin."""
 	from vagabond.duyet_ycmh import _so
 

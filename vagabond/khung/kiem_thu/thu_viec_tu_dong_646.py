@@ -624,7 +624,7 @@ def _chot_hong():
 	dung("món đã sang nhóm khác thì dừng", "không còn dòng chờ gom ở nhóm này" in r.get("loi", ""))
 
 
-@ca("v646 Việc cần làm Thu mua: gom yêu cầu mua cho thu mua; v1025 bỏ dòng phiếu máy soạn và dòng duyệt cũ")
+@ca("v646 Việc cần làm Thu mua: gom yêu cầu mua cho thu mua; v1035 bỏ dòng phiếu máy soạn và dòng duyệt cũ")
 def _vai_thu_mua():
 	dung("thu mua thấy Gom", vcl.thay_duoc("gom_mua", {"Purchase User"}))
 	la("kho không thấy Gom", vcl.thay_duoc("gom_mua", {"Stock User"}), False)

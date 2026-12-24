@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1025 chạy THẬT: tồn tối thiểu của Kho tổng tới đơn mua, trần tiền, từ chối, xin chuyển kho.
+"""v1035 chạy THẬT: tồn tối thiểu của Kho tổng tới đơn mua, trần tiền, từ chối, xin chuyển kho.
 
 Đi từ phiếu kho thật: nhập kho, chuyển cho bếp, tính tồn tối thiểu, phiếu Máy soạn, Thu mua chốt
 thành đơn mua. Khẳng định: không lần nào ghi sổ cái hay sổ kho ngoài phiếu kho dựng cho ca. Mọi
@@ -35,9 +35,9 @@ def _dung(nhap=1000, moi_lan=200):
 	from vagabond.khung.kiem_that.gram_bom_252 import _kho_rieng
 
 	w = _the_gioi(False)
-	w.bep = _kho_rieng(w.ct, "1025-BEP")[0]
+	w.bep = _kho_rieng(w.ct, "1035-BEP")[0]
 	cha = frappe.db.get_value("Item Group", {"is_group": 1}, "name", order_by="lft asc")
-	w.nhom = _luu(frappe.get_doc({"doctype": "Item Group", "item_group_name": "KT1025 " + nen.chu_thu(), "parent_item_group": cha, "is_group": 0})).name
+	w.nhom = _luu(frappe.get_doc({"doctype": "Item Group", "item_group_name": "KT1035 " + nen.chu_thu(), "parent_item_group": cha, "is_group": 0})).name
 	frappe.db.set_value("Item", w.mon, "item_group", w.nhom)
 	# Yêu cầu và đơn mua có sẵn của thế giới 991 làm lệch số: đóng phiếu xin để ca chỉ còn việc của nó.
 	frappe.get_doc("Material Request", w.yc.name).cancel()
@@ -62,7 +62,7 @@ def _so_sach():
 	return frappe.db.count("GL Entry"), frappe.db.count("Stock Ledger Entry")
 
 
-@ca("v1025 thật: Kho tổng xuống dưới tồn tối thiểu thì vào thẳng Gom yêu cầu mua, chốt ra đơn mua đúng số, không ghi sổ cái, không ghi kho")
+@ca("v1035 thật: Kho tổng xuống dưới tồn tối thiểu thì vào thẳng Gom yêu cầu mua, chốt ra đơn mua đúng số, không ghi sổ cái, không ghi kho")
 def _tu_dau_toi_don():
 	w = _dung()
 	truoc = _so_sach()
@@ -91,7 +91,7 @@ def _tu_dau_toi_don():
 	la("không thêm dòng sổ cái, sổ kho nào", _so_sach(), truoc)
 
 
-@ca("v1025 thật CỔNG CHẶN: phiếu cũ đã duyệt không nối đơn không che món sắp hết; bếp đang xin chuyển thì tính thêm; hàng mau hỏng mua ít lại")
+@ca("v1035 thật CỔNG CHẶN: phiếu cũ đã duyệt không nối đơn không che món sắp hết; bếp đang xin chuyển thì tính thêm; hàng mau hỏng mua ít lại")
 def _so_lieu():
 	w = _dung()
 	goc = _tinh(w)["mua"][0]
@@ -146,7 +146,7 @@ def _don(w, sl, kho=None, yc=None, gui=1):
 	return x
 
 
-@ca("v1025 thật CỔNG CHẶN: hàng về kho khác không tính cho Kho tổng; đơn mua nháp vẫn tính; phiếu duyệt ở màn cũ không bị đơn của phiếu khác che")
+@ca("v1035 thật CỔNG CHẶN: hàng về kho khác không tính cho Kho tổng; đơn mua nháp vẫn tính; phiếu duyệt ở màn cũ không bị đơn của phiếu khác che")
 def _cho_ve():
 	w = _dung()
 	goc = _tinh(w)["mua"][0]
@@ -165,7 +165,7 @@ def _cho_ve():
 	la("đơn tay đủ lượng thì thôi", [x for x in gom_mua.dong_cho_gom([w.mon]) if x["kho"] == w.kho], [])
 
 
-@ca("v1025 thật CỔNG CHẶN: duyệt 1000 mới đặt một phần thì phần còn lại vẫn ở Gom, đơn nháp cũng trừ, hàng về một phần không làm mất; chốt nốt đúng số, đơn vị mua khác đơn vị kho")
+@ca("v1035 thật CỔNG CHẶN: duyệt 1000 mới đặt một phần thì phần còn lại vẫn ở Gom, đơn nháp cũng trừ, hàng về một phần không làm mất; chốt nốt đúng số, đơn vị mua khác đơn vị kho")
 def _nhieu_dot():
 	w = _dung()
 	goc = _so_sach()
@@ -198,7 +198,7 @@ def _nhieu_dot():
 	la("không ghi sổ cái, sổ kho", _so_sach(), goc)
 
 
-@ca("v1025 thật CỔNG CHẶN: chốt mà đơn mua chưa xác nhận được, còn nháp, thì sáng sau không soạn trùng; bỏ đơn nháp thì phiếu hiện lại ở Gom")
+@ca("v1035 thật CỔNG CHẶN: chốt mà đơn mua chưa xác nhận được, còn nháp, thì sáng sau không soạn trùng; bỏ đơn nháp thì phiếu hiện lại ở Gom")
 def _nhap():
 	w = _dung()
 	mua = _tinh(w)["mua"]
@@ -214,7 +214,7 @@ def _nhap():
 	la("đơn nháp bị bỏ: phiếu hiện lại, chỉ đếm một lần", (len(gom_mua.dong_cho_gom([w.mon])), _tinh(w)["mua"]), (1, []))
 
 
-@ca("v1025 thật: trần tiền hoãn món chưa gấp, món gấp vẫn mua; mã theo hãng cộng về mã chung")
+@ca("v1035 thật: trần tiền hoãn món chưa gấp, món gấp vẫn mua; mã theo hãng cộng về mã chung")
 def _tran():
 	from vagabond.khung.kiem_that.thu_hang_duoc_mua_1017 import _chung
 
@@ -232,7 +232,7 @@ def _tran():
 	dung("mã chung chưa mua lần nào vẫn có giá để so trần", _tinh(w)["mua"][0]["tien"] > 0)
 
 
-@ca("v1025 thật: phiếu máy soạn hôm trước chưa ai đụng thì thay, đã có người chốt hay từ chối thì giữ; từ chối rồi nghỉ 3 ngày; trả lại được")
+@ca("v1035 thật: phiếu máy soạn hôm trước chưa ai đụng thì thay, đã có người chốt hay từ chối thì giữ; từ chối rồi nghỉ 3 ngày; trả lại được")
 def _thay_phieu():
 	w = _dung()
 	mua = _tinh(w)["mua"]

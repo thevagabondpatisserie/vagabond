@@ -7701,7 +7701,7 @@ function vgbGo(k) {
   if (k === 'KT1') return go(scrDoanhSo);
   if (k === 'BCHUB') return go(scrBaoCao);
   if (k === 'BCSANG') return go(scrBangSang);
-  /* v1025: màn Duyệt yêu cầu mua đã gộp vào Gom yêu cầu mua; đường dẫn cũ mở thẳng màn này. */
+  /* v1035: màn Duyệt yêu cầu mua đã gộp vào Gom yêu cầu mua; đường dẫn cũ mở thẳng màn này. */
   if (k === 'GOMMUA' || k === 'DUYETYC') return go(function () { GM.d = null; return scrGomMua(); });
   if (k === 'DUCHI') return go(scrDuChi);
   if (k === 'KHMUA') return go(function () { KHM.d = null; return scrKeHoachMua(); });
@@ -10299,7 +10299,7 @@ function donDatCuaPhieu(donDat, items, donBu) {
   if (coBu) ra._bu = bu;
   return Object.keys(ra).length ? JSON.stringify(ra) : '';
 }
-/* v1025 (anh Việt 24/12/2026): xin mua món Kho tổng đang còn đủ thì thành phiếu xin chuyển kho.
+/* v1035 (anh Việt 24/12/2026): xin mua món Kho tổng đang còn đủ thì thành phiếu xin chuyển kho.
    THUẦN: các món của phiếu mua mà tồn Kho tổng (theo đơn vị kho) đủ cho số xin. */
 function monKhoDu(d, ton) {
   if (d.type !== 'Purchase' || d.set_warehouse !== KHO_TONG) return [];
@@ -69767,7 +69767,7 @@ sdKhai('phieu_kho', 'scrStep1', {
   ma: function () { return (S.draft && S.draft.type) || ''; },
   tieuDe: function (v) { return v ? (typeOf(v.type).title + ' · ' + (v.items || []).length + ' món') : ''; },
   mo: function (boc) { go(boc); },
-  /* v1025 Codex #997: phiếu mua có thể tách trước một phiếu xin chuyển. Chỉ phiếu ĐÚNG LOẠI đang soạn mới là đã lưu xong. */
+  /* v1035 Codex #997: phiếu mua có thể tách trước một phiếu xin chuyển. Chỉ phiếu ĐÚNG LOẠI đang soạn mới là đã lưu xong. */
   luu: [function (m, a) { return sdChen('Material Request')(m, a) && (!S.draft || a.doc.material_request_type === S.draft.type); }]
 });
 sdKhai('xuat_huy', 'scrXkHuyNew', {
@@ -86213,7 +86213,7 @@ function gmSuaDan(ma) {
 
 var GM_NUT_TC = 'min-height:44px;border:0;background:none;color:#b42318;font:inherit;font-size:13.5px;font-weight:700;padding:0 2px;flex:none';
 
-/* v1025: từ chối ngay trong Gom, thay màn Duyệt yêu cầu mua. Lý do hiện trên phiếu người xin. */
+/* v1035: từ chối ngay trong Gom, thay màn Duyệt yêu cầu mua. Lý do hiện trên phiếu người xin. */
 async function gmTuChoi(ma, dong) {
   var m = gmTimMon(ma);
   if (!m) return;

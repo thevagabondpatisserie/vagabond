@@ -996,7 +996,7 @@ la("Thu mua nam NGAY TREN Ke toan", _i_tm < _i_kt, True)
 la("cac nut mua hang da roi khoi nhom Dat hang",
    [k for k in ("DUYETYC", "GOMMUA", "PO", "CNPT", "NCC", "BGIA")
     if ("'%s'" % k) in _tc_src.split("k: 'DH'")[1].split("}")[0]], [])
-# v1025: man Duyet yeu cau mua gop vao Gom yeu cau mua (anh Viet chon 24/12/2026).
+# v1035: man Duyet yeu cau mua gop vao Gom yeu cau mua (anh Viet chon 24/12/2026).
 la("nut DUYETYC da bo", "DUYETYC" in _tc_src[_i_tm:_i_kt], False)
 for _k in ("GOMMUA", "PO", "CNPT", "NCC", "BGIA"):
 	la("nut %s da vao phan he Thu mua" % _k,
@@ -4828,7 +4828,7 @@ la("kho thay phieu chuyen kho", H43_thay("chuyen_kho", {"Stock User"}), True)
 la("kho thay phieu nhap kho", H43_thay("nhap_kho", {"Stock Manager"}), True)
 
 # Thu mua.
-la("thu mua thay yeu cau mua hang (v1025: mot dong Gom)", H43_thay("gom_mua", {"AP Officer"}), True)
+la("thu mua thay yeu cau mua hang (v1035: mot dong Gom)", H43_thay("gom_mua", {"AP Officer"}), True)
 la("thu mua thay de nghi chi", H43_thay("de_nghi_chi", {"AP Officer"}), True)
 la("thu mua khong thay hoan tien khach", H43_thay("hoan_tien", {"Purchase User"}), False)
 
@@ -5971,7 +5971,7 @@ _tc47 = open("vagabond/public/js/bep/02-trang-chu.js", encoding="utf-8").read()
 _gom47 = open("vagabond/public/js/bep/70-gom-mua.js", encoding="utf-8").read()
 
 # ---------- 47.1 RANH GIOI: man khong duoc tu ghi de cai nguoi ta vua go ----------
-# v1025: man Duyet da gop vao Gom yeu cau mua. Hanh vi giu so vua go chay that trong
+# v1035: man Duyet da gop vao Gom yeu cau mua. Hanh vi giu so vua go chay that trong
 # hanh_vi/gom_mua_ban_nhap_646.js; o day chi chot hai dieu cua su co 21/08.
 _go47 = _gom47.split("o.oninput = function () {")[1][:700]
 la("go so khong ve lai ca man", "scrGomMua(" in _go47, False)
