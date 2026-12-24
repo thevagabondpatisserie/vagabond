@@ -1554,7 +1554,7 @@ def html_trang(duong, nguon, bay=None, duong_mon=None):
 
 
 def _html_man(d, nguon, bay, duong_mon):
-	if d == "/":
+	if d in ("/", "/banh-co-san-hom-nay"):
 		return html_hom_nay(nguon["ton"](), nguon["nd"](), bay)
 	if d == "/dat-truoc":
 		return html_dat_truoc(nguon["ton"](), nguon["nd"](), bay)
