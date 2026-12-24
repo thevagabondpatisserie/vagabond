@@ -3240,6 +3240,24 @@ Mọi kênh và trợ lý mặc định TẮT. Quản trị hệ thống bật n
 - Trợ lý không bao giờ gửi câu có số tài khoản. Mặc định tin nhận đơn, khiếu nại, hoàn tiền, đơn trên 3 triệu và câu có giảm giá luôn chờ Sales duyệt; nhóm Giảm giá không tắt được.
 - Chưa bật Chat tư vấn khách thì đầu danh sách hiện thẻ "Chat tư vấn khách đang tắt"; Sales vẫn trả lời trên Pancake như cũ.
 
+## Tìm nhanh trong cài đặt Trợ lý trả lời khách
+Từ khoá: tìm cài đặt, ô tìm bánh răng, bật trả lời Instagram, tìm mục Kết nối kênh, màn cài đặt dài
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý Sales, quản trị hệ thống | Chat tư vấn khách, bánh răng, màn Trợ lý trả lời khách | Ô "Tìm cài đặt" ở đầu màn |
+
+Trước đây phải kéo cả màn dài để tìm một công tắc. Từ nay gõ vào ô tìm ở đầu màn là chỉ còn phần khớp.
+
+**Các bước**
+1. Mở Chat tư vấn khách, bấm bánh răng.
+2. Gõ tên kênh hoặc việc cần chỉnh vào ô tìm, có dấu hay không dấu đều được. Ví dụ "instagram", "gio lam viec", "so tay".
+3. Chỉnh như thường rồi bấm lưu. Công tắc Nhận, Trả lời của kênh nằm trong mục Kết nối kênh thì bấm [[Lưu kết nối]]; các mục còn lại bấm [[Lưu cài đặt]].
+4. Bấm dấu x trong ô tìm để hiện lại cả màn.
+
+**Lưu ý**
+- Ô tìm chỉ ẩn bớt phần không khớp trên màn, không đổi cài đặt nào.
+
 ## Chat tư vấn khách: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
 Từ khoá: trợ lý không tự trả lời, chờ duyệt vì, trợ lý trễ, hỏi anh hay chị, gọi anh, gọi chị, thẻ món kèm câu trả lời, muốn đặt bánh
 

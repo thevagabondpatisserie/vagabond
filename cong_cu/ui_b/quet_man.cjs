@@ -111,6 +111,8 @@ async function chay() {
       dong.xuong_dong = d.xuongDong; dong.cat = d.cat; dong.nho_nut = d.nhoNut;
       /* v923: biểu tượng một mình lệch tâm ô vuông (vòng bước, ô tích, nút tròn). */
       dong.lech_tam = d.lechTam || [];
+      /* v1032: vòng khi đặt con trỏ vào ô gõ phải nằm trên khung bo tròn, không ôm ô chữ bên trong. */
+      dong.lech_vong = d.lechVong || []; dong.so_o_go = d.soOGo;
       /* Test live #614 UI99: chip, nút đủ cao 44 mà chữ bên trong bị co cắt (rộng nội dung lớn hơn
          rộng hộp). Đo chữ trong từng hộp, không chỉ trang có tràn ngang hay không. */
       dong.chip_cat = await o.trang.evaluate(function () {
@@ -128,6 +130,7 @@ async function chay() {
     bang.push(dong);
     console.log((dong.emoji.length ? 'EMOJI ' + dong.emoji.length : 'sạch   ') + '  ' + ma[i] + '  ' + dong.tieu_de.slice(0, 40) +
       (dong.xuong_dong.length ? '  | xuống dòng ' + dong.xuong_dong.length : '') + (dong.nho_nut.length ? '  | nút nhỏ ' + dong.nho_nut.length : '') + (dong.chip_cat && dong.chip_cat.length ? '  | chữ bị cắt ' + dong.chip_cat.length : '') + (dong.tran_ngang ? '  | TRÀN NGANG' : '') + (dong.lech_tam && dong.lech_tam.length ? '  | LỆCH TÂM ' + dong.lech_tam.slice(0, 2).join('; ') : '') +
+      (dong.lech_vong && dong.lech_vong.length ? '  | LỆCH VÒNG ' + dong.lech_vong.slice(0, 2).join('; ') : '') +
       (dong.loi_js.length ? '  | LỖI ' + dong.loi_js[0].slice(0, 80) : ''));
     await o.ctx.close();
   }

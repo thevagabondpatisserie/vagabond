@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1034
+- Tìm nhanh trong cài đặt Trợ lý trả lời khách
+Mới: Màn Trợ lý trả lời khách (bánh răng ở Chat tư vấn khách) có ô tìm ở đầu màn. Gõ tên kênh hay việc cần chỉnh là chỉ còn đúng phần đó. | Tìm nhanh trong cài đặt Trợ lý trả lời khách
+Mới: Bấm vào ô tìm ở mọi màn, vòng viền xanh ôm đúng khung bo tròn, không còn lệch. | Tìm nhanh trong cài đặt Trợ lý trả lời khách
+
 ## v1033
 - Xin chuyển nguyên liệu từ kho tổng về bếp
 Mới: Mỗi đêm 00:15 máy tự gửi phiếu xin Kho tổng 307 chuyển đúng phần nguyên liệu kho bếp còn thiếu cho kế hoạch hôm nay. Một món khai thiếu không còn chặn cả phiếu. | Xin chuyển nguyên liệu từ kho tổng về bếp
