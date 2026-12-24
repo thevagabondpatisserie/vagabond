@@ -24,7 +24,7 @@ async function man(p, tl) {
     h: s => String(s == null ? '' : s), money: s => String(s), hsNgayVn: s => s, posNgayVn: s => s, errMsg: e => e.message,
     baoTin: (s, t) => { tin.push((t || '') + '|' + s); }, toast: s => { tin.push(s); }, busy: () => {},
     vgbManNay: () => () => true, confirmSheet: (t, s) => { hoi.push(s); return Promise.resolve(tl.dong_y !== false); },
-    frame: (t, html) => { cuoi = html; document.body.innerHTML = html; return document.body; },
+    frame: (t, html, o) => { cuoi = html; document.body.innerHTML = html + ((o && o.footer) || ''); return document.body; },
     go: (fn, thay) => { if (thay) chong[chong.length - 1] = fn; else chong.push(fn); return fn(); },
     back: () => { chong.pop(); return chong[chong.length - 1](); },
     api: async (m, a) => {
@@ -96,6 +96,22 @@ async function man(p, tl) {
     for (const them of [{ la_ke_toan: 0 }, { trang_thai: 'Da huy' }, { la_ke_toan: 0, sao_ke: [{ name: 'B', tien: 1, ngay: '', mo_ta: '' }] }]) {
       const m = await man(phieu(them)); assert(!m.nut('hcNoi')); assert(!m.nut('hcBoNoi'));
     }
+  });
+  await ca('màn Sao kê quỹ tạm ứng: nhắc phiếu chưa nối, mở phiếu, quay lại thì đọc lại và hết nhắc', async () => {
+    const m = await man(phieu()), s = doc('19-ho-so-tt.js');
+    const a = s.indexOf('function huMoHoanCoc('), b = s.indexOf('/* Sua mot khoan chi.', a);
+    vm.runInContext('var huGdChon = {}, huDong = [];\n' + s.slice(a, b), m.g);
+    const goc = m.g.api; let doc_lai = 0;
+    m.g.api = async (h, p) => { if (h === 'vagabond.ho_so_tt.sepay_ocb') { doc_lai++; assert.equal(p.tai_khoan, 'MB GD'); return { rows: [], hoan_coc_cho: { so: 0, phieu: [] }, tai_khoan: 'MB GD' }; } return goc(h, p); };
+    const kq = { tai_khoan: 'MB GD', rows: [{ ma_giao_dich: 'FT-1', so_tien: 3000000, ngay: '2026-12-16', noi_dung: 'x' }], hoan_coc_cho: { so: 1, phieu: [{ name: 'HC-MAU-1', ten_khach: 'Công ty Mẫu', so_tien: 5000000, nhan_tt: 'Đã ghi sổ' }] } };
+    m.g.go(() => m.g.scrHuSepay(kq)); await nghi();
+    assert(m.chu().includes('1 phiếu hoàn cọc chưa nối sao kê')); assert.equal(doc_lai, 0);
+    m.nut('huHoanCoc').click(); await nghi(); await nghi();
+    assert(m.nut('hcNoi'), 'mở đúng phiếu, có nút nối');
+    m.g.back(); await nghi(); await nghi();
+    assert.equal(doc_lai, 1); assert(!m.nut('huHoanCoc')); assert(!m.chu().includes('FT-1'));
+    m.g.go(() => m.g.scrHuSepay({ rows: [], hoan_coc_cho: { so: 2, phieu: [] } })); await nghi();
+    assert(m.chu().includes('nhờ kế toán nối trước')); assert(!m.nut('huHoanCoc'), 'không phải kế toán thì không có nút');
   });
   console.log(JSON.stringify({ dat, hong }));
   process.exit(hong ? 1 : 0);

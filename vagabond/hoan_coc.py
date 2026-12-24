@@ -200,10 +200,23 @@ def tk_gd_hop_le(b):
 	return bool(b) and not int(b.get("is_company_account") or 0) and not int(b.get("disabled") or 0)
 
 
+def dong_mang_ma(ds_gd, so_tien, ten, da_dung=()):
+	"""Mọi lệnh tiền ra mang mã phiếu, không lớn hơn số hoàn, chưa phiếu khác dùng. THUẦN.
+	Khác `dong_khop`: khoản hoàn chuyển làm nhiều lệnh thì mỗi lệnh chỉ là một phần."""
+	da_dung = set(da_dung or ())
+	hop = [g for g in (ds_gd or [])
+		if chuoi(g.get("name")) not in da_dung
+		and 0 < tron(g.get("withdrawal")) <= tron(so_tien)
+		and khop_mo_ta(g.get("description"), ten)]
+	hop.sort(key=lambda g: (chuoi(g.get("date")), chuoi(g.get("name"))))
+	return hop
+
+
 def gd_chan_huy(ds_gd, so_tien, ten, da_dung=()):
-	"""Dòng sao kê tiền ra đúng số, mang mã phiếu, chưa phiếu khác dùng, từ BẤT KỲ
-	tài khoản nào: có thì không cho huỷ yêu cầu (Codex #819 vòng 2 P1). THUẦN."""
-	hop = dong_khop(ds_gd, so_tien, ten, da_dung)
+	"""Dòng sao kê tiền ra mang mã phiếu, chưa phiếu khác dùng, từ BẤT KỲ tài khoản
+	nào: có thì không cho huỷ yêu cầu (Codex #819 vòng 2 P1). Kể cả mới chuyển một
+	phần (v1016): khách đã nhận tiền mà huỷ thì phần cọc đó lại trừ vào đơn sau. THUẦN."""
+	hop = dong_mang_ma(ds_gd, so_tien, ten, da_dung)
 	return hop[0] if hop else None
 
 
@@ -560,10 +573,10 @@ def huy(ten, ly_do_huy=""):
 	# Tiền có thể đã ra mà nhịp quét mỗi giờ chưa tới: dò sao kê ngay, thấy dòng
 	# khớp thì chặn huỷ, để không giải phóng phần cọc khách đã nhận lại.
 	d = frappe.get_doc(DT, ten)
-	gd = gd_chan_huy(_gd_ung_vien(d), d.so_tien, ten, _gd_da_dung(ten))
+	gd = gd_chan_huy(_gd_ung_vien(d, mot_phan=True), d.so_tien, ten, _gd_da_dung(ten))
 	if gd:
 		frappe.throw("Sao kê đã có dòng tiền ra %s đ mang mã %s (%s). Tiền đã chuyển cho khách nên "
-			"không huỷ được. Bấm Dò lại sao kê hoặc nhờ kế toán ghi sổ." % (vnd(d.so_tien), ma_gon(ten), gd["name"]),
+			"không huỷ được. Kế toán mở phiếu, bấm Nối sao kê." % (vnd(gd["withdrawal"]), ma_gon(ten), gd["name"]),
 			title="Không huỷ được")
 	frappe.db.set_value(DT, ten, {"trang_thai": TT_HUY, "ly_do_huy": chuoi(ly_do_huy)[:300],
 		"nguoi_huy": frappe.session.user})
@@ -601,12 +614,13 @@ def _tk_gd():
 	return {ten} if tk_gd_hop_le(b) else set()
 
 
-def _gd_ung_vien(d):
-	"""Dòng tiền ra đúng số tiền từ ngày gửi yêu cầu. Lọc mã phiếu bằng khop_mo_ta
+def _gd_ung_vien(d, mot_phan=False):
+	"""Dòng tiền ra đúng số tiền (`mot_phan`: cả lệnh nhỏ hơn) từ ngày gửi yêu cầu. Lọc mã phiếu bằng khop_mo_ta
 	(bỏ dấu cách, gạch), không bằng LIKE chuỗi liền (Codex #819 P2)."""
 	tu = frappe.utils.add_days(str(d.creation)[:10], -1)
 	return frappe.get_all(
-		BT, filters={"docstatus": ["<", 2], "withdrawal": flt(d.so_tien), "date": [">=", tu]},
+		BT, filters={"docstatus": ["<", 2], "date": [">=", tu],
+			"withdrawal": ["between", [1, flt(d.so_tien)]] if mot_phan else flt(d.so_tien)},
 		fields=["name", "withdrawal", "description", "bank_account", "date"],
 		order_by="date asc, name asc", limit_page_length=0)
 
@@ -756,9 +770,65 @@ def do_mot(ten, tk_gd=None):
 	return frappe.db.get_value(DT, ten, "trang_thai")
 
 
+def chua_noi(tk):
+	"""Phiếu hoàn cọc còn hiệu lực mà chưa giữ lệnh nào, để nhắc ngay ở Sao kê quỹ tạm ứng.
+
+	Chỉ nhắc ở TK cá nhân Giám đốc. Chưa khai TK đó ở Cài đặt thì nhắc ở mọi TK: chưa
+	khai cũng là lúc chưa phiếu nào nối được. Tên khách chỉ trả cho kế toán, người nối."""
+	gd = _tk_gd()
+	if gd and tk not in gd:
+		return {"so": 0, "phieu": []}
+	ds = [{"name": r.name, "ten_khach": r.ten_khach or r.khach, "so_tien": tron(r.so_tien),
+		"nhan_tt": NHAN_TT.get(r.trang_thai, r.trang_thai)}
+		for r in frappe.get_all(DT, filters={"trang_thai": ["!=", TT_HUY], "gd_ra": ["is", "not set"]},
+			fields=["name", "khach", "ten_khach", "so_tien", "trang_thai"],
+			order_by="creation asc", limit_page_length=0)]
+	return {"so": len(ds), "phieu": ds if _la_ke_toan() else []}
+
+
+def noi_sau_ghi_so(ten, tk_gd):
+	"""Phiếu đã ghi sổ bằng ảnh, sao kê về sau: các lệnh mang mã phiếu cộng đúng số hoàn thì
+	máy tự giữ. Không lập bút toán. Trả True khi đã giữ."""
+	khoa = _khoa_khach(ten)
+	try:
+		frappe.db.commit()
+		d = frappe.get_doc(DT, ten)
+		if d.trang_thai != TT_GHI_SO or _dong_giu(d):
+			return False
+		hop = [g for g in dong_mang_ma(_gd_ung_vien(d, mot_phan=True), d.so_tien, ten, _gd_da_dung(ten))
+			if chuoi(g["bank_account"]) in set(tk_gd or ())]
+		if not hop or sum(tron(g["withdrawal"]) for g in hop) != tron(d.so_tien):
+			return False
+		try:
+			tt = _giu_sao_ke(d, [{"name": g["name"], "phan_bo": tron(g["withdrawal"])} for g in hop], tk_gd)
+		except frappe.ValidationError:
+			# Lệnh đã ở chứng từ khác: để kế toán xem, phiếu vẫn được nhắc là chưa nối.
+			frappe.db.rollback()
+			frappe.clear_last_message()
+			return False
+		if tt != TT_GHI_SO:
+			frappe.db.rollback()
+			return False
+		frappe.db.set_value(DT, ten, {"gd_ra": hop[0]["name"], "ngay_thay_tien": now_datetime()})
+		d.add_comment("Comment", "Máy nối sao kê %s, nội dung có mã phiếu." % ", ".join(g["name"] for g in hop))
+		frappe.db.commit()
+		return True
+	finally:
+		frappe.db.sql("select release_lock(%s)", (khoa,))
+
+
 def quet():
-	"""Nhịp mỗi giờ: dò tiền ra cho mọi phiếu Chờ chuyển (không giới hạn số phiếu)."""
+	"""Nhịp mỗi giờ: dò tiền ra cho mọi phiếu Chờ chuyển, và nối sao kê về sau cho phiếu
+	đã ghi sổ bằng ảnh (không giới hạn số phiếu)."""
 	tk = _tk_gd()
+	if tk:
+		for r in frappe.get_all(DT, filters={"trang_thai": TT_GHI_SO, "gd_ra": ["is", "not set"]}, fields=["name"],
+			order_by="creation asc", limit_page_length=0):
+			try:
+				noi_sau_ghi_so(r.name, tk)
+			except Exception:
+				frappe.db.rollback()
+				frappe.log_error(frappe.get_traceback(), "hoan_coc: noi sau %s" % r.name)
 	for r in frappe.get_all(DT, filters={"trang_thai": TT_CHO}, fields=["name"],
 		order_by="creation asc", limit_page_length=0):
 		try:

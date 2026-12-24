@@ -1873,7 +1873,30 @@ async function huLaySepay(taiKhoan) {
   go(function () { return scrHuSepay(kq); });
 }
 
+/* v1016: phiếu hoàn cọc chưa nối thì lệnh trả khách còn lẫn trong danh sách hoàn ứng. */
+function huMoHoanCoc(kq) {
+  var ds = kq.hoan_coc_cho.phieu;
+  function mo(ma) { kq.doc_lai = 1; hcMo = ma; go(scrPhieuHoanCoc); }
+  if (ds.length === 1) return mo(ds[0].name);
+  sheet('Phiếu hoàn cọc chưa nối sao kê', ds.map(function (x) {
+    return { value: x.name, label: x.ten_khach + ' · ' + money(x.so_tien) + ' đ', phu: x.name + ' · ' + x.nhan_tt };
+  }), '', function (it) { mo(it.value); });
+}
+
 async function scrHuSepay(kq) {
+  if (kq.doc_lai) {
+    /* Vừa mở phiếu hoàn cọc rồi quay lại: đọc lại, lệnh đã nối phải biến mất. */
+    frame('Sao kê quỹ tạm ứng', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc lại sao kê...</div></div>');
+    var conMan = vgbManNay(scrHuSepay), moi;
+    try { moi = await api('vagabond.ho_so_tt.sepay_ocb', { so_ngay: 60, tai_khoan: kq.tai_khoan }); }
+    catch (e) {
+      if (conMan()) frame('Sao kê quỹ tạm ứng', '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e)) + '</div></div>');
+      return;
+    }
+    if (!conMan()) return;
+    delete kq.doc_lai;
+    Object.assign(kq, moi);
+  }
   var rows = kq.rows || [];
   var chon = rows.filter(function (r) { return huGdChon[r.ma_giao_dich]; });
   var tong = chon.reduce(function (a, r) { return a + Number(r.so_tien || 0); }, 0);
@@ -1881,6 +1904,14 @@ async function scrHuSepay(kq) {
   var html = '<div class="card" style="padding:12px 14px;font-size:13px;line-height:1.6;color:#374151">'
     + 'Đây là các khoản <b>đã chi ra</b> từ tài khoản ' + h((kq.ngan_hang || 'tạm ứng') + (kq.so_tk ? ' · ' + kq.so_tk : '')) + ' mà chưa nằm trong hồ sơ nào. '
     + 'Tick khoản nào thì máy lấy sẵn ngày, số tiền và mã giao dịch, mình chỉ cần bổ sung nội dung và số hoá đơn nếu có.</div>';
+
+  var hcCho = kq.hoan_coc_cho || { so: 0, phieu: [] };
+  if (hcCho.so) {
+    html += '<div class="card" style="padding:12px 14px;background:#fef2f2;border:1px solid #fecaca">'
+      + '<div style="font-size:13.5px;color:#991b1b;line-height:1.5"><b>' + hcCho.so + ' phiếu hoàn cọc chưa nối sao kê.</b> '
+      + (hcCho.phieu.length ? 'Nối trước để không hoàn ứng nhầm.' : 'Đừng chọn khoản trả lại khách, nhờ kế toán nối trước.') + '</div>'
+      + (hcCho.phieu.length ? '<button class="btn gh" id="huHoanCoc" style="margin:9px 0 0;min-height:48px">Mở phiếu hoàn cọc</button>' : '') + '</div>';
+  }
 
   html += '<div class="card" style="padding:12px 14px;background:#fffbeb;border:1.5px solid #fde68a">'
     + '<div style="font-size:11.5px;color:#92400e;font-weight:800">ĐANG CHỌN</div>'
@@ -1911,6 +1942,8 @@ async function scrHuSepay(kq) {
     if (huGdChon[ma]) delete huGdChon[ma]; else huGdChon[ma] = 1;
     go(function () { return scrHuSepay(kq); }, true);
   });
+  var nutHc = document.getElementById('huHoanCoc');
+  if (nutHc) nutHc.onclick = function () { huMoHoanCoc(kq); };
   document.getElementById('huGdVe').onclick = function () { go(scrHoanUngTao); };
   document.getElementById('huGdXong').onclick = function () {
     var them = rows.filter(function (r) { return huGdChon[r.ma_giao_dich]; });

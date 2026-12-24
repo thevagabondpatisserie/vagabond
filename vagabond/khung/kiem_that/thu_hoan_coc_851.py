@@ -203,6 +203,8 @@ def _noi_sau_ghi_so():
 		c = _giao_dich(b.name, 2000000, "HOAN TIEN KIEM 1016")
 		k = _giao_dich(b.name, 1000000, "MUA HANG KIEM 1016")
 		la("trước khi nối cả ba còn bày", _hien(b, (a, c, k)), sorted([a.name, c.name, k.name]))
+		dung("màn hoàn ứng nhắc phiếu chưa nối",
+			ten in [x["name"] for x in ho_so_tt.sepay_ocb(tai_khoan=b.name)["hoan_coc_cho"]["phieu"]])
 		uv = hc.ung_vien_sao_ke(ten)
 		la("màn chọn nhiều dòng, đúng số cần", (uv["chon_bo"], uv["so_tien"]), (1, 5000000.0))
 		la("dòng của ca chọn được", sorted(r["name"] for r in uv["rows"] if r["dung_duoc"]), sorted([a.name, c.name, k.name]))
@@ -214,6 +216,8 @@ def _noi_sau_ghi_so():
 		kq = khong_nem("nối hai lệnh", lambda: hc.noi_sao_ke(ten, _dong(a, c)))
 		la("nối xong, phiếu vẫn Đã ghi sổ", kq, {"ok": 1, "loi": "", "trang_thai": hc.TT_GHI_SO})
 		la("chỉ còn lệnh không liên quan", _hien(b, (a, c, k)), [k.name])
+		dung("nối rồi thì hết nhắc",
+			ten not in [x["name"] for x in ho_so_tt.sepay_ocb(tai_khoan=b.name)["hoan_coc_cho"]["phieu"]])
 		la("màn tìm giao dịch cũng cất hai lệnh", sorted(r["ten_ban_ghi"] for r in ho_so_tt.tim_giao_dich(
 			tai_khoan=b.name, chi_chua_gom=1)["rows"] if r["ten_ban_ghi"] in (a.name, c.name, k.name)), [k.name])
 		la("không lập thêm bút toán", (_so_bt(ten), frappe.db.get_value(hc.DT, ten, "phieu_ghi_so")), (1, je))
@@ -231,6 +235,12 @@ def _noi_sau_ghi_so():
 		la("bỏ nối thì hai lệnh hiện lại", _hien(b, (a, c)), sorted([a.name, c.name]))
 		la("bút toán giữ nguyên", (frappe.db.get_value(hc.DT, ten, "trang_thai"), frappe.db.get_value("Journal Entry", je, "docstatus")),
 			(hc.TT_GHI_SO, 1))
+		m1 = _giao_dich(b.name, 1000000, hc.noi_dung_ck(ten))
+		la("lệnh mang mã mới có một phần thì máy chưa nối", hc.noi_sau_ghi_so(ten, {b.name}), False)
+		m2 = _giao_dich(b.name, 4000000, hc.noi_dung_ck(ten))
+		la("đủ các lệnh mang mã thì máy tự nối", hc.noi_sau_ghi_so(ten, {b.name}), True)
+		la("đúng hai lệnh mang mã, không thêm bút toán", (sorted(g["name"] for g in hc.chi_tiet(ten)["sao_ke"]), _so_bt(ten)),
+			(sorted([m1.name, m2.name]), 1))
 
 
 @ca("v1016 phiếu chờ chuyển: kế toán nối sao kê là ghi sổ Nợ 131 / Có phải thu GĐ đúng số; lệnh đã ở hồ sơ hoàn ứng thì không nối")
@@ -247,6 +257,8 @@ def _noi_roi_ghi_so():
 		c = _giao_dich(b.name, 2000000, "HOAN TIEN KIEM 1016")
 		e = _giao_dich(b.name, 2000000, "MUA HANG KIEM 1016")
 		x = _giao_dich(khac.name, 5000000, "HOAN TIEN KIEM 1016")
+		_giao_dich(b.name, 500000, hc.noi_dung_ck(ten))
+		_chan("huỷ khi đã trả khách một phần", lambda: hc.huy(ten, "khách đổi ý"), "500.000")
 		hs = khong_nem("lệnh mua hàng đã lập hoàn ứng", lambda: _hoan_ung(b, e, 2000000))
 		_chan("lệnh đã ở hồ sơ hoàn ứng", lambda: hc.noi_sao_ke(ten, _dong(a, e)), str(hs))
 		_chan("tiền ra từ tài khoản khác", lambda: hc.noi_sao_ke(ten, _dong(x)), "TK cá nhân Giám đốc")

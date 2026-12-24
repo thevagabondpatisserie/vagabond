@@ -563,7 +563,7 @@ Từ khoá: hoàn cọc, trả lại cọc, cọc thừa, cọc thành tiền d�
 
 **Lưu ý**
 - Từ lúc gửi, phần tiền này không trừ vào đơn mới được. Chip Chờ hoàn cọc đếm khách đang chờ.
-- Còn Chờ chuyển thì bấm [[Huỷ yêu cầu]] trên phiếu, ghi lý do. Sao kê đã có dòng tiền ra mang mã phiếu thì máy không cho huỷ.
+- Còn Chờ chuyển thì bấm [[Huỷ yêu cầu]] trên phiếu, ghi lý do. Đã chuyển trả, kể cả một phần, mà sao kê có mã phiếu thì máy không cho huỷ.
 
 ## Kế toán xem hoàn cọc khách tới đâu
 Từ khoá: hoàn cọc xong chưa, hoàn tiền cọc xong chưa, theo dõi hoàn cọc, chờ hoàn cọc, đã hoàn cọc, chuyển trả cọc
@@ -616,7 +616,8 @@ Từ khoá: nối sao kê hoàn cọc, hoàn cọc vẫn hiện ở hoàn ứng,
 
 **Lưu ý**
 - Nối nhầm thì mở phiếu, bấm [[Bỏ nối sao kê]] rồi chọn lại. Bút toán đã ghi giữ nguyên.
-- Một lệnh đúng số tiền, nội dung có mã phiếu thì máy tự nối, không cần bấm.
+- Nội dung chuyển có mã phiếu, đủ tiền thì máy tự nối. Phiếu Chờ chuyển chỉ tự nối khi trả bằng một lệnh.
+- Sao kê quỹ tạm ứng nhắc phiếu chưa nối: bấm [[Mở phiếu hoàn cọc]] để nối trước.
 
 ## Kế toán ghi sổ hoàn cọc khi TK cá nhân chưa nối sao kê
 Từ khoá: ghi sổ hoàn cọc, đính ảnh hoàn cọc, đã chuyển ghi sổ, hoàn cọc chưa thấy sao kê, bút toán hoàn cọc, phải thu Giám đốc

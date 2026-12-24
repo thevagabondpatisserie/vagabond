@@ -1461,8 +1461,12 @@ def sepay_ocb(so_ngay=60, chi_chua_gom=1, tai_khoan=None):
 			"trang_thai": r.status or "",
 		})
 	nh = frappe.db.get_value("Bank Account", tk, ["bank", "bank_account_no"], as_dict=True) or {}
+	from vagabond import hoan_coc
+
 	return {
 		"rows": ra,
+		# v1016: phiếu hoàn cọc chưa nối thì lệnh trả khách còn nằm lẫn trong danh sách này.
+		"hoan_coc_cho": hoan_coc.chua_noi(tk),
 		"tong": sum(x["so_tien"] for x in ra),
 		"tai_khoan": tk,
 		"ngan_hang": (nh.get("bank") or "").strip(),
