@@ -61,6 +61,18 @@ def _tran():
 		[True, True, False])
 
 
+@ca("v1022 giá của mã chung CỔNG CHẶN: chưa có giá riêng thì lấy giá mã theo hãng, không coi là 0 đồng để lọt trần")
+def _gia_nhom():
+	g = {"C": {"gia": 0}, "HX": {"gia": 90}, "HY": {"gia": 120}}
+	b = {"HX": {"actual_qty": 70, "stock_value": 7000, "valuation_rate": 100}, "HY": {"actual_qty": -5, "stock_value": 0, "valuation_rate": 40}}
+	ba = ["C", "HX", "HY"]
+	la("giá riêng của mã chung đứng đầu", tt.gia_nhom("C", ba, dict(g, C={"gia": 50}), b), 50.0)
+	la("giá mua cao nhất của mã theo hãng", tt.gia_nhom("C", ba, g, b), 120.0)
+	la("không có giá mua: bình quân tồn, bỏ mã tồn âm", tt.gia_nhom("C", ba, {}, b), 100.0)
+	la("hết tồn: giá kho gần nhất", tt.gia_nhom("C", ba, {}, {"HX": {"actual_qty": 0, "stock_value": 0, "valuation_rate": 33}}), 33.0)
+	la("cả nhóm không có giá", tt.gia_nhom("C", ba, {}, {}), 0)
+
+
 def _dong(ten, phieu, ma="BO", nguoi="", luc=None, **k):
 	return dict({"ten": ten, "phieu": phieu, "ma": ma, "xin": 3000, "cf": 1000, "dvt": "Gram", "nguoi_duyet": nguoi, "duyet_luc": luc}, **k)
 

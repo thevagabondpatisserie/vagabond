@@ -344,7 +344,7 @@ function gmKhoiTru(d) {
   return '<div class="card" style="padding:10px 14px;font-size:13.5px;line-height:1.55;color:#374151">Nguyên liệu ở Kho tổng: <b' + (vuot ? ' style="color:#b45309"' : '') + '>' + money(t.gia_tri) + ' đ</b>' +
     (t.tran ? ' / trần ' + money(t.tran) + ' đ' : '') + '.' +
     ((t.hoan || []).length ? '<br>' + gmNutDu('hoan', 'Đang hoãn ' + t.hoan.length + ' món chưa gấp vì vượt trần') +
-      (mo ? '<div><b>Đang hoãn vì vượt trần, chưa gấp</b><br>' + t.hoan.map(function (x) { return h(x.ten) + ' · còn đủ ' + num(x.con_ngay) + ' ngày · ' + money(x.tien) + ' đ'; }).join('<br>') + '</div>' : '') : '') + '</div>';
+      (mo ? '<div><b>Đang hoãn vì vượt trần, chưa gấp</b><br>' + t.hoan.map(function (x) { return h(x.ten) + ' · còn đủ ' + num(x.con_ngay) + ' ngày · ' + (x.tien ? money(x.tien) + ' đ' : 'chưa có giá mua'); }).join('<br>') + '</div>' : '') : '') + '</div>';
 }
 
 function gmMon(m, i, nccNhom) {

@@ -9,7 +9,7 @@ const KT = 'Kho tổng 307 - TV', KB = 'Kho bếp giả - TV';
 const mon = (ma, qty, x) => Object.assign({ item_code: ma, item_name: 'Món ' + ma, qty, uom: 'Kg', stock_uom: 'Gram', cf: 1000, note: '' }, x);
 /* bin: [mã, tồn]; con: mã theo hãng về mã chung; chon: lựa chọn bấm lần lượt */
 function moi(o) {
-  const luu = {}, ghi = { hoi: [], gui: [], toast: [], doc: 0 };
+  const luu = {}, ghi = { kem: [], hoi: [], gui: [], toast: [], doc: 0 };
   const chon = (o.chon || []).slice();
   const g = { console, JSON, Math, Number, Object, Promise, ghi, COMPANY: 'TV', S: { user: 'u', wh: [KT, KB, 'Kho khác - TV'], draft: o.d },
     localStorage: { getItem: k => (o.nho && o.nho[k]) || luu[k] || null, setItem: (k, v) => { luu[k] = v; } }, luu,
@@ -25,15 +25,17 @@ function moi(o) {
   };
   g.api = async (f, a) => {
     if (f === 'frappe.client.insert') {
+      if (a.doc.doctype === 'File') { ghi.kem.push([a.doc.attached_to_name, a.doc.content]); return {}; }
       if (o.hongMua && a.doc.material_request_type === 'Purchase' && !ghi.doc++) throw new Error('hỏng');
       const d = Object.assign({ name: 'MR-' + (ghi.gui.length + 1) }, JSON.parse(JSON.stringify(a.doc))); ghi.gui.push(d); return d;
     }
     if (f === 'frappe.client.get') return ghi.gui.find(x => x.name === a.name);
+    if (f === 'frappe.desk.form.utils.add_comment') { ghi.kem.push([a.reference_name, a.content]); return {}; }
     if (f === 'frappe.client.submit') { a.doc.docstatus = 1; return a.doc; }
     throw new Error(f);
   };
   vm.createContext(g);
-  vm.runInContext("var KHO_TONG = '" + KT + "';" + ['async function tonKhoTong', 'function monKhoDu', 'function dongChuyen', 'async function hoiChuyenKho', 'async function saveDraft'].map(lay).join('\n'), g);
+  vm.runInContext("var KHO_TONG = '" + KT + "';" + ['async function tonKhoTong', 'function monKhoDu', 'function dongChuyen', 'async function hoiChuyenKho', 'async function ghiKem', 'async function saveDraft'].map(lay).join('\n'), g);
   return g;
 }
 const nhap = (items, x) => Object.assign({ type: 'Purchase', T: { key: 'Purchase' }, set_warehouse: KT, schedule_date: '2026-12-25', bo_phan: 'Bếp giả', items, photos: [] }, x);
@@ -77,6 +79,15 @@ const gon = d => [d.material_request_type, d.docstatus || 0, d.set_from_warehous
   assert.deepEqual(await ra(3, [['C', 3000], ['HX', 4000]]), ck([['C', 3, 'Kg', 1000]]), 'chính mã chung đủ thì giữ đơn vị người gõ');
   assert.deepEqual(await ra(5, [['C', 1000], ['HX', 4500], ['HY', -900]]), ck([['HX', 4500, 'Gram', 1], ['C', 500, 'Gram', 1]]), 'cộng hai mã, bỏ mã âm');
   assert.deepEqual(await ra(3, [['C', -500], ['HX', 3000]]), ck([['HX', 3000, 'Gram', 1]]), 'mã chung âm không ăn vào hàng thật của mã theo hãng');
+
+  /* Codex vòng 2 #997: ghi chú chung và ảnh đi theo cả phiếu chuyển lẫn phiếu mua. */
+  const kem = { note: 'Giao cửa sau', photos: [{ name: 'a.jpg', b64: 'ANH' }] };
+  m = moi({ d: nhap([mon('A', 1)], kem), bin: [['A', 5000]], chon: ['__kho', KB] });
+  await m.saveDraft(1);
+  assert.deepEqual(m.ghi.kem, [['MR-1', 'Giao cửa sau'], ['MR-1', 'ANH']], 'chuyển hết thì phiếu chuyển giữ ghi chú, ảnh');
+  m = moi({ d: nhap([mon('A', 2), mon('B', 5)], kem), bin: [['A', 2000]], chon: ['__kho', KB] });
+  await m.saveDraft(1);
+  assert.deepEqual(m.ghi.kem, [['MR-1', 'Giao cửa sau'], ['MR-1', 'ANH'], ['MR-2', 'Giao cửa sau'], ['MR-2', 'ANH']], 'tách hai phiếu thì cả hai có');
 
   /* Phiếu mua hỏng sau khi phiếu chuyển đã gửi, bấm lại: không gửi chuyển lần hai. */
   m = moi({ d: nhap([mon('A', 2), mon('B', 5)]), bin: [['A', 2000]], chon: ['__kho', KB], hongMua: 1 });

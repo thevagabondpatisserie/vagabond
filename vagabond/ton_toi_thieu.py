@@ -90,6 +90,19 @@ def chan_goi(can, he_so):
 	return int(math.ceil(flt(can) / he_so - 1e-6)) if flt(can) > EPS else 0
 
 
+def gia_nhom(ma, cac_ma, gia, bin_):
+	"""Giá một đơn vị kho của mã chung. THUẦN.
+
+	Mã chung mới gom chưa mua lần nào, chưa có tồn riêng: lấy giá mua của mã theo hãng (cao nhất,
+	để không lọt trần), rồi tới giá trị tồn bình quân. Trả 0 chỉ khi cả nhóm không có giá nào."""
+	def mua(m):
+		return flt((gia.get(m) or {}).get("gia"))
+	co = [b for b in ((bin_.get(m) or {}) for m in cac_ma) if flt(b.get("actual_qty")) > EPS and flt(b.get("stock_value")) > 0]
+	sl = sum(flt(b.get("actual_qty")) for b in co)
+	return (mua(ma) or max([mua(m) for m in cac_ma] or [0]) or (sum(flt(b.get("stock_value")) for b in co) / sl if sl else 0)
+		or max([flt((bin_.get(m) or {}).get("valuation_rate")) for m in cac_ma] or [0]))
+
+
 def chia_tran(mon, gia_tri_nen, tran):
 	"""Chia các món cần mua thành (mua, hoãn) theo trần tiền. THUẦN.
 
@@ -211,7 +224,8 @@ def tinh(du_phong=3, du_dung=7, tran=0, kho=None):
 	ve = {c: d for c, d in ma_chung_cua(ma).items() if d in mon and mon[c].stock_uom == mon[d].stock_uom}
 	gop = {}
 	for m in ma:
-		g = gop.setdefault(ve.get(m, m), {"ton": 0.0, "tien": 0.0, "cho_ve": 0.0, "xin": 0.0, "xuat": {}, "giao": []})
+		g = gop.setdefault(ve.get(m, m), {"ton": 0.0, "tien": 0.0, "cho_ve": 0.0, "xin": 0.0, "xuat": {}, "giao": [], "cac_ma": []})
+		g["cac_ma"].append(m)
 		b, c = bin_.get(m) or {}, bc.get(m) or {}
 		g["ton"] += max(flt(b.get("actual_qty")), 0)
 		g["tien"] += max(flt(b.get("stock_value")), 0)
@@ -226,9 +240,9 @@ def tinh(du_phong=3, du_dung=7, tran=0, kho=None):
 	nghi = _vua_tu_choi(ma)
 	can, nen = [], 0.0
 	for m, g in gop.items():
-		i, b = mon[m], bin_.get(m) or {}
+		i = mon[m]
 		dung, cho = dung_mot_ngay(g["xuat"], hom_nay), ngay_cho_hang(g["giao"])
-		don_gia = flt((gia.get(m) or {}).get("gia")) or flt(b.get("valuation_rate"))
+		don_gia = gia_nhom(m, g["cac_ma"], gia, bin_)
 		co = g["ton"] + g["cho_ve"] - g["xin"]
 		gia_ton = g["tien"] / g["ton"] if g["ton"] > EPS else don_gia
 		nen += max(co - dung * cho, 0) * gia_ton

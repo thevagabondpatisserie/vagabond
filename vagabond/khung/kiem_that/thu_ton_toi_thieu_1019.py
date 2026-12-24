@@ -191,6 +191,7 @@ def _tran():
 	c = _chung(w)
 	frappe.db.set_value("Item", c, "item_group", w.nhom)
 	la("gom mã rồi thì xin theo mã chung, đúng tồn cũ", [(m["ma"], m["ton"]) for m in _tinh(w)["mua"]], [(c, 400.0)])
+	dung("mã chung chưa mua lần nào vẫn có giá để so trần", _tinh(w)["mua"][0]["tien"] > 0)
 
 
 @ca("v1022 thật: phiếu máy soạn hôm trước chưa ai đụng thì thay, đã có người chốt hay từ chối thì giữ; từ chối rồi nghỉ 3 ngày; trả lại được")

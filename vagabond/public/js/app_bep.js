@@ -10347,6 +10347,23 @@ async function hoiChuyenKho(d) {
   return { kho: k, du: du, dong: dongChuyen(du, ton) };
 }
 
+/* Ghi chú chung và ảnh của phiếu đang soạn, gắn vào phiếu vừa lưu. */
+async function ghiKem(d, ten) {
+  if (d.note) {
+    try { await api('frappe.desk.form.utils.add_comment', { reference_doctype: 'Material Request', reference_name: ten, content: d.note, comment_email: S.user, comment_by: S.user }); } catch (e) { }
+  }
+  for (var i = 0; i < d.photos.length; i++) {
+    try {
+      await api('frappe.client.insert', {
+        doc: {
+          doctype: 'File', file_name: ten + '-' + d.photos[i].name, is_private: 0,
+          attached_to_doctype: 'Material Request', attached_to_name: ten,
+          content: d.photos[i].b64, decode: 1
+        }
+      });
+    } catch (e) { }
+  }
+}
 async function saveDraft(submitIt) {
   var d = S.draft, T = d.T, chuyen = {}, phieuCk = null;
   if (await mcDung(d)) return go(scrStep3);
@@ -10363,6 +10380,7 @@ async function saveDraft(submitIt) {
             schedule_date: d.schedule_date, from_warehouse: KHO_TONG, warehouse: chuyen.kho, description: x.note || undefined };
         })
       } });
+      await ghiKem(d, phieuCk.name);
       await api('frappe.client.submit', { doc: await api('frappe.client.get', { doctype: 'Material Request', name: phieuCk.name }) });
       /* Phiếu chuyển đã gửi: bỏ khỏi phiếu mua ngay, phần mua hỏng mà bấm lại thì không gửi chuyển hai lần. */
       d.items = d.items.filter(function (it) { return chuyen.du.indexOf(it) < 0; });
@@ -10394,20 +10412,7 @@ async function saveDraft(submitIt) {
       })
     };
     var saved = await api('frappe.client.insert', { doc: doc });
-    if (d.note) {
-      try { await api('frappe.desk.form.utils.add_comment', { reference_doctype: 'Material Request', reference_name: saved.name, content: d.note, comment_email: S.user, comment_by: S.user }); } catch (e) { }
-    }
-    for (var i = 0; i < d.photos.length; i++) {
-      try {
-        await api('frappe.client.insert', {
-          doc: {
-            doctype: 'File', file_name: saved.name + '-' + d.photos[i].name, is_private: 0,
-            attached_to_doctype: 'Material Request', attached_to_name: saved.name,
-            content: d.photos[i].b64, decode: 1
-          }
-        });
-      } catch (e) { }
-    }
+    await ghiKem(d, saved.name);
     if (submitIt) {
       var full = await api('frappe.client.get', { doctype: 'Material Request', name: saved.name });
       await api('frappe.client.submit', { doc: full });
@@ -86076,7 +86081,7 @@ function gmKhoiTru(d) {
   return '<div class="card" style="padding:10px 14px;font-size:13.5px;line-height:1.55;color:#374151">Nguyên liệu ở Kho tổng: <b' + (vuot ? ' style="color:#b45309"' : '') + '>' + money(t.gia_tri) + ' đ</b>' +
     (t.tran ? ' / trần ' + money(t.tran) + ' đ' : '') + '.' +
     ((t.hoan || []).length ? '<br>' + gmNutDu('hoan', 'Đang hoãn ' + t.hoan.length + ' món chưa gấp vì vượt trần') +
-      (mo ? '<div><b>Đang hoãn vì vượt trần, chưa gấp</b><br>' + t.hoan.map(function (x) { return h(x.ten) + ' · còn đủ ' + num(x.con_ngay) + ' ngày · ' + money(x.tien) + ' đ'; }).join('<br>') + '</div>' : '') : '') + '</div>';
+      (mo ? '<div><b>Đang hoãn vì vượt trần, chưa gấp</b><br>' + t.hoan.map(function (x) { return h(x.ten) + ' · còn đủ ' + num(x.con_ngay) + ' ngày · ' + (x.tien ? money(x.tien) + ' đ' : 'chưa có giá mua'); }).join('<br>') + '</div>' : '') : '') + '</div>';
 }
 
 function gmMon(m, i, nccNhom) {
