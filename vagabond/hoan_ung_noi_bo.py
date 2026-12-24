@@ -153,6 +153,10 @@ def khoa_ma_giao_dich(ma, phieu_noi_bo="", ho_so=""):
     if not g:
         return {ma}
     frappe.db.sql('select name from `tabBank Transaction` where name=%s for update', (g.name,))
+    from vagabond import hoan_coc
+    hc = hoan_coc.phieu_giu(g.name)
+    if hc:
+        frappe.throw('Giao dịch %s là tiền hoàn cọc cho khách, đã nối phiếu hoàn cọc %s. Gỡ khoản này khỏi hồ sơ hoàn ứng, không hoàn ứng thêm.' % (ma, hc))
     if bs._cac_bo(g.name,khoa=True):
         frappe.throw('Giao dịch có phần đã giữ trong bộ sao kê. Nối đúng phiếu thanh toán nội bộ, không gán lại nguyên giao dịch vào khoản hoàn ứng.')
     return {m for m in (g.name, g.reference_number, ma) if m}

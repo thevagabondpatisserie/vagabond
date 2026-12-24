@@ -13,12 +13,18 @@ Chạy trong điểm lưu của nen.py, commit bị khoá, dữ liệu giả, kh
 ghi thật (khách, ngân hàng, phiếu đều do ca tạo).
 """
 
+from contextlib import contextmanager
+from unittest.mock import patch
+
 import frappe
 from frappe.utils import flt
 
+from vagabond import doi_soat_sepay as dss
+from vagabond import ho_so_tt
 from vagabond import hoan_coc as hc
 from vagabond import tra_truoc_khach as tk
-from vagabond.khung.kiem_that.nen import _DA_TAO, ca, dung, khong_nem, la
+from vagabond.khung.kiem_that.nen import _DA_TAO, ca, dung, khong_nem, la, mot_nha_cung_cap
+from vagabond.khung.kiem_that.thu_sepay_mb_247 import _giao_dich, _so_thu, _tai_khoan_ca_nhan
 from vagabond.khung.kiem_that.thu_tra_truoc_khach_607 import ANH, _don, _nap, _nen
 
 
@@ -135,3 +141,141 @@ def _huy():
 		dung("phiếu huỷ không ghi sổ", "đã huỷ" in str(e))
 	else:
 		dung("phiếu huỷ phải bị chặn ghi sổ", False)
+
+
+@contextmanager
+def _tk_giam_doc():
+	"""Bank Account cá nhân do ca tạo, làm TK cá nhân Giám đốc và TK SePay trong lúc chạy ca.
+	Không đổi Cài đặt, không đọc bản đồ SePay thật."""
+	b = _tai_khoan_ca_nhan(_so_thu(), mot_nha_cung_cap())
+	chip = [{"ma": b.name, "nhan": "KT Giám đốc", "ten_day_du": "Ngân hàng kiểm thử"}]
+	with patch.object(hc, "_tk_gd", lambda: {b.name}), \
+			patch.object(dss, "nhan_tai_khoan", lambda: ({b.name: "KT Giám đốc"}, list(chip), [])):
+		yield b
+
+
+def _hien(b, cac):
+	"""Những dòng của ca còn bày ở Sao kê quỹ tạm ứng, đọc qua đúng hàm của màn."""
+	rows = ho_so_tt.sepay_ocb(tai_khoan=b.name)["rows"]
+	return sorted(g.name for g in cac if g.reference_number in {r["ma_giao_dich"] for r in rows})
+
+
+def _chan(nhan, ham, chu):
+	"""Lời gọi phải bị chặn; lùi về điểm lưu như request thật bị lùi."""
+	frappe.db.savepoint("chan_1023")
+	try:
+		ham()
+	except frappe.ValidationError as e:
+		dung("%s: %s" % (nhan, e), chu in str(e))
+	else:
+		dung("%s phải bị chặn" % nhan, False)
+	frappe.db.rollback(save_point="chan_1023")
+	frappe.clear_messages()
+
+
+def _dong(*cac):
+	return frappe.as_json([{"name": g.name, "phan_bo": flt(g.withdrawal)} for g in cac])
+
+
+def _so_bt(ten):
+	return frappe.db.count("Journal Entry", {"user_remark": ["like", "%" + ten + "%"], "docstatus": ["<", 2]})
+
+
+def _hoan_ung(b, g, tien):
+	kq = ho_so_tt.tao_hoan_ung(tk_hoan=b.name, gui_luon=0, dong=[{"ngay_hd": str(g.date),
+		"noi_dung": "Kiểm hoàn ứng 1016", "so_tien": tien, "ma_giao_dich": g.reference_number}])
+	_DA_TAO.append(("Vagabond Ho So TT", kq["ma"]))
+	return kq["ma"]
+
+
+@ca("v1023 phiếu đã ghi sổ bằng ảnh: nối hai lệnh chuyển trả thì hết hiện ở Sao kê quỹ tạm ứng, không hoàn ứng được, sổ cái không đổi")
+def _noi_sau_ghi_so():
+	cty, tien, mon, khach = _nen()
+	nh = _ngan_hang()
+	if not khong_nem("nạp cọc GĐ 5.000.000", lambda: _nap(khach, 5000000, "gd_thu_ho")):
+		return
+	ten = khong_nem("gửi yêu cầu 5.000.000", lambda: _tao(khach, 5000000, nh))
+	if not ten or khong_nem("ghi sổ bằng ảnh", lambda: hc.ghi_so(ten, anh=ANH)) is None:
+		return
+	je = frappe.db.get_value(hc.DT, ten, "phieu_ghi_so")
+	with _tk_giam_doc() as b:
+		a = _giao_dich(b.name, 3000000, "HOAN TIEN KIEM 1016")
+		c = _giao_dich(b.name, 2000000, "HOAN TIEN KIEM 1016")
+		k = _giao_dich(b.name, 1000000, "MUA HANG KIEM 1016")
+		la("trước khi nối cả ba còn bày", _hien(b, (a, c, k)), sorted([a.name, c.name, k.name]))
+		dung("màn hoàn ứng nhắc phiếu chưa nối",
+			ten in [x["name"] for x in ho_so_tt.sepay_ocb(tai_khoan=b.name)["hoan_coc_cho"]["phieu"]])
+		uv = hc.ung_vien_sao_ke(ten)
+		la("màn chọn nhiều dòng, đúng số cần", (uv["chon_bo"], uv["so_tien"]), (1, 5000000.0))
+		la("dòng của ca chọn được", sorted(r["name"] for r in uv["rows"] if r["dung_duoc"]), sorted([a.name, c.name, k.name]))
+		_chan("thiếu tiền", lambda: hc.noi_sao_ke(ten, _dong(a)), "không khớp")
+		_chan("thừa tiền", lambda: hc.noi_sao_ke(ten, _dong(a, c, k)), "không khớp")
+		_chan("lấy một phần dòng", lambda: hc.noi_sao_ke(ten, frappe.as_json([
+			{"name": a.name, "phan_bo": 3000000}, {"name": c.name, "phan_bo": 1500000}, {"name": k.name, "phan_bo": 500000}])),
+			"lớn hơn số tiền hoàn cọc")
+		kq = khong_nem("nối hai lệnh", lambda: hc.noi_sao_ke(ten, _dong(a, c)))
+		la("nối xong, phiếu vẫn Đã ghi sổ", kq, {"ok": 1, "trung": 0, "loi": "", "trang_thai": hc.TT_GHI_SO})
+		la("chỉ còn lệnh không liên quan", _hien(b, (a, c, k)), [k.name])
+		dung("nối rồi thì hết nhắc",
+			ten not in [x["name"] for x in ho_so_tt.sepay_ocb(tai_khoan=b.name)["hoan_coc_cho"]["phieu"]])
+		la("màn tìm giao dịch cũng cất hai lệnh", sorted(r["ten_ban_ghi"] for r in ho_so_tt.tim_giao_dich(
+			tai_khoan=b.name, chi_chua_gom=1)["rows"] if r["ten_ban_ghi"] in (a.name, c.name, k.name)), [k.name])
+		la("không lập thêm bút toán", (_so_bt(ten), frappe.db.get_value(hc.DT, ten, "phieu_ghi_so")), (1, je))
+		la("phiếu liệt kê đủ hai lệnh", sorted((g["name"], g["tien"]) for g in hc.chi_tiet(ten)["sao_ke"]),
+			sorted([(a.name, 3000000.0), (c.name, 2000000.0)]))
+		la("bấm lại thì trả trùng", hc.noi_sao_ke(ten, _dong(c, a)).get("trung"), 1)
+		for g in (a, c):
+			_chan("hoàn ứng lệnh %s" % int(g.withdrawal), lambda g=g: _hoan_ung(b, g, g.withdrawal), ten)
+		khong_nem("lệnh không liên quan vẫn hoàn ứng được", lambda: _hoan_ung(b, k, 1000000))
+		d = frappe.get_doc(hc.DT, ten)
+		d.vgb_bo_sao_ke = None
+		d.save(ignore_permissions=True)
+		la("lưu lại phiếu không làm mất phần đã giữ", len(hc.chi_tiet(ten)["sao_ke"]), 2)
+		khong_nem("bỏ nối", lambda: hc.bo_noi_sao_ke(ten))
+		la("bỏ nối thì hai lệnh hiện lại", _hien(b, (a, c)), sorted([a.name, c.name]))
+		la("bút toán giữ nguyên", (frappe.db.get_value(hc.DT, ten, "trang_thai"), frappe.db.get_value("Journal Entry", je, "docstatus")),
+			(hc.TT_GHI_SO, 1))
+		m1 = _giao_dich(b.name, 1000000, hc.noi_dung_ck(ten))
+		la("lệnh mang mã mới có một phần thì máy chưa nối", hc.noi_sau_ghi_so(ten, {b.name}), False)
+		m2 = _giao_dich(b.name, 4000000, hc.noi_dung_ck(ten))
+		la("đủ các lệnh mang mã thì máy tự nối", hc.noi_sau_ghi_so(ten, {b.name}), True)
+		la("đúng hai lệnh mang mã, không thêm bút toán", (sorted(g["name"] for g in hc.chi_tiet(ten)["sao_ke"]), _so_bt(ten)),
+			(sorted([m1.name, m2.name]), 1))
+
+
+@ca("v1023 phiếu chờ chuyển: kế toán nối sao kê là ghi sổ Nợ 131 / Có phải thu GĐ đúng số; lệnh đã ở hồ sơ hoàn ứng thì không nối")
+def _noi_roi_ghi_so():
+	cty, tien, mon, khach = _nen()
+	nh = _ngan_hang()
+	if not khong_nem("nạp cọc GĐ 5.000.000", lambda: _nap(khach, 5000000, "gd_thu_ho")):
+		return
+	ten = khong_nem("gửi yêu cầu 5.000.000", lambda: _tao(khach, 5000000, nh))
+	if not ten:
+		return
+	with _tk_giam_doc() as b, _tk_khac() as khac:
+		a = _giao_dich(b.name, 3000000, "HOAN TIEN KIEM 1016")
+		c = _giao_dich(b.name, 2000000, "HOAN TIEN KIEM 1016")
+		e = _giao_dich(b.name, 2000000, "MUA HANG KIEM 1016")
+		x = _giao_dich(khac.name, 5000000, "HOAN TIEN KIEM 1016")
+		_giao_dich(b.name, 500000, hc.noi_dung_ck(ten))
+		_chan("huỷ khi đã trả khách một phần", lambda: hc.huy(ten, "khách đổi ý"), "500.000")
+		hs = khong_nem("lệnh mua hàng đã lập hoàn ứng", lambda: _hoan_ung(b, e, 2000000))
+		_chan("lệnh đã ở hồ sơ hoàn ứng", lambda: hc.noi_sao_ke(ten, _dong(a, e)), str(hs))
+		_chan("tiền ra từ tài khoản khác", lambda: hc.noi_sao_ke(ten, _dong(x)), "TK cá nhân Giám đốc")
+		la("bị chặn thì phiếu còn nguyên", (frappe.db.get_value(hc.DT, ten, "trang_thai"), _so_bt(ten)), (hc.TT_CHO, 0))
+		kq = khong_nem("nối và ghi sổ", lambda: hc.noi_sao_ke(ten, _dong(a, c)))
+		la("đã ghi sổ", kq, {"ok": 1, "trung": 0, "loi": "", "trang_thai": hc.TT_GHI_SO})
+		kq = khong_nem("gửi lại cùng yêu cầu", lambda: hc.noi_sao_ke(ten, _dong(a, c)))
+		la("gửi lại: không thêm bút toán", (kq, _so_bt(ten)), ({"ok": 1, "trung": 1, "loi": "", "trang_thai": hc.TT_GHI_SO}, 1))
+	je = frappe.db.get_value(hc.DT, ten, "phieu_ghi_so")
+	gl = frappe.get_all("GL Entry", filters={"voucher_type": "Journal Entry", "voucher_no": je, "is_cancelled": 0},
+		fields=["account", "party_type", "party", "debit", "credit"])
+	la("Nợ 131 đúng khách", sum(flt(g.debit) for g in gl if g.party_type == "Customer" and g.party == khach), 5000000.0)
+	la("Có phải thu Giám đốc", sum(flt(g.credit) for g in gl if g.account == tien and not g.party), 5000000.0)
+	la("một bút toán", _so_bt(ten), 1)
+	la("số dư khách về 0", tk.so_du_khach(khach)["con_chua_can"], 0.0)
+
+
+@contextmanager
+def _tk_khac():
+	yield _tai_khoan_ca_nhan(_so_thu(), mot_nha_cung_cap())
