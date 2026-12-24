@@ -171,6 +171,25 @@ def _vao_lo():
 		la(ten, kq, vao)
 
 
+@ca("v1020 Chia sẻ UNC: phiếu trả trước đã cấn hết vào hoá đơn (mất dòng đơn mua) vẫn đọc được UNC; phiếu trả công nợ thì không")
+def _unc_da_can():
+	from vagabond import tra_tien_app, tra_truoc
+	def chay(*dong):
+		pe = fr._dict(name="APP-GIA-1", payment_type="Pay", party_type="Supplier", party="NCC-GIA", company="CTY-GIA", docstatus=1,
+			remarks="", references=[fr._dict(d) for d in dong])
+		with um.patch.object(tt, "la_phieu", lambda t: True), um.patch.object(fr, "get_doc", lambda *a, **k: pe), \
+				um.patch.object(hs, "_kiem", lambda *a, **k: None), um.patch.object(tra_truoc, "don_hop_le", lambda ds: {}), \
+				um.patch.object(tt, "unc_tho", lambda t: [fr._dict(name="F-GIA", file_name="unc.pdf", file_url="/private/files/unc.pdf", file_size=9)]):
+			try:
+				return len(tra_tien_app.ds_unc("APP-GIA-1")["tep"])
+			except Exception as e:
+				return str(e)
+	hd = {"reference_doctype": "Purchase Invoice", "reference_name": "HD-GIA-1"}
+	la("còn dòng đơn mua", chay({"reference_doctype": "Purchase Order", "reference_name": PO}), 1)
+	la("đã cấn hết vào hoá đơn", chay(dict(hd, advance_voucher_type="Purchase Order", advance_voucher_no=PO)), 1)
+	dung("phiếu trả công nợ không đọc được ở đây", "không phải phiếu trả trước" in str(chay(hd)))
+
+
 @ca("v1020 màn thật: chip lọc Trả trước, mở đúng phiếu chi, dòng nhắc không chuyển lẻ (hanh_vi/lo_chi_tra_truoc_1020.js)")
 def _man():
 	r = subprocess.run(["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "lo_chi_tra_truoc_1020.js")],

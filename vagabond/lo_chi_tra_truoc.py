@@ -166,6 +166,17 @@ def chan_vao_lo(ten):
 		frappe.throw("Phiếu %s không phải phiếu trả trước nhà cung cấp, không đưa vào lô chi." % ten)
 
 
+def chan_doc_unc(ten):
+	"""Uỷ nhiệm chi đọc được cả khi phiếu đã cấn hết vào hoá đơn.
+
+	Lúc đó ERPNext bỏ dòng đơn mua, chỉ giữ dấu trên dòng hoá đơn: `neo_phieu`
+	vẫn nhận ra, còn `la_phieu_chi_app` (luật cho phiếu vào lô) thì không."""
+	from vagabond.tra_truoc import neo_phieu
+
+	if not neo_phieu(frappe.get_doc(PE, ten)):
+		frappe.throw("Phiếu %s không phải phiếu trả trước nhà cung cấp." % ten)
+
+
 def cho_man(ds_ten):
 	"""{mã: dòng kiểu hồ sơ} cho các phiếu chi trong danh sách mã của lô."""
 	if not ds_ten:

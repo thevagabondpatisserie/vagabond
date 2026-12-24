@@ -214,7 +214,7 @@ def ds_unc(name=None):
 
 	if lo_chi_tra_truoc.la_phieu(name):
 		# Lô chi mở UNC của phiếu trả trước: chỉ đúng phiếu trả trước nhà cung cấp.
-		lo_chi_tra_truoc.chan_vao_lo(name)
+		lo_chi_tra_truoc.chan_doc_unc(name)
 		return {"tep": [{"file": f.name, "ten": f.file_name or f.name, "url": f.file_url or "", "co": cint(f.file_size)}
 			for f in lo_chi_tra_truoc.unc_tho(name)], "go_duoc": 0, "nguoi": "", "luc": ""}
 	_kiem_ho_so(name)

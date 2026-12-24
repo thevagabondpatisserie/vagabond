@@ -21,10 +21,11 @@ from frappe.utils import flt, today
 from unittest.mock import patch
 
 from vagabond import duyet_chi as dc
+from vagabond import ho_so_tt as hs
 from vagabond import lo_chi as lc
 from vagabond import lo_chi_tra_truoc as tt
 from vagabond import tra_tien_app
-from vagabond.khung.kiem_that.nen import ca, la, dung, cong_ty
+from vagabond.khung.kiem_that.nen import _DA_TAO, ca, la, dung, cong_ty
 from vagabond.khung.kiem_that.thu_ho_so_tt_v445 import _mon_dich_vu
 from vagabond.khung.kiem_that.thu_lo_chi_816 import _ghi, _tao_lo
 from vagabond.khung.kiem_that.thu_lo_chi_848 import _dong_gop_gia, _ho_so_chung, _pdf_gia
@@ -98,6 +99,13 @@ def _kiem_so_cai(po, pe, tk, tien):
 	la("đơn mua ghi nhận đã trả trước", flt(frappe.db.get_value("Purchase Order", po.name, "advance_paid")), float(tien))
 
 
+def _nhan_but_toan(h):
+	"""Bút toán hồ sơ đi chung lô là chứng từ của ca, không phải bản ghi thật."""
+	bo = hs._but_toan_cua_ho_so(h.name)
+	_DA_TAO.extend((b["doctype"], b["name"]) for b in bo)
+	la("hồ sơ công nợ đi chung lô có đúng một bút toán", len(bo), 1)
+
+
 def _cau(d):
 	return " | ".join(x["cau"] for x in d["ly_do"])
 
@@ -153,6 +161,7 @@ def _tron_lo():
 		la("bấm lại ở lô", [x["ok"] for x in _ghi(lo)["ket_qua"]], [1, 1])
 		la("bấm lẻ ở phiếu", dc.xac_nhan_da_chuyen(pe.name).get("da_lam_roi"), 1)
 		la("không thêm bút toán", len(_so_cai(pe.name)), so)
+		_nhan_but_toan(h)
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
 
 
@@ -177,6 +186,7 @@ def _xac_nhan_le():
 		dung("lô chưa đóng vì còn hồ sơ", frappe.db.get_value(lc.DT, lo["ma"], "trang_thai") != lc.TT_XONG)
 		kq = _ghi(lo)
 		la("hồ sơ còn lại ghi nhận được: %s" % kq["ket_qua"], [x["ok"] for x in kq["ket_qua"]], [1, 1])
+		_nhan_but_toan(h)
 		g.reload()
 		la("dòng gộp hết tiền", g.status, "Reconciled")
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
