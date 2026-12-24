@@ -4380,7 +4380,7 @@ function vgbManNay(man) {
    Doi sang man khac thi tieu de khac, xoa vi tri de bat dau tu dau trang. */
 var VGB_TD = '', VGB_CUON = 0, VGB_DANG_TRA = 0;
 
-/* v1003 NÚT TẢI LẠI TRÊN MỌI MÀN (anh Việt 24/12/2026), cạnh nút Trang chủ.
+/* v1006 NÚT TẢI LẠI TRÊN MỌI MÀN (anh Việt 24/12/2026), cạnh nút Trang chủ.
 
    Bấm là chạy lại đúng hàm của màn đang đứng (render), nên màn hỏi lại máy chủ
    mà vẫn ở chỗ cũ: không về trang chủ, không mất bộ lọc giữ trong bộ nhớ, không
@@ -30782,7 +30782,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1003';
+var APPVER = '1006';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -90389,7 +90389,7 @@ function banMoiGanNut(vh) {
   o.setAttribute('type', 'button');
   o.setAttribute('id', 'vgbBanMoiNut');
   bmNhanNut(o, so);
-  /* v1003: mũi tên tròn nay là nút Tải lại của mọi màn, nên nút bản mới luôn là hình lấp lánh. */
+  /* v1006: mũi tên tròn nay là nút Tải lại của mọi màn, nên nút bản mới luôn là hình lấp lánh. */
   o.innerHTML = bmIc('sparkles', 22) + '<span class="bmCham"></span>';
   var truoc = null;
   ['#vgbHome', '#vgbTai', '#vgbTl', '#vgbAct', '#vgbAcc'].some(function (c) { truoc = vh.querySelector(c); return !!truoc; });

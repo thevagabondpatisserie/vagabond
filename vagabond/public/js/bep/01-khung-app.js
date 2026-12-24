@@ -368,7 +368,7 @@ function vgbManNay(man) {
    Doi sang man khac thi tieu de khac, xoa vi tri de bat dau tu dau trang. */
 var VGB_TD = '', VGB_CUON = 0, VGB_DANG_TRA = 0;
 
-/* v1003 NÚT TẢI LẠI TRÊN MỌI MÀN (anh Việt 24/12/2026), cạnh nút Trang chủ.
+/* v1006 NÚT TẢI LẠI TRÊN MỌI MÀN (anh Việt 24/12/2026), cạnh nút Trang chủ.
 
    Bấm là chạy lại đúng hàm của màn đang đứng (render), nên màn hỏi lại máy chủ
    mà vẫn ở chỗ cũ: không về trang chủ, không mất bộ lọc giữ trong bộ nhớ, không

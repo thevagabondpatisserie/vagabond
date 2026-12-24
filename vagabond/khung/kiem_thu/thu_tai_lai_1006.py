@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""v1003 (anh Việt 24/12/2026): "ở trên đầu bên cái nút home của tất cả mọi màn thì nên làm thêm một nút
+"""v1006 (anh Việt 24/12/2026): "ở trên đầu bên cái nút home của tất cả mọi màn thì nên làm thêm một nút
 refresh để tải lại màn đang nhìn".
 
-Ca chạy NGUYÊN app_bep.js trong node (hanh_vi/tai_lai_1003.js), bấm đúng nút #vgbTai, máy chủ giả ở tầng
-fetch. Chỗ giữ vị trí cuộn cần trình duyệt thật: cong_cu/ui_b/kich_ban_1003_tai_lai.cjs."""
+Ca chạy NGUYÊN app_bep.js trong node (hanh_vi/tai_lai_1006.js), bấm đúng nút #vgbTai, máy chủ giả ở tầng
+fetch. Chỗ giữ vị trí cuộn cần trình duyệt thật: cong_cu/ui_b/kich_ban_1006_tai_lai.cjs."""
 
 import json
 import re
@@ -17,14 +17,14 @@ BEP = GOC / "vagabond" / "public" / "js" / "bep"
 
 
 def _chay():
-	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/tai_lai_1003.js"], cwd=GOC, capture_output=True, text=True, timeout=120)
+	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/tai_lai_1006.js"], cwd=GOC, capture_output=True, text=True, timeout=120)
 	la("node chạy được " + r.stderr[-600:], r.returncode, 0)
 	k = json.loads(r.stdout)
 	la("không lỗi", k.get("loi"), None)
 	return k
 
 
-@ca("v1003 nút Tải lại: hỏi lại máy chủ cho đúng màn đang đứng, một nút cạnh Trang chủ ở mọi màn, không mất phần đang nhập, không im lặng khi hỏng (chạy nguyên app)")
+@ca("v1006 nút Tải lại: hỏi lại máy chủ cho đúng màn đang đứng, một nút cạnh Trang chủ ở mọi màn, không mất phần đang nhập, không im lặng khi hỏng (chạy nguyên app)")
 def _tai_lai_ca_app():
 	k = _chay()
 	la("có số mới, ở nguyên màn, không tải cả app", k["tai_lai"],
@@ -46,7 +46,7 @@ def _tai_lai_ca_app():
 	la("Tính tiền mất mạng: báo, quầy vẫn bán được bằng bản cũ", k["tinh_tien_mat_mang"], {"bao": 1, "con_cau_hinh": 1, "mon": 1})
 
 
-@ca("v1003 ca chốt: không màn nào tự đặt nút tải lại thứ hai trên đầu màn; cách riêng khai bằng taiLai")
+@ca("v1006 ca chốt: không màn nào tự đặt nút tải lại thứ hai trên đầu màn; cách riêng khai bằng taiLai")
 def _mot_nut():
 	mau = re.compile(r"action:[^,}\n]*(&#8635;|↻|rotate-cw)")
 	sot = ["%s:%d" % (p.name, i) for p in sorted(BEP.glob("*.js"))

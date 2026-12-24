@@ -1,5 +1,5 @@
-/* v1003: nút Tải lại trên đầu mọi màn, chạy trong trình duyệt thật (máy chủ giả, dữ liệu giả).
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1003_tai_lai.cjs --che-do bat --khung 390x844 --ra /tmp/anh
+/* v1006: nút Tải lại trên đầu mọi màn, chạy trong trình duyệt thật (máy chủ giả, dữ liệu giả).
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1006_tai_lai.cjs --che-do bat --khung 390x844 --ra /tmp/anh
  * Mỗi kịch bản tự dừng với lỗi nếu bấm Tải lại mà rời màn, mất chữ đang gõ hay nhảy lên đầu trang. */
 'use strict';
 var goc = require('./kich_ban_729_hop_thu.cjs');

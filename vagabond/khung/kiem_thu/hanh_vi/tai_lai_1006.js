@@ -1,6 +1,6 @@
-/* v1003: nút Tải lại #vgbTai trên mọi màn, chạy NGUYÊN app_bep.js như trang /bep, máy chủ giả ở tầng fetch.
+/* v1006: nút Tải lại #vgbTai trên mọi màn, chạy NGUYÊN app_bep.js như trang /bep, máy chủ giả ở tầng fetch.
  * Bấm nút thật (onclick của #vgbTai), xem màn có hỏi lại máy chủ, có giữ phần đang nhập, có báo thật không.
- *   node tai_lai_1003.js                       in JSON kết quả
+ *   node tai_lai_1006.js                       in JSON kết quả
  *   NGUON_APP=/tmp/app_bep_cu.js node ...      chạy trên app ghép bản khác để thấy đỏ
  */
 'use strict';

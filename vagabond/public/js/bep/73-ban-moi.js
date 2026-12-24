@@ -157,7 +157,7 @@ function banMoiGanNut(vh) {
   o.setAttribute('type', 'button');
   o.setAttribute('id', 'vgbBanMoiNut');
   bmNhanNut(o, so);
-  /* v1003: mũi tên tròn nay là nút Tải lại của mọi màn, nên nút bản mới luôn là hình lấp lánh. */
+  /* v1006: mũi tên tròn nay là nút Tải lại của mọi màn, nên nút bản mới luôn là hình lấp lánh. */
   o.innerHTML = bmIc('sparkles', 22) + '<span class="bmCham"></span>';
   var truoc = null;
   ['#vgbHome', '#vgbTai', '#vgbTl', '#vgbAct', '#vgbAcc'].some(function (c) { truoc = vh.querySelector(c); return !!truoc; });
