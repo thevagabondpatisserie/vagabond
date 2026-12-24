@@ -109,3 +109,57 @@ def _hook():
 		"erpnext.manufacturing.doctype.bom.bom.item_query": "vagabond.tim_mon.tim_mon_bom",
 	})
 	la("whitelist", all(hasattr(f, "__vgb_methods__") for f in (T.tim_mon, T.tim_mon_bom)), True)
+
+
+@ca("v1014 thay hàm ERPNext ở before_request: thay một lần, giữ hàm gốc, gọi không đệ quy; lỗi thì nuốt, không hỏng lượt gọi")
+def _thay():
+	import sys
+	import types
+
+	goc_chung = lambda doctype, txt, sf, s, n, f, as_dict=False: [["MON00001", "Pistachio sponge"]] if "pis" in txt.lower() else []  # noqa: E731
+	goc_bom = lambda doctype, txt, sf, s, n, f: [["MON00002", "Pistachio paste"]] if "pis" in txt.lower() else []  # noqa: E731
+	q = types.ModuleType("erpnext.controllers.queries")
+	q.item_query = goc_chung
+	b = types.ModuleType("erpnext.manufacturing.doctype.bom.bom")
+	b.item_query = goc_bom
+	ten = {"erpnext": types.ModuleType("erpnext"), "erpnext.controllers": types.ModuleType("erpnext.controllers"),
+		"erpnext.controllers.queries": q, "erpnext.manufacturing": types.ModuleType("erpnext.manufacturing"),
+		"erpnext.manufacturing.doctype": types.ModuleType("erpnext.manufacturing.doctype"),
+		"erpnext.manufacturing.doctype.bom": types.ModuleType("erpnext.manufacturing.doctype.bom"),
+		"erpnext.manufacturing.doctype.bom.bom": b}
+	ten["erpnext.controllers"].queries = q
+	ten["erpnext.manufacturing.doctype.bom"].bom = b
+	cu = {k: sys.modules.get(k) for k in ten}
+	luu = dict(T._GOC)
+	try:
+		sys.modules.update(ten)
+		T._GOC.clear()
+		T.gan_vao_erpnext()
+		T.gan_vao_erpnext()
+		la("đã thay", (q.item_query is T.tim_mon, b.item_query is T.tim_mon_bom), (True, True))
+		la("giữ gốc", (T._goc_chung() is goc_chung, T._goc_bom() is goc_bom), (True, True))
+		la("thay lần hai không đổi", T.thay_ham(q, "item_query", T.tim_mon, "chung"), False)
+		la("gọi qua tên ERPNext không đệ quy", [r[0] for r in q.item_query("Item", "spo pis", "name", 0, 20, {})], ["MON00001"])
+		la("công thức", [r[0] for r in b.item_query("Item", "pis pas", "name", 0, 20, {})], ["MON00002"])
+		T._GOC.clear()
+		del sys.modules["erpnext.controllers.queries"]
+		ten["erpnext.controllers"].queries = None
+		T.gan_vao_erpnext()
+		la("lỗi import thì nuốt, đánh dấu để không thử mãi", T._GOC.get("_da_gan"), True)
+	finally:
+		for k, v in cu.items():
+			if v is None:
+				sys.modules.pop(k, None)
+			else:
+				sys.modules[k] = v
+		T._GOC.clear()
+		T._GOC.update(luu)
+		for f in (T.tim_mon, T.tim_mon_bom):
+			if hasattr(f, "_vgb_goc"):
+				del f._vgb_goc
+
+
+@ca("v1014 before_request có hàm thay, đặt SAU hook tên miền")
+def _hook_truoc():
+	from vagabond import hooks
+	la("before_request", hooks.before_request, ["vagabond.ten_mien.truoc_request", "vagabond.tim_mon.gan_vao_erpnext"])

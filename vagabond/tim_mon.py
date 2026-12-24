@@ -10,10 +10,17 @@ với từng ô (LIKE "%pitaschio s%"): chữ phải đứng liền nhau đúng 
 một ô. Tên mới viết "Pistachio sponge", mô tả cũ viết "Pitaschio Biscuit
 Sponge", nên không ô nào chứa nguyên chuỗi đó.
 
-CÁCH CHỮA: ghi đè hai hàm tìm mã hàng của ERPNext (hooks.py,
-override_whitelisted_methods):
+CÁCH CHỮA: thay hai hàm tìm mã hàng của ERPNext bằng hàm của Vagabond:
 - erpnext.controllers.queries.item_query: ô chọn mã hàng ở phiếu mua, bán, kho;
 - erpnext.manufacturing.doctype.bom.bom.item_query: bảng nguyên liệu công thức.
+
+VÌ SAO PHẢI THAY Ở ĐẦU MỖI LƯỢT GỌI (bench 24/12/2026): ô chọn gọi
+frappe.desk.search.search_link với `query` là đường dẫn hàm ERPNext. Frappe
+16.36 (bản trên site) đọc hàm đó bằng frappe.get_attr mà KHÔNG đi qua
+override_whitelisted_methods; Frappe mới hơn mới đi qua. Nên hook before_request
+`gan_vao_erpnext` đặt hàm Vagabond vào đúng tên đó của mô đun ERPNext, giữ hàm gốc
+trong _GOC để gọi lại. hooks.py vẫn khai override_whitelisted_methods cho bản
+Frappe mới.
 
 Hàm gốc vẫn chạy y nguyên, giữ mọi bộ lọc, quyền, thứ tự của ERPNext. Chỉ khi
 người gõ NHIỀU chữ, hoặc gõ một chữ quen sai trong ten_btp.SUA_CHU, máy mới tìm
@@ -158,13 +165,35 @@ def _vo(ham):
 	return frappe.whitelist()(ham)
 
 
+# Hàm gốc của ERPNext, giữ lại lúc thay (gan_vao_erpnext) để hàm Vagabond gọi lại.
+# KHÔNG import lại theo tên sau khi đã thay: lúc đó tên trỏ về chính hàm Vagabond,
+# gọi là đệ quy không dừng.
+_GOC = {}
+
+
+def _goc_chung():
+	if "chung" not in _GOC:
+		from erpnext.controllers import queries
+		f = queries.item_query
+		_GOC["chung"] = getattr(f, "_vgb_goc", f)
+	return _GOC["chung"]
+
+
+def _goc_bom():
+	if "bom" not in _GOC:
+		from erpnext.manufacturing.doctype.bom import bom
+		f = bom.item_query
+		_GOC["bom"] = getattr(f, "_vgb_goc", f)
+	return _GOC["bom"]
+
+
 @_vo
 def tim_mon(doctype, txt, searchfield, start, page_len, filters, as_dict=False):
 	"""Thay erpnext.controllers.queries.item_query (ô chọn mã hàng chung)."""
-	from erpnext.controllers.queries import item_query
+	goc = _goc_chung()
 
 	def goi(t, s, n):
-		return item_query(doctype, t, searchfield, s, n, copy.deepcopy(filters), as_dict=as_dict)
+		return goc(doctype, t, searchfield, s, n, copy.deepcopy(filters), as_dict=as_dict)
 
 	return gop(goi, txt, start, page_len)
 
@@ -172,9 +201,43 @@ def tim_mon(doctype, txt, searchfield, start, page_len, filters, as_dict=False):
 @_vo
 def tim_mon_bom(doctype, txt, searchfield, start, page_len, filters):
 	"""Thay erpnext.manufacturing.doctype.bom.bom.item_query (bảng nguyên liệu công thức)."""
-	from erpnext.manufacturing.doctype.bom.bom import item_query
+	goc = _goc_bom()
 
 	def goi(t, s, n):
-		return item_query(doctype, t, searchfield, s, n, copy.deepcopy(filters))
+		return goc(doctype, t, searchfield, s, n, copy.deepcopy(filters))
 
 	return gop(goi, txt, start, page_len)
+
+
+def thay_ham(mo_dun, ten, moi, nhan):
+	"""Đặt `moi` vào mo_dun.ten một lần, giữ hàm gốc. THUẦN (chỉ gán thuộc tính).
+
+	Gọi lại nhiều lần không đổi gì thêm. Trả True khi vừa thay."""
+	cu = getattr(mo_dun, ten)
+	if cu is moi or getattr(cu, "_vgb_goc", None) is not None:
+		return False
+	_GOC.setdefault(nhan, cu)
+	moi._vgb_goc = cu
+	setattr(mo_dun, ten, moi)
+	return True
+
+
+def gan_vao_erpnext():
+	"""Hook before_request: thay hai hàm tìm mã hàng của ERPNext (xem đầu tệp).
+
+	Nuốt mọi lỗi: hỏng ở đây là hỏng MỌI lượt gọi của site. Thay không được thì ô
+	chọn chạy hàm gốc của ERPNext như trước, ghi Error Log một lần mỗi tiến trình."""
+	if _GOC.get("_da_gan"):
+		return
+	try:
+		from erpnext.controllers import queries
+		from erpnext.manufacturing.doctype.bom import bom
+		thay_ham(queries, "item_query", tim_mon, "chung")
+		thay_ham(bom, "item_query", tim_mon_bom, "bom")
+		_GOC["_da_gan"] = True
+	except Exception:
+		_GOC["_da_gan"] = True
+		try:
+			frappe.log_error(frappe.get_traceback(), "vagabond: thay hàm tìm mã hàng")
+		except Exception:
+			pass

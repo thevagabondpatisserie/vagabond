@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """v1014 chạy THẬT: ô chọn mã hàng tìm theo từng chữ qua đúng đường Desk gọi.
 
-Câu tầng khung không trả lời được: Frappe có đổi hàm tìm của ERPNext sang hàm của
-Vagabond (override_whitelisted_methods) khi ô chọn gọi search_widget không, bộ lọc
+Câu tầng khung không trả lời được: sau khi before_request thay hàm (gan_vao_erpnext),
+ô chọn gọi search_widget với đường dẫn hàm ERPNext có chạy hàm Vagabond không, bộ lọc
 của bảng nguyên liệu công thức có còn áp không, và hàm gốc ERPNext thật có nhận
 cách gọi của gop không.
 
@@ -54,47 +54,17 @@ def _tim_mon_1014():
 	b = _mon("Pistachio paste %s" % la_)
 	c = _mon("Pistachio sponge %s cuộn" % la_, include_item_in_manufacturing=0)
 	loc = {"include_item_in_manufacturing": 1, "is_fixed_asset": 0}
-	# Chẩn đoán: hàm gốc ERPNext của bảng công thức thấy mã của ca với một chữ không.
-	from erpnext.manufacturing.doctype.bom.bom import item_query as goc_bom
-	thay = goc_bom("Item", la_, "name", 0, 20, dict(loc))
-	la("gốc công thức thấy mã (chẩn đoán, trường tìm %s)" % frappe.get_meta("Item").get_search_fields(),
-		sorted(r[0] for r in thay or []), sorted([a.name, b.name]))
-	la("qua ô chọn một chữ", _tim(la_, BOM_Q, loc), sorted([a.name, b.name]))
+	# Ô chọn trên site đi qua before_request; bench gọi thẳng search_widget nên gắn tay.
 	from vagabond import tim_mon as T
-	ghi = []
-
-	def goi(t, s, n):
-		r = goc_bom("Item", t, "name", s, n, dict(loc))
-		ghi.append((t, s, n, [list(x) for x in r or []]))
-		return r
-	kq = T.gop(goi, "%s spo" % la_, 0, 20)
-	la("chẩn đoán gop công thức", [list(x)[:1] for x in kq or []], [[a.name]])
-	t2 = "%s spo" % la_
-	d1 = T.tim_mon_bom("Item", t2, "name", 0, 20, dict(loc))
-	la("chẩn đoán gọi thẳng tim_mon_bom", [list(x)[:1] for x in d1 or []], [[a.name]])
-	d2 = frappe.call("vagabond.tim_mon.tim_mon_bom", "Item", t2, "name", 0, 20, dict(loc), as_dict=False,
-		reference_doctype=None, ignore_user_permissions=False, link_fieldname=None)
-	la("chẩn đoán qua frappe.call", [list(x)[:1] for x in d2 or []], [[a.name]])
-	ghi2 = []
-	cu = T.gop
-
-	def gop_ghi(goi, txt, start, page_len, sua=None):
-		def goi2(t, s, n):
-			r = goi(t, s, n)
-			ghi2.append((t, s, n, [list(x)[:2] for x in r or []]))
-			return r
-		return cu(goi2, txt, start, page_len, sua)
-	T.gop = gop_ghi
-	try:
-		d3 = _tim(t2, BOM_Q, loc)
-	finally:
-		T.gop = cu
-	la("chẩn đoán qua search_widget", (d3, ghi2), ([a.name], []))
-	if not kq:
-		la("chẩn đoán các lần gọi gốc", ghi, [])
-		la("chẩn đoán khớp", [T.khop_het(T.tach_chu("%s spo" % la_), r) for _, _, _, rr in ghi for r in rr], [])
+	T.gan_vao_erpnext()
+	T.gan_vao_erpnext()
+	from erpnext.manufacturing.doctype.bom import bom
+	la("đã thay hàm công thức, giữ hàm gốc", (bom.item_query is T.tim_mon_bom, T._goc_bom() is not T.tim_mon_bom), (True, True))
 	la("công thức: chữ cách nhau", _tim("%s spo" % la_, BOM_Q, loc), [a.name])
 	la("công thức: chính tả cũ + chữ sau", _tim("pitaschio %s s" % la_, BOM_Q, loc), [a.name])
 	la("công thức: bộ lọc loại mã không dùng trong sản xuất", c.name in _tim("sponge %s" % la_, BOM_Q, loc), False)
-	la("chung: ngược thứ tự", _tim("paste %s" % la_, CHUNG_Q), [b.name])
+	# Chữ cách nhau, không liền như trong tên: hàm gốc ERPNext không ra.
+	la("chung: ngược thứ tự", _tim("%s pis" % la_, CHUNG_Q), sorted([a.name, b.name, c.name]))
+	la("chung: hai chữ cách nhau", _tim("paste %s" % la_, CHUNG_Q), [b.name])
+	la("chung: chữ đầu không liền", _tim("pis %s pas" % la_, CHUNG_Q), [b.name])
 	la("chung: một chữ như cũ", _tim(la_, CHUNG_Q), sorted([a.name, b.name, c.name]))
