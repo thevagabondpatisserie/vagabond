@@ -96,6 +96,32 @@ def _du_phong():
 	la("giờ làm thêm cũng không trừ phần vắng sau giờ ra", [tc.phut_o_lai(D(tre, sua_ra=_t(x)), _cd()) for x in ("18:00", "18:30", "20:00")], [60, 60, 120])
 
 
+@ca("v1022 từ chối MỘT lượt chấm chỉ gỡ giờ của đúng lượt đó: từ chối lượt Ra ca cũ không xoá giờ ra của lượt sau, còn lượt khác chờ thì ca vẫn chờ (Codex 996)")
+def _tu_choi_mot_luot():
+	from unittest.mock import patch
+	from vagabond import yeu_cau_ns as yc
+
+	def tu_choi(r, loai, gio, con=0):
+		ghi = {}
+
+		def doc_bang(bang, _ma, o=None, **_k):
+			if bang == cc.DT_LUOT:
+				return D(loai=loai, luc=_t(gio))
+			return r.get(o) if isinstance(o, str) else D({x: r.get(x) for x in o})
+		db = D(get_value=doc_bang, set_value=lambda *a, **k: None, count=lambda *a, **k: con)
+		with patch.object(yc.frappe, "db", db, create=True), patch.object(cc, "_ghi_dong", lambda ma, gt: ghi.update(gt)):
+			yc._khi_tu_choi(D(loai="xac_nhan", luot_cham="LC1", lich_ca="L1"))
+		s = D(dict(r, **ghi))
+		return tuple(str(s.get(x))[11:16] if s.get(x) else None for x in ("vao_luc", "ra_luc")) + (ghi.get("cho_xac_nhan"),)
+	r = _r("08:00", "19:00", ra_truoc=_t("17:00"), vang=_v(("17:00", "17:10")))
+	la("Ra ca 17:00 đã được Vào lại nối tiếp: giữ giờ ra 19:00", tu_choi(r, "Ra ca", "17:00"), ("08:00", "19:00", 0))
+	la("đang làm tiếp, chưa ra lại: vẫn đang mở", tu_choi(D(r, ra_luc=None), "Ra ca", "17:00"), ("08:00", None, 0))
+	la("đúng lượt Ra ca 19:00 thì bỏ giờ ra", tu_choi(r, "Ra ca", "19:00"), ("08:00", None, 0))
+	la("Vào ca", tu_choi(r, "Vào ca", "08:00"), (None, "19:00", 0))
+	la("Nghỉ giữa ca không động giờ vào, giờ ra", tu_choi(r, cc.NGHI_GIUA, "12:00"), ("08:00", "19:00", 0))
+	la("còn lượt khác chờ xác nhận", tu_choi(r, "Ra ca", "17:00", con=1), ("08:00", "19:00", 1))
+
+
 @ca("v1022 quản lý từ chối lượt Vào lại: ca kết thúc ở lần ra trước lượt đó; đã vào lại lần sau thì vắng liền tới lần ấy, không mất giờ làm sau")
 def _tu_choi_vao_lai():
 	r = _r("08:00", ra_truoc=_t("15:00"), vang=_v(("10:00", "10:50"), ("12:00", "13:00"), ("15:00", "15:30")))

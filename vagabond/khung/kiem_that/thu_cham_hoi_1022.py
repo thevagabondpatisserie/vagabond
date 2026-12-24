@@ -142,6 +142,17 @@ def _tu_choi_vao_lai():
 		la("vào lại bằng mạng lạ: chờ duyệt", h.bam(0, "11:00")["cho_xac_nhan"], 1)
 		yc._khi_tu_choi(frappe.get_doc(yc.DT, h.don(a, "xac_nhan")[0].name))
 		la("ra 10:00, 4 giờ trừ 30 phút nghỉ khai", (_gio(h.doc(a).ra_luc), h.tinh(a)["gio"]), ("10:00", 3.5))
+		b = h.xep(1)
+		h.ip = WIFI
+		h.bam(1, "06:00")
+		h.ip = BON_G
+		la("ra ca bằng mạng lạ: chờ duyệt", h.bam(1, "14:32")["cho_xac_nhan"], 1)
+		h.ip = WIFI
+		h.bam(1, "14:40")
+		h.bam(1, "17:00")
+		yc._khi_tu_choi(frappe.get_doc(yc.DT, h.don(b, "xac_nhan")[0].name))
+		x = h.doc(b)
+		la("từ chối lượt ra cũ: giữ giờ ra 17:00, ca hết chờ", (_gio(x.vao_luc), _gio(x.ra_luc), x.cho_xac_nhan), ("06:00", "17:00", 0))
 
 
 @ca("v1022 thật: đến quá sớm rồi vào ca: Ca phát sinh đóng ở giờ vào ca, hết giờ ảo 23:59; lúc đến quên bấm thì lượt về là Ra ca")

@@ -1257,6 +1257,19 @@ def mo_lai(r, bay_gio):
 	return {"ra_luc": None, "nghi_tu": None, "ra_truoc": tu, "vang": _chuoi_vang(ds_vang(r) + [(tu, bg)]), "khong_tc": 0}
 
 
+def bo_luot(r, loai, luc_bam):
+	"""THUẦN: các ô của ca cần ghi khi quản lý từ chối một lượt chấm. Một ca có thể có nhiều lượt Ra ca, Vào lại nên chỉ gỡ
+	giờ của đúng lượt đó, không động giờ của lượt sau (Codex 996)."""
+	if loai == "Vào ca":
+		return {"vao_luc": None}
+	if loai == VAO_LAI:
+		return bo_vao_lai(r, luc_bam)
+	if loai == NGHI_GIUA:
+		return {}
+	ra = luc(r.get("ra_luc"))
+	return {"ra_luc": None} if ra and str(ra)[:19] == str(luc(luc_bam))[:19] else {}
+
+
 def bo_vao_lai(r, luc_bam):
 	"""THUẦN: các ô cần ghi khi quản lý từ chối lượt Vào lại lúc luc_bam. Sau đó không vào lại lần nào nữa thì ca kết thúc
 	ở lần ra ngay trước lượt đó; đã có lần vào lại sau thì vắng liền tới lần đó, giờ ra giữ nguyên."""
