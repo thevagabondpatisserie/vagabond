@@ -86061,7 +86061,7 @@ function gmKhoiTuChoi(d) {
   var ds = d.tu_choi || [], mo = !!(GM.du || {}).tuchoi;
   if (!ds.length) return '';
   return '<div class="card" style="padding:8px 14px 10px;margin-bottom:14px">' + gmNutDu('tuchoi', 'Đã từ chối gần đây: ' + ds.length + ' món') +
-    (mo ? ds.map(function (x) {
+    (mo ? '<div style="font-size:13.5px;font-weight:700;padding-bottom:6px">Đã từ chối gần đây</div>' + ds.map(function (x) {
       return '<div style="display:flex;align-items:center;gap:8px;border-top:1px solid #f0f2f6;padding:6px 0;font-size:13.5px;line-height:1.5"><span style="flex:1;min-width:0;word-break:break-word"><b>' + h(x.ten) + '</b> ' + kl(x.xin, x.dvt) +
         '<br><span style="color:#5a6070">' + h(x.bo_phan ? x.bo_phan + ' · ' : '') + h(x.ly_do) + '</span></span><button type="button" data-gmlai="' + h(x.dong) + '" data-gmlaip="' + h(x.phieu) + '" style="' + GM_NUT_TC + ';color:#0B7C93">Trả lại</button></div>';
     }).join('') : '') + '</div>';
@@ -86075,7 +86075,7 @@ function gmKhoiTru(d) {
   return '<div class="card" style="padding:10px 14px;font-size:13.5px;line-height:1.55;color:#374151">Nguyên liệu ở Kho tổng: <b' + (vuot ? ' style="color:#b45309"' : '') + '>' + money(t.gia_tri) + ' đ</b>' +
     (t.tran ? ' / trần ' + money(t.tran) + ' đ' : '') + '.' +
     ((t.hoan || []).length ? '<br>' + gmNutDu('hoan', 'Đang hoãn ' + t.hoan.length + ' món chưa gấp vì vượt trần') +
-      (mo ? '<div>' + t.hoan.map(function (x) { return h(x.ten) + ' · còn đủ ' + num(x.con_ngay) + ' ngày · ' + money(x.tien) + ' đ'; }).join('<br>') + '</div>' : '') : '') + '</div>';
+      (mo ? '<div><b>Đang hoãn vì vượt trần, chưa gấp</b><br>' + t.hoan.map(function (x) { return h(x.ten) + ' · còn đủ ' + num(x.con_ngay) + ' ngày · ' + money(x.tien) + ' đ'; }).join('<br>') + '</div>' : '') : '') + '</div>';
 }
 
 function gmMon(m, i, nccNhom) {
