@@ -124,6 +124,10 @@ def _mkt():
 	la("đã duyệt", m(don, luu, {"ma": "BRF-1", "trang_thai": "Đã duyệt"})["xong"], 1)
 	x = m(dict(don, noi_dung_in="Logo giả, thêm thiệp"), luu, {"ma": "BRF-1", "trang_thai": "Đang làm"})
 	la("đổi nội dung in khi brief đang làm: sửa brief", (x["xong"], x["mo_lai"], x["nut"]), (0, 1, ["mo_brief", "da_sua_brief"]))
+	# Codex #1002 vòng 3: brief ghi tổng số bánh; đổi số lượng sau khi đã duyệt thì giao brief mới.
+	mon2 = [dict(m, sl=float(m.get("sl") or 0) * 2) for m in don["mon"]]
+	x = m(dict(don, mon=mon2), luu, {"ma": "BRF-1", "trang_thai": "Đã duyệt"})
+	la("đổi số lượng sau khi đã duyệt: giao brief mới", (x["xong"], x["mo_lai"], x["nut"]), (0, 1, ["giao_brief", "mo_brief"]))
 	# Codex #1002: brief đã duyệt không sửa được, khách đổi nội dung in thì giao brief mới thay.
 	x = m(dict(don, noi_dung_in="Logo giả, thêm thiệp"), luu, {"ma": "BRF-1", "trang_thai": "Đã duyệt"})
 	la("đổi nội dung in sau khi đã duyệt: giao brief mới", (x["xong"], x["mo_lai"], x["nut"]), (0, 1, ["giao_brief", "mo_brief"]))

@@ -545,7 +545,10 @@ def dau_viec(don):
 		BP_THU_MUA: _bam([str(don.get("ngay") or "")[:10]] + sorted(
 			[m.get("mon_goc") or "", round(float(m.get("ty_le") or 0), 4), m.get("hop") or "", float(m.get("sl") or 0)]
 			for m in mon if m.get("mon_goc") or m.get("hop"))),
-		BP_MKT: _bam([1 if don.get("co_in") else 0, _gon(don.get("noi_dung_in")), str(don.get("ngay") or "")[:10]]),
+		# Brief in mang tổng số bánh của đơn (evBriefSan, ô Chất liệu): đổi số lượng thì Marketing phải giao lại
+		# (Codex #1002 vòng 3). Đơn không in thì không tính số, để đổi số không mở việc Marketing vô cớ.
+		BP_MKT: _bam([1 if don.get("co_in") else 0, _gon(don.get("noi_dung_in")), str(don.get("ngay") or "")[:10]]
+			+ ([round(sum(float(m.get("sl") or 0) for m in mon), 3)] if don.get("co_in") else [])),
 		BP_KE_TOAN: _bam([don.get("khach_hang") or "", float(don.get("gia_tri") or 0)]),
 	}
 
