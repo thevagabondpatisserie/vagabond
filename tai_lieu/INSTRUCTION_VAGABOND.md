@@ -10,7 +10,9 @@ nhập vào là quyền tự thay đổi phạm vi.
 
 ## 1. Phân công và quyền thực hiện
 
-Cập nhật 12/10/2026 theo anh Việt, thay phân công 09/09/2026 ở mục này.
+**Đã thay từ 15/10/2026, xác nhận 22/11/2026: Claude viết code và điều phối, Codex rà PR.**
+Phân vai đang dùng nằm ở [luật gốc](../AGENTS.md). Phần dưới là bản 12/10/2026, giữ để tra
+lịch sử: việc ghi cho Codex nay do Claude làm, việc rà ghi cho Claude nay do Codex làm.
 
 **Codex viết code:** tiếp nhận việc Claude hoặc anh Việt giao, đọc lịch sử,
 phân tích nguyên nhân, code, dựng fixture và bench, chạy tích hợp trên SHA

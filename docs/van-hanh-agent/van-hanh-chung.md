@@ -12,10 +12,10 @@ owner cũ mất liên lạc phải bàn giao rõ, không coi hết giờ là quy
 Giữ tối đa ba PR tính năng đang triển khai; ưu tiên sự cố production. Đây là
 kỷ luật hàng đợi, chưa phải khóa toàn repo của native Codex.
 
-## 2. Khép vòng với Claude
-Codex implement, kiểm bench, tích hợp và phát hành trong quyền đã giao.
-Claude review độc lập, gom findings có ID, mức độ, bằng chứng và ca tái hiện.
-Codex kiểm finding rồi sửa hoặc phản biện, gom một đợt push hợp lý. Review delta
+## 2. Khép vòng giữa bên viết và bên rà
+Claude viết code, kiểm bench, tích hợp và phát hành trong quyền đã giao (phân vai từ
+15/10/2026, [luật gốc](/AGENTS.md)). Codex rà độc lập, gom findings có ID, mức độ, bằng chứng và ca tái hiện.
+Claude kiểm finding rồi sửa hoặc phản biện, gom một đợt push hợp lý. Review delta
 vẫn xét ảnh hưởng dây chuyền. Không coi hai bot đồng ý là bằng chứng nghiệp vụ.
 Không tự tạo tác vụ/polling để chờ bên kia. Biên nhận phải phân biệt đã đăng,
 đã nhận, đã chạy, đã push. Comment thuần trạng thái không mention.

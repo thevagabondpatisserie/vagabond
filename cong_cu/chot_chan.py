@@ -14,10 +14,22 @@
   C9  Không bí mật (token, khoá) trên dòng thêm mới.
   C10 Cảnh báo (không chặn) khi PR xoá nhiều dòng của một tệp.
 
+Ba phép của điều anh Việt đã phải nhắc từ hai lần (24/12/2026):
+
+  C11 Màn mới (hàm scr... mới trong bep/, trang mới trong www/) phải khai ngay trên
+      chỗ định nghĩa đã so với màn nào và anh Việt chọn ngày nào (v525, #951).
+  C12 Chữ hiện ra không ghi "anh chị" chung chung, không ghi "shipper".
+  C13 Luồng đặt bánh của khách không thêm lời mời nhắn Zalo, Messenger.
+
 Chỉ xét phần PR THÊM hoặc ĐỔI, không bắt lỗi cũ đã nằm trên main.
 
 Trước ngày CHAN_TU mọi lỗi chỉ là cảnh báo (anh Việt chốt: cảnh báo 3 ngày
 đầu để xem có chặn nhầm không). Từ ngày đó lỗi làm đỏ CI và chặn merge.
+
+C11 tới C13 cũng cảnh báo trước, chặn từ CHAN_TU_NHAC.
+
+C12, C13: câu anh Việt đã duyệt riêng thì ghi `chu-da-duyet dd/mm/yyyy` trong chú thích
+cuối dòng; dòng không hiện ra cho ai đọc thì ghi `khong-hien-chu: lý do`.
 
 Dòng dữ liệu giả mà máy vẫn nghi là thật: thêm chữ `du-lieu-gia` vào cuối dòng
 (trong chú thích) để bỏ qua C8. Không dùng cách này cho C9.
@@ -27,6 +39,7 @@ Cách chạy:
   python3 cong_cu/chot_chan.py --cay        so cả phần chưa commit (hook trước commit)
   python3 cong_cu/chot_chan.py --base REF   so với REF
 """
+import ast
 import datetime
 import os
 import re
@@ -34,6 +47,7 @@ import subprocess
 import sys
 
 CHAN_TU = "2026-11-26"
+CHAN_TU_NHAC = "2026-12-28"
 TEP_APPVER = "vagabond/public/js/bep/12-van-don.js"
 TEP_PATCHES = "vagabond/patches.txt"
 DONG_PATCH = "vagabond.patches.dong_bo_cau_truc"
@@ -49,6 +63,27 @@ TEN_MIEN_GIA = ("example.com", "example.org", "example.net", "kiem.thu", "test",
 MIEN_CA_NHAN = ("gmail.com", "yahoo.com", "yahoo.com.vn", "hotmail.com", "outlook.com", "icloud.com", "live.com")
 # Định danh công khai của chính công ty (in trên hoá đơn, trên trang web), không phải dữ liệu cá nhân.
 DINH_DANH_CONG_KHAI = ("0318561568", "0931224334")  # mã số thuế, hotline in trên web
+
+# C11. Khai ngay trên chỗ định nghĩa màn, trong chú thích:
+#   Màn mới: đã so với scrGanNhat, anh Việt chọn 24/12/2026
+#   Màn con của scrCha: xem một phiếu
+VUNG_MAN = "vagabond/public/js/bep/"
+VUNG_TRANG = "vagabond/www/"
+DONG_TREN = 6
+MAU_MAN = re.compile(r"^\s*(?:async\s+)?function\s+(scr[A-Z]\w*)|^\s*(?:window\.|var\s+|let\s+|const\s+)?(scr[A-Z]\w*)\s*=\s*(?:async\s*)?(?:function\b|\()")
+MAU_KHAI_MOI = re.compile(r"Màn mới:.*?so với\s+(\S+?),?\s.*?anh Việt chọn\s+(\d{1,2}/\d{1,2}/\d{4})")
+MAU_KHAI_CON = re.compile(r"Màn con của\s+(scr[A-Z]\w*)\s*:\s*\S")
+# C12, C13.
+VUNG_DAT_BANH = ("vagabond/public/web_vue/banh/", "vagabond/www/web_moi/banh.html")
+MIEN_CHU = ("vagabond/khung/", "vagabond/patches/", "vagabond/du_lieu/", "vagabond/public/js/app_bep.js")
+DA_DUYET = re.compile(r"chu-da-duyet \d{1,2}/\d{1,2}/\d{4}|khong-hien-chu: ?\S")
+MAU_ANH_CHI = re.compile(r"(?i)\banh\s*(?:/|,|và|hoặc)?\s*chị\b")
+MAU_SHIPPER = re.compile(r"(?i)\bshipper\b")
+# Tên chức vụ và giá trị ô Kênh giao đang lưu trên site: nhắc đúng tên thì được.
+TEN_SHIPPER = re.compile(r"Shipper nội bộ|(?:[Gg]ói|[Vv]ai|[Cc]hức vụ|[Qq]uyền|ra|là) \"?Shipper\b")
+MAU_MOI_NHAN = re.compile(r"(?i)(?:nhắn|chat)\s+(?:qua\s+)?(?:zalo|messenger)|zalo\.me/|\bm\.me/")
+MAU_CHUOI = re.compile(r"'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\"|`(?:\\.|[^`\\])*`")
+CO_DAU = re.compile("[à-ỹđÀ-ỸĐ]")
 
 MAU_APPVER = re.compile(r"""var\s+APPVER\s*=\s*['"](\d+)['"]""")
 MAU_GACH = re.compile("[\u2013\u2014]")
@@ -248,6 +283,132 @@ def xoa_nhieu(numstat):
 	return ra
 
 
+def ten_man(dong):
+	"""Tên màn định nghĩa trên dòng JS này, không có thì None."""
+	m = MAU_MAN.match(dong)
+	return (m.group(1) or m.group(2)) if m else None
+
+
+def _khai(chu, vi_tri):
+	"""Lời khai nằm trên dòng định nghĩa hoặc trong khối chú thích liền trên nó.
+	Dừng ở dòng định nghĩa màn khác, để không mượn lời khai của màn phía trên."""
+	dong = chu.splitlines()
+	doan = [dong[vi_tri]]
+	for i in range(vi_tri - 1, max(-1, vi_tri - 1 - DONG_TREN), -1):
+		if ten_man(dong[i]) or dong[i].strip().startswith("}"):
+			break
+		doan.insert(0, dong[i])
+	return " ".join(re.sub(r"^\s*(?:/?\*+|//)\s?", "", x) for x in doan)
+
+
+def _ngay_that(chu):
+	try:
+		datetime.datetime.strptime(chu, "%d/%m/%Y")
+		return True
+	except ValueError:
+		return False
+
+
+def kiem_man_moi(man_nen, tep_pr):
+	"""C11. man_nen: tập tên màn trên nhánh nền; tep_pr: {tệp bep/: nội dung ở PR}.
+	Trả (lỗi, danh sách màn đã khai để người rà đọc)."""
+	loi, khai, cha = [], [], {}
+	for tep in sorted(tep_pr):
+		for i, d in enumerate(tep_pr[tep].splitlines()):
+			ten = ten_man(d)
+			if not ten or ten in man_nen or ten in cha:
+				continue
+			k = _khai(tep_pr[tep], i)
+			moi, con = MAU_KHAI_MOI.search(k), MAU_KHAI_CON.search(k)
+			cha[ten] = con.group(1) if con and not moi else None
+			if moi and moi.group(1) in man_nen and _ngay_that(moi.group(2)):
+				khai.append("%s:%d %s là màn mới, đã so với %s, anh Việt chọn %s" % (tep, i + 1, ten, moi.group(1), moi.group(2)))
+			elif con and not moi:
+				khai.append("%s:%d %s khai là màn con của %s" % (tep, i + 1, ten, con.group(1)))
+			else:
+				loi.append((tep, i + 1, "C11 màn mới %s chưa khai. Tìm màn đang làm việc tương tự trước; cần màn mới thật thì hỏi anh Việt, "
+					"rồi ghi chú thích ngay trên hàm: 'Màn mới: đã so với scrGanNhat, anh Việt chọn dd/mm/yyyy' (scrGanNhat phải đang có trên nhánh nền), "
+					"hoặc 'Màn con của scrCha: việc của màn'" % ten))
+	# Màn con phải dẫn về một màn có thật: hai màn khai con của nhau là né.
+	for ten in sorted(t for t in cha if cha[t]):
+		qua, c = {ten}, cha[ten]
+		while c and c not in man_nen and c in cha and c not in qua:
+			qua.add(c)
+			c = cha[c]
+		if c and c not in man_nen:
+			loi.append((VUNG_MAN, 0, "C11 màn %s khai là màn con nhưng không dẫn về màn nào đang có (%s)" % (ten, c)))
+	return loi, khai
+
+
+def kiem_trang_moi(trang_nen, tep_pr):
+	"""C11 cho trang mới trong www/. So với một trang đang có, ghi đường dẫn từ www/."""
+	loi, khai = [], []
+	for tep in sorted(tep_pr):
+		if tep in trang_nen:
+			continue
+		m = MAU_KHAI_MOI.search(" ".join(tep_pr[tep].splitlines()[:30]))
+		if m and VUNG_TRANG + m.group(1) in trang_nen and _ngay_that(m.group(2)):
+			khai.append("%s là trang mới, đã so với %s, anh Việt chọn %s" % (tep, m.group(1), m.group(2)))
+		else:
+			loi.append((tep, 1, "C11 trang mới chưa khai. Ghi trong 30 dòng đầu: "
+				"'Màn mới: đã so với <tệp đang có trong www>, anh Việt chọn dd/mm/yyyy'"))
+	return loi, khai
+
+
+def _chu_hien(tep, dong):
+	"""Phần chữ người dùng thấy trên một dòng thêm mới. Chỉ xét từng dòng nên chuỗi
+	trải nhiều dòng có thể lọt; người rà vẫn đọc theo quy-tac-chu-erp.md."""
+	d = dong.strip()
+	if tep.endswith(".md"):
+		return "" if d.startswith("Từ khoá") else d
+	if tep.endswith(".html"):
+		return re.sub(r"<!--.*?-->|\{#.*?#\}", "", d)
+	if d.startswith(("#", "//", "/*", "*", '"""', "'''")):
+		return ""
+	# Tên trường, tên vai, câu SQL không có dấu tiếng Việt: không phải chữ hiển thị.
+	return " ".join(x for x in MAU_CHUOI.findall(d) if CO_DAU.search(x))
+
+
+def dong_docstring(chu):
+	"""Tập số dòng nằm trong docstring của một tệp Python. Tệp không đọc được thì tập rỗng."""
+	try:
+		cay = ast.parse(chu)
+	except (SyntaxError, ValueError):
+		return set()
+	ra = set()
+	for n in ast.walk(cay):
+		if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and ast.get_docstring(n, False) is not None:
+			ra.update(range(n.body[0].lineno, n.body[0].end_lineno + 1))
+	return ra
+
+
+def tim_chu_da_nhac(dong, doc=None):
+	"""C12, C13 trên dòng thêm mới. doc(tệp) trả nội dung ở PR, để bỏ qua docstring Python."""
+	ra, giai_thich = [], {}
+	for t, s, c in dong:
+		if not t.startswith("vagabond/") or t.startswith(MIEN_CHU) or DA_DUYET.search(c):
+			continue
+		if not t.endswith((".py", ".js", ".mjs", ".html", ".json")) and not (t.startswith("vagabond/so_tay/") and not os.path.basename(t).startswith("_")):
+			continue
+		# "[anh/chị]" là ô máy điền theo khách, chuỗi chỉ có "anh/chị" là giá trị so sánh trong mã.
+		chu = re.sub(r"\[anh/chị\]|(['\"])anh/chị\1", "", _chu_hien(t, c))
+		chu = TEN_SHIPPER.sub("", chu)
+		if not (MAU_ANH_CHI.search(chu) or MAU_SHIPPER.search(chu) or MAU_MOI_NHAN.search(chu)):
+			continue
+		if doc and t.endswith(".py"):
+			if t not in giai_thich:
+				giai_thich[t] = dong_docstring(doc(t))
+			if s in giai_thich[t]:
+				continue
+		if MAU_ANH_CHI.search(chu):
+			ra.append((t, s, "C12 chữ hiện ra ghi 'anh chị' chung chung. Với khách: gọi theo tên hoặc 'Quý khách'; với nhân viên: viết thẳng việc cần làm"))
+		if MAU_SHIPPER.search(chu):
+			ra.append((t, s, "C12 chữ hiện ra ghi 'shipper'. Dùng 'nhân viên giao hàng' (của tiệm) hoặc 'tài xế' (hãng)"))
+		if t.startswith(VUNG_DAT_BANH) and MAU_MOI_NHAN.search(chu):
+			ra.append((t, s, "C13 thêm lời mời nhắn tin trong luồng đặt bánh. Web phải để khách tự đặt xong, không đẩy sang Zalo hay Messenger"))
+	return ra
+
+
 def dang_chan(hom_nay, chan_tu=CHAN_TU):
 	return str(hom_nay) >= chan_tu
 
@@ -328,7 +489,32 @@ def chay(base=None, cay=False, muc=False):
 		loi += [(TEP_PATCHES, 0, c) for c in kiem_patches(_doc(nen, TEP_PATCHES), _doc(pr_rev, TEP_PATCHES), an, ap)]
 	them = dong_them(diff)
 	loi += tim_gach(them) + tim_bi_mat(them) + tim_du_lieu_that(them)
-	return loi, xoa_nhieu(numstat)
+	canh = xoa_nhieu(numstat)
+	nhac, khai = _nhac(nen, pr_rev, ten)
+	nhac += tim_chu_da_nhac(them, lambda t: _doc(pr_rev, t))
+	canh += ["C11 người rà đọc: " + k for k in khai]
+	if dang_chan(datetime.date.today(), CHAN_TU_NHAC):
+		loi += nhac
+	else:
+		canh += ["%s:%d %s (chặn từ %s)" % (t, s, c, CHAN_TU_NHAC) for t, s, c in nhac]
+	return loi, canh
+
+
+def _nhac(nen, pr_rev, ten):
+	"""C11: đọc màn và trang ở hai bản rồi so."""
+	man = [t for t in ten if t.startswith(VUNG_MAN) and t.endswith(".js")]
+	trang = [t for t in ten if t.startswith(VUNG_TRANG) and t.endswith(".html")]
+	loi, khai = [], []
+	if man:
+		cu = _git("grep", "-hE", r"scr[A-Z][A-Za-z0-9_]*", nen, "--", VUNG_MAN, kiem=False)
+		l, k = kiem_man_moi({x for x in map(ten_man, cu.splitlines()) if x}, {t: _doc(pr_rev, t) for t in man})
+		loi, khai = loi + l, khai + k
+	if trang:
+		cu = set(_git("ls-tree", "-r", "--name-only", nen, "--", VUNG_TRANG).splitlines())
+		moi = {t: _doc(pr_rev, t) for t in trang}
+		l, k = kiem_trang_moi(cu, {t: c for t, c in moi.items() if c})
+		loi, khai = loi + l, khai + k
+	return loi, khai
 
 
 def main(argv):

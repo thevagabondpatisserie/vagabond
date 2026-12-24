@@ -34,8 +34,9 @@ Không chép dữ liệu riêng, bí mật hay nhật ký toàn máy vào reposi
 
 ## 1. Phân vai và đầu việc
 
-Codex viết code, kiểm thử, sửa qua review, tích hợp nhánh và đẩy bản sửa.
-Claude chốt hướng và review độc lập. Mỗi phạm vi một owner; không sửa chồng.
+Claude viết code, kiểm thử, sửa qua review, tích hợp nhánh và đẩy bản sửa.
+Codex rà độc lập (anh Việt chốt 15/10, xác nhận 22/11/2026). Đoạn dưới còn ghi
+"Codex sửa, mời Claude rà" thì hiểu theo phân vai này. Mỗi phạm vi một owner; không sửa chồng.
 Đọc comment cấp PR mới nhất và review chưa xử lý trước khi bắt đầu.
 Lệnh review chỉ rà; lệnh sửa mới giao thay đổi. Không tự tạo PR trùng cho cùng
 việc chỉ vì cloud không push được. Tiếp tục đúng nhánh PR đang được giao.

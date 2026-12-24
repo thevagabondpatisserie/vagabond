@@ -3,6 +3,8 @@
 Anh Việt chọn cloud ngày 12/09/2026, Issue 294. Không dùng lịch desktop để
 thay thế và không tự thêm dịch vụ API tính phí riêng khi chưa thống nhất.
 
+> Viết trước khi đổi vai 15/10/2026. Nay Claude viết code, Codex rà ([luật gốc](/AGENTS.md)).
+
 ## Chuỗi cần có
 
 Yêu cầu được anh Việt giao -> claim một việc -> Codex cloud đọc tài liệu,

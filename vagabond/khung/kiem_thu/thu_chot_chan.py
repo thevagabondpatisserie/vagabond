@@ -114,6 +114,101 @@ def _du_lieu():
 	la("mọi số trên một dòng đều được xét", [s for _, s, _ in CC.tim_du_lieu_that(sau)], [1, 2, 3, 4])
 
 
+@ca("chốt chặn C11 (#951, anh nhắc 24/09 và 22/12/2026): màn mới chưa khai đã so với màn nào, anh Việt chọn ngày nào thì đỏ")
+def _man_moi():
+	nen = {"scrTaoDon", "scrDon"}
+	T = CC.VUNG_MAN + "99-x.js"
+
+	def kiem(js):
+		loi, khai = CC.kiem_man_moi(nen, {T: js})
+		return [s for _, s, _ in loi], len(khai)
+	la("đúng ca #951: thêm màn mà không nói gì", kiem("  function scrTaoDonNgoai() {\n  }\n"), ([1], 0))
+	la("đủ các cách viết hàm màn", kiem("async function scrA() {}\nwindow.scrB = function () {}\nconst scrC = () => 1\nvar scrD = 3;\n"), ([1, 2, 3], 0))
+	la("sửa màn đang có thì không hỏi", kiem("function scrDon() {}\nfunction taoDon() {}\n"), ([], 0))
+	du = "/* Màn mới: đã so với scrTaoDon, anh Việt chọn 22/12/2026 */\n"
+	la("khai đủ thì qua, và liệt kê cho người rà", kiem(du + "function scrMoi() {}\n"), ([], 1))
+	la("chú thích xuống dòng vẫn đọc được", kiem("/* Màn mới: đã so với scrTaoDon, anh Việt\n * chọn 22/12/2026. */\nfunction scrMoi() {}\n"), ([], 1))
+	la("so với màn không có thật", kiem(du.replace("scrTaoDon", "scrBia") + "function scrMoi() {}\n"), ([2], 0))
+	la("ngày không có thật", kiem(du.replace("22/12", "32/12") + "function scrMoi() {}\n"), ([2], 0))
+	la("thiếu ngày anh chọn", kiem("/* Màn mới: đã so với scrTaoDon */\nfunction scrMoi() {}\n"), ([2], 0))
+	la("không mượn lời khai của màn phía trên", kiem(du + "function scrMoi() {}\nfunction scrHai() {}\n"), ([3], 1))
+	la("không mượn qua thân hàm", kiem(du + "function scrMoi() {\n  x();\n}\nfunction scrHai() {}\n"), ([5], 1))
+	la("không mượn qua hàm thường", kiem(du + "function tinhGi() {\n}\nfunction scrHai() {}\n"), ([4], 0))
+	con = "/* Màn con của scrMoi: xem một phiếu */\nfunction scrXem() {}\n"
+	la("màn con của màn mới đã khai", kiem(du + "function scrMoi() {}\n" + con), ([], 2))
+	la("màn con của màn không có", kiem(con)[0], [0])
+	la("hai màn khai con của nhau là né", kiem("/* Màn con của scrB: a */\nfunction scrA() {}\n/* Màn con của scrA: b */\nfunction scrB() {}\n")[0], [0, 0])
+	la("tự nhận là con của chính mình", kiem("/* Màn con của scrA: a */\nfunction scrA() {}\n")[0], [0])
+	W = CC.VUNG_TRANG
+	la("trang www mới", [len(x) for x in CC.kiem_trang_moi({W + "a.html"}, {W + "a.html": "x", W + "b.html": "<p>x</p>",
+		W + "c.html": "<!-- Màn mới: đã so với a.html, anh Việt chọn 22/12/2026 -->",
+		W + "d.html": "<!-- Màn mới: đã so với khong-co.html, anh Việt chọn 22/12/2026 -->"})], [2, 1])
+
+
+@ca("chốt chặn C12, C13 (anh nhắc 09/12, 14/11, 21/12, 23/12/2026): chữ hiện ra có 'anh chị', 'shipper', hay mời nhắn Zalo trong luồng đặt bánh")
+def _chu_da_nhac():
+	B = "vagabond/public/web_vue/banh/x.js"
+	P = "vagabond/a.py"
+
+	def bat(*dong):
+		return [(s, c[:3]) for _, s, c in CC.tim_chu_da_nhac([(t, i, c) for i, (t, c) in enumerate(dong, 1)])]
+	la("anh chị trong câu báo, tin, sổ tay", bat((P, "frappe.throw(\"Không thấy phiếu. Nhờ anh chị mở lại.\")"), (P, "x = 'Dạ anh/chị ơi'"),
+		("vagabond/so_tay/a.md", "Anh chị bấm nút Lưu."), ("vagabond/www/a.html", "<p>Mời Anh / Chị</p>")),
+		[(1, "C12"), (2, "C12"), (3, "C12"), (4, "C12")])
+	la("shipper", bat((P, "x = 'Chờ shipper tới lấy bánh'"), ("vagabond/so_tay/a.md", "Shipper bấm Nhận đơn")), [(1, "C12"), (2, "C12")])
+	la("mã, chú thích, ô máy điền, tên chức vụ thì cho qua", bat((P, "# nhờ anh chị xem"), (P, "d.get('shipper')"), (P, "x = 'Dạ tiệm gửi [anh/chị] mã'"),
+		(P, "return 'anh/chị'"), (P, "k = 'Shipper nội bộ'"), ("vagabond/so_tay/a.md", "Chọn gói Shipper"), ("vagabond/so_tay/a.md", "Từ khoá: shipper"),
+		("vagabond/so_tay/_phien-ban.md", "shipper"), ("docs/a.md", "anh chị"), ("vagabond/khung/a.py", "'nhờ anh chị'"),
+		(P, "x = 'anh chị em một nhà, đã chọn'  # chu-da-duyet 24/12/2026"), (P, "x = 'không viết anh chị'  # khong-hien-chu: lời dặn AI")), [])
+	la("thiếu ngày duyệt thì không được miễn", bat((P, "x = 'Nhờ anh chị xem'  # chu-da-duyet")), [(1, "C12")])
+	la("mời nhắn tin trong luồng đặt bánh", bat((B, "t('k', 'Cần thêm, nhắn Zalo cho chúng tôi')"), (B, "const chuGọi = 'https://zalo.me/x đây'"),
+		("vagabond/public/web_vue/si/app.js", "t('k', 'Nhắn Zalo cho Sales')")), [(1, "C13"), (2, "C13")])
+	than = 'def f():\n\t"""Đầu\n\tthì thành "Anh Chị Bình"\n\t"""\n\treturn "Nhờ anh chị xem"\n'
+	dong = [(P, i, c) for i, c in enumerate(than.splitlines(), 1)]
+	la("docstring không phải chữ hiện ra", [s for _, s, _ in CC.tim_chu_da_nhac(dong, lambda t: than)], [5])
+	la("tệp Python hỏng thì vẫn xét", [s for _, s, _ in CC.tim_chu_da_nhac(dong, lambda t: "def (")], [3, 5])
+
+
+@ca("chốt chặn C11 tới C13 chạy thật trên git: trước CHAN_TU_NHAC chỉ cảnh báo, từ ngày đó là lỗi")
+def _nhac_that():
+	import datetime
+	import shutil
+	import tempfile
+	if not shutil.which("git"):
+		return
+	that, tam, cu = datetime.date, tempfile.mkdtemp(), os.getcwd()
+
+	def ghi(tep, chu):
+		p = os.path.join(tam, *tep.split("/"))
+		os.makedirs(os.path.dirname(p), exist_ok=True)
+		io.open(p, "w", encoding="utf-8").write(chu)
+	try:
+		_git_tam(tam, "init", "-q")
+		ghi(CC.TEP_APPVER, "var APPVER = '700';\n")
+		ghi(CC.VUNG_MAN + "10-a.js", "function scrDon() {}\n")
+		ghi(CC.VUNG_TRANG + "a.html", "<p>x</p>\n")
+		_git_tam(tam, "add", "-A")
+		_git_tam(tam, "commit", "-q", "-m", "nen")
+		nen = _git_tam(tam, "rev-parse", "HEAD").strip()
+		# Chuyển scrDon sang tệp khác không phải màn mới; scrMoi thì phải.
+		ghi(CC.VUNG_MAN + "10-a.js", "var x = 'Nhờ anh chị xem';\n")
+		ghi(CC.VUNG_MAN + "11-b.js", "function scrDon() {}\nfunction scrMoi() {}\n")
+		ghi(CC.VUNG_TRANG + "b.html", "<p>x</p>\n")
+		_git_tam(tam, "add", "-A")
+		os.chdir(tam)
+
+		def chay(ngay):
+			with um.patch.object(CC.datetime, "date", um.Mock(today=lambda: that(*ngay))):
+				loi, canh = CC.chay(nen, muc=True)
+			return sorted(c[:3] for _, _, c in loi if c[:3] in ("C11", "C12", "C13")), len([c for c in canh if " C1" in c])
+		la("mốc", CC.CHAN_TU_NHAC, "2026-12-28")
+		la("trước ngày chặn", chay((2026, 12, 27)), ([], 3))
+		la("từ ngày chặn", chay((2026, 12, 28)), (["C11", "C11", "C12"], 0))
+	finally:
+		os.chdir(cu)
+		shutil.rmtree(tam, ignore_errors=True)
+
+
 @ca("chốt chặn C10: chỉ cảnh báo khi PR xoá nhiều dòng một tệp")
 def _xoa():
 	r = CC.xoa_nhieu("3\t120\tAGENTS.md\n10\t5\tx.py\n-\t-\tanh.png\n")

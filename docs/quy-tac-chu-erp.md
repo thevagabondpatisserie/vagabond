@@ -46,6 +46,7 @@ Ngoại lệ được giữ tên người: tên người lập, người duyệt
 ### B1b. Gọi khách và người giao hàng (anh Việt chốt 21/12/2026)
 - Chữ gửi khách không ghi "anh/chị" chung chung. Biết tên thì gọi theo tên; không có tên thì dùng "Quý khách".
 - Không dùng chữ "shipper". Người của tiệm là "nhân viên giao hàng", người của hãng là "tài xế".
+- `cong_cu/chot_chan.py` (C12) báo đỏ khi dòng mới có "anh chị" hay "shipper" trong chữ hiện ra. Tên chức vụ Shipper trên site thì ghi "gói Shipper", "chức vụ Shipper".
 - Tin việc nội bộ gửi đúng người; đường dẫn trong tin mở thẳng đúng phiếu, không mở màn chung.
 
 ### B2. Thứ tự chọn chữ
