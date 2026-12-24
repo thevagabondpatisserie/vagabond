@@ -41,10 +41,12 @@ Cách chạy:
 """
 import ast
 import datetime
+import io
 import os
 import re
 import subprocess
 import sys
+import tokenize
 
 CHAN_TU = "2026-11-26"
 CHAN_TU_NHAC = "2026-12-28"
@@ -70,7 +72,10 @@ DINH_DANH_CONG_KHAI = ("0318561568", "0931224334")  # mã số thuế, hotline i
 VUNG_MAN = "vagabond/public/js/bep/"
 VUNG_TRANG = "vagabond/www/"
 DONG_TREN = 6
-MAU_MAN = re.compile(r"^\s*(?:async\s+)?function\s+(scr[A-Z]\w*)|^\s*(?:window\.|var\s+|let\s+|const\s+)?(scr[A-Z]\w*)\s*=\s*(?:async\s*)?(?:function\b|\()")
+MAU_MAN = re.compile(r"\bfunction\s+(scr[A-Z]\w*)|(?<![\w$.])(?:window\.)?(scr[A-Z]\w*)\s*=(?![=>])")
+# Ô trên trang chủ và màn phân hệ mở màn bằng `if (k === 'MA') return go(scrX)` trong tệp này.
+TEP_O_PHAN_HE = VUNG_MAN + "02-trang-chu.js"
+MAU_O_PHAN_HE = re.compile(r"\bk\s*===?\s*['\"]\w+['\"]")
 MAU_KHAI_MOI = re.compile(r"Màn mới:.*?so với\s+(\S+?),?\s.*?anh Việt chọn\s+(\d{1,2}/\d{1,2}/\d{4})")
 MAU_KHAI_CON = re.compile(r"Màn con của\s+(scr[A-Z]\w*)\s*:\s*\S")
 # C12, C13.
@@ -82,7 +87,15 @@ MAU_SHIPPER = re.compile(r"(?i)\bshipper\b")
 # Tên chức vụ và giá trị ô Kênh giao đang lưu trên site: nhắc đúng tên thì được.
 TEN_SHIPPER = re.compile(r"Shipper nội bộ|(?:[Gg]ói|[Vv]ai|[Cc]hức vụ|[Qq]uyền|ra|là) \"?Shipper\b")
 MAU_MOI_NHAN = re.compile(r"(?i)(?:nhắn|chat)\s+(?:qua\s+)?(?:zalo|messenger)|zalo\.me/|\bm\.me/")
-MAU_CHUOI = re.compile(r"'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\"|`(?:\\.|[^`\\])*`")
+# Chú thích đứng trước chuỗi trong mẫu, để dấu nháy trong chú thích không bị coi là mở chuỗi.
+MAU_JS = re.compile(r"/\*.*?\*/|//[^\n]*|'(?:\\.|[^'\\\n])*'|\"(?:\\.|[^\"\\\n])*\"|`(?:\\.|[^`\\])*`", re.S)
+# Chuỗi không dấu chỉ là chữ hiện ra khi đưa vào hàm báo, hàm chữ, hoặc ô nhãn.
+MAU_CHO_HIEN = re.compile(r"(?:\b(?:toast|throw|msgprint|confirmSheet|frame|chuWeb|t|_)\(\s*(?:['\"][\w.]*['\"]\s*,\s*)?"
+	r"|\b(?:label|description|nhan|tieu_de|title|placeholder|mo_ta|mac_dinh)['\"]?\s*[:=]\s*)$")
+MAU_HTML_CHU = re.compile(r">\s*[^<>]*\w[^<>]*<")
+MAU_HTML_BO = re.compile(r"<!--.*?-->|\{#.*?#\}|\{%.*?%\}|<style\b.*?</style>", re.S)
+MAU_SCRIPT = re.compile(r"(<script\b[^>]*>)(.*?)(</script>)", re.S | re.I)
+MAU_THUOC_TINH_MA = re.compile(r"\s(?:class|id|name|for|value|data-[\w-]+)=(?:\"[^\"]*\"|'[^']*')")
 CO_DAU = re.compile("[à-ỹđÀ-ỸĐ]")
 
 MAU_APPVER = re.compile(r"""var\s+APPVER\s*=\s*['"](\d+)['"]""")
@@ -284,8 +297,9 @@ def xoa_nhieu(numstat):
 
 
 def ten_man(dong):
-	"""Tên màn định nghĩa trên dòng JS này, không có thì None."""
-	m = MAU_MAN.match(dong)
+	"""Tên màn định nghĩa hay gán trên dòng JS này, không có thì None. Mọi kiểu gán đều tính
+	(function, arrow có hay không ngoặc, hàm bọc), để đổi cách viết không né được."""
+	m = MAU_MAN.search(re.sub(r"/\*.*?\*/", "", dong).split("//")[0])
 	return (m.group(1) or m.group(2)) if m else None
 
 
@@ -309,8 +323,18 @@ def _ngay_that(chu):
 		return False
 
 
-def kiem_man_moi(man_nen, tep_pr):
-	"""C11. man_nen: tập tên màn trên nhánh nền; tep_pr: {tệp bep/: nội dung ở PR}.
+def man_o_phan_he(chu):
+	"""Tập tên màn có ô riêng trên trang chủ hay màn phân hệ."""
+	ra = set()
+	for d in chu.splitlines():
+		if MAU_O_PHAN_HE.search(d):
+			ra.update(re.findall(r"\bscr[A-Z]\w*", d))
+	return ra
+
+
+def kiem_man_moi(man_nen, tep_pr, co_o=()):
+	"""C11. man_nen: tập tên màn trên nhánh nền; tep_pr: {tệp bep/: nội dung ở PR};
+	co_o: tập màn có ô riêng (man_o_phan_he), các màn này không được khai là màn con.
 	Trả (lỗi, danh sách màn đã khai để người rà đọc)."""
 	loi, khai, cha = [], [], {}
 	for tep in sorted(tep_pr):
@@ -323,6 +347,9 @@ def kiem_man_moi(man_nen, tep_pr):
 			cha[ten] = con.group(1) if con and not moi else None
 			if moi and moi.group(1) in man_nen and _ngay_that(moi.group(2)):
 				khai.append("%s:%d %s là màn mới, đã so với %s, anh Việt chọn %s" % (tep, i + 1, ten, moi.group(1), moi.group(2)))
+			elif con and not moi and ten in co_o:
+				loi.append((tep, i + 1, "C11 màn %s có ô riêng trên trang chủ hay phân hệ nên không phải màn con. "
+					"Hỏi anh Việt rồi khai 'Màn mới: đã so với scrGanNhat, anh Việt chọn dd/mm/yyyy'" % ten))
 			elif con and not moi:
 				khai.append("%s:%d %s khai là màn con của %s" % (tep, i + 1, ten, con.group(1)))
 			else:
@@ -355,20 +382,6 @@ def kiem_trang_moi(trang_nen, tep_pr):
 	return loi, khai
 
 
-def _chu_hien(tep, dong):
-	"""Phần chữ người dùng thấy trên một dòng thêm mới. Chỉ xét từng dòng nên chuỗi
-	trải nhiều dòng có thể lọt; người rà vẫn đọc theo quy-tac-chu-erp.md."""
-	d = dong.strip()
-	if tep.endswith(".md"):
-		return "" if d.startswith("Từ khoá") else d
-	if tep.endswith(".html"):
-		return re.sub(r"<!--.*?-->|\{#.*?#\}", "", d)
-	if d.startswith(("#", "//", "/*", "*", '"""', "'''")):
-		return ""
-	# Tên trường, tên vai, câu SQL không có dấu tiếng Việt: không phải chữ hiển thị.
-	return " ".join(x for x in MAU_CHUOI.findall(d) if CO_DAU.search(x))
-
-
 def dong_docstring(chu):
 	"""Tập số dòng nằm trong docstring của một tệp Python. Tệp không đọc được thì tập rỗng."""
 	try:
@@ -382,29 +395,91 @@ def dong_docstring(chu):
 	return ra
 
 
-def tim_chu_da_nhac(dong, doc=None):
-	"""C12, C13 trên dòng thêm mới. doc(tệp) trả nội dung ở PR, để bỏ qua docstring Python."""
-	ra, giai_thich = [], {}
+def _chuoi_js(chu):
+	"""[(vị trí, chuỗi còn dấu nháy)] của mã JS, bỏ chú thích."""
+	return [(m.start(), m.group(0)) for m in MAU_JS.finditer(chu) if m.group(0)[:2] not in ("/*", "//")]
+
+
+def _chuoi_py(chu):
+	"""[(vị trí, chuỗi)] của mã Python, bỏ chú thích và docstring. Tệp hỏng thì đọc như JS để vẫn xét."""
+	dau, vt = [0], 0
+	for d in chu.splitlines(True):
+		vt += len(d)
+		dau.append(vt)
+	bo = dong_docstring(chu)
+	try:
+		return [(dau[t.start[0] - 1] + t.start[1], t.string) for t in tokenize.generate_tokens(io.StringIO(chu).readline)
+			if t.type in (tokenize.STRING, getattr(tokenize, "FSTRING_MIDDLE", -1)) and t.start[0] not in bo]
+	except (tokenize.TokenError, SyntaxError, IndentationError):
+		return _chuoi_js(chu)
+
+
+def _giu_dong(m):
+	return "\n" * m.group(0).count("\n")
+
+
+def chu_hien(tep, chu):
+	"""({số dòng: chữ người dùng thấy}, {số dòng: mọi chuỗi}) của CẢ tệp. Đọc cả tệp để biết đâu
+	là chú thích, đâu là mã. Mọi chuỗi dùng cho đường dẫn, vốn không có dấu tiếng Việt."""
+	hien, moi = {}, {}
+
+	def them(dong, x, la_hien):
+		for i, p in enumerate(x.split("\n")):
+			moi[dong + i] = moi.get(dong + i, "") + " " + p
+			if la_hien:
+				hien[dong + i] = hien.get(dong + i, "") + " " + p
+
+	def ma(chuoi, goc, dong_dau):
+		for vt, x in chuoi:
+			than = x.strip("'\"`")
+			if than == "anh/chị":  # giá trị so sánh trong mã, không phải câu chữ
+				continue
+			dau = goc.rfind("\n", 0, vt) + 1
+			them(dong_dau + goc.count("\n", 0, vt), re.sub(r"<!--.*?-->", _giu_dong, x, flags=re.S),
+				bool(CO_DAU.search(than) or MAU_CHO_HIEN.search(goc[dau:vt]) or MAU_HTML_CHU.search(than)))
+
+	if tep.endswith(".py"):
+		ma(_chuoi_py(chu), chu, 1)
+	elif tep.endswith((".js", ".mjs")):
+		ma(_chuoi_js(chu), chu, 1)
+	elif tep.endswith(".json"):
+		for i, d in enumerate(chu.split("\n"), 1):
+			m = re.match(r'\s*(?:"(\w+)"\s*:\s*)?("(?:\\.|[^"\\])*")', d)
+			if m:
+				them(i, m.group(2), bool(CO_DAU.search(m.group(2)) or m.group(1) in ("label", "description", "options", "title", "ten", "mac_dinh")))
+	elif tep.endswith(".md"):
+		for i, d in enumerate(re.sub(r"<!--.*?-->", _giu_dong, chu, flags=re.S).split("\n"), 1):
+			if not d.startswith("Từ khoá"):
+				them(i, d, True)
+	elif tep.endswith(".html"):
+		x = MAU_HTML_BO.sub(_giu_dong, chu)
+		for m in MAU_SCRIPT.finditer(x):
+			ma(_chuoi_js(m.group(2)), m.group(2), 1 + x.count("\n", 0, m.start(2)))
+		x = MAU_THUOC_TINH_MA.sub(_giu_dong, MAU_SCRIPT.sub(_giu_dong, x))
+		x = re.sub(r"\{\{(?:(?!\}\}).)*\}\}", lambda m: m.group(0) if CO_DAU.search(m.group(0)) else _giu_dong(m), x, flags=re.S)
+		them(1, x, True)
+	return hien, moi
+
+
+def tim_chu_da_nhac(dong, doc):
+	"""C12, C13 trên dòng thêm mới. doc(tệp) trả nội dung cả tệp ở PR."""
+	ra, doc_roi = [], {}
 	for t, s, c in dong:
 		if not t.startswith("vagabond/") or t.startswith(MIEN_CHU) or DA_DUYET.search(c):
 			continue
 		if not t.endswith((".py", ".js", ".mjs", ".html", ".json")) and not (t.startswith("vagabond/so_tay/") and not os.path.basename(t).startswith("_")):
 			continue
-		# "[anh/chị]" là ô máy điền theo khách, chuỗi chỉ có "anh/chị" là giá trị so sánh trong mã.
-		chu = re.sub(r"\[anh/chị\]|(['\"])anh/chị\1", "", _chu_hien(t, c))
-		chu = TEN_SHIPPER.sub("", chu)
-		if not (MAU_ANH_CHI.search(chu) or MAU_SHIPPER.search(chu) or MAU_MOI_NHAN.search(chu)):
+		if not (MAU_ANH_CHI.search(c) or MAU_SHIPPER.search(c) or MAU_MOI_NHAN.search(c)):
 			continue
-		if doc and t.endswith(".py"):
-			if t not in giai_thich:
-				giai_thich[t] = dong_docstring(doc(t))
-			if s in giai_thich[t]:
-				continue
-		if MAU_ANH_CHI.search(chu):
+		if t not in doc_roi:
+			doc_roi[t] = chu_hien(t, doc(t))
+		hien, moi = (x.get(s, "") for x in doc_roi[t])
+		# "[anh/chị]" là ô máy điền theo khách.
+		if MAU_ANH_CHI.search(hien.replace("[anh/chị]", "")):
 			ra.append((t, s, "C12 chữ hiện ra ghi 'anh chị' chung chung. Với khách: gọi theo tên hoặc 'Quý khách'; với nhân viên: viết thẳng việc cần làm"))
-		if MAU_SHIPPER.search(chu):
+		if MAU_SHIPPER.search(TEN_SHIPPER.sub("", hien)):
 			ra.append((t, s, "C12 chữ hiện ra ghi 'shipper'. Dùng 'nhân viên giao hàng' (của tiệm) hoặc 'tài xế' (hãng)"))
-		if t.startswith(VUNG_DAT_BANH) and MAU_MOI_NHAN.search(chu):
+		if t.startswith(VUNG_DAT_BANH) and MAU_MOI_NHAN.search(moi):
 			ra.append((t, s, "C13 thêm lời mời nhắn tin trong luồng đặt bánh. Web phải để khách tự đặt xong, không đẩy sang Zalo hay Messenger"))
 	return ra
 
@@ -507,7 +582,8 @@ def _nhac(nen, pr_rev, ten):
 	loi, khai = [], []
 	if man:
 		cu = _git("grep", "-hE", r"scr[A-Z][A-Za-z0-9_]*", nen, "--", VUNG_MAN, kiem=False)
-		l, k = kiem_man_moi({x for x in map(ten_man, cu.splitlines()) if x}, {t: _doc(pr_rev, t) for t in man})
+		l, k = kiem_man_moi({x for x in map(ten_man, cu.splitlines()) if x}, {t: _doc(pr_rev, t) for t in man},
+			man_o_phan_he(_doc(pr_rev, TEP_O_PHAN_HE)))
 		loi, khai = loi + l, khai + k
 	if trang:
 		cu = set(_git("ls-tree", "-r", "--name-only", nen, "--", VUNG_TRANG).splitlines())
