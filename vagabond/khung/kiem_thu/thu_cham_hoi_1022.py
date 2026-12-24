@@ -129,6 +129,7 @@ def _tu_choi_luot():
 	la("nghỉ không bấm Vào lại, từ chối Ra ca: tính tới lúc nghỉ", sau("V08:00 N12:00 R17:05", "R17:05", ra="17:05", ra_truoc=_t("12:00"))[2], 4.0)
 	la("chỉ có một lượt Ra ca như ca cũ", sau("V08:00 R17:00", "R17:00", ra="17:00"), (None, [], 0))
 	la("ca được đóng khi vào ca nối tiếp: giờ ra đó không thuộc lượt nào nên giữ", sau("V08:00 N12:00 L13:00", "N12:00", ra="17:00"), ("17:00", [], 9.0))
+	la("nghỉ rồi Ra ca luôn: nhớ lúc bắt đầu nghỉ để dùng khi Ra ca bị bỏ", cc.dung_lai(_r("08:00", "17:05"), [(cc.NGHI_GIUA, _t("12:00"), 0), ("Ra ca", _t("17:05"), 0)])["ra_truoc"], cc.luc(_t("12:00")))
 	la("về hai lần bấm, thiếu giờ vào: lần sau thay lần trước", cc.dung_lai(_r(None, "16:57"), [("Ra ca", _t("16:55"), 0), ("Ra ca", _t("16:57"), 0)])["ra_luc"], cc.luc(_t("16:57")))
 
 
