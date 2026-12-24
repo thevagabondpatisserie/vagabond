@@ -18,7 +18,7 @@ def _r(ngay, vao="06:00", ra="14:30", nghi=30, **k):
 	return D(dict({"ma": "L-" + ngay, "ngay": ngay, "gio_vao": vao, "gio_ra": ra, "nghi_giua": nghi, "phat_sinh": 0}, **k))
 
 
-@ca("v953 luật nhận ca: hôm đó đã có ca, đã nghỉ, trùng ca đêm, quá giờ tuần thì không; vừa đủ giờ thì được; ca tuần khác và ca của chính dòng đó không tính")
+@ca("v953 luật nhận ca: hôm đó đã có ca, đã nghỉ, trùng ca đêm thì không; người tự nhận không bị chặn theo giờ tuần, máy tự lặp thì chặn (v1002); vừa đủ giờ thì được; ca tuần khác và ca của chính dòng đó không tính")
 def _nhan():
 	moi = _r("2026-12-09")
 
@@ -31,6 +31,7 @@ def _nhan():
 	la("ca đêm hôm trước tới 06:00 thì được", ly([_r("2026-12-08", "22:00", "06:00")]), "")
 	nam = [_r("2026-12-%02d" % n) for n in (7, 8, 10, 11, 12)]
 	la("vừa đủ 48 giờ", ly(nam), "")
+	la("đủ 48 giờ vẫn tự nhận thêm (v1002)", tl.ly_do_khong_nhan(_r("2026-12-13"), nam + [moi], []), "")
 	la("quá", ly(nam, gio=47), "Nhận thêm là 48 giờ tuần này, quá 47 giờ.")
 	la("thiếu nửa giờ nghỉ là 48,5", ly(nam, m=dict(moi, nghi_giua=0)), "Nhận thêm là 48,5 giờ tuần này, quá 48 giờ.")
 	la("Chủ Nhật trước, thứ Hai sau thuộc tuần khác", ly([_r("2026-12-06"), _r("2026-12-14")], gio=8), "")
@@ -118,7 +119,7 @@ def _nghi_khong_dem():
 		la("giờ tuần chỉ còn ca đi làm", tl.phut_tuan(tl._lich(["E2", "E3"], cc.ngay("2026-12-09"), cc.ngay("2026-12-09"))["E2"], "2026-12-09"), 0)
 
 
-@ca("v953 màn Đăng ký ca và đường ghi tính giờ tuần như nhau (Codex #938): sáu ca 8 giờ, một ca đã duyệt nghỉ, thì vẫn nhận được ca Chủ Nhật cho đủ 48 giờ; không nghỉ ca nào thì không")
+@ca("v953 màn Đăng ký ca và đường ghi tính giờ tuần như nhau (Codex #938): sáu ca 8 giờ, một ca đã duyệt nghỉ, thì giờ tuần còn 40; đủ 48 giờ vẫn nhận được ca Chủ Nhật (v1002)")
 def _gio_man_va_ghi():
 	hs = D(name="H1", nhan_vien="E1", ho_ten="Người Một", bo_phan="BP1", loai_nv="", ten_bo_phan="Bộ Phận Một")
 	cd = cc.lay_cai_dat({})
@@ -133,6 +134,6 @@ def _gio_man_va_ghi():
 				patch.object(cc, "dong_lich", lambda *a, **k: ds), patch.object(cc, "_nghi_va_xin", lambda ds_ma, n=nghi: n), patch.object(cc.frappe.db, "sql", lambda q, *a, **k: ds if cc.DT_LICH in q else []):
 			x = cc.dang_ky_xem("2026-12-07")
 			o = next(v for k, v in x["cho"].items() if k.startswith("2026-12-13#"))
-			ghi = tl.ly_do_khong_nhan(_r("2026-12-13"), tl._lich_khoa("E1", cc.ngay("2026-12-13")), [], 48)
+			ghi = tl.ly_do_khong_nhan(_r("2026-12-13"), tl._lich_khoa("E1", cc.ngay("2026-12-13")), [])
 			kq.append((x["gio_tuan"], o["ly_do"], ghi))
-	la("(giờ trên màn, lý do trên màn, lý do khi ghi)", kq, [("48", "Nhận thêm là 56 giờ tuần này, quá 48 giờ.", "Nhận thêm là 56 giờ tuần này, quá 48 giờ."), ("40", "", "")])
+	la("(giờ trên màn, lý do trên màn, lý do khi ghi)", kq, [("48", "", ""), ("40", "", "")])

@@ -112,5 +112,34 @@ def _nhieu_tay():
 	la("lặp một ca cho chủ ca, ngày đã đủ người giữ nguyên", (so, [(nv.index(r.nhan_vien), (cc.ngay(r.ngay) - t).days) for r in ds]), (1, [(0, 7), (2, 8)]))
 
 
+@ca("v1002 lặp lịch xong, ca trống mà ngày khác dư người thì chuyển một người sang trên dữ liệu thật; ca xếp tay và ca Đã gửi tuần trước giữ nguyên")
+def _can_bang():
+	hs, nv, bp, ho = _nguoi(uuid.uuid4().hex[:6], 3)
+	for x in hs:
+		frappe.db.set_value(hs_m.DT, x, "loai_nv", lt.TOAN_TG)
+	cd = _cd(bo_phan={bp: {"phu_trach": [], "toi_da": 1, "tu_lo": 1, "gio_tuan": 48, "can_ca": 1, "toi_da_ca": 3, "ca_can": ["sang-km"]}})
+	t = cc.dau_tuan(frappe.utils.getdate(frappe.utils.nowdate())) + datetime.timedelta(days=49)
+	khai = {c["ma"]: c for c in cd["ca"]}
+
+	def them(i, ai, tt):
+		ma = cc.dong_moi(t + datetime.timedelta(days=i), ho[ai], khai["sang-km"], "d-km", tt).name
+		nen._DA_TAO.append((cc.DT_LICH, ma))
+		return ma
+	# Tuần trước: người 0 đứng sáu ngày, người 1 đứng thêm ngày thứ ba. Tuần này người 2 đã được xếp tay ngày thứ ba.
+	cu = [them(i - 7, 0, cc.DA_GUI) for i in range(6)] + [them(2 - 7, 1, cc.DA_GUI)]
+	tay = them(2, 2, cc.NHAP)
+	with patch.object(cc, "_cd", lambda: cd):
+		so = lt._lap(cd, bp, t)[0]
+	ds = frappe.get_all(cc.DT_LICH, filters={"bo_phan": bp, "ngay": ["between", [t, t + datetime.timedelta(days=6)]]}, fields=["name", "nhan_vien", "ngay", "trang_thai"], order_by="ngay asc, name asc")
+	nen._DA_TAO.extend((cc.DT_LICH, r.name) for r in ds if (cc.DT_LICH, r.name) not in nen._DA_TAO)
+	dem = {}
+	for r in ds:
+		dem.setdefault((cc.ngay(r.ngay) - t).days, []).append(nv.index(r.nhan_vien))
+	la("ngày nào cũng có người, vẫn 7 ca máy lặp và 1 ca xếp tay", (so, sorted(dem), len(ds)), (7, list(range(7)), 8))
+	dung("ca xếp tay đứng yên", any(r.name == tay and nv.index(r.nhan_vien) == 2 for r in ds))
+	la("mọi ca đều là Nháp", {r.trang_thai for r in ds}, {cc.NHAP})
+	la("tuần trước không đổi", frappe.db.count(cc.DT_LICH, {"name": ["in", cu], "trang_thai": cc.DA_GUI}), 7)
+
+
 def _sau(t, bp):
 	return [x for x in cc.xep_lich_xem(str(t - datetime.timedelta(days=7)), "d-km", bp)["thieu_sau"] if x["bo_phan"] == bp]

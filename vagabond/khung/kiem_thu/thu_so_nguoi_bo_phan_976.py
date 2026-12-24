@@ -73,8 +73,9 @@ def _chay():
 	truoc = [_r("P%d" % i, "2026-12-21", n) for i, n in enumerate(("E1", "E2", "E4"))]
 	toi, them = [_r("Q1", "2026-12-22", "E1", "ft")], []
 	nv = NV + [dict(NV[0], nhan_vien="E4", ho_ten="E4")]
-	with patch.object(cc, "_nhan_vien_bp", lambda b, chi_nv=None: nv), patch.object(cc, "dong_lich", lambda *a, **k: truoc), patch.object(cc, "dong_moi", lambda d, h, *a: them.append(h.nhan_vien)), \
-			patch.object(tl, "so_dung_ca", lambda *a: len(them)), patch.object(tl, "_nghi", lambda *a: {}), patch.object(tl, "_lich_khoa", lambda *a: []):
+	with patch.object(cc, "_nhan_vien_bp", lambda b, chi_nv=None: nv), patch.object(cc, "dong_lich", lambda *a, **k: truoc), patch.object(cc, "dong_moi", lambda d, h, *a: them.append(h.nhan_vien) or D(name="M1")), \
+			patch.object(tl, "so_dung_ca", lambda *a: len(them)), patch.object(tl, "_nghi", lambda *a: {}), patch.object(tl, "_lich_khoa", lambda *a: []), \
+			patch.object(lt, "_can_bang", lambda *a: None):  # phép chuyển ca có ca kiểm riêng ở v1002
 		lt._lap(cd, "BP1", T)
 		la("lặp tới tối đa hai", them, ["E1", "E2"])
 		truoc[:] = toi

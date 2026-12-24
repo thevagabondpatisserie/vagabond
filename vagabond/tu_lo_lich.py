@@ -1,8 +1,9 @@
 """v953 Nhân viên tự lo lịch: tự nhận ca còn thiếu người, tự nhường ca cho đồng nghiệp.
 
 Anh Việt chốt 22/12/2026: nhận ca còn chỗ là vào lịch luôn, nhường ca không ai duyệt, quản lý chỉ xử chỗ
-thiếu. Nhường ca không được thành tăng ca: chỉ người hôm đó không có ca, và nhận thêm vẫn trong số giờ tối
-đa một tuần, mới nhận được. Chưa có người nhận thì ca vẫn là của người cũ; sắp tới giờ mà chưa ai nhận thì
+thiếu. Chỉ người hôm đó không có ca mới nhận được. v1002 (anh Việt 24/12/2026: "đủ 48 giờ thì vẫn tự nhận thêm
+thì có sao đâu"): bỏ mức chặn theo giờ tuần khi người tự nhận; giờ chuẩn tuần chỉ giữ cho máy tự lặp lịch
+(lich_tu_chay). Chưa có người nhận thì ca vẫn là của người cũ; sắp tới giờ mà chưa ai nhận thì
 báo người phụ trách. Mặc định TẮT, bật theo từng bộ phận ở Cài đặt chấm công. Không đụng cách tính công.
 """
 
@@ -38,9 +39,10 @@ def chu_gio(p):
 	return ("%.1f" % (p / 60.0)).rstrip("0").rstrip(".").replace(".", ",")
 
 
-def ly_do_khong_nhan(moi, ds, nghi, toi_da_gio):
+def ly_do_khong_nhan(moi, ds, nghi, toi_da_gio=None):
 	"""THUẦN: vì sao một người không nhận được ca moi; rỗng là nhận được. ds: các dòng lịch đang có của người
-	đó quanh tuần (không gồm đăng ký, đã huỷ); nghi: các ngày đã được duyệt nghỉ."""
+	đó quanh tuần (không gồm đăng ký, đã huỷ); nghi: các ngày đã được duyệt nghỉ. toi_da_gio: chỉ máy tự xếp
+	mới truyền; người tự nhận hoặc người phụ trách chọn thì không chặn theo giờ tuần (v1002)."""
 	d = str(cc.ngay(moi["ngay"]))
 	if d in {str(x) for x in nghi or []}:
 		return "Bạn đã được duyệt nghỉ ngày này."
@@ -50,7 +52,7 @@ def ly_do_khong_nhan(moi, ds, nghi, toi_da_gio):
 	if cc.trung_gio(dict(moi, nhan_vien="x"), [dict(r, nhan_vien="x") for r in khac]):
 		return "Trùng giờ với ca qua đêm bạn đã có."
 	tong = phut_tuan(khac, d) + phut_lam(moi)
-	if tong > int(toi_da_gio) * 60:
+	if toi_da_gio is not None and tong > int(toi_da_gio) * 60:
 		return "Nhận thêm là %s giờ tuần này, quá %d giờ." % (chu_gio(tong), int(toi_da_gio))
 	return ""
 
@@ -72,7 +74,7 @@ def ly_do_khong_nhuong(r, bay_gio, co_don):
 # ------------------------------------------------------------- đọc
 
 def cai_dat_bp(cd, bo_phan):
-	"""THUẦN: (đang bật tự lo lịch?, số giờ tối đa một tuần) của một bộ phận."""
+	"""THUẦN: (đang bật tự lo lịch?, số giờ chuẩn một tuần) của một bộ phận."""
 	v = (cd.get("bo_phan") or {}).get(bo_phan) or {}
 	gio = v.get("gio_tuan")
 	return bool(int(v.get("tu_lo") or 0)), cc.GIO_TUAN if gio is None else int(gio)
@@ -151,14 +153,14 @@ def cho_dang_ky(hs, cd, bd, lua_chon, lich, nghi, som):
 		for o in lua_chon:
 			k = "%s#%s" % (d, o["k"])
 			moi = {"ngay": d, "gio_vao": o["vao"], "gio_ra": o["ra"], "nghi_giua": nghi_c.get(o["ca"])}
-			ly = "Quá hạn nhận ca." if d < som or cc.khung_ca(d, o["vao"], o["ra"])[0] <= bg else ly_do_khong_nhan(moi, lich, nghi, toi_da)
+			ly = "Quá hạn nhận ca." if d < som or cc.khung_ca(d, o["vao"], o["ra"])[0] <= bg else ly_do_khong_nhan(moi, lich, nghi)
 			cho[k] = {"thieu": max(0, so[o["ca"]][0] - co.get(k, 0)), "con": max(0, so[o["ca"]][1] - co.get(k, 0)), "mo": 1 if so[o["ca"]][1] else 0, "ngoai": 1 if o["ca"] in ngoai else 0, "ly_do": ly, "cua_toi": cua.get(k)}
 	return {"tu_lo": 1, "gio_toi_da": toi_da, "gio_tuan": chu_gio(phut_tuan(lich, bd)), "cho": cho}
 
 
 def cho_lich_toi(hs, cd, tu, den, hn):
 	"""Phần thêm của màn Lịch làm việc: ca đồng nghiệp đang nhường mà mình nhận được, ca mình đã nhường xong."""
-	bat, toi_da = cai_dat_bp(cd, hs.bo_phan)
+	bat = cai_dat_bp(cd, hs.bo_phan)[0]
 	# Ca qua nhiều tay (A nhường B, B nhường C): cả người chủ ca và người nhường gần nhất đều thấy đã có người nhận.
 	da = {r.name: r for o in ("chu_ca", "nhuong_tu") for r in cc.dong_lich({o: hs.nhan_vien, "ngay": ["between", [max(tu, hn), den]], "trang_thai": cc.DA_GUI}) if r.nhan_vien != hs.nhan_vien}
 	xong = [dict(_dang_mo(r)) for r in sorted(da.values(), key=lambda r: (str(r.ngay), str(r.gio_vao)))]
@@ -173,18 +175,18 @@ def cho_lich_toi(hs, cd, tu, den, hn):
 		nghi = _nghi(hn, d1, [hs.nhan_vien]).get(hs.nhan_vien) or []
 		for r in mo:
 			moi = dict(r, ma=r.name)
-			if not ly_do_khong_nhan(moi, lich, nghi, toi_da):
-				ra.append(dict(_dang_mo(r), gio_sau=chu_gio(phut_tuan(lich, r.ngay) + phut_lam(moi)), gio_toi_da=toi_da))
+			if not ly_do_khong_nhan(moi, lich, nghi):
+				ra.append(dict(_dang_mo(r), gio_sau=chu_gio(phut_tuan(lich, r.ngay) + phut_lam(moi))))
 	return {"tu_lo": 1, "ca_moi": ra, "da_nhuong": xong}
 
 
-def nguoi_nhan_duoc(r, toi_da):
+def nguoi_nhan_duoc(r):
 	"""Đồng nghiệp cùng bộ phận nhận được ca đang nhường, người ít giờ tuần đó đứng trước."""
 	nv = [n for n in cc._nhan_vien_bp(r.bo_phan) if n["nhan_vien"] != r.nhan_vien]
 	ma = [n["nhan_vien"] for n in nv]
 	bd = cc.dau_tuan(r.ngay)
 	lich, nghi = _lich(ma, bd, bd + datetime.timedelta(days=6)), _nghi(cc.ngay(r.ngay), cc.ngay(r.ngay), ma)
-	ds = [n for n in nv if not ly_do_khong_nhan(dict(r, ma=r.name), lich[n["nhan_vien"]], nghi.get(n["nhan_vien"]), toi_da)]
+	ds = [n for n in nv if not ly_do_khong_nhan(dict(r, ma=r.name), lich[n["nhan_vien"]], nghi.get(n["nhan_vien"]))]
 	return sorted(ds, key=lambda n: (phut_tuan(lich[n["nhan_vien"]], r.ngay), n["ho_ten"]))
 
 
@@ -223,8 +225,7 @@ def _toi_bat():
 	if not hs:
 		frappe.throw("Tài khoản này chưa nối với hồ sơ nhân viên.")
 	cd = cc._cd()
-	bat, toi_da = cai_dat_bp(cd, hs.bo_phan)
-	return hs, cd, bat, toi_da
+	return hs, cd, cai_dat_bp(cd, hs.bo_phan)[0]
 
 
 def _doc_khoa(ma):
@@ -242,7 +243,7 @@ def _ghi_vet(ma, chu):
 @frappe.whitelist(methods=["POST"])
 def nhan_ca(ngay_ca=None, k=None):
 	"""Nhận một ca còn thiếu người: vào lịch luôn (Đã gửi), không chờ duyệt. Khoá bộ phận rồi mới đếm chỗ."""
-	hs, cd, bat, toi_da = _toi_bat()
+	hs, cd, bat = _toi_bat()
 	if not bat or not cd["dang_ky_ca"]:
 		frappe.throw("Bộ phận của bạn chưa mở tự nhận ca. Hỏi người phụ trách.")
 	d = cc.ngay(ngay_ca)
@@ -256,7 +257,7 @@ def nhan_ca(ngay_ca=None, k=None):
 	if so_dung_ca(d, hs.bo_phan, c["ma"], o["diem"]) >= cc.so_nguoi_ca(cd, hs.bo_phan, c)[1]:
 		frappe.throw("Ca này đã đủ người. Chọn ca khác.")
 	moi = {"ngay": d, "gio_vao": c["vao"], "gio_ra": c["ra"], "nghi_giua": c["nghi_giua"]}
-	loi = ly_do_khong_nhan(moi, _lich_khoa(hs.nhan_vien, d), _nghi(d, d, [hs.nhan_vien]).get(hs.nhan_vien), toi_da)
+	loi = ly_do_khong_nhan(moi, _lich_khoa(hs.nhan_vien, d), _nghi(d, d, [hs.nhan_vien]).get(hs.nhan_vien))
 	if loi:
 		frappe.throw(loi)
 	# Đăng ký cũ của đúng ca này (gửi trước khi bộ phận bật tự lo lịch) nay vào lịch thì bỏ, không để hai dòng.
@@ -270,7 +271,7 @@ def nhan_ca(ngay_ca=None, k=None):
 @frappe.whitelist(methods=["POST"])
 def nhuong_ca(ma=None):
 	"""Nhường một ca của mình: ca vẫn là của mình tới khi có người nhận. Báo đồng nghiệp nhận được."""
-	hs, cd, bat, toi_da = _toi_bat()
+	hs, cd, bat = _toi_bat()
 	if not bat:
 		frappe.throw("Bộ phận của bạn chưa mở nhường ca. Dùng Nhờ làm thay hoặc hỏi người phụ trách.")
 	r = _doc_khoa(ma)
@@ -281,7 +282,7 @@ def nhuong_ca(ma=None):
 	loi = ly_do_khong_nhuong(r, cc._bay_gio(), _co_don(r.name))
 	if loi:
 		frappe.throw(loi)
-	ds = nguoi_nhan_duoc(r, toi_da)
+	ds = nguoi_nhan_duoc(r)
 	if r.nhuong_luc:
 		return {"moi": len(ds)}
 	frappe.db.set_value(cc.DT_LICH, r.name, {"nhuong_luc": cc._bay_gio(), "nhuong_bao": 0 if ds else 1})
@@ -289,7 +290,7 @@ def nhuong_ca(ma=None):
 	if ds:
 		_bao(_tai_khoan([n["nhan_vien"] for n in ds]), "Có ca đang nhường", "%s nhường %s. Ai bấm nhận trước thì ca chuyển sang người đó." % (hs.ho_ten, _chu_ca(r)), "/bep/lich-lam-viec", "nhuong-%s" % r.name)
 	else:
-		_bao_phu_trach(cd, r, "Không có ai trong bộ phận nhận được mà không thành tăng ca.")
+		_bao_phu_trach(cd, r, "Hôm đó cả bộ phận đều đã có ca hoặc nghỉ.")
 	return {"moi": len(ds)}
 
 
@@ -307,7 +308,7 @@ def thoi_nhuong(ma=None):
 @frappe.whitelist(methods=["POST"])
 def nhan_nhuong(ma=None):
 	"""Nhận ca đồng nghiệp đang nhường: ca chuyển sang mình luôn. Hai người bấm cùng lúc thì người sau được báo."""
-	hs, cd, bat, toi_da = _toi_bat()
+	hs, cd, bat = _toi_bat()
 	# Khoá bộ phận trước như nhan_ca: hai người nhận chéo ca của nhau không khoá vòng nhau.
 	bo_phan_chung.khoa(hs.bo_phan)
 	r = _doc_khoa(ma)
@@ -318,7 +319,7 @@ def nhan_nhuong(ma=None):
 	if not bat or r.bo_phan != hs.bo_phan:
 		frappe.throw("Chỉ người cùng bộ phận nhận được ca này.", frappe.PermissionError)
 	loi = ly_do_khong_nhuong(r, cc._bay_gio(), _co_don(r.name)) or \
-		ly_do_khong_nhan(dict(r, ma=r.name), _lich_khoa(hs.nhan_vien, r.ngay), _nghi(cc.ngay(r.ngay), cc.ngay(r.ngay), [hs.nhan_vien]).get(hs.nhan_vien), toi_da)
+		ly_do_khong_nhan(dict(r, ma=r.name), _lich_khoa(hs.nhan_vien, r.ngay), _nghi(cc.ngay(r.ngay), cc.ngay(r.ngay), [hs.nhan_vien]).get(hs.nhan_vien))
 	if loi:
 		frappe.throw(loi)
 	frappe.db.set_value(cc.DT_LICH, r.name, {"nhan_vien": hs.nhan_vien, "ho_ten": hs.ho_ten, "loai_nv": hs.loai_nv or "", "nhuong_luc": None, "nhuong_bao": 0,

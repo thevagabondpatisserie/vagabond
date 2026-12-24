@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1002
+- Nhân viên tự nhận ca, nhường ca
+- Lịch tự chạy mỗi tuần
+Mới: Nhân viên đủ 48 giờ trong tuần vẫn tự nhận thêm ca, miễn hôm đó chưa có ca. | Nhân viên tự nhận ca, nhường ca
+Mới: Lịch tự chạy tự chuyển người từ ca dư sang ca trống, người phụ trách không phải dời tay. | Lịch tự chạy mỗi tuần
+
 ## v1001
 - Chức danh trong từng bộ phận
 - Chức danh, giờ làm, bảo hiểm và thực tập trên phiếu onboard

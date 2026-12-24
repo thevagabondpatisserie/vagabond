@@ -933,21 +933,22 @@ Từ khoá: đăng ký ca, chọn ca, ca muốn làm, đăng ký lịch, nhận 
 - Ngày đã được duyệt nghỉ hoặc ca trùng giờ với lịch đã có thì không đăng ký được.
 
 ## Nhân viên tự nhận ca, nhường ca
-Từ khoá: tự lo lịch, tự nhận ca, nhận ca, nhường ca, thôi nhường, đổi người, bận đột xuất, giờ tối đa tuần
+Từ khoá: tự lo lịch, tự nhận ca, nhận ca, nhường ca, thôi nhường, đổi người, bận đột xuất, giờ chuẩn tuần, đủ 48 giờ, nhận thêm ca
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Nhân viên bộ phận đã bật; Kế toán, giám đốc bật | Của tôi, Đăng ký ca (/dang-ky-ca), Lịch làm việc (/lich-lam-viec) | [[Nhận ca]], [[Nhường ca]] |
 
 **Các bước**
-1. Mở Cài đặt nhân sự, mục Bộ phận và người phụ trách, chọn bộ phận, bật Nhân viên tự lo lịch, ghi Giờ tối đa mỗi người một tuần rồi lưu. Mặc định là tắt.
+1. Mở Cài đặt nhân sự, mục Bộ phận và người phụ trách, chọn bộ phận, bật Nhân viên tự lo lịch, ghi Giờ chuẩn mỗi người một tuần rồi lưu. Mặc định là tắt.
 2. Thiếu người: nhân viên mở Đăng ký ca, bấm [[Nhận ca]] ở ca còn thiếu. Ca vào Lịch làm việc ngay, không chờ duyệt.
 3. Bận: mở Lịch làm việc, chạm ca, bấm [[Nhường ca]]. Đồng nghiệp cùng bộ phận nhận được sẽ có tin báo.
 4. Ai bấm nhận trước thì ca chuyển sang người đó, người nhường được báo lại.
 
 **Lưu ý**
 - Chưa có người nhận thì ca vẫn là của người nhường, vẫn phải đi làm. Đổi ý thì bấm [[Thôi nhường ca]].
-- Chỉ người hôm đó chưa có ca, không nghỉ và chưa quá giờ tối đa trong tuần mới nhận được, nên nhường ca không thành tăng ca.
+- Chỉ người hôm đó chưa có ca và không nghỉ mới nhận được.
+- Từ v1002, đủ 48 giờ vẫn nhận thêm được. Ca đó tính công như ca thường, chưa tự nhân hệ số tăng ca.
 - Còn dưới 24 giờ mà chưa ai nhận thì người phụ trách được báo.
 - Người đã được duyệt nghỉ không tính là đứng ca: ca lại hiện còn thiếu để người khác nhận.
 - Ca chưa khai số người cần thì hiện Quản lý xếp, không tự nhận được.
@@ -986,7 +987,8 @@ Từ khoá: lịch tự chạy, tự lặp lịch, tự gửi lịch, tự nhắ
 
 **Lưu ý**
 - Đủ người thì người phụ trách không nhận tin nào.
-- Lặp lịch bỏ qua ngày đã duyệt nghỉ, ngày đã có ca, ca đã đủ người và ca quá giờ tối đa tuần. Ca đã nhường lặp cho người chủ ca đầu tiên.
+- Lặp lịch bỏ qua ngày đã duyệt nghỉ, ngày đã có ca, ca đã đủ người và ca quá giờ chuẩn tuần. Ca đã nhường lặp cho người chủ ca đầu tiên.
+- Từ v1002: khi lặp lịch, ca trống được chuyển người từ ca dư sang, số ca mỗi người giữ nguyên. Ca xếp tay không bị chuyển.
 - Trước giờ gửi vẫn sửa tay được ở Xếp lịch. Bật sau giờ gửi của tuần này thì chạy từ tuần sau.
 - Chỉ báo thiếu ở ca và điểm bộ phận có người làm tuần trước hoặc tuần này.
 

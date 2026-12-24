@@ -18,6 +18,7 @@ DT = "Vagabond Tuan Lich"
 BUOC = ("lap", "nhac", "moi", "gui")
 TEN_BUOC = {"lap": "Lặp lịch tuần trước", "nhac": "Nhắc người chưa có ca", "moi": "Mời người còn rảnh", "gui": "Gửi lịch"}
 GIO_MOI = 18
+NGHI_GIUA_CA = 12   # giờ nghỉ tối thiểu nên có giữa hai ca khi máy chọn người dời ca
 TOAN_TG = "Toàn thời gian"
 DU_NGUOI = "Ca này đã đủ người hoặc đã qua. Mở lại màn để xem chỗ còn thiếu."
 
@@ -95,18 +96,17 @@ def cho_trong(cd, bo_phan, tuan):
 
 def nguoi_ranh(cd, bo_phan, tuan, ds_cho):
 	"""([người, số giờ đã có, các chỗ nhận được]) của bộ phận, người ít giờ đứng trước. Cùng luật với tự nhận ca:
-	hôm đó chưa có ca, không nghỉ, không quá giờ tối đa tuần."""
+	hôm đó chưa có ca, không nghỉ. Không chặn theo giờ tuần (v1002)."""
 	nv = cc._nhan_vien_bp(bo_phan)
 	ma = [n["nhan_vien"] for n in nv]
 	den = tuan + datetime.timedelta(days=6)
 	lich, nghi = tl._lich(ma, tuan, den), tl._nghi(tuan, den, ma)
-	toi_da = tl.cai_dat_bp(cd, bo_phan)[1]
 	ra = []
 	for n in nv:
 		cua = lich[n["nhan_vien"]]
 		ra.append({"nhan_vien": n["nhan_vien"], "ho_ten": n["ho_ten"], "loai_nv": n["loai_nv"], "phut": tl.phut_tuan(cua, tuan),
 			"co_ca": any(tuan <= cc.ngay(r["ngay"]) <= den for r in cua),
-			"nhan_duoc": [x for x in ds_cho if not tl.ly_do_khong_nhan(x, cua, nghi.get(n["nhan_vien"]), toi_da)]})
+			"nhan_duoc": [x for x in ds_cho if not tl.ly_do_khong_nhan(x, cua, nghi.get(n["nhan_vien"]))]})
 	return sorted(ra, key=lambda x: (x["phut"], x["ho_ten"]))
 
 
@@ -170,12 +170,12 @@ def cho_xep_lich(cd, ds_xem, ds_duoc, tuan, diem, pv):
 
 def _lap(cd, bo_phan, tuan):
 	"""Người toàn thời gian lặp lại lịch tuần trước thành Nháp. Ca đã nhường thì lặp cho người chủ ca đầu tiên.
-	Ngày đã có ca, đã duyệt nghỉ, ca đã đủ người, không còn dùng hoặc quá giờ tối đa thì bỏ. Trả (số ca đã lặp, tin phải báo)."""
+	Ngày đã có ca, đã duyệt nghỉ, ca đã đủ người, không còn dùng hoặc quá giờ chuẩn tuần thì bỏ. Rồi dời ca chỗ dư sang chỗ trống (_can_bang). Trả (số ca đã lặp, tin phải báo)."""
 	nv = {n["nhan_vien"]: frappe._dict(n) for n in cc._nhan_vien_bp(bo_phan) if n["loai_nv"] == TOAN_TG}
 	khai, lc = {c["ma"]: c for c in cd["ca"]}, cc.lua_chon_dang_ky(cd, bo_phan)
 	toi_da, mot = tl.cai_dat_bp(cd, bo_phan)[1], datetime.timedelta(days=7)
 	nghi = tl._nghi(tuan, tuan + datetime.timedelta(days=6), list(nv))
-	n = 0
+	da_lap = []
 	for r in cc.dong_lich({"bo_phan": bo_phan, "ngay": ["between", [tuan - mot, tuan - datetime.timedelta(days=1)]], "trang_thai": ["in", [cc.NHAP, cc.DA_GUI]], "phat_sinh": 0}):
 		ai = nv.get(r.chu_ca or r.nhuong_tu or r.nhan_vien)
 		if not ai or not any(o["ca"] == r.ca and (not r.diem or o["diem"] == r.diem) for o in lc):
@@ -191,9 +191,42 @@ def _lap(cd, bo_phan, tuan):
 			continue
 		if het and tl.so_dung_ca(d, bo_phan, c["ma"], r.diem) >= het:
 			continue
-		cc.dong_moi(d, ai, c, r.diem, cc.NHAP)
-		n += 1
-	return n, []
+		da_lap.append({"ma": cc.dong_moi(d, ai, c, r.diem, cc.NHAP).name, "ngay": d, "ai": ai, "ca": c["ma"], "diem": r.diem or ""})
+	_can_bang(cd, bo_phan, tuan, da_lap, nghi, toi_da)
+	return len(da_lap), []
+
+
+def nghi_ngan(x, ds):
+	"""THUẦN: nhận chỗ x thì có hai ca cách nhau dưới NGHI_GIUA_CA giờ không (đóng cửa tối, mở cửa sáng hôm sau)."""
+	a, b = cc.khung_ca(x["ngay"], x["gio_vao"], x["gio_ra"])
+	for r in ds:
+		c, d = cc.khung_ca(r["ngay"], r["gio_vao"], r["gio_ra"]) if not r.get("nghi_ca") else (None, None)
+		if c and max(a - d, c - b) < datetime.timedelta(hours=NGHI_GIUA_CA):
+			return True
+	return False
+
+
+def _can_bang(cd, bo_phan, tuan, da_lap, nghi, toi_da):
+	"""v1002 (anh Việt 24/12/2026: "Lại còn bắt quản lý đi dời 2 ca nữa"): ca trống mà ca khác dư người thì
+	chuyển một người từ ca dư sang. Chỉ đụng dòng Nháp máy vừa lặp trong lượt này, không đụng ca xếp tay; cùng
+	điểm, vẫn đúng luật nhận ca nên không ai thêm giờ. Ưu tiên người không phải làm hai ca sát nhau, cùng loại
+	ca, ngày gần nhất. Không ai chuyển được thì để trống cho nhân viên tự nhận."""
+	khai = {c["ma"]: c for c in cd["ca"]}
+	for x in cho_trong(cd, bo_phan, tuan):
+		d = cc.ngay(x["ngay"])
+		for _i in range(x["thieu"]):
+			ung = []
+			for y in da_lap:
+				if y["diem"] != x["diem"] or tl.so_dung_ca(y["ngay"], bo_phan, y["ca"], y["diem"]) <= cc.so_nguoi_ca(cd, bo_phan, khai[y["ca"]])[0]:
+					continue
+				lich = [r for r in tl._lich_khoa(y["ai"].nhan_vien, d) if r.get("ma") != y["ma"]]
+				if not tl.ly_do_khong_nhan(x, lich, nghi.get(y["ai"].nhan_vien), toi_da):
+					ung.append(((nghi_ngan(x, lich), y["ca"] != x["ca"], abs((y["ngay"] - d).days), str(y["ngay"]), y["ai"].nhan_vien), y))
+			if not ung:
+				break
+			y = min(ung, key=lambda u: u[0])[1]
+			frappe.delete_doc(cc.DT_LICH, y["ma"], ignore_permissions=True, force=True)
+			y.update({"ma": cc.dong_moi(d, y["ai"], khai[x["ca"]], x["diem"], cc.NHAP).name, "ngay": d, "ca": x["ca"]})
 
 
 def _nhac(cd, bo_phan, tuan):
@@ -306,7 +339,7 @@ def xep_vao(bo_phan=None, ngay_ca=None, ca=None, diem=None, nhan_vien=None):
 		frappe.throw(DU_NGUOI)
 	if nhan_vien not in [n["nhan_vien"] for n in cc._nhan_vien_bp(bo_phan)]:
 		frappe.throw("Người này không thuộc bộ phận của ca.")
-	loi = tl.ly_do_khong_nhan(x, tl._lich_khoa(nhan_vien, d), tl._nghi(d, d, [nhan_vien]).get(nhan_vien), tl.cai_dat_bp(cd, bo_phan)[1])
+	loi = tl.ly_do_khong_nhan(x, tl._lich_khoa(nhan_vien, d), tl._nghi(d, d, [nhan_vien]).get(nhan_vien))
 	if loi:
 		frappe.throw(loi.replace("Bạn đã", "Người này đã").replace("bạn đã", "người này đã").replace("bạn", "người này"))
 	ma = cc._xep_them(str(d), ca, nhan_vien, diem)["ma"]
