@@ -1054,7 +1054,7 @@ def _thu_theo_hoa_don(o, si, pid):
 
 def con_phai_thu_luc_nay(pid):
 	"""Khach con phai tra bao nhieu theo don NGAY LUC NAY, cung mot phep voi nhip dong bo. Cho man Thu tai quay
-	(v1022): don tang tien sau khi quay thu hay sau khi khach tra online thi van con phan phai thu. None khi
+	(v1024): don tang tien sau khi quay thu hay sau khi khach tra online thi van con phan phai thu. None khi
 	khong doc du o tien cua dung don do."""
 	pid = str(pid or "").strip().upper()
 	o = _don_pancake(pid) if pid else {}

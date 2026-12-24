@@ -504,7 +504,7 @@ function tdwTenDiem(kq) {
   return d ? d.ten : ((kq && kq.diem) || '');
 }
 
-/* ---------- v1022 Thu tiền ngay trong chi tiết vận đơn khách tự lấy ----------
+/* ---------- v1024 Thu tiền ngay trong chi tiết vận đơn khách tự lấy ----------
    Quầy trao bánh làm việc ở màn Vận đơn nên không thấy thẻ Thu tại quầy (anh Việt 24/12/2026).
    Khối này dùng lại đúng dữ liệu, nút và ô thu của thẻ đó; máy chủ vẫn là nơi chặn thu trùng. */
 
