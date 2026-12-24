@@ -68560,9 +68560,10 @@ function bsOSo(k, nhan, so, mauDo, khongTo) {
 async function scrBangSang() {
   vgbCss();
   frame('Việc hôm nay', '<div class="emp"><div class="e1">⏳</div><div class="e2">Đang mở bảng việc hôm nay...</div></div>');
-  var kq;
+  var kq, conMan = vgbManNay();
   try { kq = await api('vagabond.phan_tich.bang_sang', { tab: bsLoc.tab, bo_phan: bsLoc.bp, ky: bsLoc.ky }); }
   catch (e) {
+    if (!conMan()) return;
     var b0 = frame('Việc hôm nay', '<div class="emp"><div class="e1">⚠️</div><div class="e2">' +
       h(errMsg(e) || 'Không mở được bảng việc hôm nay.') + '</div>' +
       '<button class="btn gh" id="bsThuLai" style="margin-top:16px">Tải lại</button></div>');
@@ -68570,6 +68571,7 @@ async function scrBangSang() {
     if (tl) tl.onclick = function () { go(scrBangSang, true); };
     return;
   }
+  if (!conMan()) return;
   bsLoc.tab = kq.tab;
   var ds = kq.ds || [];
   var tenBp = kq.ten_bo_phan || {};
@@ -68657,7 +68659,7 @@ async function scrBangSang() {
       }).join('') : '') + '</div>';
   }
 
-  var b = frame('Việc hôm nay', html, { taiLai: async function () { await bsTinhLai(); return scrBangSang(); } });
+  var b = frame('Việc hôm nay', html, { taiLai: bsTaiLaiMan });
   var oTim = b.querySelector('#bsTim');
   if (oTim) oTim.oninput = function () { bsLocDong(b, ds, oTim.value); };
   b.onclick = function (e) {
@@ -68694,6 +68696,11 @@ async function scrBangSang() {
   };
 }
 
+async function bsTaiLaiMan() {
+  var conMan = vgbManNay();
+  await bsTinhLai();
+  if (conMan()) return scrBangSang();
+}
 async function bsTinhLai() {
   try {
     var r = await api('vagabond.phan_tich.tinh_lai', {});
@@ -84866,8 +84873,11 @@ async function btmTaiLai() {
   var man = S.stack[S.stack.length - 1], bt = BTM;
   if (!bt) return render();
   if (!await btmChoLuu()) return toast('Bản nháp chưa lưu được nên chưa tải lại, để khỏi mất chỗ vừa sửa. Kiểm tra mạng rồi thử lại.', 6000);
+  var truoc = JSON.stringify(bt.d.nhap);
   var kq = await api('vagabond.bien_tap_menu.mo', { diem: bt.d.diem });
-  if (S.stack[S.stack.length - 1] !== man || BTM !== bt || BTM_HEN || BTM_DANG_LUU) return;
+  if (S.stack[S.stack.length - 1] !== man || BTM !== bt) return;
+  /* Có sửa thêm trong lúc chờ (kể cả đã tự lưu xong) thì câu trả lời này là bản cũ: đọc lại (Codex #986). */
+  if (BTM_HEN || BTM_DANG_LUU || JSON.stringify(bt.d.nhap) !== truoc) return btmTaiLai();
   BTM = { d: kq, loi: '' };
   return render();
 }
@@ -85497,11 +85507,14 @@ async function scrTuDongHoa(giu) {
   }
   if (!giu || !TDH.d) {
     frame('Cài đặt tự động hoá', '<div class="emp"><div class="e1">⏳</div></div>');
+    var conMan = vgbManNay();
     try { TDH.d = await api('vagabond.viec_tu_dong.ds', {}); }
     catch (e) {
+      if (!conMan()) return;
       frame('Cài đặt tự động hoá', '<div class="emp"><div class="e1">⚠️</div><div class="e2">' + h(errMsg(e)) + '</div></div>');
       return;
     }
+    if (!conMan()) return;
   }
   var d = TDH.d, ds = d.viec || [];
   var dem = tdhDem(ds);
@@ -85863,11 +85876,14 @@ async function scrGomMua(giu) {
   if (!giu || !GM.d) {
     frame('Gom yêu cầu mua', '<div class="emp"><div class="e1">⏳</div></div>');
     /* Tải lại không xoá số đã sửa: chỉ bỏ số của món không còn trên màn. */
+    var conMan = vgbManNay();
     try { GM.d = await api('vagabond.gom_mua.ds', {}); GM.sua = gmGiuSua(GM.sua, GM.d); GM.hang = gmGiuSua(GM.hang, GM.d); }
     catch (e) {
+      if (!conMan()) return;
       frame('Gom yêu cầu mua', '<div class="emp"><div class="e1">⚠️</div><div class="e2">' + h(errMsg(e)) + '</div></div>');
       return;
     }
+    if (!conMan()) return;
   }
   if (gmKhoiPhucHang) { GM.hang = gmGiuSua(gmKhoiPhucHang, GM.d); gmKhoiPhucHang = null; }
   if (gmKhoiPhuc) { GM.sua = gmGiuSua(gmKhoiPhuc, GM.d); gmKhoiPhuc = null; }
@@ -88483,13 +88499,15 @@ function dcnChipLoc(d) {
 async function scrDuChi(giu) {
   /* giu: bấm mở, đóng một khối thì vẽ lại từ số đang có, không đọc lại máy chủ. */
   if (giu !== 1 || !DCN.ds) {
+  var conMan = vgbManNay();
   frame('Dự chi công nợ', '<div class="emp"><div class="e1">⏳</div></div>');
   try {
     var hai = await Promise.all([api('vagabond.du_chi.ds', {}),
       api('vagabond.lich_du_chi.lich', {}).catch(function (e) { return { loi: errMsg(e) }; })]);
     DCN.ds = hai[0]; LDC.l = hai[1];
   }
-  catch (e) { return frame('Dự chi công nợ', '<div class="emp"><div class="e1">⚠️</div><div class="e2">' + h(errMsg(e)) + '</div></div>'); }
+  catch (e) { if (!conMan()) return; return frame('Dự chi công nợ', '<div class="emp"><div class="e1">⚠️</div><div class="e2">' + h(errMsg(e)) + '</div></div>'); }
+  if (!conMan()) return;
   }
   var r = DCN.ds, lq = (LDC.l && LDC.l.quyen) || {};
   var soan = r.quyen ? r.quyen.sua : 1;
@@ -88592,8 +88610,10 @@ function scrDuChiSoan() {
 async function scrDuChiXem(giu) {
   if (!giu || !DCN.d || DCN.d.ma !== DCN.ma) {
     frame('Dự chi công nợ', '<div class="emp"><div class="e1">⏳</div></div>');
+    var conMan = vgbManNay();
     try { DCN.d = await api('vagabond.du_chi.chi_tiet', { ma: DCN.ma }); DCN.sua = dcnGiuSua(DCN.sua, DCN.d); }
-    catch (e) { return frame('Dự chi công nợ', '<div class="emp"><div class="e1">⚠️</div><div class="e2">' + h(errMsg(e)) + '</div></div>'); }
+    catch (e) { if (!conMan()) return; return frame('Dự chi công nợ', '<div class="emp"><div class="e1">⚠️</div><div class="e2">' + h(errMsg(e)) + '</div></div>'); }
+    if (!conMan()) return;
   }
   if (dcnKhoiPhuc && dcnKhoiPhuc.ma === DCN.d.ma) { DCN.sua = dcnGiuSua(dcnKhoiPhuc.sua, DCN.d); dcnKhoiPhuc = null; }
   var d = DCN.d, q = d.quyen || {};
@@ -88696,11 +88716,12 @@ async function scrDuChiXem(giu) {
 }
 
 async function dcnSoanLai() {
+  var conMan = vgbManNay();
   if (Object.keys(DCN.sua).length && !await confirmSheet('Soạn lại đợt?', 'Máy đọc lại dư nợ ERP. Số đã LƯU được giữ; số vừa gõ mà chưa bấm Lưu sẽ mất.', 'Soạn lại')) return;
   busy(1);
   try { DCN.d = await api('vagabond.du_chi.soan_lai', { ngay_dot: DCN.d.ngay_dot }); DCN.sua = {}; toast('Đã đọc lại dư nợ ERP', 4000); }
   catch (e) { toast(errMsg(e), 7000); } finally { busy(0); }
-  return scrDuChiXem(1);
+  if (conMan()) return scrDuChiXem(1);
 }
 
 async function dcnLuu(gui) {
@@ -103341,13 +103362,6 @@ function xtKhoang(ds) {
   ds.forEach(function (r) { if (!r.gio_vao || !r.gio_ra || +r.phat_sinh) return; var k = xtKhungNgay(r); a = Math.max(0, Math.min(a, Math.floor(k[0] / 60))); b = Math.max(b, Math.min(24, Math.ceil(k[1] / 60))); });
   return [a, b];
 }
-/* Nút Tải lại: màn Từng giờ vẽ từ lịch tuần đã đọc ở màn Xếp lịch, nên đọc lại lịch rồi vẽ. */
-async function xtTaiLai() {
-  var luot = ++xepLuot, kq = await api('vagabond.cham_cong.xep_lich_xem', { tuan: xepS.tuan, diem: xepS.diem, bo_phan: xepS.tat_ca ? '' : xepS.bo_phan, tat_ca: xepS.tat_ca ? 1 : 0 });
-  if (luot !== xepLuot || S.stack[S.stack.length - 1] !== scrXepNgay) return;
-  xepKq = kq;
-  return render();
-}
 function scrXepNgay() {
   var kq = xepKq, d = xepS.ngay;
   if (!kq) return go(scrXepLich, true);
@@ -103377,7 +103391,7 @@ function scrXepNgay() {
         }).join('') + '</div>';
     }).join('');
   }).join('') + '</div>' : '<div class="emp"><div class="e1">🗓️</div><div>Ngày này chưa ai có ca. Bấm Thêm người.</div></div>';
-  var k = frame('Từng giờ ' + ccDm(d), chip + dem + bang + '<div style="height:20px"></div>', { taiLai: xtTaiLai, footer: '<button type="button" class="btn" data-xtthem="1" style="min-height:48px">+ Thêm người vào ngày này</button>' });
+  var k = frame('Từng giờ ' + ccDm(d), chip + dem + bang + '<div style="height:20px"></div>', { taiLai: function () { return xtDocLai(xtMan()); }, footer: '<button type="button" class="btn" data-xtthem="1" style="min-height:48px">+ Thêm người vào ngày này</button>' });
   k.onclick = xepBam;
   var vf = k.parentNode && k.parentNode.querySelector('.vf');
   if (vf) vf.onclick = xepBam;

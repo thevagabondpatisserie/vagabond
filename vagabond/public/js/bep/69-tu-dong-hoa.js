@@ -88,11 +88,14 @@ async function scrTuDongHoa(giu) {
   }
   if (!giu || !TDH.d) {
     frame('Cài đặt tự động hoá', '<div class="emp"><div class="e1">⏳</div></div>');
+    var conMan = vgbManNay();
     try { TDH.d = await api('vagabond.viec_tu_dong.ds', {}); }
     catch (e) {
+      if (!conMan()) return;
       frame('Cài đặt tự động hoá', '<div class="emp"><div class="e1">⚠️</div><div class="e2">' + h(errMsg(e)) + '</div></div>');
       return;
     }
+    if (!conMan()) return;
   }
   var d = TDH.d, ds = d.viec || [];
   var dem = tdhDem(ds);

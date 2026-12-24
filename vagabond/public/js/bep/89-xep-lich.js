@@ -450,13 +450,6 @@ function xtKhoang(ds) {
   ds.forEach(function (r) { if (!r.gio_vao || !r.gio_ra || +r.phat_sinh) return; var k = xtKhungNgay(r); a = Math.max(0, Math.min(a, Math.floor(k[0] / 60))); b = Math.max(b, Math.min(24, Math.ceil(k[1] / 60))); });
   return [a, b];
 }
-/* Nút Tải lại: màn Từng giờ vẽ từ lịch tuần đã đọc ở màn Xếp lịch, nên đọc lại lịch rồi vẽ. */
-async function xtTaiLai() {
-  var luot = ++xepLuot, kq = await api('vagabond.cham_cong.xep_lich_xem', { tuan: xepS.tuan, diem: xepS.diem, bo_phan: xepS.tat_ca ? '' : xepS.bo_phan, tat_ca: xepS.tat_ca ? 1 : 0 });
-  if (luot !== xepLuot || S.stack[S.stack.length - 1] !== scrXepNgay) return;
-  xepKq = kq;
-  return render();
-}
 function scrXepNgay() {
   var kq = xepKq, d = xepS.ngay;
   if (!kq) return go(scrXepLich, true);
@@ -486,7 +479,7 @@ function scrXepNgay() {
         }).join('') + '</div>';
     }).join('');
   }).join('') + '</div>' : '<div class="emp"><div class="e1">🗓️</div><div>Ngày này chưa ai có ca. Bấm Thêm người.</div></div>';
-  var k = frame('Từng giờ ' + ccDm(d), chip + dem + bang + '<div style="height:20px"></div>', { taiLai: xtTaiLai, footer: '<button type="button" class="btn" data-xtthem="1" style="min-height:48px">+ Thêm người vào ngày này</button>' });
+  var k = frame('Từng giờ ' + ccDm(d), chip + dem + bang + '<div style="height:20px"></div>', { taiLai: function () { return xtDocLai(xtMan()); }, footer: '<button type="button" class="btn" data-xtthem="1" style="min-height:48px">+ Thêm người vào ngày này</button>' });
   k.onclick = xepBam;
   var vf = k.parentNode && k.parentNode.querySelector('.vf');
   if (vf) vf.onclick = xepBam;

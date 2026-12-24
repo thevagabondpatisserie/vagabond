@@ -44,6 +44,8 @@ def _tai_lai_ca_app():
 	la("Chi tiết máy đọc lại từ máy chủ", k["chi_tiet_may"], {"goi": 1, "ten": "Máy giả mới"})
 	la("Tính tiền: đọc lại giá, giữ khách đang gõ và giỏ hàng", k["tinh_tien"], {"co_o": 1, "goi": 1, "hoi": 0, "ten": "Khách giả", "mon": 1})
 	la("Tính tiền mất mạng: báo, quầy vẫn bán được bằng bản cũ", k["tinh_tien_mat_mang"], {"bao": 1, "con_cau_hinh": 1, "mon": 1})
+	la("Codex #986: đã sang màn khác thì câu trả lời về muộn không vẽ đè (Việc hôm nay, Dự chi, bảng Việc hôm nay, Cài đặt tự động hoá, Gom yêu cầu mua, danh sách Dự chi)", k["muon"], ["1 Màn khác"] * 6)
+	la("Codex #986: Biên tập menu sửa và tự lưu xong trong lúc chờ thì bản cũ về muộn không đè lên", k["bien_tap"], "mới")
 
 
 @ca("v1006 ca chốt: không màn nào tự đặt nút tải lại thứ hai trên đầu màn; cách riêng khai bằng taiLai")

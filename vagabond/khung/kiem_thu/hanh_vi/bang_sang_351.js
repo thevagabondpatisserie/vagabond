@@ -85,6 +85,7 @@ function dungMan(canh) {
        cay DOM, de getElementById tim duoc nut o chan man. */
     frame: function (t, html, opt) { khung.innerHTML = html + ((opt && opt.footer) || ''); that._frame = { t: t, opt: opt || {} }; return khung; },
     go: function (fn) { return fn(); },
+    vgbManNay: function () { return function () { return true; }; },
     vgbCss: function () {},
     api: function (duong, ts) {
       goi.push({ duong: duong, ts: JSON.parse(JSON.stringify(ts || {})) });

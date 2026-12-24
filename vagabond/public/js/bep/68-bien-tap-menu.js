@@ -395,8 +395,11 @@ async function btmTaiLai() {
   var man = S.stack[S.stack.length - 1], bt = BTM;
   if (!bt) return render();
   if (!await btmChoLuu()) return toast('Bản nháp chưa lưu được nên chưa tải lại, để khỏi mất chỗ vừa sửa. Kiểm tra mạng rồi thử lại.', 6000);
+  var truoc = JSON.stringify(bt.d.nhap);
   var kq = await api('vagabond.bien_tap_menu.mo', { diem: bt.d.diem });
-  if (S.stack[S.stack.length - 1] !== man || BTM !== bt || BTM_HEN || BTM_DANG_LUU) return;
+  if (S.stack[S.stack.length - 1] !== man || BTM !== bt) return;
+  /* Có sửa thêm trong lúc chờ (kể cả đã tự lưu xong) thì câu trả lời này là bản cũ: đọc lại (Codex #986). */
+  if (BTM_HEN || BTM_DANG_LUU || JSON.stringify(bt.d.nhap) !== truoc) return btmTaiLai();
   BTM = { d: kq, loi: '' };
   return render();
 }

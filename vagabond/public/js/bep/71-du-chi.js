@@ -316,13 +316,15 @@ function dcnChipLoc(d) {
 async function scrDuChi(giu) {
   /* giu: bấm mở, đóng một khối thì vẽ lại từ số đang có, không đọc lại máy chủ. */
   if (giu !== 1 || !DCN.ds) {
+  var conMan = vgbManNay();
   frame('Dự chi công nợ', '<div class="emp"><div class="e1">⏳</div></div>');
   try {
     var hai = await Promise.all([api('vagabond.du_chi.ds', {}),
       api('vagabond.lich_du_chi.lich', {}).catch(function (e) { return { loi: errMsg(e) }; })]);
     DCN.ds = hai[0]; LDC.l = hai[1];
   }
-  catch (e) { return frame('Dự chi công nợ', '<div class="emp"><div class="e1">⚠️</div><div class="e2">' + h(errMsg(e)) + '</div></div>'); }
+  catch (e) { if (!conMan()) return; return frame('Dự chi công nợ', '<div class="emp"><div class="e1">⚠️</div><div class="e2">' + h(errMsg(e)) + '</div></div>'); }
+  if (!conMan()) return;
   }
   var r = DCN.ds, lq = (LDC.l && LDC.l.quyen) || {};
   var soan = r.quyen ? r.quyen.sua : 1;
@@ -425,8 +427,10 @@ function scrDuChiSoan() {
 async function scrDuChiXem(giu) {
   if (!giu || !DCN.d || DCN.d.ma !== DCN.ma) {
     frame('Dự chi công nợ', '<div class="emp"><div class="e1">⏳</div></div>');
+    var conMan = vgbManNay();
     try { DCN.d = await api('vagabond.du_chi.chi_tiet', { ma: DCN.ma }); DCN.sua = dcnGiuSua(DCN.sua, DCN.d); }
-    catch (e) { return frame('Dự chi công nợ', '<div class="emp"><div class="e1">⚠️</div><div class="e2">' + h(errMsg(e)) + '</div></div>'); }
+    catch (e) { if (!conMan()) return; return frame('Dự chi công nợ', '<div class="emp"><div class="e1">⚠️</div><div class="e2">' + h(errMsg(e)) + '</div></div>'); }
+    if (!conMan()) return;
   }
   if (dcnKhoiPhuc && dcnKhoiPhuc.ma === DCN.d.ma) { DCN.sua = dcnGiuSua(dcnKhoiPhuc.sua, DCN.d); dcnKhoiPhuc = null; }
   var d = DCN.d, q = d.quyen || {};
@@ -529,11 +533,12 @@ async function scrDuChiXem(giu) {
 }
 
 async function dcnSoanLai() {
+  var conMan = vgbManNay();
   if (Object.keys(DCN.sua).length && !await confirmSheet('Soạn lại đợt?', 'Máy đọc lại dư nợ ERP. Số đã LƯU được giữ; số vừa gõ mà chưa bấm Lưu sẽ mất.', 'Soạn lại')) return;
   busy(1);
   try { DCN.d = await api('vagabond.du_chi.soan_lai', { ngay_dot: DCN.d.ngay_dot }); DCN.sua = {}; toast('Đã đọc lại dư nợ ERP', 4000); }
   catch (e) { toast(errMsg(e), 7000); } finally { busy(0); }
-  return scrDuChiXem(1);
+  if (conMan()) return scrDuChiXem(1);
 }
 
 async function dcnLuu(gui) {

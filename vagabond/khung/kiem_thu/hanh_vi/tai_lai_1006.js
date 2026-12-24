@@ -52,6 +52,7 @@ function appMoi(uiB) {
   g.fetch = function (url) {
     const m = String(url).replace(/^.*\/api\/method\//, '').split('?')[0];
     goi.push(m);
+    if (g.__giu && g.__giu[m]) return new Promise(r => { const t = g.__giu[m]; g.__giu[m] = () => { delete g.__giu[m]; r(traLoi(200, { message: t })); }; });
     if (g.__hong) return Promise.reject(new TypeError('Failed to fetch'));
     return traLoi(200, { message: m in g.__tra ? g.__tra[m] : (/get_list$/.test(m) ? [] : {}) });
   };
@@ -141,5 +142,33 @@ process.on('unhandledRejection', function () { });
   kq.tinh_tien = { co_o: a.tl.getElementById('posTen') ? 1 : 0, goi: a.goi.filter(x => /cau_hinh_ban_hang/.test(x)).length, hoi: a.g.__hoi.length, ten: a.chay('posDon.ten'), mon: a.chay('posDon.mon.length') };
   await a.hetQuay(); a.don(); a.g.__hong = true; await a.bam();
   kq.tinh_tien_mat_mang = { bao: /^Chưa tải lại được/.test(a.g.__cau.join('|')) ? 1 : 0, con_cau_hinh: a.chay('!!(CFGBH && CFGBH.diem.length)') ? 1 : 0, mon: a.chay('posDon.mon.length') };
+  /* 9. (Codex #986) Câu trả lời về muộn sau khi đã sang màn khác: không vẽ đè màn mới. */
+  const muon = async (mo, m, tra) => {
+    const x = appMoi(); x.chay('reset(function () { frame("Trang chủ", "x"); });'); x.chay(mo); await nghi(); await nghi();
+    x.g.__giu = {}; x.g.__giu[m] = tra; await x.bam();
+    const dangCho = typeof x.g.__giu[m] === 'function' ? 1 : 0;
+    x.chay('go(function () { frame("Màn khác", "<b>khác</b>"); });'); await nghi();
+    if (dangCho) x.g.__giu[m](); await nghi(); await nghi(); await nghi();
+    return dangCho + ' ' + x.chay('VGB_TD');
+  };
+  kq.muon = [
+    await muon('go(function () { frame("Việc hôm nay", "x", { taiLai: bsTaiLaiMan }); });', 'vagabond.phan_tich.tinh_lai', {}),
+    await muon('DCN.ma = "GIA"; DCN.d = { ma: "GIA", ngay_dot: "2026-12-10", dong: [] }; DCN.sua = {}; go(function () { frame("Dự chi", "x", { taiLai: dcnSoanLai }); });', 'vagabond.du_chi.soan_lai', { ma: 'GIA', ngay_dot: '2026-12-10', dong: [] }),
+    await muon('go(scrBangSang);', 'vagabond.phan_tich.bang_sang', { tab: '', ds: [] }),
+    await muon('coQuyenTdh = function () { return true; }; go(scrTuDongHoa);', 'vagabond.viec_tu_dong.ds', { viec: [] }),
+    await muon('coQuyenMua = function () { return true; }; go(scrGomMua);', 'vagabond.gom_mua.ds', { mon: [] }),
+    await muon('go(scrDuChi);', 'vagabond.du_chi.ds', { dot: [] })
+  ];
+  /* 10. (Codex #986) Biên tập menu: sửa và tự lưu xong trong lúc lượt đọc cũ còn chờ thì bản cũ không được đè lên. */
+  a = appMoi();
+  const D = mt => ({ diem: 'GIA', nhap: { mon: { M: { mo_ta: mt } } }, thay_doi: [] });
+  a.g.__d = D('cũ');
+  a.chay('BTM = { d: window.__d, loi: "" }; reset(function () { frame("Trang chủ", "x"); }); go(function () { frame("Món", "x", { taiLai: btmTaiLai }); });'); await nghi();
+  a.g.__giu = { 'vagabond.bien_tap_menu.mo': D('cũ') };
+  await a.bam();
+  a.chay('BTM.d.nhap.mon.M.mo_ta = "mới"');
+  a.g.__tra['vagabond.bien_tap_menu.mo'] = D('mới');
+  a.g.__giu['vagabond.bien_tap_menu.mo'](); await nghi(); await nghi(); await nghi();
+  kq.bien_tap = a.chay('BTM.d.nhap.mon.M.mo_ta');
   process.stdout.write(JSON.stringify(kq));
 })().catch(function (e) { process.stdout.write(JSON.stringify({ loi: String(e && e.stack || e) })); });
