@@ -140,6 +140,28 @@ async function xinMaChung(reqs, existing) {
   return ra;
 }
 
+/* Phiếu đang soạn còn mã theo hãng (bản nháp mở lại chép nguyên danh sách, không qua buildItems) thì đổi
+   ngay trên phiếu. Trả 1 khi có đổi. Người dùng gõ thêm trong lúc đọc máy chủ thì thôi, bước sau soát lại. */
+async function mcSoat(d) {
+  if (d.type !== 'Purchase' || !(d.items || []).length) return 0;
+  var hoi = function () { return d.items.map(function (it) { return { item_code: it.item_code }; }); };
+  var truoc = JSON.stringify(d.items), sau = await xinMaChung(hoi(), d.items);
+  if (!sau.some(function (r) { return r.doi; })) return 0;
+  var moi = await buildItems(hoi(), d.items);
+  if (JSON.stringify(d.items) !== truoc) return 0;
+  d.items = moi;
+  return 1;
+}
+/* Trước khi sang bước sau hay lưu. Đọc hỏng thì cho đi tiếp: máy chủ còn đổi mã lúc lưu (hang_duoc_mua.py). */
+async function mcDung(d) {
+  busy(1);
+  try {
+    if (!(await mcSoat(d))) return false;
+    toast('Có món đã gom về mã chung. Xem lại số lượng rồi bấm Tiếp tục.', 5000);
+    return true;
+  } catch (e) { return false; } finally { busy(0); }
+}
+
 async function buildItems(reqs, existing) {
   var d = S.draft;
   existing = existing || [];
@@ -558,6 +580,7 @@ function scrStep3() {
     }
   });
   ddTai(d);
+  mcSoat(d).then(function (doi) { if (doi && S.draft === d && document.getElementById('s3next')) scrStep3(); }, function () { });
   document.getElementById('s3add').onclick = function () { go(scrStep2, true); };
   var s3t = document.getElementById('s3tpl');
   if (s3t) s3t.onclick = async function () {
@@ -589,7 +612,8 @@ function scrStep3() {
       }
     } catch (err) { toast(errMsg(err), 4200); } finally { busy(0); }
   };
-  document.getElementById('s3next').onclick = function () {
+  document.getElementById('s3next').onclick = async function () {
+    if (await mcDung(d)) return scrStep3();
     if (d.items.some(function (it) { return !(it.qty > 0); })) return toast('Có món chưa nhập số lượng');
     go(scrStep4);
   };
@@ -729,6 +753,7 @@ function donDatCuaPhieu(donDat, items, donBu) {
 }
 async function saveDraft(submitIt) {
   var d = S.draft, T = d.T;
+  if (await mcDung(d)) return go(scrStep3);
   busy(1);
   try {
     var doc = {

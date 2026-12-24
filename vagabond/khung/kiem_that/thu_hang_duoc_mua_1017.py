@@ -52,6 +52,30 @@ def _an_ma():
 	dung("trỏ chính nó", _dat(w.mon, hang_duoc_mua.O_CHUNG, w.mon) != "")
 
 
+@ca("v1017 thật: phiếu xin mua nháp mang mã theo hãng, gửi đi thì về mã chung, lượng theo đơn vị kho giữ nguyên, giữ ghi chú; phiếu đã gửi, chuyển kho không bị đổi")
+def _xin_ve_chung():
+	w = _the_gioi(True)
+
+	def _xin(loai):
+		x = frappe.get_doc({"doctype": "Material Request", "material_request_type": loai, "company": w.ct, "transaction_date": today(),
+			"schedule_date": today(), "set_warehouse": w.kho, "items": [{"item_code": w.mon, "qty": sl, "uom": dvt, "conversion_factor": cf,
+				"warehouse": w.kho, "schedule_date": today(), "description": frappe.db.get_value("Item", w.mon, "item_name") + " - gấp"}
+				for sl, dvt, cf in ((2, w.h1, 1000), (3, w.h5, 500))]})
+		x.flags.ignore_permissions = True
+		return _luu(x)
+	p, ck = _xin("Purchase"), _xin("Material Issue")
+	m = _chung(w)
+	for x in (p, ck):
+		x.reload()
+		x.flags.ignore_permissions = True
+		x.submit()
+		x.reload()
+	la("về mã chung", [(d.item_code, flt(d.qty), d.uom, flt(d.stock_qty)) for d in p.items], [(m, 2.0, w.h1, 2000.0), (m, 1500.0, w.nho, 1500.0)])
+	dung("tên mới, ghi chú còn", all(d.item_name in d.description and d.description.endswith(" - gấp") for d in p.items))
+	la("phiếu không phải mua giữ mã đang tồn", {d.item_code for d in ck.items}, {w.mon})
+	la("phiếu đã gửi trước đó giữ nguyên", {d.item_code for d in frappe.get_doc("Material Request", w.yc.name).items}, {w.mon})
+
+
 @ca("v1017 thật CỔNG KẾ TOÁN: phiếu nhập mã chung, hoá đơn điện tử mang mã theo hãng: nối đúng, ghi sổ đúng tiền, đúng tài khoản, kho không đổi")
 def _so_cai():
 	w = _the_gioi(False)

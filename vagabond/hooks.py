@@ -499,6 +499,8 @@ doc_events = {
 	# (Pending -> Ordered) SAU khi da ghi so, va do la luc phai go viec ra
 	# khoi hop cua thu mua.
 	"Material Request": {
+		# v1017: xin mua mang mã theo hãng thì về mã chung, mọi cửa lập phiếu.
+		"before_validate": "vagabond.hang_duoc_mua.ve_ma_chung",
 		# v930: phiếu xin mua món hàng cân theo Kg/Gram (hang_can.py).
 		"validate": ["vagabond.he_so_chung_tu.kiem", "vagabond.hang_can.kiem"],
 		"before_submit": "vagabond.he_so_chung_tu.kiem",

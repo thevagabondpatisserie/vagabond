@@ -1237,13 +1237,10 @@ def _kho_con_lai_tu_dong(ten_hd, cac_dong, phieu):
 	lượng dùng.
 
 	v1017: dòng chưa nối mang mã theo hãng mà phiếu mang mã chung (hay ngược
-	lại) thì đổi mã dòng theo phiếu ngay ở đây, để màn so sánh, bước tách dòng
+	lại) thì đổi mã dòng theo phiếu ngay ở đây, sau khi đã biết mã nào còn lượng, để màn so sánh, bước tách dòng
 	và bước nối cùng nhìn một mã.
 	"""
-	kho = _dong_kho(phieu)
-	from vagabond.hang_duoc_mua import doi_ma_theo_phieu
-	doi_ma_theo_phieu(cac_dong, kho.values())
-	kho = _da_dung_o_hoa_don_khac(kho, ten_hd)
+	kho = _da_dung_o_hoa_don_khac(_dong_kho(phieu), ten_hd)
 	for r in kho.values():
 		r["con"] = r["con_ngoai"]
 		r["cua_to_nay"] = 0.0
@@ -1258,6 +1255,9 @@ def _kho_con_lai_tu_dong(ten_hd, cac_dong, phieu):
 		r["con_tho"] = r["con"]
 		r["con"] = max(0, r["con"])
 		ra.setdefault(r["item_code"], []).append(r)
+	from vagabond.hang_duoc_mua import doi_ma_theo_phieu
+
+	doi_ma_theo_phieu(cac_dong, kho.values())
 	return ra
 
 

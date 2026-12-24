@@ -24,6 +24,7 @@ from frappe.utils import cint, flt
 
 O_CHUNG = "vgb_ma_chung"
 
+SAI_SO = 1e-6
 TRUONG_MOI = {
 	"Item": [
 		{"fieldname": O_CHUNG, "label": "Đã gom vào mã", "fieldtype": "Link", "options": "Item",
@@ -97,23 +98,59 @@ def loi_gom(ma, dich, ngung, cha):
 def ghep_ma_phieu(dong, phieu, nhom):
 	"""Dòng hoá đơn nào phải đổi sang mã của phiếu nhập cùng nhóm. THUẦN.
 
-	dong: dòng hoá đơn; phieu: dòng phiếu nhập được chọn; nhom: {mã: mã chung}, mã không gom thì
-	là chính nó. Trả [(dòng, dòng phiếu)]. Chỉ xét dòng CHƯA nối, có mã, mà mã đó không nằm trên
-	phiếu nào đang chọn: đúng mã thì không đụng. Phiếu có vài mã cùng nhóm thì lấy dòng đúng tên
-	hàng, không có thì dòng có giá theo đơn vị kho gần nhất."""
-	co_ma = {r.get("item_code") for r in phieu}
+	dong: dòng hoá đơn; phieu: dòng phiếu nhập được chọn, `con` là lượng còn nối được theo đơn
+	vị kho (không có thì lấy số nhận); nhom: {mã: mã chung}, mã không gom thì là chính nó. Trả
+	[(dòng, dòng phiếu)]. Chỉ xét dòng CHƯA nối, có mã, mà mã đó không nằm trên phiếu nào đang
+	chọn: đúng mã thì không đụng. Phiếu có vài mã cùng nhóm: bỏ mã đã hết lượng, rồi ưu tiên
+	đúng tên hàng, đủ lượng, giá theo đơn vị kho gần nhất. Dòng trước lấy rồi thì dòng sau chỉ
+	thấy phần còn lại."""
+	con = {}
+	for r in phieu:
+		x = r.get("con")
+		con[r.get("item_code")] = con.get(r.get("item_code"), 0.0) + (
+			flt(r.get("qty")) * (flt(r.get("conversion_factor")) or 1.0) if x is None else flt(x))
+	can = lambda d: flt(d.get("qty")) * (flt(d.get("conversion_factor")) or 1.0)
+	cho = [d for d in dong if not str(d.get("purchase_receipt") or "").strip() and str(d.get("item_code") or "").strip()]
+	for d in cho:
+		if d.get("item_code") in con:
+			con[d.get("item_code")] -= can(d)
+	co_ma = set(con)
 	ra = []
-	for d in dong:
-		ma = str(d.get("item_code") or "").strip()
-		if not ma or ma in co_ma or str(d.get("purchase_receipt") or "").strip():
+	for d in cho:
+		ma = str(d.get("item_code")).strip()
+		if ma in co_ma:
 			continue
 		uv = [r for r in phieu if nhom.get(r.get("item_code"), r.get("item_code")) == nhom.get(ma, ma)]
 		if not uv:
 			continue
 		ten = _chu(d.get("ten_hang_ncc"))
 		gia = flt(d.get("rate")) / (flt(d.get("conversion_factor")) or 1.0)
-		ra.append((d, min(uv, key=lambda r: (0 if ten and _chu(r.get("vgb_hang_mua")) == ten else 1,
-			abs(flt(r.get("rate")) / (flt(r.get("conversion_factor")) or 1.0) - gia)))))
+		r = min(uv, key=lambda r: (0 if con[r.get("item_code")] > SAI_SO else 1,
+			0 if ten and _chu(r.get("vgb_hang_mua")) == ten else 1,
+			0 if con[r.get("item_code")] >= can(d) - SAI_SO else 1,
+			abs(flt(r.get("rate")) / (flt(r.get("conversion_factor")) or 1.0) - gia)))
+		con[r.get("item_code")] -= can(d)
+		ra.append((d, r))
+	return ra
+
+
+def doi_dong_xin(dong, nhom, kho, he_so):
+	"""Dòng phiếu xin mua mang mã theo hãng đổi về mã chung. THUẦN. Trả [(vị trí, {ô: giá trị})].
+
+	kho: {mã: đơn vị kho}; he_so: {(mã, đơn vị): hệ số}. Cùng đơn vị kho mới đổi. Đơn vị đang ghi
+	mà mã chung có đúng hệ số thì giữ, không thì quy ra đơn vị kho: lượng thật không đổi."""
+	ra = []
+	for i, d in enumerate(dong):
+		ma = d.get("item_code")
+		c = nhom.get(ma)
+		if not c or not kho.get(ma) or kho.get(ma) != kho.get(c):
+			continue
+		hs = flt(d.get("conversion_factor")) or flt(he_so.get((ma, d.get("uom")))) or (1.0 if d.get("uom") in (None, "", kho[ma]) else 0.0)
+		if not hs:
+			continue
+		giu = d.get("uom") == kho[c] or abs(flt(he_so.get((c, d.get("uom")))) - hs) < 1e-6
+		ra.append((i, {"item_code": c, "stock_uom": kho[c], "conversion_factor": hs} if giu else
+			{"item_code": c, "stock_uom": kho[c], "uom": kho[c], "conversion_factor": 1.0, "qty": flt(d.get("qty")) * hs}))
 	return ra
 
 
@@ -185,6 +222,28 @@ def kiem_mon(doc_, method=None):
 	loi = loi_gom(doc_.name, frappe.db.get_value("Item", dich, ["name", "disabled", O_CHUNG], as_dict=True) if dich else "", ngung, cha)
 	if loi:
 		frappe.throw(loi, title="Mã đã gom")
+
+
+def ve_ma_chung(doc_, method=None):
+	"""Hook Material Request before_validate: phiếu xin mua còn nháp mà mang mã theo hãng (bản nháp
+	cũ, Desk, phiếu máy soạn) thì đổi về mã chung. Dòng Thu mua đã duyệt thì giữ."""
+	if doc_.get("material_request_type") != "Purchase" or getattr(doc_, "_action", None) == "update_after_submit":
+		return
+	dong = [r for r in doc_.get("items") or [] if r.get("item_code") and not r.get("nguoi_duyet_dong")]
+	nhom = ma_chung_cua([r.get("item_code") for r in dong])
+	if not nhom:
+		return
+	ma = sorted(set(nhom) | set(nhom.values()))
+	mon = {i.name: i for i in frappe.get_all("Item", filters={"name": ["in", ma]}, fields=["name", "item_name", "stock_uom"], limit_page_length=0)}
+	he_so = {(u.parent, u.uom): flt(u.conversion_factor) for u in frappe.get_all("UOM Conversion Detail",
+		filters={"parent": ["in", ma], "parenttype": "Item"}, fields=["parent", "uom", "conversion_factor"], limit_page_length=0)}
+	for i, doi in doi_dong_xin(dong, nhom, {m: x.stock_uom for m, x in mon.items()}, he_so):
+		r, cu = dong[i], mon[dong[i].get("item_code")].item_name
+		moi = mon[doi["item_code"]].item_name
+		# Mô tả của app là "tên món - ghi chú": giữ ghi chú, thay tên.
+		mo_ta = str(r.get("description") or "")
+		for o, v in dict(doi, item_name=moi, description=moi + mo_ta[len(cu):] if cu and mo_ta.startswith(cu) else mo_ta).items():
+			r.set(o, v)
 
 
 def nhac_don_mua(doc_, method=None):
