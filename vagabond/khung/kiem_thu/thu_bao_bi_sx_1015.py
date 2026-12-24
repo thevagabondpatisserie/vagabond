@@ -88,3 +88,21 @@ def _hook():
 	la("lệnh", wo.index("vagabond.bao_bi_sx.lenh_dat_kho") > wo.index("vagabond.kho_san_xuat.gan_kho_nguon"), True)
 	la("phiếu", se.index("vagabond.bao_bi_sx.phieu_dat_kho") > se.index("vagabond.kho_san_xuat.gan_kho_thanh_pham"), True)
 	la("không trên *", "bao_bi_sx" in str(hooks.doc_events.get("*", "")), False)
+
+
+@ca("v1015 thiếu hộp ở kho nhận bánh: câu báo nêu đúng kho đang thiếu, không đổ cho kho bếp")
+def _cau_thieu():
+	from vagabond import kho_san_xuat as ksx
+	from vagabond import tin_kho as tk
+
+	items = [{"ma": "MON00001", "ten": "Bột thử", "can": 2, "dvt": "Gram", "kho": PASTRY_NL},
+		{"ma": "BAOBI00001", "ten": "Hộp thử", "can": 3, "dvt": "Cái", "kho": SALES}]
+	ton = {("MON00001", PASTRY_NL): 10, ("BAOBI00001", SALES): 1}
+	gia = {("MON00001", PASTRY_NL): 100, ("BAOBI00001", SALES): 100}
+	t = tk.gom_thieu_ton(items, ton, gia)
+	la("chỉ hộp thiếu, kèm kho", [(x["ten"], x["kho"]) for x in t], [("Hộp thử", SALES)])
+	cau = ksx.cau_thieu_nvl("LSX-1", t, [x["kho"] for x in t])
+	la("câu nêu kho Sales", "kho Kho Sales Thử chưa đủ" in cau, True)
+	la("không nêu kho bếp", "Pastry" in cau, False)
+	la("hai kho cùng thiếu", "Pastry - Nguyên liệu và Kho Sales Thử" in ksx.cau_thieu_nvl("LSX-1", t, [PASTRY_NL, SALES]), True)
+	la("chuỗi một kho như cũ", "kho Pastry - Nguyên liệu chưa đủ" in ksx.cau_thieu_nvl("LSX-1", t, PASTRY_NL), True)

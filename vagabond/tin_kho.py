@@ -1074,7 +1074,8 @@ def gom_thieu_ton(items, ton, gia=None):
 	"""THUẦN: dòng hàng mà kho xuất không đủ tồn (hoặc có tồn nhưng chưa có giá vốn).
 
 	items: [{"ma","ten","can","dvt","kho"}] theo đơn vị kho; ton: {(ma, kho): tồn};
-	gia: {(ma, kho): giá vốn}. Trả [{"ten","sl","dvt","ghi"}] cho dong_hang."""
+	gia: {(ma, kho): giá vốn}. Trả [{"ten","sl","dvt","ghi","kho"}] cho dong_hang (v1015 thêm "kho"
+	để câu báo nêu đúng kho thiếu khi một phiếu lấy từ hai kho)."""
 	gia = gia or {}
 	can = {}
 	for r in items or []:
@@ -1085,9 +1086,10 @@ def gom_thieu_ton(items, ton, gia=None):
 	for k, o in can.items():
 		co = flt(ton.get(k, 0))
 		if co < o["can"] - 0.0005:
-			ra.append({"ten": o["ten"], "sl": o["can"], "dvt": o["dvt"], "ghi": "kho đang có %s" % so(max(co, 0))})
+			ra.append({"ten": o["ten"], "sl": o["can"], "dvt": o["dvt"], "ghi": "kho đang có %s" % so(max(co, 0)), "kho": k[1]})
 		elif flt(gia.get(k, 0)) <= 0:
-			ra.append({"ten": o["ten"], "sl": o["can"], "dvt": o["dvt"], "ghi": "có hàng nhưng máy chưa có giá nhập, báo kế toán"})
+			ra.append({"ten": o["ten"], "sl": o["can"], "dvt": o["dvt"], "ghi": "có hàng nhưng máy chưa có giá nhập, báo kế toán",
+				"kho": k[1]})
 	return ra
 
 

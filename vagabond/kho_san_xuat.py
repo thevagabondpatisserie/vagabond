@@ -1552,9 +1552,13 @@ def cau_thieu_nvl(ten_lenh, thieu, kho):
 		" (%s)" % d["ghi"] if d.get("ghi") else "") for d in ds[:4]]
 	if len(ds) > 4:
 		dong.append("+%d món khác" % (len(ds) - 4))
+	# v1015: phiếu lấy hộp, túi ở kho nhận bánh còn nguyên liệu ở kho bếp, nên `kho` có thể là
+	# danh sách các kho đang thiếu.
+	cac = [kho] if isinstance(kho, str) or kho is None else list(kho)
+	ten = " và ".join(t for t in (tin_kho.ten_kho(k) for k in cac if k) if t)
 	return ("Chưa hoàn tất được lệnh %s: kho %s chưa đủ nguyên liệu. %s. Lệnh này chưa ghi sổ. "
 		"Bấm Gửi phiếu xin kho tổng: kho tổng giao xong thì bấm Hoàn tất lại."
-		% (ten_lenh or "", tin_kho.ten_kho(kho) or "bếp", "; ".join(dong)))
+		% (ten_lenh or "", ten or "bếp", "; ".join(dong)))
 
 
 def _loi_thieu_nvl(loi_goc, doc, ten_lenh):
@@ -1573,7 +1577,12 @@ def _loi_thieu_nvl(loi_goc, doc, ten_lenh):
 		thieu = []
 	if not thieu:
 		return
-	kho = next((r.get("s_warehouse") for r in (doc.get("items") or []) if r.get("s_warehouse")), "")
+	kho = []
+	for d in thieu:
+		if d.get("kho") and d["kho"] not in kho:
+			kho.append(d["kho"])
+	if not kho:
+		kho = [next((r.get("s_warehouse") for r in (doc.get("items") or []) if r.get("s_warehouse")), "")]
 	frappe.local.message_log = []
 	lop = type(loi_goc) if isinstance(loi_goc, frappe.ValidationError) else frappe.ValidationError
 	frappe.throw(cau_thieu_nvl(ten_lenh, thieu, kho), exc=lop, title="Kho bếp chưa đủ nguyên liệu")
