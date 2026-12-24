@@ -88,11 +88,14 @@ async function scrTuDongHoa(giu) {
   }
   if (!giu || !TDH.d) {
     frame('Cài đặt tự động hoá', '<div class="emp"><div class="e1">⏳</div></div>');
+    var conMan = vgbManNay();
     try { TDH.d = await api('vagabond.viec_tu_dong.ds', {}); }
     catch (e) {
+      if (!conMan()) return;
       frame('Cài đặt tự động hoá', '<div class="emp"><div class="e1">⚠️</div><div class="e2">' + h(errMsg(e)) + '</div></div>');
       return;
     }
+    if (!conMan()) return;
   }
   var d = TDH.d, ds = d.viec || [];
   var dem = tdhDem(ds);
@@ -116,7 +119,7 @@ async function scrTuDongHoa(giu) {
     '<span>' + tdhNhan(TDH_O.san[0], TDH_O.san[1], TDH_O.san[2]) + ' số đặt, số chuyển</span></div>' +
     '<div style="padding-bottom:10px">' + locGon([{ ten: 'Bộ phận', html: '<div class="chips">' + chips + '</div>' }]) + '</div>' +
     tdhLoc(ds, TDH.bp).map(function (x) { return tdhThe(x, d.sua); }).join('');
-  var b = frame('Cài đặt tự động hoá', html, { action: '&#8635;', onAction: function () { TDH.d = null; scrTuDongHoa(); } });
+  var b = frame('Cài đặt tự động hoá', html, { taiLai: function () { TDH.d = null; return scrTuDongHoa(); } });
   b.onclick = async function (e) {
     var c = e.target.closest('[data-tdhbp]');
     if (c) { TDH.bp = c.dataset.tdhbp; return scrTuDongHoa(1); }

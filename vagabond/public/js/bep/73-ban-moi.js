@@ -130,6 +130,7 @@ function bmBoPhan() { try { return (S && S.me && S.me.bo_phan) || ''; } catch (e
 /* Hỏi nội dung bản tin. Gọi thẳng như hien_tai: lỗi phiên ở nhịp nền không
    được bật màn đăng nhập. */
 async function bmGoi(ham, thamSo) {
+  VGB_SO_GOI++;
   var q = Object.keys(thamSo).map(function (k) { return k + '=' + encodeURIComponent(thamSo[k] == null ? '' : thamSo[k]); }).join('&');
   var r = await fetch('/api/method/vagabond.phien_ban_app.' + ham + '?' + q,
     { credentials: 'same-origin', headers: { 'Accept': 'application/json' }, cache: 'no-store' });
@@ -156,9 +157,10 @@ function banMoiGanNut(vh) {
   o.setAttribute('type', 'button');
   o.setAttribute('id', 'vgbBanMoiNut');
   bmNhanNut(o, so);
-  o.innerHTML = bmIc(BAN_MOI.so ? 'rotate-cw' : 'sparkles', 22) + '<span class="bmCham"></span>';
+  /* v1006: mũi tên tròn nay là nút Tải lại của mọi màn, nên nút bản mới luôn là hình lấp lánh. */
+  o.innerHTML = bmIc('sparkles', 22) + '<span class="bmCham"></span>';
   var truoc = null;
-  ['#vgbHome', '#vgbTl', '#vgbAct', '#vgbAcc'].some(function (c) { truoc = vh.querySelector(c); return !!truoc; });
+  ['#vgbHome', '#vgbTai', '#vgbTl', '#vgbAct', '#vgbAcc'].some(function (c) { truoc = vh.querySelector(c); return !!truoc; });
   if (truoc && truoc.parentNode === vh) vh.insertBefore(o, truoc); else vh.appendChild(o);
   o.onclick = function () { bmBamNut(); };
   return o;

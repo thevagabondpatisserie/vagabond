@@ -988,7 +988,16 @@ async function scrPosQuay() {
        hieu nham va de khach dung tai quay hieu nham (Felix 19/08/2026). */
     '<button class="btn" id="posLuu" style="flex:1;margin:0">' +
     (laApp ? '🧾 Lưu hoá đơn ' : '💰 Thu tiền ') + money(phaiThu) + ' đ</button>';
-  var b = frame('Tính tiền · ' + (posQuay.ma || ''), html, { footer: '<div style="display:flex;gap:8px">' + footer + '</div>' });
+  var b = frame('Tính tiền · ' + (posQuay.ma || ''), html, { footer: '<div style="display:flex;gap:8px">' + footer + '</div>',
+    /* Cất số đang gõ, đọc lại cấu hình bán hàng và bảng giá. Đọc xong mới thay bản đang
+       dùng: mất mạng thì quầy vẫn bán tiếp bằng bản cũ. Giỏ hàng giữ nguyên. */
+    taiLai: async function () {
+      var man = S.stack[S.stack.length - 1];
+      var c = await api('vagabond.ban_hang.cau_hinh_ban_hang', {});
+      if (S.stack[S.stack.length - 1] !== man) return;
+      CFGBH = c; CFGBH_LUC = Date.now();
+      posDoc(); return render();
+    } });
   if (!laApp && !posLaCk(posDon.pt)) veOMtc(posDon.pt, 'posMtc', 'posMtcNhan');
   posDemHomNay();
   posCaVe();

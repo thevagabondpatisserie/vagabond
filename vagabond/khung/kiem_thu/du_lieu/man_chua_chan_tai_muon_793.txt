@@ -144,7 +144,6 @@
 45-xuat-kho-them.js scrNhanDcXacNhan
 46-xuat-phuc-vu-ban.js scrXkPvNew
 46-xuat-phuc-vu-ban.js scrXkPvView
-47-bang-sang.js scrBangSang
 47-bang-sang.js scrViecGoiY
 49-tru-kho-bu.js scrTruKho
 50-so-tay.js scrSoTay
@@ -190,10 +189,6 @@
 65-bang-gia-diem.js scrBangGiaDiem
 67-hoa-hong-gioi-thieu.js scrHhgt
 68-bien-tap-menu.js scrBtmXuat
-69-tu-dong-hoa.js scrTuDongHoa
-70-gom-mua.js scrGomMua
-71-du-chi.js scrDuChi
-71-du-chi.js scrDuChiXem
 71-du-chi.js scrDuChiThem
 71-du-chi.js scrLichGoiY
 72-de-xuat-cong-thuc.js scrDxDs

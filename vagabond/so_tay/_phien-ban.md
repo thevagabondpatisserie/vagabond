@@ -19,6 +19,12 @@ Mới: Hoá đơn gộp nhiều mã vào một dòng (nến số 0, 1, 2 ghi chu
 Mới: Hoá đơn không có phí thì không còn tự sinh dòng Phí khác theo hoá đơn; tờ nháp đang dính thì lưu lại là hết. | Vì sao không nối được phiếu nhập kho vào hoá đơn
 Việc Kế toán / Thu mua: Mở lại các tờ nháp đang có dòng Phí khác theo hoá đơn mà hoá đơn gốc không ghi phí, bấm nối phiếu lại là dòng đó tự hết. | Vì sao không nối được phiếu nhập kho vào hoá đơn
 
+## v1011
+- Tải lại màn đang xem
+- Tải lại app khi có bản mới
+Mới: Màn nào cũng có nút mũi tên tròn cạnh nút Trang chủ: bấm là lấy số mới cho đúng màn đang xem, không về trang chủ. | Tải lại màn đang xem
+Mới: Nút báo có bản mới đổi sang hình lấp lánh để không lẫn với nút tải lại màn. | Tải lại app khi có bản mới
+
 ## v1010
 - Đơn Pancake cà thẻ: ghi mã chuẩn chi để máy tự điền
 - Khách của Sales trả tiền tại quầy

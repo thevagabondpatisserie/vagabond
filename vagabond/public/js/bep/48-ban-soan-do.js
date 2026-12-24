@@ -261,6 +261,14 @@ function sdLuuNgay(dangRoi) {
   };
   if (sdGhi(SD.dk, rec)) SD.daGhi = 1;
 }
+/* Nút Tải lại (01): màn đang đứng có được phần này theo dõi không, và có gì khác lúc mở không. */
+function sdDangGiu() { return !!(SD.dk && !SD.laHop && sdDinh() === SD.fn); }
+function sdDangDo() {
+  if (!sdDangGiu()) return false;
+  sdLuuNgay();
+  var c = sdChup(SD.loai, sdGoc());
+  return !!(c && c.js !== SD.nen);
+}
 function sdHen() {
   if (!SD.dk) return;
   if (SD.hen) clearTimeout(SD.hen);
