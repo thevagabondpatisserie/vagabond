@@ -2075,11 +2075,43 @@ def lich_toi(tu=None, den=None):
 		frappe.throw("Chỉ xem tối đa hai tháng một lần.")
 	cd = _cd()
 	ds = dong_lich({"nhan_vien": hs.nhan_vien, "ngay": ["between", [tu, den]], "trang_thai": ["in", [DA_GUI, CHO_DUYET]]})
+	danh_dau_da_xem([r.name for r in ds if r.trang_thai == DA_GUI])
 	from vagabond import tu_lo_lich
 	from vagabond import yeu_cau_ns as yc
 	return {"co_ho_so": 1, "dong": [_cho_man_dong(r, t, hn) for r, t in tinh_nhieu(ds, cd)], "tu": str(tu), "den": str(den),
 		"hom_nay": str(hn), "phep": yc.phep_cua(hs, hn), "yeu_cau": yc.cua_toi_ds(hs.nhan_vien),
 		"loai_yc": [{"k": k, "t": TEN_YC[k], "bat": cd["yeu_cau"][k]["bat"]} for k in LOAI_YC], **tu_lo_lich.cho_lich_toi(hs, cd, tu, den, hn)}
+
+
+def danh_dau_da_xem(ds_ma):
+	"""v1008: nhân viên mở Lịch làm việc là đã xem các ca vừa trả về, dòng nhắc ở Việc cần làm tự hết. Chỉ ghi theo
+	mã các dòng đã đọc: lịch được gửi xen giữa lúc đọc và lúc ghi thì vẫn là chưa xem (Codex #980)."""
+	if ds_ma:
+		frappe.db.sql("update `tab" + DT_LICH + "` set da_xem=1 where name in %s and ifnull(da_xem, 0)=0", (tuple(ds_ma),))
+
+
+def gom_lich_moi(ds, hn):
+	"""THUẦN: các ca đã gửi mà nhân viên chưa xem, gom mỗi tuần một dòng Việc cần làm."""
+	tuan = {}
+	for r in ds:
+		tuan.setdefault(dau_tuan(ngay(r["ngay"])), []).append(r)
+	ra = []
+	for t, ca in sorted(tuan.items()):
+		dau = min(ca, key=lambda r: (str(r["ngay"]), r["gio_vao"]))
+		ra.append({"loai": "lich_tuan", "ma": "lich-%s" % t, "nhom": "Lịch làm việc", "tt": "chua_xem", "ngay": "", "tuan": {0: "nay", 7: "sau"}.get((t - dau_tuan(hn)).days, "xa"), "tu": str(t),
+			"tieu_de": "Đã có lịch tuần %s - %s" % (t.strftime("%d/%m"), (t + datetime.timedelta(days=6)).strftime("%d/%m")),
+			"phu": "%d ca bạn chưa xem. Gần nhất: %s, %s" % (len(ca), ten_ngay(dau["ngay"]), dau["gio_vao"])})
+	return ra
+
+
+def viec_lich_moi():
+	"""Dòng "Đã có lịch tuần" ở Việc cần làm của chính người đang đăng nhập (anh Việt 24/12/2026)."""
+	hs = toi()
+	if not hs:
+		return []
+	hn = _hom_nay()
+	return gom_lich_moi(frappe.get_all(DT_LICH, filters={"nhan_vien": hs.nhan_vien, "ngay": [">=", hn], "trang_thai": DA_GUI, "phat_sinh": 0, "da_xem": 0},
+		fields=["ngay", "gio_vao"], limit_page_length=0), hn)
 
 
 @frappe.whitelist()

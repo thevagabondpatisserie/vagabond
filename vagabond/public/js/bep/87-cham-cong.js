@@ -707,6 +707,13 @@ function ccQuayVideo() {
 var llvS = { khoang: 'tuan', tt: '', nguon: 'ca' };
 var llvKq = null;
 
+/* v1008: mở từ dòng Đã có lịch tuần ở Việc cần làm: đúng tuần đó, bỏ bộ lọc cũ. */
+function llvMoTuan(k, tu) {
+  /* Luôn đọc theo ngày đầu tuần máy chủ trả: app mở qua đầu tuần thì hom_nay giữ ở máy đã cũ (Codex #980).
+     Tuần xa hơn tuần sau không có chip riêng nên không chip nào sáng. */
+  llvS = { khoang: { nay: 'tuan', sau: 'sau' }[k] || '', tt: '', nguon: 'ca', tu: String(tu || '') };
+  return go(scrLlv);
+}
 /* THUẦN: khoảng ngày của chip. */
 function llvKhoang(k, homNay) {
   var dt = ccDauTuan(homNay);
@@ -747,7 +754,7 @@ function llvChipTt(nguon, dong, yc) {
 
 async function scrLlv() {
   var hn = (llvKq && llvKq.hom_nay) || new Date().toISOString().slice(0, 10);
-  var kh = llvKhoang(llvS.khoang, hn);
+  var kh = llvS.tu ? [llvS.tu, ccCong(llvS.tu, 6)] : llvKhoang(llvS.khoang, hn);
   frame('Lịch làm việc', ccCho('Đang đọc lịch...'));
   try { llvKq = await api('vagabond.cham_cong.lich_toi', { tu: kh[0], den: kh[1] }); }
   catch (e) { var k0 = frame('Lịch làm việc', ccLoi(errMsg(e), 'data-llvthu="1"')); k0.onclick = function (ev) { if (ev.target.closest('[data-llvthu]')) go(scrLlv, true); }; return; }
@@ -810,7 +817,7 @@ function llvVe() {
 
 async function llvBam(e) {
   var t, kq = llvKq || {};
-  if ((t = e.target.closest('[data-llvkh]'))) { llvS.khoang = t.getAttribute('data-llvkh'); go(scrLlv, true); return; }
+  if ((t = e.target.closest('[data-llvkh]'))) { llvS.khoang = t.getAttribute('data-llvkh'); llvS.tu = ''; go(scrLlv, true); return; }
   if ((t = e.target.closest('[data-llvtt]'))) { llvS.tt = t.getAttribute('data-llvtt'); llvVe(); return; }
   /* Đổi nguồn thì về Tất cả: khoá trạng thái của ca và của yêu cầu khác nhau. */
   if ((t = e.target.closest('[data-llvng]'))) { var ng = t.getAttribute('data-llvng'); if (ng !== llvS.nguon) llvS.tt = ''; llvS.nguon = ng; llvVe(); return; }

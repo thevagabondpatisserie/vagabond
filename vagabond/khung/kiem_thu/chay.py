@@ -428,10 +428,12 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_ten_hang_ncc_991,
 	# v992 chặn tạo mã hàng trùng ở mọi cửa (anh Việt 23/12/2026).
 	thu_ma_trung_992,
+	# v1004 mỗi loại mã một quy tắc, máy cấp số (anh Việt 24/12/2026).
+	thu_quy_tac_ma_1004,
 	# v994 thống nhất tên, bếp, kho mặc định mã bán thành phẩm (anh Việt 23/12/2026).
 	thu_ten_btp_994,
-	# v1006 Quầy D1, bếp và kho mặc định thành phẩm, chặn Kho tổng 307 (anh Việt 24/12/2026).
-	thu_btp_thanh_pham_1006,
+	# v1009 Quầy D1, bếp và kho mặc định thành phẩm, chặn Kho tổng 307 (anh Việt 24/12/2026).
+	thu_btp_thanh_pham_1009,
 	# v693 đệm 30 giây hai hàm trang khách gọi theo nhịp (sự cố hết trần máy chủ 25/11/2026).
 	thu_bo_dem_web_693,
 	# v694 nhập kho: hỏi lại dòng chưa đánh dấu Đã đếm (giám đốc chốt 26/11/2026).
@@ -629,6 +631,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tu_lo_lich_953,
 	thu_lich_tu_chay_955,
 	thu_so_nguoi_bo_phan_976,
+	thu_can_bang_lich_1008,
+	thu_lich_moi_quyen_1008,
 	thu_tang_ca_957,
 	# v964 màn Mẫu tin Zalo: xem duyệt, gửi thử, tạo mẫu (anh Việt 22/12/2026).
 	thu_mau_zalo_964,

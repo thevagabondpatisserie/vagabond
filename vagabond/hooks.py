@@ -57,7 +57,7 @@ app_include_js = "/assets/vagabond/js/vgb_khoa_xoa.js"
 # Dat HEP tren dung mot doctype, khong phai hook rong tren "*" (quy tac 6).
 doctype_js = {
 	"Stock Entry": "public/js/san_xuat_phieu.js",
-	"Item": "public/js/san_xuat_mon.js",
+	"Item": ["public/js/san_xuat_mon.js", "public/js/ma_hang.js"],
 	"Work Order": "public/js/san_xuat_lenh.js",
 	"Purchase Order": "public/js/purchase_order.js",
 	"Sales Invoice": ["public/js/minvoice_phieu.js", "public/js/sua_pkt_tang.js"],
@@ -462,7 +462,10 @@ doc_events = {
 	# Co "Lam tuoi" chi danh cho chang BTP thanh phan. Ngay 28/08/2026 do
 	# duoc 23 tren 23 ma Banh khuon C2 mang co nay, tuc ca lo bi bat chu
 	# khong phai lo tay mot lan. Xem dau muc trong phantom.py.
-	"Item": {"validate": [
+	"Item": {
+		# v1004: số mã do máy cấp, không lấy chữ gõ ở ô Mã hàng (quy_tac_ma.py).
+		"before_naming": "vagabond.quy_tac_ma.cap_so",
+		"validate": [
 		# v994: tên BTP theo khuôn "Anh, Việt", kho mặc định theo bếp (ten_btp.py).
 		"vagabond.ten_btp.khi_luu_mon",
 		"vagabond.phantom.chan_lam_tuoi_sai_chang",
@@ -1429,7 +1432,7 @@ after_migrate.append("vagabond.tru_nvl_cong_thuc.an_kho_dich")
 after_migrate.append("vagabond.ten_hang_ncc.them_vao_mau_in")
 # v992: chỉ mục cho phép đọc mã hàng vừa sửa khi chặn mã trùng.
 after_migrate.append("vagabond.ma_trung.dung_chi_muc")
-# v1006 (anh Việt 24/12/2026): thêm lựa chọn "Quầy D1" vào ô Bếp phụ trách của Món, Nhóm hàng
+# v1009 (anh Việt 24/12/2026): thêm lựa chọn "Quầy D1" vào ô Bếp phụ trách của Món, Nhóm hàng
 # (Custom Field tạo trên Desk). Chỉ chèn lựa chọn thiếu, không đổi giá trị nào.
 after_migrate.append("vagabond.bep_phu_trach.dung")
 del _dt_ma, _cu_ma, _dt_ma_ct, _dt_tt_ct

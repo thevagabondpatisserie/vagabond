@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1006: thêm lựa chọn "Quầy D1" vào ô "Bếp phụ trách" của Món và Nhóm hàng.
+"""v1009: thêm lựa chọn "Quầy D1" vào ô "Bếp phụ trách" của Món và Nhóm hàng.
 
 Anh Việt duyệt 24/12/2026 (thống nhất mã BTP, thành phẩm): bán thành phẩm và đồ uống pha
 tại quầy D1 khai "Quầy D1" ở ô "Bếp phụ trách (ưu tiên hơn nhóm)". Ý này có từ Khải

@@ -24,7 +24,7 @@ import re
 TIEN_TO_BTP = ("BTPB", "BTPN", "NBTP")
 KHO_GOC = "Kho tổng 307 - TV"
 KHO_LAB = "Kho Lab - TV"
-# v1006: bán thành phẩm, đồ uống pha tại quầy D1 khai bếp "Quầy D1" (bep_phu_trach.py).
+# v1009: bán thành phẩm, đồ uống pha tại quầy D1 khai bếp "Quầy D1" (bep_phu_trach.py).
 KHO_D1 = "Kho D1 - TV"
 QUAY_D1 = "Quầy D1"
 
@@ -140,7 +140,7 @@ def la_thanh_pham(ma):
 
 
 def kho_goc_moi_dat(dong_moi, kho_cu):
-	"""THUẦN (v1006): dòng kho mặc định nào VỪA được đặt thành Kho tổng 307.
+	"""THUẦN (v1009): dòng kho mặc định nào VỪA được đặt thành Kho tổng 307.
 
 	dong_moi: [(công ty, kho)] trên bản đang lưu; kho_cu: {công ty: kho} của bản trước khi lưu
 	(None khi tạo mới). Dòng đã là 307 từ trước thì không tính: lưu việc khác (giá, tên) của
@@ -191,7 +191,7 @@ def _dat_kho(doc):
 
 
 def _chan_kho_goc_thanh_pham(doc):
-	"""v1006 (anh Việt duyệt 24/12/2026): thành phẩm có theo dõi tồn không nhận Kho tổng 307
+	"""v1009 (anh Việt duyệt 24/12/2026): thành phẩm có theo dõi tồn không nhận Kho tổng 307
 	làm kho mặc định. 307 là kho hàng mua về; bánh làm ra nằm ở kho thành phẩm của bếp hay
 	kho điểm bán. Chỉ chặn khi VỪA đặt 307 (tạo mới hoặc đổi sang 307), không chặn lưu việc
 	khác của mã cũ còn mang 307."""

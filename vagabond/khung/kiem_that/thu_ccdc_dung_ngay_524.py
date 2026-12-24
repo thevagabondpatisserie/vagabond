@@ -47,7 +47,7 @@ def _nhom_ccdc():
 def _mon_cu(nhom, tick=0):
 	it = frappe.new_doc("Item")
 	it.item_code = "KT525-" + frappe.generate_hash(length=9)
-	it.item_name = "Quạt đứng ca kiểm v525"
+	it.item_name = "Quạt đứng ca kiểm"
 	# Mã cũ: tạo ở nhóm khác (không tick sẵn), quản kho, rồi mới chuyển nhóm.
 	it.item_group = frappe.db.get_value("Item Group", {"is_group": 0, "name": ["!=", nhom]}, "name")
 	it.stock_uom = frappe.db.get_value("UOM", {}, "name")

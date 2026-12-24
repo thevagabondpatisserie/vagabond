@@ -10,7 +10,6 @@ không trả lời được (Codex #904):
 Dữ liệu giả, mã thử ngẫu nhiên, điểm lưu của nen.py; không đọc bản ghi thật.
 """
 
-import uuid
 
 import frappe
 
@@ -38,7 +37,7 @@ def _ngung_dung():
 		dung("ô an toàn trên Món đã dựng sau cập nhật", False)
 		return
 	_uom("Gram")
-	tag = uuid.uuid4().hex[:5].upper()
+	tag = nen.chu_thu(5).upper()
 	nl = _nhom("Nguyên vật liệu Thô", la_nhom=1)
 	nhom_nl = _nhom("KT928 Sữa " + tag, nl) if frappe.db.get_value("Item Group", nl, "is_group") else nl
 	bb = _nhom("Bao bì")
@@ -90,7 +89,7 @@ def _chep_huong_dan():
 		dung("ô an toàn trên Món đã dựng sau cập nhật", False)
 		return
 	_uom("Gram")
-	g = uuid.uuid4().hex[:6].upper()
+	g = nen.chu_thu(6).upper()
 	nhom = _nhom("Nguyên vật liệu Thô", la_nhom=1)
 	tp1 = _ma("KT931-TP1-" + g, "Bánh thử chép 1 %s" % g, nhom)
 	tp2 = _ma("KT931-TP2-" + g, "Bánh thử chép 2 %s" % g, nhom)

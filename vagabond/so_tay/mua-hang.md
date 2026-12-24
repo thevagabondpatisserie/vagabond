@@ -164,17 +164,52 @@ Cùng tính chất thì một mã, dù mua hãng nào. Hãng ghi lúc đặt mua
 2. Chỉ khác hãng hoặc quy cách: dùng mã cũ, không tạo.
 3. Thật sự khác: chọn vì sao cần mã riêng, rồi bấm [[➕ Tạo mã hàng]].
 4. Trên máy tính bàn: chọn ở ô Vì sao cần mã riêng dưới ô tên, rồi lưu lại.
+5. Không gõ số mã. Hệ thống cấp số lúc lưu, theo Mã master của nhóm hàng.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
 | Đã có mã ... đang dùng đúng tên này | Dùng mã đó. Là hàng khác thì ghi tên khác đi |
 | Đã có mã cùng loại | Dùng mã cũ, hoặc chọn vì sao cần mã riêng |
+| Tên có hãng, model, số seri, cách đóng gói | Chuyển phần đó sang ô được chỉ, xem mục "Tên mã theo từng loại hàng" |
+| Nhóm chưa khai Mã master | Chọn nhóm khác, hoặc nhờ Kế toán khai ở Nhóm hàng |
 
 **Lưu ý**
 - Tên nguyên liệu ghi loại hàng trước dấu phẩy, ví dụ "Kem sữa béo 35%". Hệ thống so phần này để tìm mã cùng loại.
 - Mã đã khoá không bị tính là trùng. Hàng mua lại thì mở lại mã cũ, đừng tạo mã mới.
-- Câu hỏi mã cùng loại chỉ hiện với nguyên liệu mua vào. Bánh, nước, bán thành phẩm chỉ bị chặn khi trùng y hệt tên.
+- Câu hỏi mã cùng loại hiện với nguyên liệu, thiết bị, khuôn khay, dụng cụ, vật tư tiêu hao, bao bì, văn phòng phẩm. Bánh, nước, bán thành phẩm chỉ bị chặn khi trùng y hệt tên.
+
+## Tên mã theo từng loại hàng: thiết bị, khuôn, dụng cụ, bao bì, văn phòng phẩm
+Từ khoá: quy tắc đặt tên mã, tên mã thiết bị, tên mã khuôn, dụng cụ, vật tư tiêu hao, bao bì, văn phòng phẩm, thương hiệu, quy cách, model, số seri
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, Thu mua | Danh mục sản phẩm; máy tính bàn: Item | [[➕ Tạo mã hàng]] |
+
+**Khuôn tên**
+| Loại hàng | Khuôn tên | Ví dụ |
+|---|---|---|
+| Thiết bị, máy móc | Loại máy, đặc điểm hoặc công suất | Tủ đông đứng 2 cánh |
+| Nội thất, đồ đặt làm | Loại đồ, chất liệu | Bàn inox |
+| Khuôn, khay | Khuôn hoặc khay, hình, kích thước | Khuôn ring 16 x 6 cm |
+| Dụng cụ | Tên dụng cụ, cỡ khi cần | Phới lồng 35 cm |
+| Vật tư tiêu hao | Tên hàng, cỡ dùng | Túi rác 50 lít |
+| Bao bì | Loại bao bì, dùng cho món nào, cỡ | Hộp bánh kem ribbon lớn |
+| Văn phòng phẩm | Tên hàng, cỡ khi cần | Bút lông dầu xanh |
+
+**Phần không vào tên thì ghi ở đâu**
+| Thông tin | Chỗ ghi |
+|---|---|
+| Hãng được mua | Ô Thương hiệu, nhiều hãng cách nhau dấu chấm phẩy |
+| Model, thông số in, cách đóng gói | Ô Quy cách |
+| Số seri | Màn Thiết bị và bảo trì |
+| Kích thước đồ đặt làm | Dòng đơn mua |
+
+**Lưu ý**
+- Khuôn, khay phải có kích thước trong tên. Bao bì theo mùa phải có năm.
+- Phụ tùng chỉ lắp được một máy thì ghi ký hiệu trong tên.
+- Mã cũ chưa đúng khuôn vẫn dùng bình thường. Chỉ khi đổi tên mới phải theo khuôn.
+- Vào 153, 242 hay tài sản vẫn do Kế toán quyết.
 
 ## Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
 Từ khoá: mua hãng nào, nhiều hãng một mã, đổi hãng, mua thêm hãng khác, tên hàng nhà cung cấp, quy cách, whipping, brand

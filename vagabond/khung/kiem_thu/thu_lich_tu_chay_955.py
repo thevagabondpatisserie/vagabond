@@ -108,6 +108,7 @@ def _lap():
 
 		def moi(d, hs, c, diem, tt):
 			them.append((str(d), hs.nhan_vien, c["ma"], diem, tt))
+			return D(name="M%d" % len(them))
 		with patch.object(cc, "_nhan_vien_bp", lambda b, chi_nv=None: NV), patch.object(cc, "dong_lich", lambda *a, **k: truoc), patch.object(cc, "dong_moi", moi), \
 				patch.object(tl, "so_dung_ca", lambda d, b, c, diem: sum(1 for t in list(xep_tay) + them if (t[0], t[2], t[3]) == (str(d), c, diem))), \
 				patch.object(tl, "_nghi", lambda *a: {"E1": ["2026-12-29"]}), \

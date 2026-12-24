@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1006 chạy THẬT: hook chặn Kho tổng 307 cho thành phẩm và bản vá bếp, kho, tắt mã BTP.
+"""v1009 chạy THẬT: hook chặn Kho tổng 307 cho thành phẩm và bản vá bếp, kho, tắt mã BTP.
 
 Câu tầng khung không trả lời được: dòng Item Default của Item thật có đi qua hook đúng như
 bản giả không (get_doc_before_save, bảng con), câu SQL đọc lệnh sản xuất, hoá đơn, công thức
@@ -30,7 +30,7 @@ def _ma(tien_to):
 
 
 def _mon(ma, ct, kho, **k):
-	d = {"doctype": "Item", "item_code": ma, "item_name": "Món thử 1006 " + ma[-5:], "item_group": _nhom_hang(),
+	d = {"doctype": "Item", "item_code": ma, "item_name": "Món thử 1009 " + ma[-5:], "item_group": _nhom_hang(),
 		"stock_uom": "Nos", "is_stock_item": 1,
 		"item_defaults": [{"company": ct, "default_warehouse": kho}] if kho else []}
 	d.update(k)
@@ -41,12 +41,12 @@ def _kho(m, ct):
 	return frappe.db.get_value("Item Default", {"parent": m, "parenttype": "Item", "company": ct}, "default_warehouse")
 
 
-@ca("v1006 lưu thành phẩm: tạo mới hay đổi sang Kho tổng 307 thì chặn; mã cũ còn 307 lưu việc khác được; hàng mua BAPK không chặn")
-def _hook_1006():
+@ca("v1009 lưu thành phẩm: tạo mới hay đổi sang Kho tổng 307 thì chặn; mã cũ còn 307 lưu việc khác được; hàng mua BAPK không chặn")
+def _hook_1009():
 	from vagabond import ten_btp as B
 
 	ct = cong_ty()
-	k307, k_khac = (_kho_rieng(ct, "1006-" + n)[0] for n in ("GOC", "TP"))
+	k307, k_khac = (_kho_rieng(ct, "1009-" + n)[0] for n in ("GOC", "TP"))
 	with patch.object(B, "KHO_GOC", k307):
 		try:
 			_luu(_mon(_ma("BAWC"), ct, k307))
@@ -66,24 +66,24 @@ def _hook_1006():
 		r = frappe.db.get_value("Item Default", {"parent": m.name, "parenttype": "Item"}, "name")
 		frappe.db.set_value("Item Default", r, "default_warehouse", k307, update_modified=False)
 		cu = frappe.get_doc("Item", m.name)
-		cu.description = "sửa mô tả thử 1006"
+		cu.description = "sửa mô tả thử 1009"
 		khong_nem("mã cũ còn 307 lưu việc khác", lambda: cu.save(ignore_permissions=True))
 		khong_nem("hàng mua BAPK giữ được kho 307", lambda: _luu(_mon(_ma("BAPK"), ct, k307)))
 
 
-@ca("v1006 bản vá: tắt mã không dùng, giữ mã còn tồn; thành phẩm không làm không bán thì bỏ 307; ô người dùng chọn giữ; execute() chỉ trên mã của ca; chạy lại không đổi gì")
-def _ban_va_1006():
+@ca("v1009 bản vá: tắt mã không dùng, giữ mã còn tồn; thành phẩm không làm không bán thì bỏ 307; ô người dùng chọn giữ; execute() chỉ trên mã của ca; chạy lại không đổi gì")
+def _ban_va_1009():
 	from vagabond import bep_phu_trach
 	from vagabond import ten_btp as B
-	from vagabond.patches import v1006_btp_thanh_pham as V
+	from vagabond.patches import v1009_btp_thanh_pham as V
 
 	ct = cong_ty()
-	k307, k_rieng = (_kho_rieng(ct, "1006-" + n)[0] for n in ("GOC2", "RIENG"))
+	k307, k_rieng = (_kho_rieng(ct, "1009-" + n)[0] for n in ("GOC2", "RIENG"))
 	tat_ko, tat_ton = _ma("BTPB"), None
 	while not tat_ton or tat_ton == tat_ko:
 		tat_ton = _ma("BTPB")
 	for m in (tat_ko, tat_ton):
-		khong_nem("dựng " + m, lambda m=m: _luu(_mon(m, ct, None, item_name="Mã thử 1006, cũ " + m[-5:])))
+		khong_nem("dựng " + m, lambda m=m: _luu(_mon(m, ct, None, item_name="Mã thử 1009, cũ " + m[-5:])))
 	frappe.db.sql("""insert into `tabBin` (name, item_code, warehouse, actual_qty, creation, modified)
 		values (%s, %s, %s, 2, now(), now())""", (frappe.generate_hash(length=10), tat_ton, k_rieng))
 	with patch.object(B, "KHO_GOC", k307):
@@ -125,5 +125,5 @@ def _ban_va_1006():
 	la("dòng mới đúng kho, công ty", _kho(ba_trong, ct), k_rieng)
 	d = frappe.get_doc("Item", ba_trong)
 	la("Item đọc được dòng mới", [(x.company, x.default_warehouse) for x in d.item_defaults], [(ct, k_rieng)])
-	d.description = "sửa mô tả thử 1006"
+	d.description = "sửa mô tả thử 1009"
 	khong_nem("lưu lại mã có dòng mới", lambda: d.save(ignore_permissions=True))

@@ -6,6 +6,8 @@ mã nào, tồn và giá vốn bị xé nhỏ. Phần lớn mã mới được t
 trùng của màn Danh mục sản phẩm không với tới. Nên phép kiểm nằm ở hook validate của Item:
 màn Danh mục, duyệt món mới, phiếu công thức, Desk, nhập hàng loạt đều đi qua.
 
+v1004: mã thuộc bảy loại hàng ngoài nguyên liệu còn phải đúng khuôn tên của loại (quy_tac_ma).
+
 Hai luật:
 1. Trùng y hệt tên với một mã đang dùng (bỏ dấu, chữ hoa, dấu câu): không lưu.
 2. Nguyên vật liệu mới CÙNG LOẠI với mã đang dùng (khác hãng, khác quy cách): phải chọn vì
@@ -70,14 +72,20 @@ def cung_loai(ten_a, ten_b):
 	return a == b or (chung >= 2 and chung >= 0.75 * min(len(a), len(b)))
 
 
-def xet(ten, ds, xet_cung_loai):
+def xet(ten, ds, xet_cung_loai, nhom=None):
 	"""So tên với các mã đang dùng. THUẦN. ds: [{"ma","ten"}].
+	nhom thuộc bảy loại hàng của quy_tac_ma (v1004) thì so theo công dụng và cỡ, chỉ với mã
+	trong các nhóm đó: nến bán lẻ và nến tiêu hao là hai mã.
 	Trả {"trung": [mã trùng y hệt tên], "gan": [mã cùng loại]}."""
 	from vagabond.danh_muc import chuan_ten
 	goc = chuan_ten(ten)
 	trung = [d for d in ds if goc and chuan_ten(d.get("ten")) == goc]
 	da = {d["ma"] for d in trung}
-	gan = [d for d in ds if d["ma"] not in da and cung_loai(ten, d.get("ten"))] if xet_cung_loai else []
+	from vagabond import quy_tac_ma
+	so = cung_loai
+	if nhom in quy_tac_ma.NHOM_AP:
+		so, ds = quy_tac_ma.cung_loai, [d for d in ds if d.get("nhom") in quy_tac_ma.NHOM_AP]
+	gan = [d for d in ds if d["ma"] not in da and so(ten, d.get("ten"))] if xet_cung_loai else []
 	gan.sort(key=lambda d: d["ma"])
 	return {"trung": trung, "gan": gan}
 
@@ -116,6 +124,12 @@ def la_nguyen_lieu(nhom):
 	return bool(frappe.db.sql(
 		"""select c.name from `tabItem Group` c join `tabItem Group` g on c.lft >= g.lft and c.rgt <= g.rgt
 		where c.name = %s and g.name in %s limit 1""", (nhom, tuple(goc))))
+
+
+def can_xet_cung_loai(nhom):
+	"""Nhóm phải hỏi "vì sao cần mã riêng": nguyên liệu (v992) và bảy loại hàng của quy_tac_ma."""
+	from vagabond.quy_tac_ma import NHOM_AP
+	return nhom in NHOM_AP or la_nguyen_lieu(nhom)
 
 
 def _dang_dung(ten, tru=None):
@@ -158,7 +172,7 @@ def tim(ten, nhom=None, tru=None):
 	"""Mã trùng và mã cùng loại của một tên sắp tạo. Chỉ đọc, không khoá."""
 	ds = [dict(r) for r in frappe.db.sql(
 		"select name as ma, item_name as ten, item_group as nhom from `tabItem` where disabled = 0", as_dict=True)]
-	return xet(ten, [d for d in ds if d["ma"] != tru], la_nguyen_lieu(nhom))
+	return xet(ten, [d for d in ds if d["ma"] != tru], can_xet_cung_loai(nhom), nhom)
 
 
 def kiem_mon(doc, method=None):
@@ -174,9 +188,14 @@ def kiem_mon(doc, method=None):
 		if not bat_lai and (cu.get("item_name") or "") == (doc.get("item_name") or ""):
 			return
 	ten = doc.get("item_name") or doc.get("item_code")
+	if moi or (cu.get("item_name") or "") != (doc.get("item_name") or ""):
+		# Bật lại mã cũ thì không soi tên: luật là ưu tiên dùng lại mã đã ngừng.
+		from vagabond import quy_tac_ma
+		quy_tac_ma.kiem_ten(doc, moi)
 	_khoa()
 	kq = xet(ten, _dang_dung(ten, doc.name if not moi else None),
-		moi and not (doc.get(O_LY_DO) or "").strip() and la_nguyen_lieu(doc.get("item_group")))
+		moi and not (doc.get(O_LY_DO) or "").strip() and can_xet_cung_loai(doc.get("item_group")),
+		doc.get("item_group"))
 	if kq["trung"]:
 		frappe.throw(cau_trung(kq["trung"]), title="Mã hàng này đã có")
 	if kq["gan"]:
