@@ -210,6 +210,44 @@ def _doi_soat():
 	la("tờ thay thế không ghi vào đơn năm cũ", ds.ke_hoach_thay_the([thay], [_don("CU", "5", "2026-02-01")])[0], [])
 
 
+@ca("v1020 đối soát: tờ thay thế sang năm sau ghi đúng ký hiệu của chính nó, chạy lại không báo xung đột")
+def _thay_xuyen_nam():
+	def thay(so_hd, ngay, kh, goc):
+		return _to(so_hd, ngay, kh, trang_thai="Thay thế", hd_goc="KH %s - So %s - Ngay 01/01/2027" % goc)
+	t1 = thay("5", "2027-01-05", "C27MPV", ("C26MPV", "100"))
+	t2 = thay("9", "2027-01-06", "C27MPV", ("C27MPV", "5"))
+	d = _don("CU", "100", "2026-12-30", "1C26MPV")
+	viec, xung = ds.ke_hoach_thay_the([t1], [d])
+	la("ghi tờ năm 2027", ([v["moi"] for v in viec], xung), (["1C27MPV 5"], []))
+	d["custom_hddt_thay_the"] = viec[0]["moi"]
+	la("chạy lại đứng yên", ds.ke_hoach_thay_the([t1], [d]), ([], []))
+	la("đời sau thay tiếp", [(v["cu"], v["moi"]) for v in ds.ke_hoach_thay_the([t1, t2], [d])[0]], [("1C27MPV 5", "1C27MPV 9")])
+	la("bảng đối soát nối đúng đơn", ds.phan_loai([t1], [d])["T-C27MPV-5"]["don"], "CU")
+	la("cùng năm giữ như cũ", [v["moi"] for v in ds.ke_hoach_thay_the([thay("101", "2026-12-31", "C26MPV", ("C26MPV", "100"))],
+		[_don("CU", "100", "2026-12-30", "1C26MPV")])[0]], ["1C26MPV 101"])
+	la("đơn thiếu ký hiệu", [v["moi"] for v in ds.ke_hoach_thay_the([t1], [_don("CU", "100", "2026-12-30")])[0]], ["C27MPV 5"])
+	la("tờ đã có số mẫu", ds.ky_hieu_ghi_thay("1C26MPV", "1C27MPV"), "1C27MPV")
+	la("cùng năm giữ nguyên cách đơn ghi", ds.ky_hieu_ghi_thay("C26MPV", "1C26MPV"), "C26MPV")
+
+
+@ca("v1020 nối tay: cộng đủ tờ gốc 2026 và tờ thay 2027, không vơ tờ trùng số khác năm")
+def _cong_to_xuyen_nam():
+	class R(dict):
+		__getattr__ = dict.get
+	to = [_to("100", "2026-12-30", "C26MPV"), _to("5", "2027-01-05", "C27MPV"), _to("5", "2026-01-02", "C26MPV"),
+		_to("100", "2027-02-01", "C27MPV"), _to("5", "2027-01-05", "C27MVO")]
+	def lay(dt, filters=None, **k):
+		return [R(t) for t in to if t["so_hd"] in filters["so_hd"][1]] if "so_hd" in filters else []
+	def ten(thay_the, kh="1C26MPV"):
+		d = R(_don("CU", "100", "2026-12-30", kh), custom_hddt_thay_the=thay_the)
+		with patch.object(ds, "frappe", NS(get_all=lay)):
+			return sorted(t["name"] for t in ds._to_cua_don(d, "1C27MPV"))
+	la("đủ hai tờ", ten("1C27MPV 5"), ["T-C26MPV-100", "T-C27MPV-5"])
+	la("đơn thiếu ký hiệu", ten("1C27MPV 5", ""), ["T-C26MPV-100", "T-C27MPV-5"])
+	la("ký hiệu gõ tay khác dải vẫn theo đơn", ten("C26TVP 5"), ["T-C26MPV-100", "T-C26MPV-5"])
+	la("chưa có tờ thay", ten(""), ["T-C26MPV-100"])
+
+
 @ca("v1020 đối soát: khoảng ngày bắc qua giao năm đọc đủ hai ký hiệu, vẫn loại dải Fabi")
 def _doi_soat_doc():
 	to = [_to("30000", "2026-12-31", "C26MPV"), _to("1", "2027-01-01", "C27MPV"), _to("7", "2027-01-01", "C27MVO")]

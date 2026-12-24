@@ -333,14 +333,26 @@ def ke_hoach_thay_the(to_thay_ds, si_ds):
 			xung_dot.append({"to": t.get("name"), "so": n, "don": ten,
 				"ly_do": "đơn đang ghi tờ thay thế %s, không ghi đè" % cu})
 			continue
-		tien_to = str(s.get("custom_hddt_ky_hieu") or "").strip() or str(t.get("ky_hieu") or "").strip()
-		moi = ("%s %s" % (tien_to, n)).strip()
+		moi = ("%s %s" % (ky_hieu_ghi_thay(s.get("custom_hddt_ky_hieu"), t.get("ky_hieu")), n)).strip()
 		viec.append({"don": ten, "cu": cu, "moi": moi, "to": t.get("name")})
 		if cu_t and theo_thay.get(cu_t):
 			theo_thay[cu_t] = [x for x in theo_thay[cu_t] if x.get("name") != ten]
 		o_thay[ten] = moi
 		theo_thay.setdefault(moi_t, []).append(s)
 	return viec, xung_dot
+
+
+def ky_hieu_ghi_thay(ky_don, ky_to):
+	"""Ký hiệu ghi kèm số tờ thay thế trên đơn. THUẦN. Luôn là ký hiệu của
+	chính TỜ THAY THẾ: tờ C27MPV 5 thay C26MPV 100 thì ghi 1C27MPV 5, không
+	mượn năm của tờ gốc (Codex #998). Đơn ghi kèm số mẫu đứng đầu mà
+	m-invoice trả thiếu thì giữ số mẫu của đơn cho đồng dạng."""
+	don, to = str(ky_don or "").strip(), str(ky_to or "").strip()
+	if not to or kh(don) == kh(to):
+		return don or to
+	if len(to) == 6 and len(don) == 7 and cung_dai(don, to):
+		return don[0] + to
+	return to
 
 
 def tien_to_con_hieu_luc(cac_to):
@@ -557,20 +569,27 @@ def _tim_don(don):
 	return d
 
 
+def cap_to_cua_don(k, so_don, ghi_thay):
+	"""Các cặp (ký hiệu, số) thuộc một đơn. THUẦN. Tờ thay thế đi theo ký hiệu
+	ghi kèm nó khi cùng dải (thay xuyên năm: gốc C26MPV, thay C27MPV); ký hiệu
+	gõ tay khác dải thì vẫn tìm theo ký hiệu của đơn như trước."""
+	cap = {(k, so(so_don))}
+	t = tach_ghi_thay_the(ghi_thay)
+	if t:
+		cap.add((t[0] if cung_dai(t[0], k) else k, t[1]))
+	return {c for c in cap if c[1]}
+
+
 def _to_cua_don(d, k_he, them=None):
 	"""Các tờ đang thuộc đơn: tờ mang số của đơn, tờ thay thế đơn đã ghi, tờ
 	đã nối tay, và tờ sắp nối (them). Đơn thiếu ký hiệu thì lấy ký hiệu đang
 	phát hành, không bao giờ "mọi dải" (bài học F1: dải Fabi trùng số)."""
 	k = kh(d.custom_hddt_ky_hieu) or kh(ky_hieu_theo_ngay(k_he, ngay_lap_don(d)))
 	ra = []
-	ds_so = [so(d.custom_hddt_so)]
-	t = tach_ghi_thay_the(d.custom_hddt_thay_the)
-	if t:
-		ds_so.append(t[1])
-	ds_so = [x for x in ds_so if x]
-	if ds_so:
-		ra += [x for x in frappe.get_all(DT_TO, filters={"loai": "Đầu ra", "so_hd": ["in", ds_so]},
-			fields=TRUONG_TO, limit_page_length=0) if kh(x.get("ky_hieu")) == k]
+	cap = cap_to_cua_don(k, d.custom_hddt_so, d.custom_hddt_thay_the)
+	if cap:
+		ra += [x for x in frappe.get_all(DT_TO, filters={"loai": "Đầu ra", "so_hd": ["in", sorted({c[1] for c in cap})]},
+			fields=TRUONG_TO, limit_page_length=0) if (kh(x.get("ky_hieu")), so(x.get("so_hd"))) in cap]
 	ra += frappe.get_all(DT_TO, filters={"vgb_don_erp": d.name}, fields=TRUONG_TO, limit_page_length=0)
 	if them:
 		ra.append(them)
