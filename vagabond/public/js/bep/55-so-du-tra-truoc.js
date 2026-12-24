@@ -307,7 +307,8 @@ async function scrSoDuNap() {
   var html = '<div class="card" style="padding:12px 13px;display:grid;gap:10px">' +
     '<div><div style="font-size:13px;font-weight:700;margin-bottom:6px">Khách <b style="color:#b3261e">*</b></div>' +
     '<button class="btn gh" id="sdtChonKh" style="margin:0;text-align:left">' +
-    (n.khach ? '👤 ' + h(n.khach.ten || n.khach.ma) + ' · ' + h(n.khach.ma) + ' (bấm để đổi)' : '🔍 Chọn khách nạp tiền') + '</button></div>' +
+    (n.khach && n.don_ev ? '👤 ' + h(n.khach.ten || n.khach.ma) + ' · khách của đơn ' + h(n.don_ev.ma)
+      : n.khach ? '👤 ' + h(n.khach.ten || n.khach.ma) + ' · ' + h(n.khach.ma) + ' (bấm để đổi)' : '🔍 Chọn khách nạp tiền') + '</button></div>' +
     '<div><div style="font-size:13px;font-weight:700;margin-bottom:6px">Số tiền <b style="color:#b3261e">*</b></div>' +
     '<input class="tin" id="sdtSoTien" inputmode="numeric" style="margin:0" placeholder="Ví dụ 50.000.000" value="' +
     (n.so_tien ? money(n.so_tien) : '') + '"></div>' +

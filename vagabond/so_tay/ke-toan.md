@@ -2129,3 +2129,26 @@ Mỗi lần Meta trừ tiền thẻ là một hồ sơ. Máy tự soát từng h
 
 Duyệt không tạo bút toán. Chi phí vào sổ ở màn Đối soát chi phí Meta như cũ. Tiền trả nợ thẻ khi ngân hàng tự trừ ngày 10 ghi ở Sao kê chưa có chứng từ (mục Sao kê chưa có chứng từ: ngân hàng tự trừ nợ thẻ tín dụng).
 
+## Ghi sổ tiền khách trả cho đơn event
+Từ khoá: đơn event, tea break, cọc event, phiếu nạp đơn event, ghi sổ tiền mặt event, quẹt thẻ event, sao kê mã EV
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán có quyền ghi sổ | Đơn event (/don-event) | [[Ghi sổ]] |
+
+Sales ghi khách đã trả trên đơn event; phiếu nằm chờ tới khi kế toán thấy tiền về rồi ghi sổ.
+
+**Các bước**
+1. Mở Việc cần làm, dòng Kế toán: đơn event có N phiếu thu chờ ghi sổ.
+2. Ở khối Thanh toán của đơn, đối chiếu két, bill thẻ hoặc sao kê, bấm [[Ghi sổ]] ở từng phiếu.
+3. Chuyển khoản theo QR: ghi ở Sao kê chưa có chứng từ, bấm [[Ghi là tiền khách trả trước]], máy gợi ý phiếu theo mã EV trong nội dung.
+4. Kiểm giá gói, tên công ty, mã số thuế xuất hoá đơn, bấm [[Đã kiểm]].
+
+**Hạch toán**
+| Nợ | Có | Khi nào |
+|---|---|---|
+| Tiền mặt hoặc ngân hàng | 131 (đúng khách) | Khi bấm Ghi sổ |
+
+**Lưu ý**
+- Ghi sổ xong, đề nghị thanh toán của đơn cộng tiền, đủ thì Đã thu. Huỷ phiếu nạp thì trừ lại.
+- Hoá đơn của đơn cấn đúng các khoản trả trước này.

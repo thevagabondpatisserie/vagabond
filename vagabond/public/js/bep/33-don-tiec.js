@@ -677,9 +677,11 @@ function evLamTuHtml(m, i) {
   var tl = Number(m.ty_le) || 0, khac = tl && !EV_CO.some(function (c) { return Math.abs(c[1] - tl) < 0.0005; });
   var t = m.tinh || {};
   return '<div style="margin-top:8px;background:#f0fdfa;border-radius:12px;padding:10px 11px">' +
-    '<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0;font-size:13.5px;line-height:1.45">Làm từ <b>' + h(m.ten_goc || '') + '</b></div>' +
-    '<button class="btn gh" data-evlamtu="' + i + '" style="margin:0;min-height:44px;padding:0 12px;flex:0 0 auto">Đổi bánh</button>' +
-    '<button class="btn gh" data-evbolamtu="' + i + '" aria-label="Bỏ làm từ món có sẵn" style="margin:0;width:44px;min-height:44px;padding:0;color:#b3261e;flex:0 0 auto">✕</button></div>' +
+    /* Chữ và nút tách hai dòng: chung một hàng thì máy 390 px ép tên bánh gốc thành cột hẹp. */
+    '<div style="font-size:14px;line-height:1.45">Làm từ <b>' + h(m.ten_goc || '') + '</b></div>' +
+    '<div style="display:flex;gap:8px;margin-top:8px">' +
+    '<button class="btn gh" data-evlamtu="' + i + '" style="margin:0;min-height:44px;flex:1">Đổi bánh gốc</button>' +
+    '<button class="btn gh" data-evbolamtu="' + i + '" style="margin:0;min-height:44px;flex:1;color:#b3261e">Bỏ làm từ món có sẵn</button></div>' +
     '<div style="font-size:13px;color:#6b7280;margin:8px 0 6px">Cỡ so với bánh gốc</div>' +
     '<div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">' +
     EV_CO.map(function (c) { return posChipNut('data-evco="' + i + '|' + c[1] + '"', c[0], Math.abs(c[1] - tl) < 0.0005, false, '#0f766e'); }).join('') +
@@ -1084,7 +1086,7 @@ function evMonHtml(mon, doiTen) {
    đổi đúng phần bộ phận cần (hộp, cỡ, nội dung in, giá) thì máy mở lại việc của bộ phận đó. */
 var EV_NUT_BP = { du_hang: 'Đủ hàng', da_dat: 'Đã đặt mua phần thiếu', da_kiem: 'Đã kiểm', da_sua_brief: 'Đã cập nhật brief',
   giao_brief: 'Giao brief thiết kế', mo_brief: 'Mở brief' };
-var EV_ICON_BP = { bep: '👩‍🍳', thu_mua: '🛒', mkt: '🎨', ke_toan: '🧾' };
+var EV_ICON_BP = { bep: '🍳', thu_mua: '🛒', mkt: '🎨', ke_toan: '🧾' };
 function evViecHtml(d) {
   var co = d.bo_phan || [];
   var dong = (d.viec || []).map(function (x) {
@@ -1110,8 +1112,8 @@ function evViecHtml(d) {
       d.nhu_cau.map(function (x) {
         return '<div style="display:flex;gap:10px;align-items:center;padding:8px 13px;border-top:1px solid #f1f5f9;min-height:52px' + (x.thieu ? ';background:#fef2f2' : '') + '">' +
           anhMon(x.anh) + '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700">' + h(x.ten) + '</div>' +
-          '<div style="font-size:13px;color:' + (x.thieu ? '#b3261e' : '#6b7280') + '">' + (x.loai === 'hop' ? 'Hộp · ' : '') + 'tồn ' + evSo(x.ton) + ' ' + h(x.dvt) + (x.thieu ? ' · thiếu ' + evSo(Math.round((x.can - x.ton) * 1000) / 1000) : '') + '</div></div>' +
-          '<div style="font-size:15px;font-weight:700;white-space:nowrap">' + evSo(x.can) + ' <span style="font-size:13px;color:#6b7280">' + h(x.dvt) + '</span></div></div>';
+          '<div style="font-size:13px;color:' + (x.thieu ? '#b3261e' : '#4b5563') + '">' + (x.loai === 'hop' ? 'Hộp · ' : '') + 'tồn ' + evSo(x.ton) + ' ' + h(x.dvt) + (x.thieu ? ' · thiếu ' + evSo(Math.round((x.can - x.ton) * 1000) / 1000) : '') + '</div></div>' +
+          '<div style="font-size:15px;font-weight:700;white-space:nowrap">' + evSo(x.can) + ' <span style="font-size:13px;color:#4b5563">' + h(x.dvt) + '</span></div></div>';
       }).join('') + '</div>';
   }
   return html;
@@ -1123,7 +1125,7 @@ function evTienHtml(d) {
   var t = d.tien || {};
   if (!t.gia_tri) return '';
   var chip = t.con <= 0 && !t.cho_ghi_so ? ['Đủ tiền', 'xanh'] : t.da_ghi_so || t.cho_ghi_so ? ['Còn phải thu', 'vang'] : t.tra_sau ? ['Trả sau hoá đơn', 'xam'] : ['Chưa thu', 'vang'];
-  var o = function (nhan, so, mau) { return '<div><div class="s1">' + nhan + '</div><div class="s2"' + (mau ? ' style="color:' + mau + '"' : '') + '>' + money(so) + '</div></div>'; };
+  var o = function (nhan, so, mau) { return '<div><div class="s1" style="color:#4b5563">' + nhan + '</div><div class="s2"' + (mau ? ' style="color:' + mau + '"' : '') + '>' + money(so) + '</div></div>'; };
   var nut = function (k, chu, gh, ma) { return '<button class="btn' + (gh ? ' gh' : '') + '" data-evbp="' + k + '"' + (ma ? ' data-ma="' + h(ma) + '"' : '') + ' style="flex:1;margin:0;min-height:44px;font-size:14px">' + h(chu) + '</button>'; };
   var html = '<div class="sec">Thanh toán</div><div class="card" style="padding:0;overflow:hidden">' +
     '<div style="display:flex;justify-content:space-between;align-items:center;padding:11px 14px 0"><b style="font-size:15px">Giá gói ' + evTien(t.gia_tri) + '</b>' +
@@ -1137,8 +1139,9 @@ function evTienHtml(d) {
   (t.nap || []).forEach(function (x) {
     html += '<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;min-height:52px;padding:8px 14px;border-top:1px solid #f1f5f9">' +
       '<div style="min-width:0"><div style="font-size:14px;font-weight:700">' + h(x.cach || 'Khách trả') + ' ' + evTien(x.so_tien) + '</div><div style="font-size:13px;color:#6b7280">' + h(x.ma) + ' · ' + h(dmy(x.ngay)) + '</div></div>' +
-      (!x.da_ghi && d.ke_toan ? '<button class="btn" data-evbp="ghi_so" data-ma="' + h(x.ma) + '" style="margin:0;min-height:44px;padding:0 14px;flex:0 0 auto;font-size:14px">Ghi sổ</button>'
-        : evChipTt({ tt: [{ k: 'n', ten: x.da_ghi ? 'Đã ghi sổ' : 'Chờ kế toán', mau: x.da_ghi ? 'xanh' : 'vang' }] }, 'n')) + '</div>';
+      evChipTt({ tt: [{ k: 'n', ten: x.da_ghi ? 'Đã ghi sổ' : 'Chờ kế toán', mau: x.da_ghi ? 'xanh' : 'vang' }] }, 'n') + '</div>' +
+      /* Nút Ghi sổ nằm dòng riêng dưới phiếu: chung hàng với chữ thì máy 390 px ép chữ thành cột hẹp. */
+      (!x.da_ghi && d.ke_toan ? '<div style="padding:0 14px 10px"><button class="btn" data-evbp="ghi_so" data-ma="' + h(x.ma) + '" style="margin:0;min-height:44px;font-size:14px">Ghi sổ phiếu ' + evTien(x.so_tien) + '</button></div>' : '');
   });
   if (d.sua) {
     html += '<div style="display:flex;gap:8px;padding:10px 14px;border-top:1px solid #f1f5f9">' +
