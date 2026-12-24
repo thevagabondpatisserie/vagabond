@@ -45,6 +45,8 @@ SO_NGAY_TRUOC_MUA = 90
 
 O_PHAN, O_BO, O_SO, O_GIU, O_DONG, O_IT = ("vgb_bb_phan", "vgb_bb_bo", "vgb_bb_so", "vgb_bb_giu", "vgb_bb_dong",
 	"vgb_bb_it_nhat")
+# Có người đã lưu khung Thông tin mua, kể cả lưu trống: từ đó không điền lại số mùa trước.
+O_DA_KHAI = "vgb_bb_da_khai"
 O_DAN, O_GIAO, O_VUONG, O_VUONG_GHI = "vgb_dan_ncc", "vgb_giao_cho", "vgb_vuong", "vgb_vuong_ghi"
 # khoá trên màn -> ô trên Item
 O_ITEM = {"phan": O_PHAN, "bo": O_BO, "so": O_SO, "giu": O_GIU, "dong": O_DONG, "ngay": "lead_time_days", "it_nhat": O_IT}
@@ -74,6 +76,8 @@ TRUONG_MOI = {
 			"options": "\n" + "\n".join(DONG_THUNG), "insert_after": O_GIU, "depends_on": _CHI_BAO_BI},
 		{"fieldname": O_IT, "label": "Đặt ít nhất", "fieldtype": "Float", "insert_after": O_DONG, "depends_on": _CHI_BAO_BI,
 			"description": "Theo đơn vị kho. Chỉ nhắc ở Gom yêu cầu mua, không chặn đơn mua."},
+		{"fieldname": O_DA_KHAI, "label": "Đã khai thông tin mua", "fieldtype": "Check", "insert_after": O_IT, "hidden": 1,
+			"read_only": 1, "no_copy": 1},
 	],
 	"Purchase Order Item": _o_dong(0),
 	"Purchase Receipt Item": _o_dong(1),
@@ -355,7 +359,7 @@ def _doc_ma(cac_ma):
 	if not cac_ma:
 		return {}
 	return {r.name: r for r in frappe.get_all("Item", filters={"name": ["in", list(cac_ma)]},
-		fields=["name", "item_name", "item_group", "stock_uom"] + list(O_ITEM.values()), limit_page_length=0)}
+		fields=["name", "item_name", "item_group", "stock_uom", O_DA_KHAI] + list(O_ITEM.values()), limit_page_length=0)}
 
 
 def _ra_man(r):
@@ -389,8 +393,10 @@ def xem(item_code):
 	if not r or r.item_group != NHOM:
 		frappe.throw("Mã này không thuộc nhóm %s." % NHOM)
 	co = _ra_man(r)
-	# Mã đã khai thì ô trống là do người khai bỏ trống, không điền lại số mùa trước lên đó.
-	gy = {} if any(r.get(o) for o in (O_PHAN, O_BO, O_GIU, O_DONG, O_IT)) else goi_y(r.item_name, r.name)
+	# Mã đã khai thì ô trống là do người khai bỏ trống, không điền lại số mùa trước lên đó. Khai trên
+	# Desk không có dấu O_DA_KHAI nên vẫn xét thêm các ô.
+	da_khai = cint(r.get(O_DA_KHAI)) or any(r.get(o) for o in (O_PHAN, O_BO, O_SO, O_GIU, O_DONG, O_IT))
+	gy = {} if da_khai else goi_y(r.item_name, r.name)
 	them = {k: gy[k] for k in co if not co[k] and gy.get(k)}
 	return {"ma": r.name, "ten": r.item_name, "dvt": r.stock_uom, "v": dict(co, **them),
 		"tu": gy["tu"] if them else "", "cai": cai_dat()}
@@ -409,11 +415,12 @@ def luu(item_code, bao_bi):
 	if loi:
 		frappe.throw(loi)
 	if o:
-		cu = frappe.db.get_value("Item", item_code, list(o), as_dict=True)
+		cu = frappe.db.get_value("Item", item_code, list(o) + [O_DA_KHAI], as_dict=True)
 		doi = {k: v for k, v in o.items() if (cu.get(k) or (0 if isinstance(v, (int, float)) else "")) != v}
+		if doi or not cint(cu.get(O_DA_KHAI)):
+			# Gói riêng: set_value tự thêm modified, modified_by vào gói truyền vào.
+			frappe.db.set_value("Item", item_code, dict(doi, **{O_DA_KHAI: 1}))
 		if doi:
-			# Bản sao: set_value tự thêm modified, modified_by vào gói truyền vào.
-			frappe.db.set_value("Item", item_code, dict(doi))
 			nhan = {f["fieldname"]: f["label"] for f in TRUONG_MOI["Item"]}
 			nhan["lead_time_days"] = "Làm mất mấy ngày"
 			frappe.get_doc("Item", item_code).add_comment("Info", "Sửa thông tin mua bao bì: " + frappe.utils.escape_html(
@@ -426,7 +433,7 @@ def khai_cho_ma_moi(bao_bi):
 	o, loi = doc_khai(bao_bi or {}, _ma_bo_phan())
 	if loi:
 		frappe.throw(loi)
-	return o
+	return dict(o, **{O_DA_KHAI: 1}) if o else o
 
 
 # ------------------------------------------------------------ đặt hàng

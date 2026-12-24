@@ -92,6 +92,18 @@ def _ma():
 	la("đúng hai ô", (sau[bb.O_GIU], flt(sau[bb.O_IT])), (w.bp[1], 0))
 	la("ô khác giữ nguyên", {k: sau[k] for k in truoc}, dict(truoc))
 	dung("có vết", frappe.db.exists("Comment", {"reference_doctype": "Item", "reference_name": cu, "content": ["like", "%thông tin mua%"]}))
+	# Xoá hết rồi lưu là ý của người khai: mở lại không được chép mùa trước đè lên.
+	trong = {"phan": "", "bo": "", "so": 0, "giu": "", "dong": "", "ngay": 0, "it_nhat": 0}
+	chua = _mon(w, "Hộp con %s Tết 2092" % w.chu)
+	la("mã chưa khai thì gợi ý, chưa lưu gì", (bb.xem(chua)["tu"], bb.xem(chua)["v"]["ngay"], frappe.db.get_value("Item", chua, bb.O_DA_KHAI)), (ten, 30, 0))
+	bb.luu(chua, json.dumps(trong))
+	la("chưa khai, lưu trống", (bb.xem(chua)["v"], bb.xem(chua)["tu"]), (trong, ""))
+	bb.luu(r["ma"], json.dumps(trong))
+	la("đã khai, xoá hết", (bb.xem(r["ma"])["v"], bb.xem(r["ma"])["tu"]), (trong, ""))
+	m3 = danh_muc.mo_ma(nhom=w.nhom, loai="nvl", ten="Hộp con %s Tết 2093" % w.chu, dvt=w.dvt, tien_to="KQB" if not danh_muc.tien_to_nhom(w.nhom) else None,
+		ly_do="Loại hàng khác hẳn", bao_bi=json.dumps(trong))["ma"]
+	nen._DA_TAO.append(("Item", m3))
+	la("mở mã mà bỏ hết gợi ý", (bb.xem(m3)["v"], bb.xem(m3)["tu"]), (trong, ""))
 	thuong = _luu(frappe.get_doc({"doctype": "Item", "item_code": "KT1013-" + chu_thu(), "item_name": "Bút " + chu_thu(), "item_group": _nhom("Văn phòng phẩm"), "stock_uom": w.dvt})).name
 	dung("nhóm khác không sửa được", "Bao bì" in _loi(lambda: bb.luu(thuong, "{}")))
 	frappe.set_user("Guest")

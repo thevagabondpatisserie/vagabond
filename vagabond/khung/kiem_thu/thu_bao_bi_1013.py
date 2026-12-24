@@ -41,6 +41,36 @@ def _khai():
 		dung("chặn %s" % (v,), o is None and loi)
 
 
+@ca("v1013 xoá hết thông tin mua rồi lưu: mở lại vẫn trống, không chép mùa trước đè lên")
+def _xoa_het():
+	from vagabond import danh_muc
+	trong = {"phan": "", "bo": "", "so": 0, "giu": "", "dong": "", "ngay": 0, "it_nhat": 0}
+	mua_truoc = dict(trong, phan="Hộp con", bo="Bộ Giả 2027", giu="P", ngay=25, tu="Hộp con Tết 2026")
+	kho = _D(name="A27", item_name="Hộp con Tết 2027", item_group=bb.NHOM, stock_uom="Cái")
+	vet = []
+
+	def ghi(dt, ma, goi):
+		kho.update(goi)
+		goi["modified"] = "x"  # ERPNext thật cũng thêm khoá vào gói truyền vào
+	db = um.Mock(get_value=lambda dt, ma, o, as_dict=False: _D({k: kho.get(k) for k in o}) if as_dict else kho.get(o), set_value=ghi)
+	with um.patch.object(danh_muc, "_kiem_quyen", lambda: None), um.patch.object(danh_muc, "_duoc_tao", lambda: True), \
+			um.patch.object(bb, "_ma_bo_phan", lambda: {"P"}), um.patch.object(bb, "_doc_ma", lambda ds: {"A27": kho}), \
+			um.patch.object(bb, "goi_y", lambda *a: dict(mua_truoc)), um.patch.object(bb, "cai_dat", dict), um.patch.object(bb.frappe, "db", db), \
+			um.patch.object(bb.frappe, "get_doc", lambda *a: um.Mock(add_comment=lambda l, c: vet.append(c)), create=True):
+		def mo():
+			r = bb.xem("A27")
+			return r["v"], r["tu"]
+		la("chưa khai thì gợi ý", mo(), ({k: v for k, v in mua_truoc.items() if k != "tu"}, "Hộp con Tết 2026"))
+		bb.luu("A27", "{}")
+		la("không gửi ô nào thì chưa tính là đã khai", mo()[1], "Hộp con Tết 2026")
+		bb.luu("A27", json.dumps(trong))
+		la("lưu trống ngay lần đầu", (mo(), vet), ((trong, ""), []))
+		bb.luu("A27", json.dumps(dict(trong, phan="Túi", ngay=9)))
+		bb.luu("A27", json.dumps(trong))
+		la("khai rồi xoá hết", (mo(), len(vet)), ((trong, ""), 2))
+		la("mở mã mới", (bb.khai_cho_ma_moi(trong)[bb.O_DA_KHAI], bb.khai_cho_ma_moi(None)), (1, {}))
+
+
 @ca("v1013 lời dặn điền sẵn: câu Thu mua tự viết thắng, câu tự điền năm ngoái nhường ô trên mã, Kho từng báo phải tách thì dặn thùng riêng")
 def _dan():
 	la("tự viết", bb.chon_dan(bb.LONG_BO, "Để hộp nằm ngang", True), "Để hộp nằm ngang")
