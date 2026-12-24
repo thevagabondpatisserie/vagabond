@@ -7,7 +7,7 @@ Dữ liệu giả cùng dạng (MON0000x, BAOBI0000x, kho "... - TV").
 
 import unittest.mock as um
 
-from vagabond.khung.kiem_thu.nen import Doi, ca, gia_lap, la
+from vagabond.khung.kiem_thu.nen import Doi, ca, dung, gia_lap, la
 
 frappe = gia_lap()
 # tin_kho kéo theo kenh_zalo cần frappe.utils.get_url (như thu_thieu_nvl_650).
@@ -175,3 +175,44 @@ def _doc_lenh():
 	js = open(os.path.join(os.path.dirname(B.__file__), "public", "js", "bep", "05-san-xuat.js"), encoding="utf-8").read()
 	la("màn sản xuất không còn đọc lệnh thẳng bằng frappe.client.get", "doctype: 'Work Order', name:" in js, False)
 	la("đọc qua doc_lenh", js.count("mfgDocLenh(") >= 6, True)
+
+
+@ca("v1020 Codex PR 990 vòng 3: phiếu hoàn tất app dựng qua phieu_tu_lenh đã mang kho nhận bánh ở dòng hộp, nên dòng xin kho tổng sau lỗi thiếu hàng không xin hộp về bếp")
+def _phieu_tu_lenh():
+	import sys
+	import types
+
+	se = {"docstatus": 0, "purpose": "Manufacture", "work_order": "LSX-THU-9", "items": [
+		{"item_code": "MON00001", "s_warehouse": PASTRY_NL, "is_finished_item": 0},
+		{"item_code": "BAOBI00001", "s_warehouse": PASTRY_NL, "is_finished_item": 0},
+		{"item_code": "MON00009", "t_warehouse": SALES, "is_finished_item": 1}]}
+	goi = []
+	ten = "erpnext.manufacturing.doctype.work_order.work_order"
+	mo = types.ModuleType(ten)
+	mo.make_stock_entry = lambda wo, purpose, qty=None: goi.append((wo, purpose, qty)) or se
+	cha = {}
+	for i in range(1, ten.count(".") + 1):
+		k = ".".join(ten.split(".")[:i])
+		cha[k] = sys.modules.get(k)
+		sys.modules.setdefault(k, types.ModuleType(k))
+	cu = sys.modules.get(ten)
+	sys.modules[ten] = mo
+	try:
+		lenh = {"skip_transfer": 1, "from_wip_warehouse": 0}
+		with um.patch.object(B, "_bo_loc_bao_bi", lambda ma: _la), \
+				um.patch.object(frappe.db, "get_value", lambda dt, t, cot, **k: {c: lenh[c] for c in cot}, create=True), \
+				um.patch.object(frappe, "msgprint", lambda *a, **k: dung("không báo msgprint khi chỉ dựng phiếu", False), create=True):
+			ra = B.phieu_tu_lenh("LSX-THU-9", 3)
+	finally:
+		if cu is None:
+			sys.modules.pop(ten, None)
+		else:
+			sys.modules[ten] = cu
+		for k, v in cha.items():
+			if v is None and k != ten and k in sys.modules and not hasattr(sys.modules[k], "__file__"):
+				sys.modules.pop(k, None)
+	la("gọi make_stock_entry đúng lệnh, đúng số", goi, [("LSX-THU-9", "Manufacture", 3)])
+	la("hộp về Kho Sales, bột giữ bếp", [d.get("s_warehouse") for d in ra["items"]], [PASTRY_NL, SALES, None])
+	import os
+	js = open(os.path.join(os.path.dirname(B.__file__), "public", "js", "bep", "05-san-xuat.js"), encoding="utf-8").read()
+	la("app không còn gọi thẳng make_stock_entry", "work_order.make_stock_entry" in js, False)

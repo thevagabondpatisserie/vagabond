@@ -1921,8 +1921,7 @@ async function mfgHoanTatMot(d, q, can, imLang) {
     var it = await mfgLoadItem(d.production_item);
     var batch = await mfgBatchOf(d.name);
     if (!batch) batch = await mfgMakeBatch(d.production_item, it, can, d.name);
-    var se = await api('erpnext.manufacturing.doctype.work_order.work_order.make_stock_entry',
-      { work_order_id: d.name, purpose: 'Manufacture', qty: q });
+    var se = await mfgPhieuTuLenh(d.name, q);
     se.set_posting_time = 1;
     se.posting_date = today();
     se.posting_time = nowStamp().slice(11);
@@ -2282,6 +2281,13 @@ function mfgDocLenh(ten) {
   return api('vagabond.bao_bi_sx.doc_lenh', { ten: ten });
 }
 
+/* v1020 (Codex PR 990 vòng 3): dựng phiếu hoàn tất qua máy chủ thay gọi thẳng
+   make_stock_entry, để dòng hộp, túi của lệnh cũ đã mang kho nhận bánh ngay trong `se`;
+   ghi hỏng vì thiếu hàng thì dòng xin kho tổng dựng từ `se` cũng đúng kho. */
+function mfgPhieuTuLenh(ten, qty) {
+  return api('vagabond.bao_bi_sx.phieu_tu_lenh', { work_order_id: ten, qty: qty });
+}
+
 function mfgKhoLenh(d) {
   var src = (d && d.source_warehouse) || mfg.src;
   return d && (!d.skip_transfer || d.from_wip_warehouse) && d.wip_warehouse ? d.wip_warehouse : src;
@@ -2435,8 +2441,7 @@ async function mfgRunFresh(list, depth) {
     }
     var it = await mfgLoadItem(f.code);
     var batch = await mfgMakeBatch(f.code, it, f.qty, wo);
-    var se = await api('erpnext.manufacturing.doctype.work_order.work_order.make_stock_entry',
-      { work_order_id: wo, purpose: 'Manufacture', qty: f.qty });
+    var se = await mfgPhieuTuLenh(wo, f.qty);
     (se.items || []).forEach(function (r) {
       if (r.is_finished_item && batch) { r.use_serial_batch_fields = 1; r.batch_no = batch; }
     });

@@ -72,7 +72,7 @@ function theGioi(ton, tuLam, tong) {
           return { item_code: d.item_code, item_name: d.item_name, stock_uom: d.stock_uom, required_qty: d.so * w.qty };
         }) };
       }
-      if (m === 'erpnext.manufacturing.doctype.work_order.work_order.make_stock_entry') {
+      if (m === 'erpnext.manufacturing.doctype.work_order.work_order.make_stock_entry' || m === 'vagabond.bao_bi_sx.phieu_tu_lenh') {
         if (a.work_order_id === 'WO-CHA') return { work_order: 'WO-CHA', qty: a.qty, items: the.itemsCha || [{ is_finished_item: 1 }] };
         var w3 = lenh[a.work_order_id], b3 = BOM[w3.code];
         return { work_order: a.work_order_id, qty: a.qty, items: b3.dong.map(function (d) {
@@ -195,7 +195,7 @@ function theGioi(ton, tuLam, tong) {
   the.MFG_KHO_TONG = 'Kho tổng 307 - TV';
   the.datTon = function (c, n) { ton[c] = n; };
   vm.createContext(the);
-  ['inChunks', 'freshOf', 'mfgKhoLenh', 'mfgDocLenh', 'mfgHoanTatMot', 'mfgGhiLenh', 'mfgLaLoiThieuNvl', 'mfgDongXinCuaPhieu', 'mfgHoiXinKhoTong', 'mfgGiuCuaLenh', 'mfgFreshPlan', 'mfgConLai', 'mfgChonLenhMo', 'mfgLenhChoTuLam', 'mfgRunFresh', 'mfgNvlCuaKe', 'mfgChipNvl'].forEach(function (t) {
+  ['inChunks', 'freshOf', 'mfgKhoLenh', 'mfgDocLenh', 'mfgPhieuTuLenh', 'mfgHoanTatMot', 'mfgGhiLenh', 'mfgLaLoiThieuNvl', 'mfgDongXinCuaPhieu', 'mfgHoiXinKhoTong', 'mfgGiuCuaLenh', 'mfgFreshPlan', 'mfgConLai', 'mfgChonLenhMo', 'mfgLenhChoTuLam', 'mfgRunFresh', 'mfgNvlCuaKe', 'mfgChipNvl'].forEach(function (t) {
     vm.runInContext(layHam(SRC, t), the);
   });
   the.nhat = nhat;

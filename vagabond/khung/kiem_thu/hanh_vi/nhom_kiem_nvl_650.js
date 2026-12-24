@@ -113,7 +113,7 @@ function theGioi(ton, tong, opt) {
         return ra0;
       }
       if (m === 'frappe.client.submit') { nhat.ghiNhap.push(a.doc.name); lenh[a.doc.name].docstatus = 1; return a.doc; }
-      if (m === 'erpnext.manufacturing.doctype.work_order.work_order.make_stock_entry') {
+      if (m === 'erpnext.manufacturing.doctype.work_order.work_order.make_stock_entry' || m === 'vagabond.bao_bi_sx.phieu_tu_lenh') {
         var w1 = lenh[a.work_order_id], b1 = BOM[w1.code];
         return { work_order: a.work_order_id, qty: a.qty, items: b1.dong.map(function (d) {
           var sl = r3(d.so * a.qty / b1.qty);
@@ -194,7 +194,7 @@ function theGioi(ton, tong, opt) {
   vm.createContext(the);
   ['inChunks', 'freshOf', 'mfgChiaSo', 'mfgHoanTatNhom', 'mfgHoanTatMot', 'mfgKiemNvlNhom', 'mfgPhanNvl', 'mfgCauThieuNhom',
     'mfgGhiLenh', 'mfgLaLoiThieuNvl', 'mfgDongXinCuaPhieu', 'mfgDongXinNhom', 'mfgHoiXinKhoTong', 'mfgGiuCuaLenh', 'mfgFreshPlan', 'mfgConLai', 'mfgChonLenhMo', 'mfgLenhChoTuLam',
-    'mfgRunFresh', 'mfgNvlCuaKe', 'mfgChipNvl', 'mfgKhoLenh', 'mfgCauThay', 'mfgDocLenh'].forEach(function (t) {
+    'mfgRunFresh', 'mfgNvlCuaKe', 'mfgChipNvl', 'mfgKhoLenh', 'mfgCauThay', 'mfgDocLenh', 'mfgPhieuTuLenh'].forEach(function (t) {
     var ma = layHam(SRC, t);
     if (ma) vm.runInContext(ma, the);
   });

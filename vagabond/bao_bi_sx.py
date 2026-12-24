@@ -70,8 +70,12 @@ def doi_dong(dong, la_bao_bi, kho, o_kho, chi_kho_bep=False):
 			continue
 		if chi_kho_bep and bep_cua_kho(cu) is None:
 			continue
-		# Dòng con của Frappe không nhận gán kiểu d[o] = ...; setattr chạy cho cả dòng thật lẫn bản giả.
-		setattr(d, o_kho, kho)
+		# Dòng con của Frappe (Document) không nhận gán kiểu d[o] = ...; bản dict (phiếu dựng
+		# từ make_stock_entry, frappe._dict hay dict thường) thì gán theo khoá.
+		if isinstance(d, dict):
+			d[o_kho] = kho
+		else:
+			setattr(d, o_kho, kho)
 		doi.append((ma, cu))
 	return doi
 
@@ -123,22 +127,41 @@ def doc_lenh(ten):
 	return doc.as_dict()
 
 
-def phieu_dat_kho(doc, method=None):
-	"""Hook before_validate Stock Entry Manufacture: dòng bao bì ở kho bếp về kho nhận bánh."""
-	if doc.docstatus != 0 or (doc.get("purpose") or "") != "Manufacture":
-		return
+def _dat_kho_phieu(doc):
+	"""Đặt kho dòng bao bì của một phiếu Manufacture (Document hay dict). Trả (kho, [(mã, kho cũ)])."""
+	if (doc.get("docstatus") or 0) != 0 or (doc.get("purpose") or "") != "Manufacture":
+		return None, []
 	dong = doc.get("items") or []
 	tp = next((d.get("t_warehouse") for d in dong if d.get("is_finished_item") and d.get("t_warehouse")), None)
 	kho = kho_bao_bi(tp)
 	if not kho:
-		return
+		return None, []
 	lenh = doc.get("work_order")
 	if lenh:
 		w = frappe.db.get_value("Work Order", lenh, ["skip_transfer", "from_wip_warehouse"], as_dict=True) or {}
 		if qua_kho_do_dang(w.get("skip_transfer"), w.get("from_wip_warehouse")):
-			return
+			return None, []
 	nl = [d for d in dong if d.get("s_warehouse") and not d.get("is_finished_item") and not d.get("is_scrap_item")]
-	doi = doi_dong(nl, _bo_loc_bao_bi([d.get("item_code") for d in nl]), kho, "s_warehouse", chi_kho_bep=True)
+	return kho, doi_dong(nl, _bo_loc_bao_bi([d.get("item_code") for d in nl]), kho, "s_warehouse", chi_kho_bep=True)
+
+
+def phieu_dat_kho(doc, method=None):
+	"""Hook before_validate Stock Entry Manufacture: dòng bao bì ở kho bếp về kho nhận bánh."""
+	kho, doi = _dat_kho_phieu(doc)
 	if doi:
 		frappe.msgprint("Bao bì trừ ở kho nhận bánh %s: %s." % (kho, ", ".join(m for m, _ in doi)),
 			title="Máy đặt kho bao bì", indicator="blue")
+
+
+@frappe.whitelist()
+def phieu_tu_lenh(work_order_id, qty=None):
+	"""App /bep dựng phiếu hoàn tất từ lệnh (thay gọi thẳng make_stock_entry của ERPNext).
+
+	Cùng make_stock_entry, thêm: dòng bao bì đã theo kho nhận bánh NGAY trong bản trả về,
+	nên khi ghi hỏng vì thiếu hàng, dòng xin kho tổng app dựng từ bản này đúng kho phiếu trừ
+	(Codex PR 990 vòng 3). Không lưu gì; quyền do make_stock_entry của ERPNext kiểm."""
+	from erpnext.manufacturing.doctype.work_order.work_order import make_stock_entry
+
+	se = make_stock_entry(work_order_id, "Manufacture", qty)
+	_dat_kho_phieu(se)
+	return se
