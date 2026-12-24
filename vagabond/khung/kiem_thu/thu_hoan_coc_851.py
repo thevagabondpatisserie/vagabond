@@ -740,4 +740,4 @@ def _():
 	js = Path(hc.__file__).parent / "khung" / "kiem_thu" / "hanh_vi" / "hoan_coc_noi_sao_ke_1016.js"
 	r = subprocess.run(["node", str(js)], capture_output=True, text=True, timeout=60)
 	dung("node chạy đạt: " + (r.stdout + r.stderr)[-900:], r.returncode == 0)
-	la("đủ ca, không ca hỏng", json.loads(r.stdout.strip().splitlines()[-1]) if r.returncode == 0 else None, {"dat": 5, "hong": 0})
+	la("đủ ca, không ca hỏng", json.loads(r.stdout.strip().splitlines()[-1]) if r.returncode == 0 else None, {"dat": 6, "hong": 0})

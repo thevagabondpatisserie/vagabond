@@ -18,13 +18,13 @@ function phieu(them) {
 const dong = (name, tien) => ({ name, con_lai: tien, tien, bank_account: 'MB GD', date: '2026-12-16', dung_duoc: 1 });
 
 async function man(p, tl) {
-  const document = taiLieuGia(), goi = [], tin = [], hoi = [], chong = [];
+  const document = taiLieuGia(), goi = [], tin = [], hoi = [], chong = []; let cuoi = '';
   tl = tl || {};
   const g = { document, console, Number, Math, JSON, Object, String, Array, Promise, setTimeout, clearTimeout, URLSearchParams,
     h: s => String(s == null ? '' : s), money: s => String(s), hsNgayVn: s => s, posNgayVn: s => s, errMsg: e => e.message,
     baoTin: (s, t) => { tin.push((t || '') + '|' + s); }, toast: s => { tin.push(s); }, busy: () => {},
     vgbManNay: () => () => true, confirmSheet: (t, s) => { hoi.push(s); return Promise.resolve(tl.dong_y !== false); },
-    frame: (t, html) => { document.body.innerHTML = html; return document.body; },
+    frame: (t, html) => { cuoi = html; document.body.innerHTML = html; return document.body; },
     go: (fn, thay) => { if (thay) chong[chong.length - 1] = fn; else chong.push(fn); return fn(); },
     back: () => { chong.pop(); return chong[chong.length - 1](); },
     api: async (m, a) => {
@@ -43,7 +43,7 @@ async function man(p, tl) {
   vm.runInContext(doc('23-khop-sepay.js') + '\n' + doc('55-so-du-tra-truoc.js') + '\nhcMo = "HC-MAU-1";', g);
   g.go(g.scrPhieuHoanCoc); await nghi(); await nghi();
   const nut = id => document.getElementById(id);
-  return { g, goi, tin, hoi, chong, nut, chu: () => document.body.textContent,
+  return { g, goi, tin, hoi, chong, nut, html: () => cuoi, chu: () => document.body.textContent,
     lan: m => goi.filter(x => x[0] === 'vagabond.hoan_coc.' + m),
     async noi() {
       nut('hcNoi').click(); await nghi(); await nghi();
@@ -84,6 +84,13 @@ async function man(p, tl) {
     assert(m.hoi[0].includes('Bút toán hoàn cọc giữ nguyên')); assert.equal(m.lan('bo_noi_sao_ke').length, 1); assert(m.nut('hcNoi'));
     const k = await man(phieu({ sao_ke: [{ name: 'BT-1', tien: 5000000, ngay: '2026-12-16', mo_ta: '' }] }), { dong_y: false });
     k.nut('hcBoNoi').click(); await nghi(); assert.equal(k.lan('bo_noi_sao_ke').length, 0);
+  });
+  await ca('nhiều lệnh, nội dung dài: nút Bỏ nối đứng trước, chỉ bày hai lệnh, phần còn lại thu gọn', async () => {
+    const m = await man(phieu({ sao_ke: [1, 2, 3, 4, 5].map(i => ({ name: 'BT-' + i, tien: 1000000, ngay: '2026-12-16', mo_ta: 'LENH' + i + ' ' + 'dai '.repeat(60) })) }));
+    const html = m.html(), gon = html.indexOf('<details>');
+    assert(html.indexOf('id="hcBoNoi"') < html.indexOf('LENH1'), 'nút trước danh sách');
+    assert(html.indexOf('LENH2') < gon && gon < html.indexOf('LENH3'), 'từ lệnh thứ ba nằm trong khối thu gọn');
+    assert(html.includes('và 3 lệnh nữa'));
   });
   await ca('không phải kế toán, phiếu đã huỷ: không có nút nối, bỏ nối', async () => {
     for (const them of [{ la_ke_toan: 0 }, { trang_thai: 'Da huy' }, { la_ke_toan: 0, sao_ke: [{ name: 'B', tien: 1, ngay: '', mo_ta: '' }] }]) {

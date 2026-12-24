@@ -75155,18 +75155,24 @@ async function scrHoanCoc() {
 function hcKhoiSaoKe(d) {
   var ds = d.sao_ke || [], xong = d.trang_thai === 'Da ghi so';
   if (ds.length) {
-    return '<div class="sec">Sao kê đã nối</div><div class="card" style="padding:4px 13px 11px">' + ds.map(function (g) {
-      return '<div style="padding:9px 0;border-bottom:1px solid #f1f5f9"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px">' +
+    /* Nút trước, phần chỉ để đọc sau và thu gọn (điều 17): hai lệnh đầu, nội dung một dòng,
+       còn lại nằm trong khối bấm mới mở. */
+    var dong = function (g) {
+      return '<div style="padding:9px 0;border-top:1px solid #f1f5f9"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px">' +
         '<span>' + h(posNgayVn(g.ngay)) + '</span><b>' + money(g.tien) + ' đ</b></div>' +
-        '<div style="font-size:13px;color:#4b5563;line-height:1.45;overflow-wrap:anywhere">' + h(g.mo_ta || '(không có nội dung)') + '</div></div>';
-    }).join('') + '<div style="font-size:13px;color:#4b5563;line-height:1.5;margin-top:8px">Các dòng này không còn hiện ở Sao kê quỹ tạm ứng ' +
-      'để làm hoàn ứng.</div>' + (d.la_ke_toan ? '<button class="btn gh" id="hcBoNoi" style="margin:8px 0 0">Bỏ nối sao kê</button>' : '') + '</div>';
+        '<div style="font-size:13px;color:#4b5563;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + h(g.mo_ta || '(không có nội dung)') + '</div></div>';
+    };
+    return '<div class="sec">Sao kê đã nối · ' + ds.length + ' lệnh</div><div class="card" style="padding:11px 13px">' +
+      (d.la_ke_toan ? '<button class="btn gh" id="hcBoNoi" style="margin:0 0 9px">Bỏ nối sao kê</button>' : '') +
+      ds.slice(0, 2).map(dong).join('') +
+      (ds.length > 2 ? '<details><summary style="min-height:44px;display:flex;align-items:center;font-size:13.5px;cursor:pointer">và ' + (ds.length - 2) +
+        ' lệnh nữa, bấm để xem</summary>' + ds.slice(2).map(dong).join('') + '</details>' : '') + '</div>';
   }
   if (!d.la_ke_toan || (d.trang_thai !== 'Cho chuyen' && !xong)) return '';
   return '<div class="sec">' + (xong ? 'Sao kê' : 'Kế toán ghi sổ') + '</div><div class="card" style="padding:11px 13px;background:#fffbeb;border:1px solid #fde68a">' +
     '<div style="font-size:13.5px;color:#92400e;line-height:1.5"><b>Chưa nối sao kê.</b> ' + (xong
-      ? 'Các lệnh chuyển trả của phiếu này vẫn hiện ở Sao kê quỹ tạm ứng, dễ hoàn ứng nhầm lần nữa. Nối vào phiếu để máy cất đi, không ghi thêm bút toán.'
-      : 'Đã chuyển trả khách thì chọn các lệnh chuyển trên sao kê, máy ghi sổ luôn. Chuyển làm nhiều lệnh thì chọn đủ các lệnh.') + '</div>' +
+      ? 'Lệnh chuyển trả còn hiện ở Sao kê quỹ tạm ứng.'
+      : 'Chọn đủ các lệnh đã chuyển, máy ghi sổ luôn.') + '</div>' +
     '<button class="btn" id="hcNoi" style="margin:9px 0 0">🏦 Nối sao kê</button></div>';
 }
 
@@ -75238,8 +75244,7 @@ async function scrPhieuHoanCoc() {
     if (!noiTren) b += hcKhoiSaoKe(d);
     if (d.la_ke_toan && (tt === 'Cho chuyen' || tt === 'Da chuyen')) {
       b += '<div class="sec">' + (tt === 'Cho chuyen' ? 'Chưa có sao kê thì đính ảnh' : 'Kế toán ghi sổ') + '</div><div class="card" style="padding:11px 13px;display:grid;gap:8px">' +
-        (tt === 'Cho chuyen' ? '<div style="font-size:13px;color:#4b5563;line-height:1.5">Tiền chưa lên sao kê thì đính ảnh ' +
-          'chuyển khoản (có số tiền, tài khoản nhận) rồi bấm ghi sổ. Sau đó vẫn nên nối sao kê.' + (d.so_anh ? ' Phiếu đã có ' + d.so_anh + ' ảnh.' : '') + '</div>' +
+        (tt === 'Cho chuyen' ? '<div style="font-size:13px;color:#4b5563;line-height:1.5">Ảnh có số tiền, tài khoản nhận. Sao kê về thì nối sau.' + (d.so_anh ? ' Phiếu đã có ' + d.so_anh + ' ảnh.' : '') + '</div>' +
           '<label class="tin" style="margin:0;display:flex;align-items:center;gap:9px;cursor:pointer;min-height:44px">' +
           '<input type="file" accept="image/*" id="hcAnh" multiple style="display:none"><span style="font-size:19px">📷</span>' +
           '<span style="font-size:13px;color:#475467">' + (hcAnh.length ? 'Đã chọn ' + hcAnh.length + ' ảnh' : 'Đính ảnh chuyển khoản') + '</span></label>' : '') +
