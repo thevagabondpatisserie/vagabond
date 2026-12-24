@@ -104,9 +104,9 @@ def tim_mon(tim=None):
 def _dia_nia():
 	"""v1018: dĩa, nĩa tặng kèm cho thẻ Tạo đơn, cùng hai mã với trang đặt bánh. Mã nào ngừng bán hay có
 	giá thì không còn là đồ tặng, không trả."""
-	from vagabond.don_hang import _lam_sach_hang
+	from vagabond.bien_nhan_web import MA_DIA, MA_NIA
 
-	gia = _gia_mon(_lam_sach_hang.__defaults__[0])
+	gia = _gia_mon((MA_DIA, MA_NIA))
 	return [dict(g, ma=ma) for ma, g in gia.items() if not g["gia"]]
 
 
