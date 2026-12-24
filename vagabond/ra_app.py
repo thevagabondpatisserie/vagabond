@@ -503,6 +503,13 @@ def _hang(doc, x, kq):
 def ds():
 	"""Mọi hồ sơ chờ giám đốc duyệt, đã rà. Chỉ đọc."""
 	lc._chan(lc._hs().VAI_GD, "duyệt hồ sơ ở cấp giám đốc")
+	rows = ra_het()
+	return {"rows": rows, "tong": sum(flt(r["tien"]) for r in rows), "moi_luot": MOI_LUOT}
+
+
+def ra_het():
+	"""Rà mọi hồ sơ chờ giám đốc, không kiểm vai: gọi từ `ds` và từ tin gộp
+	mỗi ngày (`tin_ho_so_tt.tin_gop_giam_doc`) để hai nơi nói cùng một kết quả."""
 	ds_ten = frappe.get_all(lc.DT_HS, filters={"trang_thai": lc.HS_CHO_GD}, order_by="ngay asc, name asc", pluck="name", limit_page_length=0)
 	# Sổ sao kê chỉ quét một lần cho cả danh sách.
 	cd, nho, rows = lc.cai_dat(), {"ma_app": lc._hs()._sepay_theo_ma_app(ds_ten)}, []
@@ -510,7 +517,7 @@ def ds():
 		doc = frappe.get_doc(lc.DT_HS, ten)
 		rows.append(_hang(doc, *_ra(doc, cd, nho)))
 	rows.sort(key=lambda r: -lc.MUC[r["muc"]])
-	return {"rows": rows, "tong": sum(flt(r["tien"]) for r in rows), "moi_luot": MOI_LUOT}
+	return rows
 
 
 def _duyet_mot(ma, dau_xem, ca_nhom, cd):

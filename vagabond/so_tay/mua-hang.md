@@ -439,6 +439,26 @@ Thu mua quyết số mua thật cho từng dòng, không cần duyệt cả phi�
 - Duyệt vượt số xin được (mua chẵn thùng). Máy hỏi lại và ghi tên người duyệt.
 - Ô Kho tổng tô xanh là kho tổng còn hàng, cân nhắc trước khi mua thêm.
 
+## Đơn mua để giá 0 đ: hệ thống điền giá lần mua trước
+Từ khoá: đơn mua không giá, giá 0, giá tạm, giá lần mua trước, điền giá, hàng mẫu, hàng tặng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Desk: Đơn mua hàng; Gom yêu cầu mua (/gom-yeu-cau-mua) | [[desk:Lưu]] |
+
+Lập đơn mua mà dòng nào để giá 0 đ thì lúc lưu hệ thống điền giá tạm theo hoá đơn mua gần nhất của món đó.
+
+**Các bước**
+1. Lập đơn mua như thường, bấm [[desk:Lưu]].
+2. Đọc hộp "Giá trên đơn mua": món nào vừa được điền, theo hoá đơn nào, món nào còn 0 đ.
+3. Nhà cung cấp báo giá khác thì sửa lại trên đơn. Món còn 0 đ thì điền tay.
+
+**Lưu ý**
+- Ưu tiên giá của đúng nhà cung cấp, chưa có thì lấy nhà khác, trong một năm gần đây.
+- Hàng mẫu, hàng không tính tiền: tích Hàng tặng, hoặc sửa lại 0 rồi lưu lần nữa thì giữ 0.
+- Món chưa mua lần nào, hoặc giá lần trước lệch từ 10 lần so với Bảng giá mua thì để 0 và nhắc điền tay.
+- Đơn ngoại tệ không điền tự động.
+
 ## Lập đơn mua hàng trên Desk từ phiếu yêu cầu đã duyệt
 Từ khoá: đơn mua hàng, đơn đặt hàng, PO, DMH, lên đơn, tạo đơn mua, đặt nhà cung cấp, gửi đơn cho nhà cung cấp, purchase order, create purchase order
 

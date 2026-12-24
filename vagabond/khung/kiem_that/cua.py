@@ -301,3 +301,4 @@ from vagabond.khung.kiem_that import thu_hang_duoc_mua_1017  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_ten_btp_994  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_btp_thanh_pham_1009  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_chuc_danh_997  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_may_lam_thay_1028  # noqa: F401,E402

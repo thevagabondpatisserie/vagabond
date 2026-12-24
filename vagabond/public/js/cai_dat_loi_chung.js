@@ -126,7 +126,7 @@ var VGB_ZALO_TIN_GOP = {
 var VGB_ZALO_TIN = {
 	bgd_bao_cao_ngay: ['Ban giám đốc', 'Báo cáo cuối ngày (23:30)', '23:30 mỗi tối: doanh thu, giảm giá, sửa huỷ, điểm cần để ý. Nhóm nhận đừng đặt giờ im lúc 23:30.'],
 	bgd_app_cho_duyet: ['Ban giám đốc', 'Phiếu chi chờ giám đốc duyệt', 'Kế toán đã kiểm phiếu chi trả nhà cung cấp, chờ giám đốc duyệt.'],
-	bgd_hstt_cho_duyet: ['Ban giám đốc', 'Hồ sơ thanh toán chờ giám đốc duyệt', 'Kế toán đã kiểm hồ sơ thanh toán, chờ giám đốc duyệt. Gửi người có vai duyệt giám đốc.'],
+	bgd_hstt_cho_duyet: ['Ban giám đốc', 'Hồ sơ thanh toán chờ giám đốc duyệt', 'Mỗi ngày 17:00 một tin gộp hồ sơ chờ duyệt. Hồ sơ đã duyệt mà đổi tài khoản nhận thì báo ngay.'],
 	bgd_brief_cho_duyet: ['Ban giám đốc', 'Thiết kế chờ giám đốc duyệt', 'Marketing đã duyệt bản thiết kế bao bì hoặc video, chờ giám đốc duyệt cuối.'],
 	bgd_giam_gia_app: ['Ban giám đốc', 'Giảm giá Food App chờ giám đốc duyệt', 'Marketing gửi đợt giảm giá trên GrabFood, ShopeeFood: món, mức giảm, lãi còn lại.'],
 	bgd_ke_hoach_cho_duyet: ['Ban giám đốc', 'Ngân sách marketing chờ giám đốc duyệt', 'Marketing lập kế hoạch có ngân sách, hoặc tăng ngân sách đã duyệt.'],

@@ -12,6 +12,17 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1028
+- Chuyển tiền trước, giám đốc duyệt sau: máy tự ghi nhận đã thanh toán
+- Tin Zalo hồ sơ thanh toán tới đúng người
+- Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
+- Đơn mua để giá 0 đ: hệ thống điền giá lần mua trước
+Mới: Giám đốc đã duyệt mà còn thiếu uỷ nhiệm chi thì đính xong hệ thống tự ghi nhận Đã thanh toán khi sao kê khớp. | Chuyển tiền trước, giám đốc duyệt sau: máy tự ghi nhận đã thanh toán
+Mới: Giám đốc nhận một tin Zalo lúc 17:00 mỗi ngày gộp mọi hồ sơ chờ duyệt, thay cho mỗi hồ sơ một tin. | Tin Zalo hồ sơ thanh toán tới đúng người
+Mới: Dòng đơn mua để giá 0 đ được điền giá tạm theo lần mua trước. | Đơn mua để giá 0 đ: hệ thống điền giá lần mua trước
+Việc Kế toán / Thu mua: Hồ sơ đã duyệt còn thiếu uỷ nhiệm chi thì chỉ cần đính, không phải bấm Ghi nhận đã thanh toán nếu hệ thống báo đã ghi nhận. | Chuyển tiền trước, giám đốc duyệt sau: máy tự ghi nhận đã thanh toán
+Việc Kế toán / Thu mua: Lập đơn mua xong đọc hộp Giá trên đơn mua, nhà cung cấp báo giá khác thì sửa lại trên đơn. | Đơn mua để giá 0 đ: hệ thống điền giá lần mua trước
+
 ## v1024
 - Khách của Sales trả tiền tại quầy
 - Đơn của Sales khách cà thẻ ở quầy: ai chọn phương thức

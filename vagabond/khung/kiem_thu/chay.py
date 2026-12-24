@@ -756,6 +756,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_ho_pancake_1004,
 	thu_tien_khach_lay_1024,
 	thu_con_phai_thu_1004,
+	# v1028 máy làm thay ba việc: đính UNC tự ghi nhận, một tin gộp cho giám đốc, đơn mua 0 đ (anh Việt 24/12/2026).
+	thu_may_lam_thay_1028,
 )
 
 

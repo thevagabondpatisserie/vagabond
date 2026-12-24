@@ -275,7 +275,14 @@ def dinh_unc(name=None, tep=None):
 			frappe.log_error(frappe.get_traceback(), "tra_tien_app: gan tep UNC ve ho so")
 	frappe.db.commit()
 	_ghi_vet(name, "Đính %d tờ uỷ nhiệm chi." % len(ma_moi))
-	return ds_unc(name)
+	# Giám đốc đã duyệt từ trước mà chỉ còn thiếu tờ này thì ghi nhận luôn
+	# (anh Việt chọn 24/12/2026). Tờ đã đính và lưu rồi, thử hỏng không mất tờ.
+	from vagabond.tu_ghi_nhan_app import thu_sau_dinh_unc
+	tu = thu_sau_dinh_unc(name)
+	ra = ds_unc(name)
+	if tu:
+		ra["tu_ghi_nhan"] = tu
+	return ra
 
 
 @frappe.whitelist()

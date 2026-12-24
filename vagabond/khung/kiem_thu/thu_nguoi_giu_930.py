@@ -156,8 +156,9 @@ def _ho_so():
 	la("A1 người giữ mảng Công nợ", k["mang"], "kt_cong_no")
 	la("A1 trừ người lập", k["tru_giu"], ["tm1@vi-du.vn"])
 	la("A1 link", k["link"], "/ho-so-thanh-toan?mo=APP-261221-000007&buoc=Cho+ke+toan")
-	k = th.ke_hoach("Cho ke toan", "Cho giam doc", HS)
-	la("A2 mã", k["ma_tin"], "bgd_hstt_cho_duyet")
+	la("A2 không nhắn từng hồ sơ, gộp vào tin 17:00 (v1028)", th.ke_hoach("Cho ke toan", "Cho giam doc", HS), None)
+	k = th.ke_hoach("Da duyet", "Cho giam doc", dict(HS, ky_lai=1))
+	la("A2 đổi tài khoản nhận: mã", k["ma_tin"], "bgd_hstt_cho_duyet")
 	la("A2 người có vai giám đốc", k["nguoi_giu"], [["gd@vi-du.vn"]])
 	la("A2 trừ người lập và người ký kế toán", k["tru_giu"], ["tm1@vi-du.vn", "kt1@vi-du.vn"])
 	k = th.ke_hoach("Cho giam doc", "Da duyet", HS)
@@ -178,7 +179,7 @@ def _ho_so():
 def _khoa():
 	k1 = th.ke_hoach("Nhap", "Cho ke toan", HS)["khoa"]
 	k2 = th.ke_hoach("Tu choi", "Cho ke toan", dict(HS, lan="2026-12-22 08:00:00"))["khoa"]
-	k3 = th.ke_hoach("Cho ke toan", "Cho giam doc", HS)["khoa"]
+	k3 = th.ke_hoach("Da duyet", "Cho giam doc", dict(HS, ky_lai=1))["khoa"]
 	la("ba khoá khác nhau", len({k1, k2, k3}), 3)
 
 
@@ -193,7 +194,7 @@ def _tien_va_danh_muc():
 	for ma in ("kt_hstt_cho_kiem", "bgd_hstt_cho_duyet", "kt_hstt_da_duyet", "tm_hstt_tra_lai", "tm_hstt_thu_loi", "tm_hstt_da_chi"):
 		dung("%s có trong TIN" % ma, ma in kz.TIN)
 		dung("%s có mã gom" % ma, ma in kz.GOP)
-	for kiem in ("hstt_cho_ke_toan", "hstt_cho_giam_doc", "hstt_da_duyet", "hstt_tu_choi", "hstt_thu_chua_gui"):
+	for kiem in ("hstt_cho_ke_toan", "hstt_cho_giam_doc", "hstt_con_cho_gd", "hstt_da_duyet", "hstt_tu_choi", "hstt_thu_chua_gui"):
 		dung("kiểm %s có hàm" % kiem, kiem in kz.DIEU_KIEN and hasattr(th, kz.DIEU_KIEN[kiem].rsplit(".", 1)[1]))
 
 
@@ -331,7 +332,8 @@ def _ky_lai():
 	la("mã tin giám đốc", k["ma_tin"], "bgd_hstt_cho_duyet")
 	dung("tiêu đề ghi duyệt lại", "duyệt lại" in k["tieu_de"])
 	dung("có dòng đổi tài khoản", any("Tài khoản nhận tiền vừa đổi" in d for d in k["dong"]))
-	dung("khoá khác tin chờ giám đốc lần trước", k["khoa"] != th.ke_hoach("Cho ke toan", "Cho giam doc", HS)["khoa"])
+	dung("khoá khác tin duyệt lại của lần đổi trước",
+		k["khoa"] != th.ke_hoach("Da duyet", "Cho giam doc", dict(HS, ky_lai=1))["khoa"])
 	phat.clear()
 	doc2 = _HsGia()
 	doc2.trang_thai = "Cho ke toan"
