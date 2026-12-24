@@ -2885,7 +2885,7 @@ Từ khoá: chat tư vấn khách, tin nhắn khách, inbox, Messenger, Instagra
 Tin khách nhắn Facebook, Instagram, TikTok, Zalo OA, WhatsApp về chung một danh sách. Sales trả lời ngay trong app.
 
 **Các bước**
-1. Phân hệ Bán hàng, bấm [[Chat tư vấn khách]]. Chip lọc theo trạng thái, kênh, khoảng ngày.
+1. Phân hệ Bán hàng, bấm [[Chat tư vấn khách]]. Tin mới nhất luôn trên cùng. Chip lọc theo trạng thái, kênh, khoảng ngày.
 2. Chạm một hội thoại, gõ rồi bấm [[Gửi]]. [[Câu mẫu]] chọn câu có sẵn, [[Gửi món]] gửi thẻ món có ảnh và giá.
 3. Khung "Trợ lý soạn sẵn, chờ duyệt": [[Gửi]] nếu đúng, [[Sửa]] để sửa rồi gửi, [[Bỏ]] nếu không dùng.
 4. Chưa trả lời được ngay: [[Việc khác]], [[Hứa nhắn lại]], chọn giờ nhắc.
@@ -3047,7 +3047,7 @@ Từ khoá: loại chat, hỏi mua, chốt đơn, khiếu nại, hỏi thông ti
 
 **Cách dùng**
 1. Quản lý Sales bật ở Cài đặt trợ lý, mục Gợi ý cho Sales (mặc định tắt). Tự điền nháp đơn chỉ bật được khi Gợi ý cho Sales đang bật.
-2. Khoảng một phút sau tin cuối của khách, trợ lý xếp loại: Hỏi mua, Chốt đơn, Khiếu nại, Hỏi thông tin, Khác. Lọc bằng chip loại; Khiếu nại đỏ, chưa trả lời thì đứng đầu.
+2. Khoảng một phút sau tin cuối của khách, trợ lý xếp loại: Hỏi mua, Chốt đơn, Khiếu nại, Hỏi thông tin, Khác. Lọc bằng chip loại; Khiếu nại có nhãn đỏ, xếp theo giờ tin như chat khác.
 3. Xếp sai thì bấm chip loại trên đầu hội thoại để chọn lại; trợ lý không đổi lại loại Sales đã chọn.
 4. Bong bóng Gợi ý cho Sales cuối khung chat: tóm tắt và tối đa ba nút. Bấm chỉ mở màn hoặc chèn câu; Sales tự bấm Gửi.
 5. Tự điền nháp đơn: ô trống trên thẻ Tạo đơn tự điền, viền xanh AI điền. Khách đổi điều đã có thì hiện Khách vừa đổi thông tin: bấm [[Áp dụng]] hoặc [[Bỏ]].

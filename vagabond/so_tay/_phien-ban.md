@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1025
+- Chat tư vấn khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
+- Chat tư vấn khách: loại chat, Gợi ý cho Sales và tự điền nháp đơn
+Mới: Chat tư vấn khách xếp tin mới nhất luôn trên cùng; khiếu nại không còn đứng đầu, vẫn có nhãn đỏ. | Chat tư vấn khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
+Việc Sales / Quầy: Muốn xem hết khiếu nại chưa xong thì bấm Loại chat, chọn Khiếu nại. | Chat tư vấn khách: loại chat, Gợi ý cho Sales và tự điền nháp đơn
+
 ## v1023
 - Nối sao kê cho khoản hoàn cọc khách
 - Kế toán ghi sổ hoàn cọc khi TK cá nhân chưa nối sao kê
