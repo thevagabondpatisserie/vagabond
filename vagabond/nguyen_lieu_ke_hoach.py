@@ -133,6 +133,18 @@ def _bom_dang_dung(goc):
 	return cong_thuc, mac_dinh
 
 
+def _chu_bep(cac_ma):
+	"""{mã: chữ ở ô Bếp phụ trách}: ô trên món trước, trống thì nhóm hàng gần nhất có khai."""
+	from vagabond.kho_san_xuat import _cay_nhom_hang, chu_bep_theo_nhom
+
+	bep_cua, cha_cua = _cay_nhom_hang()
+	ra = {}
+	for i in frappe.get_all("Item", filters={"name": ["in", sorted(cac_ma)]}, fields=["name", "item_group", "custom_bep_phu_trach"],
+			limit_page_length=0):
+		ra[i.name] = (i.custom_bep_phu_trach or "").strip() or chu_bep_theo_nhom(i.item_group, bep_cua, cha_cua)
+	return ra
+
+
 def _ho_so(cac_ma):
 	"""Hồ sơ món và bếp phụ trách. Món khai bếp không phải bếp sản xuất (quầy) giữ nguyên chữ khai."""
 	from vagabond import kho_san_xuat as ksx
@@ -146,14 +158,14 @@ def _ho_so(cac_ma):
 	for n in NHOM_BTP:
 		cay_btp |= {n} | set(frappe.db.get_descendants("Item Group", n) or []) if frappe.db.exists("Item Group", n) else set()
 	for i in frappe.get_all("Item", filters={"name": ["in", sorted(cac_ma)]}, fields=["name", "item_name", "stock_uom", "disabled",
-			"is_stock_item", "item_group", "custom_bep_phu_trach"], limit_page_length=0):
+			"is_stock_item", "item_group"], limit_page_length=0):
 		if i.item_group not in loai:
 			loai[i.item_group] = "btp" if i.item_group in cay_btp else ("nvl" if la_nguyen_lieu(i.item_group) else "")
 		mon[i.name] = {"ten": i.item_name or i.name, "dvt": i.stock_uom, "tat": cint(i.disabled), "quan_ton": cint(i.is_stock_item),
 			"loai": loai[i.item_group]}
-		b = (i.custom_bep_phu_trach or "").strip()
+	for m, b in _chu_bep(cac_ma).items():
 		if b:
-			bep[i.name] = ksx.bep_tu_chuoi(b) or b
+			bep[m] = ksx.bep_tu_chuoi(b) or b
 	return mon, bep
 
 

@@ -566,16 +566,21 @@ def bep_theo_nhom(nhom, bep_cua, cha_cua, gioi_han=8):
 	(01-khung-app.js), kể cả chuyện leo tối đa 8 tầng để cây nhóm bị nối
 	vòng cũng không treo.
 	"""
+	# v1009: nhóm GẦN NHẤT đã khai thì nghe theo, kể cả Quầy D1 hay Bếp Lab (không có
+	# kho bếp, trả None), không leo tiếp lên nhóm cha Baker. Đúng như S.gbep bên app.
+	return bep_tu_chuoi(chu_bep_theo_nhom(nhom, bep_cua, cha_cua, gioi_han))
+
+
+def chu_bep_theo_nhom(nhom, bep_cua, cha_cua, gioi_han=8):
+	"""Chữ ở ô Bếp phụ trách của nhóm hàng gần nhất có khai, leo ngược lên nhóm cha. THUẦN."""
 	n, di = nhom, 0
 	while n and di < gioi_han:
-		o = (bep_cua or {}).get(n)
-		if (o or "").strip():
-			# v1009: nhóm GẦN NHẤT đã khai thì nghe theo, kể cả Quầy D1 hay Bếp Lab (không có
-			# kho bếp, trả None), không leo tiếp lên nhóm cha Baker. Đúng như S.gbep bên app.
-			return bep_tu_chuoi(o)
+		o = ((bep_cua or {}).get(n) or "").strip()
+		if o:
+			return o
 		n = (cha_cua or {}).get(n)
 		di += 1
-	return None
+	return ""
 
 
 def _cay_nhom_hang():

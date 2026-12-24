@@ -68,6 +68,15 @@ def _():
 	la("không ai khai", sorted(nlk.no_cong_thuc(viec, ct, {}, {}, {})), [("HOP", ""), ("SUA", "")])
 
 
+@ca("v1026 bếp của món: ô trên món trước, trống thì nhóm hàng gần nhất, quầy thì giữ là quầy chứ không leo lên bếp của nhóm cha")
+def _():
+	mon = [NS(name="A", item_group="N1", custom_bep_phu_trach="Bếp Baker"), NS(name="B", item_group="N1", custom_bep_phu_trach=None),
+		NS(name="C", item_group="N2", custom_bep_phu_trach=""), NS(name="D", item_group="LA", custom_bep_phu_trach=None)]
+	cay = ({"GOC": "Bếp Pastry", "N2": "Quầy D1"}, {"N1": "GOC", "N2": "GOC"})
+	with patch.object(nlk.frappe, "get_all", lambda *a, **k: mon, create=True), patch.object(ksx, "_cay_nhom_hang", lambda: cay):
+		la("bốn món", nlk._chu_bep({"A", "B", "C", "D"}), {"A": "Bếp Baker", "B": "Bếp Pastry", "C": "Quầy D1", "D": ""})
+
+
 @ca("v1026 công thức tự trỏ vào nhau hay số ra bằng 0 thì dừng, không treo máy")
 def _():
 	vong = {"B-A": _bom(1, ("B", 1, "B-B")), "B-B": _bom(1, ("A", 1, "B-A"), ("SUA", 3, ""))}

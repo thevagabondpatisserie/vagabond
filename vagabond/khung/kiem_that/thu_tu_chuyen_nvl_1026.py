@@ -26,10 +26,11 @@ from vagabond.khung.kiem_that.thu_tu_lam_cap_duoi_648 import _bom, _mon, _the_gi
 
 @contextlib.contextmanager
 def _kho_cua_ca(w):
-	"""Bench không có Kho tổng 307 và kho bếp của tiệm: trỏ về kho riêng của ca."""
+	"""Bench không có Kho tổng 307, kho bếp và ô Bếp phụ trách (ô tạo trên Desk): trỏ về của ca."""
 	with um.patch.object(ksx, "KHO_GOC", w.tong), um.patch.object(khsx, "_kho_bep", lambda: [w.bep]), \
 			um.patch.object(ksx, "ten_kho_cua", lambda b, c, *a: w.bep if b == "pastry" else None), \
 			um.patch.object(ksx, "bep_cua_kho", lambda k: "pastry" if k == w.bep else None), \
+			um.patch.object(nlk, "_chu_bep", lambda cac: {m: "Bếp Pastry" for m in (w.tp, w.tp2)}), \
 			um.patch.object(ma_trung, "la_nguyen_lieu", lambda nhom: True):
 		yield
 
@@ -43,8 +44,6 @@ def _dung():
 	w.cha2 = _bom(w.tp2, w.cty, [{"item_code": m, "qty": q, "uom": _uom(), "rate": 1000} for m, q in ((w.nvl, 10), (w.tat, 5), (w.hong, 5))])
 	frappe.db.set_value("Item", w.tat, "disabled", 1)
 	frappe.db.set_value("Item", w.hong, "end_of_life", add_days(today(), -1))
-	for m in (w.tp, w.tp2):
-		frappe.db.set_value("Item", m, "custom_bep_phu_trach", "Bếp Pastry")
 	frappe.clear_cache(doctype="Item")
 	for m in (w.tat, w.hong, w.tp, w.tp2):
 		frappe.clear_document_cache("Item", m)
