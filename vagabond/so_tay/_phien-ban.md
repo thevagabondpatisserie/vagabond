@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1029
+- Lô chi MB cho phiếu trả trước nhà cung cấp
+Mới: Phiếu trả trước nhà cung cấp vào chung Lô chi MB với công nợ, TK công ty, hoàn ứng; giám đốc duyệt lô là duyệt luôn, kế toán ghi nhận một lần. | Lô chi MB cho phiếu trả trước nhà cung cấp
+Mới: Phiếu trả trước đang nằm trong lô thì màn phiếu chi nhắc không chuyển lẻ, tránh chi hai lần. | Lô chi MB cho phiếu trả trước nhà cung cấp
+Việc Kế toán / Thu mua: Lập lô chi thì lọc thêm chip Trả trước, gom phiếu trả trước vào cùng lô, không chuyển lẻ nữa. | Lô chi MB cho phiếu trả trước nhà cung cấp
+
 ## v1028
 - Đổi thuế 8% sang 10% và ký hiệu hoá đơn sang năm mới
 Mới: Đơn bán từ 01/01/2027 máy tự tính thuế 10% và dùng ký hiệu hoá đơn của năm 2027, khách vẫn trả đúng giá cũ. Đơn bán tới hết 31/12/2026 giữ 8% dù xuất hoá đơn trễ. | Đổi thuế 8% sang 10% và ký hiệu hoá đơn sang năm mới
