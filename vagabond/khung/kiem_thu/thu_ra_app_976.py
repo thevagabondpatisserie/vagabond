@@ -82,11 +82,61 @@ def _nhap():
 	dung("câu nói 5 và 4", "tính 5" in _cau(kq) and "có 4" in _cau(kq))
 	kq = _xep(nhap=[n(tien_hd=450000)])
 	la("đơn giá cao hơn 12%", kq["muc"], ra.XEM)
-	dung("nói chênh 50.000", "cao hơn phiếu nhập 50.000 đ" in _cau(kq))
+	dung("nói chênh 50.000", "Cao hơn phiếu nhập 50.000 đ: Bột giả 50.000 đ. Hoá đơn PI-1: 450.000 đ, phiếu nhập 400.000 đ." in _cau(kq))
 	kq = _xep(nhap=[n(tien_hd=350000)])
 	la("thấp hơn chỉ nhắc", (kq["muc"], len(kq["nhac"])), (ra.DAT, 1))
 	la("cao hơn 1% trong ngưỡng", _xep(nhap=[n(tien_hd=404000)])["muc"], ra.DAT)
 	la("hoá đơn có số lượng, phiếu nhập không có", _xep(nhap=[n(sl_nhap=0, tien_nhap=0)])["muc"], ra.XEM)
+
+
+@ca("v1024 phiếu nhập ghi 0 đ: không báo cao hơn phiếu nhập, so với lần mua trước; tăng bất thường, chưa từng mua hay hàng hứa tặng mà vẫn tính tiền thì Cần xem")
+def _nhap_0d():
+	def n(**k):
+		o = {"hoa_don": "PI-1", "mon": "Nấm giả", "sl_hd": 3, "tien_hd": 210000, "sl_nhap": 3, "tien_nhap": 0, "sl_moi_hd": 3,
+			"gia_truoc": 70000, "ngay_truoc": D(2026, 11, 20)}
+		o.update(k)
+		return o
+	thuong = {"hoa_don": "PI-1", "mon": "Tỏi giả", "sl_hd": 5, "tien_hd": 700000, "sl_nhap": 5, "tien_nhap": 700000, "sl_moi_hd": 5}
+	kq = _xep(nhap=[thuong, n()])
+	la("bằng giá lần trước", (kq["muc"], kq["nhac"]), (ra.DAT, ["Nấm giả: phiếu nhập chưa ghi giá (0 đ), hoá đơn 210.000 đ, bằng giá lần mua 20/11/2026."]))
+	kq = _xep(nhap=[n(tien_hd=231000)])
+	la("tăng 10% nhưng chênh 21.000", (kq["muc"], "tăng 10% so với lần mua" in kq["nhac"][0]), (ra.DAT, True))
+	la("giảm", "giảm 50% so với" in _xep(nhap=[n(tien_hd=105000)])["nhac"][0], True)
+	kq = _xep(nhap=[n(tien_hd=410000)], gia=[{"hoa_don": "PI-1", "mon": "Nấm giả", "gia": 410000 / 3, "gia_truoc": 70000, "ngay_truoc": "2026-11-20", "sl": 3}])
+	la("tăng bất thường báo đúng một lần", (kq["muc"], len(kq["ly"])), (ra.XEM, 1))
+	dung("nói chênh", "tăng 95% so với lần mua 20/11/2026, chênh 200.000 đ" in _cau(kq))
+	dung("nhà khác", "ở nhà cung cấp khác" in _xep(nhap=[n(ncc_khac_truoc=1)])["nhac"][0])
+	kq = _xep(nhap=[n(gia_truoc=0)])
+	la("chưa từng mua", (kq["muc"], "chưa có lần mua trước" in _cau(kq)), (ra.XEM, True))
+	kq = _xep(nhap=[n(hang_tang=1)])
+	la("hứa tặng mà vẫn tính tiền", (kq["muc"], "Cao hơn phiếu nhập 210.000 đ" in _cau(kq)), (ra.XEM, True))
+	la("hàng tặng, hoá đơn 0 đ", (_xep(nhap=[n(tien_hd=0)])["muc"], _xep(nhap=[n(tien_hd=0)])["nhac"]), (ra.DAT, []))
+	la("số lượng vẫn kiểm", _xep(nhap=[n(sl_moi_hd=4)])["muc"], ra.XEM)
+	kq = _xep(nhap=[dict(thuong, tien_hd=800000), n()])
+	la("món khác vẫn cao hơn", (kq["muc"], len(kq["ly"])), (ra.XEM, 1))
+	dung("chỉ tính món có giá, nêu tên món", "Cao hơn phiếu nhập 100.000 đ: Tỏi giả 100.000 đ. Hoá đơn PI-1: 800.000 đ, phiếu nhập 700.000 đ (chưa tính 1 món phiếu nhập chưa ghi giá)." in _cau(kq))
+
+
+@ca("v1024 câu lệch phiếu nhập nêu hai món chênh nhiều nhất cùng chiều; hoá đơn dịch vụ không nhắc giám đốc")
+def _neu_mon():
+	def m(ten, hd, nhap):
+		return {"hoa_don": "PI-1", "mon": ten, "sl_hd": 1, "tien_hd": hd, "sl_nhap": 1, "tien_nhap": nhap, "sl_moi_hd": 1}
+	kq = _xep(nhap=[m("A", 110000, 100000), m("B", 190000, 100000), m("C", 150000, 100000), m("D", 90000, 100000)])
+	dung(_cau(kq), ": B 90.000 đ, C 50.000 đ và 1 món nữa. Hoá đơn" in _cau(kq))
+	la("dịch vụ", _xep(nhap=[{"hoa_don": "PI-2", "co_nhap": 0}])["nhac"], [])
+
+
+@ca("v1024 trả trùng hoàn ứng: hồ sơ cũ đã cấn hết hay một phần vào tiền ứng vẫn bị nhận ra")
+def _trung_can_ung():
+	dung("cấn hết", ra.cung_tien({"tien": 8405010, "tong_tien": 8405010}, 8405010, 8405010))
+	dung("cấn một phần", ra.cung_tien({"tien": 3000000, "tong_tien": 8000000}, 8000000, 8000000))
+	dung("khác tiền", not ra.cung_tien({"tien": 3000000, "tong_tien": 8000000}, 5000000, 5000000))
+	dung("không so 0 với 0", not ra.cung_tien({"tien": 1, "tong_tien": 0}, 5, 0))
+	from vagabond import ngan_hang
+	hs = [fr._dict(name="APP-1", con_lai=0, tong_tien=8000000, stk_nhan=""), fr._dict(name="APP-2", con_lai=None, tong_tien=7, stk_nhan=""),
+		fr._dict(name="APP-3", con_lai=5, tong_tien=9, stk_nhan="")]
+	with patch.object(fr, "get_all", lambda *a, **k: hs), patch.object(ngan_hang, "sach_so_tk", lambda v: v):
+		la("số so sánh", [h["tien"] for h in ra._lich_su(SimpleNamespace(name="APP-9", nha_cung_cap="NCC GIA"))], [8000000, 7, 5])
 
 
 @ca("v976 rà hồ sơ: giá mua tăng từ 10% và chênh đủ tiền mới Cần xem; chênh nhỏ chỉ nhắc; giảm hay tăng 9% im")
@@ -211,7 +261,7 @@ def _lan_truoc():
 	a, b, c = d("HD-1", 5, 8), d("HD-2", 5, 9), d("HD-3", 9, 8)
 	cu = [c, b, a, d("HD-4", 5, 7, mon="MON-KHAC"), d("HD-5", 5, 7, ncc="NCC-KHAC")]
 	la("mốc của từng tờ", [(ra.lan_truoc(x, cu) or {}).get("parent") for x in (a, b, c)], [None, "HD-1", "HD-2"])
-	la("kể gọn", (ra.ke(["b", "a"]), ra.ke("edcba"), ra.ke([])), ("a, b", "a, b, c và 2 nữa", ""))
+	la("kể gọn", (lc.ke(["b", "a"]), lc.ke("edcba"), lc.ke([])), ("a, b", "a, b, c và 2 nữa", ""))
 
 
 @ca("v976 màn Rà hồ sơ chờ duyệt: bấm thật thẻ, chip, nút cả nhóm, Duyệt, Trả lại (hanh_vi/ra_ho_so_976.js)")

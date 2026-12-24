@@ -104,6 +104,12 @@ def _lech_nhap():
 	la("tiền vẫn có dung sai nửa đồng", lc.lech_vuot(1000000, 1000000.4, 0), False)
 	ra, nhac = lc.kiem_nhap([{"hoa_don": "PI-DV", "co_nhap": 0}], CD)
 	la("hoá đơn dịch vụ không nối phiếu nhập: chỉ nhắc", (ra, len(nhac)), ([], 1))
+	# v1024: dùng chung phép so với màn Rà hồ sơ của giám đốc.
+	chia = {"co_nhap": 1, "mon": "Bột giả", "sl_nhap": 4, "tien_nhap": 1600000, "sl_moi_hd": 4}
+	la("một phiếu nhập chia hai hoá đơn không báo lệch", lc.kiem_nhap([dict(chia, hoa_don="PI-1", sl_hd=1, tien_hd=400000),
+		dict(chia, hoa_don="PI-2", sl_hd=3, tien_hd=1200000)], CD), ([], []))
+	ra, nhac = lc.kiem_nhap([dict(chia, hoa_don="PI-1", sl_hd=4, tien_hd=1300000)], CD)
+	la("hoá đơn thấp hơn phiếu nhập chỉ nhắc", (ra, len(nhac)), ([], 1))
 	la("Cần xem lên dòng", _kq(nhap=[{"hoa_don": "PI-1", "co_nhap": 1, "sl_hd": 100, "tien_hd": 5300000, "sl_nhap": 100, "tien_nhap": 5000000}])["ket_qua"], lc.XEM)
 
 

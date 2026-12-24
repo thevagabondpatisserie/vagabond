@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1024
+- Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
+- Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô
+Mới: Rà hồ sơ chờ duyệt không còn báo cao hơn phiếu nhập khi phiếu nhập chưa ghi giá; món đó được so với giá lần mua trước. | Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
+Mới: Câu báo lệch với phiếu nhập nêu tên món chênh và số tiền chênh. | Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
+Mới: Lô chi so hoá đơn với phiếu nhập giống màn Rà hồ sơ: một phiếu nhập chia nhiều hoá đơn không còn bị báo lệch, hoá đơn thấp hơn phiếu nhập chỉ ghi chú. | Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô
+
 ## v1021
 - Tạo phiếu yêu cầu mua hàng
 - Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn

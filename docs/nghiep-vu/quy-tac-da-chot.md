@@ -174,6 +174,11 @@
     (`lich_tu_chay._can_bang`). Ca người phụ trách xếp tay không bị đụng.
   - Ca chốt: `thu_tu_lo_lich_953`, `thu_can_bang_lich_1008` (khung), `thu_lich_tu_chay_955` (bench).
 
+- **QT-43. Phiếu nhập ghi 0 đ là chưa có giá, không phải hoá đơn cao hơn.** Anh Việt đồng ý
+  24/12/2026, v1024. Màn Rà hồ sơ và Lô chi so món đó với giá lần mua trước (ưu tiên cùng nhà cung cấp, trong
+  365 ngày); chỉ Cần xem khi tăng từ 10% và chênh từ ngưỡng tiền, hoặc chưa từng mua. Dòng đánh dấu hàng tặng mà
+  hoá đơn tính tiền vẫn là Cần xem. Một nguồn: `lo_chi.kiem_nhap`; ca chốt `thu_ra_app_976`.
+
 - **Phí giao thu của khách trên đơn Pancake đọc ở một hàm** `gia_pancake.phi_thu_khach` (v1010).
   Đơn đánh dấu miễn phí giao thì bằng 0 dù ô phí giao còn số. Ca chốt: `thu_the_pancake_1004`.
 - **Khách còn nợ bao nhiêu trên đơn Pancake đọc ở một hàm** `gia_pancake.con_phai_thu` (anh Việt 24/12/2026,

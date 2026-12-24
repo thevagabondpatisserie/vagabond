@@ -1843,6 +1843,9 @@ Hệ thống rà từng hồ sơ thanh toán Kế toán đã ký, xếp ba nhóm
 - Từ 7 hồ sơ trở lên có ô tìm theo mã, tên hoặc số tiền. Lọc hay tìm không đổi số hồ sơ của nút duyệt cả nhóm.
 - Cần xem khi: hoá đơn cao hơn phiếu nhập quá 2% (tối đa 200.000 đ), giá mua tăng từ 10% và chênh từ 200.000 đ, số tiền hơn gấp đôi mức thường trả, trùng số tiền trong 30 ngày, tài khoản nhận mới khai, hoá đơn chưa về, khoản từ 100 triệu.
 - Chưa nên duyệt khi: hoá đơn đã huỷ hoặc trả vượt dư nợ, tài khoản nhận không có trong danh sách của người nhận, sao kê đã chi nhiều hơn số phải trả.
+- Món mà phiếu nhập ghi 0 đ (đơn mua lập khi chưa biết giá) được so với giá lần mua trước, ưu tiên cùng nhà cung cấp. Chỉ vào Cần xem khi giá tăng từ 10% và chênh từ 200.000 đ, hoặc chưa từng mua món đó trong 365 ngày.
+- Dòng nhập kho đánh dấu hàng tặng mà hoá đơn vẫn tính tiền thì vào Cần xem.
+- Câu báo lệch nêu tối đa hai món chênh nhiều nhất. Hoá đơn thấp hơn phiếu nhập chỉ ghi chú.
 - Khoản không có hoá đơn và hàng ghi thẳng chi phí chỉ được ghi chú, không xếp vào Cần xem.
 - Chip Đã chuyển tiền cho biết Kế toán đã chi trước khi duyệt. Hồ sơ thay đổi sau khi rà thì không được duyệt theo, xem lại kết quả mới.
 - Phiếu trả trước nhà cung cấp duyệt riêng ở Việc cần làm.
@@ -1864,7 +1867,8 @@ Chọn hồ sơ nhà cung cấp đã qua kế toán duyệt (chờ giám đốc 
 5. Giám đốc bấm [[Giám đốc duyệt bản]], trước hay sau khi tiền đi đều được.
 
 **Lưu ý**
-- Bị chặn: tài khoản không có trong danh sách của nhà cung cấp hay trùng nhà cung cấp khác, ngân hàng sai danh mục, sao kê đã có tiền ra, vượt dư nợ. Cần xem: tài khoản mới sửa 30 ngày, từ 100 triệu, lệch phiếu nhập quá 2% (tối đa 200.000 đ).
+- Bị chặn: tài khoản không có trong danh sách của nhà cung cấp hay trùng nhà cung cấp khác, ngân hàng sai danh mục, sao kê đã có tiền ra, vượt dư nợ. Cần xem: tài khoản mới sửa 30 ngày, từ 100 triệu, hoá đơn cao hơn phiếu nhập quá 2% (tối đa 200.000 đ), số lượng hoá đơn vượt phiếu nhập.
+- Món phiếu nhập ghi 0 đ được so với giá lần mua trước. Một phiếu nhập chia nhiều hoá đơn thì cộng các hoá đơn rồi mới so.
 - Sửa dữ liệu chi là lô sang bản mới, phải duyệt lại. Tệp bản cũ đã xuất: lệnh chưa duyệt OTP thì huỷ trên MB.
 - Số dư khả dụng ghi Chưa kiểm (không gồm hạn mức thấu chi). MB chỉ nhận tệp từ 2 lệnh.
 
