@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1023 Lô chi MB nhận phiếu trả trước nhà cung cấp; một khoản không chi hai lần.
+"""v1026 Lô chi MB nhận phiếu trả trước nhà cung cấp; một khoản không chi hai lần.
 
 Kế toán 24/12/2026: khoản trả trước (phiếu chi gắn đơn mua) không vào được lô,
 phải chuyển lẻ. Ca chốt: luật kiểm riêng của khoản trả trước, so trùng chéo với
@@ -34,7 +34,7 @@ def _muc(ds, tien=3000000):
 	return [m for m, _c in tt.kiem_don_mua(ds, tien)[0]]
 
 
-@ca("v1023 trả trước: đơn mua đã đóng, huỷ, nháp hay trả vượt giá trị đơn thì Bị chặn; có hoá đơn, còn phiếu khác, ngoại tệ là Cần xem")
+@ca("v1026 trả trước: đơn mua đã đóng, huỷ, nháp hay trả vượt giá trị đơn thì Bị chặn; có hoá đơn, còn phiếu khác, ngoại tệ là Cần xem")
 def _don_mua():
 	la("đơn sạch", _muc([_don()]), [])
 	la("không có đơn", _muc([]), [lc.CHAN])
@@ -48,7 +48,7 @@ def _don_mua():
 	dung("nhắc hoá đơn về sau", any(PO in c and "hoá đơn về sau" in c for c in tt.kiem_don_mua([_don()], 1)[1]))
 
 
-@ca("v1023 trả trước: tài khoản trên phiếu khác tài khoản đang dùng là Cần xem; trạng thái theo ghi sổ trước, chữ workflow sau")
+@ca("v1026 trả trước: tài khoản trên phiếu khác tài khoản đang dùng là Cần xem; trạng thái theo ghi sổ trước, chữ workflow sau")
 def _tk_va_trang_thai():
 	la("cùng số", tt.kiem_tk_phieu("0001112223", "0001112223"), [])
 	la("thiếu một bên thì luật tài khoản chung lo", tt.kiem_tk_phieu("", "0001112223"), [])
@@ -62,7 +62,7 @@ def _tk_va_trang_thai():
 	dung("chưa ghi sổ mà bước ghi đã ghi sổ thì không coi là đã trả", tt.trang_thai(0, dc.TT_DA_GHI_SO) != lc.HS_DA_TRA)
 
 
-@ca("v1023 trả trước: kiểm dòng dùng chung luật lô chi, cộng luật riêng; không nhắc email, nhắc Chia sẻ UNC")
+@ca("v1026 trả trước: kiểm dòng dùng chung luật lô chi, cộng luật riêng; không nhắc email, nhắc Chia sẻ UNC")
 def _kiem_dong():
 	kq = lambda **k: lc.kiem_dong(_x(**dict({"loai": lc.LOAI_TRA_TRUOC, "hoa_don": [], "co_email": False}, **k)), CD)
 	la("sạch là Đạt", kq()["ket_qua"], lc.DAT)
@@ -78,7 +78,7 @@ def _kiem_dong():
 	dung("nội dung: mã phiếu đứng đầu, ghi TRA TRUOC, nhận %s" % nd, nd.startswith("VAGABOND APP") and "TRA TRUOC" in nd)
 
 
-@ca("v1023 lô chi: so trùng chéo hai chiều giữa hồ sơ thanh toán và phiếu trả trước")
+@ca("v1026 lô chi: so trùng chéo hai chiều giữa hồ sơ thanh toán và phiếu trả trước")
 def _trung():
 	with um.patch.object(fr, "get_all", lambda *a, **k: [fr._dict(name="APP-GIA-HS", con_lai=9000000, tong_tien=9000000)]), \
 			um.patch.object(tt, "trung", lambda ncc, tru, so: ["APP-GIA-PC"] if (ncc, tru, so) == ("NCC-GIA", "APP-GIA-1", 9000000) else []):
@@ -94,7 +94,7 @@ def _tien(rieng=None, phan=None, ly=""):
 		return dc.tien_ra("APP-GIA-1")
 
 
-@ca("v1023 bằng chứng tiền ra: mã riêng của phiếu thắng; không có thì phần trên dòng gộp của lô; dòng gộp không dùng được thì không tính tiền")
+@ca("v1026 bằng chứng tiền ra: mã riêng của phiếu thắng; không có thì phần trên dòng gộp của lô; dòng gộp không dùng được thì không tính tiền")
 def _tien_ra():
 	gop = {"lo": "LC-GIA-1", "bt": "BT-GOP", "ngay": None, "cau": ""}
 	r = _tien({"chi": 9000000, "so_gd": 1, "ma_gd": "BT-RIENG"}, gop)
@@ -108,7 +108,7 @@ def _tien_ra():
 	la("chưa có tiền", _tien()["chi"], 0.0)
 
 
-@ca("v1023 dòng gộp: đúng tài khoản và còn đủ phần chưa ai giữ mới dùng được")
+@ca("v1026 dòng gộp: đúng tài khoản và còn đủ phần chưa ai giữ mới dùng được")
 def _dong_gop():
 	pe = fr._dict(name="APP-GIA-1", paid_amount=9000000.0, paid_from="112-GIA")
 	def chay(tk="112-GIA", con=9000000.0, noi=()):
@@ -123,7 +123,7 @@ def _dong_gop():
 	la("đã nối chính phiếu này", chay(con=0.0, noi=["APP-GIA-1"]), "")
 
 
-@ca("v1023 ghi nhận từ lô: phiếu đã ghi sổ thì thôi; số lệch, chưa duyệt, thiếu UNC, chưa có tiền thì không ghi sổ")
+@ca("v1026 ghi nhận từ lô: phiếu đã ghi sổ thì thôi; số lệch, chưa duyệt, thiếu UNC, chưa có tiền thì không ghi sổ")
 def _ghi_nhan():
 	goi = []
 	def chay(docstatus=0, buoc=dc.TT_DA_DUYET_CHI, unc=1, so=9000000, bc=None, ly_rieng=""):
@@ -151,7 +151,7 @@ def _ghi_nhan():
 			la("nói đúng vì sao dòng gộp không dùng được", ly, "hết tiền")
 
 
-@ca("v1023 lô chi: chỉ phiếu trả trước nhà cung cấp mới vào lô; mã trùng thì hồ sơ thanh toán thắng")
+@ca("v1026 lô chi: chỉ phiếu trả trước nhà cung cấp mới vào lô; mã trùng thì hồ sơ thanh toán thắng")
 def _vao_lo():
 	co = {}
 	with um.patch.object(fr.db, "exists", lambda dt, t: t if (dt, t) in co else None):
@@ -171,7 +171,7 @@ def _vao_lo():
 		la(ten, kq, vao)
 
 
-@ca("v1023 Chia sẻ UNC: phiếu trả trước đã cấn hết vào hoá đơn (mất dòng đơn mua) vẫn đọc được UNC; phiếu trả công nợ thì không")
+@ca("v1026 Chia sẻ UNC: phiếu trả trước đã cấn hết vào hoá đơn (mất dòng đơn mua) vẫn đọc được UNC; phiếu trả công nợ thì không")
 def _unc_da_can():
 	from vagabond import tra_tien_app, tra_truoc
 	def chay(*dong):
@@ -190,7 +190,7 @@ def _unc_da_can():
 	dung("phiếu trả công nợ không đọc được ở đây", "không phải phiếu trả trước" in str(chay(hd)))
 
 
-@ca("v1023 màn thật: chip lọc Trả trước, mở đúng phiếu chi, dòng nhắc không chuyển lẻ (hanh_vi/lo_chi_tra_truoc_1020.js)")
+@ca("v1026 màn thật: chip lọc Trả trước, mở đúng phiếu chi, dòng nhắc không chuyển lẻ (hanh_vi/lo_chi_tra_truoc_1020.js)")
 def _man():
 	r = subprocess.run(["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "lo_chi_tra_truoc_1020.js")],
 		capture_output=True, text=True, timeout=120)

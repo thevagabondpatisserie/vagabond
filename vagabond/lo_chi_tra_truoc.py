@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Phiếu trả trước nhà cung cấp đi chung Lô chi MB (v1023).
+"""Phiếu trả trước nhà cung cấp đi chung Lô chi MB (v1026).
 
 Kế toán 24/12/2026: khoản trả trước nhà cung cấp (phiếu chi gắn đơn mua, lập ở
 màn Thu mua) không vào được Lô chi, phải chuyển lẻ từng khoản. Khoản này là một

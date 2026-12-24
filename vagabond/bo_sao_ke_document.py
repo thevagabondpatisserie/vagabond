@@ -1,4 +1,4 @@
-"""Khóa bộ trước khóa ngầm của Document, chỉ bốn loại phiếu được khai.
+"""Khóa bộ trước khóa ngầm của Document, chỉ các loại phiếu được khai.
 
 Frappe f33ac3f Document._save/check_if_latest khóa phiếu trước validate.
 Mixin chạy trước bước đó, không thay quyền, validate, version hay ghi sổ lõi.

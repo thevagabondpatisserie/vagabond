@@ -12,11 +12,17 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1023
+## v1026
 - Lô chi MB cho phiếu trả trước nhà cung cấp
 Mới: Phiếu trả trước nhà cung cấp vào chung Lô chi MB với công nợ, TK công ty, hoàn ứng; giám đốc duyệt lô là duyệt luôn, kế toán ghi nhận một lần. | Lô chi MB cho phiếu trả trước nhà cung cấp
 Mới: Phiếu trả trước đang nằm trong lô thì màn phiếu chi nhắc không chuyển lẻ, tránh chi hai lần. | Lô chi MB cho phiếu trả trước nhà cung cấp
 Việc Kế toán / Thu mua: Lập lô chi thì lọc thêm chip Trả trước, gom phiếu trả trước vào cùng lô, không chuyển lẻ nữa. | Lô chi MB cho phiếu trả trước nhà cung cấp
+
+## v1023
+- Nối sao kê cho khoản hoàn cọc khách
+- Kế toán ghi sổ hoàn cọc khi TK cá nhân chưa nối sao kê
+Mới: Phiếu hoàn cọc có nút Nối sao kê, chọn được nhiều lệnh. Lệnh đã nối không còn hiện ở Sao kê quỹ tạm ứng, không hoàn ứng nhầm lần hai. | Nối sao kê cho khoản hoàn cọc khách
+Việc Kế toán / Thu mua: Mở phiếu hoàn cọc đã ghi sổ, bấm Nối sao kê, chọn các lệnh đã chuyển trả khách. Lần đầu chọn ô Tài khoản ngân hàng cá nhân Giám đốc trong Cài đặt. | Nối sao kê cho khoản hoàn cọc khách
 
 ## v1021
 - Tạo phiếu yêu cầu mua hàng

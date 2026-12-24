@@ -335,7 +335,7 @@ def _ghi_nhan():
 def _khong_ghi_so():
 	import inspect
 	from vagabond import lo_chi_tra_truoc as tt
-	# v1023: lô đọc phiếu trả trước nên có nhắc tên doctype Payment Entry; vẫn cấm
+	# v1026: lô đọc phiếu trả trước nên có nhắc tên doctype Payment Entry; vẫn cấm
 	# TẠO hay ghi sổ nó ở cả hai mô đun.
 	for mo, nguon in (("lo_chi", inspect.getsource(lc)), ("lo_chi_tra_truoc", inspect.getsource(tt))):
 		for cam in ("new_doc(PE", "new_doc(DT_PE", "new_doc(\"Payment Entry", "\"doctype\": PE", "\"doctype\": DT_PE", "\"doctype\": \"Payment Entry",

@@ -1397,7 +1397,11 @@ def _kiem_gd_hoan_ung(dong, nguoi_ung):
 
 
 def _gd_da_gom():
-	"""Mã giao dịch đã nằm trong một hồ sơ còn hiệu lực."""
+	"""Mã giao dịch đã có chủ: nằm trong một hồ sơ còn hiệu lực, hoặc là tiền
+	hoàn cọc khách đã nối phiếu hoàn cọc (v1023). MỘT nguồn cho màn Sao kê quỹ
+	tạm ứng và màn tìm giao dịch để nối hoá đơn hoàn ứng."""
+	from vagabond import hoan_coc
+
 	rows = frappe.db.sql(
 		"""select d.ma_giao_dich from `tabVagabond Ho So TT Dong` d
 		inner join `tabVagabond Ho So TT` p on p.name = d.parent
@@ -1405,7 +1409,7 @@ def _gd_da_gom():
 		and p.trang_thai in ('Nhap', 'Cho ke toan', 'Cho giam doc', 'Da duyet', 'Da thanh toan')""",
 		as_dict=True,
 	)
-	return set((r["ma_giao_dich"] or "").strip() for r in rows)
+	return set((r["ma_giao_dich"] or "").strip() for r in rows) | set(hoan_coc.gd_da_giu())
 
 
 @frappe.whitelist()
@@ -1457,8 +1461,12 @@ def sepay_ocb(so_ngay=60, chi_chua_gom=1, tai_khoan=None):
 			"trang_thai": r.status or "",
 		})
 	nh = frappe.db.get_value("Bank Account", tk, ["bank", "bank_account_no"], as_dict=True) or {}
+	from vagabond import hoan_coc
+
 	return {
 		"rows": ra,
+		# v1023: phiếu hoàn cọc chưa nối thì lệnh trả khách còn nằm lẫn trong danh sách này.
+		"hoan_coc_cho": hoan_coc.chua_noi(tk),
 		"tong": sum(x["so_tien"] for x in ra),
 		"tai_khoan": tk,
 		"ngan_hang": (nh.get("bank") or "").strip(),

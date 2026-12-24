@@ -3,7 +3,7 @@
 
 v816: lô nhận thêm hồ sơ chi từ TK công ty và hoàn ứng (anh Việt 14/12/2026);
 mọi dòng của một lô phải chi từ cùng một tài khoản MB.
-v1023: lô nhận thêm phiếu trả trước nhà cung cấp (Payment Entry gắn đơn mua),
+v1026: lô nhận thêm phiếu trả trước nhà cung cấp (Payment Entry gắn đơn mua),
 đọc qua `lo_chi_tra_truoc.doc` thành dạng hồ sơ; ô `loai_ct` của dòng nói dòng
 đó là hồ sơ hay phiếu chi.
 
@@ -88,7 +88,7 @@ LOAI_HU_HD = "Hoan ung HD"
 LOAI_HU = "Hoan ung"
 LOAI_VAO_LO = (LOAI_NCC, LOAI_TKCT, LOAI_HU_HD, LOAI_HU)
 LOAI_HOAN_UNG = (LOAI_HU_HD, LOAI_HU)
-# v1023 (kế toán 24/12/2026): phiếu trả trước nhà cung cấp. Không phải loại của
+# v1026 (kế toán 24/12/2026): phiếu trả trước nhà cung cấp. Không phải loại của
 # Vagabond Ho So TT mà là Payment Entry, nên đứng ngoài LOAI_VAO_LO (dùng để lọc
 # hồ sơ) và chỉ thêm vào các loại được chuyển bằng lô.
 DT_PE = "Payment Entry"
@@ -1074,7 +1074,7 @@ def _trung(doc, so_tien):
 		"ngay": [">=", frappe.utils.add_days(nowdate(), -SO_NGAY_TRUNG)],
 	}, fields=["name", "con_lai", "tong_tien"], limit_page_length=0)
 	ra = {h.name for h in hang if abs(flt(h.con_lai if h.con_lai is not None else h.tong_tien) - flt(so_tien)) <= DUNG_SAI}
-	# v1023: so chéo với phiếu chi (trả trước), để một khoản không đi hai đường.
+	# v1026: so chéo với phiếu chi (trả trước), để một khoản không đi hai đường.
 	return sorted(ra | set(_tt().trung(doc.nha_cung_cap, doc.name, so_tien)))
 
 
@@ -1331,7 +1331,7 @@ def _kiem_lai(lo):
 
 def _luu(lo):
 	for d in lo.dong:
-		# Dòng lập trước v1023 chưa có loại chứng từ: chỉ có thể là hồ sơ.
+		# Dòng lập trước v1026 chưa có loại chứng từ: chỉ có thể là hồ sơ.
 		if not d.get("loai_ct"):
 			d.loai_ct = DT_HS
 	lo.flags.vgb_lo_chi = True
@@ -1524,7 +1524,7 @@ def ds(so_ngay=30):
 @frappe.whitelist()
 def ung_vien():
 	"""Hồ sơ chuyển khoản (NCC, chi từ TK công ty, hoàn ứng) kế toán đã duyệt
-	(chờ giám đốc hoặc đã duyệt), chưa nằm lô nào. v1023: thêm phiếu trả trước."""
+	(chờ giám đốc hoặc đã duyệt), chưa nằm lô nào. v1026: thêm phiếu trả trước."""
 	hs = _hs()
 	_chan(hs.VAI_FIN, "lập lô chi")
 	hang = frappe.get_all(DT_HS, filters={"loai": ["in", list(LOAI_VAO_LO)], "trang_thai": ["in", list(HS_VAO_LO)]},

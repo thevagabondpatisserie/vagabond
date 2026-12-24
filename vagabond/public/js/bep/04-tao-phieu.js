@@ -1065,7 +1065,7 @@ async function pvXacNhan(d, name) {
     if (lyDo === null) return;
     if (!lyDo) return toast('Phải ghi lý do thì mới ghi sổ sớm được');
   }
-  /* v1023: tiền ra bằng dòng gộp của lô chi thì máy lấy đúng dòng đó, khỏi gõ. */
+  /* v1026: tiền ra bằng dòng gộp của lô chi thì máy lấy đúng dòng đó, khỏi gõ. */
   var ma = th.lo_gop ? '' : await promptSheet('Mã giao dịch ngân hàng', 'Số tham chiếu trên uỷ nhiệm chi. Bỏ trống cũng được.');
   if (ma === null) return;
   if (!await confirmSheet('Xác nhận đã chuyển tiền?',
@@ -1298,7 +1298,7 @@ function pvTheTraTruoc(d, tt) {
     '<div style="font-size:13px;color:#0f766e;margin-top:6px">🏦 ' + h(d.mode_of_payment || 'Chuyển khoản') + ' từ ' + h(d.paid_from || '-') + '</div>' +
     '</div>';
 }
-/* v1023: phiếu trả trước đang nằm trong lô chi. Tiền đi theo lô, chuyển lẻ nữa là chi hai lần. */
+/* v1026: phiếu trả trước đang nằm trong lô chi. Tiền đi theo lô, chuyển lẻ nữa là chi hai lần. */
 function pvTheLo(lo) {
   return lo ? '<button type="button" class="card" data-pvlo="' + h(lo) + '" style="display:block;width:100%;text-align:left;font:inherit;padding:10px 13px;background:#fffbeb;border:1.5px solid #fde68a;font-size:13.5px;color:#92400e;line-height:1.5;min-height:44px;cursor:pointer"><b>Phiếu đang nằm trong lô ' + h(lo) + '.</b> Tiền đi theo lô, không chuyển lẻ. Bấm mở lô.</button>' : '';
 }
