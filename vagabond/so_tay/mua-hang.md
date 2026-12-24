@@ -456,7 +456,7 @@ Lập đơn mua mà dòng nào để giá 0 đ thì lúc lưu hệ thống đi�
 **Lưu ý**
 - Ưu tiên giá của đúng nhà cung cấp, chưa có thì lấy nhà khác, trong một năm gần đây.
 - Hàng mẫu, hàng không tính tiền: tích Hàng tặng, hoặc sửa lại 0 rồi lưu lần nữa thì giữ 0.
-- Món chưa mua lần nào, hoặc giá lần trước lệch từ 10 lần so với Bảng giá mua thì để 0 và nhắc điền tay.
+- Giá lần trước lệch từ 10 lần so với Bảng giá mua thì để 0 và nhắc điền tay. Món chưa mua lần nào thì lấy Bảng giá mua, bảng cũng trống mới để 0.
 - Đơn ngoại tệ, đơn dùng thuế đã gồm trong giá: không điền tự động, điền tay.
 
 ## Lập đơn mua hàng trên Desk từ phiếu yêu cầu đã duyệt

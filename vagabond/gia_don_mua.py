@@ -20,6 +20,11 @@ KHÔNG điền, để nguyên 0 đ:
   - thuế của đơn đã gồm trong giá (Codex #1008): giá trên hoá đơn trước là giá
     trước thuế, điền vào ô giá đã gồm thuế thì tiền hàng bị hụt mất phần thuế.
 Ba trường hợp cuối thì nhắc người lập. Không chặn lưu đơn.
+
+ERPNext tự lấy Bảng giá mua cho dòng CHƯA có ô giá bảng, SAU hook này. Dòng đang
+nghi sai đơn vị hoặc đơn có thuế đã gồm trong giá thì khai luôn giá bảng 0 để nó
+không điền chính con số vừa từ chối (bench #1008). Món chưa mua lần nào thì vẫn
+để nó lấy Bảng giá mua, nên câu nhắc chỉ nói dòng còn 0 SAU khi lưu.
 """
 
 import frappe
@@ -138,29 +143,33 @@ def dien_gia_trong(doc, method=None):
 	for r in dong:
 		ten = r.get("item_name") or frappe.get_cached_value("Item", r.item_code, "item_name") or r.item_code
 		if gom_thue:
-			chua.append("%s: đơn đang dùng thuế đã gồm trong giá, điền giá đã gồm thuế." % ten)
+			r.price_list_rate = 0
+			chua.append((r, "%s: đơn đang dùng thuế đã gồm trong giá, điền giá đã gồm thuế." % ten))
 			continue
 		l = chon_lan(lan.get(r.item_code), doc.get("supplier"))
 		gia, vi_sao = tinh(l, (khai.get(r.item_code) or {}).get("gia"), _he_so(r))
 		if gia is None:
-			chua.append("%s: %s." % (ten, vi_sao))
+			if l:
+				r.price_list_rate = 0
+			chua.append((r, "%s: %s." % (ten, vi_sao)))
 			continue
 		r.rate = flt(gia, 2)
 		r.discount_percentage = r.discount_amount = 0
 		da.append("%s: %s đ mỗi %s, theo hoá đơn %s ngày %s." % (ten, _so(r.rate),
 			r.get("uom") or r.get("stock_uom") or "đơn vị", l["hd"], getdate(l["ngay"]).strftime("%d/%m/%Y")))
+	doc.flags.vgb_gia_tam, doc.flags.vgb_gia_thieu = da, chua
+
+
+def ghi_vet(doc, method=None):
+	"""Hook on_update: báo người lập và ghi lên dòng thời gian giá nào là giá tạm hệ thống điền."""
+	da = doc.flags.pop("vgb_gia_tam", None) or []
+	chua = [c for r, c in doc.flags.pop("vgb_gia_thieu", None) or [] if not flt(r.get("rate"))]
 	cau = []
 	if da:
 		cau.append("Dòng để giá 0 đ đã được điền giá tạm theo lần mua trước. Giá đã chốt khác thì sửa lại trên đơn.<br>- "
 			+ "<br>- ".join(frappe.utils.escape_html(c) for c in da))
-		doc.flags.vgb_gia_tam = da
+		doc.add_comment("Info", "Hệ thống điền giá tạm theo lần mua trước: " + " ".join(da))
 	if chua:
 		cau.append("Dòng còn 0 đ, cần điền giá:<br>- " + "<br>- ".join(frappe.utils.escape_html(c) for c in chua))
-	frappe.msgprint("<br><br>".join(cau), title="Giá trên đơn mua", indicator="orange")
-
-
-def ghi_vet(doc, method=None):
-	"""Hook on_update: ghi lên dòng thời gian của đơn giá nào là giá tạm hệ thống điền."""
-	da = doc.flags.pop("vgb_gia_tam", None)
-	if da:
-		doc.add_comment("Info", "Hệ thống điền giá tạm theo lần mua trước: " + " ".join(da))
+	if cau:
+		frappe.msgprint("<br><br>".join(cau), title="Giá trên đơn mua", indicator="orange")

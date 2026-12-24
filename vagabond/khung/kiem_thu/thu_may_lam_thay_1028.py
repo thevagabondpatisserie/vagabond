@@ -160,17 +160,23 @@ class _Don(frappe._dict):
 		self.setdefault("vet", []).append(chu)
 
 
-def _chay(don, mau=None):
+def _chay(don, mau=None, gia=25.5, khai=None, loi_dien=0):
+	"""loi_dien: giá ERPNext lấy từ Bảng giá mua cho dòng chưa có ô giá bảng, sau before_validate."""
 	tin = []
-	lan = [{"ncc": "A", "ngay": "2026-12-01", "luc": "1", "hd": "HD-GIA", "gia": 25.5}]
+	lan = [{"ncc": "A", "ngay": "2026-12-01", "luc": "1", "hd": "HD-GIA", "gia": gia}]
 	from vagabond import gia_mua
 	with patch.object(frappe, "get_cached_value", side_effect=lambda dt, n, f: {"default_currency": "VND", "stock_uom": "Gram"}.get(f, "Bột giả"), create=True), \
 			patch.object(frappe.db, "get_value", side_effect=lambda dt, *a, **k: "MAU" if mau is not None else None), \
 			patch.object(frappe, "get_all", side_effect=lambda dt, **k: mau or []), \
 			patch.object(gd, "_lan_mua", side_effect=lambda ma, cty: {m: lan for m in ma if m != "MOI"}) as doc_hd, \
-			patch.object(gia_mua, "gia_kho", return_value={}), \
+			patch.object(gia_mua, "gia_kho", return_value=khai or {}), \
 			patch.object(frappe, "msgprint", side_effect=lambda c, **k: tin.append(c), create=True):
 		gd.dien_gia_trong(don)
+		for r in don["items"]:
+			if r.get("price_list_rate") is None and not r.rate:
+				r.rate = loi_dien
+		gd.ghi_vet(don)
+		gd.ghi_vet(don)
 	return tin, doc_hd.call_count
 
 
@@ -185,8 +191,6 @@ def _hook():
 	tin, _n = _chay(don)
 	la("giá từng dòng", [r.rate for r in dong], [25500, 9, 0, 0, 0, 25.5])
 	dung("nói rõ giá tạm, theo hoá đơn nào, món nào còn 0", len(tin) == 1 and "giá tạm" in tin[0] and "HD-GIA" in tin[0] and "25.500 đ mỗi Kg" in tin[0] and "Món mới: chưa từng mua" in tin[0])
-	gd.ghi_vet(don)
-	gd.ghi_vet(don)
 	la("vết ghi đúng một lần", len(don.vet), 1)
 	cu = _Don([_d(name="r1"), _d(name="r2", item_code="KHAC")])
 	dong = [_d(name="r1"), _d(name="r2"), _d(name="r3")]
@@ -207,6 +211,22 @@ def _gom_thue():
 		don = _Don([_d()], **k)
 		_chay(don, mau)
 		la("%s: điền" % ten, don["items"][0].rate, 25500)
+
+
+@ca("v1028 (bench #1008) ERPNext tự lấy Bảng giá mua sau hook: không đưa lại giá vừa từ chối; đã có giá thì không nhắc còn 0")
+def _loi_dien_sau():
+	d = _d(price_list_rate=None)
+	tin, _n = _chay(_Don([d], taxes=[_d(included_in_print_rate=1)]), loi_dien=42000)
+	la("thuế đã gồm trong giá: vẫn 0, có nhắc", (d.rate, "đã gồm trong giá" in tin[0]), (0, True))
+	d = _d(price_list_rate=None)
+	tin, _n = _chay(_Don([d]), khai={"BOT": {"gia": 25500}}, loi_dien=25500000)
+	la("bảng giá lệch 1000 lần: vẫn 0, có nhắc", (d.rate, "sai đơn vị" in tin[0]), (0, True))
+	d = _d(price_list_rate=None, item_code="MOI", item_name="Món mới")
+	tin, _n = _chay(_Don([d]), loi_dien=30000)
+	la("chưa từng mua mà Bảng giá mua có giá: ERPNext lấy giá đó, không nhắc", (d.rate, tin), (30000, []))
+	d = _d(price_list_rate=None, item_code="MOI", item_name="Món mới")
+	tin, _n = _chay(_Don([d]))
+	la("chưa từng mua, bảng giá cũng trống: có nhắc", (d.rate, "chưa từng mua" in tin[0]), (0, True))
 
 
 @ca("v1028 đơn mua KHÔNG đụng: đơn đã xác nhận, đơn ngoại tệ, đơn gia công; đơn đủ giá thì không đọc hoá đơn")

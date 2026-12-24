@@ -170,19 +170,19 @@
   chuẩn chi vào ghi chú đơn). Dữ liệu máy cần thì nhập bằng nút, ô chọn ngay tại màn người đó đang làm,
   hoặc máy tự khớp. Đơn khách tới lấy: quầy bấm thu ngay trên vận đơn, cho cả đơn Pancake và đơn lên bằng Tạo đơn.
 
-- **QT-44. Máy làm thay việc lặp ở luồng thanh toán, nhưng giám đốc vẫn là người bấm duyệt.** Anh Việt chọn
-  24/12/2026 ("Ba việc, anh vẫn bấm duyệt"), v1028. (1) Hồ sơ giám đốc đã duyệt mà thiếu uỷ nhiệm chi: đính xong
-  thì hệ thống thử tự ghi nhận, giữ nguyên mọi điều kiện của v727 (`tu_ghi_nhan_app.py`); chưa duyệt thì không bao
-  giờ ghi sổ. (2) Mỗi ngày một tin gộp 17:00 thay cho mỗi hồ sơ một tin; riêng đổi tài khoản nhận sau duyệt vẫn báo
-  ngay. (3) Dòng đơn mua 0 đ điền giá tạm theo lần mua trước (`gia_don_mua.py`); người lập để lại 0 thì giữ 0.
-  Không tự duyệt hồ sơ, kể cả hồ sơ nhỏ. Ca chốt: `thu_may_lam_thay_1028` (khung và bench).
-
   - Áp cho tự nhận ca trống, nhận ca đồng nghiệp nhường và người phụ trách chọn người.
     Điều còn giữ: hôm đó người nhận chưa có ca và không nghỉ (`tu_lo_lich.ly_do_khong_nhan`).
   - Giờ chuẩn tuần chỉ giới hạn lúc máy tự lặp lịch, không giới hạn người.
   - Lặp lịch xong còn ca trống mà ca khác dư người thì máy tự chuyển ca nháp máy vừa lặp
     (`lich_tu_chay._can_bang`). Ca người phụ trách xếp tay không bị đụng.
   - Ca chốt: `thu_tu_lo_lich_953`, `thu_can_bang_lich_1008` (khung), `thu_lich_tu_chay_955` (bench).
+
+- **QT-44. Máy làm thay việc lặp ở luồng thanh toán, nhưng giám đốc vẫn là người bấm duyệt.** Anh Việt chọn
+  24/12/2026 ("Ba việc, anh vẫn bấm duyệt"), v1028. (1) Hồ sơ giám đốc đã duyệt mà thiếu uỷ nhiệm chi: đính xong
+  thì hệ thống thử tự ghi nhận, giữ nguyên mọi điều kiện của v727 (`tu_ghi_nhan_app.py`); chưa duyệt thì không bao
+  giờ ghi sổ. (2) Mỗi ngày một tin gộp 17:00 thay cho mỗi hồ sơ một tin; riêng đổi tài khoản nhận sau duyệt vẫn báo
+  ngay. (3) Dòng đơn mua 0 đ điền giá tạm theo lần mua trước (`gia_don_mua.py`); người lập để lại 0 thì giữ 0.
+  Không tự duyệt hồ sơ, kể cả hồ sơ nhỏ. Ca chốt: `thu_may_lam_thay_1028` (khung và bench).
 
 - **Phí giao thu của khách trên đơn Pancake đọc ở một hàm** `gia_pancake.phi_thu_khach` (v1010).
   Đơn đánh dấu miễn phí giao thì bằng 0 dù ô phí giao còn số. Ca chốt: `thu_the_pancake_1004`.
