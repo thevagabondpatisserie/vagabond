@@ -69,6 +69,27 @@ def _tim_mon_1014():
 		return r
 	kq = T.gop(goi, "%s spo" % la_, 0, 20)
 	la("chẩn đoán gop công thức", [list(x)[:1] for x in kq or []], [[a.name]])
+	t2 = "%s spo" % la_
+	d1 = T.tim_mon_bom("Item", t2, "name", 0, 20, dict(loc))
+	la("chẩn đoán gọi thẳng tim_mon_bom", [list(x)[:1] for x in d1 or []], [[a.name]])
+	d2 = frappe.call("vagabond.tim_mon.tim_mon_bom", "Item", t2, "name", 0, 20, dict(loc), as_dict=False,
+		reference_doctype=None, ignore_user_permissions=False, link_fieldname=None)
+	la("chẩn đoán qua frappe.call", [list(x)[:1] for x in d2 or []], [[a.name]])
+	ghi2 = []
+	cu = T.gop
+
+	def gop_ghi(goi, txt, start, page_len, sua=None):
+		def goi2(t, s, n):
+			r = goi(t, s, n)
+			ghi2.append((t, s, n, [list(x)[:2] for x in r or []]))
+			return r
+		return cu(goi2, txt, start, page_len, sua)
+	T.gop = gop_ghi
+	try:
+		d3 = _tim(t2, BOM_Q, loc)
+	finally:
+		T.gop = cu
+	la("chẩn đoán qua search_widget", (d3, ghi2), ([a.name], []))
 	if not kq:
 		la("chẩn đoán các lần gọi gốc", ghi, [])
 		la("chẩn đoán khớp", [T.khop_het(T.tach_chu("%s spo" % la_), r) for _, _, _, rr in ghi for r in rr], [])
