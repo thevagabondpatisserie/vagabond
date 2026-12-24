@@ -3253,6 +3253,9 @@ Khách bấm quảng cáo Facebook vào web thì đường dẫn có `fbclid` d�
   (`mua_dich_vu`) chạy trước, thấy thiếu dưới 100 đồng thì coi là phí và thêm một
   dòng không mã hàng. Tổng khớp nên lớp kéo giá về gốc (`dung_lai_hddt`) chạy sau
   không làm gì. Tờ kẹt "Thiếu mã hàng" với một khoản không có trên hoá đơn VAT.
+- Bench thật chỉ thêm một chỗ bản giả không thấy: một dòng ghi đơn vị chưa khai quy đổi
+  ném lỗi, cả bước đồng bộ dừng theo, giá các dòng khác không bao giờ được chữa. Chữa
+  TIỀN trước, xét đơn vị sau; đơn vị chưa khai vẫn chặn lúc ghi sổ.
 - Luật: dung sai làm tròn chỉ để so hai số đều CÓ trên hoá đơn. Phí bằng 0 thì phần
   thiếu không bao giờ là phí. Lớp bù số không được chạy trước lớp chữa số.
 - Tên hàng nhà cung cấp dài hơn 140 ký tự bị ô dữ liệu cắt cụt: so tên phải cắt cùng

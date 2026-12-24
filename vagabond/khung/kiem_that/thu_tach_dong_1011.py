@@ -107,13 +107,16 @@ def _phi_gia():
 	hd.custom_minvoice_id = g.name
 	_luu(hd)
 	hd.reload()
+	# "Cái" chưa khai quy đổi trên món: tiền vẫn phải về đúng hoá đơn.
 	la("không bịa dòng phí", (len(hd.items), flt(hd.net_total)), (2, 5000400))
+	hd.db_set("custom_minvoice_id", "", update_modified=False)
+	g = _nguon([{"ten": dai, "sluong": 200, "dgia": 15000.9, "thtien": 3000180},
+		{"ten": "Nắp ly thử", "sluong": 200, "dgia": 10001.1, "thtien": 2000220}], 0, 5000400)
 	# Dựng trạng thái tờ nháp cũ: giá lệch và dòng phí 6 đồng do bản trước thêm.
 	cu = _phieu([(dai[:140], 200, 15000.88), ("Nắp ly thử", 200, 10001.09)], mon)
-	cu.append("items", dv.dong_phi("227", 6, cu.items[0].get("expense_account"), cu.cost_center))
+	cu.append("items", dv.dong_phi("227", 6, hd.items[0].get("expense_account"), cu.cost_center))
 	_luu(cu)
 	la("tờ cũ có ba dòng", len(cu.items), 3)
-	hd.db_set("custom_minvoice_id", "", update_modified=False)
 	cu.db_set("custom_minvoice_id", g.name, update_modified=False)
 	for _ in range(2):
 		cu.reload()

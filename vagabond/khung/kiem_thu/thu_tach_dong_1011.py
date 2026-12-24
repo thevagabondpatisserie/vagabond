@@ -148,11 +148,12 @@ def _hai_dong(phi=0):
 	return ds
 
 
-def _luu(t, g):
+def _luu(t, g, dvt=lambda *a: ("Cái", 1)):
 	"""Đúng thứ tự hook before_validate thật: mua_dich_vu trước, dung_lai_hddt sau."""
 	with patch.object(dl, "_goc", lambda *a: g), patch.object(dl, "hoc_ma_hang", lambda *a: 0), \
 		patch.object(dl, "_do_chinh_xac", lambda *a: (2, 0, 3)), patch.object(dl, "_dung_dong_tai_cho", _khong_dung_lai), \
-		patch.object(mc, "don_vi_theo_ma", lambda *a: ("Cái", 1)), \
+		patch.object(mc, "don_vi_theo_ma", dvt), \
+		patch.object(dl.frappe, "clear_last_message", lambda: None, create=True), \
 		patch.object(dl.frappe, "msgprint", lambda *a, **k: None, create=True), \
 		patch.object(dv, "_trung_tam_mac_dinh", lambda d: "CC"):
 		dv._can_theo_dau_hoa_don(t, g)
@@ -199,6 +200,24 @@ def _go_phi_gia():
 	la("gỡ dòng phí, giữ mã", [d.item_code for d in t.items], ["LY", "NAP"])
 	la("đúng tiền", _tien(t), 5000400)
 	la("giữ phiếu nối", t.items[1].pr_detail, "R")
+
+
+@ca("v1011: một dòng chưa khai quy đổi đơn vị không làm tờ kẹt giá sai và dòng phí giả; ghi sổ vẫn bị chặn")
+def _chua_khai_don_vi():
+	def nem(*a):
+		raise dl.frappe.ValidationError("chưa xác định được quy đổi")
+	for phi in (0, 6):
+		t = _pi(_hai_dong(phi))
+		_luu(t, _goc(), nem)
+		la("hai dòng, đúng tiền", (len(t.items), _tien(t)), (2, 5000400))
+	t = _pi(_hai_dong())
+	t.docstatus, t._action = 1, "submit"
+	bi = 0
+	try:
+		_luu(t, _goc(), nem)
+	except dl.frappe.ValidationError:
+		bi = 1
+	la("ghi sổ bị chặn", bi, 1)
 
 
 @ca("v1011: phí thật trên đầu hoá đơn vẫn được thêm và không bị gỡ")

@@ -448,7 +448,13 @@ def ghim_lai_theo_goc(doc, g):
 		ma = str(d.get("item_code") or "").strip()
 		if not ma or doc.get("is_return") or d.get("pr_detail") or d.get("po_detail") or not x.get("dvt"):
 			continue
-		uom, he_so = mc.don_vi_theo_ma(ma, x.get("dvt"), (g.get("mst_doi_tac") or "").split("-")[0], x.get("ten"))
+		# Một dòng chưa khai quy đổi không được làm các dòng khác kẹt giá sai.
+		# `nan_quy_cach_tu_goc` ngay sau đó vẫn báo và vẫn chặn ghi sổ.
+		try:
+			uom, he_so = mc.don_vi_theo_ma(ma, x.get("dvt"), (g.get("mst_doi_tac") or "").split("-")[0], x.get("ten"))
+		except frappe.ValidationError:
+			frappe.clear_last_message()
+			continue
 		if nen_nan_don_vi(d.get("uom"), d.get("conversion_factor"), uom, he_so):
 			d.uom = uom
 			d.conversion_factor = he_so
@@ -805,37 +811,40 @@ def dong_bo_luc_luu(doc, method=None):
 				phieu = _phieu_da_noi(doc)
 				_dung_dong_tai_cho(doc, g)
 				_noi_lai(doc, phieu)
-		nan_quy_cach_tu_goc(doc, g)
+		# TIỀN TRƯỚC, ĐƠN VỊ SAU (v1011). `nan_quy_cach_tu_goc` ném lỗi khi một
+		# dòng ghi đơn vị chưa khai quy đổi, và cả hook dừng ở đó. Để nó chạy
+		# trước thì một dòng "cái" chưa khai làm mọi dòng khác kẹt giá sai, tờ
+		# giữ luôn dòng phí giả.
 		muc_tieu = muc_tieu_truoc_thue(g)
+		da_ghim = 0
+		if muc_tieu:
+			if _go_dong_phi_gia(doc, g):
+				frappe.msgprint(
+					"Hoá đơn điện tử %s/%s không có khoản phí nào ngoài tiền hàng và thuế, "
+					"nên hệ thống bỏ dòng \"%s\" và lấy lại đúng đơn giá trên hoá đơn. "
+					"Tổng tiền giữ nguyên."
+					% (g.get("ky_hieu") or "", g.get("so_hd") or "", mua_dich_vu.TEN_DONG_PHI),
+					title="Giữ đúng số hoá đơn điện tử", indicator="orange",
+				)
+			# BƯỚC NHẸ TRƯỚC KHI TÍNH TỚI DỰNG LẠI. Kéo số lượng và đơn giá của
+			# từng dòng về đúng bản gốc mà không thay dòng nào. Đủ để chữa ca
+			# hay gặp nhất - gắn mã hàng xong ERPNext lấy giá bảng điền đè - mà
+			# không đụng tới mã hàng, đơn vị hay liên kết phiếu nhập của người.
+			if mua_dich_vu.lech_qua_nguong(_tong_dong_hien_tai(doc), muc_tieu, NGUONG):
+				da_ghim = ghim_lai_theo_goc(doc, g)
+		nan_quy_cach_tu_goc(doc, g)
 		if not muc_tieu:
 			return
-		if _go_dong_phi_gia(doc, g):
-			frappe.msgprint(
-				"Hoá đơn điện tử %s/%s không có khoản phí nào ngoài tiền hàng và thuế, "
-				"nên hệ thống bỏ dòng \"%s\" và lấy lại đúng đơn giá trên hoá đơn. "
-				"Tổng tiền giữ nguyên."
-				% (g.get("ky_hieu") or "", g.get("so_hd") or "", mua_dich_vu.TEN_DONG_PHI),
-				title="Giữ đúng số hoá đơn điện tử", indicator="orange",
-			)
-			return
 		if not mua_dich_vu.lech_qua_nguong(_tong_dong_hien_tai(doc), muc_tieu, NGUONG):
-			return
-		# BƯỚC NHẸ TRƯỚC KHI TÍNH TỚI DỰNG LẠI. Kéo số lượng và đơn giá của
-		# từng dòng về đúng bản gốc mà không thay dòng nào. Đủ để chữa ca
-		# hay gặp nhất - gắn mã hàng xong ERPNext lấy giá bảng điền đè - mà
-		# không đụng tới mã hàng, đơn vị hay liên kết phiếu nhập của người.
-		da_ghim = ghim_lai_theo_goc(doc, g)
-		if da_ghim and not mua_dich_vu.lech_qua_nguong(
-			_tong_dong_hien_tai(doc), muc_tieu, NGUONG
-		):
-			frappe.msgprint(
-				"Số lượng và đơn giá vừa bị đổi lệch khỏi hoá đơn điện tử %s/%s, "
-				"là số nhà cung cấp đã gửi cơ quan thuế, nên hệ thống kéo lại "
-				"đúng bản gốc trong lần lưu này. Mã hàng và phiếu nhập đã nối "
-				"trên tờ vẫn giữ nguyên."
-				% (g.get("ky_hieu") or "", g.get("so_hd") or ""),
-				title="Giữ đúng số hoá đơn điện tử", indicator="orange",
-			)
+			if da_ghim:
+				frappe.msgprint(
+					"Số lượng và đơn giá vừa bị đổi lệch khỏi hoá đơn điện tử %s/%s, "
+					"là số nhà cung cấp đã gửi cơ quan thuế, nên hệ thống kéo lại "
+					"đúng bản gốc trong lần lưu này. Mã hàng và phiếu nhập đã nối "
+					"trên tờ vẫn giữ nguyên."
+					% (g.get("ky_hieu") or "", g.get("so_hd") or ""),
+					title="Giữ đúng số hoá đơn điện tử", indicator="orange",
+				)
 			return
 		nen, vi_sao = dung_lai_co_loi_khong(doc, g)
 		if not nen:
