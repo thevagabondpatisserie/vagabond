@@ -1837,7 +1837,7 @@ async function dsvVeThayThe(siName) {
   } else if (r.sua_duoc) {
     h_ += '<div style="display:flex;flex-direction:column;gap:6px;margin-top:9px">'
       + '<input id="ttSo" placeholder="Số HĐĐT thay thế, chép từ M-Invoice" style="' + xin + '">'
-      + '<input id="ttKh" placeholder="Ký hiệu tờ mới, ví dụ 1C26MPV (để trống cũng được)" style="' + xin + '">'
+      + '<input id="ttKh" placeholder="Ký hiệu tờ mới, ví dụ 1C27MPV (để trống cũng được)" style="' + xin + '">'
       + '<textarea id="ttLy" rows="2" placeholder="Lý do phải thay thế, ví dụ: tên người mua bị thiếu" style="' + xin + '">' + esc(r.ly_do || '') + '</textarea>'
       + '<button class="btn" id="ttLuu">Ghi nhận hoá đơn thay thế</button></div>';
   } else {

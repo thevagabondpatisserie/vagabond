@@ -53,7 +53,7 @@ except Exception:  # pragma: no cover
 		yield
 
 from vagabond import chung_tu, diem_ban, mau_in_quay, may_in, noi_bo, pancake_nhip, pt_thanh_toan, quyen_quay, so_do_ban, tai_khoan
-from vagabond import ghi_so_dieu_kien, hddt_bu, hddt_cho_xuat, khop_tien, loi_gian, luat_thanh_toan, ma_bill, pt_ck, the_pancake
+from vagabond import ghi_so_dieu_kien, hddt_bu, hddt_cho_xuat, khop_tien, loi_gian, luat_thanh_toan, ma_bill, pt_ck, the_pancake, thue_ban_ra
 from vagabond.kiem_banh import _keo_don, _khoang_unix
 from vagabond.vagabond.doctype.anh_xa_ma_si.anh_xa_ma_si import doi_ma as doi_ma_si
 from vagabond.lib import TIMEOUT, cache_get, cache_set, cfg, cfg_o, giau_khoa, key
@@ -4545,11 +4545,18 @@ def cai_dat_cuoi_ngay():
 		"diem": diem,
 		"lan_cuoi": c.get("tu_ghi_so_lan_cuoi") or "",
 		"nhat_ky": c.get("tu_ghi_so_nhat_ky") or "",
+		"thue": thue_ban_ra.tom_tat_cai_dat(),
 	}
 
 
 @frappe.whitelist()
-def luu_cai_dat_cuoi_ngay(bat=None, gio=None, ghi_so=None, hddt=None):
+def kiem_ky_hieu_hddt():
+	"""Hỏi m-invoice dải hoá đơn của năm nay và năm sau đã mở chưa. Chỉ đọc."""
+	return thue_ban_ra._kiem_ky_hieu()
+
+
+@frappe.whitelist()
+def luu_cai_dat_cuoi_ngay(bat=None, gio=None, ghi_so=None, hddt=None, thue_8_den=None):
 	"""Luu cau hinh chuoi cuoi ngay tu app.
 
 	ghi_so va hddt la danh sach ma diem ban (SALES, TCV, NVHTN). Doi voi
@@ -4595,6 +4602,8 @@ def luu_cai_dat_cuoi_ngay(bat=None, gio=None, ghi_so=None, hddt=None):
 		)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "ban_hang: luu nguon xuat HDDT")
+	if thue_8_den is not None:
+		thue_ban_ra.luu_han_8(thue_8_den)
 	frappe.db.commit()
 	_ghi_vet_cai_dat(
 		"Cấu hình cuối ngày: %s giờ %s, tự ghi sổ [%s], xuất hoá đơn [%s]"
@@ -5373,7 +5382,7 @@ def xuat_hoa_don_dien_tu(si_name):
 		frappe.throw("Đơn %s: %s" % (si_name, hoa_don_vat.LOI_DIA_CHI_LAN))
 
 	c = cfg()
-	ts = flt(c.minvoice_ma_thue or 8)
+	ts = flt(thue_ban_ra.muc_theo_ngay(c.minvoice_ma_thue or 8, si.posting_date))
 	host, token = _minvoice_login(c)
 
 	# DIEN GIAI BAT BUOC TREN TO THAY THE (Khoi 3, anh Viet 24/08/2026).
@@ -5497,6 +5506,7 @@ def xuat_hoa_don_dien_tu(si_name):
 			"custom_hddt_so": str(d.get("inv_invoiceNumber") or ""),
 			"custom_hddt_id": d.get("inv_invoiceAuth_id") or "",
 			"custom_hddt_sobaomat": d.get("sobaomat") or "",
+			"custom_hddt_ky_hieu": than["data"][0].get("inv_invoiceSeries") or "",
 			"vgb_hddt_cho_doi_chieu": 0,
 		},
 	)

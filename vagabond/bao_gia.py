@@ -27,6 +27,7 @@ from vagabond.cong_no import (
 	_tien_vn,
 )
 from vagabond.qr_chuyen_khoan import anh_qr as _qr_data_uri
+from vagabond.thue_ban_ra import muc_theo_ngay
 
 DT = "Bao Gia Ban Hang"
 DT_TV = "Bao Gia Thu Vien"
@@ -1053,7 +1054,7 @@ def moi():
 		"chinh_sach_huy_en": c["chinh_sach_huy_en"],
 		"luu_y_vi": c["luu_y_vi"], "luu_y_en": c["luu_y_en"],
 		"giao_hang": "", "dong_goi": "", "ghi_chu": "", "ghi_chu_noi_bo": "",
-		"chiet_khau_pt": 0, "chiet_khau_tien": 0, "kieu_ck": "", "thue_pt": 8, "thue_tien": 0,
+		"chiet_khau_pt": 0, "chiet_khau_tien": 0, "kieu_ck": "", "thue_pt": flt(muc_theo_ngay(8)), "thue_tien": 0,
 		# BAT BUOC co mat. Thieu dong nay la app khong gui kieu_thue len,
 		# may chu tinh mot dang roi co so du lieu ghi mot dang - dung su co
 		# to VGB-PQ-2026-0008 ngay 19/08/2026.

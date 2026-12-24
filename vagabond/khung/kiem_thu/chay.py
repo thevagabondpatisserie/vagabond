@@ -437,6 +437,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_ten_btp_994,
 	# v1009 Quầy D1, bếp và kho mặc định thành phẩm, chặn Kho tổng 307 (anh Việt 24/12/2026).
 	thu_btp_thanh_pham_1009,
+	# v1020 thuế 8% hay 10% và ký hiệu hoá đơn theo ngày (chị Dung 24/12/2026).
+	thu_thue_ky_hieu_1020,
 	# v693 đệm 30 giây hai hàm trang khách gọi theo nhịp (sự cố hết trần máy chủ 25/11/2026).
 	thu_bo_dem_web_693,
 	# v694 nhập kho: hỏi lại dòng chưa đánh dấu Đã đếm (giám đốc chốt 26/11/2026).

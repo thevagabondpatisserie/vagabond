@@ -93,7 +93,8 @@ class HoaDonHangTang(SalesInvoice):
 			return tinh(self)
 		if self.get("docstatus") == 0 or getattr(self, "_action", None) == "submit":
 			self.vgb_thue_vnd = 0
-		return super().calculate_taxes_and_totals()
+		from vagabond.tinh_thue_ban_ra import tinh_loi
+		return tinh_loi(self)
 
 	def get_gl_entries(self, inventory_account_map=None):
 		if not self.get("vgb_tang_so_cai"):

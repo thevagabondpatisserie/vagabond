@@ -181,7 +181,7 @@ CUA_NGO = {
 		"bang_doanh_so", "chot_doanh_so", "ds_don_trung", "go_don_trung",
 		"ra_trung_toan_bo", "luu_thanh_toan", "luu_khach_no", "chot_mot_don",
 		"luu_xhd", "doi_ngay_hoa_don", "don_treo", "dem_don_treo", "keo_va_ghi_so",
-		"cai_dat_cuoi_ngay", "luu_cai_dat_cuoi_ngay", "chay_cuoi_ngay_ngay_bay_gio", "bu_email_xhd",
+		"cai_dat_cuoi_ngay", "kiem_ky_hieu_hddt", "luu_cai_dat_cuoi_ngay", "chay_cuoi_ngay_ngay_bay_gio", "bu_email_xhd",
 		"tao_don_tay", "pos_bill_them", "ai_lam_gi", "xuat_hoa_don_dien_tu",
 		"xuat_hddt_con_thieu", "pos_kiem_sepay", "pos_do_tien", "pos_gan_tien", "pos_tien_bill", "pos_chuyen_tien",
 		"pos_ds_bill", "pos_chot", "pos_xoa", "pos_sua_don",

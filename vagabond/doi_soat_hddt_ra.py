@@ -34,6 +34,8 @@ Phần thuần ở trên (bộ kiểm chạy không cần Frappe), phần đọc
 import datetime
 import re
 
+from vagabond.thue_ban_ra import cung_dai, khac_nam, ky_hieu_theo_ngay
+
 TT_THAY = ("Thay thế", "Điều chỉnh")
 
 LOAI_ERP = "erp"
@@ -146,7 +148,9 @@ class _ChiMuc:
 		khop = [s for s in ds if kh(s.get("custom_hddt_ky_hieu")) == k]
 		if khop:
 			return khop[0]
-		trong = [s for s in ds if not kh(s.get("custom_hddt_ky_hieu"))]
+		# v1020: số đánh lại từ 1 mỗi năm. Đơn 2026 thiếu ký hiệu không được
+		# nhận tờ C27 chỉ vì trùng số.
+		trong = [s for s in ds if not kh(s.get("custom_hddt_ky_hieu")) and not khac_nam(k, ngay_lap_don(s))]
 		if len(trong) == 1 and len(ds) == 1:
 			return trong[0]
 		return None
@@ -309,7 +313,8 @@ def ke_hoach_thay_the(to_thay_ds, si_ds):
 			continue
 		moi_t = (kh(t.get("ky_hieu")), n)
 		ung = cm.so.get(g[1]) or []
-		ung = [s for s in ung if kh(s.get("custom_hddt_ky_hieu")) in (g[0], "")]
+		ung = [s for s in ung if kh(s.get("custom_hddt_ky_hieu")) == g[0]
+			or (not kh(s.get("custom_hddt_ky_hieu")) and not khac_nam(g[0], ngay_lap_don(s)))]
 		if not ung:
 			ung = list(theo_thay.get(g) or [])
 		if not ung:
@@ -397,7 +402,8 @@ TRUONG_DON = ["name", "posting_date", "vgb_hddt_ngay_xuat", "custom_minvoice_id"
 
 
 def _ky_hieu_he():
-	"""Ký hiệu đang phát hành. Không có thì DỪNG (Codex #369): trả về chuỗi
+	"""Ký hiệu trong Cài đặt, dùng để nhận DẢI hoá đơn (so bằng cung_dai, bỏ
+	qua hai số năm: đầu năm phải đọc được cả tờ năm cũ lẫn năm mới). Không có thì DỪNG (Codex #369): trả về chuỗi
 	rỗng mà vẫn chạy là đếm lẫn cả dải Fabi C26MVO cùng nằm trong bảng tờ,
 	mọi con số đối chiếu sai mà không ai biết."""
 	try:
@@ -420,7 +426,7 @@ def doc(tu, den):
 	tu, den = getdate(tu), getdate(den)
 	k = _ky_hieu_he()
 	to_ds = [t for t in frappe.get_all(DT_TO, filters={"loai": "Đầu ra", "ngay_lap": ["between", [tu, den]]},
-		fields=TRUONG_TO, limit_page_length=0) if kh(t.get("ky_hieu")) == k]
+		fields=TRUONG_TO, limit_page_length=0) if cung_dai(t.get("ky_hieu"), k)]
 	# Tờ gốc có thể nằm tháng trước (15441 thay tờ 11191 ngày 26/08): đọc
 	# thêm theo SỐ, lần tối đa SO_DOI_TOI_DA đời.
 	can_so = {so(t.get("so_hd")) for t in to_ds} - {""}
@@ -432,7 +438,7 @@ def doc(tu, den):
 		da_hoi |= hoi
 		can_so |= hoi
 		moi = [t for t in frappe.get_all(DT_TO, filters={"loai": "Đầu ra", "so_hd": ["in", sorted(hoi)]},
-			fields=TRUONG_TO, limit_page_length=0) if kh(t.get("ky_hieu")) == k]
+			fields=TRUONG_TO, limit_page_length=0) if cung_dai(t.get("ky_hieu"), k)]
 		to_goc += moi
 		hoi = {g[1] for g in (tach_goc(t.get("hd_goc")) for t in moi) if g}
 	# Codex #371 M1: CHỈ đơn đã ghi sổ. Đơn huỷ hay nháp còn giữ số/mã HĐĐT
@@ -535,7 +541,8 @@ def _tim_don(don):
 	if not don:
 		frappe.throw("Chưa nhập mã đơn.")
 	truong = ["name", "docstatus", "grand_total", "customer_name", "custom_hddt_so",
-		"custom_hddt_ky_hieu", "custom_hddt_thay_the", "custom_pancake_display_id"]
+		"custom_hddt_ky_hieu", "custom_hddt_thay_the", "custom_pancake_display_id",
+		"posting_date", "vgb_hddt_ngay_xuat"]
 	d = frappe.db.get_value("Sales Invoice", don, truong, as_dict=True)
 	if not d:
 		ds = frappe.get_all("Sales Invoice", filters={"custom_pancake_display_id": don, "docstatus": 1},
@@ -554,7 +561,7 @@ def _to_cua_don(d, k_he, them=None):
 	"""Các tờ đang thuộc đơn: tờ mang số của đơn, tờ thay thế đơn đã ghi, tờ
 	đã nối tay, và tờ sắp nối (them). Đơn thiếu ký hiệu thì lấy ký hiệu đang
 	phát hành, không bao giờ "mọi dải" (bài học F1: dải Fabi trùng số)."""
-	k = kh(d.custom_hddt_ky_hieu) or k_he
+	k = kh(d.custom_hddt_ky_hieu) or kh(ky_hieu_theo_ngay(k_he, ngay_lap_don(d)))
 	ra = []
 	ds_so = [so(d.custom_hddt_so)]
 	t = tach_ghi_thay_the(d.custom_hddt_thay_the)
@@ -614,7 +621,7 @@ def ung_vien_don(to=None, tu_khoa=None):
 	_quyen_ke_toan()
 	k_he = _ky_hieu_he()
 	t = frappe.db.get_value(DT_TO, to, TRUONG_TO + ["loai"], as_dict=True)
-	if not t or t.loai != "Đầu ra" or kh(t.ky_hieu) != k_he:
+	if not t or t.loai != "Đầu ra" or not cung_dai(t.ky_hieu, k_he):
 		frappe.throw("Không có tờ %s trong dải hoá đơn bán đang phát hành." % (to or ""))
 	lap = getdate(t.ngay_lap)
 	khoang = [add_days(lap, -SO_NGAY_UNG_VIEN_TRUOC), add_days(lap, 1)]
@@ -661,7 +668,7 @@ def noi_to_vao_don(to=None, don=None, xac_nhan=0):
 	_quyen_ke_toan()
 	k_he = _ky_hieu_he()
 	t = frappe.db.get_value(DT_TO, to, TRUONG_TO + ["loai"], as_dict=True)
-	if not t or t.loai != "Đầu ra" or kh(t.ky_hieu) != k_he:
+	if not t or t.loai != "Đầu ra" or not cung_dai(t.ky_hieu, k_he):
 		frappe.throw("Không có tờ %s trong dải hoá đơn bán đang phát hành." % (to or ""))
 	d = _tim_don(don)
 	cu = str(t.vgb_don_erp or "").strip()
@@ -671,7 +678,9 @@ def noi_to_vao_don(to=None, don=None, xac_nhan=0):
 	# xét cả hai, đúng như phan_loai (Codex #369 vòng 3, H3).
 	cua_erp = [s for o in ("custom_minvoice_id", "custom_hddt_id") for s in frappe.get_all("Sales Invoice",
 		filters={o: t.name, "docstatus": 1}, fields=["name"], limit_page_length=1)]
-	if cua_erp or (so(d.custom_hddt_so) == so(t.so_hd) and kh(d.custom_hddt_ky_hieu) in (kh(t.ky_hieu), "")):
+	if cua_erp or (so(d.custom_hddt_so) == so(t.so_hd) and (
+			kh(d.custom_hddt_ky_hieu) == kh(t.ky_hieu)
+			or (not kh(d.custom_hddt_ky_hieu) and not khac_nam(t.ky_hieu, ngay_lap_don(d))))):
 		frappe.throw("Tờ %s là tờ ERP tự phát hành, không cần nối tay." % so(t.so_hd))
 	cac_to = _to_cua_don(d, k_he, them=None if cu else t)
 	tong = tien_to_con_hieu_luc(cac_to)
@@ -769,7 +778,7 @@ def don_cua_to_goc(ma_to, ky_hieu, so_hd):
 	if not n:
 		return ""
 	ds = frappe.get_all("Sales Invoice", filters={"custom_hddt_so": ["in", [n, n.zfill(len(str(so_hd or "")))]],
-		"docstatus": 1}, fields=["name", "custom_hddt_ky_hieu"], limit_page_length=0)
+		"docstatus": 1}, fields=["name", "custom_hddt_ky_hieu", "posting_date", "vgb_hddt_ngay_xuat"], limit_page_length=0)
 	return chon_don_duy_nhat(ds, ky_hieu)
 
 
@@ -784,7 +793,8 @@ def chon_don_duy_nhat(ds, ky_hieu):
 	dung = [r["name"] for r in ds or [] if kh(r.get("custom_hddt_ky_hieu")) == kh(ky_hieu) and kh(ky_hieu)]
 	if dung:
 		return dung[0] if len(set(dung)) == 1 else ""
-	trong = [r["name"] for r in ds or [] if not kh(r.get("custom_hddt_ky_hieu"))]
+	trong = [r["name"] for r in ds or [] if not kh(r.get("custom_hddt_ky_hieu"))
+		and not khac_nam(ky_hieu, ngay_lap_don(r))]
 	return trong[0] if len(set(trong)) == 1 else ""
 
 
@@ -819,7 +829,7 @@ def noi_thay_the_tu_dong(so_ngay=SO_NGAY_THAY_THE):
 		k_he = _ky_hieu_he()
 		tu = add_days(getdate(), -int(so_ngay or SO_NGAY_THAY_THE))
 		to_ds = [t for t in frappe.get_all(DT_TO, filters={"loai": "Đầu ra", "trang_thai": "Thay thế",
-			"ngay_lap": [">=", tu]}, fields=TRUONG_TO, limit_page_length=0) if kh(t.get("ky_hieu")) == k_he]
+			"ngay_lap": [">=", tu]}, fields=TRUONG_TO, limit_page_length=0) if cung_dai(t.get("ky_hieu"), k_he)]
 		if not to_ds:
 			return 0
 		goc = sorted({g[1] for g in (tach_goc(t.get("hd_goc")) for t in to_ds) if g})

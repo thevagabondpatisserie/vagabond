@@ -124,6 +124,8 @@ def dong_hop_le(dong):
 import frappe
 from frappe.utils import cint, flt, nowdate
 
+from vagabond.thue_ban_ra import muc_theo_ngay
+
 DT_HD = "Hop Dong Ban Hang"
 
 # Trang thai hop dong duoc phep xuat hoa don. Giong het danh sach ben
@@ -166,6 +168,7 @@ def dong_tu_hop_dong(hop_dong=None):
 			"co": 0,
 			"vi_sao": loi_khong_co_bao_gia(hd.get("so_hop_dong") or hd.name),
 			"dong": [],
+			"thue_mac_dinh": flt(muc_theo_ngay(8)),
 			"gia_tri_hd": flt(hd.gia_tri),
 			"ghi_so_duoc": 1 if _ghi_so_duoc() else 0,
 		}
@@ -180,13 +183,15 @@ def dong_tu_hop_dong(hop_dong=None):
 			"so_luong": flt(r.get("so_luong")),
 			"don_gia": flt(r.get("don_gia")),
 			"chiet_khau": flt(r.get("chiet_khau")),
-			"thue_pt": flt(r.get("thue_pt")) or flt(q.get("thue_pt")),
+			# v1020: hoá đơn lập hôm nay tính thuế của hôm nay, dù báo giá ký lúc còn 8%.
+			"thue_pt": flt(muc_theo_ngay(flt(r.get("thue_pt")) or flt(q.get("thue_pt")))),
 			"co_ma": 1 if (ma and frappe.db.exists("Item", ma)) else 0,
 		})
 	tong = cong_tien(dong)
 	return {
 		"co": 1,
 		"bao_gia": bg,
+		"thue_mac_dinh": flt(muc_theo_ngay(8)),
 		"dong": dong,
 		"tong_hang": tong,
 		"gia_tri_hd": flt(hd.gia_tri),
@@ -339,7 +344,7 @@ def _dat_thue(si, dong):
 	dòng thì để ERPNext tự lo qua Item Tax Template, không tự dựng nhiều
 	dòng thuế ở đây - dựng tay là chỗ dễ ra sai số thuế nhất.
 	"""
-	suat = {flt(d.get("thue_pt")) for d in dong if flt(d.get("thue_pt")) > 0}
+	suat = {flt(muc_theo_ngay(flt(d.get("thue_pt")), si.posting_date)) for d in dong if flt(d.get("thue_pt")) > 0}
 	if len(suat) != 1:
 		return
 	ts = list(suat)[0]

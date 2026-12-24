@@ -255,6 +255,10 @@ def dung():
 	from vagabond import hddt_cho_xuat
 
 	_dung_nhom(hddt_cho_xuat.TRUONG_MOI, "hddt_cho_xuat")
+	# v1020: hạn thuế 8% và dấu vết đổi mức thuế theo ngày bán.
+	from vagabond import thue_ban_ra
+
+	_dung_nhom(thue_ban_ra.TRUONG_MOI, "thue_ban_ra")
 	from vagabond import hang_tang_so_cai
 	_dung_nhom(hang_tang_so_cai.TRUONG_MOI, "hang_tang_so_cai")
 	from vagabond import hang_tang
