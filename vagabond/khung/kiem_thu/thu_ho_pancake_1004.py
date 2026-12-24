@@ -186,8 +186,9 @@ def _dong_bo_van_don(o, cu=None, si=None, quay=None, web=None):
 	def get_doc(a, *b, **k):
 		return _To(a) if isinstance(a, dict) else _To(truong)
 	loi_ghi = []
-	with patch.object(vd, "cfg", lambda: Doi(pancake_shop_id="GIA")), patch.object(vd, "key", lambda *a: "k"), \
-		patch.object(vd, "_khoang_unix", lambda n: (0, 1)), patch.object(vd, "_keo_don_giao", lambda *a: [o]), \
+	# Gộp các phép thay của vd: Python 3.11 (CI) chỉ cho 20 lớp with lồng nhau.
+	with patch.multiple(vd, cfg=lambda: Doi(pancake_shop_id="GIA"), key=lambda *a: "k", _khoang_unix=lambda n: (0, 1),
+			_keo_don_giao=lambda *a: [o]), \
 		patch.object(vd, "_bo_sung_don_da_co", lambda ds, *a, **k: ds), patch.object(vd, "_noi_lai_hoa_don", lambda *a: False), \
 		patch.object(vd, "_theo_ngay_giao", lambda *a: False), patch.object(vd, "_mon_khac", lambda *a: False), \
 		patch.object(vd, "_mon_tu_pancake", lambda o: []), patch.object(vd, "_giu_truong_thieu", lambda *a: None), \
