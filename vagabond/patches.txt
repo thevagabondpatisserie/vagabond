@@ -793,3 +793,4 @@ vagabond.patches.dong_bo_cau_truc #v1009
 vagabond.patches.v1009_btp_thanh_pham
 vagabond.patches.dong_bo_cau_truc #v1010
 vagabond.patches.dong_bo_cau_truc #v1011
+vagabond.patches.dong_bo_cau_truc #v1012

@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1012
+- Hoá đơn gộp nhiều mã vào một dòng
+- Vì sao không nối được phiếu nhập kho vào hoá đơn
+Mới: Hoá đơn gộp nhiều mã vào một dòng (nến số 0, 1, 2 ghi chung) thì màn Đối chiếu mua có nút tách dòng theo phiếu nhập và nối luôn, tổng tiền giữ nguyên. | Hoá đơn gộp nhiều mã vào một dòng
+Mới: Hoá đơn không có phí thì không còn tự sinh dòng Phí khác theo hoá đơn; tờ nháp đang dính thì lưu lại là hết. | Vì sao không nối được phiếu nhập kho vào hoá đơn
+Việc Kế toán / Thu mua: Mở lại các tờ nháp đang có dòng Phí khác theo hoá đơn mà hoá đơn gốc không ghi phí, bấm nối phiếu lại là dòng đó tự hết. | Vì sao không nối được phiếu nhập kho vào hoá đơn
+
 ## v1011
 - Tải lại màn đang xem
 - Tải lại app khi có bản mới

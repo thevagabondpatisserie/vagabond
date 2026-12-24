@@ -717,6 +717,12 @@ def _can_phan_thieu(doc, dau, goc, tong_dong):
 	thieu = goc - tong_dong
 	if thieu <= 0:
 		return
+	# v1012: đầu hoá đơn KHÔNG có phí thì phần thiếu vài đồng là đơn giá bị
+	# điền đè, không phải phí. Thêm dòng phí 6 đồng là bịa một khoản không có
+	# trên hoá đơn VAT, lại che mất chỗ sai: `dung_lai_hddt.dong_bo_luc_luu`
+	# chạy ngay sau sẽ kéo đơn giá về đúng hoá đơn điện tử.
+	if phi_ngoai_thue(dau) < NGUONG_LECH:
+		return
 	if lech_qua_nguong(thieu, phi_ngoai_thue(dau), SAI_LECH_LAM_TRON):
 		return
 	if [d for d in doc.get("items") if (d.get("item_name") or "").strip() == TEN_DONG_PHI]:
