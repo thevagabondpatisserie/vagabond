@@ -2275,7 +2275,7 @@ async function mfgNvlCuaKe(plan, src, capToi, goc) {
 /* Kho một lệnh trừ nguyên liệu, cùng luật màn Lệnh sản xuất (scrMfgView):
    lệnh có bước chuyển kho (không bỏ qua chuyển, hoặc trừ từ kho dở dang) trừ
    ở kho dở dang; còn lại trừ ở kho nguồn của lệnh. Codex #553 (P2). */
-/* v1019: đọc lệnh sản xuất qua máy chủ thay frappe.client.get. Lệnh nộp trước v1019
+/* v1020: đọc lệnh sản xuất qua máy chủ thay frappe.client.get. Lệnh nộp trước v1020
    còn ghi kho bếp ở dòng hộp, túi; bản đọc này đã đặt theo kho nhận bánh (bao_bi_sx),
    để bước kiểm tồn, phiếu xin kho tổng khớp với kho phiếu hoàn tất sẽ trừ. */
 function mfgDocLenh(ten) {

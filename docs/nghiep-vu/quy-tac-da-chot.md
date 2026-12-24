@@ -161,7 +161,7 @@
   mùa mỗi năm một mã. "Đặt ít nhất" chỉ nhắc: không dùng `min_order_qty` của ERPNext vì ô đó chặn lưu đơn.
   Bộ phận giữ lấy từ Department. Một nguồn: `bao_bi.py`; ca chốt `thu_bao_bi_1013`.
 - **QT-40. Bao bì trong công thức thành phẩm trừ ở kho nhận bánh.** Anh Việt chốt 24/12/2026,
-  v1019 (Khải báo hộp, túi Bûche bị trừ ở kho Pastry trong khi Kho tổng 307 chuyển sang Sales giữ).
+  v1020 (Khải báo hộp, túi Bûche bị trừ ở kho Pastry trong khi Kho tổng 307 chuyển sang Sales giữ).
   Bánh nhập kho không phải kho bếp (Kho Sales, kho điểm bán) thì dòng bao bì của lệnh và phiếu hoàn
   tất lấy từ chính kho đó; bánh nhập kho bếp thì giữ như cũ. Bao bì vẫn nằm trong công thức (QT-32).
   Một nguồn: `bao_bi_sx.kho_bao_bi`; ca chốt `thu_bao_bi_sx_1015` (khung và bench).

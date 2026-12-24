@@ -1358,7 +1358,7 @@ def xin_kho_tong(dong=None, ten_lenh=None):
 		if not ma or not kho or kho == KHO_GOC:
 			continue
 		if not frappe.db.exists("Warehouse", kho) or not bep_cua_kho(kho):
-			# v1019 (Codex PR 990): phiếu hoàn tất có dòng hộp, túi ở Kho Sales cạnh nguyên
+			# v1020 (Codex PR 990): phiếu hoàn tất có dòng hộp, túi ở Kho Sales cạnh nguyên
 			# liệu kho bếp. Dòng kho không phải bếp bỏ qua, không chặn phần xin cho bếp.
 			ngoai.append(kho)
 			continue
@@ -1557,7 +1557,7 @@ def cau_thieu_nvl(ten_lenh, thieu, kho):
 		" (%s)" % d["ghi"] if d.get("ghi") else "") for d in ds[:4]]
 	if len(ds) > 4:
 		dong.append("+%d món khác" % (len(ds) - 4))
-	# v1019: phiếu lấy hộp, túi ở kho nhận bánh còn nguyên liệu ở kho bếp, nên `kho` có thể là
+	# v1020: phiếu lấy hộp, túi ở kho nhận bánh còn nguyên liệu ở kho bếp, nên `kho` có thể là
 	# danh sách các kho đang thiếu.
 	cac = [kho] if isinstance(kho, str) or kho is None else list(kho)
 	ten = " và ".join(t for t in (tin_kho.ten_kho(k) for k in cac if k) if t)

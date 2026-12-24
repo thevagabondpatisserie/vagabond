@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1019 (tên tệp ca kiểm giữ 1015) Bao bì trong công thức thành phẩm trừ ở KHO NHẬN BÁNH (anh Việt chốt 24/12/2026).
+"""v1020 (tên tệp ca kiểm giữ 1015) Bao bì trong công thức thành phẩm trừ ở KHO NHẬN BÁNH (anh Việt chốt 24/12/2026).
 
 VÌ SAO
 ------

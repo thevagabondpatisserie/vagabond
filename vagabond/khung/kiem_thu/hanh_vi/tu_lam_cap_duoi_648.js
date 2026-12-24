@@ -63,7 +63,7 @@ function theGioi(ton, tuLam, tong) {
         nhat.hoi.push(JSON.parse(a.ma));
         return JSON.parse(a.ma).filter(function (c) { return tuLam.indexOf(c) >= 0; });
       }
-      // v1019: app đọc lệnh qua vagabond.bao_bi_sx.doc_lenh (đối số ten).
+      // v1020: app đọc lệnh qua vagabond.bao_bi_sx.doc_lenh (đối số ten).
       if (m === 'frappe.client.get' || m === 'vagabond.bao_bi_sx.doc_lenh') {
         if (a.ten) a.name = a.ten;
         var w = lenh[a.name];

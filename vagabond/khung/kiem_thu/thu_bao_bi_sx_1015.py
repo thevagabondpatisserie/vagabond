@@ -146,7 +146,7 @@ def _loi_thieu():
 	la("không đổ cho kho bếp", "Pastry" in cau, False)
 
 
-@ca("v1019 Codex PR 990 vòng 2: app đọc lệnh đã nộp trước bản này qua doc_lenh, dòng hộp ở kho bếp trả về kho nhận bánh để kiểm tồn và xin kho đúng kho; không lưu")
+@ca("v1020 Codex PR 990 vòng 2: app đọc lệnh đã nộp trước bản này qua doc_lenh, dòng hộp ở kho bếp trả về kho nhận bánh để kiểm tồn và xin kho đúng kho; không lưu")
 def _doc_lenh():
 	def lenh(docstatus=1, fg=SALES, skip=1, wip=0, kho_hop=PASTRY_NL):
 		d = Doi(name="LSX-THU-9", docstatus=docstatus, fg_warehouse=fg, skip_transfer=skip, from_wip_warehouse=wip,

@@ -1074,7 +1074,7 @@ def gom_thieu_ton(items, ton, gia=None):
 	"""THUẦN: dòng hàng mà kho xuất không đủ tồn (hoặc có tồn nhưng chưa có giá vốn).
 
 	items: [{"ma","ten","can","dvt","kho"}] theo đơn vị kho; ton: {(ma, kho): tồn};
-	gia: {(ma, kho): giá vốn}. Trả [{"ten","sl","dvt","ghi","kho"}] cho dong_hang (v1019 thêm "kho"
+	gia: {(ma, kho): giá vốn}. Trả [{"ten","sl","dvt","ghi","kho"}] cho dong_hang (v1020 thêm "kho"
 	để câu báo nêu đúng kho thiếu khi một phiếu lấy từ hai kho)."""
 	gia = gia or {}
 	can = {}

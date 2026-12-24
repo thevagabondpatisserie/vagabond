@@ -432,7 +432,7 @@ doc_events = {
 			"vagabond.tai_khoan_chi_phi.kiem",
 			"vagabond.lo_het_han.mo_chot",
 			"vagabond.kho_san_xuat.gan_kho_thanh_pham",
-			# v1019: SAU gan_kho_thanh_pham (đọc kho nhập bánh đã chốt) và TRƯỚC hai hook
+			# v1020: SAU gan_kho_thanh_pham (đọc kho nhập bánh đã chốt) và TRƯỚC hai hook
 			# lô, mã thay thế, để chúng đọc tồn ở kho đã đổi (bao_bi_sx.py, Codex PR 990).
 			"vagabond.bao_bi_sx.phieu_dat_kho",
 			# v552: mã KHÔNG theo lô thiếu thì lấy mã thay thế đã khai, trước
@@ -585,7 +585,7 @@ doc_events = {
 		# NGAY TRONG validate; dien muon hon la bang do da dung xong.
 		"before_validate": "vagabond.kho_san_xuat.gan_kho_lenh",
 		"validate": ["vagabond.kho_san_xuat.gan_kho_nguon", "vagabond.he_so_chung_tu.kiem_bom_lenh",
-			# v1019: bao bì lấy từ kho nhập bánh khi đó không phải kho bếp (bao_bi_sx.py).
+			# v1020: bao bì lấy từ kho nhập bánh khi đó không phải kho bếp (bao_bi_sx.py).
 			"vagabond.bao_bi_sx.lenh_dat_kho"],
 		"before_submit": "vagabond.he_so_chung_tu.kiem_bom_lenh",
 	},

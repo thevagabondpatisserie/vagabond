@@ -81,7 +81,7 @@ function theGioi(ton, tong, opt) {
     nowStamp: function () { return '2026-11-12 05:40:00'; },
     api: async function (m, a) {
       if (m === 'vagabond.kho_san_xuat.mon_tu_lam') return JSON.parse(a.ma).filter(function (c) { return c === 'C2'; });
-      // v1019: app đọc lệnh qua vagabond.bao_bi_sx.doc_lenh (đối số ten).
+      // v1020: app đọc lệnh qua vagabond.bao_bi_sx.doc_lenh (đối số ten).
       if (m === 'frappe.client.get' || m === 'vagabond.bao_bi_sx.doc_lenh') {
         if (a.ten) a.name = a.ten;
         var w = lenh[a.name];
