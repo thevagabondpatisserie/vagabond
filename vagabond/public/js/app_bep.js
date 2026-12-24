@@ -95002,14 +95002,16 @@ function tdwTien(x) {
     tien = '<div style="font-size:14px;margin-top:8px;line-height:1.5">' + (x.sales ? 'Đơn Sales lên' + (x.cach_chon ? ' từ ' + h(x.cach_chon) : '') : 'Khách chọn trên web: ' + h(x.cach_chon)) +
       (x.da_online ? (x.sales ? ' · đã trả trước ' : ' · đã trả online ') + dqTien(x.da_online) : '') + (x.phi_sau ? ' · phí giao trả khi nhận' : '') + '</div>' +
       '<button class="btn" data-tdwthu="' + h(x.ma) + '" style="margin-top:8px;min-height:48px">Thu ' + dqTien(x.con) + ' tại quầy</button>';
+  } else if (x.khong_thu) {
+    tien = '<div style="font-size:14px;margin-top:8px;line-height:1.5">' + h(x.khong_thu) + '</div>';
   } else if (x.tt === 'da_tra_online') {
     tien = '<div style="font-size:14px;margin-top:8px;line-height:1.5">Khách đã trả ' + (x.sales ? '' : 'online ') + dqTien(x.da_online) + '. Không thu thêm.</div>';
   } else {
     tien = '<div style="font-size:14px;margin-top:8px;color:#4a5061">Đơn đã huỷ, không thu tiền.</div>';
   }
   if (x.con_them > 0) {
-    tien += '<div style="font-size:14px;color:#9b1c1c;background:#fdecec;border-radius:10px;padding:9px 11px;margin-top:8px;line-height:1.5">Đơn đã tăng tiền, khách còn trả thêm <b>' + dqTien(x.con_them) +
-      '</b>. Màn này chưa gồm phần đó: báo Sales ghi phần thêm trên hoá đơn.</div>';
+    tien += '<div style="font-size:14px;color:#9b1c1c;background:#fdecec;border-radius:10px;padding:9px 11px;margin-top:8px;line-height:1.5">Khách còn trả thêm <b>' + dqTien(x.con_them) +
+      '</b>. Màn này không thu phần đó: báo Sales ghi trên hoá đơn.</div>';
   }
   return tien;
 }

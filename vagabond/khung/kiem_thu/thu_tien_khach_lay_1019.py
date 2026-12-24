@@ -145,7 +145,7 @@ def _():
 		dung("vận đơn của đơn này có nút thu", k["nut"])
 
 
-def _doi_api(P, don_doc, web=(), thu=None):
+def _doi_api(P, don_doc, web=(), thu=None, hd=None):
 	"""Chạy thật thu_ho_quay.danh_sach với kho dữ liệu giả. Trả (hàm gọi, sổ lượt hỏi)."""
 	import frappe
 
@@ -158,6 +158,8 @@ def _doi_api(P, don_doc, web=(), thu=None):
 		if dt == q.DT and f:
 			loc.append(f)
 			return [frappe._dict(r) for r in web if "pancake_display_id" not in f or r["pancake_display_id"] == f["pancake_display_id"]]
+		if dt == "Sales Invoice":
+			return ["900001"] if hd and hd["docstatus"] == 1 else []
 		return [frappe._dict(thu)] if dt == P.DT and thu else []
 
 	class Mang:
@@ -176,7 +178,7 @@ def _doi_api(P, don_doc, web=(), thu=None):
 			patch.multiple(P, _khoa=lambda: (frappe._dict(pancake_shop_id="1"), "k")), \
 			patch.multiple(vd, cfg=lambda: frappe._dict(pancake_shop_id="1"), key=lambda *a: "k", _mang=lambda: Mang(), _mon_tu_pancake=lambda o: []), \
 			patch.object(tw, "_doc_don_pancake", lambda c, k, m: don_doc.get(m) or {}), patch.object(tw, "da_tra_online", lambda m: {}), \
-			patch.object(frappe, "get_all", get_all, create=True), patch.object(frappe.db, "get_value", lambda *a, **k: None, create=True):
+			patch.object(frappe, "get_all", get_all, create=True), patch.object(frappe.db, "get_value", lambda *a, **k: "Bank" if a[0] == "Mode of Payment" else frappe._dict(hd) if hd and a[0] == "Sales Invoice" else None, create=True):
 			return q.danh_sach("QA", "nhan0", ma)
 	return goi, loc
 
@@ -225,3 +227,50 @@ def _():
 	""")
 	if k:
 		la("câu còn thiếu, chip, dòng thu hộ cũ", k["ra"], [[True, True, "none"], [False, False, "none"], [False, False, ""]])
+
+
+@ca("v1019 hoá đơn nói khách hết nợ hoặc đã ghi sổ mà Pancake còn ghi nợ: không có nút thu, không cộng vào còn phải thu")
+def _():
+	from vagabond import thu_ho_pancake as P, thu_ho_quay as q
+	from vagabond.khung.kiem_thu.thu_ho_pancake_1004 import _don
+
+	def hd(**k):
+		return dict({"name": "HD-GIA", "docstatus": 0, "grand_total": 540000, "outstanding_amount": 540000, "vgb_pt_thanh_toan": "", "vgb_pt_do_may": 0}, **k)
+
+	def chay(h, tim="900001", **don):
+		goi, _l = _doi_api(P, {"900001": _don(**don)}, hd=h)
+		if tim:
+			return goi(tim)["ds"][0]
+		from unittest.mock import patch
+
+		from vagabond import kiem_banh
+		with patch.object(kiem_banh, "_keo_don", lambda *a: [_don(**don)]), patch.object(P, "_khoang", lambda k: ("inserted_at", 0, 1)):
+			return goi("")["ds"][0]
+
+	def gon(x):
+		return x["tt"], x["tt_chu"], x["con"], x.get("con_them"), bool(x.get("khong_thu"))
+	la("nháp chưa có phương thức: thu bình thường", gon(chay(hd())), (q.TT_CHUA, q.NHAN_TT[q.TT_CHUA], 540000, 0, False))
+	la("đã ghi sổ, hết nợ", gon(chay(hd(docstatus=1, outstanding_amount=0))), (q.TT_ONLINE, "Đã ghi sổ", 0, 0, True))
+	la("đã ghi sổ, còn nợ một phần", gon(chay(hd(docstatus=1, outstanding_amount=200000))), (q.TT_ONLINE, "Đã ghi sổ", 0, 200000, True))
+	la("nháp, Sales đã chọn chuyển khoản", gon(chay(hd(vgb_pt_thanh_toan="Chuyển khoản"))), (q.TT_ONLINE, "Đã trả", 0, 0, True))
+	la("Sales ghi cà thẻ trên đơn, hoá đơn nháp: quầy vẫn xác nhận được",
+		gon(chay(hd(), prepaid=540000, charged_by_card=540000, cod=0))[::4], (q.TT_SALES, False))
+	la("danh sách theo ngày: đơn đã ghi sổ cũng không có nút", gon(chay(hd(docstatus=1), tim="")), (q.TT_ONLINE, "Đã ghi sổ", 0, None, True))
+	hoi = []
+	that = {"custom_pancake_id": {"MA-GOC"}, "name": {"HD-1"}}
+
+	def doc(dt, filters, pluck, **kw):
+		hoi.append(pluck)
+		return [v for v in filters[pluck][1] if v in that[pluck]]
+	from unittest.mock import patch
+	with patch.object(q.frappe, "get_all", doc):
+		la("đơn web: xét mã gốc, mã hiển thị và số hoá đơn, hai lượt đọc cho cả danh sách",
+			(q._don_da_ghi_so({"A": {"pancake_id": "MA-GOC", "pancake_display_id": "1"}, "B": {"pancake_display_id": "2"},
+				"C": {"sales_invoice": "HD-1"}, "D": {"sales_invoice": "HD-2"}, "E": {}}), hoi), ({"A", "C"}, ["custom_pancake_id", "name"]))
+		la("cửa thu hỏi cùng một phép", [q._hd_da_ghi_so(r) for r in ({"pancake_id": "MA-GOC"}, {"sales_invoice": "HD-1"}, {})], [True, True, False])
+	k = _chay(r"""
+	var x = don({ tt: 'da_tra_online', tt_chu: 'Đã ghi sổ', con: 0, khong_thu: 'Câu giả' });
+	k.ra = [c.tdwVdThan(kq([]), x, 'QA'), c.tdwThe(x)].map(function (t) { return [t.indexOf('Câu giả') > 0, t.indexOf('Đã ghi sổ') > 0, t.indexOf('data-tdwthu') < 0]; });
+	""")
+	if k:
+		la("màn vận đơn và thẻ Thu tại quầy", k["ra"], [[True] * 3] * 2)

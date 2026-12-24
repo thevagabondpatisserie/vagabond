@@ -414,6 +414,21 @@ def con_them(x, con_that):
 	return 0 if x.get("tt") == TT_HUY else int(round(max(0.0, _so(con_that) - _so(x.get("con")))))
 
 
+def khong_thu(x, da_ghi_so, con_that=None):
+	"""Đơn mà số trên Pancake, đơn web còn ghi nợ nhưng quầy không được thu: hoá đơn đã ghi sổ (cửa thu sẽ chặn,
+	mà lúc đó khách đã trả tiền rồi), hoặc theo hoá đơn khách không còn nợ. Sửa dòng `x` tại chỗ. THUẦN."""
+	if x.get("tt") not in (TT_CHUA, TT_THIEU, TT_SALES):
+		return x
+	if da_ghi_so:
+		chu, cau = "Đã ghi sổ", "Hoá đơn của đơn này đã ghi sổ. Không thu ở đây."
+	elif x["tt"] != TT_SALES and con_that is not None and _so(con_that) < TIEN_TOI_THIEU:
+		chu, cau = "Đã trả", "Theo hoá đơn, khách đã trả bằng cách khác. Không thu thêm; khách nói chưa trả thì hỏi Sales."
+	else:
+		return x
+	x.update({"tt": TT_ONLINE, "tt_chu": chu, "con": 0, "khong_thu": cau})
+	return x
+
+
 def _anh_mon(cac_ma):
 	try:
 		from vagabond import goi_mon_ban
@@ -449,12 +464,18 @@ def danh_sach(diem=None, khoang="dat1", tim=""):
 
 		pc, pc_loi = ([], "") if (ma_pc and the) else thu_ho_pancake.dong_man(khoang, ma_pc)
 	the = sorted(the + pc, key=lambda x: x["luc"], reverse=True)
+	da_ghi = _don_da_ghi_so({**{x["ma"]: {"pancake_id": x["pc"]} for x in pc}, **{r["name"]: r for r in ds}})
 	if ma_pc:
 		# Tìm đúng một đơn (vận đơn khách tự lấy, ô tìm mã): đọc lại số còn nợ theo đơn lúc này.
 		from vagabond import van_don
 
 		for x in the:
-			x["con_them"] = con_them(x, van_don.con_phai_thu_luc_nay(x["pc"] or ma_pc))
+			that = van_don.con_phai_thu_luc_nay(x["pc"] or ma_pc)
+			khong_thu(x, x["ma"] in da_ghi, that)
+			x["con_them"] = con_them(x, that)
+	else:
+		for x in the:
+			khong_thu(x, x["ma"] in da_ghi)
 	return {"ds": the, "pc_loi": pc_loi, "diem": diem, "cac_diem": cac, "khoang": khoang, "ca_mo": 1 if (diem and _ca_mo(diem)) else 0,
 		"pt": [{"ten": d["ten"], "can_ma": 1 if (d["ten"] != TIEN_MAT and d.get("mau")) else 0,
 			"nhan": d.get("nhan") or "", "vd": d.get("vd") or "", "lg": d.get("lg") or ""}
@@ -486,10 +507,7 @@ def thu(ma, quay, pt, so, ma_the=""):
 		frappe.throw("Không tìm thấy đơn %s." % ten)
 	r = frappe.db.get_value(DT, ten, F_DOC, as_dict=True, for_update=True)
 	ds_pt = _ds_pt()
-	si = r.get("sales_invoice") or ""
-	da_ghi = bool(si) and int(frappe.db.get_value("Sales Invoice", si, "docstatus") or 0) == 1
-	if not da_ghi:
-		da_ghi = _hd_da_ghi_so(r)
+	da_ghi = _hd_da_ghi_so(r)
 	loi = loi_thu(r, _snap(r), str(pt or "").strip(), ds_pt, so, ma_the, da_ghi)
 	if loi:
 		frappe.throw(loi)
@@ -503,13 +521,24 @@ def thu(ma, quay, pt, so, ma_the=""):
 
 
 def _hd_da_ghi_so(r):
-	"""Hoá đơn Sales đồng bộ từ Pancake của đơn này đã ghi sổ chưa (Don Web chỉ
-	nhận số hoá đơn qua hook ghi sổ, đọc thẳng theo mã Pancake cho chắc)."""
-	ma = [str(x).strip() for x in (r.get("pancake_id"), r.get("pancake_display_id")) if str(x or "").strip()]
-	if not ma:
-		return False
-	return bool(frappe.get_all("Sales Invoice", filters={"custom_pancake_id": ["in", ma], "docstatus": 1, "is_return": 0},
-		pluck="name", limit_page_length=1))
+	"""Hoá đơn của đơn này đã ghi sổ chưa."""
+	return bool(_don_da_ghi_so({"": r}))
+
+
+def _don_da_ghi_so(cac_don):
+	"""Trong các đơn này (mã: đơn), đơn nào có hoá đơn đã ghi sổ. Danh sách và cửa thu cùng hỏi ở đây. Don Web chỉ
+	nhận số hoá đơn qua hook ghi sổ nên xét cả hai mã Pancake lẫn số hoá đơn. Một lượt đọc cho cả danh sách."""
+	def lay(r, *cot):
+		return {str(r.get(c) or "").strip() for c in cot} - {""}
+	ma = {k: lay(r, "pancake_id", "pancake_display_id") for k, r in cac_don.items()}
+	hd = {k: lay(r, "sales_invoice") for k, r in cac_don.items()}
+
+	def doc(cot, gia_tri, **them):
+		return set(frappe.get_all("Sales Invoice", filters={cot: ["in", sorted(gia_tri)], "docstatus": 1, **them},
+			pluck=cot, limit_page_length=0)) if gia_tri else set()
+	co_ma = doc("custom_pancake_id", set().union(*ma.values()), is_return=0)
+	co_hd = doc("name", set().union(*hd.values()))
+	return {k for k in cac_don if ma[k] & co_ma or hd[k] & co_hd}
 
 
 def _bao_sales(ten, r, quay, pt, so, dt=DT):

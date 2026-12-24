@@ -3499,7 +3499,7 @@ Khách đặt với Sales rồi trả tiền mặt hoặc quẹt thẻ ở quầ
 2. Bấm [[Thu ... tại quầy]], chọn cách trả, quẹt thẻ thì gõ mã chuẩn chi, bấm [[Đã nhận ...]].
 
 **Lưu ý**
-- Khối Tiền của đơn ghi Không thu thêm: khách đã trả đủ.
+- Khối ghi Đã trả hoặc Đã ghi sổ: không thu nữa. Khách nói chưa trả thì hỏi Sales.
 - Hiện [[Chọn quầy để thu]]: nơi khách lấy không có quầy thu tiền. Bấm vào, chọn quầy đang nhận tiền.
 - Chip [[Sales ghi trả]]: chỉ bấm [[Quầy đã nhận ...]] khi chính quầy đã cầm khoản đó.
 - Khách cọc trước: quầy thu phần còn lại, Sales chọn phương thức trên hoá đơn.
