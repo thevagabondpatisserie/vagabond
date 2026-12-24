@@ -129,8 +129,9 @@ def _man_moi():
 	la("mã cũ trong chú thích nhiều dòng không phải màn", kiem("/* Ví dụ:\nfunction scrA() {}\n*/\nfunction scrB() {}\n"), ([4], 0))
 	la("dấu mở chú thích nằm trong chuỗi hay regex thì không nuốt màn phía sau",
 		kiem("var a = '/*';\nx.replace(/[`'\"/*]/g, '');\nvar b = c / 2;\nfunction scrA() {}\n"), ([4], 0))
-	la("regex đứng sau chú thích, sau return hay typeof", [kiem(x + "\nfunction scrA() {}\n/* hết */\n") for x in
-		("const re = /* ghi chú */ /[/*]/;", "x = // ghi chú\n /[/*]/;", "return /[/*]/;", "typeof /[/*]/;")], [([2], 0), ([3], 0), ([2], 0), ([2], 0)])
+	la("regex đứng sau chú thích, sau return hay typeof, mở đầu ${...}", [kiem(x + "\nfunction scrA() {}\n/* hết */\n") for x in
+		("const re = /* ghi chú */ /[/*]/;", "x = // ghi chú\n /[/*]/;", "return /[/*]/;", "typeof /[/*]/;",
+		"typeof/**/typeof /[/*]/;", "typeof typeof /[/*]/;", "`x${/[/*]/}`;", "`x${1}y${/[/*]/}`;")], [([2], 0), ([3], 0)] + [([2], 0)] * 6)
 	la("sửa màn đang có thì không hỏi", kiem("function scrDon() {}\nfunction taoDon() {}\n"), ([], 0))
 	du = "/* Màn mới: đã so với scrTaoDon, anh Việt chọn 22/12/2026 */\n"
 	la("khai đủ thì qua, và liệt kê cho người rà", kiem(du + "function scrMoi() {}\n"), ([], 1))
@@ -196,8 +197,8 @@ def _chu_da_nhac():
 	cu = "\n// 'nhờ anh chị'\n"  # đọc lệch backtick thì chú thích này bị coi là chữ hiện ra
 	la("chữ sau ${...}, backtick có dấu thoát, ngoặc nhọn trong ${...}", [ca_tep(J, x + cu) for x in ("x = `<b>${a} Nhờ anh chị</b>`;", "x = `a \\` Nhờ anh chị`;",
 		"x = `<b>${f({a: 1}, /* 'anh chị' */ 2)}</b>`;")], [[(1, "C12")], [(1, "C12")], []])
-	la("backtick trong regex, dấu chia", [ca_tep(J, x + cu) for x in ("x.replace(/`/g, '');", "a = b / 2;")], [[], []])
-	la("dấu chia rồi chú thích trên cùng dòng", [ca_tep(J, "a = %s / 2; // 'nhờ anh chị'\n" % x) for x in ("b", "'6'", "`6`", "f(1)")], [[]] * 4)
+	la("backtick trong regex, dấu chia, regex mở đầu ${...}", [ca_tep(J, x + cu) for x in ("x.replace(/`/g, '');", "a = b / 2;", "a = `x${/'/}`;", "a = `x${1}y${/'/}`;")], [[]] * 4)
+	la("dấu chia rồi chú thích trên cùng dòng", [ca_tep(J, "a = %s / 2; // 'nhờ anh chị'\n" % x) for x in ("b", "'6'", "`6`", "f(1)", "`${n}`", "`a${n}b${`c`}`", "d[0]", "(1)")], [[]] * 8)
 	la("mã trong ${...} không phải chữ hiện ra", ca_tep(J, "x = `<b>Giao: ${d.shipper /* 'anh chị' */}</b>`;\n"), [])
 	la("đường dẫn có // trong chuỗi không nuốt phần sau", ca_tep(J, "x('https://a.vn/b', 'Nhờ anh chị xem');\n"), [(1, "C12")])
 	la("HTML: bỏ chú thích, mã, tên lớp; giữ chữ và chuỗi trong script", ca_tep("vagabond/www/web_moi/banh.html",

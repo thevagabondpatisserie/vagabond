@@ -90,7 +90,7 @@ MAU_MOI_NHAN = re.compile(r"(?i)(?:nhắn|chat)\s+(?:qua\s+)?(?:zalo|messenger)|
 # Mảnh cú pháp JS cần biết để tách chú thích và chuỗi. Chuỗi backtick lồng nhau thì đọc bằng ngăn xếp.
 MAU_JS = re.compile(r"/\*.*?\*/|//[^\n]*|'(?:\\.|[^'\\\n])*'|\"(?:\\.|[^\"\\\n])*\"|[`{}/]", re.S)
 MAU_JS_REGEX = re.compile(r"/(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\[\n])+/")
-MAU_TRUOC_REGEX = re.compile(r"(?:^|[(,=:\[!&|?{};+>]|\b(?:return|typeof|case|in|of|void|delete|else|do))$")
+MAU_TRUOC_REGEX = re.compile(r"(?:^|[(,=:\[!&|?{};+>]|\b(?:return|typeof|case|in|of|void|delete|else|do))\s*$")
 MAU_RUOT_BACKTICK = re.compile(r"\\.|`|\$\{", re.S)
 # Chuỗi không dấu chỉ là chữ hiện ra khi đưa vào hàm báo, hàm chữ, hoặc ô nhãn.
 MAU_CHO_HIEN = re.compile(r"(?:\b(?:toast|throw|msgprint|confirmSheet|frame|chuWeb|t|_)\(\s*(?:['\"][\w.]*['\"]\s*,\s*)?"
@@ -307,7 +307,7 @@ def doc_js(chu):
 	"""(mã đã xoá chú thích nhưng giữ số dòng, [(vị trí, chuỗi còn dấu nháy)]). Chuỗi backtick nằm
 	trong `${...}` của chuỗi khác được trả riêng; chỗ `${...}` trong chuỗi ngoài chỉ giữ xuống dòng."""
 	ma, chuoi, vt = [], [], 0
-	truoc = ""  # vài ký tự mã liền trước, đã bỏ chú thích và khoảng trắng, để biết "/" là regex hay phép chia
+	truoc = ""  # vài ký tự mã liền trước, đã bỏ chú thích, để biết "/" là regex hay phép chia
 	ngan = []  # mỗi ô: [vị trí mở backtick, phần chữ đã đọc, số ngoặc { đang mở trong ${...}, vị trí ${]
 
 	def ruot(vt):
@@ -334,10 +334,11 @@ def doc_js(chu):
 			ma.append(chu[vt:])
 			break
 		ma.append(chu[vt:m.start()])
-		truoc = (truoc + ma[-1]).rstrip()[-12:]
+		truoc = re.sub(r"\s+", " ", truoc + ma[-1])[-12:]
 		x, dau, vt = m.group(0), m.start(), m.end()
 		if x[:2] in ("/*", "//"):
 			ma.append(" " + _giu_dong(m))
+			truoc += " "
 			continue
 		if x == "/":
 			rg = MAU_JS_REGEX.match(chu, dau)
@@ -348,6 +349,7 @@ def doc_js(chu):
 		if x == "`":
 			ngan.append([dau, "", 0, 0])
 			vt = ruot(vt)
+			truoc = chu[vt - 1]  # "`" là hết chuỗi, "{" là vào ${...}
 		elif x == "{" and ngan:
 			ngan[-1][2] += 1
 		elif x == "}" and ngan:
@@ -356,6 +358,7 @@ def doc_js(chu):
 			else:
 				ngan[-1][1] += "\n" * chu.count("\n", ngan[-1][3], dau)
 				vt = ruot(vt)
+				truoc = chu[vt - 1]
 		elif x[0] in "'\"":
 			chuoi.append((dau, x))
 	# Tệp hỏng, backtick không đóng: vẫn trả phần đã đọc.
