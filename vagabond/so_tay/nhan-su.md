@@ -769,11 +769,52 @@ Nút [[Chấm công]] lớn ở đầu phân hệ Nhân sự.
 **Lưu ý**
 - Không đồng ý chụp ảnh vẫn chấm được; mỗi lượt quản lý xác nhận.
 - Đổi điện thoại thì lượt đầu gửi quản lý duyệt thiết bị.
-- Chấm khi chưa có ca trong lịch thành Ca phát sinh, chờ quản lý duyệt. Hai ca liền nhau thì tự vào ca sau.
+- Chấm khi chưa có ca trong lịch thành Ca phát sinh, ghi nhận ngay. Hai ca liền nhau thì tự vào ca sau.
 - Từ v720: bấm [[Vào ca]] là máy ảnh mở ngay; chụp xong hệ thống mới lấy vị trí, chờ tối đa 10 giây rồi gửi. Lỡ đóng máy ảnh thì có câu "Chưa chụp ảnh", bấm lại là mở lại.
 - Chip Đúng vị trí màu xám là chưa đo, hệ thống đo lúc bấm.
 - Bấm lại trong 1 phút sau lượt vừa ghi thì hệ thống không ghi thêm. Từ v720 màn nói rõ, ví dụ "Vừa chấm Vào ca lúc 15:10. Chưa chấm Ra ca: đợi 40 giây rồi bấm lại."
-- Quên chấm thì bấm [[Bổ sung công]].
+- Quên chấm thì màn Chấm công hỏi giờ ở đầu màn, xem mục "Làm thêm, nghỉ giữa ca, quên bấm: màn Chấm công hỏi một câu".
+
+## Làm thêm, nghỉ giữa ca, quên bấm: màn Chấm công hỏi một câu
+Từ khoá: làm thêm, ở lại trễ, ra ca rồi vào lại, vào lại, nghỉ giữa ca, ăn trưa, bấm nhầm, về sớm, quên ra ca, quên vào ca, mất công
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Chấm công (/cham-cong) | [[Ra ca]], [[Vào lại]] |
+
+Mỗi ngày bấm hai lần: Vào ca lúc đến, Ra ca lúc về thật. Lượt bấm nào khó đoán thì màn hỏi một câu, chọn một dòng là xong.
+
+**Các bước**
+1. Ở lại làm thêm: cứ làm tiếp, không ra ca rồi vào lại. Lúc về bấm [[Ra ca]] một lần, chọn "Đúng, tôi làm thêm": hệ thống ghi đủ công ca chính và gửi tăng ca luôn. Chỉ về trễ thì chọn "Không, tôi chỉ về trễ".
+2. Bấm [[Ra ca]] khi chưa hết ca: chọn "Nghỉ giữa ca, lát vào lại", "Về sớm hôm nay" hoặc "Bấm nhầm". Nghỉ xong bấm [[Vào lại]].
+3. Hôm trước quên [[Ra ca]]: đầu màn hỏi "Bạn về lúc mấy giờ?". Chạm một giờ có sẵn, hoặc "Giờ khác".
+4. Lúc về mới nhớ là lúc đến quên bấm: bấm nút như thường, chọn "Đang về, lúc đến quên bấm", rồi chọn giờ đến.
+
+**Lưu ý**
+- Lỡ ra ca mà còn làm tiếp: trong 2 giờ sau giờ hết ca nút là [[Vào lại]], ca cũ được nối tiếp, không thành Ca phát sinh.
+- Nghỉ giữa ca tới 30 phút không trừ giờ công. Ca có khai phút nghỉ thì theo số đó. Nghỉ lâu hơn thì chỉ trừ phần dư.
+- Nghỉ mà quên bấm [[Vào lại]] thì lượt Ra ca chờ người phụ trách duyệt.
+- Giờ khai lại có bằng chứng (giao xong đơn cuối, lần bấm trước) thì ghi ngay. Giờ khác gửi người phụ trách duyệt.
+- Làm thêm chỉ được hỏi khi Kế toán đã bật Tăng ca. Về trễ dưới 30 phút thì không hỏi.
+
+## Chấm công bằng 4G cho nhân viên giao hàng
+Từ khoá: 4G, nhân viên giao hàng chấm công, chấm công ngoài tiệm, ra ca ở ngoài, định vị
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Nhân viên giao hàng | Chấm công (/cham-cong) | [[Vào ca]], [[Ra ca]] |
+| Kế toán, giám đốc | Cài đặt chấm công, Bộ phận và người phụ trách | [[Lưu bộ phận]] |
+
+**Các bước**
+1. Kế toán mở bộ phận Giao hàng ở Cài đặt chấm công, bật Chấm công bằng 4G, bấm [[Lưu bộ phận]].
+2. Nhân viên giao hàng cho phép app dùng định vị.
+3. Giao xong đơn cuối thì bấm [[Ra ca]] ngay tại chỗ, không phải về tiệm bắt Wifi.
+
+**Lưu ý**
+- Vào ca bằng 4G thì phải đang ở điểm làm. Ở xa thì lượt chấm chờ người phụ trách duyệt.
+- Điện thoại không gửi được định vị thì lượt chấm chờ duyệt.
+- Vẫn cần ảnh và đúng điện thoại đã đăng ký.
+- Bộ phận khác vẫn chỉ dùng Wifi tiệm.
 
 ## Chưa chấm công được vì hồ sơ chưa xong
 Từ khoá: chưa có hồ sơ nhân viên, nút vào ca mờ, chưa nối hồ sơ, không chấm công được, nhầm tài khoản, đổi tài khoản
@@ -1001,7 +1042,7 @@ Từ khoá: tăng ca, làm thêm giờ, OT, overtime, hệ số 1,5, ngày lễ,
 
 **Các bước**
 1. Kế toán bật Cho nhân viên gửi tăng ca ở Cài đặt nhân sự, xem ngày lễ điền sẵn theo từng năm rồi bấm [[Lưu]].
-2. Ở lại làm thêm thì chấm Ra ca lúc về thật. Trễ từ 30 phút, màn Chấm công hỏi có làm thêm không: bấm [[Gửi tăng ca]], chọn lý do, bấm [[Gửi]].
+2. Ở lại làm thêm thì bấm Ra ca một lần lúc về thật. Trễ từ 30 phút, màn hỏi ngay: chọn "Đúng, tôi làm thêm" là gửi luôn. Chưa chọn thì vẫn còn thẻ [[Gửi tăng ca]] ở màn Chấm công.
 3. Tới 20 giờ một tháng người phụ trách duyệt. Trên 20 tới 40 giờ Kế toán duyệt. Quá 40 giờ thì không gửi được.
 4. Giờ đã duyệt vào Bảng chấm công và tệp tính lương, ba cột riêng theo hệ số 1,5, 2 và 3.
 
@@ -1009,7 +1050,7 @@ Từ khoá: tăng ca, làm thêm giờ, OT, overtime, hệ số 1,5, ngày lễ,
 - Hệ số 1,5 ngày thường, 2 cho ngày làm thứ bảy trong tuần, 3 cho ngày lễ.
 - Ngày lễ 2026, 2027 điền sẵn, gồm Tết, 27/7 từ 2027 và 24/11. Nghỉ Tết khác ngày thì bấm [[Bỏ]] rồi [[+ Thêm ngày lễ]].
 - Lỡ bấm [[Không làm thêm]] hoặc bị từ chối thì gửi lại ở mục Gần đây, trong 7 ngày và trước khi khoá kỳ.
-- Mỗi ca tối đa 4 giờ, mỗi năm tối đa 200 giờ. Tăng ca chưa duyệt thì không tính.
+- Mỗi ca tính tới 10 giờ làm thêm và không quá 4 giờ sáng, mỗi năm tối đa 200 giờ. Quá 4 giờ một ngày thì thẻ duyệt có dòng nhắc. Tăng ca chưa duyệt thì không tính.
 - Ca phát sinh tính theo giờ tháng nên không gửi tăng ca.
 
 ## Lịch làm việc và gửi yêu cầu
@@ -1064,7 +1105,7 @@ Từ khoá: xác nhận lượt chấm, tự duyệt, đúng wifi tiệm, wifi l
 **Các bước**
 1. Đọc hàng chip trên thẻ: Đúng Wifi tiệm hay Wifi lạ, Đúng vị trí hay Cách bao xa, Đúng điện thoại, Có ảnh.
 2. Có dòng đỏ (Máy dùng chung, định vị ở nơi khác) thì hỏi lại người chấm trước.
-3. Bấm [[Xem ảnh lượt chấm]] khi còn phân vân, rồi [[Duyệt]] hoặc [[Từ chối]]. Từ chối thì giờ của lượt đó bị bỏ.
+3. Bấm [[Xem ảnh lượt chấm]] khi còn phân vân, rồi [[Duyệt]] hoặc [[Từ chối]]. Từ chối thì coi như chưa bấm lượt đó, ca tính lại theo các lượt còn lại.
 
 **Hệ thống tự duyệt khi nào**
 - Wifi tiệm vừa đổi địa chỉ: Kế toán bấm [[Thêm mạng này]] ở Cài đặt chấm công một lần, các lượt đã chấm đúng Wifi đó tự được duyệt trong vài phút. Mỗi sáng 08:05 hệ thống xét lại hàng chờ.
@@ -1072,7 +1113,7 @@ Từ khoá: xác nhận lượt chấm, tự duyệt, đúng wifi tiệm, wifi l
 - Đơn tự duyệt nằm ở chip Đã duyệt, ghi "Hệ thống tự duyệt" và vì sao.
 
 **Hệ thống để người duyệt quyết khi**
-- Wifi lạ, đứng xa, thiếu ảnh, điện thoại còn chấm cho người khác trong 30 ngày, người chấm tắt mục đồng ý, tháng đã khoá kỳ công, lượt cũ hơn 14 ngày.
+- Wifi lạ, đứng xa, thiếu ảnh, điện thoại còn chấm cho người khác trong 30 ngày, người chấm tắt mục đồng ý, nghỉ giữa ca chưa bấm Vào lại, tháng đã khoá kỳ công, lượt cũ hơn 14 ngày.
 
 ## Xếp lịch làm việc theo tuần
 Từ khoá: xếp lịch, xếp ca, chép tuần trước, gửi lịch, ca thiếu người, tất cả bộ phận, gắn ca
@@ -1166,10 +1207,10 @@ Từ khoá: cài đặt chấm công, điểm làm, địa chỉ mạng, ca làm
 4. Bộ phận: bấm [[+ Thêm bộ phận]] hoặc chạm một bộ phận để đổi tên, chọn người phụ trách, thêm hay bỏ người thuộc bộ phận, bấm [[Lưu bộ phận]].
 
 **Lưu ý**
-- Cách kiểm Chỉ Wifi công ty: dùng 4G phải chờ duyệt, dù đứng ở tiệm.
+- Cách kiểm Chỉ Wifi công ty: 4G phải chờ duyệt, trừ bộ phận bật Chấm công bằng 4G.
 - Mặc định theo iPOS: chấm sớm 60 phút, ra muộn 60 phút, giờ quản lý sửa dùng để tính công.
 - Ô để trống là không giới hạn; 0 là không cho.
-- Trình duyệt trên điện thoại không đọc được tên Wifi, nên tên Wifi là ô tự ghi; hệ thống kiểm bằng địa chỉ mạng.
+- Trình duyệt không đọc được tên Wifi nên tên Wifi là ô tự ghi; hệ thống kiểm bằng địa chỉ mạng.
 - Từ v720: dưới ô giờ ca có câu đọc lại giờ ca; giờ 00:xx hay ca qua đêm có dòng nhắc (12:30 SA là nửa đêm, 12:30 CH là trưa).
 - Thêm người vào bộ phận là chuyển người đó khỏi bộ phận cũ, đổi cả hồ sơ nhân viên và tài khoản app (phiếu sản xuất người đó thấy theo bộ phận mới). Bộ phận còn người thì không ngừng dùng được.
 

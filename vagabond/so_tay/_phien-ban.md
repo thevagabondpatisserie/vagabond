@@ -12,6 +12,16 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1030
+- Làm thêm, nghỉ giữa ca, quên bấm: màn Chấm công hỏi một câu
+- Chấm công bằng 4G cho nhân viên giao hàng
+- Tăng ca: gửi, duyệt và vào tệp tính lương
+- Chấm công: vào ca, ra ca
+Mới: Ở lại làm thêm thì cứ làm, lúc về bấm Ra ca một lần, chọn một dòng là gửi tăng ca. Không phải ra ca rồi vào lại. | Làm thêm, nghỉ giữa ca, quên bấm: màn Chấm công hỏi một câu
+Mới: Bấm Ra ca khi chưa hết ca, hay quên bấm, thì màn Chấm công hỏi một câu để ghi đúng, không mất công. | Làm thêm, nghỉ giữa ca, quên bấm: màn Chấm công hỏi một câu
+Mới: Nhân viên giao hàng Ra ca bằng 4G ngay sau đơn cuối, không phải về tiệm bắt Wifi. | Chấm công bằng 4G cho nhân viên giao hàng
+Việc Kế toán / Thu mua: Bật Cho nhân viên gửi tăng ca, và bật Chấm công bằng 4G ở bộ phận Giao hàng. | Chấm công bằng 4G cho nhân viên giao hàng
+
 ## v1029
 - Lô chi MB cho phiếu trả trước nhà cung cấp
 Mới: Phiếu trả trước nhà cung cấp vào chung Lô chi MB với công nợ, TK công ty, hoàn ứng; giám đốc duyệt lô là duyệt luôn, kế toán ghi nhận một lần. | Lô chi MB cho phiếu trả trước nhà cung cấp
