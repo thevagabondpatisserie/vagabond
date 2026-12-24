@@ -26,6 +26,19 @@ export function chuanMan(h) {
   return s && s !== '/' ? (s[0] === '/' ? s : '/' + s) : '/';
 }
 
+/* v1017 (anh Việt 24/12/2026): Bánh ổ hôm nay là màn mở đầu của trang chủ nên không có link riêng, chia
+   sẻ là ra "/". Nay có /banh-co-san-hom-nay (anh Việt đặt tên): mở link là vào thẳng mục. "/" vẫn là trang chủ. */
+export const MAN_HOM_NAY = '/banh-co-san-hom-nay';
+
+/* Khách mở thẳng link của một mục (không phải trang chủ, giỏ, bánh, bánh mùa): trang đưa ngay tới mục đó.
+   Trước đây đầu trang là banner chung, link nào mở ra cũng giống trang chủ. Tải lại, lùi trang thì trình duyệt tự
+   nhớ chỗ cũ; có neo #..., mã bàn, form Sales thì giữ luồng riêng. THUẦN. */
+export function canVeMuc(sach, h, hash, search, kieuNap) {
+  if (!sach || hash || (kieuNap && kieuNap !== 'navigate')) return false;
+  const q = new URLSearchParams(String(search || ''));
+  return !(q.has('ban') || q.has('f')) && !/^\/($|gio-hang|banh\/|in-season\/)/.test(chuanMan(h));
+}
+
 /* Màn đang mở. Đường sạch: đọc pathname, "/banh" cũ là trang chủ. Bản cũ: đọc hash. */
 export function manHienTai(sach, pathname, hash) {
   if (!sach) return chuanMan(hash);

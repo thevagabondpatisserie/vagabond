@@ -284,7 +284,7 @@ def _seo_trang():
 	la("title", {d: _seo(d)["title"] for d in ("/", "/banh", "/dat-truoc", "/uu-dai", "/tuyen-dung", "/in-store", "/in-season")}, {
 		"/": "The Vagabond Pâtisserie · Tiệm bánh ngọt thủ công tại Sài Gòn", "/banh": "The Vagabond Pâtisserie · Tiệm bánh ngọt thủ công tại Sài Gòn",
 		"/dat-truoc": "Đặt bánh trước · The Vagabond Pâtisserie", "/uu-dai": "Ưu đãi · The Vagabond Pâtisserie", "/tuyen-dung": "Tuyển dụng · The Vagabond Pâtisserie",
-		"/in-store": "Đặt bánh · The Vagabond Pâtisserie", "/in-season": "Bánh mùa"})
+		"/in-store": "Giao bánh tại tiệm · The Vagabond Pâtisserie", "/in-season": "Bánh mùa"})
 	mt = {d: _seo(d)["description"] for d in ("/", "/dat-truoc", "/uu-dai", "/tuyen-dung")}
 	dung("bốn trang bốn mô tả khác nhau, đúng mô tả trong sổ nhãn", len(set(mt.values())) == 4 and mt["/uu-dai"] == noi_dung_web.NHAN["seo_mt_uu_dai"]["mac_dinh"])
 	la("H1 khi chưa in sẵn", {d: _seo(d)["h1"] for d in ("/", "/dat-truoc", "/uu-dai", "/tuyen-dung")}, {
@@ -295,12 +295,12 @@ def _seo_trang():
 	la("ô để trống hoặc chỉ dấu cách thì về câu mặc định", _seo("/uu-dai", {"seo_td_uu_dai": "  "})["title"], "Ưu đãi · The Vagabond Pâtisserie")
 	# v728: thêm các câu MẪU có chỗ điền {ten} cho trang chi tiết (ca thu_in_san_728); ở đây chỉ xét câu đủ của từng trang.
 	ds = sorted(k for k in noi_dung_web.NHAN if k.startswith("seo_mt_") and "{" not in noi_dung_web.NHAN[k]["mac_dinh"])
-	la("đủ mười mô tả", ds, sorted("seo_mt_" + k for k in ("trang_chu", "dat_truoc", "uu_dai", "tuyen_dung", "dat_ban", "thanh_vien", "ung_tuyen",
+	la("đủ mười một mô tả", ds, sorted("seo_mt_" + k for k in ("trang_chu", "hom_nay", "dat_truoc", "uu_dai", "tuyen_dung", "dat_ban", "thanh_vien", "ung_tuyen",
 		"chinh_sach_bao_mat", "dieu_khoan", "giao_hang_doi_tra")))
 	la("mô tả mặc định dài 70 tới 160 ký tự", [k for k in ds if not 70 <= len(noi_dung_web.NHAN[k]["mac_dinh"]) <= 160], [])
 	la("title đều kết thúc hoặc mở đầu bằng tên tiệm", [k for k in noi_dung_web.NHAN if k.startswith("seo_td_") and "The Vagabond Pâtisserie" not in noi_dung_web.NHAN[k]["mac_dinh"]], [])
 	seo = {k: v for k, v in noi_dung_web.NHAN.items() if k.startswith("seo_") and "{" not in v["mac_dinh"]}
-	dung("mười bốn ô nằm chung nhóm Tiêu đề và mô tả trên Google ở Biên tập web; ô mô tả gõ được nhiều dòng", len(seo) == 14 and all(v.get("nhom") == "seo" for v in seo.values())
+	dung("mười sáu ô nằm chung nhóm Tiêu đề và mô tả trên Google ở Biên tập web; ô mô tả gõ được nhiều dòng", len(seo) == 16 and all(v.get("nhom") == "seo" for v in seo.values())
 		and noi_dung_web._nhom_nhan().get("seo") == "Tiêu đề và mô tả trên Google" and all(bool(v.get("nhieu_dong")) == k.startswith("seo_mt_") for k, v in seo.items()))
 	dung("tên ô nói rõ là chữ trên Google và của trang nào", all(v["ten"].startswith("Google: ") for v in seo.values()))
 	dung("ba trang chính sách dùng đúng khoá của mình", all("seo_mt_" + k in noi_dung_web.NHAN for k in noi_dung_web.CHINH_SACH))

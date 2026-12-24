@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1017 chạy THẬT: phiếu nhập mang mã chung, hoá đơn nhà cung cấp còn mang mã theo hãng.
+"""v1018 chạy THẬT: phiếu nhập mang mã chung, hoá đơn nhà cung cấp còn mang mã theo hãng.
 
 Đối chiếu từ phiếu nhập tới sổ cái: hoá đơn nháp đổi về đúng mã phiếu, ghi sổ được, đúng tiền,
 đúng Nợ/Có, kho không đổi thêm. Kèm: ô Đã gom vào mã, bộ lọc của màn xin mua, nhà cung cấp và
@@ -29,7 +29,7 @@ def _chung(w):
 	return m
 
 
-@ca("v1017 thật: gom mã rồi thì màn xin mua chỉ còn mã chung; mã chung có nhà cung cấp, tên hàng của mã cũ; ô gom không trỏ sai được")
+@ca("v1018 thật: gom mã rồi thì màn xin mua chỉ còn mã chung; mã chung có nhà cung cấp, tên hàng của mã cũ; ô gom không trỏ sai được")
 def _an_ma():
 	w = _the_gioi(True)
 	m = _chung(w)
@@ -52,7 +52,7 @@ def _an_ma():
 	dung("trỏ chính nó", _dat(w.mon, hang_duoc_mua.O_CHUNG, w.mon) != "")
 
 
-@ca("v1017 thật: phiếu xin mua nháp mang mã theo hãng, gửi đi thì về mã chung, lượng theo đơn vị kho giữ nguyên, giữ ghi chú; phiếu đã gửi, chuyển kho không bị đổi")
+@ca("v1018 thật: phiếu xin mua nháp mang mã theo hãng, gửi đi thì về mã chung, lượng theo đơn vị kho giữ nguyên, giữ ghi chú; phiếu đã gửi, chuyển kho không bị đổi")
 def _xin_ve_chung():
 	w = _the_gioi(True)
 
@@ -76,7 +76,7 @@ def _xin_ve_chung():
 	la("phiếu đã gửi trước đó giữ nguyên", {d.item_code for d in frappe.get_doc("Material Request", w.yc.name).items}, {w.mon})
 
 
-@ca("v1017 thật CỔNG KẾ TOÁN: phiếu nhập mã chung, hoá đơn điện tử mang mã theo hãng: nối đúng, ghi sổ đúng tiền, đúng tài khoản, kho không đổi")
+@ca("v1018 thật CỔNG KẾ TOÁN: phiếu nhập mã chung, hoá đơn điện tử mang mã theo hãng: nối đúng, ghi sổ đúng tiền, đúng tài khoản, kho không đổi")
 def _so_cai():
 	w = _the_gioi(False)
 	m = _chung(w)
