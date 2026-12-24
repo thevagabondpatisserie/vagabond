@@ -136,6 +136,6 @@ def _():
 	import subprocess
 
 	goc = os.path.dirname(os.path.abspath(__file__))
-	for tep, mong in (("gom_chip_650.js", "5 dat, 0 hong"),):
+	for tep, mong in (("gom_chip_650.js", "6 dat, 0 hong"),):
 		r = subprocess.run(["node", os.path.join(goc, "hanh_vi", tep)], capture_output=True, text=True)
 		la(tep, (r.returncode, r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr[-300:]), (0, mong))
