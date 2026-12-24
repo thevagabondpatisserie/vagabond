@@ -20,6 +20,7 @@ import re
 import frappe
 from frappe.utils import add_days, cint, flt, get_datetime, now_datetime, nowdate
 
+from vagabond import gia_pancake
 from vagabond import nhat_ky_dong_bo as nhat_ky
 from vagabond.kiem_banh import BO_QUA_TT, _keo_don, _khoang_unix
 from vagabond import pickup
@@ -161,7 +162,7 @@ def tao_van_don(si_name=None, ma_don=None, khach=None, sdt=None, dia_chi=None,
 	if si_name:
 		si = frappe.db.get_value(
 			"Sales Invoice", si_name,
-			["custom_pancake_id", "custom_pancake_display_id", "remarks", "grand_total", "outstanding_amount"],
+			["custom_pancake_id", "custom_pancake_display_id", "remarks"] + COT_HOA_DON_THU,
 			as_dict=True,
 		)
 		if not si:
@@ -171,10 +172,10 @@ def tao_van_don(si_name=None, ma_don=None, khach=None, sdt=None, dia_chi=None,
 		kh = (si.remarks or "").split(" - ")
 		khach = khach or (kh[1] if len(kh) > 1 else "")
 		sdt = sdt or (kh[2] if len(kh) > 2 else "")
-		if not tien_thu_ho:
-			tien_thu_ho = si.outstanding_amount if si.outstanding_amount else si.grand_total
+		o = _don_pancake(pid) if pid and not (tien_thu_ho and dia_chi) else {}
+		if not flt(tien_thu_ho):
+			tien_thu_ho = _thu_theo_hoa_don(o, si, pid)
 		if pid and not dia_chi:
-			o = _don_pancake(pid)
 			sa = o.get("shipping_address") or {}
 			dia_chi = sa.get("full_address") or sa.get("address") or ""
 			khach = khach or (o.get("bill_full_name") or "")
@@ -506,34 +507,18 @@ def _pt_thu_tien_mat(ten_pt):
 	return kieu == "Cash"
 
 
-def _cod_tu_don(o, si):
-	"""Tien shipper phai thu. Uu tien so con lai tren hoa don ERPNext.
+# Cac o cua hoa don ma phep tinh tien thu khi giao can.
+COT_HOA_DON_THU = ["name", "docstatus", "grand_total", "outstanding_amount", "vgb_pt_thanh_toan", "vgb_pt_do_may"]
 
-	Khach da chuyen khoan thi shipper KHONG thu gi ca, du hoa don con dang
-	nhap va so con no van bang tong. So con no chi ve 0 khi hoa don ghi so
-	VA co but toan thu tien, ma hai viec do xay ra sau luc giao - lay no lam
-	COD la doi shipper thu tien lan hai.
 
-	Bat duoc 13/08/2026: don chi Hau 700.000 va don Oshima 1.480.000 deu
-	hien trong doi soat COD du khach da chuyen khoan (Sales bao lai).
-	"""
-	if si:
-		if _pt_thu_tien_mat(si.get("vgb_pt_thanh_toan")) is False:
-			return 0.0
-		return flt(si.outstanding_amount or 0)
-	if o.get("so_don_erp"):
-		# Sổ đơn ERP tính sẵn: prepaid đã gồm mọi ô tiền, cộng lại là trừ hai lần.
-		return flt(o.get("con_thu"))
-	tong = flt(
-		o.get("total_price_after_sub_discount")
-		or o.get("total_price")
-		or 0
-	)
-	da_tra = flt(o.get("prepaid") or 0)
-	for truong in ("cash", "transfer_money", "charged_by_onepay", "charged_by_card",
-		"charged_by_momo", "charged_by_vnpay", "charged_by_qrpay"):
-		da_tra += flt(o.get(truong) or 0)
-	return max(0, tong - da_tra)
+def _may_dien_theo_coc(o, si, web=0):
+	"""Phuong thuc may tu dien tu khoan COC, khach con no phan con lai. Nguoi da chon thi theo nguoi.
+
+	`web` la so khach da tra online tren ban ghi don web: tra du roi thi khong con la coc, du Pancake moi mang
+	mot phan. Khong noi nao ghi da tra ma may dien duoc phuong thuc thi khong tinh la coc."""
+	if not cint(si.get("vgb_pt_do_may")) or (si.get("vgb_pt_thanh_toan") or "").strip() == "Hàng tặng":
+		return False
+	return max(gia_pancake.da_tra(o), flt(web)) > 0 and gia_pancake.con_phai_thu(o, web) > 1
 
 
 # Van don da dong so thi khong noi hoa don nua. Noi vao mot to da huy chi
@@ -600,7 +585,7 @@ def _noi_lai_hoa_don(cu, pid, ma_don):
 	chuyen khoan 33, OnePay 5, the 2, cong no 1, hang tang 1. Khong mot don
 	nao la tien mat. Shipper khong phai thu dong nao la DUNG.
 
-	_cod_tu_don o ngay tren da chan viec nay tu truoc bang _pt_thu_tien_mat,
+	_thu_khi_giao da chan viec nay tu truoc bang _pt_thu_tien_mat,
 	va docstring cua no ghi lai su co 13/08/2026: don chi Hau 700.000 va don
 	Oshima 1.480.000 hien trong doi soat COD du khach da chuyen khoan. Tinh
 	lai tien_thu_ho theo hoa don la dung lai dung cai bay do, va lan nay tren
@@ -764,6 +749,12 @@ def _theo_don_huy(o):
 		raise
 
 
+def _o_tien(o):
+	"""(co o tong, co it nhat mot o da tra) trong phan hoi. Thieu o thi khong duoc hieu la 0."""
+	return (any(k in o for k in ("total_price_after_sub_discount", "total_price")),
+		any(k in o for k in ("prepaid",) + gia_pancake.O_KENH))
+
+
 def _giu_truong_thieu(o, moi, co_si):
 	"""Thiếu khoá trong phản hồi khác với giá trị rỗng do khách xoá."""
 	sa = o.get("shipping_address") or {}
@@ -779,10 +770,9 @@ def _giu_truong_thieu(o, moi, co_si):
 	if "tags" not in o:
 		for k in ("tag_gio", "buoi", "the_don", "goi_truoc", "chup_truoc"):
 			moi.pop(k, None)
-	if not co_si and not (any(k in o for k in ("total_price_after_sub_discount", "total_price"))
-		and any(k in o for k in ("prepaid", "cash", "transfer_money", "charged_by_onepay",
-			"charged_by_card", "charged_by_momo", "charged_by_vnpay", "charged_by_qrpay"))):
-		moi.pop("tien_thu_ho", None)
+	# v1010: None la khong nguon nao biet khach no bao nhieu, xem _thu_cap_nhat.
+	if moi.get("tien_thu_ho", 0) is None:
+		moi.pop("tien_thu_ho")
 	return moi
 
 
@@ -985,6 +975,91 @@ def _keo_don_giao(c, k, dau, cuoi, loi):
 		return erp
 
 
+def _quay_da_thu(ds):
+	"""v1010: {mã đơn: khoản quầy đã thu hộ}, để nhân viên giao hàng không thu khách lần hai."""
+	from vagabond import thu_ho_quay
+
+	return thu_ho_quay.da_thu_theo_don([o.get("id") for o in ds])
+
+
+def _web_da_tra(ds):
+	"""v1010: {ma don: so khach da tra online tren ban ghi don web}."""
+	from vagabond import thanh_toan_web
+
+	return thanh_toan_web.da_tra_online([o.get("id") for o in ds])
+
+
+def _thu_khi_giao(o, si, thu, web=0):
+	"""Tien nhan vien giao hang phai thu cua mot don. MOT phep cho moi duong ghi `tien_thu_ho`: nhip dong bo
+	(don moi, don da co) va lap van don tay. Bon nguon, thieu nguon nao cung khong duoc hieu la 0:
+
+	  o     don Pancake hay don so ERP, co the rong hoac thieu o tien
+	  si    hoa don, co the chua co
+	  thu   khoan quay da thu ho (thu_ho_quay.da_thu_theo_don)
+	  web   so khach da tra online tren don web
+
+	Khach da chuyen khoan thi KHONG thu gi, du hoa don con nhap va so con no van bang tong: so con no chi ve 0
+	khi hoa don ghi so VA co but toan thu tien, ca hai xay ra sau luc giao. Bat duoc 13/08/2026: hai don doi
+	thu lai du khach da chuyen khoan (Sales bao).
+
+	v1010 (anh Viet 24/12/2026): khach coc mot phan thi thu DUNG phan con lai. Tra None khi khong nguon nao
+	cho biet khach no bao nhieu."""
+	o, thu = dict(o or {}), thu or {}
+	co_tong, co_tra = _o_tien(o)
+	if not co_tong:
+		if not si:
+			return None
+		o["total_price_after_sub_discount"] = flt(si.get("grand_total"))
+	moc = max(flt(web), flt(thu.get("moc")))
+	pt = (si.get("vgb_pt_thanh_toan") or "").strip() if si else ""
+	# Hoa don mang dung cach quay thu (vi du the) chi noi ve khoan quay cam: don tang tien thi phan them van
+	# phai thu. Sales da chon cach tra khac khong phai tien mat thi theo Sales.
+	if pt and pt != thu.get("pt") and _pt_thu_tien_mat(pt) is False and not _may_dien_theo_coc(o, si, web if co_tra else moc):
+		# May dien ma khong noi nao biet khach da tra bao nhieu: co the la khoan coc, khong doan la het no.
+		return None if not co_tra and moc <= 0 and cint(si.get("vgb_pt_do_may")) and pt != "Hàng tặng" else 0.0
+	if thu:
+		from vagabond import thu_ho_quay
+
+		con = thu_ho_quay.con_sau_quay(o, thu)
+		if not co_tra:
+			# `moc` la tong khach da tra tinh toi luc quay thu, gom ca khoan coc ma phan hoi nay thieu.
+			con = min(con, max(0.0, gia_pancake.tong_khach_tra(o) - moc))
+	else:
+		con = gia_pancake.con_phai_thu(o, web)
+	if si and cint(si.get("docstatus")):
+		# Da ghi so thi so con no la that (ke toan ghi thu trong ERP khong sua don Pancake). Don tang tien sau
+		# khi ghi so thi phan tang chua nam trong hoa don.
+		tang = max(0.0, gia_pancake.tong_khach_tra(o) - flt(si.get("grand_total")))
+		con = min(con, max(0.0, flt(si.get("outstanding_amount"))) + tang)
+	return con
+
+
+def _thu_cap_nhat(o, si, thu, web, dang_ghi):
+	"""Van don da co. Phan hoi thieu o tien thi so tinh duoc la muc tran (co the thieu khoan coc), nen chi duoc
+	ha so dang ghi, khong nang. None la giu so dang ghi."""
+	con = _thu_khi_giao(o, si, thu, web)
+	return con if con is None or all(_o_tien(o)) else min(con, flt(dang_ghi))
+
+
+def _thu_theo_hoa_don(o, si, pid):
+	"""Tien thu khi lap van don tay tu hoa don: cung mot phep voi nhip dong bo, ke ca khi khong doc duoc Pancake."""
+	ma, don = str(pid or "").upper(), [{"id": pid}]
+	web, quay = (_web_da_tra(don).get(ma, 0), _quay_da_thu(don).get(ma)) if ma else (0, None)
+	con = _thu_khi_giao(o, si, quay, web)
+	if con is None:
+		frappe.throw("Chưa đọc được đơn trên Pancake nên chưa biết khách còn nợ bao nhiêu. Chờ một phút rồi lập lại, hoặc gõ số "
+			"tiền thu hộ. Khách đã trả đủ thì chọn lại phương thức thanh toán trên hoá đơn rồi lập vận đơn.")
+	return con
+
+
+def _thu_don_moi(o, si, thu, web):
+	"""Van don moi khong co so cu de giu: khong biet khach no bao nhieu thi hoan toi nhip sau, khong ghi 0."""
+	con = _thu_khi_giao(o, si, thu, web)
+	if con is None:
+		frappe.throw("Pancake trả đơn thiếu số tiền. Máy thử lại ở nhịp sau, chưa tạo vận đơn.")
+	return con
+
+
 def _dong_bo_pancake_ruot(ngay=None, den=None, don=None):
 	"""Ruot cua dong_bo_pancake, khong kiem quyen - de scheduler goi duoc.
 
@@ -1011,6 +1086,7 @@ def _dong_bo_pancake_ruot(ngay=None, den=None, don=None):
 	if don is not None:
 		don.extend(ds)
 	them, da_co, bo_qua, lam_moi, noi_hd = 0, 0, 0, 0, 0
+	da_quay, da_web = _quay_da_thu(ds), _web_da_tra(ds)
 	for o in ds:
 		frappe.db.savepoint("van_don_mot_don")
 		dem_cu = (them, da_co, bo_qua, lam_moi, noi_hd)
@@ -1063,7 +1139,7 @@ def _dong_bo_pancake_ruot(ngay=None, den=None, don=None):
 					si_cu = frappe.db.get_value(
 						"Sales Invoice",
 						{"custom_pancake_id": pid, "docstatus": ["<", 2]},
-						["name", "grand_total", "outstanding_amount", "vgb_pt_thanh_toan"],
+						COT_HOA_DON_THU,
 						as_dict=True,
 					)
 					sa2 = o.get("shipping_address") or {}
@@ -1071,7 +1147,7 @@ def _dong_bo_pancake_ruot(ngay=None, den=None, don=None):
 					moi["dia_chi"] = (sa2.get("full_address") or sa2.get("address") or "").strip()
 					moi["gio_giao"] = _gio_tu_iso(o.get("estimate_delivery_date"))
 					moi["ghi_chu"] = (o.get("note") or "").strip()
-					moi["tien_thu_ho"] = _cod_tu_don(o, si_cu)
+					moi["tien_thu_ho"] = _thu_cap_nhat(o, si_cu, da_quay.get(pid.upper()), da_web.get(pid.upper(), 0), cu.get("tien_thu_ho"))
 					_giu_truong_thieu(o, moi, bool(si_cu))
 					# NGAY GIAO di duong rieng, khong tha vao vong so sanh chung.
 					# Vong chung chi biet "khac thi ghi de", ma ngay giao thi tuy
@@ -1120,7 +1196,7 @@ def _dong_bo_pancake_ruot(ngay=None, den=None, don=None):
 			si = frappe.db.get_value(
 				"Sales Invoice",
 				{"custom_pancake_id": pid, "docstatus": ["<", 2]},
-				["name", "grand_total", "outstanding_amount", "vgb_pt_thanh_toan"],
+				COT_HOA_DON_THU,
 				as_dict=True,
 			)
 			moi_vd = frappe.get_doc(
@@ -1133,7 +1209,7 @@ def _dong_bo_pancake_ruot(ngay=None, den=None, don=None):
 						"ngay_giao": _ngay_tu_iso(o.get("estimate_delivery_date")),
 						"gio_giao": _gio_tu_iso(o.get("estimate_delivery_date")),
 						"kenh": kenh,
-						"tien_thu_ho": _cod_tu_don(o, si),
+						"tien_thu_ho": _thu_don_moi(o, si, da_quay.get(pid.upper()), da_web.get(pid.upper(), 0)),
 						"ghi_chu": (o.get("note") or "").strip(),
 						"pancake_id": pid,
 					},
@@ -1858,6 +1934,21 @@ def gop_chuyen(names, shipper, chuyen=None):
 
 # ---------------------------------------------------------------- Doi soat COD
 
+def _nghi_thu_phan_con_lai(tren_vd, hd):
+	"""Phuong thuc may dien khong phai tien mat, nhung van don chi thu MOT PHAN hoa don: khach coc truoc,
+	nhan vien giao hang co the dang cam phan con lai. Van don thu ca tong thi la so cu, khach tra sau."""
+	tren_vd = flt(tren_vd)
+	return bool(hd) and _pt_thu_tien_mat(hd.get("vgb_pt_thanh_toan")) is False and bool(cint(hd.get("vgb_pt_do_may"))) \
+		and 0 < tren_vd < flt(hd.get("grand_total")) - 1
+
+
+def _cod_doi_soat(tren_vd, hd):
+	"""So nhan vien giao hang phai nop cua mot don da giao. MOT phep cho man Doi soat COD va nut Da nhan du."""
+	if _pt_thu_tien_mat((hd or {}).get("vgb_pt_thanh_toan")) is False and not _nghi_thu_phan_con_lai(tren_vd, hd):
+		return 0.0
+	return flt(tren_vd)
+
+
 @frappe.whitelist()
 def doi_soat_cod(ngay=None):
 	"""Tong COD da giao theo tung shipper trong ngay, tach phan chua
@@ -1876,15 +1967,15 @@ def doi_soat_cod(ngay=None):
 	# Doc phuong thuc thanh toan cua tung don MOT LAN roi tra cuu trong bo nho,
 	# chu khong hoi co so du lieu trong vong lap: 500 don la 500 luot hoi.
 	ma_pancake = [r.pancake_id for r in rows if r.pancake_id]
-	pt_theo_don = {}
+	hd_theo_don = {}
 	if ma_pancake:
 		for si in frappe.get_all(
 			"Sales Invoice",
 			filters={"custom_pancake_id": ["in", ma_pancake], "docstatus": ["<", 2]},
-			fields=["custom_pancake_id", "vgb_pt_thanh_toan"],
+			fields=["custom_pancake_id"] + COT_HOA_DON_THU,
 			limit_page_length=0,
 		):
-			pt_theo_don[si.custom_pancake_id] = si.vgb_pt_thanh_toan or ""
+			hd_theo_don[si.custom_pancake_id] = si
 
 	gom = {}
 	for r in rows:
@@ -1893,19 +1984,21 @@ def doi_soat_cod(ngay=None):
 			"shipper": ai, "ten": "", "so_don": 0, "tong_cod": 0,
 			"chua_doi_soat": 0, "so_don_chua": 0, "so_don_chua_ro": 0, "don": [],
 		})
-		pt = pt_theo_don.get(r.pancake_id or "", "")
+		hd = hd_theo_don.get(r.pancake_id or "") or {}
+		pt = hd.get("vgb_pt_thanh_toan") or ""
 		thu = _pt_thu_tien_mat(pt)
+		coc = _nghi_thu_phan_con_lai(r.tien_thu_ho, hd)
 		# Chua chon phuong thuc thi KHONG ket luan ho: bay co vang de sales
 		# vao sua hoa don, chu doan bua rang do la COD la lai dung cai loi
 		# vua sua (anh Viet 13/08/2026).
-		chua_ro = thu is None
+		chua_ro = thu is None or coc
 
 		# Tinh COD DONG chu khong tin so da luu tren van don. Nhip dong bo chi
 		# cap nhat don con "Cho giao" hay "Dang giao", nen don da giao hom nay
 		# se giu mai so cu sai. Tinh lai o day thi man doi soat dung ngay, khoi
 		# phai di sua du lieu cu - va sua du lieu cu la viec anh Viet da dan
 		# khong dung toi.
-		cod = 0.0 if thu is False else flt(r.tien_thu_ho)
+		cod = _cod_doi_soat(r.tien_thu_ho, hd)
 		lech = abs(cod - flt(r.tien_thu_ho)) >= 1
 
 		g["so_don"] += 1
@@ -1919,7 +2012,7 @@ def doi_soat_cod(ngay=None):
 			"name": r.name, "ma_don": r.ma_don, "khach": r.khach,
 			"cod": cod, "cod_tren_van_don": flt(r.tien_thu_ho), "lech": 1 if lech else 0,
 			"da_doi_soat": r.da_doi_soat, "chuyen": r.chuyen,
-			"pt": pt, "chua_ro": 1 if chua_ro else 0,
+			"pt": pt, "chua_ro": 1 if chua_ro else 0, "coc": 1 if coc else 0,
 			"thu_tien_mat": 1 if thu else 0,
 		})
 	for ai, g in gom.items():
@@ -1954,13 +2047,12 @@ def xac_nhan_cod(shipper, ngay=None):
 	for r in rows:
 		frappe.db.set_value("Van Don", r.name, "da_doi_soat", 1)
 		# Cong dung so ma man doi soat bay ra, khong cong so cu tren van don.
-		pt = frappe.db.get_value(
+		hd = frappe.db.get_value(
 			"Sales Invoice",
 			{"custom_pancake_id": r.pancake_id or "", "docstatus": ["<", 2]},
-			"vgb_pt_thanh_toan",
+			COT_HOA_DON_THU, as_dict=True,
 		) if r.pancake_id else None
-		if _pt_thu_tien_mat(pt) is not False:
-			tong += flt(r.tien_thu_ho)
+		tong += _cod_doi_soat(r.tien_thu_ho, hd)
 	# Dau vet ai xac nhan: tien mat qua tay nguoi nen phai biet ai chot.
 	if rows:
 		try:

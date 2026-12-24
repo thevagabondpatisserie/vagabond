@@ -163,6 +163,16 @@
     (`lich_tu_chay._can_bang`). Ca người phụ trách xếp tay không bị đụng.
   - Ca chốt: `thu_tu_lo_lich_953`, `thu_can_bang_lich_1008` (khung), `thu_lich_tu_chay_955` (bench).
 
+- **Phí giao thu của khách trên đơn Pancake đọc ở một hàm** `gia_pancake.phi_thu_khach` (v1010).
+  Đơn đánh dấu miễn phí giao thì bằng 0 dù ô phí giao còn số. Ca chốt: `thu_the_pancake_1004`.
+- **Khách còn nợ bao nhiêu trên đơn Pancake đọc ở một hàm** `gia_pancake.con_phai_thu` (anh Việt 24/12/2026,
+  v1010). Ô `prepaid` đã gồm mọi ô tiền từng kênh, không cộng thêm. Khách cọc thì nhân viên giao hàng thu đúng
+  phần còn lại, kể cả khi máy tự điền phương thức theo khoản cọc. Ca chốt: `thu_con_phai_thu_1004`.
+- **Khách của Sales trả tiền ở quầy thì quầy ghi ở thẻ Thu tại quầy, cho mọi đơn Pancake** (anh Việt chọn
+  24/12/2026, v1010). Tiền vào ca của quầy đã cầm, hoá đơn vẫn của Sales và mang đúng cách quầy thu. Mọi chỗ
+  hỏi "quầy đã thu đơn này chưa" gọi `thu_ho_quay.da_thu_theo_don`; đơn
+  tăng tiền sau khi thu thì khách còn nợ phần thêm (`con_sau_quay`), không coi là đã trả đủ. Ca chốt: `thu_ho_pancake_1004`.
+
 ---
 
 ## Bỏ Pancake, đơn nằm ở sổ đơn ERP (anh Việt 22/12/2026, v965)

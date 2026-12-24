@@ -291,9 +291,10 @@ def dung():
 	if not frappe.db.exists("Supplier", "NCC kiểm thử"):
 		frappe.get_doc({"doctype": "Supplier", "supplier_name": "NCC kiểm thử", "supplier_group": frappe.db.get_value("Supplier Group", {"is_group": 0}, "name")}).insert(ignore_permissions=True)
 	frappe.db.set_value("Supplier", "NCC kiểm thử", "custom_ma_ncc", "NCC-KIEM")
-	for pt in ("Hàng tặng", "Tiền mặt", "Chuyển khoản"):
+	# Để trống kiểu thì ERPNext tự lấy Cash, và Vận đơn hiểu chuyển khoản là tiền mặt.
+	for pt, kieu in (("Hàng tặng", "General"), ("Tiền mặt", "Cash"), ("Chuyển khoản", "Bank")):
 		if not frappe.db.exists("Mode of Payment", pt):
-			frappe.get_doc({"doctype": "Mode of Payment", "mode_of_payment": pt}).insert(ignore_permissions=True)
+			frappe.get_doc({"doctype": "Mode of Payment", "mode_of_payment": pt, "type": kieu}).insert(ignore_permissions=True)
 	# 6. Những thứ các bộ kiểm khác cần: khách lẻ dùng chung, tài khoản ngân
 	#    hàng, tài khoản kho mặc định cho công ty, index của patch mua_hddt_v446
 	#    (install đánh dấu patch đã chạy mà không chạy, nên index không có).
