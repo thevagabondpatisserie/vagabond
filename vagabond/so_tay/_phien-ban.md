@@ -16,6 +16,17 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Tìm mã hàng trong ô chọn: gõ vài chữ đầu
 Mới: Ô chọn mã hàng trên Desk (công thức, phiếu kho, đơn mua, hoá đơn) tìm theo từng chữ, không cần liền nhau, không cần dấu; gõ "pitaschio s" vẫn ra Pistachio sponge. | Tìm mã hàng trong ô chọn: gõ vài chữ đầu
 
+## v1013
+- Mua bao bì: đặt theo bộ, lời dặn nhà cung cấp, hạn đặt
+- Báo hàng có vấn đề lúc nhận: móp, thiếu, đóng chung
+- Tổng kết mùa vụ: hàng có vấn đề, về trễ, còn dư
+Mới: Mã bao bì ghi là phần nào của bộ, ai giữ, nhà cung cấp đóng thùng ra sao, làm mất mấy ngày. Mã mùa mới chép sẵn từ mùa trước. | Mua bao bì: đặt theo bộ, lời dặn nhà cung cấp, hạn đặt
+Mới: Gom yêu cầu mua đặt bao bì theo số bộ, nhắc hạn đặt, in lời dặn lên đơn gửi nhà cung cấp. | Mua bao bì: đặt theo bộ, lời dặn nhà cung cấp, hạn đặt
+Việc Kế toán / Thu mua: Mở Danh mục sản phẩm, tìm các mã bao bì đang dùng, bấm Sửa thông tin mua để khai phần, bộ, ai giữ và cách đóng thùng. | Mua bao bì: đặt theo bộ, lời dặn nhà cung cấp, hạn đặt
+Mới: Lúc nhập kho, Kho thấy hàng giao cho bộ phận nào và báo được hàng móp, thiếu, đóng chung. | Báo hàng có vấn đề lúc nhận: móp, thiếu, đóng chung
+Việc Bếp / Kho: Hàng có vấn đề thì chạm loại vấn đề ở mục Hàng hoá có vấn đề gì không trước khi xác nhận nhập kho. | Báo hàng có vấn đề lúc nhận: móp, thiếu, đóng chung
+Mới: Mùa vừa bán xong có thẻ Tổng kết ở Kiểm bánh theo mùa để họp rút kinh nghiệm. | Tổng kết mùa vụ: hàng có vấn đề, về trễ, còn dư
+
 ## v1012
 - Hoá đơn gộp nhiều mã vào một dòng
 - Vì sao không nối được phiếu nhập kho vào hoá đơn

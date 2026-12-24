@@ -75,6 +75,7 @@ Cùng một việc mà mỗi màn gọi một kiểu thì người dùng nghĩ l
 | Hoàn tất | Lệnh sản xuất xong: trừ nguyên liệu, nhập thành phẩm | Hoàn thành |
 | Huỷ chứng từ | Huỷ phiếu đã ghi sổ (ERPNext Cancel) | Xoá |
 | Xoá | Chỉ cho phiếu nháp hoặc một dòng chưa lưu | Huỷ |
+| Hàng có vấn đề | Hàng nhận về móp, thiếu, sai, đóng chung (anh Việt 24/12/2026: "Hàng hoá có vấn đề gì không?") | Vướng |
 
 MISA dùng cặp **Ghi sổ / Bỏ ghi**, Odoo dùng **Vào sổ**. App mình đã dùng **Ghi sổ** ở hơn 100 chỗ, giữ nguyên.
 

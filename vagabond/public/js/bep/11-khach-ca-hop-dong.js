@@ -3236,6 +3236,10 @@ async function scrMuaVuDs() {
         (x.dang_chay ? 'Đang chạy' : (x.tinh_trang === 'Da dong' ? 'Đã đóng' : 'Chưa tới')) + '</b></div>';
     }).join('') + '</div>';
   }
+  /* v1013: mùa đã qua ngày bán cuối thì có thẻ tổng kết, mùa vừa xong mở sẵn. */
+  var xongMua = ds.filter(function (x) { return String(x.den_ngay).slice(0, 10) < today(); })
+    .sort(function (a, b) { return String(b.den_ngay).localeCompare(String(a.den_ngay)); });
+  if (xongMua.length) html += '<div id="mvTk"></div>';
 
   if (!conMan()) return;
   var b = frame('Kiểm bánh theo mùa', (typeof vgbCapMan === 'function' ? vgbCapMan('KBM') : '') + html, { footer: '<button class="btn" id="mvMoi" style="margin:0">➕ Lập mùa vụ mới</button>' });
@@ -3243,6 +3247,44 @@ async function scrMuaVuDs() {
     n.onclick = function () { MV.mua = n.getAttribute('data-mv'); go(scrMuaVu); };
   });
   document.getElementById('mvMoi').onclick = mvLapMua;
+  if (xongMua.length) mvTongKet(xongMua, xongMua[0].name, conMan);
+}
+
+/* v1013: tổng kết mùa vừa xong để họp: Kho báo vướng gì, bao bì nào về trễ, còn dư bao nhiêu.
+   Thẻ tự đọc sau khi danh sách mùa đã hiện; hỏng thì có nút thử lại, không ảnh hưởng danh sách. */
+function mvTongKetHtml(r, nhieu, du) {
+  /* Việc cần chốt đứng trước; quá năm dòng thì bấm mới mở đủ (luật 17). */
+  var ho = r.dong || [], can = ho.filter(function (x) { return !x.xong; }).length;
+  var dong = ho.filter(function (x) { return !x.xong; }).concat(ho.filter(function (x) { return x.xong; }));
+  function chip(t, c) { return '<span class="st ' + c + '" style="font-size:13px;padding:4px 9px">' + h(t) + '</span>'; }
+  return '<div class="sec">Tổng kết ' + h(r.ten) + '</div><div class="card" style="padding:12px 14px">' +
+    '<div style="display:flex;flex-wrap:wrap;gap:6px">' + (dong.length ? (can ? chip(can + ' việc cần chốt', 'w') : chip('Không còn việc cần chốt', 'g')) +
+      (dong.length > can ? chip(dong.length - can + ' việc hệ thống đã nhớ', 'g') : '') : chip('Chưa ghi nhận vấn đề', 'n')) + '</div>' +
+    '<div style="font-size:13px;color:#667085;line-height:1.5;margin-top:8px">Hàng nhận từ ' + h(dmy(r.tu)) + ' tới ' + h(dmy(r.den)) + '. ' +
+    (r.so_bao_bi ? r.so_bao_bi + ' mã bao bì của mùa.' : 'Chưa có mã bao bì nào mang tên và năm của mùa này.') + '</div>' +
+    (du ? dong : dong.slice(0, 5)).map(function (x) {
+      return '<div style="padding:11px 0;border-top:1px solid #f0f2f6;margin-top:10px"><div style="font-size:14.5px;font-weight:700;line-height:1.4;word-break:break-word">' + h(x.tua) + '</div>' +
+        '<div style="font-size:13px;color:#5a6070;line-height:1.5;margin:3px 0 7px;word-break:break-word">' + h(x.phu) + '</div>' + chip(x.nhan, x.xong ? 'g' : 'w') + '</div>';
+    }).join('') +
+    (!du && dong.length > 5 ? '<button type="button" class="btn gh" data-mvtk="them" style="margin-top:12px">Xem thêm ' + (dong.length - 5) + ' dòng</button>' : '') +
+    (nhieu ? '<button type="button" class="btn gh" data-mvtk="chon" style="margin-top:12px">Xem mùa khác</button>' : '') + '</div>';
+}
+async function mvTongKet(ds, mua, conMan) {
+  var o = document.getElementById('mvTk'), r, loi = '';
+  if (!o) return;
+  o.innerHTML = '<div class="card" style="padding:14px;font-size:13.5px;color:#667085">Đang đọc tổng kết mùa...</div>';
+  try { r = await api('vagabond.bao_bi.tong_ket', { mua: mua }); } catch (e) { loi = errMsg(e) || 'Không đọc được tổng kết mùa.'; }
+  if (!conMan() || document.getElementById('mvTk') !== o) return;
+  o.innerHTML = loi ? '<div class="card" style="padding:14px;font-size:13.5px;color:#b3261e">' + h(loi) + '<button type="button" class="btn gh" data-mvtk="lai" style="margin-top:10px">Thử lại</button></div>'
+    : mvTongKetHtml(r, ds.length > 1);
+  o.onclick = async function (e) {
+    var t = e.target.closest('[data-mvtk]');
+    if (!t) return;
+    if (t.getAttribute('data-mvtk') === 'them') { o.innerHTML = mvTongKetHtml(r, ds.length > 1, 1); return; }
+    if (t.getAttribute('data-mvtk') === 'lai') return mvTongKet(ds, mua, conMan);
+    var k = await hoiChon('Tổng kết mùa nào?', '', ds.map(function (x) { return { k: x.name, nhan: x.ten_mua, mo_ta: 'Bán ' + dmy(x.tu_ngay) + ' tới ' + dmy(x.den_ngay) }; }), mua);
+    if (k && conMan()) mvTongKet(ds, k, conMan);
+  };
 }
 
 function mvNgay(s) {

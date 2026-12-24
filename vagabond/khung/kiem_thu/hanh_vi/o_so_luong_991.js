@@ -51,6 +51,6 @@ assert.strictEqual(go(o('', 'nguyen'), '1300').value, '1.300');
 assert.strictEqual(go(o(), 'abc').value, 'abc');
 /* Mọi ô số lượng của Gom yêu cầu mua và Kế hoạch mua hàng đều khai, không ô nào tự đọc số. */
 var oSo = GOM.match(/<input class="tin[^>]*inputmode="(?:decimal|numeric)"[^\n]*\n[^\n]*/g);
-assert.strictEqual(oSo.length, 6);
+assert.strictEqual(oSo.length, 7);
 oSo.forEach(function (x) { assert(/data-sl="(1|nguyen)" value="' \+[\s\S]*slChuoi\(/.test(x), x); });
 console.log('OK');

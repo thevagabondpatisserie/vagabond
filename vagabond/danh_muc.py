@@ -32,6 +32,7 @@ import frappe
 from frappe.model.naming import getseries
 from frappe.utils import cint, flt
 
+from vagabond import bao_bi as mua_bao_bi
 from vagabond import diem_ban, ma_trung
 
 QUYEN_TAO = {
@@ -261,6 +262,8 @@ def cai_dat():
 		"co_bep": 1 if _co_truong("Item", "custom_bep_phu_trach") else 0,
 		# v631: điểm có bảng giá riêng (NVH): ô giá riêng ngay lúc tạo món.
 		"diem_gia": diem_ban.diem_co_gia_rieng(),
+		# v1013: danh sách cho khung Thông tin mua bao bì.
+		"bao_bi": mua_bao_bi.cai_dat(),
 	}
 
 
@@ -347,6 +350,8 @@ def xem_truoc(nhom=None, loai=None, ten=None, quy_cach=None, thuong_hieu=None):
 		# v992: có mã cùng loại thì phải chọn vì sao cần mã riêng; trùng y hệt tên thì không tạo.
 		"can_ly_do": 1 if gan and not chan else 0,
 		"chan": 1 if chan or loi else 0,
+		# v1013: mã bao bì chép sẵn thông tin mua của mã cùng tên mùa trước.
+		"bao_bi": mua_bao_bi.goi_y(ten) if nhom == mua_bao_bi.NHOM and l["mua"] and len(chuan_ten(ten)) >= 3 else None,
 	}
 
 
@@ -429,6 +434,7 @@ def tao(
 	ly_do=None,
 	gia_diem=None,
 	thuong_hieu=None,
+	bao_bi=None,
 ):
 	"""Mo mot ma hang moi. ly_do (v992): vì sao cần mã riêng, khi đã có mã cùng loại.
 
@@ -438,7 +444,7 @@ def tao(
 	if not _duoc_tao():
 		frappe.throw("Chỉ kế toán, thu mua hoặc giám đốc mới mở được mã hàng mới.")
 	kq = mo_ma(nhom=nhom, loai=loai, ten=ten, quy_cach=quy_cach, gia_ban=gia_ban, bep=bep, mo_ta=mo_ta,
-		dvt=dvt, tien_to=tien_to, ly_do=ly_do, gia_diem=gia_diem, thuong_hieu=thuong_hieu)
+		dvt=dvt, tien_to=tien_to, ly_do=ly_do, gia_diem=gia_diem, thuong_hieu=thuong_hieu, bao_bi=bao_bi)
 	frappe.db.commit()
 	return kq
 
@@ -482,6 +488,7 @@ def mo_ma(
 	gia_diem=None,
 	anh=None,
 	thuong_hieu=None,
+	bao_bi=None,
 ):
 	"""Than mo mot ma hang moi, MOT nguon cho moi duong cap ma thanh pham.
 
@@ -519,6 +526,11 @@ def mo_ma(
 		frappe.throw(ma_trung.cau_trung(kq["trung"]))
 	if kq["gan"] and not ly_do:
 		frappe.throw(ma_trung.cau_gan(kq["gan"]))
+
+	# v1013: thông tin mua bao bì, đọc trước khi cấp số.
+	khai_bb = {}
+	if bao_bi and nhom == mua_bao_bi.NHOM and l["mua"]:
+		khai_bb = mua_bao_bi.khai_cho_ma_moi(bao_bi)
 
 	khai = _tien_to_khai(nhom)
 	tt = str(tien_to or "").strip().upper() or tien_to_nhom(nhom)
@@ -590,6 +602,8 @@ def mo_ma(
 		doc.set("custom_bep_phu_trach", bep)
 	if anh:
 		doc.image = str(anh).strip()
+	for o, v in khai_bb.items():
+		doc.set(o, v)
 	doc.flags.ignore_permissions = True
 	doc.insert()
 	if flt(gia_ban):

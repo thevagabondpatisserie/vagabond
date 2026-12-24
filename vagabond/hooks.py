@@ -403,6 +403,8 @@ doc_events = {
 			# Đặt ở validate vì cần đơn vị, hệ số ERPNext vừa điền để so cỡ hộp.
 			"vagabond.ten_hang_ncc.dien_don_mua",
 			"vagabond.ten_hang_ncc.ghi_mo_ta",
+			# v1013: đơn mới điền sẵn lời dặn nhà cung cấp, bộ phận nhận (bao_bi.py).
+			"vagabond.bao_bi.dien_don_mua",
 		],
 		# v930 (anh Việt họp Kho 21/12/2026): món còn đơn cũ quá hẹn chưa giao thì
 		# nhắc khi ghi sổ đơn mới, mọi đường lập đơn; KHÔNG chặn (don_mua_cho.py).
@@ -1438,6 +1440,8 @@ after_migrate.append("vagabond.kenh_zalo.don_tin_da_bo")
 after_migrate.append("vagabond.tru_nvl_cong_thuc.an_kho_dich")
 # v991 (anh Việt 23/12/2026): bản in đơn mua gửi nhà cung cấp ghi rõ hãng đang đặt.
 after_migrate.append("vagabond.ten_hang_ncc.them_vao_mau_in")
+# v1013: phải sau dòng trên, lời dặn in ngay dưới tên hàng.
+after_migrate.append("vagabond.bao_bi.them_vao_mau_in")
 # v992: chỉ mục cho phép đọc mã hàng vừa sửa khi chặn mã trùng.
 after_migrate.append("vagabond.ma_trung.dung_chi_muc")
 # v1009 (anh Việt 24/12/2026): thêm lựa chọn "Quầy D1" vào ô Bếp phụ trách của Món, Nhóm hàng
