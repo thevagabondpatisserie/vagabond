@@ -1814,7 +1814,7 @@ def _upsert_hoa_don(o, ngay, cong_ty, khach):
 	# đoán từ ô tiền Pancake. Trước đây chỉ hỏi bản ghi khi phép đoán rỗng; nhưng
 	# Pancake đã tự xếp khoản thẻ vào ô cash nên phép đoán ra "Tiền mặt" và hoá
 	# đơn thẻ ghi sổ thành tiền mặt.
-	pt_web, ma_web = _pt_don_web(pid, did)
+	pt_web, ma_web = _pt_don_web(pid, did, flt(o.get("total_price_after_sub_discount")))
 	if pt_web:
 		if pt_web != pt_tt and ghi_tt:
 			ghi_tt = "Web đã thu online qua %s. %s" % (pt_web, ghi_tt)
@@ -2723,13 +2723,13 @@ def _tien(n):
 	return "{:,.0f}".format(flt(n)).replace(",", ".")
 
 
-def _pt_don_web(pid, did):
+def _pt_don_web(pid, did, tong_nay=0):
 	"""v638: (phương thức, mã tham chiếu) của đơn web đã trả đủ online. Hỏng
 	thì rỗng: phép phụ không được làm hỏng nhịp đồng bộ."""
 	try:
 		from vagabond import thanh_toan_web
 
-		return thanh_toan_web.pt_hoa_don(pid, did)
+		return thanh_toan_web.pt_hoa_don(pid, did, tong_nay)
 	except Exception:
 		return "", ""
 

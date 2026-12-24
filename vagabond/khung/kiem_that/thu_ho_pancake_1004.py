@@ -7,13 +7,13 @@ của quầy giả và mã đơn giả, không đụng khoản thu hay hoá đơ
 from unittest.mock import patch
 
 import frappe
-from frappe.utils import flt, now_datetime
+from frappe.utils import add_days, flt, now_datetime, nowdate
 
 from vagabond import ban_hang, ca_quay
 from vagabond import thu_ho_pancake as P
 from vagabond import thu_ho_quay as thq
-from vagabond import van_don
 from vagabond.khung.kiem_that.nen import _DA_TAO, ca, dung, khong_nem, la
+from vagabond.khung.kiem_that.thu_dong_bo_237 import dong_bo
 from vagabond.khung.kiem_that.thu_hang_tang_227 import _gl, _hoa_don
 from vagabond.khung.kiem_that.thu_the_pancake_1004 import _dong_bo
 
@@ -66,7 +66,17 @@ def _():
 		la("gỡ xong đơn về chưa thu", P.cho_hoa_don(pid, pid), None)
 		khong_nem("thu lại", lambda: thq.thu("PC-" + pid, quay, "Tiền mặt", tien))
 		la("thu lại chỉ còn một khoản", _ca(), float(tien))
-	la("Vận đơn trừ đúng khoản đã thu", van_don._quay_da_thu([don]), {pid: float(tien)})
+	# Nhịp Vận đơn thật: đơn mới, rồi đơn đã có khi khách đặt thêm bánh sau lúc quầy thu.
+	giao = dict(don, display_id=pid, estimate_delivery_date=str(add_days(nowdate(), 3650)) + "T08:00:00+07:00")
+	vd = frappe._dict(pancake_id=pid, ngay_giao=add_days(nowdate(), 3650))
+	la("nhịp tạo vận đơn không lỗi", dong_bo(vd, giao, [giao])["loi"], [])
+	ten_vd = frappe.db.get_value("Van Don", {"pancake_id": pid}, "name")
+	_DA_TAO.append(("Van Don", ten_vd))
+	la("đơn mới: quầy thu đủ, nhân viên giao hàng không thu", flt(frappe.db.get_value("Van Don", ten_vd, "tien_thu_ho")), 0.0)
+	giao.update(total_price=tien + 100000, total_price_after_sub_discount=tien + 100000, cod=tien + 100000)
+	la("nhịp cập nhật không lỗi", dong_bo(vd, giao, [giao])["loi"], [])
+	la("đơn tăng tiền: thu đúng phần thêm", flt(frappe.db.get_value("Van Don", ten_vd, "tien_thu_ho")), 100000.0)
+	la("đơn tăng tiền: hoá đơn không gán một cách trả cho cả tổng", P.cho_hoa_don(pid, pid, tien + 100000), ("", ""))
 	d = frappe.get_doc(thq.DT_PC, pid)
 	d.set(thq.O_SO, 1)
 	_chan("sửa thẳng trên Desk", lambda: d.save(ignore_permissions=True), "Thu tại quầy")

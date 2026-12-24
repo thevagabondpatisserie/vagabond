@@ -559,20 +559,42 @@ def _doc_thu(loc, cot):
 
 
 def da_thu_theo_don(cac_ma):
-	"""{mã đơn Pancake: số quầy đã thu hộ} cho đơn web lẫn đơn lên tay. MỘT phép cho Vận đơn (tiền nhân
-	viên giao hàng phải thu), Chat tư vấn, Quản lý đơn đặt trước."""
+	"""{mã đơn Pancake: khoản quầy đã thu hộ} cho đơn web lẫn đơn lên tay. MỘT phép cho Vận đơn (tiền nhân
+	viên giao hàng phải thu), Chat tư vấn, Quản lý đơn đặt trước.
+
+	Mỗi khoản là {so, moc, web, pt, luc}. `moc` là tổng khách đã trả tính tới lúc quầy thu: đơn tăng tiền
+	sau đó thì có khoản thu KHÔNG còn nghĩa là đã trả đủ."""
 	ma = sorted({str(x).strip().upper() for x in cac_ma or [] if str(x or "").strip()})
 	if not ma:
 		return {}
 	ra = {}
-	for dt, cot, them in ((DT, ("pancake_id", "pancake_display_id"), " and trang_thai != 'Da huy'"), (DT_PC, ("pancake_id",), "")):
-		for r in frappe.db.sql("select %s, vgb_thq_so from `tab%s` where vgb_thq_so > 0%s and (%s)" % (
-				", ".join(cot), dt, them, " or ".join("%s in %%(ma)s" % c for c in cot)),
+	for dt, cot, o_moc, them in ((DT, ("pancake_id", "pancake_display_id"), "vgb_tt_da_thu", " and trang_thai != 'Da huy'"),
+			(DT_PC, ("pancake_id",), "tong", "")):
+		for r in frappe.db.sql("select %s, %s, vgb_thq_so, vgb_thq_pt, vgb_thq_luc from `tab%s` where vgb_thq_so > 0%s and (%s)" % (
+				", ".join(cot), o_moc, dt, them, " or ".join("%s in %%(ma)s" % c for c in cot)),
 				{"ma": tuple(ma)}, as_dict=True):
+			web = dt == DT
+			so = _so(r.get(O_SO))
+			k = {"so": so, "moc": so + _so(r.get(o_moc)) if web else max(so, _so(r.get(o_moc))), "web": web,
+				"pt": str(r.get(O_PT) or ""), "luc": str(r.get(O_LUC) or "")}
 			for c in cot:
 				if r.get(c):
-					ra[str(r.get(c)).upper()] = _so(r.get(O_SO))
+					ra[str(r.get(c)).upper()] = k
 	return ra
+
+
+def con_sau_quay(o, thu):
+	"""Khách còn phải trả theo đơn Pancake hiện tại sau khi trừ khoản quầy đã thu. THUẦN.
+
+	Sales có thể ghi lại chính khoản đó vào ô tiền mặt hay cà thẻ của đơn, nên phần ghi tay (không có giao
+	dịch chứng minh) chỉ tính một lần. Đơn web trả online không chắc có mặt trong `prepaid`, nên khách đã
+	trả ít nhất bằng `moc`."""
+	so, da_tra = _so(thu.get("so")), _so(o.get("prepaid"))
+	tay = 0.0 if o.get("payment_purchase_histories") else max(0.0, _so(o.get("cash"))) + max(0.0, _so(o.get("charged_by_card")))
+	da_tra += so - min(so, tay, da_tra)
+	if thu.get("web"):
+		da_tra = max(da_tra, _so(thu.get("moc")))
+	return max(0.0, _so(o.get("total_price_after_sub_discount") or o.get("total_price")) - da_tra)
 
 
 def cua_quay(quay, tu_luc, den_luc, theo_ngay=False):

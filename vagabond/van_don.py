@@ -986,10 +986,25 @@ def _keo_don_giao(c, k, dau, cuoi, loi):
 
 
 def _quay_da_thu(ds):
-	"""v1004: {mã đơn: số quầy đã thu hộ}, để nhân viên giao hàng không thu khách lần hai."""
+	"""v1004: {mã đơn: khoản quầy đã thu hộ}, để nhân viên giao hàng không thu khách lần hai."""
 	from vagabond import thu_ho_quay
 
 	return thu_ho_quay.da_thu_theo_don([o.get("id") for o in ds])
+
+
+def _thu_khi_giao(o, si, thu):
+	"""Tiền nhân viên giao hàng phải thu, có tính khoản quầy đã thu hộ.
+
+	Hoá đơn mang đúng cách quầy thu (ví dụ thẻ) chỉ nói về khoản quầy cầm: đơn tăng tiền sau đó thì phần
+	thêm vẫn phải thu. Sales đã chọn cách trả khác không phải tiền mặt thì theo Sales, không thu."""
+	if not thu:
+		return _cod_tu_don(o, si)
+	pt = (si.get("vgb_pt_thanh_toan") or "").strip() if si else ""
+	if pt and pt != thu.get("pt") and _pt_thu_tien_mat(pt) is False:
+		return 0.0
+	from vagabond import thu_ho_quay
+
+	return thu_ho_quay.con_sau_quay(o, thu)
 
 
 def _dong_bo_pancake_ruot(ngay=None, den=None, don=None):
@@ -1079,7 +1094,7 @@ def _dong_bo_pancake_ruot(ngay=None, den=None, don=None):
 					moi["dia_chi"] = (sa2.get("full_address") or sa2.get("address") or "").strip()
 					moi["gio_giao"] = _gio_tu_iso(o.get("estimate_delivery_date"))
 					moi["ghi_chu"] = (o.get("note") or "").strip()
-					moi["tien_thu_ho"] = max(0, _cod_tu_don(o, si_cu) - da_quay.get(pid, 0))
+					moi["tien_thu_ho"] = _thu_khi_giao(o, si_cu, da_quay.get(pid.upper()))
 					_giu_truong_thieu(o, moi, bool(si_cu))
 					# NGAY GIAO di duong rieng, khong tha vao vong so sanh chung.
 					# Vong chung chi biet "khac thi ghi de", ma ngay giao thi tuy
@@ -1141,7 +1156,7 @@ def _dong_bo_pancake_ruot(ngay=None, den=None, don=None):
 						"ngay_giao": _ngay_tu_iso(o.get("estimate_delivery_date")),
 						"gio_giao": _gio_tu_iso(o.get("estimate_delivery_date")),
 						"kenh": kenh,
-						"tien_thu_ho": max(0, _cod_tu_don(o, si) - da_quay.get(pid, 0)),
+						"tien_thu_ho": _thu_khi_giao(o, si, da_quay.get(pid.upper())),
 						"ghi_chu": (o.get("note") or "").strip(),
 						"pancake_id": pid,
 					},

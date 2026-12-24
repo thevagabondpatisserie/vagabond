@@ -52,7 +52,8 @@ def _khong():
 def _chot():
 	la("tờ trống thì điền", T.chot("", "", 0, "", "12AB34"), (T.PT_THE, "12AB34", 1))
 	la("người đã chọn thì thôi", T.chot("Thẻ - Payoo", "777", 0, "", "12AB34"), None)
-	la("người gõ mã trước thì giữ mã", T.chot("", "99ZZ99", 0, "", "12AB34"), (T.PT_THE, "99ZZ99", 1))
+	la("người gõ mã khác ghi chú: để người chọn", T.chot("", "99ZZ99", 0, "", "12AB34"), None)
+	la("người gõ mã trùng ghi chú: điền phương thức, tờ là của người", T.chot("", "12ab34", 0, "", "12AB34"), (T.PT_THE, "12ab34", 0))
 	la("Sales sửa mã thì theo mã mới", T.chot(T.PT_THE, "12AB34", 1, "", "56CD78"), (T.PT_THE, "56CD78", 1))
 	la("đổi sang chuyển khoản: gỡ mã thẻ", T.chot(T.PT_THE, "12AB34", 1, CK, ""), ("", "", 0))
 	la("xoá mã khỏi ghi chú: trả về chưa chọn", T.chot(T.PT_THE, "12AB34", 1, "", ""), ("", "", 0))
@@ -86,6 +87,19 @@ def _nhip():
 	la("đổi sang chuyển khoản", _dien(may, _don(charged_by_card=0, transfer_money=320000), CK), ("", "", 0))
 	tay = dict(may, vgb_pt_do_may=0)
 	la("người đã chốt", _dien(tay, _don(charged_by_card=0), CK), (T.PT_THE, "12AB34", 0))
+
+
+@ca("v1004 mã người gõ trước còn nguyên qua nhiều nhịp đồng bộ liên tiếp")
+def _nhieu_nhip():
+	for go in ("99ZZ99", "12AB34"):
+		to = {"vgb_ma_tham_chieu": go}
+		for ghi_chu in ("mcc 12AB34", "mcc 12AB34", "mcc 56CD78", ""):
+			pt, ma, may = _dien(to, _don(note=ghi_chu))
+			la("mã %s sau nhịp %r" % (go, ghi_chu), ma, go)
+			to = {"vgb_pt_thanh_toan": pt, "vgb_ma_tham_chieu": ma, "vgb_pt_do_may": may}
+	quay = _dien({"vgb_ma_tham_chieu": "99ZZ99"}, _don(note=""), T.PT_THE)
+	la("quầy quẹt thẻ, mã người gõ trước", quay, (T.PT_THE, "99ZZ99", 0))
+	la("nhịp sau giữ nguyên", _dien(dict(zip(("vgb_pt_thanh_toan", "vgb_ma_tham_chieu", "vgb_pt_do_may"), quay)), _don(note=""), T.PT_THE), quay)
 
 
 @ca("v1004 miễn phí giao: phí còn sót bên Pancake không vào hoá đơn, mã QR hay phép đối chiếu tổng")

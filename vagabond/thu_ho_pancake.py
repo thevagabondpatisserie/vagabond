@@ -70,13 +70,13 @@ def trang_thai(o, thu):
 	return thq.TT_ONLINE, 0.0
 
 
-def pt_hoa_don(thu):
+def pt_hoa_don(thu, tong_nay=0):
 	"""(phương thức, mã) cho hoá đơn Sales; None khi quầy chưa thu. Quầy chỉ thu một phần của đơn (khách
-	cọc trước) thì để Sales chọn. THUẦN."""
+	cọc trước, hay đơn tăng tiền sau khi thu) thì để Sales chọn. `tong_nay`: tổng đơn hiện tại. THUẦN."""
 	so = _so(thq._lay(thu, thq.O_SO))
 	if so <= 0.5:
 		return None
-	if so + 0.5 < _so(thq._lay(thu, "tong")):
+	if so + 0.5 < max(_so(thq._lay(thu, "tong")), _so(tong_nay)):
 		return "", ""
 	return str(thq._lay(thu, thq.O_PT) or ""), str(thq._lay(thu, thq.O_MA) or "")
 
@@ -230,11 +230,11 @@ def thu(pid, quay, pt, so, ma_the):
 	return {"ok": 1, "ma": DAU + pid, "so": con, "pt": pt, "quay": quay}
 
 
-def cho_hoa_don(pid, did):
+def cho_hoa_don(pid, did, tong_nay=0):
 	"""(phương thức, mã) của khoản quầy đã thu cho hoá đơn Pancake; None khi quầy chưa thu."""
 	ma = [str(x).strip().upper() for x in (pid, did) if str(x or "").strip()]
 	if not ma:
 		return None
 	r = frappe.db.get_value(DT, {"pancake_id": ["in", ma], thq.O_SO: [">", 0]}, F_DOC, as_dict=True)
-	return pt_hoa_don(r) if r else None
+	return pt_hoa_don(r, tong_nay) if r else None
 

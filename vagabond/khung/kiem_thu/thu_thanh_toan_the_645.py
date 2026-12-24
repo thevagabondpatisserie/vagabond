@@ -112,7 +112,7 @@ def _():
 		("Tiền mặt", "Pancake: tiền mặt 671.000"), ("OnePay", "DW261106259-1"))
 	la("phương thức, mã tham chiếu", (d.vgb_pt_thanh_toan, d.vgb_pt_do_may, d.vgb_ma_tham_chieu), ("OnePay", 1, "DW261106259-1"))
 	dung("ghi chú đối soát nói web đã thu thẻ", str(d.get("vgb_ghi_chu_doi_soat") or "").startswith("Web đã thu online qua OnePay."))
-	la("hỏi bản ghi đơn web đúng mã đơn", goi, [("97098", "97098")])
+	la("hỏi bản ghi đơn web đúng mã đơn", [g[:2] for g in goi], [("97098", "97098")])
 	# Lần đồng bộ sau trên tờ máy đã điền Tiền mặt (tờ nháp bị lỗi cũ) cũng sửa về OnePay.
 	d2, _ = _dong_bo_pt(_to(vgb_pt_thanh_toan="Tiền mặt", vgb_pt_do_may=1, vgb_ma_tham_chieu=""), DON,
 		("Tiền mặt", "Pancake: tiền mặt 671.000"), ("OnePay", "DW261106259-1"))

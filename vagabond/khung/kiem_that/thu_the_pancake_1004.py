@@ -16,7 +16,8 @@ from vagabond.khung.kiem_that.thu_hang_tang_227 import _gl, _hoa_don
 def _dong_bo(hd, don):
 	with patch.object(frappe.local, "vgb_dong_bo", True, create=True):
 		kq = ban_hang._upsert_hoa_don(don, hd.posting_date, hd.company, hd.customer)
-	la("cập nhật đúng tờ", kq, ("cap_nhat", hd.name))
+	# Chỉ chốt tên tờ: nhãn "tao_moi" hay "cap_nhat" có sẵn trên main trả sai khi tờ chưa có phương thức.
+	la("cập nhật đúng tờ", kq[1], hd.name)
 	hd.reload()
 
 

@@ -299,13 +299,15 @@ def _thu(ten, ham, an):
 
 
 def _bo_thu_quay(rows):
-	"""v1004: quầy đã thu hộ thì không còn thu khi giao (Vận đơn cũng trừ, nhưng chậm một nhịp đồng bộ)."""
+	"""v1004: trừ khoản quầy đã thu hộ khỏi tiền cần thu của đơn chat, đơn web. Chạy TRƯỚC khi gộp Vận đơn:
+	số trên Vận đơn đã trừ rồi, trừ nữa là mất phần khách còn nợ khi đơn tăng tiền."""
 	from vagabond import thu_ho_quay
 
 	quay = _thu("pancake", lambda: thu_ho_quay.da_thu_theo_don([r.get("pancake_id") for r in rows]), []) or {}
 	for r in rows:
-		if r.get("thu") and quay.get(str(r.get("pancake_id") or "").upper()):
-			r["thu"] = 0
+		k = quay.get(str(r.get("pancake_id") or "").upper())
+		if k and r.get("thu"):
+			r["thu"] = min(flt(r["thu"]), max(0, flt(r.get("tien")) - flt(k["moc"])))
 	return rows
 
 
@@ -333,13 +335,12 @@ def danh_sach(tu=None, den=None):
 	ma_pc = sorted({str(r.get("pancake_id")) for r in goc if r.get("pancake_id")})
 	ngay_vd = _thu("pancake", lambda: _ngay_van_don(ma_pc), an) or {}
 	goc = t.chot_ngay(goc, ngay_vd, tu, den)
-	rows = t.gop_van_don(goc, vd)
+	rows = t.gop_van_don(_bo_thu_quay(goc), vd)
 	rows += _thu("quay", lambda: _doc_quay(tu, den), an)
 	if _co_quyen(_quyen_tkr()):
 		rows += _thu("dat_truoc", lambda: _doc_tkr(tu, den, ds_diem), an)
 	if _co_quyen(_quyen_si()):
 		rows += _thu("si", lambda: _doc_si(tu, den), an)
-	rows = _bo_thu_quay(rows)
 	rows = [t.chot_thu(r) for r in rows]
 	for r in rows:
 		r["tre"] = 1 if t.tre_giao(r, hom_nay) else 0

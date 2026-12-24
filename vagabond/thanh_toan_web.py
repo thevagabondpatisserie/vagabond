@@ -441,7 +441,7 @@ def tien_cho_hoa_don(pid, did):
 	return r
 
 
-def pt_hoa_don(pid, did):
+def pt_hoa_don(pid, did, tong_nay=0):
 	"""(phương thức, mã tham chiếu) cho hoá đơn đồng bộ của đơn web đã trả đủ
 	online. Đọc hỏng thì rỗng: không được làm hỏng nhịp đồng bộ."""
 	try:
@@ -452,7 +452,7 @@ def pt_hoa_don(pid, did):
 			# v1004: đơn Sales lên tay (Zalo, Instagram) khách trả tại quầy.
 			from vagabond import thu_ho_pancake
 
-			q = thu_ho_pancake.cho_hoa_don(pid, did)
+			q = thu_ho_pancake.cho_hoa_don(pid, did, tong_nay)
 		return q if q is not None else ttt.pt_cho_hoa_don(r)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "thanh_toan_web: phương thức hoá đơn đơn web")

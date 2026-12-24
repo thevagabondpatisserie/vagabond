@@ -423,7 +423,17 @@ def tien_cac_don(ds, khoa=False):
 				from vagabond import sua_don_thuan as S
 
 				da = S.da_tra_pancake(cua, [a for a, _b in khop]) + S.LECH >= int(x.get("tong") or 0)
-		da = da or bool(quay.get(str(x.get("ma_don") or "").upper()))
+		k = quay.get(str(x.get("ma_don") or "").upper())
+		if k and not da:
+			if cua_don.la_ma(x.get("ma_don")):
+				da = thu_ho_quay.con_sau_quay(cua_don.doc(x.ma_don) or {}, k) <= 0
+			else:
+				# Đơn tăng tiền sau khi quầy thu: chỉ coi là đã trả khi khoản quầy thu cộng các mã khách
+				# trả SAU đó đủ tổng mới (mã trả trước đã nằm trong moc).
+				from vagabond import sua_don_thuan as S
+
+				sau = [y for y in yc.get(str(x.get("ma_don") or ""), []) if str(y.creation) > k["luc"]]
+				da = k["moc"] + S.da_tra_pancake(sau, [a for a, _b in khop]) + S.LECH >= int(x.get("tong") or 0)
 		r = t.tt_tien(pt, da, bool(x.get("link_tt")), huy)
 		r["yc_khop"] = khop
 		ra[x.name] = r

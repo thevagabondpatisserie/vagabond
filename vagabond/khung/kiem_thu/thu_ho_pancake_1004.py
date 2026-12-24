@@ -66,6 +66,7 @@ def _():
 def _():
 	la("đủ", P.pt_hoa_don(_thu()), (THE, "12AB34"))
 	la("một phần", P.pt_hoa_don(_thu(**{q.O_SO: 340000})), ("", ""))
+	la("đơn tăng tiền sau khi quầy quẹt thẻ", (P.pt_hoa_don(_thu(), 640000), P.pt_hoa_don(_thu(), 540000)), (("", ""), (THE, "12AB34")))
 	la("chưa thu", P.pt_hoa_don(_thu(**{q.O_SO: 0})), None)
 	from vagabond import thanh_toan_web as tw
 	with patch.object(P, "cho_hoa_don", return_value=(THE, "12AB34")):
@@ -146,17 +147,88 @@ def _():
 			{"HD-1": ("Tiền mặt", 540000.0)})
 
 
-@ca("v1004 nhân viên giao hàng không thu lại khoản quầy đã thu: đúng hàm đồng bộ Vận đơn")
-def _():
-	import inspect
+def _khoan(so=540000, moc=540000, web=False, pt="Tiền mặt", luc="2026-12-24 10:00:00"):
+	return {"so": so, "moc": moc, "web": web, "pt": pt, "luc": luc}
 
+
+def _dong_bo_van_don(o, cu=None, si=None, quay=None):
+	"""Chạy THẬT nhịp đồng bộ Vận đơn với một đơn giả. `cu`: số đang nằm trên vận đơn cũ, None là đơn mới.
+	Trả tiền nhân viên giao hàng phải thu sau nhịp."""
 	from vagabond import van_don as vd
-	src = inspect.getsource(vd._dong_bo_pancake_ruot)
-	la("mọi chỗ ghi tiền thu hộ đều trừ khoản quầy thu", src.count("_cod_tu_don(o, si"), src.count("- da_quay.get(pid, 0)"))
+
+	ghi, tao = {}, []
+	truong = {"name": "VD-GIA", "trang_thai": "Chờ giao", "tien_thu_ho": cu, "hoa_don": "HD-GIA", "meta": Doi(has_field=lambda k: True)}
+
+	class _To(Doi):
+		def get(self, k, d=None):
+			return dict.get(self, k, d)
+
+		def insert(self, **k):
+			tao.append(self["tien_thu_ho"])
+			self["name"] = "VD-MOI"
+
+	def lay(dt, *a, **k):
+		if dt == "Van Don":
+			return None if cu is None else _To(truong)
+		return Doi(si) if si else None
+
+	def get_doc(a, *b, **k):
+		return _To(a) if isinstance(a, dict) else _To(truong)
+	loi_ghi = []
+	with patch.object(vd, "cfg", lambda: Doi(pancake_shop_id="GIA")), patch.object(vd, "key", lambda *a: "k"), \
+		patch.object(vd, "_khoang_unix", lambda n: (0, 1)), patch.object(vd, "_keo_don_giao", lambda *a: [o]), \
+		patch.object(vd, "_bo_sung_don_da_co", lambda ds, *a, **k: ds), patch.object(vd, "_noi_lai_hoa_don", lambda *a: False), \
+		patch.object(vd, "_theo_ngay_giao", lambda *a: False), patch.object(vd, "_mon_khac", lambda *a: False), \
+		patch.object(vd, "_mon_tu_pancake", lambda o: []), patch.object(vd, "_giu_truong_thieu", lambda *a: None), \
+		patch.object(vd, "_tu_pancake", lambda o: {}), patch.object(vd, "nhat_ky", Doi(ghi=lambda *a, **k: None, ghi_nhieu=lambda *a, **k: None)), \
+		patch.object(q, "da_thu_theo_don", lambda ma: quay or {}), patch.object(frappe, "get_doc", get_doc, create=True), \
+		patch.object(frappe, "get_traceback", lambda *a: __import__("traceback").format_exc(), create=True), \
+		patch.object(frappe, "log_error", lambda *a, **k: loi_ghi.append(a), create=True), \
+		patch.object(frappe.db, "savepoint", lambda *a, **k: None, create=True), patch.object(frappe.db, "rollback", lambda *a, **k: None, create=True), \
+		patch.object(frappe.db, "get_value", lay, create=True), \
+		patch.object(frappe.db, "set_value", lambda dt, ten, v, *a, **k: ghi.update(v), create=True):
+		kq = vd._dong_bo_pancake_ruot("2026-12-24")
+	la("nhịp chạy trọn", (kq["loi"], loi_ghi), ([], []))
+	return tao[0] if cu is None else ghi.get("tien_thu_ho", cu)
+
+
+@ca("v1004 nhân viên giao hàng không thu lại khoản quầy đã thu, đơn tăng tiền thì thu đúng phần thêm: chạy thật nhịp Vận đơn, đơn mới và đơn cũ")
+def _():
+	quay, the = {"900001": _khoan()}, {"900001": _khoan(pt=THE)}
+	tang = {"total_price_after_sub_discount": 640000, "cod": 640000}
+	hd = {"name": "HD-GIA", "grand_total": 640000, "outstanding_amount": 640000}
+	tay = {"prepaid": 540000, "charged_by_card": 540000}
+	for ten, o, si, thu, can in (
+		("chưa ai thu", _don(), None, None, 540000), ("quầy đã thu đủ", _don(), None, quay, 0),
+		("đơn khác được thu", _don(), None, {"900009": _khoan()}, 540000),
+		("đơn tăng tiền", _don(**tang), None, quay, 100000),
+		("đơn tăng tiền, hoá đơn mang thẻ quầy quẹt", _don(**tang), dict(hd, vgb_pt_thanh_toan=THE), the, 100000),
+		("đơn tăng tiền, hoá đơn chưa có phương thức", _don(**tang), dict(hd, vgb_pt_thanh_toan=""), quay, 100000),
+		("Sales đã chọn chuyển khoản cho cả đơn", _don(**tang), dict(hd, vgb_pt_thanh_toan="Chuyển khoản"), quay, 0),
+		("Sales ghi lại khoản quầy vào ô cà thẻ rồi đơn tăng", _don(**dict(tang, cod=100000, **tay)), None, the, 100000),
+		("cọc chuyển khoản, quầy thu phần còn lại", _don(prepaid=200000, transfer_money=200000, cod=340000), None, {"900001": _khoan(so=340000)}, 0),
+		("khách chuyển khoản thêm phần tăng", _don(**dict(tang, prepaid=100000, transfer_money=100000, cod=540000)), None, quay, 0),
+		("khách cọc thẻ có giao dịch chứng minh, quầy thu phần còn lại", _don(prepaid=200000, charged_by_card=200000, cod=340000,
+			payment_purchase_histories=[{"type": "x"}]), None, {"900001": _khoan(so=340000)}, 0),
+		("đơn web trả online một phần không có trên Pancake", _don(), None, {"900001": _khoan(so=340000, web=True)}, 0)):
+		la(ten + ": đơn mới", _dong_bo_van_don(o, None, si, thu), can)
+		la(ten + ": đơn đã có", _dong_bo_van_don(o, 999, si, thu), can)
+
+
+@ca("v1004 đọc khoản thu cho Vận đơn và các màn: cả hai bảng, bỏ đơn đã huỷ, đủ mốc đã trả")
+def _():
 	sql = []
-	with patch.object(frappe.db, "sql", lambda c, g=None, **k: sql.append(c) or ([Doi(pancake_id="900001", **{q.O_SO: 540000})] if q.DT_PC in c else []), create=True):
-		la("số trừ", vd._quay_da_thu([_don(), _don(id=900002)]), {"900001": 540000.0})
-	dung("đọc cả đơn web, bỏ đơn đã huỷ", any(q.DT in c and "Da huy" in c for c in sql))
+
+	def doc(c, g=None, **k):
+		sql.append(c)
+		if q.DT_PC in c:
+			return [Doi(pancake_id="900001", tong=540000, **{q.O_SO: 340000, q.O_PT: THE, q.O_LUC: "2026-12-24 10:00:00"})]
+		return [Doi(pancake_id="900002", pancake_display_id="900003", vgb_tt_da_thu=200000, **{q.O_SO: 300000, q.O_PT: "Tiền mặt", q.O_LUC: ""})]
+	with patch.object(frappe.db, "sql", doc, create=True):
+		kq = q.da_thu_theo_don(["900001", 900002, None])
+	la("khoản", {k: (v["so"], v["moc"], v["web"], v["pt"]) for k, v in kq.items()}, {
+		"900001": (340000.0, 540000.0, False, THE), "900002": (300000.0, 500000.0, True, "Tiền mặt"), "900003": (300000.0, 500000.0, True, "Tiền mặt")})
+	dung("bỏ đơn web đã huỷ", any("Da huy" in c for c in sql))
 
 
 @ca("v1004 dòng trên màn: đủ tên, nguồn, giờ, món; Pancake hỏng thì đơn web vẫn hiện kèm câu báo")
@@ -200,25 +272,46 @@ def _():
 	la("màn", json.loads(r.stdout or "{}"), {"con": 540000, "dem": 1, "web": True, "thu": True, "nhan": True, "khong": True, "ma": [True, True], "can": [True, True, False]})
 
 
-@ca("v1004 Chat tư vấn: đơn lên từ chat mà khách trả tại quầy hiện Đã trả, đơn chưa thu giữ nguyên")
+@ca("v1004 Chat tư vấn: khách trả tại quầy hiện Đã trả; đơn tăng tiền sau đó thì chỉ Đã trả khi mã trả sau bù đủ")
 def _():
 	from vagabond import hop_thu_don as hd
 
-	ds = [Doi(name="D1", ma_don="900001", _p={"thanh_toan": "tien_mat"}), Doi(name="D2", ma_don="900002", _p={"thanh_toan": "tien_mat"})]
-	with patch.object(q, "da_thu_theo_don", return_value={"900001": 540000.0}), patch.object(frappe, "get_all", lambda *a, **k: []):
-		kq = hd.tien_cac_don(ds)
-	la("chip", [kq[k]["ma"] for k in ("D1", "D2")], ["da_tra", "khi_nhan"])
+	def chip(tong, yc=(), pt="chuyen_khoan", ma="900001"):
+		d = Doi(name="D1", ma_don=ma, tong=tong, _p={"thanh_toan": pt})
+		rows = [Doi(name="YC%s" % i, ma_don=ma, so_tien=s, tinh_trang="Da thanh toan", creation=c, noi_dung_ck="") for i, (s, c) in enumerate(yc)]
+		if yc:
+			d["_p"]["sua"] = 1
+		with patch.object(q, "da_thu_theo_don", return_value={"900001": _khoan()}), patch.object(frappe, "get_all", lambda *a, **k: rows):
+			return hd.tien_cac_don([d])["D1"]["ma"] == "da_tra"
+	la("trả đủ tại quầy", chip(540000, pt="tien_mat"), True)
+	la("đơn khác", chip(540000, pt="tien_mat", ma="900002"), False)
+	la("đơn tăng tiền", (chip(640000, pt="tien_mat"), chip(640000)), (False, False))
+	la("khách trả thêm bằng mã QR sau đó", chip(640000, [(100000, "2026-12-24 11:00:00")]), True)
+	la("mã QR trả trước lúc quầy thu đã nằm trong mốc", chip(640000, [(100000, "2026-12-24 09:00:00")]), False)
 
 
-@ca("v1004 Quản lý đơn đặt trước: đơn quầy đã thu thì Cần thu khi giao về 0, đơn khác giữ nguyên")
+@ca("v1004 Quản lý đơn đặt trước chạy thật: Vận đơn là số cần thu hiện hành, đơn chưa có Vận đơn thì trừ khoản quầy đã thu")
 def _():
-	from vagabond import so_don
+	import copy
 
-	def dong(ma):
-		return so_don.t.dong("tay", ma, "2026-12-24", "Khách Giả", [], pancake_id=ma, tien=540000, thu=540000)
-	import inspect
-	src = inspect.getsource(so_don.danh_sach)
-	dung("trừ trước khi chốt số cần thu", 0 < src.index("_bo_thu_quay(") < src.index("chot_thu("))
-	with patch.object(q, "da_thu_theo_don", return_value={"900001": 540000.0}):
-		rows = so_don._bo_thu_quay([dong("900001"), dong("900002")])
-	la("cần thu", [so_don.t.chot_thu(r)["thu"] for r in rows], [0, 540000])
+	from vagabond.khung.kiem_thu import thu_so_don_745 as s7
+
+	def can_thu(tong, thu_ho, quay, pid="P1"):
+		bang = copy.deepcopy(s7._bang())
+		d = bang["Vagabond Don Hop Thu"][0]
+		d["tong"] = tong
+		d["du_lieu"] = json.dumps(dict(json.loads(d["du_lieu"]), thanh_toan="tien_mat"))
+		if thu_ho is None:
+			bang["Van Don"] = [v for v in bang["Van Don"] if v["name"] != "VD-1"]
+		else:
+			bang["Van Don"][0]["tien_thu_ho"] = thu_ho
+		with patch.object(q, "da_thu_theo_don", return_value=quay):
+			kq, _b = s7._chay(bang)
+		return next(r["thu"] for r in kq["rows"] if r.get("pancake_id") == pid)
+	quay = {"P1": _khoan()}
+	la("chưa có vận đơn, chưa ai thu", can_thu(540000, None, {}), 540000)
+	la("chưa có vận đơn, quầy đã thu đủ", can_thu(540000, None, quay), 0)
+	la("chưa có vận đơn, đơn tăng tiền", can_thu(640000, None, quay), 100000)
+	la("vận đơn đã trừ, đơn tăng tiền: giữ phần còn thiếu", can_thu(640000, 100000, quay), 100000)
+	la("đơn chỉ có vận đơn: số vận đơn giữ nguyên", can_thu(540000, 0, {"P9": _khoan()}, "P9"), 100000)
+	la("vận đơn báo hết thu", can_thu(540000, 0, quay), 0)

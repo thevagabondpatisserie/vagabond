@@ -836,7 +836,7 @@ Từ khoá: cà thẻ, quẹt thẻ, mcc, mã chuẩn chi, ShinhanBank, chưa ch
 **Máy không tự điền khi**
 - Chưa ghi mã, ghi hai mã khác nhau, hoặc mã không đủ 6 ký tự.
 - Đơn trả nhiều cách, hoặc số tiền cà thẻ không bằng tổng đơn.
-- Mã đó đã nằm trên hoá đơn khác.
+- Mã đó đã nằm trên hoá đơn khác, hoặc hoá đơn đã có mã người gõ khác với ghi chú.
 - Đã có người chọn phương thức. Máy không đổi lựa chọn của người.
 
 Các đơn này xử ở màn Đơn còn treo. Cà bằng máy Payoo thì đừng ghi mcc, chọn Thẻ - Payoo trên ERP.
@@ -3485,6 +3485,7 @@ Khách đặt với Sales (Zalo, Instagram, Facebook) rồi trả tiền mặt h
 **Lưu ý**
 - Khách cọc trước rồi trả nốt ở quầy: quầy thu phần còn lại, Sales chọn phương thức trên hoá đơn.
 - Số còn thu trên Pancake không tự đổi. Nhân viên giao hàng thu theo màn Vận đơn, đã trừ khoản quầy thu.
+- Khách đặt thêm bánh sau khi quầy thu: màn Vận đơn hiện đúng phần còn thiếu, Sales chọn phương thức trên hoá đơn.
 - Máy báo Pancake chưa trả dữ liệu: chờ một phút rồi bấm [[Tải lại]]. Đơn web vẫn thu được.
 
 ## Cà thẻ tại quầy cho bill còn nợ

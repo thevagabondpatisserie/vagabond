@@ -52,9 +52,12 @@ def chot(pt_cu, ma_cu, do_may, pt_moi, ma_the):
 	# Chuyển sang Hàng tặng có thể còn sót cờ máy điền: đơn tặng chờ duyệt không bao giờ bị đổi.
 	if pt_cu and (not do_may or pt_cu == "Hàng tặng"):
 		return None
+	if ma_cu and not pt_cu and not do_may:
+		# Người gõ mã trước khi chọn phương thức. Đặt cờ máy ở đây thì nhịp sau sẽ đè mã đó, nên khi đã rõ
+		# là thẻ (quầy quẹt, hay ghi chú ghi đúng mã này) thì tờ là của người; ghi chú khác mã thì để người chọn.
+		return (PT_THE, ma_cu, 0) if pt_moi == PT_THE or (not pt_moi and ma_cu.upper() == ma_the) else None
 	if ma_the and not pt_moi:
-		# Người gõ mã trước khi chọn phương thức: mã đó là chữ của người, máy không đè.
-		return PT_THE, ma_cu if (ma_cu and not do_may) else ma_the, 1
+		return PT_THE, ma_the, 1
 	if do_may and pt_cu == PT_THE:
 		return "", "", 0
 	return None
