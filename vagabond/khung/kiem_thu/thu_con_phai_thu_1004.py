@@ -93,6 +93,8 @@ def _():
 		("sổ chưa cấn khoản quầy thu", tang, dict(_hd("Tiền mặt", 0, 1, 640000), grand_total=640000), quay, None, 100000),
 		("đơn tăng sau khi ghi sổ, quầy đã thu", tang, _hd("Tiền mặt", 0, 1, 0), quay, None, 100000),
 		("đơn tăng sau khi ghi sổ, chưa ai thu", tang, _hd("Tiền mặt", 0, 1), None, None, 640000),
+		("Sales gỡ khoản cọc ghi nhầm sau khi quầy thu: khách còn nợ khoản đó", {}, None,
+			{"900001": {"so": 340000, "moc": 540000, "tay_truoc": 200000, "web": False, "pt": "Tiền mặt"}}, None, 200000),
 		("kế toán ghi thu đủ, Pancake chưa biết", {}, _hd("Tiền mặt", 0, 1, 0), None, None, 0),
 		("đơn giảm sau khi ghi sổ", {"total_price_after_sub_discount": 500000}, _hd("Tiền mặt", 0, 1), None, None, 500000)):
 		with patch.object(vd, "_pt_thu_tien_mat", _loai):
@@ -105,8 +107,13 @@ def _():
 	thieu = {"id": "900001", "display_id": "900001", "status": 1}
 	with patch.object(vd, "_pt_thu_tien_mat", _loai):
 		la("hoá đơn nháp", _dong_bo_van_don(thieu, None, _hd("Tiền mặt")), 540000.0)
+		la("thiếu riêng ô tổng: vẫn trừ khoản cọc", _dong_bo_van_don(dict(thieu, prepaid=200000, transfer_money=200000), None, _hd("Tiền mặt")), 340000.0)
+		la("thiếu riêng ô tổng, lập tay", vd._thu_theo_hoa_don(dict(thieu, prepaid=200000), Doi(_hd("Tiền mặt")), ""), 340000.0)
+		la("có tổng mới, thiếu ô đã trả", _dong_bo_van_don(dict(thieu, total_price_after_sub_discount=640000), None, _hd("Tiền mặt")), 640000.0)
 		la("trả online đủ", _dong_bo_van_don(thieu, None, _hd("Tiền mặt"), None, {"900001": 540000}), 0.0)
 		la("hoá đơn ghi sổ hết nợ", _dong_bo_van_don(thieu, None, _hd("Tiền mặt", 0, 1, 0)), 0.0)
+		la("máy điền mà thiếu ô đã trả: không biết", vd._thu_khi_giao(thieu, _hd("Chuyển khoản", 1), None), None)
+		la("hàng tặng", vd._thu_khi_giao(thieu, _hd("Hàng tặng", 1), None), 0.0)
 	la("không nguồn nào biết", vd._thu_khi_giao(thieu, None, None), None)
 
 	class _Hoan(Exception):
@@ -147,15 +154,21 @@ def _():
 	la("bỏ đơn huỷ", "trang_thai != 'Da huy'" in cau[0][0], True)
 
 
-@ca("v1007 Pancake trả thiếu ô tiền thì giữ số đang có trên vận đơn, kể cả khi đã có hoá đơn")
+@ca("v1007 đơn thiếu ô tiền, vận đơn đã có: chỉ hạ khi có nguồn chắc, không nâng, không biết thì giữ; chạy thật cả lớp giữ trường")
 def _():
-	for co_si in (True, False):
-		moi = {"tien_thu_ho": 0}
-		vd._giu_truong_thieu({"id": 1}, moi, co_si)
-		la("có hoá đơn %s" % co_si, "tien_thu_ho" in moi, False)
-	moi = {"tien_thu_ho": 5}
-	vd._giu_truong_thieu(_don(), moi, True)
-	la("đủ ô thì ghi", moi.get("tien_thu_ho"), 5)
+	thieu, tong_thieu = {"id": "900001", "display_id": "900001", "status": 1}, dict({"id": "900001", "display_id": "900001", "status": 1}, prepaid=200000, transfer_money=200000)
+	for ten, o, cu, si, quay, web, can in (
+		("chưa có hoá đơn: giữ", thieu, 123, None, None, None, 123),
+		("chỉ thiếu ô tổng, chưa có hoá đơn: giữ", tong_thieu, 123, None, None, None, 123),
+		("hoá đơn nháp, đang ghi phần còn lại: không nâng", thieu, 340000, _hd("Tiền mặt"), None, None, 340000),
+		("máy điền theo khoản cọc: giữ", thieu, 340000, _hd("Chuyển khoản", 1), None, None, 340000),
+		("Sales chọn chuyển khoản", thieu, 540000, _hd("Chuyển khoản"), None, None, 0),
+		("hoá đơn ghi sổ hết nợ", thieu, 540000, _hd("Tiền mặt", 0, 1, 0), None, None, 0),
+		("khách vừa trả online", thieu, 540000, _hd("OnePay", 1), None, {"900001": 540000}, 0),
+		("quầy vừa thu nốt", thieu, 340000, _hd("Tiền mặt"), {"900001": {"so": 340000, "moc": 540000, "tay_truoc": 0, "web": False, "pt": "Tiền mặt"}}, None, 0),
+		("thiếu ô tổng, còn khoản cọc", tong_thieu, 540000, _hd("Tiền mặt"), None, None, 340000)):
+		with patch.object(vd, "_pt_thu_tien_mat", _loai):
+			la(ten, _dong_bo_van_don(o, cu, si, quay, web), can)
 
 
 @ca("v1007 lập vận đơn tay từ hoá đơn: cùng phép với nhịp đồng bộ; hoá đơn hết nợ thì không thu cả tổng")

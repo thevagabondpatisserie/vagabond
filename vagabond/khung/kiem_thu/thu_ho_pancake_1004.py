@@ -168,7 +168,7 @@ def _dong_bo_van_don(o, cu=None, si=None, quay=None, web=None):
 	from vagabond import thanh_toan_web, van_don as vd
 
 	ghi, tao = {}, []
-	truong = {"name": "VD-GIA", "trang_thai": "Chờ giao", "tien_thu_ho": cu, "hoa_don": "HD-GIA", "meta": Doi(has_field=lambda k: True)}
+	truong = {"name": "VD-GIA", "trang_thai": "Chờ giao", "tien_thu_ho": cu, "khach": "", "hoa_don": "HD-GIA", "meta": Doi(has_field=lambda k: True)}
 
 	class _To(Doi):
 		def get(self, k, d=None):
@@ -191,7 +191,7 @@ def _dong_bo_van_don(o, cu=None, si=None, quay=None, web=None):
 			_keo_don_giao=lambda *a: [o]), \
 		patch.object(vd, "_bo_sung_don_da_co", lambda ds, *a, **k: ds), patch.object(vd, "_noi_lai_hoa_don", lambda *a: False), \
 		patch.object(vd, "_theo_ngay_giao", lambda *a: False), patch.object(vd, "_mon_khac", lambda *a: False), \
-		patch.object(vd, "_mon_tu_pancake", lambda o: []), patch.object(vd, "_giu_truong_thieu", lambda *a: None), \
+		patch.object(vd, "_mon_tu_pancake", lambda o: []), \
 		patch.object(vd, "_tu_pancake", lambda o: {}), patch.object(vd, "nhat_ky", Doi(ghi=lambda *a, **k: None, ghi_nhieu=lambda *a, **k: None)), \
 		patch.object(q, "da_thu_theo_don", lambda ma: quay or {}), \
 		patch.object(thanh_toan_web, "da_tra_online", lambda ma: web or {}), patch.object(frappe, "get_doc", get_doc, create=True), \

@@ -79,7 +79,10 @@ def _tiep_tuc():
 
 @ca('#237: thiếu dữ liệu liên hệ không bị hiểu là khách xoá; rỗng rõ mới cập nhật')
 def _thieu_truong():
-    moi={k:'MOI' for k in ('khach','dia_chi','ghi_chu','ghi_chu_in','tag_gio','tien_thu_ho')}
+    moi={k:'MOI' for k in ('khach','dia_chi','ghi_chu','ghi_chu_in','tag_gio')}
+    # v1007: đơn thiếu ô tiền thì phép tính tiền trả None, và None không bao giờ được ghi đè số đang có.
+    moi['tien_thu_ho']=vd._thu_cap_nhat(don(),None,None,0,123)
+    la('thiếu ô tiền là không biết',moi['tien_thu_ho'],None)
     la('giữ trường cũ khi nguồn thiếu',vd._giu_truong_thieu(don(),moi,False),{})
     moi={'khach':'','dia_chi':'','ghi_chu':''}
     vd._giu_truong_thieu({'bill_full_name':'','shipping_address':{'full_address':''},'note':''},moi,False)

@@ -749,10 +749,10 @@ def _theo_don_huy(o):
 		raise
 
 
-def _du_o_tien(o):
-	"""Phan hoi co du o de tinh khach con no: tong va it nhat mot o da tra. Thieu thi khong duoc hieu la 0."""
-	return any(k in o for k in ("total_price_after_sub_discount", "total_price")) \
-		and any(k in o for k in ("prepaid",) + gia_pancake.O_KENH)
+def _o_tien(o):
+	"""(co o tong, co it nhat mot o da tra) trong phan hoi. Thieu o thi khong duoc hieu la 0."""
+	return (any(k in o for k in ("total_price_after_sub_discount", "total_price")),
+		any(k in o for k in ("prepaid",) + gia_pancake.O_KENH))
 
 
 def _giu_truong_thieu(o, moi, co_si):
@@ -770,9 +770,9 @@ def _giu_truong_thieu(o, moi, co_si):
 	if "tags" not in o:
 		for k in ("tag_gio", "buoi", "the_don", "goi_truoc", "chup_truoc"):
 			moi.pop(k, None)
-	# v1007: co hoa don cung tinh theo don, nen don thieu so tien thi giu so dang co.
-	if not _du_o_tien(o):
-		moi.pop("tien_thu_ho", None)
+	# v1007: None la khong nguon nao biet khach no bao nhieu, xem _thu_cap_nhat.
+	if moi.get("tien_thu_ho", 0) is None:
+		moi.pop("tien_thu_ho")
 	return moi
 
 
@@ -1004,44 +1004,55 @@ def _thu_khi_giao(o, si, thu, web=0):
 
 	v1007 (anh Viet 24/12/2026): khach coc mot phan thi thu DUNG phan con lai. Tra None khi khong nguon nao
 	cho biet khach no bao nhieu."""
-	du, thu = _du_o_tien(o or {}), thu or {}
+	o, thu = dict(o or {}), thu or {}
+	co_tong, co_tra = _o_tien(o)
+	if not co_tong:
+		if not si:
+			return None
+		o["total_price_after_sub_discount"] = flt(si.get("grand_total"))
+	moc = max(flt(web), flt(thu.get("moc")))
 	pt = (si.get("vgb_pt_thanh_toan") or "").strip() if si else ""
 	# Hoa don mang dung cach quay thu (vi du the) chi noi ve khoan quay cam: don tang tien thi phan them van
 	# phai thu. Sales da chon cach tra khac khong phai tien mat thi theo Sales.
-	if pt and pt != thu.get("pt") and _pt_thu_tien_mat(pt) is False and not (du and _may_dien_theo_coc(o, si, web)):
-		return 0.0
-	if du and thu:
+	if pt and pt != thu.get("pt") and _pt_thu_tien_mat(pt) is False and not _may_dien_theo_coc(o, si, web):
+		# May dien ma don thieu o da tra: co the la khoan coc, khong doan la khach het no.
+		return None if not co_tra and moc <= 0 and cint(si.get("vgb_pt_do_may")) and pt != "Hàng tặng" else 0.0
+	if thu:
 		from vagabond import thu_ho_quay
 
 		con = thu_ho_quay.con_sau_quay(o, thu)
-	elif du:
-		con = gia_pancake.con_phai_thu(o, web)
-	elif si:
-		# Khong co so tien tu don: tinh theo hoa don, van tru khoan ERP tu biet. `moc` la tong khach da tra
-		# tinh toi luc quay thu.
-		con = max(0.0, flt(si.get("grand_total")) - max(flt(web), flt(thu.get("moc"))))
+		if not co_tra:
+			# `moc` la tong khach da tra tinh toi luc quay thu, gom ca khoan coc ma phan hoi nay thieu.
+			con = min(con, max(0.0, gia_pancake.tong_khach_tra(o) - moc))
 	else:
-		return None
+		con = gia_pancake.con_phai_thu(o, web)
 	if si and cint(si.get("docstatus")):
 		# Da ghi so thi so con no la that (ke toan ghi thu trong ERP khong sua don Pancake). Don tang tien sau
 		# khi ghi so thi phan tang chua nam trong hoa don.
-		tang = max(0.0, gia_pancake.tong_khach_tra(o) - flt(si.get("grand_total"))) if du else 0.0
+		tang = max(0.0, gia_pancake.tong_khach_tra(o) - flt(si.get("grand_total")))
 		con = min(con, max(0.0, flt(si.get("outstanding_amount"))) + tang)
 	return con
+
+
+def _thu_cap_nhat(o, si, thu, web, dang_ghi):
+	"""Van don da co. Phan hoi thieu o tien thi so tinh duoc la muc tran (co the thieu khoan coc), nen chi duoc
+	ha so dang ghi, khong nang. None la giu so dang ghi."""
+	con = _thu_khi_giao(o, si, thu, web)
+	return con if con is None or all(_o_tien(o)) else min(con, flt(dang_ghi))
 
 
 def _thu_theo_hoa_don(o, si, pid):
 	"""Tien thu khi lap van don tay tu hoa don: cung mot phep voi nhip dong bo, ke ca khi khong doc duoc Pancake."""
 	ma, don = str(pid or "").upper(), [{"id": pid}]
 	web, quay = (_web_da_tra(don).get(ma, 0), _quay_da_thu(don).get(ma)) if ma else (0, None)
-	return _thu_khi_giao(o, si, quay, web)
+	return flt(_thu_khi_giao(o, si, quay, web))
 
 
 def _thu_don_moi(o, si, thu, web):
 	"""Van don moi khong co so cu de giu: khong biet khach no bao nhieu thi hoan toi nhip sau, khong ghi 0."""
 	con = _thu_khi_giao(o, si, thu, web)
 	if con is None:
-		frappe.throw("Pancake trả đơn thiếu số tiền và đơn chưa có hoá đơn. Máy thử lại ở nhịp sau, chưa tạo vận đơn.")
+		frappe.throw("Pancake trả đơn thiếu số tiền. Máy thử lại ở nhịp sau, chưa tạo vận đơn.")
 	return con
 
 
@@ -1132,7 +1143,7 @@ def _dong_bo_pancake_ruot(ngay=None, den=None, don=None):
 					moi["dia_chi"] = (sa2.get("full_address") or sa2.get("address") or "").strip()
 					moi["gio_giao"] = _gio_tu_iso(o.get("estimate_delivery_date"))
 					moi["ghi_chu"] = (o.get("note") or "").strip()
-					moi["tien_thu_ho"] = _thu_khi_giao(o, si_cu, da_quay.get(pid.upper()), da_web.get(pid.upper(), 0))
+					moi["tien_thu_ho"] = _thu_cap_nhat(o, si_cu, da_quay.get(pid.upper()), da_web.get(pid.upper(), 0), cu.get("tien_thu_ho"))
 					_giu_truong_thieu(o, moi, bool(si_cu))
 					# NGAY GIAO di duong rieng, khong tha vao vong so sanh chung.
 					# Vong chung chi biet "khac thi ghi de", ma ngay giao thi tuy
