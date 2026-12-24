@@ -5382,7 +5382,9 @@ def xuat_hoa_don_dien_tu(si_name):
 		frappe.throw("Đơn %s: %s" % (si_name, hoa_don_vat.LOI_DIA_CHI_LAN))
 
 	c = cfg()
-	ts = flt(thue_ban_ra.muc_theo_ngay(c.minvoice_ma_thue or 8, si.posting_date))
+	# Mức trong Cài đặt; minvoice_an_toan.chuan_goi đổi theo đúng mức chứng từ đã ghi
+	# (v1020, Codex PR 998). Không suy lại từ ngày ở đây: tờ điều chỉnh theo thuế tờ gốc.
+	ts = flt(c.minvoice_ma_thue or 8)
 	host, token = _minvoice_login(c)
 
 	# DIEN GIAI BAT BUOC TREN TO THAY THE (Khoi 3, anh Viet 24/08/2026).

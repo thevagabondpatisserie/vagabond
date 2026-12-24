@@ -5,6 +5,7 @@ Chị Dung (kế toán) 24/12/2026: từ 0h 01/01/2027 đổi 8% sang 10%, ký h
 khách trả hàng của tờ năm cũ, gia hạn sát ngày, số hoá đơn đánh lại từ 1.
 Bench đối chiếu sổ cái ở kiem_that/thu_thue_ky_hieu_1020.py.
 """
+import ast
 import datetime
 import json
 import subprocess
@@ -227,3 +228,38 @@ def _doi_soat_doc():
 def _man():
 	r = subprocess.run(["node", str(Path(__file__).parent / "hanh_vi" / "thue_ky_hieu_1020.js")], capture_output=True, text=True, timeout=60)
 	dung("hành vi màn: " + (r.stdout + r.stderr)[-600:], r.returncode == 0)
+
+
+@ca("v1020 nút xuất tay từng đơn (Codex PR 998): gói theo mức đã ghi trên chứng từ, không suy lại từ ngày hay Cài đặt")
+def _xuat_tay():
+	from vagabond import hoa_don_vat
+	# Chạy đúng thân hàm trong ban_hang.py; tệp đó cần requests mà CI không có.
+	tep = Path(at.__file__).with_name("ban_hang.py")
+	cay = ast.parse(tep.read_text(encoding="utf-8"))
+	cay.body = [n for n in cay.body if isinstance(n, ast.FunctionDef) and n.name in ("_tach_thue", "xuat_hoa_don_dien_tu")]
+	ma = compile(cay, str(tep), "exec")
+
+	def xuat(han=HAN, **si):
+		si = To(**dict({"name": "SI-1", "docstatus": 1, "grand_total": 110000, "vgb_xhd_ten": "Bán cho người tiêu dùng",
+			"vgb_xhd_mst": "", "vgb_xhd_dia_chi": "", "vgb_xhd_email": "", "vgb_pt_thanh_toan": "Tiền mặt", "custom_pancake_display_id": "",
+			"items": [To(item_code="A", item_name="Bánh A", uom="Cái", qty=1, amount=110000)]}, **si))
+		gui = []
+		def post(url, json=None, **kw):
+			gui.append(json["data"][0])
+			return NS(raise_for_status=lambda: None, json=lambda: {"code": "00", "ok": True,
+				"data": {"inv_invoiceAuth_id": "ID-1", "inv_invoiceNumber": "1"}})
+		f = NS(get_doc=lambda *a, **k: si, whitelist=lambda *a, **k: (lambda h: h), db=NS(set_value=lambda *a, **k: None, commit=lambda: None))
+		g = {"frappe": f, "flt": lambda x: float(x or 0), "cint": lambda x: int(x or 0), "requests": NS(post=post), "hoa_don_vat": hoa_don_vat,
+			"thue_ban_ra": tb, "noi_bo": NS(chan_hoa_don_dien_tu=lambda s: None), "pt_thanh_toan": NS(ma_minvoice=lambda x: "TM"),
+			"_kiem_quyen_doc_luu_don": lambda: None, "_yeu_cau_xhd_dung_don": lambda m: None, "_chuan_mst": lambda x: "",
+			"cfg": lambda: NS(minvoice_ma_thue=8, minvoice_series="1C26THU"), "_minvoice_login": lambda c: ("https://thu.invalid", "t")}
+		exec(ma, g)
+		with patch.object(at, "da_gui", lambda s: 0), patch.object(tb, "han_8", lambda: han), \
+				patch.object(at, "kiem_goi", lambda p, goi, giu_cho=0: at.chuan_goi(si, goi)):
+			g["xuat_hoa_don_dien_tu"]("SI-1")
+		d = gui[0]
+		return d["details"][0]["data"][0]["ma_thue"], d["inv_vatAmount"], d["inv_TotalAmount"]
+	la("điều chỉnh tăng năm 2027 của tờ 2026", xuat(posting_date="2027-01-05", is_debit_note=1, vgb_thue_10=0), (8, 8148, 110000))
+	la("bán 05/01", xuat(posting_date="2027-01-05", vgb_thue_10=1), (10, 10000, 110000))
+	la("ghi sổ 10% rồi mới có gia hạn", xuat(datetime.date(2027, 6, 30), posting_date="2027-01-05", vgb_thue_10=1), (10, 10000, 110000))
+	la("ghi sổ 8% lúc còn gia hạn, sau đó đổi hạn", xuat(posting_date="2027-01-05", vgb_thue_10=0), (8, 8148, 110000))
