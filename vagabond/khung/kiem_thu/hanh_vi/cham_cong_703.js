@@ -1313,6 +1313,114 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     dung('năm chưa có thông báo thì báo thiếu', chu(m.khung).indexOf('Năm 2027 chưa có Tết Nguyên đán') >= 0);
   });
 
+  await ca('v997 chức danh trong bộ phận: thêm, đổi tên, bỏ, chọn cho từng người; tài khoản chưa có hồ sơ không có nút chọn; Lưu gửi danh mục gốc, danh mục mới và đúng người vừa đổi', async function () {
+    var BP = { bo_phan: [{ ma: 'BP1 - TV', ten: 'Tiếp thị', dung: 1, so_nguoi: 3, chuc_danh: ['Thiết kế', 'Chụp ảnh'] }, { ma: 'BP2 - TV', ten: 'Pha chế', dung: 1, so_nguoi: 1, chuc_danh: [] }],
+      nguoi: [{ k: 'E:EMP-1', ten: 'Nhân Viên A', bo_phan: 'BP1 - TV', ten_bo_phan: 'Tiếp thị', loai: 'nv', chuc_danh: 'Thiết kế' },
+        { k: 'E:EMP-2', ten: 'Nhân Viên B', bo_phan: 'BP1 - TV', ten_bo_phan: 'Tiếp thị', loai: 'nv', chuc_danh: '' },
+        { k: 'E:EMP-3', ten: 'Nhân Viên C', bo_phan: 'BP2 - TV', ten_bo_phan: 'Pha chế', loai: 'nv', chuc_danh: 'Thu ngân' },
+        { k: 'E:EMP-4', ten: 'Nhân Viên D', bo_phan: 'BP1 - TV', ten_bo_phan: 'Tiếp thị', loai: 'nv', chuc_danh: 'Chụp ảnh' },
+        { k: 'U:b@example.com', ten: 'Tài Khoản B', bo_phan: 'BP1 - TV', ten_bo_phan: 'Tiếp thị', loai: 'tk' }] };
+    var LUU_XONG = 0;
+    TRA_THEO = { 'vagabond.cham_cong.cai_dat_xem': CD6(), 'vagabond.cham_cong.cai_dat_luu': new Error('mất mạng'), 'vagabond.cham_cong.ds_nguoi': [],
+      'vagabond.bo_phan_ns.ds': BP, 'vagabond.bo_phan_ns.luu': function () {
+        LUU_XONG++;
+        var s = JSON.parse(JSON.stringify(BP)); s.bo_phan[0].chuc_danh = ['Designer', 'Content']; s.nguoi[0].chuc_danh = 'Designer'; s.nguoi[1].chuc_danh = 'Content';
+        s.nguoi[2].bo_phan = 'BP1 - TV'; s.nguoi[2].chuc_danh = ''; s.nguoi[3].chuc_danh = ''; return Object.assign(s, { ma: 'BP1 - TV', them: 1, bo: 0, doi_chuc_danh: 2 }); } };
+    var m = dungMoi(['Accounts Manager']);
+    m.g.go(m.g.scrCdCc); await tick();
+    bam(q(m, '[data-cdcnhom="bp"]')); await tick(); await tick();
+    dung('dòng bộ phận có số chức danh', chu(m.khung).indexOf('2 chức danh') >= 0);
+    bam(q(m, '[data-cdcbp="BP1 - TV"]')); await tick();
+    dung('đếm người đang giữ', chu(m.khung).indexOf('1 người') >= 0);
+    bang('ba người có nút chọn, tài khoản chưa hồ sơ thì không', m.khung.querySelectorAll('[data-cdcbpcvn]').length, 3);
+    m.g._traLoi = ['thiet ke'];
+    bam(q(m, '[data-cdcbpcvt]')); await tick(); await tick();
+    bang('trùng tên không dấu bị chặn', [m.khung.querySelectorAll('[data-cdcbpcvs]').length, /đã có chức danh/.test(m.toast[m.toast.length - 1])], [2, true]);
+    m.g._traLoi = ['Content'];
+    bam(q(m, '[data-cdcbpcvt]')); await tick(); await tick();
+    bang('thêm được', m.khung.querySelectorAll('[data-cdcbpcvs]').length, 3);
+    m.g._traLoi = ['Designer'];
+    bam(q(m, '[data-cdcbpcvs="0"]')); await tick(); await tick();
+    dung('người đang giữ theo tên mới', chu(q(m, '[data-cdcbpcvn="0"]')).indexOf('Designer') >= 0);
+    m.g._dongY = false;
+    bam(q(m, '[data-cdcbpcvb="1"]')); await tick(); await tick();
+    bang('đang có người giữ thì hỏi, Thôi thì giữ', m.khung.querySelectorAll('[data-cdcbpcvs]').length, 3);
+    m.g._dongY = true;
+    bam(q(m, '[data-cdcbpcvb="1"]')); await tick(); await tick();
+    bang('đồng ý thì bỏ', m.khung.querySelectorAll('[data-cdcbpcvs]').length, 2);
+    bam(q(m, '[data-cdcbpcvn="1"]')); await tick();
+    bam(luaChon(sheet(m), 'Content')); await tick();
+    dung('nút ghi chức danh vừa chọn', chu(q(m, '[data-cdcbpcvn="1"]')).indexOf('Content') >= 0);
+    m.g._chonNhieu = ['E:EMP-3'];
+    bam(q(m, '[data-cdcbpthemng]')); await tick(); await tick();
+    dung('người bộ phận khác chuyển sang thì chưa chọn chức danh', chu(q(m, '[data-cdcbpcvn="4"]')).indexOf('Chưa chọn chức danh') >= 0);
+    bam(m.chan.querySelectorAll('[data-cdcbpluu]')[0]); await tick(); await tick(); await tick(); await tick();
+    var g = goiCua(m, 'vagabond.bo_phan_ns.luu'), cv = JSON.parse(g[0].ts.chuc_danh);
+    bang('danh mục gốc và mới', [cv.goc, cv.ds], [['Thiết kế', 'Chụp ảnh'], [{ cu: 'Thiết kế', ten: 'Designer' }, { cu: '', ten: 'Content' }]]);
+    bang('đúng người vừa đổi', cv.nguoi, { 'E:EMP-1': 'Designer', 'E:EMP-2': 'Content', 'E:EMP-4': '', 'E:EMP-3': '' });
+    /* Bộ phận đã lưu mà bước người phụ trách lỗi: bấm Lưu lại phải theo danh mục máy chủ vừa trả. */
+    bam(m.chan.querySelectorAll('[data-cdcbpluu]')[0]); await tick(); await tick(); await tick(); await tick();
+    cv = JSON.parse(goiCua(m, 'vagabond.bo_phan_ns.luu')[1].ts.chuc_danh);
+    bang('lưu lại theo số vừa trả', [LUU_XONG, cv.goc, cv.ds.map(function (x) { return x.cu; }), cv.nguoi], [2, ['Designer', 'Content'], ['Designer', 'Content'], {}]);
+  });
+
+  await ca('v997 bộ phận đã lưu mà đọc lại Cài đặt lỗi mạng: bấm Lưu lại gửi đúng mã và danh mục máy chủ vừa trả, lưu xong (Codex #935)', async function () {
+    var BP = { bo_phan: [{ ma: 'BP1 - TV', ten: 'Tiếp thị', dung: 1, so_nguoi: 1, chuc_danh: ['Thiết kế'] }],
+      nguoi: [{ k: 'E:EMP-1', ten: 'Nhân Viên A', bo_phan: 'BP1 - TV', ten_bo_phan: 'Tiếp thị', loai: 'nv', chuc_danh: 'Thiết kế' }] };
+    TRA_THEO = { 'vagabond.cham_cong.cai_dat_xem': CD6(), 'vagabond.cham_cong.cai_dat_luu': { phien_ban: 9 }, 'vagabond.cham_cong.ds_nguoi': [],
+      'vagabond.bo_phan_ns.ds': BP, 'vagabond.bo_phan_ns.luu': function () {
+        var s = JSON.parse(JSON.stringify(BP)); s.bo_phan[0].ma = 'BP9 - TV'; s.bo_phan[0].chuc_danh = ['Thiết kế', 'Content']; s.nguoi[0].bo_phan = 'BP9 - TV';
+        return Object.assign(s, { ma: 'BP9 - TV', them: 0, bo: 0, doi_chuc_danh: 0 }); } };
+    var m = dungMoi(['Accounts Manager']);
+    m.g.go(m.g.scrCdCc); await tick();
+    bam(q(m, '[data-cdcnhom="bp"]')); await tick(); await tick();
+    bam(q(m, '[data-cdcbp="BP1 - TV"]')); await tick();
+    m.g._traLoi = ['Content'];
+    bam(q(m, '[data-cdcbpcvt]')); await tick(); await tick();
+    TRA_THEO['vagabond.cham_cong.cai_dat_xem'] = new Error('mất mạng');
+    bam(m.chan.querySelectorAll('[data-cdcbpluu]')[0]); await tick(); await tick(); await tick(); await tick();
+    bang('chưa ghi người phụ trách', goiCua(m, 'vagabond.cham_cong.cai_dat_luu').length, 0);
+    TRA_THEO['vagabond.cham_cong.cai_dat_xem'] = CD6();
+    bam(m.chan.querySelectorAll('[data-cdcbpluu]')[0]); await tick(); await tick(); await tick(); await tick();
+    var g = goiCua(m, 'vagabond.bo_phan_ns.luu'), cv = JSON.parse(g[1].ts.chuc_danh);
+    bang('lần hai theo bản đã lưu', [g[1].ts.ma, cv.goc, cv.ds], ['BP9 - TV', ['Thiết kế', 'Content'], [{ cu: 'Thiết kế', ten: 'Thiết kế' }, { cu: 'Content', ten: 'Content' }]]);
+    bang('ghi được người phụ trách', goiCua(m, 'vagabond.cham_cong.cai_dat_luu').length, 1);
+  });
+
+  await ca('v999 đổi tên chức danh, thêm lại đúng tên cũ rồi chọn lại cho người đang giữ: phải gửi lựa chọn đó; người không đụng tới đi theo tên mới (Codex #935)', async function () {
+    var BP = { bo_phan: [{ ma: 'BP1 - TV', ten: 'Tiếp thị', dung: 1, so_nguoi: 3, chuc_danh: ['Thiết kế', 'Chụp ảnh'] }],
+      nguoi: ['1', '2', '3'].map(function (i) { return { k: 'E:EMP-' + i, ten: 'Nhân Viên ' + i, bo_phan: 'BP1 - TV', ten_bo_phan: 'Tiếp thị', loai: 'nv', chuc_danh: i === '3' ? 'Chụp ảnh' : 'Thiết kế' }; }) };
+    TRA_THEO = { 'vagabond.cham_cong.cai_dat_xem': CD6(), 'vagabond.cham_cong.cai_dat_luu': { phien_ban: 9 }, 'vagabond.cham_cong.ds_nguoi': [],
+      'vagabond.bo_phan_ns.ds': BP, 'vagabond.bo_phan_ns.luu': Object.assign({}, BP, { ma: 'BP1 - TV', them: 0, bo: 0, doi_chuc_danh: 0 }) };
+    var m = dungMoi(['Accounts Manager']);
+    m.g.go(m.g.scrCdCc); await tick();
+    bam(q(m, '[data-cdcnhom="bp"]')); await tick(); await tick();
+    bam(q(m, '[data-cdcbp="BP1 - TV"]')); await tick();
+    m.g._traLoi = ['Hoạ sĩ']; bam(q(m, '[data-cdcbpcvs="0"]')); await tick(); await tick();
+    m.g._traLoi = ['Thiết kế']; bam(q(m, '[data-cdcbpcvt]')); await tick(); await tick();
+    bam(q(m, '[data-cdcbpcvn="0"]')); await tick(); bam(luaChon(sheet(m), 'Thiết kế')); await tick();
+    bam(m.chan.querySelectorAll('[data-cdcbpluu]')[0]); await tick(); await tick(); await tick(); await tick();
+    var ng = JSON.parse(goiCua(m, 'vagabond.bo_phan_ns.luu')[0].ts.chuc_danh).nguoi;
+    bang('đúng như màn hiện', ng, { 'E:EMP-1': 'Thiết kế', 'E:EMP-2': 'Hoạ sĩ' });
+  });
+
+  await ca('v1001 người đang có chức danh từ trước mà bộ phận chưa khai chức danh đó: chỉ bấm Lưu thì giữ nguyên, màn ghi đúng chức danh đang có; chọn chức danh khác thì mới đổi (Codex #935)', async function () {
+    for (var dm of [[], ['Chụp ảnh']]) {
+      var BP = { bo_phan: [{ ma: 'BP1 - TV', ten: 'Tiếp thị', dung: 1, so_nguoi: 2, chuc_danh: dm }],
+        nguoi: ['1', '2'].map(function (i) { return { k: 'E:EMP-' + i, ten: 'Nhân Viên ' + i, bo_phan: 'BP1 - TV', ten_bo_phan: 'Tiếp thị', loai: 'nv', chuc_danh: 'Thiết kế' }; }) };
+      TRA_THEO = { 'vagabond.cham_cong.cai_dat_xem': CD6(), 'vagabond.cham_cong.cai_dat_luu': { phien_ban: 9 }, 'vagabond.cham_cong.ds_nguoi': [],
+        'vagabond.bo_phan_ns.ds': BP, 'vagabond.bo_phan_ns.luu': Object.assign({}, BP, { ma: 'BP1 - TV', them: 0, bo: 0, doi_chuc_danh: 0 }) };
+      var m = dungMoi(['Accounts Manager']);
+      m.g.go(m.g.scrCdCc); await tick();
+      bam(q(m, '[data-cdcnhom="bp"]')); await tick(); await tick();
+      bam(q(m, '[data-cdcbp="BP1 - TV"]')); await tick();
+      dung('thấy chức danh đang có', chu(m.khung).indexOf('Thiết kế') >= 0);
+      if (dm.length) { bam(q(m, '[data-cdcbpcvn="0"]')); await tick(); bam(luaChon(sheet(m), 'Chụp ảnh')); await tick(); }
+      bam(m.chan.querySelectorAll('[data-cdcbpluu]')[0]); await tick(); await tick(); await tick(); await tick();
+      bang('chỉ gửi người vừa chọn', JSON.parse(goiCua(m, 'vagabond.bo_phan_ns.luu')[0].ts.chuc_danh).nguoi, dm.length ? { 'E:EMP-1': 'Chụp ảnh' } : {});
+    }
+  });
+
   console.log('\n  v703 Chấm công: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');
   process.exit(ket.hong ? 1 : 0);
 })();

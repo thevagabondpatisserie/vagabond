@@ -434,7 +434,7 @@ TIN = {
 	"ns_gui_luong": ("Nhân sự", "Gửi tệp tính lương cho Phòng Nhân sự",
 		"Khoá kỳ xong: đã gửi tệp tính lương (người nhận, số người), hoặc lỗi kèm lý do để Kế toán bấm Gửi lại.", "viec", "tuyen_dung"),
 	"ns_bien_dong": ("Nhân sự", "Phiếu biến động nhân sự chờ duyệt",
-		"Quản lý vừa đề xuất nghỉ việc, đổi lương, phụ cấp hay chức vụ của một người: chờ Kế toán hoặc giám đốc duyệt.", "viec", "tuyen_dung"),
+		"Quản lý đề xuất nghỉ việc, đổi lương, phụ cấp, cấp quản lý của một người: chờ Kế toán hoặc giám đốc duyệt.", "viec", "tuyen_dung"),
 	# v943 (anh Việt 22/12/2026): ho_so_qua_han.bao_ke_toan.
 	"ns_ho_so_qua_han": ("Nhân sự", "Nhân viên quá hạn bổ sung hồ sơ (08:20)",
 		"Nhân viên quá hạn 30 ngày mà hồ sơ còn thiếu, nhắc lại mỗi 7 ngày: tên người, link mở đúng hồ sơ.", "viec", "tuyen_dung"),

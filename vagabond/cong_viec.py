@@ -38,7 +38,7 @@ TRANG_THAI = (CHUA, XONG, XONG_MUON, KHONG)
 CHAP_NHAN = "Chấp nhận"
 KHONG_CHAP_NHAN = "Không chấp nhận"
 
-DOI_TUONG = (("ca", "Ca làm việc"), ("bo_phan", "Bộ phận"), ("chuc_vu", "Chức vụ"), ("nhan_vien", "Nhân viên"))
+DOI_TUONG = (("ca", "Ca làm việc"), ("bo_phan", "Bộ phận"), ("chuc_vu", "Cấp quản lý"), ("nhan_vien", "Nhân viên"))
 LAP = (("ngay", "Mỗi ngày có ca"), ("thu", "Chọn thứ"), ("mot_lan", "Một lần"))
 BANG_CHUNG = ("", "anh", "video")
 NHAC = (0, 15, 30)
@@ -141,7 +141,7 @@ def chuan_quy_tac(q, danh_muc, hom_nay):
 		return "%s (%s)" % (loi, ten), None
 	dt = q.get("doi_tuong")
 	if dt not in dict(DOI_TUONG):
-		return "Chọn giao cho Ca làm việc, Bộ phận, Chức vụ hay Nhân viên (%s)." % ten, None
+		return "Chọn giao cho Ca làm việc, Bộ phận, Cấp quản lý hay Nhân viên (%s)." % ten, None
 	gt = [str(x) for x in (q.get("gia_tri") or []) if x not in (None, "")]
 	gt = sorted(set(gt))
 	if not gt:
