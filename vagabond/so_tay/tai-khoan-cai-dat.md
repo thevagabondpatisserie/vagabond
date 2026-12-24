@@ -474,7 +474,7 @@ Từ khoá: thông báo, notification, push, web push, rung, báo phiếu chờ 
 
 Thông báo bắn cho người phải xử lý bước kế tiếp, theo chức vụ.
 
-Từ v1007, mở trang chủ trên điện thoại mà còn thiếu quyền thì hiện hộp Bật quyền cho điện thoại này: bấm [[Cho phép]], điện thoại hỏi thông báo rồi hỏi vị trí. Bấm [[Để sau]] thì hôm sau nhắc lại. Wifi không cần cho phép, chỉ cần nối Wifi tiệm.
+Từ v1008, mở trang chủ trên điện thoại mà còn thiếu quyền thì hiện hộp Bật quyền cho điện thoại này: bấm [[Cho phép]], điện thoại hỏi thông báo rồi hỏi vị trí. Bấm [[Để sau]] thì hôm sau nhắc lại. Wifi không cần cho phép, chỉ cần nối Wifi tiệm.
 
 **Các bước**
 1. iPhone: thêm app ra màn hình chính trước (mục Mở app trên điện thoại), rồi mở app từ biểu tượng đó.

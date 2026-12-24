@@ -918,7 +918,7 @@ def _viec_yeu_cau_ns(nguoi, vai):
 
 
 def _viec_lich_tuan():
-	"""v1007: lịch tuần đã gửi mà mình chưa mở xem (cham_cong.viec_lich_moi)."""
+	"""v1008: lịch tuần đã gửi mà mình chưa mở xem (cham_cong.viec_lich_moi)."""
 	from vagabond import cham_cong
 	return cham_cong.viec_lich_moi()
 

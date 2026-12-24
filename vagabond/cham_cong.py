@@ -2084,7 +2084,7 @@ def lich_toi(tu=None, den=None):
 
 
 def danh_dau_da_xem(ds_ma):
-	"""v1007: nhân viên mở Lịch làm việc là đã xem các ca vừa trả về, dòng nhắc ở Việc cần làm tự hết. Chỉ ghi theo
+	"""v1008: nhân viên mở Lịch làm việc là đã xem các ca vừa trả về, dòng nhắc ở Việc cần làm tự hết. Chỉ ghi theo
 	mã các dòng đã đọc: lịch được gửi xen giữa lúc đọc và lúc ghi thì vẫn là chưa xem (Codex #980)."""
 	if ds_ma:
 		frappe.db.sql("update `tab" + DT_LICH + "` set da_xem=1 where name in %s and ifnull(da_xem, 0)=0", (tuple(ds_ma),))

@@ -103,7 +103,7 @@ def dang_khoa_rieng(rieng):
 
 
 def _kiem_nguoi_nhan():
-	"""Ai nhận được thông báo trên máy của mình: người có vai dùng app bán hàng, đặt hàng như trước, và v1007
+	"""Ai nhận được thông báo trên máy của mình: người có vai dùng app bán hàng, đặt hàng như trước, và v1008
 	MỌI nhân viên đã có hồ sơ nhân sự. Trước đó bạn không mang vai bán hàng bấm Bật là bị từ chối, nên lịch làm
 	việc và ca nhường không bao giờ rung máy. Ở đây chỉ đăng ký máy của chính mình, không đọc số liệu nào."""
 	from vagabond.ban_hang import QUYEN_BAN_HANG

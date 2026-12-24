@@ -1,4 +1,4 @@
-"""v1007 dòng Đã có lịch tuần ở Việc cần làm, và mở thông báo cho nhân viên không mang vai bán hàng. Dữ liệu giả."""
+"""v1008 dòng Đã có lịch tuần ở Việc cần làm, và mở thông báo cho nhân viên không mang vai bán hàng. Dữ liệu giả."""
 
 import datetime
 import os
@@ -16,7 +16,7 @@ GOC = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 HN = datetime.date(2026, 12, 31)   # thứ Năm, tuần 28/12 vắt qua năm mới
 
 
-@ca("v1007 lịch tuần chưa xem gom mỗi tuần một dòng, đúng khoảng ngày và ca gần nhất; không có ca chưa xem thì không có dòng")
+@ca("v1008 lịch tuần chưa xem gom mỗi tuần một dòng, đúng khoảng ngày và ca gần nhất; không có ca chưa xem thì không có dòng")
 def _gom():
 	ds = [{"ngay": n, "gio_vao": g} for n, g in (("2027-01-05", "14:00"), ("2027-01-04", "07:00"), ("2027-01-01", "07:00"), ("2027-01-12", "07:00"))]
 	ra = cc.gom_lich_moi(ds, HN)
@@ -28,14 +28,14 @@ def _gom():
 	la("rỗng", cc.gom_lich_moi([], HN), [])
 
 
-@ca("v1007 lich_tuan: ai cũng thấy dòng của chính mình, kể cả người không mang vai bán hàng và giám đốc; có tên và nhãn trạng thái")
+@ca("v1008 lich_tuan: ai cũng thấy dòng của chính mình, kể cả người không mang vai bán hàng và giám đốc; có tên và nhãn trạng thái")
 def _loai():
 	dung("mọi vai", all(vcl.thay_duoc("lich_tuan", v) for v in (set(), {"Employee"}, {"Giám đốc"})))
 	dung("không cần cổng bán hàng", "lich_tuan" in vcl.VIEC_KHONG_CAN_BAN_HANG)
 	la("nhãn", vcl.NHAN_TT["chua_xem"], "chưa xem")
 
 
-@ca("v1007 bật thông báo: người có hồ sơ nhân sự bật được dù không mang vai bán hàng; khách và tài khoản lạ thì chặn")
+@ca("v1008 bật thông báo: người có hồ sơ nhân sự bật được dù không mang vai bán hàng; khách và tài khoản lạ thì chặn")
 def _cong():
 	class Loi(Exception):
 		pass
@@ -58,7 +58,7 @@ def _cong():
 	la("bốn trường hợp", [thu(["Sales User"], "a@example.com", False), thu(["Employee"], "b@example.com", True), thu(["Employee"], "c@example.com", False), thu(["Guest"], "Guest", True)], [1, 1, 0, 0])
 
 
-@ca("v1007 hộp hỏi quyền trên điện thoại chạy thật trong DOM giả (hanh_vi/quyen_dien_thoai_1007.js)")
+@ca("v1008 hộp hỏi quyền trên điện thoại chạy thật trong DOM giả (hanh_vi/quyen_dien_thoai_1008.js)")
 def _hop():
-	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/quyen_dien_thoai_1007.js"], cwd=GOC, capture_output=True, text=True, timeout=60)
+	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/quyen_dien_thoai_1008.js"], cwd=GOC, capture_output=True, text=True, timeout=60)
 	dung((r.stdout + r.stderr)[-1500:], r.returncode == 0)

@@ -3978,7 +3978,7 @@ async function pwaXinQuyenThongBao(batBuocHoi) {
   } catch (e) { return 'loi'; }
 }
 
-/* ===== v1007: hộp hỏi quyền trên điện thoại (anh Việt 24/12/2026) =====
+/* ===== v1008: hộp hỏi quyền trên điện thoại (anh Việt 24/12/2026) =====
    Trước đây app tự gọi hộp hỏi thông báo sau 1,5 giây, không qua lượt bấm nào nên iPhone bỏ qua, và máy chưa
    thêm app ra màn hình chính thì im lặng luôn. Nay trang chủ mở một hộp nói rõ còn thiếu quyền nào; bấm
    Cho phép thì điện thoại hỏi lần lượt. Mỗi ngày nhắc một lần tới khi đủ. Wifi không cần quyền của điện thoại. */
@@ -6693,7 +6693,7 @@ async function vgbChonGhim() {
 async function vgbDemVCL() {
   /* #398 vong 4: Viec can lam di cong chung (bep, kho, thu mua cung co), nen
      hoi co cong_chung, khong hoi co ban_hang da thu hep. */
-  /* v1007: người có hồ sơ nhân sự cũng có việc (lịch tuần mới) dù không mang vai của cổng chung. */
+  /* v1008: người có hồ sơ nhân sự cũng có việc (lịch tuần mới) dù không mang vai của cổng chung. */
   if (!nenCoQuyen('cong_chung') && !S.hoSoNv) return;
   var o = document.getElementById('vgbSoVCL');
   if (!o) return;
@@ -30755,7 +30755,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1007';
+var APPVER = '1008';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -30798,7 +30798,7 @@ function adopt(u) {
 
    Ham nay ton tai vi ban v242 khai pwaXinQuyenThongBao ma khong cho nao goi. */
 function pwaSauDangNhap() {
-  /* v1007: chỉ đăng ký lại ngầm khi máy ĐÃ cho phép. Hỏi quyền ngay ở đây không có lượt bấm nên iPhone
+  /* v1008: chỉ đăng ký lại ngầm khi máy ĐÃ cho phép. Hỏi quyền ngay ở đây không có lượt bấm nên iPhone
      bỏ qua, nhân viên không bao giờ thấy hộp hỏi; việc hỏi nay do hộp qdNhac trên trang chủ làm. */
   try { setTimeout(function () { if ('Notification' in window && Notification.permission === 'granted') pwaXinQuyenThongBao(0); }, 1500); } catch (e) { }
 }
@@ -40632,8 +40632,13 @@ function dmDraw(giuCuon) {
   html += nhan('3. TÊN MẶT HÀNG');
   html += '<input id="dmTen" value="' + h(s.ten) + '" placeholder="Ví dụ: Bánh mì bơ tỏi" style="' + xin + '">';
 
-  html += nhan('4. QUY CÁCH HOẶC SIZE', l.ban ? '(gắn vào tên món)' : '(ghi xuống mô tả)');
+  html += nhan('4. QUY CÁCH HOẶC SIZE', l.ban ? '(gắn vào tên món)' : '(ghi ở ô Quy cách, không vào tên)');
   html += '<input id="dmQc" value="' + h(s.quy_cach) + '" placeholder="Ví dụ: 110 gram, size 16cm, hộp 8 cái" style="' + xin + '">';
+  /* v1004: hàng mua vào ghi hãng ở ô riêng để Thu mua mua đúng, tên mã không có hãng. */
+  if (l.mua) {
+    html += nhan('THƯƠNG HIỆU ĐƯỢC MUA', '(không vào tên)');
+    html += '<input id="dmHang" value="' + h(s.thuong_hieu || '') + '" placeholder="Nhiều hãng thì cách nhau dấu ;" style="' + xin + '">';
+  }
 
   html += nhan('5. GIÁ BÁN (đ)', l.ban ? '' : '(loại này không bán, để trống)');
   html += '<input id="dmGia" inputmode="numeric" value="' + h(s.gia) + '" placeholder="0" style="' + xin + '">';
@@ -40682,7 +40687,7 @@ function dmDraw(giuCuon) {
     if (t) { dmDoc(); dmVe.loai = t.getAttribute('data-dmloai'); return dmDraw(); }
     if (e.target.closest('[data-dmnc]')) { dmDoc(); dmNangCao = dmNangCao ? 0 : 1; return dmDraw(); }
   };
-  ['dmTen', 'dmQc'].forEach(function (id) {
+  ['dmTen', 'dmQc', 'dmHang'].forEach(function (id) {
     var o = document.getElementById(id);
     if (o) o.oninput = function () { dmDoc(); dmHoiXem(); };
   });
@@ -40708,6 +40713,7 @@ function dmDoc() {
     dmVe.ten = g;
   }
   if ((g = v('dmQc')) !== null) dmVe.quy_cach = g;
+  if ((g = v('dmHang')) !== null) dmVe.thuong_hieu = g;
   if ((g = v('dmGia')) !== null) dmVe.gia = g;
   if ((g = v('dmBep')) !== null) dmVe.bep = g;
   if ((g = v('dmMoTa')) !== null) dmVe.mo_ta = g;
@@ -40731,7 +40737,7 @@ function dmHoiXem() {
     var s = dmVe;
     var luot = ++dmHoiLuot;
     if (!s.nhom && String(s.ten || '').trim().length < 3) { dmKq = null; return dmVeXem(); }
-    var gui = { nhom: s.nhom, loai: s.loai, ten: s.ten, quy_cach: s.quy_cach };
+    var gui = { nhom: s.nhom, loai: s.loai, ten: s.ten, quy_cach: s.quy_cach, thuong_hieu: s.thuong_hieu || '' };
     var kq = null;
     try {
       kq = await api('vagabond.danh_muc.xem_truoc', gui);
@@ -41025,7 +41031,7 @@ async function dmTao() {
       nhom: s.nhom, loai: s.loai, ten: s.ten, quy_cach: s.quy_cach,
       gia_ban: String(s.gia || '').replace(/[^0-9]/g, ''),
       bep: s.bep, mo_ta: s.mo_ta, dvt: s.dvt, tien_to: s.tien_to,
-      ly_do: s.ly_do || '',
+      ly_do: s.ly_do || '', thuong_hieu: dmLoai(s.loai).mua ? (s.thuong_hieu || '') : '',
       gia_diem: JSON.stringify(dmLoai(s.loai).ban ? (s.gia_diem || {}) : {})
     });
   } catch (e) {
@@ -41038,7 +41044,7 @@ async function dmTao() {
   dmVuaTao = r;
   /* Xoa o nhap de go tiep mon sau, giu lai nhom va loai hang: nguoi ta hay
      mo mot loat ma cung nhom trong mot luot. */
-  dmVe.ten = ''; dmVe.quy_cach = ''; dmVe.gia = ''; dmVe.mo_ta = ''; dmVe.gia_diem = {}; dmVe.ly_do = '';
+  dmVe.ten = ''; dmVe.quy_cach = ''; dmVe.thuong_hieu = ''; dmVe.gia = ''; dmVe.mo_ta = ''; dmVe.gia_diem = {}; dmVe.ly_do = '';
   dmKq = null;
   toast('Đã mở mã ' + r.ma);
   dmDraw();
@@ -101851,7 +101857,7 @@ function ccQuayVideo() {
 var llvS = { khoang: 'tuan', tt: '', nguon: 'ca' };
 var llvKq = null;
 
-/* v1007: mở từ dòng Đã có lịch tuần ở Việc cần làm: đúng tuần đó, bỏ bộ lọc cũ. */
+/* v1008: mở từ dòng Đã có lịch tuần ở Việc cần làm: đúng tuần đó, bỏ bộ lọc cũ. */
 function llvMoTuan(k, tu) {
   /* Luôn đọc theo ngày đầu tuần máy chủ trả: app mở qua đầu tuần thì hom_nay giữ ở máy đã cũ (Codex #980).
      Tuần xa hơn tuần sau không có chip riêng nên không chip nào sáng. */

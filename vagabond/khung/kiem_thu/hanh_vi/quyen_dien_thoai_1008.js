@@ -1,5 +1,5 @@
-/* v1007 hộp hỏi quyền thông báo, vị trí trên điện thoại. Nạp thật phần mã trong bep/00-nen.js và hopKhung.
-   Chạy: node vagabond/khung/kiem_thu/hanh_vi/quyen_dien_thoai_1007.js */
+/* v1008 hộp hỏi quyền thông báo, vị trí trên điện thoại. Nạp thật phần mã trong bep/00-nen.js và hopKhung.
+   Chạy: node vagabond/khung/kiem_thu/hanh_vi/quyen_dien_thoai_1008.js */
 'use strict';
 var fs = require('fs'), path = require('path'), vm = require('vm');
 var dg = require('./dom_gia.js');
