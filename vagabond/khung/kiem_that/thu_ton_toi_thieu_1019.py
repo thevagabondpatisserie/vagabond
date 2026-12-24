@@ -53,6 +53,11 @@ def _tinh(w, **k):
 		return tt.tinh(3, 7, k.pop("tran", 0), kho=w.kho)
 
 
+def _cho(ma, dong=None):
+	"""Số chờ mua từng dòng như app đọc lúc mở màn."""
+	return {d["ten"]: d["xin"] for d in gom_mua.dong_cho_gom([ma]) if not dong or d["ten"] == dong}
+
+
 def _so_sach():
 	return frappe.db.count("GL Entry"), frappe.db.count("Stock Ledger Entry")
 
@@ -76,7 +81,7 @@ def _tu_dau_toi_don():
 	d = gom_mua.dong_cho_gom([w.mon])
 	la("hiện ở Gom yêu cầu mua", [(x["phieu"], x["may"], flt(x["xin"])) for x in d], [(ten, 1, m["sl"] * m["he_so"])])
 	la("đang chờ thì không xin trùng", _tinh(w)["mua"], [])
-	r = gom_mua.chot("", json.dumps([{"ma": w.mon, "sl": d[0]["xin"], "ncc": w.a}]), w.a)
+	r = gom_mua.chot("", json.dumps([{"ma": w.mon, "sl": d[0]["xin"], "ncc": w.a}]), w.a, cho=_cho(w.mon))
 	nen._DA_TAO.extend(("Purchase Order", x) for x in r["cac_don"])
 	po = frappe.get_doc("Purchase Order", r["cac_don"][0])
 	la("đơn nối về phiếu, đủ số", (po.items[0].material_request, flt(po.items[0].stock_qty)), (ten, flt(d[0]["xin"])))
@@ -101,7 +106,7 @@ def _so_lieu():
 	la("duyệt từ lâu, không có đơn: không coi là đang về", _tinh(w)["mua"][0]["sl"], goc["sl"])
 	frappe.db.set_value("Material Request Item", cu.items[0].name, "duyet_luc", add_days(today(), -1), update_modified=False)
 	la("duyệt hôm qua, chưa có đơn: hiện lại ở Gom", [x["phieu"] for x in gom_mua.dong_cho_gom([w.mon])], [cu.name])
-	gom_mua.tu_choi(w.mon, "Trùng với phiếu khác")
+	gom_mua.tu_choi(w.mon, "Trùng với phiếu khác", cho=_cho(w.mon))
 	la("từ chối phiếu bộ phận xin: món vẫn được giữ tồn", _tinh(w)["mua"][0]["sl"], goc["sl"])
 	xin = frappe.get_doc({"doctype": "Material Request", "material_request_type": "Material Transfer", "company": w.ct, "transaction_date": today(),
 		"schedule_date": today(), "set_from_warehouse": w.kho, "set_warehouse": w.bep, "items": [{"item_code": w.mon, "qty": 3000, "uom": w.nho,
@@ -171,12 +176,15 @@ def _nhieu_dot():
 	_don(w, 300, yc=yc, gui=0)
 	la("đơn nháp 300", gom(), [700.0])
 	la("trữ hàng đếm nháp 300 và chờ gom 700 một lần", _tinh(w)["mua"], [])
+	man_cu = _cho(w.mon)
 	b = _don(w, 100, yc=yc)
+	dung("người khác vừa đặt 100: màn mở từ trước không chốt được số cũ",
+		"Tải lại màn" in _loi(lambda: gom_mua.chot("", json.dumps([{"ma": w.mon, "sl": 700, "ncc": w.a}]), w.a, cho=man_cu)))
 	la("thêm đơn xác nhận 100", (gom(), flt(frappe.db.get_value("Material Request Item", yc.items[0].name, "ordered_qty"))), ([600.0], 100.0))
 	# Hàng của đơn b về đủ, phiếu xin chuyển trạng thái nhận một phần.
 	frappe.db.set_value("Material Request", yc.name, "status", "Partially Received", update_modified=False)
 	la("hàng về một phần vẫn còn chờ gom", gom(), [600.0])
-	r = gom_mua.chot("", json.dumps([{"ma": w.mon, "sl": 600, "ncc": w.a}]), w.a)
+	r = gom_mua.chot("", json.dumps([{"ma": w.mon, "sl": 600, "ncc": w.a}]), w.a, cho=_cho(w.mon))
 	nen._DA_TAO.extend(("Purchase Order", x) for x in r["cac_don"])
 	la("chốt nốt: đơn 600, số duyệt vẫn 1000", (flt(frappe.db.get_value("Purchase Order Item", {"parent": r["don"]}, "stock_qty")),
 		flt(frappe.db.get_value("Material Request Item", yc.items[0].name, "sl_duyet"))), (600.0, 1000.0))
@@ -197,7 +205,7 @@ def _nhap():
 	nen._DA_TAO.append(("Material Request", ten))
 	po = frappe.get_doc({"doctype": "Purchase Order"}).__class__
 	with um.patch.object(po, "submit", side_effect=frappe.ValidationError("thiếu giá")):
-		r = gom_mua.chot("", json.dumps([{"ma": w.mon, "sl": mua[0]["sl"] * mua[0]["he_so"], "ncc": w.a}]), w.a)
+		r = gom_mua.chot("", json.dumps([{"ma": w.mon, "sl": mua[0]["sl"] * mua[0]["he_so"], "ncc": w.a}]), w.a, cho=_cho(w.mon))
 	nen._DA_TAO.extend(("Purchase Order", x) for x in r["cac_don"])
 	la("đơn còn nháp, dòng đã rời Gom", (frappe.db.get_value("Purchase Order", r["don"], "docstatus"), gom_mua.dong_cho_gom([w.mon])), (0, []))
 	la("không soạn trùng", _tinh(w)["mua"], [])
@@ -232,7 +240,7 @@ def _thay_phieu():
 	nen._DA_TAO.extend(("Material Request", x) for x in (a, b))
 	r = frappe.get_doc("Material Request", b).items[0]
 	dung("thiếu lý do", "lý do" in _loi(lambda: gom_mua.tu_choi(w.mon, " ")))
-	gom_mua.tu_choi(w.mon, "Hết mùa", dong=r.name)
+	gom_mua.tu_choi(w.mon, "Hết mùa", dong=r.name, cho=_cho(w.mon, r.name))
 	r.reload()
 	la("ghi lên phiếu người xin, giữ số xin", (flt(r.sl_duyet), r.ly_do_duyet, bool(r.nguoi_duyet_dong), flt(r.qty)), (0.0, "Hết mùa", True, flt(mua[0]["sl"])))
 	la("phiếu kia còn chờ", [x["phieu"] for x in gom_mua.dong_cho_gom([w.mon])], [a])

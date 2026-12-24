@@ -3,6 +3,7 @@
 Anh Việt 24/12/2026. Mọi tên, số trong ca là giả.
 """
 
+import json
 import os
 import subprocess
 import unittest.mock as um
@@ -85,6 +86,7 @@ def _goi_tu_choi(cac, *a, **k):
 	with um.patch.object(gm, "_kiem_quyen", lambda: None), um.patch.object(gm, "dong_cho_gom", _ds), \
 			um.patch.object(gm, "_ghi_duyet", lambda *x: ghi.append(x)), um.patch.object(gm.frappe.db, "commit", lambda *x: None, create=True):
 		try:
+			k.setdefault("cho", {d["ten"]: d["xin"] for d in cac if d["ma"] == a[0] and k.get("dong") in (None, d["ten"])})
 			return gm.tu_choi(*a, **k), ghi
 		except Exception as e:
 			return str(e), ghi
@@ -98,7 +100,7 @@ def _tu_choi():
 	la("lý do gọn, kèm dấu duyệt lúc đọc", (ghi[0][3], ghi[0][4]), ("Kho tổng còn đủ", {"r1": "", "r2": "a@b|2026-12-20 08:00:00"}))
 	r, ghi = _goi_tu_choi(ds, "BO", "Trùng", dong="r2")
 	la("đúng một phiếu", ghi[0][0], {"P2": {"r2": 0}})
-	for a, chu in ((("BO", "   "), "lý do"), (("KHAC", "Trùng"), "không còn chờ gom")):
+	for a, chu in ((("BO", "   "), "lý do"), (("KHAC", "Trùng"), "Tải lại màn")):
 		r, ghi = _goi_tu_choi(ds, *a)
 		dung("chặn: " + chu, chu in str(r) and not ghi)
 
@@ -192,3 +194,35 @@ def _mot_man():
 		dung("không còn " + cu, cu not in js)
 	from vagabond import duong_app
 	la("địa chỉ cũ mở Gom yêu cầu mua", duong_app.DUONG["duyet-yeu-cau"], "GOMMUA")
+
+
+@ca("v1025 CỔNG CHẶN màn mở từ trước: người khác vừa đặt mua hay duyệt thì không chốt, không từ chối theo số cũ; phiếu xin tới sau thì để yên ở Gom")
+def _man_cu():
+	r1, r2 = _dong("r1", "P1"), _dong("r2", "P2")
+	thay = {"r1": 3000, "r2": 3000}
+	la("không ai đụng: đủ hai dòng", [d["ten"] for d in gm.dung_man([r1, r2], json.dumps(thay))[0]], ["r1", "r2"])
+	dung("dòng 1 vừa bị đặt một phần", "Tải lại màn" in gm.dung_man([dict(r1, xin=1800), r2], thay)[1])
+	dung("dòng 1 vừa đặt hết nên biến mất", "Tải lại màn" in gm.dung_man([r2], thay)[1])
+	dung("người khác vừa duyệt tăng số", "Tải lại màn" in gm.dung_man([dict(r1, xin=5000), r2], thay)[1])
+	la("lệch do làm tròn thì bỏ qua", gm.dung_man([dict(r1, xin=3000.4), r2], thay)[1], "")
+	la("phiếu mới tới sau: không đụng", ([d["ten"] for d in gm.dung_man([r1, r2, _dong("r3", "P3")], thay)[0]]), ["r1", "r2"])
+	for cu in (None, "", "{}", "hỏng", []):
+		dung("app cũ không gửi số đã thấy", "bản cũ" in gm.dung_man([r1], cu)[1])
+	kq, ghi = _goi_tu_choi([dict(r1, xin=1800)], "BO", "Hết mùa", cho={"r1": 3000})
+	la("từ chối theo số cũ: không ghi gì", ("Tải lại màn" in kq, ghi), (True, []))
+	kq, ghi = _goi_tu_choi([r1, r2], "BO", "Hết mùa", cho={"r1": 3000})
+	la("từ chối cả món: phiếu chưa thấy không bị từ chối giùm", ghi[0][0], {"P1": {"r1": 0}})
+
+
+@ca("v1025 CỔNG CHẶN chốt đơn từ màn cũ: 10 đã duyệt, người khác vừa đặt 4, bấm chốt 10 thì không lập đơn, không nâng số duyệt")
+def _chot_man_cu():
+	lap = []
+	with um.patch.object(gm, "_kiem_quyen", lambda: None), um.patch.object(gm, "dong_cho_gom", lambda ma=None: [_dong("r1", "P1", xin=6000, len_don=4000)]), \
+			um.patch.object(gm, "_ncc_cua", lambda m: ({"BO": "A"}, {})), um.patch.object(gm.frappe.db, "exists", lambda *a, **k: True), \
+			um.patch.object(gm, "_ghi_duyet", lambda *a: lap.append("duyet")), um.patch.object(gm, "_lap_don", lambda *a, **k: lap.append("don")):
+		try:
+			gm.chot("A", json.dumps([{"ma": "BO", "sl": 10000}]), cho=json.dumps({"r1": 10000}))
+			loi = ""
+		except Exception as e:
+			loi = str(e)
+	la("báo tải lại, chưa ghi gì", ("Tải lại màn" in loi, lap), (True, []))

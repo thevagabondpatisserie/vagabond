@@ -10,18 +10,20 @@ function moi(chon, go) {
   const g = { console, JSON, Math, Number, String, Object, ghi, GM: { d: 1, sua: { BO: 5 }, hang: { BO: 1 }, dan: { BO: 1 }, du: {} }, gmTimMon: ma => ma === 'BO' ? M() : null,
     h: s => String(s).replace(/</g, '&lt;'), kl: (v, d) => v + ' ' + d, num: String, money: String, busy: () => 0, toast: t => ghi.toast.push(t), errMsg: e => e.message,
     scrGomMua: async () => { ghi.ve++; }, gmNutDu: (k, t) => '[' + k + ':' + t + ']', promptSheet: async () => go,
-    hoiChon: async (t, m, ds) => { ghi.hoi.push(m); ghi.k = Array.from(ds, x => x.k); return chon; }, api: async (f, a) => { if (go === 'HONG') throw new Error('vừa chốt'); ghi.api.push([f, a.ma, a.ly_do, a.dong]); } };
+    hoiChon: async (t, m, ds) => { ghi.hoi.push(m); ghi.k = Array.from(ds, x => x.k); return chon; }, api: async (f, a) => { if (go === 'HONG') throw new Error('vừa chốt'); ghi.api.push([f, a.ma, a.ly_do, a.dong]); ghi.cho = JSON.parse(a.cho); } };
   vm.createContext(g);
-  vm.runInContext(MA.match(/var GM_NUT_TC = .*\n/)[0] + ['function gmDuTon', 'async function gmTuChoi', 'function gmKhoiTuChoi', 'function gmKhoiTru'].map(lay).join('\n'), g);
+  vm.runInContext(MA.match(/var GM_NUT_TC = .*\n/)[0] + ['function gmDuTon', 'async function gmTuChoi', 'function gmKhoiTuChoi', 'function gmKhoiTru', 'function gmChoMua'].map(lay).join('\n'), g);
   return g;
 }
 (async () => {
   let g = moi('Trùng với phiếu khác');
   await g.gmTuChoi('BO', '');
   assert.deepEqual(g.ghi.api, [['vagabond.gom_mua.tu_choi', 'BO', 'Trùng với phiếu khác', null]]);
+  assert.deepEqual(Object.entries(g.ghi.cho), [['r1', 1000], ['r2', 2000]], 'gửi kèm số đã thấy của từng phiếu');
   assert(g.ghi.hoi[0].includes('3000 Gram') && g.ghi.k[0].includes('Kho tổng còn 5000') && g.ghi.ve === 1);
   assert.deepEqual([g.GM.sua.BO, g.GM.hang.BO], [undefined, undefined], 'số đã sửa của món bị từ chối được bỏ');
   g = moi('Trùng với phiếu khác'); await g.gmTuChoi('BO', 'r2');
+  assert.deepEqual(Object.entries(g.ghi.cho), [['r2', 2000]], 'một phiếu thì chỉ gửi số của phiếu đó');
   assert.deepEqual([g.ghi.api[0][3], g.ghi.hoi[0].includes('2000 Gram'), g.GM.hang.BO], ['r2', true, 1], 'một phiếu: đúng số, giữ hãng đang chọn cho phiếu còn lại');
   g = moi('__khac', '  Hết mùa '); await g.gmTuChoi('BO', ''); assert.equal(g.ghi.api[0][2], 'Hết mùa');
   for (const c of [[null], ['__khac', ''], ['__khac', '   ']]) { g = moi(...c); await g.gmTuChoi('BO', ''); assert.equal(g.ghi.api.length, 0, 'không lý do thì không gửi'); }

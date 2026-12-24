@@ -145,6 +145,28 @@ def doc_dong_chot(dong):
 	return ra, ""
 
 
+def dung_man(dong, cho):
+	"""Giữ đúng những dòng phiếu xin mà người bấm đã nhìn thấy, còn nguyên số chờ mua. THUẦN.
+
+	`cho`: {dòng phiếu xin: số chờ mua lúc mở màn}. Dòng biến mất hay đổi số nghĩa là người khác vừa
+	đặt mua hoặc duyệt, số trên màn không còn đúng: trả lỗi để tải lại, không mua chồng. Dòng xin mới
+	tới sau khi mở màn thì để yên ở Gom, không chốt hay từ chối giùm thứ chưa ai xem.
+	Trả (các dòng, lỗi)."""
+	if isinstance(cho, str):
+		try:
+			cho = json.loads(cho or "null")
+		except (ValueError, TypeError):
+			cho = None
+	if not isinstance(cho, dict) or not cho:
+		return [], "Màn đang mở là bản cũ. Tải lại màn Gom yêu cầu mua rồi làm lại."
+	con = {d["ten"]: d for d in dong or []}
+	for ten, sl in cho.items():
+		d = con.get(ten)
+		if not d or abs(flt(d["xin"]) - flt(sl)) > max(EPS, 0.0015 * (flt(d.get("cf")) or 1)):
+			return [], "Số chờ mua vừa đổi vì có người khác đặt mua hoặc duyệt. Tải lại màn, xem lại số rồi làm lại."
+	return [d for d in dong if d["ten"] in cho], ""
+
+
 def doc_phan_chot(dong, lua_chon, ncc_nhom):
 	"""Các phần (từng hãng) của mỗi món gửi lên. THUẦN, gọi sau `doc_dong_chot`.
 
@@ -549,11 +571,12 @@ def tim_ncc(tu_khoa=""):
 
 
 @frappe.whitelist(methods=["POST"])
-def chot(ncc, dong, ncc_chon=None):
+def chot(ncc, dong, ncc_chon=None, cho=None):
 	"""Chốt một nhóm: ghi phần duyệt lên phiếu xin rồi lập đơn mua cho nhà cung cấp.
 
 	Đọc lại dòng phiếu xin NGAY LÚC CHỐT, không tin danh sách máy khách gửi
 	lên: giữa lúc mở màn và lúc bấm, phiếu có thể đã được người khác duyệt.
+	`cho` là số chờ mua của từng dòng lúc mở màn, xem `dung_man`.
 	Mọi thứ trong một giao dịch: lập đơn hỏng thì phần duyệt cũng lùi."""
 	_kiem_quyen()
 	so, loi = doc_dong_chot(dong)
@@ -580,7 +603,9 @@ def chot(ncc, dong, ncc_chon=None):
 		if n and not frappe.db.exists("Supplier", n):
 			frappe.throw("Không tìm thấy nhà cung cấp %s trong danh mục." % n)
 
-	dong_all = dong_cho_gom(sorted(so))
+	dong_all, loi = dung_man(dong_cho_gom(sorted(so)), cho)
+	if loi:
+		frappe.throw(loi)
 	cac_ma = sorted({d["ma"] for d in dong_all})
 	ncc_cua, _ = _ncc_cua(cac_ma)
 	dong = [d for d in dong_all if (ncc_cua.get(d["ma"]) or CHUA_CO_NCC) == ncc]
@@ -651,7 +676,7 @@ def chot(ncc, dong, ncc_chon=None):
 
 
 @frappe.whitelist(methods=["POST"])
-def tu_choi(ma, ly_do, dong=None):
+def tu_choi(ma, ly_do, dong=None, cho=None):
 	"""Từ chối một món (mọi phiếu xin của món đó), hoặc một dòng phiếu xin.
 
 	v1025: thay nút Từ chối của màn Duyệt yêu cầu mua cũ. Không sửa số bộ phận xin, không
@@ -662,9 +687,9 @@ def tu_choi(ma, ly_do, dong=None):
 	ly = " ".join(str(ly_do or "").split())[:200]
 	if not ly:
 		frappe.throw("Chọn hoặc gõ lý do từ chối, để người xin biết.")
-	cac = [d for d in dong_cho_gom([ma]) if not dong or d["ten"] == dong]
-	if not cac:
-		frappe.throw("Món này không còn chờ gom, có thể vừa được người khác chốt. Tải lại màn.")
+	cac, loi = dung_man([d for d in dong_cho_gom([ma]) if not dong or d["ten"] == dong], cho)
+	if loi:
+		frappe.throw(loi)
 	theo, dau = {}, {}
 	for d in cac:
 		theo.setdefault(d["phieu"], {})[d["ten"]] = 0

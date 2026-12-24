@@ -556,7 +556,7 @@ def _chot(dong, ncc_map, phieu, don, so, ncc="NCC-A"):
 			um.patch.object(gm.frappe.utils, "strip_html", lambda x: x, create=True), \
 			um.patch.object(dy, "_ghi_vet", lambda ten, viec: vet.append((ten, viec))):
 		try:
-			return gm.chot(ncc, json.dumps(so)), lui, vet
+			return gm.chot(ncc, json.dumps(so), cho={d["ten"]: d["xin"] for d in dong}), lui, vet
 		except Exception as e:
 			return {"loi": str(e)}, lui, vet
 

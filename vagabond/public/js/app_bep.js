@@ -85901,6 +85901,15 @@ function gmDongChot(nhom) {
   }, []);
 }
 
+/* THUẦN: số chờ mua của từng dòng phiếu xin đang hiện. Máy chủ so lại lúc bấm: người khác vừa đặt
+   mua thì báo tải lại, không mua chồng (gom_mua.dung_man). */
+function gmChoMua(mon, dong) {
+  return (mon || []).reduce(function (ra, m) {
+    (m.phieu || []).forEach(function (p) { if (p.dong && (!dong || p.dong === dong)) ra[p.dong] = p.xin; });
+    return ra;
+  }, {});
+}
+
 /* THUẦN: tiền của một món theo số và hãng đang hiện. */
 function gmTienMon(m) {
   return gmPhan(m).reduce(function (t, p) { return t + (Number(p.sl) || 0) * ((p.o ? p.o.gia : m.gia) || 0); }, 0);
@@ -86146,7 +86155,7 @@ async function gmTuChoi(ma, dong) {
   if (!k) return;
   busy(1);
   try {
-    await api('vagabond.gom_mua.tu_choi', { ma: ma, ly_do: k, dong: dong || null });
+    await api('vagabond.gom_mua.tu_choi', { ma: ma, ly_do: k, dong: dong || null, cho: JSON.stringify(gmChoMua([m], dong)) });
     if (!p || m.phieu.length < 2) { delete GM.hang[ma]; delete GM.dan[ma]; }
     delete GM.sua[ma];
     toast('Đã từ chối ' + m.ten + ', ' + sl, 4000);
@@ -86467,7 +86476,7 @@ async function gmChot(g) {
     '\n\nĐơn mua chưa gửi nhà cung cấp; gửi ở màn Đơn mua hàng.', 'Chốt đơn')) return;
   busy(1);
   try {
-    var r = await api('vagabond.gom_mua.chot', { ncc: g.ncc, dong: JSON.stringify(dong), ncc_chon: ncc || null });
+    var r = await api('vagabond.gom_mua.chot', { ncc: g.ncc, dong: JSON.stringify(dong), ncc_chon: ncc || null, cho: JSON.stringify(gmChoMua(g.mon)) });
     /* Codex 549 (1eefda8): món vừa chốt bỏ khỏi số đã sửa. Phiếu xin mới của
        cùng món về sau phải hiện số máy mới, không mang số cũ (hay số 0) đi chốt lại. */
     dong.forEach(function (x) { delete GM.sua[x.ma]; delete GM.hang[x.ma]; delete GM.dan[x.ma]; });
