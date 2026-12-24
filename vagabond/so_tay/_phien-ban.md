@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1002
+- Bếp phụ trách Quầy D1 và kho mặc định của thành phẩm
+Mới: Ô Bếp phụ trách có lựa chọn Quầy D1 cho bán thành phẩm và đồ uống pha tại quầy; thành phẩm có kho mặc định theo nơi làm ra, nơi bán, không còn Kho tổng 307. | Bếp phụ trách Quầy D1 và kho mặc định của thành phẩm
+Việc Bếp / Kho: Tạo thành phẩm mới thì chọn kho thành phẩm của bếp hoặc kho điểm bán, không chọn Kho tổng 307 (máy chặn). | Bếp phụ trách Quầy D1 và kho mặc định của thành phẩm
+
 ## v1001
 - Chức danh trong từng bộ phận
 - Chức danh, giờ làm, bảo hiểm và thực tập trên phiếu onboard

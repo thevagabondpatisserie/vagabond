@@ -1427,6 +1427,9 @@ after_migrate.append("vagabond.tru_nvl_cong_thuc.an_kho_dich")
 after_migrate.append("vagabond.ten_hang_ncc.them_vao_mau_in")
 # v992: chỉ mục cho phép đọc mã hàng vừa sửa khi chặn mã trùng.
 after_migrate.append("vagabond.ma_trung.dung_chi_muc")
+# v1002 (anh Việt 24/12/2026): thêm lựa chọn "Quầy D1" vào ô Bếp phụ trách của Món, Nhóm hàng
+# (Custom Field tạo trên Desk). Chỉ chèn lựa chọn thiếu, không đổi giá trị nào.
+after_migrate.append("vagabond.bep_phu_trach.dung")
 del _dt_ma, _cu_ma, _dt_ma_ct, _dt_tt_ct
 
 # v701 (nhân sự đợt 1b): nhân viên đã nghỉ quá số ngày giữ trong Cài đặt nhân sự thì xoá

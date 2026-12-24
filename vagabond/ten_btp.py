@@ -24,6 +24,9 @@ import re
 TIEN_TO_BTP = ("BTPB", "BTPN", "NBTP")
 KHO_GOC = "Kho tổng 307 - TV"
 KHO_LAB = "Kho Lab - TV"
+# v1002: bán thành phẩm, đồ uống pha tại quầy D1 khai bếp "Quầy D1" (bep_phu_trach.py).
+KHO_D1 = "Kho D1 - TV"
+QUAY_D1 = "Quầy D1"
 
 # Chính tả quen sai trên site (đọc 23/12/2026). Khoá viết thường, so cả từ.
 SUA_CHU = {
@@ -117,11 +120,34 @@ def loi_ten(ten):
 def kho_mac_dinh(bep):
 	"""THUẦN: kho mặc định của BTP theo bếp phụ trách ("Bếp Pastry" ra
 	"Pastry - Nguyên liệu - TV"). None khi chưa biết bếp."""
+	if str(bep or "").strip().lower() == QUAY_D1.lower():
+		return KHO_D1
 	b = str(bep or "").strip().lower().replace("bếp ", "")
 	if b == "lab":
 		return KHO_LAB
 	from vagabond import kho_san_xuat
 	return kho_san_xuat.ten_kho_cua(b, kho_san_xuat.NGUYEN_LIEU)
+
+
+def la_thanh_pham(ma):
+	"""THUẦN: mã thành phẩm bếp làm ra để bán (bánh, bánh mì, món mặn, topping bán kèm).
+
+	Một nguồn với kho_san_xuat.TIEN_TO_THANH_PHAM, thêm BATP (topping bán kèm, bếp làm).
+	Không gồm BAPK: nến, thiệp, hộp quà là hàng MUA về để bán, nhận vào Kho tổng 307 là đúng.
+	"""
+	from vagabond.kho_san_xuat import TIEN_TO_THANH_PHAM
+	return str(ma or "").strip().upper().startswith(tuple(TIEN_TO_THANH_PHAM) + ("BATP",))
+
+
+def kho_goc_moi_dat(dong_moi, kho_cu):
+	"""THUẦN (v1002): dòng kho mặc định nào VỪA được đặt thành Kho tổng 307.
+
+	dong_moi: [(công ty, kho)] trên bản đang lưu; kho_cu: {công ty: kho} của bản trước khi lưu
+	(None khi tạo mới). Dòng đã là 307 từ trước thì không tính: lưu việc khác (giá, tên) của
+	mã cũ không bị chặn. Trả danh sách công ty vi phạm.
+	"""
+	cu = kho_cu or {}
+	return [cty for cty, kho in (dong_moi or []) if kho == KHO_GOC and cu.get(cty) != KHO_GOC]
 
 
 # ------------------------------------------------------------ phần chạm Frappe
@@ -130,7 +156,11 @@ def kho_mac_dinh(bep):
 def khi_luu_mon(doc, method=None):
 	"""Hook validate Item, chỉ mã BTP. Chặn tên sai khuôn khi tạo mới hoặc sửa tên;
 	mã cũ lưu lại vì việc khác (sửa giá, ô khác) không bị chặn vì tên cũ."""
-	if not la_ma_btp(doc.get("item_code") or doc.name):
+	ma = doc.get("item_code") or doc.name
+	if la_thanh_pham(ma):
+		_chan_kho_goc_thanh_pham(doc)
+		return
+	if not la_ma_btp(ma):
 		return
 	import frappe
 	moi = doc.is_new()
@@ -158,3 +188,20 @@ def _dat_kho(doc):
 	for d in dong:
 		if not d.default_warehouse or d.default_warehouse == KHO_GOC:
 			d.default_warehouse = kho
+
+
+def _chan_kho_goc_thanh_pham(doc):
+	"""v1002 (anh Việt duyệt 24/12/2026): thành phẩm có theo dõi tồn không nhận Kho tổng 307
+	làm kho mặc định. 307 là kho hàng mua về; bánh làm ra nằm ở kho thành phẩm của bếp hay
+	kho điểm bán. Chỉ chặn khi VỪA đặt 307 (tạo mới hoặc đổi sang 307), không chặn lưu việc
+	khác của mã cũ còn mang 307."""
+	if not int(doc.get("is_stock_item") or 0):
+		return
+	moi = [(d.company, d.default_warehouse) for d in (doc.get("item_defaults") or [])]
+	truoc = None if doc.is_new() else doc.get_doc_before_save()
+	cu = None if truoc is None else {d.company: d.default_warehouse for d in (truoc.get("item_defaults") or [])}
+	if kho_goc_moi_dat(moi, cu):
+		import frappe
+		frappe.throw("Thành phẩm không đặt kho mặc định là %s: đó là kho hàng mua về. Chọn kho thành phẩm "
+			"của bếp làm ra (Pastry - Thành phẩm, Baker - Thành phẩm) hoặc kho điểm bán đang bán món này, "
+			"chưa rõ thì để trống." % KHO_GOC)
