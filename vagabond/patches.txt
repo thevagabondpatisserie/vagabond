@@ -788,3 +788,4 @@ vagabond.patches.dong_bo_cau_truc #v1002
 vagabond.patches.dong_bo_cau_truc #v1005
 vagabond.patches.v1004_form_ma_hang
 vagabond.patches.dong_bo_cau_truc #v1007
+vagabond.patches.dong_bo_cau_truc #v1008

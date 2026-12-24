@@ -153,6 +153,16 @@
   - Mã cũ không bị chặn khi sửa ô khác hay bật lại.
   - Ca chốt: `thu_quy_tac_ma_1004` (khung và bench).
 
+- **QT-38. Đủ 48 giờ vẫn được tự nhận thêm ca, không bắt quản lý dời ca.** Anh Việt
+  chốt 24/12/2026: *"đủ 48 giờ thì vẫn tự nhận thêm thì có sao đâu"*.
+
+  - Áp cho tự nhận ca trống, nhận ca đồng nghiệp nhường và người phụ trách chọn người.
+    Điều còn giữ: hôm đó người nhận chưa có ca và không nghỉ (`tu_lo_lich.ly_do_khong_nhan`).
+  - Giờ chuẩn tuần chỉ giới hạn lúc máy tự lặp lịch, không giới hạn người.
+  - Lặp lịch xong còn ca trống mà ca khác dư người thì máy tự chuyển ca nháp máy vừa lặp
+    (`lich_tu_chay._can_bang`). Ca người phụ trách xếp tay không bị đụng.
+  - Ca chốt: `thu_tu_lo_lich_953`, `thu_can_bang_lich_1008` (khung), `thu_lich_tu_chay_955` (bench).
+
 ---
 
 ## Bỏ Pancake, đơn nằm ở sổ đơn ERP (anh Việt 22/12/2026, v965)

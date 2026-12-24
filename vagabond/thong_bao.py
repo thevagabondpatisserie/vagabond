@@ -102,6 +102,29 @@ def dang_khoa_rieng(rieng):
 	return "raw" if len(raw) == 32 else "hong"
 
 
+def _kiem_nguoi_nhan():
+	"""Ai nhận được thông báo trên máy của mình: người có vai dùng app bán hàng, đặt hàng như trước, và v1008
+	MỌI nhân viên đã có hồ sơ nhân sự. Trước đó bạn không mang vai bán hàng bấm Bật là bị từ chối, nên lịch làm
+	việc và ca nhường không bao giờ rung máy. Ở đây chỉ đăng ký máy của chính mình, không đọc số liệu nào."""
+	from vagabond.ban_hang import QUYEN_BAN_HANG
+	from vagabond.ho_so_nhan_su import DT as DT_HS
+
+	if QUYEN_BAN_HANG & set(frappe.get_roles()):
+		return
+	if frappe.session.user != "Guest" and frappe.db.exists(DT_HS, {"nguoi_dung": frappe.session.user}):
+		return
+	frappe.throw("Tài khoản chưa có hồ sơ nhân sự nên chưa bật thông báo được. Báo Kế toán.", frappe.PermissionError)
+
+
+def _hoi_vi_tri():
+	"""1 khi nên hỏi quyền vị trí: người có chấm công và chưa từ chối cho ghi vị trí ở màn Chấm công."""
+	from vagabond import cham_cong as cc
+
+	hs = cc.toi()
+	dy = cc.dong_y_cua(hs) if hs else None
+	return 1 if hs and (dy is None or dy.get("vi_tri")) else 0
+
+
 def _cai_dat():
 	return frappe.get_single(STG)
 
@@ -112,9 +135,7 @@ def khoa_cong_khai():
 
 	Lần đầu gọi thì tự sinh cặp khoá luôn, để không ai phải đi khai tay.
 	"""
-	from vagabond.ban_hang import _kiem_quyen
-
-	_kiem_quyen()
+	_kiem_nguoi_nhan()
 	try:
 		c = _cai_dat()
 		cong = (c.get("push_khoa_cong_khai") or "").strip()
@@ -137,9 +158,7 @@ def dang_ky(goi=None):
 	`endpoint` chứ không khoá theo người: khoá theo người thì cài app trên
 	máy thứ hai là mất thông báo ở máy thứ nhất.
 	"""
-	from vagabond.ban_hang import _kiem_quyen
-
-	_kiem_quyen()
+	_kiem_nguoi_nhan()
 	d = frappe.parse_json(goi) if isinstance(goi, str) else (goi or {})
 	if not isinstance(d, dict):
 		frappe.throw("Gói đăng ký không đúng định dạng.")
@@ -259,9 +278,7 @@ def tinh_hinh():
 	Màn Cài đặt đọc để nói đúng tình trạng chứ không đoán: người dùng bấm
 	Bật rồi mà không thấy gì thì phải biết là kẹt ở bước nào.
 	"""
-	from vagabond.ban_hang import _kiem_quyen
-
-	_kiem_quyen()
+	_kiem_nguoi_nhan()
 	co_thu_vien = 1
 	try:
 		import pywebpush  # noqa: F401
@@ -274,6 +291,7 @@ def tinh_hinh():
 		cong = ""
 	return {
 		"may_cua_toi": len(_ds_dang_ky(frappe.session.user)),
+		"hoi_vi_tri": _hoi_vi_tri(),
 		"co_thu_vien": co_thu_vien,
 		"co_khoa": 1 if cong else 0,
 		"tong_may": frappe.db.count(DT_DK, {"con_dung": 1}),
@@ -287,9 +305,7 @@ def thu_gui():
 	Chỉ gửi cho bản thân, không có tham số người nhận: một đường gửi thông
 	báo tuỳ ý ai cũng gọi được là một cái loa cho kẻ xấu.
 	"""
-	from vagabond.ban_hang import _kiem_quyen
-
-	_kiem_quyen()
+	_kiem_nguoi_nhan()
 	kq = gui(
 		frappe.session.user,
 		"Vagabond: thử chuông",
