@@ -16,6 +16,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Xem lại tin Zalo trong Chuông thông báo
 Mới: Bot Zalo hết hạn mức tháng thì tin nhóm chuyển sang thông báo đẩy và chuông trong app; giám đốc được báo trước khi gần hết. | Xem lại tin Zalo trong Chuông thông báo
 
+## v1002
+- Tờ giấy Hướng dẫn chế biến
+- Soạn hướng dẫn chế biến
+- In giấy cho bếp
+Mới: In giấy cho bếp có tờ Hướng dẫn chế biến in sẵn nguyên liệu, mỗi món ghi một lần theo mẻ lớn, ô nào chưa ghi thì bị trả lại. | Tờ giấy Hướng dẫn chế biến
+Mới: Nạp từ công thức tự nhân theo Mẻ chuẩn và chỉ dòng lệch tỷ lệ công thức. | Soạn hướng dẫn chế biến
+Việc Bếp / Kho: Bếp trưởng in tờ cho món chưa có hướng dẫn, cân mẻ lớn rồi ghi, ký, chụp đủ các mặt gửi quản lý; nhập xong thì đối chiếu trên app và bấm Đã soát, lưu. | Tờ giấy Hướng dẫn chế biến
+
 ## v1001
 - Chức danh trong từng bộ phận
 - Chức danh, giờ làm, bảo hiểm và thực tập trên phiếu onboard
