@@ -47,12 +47,10 @@ def con_lai(o):
 def sales_ghi_tay(o):
 	"""Số Sales đã ghi tay là tiền mặt hay cà thẻ mà không có giao dịch nào chứng minh: có thể chính là
 	khoản khách trả ở quầy. Tiền mặt của đơn đã giao tận nơi là nhân viên giao hàng thu, không tính. THUẦN."""
-	if o.get("so_don_erp") or o.get("payment_purchase_histories"):
+	if o.get("so_don_erp"):
 		return 0.0
-	mat = _so(o.get("cash"))
-	if not _tu_lay(o) and int(_so(o.get("status"))) == DA_GIAO:
-		mat = 0.0
-	return max(0.0, mat) + max(0.0, _so(o.get("charged_by_card")))
+	giao_xong = not _tu_lay(o) and int(_so(o.get("status"))) == DA_GIAO
+	return max(0.0, thq.ghi_tay(o) - (max(0.0, _so(o.get("cash"))) if giao_xong else 0.0))
 
 
 def trang_thai(o, thu):

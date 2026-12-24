@@ -48,3 +48,17 @@ def _():
 	with patch.object(van_don, "_la_sales", lambda: True):
 		d = [x for g in van_don.doi_soat_cod(ngay) for x in g["don"] if x["name"] == ten]
 	la("Đối soát COD", [(x["cod"], x["coc"]) for x in d], [(float(tong - coc), 1)])
+
+	# Khách trả online đủ trên đơn web mà lần ghi sang Pancake hỏng: Pancake vẫn mang khoản cọc cũ.
+	dw = frappe.new_doc("Vagabond Don Web")
+	dw.update({"trang_thai": "Dang gui", "pancake_id": pid, "pancake_display_id": pid})
+	dw.flags.ignore_permissions = dw.flags.ignore_mandatory = True
+	dw.insert(ignore_permissions=True)
+	_DA_TAO.append((dw.doctype, dw.name))
+	frappe.db.set_value(dw.doctype, dw.name, {"vgb_tt_da_thu": tong, "vgb_tt_trang_thai": "Da thu", "vgb_tt_pancake": "loi"})
+	frappe.db.set_value("Van Don", ten, "trang_thai", "Chờ giao")
+	la("nhịp có khoản online không lỗi", dong_bo(v, don, [don])["loi"], [])
+	la("khách đã trả online đủ: không thu lần hai", thu(), 0.0)
+	frappe.db.set_value(dw.doctype, dw.name, "trang_thai", "Da huy")
+	la("nhịp sau khi huỷ đơn web không lỗi", dong_bo(v, don, [don])["loi"], [])
+	la("đơn web đã huỷ không tính", thu(), float(tong - coc))

@@ -2017,6 +2017,7 @@ Khách trả thẻ OnePay trên web thì máy ghi lên Pancake đúng ô OnePay 
 
 **Lưu ý**
 - Hoá đơn ERP lấy hình thức theo đơn web (đã thu online) trước, không đoán theo Pancake.
+- Vận đơn cũng đọc số khách đã trả online trên đơn web. Pancake chưa nhận được khoản đó thì nhân viên giao hàng vẫn không thu khách lần hai.
 - Đơn cũ trước bản 645 đã ghi sai: không sửa chứng từ đã ghi sổ, liên hệ kế toán trưởng.
 
 ## Đơn web chuyển khoản: Pancake ghi MBBank, máy không ghi thêm

@@ -55,7 +55,10 @@ def _():
 def _():
 	the = {"prepaid": 540000, "charged_by_card": 540000, "cod": 0}
 	la("cà thẻ ghi tay", P.trang_thai(_don(**the), None), (q.TT_SALES, 540000.0))
-	la("có lịch sử giao dịch", P.trang_thai(_don(payment_purchase_histories=[{"type": "x"}], **the), None), (q.TT_ONLINE, 0.0))
+	la("có lịch sử giao dịch", P.trang_thai(_don(payment_purchase_histories=[_gd(540000)], **the), None), (q.TT_ONLINE, 0.0))
+	la("giao dịch hỏng không phải chứng từ", P.trang_thai(_don(payment_purchase_histories=[_gd(540000, "253")], **the), None), (q.TT_SALES, 540000.0))
+	la("cọc chuyển khoản có giao dịch, phần thẻ Sales ghi tay", P.trang_thai(_don(prepaid=540000, cod=0, transfer_money=200000,
+		charged_by_card=340000, payment_purchase_histories=[_gd(200000)]), None), (q.TT_SALES, 340000.0))
 	mat = {"prepaid": 540000, "cash": 540000, "cod": 0}
 	la("tiền mặt, đơn chưa giao", P.trang_thai(_don(**mat), None), (q.TT_SALES, 540000.0))
 	la("tiền mặt, đã giao tận nơi", P.trang_thai(_don(status=3, **mat), None), (q.TT_ONLINE, 0.0))
@@ -151,14 +154,18 @@ def _():
 			{"HD-1": ("Tiền mặt", 540000.0)})
 
 
+def _gd(tien, ma="00"):
+	return {"type": "mbbank", "amount": tien, "result_code": ma}
+
+
 def _khoan(so=540000, moc=540000, tay_truoc=0, web=False, pt="Tiền mặt", luc="2026-12-24 10:00:00"):
 	return {"so": so, "moc": moc, "tay_truoc": tay_truoc, "web": web, "pt": pt, "luc": luc}
 
 
-def _dong_bo_van_don(o, cu=None, si=None, quay=None):
+def _dong_bo_van_don(o, cu=None, si=None, quay=None, web=None):
 	"""Chạy THẬT nhịp đồng bộ Vận đơn với một đơn giả. `cu`: số đang nằm trên vận đơn cũ, None là đơn mới.
 	Trả tiền nhân viên giao hàng phải thu sau nhịp."""
-	from vagabond import van_don as vd
+	from vagabond import thanh_toan_web, van_don as vd
 
 	ghi, tao = {}, []
 	truong = {"name": "VD-GIA", "trang_thai": "Chờ giao", "tien_thu_ho": cu, "hoa_don": "HD-GIA", "meta": Doi(has_field=lambda k: True)}
@@ -185,7 +192,8 @@ def _dong_bo_van_don(o, cu=None, si=None, quay=None):
 		patch.object(vd, "_theo_ngay_giao", lambda *a: False), patch.object(vd, "_mon_khac", lambda *a: False), \
 		patch.object(vd, "_mon_tu_pancake", lambda o: []), patch.object(vd, "_giu_truong_thieu", lambda *a: None), \
 		patch.object(vd, "_tu_pancake", lambda o: {}), patch.object(vd, "nhat_ky", Doi(ghi=lambda *a, **k: None, ghi_nhieu=lambda *a, **k: None)), \
-		patch.object(q, "da_thu_theo_don", lambda ma: quay or {}), patch.object(frappe, "get_doc", get_doc, create=True), \
+		patch.object(q, "da_thu_theo_don", lambda ma: quay or {}), \
+		patch.object(thanh_toan_web, "da_tra_online", lambda ma: web or {}), patch.object(frappe, "get_doc", get_doc, create=True), \
 		patch.object(frappe, "get_traceback", lambda *a: __import__("traceback").format_exc(), create=True), \
 		patch.object(frappe, "log_error", lambda *a, **k: loi_ghi.append(a), create=True), \
 		patch.object(frappe.db, "savepoint", lambda *a, **k: None, create=True), patch.object(frappe.db, "rollback", lambda *a, **k: None, create=True), \
@@ -214,12 +222,22 @@ def _():
 		("khách chuyển khoản thêm phần tăng", _don(**dict(tang, prepaid=100000, transfer_money=100000, cod=540000)), None, quay, 0),
 		("cọc tiền mặt ghi tay rồi quầy thu phần còn lại", _don(prepaid=200000, cash=200000, cod=340000), None,
 			{"900001": _khoan(so=340000, tay_truoc=200000)}, 0),
+		("cọc nửa tiền mặt ghi tay nửa chuyển khoản, quầy thu nốt", _don(prepaid=200000, cash=100000, transfer_money=100000, cod=340000),
+			None, {"900001": _khoan(so=340000, tay_truoc=100000)}, 0),
 		("cọc thẻ ghi tay, quầy thu nốt, Sales ghi lại khoản quầy, đơn tăng", _don(**dict(tang, prepaid=540000, charged_by_card=540000)),
 			None, {"900001": _khoan(so=340000, tay_truoc=200000)}, 100000),
 		("đơn web cọc online có trên Pancake, đơn tăng, khách chuyển đủ phần tăng", _don(**dict(tang, prepaid=300000, cash=200000,
 			transfer_money=100000)), None, {"900001": _khoan(so=340000, tay_truoc=200000, web=True)}, 0),
 		("khách cọc thẻ có giao dịch chứng minh, quầy thu phần còn lại", _don(prepaid=200000, charged_by_card=200000, cod=340000,
-			payment_purchase_histories=[{"type": "x"}]), None, {"900001": _khoan(so=340000)}, 0),
+			payment_purchase_histories=[_gd(200000)]), None, {"900001": _khoan(so=340000)}, 0),
+		("cọc chuyển khoản có giao dịch, quầy thu nốt, Sales ghi lại khoản quầy, đơn tăng", _don(**dict(tang, prepaid=540000,
+			transfer_money=200000, cash=340000, payment_purchase_histories=[_gd(200000)])), None, {"900001": _khoan(so=340000)}, 100000),
+		("trả online chưa rõ kênh có giao dịch, Sales ghi lại khoản quầy, đơn tăng", _don(**dict(tang, prepaid=540000,
+			cash=340000, payment_purchase_histories=[_gd(200000)])), None, {"900001": _khoan(so=340000)}, 100000),
+		("đơn web trả online ở ô chuyển khoản, quầy thu nốt, Sales ghi lại khoản quầy, đơn tăng", _don(**dict(tang, prepaid=540000,
+			transfer_money=200000, cash=340000)), None, {"900001": _khoan(so=340000, tay_truoc=200000, web=True)}, 100000),
+		("đơn web trả online Pancake xếp vào tiền mặt, quầy thu nốt", _don(prepaid=200000, cash=200000, cod=340000), None,
+			{"900001": _khoan(so=340000, tay_truoc=200000, web=True)}, 0),
 		("đơn web trả online một phần không có trên Pancake", _don(), None, {"900001": _khoan(so=340000, web=True)}, 0)):
 		la(ten + ": đơn mới", _dong_bo_van_don(o, None, si, thu), can)
 		la(ten + ": đơn đã có", _dong_bo_van_don(o, 999, si, thu), can)

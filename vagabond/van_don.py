@@ -511,7 +511,7 @@ def _pt_thu_tien_mat(ten_pt):
 COT_HOA_DON_THU = ["name", "docstatus", "grand_total", "outstanding_amount", "vgb_pt_thanh_toan", "vgb_pt_do_may"]
 
 
-def _cod_tu_don(o, si):
+def _cod_tu_don(o, si, web=0):
 	"""Tien shipper phai thu. Uu tien so con lai tren hoa don ERPNext.
 
 	Khach da chuyen khoan thi shipper KHONG thu gi ca, du hoa don con dang
@@ -526,24 +526,24 @@ def _cod_tu_don(o, si):
 	hai lan khi don chua co hoa don, hoa don nhap thi doi ca tong, con phuong thuc may tu dien theo khoan
 	coc thi thanh khong thu gi.
 	"""
-	con = gia_pancake.con_phai_thu(o)
+	con = gia_pancake.con_phai_thu(o, web)
 	if not si:
 		return con
 	if _pt_thu_tien_mat(si.get("vgb_pt_thanh_toan")) is False:
-		return con if _may_dien_theo_coc(o, si) else 0.0
+		return con if _may_dien_theo_coc(o, si, web) else 0.0
 	# Hoa don nhap: so con no luon bang ca tong, chua biet khoan coc. Da ghi so thi so no la that,
 	# nhung khoan coc co the chua duoc can vao.
 	return con if not cint(si.get("docstatus")) else min(con, flt(si.get("outstanding_amount")))
 
 
-def _may_dien_theo_coc(o, si):
+def _may_dien_theo_coc(o, si, web=0):
 	"""Phuong thuc may tu dien tu khoan COC, khach con no phan con lai. Nguoi da chon thi theo nguoi.
 
-	Don chua ghi dong nao da tra ma may dien duoc phuong thuc la don web tra online: tien nam o ban ghi
-	don web, Pancake chua kip nhan, nen khong tinh la coc."""
+	`web` la so khach da tra online tren ban ghi don web: tra du roi thi khong con la coc, du Pancake moi mang
+	mot phan. Khong noi nao ghi da tra ma may dien duoc phuong thuc thi khong tinh la coc."""
 	if not cint(si.get("vgb_pt_do_may")) or (si.get("vgb_pt_thanh_toan") or "").strip() == "Hàng tặng":
 		return False
-	return gia_pancake.da_tra(o) > 0 and gia_pancake.con_phai_thu(o) > 1
+	return max(gia_pancake.da_tra(o), flt(web)) > 0 and gia_pancake.con_phai_thu(o, web) > 1
 
 
 # Van don da dong so thi khong noi hoa don nua. Noi vao mot to da huy chi
@@ -1003,15 +1003,22 @@ def _quay_da_thu(ds):
 	return thu_ho_quay.da_thu_theo_don([o.get("id") for o in ds])
 
 
-def _thu_khi_giao(o, si, thu):
+def _web_da_tra(ds):
+	"""v1007: {ma don: so khach da tra online tren ban ghi don web}."""
+	from vagabond import thanh_toan_web
+
+	return thanh_toan_web.da_tra_online([o.get("id") for o in ds])
+
+
+def _thu_khi_giao(o, si, thu, web=0):
 	"""Tiền nhân viên giao hàng phải thu, có tính khoản quầy đã thu hộ.
 
 	Hoá đơn mang đúng cách quầy thu (ví dụ thẻ) chỉ nói về khoản quầy cầm: đơn tăng tiền sau đó thì phần
 	thêm vẫn phải thu. Sales đã chọn cách trả khác không phải tiền mặt thì theo Sales, không thu."""
 	if not thu:
-		return _cod_tu_don(o, si)
+		return _cod_tu_don(o, si, web)
 	pt = (si.get("vgb_pt_thanh_toan") or "").strip() if si else ""
-	if pt and pt != thu.get("pt") and _pt_thu_tien_mat(pt) is False and not _may_dien_theo_coc(o, si):
+	if pt and pt != thu.get("pt") and _pt_thu_tien_mat(pt) is False and not _may_dien_theo_coc(o, si, web):
 		return 0.0
 	from vagabond import thu_ho_quay
 
@@ -1020,12 +1027,14 @@ def _thu_khi_giao(o, si, thu):
 
 def _thu_theo_hoa_don(o, si, pid):
 	"""Tien thu khi lap van don tay tu hoa don. Co don Pancake thi cung mot phep voi nhip dong bo."""
+	web = _web_da_tra([{"id": pid}]).get(str(pid).upper(), 0) if pid else 0
 	if o:
-		return _thu_khi_giao(o, si, _quay_da_thu([{"id": pid}]).get(str(pid).upper()))
+		return _thu_khi_giao(o, si, _quay_da_thu([{"id": pid}]).get(str(pid).upper()), web)
 	if _pt_thu_tien_mat(si.get("vgb_pt_thanh_toan")) is False:
 		return 0.0
 	# Hoa don da ghi so ma het no la khach tra roi: 0 la so that, khong thay bang ca tong.
-	return flt(si.outstanding_amount if cint(si.docstatus) else si.grand_total)
+	con = flt(si.outstanding_amount if cint(si.docstatus) else si.grand_total)
+	return min(con, max(0.0, flt(si.grand_total) - flt(web)))
 
 
 def _dong_bo_pancake_ruot(ngay=None, den=None, don=None):
@@ -1054,7 +1063,7 @@ def _dong_bo_pancake_ruot(ngay=None, den=None, don=None):
 	if don is not None:
 		don.extend(ds)
 	them, da_co, bo_qua, lam_moi, noi_hd = 0, 0, 0, 0, 0
-	da_quay = _quay_da_thu(ds)
+	da_quay, da_web = _quay_da_thu(ds), _web_da_tra(ds)
 	for o in ds:
 		frappe.db.savepoint("van_don_mot_don")
 		dem_cu = (them, da_co, bo_qua, lam_moi, noi_hd)
@@ -1115,7 +1124,7 @@ def _dong_bo_pancake_ruot(ngay=None, den=None, don=None):
 					moi["dia_chi"] = (sa2.get("full_address") or sa2.get("address") or "").strip()
 					moi["gio_giao"] = _gio_tu_iso(o.get("estimate_delivery_date"))
 					moi["ghi_chu"] = (o.get("note") or "").strip()
-					moi["tien_thu_ho"] = _thu_khi_giao(o, si_cu, da_quay.get(pid.upper()))
+					moi["tien_thu_ho"] = _thu_khi_giao(o, si_cu, da_quay.get(pid.upper()), da_web.get(pid.upper(), 0))
 					_giu_truong_thieu(o, moi, bool(si_cu))
 					# NGAY GIAO di duong rieng, khong tha vao vong so sanh chung.
 					# Vong chung chi biet "khac thi ghi de", ma ngay giao thi tuy
@@ -1177,7 +1186,7 @@ def _dong_bo_pancake_ruot(ngay=None, den=None, don=None):
 						"ngay_giao": _ngay_tu_iso(o.get("estimate_delivery_date")),
 						"gio_giao": _gio_tu_iso(o.get("estimate_delivery_date")),
 						"kenh": kenh,
-						"tien_thu_ho": _thu_khi_giao(o, si, da_quay.get(pid.upper())),
+						"tien_thu_ho": _thu_khi_giao(o, si, da_quay.get(pid.upper()), da_web.get(pid.upper(), 0)),
 						"ghi_chu": (o.get("note") or "").strip(),
 						"pancake_id": pid,
 					},

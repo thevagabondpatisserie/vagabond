@@ -180,11 +180,58 @@ def da_tra(o):
 	return max(_so(o.get("prepaid")), sum(max(0.0, _so(o.get(k))) for k in O_KENH))
 
 
-def con_phai_thu(o):
-	"""THUẦN: khách còn phải trả theo đơn. MỘT nguồn cho Vận đơn và thẻ Thu tại quầy."""
+def con_phai_thu(o, web=0):
+	"""THUẦN: khách còn phải trả theo đơn. MỘT nguồn cho Vận đơn và thẻ Thu tại quầy.
+
+	`web`: số khách đã trả online trên bản ghi đơn web. Lần ghi sang đơn có thể hỏng nên khách đã trả ít nhất
+	bằng số này; không cộng với `prepaid` vì thường đã nằm trong đó."""
+	web = max(0.0, _so(web))
 	if o.get("so_don_erp"):
-		return max(0.0, _so(o.get("con_thu")))
-	return max(0.0, tong_khach_tra(o) - da_tra(o))
+		con = max(0.0, _so(o.get("con_thu")))
+		return min(con, max(0.0, tong_khach_tra(o) - web)) if web else con
+	return max(0.0, tong_khach_tra(o) - max(da_tra(o), web))
+
+
+def tra_kenh_khac(o):
+	"""THUẦN: phần đã trả không nằm ở ô tiền mặt hay cà thẻ (chuyển khoản, ví, thẻ online chưa rõ kênh)."""
+	return max(0.0, da_tra(o) - max(0.0, _so(o.get("cash"))) - max(0.0, _so(o.get("charged_by_card"))))
+
+
+# Ma ket qua bao GIAO DICH THANH CONG trong payment_purchase_histories.
+#
+# Day la chot chan quan trong nhat cua ca phan nay. Do tren 340 don that:
+# onepay tra "0" khi thanh cong va "253" khi that bai, mbbank tra "00". Neu
+# anh xa theo `type` ma quen loc ma ket qua thi 19 giao dich HONG trong bay
+# ngay do se thanh 19 lan ghi nhan thu tien khong co that.
+MA_THANH_CONG = {"0", "00", "000"}
+
+
+def lich_su_thanh_toan(o):
+	"""Cac giao dich THANH CONG trong payment_purchase_histories.
+
+	Tra ve [{kieu, tien, luc}]. Giao dich hong bi loai ngay o day, khong de
+	no di sau vao trong.
+	"""
+	ra = []
+	for g in (o or {}).get("payment_purchase_histories") or []:
+		if not isinstance(g, dict):
+			continue
+		kieu = str(g.get("type") or "").strip().lower()
+		if not kieu:
+			continue
+		ma = g.get("result_code")
+		# Khong co ma ket qua thi coi la xong: vai kenh khong tra ma. Co ma
+		# ma khong nam trong danh sach thanh cong thi BO, du so tien co dep.
+		if ma is not None and str(ma).strip() not in MA_THANH_CONG:
+			continue
+		try:
+			tien = float(g.get("amount") or 0)
+		except (TypeError, ValueError):
+			tien = 0.0
+		if tien <= 0:
+			continue
+		ra.append({"kieu": kieu, "tien": tien, "luc": str(g.get("date") or "")})
+	return ra
 
 
 def lech_niem_yet(tien_hang, phi_giao, tong_pancake, nguong=1.0):

@@ -423,6 +423,21 @@ def trang_thai(token):
 	return khoi_thanh_toan(_doc(ten))
 
 
+def da_tra_online(cac_ma):
+	"""{mã đơn Pancake: số khách đã trả online trên bản ghi đơn web}. Đọc thẳng nguồn vì lần ghi sang Pancake
+	có thể hỏng và không tự thử lại: tin Pancake thì nhân viên giao hàng thu khách lần hai (v1007)."""
+	ma = tuple(sorted({str(x).strip().upper() for x in cac_ma or [] if str(x or "").strip()}))
+	if not ma:
+		return {}
+	ra = {}
+	for r in frappe.db.sql("select pancake_id, pancake_display_id, vgb_tt_da_thu from `tab%s` where vgb_tt_da_thu > 0 "
+			"and trang_thai != 'Da huy' and (pancake_id in %%(ma)s or pancake_display_id in %%(ma)s)" % DT, {"ma": ma}, as_dict=True):
+		for c in (r.get("pancake_id"), r.get("pancake_display_id")):
+			if c:
+				ra[str(c).upper()] = flt(r.get("vgb_tt_da_thu"))
+	return ra
+
+
 def tien_cho_hoa_don(pid, did):
 	"""Đơn web ứng với một hoá đơn Pancake (theo mã Pancake), kèm số đã thu
 	online. Rỗng khi không phải đơn web hay chưa thu gì."""

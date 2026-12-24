@@ -586,20 +586,27 @@ def da_thu_theo_don(cac_ma):
 
 
 def ghi_tay(o):
-	"""Tiền mặt và cà thẻ Sales ghi trên đơn mà không có giao dịch nào chứng minh. THUẦN."""
-	if o.get("payment_purchase_histories"):
-		return 0.0
-	return max(0.0, _so(o.get("cash"))) + max(0.0, _so(o.get("charged_by_card")))
+	"""Tiền mặt và cà thẻ Sales ghi trên đơn mà không có giao dịch nào chứng minh. THUẦN.
+
+	Giao dịch thành công trong lịch sử giải thích các kênh khác trước (cọc chuyển khoản), còn dư mới tính là
+	chứng từ của ô tiền mặt, cà thẻ. Có lịch sử không có nghĩa là mọi ô đều đã có chứng từ."""
+	co = sum(g["tien"] for g in gia_pancake.lich_su_thanh_toan(o))
+	tay = max(0.0, _so(o.get("cash"))) + max(0.0, _so(o.get("charged_by_card")))
+	return max(0.0, tay - max(0.0, co - gia_pancake.tra_kenh_khac(o)))
 
 
 def con_sau_quay(o, thu):
 	"""Khách còn phải trả theo đơn Pancake hiện tại sau khi trừ khoản quầy đã thu. THUẦN.
 
 	Sales có thể ghi lại chính khoản đó vào ô tiền mặt hay cà thẻ của đơn, nên phần ghi tay THÊM so với lúc
-	quầy thu chỉ tính một lần; khoản cọc ghi tay có từ trước (`tay_truoc`) là tiền khác. Đơn web trả online không chắc có mặt trong `prepaid`, nên khách đã
-	trả ít nhất bằng `moc`."""
+	quầy thu chỉ tính một lần; khoản cọc ghi tay có từ trước (`tay_truoc`) là tiền khác. Đơn web: `tay_truoc` là
+	số trả online, đã thấy đủ ở kênh khác thì không nằm lẫn trong ô tiền mặt; và khoản online không chắc có mặt
+	trong `prepaid`, nên khách đã trả ít nhất bằng `moc`."""
 	so, da_tra = _so(thu.get("so")), gia_pancake.da_tra(o)
-	tay_them = max(0.0, ghi_tay(o) - _so(thu.get("tay_truoc")))
+	truoc = _so(thu.get("tay_truoc"))
+	if thu.get("web") and gia_pancake.tra_kenh_khac(o) >= truoc:
+		truoc = 0.0
+	tay_them = max(0.0, ghi_tay(o) - truoc)
 	da_tra += so - min(so, tay_them, da_tra)
 	if thu.get("web"):
 		da_tra = max(da_tra, _so(thu.get("moc")))

@@ -1038,13 +1038,9 @@ PT_KENH = (
 	("charged_by_qrpay", "", "QR Pay"),
 )
 
-# Ma ket qua bao GIAO DICH THANH CONG trong payment_purchase_histories.
-#
-# Day la chot chan quan trong nhat cua ca phan nay. Do tren 340 don that:
-# onepay tra "0" khi thanh cong va "253" khi that bai, mbbank tra "00". Neu
-# anh xa theo `type` ma quen loc ma ket qua thi 19 giao dich HONG trong bay
-# ngay do se thanh 19 lan ghi nhan thu tien khong co that.
-MA_THANH_CONG = {"0", "00", "000"}
+# Phep doc giao dich thanh cong nam o gia_pancake (v1007): the Thu tai quay cung dung.
+MA_THANH_CONG = gia_pancake.MA_THANH_CONG
+_lich_su_thanh_toan = gia_pancake.lich_su_thanh_toan
 
 
 def _giam_tu_diem(si):
@@ -1161,34 +1157,6 @@ TRUONG_MOI = {
 		},
 	]
 }
-
-
-def _lich_su_thanh_toan(o):
-	"""Cac giao dich THANH CONG trong payment_purchase_histories.
-
-	Tra ve [{kieu, tien, luc}]. Giao dich hong bi loai ngay o day, khong de
-	no di sau vao trong.
-	"""
-	ra = []
-	for g in (o or {}).get("payment_purchase_histories") or []:
-		if not isinstance(g, dict):
-			continue
-		kieu = str(g.get("type") or "").strip().lower()
-		if not kieu:
-			continue
-		ma = g.get("result_code")
-		# Khong co ma ket qua thi coi la xong: vai kenh khong tra ma. Co ma
-		# ma khong nam trong danh sach thanh cong thi BO, du so tien co dep.
-		if ma is not None and str(ma).strip() not in MA_THANH_CONG:
-			continue
-		try:
-			tien = float(g.get("amount") or 0)
-		except (TypeError, ValueError):
-			tien = 0.0
-		if tien <= 0:
-			continue
-		ra.append({"kieu": kieu, "tien": tien, "luc": str(g.get("date") or "")})
-	return ra
 
 
 def nghi_cong_no(o):

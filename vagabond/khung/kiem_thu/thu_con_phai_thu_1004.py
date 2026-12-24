@@ -63,6 +63,42 @@ def _():
 			la(ten + ": đơn đã có", _dong_bo_van_don(_don(**o), 999, si), can)
 
 
+@ca("v1007 đơn web trả online mà Pancake chưa nhận: không thu lần hai, đơn tăng tiền hay phí giao trả sau thì thu đúng phần thiếu")
+def _():
+	du, tang = {"900001": 540000}, {"total_price_after_sub_discount": 640000}
+	for ten, o, si, web, can in (
+		("chưa có hoá đơn, Pancake chưa ghi gì", {}, None, du, 0),
+		("chưa có hoá đơn, Pancake còn cọc cũ", COC, None, du, 0),
+		("máy điền OnePay, Pancake còn cọc cũ", COC, _hd("OnePay", 1), du, 0),
+		("hoá đơn nháp chưa có phương thức", COC, _hd(), du, 0),
+		("Pancake đã nhận đủ: không trừ hai lần", dict(DU, **tang), None, du, 100000),
+		("đơn tăng tiền sau khi trả online", tang, _hd("OnePay", 1), du, 100000),
+		("trả online tiền bánh, phí giao trả khi nhận", {}, None, {"900001": 500000}, 40000),
+		("đơn khác trả online", {}, None, {"900009": 540000}, 540000),
+		("đơn sổ ERP chưa nhận khoản online", {"so_don_erp": 1, "con_thu": 540000}, None, du, 0),
+		("đơn sổ ERP đã nhận", {"so_don_erp": 1, "con_thu": 0}, None, du, 0),
+		("đơn sổ ERP còn nợ một phần", {"so_don_erp": 1, "con_thu": 40000}, None, {"900001": 300000}, 40000)):
+		with patch.object(vd, "_pt_thu_tien_mat", _loai):
+			la(ten + ": đơn mới", _dong_bo_van_don(_don(**o), None, si, None, web), can)
+			la(ten + ": đơn đã có", _dong_bo_van_don(_don(**o), 999, si, None, web), can)
+
+
+@ca("v1007 số khách trả online đọc theo cả hai mã đơn, bỏ đơn web đã huỷ")
+def _():
+	from vagabond import thanh_toan_web as ttw
+
+	cau = []
+
+	def doc(c, g=None, **k):
+		cau.append((c, g))
+		return [Doi(pancake_id="900002", pancake_display_id="gia3", vgb_tt_da_thu=200000)]
+	with patch.object(frappe.db, "sql", doc, create=True):
+		la("khoản", ttw.da_tra_online(["900002", " gia3 ", None, ""]), {"900002": 200000.0, "GIA3": 200000.0})
+		la("không có mã thì không hỏi", (ttw.da_tra_online([None, ""]), len(cau)), ({}, 1))
+	la("mã hỏi", cau[0][1], {"ma": ("900002", "GIA3")})
+	la("bỏ đơn huỷ", "trang_thai != 'Da huy'" in cau[0][0], True)
+
+
 @ca("v1007 Pancake trả thiếu ô tiền thì giữ số đang có trên vận đơn, kể cả khi đã có hoá đơn")
 def _():
 	for co_si in (True, False):
@@ -76,9 +112,14 @@ def _():
 
 @ca("v1007 lập vận đơn tay từ hoá đơn: cùng phép với nhịp đồng bộ; hoá đơn hết nợ thì không thu cả tổng")
 def _():
-	def tao(o, si, quay=None):
-		with patch.object(vd, "_pt_thu_tien_mat", _loai), patch.object(vd, "_quay_da_thu", lambda ds: quay or {}):
-			return vd._thu_theo_hoa_don(o, Doi(si), "900001" if o else "")
+	def tao(o, si, quay=None, web=None):
+		with patch.object(vd, "_pt_thu_tien_mat", _loai), patch.object(vd, "_quay_da_thu", lambda ds: quay or {}), \
+			patch.object(vd, "_web_da_tra", lambda ds: web or {}):
+			return vd._thu_theo_hoa_don(o, Doi(si), "900001" if o or web else "")
+	web = {"900001": 540000}
+	la("web trả đủ, Pancake còn cọc", tao(_don(**COC), _hd("OnePay", 1), web=web), 0.0)
+	la("web trả đủ, không đọc được Pancake", tao({}, _hd(), web=web), 0.0)
+	la("web trả đủ, không đọc được Pancake, hoá đơn ghi sổ còn nợ", tao({}, _hd(ghi_so=1), web=web), 0.0)
 	la("cọc", tao(_don(**COC), _hd()), 340000.0)
 	la("quầy đã thu", tao(_don(), _hd(), {"900001": {"so": 540000, "moc": 540000, "pt": "Tiền mặt"}}), 0.0)
 	la("không có đơn Pancake, nháp", tao({}, _hd()), 540000.0)
