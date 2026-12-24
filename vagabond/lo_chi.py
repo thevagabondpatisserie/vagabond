@@ -201,7 +201,7 @@ def kiem_nhap(dong_nhap, cd):
 	"""Hoá đơn so với phiếu nhập. THUẦN. Trả (ly, nhac). Một nguồn cho Lô chi
 	và màn Rà hồ sơ của giám đốc.
 
-	dong_nhap: mỗi DÒNG hoá đơn có nối phiếu nhập {hoa_don, mon, sl_hd, tien_hd,
+	dong_nhap: mỗi DÒNG hoá đơn có nối phiếu nhập {dong, hoa_don, mon, sl_hd, tien_hd,
 	sl_nhap, tien_nhap, sl_moi_hd, hang_tang, gia_truoc, ngay_truoc,
 	ncc_khac_truoc}; hoá đơn không qua phiếu nhập là {hoa_don, co_nhap: 0}, chỉ
 	nhắc. Số lượng theo đơn vị kho. sl_moi_hd là tổng số lượng MỌI hoá đơn đã ghi
@@ -1083,7 +1083,7 @@ def _nhap_cua(ds_hd):
 	if not ds_hd:
 		return []
 	dong = frappe.get_all("Purchase Invoice Item", filters={"parent": ["in", list(ds_hd)], "pr_detail": ["is", "set"]},
-		fields=["parent", "item_code", "item_name", "stock_qty", "net_amount", "base_net_amount", "pr_detail"],
+		fields=["name", "parent", "item_code", "item_name", "stock_qty", "net_amount", "base_net_amount", "pr_detail"],
 		order_by="parent asc, idx asc", limit_page_length=0)
 	co = {d.parent for d in dong}
 	ra = [{"hoa_don": hd, "co_nhap": 0} for hd in ds_hd if hd not in co]
@@ -1098,7 +1098,7 @@ def _nhap_cua(ds_hd):
 		moi[r.pr_detail] = moi.get(r.pr_detail, 0) + flt(r.stock_qty)
 	for d in dong:
 		p = pr.get(d.pr_detail) or {}
-		o = {"hoa_don": d.parent, "co_nhap": 1, "mon": d.item_name, "sl_hd": flt(d.stock_qty), "tien_hd": flt(d.net_amount),
+		o = {"dong": d.name, "hoa_don": d.parent, "co_nhap": 1, "mon": d.item_name, "sl_hd": flt(d.stock_qty), "tien_hd": flt(d.net_amount),
 			"sl_nhap": flt(p.get("stock_qty")), "tien_nhap": flt(p.get("net_amount")), "sl_moi_hd": moi.get(d.pr_detail, 0),
 			"hang_tang": cint(p.get("is_free_item"))}
 		if nhap_chua_gia(o):

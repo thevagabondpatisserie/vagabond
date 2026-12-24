@@ -162,6 +162,7 @@ def _nhap_0d():
 	cd = dict(ra.lc.MAC_DINH)
 	n = ra.lc._nhap_cua([nay.name])
 	la("một dòng, chưa có giá", [ra.lc.nhap_chua_gia(x) for x in n], [True])
+	la("cùng mã dòng với phép so giá", [g["dong"] for g in ra._gia_cua([nay.name])], [n[0]["dong"]])
 	la("mốc là hoá đơn trước", (flt(n[0]["gia_truoc"] * flt(p.items[0].conversion_factor or 1)), str(n[0]["ngay_truoc"]), n[0]["ncc_khac_truoc"]), (70000.0, str(truoc.posting_date), 0))
 	ly, nhac = ra.lc.kiem_nhap(n, cd)
 	la("không báo Cần xem", ly, [])

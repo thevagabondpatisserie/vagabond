@@ -102,9 +102,14 @@ def _nhap_0d():
 	kq = _xep(nhap=[n(tien_hd=231000)])
 	la("tăng 10% nhưng chênh 21.000", (kq["muc"], "tăng 10% so với lần mua" in kq["nhac"][0]), (ra.DAT, True))
 	la("giảm", "giảm 50% so với" in _xep(nhap=[n(tien_hd=105000)])["nhac"][0], True)
-	kq = _xep(nhap=[n(tien_hd=410000)], gia=[{"hoa_don": "PI-1", "mon": "Nấm giả", "gia": 410000 / 3, "gia_truoc": 70000, "ngay_truoc": "2026-11-20", "sl": 3}])
+	kq = _xep(nhap=[n(dong="D1", tien_hd=410000)], gia=[{"dong": "D1", "mon": "Nấm giả", "gia": 410000 / 3, "gia_truoc": 70000, "ngay_truoc": "2026-11-20", "sl": 3}])
 	la("tăng bất thường báo đúng một lần", (kq["muc"], len(kq["ly"])), (ra.XEM, 1))
 	dung("nói chênh", "tăng 95% so với lần mua 20/11/2026, chênh 200.000 đ" in _cau(kq))
+	# Codex PR 1003: hai dòng cùng tên món, chỉ một dòng phiếu nhập 0 đ; dòng kia vẫn phải so giá.
+	kq = _xep(nhap=[n(dong="D1", sl_hd=1, tien_hd=70000), dict(thuong, dong="D2", mon="Nấm giả")],
+		gia=[{"dong": "D1", "mon": "Nấm giả", "gia": 70000, "gia_truoc": 70000, "ngay_truoc": "2026-11-20", "sl": 1},
+			{"dong": "D2", "mon": "Nấm giả", "gia": 140000, "gia_truoc": 90000, "ngay_truoc": "2026-11-20", "sl": 5}])
+	la("dòng cùng tên món vẫn so giá", (kq["muc"], "tăng giá 56%" in _cau(kq)), (ra.XEM, True))
 	dung("nhà khác", "ở nhà cung cấp khác" in _xep(nhap=[n(ncc_khac_truoc=1)])["nhac"][0])
 	kq = _xep(nhap=[n(gia_truoc=0)])
 	la("chưa từng mua", (kq["muc"], "chưa có lần mua trước" in _cau(kq)), (ra.XEM, True))

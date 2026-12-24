@@ -227,10 +227,11 @@ def xep(x, cd):
 	if v:
 		ly.append((XEM, v))
 	# Hoá đơn dịch vụ không qua phiếu nhập là bình thường, không nhắc giám đốc. Món
-	# phiếu nhập chưa ghi giá đã so giá ở đó rồi, không báo lần hai.
+	# phiếu nhập chưa ghi giá đã so giá ở đó rồi, không báo lần hai (theo mã DÒNG hoá
+	# đơn: cùng món có thể có hai dòng, một dòng có giá).
 	nhap = [d for d in x.get("nhap") or [] if d.get("co_nhap", 1)]
-	da_so = {(d.get("hoa_don"), d.get("mon")) for d in nhap if lc.nhap_chua_gia(d)}
-	gia = [d for d in x.get("gia") or [] if (d.get("hoa_don"), d.get("mon")) not in da_so]
+	da_so = {d["dong"] for d in nhap if d.get("dong") and lc.nhap_chua_gia(d)}
+	gia = [d for d in x.get("gia") or [] if d.get("dong") not in da_so]
 	for a, b in (lc.kiem_nhap(nhap, cd), so_gia_mua(gia, cd["lo_chi_lech_tran"])):
 		ly += a
 		nhac += b
@@ -278,7 +279,7 @@ def _gia_cua(ds_hd):
 	if not ds_hd:
 		return []
 	nay = frappe.db.sql(
-		"""select i.item_code, i.item_name, i.stock_uom, i.stock_qty, i.base_net_amount, i.parent, p.supplier, p.posting_date, p.creation
+		"""select i.name as dong, i.item_code, i.item_name, i.stock_uom, i.stock_qty, i.base_net_amount, i.parent, p.supplier, p.posting_date, p.creation
 		from `tabPurchase Invoice Item` i join `tabPurchase Invoice` p on p.name = i.parent
 		where p.name in %s and ifnull(i.item_code, '') != '' and i.stock_qty > 0 and p.is_return = 0""",
 		(tuple(ds_hd),), as_dict=True)
@@ -296,7 +297,7 @@ def _gia_cua(ds_hd):
 	for r in nay:
 		t = lan_truoc(r, cu)
 		if t:
-			ra.append({"hoa_don": r.parent, "mon": r.item_name, "dvt": r.stock_uom, "sl": flt(r.stock_qty), "gia": flt(r.base_net_amount) / flt(r.stock_qty),
+			ra.append({"dong": r.dong, "mon": r.item_name, "dvt": r.stock_uom, "sl": flt(r.stock_qty), "gia": flt(r.base_net_amount) / flt(r.stock_qty),
 				"gia_truoc": flt(t.base_net_amount) / flt(t.stock_qty), "ngay_truoc": t.posting_date})
 	return ra
 
