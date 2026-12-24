@@ -10,8 +10,10 @@ Luật:
   - Món xuất dưới 4 ngày trong 28 ngày là món ít dùng: bếp tự xin, máy không đoán.
   - Tồn tối thiểu = lượng dùng một ngày x (số ngày nhà cung cấp giao + số ngày dự phòng).
     Dưới mức đó thì mua đủ dùng thêm "số ngày mua đủ dùng".
+  - Hàng tươi, mau hỏng (ô Hạn sử dụng trên món): không trữ quá nửa hạn dùng.
   - Trần tiền: giá trị hàng dự kiến nằm ở Kho tổng lúc hàng về. Vượt trần thì hoãn món chưa
-    gấp; món sẽ hết trước khi hàng về thì luôn mua.
+    gấp; món sẽ hết trước khi hàng về thì luôn mua. Máy chỉ soạn mỗi sáng một lần, nên món
+    chờ tới sáng mai mới đặt là trễ cũng tính là gấp.
 
 Thay cho viec_tu_dong.goi_y_mua: bản đó tính cả kho bếp, coi hàng chuyển sang bếp là đã dùng
 hết, xin cả bao bì, đồ in và đòi người gửi duyệt nháp.
@@ -31,6 +33,7 @@ NGAY_CHO_MAC_DINH = 5
 NGAY_CHO_TOI_DA = 21
 SO_NGAY_DO_GIAO = 120
 SO_NGAY_NGHI = 3
+NHIP_NGAY = 1
 NHOM_NVL = ("Nguyên vật liệu Thô", "Nguyên vật liệu Sonneto")
 EPS = 0.0001
 
@@ -55,6 +58,22 @@ def ngay_cho_hang(cac_lan):
 	return min(max(ds[len(ds) // 2], 1), NGAY_CHO_TOI_DA)
 
 
+def theo_han(du_phong, du_dung, han):
+	"""(ngày dự phòng, ngày mua đủ dùng) sau khi xét hạn dùng của món. THUẦN.
+
+	Trái cây hạn 7 ngày mà mua đủ 7 ngày cộng 3 ngày dự phòng là bỏ. han trống hay 0 là chưa khai."""
+	du_phong, du_dung, han = cint(du_phong), cint(du_dung), cint(han)
+	if han <= 0:
+		return du_phong, du_dung
+	du_phong = min(du_phong, max(han // 4, 1))
+	return du_phong, min(du_dung, max(han // 2, du_phong + 1))
+
+
+def _gap(m):
+	"""Món phải mua sáng nay: chờ lượt soạn sáng mai thì hết trước khi hàng về. THUẦN."""
+	return flt(m["con_ngay"]) <= flt(m["cho"]) + NHIP_NGAY
+
+
 def can_mua(co, dung, cho, du_phong, du_dung):
 	"""(tồn tối thiểu, số cần mua) theo đơn vị kho. THUẦN.
 
@@ -77,8 +96,8 @@ def chia_tran(mon, gia_tri_nen, tran):
 	mon: [{ma, tien, con_ngay, cho}]. Món hết trước khi hàng về luôn mua, rồi tới món còn ít
 	ngày nhất. tran trống hay 0 là không đặt trần."""
 	mua, hoan, tong = [], [], flt(gia_tri_nen)
-	for m in sorted(mon or [], key=lambda x: (flt(x["con_ngay"]) > flt(x["cho"]), flt(x["con_ngay"]), x["ma"])):
-		gap = flt(m["con_ngay"]) <= flt(m["cho"])
+	for m in sorted(mon or [], key=lambda x: (not _gap(x), flt(x["con_ngay"]), x["ma"])):
+		gap = _gap(m)
 		if gap or flt(tran) <= 0 or tong + flt(m["tien"]) <= flt(tran) + EPS:
 			mua.append(dict(m, gap=1 if gap else 0))
 			tong += flt(m["tien"])
@@ -146,14 +165,14 @@ def tinh(du_phong=3, du_dung=7, tran=0, kho=None):
 	"""Tồn tối thiểu và hàng cần mua của Kho tổng.
 
 	Trả {mua, hoan, gia_tri, du_kien, tran}: mua, hoan là danh sách món kèm số gói mua."""
-	from vagabond import duyet_ycmh, gia_mua
+	from vagabond import duyet_ycmh, gia_mua, gom_mua
 	from vagabond.hang_duoc_mua import ma_chung_cua
 	from vagabond.kho_san_xuat import KHO_GOC
 
 	kho, hom_nay = kho or KHO_GOC, getdate(nowdate())
 	rong = {"mua": [], "hoan": [], "gia_tri": 0, "du_kien": 0, "tran": flt(tran)}
 	mon = {i.name: i for i in frappe.get_all("Item", filters={"item_group": ["in", _nhom()], "is_stock_item": 1},
-		fields=["name", "item_name", "stock_uom", "purchase_uom", "disabled", "is_purchase_item", "vgb_hang_can"],
+		fields=["name", "item_name", "stock_uom", "purchase_uom", "disabled", "is_purchase_item", "vgb_hang_can", "shelf_life_in_days"],
 		limit_page_length=0)}
 	if not mon:
 		return rong
@@ -163,6 +182,11 @@ def tinh(du_phong=3, du_dung=7, tran=0, kho=None):
 	xuat, giao, xin = _xuat(kho, ma, hom_nay), _cho_giao(ma, hom_nay), _bep_dang_xin(kho, ma)
 	bc = duyet_ycmh.boi_canh_hang(ma, kho=kho)
 	gia = gia_mua.gia_kho(ma)
+	# Chỉ tính yêu cầu mua còn hiện ở Gom yêu cầu mua. Phiếu cũ đã duyệt mà đơn mua lập tay không
+	# nối phiếu thì treo mãi: đếm cả chúng là món nào cũng tưởng đang chờ mua.
+	cho_gom = {}
+	for d in gom_mua.dong_cho_gom(ma):
+		cho_gom[d["ma"]] = cho_gom.get(d["ma"], 0) + flt(d["xin"])
 	# Mã theo hãng đã gom thì mọi con số về mã chung; khác đơn vị kho thì không cộng được, để riêng.
 	ve = {c: d for c, d in ma_chung_cua(ma).items() if d in mon and mon[c].stock_uom == mon[d].stock_uom}
 	gop = {}
@@ -172,7 +196,7 @@ def tinh(du_phong=3, du_dung=7, tran=0, kho=None):
 		g["ton"] += max(flt(b.get("actual_qty")), 0)
 		g["tien"] += max(flt(b.get("stock_value")), 0)
 		# Đang chờ về gồm đơn mua chưa giao và yêu cầu mua chưa lên đơn: không xin trùng.
-		g["cho_ve"] += flt(c.get("cho_ve")) + flt(c.get("cho_duyet"))
+		g["cho_ve"] += flt(c.get("cho_ve")) + cho_gom.get(m, 0)
 		g["xin"] += xin.get(m, 0)
 		g["giao"] += giao.get(m, [])
 		for n, s in xuat.get(m, {}).items():
@@ -190,7 +214,7 @@ def tinh(du_phong=3, du_dung=7, tran=0, kho=None):
 		nen += max(co - dung * cho, 0) * gia_ton
 		if i.disabled or not i.is_purchase_item or m in nghi:
 			continue
-		toi_thieu, sl = can_mua(co, dung, cho, du_phong, du_dung)
+		toi_thieu, sl = can_mua(co, dung, cho, *theo_han(du_phong, du_dung, i.shelf_life_in_days))
 		if sl <= EPS:
 			continue
 		dvt, hs = i.stock_uom, 1.0
@@ -204,14 +228,17 @@ def tinh(du_phong=3, du_dung=7, tran=0, kho=None):
 	return {"mua": mua, "hoan": hoan, "gia_tri": round(sum(g["tien"] for g in gop.values())), "du_kien": du_kien, "tran": flt(tran)}
 
 
-def don_phieu_cu():
+def don_phieu_cu(chi=None):
 	"""Huỷ phiếu máy soạn chưa ai đụng tới, để số hôm nay thay số cũ.
 
-	Chỉ phiếu mang dấu Máy soạn, chưa dòng nào có người duyệt hay lên đơn (kể cả đơn nháp)."""
+	Chỉ phiếu mang dấu Máy soạn, chưa dòng nào có người duyệt hay lên đơn (kể cả đơn nháp).
+	`chi`: chỉ xét các phiếu này (ca kiểm truyền vào để không đụng phiếu thật)."""
 	from vagabond.viec_tu_dong import loc_may_soan
 
 	bo = []
 	for ten in frappe.get_all("Material Request", filters=loc_may_soan(docstatus=1, status="Pending"), pluck="name", limit_page_length=0):
+		if chi is not None and ten not in chi:
+			continue
 		d = frappe.get_doc("Material Request", ten, for_update=True)
 		if d.docstatus != 1 or any((r.get("nguoi_duyet_dong") or "").strip() or flt(r.ordered_qty) for r in d.items):
 			continue

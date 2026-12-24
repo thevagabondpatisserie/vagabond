@@ -2066,10 +2066,9 @@ function vclMo(x) {
   /* v706 rà đường lùi: mở phiếu từ Việc cần làm là một nấc mới, Back về lại Việc cần làm. */
   if (l === 'de_nghi_chi') return go(function () { return ttnbCt(x.ma); });
   if (l === 'hoan_tien') return go(function () { return htChiTiet(x.ma); });
-  /* Ba nhanh them 25/08/2026, deu la viec DA CO man tren app ma man Viec
+  /* Hai nhanh them 25/08/2026, deu la viec DA CO man tren app ma man Viec
      can lam van day nguoi ta sang may tinh:
        tang_qua   may chu da sinh viec tu v305 nhung chua co duong mo
-       ycmh       da co scrDuyetYcXem tu lau
        ho_so_tt   da co scrHoSoTTView tu lau
      Mo phieu tang qua theo dung cach man CRM tu mo: dat tq.form roi go. */
   /* v839: dòng "Đợt tặng quà hết hạn, chưa đóng" (la_dot) mở màn đợt để đóng, không mở phiếu. */

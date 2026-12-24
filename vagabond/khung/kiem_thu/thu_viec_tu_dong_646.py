@@ -629,7 +629,7 @@ def _vai_thu_mua():
 	dung("thu mua thấy Gom", vcl.thay_duoc("gom_mua", {"Purchase User"}))
 	la("kho không thấy Gom", vcl.thay_duoc("gom_mua", {"Stock User"}), False)
 	for bo in ("ycmh", "ycmh_nhap"):
-		dung("không còn loại %s" % bo, bo not in vcl.VAI)
+		dung("không còn loại %s" % bo, bo not in vcl.MA_TRAN)
 
 
 @ca("v646 màn Gom yêu cầu mua: chạy thật mã app, số gõ thắng số máy, chốt gửi đúng mã món và số")

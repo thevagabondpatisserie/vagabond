@@ -174,6 +174,18 @@
     (`lich_tu_chay._can_bang`). Ca người phụ trách xếp tay không bị đụng.
   - Ca chốt: `thu_tu_lo_lich_953`, `thu_can_bang_lich_1008` (khung), `thu_lich_tu_chay_955` (bench).
 
+- **QT-41. Thu mua chủ động trữ hàng, bếp không phải đặt.** Anh Việt chốt 24/12/2026 (v1019).
+  - Tồn tối thiểu của nguyên liệu ở Kho tổng tính ở MỘT nơi, `ton_toi_thieu.tinh`: lượng Kho tổng xuất một ngày x
+    (số ngày nhà cung cấp giao + số ngày dự phòng). Không đọc định mức công thức. Hàng tươi
+    không trữ quá nửa hạn sử dụng khai trên món. Mã theo hãng cộng về mã chung.
+  - Dưới mức thì phiếu yêu cầu mua mang dấu Máy soạn vào thẳng Gom yêu cầu mua. Hệ thống KHÔNG tự lập đơn mua:
+    chỉ Thu mua bấm Chốt đơn mới có đơn.
+  - Trần tiền tồn Kho tổng đặt trong Cài đặt tự động hoá, không ghi số trong mã. Vượt trần thì hoãn món chưa gấp,
+    món sẽ hết trước khi hàng về vẫn mua.
+  - Kho tổng còn đủ thì lúc gửi yêu cầu mua, đề nghị xin chuyển kho thay cho mua.
+  - Chỉ một màn cho yêu cầu mua: Gom yêu cầu mua. Tính năng thay việc cũ thì bỏ luôn đường cũ.
+  - Ca chốt: `thu_ton_toi_thieu_1019` (khung và bench).
+
 - **Phí giao thu của khách trên đơn Pancake đọc ở một hàm** `gia_pancake.phi_thu_khach` (v1010).
   Đơn đánh dấu miễn phí giao thì bằng 0 dù ô phí giao còn số. Ca chốt: `thu_the_pancake_1004`.
 - **Khách còn nợ bao nhiêu trên đơn Pancake đọc ở một hàm** `gia_pancake.con_phai_thu` (anh Việt 24/12/2026,
