@@ -128,10 +128,40 @@ def _dau():
 	dung("người khác duyệt lại", "Tải lại" in str(_ghi("a", "2026-12-24 08:59:00", "a|2026-12-20 08:00:00")))
 
 
+@ca("v1022 mua nhiều đợt CỔNG CHẶN: phần còn lại trừ đúng lượng đã nằm trong đơn mua, kể cả nháp, đúng đơn vị; chốt thêm thì cộng dồn số duyệt")
+def _nhieu_dot():
+	def con(sl_duyet, len_don, nguoi="a@b", qty=10, cf=1000):
+		return gm.con_cho_gom({"qty": qty, "sl_duyet": sl_duyet, "cf": cf, "nguoi_duyet": nguoi}, len_don)
+	la("duyệt 10 Kg, đơn 4 Kg", con(10, 4000), 6000.0)
+	la("chưa ai duyệt thì theo số xin", con(0, 4000, nguoi=""), 6000.0)
+	la("duyệt 0 không phải là chưa duyệt", con(0, 0), 0.0)
+	la("đủ, dư, lẻ do làm tròn", (con(10, 10000), con(10, 12000), con(1.234567, 1234)), (0.0, 0.0, 0.0))
+	la("duyệt thêm quá số xin", con(12, 10000), 2000.0)
+
+	class _D(dict):
+		__getattr__ = dict.get
+		__setattr__ = dict.__setitem__
+
+	def ghi(them, len_don, da_xac_nhan=0):
+		r = _D(name="r1", qty=10, ordered_qty=da_xac_nhan, conversion_factor=1000, item_code="BO", item_name="Bơ giả", nguoi_duyet_dong="a", duyet_luc="2026-12-20 08:00:00", sl_duyet=10)
+		d = um.Mock(items=[r])
+		from vagabond import duyet_ycmh as dy
+		with um.patch.object(gm.frappe, "get_doc", lambda *a, **k: d), um.patch.object(dy, "_ghi_vet", lambda *a: None):
+			try:
+				gm._ghi_duyet({"P1": {"r1": them}}, "tm@x", "2026-12-24 09:00:00", "Đủ rồi", {"r1": "a|2026-12-20 08:00:00"}, {"r1": len_don})
+				return r.sl_duyet, r.ly_do_duyet, r.trang_thai_cung_ung
+			except Exception as e:
+				return str(e)
+	la("đơn trước còn nháp 4 Kg, chốt thêm 6 Kg", ghi(6000, 4000), (10, None, None))
+	la("đơn trước đã xác nhận, chốt thêm 5 Kg", ghi(5000, 4000, 4000), (9, None, None))
+	la("từ chối phần còn lại: giữ phần đã mua, có lý do", ghi(0, 4000, 4000), (4, "Đủ rồi", None))
+	dung("vừa có đơn mua khác xác nhận", "Tải lại" in str(ghi(6000, 0, 4000)))
+
+
 @ca("v1022 dòng đã duyệt ở màn cũ CỔNG CHẶN: chỉ ẩn khi đơn lập tay cùng món, cùng kho, lập sau lúc duyệt, đủ lượng; một đơn không ẩn hai phiếu")
 def _dat_tay():
 	def dg(ten, luc, sl=2, cf=1000, kho="K1", ma="BO"):
-		return {"ten": ten, "ma": ma, "kho": kho, "duyet_luc": "2026-12-%02d 08:00:00" % luc, "sl_duyet": sl, "ordered_qty": 0, "cf": cf}
+		return {"ten": ten, "ma": ma, "kho": kho, "duyet_luc": "2026-12-%02d 08:00:00" % luc, "xin": sl * cf}
 
 	def po(luc, sl, kho="K1", ma="BO"):
 		return {"ma": ma, "kho": kho, "luc": "2026-12-%02d 09:00:00" % luc, "sl": sl}

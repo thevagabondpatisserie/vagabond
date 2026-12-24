@@ -165,21 +165,20 @@ def _bep_dang_xin(kho, cac_ma):
 		group by mri.item_code""", {"kho": kho, "ma": tuple(cac_ma), "tu": add_days(nowdate(), -SO_NGAY_GAN)}, as_dict=True)}
 
 
-def _don_nhap(kho, cac_ma, dang_gom):
+def _don_nhap(kho, cac_ma):
 	"""Lượng nằm trong đơn mua NHÁP về kho này. Chốt đơn mà chưa xác nhận được (thiếu giá, thiếu ngày)
 	thì đơn nằm nháp, dòng xin đã rời Gom: không đếm ở đây là sáng sau soạn trùng.
 
-	Bỏ đơn nối về dòng còn hiện ở Gom (`dang_gom`) vì đã đếm ở đó, bỏ đơn nháp quá lâu không ai xác nhận."""
+	Dòng còn hiện ở Gom chỉ mang phần CHƯA nằm trong đơn nháp nên không đếm hai lần. Bỏ đơn nháp quá lâu không ai xác nhận."""
 	from vagabond.gom_mua import SO_NGAY_DA_DUYET
 
 	ra = {}
-	for r in frappe.db.sql("""select poi.item_code as ma, poi.material_request_item as dong, poi.qty * poi.conversion_factor as sl
+	for r in frappe.db.sql("""select poi.item_code as ma, poi.qty * poi.conversion_factor as sl
 			from `tabPurchase Order Item` poi join `tabPurchase Order` po on po.name = poi.parent
 			where po.docstatus = 0 and coalesce(po.vgb_huy, 0) = 0 and po.creation >= %(tu)s and poi.item_code in %(ma)s
 				and coalesce(nullif(poi.warehouse, ''), %(kho)s) = %(kho)s""", {"kho": kho, "ma": tuple(cac_ma),
 			"tu": add_days(nowdate(), -SO_NGAY_DA_DUYET)}, as_dict=True):
-		if (r.dong or "") not in dang_gom:
-			ra[r.ma] = ra.get(r.ma, 0) + flt(r.sl)
+		ra[r.ma] = ra.get(r.ma, 0) + flt(r.sl)
 	return ra
 
 
@@ -188,7 +187,7 @@ def _vua_tu_choi(cac_ma):
 	return {r[0] for r in frappe.db.sql("""select distinct mri.item_code from `tabMaterial Request Item` mri
 			join `tabMaterial Request` mr on mr.name = mri.parent
 		where mr.docstatus = 1 and mr.vgb_may_soan = 1 and mri.item_code in %(ma)s and mri.duyet_luc >= %(tu)s
-			and coalesce(mri.nguoi_duyet_dong, '') != '' and coalesce(mri.sl_duyet, 0) <= 0""",
+			and coalesce(mri.nguoi_duyet_dong, '') != '' and (coalesce(mri.sl_duyet, 0) <= 0 or coalesce(mri.ly_do_duyet, '') != '')""",
 		{"ma": tuple(cac_ma), "tu": add_days(nowdate(), -SO_NGAY_NGHI)})}
 
 
@@ -216,7 +215,7 @@ def tinh(du_phong=3, du_dung=7, tran=0, kho=None):
 	# Chỉ tính yêu cầu mua còn hiện ở Gom yêu cầu mua. Phiếu cũ đã duyệt mà đơn mua lập tay không
 	# nối phiếu thì treo mãi: đếm cả chúng là món nào cũng tưởng đang chờ mua.
 	dang_gom = gom_mua.dong_cho_gom(ma)
-	cho_gom = _don_nhap(kho, ma, {d["ten"] for d in dang_gom})
+	cho_gom = _don_nhap(kho, ma)
 	for d in dang_gom:
 		if (d.get("kho") or kho) == kho:
 			cho_gom[d["ma"]] = cho_gom.get(d["ma"], 0) + flt(d["xin"])

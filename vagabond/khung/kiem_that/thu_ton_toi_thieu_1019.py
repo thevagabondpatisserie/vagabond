@@ -160,6 +160,35 @@ def _cho_ve():
 	la("đơn tay đủ lượng thì thôi", [x for x in gom_mua.dong_cho_gom([w.mon]) if x["kho"] == w.kho], [])
 
 
+@ca("v1022 thật CỔNG CHẶN: duyệt 1000 mới đặt một phần thì phần còn lại vẫn ở Gom, đơn nháp cũng trừ, hàng về một phần không làm mất; chốt nốt đúng số, đơn vị mua khác đơn vị kho")
+def _nhieu_dot():
+	w = _dung()
+	goc = _so_sach()
+	yc = _xin(w, 1000, duyet=1)
+
+	def gom():
+		return [flt(x["xin"]) for x in gom_mua.dong_cho_gom([w.mon])]
+	_don(w, 300, yc=yc, gui=0)
+	la("đơn nháp 300", gom(), [700.0])
+	la("trữ hàng đếm nháp 300 và chờ gom 700 một lần", _tinh(w)["mua"], [])
+	b = _don(w, 100, yc=yc)
+	la("thêm đơn xác nhận 100", (gom(), flt(frappe.db.get_value("Material Request Item", yc.items[0].name, "ordered_qty"))), ([600.0], 100.0))
+	# Hàng của đơn b về đủ, phiếu xin chuyển trạng thái nhận một phần.
+	frappe.db.set_value("Material Request", yc.name, "status", "Partially Received", update_modified=False)
+	la("hàng về một phần vẫn còn chờ gom", gom(), [600.0])
+	r = gom_mua.chot("", json.dumps([{"ma": w.mon, "sl": 600, "ncc": w.a}]), w.a)
+	nen._DA_TAO.extend(("Purchase Order", x) for x in r["cac_don"])
+	la("chốt nốt: đơn 600, số duyệt vẫn 1000", (flt(frappe.db.get_value("Purchase Order Item", {"parent": r["don"]}, "stock_qty")),
+		flt(frappe.db.get_value("Material Request Item", yc.items[0].name, "sl_duyet"))), (600.0, 1000.0))
+	la("hết chờ gom", gom(), [])
+	# Dòng xin theo đơn vị lớn: ordered_qty của ERPNext theo đơn vị kho, số xin theo đơn vị lớn.
+	frappe.db.sql("update `tabMaterial Request Item` set qty = 1, conversion_factor = 1000, sl_duyet = 1 where name = %s", yc.items[0].name)
+	frappe.db.set_value("Purchase Order", r["don"], "vgb_huy", 1, update_modified=False)
+	frappe.db.set_value("Material Request Item", yc.items[0].name, "ordered_qty", 100, update_modified=False)
+	la("1 đơn vị lớn = 1000, đã đặt 400", (gom(), b.docstatus), ([600.0], 1))
+	la("không ghi sổ cái, sổ kho", _so_sach(), goc)
+
+
 @ca("v1022 thật CỔNG CHẶN: chốt mà đơn mua chưa xác nhận được, còn nháp, thì sáng sau không soạn trùng; bỏ đơn nháp thì phiếu hiện lại ở Gom")
 def _nhap():
 	w = _dung()
