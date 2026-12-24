@@ -192,8 +192,8 @@ Các câu máy báo khi nối phiếu và cách gỡ.
 | Lệch so với hoá đơn điện tử của nhà cung cấp | Bấm [[Dựng lại theo hoá đơn điện tử]] nếu có nút |
 | Hoá đơn ... đang bật "Cập nhật tồn kho" | Nhờ kế toán tắt ô [[desk:Cập nhật kho]] trên Desk rồi nối lại |
 | Không thấy phiếu nhập kho nào | Hàng chưa nhập kho hoặc phiếu còn nháp: nhập kho trước |
-| Một dòng hoá đơn ứng với nhiều mã trên phiếu nhập | Bấm [[Tách thành ... dòng và nối phiếu]]. Xem mục Hoá đơn gộp nhiều mã vào một dòng |
-| Có dòng "Phí khác theo hoá đơn, không chịu thuế" mà hoá đơn gốc không có phí | Bấm nối phiếu lại, hoặc mở tờ nháp trên Desk rồi [[desk:Lưu]]: hệ thống lấy lại đơn giá trên hoá đơn và bỏ dòng đó. Hoá đơn có phí thật (vé máy bay) thì dòng phí được giữ |
+| Một dòng hoá đơn ứng với nhiều mã trên phiếu nhập | Xem mục Hoá đơn gộp nhiều mã vào một dòng |
+| Có dòng "Phí khác theo hoá đơn" mà hoá đơn gốc không có phí | Nối phiếu lại là dòng đó tự hết. Phí thật thì giữ |
 | Chỉ kế toán mới ghi sổ hoá đơn mua được | Thu mua bấm [[Chỉ nối phiếu]], kế toán ghi sổ sau |
 
 **Lưu ý**
