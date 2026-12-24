@@ -1552,7 +1552,7 @@ def cau_thieu_nvl(ten_lenh, thieu, kho):
 		" (%s)" % d["ghi"] if d.get("ghi") else "") for d in ds[:4]]
 	if len(ds) > 4:
 		dong.append("+%d món khác" % (len(ds) - 4))
-	# v1015: phiếu lấy hộp, túi ở kho nhận bánh còn nguyên liệu ở kho bếp, nên `kho` có thể là
+	# v1019: phiếu lấy hộp, túi ở kho nhận bánh còn nguyên liệu ở kho bếp, nên `kho` có thể là
 	# danh sách các kho đang thiếu.
 	cac = [kho] if isinstance(kho, str) or kho is None else list(kho)
 	ten = " và ".join(t for t in (tin_kho.ten_kho(k) for k in cac if k) if t)

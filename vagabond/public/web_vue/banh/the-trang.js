@@ -8,7 +8,7 @@
    về /mon/<bánh> cho Google, máy tìm kiếm mở thẳng link vẫn đọc đúng thẻ đó.
 
    theCuaMan THUẦN (ca node hanh_vi/chia_se_tim_mon_980.mjs). */
-import {linkChiaSe, chuanMan} from './duong-sach.js';
+import {linkChiaSe, chuanMan, MAN_HOM_NAY} from './duong-sach.js';
 
 const TIEM = 'The Vagabond Pâtisserie';
 const TRAN_TD = 65, SAN_MT = 70, TRAN_MT = 155;
@@ -41,6 +41,8 @@ export function theCuaMan(man, x, t) {
   if (ten && d.loai === 'tuyen_dung') return {man: m, image: d.anh || '', title: tieuDe(t('seo_td_tuyen_ct', 'Tuyển {ten} · The Vagabond Pâtisserie', thay), ten),
     description: moTa(t('seo_mt_tuyen_ct', 'The Vagabond Pâtisserie tuyển {ten}, làm việc tại {noi}. Gửi hồ sơ trực tuyến trong 3 phút.', thay), d.moTa)};
   if (ten && d.loai === 'muc') return {man: m, image: d.anh || '', title: tieuDe(ten + ' · ' + TIEM, ten), description: gon(d.moTa) ? moTa(moTaChung, d.moTa) : moTaChung};
+  if (m === MAN_HOM_NAY) return {man: m, image: '', title: t('seo_td_hom_nay', 'Bánh có sẵn hôm nay · The Vagabond Pâtisserie'),
+    description: t('seo_mt_hom_nay', 'Bánh sinh nhật, entremet có sẵn hôm nay tại The Vagabond Pâtisserie, trung tâm Sài Gòn. Chọn bánh, đặt ngay trên web, nhận tại tiệm hoặc giao tận nơi.')};
   if (m === '/dat-truoc') return {man: m, image: '', title: t('seo_td_dat_truoc', 'Đặt bánh trước · The Vagabond Pâtisserie'),
     description: t('seo_mt_dat_truoc', 'Đặt trước bánh sinh nhật, entremet của The Vagabond Pâtisserie: chọn ngày và khung giờ nhận, nhận tại tiệm ở trung tâm Sài Gòn hoặc giao tận nơi.')};
   if (m === '/uu-dai') return {man: m, image: '', title: t('seo_td_uu_dai', 'Ưu đãi · The Vagabond Pâtisserie'),

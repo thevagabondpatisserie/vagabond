@@ -12,10 +12,15 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1015
+## v1019
 - Hộp, túi trong công thức bánh trừ ở kho nhận bánh
 Mới: Bánh nhập thẳng kho Sales thì hộp, túi trong công thức trừ ở kho Sales lúc Bếp hoàn tất lệnh, Bếp không phải xoá tay dòng bao bì. | Hộp, túi trong công thức bánh trừ ở kho nhận bánh
 Việc Bếp / Kho: Kho chuyển hộp, túi từ Kho tổng 307 sang kho Sales trước ngày làm bánh; Bếp hoàn tất lệnh, không xoá dòng hộp, túi nữa. | Hộp, túi trong công thức bánh trừ ở kho nhận bánh
+
+## v1017
+- Gửi link từng mục trên web đặt bánh
+Mới: Mục Bánh ổ hôm nay có link riêng thevagabondpatisserie.com/banh-co-san-hom-nay; mở link mục nào trên web cũng vào thẳng mục đó, không còn dừng ở banner đầu trang. | Gửi link từng mục trên web đặt bánh
+Việc Sales / Quầy: Khách hỏi hôm nay còn bánh gì thì gửi link thevagabondpatisserie.com/banh-co-san-hom-nay. | Gửi link từng mục trên web đặt bánh
 
 ## v1013
 - Mua bao bì: đặt theo bộ, lời dặn nhà cung cấp, hạn đặt
