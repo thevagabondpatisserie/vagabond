@@ -234,6 +234,10 @@ VAI_SUA = {"System Manager", "Manufacturing Manager", "Giám đốc", "AP Giám 
 VAI_XEM = VAI_SUA | {"Manufacturing User", "Stock User", "Bộ phận đặt hàng"}
 
 
+# Hạn dùng, bảo quản nhập từ tờ giấy, chờ bếp trưởng soát (JSON của an_toan_mon.chuan_hoa).
+O_GIAY = "an_toan_giay"
+
+
 def _vai_sua():
 	from vagabond.vai_cua_hang import VAI_QLCT
 
@@ -296,7 +300,108 @@ def chi_tiet(name=None, ma_mon=None):
 	d["tong_phut"] = tong_thoi_gian(d.get("tg_chuan_bi"), d.get("tg_lam"), d.get("tg_nghi"))
 	d["mau_in"] = MAU_IN
 	_them_an_toan(d)
+	_them_cho_soat(d)
+	d["lech_ct"] = _lech_cong_thuc(d)
 	return d
+
+
+def _them_cho_soat(d):
+	"""Hạn dùng, bảo quản nhập từ tờ giấy còn chờ bếp trưởng soát: màn hiện bản nháp đó kèm số
+	tem đang in, tem chưa đổi cho tới khi bếp trưởng xác nhận lúc bấm Lưu (Codex #969)."""
+	from vagabond import an_toan_mon as at
+
+	giay = d.pop(O_GIAY, None)
+	d["cho_soat"] = None
+	if not giay or not d.get("an_toan"):
+		return
+	cu = d["an_toan"]["tt"]
+	d["cho_soat"] = {"gio": cu["chang"].get("chinh"), "bao_quan": at.chu_tem_bao_quan(cu, d["an_toan"].get("bao_quan_cu"))}
+	d["an_toan"]["tt"] = at.doc_o(giay)
+
+
+def _cong_thuc_cua(ma_mon, bom=None):
+	"""{bom, me, dvt, dong} của công thức đang dùng (hoặc đúng bản bom). None khi món chưa có."""
+	bom = bom or frappe.db.get_value("BOM", {"item": ma_mon, "is_default": 1, "is_active": 1, "docstatus": 1}, "name")
+	if not bom:
+		return None
+	b = frappe.get_doc("BOM", bom)
+	return {"bom": b.name, "ma": b.item, "me": b.quantity, "dvt": b.uom, "dong": [
+		{"ma": i.item_code, "ten": i.item_name, "sl": i.qty, "dvt": i.uom, "note": i.get("custom_note") or ""} for i in b.items]}
+
+
+def _lech_cong_thuc(d):
+	"""Dòng định lượng đã lưu lệch tỷ lệ công thức đang dùng. Không so được thì rỗng, không chặn gì."""
+	from vagabond.me_lon import he_so_me, lech_ty_le
+
+	if not d.get("dinh_luong"):
+		return []
+	ct = _cong_thuc_cua(d.get("ma_mon"))
+	try:
+		return lech_ty_le(d["dinh_luong"], ct["dong"], he_so_me(d.get("me_chuan"), d.get("dvt_me"), ct["me"], ct["dvt"])) if ct else []
+	except ValueError:
+		return []
+
+
+@frappe.whitelist()
+def nap_cong_thuc(ma_mon, me_chuan=None, dvt_me=None):
+	"""Định lượng từ công thức đang dùng, đã nhân theo Mẻ chuẩn. Chỉ đọc.
+
+	Chưa ghi Mẻ chuẩn thì lấy đúng mẻ của công thức. Khác họ đơn vị thì báo lỗi, không đoán."""
+	_vai_sua()
+	from vagabond.me_lon import he_so_me, nhan_dong
+
+	ct = _cong_thuc_cua(ma_mon)
+	if not ct:
+		frappe.throw("Món này chưa có công thức nào đang dùng để nạp.")
+	if me_chuan in (None, "", 0, "0"):
+		me_chuan, dvt_me = ct["me"], ct["dvt"]
+	try:
+		k = he_so_me(me_chuan, dvt_me, ct["me"], ct["dvt"])
+	except ValueError as e:
+		frappe.throw(str(e))
+	return {"bom": ct["bom"], "me_chuan": me_chuan, "dvt_me": dvt_me, "me_ct": ct["me"], "dvt_ct": ct["dvt"],
+		"he_so": round(k, 4), "dong": nhan_dong(ct["dong"], k)}
+
+
+@frappe.whitelist()
+def nhap_tu_giay(ma_mon, to, luu=0):
+	"""Nhập tờ giấy Hướng dẫn chế biến đã đọc từ ảnh. Gói `to` theo nhap_to_giay.py.
+
+	luu=0: chỉ kiểm, trả các ô thiếu và dòng lệch. luu=1: đủ ô mới ghi thành bản Nháp. Hạn dùng,
+	bảo quản nằm chờ trên bản Nháp, KHÔNG ghi lên Món nên tem không đổi. Không ghi đè hướng dẫn
+	đã có nội dung: người đọc ảnh không được xoá công bếp trưởng đã soạn."""
+	_vai_sua()
+	import json as _json
+
+	from vagabond.nhap_to_giay import soat_to
+
+	if isinstance(to, str):
+		try:
+			to = _json.loads(to)
+		except ValueError:
+			frappe.throw("Dữ liệu tờ giấy không đọc được.")
+	if not isinstance(to, dict):
+		frappe.throw("Dữ liệu tờ giấy không đọc được.")
+	ct = _cong_thuc_cua(ma_mon)
+	if not ct:
+		frappe.throw("Món này chưa có công thức đang dùng. Đề xuất công thức trước rồi nhập hướng dẫn.")
+	kq = soat_to(to, ct)
+	ra = {"thieu": kq["thieu"], "lech": kq["lech"], "da_luu": 0}
+	if kq["thieu"] or not frappe.utils.cint(luu):
+		return ra
+	ten = frappe.db.get_value(DT, {"ma_mon": ma_mon}, "name", for_update=True)
+	doc = frappe.get_doc(DT, ten) if ten else frappe.new_doc(DT)
+	if ten and (doc.trang_thai != "Nháp" or doc.buoc or doc.dinh_luong or doc.tieu_chi):
+		frappe.throw("Món này đã có hướng dẫn trên app (%s). Mở bản đó sửa thẳng, máy không ghi đè từ tờ giấy." % doc.trang_thai)
+	if not ten:
+		doc.ma_mon = ma_mon
+		doc.nguoi_soan, doc.ngay_soan = frappe.session.user, now_datetime()
+	doc.update(kq["huong_dan"])
+	doc.set(O_GIAY, _json.dumps(kq["an_toan"], ensure_ascii=False, sort_keys=True))
+	doc.phien_ban = int(doc.phien_ban or 0) + 1
+	doc.flags.ignore_permissions = True
+	doc.save(ignore_permissions=True)
+	return dict(ra, da_luu=1, name=doc.name)
 
 
 def _them_an_toan(d):
@@ -362,9 +467,13 @@ def luu(du_lieu=None):
 						frappe.throw(str(e))
 				doc.append(bang, dong)
 
-	# Phần an toàn ghi lên hồ sơ Món qua cửa duy nhất của an_toan_mon.
+	# Phần an toàn ghi lên hồ sơ Món qua cửa duy nhất của an_toan_mon. Bản đọc từ tờ giấy thì
+	# phải có người soát với tờ rồi mới được lên tem (màn hỏi lại và gửi da_soat_giay).
 	if "an_toan" in du_lieu and du_lieu.get("an_toan") is not None:
+		if doc.get(O_GIAY) and not du_lieu.get("da_soat_giay"):
+			frappe.throw("Hạn dùng, bảo quản của món này nhập từ tờ giấy, chưa ai soát. Tải lại màn, đối chiếu với tờ rồi lưu.")
 		at.ghi_mon(ma_mon, du_lieu.get("an_toan"))
+		doc.set(O_GIAY, None)
 
 	# Chuyen sang "Dang dung" thi moi soi du thieu. Con nhap do dang thi
 	# cu luu, bep truong go dan tren dien thoai.
@@ -381,7 +490,7 @@ def luu(du_lieu=None):
 	doc.flags.ignore_permissions = True
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
-	return {"ok": 1, "name": doc.name, "phien_ban": doc.phien_ban}
+	return {"ok": 1, "name": doc.name, "phien_ban": doc.phien_ban, "lech_ct": _lech_cong_thuc(doc.as_dict())}
 
 
 def _con_khop(doc):

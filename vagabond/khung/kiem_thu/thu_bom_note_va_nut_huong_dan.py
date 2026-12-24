@@ -125,7 +125,8 @@ def _():
 def _():
 	dung("cửa chi_tiet kéo ô ra", 'd.get("custom_note")' in MA_CT)
 	dung("màn app hiện Note trên dòng nguyên liệu", "m.note" in MA_BOM)
-	dung("nạp từ công thức mang Note sang ghi chú", "ghi_chu: m.note" in MA_MAN)
+	from vagabond.me_lon import nhan_dong
+	la("nạp từ công thức mang Note sang ghi chú", nhan_dong([{"ma": "A", "sl": 1, "note": "lòng trắng"}], 2)[0]["ghi_chu"], "lòng trắng")
 
 
 # ------------------------------------------------ danh sách trên Desk

@@ -14,11 +14,19 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v1004
 - Đơn Pancake cà thẻ: ghi mã chuẩn chi để máy tự điền
-- Thu tiền đơn web khách trả tại quầy
-Mới: Thẻ Thu tại quầy nhận mọi đơn Pancake (Zalo, Instagram, Facebook), không chỉ đơn web. | Thu tiền đơn web khách trả tại quầy
-Việc Sales / Quầy: Khách của Sales trả tiền tại quầy thì quầy mở Đơn giao của quầy, thẻ Thu tại quầy, bấm Thu ở đúng đơn. | Thu tiền đơn web khách trả tại quầy
+- Khách của Sales trả tiền tại quầy
+Mới: Thẻ Thu tại quầy nhận mọi đơn Pancake (Zalo, Instagram, Facebook), không chỉ đơn web. | Khách của Sales trả tiền tại quầy
+Việc Sales / Quầy: Khách của Sales trả tiền tại quầy thì quầy mở Đơn giao của quầy, thẻ Thu tại quầy, bấm Thu ở đúng đơn. | Khách của Sales trả tiền tại quầy
 Mới: Đơn Pancake cà thẻ có ghi mcc kèm mã chuẩn chi trong ghi chú thì ERP tự điền Thẻ - ShinhanBank và mã. | Đơn Pancake cà thẻ: ghi mã chuẩn chi để máy tự điền
 Việc Sales / Quầy: Cà thẻ xong, ghi vào ghi chú đơn Pancake: mcc rồi mã chuẩn chi 6 ký tự trên bill. | Đơn Pancake cà thẻ: ghi mã chuẩn chi để máy tự điền
+
+## v1002
+- Tờ giấy Hướng dẫn chế biến
+- Soạn hướng dẫn chế biến
+- In giấy cho bếp
+Mới: In giấy cho bếp có tờ Hướng dẫn chế biến in sẵn nguyên liệu, mỗi món ghi một lần theo mẻ lớn, ô nào chưa ghi thì bị trả lại. | Tờ giấy Hướng dẫn chế biến
+Mới: Nạp từ công thức tự nhân theo Mẻ chuẩn và chỉ dòng lệch tỷ lệ công thức. | Soạn hướng dẫn chế biến
+Việc Bếp / Kho: Bếp trưởng in tờ cho món chưa có hướng dẫn, cân mẻ lớn rồi ghi, ký, chụp đủ các mặt gửi quản lý; nhập xong thì đối chiếu trên app và bấm Đã soát, lưu. | Tờ giấy Hướng dẫn chế biến
 
 ## v1001
 - Chức danh trong từng bộ phận

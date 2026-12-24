@@ -208,3 +208,17 @@ def _():
 	with patch.object(q, "da_thu_theo_don", return_value={"900001": 540000.0}), patch.object(frappe, "get_all", lambda *a, **k: []):
 		kq = hd.tien_cac_don(ds)
 	la("chip", [kq[k]["ma"] for k in ("D1", "D2")], ["da_tra", "khi_nhan"])
+
+
+@ca("v1004 Quản lý đơn đặt trước: đơn quầy đã thu thì Cần thu khi giao về 0, đơn khác giữ nguyên")
+def _():
+	from vagabond import so_don
+
+	def dong(ma):
+		return so_don.t.dong("tay", ma, "2026-12-24", "Khách Giả", [], pancake_id=ma, tien=540000, thu=540000)
+	import inspect
+	src = inspect.getsource(so_don.danh_sach)
+	dung("trừ trước khi chốt số cần thu", 0 < src.index("_bo_thu_quay(") < src.index("chot_thu("))
+	with patch.object(q, "da_thu_theo_don", return_value={"900001": 540000.0}):
+		rows = so_don._bo_thu_quay([dong("900001"), dong("900002")])
+	la("cần thu", [so_don.t.chot_thu(r)["thu"] for r in rows], [0, 540000])

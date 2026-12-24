@@ -298,6 +298,17 @@ def _thu(ten, ham, an):
 	return []
 
 
+def _bo_thu_quay(rows):
+	"""v1004: quầy đã thu hộ thì không còn thu khi giao (Vận đơn cũng trừ, nhưng chậm một nhịp đồng bộ)."""
+	from vagabond import thu_ho_quay
+
+	quay = _thu("pancake", lambda: thu_ho_quay.da_thu_theo_don([r.get("pancake_id") for r in rows]), []) or {}
+	for r in rows:
+		if r.get("thu") and quay.get(str(r.get("pancake_id") or "").upper()):
+			r["thu"] = 0
+	return rows
+
+
 @frappe.whitelist()
 def danh_sach(tu=None, den=None):
 	"""Mọi đơn có ngày nhận trong khoảng, mọi nguồn, kèm điểm bán đã suy ra.
@@ -328,13 +339,7 @@ def danh_sach(tu=None, den=None):
 		rows += _thu("dat_truoc", lambda: _doc_tkr(tu, den, ds_diem), an)
 	if _co_quyen(_quyen_si()):
 		rows += _thu("si", lambda: _doc_si(tu, den), an)
-	# v1004: quầy đã thu hộ thì không còn thu khi giao (Vận đơn cũng trừ, nhưng chậm một nhịp đồng bộ).
-	from vagabond import thu_ho_quay
-
-	quay = _thu("pancake", lambda: thu_ho_quay.da_thu_theo_don([r.get("pancake_id") for r in rows]), an) or {}
-	for r in rows:
-		if r.get("thu") and quay.get(str(r.get("pancake_id") or "").upper()):
-			r["thu"] = 0
+	rows = _bo_thu_quay(rows)
 	rows = [t.chot_thu(r) for r in rows]
 	for r in rows:
 		r["tre"] = 1 if t.tre_giao(r, hom_nay) else 0

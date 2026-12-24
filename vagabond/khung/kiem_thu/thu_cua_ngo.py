@@ -645,7 +645,7 @@ CUA_NGO = {
 	"ke_hoach_mua.py": ["luu_du_ban", "luu_hao", "nhap_excel", "tao_yeu_cau_mua", "xem", "xuat_excel"],
 	# v859 phiếu Đề xuất công thức: tải tệp mẫu, đọc tệp Excel thành dữ liệu phiếu (không lưu).
 	"de_xuat_cong_thuc_excel.py": ["doc_excel", "mau_excel"],
-	"giay_bep.py": ["danh_sach_btp", "tep_in", "tom_tat_ycsx", "tep_ycsx", "tep_can_me_chon"],
+	"giay_bep.py": ["danh_sach_btp", "danh_sach_mon_huong_dan", "tep_in", "tom_tat_ycsx", "tep_ycsx", "tep_can_me_chon"],
 	"in_bep.py": ["lay", "bao", "danh_sach", "in_lai", "luu_may", "in_thu", "tao_khoa"],
 	# v880 chụp trang sổ công thức: lưu ảnh vào phiếu nháp rồi máy đọc nền; đọc lại khi lỗi.
 	"doc_so_cong_thuc.py": ["doc_anh", "doc_lai"],
@@ -928,8 +928,8 @@ CUA_NGO = {
 	"tro_ly_so_tay.py": ["doc_so_tay"],
 	# Huong dan che bien di kem moi BOM (them 25/08/2026, v301).
 	"huong_dan_che_bien.py": [
-		"chi_tiet", "danh_sach", "lay_ban_chep", "luu", "luu_nhan_nl", "nguon_chep",
-		"soat_cong_thuc_da_doi",
+		"chi_tiet", "danh_sach", "lay_ban_chep", "luu", "luu_nhan_nl", "nap_cong_thuc", "nguon_chep",
+		"nhap_tu_giay", "soat_cong_thuc_da_doi",
 	],
 	# Mang B2B va Tiec, lam theo don khong dinh muc (them 25/08/2026).
 	# `xuat_nvl` va `huy_xuat_nvl` GHI THANG vao so kho va so cai, nen

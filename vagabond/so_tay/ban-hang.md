@@ -3442,25 +3442,22 @@ Chỉ đơn chat lên thẳng ERP (mã VGB hoặc CHT) sửa được ở đây.
 - Hai người cùng sửa: người lưu sau được báo mở lại đơn.
 
 ## Thu tiền đơn web khách trả tại quầy
-Từ khoá: thu hộ, đơn web trả tại quầy, đơn Zalo trả tại quầy, đơn Instagram, đơn Sales, khách đặt web trả tiền mặt, quẹt thẻ đơn web, D1 giữ tiền, lệch ca Sales, chưa chọn phương thức thanh toán
+Từ khoá: thu hộ, đơn web trả tại quầy, khách đặt web trả tiền mặt, quẹt thẻ đơn web, D1 giữ tiền, lệch ca Sales
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Thu ngân quầy | Bán hàng > Đơn giao của quầy, thẻ Thu tại quầy | [[Thu ... tại quầy]] |
 
-Khách đặt bánh trên web hoặc đặt với Sales (Zalo, Instagram, Facebook) rồi đưa tiền mặt hoặc quẹt thẻ ở quầy. Đơn vẫn của Sales, quầy chỉ cầm tiền hộ. Bấm thu trên màn này thì tiền vào két quầy ở màn Chốt ca, ca Sales không còn bị báo thiếu, hoá đơn Sales tự mang đúng cách khách trả.
+Khách tới quầy, đặt bánh trên web (để được ưu đãi đơn đầu) rồi đưa tiền mặt hoặc quẹt thẻ ở quầy. Đơn vẫn của Sales, quầy chỉ cầm tiền hộ. Bấm thu trên màn này thì tiền vào két quầy ở màn Chốt ca, ca Sales không còn bị báo thiếu, hoá đơn Sales tự mang đúng cách khách trả.
 
 **Các bước**
 1. Mở ca ở màn Tính tiền nếu quầy chưa mở.
 2. Mở Đơn giao của quầy, thẻ [[Thu tại quầy]]. Đơn khách vừa đặt nằm ở chip [[Đặt 24 giờ qua]]; đơn cũ hơn thì gõ mã DW hoặc số Pancake rồi bấm [[Tìm đơn ... ngoài khoảng ngày]].
 3. Bấm [[Thu ... tại quầy]] ở đúng đơn, chọn [[Tiền mặt]] hoặc nút quẹt thẻ (ví dụ "Quẹt ShinhanBank"). Quẹt thẻ thì gõ mã chuẩn chi 6 ký tự trên bill.
 4. Bấm [[Đã nhận ...]]. Nhóm Sales nhận tin đơn đã được quầy thu hộ; đơn web thì trang đơn của khách chuyển sang Đã thanh toán.
-5. Đơn hiện chip [[Sales ghi trả]]: Sales đã ghi tiền mặt hoặc cà thẻ trên Pancake. Chỉ bấm [[Quầy đã nhận ...]] khi chính quầy đã cầm khoản đó.
 
 **Lưu ý**
 - Không lên lại món ở màn Tính tiền cho đơn này: hoá đơn là của Sales.
-- Khách cọc trước rồi trả nốt ở quầy: quầy thu phần còn lại, Sales chọn phương thức trên hoá đơn.
-- Số còn thu trên Pancake không tự đổi. Màn Vận đơn đã trừ khoản quầy thu, nhân viên giao hàng thu theo Vận đơn.
 - Bấm nhầm đơn thì quản lý cửa hàng, quản lý Sales hoặc kế toán bấm [[Gỡ khoản thu bấm nhầm]] khi ca của quầy còn mở.
 
 **Vì sao bị chặn**
@@ -3469,8 +3466,26 @@ Khách đặt bánh trên web hoặc đặt với Sales (Zalo, Instagram, Facebo
 | Quầy chưa mở ca | Mở ca ở màn Tính tiền rồi thu |
 | Số tiền trên màn đã cũ | Bấm [[Tải lại]], khách có thể vừa trả online |
 | Khách đã trả online đủ | Không thu thêm |
-| Pancake chưa trả dữ liệu | Chờ một phút rồi bấm [[Tải lại]]. Đơn web vẫn thu được |
 | Hoá đơn của đơn này đã ghi sổ | Báo Sales đổi phương thức trên hoá đơn |
+
+## Khách của Sales trả tiền tại quầy
+Từ khoá: đơn Zalo trả tại quầy, đơn Instagram, đơn Facebook, đơn Pancake trả tại quầy, thu hộ Sales, chưa chọn phương thức thanh toán
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân quầy | Bán hàng > Đơn giao của quầy, thẻ Thu tại quầy | [[Thu ... tại quầy]] |
+
+Khách đặt với Sales (Zalo, Instagram, Facebook) rồi trả tiền mặt hoặc quẹt thẻ ở quầy. Tiền vào ca của quầy, hoá đơn Sales tự mang đúng cách khách trả.
+
+**Các bước**
+1. Mở thẻ [[Thu tại quầy]], gõ số đơn Pancake vào ô tìm. Đơn cũ hơn khoảng ngày đang xem thì bấm [[Tìm đơn ... ngoài khoảng ngày]].
+2. Bấm [[Thu ... tại quầy]], chọn cách trả, quẹt thẻ thì gõ mã chuẩn chi, rồi bấm [[Đã nhận ...]].
+3. Đơn có chip [[Sales ghi trả]]: Sales đã ghi tiền mặt hoặc cà thẻ trên Pancake. Chỉ bấm [[Quầy đã nhận ...]] khi chính quầy đã cầm khoản đó.
+
+**Lưu ý**
+- Khách cọc trước rồi trả nốt ở quầy: quầy thu phần còn lại, Sales chọn phương thức trên hoá đơn.
+- Số còn thu trên Pancake không tự đổi. Nhân viên giao hàng thu theo màn Vận đơn, đã trừ khoản quầy thu.
+- Máy báo Pancake chưa trả dữ liệu: chờ một phút rồi bấm [[Tải lại]]. Đơn web vẫn thu được.
 
 ## Cà thẻ tại quầy cho bill còn nợ
 Từ khoá: thu nợ, bill còn nợ, khách trả nợ bằng thẻ, Pay Bill, POS thu nợ
