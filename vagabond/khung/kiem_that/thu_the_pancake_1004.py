@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1004: đơn Pancake cà thẻ có mã chuẩn chi, miễn phí giao, đi trọn từ nhịp đồng bộ tới sổ cái.
+"""v1007: đơn Pancake cà thẻ có mã chuẩn chi, miễn phí giao, đi trọn từ nhịp đồng bộ tới sổ cái.
 
 Chạy ĐÚNG hàm đồng bộ và cửa ghi sổ trên một hoá đơn thử; đơn Pancake là dữ liệu giả của ca."""
 
@@ -21,7 +21,7 @@ def _dong_bo(hd, don):
 	hd.reload()
 
 
-@ca("v1004 site: đơn Pancake cà thẻ có mcc tự đủ phương thức, miễn phí giao không cộng phí, sổ cái đúng số")
+@ca("v1007 site: đơn Pancake cà thẻ có mcc tự đủ phương thức, miễn phí giao không cộng phí, sổ cái đúng số")
 def _():
 	hd = _hoa_don(False)
 	ma = "Z" + frappe.generate_hash(length=4).upper() + "7"

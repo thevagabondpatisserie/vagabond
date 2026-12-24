@@ -375,7 +375,7 @@ def tien_cac_don(ds, khoa=False):
 	if ma_pc:
 		from vagabond import thu_ho_quay
 
-		# v1004: khách trả tại quầy cho đơn lên từ chat.
+		# v1007: khách trả tại quầy cho đơn lên từ chat.
 		quay = thu_ho_quay.da_thu_theo_don(ma_pc)
 		if khoa:
 			# Codex #693: trong khoá phải đọc có khoá, không thì REPEATABLE READ trả ảnh chụp

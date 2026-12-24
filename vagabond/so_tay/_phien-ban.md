@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1004
+## v1007
 - Đơn Pancake cà thẻ: ghi mã chuẩn chi để máy tự điền
 - Khách của Sales trả tiền tại quầy
 - Đối soát tiền COD shipper nộp về
@@ -21,6 +21,10 @@ Mới: Thẻ Thu tại quầy nhận mọi đơn Pancake (Zalo, Instagram, Faceb
 Việc Sales / Quầy: Khách của Sales trả tiền tại quầy thì quầy mở Đơn giao của quầy, thẻ Thu tại quầy, bấm Thu ở đúng đơn. | Khách của Sales trả tiền tại quầy
 Mới: Đơn Pancake cà thẻ có ghi mcc kèm mã chuẩn chi trong ghi chú thì ERP tự điền Thẻ - ShinhanBank và mã. | Đơn Pancake cà thẻ: ghi mã chuẩn chi để máy tự điền
 Việc Sales / Quầy: Cà thẻ xong, ghi vào ghi chú đơn Pancake: mcc rồi mã chuẩn chi 6 ký tự trên bill. | Đơn Pancake cà thẻ: ghi mã chuẩn chi để máy tự điền
+
+## v1005
+- Xem lại tin Zalo trong Chuông thông báo
+Mới: Bot Zalo hết hạn mức tháng thì tin nhóm chuyển sang thông báo đẩy và chuông trong app; giám đốc được báo trước khi gần hết. | Xem lại tin Zalo trong Chuông thông báo
 
 ## v1002
 - Tờ giấy Hướng dẫn chế biến

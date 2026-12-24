@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1004 (anh Việt 24/12/2026): nhân viên giao hàng thu đúng số khách còn nợ.
+"""v1007 (anh Việt 24/12/2026): nhân viên giao hàng thu đúng số khách còn nợ.
 
 Khoản cọc từng bị trừ hai lần (`prepaid` đã gồm ô tiền từng kênh) khi đơn chưa có hoá đơn, bị bỏ quên khi
 hoá đơn còn nháp, và làm mất cả phần còn lại khi máy điền phương thức theo khoản cọc. Dữ liệu trong ca là giả."""
@@ -28,7 +28,7 @@ def _hd(pt="", may=0, ghi_so=0, no=540000):
 	return {"name": "HD-GIA", "docstatus": ghi_so, "grand_total": 540000, "outstanding_amount": no, "vgb_pt_thanh_toan": pt, "vgb_pt_do_may": may}
 
 
-@ca("v1004 khách còn nợ: khoản cọc trừ đúng một lần dù ghi ở ô nào, đơn giảm hết là 0, đơn sổ ERP đọc con_thu")
+@ca("v1007 khách còn nợ: khoản cọc trừ đúng một lần dù ghi ở ô nào, đơn giảm hết là 0, đơn sổ ERP đọc con_thu")
 def _():
 	for k in G.O_KENH:
 		la("cọc ở ô " + k, G.con_phai_thu(_don(**{"prepaid": 200000, k: 200000})), 340000.0)
@@ -41,7 +41,7 @@ def _():
 	la("sổ ERP", G.con_phai_thu(_don(so_don_erp=1, con_thu=120000, prepaid=0)), 120000.0)
 
 
-@ca("v1004 nhịp Vận đơn thu đúng phần còn lại ở mọi trạng thái hoá đơn: chạy thật, đơn mới và đơn đã có")
+@ca("v1007 nhịp Vận đơn thu đúng phần còn lại ở mọi trạng thái hoá đơn: chạy thật, đơn mới và đơn đã có")
 def _():
 	for ten, o, si, can in (
 		("cọc, chưa có hoá đơn", COC, None, 340000),
@@ -63,7 +63,7 @@ def _():
 			la(ten + ": đơn đã có", _dong_bo_van_don(_don(**o), 999, si), can)
 
 
-@ca("v1004 Pancake trả thiếu ô tiền thì giữ số đang có trên vận đơn, kể cả khi đã có hoá đơn")
+@ca("v1007 Pancake trả thiếu ô tiền thì giữ số đang có trên vận đơn, kể cả khi đã có hoá đơn")
 def _():
 	for co_si in (True, False):
 		moi = {"tien_thu_ho": 0}
@@ -74,7 +74,7 @@ def _():
 	la("đủ ô thì ghi", moi.get("tien_thu_ho"), 5)
 
 
-@ca("v1004 lập vận đơn tay từ hoá đơn: cùng phép với nhịp đồng bộ; hoá đơn hết nợ thì không thu cả tổng")
+@ca("v1007 lập vận đơn tay từ hoá đơn: cùng phép với nhịp đồng bộ; hoá đơn hết nợ thì không thu cả tổng")
 def _():
 	def tao(o, si, quay=None):
 		with patch.object(vd, "_pt_thu_tien_mat", _loai), patch.object(vd, "_quay_da_thu", lambda ds: quay or {}):
@@ -86,7 +86,7 @@ def _():
 	la("không có đơn Pancake, chuyển khoản", tao({}, _hd("Chuyển khoản")), 0.0)
 
 
-@ca("v1004 Đối soát COD và nút Đã nhận đủ cùng một số: phần còn lại của đơn cọc không bị xoá về 0, đơn trả sau vẫn về 0")
+@ca("v1007 Đối soát COD và nút Đã nhận đủ cùng một số: phần còn lại của đơn cọc không bị xoá về 0, đơn trả sau vẫn về 0")
 def _():
 	don = {"P1": (340000, _hd("Chuyển khoản", 1)), "P2": (540000, _hd("Chuyển khoản", 1)), "P3": (340000, _hd("Chuyển khoản")),
 		"P4": (540000, _hd("Tiền mặt")), "P5": (540000, _hd())}

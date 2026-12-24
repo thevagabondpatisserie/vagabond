@@ -1,4 +1,4 @@
-"""Khoản quầy thu hộ cho đơn Pancake hoặc sổ đơn ERP không có đơn web (v1004). Mọi đường ghi đi qua vagabond/thu_ho_pancake.py."""
+"""Khoản quầy thu hộ cho đơn Pancake hoặc sổ đơn ERP không có đơn web (v1007). Mọi đường ghi đi qua vagabond/thu_ho_pancake.py."""
 import frappe
 from frappe.model.document import Document
 

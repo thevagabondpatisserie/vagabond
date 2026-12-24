@@ -22,14 +22,14 @@ from vagabond import kenh_zalo as kz  # noqa: E402
 APP = "https://app.thevagabondpatisserie.com"
 
 
-def _tin(name, ma, noi_dung, luc, trang_thai="Đã gửi", luc_gui=None):
+def _tin(name, ma, noi_dung, luc, trang_thai="Đã gửi", luc_gui=None, loi=""):
 	"""luc là lúc tạo dòng sổ; luc_gui là lúc gửi thật (mặc định gửi ngay khi tạo)."""
 	return {"name": name, "ma_tin": ma, "noi_dung": noi_dung, "creation": luc, "trang_thai": trang_thai,
-		"luc_gui": luc_gui or luc}
+		"luc_gui": luc_gui or luc, "loi": loi}
 
 
 PHEP = {"in": lambda a, b: a in b, ">=": lambda a, b: a >= b, ">": lambda a, b: a > b,
-	"<": lambda a, b: a < b, "<=": lambda a, b: a <= b}
+	"<": lambda a, b: a < b, "<=": lambda a, b: a <= b, "like": lambda a, b: a.startswith(b.rstrip("%"))}
 
 
 def _loc(r, filters):
@@ -58,11 +58,11 @@ def _chay(ham, phong_ban, vai=(), da_xem="", viec=2, so=None, ts=None):
 	ghi = {}
 	luu = {"vgb_chuong_xem": da_xem}
 
-	def get_all(dt, filters=None, fields=None, order_by=None, limit_page_length=None):
+	def get_all(dt, filters=None, fields=None, order_by=None, limit_page_length=None, or_filters=None):
 		assert dt == "Vagabond Tin Kenh"
 		cot = order_by.split()[0]
 		assert order_by == cot + " desc" and cot + " as luc" in fields, (order_by, fields)
-		ra = [dict(r, luc=r[cot]) for r in (so or SO) if _loc(r, filters)]
+		ra = [dict(r, luc=r[cot]) for r in (so or SO) if _loc(r, filters) and (not or_filters or any(_loc(r, [f]) for f in or_filters))]
 		ra.sort(key=lambda r: r[cot], reverse=True)
 		return ra[:limit_page_length] if limit_page_length else ra
 
@@ -132,6 +132,9 @@ def _chi_tin_da_gui():
 		_tin("loi", "kt_du_lieu_hao_hut", "D\ngửi lỗi", "2026-10-28 06:00:00.000001", "Lỗi"),
 		_tin("cho", "kt_du_lieu_hao_hut", "E\nđang chờ", "2026-10-28 05:00:00.000001", "Chờ gửi"),
 		_tin("hoan", "kt_du_lieu_hao_hut", "F\nhoãn giờ im", "2026-10-28 04:00:00.000001", "Hoãn giờ im")]
+	het = _tin("het", "kt_du_lieu_hao_hut", "G\nbot hết hạn mức", "2026-10-28 03:00:00.000001", "Lỗi", loi="Zalo báo lỗi 429: Quota exceeded")
+	la("v1005: tin rớt vì bot hết hạn mức vẫn hiện", [x["ten"] for x in _chay("thong_bao", "Kế toán - TV", so=so + [het])[0]["ds"]], ["gui", "gop", "het"])
+	la("v1005: và vẫn đếm vào số đỏ", _chay("dem", "Kế toán - TV", so=so + [het], viec=0)[0]["tin"], 3)
 	la("màn chỉ có tin đã gửi", [x["ten"] for x in _chay("thong_bao", "Kế toán - TV", so=so)[0]["ds"]], ["gui", "gop"])
 	la("số đỏ chỉ đếm tin đã gửi", _chay("dem", "Kế toán - TV", so=so, viec=0)[0], {"viec": 0, "tin": 2, "tong": 2})
 

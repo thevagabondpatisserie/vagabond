@@ -155,7 +155,7 @@ def phi_thu_khach(o):
 	"""THUẦN: phí giao THU CỦA KHÁCH trên đơn Pancake. MỘT nguồn cho hoá đơn, mã QR và đối chiếu tổng.
 
 	Đơn đánh dấu miễn phí giao mà Pancake còn để số ở shipping_fee thì tổng khách trả bên Pancake KHÔNG gồm
-	số đó (v1004: hai đơn 23 và 24/12/2026 hoá đơn dư đúng bằng phí giao). Sổ đơn ERP tự cộng phí khi
+	số đó (v1007: hai đơn 23 và 24/12/2026 hoá đơn dư đúng bằng phí giao). Sổ đơn ERP tự cộng phí khi
 	tính tổng (so_don_erp_thuan.tinh_tien) nên giữ nguyên."""
 	o = o or {}
 	if o.get("is_free_shipping") and not o.get("so_don_erp"):
@@ -176,7 +176,7 @@ def tong_khach_tra(o):
 
 def da_tra(o):
 	"""THUẦN: khách đã trả bao nhiêu theo đơn. Không cộng `prepaid` với ô kênh: cộng là trừ hai lần
-	khoản cọc và nhân viên giao hàng thu thiếu khách (v1004)."""
+	khoản cọc và nhân viên giao hàng thu thiếu khách (v1007)."""
 	return max(_so(o.get("prepaid")), sum(max(0.0, _so(o.get(k))) for k in O_KENH))
 
 

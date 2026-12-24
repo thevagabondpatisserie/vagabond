@@ -650,6 +650,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_zalo_rieng_870, thu_nguoi_giu_930, thu_tin_ke_toan_940,
 	# v903 nối Zalo riêng bằng link bot gửi, không chép mã (anh Việt chọn 17/12/2026).
 	thu_zalo_noi_link_903,
+	# v1005 bot Zalo hết hạn mức tháng: tin nhóm sang thông báo đẩy và chuông app.
+	thu_han_muc_bot_1005,
 	# v858 hồ sơ APP trả trước NCC: gắn hoá đơn đến sau, ngày chi theo sao kê (chị Dung 16/12/2026).
 	thu_app_hd_sau_851,
 	# v859 Kế hoạch mua hàng bánh theo mùa, nhập công thức từ Excel (Thu mua đề xuất 16/12/2026).
@@ -735,9 +737,9 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v967 bot Zalo hỗ trợ nhân viên: đọc ảnh, trả lời theo sổ tay, chuyển giám đốc (anh Việt 22/12/2026).
 	thu_zalo_tro_ly_967,
 	thu_in_bep_948,
-	# v1004 đơn Pancake cà thẻ tự điền theo mcc, miễn phí giao không cộng phí (anh Việt 24/12/2026).
+	# v1007 đơn Pancake cà thẻ tự điền theo mcc, miễn phí giao không cộng phí (anh Việt 24/12/2026).
 	thu_the_pancake_1004,
-	# v1004 quầy thu hộ đơn Sales lên tay trên Pancake (anh Việt 24/12/2026).
+	# v1007 quầy thu hộ đơn Sales lên tay trên Pancake (anh Việt 24/12/2026).
 	thu_ho_pancake_1004,
 	thu_con_phai_thu_1004,
 )

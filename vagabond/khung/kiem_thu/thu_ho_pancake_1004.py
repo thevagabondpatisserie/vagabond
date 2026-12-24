@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1004 (anh Việt chọn 24/12/2026): thẻ Thu tại quầy nhận cả đơn Sales lên tay trên Pancake.
+"""v1007 (anh Việt chọn 24/12/2026): thẻ Thu tại quầy nhận cả đơn Sales lên tay trên Pancake.
 
 Trước bản này chỉ đơn web có chỗ ghi; khách đặt qua Zalo trả tại quầy thì đơn treo vì thiếu phương thức,
 két quầy thừa. Ca chốt: đọc đúng số phải thu, không thu hai lần, tiền vào đúng một két, hoá đơn mang đúng
@@ -38,7 +38,7 @@ def _thu(**k):
 		q.O_LUC: "2026-12-24 10:00:00"}, **k)
 
 
-@ca("v1004 số phải thu: theo ô còn thu của đơn; cọc trước chỉ thu phần còn lại; prepaid và ô kênh không cộng hai lần")
+@ca("v1007 số phải thu: theo ô còn thu của đơn; cọc trước chỉ thu phần còn lại; prepaid và ô kênh không cộng hai lần")
 def _():
 	la("chưa trả", P.trang_thai(_don(), None), (q.TT_CHUA, 540000.0))
 	la("cọc chuyển khoản", P.trang_thai(_don(prepaid=200000, transfer_money=200000, cod=340000), None), (q.TT_THIEU, 340000.0))
@@ -51,7 +51,7 @@ def _():
 	la("đơn sổ ERP đọc con_thu", P.trang_thai(_don(so_don_erp=1, cod=None, con_thu=100000), None), (q.TT_CHUA, 100000.0))
 
 
-@ca("v1004 Sales đã ghi tay tiền mặt, cà thẻ: quầy vẫn nhận được khoản đó; có giao dịch chứng minh hay tiền giao tận nơi thì không")
+@ca("v1007 Sales đã ghi tay tiền mặt, cà thẻ: quầy vẫn nhận được khoản đó; có giao dịch chứng minh hay tiền giao tận nơi thì không")
 def _():
 	the = {"prepaid": 540000, "charged_by_card": 540000, "cod": 0}
 	la("cà thẻ ghi tay", P.trang_thai(_don(**the), None), (q.TT_SALES, 540000.0))
@@ -62,7 +62,7 @@ def _():
 	la("tiền mặt, khách tự lấy", P.trang_thai(_don(status=3, received_at_shop=True, **mat), None), (q.TT_SALES, 540000.0))
 
 
-@ca("v1004 hoá đơn Sales mang cách quầy thu; quầy chỉ thu phần còn lại thì để Sales chọn; chưa thu thì không đụng")
+@ca("v1007 hoá đơn Sales mang cách quầy thu; quầy chỉ thu phần còn lại thì để Sales chọn; chưa thu thì không đụng")
 def _():
 	la("đủ", P.pt_hoa_don(_thu()), (THE, "12AB34"))
 	la("một phần", P.pt_hoa_don(_thu(**{q.O_SO: 340000})), ("", ""))
@@ -101,7 +101,7 @@ def _goi_thu(o, r, so, pt=THE, ma="12ab34", ghi=False):
 			return str(e), da
 
 
-@ca("v1004 cửa thu đơn Pancake: ghi đúng bảng, đúng số; chặn bấm hai lần, số cũ, đã ghi sổ, thiếu mã, đã chuyển khoản, đã huỷ")
+@ca("v1007 cửa thu đơn Pancake: ghi đúng bảng, đúng số; chặn bấm hai lần, số cũ, đã ghi sổ, thiếu mã, đã chuyển khoản, đã huỷ")
 def _():
 	trong = {"pancake_id": "900001", q.O_SO: 0}
 	kq, da = _goi_thu(_don(), trong, 540000)
@@ -125,7 +125,7 @@ def _():
 	dung("cà thẻ thiếu mã", "mã chuẩn chi" in str(cau) and not ghi)
 
 
-@ca("v1004 đơn Pancake có bản ghi đơn web thì khoản thu đi vào đơn web, không ghi hai nơi")
+@ca("v1007 đơn Pancake có bản ghi đơn web thì khoản thu đi vào đơn web, không ghi hai nơi")
 def _():
 	hoi = []
 	with patch.object(q, "_kiem_quyen"), patch.object(q, "_cac_diem", return_value=[{"ma": "QG", "ten": "Quầy giả"}]), \
@@ -140,7 +140,7 @@ def _():
 	la("mã trên màn", [P.ma_tu(x) for x in ("PC-900001", "pc-VGB2612E0001", "DW-2612-00001", "900001", "")], ["900001", "VGB2612E0001", "", "", ""])
 
 
-@ca("v1004 bất biến: ca quầy, phiếu nộp quỹ, ca Sales đều đọc cả hai bảng khoản thu hộ")
+@ca("v1007 bất biến: ca quầy, phiếu nộp quỹ, ca Sales đều đọc cả hai bảng khoản thu hộ")
 def _():
 	bang = {q.DT: [Doi(**{q.O_PT: "Tiền mặt", q.O_SO: 100000, q.O_LUC: "2026-12-24 09:00:00", "pancake_id": "1", "pancake_display_id": "1"})],
 		q.DT_PC: [Doi(**{q.O_PT: "Tiền mặt", q.O_SO: 540000, q.O_LUC: "2026-12-24 10:00:00", "pancake_id": "900001"})]}
@@ -196,7 +196,7 @@ def _dong_bo_van_don(o, cu=None, si=None, quay=None):
 	return tao[0] if cu is None else ghi.get("tien_thu_ho", cu)
 
 
-@ca("v1004 nhân viên giao hàng không thu lại khoản quầy đã thu, đơn tăng tiền thì thu đúng phần thêm: chạy thật nhịp Vận đơn, đơn mới và đơn cũ")
+@ca("v1007 nhân viên giao hàng không thu lại khoản quầy đã thu, đơn tăng tiền thì thu đúng phần thêm: chạy thật nhịp Vận đơn, đơn mới và đơn cũ")
 def _():
 	quay, the = {"900001": _khoan()}, {"900001": _khoan(pt=THE)}
 	tang = {"total_price_after_sub_discount": 640000, "cod": 640000}
@@ -225,7 +225,7 @@ def _():
 		la(ten + ": đơn đã có", _dong_bo_van_don(o, 999, si, thu), can)
 
 
-@ca("v1004 đọc khoản thu cho Vận đơn và các màn: cả hai bảng, bỏ đơn đã huỷ, đủ mốc đã trả")
+@ca("v1007 đọc khoản thu cho Vận đơn và các màn: cả hai bảng, bỏ đơn đã huỷ, đủ mốc đã trả")
 def _():
 	sql = []
 
@@ -241,7 +241,7 @@ def _():
 	dung("bỏ đơn web đã huỷ", any("Da huy" in c for c in sql))
 
 
-@ca("v1004 dòng trên màn: đủ tên, nguồn, giờ, món; Pancake hỏng thì đơn web vẫn hiện kèm câu báo")
+@ca("v1007 dòng trên màn: đủ tên, nguồn, giờ, món; Pancake hỏng thì đơn web vẫn hiện kèm câu báo")
 def _():
 	x = P.the_don(_don(), None, "2026-12-24 08:00:00", "2026-12-25 09:00:00", [{"ma_hang": "MG", "ten": "Bánh giả", "so_luong": 2}], {"MG": "/a.png"})
 	la("dòng", (x["ma"], x["pc"], x["ten"], x["nguoi_nhan"], x["cach_chon"], x["con"], x["tong"], x["nhan"], x["tu_lay"], x["mon"]),
@@ -274,7 +274,7 @@ process.stdout.write(JSON.stringify({ con: d.con, dem: d.sales_ghi, web: m[0].in
 """
 
 
-@ca("v1004 màn Thu tại quầy chạy thật trong node: đơn Sales có nút thu, khoản Sales đã ghi có nút riêng và không cộng vào Còn phải thu")
+@ca("v1007 màn Thu tại quầy chạy thật trong node: đơn Sales có nút thu, khoản Sales đã ghi có nút riêng và không cộng vào Còn phải thu")
 def _():
 	tep = os.path.join(GOC, "vagabond", "public", "js", "bep", "76-don-giao-quay.js")
 	r = subprocess.run(["node", "-e", "var TEP=%s, GON=%s;%s" % (json.dumps(tep), json.dumps(loc_gon_ma.ma()), _NODE)], capture_output=True, text=True, timeout=60)
@@ -282,7 +282,7 @@ def _():
 	la("màn", json.loads(r.stdout or "{}"), {"con": 540000, "dem": 1, "web": True, "thu": True, "nhan": True, "khong": True, "ma": [True, True], "can": [True, True, False]})
 
 
-@ca("v1004 Chat tư vấn: khách trả tại quầy hiện Đã trả; đơn tăng tiền sau đó thì chỉ Đã trả khi mã trả sau bù đủ")
+@ca("v1007 Chat tư vấn: khách trả tại quầy hiện Đã trả; đơn tăng tiền sau đó thì chỉ Đã trả khi mã trả sau bù đủ")
 def _():
 	from vagabond import hop_thu_don as hd
 
@@ -300,7 +300,7 @@ def _():
 	la("mã QR trả trước lúc quầy thu đã nằm trong mốc", chip(640000, [(100000, "2026-12-24 09:00:00")]), False)
 
 
-@ca("v1004 Quản lý đơn đặt trước chạy thật: Vận đơn là số cần thu hiện hành, đơn chưa có Vận đơn thì trừ khoản quầy đã thu")
+@ca("v1007 Quản lý đơn đặt trước chạy thật: Vận đơn là số cần thu hiện hành, đơn chưa có Vận đơn thì trừ khoản quầy đã thu")
 def _():
 	import copy
 

@@ -30660,7 +30660,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1004';
+var APPVER = '1007';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -94260,7 +94260,7 @@ async function dqBam(e) {
    quầy. Đơn vẫn của Sales, hoá đơn vẫn ở Sales Online; quầy chỉ cầm tiền hộ. Bấm Thu
    thì máy ghi khoản thu hộ lên đơn web: két quầy cộng đúng số đó ở màn Chốt ca, ca
    Sales dời phần đó ra ngoài két, hoá đơn Sales mang đúng cách quầy đã thu.
-   v1004 (anh Việt 24/12/2026): cả đơn Sales lên tay trên Pancake (Zalo, Instagram, Facebook).
+   v1007 (anh Việt 24/12/2026): cả đơn Sales lên tay trên Pancake (Zalo, Instagram, Facebook).
    Máy chủ: vagabond/thu_ho_quay.py, thu_ho_pancake.py. */
 var TDW = null, TDW_DIEM = '', TDW_LOI = '', TDW_TT = '', TDW_CACH = '', TDW_TIM = '', TDW_KHOANG = 'dat1', TDW_MA = '';
 var TDW_MAU = { chua_thu: ['#fef0c7', '#93370d'], thieu: ['#fdecec', '#9b1c1c'], sales_ghi: ['#fff7ed', '#9a3412'], quay_da_thu: ['#e9f8ef', '#0b7a3b'],

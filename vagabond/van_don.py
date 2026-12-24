@@ -522,7 +522,7 @@ def _cod_tu_don(o, si):
 	Bat duoc 13/08/2026: don chi Hau 700.000 va don Oshima 1.480.000 deu
 	hien trong doi soat COD du khach da chuyen khoan (Sales bao lai).
 
-	v1004 (anh Viet 24/12/2026): khach coc mot phan thi thu DUNG phan con lai. Truoc do khoan coc bi tru
+	v1007 (anh Viet 24/12/2026): khach coc mot phan thi thu DUNG phan con lai. Truoc do khoan coc bi tru
 	hai lan khi don chua co hoa don, hoa don nhap thi doi ca tong, con phuong thuc may tu dien theo khoan
 	coc thi thanh khong thu gi.
 	"""
@@ -789,7 +789,7 @@ def _giu_truong_thieu(o, moi, co_si):
 	if "tags" not in o:
 		for k in ("tag_gio", "buoi", "the_don", "goi_truoc", "chup_truoc"):
 			moi.pop(k, None)
-	# v1004: co hoa don cung tinh theo don, nen don thieu so tien thi giu so dang co.
+	# v1007: co hoa don cung tinh theo don, nen don thieu so tien thi giu so dang co.
 	if not (any(k in o for k in ("total_price_after_sub_discount", "total_price"))
 		and any(k in o for k in ("prepaid", "cash", "transfer_money", "charged_by_onepay",
 			"charged_by_card", "charged_by_momo", "charged_by_vnpay", "charged_by_qrpay"))):
@@ -997,7 +997,7 @@ def _keo_don_giao(c, k, dau, cuoi, loi):
 
 
 def _quay_da_thu(ds):
-	"""v1004: {mã đơn: khoản quầy đã thu hộ}, để nhân viên giao hàng không thu khách lần hai."""
+	"""v1007: {mã đơn: khoản quầy đã thu hộ}, để nhân viên giao hàng không thu khách lần hai."""
 	from vagabond import thu_ho_quay
 
 	return thu_ho_quay.da_thu_theo_don([o.get("id") for o in ds])

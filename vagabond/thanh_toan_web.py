@@ -449,7 +449,7 @@ def pt_hoa_don(pid, did, tong_nay=0):
 		# v801: quầy đã thu hộ thì phương thức theo cách quầy thu (tiền mặt, quẹt thẻ).
 		q = thq.pt_hoa_don(r)
 		if q is None and not r:
-			# v1004: đơn Sales lên tay (Zalo, Instagram) khách trả tại quầy.
+			# v1007: đơn Sales lên tay (Zalo, Instagram) khách trả tại quầy.
 			from vagabond import thu_ho_pancake
 
 			q = thu_ho_pancake.cho_hoa_don(pid, did, tong_nay)
