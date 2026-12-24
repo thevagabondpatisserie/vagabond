@@ -216,7 +216,7 @@ def _dong_hd(name):
 			"name", "idx", "item_code", "item_name", "qty", "rate", "amount",
 			"uom", "conversion_factor", "stock_uom", "stock_qty", "description",
 			"purchase_receipt", "pr_detail",
-			"vgb_mon_may_doan", "vgb_dvt_ncc", "ten_hang_ncc",
+			"vgb_mon_may_doan", "vgb_dvt_ncc", "ten_hang_ncc", "po_detail",
 		],
 		order_by="idx asc",
 		limit_page_length=0,
@@ -951,7 +951,9 @@ def goi_y_tach(dong, kho):
 			return abs(flt(r.get("rate")) - gia) <= gia * LECH_GIA_TACH
 
 		cua_ma = [r for r in con if ma and r["item_code"] == ma]
-		if not all(_gan_gia(r) for r in cua_ma):
+		# Người đã gắn một mã mà mã đó không có trên phiếu thì giữ mã của người,
+		# không thay bằng mấy mã khác chỉ vì số lượng và giá tình cờ khớp.
+		if (ma and not cua_ma) or not all(_gan_gia(r) for r in cua_ma):
 			continue
 		if any(dvt_mua.xet_don_vi(d.get("uom"), dvt_mua.he_so(d.get("conversion_factor")),
 			r.get("uom"), r["hs"]) == dvt_mua.DVT_LECH for r in cua_ma):

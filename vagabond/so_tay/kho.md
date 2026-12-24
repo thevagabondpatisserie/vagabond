@@ -231,13 +231,13 @@ Nhà cung cấp có khi gộp nhiều mã vào một dòng (ví dụ nến số 
 
 **Các bước**
 1. Mở tờ hoá đơn, chọn đúng phiếu nhập kho của lô hàng đó.
-2. Ở dòng gộp, xem phần "Hoá đơn gộp chung, phiếu nhập tách 3 mã": tên và số lượng từng mã.
+2. Ở dòng gộp, chạm "Hoá đơn gộp chung 3 mã của phiếu nhập, xem từng mã" để xem tên và số lượng.
 3. Bấm [[Tách thành 3 dòng và nối phiếu]], xem lại rồi bấm [[Tách và nối phiếu]].
 4. Kế toán ghi sổ như thường.
 
 **Lưu ý**
 - Đơn giá lấy theo hoá đơn, tổng tiền và thuế giữ nguyên. Phiếu nhập kho không đổi.
-- Nút chỉ hiện khi các mã trên phiếu cộng lại đúng bằng số lượng trên hoá đơn, cùng một đơn vị tính, đơn giá gần nhau và chỉ có một cách ghép.
+- Nút chỉ hiện khi các mã trên phiếu cộng lại đúng bằng số lượng trên hoá đơn, cùng một đơn vị tính, đơn giá gần nhau và chỉ có một cách ghép. Dòng đã gắn mã thì mã đó phải có trên phiếu.
 - Không thấy nút thì kiểm đã chọn đủ phiếu nhập chưa, và phiếu có bị hoá đơn khác lấy bớt lượng không.
 - Không sửa phiếu nhập kho đã ghi sổ để cho khớp hoá đơn.
 

@@ -10,7 +10,6 @@ Dữ liệu giả cùng dạng ca nến sinh nhật (12/2026):
 import json
 import os
 import subprocess
-from types import SimpleNamespace
 from unittest.mock import patch
 
 from vagabond import doi_chieu_mua as dc, dung_lai_hddt as dl, luong_hoa_don_goc as lg
@@ -68,12 +67,26 @@ def _goi_y_sai():
 		("dòng đã nối", [_dong(purchase_receipt="PX", pr_detail="X")], _nen()),
 		("mã của dòng còn đủ lượng", [_dong(qty=100)], _nen()),
 		("giá mã của dòng quá xa", [_dong()], [_r("R1", "NEN1", 100, 9000)] + _nen()[1:]),
+		("mã người đã gắn không có trên phiếu", [_dong(item_code="LYGIAY")], _nen()),
 		("hoá đơn âm", [_dong(qty=-200)], _nen()),
 		("dòng có đơn mua nguồn", [_dong(po_detail="PO1")], _nen()),
 		("hai dòng hoá đơn cùng nhận một nhóm", [_dong(item_code=""), _dong(name="D2", idx=2, item_code="")], _nen()),
 		("hai mã trên phiếu quá nhiều", [_dong()], _nen() + [_r("K%d" % i, "K%d" % i, 7) for i in range(11)]),
 	):
 		la(nhan, _goi_y(dong, phieu), {})
+
+
+@ca("v1011 (Codex #987): màn so sánh đọc đủ ô mà bước tách dùng, không mời bấm rồi từ chối")
+def _cung_truong():
+	doc = []
+	class _B:
+		def get_all(self, *a, **k):
+			doc.extend(k["fields"])
+			return []
+	with patch.object(dc, "frappe", _B()):
+		dc._dong_hd("PI")
+	can = {"idx", "item_code", "qty", "rate", "uom", "conversion_factor", "purchase_receipt", "po_detail"}
+	la("không thiếu ô nào", can - set(doc), set())
 
 
 def _to(*dong):
@@ -294,6 +307,8 @@ def _man():
 	la("chạy được", (r.returncode, r.stderr[:300]), (0, ""))
 	ra = json.loads(r.stdout)
 	dung("kể đủ ba mã", all("Nến số %d" % i in ra["so_sanh"] for i in range(3)) and "Tách thành 3 dòng" in ra["so_sanh"])
+	dung("nút đứng trước, danh sách mã thu gọn", ra["so_sanh"].index("data-dcmtach") < ra["so_sanh"].index("<details")
+		< ra["so_sanh"].index("Nến số 0"))
 	gui = [x["a"] for x in ra["api_args"] if x["m"].endswith("noi_phieu")]
 	la("một lần nối", len(gui), 1)
 	la("gửi đúng", json.loads(gui[0]["tach"]), [{"idx": 4, "pr": ["R1", "R0", "R2"]}])
