@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1019 Thu tiền ngay trong chi tiết vận đơn khách tự lấy (anh Việt 24/12/2026).
+"""v1022 Thu tiền ngay trong chi tiết vận đơn khách tự lấy (anh Việt 24/12/2026).
 
 Quầy trao bánh làm việc ở Vận đơn nên không thấy thẻ Thu tại quầy. Khối Tiền của đơn dùng lại đúng dữ
 liệu, nút và ô thu của thẻ đó. Mã trình duyệt chạy thật trong node, không dò chuỗi nguồn."""
@@ -44,7 +44,7 @@ def _chay(kich_ban):
 	return json.loads(r.stdout) if r.returncode == 0 else None
 
 
-@ca("v1019 khối tiền chỉ có ở đơn khách tự lấy có mã đơn, không ở đơn giao tận nơi, điều chuyển, đã huỷ")
+@ca("v1022 khối tiền chỉ có ở đơn khách tự lấy có mã đơn, không ở đơn giao tận nơi, điều chuyển, đã huỷ")
 def _():
 	k = _chay(r"""
 	k.co = [VD, { ma_don: '900001', kenh: 'Khách tự lấy' }, { ma_don: '900001', diem_pickup: 'QA', kenh: 'Ahamove' }, Object.assign({}, VD, { ma_don: 'VGB2612E0001' })].map(function (d) { return !!c.tdwVdCo(d); });
@@ -56,7 +56,7 @@ def _():
 		la("không có khối", k["khong"], [False] * 5)
 
 
-@ca("v1019 quầy thu ngay trên vận đơn: gọi đúng đơn, đúng quầy khách lấy, đúng số tiền, xong thì đọc lại và ẩn số thu hộ cũ")
+@ca("v1022 quầy thu ngay trên vận đơn: gọi đúng đơn, đúng quầy khách lấy, đúng số tiền, xong thì đọc lại và ẩn số thu hộ cũ")
 def _():
 	k = _chay(r"""
 	tra.danh_sach = kq([don({ ma: 'PC-900009', pc: '900009', con: 1 }), don()]); tra.thu = { ok: 1 };
@@ -75,7 +75,7 @@ def _():
 		la("đọc lại sau khi thu, hết nút thu", [k["lan"], k["sau"]], [3, [True] * 3])
 
 
-@ca("v1019 không thu trùng: đơn đã trả, quầy đã thu, đơn huỷ không có nút thu")
+@ca("v1022 không thu trùng: đơn đã trả, quầy đã thu, đơn huỷ không có nút thu")
 def _():
 	k = _chay(r"""
 	k.nut = [['da_tra_online', 'Đã trả online'], ['quay_da_thu', 'Quầy đã thu'], ['da_huy', 'Đã huỷ']].map(function (t) {
@@ -89,7 +89,7 @@ def _():
 		la("báo chưa mở ca đúng lúc", k["ca"], [False, True])
 
 
-@ca("v1019 tiền không vào nhầm ca: máy chủ trả quầy khác nơi lấy, hoặc chưa biết quầy, thì phải chọn quầy")
+@ca("v1022 tiền không vào nhầm ca: máy chủ trả quầy khác nơi lấy, hoặc chưa biết quầy, thì phải chọn quầy")
 def _():
 	k = _chay(r"""
 	tra.danh_sach = kq([don()]); k.ra = [];
@@ -104,7 +104,7 @@ def _():
 		dung("máy đang ở quầy nào thì thu vào quầy đó", k["may"])
 
 
-@ca("v1019 Pancake hỏng, không thấy đơn, lượt cũ về muộn: có câu báo, không hiện đơn khác, không ghi đè lượt mới")
+@ca("v1022 Pancake hỏng, không thấy đơn, lượt cũ về muộn: có câu báo, không hiện đơn khác, không ghi đè lượt mới")
 def _():
 	k = _chay(r"""
 	var o = new The(); tra.danh_sach = new Error('Mất mạng giả'); await c.tdwVdNap(o, VD); k.loi = [o.innerHTML.indexOf('Mất mạng giả') > 0, o.innerHTML.indexOf('data-tdwlai') > 0];
@@ -120,7 +120,7 @@ def _():
 		dung("lượt cũ không ghi đè", k["muon"])
 
 
-@ca("v1019 đơn lên bằng Tạo đơn (sổ đơn ERP) thu được như đơn Pancake, không hỏi mạng Pancake")
+@ca("v1022 đơn lên bằng Tạo đơn (sổ đơn ERP) thu được như đơn Pancake, không hỏi mạng Pancake")
 def _():
 	from unittest.mock import patch
 
@@ -188,7 +188,7 @@ def _web(ma="900777"):
 		"tien_banh": 100000, "pancake_id": ma, "pancake_display_id": ma, "snapshot": "{}", "vgb_kenh": ""}
 
 
-@ca("v1019 cửa danh_sach tìm đúng đơn của Tạo đơn dù hôm đó có đơn web khác, và tìm được đơn web nằm trong sổ đơn ERP")
+@ca("v1022 cửa danh_sach tìm đúng đơn của Tạo đơn dù hôm đó có đơn web khác, và tìm được đơn web nằm trong sổ đơn ERP")
 def _():
 	from vagabond import thu_ho_pancake as P
 	from vagabond.khung.kiem_thu.thu_ho_pancake_1004 import _don
@@ -203,7 +203,7 @@ def _():
 	la("đơn web cùng mã", [x["pc"] for x in goi(ma)["ds"]], [ma])
 
 
-@ca("v1019 đơn tăng tiền sau khi quầy thu: vẫn thấy phần khách còn trả, chip không xanh; chưa đọc được số lúc này thì giữ dòng thu hộ")
+@ca("v1022 đơn tăng tiền sau khi quầy thu: vẫn thấy phần khách còn trả, chip không xanh; chưa đọc được số lúc này thì giữ dòng thu hộ")
 def _():
 	from vagabond import thu_ho_pancake as P, thu_ho_quay as q
 	from vagabond.khung.kiem_thu.thu_ho_pancake_1004 import _don, _thu
@@ -229,7 +229,7 @@ def _():
 		la("câu còn thiếu, chip, dòng thu hộ cũ", k["ra"], [[True, True, "none"], [False, False, "none"], [False, False, ""]])
 
 
-@ca("v1019 hoá đơn nói khách hết nợ hoặc đã ghi sổ mà Pancake còn ghi nợ: không có nút thu, không cộng vào còn phải thu")
+@ca("v1022 hoá đơn nói khách hết nợ hoặc đã ghi sổ mà Pancake còn ghi nợ: không có nút thu, không cộng vào còn phải thu")
 def _():
 	from vagabond import thu_ho_pancake as P, thu_ho_quay as q
 	from vagabond.khung.kiem_thu.thu_ho_pancake_1004 import _don

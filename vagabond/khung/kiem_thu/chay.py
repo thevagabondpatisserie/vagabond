@@ -433,6 +433,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_quy_tac_ma_1004,
 	# v1013 thông tin mua bao bì, lời dặn, vướng lúc nhận hàng, tổng kết mùa (anh Việt 24/12/2026).
 	thu_bao_bi_1013,
+	# v1021 xin mua chỉ hiện mã chung; hãng được mua khi đặt, khi nhận (anh Việt 24/12/2026).
+	thu_hang_duoc_mua_1017,
 	# v994 thống nhất tên, bếp, kho mặc định mã bán thành phẩm (anh Việt 23/12/2026).
 	thu_ten_btp_994,
 	# v1009 Quầy D1, bếp và kho mặc định thành phẩm, chặn Kho tổng 307 (anh Việt 24/12/2026).
@@ -752,7 +754,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_the_pancake_1004,
 	# v1010 quầy thu hộ đơn Sales lên tay trên Pancake (anh Việt 24/12/2026).
 	thu_ho_pancake_1004,
-	thu_tien_khach_lay_1019,
+	thu_tien_khach_lay_1022,
 	thu_con_phai_thu_1004,
 )
 
