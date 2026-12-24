@@ -1,0 +1,186 @@
+/* v1013 thông tin mua bao bì: nạp NGUYÊN app_bep.js, mở đúng bốn màn thật, bấm đúng nút, đọc tham
+ * số app gửi máy chủ giả. Dữ liệu giả. In OK khi đạt.
+ *   node bao_bi_1013.js */
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
+const dom = require('./dom_gia.js');
+const qsa = dom.ElementGia.prototype.querySelectorAll;
+dom.ElementGia.prototype.querySelectorAll = function (q) {
+  try { return qsa.call(this, q); } catch (e) { if (/khong hieu/.test(e.message)) return []; throw e; }
+};
+async function nghi() { for (let i = 0; i < 80; i++) await Promise.resolve(); await new Promise(r => setImmediate(r)); }
+let src = fs.readFileSync(path.resolve(__dirname, '../../../public/js/app_bep.js'), 'utf8');
+const k = src.lastIndexOf('\n})();');
+const KICH = new vm.Script(src.slice(0, k) + '\nwindow.__k = { chay: function (c) { return eval(c); } };' + src.slice(k), { filename: 'app_bep.js' });
+const ban = x => JSON.parse(JSON.stringify(x));
+const bang = (a, b, c) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b), c);
+
+function app(tra) {
+  const tl = dom.taiLieuGia(), goi = []; let hen = {}, soHen = 0;
+  tl.addEventListener = () => {}; tl.readyState = 'loading';
+  if (!tl.head) tl.head = tl.createElement('head');
+  if (!tl.documentElement) tl.documentElement = tl.createElement('html');
+  const vgb = tl.createElement('div'); vgb.id = 'vgb'; tl.body.appendChild(vgb);
+  const kho = () => { const x = {}; return { getItem: i => (i in x ? x[i] : null), setItem: (i, v) => { x[i] = String(v); }, removeItem: i => { delete x[i]; }, key: i => Object.keys(x)[i] || null, get length() { return Object.keys(x).length; } }; };
+  const g = { console: { log() {}, warn() {}, error() {}, info() {} }, document: tl, navigator: { userAgent: 'node', onLine: true },
+    location: { href: 'https://app.x/bep', pathname: '/bep', hostname: 'app.x', search: '', hash: '', origin: 'https://app.x', replace() {}, reload() {} },
+    history: { pushState() {}, replaceState() {}, back() {}, state: null }, frappe: { session: { user: 'mua@vagabond.invalid' }, csrf_token: 'x' },
+    localStorage: kho(), sessionStorage: kho(), fetch: () => new Promise(() => {}), setTimeout: f => { hen[++soHen] = f; return soHen; }, clearTimeout: i => { delete hen[i]; },
+    setInterval: () => 0, clearInterval() {}, requestAnimationFrame: f => f(), matchMedia: () => ({ matches: false, addEventListener() {}, addListener() {} }),
+    addEventListener() {}, removeEventListener() {}, getComputedStyle: () => ({}), URL, URLSearchParams, Blob, Intl, TextEncoder };
+  g.window = g; g.self = g; g.__bao = []; g.__chon = [];
+  g.__api = (m, a) => { goi.push({ m, a: ban(a || {}) }); const r = tra[m]; return Promise.resolve(ban((typeof r === 'function' ? r(a) : r) || {})); };
+  vm.createContext(g); KICH.runInContext(g);
+  const chay = c => g.__k.chay(c);
+  chay('rawCall = function (m, a) { return window.__api(m, a); }; S.user = "mua@vagabond.invalid"; S.roles = ["System Manager"];' +
+    'toast = function (c) { window.__bao.push(String(c)); }; confirmSheet = function () { return Promise.resolve(true); }; chonSheet = confirmSheet;' +
+    'hoiChon = function (t, mo, ds) { var x = window.__chon.shift(); return Promise.resolve(x === undefined ? null : x); }; hoiNhap = function () { return Promise.resolve(window.__nhap); }; go = function () {};');
+  const tim = q => tl.body.querySelector(q);
+  return { g, chay, goi, tim, chu: () => String(tl.body.innerHTML),
+    bam: async q => { const e = tim(q); assert(e, 'không thấy ' + q); e.click(); await nghi(); },
+    go: async (q, v) => { const e = tim(q); assert(e, 'không thấy ' + q); e.value = v; e.dispatchEvent({ type: 'input', bubbles: true, target: e }); await nghi(); },
+    hen: async () => { const ds = Object.values(hen); hen = {}; ds.forEach(f => f()); await nghi(); },
+    cuoi: m => { const d = goi.filter(x => x.m === m); return d.length ? d[d.length - 1].a : null; } };
+}
+
+const CAI = { nhom: 'Bao bì', phan: ['Hộp lớn', 'Hộp con', 'Đế, khay', 'Túi', 'Thiệp, tem'], dong: ['Thùng riêng', 'Lồng sẵn cả bộ'],
+  bo_phan: [{ ma: 'Bếp Giả - TV', ten: 'Bếp Giả' }, { ma: 'Sales Giả - TV', ten: 'Sales Giả' }], bo: ['Hộp Tết 2026'] };
+const RIENG = 'Đóng thùng riêng, ghi tên hàng và số lượng ngoài thùng.';
+function mon(ma, ten, xin, bb, them) {
+  return Object.assign({ ma, ten, dvt: 'Cái', xin, mua: xin, gia: 1000, ton: 0, cho_ve: 0, thue: 8, ngay_can: '2099-01-20', hang: [], hang_chon: -1, phieu: [{ phieu: 'YC-1', bo_phan: '', xin, ngay: '2099-01-20' }],
+    dan: '', giao: '', lam_ngay: 0, it_nhat: 0, bb }, them);
+}
+const GOM = () => ({ so_phieu: 1, bao_bi: { cai: CAI, bo: { 'Hộp Tết 2027': [{ ma: 'LON', ten: 'Hộp lớn' }, { ma: 'CON', ten: 'Hộp con' }, { ma: 'DE', ten: 'Đế hộp con' }] } }, nhom: [
+  { ncc: 'NCC-A', ten_ncc: 'Bao bì Giả A', so_mon: 3, so_phieu: 1, vuong: [{ loai: 'Đóng chung, phải tách', lan: 3, ngay: '2026-12-12', ghi: 'Hộp và đế' }], mon: [
+    mon('LON', 'Hộp lớn Tết 2027', 500, { phan: 'Hộp lớn', bo: 'Hộp Tết 2027', so: 1 }, { dan: RIENG, giao: 'Sales Giả - TV', lam_ngay: 25, it_nhat: 800 }),
+    mon('CON', 'Hộp con Tết 2027', 2000, { phan: 'Hộp con', bo: 'Hộp Tết 2027', so: 4 }, { dan: RIENG, giao: 'Bếp Giả - TV' }),
+    mon('BOT', 'Bột mì giả', 7, null)] },
+  { ncc: 'NCC-B', ten_ncc: 'Nhà Giả B', so_mon: 1, so_phieu: 1, vuong: [], mon: [mon('DUONG', 'Đường giả', 5, null)] }] });
+
+async function gom() {
+  const a = app({ 'vagabond.gom_mua.ds': GOM(), 'vagabond.gom_mua.chot': { ghi_chu: 'xong', don: '' } });
+  await a.chay('scrGomMua()'); await nghi();
+  assert(/Kho từng báo với nhà cung cấp này[\s\S]*Đóng chung, phải tách · 3 lần, gần nhất 12\/12\/2026\. Hộp và đế/.test(a.chu()), 'vướng cũ dưới tên nhà cung cấp');
+  assert(/Chưa ai xin: Đế hộp con/.test(a.chu()), 'nhắc phần còn thiếu của bộ');
+  assert(/Đặt trước 26\/12/.test(a.chu()), 'ngày cần 20/01 trừ 25 ngày');
+  assert(/Ít nhất 800/.test(a.chu()), 'dưới mức đặt ít nhất');
+  assert(!a.tim('[data-gmdan="BOT"]'), 'món thường chưa có lời dặn thì không chiếm chỗ');
+  assert.strictEqual(a.tim('[data-gmbosl="0"]').value, '500');
+  /* Đặt theo bộ: 900 bộ ra 900 hộp lớn, 3.600 hộp con, ô số và chip đổi ngay. */
+  await a.go('[data-gmbosl="0"]', '900');
+  bang([a.tim('[data-gmsl="LON"]').value, a.tim('[data-gmsl="CON"]').value], ['900', '3.600']);
+  assert(!/Ít nhất 800/.test(a.tim('[data-gmchips="LON"]').innerHTML), 'đủ mức thì hết nhắc');
+  await a.go('[data-gmsl="CON"]', '100');
+  assert(/lệch số bộ/.test(a.tim('[data-gmbotrong="0"]').innerHTML), 'sửa lẻ một phần thì báo lệch');
+  await a.go('[data-gmbosl="0"]', '900');
+  /* Sửa lời dặn, đổi bộ phận nhận. */
+  await a.bam('[data-gmdan="CON"]');
+  await a.bam('[data-gmdmau="0"]');
+  await a.bam('[data-gmdmau="1"]');
+  a.g.__chon = ['Sales Giả - TV'];
+  await a.bam('[data-gmdgiao]');
+  await a.bam('[data-gmdok]');
+  bang(a.chay('SD_MAN.gom_mua.lay()').dan, { CON: { dan: 'Lồng sẵn thành bộ.', giao: 'Sales Giả - TV' } }, 'bản nháp giữ lời dặn');
+  /* Tải lại trang: lời dặn đã sửa quay lại. */
+  const nhap = JSON.stringify(a.chay('SD_MAN.gom_mua.lay()'));
+  const b = app({ 'vagabond.gom_mua.ds': GOM() });
+  b.chay('SD_MAN.gom_mua.dat(' + nhap + ')'); await b.chay('scrGomMua()'); await nghi();
+  assert(/Lồng sẵn thành bộ/.test(b.chu()), 'mở lại bản nháp');
+  await a.bam('[data-gmchot="0"]'); await nghi();
+  bang(JSON.parse(a.cuoi('vagabond.gom_mua.chot').dong), [
+    { ma: 'LON', sl: 900, dan: RIENG, giao: 'Sales Giả - TV' }, { ma: 'CON', sl: 3600, dan: 'Lồng sẵn thành bộ.', giao: 'Sales Giả - TV' }, { ma: 'BOT', sl: 7, dan: '', giao: '' }]);
+  bang(a.chay('GM.dan'), {}, 'chốt xong thì bỏ lời dặn đã sửa');
+  /* Hàng mua của nhà khác mà chưa sửa lời dặn: không gửi, máy chủ điền theo nhà đó. */
+  const h = { ten: 'X', ncc: 'NCC-B', ten_ncc: 'B', gia: 1, dvt: '', he_so: 0, ngay: '' };
+  const c = a.chay('GM.d = { bao_bi: {}, nhom: [] }; GM.dan = {}; gmDongChot({ ncc: "NCC-A", mon: [' + JSON.stringify(mon('Z', 'Z', 3, null, { hang: [h], hang_chon: 0, dan: 'câu của A' })) + '] })');
+  bang(c, [{ ma: 'Z', sl: 3, ten: 'X', ncc: 'NCC-B' }]);
+  /* Máy chủ không đọc được phần bao bì: màn vẫn chốt như cũ. */
+  bang(a.chay('GM.d = { bao_bi: null, nhom: [] }; gmDongChot({ ncc: "NCC-A", mon: [{ ma: "Q", mua: 2 }] })'), [{ ma: 'Q', sl: 2 }]);
+}
+
+async function danhMuc() {
+  let gy = { phan: 'Hộp con', bo: 'Hộp Tết 2027', so: 4, giu: 'Bếp Giả - TV', dong: 'Thùng riêng', ngay: 25, it_nhat: 500, tu: 'Hộp con Tết 2026' };
+  const a = app({ 'vagabond.danh_muc.cai_dat': { nhom: [{ ten: 'Bao bì' }, { ten: 'Bột' }], loai: [{ k: 'nvl', ten: 'Nguyên vật liệu', mua: 1, ban: 0, ton: 1 }, { k: 'thanh_pham', ten: 'Thành phẩm', mua: 0, ban: 1, ton: 1 }], ly_do: [], tao_duoc: 1, diem_gia: [], bao_bi: CAI },
+    'vagabond.danh_muc.xem_truoc': x => ({ trung: [], canh_bao: [], bao_bi: x.nhom === 'Bao bì' ? gy : null }), 'vagabond.danh_muc.tao': { ma: 'BPKG90001', ten: 'x', nhom: 'Bao bì', dvt: 'Cái' },
+    'vagabond.danh_muc.gan_day': { mon: [{ name: 'BPKG90009', item_name: 'Túi giả', item_group: 'Bao bì', day_duoc: 0 }, { name: 'NVLT90009', item_name: 'Bột giả', item_group: 'Bột', day_duoc: 0 }] },
+    'vagabond.bao_bi.xem': { ma: 'BPKG90009', ten: 'Túi giả', v: { phan: 'Túi', bo: '', so: 0, giu: '', dong: '', ngay: 0, it_nhat: 0 }, tu: '', cai: CAI }, 'vagabond.bao_bi.luu': { ok: 1 } });
+  await a.chay('scrDanhMuc()'); await nghi();
+  a.chay('dmVe = { nhom: "Bao bì", loai: "thanh_pham", ten: "Hộp con Tết 2027", quy_cach: "", gia: "", bep: "", mo_ta: "", dvt: "", tien_to: "" }; dmDraw()');
+  assert(!a.tim('[data-bbkhung]'), 'hàng bán ra không hỏi thông tin mua');
+  a.chay('dmVe.loai = "nvl"; dmDraw()'); await a.hen();
+  assert(/Đã chép sẵn từ <b>Hộp con Tết 2026<\/b>/.test(a.tim('[data-bbkhung]').innerHTML), 'báo chép từ mùa trước');
+  assert.strictEqual(a.tim('[data-bbso="so"]').value, '4');
+  /* Người dùng sửa thì gợi ý về sau không đè. */
+  await a.bam('[data-bbchip="dong"][data-bbv="Lồng sẵn cả bộ"]');
+  await a.go('[data-bbso="ngay"]', '30');
+  gy = Object.assign({}, gy, { ngay: 40, it_nhat: 700 });
+  a.chay('dmHoiXem()'); await a.hen();
+  await a.bam('#dmTao');
+  bang(JSON.parse(a.cuoi('vagabond.danh_muc.tao').bao_bi), { phan: 'Hộp con', bo: 'Hộp Tết 2027', so: 4, giu: 'Bếp Giả - TV', dong: 'Lồng sẵn cả bộ', ngay: 30, it_nhat: 700 });
+  bang(a.chay('dmVe.bb').cham, {}, 'mã sau bắt đầu lại');
+  /* Mã cũ: chỉ bao bì có nút, lưu đúng mã, số gõ hỏng thì không gửi. */
+  await a.chay('dmTimChay()'); await nghi();
+  assert(a.tim('[data-dmbb="BPKG90009"]') && !a.tim('[data-dmbb="NVLT90009"]'));
+  await a.bam('[data-dmbb="BPKG90009"]');
+  a.g.__chon = ['moi']; a.g.__nhap = ' Bộ  mới giả ';
+  const trongHop = q => { const ds = a.g.document.body.querySelectorAll(q); return ds[ds.length - 1]; };
+  trongHop('[data-bbchon="bo"]').click(); await nghi();
+  let o = trongHop('[data-bbso="so"]'); o.value = 'abc'; o.dispatchEvent({ type: 'input', bubbles: true, target: o });
+  await a.bam('[data-bbluu]');
+  assert(!a.cuoi('vagabond.bao_bi.luu'), 'số hỏng không gửi');
+  o = trongHop('[data-bbso="so"]'); o.value = '2'; o.dispatchEvent({ type: 'input', bubbles: true, target: o });
+  await a.bam('[data-bbluu]');
+  const l = a.cuoi('vagabond.bao_bi.luu');
+  bang([l.item_code, JSON.parse(l.bao_bi).bo, JSON.parse(l.bao_bi).so], ['BPKG90009', 'Bộ mới giả', 2]);
+}
+
+const PNK = ten => ({ doctype: 'Purchase Receipt', name: ten, docstatus: 0, supplier: 'N', supplier_name: 'Nhà Giả', posting_date: '2099-01-01', modified: 'm',
+  items: [{ name: ten + '-1', item_code: 'BOT', item_name: 'Bột giả', qty: 10, uom: 'Kg', rate: 1, warehouse: 'Kho Giả - TV', vgb_giao_cho: 'Bếp Giả - TV', vgb_dan_ncc: 'Để riêng' }] });
+async function nhapKho() {
+  const tra = { 'frappe.client.get': x => PNK(x.name), 'vagabond.nhan_hang.ghi_phieu_nhap': { phieu: 'P1' }, 'vagabond.nhan_hang.ghi_nhieu_phieu': { phieu: ['P1', 'P2'] }, 'vagabond.nhan_hang.tao_phieu': { dot: 1, phieu: 'P3', con_lai: 0 },
+    'vagabond.nhan_hang.chi_tiet': { name: 'PO1', ncc: 'Nhà Giả', dot_toi: 1, so_mon_con: 1, lich_su: [], mon: [{ dong: 'd1', ma: 'BOT', ten: 'Bột giả', dvt: 'Kg', kho: 'Kho Giả - TV', sl_dat: 5, sl_da_nhan: 0, sl_con: 5, giao: 'Bếp Giả', dan: 'Để riêng' }] } };
+  let a = app(tra);
+  await a.chay('scrRecvDoc("P1")'); await nghi();
+  assert(/Giao cho <b>Bếp Giả<\/b>[\s\S]*Đã dặn: Để riêng/.test(a.chu()), 'Kho thấy giao cho ai, đã dặn gì');
+  assert(!a.tim('#nhkVuongGhi'), 'chưa chọn thì không bày ô chữ');
+  await a.bam('#rcvSub');
+  assert(!('vgb_vuong' in a.cuoi('vagabond.nhan_hang.ghi_phieu_nhap').doc), 'hàng ổn thì không gửi gì');
+  await a.bam('[data-nhkv="Thiếu"]'); await a.bam('[data-nhkv="Gần hết hạn"]'); await a.go('#nhkVuongGhi', ' 2 bao rách ');
+  bang([a.chay('SD_MAN.nhap_kho.lay()').vuong, a.chay('SD_MAN.nhap_kho.lay()').vuong_ghi], [['Thiếu', 'Gần hết hạn'], ' 2 bao rách '], 'bản nháp giữ vướng');
+  await a.bam('#rcvSub');
+  let d = a.cuoi('vagabond.nhan_hang.ghi_phieu_nhap').doc;
+  bang([d.vgb_vuong, d.vgb_vuong_ghi], ['Thiếu;Gần hết hạn', '2 bao rách']);
+  a = app(tra);
+  await a.chay('scrRecvDoc(["P1", "P2"])'); await nghi();
+  a.chay('rcvD.tat = {}');
+  await a.bam('[data-nhkv="Thiếu"]'); await a.bam('#rcvSub');
+  d = a.cuoi('vagabond.nhan_hang.ghi_nhieu_phieu');
+  assert.strictEqual(d.vuong, 'Thiếu', 'cả chuyến gửi một lần');
+  assert(!/vgb_vuong/.test(d.phieu));
+  a = app(tra);
+  await a.chay('scrNhpDon("PO1")'); await nghi();
+  assert(/Giao cho <b>Bếp Giả<\/b>/.test(a.chu()));
+  await a.bam('[data-nhkv="Khác"]'); await a.go('#nhkVuongGhi', 'về trễ'); await a.bam('#nhpSub');
+  d = a.cuoi('vagabond.nhan_hang.tao_phieu');
+  bang([d.vuong, d.vuong_ghi], ['Khác', 'về trễ']);
+  bang(a.chay('nhkVuongGui({ vuong: [], vuong_ghi: "chữ cũ" })'), { vuong: '', vuong_ghi: '' });
+  return a.chay('NHK_VUONG');
+}
+
+async function tongKet() {
+  const ds = [{ name: 'M3', ten_mua: 'Tết giả', tu_ngay: '2099-01-01', den_ngay: '2099-02-01' }, { name: 'M1', ten_mua: 'Trung thu giả', tu_ngay: '2020-08-01', den_ngay: '2020-09-01' }, { name: 'M2', ten_mua: 'Noel giả', tu_ngay: '2020-12-01', den_ngay: '2020-12-25' }];
+  const a = app({ 'vagabond.mua_vu.danh_sach': { ds }, 'vagabond.bao_bi.tong_ket': x => ({ mua: x.mua, ten: x.mua, tu: '2020-09-02', den: '2020-12-25', so_bao_bi: 2, dong: [{ tua: 'T1', phu: 'P1', nhan: 'Cần chốt khi họp', xong: 0 }, { tua: 'T2', phu: 'P2', nhan: 'Đã thành lời dặn', xong: 1 }] }) });
+  await a.chay('scrMuaVuDs()'); await nghi();
+  assert.strictEqual(a.cuoi('vagabond.bao_bi.tong_ket').mua, 'M2', 'mùa vừa xong, không lấy mùa chưa tới');
+  assert(/1 việc cần chốt[\s\S]*1 việc hệ thống đã nhớ/.test(a.tim('#mvTk').innerHTML));
+  a.g.__chon = ['M1']; await a.bam('[data-mvtk="chon"]'); await nghi();
+  assert.strictEqual(a.cuoi('vagabond.bao_bi.tong_ket').mua, 'M1');
+  const b = app({ 'vagabond.mua_vu.danh_sach': { ds: ds.slice(0, 1) } });
+  await b.chay('scrMuaVuDs()'); await nghi();
+  assert(!b.cuoi('vagabond.bao_bi.tong_ket') && !b.tim('#mvTk'), 'chưa mùa nào xong thì không có thẻ');
+}
+
+(async function () {
+  await gom(); await danhMuc(); const v = await nhapKho(); await tongKet();
+  console.log(JSON.stringify(v));
+})().catch(e => { console.error(e.stack); process.exit(1); });

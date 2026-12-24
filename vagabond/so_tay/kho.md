@@ -68,6 +68,26 @@ Hàng nhà cung cấp giao tới thì thủ kho đếm và nhập kho trên app 
 - Món chưa có giá: máy lấy giá mua gần nhất, không có thì nhập giá 0 và ghi chú để kế toán bổ sung.
 - Hộp "Đã nhận hàng - kiểm tra hạn dùng" chỉ là lời nhắc, không chặn. Kiểm chất lượng thật trước khi dùng.
 
+## Báo vướng lúc nhận hàng: móp, thiếu, đóng chung
+Từ khoá: báo vướng, có vướng gì không, móp hư, giao thiếu, sai hàng, gần hết hạn, đóng chung, phải tách, báo Thu mua, giao cho bộ phận nào
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kho | Nhập kho (/nhap-kho) | [[Xác nhận nhập kho]] |
+
+Hàng vẫn nhận nhưng có chỗ chưa ổn thì ghi ngay trên phiếu nhập. Áp dụng cho mọi mặt hàng, mọi phiếu nhập.
+
+**Các bước**
+1. Mở phiếu như thường. Dưới tên món có dòng Giao cho: đếm xong giao đúng bộ phận đó.
+2. Ở mục Có vướng gì không, chạm loại vướng, chọn được nhiều loại. Hàng ổn thì bỏ qua.
+3. Ghi món nào, mấy cái vào ô vừa hiện.
+4. Bấm [[Xác nhận nhập kho]].
+
+**Lưu ý**
+- Thu mua thấy dòng này khi đặt lại nhà cung cấp đó. Bao bì từng báo Đóng chung, phải tách thì đơn sau tự dặn đóng thùng riêng.
+- Hàng phải trả lại thì làm ở màn Xuất trả nhà cung cấp.
+- Dòng Giao cho chỉ hiện khi đơn mua có ghi bộ phận nhận.
+
 ## Nhận hàng đợt sau khi nhà cung cấp giao thiếu
 Từ khoá: giao thiếu, nhận đợt 2, nhận tiếp, còn nợ hàng, còn phải nhận, giao làm nhiều đợt, giao từng phần, partial receipt, đơn mua còn thiếu, hàng về sau, nhận theo đơn
 

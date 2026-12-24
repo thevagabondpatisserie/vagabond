@@ -21,6 +21,7 @@ from vagabond.khung import hop_dong as khai
 from vagabond.quyen_phan_he import QUYEN_THU_MUA, chan_neu_khong_thu_mua
 from vagabond.khung import tinh as _tinh
 from vagabond import don_mua_cho as _cho
+from vagabond.bo_phan_nguoi import ten_ngan_bo_phan
 
 # Danh sach nay o vagabond/quyen_phan_he.py, dung chung voi duyet YCMH,
 # danh muc nha cung cap va bang gia mua. Mot noi khai, khong co ban sao -
@@ -191,6 +192,8 @@ def xem_po(name):
 				"ma": r.item_code,
 				"ten": r.item_name,
 				"hang": r.get("vgb_hang_mua") or "",
+				"dan": r.get("vgb_dan_ncc") or "",
+				"giao": ten_ngan_bo_phan(r.get("vgb_giao_cho") or ""),
 				"sl": dat,
 				"da_nhan": nhan,
 				"con_lai": con if con > 0.0001 else 0.0,

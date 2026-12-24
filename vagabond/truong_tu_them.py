@@ -66,6 +66,9 @@ def dung():
 	# v992: ô Vì sao cần mã riêng trên Món (chặn tạo mã trùng).
 	from vagabond import ma_trung
 	_dung_nhom(ma_trung.TRUONG_MOI, "ma_trung")
+	# v1013: thông tin mua bao bì trên Món, lời dặn trên dòng đơn mua, vướng trên phiếu nhập.
+	from vagabond import bao_bi
+	_dung_nhom(bao_bi.TRUONG_MOI, "bao_bi")
 
 	# Hien HO TEN thay cho dia chi thu o moi o Link tro toi User, trong toan
 	# bo ERPNext ban may tinh. Anh Viet chot 02/09/2026. Mot dong, va moi o

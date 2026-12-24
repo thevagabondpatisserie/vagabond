@@ -12,6 +12,17 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1013
+- Mua bao bì: đặt theo bộ, lời dặn nhà cung cấp, hạn đặt
+- Báo vướng lúc nhận hàng: móp, thiếu, đóng chung
+- Tổng kết mùa vụ: vướng, về trễ, còn dư
+Mới: Mã bao bì ghi là phần nào của bộ, ai giữ, nhà cung cấp đóng thùng ra sao, làm mất mấy ngày. Mã mùa mới chép sẵn từ mùa trước. | Mua bao bì: đặt theo bộ, lời dặn nhà cung cấp, hạn đặt
+Mới: Gom yêu cầu mua đặt bao bì theo số bộ, nhắc hạn đặt, in lời dặn lên đơn gửi nhà cung cấp. | Mua bao bì: đặt theo bộ, lời dặn nhà cung cấp, hạn đặt
+Việc Kế toán / Thu mua: Mở Danh mục sản phẩm, tìm các mã bao bì đang dùng, bấm Sửa thông tin mua để khai phần, bộ, ai giữ và cách đóng thùng. | Mua bao bì: đặt theo bộ, lời dặn nhà cung cấp, hạn đặt
+Mới: Lúc nhập kho, Kho thấy hàng giao cho bộ phận nào và báo được hàng móp, thiếu, đóng chung. | Báo vướng lúc nhận hàng: móp, thiếu, đóng chung
+Việc Bếp / Kho: Nhận hàng có vướng thì chạm loại vướng ở mục Có vướng gì không trước khi xác nhận nhập kho. | Báo vướng lúc nhận hàng: móp, thiếu, đóng chung
+Mới: Mùa vừa bán xong có thẻ Tổng kết ở Kiểm bánh theo mùa để họp rút kinh nghiệm. | Tổng kết mùa vụ: vướng, về trễ, còn dư
+
 ## v1010
 - Đơn Pancake cà thẻ: ghi mã chuẩn chi để máy tự điền
 - Khách của Sales trả tiền tại quầy

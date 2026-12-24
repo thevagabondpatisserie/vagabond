@@ -1865,6 +1865,25 @@ Dành cho hàng làm một lô số lượng giới hạn, để không nhận �
 - Mùa đang bán thì máy tự kéo đơn Pancake mỗi phút, kể cả đơn khách sửa món hay số lượng.
 - Số trên màn này chỉ để tham chiếu: đơn bán quá số vẫn ghi sổ và xuất hoá đơn. Bếp làm thêm thì sửa lại số để web nhận đơn tiếp.
 
+## Tổng kết mùa vụ: vướng, về trễ, còn dư
+Từ khoá: tổng kết mùa, họp sau mùa, rút kinh nghiệm, bao bì dư, bao bì về trễ, nhà cung cấp trễ, season review
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý, Thu mua, Kế toán | Kiểm bánh theo mùa (/kiem-banh-theo-mua) | [[Xem mùa khác]] |
+
+Mùa qua ngày bán cuối thì dưới danh sách mùa có thẻ Tổng kết. Hệ thống tự gom, không phải nhập gì.
+
+**Các bước**
+1. Mở Kiểm bánh theo mùa, kéo xuống thẻ Tổng kết của mùa vừa xong.
+2. Dòng vàng Cần chốt khi họp là việc phải bàn. Dòng xanh là việc hệ thống đã nhớ cho mùa sau.
+3. Muốn xem mùa cũ hơn, bấm [[Xem mùa khác]].
+
+**Lưu ý**
+- Vướng lấy từ phiếu nhập kho. Kho không báo lúc nhận thì thẻ này không có.
+- Bao bì về trễ, còn dư chỉ tính mã nhóm Bao bì có tên mùa và năm, ví dụ "Hộp con Tết 2027". Tên mùa vụ cũng phải ghi rõ Tết, Noel, Trung thu.
+- Thẻ gom hàng nhận từ 90 ngày trước ngày bán đầu tiên.
+
 ## Bánh mùa Giáng sinh trên web: gộp size, loại bánh và nhãn size
 Từ khoá: in season, panettone, bûche, buche, gộp size, nhóm trên web, nhãn size, loại trên web, bánh lớn, bánh mini, giáng sinh, noel, mùa vụ trên web
 

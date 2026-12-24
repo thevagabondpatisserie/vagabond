@@ -307,7 +307,15 @@ def ds():
 		_gan_ten_hang(nhom, cac_ma)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "gom_mua: tên hàng nhà cung cấp")
-	return {"nhom": nhom, "so_dong": len(dong), "so_mon": len(cac_ma),
+	# v1013: bộ hộp, hạn đặt, lời dặn, vướng Kho từng báo với nhà cung cấp.
+	bb = None
+	try:
+		from vagabond import bao_bi
+
+		bb = bao_bi.gan_gom(nhom)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "gom_mua: thông tin mua bao bì")
+	return {"nhom": nhom, "bao_bi": bb, "so_dong": len(dong), "so_mon": len(cac_ma),
 		"so_phieu": len({d["phieu"] for d in dong})}
 
 
@@ -366,15 +374,18 @@ def _ghi_duyet(dong_theo_phieu, nguoi, luc, ly_do_0):
 			dy._ghi_vet(phieu, "Gom yêu cầu mua: " + "; ".join(vet))
 
 
-def _lap_don(ncc, dong, chia, phan=None, lua_chon=None):
+def _lap_don(ncc, dong, chia, phan=None, lua_chon=None, dan=None):
 	"""Đơn mua cho một nhà cung cấp, mỗi dòng nối về đúng dòng phiếu xin.
 
 	phan: [(tên dòng phiếu xin, lựa chọn tên hàng hoặc None, lượng theo đơn vị kho)] của
-	riêng nhà này. Không truyền thì lập theo `chia`, không ghi tên hàng."""
+	riêng nhà này. Không truyền thì lập theo `chia`, không ghi tên hàng.
+	dan: {mã: (lời dặn, bộ phận nhận)} thu mua đã xem trên màn; mã không có thì hook điền."""
+	from vagabond import bao_bi
 	from vagabond import ten_hang_ncc as th
 
 	po = frappe.new_doc("Purchase Order")
 	po.supplier = ncc
+	po.flags.vgb_dan_xong = tuple(dan or ())
 	po.company = dong[0].get("cong_ty")
 	po.transaction_date = getdate(nowdate())
 	if phan is None:
@@ -395,6 +406,8 @@ def _lap_don(ncc, dong, chia, phan=None, lua_chon=None):
 			"material_request": d["phieu"], "material_request_item": d["ten"]}
 		if hang:
 			dong_po[th.O_HANG] = hang["ten"]
+		if d["ma"] in (dan or {}):
+			dong_po[bao_bi.O_DAN], dong_po[bao_bi.O_GIAO] = dan[d["ma"]]
 		g = th.gia_mot_don_vi_kho(hang, (lua_chon or {}).get(d["ma"]), gia.get(d["ma"]))
 		if g:
 			dong_po["rate"] = round(g * cf, 4)
@@ -450,6 +463,11 @@ def chot(ncc, dong, ncc_chon=None):
 	phan_mon, loi = doc_phan_chot(goc, lua_chon, ncc_that)
 	if loi:
 		frappe.throw(loi)
+	from vagabond import bao_bi
+
+	dan, loi = bao_bi.doc_dan(goc, bao_bi._ma_bo_phan(), ncc_that)
+	if loi:
+		frappe.throw(loi)
 	cac_ncc = sorted({p["ncc"] for ds_ in phan_mon.values() for p in ds_ if p["sl"] > EPS})
 	for n in cac_ncc or [ncc_that]:
 		if n and not frappe.db.exists("Supplier", n):
@@ -493,7 +511,8 @@ def chot(ncc, dong, ncc_chon=None):
 			return {"ok": 1, "don": "", "cac_don": [], "ghi_chu": "Đã ghi: mọi món nhóm này để 0, không lập đơn mua."}
 		# Nhà cung cấp của nhóm đứng trước, màn mở đơn đó sau khi chốt.
 		for n in sorted(theo_ncc, key=lambda x: (x != ncc_that, x)):
-			po = _lap_don(n, dong, chia, theo_ncc[n], lua_chon)
+			po = _lap_don(n, dong, chia, theo_ncc[n], lua_chon,
+				{ma: v for (nha, ma), v in dan.items() if nha == n})
 			po.flags.ignore_permissions = True
 			po.insert()
 			cac_po.append(po)

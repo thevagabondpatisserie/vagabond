@@ -1936,7 +1936,7 @@ function dmDraw(giuCuon) {
   }
   html += '</div>';
 
-  html += '<div id="dmXem"></div>';
+  html += '<div id="dmBb"></div><div id="dmXem"></div>';
 
   var b = frame('Danh mục sản phẩm', html, (dmCai && dmCai.tao_duoc) ? {
     footer: '<button class="btn" id="dmTao" style="margin:0">➕ Tạo mã hàng</button>'
@@ -1955,8 +1955,125 @@ function dmDraw(giuCuon) {
   if (on) on.onchange = function () { dmDoc(); dmHoiXem(); dmDraw(); };
   var nt = document.getElementById('dmTao');
   if (nt) nt.onclick = function () { dmTao(); };
+  dmBbVe();
   dmVeXem();
   dmHoiXem();
+}
+
+/* ---------- Thông tin mua bao bì (v1013) ----------
+   Một khung dùng ở ba chỗ: lúc mở mã mới, sửa mã cũ ở đây, và từ Gom yêu cầu mua.
+   v = {phan, bo, so, giu, dong, ngay, it_nhat}; cai = danh sách chọn từ bao_bi.cai_dat. */
+var BB_DONG = { 'Thùng riêng': 'Mỗi loại một thùng, ghi tên ngoài thùng. Kho giao thẳng, không phải tách.',
+  'Lồng sẵn cả bộ': 'Nhà cung cấp lồng sẵn. Chọn khi cả bộ giao cho một bộ phận.' };
+function bbTenBoPhan(cai, ma) {
+  var x = ((cai && cai.bo_phan) || []).filter(function (y) { return y.ma === ma; })[0];
+  return x ? x.ten : shortDep(ma || '');
+}
+function bbHtml(v, cai, tu) {
+  var nhan = function (t, phu) { return '<div style="font-size:14px;color:#344054;margin:14px 0 6px;font-weight:700">' + t + (phu ? ' <span style="font-weight:400;font-size:13px;color:#667085">' + phu + '</span>' : '') + '</div>'; };
+  var chips = function (k, ds) {
+    return '<div class="chips" style="flex-wrap:wrap;overflow:visible;padding:0">' + (ds || []).map(function (x) {
+      return '<button type="button" class="chip' + (v[k] === x ? ' on' : '') + '" style="min-height:44px" data-bbchip="' + k + '" data-bbv="' + h(x) + '" aria-pressed="' + (v[k] === x ? 'true' : 'false') + '">' + h(x) + '</button>';
+    }).join('') + '</div>';
+  };
+  var chon = function (k, chu) {
+    return '<button type="button" data-bbchon="' + k + '" style="display:flex;align-items:center;gap:8px;width:100%;min-height:48px;text-align:left;font:inherit;font-size:15px;padding:8px 12px;border:1.5px solid #e5e7eb;border-radius:10px;background:#fff;color:' + (v[k] ? '#16181d' : '#667085') + '">' +
+      '<span style="flex:1;min-width:0;word-break:break-word">' + h(chu) + '</span><span style="color:#0B7C93;font-size:13px">Chọn</span></button>';
+  };
+  var so = function (k, dvi, nguyen) {
+    return '<div style="display:flex;align-items:center;gap:10px"><input class="tin" data-bbso="' + k + '" inputmode="decimal" data-sl="' + (nguyen ? 'nguyen' : '1') + '" value="' + h(v[k] ? slChuoi(v[k]) : '') + '" placeholder="0" style="width:130px;height:48px;margin:0" aria-label="' + h(dvi) + '"><span style="font-size:14px;color:#5a6070">' + h(dvi) + '</span></div>';
+  };
+  return (tu ? '<div style="font-size:13px;line-height:1.55;background:#ecfdf3;color:#05603a;border-radius:10px;padding:9px 11px;margin-top:8px">Đã chép sẵn từ <b>' + h(tu) + '</b>. Chỉ sửa chỗ khác mùa trước.</div>' : '') +
+    nhan('Là phần nào của bộ') + chips('phan', cai.phan) +
+    nhan('Thuộc bộ', '(hàng lẻ thì để trống)') + chon('bo', v.bo || 'Chưa thuộc bộ nào') +
+    (v.bo ? nhan('Mấy cái một bộ') + so('so', 'cái trong một bộ') : '') +
+    nhan('Ai giữ') + chon('giu', v.giu ? bbTenBoPhan(cai, v.giu) : 'Chưa chọn bộ phận') +
+    '<div style="font-size:13px;color:#667085;margin-top:5px;line-height:1.5">Kho thấy tên bộ phận này lúc nhận hàng. Đổi được trên từng đơn mua.</div>' +
+    nhan('Nhà cung cấp đóng thùng') + chips('dong', cai.dong) +
+    (BB_DONG[v.dong] ? '<div style="font-size:13px;color:#667085;margin-top:6px;line-height:1.5">' + h(BB_DONG[v.dong]) + '</div>' : '') +
+    nhan('Nhà cung cấp làm mất') + so('ngay', 'ngày', 1) +
+    nhan('Đặt ít nhất', '(chỉ nhắc, không chặn)') + so('it_nhat', 'theo đơn vị kho');
+}
+/* Vẽ khung vào `o` và nối nút. Mỗi lần người dùng đổi một ô thì gọi doi(tên ô). */
+function bbVe(o, v, cai, tu, doi) {
+  var dat = function (k, x) { v[k] = x; if (doi) doi(k); bbVe(o, v, cai, tu, doi); };
+  o.innerHTML = bbHtml(v, cai, tu);
+  o.oninput = function (e) {
+    var k = e.target.getAttribute && e.target.getAttribute('data-bbso');
+    if (!k) return;
+    var x = slDoc(e.target.value);
+    v[k] = x == null ? 0 : x;
+    if (doi) doi(k);
+  };
+  o.onclick = async function (e) {
+    var t = e.target.closest('[data-bbchip]');
+    if (t) { var k = t.getAttribute('data-bbchip'), x = t.getAttribute('data-bbv'); return dat(k, v[k] === x ? '' : x); }
+    t = e.target.closest('[data-bbchon]');
+    if (!t) return;
+    if (t.getAttribute('data-bbchon') === 'giu') {
+      var g = await hoiChon('Ai giữ hàng này?', '', [{ k: '', nhan: 'Chưa chọn bộ phận' }].concat((cai.bo_phan || []).map(function (y) { return { k: y.ma, nhan: y.ten }; })), v.giu || '');
+      if (g != null) dat('giu', g);
+      return;
+    }
+    var dsBo = (cai.bo || []).slice();
+    if (v.bo && dsBo.indexOf(v.bo) < 0) dsBo.unshift(v.bo);
+    var b = await hoiChon('Thuộc bộ nào?', 'Các phần cùng một bộ được đặt chung theo số bộ ở Gom yêu cầu mua.',
+      [{ k: 'moi', nhan: '＋ Tạo bộ mới', mo_ta: 'Ví dụ: Hộp quà Tết 2027' }, { k: 'khong', nhan: 'Không thuộc bộ nào' }].concat(dsBo.map(function (y, i) { return { k: 'b' + i, nhan: y }; })), v.bo ? 'b' + dsBo.indexOf(v.bo) : null);
+    if (b == null) return;
+    if (b === 'khong') return dat('bo', '');
+    if (b !== 'moi') return dat('bo', dsBo[+b.slice(1)]);
+    var ten = await hoiNhap('Đặt tên theo món và năm, ví dụ "Hộp quà Tết 2027"', '', 'Tên bộ mới');
+    ten = String(ten || '').replace(/\s+/g, ' ').trim();
+    if (ten) dat('bo', ten);
+  };
+}
+/* Số gõ hỏng thì trả câu báo, để không gửi NaN lên máy chủ. */
+function bbLoi(v) {
+  return ['so', 'ngay', 'it_nhat'].some(function (k) { return v[k] != null && v[k] !== '' && isNaN(Number(v[k])); }) ? 'Có ô số gõ chưa đúng ở Thông tin mua bao bì.' : '';
+}
+/* Sửa thông tin mua của một mã bao bì đã có. Trả true khi đã lưu. */
+async function bbSua(ma) {
+  var r;
+  busy(1);
+  try { r = await api('vagabond.bao_bi.xem', { item_code: ma }); }
+  catch (e) { toast(errMsg(e), 6000); return false; }
+  finally { busy(0); }
+  return new Promise(function (xong) {
+    var v = r.v, k = hopKhung('Thông tin mua bao bì', '<div style="font-size:14.5px;font-weight:700;line-height:1.4">' + h(r.ten) + '</div><div data-bbkhung></div>',
+      '<button class="btn gh" data-bbthoi style="flex:1;margin:0">Thôi</button><button class="btn" data-bbluu style="flex:2;margin:0">Lưu</button>');
+    bbVe(k.box.querySelector('[data-bbkhung]'), v, r.cai, r.tu);
+    var tra = function (x) { k.dong(); xong(x); };
+    k.box.onclick = async function (e) {
+      if (e.target.closest('.x') || e.target.closest('[data-bbthoi]')) return tra(false);
+      var n = e.target.closest('[data-bbluu]');
+      if (!n || n.disabled) return;
+      var loi = bbLoi(v);
+      if (loi) return toast(loi, 5000);
+      n.disabled = true;
+      try { await api('vagabond.bao_bi.luu', { item_code: ma, bao_bi: JSON.stringify(v) }); }
+      catch (e2) { n.disabled = false; return toast(errMsg(e2), 7000); }
+      toast('Đã lưu thông tin mua của ' + r.ten);
+      tra(true);
+    };
+  });
+}
+
+/* Khung ngay trên màn mở mã mới. Gợi ý của máy chủ chỉ điền vào ô người dùng chưa chạm. */
+function dmLaBaoBi() { var c = dmCai && dmCai.bao_bi; return !!(c && dmVe.nhom === c.nhom && dmLoai(dmVe.loai).mua); }
+function dmBbVe() {
+  var o = document.getElementById('dmBb');
+  if (!o) return;
+  if (!dmLaBaoBi()) { o.innerHTML = ''; return; }
+  var s = dmVe.bb = dmVe.bb || { v: {}, cham: {}, tu: '' };
+  if (!o.querySelector('[data-bbkhung]')) o.innerHTML = '<div class="sec">Thông tin mua bao bì</div><div class="card" style="padding:4px 14px 16px"><div data-bbkhung></div></div>';
+  bbVe(o.querySelector('[data-bbkhung]'), s.v, dmCai.bao_bi, s.tu, function (k) { s.cham[k] = 1; });
+}
+function dmBbGoiY(g) {
+  if (!g || !dmLaBaoBi()) return;
+  var s = dmVe.bb = dmVe.bb || { v: {}, cham: {}, tu: '' }, cu = JSON.stringify([s.v, s.tu]);
+  ['phan', 'bo', 'so', 'giu', 'dong', 'ngay', 'it_nhat'].forEach(function (k) { if (!s.cham[k]) s.v[k] = g[k] || ''; });
+  s.tu = g.tu || '';
+  if (JSON.stringify([s.v, s.tu]) !== cu) dmBbVe();
 }
 
 function dmCo(ten, on) {
@@ -2004,6 +2121,7 @@ function dmHoiXem() {
     } catch (e) { kq = null; }
     if (luot !== dmHoiLuot || dmVe.nhom !== gui.nhom || dmVe.loai !== gui.loai) return;
     dmKq = kq;
+    if (kq && dmVe.ten === gui.ten) dmBbGoiY(kq.bao_bi);
     dmVeXem();
   }, 320);
 }
@@ -2072,8 +2190,8 @@ function dmVeXem() {
      May chu da co san danh_muc.gan_day tu lau nhung khong man nao goi. Nay
      noi vao day, kem o tim va phan trang. */
   html += '<div class="card" style="padding:14px;margin-top:12px">' +
-    '<div style="font-weight:800;font-size:14px">Tìm mã cũ để đẩy sang Pancake</div>' +
-    '<div style="font-size:13px;color:#6b7280;margin-top:2px">Gõ mã hoặc tên món. Bỏ trống thì hiện mã mới mở gần đây.</div>' +
+    '<div style="font-weight:800;font-size:14px">Tìm mã cũ</div>' +
+    '<div style="font-size:13px;color:#6b7280;margin-top:2px">Để đẩy sang Pancake, hoặc sửa thông tin mua của bao bì. Gõ mã hoặc tên món. Bỏ trống thì hiện mã mới mở gần đây.</div>' +
     '<input id="dmTimMa" class="inp" style="width:100%;box-sizing:border-box;min-height:44px;padding:8px 11px;border:1.5px solid #e5e7eb;border-radius:9px;font-size:15px;font-family:inherit;margin-top:8px" placeholder="Ví dụ BAWC00148 hoặc Very Cherry" value="' + h(dmTimTu) + '">' +
     '<div id="dmTimKq" style="margin-top:8px"></div></div>';
 
@@ -2187,6 +2305,9 @@ async function dmTimChay(trang) {
         '<button class="btn gh" data-dmkiem="' + h(x.name) + '" ' + kieuNut + '>Kiểm lại</button>' +
         (x.web || !coGia ? '' : '<button class="btn gh" data-dmweb="' + h(x.name) + '" ' + kieuNut + '>Lên web</button>')
       : '<span style="font-size:13px;color:#98a2b3">Ngừng dùng hoặc không phải hàng bán</span>';
+    if (dmCai && dmCai.tao_duoc && dmCai.bao_bi && x.item_group === dmCai.bao_bi.nhom && !Number(x.disabled)) {
+      nut = '<button class="btn gh" data-dmbb="' + h(x.name) + '" ' + kieuNut + '>Sửa thông tin mua</button>' + (x.day_duoc ? nut : '');
+    }
     return '<div style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:' +
       (i ? '1px solid #eef0f4' : 'none') + '">' + anhMon(x.image) +
       '<div style="flex:1;min-width:0">' +
@@ -2211,6 +2332,9 @@ async function dmTimChay(trang) {
 
   Array.prototype.forEach.call(o.querySelectorAll('[data-dmday]'), function (b) {
     b.onclick = function () { dmDayMot(b.getAttribute('data-dmday'), b, 0); };
+  });
+  Array.prototype.forEach.call(o.querySelectorAll('[data-dmbb]'), function (b) {
+    b.onclick = function () { bbSua(b.getAttribute('data-dmbb')); };
   });
   Array.prototype.forEach.call(o.querySelectorAll('[data-dmkiem]'), function (b) {
     b.onclick = function () { dmKiemMot(b.getAttribute('data-dmkiem'), b); };
@@ -2284,6 +2408,8 @@ async function dmTao() {
     if (olyDo) olyDo.scrollIntoView({ block: 'center' });
     return toast('Đã có mã cùng loại. Dùng mã cũ, hoặc chọn vì sao cần mã riêng.');
   }
+  var bb = dmLaBaoBi() && s.bb ? s.bb.v : null, loiBb = bb ? bbLoi(bb) : '';
+  if (loiBb) return toast(loiBb, 5000);
   busy(true);
   var r;
   try {
@@ -2292,6 +2418,7 @@ async function dmTao() {
       gia_ban: String(s.gia || '').replace(/[^0-9]/g, ''),
       bep: s.bep, mo_ta: s.mo_ta, dvt: s.dvt, tien_to: s.tien_to,
       ly_do: s.ly_do || '', thuong_hieu: dmLoai(s.loai).mua ? (s.thuong_hieu || '') : '',
+      bao_bi: bb ? JSON.stringify(bb) : '',
       gia_diem: JSON.stringify(dmLoai(s.loai).ban ? (s.gia_diem || {}) : {})
     });
   } catch (e) {
@@ -2305,6 +2432,8 @@ async function dmTao() {
   /* Xoa o nhap de go tiep mon sau, giu lai nhom va loai hang: nguoi ta hay
      mo mot loat ma cung nhom trong mot luot. */
   dmVe.ten = ''; dmVe.quy_cach = ''; dmVe.thuong_hieu = ''; dmVe.gia = ''; dmVe.mo_ta = ''; dmVe.gia_diem = {}; dmVe.ly_do = '';
+  if (bb && bb.bo && dmCai.bao_bi.bo.indexOf(bb.bo) < 0) dmCai.bao_bi.bo.push(bb.bo);
+  dmVe.bb = null;
   dmKq = null;
   toast('Đã mở mã ' + r.ma);
   dmDraw();

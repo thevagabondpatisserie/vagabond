@@ -211,6 +211,29 @@ Từ khoá: quy tắc đặt tên mã, tên mã thiết bị, tên mã khuôn, d
 - Mã cũ chưa đúng khuôn vẫn dùng bình thường. Chỉ khi đổi tên mới phải theo khuôn.
 - Vào 153, 242 hay tài sản vẫn do Kế toán quyết.
 
+## Mua bao bì: đặt theo bộ, lời dặn nhà cung cấp, hạn đặt
+Từ khoá: bao bì, hộp Tết, hộp Noel, đế, khay, túi, đặt theo bộ, số bộ, lời dặn, thùng riêng, đóng chung, đặt ít nhất, hạn đặt, giao cho bộ phận nào, packaging
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kế toán | Danh mục sản phẩm; Gom yêu cầu mua (/gom-yeu-cau-mua) | [[Sửa thông tin mua]], [[Chốt đơn]] |
+
+Mã bao bì ghi sẵn là phần nào của bộ, ai giữ, nhà cung cấp đóng thùng ra sao. Lúc gom đơn, hệ thống nhắc theo đó.
+
+**Các bước**
+1. Mở mã bao bì mới ở Danh mục sản phẩm: chọn nhóm Bao bì, điền khung Thông tin mua bao bì. Mã cùng tên mùa trước thì hệ thống chép sẵn, chỉ sửa chỗ khác.
+2. Mã cũ: gõ tên ở ô Tìm mã cũ, bấm [[Sửa thông tin mua]].
+3. Mở Gom yêu cầu mua, khối Đặt theo bộ: gõ số bộ, hệ thống chia số mua cho từng phần. Dòng đỏ là phần chưa ai xin.
+4. Xem dòng Dặn dưới từng món. Bấm vào để sửa lời dặn hoặc bộ phận nhận.
+5. Bấm [[Chốt đơn]] như thường. Bản in đơn đặt hàng có lời dặn và bộ phận ghi ngoài thùng.
+
+**Lưu ý**
+- Chip Đặt trước là ngày cần trừ số ngày nhà cung cấp làm. Chip đỏ là đã trễ hạn đặt.
+- Chip Ít nhất chỉ nhắc, vẫn chốt được.
+- Khung vàng dưới tên nhà cung cấp là vướng Kho đã báo trong 400 ngày gần đây.
+- Lần sau đặt cùng nhà cung cấp, cùng phần của bộ, hệ thống điền lại câu đã sửa, kể cả khi mã mùa mới khác mã cũ.
+- Khối Đặt theo bộ chỉ hiện khi mã đã khai Thuộc bộ.
+
 ## Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
 Từ khoá: mua hãng nào, nhiều hãng một mã, đổi hãng, mua thêm hãng khác, tên hàng nhà cung cấp, quy cách, whipping, brand
 
