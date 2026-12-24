@@ -157,12 +157,14 @@ def _():
 class _Xin:
 	"""Hệ giả cho xin_kho_tong: khoá có tên, tồn Bin, phiếu đang chờ, lập phiếu."""
 
-	def __init__(self, ton, cho=(), khoa=1, kho_ok=True, thay=None, lo=()):
+	def __init__(self, ton, cho=(), khoa=1, kho_ok=True, thay=None, lo=(), chan=()):
 		# cho: (mã, kho, số xin, số đã giao[, ngày lập]); thay: {mã: [mã thay]}; lo: mã theo lô.
 		self.ton, self.cho, self.khoa, self.kho_ok = ton, list(cho), khoa, kho_ok
 		self.thay, self.lo = thay or {}, set(lo)
 		self.cau, self.phieu, self.commit = [], [], 0
 		self.truoc_doc = None
+		# chan: mã mà ERPNext không nhận, cả phiếu chứa nó bị chặn lúc lưu.
+		self.chan = set(chan)
 
 	def sql(self, q, args=None, as_dict=False):
 		self.cau.append(q.split()[0] + " " + q.split()[1])
@@ -185,7 +187,7 @@ class _Xin:
 			return ra
 		raise AssertionError(q)
 
-	def chay(self, dong, **kw):
+	def chay(self, dong, goi=None, **kw):
 		he = self
 		nhat = []
 
@@ -194,6 +196,8 @@ class _Xin:
 			d.append = lambda f, row: d.items.append(row)
 
 			def insert(**k):
+				if he.chan & {i["item_code"] for i in d.items}:
+					raise Exception("mã đã tắt")
 				d.name = "YCDC-%d" % (len(he.phieu) + 1)
 				nhat.append(("insert", d.name))
 
@@ -202,7 +206,14 @@ class _Xin:
 				he.phieu.append(d)
 			d.insert, d.submit = insert, submit
 			return d
+		def lui(save_point=None):
+			# Lùi về đúng điểm lưu: phiếu lập sau điểm đó mất, phiếu trước đó còn.
+			assert save_point, "không lùi cả giao dịch"
+			moc = [i for i, x in enumerate(nhat) if x[0] == "moc"][-1]
+			del he.phieu[nhat[moc][1]:]
+			del nhat[moc:]
 		db = NS(sql=self.sql, commit=lambda: setattr(self, "commit", self.commit + 1),
+			savepoint=lambda ten: nhat.append(("moc", len(he.phieu))), rollback=lui,
 			exists=lambda dt, ten: self.kho_ok,
 			get_value=lambda dt, f, cot: self.ton.get((f["item_code"], f["warehouse"]), 0))
 		bins = lambda dt, filters=None, **k: [NS(item_code=m, warehouse=w, actual_qty=q) for (m, w), q in self.ton.items()]
@@ -212,11 +223,13 @@ class _Xin:
 				patch.object(ksx.frappe, "get_cached_value", lambda dt, ma, f, as_dict=False: {"item_name": "Tên " + ma, "stock_uom": "ML"}, create=True), \
 				patch.object(ksx.frappe, "new_doc", new_doc, create=True), \
 				patch.object(ksx.frappe, "get_meta", lambda dt: NS(has_field=lambda f: False), create=True), \
+				patch.object(ksx.frappe, "log_error", lambda *a, **k: None, create=True), \
+				patch.object(ksx.frappe, "get_traceback", lambda: "", create=True), \
 				patch.object(lo_hang, "_theo_lo", lambda ma: 1 if ma in he.lo else 0), \
 				patch.object(lo_hang, "_cac_ma_thay_the", lambda ma: list(he.thay.get(ma) or [])), \
 				patch("frappe.utils.nowdate", lambda: "2026-11-13", create=True):
-			kq = ksx.xin_kho_tong(json.dumps(dong), **kw)
-		return kq, nhat
+			kq = goi(self) if goi else ksx.xin_kho_tong(json.dumps(dong), **kw)
+		return kq, [x for x in nhat if x[0] != "moc"]
 
 
 @ca("v655 xin_kho_tong đúng chuỗi app: máy chủ tự đọc tồn, xin số nguyên đúng phần thiếu, mỗi kho bếp MỘT phiếu từ Kho tổng 307, gửi luôn để Zalo báo kho")
@@ -232,6 +245,17 @@ def _():
 	la("phiếu Pastry: Bột 5", [(i["item_code"], i["qty"]) for i in p[BEP].items], [("BOT", 5)])
 	dung("câu báo nói số phiếu và việc làm tiếp", "YCDC-1" in kq["ghi_chu"] and "Hoàn tất lại" in kq["ghi_chu"])
 	la("khoá trước khi đọc, nhả sau", [he.cau[0], he.cau[-1]], ["select get_lock(%s,", "select release_lock(%s)"])
+
+
+@ca("v1026 xin_kho_tong từ lệnh: dòng hệ thống không nhận phải nêu tên trong câu báo, hỏng hết thì không nói đã gửi")
+def _():
+	he = _Xin({}, chan=["TAT"])
+	kq, _n = he.chay([{"ma": "TAT", "kho": BEP, "can": 5}])
+	la("không phiếu nào", (kq["ok"], kq["phieu"]), (0, []))
+	dung("nêu tên và việc cần làm", "Chưa gửi được" in kq["ghi_chu"] and "Tên TAT" in kq["ghi_chu"] and "Đã gửi" not in kq["ghi_chu"])
+	he = _Xin({}, chan=["TAT"])
+	kq, _n = he.chay([{"ma": "TAT", "kho": BEP, "can": 5}, {"ma": "BOT", "kho": BEP, "can": 5}])
+	dung("hỏng một phần: vẫn báo phiếu đã gửi và nêu món bị bỏ", "YCDC-1" in kq["ghi_chu"] and "Chưa gửi được" in kq["ghi_chu"] and "Tên TAT" in kq["ghi_chu"])
 
 
 @ca("v655 xin_kho_tong: đã có phiếu xin đang chờ đủ số thì không lập phiếu mới; kho bếp đã đủ thì không xin; kho không phải kho bếp thì chặn")

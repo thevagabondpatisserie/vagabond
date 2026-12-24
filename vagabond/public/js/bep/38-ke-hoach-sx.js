@@ -502,7 +502,7 @@ async function khsxXinNvl() {
      vào kho bếp. */
   if (!await confirmSheet('Xin chuyển nguyên liệu từ kho tổng?',
     'Máy gửi phiếu xin từ Kho tổng 307 sang kho nguyên liệu của bếp, ' +
-    'đúng theo bảng nguyên liệu của kế hoạch này, Zalo báo kho.\n\nKho tổng giao bao nhiêu ' +
+    'đúng phần kho bếp còn thiếu để làm kế hoạch này, Zalo báo kho. Món máy không tính được thì để riêng và nêu tên.\n\nKho tổng giao bao nhiêu ' +
     'thì ghi bấy nhiêu, ghi sổ xong hàng vào kho bếp ngay.', 'Gửi phiếu xin')) return;
   busy(1);
   try {

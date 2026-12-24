@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1033
+- Xin chuyển nguyên liệu từ kho tổng về bếp
+Mới: Mỗi đêm 00:15 máy tự gửi phiếu xin Kho tổng 307 chuyển đúng phần nguyên liệu kho bếp còn thiếu cho kế hoạch hôm nay. Một món khai thiếu không còn chặn cả phiếu. | Xin chuyển nguyên liệu từ kho tổng về bếp
+Việc Bếp / Kho: Kho mở Việc cần làm, soạn và ghi sổ theo đúng phiếu máy gửi, đừng lập phiếu chuyển riêng. Bếp nhận tin món để riêng thì sửa theo chỗ ghi trong tin. | Xin chuyển nguyên liệu từ kho tổng về bếp
+
 ## v1032
 - Nối tin Facebook, Instagram, Zalo vào Chat tư vấn khách
 Mới: Lưu cài đặt lưu luôn công tắc Kết nối kênh; tin Pancake (liên kết, trả lời story) hiện đúng chữ kèm nút Mở; hết lặp "Bạn: Bạn:". | Nối tin Facebook, Instagram, Zalo vào Chat tư vấn khách
