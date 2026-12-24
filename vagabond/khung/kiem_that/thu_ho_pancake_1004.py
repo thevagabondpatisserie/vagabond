@@ -98,3 +98,11 @@ def _():
 	la("Nợ phải thu khách đúng số quầy thu", sum(flt(r.debit) for r in gl if r.account == hd.debit_to and r.party == hd.customer), float(tien))
 	with patch.object(thq, "_cac_diem", return_value=[{"ma": quay, "ten": "Quầy kiểm 1004"}]):
 		_chan("đã ghi sổ thì không gỡ", lambda: thq.huy("PC-" + pid, "bấm nhầm đơn"), "kế toán")
+	# Quầy thu một phần, phần còn lại kế toán ghi thu trong ERP mà Pancake chưa biết: theo số còn nợ trên sổ.
+	frappe.db.set_value(thq.DT_PC, pid, {thq.O_SO: tien - 200000, "tong": tien - 200000, "tay_truoc": 0})
+	giao.update(total_price=tien, total_price_after_sub_discount=tien, prepaid=0, cash=0, cod=tien)
+	la("hoá đơn đúng tổng đơn", flt(hd.grand_total), float(tien))
+	for no in (200000, 0):
+		frappe.db.set_value("Sales Invoice", hd.name, "outstanding_amount", no)
+		la("nhịp sau ghi sổ không lỗi", dong_bo(vd, giao, [giao])["loi"], [])
+		la("sổ còn nợ %d" % no, flt(frappe.db.get_value("Van Don", ten_vd, "tien_thu_ho")), float(no))

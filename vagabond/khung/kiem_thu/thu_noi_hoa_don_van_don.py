@@ -32,7 +32,7 @@ và không nói lên điều gì về việc khách đã trả hay chưa. Phươ
 toán của chúng là chuyển khoản 33, OnePay 5, thẻ 2, công nợ 1, hàng tặng 1.
 Không một đơn nào là tiền mặt. Shipper không phải thu đồng nào là ĐÚNG.
 
-Hàm _cod_tu_don đã chặn việc này từ trước, và ghi chú của nó nhắc lại sự cố
+Hàm _thu_khi_giao đã chặn việc này từ trước, và ghi chú của nó nhắc lại sự cố
 13/08/2026: đơn chị Hậu 700.000 và đơn Oshima 1.480.000 hiện trong đối soát
 COD dù khách đã chuyển khoản. Tính lại tiền thu hộ theo hoá đơn là dựng lại
 đúng cái bẫy đó, lần này trên 42 đơn cùng một lúc.
@@ -147,7 +147,7 @@ def _cam_dung_tien_thu_ho():
 		cuoi = ma.index('"""', dau + 3) + 3
 		ma = ma[:dau] + ma[cuoi:]
 	la("phan lenh khong nhac tien_thu_ho", "tien_thu_ho" in ma, False)
-	la("phan lenh khong goi _cod_tu_don", "_cod_tu_don" in ma, False)
+	la("phan lenh khong goi phep tinh tien thu", "_thu_" in ma, False)
 
 
 @ca("chi ghi dung mot o vao co so du lieu")

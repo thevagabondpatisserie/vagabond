@@ -83,6 +83,54 @@ def _():
 			la(ten + ": đơn đã có", _dong_bo_van_don(_don(**o), 999, si, None, web), can)
 
 
+@ca("v1007 hoá đơn đã ghi sổ: không thu quá số còn nợ trên sổ dù quầy đã thu một phần; đơn tăng sau khi ghi sổ thì thu thêm phần tăng")
+def _():
+	quay = {"900001": {"so": 540000, "moc": 540000, "tay_truoc": 0, "web": False, "pt": "Tiền mặt"}}
+	tang = {"total_price_after_sub_discount": 640000}
+	for ten, o, hd, thu, web, can in (
+		("quầy thu một phần, kế toán ghi thu phần còn lại", tang, dict(_hd("Tiền mặt", 0, 1, 0), grand_total=640000), quay, None, 0),
+		("quầy thu một phần, sổ còn nợ phần còn lại", tang, dict(_hd("Tiền mặt", 0, 1, 100000), grand_total=640000), quay, None, 100000),
+		("sổ chưa cấn khoản quầy thu", tang, dict(_hd("Tiền mặt", 0, 1, 640000), grand_total=640000), quay, None, 100000),
+		("đơn tăng sau khi ghi sổ, quầy đã thu", tang, _hd("Tiền mặt", 0, 1, 0), quay, None, 100000),
+		("đơn tăng sau khi ghi sổ, chưa ai thu", tang, _hd("Tiền mặt", 0, 1), None, None, 640000),
+		("kế toán ghi thu đủ, Pancake chưa biết", {}, _hd("Tiền mặt", 0, 1, 0), None, None, 0),
+		("đơn giảm sau khi ghi sổ", {"total_price_after_sub_discount": 500000}, _hd("Tiền mặt", 0, 1), None, None, 500000)):
+		with patch.object(vd, "_pt_thu_tien_mat", _loai):
+			la(ten + ": đơn mới", _dong_bo_van_don(_don(**o), None, hd, thu, web), can)
+			la(ten + ": đơn đã có", _dong_bo_van_don(_don(**o), 999, hd, thu, web), can)
+
+
+@ca("v1007 nhịp tạo vận đơn gặp đơn thiếu ô tiền: lấy theo hoá đơn, chưa có hoá đơn thì hoãn kèm câu báo, không ghi 0")
+def _():
+	thieu = {"id": "900001", "display_id": "900001", "status": 1}
+	with patch.object(vd, "_pt_thu_tien_mat", _loai):
+		la("hoá đơn nháp", _dong_bo_van_don(thieu, None, _hd("Tiền mặt")), 540000.0)
+		la("trả online đủ", _dong_bo_van_don(thieu, None, _hd("Tiền mặt"), None, {"900001": 540000}), 0.0)
+		la("hoá đơn ghi sổ hết nợ", _dong_bo_van_don(thieu, None, _hd("Tiền mặt", 0, 1, 0)), 0.0)
+	la("không nguồn nào biết", vd._thu_khi_giao(thieu, None, None), None)
+
+	class _Hoan(Exception):
+		pass
+
+	def nem(cau, *a):
+		raise _Hoan(cau)
+	with patch.object(frappe, "throw", nem, create=True):
+		try:
+			la("phải hoãn", vd._thu_don_moi(thieu, None, None, 0), "hoãn")
+		except _Hoan as e:
+			la("câu báo", "chưa tạo vận đơn" in str(e), True)
+		la("đơn đủ số thì tạo", vd._thu_don_moi(_don(), None, None, 0), 540000.0)
+
+
+@ca("v1007 một phép duy nhất tính tiền nhân viên giao hàng phải thu: không đường nào tự gọi phép trừ riêng")
+def _():
+	import inspect
+
+	ma = inspect.getsource(vd)
+	la("con_sau_quay chỉ gọi trong một hàm", ma.count("con_sau_quay("), 1)
+	la("con_phai_thu gọi ở phép chung và ở phép hỏi cọc", ma.count("con_phai_thu("), 2)
+
+
 @ca("v1007 số khách trả online đọc theo cả hai mã đơn, bỏ đơn web đã huỷ")
 def _():
 	from vagabond import thanh_toan_web as ttw

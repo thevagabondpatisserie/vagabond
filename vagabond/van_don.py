@@ -511,31 +511,6 @@ def _pt_thu_tien_mat(ten_pt):
 COT_HOA_DON_THU = ["name", "docstatus", "grand_total", "outstanding_amount", "vgb_pt_thanh_toan", "vgb_pt_do_may"]
 
 
-def _cod_tu_don(o, si, web=0):
-	"""Tien shipper phai thu. Uu tien so con lai tren hoa don ERPNext.
-
-	Khach da chuyen khoan thi shipper KHONG thu gi ca, du hoa don con dang
-	nhap va so con no van bang tong. So con no chi ve 0 khi hoa don ghi so
-	VA co but toan thu tien, ma hai viec do xay ra sau luc giao - lay no lam
-	COD la doi shipper thu tien lan hai.
-
-	Bat duoc 13/08/2026: don chi Hau 700.000 va don Oshima 1.480.000 deu
-	hien trong doi soat COD du khach da chuyen khoan (Sales bao lai).
-
-	v1007 (anh Viet 24/12/2026): khach coc mot phan thi thu DUNG phan con lai. Truoc do khoan coc bi tru
-	hai lan khi don chua co hoa don, hoa don nhap thi doi ca tong, con phuong thuc may tu dien theo khoan
-	coc thi thanh khong thu gi.
-	"""
-	con = gia_pancake.con_phai_thu(o, web)
-	if not si:
-		return con
-	if _pt_thu_tien_mat(si.get("vgb_pt_thanh_toan")) is False:
-		return con if _may_dien_theo_coc(o, si, web) else 0.0
-	# Hoa don nhap: so con no luon bang ca tong, chua biet khoan coc. Da ghi so thi so no la that,
-	# nhung khoan coc co the chua duoc can vao.
-	return con if not cint(si.get("docstatus")) else min(con, flt(si.get("outstanding_amount")))
-
-
 def _may_dien_theo_coc(o, si, web=0):
 	"""Phuong thuc may tu dien tu khoan COC, khach con no phan con lai. Nguoi da chon thi theo nguoi.
 
@@ -610,7 +585,7 @@ def _noi_lai_hoa_don(cu, pid, ma_don):
 	chuyen khoan 33, OnePay 5, the 2, cong no 1, hang tang 1. Khong mot don
 	nao la tien mat. Shipper khong phai thu dong nao la DUNG.
 
-	_cod_tu_don o ngay tren da chan viec nay tu truoc bang _pt_thu_tien_mat,
+	_thu_khi_giao da chan viec nay tu truoc bang _pt_thu_tien_mat,
 	va docstring cua no ghi lai su co 13/08/2026: don chi Hau 700.000 va don
 	Oshima 1.480.000 hien trong doi soat COD du khach da chuyen khoan. Tinh
 	lai tien_thu_ho theo hoa don la dung lai dung cai bay do, va lan nay tren
@@ -1015,34 +990,59 @@ def _web_da_tra(ds):
 
 
 def _thu_khi_giao(o, si, thu, web=0):
-	"""Tiền nhân viên giao hàng phải thu, có tính khoản quầy đã thu hộ.
+	"""Tien nhan vien giao hang phai thu cua mot don. MOT phep cho moi duong ghi `tien_thu_ho`: nhip dong bo
+	(don moi, don da co) va lap van don tay. Bon nguon, thieu nguon nao cung khong duoc hieu la 0:
 
-	Hoá đơn mang đúng cách quầy thu (ví dụ thẻ) chỉ nói về khoản quầy cầm: đơn tăng tiền sau đó thì phần
-	thêm vẫn phải thu. Sales đã chọn cách trả khác không phải tiền mặt thì theo Sales, không thu."""
-	if not thu:
-		return _cod_tu_don(o, si, web)
+	  o     don Pancake hay don so ERP, co the rong hoac thieu o tien
+	  si    hoa don, co the chua co
+	  thu   khoan quay da thu ho (thu_ho_quay.da_thu_theo_don)
+	  web   so khach da tra online tren don web
+
+	Khach da chuyen khoan thi KHONG thu gi, du hoa don con nhap va so con no van bang tong: so con no chi ve 0
+	khi hoa don ghi so VA co but toan thu tien, ca hai xay ra sau luc giao. Bat duoc 13/08/2026: hai don doi
+	thu lai du khach da chuyen khoan (Sales bao).
+
+	v1007 (anh Viet 24/12/2026): khach coc mot phan thi thu DUNG phan con lai. Tra None khi khong nguon nao
+	cho biet khach no bao nhieu."""
+	du, thu = _du_o_tien(o or {}), thu or {}
 	pt = (si.get("vgb_pt_thanh_toan") or "").strip() if si else ""
-	if pt and pt != thu.get("pt") and _pt_thu_tien_mat(pt) is False and not _may_dien_theo_coc(o, si, web):
+	# Hoa don mang dung cach quay thu (vi du the) chi noi ve khoan quay cam: don tang tien thi phan them van
+	# phai thu. Sales da chon cach tra khac khong phai tien mat thi theo Sales.
+	if pt and pt != thu.get("pt") and _pt_thu_tien_mat(pt) is False and not (du and _may_dien_theo_coc(o, si, web)):
 		return 0.0
-	from vagabond import thu_ho_quay
+	if du and thu:
+		from vagabond import thu_ho_quay
 
-	return thu_ho_quay.con_sau_quay(o, thu)
+		con = thu_ho_quay.con_sau_quay(o, thu)
+	elif du:
+		con = gia_pancake.con_phai_thu(o, web)
+	elif si:
+		# Khong co so tien tu don: tinh theo hoa don, van tru khoan ERP tu biet. `moc` la tong khach da tra
+		# tinh toi luc quay thu.
+		con = max(0.0, flt(si.get("grand_total")) - max(flt(web), flt(thu.get("moc"))))
+	else:
+		return None
+	if si and cint(si.get("docstatus")):
+		# Da ghi so thi so con no la that (ke toan ghi thu trong ERP khong sua don Pancake). Don tang tien sau
+		# khi ghi so thi phan tang chua nam trong hoa don.
+		tang = max(0.0, gia_pancake.tong_khach_tra(o) - flt(si.get("grand_total"))) if du else 0.0
+		con = min(con, max(0.0, flt(si.get("outstanding_amount"))) + tang)
+	return con
 
 
 def _thu_theo_hoa_don(o, si, pid):
-	"""Tien thu khi lap van don tay tu hoa don. Co don Pancake thi cung mot phep voi nhip dong bo."""
+	"""Tien thu khi lap van don tay tu hoa don: cung mot phep voi nhip dong bo, ke ca khi khong doc duoc Pancake."""
 	ma, don = str(pid or "").upper(), [{"id": pid}]
 	web, quay = (_web_da_tra(don).get(ma, 0), _quay_da_thu(don).get(ma)) if ma else (0, None)
-	if o and _du_o_tien(o):
-		return _thu_khi_giao(o, si, quay, web)
-	pt = si.get("vgb_pt_thanh_toan")
-	# Hoa don mang dung cach quay thu thi chi noi ve khoan quay cam, xem _thu_khi_giao.
-	if _pt_thu_tien_mat(pt) is False and pt != (quay or {}).get("pt"):
-		return 0.0
-	# Hoa don da ghi so ma het no la khach tra roi: 0 la so that, khong thay bang ca tong.
-	con = flt(si.outstanding_amount if cint(si.docstatus) else si.grand_total)
-	# Khong doc duoc Pancake van tru khoan ERP tu biet: `moc` la tong khach da tra tinh toi luc quay thu.
-	return min(con, max(0.0, flt(si.grand_total) - max(flt(web), flt((quay or {}).get("moc")))))
+	return _thu_khi_giao(o, si, quay, web)
+
+
+def _thu_don_moi(o, si, thu, web):
+	"""Van don moi khong co so cu de giu: khong biet khach no bao nhieu thi hoan toi nhip sau, khong ghi 0."""
+	con = _thu_khi_giao(o, si, thu, web)
+	if con is None:
+		frappe.throw("Pancake trả đơn thiếu số tiền và đơn chưa có hoá đơn. Máy thử lại ở nhịp sau, chưa tạo vận đơn.")
+	return con
 
 
 def _dong_bo_pancake_ruot(ngay=None, den=None, don=None):
@@ -1194,7 +1194,7 @@ def _dong_bo_pancake_ruot(ngay=None, den=None, don=None):
 						"ngay_giao": _ngay_tu_iso(o.get("estimate_delivery_date")),
 						"gio_giao": _gio_tu_iso(o.get("estimate_delivery_date")),
 						"kenh": kenh,
-						"tien_thu_ho": _thu_khi_giao(o, si, da_quay.get(pid.upper()), da_web.get(pid.upper(), 0)),
+						"tien_thu_ho": _thu_don_moi(o, si, da_quay.get(pid.upper()), da_web.get(pid.upper(), 0)),
 						"ghi_chu": (o.get("note") or "").strip(),
 						"pancake_id": pid,
 					},
