@@ -230,7 +230,7 @@ Mã bao bì ghi sẵn là phần nào của bộ, ai giữ, nhà cung cấp đó
 **Lưu ý**
 - Chip Đặt trước là ngày cần trừ số ngày nhà cung cấp làm. Chip đỏ là đã trễ hạn đặt.
 - Chip Ít nhất chỉ nhắc, vẫn chốt được.
-- Khung vàng dưới tên nhà cung cấp là vướng Kho đã báo trong 400 ngày gần đây.
+- Khung vàng dưới tên nhà cung cấp là hàng có vấn đề Kho đã báo trong 400 ngày gần đây.
 - Lần sau đặt cùng nhà cung cấp, cùng phần của bộ, hệ thống điền lại câu đã sửa, kể cả khi mã mùa mới khác mã cũ.
 - Khối Đặt theo bộ chỉ hiện khi mã đã khai Thuộc bộ.
 

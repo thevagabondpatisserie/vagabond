@@ -62,7 +62,7 @@ module.exports = [
   m('6-nhan-mon', DLNHAN, 'RCV', moNhan),
   m('7-nhan-vuong', DLNHAN, 'RCV', async function (t) {
     await moNhan(t); await t.click('[data-nhkv="Đóng chung, phải tách"]'); await t.fill('#nhkVuongGhi', 'Hộp con và đế lồng vào nhau');
-    await toi(t, '#nhkVuong'); await t.evaluate('window.scrollBy(0, -140); 0');
+    await t.evaluate('document.getElementById("nhkVuong").scrollIntoView({ block: "center" }); 0');
   }),
   m('8-phieu-nhap', DLNHAN, 'RCV', async function (t) {
     await t.click('[data-g]'); await t.waitForSelector('#rcvSub', { timeout: 6000 });

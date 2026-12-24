@@ -122,6 +122,9 @@ def _hook():
 		return [_D(item_code="A"), _D(item_code="B"), _D(item_code="C", vgb_dan_ncc="tự gõ")]
 	la("mới", chay(_Don(True, ("B",), dong())), [("Dặn A", "P"), (None, None), ("tự gõ", None)])
 	la("đơn đã lưu", chay(_Don(False, (), dong())), [(None, None), (None, None), ("tự gõ", None)])
+	sua_lai = _Don(True, (), dong())
+	sua_lai["amended_from"] = "DMH-GIA-1"
+	la("đơn sửa lại từ đơn đã huỷ giữ nguyên ý cũ", chay(sua_lai), [(None, None), (None, None), ("tự gõ", None)])
 	la("đọc hỏng", chay(_Don(True, (), dong()), um.Mock(side_effect=RuntimeError("x"))), [(None, None), (None, None), ("tự gõ", None)])
 
 
@@ -134,4 +137,6 @@ def _app():
 	goc = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../public/js/bep/70-gom-mua.js")
 	with open(goc, encoding="utf-8") as f:
 		js = f.read()
+	with open(os.path.join(os.path.dirname(goc), "06-nhap-kho-kiem-ke.js"), encoding="utf-8") as f:
+		dung("câu hỏi lúc nhận hàng theo chữ anh Việt chốt", "Hàng hoá có vấn đề gì không?" in f.read())
 	dung("câu mẫu trên app trùng câu máy chủ", all(c in js for c in bb.CAU_DONG.values()))

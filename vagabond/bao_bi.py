@@ -78,9 +78,9 @@ TRUONG_MOI = {
 	"Purchase Order Item": _o_dong(0),
 	"Purchase Receipt Item": _o_dong(1),
 	"Purchase Receipt": [
-		{"fieldname": O_VUONG, "label": "Vướng lúc nhận hàng", "fieldtype": "Data", "insert_after": "supplier_delivery_note",
+		{"fieldname": O_VUONG, "label": "Hàng có vấn đề lúc nhận", "fieldtype": "Data", "insert_after": "supplier_delivery_note",
 			"allow_on_submit": 1, "no_copy": 1, "description": "Kho chọn lúc nhập kho. Thu mua thấy khi đặt lại nhà cung cấp này."},
-		{"fieldname": O_VUONG_GHI, "label": "Ghi rõ vướng", "fieldtype": "Small Text", "insert_after": O_VUONG,
+		{"fieldname": O_VUONG_GHI, "label": "Ghi rõ vấn đề", "fieldtype": "Small Text", "insert_after": O_VUONG,
 			"allow_on_submit": 1, "no_copy": 1},
 	],
 }
@@ -229,7 +229,7 @@ def doc_vuong(vuong, ghi):
 	chon = [_gon(x) for x in vuong or [] if _gon(x)]
 	la_ = [x for x in chon if x not in VUONG]
 	if la_:
-		return "", "", "Loại vướng \"%s\" không có trong danh sách. Tải lại màn rồi chọn lại." % la_[0]
+		return "", "", "Loại vấn đề \"%s\" không có trong danh sách. Tải lại màn rồi chọn lại." % la_[0]
 	ghi = _gon(ghi)[:300]
 	if ghi and not chon:
 		chon = [KHAC]
@@ -491,9 +491,10 @@ def gan_gom(nhom):
 
 def dien_don_mua(doc, method=None):
 	"""Đơn mua MỚI, mọi đường lập: dòng chưa có lời dặn, bộ phận nhận thì điền sẵn. Dòng Thu mua đã
-	xem ở Gom yêu cầu mua (flags.vgb_dan_xong) giữ đúng ý họ, kể cả để trống. Hỏng thì bỏ qua,
+	xem ở Gom yêu cầu mua (flags.vgb_dan_xong) giữ đúng ý họ, kể cả để trống; đơn sửa lại từ đơn đã
+	huỷ (amended_from) cũng vậy. Hỏng thì bỏ qua,
 	không chặn việc mua hàng."""
-	if cint(doc.get("docstatus")) != 0 or not doc.get("supplier") or not doc.is_new():
+	if cint(doc.get("docstatus")) != 0 or not doc.get("supplier") or not doc.is_new() or doc.get("amended_from"):
 		return
 	xong = doc.flags.get("vgb_dan_xong") or ()
 	trong = [r for r in doc.get("items") or [] if r.get("item_code") and r.item_code not in xong

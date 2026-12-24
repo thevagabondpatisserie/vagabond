@@ -3257,7 +3257,7 @@ function mvTongKetHtml(r, nhieu) {
   function chip(t, c) { return '<span class="st ' + c + '" style="font-size:13px;padding:4px 9px">' + h(t) + '</span>'; }
   return '<div class="sec">Tổng kết ' + h(r.ten) + '</div><div class="card" style="padding:12px 14px">' +
     '<div style="display:flex;flex-wrap:wrap;gap:6px">' + (dong.length ? (can ? chip(can + ' việc cần chốt', 'w') : chip('Không còn việc cần chốt', 'g')) +
-      (dong.length > can ? chip(dong.length - can + ' việc hệ thống đã nhớ', 'g') : '') : chip('Chưa ghi nhận vướng', 'n')) + '</div>' +
+      (dong.length > can ? chip(dong.length - can + ' việc hệ thống đã nhớ', 'g') : '') : chip('Chưa ghi nhận vấn đề', 'n')) + '</div>' +
     '<div style="font-size:13px;color:#667085;line-height:1.5;margin-top:8px">Hàng nhận từ ' + h(dmy(r.tu)) + ' tới ' + h(dmy(r.den)) + '. ' +
     (r.so_bao_bi ? r.so_bao_bi + ' mã bao bì của mùa.' : 'Chưa có mã bao bì nào mang tên và năm của mùa này.') + '</div>' +
     dong.map(function (x) {

@@ -266,7 +266,7 @@ async function rcvXemXong(name) {
     '<div class="kv"><span>Nhà cung cấp</span><b>' + h(doc.supplier_name || doc.supplier || '') + '</b></div>' +
     '<div class="kv"><span>Ngày</span><b>' + h(dmy(doc.posting_date)) + '</b></div>' +
     '<div class="kv"><span>Trạng thái</span><b>' + tag + '</b></div>' +
-    (doc.vgb_vuong ? '<div class="kv"><span>Vướng lúc nhận</span><b style="color:#b45309">' + h(doc.vgb_vuong) + (doc.vgb_vuong_ghi ? '. ' + h(doc.vgb_vuong_ghi) : '') + '</b></div>' : '') + '</div>' +
+    (doc.vgb_vuong ? '<div class="kv"><span>Hàng có vấn đề</span><b style="color:#b45309">' + h(doc.vgb_vuong) + (doc.vgb_vuong_ghi ? '. ' + h(doc.vgb_vuong_ghi) : '') + '</b></div>' : '') + '</div>' +
     '<div class="sec">' + (doc.items || []).length + ' hàng hoá</div><div class="lst">' +
     (doc.items || []).map(function (r) {
       return '<div class="li"><div class="lt"><div class="l1">' + h(r.item_name || r.item_code) + '</div>' +
@@ -337,7 +337,7 @@ function nhkGiao(x) {
     (x.giao ? '<div>Giao cho <b>' + h(x.giao) + '</b></div>' : '') + (x.dan ? '<div>Đã dặn: ' + h(x.dan) + '</div>' : '') + '</div>' : '';
 }
 
-/* v1013: "Có vướng gì không?", chung cho hai màn nhận hàng, mọi mặt hàng. Chưa chọn gì là hàng
+/* v1013: "Hàng hoá có vấn đề gì không?", chung cho hai màn nhận hàng, mọi mặt hàng. Chưa chọn gì là hàng
    về ổn. Danh sách phải trùng bao_bi.VUONG (ca thu_bao_bi_1013 so). Trả hàng thì vẫn làm ở màn
    Xuất trả nhà cung cấp. D là rcvD hoặc nhpD: D.vuong = [loại], D.vuong_ghi = chữ. */
 var NHK_VUONG = ['Móp, hư', 'Thiếu', 'Sai hàng, khác mẫu', 'Gần hết hạn', 'Đóng chung, phải tách', 'Khác'];
@@ -351,7 +351,7 @@ function nhkVuongTrong(D) {
       '<div style="font-size:13px;color:#667085;line-height:1.5;margin-top:6px">Thu mua sẽ thấy dòng này khi đặt lại nhà cung cấp này. Hàng phải trả thì làm thêm ở màn Xuất trả nhà cung cấp.</div>' : '');
 }
 function nhkVuongHtml(D) {
-  return '<div class="sec">Có vướng gì không? (hàng ổn thì bỏ qua)</div><div class="card" id="nhkVuong" style="padding:12px">' + nhkVuongTrong(D) + '</div>';
+  return '<div class="sec">Hàng hoá có vấn đề gì không? (hàng ổn thì bỏ qua)</div><div class="card" id="nhkVuong" style="padding:12px">' + nhkVuongTrong(D) + '</div>';
 }
 function nhkVuongNoi(D) {
   var o = document.getElementById('nhkVuong');

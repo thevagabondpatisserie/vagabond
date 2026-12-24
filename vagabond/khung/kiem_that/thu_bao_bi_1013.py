@@ -137,7 +137,7 @@ def _mot_vong():
 	la("phiếu nhập mang theo lời dặn", _dan(pn), _dan(p2))
 	goi = {"doctype": "Purchase Receipt", "name": pn.name, "modified": str(pn.modified)}
 	dong = [{"dong": x.name, "sl": x.qty, "hsd": ""} for x in pn.items]
-	dung("loại vướng lạ bị chặn", "Loại vướng" in _loi(lambda: nhan_hang.ghi_nhieu_phieu([{"doc": dict(goi), "dong": dong}], vuong="Lạ")))
+	dung("loại vướng lạ bị chặn", "Loại vấn đề" in _loi(lambda: nhan_hang.ghi_nhieu_phieu([{"doc": dict(goi), "dong": dong}], vuong="Lạ")))
 	nhan_hang.ghi_nhieu_phieu([{"doc": dict(goi), "dong": dong}], vuong=bb.PHAI_TACH + ";Thiếu", vuong_ghi="hộp và đế")
 	pn.reload()
 	la("vướng trên phiếu đã ghi sổ", (pn.docstatus, pn.get(bb.O_VUONG), pn.get(bb.O_VUONG_GHI)), (1, "Thiếu; " + bb.PHAI_TACH, "hộp và đế"))
@@ -179,3 +179,22 @@ def _tong_ket():
 	ten = "Hộp con %s Tết 2090" % w.chu
 	la("dòng của ca", cua_ca, [("KT1013 nhà giả %s: đóng chung, phải tách" % w.chu, 1), (ten + " về trễ 5 ngày", 1),
 		("Còn dư 20 %s %s" % (w.dvt.lower(), ten), 0)])
+
+
+@ca("v1013 thật: một chuyến hai phiếu nhập, vấn đề ghi đúng một phiếu là phiếu có bao bì")
+def _mot_chuyen():
+	from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_receipt
+
+	w = _the_gioi()
+	but = _mon(w, "Bút thử " + w.chu, item_group=_nhom("Văn phòng phẩm"))
+	hop = _mon(w, "Hộp con %s Tết 2090" % w.chu, **{bb.O_PHAN: "Hộp con"})
+	goi = []
+	for m in (but, hop):
+		pn = make_purchase_receipt(_dat_tay(w, [(m, 3)]).name)
+		pn.flags.ignore_permissions = True
+		_luu(pn)
+		goi.append({"doc": {"doctype": "Purchase Receipt", "name": pn.name, "modified": str(pn.modified)},
+			"dong": [{"dong": x.name, "sl": x.qty, "hsd": ""} for x in pn.items]})
+	nhan_hang.ghi_nhieu_phieu(goi, vuong=bb.PHAI_TACH)
+	doc = [frappe.get_doc("Purchase Receipt", g["doc"]["name"]) for g in goi]
+	la("bút không mang, hộp mang; cả hai đã ghi sổ", [(d.docstatus, d.get(bb.O_VUONG) or "") for d in doc], [(1, ""), (1, bb.PHAI_TACH)])
