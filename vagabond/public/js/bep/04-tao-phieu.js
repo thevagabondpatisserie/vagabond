@@ -86,13 +86,20 @@ function scrStep1() {
 }
 
 /* ---------- 8. Buoc 2: chon hang hoa ---------- */
-var pick = { group: '', q: '', cache: {}, sel: {}, nm: {}, sl: {}, allow: null, seq: 0 };
+var pick = { group: '', q: '', cache: {}, sel: {}, nm: {}, sl: {}, allow: null, seq: 0, ton: null };
 async function scrStep2() {
   var d = S.draft;
   pick.sel = {}; pick.nm = {}; pick.sl = {};
   (d.items || []).forEach(function (it) { pick.sel[it.item_code] = 1; pick.nm[it.item_code] = it.item_name; });
   pick.cache = {}; pick.group = ''; pick.q = '';
   pick.allow = leavesUnder(d.T.roots);
+  pick.ton = null;
+  if (d.type !== 'Manufacture') tonKhoTong(d.type).then(function (t) {
+    if (S.draft !== d) return;
+    pick.ton = t;
+    /* Danh sách vẽ trước, số tồn về sau thì điền vào chỗ, không vẽ lại để khỏi mất chữ đang gõ. */
+    document.querySelectorAll('#vgb [data-ton]').forEach(function (e) { e.innerHTML = tonDong(t, { name: e.dataset.ton, stock_uom: e.dataset.dv }); });
+  }).catch(function () { });
   await drawPick(true);
 }
 
@@ -162,6 +169,35 @@ async function mcDung(d) {
   } catch (e) { return false; } finally { busy(0); }
 }
 
+/* Tồn Kho tổng 307 theo mã, một nguồn cho màn Chọn hàng hoá và bước nhập số lượng (anh Việt 24/12/2026:
+   lúc tìm món phải thấy ngay kho còn bao nhiêu). Xin mua thì mã chung cộng cả tồn đang nằm ở các mã theo
+   hãng đã gom, chỉ cộng khi cùng đơn vị kho. */
+async function tonKhoTong(loai) {
+  var kq = await Promise.all([
+    getList('Bin', { fields: ['item_code', 'actual_qty', 'stock_uom'], filters: { warehouse: 'Kho tổng 307 - TV', actual_qty: ['!=', 0] }, limit_page_length: 0 }),
+    loai === 'Purchase' ? getList('Item', { fields: ['name', 'vgb_ma_chung'], filters: { vgb_ma_chung: ['is', 'set'] }, limit_page_length: 0 }) : []]);
+  var ton = {}, dv = {};
+  kq[0].forEach(function (x) { ton[x.item_code] = Number(x.actual_qty) || 0; dv[x.item_code] = x.stock_uom; });
+  var con = kq[1].filter(function (m) { return ton[m.name] > 0; });
+  if (con.length) {
+    var kho = {};
+    (await getList('Item', { fields: ['name', 'stock_uom'], filters: { name: ['in', con.map(function (m) { return m.vgb_ma_chung; })] }, limit_page_length: 0 }))
+      .forEach(function (x) { kho[x.name] = x.stock_uom; });
+    con.forEach(function (m) {
+      var c = m.vgb_ma_chung;
+      if (kho[c] && kho[c] === dv[m.name]) ton[c] = (ton[c] || 0) + ton[m.name];
+    });
+  }
+  return ton;
+}
+/* Dòng tồn dưới tên món. Chưa đọc được thì để trống, không báo hết oan. */
+function tonDong(ton, it) {
+  if (!ton) return '';
+  var n = ton[it.name] || 0;
+  return n > 0 ? '<span style="color:#15803d;font-weight:600">Kho tổng còn ' + num(n) + ' ' + h(it.stock_uom) + '</span>'
+    : '<span style="color:#b45309">Kho tổng hết</span>';
+}
+
 async function buildItems(reqs, existing) {
   var d = S.draft;
   existing = existing || [];
@@ -174,8 +210,7 @@ async function buildItems(reqs, existing) {
   if (need.length) {
     var meta = await getList('Item', { fields: ['name', 'item_name', 'stock_uom', 'purchase_uom', 'item_group', 'image', 'custom_bep_phu_trach', 'vgb_hang_can'], filters: { name: ['in', need] }, limit_page_length: 500 });
     var conv = await getList('UOM Conversion Detail', { parent: 'Item', fields: ['parent', 'uom', 'conversion_factor'], filters: { parent: ['in', need], parenttype: 'Item' }, limit_page_length: 500 });
-    var bins = await getList('Bin', { fields: ['item_code', 'actual_qty'], filters: { item_code: ['in', need], warehouse: 'Kho tổng 307 - TV' }, limit_page_length: 500 });
-    var bm = {}; bins.forEach(function (x) { bm[x.item_code] = x.actual_qty; });
+    var bm = await tonKhoTong(d.type);
     var rq = {}; reqs.forEach(function (r) { rq[r.item_code] = r; });
     meta.forEach(function (m) {
       var us = conv.filter(function (c) { return c.parent === m.name; }).map(function (c) { return { uom: c.uom, cf: c.conversion_factor }; });
@@ -332,7 +367,8 @@ async function drawPick(fetch) {
       return '<div class="li" data-c="' + h(it.name) + '">' +
         (it.image ? '<img class="im" src="' + h(it.image) + '" loading="lazy">' : '<div class="im imp">🍰</div>') +
         '<div class="lt"><div class="l1">' + h(it.item_name) + '</div>' +
-        '<div class="l2">Mã: ' + h(it.name) + ' &middot; ' + h(it.stock_uom) + '</div></div>' +
+        '<div class="l2">Mã: ' + h(it.name) + ' &middot; ' + h(it.stock_uom) + '</div>' +
+        (d.type === 'Manufacture' ? '' : '<div class="l2" style="font-size:13px" data-ton="' + h(it.name) + '" data-dv="' + h(it.stock_uom) + '">' + tonDong(pick.ton, it) + '</div>') + '</div>' +
         '<div class="ck' + (pick.sel[it.name] ? ' on' : '') + '">&#10003;</div></div>';
     }).join('') + '</div>' : '<div class="emp"><div class="e1">🔎</div><div class="e2">Không tìm thấy hàng hoá</div></div>');
 

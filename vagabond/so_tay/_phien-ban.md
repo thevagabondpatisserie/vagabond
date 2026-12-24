@@ -18,6 +18,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Gom mã theo hãng về một mã chung
 - Nhận hàng đợt sau khi nhà cung cấp giao thiếu
 Mới: Xin mua hàng mỗi loại chỉ còn hiện một mã chung, các mã tách theo hãng được ẩn. | Tạo phiếu yêu cầu mua hàng
+Mới: Lúc tìm món để xin mua, dưới tên món hiện ngay Kho tổng còn bao nhiêu, hết thì ghi Kho tổng hết. | Tạo phiếu yêu cầu mua hàng
 Mới: Gom yêu cầu mua, đơn mua và lúc nhận hàng hiện Hãng được mua, Tiêu chuẩn của từng món. Chọn hãng ngoài danh sách thì nhắc, vẫn chốt được. | Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
 Mới: Hoá đơn ghi mã theo hãng vẫn nối được với phiếu nhập ghi mã chung. | Gom mã theo hãng về một mã chung
 Việc Bếp / Kho: Xin mua chọn mã chung, cần đúng hãng nào thì ghi ở Ghi chú của món. Lúc nhận hàng so nhãn trên thùng với dòng Hãng được mua. | Tạo phiếu yêu cầu mua hàng

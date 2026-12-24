@@ -25,6 +25,8 @@ async function app(buoc, items, hong) {
   g.__ds = async (dt, a) => {
     if (hong.v) throw new Error('mất mạng');
     const f = a.filters, co = v => (f.name || f.parent || f.item_code)[1].indexOf(v) >= 0;
+    if (dt === 'Bin') return [];
+    if (dt === 'Item' && !f.name) return ITEM.filter(x => x.vgb_ma_chung);
     if (dt === 'Item') return ITEM.filter(x => co(x.name) && (!f.vgb_ma_chung || x.vgb_ma_chung)).map(x => Object.assign({}, x));
     if (dt === 'UOM Conversion Detail') return UOM.filter(x => co(x[0])).map(x => ({ parent: x[0], uom: x[1], conversion_factor: x[2] }));
     return [];

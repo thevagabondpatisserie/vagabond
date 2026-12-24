@@ -13,8 +13,8 @@ Bộ phận xin thu mua đặt hàng từ nhà cung cấp về kho. Thu mua duy�
 1. Mở Yêu cầu mua hàng, bấm nút tròn dấu cộng ở góc dưới bên phải.
 2. Chọn Kho nhận hàng (mặc định Kho tổng 307), Ngày cần, Bộ phận yêu cầu.
 3. Bấm [[Tiếp tục]].
-4. Tìm theo tên hoặc mã, hoặc lọc theo nhóm, chạm từng món để chọn. Bấm [[Tiếp tục]].
-5. Nhập số lượng, chọn đơn vị, ghi chú từng món nếu cần. Ô Tồn kho tổng 307 để tham khảo. Bấm [[Tiếp tục]].
+4. Tìm theo tên hoặc mã, hoặc lọc theo nhóm, chạm từng món để chọn. Kho tổng còn đủ thì đừng xin thêm. Bấm [[Tiếp tục]].
+5. Nhập số lượng, chọn đơn vị, ghi chú từng món nếu cần. Bấm [[Tiếp tục]].
 6. Ghi Ghi chú chung, bấm [[Thêm ảnh]] nếu cần.
 7. Bấm [[Lưu và gửi]]. Còn muốn sửa thì bấm [[Lưu nháp]], sau đó mở phiếu bấm [[Gửi duyệt]].
 
