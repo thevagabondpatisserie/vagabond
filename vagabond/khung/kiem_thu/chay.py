@@ -250,6 +250,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_so_don_745,
 	thu_don_ve_erp_964,
 	thu_pancake_tin_964,
+	# v1025 tin Pancake liên kết, story không còn [Tin khác]; danh sách không lặp Bạn:.
+	thu_tin_khac_1025,
 	thu_ho_so_tiktok_979,
 	# v819 Quản lý đơn hàng đặt trước: chip cuộn ngang, hộp Điểm làm đơn web (anh Việt 15/12/2026).
 	thu_so_don_chip_819,
