@@ -122,6 +122,20 @@ def _het_luong():
 	la("chạy qua đúng đường nối", (noi, ra["loi"], t.items[0].item_code), (["R1"], [], "HY"))
 
 
+class _DongDoc(dict):
+	"""Như frappe._dict: hỏi thuộc tính không có thì trả None, không báo lỗi."""
+
+	__getattr__ = dict.get
+
+
+@ca("v1017 màn so sánh: dòng đọc từ cơ sở dữ liệu (frappe._dict, không có hàm set) vẫn đổi mã được")
+def _dong_doc():
+	d = _DongDoc(item_code="HX", qty=5, rate=100000, conversion_factor=1000, stock_uom="ML", ten_hang_ncc=X)
+	with um.patch.object(hm, "ma_chung_cua", lambda m: {k: v for k, v in NHOM.items() if k in m}):
+		n = hm.doi_ma_theo_phieu([d], [_DongDoc(name="R0", item_code="KEM", item_name="Kem", stock_uom="ML", qty=5, conversion_factor=1000)])
+	la("đổi", (n, d["item_code"], d["item_name"], d["ten_hang_ncc"]), (1, "KEM", "Kem", X))
+
+
 def _tru(goc, ma):
 	def chay(kho, ten):
 		kho = goc(kho, ten)

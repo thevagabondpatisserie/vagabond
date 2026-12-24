@@ -283,7 +283,7 @@ def doi_ma_theo_phieu(cac_dong, dong_phieu):
 
 	n = 0
 	for d, r in ghep_ma_phieu(con, dong_phieu, nhom):
-		dat = d.set if hasattr(d, "set") else d.__setitem__
+		dat = d.set if callable(getattr(d, "set", None)) else d.__setitem__
 		if (d.get("stock_uom") or r.get("stock_uom")) != r.get("stock_uom"):
 			hs = flt(frappe.db.get_value("UOM Conversion Detail",
 				{"parent": r["item_code"], "parenttype": "Item", "uom": d.get("uom")}, "conversion_factor"))
