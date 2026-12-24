@@ -18,6 +18,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 Mới: Mỗi loại hàng có một khuôn tên, tên có hãng, model, số seri hay cách đóng gói thì hệ thống không cho lưu và chỉ ô cần ghi. | Tên mã theo từng loại hàng: thiết bị, khuôn, dụng cụ, bao bì, văn phòng phẩm
 Mới: Số mã do máy cấp lúc lưu, kể cả khi tạo trên máy tính bàn. | Tạo mã hàng mới: khi nào dùng mã cũ, khi nào cần mã riêng
 Việc Kế toán / Thu mua: Tạo mã mới thì ghi hãng ở ô Thương hiệu, model và cách đóng gói ở ô Quy cách. | Tên mã theo từng loại hàng: thiết bị, khuôn, dụng cụ, bao bì, văn phòng phẩm
+## v1002
+- Tờ giấy Hướng dẫn chế biến
+- Soạn hướng dẫn chế biến
+- In giấy cho bếp
+Mới: In giấy cho bếp có tờ Hướng dẫn chế biến in sẵn nguyên liệu, mỗi món ghi một lần theo mẻ lớn, ô nào chưa ghi thì bị trả lại. | Tờ giấy Hướng dẫn chế biến
+Mới: Nạp từ công thức tự nhân theo Mẻ chuẩn và chỉ dòng lệch tỷ lệ công thức. | Soạn hướng dẫn chế biến
+Việc Bếp / Kho: Bếp trưởng in tờ cho món chưa có hướng dẫn, cân mẻ lớn rồi ghi, ký, chụp đủ các mặt gửi quản lý; nhập xong thì đối chiếu trên app và bấm Đã soát, lưu. | Tờ giấy Hướng dẫn chế biến
 
 ## v1001
 - Chức danh trong từng bộ phận

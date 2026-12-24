@@ -2746,11 +2746,11 @@ function mfgPrint(batch, n) {
 }
 
 /* ---------- In giấy cho bếp (v929, anh Việt 21/12/2026) ----------
-   Bếp ghi giấy, chụp gửi quản lý, máy nhập. Bảy mẫu A4 nằm ngay trong app để
+   Bếp ghi giấy, chụp gửi quản lý, máy nhập. Các mẫu A4 nằm ngay trong app để
    bếp, bếp trưởng, Kế toán tự in, luôn theo dữ liệu mới nhất trên hệ thống:
    danh mục bán thành phẩm và công thức đang dùng. HTML do máy chủ dựng
    (vagabond/giay_bep.py), app chỉ mở cửa sổ in. */
-var IG = { chon: [], ds: null, soTo: 1, ngay: null, yc: null };
+var IG = { hd: [], hdDs: null, chon: [], ds: null, soTo: 1, ngay: null, yc: null };
 var IG_MAU = [
   ['so_lenh', '📋', 'Sổ lệnh sản xuất trong ngày', 'A4 ngang, mỗi bếp một tờ một ngày: bánh thành phẩm làm, số đếm được, hỏng bỏ'],
   ['so_kho', '📦', 'Sổ kho bếp trong ngày', 'Hàng huỷ, dùng nội bộ, đếm kho buổi sáng'],
@@ -2961,6 +2961,7 @@ function scrInGiay() {
         (n ? 'In ' + n + ' tờ' : 'Chọn bán thành phẩm để in') + '</button>' +
     '</div>' +
     igNutMau(['can_me', '📝', 'Phiếu cân mẻ trống (món mới)', 'Món chưa có trên hệ thống: dòng nguyên liệu để trống, bếp ghi tên theo Danh mục nguyên liệu và số cân']);
+  body += igHdKhung();
   var day = igYcDay();
   var b = frame('In giấy cho bếp', body, day ? { footer: day } : {});
   var nIn = document.getElementById('igYcIn');
@@ -2996,8 +2997,58 @@ function scrInGiay() {
     }
     if (e.target.closest('#igYcSoan')) return igYcSoan();
     if (e.target.closest('#igChon')) return igChon();
+    var hbo = e.target.closest('[data-ighdbo]');
+    if (hbo) { IG.hd.splice(+hbo.getAttribute('data-ighdbo'), 1); return scrInGiay(); }
+    if (e.target.closest('#igHdChon')) return igHdChon();
+    var hin = e.target.closest('#igHdIn');
+    if (hin) return hin.getAttribute('disabled') !== null ? null : igIn('huong_dan');
     if (e.target.closest('#igInSan')) return igIn('can_me_in_san');
   };
+}
+
+/* Tờ Hướng dẫn chế biến (anh Việt 23/12/2026): mỗi món ghi MỘT LẦN theo mẻ lớn, chụp đủ các mặt gửi
+   quản lý. Món chưa có hướng dẫn lên đầu ô chọn; món đã có hiện chip trạng thái. */
+function igHdTt(tt) { return tt ? 'Đã có, ' + tt : 'Chưa có hướng dẫn'; }
+
+function igHdKhung() {
+  return '<div class="sec">Hướng dẫn chế biến</div>' +
+    '<div class="card" style="padding:12px 14px;margin-bottom:10px">' +
+      '<b style="font-size:15px;display:block">📖 Tờ Hướng dẫn chế biến in sẵn nguyên liệu</b>' +
+      '<div style="font-size:13px;line-height:1.4;color:#4b5563;margin:3px 0 10px">Mỗi món ghi một lần theo mẻ lớn bếp làm. In hai mặt.</div>' +
+      (IG.hd.length ? IG.hd.map(function (x, i) {
+        return '<div style="display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 0;border-top:1px solid #eef0f4">' + anhMon(x.anh) +
+          '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600">' + h(x.ten) + '</div>' +
+          '<div style="font-size:13px;color:#5a6070;margin:2px 0 4px">' + h(x.ma) + '</div>' +
+          '<span class="st ' + (x.tt === 'Đang dùng' ? 'g' : x.tt === 'Nháp' ? 'w' : 'n') + '" style="font-size:13px">' + h(igHdTt(x.tt)) + '</span></div>' +
+          '<button class="btn gh" data-ighdbo="' + i + '" aria-label="Bỏ ' + h(x.ten) + '" style="flex:none;width:48px;min-height:44px;padding:0;font-size:16px">✕</button></div>';
+      }).join('') : '<div class="emp" style="padding:8px 0"><div class="e2">Chưa chọn món nào.</div></div>') +
+      '<button class="btn gh" id="igHdChon" style="min-height:44px;font-size:14px;width:100%;margin-top:8px">+ Chọn món</button>' +
+      '<button class="btn gr" id="igHdIn" style="min-height:48px;font-size:15px;width:100%;margin-top:12px"' + (IG.hd.length ? '' : ' disabled') + '>' +
+        (IG.hd.length ? 'In tờ hướng dẫn: ' + IG.hd.length + ' món' : 'Chọn món để in') + '</button>' +
+    '</div>' +
+    igNutMau(['huong_dan_trong', '📝', 'Tờ Hướng dẫn chế biến trống', 'Món chưa có công thức trên hệ thống']);
+}
+
+async function igHdChon() {
+  if (!IG.hdDs) {
+    busy(1);
+    try { IG.hdDs = ((await api('vagabond.giay_bep.danh_sach_mon_huong_dan', {})) || {}).ds || []; }
+    catch (e) { busy(0); return toast(errMsg(e)); }
+    busy(0);
+  }
+  var da = {}; IG.hd.forEach(function (x) { da[x.ma] = 1; });
+  var items = IG.hdDs.filter(function (x) { return !da[x.ma]; }).map(function (x) {
+    var m = igMucBtp(x);
+    m.phu = x.ma + ' · ' + igHdTt(x.trang_thai);
+    m.tt = x.trang_thai;
+    return m;
+  });
+  if (!items.length) return toast(IG.hdDs.length ? 'Đã chọn hết món.' : 'Chưa có món nào có công thức đang dùng.');
+  sheet('Chọn món in tờ hướng dẫn', items, null, function (it) {
+    if (IG.hd.length >= 30) return toast('Mỗi lần in tối đa 30 món. In đợt này trước rồi chọn tiếp.');
+    IG.hd.push({ ma: it.value, ten: it.label, anh: it.anh || '', tt: it.tt || '' });
+    scrInGiay();
+  }, 'tim');
 }
 
 async function igChon() {
@@ -3029,6 +3080,7 @@ async function igIn(loai, phan) {
     tham.ma = JSON.stringify(IG.chon.map(function (x) { return x.ma; }));
     tham.so_to = IG.soTo;
   }
+  if (loai === 'huong_dan') tham.ma = JSON.stringify(IG.hd.map(function (x) { return x.ma; }));
   try {
     var kq = loai === 'ycsx' ? await api('vagabond.giay_bep.tep_ycsx', { ngay: IG.ngay, phan: phan })
       : loai === 'ycsx_chon' ? await api('vagabond.giay_bep.tep_can_me_chon', { ma: JSON.stringify(IG.yc.chon), so_trong: IG.yc.soTrong })

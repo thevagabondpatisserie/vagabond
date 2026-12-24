@@ -45,7 +45,8 @@
   "cb_vet",
   "nguoi_duyet",
   "ngay_duyet",
-  "ghi_chu"
+  "ghi_chu",
+  "an_toan_giay"
  ],
  "fields": [
   {
@@ -265,11 +266,19 @@
    "fieldname": "ghi_chu",
    "fieldtype": "Small Text",
    "label": "Ghi chú"
+  },
+  {
+   "fieldname": "an_toan_giay",
+   "fieldtype": "Long Text",
+   "label": "Hạn dùng, bảo quản từ tờ giấy, chờ soát (máy lưu)",
+   "hidden": 1,
+   "read_only": 1,
+   "no_copy": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-08-25 08:00:00.000000",
+ "modified": "2026-12-23 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Huong Dan Che Bien",
