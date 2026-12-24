@@ -1,5 +1,5 @@
-/* v1018: chấm công hỏi một câu khi bấm lệch, 4G cho nhân viên giao hàng. Chạy đúng app_bep.js với máy chủ giả, dữ liệu giả.
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1018_cham_hoi.cjs --che-do bat --khung 390x844 --ra <thư mục> */
+/* v1022: chấm công hỏi một câu khi bấm lệch, 4G cho nhân viên giao hàng. Chạy đúng app_bep.js với máy chủ giả, dữ liệu giả.
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1022_cham_hoi.cjs --che-do bat --khung 390x844 --ra <thư mục> */
 'use strict';
 var ns = require('./kich_ban_nhan_su.cjs');
 function mau(ten) { return ns.filter(function (m) { return m.ten === ten; })[0]; }

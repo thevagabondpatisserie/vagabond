@@ -116,7 +116,7 @@ var ctx = {
 };
 vm.createContext(ctx);
 vm.runInContext(dongVar('HTK_S2') + dongVar('HTK_SUA') + dongVar('HTK_O_DOI') + dongVar('HTK_LAP_LAI') + dongVar('HTK_DAU') + khoiNhap() + ['htkLuuNhap', 'htkLapLai', 'htkGopDau', 'htkDatDiaChi', 'htkVeKhach', 'htkChanNut', 'htkTaoDon', 'htkTaoDonLai', 'htkVeDon', 'htkVeTong',
-  'htkTenCh', 'htkOThieu', 'htkOCua', 'htkOTim', 'htkDanhDau', 'htkGhepAi', 'htkBoAi', 'htkGoiYMon', 'htkThemMonGoiY', 'htkLocGoiY', 'htkSalesChon', 'htkKhoaNhap', 'htkSao', 'htkThayP', 'htkGop3', 'htkGiuTro', 'htkSuaTay', 'htkBoSua', 'htkDoiAi', 'htkApDoi', 'htkApTuDien'].map(cat).join('\n') +
+  'htkTenCh', 'htkOThieu', 'htkOCua', 'htkOTim', 'htkDanhDau', 'htkGhepAi', 'htkBoAi', 'htkGoiYMon', 'htkGiaMon', 'htkLaDiaNia', 'htkDatDiaNia', 'htkDiaNia', 'htkThemMonGoiY', 'htkLocGoiY', 'htkSalesChon', 'htkKhoaNhap', 'htkSao', 'htkThayP', 'htkGop3', 'htkGiuTro', 'htkSuaTay', 'htkBoSua', 'htkDoiAi', 'htkApDoi', 'htkApTuDien'].map(cat).join('\n') +
   '\n' + dongVar('HTK_IC_VIEC') + ['htkHangLoai', 'htkNutLoai', 'htkGoiYHtml', 'htkLamViec', 'htkNgayVn', 'htkNgay'].map(cat).join('\n') +
   '\nthis.htkVeKhach = htkVeKhach; this.htkOTim = htkOTim; this.htkGop3 = htkGop3; this.htkGhepAi = htkGhepAi; this.htkBoSua = htkBoSua; this.htkDoiAi = htkDoiAi; this.htkApDoi = htkApDoi;' +
   'this.htkHangLoai = htkHangLoai; this.htkNutLoai = htkNutLoai; this.htkGoiYHtml = htkGoiYHtml; this.htkLamViec = htkLamViec; this.htkApTuDien = htkApTuDien; this.htkKhoaNhap = htkKhoaNhap;', ctx);

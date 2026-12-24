@@ -637,8 +637,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_can_bang_lich_1008,
 	thu_lich_moi_quyen_1008,
 	thu_tang_ca_957,
-	# v1018 chấm công hỏi một câu khi bấm lệch, vào lại nối tiếp ca, 4G cho nhân viên giao hàng (anh Việt chọn 24/12/2026).
-	thu_cham_hoi_1018,
+	# v1022 chấm công hỏi một câu khi bấm lệch, vào lại nối tiếp ca, 4G cho nhân viên giao hàng (anh Việt chọn 24/12/2026).
+	thu_cham_hoi_1022,
 	# v964 màn Mẫu tin Zalo: xem duyệt, gửi thử, tạo mẫu (anh Việt 22/12/2026).
 	thu_mau_zalo_964,
 	# v811 Trợ lý trả lời khách: tư liệu mới, câu mẫu, học từ Sales, sổ tay chia mục, bộ đề (#774 mục 7, anh Việt 14/12/2026).

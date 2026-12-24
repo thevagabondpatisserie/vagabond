@@ -490,7 +490,7 @@ def _gui(hs, loai, du, bay_gio=None):
 		gt["so_phut"] = int(du["so_phut"])
 	elif loai == "bo_sung":
 		if not lich:
-			# v1018: ngày đó có ca đang thiếu đúng giờ này thì điền vào ca ấy, không đẻ thêm Ca phát sinh cạnh ca trống.
+			# v1022: ngày đó có ca đang thiếu đúng giờ này thì điền vào ca ấy, không đẻ thêm Ca phát sinh cạnh ca trống.
 			from vagabond import cham_hoi
 			gt["lich_ca"] = cham_hoi.ca_thieu_ngay(hs.nhan_vien, ngay_yc, du, bg)
 			if gt["lich_ca"] and frappe.db.exists(DT, {"lich_ca": gt["lich_ca"], "loai": loai, "trang_thai": ["in", list(DANG_CHO)]}):

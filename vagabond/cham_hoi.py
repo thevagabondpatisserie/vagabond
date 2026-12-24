@@ -1,4 +1,4 @@
-"""v1018 Màn Chấm công hỏi một câu khi lượt bấm khó đoán, để không ai mất công vì bấm lệch.
+"""v1022 Màn Chấm công hỏi một câu khi lượt bấm khó đoán, để không ai mất công vì bấm lệch.
 
 Anh Việt 24/12/2026: đừng để nhân viên phải ra ca rồi vào lại mới tính làm thêm; thiết kế chấm công nhân văn, dễ thao tác.
 Chọn cả 4 màn: đang làm thêm thì nút vẫn là Ra ca; lúc về hỏi làm thêm hay chỉ về trễ; bấm Ra ca khi chưa hết ca thì hỏi

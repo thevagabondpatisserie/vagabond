@@ -271,7 +271,7 @@
    "fieldname": "vang",
    "fieldtype": "Small Text",
    "label": "Các khoảng vắng giữa ca",
-   "description": "v1018: ghi lúc bấm Vào lại, mỗi khoảng từ lúc ra tới lúc vào lại.",
+   "description": "v1022: ghi lúc bấm Vào lại, mỗi khoảng từ lúc ra tới lúc vào lại.",
    "read_only": 1,
    "no_copy": 1
   }

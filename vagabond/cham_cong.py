@@ -34,7 +34,7 @@ LOAI_YC = ("nghi", "di_muon", "ve_som", "doi_ca", "lam_thay", "bo_sung")
 TEN_YC = {"nghi": "Xin nghỉ", "di_muon": "Xin đi muộn", "ve_som": "Xin về sớm", "doi_ca": "Đổi ca",
 	"lam_thay": "Nhờ làm thay", "bo_sung": "Bổ sung công", "phat_sinh": "Ca phát sinh",
 	"thiet_bi": "Thiết bị mới", "khuon_mat": "Ảnh khuôn mặt", "xac_nhan": "Xác nhận lượt chấm", "tang_ca": "Tăng ca"}
-# v957, v1018: ở lại làm thêm vẫn chấm ra được đúng ca đó (khi bật Tăng ca): ít nhất 4 giờ, dài nhất 10 giờ và không
+# v957, v1022: ở lại làm thêm vẫn chấm ra được đúng ca đó (khi bật Tăng ca): ít nhất 4 giờ, dài nhất 10 giờ và không
 # quá 4 giờ sáng, để lượt bấm sáng hôm sau của người quên Ra ca không bị ghi vào ca hôm trước.
 TC_IT_PHUT, TC_CA_PHUT, TC_GIO_SANG = 240, 600, 4
 
@@ -727,7 +727,7 @@ def diem_quanh(diem_ds, vi_do, kinh_do):
 
 
 def duoc_4g(cd, bo_phan):
-	"""THUẦN v1018 (anh Việt 24/12/2026): bộ phận này chấm công bằng 4G được không (Cài đặt, Bộ phận). Mặc định không."""
+	"""THUẦN v1022 (anh Việt 24/12/2026): bộ phận này chấm công bằng 4G được không (Cài đặt, Bộ phận). Mặc định không."""
 	return bool(int(((cd.get("bo_phan") or {}).get(bo_phan) or {}).get("cham_4g") or 0))
 
 
@@ -741,7 +741,7 @@ def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y, di_dong=""):
 	mọi điểm khi Chấm ở điểm khác bật). tb_tt: dung / moi / cho / tu_choi / khong_dung.
 	Trả {"dk": [{k, ok, chu, cach}], "diem": mã điểm khớp, "cho_duyet": 1 khi lượt chấm vẫn ghi
 	nhưng phải quản lý xác nhận, "chan": câu chặn hoặc ""}.
-	di_dong (v1018, QT-33): "vao" hoặc "khac" khi bộ phận được chấm bằng 4G (nhân viên giao hàng). Vào ca thì định vị
+	di_dong (v1022, QT-33): "vao" hoặc "khac" khi bộ phận được chấm bằng 4G (nhân viên giao hàng). Vào ca thì định vị
 	phải ở điểm làm; Ra ca, nghỉ, vào lại thì ở đâu cũng được miễn điện thoại gửi được định vị."""
 	dk = []
 	diem_khop, ly_do_duyet = "", []
@@ -826,7 +826,7 @@ def chan_luc_mo_man(chan, tb_tt):
 	Trả {"chan": câu hoặc "", "gui_tb": 1 khi bấm sẽ gửi duyệt thiết bị}."""
 	if tb_tt == "moi" and chan == CAU_TB_MOI:
 		return {"chan": "", "gui_tb": 1}
-	# v1018: định vị chỉ đo lúc bấm, nên lúc mở màn chưa có định vị không phải lý do chặn người chấm bằng 4G.
+	# v1022: định vị chỉ đo lúc bấm, nên lúc mở màn chưa có định vị không phải lý do chặn người chấm bằng 4G.
 	return {"chan": "" if chan == CAU_4G_VT else chan or "", "gui_tb": 0}
 
 
@@ -976,7 +976,7 @@ def gio_dung(r, cd):
 
 
 def ra_muon_nhat(r, cd):
-	"""THUẦN v957, v1018: số phút sau giờ hết ca còn chấm ra được cho ca đó. Tháng 12/2026 nhiều người làm thêm quá 4 giờ;
+	"""THUẦN v957, v1022: số phút sau giờ hết ca còn chấm ra được cho ca đó. Tháng 12/2026 nhiều người làm thêm quá 4 giờ;
 	quá mức này thì lượt Ra ca bị ghi thành Ca phát sinh và ca chính mất công."""
 	p = int(cd["ra_muon_phut"])
 	if not cd.get("tang_ca") or int(r.get("phat_sinh") or 0):
@@ -990,7 +990,7 @@ def ra_muon_nhat(r, cd):
 	return max(p, TC_IT_PHUT, min(TC_CA_PHUT, int((sang - kt).total_seconds() // 60)))
 
 
-# v1018: nghỉ giữa ca có bấm nút. Ca không khai phút nghỉ vẫn được nghỉ 30 phút không trừ giờ.
+# v1022: nghỉ giữa ca có bấm nút. Ca không khai phút nghỉ vẫn được nghỉ 30 phút không trừ giờ.
 NGHI_KHONG_TRU = 30
 
 
@@ -1060,7 +1060,7 @@ def tinh_ca(r, cd, bay_gio, nghi_duyet=None, xin=None):
 		if not int(r.get("can_ra", 1) or 0):
 			ra = kt
 		elif ra_du_phong(r) and ra_du_phong(r) > vao:
-			# v1018: đã có một giờ ra trước đó thì tính tới giờ ấy, không để cả ca 0 công.
+			# v1022: đã có một giờ ra trước đó thì tính tới giờ ấy, không để cả ca 0 công.
 			ra = ra_du_phong(r)
 			som = max(0, int((kt - ra).total_seconds() // 60))
 		else:
@@ -1175,8 +1175,8 @@ def chon_ca_cham(dong, bay_gio, cd):
 	- ("ra", r, r2): ra ca r. r2 khác None khi hai ca nối tiếp và đã tới giờ ca sau: ca r đóng
 	  ở giờ kết thúc, ca r2 tự vào ở giờ bắt đầu, lượt ra này ghi cho r2;
 	- ("phat_sinh", None, None): không có ca nào trong cửa sổ chấm, tạo Ca phát sinh;
-	- v1018 ("vao_lai", r, None): đang nghỉ giữa ca r, hoặc vừa Ra ca r mà quay lại làm: nối tiếp ca r;
-	- v1018 ("vao", r, p): đến sớm nên đang ở Ca phát sinh p, nay tới giờ ca r: p đóng ở giờ vào ca r."""
+	- v1022 ("vao_lai", r, None): đang nghỉ giữa ca r, hoặc vừa Ra ca r mà quay lại làm: nối tiếp ca r;
+	- v1022 ("vao", r, p): đến sớm nên đang ở Ca phát sinh p, nay tới giờ ca r: p đóng ở giờ vào ca r."""
 	bay_gio = luc(bay_gio)
 	som = datetime.timedelta(minutes=cd["vao_som_phut"])
 	tre = datetime.timedelta(minutes=cd["ra_muon_phut"])
@@ -1199,7 +1199,7 @@ def chon_ca_cham(dong, bay_gio, cd):
 	for bd, kt, r in ds:
 		if r.get("vao_luc") and not r.get("ra_luc") and r.get("nghi_tu") and bay_gio < kt:
 			return "vao_lai", r, None
-	# v1018: đến sớm quá cửa sổ thành Ca phát sinh (khung tới 23:59) rồi mới tới ca có lịch. Trước đây Ca phát sinh
+	# v1022: đến sớm quá cửa sổ thành Ca phát sinh (khung tới 23:59) rồi mới tới ca có lịch. Trước đây Ca phát sinh
 	# bị ghi ra 23:59 và cộng cả ngày (giờ ảo 21/12, 24/12/2026).
 	for i, (bd, kt, r) in enumerate(ds):
 		if not int(r.get("phat_sinh") or 0) or not r.get("vao_luc") or r.get("ra_luc"):
@@ -1238,7 +1238,7 @@ VAO_LAI_PHUT = 120     # Ra ca rồi quay lại trong chừng này sau giờ h�
 
 
 def ca_vua_ra(ds, bay_gio):
-	"""THUẦN v1018: ca có lịch vừa Ra ca mà bấm lại thì nối tiếp: còn trong giờ ca (bấm nhầm, ra ngoài rồi quay lại),
+	"""THUẦN v1022: ca có lịch vừa Ra ca mà bấm lại thì nối tiếp: còn trong giờ ca (bấm nhầm, ra ngoài rồi quay lại),
 	hoặc hết ca chưa lâu (thói quen ra ca rồi vào lại để làm thêm). Giờ đã được sửa, hay đã gửi tăng ca, thì không
 	mở lại: số đã gửi duyệt không được đổi ngầm. ds: [(giờ vào, giờ ra, dòng)] xếp theo giờ vào."""
 	for bd, kt, r in reversed(ds):
@@ -1276,7 +1276,7 @@ def _chuoi_vang(ds):
 
 
 def ca_quen_vao(dong, bay_gio, cd):
-	"""THUẦN v1018: ca có lịch chưa chấm gì mà giờ này có thể là lúc VỀ: đã qua nửa ca, hoặc hết ca chưa quá cửa sổ ra.
+	"""THUẦN v1022: ca có lịch chưa chấm gì mà giờ này có thể là lúc VỀ: đã qua nửa ca, hoặc hết ca chưa quá cửa sổ ra.
 	Màn hỏi người bấm đang đến hay đang về, không tự đoán."""
 	bg = luc(bay_gio)
 	for r in reversed(dong):
@@ -1714,7 +1714,7 @@ def cai_dat_xem():
 
 
 def bo_mang_4g(ds):
-	"""THUẦN v1018: lượt chấm bằng 4G của nhân viên giao hàng không được dùng để gợi ý Thêm mạng này. Địa chỉ 4G nhiều
+	"""THUẦN v1022: lượt chấm bằng 4G của nhân viên giao hàng không được dùng để gợi ý Thêm mạng này. Địa chỉ 4G nhiều
 	người dùng chung: thêm nhầm là mở cửa cho người chấm từ xa. Định vị của lượt vẫn dùng để soát ghim."""
 	return [dict(x, ip="") if CHU_4G in (x.get("dieu_kien") or "") else x for x in ds]
 
@@ -2037,7 +2037,7 @@ def cham(tb=None, vi_do=None, kinh_do=None, anh=None, ten_tb=None, y=None):
 
 
 def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None, y=None):
-	"""y (v1018): câu người bấm đã chọn trên màn (cham_hoi.Y). Máy chủ chỉ làm theo khi khớp tình trạng ca lúc này."""
+	"""y (v1022): câu người bấm đã chọn trên màn (cham_hoi.Y). Máy chủ chỉ làm theo khi khớp tình trạng ca lúc này."""
 	bg = luc(bay_gio) or _bay_gio()
 	hn = bg.date()
 	# Đọc lịch SAU khoá (sổ mẫu lỗi loại 1).

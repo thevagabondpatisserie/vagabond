@@ -52,8 +52,14 @@ def bat():
 
 def doc_pancake():
 	"""Còn hỏi Pancake về đơn không. Chưa lưu ô này lần nào là còn."""
+	return not bat() or con_doc_cu()
+
+
+def con_doc_cu():
+	"""Ô "Vẫn đọc đơn cũ trên Pancake". Hồ sơ cài đặt đọc bằng get_doc trả 0 cho ô chưa lưu lần nào, nên màn
+	Kết nối kênh cũng đọc ở đây: hiện nhầm Tắt rồi lưu là đơn cũ biến khỏi Vận đơn (v1018)."""
 	v = _cai_dat().get("pancake_doc_cu")
-	return not bat() or v is None or cint(v) == 1
+	return v is None or cint(v) == 1
 
 
 def co_don():

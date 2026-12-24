@@ -1,4 +1,4 @@
-"""v1018 Chấm công hỏi một câu khi bấm lệch, trên ERPNext THẬT: ô mới có thật, lượt chấm ghi đúng ca, giờ làm thêm chỉ
+"""v1022 Chấm công hỏi một câu khi bấm lệch, trên ERPNext THẬT: ô mới có thật, lượt chấm ghi đúng ca, giờ làm thêm chỉ
 vào bảng công sau khi có người duyệt, 4G chỉ cho bộ phận được bật.
 
 Cổng kế toán H10.5: chọn "tôi làm thêm" chỉ GỬI tăng ca, giờ hệ số vẫn chờ người phụ trách hay Kế toán duyệt như v957.
@@ -63,7 +63,7 @@ def _gio(x):
 	return str(x)[11:16] if x else None
 
 
-@ca("v1018 thật: làm thêm rồi bấm Ra ca MỘT lần, chọn Đúng tôi làm thêm: ra đúng ca chính, tăng ca gửi sẵn nhưng chưa duyệt thì chưa vào bảng công; duyệt xong mới có giờ hệ số; chỉ về trễ thì không gửi gì")
+@ca("v1022 thật: làm thêm rồi bấm Ra ca MỘT lần, chọn Đúng tôi làm thêm: ra đúng ca chính, tăng ca gửi sẵn nhưng chưa duyệt thì chưa vào bảng công; duyệt xong mới có giờ hệ số; chỉ về trễ thì không gửi gì")
 def _lam_them():
 	with _dung() as h:
 		a, b = h.xep(0), h.xep(1)
@@ -83,7 +83,7 @@ def _lam_them():
 		la("không đẻ Ca phát sinh", frappe.db.count(cc.DT_LICH, {"nhan_vien": h.nv[0], "phat_sinh": 1}), 0)
 
 
-@ca("v1018 thật: hết mức 40 giờ tháng thì lượt Ra ca vẫn ghi, không gửi tăng ca, có câu báo")
+@ca("v1022 thật: hết mức 40 giờ tháng thì lượt Ra ca vẫn ghi, không gửi tăng ca, có câu báo")
 def _het_muc():
 	with _dung() as h:
 		a = h.xep(0)
@@ -96,7 +96,7 @@ def _het_muc():
 		dung("có câu báo", "hết mức tăng ca" in r["them"])
 
 
-@ca("v1018 thật: ra ca rồi vào lại nối tiếp ca cũ, không thêm Ca phát sinh; nghỉ giữa ca rồi vào lại chỉ trừ phần quá phút nghỉ của ca; quên Ra ca sau khi vào lại vẫn tính tới lần ra trước")
+@ca("v1022 thật: ra ca rồi vào lại nối tiếp ca cũ, không thêm Ca phát sinh; nghỉ giữa ca rồi vào lại chỉ trừ phần quá phút nghỉ của ca; quên Ra ca sau khi vào lại vẫn tính tới lần ra trước")
 def _vao_lai():
 	with _dung() as h:
 		a, b = h.xep(0), h.xep(1)
@@ -116,7 +116,7 @@ def _vao_lai():
 		la("không có Ca phát sinh nào", frappe.db.count(cc.DT_LICH, {"nhan_vien": h.nv[0], "phat_sinh": 1}), 0)
 
 
-@ca("v1018 thật: nghỉ mà không bấm Vào lại, hết ca mới bấm thì chờ người duyệt; hệ thống không tự duyệt dù đúng Wifi; từ chối thì tính tới lúc bắt đầu nghỉ, không mất cả ca")
+@ca("v1022 thật: nghỉ mà không bấm Vào lại, hết ca mới bấm thì chờ người duyệt; hệ thống không tự duyệt dù đúng Wifi; từ chối thì tính tới lúc bắt đầu nghỉ, không mất cả ca")
 def _nghi_khong_vao():
 	from vagabond import tu_duyet_cham as td
 	with _dung() as h:
@@ -132,7 +132,7 @@ def _nghi_khong_vao():
 		la("từ chối: về sớm lúc 10:00", (h.tinh(a)["k"], h.tinh(a)["gio"]), ("ve_som", 3.5))
 
 
-@ca("v1018 thật (Codex 996): từ chối lượt Vào lại thì ca tính đúng tới lúc ra trước đó, không trừ khoảng vắng nằm sau giờ ra")
+@ca("v1022 thật (Codex 996): từ chối lượt Vào lại thì ca tính đúng tới lúc ra trước đó, không trừ khoảng vắng nằm sau giờ ra")
 def _tu_choi_vao_lai():
 	with _dung() as h:
 		a = h.xep(0)
@@ -144,7 +144,7 @@ def _tu_choi_vao_lai():
 		la("ra 10:00, 4 giờ trừ 30 phút nghỉ khai", (_gio(h.doc(a).ra_luc), h.tinh(a)["gio"]), ("10:00", 3.5))
 
 
-@ca("v1018 thật: đến quá sớm rồi vào ca: Ca phát sinh đóng ở giờ vào ca, hết giờ ảo 23:59; lúc đến quên bấm thì lượt về là Ra ca")
+@ca("v1022 thật: đến quá sớm rồi vào ca: Ca phát sinh đóng ở giờ vào ca, hết giờ ảo 23:59; lúc đến quên bấm thì lượt về là Ra ca")
 def _som():
 	with _dung() as h:
 		a, b = h.xep(0), h.xep(1)
@@ -159,7 +159,7 @@ def _som():
 		la("thẻ hỏi giờ đến", (the["ma"], the["dau"], [(x["gio"], x["ngay"]) for x in the["goi_y"]]), (b, "vao", [("06:00", 0)]))
 
 
-@ca("v1018 thật: khai bù giờ về: giờ của lần ra trước ghi ngay; giờ tự khai thành yêu cầu Bổ sung công chờ duyệt, chưa đổi giờ công; gửi hai lần, ca người khác, giờ chưa tới đều bị chặn")
+@ca("v1022 thật: khai bù giờ về: giờ của lần ra trước ghi ngay; giờ tự khai thành yêu cầu Bổ sung công chờ duyệt, chưa đổi giờ công; gửi hai lần, ca người khác, giờ chưa tới đều bị chặn")
 def _bu():
 	with _dung(2) as h:
 		v = {"vao_luc": "%s 06:00:00"}
@@ -178,7 +178,7 @@ def _bu():
 			dung("ca người khác", "Không thấy ca của bạn" in _loi(ch.bu_gio, b, "ra", "14:30"))
 
 
-@ca("v1018 thật QT-33: bộ phận bật 4G: Ra ca xa điểm làm ghi ngay, Vào ca xa điểm làm chờ duyệt, ở điểm làm thì ghi ngay; bộ phận không bật thì 4G vẫn chờ duyệt")
+@ca("v1022 thật QT-33: bộ phận bật 4G: Ra ca xa điểm làm ghi ngay, Vào ca xa điểm làm chờ duyệt, ở điểm làm thì ghi ngay; bộ phận không bật thì 4G vẫn chờ duyệt")
 def _bon_g():
 	xa, gan = (10.5, 106.5), (10.0, 106.0)
 	with _dung() as h:

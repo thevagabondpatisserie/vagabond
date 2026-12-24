@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1018
+## v1022
 - Làm thêm, nghỉ giữa ca, quên bấm: màn Chấm công hỏi một câu
 - Chấm công bằng 4G cho nhân viên giao hàng
 - Tăng ca: gửi, duyệt và vào tệp tính lương
@@ -21,6 +21,11 @@ Mới: Ở lại làm thêm thì cứ làm, lúc về bấm Ra ca một lần, c
 Mới: Bấm Ra ca khi chưa hết ca, hay quên bấm, thì màn Chấm công hỏi một câu để ghi đúng, không mất công. | Làm thêm, nghỉ giữa ca, quên bấm: màn Chấm công hỏi một câu
 Mới: Nhân viên giao hàng Ra ca bằng 4G ngay sau đơn cuối, không phải về tiệm bắt Wifi. | Chấm công bằng 4G cho nhân viên giao hàng
 Việc Kế toán / Thu mua: Bật Cho nhân viên gửi tăng ca, và bật Chấm công bằng 4G ở bộ phận Giao hàng. | Chấm công bằng 4G cho nhân viên giao hàng
+
+## v1018
+- Lên đơn đặt bánh ngay trong ERP, không qua Pancake
+Mới: Thẻ Tạo đơn có dòng Dĩa, nĩa tặng kèm, bấm một lần ra số bộ cho cả hai món; ô Thêm món tìm được cả màu bánh không tính tiền. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
+Việc Sales / Quầy: Khách xin dĩa nĩa thì bấm số bộ trên thẻ Tạo đơn, đừng ghi vào ghi chú, bếp mới thấy số để chuẩn bị. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
 
 ## v1017
 - Gửi link từng mục trên web đặt bánh

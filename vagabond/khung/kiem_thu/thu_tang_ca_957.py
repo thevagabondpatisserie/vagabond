@@ -26,7 +26,7 @@ def _r(ra=None, **k):
 		"nhan_vien": "E1", "ho_ten": "Mẫu", "bo_phan": "BP1", "diem": "d1", "vao_luc": "2026-12-15 13:55:00", "ra_luc": ra}, **k))
 
 
-@ca("v957 số phút ở lại: tính từ giờ hết ca, qua nửa đêm, theo giờ quản lý sửa, tối đa 10 giờ (v1018); Ca phát sinh và ca chưa chấm ra không có")
+@ca("v957 số phút ở lại: tính từ giờ hết ca, qua nửa đêm, theo giờ quản lý sửa, tối đa 10 giờ (v1022); Ca phát sinh và ca chưa chấm ra không có")
 def _o_lai():
 	la("23:47", tc.phut_o_lai(_r("2026-12-15 23:47:00"), _cd()), 107)
 	la("tròn xuống 15 phút", [tc.lam_tron(p) for p in (107, 29, 14, 240)], [105, 15, 0, 240])
@@ -76,7 +76,7 @@ def _cham_ra():
 		v, r, _n = cc.chon_ca_cham(ds, "2026-12-%s:00" % luc, _cd(**k))
 		return v, r and r["name"]
 	la("sau 3 giờ", viec([a], "16 01:00"), ("ra", "L1"))
-	la("tới 4 giờ sáng, rồi quá (v1018)", [viec([a], x) for x in ("16 04:00", "16 04:01")], [("ra", "L1"), ("phat_sinh", None)])
+	la("tới 4 giờ sáng, rồi quá (v1022)", [viec([a], x) for x in ("16 04:00", "16 04:01")], [("ra", "L1"), ("phat_sinh", None)])
 	la("tắt", viec([a], "16 01:00", tang_ca=0), ("phat_sinh", None))
 	la("ca sau đã mở chấm vào", viec([a, b], "16 00:15"), ("vao", "L2"))
 	la("ca sau đã vào rồi thì không vướng", viec([a, dict(b, vao_luc="2026-12-16 00:20:00", ra_luc="2026-12-16 00:40:00")], "16 01:10"), ("ra", "L1"))

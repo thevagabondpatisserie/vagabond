@@ -1,6 +1,6 @@
-"""Ca kiểm v1018: chấm công hỏi một câu khi bấm lệch, nối tiếp ca khi vào lại, giờ khai bù, 4G cho nhân viên giao hàng.
+"""Ca kiểm v1022: chấm công hỏi một câu khi bấm lệch, nối tiếp ca khi vào lại, giờ khai bù, 4G cho nhân viên giao hàng.
 
-Phần thuần ở đây; màn chạy trong hanh_vi/cham_cong_703.js; ghi, gửi, duyệt trên ERPNext thật ở kiem_that/thu_cham_hoi_1018.py.
+Phần thuần ở đây; màn chạy trong hanh_vi/cham_cong_703.js; ghi, gửi, duyệt trên ERPNext thật ở kiem_that/thu_cham_hoi_1022.py.
 Dữ liệu giả."""
 
 from vagabond import cham_cong as cc
@@ -37,7 +37,7 @@ def _viec(ds, x, **k):
 	return v, r and r["name"], p and p["name"]
 
 
-@ca("v1018 ở lại làm thêm: ra được tới 10 giờ sau ca nhưng không quá 4 giờ sáng, ca kết thúc khuya vẫn có ít nhất 4 giờ; tắt Tăng ca hay Ca phát sinh thì như cũ")
+@ca("v1022 ở lại làm thêm: ra được tới 10 giờ sau ca nhưng không quá 4 giờ sáng, ca kết thúc khuya vẫn có ít nhất 4 giờ; tắt Tăng ca hay Ca phát sinh thì như cũ")
 def _tran():
 	la("ca 17:00, 22:00, 02:00", [cc.ra_muon_nhat(_r(gio_ra=g, gio_vao=v), _cd()) for v, g in (("08:00", "17:00"), ("14:00", "22:00"), ("18:00", "02:00"))], [600, 360, 240])
 	la("tắt, phát sinh", (cc.ra_muon_nhat(_r(), _cd(tang_ca=0)), cc.ra_muon_nhat(_r(phat_sinh=1), _cd())), (60, 60))
@@ -46,7 +46,7 @@ def _tran():
 	la("quá 10 giờ, sáng hôm sau: không ghi vào ca cũ", [_viec([r], x)[0] for x in ("16 03:01", "16 07:30")], ["phat_sinh"] * 2)
 
 
-@ca("v1018 vào lại thì nối tiếp ca cũ: trong giờ ca, hoặc trong 2 giờ sau khi về; giờ đã sửa hay tăng ca đã gửi thì không mở lại; tới giờ ca kế thì vào ca kế")
+@ca("v1022 vào lại thì nối tiếp ca cũ: trong giờ ca, hoặc trong 2 giờ sau khi về; giờ đã sửa hay tăng ca đã gửi thì không mở lại; tới giờ ca kế thì vào ca kế")
 def _vao_lai():
 	la("ra ăn trưa rồi quay lại", _viec([_r("07:58", "12:00")], "12:40"), ("vao_lai", "L1", None))
 	la("ra ca rồi vào lại làm thêm", _viec([_r("07:58", "17:02")], "17:10"), ("vao_lai", "L1", None))
@@ -57,7 +57,7 @@ def _vao_lai():
 	la("nghỉ mà hết ca mới bấm thì là Ra ca", _viec([_r("07:58", nghi_tu=_t("12:00"))], "17:05"), ("ra", "L1", None))
 
 
-@ca("v1018 phút vắng: trong giờ ca chỉ trừ phần quá 30 phút (hay quá phút nghỉ khai ở ca); sau giờ hết ca thì trừ vào giờ làm thêm, không trừ vào giờ công")
+@ca("v1022 phút vắng: trong giờ ca chỉ trừ phần quá 30 phút (hay quá phút nghỉ khai ở ca); sau giờ hết ca thì trừ vào giờ làm thêm, không trừ vào giờ công")
 def _phut_vang():
 	def sau(r, bg):
 		return D(dict(r, **cc.mo_lai(r, _t(bg))))
@@ -78,7 +78,7 @@ def _phut_vang():
 	la("nghỉ vắt qua giờ hết ca", (c.nghi_tu, vang(c)), (None, (10, 15)))
 
 
-@ca("v1018 không để 0 công im lặng: vào lại rồi quên ra thì tính tới lần ra trước; nghỉ mà không quay lại thì tính tới lúc nghỉ; chưa từng ra thì vẫn Quên chấm ra")
+@ca("v1022 không để 0 công im lặng: vào lại rồi quên ra thì tính tới lần ra trước; nghỉ mà không quay lại thì tính tới lúc nghỉ; chưa từng ra thì vẫn Quên chấm ra")
 def _du_phong():
 	def t(r):
 		x = cc.tinh_ca(r, _cd(), _t("16 09:00"))
@@ -96,7 +96,7 @@ def _du_phong():
 	la("giờ làm thêm cũng không trừ phần vắng sau giờ ra", [tc.phut_o_lai(D(tre, sua_ra=_t(x)), _cd()) for x in ("18:00", "18:30", "20:00")], [60, 60, 120])
 
 
-@ca("v1018 quản lý từ chối lượt Vào lại: ca kết thúc ở lần ra trước lượt đó; đã vào lại lần sau thì vắng liền tới lần ấy, không mất giờ làm sau")
+@ca("v1022 quản lý từ chối lượt Vào lại: ca kết thúc ở lần ra trước lượt đó; đã vào lại lần sau thì vắng liền tới lần ấy, không mất giờ làm sau")
 def _tu_choi_vao_lai():
 	r = _r("08:00", ra_truoc=_t("15:00"), vang=_v(("10:00", "10:50"), ("12:00", "13:00"), ("15:00", "15:30")))
 
@@ -110,7 +110,7 @@ def _tu_choi_vao_lai():
 	la("không thấy khoảng khớp thì dùng lần ra trước", str(cc.bo_vao_lai(_r("08:00", ra_truoc=_t("12:00")), _t("13:00"))["ra_luc"]), _t("12:00"))
 
 
-@ca("v1018 đến quá sớm: Ca phát sinh đóng lại ở giờ vào ca, không còn giờ ảo tới 23:59; quên bấm lúc vào ca thì lượt về đóng cả hai")
+@ca("v1022 đến quá sớm: Ca phát sinh đóng lại ở giờ vào ca, không còn giờ ảo tới 23:59; quên bấm lúc vào ca thì lượt về đóng cả hai")
 def _gio_ao():
 	ps = _r("05:30", name="P1", phat_sinh=1, gio_vao="05:30", gio_ra="23:59", ten_ca="Ca phát sinh")
 	ds = [ps, _r()]
@@ -119,7 +119,7 @@ def _gio_ao():
 	la("lúc về: ca chính là ca được ra", _viec(ds, "17:05"), ("ra", "P1", "L1"))
 
 
-@ca("v1018 câu hỏi trước khi ghi: số phút còn lại của ca, nửa ca đã qua mà chưa có giờ vào; ca phát sinh và người đang nghỉ thì không hỏi")
+@ca("v1022 câu hỏi trước khi ghi: số phút còn lại của ca, nửa ca đã qua mà chưa có giờ vào; ca phát sinh và người đang nghỉ thì không hỏi")
 def _cau_hoi():
 	def hoi(ds, x, **k):
 		cd = _cd(**k)
@@ -133,7 +133,7 @@ def _cau_hoi():
 	la("nghỉ được: trong ca; hết ca hay phát sinh thì không", [ch.nghi_duoc(r, _t(x)) for r, x in ((_r("08:00"), "12:00"), (_r("08:00"), "17:00"), (_r("08:00", phat_sinh=1), "12:00"))], [True, False, False])
 
 
-@ca("v1018 quên bấm: thẻ hỏi đúng đầu thiếu sau khi hết cửa sổ; giờ có bằng chứng ghi ngay, giờ khác chờ duyệt; giờ chưa tới, trước giờ vào hay ca đã đủ giờ bị chặn")
+@ca("v1022 quên bấm: thẻ hỏi đúng đầu thiếu sau khi hết cửa sổ; giờ có bằng chứng ghi ngay, giờ khác chờ duyệt; giờ chưa tới, trước giờ vào hay ca đã đủ giờ bị chặn")
 def _quen():
 	r = _r("08:00")
 	la("đang trong cửa sổ, hết cửa sổ", [ch.thieu_dau(r, _cd(), _t(x)) for x in ("23:00", "16 03:01")], ["", "ra"])
@@ -154,7 +154,7 @@ def _quen():
 	la("giờ đến", (loi("08:00", "vao", _r(None, "17:00")), "trước giờ ra ca" in loi("17:30", "vao", _r(None, "17:00"))), ("", True))
 
 
-@ca("v1018 bổ sung công chỉ ghi ngày: ngày đó có đúng một ca đang thiếu giờ này thì điền vào ca ấy; ca đã đủ giờ hay hai ca cùng thiếu thì không đoán")
+@ca("v1022 bổ sung công chỉ ghi ngày: ngày đó có đúng một ca đang thiếu giờ này thì điền vào ca ấy; ca đã đủ giờ hay hai ca cùng thiếu thì không đoán")
 def _khop_ngay():
 	def k(ds, **du):
 		r = ch.khop_ngay(ds, du)
@@ -171,7 +171,7 @@ DIEM = [{"ma": "D1", "ten": "Điểm Mẫu", "ip": ["203.0.113.5"], "vi_do": 10.
 DY = {"anh": 1, "vi_tri": 1, "thiet_bi": 1}
 
 
-@ca("v1018 QT-33: chỉ bộ phận bật 4G mới chấm bằng 4G được; Vào ca phải định vị ở điểm làm, Ra ca ở đâu cũng được, không có định vị thì chờ duyệt; bộ phận khác vẫn chỉ Wifi")
+@ca("v1022 QT-33: chỉ bộ phận bật 4G mới chấm bằng 4G được; Vào ca phải định vị ở điểm làm, Ra ca ở đâu cũng được, không có định vị thì chờ duyệt; bộ phận khác vẫn chỉ Wifi")
 def _bon_g():
 	cd = _cd(kiem="wifi", ngoai_vi_tri_cho_duyet=1, bo_phan={"GH": {"cham_4g": 1}, "BEP": {}})
 
@@ -194,7 +194,7 @@ def _bon_g():
 	la("tắt chờ duyệt: lúc bấm vẫn chặn, lúc mở màn thì chưa", (chat, cc.chan_luc_mo_man(chat, "dung")["chan"]), (cc.CAU_4G_VT, ""))
 
 
-@ca("v1018 Cài đặt bộ phận: ô Chấm công bằng 4G lưu được, lưu màn khác không gửi ô này thì giữ nguyên, bộ phận mới mặc định tắt")
+@ca("v1022 Cài đặt bộ phận: ô Chấm công bằng 4G lưu được, lưu màn khác không gửi ô này thì giữ nguyên, bộ phận mới mặc định tắt")
 def _cai_dat():
 	cu = cc.lay_cai_dat({"bo_phan": {"GH": {"phu_trach": [], "toi_da": 1, "cham_4g": 1}}})
 	loi, moi = cc.kiem_cai_dat({"bo_phan": {"GH": {"phu_trach": [], "toi_da": 1}, "BEP": {"phu_trach": [], "toi_da": 1}}}, cu)
@@ -204,7 +204,7 @@ def _cai_dat():
 	la("tắt được", moi["bo_phan"]["GH"]["cham_4g"], 0)
 
 
-@ca("v1018 cổng chặn: mạng 4G của nhân viên giao hàng không bao giờ thành gợi ý Thêm mạng này; lượt chưa bấm Vào lại không được tự duyệt dù đúng Wifi")
+@ca("v1022 cổng chặn: mạng 4G của nhân viên giao hàng không bao giờ thành gợi ý Thêm mạng này; lượt chưa bấm Vào lại không được tự duyệt dù đúng Wifi")
 def _cong():
 	ds = [{"nhan_vien": "E%d" % i, "ip": "198.51.100.9", "vi_do": 10.0, "kinh_do": 106.0, "luc": _t("08:0%d" % i), "dieu_kien": '[{"k": "wifi", "chu": "%s"}]' % chu}
 		for i in range(6) for chu in (cc.CHU_4G,)]
