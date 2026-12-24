@@ -60,6 +60,18 @@ def _tim_mon_1014():
 	la("gốc công thức thấy mã (chẩn đoán, trường tìm %s)" % frappe.get_meta("Item").get_search_fields(),
 		sorted(r[0] for r in thay or []), sorted([a.name, b.name]))
 	la("qua ô chọn một chữ", _tim(la_, BOM_Q, loc), sorted([a.name, b.name]))
+	from vagabond import tim_mon as T
+	ghi = []
+
+	def goi(t, s, n):
+		r = goc_bom("Item", t, "name", s, n, dict(loc))
+		ghi.append((t, s, n, [list(x) for x in r or []]))
+		return r
+	kq = T.gop(goi, "%s spo" % la_, 0, 20)
+	la("chẩn đoán gop công thức", [list(x)[:1] for x in kq or []], [[a.name]])
+	if not kq:
+		la("chẩn đoán các lần gọi gốc", ghi, [])
+		la("chẩn đoán khớp", [T.khop_het(T.tach_chu("%s spo" % la_), r) for _, _, _, rr in ghi for r in rr], [])
 	la("công thức: chữ cách nhau", _tim("%s spo" % la_, BOM_Q, loc), [a.name])
 	la("công thức: chính tả cũ + chữ sau", _tim("pitaschio %s s" % la_, BOM_Q, loc), [a.name])
 	la("công thức: bộ lọc loại mã không dùng trong sản xuất", c.name in _tim("sponge %s" % la_, BOM_Q, loc), False)
