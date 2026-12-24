@@ -1209,6 +1209,7 @@ Từ khoá: COD, thu hộ, tiền shipper nộp, đối soát COD, nộp tiền 
 3. Nhận đủ tiền thì bấm nút [[Đã nhận đủ]] ... đ từ tên shipper, xác nhận.
 
 **Lưu ý**
+- Lập vận đơn mà máy báo Chưa đọc được đơn trên Pancake: chờ một phút rồi lập lại, hoặc gõ số tiền thu hộ. Khách đã trả đủ thì chọn lại phương thức thanh toán trên hoá đơn trước.
 - Bấm xong, mọi đơn Đã giao của shipper đó trong ngày được đánh dấu đã đối soát.
 - Đơn ghi chưa chọn phương thức thì con số còn có thể sai: vào Doanh số sửa đơn rồi mở lại màn.
 - Khách cọc trước: màn Vận đơn ghi đúng phần còn lại phải thu. Đối soát COD ghi "khách cọc trước" thì hỏi nhân viên giao hàng đã thu phần đó chưa.

@@ -126,6 +126,13 @@ def _():
 			la("phải hoãn", vd._thu_don_moi(thieu, None, None, 0), "hoãn")
 		except _Hoan as e:
 			la("câu báo", "chưa tạo vận đơn" in str(e), True)
+		with patch.object(vd, "_pt_thu_tien_mat", _loai):
+			for ten, o in (("không đọc được Pancake", {}), ("thiếu ô tiền", thieu)):
+				try:
+					la(ten, vd._thu_theo_hoa_don(o, Doi(_hd("Chuyển khoản", 1)), ""), "chặn")
+				except _Hoan as e:
+					la(ten + ": câu báo", "gõ số tiền thu hộ" in str(e), True)
+			la("người tự chọn chuyển khoản thì lập được", vd._thu_theo_hoa_don({}, Doi(_hd("Chuyển khoản")), ""), 0.0)
 		la("đơn đủ số thì tạo", vd._thu_don_moi(_don(), None, None, 0), 540000.0)
 
 
@@ -166,6 +173,12 @@ def _():
 		("hoá đơn ghi sổ hết nợ", thieu, 540000, _hd("Tiền mặt", 0, 1, 0), None, None, 0),
 		("khách vừa trả online", thieu, 540000, _hd("OnePay", 1), None, {"900001": 540000}, 0),
 		("quầy vừa thu nốt", thieu, 340000, _hd("Tiền mặt"), {"900001": {"so": 340000, "moc": 540000, "tay_truoc": 0, "web": False, "pt": "Tiền mặt"}}, None, 0),
+		("cọc, quầy thu nốt, đơn tăng, máy điền theo khoản cọc", dict(thieu, total_price_after_sub_discount=640000), 100000,
+			_hd("Chuyển khoản", 1), {"900001": {"so": 340000, "moc": 540000, "tay_truoc": 0, "web": False, "pt": "Tiền mặt"}}, None, 100000),
+		("như trên, đơn không tăng", dict(thieu, total_price_after_sub_discount=540000), 100000,
+			_hd("Chuyển khoản", 1), {"900001": {"so": 340000, "moc": 540000, "tay_truoc": 0, "web": False, "pt": "Tiền mặt"}}, None, 0),
+		("đủ ô, máy điền, Sales gỡ cọc ghi nhầm sau khi quầy thu", _don(prepaid=100000, transfer_money=100000), 999,
+			_hd("Chuyển khoản", 1), {"900001": {"so": 340000, "moc": 540000, "tay_truoc": 200000, "web": False, "pt": "Tiền mặt"}}, None, 100000),
 		("thiếu ô tổng, còn khoản cọc", tong_thieu, 540000, _hd("Tiền mặt"), None, None, 340000)):
 		with patch.object(vd, "_pt_thu_tien_mat", _loai):
 			la(ten, _dong_bo_van_don(o, cu, si, quay, web), can)

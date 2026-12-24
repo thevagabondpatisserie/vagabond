@@ -1014,8 +1014,8 @@ def _thu_khi_giao(o, si, thu, web=0):
 	pt = (si.get("vgb_pt_thanh_toan") or "").strip() if si else ""
 	# Hoa don mang dung cach quay thu (vi du the) chi noi ve khoan quay cam: don tang tien thi phan them van
 	# phai thu. Sales da chon cach tra khac khong phai tien mat thi theo Sales.
-	if pt and pt != thu.get("pt") and _pt_thu_tien_mat(pt) is False and not _may_dien_theo_coc(o, si, web):
-		# May dien ma don thieu o da tra: co the la khoan coc, khong doan la khach het no.
+	if pt and pt != thu.get("pt") and _pt_thu_tien_mat(pt) is False and not _may_dien_theo_coc(o, si, web if co_tra else moc):
+		# May dien ma khong noi nao biet khach da tra bao nhieu: co the la khoan coc, khong doan la het no.
 		return None if not co_tra and moc <= 0 and cint(si.get("vgb_pt_do_may")) and pt != "Hàng tặng" else 0.0
 	if thu:
 		from vagabond import thu_ho_quay
@@ -1045,7 +1045,11 @@ def _thu_theo_hoa_don(o, si, pid):
 	"""Tien thu khi lap van don tay tu hoa don: cung mot phep voi nhip dong bo, ke ca khi khong doc duoc Pancake."""
 	ma, don = str(pid or "").upper(), [{"id": pid}]
 	web, quay = (_web_da_tra(don).get(ma, 0), _quay_da_thu(don).get(ma)) if ma else (0, None)
-	return flt(_thu_khi_giao(o, si, quay, web))
+	con = _thu_khi_giao(o, si, quay, web)
+	if con is None:
+		frappe.throw("Chưa đọc được đơn trên Pancake nên chưa biết khách còn nợ bao nhiêu. Chờ một phút rồi lập lại, hoặc gõ số "
+			"tiền thu hộ. Khách đã trả đủ thì chọn lại phương thức thanh toán trên hoá đơn rồi lập vận đơn.")
+	return con
 
 
 def _thu_don_moi(o, si, thu, web):
