@@ -1022,7 +1022,7 @@ Từ khoá: lịch làm việc, xin nghỉ, xin đi muộn, xin về sớm, đ�
 **Các bước**
 1. Xem ca theo chip Tuần này, Tuần sau, Cả tháng. Từ v1002, có lịch mới thì Việc cần làm hiện dòng Đã có lịch tuần, bấm vào để xem.
 2. Chạm một ca, chọn Xin nghỉ ca, Xin đi muộn, Xin về sớm, Đổi ca, Nhờ làm thay hoặc Bổ sung công.
-3. Chọn bằng chip, ghi lý do, bấm [[Gửi quản lý duyệt]]. Khi xin nghỉ, chọn loại nghỉ là thấy ba ô số: ngày còn trong năm, ngày còn tháng này, ngày chờ duyệt.
+3. Chọn bằng chip, ghi lý do, bấm [[Gửi quản lý duyệt]]. Xin nghỉ thì có ba ô số: ngày còn trong năm, ngày còn tháng này, ngày chờ duyệt.
 4. Xem kết quả ở chip Yêu cầu của tôi. Đổi ca, Nhờ làm thay thì người kia bấm [[Đồng ý]] ở chip Chờ tôi đồng ý trước.
 
 **Lưu ý**
