@@ -433,7 +433,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_quy_tac_ma_1004,
 	# v1013 thông tin mua bao bì, lời dặn, vướng lúc nhận hàng, tổng kết mùa (anh Việt 24/12/2026).
 	thu_bao_bi_1013,
-	# v1018 xin mua chỉ hiện mã chung; hãng được mua khi đặt, khi nhận (anh Việt 24/12/2026).
+	# v1021 xin mua chỉ hiện mã chung; hãng được mua khi đặt, khi nhận (anh Việt 24/12/2026).
 	thu_hang_duoc_mua_1017,
 	# v1022 tồn tối thiểu, trần tiền, từ chối trong Gom, xin mua thành chuyển kho (anh Việt 24/12/2026).
 	thu_ton_toi_thieu_1019,

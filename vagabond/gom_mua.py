@@ -241,7 +241,7 @@ def _ncc_cua(cac_ma):
 	for r in frappe.get_all("Item Supplier", filters={"parent": ["in", cac_ma], "parenttype": "Item"},
 			fields=["parent", "supplier", "idx"], order_by="idx asc", limit_page_length=0):
 		cung.setdefault(r.parent, r.supplier)
-	# v1018: mã chung chưa có đơn nào thì theo nhà bán các mã theo hãng đã gom vào nó.
+	# v1021: mã chung chưa có đơn nào thì theo nhà bán các mã theo hãng đã gom vào nó.
 	from vagabond.hang_duoc_mua import ma_con_cua
 
 	con = ma_con_cua(cac_ma)

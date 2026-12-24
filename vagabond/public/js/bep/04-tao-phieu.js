@@ -114,7 +114,7 @@ function hcLocDvt(us, hangCan) {
   return can.length ? can : us;
 }
 
-/* v1018 (anh Việt 24/12/2026): xin mua chỉ dùng mã chung. Mã theo hãng vẫn lọt vào từ mẫu đơn cũ, bản
+/* v1021 (anh Việt 24/12/2026): xin mua chỉ dùng mã chung. Mã theo hãng vẫn lọt vào từ mẫu đơn cũ, bản
    nháp và mã vạch in trên hộp, nên đổi về mã chung ngay tại đây. Đơn vị cũ mà mã chung không có, hay
    khác hệ số, thì để trống số cho người xin gõ lại (1 Hộp 500 ml không phải 1 Hộp 1 lít). */
 async function xinMaChung(reqs, existing) {
@@ -131,6 +131,7 @@ async function xinMaChung(reqs, existing) {
   reqs.forEach(function (r0) {
     var cu = r0.item_code, it = (existing || []).filter(function (x) { return x.item_code === cu; })[0] || {};
     var r = Object.assign({}, r0, { qty: r0.qty || it.qty, uom: r0.uom || it.uom, note: r0.note || it.note, time: r0.time || it.time });
+    if (it.item_code && !(r.qty > 0)) r.trong = 1;  // dòng đang có mà chưa nhập số: không được tự thành 1
     if (ve[cu]) {
       r.item_code = ve[cu]; r.doi = 1;
       var a = hs[cu + '|' + r.uom], b = hs[ve[cu] + '|' + r.uom];
@@ -141,7 +142,7 @@ async function xinMaChung(reqs, existing) {
     /* Hai mã cũ về cùng một mã chung: cùng đơn vị thì cộng, khác thì gõ lại. */
     if (!co.uom && !r.uom) return;
     co.doi = 1;
-    if (!co.goLai && !r.goLai && r.uom === co.uom) co.qty = (Number(co.qty) || 0) + (Number(r.qty) || 0);
+    if (!co.goLai && !r.goLai && !co.trong && !r.trong && r.uom === co.uom) co.qty = (Number(co.qty) || 0) + (Number(r.qty) || 0);
     else { co.goLai = 1; co.uom = co.uom || r.uom; }
   });
   return ra;
@@ -235,7 +236,7 @@ async function buildItems(reqs, existing) {
         item_code: m.name, item_name: m.item_name, image: m.image || '',
         item_group: m.item_group || '', bep: m.custom_bep_phu_trach || '',
         stock_uom: m.stock_uom, uom: uom, cf: cf, uoms: us, hc: m.vgb_hang_can ? 1 : 0,
-        qty: boDvt ? 0 : (r.qty > 0 ? r.qty : 1), boDvt: boDvt ? r.uom : '', time: hm(r.time || d.time), note: r.note || '', ton: bm[m.name] || 0
+        qty: boDvt || r.trong ? 0 : (r.qty > 0 ? r.qty : 1), boDvt: boDvt ? r.uom : '', time: hm(r.time || d.time), note: r.note || '', ton: bm[m.name] || 0
       });
     });
   }
@@ -347,7 +348,7 @@ async function drawPick(fetch) {
     var f = { disabled: 0, has_variants: 0 };
     if (pick.group) f.item_group = pick.group;
     else if (pick.allow && pick.allow.length) f.item_group = ['in', pick.allow];
-    /* v1018: chỉ hiện mã chung, mã theo hãng đã gom thì ẩn (hang_duoc_mua.py). */
+    /* v1021: chỉ hiện mã chung, mã theo hãng đã gom thì ẩn (hang_duoc_mua.py). */
     if (d.type === 'Purchase') { f.is_purchase_item = 1; f.vgb_ma_chung = ['is', 'not set']; }
     var ar = { fields: ['name', 'item_name', 'item_group', 'stock_uom', 'image'], filters: f, limit_page_length: 500, order_by: 'item_name' };
     if (qk) ar.limit_page_length = 300;

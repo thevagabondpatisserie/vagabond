@@ -9618,7 +9618,7 @@ function hcLocDvt(us, hangCan) {
   return can.length ? can : us;
 }
 
-/* v1018 (anh Việt 24/12/2026): xin mua chỉ dùng mã chung. Mã theo hãng vẫn lọt vào từ mẫu đơn cũ, bản
+/* v1021 (anh Việt 24/12/2026): xin mua chỉ dùng mã chung. Mã theo hãng vẫn lọt vào từ mẫu đơn cũ, bản
    nháp và mã vạch in trên hộp, nên đổi về mã chung ngay tại đây. Đơn vị cũ mà mã chung không có, hay
    khác hệ số, thì để trống số cho người xin gõ lại (1 Hộp 500 ml không phải 1 Hộp 1 lít). */
 async function xinMaChung(reqs, existing) {
@@ -9635,6 +9635,7 @@ async function xinMaChung(reqs, existing) {
   reqs.forEach(function (r0) {
     var cu = r0.item_code, it = (existing || []).filter(function (x) { return x.item_code === cu; })[0] || {};
     var r = Object.assign({}, r0, { qty: r0.qty || it.qty, uom: r0.uom || it.uom, note: r0.note || it.note, time: r0.time || it.time });
+    if (it.item_code && !(r.qty > 0)) r.trong = 1;  // dòng đang có mà chưa nhập số: không được tự thành 1
     if (ve[cu]) {
       r.item_code = ve[cu]; r.doi = 1;
       var a = hs[cu + '|' + r.uom], b = hs[ve[cu] + '|' + r.uom];
@@ -9645,7 +9646,7 @@ async function xinMaChung(reqs, existing) {
     /* Hai mã cũ về cùng một mã chung: cùng đơn vị thì cộng, khác thì gõ lại. */
     if (!co.uom && !r.uom) return;
     co.doi = 1;
-    if (!co.goLai && !r.goLai && r.uom === co.uom) co.qty = (Number(co.qty) || 0) + (Number(r.qty) || 0);
+    if (!co.goLai && !r.goLai && !co.trong && !r.trong && r.uom === co.uom) co.qty = (Number(co.qty) || 0) + (Number(r.qty) || 0);
     else { co.goLai = 1; co.uom = co.uom || r.uom; }
   });
   return ra;
@@ -9739,7 +9740,7 @@ async function buildItems(reqs, existing) {
         item_code: m.name, item_name: m.item_name, image: m.image || '',
         item_group: m.item_group || '', bep: m.custom_bep_phu_trach || '',
         stock_uom: m.stock_uom, uom: uom, cf: cf, uoms: us, hc: m.vgb_hang_can ? 1 : 0,
-        qty: boDvt ? 0 : (r.qty > 0 ? r.qty : 1), boDvt: boDvt ? r.uom : '', time: hm(r.time || d.time), note: r.note || '', ton: bm[m.name] || 0
+        qty: boDvt || r.trong ? 0 : (r.qty > 0 ? r.qty : 1), boDvt: boDvt ? r.uom : '', time: hm(r.time || d.time), note: r.note || '', ton: bm[m.name] || 0
       });
     });
   }
@@ -9851,7 +9852,7 @@ async function drawPick(fetch) {
     var f = { disabled: 0, has_variants: 0 };
     if (pick.group) f.item_group = pick.group;
     else if (pick.allow && pick.allow.length) f.item_group = ['in', pick.allow];
-    /* v1018: chỉ hiện mã chung, mã theo hãng đã gom thì ẩn (hang_duoc_mua.py). */
+    /* v1021: chỉ hiện mã chung, mã theo hãng đã gom thì ẩn (hang_duoc_mua.py). */
     if (d.type === 'Purchase') { f.is_purchase_item = 1; f.vgb_ma_chung = ['is', 'not set']; }
     var ar = { fields: ['name', 'item_name', 'item_group', 'stock_uom', 'image'], filters: f, limit_page_length: 500, order_by: 'item_name' };
     if (qk) ar.limit_page_length = 300;
@@ -14935,7 +14936,7 @@ function nhpHang(x) {
   return (x.hang ? '<div style="font-size:14px;font-weight:700;color:#0B7C93;line-height:1.4;word-break:break-word">' + h(x.hang) + '</div>' : '') + hdmDong(x);
 }
 
-/* v1018: hãng được mua và tiêu chuẩn đã chốt của một món (hang_duoc_mua.py), chung cho Gom yêu cầu mua,
+/* v1021: hãng được mua và tiêu chuẩn đã chốt của một món (hang_duoc_mua.py), chung cho Gom yêu cầu mua,
    Đơn mua hàng, Nhập kho. Món chưa khai thì không hiện gì. */
 function hdmDong(x) {
   var hang = String(x.hang_duoc_mua || '').split(';').map(function (s) { return s.trim(); }).filter(Boolean).join(', ');
@@ -86354,7 +86355,7 @@ async function gmChot(g) {
   }
   if (thieuNcc) ten[g.ncc || ncc] = tenNcc;
   var soMon = (g.mon || []).length, cacTen = Object.keys(ten).map(function (k) { return ten[k]; });
-  /* v1018: hãng ngoài danh sách chỉ nhắc, vẫn chốt được (anh Việt 24/12/2026). */
+  /* v1021: hãng ngoài danh sách chỉ nhắc, vẫn chốt được (anh Việt 24/12/2026). */
   var ngoai = (g.mon || []).filter(function (m) { return gmPhan(m).some(function (p) { return p.o && p.o.da_chot === false && Number(p.sl) > 0; }); });
   var so0 = (g.mon || []).filter(function (m) { return Number(gmSoMua(m)) === 0; }).length;
   if (!await confirmSheet('Chốt đơn ' + tenNcc + '?',
@@ -108964,7 +108965,7 @@ function htkXemDon(x, sua) {
   var tien = x.tien || {};
   function kv(nhan, gt) { return gt ? '<div class="hk-kv"><span>' + nhan + '</span><b>' + h(gt) + '</b></div>' : ''; }
   var mon = (x.mon || []).map(function (m) {
-    return '<div class="hk-g">' + anhMon(m.anh) + '<div class="g"><b>' + h(m.ten) + '</b><span>' + money(m.gia) + ' đ</span></div><div class="ph">x' + (m.sl || 0) + '</div></div>';
+    return '<div class="hk-g">' + anhMon(m.anh) + '<div class="g"><b>' + h(m.ten) + '</b><span>' + htkGiaMon(m) + '</span></div><div class="ph">x' + (m.sl || 0) + '</div></div>';
   }).join('') || '<div class="hk-tb">Đơn không có món.</div>';
   var than = '<div class="card"><div class="hk-g"><div class="hk-am">' + htkIc('receipt', 22) + '</div><div class="g"><b>' + money(x.tong) + ' đ</b><span>Lên ' + h(x.noi_len) + ' ' + h(htkGio(x.gui_luc)) + '</span></div>' +
       (tien.chu ? htkTt(tien.mau, tien.chu) : '') + '</div></div>' +
@@ -109250,9 +109251,9 @@ function htkVeDon(kb, ht, S2, o) {
   }
   html += '</div>';
   html += '<div class="sec">Món</div><div class="card">' + (p.mon || []).map(function (m, i) {
-    return '<div class="hk-g">' + anhMon(m.anh) + '<div class="g"><b>' + h(m.ten) + '</b><span>' + (+m.qua ? 'Quà tặng' : money(m.gia) + ' đ' + (+m.giam ? ' · đã giảm ' + money(m.giam) + ' đ' : '')) + '</span></div>' +
+    return '<div class="hk-g">' + anhMon(m.anh) + '<div class="g"><b>' + h(m.ten) + '</b><span>' + (+m.qua ? 'Quà tặng' : htkGiaMon(m) + (+m.giam ? ' · đã giảm ' + money(m.giam) + ' đ' : '')) + '</span></div>' +
       '<div class="hk-sl"><button data-bot="' + i + '" aria-label="Bớt">−</button><b>' + m.sl + '</b><button data-them="' + i + '" aria-label="Thêm">+</button></div></div>';
-  }).join('') + htkGoiYMon(S2.goi_y_mon) + '<div class="hk-g bam" data-themmon><div class="hk-am" style="background:transparent;border:1px dashed #AEB4B8">' + htkIc('plus', 18) + '</div><div class="g"><b>Thêm món</b><span>Tìm theo tên, có ảnh và giá niêm yết</span></div></div></div>';
+  }).join('') + htkDiaNia(d.dia_nia, p.mon) + htkGoiYMon(S2.goi_y_mon) + '<div class="hk-g bam" data-themmon><div class="hk-am" style="background:transparent;border:1px dashed #AEB4B8">' + htkIc('plus', 18) + '</div><div class="g"><b>Thêm món</b><span>Tìm theo tên, có ảnh và giá niêm yết</span></div></div></div>';
   var homNay = new Date(); var minNgay = homNay.getFullYear() + '-' + ('0' + (homNay.getMonth() + 1)).slice(-2) + '-' + ('0' + homNay.getDate()).slice(-2);
   html += '<div class="sec">Ngày giờ nhận</div><div class="card">' + o1('ngay', 'Ngày nhận', p.ngay, 'date', ' min="' + minNgay + '"') +
     '<div class="hk-wrap">' + (d.khung_gio || []).map(function (k) { return '<button class="chip' + (p.khung_gio === k ? ' on' : '') + '" data-khung="' + h(k) + '">' + h(k) + '</button>'; }).join('') + '</div></div>';
@@ -109383,12 +109384,20 @@ function htkVeDon(kb, ht, S2, o) {
       doi(true);
     };
   });
+  kb.querySelectorAll('[data-diania]').forEach(function (b) {
+    if (khoa) return;
+    b.onclick = function () {
+      p.mon = htkDatDiaNia(d.dia_nia, p.mon, +b.dataset.diania);
+      htkBoAi(p, 'mon'); htkSuaTay(p, 'mon');
+      doi(true);
+    };
+  });
   var tm = kb.querySelector('[data-themmon]');
   if (tm && !khoa) tm.onclick = function () {
     htkSheetTim({
       tieuDe: 'Thêm món', goiY: 'Tìm món theo tên',
       hoi: function (q) { return api(HTK_D + 'tim_mon', { tim: q }); },
-      dong: function (m) { return anhMon(m.anh) + '<span style="flex:1;min-width:0">' + h(m.ten) + '<div style="color:#8a90a0;font-size:13px;margin-top:2px">' + money(m.gia) + ' đ</div></span>'; },
+      dong: function (m) { return anhMon(m.anh) + '<span style="flex:1;min-width:0">' + h(m.ten) + '<div style="color:#8a90a0;font-size:13px;margin-top:2px">' + htkGiaMon(m) + '</div></span>'; },
       chon: function (m) {
         p.mon = p.mon || [];
         var co = p.mon.filter(function (z) { return z.ma === m.ma && !+z.qua; })[0];
@@ -109628,6 +109637,33 @@ function htkGhepAi(p, dien) {
   var cu = p.ai_dien || [];
   p.ai_dien = cu.concat(da.filter(function (k) { return cu.indexOf(k) < 0; }));
   return da;
+}
+/* v1018: dĩa, nĩa tặng kèm chọn một lần cho cả hai món, như trang đặt bánh. Số khác thì chỉnh bằng nút + ở dòng món. */
+var HTK_BO_DIA_NIA = [0, 4, 6, 8, 10, 12, 15];
+function htkGiaMon(m) { return +m.gia ? money(m.gia) + ' đ' : 'Không tính tiền'; }
+function htkLaDiaNia(ds, ma) { return (ds || []).some(function (x) { return x.ma === ma; }); }
+function htkDatDiaNia(ds, mon, sl) {
+  /* Dòng đã có thì đổi số tại chỗ: đơn đang sửa giữ đúng dòng cũ. */
+  var con = (ds || []).slice();
+  var ra = (mon || []).filter(function (m) {
+    if (!htkLaDiaNia(ds, m.ma)) return true;
+    var i = con.map(function (x) { return x.ma; }).indexOf(m.ma);
+    if (!sl || i < 0) return false;
+    con.splice(i, 1);
+    m.sl = sl;
+    return true;
+  });
+  return sl ? ra.concat(con.map(function (x) { return { ma: x.ma, sl: sl, ten: x.ten, gia: x.gia, anh: x.anh }; })) : ra;
+}
+function htkDiaNia(ds, mon) {
+  mon = mon || [];
+  if (!(ds || []).length || !mon.some(function (m) { return !htkLaDiaNia(ds, m.ma); })) return '';
+  var co = ds.map(function (x) { return mon.reduce(function (t, m) { return t + (m.ma === x.ma ? +m.sl || 0 : 0); }, 0); });
+  var deu = co.every(function (n) { return n === co[0]; });
+  return '<div class="hk-g"><div class="g"><b>Dĩa, nĩa tặng kèm</b><span>Khách xin thì chọn số bộ. Số khác: bấm + ở dòng món.</span></div></div><div class="hk-wrap">' +
+    HTK_BO_DIA_NIA.map(function (n) {
+      return '<button class="chip' + (deu && co[0] === n ? ' on' : '') + '" data-diania="' + n + '">' + (n ? n + ' bộ' : 'Không') + '</button>';
+    }).join('') + '</div>';
 }
 /* v759 (anh Việt 09/12): khách nhắc món mà nhiều món cùng tên (vd. Panettone nhiều cỡ): hiện các món
    khớp trong mục Món, bấm một món là thêm vào đơn với số lượng khách nói. */

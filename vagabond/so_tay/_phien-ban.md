@@ -25,7 +25,7 @@ Mới: Xin mua món Kho tổng còn đủ thì hệ thống đề nghị xin chu
 Việc Kế toán / Thu mua: Mỗi sáng mở Gom yêu cầu mua, chốt món có chip Dưới tồn tối thiểu. Không mua thì bấm Từ chối, chọn lý do. | Tồn tối thiểu: hệ thống soạn sẵn hàng Kho tổng cần mua
 Việc Bếp / Kho: Món hay dùng không cần xin mua nữa. Chỉ xin món ít dùng hoặc cần nhiều hơn mọi khi. | Tạo phiếu yêu cầu mua hàng
 
-## v1018
+## v1021
 - Tạo phiếu yêu cầu mua hàng
 - Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
 - Gom mã theo hãng về một mã chung
@@ -36,6 +36,11 @@ Mới: Gom yêu cầu mua, đơn mua và lúc nhận hàng hiện Hãng được
 Mới: Hoá đơn ghi mã theo hãng vẫn nối được với phiếu nhập ghi mã chung. | Gom mã theo hãng về một mã chung
 Việc Bếp / Kho: Xin mua chọn mã chung, cần đúng hãng nào thì ghi ở Ghi chú của món. Lúc nhận hàng so nhãn trên thùng với dòng Hãng được mua. | Tạo phiếu yêu cầu mua hàng
 Việc Kế toán / Thu mua: Gom yêu cầu mua có dòng cam Chưa thấy ghi hãng được mua thì xem lại hãng trước khi chốt đơn. | Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
+
+## v1018
+- Lên đơn đặt bánh ngay trong ERP, không qua Pancake
+Mới: Thẻ Tạo đơn có dòng Dĩa, nĩa tặng kèm, bấm một lần ra số bộ cho cả hai món; ô Thêm món tìm được cả màu bánh không tính tiền. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
+Việc Sales / Quầy: Khách xin dĩa nĩa thì bấm số bộ trên thẻ Tạo đơn, đừng ghi vào ghi chú, bếp mới thấy số để chuẩn bị. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
 
 ## v1017
 - Gửi link từng mục trên web đặt bánh
