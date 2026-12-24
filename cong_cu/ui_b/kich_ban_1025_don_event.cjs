@@ -1,7 +1,7 @@
-/* v1024: đơn event đợt 2 (bánh công ty làm từ món có sẵn, việc các bộ phận, tiền mọi cách trả),
+/* v1025: đơn event đợt 2 (bánh công ty làm từ món có sẵn, việc các bộ phận, tiền mọi cách trả),
  * chụp bằng ĐÚNG app_bep.js với giao diện mới và máy chủ giả. Dữ liệu bịa, không lấy từ site thật.
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1024_don_event.cjs --che-do bat \
- *     --khung 390x844 --ra /tmp/anh1024
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1025_don_event.cjs --che-do bat \
+ *     --khung 390x844 --ra /tmp/anh1025
  */
 'use strict';
 var TT = [{ k: 'xin_doi', ten: 'Khách xin đổi', mau: 'do' }, { k: 'bep_chua_xem', ten: 'Bếp chưa xem', mau: 'vang' },
@@ -66,26 +66,26 @@ async function moForm(t) {
   await t.click('[data-evmon="BANH-MAU-G"]'); await t.waitForTimeout(400);
 }
 module.exports = [
-  { ten: 'v1024-0-o-ban-hang', cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) {
+  { ten: 'v1025-0-o-ban-hang', cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) {
     await t.click('.gt[data-nhom="BH"]'); await t.waitForSelector('[data-go="EVT"]');
     await t.evaluate(function () { var x = document.querySelector('[data-go="EVT"]'); if (x) x.scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(300);
   } },
-  { ten: 'v1024-1-form-lam-tu', cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) {
+  { ten: 'v1025-1-form-lam-tu', cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) {
     await moForm(t);
     await t.evaluate(function () { var x = document.querySelector('[data-evlamtu="0"]'); if (x) x.scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(300);
   } },
-  { ten: 'v1024-2-chon-hop', cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) {
+  { ten: 'v1025-2-chon-hop', cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) {
     await moForm(t); await t.click('[data-evhop="0"]'); await t.waitForSelector('[data-evhopma]'); await t.waitForTimeout(300);
   } },
-  { ten: 'v1024-3-form-in-logo', cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) {
+  { ten: 'v1025-3-form-in-logo', cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) {
     await moForm(t); await t.click('[data-evin="1"]'); await t.waitForSelector('#evNdIn');
     await t.fill('#evNdIn', 'Thiệp in logo Công ty Mẫu A, lời chúc Giáng sinh');
     await t.evaluate(function () { var x = document.getElementById('evNdIn'); if (x) x.scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(300);
   } },
-  { ten: 'v1024-4-viec-bo-phan', cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) { await moDon(t); await cuon(t, 'Việc các bộ phận'); } },
-  { ten: 'v1024-5-nhu-cau', cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) { await moDon(t); await cuon(t, 'Hộp và nguyên liệu'); } },
-  { ten: 'v1024-6-thanh-toan', cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) { await moDon(t); await cuon(t, 'Thanh toán'); } },
-  { ten: 'v1024-7-ghi-khach-tra', cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) {
+  { ten: 'v1025-4-viec-bo-phan', cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) { await moDon(t); await cuon(t, 'Việc các bộ phận'); } },
+  { ten: 'v1025-5-nhu-cau', cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) { await moDon(t); await cuon(t, 'Hộp và nguyên liệu'); } },
+  { ten: 'v1025-6-thanh-toan', cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) { await moDon(t); await cuon(t, 'Thanh toán'); } },
+  { ten: 'v1025-7-ghi-khach-tra', cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) {
     await moDon(t); await t.click('[data-evbp="ghi_tra"]'); await t.waitForSelector('#sdtLuuNap'); await t.click('[data-sdtng="tien_mat"]'); await t.waitForTimeout(400);
   } }
 ];
