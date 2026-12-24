@@ -12,12 +12,17 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1024
+## v1025
 - Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
 - Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô
 Mới: Rà hồ sơ chờ duyệt không còn báo cao hơn phiếu nhập khi phiếu nhập chưa ghi giá; món đó được so với giá lần mua trước. | Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
 Mới: Câu báo lệch với phiếu nhập nêu tên món chênh và số tiền chênh. | Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
 Mới: Lô chi so hoá đơn với phiếu nhập giống màn Rà hồ sơ: một phiếu nhập chia nhiều hoá đơn không còn bị báo lệch, hoá đơn thấp hơn phiếu nhập chỉ ghi chú. | Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô
+## v1023
+- Nối sao kê cho khoản hoàn cọc khách
+- Kế toán ghi sổ hoàn cọc khi TK cá nhân chưa nối sao kê
+Mới: Phiếu hoàn cọc có nút Nối sao kê, chọn được nhiều lệnh. Lệnh đã nối không còn hiện ở Sao kê quỹ tạm ứng, không hoàn ứng nhầm lần hai. | Nối sao kê cho khoản hoàn cọc khách
+Việc Kế toán / Thu mua: Mở phiếu hoàn cọc đã ghi sổ, bấm Nối sao kê, chọn các lệnh đã chuyển trả khách. Lần đầu chọn ô Tài khoản ngân hàng cá nhân Giám đốc trong Cài đặt. | Nối sao kê cho khoản hoàn cọc khách
 
 ## v1021
 - Tạo phiếu yêu cầu mua hàng

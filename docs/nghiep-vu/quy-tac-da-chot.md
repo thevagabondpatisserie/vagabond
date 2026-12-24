@@ -175,7 +175,7 @@
   - Ca chốt: `thu_tu_lo_lich_953`, `thu_can_bang_lich_1008` (khung), `thu_lich_tu_chay_955` (bench).
 
 - **QT-43. Phiếu nhập ghi 0 đ là chưa có giá, không phải hoá đơn cao hơn.** Anh Việt đồng ý
-  24/12/2026, v1024. Màn Rà hồ sơ và Lô chi so món đó với giá lần mua trước (ưu tiên cùng nhà cung cấp, trong
+  24/12/2026, v1025. Màn Rà hồ sơ và Lô chi so món đó với giá lần mua trước (ưu tiên cùng nhà cung cấp, trong
   365 ngày); chỉ Cần xem khi tăng từ 10% và chênh từ ngưỡng tiền, hoặc chưa từng mua. Dòng đánh dấu hàng tặng mà
   hoá đơn tính tiền vẫn là Cần xem. Một nguồn: `lo_chi.kiem_nhap`; ca chốt `thu_ra_app_976`.
 

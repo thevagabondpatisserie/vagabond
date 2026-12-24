@@ -134,7 +134,7 @@ def _doc_that():
 	la("gấp 2,2 lần lần mua trước", round(gia[0]["gia"] / gia[0]["gia_truoc"], 4), 2.2)
 
 
-@ca("v1024 rà hồ sơ: phiếu nhập ghi 0 đ thì so với giá lần mua trước bằng cột thật, không báo cao hơn phiếu nhập")
+@ca("v1025 rà hồ sơ: phiếu nhập ghi 0 đ thì so với giá lần mua trước bằng cột thật, không báo cao hơn phiếu nhập")
 def _nhap_0d():
 	p = khong_nem("phiếu nhập trước 10 x 70.000", lambda: nen.phieu_nhap_ao(10, 70000))
 	if not p:
@@ -142,7 +142,7 @@ def _nhap_0d():
 
 	def hoa_don(pn, sl, gia):
 		d = pn.items[0]
-		pi = _phieu([("Món thử v1024", sl, gia)], d.item_code, pn.supplier)
+		pi = _phieu([("Món thử v1025", sl, gia)], d.item_code, pn.supplier)
 		pi.items[0].update({"uom": d.uom, "conversion_factor": d.conversion_factor, "warehouse": d.warehouse,
 			"purchase_receipt": pn.name, "pr_detail": d.name})
 		_luu(pi)

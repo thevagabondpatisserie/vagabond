@@ -20,7 +20,7 @@ khác với bản giám đốc đã xem thì hồ sơ đó bị bỏ qua, không
 
 Luật soát dùng chung với Lô chi (`lo_chi`: hoá đơn, tài khoản nhận, ngưỡng Cài
 đặt, tiền ra theo mã và theo dòng gộp cả lô, so phiếu nhập `lo_chi.kiem_nhap` từ
-v1024). Ba chỗ cố ý khác Lô chi, rút từ
+v1025). Ba chỗ cố ý khác Lô chi, rút từ
 lần rà thử 13 hồ sơ thật ngày 22/12/2026:
 
   - tiền đã ra KHÔNG phải lỗi (kế toán chuyển trước, giám đốc duyệt sau), chỉ

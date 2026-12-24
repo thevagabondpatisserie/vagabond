@@ -20,7 +20,7 @@ gia ít nhất. Anh chốt chín quyết định cùng ngày (khảo sát giai �
 4. Máy đối chiếu sao kê; kế toán bấm "Ghi nhận các dòng đã khớp". KHÔNG mở
    rộng quyền tự ghi sổ (v727 giữ nguyên), không có đường ghi sổ mới.
 5. Ngưỡng là Cài đặt: lệch phiếu nhập 2% tối đa 200.000 đ (số lượng và tiền
-   tính riêng; từ v1024 hoá đơn thấp hơn phiếu nhập chỉ nhắc), tài khoản nhận mới khai hay sửa trong 30 ngày, khoản từ 100
+   tính riêng; từ v1025 hoá đơn thấp hơn phiếu nhập chỉ nhắc), tài khoản nhận mới khai hay sửa trong 30 ngày, khoản từ 100
    triệu luôn Cần xem.
 7. Doctype nhẹ "Vagabond Lo Chi", mã LC-YYMMDD-NNN, không ghi sổ.
 
@@ -208,7 +208,7 @@ def kiem_nhap(dong_nhap, cd):
 	sổ nối cùng dòng phiếu nhập đó: một phiếu nhập chia nhiều hoá đơn không phải
 	là lệch.
 
-	v1024 (anh Việt 24/12/2026): món phiếu nhập ghi 0 đ thì không cộng vào phép
+	v1025 (anh Việt 24/12/2026): món phiếu nhập ghi 0 đ thì không cộng vào phép
 	so, mà so với giá lần mua trước; câu lệch nêu tên món chênh. Hoá đơn thấp hơn
 	phiếu nhập chỉ nhắc, cao hơn mới Cần xem."""
 	ra, nhac, theo = [], [], {}

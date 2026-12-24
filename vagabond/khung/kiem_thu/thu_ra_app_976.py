@@ -89,7 +89,7 @@ def _nhap():
 	la("hoá đơn có số lượng, phiếu nhập không có", _xep(nhap=[n(sl_nhap=0, tien_nhap=0)])["muc"], ra.XEM)
 
 
-@ca("v1024 phiếu nhập ghi 0 đ: không báo cao hơn phiếu nhập, so với lần mua trước; tăng bất thường, chưa từng mua hay hàng hứa tặng mà vẫn tính tiền thì Cần xem")
+@ca("v1025 phiếu nhập ghi 0 đ: không báo cao hơn phiếu nhập, so với lần mua trước; tăng bất thường, chưa từng mua hay hàng hứa tặng mà vẫn tính tiền thì Cần xem")
 def _nhap_0d():
 	def n(**k):
 		o = {"hoa_don": "PI-1", "mon": "Nấm giả", "sl_hd": 3, "tien_hd": 210000, "sl_nhap": 3, "tien_nhap": 0, "sl_moi_hd": 3,
@@ -117,7 +117,7 @@ def _nhap_0d():
 	dung("chỉ tính món có giá, nêu tên món", "Cao hơn phiếu nhập 100.000 đ: Tỏi giả 100.000 đ. Hoá đơn PI-1: 800.000 đ, phiếu nhập 700.000 đ (chưa tính 1 món phiếu nhập chưa ghi giá)." in _cau(kq))
 
 
-@ca("v1024 câu lệch phiếu nhập nêu hai món chênh nhiều nhất cùng chiều; hoá đơn dịch vụ không nhắc giám đốc")
+@ca("v1025 câu lệch phiếu nhập nêu hai món chênh nhiều nhất cùng chiều; hoá đơn dịch vụ không nhắc giám đốc")
 def _neu_mon():
 	def m(ten, hd, nhap):
 		return {"hoa_don": "PI-1", "mon": ten, "sl_hd": 1, "tien_hd": hd, "sl_nhap": 1, "tien_nhap": nhap, "sl_moi_hd": 1}
@@ -126,7 +126,7 @@ def _neu_mon():
 	la("dịch vụ", _xep(nhap=[{"hoa_don": "PI-2", "co_nhap": 0}])["nhac"], [])
 
 
-@ca("v1024 trả trùng hoàn ứng: hồ sơ cũ đã cấn hết hay một phần vào tiền ứng vẫn bị nhận ra")
+@ca("v1025 trả trùng hoàn ứng: hồ sơ cũ đã cấn hết hay một phần vào tiền ứng vẫn bị nhận ra")
 def _trung_can_ung():
 	dung("cấn hết", ra.cung_tien({"tien": 8405010, "tong_tien": 8405010}, 8405010, 8405010))
 	dung("cấn một phần", ra.cung_tien({"tien": 3000000, "tong_tien": 8000000}, 8000000, 8000000))

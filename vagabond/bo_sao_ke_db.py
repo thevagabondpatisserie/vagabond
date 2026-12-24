@@ -11,7 +11,8 @@ from vagabond.khop_sao_ke import xet_bo
 
 O_BO = "vgb_bo_sao_ke"
 O_CHU = "vgb_chu_bo_sao_ke"
-PHIEU = ("Vagabond Ho So TT", "Vagabond De Nghi Chi", "Vagabond Hoan Tien", "Vagabond Cong No", "Journal Entry")
+PHIEU = ("Vagabond Ho So TT", "Vagabond De Nghi Chi", "Vagabond Hoan Tien", "Vagabond Cong No", "Journal Entry",
+    "Vagabond Hoan Coc")
 TRUONG_MOI = {dt: [{"fieldname": O_BO, "label": "Phân bổ bộ sao kê", "fieldtype": "Long Text",
     "read_only": 1, "hidden": 1, "no_copy": 1, "allow_on_submit": 1}] for dt in PHIEU}
 TRUONG_MOI["Bank Transaction"] = [{"fieldname": O_CHU, "label": "Chủ phần sao kê",
