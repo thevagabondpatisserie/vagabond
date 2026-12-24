@@ -152,6 +152,24 @@ def _bep_dang_xin(kho, cac_ma):
 		group by mri.item_code""", {"kho": kho, "ma": tuple(cac_ma), "tu": add_days(nowdate(), -SO_NGAY_GAN)}, as_dict=True)}
 
 
+def _don_nhap(kho, cac_ma, dang_gom):
+	"""Lượng nằm trong đơn mua NHÁP về kho này. Chốt đơn mà chưa xác nhận được (thiếu giá, thiếu ngày)
+	thì đơn nằm nháp, dòng xin đã rời Gom: không đếm ở đây là sáng sau soạn trùng.
+
+	Bỏ đơn nối về dòng còn hiện ở Gom (`dang_gom`) vì đã đếm ở đó, bỏ đơn nháp quá lâu không ai xác nhận."""
+	from vagabond.gom_mua import SO_NGAY_DA_DUYET
+
+	ra = {}
+	for r in frappe.db.sql("""select poi.item_code as ma, poi.material_request_item as dong, poi.qty * poi.conversion_factor as sl
+			from `tabPurchase Order Item` poi join `tabPurchase Order` po on po.name = poi.parent
+			where po.docstatus = 0 and coalesce(po.vgb_huy, 0) = 0 and po.creation >= %(tu)s and poi.item_code in %(ma)s
+				and coalesce(nullif(poi.warehouse, ''), %(kho)s) = %(kho)s""", {"kho": kho, "ma": tuple(cac_ma),
+			"tu": add_days(nowdate(), -SO_NGAY_DA_DUYET)}, as_dict=True):
+		if (r.dong or "") not in dang_gom:
+			ra[r.ma] = ra.get(r.ma, 0) + flt(r.sl)
+	return ra
+
+
 def _vua_tu_choi(cac_ma):
 	"""Món hệ thống soạn mà Thu mua vừa từ chối: nghỉ mấy ngày rồi mới soạn lại."""
 	return {r[0] for r in frappe.db.sql("""select distinct mri.item_code from `tabMaterial Request Item` mri
@@ -180,13 +198,15 @@ def tinh(du_phong=3, du_dung=7, tran=0, kho=None):
 	bin_ = {b.item_code: b for b in frappe.get_all("Bin", filters={"warehouse": kho, "item_code": ["in", ma]},
 		fields=["item_code", "actual_qty", "stock_value", "valuation_rate"], limit_page_length=0)}
 	xuat, giao, xin = _xuat(kho, ma, hom_nay), _cho_giao(ma, hom_nay), _bep_dang_xin(kho, ma)
-	bc = duyet_ycmh.boi_canh_hang(ma, kho=kho)
+	bc = duyet_ycmh.boi_canh_hang(ma, kho=kho, ve_dung_kho=1)
 	gia = gia_mua.gia_kho(ma)
 	# Chỉ tính yêu cầu mua còn hiện ở Gom yêu cầu mua. Phiếu cũ đã duyệt mà đơn mua lập tay không
 	# nối phiếu thì treo mãi: đếm cả chúng là món nào cũng tưởng đang chờ mua.
-	cho_gom = {}
-	for d in gom_mua.dong_cho_gom(ma):
-		cho_gom[d["ma"]] = cho_gom.get(d["ma"], 0) + flt(d["xin"])
+	dang_gom = gom_mua.dong_cho_gom(ma)
+	cho_gom = _don_nhap(kho, ma, {d["ten"] for d in dang_gom})
+	for d in dang_gom:
+		if (d.get("kho") or kho) == kho:
+			cho_gom[d["ma"]] = cho_gom.get(d["ma"], 0) + flt(d["xin"])
 	# Mã theo hãng đã gom thì mọi con số về mã chung; khác đơn vị kho thì không cộng được, để riêng.
 	ve = {c: d for c, d in ma_chung_cua(ma).items() if d in mon and mon[c].stock_uom == mon[d].stock_uom}
 	gop = {}
@@ -195,7 +215,7 @@ def tinh(du_phong=3, du_dung=7, tran=0, kho=None):
 		b, c = bin_.get(m) or {}, bc.get(m) or {}
 		g["ton"] += max(flt(b.get("actual_qty")), 0)
 		g["tien"] += max(flt(b.get("stock_value")), 0)
-		# Đang chờ về gồm đơn mua chưa giao và yêu cầu mua chưa lên đơn: không xin trùng.
+		# Đang chờ về KHO NÀY gồm đơn mua chưa giao, đơn mua nháp và yêu cầu mua chưa lên đơn: không xin trùng.
 		g["cho_ve"] += flt(c.get("cho_ve")) + cho_gom.get(m, 0)
 		g["xin"] += xin.get(m, 0)
 		g["giao"] += giao.get(m, [])

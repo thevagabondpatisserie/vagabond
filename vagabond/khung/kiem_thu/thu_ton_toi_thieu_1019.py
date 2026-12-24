@@ -116,6 +116,26 @@ def _dau():
 	dung("người khác duyệt lại", "Tải lại" in str(_ghi("a", "2026-12-24 08:59:00", "a|2026-12-20 08:00:00")))
 
 
+@ca("v1022 dòng đã duyệt ở màn cũ CỔNG CHẶN: chỉ ẩn khi đơn lập tay cùng món, cùng kho, lập sau lúc duyệt, đủ lượng; một đơn không ẩn hai phiếu")
+def _dat_tay():
+	def dg(ten, luc, sl=2, cf=1000, kho="K1", ma="BO"):
+		return {"ten": ten, "ma": ma, "kho": kho, "duyet_luc": "2026-12-%02d 08:00:00" % luc, "sl_duyet": sl, "ordered_qty": 0, "cf": cf}
+
+	def po(luc, sl, kho="K1", ma="BO"):
+		return {"ma": ma, "kho": kho, "luc": "2026-12-%02d 09:00:00" % luc, "sl": sl}
+
+	def con(dong, don):
+		return [r["ten"] for r in gm.bo_da_dat_tay(dong, don)]
+	hai = [dg("r2", 20), dg("r1", 18)]
+	la("không có đơn tay", con(hai, []), ["r2", "r1"])
+	la("một đơn chỉ đủ một phiếu: phiếu duyệt trước", con(hai, [po(21, 2000)]), ["r2"])
+	la("đủ cả hai", con(hai, [po(21, 3000), po(22, 1000)]), [])
+	la("thiếu một gram thì vẫn hiện", con([dg("r1", 18)], [po(21, 1999)]), ["r1"])
+	la("đơn lập trước lúc duyệt", con([dg("r1", 18)], [po(17, 9000)]), ["r1"])
+	la("kho khác, món khác", con([dg("r1", 18)], [po(21, 9000, kho="K2"), po(21, 9000, ma="SUA")]), ["r1"])
+	la("phiếu lớn không đủ không nuốt phần của phiếu nhỏ", con([dg("to", 18, sl=9), dg("nho", 19)], [po(21, 2000)]), ["to"])
+
+
 @ca("v1022 chạy thật trong node: xin mua thành chuyển kho, chip và từ chối ở Gom yêu cầu mua, dải trần tiền")
 def _node():
 	for tep in ("xin_mua_chuyen_kho_1019.js", "gom_tu_choi_1019.js"):

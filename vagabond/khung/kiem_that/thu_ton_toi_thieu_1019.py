@@ -117,6 +117,65 @@ def _so_lieu():
 	la("món không cho mua thì không soạn", _tinh(w)["mua"], [])
 
 
+def _xin(w, sl, kho=None, duyet=None):
+	x = frappe.get_doc({"doctype": "Material Request", "material_request_type": "Purchase", "company": w.ct, "transaction_date": today(),
+		"schedule_date": today(), "items": [{"item_code": w.mon, "qty": sl, "uom": w.nho, "conversion_factor": 1, "warehouse": kho or w.kho, "schedule_date": today()}]})
+	x.flags.ignore_permissions = True
+	_luu(x)
+	x.submit()
+	if duyet is not None:
+		frappe.db.set_value("Material Request Item", x.items[0].name, {"nguoi_duyet_dong": "Administrator", "sl_duyet": sl,
+			"duyet_luc": add_days(today(), -duyet)}, update_modified=False)
+	return x
+
+
+def _don(w, sl, kho=None, yc=None, gui=1):
+	d = {"item_code": w.mon, "qty": sl, "uom": w.nho, "conversion_factor": 1, "rate": 100, "warehouse": kho or w.kho, "schedule_date": today()}
+	if yc:
+		d.update({"material_request": yc.name, "material_request_item": yc.items[0].name})
+	x = frappe.get_doc({"doctype": "Purchase Order", "supplier": w.a, "company": w.ct, "transaction_date": today(), "schedule_date": today(), "items": [d]})
+	x.flags.ignore_permissions = True
+	_luu(x)
+	if gui:
+		x.submit()
+	return x
+
+
+@ca("v1022 thật CỔNG CHẶN: hàng về kho khác không tính cho Kho tổng; đơn mua nháp vẫn tính; phiếu duyệt ở màn cũ không bị đơn của phiếu khác che")
+def _cho_ve():
+	w = _dung()
+	goc = _tinh(w)["mua"][0]
+	_xin(w, 90000, kho=w.bep)
+	la("phiếu xin mua thẳng cho bếp", _tinh(w)["mua"][0]["sl"], goc["sl"])
+	_don(w, 90000, kho=w.bep)
+	_don(w, 90000, kho=w.bep, gui=0)
+	la("đơn mua giao thẳng cho bếp, xác nhận hay nháp", (_tinh(w)["mua"][0]["sl"], _tinh(w)["mua"][0]["cho_ve"]), (goc["sl"], 0.0))
+	a, b = _xin(w, 300, duyet=1), _xin(w, 400, duyet=1)
+	_don(w, 300, yc=a)
+	la("đơn của phiếu a không che phiếu b", [x["phieu"] for x in gom_mua.dong_cho_gom([w.mon]) if x["kho"] == w.kho], [b.name])
+	la("đơn 300 đang về, phiếu 400 đang chờ", _tinh(w)["mua"][0]["cho_ve"], 700.0)
+	_don(w, 399, kho=w.kho)
+	la("đơn tay thiếu lượng chưa che", [x["phieu"] for x in gom_mua.dong_cho_gom([w.mon]) if x["kho"] == w.kho], [b.name])
+	_don(w, 1)
+	la("đơn tay đủ lượng thì thôi", [x for x in gom_mua.dong_cho_gom([w.mon]) if x["kho"] == w.kho], [])
+
+
+@ca("v1022 thật CỔNG CHẶN: chốt mà đơn mua chưa xác nhận được, còn nháp, thì sáng sau không soạn trùng; bỏ đơn nháp thì phiếu hiện lại ở Gom")
+def _nhap():
+	w = _dung()
+	mua = _tinh(w)["mua"]
+	ten = tt.lap_phieu(mua, kho=w.kho)
+	nen._DA_TAO.append(("Material Request", ten))
+	po = frappe.get_doc({"doctype": "Purchase Order"}).__class__
+	with um.patch.object(po, "submit", side_effect=frappe.ValidationError("thiếu giá")):
+		r = gom_mua.chot("", json.dumps([{"ma": w.mon, "sl": mua[0]["sl"] * mua[0]["he_so"], "ncc": w.a}]), w.a)
+	nen._DA_TAO.extend(("Purchase Order", x) for x in r["cac_don"])
+	la("đơn còn nháp, dòng đã rời Gom", (frappe.db.get_value("Purchase Order", r["don"], "docstatus"), gom_mua.dong_cho_gom([w.mon])), (0, []))
+	la("không soạn trùng", _tinh(w)["mua"], [])
+	frappe.db.set_value("Purchase Order", r["don"], "vgb_huy", 1, update_modified=False)
+	la("đơn nháp bị bỏ: phiếu hiện lại, chỉ đếm một lần", (len(gom_mua.dong_cho_gom([w.mon])), _tinh(w)["mua"]), (1, []))
+
+
 @ca("v1022 thật: trần tiền hoãn món chưa gấp, món gấp vẫn mua; mã theo hãng cộng về mã chung")
 def _tran():
 	from vagabond.khung.kiem_that.thu_hang_duoc_mua_1017 import _chung

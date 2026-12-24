@@ -59,13 +59,11 @@ Ba con so do tinh bang BA cau hoi cho CA PHIEU, khong phai ba cau cho moi
 dong - xem boi_canh_hang.
 """
 
-import json
-
 import frappe
 
 from vagabond.quyen_phan_he import QUYEN_THU_MUA
 
-from frappe.utils import cint, flt, now_datetime
+from frappe.utils import cint, flt
 
 # Duyet yeu cau mua la quyet dinh MUA hay khong, va nhin thay ca gia. Do la
 # viec cua Thu mua chu khong phai cua nguoi lap yeu cau - truoc 18/08/2026
@@ -250,7 +248,7 @@ def soat_so_duyet(sl, xin, da_dat, ly_do, ten):
 # --------------------------------------------------------- ba con so nen
 
 
-def boi_canh_hang(ma_hang, bo_qua_phieu=None, kho=None):
+def boi_canh_hang(ma_hang, bo_qua_phieu=None, kho=None, ve_dung_kho=0):
 	"""Ba con so giup thu mua quyet dinh, quy ve DON VI KHO cua tung mat hang.
 
 	Tra ve {ma_hang: {ton, ton_tat_ca, cho_ve, so_don_cho_ve, hen_gan_nhat,
@@ -261,6 +259,9 @@ def boi_canh_hang(ma_hang, bo_qua_phieu=None, kho=None):
 	tong moi kho. Uyen can con so cua kho tong de quyet dinh, chu tong ca bep
 	Pastry, Baker, Lab thi khong noi len dieu gi - hang o bep khong keo nguoc
 	ve kho tong duoc.
+
+	`ve_dung_kho`: `cho_ve` chi dem don mua giao ve dung `kho` (v1022, ton toi thieu
+	cua Kho tong: hang mua thang cho bep khong lam Kho tong day len).
 
 	Ba cau hoi cho CA PHIEU chu khong phai ba cau cho moi dong. Mot phieu
 	hai muoi dong ma de moi dong tu di hoi la sau muoi cau hoi, man hinh
@@ -327,9 +328,11 @@ def boi_canh_hang(ma_hang, bo_qua_phieu=None, kho=None):
 			and poi.docstatus = 1
 			and po.status not in ('Closed', 'Completed')
 			and ifnull(po.vgb_huy, 0) = 0
-			and poi.qty - poi.received_qty > %(eps)s
+			and poi.qty - poi.received_qty > %(eps)s"""
+		+ (" and coalesce(nullif(poi.warehouse, ''), %(kho)s) = %(kho)s" if ve_dung_kho and kho else "")
+		+ """
 		group by poi.item_code""",
-		{"ds": ds, "eps": EPS},
+		{"ds": ds, "eps": EPS, "kho": kho},
 		as_dict=True,
 	):
 		o = ra[r["item_code"]]

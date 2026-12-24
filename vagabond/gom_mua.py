@@ -185,21 +185,49 @@ def _kiem_quyen():
 SO_NGAY_DA_DUYET = 14
 
 
-def _da_duyet_chua_dat(ma_hang=None):
-	"""Dòng đã có người duyệt, còn lượng, chưa nằm trong đơn mua nào (kể cả đơn nháp).
+def bo_da_dat_tay(dong, don_tay):
+	"""Bỏ dòng đã duyệt mà đơn mua lập tay (không nối phiếu xin) đã lo đủ. THUẦN.
 
-	Đơn lập tay không nối phiếu xin: món đã có đơn mua khác lập từ lúc duyệt thì coi như đã
-	đặt, không hiện lại để khỏi mua hai lần."""
-	ts = {"tu": add_days(nowdate(), -SO_NGAY_DA_DUYET)}
+	Đơn tay chỉ tính khi cùng món, cùng kho, lập sau lúc duyệt; mỗi đơn chỉ trừ một lần, dòng
+	duyệt trước trừ trước. Không đủ cho cả dòng thì vẫn hiện, để người chốt nhìn và quyết.
+	don_tay: [{ma, kho, luc, sl theo đơn vị kho}]."""
+	con = [dict(d, sl=flt(d.get("sl"))) for d in sorted(don_tay or [], key=lambda d: str(d["luc"]))]
+	bo = set()
+	for r in sorted(dong or [], key=lambda r: (str(r.get("duyet_luc")), r["ten"])):
+		can = (flt(r.get("sl_duyet")) - flt(r.get("ordered_qty"))) * (flt(r.get("cf")) or 1)
+		hop = [d for d in con if d["ma"] == r["ma"] and (d.get("kho") or "") == (r.get("kho") or "")
+			and str(d["luc"]) >= str(r.get("duyet_luc"))]
+		if sum(d["sl"] for d in hop) < can - EPS:
+			continue
+		bo.add(r["ten"])
+		for d in hop:
+			lay = min(d["sl"], can)
+			d["sl"] -= lay
+			can -= lay
+	return [r for r in dong or [] if r["ten"] not in bo]
+
+
+def _da_duyet_chua_dat(ma_hang=None):
+	"""Dòng đã có người duyệt, còn lượng, chưa nằm trong đơn mua nào (kể cả đơn nháp)."""
+	tu = add_days(nowdate(), -SO_NGAY_DA_DUYET)
+	ts = {"tu": tu}
 	if ma_hang:
 		ts["ma"] = tuple(ma_hang)
-	return frappe.db.sql(_COT_DONG + """
+	dong = frappe.db.sql(_COT_DONG + """
 			and coalesce(mri.nguoi_duyet_dong, '') != '' and mri.duyet_luc >= %(tu)s
 			and mri.sl_duyet > mri.ordered_qty and mri.ordered_qty = 0
 			and not exists (select 1 from `tabPurchase Order Item` poi join `tabPurchase Order` po on po.name = poi.parent
-				where po.docstatus < 2 and (poi.material_request_item = mri.name
-					or (poi.item_code = mri.item_code and po.creation >= mri.duyet_luc)))""" +
+				where po.docstatus < 2 and coalesce(po.vgb_huy, 0) = 0 and poi.material_request_item = mri.name)""" +
 		(" and mri.item_code in %(ma)s" if ma_hang else "") + _XEP_DONG, ts, as_dict=True)
+	if not dong:
+		return []
+	# Đơn đã đóng thì chỉ phần đã nhận mới là hàng có thật.
+	tay = frappe.db.sql("""select poi.item_code as ma, poi.warehouse as kho, po.creation as luc,
+			if(po.status = 'Closed', poi.received_qty, poi.qty) * poi.conversion_factor as sl
+		from `tabPurchase Order Item` poi join `tabPurchase Order` po on po.name = poi.parent
+		where po.docstatus < 2 and coalesce(po.vgb_huy, 0) = 0 and coalesce(poi.material_request_item, '') = ''
+			and po.creation >= %(tu)s and poi.item_code in %(ma)s""", {"tu": tu, "ma": tuple({r.ma for r in dong})}, as_dict=True)
+	return bo_da_dat_tay(dong, tay)
 
 
 _COT_DONG = """
