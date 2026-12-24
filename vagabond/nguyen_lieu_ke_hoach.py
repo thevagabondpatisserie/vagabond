@@ -1,0 +1,225 @@
+# -*- coding: utf-8 -*-
+"""Nguyên liệu kho bếp còn thiếu cho kế hoạch sản xuất, để xin Kho tổng 307 chuyển sang (v1026).
+
+VÌ SAO KHÔNG DÙNG PHÉP CỦA ERPNext NỮA (đo trên site 24/12/2026)
+---------------------------------------------------------------
+Phép `get_items_for_material_requests` trả lời câu "phải MUA thêm gì": nó trừ tồn ở kho mặc
+định của món (Kho tổng) và tính theo đơn vị mua. Việc ở đây là câu khác: kho BẾP còn thiếu gì
+so với kế hoạch, tính theo đơn vị kho. Dùng nhầm phép nên:
+  - một mã thiếu quy đổi đơn vị mua là cả bảng nguyên liệu trống, bếp không có phiếu nào;
+  - món Kho tổng đang còn đủ thì không hiện trong phiếu chuyển, đúng món cần chuyển nhất.
+
+Phép ở đây đi từ số bánh còn phải làm, trừ bán thành phẩm bếp đang có, xuống tới nguyên liệu,
+cộng theo từng bếp. Phần thiếu, phần đã xin và phiếu xin dùng chung một đường với nút Gửi phiếu
+xin kho tổng (kho_san_xuat). Món máy không tính được thì để riêng kèm lý do, không chặn món khác.
+"""
+
+import frappe
+from frappe.utils import cint, flt, nowdate
+
+SAU_TOI_DA = 10
+TAT, KHONG_BEP, CHUA_CONG_THUC = "đã ngừng dùng", "chưa khai Bếp phụ trách", "bán thành phẩm chưa có công thức"
+PHIEU_CHAN = "hệ thống không nhận dòng này"
+
+
+# ------------------------------------------------------------ phần thuần
+
+def con_lam(can, da_lam, ton):
+	"""Số bánh còn phải làm. THUẦN. Bánh làm xong nằm trong tồn hoặc đã ra điểm bán, nên lấy số lớn hơn."""
+	return max(0.0, flt(can) - max(flt(da_lam), flt(ton), 0.0))
+
+
+def no_cong_thuc(viec, cong_thuc, mac_dinh, bep_cua, ton):
+	"""Nổ công thức xuống tới món không còn công thức, trừ bán thành phẩm đang có. THUẦN.
+
+	viec: [{ma, bom, sl}], cong_thuc: {bom: {so_ra, dong: [{ma, sl, bom}]}}, mac_dinh: {mã: bom},
+	bep_cua: {mã: bếp}, ton: {mã bán thành phẩm: tồn ở các kho bếp}. Tồn chỉ trừ một lần cho cả
+	kế hoạch. Nguyên liệu thuộc về bếp làm ra món chứa nó; món chưa khai bếp thì theo bếp của món cha,
+	bánh chưa khai thì theo bếp của bán thành phẩm con đầu tiên có khai.
+	Trả {(mã, bếp): {can, cua: {mã món cha}}}."""
+	con = {m: max(0.0, flt(s)) for m, s in (ton or {}).items()}
+	ra = {}
+
+	def dong_cua(bom):
+		return (cong_thuc.get(bom) or {}).get("dong") or []
+
+	def xuong(ma, bom, sl, bep, duong):
+		o = cong_thuc.get(bom) or {}
+		if sl <= 0 or flt(o.get("so_ra")) <= 0 or len(duong) > SAU_TOI_DA:
+			return
+		for d in dong_cua(bom):
+			can = flt(d["sl"]) / flt(o["so_ra"]) * sl
+			ct = d.get("bom") or mac_dinh.get(d["ma"])
+			if ct and ct in cong_thuc and d["ma"] not in duong:
+				lay = min(con.get(d["ma"], 0.0), can)
+				if lay > 0:
+					con[d["ma"]] -= lay
+				xuong(d["ma"], ct, can - lay, bep_cua.get(d["ma"]) or bep, duong + (d["ma"],))
+			else:
+				x = ra.setdefault((d["ma"], bep), {"can": 0.0, "cua": set()})
+				x["can"] += can
+				x["cua"].add(ma)
+
+	for v in viec or []:
+		bep = bep_cua.get(v["ma"]) or next((bep_cua[d["ma"]] for d in dong_cua(v.get("bom")) if bep_cua.get(d["ma"])), "")
+		xuong(v["ma"], v.get("bom"), flt(v.get("sl")), bep, (v["ma"],))
+	return ra
+
+
+def chia_dong(can, mon, kho_cua, bep_co_kho):
+	"""Chia phần cần thành dòng xin được và dòng để riêng kèm lý do. THUẦN.
+
+	mon: {mã: {ten, dvt, tat, quan_ton, loai}} với loai là "nvl", "btp" hoặc "" (bao bì, dụng cụ).
+	kho_cua: {bếp: kho nguyên liệu}. Món làm ở quầy (bếp khai nhưng không có kho bếp) thì không xin ở đây."""
+	xin, rieng = [], []
+	for (ma, bep), x in sorted(can.items()):
+		m = mon.get(ma) or {}
+		if not m.get("quan_ton") or not m.get("loai"):
+			continue
+		d = {"ma": ma, "ten": m.get("ten") or ma, "dvt": m.get("dvt") or "", "can": x["can"], "cua": sorted(x["cua"])}
+		if m["loai"] == "btp":
+			rieng.append(dict(d, vi=CHUA_CONG_THUC))
+		elif m.get("tat"):
+			rieng.append(dict(d, vi=TAT))
+		elif not bep:
+			rieng.append(dict(d, vi=KHONG_BEP))
+		elif bep in bep_co_kho and kho_cua.get(bep):
+			xin.append(dict(d, bep=bep, kho=kho_cua[bep]))
+	return xin, rieng
+
+
+def cau_rieng(rieng, ten_mon=None):
+	"""Mỗi lý do một dòng, nói đúng chỗ sửa. THUẦN."""
+	ten_mon, nhom = ten_mon or {}, {}
+	for d in rieng or []:
+		# Chưa khai bếp thì lỗi nằm ở món cha, không phải ở nguyên liệu.
+		cac = [ten_mon.get(c) or c for c in d["cua"]] if d["vi"] == KHONG_BEP else [d["ten"]]
+		nhom.setdefault(d["vi"], []).extend(t for t in cac if t not in nhom.get(d["vi"], []))
+	sua = {TAT: "Thay nguyên liệu trong công thức", KHONG_BEP: "Mở món, chọn Bếp phụ trách", CHUA_CONG_THUC: "Lên công thức cho món",
+		PHIEU_CHAN: "Mở món, kiểm đơn vị kho và quy đổi"}
+	return ["%s, %s: %s%s. %s." % (len(ds), vi, ", ".join(ds[:6]), " và %d món nữa" % (len(ds) - 6) if len(ds) > 6 else "", sua[vi])
+		for vi, ds in nhom.items()]
+
+
+# ------------------------------------------------------------ phần chạm hệ
+
+def _bom_dang_dung(goc):
+	"""Công thức của các bom gốc và mọi bán thành phẩm bên dưới, đọc theo từng lớp."""
+	cong_thuc, mac_dinh, hoi = {}, {}, {b for b in goc if b}
+	da_hoi = set()
+	for _i in range(SAU_TOI_DA + 1):
+		hoi -= set(cong_thuc)
+		if not hoi:
+			break
+		for b in frappe.get_all("BOM", filters={"name": ["in", sorted(hoi)], "docstatus": 1}, fields=["name", "quantity"], limit_page_length=0):
+			cong_thuc[b.name] = {"so_ra": flt(b.quantity), "dong": []}
+		moi, tiep = set(), set()
+		for d in frappe.get_all("BOM Item", filters={"parent": ["in", sorted(hoi)], "parenttype": "BOM"},
+				fields=["parent", "item_code", "stock_qty", "bom_no"], order_by="parent, idx", limit_page_length=0):
+			if d.parent not in cong_thuc:
+				continue
+			cong_thuc[d.parent]["dong"].append({"ma": d.item_code, "sl": flt(d.stock_qty), "bom": d.bom_no or ""})
+			moi.add(d.item_code)
+			if d.bom_no:
+				tiep.add(d.bom_no)
+		moi -= da_hoi
+		da_hoi |= moi
+		if moi:
+			for b in frappe.get_all("BOM", filters={"item": ["in", sorted(moi)], "docstatus": 1, "is_active": 1, "is_default": 1},
+					fields=["name", "item"], limit_page_length=0):
+				mac_dinh[b.item] = b.name
+				tiep.add(b.name)
+		hoi = tiep
+	return cong_thuc, mac_dinh
+
+
+def _ho_so(cac_ma):
+	"""Hồ sơ món và bếp phụ trách. Món khai bếp không phải bếp sản xuất (quầy) giữ nguyên chữ khai."""
+	from vagabond import kho_san_xuat as ksx
+	from vagabond.de_xuat_cong_thuc import NHOM_BTP
+	from vagabond.ma_trung import la_nguyen_lieu
+
+	if not cac_ma:
+		return {}, {}
+	mon, bep, loai = {}, {}, {}
+	cay_btp = set()
+	for n in NHOM_BTP:
+		cay_btp |= {n} | set(frappe.db.get_descendants("Item Group", n) or []) if frappe.db.exists("Item Group", n) else set()
+	for i in frappe.get_all("Item", filters={"name": ["in", sorted(cac_ma)]}, fields=["name", "item_name", "stock_uom", "disabled",
+			"is_stock_item", "item_group", "custom_bep_phu_trach"], limit_page_length=0):
+		if i.item_group not in loai:
+			loai[i.item_group] = "btp" if i.item_group in cay_btp else ("nvl" if la_nguyen_lieu(i.item_group) else "")
+		mon[i.name] = {"ten": i.item_name or i.name, "dvt": i.stock_uom, "tat": cint(i.disabled), "quan_ton": cint(i.is_stock_item),
+			"loai": loai[i.item_group]}
+		b = (i.custom_bep_phu_trach or "").strip()
+		if b:
+			bep[i.name] = ksx.bep_tu_chuoi(b) or b
+	return mon, bep
+
+
+def tinh(doc):
+	"""Nguyên liệu các bếp cần cho phần kế hoạch CHƯA làm. Chỉ đọc.
+
+	doc: Production Plan, lưu rồi hay chưa đều được. Trả (dòng xin, dòng để riêng, tên món)."""
+	from vagabond import ke_hoach_sx as khsx
+	from vagabond import kho_san_xuat as ksx
+
+	gom = {}
+	for r in doc.get("po_items") or []:
+		g = gom.setdefault((r.item_code, r.bom_no), [0.0, 0.0])
+		g[0] += flt(r.planned_qty)
+		g[1] += flt(r.get("produced_qty"))
+	cong_thuc, mac_dinh = _bom_dang_dung({b for _m, b in gom})
+	cac_ma = {m for m, _b in gom} | {d["ma"] for o in cong_thuc.values() for d in o["dong"]}
+	mon, bep_cua = _ho_so(cac_ma)
+	ton = khsx._ton_hien_tai(sorted({m for m, _b in gom} | set(mac_dinh)), khsx._kho_bep())
+	viec = [{"ma": m, "bom": b, "sl": con_lam(c, l, ton.pop(m, 0))} for (m, b), (c, l) in sorted(gom.items(), key=str)]
+	kho_cua = {}
+	for b in ksx.BEP:
+		k = ksx.ten_kho_cua(b, ksx.NGUYEN_LIEU)
+		if k and frappe.db.exists("Warehouse", {"name": k, "disabled": 0}):
+			kho_cua[b] = k
+	xin, rieng = chia_dong(no_cong_thuc(viec, cong_thuc, mac_dinh, bep_cua, ton), mon, kho_cua, set(ksx.BEP))
+	return xin, rieng, {m: o["ten"] for m, o in mon.items()}
+
+
+def nap_bang(doc):
+	"""Đổ bảng nguyên liệu của kế hoạch (màn Kế hoạch sản xuất, mẫu in): số cần theo từng kho bếp."""
+	from vagabond import kho_san_xuat as ksx
+
+	xin, rieng, ten = tinh(doc)
+	gom, thu_tu = ksx.gom_can_xin(xin)
+	ton = ksx._ton_bep(xin)
+	doc.set("mr_items", [])
+	for k in thu_tu:
+		g = gom[k]
+		sl = ksx._lam_tron_len(g["can"])
+		if sl > 0:
+			doc.append("mr_items", {"item_code": g["ma"], "item_name": g["ten"], "quantity": sl, "required_bom_qty": sl, "uom": g["dvt"],
+				"stock_uom": g["dvt"], "conversion_factor": 1, "actual_qty": flt(ton.get(k)), "warehouse": g["kho"], "from_warehouse": ksx.KHO_GOC,
+				"material_request_type": "Material Transfer"})
+	return rieng, ten
+
+
+def dong_phieu_cu():
+	"""Phiếu chuyển máy gửi hôm trước mà Kho chưa đụng tới thì đóng lại trước khi tính phiếu hôm nay.
+
+	Kho hay chuyển hàng không theo phiếu, nên phiếu cũ treo mãi. Để nguyên thì máy tưởng hàng sắp về,
+	không xin nữa. Phiếu đã có chứng từ kho nào (kể cả nháp) thì không đụng."""
+	from vagabond.kho_san_xuat import KHO_GOC
+
+	ds = [r[0] for r in frappe.db.sql("""select mr.name from `tabMaterial Request` mr
+		where mr.docstatus = 1 and mr.material_request_type = 'Material Transfer' and mr.vgb_may_soan = 1
+			and mr.set_from_warehouse = %(goc)s and mr.status = 'Pending' and mr.transaction_date < %(nay)s
+			and not exists (select 1 from `tabStock Entry Detail` d where d.material_request = mr.name and d.docstatus < 2)
+		order by mr.name limit 100""", {"goc": KHO_GOC, "nay": nowdate()})]
+	for m in ds:
+		frappe.db.savepoint("dong_phieu_nvl")
+		try:
+			d = frappe.get_doc("Material Request", m, for_update=True)
+			d.flags.ignore_permissions = True
+			d.update_status("Stopped")
+		except Exception:
+			frappe.db.rollback(save_point="dong_phieu_nvl")
+			frappe.log_error(frappe.get_traceback(), "nguyen_lieu_ke_hoach: đóng phiếu cũ %s" % m)
+	return ds

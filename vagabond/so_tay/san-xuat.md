@@ -66,7 +66,7 @@ Từ khoá: chuyển nguyên liệu, xin nguyên liệu, chuyển kho nguyên li
 Hoàn tất trừ nguyên liệu ở kho Nguyên liệu của bếp. Từ v655 máy KHÔNG tự lấy hàng ở Kho tổng 307: kho tổng giao và ghi sổ trước.
 
 **Các bước**
-1. Theo kế hoạch: mở phiếu kế hoạch của ngày. Chỉ xin cho một bếp thì chọn [[Pastry]] hoặc [[Baker]]. Bấm [[Xin chuyển nguyên liệu]], rồi [[Gửi phiếu xin]].
+1. Theo kế hoạch: 00:15 mỗi đêm máy tự gửi phiếu cho kế hoạch hôm nay, bếp không phải bấm. Muốn xin thêm trong ngày thì mở phiếu kế hoạch, chọn [[Pastry]] hoặc [[Baker]] nếu chỉ xin cho một bếp, bấm [[Xin chuyển nguyên liệu]], rồi [[Gửi phiếu xin]].
 2. Hoàn tất mà kho bếp thiếu: bấm [[📦 Gửi phiếu xin kho tổng]] trên hộp báo. Máy xin đúng phần thiếu, làm tròn lên số nguyên (thiếu 14,2 ml xin 15 ml), không xin trùng phiếu đang chờ.
 3. Phiếu gửi ngay, Zalo báo nhóm Kho.
 4. Kho tổng giao bao nhiêu ghi bấy nhiêu (nguyên chai cũng được) ở Xuất điều chuyển, ghi sổ xong hàng vào kho bếp ngay.
@@ -75,10 +75,17 @@ Hoàn tất trừ nguyên liệu ở kho Nguyên liệu của bếp. Từ v655 m
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Phiếu này không có dòng nguyên liệu nào thiếu | Bếp đã đủ hàng |
-| Không có gì để xin thêm | Các mã đã xin ở phiếu trước |
+| Kho bếp đã đủ nguyên liệu, không cần xin | Bếp đã đủ hàng cho phần bánh chưa làm |
+| ... nguyên liệu đã có phiếu xin đang chờ kho giao | Đã xin ở phiếu trước, chờ Kho giao |
+| Để riêng: đã ngừng dùng | Mở công thức, thay bằng nguyên liệu đang dùng |
+| Để riêng: chưa khai Bếp phụ trách | Mở món bánh, chọn Bếp phụ trách |
+| Để riêng: bán thành phẩm chưa có công thức | Lên công thức cho bán thành phẩm đó |
 
 **Lưu ý**
+- Máy tính theo số bánh CHƯA làm trong kế hoạch, trừ bán thành phẩm và nguyên liệu kho bếp đang có, trừ phần đã xin. Bấm hai lần không ra hai phiếu.
+- Món máy chưa tính được thì để riêng và báo nhóm Bếp, các món khác vẫn được xin bình thường.
+- Phiếu máy gửi hôm trước mà Kho chưa giao gì thì 00:15 máy đóng lại, phần còn thiếu tính vào phiếu mới. Phiếu bếp tự gửi thì máy không đóng.
+- Hộp, túi và món làm ở quầy không nằm trong phiếu này.
 - Bếp này thiếu mà bếp kia còn: xem mục "Chuyển nguyên liệu giữa hai bếp".
 
 ## Chuyển nguyên liệu giữa hai bếp

@@ -31073,7 +31073,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1023';
+var APPVER = '1026';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -63273,7 +63273,7 @@ async function khsxXinNvl() {
      vào kho bếp. */
   if (!await confirmSheet('Xin chuyển nguyên liệu từ kho tổng?',
     'Máy gửi phiếu xin từ Kho tổng 307 sang kho nguyên liệu của bếp, ' +
-    'đúng theo bảng nguyên liệu của kế hoạch này, Zalo báo kho.\n\nKho tổng giao bao nhiêu ' +
+    'đúng phần kho bếp còn thiếu để làm kế hoạch này, Zalo báo kho. Món máy không tính được thì để riêng và nêu tên.\n\nKho tổng giao bao nhiêu ' +
     'thì ghi bấy nhiêu, ghi sổ xong hàng vào kho bếp ngay.', 'Gửi phiếu xin')) return;
   busy(1);
   try {

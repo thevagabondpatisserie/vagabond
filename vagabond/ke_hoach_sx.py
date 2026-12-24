@@ -14,11 +14,12 @@ Production Plan của ERPNext đã có sẵn đúng bốn thứ đề bài cần
     material_requests    các YCSX được gom vào kế hoạch
     po_items             thành phẩm phải làm, kèm số đã có lệnh
     sub_assembly_items   BTP nổ ra theo từng cấp BOM, kèm tồn hiện tại
-    mr_items             nguyên vật liệu tổng, kèm tồn và số đã yêu cầu
+    mr_items             nguyên liệu mỗi kho bếp cần (v1026: nguyen_lieu_ke_hoach)
 
-nên tệp này KHÔNG tính lại một con số nào của ERPNext. Nó chỉ làm ba việc:
+nên tệp này KHÔNG tính lại số thành phẩm, bán thành phẩm nào của ERPNext. Nó chỉ làm ba việc:
 gom đúng danh sách YCSX vào phiếu, gọi đúng hàm của ERPNext, rồi dọn kết
-quả ra thành hình cho app đọc. Mọi phép nổ BOM vẫn là phép của ERPNext, nên
+quả ra thành hình cho app đọc. Riêng nguyên liệu cho kho bếp
+thì ERPNext chỉ có phép "phải mua gì", nên đi đường riêng. Số còn lại vẫn là phép của ERPNext, nên
 màn app và màn Desk luôn nói cùng một con số - đó là yêu cầu "luôn đồng bộ
 giữa 2 bản".
 
@@ -433,7 +434,6 @@ def cau_tom_tat(so_tp, so_btp, so_nvl, so_ycsx, so_thieu):
 
 # ------------------------------------------------------- phần cần Frappe
 
-import json
 
 import frappe
 from frappe.utils import add_days, cint, flt, getdate, nowdate, nowtime
@@ -601,32 +601,17 @@ def _dung_phieu(ngay, ds_ycsx, cong_ty):
 
 
 def _nap_nvl(doc):
-	"""Gọi phép tính nguyên vật liệu của ERPNext, đổ vào bảng mr_items.
+	"""Đổ bảng nguyên liệu mr_items: số cần theo từng kho bếp (nguyen_lieu_ke_hoach).
 
-	Bọc riêng vì phép này chạm nhiều kho và có thể ném lỗi trên một mã cấu
-	hình lạ. Hỏng bảng nguyên liệu thì phiếu vẫn còn thành phẩm và bán thành
-	phẩm để bếp làm việc, mất cả phiếu mới là hỏng.
+	Hỏng bảng nguyên liệu thì phiếu vẫn còn thành phẩm và bán thành phẩm để bếp
+	làm việc, mất cả phiếu mới là hỏng.
 	"""
-	from erpnext.manufacturing.doctype.production_plan.production_plan import (
-		get_items_for_material_requests,
-	)
+	from vagabond import nguyen_lieu_ke_hoach
 
 	try:
-		# get_warehouse_list cua ERPNext goi row.get("warehouse") tren tung
-		# phan tu, nen phai truyen LIST CAC DICT chu khong phai list chuoi.
-		# Truyen chuoi thi no nem AttributeError va bang nguyen lieu rong
-		# tron - dung loi da gap khi chay thu tren site that 28/08/2026.
-		kho = [{"warehouse": k["kho"]} for k in tc.kho_cua_bep(None)
-			if k["chang"] == ksx.NGUYEN_LIEU]
-		du_lieu = doc.as_dict()
-		ra = get_items_for_material_requests(du_lieu, warehouses=kho) or []
-		doc.set("mr_items", [])
-		for d in ra:
-			d = dict(d)
-			d["material_request_type"] = "Material Transfer"
-			d["from_warehouse"] = ksx.KHO_GOC
-			doc.append("mr_items", d)
+		nguyen_lieu_ke_hoach.nap_bang(doc)
 	except Exception:
+		doc.set("mr_items", [])
 		frappe.log_error(frappe.get_traceback(), "ke_hoach_sx: nap nguyen lieu")
 
 
@@ -1304,8 +1289,7 @@ def _goc(v):
 def _chot_ngam(ten):
 	"""Ghi sổ phiếu kế hoạch nếu nó còn nháp. Trả về 1 nếu vừa chốt ở đây.
 
-	Tách riêng để cả `tao_lenh` lẫn `xin_chuyen_nvl` dùng chung một đường,
-	và để chỗ nào cũng báo cho bếp biết phiếu vừa được ghi sổ chứ không
+	Tách riêng để chỗ nào cũng báo cho bếp biết phiếu vừa được ghi sổ chứ không
 	làm lén.
 	"""
 	trang = frappe.db.get_value("Production Plan", ten, "docstatus")
@@ -1469,159 +1453,30 @@ def _tao_mot_lenh(ten, khoa, loai="btp", so_luong=None, kho=None, roi_phieu=0):
 
 
 @frappe.whitelist()
-def xin_chuyen_nvl(ten, bep=None, gui=None):
-	"""Sinh phiếu xin chuyển nguyên liệu từ Kho tổng 307 sang kho bếp.
+def xin_chuyen_nvl(ten, bep=None, gui=None, may=0):
+	"""Gửi phiếu xin Kho tổng 307 chuyển nguyên liệu mà kho bếp còn thiếu cho kế hoạch này.
 
-	Đây là mảnh còn thiếu giữa "kế hoạch nói cần bao nhiêu" và "bếp thật sự
-	có hàng trong tay". Dùng `make_material_request` của Production Plan để
-	số lượng khớp đúng bảng nguyên liệu, và để phần đã xin rồi không xin lại.
+	Tính lại lúc bấm, theo phần bánh CHƯA làm và tồn thật ở kho bếp, nên không phụ thuộc bảng
+	nguyên liệu chép lúc lập phiếu. Trừ phần đã có phiếu xin đang chờ: bấm hai lần không ra hai
+	phiếu. Một món máy không tính được (đã ngừng dùng, chưa khai bếp...) thì để riêng và nêu tên,
+	các món còn lại vẫn đi (v1026).
 
-	Phiếu sinh ra là NHÁP để kho tổng còn soát hàng trước khi ghi sổ.
+	`gui` giữ trong chữ ký cho app cũ còn trong bộ đệm: phiếu luôn được gửi để kho thấy ngay.
+	`may`: phiếu do lịch tự động gửi, mang dấu Máy soạn."""
+	from vagabond import nguyen_lieu_ke_hoach as nlk
 
-	HAI CHỖ PHẢI DỌN TRƯỚC KHI GỌI ERPNext, cả hai đều bắt được ngày
-	29/08/2026 khi bấm thử trên phiếu thật:
-
-	1. MÓN ĐÃ TẮT. Kế hoạch nổ công thức ra vẫn kéo theo mã đã tắt trong
-	   danh mục (hôm đó là BTPB00045 và BTPB00046). Frappe chặn thẳng cả
-	   phiếu với câu "Sản phẩm BTPB00046 đã tắt", nên bếp bấm nút chỉ thấy
-	   báo lỗi mà không có phiếu nào. Nay bỏ qua các mã đó và LIỆT KÊ ra,
-	   vì mã đã tắt mà còn nằm trong công thức là chuyện của danh mục,
-	   không phải chuyện màn hình này tự sửa.
-
-	2. KHO NHẬN TRÙNG KHO GỬI. Hồ sơ món đang trỏ kho mặc định về Kho tổng
-	   307 nên ERPNext điền kho nhận cũng là Kho tổng: phiếu chuyển từ kho
-	   307 sang chính kho 307, một bút toán vô nghĩa. Nay kho nhận lấy theo
-	   kho nguyên liệu của bếp.
-	"""
 	_chan(QUYEN_SUA)
-	da_chot_o_day = _chot_ngam(ten)
 	doc = frappe.get_doc("Production Plan", ten)
-	if not doc.mr_items:
-		return {"ok": 0, "ghi_chu": "Phiếu này không có dòng nguyên liệu nào thiếu."}
-
-	cac_ma = sorted({d.item_code for d in doc.mr_items if d.item_code})
-	da_tat = set()
-	for i in range(0, len(cac_ma), 200):
-		da_tat |= {x.name for x in frappe.get_all("Item", filters={
-			"name": ["in", cac_ma[i:i + 200]], "disabled": 1},
-			fields=["name"], limit_page_length=0)}
-
-	giu, bo_qua = [], []
-	for d in doc.mr_items:
-		if d.item_code in da_tat:
-			bo_qua.append(d.item_code)
-			continue
-		d.material_request_type = "Material Transfer"
-		if not d.from_warehouse:
-			d.from_warehouse = ksx.KHO_GOC
-		kho_nhan = _kho_nhan_nvl(d.item_code, bep, d.warehouse)
-		if kho_nhan:
-			d.warehouse = kho_nhan
-		giu.append(d)
-
-	if not giu:
-		return {"ok": 0, "ghi_chu": "Mọi dòng nguyên liệu của phiếu này đều là "
-			"mã đã tắt trong danh mục: %s. Cần mở lại mã hoặc sửa công thức "
-			"trước." % ", ".join(sorted(set(bo_qua)))}
-
-	trung = [d.item_code for d in giu if d.warehouse == d.from_warehouse]
-	if trung:
-		return {"ok": 0, "ghi_chu": "Chưa xin được: %d mã có kho nhận trùng kho "
-			"gửi (%s). Chọn bếp ở chip trên màn rồi bấm lại, hoặc khai kho mặc "
-			"định của mã cho đúng bếp." % (len(trung), ", ".join(sorted(set(trung))[:5]))}
-
-	doc.mr_items = giu
-	doc.db_update_all()
-	# Codex #562 (P1): chỉ lấy phiếu do CHÍNH lần bấm này sinh ra cho kế hoạch
-	# này. Trước đây so danh sách nháp TOÀN hệ thống trước và sau, nên phiếu
-	# nháp người khác vừa lưu chen giữa cũng lọt vào `moi` và bị gửi (submit,
-	# bỏ quyền) cùng tin Zalo báo kho. Nay lọc theo dòng phiếu mang đúng tên
-	# kế hoạch, và khoá theo kế hoạch để hai lần bấm cùng kế hoạch không lấy
-	# phiếu của nhau.
-	khoa = "vagabond:xin_chuyen_nvl:%s" % ten
-	r = frappe.db.sql("select get_lock(%s, %s)", (khoa, 30))
-	if not r or frappe.utils.cint(r[0][0]) != 1:
-		frappe.throw("Đang có người xin chuyển nguyên liệu cho kế hoạch này. Đợi vài giây rồi bấm lại.")
-	try:
-		frappe.db.commit()
-		truoc = _nhap_xin_cua_ke_hoach(ten)
-		doc.make_material_request()
-		frappe.db.commit()
-		moi = sorted(_nhap_xin_cua_ke_hoach(ten) - truoc)
-	finally:
-		frappe.db.sql("select release_lock(%s)", (khoa,))
-	if not moi:
-		return {"ok": 0, "ghi_chu": "Không có gì để xin thêm, các mã đã xin "
-			"chuyển đủ từ trước."}
-	if frappe.utils.cint(gui):
-		da_gui, hong = _gui_phieu_xin(moi)
-		cau = ("Đã gửi %d phiếu xin cho Kho tổng 307: %s. Zalo đã báo kho; kho giao bao "
-			"nhiêu thì ghi bấy nhiêu ở màn Lập phiếu điều chuyển, ghi xong hàng vào kho bếp "
-			"ngay." % (len(da_gui), ", ".join(da_gui))) if da_gui else ""
-		if hong:
-			cau += (" %d phiếu chưa gửi được, còn ở dạng NHÁP: %s (mở phiếu trên Desk "
-				"bấm Gửi)." % (len(hong), ", ".join(hong)))
-		cau = cau.strip()
-	else:
-		cau = ("Đã tạo %d phiếu xin chuyển kho ở dạng NHÁP: %s. Kho tổng 307 soạn "
-			"hàng rồi ghi sổ." % (len(moi), ", ".join(moi)))
-	if bo_qua:
-		cau += (" Bỏ qua %d mã đã tắt trong danh mục: %s."
-			% (len(set(bo_qua)), ", ".join(sorted(set(bo_qua)))))
-	if da_chot_o_day:
-		cau += " Phiếu kế hoạch %s cũng vừa được ghi sổ." % ten
-	return {"ok": 1, "phieu": moi, "bo_qua": sorted(set(bo_qua)), "ghi_chu": cau}
-
-
-def _nhap_xin_cua_ke_hoach(ten):
-	"""Tên các phiếu xin chuyển (Material Transfer) còn NHÁP có dòng sinh từ kế
-	hoạch `ten` (ERPNext ghi production_plan trên dòng phiếu khi
-	make_material_request). Không đếm phiếu nháp của kế hoạch khác."""
-	return {r[0] for r in frappe.db.sql("""select distinct i.parent
-		from `tabMaterial Request Item` i join `tabMaterial Request` m on m.name = i.parent
-		where i.production_plan = %s and m.docstatus = 0
-		and m.material_request_type = 'Material Transfer'""", (ten,))}
-
-
-def _gui_phieu_xin(ds):
-	"""v655 (phương án B, anh Việt 13/11/2026): bếp bấm Xin chuyển nguyên liệu
-	là GỬI luôn phiếu (submit), hook tin_kho Zalo báo kho tổng, và phiếu hiện
-	ngay ở màn Lập phiếu điều chuyển để kho ghi số thực giao. Kho không còn
-	phải mở Desk gửi phiếu nháp. Phiếu nào hỏng thì để nháp và nêu tên."""
-	da_gui, hong = [], []
-	for m in ds:
-		try:
-			d = frappe.get_doc("Material Request", m)
-			d.flags.ignore_permissions = True
-			d.submit()
-			frappe.db.commit()
-			da_gui.append(m)
-		except Exception:
-			frappe.db.rollback()
-			frappe.log_error(frappe.get_traceback(), "ke_hoach_sx: gửi phiếu xin %s" % m)
-			hong.append(m)
-	return da_gui, hong
-
-
-def _kho_nhan_nvl(ma, bep_chon, kho_dang_co):
-	"""Kho nào NHẬN nguyên liệu chuyển từ kho tổng về.
-
-	Ưu tiên bếp người dùng đang chọn trên chip, rồi bếp khai trong hồ sơ
-	món, rồi bếp đọc ngược từ kho đang điền. Không đoán ra bếp nào thì trả
-	chuỗi rỗng và giữ nguyên kho cũ - để người gọi báo lên chứ không tự đặt
-	bừa một kho.
-	"""
-	kho_dang_co = (kho_dang_co or "").strip()
-	if kho_dang_co and kho_dang_co != ksx.KHO_GOC:
-		return ""
-	b = chon_bep(bep_chon, ksx._bep_cua_mon(ma) or "",
-		ksx.bep_cua_kho(kho_dang_co) or "")
-	if not b:
-		return ""
-	kho = ksx.ten_kho_cua(b, ksx.NGUYEN_LIEU)
-	if kho and frappe.db.exists("Warehouse", kho):
-		return kho
-	return ""
+	if cint(doc.docstatus) == 2:
+		frappe.throw("Phiếu %s đã huỷ. Lập phiếu mới cho ngày này." % ten)
+	can, rieng, ten_mon = nlk.tinh(doc)
+	bep = (bep or "").strip().lower()
+	if bep:
+		can = [d for d in can if d["bep"] == bep]
+	r = ksx.gui_xin_kho_tong(can, "kế hoạch %s" % ten, may=may)
+	rieng += [dict(d, cua=[], vi=nlk.PHIEU_CHAN) for d in r["hong"]]
+	cau = [r["ghi_chu"]] + ["Để riêng %s" % c for c in nlk.cau_rieng(rieng, ten_mon)]
+	return {"ok": 1 if r["phieu"] else 0, "phieu": r["phieu"], "rieng": nlk.cau_rieng(rieng, ten_mon), "ghi_chu": " ".join(cau)}
 
 
 @frappe.whitelist()

@@ -1363,6 +1363,19 @@ def xin_kho_tong(dong=None, ten_lenh=None):
 	if not sach:
 		return {"ok": 0, "phieu": [], "ghi_chu": "Không có nguyên liệu nào cần xin."}
 
+	r = gui_xin_kho_tong(sach, ("lệnh %s" % ten_lenh) if ten_lenh else "")
+	if r["phieu"] or r["da_co"]:
+		r["ghi_chu"] += " Kho tổng giao xong (ghi sổ phiếu điều chuyển) thì bấm Hoàn tất lại."
+	elif not r["hong"]:
+		r["ghi_chu"] = "Kho bếp đã đủ nguyên liệu, không cần xin. Bấm Hoàn tất lại."
+	return r
+
+
+def gui_xin_kho_tong(sach, cho_viec="", may=0):
+	"""Lập và gửi phiếu xin Kho tổng 307 cho các dòng [{ma, kho, can}]. MỘT đường cho lệnh và kế hoạch.
+
+	Máy chủ tự đọc tồn kho bếp và phiếu đang chờ sau khi có khoá. Mỗi kho bếp một phiếu. Trả
+	{ok, phieu, xin, da_co, hong, ghi_chu}; `hong` là dòng ERPNext không nhận, các dòng khác vẫn gửi."""
 	r = frappe.db.sql("select get_lock(%s, %s)", (KHOA_XIN, 30))
 	if not r or cint(r[0][0]) != 1:
 		frappe.throw("Đang có người gửi phiếu xin khác. Đợi vài giây rồi bấm lại.")
@@ -1377,16 +1390,46 @@ def xin_kho_tong(dong=None, ten_lenh=None):
 		bu = {(r["ma"], r["kho"]): flt(r["bu"]) for r in _bu_thay_the(dong_bu_thay(sach, ton))}
 		xin = tinh_xin_kho_tong(sach, ton, bu)
 		if not xin:
-			return {"ok": 0, "phieu": [], "ghi_chu": "Kho bếp đã đủ nguyên liệu, không cần xin. Bấm Hoàn tất lại."}
+			return {"ok": 0, "phieu": [], "xin": [], "da_co": [], "hong": [], "ghi_chu": "Kho bếp đã đủ nguyên liệu, không cần xin."}
 		con_xin, da_co = tru_phieu_dang_cho(xin, _phieu_xin_dang_cho(xin))
-		phieu = []
+		phieu, hong = [], []
 		for kho in sorted({x["kho"] for x in con_xin}):
-			phieu.append(_lap_phieu_xin([x for x in con_xin if x["kho"] == kho], kho, ten_lenh))
+			ten, loi = _lap_phieu_chiu_loi([x for x in con_xin if x["kho"] == kho], kho, cho_viec, may)
+			hong += loi
+			if ten:
+				phieu.append(ten)
 		frappe.db.commit()
 	finally:
 		frappe.db.sql("select release_lock(%s)", (KHOA_XIN,))
-	return {"ok": 1 if phieu else 0, "phieu": phieu, "xin": con_xin, "da_co": da_co,
-		"ghi_chu": cau_da_xin(phieu, con_xin, da_co)}
+	da_xin = [x for x in con_xin if x not in hong]
+	return {"ok": 1 if phieu else 0, "phieu": phieu, "xin": da_xin, "da_co": da_co, "hong": hong,
+		"ghi_chu": cau_da_xin(phieu, da_xin, da_co)}
+
+
+DIEM_XIN = "vgb_xin_kho_tong"
+
+
+def _lap_phieu_chiu_loi(ds, kho, cho_viec, may):
+	"""Lập phiếu cho một kho bếp. ERPNext chặn cả phiếu vì một dòng thì tìm đúng dòng đó, bỏ ra rồi
+	lập lại phiếu với phần còn lại. Trả (tên phiếu hoặc "", các dòng bị bỏ)."""
+	def thu(cac, giu):
+		frappe.db.savepoint(DIEM_XIN)
+		try:
+			ten = _lap_phieu_xin(cac, kho, cho_viec, may)
+		except Exception:
+			frappe.db.rollback(save_point=DIEM_XIN)
+			return ""
+		if not giu:
+			frappe.db.rollback(save_point=DIEM_XIN)
+		return ten
+
+	ten = thu(ds, True)
+	if ten:
+		return ten, []
+	frappe.log_error(frappe.get_traceback(), "kho_san_xuat: phiếu xin %s bị chặn, thử từng dòng" % kho)
+	duoc = [x for x in ds if thu([x], False)] if len(ds) > 1 else []
+	ten = thu(duoc, True) if duoc else ""
+	return ten, [x for x in ds if x not in duoc] if ten else list(ds)
 
 
 def cau_da_xin(phieu, con_xin, da_co):
@@ -1399,15 +1442,15 @@ def cau_da_xin(phieu, con_xin, da_co):
 		cau.append("Đã gửi phiếu xin %s cho Kho tổng 307: %s. Zalo đã báo kho." % (", ".join(phieu), gon(con_xin)))
 	if da_co:
 		cau.append("%d nguyên liệu đã có phiếu xin đang chờ kho giao, không xin thêm." % len(da_co))
-	cau.append("Kho tổng giao xong (ghi sổ phiếu điều chuyển) thì hàng nằm ở kho bếp, bấm Hoàn tất lại.")
 	return " ".join(cau)
 
 
-def _lap_phieu_xin(ds, kho, ten_lenh):
+def _lap_phieu_xin(ds, kho, cho_viec="", may=0):
 	"""Lập và gửi một phiếu yêu cầu điều chuyển Kho tổng 307 sang một kho bếp."""
 	from frappe.utils import nowdate
 	doc = frappe.new_doc("Material Request")
 	doc.material_request_type = "Material Transfer"
+	doc.vgb_may_soan = cint(may)
 	doc.transaction_date = nowdate()
 	doc.schedule_date = nowdate()
 	doc.set_from_warehouse = KHO_GOC
@@ -1415,7 +1458,7 @@ def _lap_phieu_xin(ds, kho, ten_lenh):
 	meta = frappe.get_meta("Material Request")
 	if meta.has_field("bo_phan_yeu_cau"):
 		# Tin Zalo kho (tin_kho.khi_co_yeu_cau_chuyen) in bộ phận và lệnh.
-		doc.bo_phan_yeu_cau = ("Bếp, lệnh %s" % ten_lenh) if ten_lenh else "Bếp"
+		doc.bo_phan_yeu_cau = ("Bếp, %s" % cho_viec) if cho_viec else "Bếp"
 	if meta.has_field("nguoi_yeu_cau"):
 		doc.nguoi_yeu_cau = frappe.utils.get_fullname(frappe.session.user) or frappe.session.user
 	b = BEP.get(bep_cua_kho(kho) or "") or {}

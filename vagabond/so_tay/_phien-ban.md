@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1026
+- Xin chuyển nguyên liệu từ kho tổng về bếp
+Mới: Mỗi đêm 00:15 máy tự gửi phiếu xin Kho tổng 307 chuyển đúng phần nguyên liệu kho bếp còn thiếu cho kế hoạch hôm nay. Một món khai thiếu không còn chặn cả phiếu. | Xin chuyển nguyên liệu từ kho tổng về bếp
+Việc Bếp / Kho: Kho mở Việc cần làm, soạn và ghi sổ theo đúng phiếu máy gửi, đừng lập phiếu chuyển riêng. Bếp nhận tin món để riêng thì sửa theo chỗ ghi trong tin. | Xin chuyển nguyên liệu từ kho tổng về bếp
+
 ## v1023
 - Nối sao kê cho khoản hoàn cọc khách
 - Kế toán ghi sổ hoàn cọc khi TK cá nhân chưa nối sao kê
