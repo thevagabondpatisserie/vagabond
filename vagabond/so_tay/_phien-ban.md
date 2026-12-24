@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1032
+- Nối tin Facebook, Instagram, Zalo vào Chat tư vấn khách
+Mới: Lưu cài đặt lưu luôn công tắc Kết nối kênh; tin Pancake (liên kết, trả lời story) hiện đúng chữ kèm nút Mở; hết lặp "Bạn: Bạn:". | Nối tin Facebook, Instagram, Zalo vào Chat tư vấn khách
+
 ## v1024
 - Khách của Sales trả tiền tại quầy
 - Đơn của Sales khách cà thẻ ở quầy: ai chọn phương thức

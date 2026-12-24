@@ -31078,7 +31078,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1024';
+var APPVER = '1032';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -108290,7 +108290,8 @@ function htkDong(r, chon) {
   else if (r.tt === 'het_gio') chip.push(htkTt('vi', 'Gọi hoặc Zalo', 'phone'));
   else if (r.giai_doan && r.tt !== 'cho_thanh_toan') chip.push(htkTt('vi', r.giai_doan));
   if (+r.so_chua_doc > 0) chip.push(htkTt('do', r.so_chua_doc + ' tin mới'));
-  var truoc = r.tin_cuoi_chieu === 'Ra' ? 'Bạn: ' : '';
+  /* v1025: máy chủ đã ghi sẵn "Bạn: " ở dòng xem trước tin Ra (xem_truoc), đừng thêm lần hai. */
+  var truoc = r.tin_cuoi_chieu === 'Ra' && (r.tin_cuoi || '').indexOf('Bạn: ') !== 0 ? 'Bạn: ' : '';
   return '<div class="hk-d' + (chon ? ' chon' : '') + '" data-ht="' + h(r.name) + '" role="button" tabindex="0" data-phim="1">' + htkAv(r) +
     '<div class="hk-t"><div class="n"><span>' + h(r.ten_hien || 'Khách') + '</span><i>' + h(htkLuc(r.tin_cuoi_luc)) + '</i></div>' +
     '<div class="p' + (+r.cho_tra_loi ? ' dam' : '') + '">' + h(truoc + (r.tin_cuoi || '')) + '</div>' +
@@ -108408,7 +108409,9 @@ function htkVeDaiTin(el, ht, o) {
       return;
     }
     var nd = t.loai === 'Ảnh' && /^https?:\/\//.test(t.tep || '') ? '<img src="' + h(t.tep) + '" alt="Ảnh khách gửi" loading="lazy" referrerpolicy="no-referrer">' + (t.noi_dung ? h(t.noi_dung) : '') :
-      (t.noi_dung ? h(t.noi_dung) : '[' + h(t.loai || 'Tin') + ']');
+      (t.noi_dung ? h(t.noi_dung) : '[' + h(t.loai || 'Tin') + ']') +
+      /* v1025: liên kết, trả lời story từ Pancake có đường dẫn: cho mở xem. */
+      (t.loai === 'Khác' && /^https?:\/\//.test(t.tep || '') ? ' <a href="' + h(t.tep) + '" target="_blank" rel="noopener noreferrer">Mở</a>' : '');
     var loi = t.trang_thai === 'Lỗi' || t.trang_thai === 'Chưa rõ';
     /* v811 (#774 mục 7.2): tin tiệm đã gửi bấm được: Lưu làm câu mẫu, đánh giá câu trợ lý. */
     var bam = ra && t.trang_thai === 'Đã gửi' && (t.loai || 'Chữ') === 'Chữ' && t.noi_dung;
@@ -110559,8 +110562,12 @@ function htkVeCaiDat(el, c) {
         /* Công tắc, khoá ở mục Kết nối kênh lưu bằng nút riêng: chưa lưu thì giữ trên màn và nhắc. */
         var kn = c.ket_noi, doi = kn && kn.sua && htkKnDoi(el, kn);
         if (doi && r.ket_noi) { r.ket_noi.bat = kn.bat; r.ket_noi.len_don_erp = kn.len_don_erp; r.ket_noi.sua_don_pancake = kn.sua_don_pancake; r.ket_noi.don_ve_erp = kn.don_ve_erp; r.ket_noi.bo_pancake = kn.bo_pancake; r.ket_noi.bo_pancake_tu = kn.bo_pancake_tu; r.ket_noi.pancake_doc_cu = kn.pancake_doc_cu; r.ket_noi.pancake = kn.pancake; r.ket_noi.kenh = kn.kenh; r.ket_noi.nhap = kn.nhap; r.ket_noi.doi = 1; }
-        toast(doi ? 'Đã lưu cài đặt trợ lý. Mục Kết nối kênh chưa lưu: bấm Lưu kết nối.' : 'Đã lưu cài đặt trợ lý.', doi ? 8000 : undefined);
         htkVeCaiDat(el, r);
+        /* v1025 (anh Việt 24/12): bật công tắc kênh rồi bấm Lưu cài đặt thì lưu luôn mục Kết nối kênh,
+           không bắt tìm nút Lưu kết nối riêng (anh bật Trả lời Instagram mà không lưu). */
+        var lk = doi && el.querySelector('[data-luukn]');
+        if (lk && lk.onclick) await lk.onclick();
+        else toast('Đã lưu cài đặt trợ lý.');
       } catch (e) { toast(htkLoi(e), 5000); }
       b.disabled = false;
     };
