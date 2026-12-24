@@ -240,6 +240,10 @@ def _noi_khach_cty(mst, ten_cty, sdt):
 
 
 def _ap(doc, b):
+	"""Áp bản đơn đã kiểm vào doc. Mọi đường lưu bản mới (Sales lưu thẳng, bếp trưởng duyệt bản xin đổi) đi qua đây,
+	nên phép chặn đổi khách khi đơn đã có tiền đặt ở đây (Codex #1002 vòng 2: bản xin đổi chờ bếp)."""
+	if not doc.is_new() and (doc.khach_hang or "") != (b["khach_hang"] or ""):
+		_chan_doi_khach(doc)
 	doc.ten = b["ten"]
 	doc.loai = b["loai"]
 	doc.ngay_su_kien = b["ngay"]

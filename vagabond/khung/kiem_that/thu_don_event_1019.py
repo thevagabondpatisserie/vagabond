@@ -15,7 +15,7 @@ import json
 from unittest.mock import patch
 
 import frappe
-from frappe.utils import add_days, flt, nowdate
+from frappe.utils import add_days, cint, flt, nowdate
 
 from vagabond.khung.kiem_that.nen import _DA_TAO, ca, cau_loi, dung, khong_nem, la
 
@@ -152,6 +152,17 @@ def _tien():
 		loi = _nem(lambda: de.luu(_don(kh2, [{"ma": ma, "sl": 100}]), ten=ten, ban_so=ban))
 	dung("đổi khách sau khi đã thu bị chặn: %s" % loi, "khách cũ" in loi)
 	la("khách của đơn giữ nguyên", frappe.db.get_value("Hop Dong Ban Hang", ten, "khach_hang"), kh)
+	# Codex #1002 vòng 2: bản xin đổi khách nằm chờ bếp trưởng (gửi trước khi có tiền), rồi khách cũ trả tiền,
+	# bếp trưởng đồng ý: vẫn phải chặn, không để đơn sang khách mới mang tiền của khách cũ.
+	ma_yc = "kiem1019" + frappe.generate_hash(length=8)
+	frappe.db.set_value("Hop Dong Ban Hang", ten, "doi_cho_bep", json.dumps({"du_lieu": de._chuan(_don(kh2, [{"ma": ma, "sl": 90}])),
+		"thay_doi": ["Khách"], "nguoi": "Administrator", "luc": "", "ban_goc": cint(ban), "ma_yc": ma_yc}, ensure_ascii=False),
+		update_modified=False)
+	with patch.object(de, "_la_bep_truong", return_value=True), patch.object(de, "_bao_bep", side_effect=lambda *a, **k: None):
+		loi = _nem(lambda: de.bep_duyet_doi(ten, 1, ma_yc))
+	dung("bếp trưởng đồng ý bản xin đổi khách sau khi đã thu bị chặn: %s" % loi, "khách cũ" in loi)
+	la("khách của đơn vẫn giữ sau bản xin đổi", frappe.db.get_value("Hop Dong Ban Hang", ten, "khach_hang"), kh)
+	frappe.db.set_value("Hop Dong Ban Hang", ten, "doi_cho_bep", None, update_modified=False)
 
 	sau = _that()
 	la("phiếu thanh toán thật giữ nguyên", {k: v for k, v in sau[0].items() if k in truoc[0]}, truoc[0])
