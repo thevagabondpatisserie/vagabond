@@ -55,7 +55,7 @@ def _loai():
 	la("công nợ NCC sạch", _kq(loai="NCC")["ket_qua"], lc.DAT)
 	la("hoàn ứng có HĐ sạch", _kq(loai="Hoan ung HD")["ket_qua"], lc.DAT)
 	la("hoàn ứng không HĐ sạch", _kq(loai="Hoan ung", hoa_don=[], khoan_chung_tu=1)["ket_qua"], lc.DAT)
-	la("loại lạ bị chặn", _kq(loai="Tra truoc")["ket_qua"], lc.CHAN)
+	la("loại lạ bị chặn", _kq(loai="Loai la gia")["ket_qua"], lc.CHAN)
 	la("loại rỗng bị chặn", _kq(loai="")["ket_qua"], lc.CHAN)
 
 
@@ -174,6 +174,7 @@ def _ung_vien():
 		return hang
 	hs = types.SimpleNamespace(VAI_FIN={"Accounts User"}, NHAN={"Cho giam doc": "Chờ giám đốc"})
 	with um.patch.object(lc, "_hs", lambda: hs), um.patch.object(lc, "_vai", lambda: {"Accounts User"}), \
+			um.patch.object(lc, "_tt", lambda: types.SimpleNamespace(ung_vien=lambda: [])), \
 			um.patch.object(fr, "get_all", get_all), um.patch.object(fr.db, "sql", lambda *a, **k: []):
 		r = lc.ung_vien()["rows"]
 	la("lọc loại", loc[0]["loai"], ["in", ["NCC", "TK cong ty", "Hoan ung HD", "Hoan ung"]])

@@ -146,7 +146,7 @@ function quaChipGon(trang) {
 function doTrongTrang(thamSo) {
   var bat = thamSo.bat, chiDau = thamSo.chiDau;
   var r = { tran: false, nhoNut: [], nhoChu: [], che: [], phong: {}, phongDung: [], phongMat: [], emoji: [], tuongPhan: [], xemAnh: 0,
-    chongSo: [], cat: [], xuongDong: [], tenDong: [], lechTam: [], mauVo: '' };
+    chongSo: [], cat: [], xuongDong: [], tenDong: [], lechTam: [], lechVong: [], soOGo: 0, mauVo: '' };
   var meta = document.querySelector('meta[name="theme-color"]');
   r.mauVo = meta ? String(meta.content || '').toUpperCase() : '';
   var daGhiPhong = {};
@@ -339,6 +339,29 @@ function doTrongTrang(thamSo) {
       if (o(e)) r.lechTam.push(ten(e) + ' còn ký tự chữ ' + t);
     });
   })();
+  /* v1032 (anh Việt 24/12 "bấm vào ô tìm hiện cái vòng bị lệch"): đặt con trỏ vào TỪNG ô gõ. Ô không viền nằm trong
+     một khung bo tròn cao cỡ ô đó thì vòng phải vẽ trên khung, không ôm ô chữ bên trong. */
+  if (bat) (function () {
+    var cu = document.activeElement;
+    function coVong(cs) { return cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0; }
+    document.querySelectorAll('#vgb input, #vgb textarea, .sh input, .sh textarea').forEach(function (n) {
+      if (/^(checkbox|radio|range|file|color|hidden)$/.test(n.type) || n.disabled || !hien(n) || (lopTren && !lopTren.contains(n))) return;
+      n.focus({ preventScroll: true });
+      if (document.activeElement !== n) return;
+      r.soOGo++;
+      var cs = getComputedStyle(n), cao = n.getBoundingClientRect().height, khung = null;
+      if (parseFloat(cs.borderTopWidth) > 0) return;
+      for (var p = n.parentElement, i = 0; p && i < 3 && !khung; p = p.parentElement, i++) {
+        var cp = getComputedStyle(p);
+        if (parseFloat(cp.borderTopLeftRadius) > 0 && p.getBoundingClientRect().height <= cao + 32) khung = p;
+      }
+      if (!khung) return;
+      var ten = (n.placeholder || n.id || n.className || 'ô gõ').slice(0, 28) + ' trong .' + khung.className;
+      if (coVong(cs)) r.lechVong.push(ten + ': vòng ôm ô chữ, lệch khung');
+      else if (!coVong(getComputedStyle(khung))) r.lechVong.push(ten + ': khung không có vòng');
+    });
+    if (cu && cu !== document.body && cu.focus) cu.focus({ preventScroll: true }); else if (document.activeElement) document.activeElement.blur();
+  })();
   /* Lớp vẽ: số thẻ bảng kiểu, nội dung, các nhóm đang hiện trên màn. */
   var the = document.querySelectorAll('style#vgbUiB');
   r.lopVe = { soThe: the.length, css: the.length ? the[0].textContent : '', nhom: [] };
@@ -420,6 +443,7 @@ async function chay() {
         if (d.che.length) dong.loi.push('bị che: ' + d.che.slice(0, 3).join('; '));
         if (d.emoji.length) dong.loi.push('còn emoji: ' + d.emoji.slice(0, 4).join('; ') + (d.emoji.length > 4 ? ' (+' + (d.emoji.length - 4) + ')' : ''));
         if (d.lechTam.length) dong.loi.push('biểu tượng lệch tâm ô: ' + d.lechTam.slice(0, 4).join('; ') + (d.lechTam.length > 4 ? ' (+' + (d.lechTam.length - 4) + ')' : ''));
+        if (d.lechVong.length) dong.loi.push('vòng ô gõ lệch khung: ' + d.lechVong.slice(0, 4).join('; '));
         if (d.chongSo.length) dong.loi.push('số chồng: ' + d.chongSo.slice(0, 4).join('; '));
         if (d.cat.length) dong.loi.push('chữ bị cắt: ' + d.cat.slice(0, 4).join('; ') + (d.cat.length > 4 ? ' (+' + (d.cat.length - 4) + ')' : ''));
         if (d.xuongDong.length) dong.loi.push('nhãn ngắn xuống dòng: ' + d.xuongDong.slice(0, 4).join('; '));

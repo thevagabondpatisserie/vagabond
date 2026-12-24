@@ -27,7 +27,7 @@ def _ht(ten, phut, loai, cho):
 	return d.name
 
 
-@ca("783 Chat tư vấn khách trên MariaDB thật: chat mới nhắn chưa xếp loại nằm đầu, Khiếu nại chờ trả lời trên cùng")
+@ca("783 Chat tư vấn khách trên MariaDB thật: chat mới nhắn chưa xếp loại nằm đầu, Khiếu nại cũ xếp theo giờ")
 def _():
 	ten = "KiemBayTamBa" + frappe.generate_hash(length=6)
 	moi = _ht(ten, -1, None, 1)
@@ -36,6 +36,6 @@ def _():
 	kn = _ht(ten, -600, "Khiếu nại", 1)
 	la("loai_chat NULL thật", frappe.db.sql("select loai_chat is null from `tab%s` where name = %%s" % hop_thu_khach.DT_HT, moi)[0][0], 1)
 	r = hop_thu_khach.danh_sach(so_ngay=0, tim=ten)
-	la("thứ tự trên MariaDB", [x["name"] for x in r["ds"]], [kn, moi, da_tra, cu])
+	la("thứ tự trên MariaDB", [x["name"] for x in r["ds"]], [moi, da_tra, cu, kn])
 	r = hop_thu_khach.danh_sach(so_ngay=0, tim=ten, tt="chua_tra_loi")
-	la("chip Chưa trả lời", [x["name"] for x in r["ds"]], [kn, moi])
+	la("chip Chưa trả lời", [x["name"] for x in r["ds"]], [moi, kn])

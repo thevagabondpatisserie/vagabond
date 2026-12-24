@@ -8,6 +8,7 @@ import frappe
 from vagabond import minvoice_kich_ban
 
 PATCHES = (
+    'vagabond.patches.minvoice_v1020',
     'vagabond.patches.minvoice_v482',
     'vagabond.patches.pr_he_so_252',
     'vagabond.patches.minvoice_v454',
@@ -69,6 +70,10 @@ def doi_chieu():
     for patch in PATCHES:
         if not frappe.db.exists('Patch Log', {'patch': patch}):
             raise AssertionError('Thiếu Patch Log: ' + patch)
+    # v1020: các kịch bản bench cũ bán hàng ngày hôm nay với mẫu 8% và mong số 8%, chạy cả
+    # sau 01/01/2027. Mốc đổi thuế có ca riêng tự đặt hạn (kiem_that/thu_thue_ky_hieu_1020).
+    frappe.db.set_single_value('Vagabond Settings', 'vgb_thue_8_den_het', '2999-12-31')
+    frappe.db.commit()
     bam = {}
     from vagabond import minvoice_sau_ghi_so as sau
     if frappe.db.get_value('Server Script', sau.TEN, 'script') != sau.ban_moi():

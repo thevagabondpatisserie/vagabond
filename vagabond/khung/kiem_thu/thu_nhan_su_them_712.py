@@ -179,7 +179,7 @@ def _tin_nhac():
 	td, dong = cc.soan_nhac("vao", ds)
 	la("tiêu đề vào", td, "3 người chưa chấm vào Ca sáng (vào ca 06:00)")
 	la("dòng", dong[:3], ["Nhân Viên Mẫu 0 · Bếp", "Nhân Viên Mẫu 1 · Bếp", "Nhân Viên Mẫu 2 · Bếp"])
-	dung("có việc cần làm", "Bổ sung giờ chấm" in dong[-1])
+	dung("có việc cần làm", "sẽ hỏi giờ" in dong[-1])
 	la("tiêu đề ra", cc.soan_nhac("ra", ds[:1])[0], "1 người chưa chấm ra Ca sáng (hết ca 14:30)")
 	nhieu = [dict(ds[0], ho_ten="Người %d" % i) for i in range(25)]
 	la("25 người: 20 dòng tên, một dòng gộp, một dòng việc", (len(cc.soan_nhac("vao", nhieu)[1]), cc.soan_nhac("vao", nhieu)[1][20]), (22, "và 5 người nữa"))

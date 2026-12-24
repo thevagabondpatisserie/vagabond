@@ -802,8 +802,7 @@ def danh_sach(tt="", kenh="", so_ngay=1, tim="", bat_dau=0, giai_doan="", loai="
 	except ValueError:
 		frappe.throw("Bộ lọc không hợp lệ.")
 	bat_dau = max(0, cint(bat_dau))
-	# v777: khiếu nại đang chờ trả lời nổi lên đầu danh sách (cùng thứ tự trên mọi trang).
-	# v783: thứ tự lấy từ một nguồn t.THU_TU_DS (ifnull cho hội thoại chưa xếp loại).
+	# Thứ tự lấy từ một nguồn t.THU_TU_DS, cùng thứ tự trên mọi trang.
 	dong = frappe.db.sql("select %s from `tab%s` h where %s order by %s limit %%s offset %%s"
 		% (", ".join("h." + x for x in COT_DS), DT_HT, where, t.THU_TU_DS), tuple(ts) + (TRANG_DS + 1, bat_dau), as_dict=True)
 	con = 1 if len(dong) > TRANG_DS else 0

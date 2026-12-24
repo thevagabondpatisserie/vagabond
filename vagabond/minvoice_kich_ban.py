@@ -22,6 +22,8 @@ TEN_NAP = "VGB - Nap thong tin xuat hoa don tu Pancake"
 MOC_V446 = "# VGB-227: kiểm đúng đơn và người nhận"
 MOC_V449 = "# VGB-227 v449: kiểm đúng đơn và người nhận, phân loại phản hồi M-Invoice"
 MOC = "# VGB-225 v454: nạp đúng nguồn Pancake"
+# v1020: chỉ kịch bản phát hành đổi; kịch bản nạp giữ nguyên bản v454.
+MOC_PHAT_HANH = MOC + "; v1020: ghi ký hiệu của đúng tờ đã gửi"
 MOC_V447 = "# VGB-227 v447: kiểm đúng đơn và người nhận, phân loại phản hồi M-Invoice"
 
 # sha256 các bản vá cũ đã từng chạy trên bench (không còn hàm sinh, giữ mã băm
@@ -35,6 +37,7 @@ BAM_BAN_CU = {
 		"81fb0f8bbb526c305d82d96beb96193b4092fe6f915b9c42fc49b75f7d959cfa": "v448_fa79821",
 	},
 	"phat_hanh": {
+		"b89c49135a6c77179044551aab5e32618a4bcb8dc617eb78dcf6032b6c0bfafb": "v454",
 		"44d7dfaf295e7cffb1cb0491edf5d730ba6853547f2df355b258e97dca89876e": "v449",
 		# v447/v448 phát hành: chỉ khác mốc đầu tệp so với bản v449.
 		"5e6464ba35de7c1fc5873b4e2f94a4d1da81781fc45bfaa71e769e9c2d52c3eb": "v448_fa79821",
@@ -235,7 +238,8 @@ DOAN_GUI_MOI = """        # #227 v447: cờ chờ đối chiếu đã được k
             si.db_set('custom_minvoice_id', kq['id'], update_modified=False)
             si.db_set('custom_minvoice_ngay_day', frappe.utils.now(), update_modified=False)
             si.db_set('custom_hddt_trang_thai', 'Chờ ký', update_modified=False)
-            si.db_set('custom_hddt_ky_hieu', stg.ky_hieu, update_modified=False)
+            # v1020: ký hiệu theo ngày lập của tờ (1C26... hay 1C27...), không theo Cài đặt.
+            si.db_set('custom_hddt_ky_hieu', goiA['data'][0].get('inv_invoiceSeries') or stg.ky_hieu, update_modified=False)
             so_moi = r['data'].get('inv_invoiceNumber') if isinstance(r['data'], dict) else None
             if not so_moi:
                 try:
@@ -293,7 +297,7 @@ def sua_phat_hanh(ma):
         except Exception as e:
             errs.append(si.name + ': Không nạp được thông tin đúng đơn: ' + str(e)[:150])
             continue""")
-	return MOC + "\n" + ma
+	return MOC_PHAT_HANH + "\n" + ma
 
 
 BO = ((TEN_NAP, "nap", _sua_nap_v446, sua_nap), (TEN_PHAT_HANH, "phat_hanh", _sua_phat_hanh_v446, sua_phat_hanh))

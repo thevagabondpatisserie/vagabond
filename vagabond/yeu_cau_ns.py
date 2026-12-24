@@ -489,6 +489,12 @@ def _gui(hs, loai, du, bay_gio=None):
 	elif loai in ("di_muon", "ve_som"):
 		gt["so_phut"] = int(du["so_phut"])
 	elif loai == "bo_sung":
+		if not lich:
+			# v1022: ngày đó có ca đang thiếu đúng giờ này thì điền vào ca ấy, không đẻ thêm Ca phát sinh cạnh ca trống.
+			from vagabond import cham_hoi
+			gt["lich_ca"] = cham_hoi.ca_thieu_ngay(hs.nhan_vien, ngay_yc, du, bg)
+			if gt["lich_ca"] and frappe.db.exists(DT, {"lich_ca": gt["lich_ca"], "loai": loai, "trang_thai": ["in", list(DANG_CHO)]}):
+				frappe.throw("Ca này đã có yêu cầu bổ sung công đang chờ.")
 		gt.update({"gio_vao": du.get("gio_vao") or "", "gio_ra": du.get("gio_ra") or ""})
 	elif loai in ("doi_ca", "lam_thay"):
 		from vagabond import ho_so_nhan_su as hs_m
@@ -932,9 +938,15 @@ def _khi_tu_choi(doc):
 		frappe.db.set_value(hs_m.DT, ma, "anh_dang_ky_tt", "Từ chối", update_modified=False)
 	elif doc.loai == "xac_nhan":
 		lt = frappe.db.get_value(cc.DT_LUOT, doc.luot_cham, ["loai"], as_dict=True)
-		o = "vao_luc" if lt and lt.loai == "Vào ca" else "ra_luc"
 		frappe.db.set_value(cc.DT_LUOT, doc.luot_cham, "cho_xac_nhan", 0, update_modified=False)
-		cc._ghi_dong(doc.lich_ca, {o: None, "cho_xac_nhan": 0})
+		con = frappe.db.count(cc.DT_LUOT, {"lich_ca": doc.lich_ca, "cho_xac_nhan": 1})
+		gt = {"vao_luc": None}
+		if not lt or lt.loai != "Vào ca":
+			# Ca có thể có nhiều lượt Nghỉ, Ra ca, Vào lại: tính lại từ các lượt, bỏ mọi lượt đã bị từ chối.
+			bo = set(frappe.get_all(DT, filters={"lich_ca": doc.lich_ca, "loai": "xac_nhan", "trang_thai": TU_CHOI}, pluck="luot_cham", limit_page_length=0)) | {doc.luot_cham}
+			ds = frappe.get_all(cc.DT_LUOT, filters={"lich_ca": doc.lich_ca}, fields=["name", "loai", "luc"], order_by="luc asc, creation asc", limit_page_length=0)
+			gt = cc.dung_lai(frappe.db.get_value(cc.DT_LICH, doc.lich_ca, ["ra_luc"], as_dict=True) or {}, [(x.loai, x.luc, x.name in bo) for x in ds])
+		cc._ghi_dong(doc.lich_ca, dict(gt, cho_xac_nhan=1 if con else 0))
 
 
 def dem_cho_duyet():

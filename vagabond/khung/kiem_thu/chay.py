@@ -250,11 +250,15 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_so_don_745,
 	thu_don_ve_erp_964,
 	thu_pancake_tin_964,
+	# v1025 tin Pancake liên kết, story không còn [Tin khác]; danh sách không lặp Bạn:.
+	thu_tin_khac_1025,
 	thu_ho_so_tiktok_979,
 	# v819 Quản lý đơn hàng đặt trước: chip cuộn ngang, hộp Điểm làm đơn web (anh Việt 15/12/2026).
 	thu_so_don_chip_819,
 	# v952 chip lọc gọn, mỗi bộ lọc một chip bấm mới sổ (anh Việt 22/12/2026).
 	thu_loc_gon_952,
+	# v1032 vòng viền ô gõ nằm đúng khung, ô tìm màn Trợ lý trả lời khách (anh Việt 24/12/2026).
+	thu_o_tim_1032,
 	thu_so_don_sua_828,
 	thu_so_don_con_lam_793,
 	# v747 đơn chat lên thẳng ERP, phiếu đặt mã CHT (anh Việt duyệt 08/12/2026).
@@ -435,10 +439,18 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bao_bi_1013,
 	# v1021 xin mua chỉ hiện mã chung; hãng được mua khi đặt, khi nhận (anh Việt 24/12/2026).
 	thu_hang_duoc_mua_1017,
+	# v1026 máy tự xin Kho tổng chuyển nguyên liệu kho bếp còn thiếu (anh Việt 24/12/2026).
+	thu_nguyen_lieu_ke_hoach_1026,
 	# v994 thống nhất tên, bếp, kho mặc định mã bán thành phẩm (anh Việt 23/12/2026).
 	thu_ten_btp_994,
 	# v1009 Quầy D1, bếp và kho mặc định thành phẩm, chặn Kho tổng 307 (anh Việt 24/12/2026).
 	thu_btp_thanh_pham_1009,
+	# v1014 ô chọn mã hàng tìm theo từng chữ, nhận chính tả quen sai (Kế toán báo 24/12/2026).
+	thu_tim_mon_1014,
+	# v1015 bao bì trong công thức thành phẩm trừ ở kho nhận bánh (anh Việt 24/12/2026).
+	thu_bao_bi_sx_1015,
+	# v1020 thuế 8% hay 10% và ký hiệu hoá đơn theo ngày (chị Dung 24/12/2026).
+	thu_thue_ky_hieu_1020,
 	# v693 đệm 30 giây hai hàm trang khách gọi theo nhịp (sự cố hết trần máy chủ 25/11/2026).
 	thu_bo_dem_web_693,
 	# v694 nhập kho: hỏi lại dòng chưa đánh dấu Đã đếm (giám đốc chốt 26/11/2026).
@@ -587,6 +599,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v848 Lô chi: tên ngân hàng có chi nhánh tự khớp danh mục MB, khai tài khoản ngay trên lô (kế toán 16/12/2026).
 	thu_lo_chi_848,
 	thu_lo_chi_ho_so_976,
+	# v1026 Lô chi nhận phiếu trả trước nhà cung cấp, một khoản không chi hai lần (kế toán 24/12/2026).
+	thu_lo_chi_tra_truoc_1020,
 	# v886 Lô chi: ô UNC cả lô nhận tệp zip UNC của BIZ MBBank (anh Việt 17/12/2026).
 	thu_lo_chi_886,
 	# v787 Pancake huỷ đơn thì Chat, Quản lý đơn hàng đặt trước, mã QR cùng biết (kiểm thử Sales 11/12/2026).
@@ -639,6 +653,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_can_bang_lich_1008,
 	thu_lich_moi_quyen_1008,
 	thu_tang_ca_957,
+	# v1022 chấm công hỏi một câu khi bấm lệch, vào lại nối tiếp ca, 4G cho nhân viên giao hàng (anh Việt chọn 24/12/2026).
+	thu_cham_hoi_1022,
 	# v964 màn Mẫu tin Zalo: xem duyệt, gửi thử, tạo mẫu (anh Việt 22/12/2026).
 	thu_mau_zalo_964,
 	# v811 Trợ lý trả lời khách: tư liệu mới, câu mẫu, học từ Sales, sổ tay chia mục, bộ đề (#774 mục 7, anh Việt 14/12/2026).

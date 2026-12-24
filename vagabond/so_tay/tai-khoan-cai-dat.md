@@ -957,7 +957,7 @@ Giờ trong bảng là mặc định, sửa ở [[Sửa giờ, hạn]].
 |---|---|---|---|
 | Bếp | Lệnh sản xuất từ kế hoạch | 0:00 lập kế hoạch, 5:00 việc Chốt kế hoạch cho bếp trưởng | 07:00 chưa ra lệnh nào: nhắn nhóm Bếp |
 | Bếp | Ghi nhận sản lượng cuối ca | 19:00 việc Ghi nhận sản lượng, mở thẳng lệnh hôm nay | 22:00 còn lệnh chưa ghi: nhắn nhóm Bếp |
-| Kho | Chuyển nguyên liệu cho kế hoạch | 00:15 gửi phiếu chuyển từ Kho tổng 307 sang kho bếp | 05:00 chưa chuyển: nhắn nhóm Kho |
+| Kho | Chuyển nguyên liệu cho kế hoạch | 00:15 gửi phiếu chuyển từ Kho tổng 307 phần kho bếp còn thiếu | 05:00 chưa chuyển: nhắn nhóm Kho |
 | Kho | Đếm hôm nay | 07:30 chia 10 món mỗi kho bếp | Như cũ |
 | Kho | Duyệt, ghi sổ phiếu kiểm kê | Việc Phiếu kiểm kê chờ chốt sổ cho quản lý kho | 24 giờ nhắn nhóm Kho, 48 giờ nhắn Ban giám đốc |
 | Kho | Yêu cầu mua khi hàng sắp hết | 06:00 soạn nháp yêu cầu mua cho món còn đủ dùng dưới 3 ngày | 10:00 còn nháp: nhắn nhóm Kho |
@@ -1032,6 +1032,7 @@ Từ khoá: nối kênh, webhook, đăng ký nhận tin Trang, Instagram, Messen
 4. Bấm [[Đăng ký nhận tin Trang]].
 5. Zalo: dán OA Secret Key vào Cài đặt lõi và API, ô Khoá bí mật OA (OA Secret Key).
 6. Ở mục Kết nối kênh: bật Chat tư vấn khách, bật Nhận và Trả lời của từng kênh, bấm [[Lưu kết nối]].
+   Lưu cài đặt cũng lưu công tắc này.
 7. Nhắn thử vào OA: dòng "Tin Zalo gửi về" ở mục Kết nối kênh phải là Nhận được.
 
 **Vì sao bị chặn**

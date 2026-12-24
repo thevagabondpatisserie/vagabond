@@ -64,7 +64,7 @@ def _trang_thai():
 	la("chờ kế toán bị chặn", _kq(trang_thai="Cho ke toan")["ket_qua"], lc.CHAN)
 	la("đã thanh toán bị chặn", _kq(trang_thai="Da thanh toan")["ket_qua"], lc.CHAN)
 	# v816: hoàn ứng vào lô được (anh Việt 14/12/2026); loại lạ vẫn chặn.
-	la("loại không chuyển bằng lô bị chặn", _kq(loai="Tra truoc")["ket_qua"], lc.CHAN)
+	la("loại không chuyển bằng lô bị chặn", _kq(loai="Loai la gia")["ket_qua"], lc.CHAN)
 
 
 @ca("v780 lô chi: số tiền, hoá đơn, chưa tính được số phải chuyển")
@@ -104,6 +104,12 @@ def _lech_nhap():
 	la("tiền vẫn có dung sai nửa đồng", lc.lech_vuot(1000000, 1000000.4, 0), False)
 	ra, nhac = lc.kiem_nhap([{"hoa_don": "PI-DV", "co_nhap": 0}], CD)
 	la("hoá đơn dịch vụ không nối phiếu nhập: chỉ nhắc", (ra, len(nhac)), ([], 1))
+	# v1025: dùng chung phép so với màn Rà hồ sơ của giám đốc.
+	chia = {"co_nhap": 1, "mon": "Bột giả", "sl_nhap": 4, "tien_nhap": 1600000, "sl_moi_hd": 4}
+	la("một phiếu nhập chia hai hoá đơn không báo lệch", lc.kiem_nhap([dict(chia, hoa_don="PI-1", sl_hd=1, tien_hd=400000),
+		dict(chia, hoa_don="PI-2", sl_hd=3, tien_hd=1200000)], CD), ([], []))
+	ra, nhac = lc.kiem_nhap([dict(chia, hoa_don="PI-1", sl_hd=4, tien_hd=1300000)], CD)
+	la("hoá đơn thấp hơn phiếu nhập chỉ nhắc", (ra, len(nhac)), ([], 1))
 	la("Cần xem lên dòng", _kq(nhap=[{"hoa_don": "PI-1", "co_nhap": 1, "sl_hd": 100, "tien_hd": 5300000, "sl_nhap": 100, "tien_nhap": 5000000}])["ket_qua"], lc.XEM)
 
 
@@ -334,9 +340,13 @@ def _ghi_nhan():
 @ca("v780 lô chi: không có đường ghi sổ mới (lo_chi.py không tự lập bút toán, không gọi submit)")
 def _khong_ghi_so():
 	import inspect
-	nguon = inspect.getsource(lc)
-	for cam in ("Payment Entry\"", "Journal Entry", ".submit(", "_tao_but_toan"):
-		dung("không có %s" % cam, cam not in nguon)
+	from vagabond import lo_chi_tra_truoc as tt
+	# v1026: lô đọc phiếu trả trước nên có nhắc tên doctype Payment Entry; vẫn cấm
+	# TẠO hay ghi sổ nó ở cả hai mô đun.
+	for mo, nguon in (("lo_chi", inspect.getsource(lc)), ("lo_chi_tra_truoc", inspect.getsource(tt))):
+		for cam in ("new_doc(PE", "new_doc(DT_PE", "new_doc(\"Payment Entry", "\"doctype\": PE", "\"doctype\": DT_PE", "\"doctype\": \"Payment Entry",
+				"Journal Entry", ".submit(", "_tao_but_toan"):
+			dung("%s không có %s" % (mo, cam), cam not in nguon)
 
 
 def _lo_gd(dong):

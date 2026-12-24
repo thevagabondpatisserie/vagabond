@@ -10,7 +10,7 @@ import frappe
 from frappe.utils import add_days, cint, getdate
 
 from vagabond import ma_ke_toan, tim_kiem
-from vagabond.doi_soat_hddt_ra import kh, so, tach_ghi_thay_the, tach_goc
+from vagabond.doi_soat_hddt_ra import kh, ngay_lap_don, so, tach_ghi_thay_the, tach_goc
 
 TOI_DA = 5000
 
@@ -81,6 +81,10 @@ def dong_so(t, ma_theo_mst, don_cua_to):
 	}
 
 
+def _nam(ngay):
+	return "nam %s" % (ngay.year if ngay else "")
+
+
 def _don_cua_to_tren_site(to_ds):
 	"""Đơn ERP của từng tờ: ô Đơn ERP đã nối (máy hoặc tay), không có thì tra
 	theo mã m-invoice hoặc ký hiệu và số, rồi theo ô Hoá đơn thay thế."""
@@ -94,8 +98,10 @@ def _don_cua_to_tren_site(to_ds):
 	so_ds = sorted({so(t.get("so_hd")) for t in to_ds if so(t.get("so_hd"))})
 	if so_ds:
 		for r in frappe.get_all("Sales Invoice", filters={"custom_hddt_so": ["in", so_ds], "docstatus": 1},
-				fields=["name", "custom_hddt_so", "custom_hddt_ky_hieu"], limit_page_length=0):
-			theo_so.setdefault((kh(r.get("custom_hddt_ky_hieu")), so(r.get("custom_hddt_so"))), set()).add(r["name"])
+				fields=["name", "custom_hddt_so", "custom_hddt_ky_hieu", "posting_date", "vgb_hddt_ngay_xuat"], limit_page_length=0):
+			k = kh(r.get("custom_hddt_ky_hieu"))
+			# v1020: đơn thiếu ký hiệu nhận số theo NĂM lập, vì mỗi năm đánh lại từ 1.
+			theo_so.setdefault((k or _nam(ngay_lap_don(r)), so(r.get("custom_hddt_so"))), set()).add(r["name"])
 		for r in frappe.get_all("Sales Invoice", filters={"custom_hddt_thay_the": ["is", "set"], "docstatus": 1,
 				"posting_date": [">=", add_days(min(getdate(t["ngay_lap"]) for t in to_ds if t.get("ngay_lap")) if any(t.get("ngay_lap") for t in to_ds) else getdate(), -120)]},
 				fields=["name", "custom_hddt_thay_the"], limit_page_length=0):
@@ -111,7 +117,7 @@ def _don_cua_to_tren_site(to_ds):
 		# đường ưu tiên phải còn trong hàng chờ nối tay, không rơi xuống
 		# đường yếu hơn để che mất xung đột.
 		for ds, cach in ((theo_id.get(t["name"]), "ERP xuất"),
-				(theo_so.get((k, n)) or theo_so.get(("", n)), "ERP xuất"),
+				(theo_so.get((k, n)) or theo_so.get((_nam(getdate(t.get("ngay_lap"))), n)), "ERP xuất"),
 				(theo_thay.get((k, n)), "thay thế")):
 			if ds:
 				return (next(iter(ds)), cach) if len(ds) == 1 else ("", "trùng ứng viên")

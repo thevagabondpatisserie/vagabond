@@ -252,7 +252,7 @@ def dung():
 	from pathlib import Path
 	cu = json.loads((Path(__file__).resolve().parents[1] / "staging" / "cau_truc_cu.json").read_text())
 	_truong("Payment Entry", [{k: v for k, v in f.items() if k != "dt"}
-		for f in cu["fields"] if f["dt"] == "Payment Entry" and f["fieldname"].startswith("vgb_huy")])
+		for f in cu["fields"] if f["dt"] == "Payment Entry" and (f["fieldname"].startswith("vgb_huy") or f["fieldname"] == "workflow_state")])
 	# v674: bút toán nháp máy lập (phân bổ 242, chi phí Meta) bỏ bằng huỷ mềm và
 	# mọi câu đọc bút toán lọc vgb_huy; site có bốn ô này trên Journal Entry.
 	_truong("Journal Entry", [{k: v for k, v in f.items() if k != "dt"}

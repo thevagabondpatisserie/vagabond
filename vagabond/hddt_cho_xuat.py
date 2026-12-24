@@ -278,13 +278,26 @@ def con_trong_han_ky_gui(ngay_lap, hom_nay):
 	return bool(ngay_lap and hom_nay and hom_nay <= han_ky_gui(ngay_lap))
 
 
+def truoc_moc(ngay, moi_nhat):
+	"""Ngày này có nằm TRƯỚC tờ mới nhất trong cùng dải số không.
+
+	Sang năm mới ký hiệu đổi (1C26... thành 1C27...), dải mới đánh số riêng. Tờ
+	01/01 ra trước không đóng cửa của 31/12: ngày cuối năm thì không còn tờ nào
+	cùng dải có thể mang ngày muộn hơn. Ngày khác của năm cũ vẫn coi là đã đóng,
+	vì không biết dải cũ dừng ở ngày nào."""
+	ngay, moi_nhat = _ngay(ngay), _ngay(moi_nhat)
+	if moi_nhat.year > ngay.year and (ngay.month, ngay.day) == (12, 31):
+		return False
+	return ngay < moi_nhat
+
+
 def cua_minvoice_con_mo(ngay, ngay_so_moi_nhat=None):
 	"""Cửa kỹ thuật của m-invoice còn mở khi chưa có số mang ngày mới hơn."""
 	ngay = _ngay(ngay)
 	moi = _ngay(ngay_so_moi_nhat)
 	if ngay is None:
 		return False
-	return moi is None or ngay >= moi
+	return moi is None or not truoc_moc(ngay, moi)
 
 
 def ngay_hddt_moi_nhat(*cac_ngay):
