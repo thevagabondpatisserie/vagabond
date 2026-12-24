@@ -60,6 +60,24 @@ def _():
 	la("kem đủ: không cần sữa", _gon(nlk.no_cong_thuc(viec, ct, {}, bep, {"KEM": 200})), {})
 
 
+@ca("v1026 Codex #1005: bán thành phẩm vừa là dòng kế hoạch vừa nằm trong bánh khác: dòng của nó giữ đúng phần cần, tồn dư vẫn trừ cho bánh")
+def _():
+	ct = {"B-A": _bom(1, ("KEM", 50, "B-KEM")), "B-KEM": _bom(100, ("SUA", 80, ""))}
+	bep = {"A": "pastry", "KEM": "pastry"}
+
+	def can(gom, ton):
+		viec, con = nlk.viec_con_lam(gom, ton)
+		return _gon(nlk.no_cong_thuc(viec, ct, {}, bep, con))
+	gom = {("KEM", "B-KEM"): (10, 0), ("A", "B-A"): (1, 0)}
+	la("cần riêng 10, bánh cần 50, có 100: không xin gì", can(gom, {"KEM": 100}), {})
+	la("có 30: thiếu 30 kem, cần 24 sữa", can(gom, {"KEM": 30}), {("SUA", "pastry"): 24.0})
+	la("có 5: dòng riêng dùng hết, còn thiếu 55, cần 44 sữa", can(gom, {"KEM": 5}), {("SUA", "pastry"): 44.0})
+	la("dòng riêng đã làm xong 10 và còn trong kho: không tính 10 đó cho bánh",
+		can({("KEM", "B-KEM"): (10, 10), ("A", "B-A"): (1, 0)}, {"KEM": 10}), {("SUA", "pastry"): 40.0})
+	viec, con = nlk.viec_con_lam({("KEM", "B1"): (10, 0), ("KEM", "B2"): (10, 0)}, {"KEM": 15})
+	la("cùng mã hai công thức: chia tồn, không bỏ phần dư", ([v["sl"] for v in viec], con), ([0.0, 5.0], {"KEM": 0.0}))
+
+
 @ca("v1026 bánh chưa khai bếp thì theo bếp của bán thành phẩm con; không nơi nào khai thì để trống, không đoán bừa")
 def _():
 	ct = {"B-A": _bom(1, ("HOP", 1, ""), ("KEM", 100, "B-KEM")), "B-KEM": _bom(100, ("SUA", 80, ""))}

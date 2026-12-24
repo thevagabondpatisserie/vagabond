@@ -29,6 +29,22 @@ def con_lam(can, da_lam, ton):
 	return max(0.0, flt(can) - max(flt(da_lam), flt(ton), 0.0))
 
 
+def viec_con_lam(gom, ton):
+	"""Chia tồn cho các dòng kế hoạch, phần dư để lại cho công thức của món khác. THUẦN.
+
+	gom: {(mã, bom): (số cần, số đã làm)}, ton: {mã: tồn ở kho bếp}. Bán thành phẩm có thể vừa là
+	một dòng kế hoạch vừa nằm trong bánh khác: dòng của nó chỉ giữ đúng phần nó cần.
+	Trả ([{ma, bom, sl}], tồn còn lại)."""
+	con = {m: max(0.0, flt(s)) for m, s in (ton or {}).items()}
+	viec = []
+	for (ma, bom), (can, lam) in sorted(gom.items(), key=str):
+		co = con.get(ma, 0.0)
+		viec.append({"ma": ma, "bom": bom, "sl": con_lam(can, lam, co)})
+		if co:
+			con[ma] = co - min(co, max(0.0, flt(can)))
+	return viec, con
+
+
 def no_cong_thuc(viec, cong_thuc, mac_dinh, bep_cua, ton):
 	"""Nổ công thức xuống tới món không còn công thức, trừ bán thành phẩm đang có. THUẦN.
 
@@ -185,7 +201,7 @@ def tinh(doc):
 	cac_ma = {m for m, _b in gom} | {d["ma"] for o in cong_thuc.values() for d in o["dong"]}
 	mon, bep_cua = _ho_so(cac_ma)
 	ton = khsx._ton_hien_tai(sorted({m for m, _b in gom} | set(mac_dinh)), khsx._kho_bep())
-	viec = [{"ma": m, "bom": b, "sl": con_lam(c, l, ton.pop(m, 0))} for (m, b), (c, l) in sorted(gom.items(), key=str)]
+	viec, ton = viec_con_lam(gom, ton)
 	kho_cua = {}
 	for b in ksx.BEP:
 		k = ksx.ten_kho_cua(b, ksx.NGUYEN_LIEU)
