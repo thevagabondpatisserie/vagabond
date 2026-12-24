@@ -265,6 +265,7 @@ def nhan_ca(ngay_ca=None, k=None):
 		if (r.diem or "") == (o["diem"] or ""):
 			frappe.delete_doc(cc.DT_LICH, r.name, ignore_permissions=True, force=True)
 	doc = cc.dong_moi(d, hs, c, o["diem"], cc.DA_GUI)
+	frappe.db.set_value(cc.DT_LICH, doc.name, "da_xem", 1, update_modified=False)  # tự mình nhận thì không nhắc xem
 	return {"ma": doc.name}
 
 
@@ -322,7 +323,7 @@ def nhan_nhuong(ma=None):
 		ly_do_khong_nhan(dict(r, ma=r.name), _lich_khoa(hs.nhan_vien, r.ngay), _nghi(cc.ngay(r.ngay), cc.ngay(r.ngay), [hs.nhan_vien]).get(hs.nhan_vien))
 	if loi:
 		frappe.throw(loi)
-	frappe.db.set_value(cc.DT_LICH, r.name, {"nhan_vien": hs.nhan_vien, "ho_ten": hs.ho_ten, "loai_nv": hs.loai_nv or "", "nhuong_luc": None, "nhuong_bao": 0,
+	frappe.db.set_value(cc.DT_LICH, r.name, {"nhan_vien": hs.nhan_vien, "ho_ten": hs.ho_ten, "loai_nv": hs.loai_nv or "", "nhuong_luc": None, "nhuong_bao": 0, "da_xem": 1,
 		"nhuong_tu": r.nhan_vien, "nhuong_tu_ten": r.ho_ten, "chu_ca": r.chu_ca or r.get("nhuong_tu") or r.nhan_vien})
 	_ghi_vet(r.name, "%s nhận ca của %s." % (hs.ho_ten, r.ho_ten))
 	_bao(_tai_khoan([r.nhan_vien]), "Ca của bạn đã có người nhận", "%s nhận %s." % (hs.ho_ten, _chu_ca(r)), "/bep/lich-lam-viec", "nhuong-%s" % r.name)

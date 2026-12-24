@@ -1020,7 +1020,7 @@ Từ khoá: lịch làm việc, xin nghỉ, xin đi muộn, xin về sớm, đ�
 | Mọi nhân viên có hồ sơ | Của tôi, Lịch làm việc (/lich-lam-viec) | [[Xin nghỉ ngày]], [[Gửi quản lý duyệt]] |
 
 **Các bước**
-1. Xem ca theo chip Tuần này, Tuần sau, Cả tháng.
+1. Xem ca theo chip Tuần này, Tuần sau, Cả tháng. Từ v1002, có lịch mới thì Việc cần làm hiện dòng Đã có lịch tuần, bấm vào để xem.
 2. Chạm một ca, chọn Xin nghỉ ca, Xin đi muộn, Xin về sớm, Đổi ca, Nhờ làm thay hoặc Bổ sung công.
 3. Chọn bằng chip, ghi lý do, bấm [[Gửi quản lý duyệt]]. Khi xin nghỉ, chọn loại nghỉ là thấy ba ô số: ngày còn trong năm, ngày còn tháng này, ngày chờ duyệt.
 4. Xem kết quả ở chip Yêu cầu của tôi. Đổi ca, Nhờ làm thay thì người kia bấm [[Đồng ý]] ở chip Chờ tôi đồng ý trước.
@@ -1030,8 +1030,8 @@ Từ khoá: lịch làm việc, xin nghỉ, xin đi muộn, xin về sớm, đ�
 - Yêu cầu chưa duyệt thì bấm [[Huỷ yêu cầu]] được.
 - Số ngày còn chỉ trừ ngày đã duyệt; ngày đang chờ duyệt hiện riêng.
 - Hết phép năm, hoặc đã dùng hết mức tối đa tháng, thì không gửi được: chọn loại nghỉ khác. Kế toán, giám đốc tắt được hai luật này ở Cài đặt nhân sự, nhóm Yêu cầu và nghỉ, thẻ Khi hết phép.
-- Từ v720: chưa có loại nghỉ nào dùng được cho bạn thì nút [[Gửi quản lý duyệt]] mờ, màn nói Kế toán khai ở Cài đặt chấm công, mục Loại nghỉ. Đã khai mà vẫn thấy thì Phòng Nhân sự kiểm Loại nhân viên trong hồ sơ.
-- Từ v720: chip Trạng thái đổi theo mục đang xem. Ở Yêu cầu của tôi và Chờ tôi đồng ý là Tất cả, Đang chờ, Đã duyệt, Từ chối, đã huỷ; các mục này là yêu cầu gần nhất nên không có hàng Khoảng ngày.
+- Từ v720: chưa có loại nghỉ nào dùng được cho bạn thì nút [[Gửi quản lý duyệt]] mờ, màn nói Kế toán khai ở Cài đặt chấm công, mục Loại nghỉ. Đã khai mà vẫn thấy thì kiểm Loại nhân viên trong hồ sơ.
+- Chip Trạng thái đổi theo mục đang xem. Ở Yêu cầu của tôi và Chờ tôi đồng ý là Tất cả, Đang chờ, Đã duyệt, Từ chối, đã huỷ; các mục này là yêu cầu gần nhất nên không có hàng Khoảng ngày.
 
 ## Duyệt yêu cầu nhân sự
 Từ khoá: cấp quản lý duyệt đơn, duyệt yêu cầu, duyệt nghỉ, duyệt đổi ca, ca phát sinh, thiết bị mới, ảnh khuôn mặt, xác nhận lượt chấm

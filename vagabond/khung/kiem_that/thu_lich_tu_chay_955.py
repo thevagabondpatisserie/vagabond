@@ -143,3 +143,58 @@ def _can_bang():
 
 def _sau(t, bp):
 	return [x for x in cc.xep_lich_xem(str(t - datetime.timedelta(days=7)), "d-km", bp)["thieu_sau"] if x["bo_phan"] == bp]
+
+
+@ca("v1002 Đã có lịch tuần ở Việc cần làm: gửi lịch thì hiện, nhân viên mở đúng tuần đó thì hết, tuần khác và ca tự nhận không tính; bật thông báo được khi chỉ có hồ sơ nhân sự")
+def _lich_moi():
+	from vagabond import thong_bao
+	from vagabond import viec_can_lam as vcl
+	hs, nv, bp, ho = _nguoi(uuid.uuid4().hex[:6], 2)
+	cd = _cd(dang_ky_ca=1, dang_ky_truoc_ngay=1, bo_phan={bp: {"phu_trach": [], "toi_da": 1, "tu_lo": 1, "gio_tuan": 48}})
+	t = cc.dau_tuan(frappe.utils.getdate(frappe.utils.nowdate())) + datetime.timedelta(days=42)
+	khai = {c["ma"]: c for c in cd["ca"]}
+	mot = datetime.timedelta(days=7)
+
+	def them(d, tt):
+		ma = cc.dong_moi(d, ho[0], khai["sang-km"], "d-km", tt).name
+		nen._DA_TAO.append((cc.DT_LICH, ma))
+		return ma
+	a, b = them(t, cc.NHAP), them(t + mot, cc.DA_GUI)
+	with patch.object(cc, "_cd", lambda: cd), patch.object(cc, "_hom_nay", lambda: t - datetime.timedelta(days=4)), patch.object(cc, "toi", lambda: ho[0]):
+		def tuan():
+			return [x["tu"] for x in cc.viec_lich_moi()]
+		la("nháp chưa hiện", tuan(), [str(t + mot)])
+		cc.gui_dong(cc.dong_lich({"name": a}))
+		la("gửi rồi thì hiện", tuan(), [str(t), str(t + mot)])
+		la("dòng ở Việc cần làm", [(x["loai"], x["tt"]) for x in vcl._viec_lich_tuan()], [("lich_tuan", "chua_xem")] * 2)
+		cc.lich_toi(str(t), str(t + datetime.timedelta(days=6)))
+		la("đã mở tuần đầu", tuan(), [str(t + mot)])
+		la("chỉ ghi dấu xem, ca giữ nguyên", list(frappe.db.get_value(cc.DT_LICH, a, ["da_xem", "trang_thai", "nhan_vien"])), [1, cc.DA_GUI, nv[0]])
+		ma = tl.nhan_ca(str(t + datetime.timedelta(days=1)), "sang-km|d-km")["ma"]
+		nen._DA_TAO.append((cc.DT_LICH, ma))
+		la("ca mình tự nhận không nhắc", tuan(), [str(t + mot)])
+	with patch.object(cc, "_hom_nay", lambda: t), patch.object(cc, "toi", lambda: ho[1]):
+		la("người khác không thấy", cc.viec_lich_moi(), [])
+	la("ca tuần sau chưa bị đụng", frappe.db.get_value(cc.DT_LICH, b, "da_xem"), 0)
+
+	# Tài khoản giả chỉ có hồ sơ nhân sự, không vai bán hàng.
+	u = frappe.get_doc({"doctype": "User", "email": "km-1002-%s@example.com" % uuid.uuid4().hex[:6], "first_name": "Ca kiểm", "send_welcome_email": 0, "user_type": "System User"})
+	u.flags.no_welcome_mail = True
+	u.insert(ignore_permissions=True)
+	nen._DA_TAO.append(("User", u.name))
+	truoc = frappe.session.user
+	try:
+		frappe.set_user(u.name)
+		try:
+			thong_bao.tinh_hinh()
+			chan = 0
+		except frappe.PermissionError:
+			frappe.clear_messages()
+			chan = 1
+		la("chưa có hồ sơ thì chặn", chan, 1)
+		frappe.set_user(truoc)
+		frappe.db.set_value(hs_m.DT, hs[1], "nguoi_dung", u.name)
+		frappe.set_user(u.name)
+		la("có hồ sơ thì đọc được, nên hỏi vị trí", (thong_bao.tinh_hinh()["may_cua_toi"], thong_bao.tinh_hinh()["hoi_vi_tri"]), (0, 1))
+	finally:
+		frappe.set_user(truoc)

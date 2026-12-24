@@ -6,7 +6,7 @@ from unittest.mock import patch
 from vagabond import cham_cong as cc
 from vagabond import lich_tu_chay as lt
 from vagabond import tu_lo_lich as tl
-from vagabond.khung.kiem_thu.nen import ca, la
+from vagabond.khung.kiem_thu.nen import ca, dung, la
 from vagabond.khung.kiem_thu.thu_lich_tu_chay_955 import T, _cd, _r
 
 NV = [{"nhan_vien": n, "ho_ten": n, "loai_nv": lt.TOAN_TG, "bo_phan": "BP1"} for n in ("E1", "E2", "E3")]
@@ -68,3 +68,12 @@ def _chon():
 	la("hai ca sát nhau", [lt.nghi_ngan(_r("x", "2027-01-03", "E1"), [_r("y", *y)]) for y in (("2027-01-02", "E1", "ft"), ("2027-01-02", "E1"), ("2027-01-04", "E1"))], [True, False, False])
 	# Thứ Tư: E1 máy lặp, E2 người phụ trách xếp tay. Người chuyển phải là E1.
 	la("ca xếp tay đứng yên", [x for x in _lap(DU[:2] + DU[3:] + [(2, "E1", "fs")], tay=[(2, "E2", "fs")]) if x[0] in (2, 6)], [(6, "fs", "E1")])
+
+
+@ca("v1002 (Codex #980) có người vừa tự nhận đủ ca trống sau lúc đọc danh sách: đếm lại bằng phép đọc có khoá, không chuyển thêm người")
+def _dem_lai():
+	that = lt.cho_trong
+	co = {"ngay": str(T + datetime.timedelta(days=6)), "ca": "fs", "diem": "d1", "gio_vao": "06:00", "gio_ra": "14:30", "nghi_giua": 30, "thieu": 1}
+	with patch.object(lt, "cho_trong", lambda *a: [co]):   # danh sách cũ vẫn nói Chủ Nhật thiếu một người
+		la("E2 vừa nhận Chủ Nhật, E1 ở yên", [x for x in _lap(DU + [(2, "E1", "fs")], tay=[(6, "E2", "fs")]) if x[2] == "E1"], [(2, "fs", "E1")])
+	dung("danh sách thật được trả lại", lt.cho_trong is that)

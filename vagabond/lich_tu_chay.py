@@ -214,7 +214,8 @@ def _can_bang(cd, bo_phan, tuan, da_lap, nghi, toi_da):
 	khai = {c["ma"]: c for c in cd["ca"]}
 	for x in cho_trong(cd, bo_phan, tuan):
 		d = cc.ngay(x["ngay"])
-		for _i in range(x["thieu"]):
+		# cho_trong đọc thường: có người vừa tự nhận ca này thì số đó đã cũ. Đếm lại bằng phép đọc có khoá trước mỗi lần chuyển (Codex #980).
+		while tl.so_dung_ca(d, bo_phan, x["ca"], x["diem"]) < cc.so_nguoi_ca(cd, bo_phan, khai[x["ca"]])[0]:
 			ung = []
 			for y in da_lap:
 				if y["diem"] != x["diem"] or tl.so_dung_ca(y["ngay"], bo_phan, y["ca"], y["diem"]) <= cc.so_nguoi_ca(cd, bo_phan, khai[y["ca"]])[0]:

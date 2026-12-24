@@ -39,7 +39,8 @@
   "nhuong_tu",
   "nhuong_tu_ten",
   "chu_ca",
-  "khong_tc"
+  "khong_tc",
+  "da_xem"
  ],
  "fields": [
   {
@@ -240,10 +241,18 @@
    "label": "Không làm thêm giờ",
    "no_copy": 1,
    "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "da_xem",
+   "fieldtype": "Check",
+   "label": "Nhân viên đã xem",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "links": [],
- "modified": "2026-12-22 16:30:00.000000",
+ "modified": "2026-12-24 08:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Lich Ca",

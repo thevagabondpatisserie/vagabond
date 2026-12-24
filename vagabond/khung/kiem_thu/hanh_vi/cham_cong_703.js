@@ -1168,6 +1168,15 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     m = dungMoi([]); await m.g.scrLlv(); await tick(); bam(q(m, '[data-llvca="L1"]')); await tick();
     dung('chưa bật: như cũ', chu(sheet(m)).indexOf('Nhường ca') < 0 && chu(sheet(m)).indexOf('Nhờ làm thay') >= 0);
   });
+  await ca('v1002 mở Lịch làm việc từ dòng Đã có lịch tuần: đọc đúng tuần đó, bỏ bộ lọc cũ; bấm chip khoảng ngày thì về khoảng của chip', async function () {
+    TRA_THEO = { 'vagabond.cham_cong.lich_toi': { co_ho_so: 1, hom_nay: HN, phep: [], yeu_cau: { cua_toi: [], cho_toi: [] }, loai_yc: [], dong: [] } };
+    var m = dungMoi([]), xem = function () { var g = goiCua(m, 'vagabond.cham_cong.lich_toi'); return g[g.length - 1].ts.tu; };
+    await m.g.scrLlv(); await tick(); m.g.llvS.nguon = 'yc'; m.g.llvS.tt = 'cho';
+    var sau = m.g.llvKhoang('sau', HN)[0], xa = m.g.ccCong(sau, 14);
+    await m.g.llvMoTuan('sau', sau); await tick(); bang('tuần sau', [xem(), m.g.llvS.nguon, m.g.llvS.tt], [sau, 'ca', '']);
+    await m.g.llvMoTuan('xa', xa); await tick(); bang('tuần xa', xem(), xa);
+    bam(q(m, '[data-llvkh="sau"]')); await tick(); await tick(); bang('bấm chip', xem(), sau);
+  });
   await ca('v953 Lịch làm việc có nhiều ca nhường (Codex #938): ca đã nhường thu một dòng đếm dưới danh sách ca, ca đang nhường chỉ hiện hai thẻ đầu; xem Yêu cầu thì không chen', async function () {
     function n(so, dau) { var a = []; for (var i = 0; i < so; i++) a.push({ ma: dau + i, ten_ngay: 'Ngày ' + i, ten_ca: 'Full Tối', gio: '14:30 - 22:00', ho_ten: 'Nhân Viên ' + i, gio_sau: '8' }); return a; }
     TRA_THEO = { 'vagabond.cham_cong.lich_toi': { co_ho_so: 1, hom_nay: HN, phep: [], yeu_cau: { cua_toi: [], cho_toi: [] }, loai_yc: [], tu_lo: 1, ca_moi: n(5, 'M'), da_nhuong: n(60, 'X'),

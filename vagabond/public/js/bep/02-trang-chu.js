@@ -637,6 +637,7 @@ function scrHomeVe(html) {
   bsSoTrangChu();
   mvChipCanhBao();
   vgbNapKhungCo();
+  try { qdHenNhac(); } catch (e) { }
 }
 
 /* Danh bạ các màn danh sách mà TÀI KHOẢN NÀY được xem, do máy chủ trả về.
@@ -1891,7 +1892,8 @@ async function vgbChonGhim() {
 async function vgbDemVCL() {
   /* #398 vong 4: Viec can lam di cong chung (bep, kho, thu mua cung co), nen
      hoi co cong_chung, khong hoi co ban_hang da thu hep. */
-  if (!nenCoQuyen('cong_chung')) return;
+  /* v1002: người có hồ sơ nhân sự cũng có việc (lịch tuần mới) dù không mang vai của cổng chung. */
+  if (!nenCoQuyen('cong_chung') && !S.hoSoNv) return;
   var o = document.getElementById('vgbSoVCL');
   if (!o) return;
   try {
@@ -2033,7 +2035,7 @@ function vclIcon(l) {
     ho_so_tt: '🏦', don_mua: '⚠️', tang_qua: '🎁',
     nop_quy: '💵', hang_tang: '🎁', doi_soat_duyet: '📨', goi_y: '📌',
     ke_hoach_sx: '📋', ghi_nhan_sx: '✅', ycsx_thieu: '🎂', gom_mua: '🧺', ycmh_nhap: '🛒', du_chi: '📅', hoa_don_thu: '📧', de_xuat_ct: '📝', de_xuat_mon: '🆕', gia_hd_si: '🤝', bai_dang: '📣', brief: '🎨', ke_hoach_mkt: '🗓️', tim_khach_si: '📞', giam_gia_app: '🏷️', onboard: '🧑‍💼', ho_so_nv: '🪪', thu_viec: '⭐', yeu_cau_ns: '🗓️',
-    bao_tri: '🧊', tai_san: '📷', meta_tru_the: '🧾'
+    lich_tuan: '📅', bao_tri: '🧊', tai_san: '📷', meta_tru_the: '🧾'
   }[l] || '';
 }
 
@@ -2117,6 +2119,7 @@ function vclMo(x) {
   /* v838: máy đang hỏng, quá hạn, sắp tới hạn vệ sinh: mở thẳng chi tiết máy. */
   if (l === 'bao_tri') return tbiMo(x.ma);
   /* v889: tài sản bàn giao: người được giao mở màn Nhận tài sản; Kế toán, giám đốc mở máy trả thiếu. */
+  if (l === 'lich_tuan') return llvMoTuan(x.tuan, x.tu);
   if (l === 'tai_san') return tsMoViec(x);
   /* v890: lần Meta trừ tiền thẻ chưa lập hồ sơ, bị trả lại, hay chờ kế toán duyệt: mở thẳng hồ sơ. */
   if (l === 'meta_tru_the') return go(function () { return qmtHoSo(x.ma); });

@@ -70,6 +70,7 @@ VAI_MKT = {VAI_MARKETING}
 # Thứ tự ở đây CHÍNH LÀ thứ tự chip trên màn: việc gấp và việc tiền đứng
 # trước, việc giấy tờ đứng sau.
 LOAI_PHIEU = (
+	("lich_tuan", "Lịch làm việc", "📅"),
 	("chuyen_kho", "Chuyển kho", "📦"),
 	("san_xuat", "Yêu cầu sản xuất", "🎂"),
 	("nhap_kho", "Nhập kho", "📥"),
@@ -165,12 +166,12 @@ VIEC_DICH_DANH = ("goi_y",)
 # v701: loại việc tự lọc theo đúng người đang đăng nhập (hồ sơ của chính mình, hồ sơ
 # mình là người duyệt), không theo ma trận vai. Ai cũng "thấy được" loại này; hàm gom
 # chỉ trả đúng dòng của người đó.
-VIEC_THEO_NGUOI = ("ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "tai_san", "brief", "ke_hoach_mkt", "tim_khach_si", "giam_gia_app")
+VIEC_THEO_NGUOI = ("lich_tuan", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "tai_san", "brief", "ke_hoach_mkt", "tim_khach_si", "giam_gia_app")
 
 # v701: hai loại nhân sự không cần cổng bán hàng. Tài khoản Phòng Nhân sự (người ngoài
 # công ty) và người mới chưa có gói chức vụ không mang vai bán hàng, trước đây bị cổng
 # chặn hoặc chỉ thấy việc giao đích danh nên không thấy việc onboard, hồ sơ của mình.
-VIEC_KHONG_CAN_BAN_HANG = ("onboard", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "bao_tri", "tai_san", "meta_tru_the", "brief", "ke_hoach_mkt", "tim_khach_si", "giam_gia_app")
+VIEC_KHONG_CAN_BAN_HANG = ("lich_tuan", "onboard", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "bao_tri", "tai_san", "meta_tru_the", "brief", "ke_hoach_mkt", "tim_khach_si", "giam_gia_app")
 # v732: de_xuat_mon cũng tự lọc theo người (de_xuat_mon.viec): Kế toán thấy đề xuất chờ
 # tạo mã, người đề xuất thấy phiếu của mình bị trả lại. Mọi tài khoản gửi đề xuất được
 # (anh Việt 07/12/2026), nên người không mang vai bán hàng cũng phải thấy phiếu bị trả.
@@ -916,6 +917,12 @@ def _viec_yeu_cau_ns(nguoi, vai):
 	return yeu_cau_ns.viec(nguoi, set(vai))
 
 
+def _viec_lich_tuan():
+	"""v1002: lịch tuần đã gửi mà mình chưa mở xem (cham_cong.viec_lich_moi)."""
+	from vagabond import cham_cong
+	return cham_cong.viec_lich_moi()
+
+
 def _viec_meta_tru_the(vai):
 	"""v890: lần Meta trừ tiền chưa lập hồ sơ, hồ sơ bị trả lại, hồ sơ chờ kế toán duyệt."""
 	from vagabond import meta_tru_the
@@ -1027,6 +1034,7 @@ NHAN_TT = {
 	"cho_gui": "chờ gửi", "cho_pns": "chờ Nhân sự", "tra_lai": "bị trả lại", "sap_han": "sắp tới hạn",
 	# v838: máy báo hỏng chưa ghi Đã sửa (bao_tri.viec).
 	"dang_hong": "đang hỏng",
+	"chua_xem": "chưa xem",
 }
 MAU_TT = {
 	"tre_hen": "#c0392b", "qua_han": "#c0392b", "cho_soan": "#c77700",
@@ -1034,7 +1042,7 @@ MAU_TT = {
 	"ban_nhap": "#8a8f98", "cho_chi": "#b3261e", "cho_ket_thuc": "#0a8a4a",
 	"chua_lien_he": "#c77700", "chua_tang": "#7a4bbf",
 	"cho_gui": "#0a8f9e", "cho_pns": "#c77700", "tra_lai": "#c0392b", "sap_han": "#c77700",
-	"dang_hong": "#c0392b",
+	"dang_hong": "#c0392b", "chua_xem": "#c77700",
 }
 
 
@@ -1059,6 +1067,7 @@ def danh_sach(loai="", trang_thai=""):
 	bp = _bo_phan(nguoi)
 
 	nguon = [
+		("lich_tuan", lambda: _viec_lich_tuan()),
 		("chuyen_kho", lambda: _viec_chuyen_kho(vai, kho)),
 		("san_xuat", lambda: _viec_san_xuat(vai, bp)),
 		("nhap_kho", lambda: _viec_nhap_kho(vai, kho)),
