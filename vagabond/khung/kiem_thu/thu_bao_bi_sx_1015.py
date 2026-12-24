@@ -10,6 +10,9 @@ import unittest.mock as um
 from vagabond.khung.kiem_thu.nen import Doi, ca, gia_lap, la
 
 frappe = gia_lap()
+# tin_kho kéo theo kenh_zalo cần frappe.utils.get_url (như thu_thieu_nvl_650).
+if not hasattr(frappe.utils, "get_url"):
+	frappe.utils.get_url = lambda *a, **k: "https://vagabond.test" + (a[0] if a else "")
 
 from vagabond import bao_bi_sx as B  # noqa: E402
 
@@ -106,3 +109,25 @@ def _cau_thieu():
 	la("không nêu kho bếp", "Pastry" in cau, False)
 	la("hai kho cùng thiếu", "Pastry - Nguyên liệu và Kho Sales Thử" in ksx.cau_thieu_nvl("LSX-1", t, [PASTRY_NL, SALES]), True)
 	la("chuỗi một kho như cũ", "kho Pastry - Nguyên liệu chưa đủ" in ksx.cau_thieu_nvl("LSX-1", t, PASTRY_NL), True)
+
+
+@ca("v1015 hoàn tất lệnh hỏng vì thiếu hộp ở kho Sales: câu ném ra nêu kho Sales dù dòng đầu phiếu ở kho bếp")
+def _loi_thieu():
+	from vagabond import kho_san_xuat as ksx
+	from vagabond import loi_csdl
+	from vagabond import tin_kho as tk
+
+	thieu = [{"ten": "Hộp thử", "sl": 3, "dvt": "Cái", "ghi": "kho đang có 1", "kho": SALES}]
+	doc = Doi(items=[Doi(s_warehouse=PASTRY_NL), Doi(s_warehouse=SALES)])
+	loi = frappe.ValidationError("Insufficient Stock")
+	with um.patch.object(tk, "la_loi_ton_loi", lambda e: True), \
+			um.patch.object(tk, "kiem_thieu_ton", lambda d: thieu), \
+			um.patch.object(loi_csdl, "chet_giao_dich", lambda e: False), \
+			um.patch.object(frappe.db, "rollback", lambda *a, **k: None, create=True):
+		try:
+			ksx._loi_thieu_nvl(loi, doc, "LSX-1")
+			cau = ""
+		except Exception as e:
+			cau = str(e)
+	la("nêu kho Sales", "kho Kho Sales Thử chưa đủ" in cau, True)
+	la("không đổ cho kho bếp", "Pastry" in cau, False)

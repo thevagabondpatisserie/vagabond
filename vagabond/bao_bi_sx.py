@@ -57,7 +57,8 @@ def doi_dong(dong, la_bao_bi, kho, o_kho, chi_kho_bep=False):
 			continue
 		if chi_kho_bep and bep_cua_kho(cu) is None:
 			continue
-		d[o_kho] = kho
+		# Dòng con của Frappe không nhận gán kiểu d[o] = ...; setattr chạy cho cả dòng thật lẫn bản giả.
+		setattr(d, o_kho, kho)
 		doi.append((ma, cu))
 	return doi
 
