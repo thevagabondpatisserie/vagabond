@@ -77,7 +77,7 @@ VIEC = (
 		"ma": "chuyen_nvl", "bo_phan": "Kho", "icon": "📦",
 		"ten": "Chuyển nguyên liệu cho kế hoạch",
 		"mo": "Bếp có đủ hàng trước giờ vào ca.",
-		"may": "Ngay sau khi có kế hoạch hôm nay, máy gửi phiếu xin chuyển nguyên liệu từ Kho tổng 307 sang kho từng bếp, đúng bảng nguyên liệu của kế hoạch.",
+		"may": "Ngay sau khi có kế hoạch hôm nay, máy gửi phiếu xin chuyển nguyên liệu từ Kho tổng 307 sang kho từng bếp, đúng phần kho bếp còn thiếu cho kế hoạch. Phiếu máy gửi hôm trước mà Kho chưa đụng tới thì đóng lại, phần còn thiếu tính vào phiếu mới. Món máy không tính được thì để riêng và báo nhóm Bếp.",
 		"nguoi": "Thủ kho mở việc trong Việc cần làm, soạn hàng theo phiếu, sửa số nếu thiếu hàng, bấm Soạn hàng. Bếp bấm Đã nhận hàng.",
 		"o": "san", "gio": "00:15", "gio_sua": 1, "han": "05:00", "han_kieu": "luc",
 		"bao": "Quá hạn chưa chuyển: nhắn nhóm Kho.",
@@ -646,6 +646,7 @@ def _url(duong):
 def lam_chuyen_nvl(c, bay):
 	"""Giờ chạy: gửi phiếu xin chuyển nguyên liệu của kế hoạch hôm nay."""
 	from vagabond import ke_hoach_sx as khsx
+	from vagabond import nguyen_lieu_ke_hoach
 
 	if not den_gio(c.get("gio"), bay):
 		return
@@ -656,31 +657,28 @@ def lam_chuyen_nvl(c, bay):
 	ten = khsx._phieu_cua_ngay(ngay)
 	if not ten:
 		return
-	kq = khsx.xin_chuyen_nvl(ten) or {}
-	moi = kq.get("phieu") or []
-	da_gui, dong = [], []
-	for m in moi:
-		try:
-			d = frappe.get_doc("Material Request", m)
-			d.flags.ignore_permissions = True
-			d.submit()
-			frappe.db.commit()
-			da_gui.append(m)
-			dong.append("%s: %s → %s, %d dòng" % (m, d.get("set_from_warehouse") or "Kho tổng 307",
-				d.get("set_warehouse") or (d.items[0].warehouse if d.items else ""), len(d.items or [])))
-		except Exception:
-			frappe.db.rollback()
-			frappe.log_error(frappe.get_traceback(), "viec_tu_dong: gửi phiếu chuyển %s" % m)
+	nguyen_lieu_ke_hoach.dong_phieu_cu()
+	frappe.db.commit()
+	kq = khsx.xin_chuyen_nvl(ten, may=1) or {}
+	da_gui, dong = kq.get("phieu") or [], []
+	for m in da_gui:
+		d = frappe.get_doc("Material Request", m)
+		dong.append("%s: %s → %s, %d dòng" % (m, d.set_from_warehouse, d.set_warehouse, len(d.items)))
 	_danh_dau(khoa)
-	if da_gui:
-		khoa = "vtd-nvl:%s" % ngay
-		if _chua_bao(khoa):
-			kenh_zalo.bao_hoac_ghi_loi("viec", "kho", "Phiếu chuyển nguyên liệu cho kế hoạch %s" % ten,
-				["Máy đã gửi %d phiếu xin chuyển từ Kho tổng 307 sang kho bếp:" % len(da_gui)] + dong +
-				["Mở Việc cần làm, soạn hàng theo phiếu rồi bấm Soạn hàng."],
-				link=_url("/app/material-request?material_request_type=Material%20Transfer"),
-				khoa=khoa, nguon=ten, ma_tin="kho_chuyen_nvl_may_soan")
-			_da_bao(khoa)
+	khoa = "vtd-nvl:%s" % ngay
+	if da_gui and _chua_bao(khoa):
+		kenh_zalo.bao_hoac_ghi_loi("viec", "kho", "Phiếu chuyển nguyên liệu cho kế hoạch %s" % ten,
+			["Máy đã gửi %d phiếu xin chuyển từ Kho tổng 307 sang kho bếp:" % len(da_gui)] + dong +
+			["Mở Việc cần làm, soạn hàng theo phiếu rồi bấm Soạn hàng."],
+			link=_url("/app/material-request?material_request_type=Material%20Transfer"),
+			khoa=khoa, nguon=ten, ma_tin="kho_chuyen_nvl_may_soan")
+		_da_bao(khoa)
+	khoa = "vtd-nvl-rieng:%s" % ngay
+	if kq.get("rieng") and _chua_bao(khoa):
+		kenh_zalo.bao_hoac_ghi_loi("viec", "san_xuat", "Món trong kế hoạch %s máy chưa xin được nguyên liệu" % ten,
+			kq["rieng"] + ["Món khác đã xin bình thường. Sửa xong thì mở Kế hoạch sản xuất, bấm Xin chuyển nguyên liệu."],
+			link=_url("/app/production-plan/%s" % ten), khoa=khoa, nguon=ten, ma_tin="bep_thieu_nvl_ngay_mai")
+		_da_bao(khoa)
 
 
 def lam_chuyen_nvl_han(c, bay):

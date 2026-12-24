@@ -178,7 +178,8 @@ def _hook():
 def _khai_hook():
 	src = (GOC / "hooks.py").read_text()
 	la("một dòng khai", src.count("\nbefore_request ="), 1)
-	dung("trỏ truoc_request", 'before_request = ["vagabond.ten_mien.truoc_request"]' in src)
+	# v1014 thêm vagabond.tim_mon.gan_vao_erpnext SAU; hook tên miền vẫn phải chạy đầu.
+	dung("trỏ truoc_request, đứng đầu", 'before_request = ["vagabond.ten_mien.truoc_request"' in src)
 	from vagabond import ten_mien
 	dung("hàm có thật", callable(getattr(ten_mien, "truoc_request", None)))
 

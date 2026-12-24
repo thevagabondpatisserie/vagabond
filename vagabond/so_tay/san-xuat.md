@@ -63,22 +63,25 @@ Từ khoá: chuyển nguyên liệu, xin nguyên liệu, chuyển kho nguyên li
 |---|---|---|
 | Bếp, quản lý sản xuất; kho tổng ghi sổ | Lập kế hoạch sản xuất (/lap-ke-hoach-san-xuat), hộp báo thiếu khi Hoàn tất | [[Xin chuyển nguyên liệu]], [[📦 Gửi phiếu xin kho tổng]] |
 
-Hoàn tất trừ nguyên liệu ở kho Nguyên liệu của bếp. Từ v655 máy KHÔNG tự lấy hàng ở Kho tổng 307: kho tổng giao và ghi sổ trước.
+Hoàn tất trừ nguyên liệu ở kho Nguyên liệu của bếp, nên kho tổng phải giao và ghi sổ trước.
 
 **Các bước**
-1. Theo kế hoạch: mở phiếu kế hoạch của ngày. Chỉ xin cho một bếp thì chọn [[Pastry]] hoặc [[Baker]]. Bấm [[Xin chuyển nguyên liệu]], rồi [[Gửi phiếu xin]].
-2. Hoàn tất mà kho bếp thiếu: bấm [[📦 Gửi phiếu xin kho tổng]] trên hộp báo. Máy xin đúng phần thiếu, làm tròn lên số nguyên (thiếu 14,2 ml xin 15 ml), không xin trùng phiếu đang chờ.
-3. Phiếu gửi ngay, Zalo báo nhóm Kho.
-4. Kho tổng giao bao nhiêu ghi bấy nhiêu (nguyên chai cũng được) ở Xuất điều chuyển, ghi sổ xong hàng vào kho bếp ngay.
-5. Bếp bấm Hoàn tất lại lệnh.
+1. 00:15 mỗi đêm máy tự gửi phiếu cho kế hoạch hôm nay. Muốn xin thêm: mở phiếu kế hoạch, chọn [[Pastry]] hoặc [[Baker]] nếu chỉ xin một bếp, bấm [[Xin chuyển nguyên liệu]], [[Gửi phiếu xin]].
+2. Hoàn tất mà kho bếp thiếu: bấm [[📦 Gửi phiếu xin kho tổng]] trên hộp báo.
+3. Zalo báo nhóm Kho. Kho giao bao nhiêu ghi bấy nhiêu ở Xuất điều chuyển, ghi sổ xong hàng vào kho bếp.
+4. Bếp bấm Hoàn tất lại lệnh.
 
 **Vì sao bị chặn**
-| Máy báo | Cách gỡ |
+| Máy báo Để riêng | Cách gỡ |
 |---|---|
-| Phiếu này không có dòng nguyên liệu nào thiếu | Bếp đã đủ hàng |
-| Không có gì để xin thêm | Các mã đã xin ở phiếu trước |
+| Đã ngừng dùng | Thay bằng mã đang dùng trong công thức, kế hoạch |
+| Chưa khai Bếp phụ trách | Mở món bánh, chọn Bếp phụ trách |
+| Bán thành phẩm chưa có công thức | Lên công thức cho món đó |
 
 **Lưu ý**
+- Máy tính theo bánh CHƯA làm, trừ hàng kho bếp đang có và phần đã xin, làm tròn lên. Bấm hai lần không ra hai phiếu.
+- Phiếu máy gửi hôm trước mà Kho chưa giao gì thì tự đóng, phần thiếu tính vào phiếu mới.
+- Hộp, túi và món làm ở quầy không nằm trong phiếu này.
 - Bếp này thiếu mà bếp kia còn: xem mục "Chuyển nguyên liệu giữa hai bếp".
 
 ## Chuyển nguyên liệu giữa hai bếp
@@ -1196,3 +1199,42 @@ Trước đây: số BTP đổi mà không biết ai đổi. Từ nay: dưới B
 **Lưu ý**
 - Nhật ký bắt đầu từ bản v653, số trước đó không có.
 - Sửa ô Bếp làm là máy trừ vỏ, nhật ký ghi tên người sửa và bảng Kiểm bánh nguồn.
+
+## Tìm mã hàng trong ô chọn: gõ vài chữ đầu
+Từ khoá: tìm mã, ô chọn mã hàng, gõ không ra, tìm món, bảng nguyên liệu công thức, sai chính tả
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp, Kho, Kế toán, Thu mua | Ô chọn mã hàng trên Desk: công thức, phiếu kho, đơn mua, hoá đơn | Gõ vài chữ đầu của tên |
+
+Trước đây: ô chọn chỉ ra món khi chữ gõ đứng liền nhau đúng như trong tên, nên gõ "pitaschio s" không ra "Pistachio sponge". Từ nay: gõ vài chữ đầu của từng chữ, cách nhau dấu cách, không cần đúng thứ tự, không cần dấu.
+
+**Các bước**
+1. Bấm vào ô Mã món (ví dụ dòng trong Bảng nguyên liệu / BTP của công thức).
+2. Gõ vài chữ đầu, ví dụ "pista spon" hoặc "bong lan cuon".
+3. Chọn đúng món trong danh sách.
+
+**Lưu ý**
+- Món có tên khớp nguyên chuỗi vẫn đứng đầu như trước.
+- Các chữ quen viết sai trước đây (pitaschio, creamux, daquoise...) vẫn tìm ra món đã đổi sang tên đúng.
+- Gõ một chữ thì ô chọn chạy y như cũ.
+
+## Hộp, túi trong công thức bánh trừ ở kho nhận bánh
+Từ khoá: bao bì, hộp bánh, túi bánh, Bûche, trừ hộp, xoá dòng bao bì, Kho Sales, hoàn tất lệnh
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp Pastry, Baker | Lệnh sản xuất, phiếu hoàn tất lệnh | Hoàn tất |
+| Kho, Sales | Phiếu điều chuyển Kho tổng 307 sang kho Sales | Ghi sổ |
+
+Trước đây: công thức bánh có hộp, túi thì khi Bếp hoàn tất lệnh máy trừ hộp, túi ở kho nguyên liệu của bếp, trong khi hộp, túi nằm ở kho Sales. Bếp phải xoá tay hai dòng đó. Từ nay: bánh nhập thẳng kho Sales (hay kho điểm bán) thì máy tự trừ hộp, túi ở chính kho nhận bánh.
+
+**Các bước**
+1. Kho chuyển hộp, túi từ Kho tổng 307 sang kho Sales trước ngày làm bánh.
+2. Bếp hoàn tất lệnh như thường, KHÔNG xoá dòng hộp, túi.
+3. Phiếu hoàn tất hiện dòng "Bao bì trừ ở kho nhận bánh" kèm tên kho.
+
+**Lưu ý**
+- Bánh nhập kho thành phẩm của bếp thì hộp, túi vẫn trừ ở kho bếp như cũ.
+- Kho Sales thiếu hộp, túi thì phiếu hoàn tất báo thiếu: Kho chuyển thêm rồi bấm Hoàn tất lại.
+- Lệnh tạo trước bản này cũng được máy đổi lúc hoàn tất.

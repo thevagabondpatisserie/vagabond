@@ -90,19 +90,18 @@
   <h3>3. Nguyên liệu cần chuẩn bị</h3>
   <table>
     <tr><th style="width:18%">Mã</th><th>Tên nguyên liệu</th><th class="so" style="width:12%">Cần</th>
-      <th class="so" style="width:12%">Tồn bếp</th><th class="so" style="width:12%">Đã xin</th>
-      <th style="width:18%">Kho nhận</th></tr>
+      <th class="so" style="width:12%">Tồn bếp</th>
+      <th style="width:30%">Kho nhận</th></tr>
     {% for r in doc.mr_items %}
     <tr>
       <td>{{ r.item_code }}</td>
       <td>{{ r.item_name or r.item_code }}</td>
       <td class="so">{{ "%g"|format(r.quantity or 0) }} {{ r.uom or "" }}</td>
       <td class="so">{{ "%g"|format(r.actual_qty or 0) }}</td>
-      <td class="so">{{ "%g"|format(r.requested_qty or 0) }}</td>
       <td>{{ r.warehouse or "" }}</td>
     </tr>
     {% endfor %}
-    {% if not doc.mr_items %}<tr><td colspan="6">Không có.</td></tr>{% endif %}
+    {% if not doc.mr_items %}<tr><td colspan="5">Không có.</td></tr>{% endif %}
   </table>
 
   <table style="border:none; margin-top:22px;">

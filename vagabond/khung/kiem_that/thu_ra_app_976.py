@@ -122,13 +122,63 @@ def _doc_that():
 			return
 		khong_nem("ghi sổ hoá đơn", lambda: pi.submit())
 		hds.append(pi.name)
-	n = {x["hoa_don"]: x for x in ra._nhap_cua(hds)}
+	n = {x["hoa_don"]: x for x in ra.lc._nhap_cua(hds)}
 	la("số lượng phiếu nhập", flt(n[hds[0]]["sl_nhap"]), flt(d.stock_qty))
 	la("cộng hai hoá đơn bằng phiếu nhập", flt(n[hds[0]]["sl_moi_hd"]), flt(d.stock_qty))
 	la("tiền hoá đơn hai", flt(n[hds[1]]["tien_hd"]), 3300000.0)
-	ly, nhac = ra.so_phieu_nhap(list(n.values()), dict(ra.lc.MAC_DINH))
+	ly, nhac = ra.lc.kiem_nhap(list(n.values()), dict(ra.lc.MAC_DINH))
 	la("chỉ hoá đơn giá cao bị nêu", ([hds[1] in c for _m, c in ly], [hds[0] in c for c in nhac]), ([True], [True]))
 	# Cả hai hoá đơn nằm chung một hồ sơ: tờ trước vẫn là mốc so giá của tờ sau.
 	gia = [g for g in ra._gia_cua(hds) if g["sl"] == flt(30 * (d.conversion_factor or 1))]
 	la("một món so được giá", len(gia), 1)
 	la("gấp 2,2 lần lần mua trước", round(gia[0]["gia"] / gia[0]["gia_truoc"], 4), 2.2)
+
+
+@ca("v1025 rà hồ sơ: phiếu nhập ghi 0 đ thì so với giá lần mua trước bằng cột thật, không báo cao hơn phiếu nhập")
+def _nhap_0d():
+	p = khong_nem("phiếu nhập trước 10 x 70.000", lambda: nen.phieu_nhap_ao(10, 70000))
+	if not p:
+		return
+
+	def hoa_don(pn, sl, gia):
+		d = pn.items[0]
+		pi = _phieu([("Món thử v1025", sl, gia)], d.item_code, pn.supplier)
+		pi.items[0].update({"uom": d.uom, "conversion_factor": d.conversion_factor, "warehouse": d.warehouse,
+			"purchase_receipt": pn.name, "pr_detail": d.name})
+		_luu(pi)
+		return pi
+
+	truoc = khong_nem("hoá đơn trước", lambda: hoa_don(p, 10, 70000))
+	if not truoc:
+		return
+	khong_nem("ghi sổ hoá đơn trước", lambda: truoc.submit())
+	p0 = khong_nem("phiếu nhập chưa có giá", lambda: _phieu_nhap_0d(p.items[0].item_code, p.supplier))
+	if not p0:
+		return
+	la("phiếu nhập mang giá 0", flt(p0.items[0].net_amount), 0.0)
+	nay = khong_nem("hoá đơn nay", lambda: hoa_don(p0, 3, 70000))
+	if not nay:
+		return
+	cd = dict(ra.lc.MAC_DINH)
+	n = ra.lc._nhap_cua([nay.name])
+	la("một dòng, chưa có giá", [ra.lc.nhap_chua_gia(x) for x in n], [True])
+	la("cùng mã dòng với phép so giá", [g["dong"] for g in ra._gia_cua([nay.name])], [n[0]["dong"]])
+	la("mốc là hoá đơn trước", (flt(n[0]["gia_truoc"] * flt(p.items[0].conversion_factor or 1)), str(n[0]["ngay_truoc"]), n[0]["ncc_khac_truoc"]), (70000.0, str(truoc.posting_date), 0))
+	ly, nhac = ra.lc.kiem_nhap(n, cd)
+	la("không báo Cần xem", ly, [])
+	dung("nói bằng giá: %s" % nhac, len(nhac) == 1 and "bằng giá lần mua" in nhac[0])
+	frappe.db.set_value("Purchase Receipt Item", p0.items[0].name, "is_free_item", 1, update_modified=False)
+	ly, nhac = ra.lc.kiem_nhap(ra.lc._nhap_cua([nay.name]), cd)
+	la("hàng hứa tặng mà hoá đơn tính tiền", [m for m, _c in ly], [ra.XEM])
+
+
+def _phieu_nhap_0d(mon, ncc):
+	"""Phiếu nhập kho giá 0 như lúc đơn mua lập khi chưa biết giá."""
+	cty = nen.cong_ty()
+	doc = frappe.get_doc({"doctype": "Purchase Receipt", "company": cty, "supplier": ncc, "posting_date": today(),
+		"items": [{"item_code": mon, "qty": 3, "rate": 0, "price_list_rate": 0, "warehouse": nen.mot_kho(cty), "allow_zero_valuation_rate": 1}]})
+	doc.flags.ignore_pricing_rule = True
+	doc.insert()
+	_DA_TAO.append((doc.doctype, doc.name))
+	doc.submit()
+	return doc

@@ -113,6 +113,7 @@ CUA_NGO = {
 	"dao_tao_soan.py": ["danh_sach", "luu", "doi_trang_thai", "nhap_nhieu"],
 	"lich_tu_chay.py": ["nguoi_cho", "xep_vao"],
 	"tang_ca.py": ["gui", "khong"],
+	"cham_hoi.py": ["bu_gio"],
 	"tu_lo_lich.py": ["nhan_ca", "nhuong_ca", "thoi_nhuong", "nhan_nhuong"],
 	"cham_cong.py": ["cai_dat_xem", "cai_dat_luu", "ap_goi_y_diem", "cua_toi", "dong_y", "cham", "xem_anh", "anh_dang_ky", "lich_toi", "dong_nghiep",
 		"ds_nguoi", "xep_lich_xem", "xep_them", "xep_bo", "xep_doi", "chep_tuan_truoc", "gui_lich", "bang_cong", "sua_gio", "chi_tiet_ca", "khoa_ky", "xuat", "dang_ky_xem", "dang_ky_gui", "xep_nhan", "xep_nhan_het",
@@ -181,7 +182,7 @@ CUA_NGO = {
 		"bang_doanh_so", "chot_doanh_so", "ds_don_trung", "go_don_trung",
 		"ra_trung_toan_bo", "luu_thanh_toan", "luu_khach_no", "chot_mot_don",
 		"luu_xhd", "doi_ngay_hoa_don", "don_treo", "dem_don_treo", "keo_va_ghi_so",
-		"cai_dat_cuoi_ngay", "luu_cai_dat_cuoi_ngay", "chay_cuoi_ngay_ngay_bay_gio", "bu_email_xhd",
+		"cai_dat_cuoi_ngay", "kiem_ky_hieu_hddt", "luu_cai_dat_cuoi_ngay", "chay_cuoi_ngay_ngay_bay_gio", "bu_email_xhd",
 		"tao_don_tay", "pos_bill_them", "ai_lam_gi", "xuat_hoa_don_dien_tu",
 		"xuat_hddt_con_thieu", "pos_kiem_sepay", "pos_do_tien", "pos_gan_tien", "pos_tien_bill", "pos_chuyen_tien",
 		"pos_ds_bill", "pos_chot", "pos_xoa", "pos_sua_don",
@@ -884,6 +885,8 @@ CUA_NGO = {
 	# v838: điền nhanh phiếu điều chuyển (theo yêu cầu cửa hàng, món hay chuyển).
 	# v1013: thông tin mua bao bì trên mã, tổng kết mùa.
 	"bao_bi.py": ["xem", "luu", "tong_ket"],
+	# v1023: app đọc lệnh sản xuất qua đây, dòng bao bì lệnh cũ theo kho nhận bánh.
+	"bao_bi_sx.py": ["doc_lenh", "phieu_tu_lenh"],
 	"chuyen_nhanh.py": ["goi_y", "dien_yeu_cau", "dien_hay_chuyen"],
 	# Kiem ke xoay vong. Bon cua them 03/09/2026 cung dot nam nut hoc tu SAP.
 	# `chan_khi_dang_kiem`, `soat_truoc_khi_chot` va `chup_ton_so` la HOOK,
