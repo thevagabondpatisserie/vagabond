@@ -123,6 +123,22 @@ var CA = {
     bang('gửi', [g.ma, g.phien_ban, JSON.parse(g.du_lieu).mon.map(function (m) { return [m.dong, m.sl]; })], ['VGBW', 'PB1', [['a', 1], ['b', 3]]]);
     bang('đọc rồi mới ghi; về danh sách; không lưu nháp', [may.hoi.length, may.ds > n, may.da('luu_nhap').length], [1, true, 0]);
   },
+  'v1018 dĩa, nĩa tặng: có bánh mới hiện; một chạm đổi cả hai món, đổi số không nhân đôi dòng, Không thì bỏ; giữ dòng cũ khi sửa đơn': async function () {
+    var may = mayChu(), a = appMoi(may), DN = [{ ma: 'D', ten: 'Dĩa Giả', gia: 0, anh: '' }, { ma: 'N', ten: 'Nĩa Giả', gia: 0, anh: '' }];
+    may.nhap = the({ dia_nia: DN });
+    await a.ds(); a.g.go(function () { return a.g.scrTaoDonNgoai(''); }); await nghi();
+    bang('chưa có bánh thì chưa hỏi', !!a.q('[data-diania]'), false);
+    a.g.htkSheetTim = function (x) { a.tim = x; }; await a.bam('[data-themmon]');
+    bang('món 0 đồng ghi rõ', a.tim.dong(DN[0]).indexOf('Không tính tiền') >= 0, true);
+    a.tim.chon({ ma: 'M1', ten: 'Bánh Giả', gia: 100000 }); await nghi();
+    var mon = async function () { await a.tua(); var l = may.da('luu_nhap'); return JSON.parse(l[l.length - 1].du_lieu).mon.map(function (m) { return [m.ma, m.sl]; }); };
+    may.api = (function (cu) { return async function (m, x) { var r = await cu(m, x); if (may.nhap) may.nhap.dia_nia = DN; return r; }; })(may.api);
+    await a.bam('[data-diania="10"]'); bang('mười bộ', await mon(), [['M1', 1], ['D', 10], ['N', 10]]);
+    bang('chip đang chọn', a.q('[data-diania="10"]').className.indexOf('on') >= 0, true);
+    await a.bam('[data-diania="4"]'); bang('đổi sang bốn', await mon(), [['M1', 1], ['D', 4], ['N', 4]]);
+    await a.bam('[data-diania="0"]'); bang('không', await mon(), [['M1', 1]]);
+    bang('giữ dòng cũ', sao(a.g.htkDatDiaNia(DN, [{ dong: 'x', ma: 'D', sl: 2 }], 6)).map(function (m) { return [m.dong || '', m.ma, m.sl]; }), [['x', 'D', 6], ['', 'N', 6]]);
+  },
   'đơn vừa khoá: chỉ báo lý do, không hiện thẻ trống để lên nhầm đơn mới': async function () {
     var may = mayChu(), a = appMoi(may); may.khoa = 1;
     await a.ds(); a.g.go(function () { return a.g.scrTaoDonNgoai('VGBW'); }); await nghi();

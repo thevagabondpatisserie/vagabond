@@ -1360,7 +1360,7 @@ def _ket_noi(c):
 		"bo_pancake": cint(c.get("bo_pancake")),
 		"bo_pancake_tu": str(c.get("bo_pancake_tu") or "")[:10],
 		"bo_pancake_chay": 1 if cua_don.bat() else 0,
-		"pancake_doc_cu": 1 if c.get("pancake_doc_cu") is None else cint(c.get("pancake_doc_cu")),
+		"pancake_doc_cu": 1 if cua_don.con_doc_cu() else 0,
 		"pancake": [_nguon_pancake(c, k) for k in P.KENH],
 		"kenh": [{"ma": k, "ten": t.TEN_KENH[k], "o_nhan": O_KENH[k][0], "o_gui": O_KENH[k][1],
 			"nhan": 1 if cint(c.get(O_KENH[k][0])) else 0, "gui": 1 if cint(c.get(O_KENH[k][1])) else 0} for k in t.KENH],
