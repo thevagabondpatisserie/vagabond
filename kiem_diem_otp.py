@@ -5137,8 +5137,8 @@ _boot44 = _boot44[:_boot44.index("window.addEventListener('popstate'")]
 la("ca hai nhanh vao man hinh chinh deu ve scrHome", _boot44.count("reset(scrHome)"), 2)
 la("ca hai nhanh vao man hinh chinh deu xin quyen", _boot44.count("pwaSauDangNhap()"), 2)
 la("goi xin quyen sau khi vao duoc man hinh chinh", "pwaSauDangNhap()" in _vd44s, True)
-# v1005: luc mo app chi dang ky lai ngam khi may DA cho phep, van hen gio. Viec HOI quyen do hop tren
-# trang chu lam, trong luot bam cua nguoi dung (hanh_vi/quyen_dien_thoai_1005.js chay that).
+# v1007: luc mo app chi dang ky lai ngam khi may DA cho phep, van hen gio. Viec HOI quyen do hop tren
+# trang chu lam, trong luot bam cua nguoi dung (hanh_vi/quyen_dien_thoai_1007.js chay that).
 _sau44 = _vd44s[_vd44s.index("function pwaSauDangNhap()"):_vd44s.index("async function __boot()")]
 la("dang ky ngam khong chan man hinh, co hen gio", "setTimeout(" in _sau44 and "pwaXinQuyenThongBao(0)" in _sau44, True)
 la("dang ky ngam chi khi may da cho phep", "Notification.permission === 'granted'" in _sau44, True)

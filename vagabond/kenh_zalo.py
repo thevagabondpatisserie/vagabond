@@ -35,7 +35,7 @@ import secrets
 import frappe
 from frappe.utils import cint, get_url, now_datetime
 
-from vagabond import tin_gop
+from vagabond import han_muc_bot, tin_gop
 
 API = "https://bot-api.zaloplatforms.com"
 TIMEOUT = 10
@@ -1774,6 +1774,7 @@ def _gui_mot(ten, theo_chat, gio):
 		frappe.db.set_value("Vagabond Tin Kenh", ten, {"trang_thai": tt, "loi": loi, "luc_gui": now_datetime()})
 	frappe.db.commit()
 	_sau_gui_rieng(n, tt, loi, r.get("noi_dung"))
+	han_muc_bot.sau_gui(n, tt, loi, r.get("noi_dung"), [r.get("ma_tin")])
 
 
 def _sau_gui_rieng(n, tt, loi, noi_dung):
@@ -1914,6 +1915,7 @@ def _gui_cac_phan(chat, con, cac_phan, ma, giu, n=None):
 				"trang_thai": "Đã gửi gộp" if tt == "Đã gửi" else tt, "loi": loi, "luc_gui": now_datetime()})
 		frappe.db.commit()
 		_sau_gui_rieng(n, tt, loi, tin)
+		han_muc_bot.sau_gui(n or {"chat_id": chat}, tt, loi, tin, [con[i].get("ma_tin") for i in idx])
 
 
 def _nhan_lo_gom(chat_id, ma_lo, bay_gio):

@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1005
+## v1007
 - Nhân viên tự nhận ca, nhường ca
 - Lịch tự chạy mỗi tuần
 - Lịch làm việc và gửi yêu cầu
@@ -22,6 +22,10 @@ Mới: Lịch tự chạy tự chuyển người từ ca dư sang ca trống, ng
 Mới: Có lịch tuần mới thì Việc cần làm của từng người hiện dòng Đã có lịch tuần, mở xem là hết. | Lịch làm việc và gửi yêu cầu
 Mới: Mở app trên điện thoại còn thiếu quyền thông báo, vị trí thì hiện hộp hỏi, bấm Cho phép là xong. | Bật thông báo trên điện thoại
 Mới: Mọi nhân viên có hồ sơ nhân sự đều bật thông báo được, không cần quyền bán hàng. | Bật thông báo trên điện thoại
+
+## v1005
+- Xem lại tin Zalo trong Chuông thông báo
+Mới: Bot Zalo hết hạn mức tháng thì tin nhóm chuyển sang thông báo đẩy và chuông trong app; giám đốc được báo trước khi gần hết. | Xem lại tin Zalo trong Chuông thông báo
 
 ## v1002
 - Tờ giấy Hướng dẫn chế biến

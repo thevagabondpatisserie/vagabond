@@ -96,7 +96,7 @@ def cho_trong(cd, bo_phan, tuan):
 
 def nguoi_ranh(cd, bo_phan, tuan, ds_cho):
 	"""([người, số giờ đã có, các chỗ nhận được]) của bộ phận, người ít giờ đứng trước. Cùng luật với tự nhận ca:
-	hôm đó chưa có ca, không nghỉ. Không chặn theo giờ tuần (v1005)."""
+	hôm đó chưa có ca, không nghỉ. Không chặn theo giờ tuần (v1007)."""
 	nv = cc._nhan_vien_bp(bo_phan)
 	ma = [n["nhan_vien"] for n in nv]
 	den = tuan + datetime.timedelta(days=6)
@@ -207,7 +207,7 @@ def nghi_ngan(x, ds):
 
 
 def _can_bang(cd, bo_phan, tuan, da_lap, nghi, toi_da):
-	"""v1005 (anh Việt 24/12/2026: "Lại còn bắt quản lý đi dời 2 ca nữa"): ca trống mà ca khác dư người thì
+	"""v1007 (anh Việt 24/12/2026: "Lại còn bắt quản lý đi dời 2 ca nữa"): ca trống mà ca khác dư người thì
 	chuyển một người từ ca dư sang. Chỉ đụng dòng Nháp máy vừa lặp trong lượt này, không đụng ca xếp tay; cùng
 	điểm, vẫn đúng luật nhận ca nên không ai thêm giờ. Ưu tiên người không phải làm hai ca sát nhau, cùng loại
 	ca, ngày gần nhất. Không ai chuyển được thì để trống cho nhân viên tự nhận."""

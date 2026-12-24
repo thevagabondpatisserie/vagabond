@@ -1,7 +1,7 @@
 """v953 Nhân viên tự lo lịch: tự nhận ca còn thiếu người, tự nhường ca cho đồng nghiệp.
 
 Anh Việt chốt 22/12/2026: nhận ca còn chỗ là vào lịch luôn, nhường ca không ai duyệt, quản lý chỉ xử chỗ
-thiếu. Chỉ người hôm đó không có ca mới nhận được. v1005 (anh Việt 24/12/2026: "đủ 48 giờ thì vẫn tự nhận thêm
+thiếu. Chỉ người hôm đó không có ca mới nhận được. v1007 (anh Việt 24/12/2026: "đủ 48 giờ thì vẫn tự nhận thêm
 thì có sao đâu"): bỏ mức chặn theo giờ tuần khi người tự nhận; giờ chuẩn tuần chỉ giữ cho máy tự lặp lịch
 (lich_tu_chay). Chưa có người nhận thì ca vẫn là của người cũ; sắp tới giờ mà chưa ai nhận thì
 báo người phụ trách. Mặc định TẮT, bật theo từng bộ phận ở Cài đặt chấm công. Không đụng cách tính công.
@@ -42,7 +42,7 @@ def chu_gio(p):
 def ly_do_khong_nhan(moi, ds, nghi, toi_da_gio=None):
 	"""THUẦN: vì sao một người không nhận được ca moi; rỗng là nhận được. ds: các dòng lịch đang có của người
 	đó quanh tuần (không gồm đăng ký, đã huỷ); nghi: các ngày đã được duyệt nghỉ. toi_da_gio: chỉ máy tự xếp
-	mới truyền; người tự nhận hoặc người phụ trách chọn thì không chặn theo giờ tuần (v1005)."""
+	mới truyền; người tự nhận hoặc người phụ trách chọn thì không chặn theo giờ tuần (v1007)."""
 	d = str(cc.ngay(moi["ngay"]))
 	if d in {str(x) for x in nghi or []}:
 		return "Bạn đã được duyệt nghỉ ngày này."

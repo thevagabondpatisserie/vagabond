@@ -18,7 +18,7 @@ def _r(ngay, vao="06:00", ra="14:30", nghi=30, **k):
 	return D(dict({"ma": "L-" + ngay, "ngay": ngay, "gio_vao": vao, "gio_ra": ra, "nghi_giua": nghi, "phat_sinh": 0}, **k))
 
 
-@ca("v953 luật nhận ca: hôm đó đã có ca, đã nghỉ, trùng ca đêm thì không; người tự nhận không bị chặn theo giờ tuần, máy tự lặp thì chặn (v1005); vừa đủ giờ thì được; ca tuần khác và ca của chính dòng đó không tính")
+@ca("v953 luật nhận ca: hôm đó đã có ca, đã nghỉ, trùng ca đêm thì không; người tự nhận không bị chặn theo giờ tuần, máy tự lặp thì chặn (v1007); vừa đủ giờ thì được; ca tuần khác và ca của chính dòng đó không tính")
 def _nhan():
 	moi = _r("2026-12-09")
 
@@ -31,7 +31,7 @@ def _nhan():
 	la("ca đêm hôm trước tới 06:00 thì được", ly([_r("2026-12-08", "22:00", "06:00")]), "")
 	nam = [_r("2026-12-%02d" % n) for n in (7, 8, 10, 11, 12)]
 	la("vừa đủ 48 giờ", ly(nam), "")
-	la("đủ 48 giờ vẫn tự nhận thêm (v1005)", tl.ly_do_khong_nhan(_r("2026-12-13"), nam + [moi], []), "")
+	la("đủ 48 giờ vẫn tự nhận thêm (v1007)", tl.ly_do_khong_nhan(_r("2026-12-13"), nam + [moi], []), "")
 	la("quá", ly(nam, gio=47), "Nhận thêm là 48 giờ tuần này, quá 47 giờ.")
 	la("thiếu nửa giờ nghỉ là 48,5", ly(nam, m=dict(moi, nghi_giua=0)), "Nhận thêm là 48,5 giờ tuần này, quá 48 giờ.")
 	la("Chủ Nhật trước, thứ Hai sau thuộc tuần khác", ly([_r("2026-12-06"), _r("2026-12-14")], gio=8), "")
@@ -119,7 +119,7 @@ def _nghi_khong_dem():
 		la("giờ tuần chỉ còn ca đi làm", tl.phut_tuan(tl._lich(["E2", "E3"], cc.ngay("2026-12-09"), cc.ngay("2026-12-09"))["E2"], "2026-12-09"), 0)
 
 
-@ca("v953 màn Đăng ký ca và đường ghi tính giờ tuần như nhau (Codex #938): sáu ca 8 giờ, một ca đã duyệt nghỉ, thì giờ tuần còn 40; đủ 48 giờ vẫn nhận được ca Chủ Nhật (v1005)")
+@ca("v953 màn Đăng ký ca và đường ghi tính giờ tuần như nhau (Codex #938): sáu ca 8 giờ, một ca đã duyệt nghỉ, thì giờ tuần còn 40; đủ 48 giờ vẫn nhận được ca Chủ Nhật (v1007)")
 def _gio_man_va_ghi():
 	hs = D(name="H1", nhan_vien="E1", ho_ten="Người Một", bo_phan="BP1", loai_nv="", ten_bo_phan="Bộ Phận Một")
 	cd = cc.lay_cai_dat({})

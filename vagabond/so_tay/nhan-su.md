@@ -948,7 +948,7 @@ Từ khoá: tự lo lịch, tự nhận ca, nhận ca, nhường ca, thôi như�
 **Lưu ý**
 - Chưa có người nhận thì ca vẫn là của người nhường, vẫn phải đi làm. Đổi ý thì bấm [[Thôi nhường ca]].
 - Chỉ người hôm đó chưa có ca và không nghỉ mới nhận được.
-- Từ v1005, đủ 48 giờ vẫn nhận thêm được. Ca đó tính công như ca thường, chưa tự nhân hệ số tăng ca.
+- Từ v1007, đủ 48 giờ vẫn nhận thêm được. Ca đó tính công như ca thường, chưa tự nhân hệ số tăng ca.
 - Còn dưới 24 giờ mà chưa ai nhận thì người phụ trách được báo.
 - Người đã được duyệt nghỉ không tính là đứng ca: ca lại hiện còn thiếu để người khác nhận.
 - Ca chưa khai số người cần thì hiện Quản lý xếp, không tự nhận được.
@@ -988,7 +988,7 @@ Từ khoá: lịch tự chạy, tự lặp lịch, tự gửi lịch, tự nhắ
 **Lưu ý**
 - Đủ người thì người phụ trách không nhận tin nào.
 - Lặp lịch bỏ qua ngày đã duyệt nghỉ, ngày đã có ca, ca đã đủ người và ca quá giờ chuẩn tuần. Ca đã nhường lặp cho người chủ ca đầu tiên.
-- Từ v1005: khi lặp lịch, ca trống được chuyển người từ ca dư sang, số ca mỗi người giữ nguyên. Ca xếp tay không bị chuyển.
+- Từ v1007: khi lặp lịch, ca trống được chuyển người từ ca dư sang, số ca mỗi người giữ nguyên. Ca xếp tay không bị chuyển.
 - Trước giờ gửi vẫn sửa tay được ở Xếp lịch. Bật sau giờ gửi của tuần này thì chạy từ tuần sau.
 - Chỉ báo thiếu ở ca và điểm bộ phận có người làm tuần trước hoặc tuần này.
 
@@ -1020,7 +1020,7 @@ Từ khoá: lịch làm việc, xin nghỉ, xin đi muộn, xin về sớm, đ�
 | Mọi nhân viên có hồ sơ | Của tôi, Lịch làm việc (/lich-lam-viec) | [[Xin nghỉ ngày]], [[Gửi quản lý duyệt]] |
 
 **Các bước**
-1. Xem ca theo chip Tuần này, Tuần sau, Cả tháng. Từ v1005, có lịch mới thì Việc cần làm hiện dòng Đã có lịch tuần, bấm vào để xem.
+1. Xem ca theo chip Tuần này, Tuần sau, Cả tháng. Từ v1007, có lịch mới thì Việc cần làm hiện dòng Đã có lịch tuần, bấm vào để xem.
 2. Chạm một ca, chọn Xin nghỉ ca, Xin đi muộn, Xin về sớm, Đổi ca, Nhờ làm thay hoặc Bổ sung công.
 3. Chọn bằng chip, ghi lý do, bấm [[Gửi quản lý duyệt]]. Xin nghỉ thì có ba ô số: ngày còn trong năm, ngày còn tháng này, ngày chờ duyệt.
 4. Xem kết quả ở chip Yêu cầu của tôi. Đổi ca, Nhờ làm thay thì người kia bấm [[Đồng ý]] ở chip Chờ tôi đồng ý trước.

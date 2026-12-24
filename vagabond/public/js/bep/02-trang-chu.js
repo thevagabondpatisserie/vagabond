@@ -1892,7 +1892,7 @@ async function vgbChonGhim() {
 async function vgbDemVCL() {
   /* #398 vong 4: Viec can lam di cong chung (bep, kho, thu mua cung co), nen
      hoi co cong_chung, khong hoi co ban_hang da thu hep. */
-  /* v1005: người có hồ sơ nhân sự cũng có việc (lịch tuần mới) dù không mang vai của cổng chung. */
+  /* v1007: người có hồ sơ nhân sự cũng có việc (lịch tuần mới) dù không mang vai của cổng chung. */
   if (!nenCoQuyen('cong_chung') && !S.hoSoNv) return;
   var o = document.getElementById('vgbSoVCL');
   if (!o) return;

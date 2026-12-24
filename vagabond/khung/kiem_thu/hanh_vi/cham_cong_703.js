@@ -1168,7 +1168,7 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     m = dungMoi([]); await m.g.scrLlv(); await tick(); bam(q(m, '[data-llvca="L1"]')); await tick();
     dung('chưa bật: như cũ', chu(sheet(m)).indexOf('Nhường ca') < 0 && chu(sheet(m)).indexOf('Nhờ làm thay') >= 0);
   });
-  await ca('v1005 mở Lịch làm việc từ dòng Đã có lịch tuần: đọc đúng tuần đó, bỏ bộ lọc cũ; bấm chip khoảng ngày thì về khoảng của chip', async function () {
+  await ca('v1007 mở Lịch làm việc từ dòng Đã có lịch tuần: đọc đúng tuần đó, bỏ bộ lọc cũ; bấm chip khoảng ngày thì về khoảng của chip', async function () {
     TRA_THEO = { 'vagabond.cham_cong.lich_toi': { co_ho_so: 1, hom_nay: HN, phep: [], yeu_cau: { cua_toi: [], cho_toi: [] }, loai_yc: [], dong: [] } };
     var m = dungMoi([]), xem = function () { var g = goiCua(m, 'vagabond.cham_cong.lich_toi'); return g[g.length - 1].ts.tu; };
     await m.g.scrLlv(); await tick(); m.g.llvS.nguon = 'yc'; m.g.llvS.tt = 'cho';

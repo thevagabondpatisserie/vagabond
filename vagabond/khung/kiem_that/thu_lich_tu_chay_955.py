@@ -112,7 +112,7 @@ def _nhieu_tay():
 	la("lặp một ca cho chủ ca, ngày đã đủ người giữ nguyên", (so, [(nv.index(r.nhan_vien), (cc.ngay(r.ngay) - t).days) for r in ds]), (1, [(0, 7), (2, 8)]))
 
 
-@ca("v1005 lặp lịch xong, ca trống mà ngày khác dư người thì chuyển một người sang trên dữ liệu thật; ca xếp tay và ca Đã gửi tuần trước giữ nguyên")
+@ca("v1007 lặp lịch xong, ca trống mà ngày khác dư người thì chuyển một người sang trên dữ liệu thật; ca xếp tay và ca Đã gửi tuần trước giữ nguyên")
 def _can_bang():
 	hs, nv, bp, ho = _nguoi(uuid.uuid4().hex[:6], 3)
 	for x in hs:
@@ -145,7 +145,7 @@ def _sau(t, bp):
 	return [x for x in cc.xep_lich_xem(str(t - datetime.timedelta(days=7)), "d-km", bp)["thieu_sau"] if x["bo_phan"] == bp]
 
 
-@ca("v1005 Đã có lịch tuần ở Việc cần làm: gửi lịch thì hiện, nhân viên mở đúng tuần đó thì hết, tuần khác và ca tự nhận không tính; bật thông báo được khi chỉ có hồ sơ nhân sự")
+@ca("v1007 Đã có lịch tuần ở Việc cần làm: gửi lịch thì hiện, nhân viên mở đúng tuần đó thì hết, tuần khác và ca tự nhận không tính; bật thông báo được khi chỉ có hồ sơ nhân sự")
 def _lich_moi():
 	from vagabond import thong_bao
 	from vagabond import viec_can_lam as vcl
@@ -187,7 +187,7 @@ def _lich_moi():
 	la("ca tuần sau chưa bị đụng", frappe.db.get_value(cc.DT_LICH, b, "da_xem"), 0)
 
 	# Tài khoản giả chỉ có hồ sơ nhân sự, không vai bán hàng.
-	u = frappe.get_doc({"doctype": "User", "email": "km-1005-%s@example.com" % uuid.uuid4().hex[:6], "first_name": "Ca kiểm", "send_welcome_email": 0, "user_type": "System User"})
+	u = frappe.get_doc({"doctype": "User", "email": "km-1007-%s@example.com" % uuid.uuid4().hex[:6], "first_name": "Ca kiểm", "send_welcome_email": 0, "user_type": "System User"})
 	u.flags.no_welcome_mail = True
 	u.insert(ignore_permissions=True)
 	nen._DA_TAO.append(("User", u.name))

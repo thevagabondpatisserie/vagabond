@@ -1632,7 +1632,7 @@ async function pwaXinQuyenThongBao(batBuocHoi) {
   } catch (e) { return 'loi'; }
 }
 
-/* ===== v1005: hộp hỏi quyền trên điện thoại (anh Việt 24/12/2026) =====
+/* ===== v1007: hộp hỏi quyền trên điện thoại (anh Việt 24/12/2026) =====
    Trước đây app tự gọi hộp hỏi thông báo sau 1,5 giây, không qua lượt bấm nào nên iPhone bỏ qua, và máy chưa
    thêm app ra màn hình chính thì im lặng luôn. Nay trang chủ mở một hộp nói rõ còn thiếu quyền nào; bấm
    Cho phép thì điện thoại hỏi lần lượt. Mỗi ngày nhắc một lần tới khi đủ. Wifi không cần quyền của điện thoại. */
