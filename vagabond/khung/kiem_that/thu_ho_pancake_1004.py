@@ -92,7 +92,10 @@ def _():
 	la("ca Sales nhận ra khoản quầy đã cầm", thq.cua_hoa_don([{"name": hd.name, "custom_pancake_id": pid}]), {hd.name: ("Tiền mặt", float(tien))})
 	ban_hang._chuan_bi_ghi_so(hd)
 	hd.flags.ignore_permissions = True
+	cac_don = {"a": {"pancake_id": pid}, "b": {"pancake_id": "KHONG-CO"}}
+	la("hoá đơn còn nháp: quầy vẫn thu được", thq._don_da_ghi_so(cac_don), set())
 	hd.submit()
+	la("hoá đơn đã ghi sổ: màn thu nhận ra theo mã Pancake", thq._don_da_ghi_so(cac_don), {"a"})
 	gl = [r for r in _gl(hd) if not r.is_cancelled]
 	la("Nợ bằng Có", round(sum(flt(r.debit) for r in gl), 2), round(sum(flt(r.credit) for r in gl), 2))
 	la("Nợ phải thu khách đúng số quầy thu", sum(flt(r.debit) for r in gl if r.account == hd.debit_to and r.party == hd.customer), float(tien))
