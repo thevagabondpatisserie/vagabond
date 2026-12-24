@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Ca kiểm v1002 (anh Việt duyệt 24/12/2026): Quầy D1 ở ô Bếp phụ trách, bếp và kho mặc định
+"""Ca kiểm v1003 (anh Việt duyệt 24/12/2026): Quầy D1 ở ô Bếp phụ trách, bếp và kho mặc định
 của thành phẩm, chặn Kho tổng 307 cho thành phẩm, tắt 18 mã BTP cũ.
 
 Dữ liệu giả cùng dạng (MON-x, NHOM-x, kho "... - TV"), trừ danh sách mã tắt của chính bản vá.
@@ -16,7 +16,7 @@ frappe = gia_lap()
 from vagabond import bep_phu_trach as bpt  # noqa: E402
 from vagabond import kho_san_xuat as ks  # noqa: E402
 from vagabond import ten_btp as B  # noqa: E402
-from vagabond.patches import v1002_btp_thanh_pham as V  # noqa: E402
+from vagabond.patches import v1003_btp_thanh_pham as V  # noqa: E402
 
 GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 CU = "\nBếp Pastry\nBếp Baker\nBếp Lab"
@@ -24,7 +24,7 @@ Q = "Quầy D1"
 K307 = B.KHO_GOC
 
 
-@ca("v1002 chèn Quầy D1 vào cuối, giữ dòng trống đầu và thứ tự cũ; lượt hai không đổi gì")
+@ca("v1003 chèn Quầy D1 vào cuối, giữ dòng trống đầu và thứ tự cũ; lượt hai không đổi gì")
 def _them():
 	moi, them = bpt.them_lua_chon(CU)
 	la("lượt một", (moi, them), (CU + "\n" + Q, [Q]))
@@ -72,7 +72,7 @@ def _f(db, nhat_ky=None):
 	return f
 
 
-@ca("v1002 migrate hai lượt chỉ ghi options hai Custom Field một lần; site chưa có ô thì bỏ qua; ghi hỏng thì báo hỏng")
+@ca("v1003 migrate hai lượt chỉ ghi options hai Custom Field một lần; site chưa có ô thì bỏ qua; ghi hỏng thì báo hỏng")
 def _dung():
 	db = _Db(_hai_o())
 	with um.patch.object(bpt, "frappe", _f(db)):
@@ -101,7 +101,7 @@ def _ks_frappe(o_mon, nhom, bep_nhom):
 	return f
 
 
-@ca("v1002 máy chủ: món Quầy D1 không rơi về bếp Baker của nhóm; nhóm gần nhất đã khai thì quyết")
+@ca("v1003 máy chủ: món Quầy D1 không rơi về bếp Baker của nhóm; nhóm gần nhất đã khai thì quyết")
 def _uu_tien():
 	def bep(o_mon, bep_nhom="Bếp Baker"):
 		with um.patch.object(ks, "frappe", _ks_frappe(o_mon, "NHOM-A", bep_nhom)):
@@ -122,7 +122,7 @@ def _uu_tien():
 	la("tab công thức: món nước vẫn là Quầy Bar", ct.phan_tab(True, Q, "Cacao"), "bar")
 
 
-@ca("v1002 kho_mac_dinh: Quầy D1 ra Kho D1; la_thanh_pham gồm tiền tố thành phẩm và BATP, không gồm BAPK, BTP")
+@ca("v1003 kho_mac_dinh: Quầy D1 ra Kho D1; la_thanh_pham gồm tiền tố thành phẩm và BATP, không gồm BAPK, BTP")
 def _thuan_ten():
 	la("Quầy D1", B.kho_mac_dinh(Q), B.KHO_D1)
 	la("viết thường", B.kho_mac_dinh("quầy d1"), B.KHO_D1)
@@ -133,7 +133,7 @@ def _thuan_ten():
 		dung(ma + " không phải thành phẩm", not B.la_thanh_pham(ma))
 
 
-@ca("v1002 kho_goc_moi_dat: chỉ chặn khi vừa đặt 307 (tạo mới, đổi sang 307), không chặn mã cũ còn 307")
+@ca("v1003 kho_goc_moi_dat: chỉ chặn khi vừa đặt 307 (tạo mới, đổi sang 307), không chặn mã cũ còn 307")
 def _goc_moi():
 	la("tạo mới 307", B.kho_goc_moi_dat([("CT", K307)], None), ["CT"])
 	la("đổi sang 307", B.kho_goc_moi_dat([("CT", K307)], {"CT": "Kho X - TV"}), ["CT"])
@@ -162,7 +162,7 @@ def _dong(kho):
 	return [Doi(company="CT", default_warehouse=kho)]
 
 
-@ca("v1002 hook lưu thành phẩm: tạo mới hay đổi sang 307 thì chặn; mã cũ còn 307 lưu việc khác được; BAPK, món không tồn kho không chặn")
+@ca("v1003 hook lưu thành phẩm: tạo mới hay đổi sang 307 thì chặn; mã cũ còn 307 lưu việc khác được; BAPK, món không tồn kho không chặn")
 def _hook():
 	luu = lambda m: B.khi_luu_mon(m)  # noqa: E731
 	nem("tạo thành phẩm kho 307", lambda: luu(_Mon(True, item_code="BAWC09999", is_stock_item=1,
@@ -183,7 +183,7 @@ def _hook():
 	dung("ba mã trên lưu được", True)
 
 
-@ca("v1002 bếp từ kho nguyên liệu, nhieu_nhat bỏ 307 và kho Huỷ, bằng nhau thì theo chữ")
+@ca("v1003 bếp từ kho nguyên liệu, nhieu_nhat bỏ 307 và kho Huỷ, bằng nhau thì theo chữ")
 def _bep_kho():
 	la("Baker", V.bep_tu_kho("Baker - Nguyên liệu - TV"), "Bếp Baker")
 	la("Pastry", V.bep_tu_kho("Pastry - BTP sẵn sàng - TV"), "Bếp Pastry")
@@ -197,7 +197,7 @@ def _bep_kho():
 	la("rỗng", V.nhieu_nhat({}), None)
 
 
-@ca("v1002 đề xuất thành phẩm: bếp theo lệnh sản xuất rồi công thức; kho theo kho đích lệnh, rồi kho bán; không làm không bán thì bỏ 307; ô đã chọn giữ")
+@ca("v1003 đề xuất thành phẩm: bếp theo lệnh sản xuất rồi công thức; kho theo kho đích lệnh, rồi kho bán; không làm không bán thì bỏ 307; ô đã chọn giữ")
 def _de_xuat():
 	d = V.de_xuat_thanh_pham
 	ra = d({"bep": "", "kho": K307}, dich={"Kho D1 - TV": 3, K307: 9}, nguon={"Pastry - Nguyên liệu - TV": 3, "Kho D1 - TV": 1})
@@ -212,7 +212,7 @@ def _de_xuat():
 		dich={"Kho D1 - TV": 3}, nguon={"Baker - Nguyên liệu - TV": 2}), {})
 
 
-@ca("v1002 Quầy D1: chỉ BTPN, NU có công thức lấy nguyên liệu ở Kho D1 và ô bếp còn trống")
+@ca("v1003 Quầy D1: chỉ BTPN, NU có công thức lấy nguyên liệu ở Kho D1 và ô bếp còn trống")
 def _quay():
 	la("BTPN D1", V.de_xuat_quay("BTPN00099", "", B.KHO_D1), Q)
 	la("NU D1", V.de_xuat_quay("NUCF00099", None, B.KHO_D1), Q)
@@ -256,7 +256,7 @@ def _ap(db, du, tat=()):
 		return V.ap(du, tat=tat)
 
 
-@ca("v1002 ap(): tắt mã không dùng; điền Quầy D1, bếp, kho chỉ khi còn trống/307; lượt hai không ghi gì")
+@ca("v1003 ap(): tắt mã không dùng; điền Quầy D1, bếp, kho chỉ khi còn trống/307; lượt hai không ghi gì")
 def _ap_hai_luot():
 	db = _DbAp({"TAT-1": {"disabled": 0}, "TAT-2": {"disabled": 1}, "BTPN-1": {"custom_bep_phu_trach": ""},
 		"BA-1": {"custom_bep_phu_trach": ""}, "BA-2": {"custom_bep_phu_trach": "Bếp Lab"}, "BA-3": {"custom_bep_phu_trach": ""}},
@@ -284,13 +284,13 @@ def _ap_hai_luot():
 	la("dòng kho người dùng vừa đổi thì giữ", db.dong["D4"], ("BA-4", "Kho Người Sửa - TV"))
 
 
-@ca("v1002 danh sách tắt đúng 18 mã anh duyệt, không có 6 mã giữ; bản vá, hook đăng ký đúng chỗ")
+@ca("v1003 danh sách tắt đúng 18 mã anh duyệt, không có 6 mã giữ; bản vá, hook đăng ký đúng chỗ")
 def _dang_ky():
 	la("18 mã", len(V.TAT), 18)
 	la("không trùng", len(set(V.TAT)), 18)
 	la("không có mã giữ", [m for m in ("BTPB00138", "BTPB00202", "BTPB00238", "BTPB00279", "BTPB00310", "BTPN00025") if m in V.TAT], [])
 	p = io.open(os.path.join(GOC, "vagabond", "patches.txt"), encoding="utf-8").read().split("\n")
-	dung("patches.txt có bản vá sau dòng v1002", p.index("vagabond.patches.v1002_btp_thanh_pham") > p.index("vagabond.patches.dong_bo_cau_truc #v1002"))
+	dung("patches.txt có bản vá sau dòng v1003", p.index("vagabond.patches.v1003_btp_thanh_pham") > p.index("vagabond.patches.dong_bo_cau_truc #v1003"))
 	from vagabond import hooks
 	dung("after_migrate thêm lựa chọn", "vagabond.bep_phu_trach.dung" in hooks.after_migrate)
 	dung("hook Item validate", "vagabond.ten_btp.khi_luu_mon" in hooks.doc_events["Item"]["validate"])

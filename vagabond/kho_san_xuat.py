@@ -570,7 +570,7 @@ def bep_theo_nhom(nhom, bep_cua, cha_cua, gioi_han=8):
 	while n and di < gioi_han:
 		o = (bep_cua or {}).get(n)
 		if (o or "").strip():
-			# v1002: nhóm GẦN NHẤT đã khai thì nghe theo, kể cả Quầy D1 hay Bếp Lab (không có
+			# v1003: nhóm GẦN NHẤT đã khai thì nghe theo, kể cả Quầy D1 hay Bếp Lab (không có
 			# kho bếp, trả None), không leo tiếp lên nhóm cha Baker. Đúng như S.gbep bên app.
 			return bep_tu_chuoi(o)
 		n = (cha_cua or {}).get(n)
@@ -607,7 +607,7 @@ def _bep_cua_mon(ma):
 	"""
 	o_mon = frappe.db.get_value("Item", ma, "custom_bep_phu_trach")
 	if (o_mon or "").strip():
-		# v1002: ô trên món đã khai thì nghe theo, kể cả khi đó là chỗ KHÔNG có kho bếp
+		# v1003: ô trên món đã khai thì nghe theo, kể cả khi đó là chỗ KHÔNG có kho bếp
 		# (Quầy D1, Bếp Lab): trả None, không leo lên nhóm hàng. Đúng nhãn "ưu tiên hơn
 		# nhóm" và đúng bepOfItem bên app (it.bep || nhóm).
 		return bep_tu_chuoi(o_mon)

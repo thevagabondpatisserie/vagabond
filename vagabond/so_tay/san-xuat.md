@@ -240,8 +240,6 @@ Từ khoá: in giấy, phiếu máy soạn, yêu cầu sản xuất, tồn trong
 |---|---|---|
 | Bếp trưởng, kế toán | In giấy cho bếp (/in-giay-cho-bep) | [[In]] |
 
-Bếp ghi giấy, chụp gửi quản lý nhập.
-
 **Các bước**
 1. Trang chủ, bấm [[In giấy cho bếp]].
 2. Tối: chọn [[Ngày mai]], bấm [[Máy soạn phiếu ngày ...]], in [[Sổ kho có sẵn tồn bán thành phẩm]] thay Sổ kho trống. Sáng bếp cân tủ ghi Tồn ở phần 3, đánh dấu món làm, chụp gửi.
@@ -250,6 +248,7 @@ Bếp ghi giấy, chụp gửi quản lý nhập.
 5. In thêm theo món: bấm [[Chọn bán thành phẩm]], chọn tối đa 30 món.
 6. Chọn [[1 tờ]], [[3 tờ]] hoặc [[7 tờ]] mỗi món, bấm [[In N tờ]].
 7. Món chưa có trên hệ thống: bấm [[Phiếu cân mẻ trống (món mới)]] (dòng nguyên liệu để trống).
+8. Xem "Tờ giấy Hướng dẫn chế biến".
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -259,7 +258,7 @@ Bếp ghi giấy, chụp gửi quản lý nhập.
 
 **Lưu ý**
 - Tồn trong tủ do bếp cân; ảnh phần 3 là phiếu kiểm kê, kế toán duyệt mới vào sổ kho.
-- Mỗi mẻ BTP một tờ phiếu cân, tên nguyên liệu chép đúng Danh mục.
+- Mỗi mẻ BTP một tờ, tên nguyên liệu chép đúng Danh mục.
 - Ô ★ viền đậm chỉ ghi GRAM phần dùng được; số cái điền vào ô đúng size. Đơn vị, cách điền in sẵn trong ô, in đen trắng được.
 
 ## Ghi số cân thật để tính được hao hụt
@@ -1010,11 +1009,11 @@ Từ khoá: hướng dẫn chế biến, cách làm, quy trình làm bánh, SOP 
 
 **Các bước**
 1. Ở màn Công thức bấm nút hình quyển sách trên thẻ món, hoặc [[Hướng dẫn chế biến]] trong chi tiết công thức.
-   Món làm gần giống món đã soạn thì bấm [[Chép từ món khác]] (mục riêng bên dưới) rồi sửa.
-2. Bấm [[Nạp từ công thức đang dùng]] để kéo nguyên liệu, số lượng sang phần Định lượng.
-3. Điền Mẻ chuẩn và thời gian: Mẻ chuẩn, Ra bao nhiêu thành phẩm, Chuẩn bị, Làm, Nghỉ ủ đông.
+   Món gần giống món đã soạn thì bấm [[Chép từ món khác]]. Ghi giấy: xem "Tờ giấy Hướng dẫn chế biến".
+2. Điền Mẻ chuẩn theo mẻ lớn làm thật, Ra bao nhiêu thành phẩm, thời gian.
+3. Bấm [[Nạp từ công thức đang dùng]]: máy nhân nguyên liệu theo Mẻ chuẩn.
 4. Bấm [[Thêm bước]]: Công đoạn, Cách làm, Thông số, Nhiệt độ, Thời gian, Điểm tới hạn (Bước thường, OPRP, CCP).
-5. Bấm [[Thêm tiêu chí]]: bấm chip Tiêu chí, chọn Đo bằng (Nhìn, nếm hoặc Độ Brix, Gram theo cốc chuẩn, Nhiệt độ, Độ pH, Gram thành phẩm, Chấm nếm so mẫu đối chứng), gõ số Đạt từ và tới, bấm chip Không đạt thì làm gì.
+5. Bấm [[Thêm tiêu chí]]: bấm chip Tiêu chí, chọn Đo bằng (nhìn, nếm, Brix, gram, nhiệt độ, pH), gõ số Đạt từ và tới, bấm chip Không đạt thì làm gì.
 6. Chọn hạn dùng, bảo quản, dị ứng (mục riêng bên dưới), bấm [[Lưu]].
 7. Sau khi lưu: [[Chụp ảnh món đạt]], [[In A4]].
 
@@ -1022,11 +1021,41 @@ Từ khoá: hướng dẫn chế biến, cách làm, quy trình làm bánh, SOP 
 | Máy báo | Cách gỡ |
 |---|---|
 | Lưu lại một lần rồi mới in được / mới đính ảnh được | Bấm Lưu trước |
+| Mẻ chuẩn ghi bằng ..., công thức tính theo ... | Ghi Mẻ chuẩn cùng đơn vị công thức |
 
 **Lưu ý**
+- Bấm khung cam "dòng lệch tỷ lệ công thức" xem dòng lệch trên 5%. Cân lại, hoặc đề xuất điều chỉnh nếu công thức sai.
 - Trạng thái hướng dẫn: Nháp, Đang dùng, Ngừng dùng.
-- Nạp lại từ công thức thay toàn bộ phần Định lượng, không đụng các bước và tiêu chí QC.
+- Nạp lại chỉ thay phần Định lượng.
 - Nút đỏ [[Soát lại HD]]: công thức đã đổi sau khi soạn; soát rồi lưu để gỡ.
+
+## Tờ giấy Hướng dẫn chế biến
+Từ khoá: tờ hướng dẫn chế biến, viết tay, ghi giấy, chụp ảnh hướng dẫn, mẻ lớn, soát tờ giấy, in hai mặt, hướng dẫn chế biến
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp trưởng, bếp phó, quản lý sản xuất | In giấy cho bếp (/in-giay-cho-bep) | [[In tờ hướng dẫn]] |
+
+Mỗi món ghi một lần theo mẻ lớn, sửa khi đổi cách làm. Không ghi mỗi ngày.
+
+**Các bước**
+1. Trang chủ, [[In giấy cho bếp]], phần Hướng dẫn chế biến, bấm [[+ Chọn món]] (món chưa có hướng dẫn nằm trên), rồi [[In tờ hướng dẫn: N món]]. Chọn in hai mặt.
+2. Bếp cân mẻ lớn thật, ghi gram từng nguyên liệu, đánh số nguyên liệu vào từng bước. Nguyên liệu không dùng thì ghi 0: app giữ dòng "Không dùng" và báo lệch công thức để bếp trưởng xem lại.
+3. Hạn dùng ghi số giờ và ghi lại bằng ngày bên cạnh. Mọi ô phải có dấu: không dùng thì Không áp dụng, Không có hoặc "-".
+4. Bếp trưởng ký, chụp đủ các mặt gửi quản lý để nhập vào app.
+5. Bếp trưởng mở món ở màn Hướng dẫn chế biến, đối chiếu tờ giấy, bấm [[Lưu]], chọn [[Đã soát, lưu]].
+6. Món chưa có trên hệ thống: bấm [[Tờ Hướng dẫn chế biến trống]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Ô trên tờ bị trả lại | Ghi nốt đúng ô được nêu, chụp lại |
+| Tờ in theo công thức cũ | In tờ mới rồi chép lại |
+| Hạn dùng, bảo quản nhập từ tờ giấy, chưa ai soát | Tải lại màn, đối chiếu tờ giấy rồi Lưu |
+
+**Lưu ý**
+- Tem giữ hạn dùng cũ cho tới khi bếp trưởng bấm [[Đã soát, lưu]].
+- Nguyên liệu có ghi thêm ngoài dòng in sẵn thì quản lý chọn mã trên app.
 
 ## Chép hướng dẫn chế biến từ món khác
 Từ khoá: chép hướng dẫn, sao chép, copy, mẫu hướng dẫn, món tương tự, món giống nhau, hướng dẫn chế biến
