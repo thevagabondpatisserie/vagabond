@@ -3247,7 +3247,7 @@ Khách bấm quảng cáo Facebook vào web thì đường dẫn có `fbclid` d�
 - Bài học 1: mọi chỗ gán `pr_detail` phải giữ bất biến "mỗi dòng phiếu nhập một dòng hoá đơn trên tờ"; ca kiểm chốt bất biến đó, không chỉ chốt số dòng đã nối.
 - Bài học 2 (Codex #679): gộp dòng là bỏ hẳn dòng sau, nên mọi trạng thái riêng của dòng bị bỏ mất theo: dấu Món máy đoán chưa chốt (hàng rào chặn ghi sổ), liên kết đơn mua. Trước khi gộp hay xoá một dòng, liệt kê mọi ô trạng thái của doctype con (ô lõi liên kết nguồn và ô `vgb_*`) và chỉ gộp dòng không mang trạng thái riêng.
 
-## 24/12/2026 (v1011): dòng "Phí khác" bịa ra vì hai lớp sửa số chạy sai thứ tự
+## 24/12/2026 (v1012): dòng "Phí khác" bịa ra vì hai lớp sửa số chạy sai thứ tự
 
 - Đơn giá hoá đơn bị giá phiếu nhập đè lệch vài đồng. Lớp cân theo đầu hoá đơn
   (`mua_dich_vu`) chạy trước, thấy thiếu dưới 100 đồng thì coi là phí và thêm một

@@ -57,7 +57,7 @@ def sai_luong(doc, g, kem_nhom=False):
 			bao("nhan_dien", "Chưa đối chiếu được món nguồn: %s. Kiểm tên/mã và ánh xạ nhà cung cấp." % (str(nguon.get(ten, [{}])[0].get("ten") or "").strip() or "(nguồn chưa ghi tên món)"))
 			continue
 		goc = nguon.get(ten, [])
-		# v1011: một dòng hoá đơn đã tách theo nhiều mã của phiếu nhập. Mỗi dòng
+		# v1012: một dòng hoá đơn đã tách theo nhiều mã của phiếu nhập. Mỗi dòng
 		# con có đơn vị kho riêng nên so tổng số lượng theo cách đếm của hoá đơn.
 		if (ten and goc and len({d.get("item_code") for d in ds}) > 1
 				and all(d.get("item_code") and d.get("pr_detail") for d in ds)

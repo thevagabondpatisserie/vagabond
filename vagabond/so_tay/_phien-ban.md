@@ -12,12 +12,17 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1011
+## v1012
 - Hoá đơn gộp nhiều mã vào một dòng
 - Vì sao không nối được phiếu nhập kho vào hoá đơn
 Mới: Hoá đơn gộp nhiều mã vào một dòng (nến số 0, 1, 2 ghi chung) thì màn Đối chiếu mua có nút tách dòng theo phiếu nhập và nối luôn, tổng tiền giữ nguyên. | Hoá đơn gộp nhiều mã vào một dòng
 Mới: Hoá đơn không có phí thì không còn tự sinh dòng Phí khác theo hoá đơn; tờ nháp đang dính thì lưu lại là hết. | Vì sao không nối được phiếu nhập kho vào hoá đơn
 Việc Kế toán / Thu mua: Mở lại các tờ nháp đang có dòng Phí khác theo hoá đơn mà hoá đơn gốc không ghi phí, bấm nối phiếu lại là dòng đó tự hết. | Vì sao không nối được phiếu nhập kho vào hoá đơn
+
+## v1009
+- Bếp phụ trách Quầy D1 và kho mặc định của thành phẩm
+Mới: Ô Bếp phụ trách có lựa chọn Quầy D1 cho bán thành phẩm và đồ uống pha tại quầy; thành phẩm có kho mặc định theo nơi làm ra, nơi bán, không còn Kho tổng 307. | Bếp phụ trách Quầy D1 và kho mặc định của thành phẩm
+Việc Bếp / Kho: Tạo thành phẩm mới thì chọn kho thành phẩm của bếp hoặc kho điểm bán, không chọn Kho tổng 307 (máy chặn). | Bếp phụ trách Quầy D1 và kho mặc định của thành phẩm
 
 ## v1008
 - Nhân viên tự nhận ca, nhường ca

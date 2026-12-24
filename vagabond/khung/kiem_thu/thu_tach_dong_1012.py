@@ -1,4 +1,4 @@
-"""v1011: một dòng hoá đơn gộp nhiều mã của phiếu nhập, và dòng "Phí khác" giả.
+"""v1012: một dòng hoá đơn gộp nhiều mã của phiếu nhập, và dòng "Phí khác" giả.
 
 Dữ liệu giả cùng dạng ca nến sinh nhật (12/2026):
   * hoá đơn ghi một dòng "nến chữ số" 200 cái, phiếu nhập nhận ba mã 100 + 50 + 50
@@ -46,7 +46,7 @@ def _goi_y(dong, phieu):
 			dc.goi_y_tach(dong, dc._kho_con_lai_tu_dong("PI", dong, ["P"])).items()}
 
 
-@ca("v1011: dòng 200 cái ứng với ba mã 100 + 50 + 50 thì gợi ý tách, kể cả dòng chưa gắn mã")
+@ca("v1012: dòng 200 cái ứng với ba mã 100 + 50 + 50 thì gợi ý tách, kể cả dòng chưa gắn mã")
 def _goi_y_dung():
 	la("đủ ba dòng phiếu", _goi_y([_dong()], _nen()), {1: ["R1", "R0", "R2"]})
 	la("dòng trống mã", _goi_y([_dong(item_code="")], _nen()), {1: ["R1", "R0", "R2"]})
@@ -54,7 +54,7 @@ def _goi_y_dung():
 		_goi_y([_dong()], _nen() + [_r("R9", "KHAY", 50, 90000)]), {1: ["R1", "R0", "R2"]})
 
 
-@ca("v1011: KHÔNG gợi ý khi tổng lệch, khác đơn vị, hai cách ghép, mã đã có dòng khác, đã nối, đủ lượng")
+@ca("v1012: KHÔNG gợi ý khi tổng lệch, khác đơn vị, hai cách ghép, mã đã có dòng khác, đã nối, đủ lượng")
 def _goi_y_sai():
 	hai_cach = _nen() + [_r("R3", "NEN3", 50)]
 	for nhan, dong, phieu in (
@@ -76,7 +76,7 @@ def _goi_y_sai():
 		la(nhan, _goi_y(dong, phieu), {})
 
 
-@ca("v1011 (Codex #987): màn so sánh đọc đủ ô mà bước tách dùng, không mời bấm rồi từ chối")
+@ca("v1012 (Codex #987): màn so sánh đọc đủ ô mà bước tách dùng, không mời bấm rồi từ chối")
 def _cung_truong():
 	doc = []
 	class _B:
@@ -95,7 +95,7 @@ def _to(*dong):
 	return t
 
 
-@ca("v1011: tách rồi nối giữ đúng tổng tiền, đúng mã, đúng dòng phiếu; bấm lại không tách thêm")
+@ca("v1012: tách rồi nối giữ đúng tổng tiền, đúng mã, đúng dòng phiếu; bấm lại không tách thêm")
 def _tach():
 	t = _to(_dong(vgb_mon_may_doan="NEN1"))
 	tach = [{"idx": 1, "pr": ["R1", "R0", "R2"]}]
@@ -115,7 +115,7 @@ def _tach():
 		not dc.dvt_mua.dvt_tren_hoa_don(d.description) and TEN in d.description for d in t.items))
 
 
-@ca("v1011: tổng lẻ chia ba dòng vẫn đúng từng đồng")
+@ca("v1012: tổng lẻ chia ba dòng vẫn đúng từng đồng")
 def _tach_le():
 	gia = 1000.33
 	t = _to(_dong(qty=100, rate=gia))
@@ -126,7 +126,7 @@ def _tach_le():
 		mc.tien_dong_may_ghi(100, gia, 9, 0, 3))
 
 
-@ca("v1011: màn cũ gửi dòng phiếu khác gợi ý lúc này thì dừng, tờ giữ nguyên")
+@ca("v1012: màn cũ gửi dòng phiếu khác gợi ý lúc này thì dừng, tờ giữ nguyên")
 def _man_cu():
 	def nem(cau, **k):
 		raise ValueError(cau)
@@ -187,7 +187,7 @@ def _pi(dong):
 	return t
 
 
-@ca("v1011: đơn giá bị đè lệch 6 đồng thì kéo giá về hoá đơn, không bịa dòng phí")
+@ca("v1012: đơn giá bị đè lệch 6 đồng thì kéo giá về hoá đơn, không bịa dòng phí")
 def _khong_bia_phi():
 	t = _pi(_hai_dong())
 	for lan in range(2):
@@ -197,7 +197,7 @@ def _khong_bia_phi():
 	la("tên dài 200 ký tự vẫn kéo được giá", t.items[0].rate, 15000.9)
 
 
-@ca("v1011: bước cân theo đầu hoá đơn tự nó không thêm dòng phí khi hoá đơn không có phí")
+@ca("v1012: bước cân theo đầu hoá đơn tự nó không thêm dòng phí khi hoá đơn không có phí")
 def _buoc_can():
 	t = _pi(_hai_dong())
 	with patch.object(dv, "_trung_tam_mac_dinh", lambda d: "CC"):
@@ -205,7 +205,7 @@ def _buoc_can():
 	la("vẫn hai dòng", len(t.items), 2)
 
 
-@ca("v1011: tờ nháp đang dính dòng phí giả thì lưu lại là tự gỡ, mã hàng và phiếu nối giữ nguyên")
+@ca("v1012: tờ nháp đang dính dòng phí giả thì lưu lại là tự gỡ, mã hàng và phiếu nối giữ nguyên")
 def _go_phi_gia():
 	t = _pi(_hai_dong(6))
 	t.items[1].purchase_receipt, t.items[1].pr_detail = "P", "R"
@@ -215,7 +215,7 @@ def _go_phi_gia():
 	la("giữ phiếu nối", t.items[1].pr_detail, "R")
 
 
-@ca("v1011: một dòng chưa khai quy đổi đơn vị không làm tờ kẹt giá sai và dòng phí giả; ghi sổ vẫn bị chặn")
+@ca("v1012: một dòng chưa khai quy đổi đơn vị không làm tờ kẹt giá sai và dòng phí giả; ghi sổ vẫn bị chặn")
 def _chua_khai_don_vi():
 	def nem(*a):
 		raise dl.frappe.ValidationError("chưa xác định được quy đổi")
@@ -233,7 +233,7 @@ def _chua_khai_don_vi():
 	la("ghi sổ bị chặn", bi, 1)
 
 
-@ca("v1011: phí thật trên đầu hoá đơn vẫn được thêm và không bị gỡ")
+@ca("v1012: phí thật trên đầu hoá đơn vẫn được thêm và không bị gỡ")
 def _phi_that():
 	t = _pi(_hai_dong())
 	t.items[0].rate, t.items[0].amount = 15000.9, 3000180
@@ -243,7 +243,7 @@ def _phi_that():
 		la("có đúng một dòng phí", [d.rate for d in t.items if d.item_name == dv.TEN_DONG_PHI], [77181])
 
 
-@ca("v1011: kéo giá xong vẫn không khớp thì giữ nguyên dòng phí và đơn giá đang có")
+@ca("v1012: kéo giá xong vẫn không khớp thì giữ nguyên dòng phí và đơn giá đang có")
 def _khong_chac():
 	t = _pi(_hai_dong(6))
 	t.items[1].ten_hang_ncc = "Tên không có trên hoá đơn"
@@ -266,7 +266,7 @@ def _da_tach():
 	return t
 
 
-@ca("v1011: giá một dòng con bị đè thì kéo về, không nhân 200 lên từng dòng con")
+@ca("v1012: giá một dòng con bị đè thì kéo về, không nhân 200 lên từng dòng con")
 def _ghim_nhom():
 	t = _da_tach()
 	t.items[1].rate = 4600
@@ -277,7 +277,7 @@ def _ghim_nhom():
 	la("tiền máy ghi về gốc", sum(mc.tien_dong_may_ghi(d.qty, d.rate, 2, 0, 3) for d in t.items), 864310)
 
 
-@ca("v1011: tên đã tách nhiều mã thì không học mã nào; đủ lượng thì không cảnh báo")
+@ca("v1012: tên đã tách nhiều mã thì không học mã nào; đủ lượng thì không cảnh báo")
 def _hoc_va_canh_bao():
 	t = _da_tach()
 	g = {"mst_doi_tac": "0", "tong_tien": 864310, "chi_tiet": [{"ten": TEN, "sluong": 200, "dgia": GIA, "dvtinh": "Cái"}]}
@@ -292,7 +292,7 @@ def _hoc_va_canh_bao():
 		dung("thiếu lượng vẫn báo", bool(lg.sai_luong(t, g)))
 
 
-@ca("v1011: màn Đối chiếu mua vẽ nút tách, bấm gửi đúng dòng và đúng dòng phiếu")
+@ca("v1012: màn Đối chiếu mua vẽ nút tách, bấm gửi đúng dòng và đúng dòng phiếu")
 def _man():
 	js = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gia_lap_dcm.js")
 	gy = [{"pr": "R%d" % i, "item_code": "NEN%d" % i, "item_name": "Nến số %d" % i, "sl": sl, "dvt": "Hộp"}

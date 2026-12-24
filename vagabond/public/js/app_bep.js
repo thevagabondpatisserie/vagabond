@@ -30755,7 +30755,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1011';
+var APPVER = '1012';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -42020,13 +42020,14 @@ async function scrDcmXem(name) {
               (r.item_code ? 'Đổi sang ' : 'Chọn ') + h(g.item_name || g.item_code) + '</button>';
           }).join('');
       }
-      /* v1011: nhà cung cấp gộp nhiều mã vào một dòng (nến số 0, 1, 2 ghi chung
+      /* v1012: nhà cung cấp gộp nhiều mã vào một dòng (nến số 0, 1, 2 ghi chung
          200 cái). Máy chủ chỉ gợi ý khi cộng lại đúng số và chỉ có một cách ghép. */
       var gt = r.goi_y_tach || [];
       if (kq.lam_duoc && gt.length) {
-        html += '<div style="font-size:13px;color:#166534;margin-top:6px;line-height:1.55"><b>Hoá đơn gộp chung, phiếu nhập tách ' + gt.length + ' mã.</b> Cộng lại đúng ' + num(r.sl_hd) + ':</div>' +
-          gt.map(function (x) { return '<div style="display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#374151;margin-top:3px"><span>' + h(x.item_name || x.item_code) + '</span><b style="white-space:nowrap">' + num(x.sl) + ' ' + h(x.dvt) + '</b></div>'; }).join('') +
-          '<button class="btn" data-dcmtach="' + h(String(r.idx)) + '" style="margin:8px 0 4px;padding:10px 14px;min-height:44px;font-size:14px;width:100%">Tách thành ' + gt.length + ' dòng và nối phiếu</button>';
+        /* Nút trước, danh sách mã thu gọn phía sau (2b điều 17): phiếu có thể nhiều dòng. */
+        html += '<button class="btn" data-dcmtach="' + h(String(r.idx)) + '" style="margin:8px 0 4px;padding:10px 14px;min-height:44px;font-size:14px;width:100%">Tách thành ' + gt.length + ' dòng và nối phiếu</button>' +
+          '<details style="font-size:13px;color:#166534"><summary style="display:flex;align-items:center;min-height:44px;cursor:pointer"><b>Hoá đơn gộp chung ' + gt.length + ' mã của phiếu nhập, xem từng mã</b></summary>' +
+          gt.map(function (x) { return '<div style="display:flex;justify-content:space-between;gap:10px;color:#374151;margin:3px 0"><span>' + h(x.item_name || x.item_code) + '</span><b style="white-space:nowrap">' + num(x.sl) + ' ' + h(x.dvt) + '</b></div>'; }).join('') + '</details>';
       }
       /* Dong con dau "may doan" van la dong CHO CHOT du o ma da co chu
          (nguoi go thang tren luoi Desk): he so luc do con la 1 (Codex #358). */
@@ -42359,7 +42360,8 @@ async function scrDcmXem(name) {
     if (!gt.length) return;
     var ok = await confirmSheet('Tách dòng theo phiếu nhập',
       (r.item_name || r.item_code || '') + ': ' + num(r.sl_hd) + ' trên hoá đơn thành\n' +
-      gt.map(function (x) { return '· ' + (x.item_name || x.item_code) + ': ' + num(x.sl) + ' ' + x.dvt; }).join('\n') +
+      gt.slice(0, 6).map(function (x) { return '· ' + (x.item_name || x.item_code) + ': ' + num(x.sl) + ' ' + x.dvt; }).join('\n') +
+      (gt.length > 6 ? '\nvà ' + (gt.length - 6) + ' mã nữa' : '') +
       '\n\nĐơn giá theo hoá đơn, tổng tiền giữ nguyên. Các dòng khác khớp phiếu cũng được nối luôn.',
       'Tách và nối phiếu');
     if (ok) return chay(0, [{ idx: r.idx, pr: gt.map(function (x) { return x.pr; }) }]);

@@ -139,7 +139,7 @@ def khoa_ten(ten):
 	Cắt đúng sức chứa của ô `ten_hang_ncc` ở CẢ HAI phía. Tên trên hoá đơn
 	điện tử có khi dài gần 200 ký tự, còn tên lưu trên chứng từ bị cắt ở 140;
 	so nguyên với cụt thì không bao giờ khớp, nên giá bị đổi lệch không kéo về
-	gốc được và mã người gắn không được nhớ (v1011).
+	gốc được và mã người gắn không được nhớ (v1012).
 	"""
 	return " ".join(str(ten or "")[:dvt_mua.GIOI_HAN_TEN].strip().lower().split())
 
@@ -611,7 +611,7 @@ def _dung_thue_tai_cho(doc, g):
 def _go_dong_phi_gia(doc, g):
 	"""Gỡ dòng "Phí khác" mà hoá đơn điện tử KHÔNG có. Trả True nếu đã gỡ.
 
-	Trước v1011, đơn giá bị điền đè lệch vài đồng là máy bù phần thiếu bằng
+	Trước v1012, đơn giá bị điền đè lệch vài đồng là máy bù phần thiếu bằng
 	một dòng phí không mã hàng, dù đầu hoá đơn không có khoản phí nào. Dòng
 	đó làm tổng khớp, nên bước kéo giá về gốc không bao giờ chạy và tờ kẹt
 	"Thiếu mã hàng". Ở đây kéo giá về gốc trước, rồi mới gỡ dòng phí.
@@ -811,7 +811,7 @@ def dong_bo_luc_luu(doc, method=None):
 				phieu = _phieu_da_noi(doc)
 				_dung_dong_tai_cho(doc, g)
 				_noi_lai(doc, phieu)
-		# TIỀN TRƯỚC, ĐƠN VỊ SAU (v1011). `nan_quy_cach_tu_goc` ném lỗi khi một
+		# TIỀN TRƯỚC, ĐƠN VỊ SAU (v1012). `nan_quy_cach_tu_goc` ném lỗi khi một
 		# dòng ghi đơn vị chưa khai quy đổi, và cả hook dừng ở đó. Để nó chạy
 		# trước thì một dòng "cái" chưa khai làm mọi dòng khác kẹt giá sai, tờ
 		# giữ luôn dòng phí giả.

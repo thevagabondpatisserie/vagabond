@@ -80,7 +80,7 @@ vm.runInContext(man, ctx);
   await new Promise(function (r) { setTimeout(r, 20); });
   if (bamNut) {
     Object.keys(datTruoc).forEach(function (k) { vm.runInContext(k + ' = ' + JSON.stringify(datTruoc[k]) + ';', ctx); });
-    /* v1011: nút trong bảng so sánh bắt bằng uỷ quyền, viết "data-abc=giá trị". */
+    /* v1012: nút trong bảng so sánh bắt bằng uỷ quyền, viết "data-abc=giá trị". */
     const uy = /^(data-[a-z]+)=(.*)$/.exec(bamNut);
     if (uy) {
       if (taoEl('dcmSs').innerHTML.indexOf(uy[1] + '="' + uy[2] + '"') < 0) throw new Error('man khong ve nut ' + bamNut);

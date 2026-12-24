@@ -1,6 +1,6 @@
-/* v1011: màn Đối chiếu mua, nút tách một dòng hoá đơn gộp nhiều mã. Dữ liệu bịa.
+/* v1012: màn Đối chiếu mua, nút tách một dòng hoá đơn gộp nhiều mã. Dữ liệu bịa.
  *
- *   node cong_cu/ui_b/chup.cjs --ra /tmp/anh --khung 390x844 --che-do bat --kich-ban cong_cu/ui_b/kich_ban_1011_tach_dong.cjs
+ *   node cong_cu/ui_b/chup.cjs --ra /tmp/anh --khung 390x844 --che-do bat --kich-ban cong_cu/ui_b/kich_ban_1012_tach_dong.cjs
  */
 'use strict';
 var PN = { name: 'PNK-MAU-0001', ngay: '2027-01-04', tien: 868400, tong: 868400, da_hoa_don: 0, so_mon: 3, so_mon_trung: 1, dong: [] };

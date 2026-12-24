@@ -196,7 +196,7 @@ async function scrDcmXem(name) {
               (r.item_code ? 'Đổi sang ' : 'Chọn ') + h(g.item_name || g.item_code) + '</button>';
           }).join('');
       }
-      /* v1011: nhà cung cấp gộp nhiều mã vào một dòng (nến số 0, 1, 2 ghi chung
+      /* v1012: nhà cung cấp gộp nhiều mã vào một dòng (nến số 0, 1, 2 ghi chung
          200 cái). Máy chủ chỉ gợi ý khi cộng lại đúng số và chỉ có một cách ghép. */
       var gt = r.goi_y_tach || [];
       if (kq.lam_duoc && gt.length) {

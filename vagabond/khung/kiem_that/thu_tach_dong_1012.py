@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1011 chạy THẬT: một dòng hoá đơn gộp ba mã của phiếu nhập; dòng phí giả.
+"""v1012 chạy THẬT: một dòng hoá đơn gộp ba mã của phiếu nhập; dòng phí giả.
 
 Dữ liệu giả cùng dạng ca nến sinh nhật: hoá đơn ghi một dòng 200, phiếu nhập
 nhận ba mã 100 + 50 + 50. Đi đúng đường của máy trên ERPNext thật: gợi ý, tách,
@@ -53,7 +53,7 @@ def _hoa_don(p):
 	return hd
 
 
-@ca("v1011: tách 200 thành 100 + 50 + 50 theo phiếu nhập, lưu lặp, ghi sổ, sổ cái đúng hoá đơn")
+@ca("v1012: tách 200 thành 100 + 50 + 50 theo phiếu nhập, lưu lặp, ghi sổ, sổ cái đúng hoá đơn")
 def _tach_ghi_so():
 	p = _phieu_nhap()
 	hd = _hoa_don(p)
@@ -82,7 +82,7 @@ def _tach_ghi_so():
 	dung("cả ba dòng phiếu nhận tiền hoá đơn", all(flt(d.billed_amt) > 0 for d in p.items))
 
 
-@ca("v1011: màn cũ gửi thiếu dòng phiếu thì không lưu gì, tờ còn nguyên một dòng 200")
+@ca("v1012: màn cũ gửi thiếu dòng phiếu thì không lưu gì, tờ còn nguyên một dòng 200")
 def _man_cu():
 	p = _phieu_nhap()
 	hd = _hoa_don(p)
@@ -97,7 +97,7 @@ def _man_cu():
 	la("còn nguyên", [(flt(d.qty), d.pr_detail or "") for d in hd.items], [(200, "")])
 
 
-@ca("v1011: giá bị đè lệch 6 đồng không sinh dòng phí; tờ đang dính dòng phí thì lưu là tự gỡ, ghi sổ đúng")
+@ca("v1012: giá bị đè lệch 6 đồng không sinh dòng phí; tờ đang dính dòng phí thì lưu là tự gỡ, ghi sổ đúng")
 def _phi_gia():
 	dai = "Ly giấy thử in hoa văn mẫu nhiều màu " * 5
 	g = _nguon([{"ten": dai, "sluong": 200, "dgia": 15000.9, "thtien": 3000180, "dvtinh": "Cái"},

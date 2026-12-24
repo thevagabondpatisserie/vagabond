@@ -783,7 +783,7 @@ def so_sanh(name, phieu=None):
 			{"item_code": t["item_code"], "item_name": t["item_name"]} for t in gy
 		]
 
-	# v1011: một dòng hoá đơn gộp nhiều mã của phiếu nhập (nến số 0, 1, 2).
+	# v1012: một dòng hoá đơn gộp nhiều mã của phiếu nhập (nến số 0, 1, 2).
 	tach = goi_y_tach(dong, kho_pnk) if flt(hd["total"]) > 0 and cint(hd["docstatus"]) == 0 else {}
 	for r in ra:
 		if r["idx"] in tach:
@@ -1651,7 +1651,7 @@ def _noi_tung_dong(doc, phieu, chi_tiet=False, kho=None):
 def noi_phieu(name, phieu=None, ghi_so=0, tk=None, tach=None):
 	"""Noi hoa don voi phieu nhap, va ghi so luon neu duoc yeu cau.
 
-	`tach` (v1011): dòng hoá đơn gộp nhiều mã mà người vừa bấm tách, xem `_tach_dong`.
+	`tach` (v1012): dòng hoá đơn gộp nhiều mã mà người vừa bấm tách, xem `_tach_dong`.
 
 	Mot nut lam ca hai buoc: dung cai lam Uyen ket hom 12/08 - noi xong bam
 	Luu ma trang thai khong doi, vi con thieu nut Gui o cho khac.
