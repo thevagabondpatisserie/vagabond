@@ -29,7 +29,7 @@ var g = {
 vm.createContext(g); require('./loc_gon_that.js')(g);
 var NEN = fs.readFileSync(path.join(GOC, 'vagabond', 'public', 'js', 'bep', '00-nen.js'), 'utf8');
 ['slDoc', 'slCham', 'slChuoi'].forEach(function (t) { vm.runInContext(layHam(NEN, t), g); });
-['gmSoMua', 'gmTimHang', 'gmPhan', 'gmTienMon', 'gmMoTaHang', 'gmKhoiHang', 'gmTien', 'gmCachNgay', 'gmGap', 'gmChipMon', 'gmHopLoc', 'gmThue', 'gmCauTien', 'gmStChip', 'gmMon', 'gmNhom', 'gmTienDo', 'gmChipLoc'].forEach(function (t) {
+['gmSoMua', 'gmTimHang', 'gmPhan', 'gmTienMon', 'gmMoTaHang', 'gmKhoiHang', 'gmTien', 'gmCachNgay', 'gmGap', 'gmChipMon', 'gmHopLoc', 'gmThue', 'gmCauTien', 'gmStChip', 'gmDaiChip', 'gmDan', 'gmHanDat', 'gmNutDu', 'gmVuong', 'gmKhoiDan', 'gmCacBo', 'gmKhoiBo', 'gmMon', 'gmNhom', 'gmTienDo', 'gmChipLoc'].forEach(function (t) {
   var ma = layHam(SRC, t); if (ma) vm.runInContext(ma, g);
 });
 

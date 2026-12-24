@@ -155,6 +155,11 @@
 
 - **QT-38. Đủ 48 giờ vẫn được tự nhận thêm ca, không bắt quản lý dời ca.** Anh Việt
   chốt 24/12/2026: *"đủ 48 giờ thì vẫn tự nhận thêm thì có sao đâu"*.
+- **QT-39. Bao bì ghi sẵn phần, bộ, ai giữ, cách đóng thùng; Kho báo hàng có vấn đề cho mọi phiếu nhập.** Anh Việt
+  duyệt 24/12/2026, v1013. Một hộp quà có nhiều phần, mỗi phần một bộ phận giữ, nên thông tin nằm trên mã
+  hàng, không nằm trong đầu người mua. Lời dặn và vấn đề Kho báo nhớ theo nhà cung cấp và phần của bộ vì bao bì theo
+  mùa mỗi năm một mã. "Đặt ít nhất" chỉ nhắc: không dùng `min_order_qty` của ERPNext vì ô đó chặn lưu đơn.
+  Bộ phận giữ lấy từ Department. Một nguồn: `bao_bi.py`; ca chốt `thu_bao_bi_1013`.
 
   - Áp cho tự nhận ca trống, nhận ca đồng nghiệp nhường và người phụ trách chọn người.
     Điều còn giữ: hôm đó người nhận chưa có ca và không nghỉ (`tu_lo_lich.ly_do_khong_nhan`).

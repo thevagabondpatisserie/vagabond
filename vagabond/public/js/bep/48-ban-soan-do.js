@@ -779,7 +779,7 @@ sdKhai('nhap_kho', 'scrRecvDoc', {
   ten: 'Nhập kho theo phiếu',
   lay: function () {
     if (!rcvD) return null;
-    return { anh1: rcvD.anh1, anh2: rcvD.anh2, scan: rcvD.scan, tat: rcvD.tat || {}, moi: rcvD.moi || {},
+    return { anh1: rcvD.anh1, anh2: rcvD.anh2, scan: rcvD.scan, tat: rcvD.tat || {}, moi: rcvD.moi || {}, vuong: rcvD.vuong, vuong_ghi: rcvD.vuong_ghi,
       lines: (rcvD.lines || []).map(function (x) { return { row: x.row, got: x.got, hsd: x.hsd, ok: x.ok }; }) };
   },
   ghep: function (moi, v) {
@@ -799,7 +799,7 @@ sdKhai('nhan_hang', 'scrNhpDon', {
   ten: 'Nhận hàng theo đơn mua',
   lay: function () {
     if (!nhpD) return null;
-    return { anh1: nhpD.anh1, anh2: nhpD.anh2, scan: nhpD.scan,
+    return { anh1: nhpD.anh1, anh2: nhpD.anh2, scan: nhpD.scan, vuong: nhpD.vuong, vuong_ghi: nhpD.vuong_ghi,
       lines: (nhpD.lines || []).map(function (x) { return { dong: x.dong, got: x.got, hsd: x.hsd, ok: x.ok }; }) };
   },
   ghep: function (moi, v) { return sdGhepDong(moi, v, 'dong'); },
@@ -898,11 +898,12 @@ sdKhai('mau_zalo', 'scrMauZaloSoan', {
    phiếu xin mới, điền lại số cũ vào ô là sai. Chốt một nhóm chỉ tính là xong
    bản nháp khi không còn món đã sửa ở nhóm khác. */
 sdKhai('gom_mua', 'scrGomMua', {
-  ten: 'Gom yêu cầu mua', khongO: 1, lay: function () { return GM.d ? { sua: gmGiuSua(GM.sua, GM.d), hang: gmGiuSua(GM.hang, GM.d) } : null; },
-  dat: function (v) { gmKhoiPhuc = (v && v.sua) || null; gmKhoiPhucHang = (v && v.hang) || null; },
+  ten: 'Gom yêu cầu mua', khongO: 1, lay: function () { return GM.d ? { sua: gmGiuSua(GM.sua, GM.d), hang: gmGiuSua(GM.hang, GM.d), dan: gmGiuSua(GM.dan, GM.d) } : null; },
+  dat: function (v) { gmKhoiPhuc = (v && v.sua) || null; gmKhoiPhucHang = (v && v.hang) || null; gmKhoiPhucDan = (v && v.dan) || null; },
   tieuDe: function (v) {
     var n = v && v.sua ? Object.keys(v.sua).length : 0, k = v && v.hang ? Object.keys(v.hang).length : 0;
-    return [n ? n + ' món đã sửa số mua' : '', k ? k + ' món đã đổi hãng' : ''].filter(Boolean).join(', ');
+    var c = v && v.dan ? Object.keys(v.dan).length : 0;
+    return [n ? n + ' món đã sửa số mua' : '', k ? k + ' món đã đổi hãng' : '', c ? c + ' món đã sửa lời dặn' : ''].filter(Boolean).join(', ');
   },
   luu: [function (m, a) { return m === 'vagabond.gom_mua.chot' && !gmConSuaKhac(a); }]
 });
@@ -1107,6 +1108,8 @@ sdKhai('ctkm', 'kmSheetCtkm', {
 function sdGhepDong(moi, v, khoa) {
   if (!moi || !v) return moi;
   ['anh1', 'anh2', 'scan'].forEach(function (k) { if (v[k]) moi[k] = v[k]; });
+  /* v1013 (Codex #988): vấn đề Kho đã báo. Bản nháp cũ chưa có ô này thì giữ giá trị của màn. */
+  if (Array.isArray(v.vuong)) { moi.vuong = v.vuong; moi.vuong_ghi = v.vuong_ghi || ''; }
   var m = {};
   (v.lines || []).forEach(function (x) { if (x && x[khoa] != null) m[x[khoa]] = x; });
   (moi.lines || []).forEach(function (x) {

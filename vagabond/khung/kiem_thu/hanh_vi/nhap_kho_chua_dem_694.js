@@ -17,7 +17,7 @@ async function man(cu, traLoi, danhDau) {
   const tim = document.querySelector.bind(document);
   document.querySelector = sel => { const a = sel.split(' '); return a.length === 2 ? tim(a[0])?.querySelector(a[1]) : tim(sel); };
   const c = {document, console, Date, Math, JSON, Promise, setTimeout,
-    today: () => '2026-11-26', addDays: (d, n) => d, h: x => String(x == null ? '' : x), num: String, dmy: String, shortWh: String,
+    today: () => '2026-11-26', addDays: (d, n) => d, h: x => String(x == null ? '' : x), num: String, dmy: String, shortWh: String, shortDep: String,
     vgbCss: () => {}, busy: () => {}, toast: () => {}, errMsg: e => { throw e; }, back: () => {},
     getList: async dt => dt === 'Item' ? MON.map(m => ({name: m.ma, has_batch_no: 0, shelf_life_in_days: 0})) : [],
     confirmSheet: async () => true,

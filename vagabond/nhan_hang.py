@@ -38,6 +38,9 @@ import math
 import frappe
 from frappe.utils import add_days, cint, flt, getdate, nowdate
 
+from vagabond import bao_bi
+from vagabond.bo_phan_nguoi import ten_ngan_bo_phan
+
 QUYEN_NHAN = {
 	"System Manager",
 	"Stock Manager",
@@ -329,6 +332,9 @@ def chi_tiet(don):
 				"ten": r.item_name or r.item_code,
 				# v991: hãng và quy cách đã đặt, để Kho nhận đúng hàng.
 				"hang": r.get("vgb_hang_mua") or "",
+				# v1013: đếm xong giao cho bộ phận nào, đã dặn nhà cung cấp đóng gói ra sao.
+				"giao": ten_ngan_bo_phan(r.get("vgb_giao_cho") or ""),
+				"dan": r.get("vgb_dan_ncc") or "",
 				"dvt": r.uom or r.stock_uom or "",
 				"kho": r.warehouse or d.get("set_warehouse") or "",
 				"sl_dat": dat,
@@ -502,6 +508,8 @@ def ghi_phieu_nhap(doc, dong=None):
 	pr.set("items", [r for r in pr.items if r.name in nhap])
 	for truong in ("custom_hinh_nhan_hang_1", "custom_hinh_nhan_hang_2", "custom_scan_bien_ban"):
 		if truong in data: pr.set(truong, data[truong] or "")
+	if data.get(bao_bi.O_VUONG) or data.get(bao_bi.O_VUONG_GHI):
+		bao_bi.dat_vuong(pr, data.get(bao_bi.O_VUONG), data.get(bao_bi.O_VUONG_GHI))
 	han_theo_lo = {}
 	for r in pr.items:
 		x = goc_dong.get(r.name)
@@ -575,7 +583,7 @@ def doc_nhieu_phieu(phieu):
 
 
 @frappe.whitelist(methods=["POST"])
-def ghi_nhieu_phieu(phieu=None):
+def ghi_nhieu_phieu(phieu=None, vuong=None, vuong_ghi=None):
 	"""v838 (anh Việt chọn hướng A 16/12/2026): nhận một chuyến giao của nhà
 	cung cấp gồm nhiều phiếu nháp, xác nhận MỘT lần.
 
@@ -585,9 +593,17 @@ def ghi_nhieu_phieu(phieu=None):
 	Ghi từng phiếu bằng đúng ghi_phieu_nhap (cùng quyền, cùng kiểm HSD, giá, lô).
 	Cả lô chạy trong một điểm lưu: phiếu nào hỏng thì lùi cả lô và báo đúng phiếu
 	đó, không để nửa chuyến đã nhập nửa chưa. Gửi lại sau khi mất phản hồi thì
-	phiếu đã ghi trả về "da_ghi", không ghi lần hai."""
+	phiếu đã ghi trả về "da_ghi", không ghi lần hai.
+
+	vuong, vuong_ghi (v1013): vướng của cả chuyến, ghi vào MỘT phiếu để một chuyến
+	không đếm thành nhiều lần; ưu tiên phiếu có bao bì."""
 	_kiem_quyen()
 	ds = doc_nhieu_phieu(phieu)
+	if vuong or vuong_ghi:
+		co = set(frappe.get_all("Purchase Receipt Item", filters={"parent": ["in", [t for t, _d, _x in ds]],
+			"item_group": bao_bi.NHOM}, pluck="parent", limit_page_length=0))
+		giu = next((d for t, d, _x in ds if t in co), ds[0][1])
+		giu[bao_bi.O_VUONG], giu[bao_bi.O_VUONG_GHI] = vuong, vuong_ghi
 	moc = "nhan_gop_" + frappe.generate_hash(length=10)
 	frappe.db.savepoint(moc)
 	ra = []
@@ -609,7 +625,7 @@ def ghi_nhieu_phieu(phieu=None):
 
 
 @frappe.whitelist()
-def tao_phieu(don, dong=None, anh1=None, anh2=None, scan=None, ghi_chu=None):
+def tao_phieu(don, dong=None, anh1=None, anh2=None, scan=None, ghi_chu=None, vuong=None, vuong_ghi=None):
 	"""Ghi mot phieu nhap kho cho dot giao nay, dung tu DON MUA.
 
 	Khong dung phieu nhap nhap tao san: don giao le ba lan thi phai lam
@@ -778,6 +794,7 @@ def tao_phieu(don, dong=None, anh1=None, anh2=None, scan=None, ghi_chu=None):
 		pr.custom_hinh_nhan_hang_2 = anh2
 	if scan:
 		pr.custom_scan_bien_ban = scan
+	bao_bi.dat_vuong(pr, vuong, vuong_ghi)
 
 	dot = len(_lich_su_nhan(don)) + 1
 	ghi = "Nhận hàng đợt %d theo đơn %s." % (dot, don)

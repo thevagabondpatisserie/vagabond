@@ -35,11 +35,12 @@ async function ca(ten, ham) {
 }
 
 function dung_man(ve) {
-  var cho = [], hen = [], xem = [];
+  var cho = [], hen = [], xem = [], bb = [];
   var g = {
     JSON: JSON, String: String, Promise: Promise,
     dmVe: ve, dmKq: null, dmTre: null, dmHoiLuot: 0,
     api: function (m, a) { return new Promise(function (tra) { cho.push({ a: JSON.parse(JSON.stringify(a)), tra: tra }); }); },
+    dmBbGoiY: function (x) { bb.push(x); },
     dmVeXem: function () { xem.push(g.dmKq); },
     setTimeout: function (f) { hen.push(f); return hen.length; },
     clearTimeout: function () {},
@@ -47,7 +48,7 @@ function dung_man(ve) {
   vm.createContext(g);
   // dmHoiLuot la bien cap tep; nap cung ham de ca kiem khong phu thuoc no co hay khong.
   vm.runInContext(layHam(SRC, 'dmHoiXem'), g);
-  return { g: g, cho: cho, hen: hen, xem: xem };
+  return { g: g, cho: cho, hen: hen, xem: xem, bb: bb };
 }
 
 (async function () {
@@ -56,8 +57,9 @@ function dung_man(ve) {
     m.g.dmHoiXem(); var l1 = m.hen[m.hen.length - 1]();
     m.g.dmVe.nhom = 'Bao bì';
     m.g.dmHoiXem(); var l2 = m.hen[m.hen.length - 1]();
-    m.cho[1].tra({ ma_du_kien: 'BB00010', canh_bao: [] }); await l2;
-    m.cho[0].tra({ ma_du_kien: 'CCDC00300', canh_bao: ['Đi 242'] }); await l1;
+    m.cho[1].tra({ ma_du_kien: 'BB00010', canh_bao: [], bao_bi: 'moi' }); await l2;
+    m.cho[0].tra({ ma_du_kien: 'CCDC00300', canh_bao: ['Đi 242'], bao_bi: 'cu' }); await l1;
+    bang('thong tin mua bao bi chi dien theo luot moi', m.bb, ['moi']);
     bang('hai luot da hoi', m.cho.map(function (c) { return c.a.nhom; }), ['Công cụ Dụng cụ', 'Bao bì']);
     bang('ket qua dang giu la cua nhom moi', m.g.dmKq && m.g.dmKq.ma_du_kien, 'BB00010');
     bang('man chi ve ket qua moi', m.xem.map(function (k) { return k && k.ma_du_kien; }), ['BB00010']);
