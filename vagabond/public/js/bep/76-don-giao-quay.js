@@ -327,11 +327,19 @@ function tdwTien(x) {
   } else {
     tien = '<div style="font-size:14px;margin-top:8px;color:#4a5061">Đơn đã huỷ, không thu tiền.</div>';
   }
+  if (x.con_them > 0) {
+    tien += '<div style="font-size:14px;color:#9b1c1c;background:#fdecec;border-radius:10px;padding:9px 11px;margin-top:8px;line-height:1.5">Đơn đã tăng tiền, khách còn trả thêm <b>' + dqTien(x.con_them) +
+      '</b>. Màn này chưa gồm phần đó: báo Sales ghi phần thêm trên hoá đơn.</div>';
+  }
   return tien;
+}
+/* THUẦN: chip trạng thái. Đơn tăng tiền sau khi đã thu thì không được để chip xanh. */
+function tdwChipTt(x) {
+  var thieu = x.con_them > 0 && !tdwCanThu(x), m = TDW_MAU[thieu ? 'thieu' : x.tt] || ['#f6f8fc', '#4a5061'];
+  return '<span style="flex:none;background:' + m[0] + ';color:' + m[1] + ';font-weight:700;font-size:13px;border-radius:999px;padding:4px 10px">' + h(thieu ? 'Còn thiếu' : x.tt_chu) + '</span>';
 }
 
 function tdwThe(x) {
-  var m = TDW_MAU[x.tt] || ['#f6f8fc', '#4a5061'];
   var mon = (x.mon || []).map(function (d) {
     return '<div style="display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.45;margin:3px 0">' + anhMon(d.anh) +
       '<b style="flex:none;min-width:26px">' + d.sl + '×</b><span style="min-width:0;overflow-wrap:anywhere">' + h(d.ten) + '</span></div>';
@@ -340,7 +348,7 @@ function tdwThe(x) {
   return '<div class="card" data-tdw="' + h(x.ma) + '" style="padding:12px 13px;margin-bottom:10px">' +
     '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="flex:1;font-size:15.5px;min-width:0;overflow-wrap:anywhere">' +
     h(x.ten) + ' · ' + h(x.pc ? (/^VGB/.test(x.pc) ? '' : 'Pancake ') + x.pc : x.ma) + '</b>' +
-    '<span style="flex:none;background:' + m[0] + ';color:' + m[1] + ';font-weight:700;font-size:13px;border-radius:999px;padding:4px 10px">' + h(x.tt_chu) + '</span></div>' +
+    tdwChipTt(x) + '</div>' +
     '<div style="font-size:13.5px;color:#4a5061;line-height:1.5;margin-bottom:6px">Nhận ' + h(tdwNgay(x.nhan)) + ' · ' +
     (x.tu_lay ? 'Tự lấy tại ' + h(x.noi || 'cửa hàng') : 'Giao tới ' + h(x.noi)) +
     ' · ' + h(x.sdt) + (x.sales ? '' : ' · ' + h(x.ma)) + '</div>' + mon +
@@ -515,11 +523,10 @@ function tdwVdThan(kq, x, diem) {
     return dau + '</div><div style="font-size:14px;color:#4a5061;line-height:1.5;margin-top:6px">' + h((kq && kq.pc_loi) || 'Chưa xem được khách đã trả tiền chưa.') +
       '</div><button class="btn gh" data-tdwlai="1" style="margin-top:8px;min-height:44px">Xem lại</button>';
   }
-  var m = TDW_MAU[x.tt] || ['#f6f8fc', '#4a5061'];
   var khac = tdwCanThu(x) && kq.diem !== diem;
   var than = khac ? '<div style="font-size:14px;margin-top:8px;line-height:1.5">Khách còn trả <b>' + dqTien(x.con) + '</b>. Chọn quầy đang nhận tiền rồi thu.</div>' +
     '<button class="btn gh" data-tdwmo="1" style="margin-top:8px;min-height:48px">Chọn quầy để thu</button>' : tdwTien(x);
-  return dau + '<span style="flex:none;background:' + m[0] + ';color:' + m[1] + ';font-weight:700;font-size:13px;border-radius:999px;padding:4px 10px">' + h(x.tt_chu) + '</span></div>' +
+  return dau + tdwChipTt(x) + '</div>' +
     '<div style="font-size:14px;margin-top:6px">Tổng đơn <b>' + dqTien(x.tong) + '</b></div>' + than +
     (tdwCanThu(x) && !khac && !kq.ca_mo ? '<div style="font-size:14px;color:#93370d;background:#fef0c7;border-radius:10px;padding:9px 11px;margin-top:8px">Quầy ' + h(tdwTenDiem(kq)) + ' chưa mở ca. Mở ca ở màn Tính tiền rồi mới thu.</div>' : '');
 }
@@ -536,8 +543,8 @@ async function tdwVdNap(o, d) {
   if (!o.isConnected || luot !== o.tdwLuot) return;
   var x = tdwVdDon(kq, d.ma_don);
   ve(tdwVdThan(loi ? { pc_loi: loi } : kq, x, diem));
-  /* Dòng Thu hộ (COD) ở trên là số lúc đồng bộ, khối này đọc ngay lúc này: bỏ dòng cũ để không có hai số. */
-  var cu = x && document.querySelector('[data-vdcod]');
+  /* Dòng Thu hộ (COD) ở trên là số lúc đồng bộ. Chỉ bỏ dòng đó khi khối này đã đọc được số còn nợ ngay lúc này. */
+  var cu = x && x.con_them != null && document.querySelector('[data-vdcod]');
   if (cu) cu.style.display = 'none';
   var lai = function () { tdwVdNap(o, d); };
   o.onclick = function (e) {

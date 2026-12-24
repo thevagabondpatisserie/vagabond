@@ -3502,7 +3502,7 @@ Khách đặt với Sales rồi trả tiền mặt hoặc quẹt thẻ ở quầ
 - Chip [[Sales ghi trả]]: chỉ bấm [[Quầy đã nhận ...]] khi chính quầy đã cầm khoản đó.
 - Khách cọc trước: quầy thu phần còn lại, Sales chọn phương thức trên hoá đơn.
 - Số còn thu trên Pancake không tự đổi. Nhân viên giao hàng thu theo màn Vận đơn, đã trừ khoản quầy thu.
-- Khách đặt thêm sau khi quầy thu: Vận đơn hiện đúng phần còn thiếu.
+- Khách đặt thêm sau khi quầy thu: khối ghi Còn thiếu và số còn trả thêm. Báo Sales ghi phần đó trên hoá đơn.
 - Máy báo Pancake chưa trả dữ liệu: chờ một phút rồi xem lại.
 
 ## Cà thẻ tại quầy cho bill còn nợ

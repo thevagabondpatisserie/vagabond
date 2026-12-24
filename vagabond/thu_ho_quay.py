@@ -387,13 +387,13 @@ def _khoang_loc(khoang):
 
 
 def _tim_ma(tim):
-	"""Chữ tìm là mã đơn web (DW-2612-09565) hay số đơn Pancake (99976): tìm cả
-	ngoài khoảng ngày đang chọn. Không phải mã thì rỗng."""
+	"""Chữ tìm là mã đơn web (DW-2612-09565), số đơn Pancake (99976) hay mã sổ đơn ERP
+	(VGB2612E0001, v1018): tìm cả ngoài khoảng ngày đang chọn. Không phải mã thì rỗng."""
 	t = str(tim or "").strip().upper()
 	ten = ttt.ten_dw(re.sub(r"[^A-Z0-9]", "", t)) if t.startswith("DW") else ""
 	if ten:
 		return {"name": ten}
-	if re.fullmatch(r"[0-9]{5,7}", t):
+	if _ma_pancake(t):
 		return {"pancake_display_id": t}
 	return None
 
@@ -404,6 +404,14 @@ def _ma_pancake(tim):
 
 	t = str(tim or "").strip().upper()
 	return t if re.fullmatch(r"[0-9]{5,7}", t) or cua_don.la_ma(t) else ""
+
+
+def con_them(x, con_that):
+	"""Phần khách còn nợ mà số `con` trên màn chưa gồm: đơn tăng tiền sau khi quầy thu, sau khi khách trả online.
+	`con_that` là số Vận đơn tính ngay lúc này, None là chưa biết. THUẦN."""
+	if con_that is None:
+		return None
+	return 0 if x.get("tt") == TT_HUY else int(round(max(0.0, _so(con_that) - _so(x.get("con")))))
 
 
 def _anh_mon(cac_ma):
@@ -441,6 +449,12 @@ def danh_sach(diem=None, khoang="dat1", tim=""):
 
 		pc, pc_loi = ([], "") if (ma_pc and the) else thu_ho_pancake.dong_man(khoang, ma_pc)
 	the = sorted(the + pc, key=lambda x: x["luc"], reverse=True)
+	if ma_pc:
+		# Tìm đúng một đơn (vận đơn khách tự lấy, ô tìm mã): đọc lại số còn nợ theo đơn lúc này.
+		from vagabond import van_don
+
+		for x in the:
+			x["con_them"] = con_them(x, van_don.con_phai_thu_luc_nay(x["pc"] or ma_pc))
 	return {"ds": the, "pc_loi": pc_loi, "diem": diem, "cac_diem": cac, "khoang": khoang, "ca_mo": 1 if (diem and _ca_mo(diem)) else 0,
 		"pt": [{"ten": d["ten"], "can_ma": 1 if (d["ten"] != TIEN_MAT and d.get("mau")) else 0,
 			"nhan": d.get("nhan") or "", "vd": d.get("vd") or "", "lg": d.get("lg") or ""}

@@ -1052,6 +1052,18 @@ def _thu_theo_hoa_don(o, si, pid):
 	return con
 
 
+def con_phai_thu_luc_nay(pid):
+	"""Khach con phai tra bao nhieu theo don NGAY LUC NAY, cung mot phep voi nhip dong bo. Cho man Thu tai quay
+	(v1018): don tang tien sau khi quay thu hay sau khi khach tra online thi van con phan phai thu. None khi
+	khong doc du o tien cua dung don do."""
+	pid = str(pid or "").strip().upper()
+	o = _don_pancake(pid) if pid else {}
+	if str(o.get("id") or "").upper() != pid or not all(_o_tien(o)):
+		return None
+	si = frappe.db.get_value("Sales Invoice", {"custom_pancake_id": pid, "docstatus": ["<", 2]}, COT_HOA_DON_THU, as_dict=True)
+	return _thu_khi_giao(o, si, _quay_da_thu([o]).get(pid), _web_da_tra([o]).get(pid, 0))
+
+
 def _thu_don_moi(o, si, thu, web):
 	"""Van don moi khong co so cu de giu: khong biet khach no bao nhieu thi hoan toi nhip sau, khong ghi 0."""
 	con = _thu_khi_giao(o, si, thu, web)
