@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1005
+- Xem lại tin Zalo trong Chuông thông báo
+Mới: Bot Zalo hết hạn mức tháng thì tin nhóm chuyển sang thông báo đẩy và chuông trong app; giám đốc được báo trước khi gần hết. | Xem lại tin Zalo trong Chuông thông báo
+
 ## v1002
 - Tờ giấy Hướng dẫn chế biến
 - Soạn hướng dẫn chế biến

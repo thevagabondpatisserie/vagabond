@@ -112,6 +112,8 @@ def gop_tin(dong, da_xem=None):
 import frappe
 from frappe.utils import add_days, now_datetime
 
+from vagabond import han_muc_bot
+
 
 def _phong_ban(user):
 	from vagabond import nguoi_dung
@@ -135,14 +137,16 @@ def _doc_tin(ma, gioi_han=0, sau=None, truoc=None, den=None):
 	if not ma:
 		return []
 	moc = str(add_days(now_datetime(), -SO_NGAY))
-	dk = [["ma_tin", "in", ma], ["trang_thai", "in", list(DA_GUI)], ["luc_gui", ">=", moc]]
+	dk = [["ma_tin", "in", ma], ["luc_gui", ">=", moc]]
 	if sau:
 		dk.append(["luc_gui", ">", str(sau)])
 	if truoc:
 		dk.append(["luc_gui", "<", str(truoc)])
 	if den:
 		dk.append(["luc_gui", "<=", str(den)])
-	return frappe.get_all("Vagabond Tin Kenh", filters=dk,
+	# v1005: tin Zalo từ chối vì bot hết hạn mức tháng thì chuông là nơi duy nhất còn đọc được.
+	hien = [["trang_thai", "in", list(DA_GUI)], ["loi", "like", han_muc_bot.LOI_HET + "%"]]
+	return frappe.get_all("Vagabond Tin Kenh", filters=dk, or_filters=hien,
 		fields=["name", "ma_tin", "noi_dung", "luc_gui as luc"], order_by="luc_gui desc",
 		limit_page_length=gioi_han)
 

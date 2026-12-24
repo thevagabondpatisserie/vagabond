@@ -635,8 +635,8 @@ Chuông gộp hai thứ: tin Zalo đã gửi cho bộ phận của bạn, và Vi
 **Lưu ý**
 - Mở thẻ Thông báo là đã đọc tới tin mới nhất đang hiện. Tin tới sau vẫn là tin mới.
 - Tin theo phòng ban: bếp thấy tin Bếp; Kế toán thấy tin Hoá đơn, kế toán; Thu mua và Kho thấy tin của nhau; Sales, thu ngân, pha chế, Marketing thấy tin Bán hàng, cửa hàng; Vận hành thấy Bán hàng và Kho. Ban giám đốc thấy mọi tin.
-- Chỉ hiện tin đã gửi thật. Tin chờ, lỗi, hay việc đã xong trước giờ gửi không hiện.
-- Chuông không gửi tin mới, chỉ cho xem lại tin Zalo đã gửi.
+- Chỉ hiện tin đã gửi thật, và tin Zalo không nhận vì bot hết hạn mức tháng. Tin chờ, lỗi khác, việc đã xong trước giờ gửi không hiện.
+- Bot hết hạn mức thì tin nhóm bắn thông báo đẩy cho người của bộ phận đã bật thông báo trong app. Giám đốc được báo trước khi bot dùng tới 80% và 95%.
 
 ## Tin Zalo máy tự gửi buổi sáng
 Từ khoá: tin Zalo buổi sáng, tin 7 giờ, tin 8 giờ, lịch tin Zalo, giờ gửi tin, lô sắp hết hạn, tồn âm, đơn mua trễ hẹn
