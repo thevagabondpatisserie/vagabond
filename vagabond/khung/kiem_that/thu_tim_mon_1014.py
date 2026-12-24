@@ -54,6 +54,12 @@ def _tim_mon_1014():
 	b = _mon("Pistachio paste %s" % la_)
 	c = _mon("Pistachio sponge %s cuộn" % la_, include_item_in_manufacturing=0)
 	loc = {"include_item_in_manufacturing": 1, "is_fixed_asset": 0}
+	# Chẩn đoán: hàm gốc ERPNext của bảng công thức thấy mã của ca với một chữ không.
+	from erpnext.manufacturing.doctype.bom.bom import item_query as goc_bom
+	thay = goc_bom("Item", la_, "name", 0, 20, dict(loc))
+	la("gốc công thức thấy mã (chẩn đoán, trường tìm %s)" % frappe.get_meta("Item").get_search_fields(),
+		sorted(r[0] for r in thay or []), sorted([a.name, b.name]))
+	la("qua ô chọn một chữ", _tim(la_, BOM_Q, loc), sorted([a.name, b.name]))
 	la("công thức: chữ cách nhau", _tim("%s spo" % la_, BOM_Q, loc), [a.name])
 	la("công thức: chính tả cũ + chữ sau", _tim("pitaschio %s s" % la_, BOM_Q, loc), [a.name])
 	la("công thức: bộ lọc loại mã không dùng trong sản xuất", c.name in _tim("sponge %s" % la_, BOM_Q, loc), False)
