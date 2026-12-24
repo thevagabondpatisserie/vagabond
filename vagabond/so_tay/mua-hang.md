@@ -457,7 +457,7 @@ Lập đơn mua mà dòng nào để giá 0 đ thì lúc lưu hệ thống đi�
 - Ưu tiên giá của đúng nhà cung cấp, chưa có thì lấy nhà khác, trong một năm gần đây.
 - Hàng mẫu, hàng không tính tiền: tích Hàng tặng, hoặc sửa lại 0 rồi lưu lần nữa thì giữ 0.
 - Món chưa mua lần nào, hoặc giá lần trước lệch từ 10 lần so với Bảng giá mua thì để 0 và nhắc điền tay.
-- Đơn ngoại tệ không điền tự động.
+- Đơn ngoại tệ, đơn dùng thuế đã gồm trong giá: không điền tự động, điền tay.
 
 ## Lập đơn mua hàng trên Desk từ phiếu yêu cầu đã duyệt
 Từ khoá: đơn mua hàng, đơn đặt hàng, PO, DMH, lên đơn, tạo đơn mua, đặt nhà cung cấp, gửi đơn cho nhà cung cấp, purchase order, create purchase order

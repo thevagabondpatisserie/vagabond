@@ -160,11 +160,13 @@ class _Don(frappe._dict):
 		self.setdefault("vet", []).append(chu)
 
 
-def _chay(don, he_so=1):
+def _chay(don, mau=None):
 	tin = []
 	lan = [{"ncc": "A", "ngay": "2026-12-01", "luc": "1", "hd": "HD-GIA", "gia": 25.5}]
 	from vagabond import gia_mua
 	with patch.object(frappe, "get_cached_value", side_effect=lambda dt, n, f: {"default_currency": "VND", "stock_uom": "Gram"}.get(f, "Bột giả"), create=True), \
+			patch.object(frappe.db, "get_value", side_effect=lambda dt, *a, **k: "MAU" if mau is not None else None), \
+			patch.object(frappe, "get_all", side_effect=lambda dt, **k: mau or []), \
 			patch.object(gd, "_lan_mua", side_effect=lambda ma, cty: {m: lan for m in ma if m != "MOI"}) as doc_hd, \
 			patch.object(gia_mua, "gia_kho", return_value={}), \
 			patch.object(frappe, "msgprint", side_effect=lambda c, **k: tin.append(c), create=True):
@@ -190,6 +192,21 @@ def _hook():
 	dong = [_d(name="r1"), _d(name="r2"), _d(name="r3")]
 	_chay(_Don(dong, truoc=cu))
 	la("dòng cũ người lập để 0: giữ 0; dòng đổi món, dòng thêm: điền", [r.rate for r in dong], [0, 25500, 25500])
+
+
+@ca("v1028 (Codex #1008) đơn mua dùng thuế đã gồm trong giá: không điền giá trước thuế vào, nhắc người lập; thuế cộng ngoài thì điền")
+def _gom_thue():
+	co, khong = [_d(included_in_print_rate=0), _d(included_in_print_rate=1)], [_d(included_in_print_rate=0)]
+	for ten, k, mau in (("dòng thuế trên đơn", {"taxes": co}, None), ("bảng thuế trống, lấy từ mẫu", {}, co),
+			("mẫu ghi trên đơn", {"taxes_and_charges": "MAU"}, co)):
+		don = _Don([_d()], **k)
+		tin, n = _chay(don, mau)
+		la("%s: để 0, không đọc hoá đơn" % ten, (don["items"][0].rate, n), (0, 0))
+		dung("%s: nói lý do" % ten, "đã gồm trong giá" in tin[0] and "giá tạm" not in tin[0])
+	for ten, k, mau in (("dòng thuế cộng ngoài", {"taxes": khong}, co), ("mẫu cộng ngoài", {}, khong)):
+		don = _Don([_d()], **k)
+		_chay(don, mau)
+		la("%s: điền" % ten, don["items"][0].rate, 25500)
 
 
 @ca("v1028 đơn mua KHÔNG đụng: đơn đã xác nhận, đơn ngoại tệ, đơn gia công; đơn đủ giá thì không đọc hoá đơn")

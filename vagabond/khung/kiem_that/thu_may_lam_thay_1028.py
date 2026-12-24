@@ -107,8 +107,10 @@ def _mon():
 		"uoms": [{"uom": "Gram", "conversion_factor": 1}, {"uom": "Kg", "conversion_factor": 1000}]})).name
 
 
-def _don(ncc, dong):
+def _don(ncc, dong, thue=()):
 	d = frappe.new_doc("Purchase Order")
+	for x in thue:
+		d.append("taxes", x)
 	d.company, d.supplier, d.transaction_date, d.schedule_date = cong_ty(), ncc, today(), today()
 	for x in dong:
 		d.append("items", dict({"qty": 2, "warehouse": nen.mot_kho(cong_ty()), "schedule_date": today()}, **x))
@@ -146,3 +148,12 @@ def _don_mua():
 	po.save(ignore_permissions=True)
 	po.reload()
 	la("dòng thêm sau, theo Gram: điền", flt(po.items[-1].rate), 42.0)
+	# Codex #1008: thuế đã gồm trong giá thì giá trước thuế không được đi vào ô giá; thuế cộng ngoài thì tiền hàng giữ đủ.
+	cha = frappe.db.get_value("Account", {"company": cong_ty(), "is_group": 1, "root_type": "Liability", "parent_account": ["is", "set"]}, "name")
+	tk = _luu(frappe.get_doc({"doctype": "Account", "company": cong_ty(), "parent_account": cha, "is_group": 0, "account_type": "Tax",
+		"account_name": "Thuế thử 1028 " + frappe.generate_hash(length=6)})).name
+	for gom, gia in ((1, 0.0), (0, 42000.0)):
+		po = _don(ncc, [{"item_code": ma, "uom": "Kg", "conversion_factor": 1000, "rate": 0}], thue=[{"charge_type": "On Net Total",
+			"account_head": tk, "description": "Thuế thử", "rate": 8, "included_in_print_rate": gom, "category": "Total", "add_deduct_tax": "Add"}])
+		po.reload()
+		la("thuế đã gồm trong giá = %d: giá dòng và tiền hàng trước thuế" % gom, (flt(po.items[0].rate), flt(po.net_total)), (gia, gia * 2))

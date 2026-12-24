@@ -16,8 +16,10 @@ KHÔNG điền, để nguyên 0 đ:
     thì hệ thống không điền lại;
   - giá lần trước lệch từ 10 lần so với giá mua đang khai: một trong hai đang
     sai đơn vị (giá cả gói ghi thành giá một gram), phải có người xem;
-  - món chưa mua lần nào trong một năm.
-Hai trường hợp cuối thì nhắc người lập. Không chặn lưu đơn.
+  - món chưa mua lần nào trong một năm;
+  - thuế của đơn đã gồm trong giá (Codex #1008): giá trên hoá đơn trước là giá
+    trước thuế, điền vào ô giá đã gồm thuế thì tiền hàng bị hụt mất phần thuế.
+Ba trường hợp cuối thì nhắc người lập. Không chặn lưu đơn.
 """
 
 import frappe
@@ -66,6 +68,11 @@ def tinh(lan, gia_khai, he_so):
 	return gia * he_so, ""
 
 
+def gia_gom_thue(dong_thue):
+	"""Đơn có dòng thuế nào khai "đã gồm trong giá" không. THUẦN."""
+	return any(cint(t.get("included_in_print_rate")) for t in dong_thue or [])
+
+
 def _so(v):
 	v = flt(v, 2)
 	chu = "{:,.2f}".format(v).rstrip("0").rstrip(".")
@@ -87,6 +94,17 @@ def _lan_mua(ma, cong_ty):
 		ra.setdefault(r.item_code, []).append({"ncc": r.supplier, "ngay": r.posting_date, "luc": r.creation,
 			"hd": r.parent, "gia": flt(r.base_net_amount) / flt(r.stock_qty)})
 	return ra
+
+
+def _dong_thue(doc):
+	"""Dòng thuế đơn SẼ dùng. Bảng thuế còn trống thì ERPNext điền sau hook này, từ mẫu
+	trên đơn hoặc mẫu mặc định của công ty (AccountsController.set_taxes), nên đọc trước mẫu đó."""
+	if doc.get("taxes"):
+		return doc.get("taxes")
+	mau = doc.get("taxes_and_charges") or frappe.db.get_value("Purchase Taxes and Charges Template",
+		{"is_default": 1, "company": doc.company}, "name")
+	return frappe.get_all("Purchase Taxes and Charges", filters={"parenttype": "Purchase Taxes and Charges Template",
+		"parent": mau}, fields=["included_in_print_rate"]) if mau else []
 
 
 def _he_so(r):
@@ -114,10 +132,14 @@ def dien_gia_trong(doc, method=None):
 	from vagabond import gia_mua
 
 	ma = sorted({r.item_code for r in dong})
-	lan, khai = _lan_mua(ma, doc.company), gia_mua.gia_kho(ma)
+	gom_thue = gia_gom_thue(_dong_thue(doc))
+	lan, khai = ({}, {}) if gom_thue else (_lan_mua(ma, doc.company), gia_mua.gia_kho(ma))
 	da, chua = [], []
 	for r in dong:
 		ten = r.get("item_name") or frappe.get_cached_value("Item", r.item_code, "item_name") or r.item_code
+		if gom_thue:
+			chua.append("%s: đơn đang dùng thuế đã gồm trong giá, điền giá đã gồm thuế." % ten)
+			continue
 		l = chon_lan(lan.get(r.item_code), doc.get("supplier"))
 		gia, vi_sao = tinh(l, (khai.get(r.item_code) or {}).get("gia"), _he_so(r))
 		if gia is None:
