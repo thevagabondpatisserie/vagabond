@@ -5129,7 +5129,7 @@ async function scrHdGhiSo(name) {
     if (sl === null) return;
     var gia = await hoiNhap('Đơn giá (đồng):', '0');
     if (gia === null) return;
-    var vat = await hoiNhap('Thuế suất VAT (%):', '8');
+    var vat = await hoiNhap('Thuế suất VAT (%):', String(g.thue_mac_dinh || 8));
     if (vat === null) return;
     hdGsDong.push({
       ma_mon: '', ten_mon: String(ten).trim(), dvt: '',

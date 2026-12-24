@@ -74,7 +74,7 @@ def _truong_tu_them():
 	# v674: mục Chi phí quảng cáo Meta, neo sau ô Phiên bản Graph API.
 	from vagabond import quang_cao_meta
 	# v762: Gửi đơn thật về Meta (sau Chi phí quảng cáo Meta), mã sửa ngân sách (sau nó).
-	from vagabond import meta_don_that, quang_cao_meta_gio
+	from vagabond import meta_don_that, quang_cao_meta_gio, thue_ban_ra
 	# v684: mã mẫu ZNS xác nhận đơn đặt bánh trên web, neo sau mã mẫu OTP.
 	from vagabond import tin_xac_nhan_don
 	# v805: bản tin sáng Telegram cho giám đốc, sau mã sửa ngân sách.
@@ -84,7 +84,7 @@ def _truong_tu_them():
 
 	ra = []
 	for m in (o_cai_dat, tai_khoan, hach_toan_kho, minvoice_tep, sepay, qua_tang_hoa_don, tra_truoc_khach, thanh_toan_web,
-			gioi_thieu, don_quay, do_luong_ga, goi_y_mua, quang_cao_meta, meta_don_that, quang_cao_meta_gio, tin_xac_nhan_don,
+			gioi_thieu, don_quay, do_luong_ga, goi_y_mua, quang_cao_meta, meta_don_that, quang_cao_meta_gio, thue_ban_ra, tin_xac_nhan_don,
 			bao_cao_sang_meta, co_hoi):
 		for f in m.TRUONG_MOI.get("Vagabond Settings", []):
 			ra.append(dict(f))
@@ -224,7 +224,7 @@ def _():
 			co.add(ten[:-3])
 	la("các module khai trường tự thêm", sorted(co),
 		sorted(["o_cai_dat", "tai_khoan", "hach_toan_kho", "minvoice_tep", "sepay", "qua_tang_hoa_don",
-			"tra_truoc_khach", "thanh_toan_web", "gioi_thieu", "don_quay", "do_luong_ga", "goi_y_mua", "quang_cao_meta", "meta_don_that", "quang_cao_meta_gio",
+			"tra_truoc_khach", "thanh_toan_web", "gioi_thieu", "don_quay", "do_luong_ga", "goi_y_mua", "quang_cao_meta", "meta_don_that", "quang_cao_meta_gio", "thue_ban_ra",
 			"tin_xac_nhan_don", "bao_cao_sang_meta", "co_hoi"]))
 
 

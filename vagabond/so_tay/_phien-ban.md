@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1028
+- Đổi thuế 8% sang 10% và ký hiệu hoá đơn sang năm mới
+Mới: Đơn bán từ 01/01/2027 máy tự tính thuế 10% và dùng ký hiệu hoá đơn của năm 2027, khách vẫn trả đúng giá cũ. Đơn bán tới hết 31/12/2026 giữ 8% dù xuất hoá đơn trễ. | Đổi thuế 8% sang 10% và ký hiệu hoá đơn sang năm mới
+Việc Kế toán / Thu mua: Trước 01/01, mở Cài đặt cuối ngày bấm Kiểm dải mới trên m-invoice. Dải năm 2027 chưa mở thì liên hệ m-invoice mở ngay. | Đổi thuế 8% sang 10% và ký hiệu hoá đơn sang năm mới
+Việc Sales / Quầy: Báo giá, hợp đồng tính giá chưa thuế cho tiệc từ 01/01/2027 phải để thuế 10%, tổng tiền khách trả sẽ tăng. Báo khách trước khi ký. | Đổi thuế 8% sang 10% và ký hiệu hoá đơn sang năm mới
+
 ## v1027
 - Hộp, túi trong công thức bánh trừ ở kho nhận bánh
 Mới: Bánh nhập thẳng kho Sales thì hộp, túi trong công thức trừ ở kho Sales lúc Bếp hoàn tất lệnh, Bếp không phải xoá tay dòng bao bì. | Hộp, túi trong công thức bánh trừ ở kho nhận bánh

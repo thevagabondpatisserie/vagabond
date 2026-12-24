@@ -7,8 +7,8 @@ Can thiệp tại dòng hàng, giữ validation và ghi sổ chuẩn của Sales
 from copy import deepcopy
 import frappe
 from frappe.utils import flt
-from erpnext.controllers.taxes_and_totals import calculate_taxes_and_totals
 from vagabond.thue_vnd import tinh_dong, doc_dong
+from vagabond.tinh_thue_ban_ra import TinhThueBanRa
 
 
 def nap_mau_thue(doc):
@@ -104,7 +104,7 @@ def do_chinh_xac(doc):
                 d._precision['main'][ten] = 0
 
 
-class ThueVnd(calculate_taxes_and_totals):
+class ThueVnd(TinhThueBanRa):
     def calculate_item_values(self):
         super().calculate_item_values()
         if not self.discount_amount_applied:

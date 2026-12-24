@@ -192,6 +192,12 @@
   hỏi "quầy đã thu đơn này chưa" gọi `thu_ho_quay.da_thu_theo_don`; đơn
   tăng tiền sau khi thu thì khách còn nợ phần thêm (`con_sau_quay`), không coi là đã trả đủ. Ca chốt: `thu_ho_pancake_1004`.
 
+- **QT-42. Thuế bán ra theo ngày bán, ký hiệu theo ngày lập hoá đơn; thuế lên 10% thì giữ nguyên giá bán.** Anh Việt
+  chốt giữ giá 24/12/2026, v1024. Mẫu thuế món giữ 8%, không ai sửa tay lúc giao năm: máy đổi 8 thành 10 khi
+  tính, theo ngày bán (phiếu đặt theo ngày giao). Trả hàng và điều chỉnh theo thuế tờ gốc; tờ đã ghi sổ đứng yên.
+  Có văn bản gia hạn thì đổi ô Thuế 8% áp dụng đến hết ngày ở Cài đặt cuối ngày. Gói gửi m-invoice chỉ đổi mức ở
+  `minvoice_an_toan.chuan_goi`, theo chứng từ. Một nguồn: `thue_ban_ra.py`; ca chốt `thu_thue_ky_hieu_1020` (hai tầng).
+
 ---
 
 ## Bỏ Pancake, đơn nằm ở sổ đơn ERP (anh Việt 22/12/2026, v965)

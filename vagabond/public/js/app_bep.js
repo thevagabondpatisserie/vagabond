@@ -19356,7 +19356,7 @@ async function dsvVeThayThe(siName) {
   } else if (r.sua_duoc) {
     h_ += '<div style="display:flex;flex-direction:column;gap:6px;margin-top:9px">'
       + '<input id="ttSo" placeholder="Số HĐĐT thay thế, chép từ M-Invoice" style="' + xin + '">'
-      + '<input id="ttKh" placeholder="Ký hiệu tờ mới, ví dụ 1C26MPV (để trống cũng được)" style="' + xin + '">'
+      + '<input id="ttKh" placeholder="Ký hiệu tờ mới, ví dụ 1C27MPV (để trống cũng được)" style="' + xin + '">'
       + '<textarea id="ttLy" rows="2" placeholder="Lý do phải thay thế, ví dụ: tên người mua bị thiếu" style="' + xin + '">' + esc(r.ly_do || '') + '</textarea>'
       + '<button class="btn" id="ttLuu">Ghi nhận hoá đơn thay thế</button></div>';
   } else {
@@ -29635,7 +29635,7 @@ async function scrHdGhiSo(name) {
     if (sl === null) return;
     var gia = await hoiNhap('Đơn giá (đồng):', '0');
     if (gia === null) return;
-    var vat = await hoiNhap('Thuế suất VAT (%):', '8');
+    var vat = await hoiNhap('Thuế suất VAT (%):', String(g.thue_mac_dinh || 8));
     if (vat === null) return;
     hdGsDong.push({
       ma_mon: '', ten_mon: String(ten).trim(), dvt: '',
@@ -31090,7 +31090,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1027';
+var APPVER = '1028';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -39087,7 +39087,7 @@ Ba buoc chay LIEN NHAU trong mot lan: ghi so, phat hanh hoa don dien tu, roi
 ky. Mac dinh 23:00 de xong truoc 23h30 - chi Dung so xuat sat 24h, lo nghen
 mang la to hoa don lot sang ngay hom sau, sai luat ke toan. */
 
-var cdData = null, cdGhiSo = [], cdHddt = [], cdBat = 1, cdGio = '23:00';
+var cdData = null, cdGhiSo = [], cdHddt = [], cdBat = 1, cdGio = '23:00', cdThue = '', cdKyHieu = '';
 
 async function scrCaiDatCuoiNgay() {
   frame('Cuối ngày', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc cấu hình...</div></div>');
@@ -39100,26 +39100,28 @@ async function scrCaiDatCuoiNgay() {
   cdGio = cdData.gio || '23:00';
   cdGhiSo = (cdData.diem || []).filter(function (d) { return d.ghi_so; }).map(function (d) { return d.ma; });
   cdHddt = (cdData.diem || []).filter(function (d) { return d.hddt; }).map(function (d) { return d.ma; });
+  cdThue = (cdData.thue || {}).den || '';
+  cdKyHieu = '';
   cdVe();
 }
 
 function cdVe() {
   var html = '<div class="card" style="padding:13px 14px">' +
-    '<div style="font-size:12px;color:#98a2b3">CHUỖI CUỐI NGÀY</div>' +
+    '<div style="font-size:13px;color:#667085">CHUỖI CUỐI NGÀY</div>' +
     '<div style="font-size:14px;color:#374151;line-height:1.6;margin-top:4px">' +
     'Mỗi ngày một lần, máy chạy liền ba bước: <b>ghi sổ</b> hoá đơn còn nháp, <b>phát hành</b> hoá đơn điện tử, rồi <b>ký</b>. ' +
     'Đặt 23:00 thì cả ba xong trước 23h30, không lo nghẽn mạng làm hoá đơn lọt sang ngày hôm sau.</div></div>';
 
   html += '<div class="card" style="padding:11px 12px">' + kmHangChip(
     posChipNut('data-cdbat="1"', cdBat ? '● Đang bật' : '○ Đang tắt', !!cdBat)) +
-    '<div style="font-size:11.5px;color:#98a2b3;margin-top:7px">Tắt thì không có gì tự chạy, kế toán ghi sổ và xuất hoá đơn bằng tay như cũ.</div></div>';
+    '<div style="font-size:13px;color:#667085;margin-top:7px">Tắt thì không có gì tự chạy, kế toán ghi sổ và xuất hoá đơn bằng tay như cũ.</div></div>';
 
   html += '<div class="sec">Giờ chạy</div><div class="card" style="padding:11px 12px">' +
     kmHangChip(['22:00', '22:30', '23:00', '23:15'].map(function (g) {
       return posChipNut('data-cdgio="' + g + '"', g, cdGio === g);
     }).join('')) +
     '<div style="display:flex;gap:8px;align-items:center;margin-top:9px">' +
-    '<span style="font-size:12.5px;color:#6b7280">Giờ khác:</span>' +
+    '<span style="font-size:13px;color:#6b7280">Giờ khác:</span>' +
     '<input class="tin" id="cdGioTay" type="time" value="' + h(cdGio) + '" style="flex:1;max-width:170px"></div></div>';
 
   html += '<div class="sec">Tự ghi sổ hoá đơn còn nháp</div><div class="card">' +
@@ -39135,8 +39137,10 @@ function cdVe() {
       var on = cdHddt.indexOf(d.ma) >= 0;
       return cdDong('cdhd', d, on, 'Nguồn đơn: ' + h((d.nguon || []).join(', ')));
     }).join('') + '</div>' +
-    '<div style="font-size:11.5px;color:#98a2b3;padding:2px 14px 8px;line-height:1.6">' +
+    '<div style="font-size:13px;color:#475467;padding:2px 14px 8px;line-height:1.6">' +
     'Chỉ hoá đơn <b>đã ghi sổ</b> mới được phát hành. Điểm bán nào chưa bật thì hoá đơn nằm yên trong hệ thống, không sang cơ quan thuế.</div>';
+
+  html += cdThueVe();
 
   // Cong tac goc nam ben m-invoice. Hai noi bat tat khac nhau chinh la cai
   // da gay ra vu 37 hoa don hom 10/08, nen o day phai noi thang trang thai
@@ -39144,7 +39148,7 @@ function cdVe() {
   if (!cdData.bat_hddt_chung || !cdData.bat_ky_chung) {
     html += '<div class="card" style="padding:12px 14px;background:#fff7ed;border:1px solid #fed7aa">' +
       '<b style="font-size:13.5px;color:#9a3412">Khoá gốc bên m-invoice đang chặn</b>' +
-      '<div style="font-size:12.5px;color:#7c2d12;line-height:1.6;margin-top:3px">' +
+      '<div style="font-size:13px;color:#7c2d12;line-height:1.6;margin-top:3px">' +
       (!cdData.bat_hddt_chung
         ? 'Cấu hình m-invoice đang tắt phát hành, nên dù bật ở đây máy vẫn không đẩy hoá đơn nào sang cơ quan thuế.'
         : 'Cấu hình m-invoice đang tắt ký hàng loạt, nên hoá đơn sẽ phát hành rồi nằm ở trạng thái Chờ ký.') +
@@ -39173,7 +39177,7 @@ function cdVe() {
      khong tu go co doi chieu khi chua hoi m-invoice. */
   html += '<div class="sec">Hoá đơn ngày cũ chưa xuất được</div><div class="card" style="padding:12px 14px">' +
     '<div style="font-size:13px;color:#374151;line-height:1.6">Tờ đã ghi sổ mà đêm đó không lên được m-invoice. Chọn ngày bán rồi bấm xem. Máy chỉ giữ đúng ngày bán khi còn trong hạn ký, gửi và cửa m-invoice còn mở; nếu quá hạn thì kéo ngày lập sang hôm nay, sổ vẫn giữ ngày bán. Tờ đang chờ mang chip <b>Hoá đơn chờ xuất cho ngày ...</b> trên màn Doanh thu và Hoá đơn hôm nay.</div>' +
-    '<div style="display:flex;gap:8px;align-items:center;margin-top:9px"><span style="font-size:12.5px;color:#6b7280">Ngày bán:</span>' +
+    '<div style="display:flex;gap:8px;align-items:center;margin-top:9px"><span style="font-size:13px;color:#6b7280">Ngày bán:</span>' +
     '<input class="tin" id="cdKeoNgay" type="date" value="' + h(cdHomQua()) + '" max="' + h(today()) + '" style="flex:1;max-width:190px"></div>' +
     '<button class="btn gh" id="cdKeo" style="margin-top:10px">🧾 Xem và xuất hoá đơn cho ngày này</button></div>';
 
@@ -39196,9 +39200,47 @@ function cdVe() {
   var og = document.getElementById('cdGioTay');
   if (og) og.onchange = function () { cdGio = og.value || cdGio; cdVe(); };
 
+  var ot = document.getElementById('cdThueDen');
+  if (ot) ot.onchange = function () { cdThue = ot.value || cdThue; cdVe(); };
+  var ok = document.getElementById('cdKyHieuKiem');
+  if (ok) ok.onclick = cdKiemKyHieu;
+
   document.getElementById('cdLuu').onclick = cdLuu;
   document.getElementById('cdChay').onclick = cdChay;
   document.getElementById('cdKeo').onclick = cdKeo;
+}
+
+/* Thuế 8% hay 10% và hai số năm trong ký hiệu hoá đơn (v1020, chị Dung 24/12/2026).
+   Máy đổi theo ngày bán; ở đây chỉ khai ngày cuối còn 8% khi có văn bản gia hạn. */
+function cdThueVe() {
+  var t = cdData.thue;
+  if (!t) return '';
+  var sau = new Date(cdThue + 'T00:00:00');
+  sau.setDate(sau.getDate() + 1);
+  var tu = cdNgayVn(sau.getFullYear() + '-' + String(sau.getMonth() + 1).padStart(2, '0') + '-' + String(sau.getDate()).padStart(2, '0'));
+  return '<div class="sec">Thuế GTGT và ký hiệu hoá đơn</div><div class="card" style="padding:12px 14px">' +
+    '<div style="font-size:13px;color:#374151;line-height:1.6">Đơn bán từ <b>' + h(tu) + '</b> máy tự tính thuế <b>10%</b>, đơn bán trước đó vẫn <b>8%</b> dù ghi sổ hay xuất hoá đơn trễ. Giá bán đã gồm thuế nên khách trả số tiền cũ. Không cần sửa mẫu thuế từng món.</div>' +
+    '<label for="cdThueDen" style="display:block;font-size:13px;color:#6b7280;margin-top:10px">Thuế 8% áp dụng đến hết ngày</label>' +
+    '<input class="tin" id="cdThueDen" type="date" min="2026-12-31" value="' + h(cdThue) + '" style="width:100%;max-width:220px;min-height:44px;margin-top:4px">' +
+    '<div style="font-size:13px;color:#6b7280;margin-top:6px;line-height:1.6">Chỉ đổi khi có văn bản gia hạn, rồi bấm Lưu cấu hình.</div>' +
+    (t.ky_nay ? '<div style="font-size:13px;color:#374151;line-height:1.6;margin-top:10px;padding-top:10px;border-top:1px solid #f2f4f7">Ký hiệu hoá đơn hôm nay là <b>' + h(t.ky_nay) + '</b>. Hoá đơn lập từ 01/01/' + h(t.nam_sau) + ' máy tự dùng <b>' + h(t.ky_sau) + '</b>. Dải mới phải được mở sẵn trên m-invoice.</div>' +
+      '<div id="cdKyHieuKq" style="font-size:13px;line-height:1.6">' + cdKyHieu + '</div>' +
+      '<button class="btn gh" id="cdKyHieuKiem" style="margin-top:10px">Kiểm dải mới trên m-invoice</button>' : '') +
+    '</div>';
+}
+
+async function cdKiemKyHieu() {
+  busy(true);
+  var r;
+  try { r = await api('vagabond.ban_hang.kiem_ky_hieu_hddt', {}); }
+  catch (e) { busy(false); return baoTin((e && e.message) || 'Chưa kiểm được, thử lại sau.'); }
+  busy(false);
+  function dong(ky, co) {
+    return '<div style="margin-top:6px;color:' + (co ? '#0f766e' : '#b42318') + '"><b>' + h(ky) + '</b>: ' +
+      (co ? 'đã mở trên m-invoice.' : 'chưa mở trên m-invoice. Kế toán liên hệ m-invoice mở dải này trước ngày dùng.') + '</div>';
+  }
+  cdKyHieu = dong(r.ky_nay, r.co_nay) + dong(r.ky_sau, r.co_sau);
+  cdVe();
 }
 
 function cdHomQua() {
@@ -39265,8 +39307,8 @@ function cdDong(thuoc, d, on, mo) {
     '<div style="width:44px;height:26px;border-radius:99px;background:' + (on ? '#0d9488' : '#d5d9e0') + ';position:relative;flex:none;transition:background .15s">' +
     '<div style="position:absolute;top:3px;left:' + (on ? '21px' : '3px') + ';width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s"></div></div>' +
     '<div style="flex:1;min-width:0"><b style="font-size:14.5px">' + h(d.ten) + '</b>' +
-    '<div style="font-size:11.5px;color:#98a2b3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + mo + '</div></div>' +
-    '<span style="font-size:12.5px;font-weight:700;color:' + (on ? '#0f766e' : '#a0a6b4') + '">' + (on ? 'BẬT' : 'TẮT') + '</span></div>';
+    '<div style="font-size:13px;color:#667085;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + mo + '</div></div>' +
+    '<span style="font-size:13px;font-weight:700;color:' + (on ? '#0f766e' : '#a0a6b4') + '">' + (on ? 'BẬT' : 'TẮT') + '</span></div>';
 }
 
 function cdBoThem(ds, ma) {
@@ -39275,10 +39317,13 @@ function cdBoThem(ds, ma) {
 }
 
 async function cdLuu() {
+  var cu = (cdData.thue || {}).den || '';
+  if (cdThue !== cu && !await xacNhan('Đổi ngày hết thuế 8% từ ' + cdNgayVn(cu) + ' sang ' + cdNgayVn(cdThue) + '?\n\nĐơn bán tới hết ngày này tính 8%, sau đó 10%. Hoá đơn đã ghi sổ không đổi.')) return;
   busy(true);
   try {
     cdData = await api('vagabond.ban_hang.luu_cai_dat_cuoi_ngay', {
-      bat: cdBat, gio: cdGio, ghi_so: JSON.stringify(cdGhiSo), hddt: JSON.stringify(cdHddt)
+      bat: cdBat, gio: cdGio, ghi_so: JSON.stringify(cdGhiSo), hddt: JSON.stringify(cdHddt),
+      thue_8_den: cdThue
     });
     busy(false);
     toast('Đã lưu. Cuối ngày chạy lúc ' + (cdData.gio || cdGio) + '.', 3500);
@@ -54103,7 +54148,7 @@ async function scrBgSua(name) {
     }
     if (e.target.closest('[data-t="vatpt"]')) {
       bgDoc();
-      var v2 = await hoiSo('Thuế GTGT', 'Phần trăm thuế cộng lên tổng.', bgTay.thue_pt || 8);
+      var v2 = await hoiSo('Thuế GTGT', 'Phần trăm thuế cộng lên tổng.', bgMucThueMacDinh());
       if (v2 === null) return; bgTay.thue_pt = Math.min(100, Math.max(0, v2));
       return go(function () { return scrBgSua(name); }, true);
     }

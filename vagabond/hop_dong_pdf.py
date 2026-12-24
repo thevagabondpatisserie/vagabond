@@ -373,8 +373,10 @@ def _bang_hang(d):
 		if nhieu_muc:
 			vat = "<br>(đã gồm VAT)"
 		else:
+			from vagabond.thue_ban_ra import muc_theo_ngay
+
 			vat = "<br>(đã gồm VAT %s%%)" % (
-				_tien_vn(d.get("bg_thue_pt")) if flt(d.get("bg_thue_pt")) else "8"
+				_tien_vn(d.get("bg_thue_pt")) if flt(d.get("bg_thue_pt")) else _tien_vn(muc_theo_ngay(8, d.get("ngay_ky")))
 			)
 	def _th(vi, en, rong="", canh="center"):
 		return (

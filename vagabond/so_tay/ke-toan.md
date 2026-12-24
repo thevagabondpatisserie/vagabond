@@ -1106,6 +1106,39 @@ Mỗi ngày một lần máy chạy liền ba bước: ghi sổ hoá đơn còn 
 - Qua nửa đêm máy dừng tờ của ngày đó, nhịp bù làm tiếp.
 - Chạy ngay không lùi lại được.
 
+## Đổi thuế 8% sang 10% và ký hiệu hoá đơn sang năm mới
+Từ khoá: thuế 8%, thuế 10%, VAT, GTGT, giảm thuế, gia hạn 8%, ký hiệu hoá đơn, dải hoá đơn, 1C26, 1C27, sang năm mới, đổi năm, tax rate
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, quản lý Sales | Cài đặt cuối ngày (/cai-dat-cuoi-ngay) | [[Kiểm dải mới trên m-invoice]], [[Lưu cấu hình]] |
+
+Thuế 8% áp dụng tới hết 31/12/2026. Đơn bán từ 01/01/2027 máy tự tính 10%. Không sửa mẫu thuế từng món, không sửa ký hiệu bằng tay.
+
+**Các bước (trước khi sang năm mới)**
+1. Mở Cài đặt cuối ngày, phần Thuế GTGT và ký hiệu hoá đơn.
+2. Bấm [[Kiểm dải mới trên m-invoice]]. Dòng đỏ là dải chưa mở: liên hệ m-invoice mở trước 01/01.
+3. Có văn bản gia hạn 8%: đổi ô Thuế 8% áp dụng đến hết ngày, bấm [[Lưu cấu hình]], đồng ý ở hộp hỏi.
+
+**Máy tính thế nào**
+| Trường hợp | Thuế | Ký hiệu |
+|---|---|---|
+| Bán 31/12, xuất hoá đơn mang ngày 31/12 | 8% | Năm 2026 |
+| Bán 31/12, hoá đơn phải lấy ngày lập năm 2027 | 8% | Năm 2027 |
+| Khách trả tiền tháng 12, nhận bánh từ 01/01 | 10%, khách không trả thêm | Năm 2027 |
+| Khách trả hàng của hoá đơn năm 2026 | 8% như hoá đơn gốc | Năm 2027 |
+
+**Hạch toán (bill 110.000 đ đã gồm thuế)**
+| Ngày bán | Nợ 131 | Có 5111 | Có 33311 |
+|---|---|---|---|
+| 31/12/2026 | 110.000 | 101.852 | 8.148 |
+| 01/01/2027 | 110.000 | 100.000 | 10.000 |
+
+**Lưu ý**
+- Món đang để 0%, 5% hoặc 10% giữ nguyên.
+- Hoá đơn đã ghi sổ không đổi khi sửa ngày gia hạn.
+- Báo giá, hợp đồng tính giá chưa thuế: chọn thuế theo ngày giao bánh. Tiệc từ 01/01/2027 để 10% và báo khách tổng tiền mới.
+
 ## Tin báo kẹt ghi sổ cuối ngày và việc cần làm
 Từ khoá: kẹt ghi sổ, kẹt hoá đơn, đơn chưa ghi sổ, tin Zalo cuối ngày, 23:20, 23:45, 23:55, 07:30, báo động, chủ đề Hoá đơn, thông tin xuất hoá đơn sai, thư báo đơn còn treo
 

@@ -962,6 +962,8 @@ update_website_context = [
 # tri tren may tinh) bang thu chi huong dan mo app dien thoai.
 override_doctype_class = {
 	"Sales Invoice": "vagabond.hoa_don_hang_tang.HoaDonHangTang",
+	# v1020: phiếu đặt giao sau hạn 8% hiện đúng phần thuế 10% trong giá.
+	"Sales Order": "vagabond.tinh_thue_ban_ra.PhieuDatBan",
 	"User": "vagabond.nhan_su.NguoiDung",
 	# 21/08/2026: DA GO hai lop PhieuNhapKho va HoaDonMua o day. Chung dinh
 	# doi tac vao dong so cai cua tai khoan cho hoa don, ma ERPNext chi cho

@@ -803,3 +803,5 @@ vagabond.patches.dong_bo_cau_truc #v1024
 vagabond.patches.dong_bo_cau_truc #v1025
 vagabond.patches.dong_bo_cau_truc #v1026
 vagabond.patches.dong_bo_cau_truc #v1027
+vagabond.patches.dong_bo_cau_truc #v1028
+vagabond.patches.minvoice_v1020
