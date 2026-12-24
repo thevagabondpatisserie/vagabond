@@ -24,7 +24,8 @@ from vagabond.khung.kiem_that.thu_mua_hddt_227 import _luu
 def _ma(tien_to):
 	for _ in range(50):
 		ma = "%s%05d" % (tien_to, random.randint(90000, 99999))
-		if not frappe.db.exists("Item", ma):
+		# Tên món chỉ mang 5 số cuối: hai tiền tố khác nhau trùng số thì trùng tên, mà v1007 chặn tên trùng.
+		if not frappe.db.exists("Item", ma) and not frappe.db.exists("Item", {"item_name": "Món thử 1009 " + ma[-5:]}):
 			return ma
 	raise AssertionError("không tìm được mã trống cho ca")
 
