@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1014
+- Tìm mã hàng trong ô chọn: gõ vài chữ đầu
+Mới: Ô chọn mã hàng trên Desk (công thức, phiếu kho, đơn mua, hoá đơn) tìm theo từng chữ, không cần liền nhau, không cần dấu; gõ "pitaschio s" vẫn ra Pistachio sponge. | Tìm mã hàng trong ô chọn: gõ vài chữ đầu
+
 ## v1012
 - Hoá đơn gộp nhiều mã vào một dòng
 - Vì sao không nối được phiếu nhập kho vào hoá đơn

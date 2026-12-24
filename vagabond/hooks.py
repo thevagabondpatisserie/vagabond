@@ -970,6 +970,14 @@ override_doctype_class = {
 # bam "Tao moi" thanh ra danh muc sinh trung. Xem vagabond/tim_don_vi.py.
 standard_queries = {"UOM": "vagabond.tim_don_vi.tim_uom"}
 
+# v1014: ô chọn mã hàng tìm theo từng chữ, không cần liền nhau, nhận chính tả
+# quen sai (24/12/2026: gõ "pitaschio s" không ra "Pistachio sponge"). Hàm gốc
+# của ERPNext vẫn chạy y nguyên, chỉ tìm thêm khi gõ nhiều chữ. Xem vagabond/tim_mon.py.
+override_whitelisted_methods = {
+	"erpnext.controllers.queries.item_query": "vagabond.tim_mon.tim_mon",
+	"erpnext.manufacturing.doctype.bom.bom.item_query": "vagabond.tim_mon.tim_mon_bom",
+}
+
 after_migrate = ["vagabond.truong_tu_them.dung", "vagabond.quy_cach_ncc.dung", "vagabond.doi_soat_thu.gieo_mac_dinh",
 	"vagabond.banh_web.gieo", "vagabond.hang_can.gieo"]
 
