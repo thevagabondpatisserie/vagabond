@@ -23,7 +23,7 @@ gia ít nhất. Anh chốt chín quyết định cùng ngày (khảo sát giai �
 4. Máy đối chiếu sao kê; kế toán bấm "Ghi nhận các dòng đã khớp". KHÔNG mở
    rộng quyền tự ghi sổ (v727 giữ nguyên), không có đường ghi sổ mới.
 5. Ngưỡng là Cài đặt: lệch phiếu nhập 2% tối đa 200.000 đ (số lượng và tiền
-   tính riêng), tài khoản nhận mới khai hay sửa trong 30 ngày, khoản từ 100
+   tính riêng; từ v1025 hoá đơn thấp hơn phiếu nhập chỉ nhắc), tài khoản nhận mới khai hay sửa trong 30 ngày, khoản từ 100
    triệu luôn Cần xem.
 7. Doctype nhẹ "Vagabond Lo Chi", mã LC-YYMMDD-NNN, không ghi sổ.
 
@@ -111,6 +111,10 @@ MAC_DINH = {
 }
 DUNG_SAI = 1.0
 SO_NGAY_TRUNG = 30
+# Giá mua tăng: vừa đủ phần trăm, vừa đủ tiền chênh mới đáng làm phiền giám đốc
+# (trái cây lên giá 110% nhưng cả dòng chỉ chênh vài chục nghìn thì chỉ nhắc).
+GIA_TANG_PT = 10.0
+SO_NGAY_GIA = 365
 # Mẫu tệp lô MB: dòng 1 tiêu đề, dòng 2 tên cột, dữ liệu từ ô A3 (ghi chép
 # 17/08/2026; mẫu eMB_BulkPayment đang dùng chưa có trong repo, chờ chị Dung
 # gửi lại để đối chiếu).
@@ -160,23 +164,101 @@ def lech_vuot(goc, thuc, pt, tran=None, dung_sai=DUNG_SAI / 2):
 	return lech > nguong
 
 
-def kiem_nhap(dong_nhap, cd):
-	"""Lệch hoá đơn với phiếu nhập, tính RIÊNG số lượng và tiền. THUẦN.
+def ke(ds, n=3):
+	"""Vài mục đầu rồi "và N nữa". THUẦN."""
+	ds = sorted(ds or [])
+	return ", ".join(ds[:n]) + (" và %d nữa" % (len(ds) - n) if len(ds) > n else "")
 
-	dong_nhap: list dict {hoa_don, sl_hd, tien_hd, sl_nhap, tien_nhap, co_nhap}.
-	Hoá đơn không qua phiếu nhập (dịch vụ) thì chỉ nhắc, không tính."""
-	ra, nhac = [], []
+
+def tang_gia(gia, gia_truoc, sl, nguong_tien):
+	"""Đơn giá so với mốc trước. THUẦN. Trả (phần trăm, tiền chênh, có bất thường).
+
+	Bất thường khi tăng từ GIA_TANG_PT% và cả dòng chênh từ `nguong_tien`."""
+	gia, cu = float(gia or 0), float(gia_truoc or 0)
+	pt = (gia - cu) / cu * 100.0
+	chenh = (gia - cu) * float(sl or 0)
+	return pt, chenh, pt >= GIA_TANG_PT - 1e-6 and chenh >= float(nguong_tien or 0) - DUNG_SAI / 2
+
+
+def nhap_chua_gia(d):
+	"""Dòng phiếu nhập ghi 0 đ mà hoá đơn có tiền: chưa có gì để so. THUẦN.
+
+	Đơn mua lập khi chưa biết giá thì phiếu nhập mang giá 0 theo. Dòng nhà cung
+	cấp hứa tặng (ô Hàng tặng) mà hoá đơn vẫn tính tiền thì KHÔNG thuộc loại
+	này: đó là hoá đơn cao hơn phiếu nhập thật."""
+	return (float(d.get("sl_nhap") or 0) > 0 and not float(d.get("tien_nhap") or 0)
+		and float(d.get("tien_hd") or 0) > 0 and not d.get("hang_tang"))
+
+
+def _so_gia_truoc(d, cd):
+	"""(mức hoặc rỗng, câu) cho dòng phiếu nhập chưa có giá. THUẦN."""
+	mon, tien, sl = d.get("mon") or "Một món", float(d.get("tien_hd") or 0), float(d.get("sl_hd") or 0)
+	dau = "%s: phiếu nhập chưa ghi giá (0 đ), hoá đơn %s đ" % (mon, tien_vn(tien))
+	if float(d.get("gia_truoc") or 0) <= 0 or sl <= 0:
+		return XEM, dau + ", chưa có lần mua trước để so. Xem giá có đúng không."
+	pt, chenh, bat_thuong = tang_gia(tien / sl, d["gia_truoc"], sl, cd["lo_chi_lech_tran"])
+	n = int(round(abs(pt)))
+	so = "bằng giá" if n == 0 else "%s %d%% so với" % ("tăng" if pt > 0 else "giảm", n)
+	cau = "%s, %s lần mua %s%s" % (dau, so, d["ngay_truoc"].strftime("%d/%m/%Y"),
+		" ở nhà cung cấp khác" if d.get("ncc_khac_truoc") else "")
+	if bat_thuong:
+		return XEM, "%s, chênh %s đ." % (cau, tien_vn(chenh))
+	return "", cau + "."
+
+
+def kiem_nhap(dong_nhap, cd):
+	"""Hoá đơn so với phiếu nhập. THUẦN. Trả (ly, nhac). Một nguồn cho Lô chi
+	và màn Rà hồ sơ của giám đốc.
+
+	dong_nhap: mỗi DÒNG hoá đơn có nối phiếu nhập {dong, hoa_don, mon, sl_hd, tien_hd,
+	sl_nhap, tien_nhap, sl_moi_hd, hang_tang, gia_truoc, ngay_truoc,
+	ncc_khac_truoc}; hoá đơn không qua phiếu nhập là {hoa_don, co_nhap: 0}, chỉ
+	nhắc. Số lượng theo đơn vị kho. sl_moi_hd là tổng số lượng MỌI hoá đơn đã ghi
+	sổ nối cùng dòng phiếu nhập đó: một phiếu nhập chia nhiều hoá đơn không phải
+	là lệch.
+
+	v1025 (anh Việt 24/12/2026): món phiếu nhập ghi 0 đ thì không cộng vào phép
+	so, mà so với giá lần mua trước; câu lệch nêu tên món chênh. Hoá đơn thấp hơn
+	phiếu nhập chỉ nhắc, cao hơn mới Cần xem."""
+	ra, nhac, theo = [], [], {}
 	for d in dong_nhap or []:
 		hd = d.get("hoa_don") or "?"
-		if not d.get("co_nhap"):
+		if not d.get("co_nhap", 1):
 			nhac.append("Hoá đơn %s không nối phiếu nhập (thường là dịch vụ), máy không so số lượng." % hd)
 			continue
-		if lech_vuot(d.get("sl_nhap"), d.get("sl_hd"), cd["lo_chi_lech_pt"], dung_sai=DUNG_SAI_SL):
-			ra.append((XEM, "Hoá đơn %s lệch số lượng với phiếu nhập: nhập %s, hoá đơn %s." % (
-				hd, _so(d.get("sl_nhap")), _so(d.get("sl_hd")))))
-		if lech_vuot(d.get("tien_nhap"), d.get("tien_hd"), cd["lo_chi_lech_pt"], cd["lo_chi_lech_tran"]):
-			ra.append((XEM, "Hoá đơn %s lệch tiền với phiếu nhập: nhập %s đ, hoá đơn %s đ." % (
-				hd, tien_vn(d.get("tien_nhap")), tien_vn(d.get("tien_hd")))))
+		sl_nhap, sl_hd, tien = float(d.get("sl_nhap") or 0), float(d.get("sl_hd") or 0), float(d.get("tien_hd") or 0)
+		moi = max(float(d.get("sl_moi_hd") or 0), sl_hd)
+		if moi > sl_nhap and lech_vuot(sl_nhap, moi, cd["lo_chi_lech_pt"], dung_sai=DUNG_SAI_SL):
+			ra.append((XEM, "%s: hoá đơn tính %s, phiếu nhập chỉ có %s." % (d.get("mon") or "Hoá đơn %s" % hd, _so(moi), _so(sl_nhap))))
+		o = theo.setdefault(hd, {"hd": 0.0, "nhap": 0.0, "bo": 0, "mon": {}})
+		if nhap_chua_gia(d):
+			o["bo"] += 1
+			muc, cau = _so_gia_truoc(d, cd)
+			if muc:
+				ra.append((muc, cau))
+			else:
+				nhac.append(cau)
+			continue
+		nhap = float(d.get("tien_nhap") or 0) / sl_nhap * sl_hd if sl_nhap > 0 else 0.0
+		o["hd"] += tien
+		o["nhap"] += nhap
+		if d.get("mon"):
+			o["mon"][d["mon"]] = o["mon"].get(d["mon"], 0.0) + tien - nhap
+	for hd, o in theo.items():
+		if not lech_vuot(o["nhap"], o["hd"], cd["lo_chi_lech_pt"], cd["lo_chi_lech_tran"]):
+			continue
+		cao = o["hd"] > o["nhap"]
+		chenh = sorted(((abs(v), m) for m, v in o["mon"].items() if (v > 0) == cao and abs(v) > DUNG_SAI), key=lambda t: (-t[0], t[1]))
+		# Tên món đứng trước: thẻ trên màn chỉ hiện hai dòng đầu của câu.
+		mon = ": %s%s" % (", ".join("%s %s đ" % (m, tien_vn(v)) for v, m in chenh[:2]),
+			" và %d món nữa" % (len(chenh) - 2) if len(chenh) > 2 else "") if chenh else ""
+		cau = "%s phiếu nhập %s đ%s. Hoá đơn %s: %s đ, phiếu nhập %s đ%s." % (
+			"Cao hơn" if cao else "Thấp hơn", tien_vn(abs(o["hd"] - o["nhap"])), mon, hd, tien_vn(o["hd"]), tien_vn(o["nhap"]),
+			" (chưa tính %d món phiếu nhập chưa ghi giá)" % o["bo"] if o["bo"] else "")
+		if cao:
+			ra.append((XEM, cau))
+		else:
+			nhac.append(cau)
 	return ra, nhac
 
 
@@ -1009,22 +1091,32 @@ def _ncc_khac(stk, ncc):
 
 
 def _nhap_cua(ds_hd):
-	"""Số lượng, tiền của hoá đơn so với phiếu nhập đã nối, theo từng hoá đơn."""
-	ra = []
-	for hd in ds_hd:
-		dong = frappe.get_all("Purchase Invoice Item", filters={"parent": hd},
-			fields=["qty", "amount", "purchase_receipt", "pr_detail"], limit_page_length=0)
-		noi = [d for d in dong if d.get("pr_detail")]
-		if not noi:
-			ra.append({"hoa_don": hd, "co_nhap": 0})
-			continue
-		pr = frappe.get_all("Purchase Receipt Item", filters={"name": ["in", [d.pr_detail for d in noi]]},
-			fields=["qty", "amount"], limit_page_length=0)
-		ra.append({
-			"hoa_don": hd, "co_nhap": 1,
-			"sl_hd": sum(flt(d.qty) for d in noi), "tien_hd": sum(flt(d.amount) for d in noi),
-			"sl_nhap": sum(flt(d.qty) for d in pr), "tien_nhap": sum(flt(d.amount) for d in pr),
-		})
+	"""Từng dòng hoá đơn có nối phiếu nhập, kèm tổng mọi hoá đơn cùng dòng; hoá
+	đơn không nối phiếu nhập thì một mục co_nhap = 0."""
+	if not ds_hd:
+		return []
+	dong = frappe.get_all("Purchase Invoice Item", filters={"parent": ["in", list(ds_hd)], "pr_detail": ["is", "set"]},
+		fields=["name", "parent", "item_code", "item_name", "stock_qty", "net_amount", "base_net_amount", "pr_detail"],
+		order_by="parent asc, idx asc", limit_page_length=0)
+	co = {d.parent for d in dong}
+	ra = [{"hoa_don": hd, "co_nhap": 0} for hd in ds_hd if hd not in co]
+	if not dong:
+		return ra
+	ma = sorted({d.pr_detail for d in dong})
+	pr = {p.name: p for p in frappe.get_all("Purchase Receipt Item", filters={"name": ["in", ma]},
+		fields=["name", "stock_qty", "net_amount", "is_free_item"], limit_page_length=0)}
+	moi = {}
+	for r in frappe.get_all("Purchase Invoice Item", filters={"pr_detail": ["in", ma], "docstatus": 1},
+			fields=["pr_detail", "stock_qty"], limit_page_length=0):
+		moi[r.pr_detail] = moi.get(r.pr_detail, 0) + flt(r.stock_qty)
+	for d in dong:
+		p = pr.get(d.pr_detail) or {}
+		o = {"dong": d.name, "hoa_don": d.parent, "co_nhap": 1, "mon": d.item_name, "sl_hd": flt(d.stock_qty), "tien_hd": flt(d.net_amount),
+			"sl_nhap": flt(p.get("stock_qty")), "tien_nhap": flt(p.get("net_amount")), "sl_moi_hd": moi.get(d.pr_detail, 0),
+			"hang_tang": cint(p.get("is_free_item"))}
+		if nhap_chua_gia(o):
+			o.update(_gia_truoc(d))
+		ra.append(o)
 	return ra
 
 
@@ -1065,6 +1157,24 @@ def _vet_ho_so(ten, cau, loai_ct=None):
 		_tt().vet(ten, cau)
 	else:
 		_hs()._ghi_vet(ten, cau)
+
+
+def _gia_truoc(d):
+	"""Giá lần mua gần nhất TRƯỚC hoá đơn của dòng d, theo đơn vị kho; ưu tiên cùng nhà cung cấp."""
+	hd = frappe.db.get_value("Purchase Invoice", d.parent, ["supplier", "posting_date", "creation"], as_dict=True)
+	r = frappe.db.sql(
+		"""select i.stock_qty, i.base_net_amount, p.supplier, p.posting_date
+		from `tabPurchase Invoice Item` i join `tabPurchase Invoice` p on p.name = i.parent
+		where p.docstatus = 1 and p.is_return = 0 and i.stock_qty > 0 and i.base_net_amount > 0
+		and i.item_code = %(mon)s and p.name != %(hd)s and p.posting_date >= %(tu)s
+		and (p.posting_date < %(ngay)s or (p.posting_date = %(ngay)s and p.creation < %(luc)s))
+		order by (p.supplier = %(ncc)s) desc, p.posting_date desc, p.creation desc limit 1""",
+		{"mon": d.item_code, "hd": d.parent, "ncc": hd.supplier, "ngay": hd.posting_date, "luc": hd.creation,
+			"tu": frappe.utils.add_days(hd.posting_date, -SO_NGAY_GIA)}, as_dict=True)
+	if not r:
+		return {}
+	return {"gia_truoc": flt(r[0].base_net_amount) / flt(r[0].stock_qty), "ngay_truoc": getdate(r[0].posting_date),
+		"ncc_khac_truoc": 1 if r[0].supplier != hd.supplier else 0}
 
 
 def _trung(doc, so_tien):
