@@ -17,9 +17,11 @@ Hai chỗ, cùng một phép thuần `kho_bao_bi`:
 - Lệnh sản xuất (validate): dòng bao bì của required_items đặt kho nguồn bằng kho
   thành phẩm, để phiếu hoàn tất dựng ra (Desk lẫn app) đã đúng kho từ đầu.
 - Phiếu kho Manufacture (before_validate): lệnh mở trước bản này vẫn mang kho bếp ở
-  dòng bao bì, nên phiếu đổi lại lần nữa. Chỉ đổi dòng đang ở KHO BẾP; lệnh có chuyển
-  nguyên liệu sang kho dở dang (skip_transfer = 0) thì không đụng, vì bao bì đã được
-  chuyển qua đó.
+  dòng bao bì, nên phiếu đổi lại lần nữa. Chỉ đổi dòng đang ở KHO BẾP; lệnh đi qua kho
+  dở dang (skip_transfer = 0, hoặc from_wip_warehouse = 1) thì cả lệnh lẫn phiếu không
+  đụng, vì nguyên liệu lấy từ kho dở dang (`qua_kho_do_dang`, một nguồn với màn lệnh).
+- Hook phiếu chạy TRƯỚC hai hook chọn lô, mã thay thế (lo_hang) để chúng đọc tồn ở
+  kho nhận bánh, không ở kho bếp.
 """
 
 from vagabond.kho_san_xuat import bep_cua_kho
@@ -39,6 +41,11 @@ def kho_bao_bi(kho_thanh_pham):
 	if not k or bep_cua_kho(k) is not None:
 		return None
 	return k
+
+
+def qua_kho_do_dang(skip_transfer, from_wip_warehouse):
+	"""THUẦN: lệnh lấy nguyên liệu từ kho dở dang (WIP) chứ không thẳng từ kho nguồn."""
+	return not skip_transfer or bool(from_wip_warehouse)
 
 
 def doi_dong(dong, la_bao_bi, kho, o_kho, chi_kho_bep=False):
@@ -84,7 +91,7 @@ def _bo_loc_bao_bi(cac_ma):
 
 def lenh_dat_kho(doc, method=None):
 	"""Hook validate Work Order: dòng bao bì lấy từ kho nhập thành phẩm."""
-	if doc.docstatus != 0:
+	if doc.docstatus != 0 or qua_kho_do_dang(doc.get("skip_transfer"), doc.get("from_wip_warehouse")):
 		return
 	kho = kho_bao_bi(doc.get("fg_warehouse"))
 	dong = doc.get("required_items") or []
@@ -105,8 +112,10 @@ def phieu_dat_kho(doc, method=None):
 	if not kho:
 		return
 	lenh = doc.get("work_order")
-	if lenh and not frappe.db.get_value("Work Order", lenh, "skip_transfer"):
-		return
+	if lenh:
+		w = frappe.db.get_value("Work Order", lenh, ["skip_transfer", "from_wip_warehouse"], as_dict=True) or {}
+		if qua_kho_do_dang(w.get("skip_transfer"), w.get("from_wip_warehouse")):
+			return
 	nl = [d for d in dong if d.get("s_warehouse") and not d.get("is_finished_item") and not d.get("is_scrap_item")]
 	doi = doi_dong(nl, _bo_loc_bao_bi([d.get("item_code") for d in nl]), kho, "s_warehouse", chi_kho_bep=True)
 	if doi:

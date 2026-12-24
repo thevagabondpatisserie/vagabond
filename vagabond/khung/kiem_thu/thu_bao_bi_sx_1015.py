@@ -37,21 +37,28 @@ def _kho():
 
 @ca("v1015 lệnh sản xuất: dòng bao bì đổi sang kho nhận bánh, nguyên liệu khác giữ kho bếp")
 def _lenh():
-	doc = Doi(docstatus=0, fg_warehouse=SALES, required_items=[
+	doc = Doi(docstatus=0, fg_warehouse=SALES, skip_transfer=1, required_items=[
 		Doi(item_code="MON00001", source_warehouse=PASTRY_NL),
 		Doi(item_code="BAOBI00001", source_warehouse=PASTRY_NL),
 		Doi(item_code="BAOBI00002", source_warehouse=None)])
 	with um.patch.object(B, "_bo_loc_bao_bi", lambda ma: _la):
 		B.lenh_dat_kho(doc)
 	la("kho từng dòng", [d.source_warehouse for d in doc.required_items], [PASTRY_NL, SALES, SALES])
-	doc2 = Doi(docstatus=0, fg_warehouse=PASTRY_TP, required_items=[Doi(item_code="BAOBI00001", source_warehouse=PASTRY_NL)])
+	doc2 = Doi(docstatus=0, fg_warehouse=PASTRY_TP, skip_transfer=1, required_items=[Doi(item_code="BAOBI00001", source_warehouse=PASTRY_NL)])
 	with um.patch.object(B, "_bo_loc_bao_bi", lambda ma: _la):
 		B.lenh_dat_kho(doc2)
 	la("bánh nhập kho bếp: giữ", doc2.required_items[0].source_warehouse, PASTRY_NL)
-	doc3 = Doi(docstatus=1, fg_warehouse=SALES, required_items=[Doi(item_code="BAOBI00001", source_warehouse=PASTRY_NL)])
+	doc3 = Doi(docstatus=1, fg_warehouse=SALES, skip_transfer=1, required_items=[Doi(item_code="BAOBI00001", source_warehouse=PASTRY_NL)])
 	with um.patch.object(B, "_bo_loc_bao_bi", lambda ma: _la):
 		B.lenh_dat_kho(doc3)
 	la("lệnh đã ghi sổ: không đụng", doc3.required_items[0].source_warehouse, PASTRY_NL)
+	for skip, wip in ((0, 0), (1, 1), (0, 1)):
+		doc4 = Doi(docstatus=0, fg_warehouse=SALES, skip_transfer=skip, from_wip_warehouse=wip,
+			required_items=[Doi(item_code="BAOBI00001", source_warehouse=PASTRY_NL)])
+		with um.patch.object(B, "_bo_loc_bao_bi", lambda ma: _la):
+			B.lenh_dat_kho(doc4)
+		la("lệnh qua kho dở dang (skip %d, wip %d): giữ" % (skip, wip), doc4.required_items[0].source_warehouse, PASTRY_NL)
+	la("một nguồn với màn lệnh", [B.qua_kho_do_dang(a, b) for a, b in ((1, 0), (0, 0), (1, 1), (None, None))], [False, True, True, True])
 
 
 def _phieu(tp=SALES, lenh="LSX-THU-1", **k):
@@ -64,9 +71,10 @@ def _phieu(tp=SALES, lenh="LSX-THU-1", **k):
 	return d
 
 
-def _chay(doc, skip=1):
+def _chay(doc, skip=1, wip=0):
+	lenh = {"skip_transfer": skip, "from_wip_warehouse": wip}
 	with um.patch.object(B, "_bo_loc_bao_bi", lambda ma: _la), \
-			um.patch.object(frappe.db, "get_value", lambda *a, **k: skip, create=True), \
+			um.patch.object(frappe.db, "get_value", lambda dt, ten, cot, **k: {c: lenh[c] for c in cot}, create=True), \
 			um.patch.object(frappe, "msgprint", lambda *a, **k: None, create=True):
 		B.phieu_dat_kho(doc)
 	return [d.s_warehouse for d in doc["items"]]
@@ -77,19 +85,24 @@ def _phieu_ok():
 	la("đổi đúng dòng", _chay(_phieu()), [PASTRY_NL, SALES, "Kho Khác Thử - TV", None])
 	la("bánh nhập kho bếp: giữ hết", _chay(_phieu(tp=PASTRY_TP)), [PASTRY_NL, PASTRY_NL, "Kho Khác Thử - TV", None])
 	la("lệnh chuyển qua kho dở dang: giữ", _chay(_phieu(), skip=0), [PASTRY_NL, PASTRY_NL, "Kho Khác Thử - TV", None])
+	# Codex PR 990: skip_transfer = 1 mà bật from_wip_warehouse thì vẫn là luồng kho dở dang.
+	la("lệnh lấy thẳng từ kho dở dang: giữ", _chay(_phieu(), skip=1, wip=1), [PASTRY_NL, PASTRY_NL, "Kho Khác Thử - TV", None])
 	la("phiếu không theo lệnh vẫn đổi", _chay(_phieu(lenh=None)), [PASTRY_NL, SALES, "Kho Khác Thử - TV", None])
 	la("không phải phiếu sản xuất: giữ", _chay(_phieu(purpose="Material Transfer")), [PASTRY_NL, PASTRY_NL, "Kho Khác Thử - TV", None])
 	la("lưu lần hai không đổi thêm", B.doi_dong([Doi(item_code="BAOBI00001", s_warehouse=SALES)], _la, SALES, "s_warehouse"), [])
 	la("dòng dở dang WIP bếp cũng là kho bếp", B.doi_dong([Doi(item_code="BAOBI00001", s_warehouse=WIP)], _la, SALES, "s_warehouse", chi_kho_bep=True), [("BAOBI00001", WIP)])
 
 
-@ca("v1015 hook đăng ký đúng: lệnh validate sau gan_kho_nguon, phiếu before_validate sau gan_kho_thanh_pham, không trên \"*\"")
+@ca("v1015 hook đăng ký đúng: lệnh validate sau gan_kho_nguon, phiếu before_validate sau gan_kho_thanh_pham và trước hook lô, không trên \"*\"")
 def _hook():
 	from vagabond import hooks
 	wo = hooks.doc_events["Work Order"]["validate"]
 	se = hooks.doc_events["Stock Entry"]["before_validate"]
 	la("lệnh", wo.index("vagabond.bao_bi_sx.lenh_dat_kho") > wo.index("vagabond.kho_san_xuat.gan_kho_nguon"), True)
 	la("phiếu", se.index("vagabond.bao_bi_sx.phieu_dat_kho") > se.index("vagabond.kho_san_xuat.gan_kho_thanh_pham"), True)
+	# Codex PR 990: lô và mã thay thế phải đọc tồn ở kho bao bì đã đổi.
+	la("phiếu trước hook lô, mã thay thế", se.index("vagabond.bao_bi_sx.phieu_dat_kho") < min(
+		se.index("vagabond.lo_hang.thay_ma_khong_lo"), se.index("vagabond.lo_hang.gan_lo")), True)
 	la("không trên *", "bao_bi_sx" in str(hooks.doc_events.get("*", "")), False)
 
 

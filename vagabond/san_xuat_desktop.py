@@ -24,6 +24,8 @@ TRUONG_MOI = {"Item": [{
 
 def thong_tin_lenh(doc):
 	"""Tóm tắt từ chứng từ đang đọc, không suy 'đủ hàng' từ trạng thái LSX."""
+	from vagabond.bao_bi_sx import qua_kho_do_dang
+
 	nguon = doc.get("source_warehouse") or ""
 	dong = []
 	for i, d in enumerate(doc.get("required_items") or [], 1):
@@ -39,7 +41,7 @@ def thong_tin_lenh(doc):
 		"da_lam": da, "hao_hut": hao, "con_lai": max(0, so - da - hao),
 		"don_vi": doc.get("stock_uom") or "", "dong": dong,
 		"so_khac_kho": sum(1 for d in dong if d["khac_kho"]),
-		"qua_wip": not bool(doc.get("skip_transfer")) or bool(doc.get("from_wip_warehouse")),
+		"qua_wip": qua_kho_do_dang(doc.get("skip_transfer"), doc.get("from_wip_warehouse")),
 		"kho_wip": doc.get("wip_warehouse") or ""}
 
 

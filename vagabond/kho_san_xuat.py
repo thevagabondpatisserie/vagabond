@@ -1350,7 +1350,7 @@ def xin_kho_tong(dong=None, ten_lenh=None):
 			dong = json.loads(dong or "[]")
 		except ValueError:
 			dong = []
-	sach = []
+	sach, ngoai = [], []
 	for d in dong or []:
 		if not isinstance(d, dict):
 			continue
@@ -1358,8 +1358,13 @@ def xin_kho_tong(dong=None, ten_lenh=None):
 		if not ma or not kho or kho == KHO_GOC:
 			continue
 		if not frappe.db.exists("Warehouse", kho) or not bep_cua_kho(kho):
-			frappe.throw("Kho %s không phải kho bếp nên không xin kho tổng cho kho này được." % kho)
+			# v1019 (Codex PR 990): phiếu hoàn tất có dòng hộp, túi ở Kho Sales cạnh nguyên
+			# liệu kho bếp. Dòng kho không phải bếp bỏ qua, không chặn phần xin cho bếp.
+			ngoai.append(kho)
+			continue
 		sach.append(dict(ma=ma, kho=kho, can=flt(d.get("can"))))
+	if not sach and ngoai:
+		frappe.throw("Kho %s không phải kho bếp nên không xin kho tổng cho kho này được." % ngoai[0])
 	if not sach:
 		return {"ok": 0, "phieu": [], "ghi_chu": "Không có nguyên liệu nào cần xin."}
 
