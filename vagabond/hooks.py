@@ -436,6 +436,8 @@ doc_events = {
 			"vagabond.lo_hang.thay_ma_khong_lo",
 			"vagabond.lo_hang.gan_lo",
 			"vagabond.kho_san_xuat.gan_kho_thanh_pham",
+			# v1015: SAU gan_kho_thanh_pham, đọc kho nhập bánh đã chốt (bao_bi_sx.py).
+			"vagabond.bao_bi_sx.phieu_dat_kho",
 		],
 		# Dong bang so sach khi dang kiem ke: khong cho chung tu nao cham vao
 		# ma dang duoc dem tai kho do. Doc dau `kiem_ke.chan_khi_dang_kiem`.
@@ -581,7 +583,9 @@ doc_events = {
 		# before_validate vi ERPNext dung ba o do de dung bang nguyen lieu
 		# NGAY TRONG validate; dien muon hon la bang do da dung xong.
 		"before_validate": "vagabond.kho_san_xuat.gan_kho_lenh",
-		"validate": ["vagabond.kho_san_xuat.gan_kho_nguon", "vagabond.he_so_chung_tu.kiem_bom_lenh"],
+		"validate": ["vagabond.kho_san_xuat.gan_kho_nguon", "vagabond.he_so_chung_tu.kiem_bom_lenh",
+			# v1015: bao bì lấy từ kho nhập bánh khi đó không phải kho bếp (bao_bi_sx.py).
+			"vagabond.bao_bi_sx.lenh_dat_kho"],
 		"before_submit": "vagabond.he_so_chung_tu.kiem_bom_lenh",
 	},
 	# Ma lo LO-yymmdd-nnnnnn, cung mot bo dem lien tuc, dung chung cho thanh

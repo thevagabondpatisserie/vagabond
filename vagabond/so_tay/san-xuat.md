@@ -1196,3 +1196,23 @@ Trước đây: số BTP đổi mà không biết ai đổi. Từ nay: dưới B
 **Lưu ý**
 - Nhật ký bắt đầu từ bản v653, số trước đó không có.
 - Sửa ô Bếp làm là máy trừ vỏ, nhật ký ghi tên người sửa và bảng Kiểm bánh nguồn.
+
+## Hộp, túi trong công thức bánh trừ ở kho nhận bánh
+Từ khoá: bao bì, hộp bánh, túi bánh, Bûche, trừ hộp, xoá dòng bao bì, Kho Sales, hoàn tất lệnh
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp Pastry, Baker | Lệnh sản xuất, phiếu hoàn tất lệnh | Hoàn tất |
+| Kho, Sales | Phiếu điều chuyển Kho tổng 307 sang kho Sales | Ghi sổ |
+
+Trước đây: công thức bánh có hộp, túi thì khi Bếp hoàn tất lệnh máy trừ hộp, túi ở kho nguyên liệu của bếp, trong khi hộp, túi nằm ở kho Sales. Bếp phải xoá tay hai dòng đó. Từ nay: bánh nhập thẳng kho Sales (hay kho điểm bán) thì máy tự trừ hộp, túi ở chính kho nhận bánh.
+
+**Các bước**
+1. Kho chuyển hộp, túi từ Kho tổng 307 sang kho Sales trước ngày làm bánh.
+2. Bếp hoàn tất lệnh như thường, KHÔNG xoá dòng hộp, túi.
+3. Phiếu hoàn tất hiện dòng "Bao bì trừ ở kho nhận bánh" kèm tên kho.
+
+**Lưu ý**
+- Bánh nhập kho thành phẩm của bếp thì hộp, túi vẫn trừ ở kho bếp như cũ.
+- Kho Sales thiếu hộp, túi thì phiếu hoàn tất báo thiếu: Kho chuyển thêm rồi bấm Hoàn tất lại.
+- Lệnh tạo trước bản này cũng được máy đổi lúc hoàn tất.

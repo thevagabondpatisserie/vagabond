@@ -1,0 +1,90 @@
+# -*- coding: utf-8 -*-
+"""Ca kiểm v1015: bao bì trong công thức thành phẩm trừ ở kho nhận bánh (anh Việt 24/12/2026).
+
+Khải báo: hộp, túi Bûche bị trừ ở kho Pastry khi hoàn tất lệnh, trong khi hàng ở Kho Sales.
+Dữ liệu giả cùng dạng (MON0000x, BAOBI0000x, kho "... - TV").
+"""
+
+import unittest.mock as um
+
+from vagabond.khung.kiem_thu.nen import Doi, ca, gia_lap, la
+
+frappe = gia_lap()
+
+from vagabond import bao_bi_sx as B  # noqa: E402
+
+SALES = "Kho Sales Thử - TV"
+PASTRY_NL = "Pastry - Nguyên liệu - TV"
+PASTRY_TP = "Pastry - Thành phẩm - TV"
+WIP = "Pastry - BTP sẵn sàng - TV"
+BAO = {"BAOBI00001", "BAOBI00002"}
+
+
+def _la(m):
+	return m in BAO
+
+
+@ca("v1015 kho_bao_bi: bánh nhập kho không phải kho bếp thì bao bì lấy ở đó; nhập kho bếp hay trống thì giữ")
+def _kho():
+	la("Kho Sales", B.kho_bao_bi(SALES), SALES)
+	la("kho bếp thành phẩm", B.kho_bao_bi(PASTRY_TP), None)
+	la("trống", B.kho_bao_bi(""), None)
+	la("None", B.kho_bao_bi(None), None)
+
+
+@ca("v1015 lệnh sản xuất: dòng bao bì đổi sang kho nhận bánh, nguyên liệu khác giữ kho bếp")
+def _lenh():
+	doc = Doi(docstatus=0, fg_warehouse=SALES, required_items=[
+		Doi(item_code="MON00001", source_warehouse=PASTRY_NL),
+		Doi(item_code="BAOBI00001", source_warehouse=PASTRY_NL),
+		Doi(item_code="BAOBI00002", source_warehouse=None)])
+	with um.patch.object(B, "_bo_loc_bao_bi", lambda ma: _la):
+		B.lenh_dat_kho(doc)
+	la("kho từng dòng", [d.source_warehouse for d in doc.required_items], [PASTRY_NL, SALES, SALES])
+	doc2 = Doi(docstatus=0, fg_warehouse=PASTRY_TP, required_items=[Doi(item_code="BAOBI00001", source_warehouse=PASTRY_NL)])
+	with um.patch.object(B, "_bo_loc_bao_bi", lambda ma: _la):
+		B.lenh_dat_kho(doc2)
+	la("bánh nhập kho bếp: giữ", doc2.required_items[0].source_warehouse, PASTRY_NL)
+	doc3 = Doi(docstatus=1, fg_warehouse=SALES, required_items=[Doi(item_code="BAOBI00001", source_warehouse=PASTRY_NL)])
+	with um.patch.object(B, "_bo_loc_bao_bi", lambda ma: _la):
+		B.lenh_dat_kho(doc3)
+	la("lệnh đã ghi sổ: không đụng", doc3.required_items[0].source_warehouse, PASTRY_NL)
+
+
+def _phieu(tp=SALES, lenh="LSX-THU-1", **k):
+	d = Doi(docstatus=0, purpose="Manufacture", work_order=lenh, items=[
+		Doi(item_code="MON00001", s_warehouse=PASTRY_NL, is_finished_item=0),
+		Doi(item_code="BAOBI00001", s_warehouse=PASTRY_NL, is_finished_item=0),
+		Doi(item_code="BAOBI00002", s_warehouse="Kho Khác Thử - TV", is_finished_item=0),
+		Doi(item_code="MON00009", s_warehouse=None, t_warehouse=tp, is_finished_item=1)])
+	d.update(k)
+	return d
+
+
+def _chay(doc, skip=1):
+	with um.patch.object(B, "_bo_loc_bao_bi", lambda ma: _la), \
+			um.patch.object(frappe.db, "get_value", lambda *a, **k: skip, create=True), \
+			um.patch.object(frappe, "msgprint", lambda *a, **k: None, create=True):
+		B.phieu_dat_kho(doc)
+	return [d.s_warehouse for d in doc["items"]]
+
+
+@ca("v1015 phiếu hoàn tất: dòng bao bì ở kho bếp về kho nhận bánh; kho khác do người chọn thì giữ; thành phẩm không đổi")
+def _phieu_ok():
+	la("đổi đúng dòng", _chay(_phieu()), [PASTRY_NL, SALES, "Kho Khác Thử - TV", None])
+	la("bánh nhập kho bếp: giữ hết", _chay(_phieu(tp=PASTRY_TP)), [PASTRY_NL, PASTRY_NL, "Kho Khác Thử - TV", None])
+	la("lệnh chuyển qua kho dở dang: giữ", _chay(_phieu(), skip=0), [PASTRY_NL, PASTRY_NL, "Kho Khác Thử - TV", None])
+	la("phiếu không theo lệnh vẫn đổi", _chay(_phieu(lenh=None)), [PASTRY_NL, SALES, "Kho Khác Thử - TV", None])
+	la("không phải phiếu sản xuất: giữ", _chay(_phieu(purpose="Material Transfer")), [PASTRY_NL, PASTRY_NL, "Kho Khác Thử - TV", None])
+	la("lưu lần hai không đổi thêm", B.doi_dong([Doi(item_code="BAOBI00001", s_warehouse=SALES)], _la, SALES, "s_warehouse"), [])
+	la("dòng dở dang WIP bếp cũng là kho bếp", B.doi_dong([Doi(item_code="BAOBI00001", s_warehouse=WIP)], _la, SALES, "s_warehouse", chi_kho_bep=True), [("BAOBI00001", WIP)])
+
+
+@ca("v1015 hook đăng ký đúng: lệnh validate sau gan_kho_nguon, phiếu before_validate sau gan_kho_thanh_pham, không trên \"*\"")
+def _hook():
+	from vagabond import hooks
+	wo = hooks.doc_events["Work Order"]["validate"]
+	se = hooks.doc_events["Stock Entry"]["before_validate"]
+	la("lệnh", wo.index("vagabond.bao_bi_sx.lenh_dat_kho") > wo.index("vagabond.kho_san_xuat.gan_kho_nguon"), True)
+	la("phiếu", se.index("vagabond.bao_bi_sx.phieu_dat_kho") > se.index("vagabond.kho_san_xuat.gan_kho_thanh_pham"), True)
+	la("không trên *", "bao_bi_sx" in str(hooks.doc_events.get("*", "")), False)

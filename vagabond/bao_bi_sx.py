@@ -1,0 +1,113 @@
+# -*- coding: utf-8 -*-
+"""v1015 Bao bì trong công thức thành phẩm trừ ở KHO NHẬN BÁNH (anh Việt chốt 24/12/2026).
+
+VÌ SAO
+------
+Công thức Bûche có hộp và túi (nhóm Bao bì, đúng QT-32: bao bì chỉ ở công thức bánh
+thành phẩm). Pastry làm bánh nhập thẳng Kho Sales. ERPNext lấy MỌI dòng nguyên liệu
+của lệnh từ cùng một kho của lệnh (WorkOrder.set_required_items ưu tiên
+source_warehouse của lệnh trước kho ghi ở dòng công thức), tức kho nguyên liệu Pastry.
+Nhưng hộp, túi không bao giờ về Pastry: Kho tổng 307 chuyển sang Sales giữ. Khải
+phải xoá tay hai dòng bao bì trước khi ghi phiếu hoàn tất.
+
+LUẬT: dòng bao bì của lệnh, của phiếu hoàn tất lấy từ kho nhập thành phẩm, khi kho đó
+KHÔNG phải kho bếp (Kho Sales, kho điểm bán). Bánh nhập kho bếp thì giữ như cũ.
+
+Hai chỗ, cùng một phép thuần `kho_bao_bi`:
+- Lệnh sản xuất (validate): dòng bao bì của required_items đặt kho nguồn bằng kho
+  thành phẩm, để phiếu hoàn tất dựng ra (Desk lẫn app) đã đúng kho từ đầu.
+- Phiếu kho Manufacture (before_validate): lệnh mở trước bản này vẫn mang kho bếp ở
+  dòng bao bì, nên phiếu đổi lại lần nữa. Chỉ đổi dòng đang ở KHO BẾP; lệnh có chuyển
+  nguyên liệu sang kho dở dang (skip_transfer = 0) thì không đụng, vì bao bì đã được
+  chuyển qua đó.
+"""
+
+from vagabond.kho_san_xuat import bep_cua_kho
+
+NHOM_BAO_BI_GOC = "Bao bì"
+
+
+# ------------------------------------------------------------ phần thuần
+
+
+def kho_bao_bi(kho_thanh_pham):
+	"""THUẦN: kho trừ bao bì của một lệnh. None là giữ kho đang có.
+
+	Bánh nhập kho không phải kho bếp (Kho Sales, kho điểm bán) thì bao bì lấy ở đó.
+	"""
+	k = (kho_thanh_pham or "").strip()
+	if not k or bep_cua_kho(k) is not None:
+		return None
+	return k
+
+
+def doi_dong(dong, la_bao_bi, kho, o_kho, chi_kho_bep=False):
+	"""THUẦN: đặt `o_kho` của các dòng bao bì về `kho`. Trả [(mã, kho cũ)].
+
+	dong: list dict-like có item_code và ô kho. la_bao_bi(mã) -> bool.
+	chi_kho_bep: chỉ đổi dòng đang ở kho bếp (phiếu kho), không đụng kho khác.
+	"""
+	if not kho:
+		return []
+	doi = []
+	for d in dong or []:
+		ma = d.get("item_code")
+		cu = d.get(o_kho) or ""
+		if not ma or cu == kho or not la_bao_bi(ma):
+			continue
+		if chi_kho_bep and bep_cua_kho(cu) is None:
+			continue
+		d[o_kho] = kho
+		doi.append((ma, cu))
+	return doi
+
+
+# ------------------------------------------------------------ phần chạm hệ
+
+
+def _bo_loc_bao_bi(cac_ma):
+	"""Hàm la_bao_bi cho một lượt: mã thuộc nhóm Bao bì hoặc nhóm con."""
+	import frappe
+
+	cac_ma = sorted({m for m in cac_ma if m})
+	if not cac_ma:
+		return lambda m: False
+	goc = frappe.db.get_value("Item Group", NHOM_BAO_BI_GOC, ["lft", "rgt"], as_dict=True)
+	if not goc:
+		return lambda m: False
+	nhom = set(frappe.get_all("Item Group", filters={"lft": [">=", goc.lft], "rgt": ["<=", goc.rgt]},
+		pluck="name"))
+	cua = dict(frappe.get_all("Item", filters={"name": ["in", cac_ma]}, fields=["name", "item_group"], as_list=1))
+	return lambda m: cua.get(m) in nhom
+
+
+def lenh_dat_kho(doc, method=None):
+	"""Hook validate Work Order: dòng bao bì lấy từ kho nhập thành phẩm."""
+	if doc.docstatus != 0:
+		return
+	kho = kho_bao_bi(doc.get("fg_warehouse"))
+	dong = doc.get("required_items") or []
+	if not kho or not dong:
+		return
+	doi_dong(dong, _bo_loc_bao_bi([d.get("item_code") for d in dong]), kho, "source_warehouse")
+
+
+def phieu_dat_kho(doc, method=None):
+	"""Hook before_validate Stock Entry Manufacture: dòng bao bì ở kho bếp về kho nhận bánh."""
+	import frappe
+
+	if doc.docstatus != 0 or (doc.get("purpose") or "") != "Manufacture":
+		return
+	dong = doc.get("items") or []
+	tp = next((d.get("t_warehouse") for d in dong if d.get("is_finished_item") and d.get("t_warehouse")), None)
+	kho = kho_bao_bi(tp)
+	if not kho:
+		return
+	lenh = doc.get("work_order")
+	if lenh and not frappe.db.get_value("Work Order", lenh, "skip_transfer"):
+		return
+	nl = [d for d in dong if d.get("s_warehouse") and not d.get("is_finished_item") and not d.get("is_scrap_item")]
+	doi = doi_dong(nl, _bo_loc_bao_bi([d.get("item_code") for d in nl]), kho, "s_warehouse", chi_kho_bep=True)
+	if doi:
+		frappe.msgprint("Bao bì trừ ở kho nhận bánh %s: %s." % (kho, ", ".join(m for m, _ in doi)),
+			title="Máy đặt kho bao bì", indicator="blue")
