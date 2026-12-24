@@ -821,6 +821,30 @@ Từ khoá: đơn treo, đơn còn treo, chưa ghi sổ, không ghi sổ đượ
 - 23:55 nhóm Zalo đã tích tin "Đơn chưa ghi sổ còn sót lúc 23:55" nhận tin báo đơn còn treo, không còn gửi thư. Xem mục "Tin báo kẹt ghi sổ cuối ngày và việc cần làm" (chương Kế toán).
 - Ghi sổ tay, kéo đơn sang hôm nay, huỷ ghi sổ là việc của kế toán; cần thì liên hệ kế toán trưởng.
 
+## Đơn Pancake cà thẻ: ghi mã chuẩn chi để máy tự điền
+Từ khoá: cà thẻ, quẹt thẻ, mcc, mã chuẩn chi, ShinhanBank, chưa chọn phương thức thanh toán, Pancake, đơn treo, miễn phí giao
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, thu ngân | Đơn trên Pancake, ô ghi chú | Lưu đơn |
+
+**Các bước**
+1. Trên Pancake, ghi đủ số tiền vào ô cà thẻ của đơn.
+2. Ghi vào ghi chú đơn: mcc rồi mã chuẩn chi 6 ký tự trên bill, ví dụ mcc F72162. Giữ số 0 đứng đầu.
+3. Lần đồng bộ sau, ERP tự điền Thẻ - ShinhanBank và mã đó.
+
+**Máy không tự điền khi**
+- Chưa ghi mã, ghi hai mã khác nhau, hoặc mã không đủ 6 ký tự.
+- Đơn trả nhiều cách, hoặc số tiền cà thẻ không bằng tổng đơn.
+- Mã đó đã nằm trên hoá đơn khác, hoặc hoá đơn đã có mã người gõ khác với ghi chú.
+- Đã có người chọn phương thức. Máy không đổi lựa chọn của người.
+
+Các đơn này xử ở màn Đơn còn treo. Cà bằng máy Payoo thì đừng ghi mcc, chọn Thẻ - Payoo trên ERP.
+
+**Lưu ý**
+- Đơn giao xong mà Pancake chưa ghi khoản thu nào thì ERP không biết khách trả bằng gì. Ghi khoản đã thu, hoặc chọn Công nợ.
+- Đơn đánh dấu miễn phí giao thì hoá đơn không cộng phí giao, dù ô phí giao còn số.
+
 ## Lập biên nhận nộp tiền mặt
 Từ khoá: nộp tiền, nộp quỹ, nộp tiền mặt, giao tiền kế toán, biên nhận, đếm tờ, mệnh giá, bàn giao tiền, cash deposit, nộp gộp nhiều ngày
 
@@ -1185,8 +1209,10 @@ Từ khoá: COD, thu hộ, tiền shipper nộp, đối soát COD, nộp tiền 
 3. Nhận đủ tiền thì bấm nút [[Đã nhận đủ]] ... đ từ tên shipper, xác nhận.
 
 **Lưu ý**
+- Lập vận đơn mà máy báo Chưa đọc được đơn trên Pancake: chờ một phút rồi lập lại, hoặc gõ số tiền thu hộ. Khách đã trả đủ thì chọn lại phương thức thanh toán trên hoá đơn trước.
 - Bấm xong, mọi đơn Đã giao của shipper đó trong ngày được đánh dấu đã đối soát.
 - Đơn ghi chưa chọn phương thức thì con số còn có thể sai: vào Doanh số sửa đơn rồi mở lại màn.
+- Khách cọc trước: màn Vận đơn ghi đúng phần còn lại phải thu. Đối soát COD ghi "khách cọc trước" thì hỏi nhân viên giao hàng đã thu phần đó chưa.
 
 ## Khai chi phí xăng xe, sửa xe, phí book app
 Từ khoá: xăng xe, sửa xe, chi phí giao hàng, hoàn ứng shipper, phí book app, phí Ahamove, công tác phí, chi phí vận đơn
@@ -1992,6 +2018,7 @@ Khách trả thẻ OnePay trên web thì máy ghi lên Pancake đúng ô OnePay 
 
 **Lưu ý**
 - Hoá đơn ERP lấy hình thức theo đơn web (đã thu online) trước, không đoán theo Pancake.
+- Vận đơn cũng đọc số khách đã trả online trên đơn web. Pancake chưa nhận được khoản đó thì nhân viên giao hàng vẫn không thu khách lần hai.
 - Đơn cũ trước bản 645 đã ghi sai: không sửa chứng từ đã ghi sổ, liên hệ kế toán trưởng.
 
 ## Đơn web chuyển khoản: Pancake ghi MBBank, máy không ghi thêm
@@ -3430,7 +3457,7 @@ Khách tới quầy, đặt bánh trên web (để được ưu đãi đơn đ�
 1. Mở ca ở màn Tính tiền nếu quầy chưa mở.
 2. Mở Đơn giao của quầy, thẻ [[Thu tại quầy]]. Đơn khách vừa đặt nằm ở chip [[Đặt 24 giờ qua]]; đơn cũ hơn thì gõ mã DW hoặc số Pancake rồi bấm [[Tìm đơn ... ngoài khoảng ngày]].
 3. Bấm [[Thu ... tại quầy]] ở đúng đơn, chọn [[Tiền mặt]] hoặc nút quẹt thẻ (ví dụ "Quẹt ShinhanBank"). Quẹt thẻ thì gõ mã chuẩn chi 6 ký tự trên bill.
-4. Bấm [[Đã nhận ...]]. Nhóm Sales nhận tin đơn đã được quầy thu hộ; trang đơn của khách chuyển sang Đã thanh toán.
+4. Bấm [[Đã nhận ...]]. Nhóm Sales nhận tin đơn đã được quầy thu hộ; đơn web thì trang đơn của khách chuyển sang Đã thanh toán.
 
 **Lưu ý**
 - Không lên lại món ở màn Tính tiền cho đơn này: hoá đơn là của Sales.
@@ -3443,6 +3470,26 @@ Khách tới quầy, đặt bánh trên web (để được ưu đãi đơn đ�
 | Số tiền trên màn đã cũ | Bấm [[Tải lại]], khách có thể vừa trả online |
 | Khách đã trả online đủ | Không thu thêm |
 | Hoá đơn của đơn này đã ghi sổ | Báo Sales đổi phương thức trên hoá đơn |
+
+## Khách của Sales trả tiền tại quầy
+Từ khoá: đơn Zalo trả tại quầy, đơn Instagram, đơn Facebook, đơn Pancake trả tại quầy, thu hộ Sales, chưa chọn phương thức thanh toán
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân quầy | Bán hàng > Đơn giao của quầy, thẻ Thu tại quầy | [[Thu ... tại quầy]] |
+
+Khách đặt với Sales (Zalo, Instagram, Facebook) rồi trả tiền mặt hoặc quẹt thẻ ở quầy. Tiền vào ca của quầy, hoá đơn Sales tự mang đúng cách khách trả.
+
+**Các bước**
+1. Mở thẻ [[Thu tại quầy]], gõ số đơn Pancake vào ô tìm. Đơn cũ hơn khoảng ngày đang xem thì bấm [[Tìm đơn ... ngoài khoảng ngày]].
+2. Bấm [[Thu ... tại quầy]], chọn cách trả, quẹt thẻ thì gõ mã chuẩn chi, rồi bấm [[Đã nhận ...]].
+3. Đơn có chip [[Sales ghi trả]]: Sales đã ghi tiền mặt hoặc cà thẻ trên Pancake. Chỉ bấm [[Quầy đã nhận ...]] khi chính quầy đã cầm khoản đó.
+
+**Lưu ý**
+- Khách cọc trước rồi trả nốt ở quầy: quầy thu phần còn lại, Sales chọn phương thức trên hoá đơn.
+- Số còn thu trên Pancake không tự đổi. Nhân viên giao hàng thu theo màn Vận đơn, đã trừ khoản quầy thu.
+- Khách đặt thêm bánh sau khi quầy thu: màn Vận đơn hiện đúng phần còn thiếu, Sales chọn phương thức trên hoá đơn.
+- Máy báo Pancake chưa trả dữ liệu: chờ một phút rồi bấm [[Tải lại]]. Đơn web vẫn thu được.
 
 ## Cà thẻ tại quầy cho bill còn nợ
 Từ khoá: thu nợ, bill còn nợ, khách trả nợ bằng thẻ, Pay Bill, POS thu nợ

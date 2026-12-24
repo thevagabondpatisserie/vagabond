@@ -70,6 +70,9 @@ from vagabond.khung.kiem_that import thu_hoan_coc_851  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_crm_614  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_crm_dot2_617  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_dong_mon_619  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_the_pancake_1004  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_ho_pancake_1004  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_con_phai_thu_1004  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_ho_so_tt_v445  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_san_xuat_206  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tai_khoan_chi_phi  # noqa: F401,E402

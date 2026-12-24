@@ -371,7 +371,12 @@ def tien_cac_don(ds, khoa=False):
 				fields=["name", "trang_thai", "vgb_tt_trang_thai"] + list(thq.TRUONG_TT), limit_page_length=0)
 		web = {w.name: (thq.tt_thu_gop(w) == ttt.TT_DA_THU, w.trang_thai == "Da huy") for w in cac_web}
 	yc = {}
+	quay = {}
 	if ma_pc:
+		from vagabond import thu_ho_quay
+
+		# v1010: khách trả tại quầy cho đơn lên từ chat.
+		quay = thu_ho_quay.da_thu_theo_don(ma_pc)
 		if khoa:
 			# Codex #693: trong khoá phải đọc có khoá, không thì REPEATABLE READ trả ảnh chụp
 			# cũ và yêu cầu vừa huỷ ở lượt khác vẫn được tính là đã trả.
@@ -418,6 +423,17 @@ def tien_cac_don(ds, khoa=False):
 				from vagabond import sua_don_thuan as S
 
 				da = S.da_tra_pancake(cua, [a for a, _b in khop]) + S.LECH >= int(x.get("tong") or 0)
+		k = quay.get(str(x.get("ma_don") or "").upper())
+		if k and not da:
+			if cua_don.la_ma(x.get("ma_don")):
+				da = thu_ho_quay.con_sau_quay(cua_don.doc(x.ma_don) or {}, k) <= 0
+			else:
+				# Đơn tăng tiền sau khi quầy thu: chỉ coi là đã trả khi khoản quầy thu cộng các mã khách
+				# trả SAU đó đủ tổng mới (mã trả trước đã nằm trong moc).
+				from vagabond import sua_don_thuan as S
+
+				sau = [y for y in yc.get(str(x.get("ma_don") or ""), []) if str(y.creation) > k["luc"]]
+				da = k["moc"] + S.da_tra_pancake(sau, [a for a, _b in khop]) + S.LECH >= int(x.get("tong") or 0)
 		r = t.tt_tien(pt, da, bool(x.get("link_tt")), huy)
 		r["yc_khop"] = khop
 		ra[x.name] = r

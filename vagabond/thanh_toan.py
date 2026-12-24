@@ -38,7 +38,7 @@ try:
 except ImportError:  # máy CI không có requests (ca kiểm v787 nạp mô đun này)
 	requests = None
 
-from vagabond import cua_don, whatsapp, zalo
+from vagabond import cua_don, gia_pancake, whatsapp, zalo
 from vagabond.lib import PANCAKE, TIMEOUT, cfg, key, sdt84 as lib_sdt84
 
 
@@ -116,7 +116,7 @@ def _minh_tinh(o):
 		phi = int(o.get("shipping_fee") or 0)
 		return int(o["con_thu"]), int(o["total_price_after_sub_discount"]) - phi, phi, int(o["prepaid"])
 	tong = int(o.get("total_price") or 0)
-	phi = int(o.get("shipping_fee") or 0)
+	phi = int(gia_pancake.phi_thu_khach(o))
 	if not phi and not o.get("is_free_shipping"):
 		phi = int(o.get("partner_fee") or 0)
 	da = int(o.get("prepaid") or 0)

@@ -94,7 +94,7 @@ def _dong_bo_pt(d, don, doan, web):
 		hoa_don_vat=NS(sach_dia_chi_xhd=lambda s: (s or "").strip(), thieu_ten_rieng=lambda t: False),
 		_dong_hang=lambda *a: ([{"item_code": "BANH", "qty": 1, "rate": 100}], []), _lech_pancake=lambda *a: 0,
 		giu_khach_cua_don=lambda *a: True, _giam_tu_diem=lambda *a: 0, _giam_rieng=lambda *a: 0,
-		_doan_thanh_toan=lambda *a: doan, _dien_dong_thanh_toan=lambda *a: None, nghi_cong_no=lambda *a: 0,
+		_doan_thanh_toan=lambda *a: doan, _dien_dong_thanh_toan=lambda *a: None, _dien_the_pancake=lambda *a: None, nghi_cong_no=lambda *a: 0,
 		_pt_don_web=lambda *a: goi.append(a) or web)
 	g["_yeu_cau_xhd_dung_don"] = lambda ma: None
 	_nap(g)
@@ -112,7 +112,7 @@ def _():
 		("Tiền mặt", "Pancake: tiền mặt 671.000"), ("OnePay", "DW261106259-1"))
 	la("phương thức, mã tham chiếu", (d.vgb_pt_thanh_toan, d.vgb_pt_do_may, d.vgb_ma_tham_chieu), ("OnePay", 1, "DW261106259-1"))
 	dung("ghi chú đối soát nói web đã thu thẻ", str(d.get("vgb_ghi_chu_doi_soat") or "").startswith("Web đã thu online qua OnePay."))
-	la("hỏi bản ghi đơn web đúng mã đơn", goi, [("97098", "97098")])
+	la("hỏi bản ghi đơn web đúng mã đơn", [g[:2] for g in goi], [("97098", "97098")])
 	# Lần đồng bộ sau trên tờ máy đã điền Tiền mặt (tờ nháp bị lỗi cũ) cũng sửa về OnePay.
 	d2, _ = _dong_bo_pt(_to(vgb_pt_thanh_toan="Tiền mặt", vgb_pt_do_may=1, vgb_ma_tham_chieu=""), DON,
 		("Tiền mặt", "Pancake: tiền mặt 671.000"), ("OnePay", "DW261106259-1"))

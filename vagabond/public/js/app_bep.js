@@ -5183,9 +5183,9 @@ async function tcDungHtml(can) {
       /* v640: menu theo điểm bán cho trang bàn và màn Tính tiền (68-bien-tap-menu.js). */
       (coQuyenGmbQr() ? card('📋', 'Biên tập menu', 'Thứ tự nhóm và món, đá đường, topping, ẩn hiện trên web; thẻ QR tại bàn in mã cho khách gọi món', 0, 'BTM') : '') +
       /* v662: đơn khách đặt qua tab Tại quầy trên trang chủ, quầy giao (69-don-giao-quay.js). */
-      card('🛵', 'Đơn giao của quầy', 'Đơn web đã trả trước: xác nhận, gọi xe GreenSM; thẻ Thu tại quầy cho đơn bánh web trả tiền mặt, quẹt thẻ', 0, 'DGQ') +
+      card('🛵', 'Đơn giao của quầy', 'Đơn web đã trả trước: xác nhận, gọi xe GreenSM; thẻ Thu tại quầy cho đơn web, đơn Sales khách trả tiền mặt, quẹt thẻ', 0, 'DGQ') +
       /* v801: khách đặt bánh web mà trả tại quầy: quầy thu hộ cho Sales (76-don-giao-quay.js). */
-      card('🧾', 'Thu tiền đơn web', 'Khách đặt bánh trên web, trả tiền mặt hoặc quẹt thẻ tại quầy: tiền vào két quầy, đơn vẫn của Sales', 0, 'TDW') +
+      card('🧾', 'Thu tại quầy', 'Khách đặt trên web hoặc với Sales, trả tiền mặt hay quẹt thẻ tại quầy: tiền vào ca quầy, đơn vẫn của Sales', 0, 'TDW') +
       card('🎫', 'Chương trình khuyến mãi - combo', 'Bảy cách thức khuyến mãi, combo rã món, mã voucher, báo cáo tiền đã giảm', 0, 'KM') +
       /* v582: chi Sales that, QLCH, ke toan, giam doc (coQuyenCongNo). */
       (coQuyenCongNo() ? card('📒', 'Công nợ phải thu', 'Khách sỉ gom hoá đơn trả sau: gom phiếu, sinh QR, đối soát', 0, 'CN') : '') +
@@ -30233,7 +30233,7 @@ async function scrVdCod() {
       /* Bay ra vi sao mot don khong con COD: truoc day man nay chi hien con
          so, don khach da chuyen khoan van doi shipper nop tien ma khong noi
          ly do (Sales bao lai 13/08/2026). */
-      var ghi = d.chua_ro
+      var ghi = d.coc ? '<span style="color:#b45309">⚠️ khách cọc trước (' + h(d.pt) + '), xem lại phần thu khi giao</span>' : d.chua_ro
         ? '<span style="color:#b45309">⚠️ chưa chọn phương thức</span>'
         : (d.thu_tien_mat ? '<span style="color:#6b7280">' + h(d.pt) + '</span>'
                           : '<span style="color:#0e7490">' + h(d.pt) + ' · không thu</span>');
@@ -30246,7 +30246,7 @@ async function scrVdCod() {
         + '<span style="white-space:nowrap"><b>' + (d.cod ? money(d.cod) : '0') + '</b>' + (d.da_doi_soat ? ' ✅' : '') + '</span></div>';
     });
     html += '<div style="display:flex;justify-content:space-between;margin-top:6px;border-top:1px solid #e5e7eb;padding-top:6px"><b>Tổng COD phải nộp</b><b>' + money(g.tong_cod) + ' đ</b></div>';
-    if (g.so_don_chua_ro > 0) html += '<div style="color:#b45309;font-size:12.5px;margin-top:3px">⚠️ ' + g.so_don_chua_ro + ' đơn chưa chọn phương thức thanh toán, con số trên có thể còn sai. Vào Doanh thu sửa hoá đơn rồi mở lại màn này.</div>';
+    if (g.so_don_chua_ro > 0) html += '<div style="color:#b45309;font-size:12.5px;margin-top:3px">⚠️ ' + g.so_don_chua_ro + ' đơn chưa rõ cách thanh toán, con số trên có thể còn sai. Vào Doanh thu sửa hoá đơn rồi mở lại màn này.</div>';
     if (g.chua_doi_soat > 0) html += '<div style="display:flex;justify-content:space-between;color:#b3261e"><span>Chưa nộp về</span><b>' + money(g.chua_doi_soat) + ' đ</b></div>';
     else if (g.tong_cod > 0) html += '<div style="color:#15803d;font-size:13px">Đã đối soát đủ ✅</div>';
     /* Sales bam duoc tu 13/08/2026: cuoi ngay chinh cac ban Sales ngoi dem
@@ -94534,11 +94534,12 @@ async function dqBam(e) {
    quầy. Đơn vẫn của Sales, hoá đơn vẫn ở Sales Online; quầy chỉ cầm tiền hộ. Bấm Thu
    thì máy ghi khoản thu hộ lên đơn web: két quầy cộng đúng số đó ở màn Chốt ca, ca
    Sales dời phần đó ra ngoài két, hoá đơn Sales mang đúng cách quầy đã thu.
-   Máy chủ: vagabond/thu_ho_quay.py. */
+   v1010 (anh Việt 24/12/2026): cả đơn Sales lên tay trên Pancake (Zalo, Instagram, Facebook).
+   Máy chủ: vagabond/thu_ho_quay.py, thu_ho_pancake.py. */
 var TDW = null, TDW_DIEM = '', TDW_LOI = '', TDW_TT = '', TDW_CACH = '', TDW_TIM = '', TDW_KHOANG = 'dat1', TDW_MA = '';
-var TDW_MAU = { chua_thu: ['#fef0c7', '#93370d'], thieu: ['#fdecec', '#9b1c1c'], quay_da_thu: ['#e9f8ef', '#0b7a3b'],
+var TDW_MAU = { chua_thu: ['#fef0c7', '#93370d'], thieu: ['#fdecec', '#9b1c1c'], sales_ghi: ['#fff7ed', '#9a3412'], quay_da_thu: ['#e9f8ef', '#0b7a3b'],
   da_tra_online: ['#e9f8ef', '#0b7a3b'], da_huy: ['#f2f4f7', '#4a5061'] };
-var TDW_NHOM = [['', 'Tất cả'], ['chua_thu', 'Chưa thu'], ['thieu', 'Còn thiếu'], ['quay_da_thu', 'Quầy đã thu'],
+var TDW_NHOM = [['', 'Tất cả'], ['chua_thu', 'Chưa thu'], ['thieu', 'Còn thiếu'], ['sales_ghi', 'Sales ghi trả'], ['quay_da_thu', 'Quầy đã thu'],
   ['da_tra_online', 'Đã trả online'], ['da_huy', 'Đã huỷ']];
 var TDW_CACH_DS = [['', 'Mọi cách nhận'], ['lay', 'Tự lấy'], ['giao', 'Giao tận nơi']];
 var TDW_KHOANG_DS = [['dat1', 'Đặt 24 giờ qua'], ['nhan0', 'Nhận hôm nay'], ['nhan7', 'Nhận 7 ngày tới']];
@@ -94546,7 +94547,7 @@ var TDW_KHOANG_DS = [['dat1', 'Đặt 24 giờ qua'], ['nhan0', 'Nhận hôm nay
 /* THUẦN: 2026-12-16 07:00 thành 16/12 07:00. */
 function tdwNgay(s) { s = String(s || ''); return s.length >= 16 ? s.slice(8, 10) + '/' + s.slice(5, 7) + ' ' + s.slice(11, 16) : s; }
 /* THUẦN: chữ tìm là mã đơn web hay số đơn Pancake (tìm cả ngoài khoảng ngày). */
-function tdwLaMa(t) { t = String(t || '').trim().toUpperCase(); return /^DW-?\d{4}-?\d{5}$/.test(t) || /^\d{5,7}$/.test(t); }
+function tdwLaMa(t) { t = String(t || '').trim().toUpperCase(); return /^DW-?\d{4}-?\d{5}$/.test(t) || /^\d{5,7}$/.test(t) || /^VGB\d{4}E\d+$/.test(t); }
 /* THUẦN: lọc theo trạng thái, cách nhận, chữ tìm (mã, số Pancake, tên, số, món). */
 function tdwLoc(ds, tt, cach, tim) {
   var q = dqBoDau(tim).trim(), so = String(tim || '').replace(/\D/g, '');
@@ -94565,10 +94566,13 @@ function tdwDem(ds) {
   var d = { '': 0, con: 0, quay: 0 };
   (ds || []).forEach(function (x) {
     d[''] += 1; d[x.tt] = (d[x.tt] || 0) + 1;
-    d.con += Number(x.con) || 0; if (x.tt === 'quay_da_thu') d.quay += Number(x.so) || 0;
+    if (x.tt !== 'sales_ghi') d.con += Number(x.con) || 0;
+    if (x.tt === 'quay_da_thu') d.quay += Number(x.so) || 0;
   });
   return d;
 }
+/* THUẦN: đơn quầy còn việc phải làm. */
+function tdwCanThu(x) { return x.tt === 'chua_thu' || x.tt === 'thieu' || x.tt === 'sales_ghi'; }
 function tdwChip(attr, chu, chon) { return dqChip(attr, chu, chon); }
 
 async function scrThuDonWeb(diem) {
@@ -94599,22 +94603,25 @@ function tdwThe(x) {
     tien = '<div style="font-size:14px;margin-top:8px;line-height:1.5">Quầy ' + h(x.quay) + ' đã thu <b>' + dqTien(x.so) + '</b> · ' + h(x.pt) +
       (x.ma_the ? ' · mã ' + h(x.ma_the) : '') + ' · ' + h(tdwNgay(x.thu_luc)) + '</div>' +
       '<button class="btn gh" data-tdwgo="' + h(x.ma) + '" style="margin-top:8px;min-height:44px;color:#b3261e">Gỡ khoản thu bấm nhầm</button>';
+  } else if (x.tt === 'sales_ghi') {
+    tien = '<div style="font-size:14px;margin-top:8px;line-height:1.5">Sales đã ghi khách trả ' + dqTien(x.con) + ' tiền mặt hoặc cà thẻ. Chỉ bấm khi chính quầy đã nhận khoản này.</div>' +
+      '<button class="btn gh" data-tdwthu="' + h(x.ma) + '" style="margin-top:8px;min-height:48px">Quầy đã nhận ' + dqTien(x.con) + '</button>';
   } else if (x.tt === 'chua_thu' || x.tt === 'thieu') {
-    tien = '<div style="font-size:14px;margin-top:8px;line-height:1.5">Khách chọn trên web: ' + h(x.cach_chon) +
-      (x.da_online ? ' · đã trả online ' + dqTien(x.da_online) : '') + (x.phi_sau ? ' · phí giao trả khi nhận' : '') + '</div>' +
+    tien = '<div style="font-size:14px;margin-top:8px;line-height:1.5">' + (x.sales ? 'Đơn Sales lên' + (x.cach_chon ? ' từ ' + h(x.cach_chon) : '') : 'Khách chọn trên web: ' + h(x.cach_chon)) +
+      (x.da_online ? (x.sales ? ' · đã trả trước ' : ' · đã trả online ') + dqTien(x.da_online) : '') + (x.phi_sau ? ' · phí giao trả khi nhận' : '') + '</div>' +
       '<button class="btn" data-tdwthu="' + h(x.ma) + '" style="margin-top:8px;min-height:48px">Thu ' + dqTien(x.con) + ' tại quầy</button>';
   } else if (x.tt === 'da_tra_online') {
-    tien = '<div style="font-size:14px;margin-top:8px;line-height:1.5">Khách đã trả online ' + dqTien(x.da_online) + '. Không thu thêm.</div>';
+    tien = '<div style="font-size:14px;margin-top:8px;line-height:1.5">Khách đã trả ' + (x.sales ? '' : 'online ') + dqTien(x.da_online) + '. Không thu thêm.</div>';
   } else {
     tien = '<div style="font-size:14px;margin-top:8px;color:#4a5061">Đơn đã huỷ, không thu tiền.</div>';
   }
   return '<div class="card" data-tdw="' + h(x.ma) + '" style="padding:12px 13px;margin-bottom:10px">' +
     '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="flex:1;font-size:15.5px;min-width:0;overflow-wrap:anywhere">' +
-    h(x.ten) + ' · ' + h(x.pc ? 'Pancake ' + x.pc : x.ma) + '</b>' +
+    h(x.ten) + ' · ' + h(x.pc ? (/^VGB/.test(x.pc) ? '' : 'Pancake ') + x.pc : x.ma) + '</b>' +
     '<span style="flex:none;background:' + m[0] + ';color:' + m[1] + ';font-weight:700;font-size:13px;border-radius:999px;padding:4px 10px">' + h(x.tt_chu) + '</span></div>' +
     '<div style="font-size:13.5px;color:#4a5061;line-height:1.5;margin-bottom:6px">Nhận ' + h(tdwNgay(x.nhan)) + ' · ' +
     (x.tu_lay ? 'Tự lấy tại ' + h(x.noi || 'cửa hàng') : 'Giao tới ' + h(x.noi)) +
-    ' · ' + h(x.sdt) + ' · ' + h(x.ma) + '</div>' + mon +
+    ' · ' + h(x.sdt) + (x.sales ? '' : ' · ' + h(x.ma)) + '</div>' + mon +
     '<div style="font-size:14px;margin-top:6px">Tổng đơn <b>' + dqTien(x.tong) + '</b>' + (x.giam ? ' · đã giảm ' + dqTien(x.giam) : '') + '</div>' +
     tien + '</div>';
 }
@@ -94627,11 +94634,11 @@ function tdwDanhSach() {
   var thanh = dangLoc ? '<div style="background:#E4F9FD;border-radius:10px;padding:9px 12px;margin:0 0 10px;font-size:13.5px;color:#0B5566">' +
     'Tổng theo bộ lọc: <b>' + dl[''] + '</b> đơn · còn phải thu <b>' + dqTien(dl.con) + '</b> · quầy đã thu <b>' + dqTien(dl.quay) + '</b></div>' : '';
   var timMa = tdwLaMa(TDW_TIM) && !TDW_MA ? '<button class="btn gh" data-tdwtimma="1" style="min-height:44px;margin-bottom:10px">Tìm đơn ' + h(String(TDW_TIM).trim()) + ' ngoài khoảng ngày</button>' : '';
-  if (!ds.length) return timMa + '<div class="emp"><div class="e1">🧾</div><div>Chưa có đơn đặt bánh web nào trong khoảng ngày này. ' +
-    'Đơn khách đặt trên web (kể cả đặt ngay tại quầy) sẽ hiện ở đây; chọn khoảng ngày khác hoặc gõ mã đơn để tìm.</div></div>';
+  if (!ds.length) return timMa + '<div class="emp"><div class="e1">🧾</div><div>Chưa có đơn đặt bánh nào trong khoảng ngày này. ' +
+    'Đơn khách đặt trên web và đơn Sales lên trên Pancake sẽ hiện ở đây; chọn khoảng ngày khác hoặc gõ mã đơn để tìm.</div></div>';
   if (!loc.length) return thanh + timMa + '<div class="emp"><div class="e1">🔎</div><div>Không có đơn khớp bộ lọc. Bấm chip Tất cả hoặc xoá chữ trong ô tìm.</div></div>';
-  var can = loc.filter(function (x) { return x.tt === 'chua_thu' || x.tt === 'thieu'; });
-  var khac = loc.filter(function (x) { return !(x.tt === 'chua_thu' || x.tt === 'thieu'); });
+  var can = loc.filter(function (x) { return tdwCanThu(x); });
+  var khac = loc.filter(function (x) { return !tdwCanThu(x); });
   return thanh + can.map(tdwThe).join('') + (khac.length ? '<div class="sec">Đã thu hoặc đã huỷ</div>' + khac.map(tdwThe).join('') : '');
 }
 
@@ -94640,11 +94647,12 @@ function tdwVe() {
   var dem = tdwDem(ds);
   var html;
   if (TDW_LOI && !TDW) {
-    html = '<div class="card" style="padding:14px;font-size:14px;line-height:1.55;color:#9b1c1c">Chưa tải được đơn web: ' + h(TDW_LOI) +
+    html = '<div class="card" style="padding:14px;font-size:14px;line-height:1.55;color:#9b1c1c">Chưa tải được đơn: ' + h(TDW_LOI) +
       '. Kiểm mạng rồi bấm Tải lại; vẫn không được thì báo quản lý.</div>';
   } else {
     html = '<div class="card" style="padding:12px 14px;font-size:13.5px;color:#4a5061;line-height:1.5">' +
-      'Khách đặt bánh trên web nhưng trả tại quầy: bấm Thu ở đúng đơn. Tiền vào két quầy, đơn và hoá đơn vẫn của Sales.</div>' +
+      'Khách đặt bánh trên web hoặc đặt với Sales (Zalo, Instagram, Facebook) mà trả tại quầy: bấm Thu ở đúng đơn. Tiền vào ca của quầy, đơn và hoá đơn vẫn của Sales.</div>' +
+      (TDW && TDW.pc_loi ? '<div class="card" data-tdwpcloi="1" style="padding:10px 14px;font-size:14px;color:#93370d;background:#fef0c7">' + h(TDW.pc_loi) + '</div>' : '') +
       (TDW && !TDW.ca_mo ? '<div class="card" style="padding:10px 14px;font-size:14px;color:#93370d;background:#fef0c7">Quầy chưa mở ca. Mở ca ở màn Tính tiền rồi mới thu.</div>' : '') +
       '<div class="card" style="padding:12px 14px"><div style="font-size:13px;color:#4a5061">' +
       h((TDW_KHOANG_DS.filter(function (k) { return k[0] === TDW_KHOANG; })[0] || ['', ''])[1]) + '</div>' +
@@ -94662,7 +94670,7 @@ function tdwVe() {
       '<div class="card" style="padding:10px 12px;margin-top:10px"><input class="tin" id="tdwTim" style="min-height:44px;font-size:15px" placeholder="Tìm mã DW, số Pancake, tên, món" value="' + h(TDW_TIM) + '"></div>' +
       '<div id="tdwDs">' + tdwDanhSach() + '</div>';
   }
-  var b = frame('Thu tiền đơn web · ' + h(TDW_DIEM), (typeof vgbCapMan === 'function' ? vgbCapMan('TDW') : '') + html, { footer: '<button class="btn gh" id="tdwTai">Tải lại</button>' });
+  var b = frame('Thu tại quầy · ' + h(TDW_DIEM), (typeof vgbCapMan === 'function' ? vgbCapMan('TDW') : '') + html, { footer: '<button class="btn gh" id="tdwTai">Tải lại</button>' });
   b.addEventListener('click', tdwBam);
   b.addEventListener('input', function (e) {
     if (!e.target || e.target.id !== 'tdwTim') return;
@@ -94680,7 +94688,7 @@ function tdwMoThu(x) {
   function ve() {
     var p = pts.filter(function (d) { return d.ten === chon; })[0];
     hop.innerHTML = '<div class="shb" style="padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 16px)">' +
-      '<div style="font-size:17.5px;font-weight:700;margin-bottom:4px">Thu tiền đơn ' + h(x.pc ? 'Pancake ' + x.pc : x.ma) + '</div>' +
+      '<div style="font-size:17.5px;font-weight:700;margin-bottom:4px">Thu tiền đơn ' + h(x.pc ? (/^VGB/.test(x.pc) ? '' : 'Pancake ') + x.pc : x.ma) + '</div>' +
       '<div style="font-size:14px;color:#4a5061;margin-bottom:8px">' + h(x.ten) + ' · nhận ' + h(tdwNgay(x.nhan)) + '</div>' +
       '<div style="font-size:26px;font-weight:800;margin:4px 0 12px">' + dqTien(x.con) + '</div>' +
       '<div style="font-size:14px;font-weight:700;margin-bottom:6px">Khách trả bằng</div>' +
@@ -94749,7 +94757,7 @@ async function tdwBam(e) {
     });
     if (ly === null) return;
     busy(true);
-    try { await api('vagabond.thu_ho_quay.huy', { ma: ma2, ly_do: ly }); busy(false); toast('Đã gỡ khoản thu hộ của đơn ' + ma2 + '.'); }
+    try { await api('vagabond.thu_ho_quay.huy', { ma: ma2, ly_do: ly }); busy(false); toast('Đã gỡ khoản thu hộ của đơn ' + ma2.replace(/^PC-/, '') + '.'); }
     catch (er) { busy(false); toast((er && er.message) || 'Chưa gỡ được.'); }
     return scrThuDonWeb();
   }

@@ -746,6 +746,11 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v967 bot Zalo hỗ trợ nhân viên: đọc ảnh, trả lời theo sổ tay, chuyển giám đốc (anh Việt 22/12/2026).
 	thu_zalo_tro_ly_967,
 	thu_in_bep_948,
+	# v1010 đơn Pancake cà thẻ tự điền theo mcc, miễn phí giao không cộng phí (anh Việt 24/12/2026).
+	thu_the_pancake_1004,
+	# v1010 quầy thu hộ đơn Sales lên tay trên Pancake (anh Việt 24/12/2026).
+	thu_ho_pancake_1004,
+	thu_con_phai_thu_1004,
 )
 
 
