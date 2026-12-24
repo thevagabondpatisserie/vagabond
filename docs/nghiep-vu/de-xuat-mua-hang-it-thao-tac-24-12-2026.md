@@ -11,13 +11,14 @@ Anh Việt, 24/12/2026: giảm thao tác của con người và nhầm lẫn t�
 - Xin mua chỉ hiện một mã chung mỗi loại, thấy tồn Kho tổng, hãng được mua (PR 993, đã merge).
 - Tồn tối thiểu Kho tổng tự tính, trần tiền, hệ thống soạn, Thu mua chốt, một màn Gom yêu cầu mua (PR 997, đang rà).
 - Kế hoạch mua hàng cho bánh theo mùa từ số dự bán (`ke_hoach_mua.py`); kế hoạch sản xuất ngày (`ke_hoach_sx.py`).
-- Chặn đặt trùng khi đơn cũ quá hẹn chưa giao (`don_mua_cho.py`); một nguồn giá mua (`gia_mua.py`).
+- Nhắc khi đơn cũ quá hẹn chưa giao (`don_mua_cho.py`, chỉ nhắc, không chặn); một nguồn giá mua (`gia_mua.py`).
+- Tự gửi phiếu xin chuyển nguyên liệu theo kế hoạch sản xuất lúc 00:15 (`viec_tu_dong.lam_chuyen_nvl`, `ke_hoach_sx.xin_chuyen_nvl`). Xem ý 1: đường này đang không ra phiếu.
 
 ## Chỗ con người còn phải làm sau PR 997, và ý của Claude
 
-1. **Bếp vẫn phải xin chuyển kho từ Kho tổng.** Ý: tính tồn tối thiểu cho từng kho bếp bằng đúng phép của `ton_toi_thieu.py`, mỗi chiều soạn sẵn phiếu chuyển cho ngày mai, Kho chỉ soạn hàng và xác nhận. Vướng: lượng dùng ở bếp đến từ lệnh sản xuất, món trừ theo công thức và món đếm tay sai số khác nhau.
-2. **Thu mua vẫn bấm chốt từng nhà cung cấp mỗi ngày.** Ý: đơn nào mọi món đều quen, một nhà cung cấp, giá không đổi quá vài phần trăm so với lần trước, tổng tiền dưới một mức anh Việt đặt, trong trần, thì hệ thống tự chốt; Thu mua chỉ xem đơn lệch. Đây là chính sách mới, phải có anh Việt duyệt mức tiền và cách dừng.
-3. **Chưa tính bánh khách đã đặt trước.** Ý: lấy yêu cầu sản xuất đã gửi và đơn đặt trước, nhân công thức ra nguyên liệu, lấy số lớn hơn giữa nhu cầu đó và mức dùng thường ngày, không cộng hai số.
+1. **Tự chuyển nguyên liệu cho bếp đã có mà không chạy được.** Đọc hệ thống thật 24/12: đường 00:15 đang bật nhưng chưa ra phiếu nào dùng được, kho phần lớn chuyển hàng không theo phiếu xin. Ba lỗi nối nhau, mỗi lỗi làm hỏng cả bảng thay vì một dòng: kho nhận trùng Kho tổng; một dòng số lượng 0 làm phiếu không gửi được; một món thiếu hệ số quy đổi làm `_nap_nvl` bỏ trống toàn bộ bảng nguyên liệu. Ý: sửa đường đang có trước. Dòng hỏng thì để riêng và báo đúng người, dòng tốt vẫn đi. Tồn tối thiểu cho kho bếp chỉ thêm sau, cho món ngoài kế hoạch sản xuất, và trừ phần kế hoạch đã xin.
+2. **Thu mua vẫn bấm chốt từng nhà cung cấp mỗi ngày.** Ý: đơn nào mọi món đều quen, một nhà cung cấp, giá không đổi quá vài phần trăm so với lần trước, tổng tiền dưới một mức anh Việt đặt, trong trần, không có đơn cũ quá hẹn của món đó, thì hệ thống tự chốt; Thu mua chỉ xem đơn lệch. Đây là chính sách mới, phải có anh Việt duyệt mức tiền và cách dừng.
+3. **Chưa tính bánh khách đã đặt trước.** Ý (sửa theo góp ý của Codex): bù trừ ở cấp bánh, theo món và ngày, rồi mới nhân công thức. Yêu cầu sản xuất là nguồn chính; đơn đặt trước chỉ thêm phần chưa vào yêu cầu sản xuất (`don_ve_erp.goi_y_cho`). Nhu cầu ngoài mức bán thường ngày thì cộng, không lấy số lớn hơn.
 4. **Lịch và mức đặt tối thiểu của nhà cung cấp nằm trong đầu Thu mua.** Ý: rút từ đơn cũ ra ngày hay giao và mức tiền hay đặt, hệ thống gom món sắp hết trong vài ngày tới vào cùng chuyến. Có cần ô khai tay không, hay suy ra là đủ?
 5. **Hỏi nhà cung cấp có giao không, giao ngày nào.** Ý: gửi đơn kèm link để nhà cung cấp bấm Nhận đơn, chọn ngày giao, báo thiếu món. Dùng lại cách đăng nhập và cổng nhà cung cấp đang có.
 6. **Số tồn sai thì mọi gợi ý đều sai.** Ý: hệ thống chỉ ra vài món mỗi ngày có dấu hiệu lệch (tồn âm, xuất nhiều hơn nhập, lâu không có dòng kho mà vẫn xin mua) để kiểm đúng món đó.
