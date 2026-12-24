@@ -174,7 +174,7 @@
     (`lich_tu_chay._can_bang`). Ca người phụ trách xếp tay không bị đụng.
   - Ca chốt: `thu_tu_lo_lich_953`, `thu_can_bang_lich_1008` (khung), `thu_lich_tu_chay_955` (bench).
 
-- **QT-41. Thu mua chủ động trữ hàng, bếp không phải đặt.** Anh Việt chốt 24/12/2026 (v1022).
+- **QT-41. Thu mua chủ động trữ hàng, bếp không phải đặt.** Anh Việt chốt 24/12/2026 (v1025).
   - Tồn tối thiểu của nguyên liệu ở Kho tổng tính ở MỘT nơi, `ton_toi_thieu.tinh`: lượng Kho tổng xuất một ngày x
     (số ngày nhà cung cấp giao + số ngày dự phòng). Không đọc định mức công thức. Hàng tươi
     không trữ quá nửa hạn sử dụng khai trên món. Mã theo hãng cộng về mã chung.

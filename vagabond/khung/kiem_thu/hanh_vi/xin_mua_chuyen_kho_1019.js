@@ -1,4 +1,4 @@
-/* v1022 hành vi: gửi yêu cầu mua món Kho tổng còn đủ thì đề nghị xin chuyển kho.
+/* v1025 hành vi: gửi yêu cầu mua món Kho tổng còn đủ thì đề nghị xin chuyển kho.
  * Nạp thật các hàm của 04-tao-phieu.js, máy chủ và hộp hỏi là bản giả.
  * Chạy: node vagabond/khung/kiem_thu/hanh_vi/xin_mua_chuyen_kho_1019.js */
 'use strict';

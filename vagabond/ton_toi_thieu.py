@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1022: máy tính tồn tối thiểu của Kho tổng 307 và soạn hàng cần mua (anh Việt 24/12/2026).
+"""v1025: máy tính tồn tối thiểu của Kho tổng 307 và soạn hàng cần mua (anh Việt 24/12/2026).
 
 Anh Việt: Thu mua chủ động đi mua, gom hàng về trữ, khống chế tồn kho trong một mức tiền,
 giải phóng bếp khỏi việc đặt hàng.

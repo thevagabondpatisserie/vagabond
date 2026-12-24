@@ -7701,7 +7701,7 @@ function vgbGo(k) {
   if (k === 'KT1') return go(scrDoanhSo);
   if (k === 'BCHUB') return go(scrBaoCao);
   if (k === 'BCSANG') return go(scrBangSang);
-  /* v1022: màn Duyệt yêu cầu mua đã gộp vào Gom yêu cầu mua; đường dẫn cũ mở thẳng màn này. */
+  /* v1025: màn Duyệt yêu cầu mua đã gộp vào Gom yêu cầu mua; đường dẫn cũ mở thẳng màn này. */
   if (k === 'GOMMUA' || k === 'DUYETYC') return go(function () { GM.d = null; return scrGomMua(); });
   if (k === 'DUCHI') return go(scrDuChi);
   if (k === 'KHMUA') return go(function () { KHM.d = null; return scrKeHoachMua(); });
@@ -10299,7 +10299,7 @@ function donDatCuaPhieu(donDat, items, donBu) {
   if (coBu) ra._bu = bu;
   return Object.keys(ra).length ? JSON.stringify(ra) : '';
 }
-/* v1022 (anh Việt 24/12/2026): xin mua món Kho tổng đang còn đủ thì thành phiếu xin chuyển kho.
+/* v1025 (anh Việt 24/12/2026): xin mua món Kho tổng đang còn đủ thì thành phiếu xin chuyển kho.
    THUẦN: các món của phiếu mua mà tồn Kho tổng (theo đơn vị kho) đủ cho số xin. */
 function monKhoDu(d, ton) {
   if (d.type !== 'Purchase' || d.set_warehouse !== KHO_TONG) return [];
@@ -31149,7 +31149,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1022';
+var APPVER = '1025';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -86131,7 +86131,7 @@ function gmSuaDan(ma) {
 
 var GM_NUT_TC = 'min-height:44px;border:0;background:none;color:#b42318;font:inherit;font-size:13.5px;font-weight:700;padding:0 2px;flex:none';
 
-/* v1022: từ chối ngay trong Gom, thay màn Duyệt yêu cầu mua. Lý do hiện trên phiếu người xin. */
+/* v1025: từ chối ngay trong Gom, thay màn Duyệt yêu cầu mua. Lý do hiện trên phiếu người xin. */
 async function gmTuChoi(ma, dong) {
   var m = gmTimMon(ma);
   if (!m) return;

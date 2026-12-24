@@ -1,6 +1,6 @@
 """Duyet tung dong tren Phieu yeu cau mua hang (anh Viet duyet 15/08/2026).
 
-v1022 (anh Viet chon "Gop lam mot" 24/12/2026): MAN Duyet yeu cau mua da bo, viec duyet va
+v1025 (anh Viet chon "Gop lam mot" 24/12/2026): MAN Duyet yeu cau mua da bo, viec duyet va
 tu choi nam trong Gom yeu cau mua (gom_mua.py). Tep nay con: luat soat so duyet, ba con so
 nen, go duyet, va hai hang rao cua don mua. Phan duoi ke lai vi sao co cac luat do.
 
@@ -260,7 +260,7 @@ def boi_canh_hang(ma_hang, bo_qua_phieu=None, kho=None, ve_dung_kho=0):
 	Pastry, Baker, Lab thi khong noi len dieu gi - hang o bep khong keo nguoc
 	ve kho tong duoc.
 
-	`ve_dung_kho`: `cho_ve` chi dem don mua giao ve dung `kho` (v1022, ton toi thieu
+	`ve_dung_kho`: `cho_ve` chi dem don mua giao ve dung `kho` (v1025, ton toi thieu
 	cua Kho tong: hang mua thang cho bep khong lam Kho tong day len).
 
 	Ba cau hoi cho CA PHIEU chu khong phai ba cau cho moi dong. Mot phieu

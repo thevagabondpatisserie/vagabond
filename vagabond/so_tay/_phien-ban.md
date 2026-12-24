@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1022
+## v1025
 - Tồn tối thiểu: hệ thống soạn sẵn hàng Kho tổng cần mua
 - Từ chối yêu cầu mua, trả lại món từ chối nhầm
 - Gom yêu cầu mua thành đơn mua

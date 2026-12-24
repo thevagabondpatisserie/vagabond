@@ -563,7 +563,7 @@ def viec_ycsx_thieu():
 
 
 def viec_gom_mua():
-	"""Việc Gom yêu cầu mua: còn yêu cầu mua đã gửi chưa chốt. v1022: thay cả dòng Yêu cầu mua
+	"""Việc Gom yêu cầu mua: còn yêu cầu mua đã gửi chưa chốt. v1025: thay cả dòng Yêu cầu mua
 	hàng của màn duyệt cũ, nên hiện ngay khi có phiếu, không đợi giờ chạy."""
 	from vagabond import gom_mua
 
