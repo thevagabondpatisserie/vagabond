@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1002
+- Đơn Pancake cà thẻ: ghi mã chuẩn chi để máy tự điền
+Mới: Đơn Pancake cà thẻ có ghi mcc kèm mã chuẩn chi trong ghi chú thì ERP tự điền Thẻ - ShinhanBank và mã. | Đơn Pancake cà thẻ: ghi mã chuẩn chi để máy tự điền
+Việc Sales / Quầy: Cà thẻ xong, ghi vào ghi chú đơn Pancake: mcc rồi mã chuẩn chi 6 ký tự trên bill. | Đơn Pancake cà thẻ: ghi mã chuẩn chi để máy tự điền
+
 ## v1001
 - Chức danh trong từng bộ phận
 - Chức danh, giờ làm, bảo hiểm và thực tập trên phiếu onboard

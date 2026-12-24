@@ -821,6 +821,30 @@ Từ khoá: đơn treo, đơn còn treo, chưa ghi sổ, không ghi sổ đượ
 - 23:55 nhóm Zalo đã tích tin "Đơn chưa ghi sổ còn sót lúc 23:55" nhận tin báo đơn còn treo, không còn gửi thư. Xem mục "Tin báo kẹt ghi sổ cuối ngày và việc cần làm" (chương Kế toán).
 - Ghi sổ tay, kéo đơn sang hôm nay, huỷ ghi sổ là việc của kế toán; cần thì liên hệ kế toán trưởng.
 
+## Đơn Pancake cà thẻ: ghi mã chuẩn chi để máy tự điền
+Từ khoá: cà thẻ, quẹt thẻ, mcc, mã chuẩn chi, ShinhanBank, chưa chọn phương thức thanh toán, Pancake, đơn treo, miễn phí giao
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, thu ngân | Đơn trên Pancake, ô ghi chú | Lưu đơn |
+
+**Các bước**
+1. Trên Pancake, ghi đủ số tiền vào ô cà thẻ của đơn.
+2. Ghi vào ghi chú đơn: mcc rồi mã chuẩn chi 6 ký tự trên bill, ví dụ mcc F72162. Giữ số 0 đứng đầu.
+3. Lần đồng bộ sau, ERP tự điền Thẻ - ShinhanBank và mã đó.
+
+**Máy không tự điền khi**
+- Chưa ghi mã, ghi hai mã khác nhau, hoặc mã không đủ 6 ký tự.
+- Đơn trả nhiều cách, hoặc số tiền cà thẻ không bằng tổng đơn.
+- Mã đó đã nằm trên hoá đơn khác.
+- Đã có người chọn phương thức. Máy không đổi lựa chọn của người.
+
+Các đơn này xử ở màn Đơn còn treo. Cà bằng máy Payoo thì đừng ghi mcc, chọn Thẻ - Payoo trên ERP.
+
+**Lưu ý**
+- Đơn giao xong mà Pancake chưa ghi khoản thu nào thì ERP không biết khách trả bằng gì. Ghi khoản đã thu, hoặc chọn Công nợ.
+- Đơn đánh dấu miễn phí giao thì hoá đơn không cộng phí giao, dù ô phí giao còn số.
+
 ## Lập biên nhận nộp tiền mặt
 Từ khoá: nộp tiền, nộp quỹ, nộp tiền mặt, giao tiền kế toán, biên nhận, đếm tờ, mệnh giá, bàn giao tiền, cash deposit, nộp gộp nhiều ngày
 

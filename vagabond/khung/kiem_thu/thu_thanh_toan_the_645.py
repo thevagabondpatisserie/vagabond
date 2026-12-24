@@ -94,7 +94,7 @@ def _dong_bo_pt(d, don, doan, web):
 		hoa_don_vat=NS(sach_dia_chi_xhd=lambda s: (s or "").strip(), thieu_ten_rieng=lambda t: False),
 		_dong_hang=lambda *a: ([{"item_code": "BANH", "qty": 1, "rate": 100}], []), _lech_pancake=lambda *a: 0,
 		giu_khach_cua_don=lambda *a: True, _giam_tu_diem=lambda *a: 0, _giam_rieng=lambda *a: 0,
-		_doan_thanh_toan=lambda *a: doan, _dien_dong_thanh_toan=lambda *a: None, nghi_cong_no=lambda *a: 0,
+		_doan_thanh_toan=lambda *a: doan, _dien_dong_thanh_toan=lambda *a: None, _dien_the_pancake=lambda *a: None, nghi_cong_no=lambda *a: 0,
 		_pt_don_web=lambda *a: goi.append(a) or web)
 	g["_yeu_cau_xhd_dung_don"] = lambda ma: None
 	_nap(g)

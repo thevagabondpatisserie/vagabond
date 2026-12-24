@@ -139,6 +139,9 @@
   - Mã cũ nên ngừng: lập danh sách cho anh duyệt trước, máy không tự ngừng.
   - Ca chốt: `thu_ma_trung_992` (khung và bench).
 
+- **Phí giao thu của khách trên đơn Pancake đọc ở một hàm** `gia_pancake.phi_thu_khach` (v1002).
+  Đơn đánh dấu miễn phí giao thì bằng 0 dù ô phí giao còn số. Ca chốt: `thu_the_pancake_1002`.
+
 ---
 
 ## Bỏ Pancake, đơn nằm ở sổ đơn ERP (anh Việt 22/12/2026, v965)
