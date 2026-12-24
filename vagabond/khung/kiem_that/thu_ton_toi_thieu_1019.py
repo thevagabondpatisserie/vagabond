@@ -42,7 +42,8 @@ def _dung(nhap=1000, moi_lan=200):
 	# Yêu cầu và đơn mua có sẵn của thế giới 991 làm lệch số: đóng phiếu xin để ca chỉ còn việc của nó.
 	frappe.get_doc("Material Request", w.yc.name).cancel()
 	_phieu_kho(w, "Material Receipt", w.mon, nhap, 10, 100)
-	for n in (2, 3, 4, 5):
+	# Từ ngày cũ tới ngày mới: phiếu lùi ngày thì ERPNext tính lại giá trị tồn ở hàng đợi nền.
+	for n in (5, 4, 3, 2):
 		_phieu_kho(w, "Material Transfer", w.mon, moi_lan, n)
 	return w
 
@@ -122,6 +123,7 @@ def _tran():
 
 	w = _dung(nhap=1600)
 	k = _tinh(w, tran=1)
+	la("tồn, giá trị", (flt(frappe.db.get_value("Bin", {"item_code": w.mon, "warehouse": w.kho}, "actual_qty")), k["gia_tri"]), (800.0, 80000))
 	la("còn 7 ngày, chờ hàng 5 ngày: hoãn", ([m["con_ngay"] for m in k["hoan"]], k["mua"]), ([7.0], []))
 	frappe.db.set_value("Item", w.mon, "shelf_life_in_days", 0)
 	_phieu_kho(w, "Material Transfer", w.mon, 400, 1)
