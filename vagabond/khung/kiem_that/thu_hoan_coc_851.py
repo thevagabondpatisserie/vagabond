@@ -214,7 +214,7 @@ def _noi_sau_ghi_so():
 			{"name": a.name, "phan_bo": 3000000}, {"name": c.name, "phan_bo": 1500000}, {"name": k.name, "phan_bo": 500000}])),
 			"lớn hơn số tiền hoàn cọc")
 		kq = khong_nem("nối hai lệnh", lambda: hc.noi_sao_ke(ten, _dong(a, c)))
-		la("nối xong, phiếu vẫn Đã ghi sổ", kq, {"ok": 1, "loi": "", "trang_thai": hc.TT_GHI_SO})
+		la("nối xong, phiếu vẫn Đã ghi sổ", kq, {"ok": 1, "trung": 0, "loi": "", "trang_thai": hc.TT_GHI_SO})
 		la("chỉ còn lệnh không liên quan", _hien(b, (a, c, k)), [k.name])
 		dung("nối rồi thì hết nhắc",
 			ten not in [x["name"] for x in ho_so_tt.sepay_ocb(tai_khoan=b.name)["hoan_coc_cho"]["phieu"]])
