@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1026
+- Tìm mã hàng trong ô chọn: gõ vài chữ đầu
+Mới: Ô chọn mã hàng trên Desk (công thức, phiếu kho, đơn mua, hoá đơn) tìm theo từng chữ, không cần liền nhau, không cần dấu; gõ "pitaschio s" vẫn ra Pistachio sponge. | Tìm mã hàng trong ô chọn: gõ vài chữ đầu
+
 ## v1025
 - Chat tư vấn khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
 - Chat tư vấn khách: loại chat, Gợi ý cho Sales và tự điền nháp đơn

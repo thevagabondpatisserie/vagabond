@@ -978,6 +978,14 @@ override_doctype_class = {
 # bam "Tao moi" thanh ra danh muc sinh trung. Xem vagabond/tim_don_vi.py.
 standard_queries = {"UOM": "vagabond.tim_don_vi.tim_uom"}
 
+# v1022: ô chọn mã hàng tìm theo từng chữ, không cần liền nhau, nhận chính tả
+# quen sai (24/12/2026: gõ "pitaschio s" không ra "Pistachio sponge"). Hàm gốc
+# của ERPNext vẫn chạy y nguyên, chỉ tìm thêm khi gõ nhiều chữ. Xem vagabond/tim_mon.py.
+override_whitelisted_methods = {
+	"erpnext.controllers.queries.item_query": "vagabond.tim_mon.tim_mon",
+	"erpnext.manufacturing.doctype.bom.bom.item_query": "vagabond.tim_mon.tim_mon_bom",
+}
+
 after_migrate = ["vagabond.truong_tu_them.dung", "vagabond.quy_cach_ncc.dung", "vagabond.doi_soat_thu.gieo_mac_dinh",
 	"vagabond.banh_web.gieo", "vagabond.hang_can.gieo"]
 
@@ -1190,7 +1198,9 @@ page_renderer = ["vagabond.theo_doi_giao.TrangTheoDoi", "vagabond.trang_doi_tac_
 # không bị bộ đệm trang nuốt mất; chỉ chạy khi công tắc "Dùng tên miền chính"
 # trong Cài đặt bật. Xem vagabond/ten_mien.py mục v605.
 # v930: cùng hàm này lo tên miền delivery (chỉ phát trang theo dõi giao hàng).
-before_request = ["vagabond.ten_mien.truoc_request"]
+# v1022: thay hai hàm tìm mã hàng của ERPNext cho ô chọn (Frappe 16.36 không áp
+# override_whitelisted_methods cho search_link). Xem vagabond/tim_mon.py.
+before_request = ["vagabond.ten_mien.truoc_request", "vagabond.tim_mon.gan_vao_erpnext"]
 
 # v609: tin Zalo cho kho, thu mua, sản xuất, đơn web (anh Việt duyệt mẫu 22/10/2026).
 # Nối vào CUỐI chuỗi hook sẵn có, không đụng thứ tự các hàm cũ.

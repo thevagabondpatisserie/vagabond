@@ -1196,3 +1196,22 @@ Trước đây: số BTP đổi mà không biết ai đổi. Từ nay: dưới B
 **Lưu ý**
 - Nhật ký bắt đầu từ bản v653, số trước đó không có.
 - Sửa ô Bếp làm là máy trừ vỏ, nhật ký ghi tên người sửa và bảng Kiểm bánh nguồn.
+
+## Tìm mã hàng trong ô chọn: gõ vài chữ đầu
+Từ khoá: tìm mã, ô chọn mã hàng, gõ không ra, tìm món, bảng nguyên liệu công thức, sai chính tả
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp, Kho, Kế toán, Thu mua | Ô chọn mã hàng trên Desk: công thức, phiếu kho, đơn mua, hoá đơn | Gõ vài chữ đầu của tên |
+
+Trước đây: ô chọn chỉ ra món khi chữ gõ đứng liền nhau đúng như trong tên, nên gõ "pitaschio s" không ra "Pistachio sponge". Từ nay: gõ vài chữ đầu của từng chữ, cách nhau dấu cách, không cần đúng thứ tự, không cần dấu.
+
+**Các bước**
+1. Bấm vào ô Mã món (ví dụ dòng trong Bảng nguyên liệu / BTP của công thức).
+2. Gõ vài chữ đầu, ví dụ "pista spon" hoặc "bong lan cuon".
+3. Chọn đúng món trong danh sách.
+
+**Lưu ý**
+- Món có tên khớp nguyên chuỗi vẫn đứng đầu như trước.
+- Các chữ quen viết sai trước đây (pitaschio, creamux, daquoise...) vẫn tìm ra món đã đổi sang tên đúng.
+- Gõ một chữ thì ô chọn chạy y như cũ.
