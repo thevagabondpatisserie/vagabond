@@ -117,6 +117,11 @@ def cau_rieng(rieng, ten_mon=None):
 		for vi, ds in nhom.items()]
 
 
+def bi_chan(hong):
+	"""Dòng ERPNext không nhận lúc gửi phiếu xin, đổi về dạng món để riêng. THUẦN."""
+	return [dict(d, cua=[], vi=PHIEU_CHAN) for d in hong or []]
+
+
 # ------------------------------------------------------------ phần chạm hệ
 
 def _bom_dang_dung(goc):

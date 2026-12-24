@@ -1373,6 +1373,11 @@ def xin_kho_tong(dong=None, ten_lenh=None):
 		r["ghi_chu"] += " Kho tổng giao xong (ghi sổ phiếu điều chuyển) thì bấm Hoàn tất lại."
 	elif not r["hong"]:
 		r["ghi_chu"] = "Kho bếp đã đủ nguyên liệu, không cần xin. Bấm Hoàn tất lại."
+	if r["hong"]:
+		# Codex PR 1005 (P2): dòng bị từ chối phải nêu tên, không thì bếp tưởng kho đã nhận yêu cầu.
+		from vagabond import nguyen_lieu_ke_hoach as nlk
+		cau = ["Chưa gửi được %s" % c for c in nlk.cau_rieng(nlk.bi_chan(r["hong"]))]
+		r["ghi_chu"] = " ".join(([r["ghi_chu"].strip()] if r["ghi_chu"].strip() else []) + cau)
 	return r
 
 

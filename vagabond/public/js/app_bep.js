@@ -13530,7 +13530,7 @@ async function mfgHoiXinKhoTong(tieuDe, cau, dong, tenLenh) {
   try {
     var r = await api('vagabond.kho_san_xuat.xin_kho_tong', { dong: JSON.stringify(dong), ten_lenh: tenLenh || '' });
     busy(0);
-    toast((r && r.ghi_chu) || 'Đã gửi phiếu xin kho tổng.', 9000);
+    toast((r && r.ghi_chu) || 'Chưa có phiếu xin nào được gửi.', 9000);
     return (r && r.phieu) || [];
   } catch (e) {
     busy(0);

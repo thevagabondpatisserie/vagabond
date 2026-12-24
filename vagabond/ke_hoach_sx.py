@@ -1474,7 +1474,7 @@ def xin_chuyen_nvl(ten, bep=None, gui=None, may=0):
 	if bep:
 		can = [d for d in can if d["bep"] == bep]
 	r = ksx.gui_xin_kho_tong(can, "kế hoạch %s" % ten, may=may)
-	rieng += [dict(d, cua=[], vi=nlk.PHIEU_CHAN) for d in r["hong"]]
+	rieng += nlk.bi_chan(r["hong"])
 	cau = [r["ghi_chu"]] + ["Để riêng %s" % c for c in nlk.cau_rieng(rieng, ten_mon)]
 	return {"ok": 1 if r["phieu"] else 0, "phieu": r["phieu"], "rieng": nlk.cau_rieng(rieng, ten_mon), "ghi_chu": " ".join(cau)}
 

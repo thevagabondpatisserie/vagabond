@@ -247,6 +247,17 @@ def _():
 	la("khoá trước khi đọc, nhả sau", [he.cau[0], he.cau[-1]], ["select get_lock(%s,", "select release_lock(%s)"])
 
 
+@ca("v1026 xin_kho_tong từ lệnh: dòng hệ thống không nhận phải nêu tên trong câu báo, hỏng hết thì không nói đã gửi")
+def _():
+	he = _Xin({}, chan=["TAT"])
+	kq, _n = he.chay([{"ma": "TAT", "kho": BEP, "can": 5}])
+	la("không phiếu nào", (kq["ok"], kq["phieu"]), (0, []))
+	dung("nêu tên và việc cần làm", "Chưa gửi được" in kq["ghi_chu"] and "Tên TAT" in kq["ghi_chu"] and "Đã gửi" not in kq["ghi_chu"])
+	he = _Xin({}, chan=["TAT"])
+	kq, _n = he.chay([{"ma": "TAT", "kho": BEP, "can": 5}, {"ma": "BOT", "kho": BEP, "can": 5}])
+	dung("hỏng một phần: vẫn báo phiếu đã gửi và nêu món bị bỏ", "YCDC-1" in kq["ghi_chu"] and "Chưa gửi được" in kq["ghi_chu"] and "Tên TAT" in kq["ghi_chu"])
+
+
 @ca("v655 xin_kho_tong: đã có phiếu xin đang chờ đủ số thì không lập phiếu mới; kho bếp đã đủ thì không xin; kho không phải kho bếp thì chặn")
 def _():
 	he = _Xin({}, cho=[("RHUM", BEP2, 23, 0)])
