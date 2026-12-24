@@ -89,6 +89,14 @@ def _cung_loai():
 		("Găng tay cao su size L", "Găng tay cao su size M", False), ("Hộp bánh kem lớn", "Hộp bánh kem nhỏ", False),
 		("Nắp hũ nhựa cao 400 ml", "Hũ nhựa cao 400 ml", False), ("Phới lồng", "Phới dẹt", False),
 		("Khuôn 26,3 cm", "Khuôn 26 cm", False), ("Tủ mát đứng 2 cánh", "Tủ mát đứng inox 2 cánh", True), ("", "Kệ", False),
+		# Codex 984: đơn vị phải đi cùng số đo.
+		("Phới lồng 35 cm", "Phới lồng 350 mm", True), ("Phới lồng 35 cm", "Phới lồng 35 mm", False),
+		("Khuôn ring 16 x 6 cm", "Khuôn ring 160x60mm", True), ("Khuôn ring 16 x 6 cm", "Khuôn ring 16cm x 6cm", True),
+		("Khuôn ring 16 x 6 cm", "Khuôn ring 160 x 6 mm", False), ("Khuôn 26,3 x 6 cm", "Khuôn 263 x 60 mm", True),
+		("Xô 5 lít", "Xô 5000ml", True), ("Xô 5 lít", "Xô 5.000 ml", True), ("Xô 5 lít", "Xô 5 kg", False),
+		("Bếp từ 3,5 kW", "Bếp từ 3500W", True), ("Gói hút ẩm 1 kg", "Gói hút ẩm 1000 gram", True), ("Dù 3 x 3 m", "Dù 300 x 300 cm", True),
+		("Khuôn ring 16", "Khuôn ring 16 cm", True), ("Khuôn ring 16 x 16 cm", "Khuôn ring 16 cm", False),
+		("Tủ đông 2 cánh", "Tủ đông 4 cánh", False), ("Nến sinh nhật số 1", "Nến sinh nhật số 2", False),
 	):
 		la("%s / %s" % (a, b), (qt.cung_loai(a, b), qt.cung_loai(b, a)), (mong, mong))
 

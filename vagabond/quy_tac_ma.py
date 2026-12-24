@@ -147,27 +147,76 @@ def cau_loi(nhom, ten, loi):
 	return "%s Khuôn tên loại %s: %s, ví dụ \"%s\"." % (" ".join(loi), l, khuon, vd)
 
 
+# Đơn vị viết không dấu: (đại lượng, nhân ra đơn vị gốc mm, ml, gram, W).
+_QUY_VE = {
+	"mm": ("dai", 1), "cm": ("dai", 10), "dm": ("dai", 100), "m": ("dai", 1000), "inch": ("dai", 25.4),
+	"ml": ("tich", 1), "cl": ("tich", 10), "l": ("tich", 1000), "lit": ("tich", 1000),
+	"g": ("nang", 1), "gr": ("nang", 1), "gram": ("nang", 1), "kg": ("nang", 1000),
+	"w": ("cong suat", 1), "kw": ("cong suat", 1000),
+}
+_SO = r"\d+(?:[.,]\d+)?"
+_RE_DO = re.compile(r"(%s)\s*((?!x\s*\d)[a-z]+)?((?:\s*[x*]\s*%s\s*(?:%s)?\b)*)" % (_SO, _SO, "|".join(sorted(_QUY_VE, key=len, reverse=True))))
+
+
+def _so(chu):
+	"""THUẦN: "26,3" ra 26.3, "1.200" ra 1200 (dấu chấm hàng nghìn)."""
+	return float(chu.replace(".", "") if re.fullmatch(r"\d{1,3}\.\d{3}", chu) else chu.replace(",", "."))
+
+
+def _doc_co(dau):
+	"""THUẦN: đọc các số đo trong chữ không dấu, viết thường. Trả (các cỡ, phần chữ còn lại).
+	Cỡ là (đại lượng, giá trị đã quy về đơn vị gốc, số đã ghi). "16 x 6 cm" thì đơn vị ở cuối
+	áp cho cả hai số. Số không kèm đơn vị thì đại lượng rỗng."""
+	co = []
+
+	def thay(m):
+		cap = re.findall(r"(%s)\s*([a-z]*)" % _SO, re.sub(r"[x*]\s*(?=\d)", " ", m.group(0)))
+		dv = [d if d in _QUY_VE else "" for _s, d in cap]
+		chung = next((d for d in reversed(dv) if d), "")
+		for (so, _d), d in zip(cap, dv):
+			loai_do, nhan = _QUY_VE.get(d or chung, ("", 1))
+			co.append((loai_do, round(_so(so) * nhan, 2), _so(so)))
+		# Chữ sau số mà không phải đơn vị đo ("4 cánh") thì trả lại cho phần chữ.
+		return " " + " ".join(d for _s, d in cap if d and d not in _QUY_VE) + " "
+	con = _RE_DO.sub(thay, dau)
+	return co, con
+
+
 def _tach_co(ten):
-	"""THUẦN: (chữ, cỡ) của đoạn đầu tên. Cỡ gồm các con số, size chữ và lớn, nhỏ."""
+	"""THUẦN: (chữ, cỡ) của đoạn đầu tên. Cỡ gồm số đo, size chữ và lớn, nhỏ."""
 	from vagabond.danh_muc import khong_dau
 	dau = next((d for d in _RE_PHAY.split(str(ten or "")) if d.strip()), "")
-	dau = re.sub(r"(\d)[.,](\d)", r"\1_\2", khong_dau(dau).lower())
-	co = re.findall(r"\bsize\s+([a-z]+)\b", dau)
-	dau = re.sub(r"\bsize\s+[a-z]+\b", " ", dau)
+	dau = khong_dau(dau).lower()
+	co = [("chu", w, w) for w in re.findall(r"\bsize\s+([a-z]+)\b", dau)]
+	dau = re.sub(r"\bsize\b(?:\s+[a-z]+\b)?", " ", dau)
+	so_do, dau = _doc_co(dau)
+	co += so_do
 	chu = []
-	for w in re.findall(r"\d+(?:_\d+)?|[a-z]+", dau):
-		if w[0].isdigit() or w in ("lon", "nho", "trung", "mini"):
-			co.append(w)
-		elif not re.fullmatch(khong_dau(_DON_VI), w) and w != "x":
+	for w in re.findall(r"[a-z]+", dau):
+		if w in ("lon", "nho", "trung", "mini"):
+			co.append(("chu", w, w))
+		else:
 			chu.append(w)
-	return chu, sorted(co)
+	return chu, co
+
+
+def _cung_co(a, b):
+	"""THUẦN: hai bộ cỡ như nhau, không kể thứ tự. Một bên không ghi đơn vị thì so số đã ghi."""
+	con = list(b)
+	for x in a:
+		hop = next((y for y in con if x[:2] == y[:2]), None) or \
+			next((y for y in con if (not x[0] or not y[0]) and x[2] == y[2]), None)
+		if not hop:
+			return False
+		con.remove(hop)
+	return not con
 
 
 def cung_loai(a, b):
 	"""THUẦN: hai mã có vẻ cùng công dụng, cùng cỡ. Một bên không ghi cỡ thì vẫn hỏi."""
 	ca, sa = _tach_co(a)
 	cb, sb = _tach_co(b)
-	if not ca or not cb or (sa and sb and sa != sb):
+	if not ca or not cb or (sa and sb and not _cung_co(sa, sb)):
 		return False
 	a, b = set(ca), set(cb)
 	# Khác chữ đầu là khác món: "Nắp hũ nhựa" không phải "Hũ nhựa".
