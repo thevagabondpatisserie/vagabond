@@ -589,7 +589,7 @@ function cdcBpVe() {
       '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px">Duyệt yêu cầu, xếp lịch và xem bảng chấm công của bộ phận.</div></div>' +
       (b.ma ? cdcBat('dung', 'Đang dùng', b.dung, 'Tắt khi bộ phận không còn ai. Bộ phận ngừng dùng không hiện ở các ô chọn.') : '')) + theCv +
     cdcThe(cdcBat('tu_lo', 'Nhân viên tự lo lịch', b.tu_lo, 'Bật: ca còn thiếu người thì nhân viên bấm Nhận ca là vào lịch, bận thì Nhường ca cho đồng nghiệp hôm đó không có ca. Không ai phải duyệt. Tắt: đăng ký rồi chờ người phụ trách nhận.') +
-      (b.tu_lo ? cdcO('gio_tuan', 'Giờ tối đa mỗi người một tuần', b.gio_tuan, 'Từ 1 tới 48. Quá số này thì không tự nhận thêm ca được.', 'so') +
+      (b.tu_lo ? cdcO('gio_tuan', 'Giờ chuẩn mỗi người một tuần', b.gio_tuan, 'Từ 1 tới 48. Lịch tự chạy không xếp quá số này. Nhân viên vẫn tự nhận thêm ca được.', 'so') +
         cdcBat('tu_chay', 'Lịch tự chạy mỗi tuần', b.tu_chay, 'Người toàn thời gian lặp lại lịch tuần trước, người chưa có ca được nhắc, tới giờ thì lịch tự gửi. Còn thiếu người mới báo người phụ trách.') + (b.tu_chay ? tlhGioGui(b) : '') : '')) +
     cdcBpSoNguoi(b) +
     '<div class="card" style="padding:4px 16px 8px"><div style="display:flex;flex-direction:row;align-items:center;margin:10px 0 2px"><div style="flex:1;font-size:13px;font-weight:700;color:var(--ui-text-2,#667085)">NGƯỜI THUỘC BỘ PHẬN</div>' +
@@ -706,7 +706,7 @@ async function cdcBpBam(e) {
   if (e.target.closest('[data-cdcbpthoi]')) { cdcBpS = null; back(); return; }
   if (!e.target.closest('[data-cdcbpluu]') || cdcBpDang) return;
   if (!String(b.ten || '').trim()) { toast('Ghi tên bộ phận.', 3000); return; }
-  if (b.tu_lo && !(+b.gio_tuan >= 1 && +b.gio_tuan <= 48)) { toast('Giờ tối đa mỗi tuần từ 1 tới 48.', 3500); return; }
+  if (b.tu_lo && !(+b.gio_tuan >= 1 && +b.gio_tuan <= 48)) { toast('Giờ chuẩn mỗi tuần từ 1 tới 48.', 3500); return; }
   if (b.tu_lo && b.tu_chay && !(b.gui_gio >= '07:00' && b.gui_gio <= '21:00')) { toast('Giờ gửi lịch từ 07:00 tới 21:00.', 3500); return; }
   if (b.tu_lo && b.tu_chay && !b.phu_trach.length) { toast('Chọn người phụ trách trước, để có người nhận tin khi thiếu người.', 4000); return; }
   var loiSo = cdcBpLoiSo(b); if (loiSo) { toast(loiSo, 4000); return; }

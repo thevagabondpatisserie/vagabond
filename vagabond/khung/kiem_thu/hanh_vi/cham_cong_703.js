@@ -1129,14 +1129,14 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
       lua_chon: [{ k: 'fs|d1', ca: 'fs', diem: 'd1', ten: 'Full Sáng', gio: '06:00 - 14:30', ten_diem: '' }, { k: 'ft|d1', ca: 'ft', diem: 'd1', ten: 'Full Tối', gio: '14:30 - 22:00', ten_diem: '' }],
       ngay: ngay.map(function (d, i) { return { ngay: d, ten: 'Ngày ' + i, khoa: i === 0 ? 1 : 0, nghi: 0 }; }), lich: [{ ngay: '2026-12-08', ten_ca: 'Full Sáng', gio: '06:00 - 14:30', trang_thai: 'Đã gửi' }],
       cho: { '2026-12-07#fs|d1': { thieu: 1, mo: 1, ly_do: 'Quá hạn nhận ca.' }, '2026-12-08#fs|d1': { thieu: 0, mo: 1, ly_do: 'Hôm đó bạn đã có ca.', cua_toi: { ma: 'L1', nhuong: 0 } }, '2026-12-08#ft|d1': { thieu: 1, mo: 1, ly_do: 'Hôm đó bạn đã có ca.' },
-        '2026-12-09#fs|d1': { thieu: 2, mo: 1, ly_do: '' }, '2026-12-09#ft|d1': { thieu: 0, mo: 1, ly_do: '' }, '2026-12-10#fs|d1': { thieu: 1, mo: 1, ly_do: 'Nhận thêm là 49 giờ tuần này, quá 48 giờ.' }, '2026-12-10#ft|d1': { thieu: 0, mo: 0, ly_do: '' } } }, them || {});
+        '2026-12-09#fs|d1': { thieu: 2, mo: 1, ly_do: '' }, '2026-12-09#ft|d1': { thieu: 0, mo: 1, ly_do: '' }, '2026-12-10#fs|d1': { thieu: 1, mo: 1, ly_do: 'Trùng giờ với ca qua đêm bạn đã có.' }, '2026-12-10#ft|d1': { thieu: 0, mo: 0, ly_do: '' } } }, them || {});
   }
   await ca('v953 Đăng ký ca khi bộ phận bật tự lo lịch: chỉ ca còn thiếu và nhận được mới có nút Nhận ca; nhận gọi đúng ngày, ca rồi đọc lại; ca của mình thì Nhường ca có hỏi lại', async function () {
     TRA_THEO = { 'vagabond.cham_cong.dang_ky_xem': tlDk(), 'vagabond.tu_lo_lich.nhuong_ca': { moi: 0 } };
     var m = dungMoi([]); await m.g.scrDkCa(); await tick();
     bang('nút Nhận ca', m.khung.querySelectorAll('[data-tlnhan]').map(function (b) { return b.getAttribute('data-tlnhan'); }), ['2026-12-09#fs|d1']);
     var c = chu(m.khung);
-    dung('chữ', ['Thiếu 2 người', 'Đủ người', 'Quản lý xếp', 'quá 48 giờ', 'Bạn đã có 8 giờ', 'Ca của bạn'].every(function (x) { return c.indexOf(x) >= 0; }));
+    dung('chữ', ['Thiếu 2 người', 'Đủ người', 'Quản lý xếp', 'Trùng giờ với ca', 'Bạn đã có 8 giờ', 'Nhận thêm vẫn được', 'Ca của bạn'].every(function (x) { return c.indexOf(x) >= 0; }));
     dung('không còn nút Gửi đăng ký', !q(m, '[data-dkgui]') && !q(m, '[data-dkchon]'));
     bam(q(m, '[data-tlnhan]')); await tick(); await tick();
     bang('nhận', goiCua(m, 'vagabond.tu_lo_lich.nhan_ca')[0].ts, { ngay_ca: '2026-12-09', k: 'fs|d1' });
@@ -1156,10 +1156,10 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
   await ca('v953 Lịch làm việc: thẻ ca đồng nghiệp đang nhường, nhận có hỏi lại; bấm ca của mình có Nhường ca thay Nhờ làm thay; bộ phận chưa bật thì như cũ', async function () {
     var L = { co_ho_so: 1, hom_nay: HN, phep: [], yeu_cau: { cua_toi: [], cho_toi: [] }, loai_yc: ['nghi', 'doi_ca', 'lam_thay'].map(function (k) { return { k: k, bat: 1 }; }), tu_lo: 1,
       dong: [{ ma: 'L1', ten_ngay: 'Thứ Tư 02/12', ten_ca: 'Full Sáng', gio: '06:00 - 14:30', k: 'sap_toi', chu: 'Sắp tới', mau: 'x' }, { ma: 'L2', ten_ngay: 'Thứ Năm 03/12', ten_ca: 'Full Sáng', gio: '06:00 - 14:30', k: 'sap_toi', chu: 'Sắp tới', mau: 'x', nhuong: 1 }],
-      ca_moi: [{ ma: 'L7', ten_ngay: 'Thứ Sáu 04/12', ten_ca: 'Full Tối', gio: '14:30 - 22:00', ho_ten: 'Nhân Viên B', gio_sau: '15,5', gio_toi_da: 48 }], da_nhuong: [{ ma: 'L8', ten_ngay: 'Thứ Bảy 05/12', ten_ca: 'Full Tối', gio: '', ho_ten: 'Nhân Viên C' }] };
+      ca_moi: [{ ma: 'L7', ten_ngay: 'Thứ Sáu 04/12', ten_ca: 'Full Tối', gio: '14:30 - 22:00', ho_ten: 'Nhân Viên B', gio_sau: '15,5' }], da_nhuong: [{ ma: 'L8', ten_ngay: 'Thứ Bảy 05/12', ten_ca: 'Full Tối', gio: '', ho_ten: 'Nhân Viên C' }] };
     TRA_THEO = { 'vagabond.cham_cong.lich_toi': L };
     var m = dungMoi([]); await m.g.scrLlv(); await tick(); var c = chu(m.khung);
-    dung('thẻ', c.indexOf('Nhân Viên B nhường ca. Nhận vào là 15,5/48 giờ') >= 0 && c.indexOf('Nhân Viên C đã nhận ca này của bạn') >= 0 && c.indexOf('Đang nhường') >= 0);
+    dung('thẻ', c.indexOf('Nhân Viên B nhường ca. Nhận vào là 15,5 giờ') >= 0 && c.indexOf('Nhân Viên C đã nhận ca này của bạn') >= 0 && c.indexOf('Đang nhường') >= 0);
     bam(q(m, '[data-tllay="L7"]')); await tick(); await tick(); bang('nhận', goiCua(m, 'vagabond.tu_lo_lich.nhan_nhuong')[0].ts, { ma: 'L7' });
     bam(q(m, '[data-llvca="L1"]')); await tick(); var s = sheet(m);
     dung('có Nhường ca, không có Nhờ làm thay', luaChon(s, 'Nhường ca') || chu(s).indexOf('Nhường ca') >= 0); dung('bỏ Nhờ làm thay', chu(s).indexOf('Nhờ làm thay') < 0);
@@ -1168,8 +1168,18 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     m = dungMoi([]); await m.g.scrLlv(); await tick(); bam(q(m, '[data-llvca="L1"]')); await tick();
     dung('chưa bật: như cũ', chu(sheet(m)).indexOf('Nhường ca') < 0 && chu(sheet(m)).indexOf('Nhờ làm thay') >= 0);
   });
+  await ca('v1008 mở Lịch làm việc từ dòng Đã có lịch tuần: đọc đúng tuần đó, bỏ bộ lọc cũ; bấm chip khoảng ngày thì về khoảng của chip', async function () {
+    TRA_THEO = { 'vagabond.cham_cong.lich_toi': { co_ho_so: 1, hom_nay: HN, phep: [], yeu_cau: { cua_toi: [], cho_toi: [] }, loai_yc: [], dong: [] } };
+    var m = dungMoi([]), xem = function () { var g = goiCua(m, 'vagabond.cham_cong.lich_toi'); return g[g.length - 1].ts.tu; };
+    await m.g.scrLlv(); await tick(); m.g.llvS.nguon = 'yc'; m.g.llvS.tt = 'cho';
+    var sau = m.g.llvKhoang('sau', HN)[0], xa = m.g.ccCong(sau, 14);
+    await m.g.llvMoTuan('sau', sau); await tick(); bang('tuần sau', [xem(), m.g.llvS.nguon, m.g.llvS.tt], [sau, 'ca', '']);
+    await m.g.llvMoTuan('xa', xa); await tick(); bang('tuần xa', xem(), xa);
+    await m.g.llvMoTuan('nay', sau); await tick(); bang('app mở qua đầu tuần, ngày giữ ở máy còn là tuần trước', [xem(), m.g.llvS.khoang], [sau, 'tuan']);
+    bam(q(m, '[data-llvkh="sau"]')); await tick(); await tick(); bang('bấm chip', xem(), sau);
+  });
   await ca('v953 Lịch làm việc có nhiều ca nhường (Codex #938): ca đã nhường thu một dòng đếm dưới danh sách ca, ca đang nhường chỉ hiện hai thẻ đầu; xem Yêu cầu thì không chen', async function () {
-    function n(so, dau) { var a = []; for (var i = 0; i < so; i++) a.push({ ma: dau + i, ten_ngay: 'Ngày ' + i, ten_ca: 'Full Tối', gio: '14:30 - 22:00', ho_ten: 'Nhân Viên ' + i, gio_sau: '8', gio_toi_da: 48 }); return a; }
+    function n(so, dau) { var a = []; for (var i = 0; i < so; i++) a.push({ ma: dau + i, ten_ngay: 'Ngày ' + i, ten_ca: 'Full Tối', gio: '14:30 - 22:00', ho_ten: 'Nhân Viên ' + i, gio_sau: '8' }); return a; }
     TRA_THEO = { 'vagabond.cham_cong.lich_toi': { co_ho_so: 1, hom_nay: HN, phep: [], yeu_cau: { cua_toi: [], cho_toi: [] }, loai_yc: [], tu_lo: 1, ca_moi: n(5, 'M'), da_nhuong: n(60, 'X'),
       dong: [{ ma: 'L1', ten_ngay: 'Thứ Tư 02/12', ten_ca: 'Full Sáng', gio: '06:00 - 14:30', k: 'sap_toi', chu: 'Sắp tới', mau: 'x' }] } };
     var m = dungMoi([]); await m.g.scrLlv(); await tick(); var t = m.khung.innerHTML;

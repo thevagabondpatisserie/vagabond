@@ -12,11 +12,34 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1006
+## v1011
 - Tải lại màn đang xem
 - Tải lại app khi có bản mới
 Mới: Màn nào cũng có nút mũi tên tròn cạnh nút Trang chủ: bấm là lấy số mới cho đúng màn đang xem, không về trang chủ. | Tải lại màn đang xem
 Mới: Nút báo có bản mới đổi sang hình lấp lánh để không lẫn với nút tải lại màn. | Tải lại app khi có bản mới
+
+## v1009
+- Bếp phụ trách Quầy D1 và kho mặc định của thành phẩm
+Mới: Ô Bếp phụ trách có lựa chọn Quầy D1 cho bán thành phẩm và đồ uống pha tại quầy; thành phẩm có kho mặc định theo nơi làm ra, nơi bán, không còn Kho tổng 307. | Bếp phụ trách Quầy D1 và kho mặc định của thành phẩm
+Việc Bếp / Kho: Tạo thành phẩm mới thì chọn kho thành phẩm của bếp hoặc kho điểm bán, không chọn Kho tổng 307 (máy chặn). | Bếp phụ trách Quầy D1 và kho mặc định của thành phẩm
+
+## v1008
+- Nhân viên tự nhận ca, nhường ca
+- Lịch tự chạy mỗi tuần
+- Lịch làm việc và gửi yêu cầu
+- Bật thông báo trên điện thoại
+Mới: Nhân viên đủ 48 giờ trong tuần vẫn tự nhận thêm ca, miễn hôm đó chưa có ca. | Nhân viên tự nhận ca, nhường ca
+Mới: Lịch tự chạy tự chuyển người từ ca dư sang ca trống, người phụ trách không phải dời tay. | Lịch tự chạy mỗi tuần
+Mới: Có lịch tuần mới thì Việc cần làm của từng người hiện dòng Đã có lịch tuần, mở xem là hết. | Lịch làm việc và gửi yêu cầu
+Mới: Mở app trên điện thoại còn thiếu quyền thông báo, vị trí thì hiện hộp hỏi, bấm Cho phép là xong. | Bật thông báo trên điện thoại
+Mới: Mọi nhân viên có hồ sơ nhân sự đều bật thông báo được, không cần quyền bán hàng. | Bật thông báo trên điện thoại
+
+## v1007
+- Tạo mã hàng mới: khi nào dùng mã cũ, khi nào cần mã riêng
+- Tên mã theo từng loại hàng: thiết bị, khuôn, dụng cụ, bao bì, văn phòng phẩm
+Mới: Mỗi loại hàng có một khuôn tên, tên có hãng, model, số seri hay cách đóng gói thì hệ thống không cho lưu và chỉ ô cần ghi. | Tên mã theo từng loại hàng: thiết bị, khuôn, dụng cụ, bao bì, văn phòng phẩm
+Mới: Số mã do máy cấp lúc lưu, kể cả khi tạo trên máy tính bàn. | Tạo mã hàng mới: khi nào dùng mã cũ, khi nào cần mã riêng
+Việc Kế toán / Thu mua: Tạo mã mới thì ghi hãng ở ô Thương hiệu, model và cách đóng gói ở ô Quy cách. | Tên mã theo từng loại hàng: thiết bị, khuôn, dụng cụ, bao bì, văn phòng phẩm
 
 ## v1005
 - Xem lại tin Zalo trong Chuông thông báo

@@ -492,13 +492,15 @@ Trang đầu hiện tổng doanh thu và tỷ trọng từng điểm bán, dư�
 - Số đọc thẳng từ hoá đơn. Đơn tạm tính và đơn đã huỷ không bao giờ được tính.
 
 ## Bật thông báo trên điện thoại
-Từ khoá: thông báo, notification, push, web push, rung, báo phiếu chờ duyệt, không nhận được thông báo, bật thông báo, thử thông báo
+Từ khoá: thông báo, notification, push, web push, rung, báo phiếu chờ duyệt, không nhận được thông báo, bật thông báo, thử thông báo, quyền vị trí, định vị, bật quyền cho điện thoại
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Mọi nhân viên | Thông báo (/thong-bao) | [[Bật thông báo trên máy này]] |
 
 Thông báo bắn cho người phải xử lý bước kế tiếp, theo chức vụ.
+
+Từ v1008, mở trang chủ trên điện thoại mà còn thiếu quyền thì hiện hộp Bật quyền cho điện thoại này: bấm [[Cho phép]], điện thoại hỏi thông báo rồi hỏi vị trí. Bấm [[Để sau]] thì hôm sau nhắc lại. Wifi không cần cho phép, chỉ cần nối Wifi tiệm.
 
 **Các bước**
 1. iPhone: thêm app ra màn hình chính trước (mục Mở app trên điện thoại), rồi mở app từ biểu tượng đó.
