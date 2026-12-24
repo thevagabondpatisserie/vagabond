@@ -115,10 +115,17 @@ def _():
 	def tao(o, si, quay=None, web=None):
 		with patch.object(vd, "_pt_thu_tien_mat", _loai), patch.object(vd, "_quay_da_thu", lambda ds: quay or {}), \
 			patch.object(vd, "_web_da_tra", lambda ds: web or {}):
-			return vd._thu_theo_hoa_don(o, Doi(si), "900001" if o or web else "")
+			return vd._thu_theo_hoa_don(o, Doi(si), "900001" if o or web or quay else "")
 	web = {"900001": 540000}
 	la("web trả đủ, Pancake còn cọc", tao(_don(**COC), _hd("OnePay", 1), web=web), 0.0)
 	la("web trả đủ, không đọc được Pancake", tao({}, _hd(), web=web), 0.0)
+	quay = {"900001": {"so": 340000, "moc": 540000, "tay_truoc": 200000, "web": False, "pt": "Tiền mặt"}}
+	la("cọc rồi quầy thu nốt, không đọc được Pancake", tao({}, _hd("Tiền mặt"), quay), 0.0)
+	la("quầy thu nốt, đơn tăng tiền, không đọc được Pancake", tao({}, dict(_hd("Tiền mặt"), grand_total=640000), quay), 100000.0)
+	the = {"900001": dict(quay["900001"], pt="Chuyển khoản")}
+	la("hoá đơn mang cách quầy thu, đơn tăng tiền, không đọc được Pancake",
+		tao({}, dict(_hd("Chuyển khoản", 1), grand_total=640000), the), 100000.0)
+	la("Pancake trả đơn thiếu ô tiền", tao({"id": "900001"}, _hd()), 540000.0)
 	la("web trả đủ, không đọc được Pancake, hoá đơn ghi sổ còn nợ", tao({}, _hd(ghi_so=1), web=web), 0.0)
 	la("cọc", tao(_don(**COC), _hd()), 340000.0)
 	la("quầy đã thu", tao(_don(), _hd(), {"900001": {"so": 540000, "moc": 540000, "pt": "Tiền mặt"}}), 0.0)

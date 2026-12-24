@@ -774,6 +774,12 @@ def _theo_don_huy(o):
 		raise
 
 
+def _du_o_tien(o):
+	"""Phan hoi co du o de tinh khach con no: tong va it nhat mot o da tra. Thieu thi khong duoc hieu la 0."""
+	return any(k in o for k in ("total_price_after_sub_discount", "total_price")) \
+		and any(k in o for k in ("prepaid",) + gia_pancake.O_KENH)
+
+
 def _giu_truong_thieu(o, moi, co_si):
 	"""Thiếu khoá trong phản hồi khác với giá trị rỗng do khách xoá."""
 	sa = o.get("shipping_address") or {}
@@ -790,9 +796,7 @@ def _giu_truong_thieu(o, moi, co_si):
 		for k in ("tag_gio", "buoi", "the_don", "goi_truoc", "chup_truoc"):
 			moi.pop(k, None)
 	# v1007: co hoa don cung tinh theo don, nen don thieu so tien thi giu so dang co.
-	if not (any(k in o for k in ("total_price_after_sub_discount", "total_price"))
-		and any(k in o for k in ("prepaid", "cash", "transfer_money", "charged_by_onepay",
-			"charged_by_card", "charged_by_momo", "charged_by_vnpay", "charged_by_qrpay"))):
+	if not _du_o_tien(o):
 		moi.pop("tien_thu_ho", None)
 	return moi
 
@@ -1027,14 +1031,18 @@ def _thu_khi_giao(o, si, thu, web=0):
 
 def _thu_theo_hoa_don(o, si, pid):
 	"""Tien thu khi lap van don tay tu hoa don. Co don Pancake thi cung mot phep voi nhip dong bo."""
-	web = _web_da_tra([{"id": pid}]).get(str(pid).upper(), 0) if pid else 0
-	if o:
-		return _thu_khi_giao(o, si, _quay_da_thu([{"id": pid}]).get(str(pid).upper()), web)
-	if _pt_thu_tien_mat(si.get("vgb_pt_thanh_toan")) is False:
+	ma, don = str(pid or "").upper(), [{"id": pid}]
+	web, quay = (_web_da_tra(don).get(ma, 0), _quay_da_thu(don).get(ma)) if ma else (0, None)
+	if o and _du_o_tien(o):
+		return _thu_khi_giao(o, si, quay, web)
+	pt = si.get("vgb_pt_thanh_toan")
+	# Hoa don mang dung cach quay thu thi chi noi ve khoan quay cam, xem _thu_khi_giao.
+	if _pt_thu_tien_mat(pt) is False and pt != (quay or {}).get("pt"):
 		return 0.0
 	# Hoa don da ghi so ma het no la khach tra roi: 0 la so that, khong thay bang ca tong.
 	con = flt(si.outstanding_amount if cint(si.docstatus) else si.grand_total)
-	return min(con, max(0.0, flt(si.grand_total) - flt(web)))
+	# Khong doc duoc Pancake van tru khoan ERP tu biet: `moc` la tong khach da tra tinh toi luc quay thu.
+	return min(con, max(0.0, flt(si.grand_total) - max(flt(web), flt((quay or {}).get("moc")))))
 
 
 def _dong_bo_pancake_ruot(ngay=None, den=None, don=None):
