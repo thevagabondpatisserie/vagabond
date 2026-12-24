@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1024
+- Khách của Sales trả tiền tại quầy
+- Đơn của Sales khách cà thẻ ở quầy: ai chọn phương thức
+Mới: Chi tiết vận đơn của đơn khách tự lấy có khối Tiền của đơn: thấy ngay khách đã trả hay còn trả bao nhiêu, bấm Thu ngay tại đó. | Khách của Sales trả tiền tại quầy
+Việc Sales / Quầy: Khách tới lấy bánh mà trả tiền tại quầy thì mở vận đơn, bấm Thu ... tại quầy, chọn cách trả, quẹt thẻ thì gõ mã chuẩn chi. Không cần chụp bill nhờ Sales cập nhật. | Khách của Sales trả tiền tại quầy
+
 ## v1023
 - Nối sao kê cho khoản hoàn cọc khách
 - Kế toán ghi sổ hoàn cọc khi TK cá nhân chưa nối sao kê
@@ -65,15 +71,13 @@ Mới: Màn nào cũng có nút mũi tên tròn cạnh nút Trang chủ: bấm l
 Mới: Nút báo có bản mới đổi sang hình lấp lánh để không lẫn với nút tải lại màn. | Tải lại app khi có bản mới
 
 ## v1010
-- Đơn Pancake cà thẻ: ghi mã chuẩn chi để máy tự điền
+- Đơn của Sales khách cà thẻ ở quầy: ai chọn phương thức
 - Khách của Sales trả tiền tại quầy
 - Đối soát tiền COD shipper nộp về
 Sửa: Khách cọc trước một phần thì Vận đơn ghi đúng phần còn lại phải thu, không còn thu thiếu hay thu cả đơn. | Đối soát tiền COD shipper nộp về
 Sửa: Khách đã trả online trên đơn web thì Vận đơn không ghi phải thu lần hai, kể cả khi Pancake chưa nhận khoản đó. | Đơn web khách trả thẻ OnePay ghi lên Pancake
 Mới: Thẻ Thu tại quầy nhận mọi đơn Pancake (Zalo, Instagram, Facebook), không chỉ đơn web. | Khách của Sales trả tiền tại quầy
 Việc Sales / Quầy: Khách của Sales trả tiền tại quầy thì quầy mở Đơn giao của quầy, thẻ Thu tại quầy, bấm Thu ở đúng đơn. | Khách của Sales trả tiền tại quầy
-Mới: Đơn Pancake cà thẻ có ghi mcc kèm mã chuẩn chi trong ghi chú thì ERP tự điền Thẻ - ShinhanBank và mã. | Đơn Pancake cà thẻ: ghi mã chuẩn chi để máy tự điền
-Việc Sales / Quầy: Cà thẻ xong, ghi vào ghi chú đơn Pancake: mcc rồi mã chuẩn chi 6 ký tự trên bill. | Đơn Pancake cà thẻ: ghi mã chuẩn chi để máy tự điền
 
 ## v1009
 - Bếp phụ trách Quầy D1 và kho mặc định của thành phẩm
