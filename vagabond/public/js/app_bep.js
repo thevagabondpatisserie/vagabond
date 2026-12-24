@@ -46081,7 +46081,7 @@ function huMoHoanCoc(kq) {
   if (ds.length === 1) return mo(ds[0].name);
   sheet('Phiếu hoàn cọc chưa nối sao kê', ds.map(function (x) {
     return { value: x.name, label: x.ten_khach + ' · ' + money(x.so_tien) + ' đ', phu: x.name + ' · ' + x.nhan_tt };
-  }), '', function (it) { mo(it.value); });
+  }), '', function (it) { mo(it.value); }, 'tim');
 }
 
 async function scrHuSepay(kq) {

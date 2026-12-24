@@ -56,6 +56,10 @@ function m(ten, d, chay) {
 }
 /* Hàm của app nằm trong vỏ hàm: chạy với --app là bản app_bep.js có thêm window.__hc chèn trước dòng đóng vỏ. */
 module.exports = [
+  m('hu-chon-phieu', du(false, 'Da ghi so'), function () {
+    var ds = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (i) { return { name: 'HC-2026-0004' + i, ten_khach: 'Công ty TNHH Mẫu ' + i, so_tien: i * 1000000, nhan_tt: 'Đã ghi sổ' }; });
+    window.__hc('hu', { ngan_hang: 'MB', so_tk: '0000', tai_khoan: 'TK mẫu', rows: [], hoan_coc_cho: { so: 9, phieu: ds } });
+    setTimeout(function () { document.getElementById('huHoanCoc').click(); }, 300); }),
   m('hu-nhac', du(false, 'Da ghi so'), function () { window.__hc('hu', { ngan_hang: 'MB', so_tk: '0000', tai_khoan: 'TK mẫu',
     rows: [{ ma_giao_dich: 'FT-MAU-1', ngay: '2026-12-16', so_tien: 6000000, noi_dung: 'CONG TY MAU HOAN TIEN COC' }],
     hoan_coc_cho: { so: 1, phieu: [{ name: 'HC-2026-00042', ten_khach: 'Công ty TNHH Mẫu', so_tien: 17760000, nhan_tt: 'Đã ghi sổ' }] } }); }),

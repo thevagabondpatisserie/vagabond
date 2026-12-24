@@ -113,6 +113,19 @@ async function man(p, tl) {
     m.g.go(() => m.g.scrHuSepay({ rows: [], hoan_coc_cho: { so: 2, phieu: [] } })); await nghi();
     assert(m.chu().includes('nhờ kế toán nối trước')); assert(!m.nut('huHoanCoc'), 'không phải kế toán thì không có nút');
   });
+  await ca('nhiều phiếu chưa nối: hộp chọn có ô tìm, gõ tên khách rồi chọn là mở đúng phiếu', async () => {
+    const m = await man(phieu()), nen = doc('00-nen.js'), s = doc('19-ho-so-tt.js');
+    const lay = (t, ten) => { const i = t.indexOf('\nfunction ' + ten + '('); assert(i >= 0, ten); return t.slice(i, t.indexOf('\n}', i) + 2); };
+    vm.runInContext(['vgbChuan', 'vgbKhop', 'sheet'].map(x => lay(nen, x)).join('') + lay(s, 'huMoHoanCoc'), m.g);
+    const ds = []; for (let i = 1; i <= 9; i++) ds.push({ name: 'HC-MAU-' + i, ten_khach: 'Khách Mẫu Số ' + i, so_tien: i * 1000, nhan_tt: 'Đã ghi sổ' });
+    m.g.huMoHoanCoc({ hoan_coc_cho: { so: 9, phieu: ds } });
+    const o = m.g.document.body.querySelector('.shb').querySelector('input'); assert(o, 'có ô tìm');
+    assert(!m.nut('shQuet'), 'không phải hàng hoá thì không có nút quét mã');
+    const dong = () => m.g.document.body.querySelectorAll('.shi'); assert.equal(dong().length, 9);
+    o.value = 'khach mau so 7'; o.oninput(); assert.equal(dong().length, 1);
+    dong()[0].click(); await nghi(); await nghi();
+    assert.equal(m.lan('chi_tiet').pop()[1].ten, 'HC-MAU-7');
+  });
   console.log(JSON.stringify({ dat, hong }));
   process.exit(hong ? 1 : 0);
 })();
