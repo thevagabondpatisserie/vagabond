@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1018 (tên tệp ca kiểm giữ 1014) Ô chọn mã hàng trên Desk tìm theo TỪNG CHỮ và nhận chính tả cũ.
+"""v1019 (tên tệp ca kiểm giữ 1014) Ô chọn mã hàng trên Desk tìm theo TỪNG CHỮ và nhận chính tả cũ.
 
 VÌ SAO TỆP NÀY TỒN TẠI (Kế toán báo 24/12/2026)
 -----------------------------------------------
