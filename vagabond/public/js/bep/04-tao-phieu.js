@@ -8,7 +8,7 @@ function startDraft(T) {
     bo_phan: S.me.bo_phan || '', nguoi_yeu_cau: S.me.full_name || S.user, note: '',
     bep_nhan: '', items: [], photos: []
   };
-  var pref = { Purchase: 'Kho tổng 307 - TV', 'Material Transfer': '', Manufacture: '' };
+  var pref = { Purchase: KHO_TONG, 'Material Transfer': '', Manufacture: '' };
   if (S.wh.indexOf(pref[T.key]) >= 0) S.draft.set_warehouse = pref[T.key];
   if (T.key === 'Manufacture') S.draft.bep_nhan = myKitchen() || '';
   go(scrStep1);
@@ -169,23 +169,30 @@ async function mcDung(d) {
   } catch (e) { return false; } finally { busy(0); }
 }
 
+var KHO_TONG = 'Kho tổng 307 - TV';
 /* Tồn Kho tổng 307 theo mã, một nguồn cho màn Chọn hàng hoá và bước nhập số lượng (anh Việt 24/12/2026:
    lúc tìm món phải thấy ngay kho còn bao nhiêu). Xin mua thì mã chung cộng cả tồn đang nằm ở các mã theo
    hãng đã gom, chỉ cộng khi cùng đơn vị kho. */
 async function tonKhoTong(loai) {
   var kq = await Promise.all([
-    getList('Bin', { fields: ['item_code', 'actual_qty', 'stock_uom'], filters: { warehouse: 'Kho tổng 307 - TV', actual_qty: ['!=', 0] }, limit_page_length: 0 }),
+    getList('Bin', { fields: ['item_code', 'actual_qty', 'stock_uom'], filters: { warehouse: KHO_TONG, actual_qty: ['!=', 0] }, limit_page_length: 0 }),
     loai === 'Purchase' ? getList('Item', { fields: ['name', 'vgb_ma_chung'], filters: { vgb_ma_chung: ['is', 'set'] }, limit_page_length: 0 }) : []]);
   var ton = {}, dv = {};
   kq[0].forEach(function (x) { ton[x.item_code] = Number(x.actual_qty) || 0; dv[x.item_code] = x.stock_uom; });
   var con = kq[1].filter(function (m) { return ton[m.name] > 0; });
+  /* _ma: mã chung đang nằm ở những mã nào, để phiếu chuyển kho lấy đúng mã đang có hàng. */
+  ton._ma = {};
   if (con.length) {
     var kho = {};
     (await getList('Item', { fields: ['name', 'stock_uom'], filters: { name: ['in', con.map(function (m) { return m.vgb_ma_chung; })] }, limit_page_length: 0 }))
       .forEach(function (x) { kho[x.name] = x.stock_uom; });
     con.forEach(function (m) {
       var c = m.vgb_ma_chung;
-      if (kho[c] && kho[c] === dv[m.name]) ton[c] = (ton[c] || 0) + ton[m.name];
+      if (!kho[c] || kho[c] !== dv[m.name]) return;
+      var o = ton._ma[c] = ton._ma[c] || {};
+      if (!Object.keys(o).length && ton[c] > 0) o[c] = ton[c];
+      o[m.name] = ton[m.name];
+      ton[c] = Math.max(ton[c] || 0, 0) + ton[m.name];
     });
   }
   return ton;
@@ -787,11 +794,79 @@ function donDatCuaPhieu(donDat, items, donBu) {
   if (coBu) ra._bu = bu;
   return Object.keys(ra).length ? JSON.stringify(ra) : '';
 }
+/* v1019 (anh Việt 24/12/2026): xin mua món Kho tổng đang còn đủ thì thành phiếu xin chuyển kho.
+   THUẦN: các món của phiếu mua mà tồn Kho tổng (theo đơn vị kho) đủ cho số xin. */
+function monKhoDu(d, ton) {
+  if (d.type !== 'Purchase' || d.set_warehouse !== KHO_TONG) return [];
+  return (d.items || []).filter(function (it) { return it.qty > 0 && (Number(ton[it.item_code]) || 0) + 0.0001 >= it.qty * (it.cf || 1); });
+}
+/* THUẦN: món của phiếu mua thành dòng xin chuyển. Mã chung mà hàng còn nằm ở mã theo hãng thì lấy
+   đúng mã đang có hàng: ưu tiên một mã đủ cả số xin, không thì từ mã nhiều nhất trở xuống. */
+function dongChuyen(du, ton) {
+  var ra = [];
+  du.forEach(function (it) {
+    var can = it.qty * (it.cf || 1), o = (ton._ma || {})[it.item_code];
+    if (!o || o[it.item_code] + 0.0001 >= can) return ra.push({ item_code: it.item_code, qty: it.qty, uom: it.uom, stock_uom: it.stock_uom, conversion_factor: it.cf || 1, note: it.note });
+    var ma = Object.keys(o).sort(function (a, b) { return o[b] - o[a]; });
+    ma.forEach(function (m) {
+      var lay = Math.min(o[m], can);
+      if (lay <= 0.0001) return;
+      can = Math.round((can - lay) * 1e6) / 1e6;
+      ra.push({ item_code: m, qty: lay, uom: it.stock_uom, stock_uom: it.stock_uom, conversion_factor: 1, note: it.note });
+    });
+  });
+  return ra;
+}
+/* Hỏi một lần trước khi gửi, theo tồn vừa đọc lại. Trả null là thôi; {} là vẫn mua hết;
+   {kho, du, dong} là chuyển các món `du` về `kho`. */
+async function hoiChuyenKho(d) {
+  if (d.type !== 'Purchase' || d.set_warehouse !== KHO_TONG || laKhoCuaToi(KHO_TONG)) return {};
+  var ton;
+  busy(1);
+  try { ton = await tonKhoTong(d.type); } catch (e) { return {}; } finally { busy(0); }
+  var du = monKhoDu(d, ton);
+  if (!du.length) return {};
+  var khoa = 'vgb_kho_nhan_' + S.user + '_' + (d.bo_phan || ''), nho = '', cua = khoGiuCuaToi();
+  try { nho = localStorage.getItem(khoa) || ''; } catch (e) { }
+  if (S.wh.indexOf(nho) < 0) nho = cua.length === 1 ? cua[0] : '';
+  var ds = du.slice(0, 4).map(function (it) { return h(it.item_name); }).join(', ') + (du.length > 4 ? ' và ' + (du.length - 4) + ' món nữa' : '');
+  var chon = [];
+  if (nho) chon.push({ k: nho, nhan: 'Chuyển về ' + shortWh(nho), mo_ta: 'Kho tổng giao ' + du.length + ' món, không phải chờ mua' });
+  chon.push({ k: '__kho', nhan: nho ? 'Chuyển về kho khác' : 'Lấy từ Kho tổng, chọn kho nhận', mo_ta: 'Kho tổng giao ' + du.length + ' món, không phải chờ mua' });
+  chon.push({ k: '__mua', nhan: 'Vẫn xin mua', mo_ta: 'Khi cần nhiều hơn số Kho tổng đang có' });
+  var k = await hoiChon('Kho tổng còn đủ ' + du.length + ' món', ds + '.', chon);
+  if (k === '__mua') return {};
+  if (k === '__kho') k = await hoiChon('Kho nhận hàng', '', S.wh.filter(function (w) { return w !== KHO_TONG; }).map(function (w) { return { k: w, nhan: shortWh(w) }; }));
+  if (!k) return null;
+  try { localStorage.setItem(khoa, k); } catch (e) { }
+  return { kho: k, du: du, dong: dongChuyen(du, ton) };
+}
+
 async function saveDraft(submitIt) {
-  var d = S.draft, T = d.T;
+  var d = S.draft, T = d.T, chuyen = {}, phieuCk = null;
   if (await mcDung(d)) return go(scrStep3);
+  if (submitIt) { chuyen = await hoiChuyenKho(d); if (!chuyen) return; }
   busy(1);
   try {
+    if (chuyen.kho) {
+      phieuCk = await api('frappe.client.insert', { doc: {
+        doctype: 'Material Request', naming_series: 'MAT-MR-.YYYY.-', company: COMPANY, material_request_type: 'Material Transfer',
+        transaction_date: today(), schedule_date: d.schedule_date, set_from_warehouse: KHO_TONG, set_warehouse: chuyen.kho,
+        bo_phan_yeu_cau: shortDep(d.bo_phan) || undefined, nguoi_yeu_cau: d.nguoi_yeu_cau || undefined,
+        items: chuyen.dong.map(function (x) {
+          return { doctype: 'Material Request Item', item_code: x.item_code, qty: x.qty, uom: x.uom, stock_uom: x.stock_uom, conversion_factor: x.conversion_factor,
+            schedule_date: d.schedule_date, from_warehouse: KHO_TONG, warehouse: chuyen.kho, description: x.note || undefined };
+        })
+      } });
+      await api('frappe.client.submit', { doc: await api('frappe.client.get', { doctype: 'Material Request', name: phieuCk.name }) });
+      /* Phiếu chuyển đã gửi: bỏ khỏi phiếu mua ngay, phần mua hỏng mà bấm lại thì không gửi chuyển hai lần. */
+      d.items = d.items.filter(function (it) { return chuyen.du.indexOf(it) < 0; });
+      if (!d.items.length) {
+        busy(0); toast('Đã gửi phiếu xin chuyển kho ' + phieuCk.name + ' cho Kho tổng, không phải mua', 5000);
+        S.draft = null; reset(scrHome);
+        return go(function () { return scrMRList(typeOf('Material Transfer')); });
+      }
+    }
     var doc = {
       doctype: 'Material Request', naming_series: 'MAT-MR-.YYYY.-', company: COMPANY,
       material_request_type: T.key, transaction_date: today(), schedule_date: d.schedule_date,
@@ -833,7 +908,7 @@ async function saveDraft(submitIt) {
       await api('frappe.client.submit', { doc: full });
     }
     busy(0);
-    toast('Đã lưu phiếu ' + saved.name, 3200);
+    toast('Đã lưu phiếu ' + saved.name + (phieuCk ? ' và phiếu xin chuyển kho ' + phieuCk.name : ''), phieuCk ? 5000 : 3200);
     S.draft = null;
     reset(scrHome);
     go(function () { return scrMRList(T); });

@@ -100,6 +100,12 @@ function gmGap(m, homNay) {
   return c != null && c <= 1;
 }
 
+/* THUẦN: Kho tổng đủ cho phần bộ phận xin, không có phần hệ thống soạn để trữ. */
+function gmDuTon(m) {
+  var ton = Number(m.ton) || 0;
+  return ton > 0 && ton + 0.0001 >= (Number(m.xin) || 0) && !(m.phieu || []).some(function (p) { return p.may; });
+}
+
 /* THUẦN: các chip của một món, theo thứ tự đọc. c là màu của lớp .st:
    r đỏ có việc gấp, w vàng cần để ý, g xanh ổn, b xanh dương thông tin, n xám. */
 function gmChipMon(m, homNay, daSua) {
@@ -123,6 +129,8 @@ function gmChipMon(m, homNay, daSua) {
   /* v930: còn đơn cũ quá hẹn chưa giao thì chưa chốt được món này (don_mua_cho.py). */
   if ((m.don_qua_hen || []).length) ra.push({ t: 'Đơn cũ quá hẹn', c: 'r' });
   ra.push(m.thue == null ? { t: 'Món chưa khai VAT', c: 'w' } : { t: 'VAT ' + num(m.thue) + '%', c: 'b' });
+  if (gmDuTon(m)) ra.push({ t: 'Nên cấp từ kho', c: 'g' });
+  if ((m.phieu || []).every(function (p) { return p.may; })) ra.push({ t: 'Dưới tồn tối thiểu', c: 'b' });
   if (daSua) ra.push({ t: 'Đã sửa số mua', c: 'b' });
   return ra;
 }
@@ -291,6 +299,54 @@ function gmSuaDan(ma) {
   };
 }
 
+var GM_NUT_TC = 'min-height:44px;border:0;background:none;color:#b42318;font:inherit;font-size:13.5px;font-weight:700;padding:0 2px;flex:none';
+
+/* v1019: từ chối ngay trong Gom, thay màn Duyệt yêu cầu mua. Lý do hiện trên phiếu người xin. */
+async function gmTuChoi(ma, dong) {
+  var m = gmTimMon(ma);
+  if (!m) return;
+  var p = dong ? m.phieu.filter(function (x) { return x.dong === dong; })[0] : null;
+  var sl = kl(p ? p.xin : m.xin, m.dvt);
+  var LY = [Number(m.ton) > 0 ? 'Kho tổng còn ' + kl(m.ton, m.dvt) + ', xin chuyển kho' : '', Number(m.cho_ve) > 0 ? 'Đang chờ về ' + kl(m.cho_ve, m.dvt) + ', không mua thêm' : '',
+    'Trùng với phiếu khác', 'Sai mã hoặc sai đơn vị, xin lại', 'Không mua món này nữa'].filter(Boolean);
+  var k = await hoiChon('Từ chối ' + m.ten + '?', h((p ? (p.bo_phan || 'Phiếu') + ' xin ' : 'Đang xin ') + sl + '. Người xin đọc được lý do này trên phiếu.'),
+    LY.map(function (x) { return { k: x, nhan: x }; }).concat([{ k: '__khac', nhan: 'Lý do khác' }]));
+  if (k === '__khac') k = await promptSheet('Lý do từ chối', 'Ví dụ: hết mùa, đổi sang loại khác');
+  k = String(k || '').trim();
+  if (!k) return;
+  busy(1);
+  try {
+    await api('vagabond.gom_mua.tu_choi', { ma: ma, ly_do: k, dong: dong || null });
+    if (!p || m.phieu.length < 2) { delete GM.hang[ma]; delete GM.dan[ma]; }
+    delete GM.sua[ma];
+    toast('Đã từ chối ' + m.ten + ', ' + sl, 4000);
+    GM.d = null;
+    await scrGomMua();
+  } catch (e) { toast(errMsg(e), 7000); } finally { busy(0); }
+}
+
+/* Món vừa từ chối mấy ngày qua: bấm nhầm thì trả lại danh sách. */
+function gmKhoiTuChoi(d) {
+  var ds = d.tu_choi || [], mo = !!(GM.du || {}).tuchoi;
+  if (!ds.length) return '';
+  return '<div class="card" style="padding:8px 14px 10px;margin-bottom:14px">' + gmNutDu('tuchoi', 'Đã từ chối gần đây: ' + ds.length + ' món') +
+    (mo ? ds.map(function (x) {
+      return '<div style="display:flex;align-items:center;gap:8px;border-top:1px solid #f0f2f6;padding:6px 0;font-size:13.5px;line-height:1.5"><span style="flex:1;min-width:0;word-break:break-word"><b>' + h(x.ten) + '</b> ' + kl(x.xin, x.dvt) +
+        '<br><span style="color:#5a6070">' + h(x.bo_phan ? x.bo_phan + ' · ' : '') + h(x.ly_do) + '</span></span><button type="button" data-gmlai="' + h(x.dong) + '" data-gmlaip="' + h(x.phieu) + '" style="' + GM_NUT_TC + ';color:#0B7C93">Trả lại</button></div>';
+    }).join('') : '') + '</div>';
+}
+
+/* Dải trữ hàng: giá trị tồn Kho tổng so với trần, và món đang hoãn vì vượt trần. */
+function gmKhoiTru(d) {
+  var t = d.du_tru, mo = !!(GM.du || {}).hoan;
+  if (!t) return '';
+  var vuot = t.tran && t.gia_tri > t.tran;
+  return '<div class="card" style="padding:10px 14px;font-size:13.5px;line-height:1.55;color:#374151">Nguyên liệu ở Kho tổng: <b' + (vuot ? ' style="color:#b45309"' : '') + '>' + money(t.gia_tri) + ' đ</b>' +
+    (t.tran ? ' / trần ' + money(t.tran) + ' đ' : '') + '.' +
+    ((t.hoan || []).length ? '<br>' + gmNutDu('hoan', 'Đang hoãn ' + t.hoan.length + ' món chưa gấp vì vượt trần') +
+      (mo ? '<div>' + t.hoan.map(function (x) { return h(x.ten) + ' · còn đủ ' + num(x.con_ngay) + ' ngày · ' + money(x.tien) + ' đ'; }).join('<br>') + '</div>' : '') : '') + '</div>';
+}
+
 function gmMon(m, i, nccNhom) {
   var mo = !!GM.mo[m.ma];
   var lech = Math.abs((Number(gmSoMua(m)) || 0) - m.xin) > 0.0001;
@@ -304,8 +360,10 @@ function gmMon(m, i, nccNhom) {
     ((m.don_qua_hen || []).length ? '<div style="padding:0 14px 10px 14px">' + dcKhoi(m.don_qua_hen, !!(GM.dcMo || {})[m.ma], m.ma) + '</div>' : '') +
     (mo ? '<div style="padding:0 14px 10px 14px;font-size:13px;color:#5a6070;line-height:1.7">' +
       m.phieu.map(function (p) {
-        return '• ' + h(p.phieu) + ' · ' + h(p.bo_phan || 'bộ phận chưa ghi') + ' · ' + kl(p.xin, m.dvt) + (p.ngay ? ' · cần ' + h(dmy(p.ngay)) : '');
-      }).join('<br>') + '</div>' : '') +
+        return '<div style="display:flex;align-items:center;gap:8px"><span style="flex:1;min-width:0">' + h(p.bo_phan || 'Bộ phận chưa ghi') + ' · ' + kl(p.xin, m.dvt) + (p.ngay ? ' · cần ' + h(dmy(p.ngay)) : '') +
+          '<br><span style="color:#6b7280">' + h(p.phieu) + (p.da_duyet ? ' · đã duyệt trước, chưa có đơn mua' : '') + '</span></span>' +
+          (m.phieu.length > 1 ? '<button type="button" data-gmtc="' + h(m.ma) + '" data-gmtcd="' + h(p.dong) + '" style="' + GM_NUT_TC + '">Từ chối</button>' : '') + '</div>';
+      }).join('') + '<button type="button" data-gmtc="' + h(m.ma) + '" style="' + GM_NUT_TC + '">' + (m.phieu.length > 1 ? 'Từ chối cả ' + m.phieu.length + ' phiếu' : 'Từ chối món này') + '</button></div>' : '') +
     '</div>';
 }
 
@@ -406,11 +464,11 @@ async function scrGomMua(giu) {
   if (gmKhoiPhuc) { GM.sua = gmGiuSua(gmKhoiPhuc, GM.d); gmKhoiPhuc = null; }
   var d = GM.d, nhom = d.nhom || [];
   var html = gmTienDo() + '<div class="card" style="padding:12px 14px;font-size:13.5px;line-height:1.55;color:#374151">' +
-    '<b>' + d.so_phieu + ' phiếu</b> yêu cầu mua chưa duyệt, <b>' + nhom.length + ' nhà cung cấp</b>. ' +
-    'Số mua điền sẵn bằng tổng số xin: sửa nếu cần (gõ 0 là chưa mua đợt này), rồi bấm Chốt đơn.</div>' +
+    '<b>' + d.so_phieu + ' phiếu</b> yêu cầu mua chưa lên đơn, <b>' + nhom.length + ' nhà cung cấp</b>. ' +
+    'Số mua điền sẵn bằng tổng số xin: sửa nếu cần (gõ 0 là chưa mua đợt này), rồi bấm Chốt đơn. Không mua thì bấm vào món, chọn Từ chối.</div>' + gmKhoiTru(d) +
     (nhom.length ? gmChipLoc(nhom) + vgbOTim('gmTim', nhom.reduce(function (t, g) { return t + (g.mon || []).length; }, 0),
       '🔎 Gõ tên món, mã món hoặc nhà cung cấp') + gmKhoiBo(d) + nhom.map(gmNhom).join('')
-      : '<div class="emp"><div class="e1">🎉</div><div class="e2">Không còn yêu cầu mua nào chờ gom</div></div>');
+      : '<div class="emp"><div class="e1">🎉</div><div class="e2">Không còn yêu cầu mua nào chờ gom</div></div>') + gmKhoiTuChoi(d);
   var b = frame('Gom yêu cầu mua', html, { taiLai: function () { GM.d = null; return scrGomMua(); } });
   var oTim = b.querySelector('#gmTim');
   if (oTim) {
@@ -463,6 +521,15 @@ async function scrGomMua(giu) {
     if (dn) return gmSuaDan(dn.dataset.gmdan);
     var tm = e.target.closest('[data-gmbb]');
     if (tm) { if (await bbSua(tm.dataset.gmbb)) { GM.d = null; await scrGomMua(); } return; }
+    var tc = e.target.closest('[data-gmtc]');
+    if (tc) return gmTuChoi(tc.dataset.gmtc, tc.dataset.gmtcd || '');
+    var lai = e.target.closest('[data-gmlai]');
+    if (lai) {
+      busy(1);
+      try { await api('vagabond.duyet_ycmh.bo_duyet', { name: lai.dataset.gmlaip, dong_ten: lai.dataset.gmlai, ly_do: 'Trả lại từ Gom yêu cầu mua' }); toast('Đã trả lại danh sách'); GM.d = null; await scrGomMua(); }
+      catch (e3) { toast(errMsg(e3), 6000); } finally { busy(0); }
+      return;
+    }
     var bo = e.target.closest('[data-gmbo]');
     if (bo) { GM.hang[bo.dataset.gmbo].them.splice(+bo.dataset.gmphan - 1, 1); return scrGomMua(1); }
     /* Codex #553: cả dòng món là vùng bấm mở phiếu xin (cao ít nhất 44 điểm);

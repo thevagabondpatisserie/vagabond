@@ -141,7 +141,9 @@ def _():
 	# v646 (anh Việt 09/11/2026): thêm ô Gom yêu cầu mua, thành sáu ô.
 	# v653 (#555): thêm ô Dự chi công nợ, thành bảy ô.
 	# v859: thêm ô Kế hoạch mua hàng (bánh theo mùa), thành tám ô.
-	la("phân hệ Thu mua có tám ô", len(m["TM"]["keys"]), 8)
+	# v1019: Duyệt yêu cầu mua gộp vào Gom yêu cầu mua (anh Việt chọn 24/12/2026), còn bảy ô.
+	la("phân hệ Thu mua có bảy ô", len(m["TM"]["keys"]), 7)
+	dung("ô duyệt cũ không còn", "DUYETYC" not in m["TM"]["keys"])
 	ma = _ma_js()
 	dung("không còn nút nào dựng ô bản khung", "'KHPO')" not in ma.split("var VGB_DM")[0])
 	dung("vẫn còn đường đi tới màn bản khung", "if (k === 'KHPO')" in ma)

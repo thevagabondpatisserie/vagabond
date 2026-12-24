@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1018: máy tính tồn tối thiểu của Kho tổng 307 và soạn hàng cần mua (anh Việt 24/12/2026).
+"""v1019: máy tính tồn tối thiểu của Kho tổng 307 và soạn hàng cần mua (anh Việt 24/12/2026).
 
 Anh Việt: Thu mua chủ động đi mua, gom hàng về trữ, khống chế tồn kho trong một mức tiền,
 giải phóng bếp khỏi việc đặt hàng.
@@ -30,6 +30,7 @@ IT_NHAT_NGAY_XUAT = 4
 NGAY_CHO_MAC_DINH = 5
 NGAY_CHO_TOI_DA = 21
 SO_NGAY_DO_GIAO = 120
+SO_NGAY_NGHI = 3
 NHOM_NVL = ("Nguyên vật liệu Thô", "Nguyên vật liệu Sonneto")
 EPS = 0.0001
 
@@ -121,15 +122,24 @@ def _cho_giao(cac_ma, hom_nay):
 
 
 def _bep_dang_xin(kho, cac_ma):
-	"""Phiếu xin chuyển kho đã gửi mà Kho tổng chưa giao, theo đơn vị kho."""
+	"""Phiếu xin chuyển kho đã gửi mà Kho tổng chưa giao. ERPNext ghi ordered_qty theo đơn vị kho."""
 	return {r.ma: flt(r.sl) for r in frappe.db.sql("""select mri.item_code as ma,
-			sum(mri.stock_qty - mri.ordered_qty * mri.conversion_factor) as sl
+			sum(mri.stock_qty - mri.ordered_qty) as sl
 		from `tabMaterial Request Item` mri join `tabMaterial Request` mr on mr.name = mri.parent
 		where mr.docstatus = 1 and mr.material_request_type = 'Material Transfer'
 			and mr.status in ('Pending', 'Partially Ordered') and mr.transaction_date >= %(tu)s
 			and coalesce(nullif(mri.from_warehouse, ''), mr.set_from_warehouse) = %(kho)s
-			and mri.item_code in %(ma)s and mri.stock_qty > mri.ordered_qty * mri.conversion_factor
+			and mri.item_code in %(ma)s and mri.stock_qty > mri.ordered_qty
 		group by mri.item_code""", {"kho": kho, "ma": tuple(cac_ma), "tu": add_days(nowdate(), -SO_NGAY_GAN)}, as_dict=True)}
+
+
+def _vua_tu_choi(cac_ma):
+	"""Món hệ thống soạn mà Thu mua vừa từ chối: nghỉ mấy ngày rồi mới soạn lại."""
+	return {r[0] for r in frappe.db.sql("""select distinct mri.item_code from `tabMaterial Request Item` mri
+			join `tabMaterial Request` mr on mr.name = mri.parent
+		where mr.docstatus = 1 and mr.vgb_may_soan = 1 and mri.item_code in %(ma)s and mri.duyet_luc >= %(tu)s
+			and coalesce(mri.nguoi_duyet_dong, '') != '' and coalesce(mri.sl_duyet, 0) <= 0""",
+		{"ma": tuple(cac_ma), "tu": add_days(nowdate(), -SO_NGAY_NGHI)})}
 
 
 def tinh(du_phong=3, du_dung=7, tran=0, kho=None):
@@ -169,6 +179,7 @@ def tinh(du_phong=3, du_dung=7, tran=0, kho=None):
 			g["xuat"][n] = g["xuat"].get(n, 0) + s
 	he_so = {(r.parent, r.uom): flt(r.conversion_factor) for r in frappe.get_all("UOM Conversion Detail",
 		filters={"parent": ["in", ma], "parenttype": "Item"}, fields=["parent", "uom", "conversion_factor"], limit_page_length=0)}
+	nghi = _vua_tu_choi(ma)
 	can, nen = [], 0.0
 	for m, g in gop.items():
 		i, b = mon[m], bin_.get(m) or {}
@@ -177,7 +188,7 @@ def tinh(du_phong=3, du_dung=7, tran=0, kho=None):
 		co = g["ton"] + g["cho_ve"] - g["xin"]
 		gia_ton = g["tien"] / g["ton"] if g["ton"] > EPS else don_gia
 		nen += max(co - dung * cho, 0) * gia_ton
-		if i.disabled or not i.is_purchase_item:
+		if i.disabled or not i.is_purchase_item or m in nghi:
 			continue
 		toi_thieu, sl = can_mua(co, dung, cho, du_phong, du_dung)
 		if sl <= EPS:

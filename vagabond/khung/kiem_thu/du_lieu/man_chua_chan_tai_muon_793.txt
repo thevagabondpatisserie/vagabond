@@ -48,8 +48,6 @@
 14-bao-cao.js scrBaoCaoXem
 16-mua-hang.js scrDonMua
 16-mua-hang.js scrDonMuaXem
-16-mua-hang.js scrDuyetYc
-16-mua-hang.js scrDuyetYcXem
 16-mua-hang.js scrNccTao
 16-mua-hang.js scrNoPhaiTra
 16-mua-hang.js scrCntPhiDt

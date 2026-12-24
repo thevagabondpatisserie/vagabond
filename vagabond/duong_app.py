@@ -260,7 +260,6 @@ MAN = (
 
 	# --- Mua hàng và kho
 	("PO", "Đơn mua hàng", None),
-	("DUYETYC", "Duyệt yêu cầu", None),
 	# v646: gom yêu cầu mua các bộ phận thành đơn mua theo nhà cung cấp (gom_mua.py, 70-gom-mua.js).
 	("GOMMUA", "Gom yêu cầu mua", None),
 	# v653: đợt trả nhà cung cấp ngày 10 và 20 (du_chi.py, 71-du-chi.js).
@@ -469,7 +468,8 @@ SLUG_DA_CHAY = {
 	"hoa-don-ban": "HDBAN",
 	"doi-chieu-mua": "DCM",
 	"don-mua-hang": "PO",
-	"duyet-yeu-cau": "DUYETYC",
+	# v1019: màn Duyệt yêu cầu gộp vào Gom yêu cầu mua, địa chỉ cũ mở màn đó.
+	"duyet-yeu-cau": "GOMMUA",
 	"nha-cung-cap": "NCC",
 	"bang-gia": "BGIA",
 	"nhap-kho": "RCV",
@@ -488,6 +488,9 @@ SLUG_DA_CHAY = {
 	"hop-dong": "HDG",
 	"thanh-toan": "PAY",
 }
+
+# Màn đã gộp vào màn khác: địa chỉ cũ vẫn mở được, trỏ về màn đang dùng.
+SLUG_DA_GOP = (("duyet-yeu-cau", "GOMMUA"),)
 
 # Web Page dang co tren site, KHONG duoc dat slug trung. Lay tu ban ghi that
 # ngay 23/08/2026, ke ca trang chua xuat ban, vi trang chua xuat ban van giu
@@ -517,6 +520,8 @@ def _cap_duong():
 	"""
 	for khoa, ten, ghi_de in MAN:
 		yield (ghi_de or slugify(ten)), khoa
+	for slug, khoa in SLUG_DA_GOP:
+		yield slug, khoa
 	for ma, ten in DANH_MUC:
 		yield "%s-%s" % (TIEN_TO_DANH_MUC, slugify(ten)), "DM:" + ma
 	for ma, ten in PHAN_HE:
