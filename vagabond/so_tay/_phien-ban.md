@@ -23,6 +23,11 @@ Việc Sales / Quầy: Khách của Sales trả tiền tại quầy thì quầy 
 Mới: Đơn Pancake cà thẻ có ghi mcc kèm mã chuẩn chi trong ghi chú thì ERP tự điền Thẻ - ShinhanBank và mã. | Đơn Pancake cà thẻ: ghi mã chuẩn chi để máy tự điền
 Việc Sales / Quầy: Cà thẻ xong, ghi vào ghi chú đơn Pancake: mcc rồi mã chuẩn chi 6 ký tự trên bill. | Đơn Pancake cà thẻ: ghi mã chuẩn chi để máy tự điền
 
+## v1009
+- Bếp phụ trách Quầy D1 và kho mặc định của thành phẩm
+Mới: Ô Bếp phụ trách có lựa chọn Quầy D1 cho bán thành phẩm và đồ uống pha tại quầy; thành phẩm có kho mặc định theo nơi làm ra, nơi bán, không còn Kho tổng 307. | Bếp phụ trách Quầy D1 và kho mặc định của thành phẩm
+Việc Bếp / Kho: Tạo thành phẩm mới thì chọn kho thành phẩm của bếp hoặc kho điểm bán, không chọn Kho tổng 307 (máy chặn). | Bếp phụ trách Quầy D1 và kho mặc định của thành phẩm
+
 ## v1008
 - Nhân viên tự nhận ca, nhường ca
 - Lịch tự chạy mỗi tuần

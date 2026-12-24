@@ -846,6 +846,25 @@ Từ 23/12/2026 mọi mã bán thành phẩm (BTPB, BTPN, NBTP) giữ nguyên m�
 - Mã cũ lưu vì việc khác (sửa giá, ô khác) không bị chặn vì tên cũ; chỉ khi sửa tên mới kiểm khuôn.
 - Tên trên phiếu, hoá đơn cũ giữ nguyên tên lúc lập.
 
+## Bếp phụ trách Quầy D1 và kho mặc định của thành phẩm
+Từ khoá: Quầy D1, bếp phụ trách, pha tại quầy, đồ uống, kho mặc định thành phẩm, Kho tổng 307, kho thành phẩm, Kho Sales Online, Kho D1, mã BTP đã tắt
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, bếp trưởng, quản lý quầy D1 | Mã hàng (Item) trên Desk, ô Bếp phụ trách và bảng Mặc định của món | [[Lưu]] |
+
+Từ 24/12/2026 ô Bếp phụ trách có thêm lựa chọn "Quầy D1" cho bán thành phẩm và đồ uống pha ngay tại quầy D1. Máy đã tự điền một lần cho món có công thức lấy nguyên liệu ở Kho D1.
+
+**Các bước**
+1. Món pha tại quầy D1: mở mã hàng trên Desk, ô Bếp phụ trách chọn "Quầy D1", bấm [[Lưu]]. Kho mặc định của bán thành phẩm loại này là Kho D1.
+2. Thành phẩm (bánh, bánh mì, món mặn, topping bán kèm): ô kho mặc định chọn kho thành phẩm của bếp làm ra (Pastry - Thành phẩm, Baker - Thành phẩm) hoặc kho điểm bán đang bán món đó (Kho D1, Kho Sales Online). Chưa rõ thì để trống.
+3. Chọn Kho tổng 307 cho thành phẩm thì máy chặn và chỉ chọn kho khác.
+
+**Lưu ý**
+- Kho tổng 307 là kho hàng mua về. Nến, thiệp, hộp quà (mã BAPK) là hàng mua để bán nên vẫn được để kho 307.
+- Máy đã điền một lần bếp, kho của thành phẩm theo lệnh sản xuất từ 01/10/2026 và nơi bán 30 ngày qua, chỉ ở ô còn trống hoặc còn 307. Món không làm, không bán thì để trống kho.
+- 18 mã bán thành phẩm cũ không còn công thức nào dùng, không tồn, không phiếu đã được tắt. Cần dùng lại thì mở mã, bỏ tích Đã tắt (Disabled), bấm [[Lưu]].
+
 ## Chặng bán thành phẩm là gì
 Từ khoá: chặng, chặng bán thành phẩm, BTP thành phần, BTP sơ cấp, BTP sẵn sàng, cấp 1, cấp 2, ruột bánh, bánh khuôn, C1, C2, kho đích, kho nhập thành phẩm, máy sửa kho đích theo chặng
 
