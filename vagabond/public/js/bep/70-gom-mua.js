@@ -201,12 +201,20 @@ function gmCacBo(d) {
   }).filter(function (b) { return b.mon.length + b.thieu.length > 1; });
 }
 
+/* Khối chỉ đọc nằm trên nút Chốt: mỗi ý một dòng, bấm mới mở đủ (luật 17). khoa: 'bo:<tên>', 'ncc:<mã>'. */
+function gmNutDu(khoa, chu) {
+  return '<button type="button" data-gmdu="' + h(khoa) + '" style="min-height:44px;border:0;background:none;color:#0B7C93;font:inherit;font-size:13.5px;font-weight:700;padding:0">' + ((GM.du || {})[khoa] ? 'Thu gọn' : h(chu)) + '</button>';
+}
 function gmBoTrong(b) {
-  return (b.so == null ? '<div style="font-size:13px;color:#b45309;line-height:1.5;margin-top:6px">Các phần đang lệch số bộ. Gõ số bộ để chia lại cho khớp.</div>' : '') +
-    '<div style="font-size:13px;color:#5a6070;line-height:1.6;margin-top:6px">' + b.mon.map(function (m) {
-      return h(m.bb.phan || m.ten) + ' <b>' + h(kl(gmSoMua(m), m.dvt)) + '</b>' + ((m.bb.so || 1) !== 1 ? ' (' + h(slChuoi(m.bb.so)) + ' cái một bộ)' : '');
-    }).join(' · ') + '</div>' +
-    (b.thieu.length ? '<div style="font-size:13px;color:#b42318;line-height:1.5;margin-top:4px">Chưa ai xin: ' + b.thieu.map(function (x) { return h(x.ten); }).join(', ') + '. Thiếu phần này thì không đủ bộ.</div>' : '');
+  var du = !!(GM.du || {})['bo:' + b.ten], motDong = du ? 'word-break:break-word' : 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+  var mon = du ? b.mon : b.mon.slice(0, 2), thieu = du ? b.thieu : b.thieu.slice(0, 1), n = b.mon.length + b.thieu.length;
+  var lech = b.so == null ? '<div style="font-size:13px;color:#b45309;line-height:1.5;margin-top:6px">Các phần lệch số bộ. Gõ số bộ để chia lại.</div>' : '';
+  var phan = '<div style="font-size:13px;color:#5a6070;line-height:1.6;margin-top:6px;' + motDong + '">' + mon.map(function (m) {
+    return h(m.bb.phan || m.ten) + ' <b>' + h(kl(gmSoMua(m), m.dvt)) + '</b>' + (du && (m.bb.so || 1) !== 1 ? ' (' + h(slChuoi(m.bb.so)) + ' cái một bộ)' : '');
+  }).join(' · ') + (b.mon.length > mon.length ? ' và ' + (b.mon.length - mon.length) + ' phần nữa' : '') + '</div>';
+  return lech + (lech && !du ? '' : phan) +
+    (b.thieu.length ? '<div style="font-size:13px;color:#b42318;line-height:1.5;margin-top:4px;' + motDong + '">Chưa ai xin ' + b.thieu.length + ' phần: ' + thieu.map(function (x) { return h(x.ten); }).join(', ') + (b.thieu.length > thieu.length ? ' và ' + (b.thieu.length - thieu.length) + ' phần nữa' : '') + '</div>' : '') +
+    (n > 1 ? gmNutDu('bo:' + b.ten, 'Xem đủ ' + n + ' phần') : '');
 }
 function gmKhoiBo(d) {
   var ds = gmCacBo(d);
@@ -227,8 +235,11 @@ function gmHanDat(m) {
 
 /* Vướng Kho từng báo với nhà cung cấp này, ngay dưới tên nhà. */
 function gmVuong(g) {
-  return (g.vuong || []).length ? '<div style="font-size:13px;line-height:1.55;background:#fff6e5;color:#8a5b00;border-radius:10px;padding:9px 11px;margin:0 0 10px"><b>Kho từng báo với nhà cung cấp này</b>' +
-    g.vuong.map(function (v) { return '<div style="word-break:break-word">' + h(v.loai) + ' · ' + v.lan + ' lần, gần nhất ' + h(dmy(v.ngay)) + (v.ghi ? '. ' + h(v.ghi) : '') + '</div>'; }).join('') + '</div>' : '';
+  var ds = g.vuong || [], khoa = 'ncc:' + g.ncc, du = !!(GM.du || {})[khoa];
+  if (!ds.length) return '';
+  return '<div style="font-size:13px;line-height:1.55;background:#fff6e5;color:#8a5b00;border-radius:10px;padding:9px 11px;margin:0 0 10px"><b>Kho từng báo với nhà cung cấp này</b>' +
+    (du ? ds : ds.slice(0, 1)).map(function (v) { return '<div style="' + (du ? 'word-break:break-word' : 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis') + '">' + h(v.loai) + ' · ' + v.lan + ' lần, gần nhất ' + h(dmy(v.ngay)) + (v.ghi ? '. ' + h(v.ghi) : '') + '</div>'; }).join('') +
+    (ds.length > 1 || ds[0].ghi ? gmNutDu(khoa, ds.length > 1 ? 'Xem đủ ' + ds.length + ' loại' : 'Xem đủ') : '') + '</div>';
 }
 
 /* Dòng lời dặn dưới món. Bao bì luôn có; món khác chỉ hiện khi đã có lời dặn hoặc đang mở món. */
@@ -439,6 +450,8 @@ async function scrGomMua(giu) {
     if (xong !== null) { if (xong) { GM.d = null; await scrGomMua(); } return; }
     var dt = e.target.closest('[data-dcthem]');
     if (dt) { GM.dcMo = GM.dcMo || {}; GM.dcMo[dt.getAttribute('data-dcthem')] = 1; return scrGomMua(1); }
+    var xd = e.target.closest('[data-gmdu]');
+    if (xd) { var kd = xd.getAttribute('data-gmdu'); GM.du = GM.du || {}; GM.du[kd] = GM.du[kd] ? 0 : 1; return scrGomMua(1); }
     var lc = e.target.closest('[data-gmloc]');
     if (lc) { GM.loc = lc.getAttribute('data-gmloc') || ''; return scrGomMua(1); }
     var c = e.target.closest('[data-gmchot]');

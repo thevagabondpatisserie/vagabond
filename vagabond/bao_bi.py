@@ -412,7 +412,8 @@ def luu(item_code, bao_bi):
 		cu = frappe.db.get_value("Item", item_code, list(o), as_dict=True)
 		doi = {k: v for k, v in o.items() if (cu.get(k) or (0 if isinstance(v, (int, float)) else "")) != v}
 		if doi:
-			frappe.db.set_value("Item", item_code, doi)
+			# Bản sao: set_value tự thêm modified, modified_by vào gói truyền vào.
+			frappe.db.set_value("Item", item_code, dict(doi))
 			nhan = {f["fieldname"]: f["label"] for f in TRUONG_MOI["Item"]}
 			nhan["lead_time_days"] = "Làm mất mấy ngày"
 			frappe.get_doc("Item", item_code).add_comment("Info", "Sửa thông tin mua bao bì: " + frappe.utils.escape_html(

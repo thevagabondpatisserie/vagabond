@@ -61,7 +61,7 @@ async function gom() {
   const a = app({ 'vagabond.gom_mua.ds': GOM(), 'vagabond.gom_mua.chot': { ghi_chu: 'xong', don: '' } });
   await a.chay('scrGomMua()'); await nghi();
   assert(/Kho từng báo với nhà cung cấp này[\s\S]*Đóng chung, phải tách · 3 lần, gần nhất 12\/12\/2026\. Hộp và đế/.test(a.chu()), 'vướng cũ dưới tên nhà cung cấp');
-  assert(/Chưa ai xin: Đế hộp con/.test(a.chu()), 'nhắc phần còn thiếu của bộ');
+  assert(/Chưa ai xin 1 phần: Đế hộp con/.test(a.chu()), 'nhắc phần còn thiếu của bộ');
   assert(/Đặt trước 26\/12/.test(a.chu()), 'ngày cần 20/01 trừ 25 ngày');
   assert(/Ít nhất 800/.test(a.chu()), 'dưới mức đặt ít nhất');
   assert(!a.tim('[data-gmdan="BOT"]'), 'món thường chưa có lời dặn thì không chiếm chỗ');
@@ -147,6 +147,12 @@ async function nhapKho() {
   assert(!('vgb_vuong' in a.cuoi('vagabond.nhan_hang.ghi_phieu_nhap').doc), 'hàng ổn thì không gửi gì');
   await a.bam('[data-nhkv="Thiếu"]'); await a.bam('[data-nhkv="Gần hết hạn"]'); await a.go('#nhkVuongGhi', ' 2 bao rách ');
   bang([a.chay('SD_MAN.nhap_kho.lay()').vuong, a.chay('SD_MAN.nhap_kho.lay()').vuong_ghi], [['Thiếu', 'Gần hết hạn'], ' 2 bao rách '], 'bản nháp giữ vướng');
+  /* Codex #988: mở lại bản nháp thì vấn đề đã báo phải còn, cả hai màn. */
+  ['nhap_kho', 'nhan_hang'].forEach(k => {
+    const m = a.chay('SD_MAN.' + k + '.ghep({ vuong: [], vuong_ghi: "", lines: [] }, { vuong: ["Thiếu"], vuong_ghi: "2 bao", lines: [] })');
+    bang([m.vuong, m.vuong_ghi], [['Thiếu'], '2 bao'], k + ' mở lại bản nháp');
+    bang(a.chay('SD_MAN.' + k + '.ghep({ vuong: [], vuong_ghi: "", lines: [] }, { lines: [] })'), { vuong: [], vuong_ghi: '', lines: [] }, k + ' bản nháp cũ chưa có ô này');
+  });
   await a.bam('#rcvSub');
   let d = a.cuoi('vagabond.nhan_hang.ghi_phieu_nhap').doc;
   bang([d.vgb_vuong, d.vgb_vuong_ghi], ['Thiếu;Gần hết hạn', '2 bao rách']);
@@ -167,6 +173,27 @@ async function nhapKho() {
   return a.chay('NHK_VUONG');
 }
 
+/* Codex #988, luật 17: khối chỉ đọc nằm trên nút Chốt không dài theo số phần, số loại vấn đề. */
+async function gomDai() {
+  const g = GOM(), bo = g.bao_bi.bo['Hộp Tết 2027'];
+  for (let i = 1; i <= 6; i++) bo.push({ ma: 'THEM' + i, ten: 'Phần thêm ' + i });
+  g.nhom[0].mon.push(mon('TUI', 'Túi Tết 2027', 500, { phan: 'Túi', bo: 'Hộp Tết 2027', so: 1 }), mon('THIEP', 'Thiệp Tết 2027', 500, { phan: 'Thiệp, tem', bo: 'Hộp Tết 2027', so: 1 }));
+  g.nhom[0].vuong.push({ loai: 'Thiếu', lan: 1, ngay: '2026-11-01', ghi: 'thiếu 5 cái' }, { loai: 'Khác', lan: 1, ngay: '2026-10-01', ghi: '' });
+  const a = app({ 'vagabond.gom_mua.ds': g });
+  await a.chay('scrGomMua()'); await nghi();
+  let o = a.tim('[data-gmbotrong="0"]').innerHTML;
+  assert(/Chưa ai xin 7 phần/.test(o) && !/Phần thêm 3/.test(o), 'thu gọn phần chưa ai xin: ' + o);
+  assert(/và 2 phần nữa/.test(o) && !/Thiệp/.test(o), 'thu gọn phần đang mua: ' + o);
+  assert(!/thiếu 5 cái/.test(a.chu()), 'chỉ hiện vấn đề hay gặp nhất');
+  await a.bam('[data-gmdu="bo:Hộp Tết 2027"]'); await a.bam('[data-gmdu="ncc:NCC-A"]');
+  o = a.tim('[data-gmbotrong="0"]').innerHTML;
+  assert(/Phần thêm 6/.test(o) && /Thiệp/.test(o) && /thiếu 5 cái/.test(a.chu()), 'bấm thì xem đủ');
+  await a.go('[data-gmbosl="0"]', '900');
+  assert(/Phần thêm 6/.test(a.tim('[data-gmbotrong="0"]').innerHTML), 'gõ số bộ không tự thu lại');
+  await a.bam('[data-gmdu="bo:Hộp Tết 2027"]');
+  assert(!/Phần thêm 6/.test(a.tim('[data-gmbotrong="0"]').innerHTML), 'bấm lần nữa thì thu lại');
+}
+
 async function tongKet() {
   const ds = [{ name: 'M3', ten_mua: 'Tết giả', tu_ngay: '2099-01-01', den_ngay: '2099-02-01' }, { name: 'M1', ten_mua: 'Trung thu giả', tu_ngay: '2020-08-01', den_ngay: '2020-09-01' }, { name: 'M2', ten_mua: 'Noel giả', tu_ngay: '2020-12-01', den_ngay: '2020-12-25' }];
   const a = app({ 'vagabond.mua_vu.danh_sach': { ds }, 'vagabond.bao_bi.tong_ket': x => ({ mua: x.mua, ten: x.mua, tu: '2020-09-02', den: '2020-12-25', so_bao_bi: 2, dong: [{ tua: 'T1', phu: 'P1', nhan: 'Cần chốt khi họp', xong: 0 }, { tua: 'T2', phu: 'P2', nhan: 'Đã thành lời dặn', xong: 1 }] }) });
@@ -175,12 +202,18 @@ async function tongKet() {
   assert(/1 việc cần chốt[\s\S]*1 việc hệ thống đã nhớ/.test(a.tim('#mvTk').innerHTML));
   a.g.__chon = ['M1']; await a.bam('[data-mvtk="chon"]'); await nghi();
   assert.strictEqual(a.cuoi('vagabond.bao_bi.tong_ket').mua, 'M1');
+  const c = app({ 'vagabond.mua_vu.danh_sach': { ds }, 'vagabond.bao_bi.tong_ket': { mua: 'M2', ten: 'M2', tu: '2020-09-02', den: '2020-12-25', so_bao_bi: 9,
+    dong: Array.from({ length: 9 }, (_, i) => ({ tua: 'Dòng ' + (i + 1), phu: '', nhan: 'x', xong: i < 8 ? 1 : 0 })) } });
+  await c.chay('scrMuaVuDs()'); await nghi();
+  assert(/Dòng 9[\s\S]*Dòng 4/.test(c.tim('#mvTk').innerHTML) && !/Dòng 5/.test(c.tim('#mvTk').innerHTML), 'năm dòng, việc cần chốt đứng trước');
+  await c.bam('[data-mvtk="them"]');
+  assert(/Dòng 8/.test(c.tim('#mvTk').innerHTML), 'xem thêm thì đủ');
   const b = app({ 'vagabond.mua_vu.danh_sach': { ds: ds.slice(0, 1) } });
   await b.chay('scrMuaVuDs()'); await nghi();
   assert(!b.cuoi('vagabond.bao_bi.tong_ket') && !b.tim('#mvTk'), 'chưa mùa nào xong thì không có thẻ');
 }
 
 (async function () {
-  await gom(); await danhMuc(); const v = await nhapKho(); await tongKet();
+  await gom(); await gomDai(); await danhMuc(); const v = await nhapKho(); await tongKet();
   console.log(JSON.stringify(v));
 })().catch(e => { console.error(e.stack); process.exit(1); });

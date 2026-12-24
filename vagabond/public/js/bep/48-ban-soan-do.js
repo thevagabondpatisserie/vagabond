@@ -1108,6 +1108,8 @@ sdKhai('ctkm', 'kmSheetCtkm', {
 function sdGhepDong(moi, v, khoa) {
   if (!moi || !v) return moi;
   ['anh1', 'anh2', 'scan'].forEach(function (k) { if (v[k]) moi[k] = v[k]; });
+  /* v1013 (Codex #988): vấn đề Kho đã báo. Bản nháp cũ chưa có ô này thì giữ giá trị của màn. */
+  if (Array.isArray(v.vuong)) { moi.vuong = v.vuong; moi.vuong_ghi = v.vuong_ghi || ''; }
   var m = {};
   (v.lines || []).forEach(function (x) { if (x && x[khoa] != null) m[x[khoa]] = x; });
   (moi.lines || []).forEach(function (x) {

@@ -10,7 +10,7 @@ var MON = [
   ['BPKG90003', 'Đế hộp con Tết 2027', 2000, 1100, 4, 'Bếp - TV', 'Đế, khay', '', 0]
 ];
 var VUONG = [{ loai: 'Đóng chung, phải tách', lan: 3, ngay: '2026-09-12', ghi: 'Hộp và đế lồng vào nhau' }];
-var GOM = { message: { so_phieu: 1, so_mon: 3, so_dong: 3, bao_bi: { cai: CAI, bo: { 'Hộp quà Tết 2027': MON.map(function (m) { return { ma: m[0], ten: m[1] }; }).concat([{ ma: 'BPKG90004', ten: 'Túi Tết 2027' }]) } },
+var GOM = { message: { so_phieu: 1, so_mon: 3, so_dong: 3, bao_bi: { cai: CAI, bo: { 'Hộp quà Tết 2027': MON.map(function (m) { return { ma: m[0], ten: m[1] }; }).concat([{ ma: 'BPKG90004', ten: 'Túi Tết 2027' }, { ma: 'BPKG90005', ten: 'Thiệp Tết 2027' }]) } },
   nhom: [{ ncc: 'NCC-MAU', ten_ncc: 'Công ty Bao bì Mẫu', so_mon: 3, so_phieu: 1, vuong: VUONG,
     mon: MON.map(function (m) { return { ma: m[0], ten: m[1], dvt: 'Cái', xin: m[2], mua: m[2], gia: m[3], ton: 0, cho_ve: 0, thue: 8, ngay_can: '2027-01-10', hang: [], hang_chon: -1,
       dan: m[7], giao: m[5], lam_ngay: 25, it_nhat: m[8], bb: { bo: 'Hộp quà Tết 2027', phan: m[6], so: m[4] },
