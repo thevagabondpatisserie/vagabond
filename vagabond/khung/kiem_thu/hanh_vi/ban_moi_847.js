@@ -29,7 +29,7 @@ function moi(o) {
   doc.body.appendChild(goc);
   var ss = {}, ls = {}, nav = [], goi = [], diToi = [];
   var c = {
-    APPVER: o.appver, S: o.S, document: doc,
+    APPVER: o.appver, S: o.S, document: doc, VGB_SO_GOI: 0,
     hardNav: function () { nav.push(1); },
     sessionStorage: { getItem: function (k) { return k in ss ? ss[k] : null; }, setItem: function (k, v) { ss[k] = String(v); } },
     localStorage: { getItem: function (k) { return k in ls ? ls[k] : null; }, setItem: function (k, v) { ls[k] = String(v); } },

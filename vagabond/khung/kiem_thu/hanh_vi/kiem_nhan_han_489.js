@@ -7,7 +7,7 @@ async function canh(ngay,canhBao,cu=false,loiDoc=null,chuaSua=false){
  const tim=document.querySelector.bind(document);document.querySelector=sel=>{const a=sel.split(' ');return a.length===2 ? tim(a[0])?.querySelector(a[1]) : tim(sel);};
  const c={document,console,Date,Math,JSON,Promise,setTimeout,
   today:()=> '2026-09-13',addDays:(d,n)=>new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10),
-  h:x=>String(x||''),num:String,dmy:String,shortWh:String,vgbCss:()=>{},busy:v=>{dangCho=v;},toast:m=>suKien.push(['toast',m]),
+  h:x=>String(x||''),num:String,dmy:String,shortWh:String,shortDep:String,vgbCss:()=>{},busy:v=>{dangCho=v;},toast:m=>suKien.push(['toast',m]),
   errMsg:e=>{throw e;},back:()=>suKien.push(['back']),
   getList:async(dt)=>{if(dt==='Batch' && loiDoc==='loi')throw Error('mạng');return dt==='Item'?[{name:'M',has_batch_no:1,shelf_life_in_days:90}]:[];},
   /* v694: dòng chưa bấm Đã đếm thì có hỏi lại; ca này đi tiếp để kiểm phần HSD. */

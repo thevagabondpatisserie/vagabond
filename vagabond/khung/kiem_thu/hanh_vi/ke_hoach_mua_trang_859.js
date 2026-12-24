@@ -124,7 +124,7 @@ function appMoi(rong) {
   return {
     tl, may, chay, tim, o,
     chonTep: async () => { const e = oTep.filter(x => x.type === 'file').pop(); e.files = [{ name: 'ke-hoach.xlsx' }]; e.onchange(); await nghi(); },
-    mo: async tab => { chay('KHM.d = null; KHM.mua = null; KHM.sua = {}; scrKeHoachMua({ tab: "' + tab + '" })'); await nghi(); },
+    mo: async tab => { chay('KHM.d = null; KHM.mua = null; KHM.sua = {}; S.stack = [scrKeHoachMua]; scrKeHoachMua({ tab: "' + tab + '" })'); await nghi(); },
     /* Nguoi dung dung vao o va go (chua roi o). */
     /* Cay DOM gia khong co defaultValue: dat nhu trinh duyet (chu luc man ve o ra). */
     go: async (el, chu) => { if (el.defaultValue === undefined) el.defaultValue = el.value; el.focus(); el.value = chu; await ban(el, 'input'); },
@@ -468,7 +468,7 @@ function appMoi(rong) {
     await a.bam(a.tim('[data-khmtab]').find(x => x.getAttribute('data-khmtab') === 'nvl'));
     await a.bam(a.tim('#khmTao')[0]);
     bang('ke hoach con la so cu: khong mo hop hoi', a.tim('[data-hkok]').length, 0);
-    await a.bam(a.tim('#vgbAct')[0]);
+    await a.bam(a.tim('#vgbTai')[0]);
     bang('lam moi xong: goi y tinh du (12 + 5) banh = 2 bao', a.o('sl', 'GIA-BOT').value, '2');
     await a.bam(a.tim('#khmTao')[0]);
     bang('tinh lai duoc roi thi bam duoc', a.tim('[data-hkok]').length, 1);
@@ -485,7 +485,7 @@ function appMoi(rong) {
     a.may.hongXem = false;
     await a.bam(a.tim('#khmTao')[0]);
     bang('khong mo hop hoi, khong goi tao phieu', [a.tim('[data-hkok]').length, a.may.goi.filter(x => /tao_yeu_cau_mua/.test(x.m)).length], [0, 0]);
-    await a.bam(a.tim('#vgbAct')[0]);
+    await a.bam(a.tim('#vgbTai')[0]);
     bang('lam moi xong: o So mua hien so cua tep', a.o('sl', 'GIA-BOT').value, '8');
     await a.bam(a.tim('#khmTao')[0]);
     await a.bam(a.tim('[data-hkok]')[0]);

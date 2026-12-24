@@ -23,6 +23,12 @@ Mới: Lúc nhập kho, Kho thấy hàng giao cho bộ phận nào và báo đư
 Việc Bếp / Kho: Nhận hàng có vướng thì chạm loại vướng ở mục Có vướng gì không trước khi xác nhận nhập kho. | Báo vướng lúc nhận hàng: móp, thiếu, đóng chung
 Mới: Mùa vừa bán xong có thẻ Tổng kết ở Kiểm bánh theo mùa để họp rút kinh nghiệm. | Tổng kết mùa vụ: vướng, về trễ, còn dư
 
+## v1011
+- Tải lại màn đang xem
+- Tải lại app khi có bản mới
+Mới: Màn nào cũng có nút mũi tên tròn cạnh nút Trang chủ: bấm là lấy số mới cho đúng màn đang xem, không về trang chủ. | Tải lại màn đang xem
+Mới: Nút báo có bản mới đổi sang hình lấp lánh để không lẫn với nút tải lại màn. | Tải lại app khi có bản mới
+
 ## v1010
 - Đơn Pancake cà thẻ: ghi mã chuẩn chi để máy tự điền
 - Khách của Sales trả tiền tại quầy

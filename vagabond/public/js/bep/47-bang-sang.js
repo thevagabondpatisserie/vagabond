@@ -195,9 +195,10 @@ function bsOSo(k, nhan, so, mauDo, khongTo) {
 async function scrBangSang() {
   vgbCss();
   frame('Việc hôm nay', '<div class="emp"><div class="e1">⏳</div><div class="e2">Đang mở bảng việc hôm nay...</div></div>');
-  var kq;
+  var kq, conMan = vgbManNay();
   try { kq = await api('vagabond.phan_tich.bang_sang', { tab: bsLoc.tab, bo_phan: bsLoc.bp, ky: bsLoc.ky }); }
   catch (e) {
+    if (!conMan()) return;
     var b0 = frame('Việc hôm nay', '<div class="emp"><div class="e1">⚠️</div><div class="e2">' +
       h(errMsg(e) || 'Không mở được bảng việc hôm nay.') + '</div>' +
       '<button class="btn gh" id="bsThuLai" style="margin-top:16px">Tải lại</button></div>');
@@ -205,6 +206,7 @@ async function scrBangSang() {
     if (tl) tl.onclick = function () { go(scrBangSang, true); };
     return;
   }
+  if (!conMan()) return;
   bsLoc.tab = kq.tab;
   var ds = kq.ds || [];
   var tenBp = kq.ten_bo_phan || {};
@@ -292,7 +294,7 @@ async function scrBangSang() {
       }).join('') : '') + '</div>';
   }
 
-  var b = frame('Việc hôm nay', html, { action: '&#8635;', onAction: bsTinhLai });
+  var b = frame('Việc hôm nay', html, { taiLai: bsTaiLaiMan });
   var oTim = b.querySelector('#bsTim');
   if (oTim) oTim.oninput = function () { bsLocDong(b, ds, oTim.value); };
   b.onclick = function (e) {
@@ -329,6 +331,11 @@ async function scrBangSang() {
   };
 }
 
+async function bsTaiLaiMan() {
+  var conMan = vgbManNay();
+  await bsTinhLai();
+  if (conMan()) return scrBangSang();
+}
 async function bsTinhLai() {
   try {
     var r = await api('vagabond.phan_tich.tinh_lai', {});

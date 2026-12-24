@@ -31,6 +31,8 @@ NHOM_BAN_HANG = "Bán hàng"
 NHOM_KHO = "Kho"
 NHOM_TIN = (NHOM_BEP, NHOM_BAN_HANG, NHOM_KHO)
 O_NHOM_TIN = "vgb_nhom_tin"
+# Đích của ô Link trỏ tới bộ phận: tệp khai ô tự thêm lấy tên ở đây, không tự viết.
+DT_BO_PHAN = "Department"
 
 # Chữ (không dấu, thường) trong tên bộ phận -> nhóm Zalo, khi ô trên Department để trống.
 _GOI_Y = (

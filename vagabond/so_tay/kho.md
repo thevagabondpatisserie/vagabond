@@ -81,7 +81,7 @@ Hàng vẫn nhận nhưng có chỗ chưa ổn thì ghi ngay trên phiếu nhậ
 1. Mở phiếu như thường. Dưới tên món có dòng Giao cho: đếm xong giao đúng bộ phận đó.
 2. Ở mục Có vướng gì không, chạm loại vướng, chọn được nhiều loại. Hàng ổn thì bỏ qua.
 3. Ghi món nào, mấy cái vào ô vừa hiện.
-4. Bấm [[Xác nhận nhập kho]].
+4. Bấm [[Xác nhận nhập kho]] (nhận theo đơn mua thì là [[Xác nhận nhận hàng đợt 1]]).
 
 **Lưu ý**
 - Thu mua thấy dòng này khi đặt lại nhà cung cấp đó. Bao bì từng báo Đóng chung, phải tách thì đơn sau tự dặn đóng thùng riêng.

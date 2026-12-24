@@ -26,6 +26,8 @@ import re
 import frappe
 from frappe.utils import add_days, cint, flt, getdate, nowdate
 
+from vagabond.bo_phan_chung import DT_BO_PHAN
+
 NHOM = "Bao bì"
 PHAN = ["Hộp lớn", "Hộp con", "Đế, khay", "Túi", "Thiệp, tem"]
 THUNG_RIENG, LONG_BO = "Thùng riêng", "Lồng sẵn cả bộ"
@@ -54,7 +56,7 @@ def _o_dong(chi_doc):
 	return [
 		{"fieldname": O_DAN, "label": "Lời dặn nhà cung cấp", "fieldtype": "Small Text", "insert_after": "description",
 			"read_only": chi_doc, "description": "Cách đóng gói, in trên đơn đặt hàng gửi nhà cung cấp."},
-		{"fieldname": O_GIAO, "label": "Giao cho", "fieldtype": "Link", "options": "Department", "insert_after": O_DAN,
+		{"fieldname": O_GIAO, "label": "Giao cho", "fieldtype": "Link", "options": DT_BO_PHAN, "insert_after": O_DAN,
 			"read_only": chi_doc, "description": "Bộ phận giữ hàng này. Kho thấy khi nhận hàng."},
 	]
 
@@ -66,7 +68,7 @@ TRUONG_MOI = {
 		{"fieldname": O_BO, "label": "Thuộc bộ", "fieldtype": "Data", "insert_after": O_PHAN, "depends_on": _CHI_BAO_BI,
 			"description": "Các phần cùng tên bộ được đặt chung theo số bộ ở Gom yêu cầu mua."},
 		{"fieldname": O_SO, "label": "Mấy cái một bộ", "fieldtype": "Float", "insert_after": O_BO, "depends_on": _CHI_BAO_BI},
-		{"fieldname": O_GIU, "label": "Ai giữ", "fieldtype": "Link", "options": "Department", "insert_after": O_SO,
+		{"fieldname": O_GIU, "label": "Ai giữ", "fieldtype": "Link", "options": DT_BO_PHAN, "insert_after": O_SO,
 			"depends_on": _CHI_BAO_BI},
 		{"fieldname": O_DONG, "label": "Nhà cung cấp đóng thùng", "fieldtype": "Select",
 			"options": "\n" + "\n".join(DONG_THUNG), "insert_after": O_GIU, "depends_on": _CHI_BAO_BI},
@@ -380,13 +382,15 @@ def goi_y(ten, bo_qua=None):
 
 @frappe.whitelist()
 def xem(item_code):
-	"""Thông tin mua của một mã bao bì đã có; ô còn trống thì điền gợi ý, chưa lưu gì."""
+	"""Thông tin mua của một mã bao bì đã có; mã chưa khai lần nào thì điền gợi ý, chưa lưu gì."""
 	from vagabond import danh_muc
 	danh_muc._kiem_quyen()
 	r = _doc_ma([item_code]).get(item_code)
 	if not r or r.item_group != NHOM:
 		frappe.throw("Mã này không thuộc nhóm %s." % NHOM)
-	co, gy = _ra_man(r), goi_y(r.item_name, r.name)
+	co = _ra_man(r)
+	# Mã đã khai thì ô trống là do người khai bỏ trống, không điền lại số mùa trước lên đó.
+	gy = {} if any(r.get(o) for o in (O_PHAN, O_BO, O_GIU, O_DONG, O_IT)) else goi_y(r.item_name, r.name)
 	them = {k: gy[k] for k in co if not co[k] and gy.get(k)}
 	return {"ma": r.name, "ten": r.item_name, "dvt": r.stock_uom, "v": dict(co, **them),
 		"tu": gy["tu"] if them else "", "cai": cai_dat()}

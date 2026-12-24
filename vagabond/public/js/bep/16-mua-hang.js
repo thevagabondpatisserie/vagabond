@@ -529,6 +529,9 @@ async function scrDuyetYcXem(name, giuMan) {
   }).join('');
 
   var b = frame('Duyệt ' + name, html, {
+    /* Màn giữ số đang gõ nên render() không hỏi lại máy chủ: bỏ bản giữ rồi mới vẽ lại. */
+    dangDo: function () { return dangSua().length > 0; },
+    taiLai: function () { dyD = null; return render(); },
     footer:
       (conCho
         ? '<button class="btn gh" id="dyHet" style="margin:0 0 9px">✅ Duyệt đủ ' + conCho + ' món chưa ai đụng tới</button>'

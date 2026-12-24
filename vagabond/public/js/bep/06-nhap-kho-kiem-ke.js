@@ -1792,7 +1792,7 @@ function kkDraw(keepScroll) {
   }
 
   var b = frame('Kiểm kê ' + shortWh(d.kho), head + bar + tabs + srch + '<div id="kkl">' + listHtml + '</div>',
-    { footer: foot, action: live ? '&#128247;' : '' , onAction: live ? kkScanTick : null });
+    { footer: foot, dangDo: function () { return !!(kk.dirty || kk.saving); }, action: live ? '&#128247;' : '' , onAction: live ? kkScanTick : null });
 
   var sv = document.getElementById('kkq');
   if (sv) {

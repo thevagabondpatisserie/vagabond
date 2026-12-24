@@ -38,6 +38,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bo_dem_giu_913,
 	thu_bo_dem_tep_950,
 	thu_man_treo_913,
+	thu_tai_lai_1006,
 	thu_goi_gdvh_914, thu_chan_leo_quyen_946,
 	thu_giay_bep_929,
 	thu_so_don_erp_965,
@@ -719,6 +720,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bo_dem_tep_950,
 	# v913 màn đứng mãi ở đồng hồ cát khi máy chủ báo lỗi (Test chấm công 20/12/2026).
 	thu_man_treo_913,
+	# v1006 nút Tải lại trên đầu mọi màn (anh Việt 24/12/2026).
+	thu_tai_lai_1006,
 	# v914 gói Giám đốc vận hành: vận hành không tài chính, không duyệt chi (anh Việt 19/12/2026).
 	thu_goi_gdvh_914,
 	# v946 người quản lý người dùng không cấp được quyền giám đốc, không tự thêm quyền (anh Việt 22/12/2026).

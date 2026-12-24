@@ -85,6 +85,7 @@ function dungMan(canh) {
        cay DOM, de getElementById tim duoc nut o chan man. */
     frame: function (t, html, opt) { khung.innerHTML = html + ((opt && opt.footer) || ''); that._frame = { t: t, opt: opt || {} }; return khung; },
     go: function (fn) { return fn(); },
+    vgbManNay: function () { return function () { return true; }; },
     vgbCss: function () {},
     api: function (duong, ts) {
       goi.push({ duong: duong, ts: JSON.parse(JSON.stringify(ts || {})) });
@@ -174,7 +175,7 @@ async function chayHet() {
     dung('luu y nam SAU cac the (dieu 17)', html.indexOf('lưu ý về số liệu') > html.lastIndexOf('data-bsg='));
     dung('dau man: so tre to do', html.indexOf('color:#c93a3a">1</div>') >= 0);
     dung('gio chot', html.indexOf('chốt lúc 07:00') >= 0);
-    dung('nut tinh lai tren thanh tieu de', !!m.g._frame.opt.onAction);
+    dung('nut tinh lai tren thanh tieu de', !!m.g._frame.opt.taiLai);
   });
   await ca('Codex #353 F5: phan lo con lai dem theo so_lo that, khong theo 12 lo may chu gui', async function () {
     var m = dungMan();

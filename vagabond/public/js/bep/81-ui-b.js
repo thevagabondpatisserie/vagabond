@@ -1221,7 +1221,7 @@ function uiBCss() {
     'html.ui-b .vh .ic>*{position:relative}' +
     'html.ui-b .vh .ic:active::before{background:#fff}' +
     'html.ui-b .vh #vgbBack,html.ui-b .vh .vhtrai{order:1}' +
-    'html.ui-b .vh #vgbHome{order:4}html.ui-b .vh #vgbTl{order:6}html.ui-b .vh #vgbAct{order:7}html.ui-b .vh #vgbAcc{order:8}' +
+    'html.ui-b .vh #vgbHome,html.ui-b .vh #vgbTai{order:4}html.ui-b .vh #vgbTl{order:6}html.ui-b .vh #vgbAct{order:7}html.ui-b .vh #vgbAcc{order:8}' +
     'html.ui-b .vh span.ic:empty{display:none}' +
     'html.ui-b .vh .ic.chu{width:auto;flex:0 0 auto;padding:0 16px;font-size:15px;font-weight:600;white-space:nowrap}' +
     'html.ui-b .vh .ic.chu::before{left:0;right:0;top:1px;width:auto}' +
@@ -1611,6 +1611,7 @@ function uiBKhungDau(title, showBack, opt) {
   }
   s += '<b>' + h(title) + '</b><span class="vhgian"></span>';
   if (showBack) s += '<button class="ic" id="vgbHome" aria-label="Trang chủ">' + uiBSvg('house', 20) + '</button>';
+  s += '<button class="ic" id="vgbTai" aria-label="Tải lại màn này">' + uiBSvg('rotate-cw', 20) + '</button>';
   var coTl = 0;
   try { coTl = typeof tlDuocDung === 'function' && tlDuocDung(); } catch (e) { }
   if (coTl) s += '<button class="ic" id="vgbTl" aria-label="Trợ lý">' + uiBSvg('message-circle', 20) + '</button>';

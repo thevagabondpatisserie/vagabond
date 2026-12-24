@@ -141,7 +141,7 @@ Máy gom yêu cầu mua đã gửi mà chưa duyệt, chia theo nhà cung cấp,
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| ... vừa được người khác duyệt | Bấm tải lại góc trên rồi chốt lại |
+| ... vừa được người khác duyệt | Bấm nút tải lại rồi chốt lại |
 | Nhóm này chưa có nhà cung cấp | Chọn nhà cung cấp trong danh sách, hoặc gán cho món ở Danh mục nhà cung cấp |
 | Đã lập đơn mua ... ở dạng NHÁP | Thường do thiếu giá: mở đơn trên máy tính, điền giá rồi xác nhận |
 
@@ -253,7 +253,7 @@ Dưới mỗi món ghi sẵn hãng của lần mua gần nhất: tên hàng, quy
 | Máy báo | Cách gỡ |
 |---|---|
 | Số mua của hãng thêm đang trống hoặc lớn hơn số mua của món | Gõ lại số, hoặc bấm ✕ để bỏ hãng đó |
-| Tên hàng ... không còn trong danh sách | Bấm tải lại góc trên rồi chọn lại |
+| Tên hàng ... không còn trong danh sách | Bấm nút tải lại rồi chọn lại |
 
 **Lưu ý**
 - Bản in đơn đặt hàng gửi nhà cung cấp ghi tên hàng ngay dưới tên món. Kho thấy cùng tên đó khi nhận.

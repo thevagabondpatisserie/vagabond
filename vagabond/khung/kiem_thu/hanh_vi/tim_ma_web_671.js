@@ -29,7 +29,7 @@ function layHam(src, ten) {
 }
 var MA = ['h', 'anhMon'].map(function (t) { return layHam(NEN, t); })
   .concat(['dmChuWeb', 'dmTimChay', 'dmWebMot', 'dmDayMot', 'dmKiemMot'].map(function (t) { return layHam(CD, t); }))
-  .concat(['var dmTimTu = "", dmTimTre = null, dmTimDs = null, dmTimTrang = 1, dmTimLuot = 0, dmVuaTao = null;']).join('\n');
+  .concat(['var dmCai = null, dmTimTu = "", dmTimTre = null, dmTimDs = null, dmTimTrang = 1, dmTimLuot = 0, dmVuaTao = null;']).join('\n');
 
 function dungMoi(tra) {
   var tai = dg.taiLieuGia();

@@ -18,7 +18,7 @@ var V847 = ban(847, '2026-11-18 22:30', ['Nút tải lại tròn trên đầu tr
 var V846 = ban(846, '2026-11-02 23:05', ['Cà thẻ tại quầy cho bill còn nợ.'], {});
 function tin(ds, nhom) { return { message: { den: ds[0].so, nhom: nhom, cac_nhom: ['Sales / Quầy', 'Bếp / Kho', 'Kế toán / Thu mua', 'Marketing'], ban: ds } }; }
 var DU_MOI = {
-  'vagabond.phien_ban_app.hien_tai': { message: { appver: 848 } },
+  'vagabond.phien_ban_app.hien_tai': { message: { appver: 9999 } },
   'vagabond.phien_ban_app.ban_tin': tin([V848], 'Sales / Quầy'),
   'vagabond.phien_ban_app.cac_ban': tin([V848, V847, V846], 'Sales / Quầy')
 };
