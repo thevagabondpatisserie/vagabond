@@ -910,27 +910,28 @@ def noi_sao_ke(ten, dong):
 		d = frappe.get_doc(DT, ten)
 		if d.trang_thai == TT_HUY:
 			frappe.throw("Phiếu %s đã huỷ." % ten)
-		if _dong_giu(d):
+		tt, trung, cac = d.trang_thai, bool(_dong_giu(d)), ", ".join(x["name"] for x in dong)
+		if trung:
 			cu = doc_bo(d.get("vgb_bo_sao_ke"))["dong"]
-			if sorted(cu, key=lambda x: x["name"]) == sorted(dong, key=lambda x: x["name"]):
-				return {"ok": 1, "trung": 1, "trang_thai": d.trang_thai, "loi": ""}
-			frappe.throw("Phiếu %s đã nối sao kê. Bấm Bỏ nối sao kê rồi chọn lại." % ten)
-		tt = _giu_sao_ke(d, dong, tk)
-		if tt == TT_HUY:
-			frappe.throw("Phiếu %s vừa bị huỷ, không nối sao kê được." % ten)
-		ghi = {"gd_ra": dong[0]["name"], "ngay_thay_tien": now_datetime(), "canh_bao": ""}
-		if tt == TT_CHO:
-			ghi["trang_thai"] = TT_DA_CHUYEN
-		frappe.db.set_value(DT, ten, ghi)
-		cac = ", ".join(x["name"] for x in dong)
-		d.add_comment("Comment", "Nối sao kê %s. Người làm: %s." % (cac, frappe.session.user))
-		frappe.db.commit()
+			if sorted(cu, key=lambda x: x["name"]) != sorted(dong, key=lambda x: x["name"]):
+				frappe.throw("Phiếu %s đã nối sao kê. Bấm Bỏ nối sao kê rồi chọn lại." % ten)
+		else:
+			tt = _giu_sao_ke(d, dong, tk)
+			if tt == TT_HUY:
+				frappe.throw("Phiếu %s vừa bị huỷ, không nối sao kê được." % ten)
+			ghi = {"gd_ra": dong[0]["name"], "ngay_thay_tien": now_datetime(), "canh_bao": ""}
+			if tt == TT_CHO:
+				ghi["trang_thai"] = TT_DA_CHUYEN
+			frappe.db.set_value(DT, ten, ghi)
+			d.add_comment("Comment", "Nối sao kê %s. Người làm: %s." % (cac, frappe.session.user))
+			frappe.db.commit()
 	finally:
 		frappe.db.sql("select release_lock(%s)", (khoa,))
+	# Gửi lại sau khi lần trước ghi sổ hỏng thì ghi tiếp, `ghi_so_mot` tự bỏ qua nếu đã ghi (Codex #991).
 	loi = ""
 	if tt != TT_GHI_SO:
 		loi = _ghi_so_sau_thay_tien(ten, "Kế toán %s nối sao kê %s" % (frappe.session.user, cac))
-	return {"ok": 1, "loi": loi, "trang_thai": frappe.db.get_value(DT, ten, "trang_thai")}
+	return {"ok": 1, "trung": int(trung), "loi": loi, "trang_thai": frappe.db.get_value(DT, ten, "trang_thai")}
 
 
 @frappe.whitelist(methods=["POST"])

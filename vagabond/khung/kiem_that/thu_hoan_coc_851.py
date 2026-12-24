@@ -264,7 +264,9 @@ def _noi_roi_ghi_so():
 		_chan("tiền ra từ tài khoản khác", lambda: hc.noi_sao_ke(ten, _dong(x)), "TK cá nhân Giám đốc")
 		la("bị chặn thì phiếu còn nguyên", (frappe.db.get_value(hc.DT, ten, "trang_thai"), _so_bt(ten)), (hc.TT_CHO, 0))
 		kq = khong_nem("nối và ghi sổ", lambda: hc.noi_sao_ke(ten, _dong(a, c)))
-		la("đã ghi sổ", kq, {"ok": 1, "loi": "", "trang_thai": hc.TT_GHI_SO})
+		la("đã ghi sổ", kq, {"ok": 1, "trung": 0, "loi": "", "trang_thai": hc.TT_GHI_SO})
+		kq = khong_nem("gửi lại cùng yêu cầu", lambda: hc.noi_sao_ke(ten, _dong(a, c)))
+		la("gửi lại: không thêm bút toán", (kq, _so_bt(ten)), ({"ok": 1, "trung": 1, "loi": "", "trang_thai": hc.TT_GHI_SO}, 1))
 	je = frappe.db.get_value(hc.DT, ten, "phieu_ghi_so")
 	gl = frappe.get_all("GL Entry", filters={"voucher_type": "Journal Entry", "voucher_no": je, "is_cancelled": 0},
 		fields=["account", "party_type", "party", "debit", "credit"])

@@ -695,6 +695,18 @@ def _():
 	la("còn Đã thấy tiền ra để bấm ghi lại", kq["trang_thai"], hc.TT_DA_CHUYEN)
 	dung("cảnh báo nằm trên phiếu", "Kỳ kế toán đã khoá" in p["canh_bao"])
 
+	# Mất phản hồi, kế toán bấm Gán lại đúng các dòng cũ (Codex #991): phải ghi sổ tiếp, không báo xong suông.
+	p["vgb_bo_sao_ke"] = _bo(*HAI_DONG)
+	v, cac = _canh_noi(p, ghi_so_loi="Kỳ kế toán đã khoá")
+	with patch.dict(sys.modules, {"vagabond.loi_csdl": NS(chet_giao_dich=lambda e: False)}):
+		kq, loi = _chay(cac, lambda: hc.noi_sao_ke("HC-1", DONG_GUI))
+	la("bấm lại vẫn hỏng: trả lại câu lỗi, chưa ghi sổ", (loi, "Kỳ kế toán đã khoá" in kq["loi"], kq["trang_thai"]), ("", True, hc.TT_DA_CHUYEN))
+	v, cac = _canh_noi(p)
+	kq, loi = _chay(cac, lambda: hc.noi_sao_ke("HC-1", DONG_GUI))
+	la("bấm lại khi hết vướng: ghi sổ một lần, không giữ dòng lần nữa", (loi, kq["loi"], kq["trang_thai"], len(v["so"]), v["giu"]),
+		("", "", hc.TT_GHI_SO, 1, []))
+	la("nhả khoá khách trước khi ghi sổ", v["khoa"], ["lay", "nha"])
+
 
 @ca("v1019 bỏ nối: trả dòng về sao kê; phiếu đã ghi sổ giữ nguyên trạng thái; phiếu chưa ghi sổ về Chờ chuyển")
 def _():
