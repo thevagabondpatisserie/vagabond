@@ -12,11 +12,16 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1018
+## v1019
 - Khách của Sales trả tiền tại quầy
 - Đơn của Sales khách cà thẻ ở quầy: ai chọn phương thức
 Mới: Chi tiết vận đơn của đơn khách tự lấy có khối Tiền của đơn: thấy ngay khách đã trả hay còn trả bao nhiêu, bấm Thu ngay tại đó. | Khách của Sales trả tiền tại quầy
 Việc Sales / Quầy: Khách tới lấy bánh mà trả tiền tại quầy thì mở vận đơn, bấm Thu ... tại quầy, chọn cách trả, quẹt thẻ thì gõ mã chuẩn chi. Không cần chụp bill nhờ Sales cập nhật. | Khách của Sales trả tiền tại quầy
+
+## v1018
+- Lên đơn đặt bánh ngay trong ERP, không qua Pancake
+Mới: Thẻ Tạo đơn có dòng Dĩa, nĩa tặng kèm, bấm một lần ra số bộ cho cả hai món; ô Thêm món tìm được cả màu bánh không tính tiền. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
+Việc Sales / Quầy: Khách xin dĩa nĩa thì bấm số bộ trên thẻ Tạo đơn, đừng ghi vào ghi chú, bếp mới thấy số để chuẩn bị. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
 
 ## v1017
 - Gửi link từng mục trên web đặt bánh

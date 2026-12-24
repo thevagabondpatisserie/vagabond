@@ -3398,14 +3398,16 @@ Nút này hiện khi quản trị đã bật "Bỏ Pancake, lên đơn trong ERP
 **Các bước**
 1. Bấm [[+ Tạo đơn]], gõ tên, số điện thoại. Số đã có hồ sơ thì thẻ hiện Khách cũ và mở được sổ địa chỉ.
 2. Chọn cách nhận, cửa hàng, địa chỉ, món, ngày, khung giờ, cách trả như khi lên đơn trong chat. Ô còn thiếu có viền đỏ.
-3. Bấm [[Tạo đơn]]. Khách trả chuyển khoản thì mã QR hiện ngay: chép link hoặc gửi qua Zalo.
-4. Khách chốt rồi thì mở đơn, bấm Khách đã chốt đơn.
+3. Khách xin dĩa, nĩa: ở mục Món bấm số bộ ngay dưới danh sách bánh. Bánh màu: Thêm món, tìm "màu".
+4. Bấm [[Tạo đơn]]. Khách trả chuyển khoản thì mã QR hiện ngay: chép link hoặc gửi qua Zalo.
+5. Khách chốt rồi thì mở đơn, bấm Khách đã chốt đơn.
 
 **Lưu ý**
 - Khách chuyển đúng nội dung có mã đơn thì tiền tự lên đơn trong khoảng 5 phút.
 - Đơn có ngay ở Vận đơn, Kiểm bánh. Bấm hai lần vẫn chỉ ra một đơn.
 - Thẻ tự lưu nháp cho từng Sales. Lỡ thoát thì bấm lại [[+ Tạo đơn]], chữ còn đủ.
-- Khách trả tiền mặt, quẹt thẻ, hay chuyển khoản quên ghi mã: mở đơn, bấm Ghi đã trả. Số này để nhân viên giao hàng biết còn thu bao nhiêu, không thay phiếu thu của Kế toán. Ghi nhầm thì bấm lại để sửa.
+- Khách trả ở quầy: Thu ngân tìm mã đơn ở thẻ Thu tại quầy rồi thu, Sales không ghi thêm gì.
+- Khách trả thẳng cho Sales, hay chuyển khoản quên ghi mã: mở đơn, bấm Ghi đã trả. Số này để nhân viên giao hàng biết còn thu bao nhiêu, không thay phiếu thu của Kế toán. Ghi nhầm thì bấm lại để sửa.
 
 ## Sửa, huỷ đơn đặt bánh trong ERP
 Từ khoá: sửa đơn ERP, sửa đơn web, đổi món, đổi ngày, huỷ đơn, đơn bị khoá, cập nhật đơn

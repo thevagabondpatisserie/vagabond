@@ -135,7 +135,7 @@ def _erp_o_man():
 def _man_don():
 	r = subprocess.run(["node", os.path.join(GOC, "khung", "kiem_thu", "hanh_vi", "don_erp_965.js")], capture_output=True, timeout=60)
 	kq = json.loads((r.stdout.decode().strip().splitlines() or ["{}"])[-1])
-	la("bộ hành vi", (kq.get("so"), kq.get("loi"), r.returncode), (9, [], 0))
+	la("bộ hành vi", (kq.get("so"), kq.get("loi"), r.returncode), (10, [], 0))
 
 
 @ca("v975 thẻ Tạo đơn: ngày giờ đã qua thì chặn; nhắc đơn trùng, giao gấp dưới 3 giờ, thiếu bánh hôm nay; đơn ngày khác không nhắc gấp hay thiếu bánh")

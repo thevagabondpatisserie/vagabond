@@ -388,7 +388,7 @@ def _khoang_loc(khoang):
 
 def _tim_ma(tim):
 	"""Chữ tìm là mã đơn web (DW-2612-09565), số đơn Pancake (99976) hay mã sổ đơn ERP
-	(VGB2612E0001, v1018): tìm cả ngoài khoảng ngày đang chọn. Không phải mã thì rỗng."""
+	(VGB2612E0001, v1019): tìm cả ngoài khoảng ngày đang chọn. Không phải mã thì rỗng."""
 	t = str(tim or "").strip().upper()
 	ten = ttt.ten_dw(re.sub(r"[^A-Z0-9]", "", t)) if t.startswith("DW") else ""
 	if ten:
