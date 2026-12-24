@@ -90,7 +90,7 @@ MAU_MOI_NHAN = re.compile(r"(?i)(?:nhắn|chat)\s+(?:qua\s+)?(?:zalo|messenger)|
 # Mảnh cú pháp JS cần biết để tách chú thích và chuỗi. Chuỗi backtick lồng nhau thì đọc bằng ngăn xếp.
 MAU_JS = re.compile(r"/\*.*?\*/|//[^\n]*|'(?:\\.|[^'\\\n])*'|\"(?:\\.|[^\"\\\n])*\"|[`{}/]", re.S)
 MAU_JS_REGEX = re.compile(r"/(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\[\n])+/")
-MAU_TRUOC_REGEX = re.compile(r"(?:^|[(,=:\[!&|?{};+>]|\breturn)\s*$")
+MAU_TRUOC_REGEX = re.compile(r"(?:^|[(,=:\[!&|?{};+>]|\b(?:return|typeof|case|in|of|void|delete|else|do))$")
 MAU_RUOT_BACKTICK = re.compile(r"\\.|`|\$\{", re.S)
 # Chuỗi không dấu chỉ là chữ hiện ra khi đưa vào hàm báo, hàm chữ, hoặc ô nhãn.
 MAU_CHO_HIEN = re.compile(r"(?:\b(?:toast|throw|msgprint|confirmSheet|frame|chuWeb|t|_)\(\s*(?:['\"][\w.]*['\"]\s*,\s*)?"
@@ -307,6 +307,7 @@ def doc_js(chu):
 	"""(mã đã xoá chú thích nhưng giữ số dòng, [(vị trí, chuỗi còn dấu nháy)]). Chuỗi backtick nằm
 	trong `${...}` của chuỗi khác được trả riêng; chỗ `${...}` trong chuỗi ngoài chỉ giữ xuống dòng."""
 	ma, chuoi, vt = [], [], 0
+	truoc = ""  # vài ký tự mã liền trước, đã bỏ chú thích và khoảng trắng, để biết "/" là regex hay phép chia
 	ngan = []  # mỗi ô: [vị trí mở backtick, phần chữ đã đọc, số ngoặc { đang mở trong ${...}, vị trí ${]
 
 	def ruot(vt):
@@ -333,15 +334,17 @@ def doc_js(chu):
 			ma.append(chu[vt:])
 			break
 		ma.append(chu[vt:m.start()])
+		truoc = (truoc + ma[-1]).rstrip()[-12:]
 		x, dau, vt = m.group(0), m.start(), m.end()
 		if x[:2] in ("/*", "//"):
 			ma.append(" " + _giu_dong(m))
 			continue
 		if x == "/":
 			rg = MAU_JS_REGEX.match(chu, dau)
-			if rg and MAU_TRUOC_REGEX.search(chu[max(0, dau - 40):dau]):
+			if rg and MAU_TRUOC_REGEX.search(truoc):
 				x, vt = rg.group(0), rg.end()
 		ma.append(x)
+		truoc = (truoc + x)[-12:]
 		if x == "`":
 			ngan.append([dau, "", 0, 0])
 			vt = ruot(vt)
