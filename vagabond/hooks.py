@@ -1121,7 +1121,8 @@ scheduler_events.setdefault("hourly", []).append("vagabond.doi_soat_vendor.quet_
 scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("vagabond.don_hang.tra_uu_dai_don_huy")
 
 # Bộ sao kê chỉ được ghi qua cửa có khóa và kiểm quyền, không từ payload Desk.
-for _dt_bo_sk in ("Vagabond Ho So TT", "Vagabond De Nghi Chi", "Vagabond Hoan Tien", "Vagabond Cong No", "Journal Entry"):
+for _dt_bo_sk in ("Vagabond Ho So TT", "Vagabond De Nghi Chi", "Vagabond Hoan Tien", "Vagabond Cong No", "Journal Entry",
+        "Vagabond Hoan Coc"):
     _cu_bo_sk = doc_events.setdefault(_dt_bo_sk, {}).get("before_validate", [])
     doc_events[_dt_bo_sk]["before_validate"] = ([_cu_bo_sk] if isinstance(_cu_bo_sk, str) else list(_cu_bo_sk)) + ["vagabond.bo_sao_ke_db.bao_ve"]
 
@@ -1141,7 +1142,7 @@ doc_events["Payment Entry"]["on_cancel"] = ([_cu_huy_pe] if isinstance(_cu_huy_p
 
 # Frappe khóa phiếu trước validate, nên phải xin khóa BT ở biên Document.
 extend_doctype_class = {dt: ["vagabond.bo_sao_ke_document.KhoaBoSaoKe"] for dt in (
-    "Vagabond Ho So TT", "Vagabond De Nghi Chi", "Vagabond Hoan Tien", "Vagabond Cong No")}
+    "Vagabond Ho So TT", "Vagabond De Nghi Chi", "Vagabond Hoan Tien", "Vagabond Cong No", "Vagabond Hoan Coc")}
 
 _cu_chu_bt = doc_events.setdefault("Bank Transaction", {}).get("before_validate", [])
 doc_events["Bank Transaction"]["before_validate"] = ([_cu_chu_bt] if isinstance(_cu_chu_bt, str) else list(_cu_chu_bt)) + ["vagabond.bo_sao_ke_db.bao_ve_chu_bt"]

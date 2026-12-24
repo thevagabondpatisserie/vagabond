@@ -37,6 +37,13 @@ LUỒNG
    hoàn, nên hoá đơn sau không cấn lại được phần đó. Báo nhóm Sales, không
    kèm số tiền, số tài khoản.
 
+5. Nối sao kê (v1016, kế toán báo 24/12/2026: đã hoàn cọc mà màn Sao kê quỹ
+   tạm ứng vẫn bày hai lệnh chuyển trả): kế toán chọn một hay nhiều dòng tiền
+   ra trên TK cá nhân Giám đốc cho phiếu (`noi_sao_ke`), trước hoặc sau khi
+   ghi sổ. Phiếu giữ các dòng đó bằng bộ sao kê chung (`bo_sao_ke_db`), nên
+   hồ sơ hoàn ứng không thấy và không nhận lại chúng: công ty không trả Giám
+   đốc hai lần cho một khoản. Dòng máy tự thấy cũng được giữ như vậy.
+
 Không đụng chứng từ đã ghi sổ nào khác ngoài phép cấn chuẩn của ERPNext.
 Ca kiểm: khung/kiem_thu/thu_hoan_coc_851.py, khung/kiem_that/thu_hoan_coc_851.py.
 """
@@ -198,6 +205,30 @@ def gd_chan_huy(ds_gd, so_tien, ten, da_dung=()):
 	tài khoản nào: có thì không cho huỷ yêu cầu (Codex #819 vòng 2 P1). THUẦN."""
 	hop = dong_khop(ds_gd, so_tien, ten, da_dung)
 	return hop[0] if hop else None
+
+
+def loi_dong_noi(g, so_tien, tk_gd):
+	"""Vì sao một dòng sao kê không nối được vào phiếu hoàn cọc. Rỗng là được. THUẦN.
+
+	Chỉ nhận cả dòng: phần lẻ của một lệnh chuyển bị phiếu giữ thì hồ sơ hoàn
+	ứng cũng không lấy được phần còn lại, tiền đó sẽ khuất khỏi mọi màn.
+	"""
+	if chuoi(g.get("bank_account")) not in set(tk_gd or ()):
+		return "Không phải tiền ra từ TK cá nhân Giám đốc đã chọn trong Cài đặt."
+	if tron(g.get("withdrawal")) <= 0:
+		return "Đây không phải dòng tiền ra."
+	if tron(g.get("withdrawal")) > tron(so_tien):
+		return "Dòng này lớn hơn số tiền hoàn cọc của phiếu."
+	return ""
+
+
+def loi_phan_le(dong, tien):
+	"""Các dòng đã chọn phải dùng trọn số tiền từng dòng. THUẦN. `tien`: {tên dòng: tiền ra}."""
+	for d in dong or []:
+		if abs(float(d["phan_bo"]) - float(tien.get(d["name"]) or 0)) > 0.001:
+			return ("Các dòng đã chọn cộng lại lớn hơn số tiền hoàn cọc. "
+				"Chọn đúng những lệnh chuyển trả của phiếu này, tổng bằng số tiền hoàn.")
+	return ""
 
 
 def coc_du(con_coc, hop_dong):
@@ -363,7 +394,7 @@ def _ban_ghi(r):
 		"trang_thai": r.trang_thai, "nhan_tt": NHAN_TT.get(r.trang_thai, r.trang_thai),
 		"ngan_hang": r.ngan_hang or "", "so_tk": r.so_tk or "", "ten_tk": r.ten_tk or "",
 		"noi_dung_ck": r.noi_dung_ck or "", "can_cu": r.can_cu or "", "canh_bao": r.canh_bao or "",
-		"phieu_ghi_so": r.phieu_ghi_so or "", "gd_ra": r.gd_ra or "",
+		"phieu_ghi_so": r.phieu_ghi_so or "", "gd_ra": r.gd_ra or "", "so_sao_ke": len(_dong_giu(r)),
 		"ngay": str(r.creation or "")[:10], "ngay_ghi_so": str(r.ngay_ghi_so or "")[:16],
 		"nguoi_gui": r.nguoi_gui or "", "ly_do_huy": r.ly_do_huy or "",
 	}
@@ -371,7 +402,7 @@ def _ban_ghi(r):
 
 O_DOC = ["name", "khach", "ten_khach", "so_tien", "ly_do", "dien_giai", "trang_thai", "ngan_hang",
 	"so_tk", "ten_tk", "noi_dung_ck", "can_cu", "canh_bao", "phieu_ghi_so", "gd_ra", "creation",
-	"ngay_ghi_so", "nguoi_gui", "ly_do_huy"]
+	"ngay_ghi_so", "nguoi_gui", "ly_do_huy", "vgb_bo_sao_ke"]
 
 
 def cua_khach(khach):
@@ -547,6 +578,7 @@ def chi_tiet(ten):
 	if not r:
 		frappe.throw("Không có phiếu hoàn cọc %s." % ten)
 	ra = _ban_ghi(r[0])
+	ra["sao_ke"] = _sao_ke_cua(r[0])
 	ra["so_anh"] = frappe.db.count("File", {"attached_to_doctype": DT, "attached_to_name": ra["name"]})
 	ra["la_ke_toan"] = 1 if _la_ke_toan() else 0
 	return ra
@@ -579,10 +611,95 @@ def _gd_ung_vien(d):
 		order_by="date asc, name asc", limit_page_length=0)
 
 
+def _dong_giu(r):
+	"""Tên các dòng sao kê một phiếu đang giữ: bộ đã nối, phiếu trước v1016 chỉ có gd_ra."""
+	from vagabond.bo_sao_ke import doc_bo
+
+	ds = [d["name"] for d in doc_bo(r.get("vgb_bo_sao_ke"))["dong"]]
+	if chuoi(r.get("gd_ra")) and chuoi(r.get("gd_ra")) not in ds:
+		ds.append(chuoi(r.get("gd_ra")))
+	return ds
+
+
+def gd_da_giu(tru=None):
+	"""{dòng sao kê: phiếu hoàn cọc đang giữ}. MỘT nguồn cho phiếu khác và màn hoàn ứng."""
+	ra = {}
+	for r in frappe.get_all(DT, filters={"gd_ra": ["is", "set"], "trang_thai": ["!=", TT_HUY]},
+			fields=["name", "gd_ra", "vgb_bo_sao_ke"], limit_page_length=0):
+		if r.name == tru:
+			continue
+		for ma in _dong_giu(r):
+			ra.setdefault(ma, r.name)
+	return ra
+
+
 def _gd_da_dung(ten):
 	"""Dòng sao kê đã có phiếu hoàn cọc khác dùng."""
-	return {r.gd_ra for r in frappe.get_all(DT, filters={"gd_ra": ["is", "set"], "name": ["!=", ten]},
-		fields=["gd_ra"], limit_page_length=0)}
+	return set(gd_da_giu(tru=ten))
+
+
+def phieu_giu(gd):
+	"""Phiếu hoàn cọc đang giữ dòng sao kê `gd`, rỗng là không. Người gọi đã khoá dòng sao kê."""
+	from vagabond import bo_sao_ke_db as bs
+
+	for b in bs._cac_bo(gd, khoa=True):
+		dt, ten = b["chu"].split("/", 1) if "/" in b["chu"] else ("", b["chu"])
+		if dt == DT:
+			return ten
+	return frappe.db.get_value(DT, {"gd_ra": gd, "trang_thai": ["!=", TT_HUY]}, "name") or ""
+
+
+def _sao_ke_cua(r):
+	"""Các dòng sao kê đã nối của phiếu, cho màn Phiếu hoàn cọc."""
+	ds = _dong_giu(r)
+	if not ds:
+		return []
+	return [{"name": g.name, "ngay": str(g.date or ""), "tien": tron(g.withdrawal),
+		"mo_ta": g.description or "", "tham_chieu": g.reference_number or ""}
+		for g in frappe.get_all(BT, filters={"name": ["in", ds]},
+			fields=["name", "date", "withdrawal", "description", "reference_number"],
+			order_by="date asc, name asc", limit_page_length=0)]
+
+
+def _loi_sao_ke(d, g, tk_gd):
+	"""Dòng sao kê có nối được vào phiếu không: đúng TK, đúng chiều, chưa chứng từ nào dùng."""
+	from vagabond import doi_chieu_app, doi_soat_sepay
+
+	loi = loi_dong_noi(g, d.so_tien, tk_gd) or doi_soat_sepay.ly_do_tai_khoan_sepay(g.get("bank_account"))
+	if loi:
+		return loi
+	chu = doi_chieu_app._chu_khac(g, d, bo=True) or gd_da_giu(tru=d.name).get(g.name)
+	return "Giao dịch đã được %s sử dụng." % chu if chu else ""
+
+
+def _giu_sao_ke(d, dong, tk_gd):
+	"""Khoá dòng sao kê rồi khoá phiếu, kiểm lại, giữ cả bộ cho phiếu. Trả trạng thái đọc sau khoá.
+
+	Người gọi giữ khoá theo khách và commit sau khi ghi trạng thái."""
+	from vagabond import bo_sao_ke_db as bs
+
+	bo = bs.chon(d, dong, tron(d.so_tien), "ra", lambda g: _loi_sao_ke(d, g, tk_gd), ghi=True)
+	loi = loi_phan_le(bo.flags.dong, {g.name: flt(g.withdrawal) for g in bo.flags.bo_sao_ke})
+	if loi:
+		frappe.throw(loi)
+	return frappe.db.sql("select trang_thai from `tab%s` where name=%%s for update" % DT, d.name)[0][0]
+
+
+def _ghi_so_sau_thay_tien(ten, cach):
+	"""Ghi sổ sau khi đã đánh dấu tiền ra. Lỗi thì lưu cảnh báo, dấu tiền ra vẫn còn. Trả câu lỗi."""
+	try:
+		ghi_so_mot(ten, cach=cach)
+		return ""
+	except Exception as e:
+		frappe.db.rollback()
+		from vagabond.loi_csdl import chet_giao_dich
+
+		if chet_giao_dich(e):
+			raise
+		loi = ("Đã thấy tiền ra nhưng máy chưa ghi sổ được: %s" % chuoi(getattr(e, "message", None) or e))[:500]
+		frappe.db.set_value(DT, ten, "canh_bao", loi, update_modified=False)
+		frappe.db.commit()
+		return loi
 
 
 def do_mot(ten, tk_gd=None):
@@ -606,29 +723,36 @@ def do_mot(ten, tk_gd=None):
 		if d.trang_thai != TT_CHO:
 			return d.trang_thai
 		da_dung = _gd_da_dung(ten)
-		gd, canh_bao = chon_gd_ra(_gd_ung_vien(d), d.so_tien, d.name,
-			_tk_gd() if tk_gd is None else tk_gd, da_dung)
+		tk = _tk_gd() if tk_gd is None else tk_gd
+		gd, canh_bao = chon_gd_ra(_gd_ung_vien(d), d.so_tien, d.name, tk, da_dung)
 		if not gd:
 			if chuoi(canh_bao) != chuoi(d.canh_bao):
 				frappe.db.set_value(DT, ten, "canh_bao", canh_bao, update_modified=False)
 				frappe.db.commit()
 			return d.trang_thai
+		# Nhả khoá dòng phiếu trước: thứ tự khoá chung là dòng sao kê rồi mới tới phiếu.
+		frappe.db.commit()
+		try:
+			tt = _giu_sao_ke(d, [{"name": gd["name"], "phan_bo": tron(gd["withdrawal"])}], tk)
+		except frappe.ValidationError as e:
+			# Dòng đã nằm ở hồ sơ hoàn ứng hay chứng từ khác: ghi sổ nữa là hai lần cho một khoản.
+			frappe.db.rollback()
+			frappe.clear_last_message()
+			canh_bao = ("Sao kê %s có tiền ra mang mã phiếu nhưng máy chưa nhận được: %s"
+				% (gd["name"], chuoi(e)))[:500]
+			if canh_bao != chuoi(d.canh_bao):
+				frappe.db.set_value(DT, ten, "canh_bao", canh_bao, update_modified=False)
+				frappe.db.commit()
+			return d.trang_thai
+		if tt != TT_CHO:
+			frappe.db.rollback()
+			return tt
 		frappe.db.set_value(DT, ten, {"trang_thai": TT_DA_CHUYEN, "gd_ra": gd["name"],
 			"ngay_thay_tien": now_datetime(), "canh_bao": ""})
 		frappe.db.commit()
 	finally:
 		frappe.db.sql("select release_lock(%s)", (khoa,))
-	try:
-		ghi_so_mot(ten, cach="Máy thấy tiền ra trên sao kê %s" % gd["name"])
-	except Exception as e:
-		frappe.db.rollback()
-		from vagabond.loi_csdl import chet_giao_dich
-
-		if chet_giao_dich(e):
-			raise
-		frappe.db.set_value(DT, ten, "canh_bao", ("Đã thấy tiền ra nhưng máy chưa ghi sổ được: %s"
-			% chuoi(getattr(e, "message", None) or e))[:500], update_modified=False)
-		frappe.db.commit()
+	_ghi_so_sau_thay_tien(ten, "Máy thấy tiền ra trên sao kê %s" % gd["name"])
 	return frappe.db.get_value(DT, ten, "trang_thai")
 
 
@@ -649,6 +773,120 @@ def do_tien_ra(ten):
 	"""Nút Dò lại sao kê trên phiếu."""
 	_quyen_ban()
 	return {"trang_thai": do_mot(chuoi(ten))}
+
+
+def _chi_ke_toan():
+	if not _la_ke_toan():
+		frappe.throw("Chỉ kế toán nối sao kê cho phiếu hoàn cọc.")
+
+
+def _tk_gd_bat_buoc():
+	tk = _tk_gd()
+	if not tk:
+		frappe.throw("Chưa chọn Tài khoản ngân hàng cá nhân Giám đốc. Mở Cài đặt, mục Khách nạp tiền trả trước, "
+			"chọn ô này một lần rồi quay lại nối sao kê.", title="Chưa nối được sao kê")
+	return tk
+
+
+@frappe.whitelist()
+def ung_vien_sao_ke(ten, so_ngay=45, tu_khoa="", tai_khoan="", thu_tu="goi_y", bat_dau=0):
+	"""Các dòng tiền ra của TK cá nhân Giám đốc để kế toán chọn cho phiếu. Chỉ đọc."""
+	from vagabond import bo_sao_ke_db as bs, doi_soat_sepay as dss
+
+	_chi_ke_toan()
+	tk = _tk_gd_bat_buoc()
+	d = frappe.get_doc(DT, chuoi(ten))
+	ma_tk = next(iter(tk))
+	kq = dss.danh_sach_chon(dss.RA, d.name, tron(d.so_tien), so_ngay, tu_khoa, ma_tk, thu_tu, bat_dau)
+	for r in kq["rows"]:
+		g = frappe.get_doc(BT, r["name"])
+		r["con_lai"] = bs.con_lai(g, d)
+		loi = _loi_sao_ke(d, g, tk)
+		if not loi and flt(r["con_lai"]) < flt(g.withdrawal):
+			loi = "Một phần giao dịch đã được chứng từ khác dùng."
+		if loi:
+			r.update(dung_duoc=0, vi_sao_khong=loi)
+	kq["chon_bo"] = 1
+	kq["tai_khoan_sepay"] = [x for x in kq["tai_khoan_sepay"] if x["ma"] == ma_tk]
+	return kq
+
+
+def _khoa_khach(ten):
+	khach = frappe.db.get_value(DT, ten, "khach")
+	if not khach:
+		frappe.throw("Không có phiếu hoàn cọc %s." % ten)
+	r = frappe.db.sql("select get_lock(%s, %s)", (KHOA + khach, 15))
+	if not r or r[0][0] != 1:
+		frappe.throw("Đang có thao tác hoàn cọc khác của khách này. Thử lại sau vài giây.")
+	return KHOA + khach
+
+
+@frappe.whitelist(methods=["POST"])
+def noi_sao_ke(ten, dong):
+	"""Kế toán chọn các lệnh chuyển trả trên sao kê cho phiếu.
+
+	Phiếu chưa ghi sổ thì đây là thao tác duyệt của kế toán (thay ảnh chuyển
+	khoản): ghi sổ luôn. Phiếu đã ghi sổ thì chỉ giữ dòng sao kê, không lập
+	thêm bút toán nào."""
+	from vagabond.bo_sao_ke import doc_bo
+
+	_chi_ke_toan()
+	ten = chuoi(ten)
+	dong = doc_bo({"dong": frappe.parse_json(dong) if isinstance(dong, str) else dong, "chung_tu": []})["dong"]
+	tk = _tk_gd_bat_buoc()
+	khoa = _khoa_khach(ten)
+	try:
+		frappe.db.commit()
+		d = frappe.get_doc(DT, ten)
+		if d.trang_thai == TT_HUY:
+			frappe.throw("Phiếu %s đã huỷ." % ten)
+		if _dong_giu(d):
+			cu = doc_bo(d.get("vgb_bo_sao_ke"))["dong"]
+			if sorted(cu, key=lambda x: x["name"]) == sorted(dong, key=lambda x: x["name"]):
+				return {"ok": 1, "trung": 1, "trang_thai": d.trang_thai, "loi": ""}
+			frappe.throw("Phiếu %s đã nối sao kê. Bấm Bỏ nối sao kê rồi chọn lại." % ten)
+		tt = _giu_sao_ke(d, dong, tk)
+		if tt == TT_HUY:
+			frappe.throw("Phiếu %s vừa bị huỷ, không nối sao kê được." % ten)
+		ghi = {"gd_ra": dong[0]["name"], "ngay_thay_tien": now_datetime(), "canh_bao": ""}
+		if tt == TT_CHO:
+			ghi["trang_thai"] = TT_DA_CHUYEN
+		frappe.db.set_value(DT, ten, ghi)
+		cac = ", ".join(x["name"] for x in dong)
+		d.add_comment("Comment", "Nối sao kê %s. Người làm: %s." % (cac, frappe.session.user))
+		frappe.db.commit()
+	finally:
+		frappe.db.sql("select release_lock(%s)", (khoa,))
+	loi = ""
+	if tt != TT_GHI_SO:
+		loi = _ghi_so_sau_thay_tien(ten, "Kế toán %s nối sao kê %s" % (frappe.session.user, cac))
+	return {"ok": 1, "loi": loi, "trang_thai": frappe.db.get_value(DT, ten, "trang_thai")}
+
+
+@frappe.whitelist(methods=["POST"])
+def bo_noi_sao_ke(ten):
+	"""Kế toán nối nhầm dòng: trả các dòng về sao kê. Không đụng bút toán đã ghi."""
+	from vagabond import bo_sao_ke_db as bs
+
+	_chi_ke_toan()
+	ten = chuoi(ten)
+	khoa = _khoa_khach(ten)
+	try:
+		frappe.db.commit()
+		d = frappe.get_doc(DT, ten)
+		cu = _dong_giu(d)
+		if not cu:
+			return {"ok": 1, "trung": 1}
+		bs.luu(d, [])
+		ghi = {"gd_ra": None, "ngay_thay_tien": None}
+		if d.trang_thai == TT_DA_CHUYEN:
+			ghi.update(trang_thai=TT_CHO, canh_bao="")
+		frappe.db.set_value(DT, ten, ghi)
+		d.add_comment("Comment", "Bỏ nối sao kê %s. Người làm: %s." % (", ".join(cu), frappe.session.user))
+		frappe.db.commit()
+	finally:
+		frappe.db.sql("select release_lock(%s)", (khoa,))
+	return {"ok": 1}
 
 
 @frappe.whitelist()

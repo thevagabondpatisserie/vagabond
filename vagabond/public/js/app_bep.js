@@ -30967,7 +30967,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1013';
+var APPVER = '1016';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -75149,6 +75149,46 @@ async function scrHoanCoc() {
   };
 }
 
+/* v1016 (kế toán báo 24/12/2026): đã hoàn cọc mà Sao kê quỹ tạm ứng vẫn bày các lệnh
+   chuyển trả. Khối này cho kế toán chọn đúng các lệnh đó trên sao kê, một hoặc nhiều dòng,
+   bằng chính màn Khớp SePay đang có. */
+function hcKhoiSaoKe(d) {
+  var ds = d.sao_ke || [], xong = d.trang_thai === 'Da ghi so';
+  if (ds.length) {
+    return '<div class="sec">Sao kê đã nối</div><div class="card" style="padding:4px 13px 11px">' + ds.map(function (g) {
+      return '<div style="padding:9px 0;border-bottom:1px solid #f1f5f9"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px">' +
+        '<span>' + h(posNgayVn(g.ngay)) + '</span><b>' + money(g.tien) + ' đ</b></div>' +
+        '<div style="font-size:13px;color:#4b5563;line-height:1.45;overflow-wrap:anywhere">' + h(g.mo_ta || '(không có nội dung)') + '</div></div>';
+    }).join('') + '<div style="font-size:13px;color:#4b5563;line-height:1.5;margin-top:8px">Các dòng này không còn hiện ở Sao kê quỹ tạm ứng ' +
+      'để làm hoàn ứng.</div>' + (d.la_ke_toan ? '<button class="btn gh" id="hcBoNoi" style="margin:8px 0 0">Bỏ nối sao kê</button>' : '') + '</div>';
+  }
+  if (!d.la_ke_toan || (d.trang_thai !== 'Cho chuyen' && !xong)) return '';
+  return '<div class="sec">' + (xong ? 'Sao kê' : 'Kế toán ghi sổ') + '</div><div class="card" style="padding:11px 13px;background:#fffbeb;border:1px solid #fde68a">' +
+    '<div style="font-size:13.5px;color:#92400e;line-height:1.5"><b>Chưa nối sao kê.</b> ' + (xong
+      ? 'Các lệnh chuyển trả của phiếu này vẫn hiện ở Sao kê quỹ tạm ứng, dễ hoàn ứng nhầm lần nữa. Nối vào phiếu để máy cất đi, không ghi thêm bút toán.'
+      : 'Đã chuyển trả khách thì chọn các lệnh chuyển trên sao kê, máy ghi sổ luôn. Chuyển làm nhiều lệnh thì chọn đủ các lệnh.') + '</div>' +
+    '<button class="btn" id="hcNoi" style="margin:9px 0 0">🏦 Nối sao kê</button></div>';
+}
+
+function hcChonSaoKe(d) {
+  var xong = d.trang_thai === 'Da ghi so';
+  return go(function () {
+    return scrKhopSepay({ ma: d.name, api_doc: 'vagabond.hoan_coc.ung_vien_sao_ke', tham_so_doc: { ten: d.name }, chon: async function (dong, tien) {
+      if (!await confirmSheet('Nối sao kê', 'Nối ' + JSON.parse(dong).length + ' dòng sao kê (' + money(tien) + ' đ) vào phiếu hoàn cọc của ' +
+        (d.ten_khach || d.khach) + '? ' + (xong ? 'Phiếu đã ghi sổ rồi, máy không ghi thêm bút toán.' : 'Máy ghi sổ hoàn cọc luôn và báo Sales.'),
+        xong ? 'Nối sao kê' : 'Nối và ghi sổ')) return;
+      busy(true);
+      var kq;
+      try { kq = await api('vagabond.hoan_coc.noi_sao_ke', { ten: d.name, dong: dong }); busy(false); }
+      catch (e) { busy(false); return baoTin(errMsg(e), 'Chưa nối được sao kê'); }
+      if (kq && kq.loi) await baoTin(kq.loi, 'Đã nối sao kê, chưa ghi sổ');
+      else toast(xong ? 'Đã nối sao kê.' : 'Đã nối sao kê và ghi sổ hoàn cọc.', 4000);
+      hcMo = d.name;
+      back();
+    } }, { so_ngay: 45 });
+  });
+}
+
 async function scrPhieuHoanCoc() {
   frame('Phiếu hoàn cọc', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc phiếu...</div></div>');
   var conMan = vgbManNay(scrPhieuHoanCoc);
@@ -75176,11 +75216,14 @@ async function scrPhieuHoanCoc() {
         (trang === 1 ? '✅' : (trang === 2 ? '⏳' : '⚪')) + '</div><div><div style="font-size:14.5px;font-weight:700">' + chu +
         '</div><div style="font-size:13px;color:#4b5563;line-height:1.45">' + phu + '</div></div></div>';
     };
+    /* Phiếu đã ghi sổ mà chưa nối: việc còn lại duy nhất, để ngay đầu màn. */
+    var noiTren = xong && !(d.sao_ke || []).length;
+    if (noiTren) b += hcKhoiSaoKe(d);
     b += '<div class="sec">Đang tới đâu</div><div class="card" style="padding:6px 13px 10px">' +
       buoc(1, 'Sales gửi yêu cầu', h(posNgayVn(d.ngay)) + ' · máy kiểm số dư còn đủ, khoá phần tiền này lại') +
       buoc(daRa ? 1 : 2, 'Chuyển tiền cho khách', 'Người giữ TK cá nhân Giám đốc chuyển, nội dung: <b>' + h(d.noi_dung_ck) + '</b>') +
-      buoc(daRa ? 1 : 0, 'Máy thấy tiền ra', d.gd_ra ? 'Sao kê ' + h(d.gd_ra) + ', đúng số tiền, có mã phiếu'
-        : (xong ? 'Kế toán đính ảnh chuyển khoản' : 'Sao kê tiền ra có mã phiếu, đúng số tiền. Chưa nối sao kê TK cá nhân thì kế toán đính ảnh.')) +
+      buoc(daRa ? 1 : 0, 'Máy thấy tiền ra', (d.sao_ke || []).length ? 'Đã nối ' + d.sao_ke.length + ' dòng sao kê, đủ ' + money(d.so_tien) + ' đ'
+        : (xong ? 'Kế toán đính ảnh chuyển khoản, chưa nối sao kê' : 'Một lệnh đúng số tiền, có mã phiếu thì máy tự thấy. Chuyển nhiều lệnh hay thiếu mã thì kế toán bấm Nối sao kê.')) +
       buoc(xong ? 1 : (tt === 'Da chuyen' ? 2 : 0), 'Ghi sổ và báo Sales', xong
         ? 'Bút toán ' + h(d.phieu_ghi_so) + ' lúc ' + h(d.ngay_ghi_so) + ': Nợ 131 khách / Có phải thu Giám đốc'
         : 'Máy ghi Nợ 131 khách / Có phải thu Giám đốc, báo Sales') + '</div>';
@@ -75192,14 +75235,15 @@ async function scrPhieuHoanCoc() {
         '<button class="btn gh" id="hcDo" style="margin:0">🔍 Dò lại sao kê</button>' +
         '<button class="btn gh" id="hcHuy" style="margin:0;color:#b3261e">Huỷ yêu cầu</button></div>';
     }
+    if (!noiTren) b += hcKhoiSaoKe(d);
     if (d.la_ke_toan && (tt === 'Cho chuyen' || tt === 'Da chuyen')) {
-      b += '<div class="sec">Kế toán ghi sổ</div><div class="card" style="padding:11px 13px;display:grid;gap:8px">' +
-        (tt === 'Cho chuyen' ? '<div style="font-size:13px;color:#4b5563;line-height:1.5">TK cá nhân Giám đốc chưa nối sao kê thì đính ảnh ' +
-          'chuyển khoản (có số tiền, tài khoản nhận) rồi bấm ghi sổ.' + (d.so_anh ? ' Phiếu đã có ' + d.so_anh + ' ảnh.' : '') + '</div>' +
+      b += '<div class="sec">' + (tt === 'Cho chuyen' ? 'Chưa có sao kê thì đính ảnh' : 'Kế toán ghi sổ') + '</div><div class="card" style="padding:11px 13px;display:grid;gap:8px">' +
+        (tt === 'Cho chuyen' ? '<div style="font-size:13px;color:#4b5563;line-height:1.5">Tiền chưa lên sao kê thì đính ảnh ' +
+          'chuyển khoản (có số tiền, tài khoản nhận) rồi bấm ghi sổ. Sau đó vẫn nên nối sao kê.' + (d.so_anh ? ' Phiếu đã có ' + d.so_anh + ' ảnh.' : '') + '</div>' +
           '<label class="tin" style="margin:0;display:flex;align-items:center;gap:9px;cursor:pointer;min-height:44px">' +
           '<input type="file" accept="image/*" id="hcAnh" multiple style="display:none"><span style="font-size:19px">📷</span>' +
           '<span style="font-size:13px;color:#475467">' + (hcAnh.length ? 'Đã chọn ' + hcAnh.length + ' ảnh' : 'Đính ảnh chuyển khoản') + '</span></label>' : '') +
-        '<button class="btn" id="hcGhiSo" style="margin:0">✅ Đã chuyển, ghi sổ</button></div>';
+        '<button class="btn' + (tt === 'Cho chuyen' ? ' gh' : '') + '" id="hcGhiSo" style="margin:0">✅ Đã chuyển, ghi sổ</button></div>';
     }
   }
   frame('Phiếu hoàn cọc', b);
@@ -75217,6 +75261,17 @@ async function scrPhieuHoanCoc() {
       busy(false);
       toast(r && r.trang_thai === 'Cho chuyen' ? 'Chưa thấy dòng tiền ra có mã phiếu.' : 'Đã thấy tiền ra.', 4000);
     } catch (e) { busy(false); return baoTin(errMsg(e), 'Chưa dò được'); }
+    go(scrPhieuHoanCoc, true);
+  };
+  var bNoi = document.getElementById('hcNoi');
+  if (bNoi) bNoi.onclick = function () { return hcChonSaoKe(d); };
+  var bBo = document.getElementById('hcBoNoi');
+  if (bBo) bBo.onclick = async function () {
+    if (!await confirmSheet('Bỏ nối sao kê', 'Trả các dòng này về sao kê để chọn lại? Chúng sẽ hiện lại ở Sao kê quỹ tạm ứng.' +
+      (xong ? ' Bút toán hoàn cọc giữ nguyên.' : ''), 'Bỏ nối', true)) return;
+    busy(true);
+    try { await api('vagabond.hoan_coc.bo_noi_sao_ke', { ten: d.name }); busy(false); toast('Đã bỏ nối sao kê.'); }
+    catch (e) { busy(false); return baoTin(errMsg(e), 'Chưa bỏ nối được'); }
     go(scrPhieuHoanCoc, true);
   };
   var bHuy = document.getElementById('hcHuy');

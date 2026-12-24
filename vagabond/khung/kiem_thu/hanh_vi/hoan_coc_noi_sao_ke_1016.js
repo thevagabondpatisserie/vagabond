@@ -1,0 +1,95 @@
+/* v1016: khối Nối sao kê trên Phiếu hoàn cọc. Chạy THẬT 55-so-du-tra-truoc.js và màn Khớp SePay
+   23-khop-sepay.js trên cây DOM giả, bấm như kế toán: mở phiếu, Nối sao kê, chọn hai lệnh, Gán.
+   Dùng bởi thu_hoan_coc_851.py. Dữ liệu giả. */
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
+const { taiLieuGia } = require('./dom_gia');
+const BEP = path.resolve(__dirname, '../../../public/js/bep');
+const doc = t => fs.readFileSync(path.join(BEP, t), 'utf8');
+let dat = 0, hong = 0;
+async function ca(ten, fn) { try { await fn(); dat++; } catch (e) { hong++; console.error('HỎNG', ten, e.stack); } }
+const nghi = () => new Promise(r => setImmediate(r));
+
+function phieu(them) {
+  return Object.assign({ name: 'HC-MAU-1', khach: 'KH-MAU', ten_khach: 'Công ty Mẫu', so_tien: 5000000, trang_thai: 'Da ghi so',
+    ngay: '2026-12-16', phieu_ghi_so: 'JE-MAU', ngay_ghi_so: '2026-12-16 15:00', noi_dung_ck: 'ND', nhan_ly_do: 'Khác',
+    la_ke_toan: 1, sao_ke: [], so_anh: 1, gd_ra: '' }, them || {});
+}
+const dong = (name, tien) => ({ name, con_lai: tien, tien, bank_account: 'MB GD', date: '2026-12-16', dung_duoc: 1 });
+
+async function man(p, tl) {
+  const document = taiLieuGia(), goi = [], tin = [], hoi = [], chong = [];
+  tl = tl || {};
+  const g = { document, console, Number, Math, JSON, Object, String, Array, Promise, setTimeout, clearTimeout, URLSearchParams,
+    h: s => String(s == null ? '' : s), money: s => String(s), hsNgayVn: s => s, posNgayVn: s => s, errMsg: e => e.message,
+    baoTin: (s, t) => { tin.push((t || '') + '|' + s); }, toast: s => { tin.push(s); }, busy: () => {},
+    vgbManNay: () => () => true, confirmSheet: (t, s) => { hoi.push(s); return Promise.resolve(tl.dong_y !== false); },
+    frame: (t, html) => { document.body.innerHTML = html; return document.body; },
+    go: (fn, thay) => { if (thay) chong[chong.length - 1] = fn; else chong.push(fn); return fn(); },
+    back: () => { chong.pop(); return chong[chong.length - 1](); },
+    api: async (m, a) => {
+      goi.push([m, JSON.parse(JSON.stringify(a || {}))]);
+      if (m === 'vagabond.hoan_coc.chi_tiet') return p;
+      if (m === 'vagabond.hoan_coc.ung_vien_sao_ke') return { rows: [dong('BT-1', 3000000), dong('BT-2', 2000000)], so_tien: 5000000, chon_bo: 1, tai_khoan_sepay: [{ ma: 'MB GD', nhan: 'MB' }] };
+      if (m === 'vagabond.hoan_coc.noi_sao_ke') {
+        if (tl.loi_noi) throw Error(tl.loi_noi);
+        p.sao_ke = JSON.parse(a.dong).map(x => ({ name: x.name, tien: x.phan_bo, ngay: '2026-12-16', mo_ta: 'chuyen tra' }));
+        return { ok: 1, loi: tl.loi_so || '', trang_thai: 'Da ghi so' };
+      }
+      if (m === 'vagabond.hoan_coc.bo_noi_sao_ke') { p.sao_ke = []; return { ok: 1 }; }
+      throw Error('api lạ ' + m);
+    } };
+  vm.createContext(g); require('./loc_gon_that.js')(g);
+  vm.runInContext(doc('23-khop-sepay.js') + '\n' + doc('55-so-du-tra-truoc.js') + '\nhcMo = "HC-MAU-1";', g);
+  g.go(g.scrPhieuHoanCoc); await nghi(); await nghi();
+  const nut = id => document.getElementById(id);
+  return { g, goi, tin, hoi, chong, nut, chu: () => document.body.textContent,
+    lan: m => goi.filter(x => x[0] === 'vagabond.hoan_coc.' + m),
+    async noi() {
+      nut('hcNoi').click(); await nghi(); await nghi();
+      document.body.querySelector('[data-gd="BT-1"]').click();
+      assert(nut('ksGan').disabled, 'một lệnh chưa đủ tiền thì chưa gán được');
+      document.body.querySelector('[data-gd="BT-2"]').click();
+      await nut('ksGan').onclick(); await nghi(); await nghi();
+    } };
+}
+
+(async () => {
+  await ca('phiếu đã ghi sổ: nối hai lệnh, về lại phiếu, thấy hai dòng', async () => {
+    const m = await man(phieu());
+    assert(m.chu().includes('Sao kê quỹ tạm ứng'), 'nói rõ các lệnh còn hiện ở đâu');
+    await m.noi();
+    assert.deepEqual(m.lan('ung_vien_sao_ke')[0][1].ten, 'HC-MAU-1');
+    const gui = m.lan('noi_sao_ke');
+    assert.equal(gui.length, 1); assert.equal(gui[0][1].ten, 'HC-MAU-1');
+    assert.deepEqual(JSON.parse(gui[0][1].dong), [{ name: 'BT-1', phan_bo: 3000000 }, { name: 'BT-2', phan_bo: 2000000 }]);
+    assert(m.hoi[0].includes('không ghi thêm bút toán'));
+    assert.equal(m.chong.length, 1, 'lùi về đúng phiếu, không chồng thêm nấc');
+    assert(m.nut('hcBoNoi') && !m.nut('hcNoi')); assert(m.chu().includes('Đã nối 2 dòng sao kê'));
+  });
+  await ca('phiếu chờ chuyển: báo trước là ghi sổ luôn; ghi sổ hỏng thì hiện câu lỗi', async () => {
+    const m = await man(phieu({ trang_thai: 'Cho chuyen' }), { loi_so: 'Kỳ kế toán đã khoá' });
+    assert(m.nut('hcGhiSo'), 'vẫn còn đường đính ảnh');
+    await m.noi();
+    assert(m.hoi[0].includes('ghi sổ hoàn cọc luôn')); assert(m.tin.some(x => x.includes('Kỳ kế toán đã khoá')));
+  });
+  await ca('máy chủ từ chối: ở lại màn chọn, giữ lựa chọn', async () => {
+    const m = await man(phieu(), { loi_noi: 'Giao dịch đã được APP-MAU sử dụng.' });
+    await m.noi();
+    assert(m.tin.some(x => x.includes('APP-MAU'))); assert.equal(m.chong.length, 2); assert.equal(m.nut('ksGan').disabled, false);
+  });
+  await ca('bỏ nối: hỏi lại rồi mới bỏ', async () => {
+    const m = await man(phieu({ sao_ke: [{ name: 'BT-1', tien: 5000000, ngay: '2026-12-16', mo_ta: '' }] }));
+    m.nut('hcBoNoi').click(); await nghi(); await nghi();
+    assert(m.hoi[0].includes('Bút toán hoàn cọc giữ nguyên')); assert.equal(m.lan('bo_noi_sao_ke').length, 1); assert(m.nut('hcNoi'));
+    const k = await man(phieu({ sao_ke: [{ name: 'BT-1', tien: 5000000, ngay: '2026-12-16', mo_ta: '' }] }), { dong_y: false });
+    k.nut('hcBoNoi').click(); await nghi(); assert.equal(k.lan('bo_noi_sao_ke').length, 0);
+  });
+  await ca('không phải kế toán, phiếu đã huỷ: không có nút nối, bỏ nối', async () => {
+    for (const them of [{ la_ke_toan: 0 }, { trang_thai: 'Da huy' }, { la_ke_toan: 0, sao_ke: [{ name: 'B', tien: 1, ngay: '', mo_ta: '' }] }]) {
+      const m = await man(phieu(them)); assert(!m.nut('hcNoi')); assert(!m.nut('hcBoNoi'));
+    }
+  });
+  console.log(JSON.stringify({ dat, hong }));
+  process.exit(hong ? 1 : 0);
+})();
