@@ -116,6 +116,7 @@ Thẻ [[Còn phải nhận]] liệt kê mọi đơn mua đã xác nhận còn m�
 - Mỗi đợt máy tự lập một phiếu nhập kho mới, không cần thu mua tạo phiếu nháp.
 - Món đã nhận đủ bị làm mờ, không gõ được.
 - Dưới tên món có dòng tên hàng của nhà cung cấp (hãng, cỡ): so với nhãn trên thùng. Giao hãng khác hoặc cỡ khác thì báo thu mua trước khi nhận.
+- Dòng Hãng được mua, Tiêu chuẩn là loại đã duyệt dùng cho món đó. Hàng giao không đúng thì báo thu mua.
 
 ## Nhà cung cấp giao dư hoặc báo không giao nữa
 Từ khoá: giao dư, giao thừa, nhận dư, vượt số đặt, dung sai, ngưỡng kho, over delivery, tolerance, đóng đơn, không giao nữa, hết hàng, đóng phần còn lại, huỷ phần còn lại
