@@ -1,4 +1,4 @@
-"""v1019 Thu mua chủ động trữ hàng: tồn tối thiểu, trần tiền, từ chối trong Gom yêu cầu mua, xin mua thành chuyển kho.
+"""v1022 Thu mua chủ động trữ hàng: tồn tối thiểu, trần tiền, từ chối trong Gom yêu cầu mua, xin mua thành chuyển kho.
 
 Anh Việt 24/12/2026. Mọi tên, số trong ca là giả.
 """
@@ -19,7 +19,7 @@ def _xuat(*cap):
 	return {"2026-12-%02d" % n: s for n, s in cap}
 
 
-@ca("v1019 lượng dùng một ngày: lấy mức cao hơn giữa 28 ngày và 7 ngày; dưới 4 ngày xuất thì không đoán; không tính hôm nay và ngày quá cũ")
+@ca("v1022 lượng dùng một ngày: lấy mức cao hơn giữa 28 ngày và 7 ngày; dưới 4 ngày xuất thì không đoán; không tính hôm nay và ngày quá cũ")
 def _dung():
 	la("đều cả tháng", tt.dung_mot_ngay(_xuat((1, 70), (5, 70), (9, 70), (13, 70)), NAY), 10.0)
 	la("tuần này tăng", tt.dung_mot_ngay(_xuat((1, 70), (5, 70), (20, 70), (22, 70)), NAY), 20.0)
@@ -30,7 +30,7 @@ def _dung():
 	la("không có gì", tt.dung_mot_ngay(None, NAY), 0.0)
 
 
-@ca("v1019 tồn tối thiểu và số cần mua: gồm số ngày chờ hàng; đủ mức thì thôi; bếp đang xin nhiều hơn tồn thì mua bù")
+@ca("v1022 tồn tối thiểu và số cần mua: gồm số ngày chờ hàng; đủ mức thì thôi; bếp đang xin nhiều hơn tồn thì mua bù")
 def _can():
 	la("chờ hàng: trung vị, tối thiểu 1, tối đa 21, chưa có thì 5",
 		[tt.ngay_cho_hang(x) for x in ([], None, [0, 0], [2, 9, 3], [90])], [5, 5, 1, 3, 21])
@@ -41,12 +41,12 @@ def _can():
 	la("làm tròn lên theo đơn vị mua", [tt.chan_goi(*x) for x in ((2500, 1000), (2000, 1000), (0, 1000), (3, 0))], [3, 2, 0, 3])
 
 
-@ca("v1019 hàng mau hỏng không trữ quá nửa hạn dùng; món chưa khai hạn giữ số chung")
+@ca("v1022 hàng mau hỏng không trữ quá nửa hạn dùng; món chưa khai hạn giữ số chung")
 def _han():
 	la("theo hạn", [tt.theo_han(3, 7, h) for h in (0, None, 180, 21, 7, 4, 1)], [(3, 7), (3, 7), (3, 7), (3, 7), (1, 3), (1, 2), (1, 2)])
 
 
-@ca("v1019 trần tiền CỔNG CHẶN: món gấp luôn mua, món chưa gấp chỉ mua khi còn chỗ, món nhỏ vừa chỗ vẫn mua; trống là không trần")
+@ca("v1022 trần tiền CỔNG CHẶN: món gấp luôn mua, món chưa gấp chỉ mua khi còn chỗ, món nhỏ vừa chỗ vẫn mua; trống là không trần")
 def _tran():
 	mon = [{"ma": "GAP", "tien": 50, "con_ngay": 1, "cho": 2}, {"ma": "SAP", "tien": 40, "con_ngay": 4, "cho": 2},
 		{"ma": "XA", "tien": 10, "con_ngay": 5, "cho": 2}]
@@ -78,7 +78,7 @@ def _goi_tu_choi(cac, *a, **k):
 			return str(e), ghi
 
 
-@ca("v1019 từ chối trong Gom yêu cầu mua: cả món hoặc đúng một phiếu, bắt buộc có lý do, chỉ ghi số duyệt 0, không đụng món khác")
+@ca("v1022 từ chối trong Gom yêu cầu mua: cả món hoặc đúng một phiếu, bắt buộc có lý do, chỉ ghi số duyệt 0, không đụng món khác")
 def _tu_choi():
 	ds = [_dong("r1", "P1"), _dong("r2", "P2", nguoi="a@b", luc="2026-12-20 08:00:00.123"), _dong("r3", "P1", ma="SUA")]
 	r, ghi = _goi_tu_choi(ds, "BO", "  Kho tổng   còn đủ ")
@@ -91,7 +91,7 @@ def _tu_choi():
 		dung("chặn: " + chu, chu in str(r) and not ghi)
 
 
-@ca("v1019 chốt, từ chối CỔNG CHẶN: dòng đổi dấu duyệt sau khi đọc thì dừng, dòng duyệt ở màn cũ còn nguyên dấu thì cho đi")
+@ca("v1022 chốt, từ chối CỔNG CHẶN: dòng đổi dấu duyệt sau khi đọc thì dừng, dòng duyệt ở màn cũ còn nguyên dấu thì cho đi")
 def _dau():
 	la("chưa ai duyệt", gm._dau_duyet("", None), "")
 	la("cùng giây là một lần duyệt", gm._dau_duyet("a", "2026-12-20 08:00:00.5"), gm._dau_duyet("a", "2026-12-20 08:00:00"))
@@ -116,14 +116,14 @@ def _dau():
 	dung("người khác duyệt lại", "Tải lại" in str(_ghi("a", "2026-12-24 08:59:00", "a|2026-12-20 08:00:00")))
 
 
-@ca("v1019 chạy thật trong node: xin mua thành chuyển kho, chip và từ chối ở Gom yêu cầu mua, dải trần tiền")
+@ca("v1022 chạy thật trong node: xin mua thành chuyển kho, chip và từ chối ở Gom yêu cầu mua, dải trần tiền")
 def _node():
 	for tep in ("xin_mua_chuyen_kho_1019.js", "gom_tu_choi_1019.js"):
 		r = subprocess.run(["node", os.path.join(GOC, "khung", "kiem_thu", "hanh_vi", tep)], capture_output=True, text=True, timeout=60)
 		la(tep, (r.returncode, r.stderr[-400:]), (0, ""))
 
 
-@ca("v1019 màn duyệt cũ đã bỏ hẳn, chỉ còn một màn cho yêu cầu mua")
+@ca("v1022 màn duyệt cũ đã bỏ hẳn, chỉ còn một màn cho yêu cầu mua")
 def _mot_man():
 	js = open(os.path.join(GOC, "public", "js", "app_bep.js"), encoding="utf-8").read()
 	for cu in ("scrDuyetYc", "vagabond.duyet_ycmh.duyet_dong", "vagabond.duyet_ycmh.duyet_het", "vagabond.duyet_ycmh.danh_sach"):

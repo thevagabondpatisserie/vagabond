@@ -1,6 +1,6 @@
 """Duyet tung dong tren Phieu yeu cau mua hang (anh Viet duyet 15/08/2026).
 
-v1019 (anh Viet chon "Gop lam mot" 24/12/2026): MAN Duyet yeu cau mua da bo, viec duyet va
+v1022 (anh Viet chon "Gop lam mot" 24/12/2026): MAN Duyet yeu cau mua da bo, viec duyet va
 tu choi nam trong Gom yeu cau mua (gom_mua.py). Tep nay con: luat soat so duyet, ba con so
 nen, go duyet, va hai hang rao cua don mua. Phan duoi ke lai vi sao co cac luat do.
 

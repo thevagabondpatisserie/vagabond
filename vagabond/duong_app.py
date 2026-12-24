@@ -468,7 +468,7 @@ SLUG_DA_CHAY = {
 	"hoa-don-ban": "HDBAN",
 	"doi-chieu-mua": "DCM",
 	"don-mua-hang": "PO",
-	# v1019: màn Duyệt yêu cầu gộp vào Gom yêu cầu mua, địa chỉ cũ mở màn đó.
+	# v1022: màn Duyệt yêu cầu gộp vào Gom yêu cầu mua, địa chỉ cũ mở màn đó.
 	"duyet-yeu-cau": "GOMMUA",
 	"nha-cung-cap": "NCC",
 	"bang-gia": "BGIA",

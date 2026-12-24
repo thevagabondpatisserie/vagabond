@@ -301,7 +301,7 @@ function gmSuaDan(ma) {
 
 var GM_NUT_TC = 'min-height:44px;border:0;background:none;color:#b42318;font:inherit;font-size:13.5px;font-weight:700;padding:0 2px;flex:none';
 
-/* v1019: từ chối ngay trong Gom, thay màn Duyệt yêu cầu mua. Lý do hiện trên phiếu người xin. */
+/* v1022: từ chối ngay trong Gom, thay màn Duyệt yêu cầu mua. Lý do hiện trên phiếu người xin. */
 async function gmTuChoi(ma, dong) {
   var m = gmTimMon(ma);
   if (!m) return;

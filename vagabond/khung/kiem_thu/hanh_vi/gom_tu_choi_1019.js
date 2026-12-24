@@ -1,4 +1,4 @@
-/* v1019 hành vi: từ chối ngay trong Gom yêu cầu mua, dải trần tiền, món vừa từ chối.
+/* v1022 hành vi: từ chối ngay trong Gom yêu cầu mua, dải trần tiền, món vừa từ chối.
  * Nạp thật các hàm của 70-gom-mua.js. Chạy: node vagabond/khung/kiem_thu/hanh_vi/gom_tu_choi_1019.js */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert/strict');
