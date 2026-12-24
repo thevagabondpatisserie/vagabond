@@ -1091,6 +1091,8 @@ scheduler_events.setdefault("hourly", []).append("vagabond.kenh_zalo.xa_gio_im")
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.kenh_zalo.quet_cho_gui")
 # v817: gửi tin gom tới giờ (việc kho 06:00, kế toán 09:00, nhật ký kho 22:00, bản tin tối 23:50).
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.kenh_zalo.xa_tin_gom")
+# v1005: đếm tin bot Zalo đã gửi trong tháng, gần chạm hạn mức thì báo giám đốc trước.
+scheduler_events.setdefault("cron", {}).setdefault("5 8,17 * * *", []).append("vagabond.han_muc_bot.kiem")
 # v606: báo cáo cuối ngày cho chủ vào nhóm Zalo đã tích tin "Báo cáo cuối ngày".
 scheduler_events.setdefault("cron", {}).setdefault("30 23 * * *", []).append("vagabond.bao_cao_chu.gui_cuoi_ngay")
 # v585: bản tin phát hành (cùng nguồn [ĐÃ DEPLOY] với Telegram) vào nhóm Zalo.
@@ -1427,7 +1429,7 @@ after_migrate.append("vagabond.tru_nvl_cong_thuc.an_kho_dich")
 after_migrate.append("vagabond.ten_hang_ncc.them_vao_mau_in")
 # v992: chỉ mục cho phép đọc mã hàng vừa sửa khi chặn mã trùng.
 after_migrate.append("vagabond.ma_trung.dung_chi_muc")
-# v1003 (anh Việt 24/12/2026): thêm lựa chọn "Quầy D1" vào ô Bếp phụ trách của Món, Nhóm hàng
+# v1006 (anh Việt 24/12/2026): thêm lựa chọn "Quầy D1" vào ô Bếp phụ trách của Món, Nhóm hàng
 # (Custom Field tạo trên Desk). Chỉ chèn lựa chọn thiếu, không đổi giá trị nào.
 after_migrate.append("vagabond.bep_phu_trach.dung")
 del _dt_ma, _cu_ma, _dt_ma_ct, _dt_tt_ct

@@ -12,10 +12,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1003
+## v1006
 - Bếp phụ trách Quầy D1 và kho mặc định của thành phẩm
 Mới: Ô Bếp phụ trách có lựa chọn Quầy D1 cho bán thành phẩm và đồ uống pha tại quầy; thành phẩm có kho mặc định theo nơi làm ra, nơi bán, không còn Kho tổng 307. | Bếp phụ trách Quầy D1 và kho mặc định của thành phẩm
 Việc Bếp / Kho: Tạo thành phẩm mới thì chọn kho thành phẩm của bếp hoặc kho điểm bán, không chọn Kho tổng 307 (máy chặn). | Bếp phụ trách Quầy D1 và kho mặc định của thành phẩm
+
+## v1005
+- Xem lại tin Zalo trong Chuông thông báo
+Mới: Bot Zalo hết hạn mức tháng thì tin nhóm chuyển sang thông báo đẩy và chuông trong app; giám đốc được báo trước khi gần hết. | Xem lại tin Zalo trong Chuông thông báo
 
 ## v1002
 - Tờ giấy Hướng dẫn chế biến

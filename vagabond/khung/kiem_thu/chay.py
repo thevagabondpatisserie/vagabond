@@ -430,8 +430,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_ma_trung_992,
 	# v994 thống nhất tên, bếp, kho mặc định mã bán thành phẩm (anh Việt 23/12/2026).
 	thu_ten_btp_994,
-	# v1003 Quầy D1, bếp và kho mặc định thành phẩm, chặn Kho tổng 307 (anh Việt 24/12/2026).
-	thu_btp_thanh_pham_1003,
+	# v1006 Quầy D1, bếp và kho mặc định thành phẩm, chặn Kho tổng 307 (anh Việt 24/12/2026).
+	thu_btp_thanh_pham_1006,
 	# v693 đệm 30 giây hai hàm trang khách gọi theo nhịp (sự cố hết trần máy chủ 25/11/2026).
 	thu_bo_dem_web_693,
 	# v694 nhập kho: hỏi lại dòng chưa đánh dấu Đã đếm (giám đốc chốt 26/11/2026).
@@ -652,6 +652,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_zalo_rieng_870, thu_nguoi_giu_930, thu_tin_ke_toan_940,
 	# v903 nối Zalo riêng bằng link bot gửi, không chép mã (anh Việt chọn 17/12/2026).
 	thu_zalo_noi_link_903,
+	# v1005 bot Zalo hết hạn mức tháng: tin nhóm sang thông báo đẩy và chuông app.
+	thu_han_muc_bot_1005,
 	# v858 hồ sơ APP trả trước NCC: gắn hoá đơn đến sau, ngày chi theo sao kê (chị Dung 16/12/2026).
 	thu_app_hd_sau_851,
 	# v859 Kế hoạch mua hàng bánh theo mùa, nhập công thức từ Excel (Thu mua đề xuất 16/12/2026).

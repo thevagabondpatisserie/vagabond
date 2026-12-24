@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1003: phần còn lại của việc thống nhất mã BTP, thành phẩm (anh Việt duyệt 24/12/2026,
+"""v1006: phần còn lại của việc thống nhất mã BTP, thành phẩm (anh Việt duyệt 24/12/2026,
 "Duyệt cả 4 điểm").
 
 1. Tắt 18 mã BTP cũ không công thức nào dùng, không tồn, không phiếu (TAT). Lúc chạy vẫn
@@ -274,4 +274,4 @@ def execute():
 	bep_phu_trach.dung()
 	dem = ap(doc_du_lieu())
 	frappe.clear_cache(doctype="Item")
-	print("v1003_btp_thanh_pham: %s" % dem)
+	print("v1006_btp_thanh_pham: %s" % dem)
