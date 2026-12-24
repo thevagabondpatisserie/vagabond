@@ -166,6 +166,13 @@
   hàng, không nằm trong đầu người mua. Lời dặn và vấn đề Kho báo nhớ theo nhà cung cấp và phần của bộ vì bao bì theo
   mùa mỗi năm một mã. "Đặt ít nhất" chỉ nhắc: không dùng `min_order_qty` của ERPNext vì ô đó chặn lưu đơn.
   Bộ phận giữ lấy từ Department. Một nguồn: `bao_bi.py`; ca chốt `thu_bao_bi_1013`.
+- **QT-40. Đơn event thu tiền bằng mọi cách trả; việc giữa các bộ phận nằm trên đơn, Zalo chỉ báo.** Anh Việt
+  chốt 24/12/2026, v1024: "Làm luôn cả tiền. không chỉ chuyển khoản qua QR"; "Gửi vào nhóm là chỉ để thông báo
+  thôi". Tiền đơn đi qua đường có sẵn: Đề nghị thanh toán (phiếu thanh toán hợp đồng, QR), Ghi khách đã trả
+  (phiếu nạp trả trước gắn đơn: tiền mặt, quẹt thẻ, ảnh chuyển khoản), Sao kê chưa có chứng từ. Tiền chỉ cộng
+  vào đơn khi kế toán ghi sổ (`sao_ke_duyet.khi_ghi_so_phieu_nap`, một nguồn cho mọi phiếu nạp gắn phiếu thanh
+  toán). Không thu vượt giá gói, không qua tài khoản cá nhân Giám đốc. Bánh công ty làm nhỏ từ bánh bán lẻ lên
+  bằng "Làm từ món có sẵn" trên đơn event, không tạo mã mới. Ca chốt: `thu_don_event_1019` (khung, bench).
 
   - Áp cho tự nhận ca trống, nhận ca đồng nghiệp nhường và người phụ trách chọn người.
     Điều còn giữ: hôm đó người nhận chưa có ca và không nghỉ (`tu_lo_lich.ly_do_khong_nhan`).
