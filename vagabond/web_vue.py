@@ -174,18 +174,25 @@ def seo_banh(mien="order.thevagabondpatisserie.com", duong="/"):
     # v715 (anh Việt 04/12/2026): trang chủ, đặt trước, ưu đãi, tuyển dụng có tiêu đề và mô tả
     # riêng trên Google (trước dùng chung một câu). Chữ nằm trong sổ nhãn của Biên tập web
     # (noi_dung_web.NHAN, khoá seo_td_*, seo_mt_*), Marketing sửa được; ô trống thì dùng câu mặc định.
-    khoa_seo = {'/': 'trang_chu', '/dat-truoc': 'dat_truoc', '/uu-dai': 'uu_dai', '/tuyen-dung': 'tuyen_dung'}.get(d)
+    khoa_seo = {'/': 'trang_chu', '/banh-co-san-hom-nay': 'hom_nay', '/dat-truoc': 'dat_truoc', '/uu-dai': 'uu_dai', '/tuyen-dung': 'tuyen_dung'}.get(d)
+    mac = getattr(noi_dung_web, 'NHAN', None) or {}
+    def _chu_seo(k):
+        v = nhan.get(k)
+        return v.strip() if isinstance(v, str) and v.strip() else ((mac.get(k) or {}).get('mac_dinh') or '')
+    # v1017 (anh Việt 24/12/2026): link chia sẻ của mục nào thì thẻ xem trước mang tên mục đó, trước ghi chung
+    # "Đặt bánh". Cùng câu với trang khi đổi màn (the-trang.js, loại "muc").
+    ten_muc = _chu_seo({'in-store': 'mm_giao_banh_tai_tiem', 'thiet-ke-rieng': 'tab_thiet_ke_rieng', 've-su-kien': 'tab_ve_su_kien',
+        'tiec': 'tab_ve_su_kien', 'dac-biet-tuan-nay': 'tab_dac_biet'}.get(d.split('/')[1], ''))
+    if ten_muc:
+        tieu_de = ten_muc + ' · ' + TEN_TIEM
     if khoa_seo:
-        mac = getattr(noi_dung_web, 'NHAN', None) or {}
-        def _chu_seo(k):
-            v = nhan.get(k)
-            return v.strip() if isinstance(v, str) and v.strip() else ((mac.get(k) or {}).get('mac_dinh') or '')
         tieu_de = _chu_seo('seo_td_' + khoa_seo) or tieu_de
         mo_ta = _chu_seo('seo_mt_' + khoa_seo) or mo_ta
     # v712 (anh Việt 03/12/2026, Bing Webmaster báo ba trang thiếu H1): dòng H1 in sẵn
     # trong HTML máy chủ trả về. Trang dựng bằng JS nên máy không chạy JS trước giờ
     # không thấy H1 nào; khi JS chạy, tiêu đề của chính màn đó thay vào, giao diện không đổi.
     h1 = {'/': 'The Vagabond Pâtisserie, tiệm bánh ngọt thủ công tại Sài Gòn',
+          '/banh-co-san-hom-nay': 'Bánh có sẵn hôm nay tại The Vagabond Pâtisserie',
           '/dat-truoc': 'Đặt bánh trước tại The Vagabond Pâtisserie',
           '/uu-dai': 'Ưu đãi tại The Vagabond Pâtisserie',
           '/tuyen-dung': 'Tuyển dụng tại The Vagabond Pâtisserie'}.get(d, '')
@@ -272,6 +279,8 @@ def seo_banh(mien="order.thevagabondpatisserie.com", duong="/"):
             'h1_html': in_san or h1_html,
             'in_san': 1 if in_san else 0,
             'url': url,
+            # v1017: /banh-co-san-hom-nay là link gửi khách, nội dung trùng trang chủ: không đưa lên Google để khỏi tranh hạng với "/".
+            'khong_tim': 1 if d == '/banh-co-san-hom-nay' else 0,
             'ld_json': du_lieu_cau_truc(goc, goc + SEO_ANH, them_ld, nd)}
 
 

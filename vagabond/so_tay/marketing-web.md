@@ -184,6 +184,30 @@ Từ khoá: kính lúp, tìm món, tìm bánh, chia sẻ bánh, gửi link bánh
 
 **Marketing cần biết:** máy tìm cả trong mô tả và tầng hương, nên ghi vị bánh vào mô tả. Câu chữ sửa ở Biên tập web, mục Trang và chữ, tìm chữ "Tìm món".
 
+## Gửi link từng mục trên web đặt bánh
+Từ khoá: link bánh có sẵn hôm nay, gửi link mục, chia sẻ mục, share trang web, link ra trang chủ, bánh còn hôm nay
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, Marketing, Khách | Trang đặt bánh, thanh Đang xem | nút Mục |
+| Sales, Marketing, Khách | Trình duyệt trên điện thoại | nút chia sẻ của trình duyệt |
+
+1. Bấm nút Mục, chọn mục cần gửi.
+2. Bấm chia sẻ của trình duyệt rồi chọn nơi gửi. Người nhận mở link là vào thẳng mục đó.
+
+**Link chép sẵn**, đứng sau thevagabondpatisserie.com:
+- Bánh ổ hôm nay: /banh-co-san-hom-nay
+- Đặt bánh ổ trước: /dat-truoc
+- Đặt bánh của mùa: /in-season
+- Giao bánh tại tiệm: /in-store
+- Thiết kế riêng: /thiet-ke-rieng
+- Vé sự kiện: /ve-su-kien
+- Ưu đãi: /uu-dai
+
+**Lưu ý:** vừa mở trang chủ, chưa chạm vào trang mà bấm chia sẻ thì vẫn ra link trang chủ. Chia sẻ lúc đang ở giỏ hàng cũng ra trang chủ, vì giỏ là của riêng từng khách.
+
+**Marketing cần biết:** tên và mô tả hiện khi gửi link Bánh ổ hôm nay sửa ở Biên tập web, mục Trang và chữ, tìm chữ "khi gửi link".
+
 ## Web không hiện số điện thoại, khách nhắn Zalo
 Từ khoá: số điện thoại web, hotline, gọi điện, nhắn Zalo, Zalo OA, liên hệ, hỗ trợ khách
 

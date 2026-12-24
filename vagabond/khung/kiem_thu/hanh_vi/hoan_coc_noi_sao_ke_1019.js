@@ -1,4 +1,4 @@
-/* v1016: khối Nối sao kê trên Phiếu hoàn cọc. Chạy THẬT 55-so-du-tra-truoc.js và màn Khớp SePay
+/* v1019: khối Nối sao kê trên Phiếu hoàn cọc. Chạy THẬT 55-so-du-tra-truoc.js và màn Khớp SePay
    23-khop-sepay.js trên cây DOM giả, bấm như kế toán: mở phiếu, Nối sao kê, chọn hai lệnh, Gán.
    Dùng bởi thu_hoan_coc_851.py. Dữ liệu giả. */
 'use strict';

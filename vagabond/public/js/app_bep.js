@@ -30967,7 +30967,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1016';
+var APPVER = '1019';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -46074,7 +46074,7 @@ async function huLaySepay(taiKhoan) {
   go(function () { return scrHuSepay(kq); });
 }
 
-/* v1016: phiếu hoàn cọc chưa nối thì lệnh trả khách còn lẫn trong danh sách hoàn ứng. */
+/* v1019: phiếu hoàn cọc chưa nối thì lệnh trả khách còn lẫn trong danh sách hoàn ứng. */
 function huMoHoanCoc(kq) {
   var ds = kq.hoan_coc_cho.phieu;
   function mo(ma) { kq.doc_lai = 1; hcMo = ma; go(scrPhieuHoanCoc); }
@@ -75182,7 +75182,7 @@ async function scrHoanCoc() {
   };
 }
 
-/* v1016 (kế toán báo 24/12/2026): đã hoàn cọc mà Sao kê quỹ tạm ứng vẫn bày các lệnh
+/* v1019 (kế toán báo 24/12/2026): đã hoàn cọc mà Sao kê quỹ tạm ứng vẫn bày các lệnh
    chuyển trả. Khối này cho kế toán chọn đúng các lệnh đó trên sao kê, một hoặc nhiều dòng,
    bằng chính màn Khớp SePay đang có. */
 function hcKhoiSaoKe(d) {

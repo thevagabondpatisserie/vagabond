@@ -162,14 +162,14 @@ def _hien(b, cac):
 
 def _chan(nhan, ham, chu):
 	"""Lời gọi phải bị chặn; lùi về điểm lưu như request thật bị lùi."""
-	frappe.db.savepoint("chan_1016")
+	frappe.db.savepoint("chan_1019")
 	try:
 		ham()
 	except frappe.ValidationError as e:
 		dung("%s: %s" % (nhan, e), chu in str(e))
 	else:
 		dung("%s phải bị chặn" % nhan, False)
-	frappe.db.rollback(save_point="chan_1016")
+	frappe.db.rollback(save_point="chan_1019")
 	frappe.clear_messages()
 
 
@@ -188,7 +188,7 @@ def _hoan_ung(b, g, tien):
 	return kq["ma"]
 
 
-@ca("v1016 phiếu đã ghi sổ bằng ảnh: nối hai lệnh chuyển trả thì hết hiện ở Sao kê quỹ tạm ứng, không hoàn ứng được, sổ cái không đổi")
+@ca("v1019 phiếu đã ghi sổ bằng ảnh: nối hai lệnh chuyển trả thì hết hiện ở Sao kê quỹ tạm ứng, không hoàn ứng được, sổ cái không đổi")
 def _noi_sau_ghi_so():
 	cty, tien, mon, khach = _nen()
 	nh = _ngan_hang()
@@ -243,7 +243,7 @@ def _noi_sau_ghi_so():
 			(sorted([m1.name, m2.name]), 1))
 
 
-@ca("v1016 phiếu chờ chuyển: kế toán nối sao kê là ghi sổ Nợ 131 / Có phải thu GĐ đúng số; lệnh đã ở hồ sơ hoàn ứng thì không nối")
+@ca("v1019 phiếu chờ chuyển: kế toán nối sao kê là ghi sổ Nợ 131 / Có phải thu GĐ đúng số; lệnh đã ở hồ sơ hoàn ứng thì không nối")
 def _noi_roi_ghi_so():
 	cty, tien, mon, khach = _nen()
 	nh = _ngan_hang()

@@ -550,7 +550,7 @@ async function scrHoanCoc() {
   };
 }
 
-/* v1016 (kế toán báo 24/12/2026): đã hoàn cọc mà Sao kê quỹ tạm ứng vẫn bày các lệnh
+/* v1019 (kế toán báo 24/12/2026): đã hoàn cọc mà Sao kê quỹ tạm ứng vẫn bày các lệnh
    chuyển trả. Khối này cho kế toán chọn đúng các lệnh đó trên sao kê, một hoặc nhiều dòng,
    bằng chính màn Khớp SePay đang có. */
 function hcKhoiSaoKe(d) {

@@ -5,6 +5,7 @@
 import {t} from '../../../public/web_vue/kho/chu.js';
 import {tienVN} from '../../../public/web_vue/kho/thuan.js';
 import {theCuaMan, taoTheTrang, chiaSe, catChu} from '../../../public/web_vue/banh/the-trang.js';
+import {canVeMuc, linkChiaSe, MAN_HOM_NAY} from '../../../public/web_vue/banh/duong-sach.js';
 import {gomMon, locMon, goiYDau} from '../../../public/web_vue/banh/tim-mon.js';
 
 let dat = 0, hong = 0;
@@ -55,6 +56,21 @@ await ca('nút Chia sẻ: có bảng chia sẻ thì mở; khách đóng bảng t
   la('chép', await chiaSe(x, {clipboard: chep}), 'chep');
   la('hỏng', await chiaSe(x, {}), 'loi');
   la('đã gọi', goi, [x.url, 'chep ' + x.url]);
+});
+
+await ca('v1017 Bánh ổ hôm nay có link và thẻ riêng; trang chủ, giỏ vẫn ra trang chủ', () => {
+  const x = theCuaMan(MAN_HOM_NAY, null, t);
+  la('thẻ', [x.man, x.title], ['/banh-co-san-hom-nay', 'Bánh có sẵn hôm nay · The Vagabond Pâtisserie']);
+  la('link', linkChiaSe(true, x.man, 'https://a.invalid', '/', ''), 'https://a.invalid/banh-co-san-hom-nay');
+  la('trang chủ, giỏ', [theCuaMan('/', null, t).man, theCuaMan('/gio-hang', null, t).man], ['/', '/']);
+});
+
+await ca('v1017 mở thẳng link mục thì vào mục; trang chủ, giỏ, một bánh, mã bàn, form Sales, neo, tải lại thì không', () => {
+  const co = ['/banh-co-san-hom-nay', '/dat-truoc', '/in-season', '/in-store', '/thiet-ke-rieng', '/ve-su-kien', '/uu-dai', '/tuyen-dung', '/uu-dai/km-1'];
+  la('vào mục', co.filter(m => !canVeMuc(true, m, '', '?utm_source=zalo', 'navigate')), []);
+  la('không', ['/', '/gio-hang', '/banh/x', '/in-season/x'].filter(m => canVeMuc(true, m, '', '', 'navigate')), []);
+  la('riêng', [canVeMuc(true, '/in-store', '', '?diem=A&ban=1', 'navigate'), canVeMuc(true, '/dat-truoc', '', '?f=abc', 'navigate'), canVeMuc(true, '/dat-truoc', '#x', '', 'navigate'),
+    canVeMuc(true, '/dat-truoc', '', '', 'reload'), canVeMuc(true, '/dat-truoc', '', '', 'back_forward'), canVeMuc(false, '/dat-truoc', '', '', 'navigate')], Array(6).fill(false));
 });
 
 /* ---------- Tìm món ---------- */

@@ -141,4 +141,6 @@ def _():
 		la("cong_khai tại " + duong, c.cong_khai, mong)
 	html = (GOC / "www/web_moi/banh.html").read_text()
 	dung("robots chỉ khi không công khai", '{% if not cong_khai %}<meta name="robots" content="noindex,nofollow">{% endif %}' in html)
-	la("không còn robots cứng", html.count('name="robots"'), 1)
+	# v1017: thẻ thứ hai chỉ cho link gửi khách /banh-co-san-hom-nay (nội dung trùng trang chủ).
+	dung("link gửi khách không lên Google", '{% if cong_khai and seo.khong_tim %}<meta name="robots" content="noindex,follow">{% endif %}' in html)
+	la("không còn robots cứng", html.count('name="robots"'), 2)

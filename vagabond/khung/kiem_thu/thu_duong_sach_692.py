@@ -23,7 +23,7 @@ def _la_duong_spa():
 	from vagabond.ten_mien import la_duong_spa
 	for d in ("/", "", "/banh", "/banh/", "/dat-truoc", "/in-season", "/in-season/MUA1", "/in-store", "/uu-dai",
 			"/uu-dai/km-1", "/tuyen-dung", "/tuyen-dung/VT-1/", "/ve-su-kien", "/tiec", "/dac-biet-tuan-nay",
-			"/thiet-ke-rieng", "/thiet-ke-rieng/TP-2", "/gio-hang", "/banh/bo-mon"):
+			"/thiet-ke-rieng", "/thiet-ke-rieng/TP-2", "/gio-hang", "/banh-co-san-hom-nay", "/banh/bo-mon"):
 		la("màn trang đặt bánh " + repr(d), la_duong_spa(d), True)
 	for d in ("/banh/xong", "/banh/xong/abc", "/bep", "/app", "/api/method/x", "/assets/a.js",
 			"/thanh-vien", "/dat-ban", "/ung-tuyen", "/mon/TART", "/banh/a/b", "/tuyen-dungx"):
