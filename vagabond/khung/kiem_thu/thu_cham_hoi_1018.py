@@ -1,0 +1,187 @@
+"""Ca kiểm v1018: chấm công hỏi một câu khi bấm lệch, nối tiếp ca khi vào lại, giờ khai bù, 4G cho nhân viên giao hàng.
+
+Phần thuần ở đây; màn chạy trong hanh_vi/cham_cong_703.js; ghi, gửi, duyệt trên ERPNext thật ở kiem_that/thu_cham_hoi_1018.py.
+Dữ liệu giả."""
+
+from vagabond import cham_cong as cc
+from vagabond import cham_hoi as ch
+from vagabond import tang_ca as tc
+from vagabond import tu_duyet_cham as td
+from vagabond.khung.kiem_thu.nen import ca, dung, la
+
+D = cc.frappe._dict
+
+
+def _cd(**k):
+	cd = cc.lay_cai_dat({})
+	cd.update(dict({"tang_ca": 1}, **k))
+	return cd
+
+
+def _r(vao=None, ra=None, **k):
+	"""Ca mẫu 08:00 tới 17:00 ngày 15."""
+	return D(dict({"name": "L1", "ngay": "2026-12-15", "ten_ca": "Ca Sáng", "gio_vao": "08:00", "gio_ra": "17:00", "nghi_giua": 0, "cho_muon": 0, "cho_som": 0, "can_ra": 1,
+		"he_so": 1, "phat_sinh": 0, "trang_thai": cc.DA_GUI, "nhan_vien": "E1", "vao_luc": _t(vao), "ra_luc": _t(ra)}, **k))
+
+
+def _t(x):
+	return "2026-12-%s:00" % (x if " " in x else "15 " + x) if x else None
+
+
+def _viec(ds, x, **k):
+	v, r, p = cc.chon_ca_cham(ds, _t(x), _cd(**k))
+	return v, r and r["name"], p and p["name"]
+
+
+@ca("v1018 ở lại làm thêm: ra được tới 10 giờ sau ca nhưng không quá 4 giờ sáng, ca kết thúc khuya vẫn có ít nhất 4 giờ; tắt Tăng ca hay Ca phát sinh thì như cũ")
+def _tran():
+	la("ca 17:00, 22:00, 02:00", [cc.ra_muon_nhat(_r(gio_ra=g, gio_vao=v), _cd()) for v, g in (("08:00", "17:00"), ("14:00", "22:00"), ("18:00", "02:00"))], [600, 360, 240])
+	la("tắt, phát sinh", (cc.ra_muon_nhat(_r(), _cd(tang_ca=0)), cc.ra_muon_nhat(_r(phat_sinh=1), _cd())), (60, 60))
+	r = _r("07:58")
+	la("làm thêm 6 giờ vẫn ra đúng ca", _viec([r], "23:00"), ("ra", "L1", None))
+	la("quá 10 giờ, sáng hôm sau: không ghi vào ca cũ", [_viec([r], x)[0] for x in ("16 03:01", "16 07:30")], ["phat_sinh"] * 2)
+
+
+@ca("v1018 vào lại thì nối tiếp ca cũ: trong giờ ca, hoặc trong 2 giờ sau khi về; giờ đã sửa hay tăng ca đã gửi thì không mở lại; tới giờ ca kế thì vào ca kế")
+def _vao_lai():
+	la("ra ăn trưa rồi quay lại", _viec([_r("07:58", "12:00")], "12:40"), ("vao_lai", "L1", None))
+	la("ra ca rồi vào lại làm thêm", _viec([_r("07:58", "17:02")], "17:10"), ("vao_lai", "L1", None))
+	la("đúng 2 giờ, rồi quá", [_viec([_r("07:58", "17:02")], x)[0] for x in ("19:02", "19:03")], ["vao_lai", "phat_sinh"])
+	la("giờ đã sửa, tăng ca đã gửi", [_viec([_r("07:58", "17:02", **k)], "17:10")[0] for k in ({"sua_ra": _t("17:00")}, {"co_tc": 1})], ["phat_sinh"] * 2)
+	la("ca kế đang mở", _viec([_r("07:58", "17:02"), _r(name="L2", gio_vao="18:00", gio_ra="22:00")], "17:30"), ("vao", "L2", None))
+	la("đang nghỉ thì nút là Vào lại", cc.nut_cham([_r("07:58", nghi_tu=_t("12:00"))], _t("12:30"), _cd())["chu"], "Vào lại")
+	la("nghỉ mà hết ca mới bấm thì là Ra ca", _viec([_r("07:58", nghi_tu=_t("12:00"))], "17:05"), ("ra", "L1", None))
+
+
+@ca("v1018 phút vắng: trong giờ ca chỉ trừ phần quá 30 phút (hay quá phút nghỉ khai ở ca); sau giờ hết ca thì trừ vào giờ làm thêm, không trừ vào giờ công")
+def _phut_vang():
+	def sau(r, bg):
+		return D(dict(r, **cc.mo_lai(r, _t(bg))))
+
+	def gio(r):
+		return cc.tinh_ca(r, _cd(), _t("16 09:00"))["gio"]
+	a = sau(_r("08:00", "12:00"), "12:30")
+	la("mở lại", (a.ra_luc, a.nghi_phut, a.nghi_sau, str(a.ra_truoc)), (None, 30, 0, _t("12:00")))
+	la("nghỉ 30 phút không trừ, 50 phút trừ 20", [round(gio(D(x, ra_luc=_t("17:00"))), 2) for x in (a, sau(_r("08:00", "12:00"), "12:50"))], [9.0, 8.67])
+	la("ca khai nghỉ 60 phút: vắng 60 không trừ thêm", gio(D(sau(_r("08:00", "12:00", nghi_giua=60), "13:00"), ra_luc=_t("17:00"))), 8.0)
+	b = sau(_r("08:00", "17:00"), "17:20")
+	la("vắng sau ca", (b.nghi_phut, b.nghi_sau), (0, 20))
+	b = D(b, ra_luc=_t("19:20"))
+	la("làm thêm trừ 20 phút, giờ công đủ", (tc.phut_o_lai(b, _cd()), gio(b)), (120, 9.0))
+	c = sau(_r("08:00", nghi_tu=_t("16:50")), "17:15")
+	la("nghỉ vắt qua giờ hết ca", (c.nghi_tu, c.nghi_phut, c.nghi_sau), (None, 10, 15))
+
+
+@ca("v1018 không để 0 công im lặng: vào lại rồi quên ra thì tính tới lần ra trước; nghỉ mà không quay lại thì tính tới lúc nghỉ; chưa từng ra thì vẫn Quên chấm ra")
+def _du_phong():
+	def t(r):
+		x = cc.tinh_ca(r, _cd(), _t("16 09:00"))
+		return x["k"], x["gio"]
+	la("lần ra trước", t(_r("08:00", ra_truoc=_t("17:02"))), ("dung_gio", 9.0))
+	la("nghỉ không quay lại", t(_r("08:00", nghi_tu=_t("12:00"))), ("ve_som", 4.0))
+	la("chưa từng ra", t(_r("08:00"))[0], "quen_ra")
+
+
+@ca("v1018 đến quá sớm: Ca phát sinh đóng lại ở giờ vào ca, không còn giờ ảo tới 23:59; quên bấm lúc vào ca thì lượt về đóng cả hai")
+def _gio_ao():
+	ps = _r("05:30", name="P1", phat_sinh=1, gio_vao="05:30", gio_ra="23:59", ten_ca="Ca phát sinh")
+	ds = [ps, _r()]
+	la("chưa tới giờ ca: vẫn đang phát sinh", _viec(ds, "06:30"), ("ra", "P1", None))
+	la("tới giờ ca: vào ca chính", _viec(ds, "07:55"), ("vao", "L1", "P1"))
+	la("lúc về: ca chính là ca được ra", _viec(ds, "17:05"), ("ra", "P1", "L1"))
+
+
+@ca("v1018 câu hỏi trước khi ghi: số phút còn lại của ca, nửa ca đã qua mà chưa có giờ vào; ca phát sinh và người đang nghỉ thì không hỏi")
+def _cau_hoi():
+	def hoi(ds, x, **k):
+		cd = _cd(**k)
+		h = ch.cau_hoi(cc.nut_cham(ds, _t(x), cd), ds, _t(x), cd)
+		return h and (h["k"], h.get("con", h.get("sau")), h.get("tc"))
+	la("đang làm", [hoi([_r("07:58")], x) for x in ("12:00", "17:00", "20:05")], [("ra", 300, 1), ("ra", 0, 1), ("ra", -185, 1)])
+	la("tăng ca tắt", hoi([_r("07:58")], "17:30", tang_ca=0), ("ra", -30, 0))
+	la("đầu ca, quá nửa ca", [hoi([_r()], x) for x in ("08:10", "16:55")], [("vao", 260, None), ("vao", -265, None)])
+	la("hết ca mới bấm lần đầu", hoi([_r()], "17:10"), ("vao", 0, None))
+	la("đang nghỉ, không có ca", [hoi([_r("07:58", nghi_tu=_t("12:00"))], "12:10"), hoi([], "09:00")], [None, None])
+	la("nghỉ được: trong ca; hết ca hay phát sinh thì không", [ch.nghi_duoc(r, _t(x)) for r, x in ((_r("08:00"), "12:00"), (_r("08:00"), "17:00"), (_r("08:00", phat_sinh=1), "12:00"))], [True, False, False])
+
+
+@ca("v1018 quên bấm: thẻ hỏi đúng đầu thiếu sau khi hết cửa sổ; giờ có bằng chứng ghi ngay, giờ khác chờ duyệt; giờ chưa tới, trước giờ vào hay ca đã đủ giờ bị chặn")
+def _quen():
+	r = _r("08:00")
+	la("đang trong cửa sổ, hết cửa sổ", [ch.thieu_dau(r, _cd(), _t(x)) for x in ("23:00", "16 03:01")], ["", "ra"])
+	la("thiếu giờ vào", ch.thieu_dau(_r(None, "17:00"), _cd(), _t("17:30")), "vao")
+	la("đã sửa đủ, ca nháp", [ch.thieu_dau(x, _cd(), _t("16 09:00")) for x in (_r("08:00", sua_ra=_t("17:00")), _r("08:00", trang_thai=cc.NHAP))], ["", ""])
+	la("gợi ý", [(x["gio"], x["ngay"]) for x in ch.goi_y(D(r, ra_truoc=_t("17:02")), "ra", cc.luc(_t("18:25")))], [("18:25", 1), ("17:02", 1), ("17:00", 0)])
+	la("ca phát sinh không gợi ý 23:59", ch.goi_y(D(r, phat_sinh=1, gio_ra="23:59"), "ra", None), [])
+	bg = cc.luc(_t("16 09:00"))
+
+	def loi(x, dau="ra", r=r, bg=bg):
+		return ch.loi_bu(r, dau, cc.luc(_t(x)) if x else None, bg, _cd())
+	la("được", loi("17:30"), "")
+	dung("chưa tới", "chưa tới" in loi("16 10:00"))
+	dung("trước giờ vào", "sau giờ vào ca 08:00" in loi("07:00"))
+	dung("không phải giờ", "06:00" in loi(None))
+	dung("đã đủ giờ", "đủ giờ" in loi("17:30", r=_r("08:00", "17:00")) and "đủ giờ" in loi("08:00", "vao", _r("08:00", "17:00")))
+	dung("ca đang làm chưa hết giờ", "Bấm Ra ca khi về" in loi("11:00", bg=cc.luc(_t("12:00"))))
+	la("giờ đến", (loi("08:00", "vao", _r(None, "17:00")), "trước giờ ra ca" in loi("17:30", "vao", _r(None, "17:00"))), ("", True))
+
+
+@ca("v1018 bổ sung công chỉ ghi ngày: ngày đó có đúng một ca đang thiếu giờ này thì điền vào ca ấy; ca đã đủ giờ hay hai ca cùng thiếu thì không đoán")
+def _khop_ngay():
+	def k(ds, **du):
+		r = ch.khop_ngay(ds, du)
+		return r and r.name
+	la("thiếu ra", k([_r("08:00")], gio_ra="17:00"), "L1")
+	la("trống cả hai, giờ khai chồng khung ca", k([_r()], gio_vao="08:05", gio_ra="17:00"), "L1")
+	la("giờ khai ngoài khung ca", k([_r()], gio_vao="18:00", gio_ra="21:00"), None)
+	la("đủ giờ, hai ca cùng thiếu, khai thiếu đầu", [k([_r("08:00", "17:00")], gio_ra="18:00"), k([_r("08:00"), _r("18:00", name="L2")], gio_ra="17:00"), k([_r()], gio_ra="17:00")], [None] * 3)
+
+
+DIEM = [{"ma": "D1", "ten": "Điểm Mẫu", "ip": ["203.0.113.5"], "vi_do": 10.0, "kinh_do": 106.0, "ban_kinh": 100, "hoat_dong": 1, "phu_trach": ""}]
+DY = {"anh": 1, "vi_tri": 1, "thiet_bi": 1}
+
+
+@ca("v1018 QT-33: chỉ bộ phận bật 4G mới chấm bằng 4G được; Vào ca phải định vị ở điểm làm, Ra ca ở đâu cũng được, không có định vị thì chờ duyệt; bộ phận khác vẫn chỉ Wifi")
+def _bon_g():
+	cd = _cd(kiem="wifi", ngoai_vi_tri_cho_duyet=1, bo_phan={"GH": {"cham_4g": 1}, "BEP": {}})
+
+	def xet(bp, viec, vd=None, kd=None, ip="198.51.100.9", dy=DY, tb="dung", cd=cd):
+		k = cc.kiem_dieu_kien(cd, DIEM, ip, vd, kd, tb, dy, cc.kieu_4g(cd, bp, viec))
+		return k["cho_duyet"], k["dk"][0]["chu"], k["diem"]
+	la("giao hàng ra ca ở xa", xet("GH", "ra", 10.5, 106.5), (0, "4G có định vị", ""))
+	la("giao hàng vào ca: ở điểm, ở xa", [xet("GH", "vao", *x)[0] for x in ((10.0002, 106.0), (10.5, 106.5))], [0, 1])
+	la("vào ca phát sinh cũng phải ở điểm", xet("GH", "phat_sinh", 10.5, 106.5)[0], 1)
+	la("không có định vị", [xet("GH", v)[0] for v in ("ra", "vao")], [1, 1])
+	la("tắt đồng ý ghi vị trí", xet("GH", "ra", None, None, dy=dict(DY, vi_tri=0))[0], 1)
+	la("Wifi tiệm vẫn như cũ", xet("GH", "vao", ip="203.0.113.5"), (0, "Wifi công ty", "D1"))
+	la("bộ phận khác, bộ phận chưa khai", [xet(b, "ra", 10.0, 106.0)[:2] for b in ("BEP", "LA")], [(1, "Wifi công ty")] * 2)
+	dung("điện thoại lạ vẫn chặn", cc.kiem_dieu_kien(cd, DIEM, "x", 10.0, 106.0, "moi", DY, "khac")["chan"])
+	hai = dict(cd, kiem="wifi_dinh_vi")
+	la("Wifi + Định vị giữ luật cũ, câu cũ", cc.kiem_dieu_kien(hai, DIEM, "x", 10.5, 106.5, "dung", DY, "khac")["dk"][0], {"k": "wifi", "ok": 0, "chu": "Wifi công ty", "cach": cc.CAU_MANG_LECH})
+	dk = cc.dk_luc_mo_man(cc.kiem_dieu_kien(cd, DIEM, "x", None, None, "dung", DY, "khac")["dk"])
+	la("mở màn chưa đo thì xám, không đỏ", (dk[0]["ok"], dk[0]["cach"]), (None, ""))
+	chat = cc.kiem_dieu_kien(dict(cd, ngoai_vi_tri_cho_duyet=0), DIEM, "x", None, None, "dung", DY, "khac")["chan"]
+	la("tắt chờ duyệt: lúc bấm vẫn chặn, lúc mở màn thì chưa", (chat, cc.chan_luc_mo_man(chat, "dung")["chan"]), (cc.CAU_4G_VT, ""))
+
+
+@ca("v1018 Cài đặt bộ phận: ô Chấm công bằng 4G lưu được, lưu màn khác không gửi ô này thì giữ nguyên, bộ phận mới mặc định tắt")
+def _cai_dat():
+	cu = cc.lay_cai_dat({"bo_phan": {"GH": {"phu_trach": [], "toi_da": 1, "cham_4g": 1}}})
+	loi, moi = cc.kiem_cai_dat({"bo_phan": {"GH": {"phu_trach": [], "toi_da": 1}, "BEP": {"phu_trach": [], "toi_da": 1}}}, cu)
+	la("không lỗi", loi or "", "")
+	la("giữ và mặc định", [moi["bo_phan"][x]["cham_4g"] for x in ("GH", "BEP")], [1, 0])
+	loi, moi = cc.kiem_cai_dat({"bo_phan": {"GH": {"phu_trach": [], "toi_da": 1, "cham_4g": 0}}}, cu)
+	la("tắt được", moi["bo_phan"]["GH"]["cham_4g"], 0)
+
+
+@ca("v1018 cổng chặn: mạng 4G của nhân viên giao hàng không bao giờ thành gợi ý Thêm mạng này; lượt chưa bấm Vào lại không được tự duyệt dù đúng Wifi")
+def _cong():
+	ds = [{"nhan_vien": "E%d" % i, "ip": "198.51.100.9", "vi_do": 10.0, "kinh_do": 106.0, "luc": _t("08:0%d" % i), "dieu_kien": '[{"k": "wifi", "chu": "%s"}]' % chu}
+		for i in range(6) for chu in (cc.CHU_4G,)]
+	la("bỏ mạng, giữ định vị", {(x["ip"], x["vi_do"]) for x in cc.bo_mang_4g(ds)}, {("", 10.0)})
+	khac = [dict(x, dieu_kien='[{"k": "wifi", "chu": "Wifi công ty"}]') for x in ds]
+	la("lượt thường thì vẫn gợi ý, lượt 4G thì không", [len([g for g in cc.soat_diem(DIEM, cc.bo_mang_4g(x)) if g["loai"] == "mang_moi"]) for x in (khac, ds)], [1, 0])
+	cd = _cd(kiem="wifi", chup_anh=0, chi_thiet_bi=1, ngoai_vi_tri_cho_duyet=1)
+	lt = {"ip": "203.0.113.5", "vi_do": 0, "kinh_do": 0, "ly_do_xac_nhan": "không đúng Wifi công ty"}
+	dung("đơn mạng thì tự duyệt", td.xet(cd, DIEM, lt, "dung", False))
+	la("chưa bấm Vào lại thì người duyệt", td.xet(cd, DIEM, dict(lt, ly_do_xac_nhan="nghỉ giữa ca từ 12:00, " + cc.CHUA_VAO_LAI), "dung", False), "")

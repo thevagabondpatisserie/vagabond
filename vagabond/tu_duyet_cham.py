@@ -44,7 +44,8 @@ def xet(cd, diem_ds, luot, tb_tt, may_chung):
 	"""THUẦN: lượt chờ xác nhận này hệ thống tự duyệt được không. diem_ds: các điểm được chấm của ca.
 	tb_tt: tình trạng hiện tại của điện thoại đã chấm. may_chung: điện thoại đó còn chấm cho người khác.
 	Trả câu lý do duyệt (ghi vào đơn), hoặc "" là để người duyệt."""
-	if may_chung or "không đồng ý" in (luot.get("ly_do_xac_nhan") or ""):
+	ld = luot.get("ly_do_xac_nhan") or ""
+	if may_chung or "không đồng ý" in ld or cc.CHUA_VAO_LAI in ld:
 		return ""
 	if cd["chup_anh"] and not luot.get("anh"):
 		return ""

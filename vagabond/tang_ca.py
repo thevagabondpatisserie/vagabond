@@ -30,13 +30,14 @@ LE_THEO_NAM = {
 	2027: tuple(("02-0%d" % d, "Tết Nguyên đán") for d in range(4, 9)) + (("04-16", "Giỗ Tổ Hùng Vương"), ("09-03", "Quốc khánh")),
 }
 SO_NGAY_HOI = 7
+CA_DAI_PHUT = 240      # làm thêm quá chừng này trong một ngày thì thẻ duyệt nhắc
 
 
 # ------------------------------------------------------------- thuần
 
 def phut_o_lai(r, cd):
 	"""THUẦN: số phút ở lại sau giờ hết ca, theo giờ đang dùng để tính công (giờ sửa nếu có). Ca phát sinh không
-	có giờ hết ca nên không có tăng ca. Mỗi ca tối đa cc.TC_CA_PHUT."""
+	có giờ hết ca nên không có tăng ca. Mỗi ca tối đa cc.TC_CA_PHUT. Phút vắng sau giờ hết ca (nghi_sau) không tính."""
 	if int(r.get("phat_sinh") or 0):
 		return 0
 	_bd, kt = cc.khung_ca(r.get("ngay"), r.get("gio_vao"), r.get("gio_ra"))
@@ -46,7 +47,7 @@ def phut_o_lai(r, cd):
 	tu = max(kt, vao)  # vào sau giờ hết ca thì chỉ tính từ lúc vào (Codex 955)
 	if ra <= tu:
 		return 0
-	return min(cc.TC_CA_PHUT, int((ra - tu).total_seconds() // 60))
+	return min(cc.TC_CA_PHUT, max(0, int((ra - tu).total_seconds() // 60) - int(r.get("nghi_sau") or 0)))
 
 
 def lam_tron(phut):
@@ -201,8 +202,12 @@ def _ca_cua_toi(ma):
 @frappe.whitelist(methods=["POST"])
 def gui(lich_ca=None, so_phut=None, ly_do=None):
 	"""Nhân viên gửi tăng ca của một ca đã chấm ra trễ. Khoá người rồi mới cộng giờ tháng, giờ năm."""
+	return _gui(*_ca_cua_toi(lich_ca), so_phut, ly_do)
+
+
+def _gui(hs, cd, r, so_phut, ly_do):
+	"""Một đường ghi cho nút Gửi tăng ca và cho câu "tôi làm thêm" lúc Ra ca. Người đã được khoá."""
 	from vagabond import yeu_cau_ns as yc
-	hs, cd, r = _ca_cua_toi(lich_ca)
 	if _ky_khoa(r.ngay):
 		frappe.throw("Kỳ công của tháng này đã khoá. Hỏi Kế toán.")
 	if frappe.db.sql("select name from `tab" + yc.DT + "` where lich_ca=%s and loai=%s and trang_thai not in %s for update", (r.name, LOAI, (yc.DA_HUY, yc.TU_CHOI))):
@@ -260,5 +265,6 @@ def thong_tin_duyet(r):
 	"""(dòng phụ, cảnh báo) trên thẻ duyệt."""
 	thang, _nam = _da_dung(r.nhan_vien, r.ngay, bo=r.name, cho=False)
 	cap = cap_duyet(thang, r.so_phut)
-	return "tháng này đã duyệt %s" % chu_phut(thang), ("" if cap == 1 else "Duyệt thêm là quá %d giờ trong tháng%s." % (
+	dai = "" if int(r.so_phut or 0) <= CA_DAI_PHUT else "Làm thêm quá 4 giờ trong một ngày, nên xếp thêm người."
+	return "tháng này đã duyệt %s" % chu_phut(thang), (dai if cap == 1 else "Duyệt thêm là quá %d giờ trong tháng%s." % (
 		PHU_TRACH_GIO if cap else THANG_GIO, ", cần Kế toán duyệt" if cap else ", không duyệt được"))

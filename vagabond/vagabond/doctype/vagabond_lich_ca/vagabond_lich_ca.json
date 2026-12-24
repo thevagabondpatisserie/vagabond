@@ -40,7 +40,11 @@
   "nhuong_tu_ten",
   "chu_ca",
   "khong_tc",
-  "da_xem"
+  "da_xem",
+  "nghi_tu",
+  "ra_truoc",
+  "nghi_phut",
+  "nghi_sau"
  ],
  "fields": [
   {
@@ -249,10 +253,38 @@
    "label": "Nhân viên đã xem",
    "no_copy": 1,
    "read_only": 1
+  },
+  {
+   "fieldname": "nghi_tu",
+   "fieldtype": "Datetime",
+   "label": "Đang nghỉ giữa ca từ",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "ra_truoc",
+   "fieldtype": "Datetime",
+   "label": "Lần ra trước khi vào lại",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "nghi_phut",
+   "fieldtype": "Int",
+   "label": "Đã nghỉ giữa ca (phút)",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "nghi_sau",
+   "fieldtype": "Int",
+   "label": "Vắng sau giờ hết ca (phút)",
+   "read_only": 1,
+   "no_copy": 1
   }
  ],
  "links": [],
- "modified": "2026-12-24 08:00:00.000000",
+ "modified": "2026-12-24 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Lich Ca",
