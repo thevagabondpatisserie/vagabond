@@ -937,7 +937,7 @@ def _khi_tu_choi(doc):
 		ma = frappe.db.get_value(hs_m.DT, {"nhan_vien": doc.nhan_vien}, "name")
 		frappe.db.set_value(hs_m.DT, ma, "anh_dang_ky_tt", "Từ chối", update_modified=False)
 	elif doc.loai == "xac_nhan":
-		lt = frappe.db.get_value(cc.DT_LUOT, doc.luot_cham, ["loai"], as_dict=True)
+		lt = frappe.db.get_value(cc.DT_LUOT, doc.luot_cham, ["loai", "luc"], as_dict=True)
 		loai = lt.loai if lt else ""
 		frappe.db.set_value(cc.DT_LUOT, doc.luot_cham, "cho_xac_nhan", 0, update_modified=False)
 		gt = {"vao_luc" if loai == "Vào ca" else "ra_luc": None}
@@ -945,7 +945,7 @@ def _khi_tu_choi(doc):
 			gt = {}
 		elif loai == cc.VAO_LAI:
 			# Bỏ lượt Vào lại thì ca tính tới lần ra trước đó, không xoá giờ vào.
-			gt = {"ra_luc": frappe.db.get_value(cc.DT_LICH, doc.lich_ca, "ra_truoc")}
+			gt = cc.bo_vao_lai(frappe.db.get_value(cc.DT_LICH, doc.lich_ca, ["ra_truoc", "vang"], as_dict=True), lt.luc)
 		cc._ghi_dong(doc.lich_ca, dict(gt, cho_xac_nhan=0))
 
 

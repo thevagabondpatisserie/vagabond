@@ -22,7 +22,7 @@ from vagabond.khung.kiem_that.thu_tang_ca_957 import _loi, _thu_hai
 
 WIFI, BON_G = "203.0.113.77", "198.51.100.77"
 DY = {"anh": 0, "vi_tri": 1, "thiet_bi": 1, "phien_ban": cc.PHIEN_BAN_DONG_Y}
-O_LICH = ["vao_luc", "ra_luc", "nghi_tu", "nghi_phut", "nghi_sau", "ra_truoc", "khong_tc", "cho_xac_nhan"]
+O_LICH = ["vao_luc", "ra_luc", "nghi_tu", "vang", "ra_truoc", "khong_tc", "cho_xac_nhan"]
 
 
 @contextlib.contextmanager
@@ -104,7 +104,7 @@ def _vao_lai():
 		h.bam(0, "14:32")
 		r = h.bam(0, "14:40")
 		x = h.doc(a)
-		la("vào lại đúng ca", (r["loai"], r["lich_ca"], x.ra_luc, x.nghi_phut, x.nghi_sau, _gio(x.ra_truoc)), (cc.VAO_LAI, a, None, 0, 8, "14:32"))
+		la("vào lại đúng ca", (r["loai"], r["lich_ca"], x.ra_luc, [(_gio(p), _gio(q)) for p, q in cc.ds_vang(x)], _gio(x.ra_truoc)), (cc.VAO_LAI, a, None, [("14:32", "14:40")], "14:32"))
 		la("quên Ra ca sau đó: vẫn đủ công", (h.tinh(a)["k"], h.tinh(a)["cong"]), ("dung_gio", 1.0))
 		h.bam(0, "16:38", "lam_them")
 		la("làm thêm trừ 8 phút vắng: 120 phút", [x.so_phut for x in h.don(a, "tang_ca")], [120])
@@ -112,7 +112,7 @@ def _vao_lai():
 		la("bấm Nghỉ giữa ca", (h.bam(1, "10:00", "nghi")["loai"], _gio(h.doc(b).nghi_tu), h.doc(b).ra_luc), (cc.NGHI_GIUA, "10:00", None))
 		la("vào lại", h.bam(1, "11:00")["loai"], cc.VAO_LAI)
 		h.bam(1, "14:30")
-		la("ca khai nghỉ 30, vắng 60: trừ thêm 30 phút", (h.doc(b).nghi_phut, h.tinh(b)["gio"]), (60, 7.5))
+		la("ca khai nghỉ 30, vắng 60: trừ thêm 30 phút", h.tinh(b)["gio"], 7.5)
 		la("không có Ca phát sinh nào", frappe.db.count(cc.DT_LICH, {"nhan_vien": h.nv[0], "phat_sinh": 1}), 0)
 
 
@@ -130,6 +130,18 @@ def _nghi_khong_vao():
 		doc = frappe.get_doc(yc.DT, d[0].name)
 		yc._khi_tu_choi(doc)
 		la("từ chối: về sớm lúc 10:00", (h.tinh(a)["k"], h.tinh(a)["gio"]), ("ve_som", 3.5))
+
+
+@ca("v1018 thật (Codex 996): từ chối lượt Vào lại thì ca tính đúng tới lúc ra trước đó, không trừ khoảng vắng nằm sau giờ ra")
+def _tu_choi_vao_lai():
+	with _dung() as h:
+		a = h.xep(0)
+		h.bam(0, "06:00")
+		h.bam(0, "10:00", "nghi")
+		h.ip = BON_G
+		la("vào lại bằng mạng lạ: chờ duyệt", h.bam(0, "11:00")["cho_xac_nhan"], 1)
+		yc._khi_tu_choi(frappe.get_doc(yc.DT, h.don(a, "xac_nhan")[0].name))
+		la("ra 10:00, 4 giờ trừ 30 phút nghỉ khai", (_gio(h.doc(a).ra_luc), h.tinh(a)["gio"]), ("10:00", 3.5))
 
 
 @ca("v1018 thật: đến quá sớm rồi vào ca: Ca phát sinh đóng ở giờ vào ca, hết giờ ảo 23:59; lúc đến quên bấm thì lượt về là Ra ca")

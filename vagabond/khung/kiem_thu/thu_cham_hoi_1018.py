@@ -28,6 +28,10 @@ def _t(x):
 	return "2026-12-%s:00" % (x if " " in x else "15 " + x) if x else None
 
 
+def _v(*ds):
+	return cc._chuoi_vang([(cc.luc(_t(a)), cc.luc(_t(b))) for a, b in ds])
+
+
 def _viec(ds, x, **k):
 	v, r, p = cc.chon_ca_cham(ds, _t(x), _cd(**k))
 	return v, r and r["name"], p and p["name"]
@@ -60,16 +64,18 @@ def _phut_vang():
 
 	def gio(r):
 		return cc.tinh_ca(r, _cd(), _t("16 09:00"))["gio"]
+	def vang(r):
+		return cc.phut_vang(r, cc.luc(_t("08:00")), cc.luc(_t("17:00"))), cc.phut_vang(r, cc.luc(_t("17:00")), cc.luc(_t("23:00")))
 	a = sau(_r("08:00", "12:00"), "12:30")
-	la("mở lại", (a.ra_luc, a.nghi_phut, a.nghi_sau, str(a.ra_truoc)), (None, 30, 0, _t("12:00")))
+	la("mở lại", (a.ra_luc, vang(a), str(a.ra_truoc)), (None, (30, 0), _t("12:00")))
 	la("nghỉ 30 phút không trừ, 50 phút trừ 20", [round(gio(D(x, ra_luc=_t("17:00"))), 2) for x in (a, sau(_r("08:00", "12:00"), "12:50"))], [9.0, 8.67])
 	la("ca khai nghỉ 60 phút: vắng 60 không trừ thêm", gio(D(sau(_r("08:00", "12:00", nghi_giua=60), "13:00"), ra_luc=_t("17:00"))), 8.0)
 	b = sau(_r("08:00", "17:00"), "17:20")
-	la("vắng sau ca", (b.nghi_phut, b.nghi_sau), (0, 20))
+	la("vắng sau ca", vang(b), (0, 20))
 	b = D(b, ra_luc=_t("19:20"))
 	la("làm thêm trừ 20 phút, giờ công đủ", (tc.phut_o_lai(b, _cd()), gio(b)), (120, 9.0))
 	c = sau(_r("08:00", nghi_tu=_t("16:50")), "17:15")
-	la("nghỉ vắt qua giờ hết ca", (c.nghi_tu, c.nghi_phut, c.nghi_sau), (None, 10, 15))
+	la("nghỉ vắt qua giờ hết ca", (c.nghi_tu, vang(c)), (None, (10, 15)))
 
 
 @ca("v1018 không để 0 công im lặng: vào lại rồi quên ra thì tính tới lần ra trước; nghỉ mà không quay lại thì tính tới lúc nghỉ; chưa từng ra thì vẫn Quên chấm ra")
@@ -80,6 +86,28 @@ def _du_phong():
 	la("lần ra trước", t(_r("08:00", ra_truoc=_t("17:02"))), ("dung_gio", 9.0))
 	la("nghỉ không quay lại", t(_r("08:00", nghi_tu=_t("12:00"))), ("ve_som", 4.0))
 	la("chưa từng ra", t(_r("08:00"))[0], "quen_ra")
+	# Codex 996: khoảng vắng TRƯỚC giờ ra dự phòng vẫn trừ, khoảng vắng SAU giờ ra thì không bao giờ trừ.
+	hai = _r("08:00", nghi_tu=_t("16:00"), vang=_v(("10:00", "11:00")))
+	la("nghỉ 60 phút rồi nghỉ tiếp không quay lại: 8 giờ trừ 30 phút", t(hai)[1], 7.5)
+	quen = _r("08:00", ra_truoc=_t("12:00"), vang=_v(("12:00", "13:00")))
+	la("vào lại rồi quên ra: khoảng vắng nằm sau giờ ra", t(quen)[1], 4.0)
+	la("chọn đúng giờ lần bấm trước cũng vậy", t(D(quen, sua_ra=_t("12:00")))[1], 4.0)
+	tre = _r("08:00", ra_truoc=_t("18:00"), vang=_v(("18:00", "19:00")))
+	la("giờ làm thêm cũng không trừ phần vắng sau giờ ra", [tc.phut_o_lai(D(tre, sua_ra=_t(x)), _cd()) for x in ("18:00", "18:30", "20:00")], [60, 60, 120])
+
+
+@ca("v1018 quản lý từ chối lượt Vào lại: ca kết thúc ở lần ra trước lượt đó; đã vào lại lần sau thì vắng liền tới lần ấy, không mất giờ làm sau")
+def _tu_choi_vao_lai():
+	r = _r("08:00", ra_truoc=_t("15:00"), vang=_v(("10:00", "10:50"), ("12:00", "13:00"), ("15:00", "15:30")))
+
+	def bo(x):
+		s = D(dict(r, **cc.bo_vao_lai(r, _t(x))))
+		return str(s.ra_luc)[11:16], len(cc.ds_vang(s)), round(cc.tinh_ca(s, _cd(), _t("16 09:00"))["gio"], 2)
+	la("lượt cuối: ca hết lúc 15:00", bo("15:30"), ("15:00", 2, 5.67))
+	r["ra_luc"] = _t("17:00")
+	la("lượt giữa, đã vào lại lần sau: vắng liền 12:00 tới 15:30, giờ ra giữ nguyên", bo("13:00"), ("17:00", 2, 5.17))
+	la("lượt đầu: vắng liền 10:00 tới 13:00", bo("10:50"), ("17:00", 2, 6.0))
+	la("không thấy khoảng khớp thì dùng lần ra trước", str(cc.bo_vao_lai(_r("08:00", ra_truoc=_t("12:00")), _t("13:00"))["ra_luc"]), _t("12:00"))
 
 
 @ca("v1018 đến quá sớm: Ca phát sinh đóng lại ở giờ vào ca, không còn giờ ảo tới 23:59; quên bấm lúc vào ca thì lượt về đóng cả hai")
@@ -133,6 +161,8 @@ def _khop_ngay():
 		return r and r.name
 	la("thiếu ra", k([_r("08:00")], gio_ra="17:00"), "L1")
 	la("trống cả hai, giờ khai chồng khung ca", k([_r()], gio_vao="08:05", gio_ra="17:00"), "L1")
+	la("ca có giờ vào 08:00: việc riêng buổi tối không ghép, khai lại cả ca thì ghép (Codex 996)", [k([_r("08:00")], gio_vao=v, gio_ra=x) for v, x in (("18:00", "21:00"), ("08:05", "17:30"))], [None, "L1"])
+	la("ca thiếu giờ vào cũng vậy", [k([_r(None, "17:00")], gio_vao=v, gio_ra=x) for v, x in (("18:00", "21:00"), ("08:00", "17:10"))], [None, "L1"])
 	la("giờ khai ngoài khung ca", k([_r()], gio_vao="18:00", gio_ra="21:00"), None)
 	la("đủ giờ, hai ca cùng thiếu, khai thiếu đầu", [k([_r("08:00", "17:00")], gio_ra="18:00"), k([_r("08:00"), _r("18:00", name="L2")], gio_ra="17:00"), k([_r()], gio_ra="17:00")], [None] * 3)
 

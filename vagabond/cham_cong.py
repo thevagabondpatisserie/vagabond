@@ -994,10 +994,24 @@ def ra_muon_nhat(r, cd):
 NGHI_KHONG_TRU = 30
 
 
-def nghi_tru(r):
-	"""THUẦN: số phút nghỉ trừ khỏi giờ công: phút nghỉ khai ở ca, cộng phần nghỉ có bấm nút dài hơn mức được nghỉ."""
+def ds_vang(r):
+	"""THUẦN: các khoảng đã vắng của ca [(từ, tới)], ghi lúc Vào lại. Nguồn duy nhất về phút nghỉ, phút vắng."""
+	try:
+		return [(luc(a), luc(b)) for a, b in json.loads(r.get("vang") or "[]")]
+	except (ValueError, TypeError):
+		return []
+
+
+def phut_vang(r, tu, den):
+	"""THUẦN: tổng số phút vắng nằm trong khoảng tu tới den. Phần vắng sau giờ ra không bao giờ bị trừ (Codex 996)."""
+	return int(sum(max(0, (min(b, den) - max(a, tu)).total_seconds()) for a, b in ds_vang(r)) // 60)
+
+
+def nghi_tru(r, vao, ra):
+	"""THUẦN: số phút nghỉ trừ khỏi giờ công từ vao tới ra: phút nghỉ khai ở ca, cộng phần nghỉ có bấm nút dài hơn mức
+	được nghỉ."""
 	khai = int(r.get("nghi_giua") or 0)
-	return khai + max(0, int(r.get("nghi_phut") or 0) - max(khai, NGHI_KHONG_TRU))
+	return khai + max(0, phut_vang(r, vao, ra) - max(khai, NGHI_KHONG_TRU))
 
 
 def ra_du_phong(r):
@@ -1012,7 +1026,6 @@ def tinh_ca(r, cd, bay_gio, nghi_duyet=None, xin=None):
 	duyệt {"di_muon": n, "ve_som": n}.
 	Trả {k, chu, mau, muon, som, gio, cong}."""
 	xin = xin or {}
-	du_phong = False
 	bay_gio = luc(bay_gio)
 	if r.get("trang_thai") == HUY:
 		return _kq("huy", 0, 0, 0, 0)
@@ -1048,7 +1061,7 @@ def tinh_ca(r, cd, bay_gio, nghi_duyet=None, xin=None):
 			ra = kt
 		elif ra_du_phong(r) and ra_du_phong(r) > vao:
 			# v1018: đã có một giờ ra trước đó thì tính tới giờ ấy, không để cả ca 0 công.
-			ra, du_phong = ra_du_phong(r), True
+			ra = ra_du_phong(r)
 			som = max(0, int((kt - ra).total_seconds() // 60))
 		else:
 			return _kq("quen_ra", muon if muon > cho_muon else 0, 0, 0, 0)
@@ -1065,7 +1078,7 @@ def tinh_ca(r, cd, bay_gio, nghi_duyet=None, xin=None):
 	# Giờ công chỉ tính trong khung ca (vào sớm, ra trễ không cộng thêm). Tăng ca đã duyệt đi riêng: tang_ca.tinh.
 	tinh_vao = max(tinh_vao, bd)
 	tinh_ra = min(tinh_ra, kt)
-	gio = _gio(tinh_vao, tinh_ra, int(r.get("nghi_giua") or 0) if du_phong else nghi_tru(r))
+	gio = _gio(tinh_vao, tinh_ra, nghi_tru(r, tinh_vao, min(tinh_ra, ra)))
 	gio_ca = _gio(bd, kt, int(r.get("nghi_giua") or 0))
 	he_so = float(r.get("he_so") or 1)
 	cong = round(he_so * min(1.0, gio / gio_ca), 3) if gio_ca else 0
@@ -1238,14 +1251,28 @@ def ca_vua_ra(ds, bay_gio):
 
 
 def mo_lai(r, bay_gio):
-	"""THUẦN: các ô cần ghi khi Vào lại ca r. Phút vắng trong giờ ca và sau giờ hết ca để riêng: phần đầu trừ vào giờ
-	công (nghi_tru), phần sau trừ vào giờ làm thêm (tang_ca.phut_o_lai)."""
-	_bd, kt = khung_ca(r.get("ngay"), r.get("gio_vao"), r.get("gio_ra"))
+	"""THUẦN: các ô cần ghi khi Vào lại ca r. Khoảng vắng trong giờ ca trừ vào giờ công (nghi_tru), sau giờ hết ca trừ
+	vào giờ làm thêm (tang_ca.phut_o_lai)."""
 	bg, tu = luc(bay_gio), luc(r.get("nghi_tu")) or luc(r.get("ra_luc"))
-	trong = max(0, int((min(bg, kt) - min(tu, kt)).total_seconds() // 60))
-	sau = max(0, int((bg - max(tu, kt)).total_seconds() // 60))
-	return {"ra_luc": None, "nghi_tu": None, "ra_truoc": tu, "nghi_phut": int(r.get("nghi_phut") or 0) + trong,
-		"nghi_sau": int(r.get("nghi_sau") or 0) + sau, "khong_tc": 0}
+	return {"ra_luc": None, "nghi_tu": None, "ra_truoc": tu, "vang": _chuoi_vang(ds_vang(r) + [(tu, bg)]), "khong_tc": 0}
+
+
+def bo_vao_lai(r, luc_bam):
+	"""THUẦN: các ô cần ghi khi quản lý từ chối lượt Vào lại lúc luc_bam. Sau đó không vào lại lần nào nữa thì ca kết thúc
+	ở lần ra ngay trước lượt đó; đã có lần vào lại sau thì vắng liền tới lần đó, giờ ra giữ nguyên."""
+	x, ds = str(luc(luc_bam))[:19], ds_vang(r)
+	vt = next((i for i, (_a, b) in enumerate(ds) if str(b)[:19] == x), None)
+	if vt is None:
+		return {"ra_luc": luc(r.get("ra_truoc")), "nghi_tu": None}
+	if vt < len(ds) - 1:
+		ds[vt:vt + 2] = [(ds[vt][0], ds[vt + 1][1])]
+		return {"ra_truoc": ds[-1][0], "vang": _chuoi_vang(ds)}
+	ra = ds.pop()[0]
+	return {"ra_luc": ra, "nghi_tu": None, "ra_truoc": ds[-1][0] if ds else None, "vang": _chuoi_vang(ds)}
+
+
+def _chuoi_vang(ds):
+	return json.dumps([[str(a)[:19], str(b)[:19]] for a, b in ds])
 
 
 def ca_quen_vao(dong, bay_gio, cd):
@@ -1846,7 +1873,7 @@ def _ghi_nk_cd(cu, moi):
 F_LICH = ["name", "ngay", "nhan_vien", "ho_ten", "bo_phan", "diem", "ca", "ten_ca", "gio_vao", "gio_ra", "nghi_giua", "cho_muon",
 	"cho_som", "can_ra", "he_so", "loai_nv", "trang_thai", "phat_sinh", "vao_luc", "ra_luc", "sua_vao", "sua_ra", "ly_do_sua",
 	"nguoi_sua", "cho_xac_nhan", "ban_luu", "nhac_vao", "nhac_ra", "nhuong_luc", "nhuong_tu", "nhuong_tu_ten", "chu_ca", "khong_tc",
-	"nghi_tu", "ra_truoc", "nghi_phut", "nghi_sau"]
+	"nghi_tu", "ra_truoc", "vang"]
 
 
 def dong_lich(loc, chi_ma=None):

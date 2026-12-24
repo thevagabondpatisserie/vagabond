@@ -103,23 +103,32 @@ def loi_bu(r, dau, moc, bay_gio, cd):
 
 def khop_ngay(ds, du):
 	"""THUẦN: yêu cầu bổ sung công chỉ ghi ngày, không chọn ca: ngày đó có đúng một ca đang thiếu giờ này thì trả ca ấy.
-	Trước đây luôn thành một Ca phát sinh mới nằm cạnh ca trống (15/12, 18/12, 19/12/2026)."""
+	Trước đây luôn thành một Ca phát sinh mới nằm cạnh ca trống (15/12, 18/12, 19/12/2026). Giờ khai không khớp giờ đã
+	chấm của ca thì đó là việc khác, không ghép (Codex 996)."""
 	a, b = cc.phut(du.get("gio_vao")), cc.phut(du.get("gio_ra"))
 	hop = []
 	for r in ds:
 		if r.get("trang_thai") != cc.DA_GUI:
 			continue
-		vao, ra = r.get("vao_luc") or r.get("sua_vao"), r.get("ra_luc") or r.get("sua_ra")
+		vao, ra = cc.luc(r.get("sua_vao")) or cc.luc(r.get("vao_luc")), cc.luc(r.get("sua_ra")) or cc.luc(r.get("ra_luc"))
 		if vao and ra:
 			continue
-		if (vao and b is not None) or (ra and a is not None):
-			hop.append(r)
-		elif not vao and not ra and a is not None and b is not None:
+		x, z = cc.khung_ca(r.get("ngay"), du.get("gio_vao"), du.get("gio_ra")) if a is not None and b is not None else (None, None)
+		if vao:
+			khop = b is not None and (not x or _gan(x, vao))
+		elif ra:
+			khop = a is not None and (not x or _gan(z, ra))
+		else:
 			bd, kt = cc.khung_ca(r.get("ngay"), r.get("gio_vao"), r.get("gio_ra"))
-			x, z = cc.khung_ca(r.get("ngay"), du.get("gio_vao"), du.get("gio_ra"))
-			if bd and x and x < kt and z > bd:
-				hop.append(r)
+			khop = bool(bd and x and x < kt and z > bd)
+		if khop:
+			hop.append(r)
 	return hop[0] if len(hop) == 1 else None
+
+
+def _gan(a, b):
+	"""THUẦN: giờ khai cách giờ đã chấm không quá 60 phút."""
+	return abs((a - b).total_seconds()) <= 3600
 
 
 # ------------------------------------------------------------- đọc, ghi

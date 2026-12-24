@@ -37,7 +37,7 @@ CA_DAI_PHUT = 240      # làm thêm quá chừng này trong một ngày thì th�
 
 def phut_o_lai(r, cd):
 	"""THUẦN: số phút ở lại sau giờ hết ca, theo giờ đang dùng để tính công (giờ sửa nếu có). Ca phát sinh không
-	có giờ hết ca nên không có tăng ca. Mỗi ca tối đa cc.TC_CA_PHUT. Phút vắng sau giờ hết ca (nghi_sau) không tính."""
+	có giờ hết ca nên không có tăng ca. Mỗi ca tối đa cc.TC_CA_PHUT. Khoảng vắng sau giờ hết ca không tính."""
 	if int(r.get("phat_sinh") or 0):
 		return 0
 	_bd, kt = cc.khung_ca(r.get("ngay"), r.get("gio_vao"), r.get("gio_ra"))
@@ -47,7 +47,7 @@ def phut_o_lai(r, cd):
 	tu = max(kt, vao)  # vào sau giờ hết ca thì chỉ tính từ lúc vào (Codex 955)
 	if ra <= tu:
 		return 0
-	return min(cc.TC_CA_PHUT, max(0, int((ra - tu).total_seconds() // 60) - int(r.get("nghi_sau") or 0)))
+	return min(cc.TC_CA_PHUT, max(0, int((ra - tu).total_seconds() // 60) - cc.phut_vang(r, tu, ra)))
 
 
 def lam_tron(phut):

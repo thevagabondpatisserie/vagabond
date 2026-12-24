@@ -43,8 +43,7 @@
   "da_xem",
   "nghi_tu",
   "ra_truoc",
-  "nghi_phut",
-  "nghi_sau"
+  "vang"
  ],
  "fields": [
   {
@@ -269,16 +268,10 @@
    "no_copy": 1
   },
   {
-   "fieldname": "nghi_phut",
-   "fieldtype": "Int",
-   "label": "Đã nghỉ giữa ca (phút)",
-   "read_only": 1,
-   "no_copy": 1
-  },
-  {
-   "fieldname": "nghi_sau",
-   "fieldtype": "Int",
-   "label": "Vắng sau giờ hết ca (phút)",
+   "fieldname": "vang",
+   "fieldtype": "Small Text",
+   "label": "Các khoảng vắng giữa ca",
+   "description": "v1018: ghi lúc bấm Vào lại, mỗi khoảng từ lúc ra tới lúc vào lại.",
    "read_only": 1,
    "no_copy": 1
   }
