@@ -126,6 +126,9 @@ def _man_moi():
 	la("đủ các cách viết hàm màn", kiem("async function scrA() {}\nwindow.scrB = function () {}\nconst scrC = () => 1\n"
 		"const scrD = x => frame(x);\nlet scrE = async y => y;\nscrF = boc(taoDon);\n"), ([1, 2, 3, 4, 5, 6], 0))
 	la("gọi, so sánh, chú thích thì không phải định nghĩa", kiem("go(scrA);\nif (x === scrB) y();\nscrC == 1;\n// function scrD() {}\n/* scrE = 1 */\n"), ([], 0))
+	la("mã cũ trong chú thích nhiều dòng không phải màn", kiem("/* Ví dụ:\nfunction scrA() {}\n*/\nfunction scrB() {}\n"), ([4], 0))
+	la("dấu mở chú thích nằm trong chuỗi hay regex thì không nuốt màn phía sau",
+		kiem("var a = '/*';\nx.replace(/[`'\"/*]/g, '');\nvar b = c / 2;\nfunction scrA() {}\n"), ([4], 0))
 	la("sửa màn đang có thì không hỏi", kiem("function scrDon() {}\nfunction taoDon() {}\n"), ([], 0))
 	du = "/* Màn mới: đã so với scrTaoDon, anh Việt chọn 22/12/2026 */\n"
 	la("khai đủ thì qua, và liệt kê cho người rà", kiem(du + "function scrMoi() {}\n"), ([], 1))
@@ -147,6 +150,7 @@ def _man_moi():
 	nha = "  if (k === 'MOI') return go(scrMoi);\n"
 	la("màn có ô phân hệ mà khai màn con", [s for _, s, _ in CC.kiem_man_moi(nen, tep, CC.man_o_phan_he(nha))[0]], [2])
 	la("tin Zalo mở thẳng phiếu thì vẫn là màn con", CC.kiem_man_moi(nen, tep, CC.man_o_phan_he("if (l === 'moi') return go(scrMoi);"))[0], [])
+	la("ô phân hệ đã bỏ vào chú thích thì không tính", CC.man_o_phan_he("/*\n" + nha + "*/\n// " + nha), set())
 	la("trang www mới", [len(x) for x in CC.kiem_trang_moi({W + "a.html"}, {W + "a.html": "x", W + "b.html": "<p>x</p>",
 		W + "c.html": "<!-- Màn mới: đã so với a.html, anh Việt chọn 22/12/2026 -->",
 		W + "d.html": "<!-- Màn mới: đã so với khong-co.html, anh Việt chọn 22/12/2026 -->"})], [2, 1])
@@ -184,6 +188,15 @@ def _chu_da_nhac():
 		return [(s, c[:3]) for _, s, c in CC.tim_chu_da_nhac([(tep, i, c) for i, c in enumerate(chu.splitlines(), 1)], lambda _: chu)]
 	la("chú thích cuối dòng và nhiều dòng", ca_tep(J, "x(); // 'anh chị' là chữ cũ cần tránh\n/* a\n 'nhờ anh chị xem'\n*/\ny('Nhờ anh chị xem');\n"), [(5, "C12")])
 	la("chuỗi trải nhiều dòng", ca_tep(B, "const x = `<p>\n Cần thêm thì nhắn Zalo\n <!-- anh chị -->\n</p>`;\n"), [(2, "C13")])
+	la("chuỗi backtick lồng trong ${...}", ca_tep(B, "const h = `<div>${ok ? `Bấm đây` : `Nhắn Zalo`}</div>`;\n"), [(1, "C13")])
+	la("lồng ba tầng, có ngoặc nhọn, xuống dòng; đọc đúng số dòng và phần sau", ca_tep(B, "const h = `<b>${ds.map(x => {\n  return `<i>${x ? `Nhắn\\` Zalo` : 'Nhờ anh chị'}</i>`;\n"
+		"})}\n Chờ shipper</b>`;\n// 'Nhắn Zalo'\ny('Nhắn Zalo');\n"), [(2, "C12"), (4, "C12"), (6, "C13")])
+	cu = "\n// 'nhờ anh chị'\n"  # đọc lệch backtick thì chú thích này bị coi là chữ hiện ra
+	la("chữ sau ${...}, backtick có dấu thoát, ngoặc nhọn trong ${...}", [ca_tep(J, x + cu) for x in ("x = `<b>${a} Nhờ anh chị</b>`;", "x = `a \\` Nhờ anh chị`;",
+		"x = `<b>${f({a: 1}, /* 'anh chị' */ 2)}</b>`;")], [[(1, "C12")], [(1, "C12")], []])
+	la("backtick trong regex, dấu chia", [ca_tep(J, x + cu) for x in ("x.replace(/`/g, '');", "a = b / 2;")], [[], []])
+	la("dấu chia rồi chú thích trên cùng dòng", ca_tep(J, "a = b / 2; // 'nhờ anh chị'\n"), [])
+	la("mã trong ${...} không phải chữ hiện ra", ca_tep(J, "x = `<b>Giao: ${d.shipper /* 'anh chị' */}</b>`;\n"), [])
 	la("đường dẫn có // trong chuỗi không nuốt phần sau", ca_tep(J, "x('https://a.vn/b', 'Nhờ anh chị xem');\n"), [(1, "C12")])
 	la("HTML: bỏ chú thích, mã, tên lớp; giữ chữ và chuỗi trong script", ca_tep("vagabond/www/web_moi/banh.html",
 		"<!-- Không mời khách\n nhắn Zalo. -->\n<script>\nconst shipper = danhSach;\nbao('Chờ shipper tới');\n</script>\n<p class=\"shipper\">{{ shipper }}</p>\n<p>Nhắn Zalo</p>\n"),

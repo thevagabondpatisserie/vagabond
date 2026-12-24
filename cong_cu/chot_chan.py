@@ -87,8 +87,11 @@ MAU_SHIPPER = re.compile(r"(?i)\bshipper\b")
 # Tên chức vụ và giá trị ô Kênh giao đang lưu trên site: nhắc đúng tên thì được.
 TEN_SHIPPER = re.compile(r"Shipper nội bộ|(?:[Gg]ói|[Vv]ai|[Cc]hức vụ|[Qq]uyền|ra|là) \"?Shipper\b")
 MAU_MOI_NHAN = re.compile(r"(?i)(?:nhắn|chat)\s+(?:qua\s+)?(?:zalo|messenger)|zalo\.me/|\bm\.me/")
-# Chú thích đứng trước chuỗi trong mẫu, để dấu nháy trong chú thích không bị coi là mở chuỗi.
-MAU_JS = re.compile(r"/\*.*?\*/|//[^\n]*|'(?:\\.|[^'\\\n])*'|\"(?:\\.|[^\"\\\n])*\"|`(?:\\.|[^`\\])*`", re.S)
+# Mảnh cú pháp JS cần biết để tách chú thích và chuỗi. Chuỗi backtick lồng nhau thì đọc bằng ngăn xếp.
+MAU_JS = re.compile(r"/\*.*?\*/|//[^\n]*|'(?:\\.|[^'\\\n])*'|\"(?:\\.|[^\"\\\n])*\"|[`{}/]", re.S)
+MAU_JS_REGEX = re.compile(r"/(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\[\n])+/")
+MAU_TRUOC_REGEX = re.compile(r"(?:^|[(,=:\[!&|?{};+>]|\breturn)\s*$")
+MAU_RUOT_BACKTICK = re.compile(r"\\.|`|\$\{", re.S)
 # Chuỗi không dấu chỉ là chữ hiện ra khi đưa vào hàm báo, hàm chữ, hoặc ô nhãn.
 MAU_CHO_HIEN = re.compile(r"(?:\b(?:toast|throw|msgprint|confirmSheet|frame|chuWeb|t|_)\(\s*(?:['\"][\w.]*['\"]\s*,\s*)?"
 	r"|\b(?:label|description|nhan|tieu_de|title|placeholder|mo_ta|mac_dinh)['\"]?\s*[:=]\s*)$")
@@ -296,20 +299,84 @@ def xoa_nhieu(numstat):
 	return ra
 
 
-def ten_man(dong):
-	"""Tên màn định nghĩa hay gán trên dòng JS này, không có thì None. Mọi kiểu gán đều tính
+def _giu_dong(m):
+	return "\n" * m.group(0).count("\n")
+
+
+def doc_js(chu):
+	"""(mã đã xoá chú thích nhưng giữ số dòng, [(vị trí, chuỗi còn dấu nháy)]). Chuỗi backtick nằm
+	trong `${...}` của chuỗi khác được trả riêng; chỗ `${...}` trong chuỗi ngoài chỉ giữ xuống dòng."""
+	ma, chuoi, vt = [], [], 0
+	ngan = []  # mỗi ô: [vị trí mở backtick, phần chữ đã đọc, số ngoặc { đang mở trong ${...}, vị trí ${]
+
+	def ruot(vt):
+		"""Đọc chữ trong backtick tới khi đóng hoặc gặp ${. Trả vị trí đọc tiếp."""
+		dau = vt
+		while True:
+			m = MAU_RUOT_BACKTICK.search(chu, vt)
+			het = m.start() if m else len(chu)
+			if m and m.group(0)[0] == "\\":
+				vt = m.end()
+				continue
+			ngan[-1][1] += chu[dau:het]
+			ma.append(chu[dau:m.end() if m else het])
+			if m and m.group(0) == "${":
+				ngan[-1][2:] = [0, m.end()]
+				return m.end()
+			o = ngan.pop()
+			chuoi.append((o[0], "`" + o[1] + "`"))
+			return m.end() if m else het
+
+	while vt < len(chu):
+		m = MAU_JS.search(chu, vt)
+		if not m:
+			ma.append(chu[vt:])
+			break
+		ma.append(chu[vt:m.start()])
+		x, dau, vt = m.group(0), m.start(), m.end()
+		if x[:2] in ("/*", "//"):
+			ma.append(" " + _giu_dong(m))
+			continue
+		if x == "/":
+			rg = MAU_JS_REGEX.match(chu, dau)
+			if rg and MAU_TRUOC_REGEX.search(chu[max(0, dau - 40):dau]):
+				x, vt = rg.group(0), rg.end()
+		ma.append(x)
+		if x == "`":
+			ngan.append([dau, "", 0, 0])
+			vt = ruot(vt)
+		elif x == "{" and ngan:
+			ngan[-1][2] += 1
+		elif x == "}" and ngan:
+			if ngan[-1][2]:
+				ngan[-1][2] -= 1
+			else:
+				ngan[-1][1] += "\n" * chu.count("\n", ngan[-1][3], dau)
+				vt = ruot(vt)
+		elif x[0] in "'\"":
+			chuoi.append((dau, x))
+	# Tệp hỏng, backtick không đóng: vẫn trả phần đã đọc.
+	chuoi += [(o[0], "`" + o[1] + "`") for o in ngan]
+	return "".join(ma), sorted(chuoi)
+
+
+def ten_man(chu):
+	"""{chỉ số dòng: tên màn} định nghĩa hay gán trong CẢ tệp JS, bỏ chú thích. Mọi kiểu gán đều tính
 	(function, arrow có hay không ngoặc, hàm bọc), để đổi cách viết không né được."""
-	m = MAU_MAN.search(re.sub(r"/\*.*?\*/", "", dong).split("//")[0])
-	return (m.group(1) or m.group(2)) if m else None
+	ra = {}
+	for i, d in enumerate(doc_js(chu)[0].split("\n")):
+		m = MAU_MAN.search(d)
+		if m:
+			ra[i] = m.group(1) or m.group(2)
+	return ra
 
 
-def _khai(chu, vi_tri):
+def _khai(dong, man, vi_tri):
 	"""Lời khai nằm trên dòng định nghĩa hoặc trong khối chú thích liền trên nó.
 	Dừng ở dòng định nghĩa màn khác, để không mượn lời khai của màn phía trên."""
-	dong = chu.splitlines()
 	doan = [dong[vi_tri]]
 	for i in range(vi_tri - 1, max(-1, vi_tri - 1 - DONG_TREN), -1):
-		if ten_man(dong[i]) or dong[i].strip().startswith("}"):
+		if i in man or dong[i].strip().startswith("}"):
 			break
 		doan.insert(0, dong[i])
 	return " ".join(re.sub(r"^\s*(?:/?\*+|//)\s?", "", x) for x in doan)
@@ -326,7 +393,7 @@ def _ngay_that(chu):
 def man_o_phan_he(chu):
 	"""Tập tên màn có ô riêng trên trang chủ hay màn phân hệ."""
 	ra = set()
-	for d in chu.splitlines():
+	for d in doc_js(chu)[0].split("\n"):
 		if MAU_O_PHAN_HE.search(d):
 			ra.update(re.findall(r"\bscr[A-Z]\w*", d))
 	return ra
@@ -338,11 +405,11 @@ def kiem_man_moi(man_nen, tep_pr, co_o=()):
 	Trả (lỗi, danh sách màn đã khai để người rà đọc)."""
 	loi, khai, cha = [], [], {}
 	for tep in sorted(tep_pr):
-		for i, d in enumerate(tep_pr[tep].splitlines()):
-			ten = ten_man(d)
-			if not ten or ten in man_nen or ten in cha:
+		man = ten_man(tep_pr[tep])
+		for i, ten in man.items():
+			if ten in man_nen or ten in cha:
 				continue
-			k = _khai(tep_pr[tep], i)
+			k = _khai(tep_pr[tep].split("\n"), man, i)
 			moi, con = MAU_KHAI_MOI.search(k), MAU_KHAI_CON.search(k)
 			cha[ten] = con.group(1) if con and not moi else None
 			if moi and moi.group(1) in man_nen and _ngay_that(moi.group(2)):
@@ -395,11 +462,6 @@ def dong_docstring(chu):
 	return ra
 
 
-def _chuoi_js(chu):
-	"""[(vị trí, chuỗi còn dấu nháy)] của mã JS, bỏ chú thích."""
-	return [(m.start(), m.group(0)) for m in MAU_JS.finditer(chu) if m.group(0)[:2] not in ("/*", "//")]
-
-
 def _chuoi_py(chu):
 	"""[(vị trí, chuỗi)] của mã Python, bỏ chú thích và docstring. Tệp hỏng thì đọc như JS để vẫn xét."""
 	dau, vt = [0], 0
@@ -411,11 +473,7 @@ def _chuoi_py(chu):
 		return [(dau[t.start[0] - 1] + t.start[1], t.string) for t in tokenize.generate_tokens(io.StringIO(chu).readline)
 			if t.type in (tokenize.STRING, getattr(tokenize, "FSTRING_MIDDLE", -1)) and t.start[0] not in bo]
 	except (tokenize.TokenError, SyntaxError, IndentationError):
-		return _chuoi_js(chu)
-
-
-def _giu_dong(m):
-	return "\n" * m.group(0).count("\n")
+		return doc_js(chu)[1]
 
 
 def chu_hien(tep, chu):
@@ -441,7 +499,7 @@ def chu_hien(tep, chu):
 	if tep.endswith(".py"):
 		ma(_chuoi_py(chu), chu, 1)
 	elif tep.endswith((".js", ".mjs")):
-		ma(_chuoi_js(chu), chu, 1)
+		ma(doc_js(chu)[1], chu, 1)
 	elif tep.endswith(".json"):
 		for i, d in enumerate(chu.split("\n"), 1):
 			m = re.match(r'\s*(?:"(\w+)"\s*:\s*)?("(?:\\.|[^"\\])*")', d)
@@ -454,7 +512,7 @@ def chu_hien(tep, chu):
 	elif tep.endswith(".html"):
 		x = MAU_HTML_BO.sub(_giu_dong, chu)
 		for m in MAU_SCRIPT.finditer(x):
-			ma(_chuoi_js(m.group(2)), m.group(2), 1 + x.count("\n", 0, m.start(2)))
+			ma(doc_js(m.group(2))[1], m.group(2), 1 + x.count("\n", 0, m.start(2)))
 		x = MAU_THUOC_TINH_MA.sub(_giu_dong, MAU_SCRIPT.sub(_giu_dong, x))
 		x = re.sub(r"\{\{(?:(?!\}\}).)*\}\}", lambda m: m.group(0) if CO_DAU.search(m.group(0)) else _giu_dong(m), x, flags=re.S)
 		them(1, x, True)
@@ -581,8 +639,9 @@ def _nhac(nen, pr_rev, ten):
 	trang = [t for t in ten if t.startswith(VUNG_TRANG) and t.endswith(".html")]
 	loi, khai = [], []
 	if man:
-		cu = _git("grep", "-hE", r"scr[A-Z][A-Za-z0-9_]*", nen, "--", VUNG_MAN, kiem=False)
-		l, k = kiem_man_moi({x for x in map(ten_man, cu.splitlines()) if x}, {t: _doc(pr_rev, t) for t in man},
+		# Lấy cả thư mục trong một lệnh: đọc từng tệp mất hơn trăm lượt gọi git.
+		cu = _git("grep", "-h", "-e", "", nen, "--", VUNG_MAN + "*.js", kiem=False)
+		l, k = kiem_man_moi(set(ten_man(cu).values()), {t: _doc(pr_rev, t) for t in man},
 			man_o_phan_he(_doc(pr_rev, TEP_O_PHAN_HE)))
 		loi, khai = loi + l, khai + k
 	if trang:
