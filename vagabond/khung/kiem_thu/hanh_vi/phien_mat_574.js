@@ -92,7 +92,7 @@ function dung_trang(toi) {
   vm.runInContext([
     layDong(NEN, 'var CSRFT ='), layHam(NEN, 'csrfTok'), layDong(NEN, 'var csrfJob ='), layHam(NEN, 'refreshCsrf'),
     layDong(NEN, 'var goneOnce ='), layHam(NEN, 'sessionGone'), layHam(NEN, 'srvErr'),
-    layDong(NEN, 'var API_HAN_GIO ='), layHam(NEN, 'rawCall'),
+    layDong(NEN, 'var API_HAN_GIO ='), layDong(NEN, 'var VGB_SO_GOI ='), layHam(NEN, 'rawCall'),
     layDong(NEN, 'var PHIEN_MAT_CAU ='), layDong(NEN, 'var PHIEN_HOI_HAN ='), layHam(NEN, 'phienHetGio'),
     layHam(NEN, 'phienDaMat'), layHam(NEN, 'api'),
     layHam(TDK, 'tdkMotTep')
