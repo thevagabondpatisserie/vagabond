@@ -30,7 +30,7 @@ Phần THUẦN đứng trước vạch, phần chạm hệ đứng sau.
 import json
 
 import frappe
-from frappe.utils import flt, getdate, now_datetime, nowdate
+from frappe.utils import add_days, cint, flt, getdate, now_datetime, nowdate
 
 EPS = 0.0001
 CHUA_CO_NCC = ""
@@ -103,8 +103,8 @@ def gom(dong_yc, ncc_cua, boi_canh=None, gia=None, anh=None, ten_ncc=None, thue=
 			"cho_ve": flt((boi_canh.get(d["ma"]) or {}).get("cho_ve")),
 			"gia": flt(gia.get(d["ma"])), "thue": thue.get(d["ma"])})
 		m["xin"] = round(m["xin"] + flt(d.get("xin")), 6)
-		m["phieu"].append({"phieu": d.get("phieu"), "bo_phan": d.get("bo_phan") or "", "xin": flt(d.get("xin")),
-			"ngay": str(d.get("ngay") or "")})
+		m["phieu"].append({"phieu": d.get("phieu"), "dong": d.get("ten"), "bo_phan": d.get("bo_phan") or "", "xin": flt(d.get("xin")),
+			"ngay": str(d.get("ngay") or ""), "may": cint(d.get("may")), "da_duyet": 1 if (d.get("nguoi_duyet") or "").strip() else 0})
 		if d.get("ngay") and (not m["ngay_can"] or str(d["ngay"]) < m["ngay_can"]):
 			m["ngay_can"] = str(d["ngay"])
 		g["so_phieu"].add(d.get("phieu"))
@@ -180,27 +180,54 @@ def _kiem_quyen():
 	chan_neu_khong_thu_mua("gom yêu cầu mua thành đơn mua")
 
 
+# v1018: màn Duyệt yêu cầu mua đã gộp vào đây. Dòng duyệt ở màn cũ mà chưa ai lập đơn thì phải
+# hiện lại, không thì mất hẳn; chỉ xét dòng duyệt trong chừng này ngày.
+SO_NGAY_DA_DUYET = 14
+
+
+def _da_duyet_chua_dat(ma_hang=None):
+	"""Dòng đã có người duyệt, còn lượng, chưa nằm trong đơn mua nào (kể cả đơn nháp).
+
+	Đơn lập tay không nối phiếu xin: món đã có đơn mua khác lập từ lúc duyệt thì coi như đã
+	đặt, không hiện lại để khỏi mua hai lần."""
+	ts = {"tu": add_days(nowdate(), -SO_NGAY_DA_DUYET)}
+	if ma_hang:
+		ts["ma"] = tuple(ma_hang)
+	return frappe.db.sql(_COT_DONG + """
+			and coalesce(mri.nguoi_duyet_dong, '') != '' and mri.duyet_luc >= %(tu)s
+			and mri.sl_duyet > mri.ordered_qty and mri.ordered_qty = 0
+			and not exists (select 1 from `tabPurchase Order Item` poi join `tabPurchase Order` po on po.name = poi.parent
+				where po.docstatus < 2 and (poi.material_request_item = mri.name
+					or (poi.item_code = mri.item_code and po.creation >= mri.duyet_luc)))""" +
+		(" and mri.item_code in %(ma)s" if ma_hang else "") + _XEP_DONG, ts, as_dict=True)
+
+
+_COT_DONG = """
+		select mri.name as ten, mri.parent as phieu, mri.item_code as ma, mri.item_name as ten_mon,
+			mri.qty, mri.ordered_qty, mri.conversion_factor as cf, mri.uom, mri.stock_uom as dvt,
+			mri.warehouse as kho, mri.schedule_date as ngay, mr.company as cong_ty,
+			mr.bo_phan_yeu_cau as bo_phan, mr.vgb_may_soan as may, mri.nguoi_duyet_dong as nguoi_duyet, mri.duyet_luc, mri.sl_duyet
+		from `tabMaterial Request Item` mri
+		join `tabMaterial Request` mr on mr.name = mri.parent
+		where mr.material_request_type = 'Purchase' and mr.docstatus = 1
+			and mr.status in ('Pending', 'Partially Ordered')"""
+_XEP_DONG = " order by mri.schedule_date asc, mri.parent asc, mri.idx asc"
+
+
 def dong_cho_gom(ma_hang=None):
-	"""Dòng yêu cầu mua đã gửi, chưa ai duyệt, còn chưa đặt hết. Số quy về đơn vị kho."""
+	"""Dòng yêu cầu mua đã gửi, chưa lên đơn mua. Số quy về đơn vị kho."""
 	dk, ts = "", {}
 	if ma_hang:
 		dk = " and mri.item_code in %(ma)s"
 		ts["ma"] = tuple(ma_hang)
-	rows = frappe.db.sql("""
-		select mri.name as ten, mri.parent as phieu, mri.item_code as ma, mri.item_name as ten_mon,
-			mri.qty, mri.ordered_qty, mri.conversion_factor as cf, mri.uom, mri.stock_uom as dvt,
-			mri.warehouse as kho, mri.schedule_date as ngay, mr.company as cong_ty,
-			mr.bo_phan_yeu_cau as bo_phan
-		from `tabMaterial Request Item` mri
-		join `tabMaterial Request` mr on mr.name = mri.parent
-		where mr.material_request_type = 'Purchase' and mr.docstatus = 1
-			and mr.status in ('Pending', 'Partially Ordered')
+	rows = list(frappe.db.sql(_COT_DONG + """
 			and coalesce(mri.nguoi_duyet_dong, '') = ''
-			and mri.qty > mri.ordered_qty""" + dk + """
-		order by mri.schedule_date asc, mri.parent asc, mri.idx asc""", ts, as_dict=True)
+			and mri.qty > mri.ordered_qty""" + dk + _XEP_DONG, ts, as_dict=True))
+	rows += list(_da_duyet_chua_dat(ma_hang))
 	for r in rows:
 		r["cf"] = flt(r.get("cf")) or 1
-		r["xin"] = round((flt(r.get("qty")) - flt(r.get("ordered_qty"))) * r["cf"], 6)
+		so = flt(r.get("sl_duyet")) if (r.get("nguoi_duyet") or "").strip() else flt(r.get("qty"))
+		r["xin"] = round((so - flt(r.get("ordered_qty"))) * r["cf"], 6)
 	return rows
 
 
@@ -321,7 +348,12 @@ def ds():
 		bb = bao_bi.gan_gom(nhom)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "gom_mua: thông tin mua bao bì")
-	return {"nhom": nhom, "bao_bi": bb, "so_dong": len(dong), "so_mon": len(cac_ma),
+	du_tru = None
+	try:
+		du_tru = _du_tru()
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "gom_mua: tồn tối thiểu")
+	return {"nhom": nhom, "bao_bi": bb, "du_tru": du_tru, "tu_choi": da_tu_choi(), "so_dong": len(dong), "so_mon": len(cac_ma),
 		"so_phieu": len({d["phieu"] for d in dong})}
 
 
@@ -351,7 +383,13 @@ def _gia_hien(m):
 	return flt(m["hang"][m["hang_chon"]]["gia"]) if m.get("hang_chon", -1) >= 0 else flt(m.get("gia"))
 
 
-def _ghi_duyet(dong_theo_phieu, nguoi, luc, ly_do_0):
+def _dau_duyet(nguoi, luc):
+	"""Dấu nhận ra lần duyệt của một dòng: rỗng khi chưa ai duyệt. THUẦN."""
+	nguoi = str(nguoi or "").strip()
+	return "%s|%s" % (nguoi, str(luc or "")[:19]) if nguoi else ""
+
+
+def _ghi_duyet(dong_theo_phieu, nguoi, luc, ly_do_0, da_duyet=None):
 	"""Ghi phần duyệt lên từng phiếu xin, dùng đúng luật soát của màn Duyệt."""
 	from vagabond import duyet_ycmh as dy
 
@@ -361,7 +399,8 @@ def _ghi_duyet(dong_theo_phieu, nguoi, luc, ly_do_0):
 		for r in d.items:
 			if r.name not in chia:
 				continue
-			if (r.get("nguoi_duyet_dong") or "").strip():
+			# Phiếu đã khoá: dấu duyệt phải đúng như lúc đọc danh sách, khác là người khác vừa chốt.
+			if _dau_duyet(r.get("nguoi_duyet_dong"), r.get("duyet_luc")) != (da_duyet or {}).get(r.name, ""):
 				frappe.throw("Dòng %s của phiếu %s vừa được người khác duyệt. Tải lại màn rồi chốt lại."
 					% (r.item_name or r.item_code, phieu))
 			sl = round(flt(chia[r.name]) / (flt(r.conversion_factor) or 1), 6)
@@ -510,11 +549,12 @@ def chot(ncc, dong, ncc_chon=None):
 			theo_ncc.setdefault(ds_[i]["ncc"], []).append((ten, ds_[i]["hang"], sl))
 
 	nguoi, luc = frappe.session.user, now_datetime()
+	da_duyet = {d["ten"]: _dau_duyet(d.get("nguoi_duyet"), d.get("duyet_luc")) for d in dong}
 	ly_do_0 = "Thu mua gom đơn %s: chưa mua đợt này" % getdate(nowdate()).strftime("%d/%m")
 	cac_po = []
 	frappe.db.savepoint("gom_mua_chot")
 	try:
-		_ghi_duyet(theo_phieu, nguoi, luc, ly_do_0)
+		_ghi_duyet(theo_phieu, nguoi, luc, ly_do_0, da_duyet)
 		if not theo_ncc:
 			frappe.db.commit()
 			return {"ok": 1, "don": "", "cac_don": [], "ghi_chu": "Đã ghi: mọi món nhóm này để 0, không lập đơn mua."}
@@ -548,6 +588,58 @@ def chot(ncc, dong, ncc_chon=None):
 		cau.append("Đã lập và xác nhận đơn mua %s. Gửi đơn cho nhà cung cấp ở màn Đơn mua hàng." % "; ".join(xong))
 	return {"ok": 1, "don": cac_po[0].name, "cac_don": [p.name for p in cac_po], "da_xac_nhan": 0 if nhap else 1,
 		"ghi_chu": " ".join(cau + nhap)}
+
+
+@frappe.whitelist(methods=["POST"])
+def tu_choi(ma, ly_do, dong=None):
+	"""Từ chối một món (mọi phiếu xin của món đó), hoặc một dòng phiếu xin.
+
+	v1018: thay nút Từ chối của màn Duyệt yêu cầu mua cũ. Không sửa số bộ phận xin, không
+	xoá dòng; lý do hiện trên phiếu của người xin."""
+	from vagabond.duyet_ycmh import _so
+
+	_kiem_quyen()
+	ly = " ".join(str(ly_do or "").split())[:200]
+	if not ly:
+		frappe.throw("Chọn hoặc gõ lý do từ chối, để người xin biết.")
+	cac = [d for d in dong_cho_gom([ma]) if not dong or d["ten"] == dong]
+	if not cac:
+		frappe.throw("Món này không còn chờ gom, có thể vừa được người khác chốt. Tải lại màn.")
+	theo, dau = {}, {}
+	for d in cac:
+		theo.setdefault(d["phieu"], {})[d["ten"]] = 0
+		dau[d["ten"]] = _dau_duyet(d.get("nguoi_duyet"), d.get("duyet_luc"))
+	_ghi_duyet(theo, frappe.session.user, now_datetime(), ly, dau)
+	frappe.db.commit()
+	return {"ok": 1, "so_dong": len(cac), "xin": _so(sum(d["xin"] for d in cac)), "dvt": cac[0].get("dvt") or ""}
+
+
+SO_NGAY_XEM_TU_CHOI = 3
+
+
+def da_tu_choi():
+	"""Dòng vừa bị từ chối mấy ngày qua, để bấm nhầm thì trả lại được."""
+	return [{"dong": r.ten, "phieu": r.phieu, "ma": r.ma, "ten": r.ten_mon or r.ma, "xin": flt(r.qty) * (flt(r.cf) or 1), "dvt": r.dvt or "",
+		"bo_phan": r.bo_phan or "", "ly_do": r.ly_do or ""} for r in frappe.db.sql("""
+		select mri.name as ten, mri.parent as phieu, mri.item_code as ma, mri.item_name as ten_mon, mri.qty,
+			mri.conversion_factor as cf, mri.stock_uom as dvt, mri.ly_do_duyet as ly_do, mr.bo_phan_yeu_cau as bo_phan
+		from `tabMaterial Request Item` mri join `tabMaterial Request` mr on mr.name = mri.parent
+		where mr.material_request_type = 'Purchase' and mr.docstatus = 1 and mr.status in ('Pending', 'Partially Ordered')
+			and coalesce(mri.nguoi_duyet_dong, '') != '' and coalesce(mri.sl_duyet, 0) <= %(eps)s and mri.ordered_qty = 0
+			and mri.duyet_luc >= %(tu)s
+		order by mri.duyet_luc desc limit 50""", {"eps": EPS, "tu": add_days(nowdate(), -SO_NGAY_XEM_TU_CHOI)}, as_dict=True)]
+
+
+def _du_tru():
+	"""Tình hình trữ hàng của Kho tổng cho đầu màn: giá trị tồn, trần, món hoãn. Việc tắt thì None."""
+	from vagabond import ton_toi_thieu, viec_tu_dong
+
+	c = viec_tu_dong.cau_hinh().get("ycmh_tu_dong") or {}
+	if not c.get("bat"):
+		return None
+	k = ton_toi_thieu.tinh(c.get("nguong"), c.get("du"), c.get("tran_tien"))
+	return {"gia_tri": k["gia_tri"], "tran": k["tran"], "hoan": [{"ma": m["ma"], "ten": m["ten"], "con_ngay": m["con_ngay"],
+		"tien": m["tien"]} for m in k["hoan"]]}
 
 
 def dem_cho_gom():

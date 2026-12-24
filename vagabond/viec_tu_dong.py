@@ -104,21 +104,21 @@ VIEC = (
 		"mac_dinh": 1, "co_san": 0, "man": "KK",
 	},
 	{
-		"ma": "ycmh_tu_dong", "bo_phan": "Kho", "icon": "🛒",
-		"ten": "Yêu cầu mua khi hàng sắp hết",
-		"mo": "Không cần khai hạn mức: máy đọc lượng dùng thật của từng kho.",
-		"may": "Giờ chạy, máy đọc lượng dùng 14 ngày qua của từng kho mua hàng. Món chỉ còn đủ dùng dưới số ngày đặt ở đây thì máy soạn nháp yêu cầu mua đủ dùng số ngày thứ hai, mỗi kho một phiếu.",
-		"nguoi": "Người giữ kho mở việc Yêu cầu mua máy soạn trong Việc cần làm, sửa số, bấm Gửi duyệt. Phiếu không ai đụng tới thì máy xoá sau 2 ngày.",
-		"o": "san", "gio": "06:00", "gio_sua": 1, "han": "10:00", "han_kieu": "luc",
-		"nguong": 3, "du": 7,
-		"bao": "Quá hạn còn nháp: nhắn nhóm Kho.",
-		"mac_dinh": 1, "co_san": 0, "man": "VCL",
+		"ma": "ycmh_tu_dong", "bo_phan": "Thu mua", "icon": "🛒",
+		"ten": "Giữ tồn tối thiểu Kho tổng",
+		"mo": "Bếp không phải canh hàng: máy tính tồn tối thiểu từng nguyên liệu và soạn sẵn phần cần mua.",
+		"may": "Giờ chạy, máy đọc lượng Kho tổng 307 xuất ra 28 ngày qua và số ngày nhà cung cấp thường giao, tính tồn tối thiểu từng nguyên liệu. Món xuống dưới mức thì vào thẳng Gom yêu cầu mua. Vượt trần tiền tồn kho thì hoãn món chưa gấp, món sắp hết vẫn mua.",
+		"nguoi": "Thu mua mở Gom yêu cầu mua, sửa số nếu cần, bấm Chốt đơn. Hôm sau món chưa ai chốt được thay bằng số mới.",
+		"o": "san", "gio": "06:00", "gio_sua": 1, "han": "", "han_kieu": "",
+		"nguong": 3, "du": 7, "tran": 1,
+		"bao": "",
+		"mac_dinh": 1, "co_san": 0, "man": "GOMMUA",
 	},
 	{
 		"ma": "gom_yeu_cau_mua", "bo_phan": "Thu mua", "icon": "🧺",
 		"ten": "Gom yêu cầu mua thành đơn mua",
 		"mo": "Năm phiếu xin cùng một món thành một dòng, chia sẵn theo nhà cung cấp.",
-		"may": "Từ giờ chạy, máy gom mọi yêu cầu mua các bộ phận đã gửi mà chưa duyệt, theo nhà cung cấp mặc định, cộng theo món, kèm tồn kho tổng và hàng đang chờ về.",
+		"may": "Từ giờ chạy, máy gom mọi yêu cầu mua các bộ phận đã gửi mà chưa chốt, theo nhà cung cấp mặc định, cộng theo món, kèm tồn kho tổng và hàng đang chờ về.",
 		"nguoi": "Thu mua mở Gom yêu cầu mua, sửa số mua, bấm Chốt cho từng nhà cung cấp: máy duyệt các phiếu xin và lập đơn mua. Gửi đơn cho nhà cung cấp vẫn là nút riêng.",
 		"o": "san", "gio": "09:00", "gio_sua": 1, "han": "15:00", "han_kieu": "luc",
 		"bao": "Lúc giờ chạy và lúc hạn còn yêu cầu chưa gom: nhắn nhóm Thu mua.",
@@ -297,11 +297,14 @@ def gop_cau_hinh(dong, viec=VIEC):
 			if c["du"] <= c["nguong"]:
 				# Mua đủ dùng phải dài hơn ngưỡng báo, không thì sáng nào cũng soạn lại.
 				c["du"] = c["nguong"] + max(cint(v["du"]) - cint(v["nguong"]), 1)
+		if v.get("tran"):
+			# 0 hay trống là không đặt trần.
+			c["tran_tien"] = max(flt(d.get("tran_tien")), 0) if d is not None else 0
 		ra.append(c)
 	return ra
 
 
-def kiem_luu(ma, gio=None, han=None, han2=None, so_ngay_con=None, so_ngay_du=None):
+def kiem_luu(ma, gio=None, han=None, han2=None, so_ngay_con=None, so_ngay_du=None, tran_tien=None):
 	"""Kiểm giá trị anh gõ trước khi ghi. Trả (giá trị đã chuẩn, câu lỗi). THUẦN.
 
 	Gõ hỏng thì báo lỗi rõ chứ không lặng lẽ thay bằng mặc định: anh gõ 25:00
@@ -338,7 +341,7 @@ def kiem_luu(ma, gio=None, han=None, han2=None, so_ngay_con=None, so_ngay_du=Non
 		if not n:
 			return None, "Số giờ \"%s\" chưa đúng. Gõ kiểu 48 hoặc 2 ngày." % han2
 		ra["han2"] = str(n)
-	for k, nhan, tran in (("so_ngay_con", "Số ngày còn dùng", 60), ("so_ngay_du", "Số ngày mua đủ dùng", 90)):
+	for k, nhan, tran in (("so_ngay_con", "Số ngày dự phòng", 60), ("so_ngay_du", "Số ngày mua đủ dùng", 90)):
 		gt = so_ngay_con if k == "so_ngay_con" else so_ngay_du
 		if gt is None or str(gt).strip() == "":
 			continue
@@ -352,7 +355,14 @@ def kiem_luu(ma, gio=None, han=None, han2=None, so_ngay_con=None, so_ngay_du=Non
 		n1 = cint(ra.get("so_ngay_con") or v.get("nguong"))
 		n2 = cint(ra.get("so_ngay_du") or v.get("du"))
 		if n2 <= n1:
-			return None, "Số ngày mua đủ dùng phải lớn hơn số ngày còn dùng (đang %d và %d)." % (n1, n2)
+			return None, "Số ngày mua đủ dùng phải lớn hơn số ngày dự phòng (đang %d và %d)." % (n1, n2)
+	if tran_tien is not None:
+		if not v.get("tran"):
+			return None, "Việc này không có ô trần tiền."
+		so = re.sub(r"[.,\sđ]", "", str(tran_tien))
+		if so and not so.isdigit():
+			return None, "Trần tiền \"%s\" chưa đúng. Gõ số tiền, ví dụ 50.000.000." % tran_tien
+		ra["tran_tien"] = cint(so)
 	if v.get("han2") and ("han" in ra or "han2" in ra):
 		h1 = cint(ra.get("han") or v.get("han"))
 		h2 = cint(ra.get("han2") or v.get("han2"))
@@ -405,7 +415,7 @@ def nang_bac_hai_kiem_ke():
 def _doc_bang():
 	try:
 		return frappe.get_all(BANG, filters={"parent": CAI_DAT, "parenttype": CAI_DAT},
-			fields=["name", "ma", "bat", "gio", "han", "han2", "so_ngay_con", "so_ngay_du", "idx"], order_by="idx asc",
+			fields=["name", "ma", "bat", "gio", "han", "han2", "so_ngay_con", "so_ngay_du", "tran_tien", "idx"], order_by="idx asc",
 			limit_page_length=0)
 	except Exception:
 		return []
@@ -553,13 +563,12 @@ def viec_ycsx_thieu():
 
 
 def viec_gom_mua():
-	"""Việc Gom yêu cầu mua: từ giờ chạy, còn yêu cầu mua đã gửi chưa gom."""
+	"""Việc Gom yêu cầu mua: còn yêu cầu mua đã gửi chưa chốt. v1018: thay cả dòng Yêu cầu mua
+	hàng của màn duyệt cũ, nên hiện ngay khi có phiếu, không đợi giờ chạy."""
 	from vagabond import gom_mua
 
 	c = cau_hinh().get("gom_yeu_cau_mua") or {}
 	bay = now_datetime()
-	if not c.get("bat") or not da_qua(c.get("gio"), bay):
-		return []
 	so_mon, so_phieu = gom_mua.dem_cho_gom()
 	if not so_mon:
 		return []
@@ -581,7 +590,7 @@ TRUONG_MOI = {
 			"insert_after": "material_request_type",
 			"read_only": 1,
 			"no_copy": 1,
-			"description": "Máy soạn theo lượng dùng 14 ngày. Để nháp quá 2 ngày mà không ai sửa thì máy tự xoá.",
+			"description": "Hệ thống soạn khi món xuống dưới tồn tối thiểu của Kho tổng. Chưa ai chốt thì hôm sau được thay bằng số mới.",
 		},
 	],
 }
@@ -592,23 +601,6 @@ def loc_may_soan(**them):
 	loc = {"material_request_type": "Purchase", "vgb_may_soan": 1}
 	loc.update(them)
 	return loc
-
-
-def viec_ycmh_nhap(kho=None, xem_het=False):
-	"""Phiếu yêu cầu mua máy soạn còn nháp: người giữ kho đó gửi; thu mua thấy hết."""
-	c = cau_hinh().get("ycmh_tu_dong") or {}
-	if not c.get("bat") or not (kho or xem_het):
-		return []
-	loc = loc_may_soan(docstatus=0)
-	if kho:
-		loc["set_warehouse"] = ["in", list(kho)]
-	ra = []
-	for x in frappe.get_all("Material Request", filters=loc, fields=["name", "set_warehouse", "transaction_date"],
-			order_by="transaction_date asc", limit_page_length=40):
-		ra.append(dong_viec("ycmh_nhap", x["name"], "Kho: yêu cầu mua máy soạn",
-			"Hàng sắp hết ở %s, sửa số rồi bấm Gửi duyệt" % (x.get("set_warehouse") or ""),
-			x.get("transaction_date"), da_qua(c.get("han"), now_datetime())))
-	return ra
 
 
 # ----------------------------------------------------------------- nhịp chạy
@@ -803,112 +795,21 @@ def lam_ycsx_thieu(c, bay):
 		_da_bao(khoa)
 
 
-def can_mua_them(ton, dang_ve, dung_ngay, nguong, du):
-	"""Số cần mua thêm cho một món ở một kho, theo lượng dùng thật. THUẦN.
-
-	ton: tồn thực; dang_ve: đã đặt chưa về cộng đã xin chưa đặt (Bin
-	ordered_qty + indented_qty, để không xin trùng); dung_ngay: lượng dùng
-	trung bình một ngày. Còn đủ dùng từ `nguong` ngày trở lên thì 0; không
-	thì mua đủ dùng `du` ngày. Món không ai dùng thì không bao giờ xin."""
-	dung_ngay = flt(dung_ngay)
-	if dung_ngay <= 0:
-		return 0
-	co = flt(ton) + flt(dang_ve)
-	if co / dung_ngay >= flt(nguong):
-		return 0
-	return round(max(dung_ngay * flt(du) - co, 0), 3)
-
-
-SO_NGAY_DO = 14
-SO_NGAY_MUA_GAN = 90
-
-
-def goi_y_mua(nguong, du):
-	"""{kho: [(ma, ten, dvt, số)]}: món sắp hết ở các kho có nhận hàng mua 90 ngày qua.
-
-	Chỉ xét cặp (món, kho) đã từng nhận hàng mua ở đó: bánh, bán thành phẩm
-	không bao giờ lọt vào yêu cầu mua. Lượng dùng là tổng xuất ra (dòng sổ
-	kho âm, chưa huỷ) trong 14 ngày chia 14."""
-	hom_nay = getdate(nowdate())
-	cap = frappe.db.sql("""select distinct pri.item_code as ma, pri.warehouse as kho
-		from `tabPurchase Receipt Item` pri join `tabPurchase Receipt` pr on pr.name = pri.parent
-		where pr.docstatus = 1 and pr.posting_date >= %(tu)s and pri.warehouse is not null""",
-		{"tu": add_days(hom_nay, -SO_NGAY_MUA_GAN)}, as_dict=True)
-	if not cap:
-		return {}
-	cac_ma = sorted({c.ma for c in cap})
-	cac_kho = sorted({c.kho for c in cap})
-	dung = {(r.ma, r.kho): flt(r.sl) for r in frappe.db.sql("""select item_code as ma, warehouse as kho,
-			-sum(actual_qty) as sl from `tabStock Ledger Entry`
-		where is_cancelled = 0 and actual_qty < 0 and posting_date >= %(tu)s
-			and item_code in %(ma)s and warehouse in %(kho)s
-		group by item_code, warehouse""", {"tu": add_days(hom_nay, -SO_NGAY_DO), "ma": tuple(cac_ma),
-		"kho": tuple(cac_kho)}, as_dict=True)}
-	bin_ = {(b.item_code, b.warehouse): b for b in frappe.get_all("Bin", filters={"item_code": ["in", cac_ma],
-		"warehouse": ["in", cac_kho]}, fields=["item_code", "warehouse", "actual_qty", "ordered_qty", "indented_qty"],
-		limit_page_length=0)}
-	hs = {i.name: i for i in frappe.get_all("Item", filters={"name": ["in", cac_ma], "disabled": 0,
-		"is_purchase_item": 1}, fields=["name", "item_name", "stock_uom"], limit_page_length=0)}
-	ra = {}
-	for c in cap:
-		if c.ma not in hs:
-			continue
-		b = bin_.get((c.ma, c.kho)) or {}
-		sl = can_mua_them(b.get("actual_qty"), flt(b.get("ordered_qty")) + flt(b.get("indented_qty")),
-			dung.get((c.ma, c.kho), 0) / SO_NGAY_DO, nguong, du)
-		if sl > 0:
-			ra.setdefault(c.kho, []).append((c.ma, hs[c.ma].item_name or c.ma, hs[c.ma].stock_uom, sl))
-	return ra
-
-
 def lam_ycmh_tu_dong(c, bay):
-	"""Giờ chạy: soạn nháp yêu cầu mua cho món sắp hết, mỗi kho một phiếu. Giờ hạn: nhắc phiếu còn nháp."""
-	ngay = getdate(nowdate())
-	if den_gio(c.get("gio"), bay):
-		khoa = "vgb_vtd_ycmh:%s" % ngay
-		if _lam_mot_lan(khoa):
-			return
-		dong = []
-		for kho, cac in sorted(goi_y_mua(c.get("nguong"), c.get("du")).items()):
-			if frappe.db.exists("Material Request", loc_may_soan(docstatus=0, transaction_date=ngay, set_warehouse=kho)):
-				continue
-			try:
-				mr = frappe.new_doc("Material Request")
-				mr.material_request_type = "Purchase"
-				mr.vgb_may_soan = 1
-				mr.company = frappe.db.get_value("Warehouse", kho, "company")
-				mr.transaction_date = ngay
-				mr.schedule_date = add_days(ngay, 1)
-				mr.set_warehouse = kho
-				for ma, ten, dvt, sl in cac:
-					mr.append("items", {"item_code": ma, "qty": sl, "uom": dvt, "stock_uom": dvt,
-						"conversion_factor": 1, "warehouse": kho, "schedule_date": add_days(ngay, 1)})
-				mr.flags.ignore_permissions = True
-				mr.insert()
-				frappe.db.commit()
-				dong.append("%s: %s, %d món (%s)" % (mr.name, kho, len(mr.items), ", ".join(x[1] for x in cac[:4])))
-			except Exception:
-				frappe.db.rollback()
-				frappe.log_error(frappe.get_traceback(), "viec_tu_dong: soạn yêu cầu mua kho %s" % kho)
-		_danh_dau(khoa)
-		if dong:
-			khoa = "vtd-ycmh:%s" % ngay
-			if _chua_bao(khoa):
-				kenh_zalo.bao_hoac_ghi_loi("viec", "kho", "Yêu cầu mua máy soạn cho hàng sắp hết",
-					["Theo lượng dùng 14 ngày qua, còn đủ dùng dưới %s ngày. Máy đã soạn nháp:" % c.get("nguong")] + dong +
-					["Người giữ kho mở Việc cần làm, sửa số rồi bấm Gửi duyệt."],
-					link=_url("/app/material-request?docstatus=0"), khoa=khoa, ma_tin="kho_ycmh_may_soan")
-				_da_bao(khoa)
-	elif den_gio(c.get("han"), bay):
-		ds = frappe.get_all("Material Request", filters=loc_may_soan(docstatus=0, transaction_date=ngay), pluck="name")
-		if ds:
-			khoa = "vtd-ycmh-han:%s" % ngay
-			if _chua_bao(khoa):
-				kenh_zalo.bao_hoac_ghi_loi("viec", "kho", "Yêu cầu mua máy soạn còn nháp",
-					["%d phiếu nháp sáng nay chưa gửi duyệt: %s." % (len(ds), ", ".join(ds[:8])),
-						"Không gửi thì thu mua không gom được, hàng có thể hết giữa ca."],
-					link=_url("/app/material-request?docstatus=0"), khoa=khoa, ma_tin="kho_ycmh_may_soan")
-				_da_bao(khoa)
+	"""Giờ chạy: món dưới tồn tối thiểu của Kho tổng vào thẳng Gom yêu cầu mua.
+
+	Phiếu máy soạn hôm trước chưa ai đụng tới thì huỷ, số hôm nay thay vào. Bỏ phiếu cũ và lập
+	phiếu mới trong một giao dịch: lập hỏng thì phiếu cũ còn nguyên (chay() lùi cả việc)."""
+	from vagabond import ton_toi_thieu as tt
+
+	if not den_gio(c.get("gio"), bay):
+		return
+	khoa = "vgb_vtd_ycmh:%s" % getdate(nowdate())
+	if _lam_mot_lan(khoa) or frappe.db.exists("Material Request", loc_may_soan(docstatus=1, transaction_date=getdate(nowdate()))):
+		return
+	tt.don_phieu_cu()
+	tt.lap_phieu(tt.tinh(c.get("nguong"), c.get("du"), c.get("tran_tien"))["mua"])
+	_danh_dau(khoa)
 
 
 def lam_gom_mua(c, bay):
@@ -929,7 +830,7 @@ def lam_gom_mua(c, bay):
 			dong.append("Đã quá %s. Bộ phận đang chờ hàng." % c.get("han"))
 		dong.append("Mở Gom yêu cầu mua, sửa số rồi bấm Chốt cho từng nhà cung cấp.")
 		kenh_zalo.bao_hoac_ghi_loi("viec", "kho", "Yêu cầu mua chờ gom thành đơn", dong,
-			link=_url("/app/material-request?material_request_type=Purchase&docstatus=1"), khoa=khoa, ma_tin="tm_gom_mua")
+			link=_url("/gom-yeu-cau-mua"), khoa=khoa, ma_tin="tm_gom_mua")
 		_da_bao(khoa)
 
 
@@ -1077,8 +978,9 @@ def _tinh_hinh(c):
 		n = len(_banh_thieu_ngay_mai())
 		return ("%d món ngày mai còn thiếu" % n) if n else "Ngày mai đủ bánh", ("y" if n else "g")
 	if ma == "ycmh_tu_dong":
-		n = frappe.db.count("Material Request", loc_may_soan(docstatus=0, transaction_date=nowdate()))
-		return ("Sáng nay %d phiếu nháp chờ gửi" % n) if n else "Không phiếu nháp nào chờ", ("y" if n else "g")
+		from vagabond import ton_toi_thieu
+
+		return ton_toi_thieu.cau_tinh_hinh(c)
 	if ma == "gom_yeu_cau_mua":
 		from vagabond import gom_mua
 
@@ -1117,13 +1019,13 @@ def ds():
 
 
 @frappe.whitelist(methods=["POST"])
-def luu(ma, bat=None, gio=None, han=None, han2=None, so_ngay_con=None, so_ngay_du=None):
+def luu(ma, bat=None, gio=None, han=None, han2=None, so_ngay_con=None, so_ngay_du=None, tran_tien=None):
 	"""Ghi một việc: bật tắt, giờ chạy, hạn. Chỉ Giám đốc và Quản trị.
 
 	Ghi thẳng vào dòng của bảng con rồi đẩy mốc sửa của trang Cài đặt, để ai
 	đang mở trang đó trên Desk bấm Lưu sẽ bị báo trang đã đổi, không đè mất."""
 	_chan(QUYEN_SUA)
-	moi, loi = kiem_luu(ma, gio, han, han2, so_ngay_con, so_ngay_du)
+	moi, loi = kiem_luu(ma, gio, han, han2, so_ngay_con, so_ngay_du, tran_tien)
 	if loi:
 		frappe.throw(loi)
 	v = next(x for x in VIEC if x["ma"] == ma)
