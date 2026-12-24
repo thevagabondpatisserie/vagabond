@@ -41,6 +41,8 @@ import re
 from vagabond import thanh_toan_web_thuan as ttt
 
 DT = "Vagabond Don Web"
+# v1004: khoản thu hộ của đơn Pancake không qua trang web, cùng tên ô (thu_ho_pancake).
+DT_PC = "Vagabond Thu Ho Don"
 
 # Năm ô trên Don Web, cùng một nguồn cho mọi chỗ đọc.
 O_QUAY = "vgb_thq_quay"
@@ -65,6 +67,8 @@ TT_THIEU = "thieu"
 TT_QUAY = "quay_da_thu"
 TT_ONLINE = "da_tra_online"
 TT_HUY = "da_huy"
+# v1004: Sales đã tự ghi tiền mặt hay cà thẻ trên Pancake, quầy chưa nhận là mình cầm.
+TT_SALES = "sales_ghi"
 # Chữ chip trên màn quầy, mỗi trạng thái một chữ (2b.3: màu luôn kèm chữ).
 NHAN_TT = {
 	TT_CHUA: "Chưa thu",
@@ -72,6 +76,7 @@ NHAN_TT = {
 	TT_QUAY: "Quầy đã thu",
 	TT_ONLINE: "Đã trả online",
 	TT_HUY: "Đã huỷ",
+	TT_SALES: "Sales ghi đã trả",
 }
 KHOANG = ("dat1", "nhan0", "nhan7")
 TIEN_TOI_THIEU = 1000
@@ -139,9 +144,13 @@ def loi_thu(rec, snap, pt, ds_pt, so_bao, ma="", hd_da_ghi_so=False):
 	`so_bao` là số màn quầy đang hiện: khác số máy chủ vừa tính là màn đã cũ
 	(khách vừa trả online, Sales vừa đổi đơn), bắt tải lại chứ không thu theo
 	số cũ. THUẦN."""
-	tt = trang_thai(rec)
 	if (_lay(rec, "vgb_kenh") or "") == KENH_QUAY:
 		return "Đơn giao của quầy thu online ở màn Đơn giao của quầy, không thu hộ ở đây."
+	return loi_chung(rec, trang_thai(rec), con_phai_thu(rec, snap), pt, ds_pt, so_bao, ma, hd_da_ghi_so)
+
+
+def loi_chung(rec, tt, con, pt, ds_pt, so_bao, ma="", hd_da_ghi_so=False):
+	"""Các chốt chung của đơn web và đơn Pancake lên tay (v1004). THUẦN."""
 	if tt == TT_HUY:
 		return "Đơn %s đã huỷ, không thu tiền." % _lay(rec, "name")
 	if tt == TT_QUAY:
@@ -154,7 +163,6 @@ def loi_thu(rec, snap, pt, ds_pt, so_bao, ma="", hd_da_ghi_so=False):
 	duoc = pt_duoc_thu(ds_pt)
 	if pt not in duoc:
 		return "Chọn một cách thu tại quầy: %s." % ", ".join(duoc or [TIEN_MAT])
-	con = con_phai_thu(rec, snap)
 	if con < TIEN_TOI_THIEU:
 		return "Đơn này không còn số tiền nào phải thu."
 	if abs(con - _so(so_bao)) > 0.5:
@@ -389,6 +397,23 @@ def _tim_ma(tim):
 	return None
 
 
+def _ma_pancake(tim):
+	"""Chữ tìm là số đơn Pancake hay mã sổ đơn ERP thì trả mã đó."""
+	from vagabond import cua_don
+
+	t = str(tim or "").strip().upper()
+	return t if re.fullmatch(r"[0-9]{5,7}", t) or cua_don.la_ma(t) else ""
+
+
+def _anh_mon(cac_ma):
+	try:
+		from vagabond import goi_mon_ban
+
+		return goi_mon_ban._anh_mon(sorted(cac_ma))
+	except Exception:
+		return {}
+
+
 @frappe.whitelist()
 def danh_sach(diem=None, khoang="dat1", tim=""):
 	"""Màn Thu tiền đơn web: đơn đặt bánh web (không phải đơn giao của quầy)
@@ -405,14 +430,17 @@ def danh_sach(diem=None, khoang="dat1", tim=""):
 	ds = frappe.get_all(DT, filters=loc, fields=F_DOC, order_by="creation desc", limit_page_length=0)
 	ds = [r for r in ds if (r.get("vgb_kenh") or "") != KENH_QUAY]
 	snaps = [(r, _snap(r)) for r in ds]
-	try:
-		from vagabond import goi_mon_ban
-
-		anh = goi_mon_ban._anh_mon(sorted({m.get("ma") for _, sn in snaps for m in sn.get("mon") or [] if m.get("ma")}))
-	except Exception:
-		anh = {}
+	anh = _anh_mon({m.get("ma") for _, sn in snaps for m in sn.get("mon") or [] if m.get("ma")})
 	the = [the_don(r, sn, anh) for r, sn in snaps]
-	return {"ds": the, "diem": diem, "cac_diem": cac, "khoang": khoang, "ca_mo": 1 if (diem and _ca_mo(diem)) else 0,
+	# v1004: đơn Sales lên tay trên Pancake. Tìm đúng một mã đơn web thì thôi hỏi Pancake.
+	ma_pc = _ma_pancake(tim)
+	pc, pc_loi = [], ""
+	if ma_pc or not _tim_ma(tim):
+		from vagabond import thu_ho_pancake
+
+		pc, pc_loi = ([], "") if (ma_pc and the) else thu_ho_pancake.dong_man(khoang, ma_pc)
+	the = sorted(the + pc, key=lambda x: x["luc"], reverse=True)
+	return {"ds": the, "pc_loi": pc_loi, "diem": diem, "cac_diem": cac, "khoang": khoang, "ca_mo": 1 if (diem and _ca_mo(diem)) else 0,
 		"pt": [{"ten": d["ten"], "can_ma": 1 if (d["ten"] != TIEN_MAT and d.get("mau")) else 0,
 			"nhan": d.get("nhan") or "", "vd": d.get("vd") or "", "lg": d.get("lg") or ""}
 			for d in _ds_pt() if d["ten"] in pt_duoc_thu(_ds_pt())]}
@@ -429,8 +457,16 @@ def thu(ma, quay, pt, so, ma_the=""):
 	if quay not in {x["ma"] for x in _cac_diem()}:
 		frappe.throw("Chọn đúng điểm bán có quầy đang thu tiền.")
 	if not _ca_mo(quay):
-		frappe.throw("Quầy %s chưa mở ca. Mở ca ở màn Tính tiền rồi mới thu tiền đơn web, để tiền vào đúng ca." % quay)
+		frappe.throw("Quầy %s chưa mở ca. Mở ca ở màn Tính tiền rồi mới thu tại quầy, để tiền vào đúng ca." % quay)
+	from vagabond import thu_ho_pancake as thp
+
 	ten = str(ma or "").strip()
+	pid = thp.ma_tu(ten)
+	if pid:
+		web = thp.don_web_cua(pid)
+		if not web:
+			return thp.thu(pid, quay, str(pt or "").strip(), so, ma_the)
+		ten = web
 	if not ten or not frappe.db.exists(DT, ten):
 		frappe.throw("Không tìm thấy đơn %s." % ten)
 	r = frappe.db.get_value(DT, ten, F_DOC, as_dict=True, for_update=True)
@@ -461,16 +497,16 @@ def _hd_da_ghi_so(r):
 		pluck="name", limit_page_length=1))
 
 
-def _bao_sales(ten, r, quay, pt, so):
+def _bao_sales(ten, r, quay, pt, so, dt=DT):
 	"""Báo nhóm Sales: đơn của mình đã được quầy thu hộ. Ghi tin trước commit."""
 	try:
 		from vagabond.kenh_zalo import bao
 
-		bao("thong_bao", "don_web", "Đơn web %s: quầy %s đã thu hộ %s" % (r.get("pancake_display_id") or ten, quay, ttt.dinh_tien(so)), [
+		bao("thong_bao", "don_web", "Đơn %s: quầy %s đã thu hộ %s" % (r.get("pancake_display_id") or ten, quay, ttt.dinh_tien(so)), [
 			"Khách trả %s tại quầy %s." % ("tiền mặt" if pt == TIEN_MAT else "quẹt thẻ (%s)" % pt, quay),
 			"Hoá đơn Sales của đơn này sẽ mang phương thức %s; tiền nằm ở két quầy, không ở Sales." % pt,
 			"Không cần ghi tay lý do lệch ca Sales cho đơn này.",
-		], khoa="don-web-thu-ho:%s" % ten, link=frappe.utils.get_url_to_form(DT, ten), ma_tin="bh_don_web_da_tra")
+		], khoa="don-web-thu-ho:%s" % ten, link=frappe.utils.get_url_to_form(dt, ten), ma_tin="bh_don_web_da_tra")
 	except Exception as e:
 		from vagabond.loi_csdl import chet_giao_dich
 
@@ -496,11 +532,15 @@ def huy(ma, ly_do=""):
 		frappe.throw("Chỉ quản lý cửa hàng, quản lý Sales hoặc kế toán được gỡ khoản thu hộ.")
 	if len(str(ly_do or "").strip()) < 4:
 		frappe.throw("Gõ lý do gỡ khoản thu (ví dụ: bấm nhầm đơn, khách đổi sang chuyển khoản).")
+	from vagabond import thu_ho_pancake as thp
+
 	ten = str(ma or "").strip()
-	if not ten or not frappe.db.exists(DT, ten):
-		frappe.throw("Không tìm thấy đơn %s." % ten)
-	r = frappe.db.get_value(DT, ten, F_DOC, as_dict=True, for_update=True)
-	if trang_thai(r) != TT_QUAY:
+	pid = thp.ma_tu(ten)
+	dt, ten = (DT_PC, pid) if pid else (DT, ten)
+	if not ten or not frappe.db.exists(dt, ten):
+		frappe.throw("Không tìm thấy khoản thu của đơn %s." % ten)
+	r = frappe.db.get_value(dt, ten, thp.F_DOC if pid else F_DOC, as_dict=True, for_update=True)
+	if (_so(r.get(O_SO)) <= 0.5) if pid else (trang_thai(r) != TT_QUAY):
 		frappe.throw("Đơn này chưa có khoản quầy thu hộ nào để gỡ.")
 	ca = _ca_mo(r.get(O_QUAY))
 	mo_luc = frappe.db.get_value("Vagabond Ca Quay", ca, "mo_luc") if ca else None
@@ -508,9 +548,31 @@ def huy(ma, ly_do=""):
 		frappe.throw("Ca của quầy %s lúc thu khoản này đã chốt. Báo kế toán xử lý, không gỡ ở đây." % (r.get(O_QUAY) or ""))
 	if _hd_da_ghi_so(r):
 		frappe.throw("Hoá đơn của đơn này đã ghi sổ. Báo kế toán xử lý, không gỡ ở đây.")
-	frappe.db.set_value(DT, ten, gia_tri_huy(r, ly_do, frappe.session.user, now_datetime()), update_modified=False)
+	frappe.db.set_value(dt, ten, gia_tri_huy(r, ly_do, frappe.session.user, now_datetime()), update_modified=False)
 	frappe.db.commit()
 	return {"ok": 1, "ma": ten}
+
+
+def _doc_thu(loc, cot):
+	"""Khoản thu hộ ở cả hai bảng (đơn web, đơn Pancake lên tay). MỘT chỗ cho ca quầy và phiếu nộp quỹ."""
+	return [r for dt in (DT, DT_PC) for r in frappe.get_all(dt, filters=loc, fields=cot, limit_page_length=0)]
+
+
+def da_thu_theo_don(cac_ma):
+	"""{mã đơn Pancake: số quầy đã thu hộ} cho đơn web lẫn đơn lên tay. MỘT phép cho Vận đơn (tiền nhân
+	viên giao hàng phải thu), Chat tư vấn, Quản lý đơn đặt trước."""
+	ma = sorted({str(x).strip().upper() for x in cac_ma or [] if str(x or "").strip()})
+	if not ma:
+		return {}
+	ra = {}
+	for dt, cot, them in ((DT, ("pancake_id", "pancake_display_id"), " and trang_thai != 'Da huy'"), (DT_PC, ("pancake_id",), "")):
+		for r in frappe.db.sql("select %s, vgb_thq_so from `tab%s` where vgb_thq_so > 0%s and (%s)" % (
+				", ".join(cot), dt, them, " or ".join("%s in %%(ma)s" % c for c in cot)),
+				{"ma": tuple(ma)}, as_dict=True):
+			for c in cot:
+				if r.get(c):
+					ra[str(r.get(c)).upper()] = _so(r.get(O_SO))
+	return ra
 
 
 def cua_quay(quay, tu_luc, den_luc, theo_ngay=False):
@@ -526,7 +588,7 @@ def cua_quay(quay, tu_luc, den_luc, theo_ngay=False):
 		loc[O_LUC] = ["between", ["%s 00:00:00" % getdate(tu_luc), "%s 23:59:59" % getdate(den_luc)]]
 	else:
 		loc[O_LUC] = ["between", [str(tu_luc), str(den_luc)]]
-	return gom_theo_pt(frappe.get_all(DT, filters=loc, fields=[O_PT, O_SO], limit_page_length=0))
+	return gom_theo_pt(_doc_thu(loc, [O_PT, O_SO]))
 
 
 def dong_quay_theo_ngay(quay, tu_ngay, den_ngay):
@@ -534,9 +596,8 @@ def dong_quay_theo_ngay(quay, tu_ngay, den_ngay):
 	quay = str(quay or "").strip().upper()
 	if not quay:
 		return []
-	ds = frappe.get_all(DT, filters={O_QUAY: quay, O_SO: [">", 0],
-		O_LUC: ["between", ["%s 00:00:00" % tu_ngay, "%s 23:59:59" % den_ngay]]},
-		fields=[O_PT, O_SO, O_LUC], limit_page_length=0)
+	ds = _doc_thu({O_QUAY: quay, O_SO: [">", 0],
+		O_LUC: ["between", ["%s 00:00:00" % tu_ngay, "%s 23:59:59" % den_ngay]]}, [O_PT, O_SO, O_LUC])
 	return [{"ngay": str(d.get(O_LUC) or "")[:10], "pt": d.get(O_PT), "so": _so(d.get(O_SO))} for d in ds]
 
 
@@ -555,6 +616,8 @@ def cua_hoa_don(rows):
 	ds = frappe.get_all(DT, filters={O_SO: [">", 0], "trang_thai": ["!=", "Da huy"]},
 		or_filters={"pancake_id": ["in", ma], "pancake_display_id": ["in", ma]},
 		fields=["pancake_id", "pancake_display_id", O_PT, O_SO], limit_page_length=0)
+	ds += frappe.get_all(DT_PC, filters={O_SO: [">", 0], "pancake_id": ["in", ma]},
+		fields=["pancake_id", O_PT, O_SO], limit_page_length=0)
 	ra = {}
 	for d in ds:
 		si = theo.get(str(d.get("pancake_display_id") or "")) or theo.get(str(d.get("pancake_id") or ""))

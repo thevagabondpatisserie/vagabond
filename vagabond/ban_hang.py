@@ -1248,7 +1248,7 @@ def _dien_dong_thanh_toan(si, o):
 
 
 def _dien_the_pancake(si, o, pt_tt):
-	"""v1002: đơn cà thẻ có mã chuẩn chi trong ghi chú Pancake thì điền luôn phương thức và mã.
+	"""v1004: đơn cà thẻ có mã chuẩn chi trong ghi chú Pancake thì điền luôn phương thức và mã.
 
 	Mã đã nằm trên hoá đơn khác trong 30 ngày thì không điền: một lần cà thẻ không trả được hai đơn, để
 	người xem lại. Luật còn lại ở the_pancake.chot."""

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1002: đơn Pancake cà thẻ có mã chuẩn chi, miễn phí giao, đi trọn từ nhịp đồng bộ tới sổ cái.
+"""v1004: đơn Pancake cà thẻ có mã chuẩn chi, miễn phí giao, đi trọn từ nhịp đồng bộ tới sổ cái.
 
 Chạy ĐÚNG hàm đồng bộ và cửa ghi sổ trên một hoá đơn thử; đơn Pancake là dữ liệu giả của ca."""
 
@@ -20,19 +20,19 @@ def _dong_bo(hd, don):
 	hd.reload()
 
 
-@ca("v1002 site: đơn Pancake cà thẻ có mcc tự đủ phương thức, miễn phí giao không cộng phí, sổ cái đúng số")
+@ca("v1004 site: đơn Pancake cà thẻ có mcc tự đủ phương thức, miễn phí giao không cộng phí, sổ cái đúng số")
 def _():
 	hd = _hoa_don(False)
 	ma = "Z" + frappe.generate_hash(length=4).upper() + "7"
-	hd.custom_pancake_id = "THU1002-" + frappe.generate_hash(length=10)
-	hd.custom_pancake_display_id = "THU1002"
+	hd.custom_pancake_id = "THU1004-" + frappe.generate_hash(length=10)
+	hd.custom_pancake_display_id = "THU1004"
 	hd.custom_nguon = "Pancake"
 	with patch.object(frappe.local, "vgb_dong_bo", True, create=True):
 		hd.save(ignore_permissions=True)
 	hd.reload()
 	if not frappe.db.exists("Mode of Payment", the_pancake.PT_THE):
 		frappe.get_doc({"doctype": "Mode of Payment", "mode_of_payment": the_pancake.PT_THE, "type": "Bank"}).insert(ignore_permissions=True)
-	don = {"id": hd.custom_pancake_id, "display_id": "THU1002", "note": "khách tự lấy, mcc %s" % ma,
+	don = {"id": hd.custom_pancake_id, "display_id": "THU1004", "note": "khách tự lấy, mcc %s" % ma,
 		"items": [{"quantity": 1, "variation_info": {"display_id": hd.items[0].item_code, "retail_price": 990000}}],
 		"total_price": 990000, "total_discount": 99000, "total_price_after_sub_discount": 891000,
 		"shipping_fee": 60000, "is_free_shipping": True, "charged_by_card": 891000, "cod": 0,

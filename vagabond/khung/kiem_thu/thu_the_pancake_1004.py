@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1002 (anh Việt 24/12/2026): đơn Pancake cứ báo "Chưa chọn phương thức thanh toán".
+"""v1004 (anh Việt 24/12/2026): đơn Pancake cứ báo "Chưa chọn phương thức thanh toán".
 
 Đơn cà thẻ: Pancake không nói máy nào nên ERP để trống, dù Sales đã ghi mã chuẩn chi trong ghi chú. Đơn
 miễn phí giao: Pancake còn để số ở ô phí giao thì ERP cộng vào hoá đơn. Ca chốt cả hai, và chốt các chỗ
@@ -26,7 +26,7 @@ def _don(**k):
 	return o
 
 
-@ca("v1002 mã chuẩn chi: đọc được các cách Sales hay ghi")
+@ca("v1004 mã chuẩn chi: đọc được các cách Sales hay ghi")
 def _doc():
 	for chu in ("mcc 12AB34", "MCC: 12ab34", "mcc12AB34 q1", "đã trả, Mcc - 12AB34."):
 		la(chu, T.ma_chuan_chi(_don(note=chu)), "12AB34")
@@ -35,7 +35,7 @@ def _doc():
 	la("ghi hai nơi cùng một mã", T.ma_chuan_chi(_don(note_print="mcc 12ab34")), "12AB34")
 
 
-@ca("v1002 mơ hồ thì KHÔNG điền: thiếu mã, hai mã, sai dạng, trả nhiều đường, thẻ không đủ tiền")
+@ca("v1004 mơ hồ thì KHÔNG điền: thiếu mã, hai mã, sai dạng, trả nhiều đường, thẻ không đủ tiền")
 def _khong():
 	for ten, k in (("không mã", {"note": "đã cà thẻ"}), ("hai mã", {"note": "mcc 12AB34, mcc 56CD78"}),
 			("số tham chiếu 12 số", {"note": "mcc 123456789012"}), ("chữ thường sau mcc", {"note": "mcc shinha"}),
@@ -48,7 +48,7 @@ def _khong():
 	la("không phải đơn", T.ma_chuan_chi(None), "")
 
 
-@ca("v1002 máy không đè chữ người, và gỡ mã thẻ khi hết chắc")
+@ca("v1004 máy không đè chữ người, và gỡ mã thẻ khi hết chắc")
 def _chot():
 	la("tờ trống thì điền", T.chot("", "", 0, "", "12AB34"), (T.PT_THE, "12AB34", 1))
 	la("người đã chọn thì thôi", T.chot("Thẻ - Payoo", "777", 0, "", "12AB34"), None)
@@ -77,7 +77,7 @@ def _dien(to, don, pt_tt="", trung=False, nguon=(T.PT_THE,)):
 	return si.get("vgb_pt_thanh_toan"), si.get("vgb_ma_tham_chieu"), si.get("vgb_pt_do_may")
 
 
-@ca("v1002 nhịp đồng bộ điền phương thức và mã; mã đã nằm trên hoá đơn khác hay phương thức bị tắt thì KHÔNG")
+@ca("v1004 nhịp đồng bộ điền phương thức và mã; mã đã nằm trên hoá đơn khác hay phương thức bị tắt thì KHÔNG")
 def _nhip():
 	la("điền", _dien({}, _don()), (T.PT_THE, "12AB34", 1))
 	la("trùng mã", _dien({}, _don(), trung=True), (None, None, None))
@@ -88,7 +88,7 @@ def _nhip():
 	la("người đã chốt", _dien(tay, _don(charged_by_card=0), CK), (T.PT_THE, "12AB34", 0))
 
 
-@ca("v1002 miễn phí giao: phí còn sót bên Pancake không vào hoá đơn, mã QR hay phép đối chiếu tổng")
+@ca("v1004 miễn phí giao: phí còn sót bên Pancake không vào hoá đơn, mã QR hay phép đối chiếu tổng")
 def _phi():
 	mien = {"shipping_fee": 60000, "is_free_shipping": True}
 	la("miễn phí", G.phi_thu_khach(mien), 0.0)
@@ -103,7 +103,7 @@ def _phi():
 	la("mã QR có thu phí", g["_minh_tinh"]({"shipping_fee": 60000, "total_price": 990000})[0], 1050000)
 
 
-@ca("v1002 phí giao thu khách đọc một nguồn: ban_hang, thanh_toan không còn tự đọc ô phí của đơn Pancake")
+@ca("v1004 phí giao thu khách đọc một nguồn: ban_hang, thanh_toan không còn tự đọc ô phí của đơn Pancake")
 def _mot_nguon():
 	def doc_phi(tep):
 		cay = ast.parse((GOC / tep).read_text(encoding="utf-8"))

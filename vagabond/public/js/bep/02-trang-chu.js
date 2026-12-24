@@ -269,9 +269,9 @@ async function tcDungHtml(can) {
       /* v640: menu theo điểm bán cho trang bàn và màn Tính tiền (68-bien-tap-menu.js). */
       (coQuyenGmbQr() ? card('📋', 'Biên tập menu', 'Thứ tự nhóm và món, đá đường, topping, ẩn hiện trên web; thẻ QR tại bàn in mã cho khách gọi món', 0, 'BTM') : '') +
       /* v662: đơn khách đặt qua tab Tại quầy trên trang chủ, quầy giao (69-don-giao-quay.js). */
-      card('🛵', 'Đơn giao của quầy', 'Đơn web đã trả trước: xác nhận, gọi xe GreenSM; thẻ Thu tại quầy cho đơn bánh web trả tiền mặt, quẹt thẻ', 0, 'DGQ') +
+      card('🛵', 'Đơn giao của quầy', 'Đơn web đã trả trước: xác nhận, gọi xe GreenSM; thẻ Thu tại quầy cho đơn web, đơn Sales khách trả tiền mặt, quẹt thẻ', 0, 'DGQ') +
       /* v801: khách đặt bánh web mà trả tại quầy: quầy thu hộ cho Sales (76-don-giao-quay.js). */
-      card('🧾', 'Thu tiền đơn web', 'Khách đặt bánh trên web, trả tiền mặt hoặc quẹt thẻ tại quầy: tiền vào két quầy, đơn vẫn của Sales', 0, 'TDW') +
+      card('🧾', 'Thu tại quầy', 'Khách đặt trên web hoặc với Sales, trả tiền mặt hay quẹt thẻ tại quầy: tiền vào ca quầy, đơn vẫn của Sales', 0, 'TDW') +
       card('🎫', 'Chương trình khuyến mãi - combo', 'Bảy cách thức khuyến mãi, combo rã món, mã voucher, báo cáo tiền đã giảm', 0, 'KM') +
       /* v582: chi Sales that, QLCH, ke toan, giam doc (coQuyenCongNo). */
       (coQuyenCongNo() ? card('📒', 'Công nợ phải thu', 'Khách sỉ gom hoá đơn trả sau: gom phiếu, sinh QR, đối soát', 0, 'CN') : '') +

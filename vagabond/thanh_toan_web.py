@@ -448,6 +448,11 @@ def pt_hoa_don(pid, did):
 		r = tien_cho_hoa_don(pid, did)
 		# v801: quầy đã thu hộ thì phương thức theo cách quầy thu (tiền mặt, quẹt thẻ).
 		q = thq.pt_hoa_don(r)
+		if q is None and not r:
+			# v1004: đơn Sales lên tay (Zalo, Instagram) khách trả tại quầy.
+			from vagabond import thu_ho_pancake
+
+			q = thu_ho_pancake.cho_hoa_don(pid, did)
 		return q if q is not None else ttt.pt_cho_hoa_don(r)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "thanh_toan_web: phương thức hoá đơn đơn web")

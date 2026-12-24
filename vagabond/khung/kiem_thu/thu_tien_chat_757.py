@@ -133,6 +133,9 @@ class _Kho:
 			m = re.compile("^" + ".*".join(re.escape(p) for p in a["m"].split("%")) + "$", re.S | re.I)
 			return [Doi(g) for g in self.sao_ke if g["creation"] >= a["tu"] and g["deposit"] >= a["tien"]
 				and (m.match(g["description"].upper()) or m.match(g["reference_number"].upper()))]
+		if "vgb_thq_so > 0" in q:
+			# v1004: khoản quầy thu hộ theo mã đơn.
+			return [Doi(pancake_id=m, vgb_thq_so=1) for m in getattr(self, "quay_thu", []) if m in a["ma"] and "Thu Ho Don" in q]
 		if "Vagabond Yeu Cau TT" in q and "for update" in q:
 			for y in self.yc:
 				if y["name"] in self.yc_khi_khoa:

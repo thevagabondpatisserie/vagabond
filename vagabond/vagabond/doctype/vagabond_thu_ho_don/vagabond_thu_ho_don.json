@@ -1,0 +1,156 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "field:pancake_id",
+ "creation": "2026-12-24 08:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "module": "Vagabond",
+ "name": "Vagabond Thu Ho Don",
+ "naming_rule": "By fieldname",
+ "modified": "2026-12-24 08:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "description": "Quầy cầm tiền hộ đơn của Sales (đơn Pancake không qua trang web). Không bút toán.",
+ "permissions": [
+  {
+   "role": "Sales User",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Sales Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "VGB - Quản lý cửa hàng",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "links": [],
+ "title_field": "ten_khach",
+ "track_changes": 1,
+ "field_order": [
+  "pancake_id",
+  "ten_khach",
+  "tong",
+  "cb1",
+  "vgb_thq_quay",
+  "vgb_thq_pt",
+  "vgb_thq_so",
+  "vgb_thq_luc",
+  "vgb_thq_boi",
+  "vgb_thq_ma",
+  "vgb_thq_nhat_ky"
+ ],
+ "fields": [
+  {
+   "fieldname": "pancake_id",
+   "fieldtype": "Data",
+   "label": "Mã đơn",
+   "unique": 1,
+   "reqd": 1,
+   "in_list_view": 1,
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "ten_khach",
+   "fieldtype": "Data",
+   "label": "Người đặt",
+   "in_list_view": 1,
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "tong",
+   "fieldtype": "Currency",
+   "label": "Tổng đơn lúc thu",
+   "options": "VND",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "vgb_thq_quay",
+   "fieldtype": "Data",
+   "label": "Quầy đã thu",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1,
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "vgb_thq_pt",
+   "fieldtype": "Link",
+   "label": "Cách quầy thu",
+   "options": "Mode of Payment",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "vgb_thq_so",
+   "fieldtype": "Currency",
+   "label": "Số quầy thu hộ",
+   "options": "VND",
+   "in_list_view": 1,
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "vgb_thq_luc",
+   "fieldtype": "Datetime",
+   "label": "Quầy thu lúc",
+   "search_index": 1,
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "vgb_thq_boi",
+   "fieldtype": "Data",
+   "label": "Người thu ở quầy",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "vgb_thq_ma",
+   "fieldtype": "Data",
+   "label": "Mã chuẩn chi bill thẻ",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "vgb_thq_nhat_ky",
+   "fieldtype": "Small Text",
+   "label": "Nhật ký thu hộ",
+   "hidden": 1,
+   "read_only": 1,
+   "no_copy": 1
+  }
+ ]
+}

@@ -985,6 +985,13 @@ def _keo_don_giao(c, k, dau, cuoi, loi):
 		return erp
 
 
+def _quay_da_thu(ds):
+	"""v1004: {mã đơn: số quầy đã thu hộ}, để nhân viên giao hàng không thu khách lần hai."""
+	from vagabond import thu_ho_quay
+
+	return thu_ho_quay.da_thu_theo_don([o.get("id") for o in ds])
+
+
 def _dong_bo_pancake_ruot(ngay=None, den=None, don=None):
 	"""Ruot cua dong_bo_pancake, khong kiem quyen - de scheduler goi duoc.
 
@@ -1011,6 +1018,7 @@ def _dong_bo_pancake_ruot(ngay=None, den=None, don=None):
 	if don is not None:
 		don.extend(ds)
 	them, da_co, bo_qua, lam_moi, noi_hd = 0, 0, 0, 0, 0
+	da_quay = _quay_da_thu(ds)
 	for o in ds:
 		frappe.db.savepoint("van_don_mot_don")
 		dem_cu = (them, da_co, bo_qua, lam_moi, noi_hd)
@@ -1071,7 +1079,7 @@ def _dong_bo_pancake_ruot(ngay=None, den=None, don=None):
 					moi["dia_chi"] = (sa2.get("full_address") or sa2.get("address") or "").strip()
 					moi["gio_giao"] = _gio_tu_iso(o.get("estimate_delivery_date"))
 					moi["ghi_chu"] = (o.get("note") or "").strip()
-					moi["tien_thu_ho"] = _cod_tu_don(o, si_cu)
+					moi["tien_thu_ho"] = max(0, _cod_tu_don(o, si_cu) - da_quay.get(pid, 0))
 					_giu_truong_thieu(o, moi, bool(si_cu))
 					# NGAY GIAO di duong rieng, khong tha vao vong so sanh chung.
 					# Vong chung chi biet "khac thi ghi de", ma ngay giao thi tuy
@@ -1133,7 +1141,7 @@ def _dong_bo_pancake_ruot(ngay=None, den=None, don=None):
 						"ngay_giao": _ngay_tu_iso(o.get("estimate_delivery_date")),
 						"gio_giao": _gio_tu_iso(o.get("estimate_delivery_date")),
 						"kenh": kenh,
-						"tien_thu_ho": _cod_tu_don(o, si),
+						"tien_thu_ho": max(0, _cod_tu_don(o, si) - da_quay.get(pid, 0)),
 						"ghi_chu": (o.get("note") or "").strip(),
 						"pancake_id": pid,
 					},

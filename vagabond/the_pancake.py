@@ -2,7 +2,7 @@
 """Đơn Pancake cà thẻ: đọc mã chuẩn chi Sales ghi trong ghi chú đơn. THUẦN, không chạm Frappe.
 
 Pancake chỉ có một ô "cà thẻ", không nói máy nào và không có ô mã chuẩn chi, nên ERP để trống phương
-thức và đơn nằm nháp tới khi có người chọn tay (v1002, anh Việt 24/12/2026). Đo tháng 12/2026: mọi đơn
+thức và đơn nằm nháp tới khi có người chọn tay (v1004, anh Việt 24/12/2026). Đo tháng 12/2026: mọi đơn
 Pancake cà thẻ đã ghi sổ đều là máy ShinhanBank, và mã ghi sau chữ "mcc" trong ghi chú trùng mã Sales gõ
 tay ở mọi đơn dò được. Có bất kỳ chỗ nào mơ hồ thì trả rỗng, để người chọn như cũ.
 """
