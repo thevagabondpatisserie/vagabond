@@ -1615,7 +1615,11 @@ function scrTbiCt() {
   }
   if (d.sua) b += '<div class="row2" style="margin:8px 12px 14px"><button class="btn gh" id="tbiSuaMay" style="' + TBI_NUT + '">Sửa máy</button>' +
     '<button class="btn gh" id="tbiQr" style="' + TBI_NUT + '">In tem QR</button></div>';
-  var bx = frame(d.ten_may, b);
+  var bx = frame(d.ten_may, b, { taiLai: async function () {
+    var r = await api('vagabond.bao_tri.chi_tiet', { name: d.name });
+    if (S.stack[S.stack.length - 1] !== scrTbiCt || TBI.d !== d) return;
+    TBI.d = r; return render();
+  } });
   var nut = function (id, fn) { var o = bx.querySelector('#' + id); if (o) o.onclick = fn; };
   nut('tbiVs', function () { tbiMoGhi('Vệ sinh'); });
   nut('tbiHong', function () { tbiMoGhi('Báo hỏng'); });

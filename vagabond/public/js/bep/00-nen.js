@@ -46,6 +46,11 @@ button,input,select,textarea{font-family:inherit;font-style:inherit;font-stretch
 .vh b{flex:1;font-size:17px;font-weight:600;text-align:center;line-height:1.25;padding:0 4px}
 .vh .ic{width:40px;height:40px;flex:0 0 40px;display:flex;align-items:center;justify-content:center;font-size:22px;border-radius:12px;cursor:pointer;background:transparent;border:0;color:#05323C}
 .vh .ic:active{background:rgba(5,50,60,.10)}
+#vgbTai .uii{display:inline-block}
+#vgbTai.quay .uii{animation:vgbquay .8s linear infinite}
+#vgbTai.quay{opacity:.6}
+@keyframes vgbquay{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#vgbTai.quay .uii{animation:none}}
 .lgw{flex:1;background:#50DBF2;display:flex;align-items:center;justify-content:center;padding:24px 20px;overflow-y:auto}
 .lgb{width:100%;max-width:360px;text-align:center}
 .lgt{font-size:29px;font-weight:700;color:#05323C;line-height:1.15}
@@ -887,7 +892,10 @@ function srvErr(status, body) {
    để người dùng không ngồi nhìn đồng hồ cát không biết chuyện gì. */
 var API_HAN_GIO = 60000;
 
+/* Số lời gọi máy chủ đã phát, để nút Tải lại (01) biết màn có hỏi lại máy chủ không. */
+var VGB_SO_GOI = 0;
 async function rawCall(method, args) {
+  VGB_SO_GOI++;
   var ctl = window.AbortController ? new AbortController() : null;
   var hen = ctl ? setTimeout(function () { try { ctl.abort(); } catch (e) { } }, API_HAN_GIO) : null;
   var r, txt;

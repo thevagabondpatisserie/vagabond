@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1003
+- Tải lại màn đang xem
+- Tải lại app khi có bản mới
+Mới: Màn nào cũng có nút mũi tên tròn cạnh nút Trang chủ: bấm là lấy số mới cho đúng màn đang xem, không về trang chủ. | Tải lại màn đang xem
+Mới: Nút báo có bản mới đổi sang hình lấp lánh để không lẫn với nút tải lại màn. | Tải lại app khi có bản mới
+
 ## v1002
 - Tờ giấy Hướng dẫn chế biến
 - Soạn hướng dẫn chế biến

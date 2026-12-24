@@ -285,7 +285,7 @@ async function scrGomMua(giu) {
     (nhom.length ? gmChipLoc(nhom) + vgbOTim('gmTim', nhom.reduce(function (t, g) { return t + (g.mon || []).length; }, 0),
       '🔎 Gõ tên món, mã món hoặc nhà cung cấp') + nhom.map(gmNhom).join('')
       : '<div class="emp"><div class="e1">🎉</div><div class="e2">Không còn yêu cầu mua nào chờ gom</div></div>');
-  var b = frame('Gom yêu cầu mua', html, { action: '&#8635;', onAction: function () { GM.d = null; scrGomMua(); } });
+  var b = frame('Gom yêu cầu mua', html, { taiLai: function () { GM.d = null; return scrGomMua(); } });
   var oTim = b.querySelector('#gmTim');
   if (oTim) {
     oTim.value = GM.tim || '';
@@ -856,7 +856,7 @@ async function scrKeHoachMua(cho, giu) {
     (rong ? '' : nutExcel) + '</div>';
   var coNut = tab === 'nvl' && d.quyen.mua && (t.so_thieu || 0) > 0;
   var b = frame(khmTieuDe(), html, {
-    action: '&#8635;', onAction: function () { KHM.d = null; scrKeHoachMua(); },
+    taiLai: function () { KHM.d = null; return scrKeHoachMua(); },
     footer: coNut ? '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label style="display:flex;align-items:center;gap:8px;flex:' + (rong ? '0 0 auto' : '1 1 100%') + ';font-size:13px;color:#344054">Cần hàng ngày' +
       '<input class="tin" type="date" id="khmNgay" min="' + today() + '" value="' + h(KHM.ngay) + '" style="margin:0;min-height:44px;flex:1;min-width:150px"></label>' +
       '<button class="btn gr" id="khmTao" style="margin:0;flex:1 1 200px;min-height:44px">' + h(khmNutTao()) + '</button></div>' : ''
@@ -1000,7 +1000,7 @@ async function khmTaiBu() {
     while (khmChuaTinh() && KHM.dangGhi === 0) {
       var ve;
       try { ve = await khmTai(); }
-      catch (e) { toast('Chưa tính lại được kế hoạch: ' + errMsg(e) + ' Bấm nút làm mới ở góc trên để thử lại.', 7000); break; }
+      catch (e) { toast('Chưa tính lại được kế hoạch: ' + errMsg(e) + ' Bấm nút tải lại ở đầu màn để thử lại.', 7000); break; }
       /* Bị lượt tải khác vượt (bấm làm mới, đổi mùa): xét lại điều kiện của vòng. Lượt
          kia mà đã gồm mọi lần ghi thì vòng dừng; chưa thì vòng tải tiếp cho mùa đang đứng. */
       if (ve) moiNhat = true;
@@ -1025,7 +1025,7 @@ function khmChuaTinh() { return KHM.daTai !== KHM.soGhi; }
 function khmConGhi() {
   if (KHM.dangGhi > 0 || KHM.dangTaiBu) { toast('Máy đang lưu dự bán và tính lại kế hoạch. Chờ một chút rồi bấm lại.', 4000); return true; }
   /* Đã ghi xong nhưng lượt tính lại bị lỗi: số trên màn là số cũ, chưa cho dùng. */
-  if (khmChuaTinh()) { toast('Kế hoạch chưa tính lại được sau lần lưu vừa rồi. Bấm nút làm mới ở góc trên rồi thử lại.', 6000); return true; }
+  if (khmChuaTinh()) { toast('Kế hoạch chưa tính lại được sau lần lưu vừa rồi. Bấm nút tải lại ở đầu màn rồi thử lại.', 6000); return true; }
   return false;
 }
 
@@ -1940,7 +1940,7 @@ async function scrAtelierMo(name) {
   html += '</div>';
   /* v899: nhà cung cấp sỉ tìm trên mạng, thẻ riêng dưới thẻ app. */
   if (m.nguon) html += '<div id="atlNguonVo">' + atlVeNguon(m.nguon) + '</div>';
-  var b = frame('Vagabond Atelier', html, { action: '&#8635;', onAction: function () { scrAtelierMo(name); } });
+  var b = frame('Vagabond Atelier', html);
   ATL.ng = m.nguon || null;
   if (m.nguon && m.nguon.trang_thai === 'dang_tim') atlDatNguon(m.nguon, m.name);
   b.onclick = async function (e) {
@@ -2149,7 +2149,7 @@ async function scrAtelierApps() {
     '<div class="atld2" style="margin-top:6px">Hoặc bấm nút trợ lý ở đầu mọi màn, nói việc muốn app làm. App bộ phận chia sẻ thì bạn dùng được ngay.</div></div>' +
     '<div style="margin:0 12px 10px"><input id="atlAppTim" class="vgbtim" type="search" autocomplete="off" placeholder="Tìm app theo tên, mặt hàng, người tạo" value="' + h(ATL_APP.tim) + '"></div>' +
     '<div id="atlAppChip" style="margin:0 4px"></div><div class="card" id="atlAppDs"></div>';
-  var b = frame('App', html, { action: '&#8635;', onAction: scrAtelierApps });
+  var b = frame('App', html);
   atlVeChipApp();
   atlVeDsApp();
   var oTim = document.getElementById('atlAppTim');
@@ -2444,7 +2444,7 @@ function atlAiVe(m, name) {
         '<b>' + atlAiTien(r.tien || 0) + '</b></div>';
     }).join('') + '</div>';
   }
-  var b = frame(m.ten || 'App AI', html, { action: '&#8635;', onAction: function () { scrAtelierMo(name); } });
+  var b = frame(m.ten || 'App AI', html, { taiLai: function () { return scrAtelierMo(name); } });
   if (dangChay) atlAiHoi(m, moi.name);
   b.onclick = async function (e) {
     var t = e.target;

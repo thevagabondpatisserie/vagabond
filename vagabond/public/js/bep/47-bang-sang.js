@@ -292,7 +292,7 @@ async function scrBangSang() {
       }).join('') : '') + '</div>';
   }
 
-  var b = frame('Việc hôm nay', html, { action: '&#8635;', onAction: bsTinhLai });
+  var b = frame('Việc hôm nay', html, { taiLai: async function () { await bsTinhLai(); return scrBangSang(); } });
   var oTim = b.querySelector('#bsTim');
   if (oTim) oTim.oninput = function () { bsLocDong(b, ds, oTim.value); };
   b.onclick = function (e) {

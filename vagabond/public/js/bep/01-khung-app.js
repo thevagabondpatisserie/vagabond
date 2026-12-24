@@ -258,7 +258,7 @@ function reset(fn) {
    man theo dia chi, nhung scrHome ve THAT muon hon va de len man vua mo,
    nen F5 tai /don-da-huy van ra trang chu. */
 function render() {
-  var f = S.stack[S.stack.length - 1]; VGB_SO_VE++;
+  var f = S.stack[S.stack.length - 1]; VGB_SO_VE++; VGB_DA_GO = [];
   if (!f) return;
   var lan = VGB_SO_VE, p;
   try { p = f(); } catch (e) { vgbManHong(e, lan); return; }
@@ -368,6 +368,102 @@ function vgbManNay(man) {
    Doi sang man khac thi tieu de khac, xoa vi tri de bat dau tu dau trang. */
 var VGB_TD = '', VGB_CUON = 0, VGB_DANG_TRA = 0;
 
+/* v1003 NÚT TẢI LẠI TRÊN MỌI MÀN (anh Việt 24/12/2026), cạnh nút Trang chủ.
+
+   Bấm là chạy lại đúng hàm của màn đang đứng (render), nên màn hỏi lại máy chủ
+   mà vẫn ở chỗ cũ: không về trang chủ, không mất bộ lọc giữ trong bộ nhớ, không
+   nhảy lên đầu trang. KHÔNG tải lại cả app: việc đó là của nút Bản mới (73).
+
+   Màn cần cách riêng thì khai trong tuỳ chọn của frame:
+     taiLai:  hàm tải lại của riêng màn (màn giữ số liệu trong bộ nhớ, hoặc phải
+              cất số đang gõ trước khi vẽ lại). Hàm này tự lo phần đang nhập.
+     dangDo:  hàm trả true khi còn thay đổi chưa lưu trong bộ nhớ của màn.
+
+   Không được làm mất số đang nhập:
+   - biết chắc còn phần chưa lưu (S.chuaLuu, bản nháp phần 48, dangDo): không tải, báo lưu trước;
+   - có ô vừa gõ mà không biết đã lưu chưa: hỏi lại một câu.
+   Màn không hỏi máy chủ câu nào (số liệu do màn trước đưa sang): nói thật, không giả vờ đã mới. */
+var VGB_KHUNG_OPT = {};      /* tuỳ chọn của lần frame() gần nhất */
+var VGB_TAI = null;          /* {man: hàm màn đang tải lại}; null là rảnh */
+var VGB_DA_GO = [];          /* các ô người dùng đã gõ từ lần render() gần nhất: [ô, giá trị lúc đầu] */
+var VGB_TAI_TOI_THIEU = 500; /* mũi tên quay ít nhất chừng này để thấy là đã bấm */
+
+/* THUẦN: ô tìm và ô lọc thì gõ không phải là nhập liệu. */
+function vgbLaOTim(el) {
+  var g = function (k) { return String((el.getAttribute && el.getAttribute(k)) || ''); };
+  if (g('type').toLowerCase() === 'search' || (el.closest && el.closest('.srch'))) return true;
+  return /tim(?![a-z])|tim[A-Z]|Tim/.test(String(el.id || '')) || /🔎|^\s*(gõ để )?(tìm|lọc)/i.test(g('placeholder'));
+}
+function vgbGiaTriO(el) {
+  var ty = String(el.type || '').toLowerCase();
+  return (ty === 'checkbox' || ty === 'radio') ? (el.checked ? '1' : '') : String(el.value == null ? '' : el.value);
+}
+function vgbGiaTriDau(el) {
+  var ty = String(el.type || '').toLowerCase();
+  if (ty === 'checkbox' || ty === 'radio') return el.defaultChecked ? '1' : '';
+  return el.defaultValue == null ? null : String(el.defaultValue);
+}
+function vgbGhiGo(e) {
+  var el = e && e.target;
+  if (!el || e.isTrusted === false || !/^(INPUT|TEXTAREA|SELECT)$/.test(String(el.tagName || '').toUpperCase())) return;
+  if (!root || !root.contains || !root.contains(el) || vgbLaOTim(el)) return;
+  if (VGB_DA_GO.some(function (x) { return x[0] === el; })) return;
+  VGB_DA_GO.push([el, vgbGiaTriDau(el)]);
+}
+/* Còn ô nào đang khác lúc mở không. Màn tự vẽ lại làm ô rời trang thì không biết
+   chữ đã đi đâu nên coi là còn (chỉ dẫn tới một câu hỏi); trừ ô ngày, ô chọn, ô
+   tích: các ô đó trên màn danh sách là bộ lọc, chọn xong màn vẽ lại ngay. */
+function vgbConGo() {
+  return VGB_DA_GO.some(function (x) {
+    var el = x[0], ty = String(el.type || '').toLowerCase();
+    if (el.isConnected === false) return !/^(date|month|week|time|checkbox|radio|select-one)$/.test(ty);
+    return x[1] === null || vgbGiaTriO(el) !== x[1];
+  });
+}
+/* Biết chắc màn còn thay đổi chưa lưu. */
+function vgbConDo(opt) {
+  if (opt.dangDo && opt.dangDo()) return true;
+  if (typeof opt.taiLai === 'function') return false;
+  if (roiChuaLuu() || roiPhieuDo(null)) return true;
+  return typeof sdDangDo === 'function' && sdDangDo();
+}
+function vgbQuayNut(bat) {
+  var n = document.getElementById('vgbTai');
+  if (!n) return;
+  if (n.classList) n.classList.toggle('quay', !!bat);
+  n.setAttribute('aria-busy', bat ? 'true' : 'false');
+}
+async function vgbTaiLaiMan() {
+  var man = S.stack[S.stack.length - 1], opt = VGB_KHUNG_OPT || {};
+  if (!man || (VGB_TAI && VGB_TAI.man === man)) return;
+  if (vgbConDo(opt)) return toast('Màn này còn phần chưa lưu. Lưu xong rồi bấm tải lại, để khỏi mất phần đang nhập.', 5000);
+  if (typeof opt.taiLai !== 'function' && !(typeof sdDangGiu === 'function' && sdDangGiu()) && vgbConGo()) {
+    if (!await confirmSheet('Tải lại màn này?', 'Bạn vừa nhập trên màn này. Phần nào chưa lưu sẽ mất.', 'Tải lại', true)) return;
+    if (S.stack[S.stack.length - 1] !== man) return;
+  }
+  var tai = VGB_TAI = { man: man }, goi = VGB_SO_GOI, loi = null, cuon = VGB_CUON;
+  vgbQuayNut(1);
+  var cho = new Promise(function (r) { setTimeout(r, VGB_TAI_TOI_THIEU); });
+  try { await (typeof opt.taiLai === 'function' ? opt.taiLai() : render()); } catch (e) { loi = e; }
+  var conDay = VGB_TAI === tai && S.stack[S.stack.length - 1] === man;
+  if (loi) {
+    /* Khung chờ thì vgbManHong đã thay bằng thẻ lỗi; màn còn nội dung cũ thì phải nói, không để tưởng là số mới. */
+    if (conDay && !document.querySelector('[data-vgbmanhong]')) toast('Chưa tải lại được: ' + vgbCauManHong(loi), 6000);
+  } else if (conDay && typeof opt.taiLai !== 'function' && VGB_SO_GOI === goi) {
+    toast('Màn này dùng số liệu của màn trước. Bấm quay lại rồi mở lại để có số mới nhất.', 5000);
+  }
+  /* Màn vẽ khung trước, đổ danh sách sau thì lúc dựng khung chưa đủ dài để giữ chỗ (đo trên
+     Chat tư vấn khách): xong rồi trả lại lần nữa, chỉ khi màn đang bị kéo về đầu. */
+  var traCho = function () {
+    var ob = document.getElementById('vgbBody');
+    if (cuon > 0 && ob && !ob.scrollTop && VGB_TAI === tai && S.stack[S.stack.length - 1] === man) vgbTraCuon(ob, VGB_CUON = cuon);
+  };
+  traCho();
+  await cho;
+  traCho();
+  if (VGB_TAI === tai) { VGB_TAI = null; vgbQuayNut(0); }
+}
+
 /* Vi tri dang cho duoc tra lai sau mot lan lui. 0 la khong co hen nao.
 
    Phai la mot bien rieng chu khong gan thang vao VGB_CUON, vi `frame()` xoa
@@ -416,8 +512,11 @@ function frame(title, bodyHtml, opt) {
      co khac. Doc mot lan roi xoa hen: man do co ve lai lan hai cho du lieu
      that thi da co VGB_CUON giu cho. */
   if (VGB_CHO_TRA > 0) { VGB_CUON = VGB_CHO_TRA; VGB_CHO_TRA = 0; doiMan = false; }
+  /* Đang tải lại đúng màn này: tiêu đề khung chờ có thể khác tiêu đề thật, vẫn giữ chỗ đang đọc. */
+  else if (doiMan && VGB_TAI && VGB_TAI.man === S.stack[S.stack.length - 1]) doiMan = false;
   else if (doiMan) VGB_CUON = 0;
   VGB_TD = title;
+  VGB_KHUNG_OPT = opt;
   var giuCuon = (!doiMan && VGB_CUON > 0);
   var showBack = S.stack.length > 1;
   /* UI Nghe si cong nghe (PR 1): giao dien moi co dau trang rieng (bieu tuong
@@ -433,6 +532,7 @@ function frame(title, bodyHtml, opt) {
         /* v619: màn gốc đeo chuông thông báo ở góc trái (59-chuong.js). */
         (window.vgbNutChuong ? window.vgbNutChuong() : '<span class="ic"></span>')) +
       (showBack ? '<button class="ic" id="vgbHome" aria-label="Ve trang chu">&#127968;</button>' : '') +
+      '<button class="ic" id="vgbTai" aria-label="Tải lại màn này"><span class="uii">&#8635;</span></button>' +
       '<b>' + h(title) + '</b>' +
       (opt.action ? '<button class="ic" id="vgbAct">' + opt.action + '</button>' : '') +
       (showBack ? (opt.action ? '' : '<span class="ic"></span>') : '<button class="ic" id="vgbAcc" aria-label="Tai khoan">&#128100;</button>') +
@@ -466,6 +566,8 @@ function frame(title, bodyHtml, opt) {
     }
     reset(scrHome);
   };
+  var tb = document.getElementById('vgbTai'); if (tb) tb.onclick = function () { vgbTaiLaiMan(); };
+  if (VGB_TAI && VGB_TAI.man === S.stack[S.stack.length - 1]) vgbQuayNut(1);
   var ab = document.getElementById('vgbAcc'); if (ab) ab.onclick = function () { go(scrAccount); };
   var a = document.getElementById('vgbAct'); if (a && opt.onAction) a.onclick = opt.onAction;
   var f = document.getElementById('vgbFab'); if (f && opt.onFab) f.onclick = opt.onFab;
@@ -478,6 +580,9 @@ function frame(title, bodyHtml, opt) {
   if (giuCuon) vgbTraCuon(moiOb, VGB_CUON);
   return moiOb;
 }
+
+document.addEventListener('input', vgbGhiGo, true);
+document.addEventListener('change', vgbGhiGo, true);
 
 /* ---------- 4. Master data ---------- */
 async function loadMasters() {

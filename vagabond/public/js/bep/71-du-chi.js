@@ -343,7 +343,7 @@ async function scrDuChi(giu) {
       (soan ? ' Bấm Soạn đợt dự chi, chọn ngày chi, hệ thống dựng đợt từ dư nợ hiện tại.' : ' Thu mua soạn đợt thì đợt hiện ở đây.') + '</div></div></div>') +
     '<div style="font-size:13px;color:#667085;line-height:1.5;margin:8px 2px 0">Giám đốc duyệt đợt xong, hệ thống lập APP ở bước Nháp để bổ sung chứng từ rồi duyệt lệnh tiền.</div>' +
     ldcKhoi(LDC.l);
-  var b = frame('Dự chi công nợ', html, { action: '&#8635;', onAction: scrDuChi });
+  var b = frame('Dự chi công nợ', html, { taiLai: scrDuChi });
   b.onclick = async function (e) {
     if (ldcBam(e)) return;
     var x = e.target.closest('[data-dcnxem]');
@@ -465,7 +465,7 @@ async function scrDuChiXem(giu) {
     '<button class="btn" id="dcnGd" style="flex:2;margin:0">✅ Duyệt và lập APP</button></div>';
   else if (d.trang_thai === 'Da duyet' && (q.sua || q.gd)) foot = '<button class="btn" id="dcnChot" style="margin:0">🔁 Lập APP cho phần còn lỗi</button>';
   else if (d.trang_thai === 'Da chot') foot = '<button class="btn gh" id="dcnCk" style="margin:0">🏦 Danh sách chuyển khoản</button>';
-  var b = frame('Dự chi ' + dmy(d.ngay_dot).slice(0, 5), html, sua ? { footer: foot, action: '&#8635;', onAction: dcnSoanLai } : (foot ? { footer: foot } : {}));
+  var b = frame('Dự chi ' + dmy(d.ngay_dot).slice(0, 5), html, sua ? { footer: foot, taiLai: dcnSoanLai } : (foot ? { footer: foot } : {}));
   var oTim = b.querySelector('#dcnTim');
   if (oTim) { oTim.value = DCN.tim || ''; oTim.oninput = function () { DCN.tim = oTim.value; dcnLoc(b); }; }
   /* v711: chip lọc phải ẩn hiện cả khi đợt ít hoá đơn, không có ô tìm. */
@@ -533,7 +533,7 @@ async function dcnSoanLai() {
   busy(1);
   try { DCN.d = await api('vagabond.du_chi.soan_lai', { ngay_dot: DCN.d.ngay_dot }); DCN.sua = {}; toast('Đã đọc lại dư nợ ERP', 4000); }
   catch (e) { toast(errMsg(e), 7000); } finally { busy(0); }
-  scrDuChiXem(1);
+  return scrDuChiXem(1);
 }
 
 async function dcnLuu(gui) {
@@ -601,7 +601,7 @@ async function dcnSoNgayNo(ncc) {
     (x && x.goi_y ? 'Lịch sử trả gợi ý ' + x.goi_y + ' ngày. ' : '') + 'Gõ 0 để máy tự dùng số gợi ý.', x && x.nguon === 'khai' ? String(x.so) : (x && x.goi_y ? String(x.goi_y) : ''), { kieu: 'number' });
   if (v == null) return;
   busy(1);
-  try { await api('vagabond.du_chi.luu_so_ngay_no', { ncc: ncc, so_ngay: v }); toast('Đã ghi. Bấm ↻ để máy tính lại hạn.', 5000); DCN.d.so_ngay_no[ncc] = { so: +v || 30, nguon: +v ? 'khai' : 'goi_y', goi_y: x && x.goi_y }; }
+  try { await api('vagabond.du_chi.luu_so_ngay_no', { ncc: ncc, so_ngay: v }); toast('Đã ghi. Bấm nút tải lại ở đầu màn để máy tính lại hạn.', 5000); DCN.d.so_ngay_no[ncc] = { so: +v || 30, nguon: +v ? 'khai' : 'goi_y', goi_y: x && x.goi_y }; }
   catch (e) { toast(errMsg(e), 7000); } finally { busy(0); }
   scrDuChiXem(1);
 }
