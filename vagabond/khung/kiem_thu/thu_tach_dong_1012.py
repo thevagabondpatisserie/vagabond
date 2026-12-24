@@ -41,7 +41,9 @@ def _nen():
 
 
 def _goi_y(dong, phieu):
-	with _gia_lap({"P": phieu}):
+	from vagabond import hang_duoc_mua
+
+	with _gia_lap({"P": phieu}), patch.object(hang_duoc_mua, "ma_chung_cua", lambda m: {}):
 		return {i: [r["name"] for r in ds] for i, ds in
 			dc.goi_y_tach(dong, dc._kho_con_lai_tu_dong("PI", dong, ["P"])).items()}
 
