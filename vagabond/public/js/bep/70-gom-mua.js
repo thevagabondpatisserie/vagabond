@@ -159,14 +159,15 @@ function gmMoTaHang(m, o) {
 /* v991: khối tên hàng dưới mỗi món. Không có tên nào thì không hiện; một tên thì chỉ
    là dòng chữ; từ hai tên mới có nút chọn và nút mua thêm hãng khác. */
 function gmKhoiHang(m, nccNhom) {
-  var ds = m.hang || [];
-  if (!ds.length) return '';
+  var ds = m.hang || [], chot = hdmDong(m);
+  if (!ds.length) return chot && '<div style="padding:0 14px 10px 14px">' + chot + '</div>';
   var phan = gmPhan(m), nut = ds.length > 1 || !phan[0].o, tach = phan.length > 1;
   /* Tách hãng thì số mua xuống hàng dưới, tên hàng được cả bề ngang (máy 390 px). */
   var kieu = 'flex:1 1 100%;min-width:0;text-align:left;font-size:13.5px;line-height:1.45;color:#1f2937;';
-  return '<div style="padding:0 14px 10px 14px">' + phan.map(function (p, i) {
+  return '<div style="padding:0 14px 10px 14px">' + chot + phan.map(function (p, i) {
     var chu = p.o ? '<b style="word-break:break-word">' + h(p.o.ten) + '</b><div style="font-size:13px;color:#5a6070">' + h(gmMoTaHang(m, p.o)) +
-      (p.o.ncc !== nccNhom ? ' · <b>đơn riêng cho ' + h(p.o.ten_ncc) + '</b>' : '') + '</div>' : '<b>Chưa chọn tên hàng</b>';
+      (p.o.ncc !== nccNhom ? ' · <b>đơn riêng cho ' + h(p.o.ten_ncc) + '</b>' : '') + '</div>' +
+      (p.o.da_chot === false ? '<div style="font-size:13px;color:#b45309">Chưa thấy ghi hãng được mua, kiểm lại trước khi đặt</div>' : '') : '<b>Chưa chọn tên hàng</b>';
     return '<div style="display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:8px">' +
       (nut ? '<button type="button" data-gmhang="' + h(m.ma) + '" data-gmphan="' + i + '" style="' + kieu +
         'min-height:44px;background:#f2f7f8;border:1px solid #d6e6ea;border-radius:10px;padding:7px 10px">' + chu + '<span style="float:right;color:#0B7C93;font-size:13px">Đổi</span></button>'
@@ -505,7 +506,7 @@ async function gmDoiHang(ma, i) {
   var phan = gmPhan(m), dung = phan.map(function (p, k) { return k === i ? null : p.o; });
   var ds = (m.hang || []).filter(function (o) { return dung.indexOf(o) < 0; });
   var k = await hoiChon(i < 0 ? 'Mua thêm hãng nào?' : 'Mua hàng nào?', h(m.ten) + '. Tên đúng như nhà cung cấp ghi trên hoá đơn; lần mua gần nhất đứng đầu.',
-    ds.map(function (o, n) { return { k: String(n), nhan: o.ten, mo_ta: o.ten_ncc + ' · ' + gmMoTaHang(m, o) }; }));
+    ds.map(function (o, n) { return { k: String(n), nhan: o.ten, mo_ta: (o.da_chot === false ? 'Chưa thấy hãng được mua · ' : o.da_chot ? 'Hãng được mua · ' : '') + o.ten_ncc + ' · ' + gmMoTaHang(m, o) }; }));
   if (k == null || k === '' || !ds[+k]) return;
   var chon = { ten: ds[+k].ten, ncc: ds[+k].ncc };
   var g = GM.hang[ma] = GM.hang[ma] || {};
@@ -555,6 +556,8 @@ async function gmChot(g) {
   }
   if (thieuNcc) ten[g.ncc || ncc] = tenNcc;
   var soMon = (g.mon || []).length, cacTen = Object.keys(ten).map(function (k) { return ten[k]; });
+  /* v1017: hãng ngoài danh sách chỉ nhắc, vẫn chốt được (anh Việt 24/12/2026). */
+  var ngoai = (g.mon || []).filter(function (m) { return gmPhan(m).some(function (p) { return p.o && p.o.da_chot === false && Number(p.sl) > 0; }); });
   var so0 = (g.mon || []).filter(function (m) { return Number(gmSoMua(m)) === 0; }).length;
   if (!await confirmSheet('Chốt đơn ' + tenNcc + '?',
     'Máy duyệt ' + g.so_phieu + ' phiếu xin theo số đang hiện và lập đơn mua ' + (soMon - so0) + ' món.' +
@@ -563,6 +566,7 @@ async function gmChot(g) {
       '. VAT theo mẫu thuế khai trên từng món; sai thì sửa mẫu thuế của món trước khi chốt.' : '') +
     (so0 ? '\n\n' + so0 + ' món gõ 0: các dòng xin đó bị từ chối, ghi lý do "chưa mua đợt này".' : '') +
     (cu.length ? '\n\nLưu ý: ' + (cu.length === 1 ? cu[0].ten : cu.length + ' món') + ' còn đơn cũ quá hẹn chưa giao, nhà cung cấp dễ giao gộp. Vẫn chốt được; nên hỏi nhà cung cấp rồi bấm Huỷ phần chưa giao hoặc Hẹn lại ngày giao dưới tên món.' : '') +
+    (ngoai.length ? '\n\nKiểm lại hãng: ' + ngoai.slice(0, 4).map(function (m) { return m.ten; }).join(', ') + (ngoai.length > 4 ? ' và ' + (ngoai.length - 4) + ' món nữa' : '') + '. Tên hàng đang chọn chưa thấy ghi hãng được mua. Vẫn chốt được.' : '') +
     '\n\nĐơn mua chưa gửi nhà cung cấp; gửi ở màn Đơn mua hàng.', 'Chốt đơn')) return;
   busy(1);
   try {

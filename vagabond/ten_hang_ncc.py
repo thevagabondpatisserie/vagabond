@@ -92,6 +92,23 @@ def gom_lua_chon(anh_xa, hoa_don, don_vi, dvt_kho):
 		for ma, ds in ra.items()}
 
 
+def gop_ma_con(anh_xa, hoa_don, con, don_vi, dvt_kho):
+	"""Chép dòng của mã theo hãng sang mã chung (con: {mã theo hãng: mã chung}). THUẦN.
+
+	Chép chứ không chuyển: đơn cũ của mã theo hãng vẫn phải tra được tên. Đơn vị của ánh xạ chỉ
+	mang theo khi hai mã cùng đơn vị kho và cùng hệ số, không thì để trống (Hộp của mã này 500
+	ml, của mã kia 1.000 ml)."""
+	ax = list(anh_xa or [])
+	for a in anh_xa or []:
+		c = con.get(a.get("ma"))
+		if c:
+			hs = [flt((don_vi.get(m) or {}).get(a.get("dvt"))) for m in (a["ma"], c)]
+			khop = dvt_kho.get(a["ma"]) == dvt_kho.get(c) and hs[0] > 0 and abs(hs[0] - hs[1]) < 1e-6
+			ax.append(dict(a, ma=c, dvt=a.get("dvt") if khop else ""))
+	hd = list(hoa_don or []) + [dict(r, ma=con[r["ma"]]) for r in hoa_don or [] if r.get("ma") in con]
+	return ax, sorted(hd, key=lambda r: str(r.get("ngay") or ""), reverse=True)
+
+
 def mac_dinh(lua_chon, ncc):
 	"""Tên điền sẵn: lần mua gần nhất của đúng nhà cung cấp. Nhóm chưa có nhà cung cấp
 	thì lấy lần mua gần nhất của bất kỳ nhà nào. Không có thì None. THUẦN."""
@@ -115,8 +132,9 @@ def gia_mot_don_vi_kho(hang, lua_chon, gia_chung):
 
 	Món chỉ có một tên thì theo giá mua chung (gia_mua, #825: mọi màn một nguồn giá).
 	Có từ hai tên thì giá chung là giá của tên mua sau cùng, đặt cho tên kia là sai,
-	nên lấy giá lần mua gần nhất của chính tên đó."""
-	if hang and len(lua_chon or []) > 1 and flt(hang.get("gia")) > 0:
+	nên lấy giá lần mua gần nhất của chính tên đó. Mã chung mới gom chưa có giá mua (v1017)
+	cũng vậy."""
+	if hang and flt(hang.get("gia")) > 0 and (len(lua_chon or []) > 1 or flt(gia_chung) <= 0):
 		return flt(hang["gia"])
 	return flt(gia_chung)
 
@@ -266,11 +284,17 @@ def chen_vao_mau_in(html):
 
 
 def lua_chon(cac_ma):
-	"""{mã món: [lựa chọn]} cho mọi nhà cung cấp đang dùng. Xem gom_lua_chon."""
-	cac_ma = sorted({m for m in cac_ma or [] if m})
-	if not cac_ma:
+	"""{mã món: [lựa chọn]} cho mọi nhà cung cấp đang dùng. Xem gom_lua_chon.
+
+	v1017: mã chung có thêm tên hàng của các mã theo hãng đã gom vào nó."""
+	hoi = {m for m in cac_ma or [] if m}
+	if not hoi:
 		return {}
+	from vagabond.hang_duoc_mua import ma_con_cua
 	from vagabond.hd_dieu_chinh import sql_bo_to_chenh
+
+	con = ma_con_cua(hoi)
+	cac_ma = sorted(hoi | set(con))
 
 	dvt_kho = {i.name: i.stock_uom for i in frappe.get_all("Item", filters={"name": ["in", cac_ma]},
 		fields=["name", "stock_uom"], limit_page_length=0)}
@@ -328,7 +352,8 @@ def lua_chon(cac_ma):
 	for a in anh_xa:
 		# Một MST có nhiều hồ sơ nhà cung cấp (chi nhánh): lấy đúng hồ sơ đã từng bán tên này.
 		a["ncc"] = sorted(da_ban.get((a["mst"], khoa(a["ten"])), ())) or ncc_theo_mst.get(a["mst"], [])
-	return gom_lua_chon(anh_xa, dong, don_vi, dvt_kho)
+	anh_xa, dong = gop_ma_con(anh_xa, dong, con, don_vi, dvt_kho)
+	return {m: ds for m, ds in gom_lua_chon(anh_xa, dong, don_vi, dvt_kho).items() if m in hoi}
 
 
 def dien_don_mua(doc, method=None):

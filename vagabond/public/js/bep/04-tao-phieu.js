@@ -107,9 +107,44 @@ function hcLocDvt(us, hangCan) {
   return can.length ? can : us;
 }
 
+/* v1017 (anh Việt 24/12/2026): xin mua chỉ dùng mã chung. Mã theo hãng vẫn lọt vào từ mẫu đơn cũ, bản
+   nháp và mã vạch in trên hộp, nên đổi về mã chung ngay tại đây. Đơn vị cũ mà mã chung không có, hay
+   khác hệ số, thì để trống số cho người xin gõ lại (1 Hộp 500 ml không phải 1 Hộp 1 lít). */
+async function xinMaChung(reqs, existing) {
+  if (S.draft.type !== 'Purchase' || !reqs.length) return reqs;
+  var gom = await getList('Item', { fields: ['name', 'vgb_ma_chung', 'stock_uom'], filters: { name: ['in', reqs.map(function (r) { return r.item_code; })], vgb_ma_chung: ['is', 'set'] }, limit_page_length: 500 });
+  if (!gom.length) return reqs;
+  var ve = {}, kho = {}, hs = {};
+  gom.forEach(function (x) { ve[x.name] = x.vgb_ma_chung; kho[x.name] = x.stock_uom; });
+  var ma = Object.keys(ve).concat(Object.keys(ve).map(function (k) { return ve[k]; }));
+  (await getList('Item', { fields: ['name', 'stock_uom'], filters: { name: ['in', ma] }, limit_page_length: 500 })).forEach(function (x) { kho[x.name] = x.stock_uom; hs[x.name + '|' + x.stock_uom] = 1; });
+  (await getList('UOM Conversion Detail', { parent: 'Item', fields: ['parent', 'uom', 'conversion_factor'], filters: { parent: ['in', ma], parenttype: 'Item' }, limit_page_length: 1000 }))
+    .forEach(function (c) { hs[c.parent + '|' + c.uom] = Number(c.conversion_factor); });
+  var ra = [], theo = {};
+  reqs.forEach(function (r0) {
+    var cu = r0.item_code, it = (existing || []).filter(function (x) { return x.item_code === cu; })[0] || {};
+    var r = Object.assign({}, r0, { qty: r0.qty || it.qty, uom: r0.uom || it.uom, note: r0.note || it.note, time: r0.time || it.time });
+    if (ve[cu]) {
+      r.item_code = ve[cu]; r.doi = 1;
+      var a = hs[cu + '|' + r.uom], b = hs[ve[cu] + '|' + r.uom];
+      if (r.uom && !(kho[cu] === kho[ve[cu]] && a && Math.abs(a - b) < 1e-6)) r.goLai = 1;
+    }
+    var co = theo[r.item_code];
+    if (!co) { theo[r.item_code] = r; ra.push(r); return; }
+    /* Hai mã cũ về cùng một mã chung: cùng đơn vị thì cộng, khác thì gõ lại. */
+    if (!co.uom && !r.uom) return;
+    co.doi = 1;
+    if (!co.goLai && !r.goLai && r.uom === co.uom) co.qty = (Number(co.qty) || 0) + (Number(r.qty) || 0);
+    else { co.goLai = 1; co.uom = co.uom || r.uom; }
+  });
+  return ra;
+}
+
 async function buildItems(reqs, existing) {
   var d = S.draft;
   existing = existing || [];
+  reqs = await xinMaChung(reqs, existing);
+  existing = existing.filter(function (it) { return !reqs.some(function (r) { return r.doi && r.item_code === it.item_code; }); });
   var codes = reqs.map(function (r) { return r.item_code; });
   var keep = existing.filter(function (it) { return codes.indexOf(it.item_code) >= 0; });
   var have = keep.map(function (it) { return it.item_code; });
@@ -129,7 +164,7 @@ async function buildItems(reqs, existing) {
         : (m.vgb_hang_can && us.some(function (u) { return u.uom === 'Kg'; }) ? 'Kg' : m.stock_uom);
       /* Codex #910: mẫu hay nháp cũ ghi Thùng cho món hàng cân thì không giữ số cũ (1 Thùng không phải 1 Kg):
          để trống số lượng, nhắc gõ lại số kí; phiếu chưa gõ thì nút Tiếp tục báo "Có món chưa nhập số lượng". */
-      var boDvt = !!(m.vgb_hang_can && r.uom && !us.some(function (u) { return u.uom === r.uom; }));
+      var boDvt = !!(r.goLai || (m.vgb_hang_can && r.uom && !us.some(function (u) { return u.uom === r.uom; })));
       var uom = (r.uom && us.some(function (u) { return u.uom === r.uom; })) ? r.uom : dfl;
       var cf = (us.filter(function (u) { return u.uom === uom; })[0] || { cf: 1 }).cf;
       keep.push({
@@ -215,8 +250,7 @@ async function loadTemplate() {
     busy(1);
     try {
       d.items = await buildItems(arr, d.items);
-      arr.forEach(function (r2) { pick.sel[r2.item_code] = 1; });
-      (d.items || []).forEach(function (it) { pick.nm[it.item_code] = it.item_name; });
+      (d.items || []).forEach(function (it) { pick.sel[it.item_code] = 1; pick.nm[it.item_code] = it.item_name; });
       toast('Đã lấy ' + arr.length + ' món từ mẫu ' + t.template_name);
       go(scrStep3);
     } catch (err) { toast(errMsg(err)); } finally { busy(0); }
@@ -249,7 +283,8 @@ async function drawPick(fetch) {
     var f = { disabled: 0, has_variants: 0 };
     if (pick.group) f.item_group = pick.group;
     else if (pick.allow && pick.allow.length) f.item_group = ['in', pick.allow];
-    if (d.type === 'Purchase') f.is_purchase_item = 1;
+    /* v1017: chỉ hiện mã chung, mã theo hãng đã gom thì ẩn (hang_duoc_mua.py). */
+    if (d.type === 'Purchase') { f.is_purchase_item = 1; f.vgb_ma_chung = ['is', 'not set']; }
     var ar = { fields: ['name', 'item_name', 'item_group', 'stock_uom', 'image'], filters: f, limit_page_length: 500, order_by: 'item_name' };
     if (qk) ar.limit_page_length = 300;
     var res = [];
@@ -287,7 +322,7 @@ async function drawPick(fetch) {
     var added = 0, miss = 0;
     await scanBarcode(async function (code) {
       var ic = null;
-      try { ic = await itemByBarcode(code); } catch (e) { }
+      try { ic = await itemByBarcode(code); if (ic) ic = (await xinMaChung([{ item_code: ic }]))[0].item_code; } catch (e) { }
       if (!ic) { miss++; return '❌ Không có hàng hoá cho mã ' + code; }
       if (pick.sel[ic]) return '• Đã có trong danh sách: ' + (pick.nm[ic] || ic);
       if (!pick.nm[ic]) {
@@ -465,7 +500,8 @@ function scrStep3() {
       '<div class="stk"><div><div class="s1">Tồn kho tổng 307</div><div class="s2">' + num(it.ton) + ' ' + h(it.stock_uom) + '</div></div>' +
       '<div><div class="s1">Quy đổi</div><div class="s2">' + qd + '</div></div></div>' +
       '<div class="qw"><div style="flex:1;min-width:0"><div class="lb">Số lượng đặt' +
-      (it.hc ? ' <b class="lbw">' + (it.boDvt && !(it.qty > 0) ? 'mẫu ghi ' + h(it.boDvt) + ', gõ lại số kí' : 'hàng cân, xin theo kí') + '</b>' : '') + '</div>' +
+      (it.hc ? ' <b class="lbw">' + (it.boDvt && !(it.qty > 0) ? 'mẫu ghi ' + h(it.boDvt) + ', gõ lại số kí' : 'hàng cân, xin theo kí') + '</b>'
+        : it.boDvt && !(it.qty > 0) ? ' <b class="lbw">trước ghi ' + h(it.boDvt) + ', gõ lại số lượng</b>' : '') + '</div>' +
       '<div class="qr"><div class="stp"><button data-m="' + i + '">&minus;</button>' +
       '<input type="number" inputmode="decimal" data-q="' + i + '" value="' + it.qty + '"><button data-p="' + i + '">+</button></div>' + uomSel + '</div></div></div>' +
       (T.hasTime ?

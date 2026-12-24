@@ -69,6 +69,9 @@ def dung():
 	# v1013: thông tin mua bao bì trên Món, lời dặn trên dòng đơn mua, vướng trên phiếu nhập.
 	from vagabond import bao_bi
 	_dung_nhom(bao_bi.TRUONG_MOI, "bao_bi")
+	# v1017: ô Đã gom vào mã trên Món (ẩn mã theo hãng khi xin mua).
+	from vagabond import hang_duoc_mua
+	_dung_nhom(hang_duoc_mua.TRUONG_MOI, "hang_duoc_mua")
 
 	# Hien HO TEN thay cho dia chi thu o moi o Link tro toi User, trong toan
 	# bo ERPNext ban may tinh. Anh Viet chot 02/09/2026. Mot dong, va moi o

@@ -28,6 +28,8 @@ Bộ phận xin thu mua đặt hàng từ nhà cung cấp về kho. Thu mua duy�
 **Lưu ý**
 - Phiếu đã gửi thì không sửa nội dung được nữa.
 - Món chưa có mã hàng thì ghi vào Ghi chú chung.
+- Mỗi loại hàng chỉ hiện một mã chung. Cần đúng hãng nào thì ghi ở Ghi chú của món.
+- Mẫu cũ ghi mã theo hãng thì tự đổi về mã chung. Món báo gõ lại số lượng thì gõ theo đơn vị mới.
 - Mua cho nghiên cứu phát triển: xem chương Sản xuất.
 
 ## Món đã đặt mà nhà cung cấp chưa giao khi xin mua
@@ -211,6 +213,31 @@ Từ khoá: quy tắc đặt tên mã, tên mã thiết bị, tên mã khuôn, d
 - Mã cũ chưa đúng khuôn vẫn dùng bình thường. Chỉ khi đổi tên mới phải theo khuôn.
 - Vào 153, 242 hay tài sản vẫn do Kế toán quyết.
 
+## Gom mã theo hãng về một mã chung
+Từ khoá: gom mã, mã chung, đã gom vào mã, trùng mã, mã theo hãng, whipping nhiều mã, ẩn mã khi xin mua
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Máy tính bàn: Item | [[Save]] |
+
+Mã cũ tách theo hãng còn tồn, còn đơn chờ nhận thì chưa ngừng được. Khai mã chung cho nó để không ai xin mua thêm vào mã cũ.
+
+**Các bước**
+1. Mở mã cũ trên máy tính bàn.
+2. Ô Đã gom vào mã: chọn mã chung. Bấm [[Save]].
+
+**Sau khi khai**
+- Yêu cầu mua hàng chỉ còn hiện mã chung.
+- Gom yêu cầu mua lấy tên hàng, giá, nhà cung cấp của các mã cũ cho mã chung.
+- Đơn đang chờ nhận, phiếu nhập, hoá đơn và tồn kho của mã cũ giữ nguyên, làm tiếp bình thường.
+- Hoá đơn ghi mã cũ mà phiếu nhập ghi mã chung vẫn nối được ở Đối chiếu mua. Dòng hoá đơn nháp lấy mã của phiếu nhập.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Mã chung đang ngừng hoặc đã gom vào mã khác | Chọn đúng mã đang dùng |
+| Đang có mã khác gom vào mã này | Gỡ ô Đã gom vào mã ở các mã đó trước |
+
 ## Mua bao bì: đặt theo bộ, lời dặn nhà cung cấp, hạn đặt
 Từ khoá: bao bì, hộp Tết, hộp Noel, đế, khay, túi, đặt theo bộ, số bộ, lời dặn, thùng riêng, đóng chung, đặt ít nhất, hạn đặt, giao cho bộ phận nào, packaging
 
@@ -256,6 +283,8 @@ Dưới mỗi món ghi sẵn hãng của lần mua gần nhất: tên hàng, quy
 | Tên hàng ... không còn trong danh sách | Bấm nút tải lại rồi chọn lại |
 
 **Lưu ý**
+- Hãng được mua, Tiêu chuẩn lấy ở ô Thương hiệu, Quy cách của mã hàng; để trống thì không hiện.
+- Chọn hãng ngoài danh sách thì có dòng cam nhắc, vẫn chốt được.
 - Bản in đơn đặt hàng gửi nhà cung cấp ghi tên hàng ngay dưới tên món. Kho thấy cùng tên đó khi nhận.
 - Số mua không chẵn hộp của hãng đã chọn thì đơn ghi theo gram hoặc ml, không ghi số hộp lẻ của cỡ khác.
 - Tên hàng lấy từ hoá đơn mua đã ghi sổ và tên trên hoá đơn đã gắn món. Hãng chưa mua lần nào thì chưa có: lần đầu ghi hãng vào ghi chú của đơn, lần sau máy tự có.
