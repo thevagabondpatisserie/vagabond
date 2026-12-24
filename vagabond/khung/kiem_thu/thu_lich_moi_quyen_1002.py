@@ -3,6 +3,8 @@
 import datetime
 import os
 import subprocess
+import sys
+import types
 from unittest.mock import patch
 
 from vagabond import cham_cong as cc
@@ -41,8 +43,11 @@ def _cong():
 	def nem(*a, **k):
 		raise Loi(a[0])
 
+	# ban_hang nạp requests, CI không có: ca chỉ cần bộ vai.
+	bh = types.SimpleNamespace(QUYEN_BAN_HANG={"Sales User"})
+
 	def thu(vai, nguoi, co_hs):
-		with patch.object(tb.frappe, "get_roles", lambda *a: vai, create=True), patch.object(tb.frappe, "session", type("S", (), {"user": nguoi})(), create=True), \
+		with patch.dict(sys.modules, {"vagabond.ban_hang": bh}), patch.object(tb.frappe, "get_roles", lambda *a: vai, create=True), patch.object(tb.frappe, "session", type("S", (), {"user": nguoi})(), create=True), \
 				patch.object(tb.frappe.db, "exists", lambda *a, **k: co_hs, create=True), patch.object(tb.frappe, "throw", nem, create=True), \
 				patch.object(tb.frappe, "PermissionError", Loi, create=True):
 			try:

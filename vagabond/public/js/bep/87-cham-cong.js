@@ -709,8 +709,9 @@ var llvKq = null;
 
 /* v1002: mở từ dòng Đã có lịch tuần ở Việc cần làm: đúng tuần đó, bỏ bộ lọc cũ. */
 function llvMoTuan(k, tu) {
-  /* Tuần xa hơn tuần sau không có chip riêng: không chip nào sáng, đọc thẳng từ ngày đầu tuần đó. */
-  llvS = { khoang: { nay: 'tuan', sau: 'sau' }[k] || '', tt: '', nguon: 'ca', tu: k === 'xa' ? String(tu || '') : '' };
+  /* Luôn đọc theo ngày đầu tuần máy chủ trả: app mở qua đầu tuần thì hom_nay giữ ở máy đã cũ (Codex #980).
+     Tuần xa hơn tuần sau không có chip riêng nên không chip nào sáng. */
+  llvS = { khoang: { nay: 'tuan', sau: 'sau' }[k] || '', tt: '', nguon: 'ca', tu: String(tu || '') };
   return go(scrLlv);
 }
 /* THUẦN: khoảng ngày của chip. */

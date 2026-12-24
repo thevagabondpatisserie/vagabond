@@ -167,6 +167,15 @@ def _lich_moi():
 		cc.gui_dong(cc.dong_lich({"name": a}))
 		la("gửi rồi thì hiện", tuan(), [str(t), str(t + mot)])
 		la("dòng ở Việc cần làm", [(x["loai"], x["tt"]) for x in vcl._viec_lich_tuan()], [("lich_tuan", "chua_xem")] * 2)
+		# Lịch gửi xen giữa lúc đọc và lúc ghi dấu đã xem: ca chưa trả về thì vẫn là chưa xem (Codex #980).
+		giua, that = them(t + datetime.timedelta(days=2), cc.NHAP), cc.danh_dau_da_xem
+
+		def xen(ma):
+			cc.gui_dong(cc.dong_lich({"name": giua}))
+			that(ma)
+		with patch.object(cc, "danh_dau_da_xem", xen):
+			xem = [x["ma"] for x in cc.lich_toi(str(t), str(t + datetime.timedelta(days=6)))["dong"]]
+		la("ca gửi xen giữa chưa hiện, còn nhắc", (xem, tuan()), ([a], [str(t), str(t + mot)]))
 		cc.lich_toi(str(t), str(t + datetime.timedelta(days=6)))
 		la("đã mở tuần đầu", tuan(), [str(t + mot)])
 		la("chỉ ghi dấu xem, ca giữ nguyên", list(frappe.db.get_value(cc.DT_LICH, a, ["da_xem", "trang_thai", "nhan_vien"])), [1, cc.DA_GUI, nv[0]])

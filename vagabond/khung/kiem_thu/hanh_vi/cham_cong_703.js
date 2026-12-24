@@ -1175,6 +1175,7 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     var sau = m.g.llvKhoang('sau', HN)[0], xa = m.g.ccCong(sau, 14);
     await m.g.llvMoTuan('sau', sau); await tick(); bang('tuần sau', [xem(), m.g.llvS.nguon, m.g.llvS.tt], [sau, 'ca', '']);
     await m.g.llvMoTuan('xa', xa); await tick(); bang('tuần xa', xem(), xa);
+    await m.g.llvMoTuan('nay', sau); await tick(); bang('app mở qua đầu tuần, ngày giữ ở máy còn là tuần trước', [xem(), m.g.llvS.khoang], [sau, 'tuan']);
     bam(q(m, '[data-llvkh="sau"]')); await tick(); await tick(); bang('bấm chip', xem(), sau);
   });
   await ca('v953 Lịch làm việc có nhiều ca nhường (Codex #938): ca đã nhường thu một dòng đếm dưới danh sách ca, ca đang nhường chỉ hiện hai thẻ đầu; xem Yêu cầu thì không chen', async function () {

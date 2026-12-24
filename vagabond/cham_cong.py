@@ -2075,7 +2075,7 @@ def lich_toi(tu=None, den=None):
 		frappe.throw("Chỉ xem tối đa hai tháng một lần.")
 	cd = _cd()
 	ds = dong_lich({"nhan_vien": hs.nhan_vien, "ngay": ["between", [tu, den]], "trang_thai": ["in", [DA_GUI, CHO_DUYET]]})
-	danh_dau_da_xem(hs.nhan_vien, tu, den)
+	danh_dau_da_xem([r.name for r in ds if r.trang_thai == DA_GUI])
 	from vagabond import tu_lo_lich
 	from vagabond import yeu_cau_ns as yc
 	return {"co_ho_so": 1, "dong": [_cho_man_dong(r, t, hn) for r, t in tinh_nhieu(ds, cd)], "tu": str(tu), "den": str(den),
@@ -2083,9 +2083,11 @@ def lich_toi(tu=None, den=None):
 		"loai_yc": [{"k": k, "t": TEN_YC[k], "bat": cd["yeu_cau"][k]["bat"]} for k in LOAI_YC], **tu_lo_lich.cho_lich_toi(hs, cd, tu, den, hn)}
 
 
-def danh_dau_da_xem(nv, tu, den):
-	"""v1002: nhân viên mở Lịch làm việc là đã xem các ca trong khoảng đó, dòng nhắc ở Việc cần làm tự hết."""
-	frappe.db.sql("update `tab" + DT_LICH + "` set da_xem=1 where nhan_vien=%s and ngay between %s and %s and trang_thai=%s and ifnull(da_xem, 0)=0", (nv, tu, den, DA_GUI))
+def danh_dau_da_xem(ds_ma):
+	"""v1002: nhân viên mở Lịch làm việc là đã xem các ca vừa trả về, dòng nhắc ở Việc cần làm tự hết. Chỉ ghi theo
+	mã các dòng đã đọc: lịch được gửi xen giữa lúc đọc và lúc ghi thì vẫn là chưa xem (Codex #980)."""
+	if ds_ma:
+		frappe.db.sql("update `tab" + DT_LICH + "` set da_xem=1 where name in %s and ifnull(da_xem, 0)=0", (tuple(ds_ma),))
 
 
 def gom_lich_moi(ds, hn):
