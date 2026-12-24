@@ -863,8 +863,7 @@ Từ 24/12/2026 ô Bếp phụ trách có thêm lựa chọn "Quầy D1" cho bá
 
 **Lưu ý**
 - Kho tổng 307 là kho hàng mua về. Nến, thiệp, hộp quà (mã BAPK) là hàng mua để bán nên vẫn được để kho 307.
-- Lần cập nhật này máy đã điền một lần: bếp của thành phẩm theo kho nguyên liệu trên lệnh sản xuất từ 01/10/2026 (không có thì theo bếp các bán thành phẩm trong công thức); kho mặc định theo kho nhận thành phẩm của lệnh sản xuất, không có thì theo kho bán nhiều nhất 30 ngày qua. Món không làm, không bán từ lâu thì bỏ kho 307, để trống.
-- Máy chỉ điền ô còn trống hoặc còn Kho tổng 307. Ô người dùng đã chọn khác thì giữ nguyên.
+- Máy đã điền một lần bếp, kho của thành phẩm theo lệnh sản xuất từ 01/10/2026 và nơi bán 30 ngày qua, chỉ ở ô còn trống hoặc còn 307. Món không làm, không bán thì để trống kho.
 - 18 mã bán thành phẩm cũ không còn công thức nào dùng, không tồn, không phiếu đã được tắt. Cần dùng lại thì mở mã, bỏ tích Đã tắt (Disabled), bấm [[Lưu]].
 
 ## Chặng bán thành phẩm là gì
