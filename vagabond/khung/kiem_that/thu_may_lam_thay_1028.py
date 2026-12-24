@@ -144,7 +144,8 @@ def _don_mua():
 	la("người lập đặt lại 0 (hàng mẫu): không điền lại", flt(po.items[0].rate), 0.0)
 	la("vết không nhân đôi", frappe.db.count("Comment", {"reference_doctype": "Purchase Order", "reference_name": po.name,
 		"content": ["like", "%giá tạm theo lần mua trước%"]}), 1)
-	po.append("items", {"item_code": ma, "uom": "Gram", "conversion_factor": 1, "qty": 500, "warehouse": nen.mot_kho(cong_ty()), "schedule_date": today()})
+	po.append("items", {"item_code": ma, "uom": "Gram", "conversion_factor": 1, "qty": 500, "warehouse": nen.mot_kho(cong_ty()),
+		"schedule_date": po.items[0].schedule_date})
 	po.save(ignore_permissions=True)
 	po.reload()
 	la("dòng thêm sau, theo Gram: điền", flt(po.items[-1].rate), 42.0)
