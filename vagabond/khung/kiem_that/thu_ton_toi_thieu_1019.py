@@ -179,12 +179,13 @@ def _nhieu_dot():
 	man_cu = _cho(w.mon)
 	b = _don(w, 100, yc=yc)
 	dung("người khác vừa đặt 100: màn mở từ trước không chốt được số cũ",
-		"Tải lại màn" in _loi(lambda: gom_mua.chot("", json.dumps([{"ma": w.mon, "sl": 700, "ncc": w.a}]), w.a, cho=man_cu)))
+		"Tải lại màn" in _loi(lambda: gom_mua.chot(w.a, json.dumps([{"ma": w.mon, "sl": 700, "ncc": w.a}]), w.a, cho=man_cu)))
 	la("thêm đơn xác nhận 100", (gom(), flt(frappe.db.get_value("Material Request Item", yc.items[0].name, "ordered_qty"))), ([600.0], 100.0))
 	# Hàng của đơn b về đủ, phiếu xin chuyển trạng thái nhận một phần.
 	frappe.db.set_value("Material Request", yc.name, "status", "Partially Received", update_modified=False)
 	la("hàng về một phần vẫn còn chờ gom", gom(), [600.0])
-	r = gom_mua.chot("", json.dumps([{"ma": w.mon, "sl": 600, "ncc": w.a}]), w.a, cho=_cho(w.mon))
+	# Đơn vừa xác nhận làm món về nhóm của nhà cung cấp đó, không còn ở nhóm chưa có nhà cung cấp.
+	r = gom_mua.chot(w.a, json.dumps([{"ma": w.mon, "sl": 600, "ncc": w.a}]), w.a, cho=_cho(w.mon))
 	nen._DA_TAO.extend(("Purchase Order", x) for x in r["cac_don"])
 	la("chốt nốt: đơn 600, số duyệt vẫn 1000", (flt(frappe.db.get_value("Purchase Order Item", {"parent": r["don"]}, "stock_qty")),
 		flt(frappe.db.get_value("Material Request Item", yc.items[0].name, "sl_duyet"))), (600.0, 1000.0))
