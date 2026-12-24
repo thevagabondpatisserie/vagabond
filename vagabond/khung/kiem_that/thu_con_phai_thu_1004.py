@@ -17,6 +17,12 @@ from vagabond.khung.kiem_that.thu_the_pancake_1004 import _dong_bo
 
 @ca("v1007 site: khách cọc chuyển khoản, Vận đơn và Đối soát COD ghi đúng phần còn lại trước và sau khi có hoá đơn")
 def _():
+	# Bench mới dựng chưa chắc có danh mục này; thiếu thì máy không biết đây không phải tiền mặt.
+	if not frappe.db.exists("Mode of Payment", "Chuyển khoản"):
+		mp = frappe.get_doc({"doctype": "Mode of Payment", "mode_of_payment": "Chuyển khoản", "type": "Bank"})
+		mp.insert(ignore_permissions=True)
+		_DA_TAO.append((mp.doctype, mp.name))
+	la("loại phương thức", van_don._pt_thu_tien_mat("Chuyển khoản"), False)
 	hd = _hoa_don(False)
 	pid = "KC" + frappe.generate_hash(length=10).upper()
 	ngay, tong, coc = add_days(nowdate(), 3650), 990000, 300000
