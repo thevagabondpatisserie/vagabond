@@ -31078,7 +31078,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1024';
+var APPVER = '1032';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -98764,6 +98764,9 @@ function uiBCss() {
   f += '@font-face{font-family:"Doto";font-style:normal;font-display:swap;font-weight:800;src:url(' + P +
     'doto-latin-800-normal.woff2) format("woff2");unicode-range:U+0020,U+0025,U+002B-002E,U+0030-0039,U+2212}';
 
+  /* Các khung bo tròn có ô gõ KHÔNG viền bên trong: ô tìm chung, ô tìm Chat tư vấn khách, nút cộng trừ, ô tiền. */
+  var UIB_KHUNG_GO = ':is(.srch,.hk-tim,.stp,.otd .ow)';
+
   var bien = 'html.ui-b{' +
     '--ui-paper:#F3EFE7;--ui-glass:rgba(255,255,255,.72);--ui-glass-solid:#FEFEFD;' +
     '--ui-glass-line:rgba(255,255,255,.95);--ui-glass-shadow:0 10px 30px rgba(18,22,25,.06);' +
@@ -98803,7 +98806,15 @@ function uiBCss() {
     'html.ui-b .uicham{display:inline-block;width:12px;height:12px;border-radius:var(--ui-r-999);background:var(--ui-nhom)}' +
     'html.ui-b .uicham-xong{background:var(--ui-xong)}html.ui-b .uicham-cho{background:var(--ui-cho)}' +
     'html.ui-b .uicham-loi{background:var(--ui-loi)}html.ui-b .uicham-huy{background:var(--ui-huy)}' +
-    'html.ui-b #vgb :focus-visible{outline:2px solid var(--ui-robin-text);outline-offset:2px}';
+    'html.ui-b #vgb :focus-visible{outline:2px solid var(--ui-robin-text);outline-offset:2px}' +
+    /* Anh Việt 24/12/2026: bấm vào ô tìm thì vòng xanh ôm ô chữ bên trong, lệch khỏi khung bo tròn.
+       Ô gõ có viền riêng: vòng nằm đúng trên viền. Ô gõ không viền nằm trong khung (UIB_KHUNG_GO): vòng vẽ
+       trên khung, ô chữ bên trong không vẽ. Hai luật cuối cùng cần :has nên máy cũ không hiểu thì bỏ cả hai,
+       vẫn còn vòng ở ô chữ. Khung mới có ô gõ không viền phải thêm tên vào UIB_KHUNG_GO. */
+    'html.ui-b #vgb :is(input,textarea):not(:where([type=checkbox],[type=radio],[type=range],[type=file],[type=color])):focus-visible{outline-offset:-1px}' +
+    'html.ui-b #vgb :is(input,textarea)[style*="border:0"]:focus-visible{border-radius:var(--ui-r-14)}' +
+    'html.ui-b :is(#vgb,.sh) ' + UIB_KHUNG_GO + ':has(input:focus-visible){outline:2px solid var(--ui-robin-text);outline-offset:-1px}' +
+    'html.ui-b :is(#vgb,.sh) ' + UIB_KHUNG_GO + ':has(input:focus-visible) input:focus-visible{outline:0}';
 
   /* Dau trang */
   var dau =
@@ -107865,6 +107876,9 @@ function htkCss() {
     '.hk-tom .do b{color:var(--ui-loi,#c0392b)}.hk-tom .va b{color:var(--ui-cho,#b7791f)}',
     '.hk-tim{display:flex;align-items:center;gap:8px;min-height:48px;border:1px solid var(--ui-line,#e4e7ec);border-radius:18px;background:#fff;padding:0 14px;margin:0 0 8px;color:var(--ui-text-3,#8a90a0)}',
     '.hk-tim input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:15px;height:46px;color:var(--ui-ink,#121619)}',
+    '.hk-an{display:none!important}',
+    '.hk-timd{position:sticky;top:0;z-index:3;margin:0 0 12px}.hk-timd input::-webkit-search-cancel-button{display:none}',
+    '.hk-timx{flex:none;width:44px;height:44px;margin-right:-12px;border:0;background:none;color:var(--ui-text-2,#5a6070);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}',
     '.hk-hang{display:flex;flex-wrap:nowrap;gap:8px;padding:0 12px 8px;margin:0 -12px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}',
     '.hk-hang::-webkit-scrollbar{display:none}',
     '.hk-hang .chip{flex:0 0 auto}',
@@ -110466,7 +110480,69 @@ async function scrCaiDatTroLy() {
   htkVeCaiDat(el, c);
 }
 
+/* v1032 (anh Việt 24/12/2026: "làm một cái ô tìm kiếm... cái màn này dài quá"): ô tìm trên màn cài đặt.
+   THUẦN: ds là các dòng của màn theo thứ tự, mỗi dòng { muc, phu, chu, loai, lien, the }. muc, phu là tiêu đề mục
+   và tiêu đề con; loai: '' dòng thường, 'phu' chính tiêu đề con, 'luu' nút Lưu của thẻ; lien: các lựa chọn của
+   cùng một câu hỏi phải hiện cùng nhau; the: số thứ tự thẻ. Trả mảng đúng/sai theo từng dòng.
+   Khớp tên mục thì hiện cả mục. Còn dòng nào của thẻ hiện thì nút Lưu của thẻ đó phải hiện: gạt công tắc mà
+   không thấy nút lưu là mất thay đổi. */
+function htkCdKhop(ds, tim) {
+  if (!String(tim || '').trim()) return ds.map(function () { return true; });
+  var r = ds.map(function (x) {
+    if (x.loai) return false;
+    return !!((x.muc && vgbKhop(x.muc, tim)) || (x.phu && vgbKhop(x.phu, tim)) || vgbKhop([x.muc, x.phu, x.chu], tim));
+  });
+  function co(f) { return ds.some(function (y, j) { return r[j] && !y.loai && f(y); }); }
+  return ds.map(function (x, i) {
+    if (x.loai === 'phu') return co(function (y) { return y.the === x.the && y.phu === x.phu; });
+    if (x.loai === 'luu') return co(function (y) { return y.the === x.the; });
+    return r[i] || !!(x.lien && co(function (y) { return y.the === x.the && y.lien === x.lien; }));
+  });
+}
+/* Ẩn, hiện trên chính các dòng đã vẽ, không gỡ khỏi trang: chữ đang gõ và nút Lưu vẫn đọc đủ mọi ô. */
+function htkCdLoc(el) {
+  var tim = el.hkTim || '', ds = [], nut = [], tieuDe = null, dau = [];
+  var than = el.querySelector('[data-cdthan]');
+  if (!than) return;
+  Array.prototype.forEach.call(than.children, function (k, the) {
+    if (k.classList.contains('sec')) { tieuDe = k; return; }
+    var muc = tieuDe ? tieuDe.textContent : '', phu = '';
+    dau.push({ the: the, card: k, sec: tieuDe });
+    tieuDe = null;
+    Array.prototype.forEach.call(k.children, function (d) {
+      var laPhu = d.classList.contains('sec2') || (d.classList.contains('hk-o') && d.children.length === 1 && d.children[0].tagName === 'LABEL');
+      if (laPhu) phu = d.textContent;
+      /* Cụm chọn "Facebook lấy tin từ": chỉ so tên lựa chọn, vì lời giải thích của Meta nhắc cả Instagram. */
+      var chu = d.getAttribute('role') === 'radiogroup' ? Array.prototype.map.call(d.querySelectorAll('b'), function (b) { return b.textContent; }).join(' ') : d.textContent;
+      ds.push({ muc: muc, phu: phu, chu: chu, the: the, loai: laPhu ? 'phu' : d.querySelector('[data-luukn]') ? 'luu' : '', lien: d.classList.contains('hk-cd') ? 'chon' : '' });
+      nut.push(d);
+    });
+  });
+  var hien = htkCdKhop(ds, tim), so = 0;
+  hien.forEach(function (v, i) { nut[i].classList.toggle('hk-an', !v); if (v) so++; });
+  dau.forEach(function (x) {
+    var co = ds.some(function (y, i) { return y.the === x.the && hien[i]; });
+    x.card.classList.toggle('hk-an', !co);
+    if (x.sec) x.sec.classList.toggle('hk-an', !co);
+  });
+  el.querySelector('[data-cdrong]').classList.toggle('hk-an', so > 0);
+  el.querySelector('[data-cdxoa]').classList.toggle('hk-an', !tim);
+}
+function htkCdTimGan(el) {
+  var o = el.querySelector('[data-cdtim]'), xoa = el.querySelector('[data-cdxoa]');
+  o.oninput = function () {
+    el.hkTim = o.value;
+    htkCdLoc(el);
+    var cuon = el.closest('.vb'); if (cuon) cuon.scrollTop = 0;
+  };
+  function bo() { o.value = ''; o.oninput(); }
+  xoa.onclick = bo;
+  el.querySelector('[data-cdhet]').onclick = bo;
+  if (el.hkTim) htkCdLoc(el); /* vẽ lại khi đang tìm: giữ kết quả đang lọc */
+}
+
 function htkVeCaiDat(el, c) {
+  var dangTim = !!document.activeElement && el.contains(document.activeElement) && document.activeElement.hasAttribute('data-cdtim');
   el.hkCd = c; /* bản cài đặt đang hiện, cho lời trả muộn của Lưu kết nối vẽ đúng bản */
   var sua = !!c.duoc_sua;
   var html = '';
@@ -110518,7 +110594,12 @@ function htkVeCaiDat(el, c) {
     '<button class="hk-nb" data-bode>' + htkIc('flask-conical', 16) + 'Bộ đề, so mô hình</button></div></div>';
   if (sua) html += htkKetNoiHtml(c, !!el.hkKnLuu);
   if (sua && c.ket_noi && c.ket_noi.sua) html += htkNhapDcHtml();
-  el.innerHTML = html;
+  el.innerHTML = '<div class="hk-tim hk-timd">' + htkIc('search', 18) + '<input type="search" data-cdtim autocomplete="off" enterkeyhint="search" placeholder="Tìm cài đặt: Instagram, giờ, sổ tay..." aria-label="Tìm trong cài đặt" value="' + h(el.hkTim || '') + '">' +
+    '<button type="button" class="hk-timx hk-an" data-cdxoa aria-label="Xoá chữ đang tìm">' + htkIc('x', 18) + '</button></div>' +
+    '<div data-cdthan>' + html + '</div>' +
+    '<div class="card hk-an" data-cdrong><div class="hk-tb">Không có cài đặt nào khớp. Thử chữ ngắn hơn, ví dụ tên kênh.</div><div class="hk-o"><button type="button" class="hk-nb" data-cdhet>Hiện lại tất cả</button></div></div>';
+  htkCdTimGan(el);
+  if (dangTim) el.querySelector('[data-cdtim]').focus({ preventScroll: true });
   el.querySelector('[data-camau]').onclick = function () { go(scrCauMauTroLy); };
   el.querySelector('[data-bode]').onclick = function () { go(scrBoDeTroLy); };
   if (sua) {

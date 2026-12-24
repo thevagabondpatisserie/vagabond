@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1032
+- Tìm nhanh trong cài đặt Trợ lý trả lời khách
+Mới: Màn Trợ lý trả lời khách (bánh răng ở Chat tư vấn khách) có ô tìm ở đầu màn. Gõ tên kênh hay việc cần chỉnh là chỉ còn đúng phần đó. | Tìm nhanh trong cài đặt Trợ lý trả lời khách
+Mới: Bấm vào ô tìm ở mọi màn, vòng viền xanh ôm đúng khung bo tròn, không còn lệch. | Tìm nhanh trong cài đặt Trợ lý trả lời khách
+
 ## v1024
 - Khách của Sales trả tiền tại quầy
 - Đơn của Sales khách cà thẻ ở quầy: ai chọn phương thức
