@@ -10475,7 +10475,8 @@ async function pvXacNhan(d, name) {
     if (lyDo === null) return;
     if (!lyDo) return toast('Phải ghi lý do thì mới ghi sổ sớm được');
   }
-  var ma = await promptSheet('Mã giao dịch ngân hàng', 'Số tham chiếu trên uỷ nhiệm chi. Bỏ trống cũng được.');
+  /* v1020: tiền ra bằng dòng gộp của lô chi thì máy lấy đúng dòng đó, khỏi gõ. */
+  var ma = th.lo_gop ? '' : await promptSheet('Mã giao dịch ngân hàng', 'Số tham chiếu trên uỷ nhiệm chi. Bỏ trống cũng được.');
   if (ma === null) return;
   if (!await confirmSheet('Xác nhận đã chuyển tiền?',
     'Phiếu ' + name + ' · ' + money(d.paid_amount) + ' đ cho ' + (d.party_name || d.party) +
@@ -10707,6 +10708,10 @@ function pvTheTraTruoc(d, tt) {
     '<div style="font-size:13px;color:#0f766e;margin-top:6px">🏦 ' + h(d.mode_of_payment || 'Chuyển khoản') + ' từ ' + h(d.paid_from || '-') + '</div>' +
     '</div>';
 }
+/* v1020: phiếu trả trước đang nằm trong lô chi. Tiền đi theo lô, chuyển lẻ nữa là chi hai lần. */
+function pvTheLo(lo) {
+  return lo ? '<button type="button" class="card" data-pvlo="' + h(lo) + '" style="display:block;width:100%;text-align:left;font:inherit;padding:10px 13px;background:#fffbeb;border:1.5px solid #fde68a;font-size:13.5px;color:#92400e;line-height:1.5;min-height:44px;cursor:pointer"><b>Phiếu đang nằm trong lô ' + h(lo) + '.</b> Tiền đi theo lô, không chuyển lẻ. Bấm mở lô.</button>' : '';
+}
 function pvChuoiDuyet(cd) {
   /* cd: kết quả vagabond.duyet_chi.chuoi_duyet (bốn bước, tên người thật, lượt gửi gần nhất). */
   var html = '<div class="sec">Chuỗi duyệt</div><div class="card">';
@@ -10837,7 +10842,7 @@ async function scrPayView(name) {
     html = pvTheTraTruoc(d, tt);
     /* Việc còn lại ngay dưới thẻ: chuyển tiền (trước ghi sổ) hoặc ba việc trả trước (sau ghi sổ). */
     var themCT = pvDuocThemCT(d);
-    html += '<div id="pvViecTT"></div>' + (themCT ? pvKhoiThemCT(hsCoQuyenCanCoc()) : '') + khoiGo + pvChuoiDuyet(cd);
+    html += pvTheLo(cd && cd.lo) + '<div id="pvViecTT"></div>' + (themCT ? pvKhoiThemCT(hsCoQuyenCanCoc()) : '') + khoiGo + pvChuoiDuyet(cd);
     if (refs) html += pvGon('🧾 Hoá đơn, đơn mua trên phiếu (' + (d.references || []).length + ')', refs);
     if (files.length) html += pvGon('📎 Chứng từ đính kèm (' + files.length + ')', tep);
     if (d.remarks) html += pvGon('📝 Diễn giải', '<div style="font-size:14px;line-height:1.55;color:#3a404e">' + h(String(d.remarks).replace(/<[^>]*>/g, '')) + '</div>');
@@ -10860,7 +10865,7 @@ async function scrPayView(name) {
       (th ? '<div style="margin-top:10px;display:flex;flex-direction:column;gap:6px;font-size:13.5px">' +
         '<div>' + (th.so_unc ? '✅' : '⬜') + ' Uỷ nhiệm chi: <b>' + (th.so_unc ? th.so_unc + ' tờ' : 'chưa có') + '</b></div>' +
         '<div>' + (th.du_tien ? '✅' : '⬜') + ' Ngân hàng báo đã chi: <b>' + money(th.da_chi) + ' đ</b> trên ' + money(th.tong_tien) + ' đ' +
-        (th.ma_gd ? ' · giao dịch ' + h(th.ma_gd) : '') + '</div></div>' : '') +
+        (th.ma_gd ? ' · giao dịch ' + h(th.ma_gd) : '') + '</div>' + (th.vi_sao_lo ? '<div style="color:#92400e">' + h(th.vi_sao_lo) + '</div>' : '') + '</div>' : '') +
       '<div id="pvUnc" style="margin-top:12px"></div>' +
       '</div>';
     pvTh = th;
@@ -10881,6 +10886,8 @@ async function scrPayView(name) {
   if (tt && tt.la_tra_truoc) pvNoiTraTruoc(tt, name);
   if (goDs && goDs.length) pvNoiGoHd(goDs, name);
   if (laTT && themCT) pvNoiThemCT(name);
+  var nutLo = document.querySelector('[data-pvlo]');
+  if (nutLo) nutLo.onclick = function () { go(function () { return scrLoChiXem(cd.lo); }); };
   if (chuyenTien) {
     var khungUnc = document.getElementById('pvUnc');
     if (khungUnc) {
@@ -30967,7 +30974,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1018';
+var APPVER = '1020';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -48525,7 +48532,7 @@ async function scrLoChi() {
   if (!conMan()) return;
   var rows = kq.rows || [], Q = kq.quyen || {};
   var html = '<div class="card" style="padding:12px 14px;font-size:13.5px;line-height:1.6;color:#374151">' +
-    'Máy soát từng hồ sơ chuyển khoản (nhà cung cấp, TK công ty, hoàn ứng) rồi xuất tệp lô MB. Sửa dữ liệu chi là phải duyệt lại.</div>';
+    'Máy soát từng hồ sơ chuyển khoản (nhà cung cấp, trả trước, TK công ty, hoàn ứng) rồi xuất tệp lô MB. Sửa dữ liệu chi là phải duyệt lại.</div>';
   if (Q.fin) html += '<button class="btn" id="lcMoi" style="min-height:44px">➕ Lập lô chi mới</button>';
   var TT = [{ k: '', nhan: 'Tất cả', loc: function () { return true; } }];
   ['Nhap', 'Ke toan duyet', 'Da xuat', 'Xong', 'Huy'].forEach(function (t) {
@@ -48590,6 +48597,7 @@ function lcVeTao(rows) {
   /* v816: lô nhận thêm hồ sơ chi từ TK công ty và hoàn ứng (anh Việt 14/12/2026). */
   var LOAI = [{ k: '', nhan: 'Mọi loại', loc: function () { return true; } },
     { k: 'lo_ncc', nhan: 'Nhà cung cấp', loc: function (r) { return (r.nhom || 'ncc') === 'ncc'; } },
+    { k: 'lo_tt', nhan: 'Trả trước', loc: function (r) { return r.nhom === 'tt'; } },
     { k: 'lo_tkct', nhan: 'TK công ty', loc: function (r) { return r.nhom === 'tkct'; } },
     { k: 'lo_hu', nhan: 'Hoàn ứng', loc: function (r) { return r.nhom === 'hu'; } }];
   var loc = rows.filter(locTim(TT, LC.uvTt).loc).filter(locTim(LOAI, LC.uvLoai).loc).filter(function (r) {
@@ -48597,10 +48605,10 @@ function lcVeTao(rows) {
   });
   var chon = rows.filter(function (r) { return LC.chon[r.ho_so]; });
   var tong = chon.reduce(function (a, r) { return a + Number(r.so_tien || 0); }, 0);
-  var html = '<div class="card" style="padding:12px 14px;font-size:13.5px;line-height:1.6;color:#374151">Hồ sơ chuyển khoản (công nợ nhà cung cấp, chi từ TK công ty, hoàn ứng) đã qua kế toán duyệt, chưa nằm lô nào. Máy kiểm ngay khi lập. Một lô chỉ chi từ một tài khoản MB.</div>' +
+  var html = '<div class="card" style="padding:12px 14px;font-size:13.5px;line-height:1.6;color:#374151">Các khoản kế toán đã duyệt, chưa nằm lô nào. Một lô chỉ chi từ một tài khoản MB.</div>' +
     '<div class="card" style="padding:10px 12px">' + locGon([{ ten: 'Trạng thái', html: locHang(TT, LC.uvTt, 'data-uvtt', rows) }, { ten: 'Loại hồ sơ', html: locHang(LOAI, LC.uvLoai, 'data-uvloai', rows) }]) +
     '<input id="lcTim" class="tin" style="margin:8px 0 0;min-height:44px;font-size:14px" placeholder="Tìm người nhận hoặc mã hồ sơ" value="' + h(LC.uvTim) + '">' +
-    '<div style="display:flex;gap:8px;margin-top:8px">' + posChipNut('data-uvall="1"', 'Chọn cả ' + loc.length + ' hồ sơ đang hiện', false) +
+    '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' + posChipNut('data-uvall="1"', 'Chọn cả ' + loc.length + ' hồ sơ đang hiện', false) +
     posChipNut('data-uvbo="1"', 'Bỏ chọn hết', false, true) + '</div></div>';
   html += '<div class="sec">Hồ sơ chờ chuyển tiền (' + loc.length + ')</div><div class="card">';
   if (!rows.length) html += '<div class="emp" style="padding:24px"><div class="e1">📁</div><div>Không có hồ sơ chuyển khoản nào đang chờ chuyển tiền.</div></div>';
@@ -48997,7 +49005,7 @@ function lcXemDong(lo, d, sua) {
     d.nhac.map(function (c) { return '<div style="font-size:13px;color:#6b7280;line-height:1.55">Lưu ý: ' + h(c) + '</div>'; }).join('') +
     (d.chap_nhan ? '<div style="font-size:13px;color:#047857;margin-top:6px">Đã chấp nhận ở bản ' + lo.ban + ': ' + h(d.chap_nhan_ly_do) + '</div>' : '') + '</div>';
   var nut = '<button class="btn gh" data-hkx style="flex:1 1 40%;white-space:nowrap;margin:0;min-height:44px">Đóng</button>' +
-    '<button class="btn gh" data-lcmo style="flex:1 1 40%;white-space:nowrap;margin:0;min-height:44px">Mở hồ sơ</button>';
+    '<button class="btn gh" data-lcmo style="flex:1 1 40%;white-space:nowrap;margin:0;min-height:44px">' + (d.la_phieu_chi ? 'Mở phiếu chi' : 'Mở hồ sơ') + '</button>';
   /* v861: tài khoản trên hồ sơ chưa khai cho người nhận thì khai ngay trên lô, một bấm. */
   if (sua && d.khai_tk) nut += '<button class="btn" data-lckt style="flex:1 1 100%;margin:0;min-height:44px">+ Khai tài khoản này</button>';
   if (sua && d.ket_qua === 'Can xem' && !d.chap_nhan) nut += '<button class="btn" data-lccn style="flex:1 1 40%;white-space:nowrap;margin:0;min-height:44px">Chấp nhận</button>';
@@ -49008,7 +49016,7 @@ function lcXemDong(lo, d, sua) {
   var q = function (s) { return k.box.querySelector(s); };
   var xx = q('.x'); if (xx) xx.onclick = function () { k.dong(); };
   var x = q('[data-hkx]'); if (x) x.onclick = function () { k.dong(); };
-  x = q('[data-lcmo]'); if (x) x.onclick = function () { k.dong(); go(function () { return scrHoSoTTView(d.ho_so); }); };
+  x = q('[data-lcmo]'); if (x) x.onclick = function () { k.dong(); go(function () { return d.la_phieu_chi ? scrPayView(d.ho_so) : scrHoSoTTView(d.ho_so); }); };
   x = q('[data-lccs]'); if (x) x.onclick = function () { k.dong(); lcChiaSe(lo, d); };
   x = q('[data-lckt]'); if (x) x.onclick = function () {
     k.dong();

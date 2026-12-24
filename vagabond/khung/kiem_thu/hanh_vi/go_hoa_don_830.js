@@ -58,7 +58,7 @@ const MA = [
   layHam(TP, 'pvLaTraTruoc'), layHam(TP, 'pvRutGon'), layHam(TP, 'pvKhoiGoHd'), layHam(TP, 'pvNoiGoHd'), layHam(TP, 'pvHoiGoHd'), layHam(TP, 'pvCauGoHd'),
   layHam(TP, 'pvKhoiTraTruoc'), layHam(TP, 'pvNoiTraTruoc'),
   layBien(HS, 'hsMau'), layBien(TP, 'PV_MAU'), layHam(TP, 'pvTongDon'), layHam(TP, 'pvDonDienGiai'),
-  layHam(TP, 'pvTheTraTruoc'), layHam(TP, 'pvChuoiDuyet'), layHam(TP, 'pvGon'),
+  layHam(TP, 'pvTheTraTruoc'), layHam(TP, 'pvTheLo'), layHam(TP, 'pvChuoiDuyet'), layHam(TP, 'pvGon'),
   layHam(TP, 'pvDuocThemCT'), layHam(TP, 'pvKhoiThemCT'), layHam(TP, 'pvNoiThemCT'),
   layHam(TP, 'scrPayView'),
 ].join('\n;\n');

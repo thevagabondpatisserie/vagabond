@@ -3709,6 +3709,8 @@ def _noi_dung_ck(doc):
 	Bỏ dấu vì ngân hàng đẩy nội dung có dấu về SePay là thành dấu hỏi.
 	"""
 	viec = "HOAN UNG" if (doc.loai or LOAI_NCC) in (LOAI_HU, LOAI_HU_HD) else "THANH TOAN"
+	if doc.loai == "Tra truoc":
+		viec = "TRA TRUOC"
 	phan = ["VAGABOND", doc.name, viec]
 	phan += ["HD" + x for x in _so_hd_ncc(doc)]
 	# Ten NCC dat CUOI CUNG: day la phan duoc phep mat khi ngan hang cat.

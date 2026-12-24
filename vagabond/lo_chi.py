@@ -3,6 +3,9 @@
 
 v816: lô nhận thêm hồ sơ chi từ TK công ty và hoàn ứng (anh Việt 14/12/2026);
 mọi dòng của một lô phải chi từ cùng một tài khoản MB.
+v1020: lô nhận thêm phiếu trả trước nhà cung cấp (Payment Entry gắn đơn mua),
+đọc qua `lo_chi_tra_truoc.doc` thành dạng hồ sơ; ô `loai_ct` của dòng nói dòng
+đó là hồ sơ hay phiếu chi.
 
 Vì sao có tệp này
 -----------------
@@ -85,12 +88,18 @@ LOAI_HU_HD = "Hoan ung HD"
 LOAI_HU = "Hoan ung"
 LOAI_VAO_LO = (LOAI_NCC, LOAI_TKCT, LOAI_HU_HD, LOAI_HU)
 LOAI_HOAN_UNG = (LOAI_HU_HD, LOAI_HU)
+# v1020 (kế toán 24/12/2026): phiếu trả trước nhà cung cấp. Không phải loại của
+# Vagabond Ho So TT mà là Payment Entry, nên đứng ngoài LOAI_VAO_LO (dùng để lọc
+# hồ sơ) và chỉ thêm vào các loại được chuyển bằng lô.
+DT_PE = "Payment Entry"
+LOAI_TRA_TRUOC = "Tra truoc"
+LOAI_CHUYEN_LO = LOAI_VAO_LO + (LOAI_TRA_TRUOC,)
 # Hình thức chi mặc định của thân ghi nhận (ho_so_tt._ghi_nhan_da_tra, _dung_ke_hoach_chi).
 PT_MAC_DINH = "Chuyển khoản"
 NHAN_LOAI = {LOAI_NCC: "Công nợ nhà cung cấp", LOAI_TKCT: "Chi từ TK công ty",
-	LOAI_HU_HD: "Hoàn ứng có HĐ", LOAI_HU: "Hoàn ứng không HĐ"}
+	LOAI_HU_HD: "Hoàn ứng có HĐ", LOAI_HU: "Hoàn ứng không HĐ", LOAI_TRA_TRUOC: "Trả trước"}
 # Nhóm cho chip lọc màn Lập lô chi (không đưa mã loại thô lên màn).
-NHOM_LOAI = {LOAI_NCC: "ncc", LOAI_TKCT: "tkct", LOAI_HU_HD: "hu", LOAI_HU: "hu"}
+NHOM_LOAI = {LOAI_NCC: "ncc", LOAI_TKCT: "tkct", LOAI_HU_HD: "hu", LOAI_HU: "hu", LOAI_TRA_TRUOC: "tt"}
 
 # Cài đặt mặc định (quyết định 5). Ô trên Vagabond Settings bỏ trống thì dùng
 # số này; người dùng điền 0 là giá trị đã chọn (đọc bằng "is None").
@@ -318,9 +327,9 @@ def kiem_dong(x, cd):
 	  ngan_hang_chuan, da_chi (tổng tiền ra mang mã hồ sơ), so_gd_chi,
 	  lo_khac (mã lô khác đang giữ), trung (list mã hồ sơ cùng NCC cùng số
 	  tiền trong 30 ngày), nhac_mb (cắt chữ), ma_mat (nội dung mất mã),
-	  co_email, hom_nay."""
+	  co_email, hom_nay, ly_them và nhac_them (luật riêng của phiếu trả trước)."""
 	ly, nhac = [], []
-	if x.get("loai") not in LOAI_VAO_LO:
+	if x.get("loai") not in LOAI_CHUYEN_LO:
 		ly.append((CHAN, "Loại hồ sơ này không chuyển bằng lô chi."))
 	tt = x.get("trang_thai")
 	if tt == HS_DA_TRA:
@@ -338,6 +347,8 @@ def kiem_dong(x, cd):
 	if so_tien >= float(cd["lo_chi_nguong_xem"] or 0) > 0:
 		ly.append((XEM, "Khoản từ %s đ trở lên luôn cần kế toán xem lại." % tien_vn(cd["lo_chi_nguong_xem"])))
 	ly += kiem_hoa_don(x.get("hoa_don"))
+	ly += list(x.get("ly_them") or [])
+	nhac += list(x.get("nhac_them") or [])
 	if int(x.get("khoan_khong_hd") or 0):
 		ly.append((XEM, "Có %d khoản chưa có hoá đơn mua (chi trước, hoá đơn về sau)." % int(x["khoan_khong_hd"])))
 	nhac += list(x.get("nhac_nh") or [])
@@ -373,7 +384,9 @@ def kiem_dong(x, cd):
 		ly.append((CHAN, "Nội dung chuyển khoản mất mã hồ sơ sau khi làm sạch, máy sẽ không đối chiếu được."))
 	for c in x.get("nhac_mb") or []:
 		ly.append((XEM, c + "."))
-	if not x.get("co_email") and not hu:
+	if x.get("loai") == LOAI_TRA_TRUOC:
+		nhac.append("Khoản trả trước không có thư báo tự gửi: chuyển xong bấm Chia sẻ UNC.")
+	elif not x.get("co_email") and not hu:
 		# Hoàn ứng cố ý không mang email nhà cung cấp (ho_so_tt.tao_ho_so).
 		nhac.append("Nhà cung cấp chưa có email kế toán: thư báo đã thanh toán sẽ không tự gửi.")
 	return {"ket_qua": gop_muc(ly + da_ra), "ket_qua_duyet": gop_muc(ly), "ly_do": ly + da_ra, "nhac": nhac}
@@ -1015,13 +1028,54 @@ def _nhap_cua(ds_hd):
 	return ra
 
 
+def _tt():
+	from vagabond import lo_chi_tra_truoc
+	return lo_chi_tra_truoc
+
+
+def _loai_ct(ten):
+	return DT_PE if _tt().la_phieu(ten) else DT_HS
+
+
+def _doc_ho_so(ten, loai_ct=None):
+	"""Hồ sơ thanh toán, hoặc phiếu trả trước dựng thành dạng hồ sơ."""
+	if (loai_ct or _loai_ct(ten)) == DT_PE:
+		return _tt().doc(ten)
+	return frappe.get_doc(DT_HS, ten)
+
+
+def _tt_ho_so(ten, loai_ct=None):
+	"""Trạng thái hiện tại kiểu hồ sơ của một dòng."""
+	if (loai_ct or _loai_ct(ten)) == DT_PE:
+		return (_tt().cho_man([ten]).get(ten) or {}).get("trang_thai")
+	return frappe.db.get_value(DT_HS, ten, "trang_thai")
+
+
+def _unc_cua(ten, loai_ct=None):
+	"""Các tờ uỷ nhiệm chi đang đính trên hồ sơ hay phiếu trả trước."""
+	if (loai_ct or _loai_ct(ten)) == DT_PE:
+		return _tt().unc_tho(ten)
+	from vagabond.tra_tien_app import ds_unc_tho
+
+	return ds_unc_tho(ten)
+
+
+def _vet_ho_so(ten, cau, loai_ct=None):
+	if (loai_ct or _loai_ct(ten)) == DT_PE:
+		_tt().vet(ten, cau)
+	else:
+		_hs()._ghi_vet(ten, cau)
+
+
 def _trung(doc, so_tien):
 	hang = frappe.get_all(DT_HS, filters={
 		"nha_cung_cap": doc.nha_cung_cap, "name": ["!=", doc.name],
 		"trang_thai": ["not in", ["Huy", "Tu choi"]],
 		"ngay": [">=", frappe.utils.add_days(nowdate(), -SO_NGAY_TRUNG)],
 	}, fields=["name", "con_lai", "tong_tien"], limit_page_length=0)
-	return sorted(h.name for h in hang if abs(flt(h.con_lai if h.con_lai is not None else h.tong_tien) - flt(so_tien)) <= DUNG_SAI)
+	ra = {h.name for h in hang if abs(flt(h.con_lai if h.con_lai is not None else h.tong_tien) - flt(so_tien)) <= DUNG_SAI}
+	# v1020: so chéo với phiếu chi (trả trước), để một khoản không đi hai đường.
+	return sorted(ra | set(_tt().trung(doc.nha_cung_cap, doc.name, so_tien)))
 
 
 def _dong_tep(doc):
@@ -1029,11 +1083,14 @@ def _dong_tep(doc):
 	from vagabond import ngan_hang as nh
 
 	hs = _hs()
-	try:
-		so = hs._so_phai_chuyen(doc, hs._do_chinh_xac())
-		phai, loi = so["con"], ""
-	except Exception as e:
-		phai, loi = None, str(e)[:200]
+	if doc.get("loai") == LOAI_TRA_TRUOC:
+		phai, loi = flt(doc.con_lai), ""
+	else:
+		try:
+			so = hs._so_phai_chuyen(doc, hs._do_chinh_xac())
+			phai, loi = so["con"], ""
+		except Exception as e:
+			phai, loi = None, str(e)[:200]
 	so_tien = phai if phai is not None else flt(doc.con_lai if doc.con_lai is not None else doc.tong_tien)
 	kq = nh.khop_ten(doc.ngan_hang_nhan, nh.doc_danh_muc()) if doc.ngan_hang_nhan else {}
 	chuan = kq.get("ten") or ""
@@ -1060,7 +1117,10 @@ def _nguon_cua(doc):
 
 	so_tb = len(getattr(frappe.local, "message_log", None) or [])
 	try:
-		cty, so_cai, _con = doi_chieu_app._nguon(doc)
+		if doc.get("loai") == LOAI_TRA_TRUOC:
+			cty, so_cai = doc.company, doc.paid_from
+		else:
+			cty, so_cai, _con = doi_chieu_app._nguon(doc)
 	except frappe.ValidationError as e:
 		if getattr(frappe.local, "message_log", None):
 			del frappe.local.message_log[so_tb:]
@@ -1117,6 +1177,7 @@ def _doc_dong(doc, tep, tru_ma, sepay, nguon=None, loi_nguon="", nguon_lo="", te
 		"lo_khac": _lo_khac(doc.name, tru_ma), "trung": _trung(doc, tep["so_tien"]),
 		"nhac_mb": tep["nhac"], "ma_mat": not co_ma(tep["noi_dung"], doc.name),
 		"co_email": bool((doc.get("email_ncc") or "").strip()), "hom_nay": getdate(nowdate()),
+		"ly_them": doc.get("ly_them") or [], "nhac_them": doc.get("nhac_them") or [],
 	}
 
 
@@ -1209,8 +1270,10 @@ def phan_cua_ho_so(ho_so, phai):
 
 
 def _con_chua_ghi(ds_ho_so):
-	return frappe.get_all(DT_HS, filters={"name": ["in", list(ds_ho_so) or [""]], "trang_thai": ["!=", HS_DA_TRA]},
+	ds = list(ds_ho_so)
+	con = frappe.get_all(DT_HS, filters={"name": ["in", ds or [""]], "trang_thai": ["!=", HS_DA_TRA]},
 		pluck="name", limit_page_length=0)
+	return list(con) + [t for t, r in _tt().cho_man([t for t in ds if _loai_ct(t) == DT_PE]).items() if r["trang_thai"] != HS_DA_TRA]
 
 
 def dong_lo_xong(ma):
@@ -1236,7 +1299,7 @@ def _kiem_lai(lo):
 	tep_cu = {d.ho_so: d for d in lo.dong}
 	doc_tep = []
 	for ten in ds:
-		doc = frappe.get_doc(DT_HS, ten)
+		doc = _doc_ho_so(ten, tep_cu[ten].get("loai_ct"))
 		nguon, loi = _nguon_cua(doc)
 		doc_tep.append((ten, doc, _dong_tep(doc), nguon, loi))
 	sepay, _g = _sepay_lo(lo, [{"ho_so": t, "so_tien": p["so_tien"]} for t, _d, p, _n, _l in doc_tep])
@@ -1248,7 +1311,7 @@ def _kiem_lai(lo):
 	for ten, doc, tep, nguon, loi in doc_tep:
 		kq = kiem_dong(_doc_dong(doc, tep, lo.name, sepay, nguon, loi, chung, ten_chung), cd)
 		cu = tep_cu[ten]
-		moi.append(dict(tep, nha_cung_cap=doc.nha_cung_cap, ten_ncc=doc.ten_ncc, ket_qua=kq["ket_qua"],
+		moi.append(dict(tep, loai_ct=DT_PE if doc.get("loai") == LOAI_TRA_TRUOC else DT_HS, nha_cung_cap=doc.nha_cung_cap, ten_ncc=doc.ten_ncc, ket_qua=kq["ket_qua"],
 			ly_do=json.dumps({"ly_do": kq["ly_do"], "nhac": kq["nhac"], "kq_duyet": kq["ket_qua_duyet"]}, ensure_ascii=False),
 			giu=giu_dau_dong(cu)))
 	dau = dau_van_tay(moi)
@@ -1257,7 +1320,7 @@ def _kiem_lai(lo):
 	lo.set("dong", [])
 	for m in moi:
 		lo.append("dong", dict({
-			"ho_so": m["ho_so"], "nha_cung_cap": m["nha_cung_cap"], "ten_ncc": m["ten_ncc"],
+			"loai_ct": m["loai_ct"], "ho_so": m["ho_so"], "nha_cung_cap": m["nha_cung_cap"], "ten_ncc": m["ten_ncc"],
 			"ten_nhan": m["ten_nhan"], "stk_nhan": m["so_tk"], "ngan_hang_nhan": m["ngan_hang"],
 			"so_tien": m["so_tien"], "noi_dung": m["noi_dung"], "ket_qua": m["ket_qua"], "ly_do": m["ly_do"],
 		}, **m["giu"]))
@@ -1267,6 +1330,10 @@ def _kiem_lai(lo):
 
 
 def _luu(lo):
+	for d in lo.dong:
+		# Dòng lập trước v1020 chưa có loại chứng từ: chỉ có thể là hồ sơ.
+		if not d.get("loai_ct"):
+			d.loai_ct = DT_HS
 	lo.flags.vgb_lo_chi = True
 	lo.flags.ignore_permissions = True
 	if lo.is_new():
@@ -1316,6 +1383,7 @@ def _cho_man(lo):
 		for r in frappe.get_all(DT_HS, filters={"name": ["in", ds]},
 				fields=["name", "trang_thai", "email_ncc", "nha_cung_cap", "email_da_gui", "email_gui_luc"], limit_page_length=0):
 			tt_hs[r.name] = r
+		tt_hs.update(_tt().cho_man([d.ho_so for d in lo.dong if d.get("loai_ct") == DT_PE]))
 	sp, gop = _sepay_lo(lo, [{"ho_so": d.ho_so, "so_tien": flt(d.so_tien)} for d in lo.dong])
 	unc = _unc_tung_dong(lo, tt_hs)
 	kq_mb = _kq_mb(lo)
@@ -1341,6 +1409,7 @@ def _cho_man(lo):
 			"chap_nhan": cint(d.chap_nhan_ban) == cint(lo.ban) and d.ket_qua == XEM,
 			"chap_nhan_ly_do": d.chap_nhan_ly_do or "",
 			"tt_hs": h.get("trang_thai") or "", "nhan_hs": hs.NHAN.get(h.get("trang_thai"), h.get("trang_thai") or ""),
+			"la_phieu_chi": 1 if d.get("loai_ct") == DT_PE else 0,
 			"sau_chi": k, "nhan_sau_chi": NHAN_SAU_CHI[k], "cau_sau_chi": cau,
 		}, **unc.get(d.ho_so, {})))
 	v = _vai()
@@ -1412,23 +1481,24 @@ def _hang_doi_thu_ncc(ds_ho_so):
 
 def _unc_tung_dong(lo, tt_hs):
 	"""Tình trạng gửi UNC từng dòng: có UNC, có email, đã gửi thư, đã mở chia sẻ."""
-	from vagabond.tra_tien_app import ds_unc_tho
-
 	ra, email = {}, {}
 	hang_doi = _hang_doi_thu_ncc([d.ho_so for d in lo.dong])
 	for d in lo.dong:
 		h = tt_hs.get(d.ho_so) or {}
 		ncc = h.get("nha_cung_cap") or d.nha_cung_cap
+		phieu = d.get("loai_ct") == DT_PE
 		if (ncc, h.get("email_ncc")) not in email:
 			email[(ncc, h.get("email_ncc"))] = _co_email(ncc, h.get("email_ncc"))
 		try:
-			co_unc = bool(ds_unc_tho(d.ho_so))
+			co_unc = bool(_unc_cua(d.ho_so, d.get("loai_ct") or DT_HS))
 		except Exception:
 			co_unc = False
 		thu = tom_tat_thu(hang_doi.get(d.ho_so), bool(cint(h.get("email_da_gui"))))
-		k = trang_thai_unc(co_unc, email[(ncc, h.get("email_ncc"))], thu, h.get("trang_thai"), bool(d.get("chia_se_luc")))
+		k = trang_thai_unc(co_unc, not phieu and email[(ncc, h.get("email_ncc"))], thu, h.get("trang_thai"), bool(d.get("chia_se_luc")))
 		luc = h.get("email_gui_luc") if k == UNC_GUI else d.get("chia_se_luc") if k == UNC_CHIA_SE else None
-		ra[d.ho_so] = {"unc": k, "nhan_unc": NHAN_UNC[k] + ((" " + str(luc)[11:16]) if luc else ""), "co_unc": co_unc}
+		# Phiếu trả trước không có thư tự gửi, dù nhà cung cấp có email.
+		nhan = "Cần chia sẻ UNC" if phieu and k == UNC_KHONG_EMAIL else NHAN_UNC[k]
+		ra[d.ho_so] = {"unc": k, "nhan_unc": nhan + ((" " + str(luc)[11:16]) if luc else ""), "co_unc": co_unc}
 	return ra
 
 
@@ -1454,18 +1524,16 @@ def ds(so_ngay=30):
 @frappe.whitelist()
 def ung_vien():
 	"""Hồ sơ chuyển khoản (NCC, chi từ TK công ty, hoàn ứng) kế toán đã duyệt
-	(chờ giám đốc hoặc đã duyệt), chưa nằm lô nào."""
+	(chờ giám đốc hoặc đã duyệt), chưa nằm lô nào. v1020: thêm phiếu trả trước."""
 	hs = _hs()
 	_chan(hs.VAI_FIN, "lập lô chi")
 	hang = frappe.get_all(DT_HS, filters={"loai": ["in", list(LOAI_VAO_LO)], "trang_thai": ["in", list(HS_VAO_LO)]},
 		fields=["name", "ten_ncc", "nha_cung_cap", "trang_thai", "con_lai", "tong_tien", "ngay", "stk_nhan", "email_ncc",
 			"loai", "tk_chi"],
 		order_by="ngay asc, name asc", limit_page_length=0)
-	giu = set()
-	if hang:
-		giu = {r[0] for r in frappe.db.sql(
-			"""select d.ho_so from `tabVagabond Lo Chi Dong` d join `tabVagabond Lo Chi` l on l.name = d.parent
-			where l.trang_thai in %s""", (TT_SONG,))}
+	giu = {r[0] for r in frappe.db.sql(
+		"""select d.ho_so from `tabVagabond Lo Chi Dong` d join `tabVagabond Lo Chi` l on l.name = d.parent
+		where l.trang_thai in %s""", (TT_SONG,))}
 	ra = []
 	for r in hang:
 		if r.name in giu:
@@ -1476,6 +1544,10 @@ def ung_vien():
 			"co_tk": bool((r.stk_nhan or "").strip()), "co_email": bool((r.email_ncc or "").strip()),
 			"loai": r.loai or LOAI_NCC, "loai_nhan": NHAN_LOAI.get(r.loai or LOAI_NCC, r.loai),
 			"nhom": NHOM_LOAI.get(r.loai or LOAI_NCC, ""), "tk_chi": r.tk_chi or ""})
+	for r in _tt().ung_vien():
+		if r["ho_so"] not in giu:
+			ra.append(dict(r, nhan=hs.NHAN.get(r["trang_thai"], r["trang_thai"]), loai_nhan=NHAN_LOAI[r["loai"]],
+				nhom=NHOM_LOAI[r["loai"]]))
 	return {"rows": ra}
 
 
@@ -1497,9 +1569,13 @@ def tao(ds_ho_so=None):
 	if not ds:
 		frappe.throw("Chọn ít nhất một hồ sơ để lập lô.")
 	_khoa_chung()
+	loai = {}
 	try:
 		for ten in ds:
-			if not frappe.db.exists(DT_HS, ten):
+			loai[ten] = _loai_ct(ten)
+			if loai[ten] == DT_PE:
+				_tt().chan_vao_lo(ten)
+			elif not frappe.db.exists(DT_HS, ten):
 				frappe.throw("Không tìm thấy hồ sơ %s." % ten)
 			khac = _lo_khac(ten)
 			if khac:
@@ -1511,7 +1587,7 @@ def tao(ds_ho_so=None):
 		lo.trang_thai = TT_NHAP
 		lo.nguoi_lap = frappe.session.user
 		for ten in ds:
-			lo.append("dong", {"ho_so": ten})
+			lo.append("dong", {"loai_ct": loai[ten], "ho_so": ten})
 		_kiem_lai(lo)
 		_luu(lo)
 		_vet(lo, "Lập lô %d hồ sơ, bản %s." % (len(ds), lo.ban))
@@ -1558,7 +1634,7 @@ def bo_dong(ma, ho_so):
 		frappe.throw("Hồ sơ %s không nằm trong lô %s." % (ho_so, ma))
 	lo.set("dong", [])
 	for d in con:
-		lo.append("dong", dict({"ho_so": d.ho_so}, **giu_dau_dong(d)))
+		lo.append("dong", dict({"loai_ct": d.get("loai_ct"), "ho_so": d.ho_so}, **giu_dau_dong(d)))
 	if not con:
 		lo.trang_thai = TT_HUY
 		lo.tong, lo.so_dong = 0, 0
@@ -1648,7 +1724,7 @@ def khai_tk_ncc(ma, ho_so, ban=None, stk4=None, ngan_hang=None, ten_nhan=None):
 		frappe.throw("Lô %s đã %s, không sửa được." % (ma, NHAN_TT.get(lo.trang_thai, lo.trang_thai).lower()))
 	if not any(d.ho_so == ho_so for d in lo.dong):
 		frappe.throw("Hồ sơ %s không nằm trong lô %s." % (ho_so, ma))
-	doc = frappe.get_doc(DT_HS, ho_so)
+	doc = _doc_ho_so(ho_so)
 	if doc.trang_thai == HS_DA_TRA:
 		frappe.throw("Hồ sơ %s đã thanh toán, không khai thêm tài khoản từ hồ sơ này." % ho_so)
 	# Codex #815: chỉ khai ĐÚNG tài khoản kế toán vừa xem. So ba lớp: chữ trên
@@ -1674,7 +1750,7 @@ def khai_tk_ncc(ma, ho_so, ban=None, stk4=None, ngan_hang=None, ten_nhan=None):
 		cau = "Khai tài khoản ···%s (%s) cho %s từ hồ sơ %s, bởi %s." % (
 			(doc.stk_nhan or "")[-4:], ten, doc.nha_cung_cap, ho_so, frappe.session.user)
 		_vet(lo, cau + ((" Lô sang bản %s." % lo.ban) if cint(lo.ban) != ban else ""))
-		hs._ghi_vet(ho_so, cau)
+		_vet_ho_so(ho_so, cau)
 	frappe.db.commit()
 	return _cho_man(lo)
 
@@ -1799,8 +1875,9 @@ def gd_duyet(ma, ban):
 	"""Giám đốc duyệt cả lô theo đúng bản đang xem, trước hay sau khi tiền đi.
 
 	Mỗi hồ sơ Chờ giám đốc đi qua đúng cửa `ho_so_tt.duyet(..., "gd")` (kể cả
-	tự ghi nhận v727 đã có). Dòng Bị chặn vì dữ liệu chi không duyệt; dòng chỉ
-	vướng "tiền đã ra" vẫn duyệt được (chuyển trước, duyệt sau). Lô chỉ ghi
+	tự ghi nhận v727 đã có); phiếu trả trước đi qua đúng nút "Duyệt chi" của
+	đường duyệt phiếu chi (chỉ ký, chưa ghi sổ). Dòng Bị chặn vì dữ liệu chi
+	không duyệt; dòng chỉ vướng "tiền đã ra" vẫn duyệt được (chuyển trước, duyệt sau). Lô chỉ ghi
 	Giám đốc đã duyệt bản khi mọi dòng xong; còn dòng lỗi thì nút vẫn hiện để
 	bấm lại (Codex #721)."""
 	hs = _hs()
@@ -1810,11 +1887,11 @@ def gd_duyet(ma, ban):
 		frappe.throw("Lô %s đã đóng." % ma)
 	_kiem_ban(lo, ban)
 	ban_xem = cint(lo.ban)
-	ds = [(d.ho_so, muc_duyet(d.ly_do, d.ket_qua)) for d in lo.dong]
+	ds = [(d.ho_so, muc_duyet(d.ly_do, d.ket_qua), d.loai_ct) for d in lo.dong]
 	frappe.db.commit()
 	kq = []
-	for ten, muc in ds:
-		tt = frappe.db.get_value(DT_HS, ten, "trang_thai")
+	for ten, muc, loai_ct in ds:
+		tt = _tt_ho_so(ten, loai_ct)
 		if tt in (HS_DA_DUYET, HS_DA_TRA):
 			kq.append({"ho_so": ten, "ok": 1, "cau": "Hồ sơ đã ở bước %s." % hs.NHAN.get(tt, tt)})
 			continue
@@ -1825,7 +1902,11 @@ def gd_duyet(ma, ban):
 			kq.append({"ho_so": ten, "ok": 0, "cau": "Hồ sơ đang %s, không ở bước giám đốc duyệt." % hs.NHAN.get(tt, tt)})
 			continue
 		try:
-			hs.duyet(ten, "gd")
+			if loai_ct == DT_PE:
+				_tt().gd_duyet(ten)
+				frappe.db.commit()
+			else:
+				hs.duyet(ten, "gd")
 			kq.append({"ho_so": ten, "ok": 1, "cau": "Đã duyệt."})
 		except Exception as e:
 			frappe.db.rollback()
@@ -1857,11 +1938,12 @@ def ghi_nhan_khop(ma):
 	_chan(hs.VAI_FIN, "ghi nhận đã thanh toán")
 	lo = frappe.get_doc(DT, ma)
 	ds = [(d.ho_so, flt(d.so_tien)) for d in lo.dong]
+	phieu = {d.ho_so for d in lo.dong if d.get("loai_ct") == DT_PE}
 	_sp, gop = _sepay_lo(lo, [{"ho_so": t, "so_tien": s} for t, s in ds])
 	kq_mb = _kq_mb(lo)
 	kq = []
 	for ten, so_tien in ds:
-		tt = frappe.db.get_value(DT_HS, ten, "trang_thai")
+		tt = _tt_ho_so(ten, DT_PE if ten in phieu else DT_HS)
 		if tt == HS_DA_TRA:
 			kq.append({"ho_so": ten, "ok": 1, "cau": "Đã ghi nhận từ trước."})
 			continue
@@ -1871,6 +1953,12 @@ def ghi_nhan_khop(ma):
 		diem = "vgb_lo_chi_ghi"
 		frappe.db.savepoint(diem)
 		try:
+			if ten in phieu:
+				vi_sao = _tt().ghi_nhan(ten, so_tien)
+				if vi_sao:
+					frappe.db.rollback(save_point=diem)
+				kq.append({"ho_so": ten, "ok": 0 if vi_sao else 1, "cau": vi_sao or "Đã ghi sổ phiếu trả trước."})
+				continue
 			doc = frappe.get_doc(DT_HS, ten)
 			phai = hs._so_phai_chuyen(doc, hs._do_chinh_xac())["con"]
 			if abs(flt(phai) - so_tien) > DUNG_SAI:
@@ -2265,26 +2353,33 @@ def _dinh_unc_mb(ho_so, ten_tep, b, ft, ma):
 	Tờ cùng mã bút toán đã có thì không đính lần hai. Trả True khi vừa đính."""
 	from vagabond import tra_tien_app as tt
 
-	if frappe.db.get_value(DT_HS, ho_so, "trang_thai") in ("Huy", "Tu choi"):
+	loai_ct = _loai_ct(ho_so)
+	if loai_ct == DT_PE:
+		# Khoá phiếu: hai người tải kết quả cùng lúc thì ô uỷ nhiệm chi không mất tờ.
+		frappe.db.get_value(DT_PE, ho_so, "name", for_update=True)
+	if _tt_ho_so(ho_so, loai_ct) in ("Huy", "Tu choi"):
 		return False
 	# Tên "UNC-MB-<FT>-<mã lô>.pdf". Frappe có thể dán đuôi mã băm ngay trước
 	# ".pdf" lúc lưu, nên nhận tờ đã đính theo phần đầu "UNC-MB-<FT>-" (có gạch
 	# chặn sau FT), không theo tên đầy đủ.
 	goc = "UNC-MB-%s-" % (ft or frappe.generate_hash(length=8))
 	ten = goc + "%s.pdf" % ma
-	cu = tt.ds_unc_tho(ho_so)
+	cu = _unc_cua(ho_so, loai_ct)
 	if ft and any((f.file_name or "").startswith(goc) for f in cu):
 		return False
 	f = frappe.get_doc({"doctype": "File", "file_name": ten, "content": b, "is_private": 1,
-		"attached_to_doctype": DT_HS, "attached_to_name": ho_so})
+		"attached_to_doctype": loai_ct, "attached_to_name": ho_so})
 	f.flags.ignore_permissions = True
 	# Tờ tách từ zip MB đã qua giới hạn riêng (mỗi tờ tới PDF_TOI_DA_BYTE):
 	# không chịu trần tải lên của site, như tệp zip gộp (bench #847).
 	_bo_tran_tai_len(f, len(b))
 	f.insert(ignore_permissions=True)
-	frappe.db.set_value(DT_HS, ho_so, {"unc_tep": tt.gop_ma([x.name for x in cu] + [f.name]),
-		"unc_nguoi": frappe.session.user, "unc_luc": now_datetime()}, update_modified=False)
-	_hs()._ghi_vet(ho_so, "Máy đính UNC %s từ tệp kết quả MB của lô %s." % (ten, ma))
+	if loai_ct == DT_PE:
+		_tt().dinh_unc(ho_so, f, [x.file_url for x in cu])
+	else:
+		frappe.db.set_value(DT_HS, ho_so, {"unc_tep": tt.gop_ma([x.name for x in cu] + [f.name]),
+			"unc_nguoi": frappe.session.user, "unc_luc": now_datetime()}, update_modified=False)
+	_vet_ho_so(ho_so, "Máy đính UNC %s từ tệp kết quả MB của lô %s." % (ten, ma), loai_ct)
 	return True
 
 
@@ -2424,15 +2519,13 @@ def da_chia_se(ma, ho_so):
 	Máy không đọc được Zalo nên chỉ ghi "đã mở chia sẻ", không ghi "đã gửi"."""
 	hs = _hs()
 	_chan(hs.VAI_LAP | hs.VAI_FIN, "chia sẻ UNC")
-	from vagabond.tra_tien_app import ds_unc_tho
-
 	ten = frappe.db.get_value(DT_DONG, {"parent": ma, "parenttype": DT, "ho_so": ho_so}, "name")
 	if not ten:
 		frappe.throw("Hồ sơ %s không nằm trong lô %s." % (ho_so, ma))
-	if not ds_unc_tho(ho_so):
+	if not _unc_cua(ho_so):
 		frappe.throw("Hồ sơ %s chưa có UNC. Kế toán đính UNC trước." % ho_so)
 	luc = now_datetime()
 	frappe.db.set_value(DT_DONG, ten, {"chia_se_luc": luc, "chia_se_boi": frappe.session.user}, update_modified=False)
-	hs._ghi_vet(ho_so, "Mở bảng chia sẻ UNC cho nhà cung cấp (lô %s). Máy không thấy tin đã tới nhà cung cấp chưa." % ma)
+	_vet_ho_so(ho_so, "Mở bảng chia sẻ UNC cho nhà cung cấp (lô %s). Máy không thấy tin đã tới nhà cung cấp chưa." % ma)
 	frappe.db.commit()
 	return {"ok": 1, "luc": str(luc)}

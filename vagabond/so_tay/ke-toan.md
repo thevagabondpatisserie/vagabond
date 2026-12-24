@@ -1886,6 +1886,27 @@ Máy KHÔNG tự soát lúc tạo hay duyệt APP. Máy soát khi kế toán gom
 - Hoàn ứng: máy soát tài khoản nhận với tài khoản đã khai của chính người ứng.
 - Khoản không hoá đơn kèm chứng từ (hoàn ứng, TK công ty) máy chỉ nhắc; khoản chờ hoá đơn đến sau là Cần xem.
 
+## Lô chi MB cho phiếu trả trước nhà cung cấp
+Từ khoá: trả trước nhà cung cấp, đặt cọc nhà cung cấp, ứng trước đơn mua, phiếu trả trước vào lô, trả trước không vào lô chi, chi hai lần, lô chi
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, Giám đốc | Hồ sơ thanh toán > [[Lô chi MB: kiểm, xuất tệp, gửi UNC]] | [[Lập lô chi mới]], [[Ghi nhận các dòng đã khớp]] |
+
+Phiếu trả trước gắn đơn mua đi chung lô với các hồ sơ khác, không phải chuyển lẻ.
+
+**Các bước**
+1. Kế toán kiểm phiếu trả trước như cũ. Bấm [[Lập lô chi mới]], lọc chip Trả trước, tích phiếu cùng các hồ sơ khác, bấm [[Lập lô]].
+2. Làm tiếp như mục "Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô". Giám đốc bấm [[Giám đốc duyệt bản]] là duyệt luôn phiếu trả trước trong lô.
+3. Sao kê về, bấm [[Ghi nhận các dòng đã khớp]]: phiếu ghi sổ, Nợ 331, chờ hoá đơn về cấn trừ như cũ.
+4. Bấm lệnh, bấm [[Chia sẻ UNC]] để gửi nhà cung cấp: khoản trả trước không có thư tự gửi.
+
+**Lưu ý**
+- Phiếu đang nằm trong lô thì màn phiếu chi có dòng vàng "Tiền đi theo lô, không chuyển lẻ".
+- Bị chặn: đơn mua đã đóng, đã huỷ, hay trả trước vượt giá trị đơn; phiếu đã chuyển lẻ (sao kê có mã phiếu).
+- Cần xem: đơn mua đã có hoá đơn, còn phiếu trả trước khác chưa ghi sổ, hay cùng nhà cung cấp có khoản cùng số tiền trong 30 ngày.
+- Ghi nhận trong lô cần đủ: giám đốc đã duyệt, có UNC, sao kê đúng số tiền.
+
 ## Lô chi MB: gửi BGĐ, UNC cả lô và chia sẻ UNC
 Từ khoá: gửi BGĐ, tin tổng chi, nhóm Zalo ban giám đốc, UNC cả lô, bảng kê UNC, chia sẻ UNC, nhà cung cấp không có email
 

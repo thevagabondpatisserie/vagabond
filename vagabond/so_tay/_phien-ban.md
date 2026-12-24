@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1020
+- Lô chi MB cho phiếu trả trước nhà cung cấp
+Mới: Phiếu trả trước nhà cung cấp vào chung Lô chi MB với công nợ, TK công ty, hoàn ứng; giám đốc duyệt lô là duyệt luôn, kế toán ghi nhận một lần. | Lô chi MB cho phiếu trả trước nhà cung cấp
+Mới: Phiếu trả trước đang nằm trong lô thì màn phiếu chi nhắc không chuyển lẻ, tránh chi hai lần. | Lô chi MB cho phiếu trả trước nhà cung cấp
+Việc Kế toán / Thu mua: Lập lô chi thì lọc thêm chip Trả trước, gom phiếu trả trước vào cùng lô, không chuyển lẻ nữa. | Lô chi MB cho phiếu trả trước nhà cung cấp
+
 ## v1018
 - Lên đơn đặt bánh ngay trong ERP, không qua Pancake
 Mới: Thẻ Tạo đơn có dòng Dĩa, nĩa tặng kèm, bấm một lần ra số bộ cho cả hai món; ô Thêm món tìm được cả màu bánh không tính tiền. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
