@@ -3246,3 +3246,17 @@ Khách bấm quảng cáo Facebook vào web thì đường dẫn có `fbclid` d�
 - Ca thật: nhà cung cấp cà phê tách cà phê mix thành hai dòng 3 Kg và 7 Kg cùng giá, cùng một mã; phiếu nhập một dòng 10 Kg. Máy nối hai dòng vào cùng một dòng phiếu. ERPNext v16 cấm: `TransactionBase.validate_with_previous_doc` với "Purchase Receipt Item" không có `allow_duplicate_prev_row_id` (khác "Purchase Order Item"). Mã cũ cũng sinh trùng ở đường chia phiếu (6 + 4 vào 5 + 5). Bộ giả không bắt được, cần ca bench chốt lõi chặn.
 - Bài học 1: mọi chỗ gán `pr_detail` phải giữ bất biến "mỗi dòng phiếu nhập một dòng hoá đơn trên tờ"; ca kiểm chốt bất biến đó, không chỉ chốt số dòng đã nối.
 - Bài học 2 (Codex #679): gộp dòng là bỏ hẳn dòng sau, nên mọi trạng thái riêng của dòng bị bỏ mất theo: dấu Món máy đoán chưa chốt (hàng rào chặn ghi sổ), liên kết đơn mua. Trước khi gộp hay xoá một dòng, liệt kê mọi ô trạng thái của doctype con (ô lõi liên kết nguồn và ô `vgb_*`) và chỉ gộp dòng không mang trạng thái riêng.
+
+## 24/12/2026 (v1011): dòng "Phí khác" bịa ra vì hai lớp sửa số chạy sai thứ tự
+
+- Đơn giá hoá đơn bị giá phiếu nhập đè lệch vài đồng. Lớp cân theo đầu hoá đơn
+  (`mua_dich_vu`) chạy trước, thấy thiếu dưới 100 đồng thì coi là phí và thêm một
+  dòng không mã hàng. Tổng khớp nên lớp kéo giá về gốc (`dung_lai_hddt`) chạy sau
+  không làm gì. Tờ kẹt "Thiếu mã hàng" với một khoản không có trên hoá đơn VAT.
+- Luật: dung sai làm tròn chỉ để so hai số đều CÓ trên hoá đơn. Phí bằng 0 thì phần
+  thiếu không bao giờ là phí. Lớp bù số không được chạy trước lớp chữa số.
+- Tên hàng nhà cung cấp dài hơn 140 ký tự bị ô dữ liệu cắt cụt: so tên phải cắt cùng
+  một chỗ ở CẢ HAI phía, không thì mọi phép ghép theo tên im lặng không khớp.
+- Một dòng hoá đơn gộp nhiều mã của phiếu nhập: ERPNext chỉ cho một dòng hoá đơn trỏ
+  một dòng phiếu nhập và phải cùng mã, nên phải tách dòng hoá đơn. Máy chỉ gợi ý khi
+  tổng lượng đúng và có một cách ghép duy nhất; người bấm mới tách.

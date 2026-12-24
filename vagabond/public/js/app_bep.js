@@ -30755,7 +30755,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1008';
+var APPVER = '1011';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -41971,7 +41971,7 @@ async function scrDcmXem(name) {
          nhà cung cấp ghi (20 Thùng thay vì 20 KG, thành 200 kg) thì cần đường đưa
          về đúng đơn vị trên hoá đơn điện tử, giữ nguyên số lượng và tiền; rồi
          mới quy đổi theo phiếu nhập. Hiện khi dòng lệch đơn vị hay lệch số lượng. */
-      var nutVeDvtNcc = (kq.lam_duoc && r.dvt_ncc && r.item_code && !r.da_noi && r.co_phieu &&
+      var nutVeDvtNcc = (kq.lam_duoc && !(r.goi_y_tach || []).length && r.dvt_ncc && r.item_code && !r.da_noi && r.co_phieu &&
         (lechDvt || Math.abs(r.lech_sl) > 0.0001) &&
         String(r.dvt_ncc).toLowerCase() !== String(r.dvt_hd || '').toLowerCase() &&
         String(r.dvt_ncc).toLowerCase() !== String(r.dvt_pnk || '').toLowerCase())
@@ -42020,6 +42020,14 @@ async function scrDcmXem(name) {
               (r.item_code ? 'Đổi sang ' : 'Chọn ') + h(g.item_name || g.item_code) + '</button>';
           }).join('');
       }
+      /* v1011: nhà cung cấp gộp nhiều mã vào một dòng (nến số 0, 1, 2 ghi chung
+         200 cái). Máy chủ chỉ gợi ý khi cộng lại đúng số và chỉ có một cách ghép. */
+      var gt = r.goi_y_tach || [];
+      if (kq.lam_duoc && gt.length) {
+        html += '<div style="font-size:13px;color:#166534;margin-top:6px;line-height:1.55"><b>Hoá đơn gộp chung, phiếu nhập tách ' + gt.length + ' mã.</b> Cộng lại đúng ' + num(r.sl_hd) + ':</div>' +
+          gt.map(function (x) { return '<div style="display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#374151;margin-top:3px"><span>' + h(x.item_name || x.item_code) + '</span><b style="white-space:nowrap">' + num(x.sl) + ' ' + h(x.dvt) + '</b></div>'; }).join('') +
+          '<button class="btn" data-dcmtach="' + h(String(r.idx)) + '" style="margin:8px 0 4px;padding:10px 14px;min-height:44px;font-size:14px;width:100%">Tách thành ' + gt.length + ' dòng và nối phiếu</button>';
+      }
       /* Dong con dau "may doan" van la dong CHO CHOT du o ma da co chu
          (nguoi go thang tren luoi Desk): he so luc do con la 1 (Codex #358). */
       if ((!r.item_code || r.vgb_mon_may_doan) && kq.lam_duoc && !r.da_noi) {
@@ -42067,7 +42075,7 @@ async function scrDcmXem(name) {
             : '');
       } else {
         html += (khacTen ? '<div style="font-size:12px;color:#166534;margin-top:3px;line-height:1.55">Hoá đơn ghi <b>' + h(r.dvt_hd || '') + '</b>, phiếu nhập ghi <b>' + h(r.dvt_pnk || '') + '</b>, hai bên cùng ' + num(r.ton_hd) + ' ' + h(r.dvt_kho || '') + ' nên không sao. Lúc nối máy tự đổi tên đơn vị dòng hoá đơn cho khớp phiếu nhập.</div>' : '') +
-          (r.co_phieu && Math.abs(r.lech_sl) > 0.0001 ? '<div style="font-size:12px;color:#b3261e;margin-top:2px">Lệch số lượng ' + num(r.lech_sl) + ' ' + h(r.dvt_kho || '') + ' (tính gộp các dòng cùng món trên hoá đơn so với phần phiếu còn lại)</div>' : '') +
+          (r.co_phieu && !(kq.lam_duoc && gt.length) && Math.abs(r.lech_sl) > 0.0001 ? '<div style="font-size:12px;color:#b3261e;margin-top:2px">Lệch số lượng ' + num(r.lech_sl) + ' ' + h(r.dvt_kho || '') + ' (tính gộp các dòng cùng món trên hoá đơn so với phần phiếu còn lại)</div>' : '') +
           (r.co_phieu && Math.abs(r.lech_gia) > 0.005 ? '<div style="font-size:12px;color:#b3261e;margin-top:2px">Lệch đơn giá ' + money(r.lech_gia) + ' đ mỗi ' + h(r.dvt_kho || '') + '</div>' : '') +
           nutVeDvtNcc;
       }
@@ -42312,6 +42320,8 @@ async function scrDcmXem(name) {
     if (g) return dcmGanMaHang(name, g.getAttribute('data-dcmgan'), g.getAttribute('data-mahien'));
     var gy = e.target.closest('[data-dcmgoiy]');
     if (gy) return dcmGanXong(name, gy.getAttribute('data-dcmgoiy'), gy.getAttribute('data-ma'), gy.getAttribute('data-doi') === '1');
+    var tc = e.target.closest('[data-dcmtach]');
+    if (tc) return tachDong(tc.getAttribute('data-dcmtach'));
     var k = e.target.closest('[data-dcmkhai]');
     if (k) return dcmKhaiDonVi(name, k.getAttribute('data-dcmkhai'), k.getAttribute('data-dvt'),
       k.getAttribute('data-slhd'), k.getAttribute('data-slpnk'), k.getAttribute('data-hspnk'),
@@ -42343,7 +42353,18 @@ async function scrDcmXem(name) {
     } catch (e2) { busy(false); baoTin((e2 && e2.message) || 'Không bỏ nối được'); }
   });
 
-  async function chay(ghiSo) {
+  async function tachDong(idx) {
+    var r = ((dcmSs && dcmSs.dong) || []).filter(function (x) { return String(x.idx) === String(idx); })[0];
+    var gt = (r && r.goi_y_tach) || [];
+    if (!gt.length) return;
+    var ok = await confirmSheet('Tách dòng theo phiếu nhập',
+      (r.item_name || r.item_code || '') + ': ' + num(r.sl_hd) + ' trên hoá đơn thành\n' +
+      gt.map(function (x) { return '· ' + (x.item_name || x.item_code) + ': ' + num(x.sl) + ' ' + x.dvt; }).join('\n') +
+      '\n\nĐơn giá theo hoá đơn, tổng tiền giữ nguyên. Các dòng khác khớp phiếu cũng được nối luôn.',
+      'Tách và nối phiếu');
+    if (ok) return chay(0, [{ idx: r.idx, pr: gt.map(function (x) { return x.pr; }) }]);
+  }
+  async function chay(ghiSo, tach) {
     if (!dcmPhieu.length) return toast('Chọn phiếu nhập trước đã.');
     if (ghiSo && dcmSs && !dcmSs.khop) {
       var ok = await confirmSheet('Hoá đơn và phiếu nhập đang lệch',
@@ -42356,7 +42377,7 @@ async function scrDcmXem(name) {
     /* v526 (Codex #368 vong 6): "Khop va ghi so" chi NOI o day, roi mo man
        HACH TOAN nhu nut Ghi so thang. Ghi so thang tu noi_phieu la bo qua
        buoc chon tai khoan, dong phi ship lai roi 632. */
-    try { r = await api('vagabond.doi_chieu_mua.noi_phieu', { name: name, phieu: JSON.stringify(dcmPhieu), ghi_so: 0 }); }
+    try { r = await api('vagabond.doi_chieu_mua.noi_phieu', { name: name, phieu: JSON.stringify(dcmPhieu), ghi_so: 0, tach: JSON.stringify(tach || []) }); }
     catch (e) { busy(false); baoTin((e && e.message) || 'Không nối được'); return; }
     busy(false);
     if (ghiSo && !(r.con_lai || []).length) {

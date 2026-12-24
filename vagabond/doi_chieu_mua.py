@@ -783,6 +783,15 @@ def so_sanh(name, phieu=None):
 			{"item_code": t["item_code"], "item_name": t["item_name"]} for t in gy
 		]
 
+	# v1011: một dòng hoá đơn gộp nhiều mã của phiếu nhập (nến số 0, 1, 2).
+	tach = goi_y_tach(dong, kho_pnk) if flt(hd["total"]) > 0 and cint(hd["docstatus"]) == 0 else {}
+	for r in ra:
+		if r["idx"] in tach:
+			r["goi_y_tach"] = [{
+				"pr": x["name"], "item_code": x["item_code"], "item_name": x["item_name"],
+				"sl": flt(x["con"]) / x["hs"], "dvt": x.get("uom") or "",
+			} for x in tach[r["idx"]]]
+
 	so_lech_dvt = len([r for r in ra if r.get("lech_dvt")])
 	so_khac_ten_dvt = len([r for r in ra if r.get("khac_ten_dvt")])
 	so_noi_cu = len([r for r in ra if r.get("noi_cu")])
@@ -895,6 +904,138 @@ def chia_luong_vao_phieu(can, ds):
 		if can <= 0.0001:
 			break
 	return ra
+
+
+# Tách một dòng hoá đơn theo nhiều mã: đơn giá mỗi dòng phiếu nhập chỉ được
+# cách đơn giá hoá đơn ngần này, xa hơn thì không coi là cùng một mặt hàng.
+LECH_GIA_TACH = 0.2
+# Phiếu có nhiều món chưa ai nhắc tới hơn thế thì ghép số chỉ là trùng hợp.
+MON_TACH_TOI_DA = 10
+
+
+def goi_y_tach(dong, kho):
+	"""Dòng hoá đơn nào là NHIỀU mã của phiếu nhập gộp lại. THUẦN.
+
+	Ca nến sinh nhật (12/2026): nhà cung cấp gộp nến số 0, 1, 2 thành một dòng
+	200 cái, kho nhận ba mã 100 + 50 + 50 Hộp. Một dòng hoá đơn chỉ trỏ được
+	một dòng phiếu nhập và phải cùng mã, nên không có đường nối.
+
+	`dong`: các dòng hoá đơn; `kho`: {mã: [dòng phiếu còn lượng]} của
+	`_kho_con_lai`. Trả {idx của dòng: [dòng phiếu...]}.
+
+	Chỉ gợi ý khi chắc: dòng chưa nối; các dòng phiếu cùng đơn vị, từ hai mã
+	trở lên, còn đúng bằng số lượng trên hoá đơn khi cộng lại; mã đang gắn trên
+	dòng phải nằm trong đó; mã khác thì không dòng hoá đơn nào nhắc tới; đơn giá
+	gần nhau; và chỉ có MỘT cách ghép. Đây là gợi ý, người bấm mới tách.
+	"""
+	from itertools import combinations
+
+	so_dong_ma = {}
+	for d in dong:
+		ma = (d.get("item_code") or "").strip()
+		so_dong_ma[ma] = so_dong_ma.get(ma, 0) + 1
+	con = [r for ds in kho.values() for r in ds if flt(r.get("con")) > 0.0001]
+	ra = {}
+	for d in dong:
+		ma = (d.get("item_code") or "").strip()
+		sl, gia = flt(d.get("qty")), flt(d.get("rate"))
+		if (d.get("purchase_receipt") or "").strip() or sl <= 0 or gia <= 0:
+			continue
+		if d.get("po_detail") or (ma and so_dong_ma[ma] > 1):
+			continue
+
+		def _sl(r):
+			return flt(r["con"]) / dvt_mua.he_so(r.get("hs"))
+
+		def _gan_gia(r):
+			return abs(flt(r.get("rate")) - gia) <= gia * LECH_GIA_TACH
+
+		cua_ma = [r for r in con if ma and r["item_code"] == ma]
+		if not all(_gan_gia(r) for r in cua_ma):
+			continue
+		if any(dvt_mua.xet_don_vi(d.get("uom"), dvt_mua.he_so(d.get("conversion_factor")),
+			r.get("uom"), r["hs"]) == dvt_mua.DVT_LECH for r in cua_ma):
+			continue
+		khac = [r for r in con if r["item_code"] not in so_dong_ma and _gan_gia(r)]
+		if len(khac) > MON_TACH_TOI_DA:
+			continue
+		cach = []
+		for n in range(1, len(khac) + 1):
+			for bo in combinations(khac, n):
+				nhom = cua_ma + list(bo)
+				if (len({r["item_code"] for r in nhom}) > 1
+					and len({(r.get("uom") or "").strip().lower() for r in nhom}) == 1
+					and abs(sum(_sl(r) for r in nhom) - sl) <= 0.0001):
+					cach.append(nhom)
+		if len(cach) == 1:
+			ra[d.get("idx")] = cach[0]
+	# Một dòng phiếu mà hai dòng hoá đơn cùng nhận thì không biết của ai.
+	dem = {}
+	for nhom in ra.values():
+		for r in nhom:
+			dem[r["name"]] = dem.get(r["name"], 0) + 1
+	return {i: nhom for i, nhom in ra.items() if all(dem[r["name"]] == 1 for r in nhom)}
+
+
+def cau_dong_tach(d, r, sl):
+	"""Diễn giải của một dòng con: tên và số lượng gốc trên hoá đơn. THUẦN.
+
+	KHÔNG kết thúc bằng "(đơn vị)" như dòng thường: người đã xác nhận số lượng
+	hai bên là một lúc bấm tách, không còn là đơn vị chờ đối chiếu.
+	"""
+	ten = str(d.get("ten_hang_ncc") or d.get("item_name") or d.get("item_code") or "").strip()
+	dvt = dvt_mua.dvt_ncc_cua_dong(d.get("description"), d.get("uom"), d.get("ten_hang_ncc"), d.get("vgb_dvt_ncc"))
+	return "%s. Tách theo phiếu nhập %s: %g %s trong %g %s của một dòng hoá đơn." % (
+		ten, r["phieu"], sl, r.get("uom") or "", flt(d.get("qty")), dvt or r.get("uom") or "")
+
+
+def _tach_dong(doc, phieu, tach):
+	"""Tách các dòng người vừa bấm, theo đúng gợi ý tính LẠI trên dữ liệu lúc này.
+
+	`tach`: [{"idx": số dòng, "pr": [tên dòng phiếu nhập...]}] màn hình gửi lên.
+	Khác với gợi ý vừa tính lại (phiếu đã bị tờ khác lấy, dòng đã đổi) thì dừng,
+	không tách theo màn hình cũ. Trả danh sách tên dòng phiếu phải nối được.
+	"""
+	from vagabond import minvoice_chung_tu as mc
+
+	if cint(doc.get("is_return")):
+		frappe.throw("Tờ trả hàng không tách dòng theo phiếu nhập được.")
+	goi_y = goi_y_tach(doc.items, _kho_con_lai(doc, phieu))
+	chon = {cint(t.get("idx")): sorted(str(x) for x in t.get("pr") or []) for t in tach}
+	for idx, pr in chon.items():
+		if sorted(r["name"] for r in goi_y.get(idx) or []) != pr:
+			frappe.throw("Dòng %d hoặc phiếu nhập vừa thay đổi nên chưa tách. Mở lại màn này để "
+				"xem số mới rồi bấm lại." % idx, title="Số liệu vừa thay đổi")
+	moi, can = [], []
+	for d in list(doc.items):
+		nhom = goi_y[d.idx] if d.idx in chon else None
+		if not nhom:
+			moi.append(d)
+			continue
+		goc = d.as_dict()
+		sl_ds = [flt(r["con"]) / dvt_mua.he_so(r["hs"]) for r in nhom]
+		gia_ds = mc.gia_cac_dong_chia(goc.get("qty"), sl_ds, flt(goc.get("rate")), *_do_chinh_xac_cua(doc))
+		for i, (r, sl, gia) in enumerate(zip(nhom, sl_ds, gia_ds)):
+			if i == 0:
+				con = d
+			else:
+				ban = dict(goc)
+				for o in ("name", "idx", "parent", "parenttype", "parentfield"):
+					ban.pop(o, None)
+				con = doc.append("items", ban)
+			con.item_code, con.item_name = r["item_code"], r.get("item_name") or r["item_code"]
+			con.uom, con.stock_uom = r.get("uom"), r.get("stock_uom")
+			con.conversion_factor = r["hs"]
+			con.qty, con.stock_qty = sl, sl * r["hs"]
+			con.rate = con.price_list_rate = gia
+			con.amount = sl * gia
+			con.vgb_mon_may_doan = ""
+			con.ten_hang_ncc = str(goc.get("ten_hang_ncc") or goc.get("item_name") or "")[:dvt_mua.GIOI_HAN_TEN]
+			con.description = cau_dong_tach(goc, r, sl)
+			moi.append(con)
+			can.append(r["name"])
+	doc.set("items", moi)
+	return can
 
 
 # Các ô phải giống hệt nhau thì mới gộp hai dòng hoá đơn làm một: cùng món,
@@ -1505,8 +1646,10 @@ def _noi_tung_dong(doc, phieu, chi_tiet=False, kho=None):
 
 
 @frappe.whitelist()
-def noi_phieu(name, phieu=None, ghi_so=0, tk=None):
+def noi_phieu(name, phieu=None, ghi_so=0, tk=None, tach=None):
 	"""Noi hoa don voi phieu nhap, va ghi so luon neu duoc yeu cau.
+
+	`tach` (v1011): dòng hoá đơn gộp nhiều mã mà người vừa bấm tách, xem `_tach_dong`.
 
 	Mot nut lam ca hai buoc: dung cai lam Uyen ket hom 12/08 - noi xong bam
 	Luu ma trang thai khong doi, vi con thieu nut Gui o cho khac.
@@ -1545,7 +1688,14 @@ def noi_phieu(name, phieu=None, ghi_so=0, tk=None):
 		if frappe.db.get_value("Purchase Receipt", p, "supplier") != doc.supplier:
 			frappe.throw("Phiếu nhập %s không phải của nhà cung cấp này." % p)
 
+	tach = frappe.parse_json(tach or "[]") if isinstance(tach, str) else (tach or [])
+	can_noi = _tach_dong(doc, phieu, tach) if tach else []
 	kq = _noi(doc, phieu, chi_tiet=True)
+	if set(can_noi) - {d.get("pr_detail") for d in doc.items}:
+		# Tách mà không nối hết là để lại một tờ dở: dừng, chưa lưu gì.
+		frappe.throw("Chưa tách được dòng theo phiếu nhập, tờ giữ nguyên như cũ:\n\n%s"
+			% "\n".join(kq["loi"]))
+	kq["da_tach"] = len(can_noi)
 
 	# KHONG CHAN BUOC NOI NUA (anh Viet 31/08/2026).
 	#
@@ -1638,6 +1788,9 @@ def _dich_loi_trung_dong(e):
 def _loi_nhan_noi(kq):
 	"""Mot cau cho man hinh, noi ro da lam gi va con gi."""
 	p = ["Đã nối %d dòng vào phiếu nhập." % kq["da_noi"]]
+	if kq.get("da_tach"):
+		p.append("Đã tách dòng hoá đơn thành %d dòng theo mã trên phiếu nhập; tổng tiền giữ nguyên."
+			% kq["da_tach"])
 	if kq.get("da_gop"):
 		p.append(
 			"Đã gộp %d nhóm dòng hoá đơn cùng mã hàng, cùng đơn giá thành một dòng "

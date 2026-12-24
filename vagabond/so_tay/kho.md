@@ -192,6 +192,8 @@ Các câu máy báo khi nối phiếu và cách gỡ.
 | Lệch so với hoá đơn điện tử của nhà cung cấp | Bấm [[Dựng lại theo hoá đơn điện tử]] nếu có nút |
 | Hoá đơn ... đang bật "Cập nhật tồn kho" | Nhờ kế toán tắt ô [[desk:Cập nhật kho]] trên Desk rồi nối lại |
 | Không thấy phiếu nhập kho nào | Hàng chưa nhập kho hoặc phiếu còn nháp: nhập kho trước |
+| Một dòng hoá đơn ứng với nhiều mã trên phiếu nhập | Bấm [[Tách thành ... dòng và nối phiếu]]. Xem mục Hoá đơn gộp nhiều mã vào một dòng |
+| Có dòng "Phí khác theo hoá đơn, không chịu thuế" mà hoá đơn gốc không có phí | Bấm nối phiếu lại, hoặc mở tờ nháp trên Desk rồi [[desk:Lưu]]: hệ thống lấy lại đơn giá trên hoá đơn và bỏ dòng đó. Hoá đơn có phí thật (vé máy bay) thì dòng phí được giữ |
 | Chỉ kế toán mới ghi sổ hoá đơn mua được | Thu mua bấm [[Chỉ nối phiếu]], kế toán ghi sổ sau |
 
 **Lưu ý**
@@ -217,6 +219,27 @@ Nhà cung cấp có khi xuất một món thành nhiều dòng (ví dụ cà ph�
 
 **Lưu ý**
 - Không lập thêm phiếu nhập cho phần đã nhận, không xoá tờ hoá đơn.
+
+## Hoá đơn gộp nhiều mã vào một dòng
+Từ khoá: hoá đơn gộp chung, gộp một dòng, nến số, nến sinh nhật, nhiều mã một dòng, tách dòng theo phiếu nhập, không kết nối được phiếu nhập với hoá đơn, tách thành nhiều dòng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kế toán | Đối chiếu mua (/doi-chieu-mua) | [[Tách thành ... dòng và nối phiếu]] |
+
+Nhà cung cấp có khi gộp nhiều mã vào một dòng (ví dụ nến số 0, 1, 2 ghi chung 200 cái), còn phiếu nhập kho ghi từng mã 100, 50, 50 hộp.
+
+**Các bước**
+1. Mở tờ hoá đơn, chọn đúng phiếu nhập kho của lô hàng đó.
+2. Ở dòng gộp, xem phần "Hoá đơn gộp chung, phiếu nhập tách 3 mã": tên và số lượng từng mã.
+3. Bấm [[Tách thành 3 dòng và nối phiếu]], xem lại rồi bấm [[Tách và nối phiếu]].
+4. Kế toán ghi sổ như thường.
+
+**Lưu ý**
+- Đơn giá lấy theo hoá đơn, tổng tiền và thuế giữ nguyên. Phiếu nhập kho không đổi.
+- Nút chỉ hiện khi các mã trên phiếu cộng lại đúng bằng số lượng trên hoá đơn, cùng một đơn vị tính, đơn giá gần nhau và chỉ có một cách ghép.
+- Không thấy nút thì kiểm đã chọn đủ phiếu nhập chưa, và phiếu có bị hoá đơn khác lấy bớt lượng không.
+- Không sửa phiếu nhập kho đã ghi sổ để cho khớp hoá đơn.
 
 ## Hoá đơn điều chỉnh giảm của nhà cung cấp
 Từ khoá: hoá đơn điều chỉnh, điều chỉnh giảm, hoá đơn âm, giảm trừ, xuất sai giá, hoá đơn gốc, debit note
