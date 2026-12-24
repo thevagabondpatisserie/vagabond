@@ -169,6 +169,11 @@
 - **QT-40. Không bắt nhân viên ghi chú theo cú pháp để máy đọc.** Anh Việt 24/12/2026 (chê cách ghi mã
   chuẩn chi vào ghi chú đơn). Dữ liệu máy cần thì nhập bằng nút, ô chọn ngay tại màn người đó đang làm,
   hoặc máy tự khớp. Đơn khách tới lấy: quầy bấm thu ngay trên vận đơn, cho cả đơn Pancake và đơn lên bằng Tạo đơn.
+- **QT-41. Bao bì trong công thức thành phẩm trừ ở kho nhận bánh.** Anh Việt chốt 24/12/2026,
+  v1023 (Khải báo hộp, túi Bûche bị trừ ở kho Pastry trong khi Kho tổng 307 chuyển sang Sales giữ).
+  Bánh nhập kho không phải kho bếp (Kho Sales, kho điểm bán) thì dòng bao bì của lệnh và phiếu hoàn
+  tất lấy từ chính kho đó; bánh nhập kho bếp thì giữ như cũ. Bao bì vẫn nằm trong công thức (QT-32).
+  Một nguồn: `bao_bi_sx.kho_bao_bi`; ca chốt `thu_bao_bi_sx_1015` (khung và bench).
 
   - Áp cho tự nhận ca trống, nhận ca đồng nghiệp nhường và người phụ trách chọn người.
     Điều còn giữ: hôm đó người nhận chưa có ca và không nghỉ (`tu_lo_lich.ly_do_khong_nhan`).

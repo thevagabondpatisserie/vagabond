@@ -1350,7 +1350,7 @@ def xin_kho_tong(dong=None, ten_lenh=None):
 			dong = json.loads(dong or "[]")
 		except ValueError:
 			dong = []
-	sach = []
+	sach, ngoai = [], []
 	for d in dong or []:
 		if not isinstance(d, dict):
 			continue
@@ -1358,8 +1358,13 @@ def xin_kho_tong(dong=None, ten_lenh=None):
 		if not ma or not kho or kho == KHO_GOC:
 			continue
 		if not frappe.db.exists("Warehouse", kho) or not bep_cua_kho(kho):
-			frappe.throw("Kho %s không phải kho bếp nên không xin kho tổng cho kho này được." % kho)
+			# v1023 (Codex PR 990): phiếu hoàn tất có dòng hộp, túi ở Kho Sales cạnh nguyên
+			# liệu kho bếp. Dòng kho không phải bếp bỏ qua, không chặn phần xin cho bếp.
+			ngoai.append(kho)
+			continue
 		sach.append(dict(ma=ma, kho=kho, can=flt(d.get("can"))))
+	if not sach and ngoai:
+		frappe.throw("Kho %s không phải kho bếp nên không xin kho tổng cho kho này được." % ngoai[0])
 	if not sach:
 		return {"ok": 0, "phieu": [], "ghi_chu": "Không có nguyên liệu nào cần xin."}
 
@@ -1552,9 +1557,13 @@ def cau_thieu_nvl(ten_lenh, thieu, kho):
 		" (%s)" % d["ghi"] if d.get("ghi") else "") for d in ds[:4]]
 	if len(ds) > 4:
 		dong.append("+%d món khác" % (len(ds) - 4))
+	# v1023: phiếu lấy hộp, túi ở kho nhận bánh còn nguyên liệu ở kho bếp, nên `kho` có thể là
+	# danh sách các kho đang thiếu.
+	cac = [kho] if isinstance(kho, str) or kho is None else list(kho)
+	ten = " và ".join(t for t in (tin_kho.ten_kho(k) for k in cac if k) if t)
 	return ("Chưa hoàn tất được lệnh %s: kho %s chưa đủ nguyên liệu. %s. Lệnh này chưa ghi sổ. "
 		"Bấm Gửi phiếu xin kho tổng: kho tổng giao xong thì bấm Hoàn tất lại."
-		% (ten_lenh or "", tin_kho.ten_kho(kho) or "bếp", "; ".join(dong)))
+		% (ten_lenh or "", ten or "bếp", "; ".join(dong)))
 
 
 def _loi_thieu_nvl(loi_goc, doc, ten_lenh):
@@ -1573,7 +1582,12 @@ def _loi_thieu_nvl(loi_goc, doc, ten_lenh):
 		thieu = []
 	if not thieu:
 		return
-	kho = next((r.get("s_warehouse") for r in (doc.get("items") or []) if r.get("s_warehouse")), "")
+	kho = []
+	for d in thieu:
+		if d.get("kho") and d["kho"] not in kho:
+			kho.append(d["kho"])
+	if not kho:
+		kho = [next((r.get("s_warehouse") for r in (doc.get("items") or []) if r.get("s_warehouse")), "")]
 	frappe.local.message_log = []
 	lop = type(loi_goc) if isinstance(loi_goc, frappe.ValidationError) else frappe.ValidationError
 	frappe.throw(cau_thieu_nvl(ten_lenh, thieu, kho), exc=lop, title="Kho bếp chưa đủ nguyên liệu")

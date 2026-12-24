@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1027
+- Hộp, túi trong công thức bánh trừ ở kho nhận bánh
+Mới: Bánh nhập thẳng kho Sales thì hộp, túi trong công thức trừ ở kho Sales lúc Bếp hoàn tất lệnh, Bếp không phải xoá tay dòng bao bì. | Hộp, túi trong công thức bánh trừ ở kho nhận bánh
+Việc Bếp / Kho: Kho chuyển hộp, túi từ Kho tổng 307 sang kho Sales trước ngày làm bánh; Bếp hoàn tất lệnh, không xoá dòng hộp, túi nữa. | Hộp, túi trong công thức bánh trừ ở kho nhận bánh
+
 ## v1026
 - Tìm mã hàng trong ô chọn: gõ vài chữ đầu
 Mới: Ô chọn mã hàng trên Desk (công thức, phiếu kho, đơn mua, hoá đơn) tìm theo từng chữ, không cần liền nhau, không cần dấu; gõ "pitaschio s" vẫn ra Pistachio sponge. | Tìm mã hàng trong ô chọn: gõ vài chữ đầu

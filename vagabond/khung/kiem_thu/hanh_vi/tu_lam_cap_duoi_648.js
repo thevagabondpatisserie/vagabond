@@ -63,14 +63,16 @@ function theGioi(ton, tuLam, tong) {
         nhat.hoi.push(JSON.parse(a.ma));
         return JSON.parse(a.ma).filter(function (c) { return tuLam.indexOf(c) >= 0; });
       }
-      if (m === 'frappe.client.get') {
+      // v1023: app đọc lệnh qua vagabond.bao_bi_sx.doc_lenh (đối số ten).
+      if (m === 'frappe.client.get' || m === 'vagabond.bao_bi_sx.doc_lenh') {
+        if (a.ten) a.name = a.ten;
         var w = lenh[a.name];
         var b = BOM[w.code];
         return { name: a.name, qty: w.qty, source_warehouse: w.src, required_items: b.dong.map(function (d) {
           return { item_code: d.item_code, item_name: d.item_name, stock_uom: d.stock_uom, required_qty: d.so * w.qty };
         }) };
       }
-      if (m === 'erpnext.manufacturing.doctype.work_order.work_order.make_stock_entry') {
+      if (m === 'erpnext.manufacturing.doctype.work_order.work_order.make_stock_entry' || m === 'vagabond.bao_bi_sx.phieu_tu_lenh') {
         if (a.work_order_id === 'WO-CHA') return { work_order: 'WO-CHA', qty: a.qty, items: the.itemsCha || [{ is_finished_item: 1 }] };
         var w3 = lenh[a.work_order_id], b3 = BOM[w3.code];
         return { work_order: a.work_order_id, qty: a.qty, items: b3.dong.map(function (d) {
@@ -193,7 +195,7 @@ function theGioi(ton, tuLam, tong) {
   the.MFG_KHO_TONG = 'Kho tổng 307 - TV';
   the.datTon = function (c, n) { ton[c] = n; };
   vm.createContext(the);
-  ['inChunks', 'freshOf', 'mfgKhoLenh', 'mfgHoanTatMot', 'mfgGhiLenh', 'mfgLaLoiThieuNvl', 'mfgDongXinCuaPhieu', 'mfgHoiXinKhoTong', 'mfgGiuCuaLenh', 'mfgFreshPlan', 'mfgConLai', 'mfgChonLenhMo', 'mfgLenhChoTuLam', 'mfgRunFresh', 'mfgNvlCuaKe', 'mfgChipNvl'].forEach(function (t) {
+  ['inChunks', 'freshOf', 'mfgKhoLenh', 'mfgDocLenh', 'mfgPhieuTuLenh', 'mfgHoanTatMot', 'mfgGhiLenh', 'mfgLaLoiThieuNvl', 'mfgDongXinCuaPhieu', 'mfgHoiXinKhoTong', 'mfgGiuCuaLenh', 'mfgFreshPlan', 'mfgConLai', 'mfgChonLenhMo', 'mfgLenhChoTuLam', 'mfgRunFresh', 'mfgNvlCuaKe', 'mfgChipNvl'].forEach(function (t) {
     vm.runInContext(layHam(SRC, t), the);
   });
   the.nhat = nhat;
