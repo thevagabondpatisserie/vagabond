@@ -114,7 +114,7 @@ function hcLocDvt(us, hangCan) {
   return can.length ? can : us;
 }
 
-/* v1018 (anh Việt 24/12/2026): xin mua chỉ dùng mã chung. Mã theo hãng vẫn lọt vào từ mẫu đơn cũ, bản
+/* v1021 (anh Việt 24/12/2026): xin mua chỉ dùng mã chung. Mã theo hãng vẫn lọt vào từ mẫu đơn cũ, bản
    nháp và mã vạch in trên hộp, nên đổi về mã chung ngay tại đây. Đơn vị cũ mà mã chung không có, hay
    khác hệ số, thì để trống số cho người xin gõ lại (1 Hộp 500 ml không phải 1 Hộp 1 lít). */
 async function xinMaChung(reqs, existing) {
@@ -341,7 +341,7 @@ async function drawPick(fetch) {
     var f = { disabled: 0, has_variants: 0 };
     if (pick.group) f.item_group = pick.group;
     else if (pick.allow && pick.allow.length) f.item_group = ['in', pick.allow];
-    /* v1018: chỉ hiện mã chung, mã theo hãng đã gom thì ẩn (hang_duoc_mua.py). */
+    /* v1021: chỉ hiện mã chung, mã theo hãng đã gom thì ẩn (hang_duoc_mua.py). */
     if (d.type === 'Purchase') { f.is_purchase_item = 1; f.vgb_ma_chung = ['is', 'not set']; }
     var ar = { fields: ['name', 'item_name', 'item_group', 'stock_uom', 'image'], filters: f, limit_page_length: 500, order_by: 'item_name' };
     if (qk) ar.limit_page_length = 300;

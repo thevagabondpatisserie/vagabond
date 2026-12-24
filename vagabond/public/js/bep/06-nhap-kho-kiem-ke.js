@@ -745,7 +745,7 @@ function nhpHang(x) {
   return (x.hang ? '<div style="font-size:14px;font-weight:700;color:#0B7C93;line-height:1.4;word-break:break-word">' + h(x.hang) + '</div>' : '') + hdmDong(x);
 }
 
-/* v1018: hãng được mua và tiêu chuẩn đã chốt của một món (hang_duoc_mua.py), chung cho Gom yêu cầu mua,
+/* v1021: hãng được mua và tiêu chuẩn đã chốt của một món (hang_duoc_mua.py), chung cho Gom yêu cầu mua,
    Đơn mua hàng, Nhập kho. Món chưa khai thì không hiện gì. */
 function hdmDong(x) {
   var hang = String(x.hang_duoc_mua || '').split(';').map(function (s) { return s.trim(); }).filter(Boolean).join(', ');

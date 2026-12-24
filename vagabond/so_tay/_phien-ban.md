@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1018
+## v1021
 - Tạo phiếu yêu cầu mua hàng
 - Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
 - Gom mã theo hãng về một mã chung

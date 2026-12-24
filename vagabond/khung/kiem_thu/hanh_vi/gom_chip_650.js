@@ -38,7 +38,7 @@ var ket = { dat: 0, hong: 0 };
 function ca(ten, fn) {
   try { fn(); ket.dat++; console.log('  DAT   ' + ten); } catch (e) { ket.hong++; console.log('  HONG  ' + ten + '\n        ' + e.message); }
 }
-ca('v1018 thẻ món: hiện hãng được mua, tiêu chuẩn cả khi chưa có tên hàng; chỉ tên chưa thấy hãng mới có dòng nhắc; chữ được thoát', function () {
+ca('v1021 thẻ món: hiện hãng được mua, tiêu chuẩn cả khi chưa có tên hàng; chỉ tên chưa thấy hãng mới có dòng nhắc; chữ được thoát', function () {
   var x = { hang_duoc_mua: 'Hãng <A>; Hãng B', tieu_chuan: 'Béo 35%' }, o = { ten: 'Kem Z', ncc: 'N', he_so: 1, dvt: 'Hộp', gia: 1 };
   var ve = function (y) { return g.gmKhoiHang(mon(Object.assign({}, x, y)), 0, 'N'); };
   var tran = ve({ hang: [] });

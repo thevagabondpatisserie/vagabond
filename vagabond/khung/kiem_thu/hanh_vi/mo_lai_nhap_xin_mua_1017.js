@@ -1,4 +1,4 @@
-/* v1018 hành vi: mở lại bản nháp Yêu cầu mua hàng đã lưu từ trước khi gom mã (Codex PR 993).
+/* v1021 hành vi: mở lại bản nháp Yêu cầu mua hàng đã lưu từ trước khi gom mã (Codex PR 993).
  * Chạy thật khung app, màn tạo phiếu (04) và bản soạn dở (48); máy chủ là bảng giả.
  * Chạy: node vagabond/khung/kiem_thu/hanh_vi/mo_lai_nhap_xin_mua_1017.js */
 'use strict';
