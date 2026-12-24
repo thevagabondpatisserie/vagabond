@@ -10,7 +10,7 @@ function hs(so, ten, tien, muc, them) {
 }
 var ROWS = [
   hs(901, 'CÔNG TY BỘT MÌ MẪU', 3590000, 'Bi chan', { tien_ra: 'chua', ly: [{ muc: 'Bi chan', cau: 'Số tài khoản nhận chưa khai cho nhà cung cấp này.' }] }),
-  hs(902, 'CÔNG TY TNHH THƯƠNG MẠI RAU QUẢ VÀ THỰC PHẨM MẪU', 7000000, 'Can xem', { ly: [{ muc: 'Can xem', cau: 'Hoá đơn HDM-26-12-0999 cao hơn phiếu nhập 200.000 đ (hoá đơn 7.000.000 đ, phiếu nhập 6.800.000 đ).' }, { muc: 'Can xem', cau: 'Bơ mẫu tăng giá 14% so lần mua 01/12/2026, dòng này chênh 250.000 đ.' }], nhac: ['Người lập và người ký cấp kế toán là một người.'] }),
+  hs(902, 'CÔNG TY TNHH THƯƠNG MẠI RAU QUẢ VÀ THỰC PHẨM MẪU', 7000000, 'Can xem', { ly: [{ muc: 'Can xem', cau: 'Cao hơn phiếu nhập 200.000 đ: Bơ mẫu 180.000 đ, Kem mẫu 20.000 đ. Hoá đơn HDM-26-12-0999: 7.000.000 đ, phiếu nhập 6.800.000 đ (chưa tính 1 món phiếu nhập chưa ghi giá).' }, { muc: 'Can xem', cau: 'Bơ mẫu tăng giá 14% so lần mua 01/12/2026, dòng này chênh 250.000 đ.' }], nhac: ['Nấm mẫu: phiếu nhập chưa ghi giá (0 đ), hoá đơn 210.000 đ, bằng giá lần mua 20/11/2026.', 'Người lập và người ký cấp kế toán là một người.'] }),
   hs(903, 'CÔNG TY SỮA MẪU', 12480000, 'Dat', {}),
   hs(904, 'Nhân viên Mẫu', 1650000, 'Dat', { loai: 'Hoan ung', loai_nhan: 'Hoàn ứng không hoá đơn', sinh_hd: 1, tien_ra: 'chua', nhac: ['Khoản này không có hoá đơn, chỉ có ảnh chuyển khoản.'] }),
   hs(905, 'CÔNG TY NƯỚC MẪU', 820000, 'Dat', { so_khoan: 1 }),

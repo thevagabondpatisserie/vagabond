@@ -880,7 +880,7 @@ function mfgGomMon(ds) {
 async function mfgHoanTatNhanh(ten, all, veLai) {
   busy(1);
   var d = null;
-  try { d = await api('frappe.client.get', { doctype: 'Work Order', name: ten }); }
+  try { d = await mfgDocLenh(ten); }
   catch (e) { busy(0); return toast(errMsg(e), 6000); }
   busy(0);
   var goc = (all || []).filter(function (x) { return x.ten === ten; })[0] || {};
@@ -1734,7 +1734,7 @@ function mfgSheetKe(plan, nvl, src) {
 async function scrMfgView(name) {
   frame('Lệnh sản xuất', '<div class="emp"><div class="e1">⏳</div></div>');
   var d = null;
-  try { d = await api('frappe.client.get', { doctype: 'Work Order', name: name }); }
+  try { d = await mfgDocLenh(name); }
   catch (e) { toast(errMsg(e), 5000); return; }
   var mats = d.required_items || [];
   var src = d.source_warehouse || '';
@@ -1915,14 +1915,13 @@ async function mfgHoanTatMot(d, q, can, imLang) {
   try {
     if (d.docstatus === 0) {
       await api('frappe.client.submit', { doc: d });
-      d = await api('frappe.client.get', { doctype: 'Work Order', name: d.name });
+      d = await mfgDocLenh(d.name);
     }
     if (plan.length) await mfgRunFresh(plan, 1);
     var it = await mfgLoadItem(d.production_item);
     var batch = await mfgBatchOf(d.name);
     if (!batch) batch = await mfgMakeBatch(d.production_item, it, can, d.name);
-    var se = await api('erpnext.manufacturing.doctype.work_order.work_order.make_stock_entry',
-      { work_order_id: d.name, purpose: 'Manufacture', qty: q });
+    var se = await mfgPhieuTuLenh(d.name, q);
     se.set_posting_time = 1;
     se.posting_date = today();
     se.posting_time = nowStamp().slice(11);
@@ -1993,7 +1992,7 @@ async function mfgHoanTatNhom(g, veLai) {
   busy(1);
   try {
     for (var k = 0; k < con.length; k++) {
-      docs.push(chia.phan[k] > 0 ? await api('frappe.client.get', { doctype: 'Work Order', name: con[k].ten }) : null);
+      docs.push(chia.phan[k] > 0 ? await mfgDocLenh(con[k].ten) : null);
     }
   } catch (e0) { busy(0); return toast('Chưa đọc được các lệnh nên máy chưa ghi gì. ' + errMsg(e0), 7000); }
   var kt, raNvl;
@@ -2275,6 +2274,20 @@ async function mfgNvlCuaKe(plan, src, capToi, goc) {
 /* Kho một lệnh trừ nguyên liệu, cùng luật màn Lệnh sản xuất (scrMfgView):
    lệnh có bước chuyển kho (không bỏ qua chuyển, hoặc trừ từ kho dở dang) trừ
    ở kho dở dang; còn lại trừ ở kho nguồn của lệnh. Codex #553 (P2). */
+/* v1023: đọc lệnh sản xuất qua máy chủ thay frappe.client.get. Lệnh nộp trước v1023
+   còn ghi kho bếp ở dòng hộp, túi; bản đọc này đã đặt theo kho nhận bánh (bao_bi_sx),
+   để bước kiểm tồn, phiếu xin kho tổng khớp với kho phiếu hoàn tất sẽ trừ. */
+function mfgDocLenh(ten) {
+  return api('vagabond.bao_bi_sx.doc_lenh', { ten: ten });
+}
+
+/* v1023 (Codex PR 990 vòng 3): dựng phiếu hoàn tất qua máy chủ thay gọi thẳng
+   make_stock_entry, để dòng hộp, túi của lệnh cũ đã mang kho nhận bánh ngay trong `se`;
+   ghi hỏng vì thiếu hàng thì dòng xin kho tổng dựng từ `se` cũng đúng kho. */
+function mfgPhieuTuLenh(ten, qty) {
+  return api('vagabond.bao_bi_sx.phieu_tu_lenh', { work_order_id: ten, qty: qty });
+}
+
 function mfgKhoLenh(d) {
   var src = (d && d.source_warehouse) || mfg.src;
   return d && (!d.skip_transfer || d.from_wip_warehouse) && d.wip_warehouse ? d.wip_warehouse : src;
@@ -2418,7 +2431,7 @@ async function mfgRunFresh(list, depth) {
   for (var i = 0; i < list.length; i++) {
     var f = list[i];
     var wo = await mfgLenhChoTuLam(f);
-    var d = await api('frappe.client.get', { doctype: 'Work Order', name: wo });
+    var d = await mfgDocLenh(wo);
     if (depth < 3) {
       /* v649: lệnh dùng lại có thể lớn hơn phần máy làm (lệnh 9 cái, máy làm 2):
          nguyên liệu của lệnh là cho cả lệnh, phải nhân tỷ lệ phần làm lúc này. */
@@ -2428,8 +2441,7 @@ async function mfgRunFresh(list, depth) {
     }
     var it = await mfgLoadItem(f.code);
     var batch = await mfgMakeBatch(f.code, it, f.qty, wo);
-    var se = await api('erpnext.manufacturing.doctype.work_order.work_order.make_stock_entry',
-      { work_order_id: wo, purpose: 'Manufacture', qty: f.qty });
+    var se = await mfgPhieuTuLenh(wo, f.qty);
     (se.items || []).forEach(function (r) {
       if (r.is_finished_item && batch) { r.use_serial_batch_fields = 1; r.batch_no = batch; }
     });
@@ -2503,7 +2515,7 @@ async function mfgHoiXinKhoTong(tieuDe, cau, dong, tenLenh) {
   try {
     var r = await api('vagabond.kho_san_xuat.xin_kho_tong', { dong: JSON.stringify(dong), ten_lenh: tenLenh || '' });
     busy(0);
-    toast((r && r.ghi_chu) || 'Đã gửi phiếu xin kho tổng.', 9000);
+    toast((r && r.ghi_chu) || 'Chưa có phiếu xin nào được gửi.', 9000);
     return (r && r.phieu) || [];
   } catch (e) {
     busy(0);

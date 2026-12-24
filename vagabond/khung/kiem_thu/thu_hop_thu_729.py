@@ -851,11 +851,15 @@ def _ket_noi_kenh_man():
 	la("Codex #680 vòng 3: rời màn lúc đang lưu rồi mở lại, màn mới không bị khoá trước và sau lời trả", k.get("mo_lai_khi_dang_luu"),
 		{"mo_truoc": 13, "mo_sau": 13, "nut": "Lưu kết nối"})
 	la("lưu lỗi: báo lỗi, mở lại nút", k.get("luu_loi"), {"toast": "Chỉ quản trị hệ thống bật kênh và khai khoá được.", "nut": [False, "Lưu kết nối"], "cong_tac_mo": 13})
-	nhac = "Đã lưu cài đặt trợ lý. Mục Kết nối kênh chưa lưu: bấm Lưu kết nối."
-	la("bấm công tắc Kết nối kênh rồi bấm Lưu cài đặt: công tắc giữ trên màn, nhắc bấm Lưu kết nối",
-		k.get("luu_cd_con_doi"), {"ig_gui": "true", "toast": nhac})
-	la("gõ khoá rồi bấm Lưu cài đặt: chữ đang gõ còn, nhắc bấm Lưu kết nối",
-		k.get("luu_cd_dang_go"), {"go_con": "bi-mat-dang-go", "toast": nhac})
+	# v1025 (anh Việt 24/12): bấm Lưu cài đặt thì lưu luôn mục Kết nối kênh đang đổi (anh bật Trả lời
+	# Instagram, bấm Lưu cài đặt, công tắc không được lưu).
+	la("bấm công tắc Kết nối kênh rồi bấm Lưu cài đặt: lưu cài đặt rồi lưu kết nối, gói có ig_gui bật, màn vẽ theo máy chủ",
+		k.get("luu_cd_con_doi"), {"ig_gui": "true", "toast": "Đã lưu kết nối kênh.", "goi_kn": 1, "ig_gui_goi": 1,
+			"thu_tu": ["luu_cai_dat", "luu_ket_noi"]})
+	la("gõ khoá rồi bấm Lưu cài đặt: khoá được gửi đi lưu, ô khoá trống sau lưu",
+		k.get("luu_cd_dang_go"), {"o_trong": "", "toast": "Đã lưu kết nối kênh.", "khoa_goi": "bi-mat-dang-go"})
+	la("Lưu kết nối lỗi sau Lưu cài đặt: báo lỗi, công tắc giữ trên màn để bấm lại",
+		k.get("luu_cd_kn_loi"), {"ig_gui": "true", "toast": "Chỉ quản trị hệ thống bật kênh và khai khoá được."})
 	la("Lưu cài đặt khi mục Kết nối kênh không đổi: báo như cũ", k.get("luu_cd_khong_doi"), {"toast": "Đã lưu cài đặt trợ lý."})
 	la("Codex #680 vòng 2: đang chờ lưu thì công tắc, ô khoá, nút lưu khoá lại kể cả khi màn vẽ lại; bấm công tắc không đổi; lời trả vẽ trạng thái máy chủ, mở lại công tắc",
 		k.get("dang_luu"), {"cong_tac_mo": 0, "o_khoa_khoa": True, "nut": [True, "Đang lưu..."], "sau_ve_lai_mo": 0, "ig_sau_bam": 0, "goi_luu": 1,

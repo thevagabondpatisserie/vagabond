@@ -433,11 +433,14 @@ doc_events = {
 		"before_validate": [
 			"vagabond.tai_khoan_chi_phi.kiem",
 			"vagabond.lo_het_han.mo_chot",
+			"vagabond.kho_san_xuat.gan_kho_thanh_pham",
+			# v1023: SAU gan_kho_thanh_pham (đọc kho nhập bánh đã chốt) và TRƯỚC hai hook
+			# lô, mã thay thế, để chúng đọc tồn ở kho đã đổi (bao_bi_sx.py, Codex PR 990).
+			"vagabond.bao_bi_sx.phieu_dat_kho",
 			# v552: mã KHÔNG theo lô thiếu thì lấy mã thay thế đã khai, trước
 			# gan_lo (gan_lo chỉ xét dòng theo lô). Đọc lo_hang.thay_ma_khong_lo.
 			"vagabond.lo_hang.thay_ma_khong_lo",
 			"vagabond.lo_hang.gan_lo",
-			"vagabond.kho_san_xuat.gan_kho_thanh_pham",
 		],
 		# Dong bang so sach khi dang kiem ke: khong cho chung tu nao cham vao
 		# ma dang duoc dem tai kho do. Doc dau `kiem_ke.chan_khi_dang_kiem`.
@@ -587,7 +590,9 @@ doc_events = {
 		# before_validate vi ERPNext dung ba o do de dung bang nguyen lieu
 		# NGAY TRONG validate; dien muon hon la bang do da dung xong.
 		"before_validate": "vagabond.kho_san_xuat.gan_kho_lenh",
-		"validate": ["vagabond.kho_san_xuat.gan_kho_nguon", "vagabond.he_so_chung_tu.kiem_bom_lenh"],
+		"validate": ["vagabond.kho_san_xuat.gan_kho_nguon", "vagabond.he_so_chung_tu.kiem_bom_lenh",
+			# v1023: bao bì lấy từ kho nhập bánh khi đó không phải kho bếp (bao_bi_sx.py).
+			"vagabond.bao_bi_sx.lenh_dat_kho"],
 		"before_submit": "vagabond.he_so_chung_tu.kiem_bom_lenh",
 	},
 	# Ma lo LO-yymmdd-nnnnnn, cung mot bo dem lien tuc, dung chung cho thanh
@@ -957,6 +962,8 @@ update_website_context = [
 # tri tren may tinh) bang thu chi huong dan mo app dien thoai.
 override_doctype_class = {
 	"Sales Invoice": "vagabond.hoa_don_hang_tang.HoaDonHangTang",
+	# v1020: phiếu đặt giao sau hạn 8% hiện đúng phần thuế 10% trong giá.
+	"Sales Order": "vagabond.tinh_thue_ban_ra.PhieuDatBan",
 	"User": "vagabond.nhan_su.NguoiDung",
 	# 21/08/2026: DA GO hai lop PhieuNhapKho va HoaDonMua o day. Chung dinh
 	# doi tac vao dong so cai cua tai khoan cho hoa don, ma ERPNext chi cho
@@ -977,6 +984,14 @@ override_doctype_class = {
 # "Nos", "Set" deu ra rong du danh muc co du ba don vi do, va nhan vien
 # bam "Tao moi" thanh ra danh muc sinh trung. Xem vagabond/tim_don_vi.py.
 standard_queries = {"UOM": "vagabond.tim_don_vi.tim_uom"}
+
+# v1022: ô chọn mã hàng tìm theo từng chữ, không cần liền nhau, nhận chính tả
+# quen sai (24/12/2026: gõ "pitaschio s" không ra "Pistachio sponge"). Hàm gốc
+# của ERPNext vẫn chạy y nguyên, chỉ tìm thêm khi gõ nhiều chữ. Xem vagabond/tim_mon.py.
+override_whitelisted_methods = {
+	"erpnext.controllers.queries.item_query": "vagabond.tim_mon.tim_mon",
+	"erpnext.manufacturing.doctype.bom.bom.item_query": "vagabond.tim_mon.tim_mon_bom",
+}
 
 after_migrate = ["vagabond.truong_tu_them.dung", "vagabond.quy_cach_ncc.dung", "vagabond.doi_soat_thu.gieo_mac_dinh",
 	"vagabond.banh_web.gieo", "vagabond.hang_can.gieo"]
@@ -1190,7 +1205,9 @@ page_renderer = ["vagabond.theo_doi_giao.TrangTheoDoi", "vagabond.trang_doi_tac_
 # không bị bộ đệm trang nuốt mất; chỉ chạy khi công tắc "Dùng tên miền chính"
 # trong Cài đặt bật. Xem vagabond/ten_mien.py mục v605.
 # v930: cùng hàm này lo tên miền delivery (chỉ phát trang theo dõi giao hàng).
-before_request = ["vagabond.ten_mien.truoc_request"]
+# v1022: thay hai hàm tìm mã hàng của ERPNext cho ô chọn (Frappe 16.36 không áp
+# override_whitelisted_methods cho search_link). Xem vagabond/tim_mon.py.
+before_request = ["vagabond.ten_mien.truoc_request", "vagabond.tim_mon.gan_vao_erpnext"]
 
 # v609: tin Zalo cho kho, thu mua, sản xuất, đơn web (anh Việt duyệt mẫu 22/10/2026).
 # Nối vào CUỐI chuỗi hook sẵn có, không đụng thứ tự các hàm cũ.

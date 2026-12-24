@@ -2878,7 +2878,7 @@ Từ khoá: chat tư vấn khách, tin nhắn khách, inbox, Messenger, Instagra
 Tin khách nhắn Facebook, Instagram, TikTok, Zalo OA, WhatsApp về chung một danh sách. Sales trả lời ngay trong app.
 
 **Các bước**
-1. Phân hệ Bán hàng, bấm [[Chat tư vấn khách]]. Chip lọc theo trạng thái, kênh, khoảng ngày.
+1. Phân hệ Bán hàng, bấm [[Chat tư vấn khách]]. Tin mới nhất luôn trên cùng. Chip lọc theo trạng thái, kênh, khoảng ngày.
 2. Chạm một hội thoại, gõ rồi bấm [[Gửi]]. [[Câu mẫu]] chọn câu có sẵn, [[Gửi món]] gửi thẻ món có ảnh và giá.
 3. Khung "Trợ lý soạn sẵn, chờ duyệt": [[Gửi]] nếu đúng, [[Sửa]] để sửa rồi gửi, [[Bỏ]] nếu không dùng.
 4. Chưa trả lời được ngay: [[Việc khác]], [[Hứa nhắn lại]], chọn giờ nhắc.
@@ -3040,7 +3040,7 @@ Từ khoá: loại chat, hỏi mua, chốt đơn, khiếu nại, hỏi thông ti
 
 **Cách dùng**
 1. Quản lý Sales bật ở Cài đặt trợ lý, mục Gợi ý cho Sales (mặc định tắt). Tự điền nháp đơn chỉ bật được khi Gợi ý cho Sales đang bật.
-2. Khoảng một phút sau tin cuối của khách, trợ lý xếp loại: Hỏi mua, Chốt đơn, Khiếu nại, Hỏi thông tin, Khác. Lọc bằng chip loại; Khiếu nại đỏ, chưa trả lời thì đứng đầu.
+2. Khoảng một phút sau tin cuối của khách, trợ lý xếp loại: Hỏi mua, Chốt đơn, Khiếu nại, Hỏi thông tin, Khác. Lọc bằng chip loại; Khiếu nại có nhãn đỏ, xếp theo giờ tin như chat khác.
 3. Xếp sai thì bấm chip loại trên đầu hội thoại để chọn lại; trợ lý không đổi lại loại Sales đã chọn.
 4. Bong bóng Gợi ý cho Sales cuối khung chat: tóm tắt và tối đa ba nút. Bấm chỉ mở màn hoặc chèn câu; Sales tự bấm Gửi.
 5. Tự điền nháp đơn: ô trống trên thẻ Tạo đơn tự điền, viền xanh AI điền. Khách đổi điều đã có thì hiện Khách vừa đổi thông tin: bấm [[Áp dụng]] hoặc [[Bỏ]].
@@ -3239,6 +3239,24 @@ Mọi kênh và trợ lý mặc định TẮT. Quản trị hệ thống bật n
 **Lưu ý**
 - Trợ lý không bao giờ gửi câu có số tài khoản. Mặc định tin nhận đơn, khiếu nại, hoàn tiền, đơn trên 3 triệu và câu có giảm giá luôn chờ Sales duyệt; nhóm Giảm giá không tắt được.
 - Chưa bật Chat tư vấn khách thì đầu danh sách hiện thẻ "Chat tư vấn khách đang tắt"; Sales vẫn trả lời trên Pancake như cũ.
+
+## Tìm nhanh trong cài đặt Trợ lý trả lời khách
+Từ khoá: tìm cài đặt, ô tìm bánh răng, bật trả lời Instagram, tìm mục Kết nối kênh, màn cài đặt dài
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý Sales, quản trị hệ thống | Chat tư vấn khách, bánh răng, màn Trợ lý trả lời khách | Ô "Tìm cài đặt" ở đầu màn |
+
+Trước đây phải kéo cả màn dài để tìm một công tắc. Từ nay gõ vào ô tìm ở đầu màn là chỉ còn phần khớp.
+
+**Các bước**
+1. Mở Chat tư vấn khách, bấm bánh răng.
+2. Gõ tên kênh hoặc việc cần chỉnh vào ô tìm, có dấu hay không dấu đều được. Ví dụ "instagram", "gio lam viec", "so tay".
+3. Chỉnh như thường rồi bấm lưu. Công tắc Nhận, Trả lời của kênh nằm trong mục Kết nối kênh thì bấm [[Lưu kết nối]]; các mục còn lại bấm [[Lưu cài đặt]].
+4. Bấm dấu x trong ô tìm để hiện lại cả màn.
+
+**Lưu ý**
+- Ô tìm chỉ ẩn bớt phần không khớp trên màn, không đổi cài đặt nào.
 
 ## Chat tư vấn khách: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
 Từ khoá: trợ lý không tự trả lời, chờ duyệt vì, trợ lý trễ, hỏi anh hay chị, gọi anh, gọi chị, thẻ món kèm câu trả lời, muốn đặt bánh

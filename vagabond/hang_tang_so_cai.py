@@ -108,7 +108,8 @@ def truoc_khi_ghi_so(doc, method=None):
 		frappe.throw("Đơn tặng có phiếu giao hàng hoặc tài sản. Kế toán đối chiếu xuất kho trước khi ghi sổ để tránh ghi hai lần.")
 	# Giá trên đơn hiện là gross; không cộng VAT lần thứ hai theo bảng thuế SI.
 	ts = frappe.get_single("MInvoice Phat Hanh Settings").get("thue_suat")
-	ts = flt(ts or 8)
+	from vagabond.thue_ban_ra import muc_theo_ngay
+	ts = flt(muc_theo_ngay(ts or 8, doc.posting_date))
 	try:
 		if doc.get("vgb_thue_vnd"):
 			from vagabond.thue_vnd import doc_dong

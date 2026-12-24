@@ -48,11 +48,12 @@ def ngay_duoc_bu(hom_nay, ngay_so_moi_nhat=None, chuoi_da_chay_hom_nay=False):
 
 	Trả về danh sách date, cũ trước mới sau.
 	"""
+	from vagabond.hddt_cho_xuat import truoc_moc
 	hom_nay = _ngay(hom_nay)
 	moi_nhat = _ngay(ngay_so_moi_nhat)
 	ra = []
 	for d in (hom_nay - datetime.timedelta(days=1), hom_nay):
-		if moi_nhat and d < moi_nhat:
+		if moi_nhat and truoc_moc(d, moi_nhat):
 			continue
 		if d == hom_nay and not chuoi_da_chay_hom_nay:
 			continue

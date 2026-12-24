@@ -160,14 +160,13 @@ def _():
 	la("chỉ một doctype được thêm ô", len(kh.TRUONG_MOI), 1)
 
 
-@ca("mọi phép nổ BOM gọi sang ERPNext, không tự tính")
+@ca("thành phẩm, bán thành phẩm và lệnh gọi phép của ERPNext, không tự tính")
 def _():
 	# Tu tinh mot con so la hai ban bat dau lech, ma luc lech khong ai biet
 	# ben nao dung.
 	m = _py("ke_hoach_sx.py")
 	for ham in ("get_items()", "get_sub_assembly_items()",
-			"get_items_for_material_requests", "create_work_order",
-			"prepare_data_for_sub_assembly_items", "make_material_request()"):
+			"create_work_order", "prepare_data_for_sub_assembly_items"):
 		dung("phải gọi %s của ERPNext" % ham, ham in m)
 
 
@@ -344,98 +343,7 @@ def _():
 # ------------------------------------------- xin chuyển NVL từ kho tổng
 
 
-@ca("phiếu xin chuyển nguyên liệu lấy hàng từ Kho tổng 307")
-def _():
-	m = _py("ke_hoach_sx.py")
-	doan = m.split("def xin_chuyen_nvl")[1].split("\n@frappe")[0]
-	dung("phải là chuyển kho", '"Material Transfer"' in doan)
-	dung("nguồn là kho gốc", "ksx.KHO_GOC" in doan)
-
-
-@ca("phiếu xin chuyển: việc tự động (không gửi cờ) vẫn ra nháp; nút của bếp từ v655 gửi luôn để kho thấy ngay")
-def _():
-	from types import SimpleNamespace as NS
-	from unittest.mock import patch
-	from vagabond import ke_hoach_sx as k
-	m = _py("ke_hoach_sx.py")
-	doan = m.split("def xin_chuyen_nvl")[1].split("\ndef _gui_phieu_xin")[0]
-	dung("lọc phiếu nháp", "m.docstatus = 0" in m)
-	la("hàm chính không tự ghi sổ", ".submit()" in doan, False)
-	dung("chỉ gửi khi app xin", "if frappe.utils.cint(gui):" in doan)
-	gui, nhat = [], []
-
-	def lay(dt, ten):
-		d = NS(name=ten, flags=NS())
-
-		def submit():
-			if ten == "MR-HONG":
-				raise Exception("hỏng")
-			gui.append(ten)
-		d.submit = submit
-		return d
-	with patch.object(k.frappe, "get_doc", lay, create=True), \
-			patch.object(k.frappe, "db", NS(commit=lambda: nhat.append("c"), rollback=lambda: nhat.append("r")), create=True), \
-			patch.object(k.frappe, "log_error", lambda *a, **kw: None, create=True), \
-			patch.object(k.frappe, "get_traceback", lambda: "", create=True):
-		ra = k._gui_phieu_xin(["MR-1", "MR-HONG", "MR-2"])
-	la("gửi phiếu được, phiếu hỏng để nháp và nêu tên", ra, (["MR-1", "MR-2"], ["MR-HONG"]))
-	la("hỏng thì lùi, không kéo phiếu khác", nhat, ["c", "r", "c"])
-	dung("app gửi cờ gui", "gui: 1" in _js("38-ke-hoach-sx.js"))
-
-
-@ca("Codex #562 P1 xin chuyển nguyên liệu (gửi luôn): chỉ gửi phiếu CHÍNH lần bấm này sinh ra cho kế hoạch; phiếu nháp người khác lưu chen giữa vẫn là nháp")
-def _():
-	from types import SimpleNamespace as NS
-	from unittest.mock import patch
-	from vagabond import ke_hoach_sx as k
-
-	nhap = {"MR-CU": "PP-1", "MR-B": "PP-KHAC"}  # tên phiếu nháp: kế hoạch
-	gui, khoa = [], []
-	pp = NS(name="PP-1", mr_items=[NS(item_code="BOT", from_warehouse="", warehouse="Pastry - Nguyên liệu - TV",
-		material_request_type="")], db_update_all=lambda: None)
-
-	def make_mr():
-		nhap["MR-A"] = "PP-1"
-		nhap["MR-KHAC"] = "PP-KHAC"  # người khác vừa lưu nháp cho kế hoạch khác
-	pp.make_material_request = make_mr
-
-	def sql(q, args=None, **kw):
-		if "get_lock" in q:
-			khoa.append("khoa")
-			return [[1]]
-		if "release_lock" in q:
-			khoa.append("nha")
-			return [[1]]
-		assert "Material Request Item" in q, q
-		# Hệ giả theo đúng điều kiện của câu SQL: có lọc kế hoạch thì chỉ phiếu của kế hoạch đó.
-		loc = " ".join(q.split())
-		return [(n,) for n, p in nhap.items() if "where i.production_plan = %s and" not in loc or p == args[0]]
-
-	def get_doc(dt, ten):
-		if dt == "Production Plan":
-			return pp
-
-		def submit():
-			gui.append(ten)
-			nhap.pop(ten, None)
-		return NS(name=ten, flags=NS(), submit=submit)
-
-	def get_all(dt, filters=None, **kw):
-		if dt == "Material Request":  # đường cũ: mọi phiếu nháp toàn hệ thống
-			return list(nhap)
-		return []
-	with patch.object(k, "_chan", lambda *a: None), patch.object(k, "_chot_ngam", lambda t: False), \
-			patch.object(k, "_kho_nhan_nvl", lambda ma, bep, kho: kho), \
-			patch.object(k.frappe, "get_doc", get_doc, create=True), \
-			patch.object(k.frappe, "get_all", get_all, create=True), \
-			patch.object(k.frappe, "db", NS(sql=sql, commit=lambda: None, rollback=lambda: None), create=True), \
-			patch.object(k.frappe, "log_error", lambda *a, **kw: None, create=True), \
-			patch.object(k.frappe, "get_traceback", lambda: "", create=True):
-		kq = k.xin_chuyen_nvl("PP-1", gui=1)
-	la("chỉ gửi MR-A", (gui, kq["phieu"]), (["MR-A"], ["MR-A"]))
-	dung("phiếu kế hoạch khác vẫn là nháp", "MR-KHAC" in nhap and "MR-B" in nhap)
-	dung("nháp cũ của chính kế hoạch (trước lần bấm) không bị gửi", "MR-CU" in nhap)
-	la("khoá theo kế hoạch rồi nhả", khoa, ["khoa", "nha"])
+# v1026: xin chuyển nguyên liệu tính riêng, ca ở thu_nguyen_lieu_ke_hoach_1026.py.
 
 
 # ------------------------------------------------ giữ chỗ: KHÔNG tự bật
@@ -552,18 +460,6 @@ def _():
 # ------------------- hai loi bat duoc khi chay thu tren site that 28/08
 
 
-@ca("bảng nguyên liệu truyền LIST CÁC DICT, không phải list chuỗi")
-def _():
-	# get_warehouse_list cua ERPNext goi row.get("warehouse") tren tung phan
-	# tu. Truyen chuoi thi no nem AttributeError, va vi _nap_nvl bot loi nen
-	# bang nguyen lieu rong tron ma khong ai biet. Chay thu ngay 28/08 tra ve
-	# 58 thanh pham, 79 ban thanh pham, 0 nguyen lieu - dung cai bay nay.
-	m = _py("ke_hoach_sx.py")
-	doan = m.split("def _nap_nvl")[1].split("\n@frappe")[0]
-	dung("phải bọc thành dict", '{"warehouse": k["kho"]}' in doan)
-	la("không truyền chuỗi trần", 'kho = [k["kho"] for k' in doan, False)
-
-
 @ca("đơn quá hạn chỉ gom trong CỬA SỔ, không quét cả tháng")
 def _():
 	# Do tren site 28/08: 233 phieu YCSX deu Pending, phieu cu nhat tu 28/07.
@@ -677,29 +573,6 @@ def _():
 	dung("phải tách khoá theo dấu phẩy", 'split(",")' in doan)
 	dung("phải gọi từng dòng", "_tao_mot_lenh(ten, k, loai_n" in doan)
 	dung("nói rõ vì sao không gộp", "neo về đúng phiếu yêu cầu" in doan)
-
-
-@ca("xin chuyển nguyên liệu bỏ qua mã đã tắt, và liệt kê ra")
-def _():
-	# Ngay 29/08/2026 bam nut thi Frappe chan ca phieu voi cau "San pham
-	# BTPB00046 da tat", bep khong co phieu nao. Ma da tat ma con nam trong
-	# cong thuc la chuyen cua danh muc, khong phai chuyen man hinh nay tu
-	# sua - nen bo qua roi liet ke.
-	m = _py("ke_hoach_sx.py")
-	doan = m.split("def xin_chuyen_nvl(")[1].split("\ndef _kho_nhan_nvl(")[0]
-	dung("có lọc mã đã tắt", '"disabled": 1' in doan)
-	dung("liệt kê mã bỏ qua", "Bỏ qua %d mã đã tắt" in doan)
-	dung("không tự mở lại mã", "db_set" not in doan)
-
-
-@ca("xin chuyển nguyên liệu chặn phiếu có kho nhận trùng kho gửi")
-def _():
-	# Ho so mon dang tro kho mac dinh ve Kho tong 307 nen ERPNext dien kho
-	# nhan cung la Kho tong: phieu chuyen tu 307 sang chinh 307.
-	m = _py("ke_hoach_sx.py")
-	doan = m.split("def xin_chuyen_nvl(")[1].split("\ndef _kho_nhan_nvl(")[0]
-	dung("có phép so hai kho", "d.warehouse == d.from_warehouse" in doan)
-	dung("nói rõ cách gỡ", "Chọn bếp ở chip" in doan)
 
 
 @ca("không câu thông báo nào của kế hoạch còn nêu tên riêng")
@@ -1137,8 +1010,9 @@ def _():
 	dung("có hàm dùng chung", "async function mfgChayHoanTat(" in m)
 	dung("màn chi tiết gọi hàm đó", "mfgChayHoanTat(d, null)" in m)
 	dung("nút nhanh cũng gọi hàm đó", "mfgChayHoanTat(d, goc.cac_dvt" in m)
+	# v1023: dựng phiếu qua mfgPhieuTuLenh (bao_bi_sx.phieu_tu_lenh) thay gọi thẳng ERPNext.
 	la("chỉ dựng phiếu kho ở một chỗ",
-		m.count("purpose: 'Manufacture', qty: q"), 1)
+		m.count("mfgPhieuTuLenh(d.name, q)"), 1)
 
 
 @ca("ô nhập số lúc hoàn tất có chỗ chọn đơn vị tính")

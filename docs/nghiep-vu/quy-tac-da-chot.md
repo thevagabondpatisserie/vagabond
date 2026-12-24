@@ -103,6 +103,17 @@
   ở cửa hàng thôi". Dùng 4G hay mạng khác thì lượt chờ quản lý duyệt, dù định vị đang ở tiệm;
   định vị chỉ là bằng chứng cho người duyệt. Hệ thống tự duyệt lượt đủ bằng chứng
   (`vagabond/tu_duyet_cham.py`), không tự thêm mạng mới vào danh sách Wifi của điểm làm.
+  - Ngoại lệ 24/12/2026 (anh Việt: "phải xử lý thêm phần chấm công bằng 4G", v1022): bộ phận bật Chấm công bằng 4G
+    (nhân viên giao hàng) thì Ra ca, nghỉ, vào lại bằng 4G ở đâu cũng được, Vào ca bằng 4G phải có định vị ở điểm làm.
+    Vẫn cần ảnh, đúng điện thoại, có định vị; thiếu thì chờ duyệt. Mạng 4G của các lượt này không bao giờ thành gợi ý
+    Thêm mạng này (`cham_cong.bo_mang_4g`). Ca chốt: `thu_cham_hoi_1022`.
+
+- **QT-44. Không ai mất công vì bấm lệch.** Anh Việt 24/12/2026: đừng để nhân viên phải ra ca rồi vào lại mới tính làm
+  thêm; chấm công phải "nhân văn, có tình người, dễ thao tác". Anh chọn cả 4 màn, v1022:
+  - Mỗi ca một lượt vào, một lượt ra. Lượt bấm khó đoán thì hỏi MỘT câu, không tự đoán, không để 0 công im lặng.
+  - Ra ca rồi vào lại thì nối tiếp ca cũ (`cham_cong.ca_vua_ra`), không đẻ Ca phát sinh.
+  - Giờ tự khai chỉ ghi ngay khi hệ thống có bằng chứng, còn lại quản lý duyệt. Tăng ca vẫn phải duyệt mới có hệ số.
+  - Luật chọn ca một nguồn `cham_cong.chon_ca_cham`; câu hỏi một nguồn `cham_hoi.py`.
 
 - **QT-34. Hoá đơn của MỌI nguồn đơn đều phải xuất hoá đơn điện tử.** Anh Việt chốt
   23/12/2026, sau khi 61 tờ gọi món QR tại bàn và đơn web đã ghi sổ mà không có hoá
@@ -169,6 +180,11 @@
 - **QT-40. Không bắt nhân viên ghi chú theo cú pháp để máy đọc.** Anh Việt 24/12/2026 (chê cách ghi mã
   chuẩn chi vào ghi chú đơn). Dữ liệu máy cần thì nhập bằng nút, ô chọn ngay tại màn người đó đang làm,
   hoặc máy tự khớp. Đơn khách tới lấy: quầy bấm thu ngay trên vận đơn, cho cả đơn Pancake và đơn lên bằng Tạo đơn.
+- **QT-41. Bao bì trong công thức thành phẩm trừ ở kho nhận bánh.** Anh Việt chốt 24/12/2026,
+  v1023 (Khải báo hộp, túi Bûche bị trừ ở kho Pastry trong khi Kho tổng 307 chuyển sang Sales giữ).
+  Bánh nhập kho không phải kho bếp (Kho Sales, kho điểm bán) thì dòng bao bì của lệnh và phiếu hoàn
+  tất lấy từ chính kho đó; bánh nhập kho bếp thì giữ như cũ. Bao bì vẫn nằm trong công thức (QT-32).
+  Một nguồn: `bao_bi_sx.kho_bao_bi`; ca chốt `thu_bao_bi_sx_1015` (khung và bench).
 
   - Áp cho tự nhận ca trống, nhận ca đồng nghiệp nhường và người phụ trách chọn người.
     Điều còn giữ: hôm đó người nhận chưa có ca và không nghỉ (`tu_lo_lich.ly_do_khong_nhan`).
@@ -176,6 +192,11 @@
   - Lặp lịch xong còn ca trống mà ca khác dư người thì máy tự chuyển ca nháp máy vừa lặp
     (`lich_tu_chay._can_bang`). Ca người phụ trách xếp tay không bị đụng.
   - Ca chốt: `thu_tu_lo_lich_953`, `thu_can_bang_lich_1008` (khung), `thu_lich_tu_chay_955` (bench).
+
+- **QT-43. Phiếu nhập ghi 0 đ là chưa có giá, không phải hoá đơn cao hơn.** Anh Việt đồng ý
+  24/12/2026, v1025. Màn Rà hồ sơ và Lô chi so món đó với giá lần mua trước (ưu tiên cùng nhà cung cấp, trong
+  365 ngày); chỉ Cần xem khi tăng từ 10% và chênh từ ngưỡng tiền, hoặc chưa từng mua. Dòng đánh dấu hàng tặng mà
+  hoá đơn tính tiền vẫn là Cần xem. Một nguồn: `lo_chi.kiem_nhap`; ca chốt `thu_ra_app_976`.
 
 - **Phí giao thu của khách trên đơn Pancake đọc ở một hàm** `gia_pancake.phi_thu_khach` (v1010).
   Đơn đánh dấu miễn phí giao thì bằng 0 dù ô phí giao còn số. Ca chốt: `thu_the_pancake_1004`.
@@ -187,6 +208,12 @@
   hỏi "quầy đã thu đơn này chưa" gọi `thu_ho_quay.da_thu_theo_don`; đơn
   tăng tiền sau khi thu thì khách còn nợ phần thêm (`con_sau_quay`), không coi là đã trả đủ. Ca chốt: `thu_ho_pancake_1004`.
 
+- **QT-42. Thuế bán ra theo ngày bán, ký hiệu theo ngày lập hoá đơn; thuế lên 10% thì giữ nguyên giá bán.** Anh Việt
+  chốt giữ giá 24/12/2026, v1024. Mẫu thuế món giữ 8%, không ai sửa tay lúc giao năm: máy đổi 8 thành 10 khi
+  tính, theo ngày bán (phiếu đặt theo ngày giao). Trả hàng và điều chỉnh theo thuế tờ gốc; tờ đã ghi sổ đứng yên.
+  Có văn bản gia hạn thì đổi ô Thuế 8% áp dụng đến hết ngày ở Cài đặt cuối ngày. Gói gửi m-invoice chỉ đổi mức ở
+  `minvoice_an_toan.chuan_goi`, theo chứng từ. Một nguồn: `thue_ban_ra.py`; ca chốt `thu_thue_ky_hieu_1020` (hai tầng).
+
 ---
 
 ## Bỏ Pancake, đơn nằm ở sổ đơn ERP (anh Việt 22/12/2026, v965)
@@ -195,3 +222,6 @@
 - Giá món do máy chủ đọc từ ERP, không tin giá màn gửi lên. Đơn sửa giữ giá lúc lên.
 - Tiền chuyển khoản có mã đơn chỉ được CỘNG LÊN ĐƠN, không ghi sổ. Đường hoá đơn giữ như cũ: máy lập nháp, Kế toán ghi sổ.
 - Đơn đang giao, đã giao, hay hoá đơn đã ghi sổ thì khoá sửa.
+
+## Chat tư vấn khách xếp theo tin mới nhất (anh Việt 24/12/2026, v1003)
+- Danh sách luôn xếp tin mới nhất trên cùng, không đưa loại chat nào (kể cả Khiếu nại) lên đầu. Thứ tự lấy từ `hop_thu_thuan.THU_TU_DS`; ca chốt `thu_thu_tu_chat_783` (khung và bench).
