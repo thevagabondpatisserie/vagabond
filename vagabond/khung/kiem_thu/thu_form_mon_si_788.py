@@ -164,6 +164,22 @@ def _loc():
 	dung("Gửi món (đếm chip, danh sách) và Thêm món đều loại mã sỉ", len(hoi) == 3 and all(x["name"] == ["not like", "BAWS%"] for x in hoi))
 
 
+@ca("v1018 ô Thêm món ra dĩa, nĩa tặng và màu bánh 0 đ khi có chữ tìm; món 0 đ khác, mã có giá thì không")
+def _khong_tien():
+	from vagabond import don_hang, hop_thu_don as hd, tim_kiem
+
+	dia, nia = don_hang._lam_sach_hang.__defaults__[0]
+	mon = {dia: ("Dĩa giả", 0), nia: ("Nĩa giả", 0), "MAU1": ("Chọn bánh màu Xanh Giả, Size 12 cm", 0), "MAU2": ("Chọn bánh màu Đỏ, Size 12 cm", 50000),
+		"BAEV1": ("Bánh thiết kế riêng", 0), "BANH": ("Bánh giả", 100000)}
+	doc = lambda ds: {m: {"ten": mon[m][0], "gia": mon[m][1], "anh": ""} for m in ds if m in mon}  # noqa: E731
+	with um.patch.object(hd, "_gia_mon", doc), um.patch.object(tim_kiem, "ten_khop", lambda *a: list(mon)):
+		la("có chữ", [x["ma"] for x in hd._mon_khong_tien("a")], [dia, nia, "MAU1"])
+		la("chưa gõ gì", (hd._mon_khong_tien(""), hd._mon_khong_tien(None)), ([], []))
+		la("chip trên thẻ", [x["ma"] for x in hd._dia_nia()], [dia, nia])
+		mon[nia] = ("Nĩa giả", 2000)
+		la("mã đã có giá không còn là đồ tặng", [x["ma"] for x in hd._dia_nia()], [dia])
+
+
 @ca("v788 BL-02 cửa gửi món: mã sỉ bị chặn có tên mã, không gửi tin nào; thẻ không dựng cho mã sỉ")
 def _gui():
 	from vagabond import hop_thu_don as hd, hop_thu_khach as hk
