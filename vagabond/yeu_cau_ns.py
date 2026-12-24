@@ -937,11 +937,16 @@ def _khi_tu_choi(doc):
 		ma = frappe.db.get_value(hs_m.DT, {"nhan_vien": doc.nhan_vien}, "name")
 		frappe.db.set_value(hs_m.DT, ma, "anh_dang_ky_tt", "Từ chối", update_modified=False)
 	elif doc.loai == "xac_nhan":
-		lt = frappe.db.get_value(cc.DT_LUOT, doc.luot_cham, ["loai", "luc"], as_dict=True)
+		lt = frappe.db.get_value(cc.DT_LUOT, doc.luot_cham, ["loai"], as_dict=True)
 		frappe.db.set_value(cc.DT_LUOT, doc.luot_cham, "cho_xac_nhan", 0, update_modified=False)
-		r = frappe.db.get_value(cc.DT_LICH, doc.lich_ca, ["ra_luc", "ra_truoc", "vang"], as_dict=True)
 		con = frappe.db.count(cc.DT_LUOT, {"lich_ca": doc.lich_ca, "cho_xac_nhan": 1})
-		cc._ghi_dong(doc.lich_ca, dict(cc.bo_luot(r, lt.loai, lt.luc) if lt and r else {}, cho_xac_nhan=1 if con else 0))
+		gt = {"vao_luc": None}
+		if not lt or lt.loai != "Vào ca":
+			# Ca có thể có nhiều lượt Nghỉ, Ra ca, Vào lại: tính lại từ các lượt, bỏ mọi lượt đã bị từ chối.
+			bo = set(frappe.get_all(DT, filters={"lich_ca": doc.lich_ca, "loai": "xac_nhan", "trang_thai": TU_CHOI}, pluck="luot_cham", limit_page_length=0)) | {doc.luot_cham}
+			ds = frappe.get_all(cc.DT_LUOT, filters={"lich_ca": doc.lich_ca}, fields=["name", "loai", "luc"], order_by="luc asc, creation asc", limit_page_length=0)
+			gt = cc.dung_lai(frappe.db.get_value(cc.DT_LICH, doc.lich_ca, ["ra_luc"], as_dict=True) or {}, [(x.loai, x.luc, x.name in bo) for x in ds])
+		cc._ghi_dong(doc.lich_ca, dict(gt, cho_xac_nhan=1 if con else 0))
 
 
 def dem_cho_duyet():

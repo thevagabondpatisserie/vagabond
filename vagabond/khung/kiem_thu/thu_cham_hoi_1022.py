@@ -96,44 +96,53 @@ def _du_phong():
 	la("giờ làm thêm cũng không trừ phần vắng sau giờ ra", [tc.phut_o_lai(D(tre, sua_ra=_t(x)), _cd()) for x in ("18:00", "18:30", "20:00")], [60, 60, 120])
 
 
-@ca("v1022 từ chối MỘT lượt chấm chỉ gỡ giờ của đúng lượt đó: từ chối lượt Ra ca cũ không xoá giờ ra của lượt sau, còn lượt khác chờ thì ca vẫn chờ (Codex 996)")
-def _tu_choi_mot_luot():
+@ca("v1022 quản lý từ chối lượt nào thì ca tính lại như chưa bấm lượt đó, mọi lượt khác giữ nguyên (Codex 996)")
+def _tu_choi_luot():
 	from unittest.mock import patch
 	from vagabond import yeu_cau_ns as yc
+	TEN = {"V": "Vào ca", "R": "Ra ca", "L": cc.VAO_LAI, "N": cc.NGHI_GIUA}
 
-	def tu_choi(r, loai, gio, con=0):
+	def sau(chuoi, bo, da=(), con=0, **o):
+		"""chuoi: các lượt theo giờ, "V08:00 N12:00". bo: lượt vừa bị từ chối; da: lượt đã bị từ chối trước đó."""
+		ds = [D(name=x, loai=TEN[x[0]], luc=_t(x[1:])) for x in chuoi.split()]
+		r = _r("08:00", **o)
 		ghi = {}
-
-		def doc_bang(bang, _ma, o=None, **_k):
-			if bang == cc.DT_LUOT:
-				return D(loai=loai, luc=_t(gio))
-			return r.get(o) if isinstance(o, str) else D({x: r.get(x) for x in o})
-		db = D(get_value=doc_bang, set_value=lambda *a, **k: None, count=lambda *a, **k: con)
-		with patch.object(yc.frappe, "db", db, create=True), patch.object(cc, "_ghi_dong", lambda ma, gt: ghi.update(gt)):
-			yc._khi_tu_choi(D(loai="xac_nhan", luot_cham="LC1", lich_ca="L1"))
+		db = D(get_value=lambda bang, _ma, o=None, **_k: D({x: r.get(x) for x in o}) if bang == cc.DT_LICH else [x for x in ds if x.name == bo][0],
+			set_value=lambda *a, **k: None, count=lambda *a, **k: con)
+		with patch.object(yc.frappe, "db", db, create=True), patch.object(cc, "_ghi_dong", lambda ma, gt: ghi.update(gt)), \
+				patch.object(yc.frappe, "get_all", lambda bang, **k: ds if bang == cc.DT_LUOT else list(da), create=True):
+			yc._khi_tu_choi(D(loai="xac_nhan", luot_cham=bo, lich_ca="L1"))
 		s = D(dict(r, **ghi))
-		return tuple(str(s.get(x))[11:16] if s.get(x) else None for x in ("vao_luc", "ra_luc")) + (ghi.get("cho_xac_nhan"),)
-	r = _r("08:00", "19:00", ra_truoc=_t("17:00"), vang=_v(("17:00", "17:10")))
-	la("Ra ca 17:00 đã được Vào lại nối tiếp: giữ giờ ra 19:00", tu_choi(r, "Ra ca", "17:00"), ("08:00", "19:00", 0))
-	la("đang làm tiếp, chưa ra lại: vẫn đang mở", tu_choi(D(r, ra_luc=None), "Ra ca", "17:00"), ("08:00", None, 0))
-	la("đúng lượt Ra ca 19:00 thì bỏ giờ ra", tu_choi(r, "Ra ca", "19:00"), ("08:00", None, 0))
-	la("Vào ca", tu_choi(r, "Vào ca", "08:00"), (None, "19:00", 0))
-	la("Nghỉ giữa ca không động giờ vào, giờ ra", tu_choi(r, cc.NGHI_GIUA, "12:00"), ("08:00", "19:00", 0))
-	la("còn lượt khác chờ xác nhận", tu_choi(r, "Ra ca", "17:00", con=1), ("08:00", "19:00", 1))
+		k = cc.tinh_ca(s, _cd(), _t("16 09:00"))
+		return cc.gio_phut(s.ra_luc) if s.ra_luc else None, [(cc.gio_phut(a), cc.gio_phut(b)) for a, b in cc.ds_vang(s)], round(k["gio"], 2)
+	la("Nghỉ rồi Vào lại, từ chối lượt Nghỉ: đủ 9 giờ", sau("V08:00 N12:00 L13:00 R17:00", "N12:00", ra="17:00"), ("17:00", [], 9.0))
+	la("Nghỉ chưa quay lại, từ chối lượt Nghỉ: không lấy giờ nghỉ làm giờ ra", sau("V08:00 N12:00", "N12:00", nghi_tu=_t("12:00")), (None, [], 0))
+	ba = "V08:00 N10:00 L10:50 N12:00 L13:00 R15:00 L15:30 R17:00"
+	la("từ chối Vào lại lần cuối: ca hết lúc 15:00", sau(ba, "L15:30", ra="17:00"), ("15:00", [("10:00", "10:50"), ("12:00", "13:00")], 5.67))
+	la("từ chối Vào lại lần giữa: vắng liền tới lần vào lại kế", sau(ba, "L13:00", ra="17:00"), ("17:00", [("10:00", "10:50"), ("12:00", "15:30")], 5.17))
+	la("từ chối Vào lại lần đầu", sau(ba, "L10:50", ra="17:00"), ("17:00", [("10:00", "13:00"), ("15:00", "15:30")], 6.0))
+	la("từ chối cả Nghỉ lẫn Vào lại của lần giữa: lần 15:00 vẫn còn", sau(ba, "N12:00", da=["L13:00"], ra="17:00"), ("17:00", [("10:00", "10:50"), ("15:00", "15:30")], 8.17))
+	them = "V08:00 R17:00 L17:10 R19:00"
+	la("từ chối Ra ca cũ: giữ giờ ra 19:00", sau(them, "R17:00", ra="19:00"), ("19:00", [], 9.0))
+	la("từ chối Ra ca cuối: tính tới lần ra trước", sau(them, "R19:00", ra="19:00"), (None, [("17:00", "17:10")], 9.0))
+	la("đang làm tiếp, từ chối Ra ca cũ: ca vẫn mở, không lấy lượt bị từ chối làm giờ ra", sau("V08:00 R17:00 L17:10", "R17:00"), (None, [], 0))
+	la("nghỉ không bấm Vào lại, từ chối Ra ca: tính tới lúc nghỉ", sau("V08:00 N12:00 R17:05", "R17:05", ra="17:05", ra_truoc=_t("12:00"))[2], 4.0)
+	la("chỉ có một lượt Ra ca như ca cũ", sau("V08:00 R17:00", "R17:00", ra="17:00"), (None, [], 0))
+	la("ca được đóng khi vào ca nối tiếp: giờ ra đó không thuộc lượt nào nên giữ", sau("V08:00 N12:00 L13:00", "N12:00", ra="17:00"), ("17:00", [], 9.0))
+	la("về hai lần bấm, thiếu giờ vào: lần sau thay lần trước", cc.dung_lai(_r(None, "16:57"), [("Ra ca", _t("16:55"), 0), ("Ra ca", _t("16:57"), 0)])["ra_luc"], cc.luc(_t("16:57")))
 
 
-@ca("v1022 quản lý từ chối lượt Vào lại: ca kết thúc ở lần ra trước lượt đó; đã vào lại lần sau thì vắng liền tới lần ấy, không mất giờ làm sau")
-def _tu_choi_vao_lai():
-	r = _r("08:00", ra_truoc=_t("15:00"), vang=_v(("10:00", "10:50"), ("12:00", "13:00"), ("15:00", "15:30")))
-
-	def bo(x):
-		s = D(dict(r, **cc.bo_vao_lai(r, _t(x))))
-		return str(s.ra_luc)[11:16], len(cc.ds_vang(s)), round(cc.tinh_ca(s, _cd(), _t("16 09:00"))["gio"], 2)
-	la("lượt cuối: ca hết lúc 15:00", bo("15:30"), ("15:00", 2, 5.67))
-	r["ra_luc"] = _t("17:00")
-	la("lượt giữa, đã vào lại lần sau: vắng liền 12:00 tới 15:30, giờ ra giữ nguyên", bo("13:00"), ("17:00", 2, 5.17))
-	la("lượt đầu: vắng liền 10:00 tới 13:00", bo("10:50"), ("17:00", 2, 6.0))
-	la("không thấy khoảng khớp thì dùng lần ra trước", str(cc.bo_vao_lai(_r("08:00", ra_truoc=_t("12:00")), _t("13:00"))["ra_luc"]), _t("12:00"))
+@ca("v1022 từ chối lượt Vào ca chỉ gỡ giờ vào; còn lượt khác chờ xác nhận thì ca vẫn chờ")
+def _tu_choi_vao():
+	from unittest.mock import patch
+	from vagabond import yeu_cau_ns as yc
+	kq = []
+	for con in (0, 1):
+		db = D(get_value=lambda bang, _ma, o=None, **_k: _r("08:00", "17:00") if bang == cc.DT_LICH else D(name="A", loai="Vào ca", luc=_t("08:00")),
+			set_value=lambda *a, **k: None, count=lambda *a, con=con, **k: con)
+		with patch.object(yc.frappe, "db", db, create=True), patch.object(cc, "_ghi_dong", lambda ma, gt: kq.append(gt)):
+			yc._khi_tu_choi(D(loai="xac_nhan", luot_cham="A", lich_ca="L1"))
+	la("ghi", kq, [{"vao_luc": None, "cho_xac_nhan": 0}, {"vao_luc": None, "cho_xac_nhan": 1}])
 
 
 @ca("v1022 đến quá sớm: Ca phát sinh đóng lại ở giờ vào ca, không còn giờ ảo tới 23:59; quên bấm lúc vào ca thì lượt về đóng cả hai")

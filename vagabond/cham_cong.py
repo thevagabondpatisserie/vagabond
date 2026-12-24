@@ -1261,31 +1261,33 @@ def mo_lai(r, bay_gio):
 	return {"ra_luc": None, "nghi_tu": None, "ra_truoc": tu, "vang": _chuoi_vang(ds_vang(r) + [(tu, bg)]), "khong_tc": 0}
 
 
-def bo_luot(r, loai, luc_bam):
-	"""THUẦN: các ô của ca cần ghi khi quản lý từ chối một lượt chấm. Một ca có thể có nhiều lượt Ra ca, Vào lại nên chỉ gỡ
-	giờ của đúng lượt đó, không động giờ của lượt sau (Codex 996)."""
-	if loai == "Vào ca":
-		return {"vao_luc": None}
-	if loai == VAO_LAI:
-		return bo_vao_lai(r, luc_bam)
-	if loai == NGHI_GIUA:
-		return {}
+def dung_lai(r, ds):
+	"""THUẦN: tính lại giờ ra và các khoảng vắng của ca r từ các lượt đã chấm, bỏ lượt bị quản lý từ chối. Một nguồn cho mọi
+	kiểu từ chối, thay vì gỡ tay từng ô (Codex 996). ds: [(loại, lúc, bị từ chối)] xếp theo giờ.
+	Từ chối Nghỉ giữa ca hay Ra ca: coi như chưa bấm, vẫn đang làm. Từ chối Vào lại: coi như chưa quay lại, nên mọi lượt
+	Ra ca sau đó không tính, tới khi có lượt Vào lại khác."""
+	ds = [(loai, luc(x), bo) for loai, x, bo in ds]
 	ra = luc(r.get("ra_luc"))
-	return {"ra_luc": None} if ra and str(ra)[:19] == str(luc(luc_bam))[:19] else {}
-
-
-def bo_vao_lai(r, luc_bam):
-	"""THUẦN: các ô cần ghi khi quản lý từ chối lượt Vào lại lúc luc_bam. Sau đó không vào lại lần nào nữa thì ca kết thúc
-	ở lần ra ngay trước lượt đó; đã có lần vào lại sau thì vắng liền tới lần đó, giờ ra giữ nguyên."""
-	x, ds = str(luc(luc_bam))[:19], ds_vang(r)
-	vt = next((i for i, (_a, b) in enumerate(ds) if str(b)[:19] == x), None)
-	if vt is None:
-		return {"ra_luc": luc(r.get("ra_truoc")), "nghi_tu": None}
-	if vt < len(ds) - 1:
-		ds[vt:vt + 2] = [(ds[vt][0], ds[vt + 1][1])]
-		return {"ra_truoc": ds[-1][0], "vang": _chuoi_vang(ds)}
-	ra = ds.pop()[0]
-	return {"ra_luc": ra, "nghi_tu": None, "ra_truoc": ds[-1][0] if ds else None, "vang": _chuoi_vang(ds)}
+	if ra and str(ra)[:19] not in {str(x)[:19] for _l, x, _b in ds}:
+		# Giờ ra ghi lúc vào ca nối tiếp, không có lượt riêng: giữ như một lượt Ra ca.
+		ds = sorted(ds + [("Ra ca", ra, 0)], key=lambda x: x[1])
+	ra = nghi = truoc = None
+	vang, chua_ve = [], False
+	for loai, x, bo in ds:
+		ngoai = nghi or ra
+		if loai == VAO_LAI and ngoai:
+			if bo:
+				ra, nghi, chua_ve = ngoai, None, True
+			else:
+				vang.append((ngoai, x))
+				ra, nghi, truoc, chua_ve = None, None, ngoai, False
+		elif bo or chua_ve:
+			continue
+		elif loai == NGHI_GIUA and not ngoai:
+			nghi = x
+		elif loai == "Ra ca":
+			ra, nghi, truoc = x, None, nghi or truoc
+	return {"ra_luc": ra, "nghi_tu": nghi, "ra_truoc": truoc, "vang": _chuoi_vang(vang) if vang else None}
 
 
 def _chuoi_vang(ds):

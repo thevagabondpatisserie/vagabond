@@ -1105,7 +1105,7 @@ Từ khoá: xác nhận lượt chấm, tự duyệt, đúng wifi tiệm, wifi l
 **Các bước**
 1. Đọc hàng chip trên thẻ: Đúng Wifi tiệm hay Wifi lạ, Đúng vị trí hay Cách bao xa, Đúng điện thoại, Có ảnh.
 2. Có dòng đỏ (Máy dùng chung, định vị ở nơi khác) thì hỏi lại người chấm trước.
-3. Bấm [[Xem ảnh lượt chấm]] khi còn phân vân, rồi [[Duyệt]] hoặc [[Từ chối]]. Từ chối thì giờ của lượt đó bị bỏ.
+3. Bấm [[Xem ảnh lượt chấm]] khi còn phân vân, rồi [[Duyệt]] hoặc [[Từ chối]]. Từ chối thì coi như chưa bấm lượt đó, ca tính lại theo các lượt còn lại.
 
 **Hệ thống tự duyệt khi nào**
 - Wifi tiệm vừa đổi địa chỉ: Kế toán bấm [[Thêm mạng này]] ở Cài đặt chấm công một lần, các lượt đã chấm đúng Wifi đó tự được duyệt trong vài phút. Mỗi sáng 08:05 hệ thống xét lại hàng chờ.
