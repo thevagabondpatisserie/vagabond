@@ -45,19 +45,27 @@ def viec_con_lam(gom, ton):
 	return viec, con
 
 
-def no_cong_thuc(viec, cong_thuc, mac_dinh, bep_cua, ton):
+def no_cong_thuc(viec, cong_thuc, mac_dinh, bep_cua, ton, tat=()):
 	"""Nổ công thức xuống tới món không còn công thức, trừ bán thành phẩm đang có. THUẦN.
 
 	viec: [{ma, bom, sl}], cong_thuc: {bom: {so_ra, dong: [{ma, sl, bom}]}}, mac_dinh: {mã: bom},
 	bep_cua: {mã: bếp}, ton: {mã bán thành phẩm: tồn ở các kho bếp}. Tồn chỉ trừ một lần cho cả
 	kế hoạch. Nguyên liệu thuộc về bếp làm ra món chứa nó; món chưa khai bếp thì theo bếp của món cha,
-	bánh chưa khai thì theo bếp của bán thành phẩm con đầu tiên có khai.
-	Trả {(mã, bếp): {can, cua: {mã món cha}}}."""
+	bánh chưa khai thì theo bếp của bán thành phẩm con đầu tiên có khai. tat: các mã đã ngừng dùng;
+	món có công thức mà đã ngừng thì không làm được, không nổ tiếp mà trả chính nó với dấu `lam`.
+	Trả {(mã, bếp): {can, cua: {mã món cha}[, lam]}}."""
 	con = {m: max(0.0, flt(s)) for m, s in (ton or {}).items()}
 	ra = {}
 
 	def dong_cua(bom):
 		return (cong_thuc.get(bom) or {}).get("dong") or []
+
+	def ghi(ma, bep, can, cha, lam=0):
+		x = ra.setdefault((ma, bep), {"can": 0.0, "cua": set()})
+		x["can"] += can
+		x["cua"].add(cha)
+		if lam:
+			x["lam"] = 1
 
 	def xuong(ma, bom, sl, bep, duong):
 		o = cong_thuc.get(bom) or {}
@@ -66,18 +74,22 @@ def no_cong_thuc(viec, cong_thuc, mac_dinh, bep_cua, ton):
 		for d in dong_cua(bom):
 			can = flt(d["sl"]) / flt(o["so_ra"]) * sl
 			ct = d.get("bom") or mac_dinh.get(d["ma"])
-			if ct and ct in cong_thuc and d["ma"] not in duong:
+			if ct and d["ma"] in tat:
+				ghi(d["ma"], bep, can, ma, 1)
+			elif ct and ct in cong_thuc and d["ma"] not in duong:
 				lay = min(con.get(d["ma"], 0.0), can)
 				if lay > 0:
 					con[d["ma"]] -= lay
 				xuong(d["ma"], ct, can - lay, bep_cua.get(d["ma"]) or bep, duong + (d["ma"],))
 			else:
-				x = ra.setdefault((d["ma"], bep), {"can": 0.0, "cua": set()})
-				x["can"] += can
-				x["cua"].add(ma)
+				ghi(d["ma"], bep, can, ma)
 
 	for v in viec or []:
 		bep = bep_cua.get(v["ma"]) or next((bep_cua[d["ma"]] for d in dong_cua(v.get("bom")) if bep_cua.get(d["ma"])), "")
+		if v["ma"] in tat:
+			if flt(v.get("sl")) > 0:
+				ghi(v["ma"], bep, flt(v["sl"]), v["ma"], 1)
+			continue
 		xuong(v["ma"], v.get("bom"), flt(v.get("sl")), bep, (v["ma"],))
 	return ra
 
@@ -90,13 +102,13 @@ def chia_dong(can, mon, kho_cua, bep_co_kho):
 	xin, rieng = [], []
 	for (ma, bep), x in sorted(can.items()):
 		m = mon.get(ma) or {}
-		if not m.get("quan_ton") or not m.get("loai"):
+		if not x.get("lam") and (not m.get("quan_ton") or not m.get("loai")):
 			continue
 		d = {"ma": ma, "ten": m.get("ten") or ma, "dvt": m.get("dvt") or "", "can": x["can"], "cua": sorted(x["cua"])}
-		if m["loai"] == "btp":
-			rieng.append(dict(d, vi=CHUA_CONG_THUC))
-		elif m.get("tat"):
+		if x.get("lam") or m.get("tat"):
 			rieng.append(dict(d, vi=TAT))
+		elif m["loai"] == "btp":
+			rieng.append(dict(d, vi=CHUA_CONG_THUC))
 		elif not bep:
 			rieng.append(dict(d, vi=KHONG_BEP))
 		elif bep in bep_co_kho and kho_cua.get(bep):
@@ -111,7 +123,7 @@ def cau_rieng(rieng, ten_mon=None):
 		# Chưa khai bếp thì lỗi nằm ở món cha, không phải ở nguyên liệu.
 		cac = [ten_mon.get(c) or c for c in d["cua"]] if d["vi"] == KHONG_BEP else [d["ten"]]
 		nhom.setdefault(d["vi"], []).extend(t for t in cac if t not in nhom.get(d["vi"], []))
-	sua = {TAT: "Thay nguyên liệu trong công thức", KHONG_BEP: "Mở món, chọn Bếp phụ trách", CHUA_CONG_THUC: "Lên công thức cho món",
+	sua = {TAT: "Thay bằng mã đang dùng trong công thức, kế hoạch", KHONG_BEP: "Mở món, chọn Bếp phụ trách", CHUA_CONG_THUC: "Lên công thức cho món",
 		PHIEU_CHAN: "Mở món, kiểm đơn vị kho và quy đổi"}
 	return ["%s, %s: %s%s. %s." % (len(ds), vi, ", ".join(ds[:6]), " và %d món nữa" % (len(ds) - 6) if len(ds) > 6 else "", sua[vi])
 		for vi, ds in nhom.items()]
@@ -205,14 +217,15 @@ def tinh(doc):
 	cong_thuc, mac_dinh = _bom_dang_dung({b for _m, b in gom})
 	cac_ma = {m for m, _b in gom} | {d["ma"] for o in cong_thuc.values() for d in o["dong"]}
 	mon, bep_cua = _ho_so(cac_ma)
-	ton = khsx._ton_hien_tai(sorted({m for m, _b in gom} | set(mac_dinh)), khsx._kho_bep())
+	# Đọc tồn mọi mã: bán thành phẩm có thể chỉ được chỉ định công thức, không có công thức mặc định.
+	ton = khsx._ton_hien_tai(sorted(cac_ma), khsx._kho_bep())
 	viec, ton = viec_con_lam(gom, ton)
 	kho_cua = {}
 	for b in ksx.BEP:
 		k = ksx.ten_kho_cua(b, ksx.NGUYEN_LIEU)
 		if k and frappe.db.exists("Warehouse", {"name": k, "disabled": 0}):
 			kho_cua[b] = k
-	xin, rieng = chia_dong(no_cong_thuc(viec, cong_thuc, mac_dinh, bep_cua, ton), mon, kho_cua, set(ksx.BEP))
+	xin, rieng = chia_dong(no_cong_thuc(viec, cong_thuc, mac_dinh, bep_cua, ton, {m for m, o in mon.items() if o["tat"]}), mon, kho_cua, set(ksx.BEP))
 	return xin, rieng, {m: o["ten"] for m, o in mon.items()}
 
 

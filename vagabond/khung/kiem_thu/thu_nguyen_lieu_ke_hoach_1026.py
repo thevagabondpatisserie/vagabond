@@ -78,6 +78,43 @@ def _():
 	la("cùng mã hai công thức: chia tồn, không bỏ phần dư", ([v["sl"] for v in viec], con), ([0.0, 5.0], {"KEM": 0.0}))
 
 
+def _tinh(cong_thuc, mac_dinh, tat, ton, ke):
+	"""Chạy thật tinh() trên hồ sơ món và tồn giả. ke: [(mã, bom, số)]. Kem, sữa ở bếp Pastry."""
+	from vagabond import ke_hoach_sx as khsx
+	mon = {m: {"ten": "Tên " + m, "dvt": "Gram", "tat": int(m in tat), "quan_ton": 1, "loai": loai} for m, loai in (("A", ""), ("KEM", "btp"), ("SUA", "nvl"))}
+	doc = {"po_items": [_Dong(item_code=m, bom_no=b, planned_qty=s, produced_qty=0) for m, b, s in ke]}
+	with patch.object(nlk, "_bom_dang_dung", lambda goc: (cong_thuc, mac_dinh)), \
+			patch.object(nlk, "_ho_so", lambda cac: (mon, {"A": "pastry", "KEM": "pastry"})), \
+			patch.object(khsx, "_kho_bep", lambda: [BEP]), \
+			patch.object(khsx, "_ton_hien_tai", lambda cac, kho: {m: s for m, s in ton.items() if m in cac}), \
+			patch.object(ksx, "ten_kho_cua", lambda b, c, *a: BEP if b == "pastry" else None), \
+			patch.object(nlk.frappe, "db", NS(exists=lambda *a: True), create=True):
+		xin, rieng, _ten = nlk.tinh(doc)
+	return [(d["ma"], round(d["can"], 4)) for d in xin], [(d["ma"], d["vi"], d["cua"]) for d in rieng]
+
+
+class _Dong(dict):
+	__getattr__ = dict.get
+
+
+@ca("v1026 Codex #1005: công thức chỉ định bán thành phẩm không có công thức mặc định thì tồn của nó vẫn được trừ")
+def _():
+	ct = {"B-A": _bom(1, ("KEM", 50, "B-KEM")), "B-KEM": _bom(100, ("SUA", 80, ""))}
+	la("có 100 kem, cần 50: không xin", _tinh(ct, {}, (), {"KEM": 100}, [("A", "B-A", 1)]), ([], []))
+	la("có 20 kem: xin sữa cho 30", _tinh(ct, {}, (), {"KEM": 20}, [("A", "B-A", 1)]), ([("SUA", 24.0)], []))
+
+
+@ca("v1026 Codex #1005 CỔNG CHẶN: bán thành phẩm hay bánh đã ngừng dùng thì để riêng, không xin nguyên liệu để làm nó")
+def _():
+	ct = {"B-A": _bom(1, ("KEM", 50, "B-KEM"), ("SUA", 7, "")), "B-KEM": _bom(100, ("SUA", 80, ""))}
+	for ton in ({}, {"KEM": 100}):
+		la("kem ngừng: chỉ xin sữa của bánh, nêu kem", _tinh(ct, {}, ("KEM",), ton, [("A", "B-A", 1)]), ([("SUA", 7.0)], [("KEM", nlk.TAT, ["A"])]))
+	la("kem ngừng, công thức mặc định", _tinh({"B-A": _bom(1, ("KEM", 50, "")), "B-KEM": ct["B-KEM"]}, {"KEM": "B-KEM"}, ("KEM",), {}, [("A", "B-A", 1)]),
+		([], [("KEM", nlk.TAT, ["A"])]))
+	la("chính bánh trong kế hoạch đã ngừng", _tinh(ct, {}, ("A",), {}, [("A", "B-A", 1)]), ([], [("A", nlk.TAT, ["A"])]))
+	la("bánh ngừng nhưng đã đủ số: không báo thừa", _tinh(ct, {}, ("A",), {"A": 1}, [("A", "B-A", 1)]), ([], []))
+
+
 @ca("v1026 bánh chưa khai bếp thì theo bếp của bán thành phẩm con; không nơi nào khai thì để trống, không đoán bừa")
 def _():
 	ct = {"B-A": _bom(1, ("HOP", 1, ""), ("KEM", 100, "B-KEM")), "B-KEM": _bom(100, ("SUA", 80, ""))}

@@ -74,7 +74,7 @@ Hoàn tất trừ nguyên liệu ở kho Nguyên liệu của bếp, nên kho t�
 **Vì sao bị chặn**
 | Máy báo Để riêng | Cách gỡ |
 |---|---|
-| Đã ngừng dùng | Thay nguyên liệu trong công thức |
+| Đã ngừng dùng | Thay bằng mã đang dùng trong công thức, kế hoạch |
 | Chưa khai Bếp phụ trách | Mở món bánh, chọn Bếp phụ trách |
 | Bán thành phẩm chưa có công thức | Lên công thức cho món đó |
 
