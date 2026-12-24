@@ -37,14 +37,21 @@ def _can():
 		[tt.ngay_cho_hang(x) for x in ([], None, [0, 0], [2, 9, 3], [90])], [5, 5, 1, 3, 21])
 	la("dưới mức: mua đủ chờ 2 + đủ dùng 7 ngày", tt.can_mua(30, 10, 2, 3, 7), (50.0, 60.0))
 	la("đúng mức thì chưa mua", tt.can_mua(50, 10, 2, 3, 7), (50.0, 0.0))
-	la("đang thiếu", tt.can_mua(-20, 10, 2, 3, 7), (50.0, 110.0))
+	la("còn 5, hết trước khi hàng về: chỉ mua đủ 7 ngày, không mua bù ngày trống", tt.can_mua(5, 10, 2, 3, 7), (50.0, 70.0))
+	la("bếp đang xin 20 mà kho hết: 7 ngày cộng 20 giao trả", tt.can_mua(-20, 10, 2, 3, 7), (50.0, 90.0))
 	la("món không dùng", tt.can_mua(-5, 0, 2, 3, 7), (0.0, 0.0))
 	la("làm tròn lên theo đơn vị mua", [tt.chan_goi(*x) for x in ((2500, 1000), (2000, 1000), (0, 1000), (3, 0))], [3, 2, 0, 3])
 
 
 @ca("v1025 hàng mau hỏng không trữ quá nửa hạn dùng; món chưa khai hạn giữ số chung")
 def _han():
-	la("theo hạn", [tt.theo_han(3, 7, h) for h in (0, None, 180, 21, 7, 4, 1)], [(3, 7), (3, 7), (3, 7), (3, 7), (1, 3), (1, 2), (1, 2)])
+	la("theo hạn", [tt.theo_han(3, 7, h) for h in (0, None, 180, 21, 7, 4, 1)], [(3, 7), (3, 7), (3, 7), (3, 7), (1, 3), (1, 2), (1, 1)])
+	for han in range(2, 60):
+		for cho in (1, 5, 14):
+			for co in (0, 4, 37, 90):
+				mua = tt.can_mua(co, 10, cho, *tt.theo_han(3, 7, han))[1]
+				if mua:
+					dung("hạn %d, chờ %d, tồn %d: lúc hàng về không quá nửa hạn" % (han, cho, co), max(co - 10 * cho, 0) + mua <= 10 * han / 2.0 + 1e-6)
 
 
 @ca("v1025 trần tiền CỔNG CHẶN: món gấp luôn mua, món chưa gấp chỉ mua khi còn chỗ, món nhỏ vừa chỗ vẫn mua; trống là không trần")

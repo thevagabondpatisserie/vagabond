@@ -180,7 +180,7 @@
 - **QT-41. Thu mua chủ động trữ hàng, bếp không phải đặt.** Anh Việt chốt 24/12/2026 (v1025).
   - Tồn tối thiểu của nguyên liệu ở Kho tổng tính ở MỘT nơi, `ton_toi_thieu.tinh`: lượng Kho tổng xuất một ngày x
     (số ngày nhà cung cấp giao + số ngày dự phòng). Không đọc định mức công thức. Hàng tươi
-    không trữ quá nửa hạn sử dụng khai trên món. Mã theo hãng cộng về mã chung.
+    không trữ quá nửa hạn sử dụng khai trên món, tính ở lúc hàng về. Mã theo hãng cộng về mã chung.
   - Dưới mức thì phiếu yêu cầu mua mang dấu Máy soạn vào thẳng Gom yêu cầu mua. Hệ thống KHÔNG tự lập đơn mua:
     chỉ Thu mua bấm Chốt đơn mới có đơn.
   - Trần tiền tồn Kho tổng đặt trong Cài đặt tự động hoá, không ghi số trong mã. Vượt trần thì hoãn món chưa gấp,

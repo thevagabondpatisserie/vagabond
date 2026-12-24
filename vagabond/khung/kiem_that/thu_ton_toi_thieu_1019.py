@@ -73,7 +73,7 @@ def _tu_dau_toi_don():
 	la("lượng dùng một ngày theo 7 ngày gần nhất", m["dung"], round(800 / 7, 3))
 	la("tồn 200 của Kho tổng, không cộng hàng đang ở bếp", (m["ton"], k["gia_tri"]), (200.0, 20000))
 	la("tồn tối thiểu", m["toi_thieu"], round(800 / 7 * (cho + 3), 3))
-	la("số mua làm tròn lên", m["sl"] * m["he_so"], float(tt.chan_goi(800 / 7 * (cho + 7) - 200, m["he_so"])) * m["he_so"])
+	la("số mua làm tròn lên", m["sl"] * m["he_so"], float(tt.chan_goi(800 / 7 * 7 - max(200 - 800 / 7 * cho, 0), m["he_so"])) * m["he_so"])
 	ten = tt.lap_phieu(k["mua"], kho=w.kho)
 	nen._DA_TAO.append(("Material Request", ten))
 	p = frappe.get_doc("Material Request", ten)
@@ -115,7 +115,7 @@ def _so_lieu():
 	_luu(xin)
 	xin.submit()
 	m = _tinh(w)["mua"][0]
-	la("cộng phần bếp đang xin", m["sl"] * m["he_so"], float(tt.chan_goi(800 / 7 * (m["cho"] + 7) + 2800, m["he_so"])) * m["he_so"])
+	la("cộng phần bếp đang xin", m["sl"] * m["he_so"], float(tt.chan_goi(800 / 7 * 7 + 2800, m["he_so"])) * m["he_so"])
 	frappe.db.set_value("Item", w.mon, "shelf_life_in_days", 4)
 	la("hạn 4 ngày: tồn tối thiểu dự phòng 1 ngày", _tinh(w)["mua"][0]["toi_thieu"], round(800 / 7 * (m["cho"] + 1), 3))
 	frappe.db.set_value("Item", w.mon, "is_purchase_item", 0)

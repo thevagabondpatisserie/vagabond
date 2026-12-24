@@ -66,7 +66,7 @@ def theo_han(du_phong, du_dung, han):
 	if han <= 0:
 		return du_phong, du_dung
 	du_phong = min(du_phong, max(han // 4, 1))
-	return du_phong, min(du_dung, max(han // 2, du_phong + 1))
+	return du_phong, min(du_dung, max(han // 2, 1))
 
 
 def _gap(m):
@@ -77,11 +77,14 @@ def _gap(m):
 def can_mua(co, dung, cho, du_phong, du_dung):
 	"""(tồn tối thiểu, số cần mua) theo đơn vị kho. THUẦN.
 
-	co: tồn cộng đang chờ về, trừ phần bếp đã xin chưa lấy."""
+	co: tồn cộng đang chờ về, trừ phần bếp đã xin chưa lấy. Số mua để LÚC HÀNG VỀ đủ `du_dung` ngày:
+	hết hàng trước khi giao thì mấy ngày trống đó không ai dùng, không mua bù, nếu không hàng tươi về
+	là vượt hạn. co âm là phần bếp đang xin mà kho không có, hàng về phải giao trả đủ."""
 	toi_thieu = flt(dung) * (flt(cho) + flt(du_phong))
 	if flt(dung) <= 0 or flt(co) >= toi_thieu - EPS:
 		return round(toi_thieu, 3), 0.0
-	return round(toi_thieu, 3), round(max(flt(dung) * (flt(cho) + flt(du_dung)) - flt(co), 0), 6)
+	luc_ve = flt(co) if flt(co) < 0 else max(flt(co) - flt(dung) * flt(cho), 0)
+	return round(toi_thieu, 3), round(max(flt(dung) * flt(du_dung) - luc_ve, 0), 6)
 
 
 def chan_goi(can, he_so):
