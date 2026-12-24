@@ -132,7 +132,7 @@ def _tien():
 	dung("hết phiếu chờ thì máy lập phiếu mới", ph2 and ph2 != ph1)
 	la("phiếu máy lập đúng số, đúng đơn", (flt(frappe.db.get_value(thd.DT, ph2, "so_tien")), frappe.db.get_value(thd.DT, ph2, "hop_dong")),
 		(15000000.0, ten))
-	loi = _nem(lambda: nap(2))
+	loi = _nem(lambda: nap(10000))  # từ 10.000 đ (mức nạp tối thiểu) để tới đúng phép chặn vượt
 	dung("đã đủ giá gói (tính cả phiếu chờ) thì chặn: %s" % loi, "nhiều hơn số còn phải thu" in loi)
 
 	# Huỷ phiếu nạp đã ghi sổ: phiếu cọc trừ lại, đơn còn phải thu lại.
