@@ -389,6 +389,20 @@ async function scrBienTapMenu() {
   BTM_DIEM = BTM.d.diem;
   btmVe();
 }
+/* Nút Tải lại: các màn của phần này vẽ từ bản nháp giữ trong bộ nhớ. Lưu xong bản nháp
+   rồi mới đọc lại; chưa lưu được thì giữ nguyên, không đọc đè lên chỗ đang sửa. */
+async function btmTaiLai() {
+  var man = S.stack[S.stack.length - 1], bt = BTM;
+  if (!bt) return render();
+  if (!await btmChoLuu()) return toast('Bản nháp chưa lưu được nên chưa tải lại, để khỏi mất chỗ vừa sửa. Kiểm tra mạng rồi thử lại.', 6000);
+  var truoc = JSON.stringify(bt.d.nhap);
+  var kq = await api('vagabond.bien_tap_menu.mo', { diem: bt.d.diem });
+  if (S.stack[S.stack.length - 1] !== man || BTM !== bt) return;
+  /* Có sửa thêm trong lúc chờ (kể cả đã tự lưu xong) thì câu trả lời này là bản cũ: đọc lại (Codex #986). */
+  if (BTM_HEN || BTM_DANG_LUU || JSON.stringify(bt.d.nhap) !== truoc) return btmTaiLai();
+  BTM = { d: kq, loi: '' };
+  return render();
+}
 async function btmDoiDiem(ma) {
   /* Lưu chưa được thì ở lại điểm đang sửa, giữ nguyên thay đổi để quản lý thử lại;
      đổi điểm lúc này là mất thay đổi chưa lưu (Codex PR #543 vòng 3). */
@@ -412,7 +426,7 @@ function btmVe() {
   if (BTM_TAB === 'tuy_chon') html += btmTabTuyChon();
   else if (BTM_TAB === 'topping') html += btmTabTopping();
   else html += btmTabThuTu();
-  var b = frame('Biên tập menu · ' + d.ten_diem, (typeof vgbCapMan === 'function' ? vgbCapMan('BTM') : '') + html);
+  var b = frame('Biên tập menu · ' + d.ten_diem, (typeof vgbCapMan === 'function' ? vgbCapMan('BTM') : '') + html, { taiLai: btmTaiLai });
   b.addEventListener('click', btmBamChinh);
   var ds = b.querySelector('#btmDsNhom');
   if (ds) btmGanKeo(ds, '[data-btmhang]', function (tu, den) { d.nhap.nhom = btmDoiCho(d.nhap.nhom, tu, den); btmDoi(); });
@@ -614,7 +628,7 @@ function scrBtmNhom() {
           '<button type="button" data-btmxep="' + h(m.ma) + '" style="flex:none;border:1.5px solid #7FE5F6;background:#E4F9FD;color:#0B7C93;font-weight:700;font-size:13px;border-radius:10px;padding:8px 10px;min-height:44px;cursor:pointer">Xếp vào ' + h(g.ten) + '</button></div>';
       }).join('') + '</div>';
   }
-  var b = frame(g.ten, html);
+  var b = frame(g.ten, html, { taiLai: btmTaiLai });
   b.addEventListener('click', btmBamNhom);
   var ds = b.querySelector('#btmDsMon');
   if (ds) btmGanKeo(ds, '[data-btmhang]', function (tu, den) { g.mon = btmDoiCho(g.mon, tu, den); btmDoi(); });
@@ -731,7 +745,7 @@ function scrBtmMon() {
         [].concat(anTc, anTp)) +
       '</div>';
   }
-  var b = frame(m.ten, html, { footer: '<button class="btn" id="btmMonXong">Xong</button>' });
+  var b = frame(m.ten, html, { taiLai: btmTaiLai, footer: '<button class="btn" id="btmMonXong">Xong</button>' });
   b.addEventListener('click', btmBamMon);
   var o = b.querySelector('#btmMoTa');
   if (o) o.addEventListener('input', function () {
@@ -799,7 +813,7 @@ function scrBtmDsBanh() {
           '<span style="flex:none;color:#0B7C93;font-size:18px">&#8250;</span></button>' + btmHaiKenh(b.ma, b.ten).replace('padding:2px 0 4px 34px', 'padding:0 12px 4px 66px') + '</div>';
       }).join('') + '</div>';
   }
-  var bx = frame('Bánh trên tủ', html);
+  var bx = frame('Bánh trên tủ', html, { taiLai: btmTaiLai });
   bx.addEventListener('click', function (e) {
     if (btmBamKenh(e.target, ds.map(function (b) { return b.ma; }))) return;
     var x = e.target.closest('[data-btmbanhmon]');
@@ -842,7 +856,7 @@ function scrBtmBanhMon() {
     '<div style="font-size:12px;color:#8a8f9c;margin-top:4px">Để trống thì dùng mô tả trong danh mục món.</div>' +
     '<div style="font-size:12px;font-weight:700;color:#8a8f9c;text-transform:uppercase;letter-spacing:.3px;margin:14px 0 6px">Giá</div>' +
     '<div style="display:flex;justify-content:space-between;align-items:center;background:#f6f8fc;border-radius:12px;padding:11px 12px;font-size:14px"><span>' + money(m.gia) + ' đ · ' + h(BTM.d.ten_diem) + '</span><span style="color:#8a8f9c;font-size:12.5px">Sửa ở Bảng giá điểm bán</span></div></div>';
-  var b = frame(m.ten, html, { footer: '<button class="btn" id="btmMonXong">Xong</button>' });
+  var b = frame(m.ten, html, { taiLai: btmTaiLai, footer: '<button class="btn" id="btmMonXong">Xong</button>' });
   b.addEventListener('click', function (e) {
     var t = e.target;
     if (t.closest('[data-btmxuat]')) return go(scrBtmXuat);
@@ -892,7 +906,7 @@ async function scrBtmXuat() {
         (i ? '<button type="button" data-btmkhoiphuc="' + r.phien + '" style="flex:none;border:1.5px solid #cfd4de;background:#fff;color:#4a5061;font-weight:600;font-size:13px;border-radius:10px;padding:8px 10px;min-height:44px;cursor:pointer">Quay về bản này</button>' : '<span style="font-size:12px;color:#12a150;font-weight:700">Đang chạy</span>') + '</div>';
     }).join('') + '</div>';
   }
-  var b = frame('Xem và xuất bản', html, { footer: '<div style="display:flex;gap:10px"><button class="btn gh" id="btmBoNhap" style="flex:1;margin:0"' + (td.length ? '' : ' disabled') + '>Bỏ bản nháp</button>' +
+  var b = frame('Xem và xuất bản', html, { taiLai: btmTaiLai, footer: '<div style="display:flex;gap:10px"><button class="btn gh" id="btmBoNhap" style="flex:1;margin:0"' + (td.length ? '' : ' disabled') + '>Bỏ bản nháp</button>' +
     '<button class="btn" id="btmXuatBan" style="flex:2;margin:0"' + (choXuat ? '' : ' disabled') + '>Xuất bản</button></div>' });
   b.addEventListener('click', async function (e) {
     var x = e.target.closest('[data-btmkhoiphuc]'); if (!x) return;

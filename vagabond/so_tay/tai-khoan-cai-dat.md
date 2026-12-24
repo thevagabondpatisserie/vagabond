@@ -54,14 +54,40 @@ Vào app bằng số điện thoại trong hồ sơ nhân sự, không cần nh�
 | Đã gửi 5 mã trong 30 phút | Chờ rồi thử lại |
 | Tài khoản quản trị đăng nhập bằng email | Dùng email và mật khẩu |
 
+## Tải lại màn đang xem
+Từ khoá: tải lại màn, làm mới, refresh, reload, nút tải lại, mũi tên tròn, số liệu cũ, chưa thấy đơn mới, cập nhật số liệu, lấy số mới
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Mọi màn của app, kể cả trang chủ | Mũi tên tròn trên đầu màn, cạnh nút Trang chủ |
+
+Trước đây muốn thấy số mới phải lùi ra rồi vào lại. Từ nay bấm mũi tên tròn là app hỏi lại hệ thống cho đúng màn đang xem, giữ nguyên chỗ đang đọc.
+
+**Các bước**
+1. Đang ở màn cần số mới, bấm mũi tên tròn cạnh nút Trang chủ.
+2. Mũi tên quay là đang tải, dừng là xong.
+
+**Vì sao chưa tải lại**
+| App báo | Cách làm |
+|---|---|
+| Tải lại màn này? Bạn vừa nhập trên màn này | Phần vừa nhập chưa lưu sẽ mất. Muốn giữ thì bấm [[Huỷ]], lưu xong rồi tải lại |
+| Màn này còn phần chưa lưu | Lưu xong rồi bấm tải lại |
+| Màn này dùng số liệu của màn trước | Bấm quay lại rồi mở lại màn này |
+| Chưa tải lại được | Kiểm tra mạng rồi bấm lại. Số đang hiện vẫn là số cũ |
+
+**Lưu ý**
+- Nút này chỉ lấy số liệu mới. Lên bản app mới là nút hình lấp lánh có chấm đỏ, xem mục Tải lại app khi có bản mới.
+- Màn Tính tiền: giỏ hàng và thông tin khách đang gõ được giữ nguyên.
+- Màn Việc hôm nay của giám đốc: bấm nút này là yêu cầu hệ thống tính lại số.
+
 ## Tải lại app khi có bản mới
-Từ khoá: tải lại app, bản mới, cập nhật app, app cũ, refresh, reload, nút tải lại, chấm đỏ, bong bóng bản mới, QR in thiếu, mã QR chỉ còn một góc
+Từ khoá: tải lại app, bản mới, cập nhật app, app cũ, chấm đỏ, hình lấp lánh, bong bóng bản mới, QR in thiếu, mã QR chỉ còn một góc
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Mọi nhân viên, nhất là máy quầy mở app cả ngày | Mọi màn của app | [[Tải lại ngay]] |
 
-Vài phút một lần app hỏi hệ thống có bản mới chưa. Đang ở trang chủ, không soạn dở phiếu nào thì app tự tải lại. Đang làm dở một màn thì trên đầu trang hiện nút tròn xanh đậm có chấm đỏ (cạnh nút Trang chủ), kèm bong bóng nói bản mới có mấy điều mới, mấy việc cho bộ phận của bạn. Nút và bong bóng nhấp nháy nhẹ tới khi bạn mở xem.
+Vài phút một lần app hỏi hệ thống có bản mới chưa. Đang ở trang chủ, không soạn dở phiếu nào thì app tự tải lại. Đang làm dở một màn thì trên đầu trang hiện nút tròn xanh đậm hình lấp lánh, có chấm đỏ (cạnh nút Trang chủ), kèm bong bóng nói bản mới có mấy điều mới, mấy việc cho bộ phận của bạn. Nút và bong bóng nhấp nháy nhẹ tới khi bạn mở xem.
 
 **Các bước**
 1. Thấy nút tròn có chấm đỏ và bong bóng "Bản mới vNNN đã lên", lưu xong việc đang làm (đơn, phiếu).
