@@ -133,6 +133,7 @@ def _vong_doi():
 	khong_nem("ghi sổ hoá đơn", lambda: si.submit())
 	si.reload()
 	la("hoá đơn đã ghi sổ, phương thức Tiền mặt", (si.docstatus, si.vgb_pt_thanh_toan), (1, "Tiền mặt"))
+	la("màn thu và cửa thu nhận ra hoá đơn đã ghi sổ theo số hoá đơn", thq._don_da_ghi_so({"a": {"sales_invoice": si.name}, "b": {"sales_invoice": "KHONG-CO"}, "c": {}}), {"a"})
 	gl = frappe.get_all("GL Entry", filters={"voucher_type": "Sales Invoice", "voucher_no": si.name, "is_cancelled": 0},
 		fields=["account", "debit", "credit"], limit_page_length=0)
 	dung("có sổ cái", len(gl) >= 2)
