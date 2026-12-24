@@ -202,6 +202,9 @@ def xem_po(name):
 				"tien": flt(r.amount),
 			}
 		)
+	from vagabond import hang_duoc_mua
+
+	hang_duoc_mua.gan(mon)
 	pnk = frappe.get_all(
 		"Purchase Receipt Item",
 		filters={"purchase_order": name, "docstatus": 1},

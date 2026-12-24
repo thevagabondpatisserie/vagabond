@@ -138,6 +138,12 @@
   - Tiền tố mã lấy ở ô Mã master của nhóm hàng, số thứ tự lấy ở `danh_muc._ma_moi`.
   - Mã cũ nên ngừng: lập danh sách cho anh duyệt trước, máy không tự ngừng.
   - Ca chốt: `thu_ma_trung_992` (khung và bench).
+  - Màn xin mua chỉ hiện mã chung (anh Việt 24/12/2026). Mã theo hãng còn tồn hay còn đơn
+    chờ nhận thì khai ô Đã gom vào mã (`Item.vgb_ma_chung`), KHÔNG bỏ tích Cho phép mua vì
+    ERPNext sẽ chặn cả phiếu nhập và hoá đơn. Nối hoá đơn với phiếu nhập coi cả nhóm là một.
+  - Hãng được mua ở ô Thương hiệu, tiêu chuẩn ở ô Quy cách, hiện cho Thu mua và Kho. Mua hãng
+    ngoài danh sách thì CHỈ NHẮC, vẫn cho đặt (anh Việt 24/12/2026). Nguồn: `hang_duoc_mua.py`,
+    ca chốt `thu_hang_duoc_mua_1017` (khung và bench).
 
 - **QT-37. Mỗi loại mã một quy tắc, máy cấp số.** Anh Việt chốt 23/12/2026, duyệt bảy
   loại ngày 24/12/2026.
@@ -179,7 +185,7 @@
   tăng tiền sau khi thu thì khách còn nợ phần thêm (`con_sau_quay`), không coi là đã trả đủ. Ca chốt: `thu_ho_pancake_1004`.
 
 - **QT-42. Thuế bán ra theo ngày bán, ký hiệu theo ngày lập hoá đơn; thuế lên 10% thì giữ nguyên giá bán.** Anh Việt
-  chốt giữ giá 24/12/2026, v1020. Mẫu thuế món giữ 8%, không ai sửa tay lúc giao năm: máy đổi 8 thành 10 khi
+  chốt giữ giá 24/12/2026, v1024. Mẫu thuế món giữ 8%, không ai sửa tay lúc giao năm: máy đổi 8 thành 10 khi
   tính, theo ngày bán (phiếu đặt theo ngày giao). Trả hàng và điều chỉnh theo thuế tờ gốc; tờ đã ghi sổ đứng yên.
   Có văn bản gia hạn thì đổi ô Thuế 8% áp dụng đến hết ngày ở Cài đặt cuối ngày. Gói gửi m-invoice chỉ đổi mức ở
   `minvoice_an_toan.chuan_goi`, theo chứng từ. Một nguồn: `thue_ban_ra.py`; ca chốt `thu_thue_ky_hieu_1020` (hai tầng).

@@ -56,7 +56,7 @@ function appMoi() {
   g.window = g; g.self = g;
   g.__api = function (m, a) {
     if (m === 'frappe.client.get_list') {
-      if (a.doctype === 'Item') return Promise.resolve(MON.filter(x => (a.filters.name[1] || []).indexOf(x.name) >= 0)
+      if (a.doctype === 'Item') return Promise.resolve(MON.filter(x => ((a.filters.name || [])[1] || []).indexOf(x.name) >= 0)
         .map(x => { const o = {}; a.fields.forEach(f => { o[f] = x[f]; }); return o; }));
       if (a.doctype === 'UOM Conversion Detail') return Promise.resolve(QD.filter(x => (a.filters.parent[1] || []).indexOf(x.parent) >= 0));
       return Promise.resolve([]);
