@@ -224,7 +224,9 @@ def thu(pid, quay, pt, so, ma_the):
 	if loi:
 		frappe.throw(loi)
 	o_ghi = thq.gia_tri_thu(quay, pt, con, ma_the, frappe.session.user, now_datetime(), r.get(thq.O_NK))
-	frappe.db.set_value(DT, pid, dict(o_ghi, tong=tong(o)))
+	# Khoản Sales đã ghi mà quầy đang xác nhận thì chính là tiền quầy cầm; phần ghi tay còn lại là cọc cũ.
+	tay_truoc = max(0.0, thq.ghi_tay(o) - (con if tt == thq.TT_SALES else 0.0))
+	frappe.db.set_value(DT, pid, dict(o_ghi, tong=tong(o), tay_truoc=tay_truoc))
 	thq._bao_sales(pid, {"pancake_display_id": pid}, quay, pt, con, dt=DT)
 	frappe.db.commit()
 	return {"ok": 1, "ma": DAU + pid, "so": con, "pt": pt, "quay": quay}

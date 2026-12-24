@@ -1211,6 +1211,7 @@ Từ khoá: COD, thu hộ, tiền shipper nộp, đối soát COD, nộp tiền 
 **Lưu ý**
 - Bấm xong, mọi đơn Đã giao của shipper đó trong ngày được đánh dấu đã đối soát.
 - Đơn ghi chưa chọn phương thức thì con số còn có thể sai: vào Doanh số sửa đơn rồi mở lại màn.
+- Khách cọc trước: màn Vận đơn ghi đúng phần còn lại phải thu. Đối soát COD ghi "khách cọc trước" thì hỏi nhân viên giao hàng đã thu phần đó chưa.
 
 ## Khai chi phí xăng xe, sửa xe, phí book app
 Từ khoá: xăng xe, sửa xe, chi phí giao hàng, hoàn ứng shipper, phí book app, phí Ahamove, công tác phí, chi phí vận đơn

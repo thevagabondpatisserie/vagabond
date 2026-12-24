@@ -38,6 +38,7 @@ Phần THUẦN ở trên dòng "chạm Frappe", kiểm ở khung/kiem_thu/thu_th
 import json
 import re
 
+from vagabond import gia_pancake
 from vagabond import thanh_toan_web_thuan as ttt
 
 DT = "Vagabond Don Web"
@@ -562,20 +563,21 @@ def da_thu_theo_don(cac_ma):
 	"""{mã đơn Pancake: khoản quầy đã thu hộ} cho đơn web lẫn đơn lên tay. MỘT phép cho Vận đơn (tiền nhân
 	viên giao hàng phải thu), Chat tư vấn, Quản lý đơn đặt trước.
 
-	Mỗi khoản là {so, moc, web, pt, luc}. `moc` là tổng khách đã trả tính tới lúc quầy thu: đơn tăng tiền
+	Mỗi khoản là {so, moc, tay_truoc, web, pt, luc}. `moc` là tổng khách đã trả tính tới lúc quầy thu: đơn tăng tiền
 	sau đó thì có khoản thu KHÔNG còn nghĩa là đã trả đủ."""
 	ma = sorted({str(x).strip().upper() for x in cac_ma or [] if str(x or "").strip()})
 	if not ma:
 		return {}
 	ra = {}
-	for dt, cot, o_moc, them in ((DT, ("pancake_id", "pancake_display_id"), "vgb_tt_da_thu", " and trang_thai != 'Da huy'"),
-			(DT_PC, ("pancake_id",), "tong", "")):
+	for dt, cot, o_so, them in ((DT, ("pancake_id", "pancake_display_id"), "vgb_tt_da_thu, vgb_tt_da_thu as tay_truoc", " and trang_thai != 'Da huy'"),
+			(DT_PC, ("pancake_id",), "tong, tay_truoc", "")):
 		for r in frappe.db.sql("select %s, %s, vgb_thq_so, vgb_thq_pt, vgb_thq_luc from `tab%s` where vgb_thq_so > 0%s and (%s)" % (
-				", ".join(cot), o_moc, dt, them, " or ".join("%s in %%(ma)s" % c for c in cot)),
+				", ".join(cot), o_so, dt, them, " or ".join("%s in %%(ma)s" % c for c in cot)),
 				{"ma": tuple(ma)}, as_dict=True):
 			web = dt == DT
 			so = _so(r.get(O_SO))
-			k = {"so": so, "moc": so + _so(r.get(o_moc)) if web else max(so, _so(r.get(o_moc))), "web": web,
+			moc = so + _so(r.get("vgb_tt_da_thu")) if web else max(so, _so(r.get("tong")))
+			k = {"so": so, "moc": moc, "tay_truoc": _so(r.get("tay_truoc")), "web": web,
 				"pt": str(r.get(O_PT) or ""), "luc": str(r.get(O_LUC) or "")}
 			for c in cot:
 				if r.get(c):
@@ -583,18 +585,25 @@ def da_thu_theo_don(cac_ma):
 	return ra
 
 
+def ghi_tay(o):
+	"""Tiền mặt và cà thẻ Sales ghi trên đơn mà không có giao dịch nào chứng minh. THUẦN."""
+	if o.get("payment_purchase_histories"):
+		return 0.0
+	return max(0.0, _so(o.get("cash"))) + max(0.0, _so(o.get("charged_by_card")))
+
+
 def con_sau_quay(o, thu):
 	"""Khách còn phải trả theo đơn Pancake hiện tại sau khi trừ khoản quầy đã thu. THUẦN.
 
-	Sales có thể ghi lại chính khoản đó vào ô tiền mặt hay cà thẻ của đơn, nên phần ghi tay (không có giao
-	dịch chứng minh) chỉ tính một lần. Đơn web trả online không chắc có mặt trong `prepaid`, nên khách đã
+	Sales có thể ghi lại chính khoản đó vào ô tiền mặt hay cà thẻ của đơn, nên phần ghi tay THÊM so với lúc
+	quầy thu chỉ tính một lần; khoản cọc ghi tay có từ trước (`tay_truoc`) là tiền khác. Đơn web trả online không chắc có mặt trong `prepaid`, nên khách đã
 	trả ít nhất bằng `moc`."""
-	so, da_tra = _so(thu.get("so")), _so(o.get("prepaid"))
-	tay = 0.0 if o.get("payment_purchase_histories") else max(0.0, _so(o.get("cash"))) + max(0.0, _so(o.get("charged_by_card")))
-	da_tra += so - min(so, tay, da_tra)
+	so, da_tra = _so(thu.get("so")), gia_pancake.da_tra(o)
+	tay_them = max(0.0, ghi_tay(o) - _so(thu.get("tay_truoc")))
+	da_tra += so - min(so, tay_them, da_tra)
 	if thu.get("web"):
 		da_tra = max(da_tra, _so(thu.get("moc")))
-	return max(0.0, _so(o.get("total_price_after_sub_discount") or o.get("total_price")) - da_tra)
+	return max(0.0, gia_pancake.tong_khach_tra(o) - da_tra)
 
 
 def cua_quay(quay, tu_luc, den_luc, theo_ngay=False):

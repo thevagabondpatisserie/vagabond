@@ -739,6 +739,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_the_pancake_1004,
 	# v1004 quầy thu hộ đơn Sales lên tay trên Pancake (anh Việt 24/12/2026).
 	thu_ho_pancake_1004,
+	thu_con_phai_thu_1004,
 )
 
 

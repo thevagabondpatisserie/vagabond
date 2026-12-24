@@ -163,6 +163,30 @@ def phi_thu_khach(o):
 	return max(0.0, _so(o.get("shipping_fee")))
 
 
+# Các ô tiền từng kênh trên đơn. `prepaid` là tổng đã trả, ĐÃ gồm các ô này: đo 587 đơn giao 20-27/12/2026,
+# không đơn nào lệch với ô `cod` của Pancake.
+O_KENH = ("cash", "transfer_money", "charged_by_onepay", "charged_by_card", "charged_by_momo", "charged_by_vnpay", "charged_by_qrpay")
+
+
+def tong_khach_tra(o):
+	"""THUẦN: tổng khách phải trả của đơn. Bằng 0 là giảm hết, không phải thiếu số."""
+	v = o.get("total_price_after_sub_discount")
+	return max(0.0, _so(o.get("total_price") if v is None or v == "" else v))
+
+
+def da_tra(o):
+	"""THUẦN: khách đã trả bao nhiêu theo đơn. Không cộng `prepaid` với ô kênh: cộng là trừ hai lần
+	khoản cọc và nhân viên giao hàng thu thiếu khách (v1004)."""
+	return max(_so(o.get("prepaid")), sum(max(0.0, _so(o.get(k))) for k in O_KENH))
+
+
+def con_phai_thu(o):
+	"""THUẦN: khách còn phải trả theo đơn. MỘT nguồn cho Vận đơn và thẻ Thu tại quầy."""
+	if o.get("so_don_erp"):
+		return max(0.0, _so(o.get("con_thu")))
+	return max(0.0, tong_khach_tra(o) - da_tra(o))
+
+
 def lech_niem_yet(tien_hang, phi_giao, tong_pancake, nguong=1.0):
 	"""THUẦN: lệch giữa tổng niêm yết của mình và total_price của Pancake (v988).
 

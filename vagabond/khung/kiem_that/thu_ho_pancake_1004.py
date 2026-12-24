@@ -76,6 +76,12 @@ def _():
 	giao.update(total_price=tien + 100000, total_price_after_sub_discount=tien + 100000, cod=tien + 100000)
 	la("nhịp cập nhật không lỗi", dong_bo(vd, giao, [giao])["loi"], [])
 	la("đơn tăng tiền: thu đúng phần thêm", flt(frappe.db.get_value("Van Don", ten_vd, "tien_thu_ho")), 100000.0)
+	# Cọc tiền mặt Sales ghi tay từ trước: không bị coi là ghi lại khoản quầy thu.
+	frappe.db.set_value(thq.DT_PC, pid, {thq.O_SO: tien - 200000, "tay_truoc": 200000})
+	giao.update(total_price=tien, total_price_after_sub_discount=tien, prepaid=200000, cash=200000, cod=tien - 200000)
+	la("nhịp có cọc không lỗi", dong_bo(vd, giao, [giao])["loi"], [])
+	la("cọc ghi tay cộng khoản quầy thu là đủ", flt(frappe.db.get_value("Van Don", ten_vd, "tien_thu_ho")), 0.0)
+	frappe.db.set_value(thq.DT_PC, pid, {thq.O_SO: tien, "tay_truoc": 0})
 	la("đơn tăng tiền: hoá đơn không gán một cách trả cho cả tổng", P.cho_hoa_don(pid, pid, tien + 100000), ("", ""))
 	d = frappe.get_doc(thq.DT_PC, pid)
 	d.set(thq.O_SO, 1)

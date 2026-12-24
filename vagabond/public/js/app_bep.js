@@ -30016,7 +30016,7 @@ async function scrVdCod() {
       /* Bay ra vi sao mot don khong con COD: truoc day man nay chi hien con
          so, don khach da chuyen khoan van doi shipper nop tien ma khong noi
          ly do (Sales bao lai 13/08/2026). */
-      var ghi = d.chua_ro
+      var ghi = d.coc ? '<span style="color:#b45309">⚠️ khách cọc trước (' + h(d.pt) + '), xem lại phần thu khi giao</span>' : d.chua_ro
         ? '<span style="color:#b45309">⚠️ chưa chọn phương thức</span>'
         : (d.thu_tien_mat ? '<span style="color:#6b7280">' + h(d.pt) + '</span>'
                           : '<span style="color:#0e7490">' + h(d.pt) + ' · không thu</span>');
@@ -30029,7 +30029,7 @@ async function scrVdCod() {
         + '<span style="white-space:nowrap"><b>' + (d.cod ? money(d.cod) : '0') + '</b>' + (d.da_doi_soat ? ' ✅' : '') + '</span></div>';
     });
     html += '<div style="display:flex;justify-content:space-between;margin-top:6px;border-top:1px solid #e5e7eb;padding-top:6px"><b>Tổng COD phải nộp</b><b>' + money(g.tong_cod) + ' đ</b></div>';
-    if (g.so_don_chua_ro > 0) html += '<div style="color:#b45309;font-size:12.5px;margin-top:3px">⚠️ ' + g.so_don_chua_ro + ' đơn chưa chọn phương thức thanh toán, con số trên có thể còn sai. Vào Doanh thu sửa hoá đơn rồi mở lại màn này.</div>';
+    if (g.so_don_chua_ro > 0) html += '<div style="color:#b45309;font-size:12.5px;margin-top:3px">⚠️ ' + g.so_don_chua_ro + ' đơn chưa rõ cách thanh toán, con số trên có thể còn sai. Vào Doanh thu sửa hoá đơn rồi mở lại màn này.</div>';
     if (g.chua_doi_soat > 0) html += '<div style="display:flex;justify-content:space-between;color:#b3261e"><span>Chưa nộp về</span><b>' + money(g.chua_doi_soat) + ' đ</b></div>';
     else if (g.tong_cod > 0) html += '<div style="color:#15803d;font-size:13px">Đã đối soát đủ ✅</div>';
     /* Sales bam duoc tu 13/08/2026: cuoi ngay chinh cac ban Sales ngoi dem

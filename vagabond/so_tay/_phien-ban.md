@@ -15,6 +15,8 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v1004
 - Đơn Pancake cà thẻ: ghi mã chuẩn chi để máy tự điền
 - Khách của Sales trả tiền tại quầy
+- Đối soát tiền COD shipper nộp về
+Sửa: Khách cọc trước một phần thì Vận đơn ghi đúng phần còn lại phải thu, không còn thu thiếu hay thu cả đơn. | Đối soát tiền COD shipper nộp về
 Mới: Thẻ Thu tại quầy nhận mọi đơn Pancake (Zalo, Instagram, Facebook), không chỉ đơn web. | Khách của Sales trả tiền tại quầy
 Việc Sales / Quầy: Khách của Sales trả tiền tại quầy thì quầy mở Đơn giao của quầy, thẻ Thu tại quầy, bấm Thu ở đúng đơn. | Khách của Sales trả tiền tại quầy
 Mới: Đơn Pancake cà thẻ có ghi mcc kèm mã chuẩn chi trong ghi chú thì ERP tự điền Thẻ - ShinhanBank và mã. | Đơn Pancake cà thẻ: ghi mã chuẩn chi để máy tự điền

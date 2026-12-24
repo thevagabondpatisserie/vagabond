@@ -1,0 +1,112 @@
+# -*- coding: utf-8 -*-
+"""v1004 (anh Việt 24/12/2026): nhân viên giao hàng thu đúng số khách còn nợ.
+
+Khoản cọc từng bị trừ hai lần (`prepaid` đã gồm ô tiền từng kênh) khi đơn chưa có hoá đơn, bị bỏ quên khi
+hoá đơn còn nháp, và làm mất cả phần còn lại khi máy điền phương thức theo khoản cọc. Dữ liệu trong ca là giả."""
+
+from unittest.mock import patch
+
+from vagabond.khung.kiem_thu.nen import Doi, ca, gia_lap, la
+
+gia_lap()
+
+import frappe  # noqa: E402
+
+from vagabond import gia_pancake as G, van_don as vd  # noqa: E402
+from vagabond.khung.kiem_thu.thu_ho_pancake_1004 import _don, _dong_bo_van_don  # noqa: E402
+
+LOAI = {"Tiền mặt": "Cash", "Chuyển khoản": "Bank", "OnePay": "Bank", "Công nợ": "General", "Hàng tặng": "General"}
+COC = {"prepaid": 200000, "transfer_money": 200000, "cod": 340000}
+DU = {"prepaid": 540000, "transfer_money": 540000, "cod": 0}
+
+
+def _loai(ten):
+	return None if not ten else LOAI.get(ten) == "Cash"
+
+
+def _hd(pt="", may=0, ghi_so=0, no=540000):
+	return {"name": "HD-GIA", "docstatus": ghi_so, "grand_total": 540000, "outstanding_amount": no, "vgb_pt_thanh_toan": pt, "vgb_pt_do_may": may}
+
+
+@ca("v1004 khách còn nợ: khoản cọc trừ đúng một lần dù ghi ở ô nào, đơn giảm hết là 0, đơn sổ ERP đọc con_thu")
+def _():
+	for k in G.O_KENH:
+		la("cọc ở ô " + k, G.con_phai_thu(_don(**{"prepaid": 200000, k: 200000})), 340000.0)
+		la("chỉ có ô kênh " + k, G.con_phai_thu(_don(**{"prepaid": None, k: 200000})), 340000.0)
+	la("cọc hai kênh", G.con_phai_thu(_don(prepaid=300000, cash=100000, transfer_money=200000)), 240000.0)
+	la("cọc chưa rõ kênh", G.con_phai_thu(_don(prepaid=200000)), 340000.0)
+	la("trả dư", G.con_phai_thu(_don(prepaid=590000)), 0.0)
+	la("giảm hết: tổng 0 là số thật", G.con_phai_thu(_don(total_price_after_sub_discount=0)), 0.0)
+	la("thiếu ô tổng sau giảm", G.con_phai_thu(_don(total_price_after_sub_discount=None)), 500000.0)
+	la("sổ ERP", G.con_phai_thu(_don(so_don_erp=1, con_thu=120000, prepaid=0)), 120000.0)
+
+
+@ca("v1004 nhịp Vận đơn thu đúng phần còn lại ở mọi trạng thái hoá đơn: chạy thật, đơn mới và đơn đã có")
+def _():
+	for ten, o, si, can in (
+		("cọc, chưa có hoá đơn", COC, None, 340000),
+		("cọc, hoá đơn nháp chưa có phương thức", COC, _hd(), 340000),
+		("cọc, hoá đơn nháp Tiền mặt", COC, _hd("Tiền mặt"), 340000),
+		("cọc, máy điền Chuyển khoản theo khoản cọc", COC, _hd("Chuyển khoản", 1), 340000),
+		("cọc, Sales tự chọn Chuyển khoản cho cả đơn", COC, _hd("Chuyển khoản"), 0),
+		("cọc, Công nợ", COC, _hd("Công nợ"), 0),
+		("cọc, hàng tặng còn sót cờ máy", COC, _hd("Hàng tặng", 1), 0),
+		("trả đủ, hoá đơn nháp chưa có phương thức", DU, _hd(), 0),
+		("trả đủ, máy điền Chuyển khoản", DU, _hd("Chuyển khoản", 1), 0),
+		("chưa trả, hoá đơn nháp", {}, _hd(), 540000),
+		("web trả online đủ mà Pancake chưa kịp nhận", {}, _hd("OnePay", 1), 0),
+		("đã ghi sổ và hết nợ", {}, _hd("Tiền mặt", 0, 1, 0), 0),
+		("đã ghi sổ, khoản cọc chưa cấn vào", COC, _hd("Tiền mặt", 0, 1), 340000),
+		("đơn giảm hết", {"total_price_after_sub_discount": 0, "cod": 0}, _hd(), 0)):
+		with patch.object(vd, "_pt_thu_tien_mat", _loai):
+			la(ten + ": đơn mới", _dong_bo_van_don(_don(**o), None, si), can)
+			la(ten + ": đơn đã có", _dong_bo_van_don(_don(**o), 999, si), can)
+
+
+@ca("v1004 Pancake trả thiếu ô tiền thì giữ số đang có trên vận đơn, kể cả khi đã có hoá đơn")
+def _():
+	for co_si in (True, False):
+		moi = {"tien_thu_ho": 0}
+		vd._giu_truong_thieu({"id": 1}, moi, co_si)
+		la("có hoá đơn %s" % co_si, "tien_thu_ho" in moi, False)
+	moi = {"tien_thu_ho": 5}
+	vd._giu_truong_thieu(_don(), moi, True)
+	la("đủ ô thì ghi", moi.get("tien_thu_ho"), 5)
+
+
+@ca("v1004 lập vận đơn tay từ hoá đơn: cùng phép với nhịp đồng bộ; hoá đơn hết nợ thì không thu cả tổng")
+def _():
+	def tao(o, si, quay=None):
+		with patch.object(vd, "_pt_thu_tien_mat", _loai), patch.object(vd, "_quay_da_thu", lambda ds: quay or {}):
+			return vd._thu_theo_hoa_don(o, Doi(si), "900001" if o else "")
+	la("cọc", tao(_don(**COC), _hd()), 340000.0)
+	la("quầy đã thu", tao(_don(), _hd(), {"900001": {"so": 540000, "moc": 540000, "pt": "Tiền mặt"}}), 0.0)
+	la("không có đơn Pancake, nháp", tao({}, _hd()), 540000.0)
+	la("không có đơn Pancake, đã ghi sổ hết nợ", tao({}, _hd(ghi_so=1, no=0)), 0.0)
+	la("không có đơn Pancake, chuyển khoản", tao({}, _hd("Chuyển khoản")), 0.0)
+
+
+@ca("v1004 Đối soát COD và nút Đã nhận đủ cùng một số: phần còn lại của đơn cọc không bị xoá về 0, đơn trả sau vẫn về 0")
+def _():
+	don = {"P1": (340000, _hd("Chuyển khoản", 1)), "P2": (540000, _hd("Chuyển khoản", 1)), "P3": (340000, _hd("Chuyển khoản")),
+		"P4": (540000, _hd("Tiền mặt")), "P5": (540000, _hd())}
+	vds = [Doi(name="VD-" + p, ma_don=p, khach="Khách Giả", shipper="giao@gia", kenh="Shipper nội bộ", tien_thu_ho=t,
+		da_doi_soat=0, chuyen="", pancake_id=p, hoa_don="") for p, (t, _s) in don.items()]
+	ghi = []
+
+	def get_all(dt, **k):
+		return vds if dt == "Van Don" else [Doi(s, custom_pancake_id=p) for p, (_t, s) in don.items()]
+
+	def get_value(dt, loc, *a, **k):
+		return "Giao Giả" if dt == "User" else Doi(don[loc["custom_pancake_id"]][1])
+	with patch.object(vd, "_pt_thu_tien_mat", _loai), patch.object(vd, "_la_sales", lambda: True), \
+		patch.object(frappe, "get_all", get_all, create=True), patch.object(frappe.db, "get_value", get_value, create=True), \
+		patch.object(frappe.db, "set_value", lambda *a, **k: None, create=True), patch.object(frappe.db, "commit", lambda: None, create=True), \
+		patch.object(frappe, "session", Doi(user="sales@gia"), create=True), \
+		patch.object(frappe, "get_doc", lambda d: Doi(insert=lambda **k: ghi.append(d["content"])), create=True):
+		g = vd.doi_soat_cod("2026-12-24")[0]
+		vd.xac_nhan_cod("giao@gia", "2026-12-24")
+	la("từng đơn", {d["ma_don"]: (d["cod"], d["chua_ro"], d["coc"]) for d in g["don"]},
+		{"P1": (340000.0, 1, 1), "P2": (0.0, 0, 0), "P3": (0.0, 0, 0), "P4": (540000.0, 0, 0), "P5": (540000.0, 1, 0)})
+	la("tổng", g["tong_cod"], 1420000.0)
+	la("nút Đã nhận đủ ghi cùng số", "1420000" in ghi[0], True)

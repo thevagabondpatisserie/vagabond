@@ -108,6 +108,10 @@ def _():
 	la("trả về", (kq["ma"], kq["so"], kq["pt"]), ("PC-900001", 540000.0, THE))
 	la("ghi", (da["_dt"], da["_ten"], da[q.O_SO], da[q.O_PT], da[q.O_MA], da["tong"], da[q.O_QUAY]),
 		(q.DT_PC, "900001", 540000.0, THE, "12AB34", 540000.0, "QG"))
+	la("không có khoản ghi tay cũ", da["tay_truoc"], 0.0)
+	for ten, o, so, can in (("cọc tiền mặt ghi tay", _don(prepaid=200000, cash=200000, cod=340000), 340000, 200000.0),
+			("quầy xác nhận khoản Sales đã ghi", _don(prepaid=540000, charged_by_card=540000, cod=0), 540000, 0.0)):
+		la(ten, _goi_thu(o, trong, so)[1]["tay_truoc"], can)
 	for ten, a, chu in (
 		("bấm hai lần", (_don(), _thu(), 540000), "lần hai"),
 		("số trên màn đã cũ", (_don(cod=340000, prepaid=200000), trong, 540000), "đã cũ"),
@@ -147,8 +151,8 @@ def _():
 			{"HD-1": ("Tiền mặt", 540000.0)})
 
 
-def _khoan(so=540000, moc=540000, web=False, pt="Tiền mặt", luc="2026-12-24 10:00:00"):
-	return {"so": so, "moc": moc, "web": web, "pt": pt, "luc": luc}
+def _khoan(so=540000, moc=540000, tay_truoc=0, web=False, pt="Tiền mặt", luc="2026-12-24 10:00:00"):
+	return {"so": so, "moc": moc, "tay_truoc": tay_truoc, "web": web, "pt": pt, "luc": luc}
 
 
 def _dong_bo_van_don(o, cu=None, si=None, quay=None):
@@ -208,6 +212,12 @@ def _():
 		("Sales ghi lại khoản quầy vào ô cà thẻ rồi đơn tăng", _don(**dict(tang, cod=100000, **tay)), None, the, 100000),
 		("cọc chuyển khoản, quầy thu phần còn lại", _don(prepaid=200000, transfer_money=200000, cod=340000), None, {"900001": _khoan(so=340000)}, 0),
 		("khách chuyển khoản thêm phần tăng", _don(**dict(tang, prepaid=100000, transfer_money=100000, cod=540000)), None, quay, 0),
+		("cọc tiền mặt ghi tay rồi quầy thu phần còn lại", _don(prepaid=200000, cash=200000, cod=340000), None,
+			{"900001": _khoan(so=340000, tay_truoc=200000)}, 0),
+		("cọc thẻ ghi tay, quầy thu nốt, Sales ghi lại khoản quầy, đơn tăng", _don(**dict(tang, prepaid=540000, charged_by_card=540000)),
+			None, {"900001": _khoan(so=340000, tay_truoc=200000)}, 100000),
+		("đơn web cọc online có trên Pancake, đơn tăng, khách chuyển đủ phần tăng", _don(**dict(tang, prepaid=300000, cash=200000,
+			transfer_money=100000)), None, {"900001": _khoan(so=340000, tay_truoc=200000, web=True)}, 0),
 		("khách cọc thẻ có giao dịch chứng minh, quầy thu phần còn lại", _don(prepaid=200000, charged_by_card=200000, cod=340000,
 			payment_purchase_histories=[{"type": "x"}]), None, {"900001": _khoan(so=340000)}, 0),
 		("đơn web trả online một phần không có trên Pancake", _don(), None, {"900001": _khoan(so=340000, web=True)}, 0)):
@@ -222,12 +232,12 @@ def _():
 	def doc(c, g=None, **k):
 		sql.append(c)
 		if q.DT_PC in c:
-			return [Doi(pancake_id="900001", tong=540000, **{q.O_SO: 340000, q.O_PT: THE, q.O_LUC: "2026-12-24 10:00:00"})]
-		return [Doi(pancake_id="900002", pancake_display_id="900003", vgb_tt_da_thu=200000, **{q.O_SO: 300000, q.O_PT: "Tiền mặt", q.O_LUC: ""})]
+			return [Doi(pancake_id="900001", tong=540000, tay_truoc=150000, **{q.O_SO: 340000, q.O_PT: THE, q.O_LUC: "2026-12-24 10:00:00"})]
+		return [Doi(pancake_id="900002", pancake_display_id="900003", vgb_tt_da_thu=200000, tay_truoc=200000, **{q.O_SO: 300000, q.O_PT: "Tiền mặt", q.O_LUC: ""})]
 	with patch.object(frappe.db, "sql", doc, create=True):
 		kq = q.da_thu_theo_don(["900001", 900002, None])
-	la("khoản", {k: (v["so"], v["moc"], v["web"], v["pt"]) for k, v in kq.items()}, {
-		"900001": (340000.0, 540000.0, False, THE), "900002": (300000.0, 500000.0, True, "Tiền mặt"), "900003": (300000.0, 500000.0, True, "Tiền mặt")})
+	la("khoản", {k: (v["so"], v["moc"], v["tay_truoc"], v["web"], v["pt"]) for k, v in kq.items()}, {
+		"900001": (340000.0, 540000.0, 150000.0, False, THE), "900002": (300000.0, 500000.0, 200000.0, True, "Tiền mặt"), "900003": (300000.0, 500000.0, 200000.0, True, "Tiền mặt")})
 	dung("bỏ đơn web đã huỷ", any("Da huy" in c for c in sql))
 
 

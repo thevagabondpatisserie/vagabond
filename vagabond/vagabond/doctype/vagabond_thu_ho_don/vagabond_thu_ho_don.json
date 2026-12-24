@@ -8,7 +8,7 @@
  "module": "Vagabond",
  "name": "Vagabond Thu Ho Don",
  "naming_rule": "By fieldname",
- "modified": "2026-12-24 08:00:00.000000",
+ "modified": "2026-12-24 08:45:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Quầy cầm tiền hộ đơn của Sales (đơn Pancake không qua trang web). Không bút toán.",
@@ -54,6 +54,7 @@
   "pancake_id",
   "ten_khach",
   "tong",
+  "tay_truoc",
   "cb1",
   "vgb_thq_quay",
   "vgb_thq_pt",
@@ -89,6 +90,15 @@
    "options": "VND",
    "read_only": 1,
    "no_copy": 1
+  },
+  {
+   "fieldname": "tay_truoc",
+   "fieldtype": "Currency",
+   "label": "Sales đã ghi tay trước khi quầy thu",
+   "options": "VND",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Tiền mặt, cà thẻ Sales ghi trên đơn có từ trước, không phải khoản quầy cầm. Để nhân viên giao hàng thu đúng."
   },
   {
    "fieldname": "cb1",
