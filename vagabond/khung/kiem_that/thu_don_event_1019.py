@@ -28,10 +28,17 @@ def _nem(ham):
 	return ""
 
 
+def _nhom_thuong():
+	"""Nhóm lá ngoài nhóm Bao bì: món giả thường không được rơi vào Bao bì (bị lọc khỏi công thức gốc)."""
+	from vagabond.de_xuat_cong_thuc import NHOM_BAO_BI
+
+	return frappe.db.get_value("Item Group", {"is_group": 0, "name": ["not in", list(NHOM_BAO_BI)]}, "name")
+
+
 def _item(duoi, nhom=None, ton=0):
 	ma = "KIEMEV1019-%s-%s" % (duoi, frappe.generate_hash(length=5).upper())
 	d = frappe.get_doc(dict(doctype="Item", item_code=ma, item_name="Món kiểm 1019 %s" % duoi,
-		item_group=nhom or frappe.db.get_value("Item Group", {"is_group": 0}, "name"),
+		item_group=nhom or _nhom_thuong(),
 		stock_uom=frappe.db.get_value("UOM", {}, "name"), is_stock_item=ton, is_sales_item=1))
 	d.insert(ignore_permissions=True)
 	return ma
@@ -92,7 +99,8 @@ def _tien():
 	la("phiếu cọc chưa cộng khi chưa ghi sổ", flt(frappe.db.get_value(thd.DT, ph1, "da_thu")), 0.0)
 	t = de.chi_tiet(ten)["tien"]
 	la("đơn: chờ kế toán, còn phải thu", (t["da_ghi_so"], t["cho_ghi_so"], t["con"]), (0.0, 10000000.0, 20000000.0))
-	loi = _nem(lambda: nap(20000001))
+	# Lệch 1 đồng được nhận (làm tròn), nên vượt 2 đồng mới là vượt thật.
+	loi = _nem(lambda: nap(20000002))
 	dung("thu vượt phần còn (đã trừ phiếu chờ) bị chặn: %s" % loi, "nhiều hơn số còn phải thu" in loi)
 	loi = _nem(lambda: nap(1000000, "gd_thu_ho"))
 	dung("tài khoản cá nhân Giám đốc bị chặn: %s" % loi, "Giám đốc" in loi)
