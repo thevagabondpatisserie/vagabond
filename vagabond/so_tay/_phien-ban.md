@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1047
+- Không đổi thao tác: bấm Thêm món ở Tính tiền là bảng Chọn món mở ngay, không còn chờ máy chủ; số còn lại và combo tự hiện thêm sau giây lát. Ảnh món trong bảng dùng bản nhỏ máy tự làm mỗi 30 phút, món vừa đổi ảnh thì tạm hiện ảnh gốc. Tab Kiểm bánh đang ẩn thì ngừng hỏi máy chủ, mở lại là tải số mới
+
 ## v1043
 - Hộp quà Tết trên web: tên hộp và quà cho đơn đầu tiên
 Mới: Máy tự đếm những đơn đặt hộp Tết đầu tiên và ghi Tặng khăn bandana vào ghi chú đơn. Đủ 150 đơn hoặc hết hạn thì web tự bỏ câu nhắc quà. | Hộp quà Tết trên web: tên hộp và quà cho đơn đầu tiên

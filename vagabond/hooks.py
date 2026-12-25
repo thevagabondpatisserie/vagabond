@@ -144,6 +144,8 @@ scheduler_events = {
 			"vagabond.bai_dang.quet_den_gio",
 		],
 		"*/30 * * * *": [
+			# v1047: bản ảnh nhỏ cho bảng Chọn món (anh_nho.py).
+			"vagabond.anh_nho.tao_thieu",
 			"vagabond.ban_hang.dong_bo_doanh_so_tu_dong",
 			# Don khach HUY ben Pancake: tien khach van nam o minh nen khong
 			# duoc cho ai bam nut. Truoc 31/08/2026 mo dun nay khong co nhip

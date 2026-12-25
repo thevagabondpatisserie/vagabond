@@ -15,6 +15,7 @@ Bếp làm như mọi ngày.
 Phép thuần ở trên, phần chạm hệ ở dưới.
 """
 
+import time
 from datetime import date, datetime, timedelta
 
 TOI_DA_TRUOC = 30  # ngày có bánh xa nhất tính từ hôm nay
@@ -23,6 +24,11 @@ MAC_DINH_KHOANG = 6  # nhận tới = có bánh + 6 ngày
 SO_NGAY_GIU = 4  # v677: ô Đặt xa ngày là đơn giao SAU ngày thứ ba (sau ba ngày web nhận đặt trước)
 BO_QUA_TT = frozenset({6, 7})  # đơn Pancake huỷ, trả (lib.PANCAKE_BO_QUA)
 GIU_GIAY = 300  # đếm đơn tương lai giữ 5 phút, không gọi Pancake mỗi 30 giây
+# v1047: hết 5 phút thì người mở Kiểm bánh phải chờ kéo Pancake 4-12 giây ngay trong lượt của
+# mình (24/12: 292 lượt, 1.873 giây), chiếm luồng của máy chủ. Bản nhớ quá tuổi này thì vẫn
+# dùng và xếp việc nền đếm lại trước khi hết hạn, nên số không cũ hơn trước.
+TUOI_DEM_LAI = 210
+GIAY_KHOA_DEM = 90  # mỗi lúc chỉ một việc nền đếm lại
 
 
 class LoiRefill(ValueError):
@@ -449,7 +455,10 @@ def dem_va_id(hom_nay=None, moi=False, tu=None):
 	khoa = "vgb_refill_dem:%s:%s" % (hn.isoformat(), bd.isoformat())
 	nho = None if moi else frappe.cache().get_value(khoa)
 	if nho:
+		if time.time() - (nho.get("luc") or 0) > TUOI_DEM_LAI:
+			_xep_dem_lai(khoa, hn, bd)
 		return nho["dem"], nho["ids"]
+	luc = time.time()
 	c = cfg()
 	k = key(c, "pancake_api_key")
 	dau, _ = kiem_banh._khoang_unix(bd)
@@ -458,8 +467,39 @@ def dem_va_id(hom_nay=None, moi=False, tu=None):
 	giu = tieu_thu_phieu_dat(dat_banh.dong_tieu_thu(bd, hn + timedelta(days=TOI_DA_TRUOC + TOI_DA_KHOANG + 1)), TIEN_TO_MA)
 	ra = dem_theo_ngay(dons, ngay_tu_iso, giu)
 	ids = id_da_dem(dons)
-	frappe.cache().set_value(khoa, {"dem": ra, "ids": ids}, expires_in_sec=GIU_GIAY)
+	# `luc` là lúc BẮT ĐẦU kéo. Lượt kéo bắt đầu trước mà xong sau thì không đè bản mới hơn.
+	co = frappe.cache().get_value(khoa, expires=True)
+	if not (co and (co.get("luc") or 0) > luc):
+		frappe.cache().set_value(khoa, {"dem": ra, "ids": ids, "luc": luc}, expires_in_sec=GIU_GIAY)
 	return ra, ids
+
+
+def _xep_dem_lai(khoa, hn, bd):
+	"""Xếp MỘT việc nền đếm lại. Không xếp được thì thôi: hết hạn nhớ lượt sau tự đếm như cũ."""
+	import frappe
+
+	try:
+		c = frappe.cache()
+		if c.get_value("vgb_refill_loi"):
+			return
+		if not c.set(c.make_key(khoa + ":dang_dem"), 1, nx=True, ex=GIAY_KHOA_DEM):
+			return
+		frappe.enqueue("vagabond.refill.dem_nen", queue="short", timeout=GIAY_KHOA_DEM,
+			hn=hn.isoformat(), bd=bd.isoformat())
+	except Exception:
+		pass
+
+
+def dem_nen(hn, bd):
+	"""Việc nền: đếm lại đơn tương lai, ghi bản nhớ mới. Pancake hỏng thì bản đang có vẫn dùng tới
+	hết hạn, KHÔNG dựng cờ vgb_refill_loi (cờ đó làm `tinh` bỏ cả số còn đúng); hết hạn thì
+	lượt đọc tự đếm và tự báo lỗi như cũ."""
+	from frappe.utils import getdate
+
+	try:
+		dem_va_id(getdate(hn), moi=True, tu=getdate(bd))
+	except Exception:
+		pass
 
 
 def tinh(hom_nay=None, moi=False, dong=None):

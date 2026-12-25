@@ -102,7 +102,7 @@ def _():
 	# nữa thì ca kiểm này đỏ.
 	la("chỉ còn một vòng ba mươi giây, là vòng đọc BTP", man.count("}, 30000);"), 1)
 	dung("và vòng đó không gọi Pancake",
-		"if (DANG_SUA === null) taiBTP(); }, 30000);" in man)
+		"if (DANG_SUA === null && !an()) taiBTP(); }, 30000);" in man)
 
 
 @ca("kiểm bánh: kéo hết mười trang mà vẫn còn đơn thì phải nói ra, không nuốt")
