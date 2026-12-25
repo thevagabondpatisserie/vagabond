@@ -8,7 +8,10 @@ var DS = { message: { ds: [
   { ma: 'BTPB90003', ten: 'Mứt dứa Mẫu', nhom: 'M' },
   { ma: 'BTPB90004', ten: 'Dough croissant Mẫu', nhom: 'D' }] } };
 var DU = { 'vagabond.giay_bep.danh_sach_btp': DS,
-  'vagabond.giay_bep.tom_tat_ycsx': { message: { so_phieu: 7, so_mon: 42, chac: 2, nho: 2, khong: 3, trong: 3, ds: [
+  'vagabond.giay_bep.danh_sach_thanh_pham': { message: { ds: [{ ma: 'BAWC90001', ten: 'Bánh kem dâu Mẫu size 16', anh: '' }, { ma: 'BANU90002', ten: 'Tart chanh Mẫu', anh: '' }] } },
+  'vagabond.giay_bep.tom_tat_ycsx': { message: { so_phieu: 7, so_mon: 42, chac: 2, nho: 2, khong: 3, trong: 3, lenh: 18, lenh_to: 3, tp: [
+    { ma: 'BAWC90001', ten: 'Bánh kem dâu Mẫu size 16', can: 8, dvt: 'cái' }, { ma: 'BANU90002', ten: 'Tart chanh Mẫu', can: 24, dvt: 'cái' },
+    { ma: 'BAEN90003', ten: 'Bánh phô mai Mẫu', can: 12, dvt: 'cái' }], ds: [
     { ma: 'BTPB90001', ten: 'Cốt bánh vani Mẫu', can: 1250, me: 2000, chac: 1 },
     { ma: 'BTPB90002', ten: 'Kem phô mai Mẫu', can: 900, me: 1500, chac: 1 },
     { ma: 'BTPB90003', ten: 'Mứt dứa Mẫu', can: 60, me: 800, chac: 0 },
@@ -17,8 +20,8 @@ async function moMan(t) {
   await t.click('.gt[data-nhom="SX"]'); await t.waitForSelector('[data-go="INGIAY"]'); await t.click('[data-go="INGIAY"]');
   await t.waitForSelector('#igChon'); await t.waitForTimeout(300);
 }
-async function chon(t, ma) {
-  await t.click('#igChon'); await t.waitForSelector('.shi'); await t.waitForTimeout(200);
+async function chon(t, ma, nut) {
+  await t.click(nut || '#igChon'); await t.waitForSelector('.shi'); await t.waitForTimeout(200);
   await t.evaluate(function (m) { var r = Array.prototype.filter.call(document.querySelectorAll('.shi'), function (x) { return x.textContent.indexOf(m) >= 0; })[0]; r.click(); }, ma);
   await t.waitForTimeout(300);
 }
@@ -29,6 +32,16 @@ module.exports = [
   m('929-3-chon', async function (t) { await moMan(t); await t.click('#igChon'); await t.waitForSelector('.shi'); }),
   m('929-4-da-chon', async function (t) { await moMan(t); await chon(t, 'BTPB90001'); await chon(t, 'BTPB90003');
     await t.evaluate(function () { var e = document.getElementById('igInSan'); if (e) e.scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(300); }),
+  m('1036-1-chon-thanh-pham', async function (t) { await moMan(t); await t.click('#igChonTp'); await t.waitForSelector('.shi'); }),
+  m('1036-2-da-chon', async function (t) { await moMan(t); await chon(t, 'BTPB90001'); await chon(t, 'BAWC90001', '#igChonTp');
+    await t.evaluate(function () { var e = document.getElementById('igInSan'); if (e) e.scrollIntoView({ block: 'end' }); }); await t.waitForTimeout(300); }),
+  m('1036-3-may-soan-tp', async function (t) { await moMan(t); await t.click('#igYcSoan'); await t.waitForSelector('[data-igycxem]');
+    await t.click('[data-igycmon="BTPB90001"]'); await t.click('[data-igycxem="tp"]'); await t.click('[data-igycmon="BAWC90001"]');
+    await t.evaluate(function () { document.querySelector('[data-igycxem]').scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(300); }),
+  m('1036-4-so-lenh', async function (t) { await moMan(t); await t.click('#igYcSoan'); await t.waitForSelector('[data-igyc="so_lenh"]');
+    await t.evaluate(function () { document.querySelector('[data-igyc="so_lenh"]').scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(300); }),
+  m('1036-5-danh-muc', async function (t) { await moMan(t);
+    await t.evaluate(function () { document.querySelector('[data-ig="danh_muc_tp"]').scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(300); }),
   m('929-5-may-soan', async function (t) { await moMan(t); await t.click('#igYcSoan'); await t.waitForSelector('[data-igyc]'); }),
   m('942-1-chon-mon', async function (t) { await moMan(t); await t.click('#igYcSoan'); await t.waitForSelector('[data-igycmon]');
     await t.click('[data-igycmon="BTPB90001"]'); await t.click('[data-igycmon="BTPB90003"]'); await t.click('[data-igyctrong="10"]');

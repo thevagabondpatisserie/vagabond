@@ -9,7 +9,7 @@ const ITEM = [{ name: 'CHUNG', stock_uom: 'ML' }, { name: 'HX', stock_uom: 'ML',
 const UOM = [['CHUNG', 'Hộp', 1000], ['HX', 'Hộp', 1000], ['HY', 'Hộp', 500], ['HG', 'Hộp', 1000], ['DUONG', 'Kg', 1000]];
 const BIN = [['CHUNG', 2000, 'ML'], ['HX', 5000, 'ML'], ['HY', -300, 'ML'], ['HG', 700, 'Gram']];
 function moi(loai) {
-  const g = { console, JSON, Math, Number, Object, S: { draft: { type: loai, time: '08:00' } }, hm: x => x, hcLaCan: () => false };
+  const g = { KHO_TONG: 'Kho tổng 307 - TV', console, JSON, Math, Number, Object, S: { draft: { type: loai, time: '08:00' } }, hm: x => x, hcLaCan: () => false };
   g.num = n => String(n); g.h = x => String(x);
   g.getList = async (dt, a) => {
     if (dt === 'Bin') return BIN.map(x => ({ item_code: x[0], actual_qty: x[1], stock_uom: x[2] }));

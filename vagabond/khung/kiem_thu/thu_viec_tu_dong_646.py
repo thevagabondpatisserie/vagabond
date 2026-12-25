@@ -120,15 +120,8 @@ def _kiem_luu():
 	dung("mã lạ", "Không có" in vtd.kiem_luu("khong_co", gio="7h")[1])
 
 
-@ca("v646 yêu cầu mua theo lượng dùng: còn đủ dưới 3 ngày thì xin đủ 7 ngày, tính cả hàng đang về, món không ai dùng không xin")
+@ca("v646 cửa lưu số ngày của việc giữ tồn tối thiểu (phép tính nằm ở thu_ton_toi_thieu_1019)")
 def _can_mua():
-	# Dùng 2 kg/ngày, tồn 4 kg: còn 2 ngày (dưới 3) -> xin 7*2 - 4 = 10 kg.
-	la("sắp hết", vtd.can_mua_them(4, 0, 2, 3, 7), 10)
-	la("hàng đang về đã đủ thì thôi", vtd.can_mua_them(4, 4, 2, 3, 7), 0)
-	la("đang về chưa đủ thì xin phần còn thiếu", vtd.can_mua_them(1, 2, 2, 3, 7), 11)
-	la("còn đủ đúng 3 ngày thì chưa xin", vtd.can_mua_them(6, 0, 2, 3, 7), 0)
-	la("món không ai dùng không bao giờ xin", vtd.can_mua_them(0, 0, 0, 3, 7), 0)
-	la("tồn âm trên máy vẫn tính đúng", vtd.can_mua_them(-2, 0, 1, 3, 7), 9)
 	la("cửa lưu: 5 và 10 ngày", vtd.kiem_luu("ycmh_tu_dong", so_ngay_con="5", so_ngay_du="10 ngày"),
 		({"so_ngay_con": 5, "so_ngay_du": 10}, ""))
 	dung("đủ dùng ngắn hơn ngưỡng bị từ chối", "phải lớn hơn" in vtd.kiem_luu("ycmh_tu_dong", so_ngay_con="7", so_ngay_du="5")[1])
@@ -563,7 +556,7 @@ def _chot(dong, ncc_map, phieu, don, so, ncc="NCC-A"):
 			um.patch.object(gm.frappe.utils, "strip_html", lambda x: x, create=True), \
 			um.patch.object(dy, "_ghi_vet", lambda ten, viec: vet.append((ten, viec))):
 		try:
-			return gm.chot(ncc, json.dumps(so)), lui, vet
+			return gm.chot(ncc, json.dumps(so), cho={d["ten"]: d["xin"] for d in dong}), lui, vet
 		except Exception as e:
 			return {"loi": str(e)}, lui, vet
 
@@ -631,14 +624,12 @@ def _chot_hong():
 	dung("món đã sang nhóm khác thì dừng", "không còn dòng chờ gom ở nhóm này" in r.get("loi", ""))
 
 
-@ca("v646 Việc cần làm Thu mua: gom yêu cầu mua cho thu mua, phiếu máy soạn cho người giữ kho")
+@ca("v646 Việc cần làm Thu mua: gom yêu cầu mua cho thu mua; v1035 bỏ dòng phiếu máy soạn và dòng duyệt cũ")
 def _vai_thu_mua():
 	dung("thu mua thấy Gom", vcl.thay_duoc("gom_mua", {"Purchase User"}))
 	la("kho không thấy Gom", vcl.thay_duoc("gom_mua", {"Stock User"}), False)
-	dung("kho thấy phiếu máy soạn", vcl.thay_duoc("ycmh_nhap", {"Stock User"}))
-	la("Sales không thấy", vcl.thay_duoc("ycmh_nhap", {"Sales User"}), False)
-	with um.patch.object(vtd, "_doc_bang", lambda: []):
-		la("không giữ kho, không phải thu mua: không có việc", vtd.viec_ycmh_nhap([], False), [])
+	for bo in ("ycmh", "ycmh_nhap"):
+		dung("không còn loại %s" % bo, bo not in vcl.MA_TRAN)
 
 
 @ca("v646 màn Gom yêu cầu mua: chạy thật mã app, số gõ thắng số máy, chốt gửi đúng mã món và số")
@@ -711,39 +702,9 @@ def _don_nhap_chi_cua_may():
 	la("đếm đúng", n, 1)
 
 
-@ca("v646 Codex 549 (1): Việc cần làm, nhắc hạn và thẻ tình hình chỉ đếm phiếu máy soạn, không đếm nháp tay của Administrator")
+@ca("v646 Codex 549 (1): bộ lọc phiếu máy soạn không dính nháp tay của Administrator; ô dấu được dựng lúc migrate")
 def _dem_chi_cua_may():
-	with um.patch.object(vtd.frappe, "get_all", _get_all_gia(NHAP_CU)), \
-			um.patch.object(vtd, "cau_hinh", lambda: {"ycmh_tu_dong": {"bat": 1, "han": "10:00"}}):
-		ten = sorted(x["ma"] for x in vtd.viec_ycmh_nhap(None, True))
-	la("chỉ phiếu máy soạn", ten, ["MAY-1", "MAY-DA-SUA", "MAY-MOI"])
 	dung("bộ lọc chung có dấu máy soạn và loại mua", vtd.loc_may_soan() == {"material_request_type": "Purchase", "vgb_may_soan": 1})
-	tao, loi = {}, []
-
-	class _Mr(dict):
-		def __init__(self):
-			self.items = []
-			self.flags = type("F", (), {})()
-
-		def append(self, k, v):
-			self.items.append(v)
-
-		def insert(self):
-			tao.update(vars(self))
-			self.name = "MAY-X"
-	with um.patch.object(vtd, "goi_y_mua", lambda a, b: {"K2": [("BO", "Bơ", "Gram", 5)]}), \
-			um.patch.object(vtd.frappe.db, "exists", lambda dt_, loc=None, **k: any(_khop(d, loc) for d in NHAP_CU)), \
-			um.patch.object(vtd.frappe.db, "get_value", lambda *a, **k: "TV", create=True), \
-			um.patch.object(vtd.frappe.db, "commit", lambda *a, **k: None, create=True), \
-			um.patch.object(vtd.frappe, "new_doc", lambda dt_: _Mr(), create=True), \
-			um.patch.object(vtd.frappe, "log_error", lambda *a, **k: loi.append(a), create=True), \
-			um.patch.object(vtd.frappe, "get_traceback", lambda: __import__("traceback").format_exc(), create=True), \
-			um.patch.object(vtd, "_lam_mot_lan", lambda k: False), \
-			um.patch.object(vtd, "_danh_dau", lambda k: None), \
-			um.patch.object(vtd, "_chua_bao", lambda k: False):
-		vtd.lam_ycmh_tu_dong({"gio": "06:00", "nguong": 3, "du": 7}, _gio(6, 5))
-	la("soạn không lỗi", [x[0][-300:] for x in loi], [])
-	la("phiếu mới mang dấu máy soạn", tao.get("vgb_may_soan"), 1)
 	f = vtd.TRUONG_MOI["Material Request"][0]
 	la("ô dấu có neo, chỉ đọc, không chép khi nhân bản", (f["fieldname"], bool(f.get("insert_after")), f.get("read_only"), f.get("no_copy")),
 		("vgb_may_soan", True, 1, 1))

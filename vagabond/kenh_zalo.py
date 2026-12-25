@@ -83,7 +83,7 @@ TIN = {
 	# v930 (anh Việt chốt 21/12/2026, #892 #894 #895): Hồ sơ thanh toán trên app báo đúng người giữ ở
 	# mọi bước (tin_ho_so_tt.py), gửi Zalo riêng đích danh (nguoi_giu.py), link mở đúng hồ sơ.
 	"bgd_hstt_cho_duyet": ("Ban giám đốc", "Hồ sơ thanh toán chờ giám đốc duyệt",
-		"Kế toán đã kiểm hồ sơ thanh toán, chờ giám đốc duyệt. Gửi người có vai duyệt giám đốc.", "viec", "cong_no"),
+		"Mỗi ngày 17:00 một tin gộp hồ sơ chờ duyệt. Hồ sơ đã duyệt mà đổi tài khoản nhận thì báo ngay.", "viec", "cong_no"),
 	# v949 (anh Việt 22/12/2026): bao bì, video Marketing đã duyệt, chờ giám đốc duyệt cuối.
 	"bgd_brief_cho_duyet": ("Ban giám đốc", "Thiết kế chờ giám đốc duyệt",
 		"Marketing đã duyệt bản thiết kế bao bì hoặc video, chờ giám đốc duyệt cuối.", "viec", "don_web"),
@@ -392,8 +392,6 @@ TIN = {
 		"00:15 (sửa được): máy gửi phiếu chuyển nguyên liệu từ Kho tổng 307 sang kho bếp.", "viec", "kho"),
 	"kho_chuyen_nvl_chua_soan": ("Kho", "Phiếu chuyển nguyên liệu quá giờ chưa soạn",
 		"Quá 05:00 (sửa được) phiếu chuyển nguyên liệu máy gửi hôm nay chưa chuyển hàng.", "viec", "kho"),
-	"kho_ycmh_may_soan": ("Kho", "Yêu cầu mua máy soạn cho hàng sắp hết",
-		"06:00 (sửa được): món còn đủ dùng dưới 3 ngày, máy soạn nháp yêu cầu mua; 10:00 còn nháp thì nhắc.", "viec", "kho"),
 	"kho_lo_sap_het_han": ("Kho", "Lô sắp hết hạn trong 3 ngày (07:00)",
 		"07:00 mỗi sáng, một tin mỗi kho: lô còn tồn mà hết hạn trong 3 ngày.", "viec", "kho"),
 	"kho_ton_duoi_muc": ("Kho", "Tồn kho dưới mức tối thiểu (07:00)",
@@ -535,6 +533,7 @@ DIEU_KIEN = {
 	# v930: hồ sơ thanh toán đã sang bước khác thì bỏ tin của bước cũ.
 	"hstt_cho_ke_toan": "vagabond.tin_ho_so_tt.con_cho_ke_toan",
 	"hstt_cho_giam_doc": "vagabond.tin_ho_so_tt.con_cho_giam_doc",
+	"hstt_con_cho_gd": "vagabond.tin_ho_so_tt.con_ho_so_cho_gd",
 	"hstt_da_duyet": "vagabond.tin_ho_so_tt.con_da_duyet",
 	"hstt_tu_choi": "vagabond.tin_ho_so_tt.con_tu_choi",
 	"hstt_thu_chua_gui": "vagabond.tin_ho_so_tt.con_thu_chua_gui",

@@ -382,7 +382,11 @@ doc_events = {
 	# `dong_bo_don_mua_theo_duyet` de biet ca that ngay 27/08/2026.
 	"Purchase Order": {
 		"before_validate": ["vagabond.duyet_ycmh.dong_bo_don_mua_theo_duyet",
-			"vagabond.thue_don_mua.theo_mau_dau_phieu"],
+			"vagabond.thue_don_mua.theo_mau_dau_phieu",
+			# v1035: dòng 0 đ điền giá lần mua trước. Đứng SAU hai hàm trên vì
+			# chúng còn bỏ bớt dòng (gia_don_mua.py).
+			"vagabond.gia_don_mua.dien_gia_trong"],
+		"on_update": "vagabond.gia_don_mua.ghi_vet",
 		"validate": [
 			"vagabond.duyet_ycmh.chan_don_mua_trai_duyet",
 			# v930: món hàng cân (trái cây giao theo thùng nặng khác nhau)
@@ -1160,6 +1164,9 @@ doc_events["Payment Entry"]["before_validate"] = ([_cu_bo_sk] if isinstance(_cu_
 # v729 (Codex #670 vòng 3): huỷ phiếu nạp lập từ sao kê thì trừ lại phiếu thanh toán hợp đồng.
 _cu_huy_pe = doc_events.setdefault("Payment Entry", {}).get("on_cancel", [])
 doc_events["Payment Entry"]["on_cancel"] = ([_cu_huy_pe] if isinstance(_cu_huy_pe, str) else list(_cu_huy_pe)) + ["vagabond.sao_ke_duyet.khi_huy_phieu_nap"]
+# v1019: ghi sổ phiếu nạp gắn phiếu thanh toán hợp đồng (sao kê, đơn event) thì cộng tiền vào phiếu đó.
+_cu_ghi_pe = doc_events["Payment Entry"].get("on_submit", [])
+doc_events["Payment Entry"]["on_submit"] = ([_cu_ghi_pe] if isinstance(_cu_ghi_pe, str) else list(_cu_ghi_pe)) + ["vagabond.sao_ke_duyet.khi_ghi_so_phieu_nap"]
 
 # Frappe khóa phiếu trước validate, nên phải xin khóa BT ở biên Document.
 extend_doctype_class = {dt: ["vagabond.bo_sao_ke_document.KhoaBoSaoKe"] for dt in (
@@ -1558,3 +1565,6 @@ scheduler_events.setdefault("cron", {}).setdefault("20 8 * * *", []).append("vag
 
 # v956 Tìm khách sỉ: 08:20 mỗi người một tin gom quán tới hẹn liên hệ.
 scheduler_events.setdefault("cron", {}).setdefault("20 8 * * *", []).append("vagabond.tim_khach_si.nhac_hen")
+
+# v1035: 17:00 một tin gộp hồ sơ thanh toán chờ giám đốc, thay cho mỗi hồ sơ một tin (anh Việt 24/12/2026).
+scheduler_events.setdefault("cron", {}).setdefault("0 17 * * *", []).append("vagabond.tin_ho_so_tt.tin_gop_giam_doc")

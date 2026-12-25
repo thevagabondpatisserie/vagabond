@@ -272,6 +272,7 @@ from vagabond.khung.kiem_that import thu_lich_ky_964  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tim_khach_si_956  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_giam_gia_app_958  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_don_event_930  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_don_event_1019  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_ban_dong_hanh_874  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_dao_tao_896  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_kho_nhan_chuyen_838  # noqa: F401,E402
@@ -301,9 +302,11 @@ from vagabond.khung.kiem_that import thu_quy_tac_ma_1004  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_bao_bi_1013  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_hang_duoc_mua_1017  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tu_chuyen_nvl_1026  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_ton_toi_thieu_1019  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_ten_btp_994  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_btp_thanh_pham_1009  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tim_mon_1014  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_bao_bi_sx_1015  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_thue_ky_hieu_1020  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_chuc_danh_997  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_may_lam_thay_1035  # noqa: F401,E402
