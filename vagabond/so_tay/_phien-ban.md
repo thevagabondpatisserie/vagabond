@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1058
+- Bật thông báo trên điện thoại
+- Chat tư vấn khách: báo Sales khi khách nhắn, gửi lại tin hỏng, tự xếp loại
+- Chat tư vấn khách: công ty hay xuất hoá đơn của khách
+
 ## v1053
 - Không đổi thao tác: mở trang chủ, số trên chuông và số ở ô Việc cần làm lấy chung một lượt nên máy chủ nhẹ hơn; tìm hoá đơn theo mã đơn và mã tham chiếu nhanh hơn
 

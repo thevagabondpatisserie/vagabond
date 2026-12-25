@@ -56,7 +56,7 @@ function duLieu() {
     ht: { kenh: 'facebook', ten_kenh: 'Facebook', ten_kenh_khach: 'Chị Thử', khach: '', nguon: 'Facebook' },
     p: JSON.parse(JSON.stringify(may.p)), ma: 'DHT-1', trang_thai: 'Nháp', tong: {},
     cua_hang: [{ ma: 'D1', nhan: 'Pickup tại 9TCV', ngan: '9TCV', dia_chi: '9 Đường Thử' }], khung_gio: ['9:00 - 11:00', '14:00 - 16:00'], sales: [], da_len: [], diem_club: 0,
-    thanh_toan: [{ ma: 'chuyen_khoan', ten: 'Chuyển khoản', dung: 1, giai_thich: 'QR' }]
+    cong_ty: may.cong_ty || [], thanh_toan: [{ ma: 'chuyen_khoan', ten: 'Chuyển khoản', dung: 1, giai_thich: 'QR' }]
   };
 }
 
@@ -99,7 +99,7 @@ var ctx = {
 ctx.vgbODangGo = function () { return null; }; ctx.vgbVeGiuO = function (g, html) { g.innerHTML = html; return false; };
 vm.createContext(ctx);
 vm.runInContext(dongVar('HTK_S2') + dongVar('HTK_SUA') + dongVar('HTK_O_DOI') + dongVar('HTK_LAP_LAI') + dongVar('HTK_DAU') + khoiNhap() + ['htkLuuNhap', 'htkLapLai', 'htkGopDau', 'htkDatDiaChi', 'htkVeKhach', 'htkChanNut', 'htkTaoDon', 'htkTaoDonLai', 'htkVeDon', 'htkVeTong',
-  'htkTenCh', 'htkOThieu', 'htkOCua', 'htkOTim', 'htkDanhDau', 'htkGhepAi', 'htkBoAi', 'htkGoiYMon', 'htkGiaMon', 'htkLaDiaNia', 'htkDatDiaNia', 'htkDiaNia', 'htkThemMonGoiY', 'htkLocGoiY', 'htkSalesChon', 'htkKhoaNhap', 'htkSao', 'htkThayP', 'htkGop3', 'htkGiuTro', 'htkSuaTay', 'htkBoSua', 'htkDoiAi', 'htkApDoi', 'htkApTuDien', 'htkFormDiaChi', 'htkNapHt', 'htkLuotNgang'].map(cat).join('\n') +
+  'htkLayCongTy', 'htkTenCh', 'htkOThieu', 'htkOCua', 'htkOTim', 'htkDanhDau', 'htkGhepAi', 'htkBoAi', 'htkGoiYMon', 'htkGiaMon', 'htkLaDiaNia', 'htkDatDiaNia', 'htkDiaNia', 'htkThemMonGoiY', 'htkLocGoiY', 'htkSalesChon', 'htkKhoaNhap', 'htkSao', 'htkThayP', 'htkGop3', 'htkGiuTro', 'htkSuaTay', 'htkBoSua', 'htkDoiAi', 'htkApDoi', 'htkApTuDien', 'htkFormDiaChi', 'htkNapHt', 'htkLuotNgang'].map(cat).join('\n') +
   '\nthis.htkVeKhach = htkVeKhach; this.htkFormDiaChi = htkFormDiaChi; this.htkOTim = htkOTim; this.htkNapHt = htkNapHt; this.htkLuotNgang = htkLuotNgang;', ctx);
 
 async function xa() { for (var i = 0; i < 6; i++) await new Promise(function (r) { setImmediate(r); }); }
@@ -236,8 +236,33 @@ async function chiTietCu() {
   return { go_tiep: r1, khong_phuong: { phuong: p.phuong, tinh: p.tinh, lat: p.lat } };
 }
 
+/* v1058 (anh Việt 25/12/2026): bật Xuất hoá đơn VAT thì điền công ty khách hay dùng; đã có mã số thuế thì giữ;
+   khách có nhiều công ty thì Sales bấm đổi được. */
+async function congTyVat() {
+  var A = { mst: '0100000001', ten_cty: 'Công ty A', dia_chi: '1 Đường Thử', email: 'a@thu.example' }, B = { mst: '0100000002', ten_cty: 'Công ty B', dia_chi: '2 Đường Thử', email: '' };
+  async function mo(them, ds) {
+    hen = []; vm.runInContext('HTK_NHAP = null', ctx);   /* mỗi lượt một nháp mới, không mở lại nháp lượt trước */ may.cong_ty = ds;
+    may.p = Object.assign({ ten: 'Chị Thử', sdt: '0900000001', dia_chi: '', mon: [], tai_quay: 1, nguoi_nhan_la_nguoi_dat: 1, cua_hang: 'D1', vat: 0 }, them);
+    thieuMay = { tong: {}, loi: [], thieu: [], o_thieu: [] };
+    var el = tl.createElement('div'); tl.body.appendChild(el);
+    await ctx.htkVeKhach(el, 'A', 1, { chan: 1 }); await xa();
+    var kb = el.querySelector('.hk-kb');
+    kb.querySelector('[data-ct="vat"]').onclick(); await xa();
+    return kb;
+  }
+  function doc(kb) { return ['mst', 'ten_cty', 'dia_chi_cty', 'email_hd'].map(function (k) { return kb.querySelector('[data-o="' + k + '"]').value; }).concat(kb.querySelectorAll('[data-laycty]').length); }
+  var kb = await mo({}, [A, B]), ra = { bat: doc(kb) };
+  kb.querySelector('[data-laycty="1"]').onclick(); await xa(); ra.doi = doc(kb);
+  ra.mot = doc(await mo({}, [A]));
+  ra.giu = doc(await mo({ mst: '0100000009', ten_cty: 'Công ty khác' }, [A]));
+  ra.khong_co = doc(await mo({}, []));
+  may.cong_ty = []; vm.runInContext('HTK_NHAP = null', ctx);
+  return ra;
+}
+
 (async function () {
   var kq = await theTaoDon();
+  kq.cong_ty_vat = await congTyVat();
   var dc = await oDiaChi();
   kq.goi_y = dc.goi_y; kq.sua_bo_toa = dc.sua_bo_toa; kq.chu_vi_tri = dc.chu_vi_tri;
   kq.tin_moi = await tinMoi();

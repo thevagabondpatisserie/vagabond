@@ -246,7 +246,7 @@ def mo_tao_don(ht=None):
 
 
 def _the_tao_don(ht):
-	from vagabond import pickup, tang_qua_don
+	from vagabond import cong_ty_khach, pickup, tang_qua_don
 
 	h = _ht(ht, ["name", "kenh", "khach", "sdt", "ten_hien", "ten_kenh_khach", "nguon_qc", "sales", "anh_dai_dien"])
 	if ht and not h:
@@ -303,6 +303,7 @@ def _the_tao_don(ht):
 		"da_len": da_len, "ht": {"kenh": h.kenh or "", "ten_kenh": t.TEN_KENH[h.kenh] if ht else "", "khach": h.khach or "",
 			"ten_kenh_khach": h.ten_kenh_khach or "", "anh": h.anh_dai_dien or "", "nguon": nguon_chu(h)},
 		"so_dia_chi": so_dia_chi_cua(h.khach) if h.khach else [],
+		"cong_ty": cong_ty_khach.cua(h.khach),
 		"cua_hang": pickup.ds(), "khung_gio": list(tang_qua_don.KHUNG_GIO),
 		"thanh_toan": [{"ma": a, "ten": b, "giai_thich": g, "dung": 1 if a != "the" or erp else 0} for a, b, g in t.THANH_TOAN],
 		"sales": hop_thu.ds_sales(), "diem_club": diem, "erp": erp, "ai": _co_ai() if ht else 0,
@@ -1065,6 +1066,12 @@ def _gan_don(d, ht, p, pid, did, phieu_dat=None, chu_noi_bo=None):
 		_ghi_so_dia_chi(h.get("khach") or (None if ht else d.khach), p)
 	except Exception:
 		frappe.log_error(title="Chat tư vấn khách: chưa ghi được sổ địa chỉ", message=frappe.get_traceback())
+	try:
+		from vagabond import cong_ty_khach
+
+		cong_ty_khach.ghi_tu_don(h.get("khach") or (None if ht else d.khach), p)
+	except Exception:
+		frappe.log_error(title="Chat tư vấn khách: chưa ghi được công ty xuất hoá đơn", message=frappe.get_traceback())
 	_ghi_noi_bo(ht, chu_noi_bo or "Đã lên đơn %s %s, khách cần trả %s đ." % (did, "trong ERP" if phieu_dat or cua_don.la_ma(did) else "trên Pancake",
 		"{:,}".format(int(d.tong or 0)).replace(",", ".")))
 	# v757: tin Xác nhận đơn (nếu bật) gửi trong việc nền sau khi lượt này ghi xong.

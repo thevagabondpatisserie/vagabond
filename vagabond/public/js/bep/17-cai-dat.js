@@ -2983,10 +2983,25 @@ hỏi MỘT lần, bấm Chặn là chặn vĩnh viễn và phải vào phần c
 duyệt tìm từng mục mới mở lại được. Nên chỉ hỏi khi người ta chủ động bấm,
 hoặc khi đã thêm app ra màn hình chính - tức là đã tỏ ý dùng lâu dài. */
 
+/* THUẦN: thẻ công tắc thông báo Chat khách. Không có vai Sales thì không vẽ gì. */
+function tbChatKhach(ck) {
+  if (!ck || !ck.la_sales) return '';
+  return '<div class="sec">Loại thông báo</div><div class="card" style="padding:12px 15px">' +
+    '<div style="display:flex;flex-direction:row;gap:12px;align-items:center;min-height:44px">' +
+    '<span style="flex:1;min-width:0"><span style="display:block;font-size:16px;font-weight:700;color:var(--ui-ink,#101828)">Chat khách</span>' +
+    '<span style="display:block;font-size:14px;color:var(--ui-text-2,#475467);line-height:1.5;margin-top:2px">Khách chờ quá ' + (+ck.cho_phut) +
+    ' phút chưa ai trả lời thì báo gộp một lần, cách nhau ít nhất ' + (+ck.gian_phut) + ' phút, từ ' + (+ck.gio_tu) + ' giờ tới ' + (+ck.gio_den) +
+    ' giờ. Tắt ở đây thì các thông báo khác vẫn nhận.</span></span>' +
+    crmCongTac('id="tbChatKhach" aria-label="Nhận thông báo Chat khách"', !!ck.bat) + '</div></div>';
+}
+
 async function scrThongBao() {
   frame('Thông báo trên điện thoại', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc...</div></div>');
   var t = {};
   try { t = await api('vagabond.thong_bao.tinh_hinh', {}); } catch (e) { t = {}; }
+  /* v1058: công tắc riêng cho thông báo Chat khách, chỉ người có vai Sales thấy. */
+  var ck = {};
+  try { ck = await api('vagabond.chuong_chat.cua_toi', {}); } catch (e) { ck = {}; }
 
   var daCai = pwaDaCaiRaManHinh();
   var quyen = ('Notification' in window) ? Notification.permission : 'khong_ho_tro';
@@ -3022,7 +3037,7 @@ async function scrThongBao() {
     '<div style="padding:12px 12px 4px">' +
     '<button class="btn" id="tbBat" style="margin:0;width:100%">🔔 Bật thông báo trên máy này</button>' +
     '<button class="btn gh" id="tbThu" style="margin:8px 0 0;width:100%">Thử một tin, xem có rung không</button>' +
-    '</div>' +
+    '</div>' + tbChatKhach(ck) +
     '<div style="text-align:center;color:#a0a6b4;font-size:11.5px;padding:8px 16px 4px;line-height:1.6">' +
     'Thông báo bắn cho người phải xử lý ở bước kế tiếp, theo chức vụ chứ không theo tên. ' +
     'Ai nghỉ phép thì người cùng chức vụ vẫn nhận được.</div>';
@@ -3044,6 +3059,20 @@ async function scrThongBao() {
     }[r] || 'Chưa rõ kết quả, vui lòng thử lại.';
     baoTin(noi, r === 'xong' ? 'Đã bật thông báo' : 'Chưa bật được');
     if (r === 'xong') go(scrThongBao, true);
+  };
+  var oCk = document.getElementById('tbChatKhach');
+  if (oCk) oCk.onclick = async function () {
+    var muon = oCk.getAttribute('aria-checked') === 'true' ? 0 : 1;
+    oCk.disabled = true;
+    crmDatCongTac(oCk, !!muon);
+    try {
+      await api('vagabond.chuong_chat.dat', { bat: muon });
+      toast(muon ? 'Đã bật thông báo Chat khách.' : 'Đã tắt thông báo Chat khách. Các thông báo khác vẫn nhận.', 3500);
+    } catch (e) {
+      crmDatCongTac(oCk, !muon);
+      toast((e && e.message) || 'Chưa lưu được, vui lòng thử lại.', 4000);
+    }
+    oCk.disabled = false;
   };
   document.getElementById('tbThu').onclick = async function () {
     busy(true);

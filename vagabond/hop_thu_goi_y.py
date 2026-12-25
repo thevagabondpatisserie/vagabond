@@ -216,7 +216,8 @@ def doi_loai(ht=None, loai=None):
 		cap = {"loai_chat": loai, "loai_chat_tay": 1}
 	else:
 		gy = G.doc_luu(r[0][0])
-		cap = {"loai_chat": gy.get("loai") or "", "loai_chat_tay": 0}
+		# v1058: trợ lý đang tắt thì "Bỏ xếp loại" là bỏ thật, không quay về loại trợ lý đoán từ trước khi tắt.
+		cap = {"loai_chat": (gy.get("loai") or "") if bat(hop_thu.cd()) else "", "loai_chat_tay": 0}
 	frappe.db.set_value(hop_thu.DT_HT, ht, cap, update_modified=False)
 	frappe.db.commit()
 	return {"ok": 1, "loai": cap["loai_chat"], "tay": cap["loai_chat_tay"]}
