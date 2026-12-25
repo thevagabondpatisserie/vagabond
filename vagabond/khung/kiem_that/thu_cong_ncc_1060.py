@@ -196,6 +196,14 @@ def _tra_loi():
 	_nho(a)
 
 
+def _ghi_so_unc(pe, so):
+	"""Phiếu chi qua ngân hàng phải có uỷ nhiệm chi đính kèm mới ghi sổ được."""
+	pe.reference_no, pe.reference_date = so, nowdate()
+	_luu(pe)
+	_luu(frappe.get_doc({"doctype": "File", "file_name": "UNC-%s.txt" % so, "content": "UNC thu " + so, "is_private": 1, "attached_to_doctype": "Payment Entry", "attached_to_name": pe.name}))
+	pe.submit()
+
+
 @ca("v1060 thật: mục Thanh toán khớp sổ cái và số còn lại từng hoá đơn, từng lần trả hiện đúng tiền")
 def _thanh_toan():
 	from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
@@ -205,11 +213,7 @@ def _thanh_toan():
 	_don(a)
 	h1, h2 = _hoa_don_mua(5000000, a), _hoa_don_mua(2000000, a)
 	pe = get_payment_entry("Purchase Invoice", h1.name, party_amount=3000000, bank_account=frappe.db.get_value("Bank Account", _tk_ngan_hang(h1.company), "account"))
-	pe.reference_no, pe.reference_date = "KT1060", nowdate()
-	_luu(pe)
-	f = _luu(frappe.get_doc({"doctype": "File", "file_name": "UNC-1060.txt", "content": "UNC thu", "is_private": 1, "attached_to_doctype": "Payment Entry", "attached_to_name": pe.name}))
-	dung("có tệp uỷ nhiệm chi", f.name)
-	pe.submit()
+	_ghi_so_unc(pe, "KT1060")
 	# Hoá đơn 100 USD, công nợ theo dõi VND, đã trả một triệu: cả tổng, đã trả, còn lại đều phải là VND.
 	h3 = frappe.copy_doc(h1)
 	h3.update({"currency": "USD", "conversion_rate": 25000, "bill_no": "KT1060-USD-" + frappe.generate_hash(length=6), "payment_schedule": [], "disable_rounded_total": 1})
@@ -218,8 +222,7 @@ def _thanh_toan():
 	h3.reload()
 	la("nền ca: tờ USD, nợ ghi VND", (h3.currency, h3.party_account_currency, flt(h3.outstanding_amount)), ("USD", "VND", flt(h3.base_grand_total)))
 	pe3 = get_payment_entry("Purchase Invoice", h3.name, party_amount=1000000, bank_account=pe.paid_from)
-	pe3.reference_no, pe3.reference_date = "KT1060-USD", nowdate()
-	_luu(pe3).submit()
+	_ghi_so_unc(pe3, "KT1060-USD")
 	with _ngoai() as (thu, _tin):
 		k = _goi(cm.thanh_toan, ma=_dang_nhap(thu, e)[a])
 	_nho(a)
