@@ -26,6 +26,7 @@ import frappe
 from frappe.utils import cint, flt, nowdate
 
 from vagabond import kho_sap
+from vagabond.thue_ban_ra import TRUONG_GOC
 
 EPS = 0.0001
 O_TU_DON = "vgb_du_tu_don"
@@ -140,10 +141,11 @@ def soan_don(don_goc, phan, phieu):
 		hsd.append(p.get("hsd") or "")
 	for t in goc.get("taxes") or []:
 		# Khoản tiền cố định (phí giao) là của cả chuyến, đơn gốc đã mang; chỉ chép thuế
-		# tính theo phần trăm tiền hàng.
+		# tính theo phần trăm tiền hàng. Mang cả mức gốc (v1054): đơn cần hàng năm sau là
+		# 10% gốc 8%, hàng tới sớm trong tháng 12 thì phần dư phải trở lại 8%.
 		if t.charge_type == "On Net Total":
 			po.append("taxes", {o: t.get(o) for o in ("category", "add_deduct_tax", "charge_type", "account_head",
-				"description", "rate", "cost_center", "included_in_print_rate") if t.get(o) is not None})
+				"description", "rate", TRUONG_GOC, "cost_center", "included_in_print_rate") if t.get(o) is not None})
 	po.flags.vgb_dan_xong = tuple(r.item_code for r in po.items)
 	po.flags.ignore_permissions = True
 	po.insert()

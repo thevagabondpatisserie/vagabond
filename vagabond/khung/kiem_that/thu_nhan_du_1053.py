@@ -270,3 +270,33 @@ def _ban_va():
 	la("đúng nhóm, đúng tin", co, [{"tm_hang_giao_du", "tm_lech_phieu_giao"}, {"kho_tra_hang_du"}, set()])
 	la("nhóm thật giữ nguyên", {r.name: r.tin_nhan for r in goc("Vagabond Kenh Zalo", filters=dict(loc, name=["not in", ten]),
 		fields=["name", "tin_nhan"], limit_page_length=0)}, that)
+
+
+@ca("v1056 thật: đơn cần hàng sau hạn 8% tính 10%, hàng tới sớm trong hạn mà giao dư thì đơn phần dư trở lại 8%; qua hạn mới duyệt thì 10%")
+def _thue_phan_du():
+	from frappe.utils import getdate
+
+	from vagabond.khung.kiem_that.thu_bao_bi_1013 import _the_gioi
+	from vagabond.khung.kiem_that.thu_thue_ky_hieu_1020 import _han
+	from vagabond.khung.kiem_that.thu_thue_mua_1054 import _dung as _mon_thue, _po, _so
+
+	w = _the_gioi()
+	mon = _mon_thue(w, None)
+	with _han(getdate(add_days(today(), 1))), _dung_sai():
+		po = _po(w, mon, add_days(today(), 5), dat=today())
+		po.submit()
+		la("đơn gốc 10%", _so(po), (100000, 10000, 110000, 1))
+		r = khong_nem("nhận 3 trên 1", lambda: nhan_hang.tao_phieu(po.name, json.dumps([{"dong": po.items[0].name, "sl": 3, "pg": 3}])))
+		if not r:
+			return
+		nen._DA_TAO += [("Purchase Receipt", r["phieu"])] + [("Purchase Order", x) for x in r["don_du"]]
+		la("phiếu nhập trong hạn 8%", _so(frappe.get_doc("Purchase Receipt", r["phieu"])), (100000, 8000, 108000, 0))
+		du = frappe.get_doc("Purchase Order", r["don_du"][0])
+		la("đơn phần dư trong hạn 8%", _so(du), (200000, 16000, 216000, 0))
+		la("chữ dòng thuế", [(t.description, flt(t.rate)) for t in du.taxes], [("VAT 8%", 8.0)])
+	with _han(getdate(add_days(today(), -1))), _dung_sai():
+		k = khong_nem("Thu mua duyệt sau hạn", lambda: nhan_du.duyet(du.name))
+		if not k:
+			return
+		nen._DA_TAO.append(("Purchase Receipt", k["phieu"]))
+		la("phiếu nhập phần dư 10%", _so(frappe.get_doc("Purchase Receipt", k["phieu"])), (200000, 20000, 220000, 1))
