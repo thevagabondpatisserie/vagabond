@@ -13,6 +13,7 @@ import frappe
 from frappe.utils import today
 
 from vagabond import bang_ns
+from vagabond import cham_cong as cc
 from vagabond import de_nghi_chi as dc
 from vagabond import luong_ky as lk
 from vagabond import tep_dinh_kem as td
@@ -141,9 +142,16 @@ def _nen():
 
 @contextlib.contextmanager
 def _ky(nv, hom_nay="2001-03-20"):
-	goc, goc_tep = bang_ns.du_lieu, lk.du_lieu_tep
+	"""Kỳ lương riêng của ca. Mã tháng phải là yyyy-mm nên không gắn hậu tố được: hai tháng giả phải còn trống
+	hoàn toàn trước lần ghi đầu tiên, có sẵn thì dừng ca ngay. Mọi nguồn số liệu chỉ đọc người của ca."""
+	for dt in (cc.DT_KY, lk.DT_CHOT, lk.DT):
+		co = frappe.get_all(dt, filters={"thang": ["in", ["2001-03", "2001-04"]]}, pluck="name")
+		if co:
+			raise AssertionError("Tháng giả của ca đã có bản ghi %s: %s" % (dt, co))
+	goc, goc_tep, goc_thuong = bang_ns.du_lieu, lk.du_lieu_tep, tt.cua_thang
 	with patch.object(bang_ns, "du_lieu", lambda t, *a, **k: goc(t, **dict(k, chi_ma=[], chi_nv=nv))), \
 			patch.object(lk, "du_lieu_tep", lambda t, *a, **k: goc_tep(t, chi_ma=[], chi_nv=nv)), \
+			patch.object(tt, "cua_thang", lambda t, chi_nv=None, khoa=False: goc_thuong(t, nv, khoa)), \
 			patch.object(tt, "nowdate", lambda: hom_nay):
 		yield
 
