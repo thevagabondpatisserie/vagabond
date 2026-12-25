@@ -20,10 +20,14 @@ Ngày 25/12/2026. Tài liệu bàn, chưa có mã. Tên, mã, số trong tài li
 ### Đề xuất
 - A1. Một hàm máy chủ `thue_hien(doc)` trả về nhãn thuế suất, tiền thuế, trạng thái. Danh sách, chi tiết, bản in, bước soạn từ báo giá cùng đọc hàm này.
 - A2. Các lựa chọn: `10%`, `8%`, `5%`, `0%`, `Không chịu thuế (KCT)`. KCT và 0% là hai lựa chọn riêng, tiền thuế đều là 0 đ.
-- A3. Trạng thái thứ sáu `Chưa chọn thuế suất`, tô vàng, cho đơn không có mẫu và không có tiền thuế. Hệ thống không tự suy ra KCT từ số 0. Không chặn lưu nháp.
-- A4. Báo giá không ghi thuế thì để "Chưa chọn thuế suất" cho Thu mua chọn. Nhà cung cấp là cá nhân hoặc có đánh dấu không chịu thuế thì gợi ý KCT, vẫn cần người xác nhận.
-- A5. Báo giá có nhiều thuế suất: mỗi món một thuế suất, phần tổng gom theo từng thuế suất. Một thuế suất thì chỉ hiện một ô cho cả đơn.
-- A6. Báo giá ghi "đã gồm thuế" thì tách ngược từ tổng, lệch làm tròn ghi rõ, không tự sửa đơn giá.
+- A3. Lựa chọn thuế lưu ở ô riêng `vgb_thue_chon` trên đơn mua: `chua-chon`, `10`, `8`, `5`, `0`, `kct`, `nhieu`. Không suy ra lựa chọn từ số tiền thuế hay từ mẫu đang gắn. `chua-chon` tô vàng, không chặn lưu nháp.
+- A3b. Đơn MỚI không có mẫu thì `AccountsController.set_taxes()` tự gắn mẫu mặc định 8%. Đơn soạn từ báo giá ở trạng thái `chua-chon` phải chặn bước này (lớp mở rộng của Purchase Order bỏ qua `set_taxes` khi ô là `chua-chon`), rồi ca bench lưu, đọc lại, lưu lần hai.
+- A4. Báo giá không ghi thuế thì để `chua-chon`. Nhà cung cấp là cá nhân hoặc có đánh dấu không chịu thuế thì gợi ý KCT, người dùng xác nhận.
+- A5. Một nơi quyết định chế độ, máy chủ ép lại mỗi lần lưu:
+  - một thuế suất, kể cả 0% và KCT: gắn mẫu đầu phiếu, bật `vgb_thue_theo_mau`, thuế riêng của món bị bỏ;
+  - nhiều thuế suất: tắt `vgb_thue_theo_mau`, bỏ mẫu đầu phiếu, lưu mẫu thuế trên từng dòng; món KCT trong đơn nhiều suất dùng mẫu thuế món KCT riêng;
+  - KCT và 0% dùng hai mẫu khác nhau. Mẫu "Không chịu thuế GTGT (0%)" hiện có đổi vai thành KCT, thêm mẫu 0%.
+- A6. Giá đã gồm thuế: giữ nguyên đơn giá báo giá, bật `included_in_print_rate`. Màn KHÔNG tự tính tổng riêng: gọi máy chủ dựng đơn bằng chính ERPNext rồi so `grand_total` và `rounded_total` với tổng trên báo giá. Lưu xong đọc lại và so lần nữa. Lệch thì hiện số lệch, không ghi "khớp".
 - A7. Thuế trên đơn mua là dự kiến. Hoá đơn của nhà cung cấp mới là căn cứ ghi sổ, đề xuất này không đổi đường ghi sổ. Đơn cũ đã xác nhận không bị sửa, chỉ đổi cách hiện.
 - A8. Thuế thu nhập cá nhân khấu trừ của cá nhân là việc khác, không gộp vào dòng thuế GTGT.
 
@@ -50,16 +54,20 @@ PNK-000002_anh-hang-nhan_nha-vuon-mau_3.jpg
 
 ### Đề xuất
 - B1. Một hàm thuần `ten_tep_chuan(ma, loai, doi_tac, stt, duoi)` và một bảng loại giấy.
-- B2. Điểm áp: mở rộng lớp `File` qua `extend_doctype_class`, đổi tên trong `set_file_name`, trước khi ghi đĩa. Chỉ áp cho doctype có trong bảng. Lỗi khi đặt tên thì giữ tên gốc và ghi Error Log, không bao giờ làm hỏng lượt tải.
-- B3. Giữ tên gốc ở ô riêng `vgb_ten_goc` để tra lại và cho các chỗ khớp theo tên tệp.
-- B4. Chứng từ chưa có mã lúc tải (cổng `nap_tam`, Hồ sơ thanh toán): lưu tên tạm, tới `gan_vao` mới đặt tên chính thức. Chỉ đổi tệp trên đĩa khi đúng một dòng File dùng đường dẫn đó và mọi ô giữ đường dẫn được cập nhật cùng lượt; không thì chỉ đổi `file_name`.
-- B5. KHÔNG đổi tên: thư điện tử nhận về (Communication), tệp hệ thống tự sinh đã có tên theo luật riêng (chấm công, bản tải từ m-invoice, bộ đối soát), Hồ sơ nhân sự, tệp nén của ngân hàng.
-- B6. Tệp công khai không được mang tên khách, tên đối tác hay mã chứng từ, và phải có đoạn ngẫu nhiên, vì tên theo quy ước là tên đoán được. Ảnh chứng từ đang ở dạng công khai (ảnh nhận hàng, nộp quỹ, chuyển kho) thì từ nay lưu riêng tư.
-- B7. Tệp cũ: không đổi trên đĩa, không sửa đường dẫn đã ghi vào chứng từ. Trên màn chỉ hiện tên đẹp tính từ cùng hàm B1.
-- B8. Nút "Tải cả bộ" ở Hồ sơ của đơn hàng: tệp nén theo mã đơn, bên trong dùng tên theo quy ước cho cả tệp cũ.
-- B9. Ca kiểm chốt: không còn nơi nào tự đặt tên tệp ngoài bảng; thêm chỗ tải mới mà chưa khai loại giấy thì đỏ.
+- B2. Tách hai thứ: TÊN HỒ SƠ (tên người dùng nhìn thấy, tên khi tải về, tên trong bộ sao lưu) và TÊN TRÊN ĐĨA (đường dẫn). Quy ước áp cho tên hồ sơ, lưu ở ô riêng `vgb_ten_ho_so`. `file_name` và `file_url` giữ nguyên nên không làm hỏng chỗ nào đang đọc tên cũ.
+- B3. KHÔNG đổi tên trên đĩa của tệp đã lưu, kể cả lúc `gan_vao`: thao tác trên đĩa không lùi được cùng cơ sở dữ liệu.
+- B4. Tên hồ sơ đặt khi tệp được gắn vào chứng từ, bằng một bước chạy sau khi `File` được lưu hoặc được gắn. Nhờ vậy phủ cả Desk, `save_file`, sao chép đính kèm và tệp trùng nội dung. Hai dòng `File` chung một đường dẫn vẫn có hai tên hồ sơ theo hai chứng từ. Lỗi đặt tên thì giữ tên gốc, ghi Error Log, không làm hỏng lượt tải.
+- B5. Tên gốc vẫn còn ở `file_name`. Các chỗ đang khớp, chống trùng, dọn rác theo `file_name` (`DAU_TEP`, `DAU_BBTT`, `hoa_don_thu._dinh`, hậu tố `-NCC.pdf`, uỷ nhiệm chi theo lô) không phải đổi. Ca kiểm giữ nguyên hành vi các chỗ này.
+- B6. Mọi màn hiện, tải về và gửi đi đọc tên qua một hàm `ten_hien(file)`: có tên hồ sơ thì dùng, không thì tên gốc. Đường tải về trả tên hồ sơ và kiểm quyền đọc chứng từ. Hồ sơ nhân sự giữ luật tên đang có.
+- B7. Tệp cũ được đặt tên hồ sơ bằng một lượt chạy nền chia nhỏ, không đụng tệp trên đĩa.
+- B8. Sao lưu có hai loại, không trộn:
+  - bản sao lưu phục hồi của Frappe Cloud: giữ như cũ, dùng khi hỏng hệ thống;
+  - BỘ HỒ SƠ cho người đọc: tệp nén xếp thư mục theo năm, tháng, loại chứng từ, mã chứng từ, bên trong là tên hồ sơ, kèm bảng danh mục (mã, loại giấy, đối tác, tên hồ sơ, tên gốc). Tệp dùng cho hai đơn thì có mặt ở cả hai thư mục.
+- B9. Ảnh chứng từ đang công khai: việc riêng, làm sau. Phải gắn dòng `File` vào đúng chứng từ và ô trước (`vxUpAnh`, `nhan_hang.tao_phieu`), kiểm bằng tài khoản khác người tải, rồi mới chuyển riêng tư. Vì tên trên đĩa không đổi nên quy ước mới không làm đường dẫn công khai dễ đoán hơn hiện nay.
+- B10. Ca kiểm chốt: chỗ tải mới mà chưa khai loại giấy trong bảng B1 thì đỏ.
 
 ## Thứ tự làm
-1. Hàm tên tệp, hàm thuế, Hồ sơ của đơn hàng, soạn đơn từ báo giá.
-2. Các màn tải tệp còn lại, theo nhóm: kho, kế toán, bán hàng, bếp.
-3. Ảnh chứng từ công khai chuyển sang riêng tư cho tệp mới.
+1. Đơn mua: dòng thuế, soạn đơn từ báo giá, Hồ sơ của đơn hàng, hàm tên hồ sơ.
+2. Tên hồ sơ cho mọi màn còn lại và cho tệp cũ.
+3. Bộ hồ sơ sao lưu theo tháng.
+4. Ảnh chứng từ công khai chuyển sang riêng tư.
