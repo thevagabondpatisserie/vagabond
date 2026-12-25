@@ -242,7 +242,7 @@ def _to_huong_dan():
 	r = giay_bep.tep_in("huong_dan", json.dumps([ma]))
 	dung("tờ in mang mã, số công thức", ma in r["html"] and b.name in r["html"] and r["so_to"] == 1)
 
-	ten_moi = "Fresh thử, tươi thử " + tag
+	ten_moi = "Nguyên liệu đổi tên " + tag
 	frappe.db.set_value("Item", a, "item_name", ten_moi, update_modified=False)
 	frappe.clear_document_cache("BOM", b.name)
 	dung("đổi tên món thì tờ hướng dẫn in tên mới", ten_moi in giay_bep.tep_in("huong_dan", json.dumps([ma]))["html"])
