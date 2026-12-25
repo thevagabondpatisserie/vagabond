@@ -1163,9 +1163,7 @@ function bgDoc() {
       });
     ['so_luong', 'don_gia', 'chiet_khau', 'thue_pt'].forEach(function (f) {
       var v = g('dg_' + i + '_' + f);
-      if (v === undefined) return;
-      if (f === 'thue_pt' && vgbSo(v) !== Number(x.thue_pt)) x.thue_goc = 0;
-      x[f] = vgbSo(v);
+      if (v !== undefined) x[f] = vgbSo(v);
     });
   });
   (bgTay.dich_vu || []).forEach(function (x, i) {
