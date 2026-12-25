@@ -332,6 +332,9 @@ def kiem_dat_trung(cac_ma, bo_qua_don=None):
 def chan_dat_trung(doc, method=None):
 	"""Hook Purchase Order before_submit cho MỌI đường lập đơn: chỉ nhắc (thông báo cam), không chặn.
 	Lỗi đọc dữ liệu cũng không được làm ngã việc ghi sổ đơn mua."""
+	if (doc.get("vgb_du_tu_phieu") or "").strip():
+		# v1053: phần giao dư, hàng đã nằm trong kho, không phải lượt đặt mới.
+		return
 	cac_ma = [r.get("item_code") for r in (doc.get("items") or []) if r.get("item_code")]
 	if not cac_ma:
 		return

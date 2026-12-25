@@ -220,7 +220,7 @@ def _noi_vao_he():
 @ca("kho SAP: nhận hàng gọi xuống phép thuần chứ không tự tính lại")
 def _nhan_hang_goi():
 	n = _doc("vagabond/nhan_hang.py")
-	dung("dung sai đi qua phép thuần", "kho_sap.soat_nhan_thua(" in n)
+	dung("dung sai đi qua phép thuần", n.count("nhan_du.chia(") == 2 and "kho_sap.soat_nhan_thua(" in _doc("vagabond/nhan_du.py"))
 	dung("hạn dùng đi qua phép thuần", "kho_sap.soat_han_dung(" in n)
 	dung("bắt buộc hạn dùng đi qua phép thuần", "kho_sap.bat_buoc_han_dung(" in n)
 	dung("ngưỡng đọc từ Cài đặt", "kho_cai_dat.doc()" in n)

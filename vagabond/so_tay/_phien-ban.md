@@ -12,6 +12,19 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1053
+- Nhà cung cấp giao dư hoặc báo không giao nữa
+- Chụp phiếu giao hàng, máy điền sẵn số
+- Duyệt phần nhà cung cấp giao dư
+- Hoá đơn lệch hàng đã nhận: xem tin buổi sáng
+- Đối chiếu hoá đơn mua với phiếu nhập kho và ghi sổ
+Mới: Nhà cung cấp giao dư thì Kho gõ đúng số đếm được, không bị chặn. Phần dư máy soạn sẵn đơn và phiếu nhập, Thu mua bấm một nút. | Duyệt phần nhà cung cấp giao dư
+Mới: Chụp phiếu giao hàng, máy đọc và điền sẵn số từng món. | Chụp phiếu giao hàng, máy điền sẵn số
+Mới: Hoá đơn mua khớp với phiếu nhập thì máy tự nối, Kế toán chỉ kiểm rồi ghi sổ. | Đối chiếu hoá đơn mua với phiếu nhập kho và ghi sổ
+Sửa: Phiếu nhập kho cũ hơn 60 ngày vẫn hiện để nối với hoá đơn. | Đối chiếu hoá đơn mua với phiếu nhập kho và ghi sổ
+Việc Bếp / Kho: Đếm được bao nhiêu gõ bấy nhiêu. Phần dư máy báo chờ duyệt thì để riêng, chưa dùng. | Nhà cung cấp giao dư hoặc báo không giao nữa
+Việc Kế toán / Thu mua: Thu mua mở tin "Nhà cung cấp giao dư, chờ duyệt", bấm Nhập kho phần dư hoặc Trả nhà cung cấp. | Duyệt phần nhà cung cấp giao dư
+
 ## v1045
 - Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
 Mới: Huỷ phần chưa giao của đơn mua thì chọn luôn được Mua lại phần thiếu, món vào ngay Gom yêu cầu mua, khỏi lập phiếu xin mới. | Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
