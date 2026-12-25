@@ -31205,7 +31205,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1042';
+var APPVER = '1045';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -75719,7 +75719,31 @@ function hcKhoiSaoKe(d) {
     '<div style="font-size:13.5px;color:#92400e;line-height:1.5"><b>Chưa nối sao kê.</b> ' + (xong
       ? 'Lệnh chuyển trả còn hiện ở Sao kê quỹ tạm ứng.'
       : 'Chọn đủ các lệnh đã chuyển, máy ghi sổ luôn.') + '</div>' +
-    '<button class="btn" id="hcNoi" style="margin:9px 0 0">🏦 Nối sao kê</button></div>';
+    '<div style="font-size:13.5px;color:#4b5563;line-height:1.5;margin-top:4px">' + (d.tk_gd
+      ? 'Tiền ra từ <b>' + h(d.tk_gd.nhan) + '</b>'
+      : 'Lần đầu: bấm Nối sao kê, chọn tài khoản cá nhân Giám đốc đã chuyển tiền.') + '</div>' +
+    '<button class="btn" id="hcNoi" style="margin:9px 0 0">🏦 Nối sao kê</button>' +
+    (d.tk_gd ? '<button class="btn gh" id="hcDoiTk" style="margin:8px 0 0">Đổi tài khoản Giám đốc</button>' : '') + '</div>';
+}
+/* v1045: kế toán chọn TK ngân hàng cá nhân Giám đốc ngay trên phiếu, vì Cài đặt lõi chỉ quản trị
+   mở được. Có đúng một tài khoản thì hỏi xác nhận luôn, khỏi bày danh sách. */
+async function hcChonTkGd(d, xong) {
+  busy(true);
+  var ds;
+  try { ds = await api('vagabond.hoan_coc.cac_tk_gd', {}) || []; busy(false); }
+  catch (e) { busy(false); return baoTin(errMsg(e), 'Chưa đọc được tài khoản'); }
+  if (!ds.length) return baoTin('Chưa có tài khoản cá nhân nào nối SePay. Nhờ quản trị mở Cài đặt, SePay: nhận giao dịch ngân hàng để nối tài khoản cá nhân Giám đốc.', 'Chưa có tài khoản để chọn');
+  var chon = async function (t) {
+    if (!await confirmSheet('Tài khoản cá nhân Giám đốc', 'Dùng ' + t.nhan + (t.ten ? ' (' + t.ten + ')' : '') +
+      ' cho mọi phiếu hoàn cọc? Từ nay tiền ra từ tài khoản này đúng số tiền và mã phiếu thì máy tự ghi sổ hoàn cọc.', 'Dùng tài khoản này')) return;
+    busy(true);
+    try { d.tk_gd = await api('vagabond.hoan_coc.luu_tk_gd', { tk: t.ma }); busy(false); }
+    catch (e) { busy(false); return baoTin(errMsg(e), 'Chưa lưu được tài khoản'); }
+    return xong();
+  };
+  if (ds.length === 1 && !d.tk_gd) return chon(ds[0]);
+  sheet('Tài khoản cá nhân Giám đốc', ds.map(function (t) { return { value: t.ma, label: t.nhan, phu: t.ten, icon: '🏦' }; }),
+    d.tk_gd && d.tk_gd.ma, function (it) { return chon(ds.filter(function (t) { return t.ma === it.value; })[0]); }, ds.length > 7 ? 'tim' : false);
 }
 
 function hcChonSaoKe(d) {
@@ -75815,7 +75839,11 @@ async function scrPhieuHoanCoc() {
     go(scrPhieuHoanCoc, true);
   };
   var bNoi = document.getElementById('hcNoi');
-  if (bNoi) bNoi.onclick = function () { return hcChonSaoKe(d); };
+  if (bNoi) bNoi.onclick = function () {
+    return d.tk_gd ? hcChonSaoKe(d) : hcChonTkGd(d, function () { return hcChonSaoKe(d); });
+  };
+  var bDoi = document.getElementById('hcDoiTk');
+  if (bDoi) bDoi.onclick = function () { return hcChonTkGd(d, function () { toast('Đã đổi tài khoản.'); return go(scrPhieuHoanCoc, true); }); };
   var bBo = document.getElementById('hcBoNoi');
   if (bBo) bBo.onclick = async function () {
     if (!await confirmSheet('Bỏ nối sao kê', 'Trả các dòng này về sao kê để chọn lại? Chúng sẽ hiện lại ở Sao kê quỹ tạm ứng.' +

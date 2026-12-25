@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1045
+- Nối sao kê cho khoản hoàn cọc khách
+Mới: Kế toán chọn tài khoản cá nhân Giám đốc ngay trên Phiếu hoàn cọc, không cần vào Cài đặt. | Nối sao kê cho khoản hoàn cọc khách
+Việc Kế toán / Thu mua: Mở Phiếu hoàn cọc, bấm Nối sao kê, lần đầu chọn tài khoản cá nhân Giám đốc rồi chọn các lệnh đã chuyển. | Nối sao kê cho khoản hoàn cọc khách
+
 ## v1042
 - Không đổi thao tác: phiếu Thanh toán nội bộ chỉ đổi trạng thái bằng các nút Gửi duyệt, Duyệt, Trả lại, Huỷ như trước giờ; máy chặn việc tự đổi trạng thái hoặc số tiền sau khi gửi mà không qua các nút đó
 

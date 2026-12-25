@@ -23,7 +23,7 @@ from vagabond import doi_soat_sepay as dss
 from vagabond import ho_so_tt
 from vagabond import hoan_coc as hc
 from vagabond import tra_truoc_khach as tk
-from vagabond.khung.kiem_that.nen import _DA_TAO, ca, dung, khong_nem, la, mot_nha_cung_cap
+from vagabond.khung.kiem_that.nen import _DA_TAO, ca, dung, khong_nem, la, mot_nha_cung_cap, singles_rieng
 from vagabond.khung.kiem_that.thu_sepay_mb_247 import _giao_dich, _so_thu, _tai_khoan_ca_nhan
 from vagabond.khung.kiem_that.thu_tra_truoc_khach_607 import ANH, _don, _nap, _nen
 
@@ -279,3 +279,30 @@ def _noi_roi_ghi_so():
 @contextmanager
 def _tk_khac():
 	yield _tai_khoan_ca_nhan(_so_thu(), mot_nha_cung_cap())
+
+
+@ca("v1045 kế toán (không có quyền Cài đặt) chọn TK cá nhân Giám đốc trên phiếu: lưu được, đọc lại đúng; TK công ty, Sales bị chặn")
+def _ke_toan_chon_tk():
+	b, khac = _tai_khoan_ca_nhan(_so_thu(), mot_nha_cung_cap()), _tai_khoan_ca_nhan(_so_thu(), mot_nha_cung_cap())
+	chip = [{"ma": b.name, "nhan": "KT Giám đốc", "ten_day_du": "Ngân hàng kiểm thử"}]
+	goc = frappe.session.user
+
+	def nguoi(vai):
+		u = frappe.get_doc({"doctype": "User", "email": "kiem-1045-%s@example.invalid" % frappe.generate_hash(length=8).lower(),
+			"first_name": "Kiểm 1045", "send_welcome_email": 0, "roles": [{"role": vai}]}).insert(ignore_permissions=True)
+		_DA_TAO.append((u.doctype, u.name))
+		return u.name
+	kt, sales = nguoi("Accounts User"), nguoi("Sales User")
+	with singles_rieng("Vagabond Settings"), patch.object(dss, "nhan_tai_khoan", lambda: ({}, list(chip), [])):
+		try:
+			frappe.set_user(kt)
+			dung("kế toán không có quyền ghi Cài đặt", not frappe.has_permission("Vagabond Settings", "write"))
+			la("danh sách chỉ có TK cá nhân đã nối SePay", [t["ma"] for t in hc.cac_tk_gd()], [b.name])
+			khong_nem("kế toán lưu", lambda: hc.luu_tk_gd(b.name))
+			la("đọc lại đúng TK", (hc._tk_gd(), (hc._tk_gd_hien() or {}).get("ma")), ({b.name}, b.name))
+			_chan("TK chưa nối SePay", lambda: hc.luu_tk_gd(khac.name), "đã nối SePay")
+			frappe.set_user(sales)
+			_chan("Sales", lambda: hc.luu_tk_gd(b.name), "Chỉ kế toán")
+			la("bị chặn thì ô giữ nguyên", hc._tk_gd(), {b.name})
+		finally:
+			frappe.set_user(goc)
