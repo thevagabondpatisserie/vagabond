@@ -80,8 +80,8 @@ def _sales_viet_bai():
 
 	h = frappe.generate_hash(length=6)
 	ma = _mon_ban(h)
-	sales = _nguoi("kiem-941-sales@example.invalid", ["Sales User"])
-	web = _web_user("kiem-941-web@example.invalid")
+	sales = _nguoi("kiem-941-sales@example.test", ["Sales User"])
+	web = _web_user("kiem-941-web@example.test")
 	xep = []
 	p = _chung()
 	la("tài khoản web không vai: không tạo được app", at.duoc_tao(web), False)
@@ -142,10 +142,10 @@ def _quyen_nguon():
 
 	h = frappe.generate_hash(length=6)
 	ma = _mon_ban(h)
-	trong = _nguoi("kiem-941-trong@example.invalid", [])
-	hr = _nguoi("kiem-941-hr@example.invalid", ["HR User"])
-	kt = _nguoi("kiem-941-kt@example.invalid", ["Accounts User"])
-	kho = _nguoi("kiem-941-kho@example.invalid", ["Stock User"])
+	trong = _nguoi("kiem-941-trong@example.test", [])
+	hr = _nguoi("kiem-941-hr@example.test", ["HR User"])
+	kt = _nguoi("kiem-941-kt@example.test", ["Accounts User"])
+	kho = _nguoi("kiem-941-kho@example.test", ["Stock User"])
 	from vagabond import atelier as at
 	with _La(trong):
 		la("tài khoản không vai (Frappe xếp là tài khoản web): không tạo app, chỉ còn tìm web", (at.duoc_tao(), aa.cong_cu_duoc()), (False, ["web"]))
@@ -160,7 +160,7 @@ def _quyen_nguon():
 	with _La(hr):
 		la("vai khác không đọc Hoá đơn bán, không phải Sales: không có Doanh số", "doanh_so" in aa.cong_cu_duoc(),
 			bool(frappe.has_permission("Sales Invoice", "read", user=hr)))
-	sales = _nguoi("kiem-941-sales@example.invalid", ["Sales User"])
+	sales = _nguoi("kiem-941-sales@example.test", ["Sales User"])
 	tt0 = frappe.db.get_value("Territory", {}, "name")
 	if tt0:
 		up0 = frappe.get_doc({"doctype": "User Permission", "user": sales, "allow": "Territory", "for_value": tt0, "apply_to_all_doctypes": 1})
@@ -239,7 +239,7 @@ def _ban_va():
 	from vagabond.patches import v941_app_ai_moi_bo_phan as vp
 
 	that = frappe.db.count(at.DT_APP, {"loai": "app_ai", "phan_he": "thu_mua"})
-	tm = _nguoi("kiem-941-tm@example.invalid", ["Purchase User"])
+	tm = _nguoi("kiem-941-tm@example.test", ["Purchase User"])
 	p = _chung()
 	with _La(tm), p[0], p[1], p[2]:
 		x = aa.xem_truoc(cau="Tìm nguồn trái cây theo mùa giả trên mạng")

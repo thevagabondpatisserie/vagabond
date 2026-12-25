@@ -828,3 +828,4 @@ vagabond.patches.v1047_chi_muc_ma_pancake
 vagabond.patches.dong_bo_cau_truc #v1049
 vagabond.patches.dong_bo_cau_truc #v1050
 vagabond.patches.dong_bo_cau_truc #v1051
+vagabond.patches.dong_bo_cau_truc #v1052

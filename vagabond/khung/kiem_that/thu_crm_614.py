@@ -40,7 +40,7 @@ def _khach(i):
 
 
 def _sales():
-	u = frappe.get_doc({"doctype": "User", "email": "kt614-sales-%s@example.invalid" % frappe.generate_hash(length=8),
+	u = frappe.get_doc({"doctype": "User", "email": "kt614-sales-%s@example.test" % frappe.generate_hash(length=8),
 		"first_name": "Sales CRM 614", "enabled": 1, "send_welcome_email": 0,
 		"roles": [{"role": "Sales User"}]}).insert(ignore_permissions=True)
 	_DA_TAO.append((u.doctype, u.name))

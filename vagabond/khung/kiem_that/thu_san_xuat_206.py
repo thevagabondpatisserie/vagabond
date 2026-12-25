@@ -715,10 +715,12 @@ def _shelf_life_that():
 	b=frappe.get_doc(dict(doctype='Batch',item=ma,batch_id='KT489-S-'+uuid.uuid4().hex[:10],manufacturing_date=today()))
 	b.insert(); nen._DA_TAO.append(('Batch',b.name)); b.reload()
 	la('giữ tự tính lô mới khác API',str(b.expiry_date),str(add_days(today(),90)))
-	it.shelf_life_in_days=0; it.save()
+	# Item cũ trên site có thể đang để 0; ERPNext bản mới không cho lưu số 0 từ màn Item.
+	frappe.db.set_value('Item',ma,'shelf_life_in_days',0); frappe.clear_document_cache('Item',ma)
 	ten=_lo(ma,'KT489-NO-'+uuid.uuid4().hex[:10],None)
 	b=frappe.get_doc('Batch',ten); la('thiếu shelf life vẫn tạo',b.expiry_date,None)
-	it.shelf_life_in_days=90; it.save(); b.save(); b.reload()
+	frappe.db.set_value('Item',ma,'shelf_life_in_days',90); frappe.clear_document_cache('Item',ma)
+	b.save(); b.reload()
 	la('không suy lại hạn lô đã lưu',b.expiry_date,None)
 
 

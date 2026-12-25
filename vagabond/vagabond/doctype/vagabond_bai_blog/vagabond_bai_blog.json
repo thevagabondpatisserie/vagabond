@@ -11,7 +11,7 @@
  "search_fields": "tieu_de",
  "sort_field": "modified",
  "sort_order": "DESC",
- "modified": "2026-12-07 21:45:00.000000",
+ "modified": "2026-12-25 13:00:00.000000",
  "description": "v728: một bài Blog của web khách",
  "field_order": [
   "tieu_de",
@@ -139,22 +139,26 @@
   },
   {
    "fieldname": "than",
+   "ignore_xss_filter": 1,
    "label": "Thân bài (khối)",
    "fieldtype": "Long Text",
    "description": "Danh sách khối có cấu trúc, soạn ở Biên tập web. Không sửa tay."
   },
   {
    "fieldname": "mon",
+   "ignore_xss_filter": 1,
    "label": "Bánh nhắc trong bài",
    "fieldtype": "Small Text"
   },
   {
    "fieldname": "hoi_dap",
+   "ignore_xss_filter": 1,
    "label": "Hỏi đáp",
    "fieldtype": "Long Text"
   },
   {
    "fieldname": "tag",
+   "ignore_xss_filter": 1,
    "label": "Thẻ #",
    "fieldtype": "Small Text"
   },
@@ -175,6 +179,7 @@
   },
   {
    "fieldname": "slug_cu",
+   "ignore_xss_filter": 1,
    "label": "Đường link cũ (chuyển 301)",
    "fieldtype": "Small Text",
    "read_only": 1

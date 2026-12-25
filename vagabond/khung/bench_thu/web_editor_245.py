@@ -56,7 +56,7 @@ def chay():
 
     try:
         frappe.set_user("Administrator")
-        u = frappe.get_doc({"doctype":"User", "email":"web245-marketing@example.invalid", "first_name":"Web 245",
+        u = frappe.get_doc({"doctype":"User", "email":"web245-marketing@example.test", "first_name":"Web 245",
                             "send_welcome_email":0, "roles":[{"role":"Marketing"}]}).insert()
         frappe.set_user(u.name)
         dau = web.doc_bang()

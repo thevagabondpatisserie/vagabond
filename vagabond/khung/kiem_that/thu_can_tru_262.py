@@ -4,7 +4,7 @@ from unittest.mock import patch
 from frappe.utils import today
 from vagabond import can_tru_san as ct
 from vagabond import diem_ban as dban
-from vagabond.khung.kiem_that.nen import ca,la,dung,_DA_TAO
+from vagabond.khung.kiem_that.nen import ca,la,dung,_DA_TAO,xoa_tep_thu
 from vagabond.khung.kiem_that.thu_ho_so_tt_v445 import _hoa_don_mua
 from vagabond.khung.kiem_that.thu_cua_thue_243 import _nen,_mon,_app
 
@@ -180,9 +180,7 @@ def _thu_tien_phan_bo(phan_bo_sau=False):
         pe.submit()
     finally:
         if tep.name and frappe.db.exists('File',tep.name):
-            from pathlib import Path
-            duong = Path(tep.get_full_path())
-            tep.delete(ignore_permissions=True)
+            duong = xoa_tep_thu(tep)
             dung('tệp báo Có thử đã dọn trên đĩa',not duong.exists())
         elif tep.flags.new_file:
             tep.on_rollback()

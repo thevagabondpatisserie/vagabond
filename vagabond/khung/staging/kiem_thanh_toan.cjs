@@ -108,7 +108,7 @@ const {chromium} = require('playwright');
     await p.goto(goc + '/desk/payment-entry/' + encodeURIComponent(ghi.but_toan));
     const lienKet = p.waitForResponse(r => new URL(r.url()).pathname === '/api/method/frappe.desk.form.linked_with.get_submitted_linked_docs')
       .then(r => ({r}), e => ({e}));
-    await p.locator('.page-head .btn-secondary').filter({hasText: /^(Cancel|Hủy|Huỷ)$/}).click();
+    await p.locator('.page-head .btn-secondary, .page-head .secondary-action').filter({hasText: /^(Cancel|Hủy|Huỷ)$/}).click();
     const lk = await lienKet;
     if (lk.e) throw lk.e;
     const lkBody = await lk.r.json();
@@ -118,7 +118,7 @@ const {chromium} = require('playwright');
     // ERPNext before_cancel hỏi riêng việc gỡ đối chiếu ngân hàng.
     const nganHang = p.waitForResponse(r => new URL(r.url()).pathname === '/api/method/erpnext.accounts.doctype.payment_entry.payment_entry.get_linked_bank_transactions')
       .then(r => ({r}), e => ({e}));
-    await p.locator('.modal.show .modal-footer .btn-primary').click();
+    await p.locator('.modal.show .modal-footer .btn-modal-primary').click();
     const nh = await nganHang;
     if (nh.e) throw nh.e;
     const nhBody = await nh.r.json();
@@ -130,7 +130,7 @@ const {chromium} = require('playwright');
     if (!(await hoiNganHang.innerText()).includes(f.giao_dich)) throw new Error('Hộp xác nhận thiếu sao kê thử');
     const huy = p.waitForResponse(r => new URL(r.url()).pathname === '/api/method/frappe.desk.form.save.cancel')
       .then(r => ({r}), e => ({e}));
-    await hoiNganHang.locator('.modal-footer .btn-primary').click();
+    await hoiNganHang.locator('.modal-footer .btn-modal-primary').click();
     const hu = await huy;
     if (hu.e) throw hu.e;
     const huBody = await hu.r.json();

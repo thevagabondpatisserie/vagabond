@@ -34,7 +34,7 @@ from vagabond.khung.kiem_that.thu_gom_phap_nhan_576 import _khach, _hd, _phieu
 def _ke_toan():
 	"""Tài khoản thử vai kế toán (Accounts User) kèm Sales, như chị Dung."""
 	u = frappe.get_doc({"doctype": "User",
-		"email": "kt577-ketoan-%s@example.invalid" % frappe.generate_hash(length=8),
+		"email": "kt577-ketoan-%s@example.test" % frappe.generate_hash(length=8),
 		"first_name": "Kiểm Kế toán 577", "enabled": 1, "send_welcome_email": 0,
 		"roles": [{"role": "Accounts User"}, {"role": "Sales User"}]}).insert(ignore_permissions=True)
 	_DA_TAO.append((u.doctype, u.name))

@@ -20,7 +20,7 @@ TRUONG_MOI = {
         {"fieldname": "vgb_quy_ung", "label": "Quỹ tạm ứng", "fieldtype": "Link", "options": "Bank Account", "read_only": 1, "no_copy": 1},
         {"fieldname": "vgb_cap_ung_bt", "label": "Sao kê cấp quỹ", "fieldtype": "Link", "options": "Bank Transaction", "read_only": 1, "no_copy": 1},
         {"fieldname": "vgb_nq_tham_chieu", "label": "Phiếu nộp quỹ tham chiếu", "fieldtype": "Link", "options": "Vagabond Nop Quy", "read_only": 1},
-        {"fieldname": "vgb_nguon_ung", "label": "Phân bổ nguồn tạm ứng", "fieldtype": "Long Text", "read_only": 1, "no_copy": 1},
+        {"fieldname": "vgb_nguon_ung", "label": "Phân bổ nguồn tạm ứng", "fieldtype": "Long Text", "ignore_xss_filter": 1, "read_only": 1, "no_copy": 1},
     ],
 }
 

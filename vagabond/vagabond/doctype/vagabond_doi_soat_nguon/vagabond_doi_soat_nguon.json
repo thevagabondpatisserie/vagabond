@@ -277,6 +277,7 @@
   },
   {
    "fieldname": "du_lieu",
+   "ignore_xss_filter": 1,
    "label": "Chi tiết đọc tệp (máy ghi)",
    "fieldtype": "Long Text",
    "read_only": 1,
@@ -393,5 +394,5 @@
  "title_field": "vendor",
  "description": "#420 v579 đối soát vendor: một tệp báo cáo nhận vào",
  "creation": "2026-10-06 12:00:00.000000",
- "modified": "2026-11-06 16:00:00.000000"
+ "modified": "2026-12-25 13:00:00.000000"
 }
