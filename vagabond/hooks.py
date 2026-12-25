@@ -1558,3 +1558,6 @@ scheduler_events.setdefault("cron", {}).setdefault("20 8 * * *", []).append("vag
 
 # v956 Tìm khách sỉ: 08:20 mỗi người một tin gom quán tới hẹn liên hệ.
 scheduler_events.setdefault("cron", {}).setdefault("20 8 * * *", []).append("vagabond.tim_khach_si.nhac_hen")
+
+# v1039 Bốn số lãi (Hôm nay của giám đốc): 05:10 mỗi sáng tính lại, màn chỉ đọc kết quả.
+scheduler_events.setdefault("cron", {}).setdefault("10 5 * * *", []).append("vagabond.bon_so_lai.tinh_va_luu")

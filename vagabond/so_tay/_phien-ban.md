@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1039
+- Bốn số lãi trên Hôm nay của giám đốc
+- Chip trên Bốn số lãi nghĩa là gì
+- Xem food cost, prime cost và tỉ lệ hao hụt
+Mới: Hôm nay của giám đốc có Bốn số lãi: theo món, theo kênh, lương trên doanh thu, tiền đủ chi mấy tuần. Số chưa chắc ghi rõ thiếu gì. | Bốn số lãi trên Hôm nay của giám đốc
+Mới: Prime cost đã gồm lương trả qua đơn vị thuê ngoài, tính vào đúng tháng lương. Trước đây chi phí nhân viên ra 0. | Xem food cost, prime cost và tỉ lệ hao hụt
+
 ## v1034
 - Tìm nhanh trong cài đặt Trợ lý trả lời khách
 Mới: Màn Trợ lý trả lời khách (bánh răng ở Chat tư vấn khách) có ô tìm ở đầu màn. Gõ tên kênh hay việc cần chỉnh là chỉ còn đúng phần đó. | Tìm nhanh trong cài đặt Trợ lý trả lời khách

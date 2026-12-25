@@ -363,7 +363,7 @@ async function scrTcTiLe() {
   var html = tcThanhThang(kq.thang);
   html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">' +
     o('Food cost', kq.food_cost, 'Giá vốn ' + tcGon(kq.gia_von) + ' / doanh thu thuần') +
-    o('Prime cost', kq.prime_cost, 'Thêm chi phí nhân viên ' + tcGon(kq.nhan_vien)) +
+    o('Prime cost', kq.prime_cost, kq.nhan_vien ? 'Thêm chi phí nhân viên ' + tcGon(kq.nhan_vien) : 'Tháng này chưa có hoá đơn lương') +
     o('Xuất huỷ', hh.ti_le_huy, 'Huỷ ' + tcGon(hh.huy) + ' / doanh thu thuần') +
     o('Hao hụt kiểm kê', hh.ti_le_kiem_ke, 'Thiếu ' + tcGon(hh.thieu) + ' / nguyên liệu dùng ' + tcGon(hh.da_dung)) + '</div>';
   html += '<div class="card" style="padding:0"><div style="padding:11px 13px 4px;font-weight:700">Theo kho</div>' +

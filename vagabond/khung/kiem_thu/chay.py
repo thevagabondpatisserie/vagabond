@@ -386,6 +386,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_food_app_834,
 	# v822 màn Hôm nay của giám đốc (phương án B) và chi phí AI theo việc có trần chi mỗi ngày.
 	thu_hom_nay_gd_822,
+	# v1039 Bốn số lãi trên màn đó (anh Việt chọn cả bốn số 25/12/2026).
+	thu_bon_so_lai_1039,
 	# v828 Ghi chính thức hàng loạt người thử việc chuyển từ iPOS (anh Việt 16/12/2026).
 	thu_tv_ipos_ct_828,
 	# #793 Sức khoẻ hệ thống trên Hôm nay của giám đốc: trạng thái, vòng đời sự cố, lượt quét.

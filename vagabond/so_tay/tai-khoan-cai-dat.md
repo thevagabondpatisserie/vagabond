@@ -1338,6 +1338,47 @@ Một màn gom việc mỗi sáng: việc đang chờ chính giám đốc quyế
 - Phần Sức khoẻ hệ thống: xem mục Sức khoẻ hệ thống trên Hôm nay của giám đốc.
 - Gợi ý việc nên giao và lời nói trong họp sẽ có ở bản sau.
 
+## Bốn số lãi trên Hôm nay của giám đốc
+Từ khoá: bốn số lãi, lãi theo món, lãi theo kênh, GrabFood lãi bao nhiêu, lương trên doanh thu, tiền còn đủ chi mấy tuần, món nào lãi thấp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, AP Giám đốc | Hôm nay của giám đốc, phần Bốn số lãi | Bấm một số để mở màn chi tiết |
+
+Máy tính lại lúc 05:10 mỗi sáng, không ai phải nhập gì. Chỉ đọc, không đổi sổ sách.
+
+| Số | Cách tính | Bấm mở màn |
+|---|---|---|
+| Lãi theo món | Tiền bán trước thuế trừ giá vốn theo công thức, 28 ngày tới hết hôm qua | Giá vốn tạm tính |
+| Lãi theo kênh | Như trên, chia theo kênh; kênh giao đồ ăn trừ thêm phí sàn, quảng cáo trên sàn | Lãi và quảng cáo Food App |
+| Lương trên doanh thu | Lương của tháng gần nhất đã có hoá đơn, chia doanh thu thuần tháng đó | Tỉ lệ giá vốn và hao hụt |
+| Tiền còn đủ chi | Tiền hiện có chia mức chi trung bình một tuần | Dự báo 30 ngày |
+
+**Lưu ý**
+- Dòng Cần xem nêu một món bán nhiều mà lãi thấp hẳn.
+- Không tính hoá đơn tạm tính, đã huỷ, hàng tặng, dịch vụ, phụ kiện, tiệc, khoá học.
+- Lương và Tiền chỉ hiện với người được xem phân hệ Tài chính.
+
+## Chip trên Bốn số lãi nghĩa là gì
+Từ khoá: tin được, mới đủ, chưa chắc, tạm tính, chưa đọc được, dưới 2 tuần, thấu chi, bốn số lãi
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, AP Giám đốc | Hôm nay của giám đốc, phần Bốn số lãi | Bấm một số để mở màn chi tiết |
+
+| Chip | Nghĩa | Làm gì |
+|---|---|---|
+| Tin được 95% | 95% doanh thu đã có giá vốn | Không cần làm gì |
+| Mới đủ 80% | Còn nhiều món chưa có giá vốn | Lập công thức cho món thiếu ở Giá vốn tạm tính |
+| Tạm tính | Chưa trừ phí giao, phí thẻ, quảng cáo Meta | Dùng để so các kênh với nhau |
+| Tháng 11 | Số của tháng nào, khi tháng liền trước chưa có hoá đơn lương thì lùi thêm một tháng | Chờ hoá đơn về |
+| Chưa chắc | Còn tài khoản, két chưa chốt số dư đầu | Vào Cài đặt tài chính để chốt |
+| Dưới 2 tuần, Dưới 4 tuần, Ổn | Tiền còn đủ chi, đã trừ nợ thấu chi | Dưới 2 tuần thì xem Dự báo 30 ngày |
+| Chưa đọc được | Lần tính gần nhất bị lỗi | Báo kỹ thuật, ba số kia vẫn dùng được |
+
+**Lưu ý**
+- Vừa cập nhật hệ thống thì khối ghi Máy đang tính, mở lại màn sau vài phút.
+
 ## Sức khoẻ hệ thống trên Hôm nay của giám đốc
 Từ khoá: sức khoẻ hệ thống, sự cố, máy kiểm, tác vụ nền, lỗi lặp, sao lưu, hệ thống có ổn không, việc tự động đứng
 

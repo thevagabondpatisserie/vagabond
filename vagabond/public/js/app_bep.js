@@ -31097,7 +31097,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1034';
+var APPVER = '1039';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -78019,12 +78019,29 @@ function hngdNgay() {
   var t = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'], d = new Date();
   return t[d.getDay()] + ' ' + ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2);
 }
+/* v1039 Bốn số lãi (anh Việt chọn cả bốn số 25/12/2026). Máy chủ: vagabond.bon_so_lai.cho_man, tính
+   sẵn mỗi sáng, lọc theo quyền từng màn. Không phải màn mới: bấm một số là mở màn chi tiết đã có. */
+function hngdBonSo(b) {
+  if (!b) return '';
+  var dau = hngdTieuDe('Bốn số lãi', '28 ngày qua, máy tính lại mỗi sáng. Bấm một số để xem chi tiết');
+  if (b.dang_tinh) return dau + '<div class="card" style="padding:14px 16px;font-size:14px;color:#475467">Máy đang tính lần đầu sau khi cập nhật. Mở lại màn này sau vài phút.</div>';
+  return dau + '<div class="card" style="padding:4px 16px">' + (b.ds || []).map(function (x, i) {
+    return '<div role="button" tabindex="0" data-phim="1" data-hngdgo="' + h(x.mo) + '" data-hngdso="' + h(x.ma) + '" style="padding:12px 0;cursor:pointer;' + (i ? 'border-top:1px solid #f2f4f7' : '') + '">' +
+      '<div style="display:flex;flex-direction:row;align-items:center;gap:8px"><div style="flex:1;min-width:0;font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">' + h(x.ten) + '</div>' + ccChip(x.chip, x.mau) + '<span aria-hidden="true" style="color:#475467;flex:none">›</span></div>' +
+      (x.so ? '<div style="display:flex;flex-direction:row;align-items:baseline;gap:8px;margin-top:2px"><span style="flex:none;font-size:24px;font-weight:700;white-space:nowrap;color:var(--ui-ink,#101828)">' + h(x.so) + '</span><span style="font-size:13px;color:#344054">' + h(x.canh) + '</span></div>' : '') +
+      (x.thanh || []).map(function (t) {
+        return '<div style="display:flex;flex-direction:row;align-items:center;gap:8px;min-height:28px;font-size:14px;color:#344054"><span style="flex:none;width:92px">' + h(t[0]) + '</span><span style="flex:1;height:8px;border-radius:99px;background:#eaecf0;overflow:hidden"><span style="display:block;height:100%;width:' + (+t[1] || 0) + '%;background:#175cd3"></span></span><b style="flex:none;width:52px;text-align:right">' + h(t[2]) + '</b></div>';
+      }).join('') +
+      '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px">' + h(x.ghi) + '</div></div>';
+  }).join('') + '</div>' + '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:6px 4px 0">' + h('Máy tính lúc ' + String(b.luc || '').slice(11, 16) + ' ngày ' + dmy(String(b.luc || '').slice(0, 10))) + '</div>';
+}
 function hngdVe() {
   var kq = hngdKq || {}, d = kq.dau || {}, c = kq.cho_anh || {};
   var html = '<div class="hngd" style="padding-bottom:24px"><style>.hngd .btn{width:auto!important;margin:0!important;padding-left:16px!important;padding-right:16px!important;flex:none!important}</style>' +
     '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:0 4px 10px">' + h(hngdNgay() + ' · số đọc lúc ' + String(kq.luc || '').slice(11, 16)) + '</div>' +
     hngdBaSo(d) +
     hngdTieuDe('Anh cần quyết (' + (c.tong || 0) + ')', 'Bấm một dòng là mở đúng phiếu, không phải đi tìm') + hngdChoAnh(c) +
+    hngdBonSo(kq.bon_so) +
     hngdTieuDe('Sức khoẻ hệ thống', 'Máy tự kiểm mỗi 15 phút. Hết lỗi thì tự đóng') + hngdSucKhoe(kq.suc_khoe) +
     '<div id="hngdBp">' + hngdTieuDe('Bộ phận', 'Số lấy từ đúng màn của bộ phận. Bấm một dòng để mở màn đó') + hngdBoPhan(kq.bo_phan) + '</div>' +
     hngdTieuDe('Chi phí AI hôm nay', 'Mỗi lần máy gọi AI đều ghi tốn bao nhiêu, cho việc gì') + hngdAi(kq.chi_phi_ai) + '</div>';
@@ -80680,7 +80697,7 @@ async function scrTcTiLe() {
   var html = tcThanhThang(kq.thang);
   html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">' +
     o('Food cost', kq.food_cost, 'Giá vốn ' + tcGon(kq.gia_von) + ' / doanh thu thuần') +
-    o('Prime cost', kq.prime_cost, 'Thêm chi phí nhân viên ' + tcGon(kq.nhan_vien)) +
+    o('Prime cost', kq.prime_cost, kq.nhan_vien ? 'Thêm chi phí nhân viên ' + tcGon(kq.nhan_vien) : 'Tháng này chưa có hoá đơn lương') +
     o('Xuất huỷ', hh.ti_le_huy, 'Huỷ ' + tcGon(hh.huy) + ' / doanh thu thuần') +
     o('Hao hụt kiểm kê', hh.ti_le_kiem_ke, 'Thiếu ' + tcGon(hh.thieu) + ' / nguyên liệu dùng ' + tcGon(hh.da_dung)) + '</div>';
   html += '<div class="card" style="padding:0"><div style="padding:11px 13px 4px;font-weight:700">Theo kho</div>' +
