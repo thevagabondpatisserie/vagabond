@@ -1404,8 +1404,8 @@ Máy tự kiểm mỗi 15 phút: việc tự động có chạy đúng giờ kh�
 
 **Lưu ý**
 - Hết lỗi thì sự cố tự đóng; lỗi quay lại thì mở lại đúng sự cố cũ, ghi số lần tái phát.
-- Dòng "mục máy chưa tự kiểm (không phải lỗi)" là việc chưa có phép kiểm tự động, không có nghĩa là đang hỏng.
-- Mức nặng theo lượt kiểm gần nhất: nhẹ đi thì tự hạ. Lỗi ghi "chưa rõ nguyên nhân" là việc của kỹ thuật.
+- Dòng "mục máy chưa tự kiểm (không phải lỗi)": chưa có phép kiểm tự động, không phải đang hỏng.
+- Lỗi nhẹ đi thì mức tự hạ. Lỗi ghi "chưa rõ nguyên nhân" là việc của kỹ thuật.
 - Tồn bánh tươi để lâu trong kho: bánh còn tồn mà 7 ngày không nhập xuất là tồn ảo. Kế toán đưa dòng không còn thật về 0 bằng phiếu Kiểm kê.
 
 ## Trần chi AI mỗi ngày
