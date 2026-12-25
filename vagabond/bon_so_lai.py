@@ -57,21 +57,28 @@ def gia_von():
 
 
 def phi_san(tu, den):
-	"""{sàn: {phi, qc, khach_tra, he_so_thue}}. Ngày thiếu báo cáo bỏ cả phí lẫn doanh thu."""
+	"""{sàn: {phi, qc, khach_tra, he_so_thue, do_phu}}. Ngày thiếu báo cáo bỏ cả phí lẫn doanh thu."""
 	from vagabond import grab_lai, grab_lai_thuan
-	thue = {x[0]: (flt(x[1]), flt(x[2])) for x in frappe.db.sql("""select custom_nguon, sum(base_grand_total), sum(base_net_total)
+	hd, truoc = {}, {}
+	for k, ngay, co, tr in frappe.db.sql("""select custom_nguon, posting_date, sum(base_grand_total), sum(base_net_total)
 		from `tabSales Invoice` where docstatus=1 and posting_date between %s and %s and custom_nguon in %s
-		and coalesce(vgb_tam_tinh,0)=0 and coalesce(vgb_huy,0)=0 group by custom_nguon""", (str(tu), str(den), T.SAN))}
-	ra = {}
+		and coalesce(vgb_tam_tinh,0)=0 and coalesce(vgb_huy,0)=0 group by custom_nguon, posting_date""", (str(tu), str(den), T.SAN)):
+		hd.setdefault(k, {})[str(ngay)] = flt(co)
+		truoc[k] = truoc.get(k, 0.0) + flt(tr)
+	ra, bao_cao = {}, {}
 	for r in frappe.get_all(grab_lai.DT, filters={"ngay": ["between", [str(tu), str(den)]], "trang_thai": ["!=", grab_lai_thuan.TT_THIEU]},
-			fields=["kenh", "doanh_thu", "giam_gia", "phi_san", "qc_cp", "qc_cp_thue"], limit_page_length=0):
+			fields=["kenh", "ngay", "doanh_thu", "giam_gia", "phi_san", "qc_cp", "qc_cp_thue"], limit_page_length=0):
 		o = ra.setdefault(r.kenh, {"phi": 0.0, "qc": 0.0, "khach_tra": 0.0})
 		o["phi"] += flt(r.phi_san)
 		o["qc"] += flt(r.qc_cp) + flt(r.qc_cp_thue)
-		o["khach_tra"] += flt(r.doanh_thu) - flt(r.giam_gia)
+		tra = flt(r.doanh_thu) - flt(r.giam_gia)
+		o["khach_tra"] += tra
+		bc = bao_cao.setdefault(r.kenh, {})
+		bc[str(r.ngay)] = bc.get(str(r.ngay), 0.0) + tra
 	for k, o in ra.items():
-		co, truoc = thue.get(k) or (0.0, 0.0)
-		o["he_so_thue"] = co / truoc if truoc > 0 else 1.0
+		co = hd.get(k) or {}
+		o["he_so_thue"] = sum(co.values()) / truoc[k] if truoc.get(k, 0) > 0 else 1.0
+		o["do_phu"] = T.phu_phi(co, bao_cao[k])
 	return ra
 
 

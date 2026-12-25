@@ -52,7 +52,7 @@ async function moTrangChu(t) {
 function so(ma, ten, m, chip, mau, s, canh, thanh, ghi) { return { ma: ma, ten: ten, mo: m, chip: chip, mau: mau, so: s, canh: canh, thanh: thanh, ghi: ghi }; }
 var BON = { dang_tinh: 0, luc: '2026-12-15 05:10', ds: [
   so('mon', 'Lãi theo món', 'GVT', 'Tin được 93%', 'g', '70,2%', 'còn lại sau tiền nguyên liệu', [], 'Cần xem: Bánh kem Mẫu A hương vani hộp lớn lãi 48% vì 3 đơn lớn (120 trên 210 cái) bán dưới giá thường. 24 món chưa có giá vốn, chưa tính vào số này.'),
-  so('kenh', 'Lãi theo kênh', 'GRABLAI', 'Tạm tính', 'y', '', '', [['Tại quầy', 74.1, '74,1%'], ['Đơn online', 69.3, '69,3%'], ['ShopeeFood', 41.2, '41,2%'], ['GrabFood', 0, '-10,5%']], 'Đã trừ nguyên liệu, phí sàn, quảng cáo trên sàn. Chưa trừ phí giao, phí thẻ, quảng cáo Meta. Chưa có báo cáo phí nên chưa tính: GreenSM Food.'),
+  so('kenh', 'Lãi theo kênh', 'GRABLAI', 'Tạm tính', 'y', '', '', [['Tại quầy', 74.1, '74,1%'], ['Đơn online', 69.3, '69,3%'], ['ShopeeFood', 41.2, '41,2%'], ['GrabFood', 0, '-10,5%']], 'Đã trừ nguyên liệu, phí sàn, quảng cáo trên sàn. Chưa trừ phí giao, phí thẻ, quảng cáo Meta. Chưa đủ báo cáo phí nên chưa tính: GreenSM Food.'),
   so('luong', 'Lương trên doanh thu', 'TCTL', 'Tháng 11', 'b', '25,0%', 'tháng 10 là 24,1%', [], '250 triệu trên 1 tỷ doanh thu.'),
   so('tien', 'Tiền còn đủ chi', 'TCDB', 'Chưa chắc', 'r', '5,2 tuần', 'nếu không bán thêm đồng nào', [], 'Trừ 100 triệu nợ thấu chi thì còn 4,1 tuần. 2 tài khoản, két chưa chốt số dư đầu. Mỗi tuần chi khoảng 90 triệu.')] };
 function them(k, b) { k.message.bon_so = b; return k; }

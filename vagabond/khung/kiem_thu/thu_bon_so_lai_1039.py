@@ -64,11 +64,11 @@ def _kenh():
 	gia = {"A": 30.0}
 	dong = [_d("A", 10, 1000), _d("A", 10, 1000, "QR tại bàn"), _d("A", 10, 1000, "Pancake"), _d("A", 10, 1000, "GrabFood"), _d("A", 10, 1000, "BeFood"),
 		_d("A", 10, 1000, "Nguồn lạ")]
-	x = T.the_kenh(dong, gia, {"GrabFood": {"phi": 200, "qc": 50, "khach_tra": 1080, "he_so_thue": 1.08}})
+	x = T.the_kenh(dong, gia, {"GrabFood": {"phi": 200, "qc": 50, "khach_tra": 1080, "he_so_thue": 1.08, "do_phu": 100}})
 	la("thanh", x["thanh"], [["Tại quầy", 70.0, "70,0%"], ["Đơn online", 70.0, "70,0%"], ["GrabFood", 45.0, "45,0%"]])
-	dung("nêu sàn chưa có báo cáo phí", x["ghi"].endswith("Chưa có báo cáo phí nên chưa tính: BeFood."))
+	dung("nêu sàn chưa có báo cáo phí", x["ghi"].endswith("Chưa đủ báo cáo phí nên chưa tính: BeFood."))
 	la("thuế 10% thì phí tính trên tiền trước thuế mới", round(T.ti_le_phi({"phi": 250, "qc": 0, "khach_tra": 1100, "he_so_thue": 1.1}), 4), 25.0)
-	la("phí lớn hơn lãi: chữ giữ số âm, thanh về 0", T.the_kenh([_d("A", 10, 1000, "GrabFood")], gia, {"GrabFood": {"phi": 800, "qc": 0, "khach_tra": 1000, "he_so_thue": 1}})["thanh"], [["GrabFood", 0.0, "-10,0%"]])
+	la("phí lớn hơn lãi: chữ giữ số âm, thanh về 0", T.the_kenh([_d("A", 10, 1000, "GrabFood")], gia, {"GrabFood": {"phi": 800, "qc": 0, "khach_tra": 1000, "he_so_thue": 1, "do_phu": 100}})["thanh"], [["GrabFood", 0.0, "-10,0%"]])
 	la("không có gì để vẽ", T.the_kenh([], gia, {})["mau"], "x")
 	la("tên kênh cũ có đuôi điểm bán", [T.ten_kenh(n) for n in ("Tại chỗ - Mẫu", "Mang về", "", None, "Khách sỉ")], ["Tại quầy", "Tại quầy", "Kênh khác", "Kênh khác", "Khách sỉ"])
 
@@ -78,13 +78,33 @@ def _kenh_phu():
 	gia = {"A": 10.0}
 	dong = [_d("A", 1, 100), _d("X", 1, 9900), _d("A", 10, 1000, "Pancake"), _d("A", 85, 8500, "Khách sỉ"), _d("X", 1, 1500, "Khách sỉ"),
 		_d("X", 1, 5000, "GrabFood")]
-	x = T.the_kenh(dong, gia, {"GrabFood": {"phi": 200, "qc": 0, "khach_tra": 5000, "he_so_thue": 1}})
+	x = T.the_kenh(dong, gia, {"GrabFood": {"phi": 200, "qc": 0, "khach_tra": 5000, "he_so_thue": 1, "do_phu": 100}})
 	la("chỉ vẽ kênh đủ giá vốn", x["thanh"], [["Khách sỉ", 90.0, "90,0%"], ["Đơn online", 90.0, "90,0%"]])
 	dung("nêu kênh thiếu, kể cả kênh chưa có món nào có giá vốn", "Chưa đủ giá vốn nên chưa so: GrabFood, Tại quầy." in x["ghi"])
 	dung("kênh đủ một phần ghi độ phủ", "Mới có một phần giá vốn: Khách sỉ 85%." in x["ghi"])
 	y = T.the_kenh(dong[:2], gia, {})
 	la("không kênh nào đủ: không ra số", (y["chip"], y["thanh"], "Tại quầy" in y["ghi"]), ("Chưa có số", [], True))
 	la("đủ 90% thì không nhắc", "một phần" in T.the_kenh([_d("A", 9, 900), _d("X", 1, 100)], gia, {})["ghi"], False)
+
+
+@ca("v1039 phí sàn (Codex #1014 vòng 2): báo cáo phí mới có một phần kỳ thì không đem tỉ lệ đó trừ cho cả 28 ngày")
+def _phi_phu():
+	gia = {"A": 10.0}
+	dong = [_d("A", 100, 10000, "GrabFood"), _d("A", 100, 10000)]
+	k = lambda phu: T.the_kenh(dong, gia, {"GrabFood": {"phi": 20, "qc": 0, "khach_tra": 100, "he_so_thue": 1, "do_phu": phu}})
+	la("báo cáo mới có 1% doanh thu: không vẽ", ([t[0] for t in k(1)["thanh"]], "Chưa đủ báo cáo phí nên chưa tính: GrabFood." in k(1)["ghi"]), (["Tại quầy"], True))
+	la("có 80%: vẽ và ghi rõ", ([t[0] for t in k(80)["thanh"]], "Mới có một phần báo cáo phí: GrabFood 80%." in k(80)["ghi"]), (["Tại quầy", "GrabFood"], True))
+	la("có 96%: không nhắc", ("GrabFood" in k(96)["ghi"], len(k(96)["thanh"])), (False, 2))
+
+
+@ca("v1039 độ phủ báo cáo phí: đủ ngày mà thiếu tiền, hay đủ tiền mà thiếu ngày, đều lấy số thấp hơn")
+def _do_phu_phi():
+	hd = {"2099-02-01": 1000.0, "2099-02-02": 3000.0}
+	la("đủ cả", T.phu_phi(hd, {"2099-02-01": 1100.0, "2099-02-02": 3000.0}), 100.0)
+	la("thiếu ngày thứ hai", T.phu_phi(hd, {"2099-02-01": 1000.0}), 25.0)
+	la("một điểm bán báo dư không che được ngày thiếu", T.phu_phi(hd, {"2099-02-01": 9000.0}), 25.0)
+	la("có ngày nhưng báo cáo mới có ít tiền", T.phu_phi(hd, {"2099-02-01": 40.0, "2099-02-02": 0.0}), 1.0)
+	la("chưa có hoá đơn", T.phu_phi({}, {"2099-02-01": 10.0}), 0.0)
 
 
 @ca("v1039 kỳ lương trên hoá đơn: đọc T11/2099, tháng 11 năm 2099; không ghi thì là tháng liền trước, kể cả tháng 1 lùi về tháng 12")

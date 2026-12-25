@@ -161,6 +161,19 @@ def ten_kenh(nguon):
 	return SI if n == "Khách sỉ" else KHAC
 
 
+def phu_phi(hoa_don, bao_cao):
+	"""Báo cáo phí của sàn phủ bao nhiêu % doanh thu hoá đơn trong kỳ.
+
+	hoa_don, bao_cao: {ngày: tiền khách trả}. Lấy số thấp hơn của hai cách đo: theo ngày có báo cáo
+	(tổng tiền báo cáo cao hơn hoá đơn không che được ngày thiếu) và theo tiền (một điểm bán có báo
+	cáo không thay cho điểm bán kia cùng ngày)."""
+	tong = sum(_f(t) for t in hoa_don.values())
+	if tong <= 0:
+		return 0.0
+	ngay = sum(_f(t) for n, t in hoa_don.items() if n in bao_cao)
+	return max(0.0, min(100.0, ngay / tong * 100, sum(_f(t) for t in bao_cao.values()) / tong * 100))
+
+
 def ti_le_phi(so):
 	"""Phí sàn cộng quảng cáo trên doanh thu trước thuế, %. None nếu chưa có báo cáo.
 
@@ -173,12 +186,13 @@ def ti_le_phi(so):
 
 
 def the_kenh(dong, gia, phi):
-	"""phi: {tên sàn: dict cho ti_le_phi}. Sàn chưa có báo cáo phí thì không vẽ thanh lãi giả."""
+	"""phi: {tên sàn: dict cho ti_le_phi, thêm do_phu của phu_phi}. Báo cáo phí mới phủ một phần nhỏ
+	thì tỉ lệ phí không đại diện cho cả kỳ: nêu tên, không vẽ thanh lãi giả."""
 	theo = {}
 	for d in dong:
 		theo.setdefault(ten_kenh(d.get("nguon")), []).append(d)
 	tong = sum(_f(d.get("tien")) for d in dong)
-	thanh, chua_phi, thieu_gia, mot_phan = [], [], [], []
+	thanh, chua_phi, thieu_gia, mot_phan, phi_phan = [], [], [], [], []
 	for k, ds in theo.items():
 		c = cong(ds, gia)
 		if k == KHAC or tong <= 0 or c["doanh_thu"] / tong * 100 < KENH_NHO:
@@ -189,10 +203,13 @@ def the_kenh(dong, gia, phi):
 			continue
 		lai = c["lai"]
 		if k in SAN:
-			p = ti_le_phi((phi or {}).get(k))
-			if p is None:
+			so = (phi or {}).get(k) or {}
+			p, phu = ti_le_phi(so), _f(so.get("do_phu"))
+			if p is None or phu < PHU_TAM:
 				chua_phi.append(k)
 				continue
+			if phu < PHU_TOT:
+				phi_phan.append("%s %d%%" % (k, int(phu)))
 			lai -= p
 		if c["do_phu"] < PHU_TOT:
 			mot_phan.append("%s %d%%" % (k, int(c["do_phu"])))
@@ -203,8 +220,10 @@ def the_kenh(dong, gia, phi):
 		ghi += " Chưa đủ giá vốn nên chưa so: %s." % ", ".join(sorted(thieu_gia))
 	if mot_phan:
 		ghi += " Mới có một phần giá vốn: %s." % ", ".join(sorted(mot_phan))
+	if phi_phan:
+		ghi += " Mới có một phần báo cáo phí: %s." % ", ".join(sorted(phi_phan))
 	if chua_phi:
-		ghi += " Chưa có báo cáo phí nên chưa tính: %s." % ", ".join(sorted(chua_phi))
+		ghi += " Chưa đủ báo cáo phí nên chưa tính: %s." % ", ".join(sorted(chua_phi))
 	if not thanh:
 		return _dong("kenh", chip="Chưa có số", mau="x", ghi=ghi)
 	return _dong("kenh", chip="Tạm tính", mau="y", ghi=ghi,

@@ -1356,7 +1356,7 @@ Máy tính lại lúc 05:10 mỗi sáng, không ai phải nhập gì. Chỉ đ�
 
 **Lưu ý**
 - Dòng Cần xem nêu một món bán nhiều mà lãi thấp hẳn.
-- Kênh chưa có giá vốn cho 70% doanh thu thì chỉ nêu tên, không vẽ thanh để so.
+- Kênh chưa có giá vốn, hoặc sàn chưa có báo cáo phí, cho 70% doanh thu thì chỉ nêu tên, không vẽ thanh để so.
 - Không tính hoá đơn tạm tính, đã huỷ, hàng tặng, dịch vụ, phụ kiện, tiệc, khoá học.
 - Lương và Tiền chỉ hiện với người được xem phân hệ Tài chính.
 

@@ -11,6 +11,7 @@ from frappe.utils import add_days, flt, getdate, today
 
 from vagabond import bon_so_lai as B
 from vagabond import bon_so_lai_thuan as T
+from vagabond import grab_lai, grab_lai_thuan
 from vagabond import hang_tang
 from vagabond import tai_chinh as tc
 from vagabond.khung.kiem_that import nen
@@ -60,7 +61,18 @@ def _mon():
 		frappe.db.set_value("Sales Invoice", hd.name, o, cu, update_modified=False)
 	la("trả lại như cũ thì đọc được", len(B.dong_ban(tu, den, chi_hd=[hd.name])), 1)
 	la("ngoài khoảng ngày thì không", len(B.dong_ban(add_days(tu, 1), add_days(tu, 5), chi_hd=[hd.name])), 0)
-	khong_nem("đọc phí sàn trên doctype thật", lambda: isinstance(B.phi_san(tu, den), dict))
+	# Phí sàn trên doctype thật: đưa tờ của ca về một ngày xa để không dính số khác trên site.
+	frappe.db.set_value("Sales Invoice", hd.name, {"custom_nguon": "GrabFood", "posting_date": "2001-03-01"}, update_modified=False)
+	bc = frappe.get_doc({"doctype": grab_lai.DT, "ngay": "2001-03-01", "kenh": "GrabFood", "merchant": "5-KT1039" + tag,
+		"trang_thai": grab_lai_thuan.TT_CHUA, "doanh_thu": 226000, "giam_gia": 10000, "phi_san": 43200, "qc_cp": 5000, "qc_cp_thue": 400})
+	bc.insert(ignore_permissions=True)
+	nen._DA_TAO.append((bc.doctype, bc.name))
+	doc = lambda: {k: round(v, 4) for k, v in (B.phi_san("2001-03-01", "2001-03-28").get("GrabFood") or {}).items()}
+	la("phí, quảng cáo, thuế, độ phủ", doc(), {"phi": 43200.0, "qc": 5400.0, "khach_tra": 216000.0, "he_so_thue": 1.08, "do_phu": 100.0})
+	frappe.db.set_value(grab_lai.DT, bc.name, "ngay", "2001-03-02", update_modified=False)
+	la("báo cáo của ngày khác không che được ngày có hoá đơn", doc()["do_phu"], 0.0)
+	frappe.db.set_value(grab_lai.DT, bc.name, "trang_thai", grab_lai_thuan.TT_THIEU, update_modified=False)
+	la("ngày Thiếu báo cáo không tính", doc(), {})
 
 
 @ca("v1039 lương thuê ngoài: hoá đơn ghi sổ tháng này cho tháng trước vào đúng tháng trước, đúng tiền trước thuế trên Nợ chi phí; dòng đã vào 6421 không đếm hai lần")
