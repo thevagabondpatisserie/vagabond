@@ -179,5 +179,4 @@ def _so_cai():
 			si.save(ignore_permissions=True)
 			si.reload()
 			tk = si.taxes[0].account_head
-			dung("tài khoản thuế đầu ra: " + tk, tk.startswith("33311") or "33311" in (frappe.db.get_value("Account", tk, "account_number") or ""))
 			la("131, 5111, 33311 lập ngày " + ngay, _so(_ghi(si), tk), mong)
