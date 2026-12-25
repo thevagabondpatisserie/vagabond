@@ -31097,7 +31097,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1034';
+var APPVER = '1035';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -44416,6 +44416,12 @@ function hsMoTuDiaChi(tim, duong) {
 var HS_TT_TEN = ['Nhap', 'Cho ke toan', 'Cho giam doc', 'Da duyet', 'Da thanh toan', 'Tu choi', 'Huy'];
 var HS_MO = null, hsBuocTin = {};
 try { HS_MO = hsMoTuDiaChi(location.search, location.pathname); } catch (eHsMo) { HS_MO = null; }
+/* v1035: tin gộp 17:00 của giám đốc mở thẳng màn Rà hồ sơ: /ho-so-thanh-toan?ra=1. THUẦN. */
+function hsMoRa(tim, duong) {
+  return String(duong || '').replace(/\/+$/, '') === '/ho-so-thanh-toan' && /[?&]ra=1(&|$)/.test(String(tim || ''));
+}
+var HS_MO_RA = false;
+try { HS_MO_RA = hsMoRa(location.search, location.pathname); } catch (eHsRa) { HS_MO_RA = false; }
 /* THUẦN: câu báo hồ sơ đã sang bước khác so với lúc gửi tin; '' nếu vẫn đúng bước. */
 function hsDaQuaBuoc(hs, buoc) {
   if (!buoc || !hs || hs.trang_thai === buoc) return '';
@@ -44425,6 +44431,13 @@ function hsDaQuaBuoc(hs, buoc) {
   var gio = /\d{2}:\d{2}/.exec(String(luc || ''));
   return 'Hồ sơ này đã sang bước ' + (hs.nhan || hs.trang_thai) +
     (ai ? ', do ' + ai + ' xử lý' + (gio ? ' lúc ' + gio[0] : '') : '') + '. Không cần làm lại bước cũ.';
+}
+/* THUẦN: câu báo sau khi hệ thống thử tự ghi nhận (giám đốc duyệt, hoặc đính uỷ nhiệm chi). '' là không có gì để báo. */
+function hsCauTuGhi(viec, tu) {
+  if (!tu) return '';
+  if (tu.ok) return viec + '. Uỷ nhiệm chi và sao kê ngân hàng đã khớp nên hồ sơ đã chuyển sang Đã thanh toán' + (tu.but_toan ? ' (bút toán ' + tu.but_toan + ')' : '') + '.' +
+    (tu.thu && !tu.thu.gui ? '\n\nThư báo nhà cung cấp chưa gửi: ' + (tu.thu.vi_sao || 'không rõ lý do') + ' Kế toán mở hồ sơ bấm Gửi thư báo.' : '');
+  return tu.vi_sao ? viec + ', hồ sơ chờ kế toán ghi nhận thanh toán: ' + tu.vi_sao : '';
 }
 function hsCoChip(r, ma) {
   return (r.chip_nghiep_vu || []).indexOf(ma) >= 0;
@@ -44484,6 +44497,7 @@ async function scrHoSoTT() {
     hsBuocTin[moNgay.mo] = moNgay.buoc;
     return go(function () { return scrHoSoTTView(moNgay.mo); });
   }
+  if (HS_MO_RA) { HS_MO_RA = false; return go(scrRaHoSo); }
   frame('Hồ sơ thanh toán', '<div class="emp"><div class="e1">⏳</div><div>Đang tải hồ sơ...</div></div>');
   var kq;
   var ts = hsKhoangNgay();
@@ -47383,9 +47397,11 @@ async function hsHanh(k, hs) {
     try { tu = await huUpTep(fu); }
     catch (e) { busy(false); return baoTin('Không tải tệp lên được: ' + ((e && e.message) || '')); }
     try {
-      await api('vagabond.tra_tien_app.dinh_unc', { name: hs.ma, tep: JSON.stringify([tu]) });
+      var kqUnc = await api('vagabond.tra_tien_app.dinh_unc', { name: hs.ma, tep: JSON.stringify([tu]) });
       busy(false);
-      toast('Đã đính uỷ nhiệm chi vào hồ sơ ' + hs.ma, 3800);
+      var cauUnc = hsCauTuGhi('Đã đính uỷ nhiệm chi', kqUnc && kqUnc.tu_ghi_nhan);
+      if (cauUnc) baoTin(cauUnc);
+      else toast('Đã đính uỷ nhiệm chi vào hồ sơ ' + hs.ma, 3800);
     } catch (e2) {
       busy(false);
       return baoTin(errMsg(e2) || 'Không đính được uỷ nhiệm chi.', 'Chưa đính được');
@@ -47437,9 +47453,8 @@ async function hsHanh(k, hs) {
   catch (e) { busy(false); return baoTin((e && e.message) || 'Lỗi'); }
   /* v727: giám đốc duyệt hồ sơ mà kế toán đã chuyển tiền thì máy tự ghi nhận. */
   var tuGhi = (kqDuyet && kqDuyet.tu_ghi_nhan) || null;
-  if (tuGhi && tuGhi.ok) baoTin('Đã duyệt. Uỷ nhiệm chi và sao kê ngân hàng đã khớp nên hồ sơ đã chuyển sang Đã thanh toán' + (tuGhi.but_toan ? ' (bút toán ' + tuGhi.but_toan + ')' : '') + '.' +
-    (tuGhi.thu && !tuGhi.thu.gui ? '\n\nThư báo nhà cung cấp chưa gửi: ' + (tuGhi.thu.vi_sao || 'không rõ lý do') + ' Kế toán mở hồ sơ bấm Gửi thư báo.' : ''));
-  else if (tuGhi && tuGhi.vi_sao) baoTin('Đã duyệt, hồ sơ chờ kế toán ghi nhận thanh toán: ' + tuGhi.vi_sao);
+  var cauTuGhi = hsCauTuGhi('Đã duyệt', tuGhi);
+  if (cauTuGhi) baoTin(cauTuGhi);
   else toast('Đã cập nhật');
   hsMoDong = {};
   go(function () { return scrHoSoTTView(hs.ma); }, true);

@@ -382,7 +382,11 @@ doc_events = {
 	# `dong_bo_don_mua_theo_duyet` de biet ca that ngay 27/08/2026.
 	"Purchase Order": {
 		"before_validate": ["vagabond.duyet_ycmh.dong_bo_don_mua_theo_duyet",
-			"vagabond.thue_don_mua.theo_mau_dau_phieu"],
+			"vagabond.thue_don_mua.theo_mau_dau_phieu",
+			# v1035: dòng 0 đ điền giá lần mua trước. Đứng SAU hai hàm trên vì
+			# chúng còn bỏ bớt dòng (gia_don_mua.py).
+			"vagabond.gia_don_mua.dien_gia_trong"],
+		"on_update": "vagabond.gia_don_mua.ghi_vet",
 		"validate": [
 			"vagabond.duyet_ycmh.chan_don_mua_trai_duyet",
 			# v930: món hàng cân (trái cây giao theo thùng nặng khác nhau)
@@ -1558,3 +1562,6 @@ scheduler_events.setdefault("cron", {}).setdefault("20 8 * * *", []).append("vag
 
 # v956 Tìm khách sỉ: 08:20 mỗi người một tin gom quán tới hẹn liên hệ.
 scheduler_events.setdefault("cron", {}).setdefault("20 8 * * *", []).append("vagabond.tim_khach_si.nhac_hen")
+
+# v1035: 17:00 một tin gộp hồ sơ thanh toán chờ giám đốc, thay cho mỗi hồ sơ một tin (anh Việt 24/12/2026).
+scheduler_events.setdefault("cron", {}).setdefault("0 17 * * *", []).append("vagabond.tin_ho_so_tt.tin_gop_giam_doc")

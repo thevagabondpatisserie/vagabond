@@ -29,6 +29,12 @@ chứng từ) vẫn chạy. Ở đây chỉ CHẶT hơn nút tay:
 
 Hỏng ở đâu thì lùi về điểm lưu, hồ sơ nguyên "Đã duyệt", lý do ghi vào dòng
 thời gian của hồ sơ và trả về cho màn hình. Lượt duyệt KHÔNG hỏng theo.
+
+THỬ LẠI KHI ĐÍNH UỶ NHIỆM CHI (anh Việt chọn 24/12/2026, "Ba việc, anh vẫn
+bấm duyệt"): 33 trong 62 hồ sơ không tự ghi nhận được là vì lúc giám đốc duyệt
+chưa có uỷ nhiệm chi. Đính xong thì máy thử lại đúng các điều kiện trên, chỉ
+với hồ sơ giám đốc ĐÃ duyệt. Thao tác của người vẫn là hai cú: giám đốc duyệt
+và kế toán đính uỷ nhiệm chi. Không nới điều kiện nào.
 """
 
 # Lệch bao nhiêu đồng giữa dòng sao kê và số phải chuyển vẫn coi là đúng.
@@ -186,7 +192,26 @@ def _tien(v):
 
 
 def thu_sau_duyet(name):
-	"""Gọi ngay sau khi lượt duyệt giám đốc đã commit. Không bao giờ ném lỗi.
+	"""Gọi ngay sau khi lượt duyệt giám đốc đã commit. Không bao giờ ném lỗi."""
+	return _thu(name, "khi duyệt", "khi giám đốc duyệt")
+
+
+def thu_sau_dinh_unc(name):
+	"""Gọi sau khi uỷ nhiệm chi đã đính và commit. Không bao giờ ném lỗi.
+
+	Hồ sơ chưa ở Đã duyệt (giám đốc chưa bấm, hay đã xong) thì trả None: lúc
+	giám đốc bấm duyệt `thu_sau_duyet` sẽ thử, ở đây không ghi vết cho rối."""
+	import frappe
+
+	from vagabond import ho_so_tt as hs
+
+	if frappe.db.get_value("Vagabond Ho So TT", name, "trang_thai") != hs.TT_DA_DUYET:
+		return None
+	return _thu(name, "khi đính uỷ nhiệm chi", "khi đính uỷ nhiệm chi, giám đốc đã duyệt trước")
+
+
+def _thu(name, luc_chua, luc_xong):
+	"""Thân chung của hai lần thử. Hai chữ `luc_*` chỉ để ghi lên dòng thời gian.
 
 	Trả {"ok": 1, "but_toan": ...} khi đã ghi nhận, hoặc {"ok": 0, "vi_sao": ...}.
 	"""
@@ -202,11 +227,14 @@ def thu_sau_duyet(name):
 		if vi_sao:
 			frappe.db.rollback(save_point=diem)
 			frappe.local.message_log = tin_cu
-			hs._ghi_vet(name, "Chưa tự ghi nhận đã thanh toán khi duyệt: %s" % vi_sao)
+			hs._ghi_vet(name, "Chưa tự ghi nhận đã thanh toán %s: %s" % (luc_chua, vi_sao))
 			return {"ok": 0, "vi_sao": vi_sao}
 		gd = frappe.flags.get("vgb_tu_ghi_nhan_gd")
 		kq = hs._ghi_nhan_da_tra(name, ma_giao_dich=gd, gui_thu=1)
-		hs._ghi_vet(name, "Tự ghi nhận đã thanh toán khi giám đốc duyệt: đã có UNC và dòng sao kê %s đúng số tiền." % gd)
+		if kq.get("da_lam_roi"):
+			# Người khác vừa ghi nhận xong trong lúc máy chờ khoá: không ghi vết lần hai.
+			return {"ok": 1, "da_lam_roi": 1, "but_toan": kq.get("but_toan") or ""}
+		hs._ghi_vet(name, "Tự ghi nhận đã thanh toán %s: đã có UNC và dòng sao kê %s đúng số tiền." % (luc_xong, gd))
 		thu = kq.get("thu") or {}
 		if not thu.get("gui"):
 			# Thư báo đòi vai lập hoặc kế toán; tài khoản chỉ có vai giám đốc
@@ -219,7 +247,7 @@ def thu_sau_duyet(name):
 		if not isinstance(loi, frappe.ValidationError):
 			frappe.log_error(frappe.get_traceback(), "tu_ghi_nhan_app: %s" % name)
 		vi_sao = (str(loi) or "Lỗi không rõ").strip()[:300]
-		hs._ghi_vet(name, "Chưa tự ghi nhận đã thanh toán khi duyệt: %s" % vi_sao)
+		hs._ghi_vet(name, "Chưa tự ghi nhận đã thanh toán %s: %s" % (luc_chua, vi_sao))
 		return {"ok": 0, "vi_sao": vi_sao}
 	finally:
 		frappe.flags.pop("vgb_tu_ghi_nhan_gd", None)

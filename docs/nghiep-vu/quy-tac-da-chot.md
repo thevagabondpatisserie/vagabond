@@ -198,6 +198,13 @@
   365 ngày); chỉ Cần xem khi tăng từ 10% và chênh từ ngưỡng tiền, hoặc chưa từng mua. Dòng đánh dấu hàng tặng mà
   hoá đơn tính tiền vẫn là Cần xem. Một nguồn: `lo_chi.kiem_nhap`; ca chốt `thu_ra_app_976`.
 
+- **QT-45. Máy làm thay việc lặp ở luồng thanh toán, nhưng giám đốc vẫn là người bấm duyệt.** Anh Việt chọn
+  24/12/2026 ("Ba việc, anh vẫn bấm duyệt"), v1035. (1) Hồ sơ giám đốc đã duyệt mà thiếu uỷ nhiệm chi: đính xong
+  thì hệ thống thử tự ghi nhận, giữ nguyên mọi điều kiện của v727 (`tu_ghi_nhan_app.py`); chưa duyệt thì không bao
+  giờ ghi sổ. (2) Mỗi ngày một tin gộp 17:00 thay cho mỗi hồ sơ một tin; riêng đổi tài khoản nhận sau duyệt vẫn báo
+  ngay. (3) Dòng đơn mua 0 đ điền giá tạm theo lần mua trước (`gia_don_mua.py`); người lập để lại 0 thì giữ 0.
+  Không tự duyệt hồ sơ, kể cả hồ sơ nhỏ. Ca chốt: `thu_may_lam_thay_1035` (khung và bench).
+
 - **Phí giao thu của khách trên đơn Pancake đọc ở một hàm** `gia_pancake.phi_thu_khach` (v1010).
   Đơn đánh dấu miễn phí giao thì bằng 0 dù ô phí giao còn số. Ca chốt: `thu_the_pancake_1004`.
 - **Khách còn nợ bao nhiêu trên đơn Pancake đọc ở một hàm** `gia_pancake.con_phai_thu` (anh Việt 24/12/2026,
