@@ -2006,6 +2006,32 @@ Ba ô ở từng dòng sản phẩm quyết bánh hiện thế nào ở tab In s
 - Nhãn size có chữ Mini thì web ghi Hộp màu xanh turquoise, không thì Hộp màu nâu champagne.
 - Đơn có cả Panettone và Bûche theo lịch của Panettone. Ngày nhận không quá ngày kết thúc mùa.
 
+## Hộp quà Tết trên web: tên hộp và quà cho đơn đầu tiên
+Từ khoá: hộp tết, eau de mùi, hộp bánh dứa, khăn bandana, tặng khăn, 150 đơn đầu tiên, quà tặng kèm, đơn đầu tiên, bánh mùa trước, in season
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Desk, bản ghi Vagabond Mua Vu của mùa đang bán | Save |
+| Sales, đóng gói | Vận đơn; Kiểm bánh theo mùa | Chỉ xem |
+
+**Khai quà cho đơn đầu tiên**
+1. Mở bản ghi mùa, mục [[Quà cho đơn đầu tiên]].
+2. Điền [[Tên quà]] đúng chữ đang đăng trên web, chọn [[Bánh được tặng quà]].
+3. Điền [[Số đơn được tặng]] và [[Đặt trước ngày]]. Ghi 30/12 thì đơn đặt tới hết ngày 29/12 được tặng.
+
+**Máy tự làm**
+- Đếm chung đơn web và đơn Sales lên theo giờ đặt, tính cả đơn đã có, bỏ đơn huỷ.
+- Đơn được tặng có dòng Tặng khăn bandana ở ghi chú và ghi chú in. Sales đừng gõ thêm.
+- Đơn Pancake vừa sửa thì máy chờ 10 phút yên rồi mới ghi. Đơn huỷ mở lại khi đã hết suất thì máy gỡ dòng này.
+- Đơn huỷ hoặc bỏ hộp thì suất sang đơn đặt sớm nhất còn chờ.
+- Đủ số đơn hoặc hết hạn thì web tự bỏ câu nhắc quà, trong vài phút.
+- Đầu màn Kiểm bánh theo mùa hiện số đơn đã tặng.
+
+**Tên hộp và lịch nhận**
+- Đổi tên hộp ở ô [[Nhóm trên web]]. Link cũ vẫn mở đúng hộp.
+- Hộp muốn nhận theo thứ như Panettone thì chọn loại Panettone. Web vẫn gọi đúng tên hộp.
+- Bánh mùa trước hệ thống tự kéo vào bảng không lên web cho tới khi nhập Bếp làm, Nhà in giao, Nhóm hoặc Loại Panettone, Bûche.
+
 ## Bánh mùa Giáng sinh trên web: sốt chấm và lịch nhận
 Từ khoá: sốt chấm, sốt panettone, sốt trứng muối, pastry cream, 2 hũ, lịch nhận panettone, thứ 2 4 6, đặt trước 3 ngày, bûche đặt trước 2 ngày, cài đặt mùa vụ
 

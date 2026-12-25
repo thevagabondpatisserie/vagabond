@@ -210,7 +210,10 @@ def tim_theo_duong(ds, doan):
 	doan = str(doan or "").strip()
 	if not doan:
 		return None
-	cung = [m for m in ds or [] if m.get("khoa_nhom") == doan]
+	from vagabond.mua_vu_web import khoa_con_dung
+
+	khoa = khoa_con_dung([m.get("khoa_nhom") for m in ds or []], doan)
+	cung = [m for m in ds or [] if khoa and m.get("khoa_nhom") == khoa]
 	m = tim(ds, doan) or (max(cung, key=lambda m: m["gia"]) if cung else None)
 	return trang_chinh(ds, m) if m else None
 
