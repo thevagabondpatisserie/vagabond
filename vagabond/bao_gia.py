@@ -806,6 +806,31 @@ def _doc_cap_thue(name, ghi=False):
 	return doc
 
 
+def chuan_hoa_khi_luu(doc, truoc=None):
+	"""Thuế và tổng đúng theo ngày giao trên MỌI đường lưu: app, Desk, nhập tệp.
+
+	Controller gọi trong validate, truoc là bản trước lần lưu này. Xét trạng
+	thái CŨ: Desk vừa sửa ngày giao vừa chọn Đã gửi khách trong một lần lưu thì
+	tờ vẫn phải tính lại. Tờ khách đã cầm giữ nguyên từng số. Trả True nếu đã
+	tính lại, False nếu tờ phải giữ nguyên."""
+	cu = ((truoc if truoc is not None else doc).get("trang_thai") or "Nháp")
+	if doc.get("la_mau") or cu != "Nháp":
+		return False
+	ap_thue(doc, None if doc.get("ngay_giao") or truoc is None else max(str(doc.get("ngay_bao_gia") or "")[:10], nowdate()))
+	_tinh(doc)
+	return True
+
+
+def nhac_giu_thue(doc, truoc):
+	"""Câu nhắc khi dời ngày giao của tờ khách đã cầm, "" khi không cần. THUẦN."""
+	if truoc is None or str(doc.get("ngay_giao") or "") == str(truoc.get("ngay_giao") or ""):
+		return ""
+	if doc.get("la_mau") or (truoc.get("trang_thai") or "Nháp") == "Nháp":
+		return ""
+	return ("Khách đã cầm báo giá này nên thuế và tổng tiền giữ nguyên. Muốn tính lại thuế theo "
+		"ngày giao mới thì mở báo giá trong app, bấm Tạo phiên bản kế tiếp.")
+
+
 def ban_theo_ngay(doc, ngay):
 	"""Bản trong bộ nhớ của tờ báo giá, thuế và tổng tính theo ngày giao này.
 

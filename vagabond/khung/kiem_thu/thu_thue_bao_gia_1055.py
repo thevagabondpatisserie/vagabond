@@ -139,3 +139,25 @@ def _man():
 			bg.ap_thue(t)
 			bg._tinh(t)
 			la("hai bên %s" % bo, [t.tong_cong, t.thue_tien, muc(t)], bo["ra"])
+
+
+@ca("v1055 lưu từ Desk: tờ Nháp tính lại thuế và tổng kể cả khi chọn luôn Đã gửi khách; tờ khách đã cầm và tờ mẫu giữ nguyên")
+def _luu_desk():
+	with luc():
+		t = to(gom=0, trang_thai="Đã gửi khách", ngay_giao="2027-01-05")
+		la("có tính lại", bg.chuan_hoa_khi_luu(t, to(gom=0)), True)
+		la("mức, tổng", (muc(t), t.tong_cong), ([10, 10], 2376000))
+		for cu in ("Đã gửi khách", "Khách duyệt", "Đã lên hợp đồng"):
+			g = to(gom=0, trang_thai=cu, ngay_giao="2027-01-05", tong_cong=2332800)
+			la(cu + " giữ nguyên", (bg.chuan_hoa_khi_luu(g, to(trang_thai=cu)), muc(g), g.tong_cong), (False, [8, 8], 2332800))
+			dung(cu + " có câu nhắc", "Tạo phiên bản kế tiếp" in bg.nhac_giu_thue(g, to(trang_thai=cu)))
+			la(cu + " không dời ngày thì không nhắc", bg.nhac_giu_thue(to(trang_thai=cu), to(trang_thai=cu)), "")
+		la("tờ mẫu", bg.chuan_hoa_khi_luu(to(la_mau=1, ngay_giao="2027-01-05")), False)
+		la("nháp dời ngày không nhắc", bg.nhac_giu_thue(to(ngay_giao="2027-01-05"), to()), "")
+	with luc("2027-01-03"):
+		t = to(gom=0, trang_thai="Đã gửi khách")
+		bg.chuan_hoa_khi_luu(t, to(gom=0))
+		la("nháp tháng 12 chưa có ngày giao, gửi từ Desk năm 2027", muc(t), [10, 10])
+		t = to(gom=0, trang_thai="Đã gửi khách")
+		bg.chuan_hoa_khi_luu(t)
+		la("nhập lại tờ đã gửi tháng 12: không đổi", muc(t), [8, 8])

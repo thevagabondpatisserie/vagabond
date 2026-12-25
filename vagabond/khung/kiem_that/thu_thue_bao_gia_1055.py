@@ -139,3 +139,19 @@ def _dieu_chinh():
 		la("PDF khớp giá trị đang ghi", hp.chi_tiet(hd)["tom_tat_thue"]["tong_cong"], 1630000)
 		la("sửa giá trị xong thì thôi nhắc", dc.cap_nhat_so_lieu(hd, frappe.as_json({"gia_tri": 1650000, "ngay_su_kien": "2027-01-05"}))["nhac"], "")
 		la("PDF theo tổng mới", hp.chi_tiet(hd)["tom_tat_thue"]["tong_cong"], 1650000)
+
+
+@ca("v1055 lưu thẳng trên Desk: sửa ngày giao và chọn Đã gửi khách một lần thì thuế, tổng đúng; tờ đã gửi không đổi số")
+def _luu_desk():
+	with _han(), _ngay("2026-12-25"):
+		ten = _luu(_khach())["name"]
+		la("trước khi sửa", _so(bg.chi_tiet(ten)), ([8, 10], 1630000))
+		d = frappe.get_doc(bg.DT, ten)
+		d.update({"ngay_giao": "2027-01-05", "trang_thai": "Đã gửi khách"})
+		d.save()
+		la("đọc lại sau khi lưu Desk", _so(bg.chi_tiet(ten)), ([10, 10], 1650000))
+		dung("bản in ra tổng mới", "1.650.000" in bg._html(ten))
+		d = frappe.get_doc(bg.DT, ten)
+		d.ngay_giao = "2026-12-30"
+		d.save()
+		la("khách đã cầm: giữ nguyên", _so(bg.chi_tiet(ten)), ([10, 10], 1650000))
