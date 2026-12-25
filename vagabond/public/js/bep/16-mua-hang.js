@@ -208,28 +208,38 @@ async function gduBam(e) {
 
 /* v1060 (anh Việt chọn 25/12/2026): nhà cung cấp trả lời đơn trên Cổng nhà cung cấp. Đơn chỉ đổi ngày khi Thu mua bấm Đồng ý. */
 var NTL_MAU = { 'Chờ Thu mua': ['#fffbeb', '#fcd34d', '#7c4a03'], 'Không đồng ý': ['#f7f8fa', '#e5e7eb', '#374151'] };
+/* Chữ nhà cung cấp gõ dài tới 500 ký tự và danh sách món không biết trước độ dài: để dưới hàng nút, dài thì bấm mới mở (luật màn 17). */
+function ntlDai(nhan, dong) {
+  dong = dong.filter(Boolean);
+  if (!dong.length) return '';
+  var than = dong.map(function (x) { return '<div style="white-space:pre-line;overflow-wrap:anywhere;margin-top:4px">' + h(x) + '</div>'; }).join('');
+  if (dong.join(' ').length <= 80 && dong.join('').indexOf('\n') < 0) return '<div style="font-size:14px;line-height:1.55">' + than + '</div>';
+  return '<details style="font-size:14px;line-height:1.55"><summary style="min-height:44px;line-height:44px;cursor:pointer;font-weight:700;color:#0B7C93">' + nhan + '</summary>' + than + '</details>';
+}
+/* Một câu ngắn cho đầu khối và hộp hỏi lại: nhiều món thì đếm số. */
+function ntlGon(r) { return r.loai === 'Thiếu món' && (r.mon || []).length > 1 ? 'Thiếu ' + r.mon.length + ' món' : r.cau; }
 function ntlKhoi(d) {
   var r = d.ncc_tra_loi, n = d.ncc_nghi, html = '';
   if (r) {
     var mau = NTL_MAU[r.trang_thai] || ['#f0fdf4', '#bbf7d0', '#166534'], cho = r.trang_thai === 'Chờ Thu mua';
     html += '<div class="card" style="padding:13px 14px;background:' + mau[0] + ';border:1.5px solid ' + mau[1] + '"><div style="font-size:15px;font-weight:700;color:' + mau[2] + '">' +
       (cho ? (r.loai === 'Thiếu món' ? 'Nhà cung cấp báo thiếu món, chờ trả lời' : 'Nhà cung cấp xin đổi ngày giao, chờ trả lời') : r.loai === 'Nhận đơn' ? 'Nhà cung cấp đã nhận đơn' : r.trang_thai + ' với nhà cung cấp') + '</div>' +
-      (r.loai === 'Nhận đơn' ? '' : '<div style="font-size:14px;line-height:1.55;margin-top:4px;overflow-wrap:anywhere">' + h(r.cau) + '</div>') +
-      (r.ghi_chu ? '<div style="font-size:14px;line-height:1.55;margin-top:4px;white-space:pre-line;overflow-wrap:anywhere">' + h(r.ghi_chu) + '</div>' : '') +
-      (r.phan_hoi ? '<div style="font-size:13px;margin-top:4px;overflow-wrap:anywhere">Đã trả lời: ' + h(r.phan_hoi) + '</div>' : '') +
+      (r.loai === 'Nhận đơn' ? '' : '<div style="font-size:14px;line-height:1.55;margin-top:4px;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden">' + h(ntlGon(r)) + '</div>') +
       '<div style="font-size:13px;color:#5a6070;margin-top:4px">' + h(r.ten_nguoi) + ' · ' + h(dcLuc(r.luc)) + '</div>' +
       (cho ? '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn gh" data-ntlkhong="' + h(r.ma) + '" style="flex:1;margin:0;min-height:44px;padding:12px 8px;font-size:16px">Không đồng ý</button>' +
         '<button type="button" class="btn" data-ntlok="' + h(r.ma) + '" style="flex:1;margin:0;min-height:44px;padding:12px 8px;font-size:16px">Đồng ý</button></div><div style="font-size:13px;color:#5a6070;margin-top:6px">' +
-        (r.loai === 'Thiếu món' ? 'Đồng ý thì nhà cung cấp giao phần còn lại. Không chờ phần thiếu nữa thì bấm thêm Huỷ phần chưa giao.' : 'Đồng ý thì đơn hẹn lại đúng ngày này.') + ' Nhà cung cấp nhận email kết quả.</div>' : '') + '</div>';
+        (r.loai === 'Thiếu món' ? 'Đồng ý thì nhà cung cấp giao phần còn lại. Không chờ phần thiếu nữa thì bấm thêm Huỷ phần chưa giao.' : 'Đồng ý thì đơn hẹn lại đúng ngày này.') + ' Nhà cung cấp nhận email kết quả.</div>' : '') +
+      ntlDai(ntlGon(r) !== r.cau ? 'Xem ' + r.mon.length + ' món thiếu' + (r.ghi_chu ? ' và ghi chú' : '') : 'Xem ghi chú', (ntlGon(r) !== r.cau ? r.cau.split('; ') : []).concat(r.ghi_chu ? ['Ghi chú: ' + r.ghi_chu] : [])) +
+      ntlDai('Xem câu đã trả lời', r.phan_hoi ? ['Đã trả lời: ' + r.phan_hoi] : []) + '</div>';
   }
-  if (n) html += '<div class="card" style="padding:12px 14px;font-size:14px;line-height:1.55"><b>Nhà cung cấp nghỉ ' + ngayNgan(n.tu) + ' đến hết ' + ngayNgan(n.den) + '</b>' + (n.chot ? '<div>Nhận đơn đến hết ' + ngayNgan(n.chot) + '</div>' : '') + (n.ghi ? '<div style="overflow-wrap:anywhere">' + h(n.ghi) + '</div>' : '') + '</div>';
+  if (n) html += '<div class="card" style="padding:12px 14px;font-size:14px;line-height:1.55"><b>Nhà cung cấp nghỉ ' + ngayNgan(n.tu) + ' đến hết ' + ngayNgan(n.den) + '</b>' + (n.chot ? '<div>Nhận đơn đến hết ' + ngayNgan(n.chot) + '</div>' : '') + ntlDai('Xem ghi chú', n.ghi ? [n.ghi] : []) + '</div>';
   return html;
 }
 async function ntlBam(e, d) {
   var t = e.target.closest('[data-ntlok],[data-ntlkhong]');
   if (!t) return null;
   var ok = t.hasAttribute('data-ntlok'), r = d.ncc_tra_loi, ly = '';
-  if (ok) { if (!await confirmSheet('Đồng ý với nhà cung cấp?', r.cau + '. Nhà cung cấp nhận email ngay.', 'Đồng ý')) return false; }
+  if (ok) { if (!await confirmSheet('Đồng ý với nhà cung cấp?', ntlGon(r) + '. Nhà cung cấp nhận email ngay.', 'Đồng ý')) return false; }
   else {
     ly = await promptSheet('Vì sao không đồng ý?', 'Nhà cung cấp đọc câu này trong email. Ví dụ: vẫn cần đúng ngày đã hẹn.');
     if (ly === null) return false;
@@ -254,7 +264,7 @@ async function scrDonMua() {
   var ds = kq.don || [];
 
   var html = '<div class="card" style="padding:13px 14px">' +
-    '<div style="font-size:12px;color:#98a2b3">ĐƠN MUA HÀNG ' + (poNgay ? h(poNgay) + ' NGÀY GẦN ĐÂY' : 'TẤT CẢ') + '</div>' +
+    '<div style="font-size:12px;color:#5a6070">ĐƠN MUA HÀNG ' + (poNgay ? h(poNgay) + ' NGÀY GẦN ĐÂY' : 'TẤT CẢ') + '</div>' +
     '<div style="font-size:24px;font-weight:800">' + money(kq.tong_tien) + ' đ</div>' +
     '<div style="font-size:12.5px;color:#6b7280">' + money(kq.tong_dong) + ' đơn · đang xem ' + money(ds.length) + '</div>' +
     mkNhacCat(kq.bi_cat, 'đơn') + '</div>';
@@ -273,7 +283,7 @@ async function scrDonMua() {
       return '<div class="shi" data-po="' + h(d.name) + '" style="display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-bottom:1px solid #f2f4f7;cursor:pointer">' +
         '<div style="flex:1;min-width:0">' +
         '<b style="font-size:14.5px">' + h(d.supplier_name || d.supplier) + '</b>' +
-        '<div style="font-size:12px;color:#98a2b3">' + h(d.name) + ' · đặt ' + ngayNgan(d.ngay) +
+        '<div style="font-size:12px;color:#5a6070">' + h(d.name) + ' · đặt ' + ngayNgan(d.ngay) +
         (d.hen ? ' · hẹn ' + (d.hen_lai ? 'lại ' : '') + ngayNgan(d.hen) : '') + '</div>' +
         '<div style="font-size:12px;color:' + mau + ';font-weight:600;margin-top:3px">' + h(ten) +
         (d.tre_ngay ? ' ' + d.tre_ngay + ' ngày' : '') +

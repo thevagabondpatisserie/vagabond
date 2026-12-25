@@ -40,45 +40,33 @@ def tong(ma=None):
 
 # ------------------------------------------------------------- đơn mua hàng
 
-COT_DON = ["name", "transaction_date", "schedule_date", "vgb_hen_lai", "grand_total", "currency", "status", "docstatus", "per_received", "vgb_huy", "vgb_du_tu_phieu", "owner"]
-
-
 def _loc_don(c, **them):
 	"""Đúng nhà cung cấp, đúng công ty, đã duyệt. Phần giao dư máy soạn cho kho không phải đơn đặt."""
 	return dict({"supplier": c.ncc, "company": c.cong_ty, "docstatus": [">", 0]}, **them)
-
-
-def _dong(cac_don):
-	ra = {}
-	for r in frappe.get_all("Purchase Order Item", filters={"parent": ["in", list(cac_don) or [""]], "parenttype": "Purchase Order"},
-			fields=["parent", "name", "item_name", "vgb_hang_mua", "vgb_dan_ncc", "qty", "received_qty", "uom", "rate", "amount"], order_by="parent, idx", limit_page_length=0):
-		ra.setdefault(r.parent, []).append({"dong": r.name, "ten": r.item_name or "", "hang": r.vgb_hang_mua or "", "dan": r.vgb_dan_ncc or "", "sl": flt(r.qty), "nhan": flt(r.received_qty),
-			"con": max(0.0, round(flt(r.qty) - flt(r.received_qty), 4)), "dvt": r.uom or "", "gia": flt(r.rate), "tien": flt(r.amount)})
-	return ra
 
 
 def _ghep(d, mon, tl):
 	"""Một đơn cho trang. tl: câu trả lời mới nhất, chỉ tính khi đúng dấu của đơn lúc này."""
 	x = {"name": d.name, "ngay": str(d.transaction_date or ""), "hen_goc": str(d.schedule_date or ""), "hen": don_mua_cho.hen_hieu_luc(d.schedule_date, d.vgb_hen_lai) or "",
 		"tong": flt(d.grand_total), "tien_te": d.currency or "VND", "nhan": flt(d.per_received), "mon": mon}
-	x["dau"] = m.dau_don(x)
+	x["dau"] = ncc_tra_loi.dau(d, mon)
 	dung = tl if tl and tl.dau == x["dau"] else None
 	x.update({"nhom": m.nhom_don(d, dung, nowdate()), "tra_loi": ncc_tra_loi.hien(dung), "da_doi": int(bool(tl) and not dung)})
 	return x
 
 
 def _cac_don(c):
-	ds = [d for d in frappe.get_all("Purchase Order", filters=_loc_don(c), fields=COT_DON, order_by="transaction_date desc, creation desc", limit_page_length=SO_DON) if not (d.vgb_du_tu_phieu or "").strip()]
+	ds = [d for d in frappe.get_all("Purchase Order", filters=_loc_don(c), fields=ncc_tra_loi.COT_DON, order_by="transaction_date desc, creation desc", limit_page_length=SO_DON) if not (d.vgb_du_tu_phieu or "").strip()]
 	ten = [d.name for d in ds]
-	mon, tl = _dong(ten), ncc_tra_loi.moi_nhat(ten)
+	mon, tl = ncc_tra_loi.dong_don(ten), ncc_tra_loi.moi_nhat(ten)
 	return [_ghep(d, mon.get(d.name, []), tl.get(d.name)) for d in ds]
 
 
-def _mot_don(c, don):
-	d = frappe.get_all("Purchase Order", filters=_loc_don(c, name=str(don or "")[:140]), fields=COT_DON)
+def _mot_don(c, don, khoa=False):
+	d = frappe.get_all("Purchase Order", filters=_loc_don(c, name=str(don or "")[:140]), fields=ncc_tra_loi.COT_DON)
 	if not d or (d[0].vgb_du_tu_phieu or "").strip():
 		return None, None
-	return d[0], _ghep(d[0], _dong([d[0].name]).get(d[0].name, []), ncc_tra_loi.moi_nhat([d[0].name]).get(d[0].name))
+	return d[0], _ghep(d[0], ncc_tra_loi.dong_don([d[0].name]).get(d[0].name, []), ncc_tra_loi.moi_nhat([d[0].name], khoa).get(d[0].name))
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
@@ -101,11 +89,11 @@ def tra_loi(ma=None, don=None, dau=None, loai=None, ngay=None, mon=None, ghi_chu
 		return LINK_SAI
 	if not _mot_don(c, don)[0]:
 		return KHONG_THAY
-	don_mua_cho._khoa_don(don)
-	d, x = _mot_don(c, don)  # đọc lại sau khoá
+	giu_nguyen = ncc_tra_loi.khoa_don(don)
+	d, x = _mot_don(c, don, khoa=True)
 	if x["nhom"] not in (m.CHO, m.GIAO):
 		return {"ok": 0, "ly_do": "don_dong", "don": x}
-	if not dau or str(dau) != x["dau"]:
+	if not giu_nguyen or not dau or str(dau) != x["dau"]:
 		return {"ok": 0, "ly_do": "don_doi", "don": x}
 	ten, ghi, loai = _chu(ten_nguoi, 100), str(ghi_chu or "").strip()[:500], {"nhan": m.NHAN, "ngay": m.NGAY, "thieu": m.THIEU}.get(loai)
 	if not loai:
@@ -125,8 +113,8 @@ def tra_loi(ma=None, don=None, dau=None, loai=None, ngay=None, mon=None, ghi_chu
 	cu, mon_luu = x["tra_loi"], json.dumps(ds, ensure_ascii=False)
 	if cu and cu["loai"] == loai and cu["ngay"] == (n or "") and cu["mon"] == ds and cu["ghi_chu"] == ghi and cu["trang_thai"] in (m.DA_NHAN, m.CHO_TM):
 		return {"ok": 1, "don": x}  # bấm hai lần
-	for r in frappe.get_all(ncc_tra_loi.DT, filters={"don": d.name, "trang_thai": m.CHO_TM}, pluck="name"):
-		frappe.db.set_value(ncc_tra_loi.DT, r, "trang_thai", m.DA_THAY)
+	for r in frappe.db.get_values(ncc_tra_loi.DT, {"don": d.name, "trang_thai": m.CHO_TM}, ["name"], as_dict=True, for_update=True):
+		frappe.db.set_value(ncc_tra_loi.DT, r.name, "trang_thai", m.DA_THAY)
 	r = ncc_tra_loi.luu(frappe.get_doc({"doctype": ncc_tra_loi.DT, "don": d.name, "cong": c.name, "ncc": c.ncc, "cong_ty": c.cong_ty, "loai": loai, "dau": x["dau"], "ngay": n, "mon": mon_luu,
 		"ghi_chu": ghi, "ten_nguoi": ten, "email": c.nguoi, "luc": now_datetime(), "trang_thai": m.DA_NHAN if loai == m.NHAN else m.CHO_TM}), True)
 	cau = m.cau_tra_loi(loai, n, ds)
@@ -235,7 +223,7 @@ def _phat_qua(c):
 		return None
 	if not frappe.db.exists("Purchase Order", {"supplier": c.ncc, "docstatus": 1}):
 		return None
-	if cint(km.so_lan_toi_da) and frappe.db.count(DT_QUA, {"ctkm": CTKM_NCC}) >= cint(km.so_lan_toi_da):
+	if cint(km.so_lan_toi_da) and cint(frappe.db.sql("select count(*) from `tab%s` where ctkm=%%s lock in share mode" % DT_QUA, CTKM_NCC)[0][0]) >= cint(km.so_lan_toi_da):
 		return None
 	if not mst:
 		return {"thieu_mst": 1, "gia_tri": flt(km.gia_tri)}

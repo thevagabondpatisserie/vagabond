@@ -83,6 +83,10 @@ const body = (g) => JSON.parse(g[1].body);
   vm.createContext(g3); vm.runInContext(s.match(/function dcLuc.*\n/)[0] + s.slice(s.indexOf('var NTL_MAU'), s.indexOf('async function scrDonMua() {')), g3);
   const d = { ncc_tra_loi: TL(), ncc_nghi: { tu: '2027-02-03', den: '2027-02-14', chot: '', ghi: '<i>x' } }, bam = (k) => ({ target: { closest: () => ({ hasAttribute: (a) => a === k }) } });
   let k = g3.ntlKhoi(d); assert(k.includes('data-ntlok="T1"') && k.includes('2027-02-03') && !/<b>trễ|<s>Lan|<i>x/.test(k));
+  /* nhiều món thiếu, ghi chú dài: đầu khối chỉ đếm số, phần dài nằm dưới hàng nút và phải bấm mới mở */
+  const nhieu = Array.from({ length: 12 }, (_, i) => ({ ten: 'Món ' + i })), dai = g3.ntlKhoi({ ncc_tra_loi: TL({ loai: 'Thiếu món', mon: nhieu, cau: nhieu.map((x) => x.ten + ': hết hàng').join('; '), ghi_chu: 'dài '.repeat(100) }), ncc_nghi: { tu: 'a', den: 'b', ghi: 'x'.repeat(200) } });
+  const truocNut = dai.slice(0, dai.indexOf('data-ntlkhong')); assert(truocNut.includes('Thiếu 12 món') && !truocNut.includes('Món 11') && !truocNut.includes('dài dài'), 'phần đọc không đẩy nút xuống');
+  assert(dai.indexOf('<details') > dai.indexOf('data-ntlok') && dai.includes('Món 11: hết hàng') && dai.includes('Xem 12 món thiếu và ghi chú') && dai.split('<details').length === 3, 'mở ra đọc đủ');
   assert(!g3.ntlKhoi({ ncc_tra_loi: TL({ trang_thai: 'Đã đồng ý' }) }).includes('data-ntlok') && g3.ntlKhoi({}) === '');
   assert(await g3.ntlBam(bam('data-ntlkhong'), d) === false && goi.length === 0, 'bỏ hộp lý do thì không gửi');
   ly = ' '; assert(await g3.ntlBam(bam('data-ntlkhong'), d) === false && goi.length === 0 && tin.length === 1, 'không đồng ý phải có lý do');

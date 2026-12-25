@@ -181,6 +181,11 @@ def _tra_loi():
 		frappe.db.set_value("Purchase Order Item", mon, "qty", 12, update_modified=False)
 		x = _goi(cm.don, ma=ma)["ds"][0]
 		la("đơn đổi số lượng: câu cũ không còn tính", (x["da_doi"], x["tra_loi"], gui(loai="nhan", dau=k["don"]["dau"])["ly_do"]), (1, None, "don_doi"))
+		la("màn Thu mua cũng bỏ câu cũ", (mua_hang.xem_po(po.name)["ncc_tra_loi"], [d["ncc_cho"] for d in mua_hang.ds_po(tu_khoa=po.name)["don"]]), (None, [0]))
+		cu = frappe.db.get_value(ncc_tra_loi.DT, {"don": po.name, "trang_thai": m.CHO_TM}, "name")
+		thu.clear()
+		_bi_chan("bấm Đồng ý từ màn cũ sau khi đơn đã đổi", ncc_tra_loi.xu, ma=cu, dong_y=1)
+		la("không thư nào gửi đi, câu cũ giữ nguyên", (len(thu), frappe.db.get_value(ncc_tra_loi.DT, cu, "trang_thai")), (0, m.CHO_TM))
 		po.reload()
 		po.cancel()
 		la("đơn huỷ thì không trả lời được", gui(loai="nhan")["ly_do"], "don_dong")

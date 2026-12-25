@@ -268,7 +268,7 @@ def xem_po(name):
 		"gui_thu": _tinh_trang_gui_thu("Purchase Order", name),
 		"giao_du": nhan_du.thong_tin(d),
 		# v1060: nhà cung cấp trả lời đơn, báo lịch nghỉ trên Cổng nhà cung cấp.
-		"ncc_tra_loi": ncc_tra_loi.hien(ncc_tra_loi.moi_nhat([d.name]).get(d.name)),
+		"ncc_tra_loi": ncc_tra_loi.hien(ncc_tra_loi.con_hieu_luc([d.name]).get(d.name)),
 		"ncc_nghi": ncc_tra_loi.lich_nghi(d.supplier, d.company),
 	}
 

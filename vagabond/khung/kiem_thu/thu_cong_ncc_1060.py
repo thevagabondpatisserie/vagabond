@@ -191,6 +191,7 @@ def _loc():
 	_nap()
 	from vagabond import cong_ncc as cn
 	from vagabond import cong_ncc_muc as cm
+	from vagabond import ncc_tra_loi as tl
 	goc = dict(transaction_date="2026-12-20", schedule_date="2026-12-28", grand_total=1, currency="VND", status="To Receive and Bill", per_received=0, vgb_huy=0, vgb_du_tu_phieu="", owner="x")
 	po = [dict(goc, name=n, supplier=s, company=c, docstatus=d, **k) for n, s, c, d, k in (("DUNG", "A", "CT1", 1, {}), ("NCC-KHAC", "B", "CT1", 1, {}), ("CTY-KHAC", "A", "CT2", 1, {}), ("NHAP", "A", "CT1", 0, {}))]
 	po.append(dict(goc, name="GIAO-DU", supplier="A", company="CT1", docstatus=1, vgb_du_tu_phieu="PNK-1"))
@@ -198,7 +199,7 @@ def _loc():
 	fr, goi = _kho_bang({"Purchase Order": po, "Purchase Invoice": hd}), []
 	fr.db.sql = lambda cau, bien=None, **k: goi.append((" ".join(cau.split()), bien)) or []
 	so = []
-	with mock.patch.object(cm, "frappe", fr), mock.patch.object(cn, "frappe", fr), mock.patch.object(cm, "ncc_tra_loi", types.SimpleNamespace(moi_nhat=lambda t: {}, hien=lambda r: None)), \
+	with mock.patch.object(cm, "frappe", fr), mock.patch.object(cn, "frappe", fr), mock.patch.object(cm, "ncc_tra_loi", types.SimpleNamespace(moi_nhat=lambda t, k=False: {}, hien=lambda r: None, COT_DON=tl.COT_DON, dau=lambda d, mon: "dau", dong_don=lambda ds: {}, DT=tl.DT)), \
 			mock.patch.object(cm, "nowdate", lambda: "2026-12-25"), mock.patch.object(cm.dc, "doc_so", lambda *a: so.append(a) or {}), mock.patch.object(cm, "_cong", lambda ma: _Dong(ncc="A", cong_ty="CT1") if ma == "p" else None):
 		c = _Dong(ncc="A", cong_ty="CT1")
 		la("danh sách", [d["name"] for d in cm._cac_don(c)], ["DUNG"])
@@ -212,8 +213,57 @@ def _loc():
 
 
 def _cu(cm):
-	with mock.patch.object(cm.don_mua_cho, "_khoa_don", lambda d: None):
+	with mock.patch.object(cm.ncc_tra_loi, "khoa_don", lambda d: True, create=True):
 		return cm.tra_loi("p", don="DUNG", dau="dau-cu", loai="nhan", ten_nguoi="Trần Mẫu").get("ly_do")
+
+
+@ca("v1060 Codex #1039: đơn đổi sau khi nhà cung cấp trả lời thì câu cũ hết hiệu lực ở màn Thu mua, không duyệt được; người khác sửa đơn đúng lúc chờ khoá cũng bị chặn")
+def _het_hieu_luc():
+	from vagabond import don_mua_cho, ncc_tra_loi as tl
+	don = _Dong(name="D1", schedule_date="2026-12-28", grand_total=1100, docstatus=1, status="To Receive and Bill", per_received=0, transaction_date="2026-12-24", vgb_huy=0, vgb_hen_lai=None)
+	mon = [dict(name="a", parent="D1", parenttype="Purchase Order", item_name="Bơ mẫu", qty=10, received_qty=0, uom="Kg", rate=110, amount=1100)]
+	cau = _Dong(name="T1", don="D1", trang_thai=m.CHO_TM, loai=m.NGAY, ngay="2026-12-30", mon="[]", dau="")
+	fr = _kho_bang({"Purchase Order": [don], "Purchase Order Item": mon, tl.DT: [cau]})
+	khoa, doc = [], []
+	thuong = fr.db.get_value
+
+	def gv(dt, ten, cot, as_dict=False, for_update=False):
+		if for_update:
+			khoa.append(ten)
+			return _Dong(thuong(dt, ten, cot, True), **sua)
+		return _Dong(thuong(dt, ten, cot, True)) if as_dict else thuong(dt, ten, cot)
+	fr.db.get_value, fr.throw = gv, _nem
+	fr.get_doc = lambda dt, ten, **k: doc.append(dt) or (cau if dt == tl.DT else _Dong(add_comment=lambda *a: None))
+	fr.utils, fr.session = types.SimpleNamespace(escape_html=str), types.SimpleNamespace(user="u")
+	sua, hen = {}, []
+	quyen = types.SimpleNamespace(chan_neu_khong_thu_mua=lambda v: None)
+	with mock.patch.object(tl, "frappe", fr), mock.patch.object(tl, "nowdate", lambda: "2026-12-25"), mock.patch.object(tl, "now_datetime", lambda: "2026-12-25 10:00:00"), mock.patch.object(tl, "luu", lambda d, them=False: d), \
+			mock.patch.dict(sys.modules, {"vagabond.quyen_phan_he": quyen}), mock.patch("vagabond.quyen_phan_he", quyen, create=True), mock.patch.object(don_mua_cho, "hen_lai", lambda *a: hen.append(a[:2])):
+		cau["dau"] = tl.dau(don, tl.dong_don(["D1"])["D1"])
+		la("đúng đơn: màn thấy", (list(tl.con_hieu_luc(["D1"])), tl.don_cho_xu(["D1"])), (["D1"], {"D1"}))
+		for ten, bang, k, v in (("đổi số lượng", mon[0], "qty", 12), ("đổi giá", mon[0], "rate", 100), ("đổi ngày hẹn gốc", don, "schedule_date", "2026-12-29"), ("đơn huỷ", don, "docstatus", 2), ("đơn đóng", don, "status", "Closed"), ("đã nhận đủ", don, "per_received", 100)):
+			cu, bang[k] = bang[k], v
+			la("%s: màn không còn mời duyệt" % ten, tl.don_cho_xu(["D1"]), set())
+			la("%s: bấm từ màn cũ bị chặn" % ten, _loi(tl.xu, "T1"), True)
+			bang[k] = cu
+		sua["grand_total"] = 1300
+		la("người khác vừa sửa lúc chờ khoá", (tl.khoa_don("D1"), _loi(tl.xu, "T1")), (False, True))
+		sua.clear()
+		la("chưa ghi gì khi bị chặn", (cau.trang_thai, hen), (m.CHO_TM, []))
+		tl.xu("T1", dong_y=1)
+		la("đơn y nguyên thì duyệt được", (cau.trang_thai, hen), (m.DONG_Y, [("D1", "2026-12-30")]))
+
+
+def _nem(cau, *a, **k):
+	raise ValueError(cau)
+
+
+def _loi(ham, *a):
+	try:
+		ham(*a)
+	except ValueError:
+		return True
+	return False
 
 
 @ca("v1060 hook tên miền chạy thật: supplier chặn đăng nhập, danh sách, tệp và ô cmd ở mọi đường; hàm của cổng đi tiếp; hr giữ như cũ")
