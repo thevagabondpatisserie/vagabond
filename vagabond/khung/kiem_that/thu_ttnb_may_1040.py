@@ -66,7 +66,7 @@ def _tt(ma):
 def _chan(nhan, ham, chu=""):
 	try:
 		ham()
-	except frappe.ValidationError as e:
+	except (frappe.ValidationError, frappe.PermissionError) as e:
 		dung("%s: %s" % (nhan, e), chu in str(e))
 	else:
 		dung(nhan + ": phải chặn", False)

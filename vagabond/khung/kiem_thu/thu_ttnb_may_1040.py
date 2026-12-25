@@ -90,7 +90,8 @@ def _gop():
 		da.append(ma)
 	with patch.object(ms.frappe, "db", Db()), patch.object(ms, "soat", lambda ds: {ds[0]: {"dat": ds[0] != "P3", "ly_do": ["Bill ghi khác"]}}), \
 			patch.object(dc, "duyet", duyet), patch.object(ms.frappe, "utils", D(strip_html=lambda s: s), create=True), \
-			patch.object(ms.frappe, "log_error", lambda *a, **k: None, create=True):
+			patch.object(ms.frappe, "log_error", lambda *a, **k: None, create=True), \
+			patch.object(ms.frappe, "PermissionError", PermissionError, create=True):
 		r = ms.duyet_gop.__wrapped__("Cho duyet", ["P1", "P1", "P2", "P3", "P4", "P9"]) if hasattr(ms.duyet_gop, "__wrapped__") \
 			else ms.duyet_gop("Cho duyet", ["P1", "P1", "P2", "P3", "P4", "P9"])
 	la("chỉ P1", (da, r["xong"]), (["P1"], ["P1"]))

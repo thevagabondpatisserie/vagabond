@@ -426,7 +426,7 @@ def duyet_gop(buoc=None, ds_ma=None):
 			if chet_giao_dich(e):
 				raise
 			frappe.db.rollback(save_point="ttnb_gop")
-			if not isinstance(e, frappe.ValidationError):
+			if not isinstance(e, (frappe.ValidationError, frappe.PermissionError)):
 				frappe.log_error(frappe.get_traceback(), "ttnb_may_soat: duyet_gop %s" % ma)
 			bo.append({"ma": ma, "vi_sao": frappe.utils.strip_html(str(e))[:200] or "Chưa duyệt được."})
 	return {"xong": xong, "bo": bo}
