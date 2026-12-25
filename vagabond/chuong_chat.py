@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1058: chuông "Chat khách" cho người có vai Sales (anh Việt 25/12/2026: "Báo cho tất cả bạn nào có vai sales
+"""v1059: chuông "Chat khách" cho người có vai Sales (anh Việt 25/12/2026: "Báo cho tất cả bạn nào có vai sales
 ... làm sao để các bạn không bị loãng thông báo với những loại thông báo khác").
 
 Đo trên site 25/12: mỗi ngày khoảng 470 lượt khách chờ trả lời, báo từng lượt thì ai cũng tắt chuông. Nên:

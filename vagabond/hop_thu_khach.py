@@ -1169,7 +1169,7 @@ def thong_tin(ht=None):
 	ra["dong_thoi_gian"] = dong_thoi_gian(h.khach)
 	ra["vi"] = _vi_uu_dai(h.khach)
 	ra["so_dia_chi"] = frappe.db.count(DT_DC, {"khach": h.khach})
-	# v1058: công ty khách hay xuất hoá đơn.
+	# v1059: công ty khách hay xuất hoá đơn.
 	from vagabond import cong_ty_khach
 
 	ra["cong_ty"] = cong_ty_khach.cua(h.khach)

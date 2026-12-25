@@ -37,7 +37,7 @@ function may(o) {
 (async function () {
   await ca('thiếu quyền nào thì ra đúng dòng đó', async function () {
     var g = may({}), t = function (o) { return g.qdThieu(Object.assign({ dien_thoai: 1, ios: 1, da_cai: 1, co_day: 1, tb: 'granted', vt: 'granted', hoi_vt: 1 }, o)).map(function (x) { return x.k + ':' + x.tt; }); };
-    bang('đủ', t({}), []); bang('v1058 máy tính chỉ hỏi thông báo', [t({ dien_thoai: 0, tb: 'default', vt: 'prompt' }), t({ dien_thoai: 0, tb: 'denied' }), t({ dien_thoai: 0 }), t({ dien_thoai: 0, tb: '', co_day: 0 })], [['tb:can'], ['tb:chan'], [], []]);
+    bang('đủ', t({}), []); bang('v1059 máy tính chỉ hỏi thông báo', [t({ dien_thoai: 0, tb: 'default', vt: 'prompt' }), t({ dien_thoai: 0, tb: 'denied' }), t({ dien_thoai: 0 }), t({ dien_thoai: 0, tb: '', co_day: 0 })], [['tb:can'], ['tb:chan'], [], []]);
     bang('iPhone chưa thêm app', t({ da_cai: 0, tb: '', co_day: 0 }), ['cai:lam']); bang('Android chưa cài vẫn hỏi được', t({ ios: 0, da_cai: 0, tb: 'default' }), ['tb:can']);
     bang('chưa hỏi', t({ tb: 'default', vt: 'prompt' }), ['tb:can', 'vt:can']); bang('đã chặn', t({ tb: 'denied', vt: 'denied' }), ['tb:chan', 'vt:chan']);
     bang('đã từ chối cho ghi vị trí thì không hỏi vị trí', t({ vt: 'prompt', hoi_vt: 0 }), []); bang('trình duyệt không có thông báo', t({ ios: 0, co_day: 0 }), ['doi_trinh_duyet:lam']);
@@ -49,7 +49,7 @@ function may(o) {
     bang('thông báo hỏi ngay trong lượt bấm', ngay, ['tinh_hinh', 'hoi thong bao']);
     bang('thứ tự', g.nk, ['tinh_hinh', 'hoi thong bao', 'khoa_cong_khai', 'dang_ky', 'hoi vi tri', 'toast Đã bật đủ quyền cho điện thoại này.']); bang('đóng', g.hop(), null);
   });
-  await ca('v1058 nhắc liên tục: bấm Để sau thì 15 phút sau nhắc lại, mở lại app là nhắc ngay dù cùng ngày, ở mọi màn; đang gõ hay đang mở hộp khác thì không chen và không gọi máy chủ', async function () {
+  await ca('v1059 nhắc liên tục: bấm Để sau thì 15 phút sau nhắc lại, mở lại app là nhắc ngay dù cùng ngày, ở mọi màn; đang gõ hay đang mở hộp khác thì không chen và không gọi máy chủ', async function () {
     var kho = {}, g = may({ kho: kho }); await g.qdNhac(); await g.bam('[data-qdsau]'); bang('Để sau', g.hop(), null);
     await g.qdNhac(); bang('chưa tới 15 phút', g.hop(), null);
     g.QD_LAN = Date.now() - 15 * 60000 - 1; await g.qdNhac(); bang('sau 15 phút', g.dong(), ['tb', 'vt']);
@@ -69,11 +69,11 @@ function may(o) {
     g.QD_LAN = 0; g.nk.length = 0; await g.qdNhac(); bang('không nhắc', [g.hop(), g.nk], [null, []]);
     var m = may({ ua: UA.may, rong: 1080, tb: 'granted' }); await m.qdNhac(); bang('máy tính đã bật', [m.hop(), m.nk], [null, []]);
   });
-  await ca('v1058 máy tính: hộp chỉ có dòng thông báo, bấm Cho phép chỉ hỏi thông báo', async function () {
+  await ca('v1059 máy tính: hộp chỉ có dòng thông báo, bấm Cho phép chỉ hỏi thông báo', async function () {
     var m = may({ ua: UA.may, rong: 1080 }); await m.qdNhac(); bang('hộp', m.dong(), ['tb']);
     await m.bam('[data-qdcho]'); bang('không hỏi vị trí', [m.nk.indexOf('hoi vi tri'), m.hop()], [-1, null]);
   });
-  await ca('v1058 máy đã chặn vị trí mà cài đặt không ghi vị trí: hỏi máy chủ một lần rồi thôi, không hỏi mỗi phút', async function () {
+  await ca('v1059 máy đã chặn vị trí mà cài đặt không ghi vị trí: hỏi máy chủ một lần rồi thôi, không hỏi mỗi phút', async function () {
     var m = may({ tb: 'granted', vt: 'denied', hoiVt: 0 }); await m.qdNhac(); await m.qdNhac(); bang('một lần', [m.hop(), m.nk], [null, ['tinh_hinh']]);
   });
   await ca('cho phép rồi mà đăng ký máy hỏng thì nói thật, không báo đã đủ', async function () {

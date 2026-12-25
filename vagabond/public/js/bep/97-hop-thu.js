@@ -148,7 +148,7 @@ function htkCss() {
     '.hk-dai{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 2px 12px}',
     '.hk-dai .ten{font-size:15px;font-weight:600}',
     '.hk-dai button.hk-tt{cursor:pointer;min-height:44px;padding:0 12px}',
-    /* v1058 (anh Việt 25/12/2026): cuộn hội thoại thì hàng kênh, giai đoạn, loại chat đứng yên dưới tên khách.
+    /* v1059 (anh Việt 25/12/2026): cuộn hội thoại thì hàng kênh, giai đoạn, loại chat đứng yên dưới tên khách.
        Khung cuộn .vb có lề 12px trên, 24px dưới: bù bằng số âm, không thì tin lòi ra ở hai dải lề đó. */
     '#hkHt .hk-dai{position:sticky;top:-12px;z-index:3;margin:-12px calc(-1*var(--ui-le-may,12px)) 12px;padding:8px var(--ui-le-may,12px);background:var(--ui-bar-solid,#f6f7f9);border-bottom:1px solid var(--ui-line,#e4e7ec);flex-wrap:nowrap}',
     '.hk-dai .hk-tt{flex:none}.hk-dai [data-loai],.hk-dai [data-gdoi]{flex:0 1 auto;min-width:0}.hk-dai button span{overflow:hidden;text-overflow:ellipsis;line-height:1.4}',
@@ -566,7 +566,7 @@ async function scrHoiThoai(ht) {
 }
 
 /* o: {con, cuon (khung cuộn), khach(tab), sauGui} */
-/* v1058 (Codex #1035): mỗi lần tải lại hội thoại đang mở có số thứ tự. Lời trả bị bỏ khi một lượt tải sau đã vẽ,
+/* v1059 (Codex #1035): mỗi lần tải lại hội thoại đang mở có số thứ tự. Lời trả bị bỏ khi một lượt tải sau đã vẽ,
    hoặc khi có tin gửi xong trong lúc chờ: lời trả đó chưa có tin vừa gửi, vẽ vào là tin biến mất khỏi màn. */
 function htkMoc(el, ht) { el.hkSoTai = (el.hkSoTai || 0) + 1; return { so: el.hkSoTai, gui: HTK_XONG[ht] || 0 }; }
 function htkMocCu(el, ht, moc) {
@@ -1077,7 +1077,7 @@ function htkVeSoan(el, ht, o) {
   soan.querySelector('[data-bosua]').onclick = function () { ta.value = ''; ta.hkDuThao = null; soan.querySelector('.hk-sua').style.display = 'none'; htkCaoTa(ta); };
   var nGui = soan.querySelector('[data-gui]');
   nGui.onclick = function () { htkGui(el, ht, o, ta.value, ta.hkDuThao || null); };
-  /* v1058: bấm Gửi không lấy mất con trỏ của ô soạn, bàn phím điện thoại không sập xuống bật lên. */
+  /* v1059: bấm Gửi không lấy mất con trỏ của ô soạn, bàn phím điện thoại không sập xuống bật lên. */
   nGui.onmousedown = function (e) { if (e && e.preventDefault) e.preventDefault(); };
   ta.onkeydown = function (e) {
     if (e.key === 'Enter' && !e.shiftKey && htkRong()) { e.preventDefault(); htkGui(el, ht, o, ta.value, ta.hkDuThao || null); }
@@ -1099,7 +1099,7 @@ function htkVeSoan(el, ht, o) {
 /* v777 chip loại chat trên đầu hội thoại. THUẦN (trả HTML). */
 function htkNutLoai(g) {
   g = g || {};
-  /* v1058 (anh Việt 25/12/2026 "hình như nó bị thiếu những thẻ phân loại"): trước đây tắt Gợi ý cho Sales là nút
+  /* v1059 (anh Việt 25/12/2026 "hình như nó bị thiếu những thẻ phân loại"): trước đây tắt Gợi ý cho Sales là nút
      này mất luôn. Sales tự xếp loại được mà không cần trợ lý, nên nút luôn hiện. */
   if (!(g.loai_ds || []).length && !g.loai) return '';
   return '<button class="hk-tt ' + (g.loai ? (g.mau || 'xm') : 'vi') + '" data-loai title="Đổi loại chat"><span>' + h(g.loai || 'Xếp loại') + '</span> ' + htkIc('chevron-down', 14) + '</button>';
@@ -1357,7 +1357,7 @@ function htkXemTruocMon(el, ht, o, mo) {
   };
 }
 
-/* v1058 (anh Việt 25/12/2026 "tốc độ gõ và enter bỗng làm app lag rồi tin nhắn mới đi"): bấm Gửi là tin hiện
+/* v1059 (anh Việt 25/12/2026 "tốc độ gõ và enter bỗng làm app lag rồi tin nhắn mới đi"): bấm Gửi là tin hiện
    ngay với chữ "đang gửi" và ô soạn trống liền, không chờ kênh nhận rồi tải lại cả hội thoại; ô soạn không bị
    thay nên gõ tiếp được. Tin đang gửi nằm ở đây theo hội thoại, đổi màn rồi quay lại vẫn còn. */
 var HTK_CHO = {};
@@ -1785,7 +1785,7 @@ async function htkThongTin(kb, ht, o, sangTaoDon) {
   }
 }
 
-/* v1058 THUẦN: mục Công ty hay xuất hoá đơn của thẻ Thông tin. Lấy từ hoá đơn cũ của khách và sổ Sales thêm. */
+/* v1059 THUẦN: mục Công ty hay xuất hoá đơn của thẻ Thông tin. Lấy từ hoá đơn cũ của khách và sổ Sales thêm. */
 function htkCongTyHtml(ds) {
   return '<div class="sec">Công ty hay xuất hoá đơn</div><div class="card">' + (ds.length ? ds.map(function (c, i) {
     return '<div class="hk-g bam" data-cty="' + i + '" role="button" tabindex="0" data-phim="1"><div class="hk-am">' + htkIc('receipt', 22) + '</div><div class="g"><b>' + h(c.ten_cty || 'Chưa có tên công ty') + '</b>' +
@@ -2247,7 +2247,7 @@ function htkVeDon(kb, ht, S2, o) {
   });
   kb.querySelectorAll('[data-ct]').forEach(function (b) {
     b.onclick = function () { var k = b.dataset.ct; p[k] = +p[k] ? 0 : 1; htkSalesChon(p, k);
-      /* v1058: bật Xuất hoá đơn mà chưa có mã số thuế thì điền công ty khách hay dùng. */
+      /* v1059: bật Xuất hoá đơn mà chưa có mã số thuế thì điền công ty khách hay dùng. */
       if (k === 'vat' && +p.vat && !p.mst && !p.ten_cty && (d.cong_ty || []).length) htkLayCongTy(p, d.cong_ty[0]);
       doi(true); };
   });
@@ -3046,7 +3046,7 @@ function htkVeCaiDat(el, c) {
     '<div class="hk-o"><label>Sổ tay chung: giá, chính sách giao, câu hay trả lời. Mỗi câu mẫu mở đầu bằng dòng "## Tên câu" để Sales chèn nhanh.</label>' +
     '<textarea rows="10" data-o="so_tay"' + (sua ? '' : ' disabled') + ' placeholder="## Chào khách mới&#10;Dạ The Vagabond chào anh/chị ạ...">' + h(c.so_tay) + '</textarea></div>' +
     htkMucSoTayHtml(c, sua) +
-    '<div class="nu" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="hk-nb" data-camau>' + htkIc('book-open', 16) + 'Câu mẫu trợ lý</button>' +
+    '<div class="nu" style="display:flex;gap:8px;flex-wrap:wrap;padding:4px 16px 16px"><button class="hk-nb" data-camau>' + htkIc('book-open', 16) + 'Câu mẫu trợ lý</button>' +
     '<button class="hk-nb" data-bode>' + htkIc('flask-conical', 16) + 'Bộ đề, so mô hình</button></div></div>';
   if (sua) html += htkKetNoiHtml(c, !!el.hkKnLuu);
   if (sua && c.ket_noi && c.ket_noi.sua) html += htkNhapDcHtml();

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1058: công ty hay xuất hoá đơn của khách (anh Việt 25/12/2026: "Trong phần thông tin của khách hàng anh cũng muốn
+"""v1059: công ty hay xuất hoá đơn của khách (anh Việt 25/12/2026: "Trong phần thông tin của khách hàng anh cũng muốn
 là phải lưu luôn cả thông tin mà khách hay xuất hóa đơn, đó là thông tin công ty của khách").
 
 Hai nguồn, gộp theo mã số thuế:

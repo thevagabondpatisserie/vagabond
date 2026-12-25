@@ -236,7 +236,7 @@ async function chiTietCu() {
   return { go_tiep: r1, khong_phuong: { phuong: p.phuong, tinh: p.tinh, lat: p.lat } };
 }
 
-/* v1058 (anh Việt 25/12/2026): bật Xuất hoá đơn VAT thì điền công ty khách hay dùng; đã có mã số thuế thì giữ;
+/* v1059 (anh Việt 25/12/2026): bật Xuất hoá đơn VAT thì điền công ty khách hay dùng; đã có mã số thuế thì giữ;
    khách có nhiều công ty thì Sales bấm đổi được. */
 async function congTyVat() {
   var A = { mst: '0100000001', ten_cty: 'Công ty A', dia_chi: '1 Đường Thử', email: 'a@thu.example' }, B = { mst: '0100000002', ten_cty: 'Công ty B', dia_chi: '2 Đường Thử', email: '' };

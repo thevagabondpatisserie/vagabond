@@ -1666,7 +1666,7 @@ async function pwaXinQuyenThongBao(batBuocHoi) {
    Trước đây app tự gọi hộp hỏi thông báo sau 1,5 giây, không qua lượt bấm nào nên iPhone bỏ qua, và máy chưa
    thêm app ra màn hình chính thì im lặng luôn. Nay trang chủ mở một hộp nói rõ còn thiếu quyền nào; bấm
    Cho phép thì điện thoại hỏi lần lượt. Wifi không cần quyền của điện thoại.
-   v1058 (anh Việt 25/12/2026 "nhắc liên tục cho đến khi phải bật thông báo"): lần nào mở app cũng nhắc, đang mở thì
+   v1059 (anh Việt 25/12/2026 "nhắc liên tục cho đến khi phải bật thông báo"): lần nào mở app cũng nhắc, đang mở thì
    cách nhau 15 phút, ở mọi màn; máy tính cũng được nhắc nhưng chỉ về thông báo. Không khoá app: máy không bật được
    vẫn chấm công, bán hàng bình thường. */
 var QD_GIAN = 15 * 60000, QD_LAN = 0;

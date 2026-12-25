@@ -251,7 +251,14 @@
 ## Chat tư vấn khách xếp theo tin mới nhất (anh Việt 24/12/2026, v1003)
 - Danh sách luôn xếp tin mới nhất trên cùng, không đưa loại chat nào (kể cả Khiếu nại) lên đầu. Thứ tự lấy từ `hop_thu_thuan.THU_TU_DS`; ca chốt `thu_thu_tu_chat_783` (khung và bench).
 
-## Chat tư vấn khách: thông báo, đầu màn, công ty của khách (anh Việt 25/12/2026, v1058)
+## Nhà cung cấp giao dư và hoá đơn mua (anh Việt chọn trên thẻ 25/12/2026, v1053)
+- Giao dư trong mức dung sai của Ngưỡng kho: nhận luôn, ghi vết. Quá mức: KHÔNG chặn Kho. Phiếu nhập lấy đúng phần đặt, phần dư
+  máy soạn đơn mua nháp cùng giá; chỉ Thu mua bấm thì phần dư mới vào kho. Đơn gốc giữ số đã đặt. Một nguồn: `nhan_du.py`.
+- Phiếu nhập còn hàng chưa lên hoá đơn thì luôn hiện để nối, không giới hạn ngày. Một nguồn: `chon_phieu_nhap.phieu_con_hang`.
+- Máy tự NỐI hoá đơn khi khớp đủ số lượng và tiền từng món mà không nhầm được chuyến. Máy KHÔNG tự ghi sổ; Kế toán ghi.
+- Số máy đọc từ ảnh phiếu giao chỉ điền sẵn, không thay việc đếm.
+
+## Chat tư vấn khách: thông báo, đầu màn, công ty của khách (anh Việt 25/12/2026, v1059)
 - Khách nhắn thì báo người có vai Sales, không làm loãng loại khác: chờ quá 2 phút mới báo, gộp một thông báo, cách nhau 10 phút, từ 7 giờ tới 22 giờ, mỗi người tự tắt riêng được. Một nguồn `chuong_chat.py`.
 - Hộp xin quyền thông báo, vị trí nhắc liên tục tới khi bật xong (mở app là nhắc, đang mở thì mỗi 15 phút), cả trên máy tính. Chỉ nhắc, không khoá app.
 - Cuộn hội thoại thì hàng kênh, giai đoạn, loại chat và ô trả lời đứng yên, không tin nào lòi ra hai mép. Nút Xếp loại luôn hiện dù trợ lý tắt.

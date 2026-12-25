@@ -76,7 +76,7 @@ def _phieu(**them):
 def _dat(doc, han=HAN, goc=0):
 	fr = NS(db=NS(get_value=lambda *a, **k: goc))
 	with patch.dict(sys.modules, {"frappe": fr}), patch.object(tb, "han_8", lambda: han):
-		tb.dat_muc(doc)
+		tb.dat_dong(doc, tb.dat_dau(doc))
 	return json.loads(doc["items"][0].item_tax_rate)["33311"], doc["taxes"][0].rate, doc.get("vgb_thue_10")
 
 

@@ -165,7 +165,7 @@ module.exports = [
   { ten: 'giai-doan', cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) { await moHopThu(t); await t.click('[data-gd]'); await t.waitForSelector('.hk-pheu'); await t.waitForTimeout(400); } },
   { ten: 'cai-dat', cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) { await moHopThu(t); await t.click('#vgbAct'); await t.waitForSelector('.hk-cd'); await t.waitForTimeout(400); } },
   /* Máy đo sẽ báo "bị che" ở tin nằm nửa dưới hai thanh: đúng ý, vì màn đang cuộn dở. */
-  /* v1058: cuộn giữa hội thoại dài, đầu màn và ô trả lời phải đứng yên, không tin nào lòi ra hai mép. */
+  /* v1059: cuộn giữa hội thoại dài, đầu màn và ô trả lời phải đứng yên, không tin nào lòi ra hai mép. */
   { ten: 'hoi-thoai-cuon', cho: '.gwrap', du_lieu: Object.assign({}, DU_LIEU, { 'vagabond.hop_thu_khach.mo': MO_DAI }), mo: async function (t) { await moHoiThoai(t); await t.evaluate(cuonGiua); await t.waitForTimeout(300); await t.evaluate(khongLoi); } },
   { ten: 'thong-tin-cong-ty', cho: '.gwrap', chi: ['390x844', '360x780'], du_lieu: DU_LIEU, mo: async function (t) { await moKhach(t, 0); await t.evaluate(function () { document.querySelector('[data-cty]').scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(300); } },
   { ten: 'sua-cong-ty', cho: '.gwrap', chi: ['390x844', '360x780'], du_lieu: DU_LIEU, mo: async function (t) { await moKhach(t, 0); await t.click('[data-cty="0"]'); await t.waitForSelector('.sh [data-tra]'); await t.waitForTimeout(400); } },

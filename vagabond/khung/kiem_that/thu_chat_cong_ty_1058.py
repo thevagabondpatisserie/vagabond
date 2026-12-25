@@ -1,4 +1,4 @@
-"""v1058 trên ERPNext thật: chuông Chat khách và công ty hay xuất hoá đơn của khách.
+"""v1059 trên ERPNext thật: chuông Chat khách và công ty hay xuất hoá đơn của khách.
 
 Tầng khung đã chạy phép thuần. Tầng này hỏi điều nó không trả lời được: các cột trong SQL có thật, khoá hồ sơ
 khách chạy được, doctype mới lưu được, hoá đơn của khách khác không lẫn vào, hoá đơn gốc giữ nguyên.

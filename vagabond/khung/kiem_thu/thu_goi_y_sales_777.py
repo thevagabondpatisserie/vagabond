@@ -214,7 +214,7 @@ def _doi():
 		with um.patch.object(M.hop_thu, "cd", lambda: {"goi_y_bat": bat}):
 			return M.doi_loai("HT-1", "")
 	la("trả về trợ lý", _vao(db, lambda M: bo(M, 1)), {"ok": 1, "loai": "Chốt đơn", "tay": 0})
-	la("v1058 trợ lý tắt: bỏ xếp loại là bỏ thật", _vao(db, lambda M: bo(M, 0)), {"ok": 1, "loai": "", "tay": 0})
+	la("v1059 trợ lý tắt: bỏ xếp loại là bỏ thật", _vao(db, lambda M: bo(M, 0)), {"ok": 1, "loai": "", "tay": 0})
 	try:
 		_vao(db, lambda M: M.doi_loai("HT-1", "Đơn hoàn"))
 		dung("loại lạ bị từ chối", False)

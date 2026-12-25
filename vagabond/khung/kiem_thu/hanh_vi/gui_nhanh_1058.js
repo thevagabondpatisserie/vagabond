@@ -1,4 +1,4 @@
-/* v1058 (anh Việt 25/12/2026 "tốc độ gõ và enter bỗng làm app lag rồi tin nhắn mới đi"): chạy THẬT htkVeDaiTin,
+/* v1059 (anh Việt 25/12/2026 "tốc độ gõ và enter bỗng làm app lag rồi tin nhắn mới đi"): chạy THẬT htkVeDaiTin,
  * htkVeSoan, htkGui của 97-hop-thu.js trên DOM giả, kênh trả lời chậm do ca điều khiển.
  *
  *   node gui_nhanh_1058.js [đường 97-hop-thu.js]     in JSON kết quả

@@ -2999,7 +2999,7 @@ async function scrThongBao() {
   frame('Thông báo trên điện thoại', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc...</div></div>');
   var t = {};
   try { t = await api('vagabond.thong_bao.tinh_hinh', {}); } catch (e) { t = {}; }
-  /* v1058: công tắc riêng cho thông báo Chat khách, chỉ người có vai Sales thấy. */
+  /* v1059: công tắc riêng cho thông báo Chat khách, chỉ người có vai Sales thấy. */
   var ck = {};
   try { ck = await api('vagabond.chuong_chat.cua_toi', {}); } catch (e) { ck = {}; }
 
