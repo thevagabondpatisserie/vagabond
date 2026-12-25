@@ -1670,6 +1670,9 @@ async function pwaXinQuyenThongBao(batBuocHoi) {
    cách nhau 15 phút, ở mọi màn; máy tính cũng được nhắc nhưng chỉ về thông báo. Không khoá app: máy không bật được
    vẫn chấm công, bán hàng bình thường. */
 var QD_GIAN = 15 * 60000, QD_LAN = 0;
+/* Ngoài trang chủ thì đợi người dùng ngừng tay nửa phút mới nhắc: hộp bật lên giữa lúc đang bấm Ghi nhận thanh toán,
+   In bill là bấm trượt (ca kiểm Hồ sơ thanh toán trên ERPNext thật bắt được). */
+var QD_NGHI = 30000, QD_CHAM = Date.now();
 
 /* THUẦN: máy này còn thiếu gì. m: { dien_thoai, ios, da_cai, co_day, tb, vt, hoi_vt }.
    Trả [{ k, tt }], tt: can (bấm Cho phép được), chan (đã chặn, phải vào Cài đặt), lam (phải tự làm một bước). */
@@ -1743,8 +1746,8 @@ function qdVe(m, thieu, k) {
   return k;
 }
 async function qdNhac() {
-  /* Đang gõ hay đang mở hộp khác thì không chen, nhịp sau nhắc. */
-  function ban() { return document.querySelector('.sh') || qdDangGo(); }
+  /* Đang gõ, đang bấm việc hay đang mở hộp khác thì không chen, nhịp sau nhắc. */
+  function ban() { return document.querySelector('.sh') || qdDangGo() || (!tcConO(TC_LUOT) && Date.now() - QD_CHAM < QD_NGHI); }
   if ((QD_LAN && Date.now() - QD_LAN < QD_GIAN) || ban()) return;
   /* Chưa thiếu gì thì khỏi hỏi máy chủ. */
   if (!qdThieu(await qdDocMay(1)).length) return;
@@ -1756,13 +1759,14 @@ async function qdNhac() {
   qdVe(m, thieu);
 }
 function qdDangGo() { var a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/i.test(a.tagName || '')); }
-/* Gắn một lần sau đăng nhập: nhắc lúc mở app, lúc quay lại app, và mỗi phút dò xem đã tới nhịp nhắc chưa. */
+/* Gắn một lần sau đăng nhập: nhắc lúc mở app, lúc quay lại app, và mỗi 20 giây dò xem đã tới nhịp nhắc chưa. */
 function qdGan() {
   if (qdGan.roi) return;
   qdGan.roi = 1;
   qdHenNhac();
   document.addEventListener('visibilitychange', function () { if (!document.hidden) qdHenNhac(); });
-  setInterval(function () { if (!document.hidden) qdHenNhac(); }, 60000);
+  ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(function (s) { document.addEventListener(s, function () { QD_CHAM = Date.now(); }, { capture: true, passive: true }); });
+  setInterval(function () { if (!document.hidden) qdHenNhac(); }, 20000);
 }
 function qdHenNhac() {
   clearTimeout(qdHenNhac.hen);

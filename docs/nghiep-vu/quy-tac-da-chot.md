@@ -260,6 +260,6 @@
 
 ## Chat tư vấn khách: thông báo, đầu màn, công ty của khách (anh Việt 25/12/2026, v1059)
 - Khách nhắn thì báo người có vai Sales, không làm loãng loại khác: chờ quá 2 phút mới báo, gộp một thông báo, cách nhau 10 phút, từ 7 giờ tới 22 giờ, mỗi người tự tắt riêng được. Một nguồn `chuong_chat.py`.
-- Hộp xin quyền thông báo, vị trí nhắc liên tục tới khi bật xong (mở app là nhắc, đang mở thì mỗi 15 phút), cả trên máy tính. Chỉ nhắc, không khoá app.
+- Hộp xin quyền thông báo, vị trí nhắc liên tục tới khi bật xong (mở app là nhắc, đang mở thì mỗi 15 phút, ngoài trang chủ thì đợi ngừng tay nửa phút), cả trên máy tính. Chỉ nhắc, không khoá app.
 - Cuộn hội thoại thì hàng kênh, giai đoạn, loại chat và ô trả lời đứng yên, không tin nào lòi ra hai mép. Nút Xếp loại luôn hiện dù trợ lý tắt.
 - Hồ sơ khách lưu công ty hay xuất hoá đơn: đọc từ hoá đơn mọi kênh, Sales sửa thì theo Sales, bật Xuất hoá đơn VAT là tự điền. Một nguồn `cong_ty_khach.py`.

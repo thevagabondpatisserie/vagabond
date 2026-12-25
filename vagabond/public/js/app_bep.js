@@ -4016,6 +4016,9 @@ async function pwaXinQuyenThongBao(batBuocHoi) {
    cách nhau 15 phút, ở mọi màn; máy tính cũng được nhắc nhưng chỉ về thông báo. Không khoá app: máy không bật được
    vẫn chấm công, bán hàng bình thường. */
 var QD_GIAN = 15 * 60000, QD_LAN = 0;
+/* Ngoài trang chủ thì đợi người dùng ngừng tay nửa phút mới nhắc: hộp bật lên giữa lúc đang bấm Ghi nhận thanh toán,
+   In bill là bấm trượt (ca kiểm Hồ sơ thanh toán trên ERPNext thật bắt được). */
+var QD_NGHI = 30000, QD_CHAM = Date.now();
 
 /* THUẦN: máy này còn thiếu gì. m: { dien_thoai, ios, da_cai, co_day, tb, vt, hoi_vt }.
    Trả [{ k, tt }], tt: can (bấm Cho phép được), chan (đã chặn, phải vào Cài đặt), lam (phải tự làm một bước). */
@@ -4089,8 +4092,8 @@ function qdVe(m, thieu, k) {
   return k;
 }
 async function qdNhac() {
-  /* Đang gõ hay đang mở hộp khác thì không chen, nhịp sau nhắc. */
-  function ban() { return document.querySelector('.sh') || qdDangGo(); }
+  /* Đang gõ, đang bấm việc hay đang mở hộp khác thì không chen, nhịp sau nhắc. */
+  function ban() { return document.querySelector('.sh') || qdDangGo() || (!tcConO(TC_LUOT) && Date.now() - QD_CHAM < QD_NGHI); }
   if ((QD_LAN && Date.now() - QD_LAN < QD_GIAN) || ban()) return;
   /* Chưa thiếu gì thì khỏi hỏi máy chủ. */
   if (!qdThieu(await qdDocMay(1)).length) return;
@@ -4102,13 +4105,14 @@ async function qdNhac() {
   qdVe(m, thieu);
 }
 function qdDangGo() { var a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/i.test(a.tagName || '')); }
-/* Gắn một lần sau đăng nhập: nhắc lúc mở app, lúc quay lại app, và mỗi phút dò xem đã tới nhịp nhắc chưa. */
+/* Gắn một lần sau đăng nhập: nhắc lúc mở app, lúc quay lại app, và mỗi 20 giây dò xem đã tới nhịp nhắc chưa. */
 function qdGan() {
   if (qdGan.roi) return;
   qdGan.roi = 1;
   qdHenNhac();
   document.addEventListener('visibilitychange', function () { if (!document.hidden) qdHenNhac(); });
-  setInterval(function () { if (!document.hidden) qdHenNhac(); }, 60000);
+  ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(function (s) { document.addEventListener(s, function () { QD_CHAM = Date.now(); }, { capture: true, passive: true }); });
+  setInterval(function () { if (!document.hidden) qdHenNhac(); }, 20000);
 }
 function qdHenNhac() {
   clearTimeout(qdHenNhac.hen);
@@ -109094,6 +109098,10 @@ function htkCss() {
     '@media (max-width:600px){#hkHt .hk-dai .ten{display:none}#hkHt .hk-dai{gap:6px}#hkHt .hk-dai .hk-tt{padding-left:8px;padding-right:8px}#hkHt .hk-dai .hk-tt svg{display:none}#hkHt .hk-dai [data-them]{padding:0;width:44px;justify-content:center}#hkHt .hk-dai [data-them] svg{display:inline}}',
     '#hkHt .hk-soan{bottom:-24px;margin:8px calc(-1*var(--ui-le-may,12px)) -24px;padding:8px var(--ui-le-may,12px) max(16px,calc(env(safe-area-inset-bottom,0px) + 4px))}',
     '.hk-m3 .hk-dai{position:sticky;top:0;z-index:3;padding:8px 2px;background:var(--ui-bar-solid,#f6f7f9)}',
+    /* Ba cột: tên khách ghim ở đầu cột chat (điện thoại đã có ở tiêu đề màn). Cột hẹp thì tên một hàng, nút một hàng, không cắt chữ. */
+    '.hk-dai .tkh{display:none;font-size:16px;font-weight:700;line-height:1.4;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hk-m3 .hk-dai .tkh{display:block;flex:1 1 0}',
+    '.hk-m3 #hkC2{container-type:inline-size}',
+    '@container (max-width:560px){.hk-m3 .hk-dai{flex-wrap:wrap;row-gap:4px}.hk-m3 .hk-dai .tkh{flex:1 1 calc(100% - 130px)}.hk-m3 .hk-dai [data-them]{margin-left:auto}.hk-m3 .hk-soan .viec .chip svg{display:none}}',
     '.hk-bb{max-width:82%;padding:10px 14px;border-radius:18px;font-size:15px;line-height:1.45;margin:0 0 4px;overflow-wrap:anywhere;white-space:pre-wrap}',
     '.hk-bb.k{background:#fff;border:1px solid var(--ui-line,#e4e7ec);color:var(--ui-ink,#121619);border-bottom-left-radius:6px}',
     '.hk-bb.t{background:var(--ui-ink,#121619);color:#fff;margin-left:auto;border-bottom-right-radius:6px}',
@@ -109587,7 +109595,7 @@ function htkXuongDay(c) { if (c) setTimeout(function () { c.scrollTop = c.scroll
 function htkVeDaiTin(el, ht, o) {
   var m = el.hkM, x = m.ht;
   var dai = el.querySelector('.hk-dai'), tinw = el.querySelector('.hk-tinw');
-  dai.innerHTML = '<span title="' + h(HTK_TEN_KENH[x.kenh] || '') + '" style="flex:none;line-height:0">' + htkLogo(x.kenh, 18) + '</span><span class="ten">' + h(HTK_TEN_KENH[x.kenh] || '') + '</span>' +
+  dai.innerHTML = '<span title="' + h(HTK_TEN_KENH[x.kenh] || '') + '" style="flex:none;line-height:0">' + htkLogo(x.kenh, 18) + '</span><span class="ten">' + h(HTK_TEN_KENH[x.kenh] || '') + '</span><span class="tkh" title="' + h(x.ten_hien || '') + '">' + h(x.ten_hien || '') + '</span>' +
     '<span title="' + h(m.cua_so.chu) + ' để nhắn" style="flex:none;display:inline-flex">' + htkTt(m.cua_so.mo ? 'xa' : 'xm', String(m.cua_so.chu || '').replace(/^Còn /, ''), 'clock') + '</span>' +
     '<button class="hk-tt vi" data-gdoi title="Đổi giai đoạn"><span>' + h(x.giai_doan || 'Mới hỏi') + '</span> ' + htkIc('chevron-down', 14) + '</button>' +
     htkNutLoai(m.goi_y) +

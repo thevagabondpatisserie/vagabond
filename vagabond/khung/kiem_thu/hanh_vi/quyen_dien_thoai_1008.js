@@ -54,7 +54,8 @@ function may(o) {
     await g.qdNhac(); bang('chưa tới 15 phút', g.hop(), null);
     g.QD_LAN = Date.now() - 15 * 60000 - 1; await g.qdNhac(); bang('sau 15 phút', g.dong(), ['tb', 'vt']);
     var m = may({ kho: kho }); await m.qdNhac(); bang('mở lại app cùng ngày', m.dong(), ['tb', 'vt']);
-    var b = may({ trangChu: 0 }); await b.qdNhac(); bang('màn khác vẫn nhắc', b.dong(), ['tb', 'vt']);
+    var b = may({ trangChu: 0 }); await b.qdNhac(); bang('màn khác, vừa bấm xong: chưa chen', [b.hop(), b.nk], [null, []]);
+    b.QD_CHAM = Date.now() - 30001; await b.qdNhac(); bang('màn khác, ngừng tay nửa phút thì nhắc', b.dong(), ['tb', 'vt']);
     var c = may({}); c.hopKhung('Hộp khác', '', ''); await c.qdNhac(); bang('hộp khác còn đó', [c.dong(), c.nk], [[], []]);
     var d = may({}); var go = { tagName: 'TEXTAREA' }; Object.defineProperty(d.document, 'activeElement', { configurable: true, get: function () { return go; } }); await d.qdNhac(); bang('đang gõ', [d.hop(), d.nk], [null, []]);
     go = null; await d.qdNhac(); bang('gõ xong thì nhắc', d.dong(), ['tb', 'vt']);

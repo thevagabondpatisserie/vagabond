@@ -170,5 +170,5 @@ module.exports = [
   { ten: 'thong-tin-cong-ty', cho: '.gwrap', chi: ['390x844', '360x780'], du_lieu: DU_LIEU, mo: async function (t) { await moKhach(t, 0); await t.evaluate(function () { document.querySelector('[data-cty]').scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(300); } },
   { ten: 'sua-cong-ty', cho: '.gwrap', chi: ['390x844', '360x780'], du_lieu: DU_LIEU, mo: async function (t) { await moKhach(t, 0); await t.click('[data-cty="0"]'); await t.waitForSelector('.sh [data-tra]'); await t.waitForTimeout(400); } },
   { ten: 'tao-don-vat', cho: '.gwrap', chi: ['390x844', '360x780'], du_lieu: DU_LIEU, mo: async function (t) { await moKhach(t, 1); await t.evaluate(function () { document.querySelector('[data-ct="vat"]').click(); }); await t.waitForSelector('[data-laycty]'); await t.evaluate(function () { document.querySelector('[data-laycty]').scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(400); } },
-  { ten: 'may-ba-cot', cho: '.gwrap', du_lieu: DU_LIEU, chi: ['1366x768', '1440x900'], mo: async function (t) { await moHopThu(t); await t.waitForSelector('#hkC3 .hk-o3'); await t.waitForTimeout(500); } }
+  { ten: 'may-ba-cot', cho: '.gwrap', du_lieu: DU_LIEU, chi: ['1190x743', '1366x768', '1440x900'], mo: async function (t) { await moHopThu(t); await t.waitForSelector('#hkC3 .hk-o3'); await t.waitForTimeout(500); } }
 ];
