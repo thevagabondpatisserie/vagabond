@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1062
+- Không đổi thao tác: Bốn số lãi được lưu bền, giám đốc mở màn thấy số ngay, không còn lúc phải chờ máy tính lại
+
 ## v1056
 - Giao dư nhiều: phần dư chờ Thu mua duyệt
 - Nhà cung cấp giao dư hoặc báo không giao nữa
