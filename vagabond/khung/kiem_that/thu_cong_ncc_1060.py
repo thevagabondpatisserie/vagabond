@@ -94,7 +94,11 @@ def _dung_cong_ty():
 			for x in (cong_a, pb[b].split("-")[0] + ma[len(cong_a):], None):
 				for h in (cm.tong, cm.don, cm.thanh_toan, cm.luu_lich, cn.du_lieu, cn.dang_xuat):
 					la("%s bằng mã không phải phiên" % h.__name__, _goi(h, ma=x), cn.LINK_SAI)
-			dung("tờ đơn của mình tải được", _goi(cm.tai_don, ma=ma, don=po_a.name)["tep"].startswith("JVBER"))
+			# Máy bench không có máy chủ web cho wkhtmltopdf lấy ảnh: dựng tờ và quyền in chạy thật, chỉ thay bước đổi ra PDF.
+			to = []
+			with patch("frappe.utils.pdf.get_pdf", lambda html, *a, **k: to.append(html) or b"%PDF-1.4 thu"):
+				k = _goi(cm.tai_don, ma=ma, don=po_a.name)
+			la("tờ đơn của mình tải được, đúng đơn", (k["tep"][:5], k["ten"], len(to), po_a.name in to[0]), ("JVBER", "don-dat-hang-%s.pdf" % po_a.name, 1, True))
 			frappe.set_user(truoc)
 			la("không tin nào gửi đi", len(tin), 0)
 			d = frappe.get_doc("Contact", lh_a)
@@ -227,7 +231,8 @@ def _lich():
 		la("ngược ngày", luu(tu=den, den=tu)["ly_do"], "sai")
 		la("lưu", luu(tu=tu, den=den, ghi="Nghỉ Tết")["lich"]["den"], str(den))
 		luu(tu=tu, den=den, ghi="Nghỉ Tết")
-		la("bấm hai lần báo một tin", len(tin), 1)
+		so_tin = lambda: sum(x[1].get("ma_tin") == "tm_ncc_don_mua" for x in tin)  # lập đơn mới cũng có tin riêng của nó
+		la("bấm hai lần báo một tin", so_tin(), 1)
 		nhac = lambda: [x for x in frappe.local.message_log if "nghỉ từ" in str(x)]
 		frappe.clear_messages()
 		po = _don(a, hen=12)
@@ -235,7 +240,7 @@ def _lich():
 		frappe.clear_messages()
 		_don(a, hen=2)
 		la("giao trước kỳ nghỉ thì không nhắc", len(nhac()), 0)
-		la("xoá lịch", (luu()["lich"], len(tin)), (None, 2))
+		la("xoá lịch", (luu()["lich"], so_tin()), (None, 2))
 		_don(a, hen=12)
 		la("hết nhắc", len(nhac()), 0)
 	_nho(a)

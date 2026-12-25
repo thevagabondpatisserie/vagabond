@@ -428,7 +428,7 @@ def _quan_tri(email):
 
 def cac_cong_cua(email):
 	"""Các cặp nhà cung cấp, công ty mà email này được vào: email trên hồ sơ, hoặc email Kế toán đã duyệt cho đúng cặp đó.
-	Phải có kỳ đối chiếu đã gửi hoặc đơn mua đã duyệt. Email gõ tay lúc gửi thư KHÔNG mở được cổng, vì gõ nhầm là lộ."""
+	Phải có kỳ đối chiếu đã gửi hoặc đơn mua đã duyệt (kể cả đơn huỷ sau đó, để họ thấy đơn đã huỷ). Email gõ tay lúc gửi thư KHÔNG mở được cổng, vì gõ nhầm là lộ."""
 	ho_so, trung = ncc_theo_ho_so(email)
 	ho_so = set() if trung else ho_so
 	cot = ["name", "ncc", "cong_ty", "email", "xm_email", "xm_duyet"]
@@ -436,7 +436,7 @@ def cac_cong_cua(email):
 	if _quan_tri(email):
 		loc.append({"email": email})
 	ds = {(c.ncc, c.cong_ty): c for f in loc for c in frappe.get_all(dc.DT_CONG, filters=f, fields=cot, limit_page_length=0)}
-	co_don = {(r.supplier, r.company) for r in frappe.get_all("Purchase Order", filters={"supplier": ["in", list({k[0] for k in ds} | ho_so) or [""]], "docstatus": 1},
+	co_don = {(r.supplier, r.company) for r in frappe.get_all("Purchase Order", filters={"supplier": ["in", list({k[0] for k in ds} | ho_so) or [""]], "docstatus": [">", 0]},
 		fields=["supplier", "company"], distinct=True, limit_page_length=0)}
 	for k in co_don:
 		if k[0] in ho_so and k not in ds:
