@@ -1,4 +1,4 @@
-"""v1053: báo giá, hợp đồng tự đổi 8% và 10% theo ngày giao, trên ERPNext thật.
+"""v1055: báo giá, hợp đồng tự đổi 8% và 10% theo ngày giao, trên ERPNext thật.
 
 Đi đúng đường app: moi, luu, đổi trạng thái, tạo hợp đồng, PDF, điều chỉnh, hoá
 đơn. Đối chiếu tổng báo giá với giá trị hợp đồng và dòng hoá đơn lập từ hợp
@@ -26,7 +26,7 @@ def _ngay(d):
 
 
 def _khach():
-	kh = frappe.get_doc({"doctype": "Customer", "customer_name": "Khách mẫu 1053 " + nen.chu_thu(),
+	kh = frappe.get_doc({"doctype": "Customer", "customer_name": "Khách mẫu 1055 " + nen.chu_thu(),
 		"customer_group": nen._mot("Customer Group", {"is_group": 0}), "territory": nen._mot("Territory", {"is_group": 0})})
 	kh.insert(ignore_permissions=True)
 	nen._DA_TAO.append((kh.doctype, kh.name))
@@ -35,7 +35,7 @@ def _khach():
 
 def _luu(khach, gom=0, **k):
 	d = bg.moi()
-	d.update({"ten": "Báo giá thử 1053", "khach_hang": khach, "ten_khach": "Khách mẫu 1053", "gia_da_gom_vat": gom,
+	d.update({"ten": "Báo giá thử 1055", "khach_hang": khach, "ten_khach": "Khách mẫu 1055", "gia_da_gom_vat": gom,
 		"dong": [{"ten_mon": "Bánh thử", "so_luong": 1, "don_gia": 1000000, "thue_pt": d["thue_pt"], "thue_goc": d["thue_goc"]},
 			{"ten_mon": "Phí dựng quầy", "loai": "Phí", "so_luong": 1, "don_gia": 500000, "thue_pt": 10}]})
 	d.update(k)
@@ -48,7 +48,7 @@ def _so(r):
 	return [d["thue_pt"] for d in r["dong"]], r["tong_cong"]
 
 
-@ca("v1053 báo giá thật: lưu theo ngày giao, dời ngày qua lại, đọc lại từ cơ sở dữ liệu vẫn đúng")
+@ca("v1055 báo giá thật: lưu theo ngày giao, dời ngày qua lại, đọc lại từ cơ sở dữ liệu vẫn đúng")
 def _luu_doi():
 	with _han(), _ngay("2026-12-25"):
 		kh = _khach()
@@ -61,7 +61,7 @@ def _luu_doi():
 		la("bản in khớp số lưu", bg.xem_truoc(r["name"])["html"].count("1.630.000") > 0, True)
 
 
-@ca("v1053 báo giá Nháp nằm qua năm: gửi khách ngày 03/01 thì lưu 10%; tờ gửi từ tháng 12 giữ nguyên")
+@ca("v1055 báo giá Nháp nằm qua năm: gửi khách ngày 03/01 thì lưu 10%; tờ gửi từ tháng 12 giữ nguyên")
 def _qua_nam():
 	with _han():
 		kh = _khach()
@@ -75,7 +75,7 @@ def _qua_nam():
 			la("tờ gửi tháng 12", _so(bg.chi_tiet(gui)), ([8, 10], 1630000))
 
 
-@ca("v1053 nhân bản, mở vòng mới, lưu mẫu rồi lập từ mẫu: mức gốc không mất")
+@ca("v1055 nhân bản, mở vòng mới, lưu mẫu rồi lập từ mẫu: mức gốc không mất")
 def _chep():
 	with _han():
 		kh = _khach()
@@ -87,7 +87,7 @@ def _chep():
 			vong = bg.tao_phien_ban(r["name"], "Khách đổi số lượng")["name"]
 			nen._DA_TAO.append((bg.DT, vong))
 			la("vòng mới giữ ngày giao", _so(bg.chi_tiet(vong)), ([10, 10], 1650000))
-			mau = bg.mau_luu(r["name"], "Mẫu thử 1053")["name"]
+			mau = bg.mau_luu(r["name"], "Mẫu thử 1055")["name"]
 			nen._DA_TAO.append((bg.DT, mau))
 			la("lập từ mẫu trong tháng 12", [d["thue_pt"] for d in bg.tu_mau(mau)["dong"]], [8, 10])
 		with _ngay("2027-01-03"):
@@ -103,7 +103,7 @@ def _hop_dong(kh, gom=0, giao=None, su_kien=None):
 	return r["name"], hd
 
 
-@ca("v1053 lên hợp đồng: giá trị, đặt cọc, PDF, hoá đơn cùng một mức thuế; báo giá khách cầm giữ nguyên")
+@ca("v1055 lên hợp đồng: giá trị, đặt cọc, PDF, hoá đơn cùng một mức thuế; báo giá khách cầm giữ nguyên")
 def _len_hop_dong():
 	with _han(), _ngay("2026-12-28"):
 		kh = _khach()
@@ -128,7 +128,7 @@ def _len_hop_dong():
 		la("gợi ý cho màn", (g["tu_10"], g["tong_truoc"], g["tong_sau"]), ("2027-01-01", 1500000, 1500000))
 
 
-@ca("v1053 điều chỉnh hợp đồng dời ngày giao qua 01/01: máy nhắc tổng mới, không tự sửa tiền, PDF vẫn khớp giá trị")
+@ca("v1055 điều chỉnh hợp đồng dời ngày giao qua 01/01: máy nhắc tổng mới, không tự sửa tiền, PDF vẫn khớp giá trị")
 def _dieu_chinh():
 	with _han(), _ngay("2026-12-28"):
 		_to, hd = _hop_dong(_khach(), su_kien="2026-12-30")

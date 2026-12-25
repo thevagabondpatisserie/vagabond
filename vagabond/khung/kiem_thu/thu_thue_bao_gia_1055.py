@@ -1,4 +1,4 @@
-"""v1053: báo giá, hợp đồng tự đổi 8% và 10% theo ngày giao.
+"""v1055: báo giá, hợp đồng tự đổi 8% và 10% theo ngày giao.
 
 Anh Việt 25/12/2026: không bắt Sales nhớ để 10% cho tiệc từ 01/01/2027, máy
 phải tự làm. Ca chốt: đổi ngày giao qua lại, dòng Sales tự chọn 10%, tờ khách
@@ -59,7 +59,7 @@ def muc(t):
 	return [d.thue_pt for d in t.dong]
 
 
-@ca("v1053 báo giá: ngày giao quyết định 8 hay 10; đổi ngày qua lại vẫn đúng, dòng tự chọn 10, 5, 0 đứng yên")
+@ca("v1055 báo giá: ngày giao quyết định 8 hay 10; đổi ngày qua lại vẫn đúng, dòng tự chọn 10, 5, 0 đứng yên")
 def _ngay_giao():
 	with luc():
 		t = to((8, 10, 5, 0))
@@ -75,7 +75,7 @@ def _ngay_giao():
 		la("được gia hạn", muc(t), [8, 8])
 
 
-@ca("v1053 báo giá chưa có ngày giao: tờ Nháp nằm qua năm tính 10%, tờ khách đã cầm giữ theo ngày báo giá")
+@ca("v1055 báo giá chưa có ngày giao: tờ Nháp nằm qua năm tính 10%, tờ khách đã cầm giữ theo ngày báo giá")
 def _chua_ngay():
 	with luc("2027-01-03"):
 		for tt, mong in (("Nháp", [10, 10]), ("Đã gửi khách", [8, 8]), ("Khách duyệt", [8, 8])):
@@ -84,7 +84,7 @@ def _chua_ngay():
 			la(tt, muc(t), mong)
 
 
-@ca("v1053 tiền: giá đã gồm VAT thì khách trả nguyên số cũ, giá chưa gồm thì tổng tăng đúng phần thuế")
+@ca("v1055 tiền: giá đã gồm VAT thì khách trả nguyên số cũ, giá chưa gồm thì tổng tăng đúng phần thuế")
 def _tien():
 	with luc():
 		for gom, truoc, sau in ((1, (2160000, 160000), (2160000, 196364)), (0, (2332800, 172800), (2376000, 216000))):
@@ -103,7 +103,7 @@ def _tien():
 		la("phí giao cùng đổi", (t.thue_phi_giao_pt, t.thue_phi_goc), (10, 8))
 
 
-@ca("v1053 lên hợp đồng: tính theo ngày sự kiện trên bản sao, tờ khách đã cầm KHÔNG đổi một số")
+@ca("v1055 lên hợp đồng: tính theo ngày sự kiện trên bản sao, tờ khách đã cầm KHÔNG đổi một số")
 def _hop_dong():
 	with luc():
 		t = to(gom=0, trang_thai="Khách duyệt")
@@ -114,7 +114,7 @@ def _hop_dong():
 		la("tờ gốc nguyên", json.dumps(t.__dict__, default=lambda o: getattr(o, "__dict__", str(o)), sort_keys=True), truoc)
 
 
-@ca("v1053 PDF hợp đồng: bảng hàng luôn cùng số với giá trị hợp đồng, tờ đã chốt tổng cũ không bị đổi bảng")
+@ca("v1055 PDF hợp đồng: bảng hàng luôn cùng số với giá trị hợp đồng, tờ đã chốt tổng cũ không bị đổi bảng")
 def _pdf():
 	with luc():
 		t = to(gom=0, trang_thai="Khách duyệt")
@@ -128,9 +128,9 @@ def _pdf():
 		la("chưa có ngày sự kiện thì theo ngày ký", hp._bao_gia_theo_hop_dong(t, {"gia_tri": 2160000, "ngay_ky": "2026-12-28"}).dong[0].thue_pt, 8)
 
 
-@ca("v1053 màn báo giá: chọn ngày giao là đổi thuế ngay, ra đúng số máy chủ tính, hộp hợp đồng nói tổng mới")
+@ca("v1055 màn báo giá: chọn ngày giao là đổi thuế ngay, ra đúng số máy chủ tính, hộp hợp đồng nói tổng mới")
 def _man():
-	r = subprocess.run(["node", str(Path(__file__).parent / "hanh_vi" / "thue_bao_gia_1053.js")], capture_output=True, text=True, timeout=60)
+	r = subprocess.run(["node", str(Path(__file__).parent / "hanh_vi" / "thue_bao_gia_1055.js")], capture_output=True, text=True, timeout=60)
 	dung("hành vi màn: " + (r.stdout + r.stderr)[-900:], r.returncode == 0)
 	# Cùng bộ số, máy chủ và máy khách phải ra một kết quả.
 	for bo in json.loads(r.stdout.split("SO:")[1]):

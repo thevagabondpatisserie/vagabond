@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1053
+## v1055
 - Làm báo giá cho khách doanh nghiệp
 - Báo giá, hợp đồng: máy tự tính thuế 8% hay 10% theo ngày giao bánh
 - Đổi thuế 8% sang 10% và ký hiệu hoá đơn sang năm mới

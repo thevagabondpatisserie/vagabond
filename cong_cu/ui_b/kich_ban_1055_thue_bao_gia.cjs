@@ -1,6 +1,6 @@
 'use strict';
-/* v1053: báo giá có Ngày giao bánh, máy tự tính thuế; hộp Tạo hợp đồng nói mức thuế và giá trị. Dữ liệu bịa.
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1053_thue_bao_gia.cjs --che-do bat --khung 390x844 --ra /tmp/anh1053
+/* v1055: báo giá có Ngày giao bánh, máy tự tính thuế; hộp Tạo hợp đồng nói mức thuế và giá trị. Dữ liệu bịa.
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1055_thue_bao_gia.cjs --che-do bat --khung 390x844 --ra /tmp/anh1055
  */
 function dong(ten, gia, thue) { return { loai: 'Món', ten_mon: ten, dvt: 'hộp', so_luong: 50, don_gia: gia, chiet_khau: 0, thue_pt: thue, thue_goc: 0, thanh_tien: 50 * gia }; }
 var TO = { name: 'VGB-PQ-261225-000999', trang_thai: 'Nháp', ten: 'Báo giá tiệc đầu năm', ten_khach: 'CÔNG TY MẪU', khach_hang: 'KH-MAU',
@@ -34,9 +34,9 @@ async function sua(t, ngay) {
   await t.waitForTimeout(500);
 }
 module.exports = [
-  { ten: '1053-1-chua-ngay', cho: '.gwrap', du_lieu: du(TO), mo: async function (t) { await sua(t, ''); } },
-  { ten: '1053-2-giao-2027', cho: '.gwrap', du_lieu: du(TO), mo: async function (t) { await sua(t, '2027-01-05'); } },
-  { ten: '1053-3-hop-dong', cho: '.gwrap', du_lieu: du(DUYET), mo: async function (t) {
+  { ten: '1055-1-chua-ngay', cho: '.gwrap', du_lieu: du(TO), mo: async function (t) { await sua(t, ''); } },
+  { ten: '1055-2-giao-2027', cho: '.gwrap', du_lieu: du(TO), mo: async function (t) { await sua(t, '2027-01-05'); } },
+  { ten: '1055-3-hop-dong', cho: '.gwrap', du_lieu: du(DUYET), mo: async function (t) {
     await moTo(t, DUYET);
     await t.click('#bgMenu');
     await t.click('text=Chốt thành hợp đồng');

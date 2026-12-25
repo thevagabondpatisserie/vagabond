@@ -1,4 +1,4 @@
-/* Ca kiểm HÀNH VI v1053: báo giá tự đổi thuế theo ngày giao.
+/* Ca kiểm HÀNH VI v1055: báo giá tự đổi thuế theo ngày giao.
  *
  * Chạy THẬT 22-bao-gia.js trên DOM giả, máy chủ giả. Dữ liệu bịa. Cuối cùng in
  * "SO:" kèm kết quả tính, ca Python so từng số với máy chủ.
