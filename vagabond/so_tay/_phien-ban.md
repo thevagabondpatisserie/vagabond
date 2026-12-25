@@ -12,6 +12,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1055
+- Làm báo giá cho khách doanh nghiệp
+- Báo giá, hợp đồng: máy tự tính thuế 8% hay 10% theo ngày giao bánh
+- Đổi thuế 8% sang 10% và ký hiệu hoá đơn sang năm mới
+Mới: Báo giá có ô Ngày giao bánh, máy tự tính thuế 8% hay 10% theo ngày này. Lên hợp đồng, máy tính lại theo ngày sự kiện. | Báo giá, hợp đồng: máy tự tính thuế 8% hay 10% theo ngày giao bánh
+Sửa: Khối nhập món trên báo giá xếp thẳng cột, nhãn sát ô, thành tiền có dòng riêng, nút ở đáy gọn còn hai hàng. | Làm báo giá cho khách doanh nghiệp
+Việc Sales / Quầy: Lập báo giá thì chọn Ngày giao bánh. Không cần tự chọn 8% hay 10% nữa. | Báo giá, hợp đồng: máy tự tính thuế 8% hay 10% theo ngày giao bánh
+
 ## v1054
 - Thuế trên đơn mua khi 8% đổi thành 10%
 - Gom yêu cầu mua thành đơn mua

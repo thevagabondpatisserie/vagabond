@@ -124,7 +124,7 @@ def dong_hop_le(dong):
 import frappe
 from frappe.utils import cint, flt, nowdate
 
-from vagabond.thue_ban_ra import muc_theo_ngay
+from vagabond.thue_ban_ra import TRUONG_GOC, muc_dong_theo_ngay, muc_theo_ngay
 
 DT_HD = "Hop Dong Ban Hang"
 
@@ -176,6 +176,10 @@ def dong_tu_hop_dong(hop_dong=None):
 	dong = []
 	for r in q.get("dong") or []:
 		ma = r.get("ma_mon") or r.get("ma_tv") or ""
+		# v1020: hoá đơn lập hôm nay tính thuế của hôm nay, không theo ngày giao
+		# trên báo giá. Mức gốc đi kèm để giao năm sau, lập trong tháng 12 vẫn 8%.
+		nguon = r if flt(r.get("thue_pt")) else q
+		thue, thue_goc = muc_dong_theo_ngay(flt(nguon.get("thue_pt")), flt(nguon.get("thue_goc")), nowdate())
 		dong.append({
 			"ma_mon": ma,
 			"ten_mon": r.get("ten_mon") or ma,
@@ -183,8 +187,8 @@ def dong_tu_hop_dong(hop_dong=None):
 			"so_luong": flt(r.get("so_luong")),
 			"don_gia": flt(r.get("don_gia")),
 			"chiet_khau": flt(r.get("chiet_khau")),
-			# v1020: hoá đơn lập hôm nay tính thuế của hôm nay, dù báo giá ký lúc còn 8%.
-			"thue_pt": flt(muc_theo_ngay(flt(r.get("thue_pt")) or flt(q.get("thue_pt")))),
+			"thue_pt": flt(thue),
+			"thue_goc": flt(thue_goc),
 			"co_ma": 1 if (ma and frappe.db.exists("Item", ma)) else 0,
 		})
 	tong = cong_tien(dong)
@@ -344,7 +348,8 @@ def _dat_thue(si, dong):
 	dòng thì để ERPNext tự lo qua Item Tax Template, không tự dựng nhiều
 	dòng thuế ở đây - dựng tay là chỗ dễ ra sai số thuế nhất.
 	"""
-	suat = {flt(muc_theo_ngay(flt(d.get("thue_pt")), si.posting_date)) for d in dong if flt(d.get("thue_pt")) > 0}
+	cap = [muc_dong_theo_ngay(flt(d.get("thue_pt")), flt(d.get("thue_goc")), si.posting_date) for d in dong if flt(d.get("thue_pt")) > 0]
+	suat = {flt(muc) for muc, _goc in cap}
 	if len(suat) != 1:
 		return
 	ts = list(suat)[0]
@@ -360,4 +365,6 @@ def _dat_thue(si, dong):
 		"account_head": tk,
 		"rate": ts,
 		"description": "Thuế GTGT %g%%" % ts,
+		# Tờ nháp dời ngày về tháng 12 thì lõi tính tiền còn biết đường trở lại 8%.
+		TRUONG_GOC: 8 if all(flt(goc) == 8 for _muc, goc in cap) else 0,
 	})

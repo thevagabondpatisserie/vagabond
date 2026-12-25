@@ -112,3 +112,12 @@ class BaoGiaBanHang(Document):
 					"Muốn giảm một số tiền cụ thể thì bấm chip \"Giảm giá theo số tiền\" "
 					"của dòng đó." % (d.ten_mon or d.idx)
 				)
+		# Thue theo ngay giao va tong tien: cung ly do voi khoa o dau ham, dat
+		# o day thi luu tu Desk cung dung nhu luu tu app (Codex PR 1030).
+		from vagabond import bao_gia
+
+		truoc = self.get_doc_before_save()
+		bao_gia.chuan_hoa_khi_luu(self, truoc)
+		nhac = bao_gia.nhac_giu_thue(self, truoc)
+		if nhac:
+			frappe.msgprint(nhac, title="Giữ nguyên thuế", indicator="orange")
