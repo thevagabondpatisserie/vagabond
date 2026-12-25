@@ -57,7 +57,7 @@ function appMoi() {
     }
     if (m === 'vagabond.don_mua_cho.hen_lai') return Promise.resolve({ ok: 1, hen_lai: a.ngay });
     if (m === 'vagabond.don_mua_cho.nhac_thu_mua') return Promise.resolve({ ok: 1, cau: 'Đã nhắc Thu mua qua Zalo.' });
-    if (m === 'vagabond.don_mua_cho.huy_phan_chua_giao') return Promise.resolve({ ok: 1 });
+    if (m === 'vagabond.don_mua_cho.huy_phan_chua_giao') return Promise.resolve(a.mua_lai ? { ok: 1, phieu: 'YCMH-9' } : { ok: 1 });
     return Promise.resolve({});
   };
   vm.createContext(g);
@@ -170,11 +170,24 @@ const NO_NEN = [];
   kq.hen_bo = await bamNut(bam('dchen', 'PO-7'));
   a.chay('window.__tl = "   ";');
   kq.huy_trong = await bamNut(bam('dchuy', 'PO-7'));
-  a.chay('window.__tl = "NCC báo hết hàng"; window.__xn = false;');
+  const hoiThat = a.chay('dcHoiMuaLai');
+  a.chay('window.__lai = null; dcHoiMuaLai = function () { return Promise.resolve(window.__lai); }; window.__tl = "NCC báo hết hàng";');
   kq.huy_khong_xn = await bamNut(bam('dchuy', 'PO-7'));
-  a.chay('window.__xn = true;');
+  a.chay('window.__lai = 0;');
   kq.huy = await bamNut(bam('dchuy', 'PO-7'));
-  kq.goi_nut = a.goi.slice(t3).map(x => x.m + ':' + (x.a.don || '') + ':' + (x.a.ngay || x.a.ly_do || ''));
+  a.chay('window.__lai = 1;');
+  await bamNut(bam('dchuy', 'PO-7'));
+  kq.toast_lai = a.chay('window.TOAST.slice(-1)[0]');
+  kq.hoi_lai = [];
+  for (const t of ['data-dckhong', 'data-dcmua', 'data-n', null]) {
+    let ov = null; const than = a.g.document.body, goc = than.appendChild;
+    than.appendChild = x => { ov = x; return goc.call(than, x); };
+    const cho = hoiThat('PO-7'); than.appendChild = goc;
+    ov.onclick({ target: { hasAttribute: () => false } });
+    ov.onclick({ target: t ? { hasAttribute: x => x === t } : ov });
+    kq.hoi_lai.push(await cho);
+  }
+  kq.goi_nut = a.goi.slice(t3).map(x => x.m + ':' + (x.a.don || '') + ':' + (x.a.ngay || x.a.ly_do || '') + ('mua_lai' in x.a ? ':' + x.a.mua_lai : ''));
   /* Gom mua: bấm Xem thêm đơn cũ thì nhớ món đã mở và vẽ lại thẻ bung đủ. */
   a.chay('GM.d = { so_phieu: 1, nhom: [{ ncc: "NCC-1", ten_ncc: "NCC giả", so_mon: 1, so_phieu: 1, mon: [] }] }; GM.sua = {}; coQuyenMua = function () { return true; };');
   a.chay('GM.d.nhom[0].mon.push(' + JSON.stringify(Object.assign({}, mon, { don_qua_hen: bon })) + ');');

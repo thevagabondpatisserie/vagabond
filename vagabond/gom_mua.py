@@ -269,9 +269,10 @@ def _da_duyet_chua_dat(ma_hang=None):
 	dong = _gan_con_lai(dong)
 	if not dong:
 		return []
-	# Đơn đã đóng thì chỉ phần đã nhận mới là hàng có thật.
+	from vagabond.don_mua_cho import sql_sl_da_lo
+
 	tay = frappe.db.sql("""select poi.item_code as ma, poi.warehouse as kho, po.creation as luc,
-			if(po.status = 'Closed', poi.received_qty, poi.qty) * poi.conversion_factor as sl
+			""" + sql_sl_da_lo() + """ * poi.conversion_factor as sl
 		from `tabPurchase Order Item` poi join `tabPurchase Order` po on po.name = poi.parent
 		where po.docstatus < 2 and coalesce(po.vgb_huy, 0) = 0 and coalesce(poi.material_request_item, '') = ''
 			and po.creation >= %(tu)s and poi.item_code in %(ma)s""", {"tu": tu, "ma": tuple({r.ma for r in dong})}, as_dict=True)

@@ -17,6 +17,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 Sửa: Giấy in cho bếp và màn Hướng dẫn chế biến ghi nguyên liệu đúng tên đang dùng trong danh mục, không còn in tên cũ của bán thành phẩm đã đổi tên. | In giấy cho bếp
 Việc Bếp / Kho: In lại tờ Hướng dẫn chế biến và phiếu cân mẻ, bỏ các tờ in trước bản này. | In giấy cho bếp
 
+## v1045
+- Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
+Mới: Huỷ phần chưa giao của đơn mua thì chọn luôn được Mua lại phần thiếu, món vào ngay Gom yêu cầu mua, khỏi lập phiếu xin mới. | Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
+Việc Kế toán / Thu mua: Dọn đơn cũ, hoặc bộ phận đã xin lại rồi, thì chọn Huỷ, không mua lại để khỏi mua trùng. | Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
+
 ## v1043
 - Hộp quà Tết trên web: tên hộp và quà cho đơn đầu tiên
 Mới: Máy tự đếm những đơn đặt hộp Tết đầu tiên và ghi Tặng khăn bandana vào ghi chú đơn. Đủ 150 đơn hoặc hết hạn thì web tự bỏ câu nhắc quà. | Hộp quà Tết trên web: tên hộp và quà cho đơn đầu tiên
