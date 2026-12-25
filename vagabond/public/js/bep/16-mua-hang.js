@@ -420,7 +420,7 @@ function bgmMonHtml(m, i) {
       m.chon.map(function (c) { return '<button type="button" class="chip" data-bgmgy="' + i + '|' + h(c.ma) + '" style="min-height:44px;white-space:normal;text-align:left">' + h(c.ten) + '</button>'; }).join('') + '</div>' : '') +
     '<div style="display:flex;gap:10px;margin-top:10px"><label style="flex:1;min-width:0;font-size:13px;color:#4b5563">Số lượng' + (m.dvt ? ' (' + h(m.dvt.toLowerCase()) + ')' : '') +
     '<input type="text" inputmode="decimal" data-sl="1" data-bgmsl="' + i + '" value="' + h(slChuoi(m.sl || '')) + '" style="' + BGM_O + '"></label>' +
-    '<label style="flex:1;min-width:0;font-size:13px;color:#4b5563">Đơn giá (đ)<input type="text" inputmode="decimal" data-sl="1" data-bgmgia="' + i + '" value="' + h(slChuoi(m.gia === 0 && m.nhac && m.nhac.length ? '' : m.gia)) + '" style="' + BGM_O + '"></label></div>' +
+    '<label style="flex:1;min-width:0;font-size:13px;color:#4b5563">Đơn giá (đ)<input type="text" inputmode="decimal" data-sl="1" data-bgmgia="' + i + '" value="' + h(slChuoi(m.gia)) + '" style="' + BGM_O + '"></label></div>' +
     ((m.dvts || []).length > 1 ? '<div class="chips" style="flex-wrap:wrap;overflow:visible;padding:9px 0 0">' + m.dvts.map(function (u) { return bgmChip('bgmdvt', i + '|' + u, u, u === m.dvt); }).join('') + '</div>' : '') +
     (nhac.length ? '<div style="font-size:13.5px;color:#92400e;line-height:1.5;margin-top:9px">' + nhac.map(h).join('<br>') + '</div>' : '') +
     '<button type="button" data-bgmbo="' + i + '" style="border:0;background:none;padding:0;margin:4px 0 -6px;min-height:44px;font:inherit;font-size:13.5px;font-weight:700;color:#b3261e;cursor:pointer">Bỏ dòng này</button></div>';

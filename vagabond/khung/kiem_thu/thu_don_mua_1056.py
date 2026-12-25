@@ -212,3 +212,22 @@ def _khong_dict_local():
 	tep = [p for p in GOI.rglob("*.py") if "khung" not in p.parts]
 	dung("có quét tệp", len(tep) > 100)
 	la("tệp vi phạm", [p.name for p in tep if "frappe.local.__dict__" in p.read_text(encoding="utf-8")], [])
+
+
+@ca("v1056 (Codex #1032) đơn giá chưa đọc được khác giá 0 đ: chưa đọc được thì ô trống và chưa lưu được; 0 đ ghi trên báo giá thì hiện 0 và lưu được")
+def _gia_trong():
+	import subprocess
+
+	d = _bao(dong=[{"ten": "A", "sl": 2, "gia": None, "tien": None}, {"ten": "B", "sl": 2, "gia": 0, "tien": 0, "chac": False}, {"ten": "C", "sl": 2, "tien": 0},
+		{"ten": "D", "sl": 2, "gia": 0, "tien": 500}])["dong"]
+	la("đơn giá", [x["gia"] for x in d], [None, 0, 0, 0])
+	la("nhắc", ["Chưa đọc được đơn giá." in x["nhac"] for x in d], [True, False, False, False])
+	dung("giá 0 mà thành tiền khác 0 thì nhắc so lại", any("không ra thành tiền" in x for x in d[3]["nhac"]))
+	gui = lambda x: bg.kiem_nhap({"ncc": "N", "ngay_can": "2027-01-05", "thue": "8%", "mon": [dict(x, ma="M", dvt="Cái")]})[1]  # noqa: E731
+	la("lưu được không", [gui(x) for x in d[:3]], ["A: chưa có đơn giá.", "", ""])
+	js = (GOI / "public/js/bep/16-mua-hang.js").read_text(encoding="utf-8")
+	tu = js[js.index("function bgmMonHtml("):]
+	chay = "var h=function(x){return String(x)},slChuoi=function(x){return x==null||x===''?'':String(x)},BGM_O='',bgmChip=function(){return ''};" + tu[:tu.index("\n}\n") + 3] + \
+		"console.log(JSON.stringify(%s.map(function(m,i){return /data-bgmgia=\"\\d+\" value=\"([^\"]*)\"/.exec(bgmMonHtml(m,i))[1]})))" % json.dumps(d[:3])
+	r = subprocess.run(["node", "-e", chay], capture_output=True, text=True, timeout=30)
+	la("ô đơn giá trên màn", json.loads(r.stdout or json.dumps(r.stderr[:300])), ["", "0", "0"])

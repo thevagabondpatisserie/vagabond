@@ -101,17 +101,17 @@ def doc_tra_loi(chu):
 		if not ten:
 			continue
 		sl, gia, tien, nhac = so_vn(d.get("sl")), so_vn(d.get("gia")), so_vn(d.get("tien")), []
-		if gia is None and tien and sl:
+		if gia is None and tien is not None and sl:
 			gia = round(tien / sl, 4)
 		if not sl:
 			nhac.append("Chưa đọc được số lượng.")
 		if gia is None:
 			nhac.append("Chưa đọc được đơn giá.")
-		if sl and gia and tien and abs(sl * gia - tien) > max(1.0, tien * 0.001):
+		if sl and gia is not None and tien is not None and abs(sl * gia - tien) > max(1.0, tien * 0.001):
 			nhac.append("Số lượng nhân đơn giá không ra thành tiền ghi trên báo giá.")
 		if d.get("chac") is False:
 			nhac.append("Chữ trên báo giá không rõ, so lại với tờ gốc.")
-		dong.append({"viet": ten, "dvt_viet": str(d.get("dvt") or "").strip()[:20], "sl": sl or 0, "gia": gia or 0,
+		dong.append({"viet": ten, "dvt_viet": str(d.get("dvt") or "").strip()[:20], "sl": sl or 0, "gia": gia,  # None là chưa đọc được, khác 0 đ
 			"thue": so_vn(d.get("thue")), "nhac": nhac})
 	if not dong:
 		raise ValueError("Hệ thống không thấy dòng hàng nào trên tệp. Kiểm lại đúng tệp báo giá chưa.")
