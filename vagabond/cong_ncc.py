@@ -3,13 +3,16 @@
 Anh Việt 22/12/2026: nhà cung cấp xem số, xác nhận hoặc báo lệch trên một trang web, số đồng bộ với app
 ngay lúc đó, thay cho thư qua lại.
 
-- Không tài khoản, không mật khẩu: mỗi nhà cung cấp một link riêng, mã trong link suy từ khoá bí mật của
-  site (doi_chieu_ncc.ma_link), Thu mua đổi link là link cũ chết. Mất link thì nhập email đã nhận thư.
-- Mọi hàm ở đây chỉ trả đúng nhà cung cấp VÀ đúng công ty của mã, và chỉ những kỳ Thu mua đã gửi.
-- Có link thì xem và báo lệch được; XÁC NHẬN thì phải có mã gửi tới email, Zalo đã duyệt (xac_minh_ncc.py).
+- v1060 (anh Việt 25/12/2026: "bắt buộc phải đăng nhập bằng mã thì mới vào được đúng công ty của họ"): link KHÔNG
+  mở được số liệu nào, chỉ nhắc trang mở đúng kỳ sau khi đăng nhập. Muốn xem gì cũng phải có phiên đăng nhập.
+- Phiên có được bằng email trên hồ sơ (hoặc email Kế toán đã duyệt) và mã 6 số. Mỗi phiên gắn cứng MỘT nhà cung cấp
+  và MỘT công ty; máy chủ kiểm lại quyền ở từng lần gọi, nên đổi email trên hồ sơ là phiên cũ hết dùng ngay.
+- Email khai ở hai nhà cung cấp khác mã số thuế thì không vào được cả hai, tới khi Kế toán duyệt.
+- Chỉ nhận lượt gọi từ chính tên miền supplier.
+- XÁC NHẬN công nợ thì phải có thêm mã gửi tới email, Zalo đã duyệt (xac_minh_ncc.py).
 - Không có hàm nào ghi sổ. Xác nhận chỉ lưu lời xác nhận kèm bản chụp số lúc đó.
 """
-import hmac
+import hashlib
 import json
 import os
 import re
@@ -25,16 +28,49 @@ from vagabond import xac_minh_ncc as xm
 RE_MA = re.compile(r"^([a-z0-9]{6,20})-([a-f0-9]{40})$")
 LINK_SAI = {"ok": 0, "ly_do": "link_sai"}
 KHONG_THAY = {"ok": 0, "ly_do": "khong_thay"}
-CAU_VAO = "Nếu email này có trên hồ sơ nhà cung cấp và đã có kỳ đối chiếu, mã 6 số đã được gửi tới hộp thư. Mã dùng trong 10 phút."
+PHIEN_NGAY = 7
+CAU_VAO = "Nếu email này có trên hồ sơ nhà cung cấp, mã 6 số đã được gửi tới hộp thư. Mã dùng trong 10 phút."
 CAU_TEP = "Chỉ nhận tệp PDF, ảnh JPG, PNG hoặc Excel (xlsx), tối đa 8 MB."
 CAU_PDF = "Tệp PDF này không mở được. Xuất lại PDF, hoặc chụp ảnh rồi gửi."
 
 
+def _dung_mien():
+	"""Lượt gọi tới từ tên miền supplier. Trang khách, app, ERP không gọi được các hàm này."""
+	from vagabond.ten_mien import MIEN_NCC, _mien
+	req = getattr(getattr(frappe, "local", None), "request", None)
+	return not req or _mien(req.host) == MIEN_NCC
+
+
+def _khoa_phien(ma):
+	return frappe.cache().make_key("vgb_ncc_phien:%s" % hashlib.sha256(str(ma).encode()).hexdigest())
+
+
+def mo_phien(c, email):
+	"""Mã phiên mới cho đúng một dòng cổng (một nhà cung cấp, một công ty). Máy chủ chỉ cất bản băm."""
+	import secrets
+	ma = "%s-%s" % (c.name, secrets.token_hex(20))
+	frappe.cache().set(_khoa_phien(ma), json.dumps({"cong": c.name, "lan": int(c.lan_link or 0), "email": email}), ex=PHIEN_NGAY * 86400)
+	return ma
+
+
 def _cong(ma):
-	"""Dòng link của mã, None nếu mã sai hay đã bị đổi."""
+	"""Dòng cổng của phiên đăng nhập, None nếu mã sai, hết hạn, bị đăng xuất, hoặc email không còn quyền vào."""
 	m = RE_MA.match(str(ma or ""))
-	c = frappe.db.get_value(dc.DT_CONG, m.group(1), ["name", "ncc", "cong_ty", "email", "lan_link"], as_dict=True) if m else None
-	return c if c and hmac.compare_digest(dc.ma_link(c), str(ma)) else None
+	if not m or not _dung_mien():
+		return None
+	tho = frappe.cache().get(_khoa_phien(ma))
+	p = json.loads(tho) if tho else None
+	if not p or p["cong"] != m.group(1):
+		return None
+	c = frappe.db.get_value(dc.DT_CONG, p["cong"], ["name", "ncc", "cong_ty", "email", "lan_link"], as_dict=True)
+	if not c or int(c.lan_link or 0) != p["lan"] or not _duoc_vao(p["email"], c):
+		return None
+	c.nguoi = p["email"]
+	return c
+
+
+def _duoc_vao(email, c):
+	return any((x.ncc, x.cong_ty) == (c.ncc, c.cong_ty) for x in cac_cong_cua(email))
 
 
 def _bb(c, bb, khoa=False):
@@ -69,7 +105,7 @@ def du_lieu(ma=None, bb=None):
 	ds = frappe.get_all(dc.DT, filters={"ncc": c.ncc, "cong_ty": c.cong_ty, "trang_thai": ["!=", t.LAP]}, fields=["name", "ky", "den_ngay", "trang_thai"],
 		order_by="den_ngay desc, creation desc", limit_page_length=0)
 	if not ds:
-		return KHONG_THAY
+		return {"ok": 1, "ten": frappe.db.get_value("Supplier", c.ncc, "supplier_name") or "", "bb": None, "ds": []}
 	chon = next((r.name for r in ds if r.name == bb), None) or next((r.name for r in ds if r.trang_thai != t.XONG), ds[0].name)
 	doc = _bb(c, chon)
 	luc = now_datetime()
@@ -310,7 +346,7 @@ def _khoa_ma(email, bam):
 def gui_ma_vao(email=None):
 	"""Đăng nhập bước 1: gửi mã 6 số về email. Tra và gửi đều chạy nền, luôn trả cùng một câu, nên không dò được ai là nhà cung cấp."""
 	from vagabond.trang_doi_tac_ns import chuan_email
-	e = chuan_email(email)
+	e = chuan_email(email) if _dung_mien() else ""
 	if e and not getattr(frappe.flags, "vagabond_kiem_that", False):
 		frappe.enqueue("vagabond.cong_ncc.phat_ma_vao", queue="short", email=e, enqueue_after_commit=True)
 	return {"ok": 1, "cau": CAU_VAO}
@@ -339,9 +375,9 @@ def phat_ma_vao(email):
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 @rate_limit(limit=30, seconds=600)
 def vao(email=None, ma_so=None):
-	"""Đăng nhập bước 2: mã đúng thì trả link của từng công ty email này được vào. Mọi lý do sai đều trả một câu."""
+	"""Đăng nhập bước 2: mã đúng thì mở cho mỗi công ty email này được vào một phiên riêng. Mọi lý do sai đều trả một câu."""
 	from vagabond.trang_doi_tac_ns import chuan_email
-	e, so = chuan_email(email), re.sub(r"\D", "", str(ma_so or ""))
+	e, so = chuan_email(email) if _dung_mien() else "", re.sub(r"\D", "", str(ma_so or ""))
 	if not e or len(so) != 6:
 		return {"ok": 0, "ly_do": "vao_sai"}
 	# Đếm TRƯỚC khi đối: thử dồn cùng lúc cũng không quá số lần cho phép.
@@ -353,19 +389,59 @@ def vao(email=None, ma_so=None):
 	ds = cac_cong_cua(e)
 	if not ds:
 		return {"ok": 0, "ly_do": "vao_sai"}
-	return {"ok": 1, "ds": [{"ma": dc.ma_link(c), "ten": frappe.db.get_value("Supplier", c.ncc, "supplier_name") or "",
-		"cong_ty": frappe.db.get_value("Company", c.cong_ty, "company_name") or c.cong_ty} for c in ds]}
+	ra = []
+	for x in ds:
+		c = dc.cong(x.ncc, x.cong_ty)  # có đơn mua mà chưa từng đối chiếu thì lúc này mới có dòng cổng
+		ra.append({"ma": mo_phien(c, e), "cong": c.name, "ten": frappe.db.get_value("Supplier", c.ncc, "supplier_name") or "",
+			"cong_ty": frappe.db.get_value("Company", c.cong_ty, "company_name") or c.cong_ty})
+	return {"ok": 1, "ds": ra}
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=30, seconds=600)
+def dang_xuat(ma=None):
+	c = _cong(ma)
+	if not c:
+		return LINK_SAI
+	frappe.cache().delete(_khoa_phien(ma))
+	return {"ok": 1}
+
+
+def phap_nhan(ncc):
+	"""Khoá gom các hồ sơ của CÙNG một nhà cung cấp: 10 số đầu mã số thuế, không có thì chính hồ sơ đó."""
+	return t.khoa_mst(frappe.db.get_value("Supplier", ncc, "tax_id")) or "ncc:%s" % ncc
+
+
+def ncc_theo_ho_so(email):
+	"""(các nhà cung cấp có ĐÚNG email này trên hồ sơ, có bị trùng không). Trùng là email khai ở hai pháp nhân khác nhau:
+	vào được thì công ty này xem được công ty kia, nên coi như chưa có email nào."""
+	from vagabond.thu_ncc import ncc_co_email
+	ds = {n for n in ncc_co_email(email) if email in [e for e, _ok in xm.email_ho_so(n)]}
+	trung = len({phap_nhan(n) for n in ds}) > 1
+	return ds, trung
+
+
+def _quan_tri(email):
+	"""Tài khoản quản trị hệ thống: vào xem thử được cổng đã gửi thư tới chính email này."""
+	return "System Manager" in frappe.get_roles(email) if frappe.db.exists("User", {"name": email, "enabled": 1}) else False
 
 
 def cac_cong_cua(email):
-	"""Các nhà cung cấp có ĐÚNG email này (không khớp một phần) và có kỳ đã gửi: email trên hồ sơ, email nhận mã, hoặc email đã nhận thư."""
-	from vagabond.thu_ncc import ncc_co_email
-	cot = ["name", "ncc", "cong_ty", "email", "xm_email", "lan_link"]
-	ho_so = {n for n in ncc_co_email(email) if email in [e for e, _ok in xm.email_ho_so(n)]}
-	loc = [{"email": ["like", "%%%s%%" % email.replace("%", "").replace("_", "\\_")]}, {"xm_email": email}] + ([{"ncc": ["in", list(ho_so)]}] if ho_so else [])
-	ds = {c.name: c for f in loc for c in frappe.get_all(dc.DT_CONG, filters=f, fields=cot, limit_page_length=0)}
-	ds = [c for _ten, c in sorted(ds.items()) if c.ncc in ho_so or c.xm_email == email or email in [x.strip().lower() for x in str(c.email or "").split(",")]]
-	return [c for c in ds if frappe.db.exists(dc.DT, {"ncc": c.ncc, "cong_ty": c.cong_ty, "trang_thai": ["!=", t.LAP]})]
+	"""Các cặp nhà cung cấp, công ty mà email này được vào: email trên hồ sơ, hoặc email Kế toán đã duyệt cho đúng cặp đó.
+	Phải có kỳ đối chiếu đã gửi hoặc đơn mua đã duyệt. Email gõ tay lúc gửi thư KHÔNG mở được cổng, vì gõ nhầm là lộ."""
+	ho_so, trung = ncc_theo_ho_so(email)
+	ho_so = set() if trung else ho_so
+	cot = ["name", "ncc", "cong_ty", "email", "xm_email", "xm_duyet"]
+	loc = [{"xm_email": email, "xm_duyet": ["is", "set"]}] + ([{"ncc": ["in", list(ho_so)]}] if ho_so else [])
+	if _quan_tri(email):
+		loc.append({"email": email})
+	ds = {(c.ncc, c.cong_ty): c for f in loc for c in frappe.get_all(dc.DT_CONG, filters=f, fields=cot, limit_page_length=0)}
+	co_don = {(r.supplier, r.company) for r in frappe.get_all("Purchase Order", filters={"supplier": ["in", list({k[0] for k in ds} | ho_so) or [""]], "docstatus": 1},
+		fields=["supplier", "company"], distinct=True, limit_page_length=0)}
+	for k in co_don:
+		if k[0] in ho_so and k not in ds:
+			ds[k] = frappe._dict(name="", ncc=k[0], cong_ty=k[1])
+	return [c for k, c in sorted(ds.items()) if k in co_don or frappe.db.exists(dc.DT, {"ncc": c.ncc, "cong_ty": c.cong_ty, "trang_thai": ["!=", t.LAP]})]
 
 
 # ------------------------------------------------------------- dựng trang

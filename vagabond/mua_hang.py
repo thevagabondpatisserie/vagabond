@@ -130,10 +130,14 @@ def ds_po(so_ngay=60, tu_khoa="", ncc=None, nhom=None):
 		frappe.log_error(frappe.get_traceback(), "mua_hang: doc so con phai nhan")
 		con_nhan = {}
 
+	from vagabond import ncc_tra_loi
+
+	cho_ncc = ncc_tra_loi.don_cho_xu([d.name for d in ds])
 	q = (tu_khoa or "").strip().lower()
 	ra = []
 	for d in ds:
 		o = dict(d)
+		o["ncc_cho"] = 1 if d.name in cho_ncc else 0
 		o["nhom"] = _nhom_po(d)
 		c = con_nhan.get(d.name) or {}
 		dong_roi = o["nhom"] in ("huy", "dong")
@@ -204,7 +208,7 @@ def xem_po(name):
 				"tien": flt(r.amount),
 			}
 		)
-	from vagabond import hang_duoc_mua, nhan_du
+	from vagabond import hang_duoc_mua, ncc_tra_loi, nhan_du
 
 	hang_duoc_mua.gan(mon)
 	pnk = frappe.get_all(
@@ -263,6 +267,9 @@ def xem_po(name):
 		# xuong ca cau - de mot ngay doi cau chu thi sua mot cho.
 		"gui_thu": _tinh_trang_gui_thu("Purchase Order", name),
 		"giao_du": nhan_du.thong_tin(d),
+		# v1060: nhà cung cấp trả lời đơn, báo lịch nghỉ trên Cổng nhà cung cấp.
+		"ncc_tra_loi": ncc_tra_loi.hien(ncc_tra_loi.moi_nhat([d.name]).get(d.name)),
+		"ncc_nghi": ncc_tra_loi.lich_nghi(d.supplier, d.company),
 	}
 
 

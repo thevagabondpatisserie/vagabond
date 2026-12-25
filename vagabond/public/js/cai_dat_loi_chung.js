@@ -238,6 +238,7 @@ var VGB_ZALO_TIN = {
 	tm_hstt_tra_lai: ['Thu mua', 'Hồ sơ thanh toán của bạn bị từ chối', 'Kế toán hoặc giám đốc từ chối hồ sơ thanh toán, gửi đúng người lập kèm lý do.'],
 	tm_hstt_thu_loi: ['Thu mua', 'Hồ sơ đã chuyển tiền nhưng thư báo chưa gửi', 'Máy chưa gửi được thư báo thanh toán cho nhà cung cấp, người lập gửi lại thư.'],
 	tm_ncc_doi_chieu: ['Thu mua', 'Nhà cung cấp trả lời đối chiếu công nợ', 'Nhà cung cấp xác nhận, báo lệch hoặc gửi tệp trên trang đối chiếu, gửi đúng người đã gửi thư.'],
+	tm_ncc_don_mua: ['Thu mua', 'Nhà cung cấp trả lời đơn mua, báo lịch nghỉ', 'Nhà cung cấp xin đổi ngày giao, báo thiếu món, báo lịch nghỉ.'],
 	tm_hstt_da_chi: ['Thu mua', 'Hồ sơ thanh toán của bạn đã chuyển tiền', 'Hồ sơ người lập đã chuyển tiền xong, vào nhật ký cuối ngày 22:00.'],
 	tm_bo_phan_hoi_hang: ['Thu mua', 'Bộ phận hỏi hàng đã đặt chưa về', 'Ngay khi bộ phận bấm Nhắc Thu mua trên phiếu xin mua: món, đơn đã đặt, nhà cung cấp, ngày hẹn.'],
 	tm_du_chi: ['Thu mua', 'Dự chi công nợ đợt 10 và 20 đã soạn', 'Ngày 7 và 17 (giờ sửa được): máy soạn sẵn đợt trả nhà cung cấp, thu mua thương lượng rồi gửi duyệt.'],

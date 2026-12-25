@@ -12,6 +12,15 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1060
+- Nhà cung cấp nhận đơn, xin đổi ngày, báo thiếu món trên Cổng nhà cung cấp
+- Đối chiếu công nợ với nhà cung cấp qua link
+- Duyệt người nhận mã xác nhận công nợ của nhà cung cấp
+- Quà 100.000 cho nhà cung cấp đăng nhập lần đầu
+Mới: Nhà cung cấp xem đơn mua, nhận đơn, xin đổi ngày giao, báo thiếu món, xem tiền đã trả và báo lịch nghỉ trên Cổng nhà cung cấp. | Nhà cung cấp nhận đơn, xin đổi ngày, báo thiếu món trên Cổng nhà cung cấp
+Mới: Cổng nhà cung cấp bắt buộc đăng nhập bằng email và mã 6 số, có link cũng không xem được số. | Đối chiếu công nợ với nhà cung cấp qua link
+Việc Kế toán / Thu mua: Đơn có nhãn Nhà cung cấp chờ trả lời thì mở ra bấm Đồng ý hoặc Không đồng ý. | Nhà cung cấp nhận đơn, xin đổi ngày, báo thiếu món trên Cổng nhà cung cấp
+
 ## v1059
 - Nhà cung cấp báo lệch công nợ: xem và trả lời
 Mới: Nhà cung cấp đính kèm biên bản đối chiếu PDF ngay khi báo chênh lệch, và thấy sẵn nút xác nhận kèm ngày bấm được. | Nhà cung cấp báo lệch công nợ: xem và trả lời

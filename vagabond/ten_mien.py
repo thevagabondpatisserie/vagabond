@@ -336,12 +336,20 @@ def cong_tac_mien_chinh():
 
 
 
-def chuyen_mien_ns(host, duong):
+# v1060: tên miền supplier chỉ gọi được hàm của chính Cổng nhà cung cấp (cong_ncc.py, cong_ncc_muc.py), không gọi
+# được đăng nhập, danh sách hay tệp của app và ERP.
+API_NCC = ("/api/method/vagabond.cong_ncc.", "/api/method/vagabond.cong_ncc_muc.")
+
+
+def chuyen_mien_ns(host, duong, lenh=""):
 	"""THUẦN v944: tên miền hr (v977 thêm supplier) chỉ phát một trang ở "/". Đường khác về "/", để người
-	ngoài không thấy app, Desk hay trang đăng nhập nội bộ trên tên miền này. Trả "" nếu cho đi tiếp."""
+	ngoài không thấy app, Desk hay trang đăng nhập nội bộ trên tên miền này. Trả "" nếu cho đi tiếp.
+	lenh: ô cmd trong lượt gọi, Frappe cho gọi hàm bất kỳ bằng ô này ở mọi đường, nên supplier không nhận."""
 	if _mien(host) not in CAC_MIEN_MOT_TRANG:
 		return ""
 	d = "/" + str(duong or "").lstrip("/")
+	if _mien(host) == MIEN_NCC and (lenh or d.startswith("/api/") and not d.startswith(API_NCC)):
+		return "/"
 	if d == "/" or d in ("/favicon.ico", "/robots.txt") or any(d.startswith(x) for x in ("/api/", "/assets/", "/.well-known/")):
 		return ""
 	return "/"
@@ -369,7 +377,7 @@ def truoc_request():
 			kq = theo_doi_giao_thuan.chuyen_mien_giao(req.host, req.path)
 			kq = (kq, 302) if kq else None
 		elif m in CAC_MIEN_MOT_TRANG:
-			kq = chuyen_mien_ns(req.host, req.path)
+			kq = chuyen_mien_ns(req.host, req.path, (frappe.local.form_dict or {}).get("cmd") if m == MIEN_NCC else "")
 			kq = (kq, 302) if kq else None
 		elif m not in (MIEN_KHACH, MIEN_CHINH, MIEN_WWW):
 			return
