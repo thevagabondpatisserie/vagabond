@@ -98,7 +98,8 @@ def _chep():
 def _hop_dong(kh, gom=0, giao=None, su_kien=None):
 	r = _luu(kh, gom=gom, ngay_giao=giao)
 	bg.doi_trang_thai(r["name"], "Khách duyệt")
-	hd = bg.tao_hop_dong(r["name"], ngay_ky="2026-12-28", ngay_su_kien=su_kien)
+	# Số tờ riêng cho từng báo giá: số tự sinh theo ngày và khách nên trùng nhau trong một ca.
+	hd = bg.tao_hop_dong(r["name"], so_hop_dong="THU-1055-" + r["name"], ngay_ky="2026-12-28", ngay_su_kien=su_kien)
 	nen._DA_TAO.append((hh.DT_HD, hd))
 	return r["name"], hd
 
@@ -132,7 +133,8 @@ def _len_hop_dong():
 def _dieu_chinh():
 	with _han(), _ngay("2026-12-28"):
 		_to, hd = _hop_dong(_khach(), su_kien="2026-12-30")
-		dc.mo_thuong_thao(hd, "Khách dời ngày tiệc")
+		# Không đi qua mo_thuong_thao: hàm đó đọc cột custom_hop_dong chỉ có trên site thật.
+		frappe.db.set_value(hh.DT_HD, hd, "trang_thai", dc.TT_THUONG_THAO)
 		r = dc.cap_nhat_so_lieu(hd, frappe.as_json({"ngay_su_kien": "2027-01-05"}))
 		dung("nhắc tổng mới: %s" % r["nhac"], "1.650.000" in r["nhac"] and "1.630.000" in r["nhac"])
 		la("tiền do người sửa", flt(frappe.db.get_value(hh.DT_HD, hd, "gia_tri")), 1630000.0)
