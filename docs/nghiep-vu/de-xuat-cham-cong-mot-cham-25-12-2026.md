@@ -22,27 +22,46 @@ Từ 01/01/2027 chấm công chính thức trên app, nên thói quen ở phần
 - **Thông báo có nút bấm:** Android làm được ngay trên app web hiện nay. iPhone chưa: Safari iOS không hỗ trợ `actions` trong thông báo web (dữ liệu tương thích của MDN, bản 17/12/2026). Trên iPhone chạm vào thông báo thì mở app.
 - **Lỗi có sẵn cần sửa cùng:** `vagabond/www/sw.js`, `notificationclick`: app đang mở sẵn thì chỉ đưa app lên, không mở đúng màn (`duong_dan` bị bỏ qua). Ai để app mở nền bấm thông báo sẽ rơi vào màn cũ.
 
-## Đề xuất
+## Đề xuất (bản 2, sau vòng phản biện của Codex)
 
 ### Đợt 1, trước 01/01/2027 (mở rộng màn Chấm công, không màn mới)
-A. **Câu hỏi lúc hết ca thêm lựa chọn đứng đầu "Chưa về, tôi còn làm tiếp".** Không ghi gì, vẫn trong ca, hiện "Đang làm thêm, khi nào về thì bấm Ra ca một lần". Câu cũ đổi thành "Tôi về bây giờ, vừa làm thêm X". Hỏi từ phút đầu sau giờ hết ca, không đợi 30 phút, vì người quen tay bấm ngay giờ hết ca.
-B. **Ra ca và đã gửi tăng ca mà bấm lại trong 15 phút:** nối tiếp ca cũ. Yêu cầu tăng ca đang chờ được thay bằng số giờ lúc về thật. Yêu cầu đã duyệt thì giữ, không tự sửa.
-C. **Nhắc Ra ca riêng từng người,** đúng giờ hết ca, qua thông báo trên điện thoại. Android có hai nút "Ra ca" và "Còn làm tiếp". iPhone chạm là mở thẳng màn Chấm công có sẵn nút Ra ca. Chọn "Còn làm tiếp" thì nhắc lại sau 60 phút, tối đa 3 lần. Nhóm Zalo chỉ còn nhận người vẫn chưa bấm sau 30 phút.
-D. **Ra ca không cần chụp ảnh** khi đúng Wifi tiệm và đúng điện thoại đã duyệt. Vào ca vẫn chụp. Thiếu một trong hai thì vẫn chụp như cũ. Riêng giao hàng ra ca bằng 4G vẫn chụp. Cần anh Việt chọn vì đổi luật chống chấm hộ.
-E. **Mời bật thông báo ngay sau lượt Vào ca,** vì đó là lúc người dùng đang cầm điện thoại. Hộp hỏi quyền ở trang chủ (v1008) đã có, dùng lại.
-F. **Giao hàng: bấm Giao xong đơn cuối sau giờ hết ca thì hiện nút Ra ca ngay tại đó.** Quên thì vẫn có thẻ hỏi giờ của v1038.
+A. **Bấm Ra ca từ đúng giờ hết ca trở đi thì hỏi "Bạn về bây giờ hay còn làm tiếp?".**
+   - "Còn làm tiếp": không ghi gì, vẫn trong ca.
+   - "Về bây giờ": ghi Ra ca. Dưới 30 phút (`tang_ca.TRE_TU`) chỉ có hai lựa chọn này, không hứa tăng ca.
+   - Từ 30 phút: tách "Về bây giờ, có làm thêm X" và "Về bây giờ, không làm thêm". Vẫn giữ "Tôi về từ trước, quên bấm".
+   - Hỏi theo lượt bấm thật, không lọc theo bộ phận hay lịch sử. Dùng lại `ccCauHoi`, `ccLoiNut`, `ccDangThem`, không dựng lại.
 
-### Việc cài đặt, không cần code
-G. Khối văn phòng, kho, bếp bánh mì: khai lịch tuần rồi để lịch tự lặp (đã có từ v955), để có giờ hết ca.
+C. **Nhắc Ra ca riêng từng người lúc hết ca,** qua thông báo trên điện thoại, chỉ ca Đã gửi.
+   - Thông báo không tự ghi giờ ngầm. Mọi đường đều đi qua app để giữ nguyên phiên đăng nhập, mã điện thoại, Wifi, vị trí và việc của ca.
+   - iPhone: chạm thông báo thì mở thẳng màn Chấm công. Android: thêm nút "Ra ca" và "Còn làm tiếp".
+   - Nút "Ra ca" mở app kèm mã ca. Máy chủ chỉ nhận đúng việc Ra ca của đúng ca đó: ca đã đóng, thông báo cũ hay bấm hai lần thì báo lại, không bao giờ đổi thành Vào lại hay Ca phát sinh. Vì vậy `cham` phải nhận thêm mã ca và việc cố định.
+   - Sửa `sw.js` để app đang mở vẫn chuyển đúng màn.
+   - Người chưa bật thông báo vẫn được nhắc qua nhóm Zalo như hiện nay. Mời bật thông báo (E) dùng lại hộp hỏi quyền có sẵn, đặt ngay sau lượt Vào ca.
 
-### Đợt 2, chỉ làm nếu đợt 1 chưa đủ
-H. App iPhone bọc quanh trang hiện nay, có khung trên tai thỏ và màn hình khoá, nút Ra ca gọi thẳng máy chủ. Cần tài khoản lập trình viên Apple trả phí hằng năm, Apple xét duyệt, và phải nuôi thêm một app. Đo sau hai tuần của đợt 1: nếu lượt quên Ra ca của người đã bật thông báo vẫn trên 5 phần trăm thì mới làm.
+G. **Có lịch để có giờ hết ca** cho khối văn phòng, kho, bếp bánh mì. Phải làm đủ, thiếu một bước là không nhắc được:
+   1. bật cả hai công tắc Tự lo lịch và Lịch tự chạy của bộ phận;
+   2. có một tuần mẫu đúng, chỉ người Toàn thời gian mới được lặp;
+   3. tuần hiện tại đã lỡ giờ gửi thì gửi tay;
+   4. kiểm từng người đã thấy ca ở trạng thái Đã gửi.
 
-## Xin Codex phản biện
-1. Mục A: hỏi ngay từ phút đầu sau giờ hết ca có làm phiền người về đúng giờ không? Có nên chỉ hỏi khi bộ phận đó hay ở lại, hoặc khi người đó từng làm thêm trong 14 ngày?
-2. Mục B: nối tiếp ca và thay yêu cầu đang chờ thì có hở chỗ nào về khoá, trạng thái, mức tăng ca tháng, người duyệt đang mở màn duyệt không? Thay yêu cầu cũ hay huỷ rồi gửi mới?
-3. Mục C: nút trên thông báo Android gọi Ra ca từ service worker thì kiểm phiên đăng nhập, đúng thiết bị, đúng Wifi, bấm hai lần, thông báo cũ của ca hôm trước như thế nào? Có nên bắt buộc mở app thay vì ghi ngầm?
-4. Mục D: bỏ ảnh lúc Ra ca khi đúng Wifi và đúng thiết bị thì cửa chấm hộ nào còn hở, và phép bù rẻ nhất là gì?
-5. Có thói quen nào suy ra được từ mục "Hành vi" mà đề xuất chưa xử lý? Có mục nào thừa, hay trùng với mã đang có?
-6. Mục H: có cách nào nhẹ hơn để iPhone Ra ca một chạm (Phím tắt, nút Action, thẻ NFC ở cửa) mà vẫn giữ kiểm Wifi và thiết bị không?
-7. Nếu chỉ được làm ba mục trước 01/01/2027, chọn ba mục nào?
+D. **Ra ca không cần chụp ảnh** khi máy chủ xác nhận địa chỉ mạng khớp điểm làm và điện thoại đã duyệt. **Anh Việt chọn.**
+   - Rủi ro còn lại: đồng nghiệp ở tiệm cầm điện thoại đã mở khoá của người khác vẫn Ra ca hộ được. Hai điều kiện trên không thay được ảnh trong việc chứng minh đúng người.
+   - Nếu chọn bỏ ảnh: ghi rõ trên lượt chấm là được miễn ảnh, giữ nhật ký mạng và điện thoại. Vào ca vẫn chụp. 4G, mạng lạ, điện thoại chưa duyệt, chưa đồng ý dữ liệu thì giữ nguyên luồng cũ.
+
+### Đợt sau
+B. **Đã gửi tăng ca rồi quay lại làm tiếp.** Chỉ mở lại ca khi yêu cầu còn chờ duyệt: huỷ yêu cầu cũ trong cùng giao dịch, lúc về thật gửi yêu cầu mới qua đủ các phép kiểm mức tăng ca. Không thay số phút trên yêu cầu cũ, vì người duyệt đang mở thẻ có thể duyệt số chưa xem. Yêu cầu đã duyệt thì không mở lại, màn nói rõ phải làm gì. Dùng cửa sổ sẵn có `VAO_LAI_PHUT` (120 phút). Có A thì ca này sẽ hiếm.
+
+F. **Giao hàng:** bấm Giao xong đơn cuối sau giờ hết ca thì mời Ra ca ngay tại đó.
+
+H. **App iPhone có khung trên tai thỏ.** Chỉ làm khi đo sau hai tuần mà người đã bật thông báo vẫn quên trên 5 phần trăm. Phím tắt, nút Action hay thẻ NFC chỉ mở nhanh app, không ghi thay app.
+
+## Codex đã phản biện gì (25/12/2026)
+| Câu | Codex | Kết luận |
+|---|---|---|
+| 1 | Hỏi sớm thì phải tách khỏi ngưỡng 30 phút của tăng ca | Nhận, sửa A |
+| 2 | Thay số phút trên yêu cầu đang chờ là hở; đã duyệt thì không cộng thêm được | Nhận, viết lại B, dời sang đợt sau |
+| 3 | Không cho thông báo gọi thẳng `cham`, vì hàm tự chọn lại việc | Nhận, C đi qua app và gắn mã ca |
+| 4 | Wifi và điện thoại không chứng minh đúng người | Nhận, ghi rõ rủi ro ở D để anh Việt chọn |
+| 5 | Lịch không tự lặp nếu thiếu công tắc; vài phần đã có sẵn | Nhận, viết đủ bước ở G, dùng lại phần có sẵn |
+| 6 | Phím tắt, NFC chỉ là lối mở nhanh | Nhận |
+| 7 | Ưu tiên A, C, G | Đồng ý |
