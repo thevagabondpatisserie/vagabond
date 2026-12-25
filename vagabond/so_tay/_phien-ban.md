@@ -17,6 +17,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 Mới: Huỷ phần chưa giao của đơn mua thì chọn luôn được Mua lại phần thiếu, món vào ngay Gom yêu cầu mua, khỏi lập phiếu xin mới. | Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
 Việc Kế toán / Thu mua: Dọn đơn cũ, hoặc bộ phận đã xin lại rồi, thì chọn Huỷ, không mua lại để khỏi mua trùng. | Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
 
+## v1043
+- Hộp quà Tết trên web: tên hộp và quà cho đơn đầu tiên
+Mới: Máy tự đếm những đơn đặt hộp Tết đầu tiên và ghi Tặng khăn bandana vào ghi chú đơn. Đủ 150 đơn hoặc hết hạn thì web tự bỏ câu nhắc quà. | Hộp quà Tết trên web: tên hộp và quà cho đơn đầu tiên
+Sửa: Hộp Tết trên web tên là Hộp bánh dứa Tết 2027 "Eau de Mùi", dòng lịch nhận ghi đúng tên hộp, không còn ghi Panettone. | Hộp quà Tết trên web: tên hộp và quà cho đơn đầu tiên
+Sửa: Bánh mùa trước có đơn giao rơi vào mùa mới không còn tự hiện trên web. | Hộp quà Tết trên web: tên hộp và quà cho đơn đầu tiên
+Việc Sales / Quầy: Đơn có dòng Tặng khăn bandana thì bỏ khăn vào túi. Không gõ thêm dòng này bằng tay. | Hộp quà Tết trên web: tên hộp và quà cho đơn đầu tiên
+
 ## v1042
 - Không đổi thao tác: phiếu Thanh toán nội bộ chỉ đổi trạng thái bằng các nút Gửi duyệt, Duyệt, Trả lại, Huỷ như trước giờ; máy chặn việc tự đổi trạng thái hoặc số tiền sau khi gửi mà không qua các nút đó
 
@@ -34,6 +41,7 @@ Việc Kế toán / Thu mua: Bấm Duyệt gộp cho phiếu máy soát đạt, 
 Mới: Phiếu thanh toán nội bộ đính ảnh giống phiếu khác mở, duyệt, trả lại, huỷ được bình thường, không còn báo "Biên nhận không tồn tại hoặc thuộc chứng từ khác". | Nhiều phiếu thanh toán nội bộ dùng chung một ảnh chứng từ
 Mới: Trong phiếu có mục Phiếu khác dùng cùng ảnh, bấm vào từng phiếu để so trước khi duyệt, tránh chi hai lần. | Nhiều phiếu thanh toán nội bộ dùng chung một ảnh chứng từ
 Việc Kế toán / Thu mua: Phiếu có mục Phiếu khác dùng cùng ảnh thì so nội dung, số tiền rồi mới duyệt; phiếu lập trùng thì trả lại hoặc nhờ giám đốc huỷ. | Nhiều phiếu thanh toán nội bộ dùng chung một ảnh chứng từ
+
 
 ## v1038
 - In giấy cho bếp

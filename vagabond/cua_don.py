@@ -245,12 +245,19 @@ def tao(than, nguon="", trang_thai=None, khoa_gui=None):
 
 
 def sua(ma, than, ly_do=None):
-	"""Sửa đơn. Khoá dòng rồi mới đọc: hai người sửa cùng lúc thì người sau sửa trên bản mới."""
+	"""Sửa đơn. Khoá dòng rồi mới đọc: hai người sửa cùng lúc thì người sau sửa trên bản mới.
+	than là hàm thì nhận đơn vừa đọc dưới khoá và trả phần cần sửa; trả rỗng là không có gì để sửa."""
 	ma = str(ma or "").strip().upper()
 	if not frappe.db.sql("select name from `tab%s` where name=%%s for update" % DT, (ma,)):
 		raise t.LoiDon("Không có đơn %s." % ma)
-	d = frappe.get_doc(DT, ma)
-	o, giao = _dung(json.loads(d.du_lieu or "{}"), _than(than), get_datetime(d.giao_luc) if d.giao_luc else None)
+	# Đọc CÓ khoá: đọc thường trong giao dịch đã mở từ trước vẫn thấy bản cũ (REPEATABLE READ).
+	d = frappe.get_doc(DT, ma, for_update=True)
+	cu = json.loads(d.du_lieu or "{}")
+	if callable(than):
+		than = than(cu)
+		if not than:
+			return _doi(d)
+	o, giao = _dung(cu, _than(than), get_datetime(d.giao_luc) if d.giao_luc else None)
 	if ly_do is not None:
 		d.huy_ly_do = str(ly_do)[:140]
 	ra = _ghi(d, o, giao)
