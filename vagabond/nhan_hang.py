@@ -38,7 +38,7 @@ import math
 import frappe
 from frappe.utils import add_days, cint, flt, getdate, nowdate
 
-from vagabond import bao_bi
+from vagabond import bao_bi, kho_cai_dat, kho_sap, lech_phieu_giao, nhan_du
 from vagabond.bo_phan_nguoi import ten_ngan_bo_phan
 
 QUYEN_NHAN = {
@@ -401,6 +401,8 @@ def _doc_dong(dong):
 			"sl": flt((x or {}).get("sl")),
 			"hsd": str((x or {}).get("hsd") or "").strip(),
 			"giu": cint((x or {}).get("giu") or 0),
+			# v1053: số máy đọc từ ảnh phiếu giao (doc_phieu_giao.py), chỉ để so sau này.
+			"pg": max(0.0, flt((x or {}).get("pg"))),
 		}
 	return ra
 
@@ -499,7 +501,8 @@ def ghi_phieu_nhap(doc, dong=None):
 	goc = frappe.get_doc("Purchase Receipt", data["name"], for_update=True)
 	goc.check_permission("write"); goc.check_permission("submit")
 	if goc.docstatus == 1:
-		return {"phieu":goc.name, "canh_bao_han":[t.strip()[len("Kiểm tra HSD: "):] for dong_vet in (goc.remarks or "").splitlines() for t in dong_vet.split(" | ") if t.strip().startswith("Kiểm tra HSD: ")], "da_ghi":1}
+		return {"phieu":goc.name, "canh_bao_han":[t.strip()[len("Kiểm tra HSD: "):] for dong_vet in (goc.remarks or "").splitlines() for t in dong_vet.split(" | ") if t.strip().startswith("Kiểm tra HSD: ")], "da_ghi":1,
+			"don_du":nhan_du.don_du_cua_phieu(goc.name)}
 	if goc.docstatus != 0 or cint(goc.get("is_return")):
 		frappe.throw("Chỉ nhận hàng trên phiếu nháp nhập mua, không phải phiếu trả.")
 	if str(data.get("modified")) != str(goc.modified):
@@ -514,15 +517,36 @@ def ghi_phieu_nhap(doc, dong=None):
 		if truong in data: pr.set(truong, data[truong] or "")
 	if data.get(bao_bi.O_VUONG) or data.get(bao_bi.O_VUONG_GHI):
 		bao_bi.dat_vuong(pr, data.get(bao_bi.O_VUONG), data.get(bao_bi.O_VUONG_GHI))
+	# v1053: dòng của đơn mua thì so với ĐƠN (đọc dưới khoá), không so với số in sẵn trên
+	# phiếu nháp. Dư quá dung sai thì phiếu lấy đúng phần đặt, phần dư chờ Thu mua duyệt.
+	dong_don = nhan_du.khoa_dong_don([r.get("purchase_order_item") for r in pr.items])
+	ty_le = kho_cai_dat.doc()["dung_sai_thua"]
+	phan_du, trong_nguong, bo = {}, [], []
 	han_theo_lo = {}
 	for r in pr.items:
 		x = goc_dong.get(r.name)
 		sl = nhap[r.name]["sl"]
-		if not math.isfinite(sl) or sl <= 0 or sl > flt(x.qty) + EPS:
+		p = None if r.get("serial_and_batch_bundle") else dong_don.get(r.get("purchase_order_item"))
+		if not math.isfinite(sl) or sl <= 0 or (not p and sl > flt(x.qty) + EPS):
 			frappe.throw("Số thực nhận phải lớn hơn 0 và không vượt phiếu nháp.")
+		if p:
+			he_so = (flt(r.conversion_factor) or 1.0) / p["cf"]
+			nhan, du, kq = nhan_du.chia(p["dat"], p["da_nhan"], sl * he_so, ty_le)
+			if du > EPS:
+				cu = phan_du.setdefault(r.purchase_order_item, {"sl": 0.0, "hsd": nhap[r.name]["hsd"]})
+				cu["sl"] += du
+				sl = nhan / he_so
+			elif kq["qua"]:
+				trong_nguong.append(kho_sap.cau_nhan_thua(p["ten"], kq, p["dvt"]))
+			# Hai dòng phiếu cùng một dòng đơn: dòng sau tính trên phần dòng trước vừa lấy.
+			p["da_nhan"] += nhan
+			if sl <= EPS:
+				bo.append(r.name)
+				continue
 		if r.get("serial_and_batch_bundle") and abs(sl-flt(x.qty)) > EPS:
 			frappe.throw("Dòng đã chia gói lô, số nhận phải bằng số trên phiếu. Sửa gói trên Desk nếu nhận thiếu rồi mở lại phiếu.")
 		r.qty = r.received_qty = sl
+		r.set(lech_phieu_giao.O_SL_GIAO, nhap[r.name]["pg"])
 		r.rejected_qty = 0
 		if r.get("batch_no"):
 			if nhap[r.name]["giu"]:
@@ -532,6 +556,13 @@ def ghi_phieu_nhap(doc, dong=None):
 			if r.batch_no in han_theo_lo and han_theo_lo[r.batch_no] != han:
 				frappe.throw("Hai dòng cùng lô %s nhưng HSD khác nhau. Một lô chỉ có một hạn, sửa các dòng cho khớp." % r.batch_no)
 			han_theo_lo[r.batch_no] = han
+	if bo:
+		pr.set("items", [r for r in pr.items if r.name not in bo])
+	if not pr.items:
+		frappe.throw("Đơn mua của phiếu này đã được nhận đủ ở phiếu khác. Mở lại màn Nhập kho để xem phiếu "
+			"vừa ghi; hàng này là chuyến giao thêm thì báo Thu mua lập đơn mới.")
+	if trong_nguong:
+		pr.remarks = ((pr.get("remarks") or "") + " | Nhận dư trong dung sai: " + " ".join(trong_nguong)).strip(" |")
 	canh = []
 	moc = "nhan_nhap_" + frappe.generate_hash(length=10)
 	frappe.db.savepoint(moc)
@@ -551,10 +582,11 @@ def ghi_phieu_nhap(doc, dong=None):
 			pr.remarks = ((pr.get("remarks") or "") + " | " + " | ".join("Kiểm tra HSD: " + c for c in canh)).strip(" |")
 		thieu_gia = _gia_nhan_nhap(pr)
 		pr.submit()
+		don_du, mon_du = nhan_du.soan_cac_don(phan_du, dong_don, pr.name)
 	except Exception:
 		frappe.db.rollback(save_point=moc)
 		raise
-	return {"phieu":pr.name, "canh_bao_han":canh, "thieu_gia":thieu_gia}
+	return {"phieu":pr.name, "canh_bao_han":canh, "thieu_gia":thieu_gia, "don_du":don_du, "mon_du":mon_du}
 
 
 def doc_nhieu_phieu(phieu):
@@ -621,11 +653,14 @@ def ghi_nhieu_phieu(phieu=None, vuong=None, vuong_ghi=None):
 		frappe.msgprint("Chưa nhập kho phiếu nào trong chuyến này vì phiếu %s chưa ghi được. Sửa phiếu đó hoặc để số 0 rồi xác nhận lại." % ten,
 			title="Chưa nhập kho", indicator="red")
 		raise
-	canh, thieu = [], []
+	canh, thieu, don_du, mon_du = [], [], [], []
 	for r in ra:
+		don_du += r.get("don_du") or []
+		mon_du += r.get("mon_du") or []
 		canh += [c for c in (r.get("canh_bao_han") or []) if c not in canh]
 		thieu += [c for c in (r.get("thieu_gia") or []) if c not in thieu]
-	return {"phieu": [r.get("phieu") for r in ra], "canh_bao_han": canh, "thieu_gia": thieu}
+	return {"phieu": [r.get("phieu") for r in ra], "canh_bao_han": canh, "thieu_gia": thieu,
+		"don_du": don_du, "mon_du": mon_du}
 
 
 @frappe.whitelist()
@@ -636,12 +671,12 @@ def tao_phieu(don, dong=None, anh1=None, anh2=None, scan=None, ghi_chu=None, vuo
 	phieu ba lan, ma tao san ba ban nhap la de rac. Dung thang ham dung
 	phieu cua ERPNext roi ghi de so luong theo so thuc dem.
 
-	So luong con lai TINH LAI O DAY, khong tin con so may khach gui len.
-	Nhap qua phan con lai la chan thang: do la duong duy nhat de nhap trung
-	mot lo hang.
+	So luong con lai TINH LAI O DAY, khong tin con so may khach gui len, va đọc
+	dưới khoá của đơn: hai người cùng nhận một đơn thì người sau thấy số mới.
+	Dư quá dung sai thì phiếu lấy đúng phần đặt, phần dư chờ Thu mua duyệt (nhan_du.py).
 	"""
 	_kiem_quyen()
-	goc = frappe.get_doc("Purchase Order", don)
+	goc = frappe.get_doc("Purchase Order", don, for_update=True)
 	if goc.docstatus != 1:
 		frappe.throw("Đơn %s chưa ghi sổ nên chưa nhận hàng được." % don)
 	if cint(goc.get("vgb_huy")):
@@ -666,20 +701,18 @@ def tao_phieu(don, dong=None, anh1=None, anh2=None, scan=None, ghi_chu=None, vuo
 	# DUNG SAI GIAO THUA (anh Viet duyet 03/09/2026, SAP goi la
 	# over-delivery tolerance). Truoc day nhap qua so con lai la chan thang,
 	# nen nha cung cap giao du nua ky la thu kho dung khong lam gi duoc.
-	# Nay du trong nguong thi nhan va GHI VET; qua nguong moi chan.
+	# Nay du trong nguong thi nhan va GHI VET; quá ngưỡng thì tách phần dư (v1053).
 	#
 	# Nguong tinh tren so DAT cua dong, khong tinh tren phan con lai: don
 	# giao lam nhieu dot thi phan con lai cua dot cuoi rat nho, tinh theo no
 	# thi du mot hop cung chan.
-	from vagabond import kho_cai_dat, kho_sap
-
 	nguong = kho_cai_dat.doc()
 	dat_dong, da_nhan_dong = {}, {}
 	for r in goc.items:
 		dat_dong[r.name] = flt(r.qty)
 		da_nhan_dong[r.name] = flt(r.received_qty)
 
-	la, qua, du_trong_nguong = {}, [], []
+	la, phan_du, du_trong_nguong = {}, {}, []
 	for khoa, x in nhap.items():
 		sl = flt(x.get("sl"))
 		if khoa not in con_lai:
@@ -688,21 +721,18 @@ def tao_phieu(don, dong=None, anh1=None, anh2=None, scan=None, ghi_chu=None, vuo
 			)
 		if sl <= EPS:
 			continue
-		kq = kho_sap.soat_nhan_thua(
-			dat_dong.get(khoa), da_nhan_dong.get(khoa), sl, nguong["dung_sai_thua"]
-		)
-		if kq["qua"] and not kq["trong_dung_sai"]:
-			qua.append(kho_sap.cau_nhan_thua(ten_mon[khoa], kq, dvt[khoa]))
+		nhan, du, kq = nhan_du.chia(dat_dong.get(khoa), da_nhan_dong.get(khoa), sl, nguong["dung_sai_thua"])
+		if du > EPS:
+			phan_du[khoa] = {"sl": du, "hsd": x.get("hsd") or ""}
+			if nhan <= EPS:
+				continue
+			x = dict(x, sl=nhan)
 		elif kq["qua"]:
 			du_trong_nguong.append(kho_sap.cau_nhan_thua(ten_mon[khoa], kq, dvt[khoa]))
 		la[khoa] = x
-	if qua:
-		frappe.throw(
-			"Nhận dư quá mức cho phép:<br>%s<br><br>Dung sai đang đặt %s phần "
-			"trăm, sửa trong Cài đặt. Nhà cung cấp giao dư nhiều thì báo thu "
-			"mua lên đơn bổ sung rồi nhập sau, đừng nhập dồn vào đơn này."
-			% ("<br>".join(qua), _so(nguong["dung_sai_thua"]))
-		)
+	if phan_du and not la:
+		frappe.throw("Đơn %s đã được nhận đủ ở phiếu khác. Mở lại đơn để xem phiếu vừa ghi; hàng này là "
+			"chuyến giao thêm thì báo Thu mua lập đơn mới." % don)
 	if not la:
 		frappe.throw("Tất cả các dòng đều để 0, chưa có gì để nhập kho.")
 
@@ -763,6 +793,7 @@ def tao_phieu(don, dong=None, anh1=None, anh2=None, scan=None, ghi_chu=None, vuo
 		if khoa not in la:
 			continue
 		r.qty = flt(la[khoa].get("sl"))
+		r.set(lech_phieu_giao.O_SL_GIAO, flt(la[khoa].get("pg")))
 		r.received_qty = r.qty
 		r.rejected_qty = 0
 		if cint(frappe.db.get_value("Item", r.item_code, "has_batch_no")):
@@ -825,6 +856,8 @@ def tao_phieu(don, dong=None, anh1=None, anh2=None, scan=None, ghi_chu=None, vuo
 		don,
 		"Nhận hàng đợt %d: phiếu %s, %d món" % (dot, pr.name, len(pr.items)),
 	)
+	don_du, mon_du = nhan_du.soan_cac_don(
+		phan_du, {k: {"don": don, "ten": ten_mon[k], "dvt": dvt[k]} for k in phan_du}, pr.name)
 	frappe.db.commit()
 
 	sau = con_lai_theo_don([don]).get(don) or {}
@@ -836,6 +869,8 @@ def tao_phieu(don, dong=None, anh1=None, anh2=None, scan=None, ghi_chu=None, vuo
 		"so_mon_con": sau.get("so_mon_con") or 0,
 		"thieu_gia": thieu_gia,
 		"nhan_du": du_trong_nguong,
+		"don_du": don_du,
+		"mon_du": mon_du,
 		"canh_bao_han": canh_bao_han,
 	}
 

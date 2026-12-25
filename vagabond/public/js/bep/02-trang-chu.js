@@ -2110,6 +2110,8 @@ function vclMo(x) {
   if (l === 'ke_hoach_sx') return go(function () { khsx.ngay = x.ngay || today(); khsx.d = null; khsx.tab = 'tp'; return scrKeHoachSX(); });
   if (l === 'ghi_nhan_sx') return go(function () { mfg.tab = 'open'; mfg.han = 'nay'; mfg.mon = ''; return scrMfgList(); });
   if (l === 'gom_mua') return go(function () { GM.d = null; return scrGomMua(); });
+  /* v1053: đơn mua quá hẹn, phần giao dư chờ duyệt: mở thẳng đơn trên app. */
+  if (l === 'don_mua') return go(function () { poXem = x.ma; return scrDonMuaXem(); });
   /* v653: hoá đơn trong hộp thư hoadon@ chưa tự đính được: mở bản ghi trên Desk (có PDF, XML, đường dẫn). */
   /* v839: màn thư trong app thay form Desk (vai Thu mua không đọc được doctype trên Desk). */
   if (l === 'hoa_don_thu') return go(function () { return scrHdThu(x.ma); });

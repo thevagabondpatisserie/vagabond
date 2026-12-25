@@ -302,7 +302,8 @@ def khi_co_yeu_cau_mua(doc, method=None):
 def khi_ghi_so_don_mua(doc, method=None):
 	"""Hook Purchase Order on_submit: Thu mua biết đơn vừa đặt, có tiền."""
 	try:
-		if cint(doc.get("vgb_huy")):
+		# v1053: đơn phần giao dư là hàng đã trong kho, Thu mua vừa tự bấm, không phải đơn vừa đặt.
+		if cint(doc.get("vgb_huy")) or (doc.get("vgb_du_tu_phieu") or "").strip():
 			return
 		dong = ["Đơn %s, nhà cung cấp %s" % (doc.name, doc.get("supplier_name") or doc.get("supplier") or "")]
 		if doc.get("schedule_date"):
@@ -361,7 +362,50 @@ def nhac_hang_ve_chua_hoa_don():
 		_ghi_loi("hàng về chưa hoá đơn")
 
 
+def bao_hang_giao_du(po):
+	"""v1053: Kho vừa nhận hàng dư quá mức cho phép (nhan_du.soan_don), Thu mua bấm duyệt."""
+	try:
+		dong = ["%s giao dư, Kho đã nhận phần đặt ở phiếu %s" % (po.get("supplier_name") or po.get("supplier") or "", po.get("vgb_du_tu_phieu"))]
+		dong += dong_hang(hang_tu_items(po.get("items")))
+		dong.append("Phần dư đang để riêng, chưa vào sổ kho. Mở đơn, chọn Nhập kho phần dư hoặc Trả nhà cung cấp.")
+		kenh_zalo.bao_hoac_ghi_loi("viec", "kho", "Nhà cung cấp giao dư, chờ duyệt", dong,
+			link=_app("/don-mua-hang?mo=%s" % po.name), khoa="giao-du:%s" % po.name, ma_tin="tm_hang_giao_du",
+			nguon="Purchase Order")
+	except Exception as e:
+		if kenh_zalo.chet_giao_dich(e):
+			raise
+		_ghi_loi("hàng giao dư")
+
+
+def bao_lech_phieu_giao(ds):
+	"""v1053: các hoá đơn mua lệch hàng đã nhận (lech_phieu_giao.tim). Trả True khi tin đã vào sổ gửi."""
+	from vagabond.lech_phieu_giao import cau_hoa_don
+
+	try:
+		return bool(kenh_zalo.bao_hoac_ghi_loi("viec", "kho", "%d hoá đơn mua lệch hàng đã nhận" % len(ds),
+			[cau_hoa_don(o) for o in ds],
+			link=_app("/doi-chieu-mua" + ("?mo=%s" % ds[0]["hd"] if len(ds) == 1 else "")),
+			khoa="lech-pg:%s:%s" % (nowdate(), ds[0]["hd"]), ma_tin="tm_lech_phieu_giao", nguon="Purchase Invoice"))
+	except Exception:
+		_ghi_loi("hoá đơn lệch hàng đã nhận")
+		return False
+
+
 # ------------------------------------------------------------ Kho (kho_)
+
+
+def bao_tra_hang_giao_du(po, ly_do):
+	"""v1053: Thu mua không giữ phần giao dư (nhan_du.tra_ncc), Kho để riêng chờ giao trả."""
+	try:
+		dong = ["%s, giao cùng phiếu %s" % (po.get("supplier_name") or po.get("supplier") or "", po.get("vgb_du_tu_phieu"))]
+		dong += dong_hang(hang_tu_items(po.get("items")))
+		dong.append("Lý do: %s" % ly_do)
+		kenh_zalo.bao("viec", "kho", "Trả nhà cung cấp phần giao dư", dong,
+			link=_app("/nhap-kho"), khoa="tra-du:%s" % po.name, ma_tin="kho_tra_hang_du")
+	except Exception as e:
+		if kenh_zalo.chet_giao_dich(e):
+			raise
+		_ghi_loi("trả hàng giao dư")
 
 
 def khi_lap_phieu_nhap(doc, method=None):

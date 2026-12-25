@@ -781,7 +781,7 @@ sdKhai('nhap_kho', 'scrRecvDoc', {
   lay: function () {
     if (!rcvD) return null;
     return { anh1: rcvD.anh1, anh2: rcvD.anh2, scan: rcvD.scan, tat: rcvD.tat || {}, moi: rcvD.moi || {}, vuong: rcvD.vuong, vuong_ghi: rcvD.vuong_ghi,
-      lines: (rcvD.lines || []).map(function (x) { return { row: x.row, got: x.got, hsd: x.hsd, ok: x.ok }; }) };
+      lines: (rcvD.lines || []).map(function (x) { return { row: x.row, got: x.got, hsd: x.hsd, ok: x.ok, pg: x.pg, pgHien: x.pgHien }; }) };
   },
   ghep: function (moi, v) {
     moi = sdGhepDong(moi, v, 'row');
@@ -801,7 +801,7 @@ sdKhai('nhan_hang', 'scrNhpDon', {
   lay: function () {
     if (!nhpD) return null;
     return { anh1: nhpD.anh1, anh2: nhpD.anh2, scan: nhpD.scan, vuong: nhpD.vuong, vuong_ghi: nhpD.vuong_ghi,
-      lines: (nhpD.lines || []).map(function (x) { return { dong: x.dong, got: x.got, hsd: x.hsd, ok: x.ok }; }) };
+      lines: (nhpD.lines || []).map(function (x) { return { dong: x.dong, got: x.got, hsd: x.hsd, ok: x.ok, pg: x.pg, pgHien: x.pgHien }; }) };
   },
   ghep: function (moi, v) { return sdGhepDong(moi, v, 'dong'); },
   ma: function (a) { return a[0] || ''; }, luu: ['vagabond.nhan_hang.tao_phieu']
@@ -1118,6 +1118,7 @@ function sdGhepDong(moi, v, khoa) {
     if (c.got != null) x.got = c.got;
     if (c.hsd != null) x.hsd = c.hsd;
     if (c.ok != null) x.ok = c.ok;
+    if (c.pg != null) { x.pg = c.pg; x.pgHien = c.pgHien || ''; }
   });
   return moi;
 }
