@@ -302,15 +302,16 @@ def _ben_b():
 def _bao_gia_theo_hop_dong(bg, d):
 	"""Báo giá nguồn với thuế theo ngày giao của hợp đồng, không ghi gì.
 
-	Tổng theo ngày giao mà không khớp giá trị hợp đồng, còn báo giá gốc thì
-	khớp, nghĩa là hai bên đã chốt theo tổng cũ: giữ bảng cũ, để bảng hàng và
-	giá trị hợp đồng luôn cùng một số."""
+	Tổng theo ngày giao không khớp giá trị hợp đồng (dời ngày mà hai bên giữ
+	tổng cũ) thì lấy mức thuế nào ra đúng giá trị đó, để bảng hàng, Phụ lục 01
+	và giá trị hợp đồng luôn cùng một số."""
 	from vagabond.bao_gia import ban_theo_ngay
+	from vagabond.thue_ban_ra import dau_10, han_8
 
 	moi = ban_theo_ngay(bg, d.get("ngay_su_kien") or bg.get("ngay_giao") or d.get("ngay_ky"))
-	gt = flt(d.get("gia_tri"))
-	if abs(flt(moi.tong_cong) - gt) > 1 and abs(flt(bg.tong_cong) - gt) <= 1:
-		return bg
+	for t in (moi, bg, ban_theo_ngay(bg, str(han_8())), ban_theo_ngay(bg, dau_10())):
+		if abs(flt(t.tong_cong) - flt(d.get("gia_tri"))) <= 1:
+			return t
 	return moi
 
 
@@ -1151,7 +1152,10 @@ def _khoi_phu_luc(name, so_hd):
 			'<div style="font-family:%s;text-align:center;font-size:11px;color:#b3261e;'
 			'margin:0 0 12px">Bản hệ thống dựng, CHƯA có chữ ký hai bên.</div>'
 			% (FONT_TO, _esc(bg), _esc(so_hd), _esc(bg), _esc(so_hd), FONT_TO)
-		) + mod_bg._html(bg)
+		) + mod_bg._html(d=dict(mod_bg._goi(_bao_gia_theo_hop_dong(
+			frappe.get_doc(DT_BG, bg),
+			frappe.db.get_value(DT, name, ["gia_tri", "ngay_su_kien", "ngay_ky"], as_dict=True),
+		)), name=bg))
 	return ""
 
 

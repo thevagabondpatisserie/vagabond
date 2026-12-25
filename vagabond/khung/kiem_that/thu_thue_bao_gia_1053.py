@@ -113,6 +113,8 @@ def _len_hop_dong():
 		la("báo giá nguyên", flt(frappe.db.get_value(bg.DT, to, "tong_cong")), 1630000.0)
 		ct = hp.chi_tiet(hd)
 		la("bảng hàng hợp đồng", ([x["thue_pt"] for x in ct["dong_bao_gia"]], ct["tom_tat_thue"]["tong_cong"]), ([10, 10], 1650000))
+		pl = hp._khoi_phu_luc(hd, "SO-THU")
+		dung("Phụ lục 01 cùng tổng với hợp đồng, đúng số báo giá", "1.650.000" in pl and "1.630.000" not in pl and to in pl)
 		with patch.object(hh, "muc_theo_ngay", lambda m, ngay=None: tb.doi_muc(m, True)):
 			la("dòng hoá đơn lập ngày giao", [x["thue_pt"] for x in hh.dong_tu_hop_dong(hd)["dong"]], [10, 10])
 		to, hd = _hop_dong(kh, giao="2027-01-05")

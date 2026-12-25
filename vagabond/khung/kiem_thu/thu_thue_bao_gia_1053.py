@@ -121,6 +121,7 @@ def _pdf():
 		bg._tinh(t)
 		for gt, ngay, mong in ((2376000, "2027-01-05", 10), (2332800, "2027-01-05", 8), (2332800, "2026-12-31", 8)):
 			la("giá trị %s giao %s" % (gt, ngay), hp._bao_gia_theo_hop_dong(t, {"gia_tri": gt, "ngay_su_kien": ngay}).dong[0].thue_pt, mong)
+		la("lên hợp đồng 10%, dời về tháng 12 mà giữ tổng", hp._bao_gia_theo_hop_dong(t, {"gia_tri": 2376000, "ngay_su_kien": "2026-12-30"}).dong[0].thue_pt, 10)
 		t = to(trang_thai="Khách duyệt")
 		bg._tinh(t)
 		la("giá gồm VAT, giao 2027", hp._bao_gia_theo_hop_dong(t, {"gia_tri": 2160000, "ngay_su_kien": "2027-01-05"}).dong[0].thue_pt, 10)
