@@ -1,4 +1,4 @@
-"""v1037: nhiều phiếu thanh toán nội bộ đính CÙNG một ảnh, trên bảng File thật.
+"""v1040: nhiều phiếu thanh toán nội bộ đính CÙNG một ảnh, trên bảng File thật.
 
 Ảnh trùng nội dung thì Frappe tạo dòng File mới nhưng dùng lại đường dẫn cũ. Ca đi
 đúng cửa màn hình (nap_tam, tao, chi_tiet, duyet, tra_lai, huy). Dữ liệu giả.
@@ -37,7 +37,7 @@ def _phieu(tien=400000, url=None):
 	return r["ma"], url
 
 
-@ca("v1037 ba phiếu chung một ảnh: mở được cả ba, duyệt, trả lại, huỷ được phiếu lập trước")
+@ca("v1040 ba phiếu chung một ảnh: mở được cả ba, duyệt, trả lại, huỷ được phiếu lập trước")
 def ba_phieu():
 	(p1, u1), (p2, u2), (p3, u3) = _phieu(), _phieu(), _phieu()
 	la("Frappe dùng chung một đường dẫn", (u1 == u2, u2 == u3), (True, True))
@@ -56,7 +56,7 @@ def ba_phieu():
 	la("phiếu đã huỷ thôi được nhắc", [t["ma"] for t in dc.chi_tiet(p1)["trung_anh"]], [p3])
 
 
-@ca("v1037 lấy đường dẫn ảnh của phiếu khác mà không tải lên: vẫn bị chặn, phiếu cũ giữ nguyên tệp")
+@ca("v1040 lấy đường dẫn ảnh của phiếu khác mà không tải lên: vẫn bị chặn, phiếu cũ giữ nguyên tệp")
 def muon_anh():
 	p1, u = _phieu()
 	try:
@@ -68,7 +68,7 @@ def muon_anh():
 	la("tệp vẫn của phiếu đầu", frappe.get_all("File", filters={"file_url": u}, pluck="attached_to_name"), [p1])
 
 
-@ca("v1037 gỡ ảnh đang soạn: dòng tệp của phiếu đã lập còn nguyên, phiếu đó vẫn mở được")
+@ca("v1040 gỡ ảnh đang soạn: dòng tệp của phiếu đã lập còn nguyên, phiếu đó vẫn mở được")
 def go_anh():
 	p1, u = _phieu()
 	la("cùng đường dẫn", _anh(), u)

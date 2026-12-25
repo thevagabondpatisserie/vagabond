@@ -1,4 +1,4 @@
-/* v1037: phiếu thanh toán nội bộ có mục Phiếu khác dùng cùng ảnh. Dữ liệu bịa.
+/* v1040: phiếu thanh toán nội bộ có mục Phiếu khác dùng cùng ảnh. Dữ liệu bịa.
  *
  *   node cong_cu/ui_b/chup.cjs --ra /tmp/anh --khung 390x844 --che-do bat --kich-ban cong_cu/ui_b/kich_ban_1037_anh_chung.cjs
  */

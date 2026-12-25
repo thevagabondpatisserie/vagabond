@@ -166,7 +166,10 @@ DT_HD = "Hop Dong Ban Hang"
 
 # Trang thai hop dong duoc phep thu tien. Nhap va Da gui khach thi con so
 # chua chot; Dang thuong thao thi dang doi lai; Huy thi khoi noi.
-TT_HD_THU_DUOC = ("Dang thuc hien", "Hoan tat", "Da thanh ly")
+TT_HD_THU_DUOC = ("Dang thuc hien", "Hoan tat", "Da thanh ly",
+	# v1019: ô Trạng thái của Hop Dong Ban Hang lưu chữ có dấu (doctype JSON); đơn event lưu
+	# "Đang thực hiện". Màn (HD_TT_THU_DUOC) đã nhận cả hai dạng, máy chủ trước đây chỉ nhận không dấu.
+	"Đang thực hiện", "Hoàn tất", "Đã thanh lý")
 
 
 def _quyen():
@@ -232,7 +235,7 @@ def muc_goi_y(hop_dong=None):
 	da_thu = _da_thu(hop_dong)
 	return {
 		"hop_dong": hd.name,
-		"so_hop_dong": hd.get("so_hop_dong") or hd.name,
+		"so_hop_dong": hd.get("so_hop_dong") or hd.get("ma_event") or hd.name,
 		"ten": hd.ten or "",
 		"gia_tri": gt,
 		"trang_thai": hd.trang_thai,
@@ -292,11 +295,21 @@ def tao_phieu(hop_dong=None, muc_pt=None, so_tien=None, ghi_chu=""):
 	if tien <= 0:
 		frappe.throw("Số tiền phải thu đang bằng 0, chưa lập phiếu được.")
 
+	doc = _lap_phieu(hd, pt, tien, ghi_chu)
+	frappe.db.commit()
+	return xem_phieu(doc.name)
+
+
+def _lap_phieu(hd, pt, tien, ghi_chu=""):
+	"""Lập một phiếu thanh toán cho hợp đồng (hoặc đơn event) đã kiểm. Không commit: người gọi quyết.
+	v1019: đơn event ghi khách đã trả (don_event, tra_truoc_khach) dùng chung hàm này."""
+	gt = flt(hd.gia_tri)
 	doc = frappe.new_doc(DT)
 	doc.name = _sinh_ma()
 	doc.ma_phieu = doc.name
 	doc.hop_dong = hd.name
-	doc.so_hop_dong = hd.get("so_hop_dong") or hd.name
+	# v1019: đơn event không có số hợp đồng, mã đơn EV2612-015 là mã khách ghi khi chuyển khoản.
+	doc.so_hop_dong = hd.get("so_hop_dong") or hd.get("ma_event") or hd.name
 	doc.ten_hop_dong = hd.get("ten") or ""
 	doc.khach_hang = hd.get("khach_hang") or ""
 	doc.ten_khach = hd.get("ten_khach") or hd.get("khach_hang") or ""
@@ -315,13 +328,12 @@ def tao_phieu(hop_dong=None, muc_pt=None, so_tien=None, ghi_chu=""):
 	doc.ghi_chu = (ghi_chu or "").strip()
 	doc.flags.ignore_permissions = True
 	doc.insert(ignore_permissions=True)
-	frappe.db.commit()
 	try:
 		hd.add_comment("Comment", "Lập phiếu thanh toán %s, số tiền %s đ." % (
 			doc.name, "{:,.0f}".format(tien).replace(",", ".")))
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "thu_hop_dong: ghi vet lap phieu")
-	return xem_phieu(doc.name)
+	return doc
 
 
 @frappe.whitelist()

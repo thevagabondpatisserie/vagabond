@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Loại Thưởng nhân viên của Thanh toán nội bộ, trả bằng cách cộng vào kỳ lương (v1040).
+"""Loại Thưởng nhân viên của Thanh toán nội bộ, trả bằng cách cộng vào kỳ lương (v1041).
 
 Anh Việt chọn 25/12/2026: thêm loại vào màn đang có, không chuyển lẻ từng khoản. Trước đó thưởng sự kiện phải
 tách thành nhiều phiếu chi 500.000 đ, mượn ảnh tin nhắn làm chứng từ, đi qua Mua hàng.

@@ -424,7 +424,7 @@ CUA_NGO = {
 	# chi DOC, dua ra danh sach don vi cua nha cung cap ma Mon chua khai.
 	# `cap_nhat_tu_hoa_don` va `_chay` la moc doc_events, KHONG mo ra ngoai.
 	"bang_gia_nhap.py": ["can_khai_don_vi"],
-	# v1040: máy đọc bill, duyệt gộp phiếu máy soát đạt, thưởng cộng vào kỳ lương.
+	# v1041: máy đọc bill, duyệt gộp phiếu máy soát đạt, thưởng cộng vào kỳ lương.
 	"ttnb_may_soat.py": ["doc_bill", "duyet_gop"],
 	"ttnb_thuong.py": ["nguoi_lam"],
 	"de_nghi_chi.py": ["xuat_excel", "ycps_cua_toi",
@@ -490,7 +490,7 @@ CUA_NGO = {
 	"de_xuat_mon.py": ["cai_dat", "chi_tiet", "danh_sach", "duyet", "goi_y", "gui", "huy", "ma_du_kien", "tra_lai"],
 	# v838 sổ Thiết bị và bảo trì (hướng B #804): ghi, luu_may kiểm vai trong hàm, Báo hỏng mở cho mọi nhân viên.
 	"bao_tri.py": ["cai_dat", "chi_tiet", "danh_sach", "ds_de_nghi_chi", "ds_tho", "doc_tem", "ghi", "luu_may"],
-	"don_event.py": ["bep_da_xem", "bep_duyet_doi", "chi_tiet", "danh_sach", "huy", "luu", "tim_khach", "tim_mon"],
+	"don_event.py": ["bep_da_xem", "bep_duyet_doi", "bo_phan_bam", "chi_tiet", "danh_sach", "huy", "luu", "tim_hop", "tim_khach", "tim_mon", "tinh_mon", "tra_sau"],
 	# #825 Vagabond Atelier: app cá nhân, máy chủ kiểm quyền chủ app và phân hệ ở mọi cửa.
 	"atelier.py": ["bo_nguon", "chia_se", "cua_toi", "ds_app", "gui_email", "hieu_cau", "luu", "mo", "nguon", "nhan_nguon", "soan_email", "tat", "tim_nguon", "xem_truoc"],
 	"atelier_ai.py": ["chay", "lan_chay", "luu", "mo_app", "xem_truoc"],
@@ -642,14 +642,14 @@ CUA_NGO = {
 	# v646 Cài đặt tự động hoá: đọc danh sách việc, lưu bật tắt và giờ một việc.
 	"viec_tu_dong.py": ["ds", "luu"],
 	# v646 Thu mua: gom yêu cầu mua theo nhà cung cấp, chốt một nhóm thành đơn mua.
-	"gom_mua.py": ["ds", "tim_ncc", "chot"],
+	"gom_mua.py": ["ds", "tim_ncc", "chot", "tu_choi"],
 	# v930: chặn đặt trùng khi nhà cung cấp chưa giao (anh Việt họp Kho 21/12/2026).
 	"don_mua_cho.py": ["hen_lai", "huy_phan_chua_giao", "mon_da_dat", "nhac_thu_mua", "tinh_trang"],
 	# v859 Kế hoạch mua hàng bánh theo mùa: xem, lưu dự bán, tạo yêu cầu mua, xuất và nhập Excel.
 	"ke_hoach_mua.py": ["luu_du_ban", "luu_hao", "nhap_excel", "tao_yeu_cau_mua", "xem", "xuat_excel"],
 	# v859 phiếu Đề xuất công thức: tải tệp mẫu, đọc tệp Excel thành dữ liệu phiếu (không lưu).
 	"de_xuat_cong_thuc_excel.py": ["doc_excel", "mau_excel"],
-	"giay_bep.py": ["danh_sach_btp", "danh_sach_mon_huong_dan", "tep_in", "tom_tat_ycsx", "tep_ycsx", "tep_can_me_chon"],
+	"giay_bep.py": ["danh_sach_btp", "danh_sach_thanh_pham", "danh_sach_mon_huong_dan", "tep_in", "tom_tat_ycsx", "tep_ycsx", "tep_can_me_chon"],
 	"in_bep.py": ["lay", "bao", "danh_sach", "in_lai", "luu_may", "in_thu", "tao_khoa"],
 	# v880 chụp trang sổ công thức: lưu ảnh vào phiếu nháp rồi máy đọc nền; đọc lại khi lỗi.
 	"doc_so_cong_thuc.py": ["doc_anh", "doc_lai"],

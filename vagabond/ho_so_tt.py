@@ -2625,7 +2625,8 @@ def _ghi_nhan_da_tra(name, ngay=None, ma_giao_dich=None, phuong_thuc="Chuyển k
 	"""Ghi nhận đã chuyển tiền, và sinh Payment Entry để clear công nợ.
 
 	Không kiểm vai: chỉ gọi từ `danh_dau_da_tra` (vai kế toán) hoặc
-	`tu_ghi_nhan_app.thu_sau_duyet` (ngay sau khi giám đốc duyệt).
+	`tu_ghi_nhan_app` (ngay sau khi giám đốc duyệt, hoặc khi đính uỷ nhiệm chi
+	vào hồ sơ giám đốc đã duyệt).
 
 	Bút toán mới là thứ thật sự xoá nợ trên sổ; hồ sơ chỉ là chứng từ đề
 	nghị. Nếu ERPNext từ chối bút toán thì hồ sơ vẫn ở Đã duyệt để kế toán

@@ -1,4 +1,4 @@
-"""v1040: máy đọc bill, duyệt gộp và Thưởng nhân viên của Thanh toán nội bộ, trên ERPNext thật.
+"""v1041: máy đọc bill, duyệt gộp và Thưởng nhân viên của Thanh toán nội bộ, trên ERPNext thật.
 
 Dữ liệu giả, người giả của ca, kỳ công tháng 3 và 4 năm 2001. Không gọi AI thật: `_hoi_ai` được thay.
 """
@@ -72,7 +72,7 @@ def _chan(nhan, ham, chu=""):
 		dung(nhan + ": phải chặn", False)
 
 
-@ca("v1040 máy đọc bill lúc lập, soát đúng lý do, duyệt gộp chỉ đi một bước và bỏ phiếu chưa đạt; bấm lại không nhảy bước")
+@ca("v1041 máy đọc bill lúc lập, soát đúng lý do, duyệt gộp chỉ đi một bước và bỏ phiếu chưa đạt; bấm lại không nhảy bước")
 def _gop():
 	t = uuid.uuid4().hex[:8]
 	a, b, c, d = ["%s%s" % (t, x) for x in "abcd"]
@@ -111,7 +111,7 @@ def _gop():
 		dung("có người lập", bool(nguoi))
 
 
-@ca("v1040 phiếu cũ chưa đọc: việc nền đọc rồi ghi kết quả; ô kết quả đọc không sửa được qua API; tệp của người khác không đọc được")
+@ca("v1041 phiếu cũ chưa đọc: việc nền đọc rồi ghi kết quả; ô kết quả đọc không sửa được qua API; tệp của người khác không đọc được")
 def _nen():
 	t = uuid.uuid4().hex[:8]
 	with _ai({t: {}}) as goi:
@@ -155,7 +155,7 @@ def _thuong(nv, tien, ngay="2001-03-10", gui=1):
 	return ma
 
 
-@ca("v1040 thưởng: giám đốc gửi là vào kỳ lương; tháng đã khoá thì sang tháng kế; tệp tính lương có đúng số ở cột Tiền thưởng và trang Thưởng; huỷ sau khi chốt thì nhắc và bản đã chốt giữ nguyên")
+@ca("v1041 thưởng: giám đốc gửi là vào kỳ lương; tháng đã khoá thì sang tháng kế; tệp tính lương có đúng số ở cột Tiền thưởng và trang Thưởng; huỷ sau khi chốt thì nhắc và bản đã chốt giữ nguyên")
 def _luong():
 	from openpyxl import load_workbook
 	_hs, nv, _bp, _ho = _nguoi("TH" + uuid.uuid4().hex[:5], 2)
@@ -200,7 +200,7 @@ def _luong():
 	la("không ghi sổ cái", frappe.db.count("GL Entry"), so_gl)
 
 
-@ca("v1040 thưởng do người khác lập: chờ giám đốc một lần; Mua hàng, kế toán không duyệt thay; người không đủ vai không lập được; không sửa thẳng qua API")
+@ca("v1041 thưởng do người khác lập: chờ giám đốc một lần; Mua hàng, kế toán không duyệt thay; người không đủ vai không lập được; không sửa thẳng qua API")
 def _quyen():
 	_hs, nv, _bp, _ho = _nguoi("TQ" + uuid.uuid4().hex[:5], 2)
 	with _ky(nv):

@@ -54,7 +54,7 @@ def _yeu_cau(ma, ts):
 		return "/lap-ke-hoach-san-xuat"
 	if ma.startswith("YCDC-") or loai == "Material Transfer":
 		return "/xuat-dieu-chuyen"
-	return "/duyet-yeu-cau"
+	return "/gom-yeu-cau-mua"
 
 
 def _bao_cao(ma, ts):

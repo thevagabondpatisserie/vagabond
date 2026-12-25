@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Máy đỡ việc cho Thanh toán nội bộ: đọc chứng từ, soát phiếu, duyệt gộp (v1040).
+"""Máy đỡ việc cho Thanh toán nội bộ: đọc chứng từ, soát phiếu, duyệt gộp (v1041).
 
 Anh Việt 25/12/2026: "máy có thay được việc con người không", hỏi cho cả phần Thanh toán nội bộ.
 Từ tháng 10 tới nay phiếu nào cũng dưới 500.000 đ mà vẫn đi qua ba người gõ và xem từng tờ.

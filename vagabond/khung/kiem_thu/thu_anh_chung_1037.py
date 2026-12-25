@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1037: một ảnh dùng cho nhiều chứng từ, mỗi chứng từ phải nhận đúng dòng tệp của mình.
+"""v1040: một ảnh dùng cho nhiều chứng từ, mỗi chứng từ phải nhận đúng dòng tệp của mình.
 
 25/12/2026: nhiều phiếu thanh toán nội bộ đính cùng một ảnh. Frappe tạo mỗi phiếu
 một dòng File nhưng chung đường dẫn; mã cũ đọc một dòng (dòng mới nhất) nên mọi
@@ -77,7 +77,7 @@ def _phieu(ma, tt=dc.TT_CHO_DUYET, tep=(ANH,), **k):
 		cac_khoan=[D(tep=list(tep))], **k)
 
 
-@ca("v1037 ba phiếu chung một ảnh: phiếu nào cũng soát qua, không chỉ phiếu lập sau cùng")
+@ca("v1040 ba phiếu chung một ảnh: phiếu nào cũng soát qua, không chỉ phiếu lập sau cùng")
 def _ba_phieu():
 	kho = [_tep("F3", "P3"), _tep("F2", "P2"), _tep("F1", "P1")]
 	for ma in ("P1", "P2", "P3"):
@@ -88,7 +88,7 @@ def _ba_phieu():
 		la("phiếu %s" % ma, _loi(lambda: la("đếm tệp", _chay(kho, soat, nguoi="duyet@vi-du.vn"), 1)), "")
 
 
-@ca("v1037 ảnh chỉ thuộc phiếu khác, hoặc của người khác còn treo: vẫn chặn")
+@ca("v1040 ảnh chỉ thuộc phiếu khác, hoặc của người khác còn treo: vẫn chặn")
 def _van_chan():
 	def soat(p):
 		return lambda: dc._phieu_kiem_317(p)
@@ -103,7 +103,7 @@ def _van_chan():
 		lambda: _chay([_tep("F2", "P1"), _tep("F1")], soat(moi))), "")
 
 
-@ca("v1037 biên nhận hỏng: vẫn xem, trả lại, huỷ được; duyệt và gửi lại thì chặn")
+@ca("v1040 biên nhận hỏng: vẫn xem, trả lại, huỷ được; duyệt và gửi lại thì chặn")
 def _duong_ra():
 	kho = [_tep("F1", "P1")]
 	cu = _phieu("P9")
@@ -122,7 +122,7 @@ def _duong_ra():
 	dung("nhét ảnh phiếu khác vào lúc trả lại vẫn chặn", "thuộc chứng từ khác" in soat(dc.TT_TRA_LAI))
 
 
-@ca("v1037 buộc tệp: lấy dòng treo của mình dù dòng mới nhất thuộc phiếu khác, không cướp dòng của phiếu khác")
+@ca("v1040 buộc tệp: lấy dòng treo của mình dù dòng mới nhất thuộc phiếu khác, không cướp dòng của phiếu khác")
 def _buoc():
 	ghi = []
 	def gan(kho, o="tep_dinh_kem"):
@@ -137,7 +137,7 @@ def _buoc():
 	la("ảnh đã ở ô khác, tải lại vào ô này thì buộc dòng mới", ghi, [("F2", "P2")])
 
 
-@ca("v1037 gỡ ảnh đang soạn: gỡ đúng một dòng treo, ảnh ở phiếu khác và khoản khác còn nguyên")
+@ca("v1040 gỡ ảnh đang soạn: gỡ đúng một dòng treo, ảnh ở phiếu khác và khoản khác còn nguyên")
 def _go():
 	xoa = []
 	def go(kho, **k):
@@ -150,7 +150,7 @@ def _go():
 	dung("dòng treo của người khác thì không gỡ", "người tải" in go([_tep("F1", nguoi="khac@vi-du.vn")]) and not xoa)
 
 
-@ca("v1037 nhắc phiếu khác dùng cùng ảnh: người lập chỉ thấy phiếu của mình, bỏ phiếu đã huỷ")
+@ca("v1040 nhắc phiếu khác dùng cùng ảnh: người lập chỉ thấy phiếu của mình, bỏ phiếu đã huỷ")
 def _nhac():
 	hoi = []
 	def get_all(dt, filters=None, pluck=None, **k):
@@ -169,7 +169,7 @@ def _nhac():
 	la("phiếu không ảnh thì không hỏi", dc._phieu_chung_anh(_phieu("P2", tep=())), [])
 
 
-@ca("v1037 màn phiếu (Codex #1013): mục nhắc chỉ in 3 phiếu, phần còn lại bấm mới mở, không mất phiếu nào")
+@ca("v1040 màn phiếu (Codex #1013): mục nhắc chỉ in 3 phiếu, phần còn lại bấm mới mở, không mất phiếu nào")
 def _nhac_gon():
 	tep = pathlib.Path(dc.__file__).parent / "public/js/bep/16-mua-hang.js"
 	ma = """var s=require('fs').readFileSync(process.argv[1],'utf8');

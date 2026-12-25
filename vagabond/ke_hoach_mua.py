@@ -21,7 +21,7 @@ v881 (giám đốc chốt 16/12/2026):
     cần theo công thức x (1 + hao / 100). Để trống hoặc 0 là không cộng.
 
 Không doctype mới. Nút Tạo yêu cầu mua lập MỘT phiếu yêu cầu mua đã gửi, đi tiếp
-qua màn Duyệt yêu cầu mua và Gom yêu cầu mua như mọi phiếu khác (thu mua vẫn là
+qua màn Gom yêu cầu mua như mọi phiếu khác (thu mua vẫn là
 người chốt đơn; mô đun này không lập đơn mua, không ghi sổ kho hay tiền).
 
 Phần THUẦN (không chạm Frappe) nằm trên, ca kiểm ở
@@ -751,7 +751,7 @@ def luu_hao(ma=None, hao=None):
 def tao_yeu_cau_mua(mua=None, dong=None, ngay_can=None):
 	"""Lập MỘT phiếu yêu cầu mua đã gửi cho các nguyên liệu còn thiếu.
 
-	Không ghi sổ kho, không ghi tiền: phiếu đi tiếp qua Duyệt yêu cầu mua và
+	Không ghi sổ kho, không ghi tiền: phiếu đi tiếp qua
 	Gom yêu cầu mua, thu mua chốt đơn như mọi phiếu khác. Máy tính lại kế hoạch
 	SAU khi khoá mùa vụ; số thiếu đã khác số người dùng thấy thì dừng.
 	"""

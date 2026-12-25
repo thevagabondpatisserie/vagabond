@@ -3264,7 +3264,7 @@ Khách bấm quảng cáo Facebook vào web thì đường dẫn có `fbclid` d�
   một dòng phiếu nhập và phải cùng mã, nên phải tách dòng hoá đơn. Máy chỉ gợi ý khi
   tổng lượng đúng và có một cách ghép duy nhất; người bấm mới tách.
 
-## 25/12/2026 (v1037): chín phiếu thanh toán nội bộ không mở được vì dùng chung một ảnh
+## 25/12/2026 (v1040): chín phiếu thanh toán nội bộ không mở được vì dùng chung một ảnh
 
 - Frappe thấy tệp trùng nội dung thì tạo dòng File mới nhưng dùng lại `file_url` cũ. Đọc
   `frappe.db.get_value("File", {"file_url": ...})` ra dòng MỚI NHẤT, tức dòng của phiếu lập

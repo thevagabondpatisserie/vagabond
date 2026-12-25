@@ -1,5 +1,9 @@
 """Duyet tung dong tren Phieu yeu cau mua hang (anh Viet duyet 15/08/2026).
 
+v1035 (anh Viet chon "Gop lam mot" 24/12/2026): MAN Duyet yeu cau mua da bo, viec duyet va
+tu choi nam trong Gom yeu cau mua (gom_mua.py). Tep nay con: luat soat so duyet, ba con so
+nen, go duyet, va hai hang rao cua don mua. Phan duoi ke lai vi sao co cac luat do.
+
 Bai toan cua Uyen
 -----------------
 Nhan vien cac bo phan dat trung mat hang: thu hai dat muoi chua ve, thu nam
@@ -55,13 +59,11 @@ Ba con so do tinh bang BA cau hoi cho CA PHIEU, khong phai ba cau cho moi
 dong - xem boi_canh_hang.
 """
 
-import json
-
 import frappe
 
 from vagabond.quyen_phan_he import QUYEN_THU_MUA
 
-from frappe.utils import cint, flt, now_datetime
+from frappe.utils import cint, flt
 
 # Duyet yeu cau mua la quyet dinh MUA hay khong, va nhin thay ca gia. Do la
 # viec cua Thu mua chu khong phai cua nguoi lap yeu cau - truoc 18/08/2026
@@ -246,7 +248,7 @@ def soat_so_duyet(sl, xin, da_dat, ly_do, ten):
 # --------------------------------------------------------- ba con so nen
 
 
-def boi_canh_hang(ma_hang, bo_qua_phieu=None, kho=None):
+def boi_canh_hang(ma_hang, bo_qua_phieu=None, kho=None, ve_dung_kho=0):
 	"""Ba con so giup thu mua quyet dinh, quy ve DON VI KHO cua tung mat hang.
 
 	Tra ve {ma_hang: {ton, ton_tat_ca, cho_ve, so_don_cho_ve, hen_gan_nhat,
@@ -257,6 +259,9 @@ def boi_canh_hang(ma_hang, bo_qua_phieu=None, kho=None):
 	tong moi kho. Uyen can con so cua kho tong de quyet dinh, chu tong ca bep
 	Pastry, Baker, Lab thi khong noi len dieu gi - hang o bep khong keo nguoc
 	ve kho tong duoc.
+
+	`ve_dung_kho`: `cho_ve` chi dem don mua giao ve dung `kho` (v1035, ton toi thieu
+	cua Kho tong: hang mua thang cho bep khong lam Kho tong day len).
 
 	Ba cau hoi cho CA PHIEU chu khong phai ba cau cho moi dong. Mot phieu
 	hai muoi dong ma de moi dong tu di hoi la sau muoi cau hoi, man hinh
@@ -323,9 +328,11 @@ def boi_canh_hang(ma_hang, bo_qua_phieu=None, kho=None):
 			and poi.docstatus = 1
 			and po.status not in ('Closed', 'Completed')
 			and ifnull(po.vgb_huy, 0) = 0
-			and poi.qty - poi.received_qty > %(eps)s
+			and poi.qty - poi.received_qty > %(eps)s"""
+		+ (" and coalesce(nullif(poi.warehouse, ''), %(kho)s) = %(kho)s" if ve_dung_kho and kho else "")
+		+ """
 		group by poi.item_code""",
-		{"ds": ds, "eps": EPS},
+		{"ds": ds, "eps": EPS, "kho": kho},
 		as_dict=True,
 	):
 		o = ra[r["item_code"]]
@@ -361,55 +368,6 @@ def boi_canh_hang(ma_hang, bo_qua_phieu=None, kho=None):
 	return ra
 
 
-def _canh_bao(x, xin):
-	"""Cau canh bao in tren dong, hoac chuoi rong khi khong co gi dang noi.
-
-	Ham THUAN, khong doc co so du lieu, de kiem thu op vao duoc.
-	"""
-	if xin <= EPS:
-		return ""
-	y = []
-	if x["ton"] >= xin - EPS:
-		y.append("Kho tổng còn %s, đủ cho yêu cầu này" % _so(x["ton"]))
-	elif x["ton"] > EPS:
-		y.append("Kho tổng còn %s" % _so(x["ton"]))
-	khac = flt(x.get("ton_tat_ca")) - flt(x["ton"])
-	if khac > EPS:
-		y.append("Các kho bếp còn thêm %s" % _so(khac))
-	if x["cho_ve"] > EPS:
-		y.append(
-			"Đang có %s chờ về từ %d đơn đã đặt%s"
-			% (
-				_so(x["cho_ve"]),
-				x["so_don_cho_ve"],
-				(", hẹn %s" % _ngay_vn(x["hen_gan_nhat"])) if x["hen_gan_nhat"] else "",
-			)
-		)
-	if x["cho_duyet"] > EPS:
-		y.append(
-			"Còn %s đang chờ duyệt ở %d phiếu khác"
-			% (_so(x["cho_duyet"]), x["so_phieu_cho_duyet"])
-		)
-	return ". ".join(y)
-
-
-def _muc_canh_bao(x, xin):
-	"""Do gat: 0 khong co gi, 1 dang luu y, 2 gan nhu chac chan la dat thua.
-
-	Ham THUAN. Muc 2 danh cho truong hop rieng ton kho da du, hoac ton cong
-	hang dang cho ve da du - do la luc Uyen nen tu choi.
-	"""
-	if xin <= EPS:
-		return 0
-	if x["ton"] >= xin - EPS:
-		return 2
-	if x["ton"] + x["cho_ve"] >= xin - EPS and x["cho_ve"] > EPS:
-		return 2
-	if x["cho_ve"] > EPS or x["cho_duyet"] > EPS or x["ton"] > EPS:
-		return 1
-	return 0
-
-
 def _da_duyet(r):
 	"""Dong nay da co nguoi duyet chua.
 
@@ -439,281 +397,7 @@ def _ngay_vn(s):
 	return "%s/%s/%s" % (p[2], p[1], p[0]) if len(p) == 3 else str(s or "")
 
 
-# ------------------------------------------------------------- man hinh
-
-
-@frappe.whitelist()
-def danh_sach(so_ngay=45, chi_con_cho=1):
-	"""Cac phieu yeu cau mua dang cho thu mua xu ly."""
-	_kiem_quyen()
-	from frappe.utils import add_days, nowdate
-
-	loc = {"material_request_type": LOAI, "docstatus": 1}
-	so_ngay = cint(so_ngay or 0)
-	if so_ngay:
-		loc["transaction_date"] = [">=", add_days(nowdate(), -so_ngay)]
-	if cint(chi_con_cho):
-		loc["status"] = ["in", ["Pending", "Partially Ordered"]]
-	phieu = frappe.get_all(
-		"Material Request",
-		filters=loc,
-		fields=[
-			"name", "transaction_date", "schedule_date", "status",
-			"bo_phan_yeu_cau", "nguoi_yeu_cau", "nguoi_lap_ten", "owner",
-		],
-		order_by="schedule_date asc, name asc",
-		limit_page_length=0,
-	)
-	if not phieu:
-		return {"phieu": [], "tong_dong": 0}
-
-	# Dem dong da duyet va dong con cho, mot cau hoi cho ca tap.
-	dem = {}
-	for r in frappe.db.sql(
-		"""select mri.parent as parent,
-			count(*) as tong,
-			sum(case when """ + SQL_CHUA_DUYET + """ then 1 else 0 end) as cho,
-			sum(case when not (""" + SQL_CHUA_DUYET + """)
-				and ifnull(mri.sl_duyet, 0) <= %(eps)s
-				then 1 else 0 end) as tu_choi
-		from `tabMaterial Request Item` mri
-		where mri.parent in %(ds)s and mri.docstatus = 1
-		group by mri.parent""",
-		{"ds": [p["name"] for p in phieu], "eps": EPS},
-		as_dict=True,
-	):
-		dem[r["parent"]] = r
-
-	ra = []
-	for p in phieu:
-		d = dem.get(p["name"]) or {}
-		ra.append(
-			dict(
-				p,
-				ngay=str(p["transaction_date"] or ""),
-				can_ngay=str(p["schedule_date"] or ""),
-				so_dong=cint(d.get("tong")),
-				con_cho=cint(d.get("cho")),
-				da_tu_choi=cint(d.get("tu_choi")),
-			)
-		)
-	# Phieu con dong chua duyet len dau, roi den phieu can gap nhat.
-	ra.sort(key=lambda x: (0 if x["con_cho"] else 1, x["can_ngay"] or "9999-12-31"))
-	return {"phieu": ra, "tong_dong": len(ra)}
-
-
-@frappe.whitelist()
-def chi_tiet(name):
-	"""Mot phieu yeu cau, moi dong kem ba con so va cau canh bao."""
-	_kiem_quyen()
-	d = frappe.get_doc("Material Request", name)
-	if d.material_request_type != LOAI:
-		frappe.throw(
-			"Phiếu %s không phải yêu cầu mua hàng nên không duyệt ở màn này." % name
-		)
-	if d.docstatus != 1:
-		frappe.throw(
-			"Phiếu %s chưa gửi duyệt nên chưa có gì để thu mua xem. "
-			"Người lập bấm Gửi duyệt trước." % name
-		)
-
-	kho_nhan = d.get("set_warehouse") or ""
-	if not kho_nhan:
-		# Phieu khong dat kho chung thi lay kho cua dong dau tien co ghi.
-		for r in d.items:
-			if r.get("warehouse"):
-				kho_nhan = r.warehouse
-				break
-	bc = boi_canh_hang(
-		[r.item_code for r in d.items], bo_qua_phieu=name, kho=kho_nhan
-	)
-	mon = []
-	for r in d.items:
-		he_so = flt(r.conversion_factor) or 1.0
-		# Quy ba con so ve DUNG DON VI cua dong yeu cau. Uyen so sanh "xin 20
-		# kg, kho con 12 kg" chu khong so sanh hai don vi khac nhau.
-		g = bc.get(r.item_code) or {}
-		x = {
-			"ton": flt(g.get("ton")) / he_so,
-			"ton_tat_ca": flt(g.get("ton_tat_ca")) / he_so,
-			"cho_ve": flt(g.get("cho_ve")) / he_so,
-			"so_don_cho_ve": cint(g.get("so_don_cho_ve")),
-			"hen_gan_nhat": g.get("hen_gan_nhat") or "",
-			"cho_duyet": flt(g.get("cho_duyet")) / he_so,
-			"so_phieu_cho_duyet": cint(g.get("so_phieu_cho_duyet")),
-		}
-		xin = flt(r.qty)
-		# Chua co ten nguoi duyet nghia la chua ai dung toi, tra ve None de
-		# app hien o trong. KHONG dua vao sl_duyet: xem phan dau tep.
-		duyet = r.get("sl_duyet") if _da_duyet(r) else None
-		mon.append(
-			{
-				"dong": r.name,
-				"ma": r.item_code,
-				"ten": r.item_name or r.item_code,
-				"dvt": r.uom or r.stock_uom or "",
-				"sl_yeu_cau": xin,
-				"sl_duyet": None if duyet is None else flt(duyet),
-				"ly_do_duyet": r.get("ly_do_duyet") or "",
-				"nguoi_duyet_dong": r.get("nguoi_duyet_dong") or "",
-				"duyet_luc": str(r.get("duyet_luc") or ""),
-				"da_len_don": flt(r.ordered_qty),
-				"trang_thai_cung_ung": r.get("trang_thai_cung_ung") or "",
-				"can_ngay": str(r.schedule_date or ""),
-				"mo_ta": frappe.utils.strip_html(r.description or "").strip()[:400],
-				"ton": x["ton"],
-				"ton_tat_ca": x["ton_tat_ca"],
-				"kho_ton": kho_nhan,
-				"cho_ve": x["cho_ve"],
-				"so_don_cho_ve": x["so_don_cho_ve"],
-				"hen_gan_nhat": x["hen_gan_nhat"],
-				"cho_duyet": x["cho_duyet"],
-				"so_phieu_cho_duyet": x["so_phieu_cho_duyet"],
-				"canh_bao": _canh_bao(x, xin),
-				"muc_canh_bao": _muc_canh_bao(x, xin),
-			}
-		)
-	return {
-		"name": d.name,
-		"ngay": str(d.transaction_date or ""),
-		"can_ngay": str(d.schedule_date or ""),
-		"trang_thai": d.status,
-		"bo_phan": d.get("bo_phan_yeu_cau") or "",
-		"nguoi_yeu_cau": d.get("nguoi_yeu_cau") or d.get("nguoi_lap_ten") or d.owner,
-		"kho_nhan": kho_nhan,
-		"mon": mon,
-		"con_cho": len([x for x in mon if x["sl_duyet"] is None]),
-		"da_tu_choi": len([x for x in mon if x["sl_duyet"] is not None and x["sl_duyet"] <= EPS]),
-	}
-
-
 # ---------------------------------------------------------------- ghi
-
-
-@frappe.whitelist()
-def duyet_dong(name, dong=None):
-	"""Ghi so luong duyet cho mot hoac nhieu dong.
-
-	KHONG dung den `qty`. So goc cua nhan vien nam nguyen, doi chieu duoc
-	bat cu luc nao (rang buoc anh Viet dat ra).
-	"""
-	_kiem_quyen()
-	if isinstance(dong, str):
-		try:
-			dong = json.loads(dong or "[]")
-		except (ValueError, TypeError):
-			frappe.throw("Dữ liệu gửi lên không đọc được, vui lòng thoát ra mở lại phiếu.")
-	if not dong:
-		frappe.throw("Chưa có dòng nào để duyệt.")
-
-	d = frappe.get_doc("Material Request", name)
-	if d.material_request_type != LOAI:
-		frappe.throw("Phiếu %s không phải yêu cầu mua hàng." % name)
-	if d.docstatus != 1:
-		frappe.throw("Phiếu %s chưa gửi duyệt nên chưa duyệt dòng được." % name)
-
-	theo_ten = {r.name: r for r in d.items}
-	dem = {DUYET_DU: 0, CAT_BOT: 0, TU_CHOI: 0, DUYET_THEM: 0}
-	vet = []
-	for x in dong:
-		khoa = str((x or {}).get("dong") or "").strip()
-		r = theo_ten.get(khoa)
-		if not r:
-			frappe.throw(
-				"Có dòng không thuộc phiếu %s. Vui lòng thoát ra mở lại phiếu rồi duyệt lại." % name
-			)
-		sl = flt((x or {}).get("sl_duyet"))
-		ly = str((x or {}).get("ly_do_duyet") or "").strip()
-
-		ten_mon = r.item_name or r.item_code
-		loi, loai = soat_so_duyet(sl, r.qty, r.ordered_qty, ly, ten_mon)
-		if loi:
-			frappe.throw("<br>".join(loi))
-
-		r.sl_duyet = sl
-		r.ly_do_duyet = ly
-		r.nguoi_duyet_dong = frappe.session.user
-		r.duyet_luc = now_datetime()
-		dem[loai] += 1
-		if loai == TU_CHOI:
-			r.trang_thai_cung_ung = TT_TU_CHOI
-			vet.append("từ chối %s (%s)" % (ten_mon, ly))
-		elif loai == CAT_BOT:
-			vet.append(
-				"cắt %s từ %s xuống %s%s"
-				% (ten_mon, _so(r.qty), _so(sl), (" (%s)" % ly) if ly else "")
-			)
-		elif loai == DUYET_THEM:
-			# Ghi vet BAT BUOC cho truong hop nang so: day la lan duy nhat
-			# con lan ra ai nang, nang bao nhieu. Ban Version cua Frappe chi
-			# ghi so cu so moi, khong ghi so nhan vien xin.
-			vet.append(
-				"nâng %s từ %s lên %s%s"
-				% (ten_mon, _so(r.qty), _so(sl), (" (%s)" % ly) if ly else "")
-			)
-
-	# save() tren phieu da ghi so: Frappe chi cho doi cac truong allow_on_submit
-	# va tu ghi mot ban Version. Nho vay ghi vet co san, khong phai tu dung
-	# bang nhat ky rieng (QT-20).
-	d.flags.ignore_permissions = True
-	d.save()
-	if vet:
-		_ghi_vet(name, "Duyệt yêu cầu mua: " + "; ".join(vet))
-	frappe.db.commit()
-	return dict(dem, name=name)
-
-
-@frappe.whitelist()
-def duyet_het(name):
-	"""Duyet du moi dong CHUA AI DUNG TOI trong phieu.
-
-	Vi sao co nut nay (anh Viet chot 17/08/2026): luat la bat buoc duyet
-	tung dong, nhung mot phieu hai muoi lam dong thi Uyen bam hai muoi lam
-	lan cho nhung dong khong co gi de ban. Cach lam dung: Uyen xu ly truoc
-	may dong co van de - cat bot hoac tu choi kem ly do - roi bam nut nay
-	de nhung dong con lai duoc duyet du mot luot.
-
-	Nut nay KHONG dung toi dong da co nguoi duyet. Dong da tu choi van la
-	tu choi, dong da cat bot van giu so da cat. Nho vay bam nham cung khong
-	xoa mat quyet dinh nao da ghi.
-
-	Cung khong dung toi `qty`: so nhan vien xin nam nguyen, dung rang buoc
-	goc cua anh Viet.
-	"""
-	_kiem_quyen()
-	d = frappe.get_doc("Material Request", name)
-	if d.material_request_type != LOAI:
-		frappe.throw("Phiếu %s không phải yêu cầu mua hàng." % name)
-	if d.docstatus != 1:
-		frappe.throw("Phiếu %s chưa gửi duyệt nên chưa duyệt dòng được." % name)
-
-	nguoi = frappe.session.user
-	luc = now_datetime()
-	dem = 0
-	ten = []
-	for r in d.items:
-		if _da_duyet(r):
-			continue
-		r.sl_duyet = flt(r.qty)
-		r.ly_do_duyet = None
-		r.nguoi_duyet_dong = nguoi
-		r.duyet_luc = luc
-		dem += 1
-		if len(ten) < 12:
-			ten.append(r.item_name or r.item_code)
-
-	if not dem:
-		return {"da_duyet": 0, "name": name}
-
-	d.flags.ignore_permissions = True
-	d.save()
-	_ghi_vet(
-		name,
-		"Duyệt tất cả các món còn lại: %d dòng duyệt đủ (%s%s)."
-		% (dem, ", ".join(ten), "..." if dem > len(ten) else ""),
-	)
-	frappe.db.commit()
-	return {"da_duyet": dem, "name": name}
 
 
 @frappe.whitelist()
@@ -929,9 +613,8 @@ def chan_don_mua_trai_duyet(doc, method=None):
 		# khong len don duoc. Bao dung chu "chua duyet", dung bao "tu choi".
 		if not _da_duyet(m):
 			loi.append(
-				"%s chưa được thu mua duyệt. Mở màn Duyệt yêu cầu mua, "
-				"bấm Duyệt đủ hoặc Duyệt tất cả các món còn lại rồi quay "
-				"lại tách đơn." % ten
+				"%s chưa được thu mua duyệt. Mở màn Gom yêu cầu mua, "
+				"bấm Chốt đơn cho nhà cung cấp đó là có đơn mua." % ten
 			)
 			continue
 		cho = flt(m["sl_duyet"])
@@ -949,6 +632,6 @@ def chan_don_mua_trai_duyet(doc, method=None):
 	if loi:
 		frappe.throw(
 			"Đơn mua không khớp với phần thu mua đã duyệt trên phiếu yêu cầu:"
-			"<br>%s<br><br>Sửa lại số trên đơn cho khớp, hoặc mở màn Duyệt yêu "
-			"cầu mua để duyệt lại dòng đó." % "<br>".join(loi)
+			"<br>%s<br><br>Sửa lại số trên đơn cho khớp, hoặc gỡ món đó khỏi "
+			"đơn này rồi xin lại." % "<br>".join(loi)
 		)

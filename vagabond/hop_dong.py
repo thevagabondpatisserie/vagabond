@@ -29,7 +29,7 @@ def chan_don_event(name):
 	o do moi kiem quyen Sales, khoa 24 gio, phieu xuat kho, ly do huy va bao bep.
 	Moi duong ghi cua man Hop dong goi ham nay truoc (Codex #913)."""
 	if name and frappe.db.get_value("Hop Dong Ban Hang", name, "ma_event"):
-		frappe.throw("Đây là đơn event. Sửa, huỷ ở ô Đơn event trong Bán hàng.")
+		frappe.throw("Đây là đơn event. Sửa, huỷ ở ô Đơn event, bánh công ty trong Bán hàng.")
 
 
 def _quyen():
