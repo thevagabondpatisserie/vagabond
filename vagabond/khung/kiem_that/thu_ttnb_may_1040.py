@@ -19,13 +19,14 @@ from vagabond import tep_dinh_kem as td
 from vagabond import ttnb_may_soat as ms
 from vagabond import ttnb_thuong as tt
 from vagabond.khung.kiem_that.nen import _DA_TAO, ca, dung, la
+from vagabond.khung.kiem_that.thu_doi_soat_vendor_579 import _pdf_hop_le
 from vagabond.khung.kiem_that.thu_nhan_su_them_712 import _nguoi
 
 MUA, KE_TOAN, GIAM_DOC = {"AP Officer"}, {"AP Kiểm soát (FIN)"}, {"AP Giám đốc"}
 
 
 def _tep(chu):
-	r = td.nap_tam(ten="bill-gia-1040.pdf", noi_dung=base64.b64encode(b"%PDF-1.4 " + chu.encode()).decode(), phien="kt1040")
+	r = td.nap_tam(ten="bill-gia-1040.pdf", noi_dung=base64.b64encode(_pdf_hop_le(chu)).decode(), phien="kt1040")
 	for ten in frappe.get_all("File", filters={"file_url": r["url"]}, pluck="name"):
 		if ("File", ten) not in _DA_TAO:
 			_DA_TAO.append(("File", ten))
@@ -37,7 +38,7 @@ def _ai(tra):
 	"""AI giả trả theo chữ nằm trong tệp. Đếm số lần gọi."""
 	goi = []
 	def hoi(b, kieu):
-		k = b.decode().split(" ", 1)[1]
+		k = b.split(b"\n")[1][1:].decode()
 		goi.append(k)
 		if k not in tra:
 			raise RuntimeError("Máy đọc chưa ra.")
