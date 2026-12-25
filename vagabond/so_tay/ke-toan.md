@@ -633,6 +633,70 @@ Các tin kế toán khác đi theo người giữ mảng chọn ở Cài đặt 
 - Người giữ việc chưa nối Zalo riêng thì tin đi cả phòng như cũ; nhóm Zalo đã tích loại tin vẫn nhận.
 - Đề nghị chi đã giao việc kèm chuông app, nên người chưa nối Zalo không bị rung thêm lần hai.
 
+## Nhiều phiếu thanh toán nội bộ dùng chung một ảnh chứng từ
+Từ khoá: biên nhận không tồn tại, thuộc chứng từ khác, trùng ảnh, ảnh trùng, phiếu trùng, thưởng nhân viên, TTNB
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người lập, Mua hàng, Kế toán, Giám đốc | Thanh toán nội bộ (/danh-sach-thanh-toan-noi-bo) | [[Duyệt thanh toán nội bộ]], [[Trả lại]], [[Huỷ phiếu (giám đốc)]] |
+
+Một ảnh dùng được cho nhiều phiếu, ví dụ một tin duyệt thưởng cho nhiều nhóm nhân viên. Máy không chặn, chỉ nhắc.
+
+**Người duyệt**
+1. Mở phiếu. Có mục Phiếu khác dùng cùng ảnh thì bấm vào từng phiếu để so nội dung, người nhận, số tiền.
+2. Đúng là khoản riêng thì bấm [[Duyệt thanh toán nội bộ]].
+3. Lập trùng thì bấm [[Trả lại]], ghi lý do. Muốn bỏ hẳn thì giám đốc bấm [[Huỷ phiếu (giám đốc)]].
+
+**Người lập**
+- Ghi tên người nhận trong phiếu để người duyệt phân biệt được các phiếu chung ảnh.
+- Phiếu báo lỗi thì báo lại, đừng lập phiếu mới cho cùng khoản tiền.
+
+## Máy đọc bill và duyệt gộp phiếu thanh toán nội bộ
+Từ khoá: máy đọc bill, tự điền, hoá đơn, máy soát đạt, duyệt gộp, duyệt nhiều phiếu, thanh toán nội bộ, TTNB, hoàn tiền
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên lập phiếu | Đề nghị chi | [[Gửi duyệt]] |
+| Mua hàng, Kế toán, Giám đốc | Thanh toán nội bộ (/danh-sach-thanh-toan-noi-bo) | [[Duyệt gộp]], [[Kế toán duyệt gộp]] |
+
+**Người lập**
+1. Mở Đề nghị chi, đính ảnh bill hoặc PDF vào khoản chi trước.
+2. Máy đọc rồi điền nội dung, số tiền, phân loại, loại chứng từ vào ô còn trống. Ô đã gõ thì máy giữ nguyên.
+3. Xem lại, sửa chỗ sai, bấm [[Gửi duyệt]].
+
+**Người duyệt**
+1. Mở Thanh toán nội bộ. Phiếu đang chờ có dòng Máy soát đạt, hoặc Cần xem kèm lý do.
+2. Bấm [[Duyệt gộp]] (Mua hàng) hoặc [[Kế toán duyệt gộp]]. Bỏ tích phiếu muốn xem riêng rồi bấm [[Duyệt]].
+3. Phiếu Cần xem thì mở từng phiếu, xem ảnh rồi duyệt hoặc trả lại như cũ.
+
+**Máy soát đạt khi**
+- Phiếu Chi phí tới 500.000 đ, có bill hoặc hoá đơn đọc rõ, số tiền trên bill bằng số tiền phiếu.
+- Bill không quá 45 ngày, không trùng ảnh, không trùng tờ bill, không giống nội dung phiếu khác của cùng người.
+
+**Lưu ý**
+- Máy đọc được ảnh JPG, PNG, WebP và PDF dưới 4 MB. Đọc không ra thì gõ tay và duyệt từng phiếu như cũ.
+- Duyệt gộp không bỏ bước nào: Mua hàng duyệt xong vẫn tới Kế toán.
+
+## Thưởng nhân viên cộng vào kỳ lương
+Từ khoá: thưởng, thưởng sự kiện, tiền thưởng, bonus, thưởng tiệc, thưởng Noel, cộng vào lương, thanh toán nội bộ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, Kế toán, Mua hàng | Đề nghị chi, loại Thưởng nhân viên | [[Duyệt, cộng vào lương]], [[Gửi giám đốc duyệt]] |
+
+**Các bước**
+1. Mở Đề nghị chi, chọn loại Thưởng nhân viên.
+2. Ghi thưởng cho việc gì, chọn ngày sự kiện.
+3. Bấm [[Chọn người được thưởng]]. Máy tích sẵn người có chấm công ngày đó, bỏ tích người không nhận.
+4. Điền số tiền từng người, hoặc bấm [[Cùng một số tiền cho mọi người]].
+5. Giám đốc bấm [[Duyệt, cộng vào lương]] là xong. Người khác bấm [[Gửi giám đốc duyệt]], giám đốc duyệt một lần.
+
+**Lưu ý**
+- Một phiếu cho cả nhóm. Không cần ảnh, không qua Mua hàng, không chuyển khoản riêng.
+- Tiền vào tháng lương của ngày sự kiện. Tháng đó đã khoá kỳ công thì sang tháng kế, phiếu ghi rõ kỳ lương.
+- Phòng Nhân sự nhận số thưởng ở cột Tiền thưởng và trang Thuong của tệp tính lương.
+- Sai thì giám đốc bấm [[Huỷ phiếu (giám đốc)]] rồi lập lại. Kỳ lương đã chốt thì Kế toán mở lại kỳ công, khoá lại để gửi bản thay thế.
+
 ## Chuyển tiền trước, giám đốc duyệt sau: máy tự ghi nhận đã thanh toán
 Từ khoá: chuyển tiền trước, duyệt sau, tự ghi nhận, đã duyệt chờ chuyển tiền, trễ hẹn, uỷ nhiệm chi, UNC, SePay
 

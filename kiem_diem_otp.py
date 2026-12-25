@@ -4388,6 +4388,8 @@ def _nap_ham_dnc42():
 	# khong ai thay, dung ly le voi VAI_QLCH o _nap_ham_vcl43 ben duoi.
 	exec(compile(re.search(r"^TT_HUY = .*$", src, re.M).group(0),
 				 "de_nghi_chi:TT_HUY", "exec"), mt, mt)
+	exec(compile(re.search(r"^TT_VAO_LUONG = .*$", src, re.M).group(0),
+				 "de_nghi_chi:TT_VAO_LUONG", "exec"), mt, mt)
 	m = re.search(r"^CHIP_TRANG_THAI = \(.*?^\)", src, re.S | re.M)
 	exec(compile(m.group(0), "de_nghi_chi:CHIP", "exec"), mt, mt)
 	for ten in ("trang_thai_theo_chip", "khop_noi_dung", "noi_dung_ck"):
