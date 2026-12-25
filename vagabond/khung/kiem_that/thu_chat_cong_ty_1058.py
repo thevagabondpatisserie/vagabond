@@ -2,7 +2,8 @@
 
 Tầng khung đã chạy phép thuần. Tầng này hỏi điều nó không trả lời được: các cột trong SQL có thật, khoá hồ sơ
 khách chạy được, doctype mới lưu được, hoá đơn của khách khác không lẫn vào, hoá đơn gốc giữ nguyên.
-Dữ liệu giả, riêng của ca. Chuông chỉ hỏi trên hội thoại của ca (chi_ht), không gọi quet(). Hoá đơn ghi thẳng dòng
+Dữ liệu giả, riêng của ca. Chuông chỉ hỏi trên hội thoại, tài khoản và lượt
+chấm công của ca (chi_ht, chi), không gọi quet(). Hoá đơn ghi thẳng dòng
 nháp bằng db_insert: không ghi sổ, không chạm kho.
 """
 
@@ -75,9 +76,20 @@ def _nguoi():
 		d.flags.no_welcome_mail = True
 		return _luu(d).name
 	s, khac, khoa = nguoi(["Sales User"]), nguoi(["Stock User"]), nguoi(["Sales User"], 0)
-	ds = chuong_chat._sales()
-	la("có Sales, không có kho, không có tài khoản khoá", [x in ds for x in (s, khac, khoa)], [True, False, False])
-	la("đọc lượt chấm công được", isinstance(chuong_chat._dang_lam(now_datetime()), set), True)
+	la("có Sales, không có kho, không có tài khoản khoá", chuong_chat._sales([s, khac, khoa]), [s])
+	nay, s2, s3 = now_datetime(), nguoi(["Sales User"]), nguoi(["Sales User"])
+
+	def cham(u, loai, gio):
+		d = frappe.get_doc({"doctype": "Vagabond Luot Cham", "luc": add_to_date(nay, hours=-gio), "nhan_vien": "KT1058", "nguoi_dung": u, "loai": loai})
+		d.name = "KT1058-" + frappe.generate_hash(length=10)
+		d.db_insert()
+		_DA_TAO.append((d.doctype, d.name))
+	cham(s, "Vào ca", 3)
+	cham(s2, "Vào ca", 5), cham(s2, "Ra ca", 1)
+	cham(s3, "Vào ca", 20)
+	lam = chuong_chat._dang_lam(nay, [s, s2, s3])
+	la("đang trong ca: người đã Ra ca và lượt quên Ra ca hôm trước không tính", lam, {s})
+	la("người nhận chuông", chuong_chat.chon_nguoi(chuong_chat._sales([s, s2, s3]), lam, set()), [s])
 	cu = frappe.session.user
 	try:
 		frappe.set_user(s)

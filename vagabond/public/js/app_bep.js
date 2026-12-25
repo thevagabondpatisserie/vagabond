@@ -109217,6 +109217,14 @@ async function scrHoiThoai(ht) {
 }
 
 /* o: {con, cuon (khung cuộn), khach(tab), sauGui} */
+/* v1058 (Codex #1035): mỗi lần tải lại hội thoại đang mở có số thứ tự. Lời trả bị bỏ khi một lượt tải sau đã vẽ,
+   hoặc khi có tin gửi xong trong lúc chờ: lời trả đó chưa có tin vừa gửi, vẽ vào là tin biến mất khỏi màn. */
+function htkMoc(el, ht) { el.hkSoTai = (el.hkSoTai || 0) + 1; return { so: el.hkSoTai, gui: HTK_XONG[ht] || 0 }; }
+function htkMocCu(el, ht, moc) {
+  if (moc.so < (el.hkDaVe || 0) || moc.gui !== (HTK_XONG[ht] || 0)) return true;
+  el.hkDaVe = moc.so;
+  return false;
+}
 async function htkNapHt(el, ht, o) {
   var m;
   try { m = await api(HTK_M + 'mo', { ht: ht }); }
@@ -109240,9 +109248,9 @@ async function htkNapHt(el, ht, o) {
   htkVeSoan(el, ht, o);
   htkXuongDay(o.cuon);
   htkHen(el, 15000, async function () {
-    var dangDay = htkODay(o.cuon);
+    var dangDay = htkODay(o.cuon), moc = htkMoc(el, ht);
     var m2 = await api(HTK_M + 'mo', { ht: ht });
-    if (!conLuot()) return;
+    if (!conLuot() || htkMocCu(el, ht, moc)) return;
     var cu = el.hkM;
     el.hkM = htkGiuCu(cu, m2);
     var doi = !cu || cu.tin.length !== m2.tin.length || JSON.stringify(cu.goi_y || {}) !== JSON.stringify(m2.goi_y || {}) || (cu.tin.length && m2.tin.length && cu.tin[cu.tin.length - 1].name !== m2.tin[m2.tin.length - 1].name) ||
@@ -109678,9 +109686,9 @@ async function htkXemLan(lan) {
 
 async function htkNapLai(el, ht, o) {
   try {
-    var m = await api(HTK_M + 'mo', { ht: ht });
+    var moc = htkMoc(el, ht), m = await api(HTK_M + 'mo', { ht: ht });
     if (!el.isConnected || el.hkHt !== ht || (o.con && !o.con())) return;
-    el.hkM = htkGiuCu(el.hkM, m);
+    if (!htkMocCu(el, ht, moc)) el.hkM = htkGiuCu(el.hkM, m);
     htkVeDaiTin(el, ht, o);
     htkVeSoan(el, ht, o);
     htkXuongDay(o.cuon);
@@ -110004,6 +110012,7 @@ function htkXemTruocMon(el, ht, o, mo) {
    ngay với chữ "đang gửi" và ô soạn trống liền, không chờ kênh nhận rồi tải lại cả hội thoại; ô soạn không bị
    thay nên gõ tiếp được. Tin đang gửi nằm ở đây theo hội thoại, đổi màn rồi quay lại vẫn còn. */
 var HTK_CHO = {};
+var HTK_XONG = {};     /* ht -> số tin đã gửi xong từ máy này, để biết lời trả nào tải từ trước đó */
 var HTK_CHO_NOI = {};  /* ht -> lượt gửi cuối: tin sau chờ tin trước xong để khách nhận đúng thứ tự */
 var HTK_MO = null;     /* hội thoại đang mở: {el, ht, o} */
 function htkCho(ht) { return HTK_CHO[ht] || (HTK_CHO[ht] = []); }
@@ -110100,6 +110109,7 @@ function htkGuiDi(ht, o, x) {
       return;
     }
     htkChoBo(ht, x.khoa);
+    HTK_XONG[ht] = (HTK_XONG[ht] || 0) + 1;
     var m = HTK_MO;
     if (m && m.ht === ht && m.el.hkHt === ht && m.el.hkM) {
       var ma = (r && r.tin) || x.khoa;
@@ -110117,12 +110127,12 @@ function htkGuiDi(ht, o, x) {
 }
 /* Gửi xong thì tải lại phía sau để lấy tên người gửi, gợi ý mới; không vẽ lại ô soạn. Hỏng thì bộ hẹn 15 giây lo. */
 async function htkTaiNgam(m, ht) {
-  var luot = m.el.hkLuot;
+  var luot = m.el.hkLuot, moc = htkMoc(m.el, ht);
   try {
     var d = await api(HTK_M + 'mo', { ht: ht });
     if (!m.el.isConnected || m.el.hkLuot !== luot || (m.o.con && !m.o.con())) return;
     /* Lời trả này có thể cũ hơn một tin vừa gửi xong sau nó: lượt tải của tin đó sẽ vẽ. */
-    if (htkCho(ht).some(function (x) { return !x.loi; })) return;
+    if (htkCho(ht).some(function (x) { return !x.loi; }) || htkMocCu(m.el, ht, moc)) return;
     var day = htkODay(m.o.cuon);
     m.el.hkM = htkGiuCu(m.el.hkM, d);
     htkVeDaiTin(m.el, ht, m.o);

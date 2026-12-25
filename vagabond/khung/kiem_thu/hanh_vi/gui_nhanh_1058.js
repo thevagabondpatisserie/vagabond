@@ -19,7 +19,7 @@ goc.querySelectorAll = function (c) {
   }, [this]);
 };
 goc.querySelector = function (c) { return this.querySelectorAll(c)[0] || null; };
-var cho = [], goi = [], baoLoi = [], traMo = null, so = 0;
+var cho = [], goi = [], baoLoi = [], traMo = null, giuMo = null, so = 0;
 var ctx = {
   console: console, Promise: Promise, JSON: JSON, Math: Math, String: String, Date: Date, Object: Object, parseInt: parseInt, isNaN: isNaN,
   setTimeout: function () { return 0; }, clearTimeout: function () {}, setInterval: function () { return 0; }, clearInterval: function () {},
@@ -31,6 +31,7 @@ var ctx = {
     var ten = duong.split('.').pop();
     goi.push([ten, d]);
     if (ten === 'gui') return new Promise(function (ok, hong) { cho.push({ d: d, ok: ok, hong: hong }); });
+    if (ten === 'mo' && giuMo) return new Promise(function (ok) { giuMo.push(ok); });
     if (ten === 'mo') return Promise.resolve(JSON.parse(JSON.stringify(traMo)));
     return Promise.resolve({});
   }
@@ -107,5 +108,23 @@ var kq = {};
   el.querySelector('.hk-goi [data-g]').click();
   ctx.htkGui(el, 'F', {}, 'Câu soạn', 'dt1'); await xa();
   kq.du_thao = { so_goi: cho.length, ma: cho[0].d.du_thao, khung: !!el.querySelector('.hk-goi') };
+
+  /* 6. Codex #1035: gửi hai tin liền nhau, lời tải lại của tin đầu tới SAU của tin hai: tin hai không biến mất. */
+  cho = []; giuMo = []; el = man('G', du([tin('r0', 'Vào', 'Khách hỏi')]));
+  go(el, 'Tin một'); gui(el); go(el, 'Tin hai'); gui(el); await xa();
+  cho[0].ok({ ok: 1, tin: 'r1' }); await xa(); cho[1].ok({ ok: 1, tin: 'r2' }); await xa();
+  var r0 = tin('r0', 'Vào', 'Khách hỏi'), r1 = tin('r1', 'Ra', 'Tin một'), r2 = tin('r2', 'Ra', 'Tin hai');
+  function ten() { return el.hkM.tin.map(function (t) { return t.name; }).join(); }
+  var nguoc = giuMo.length;
+  giuMo[1](du([r0, r1, r2])); await xa(); giuMo[0](du([r0, r1])); await xa();
+  kq.nguoc = { so_tai: nguoc, con: ten() };
+  /* Tải lại (đổi giai đoạn, bộ hẹn) bắt đầu trước khi tin ba gửi xong, trả lời sau: tin ba vẫn còn. */
+  giuMo = []; var lai = ctx.htkNapLai(el, 'G', {});
+  go(el, 'Tin ba'); gui(el); await xa(); cho[2].ok({ ok: 1, tin: 'r3' }); await xa();
+  giuMo[0](du([r0, r1, r2])); await lai; await xa();
+  kq.tai_cu = ten();
+  /* Lượt tải bắt đầu sau đó thì vẽ bình thường. */
+  giuMo[1](du([r0, r1, r2, tin('r3', 'Ra', 'Tin ba'), tin('r4', 'Vào', 'Khách nhắn thêm')])); await xa();
+  kq.tai_moi = ten(); giuMo = null;
   console.log(JSON.stringify(kq));
 })().catch(function (e) { console.log(JSON.stringify({ loi: String(e && e.stack || e) })); });

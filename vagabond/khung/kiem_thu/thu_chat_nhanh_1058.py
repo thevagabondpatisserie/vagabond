@@ -133,6 +133,8 @@ def _man():
 	la("Chưa rõ", kq["chua_ro"], {"nut": False, "dan": True})
 	la("Bỏ", kq["bo"], {"hien": 0, "so_goi": 1})
 	la("đổi hội thoại giữa chừng", kq["doi_ht"], {"e": 0, "con_treo": 0})
+	la("Codex #1035: lời tải cũ tới sau không làm mất tin vừa gửi", (kq["nguoc"], kq["tai_cu"], kq["tai_moi"]),
+		({"so_tai": 2, "con": "r0,r1,r2"}, "r0,r1,r2,r3", "r0,r1,r2,r3,r4"))
 	la("câu trợ lý soạn chỉ đi một lần", kq["du_thao"], {"so_goi": 1, "ma": "dt1", "khung": False})
 
 

@@ -93,17 +93,19 @@ def _cho_tu(bay_gio, chi_ht=None):
 			""" + loc + " group by h.name", {"kenh": tuple(kenh), "chi": tuple(chi_ht or ()), "nay": bay_gio, "tu": bay_gio - datetime.timedelta(hours=24)}) if r[0]]
 
 
-def _sales():
+def _sales(chi=None):
+	"""Tài khoản đang mở có vai Sales. chi: chỉ xét các tài khoản này (ca kiểm trên bench)."""
 	return [r[0] for r in frappe.db.sql("""select distinct u.name from `tabUser` u
 		join `tabHas Role` r on r.parent = u.name and r.parenttype = 'User'
-		where u.enabled = 1 and u.user_type = 'System User' and u.name != 'Administrator' and r.role = %s
-		order by u.name""", VAI)]
+		where u.enabled = 1 and u.user_type = 'System User' and u.name != 'Administrator' and r.role = %(vai)s
+			""" + (" and u.name in %(chi)s" if chi else "") + " order by u.name", {"vai": VAI, "chi": tuple(chi or ())})]
 
 
-def _dang_lam(bay_gio):
+def _dang_lam(bay_gio, chi=None):
 	return dang_lam_tu(frappe.db.sql("""select nguoi_dung, loai from `tabVagabond Luot Cham`
-		where luc > %s and luc <= %s order by luc, creation""",
-		(bay_gio - datetime.timedelta(hours=CA_TOI_DA_GIO), bay_gio)))
+		where luc > %(tu)s and luc <= %(den)s
+			""" + (" and nguoi_dung in %(chi)s" if chi else "") + " order by luc, creation",
+		{"tu": bay_gio - datetime.timedelta(hours=CA_TOI_DA_GIO), "den": bay_gio, "chi": tuple(chi or ())}))
 
 
 def _da_tat(u):
