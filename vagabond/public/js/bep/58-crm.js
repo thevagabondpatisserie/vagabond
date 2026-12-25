@@ -1602,7 +1602,7 @@ function hnVe() {
   var k = frame('Hôm nay', dau + '<div id="hnDs">' + hnDsHtml() + '</div>' + hnQuyTacHtml(kq) + '<div style="height:20px"></div>');
   var o = k.querySelector('#hnTim'), hen = null;
   if (o) o.onkeydown = function (ev) { if (ev.key === 'Enter') { HN.tim = o.value.trim(); scrHomNay(); } };
-  if (o) o.oninput = function () { clearTimeout(hen); hen = setTimeout(function () { HN.tim = o.value.trim(); scrHomNay(); }, 600); };
+  if (o) o.oninput = function () { clearTimeout(hen); HN.tim = o.value.trim(); hen = setTimeout(scrHomNay, 600); };
   ccGanBam(k, function (e) {
     var t;
     if ((t = e.target.closest('[data-hntt]'))) { HN.tt = t.getAttribute('data-hntt'); return scrHomNay(); }

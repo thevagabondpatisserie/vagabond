@@ -353,13 +353,7 @@ function scrTiecXuat() {
             d.ket = await api('vagabond.xuat_kho.tim_hang',
               { kho: d.kho, tu_khoa: d.tim, gioi_han: 30 }) || [];
           } catch (e) { d.ket = []; }
-          var giu = document.activeElement === ti;
-          var vt = ti.selectionStart;
           draw();
-          if (giu) {
-            var t2 = document.getElementById('tcTim');
-            if (t2) { t2.focus(); try { t2.setSelectionRange(vt, vt); } catch (e) { } }
-          }
         }, 420);
       };
     }

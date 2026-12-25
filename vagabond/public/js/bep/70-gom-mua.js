@@ -1025,7 +1025,7 @@ async function khmVeLaiGiuO() {
   });
   if (giu) {
     var moi = document.querySelector(giu);
-    if (moi) { moi.focus(); try { if (dau != null) moi.setSelectionRange(dau, cuoi); } catch (e2) { } }
+    if (moi && moi !== document.activeElement) { moi.focus(); try { if (dau != null) moi.setSelectionRange(dau, cuoi); } catch (e2) { } }
   }
 }
 

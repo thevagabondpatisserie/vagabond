@@ -280,7 +280,8 @@ function tqVeDs(kq) {
       clearTimeout(hen);
       var v = o.value;
       /* Doi 400ms roi moi hoi may chu: go mot ten dai la muoi lan goi. */
-      hen = setTimeout(function () { tq.tim = v; scrTqDs(); }, 400);
+      tq.tim = v;
+      hen = setTimeout(scrTqDs, 400);
     };
   }
 
@@ -1331,7 +1332,8 @@ function tqVeThemLoat(kq) {
     o.oninput = function () {
       clearTimeout(hen);
       var v = o.value;
-      hen = setTimeout(function () { tqb.tim = v; scrTqThemLoat(); }, 400);
+      tqb.tim = v;
+      hen = setTimeout(scrTqThemLoat, 400);
     };
   }
 

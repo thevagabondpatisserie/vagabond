@@ -1057,7 +1057,7 @@ async function scrMRList(T) {
     var b2 = frame(T.title, locGonThe([{ ten: 'Trạng thái', html: '<div class="chips">' + chips + '</div>' }, { ten: 'Bếp', html: bchips }]) +
       srchBox('mrq', 'Nhập mã chứng từ', mrFilter.q, true) + lst,
       { fab: true, onFab: function () { startDraft(T); } });
-    b2.querySelector('#mrq').oninput = function (e) { mrFilter.q = e.target.value; var v = e.target.value; drawList(); var i = document.getElementById('mrq'); i.focus(); i.value = v; i.setSelectionRange(v.length, v.length); };
+    b2.querySelector('#mrq').oninput = function (e) { mrFilter.q = e.target.value; drawList(); };
     document.getElementById('mrqscan').onclick = async function () {
       var code = await scanBarcode();
       if (code) { mrFilter.q = code; drawList(); }
