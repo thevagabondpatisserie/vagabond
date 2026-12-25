@@ -37,6 +37,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bo_dem_nen_912,
 	thu_bo_dem_giu_913,
 	thu_bo_dem_tep_950,
+	thu_khoa_van_don_1047,
+	thu_mo_bang_mon_1047,
 	thu_man_treo_913,
 	thu_tai_lai_1006,
 	thu_goi_gdvh_914, thu_chan_leo_quyen_946,
@@ -259,6 +261,10 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_loc_gon_952,
 	# v1032 vòng viền ô gõ nằm đúng khung, ô tìm màn Trợ lý trả lời khách (anh Việt 24/12/2026).
 	thu_o_tim_1032,
+	# v1048 ô đang gõ không bị thay khi màn vẽ lại, gõ telex không đứt chữ (anh Việt 25/12/2026).
+	thu_o_go_giu_1048,
+	# v1042 chạy được trên cả nền đang dùng lẫn Frappe, ERPNext mới (25/12/2026).
+	thu_nen_moi_1042,
 	thu_so_don_sua_828,
 	thu_so_don_con_lam_793,
 	# v747 đơn chat lên thẳng ERP, phiếu đặt mã CHT (anh Việt duyệt 08/12/2026).
@@ -386,6 +392,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_food_app_834,
 	# v822 màn Hôm nay của giám đốc (phương án B) và chi phí AI theo việc có trần chi mỗi ngày.
 	thu_hom_nay_gd_822,
+	# v1046 Bốn số lãi trên màn đó (anh Việt chọn cả bốn số 25/12/2026).
+	thu_bon_so_lai_1046,
 	# v828 Ghi chính thức hàng loạt người thử việc chuyển từ iPOS (anh Việt 16/12/2026).
 	thu_tv_ipos_ct_828,
 	# #793 Sức khoẻ hệ thống trên Hôm nay của giám đốc: trạng thái, vòng đời sự cố, lượt quét.
@@ -741,6 +749,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bo_dem_nen_912,
 	thu_bo_dem_giu_913,
 	thu_bo_dem_tep_950,
+	thu_khoa_van_don_1047,
+	thu_mo_bang_mon_1047,
 	# v913 màn đứng mãi ở đồng hồ cát khi máy chủ báo lỗi (Test chấm công 20/12/2026).
 	thu_man_treo_913,
 	# v1006 nút Tải lại trên đầu mọi màn (anh Việt 24/12/2026).

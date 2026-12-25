@@ -324,6 +324,11 @@ def dung():
 	if kho_tk:
 		frappe.db.set_value("Company", CTY, "default_inventory_account", kho_tk)
 		frappe.db.set_value("Company", CTY, "enable_perpetual_inventory", 1)
+	# v1047: chạy thật bản vá chỉ mục mã Pancake rồi cho Frappe đồng bộ lại bảng (ca kiểm cấm DDL trong ca).
+	from vagabond.patches import v1047_chi_muc_ma_pancake
+
+	v1047_chi_muc_ma_pancake.execute()
+	frappe.db.updatedb("Sales Invoice")
 	if not frappe.db.has_index("tabPurchase Invoice Item", "vgb_pr_docstatus_227"):
 		frappe.db.add_index("Purchase Invoice Item", ["pr_detail", "docstatus"], index_name="vgb_pr_docstatus_227")
 	# Account loại Bank chưa đủ: đường hoàn tiền và đối chiếu sao kê đọc

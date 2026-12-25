@@ -64,8 +64,8 @@ def _():
 		return goc(doctype, fields, moc, list(loc or []) + [["name", "in", ten[doctype]]])
 
 	cu = frappe.session.user
-	may = _nguoi("kiem-836-may@example.invalid", [GS.VAI_GIAM_SAT])
-	sales = _nguoi("kiem-836-sales@example.invalid", ["Sales User"])
+	may = _nguoi("kiem-836-may@example.test", [GS.VAI_GIAM_SAT])
+	sales = _nguoi("kiem-836-sales@example.test", ["Sales User"])
 	try:
 		frappe.set_user(sales)
 		try:

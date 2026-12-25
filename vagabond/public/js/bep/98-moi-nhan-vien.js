@@ -149,9 +149,8 @@ function mnvVe() {
   var o = k.querySelector('#mnv_tim');
   if (o) {
     o.oninput = function () {
-      mnvLocS.tim = o.value; var vt = o.selectionStart;
+      mnvLocS.tim = o.value;
       mnvVe();
-      var o2 = document.querySelector('#mnv_tim'); if (o2) { o2.focus(); try { o2.setSelectionRange(vt, vt); } catch (e) { } }
     };
   }
   k.onclick = function (e) {

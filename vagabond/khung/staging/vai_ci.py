@@ -19,7 +19,7 @@ def tao():
     }
     out = {}
     for name, roles in profiles.items():
-        email = 'thu257-' + name + '@example.invalid'
+        email = 'thu257-' + name + '@example.test'
         if frappe.db.exists('User', email):
             raise RuntimeError('Tai khoan fixture da ton tai: ' + email)
         for role in roles:

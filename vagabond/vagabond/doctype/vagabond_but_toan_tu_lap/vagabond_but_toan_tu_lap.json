@@ -106,19 +106,21 @@
   },
   {
    "fieldname": "ban_ke",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "label": "Bản kê lúc lập",
    "read_only": 1
   },
   {
    "fieldname": "quyet_dinh",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "label": "Quyết định tay của kế toán",
    "read_only": 1
   }
  ],
  "links": [],
- "modified": "2026-11-18 16:00:00.000000",
+ "modified": "2026-12-25 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond But Toan Tu Lap",

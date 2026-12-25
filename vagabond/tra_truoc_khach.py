@@ -433,8 +433,8 @@ TRUONG_MOI = {
 			"description": (
 				"Tài khoản ngân hàng cá nhân của Giám đốc đã nối sao kê. Khi Giám đốc "
 				"chuyển trả cọc cho khách từ tài khoản này, đúng số tiền và mã phiếu "
-				"hoàn cọc, máy tự ghi sổ. Chưa chọn thì kế toán đính ảnh chuyển khoản "
-				"và bấm Đã chuyển trên phiếu."
+				"hoàn cọc, máy tự ghi sổ. Kế toán chọn được ngay trên Phiếu hoàn cọc, "
+				"nút Nối sao kê, không cần mở Cài đặt."
 			),
 		},
 	],

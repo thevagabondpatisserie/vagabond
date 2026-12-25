@@ -159,6 +159,7 @@
   },
   {
    "fieldname": "lich_su",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "label": "Lịch sử",
    "read_only": 1,
@@ -168,7 +169,7 @@
  "in_create": 1,
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-16 00:30:00.000000",
+ "modified": "2026-12-25 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Su Co He Thong",

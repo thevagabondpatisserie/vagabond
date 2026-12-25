@@ -585,9 +585,6 @@ function scrDxSua(name) {
         try { DX.goiY[tn] = await api('vagabond.de_xuat_cong_thuc.goi_y_ma', { ten: y.ten, bao_bi: 1 }); } catch (er) { DX.goiY[tn] = []; }
         if (!(DX.goiY[tn] || []).length || !conMan()) return;
         draw();
-        /* Vẽ lại để hiện mã gần giống: trả con trỏ về ô đang gõ. */
-        var o = document.querySelector('[data-dxten="' + tn + '"]');
-        if (o) { o.focus(); try { o.setSelectionRange(o.value.length, o.value.length); } catch (e2) { } }
       }, 700);
       return;
     }

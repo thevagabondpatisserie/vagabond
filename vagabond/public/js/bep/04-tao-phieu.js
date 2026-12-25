@@ -383,7 +383,7 @@ async function drawPick(fetch) {
   var b = frame('Chọn hàng hoá', html, { footer: '<button class="btn" id="p2next"' + (nsel ? '' : ' disabled') + '>Tiếp tục' + (nsel ? ' (' + nsel + ')' : '') + '</button>' });
   var pq = document.getElementById('pq');
   var tmr = null;
-  pq.oninput = function () { pick.q = pq.value; clearTimeout(tmr); tmr = setTimeout(async function () { var v = pick.q; await drawPick(false); var i = document.getElementById('pq'); if (!i) return; i.focus(); i.value = v; i.setSelectionRange(v.length, v.length); }, 260); };
+  pq.oninput = function () { pick.q = pq.value; clearTimeout(tmr); tmr = setTimeout(function () { drawPick(false); }, 260); };
   document.getElementById('pqscan').onclick = async function () {
     var added = 0, miss = 0;
     await scanBarcode(async function (code) {

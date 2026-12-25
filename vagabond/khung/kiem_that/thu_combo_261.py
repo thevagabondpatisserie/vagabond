@@ -177,6 +177,8 @@ def _tien():
                 chu = frappe.copy_doc(frappe.get_doc('Customer',hd.customer))
                 chu.customer_name = 'OWNER combo ' + frappe.generate_hash(length=8)
                 chu.vgb_hang = 'OWNER'
+                # Liên hệ, địa chỉ chính thuộc khách gốc; Customer bản mới từ chối khi chép sang khách khác.
+                chu.customer_primary_contact = chu.customer_primary_address = None
                 chu.insert(ignore_permissions=True); nen._DA_TAO.append((chu.doctype,chu.name))
                 hd.customer = chu.name
                 hd.contact_person = hd.customer_address = hd.shipping_address_name = None

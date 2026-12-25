@@ -1061,6 +1061,7 @@ async function scrPosQuay() {
     if (o) o.onblur = function () { posDoc(); go(scrPosQuay, true); };
   });
   document.getElementById('posThem').onclick = posThemMon;
+  posTaiSan();
   document.getElementById('posLuu').onclick = posLuuDon;
   var nTam = document.getElementById('posTam');
   if (nTam) nTam.onclick = posInTamTinh;
@@ -1148,57 +1149,102 @@ async function posDemHomNay() {
   var o = document.getElementById('posHomNay');
   if (o) o.textContent = posHomNayTxt;
 }
+/* v1047 (hai chi nhánh báo "chọn món vẫn chậm" 25/12/2026): trước đây bấm Thêm món thì app hỏi
+   máy chủ số còn, xong mới hỏi combo, xong mới mở bảng, và trong lúc chờ màn không báo gì. Mạng
+   hay máy chủ khựng vài giây là nút Thêm món như bị đơ. Nay danh mục, số còn, combo được tải sẵn
+   khi mở màn Tính tiền; bấm là bảng mở ngay bằng số đang có, số mới về thì cập nhật tại chỗ. */
+var posKhoCho = {}, posKhoSo = {}, POS_KHO_TUOI = 20000, posMonCho = null;
+
+/* Tải một nguồn số của bảng Chọn món. Hai lượt cùng khoá đang chờ thì dùng chung một lời gọi. */
+function posKhoTai(khoa, ham, thamSo, doc) {
+  if (posKhoCho[khoa]) return posKhoCho[khoa];
+  posKhoCho[khoa] = api(ham, thamSo).then(function (r) {
+    posKhoSo[khoa] = { luc: Date.now(), gt: doc(r) };
+  }, function () {
+    /* Không đọc được thì bỏ số cũ: im lặng đúng hơn là bày số có thể đã sai. */
+    delete posKhoSo[khoa];
+  }).then(function () { delete posKhoCho[khoa]; });
+  return posKhoCho[khoa];
+}
+function posKhoaCon(q) { return 'con|' + q; }
+function posKhoaCombo(q, nguon) { return 'combo|' + q + '|' + nguon; }
+function posTaiCon(q) {
+  return q ? posKhoTai(posKhoaCon(q), 'vagabond.kiem_kho.con_lai', { diem: q }, function (r) { return r || {}; }) : Promise.resolve();
+}
+function posTaiCombo(q, nguon) {
+  return posKhoTai(posKhoaCombo(q, nguon), 'vagabond.khuyen_mai.ds_combo', { quay: q, nguon: nguon }, function (r) { return (r && r.combo) || []; });
+}
+function posTaiMon() {
+  if (dsItemsCache) return Promise.resolve();
+  if (posMonCho) return posMonCho;
+  posMonCho = (async function () {
+    var ds = await getList('Item', { filters: { is_sales_item: 1, disabled: 0, item_group: ['not in', ['Nguyên vật liệu Thô', 'Bán thành phẩm Bánh', 'Bán thành phẩm Nước', 'Nhân bán thành phẩm', 'Công cụ Dụng cụ', 'Bao bì', 'Văn phòng phẩm', 'Tài sản Cố định']] }, fields: ['name', 'item_name', 'image', 'standard_rate', 'item_group'], limit_page_length: 0, order_by: 'item_name' });
+    try {
+      var bc = await getList('Item Barcode', { parent: 'Item', fields: ['parent', 'barcode'], limit_page_length: 0 });
+      var bcm = {};
+      (bc || []).forEach(function (r) { bcm[r.parent] = (bcm[r.parent] ? bcm[r.parent] + ' ' : '') + r.barcode; });
+      ds.forEach(function (x) { x.ma_vach = bcm[x.name] || ''; });
+    } catch (e2) { /* khong doc duoc barcode thi van tim theo ma */ }
+    dsItemsCache = ds;
+  })();
+  var xong = function () { posMonCho = null; };
+  posMonCho.then(xong, xong);
+  return posMonCho;
+}
+/* Gọi khi vẽ màn Tính tiền, không chờ: màn vẽ lại sau mỗi thao tác nên nguồn còn tươi thì thôi. */
+function posTaiSan() {
+  var q = (posQuay && posQuay.ma) || '', nguon = posNguonThuc();
+  function cu(k) { return !posKhoSo[k] || Date.now() - posKhoSo[k].luc > POS_KHO_TUOI; }
+  if (cu(posKhoaCon(q))) posTaiCon(q);
+  if (cu(posKhoaCombo(q, nguon))) posTaiCombo(q, nguon);
+  anhNhoTai();
+  posTaiMon().catch(function () { });
+}
+
 async function posThemMon() {
   posDoc();
   await cfgBanHang();
   posDongBoQuay();
   if (!dsItemsCache) {
     busy(true);
-    try {
-      dsItemsCache = await getList('Item', { filters: { is_sales_item: 1, disabled: 0, item_group: ['not in', ['Nguyên vật liệu Thô', 'Bán thành phẩm Bánh', 'Bán thành phẩm Nước', 'Nhân bán thành phẩm', 'Công cụ Dụng cụ', 'Bao bì', 'Văn phòng phẩm', 'Tài sản Cố định']] }, fields: ['name', 'item_name', 'image', 'standard_rate', 'item_group'], limit_page_length: 0, order_by: 'item_name' });
-      try {
-        var bc = await getList('Item Barcode', { parent: 'Item', fields: ['parent', 'barcode'], limit_page_length: 0 });
-        var bcm = {};
-        (bc || []).forEach(function (r) { bcm[r.parent] = (bcm[r.parent] ? bcm[r.parent] + ' ' : '') + r.barcode; });
-        dsItemsCache.forEach(function (x) { x.ma_vach = bcm[x.name] || ''; });
-      } catch (e2) { /* khong doc duoc barcode thi van tim theo ma */ }
-    } catch (e) { busy(false); return toast('Không tải được danh mục món'); }
+    try { await posTaiMon(); }
+    catch (e) { busy(false); return toast('Không tải được danh mục món'); }
     busy(false);
   }
-  /* Combo nam ngay trong bang chon mon, nhom "Combo" xep dau tien (anh
-     Viet 11/08/2026). Bam mot combo la may RA no thanh cac mon thanh phan
-     do vao gio, moi mon mang chip ten combo de nguoi di lay mon biet no
-     thuoc combo nao. */
+  var quay = (posQuay && posQuay.ma) || '', nguon = posNguonThuc();
   /* So con lai tren quay, doc tu bang Kiem kho cua chinh diem nay (anh Viet
      02/09/2026: "so co the ban nay se hien thi sang man tinh tien luon ke ben
      moi mon khi ma thu ngan tim mon de bam cho khach de biet mon do con hay
      khong"). Mon khong nam trong bang kiem kho thi KHONG co chip - im lang
      dung hon la ghi "het" cho mot mon khong ai theo doi ton. */
-  var posConLai = {};
-  try {
-    if (posQuay && posQuay.ma) posConLai = (await api('vagabond.kiem_kho.con_lai', { diem: posQuay.ma })) || {};
-  } catch (eCL) { posConLai = {}; }
-  var dsCombo = [];
-  try {
-    var kqCb = await api('vagabond.khuyen_mai.ds_combo', { quay: (posQuay && posQuay.ma) || '', nguon: posNguonThuc() });
-    dsCombo = (kqCb && kqCb.combo) || [];
-  } catch (e3) { dsCombo = []; }
-  var oCombo = dsCombo.map(function (c) {
-    return {
-      value: '@CB@' + c.name, label: '🧺 ' + c.ten, icon: '🧺', img: c.anh || '',
-      gia: c.gia_combo, nhom: NHOM_COMBO, combo: c, khong_dung: !c.dung_duoc,
-      phu: !c.dung_duoc ? (c.ly_do || 'Combo hiện chưa áp dụng') : comboMoTa(c) + ' · ' + money(c.gia_combo) + ' đ, tiết kiệm ' + (c.co_nhom ? 'từ ' : '') + money(c.tiet_kiem) + ' đ',
-      tim: c.name + ' combo'
-    };
-  });
-  posSheetMon(oCombo.concat(dsItemsCache.map(function (x) {
-    var giaQ = posGiaMon(x, posQuay), rieng = giaQ !== (+x.standard_rate || 0);
-    return { value: x.name, label: x.item_name, icon: '🎂', img: x.image || '', gia: giaQ, nhom: x.item_group || '', phu: (giaQ ? money(giaQ) + ' đ' + (rieng ? ' (giá ' + (posQuay.ten_ngan || posQuay.ma) + ')' : '') : 'chưa có giá') + ' · ' + x.name, tim: x.name + ' ' + (x.ma_vach || ''), con: (Object.prototype.hasOwnProperty.call(posConLai, x.name) ? posConLai[x.name] : null) };
-  })), function (o) {
+  var kCon = posKhoaCon(quay), kCombo = posKhoaCombo(quay, nguon), dsCombo = [];
+  /* Combo nam ngay trong bang chon mon, nhom "Combo" xep dau tien (anh
+     Viet 11/08/2026). Bam mot combo la may RA no thanh cac mon thanh phan
+     do vao gio, moi mon mang chip ten combo de nguoi di lay mon biet no
+     thuoc combo nao. */
+  function dsMon() {
+    var posConLai = (posKhoSo[kCon] || {}).gt || {};
+    dsCombo = (posKhoSo[kCombo] || {}).gt || [];
+    var oCombo = dsCombo.map(function (c) {
+      return {
+        value: '@CB@' + c.name, label: '🧺 ' + c.ten, icon: '🧺', img: c.anh || '',
+        gia: c.gia_combo, nhom: NHOM_COMBO, combo: c, khong_dung: !c.dung_duoc,
+        phu: !c.dung_duoc ? (c.ly_do || 'Combo hiện chưa áp dụng') : comboMoTa(c) + ' · ' + money(c.gia_combo) + ' đ, tiết kiệm ' + (c.co_nhom ? 'từ ' : '') + money(c.tiet_kiem) + ' đ',
+        tim: c.name + ' combo'
+      };
+    });
+    return oCombo.concat(dsItemsCache.map(function (x) {
+      var giaQ = posGiaMon(x, posQuay), rieng = giaQ !== (+x.standard_rate || 0);
+      return { value: x.name, label: x.item_name, icon: '🎂', img: x.image || '', gia: giaQ, nhom: x.item_group || '', phu: (giaQ ? money(giaQ) + ' đ' + (rieng ? ' (giá ' + (posQuay.ten_ngan || posQuay.ma) + ')' : '') : 'chưa có giá') + ' · ' + x.name, tim: x.name + ' ' + (x.ma_vach || ''), con: (Object.prototype.hasOwnProperty.call(posConLai, x.name) ? posConLai[x.name] : null) };
+    }));
+  }
+  var bang = posSheetMon(dsMon(), function (o) {
     if (o.combo) { return posBamCombo(o.combo); }
     if (/^KMCB/i.test(o.value || '')) {
       var cbHang = dsCombo.find(function (c) { return c.ma_hang === o.value; });
       if (cbHang) return posBamCombo(cbHang);
+      if (posKhoCho[kCombo]) { toast('Đang tải combo, bấm lại sau giây lát.'); return 0; }
+      if (!posKhoSo[kCombo]) { posTaiCombo(quay, nguon).then(capNhat); toast('Chưa tải được combo, máy đang tải lại. Bấm lại sau giây lát.'); return 0; }
       toast('Combo chưa có cấu hình đang bật cho điểm bán này. Nhờ quản lý khai món trong Khuyến mãi - combo.');
       return 0;
     }
@@ -1226,6 +1272,10 @@ async function posThemMon() {
     posDon.mon.forEach(function (m) { if (m.item_code === ma) q += m.qty; });
     return q;
   });
+  /* Mỗi nguồn về lúc nào cập nhật lúc đó, nguồn chậm không giữ nguồn nhanh. */
+  function capNhat() { bang.capNhat(dsMon()); }
+  posTaiCon(quay).then(capNhat);
+  posTaiCombo(quay, nguon).then(capNhat);
 }
 
 /* Chip "con N" hoac "het" canh ten mon o o tim mon.
@@ -1471,6 +1521,7 @@ function posSheetMon(items, onPick, onDong, demSo) {
   var nhoms = [];
   items.forEach(function (it) { if (it.nhom && nhoms.indexOf(it.nhom) < 0) nhoms.push(it.nhom); });
   nhoms = posXepNhom(nhoms);
+  var daDong = false;
   var hd = '<div class="shh"><b>Chọn món</b><div class="x">&times;</div></div>' +
     '<div style="flex:0 0 auto;padding:10px 14px 4px;display:flex;gap:8px"><input class="nt" placeholder="Tìm nhanh..." style="height:46px;padding:0 12px;flex:1"><button class="nt" id="shQuet" title="Quét mã vạch" style="height:46px;width:54px;flex:none;font-size:20px;cursor:pointer">&#128247;</button></div>' +
     /* flex:0 0 auto: .shb la flex column nen hang chip tung bi danh sach mon
@@ -1517,7 +1568,7 @@ function posSheetMon(items, onPick, onDong, demSo) {
   function dongHtml(it) {
       var dc = demSo ? (demSo(it.value) || 0) : 0;
       return '<div class="shi" data-i="' + items.indexOf(it) + '"' + (it.khong_dung ? ' style="background:#f3f4f6;color:#6b7280"' : (dc ? ' style="background:#f0fdfa"' : '')) + '>' +
-        (it.img ? '<img src="' + it.img + '" style="width:36px;height:36px;object-fit:cover;border-radius:8px;flex:none;border:1px solid #e5e7eb" loading="lazy">' : '<span>' + (it.icon || '🎂') + '</span>') +
+        (it.img ? anhNhoThe(it.img) : '<span>' + (it.icon || '🎂') + '</span>') +
         '<span style="flex:1;min-width:0">' + h(it.label) + posChipCon(it.con) + (it.phu ? '<div style="color:#a0a6b4;font-size:12px;margin-top:2px">' + h(it.phu) + '</div>' : '') + '</span>' +
         (dc ? '<b style="flex:none;background:#0d9488;color:#fff;border-radius:999px;min-width:26px;height:26px;' +
           'display:flex;align-items:center;justify-content:center;font-size:13px;padding:0 8px">' + money(dc) + '</b>' : '') +
@@ -1538,7 +1589,7 @@ function posSheetMon(items, onPick, onDong, demSo) {
     try { code = await scanBarcode(); } catch (e) { code = null; }
     if (code) { inp.value = code; draw(code); }
   };
-  function close() { ov.remove(); if (onDong) onDong(); }
+  function close() { daDong = true; ov.remove(); if (onDong) onDong(); }
   ov.onclick = function (e) { if (e.target === ov) close(); };
   box.querySelector('.x').onclick = close;
   box.querySelector('#shXong').onclick = close;
@@ -1569,6 +1620,29 @@ function posSheetMon(items, onPick, onDong, demSo) {
     veDem();
   };
   veDem();
+  /* v1047: danh sách mới về sau khi bảng đã mở (số còn, combo). Không có gì đổi thì để yên. Có đổi
+     thì giữ nguyên dòng đang nằm trên cùng khung nhìn, để món không chạy khỏi ngón tay đang bấm. */
+  function capNhat(moi) {
+    if (daDong || !ov.isConnected || JSON.stringify(moi) === JSON.stringify(items)) return;
+    var neo = null, mep = lst.getBoundingClientRect().top;
+    Array.prototype.some.call(lst.querySelectorAll('.shi'), function (r) {
+      var rc = r.getBoundingClientRect();
+      if (rc.bottom <= mep) return false;
+      neo = { ma: items[+r.getAttribute('data-i')].value, cach: rc.top - mep };
+      return true;
+    });
+    items = moi;
+    nhoms = [];
+    items.forEach(function (it) { if (it.nhom && nhoms.indexOf(it.nhom) < 0) nhoms.push(it.nhom); });
+    nhoms = posXepNhom(nhoms);
+    veNhom(); draw(inp.value);
+    if (!neo) return;
+    var vt = -1;
+    dangHien.forEach(function (it, k) { if (it.value === neo.ma) vt = k; });
+    var d = vt >= 0 && lst.querySelectorAll('.shi')[vt];
+    if (d) lst.scrollTop += d.getBoundingClientRect().top - lst.getBoundingClientRect().top - neo.cach;
+  }
+  return { capNhat: capNhat };
 }
 
 /* Ban cho khach cong no thi PHAI biet la no cua ai, khong thi cuoi

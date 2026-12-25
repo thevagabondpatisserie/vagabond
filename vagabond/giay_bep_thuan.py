@@ -485,6 +485,7 @@ def _css_can_me():
 .nl td.ten small { color: #6b7576; font-size: 8.5pt; }
 .nl td.dai, .nl td.dai small { font-size: 8.6pt; line-height: 1.05; }
 .them td { height: 27px; }
+.mect { display: block; font-size: 10pt; font-weight: 400; padding-top: 2px; } .ket tr.chinh td.vme { height: 58px; vertical-align: top; }
 .cum td { border-top: 2.4px solid #1d2324; font-weight: 700; }
 .nl.day td, .day .them td { height: 20.5px; } .day ~ .ky div { height: 38px; } .day ~ .ket td { height: 26px; }
 .nl tr, .ket tr, .ky { page-break-inside: avoid; }
@@ -550,6 +551,14 @@ def _dong_them(so):
 	return '<tr class="them"><td class="stt">+</td><td></td><td class="cu g"></td><td class="moi g"></td><td></td></tr>' * so
 
 
+def _o_me_cong_thuc(me, dvt="Gram"):
+	"""Trong ô ★: số một mẻ ra của công thức đang dùng, để kế toán so với số cân thật ghi ngay dưới
+	(Khải xin, anh Việt chọn 25/12/2026: không thêm dòng để bếp khỏi ghi hai lần). Công thức thiếu số hoặc không tính bằng gram thì để ô như cũ. THUẦN."""
+	if dvt != "Gram" or float(me or 0) <= 0:
+		return '<td class="v"><span class="goi">vd 3.450</span></td>'
+	return '<td class="v vme"><span class="mect">Công thức: <b>%s gram</b></span><span class="goi">ghi số cân thật bên dưới</span></td>' % _so_cong_thuc(me)
+
+
 def _trang_in_san(btp):
 	dong, them = _dong_in_san(btp.get("dong") or []), _dong_them(3)
 	return """<div class="trang">
@@ -570,12 +579,13 @@ def _trang_in_san(btp):
 <h2>2. Sau khi làm xong</h2>
 <table class="ket">
   <tr><td class="n">Phần bỏ đi<small>rìa cắt, vỏ, xác ép, vụn, phần hỏng. Không có thì ghi 0</small></td><td class="v"></td><td class="dv">gram</td></tr>
-  <tr class="chinh"><td class="n">★ Cân phần dùng được = MỘT MẺ RA ĐƯỢC<small style="font-weight:400">bắt buộc, cân sau cùng đúng phần cất kho hoặc dùng tiếp. Chỉ sử dụng đơn vị gram, không ghi số cái</small></td><td class="v"><span class="goi">vd 3.450</span></td><td class="dv">gram</td></tr>
+  <tr class="chinh"><td class="n">★ Cân phần dùng được = MỘT MẺ RA ĐƯỢC<small style="font-weight:400">bắt buộc, cân sau cùng đúng phần cất kho hoặc dùng tiếp. Chỉ sử dụng đơn vị gram, không ghi số cái</small></td>%(me)s<td class="dv">gram</td></tr>
 %(ra_cai)s
   <tr><td class="n">Ghi chú<small>mẻ hỏng, làm khác công thức...</small></td><td colspan="2"></td></tr>
 </table>
 <div class="ky"><div>Người làm ký, ghi rõ tên</div><div>Bếp trưởng kiểm (đã cân lại ô ★)</div></div>
-</div>""" % {"ten": e(ten_gon(btp.get("ten"))), "ma": e(btp.get("ma")), "dong": dong, "them": them, "ra_cai": O_RA_CAI}
+</div>""" % {"ten": e(ten_gon(btp.get("ten"))), "ma": e(btp.get("ma")), "dong": dong, "them": them, "ra_cai": O_RA_CAI,
+		"me": _o_me_cong_thuc(btp.get("me"), btp.get("dvt") or "Gram")}
 
 
 # ---------- Phiếu cân mẻ thành phẩm (Khải xin, anh Việt chuyển 25/12/2026) ----------

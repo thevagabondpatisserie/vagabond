@@ -1662,7 +1662,7 @@ _than_pdf = (
 )
 la("PDF gom phu luc", "PHỤ LỤC 01" in _than_pdf, True)
 la("phu luc bat dau o trang moi", "page-break-before:always" in _than_pdf, True)
-la("phu luc dung dung to bao gia that", "mod_bg._html(bg)" in _than_pdf, True)
+la("phu luc dung dung to bao gia that", "_bao_gia_theo_hop_dong(" in _than_pdf and "name=bg" in _than_pdf, True)
 la("khong co bao gia thi van xuat duoc hop dong",
    "if bg and frappe.db.exists(DT_BG, bg)" in _than_pdf, True)
 
@@ -1673,7 +1673,7 @@ for _o in ("ten_khach", "ma_so_thue", "dia_chi", "dai_dien", "chuc_vu", "email")
 la("hop dong nho to bao gia goc", '"bao_gia": doc.name' in _than_tao, True)
 la("dot 1 lay tu o dat coc tren bao gia", "flt(doc.dat_coc_pt)" in _than_tao, True)
 # So tien dot 1 phai tinh LAI o may chu (QT-19), khong nhan con so app gui.
-la("tien dot 1 tinh lai o may chu", "chia_hai_dot(doc.tong_cong, coc_pt)[0]" in _than_tao, True)
+la("tien dot 1 tinh lai o may chu", "chia_hai_dot(tong, coc_pt)[0]" in _than_tao and "ban_theo_ngay(doc, " in _than_tao, True)
 la("so hop dong tu sinh khi de trong", "_sinh_so(ngay, doc.ten_khach" in _than_tao, True)
 
 # --- Man hinh chi bay nut khi hop dong co goc bao gia ---
@@ -2173,7 +2173,7 @@ la("hop dong lay bang thue tu to bao gia", "tom_tat_thue as _tt_bg" in _hdp_src,
 la("man hinh co phep tach thue rieng", "function bgBangThue()" in _bgjs_src, True)
 la("man hinh biet to nao tinh theo dong", "function bgTheoDong()" in _bgjs_src, True)
 la("man hinh co o VAT tren tung dong", "dg_' + i + '_thue_pt" in _bgjs_src, True)
-la("man hinh co chip nhanh 0 8 10", "[0, 8, 10].map" in _bgjs_src, True)
+la("man hinh co chip nhanh 0 8 10", "[0, 8, 10]).map" in _bgjs_src, True)
 la("dong moi lay muc thue cua to", "function bgMucThueMacDinh()" in _bgjs_src, True)
 la("man hinh doc o VAT khi ve lai", "'chiet_khau', 'thue_pt'" in _bgjs_src, True)
 

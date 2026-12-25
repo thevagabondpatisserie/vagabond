@@ -324,9 +324,12 @@ def _cong_thuc_cua(ma_mon, bom=None):
 	bom = bom or frappe.db.get_value("BOM", {"item": ma_mon, "is_default": 1, "is_active": 1, "docstatus": 1}, "name")
 	if not bom:
 		return None
+	from vagabond.dong_bo_ten_bom import ten_cac_dong
+
 	b = frappe.get_doc("BOM", bom)
+	ten = ten_cac_dong(b.items)
 	return {"bom": b.name, "ma": b.item, "me": b.quantity, "dvt": b.uom, "dong": [
-		{"ma": i.item_code, "ten": i.item_name, "sl": i.qty, "dvt": i.uom, "note": i.get("custom_note") or ""} for i in b.items]}
+		{"ma": i.item_code, "ten": ten[i.item_code], "sl": i.qty, "dvt": i.uom, "note": i.get("custom_note") or ""} for i in b.items]}
 
 
 def _lech_cong_thuc(d):

@@ -19,7 +19,7 @@ from vagabond.khung.kiem_that.thu_bao_tri_838 import DIEM, bo_phan_ca
 
 def _nguoi(tag, i):
 	"""Một User + Employee giả của ca, gắn nhau qua user_id."""
-	email = "kiem889-ts-%s-%d@example.invalid" % (tag, i)
+	email = "kiem889-ts-%s-%d@example.test" % (tag, i)
 	frappe.get_doc({"doctype": "User", "email": email, "first_name": "Kiểm Tài Sản %d" % i, "enabled": 1, "send_welcome_email": 0,
 		"roles": [{"role": "Employee"}]}).insert(ignore_permissions=True)
 	nen._DA_TAO.append(("User", email))

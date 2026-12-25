@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Cai Dat Hop Thu",
- "modified": "2026-12-23 13:00:00.000000",
+ "modified": "2026-12-25 13:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Cài đặt Chat tư vấn khách: kênh nhận và gửi tin, khoá Meta, chế độ trợ lý trả lời khách.",
@@ -349,11 +349,13 @@
   },
   {
    "fieldname": "quan_trong",
+   "ignore_xss_filter": 1,
    "fieldtype": "Small Text",
    "label": "Nhóm tin quan trọng luôn chờ duyệt"
   },
   {
    "fieldname": "tu_dong_kenh",
+   "ignore_xss_filter": 1,
    "fieldtype": "Small Text",
    "label": "Kênh trợ lý được tự gửi"
   },
@@ -414,6 +416,7 @@
   },
   {
    "fieldname": "form_khach",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "label": "Form đặt bánh gửi khách",
    "read_only": 1,
