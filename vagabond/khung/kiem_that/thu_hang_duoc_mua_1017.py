@@ -96,7 +96,7 @@ def _so_cai():
 	_luu(hd)
 	hd.reload()
 	la("tờ nháp mang mã theo hãng", hd.items[0].item_code, w.mon)
-	la("gợi ý đúng phiếu", [p["name"] for p in doi_chieu_mua._goi_y(hd, doi_chieu_mua._dong_hd(hd.name)) if p["name"] == pn.name], [pn.name])
+	la("gợi ý đúng phiếu", [p["name"] for p in doi_chieu_mua._goi_y(hd, doi_chieu_mua._dong_hd(hd.name))[0] if p["name"] == pn.name], [pn.name])
 	ss = doi_chieu_mua.so_sanh(hd.name, [pn.name])
 	la("màn so sánh thấy phiếu, không lệch lượng", [(r["item_code"], r["co_phieu"], r["lech_sl"]) for r in ss["dong"]], [(m, 1, 0.0)])
 	la("xem so sánh không sửa tờ", frappe.db.get_value("Purchase Invoice Item", hd.items[0].name, "item_code"), w.mon)

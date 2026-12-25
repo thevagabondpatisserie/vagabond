@@ -90,6 +90,25 @@ def doi_dong_thue(muc, goc, doi):
 	return muc, 0.0
 
 
+def doi_to_bao_gia(to, doi):
+	"""Đổi mức thuế trên cả tờ báo giá: mức chung, phí giao, từng dòng. THUẦN.
+
+	to là tài liệu Frappe hoặc dict gửi cho app. Trả True nếu có mức nào đổi.
+	Mức gốc nhớ ở ô thue_goc, thue_phi_goc, nên dời ngày giao qua lại vẫn đúng."""
+	khac = False
+	for o, muc, goc in [(to, "thue_pt", "thue_goc"), (to, "thue_phi_giao_pt", "thue_phi_goc")] + [
+			(d, "thue_pt", "thue_goc") for d in to.get("dong") or []]:
+		cu = float(o.get(muc) or 0)
+		moi, nho = doi_dong_thue(cu, o.get(goc), doi)
+		khac = khac or moi != cu
+		if isinstance(o, dict):
+			o[muc], o[goc] = moi, nho
+		else:
+			o.set(muc, moi)
+			o.set(goc, nho)
+	return khac
+
+
 def doi_chu(chu, tu, den):
 	"""Đổi con số phần trăm trong mô tả dòng thuế: "VAT 8%" thành "VAT 10%"."""
 	return re.sub(r"(?<![\d.,])%d(\s?%%)" % int(tu), r"%d\1" % int(den), str(chu or ""))
@@ -154,10 +173,22 @@ def han_8():
 		return HAN_8_LUAT
 
 
+def dau_10():
+	"""Ngày đầu tiên bán ra theo 10%, dạng ISO."""
+	return str(han_8() + datetime.timedelta(days=1))
+
+
 def muc_theo_ngay(muc, ngay=None):
 	"""Mức thuế bán ra của một ngày; không truyền ngày là hôm nay."""
 	from frappe.utils import nowdate
 	return doi_muc(muc, het_8(ngay or nowdate(), han_8()))
+
+
+def muc_dong_theo_ngay(muc, goc, ngay=None):
+	"""(mức, mức gốc) của một dòng theo ngày bán, đổi được cả hai chiều: dòng
+	báo giá giao năm sau là 10% (gốc 8), hoá đơn lập trong tháng 12 vẫn là 8%."""
+	from frappe.utils import nowdate
+	return doi_dong_thue(muc, goc, het_8(ngay or nowdate(), han_8()))
 
 
 def _ky_hieu_cai_dat():
@@ -223,12 +254,22 @@ def _kiem_ky_hieu():
 		"co_nay": int(xet_ky_hieu(ds, tt["ky_nay"])), "co_sau": int(xet_ky_hieu(ds, tt["ky_sau"]))}
 
 
+def ngay_tinh_thue(doc):
+	"""Ngày quyết định thuế của một chứng từ chưa ghi sổ. THUẦN.
+
+	Đơn mua lấy ngày cần hàng ở đầu đơn; đầu đơn còn trống (ERPNext điền sau
+	khi tính tiền) thì lấy ngày sớm nhất trên dòng hàng, đúng cách ERPNext điền."""
+	dong = [str(d.get("schedule_date"))[:10] for d in doc.get("items") or [] if d.get("schedule_date")]
+	return (doc.get("posting_date") or doc.get("delivery_date") or doc.get("schedule_date")
+		or (min(dong) if dong else None) or doc.get("transaction_date"))
+
+
 def phai_doi(doc):
 	"""Chứng từ này tính theo mức sau hạn (True) hay còn 8% (False).
 
 	- đã ghi sổ: giữ đúng cách đã ghi, không theo Cài đặt mới;
 	- trả hàng, điều chỉnh của một tờ: theo tờ gốc, dù lập năm sau;
-	- phiếu đặt: theo ngày giao;
+	- phiếu đặt, đơn mua: theo ngày giao;
 	- còn lại: theo ngày bán.
 	"""
 	import frappe
@@ -237,18 +278,19 @@ def phai_doi(doc):
 	if doc.get("is_return") or doc.get("is_debit_note"):
 		if doc.get("return_against"):
 			return bool(frappe.db.get_value(doc.doctype, doc.get("return_against"), TRUONG_CO))
-	return het_8(doc.get("posting_date") or doc.get("delivery_date") or doc.get("transaction_date"), han_8())
+	return het_8(ngay_tinh_thue(doc), han_8())
 
 
-def dat_muc(doc):
-	"""Đổi mức trên từng dòng hàng và dòng thuế. Gọi ngay sau khi lõi nạp lại
-	mức từ mẫu của món (update_item_tax_map), trước mọi phép tính tiền."""
+def dat_dau(doc):
+	"""Đổi mức các dòng thuế đầu phiếu. Trả True là tính theo mức sau hạn, False là
+	còn 8%, None là chứng từ không có ô này.
+
+	Gọi TRƯỚC khi lõi nạp mức từng món: món không khai mẫu thuế lấy mức của chính
+	dòng đầu phiếu, nạp trước khi dòng này trở lại 8% là món đứng ở 10%."""
 	if not doc.meta.has_field(TRUONG_CO):
-		return
+		return None
 	doi = phai_doi(doc)
 	doc.set(TRUONG_CO, int(doi))
-	for d in doc.get("items") or []:
-		d.item_tax_rate = doi_bang_mon(d.get("item_tax_rate"), doi)
 	for t in doc.get("taxes") or []:
 		if t.get("charge_type") != "On Net Total" or not t.meta.has_field(TRUONG_GOC):
 			continue
@@ -258,6 +300,16 @@ def dat_muc(doc):
 			t.rate = moi
 			t.description = doi_chu(t.get("description"), cu, moi)
 		t.set(TRUONG_GOC, goc)
+	return doi
+
+
+def dat_dong(doc, doi):
+	"""Đổi mức trên từng món, ngay SAU khi lõi nạp lại mức từ mẫu của món
+	(update_item_tax_map), trước mọi phép tính tiền."""
+	if doi is None:
+		return
+	for d in doc.get("items") or []:
+		d.item_tax_rate = doi_bang_mon(d.get("item_tax_rate"), doi)
 
 
 TRUONG_MOI = {
@@ -281,6 +333,24 @@ TRUONG_MOI = {
 		},
 	],
 	"Sales Taxes and Charges": [
+		{
+			"fieldname": TRUONG_GOC, "label": "Mức thuế trước khi đổi theo ngày", "fieldtype": "Float",
+			"read_only": 1, "hidden": 1, "insert_after": "rate",
+		},
+	],
+	"Purchase Order": [
+		{
+			"fieldname": TRUONG_CO, "label": "Thuế 8% đã đổi thành 10% theo ngày", "fieldtype": "Check",
+			"read_only": 1, "hidden": 1, "no_copy": 1, "insert_after": "taxes_and_charges",
+		},
+	],
+	"Purchase Receipt": [
+		{
+			"fieldname": TRUONG_CO, "label": "Thuế 8% đã đổi thành 10% theo ngày", "fieldtype": "Check",
+			"read_only": 1, "hidden": 1, "no_copy": 1, "insert_after": "taxes_and_charges",
+		},
+	],
+	"Purchase Taxes and Charges": [
 		{
 			"fieldname": TRUONG_GOC, "label": "Mức thuế trước khi đổi theo ngày", "fieldtype": "Float",
 			"read_only": 1, "hidden": 1, "insert_after": "rate",

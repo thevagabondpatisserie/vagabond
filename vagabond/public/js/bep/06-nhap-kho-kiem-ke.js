@@ -326,6 +326,91 @@ function nhkNhanSo(x, chuan) {
   if (x.hc) { var dv = hcLaGram(x.uom) ? 'gram' : 'kí'; return 'Số ' + dv + ' cân thực nhận <b class="lbw">' + (x.got > 0 ? 'đã cân' : 'cân rồi gõ số ' + dv) + '</b>'; }
   return 'Số lượng thực nhận' + (Math.abs(x.got - chuan) > 0.0001 ? ' <b class="lbw">(khác số còn lại)</b>' : '');
 }
+/* v1053 (anh Việt chọn 25/12/2026): giao dư quá mức thì Kho gõ đúng số đếm, không bị chặn. Phần đặt
+   vào kho ngay, phần dư máy tách riêng chờ Thu mua duyệt. duCP: mức dư được nhận luôn (nếu biết). */
+function nhkCauDu(x, con) {
+  var du = (x.got || 0) - (con || 0);
+  if (!(du > 0.0001)) return '';
+  var phan = num(Math.round(du * 1000) / 1000) + ' ' + h(x.uom || '');
+  if (x.duCP == null) return 'Giao dư ' + phan + ' so với đơn. Dư ít thì vào kho luôn; dư nhiều thì máy tách phần dư ra, chờ Thu mua duyệt.';
+  if (du <= x.duCP + 0.0005) return 'Giao dư ' + phan + ', trong mức cho phép: vào kho luôn, máy ghi lại vết.';
+  return 'Giao dư ' + phan + ', quá mức cho phép ' + num(x.duCP) + ' ' + h(x.uom || '') + ': phần đặt vào kho, phần dư để riêng chờ Thu mua duyệt.';
+}
+function nhkDuHtml(x, con) {
+  var c = nhkCauDu(x, con);
+  return c ? '<div style="font-size:13px;line-height:1.5;color:#92400e;padding:0 12px 8px">' + c + '</div>' : '';
+}
+/* Sau khi ghi: nói rõ phần nào chưa vào sổ, để Kho để riêng hàng. */
+async function nhkBaoDu(r) {
+  var m = (r && r.mon_du) || [];
+  if (!m.length) return;
+  await confirmSheet('Phần giao dư chờ Thu mua duyệt',
+    m.map(function (x) { return '· ' + x.ten + ': ' + num(x.sl) + ' ' + (x.dvt || ''); }).join('\n') +
+    '\n\nPhần đặt đã vào kho. Để riêng phần dư, chưa xuất dùng. Thu mua đã nhận tin và sẽ chọn nhập kho hoặc trả nhà cung cấp.', 'Đã hiểu');
+}
+
+/* v1053: chụp phiếu giao hàng, máy đọc rồi điền sẵn số. D là rcvD hoặc nhpD, ảnh nằm ở D.scan.
+   Máy chỉ điền dòng CHƯA đếm và cùng đơn vị; không bao giờ đánh dấu Đã đếm thay người. */
+function nhkPgHtml(id, D) {
+  return '<div class="card" style="padding:12px"><div style="font-size:15px;font-weight:700;color:#101828">Phiếu giao hàng của nhà cung cấp</div>' +
+    '<div style="font-size:13px;color:#667085;line-height:1.5;margin:3px 0 8px">Chụp phiếu giao, máy đọc và điền sẵn số từng món. Vẫn đếm hàng rồi sửa lại cho đúng số thực nhận.</div>' +
+    '<input class="vxi" type="file" accept="image/*,.pdf" id="' + id + '">' +
+    '<div id="' + id + 'ok" style="font-size:13px;color:#027a48;line-height:1.5;margin-top:4px">' +
+    (D.scan ? 'Đã có tệp: <a href="' + h(D.scan) + '" target="_blank" style="display:inline-flex;align-items:center;min-height:44px;padding:0 8px">Xem ảnh</a>' : '') + '</div>' + nhkPgKetQua(D) + '</div>';
+}
+/* THUẦN: câu kết quả đọc phiếu giao, kèm dòng máy không nhận ra món. */
+function nhkPgKetQua(D) {
+  var k = D.pgKq;
+  if (!k) return '';
+  var la = k.la || [];
+  return '<div style="font-size:13px;line-height:1.55;color:#33505a;background:#f2f7f8;border-radius:9px;padding:8px 10px;margin-top:8px">' +
+    (k.dien ? 'Máy đã điền sẵn <b>' + k.dien + ' món</b> theo phiếu giao.' : 'Máy đọc được phiếu giao nhưng chưa điền số nào.') +
+    (k.xem ? ' ' + k.xem + ' món chỉ hiện số để xem vì khác đơn vị, hàng cân hoặc đã đếm rồi.' : '') +
+    (la.length ? '<br>Trên phiếu giao còn: ' + la.map(function (x) { return h(x.ten) + (x.sl != null ? ' (' + num(x.sl) + ' ' + h(x.dvt || '') + ')' : ''); }).join(', ') + '. Máy không thấy món này trong đơn đang nhận.' : '') + '</div>';
+}
+/* THUẦN: áp kết quả đọc vào các dòng. Trả {dien, xem, la}. */
+function nhkPgAp(L, r, khoa) {
+  var dong = (r && r.dong) || {}, dien = 0, xem = 0;
+  L.forEach(function (x) {
+    var p = dong[x[khoa]];
+    x.pg = 0; x.pgHien = '';
+    if (!p) return;
+    if (cungDvtPg(p.dvt, x.uom)) x.pg = p.sl;
+    x.pgHien = num(p.sl) + ' ' + (p.dvt || '');
+    if (p.dien && !x.ok) { x.got = p.sl; dien++; } else xem++;
+  });
+  return { dien: dien, xem: xem, la: (r && r.la) || [] };
+}
+function cungDvtPg(a, b) { return String(a || '') !== '' && String(a) === String(b || ''); }
+function nhkPgDong(x) {
+  return x.pgHien ? '<div style="font-size:13px;color:#0B7C93;padding:0 12px 8px">Phiếu giao ghi <b>' + h(x.pgHien) + '</b></div>' : '';
+}
+/* Gắn ô chụp. chiDoc(x) lọc dòng đang chờ nhận; ve() vẽ lại màn sau khi điền. */
+function nhkPgNoi(id, D, khoa, chiDoc, ve) {
+  var o = document.getElementById(id), ok = document.getElementById(id + 'ok');
+  if (!o) return;
+  o.onchange = async function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    ok.style.color = '#027a48'; ok.textContent = 'Đang tải lên...';
+    try { D.scan = await vxUpAnh(f); D.moi = D.moi || {}; D.moi.scan = 1; }
+    catch (e) { ok.style.color = '#d92d20'; ok.textContent = 'Không tải được: ' + (e.message || e); return; }
+    if (/\.pdf$/i.test(D.scan)) { ok.innerHTML = 'Đã tải lên: <a href="' + h(D.scan) + '" target="_blank" style="display:inline-flex;align-items:center;min-height:44px;padding:0 8px">Xem ảnh</a>. Tệp PDF máy không đọc số, gõ tay như thường.'; return; }
+    ok.textContent = 'Đã tải lên. Máy đang đọc phiếu giao, bạn cứ đếm hàng...';
+    try {
+      var cho = D.lines.filter(chiDoc);
+      var r = await api('vagabond.doc_phieu_giao.doc', { anh: D.scan, mon: JSON.stringify(cho.map(function (x) {
+        return { khoa: x[khoa], ma: x.code, ten: x.nm, hang: x.hang || '', dvt: x.uom, con: x.ord != null ? x.ord : x.con, can: x.hc ? 1 : 0 };
+      })) });
+      /* Người dùng đã rời màn trong lúc máy đọc: không vẽ đè màn mới. */
+      if (!document.body.contains(o)) { nhkPgAp(cho, r, khoa); return; }
+      D.pgKq = nhkPgAp(cho, r, khoa);
+      ve();
+      toast(D.pgKq.dien ? 'Đã điền sẵn ' + D.pgKq.dien + ' món' : 'Máy đọc xong nhưng chưa điền số nào, gõ tay như thường.', 3500);
+    } catch (e2) { ok.innerHTML = 'Đã lưu ảnh: <a href="' + h(D.scan) + '" target="_blank" style="display:inline-flex;align-items:center;min-height:44px;padding:0 8px">Xem ảnh</a>. <span style="color:#92400e">' + h(errMsg(e2)) + '</span>'; }
+  };
+}
+
 var NHK_GOI_Y = 'Vòng <b>Đã đếm</b> chỉ để bạn đánh dấu món đã đếm xong. Hệ thống nhập theo ô <b>Số lượng thực nhận</b>: món không về thì bấm &minus; cho về 0.';
 function nhkNutDem(attr, i, ok) {
   return '<div class="rokw" ' + attr + '="' + i + '" role="button" tabindex="0" data-phim="1" aria-pressed="' + (ok ? 'true' : 'false') + '" aria-label="Đánh dấu đã đếm">' +
@@ -474,10 +559,10 @@ async function scrRecvDoc(name) {
          giữ nguyên cách cũ. */
       var tran = po ? Math.min(tren, po.con) : tren;
       return {
-        row: r.name, pr: docs[r.__pi].name, pi: r.__pi, code: r.item_code, nm: r.item_name || r.item_code,
+        row: r.name, pr: docs[r.__pi].name, pi: r.__pi, code: r.item_code, nm: r.item_name || r.item_code, hang: r.vgb_hang_mua || '',
         uom: r.uom || r.stock_uom || '', wh: r.warehouse, ord: tran,
         giao: shortDep(r.vgb_giao_cho || ''), dan: r.vgb_dan_ncc || '',
-        tren: tren, po: po, hc: hcan[r.item_code] || 0,
+        tren: tren, po: po, coDon: r.purchase_order_item ? 1 : 0, hc: hcan[r.item_code] || 0,
         /* v930: hàng cân không điền sẵn, kho cân rồi gõ số kí. */
         got: hcan[r.item_code] ? 0 : tran, sl: slf[r.item_code] || 0,
         hsd: hanLo[r.batch_no] || '',
@@ -507,6 +592,8 @@ async function scrRecvDoc(name) {
     if (q && String(q.value) !== String(x.got)) q.value = x.got;
     var lb = el.querySelector('.lb');
     if (lb) lb.innerHTML = nhkNhanSo(x, x.ord);
+    var wd = el.querySelector('[data-rdu]');
+    if (wd) wd.innerHTML = nhkDuHtml(x, x.ord);
     syncHdr();
   }
 
@@ -527,14 +614,14 @@ async function scrRecvDoc(name) {
     var L = dongBat();
     var keep = L.filter(function (x) { return (x.got || 0) > 0; });
     if (!keep.length) return toast('Chưa có món nào có số lượng, chưa nhập kho được');
-    var du = L.filter(function (x) { return (x.got || 0) > (x.ord || 0) + 0.0001; });
-    if (du.length) return toast('Nhà cung cấp giao dư ' + du.length + ' món so với số còn phải nhận. Chỉ nhập đúng số còn lại, phần dư báo Thu mua lên đơn bổ sung rồi nhập sau.', 7000);
     if (!await nhkHoiChuaDem(L)) return;
     var thieu = L.filter(function (x) { return (x.got || 0) < (x.ord || 0) - 0.0001; });
     var cacPhieu = [];
     keep.forEach(function (x) { if (cacPhieu.indexOf(x.pr) < 0) cacPhieu.push(x.pr); });
     var msg = 'Nhập kho ' + keep.length + ' món' + (nhieu ? ' vào ' + cacPhieu.length + ' phiếu (' + cacPhieu.join(', ') + ')' : '') + '.';
     if (thieu.length) msg += ' Có ' + thieu.length + ' món nhận thiếu hoặc không về, phần còn lại vẫn treo trên đơn mua hàng - vào tab "Còn phải nhận" để nhận đợt sau.';
+    var du = L.filter(function (x) { return (x.got || 0) > (x.ord || 0) + 0.0001; });
+    if (du.length) msg += ' Có ' + du.length + ' món giao dư: dư ít vào kho luôn, dư nhiều thì phần dư chờ Thu mua duyệt.';
     msg += ' Xác nhận xong là phiếu khoá lại, muốn sửa phải báo kế toán.';
     if (!await confirmSheet('Xác nhận nhập kho?', msg, 'Nhập kho')) return;
     busy(1);
@@ -547,6 +634,7 @@ async function scrRecvDoc(name) {
       busy(0);
       if (nhan.canh_bao_han && nhan.canh_bao_han.length) await confirmSheet('Đã nhận hàng - kiểm tra hạn dùng', nhan.canh_bao_han.join('\n'), 'Đã xem');
       if (nhan.thieu_gia && nhan.thieu_gia.length) toast('Có món chưa có giá: ' + nhan.thieu_gia.join(', ') + '. Báo kế toán bổ sung giá.', 7000);
+      await nhkBaoDu(nhan);
       rcv.tab = 'xong';
       toast('✓ Đã nhập kho ' + (goi.length > 1 ? goi.length + ' phiếu' : 'phiếu ' + goi[0].doc.name) + '. Phiếu nằm ở tab Đã nhập kho.');
       return back();
@@ -560,7 +648,8 @@ async function scrRecvDoc(name) {
       '<div class="kpb"><i id="rcvpb" style="width:' + (LB.length ? Math.round(okN * 100 / LB.length) : 0) + '%"></i></div></div>' +
       '<div class="kv"><span>Nhà cung cấp</span><b>' + h(doc.supplier_name || doc.supplier || '') + '</b></div>' +
       '<div class="kv"><span>' + (nhieu ? 'Chuyến này' : 'Số phiếu') + '</span><b>' + (nhieu ? docs.length + ' phiếu, xác nhận một lần' : h(name)) + '</b></div></div>';
-    body += '<div class="rcvh">Số điền sẵn là <b>số còn lại phải nhận</b>, không phải số đã đặt ban đầu. Đếm tới đâu sửa số tới đó. Không nhập quá số còn lại: nhà cung cấp giao dư thì báo thu mua lên đơn bổ sung. Bấm nút máy ảnh ở góc trên để quét mã từng món cho nhanh.<br>' + NHK_GOI_Y + '</div>';
+    body += nhkPgHtml('rcvA3', rcvD);
+    body += '<div class="rcvh">Số điền sẵn là <b>số còn lại phải nhận</b>, không phải số đã đặt ban đầu. Đếm tới đâu sửa số tới đó. Nhà cung cấp giao dư thì cứ gõ đúng số đếm được, phần dư nhiều sẽ chờ Thu mua duyệt. Bấm nút máy ảnh ở góc trên để quét mã từng món cho nhanh.<br>' + NHK_GOI_Y + '</div>';
     var chuaGiaN = tatItems.filter(function (rr) { return !((rr.rate || 0) > 0); }).length;
     if (chuaGiaN) body += '<div style="margin:10px 12px;padding:12px 14px;border-radius:14px;background:#fff6e5;color:#8a5b00;font-size:13px;line-height:1.5">Đơn này có ' + chuaGiaN + ' món chưa có đơn giá. Vẫn nhập kho được nhưng giá vốn ghi 0, nhớ báo kế toán bổ sung giá.</div>';
     body += L.map(function (x, i) {
@@ -579,7 +668,8 @@ async function scrRecvDoc(name) {
         '<div class="qr"><div class="stp"><button data-m="' + i + '">&minus;</button>' +
         '<input type="number" inputmode="decimal" step="any" data-q="' + i + '" value="' + x.got + '">' +
         '<button data-a="' + i + '">+</button></div>' +
-        '<div class="uml">' + h(x.uom) + '</div></div></div></div>' +
+        '<div class="uml">' + h(x.uom) + '</div></div></div></div>' + nhkPgDong(x) +
+        '<div data-rdu="' + i + '">' + nhkDuHtml(x, x.ord) + '</div>' +
         (x.batch ? '<div class="hw"><div class="hl">Hạn sử dụng' +
           (x.sl ? '<b class="hbd">chuẩn ' + x.sl + ' ngày</b>' : '') + '</div>' +
           '<input type="date" class="hin' + (x.dflt ? '' : ' ed') + '" data-h="' + i + '" value="' + h(x.hsd) + '">' +
@@ -594,10 +684,7 @@ async function scrRecvDoc(name) {
       '<div id="rcvA1ok" style="font-size:13px;color:#027a48;margin-top:4px"></div>' +
       '<div class="vxl">Ảnh hàng đã nhận (2)</div>' +
       '<input class="vxi" type="file" accept="image/*" id="rcvA2">' +
-      '<div id="rcvA2ok" style="font-size:13px;color:#027a48;margin-top:4px"></div>' +
-      '<div class="vxl">Bản scan hoặc ảnh biên bản giao nhận của NCC</div>' +
-      '<input class="vxi" type="file" accept="image/*,.pdf" id="rcvA3">' +
-      '<div id="rcvA3ok" style="font-size:13px;color:#027a48;margin-top:4px"></div></div>';
+      '<div id="rcvA2ok" style="font-size:13px;color:#027a48;margin-top:4px"></div></div>';
 
     var b = frame('Nhập kho', body, {
       action: '&#128247;', onAction: scanTick,
@@ -615,10 +702,10 @@ async function scrRecvDoc(name) {
       t = e.target.closest('[data-m]');
       if (t) { var j = parseInt(t.dataset.m, 10); L[j].got = Math.max(0, r3(L[j].got - 1)); L[j].ok = 1; return syncRow(j); }
       t = e.target.closest('[data-a]');
-      if (t) { var k = parseInt(t.dataset.a, 10); var v1 = r3(L[k].got + 1); if (v1 > L[k].ord + 0.0001) { v1 = L[k].ord; toast('Chỉ nhập được tối đa ' + num(L[k].ord) + ' ' + L[k].uom + ' vì đơn chỉ còn thiếu chừng đó. Hàng giao dư phải báo thu mua lên đơn bổ sung.', 5500); } L[k].got = v1; L[k].ok = 1; return syncRow(k); }
+      if (t) { var k = parseInt(t.dataset.a, 10); var v1 = r3(L[k].got + 1); if (!L[k].coDon && v1 > L[k].ord + 0.0001) { v1 = L[k].ord; toast('Chỉ nhập được tối đa ' + num(L[k].ord) + ' ' + L[k].uom + ' vì dòng này không có đơn mua. Hàng giao dư thì báo Thu mua lập đơn.', 5500); } L[k].got = v1; L[k].ok = 1; return syncRow(k); }
     };
     Array.prototype.forEach.call(b.querySelectorAll('[data-q]'), function (el) {
-      el.onchange = function () { var i = parseInt(el.dataset.q, 10); var v2 = Math.max(0, parseFloat(el.value) || 0); if (v2 > L[i].ord + 0.0001) { v2 = L[i].ord; toast('Chỉ nhập được tối đa ' + num(L[i].ord) + ' ' + L[i].uom + ' vì đơn chỉ còn thiếu chừng đó. Hàng giao dư phải báo thu mua lên đơn bổ sung.', 5500); } L[i].got = v2; L[i].ok = 1; syncRow(i); };
+      el.onchange = function () { var i = parseInt(el.dataset.q, 10); var v2 = Math.max(0, parseFloat(el.value) || 0); if (!L[i].coDon && v2 > L[i].ord + 0.0001) { v2 = L[i].ord; toast('Chỉ nhập được tối đa ' + num(L[i].ord) + ' ' + L[i].uom + ' vì dòng này không có đơn mua. Hàng giao dư thì báo Thu mua lập đơn.', 5500); } L[i].got = v2; L[i].ok = 1; syncRow(i); };
     });
     Array.prototype.forEach.call(b.querySelectorAll('[data-h]'), function (el) {
       el.onchange = function () {
@@ -650,7 +737,8 @@ async function scrRecvDoc(name) {
         } catch (e) { ok.style.color = '#d92d20'; ok.textContent = 'Không tải được: ' + (e.message || e); }
       };
     }
-    ganAnh('rcvA1', 'anh1'); ganAnh('rcvA2', 'anh2'); ganAnh('rcvA3', 'scan');
+    ganAnh('rcvA1', 'anh1'); ganAnh('rcvA2', 'anh2');
+    nhkPgNoi('rcvA3', rcvD, 'row', function (x) { return !rcvD.tat[x.pr]; }, draw);
   }
   draw();
 }
@@ -676,7 +764,7 @@ var RCV_TEP = [['anh1', 'custom_hinh_nhan_hang_1'], ['anh2', 'custom_hinh_nhan_h
 function rcvGoiPhieu(docs, keep, anh) {
   var theo = {};
   (keep || []).forEach(function (x) {
-    (theo[x.pr] = theo[x.pr] || []).push({ dong: x.row, sl: x.got, hsd: x.giu ? null : (x.hsd || ''), giu: x.giu || 0 });
+    (theo[x.pr] = theo[x.pr] || []).push({ dong: x.row, sl: x.got, hsd: x.giu ? null : (x.hsd || ''), giu: x.giu || 0, pg: x.pg || 0 });
   });
   var mot = (docs || []).length === 1, moi = anh.moi || {};
   return (docs || []).filter(function (d) { return theo[d.name]; }).map(function (d) {
@@ -716,13 +804,7 @@ function nhpNhac(x) {
   var ra = [];
   var du = (x.got || 0) - (x.con || 0);
   if (du > 0.0001) {
-    if (du <= (x.duCP || 0) + 0.0005) {
-      ra.push('<span style="color:#b45309">Nhận dư ' + num(du) + ' ' + h(x.uom) +
-        ', còn trong dung sai nên máy cho nhận và ghi lại vết.</span>');
-    } else {
-      ra.push('<span style="color:#b3261e">Nhận dư ' + num(du) + ' ' + h(x.uom) +
-        ', vượt mức cho phép ' + num(x.duCP || 0) + ' ' + h(x.uom) + '. Báo thu mua lên đơn bổ sung.</span>');
-    }
+    ra.push('<span style="color:#92400e">' + nhkCauDu({ got: x.got, uom: x.uom, duCP: x.duCP || 0 }, x.con) + '</span>');
   }
   if (x.batHsd && (x.got || 0) > 0.0001 && !x.hsd) {
     ra.push('<span style="color:#b45309">Chưa có hạn sử dụng. Vẫn nhận được; kiểm tra nhãn hàng và bổ sung khi biết.</span>');
@@ -837,7 +919,7 @@ async function scrNhpDon(don) {
       var r = await api('vagabond.nhan_hang.tao_phieu', {
         don: don,
         dong: JSON.stringify(gui.map(function (x) {
-          return { dong: x.dong, sl: x.got, hsd: (x.batch && x.hsd) ? x.hsd : '' };
+          return { dong: x.dong, sl: x.got, hsd: (x.batch && x.hsd) ? x.hsd : '', pg: x.pg || 0 };
         })),
         anh1: nhpD.anh1, anh2: nhpD.anh2, scan: nhpD.scan,
         vuong: nhkVuongGui(nhpD).vuong, vuong_ghi: nhkVuongGui(nhpD).vuong_ghi
@@ -852,6 +934,7 @@ async function scrNhpDon(don) {
       if (r.canh_bao_han && r.canh_bao_han.length) {
         await confirmSheet('Đã nhận hàng - kiểm tra hạn dùng', r.canh_bao_han.join('\n') + '\nPhiếu đã ghi sổ. Kiểm tra chất lượng thực tế trước khi sử dụng.', 'Đã xem');
       }
+      await nhkBaoDu(r);
       toast('✓ Đã nhận hàng đợt ' + r.dot + ', phiếu ' + r.phieu + '.' +
         (r.con_lai > 0.0001 ? ' Đơn còn nợ ' + num(r.con_lai) + ' đơn vị của ' + r.so_mon_con + ' món.' : ' Đơn đã nhận đủ.'), 6000);
       rcv.tab = r.con_lai > 0.0001 ? 'po' : 'xong';
@@ -896,8 +979,9 @@ async function scrNhpDon(don) {
         }).join('') + '</div>';
     }
 
-    body += '<div class="rcvh">Số điền sẵn là <b>số còn lại phải nhận</b>, không phải số đã đặt ban đầu. Đếm tới đâu sửa số tới đó. Nhà cung cấp giao dư trong <b>' +
-      num(d.dung_sai_thua || 0) + '%</b> thì máy cho nhận và ghi lại vết; dư nhiều hơn thì báo thu mua lên đơn bổ sung.<br>' + NHK_GOI_Y + '</div>';
+    body += nhkPgHtml('nhpA3', nhpD);
+    body += '<div class="rcvh">Số điền sẵn là <b>số còn lại phải nhận</b>, không phải số đã đặt ban đầu. Đếm tới đâu sửa số tới đó. Nhà cung cấp giao dư thì cứ gõ đúng số đếm được: dư trong <b>' +
+      num(d.dung_sai_thua || 0) + '%</b> vào kho luôn, dư nhiều hơn thì phần dư chờ Thu mua duyệt.<br>' + NHK_GOI_Y + '</div>';
 
     body += '<div class="sec">Đợt ' + d.dot_toi + ' · ' + conL.length + ' món còn phải nhận</div>';
     body += L.map(function (x, i) {
@@ -926,7 +1010,7 @@ async function scrNhpDon(don) {
           (x.hsdMin ? '<b class="hbd">tối thiểu ' + x.hsdMin + ' ngày</b>' : '') + '</div>' +
           '<input type="date" class="hin' + (x.dflt ? '' : ' ed') + '" data-nh="' + i + '" value="' + h(x.hsd) + '">' +
           '<div class="hn' + (x.dflt ? '' : ' ed') + '" data-nhn="' + i + '">' + hsdNote(x) + '</div></div>' : '') +
-        '<div data-nwn="' + i + '">' + nhpNhac(x) + '</div>' +
+        nhkPgDong(x) + '<div data-nwn="' + i + '">' + nhpNhac(x) + '</div>' +
         '</div>';
     }).join('');
 
@@ -937,10 +1021,7 @@ async function scrNhpDon(don) {
       '<div id="nhpA1ok" style="font-size:13px;color:#027a48;margin-top:4px"></div>' +
       '<div class="vxl">Ảnh hàng đã nhận (2)</div>' +
       '<input class="vxi" type="file" accept="image/*" id="nhpA2">' +
-      '<div id="nhpA2ok" style="font-size:13px;color:#027a48;margin-top:4px"></div>' +
-      '<div class="vxl">Bản scan hoặc ảnh biên bản giao nhận của NCC</div>' +
-      '<input class="vxi" type="file" accept="image/*,.pdf" id="nhpA3">' +
-      '<div id="nhpA3ok" style="font-size:13px;color:#027a48;margin-top:4px"></div></div>';
+      '<div id="nhpA2ok" style="font-size:13px;color:#027a48;margin-top:4px"></div></div>';
 
     body += '<div class="card" style="padding:12px"><button class="btn" id="nhpDong" style="background:#fff;color:#b3261e;border:1px solid #fecaca;margin:0">Nhà cung cấp không giao nữa · đóng phần còn lại</button>' +
       '<div style="font-size:11.5px;color:#98a2b3;margin-top:8px;line-height:1.55">Đóng thì đơn không hiện ở tab Còn phải nhận nữa. Số đã đặt giữ nguyên, không xoá dòng nào, mở lại được bất cứ lúc nào.</div></div>';
@@ -956,14 +1037,12 @@ async function scrNhpDon(don) {
       t = e.target.closest('[data-na]');
       if (t) {
         var k = parseInt(t.dataset.na, 10), v = nhpSo(L[k].got + 1);
-        if (v > L[k].con + 0.0001) { v = L[k].con; toast('Chỉ nhận được tối đa ' + num(L[k].con) + ' ' + L[k].uom + ' vì đơn chỉ còn thiếu chừng đó. Giao dư thì báo thu mua lên đơn bổ sung.', 5500); }
         L[k].got = v; L[k].ok = 1; return syncRow(k);
       }
     };
     Array.prototype.forEach.call(b.querySelectorAll('[data-nq]'), function (el) {
       el.onchange = function () {
         var i = parseInt(el.dataset.nq, 10), v = Math.max(0, parseFloat(el.value) || 0);
-        if (v > L[i].con + 0.0001) { v = L[i].con; toast('Chỉ nhận được tối đa ' + num(L[i].con) + ' ' + L[i].uom + ' vì đơn chỉ còn thiếu chừng đó. Giao dư thì báo thu mua lên đơn bổ sung.', 5500); }
         L[i].got = v; L[i].ok = 1; syncRow(i);
       };
     });
@@ -996,7 +1075,8 @@ async function scrNhpDon(don) {
         } catch (e) { ok.style.color = '#d92d20'; ok.textContent = 'Không tải được: ' + (e.message || e); }
       };
     }
-    ganAnh('nhpA1', 'anh1'); ganAnh('nhpA2', 'anh2'); ganAnh('nhpA3', 'scan');
+    ganAnh('nhpA1', 'anh1'); ganAnh('nhpA2', 'anh2');
+    nhkPgNoi('nhpA3', nhpD, 'dong', function (x) { return x.con > 0.0001; }, draw);
   }
   draw();
 }
