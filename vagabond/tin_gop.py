@@ -81,7 +81,7 @@ LOAI_CUA_MA = {
 	"bep_thieu_nvl_ngay_mai": "v9",
 	"bep_ke_hoach_sx": "v10", "bep_lenh_chua_xong": "v10", "bep_chua_chot_ke_hoach": "v10", "bep_chua_ghi_nhan": "v10",
 	"bep_kiem_ke_sang": "v11", "kho_ycdc_treo": "v11", "kho_chuyen_nvl_may_soan": "v11", "kho_chuyen_nvl_chua_soan": "v11",
-	"kho_ycmh_may_soan": "v11", "kho_bao_tri_sang": "v11", "kho_lo_sap_het_han": "v11", "kho_ton_duoi_muc": "v11", "kho_ton_am": "v11",
+	"kho_bao_tri_sang": "v11", "kho_lo_sap_het_han": "v11", "kho_ton_duoi_muc": "v11", "kho_ton_am": "v11",
 	"kho_nhap_cho_kiem": "v12", "kho_chuyen_chua_nhan": "v12", "kho_ycdc_moi": "v12", "kho_huy_cho_ghi_so": "v12",
 	"bgd_kiem_ke_qua_han": "v13", "kho_kiem_ke_cho_duyet": "v13", "kho_kiem_ke_qua_han": "v13",
 	"tm_yeu_cau_mua": "v14", "tm_don_mua_tre_hen": "v14", "tm_hang_ve_chua_hoa_don": "v14", "tm_gom_mua": "v14",

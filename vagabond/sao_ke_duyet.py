@@ -441,12 +441,9 @@ def _ghi_tra_truoc(giao_dich, khach, anh, phieu_hd):
 			_tien_vn(that), _tien_vn(tien), g.name))
 
 	if p:
-		p.da_thu = flt(p.da_thu) + tien
-		p.ma_giao_dich = (g.reference_number or "").strip() or g.name
-		p.ngay_thu = g.date
-		p.trang_thai = thd.TT_DA_THU if flt(p.da_thu) >= flt(p.so_tien) - 1 else thd.TT_CHO
-		p.flags.ignore_permissions = True
-		p.save(ignore_permissions=True)
+		# v1019: phiếu thanh toán đã được cộng tiền lúc ghi sổ phiếu nạp (khi_ghi_so_phieu_nap, một nguồn
+		# cho cả phiếu nạp từ sao kê lẫn phiếu nạp đơn event kế toán ghi sổ sau). Đọc lại bản đã cộng.
+		p = frappe.get_doc(thd.DT, p.name)
 		if p.hop_dong and frappe.db.exists("Hop Dong Ban Hang", p.hop_dong):
 			frappe.get_doc("Hop Dong Ban Hang", p.hop_dong).add_comment("Comment", "Kế toán ghi nhận %s đ của phiếu %s, phiếu nạp %s." % (
 				_tien_vn(tien), p.name, pe.name))
@@ -454,6 +451,36 @@ def _ghi_tra_truoc(giao_dich, khach, anh, phieu_hd):
 	return {"ok": 1, "ma": pe.name,
 		"loi_nhan": "Đã ghi sổ phiếu nạp trả trước %s cho khách %s, %s đ, và gắn dòng sao kê.%s" % (
 			pe.name, khach, _tien_vn(tien), (" Phiếu %s chuyển %s." % (p.name, thd.NHAN_TT.get(p.trang_thai, p.trang_thai))) if p else "")}
+
+
+def da_thu_sau_ghi(da_thu, tien, so_tien, tt_cu, tt_cho, tt_da_thu):
+	"""Phép thuần: số đã thu và trạng thái phiếu thanh toán hợp đồng sau khi ghi sổ phiếu nạp `tien`.
+	Phiếu đã huỷ giữ trạng thái huỷ (tiền vẫn cộng để kế toán thấy khoản lệch)."""
+	moi = flt(da_thu) + flt(tien)
+	if tt_cu not in (tt_cho, tt_da_thu):
+		return moi, tt_cu
+	return moi, (tt_da_thu if moi >= flt(so_tien) - 1 else tt_cho)
+
+
+def khi_ghi_so_phieu_nap(doc, method=None):
+	"""Payment Entry on_submit: phiếu nạp gắn phiếu thanh toán hợp đồng (từ sao kê, hoặc phiếu nạp đơn
+	event kế toán ghi sổ) thì cộng đúng số tiền vào phiếu đó, dưới khoá phiếu. Bản sửa (Amend) trên Desk
+	không cộng, cùng luật với khi_huy_phieu_nap để huỷ và ghi luôn đối xứng."""
+	ma = doc.get(O_PHIEU_HD)
+	if not ma or doc.get("amended_from"):
+		return
+	from vagabond import thu_hop_dong as thd
+	if not frappe.db.get_value(thd.DT, ma, "name", for_update=True):
+		return
+	p = frappe.get_doc(thd.DT, ma)
+	tien = flt(doc.paid_amount)
+	p.da_thu, p.trang_thai = da_thu_sau_ghi(p.da_thu, tien, p.so_tien, p.trang_thai, thd.TT_CHO, thd.TT_DA_THU)
+	p.ma_giao_dich = (doc.reference_no or "").strip() or doc.name
+	p.ngay_thu = doc.posting_date
+	p.flags.ignore_permissions = True
+	p.save(ignore_permissions=True)
+	p.add_comment("Comment", "Ghi sổ phiếu nạp %s: cộng %s đ, phiếu đã thu %s đ, %s." % (
+		doc.name, _tien_vn(tien), _tien_vn(p.da_thu), thd.NHAN_TT.get(p.trang_thai, p.trang_thai)))
 
 
 def da_thu_sau_huy(da_thu, tien, so_tien, tt_cu, tt_cho, tt_da_thu):

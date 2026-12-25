@@ -185,6 +185,13 @@
   Bánh nhập kho không phải kho bếp (Kho Sales, kho điểm bán) thì dòng bao bì của lệnh và phiếu hoàn
   tất lấy từ chính kho đó; bánh nhập kho bếp thì giữ như cũ. Bao bì vẫn nằm trong công thức (QT-32).
   Một nguồn: `bao_bi_sx.kho_bao_bi`; ca chốt `thu_bao_bi_sx_1015` (khung và bench).
+- **QT-47. Đơn event thu tiền bằng mọi cách trả; việc giữa các bộ phận nằm trên đơn, Zalo chỉ báo.** Anh Việt
+  chốt 24/12/2026, v1025: "Làm luôn cả tiền. không chỉ chuyển khoản qua QR"; "Gửi vào nhóm là chỉ để thông báo
+  thôi". Tiền đơn đi qua đường có sẵn: Đề nghị thanh toán (phiếu thanh toán hợp đồng, QR), Ghi khách đã trả
+  (phiếu nạp trả trước gắn đơn: tiền mặt, quẹt thẻ, ảnh chuyển khoản), Sao kê chưa có chứng từ. Tiền chỉ cộng
+  vào đơn khi kế toán ghi sổ (`sao_ke_duyet.khi_ghi_so_phieu_nap`, một nguồn cho mọi phiếu nạp gắn phiếu thanh
+  toán). Không thu vượt giá gói, không qua tài khoản cá nhân Giám đốc. Bánh công ty làm nhỏ từ bánh bán lẻ lên
+  bằng "Làm từ món có sẵn" trên đơn event, không tạo mã mới. Ca chốt: `thu_don_event_1019` (khung, bench).
 
   - Áp cho tự nhận ca trống, nhận ca đồng nghiệp nhường và người phụ trách chọn người.
     Điều còn giữ: hôm đó người nhận chưa có ca và không nghỉ (`tu_lo_lich.ly_do_khong_nhan`).
@@ -197,6 +204,24 @@
   24/12/2026, v1025. Màn Rà hồ sơ và Lô chi so món đó với giá lần mua trước (ưu tiên cùng nhà cung cấp, trong
   365 ngày); chỉ Cần xem khi tăng từ 10% và chênh từ ngưỡng tiền, hoặc chưa từng mua. Dòng đánh dấu hàng tặng mà
   hoá đơn tính tiền vẫn là Cần xem. Một nguồn: `lo_chi.kiem_nhap`; ca chốt `thu_ra_app_976`.
+- **QT-46. Thu mua chủ động trữ hàng, bếp không phải đặt.** Anh Việt chốt 24/12/2026 (v1035).
+  - Tồn tối thiểu của nguyên liệu ở Kho tổng tính ở MỘT nơi, `ton_toi_thieu.tinh`: lượng Kho tổng xuất một ngày x
+    (số ngày nhà cung cấp giao + số ngày dự phòng). Không đọc định mức công thức. Hàng tươi
+    không trữ quá nửa hạn sử dụng khai trên món, tính ở lúc hàng về. Mã theo hãng cộng về mã chung.
+  - Dưới mức thì phiếu yêu cầu mua mang dấu Máy soạn vào thẳng Gom yêu cầu mua. Hệ thống KHÔNG tự lập đơn mua:
+    chỉ Thu mua bấm Chốt đơn mới có đơn.
+  - Trần tiền tồn Kho tổng đặt trong Cài đặt tự động hoá, không ghi số trong mã. Vượt trần thì hoãn món chưa gấp,
+    món sẽ hết trước khi hàng về vẫn mua.
+  - Kho tổng còn đủ thì lúc gửi yêu cầu mua, đề nghị xin chuyển kho thay cho mua.
+  - Chỉ một màn cho yêu cầu mua: Gom yêu cầu mua. Tính năng thay việc cũ thì bỏ luôn đường cũ.
+  - Ca chốt: `thu_ton_toi_thieu_1019` (khung và bench).
+
+- **QT-45. Máy làm thay việc lặp ở luồng thanh toán, nhưng giám đốc vẫn là người bấm duyệt.** Anh Việt chọn
+  24/12/2026 ("Ba việc, anh vẫn bấm duyệt"), v1035. (1) Hồ sơ giám đốc đã duyệt mà thiếu uỷ nhiệm chi: đính xong
+  thì hệ thống thử tự ghi nhận, giữ nguyên mọi điều kiện của v727 (`tu_ghi_nhan_app.py`); chưa duyệt thì không bao
+  giờ ghi sổ. (2) Mỗi ngày một tin gộp 17:00 thay cho mỗi hồ sơ một tin; riêng đổi tài khoản nhận sau duyệt vẫn báo
+  ngay. (3) Dòng đơn mua 0 đ điền giá tạm theo lần mua trước (`gia_don_mua.py`); người lập để lại 0 thì giữ 0.
+  Không tự duyệt hồ sơ, kể cả hồ sơ nhỏ. Ca chốt: `thu_may_lam_thay_1035` (khung và bench).
 
 - **Phí giao thu của khách trên đơn Pancake đọc ở một hàm** `gia_pancake.phi_thu_khach` (v1010).
   Đơn đánh dấu miễn phí giao thì bằng 0 dù ô phí giao còn số. Ca chốt: `thu_the_pancake_1004`.

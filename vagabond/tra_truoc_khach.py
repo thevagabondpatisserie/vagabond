@@ -1042,7 +1042,7 @@ def _tra_phieu_cu(dt, cu, khach, tien, nguon):
 
 
 @frappe.whitelist()
-def tao_phieu_nap(khach, so_tien, nguon, anh=None, ghi_chu="", quay="", ma_giao_dich="", ma_lan=""):
+def tao_phieu_nap(khach, so_tien, nguon, anh=None, ghi_chu="", quay="", ma_giao_dich="", ma_lan="", don_event=""):
 	"""Lập phiếu nạp số dư trả trước, ở trạng thái CHỜ KẾ TOÁN GHI SỔ.
 
 	Thu ngân, Sales lập; kế toán đối chiếu tiền về rồi ghi sổ. Phiếu còn chờ
@@ -1054,6 +1054,10 @@ def tao_phieu_nap(khach, so_tien, nguon, anh=None, ghi_chu="", quay="", ma_giao_
 	cũ, không lập phiếu thứ hai làm số dư tạm nhân đôi. Khoá có tên theo mã
 	lần giữ từ lúc tra tới sau commit, hai lần bấm sát nhau cũng chỉ ra một
 	phiếu (cùng nếp `doi_soat_vendor`).
+
+	v1019 (anh Việt 24/12: đơn event thu được bằng mọi cách trả): `don_event` là đơn khách trả cho.
+	Phiếu nạp gắn phiếu thanh toán của đơn (vgb_phieu_thu_hd); kế toán ghi sổ thì phiếu đó cộng tiền
+	(sao_ke_duyet.khi_ghi_so_phieu_nap), huỷ thì trừ lại. Hoá đơn của đơn cấn đúng khoản này.
 	"""
 	_quyen()
 	ma_lan = chuoi(ma_lan).lower()
@@ -1071,12 +1075,12 @@ def tao_phieu_nap(khach, so_tien, nguon, anh=None, ghi_chu="", quay="", ma_giao_
 		dt, cu = _phieu_theo_ma_lan(ma_lan)
 		if cu:
 			return _tra_phieu_cu(dt, cu, chuoi(khach), tron(so_tien), nguon)
-		return _lap_phieu_nap(khach, so_tien, nguon, anh, ghi_chu, quay, ma_giao_dich, ma_lan)
+		return _lap_phieu_nap(khach, so_tien, nguon, anh, ghi_chu, quay, ma_giao_dich, ma_lan, chuoi(don_event))
 	finally:
 		frappe.db.sql("select release_lock(%s)", (khoa,))
 
 
-def _lap_phieu_nap(khach, so_tien, nguon, anh, ghi_chu, quay, ma_giao_dich, ma_lan):
+def _lap_phieu_nap(khach, so_tien, nguon, anh, ghi_chu, quay, ma_giao_dich, ma_lan, don_event=""):
 	khach = chuoi(khach)
 	if not khach or not frappe.db.exists("Customer", khach):
 		frappe.throw("Chọn khách nạp tiền.")
@@ -1091,6 +1095,14 @@ def _lap_phieu_nap(khach, so_tien, nguon, anh, ghi_chu, quay, ma_giao_dich, ma_l
 		frappe.throw(loi, title="Chưa lập phiếu nạp")
 	ng = nguon_theo_ma(nguon)
 	tien = tron(so_tien)
+	phieu_hd = None
+	if don_event:
+		if ng["ma"] == "gd_thu_ho":
+			frappe.throw("Tiền đơn event thu về tài khoản công ty, tiền mặt hoặc quẹt thẻ, không qua tài khoản cá nhân Giám đốc.",
+				title="Chưa lập phiếu nạp")
+		from vagabond import don_event as dev
+
+		phieu_hd = dev.phieu_cho_tien(don_event, khach, tien)
 	cty = _cong_ty()
 	ngay = nowdate()
 	dien_giai = ("Khách %s nạp số dư trả trước %s đ, %s.%s" % (
@@ -1155,6 +1167,10 @@ def _lap_phieu_nap(khach, so_tien, nguon, anh, ghi_chu, quay, ma_giao_dich, ma_l
 		pe.set(CO, 1)
 		pe.set(O_NGUON, ng["ma"])
 		pe.set(O_MA_LAN, ma_lan)
+		if phieu_hd:
+			from vagabond.sao_ke_duyet import O_PHIEU_HD
+
+			pe.set(O_PHIEU_HD, phieu_hd)
 		if ng["can_quay"]:
 			pe.vgb_quay = chuoi(quay).upper()
 		pe.remarks = dien_giai

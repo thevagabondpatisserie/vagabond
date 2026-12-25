@@ -941,7 +941,7 @@ Mỗi thẻ là một việc máy soạn sẵn rồi đưa vào Việc cần là
 
 **Lưu ý**
 - Số đếm (kiểm kê, bánh làm ra, tiền két) máy để trống cho người nhập. Số đặt, số chuyển máy điền sẵn, người sửa.
-- Yêu cầu mua khi hàng sắp hết không cần khai hạn mức: máy đọc lượng dùng 14 ngày qua. Số ngày sửa ở [[Sửa giờ, hạn]].
+- Giữ tồn tối thiểu Kho tổng không cần khai hạn mức từng món. Số ngày dự phòng, số ngày mua đủ dùng và Trần tiền tồn Kho tổng sửa ở [[Sửa giờ, hạn]]; để trống trần là không giới hạn.
 - Trên máy tính: Cài đặt lõi, tab Tự động hoá.
 
 ## Các việc máy soạn sẵn và giờ quá hạn
@@ -960,7 +960,7 @@ Giờ trong bảng là mặc định, sửa ở [[Sửa giờ, hạn]].
 | Kho | Chuyển nguyên liệu cho kế hoạch | 00:15 gửi phiếu chuyển từ Kho tổng 307 phần kho bếp còn thiếu | 05:00 chưa chuyển: nhắn nhóm Kho |
 | Kho | Đếm hôm nay | 07:30 chia 10 món mỗi kho bếp | Như cũ |
 | Kho | Duyệt, ghi sổ phiếu kiểm kê | Việc Phiếu kiểm kê chờ chốt sổ cho quản lý kho | 24 giờ nhắn nhóm Kho, 48 giờ nhắn Ban giám đốc |
-| Kho | Yêu cầu mua khi hàng sắp hết | 06:00 soạn nháp yêu cầu mua cho món còn đủ dùng dưới 3 ngày | 10:00 còn nháp: nhắn nhóm Kho |
+| Thu mua | Giữ tồn tối thiểu Kho tổng | 06:00 món dưới tồn tối thiểu vào thẳng Gom yêu cầu mua | Theo giờ của việc Gom yêu cầu mua |
 | Thu mua | Gom yêu cầu mua thành đơn mua | 09:00 việc Gom yêu cầu mua cho thu mua | 15:00 còn yêu cầu: nhắn nhóm Thu mua |
 | Bán hàng | Yêu cầu sản xuất cho bánh đang thiếu | 17:00 việc Bánh thiếu ngày mai cho Sales | 21:00 còn thiếu: nhắn nhóm Bán hàng |
 | Quầy | Chốt ca | Luôn chạy | Lệch từ 50.000 đ nhắn Ban giám đốc |
