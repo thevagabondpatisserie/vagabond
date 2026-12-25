@@ -123,7 +123,8 @@ def _thau_chi():
 	cty = cong_ty()
 	hom = getdate(today())
 	tc_, vay = _tk(cty, "11213", "Asset", "Bank"), _tk(cty, "3411", "Liability")
-	chinh, cp = _tk(cty, "1121", "Asset", "Bank"), _tk(cty, "6427", "Expense")
+	# "_tk" nối số ngẫu nhiên vào đầu số: ghi đủ 11211, kẻo "1121" + "3..." thành tài khoản thấu chi.
+	chinh, cp = _tk(cty, "11211", "Asset", "Bank"), _tk(cty, "6427", "Expense")
 	doc = lambda: (B.no_rong_thau_chi(), B.chi_thau_chi_ngoai_sao_ke(hom, hom, []))
 	dau = doc()[0]
 	for nhan, no, co, tien, d_no, d_chi in (
