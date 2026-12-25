@@ -197,6 +197,17 @@
   24/12/2026, v1025. Màn Rà hồ sơ và Lô chi so món đó với giá lần mua trước (ưu tiên cùng nhà cung cấp, trong
   365 ngày); chỉ Cần xem khi tăng từ 10% và chênh từ ngưỡng tiền, hoặc chưa từng mua. Dòng đánh dấu hàng tặng mà
   hoá đơn tính tiền vẫn là Cần xem. Một nguồn: `lo_chi.kiem_nhap`; ca chốt `thu_ra_app_976`.
+- **QT-45. Thu mua chủ động trữ hàng, bếp không phải đặt.** Anh Việt chốt 24/12/2026 (v1035).
+  - Tồn tối thiểu của nguyên liệu ở Kho tổng tính ở MỘT nơi, `ton_toi_thieu.tinh`: lượng Kho tổng xuất một ngày x
+    (số ngày nhà cung cấp giao + số ngày dự phòng). Không đọc định mức công thức. Hàng tươi
+    không trữ quá nửa hạn sử dụng khai trên món, tính ở lúc hàng về. Mã theo hãng cộng về mã chung.
+  - Dưới mức thì phiếu yêu cầu mua mang dấu Máy soạn vào thẳng Gom yêu cầu mua. Hệ thống KHÔNG tự lập đơn mua:
+    chỉ Thu mua bấm Chốt đơn mới có đơn.
+  - Trần tiền tồn Kho tổng đặt trong Cài đặt tự động hoá, không ghi số trong mã. Vượt trần thì hoãn món chưa gấp,
+    món sẽ hết trước khi hàng về vẫn mua.
+  - Kho tổng còn đủ thì lúc gửi yêu cầu mua, đề nghị xin chuyển kho thay cho mua.
+  - Chỉ một màn cho yêu cầu mua: Gom yêu cầu mua. Tính năng thay việc cũ thì bỏ luôn đường cũ.
+  - Ca chốt: `thu_ton_toi_thieu_1019` (khung và bench).
 
 - **QT-45. Máy làm thay việc lặp ở luồng thanh toán, nhưng giám đốc vẫn là người bấm duyệt.** Anh Việt chọn
   24/12/2026 ("Ba việc, anh vẫn bấm duyệt"), v1035. (1) Hồ sơ giám đốc đã duyệt mà thiếu uỷ nhiệm chi: đính xong

@@ -441,6 +441,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_hang_duoc_mua_1017,
 	# v1026 máy tự xin Kho tổng chuyển nguyên liệu kho bếp còn thiếu (anh Việt 24/12/2026).
 	thu_nguyen_lieu_ke_hoach_1026,
+	# v1035 tồn tối thiểu, trần tiền, từ chối trong Gom, xin mua thành chuyển kho (anh Việt 24/12/2026).
+	thu_ton_toi_thieu_1019,
 	# v994 thống nhất tên, bếp, kho mặc định mã bán thành phẩm (anh Việt 23/12/2026).
 	thu_ten_btp_994,
 	# v1009 Quầy D1, bếp và kho mặc định thành phẩm, chặn Kho tổng 307 (anh Việt 24/12/2026).

@@ -12,6 +12,19 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1036
+- Tồn tối thiểu: hệ thống soạn sẵn hàng Kho tổng cần mua
+- Từ chối yêu cầu mua, trả lại món từ chối nhầm
+- Gom yêu cầu mua thành đơn mua
+- Tạo phiếu yêu cầu mua hàng
+- Cài đặt tự động hoá: việc máy soạn sẵn
+Mới: Nguyên liệu ở Kho tổng xuống dưới tồn tối thiểu thì mỗi sáng tự vào Gom yêu cầu mua, Thu mua chỉ xem số rồi Chốt đơn. | Tồn tối thiểu: hệ thống soạn sẵn hàng Kho tổng cần mua
+Mới: Đầu màn Gom yêu cầu mua có giá trị nguyên liệu ở Kho tổng so với trần tiền. Vượt trần thì hoãn món chưa gấp. | Tồn tối thiểu: hệ thống soạn sẵn hàng Kho tổng cần mua
+Mới: Màn Duyệt yêu cầu mua gộp vào Gom yêu cầu mua. Chốt đơn là duyệt, từ chối kèm lý do ngay tại món. | Từ chối yêu cầu mua, trả lại món từ chối nhầm
+Mới: Xin mua món Kho tổng còn đủ thì hệ thống đề nghị xin chuyển kho, không phải chờ mua. | Tạo phiếu yêu cầu mua hàng
+Việc Kế toán / Thu mua: Mỗi sáng mở Gom yêu cầu mua, chốt món có chip Dưới tồn tối thiểu. Không mua thì bấm Từ chối, chọn lý do. | Tồn tối thiểu: hệ thống soạn sẵn hàng Kho tổng cần mua
+Việc Bếp / Kho: Món hay dùng không cần xin mua nữa. Chỉ xin món ít dùng hoặc cần nhiều hơn mọi khi. | Tạo phiếu yêu cầu mua hàng
+
 ## v1035
 - Chuyển tiền trước, giám đốc duyệt sau: máy tự ghi nhận đã thanh toán
 - Tin Zalo hồ sơ thanh toán tới đúng người

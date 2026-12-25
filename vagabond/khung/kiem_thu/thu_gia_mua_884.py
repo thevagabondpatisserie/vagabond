@@ -246,9 +246,9 @@ def _vai_thu_mua():
 	la("một tập, thêm AP Officer của luồng chi", V.VAI_THU_MUA, set(Q.VAI_LAM_THU_MUA) | {"AP Officer"})
 	dung("người làm thu mua đều vào được phân hệ Thu mua", set(Q.VAI_LAM_THU_MUA) <= Q.QUYEN_THU_MUA)
 	dat = {"Bộ phận đặt hàng"}
-	for loai in ("ycmh", "don_mua", "de_nghi_chi", "ho_so_tt", "gom_mua", "du_chi", "hoa_don_thu", "nhap_kho", "ycmh_nhap"):
+	for loai in ("don_mua", "de_nghi_chi", "ho_so_tt", "gom_mua", "du_chi", "hoa_don_thu", "nhap_kho"):
 		dung("Bộ phận đặt hàng không thấy %s" % loai, not V.thay_duoc(loai, dat))
-	for loai in ("ycmh", "don_mua", "gom_mua", "de_nghi_chi", "ho_so_tt", "du_chi", "hoa_don_thu", "nhap_kho", "ycmh_nhap"):
+	for loai in ("don_mua", "gom_mua", "de_nghi_chi", "ho_so_tt", "du_chi", "hoa_don_thu", "nhap_kho"):
 		dung("vai Thu mua thấy %s" % loai, V.thay_duoc(loai, {"Thu mua"}))
 	la("tên vai của người chỉ có Thu mua", V._ten_vai({"Thu mua"}), "Thu mua")
 	la("người giữ kho có Bộ phận đặt hàng là Kho và bếp", V._ten_vai({"Stock User", "Bộ phận đặt hàng"}), "Kho và bếp")

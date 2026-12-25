@@ -392,8 +392,6 @@ TIN = {
 		"00:15 (sửa được): máy gửi phiếu chuyển nguyên liệu từ Kho tổng 307 sang kho bếp.", "viec", "kho"),
 	"kho_chuyen_nvl_chua_soan": ("Kho", "Phiếu chuyển nguyên liệu quá giờ chưa soạn",
 		"Quá 05:00 (sửa được) phiếu chuyển nguyên liệu máy gửi hôm nay chưa chuyển hàng.", "viec", "kho"),
-	"kho_ycmh_may_soan": ("Kho", "Yêu cầu mua máy soạn cho hàng sắp hết",
-		"06:00 (sửa được): món còn đủ dùng dưới 3 ngày, máy soạn nháp yêu cầu mua; 10:00 còn nháp thì nhắc.", "viec", "kho"),
 	"kho_lo_sap_het_han": ("Kho", "Lô sắp hết hạn trong 3 ngày (07:00)",
 		"07:00 mỗi sáng, một tin mỗi kho: lô còn tồn mà hết hạn trong 3 ngày.", "viec", "kho"),
 	"kho_ton_duoi_muc": ("Kho", "Tồn kho dưới mức tối thiểu (07:00)",

@@ -49,7 +49,7 @@ var DONG = [
   dong('APPTT', '📁', 'Tạo APP - Hồ sơ thanh toán', 'Lập hồ sơ trả tiền', 0),
   dong('BT', '🧮', 'Bút toán tay', 'Ghi bút toán tổng hợp', 0),
   dong('TS', '🏠', 'Tài sản và công cụ dụng cụ', 'Phân bổ hàng tháng', 0),
-  dong('DUYETYC', '✅', 'Duyệt yêu cầu mua', 'Duyệt từng dòng', 0),
+  dong('GOMMUA', '✅', 'Gom yêu cầu mua', 'Chốt đơn', 0),
   dong('PO', '🧾', 'Đơn mua hàng', 'Đơn đã gửi nhà cung cấp', 0),
   dong('NCC', '🏭', 'Danh mục nhà cung cấp', 'Hồ sơ nhà cung cấp', 0),
   dong('BGIA', '💰', 'Bảng giá mua', 'Giá mua theo đơn vị mua', 0),
@@ -442,12 +442,12 @@ function go(m, chu) {
   });
 
   await ca('ghim tro tim man nguoi nay khong con quyen xem thi bi bo im lang', async function () {
-    /* Chi Dung ghim o Duyet yeu cau mua, sau do bi rut quyen thu mua. Lan mo
+    /* Chi Dung ghim o Gom yeu cau mua, sau do bi rut quyen thu mua. Lan mo
        app sau, o do khong con trong VGB_HUB. Neu cu ve thi ra mot o trong bam
        vao khong co gi, hoac vo. */
-    var m = dungTrangChu(['DUYETYC', 'khong-ton-tai', 'POS']);
+    var m = dungTrangChu(['GOMMUA', 'khong-ton-tai', 'POS']);
     m.g.vgbGomNhom();
-    delete m.g.VGB_HUB.DUYETYC;
+    delete m.g.VGB_HUB.GOMMUA;
     /* Danh ba quyen DA biet. Tu vong 2 cua #426, chua biet danh ba thi KHONG
        loc - mat mang khong phai la mat quyen (ca #426-R2F2b chot cho do). */
     m.g.VGB_KHUNG_CO = {};

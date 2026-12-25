@@ -62,7 +62,7 @@ def _the_gioi(hai_nha):
 def _chot(w):
 	# Món chưa có đơn mua nào nên màn xếp vào nhóm "Chưa có nhà cung cấp" (ncc rỗng).
 	r = gom_mua.chot("", json.dumps([{"ma": w.mon, "sl": 4000, "ten": X, "ncc": w.a},
-		{"ma": w.mon, "sl": 2000, "ten": Y, "ncc": w.b}]), w.a)
+		{"ma": w.mon, "sl": 2000, "ten": Y, "ncc": w.b}]), w.a, cho={d["ten"]: d["xin"] for d in gom_mua.dong_cho_gom([w.mon])})
 	don = [frappe.get_doc("Purchase Order", t) for t in r["cac_don"]]
 	nen._DA_TAO.extend(("Purchase Order", d.name) for d in don)
 	la("các đơn đã xác nhận (%s)" % r["ghi_chu"], [d.docstatus for d in don], [1] * len(don))
