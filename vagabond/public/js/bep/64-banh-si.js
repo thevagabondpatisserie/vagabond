@@ -1016,7 +1016,7 @@ function gsVe() {
   var tim = document.getElementById('gsTim');
   if (tim) tim.oninput = function () {
     GS.tim = tim.value; clearTimeout(GS.tre);
-    GS.tre = setTimeout(function () { gsVe(); var x = document.getElementById('gsTim'); if (x) { x.focus(); try { x.setSelectionRange(x.value.length, x.value.length); } catch (er) { } } }, 350);
+    GS.tre = setTimeout(gsVe, 350);
   };
   /* Gõ giá thì cập nhật tại chỗ, không vẽ lại màn (giữ con trỏ). */
   than.addEventListener('input', function (e) {

@@ -27,6 +27,7 @@ var ctx = {
   h: function (s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); },
   money: function (n) { return String(n); }, anhMon: function () { return ''; }, toast: function (m) { toasts.push(m); }, vgbGo: function () {}, sheet: function () {},
   go: function () {},
+  vgbODangGo: function () { return null; }, vgbVeGiuO: function (g, html) { g.innerHTML = html; return false; },
   api: function (m, a) {
     if (m === 'vagabond.so_dia_chi.tien_do') return Promise.resolve({});
     goiApi.push([m, a]);

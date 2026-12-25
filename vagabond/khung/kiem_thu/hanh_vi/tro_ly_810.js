@@ -25,6 +25,7 @@ var ctx = {
   money: function (n) { return String(n); }, anhMon: function () { return ''; }, toast: function () {}, vgbGo: function () {}, sheet: function () {},
   api: function () { return Promise.resolve({}); }
 };
+ctx.vgbODangGo = function () { return null; }; ctx.vgbVeGiuO = function (g, html) { g.innerHTML = html; return false; };
 vm.createContext(ctx);
 vm.runInContext(src, ctx);
 

@@ -112,7 +112,7 @@ function nsgVe() {
   }).join('') : '<div class="emp"><div class="e1">🔎</div><div class="e2">Không thấy cài đặt nào khớp "' + h(nsgS.tim) + '"</div><div class="e3">Thử gõ ngắn hơn, ví dụ "phép" hoặc "wifi".</div></div>';
   var k = frame('Cài đặt nhân sự', dau + than + '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:6px 16px 20px;line-height:1.5">Giám đốc, Kế toán và người có vai Cài đặt nhân sự sửa được. Mỗi lần sửa ghi lại người sửa, giờ sửa, giá trị cũ và mới.</div>');
   var o = k.querySelector('#nsgTim');
-  if (o) o.oninput = function () { nsgS.tim = o.value; nsgVe(); var o2 = document.getElementById('nsgTim'); if (o2) { o2.focus(); o2.setSelectionRange(o2.value.length, o2.value.length); } };
+  if (o) o.oninput = function () { nsgS.tim = o.value; nsgVe(); };
   k.onclick = function (e) {
     var t;
     if ((t = e.target.closest('[data-nsgtoi]'))) { var d = document.getElementById('nsgN_' + t.getAttribute('data-nsgtoi')); if (d) d.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
@@ -825,7 +825,7 @@ function bdVe() {
       }).join('') + '</div>');
   var k = frame('Biến động nhân sự', html + '<div style="height:20px"></div>', kq.ghi === 0 ? {} : { footer: '<button type="button" class="btn" data-bdmoi="1" style="min-height:48px">+ Đề xuất mới</button>' });
   var o = k.querySelector('#bd_tim');
-  if (o) o.oninput = function () { bdS.tim = o.value; var vt = o.selectionStart; bdVe(); var o2 = document.querySelector('#bd_tim'); if (o2) { o2.focus(); try { o2.setSelectionRange(vt, vt); } catch (e) { } } };
+  if (o) o.oninput = function () { bdS.tim = o.value; bdVe(); };
   ccGanBam(k, bdBam);
 }
 async function bdBam(e) {

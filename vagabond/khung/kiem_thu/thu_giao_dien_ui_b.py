@@ -289,7 +289,7 @@ def _():
 	for cu in ("""(showBack ? '<button class="ic" id="vgbBack">&#8249;</button>' :""",
 			"""'<button class="ic" id="vgbHome" aria-label="Ve trang chu">&#127968;</button>'""",
 			"""'<button class="ic" id="vgbAcc" aria-label="Tai khoan">&#128100;</button>'""",
-			"""(opt.fab ? '<button class="fab" id="vgbFab">+</button>' : '');"""):
+			"""(opt.fab ? '<button class="fab" id="vgbFab">+</button>' : ''));"""):
 		dung("khung cũ còn: " + cu[:44], cu in khung)
 	dung("khung mới chỉ dựng khi uiB()", "var uiDau = (typeof uiB === 'function' && uiB()) ? uiBKhungDau(title, showBack, opt) : '';" in khung)
 	ui = _doc(BEP, "81-ui-b.js")

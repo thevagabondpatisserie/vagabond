@@ -19,6 +19,7 @@ var ctx = {
   h: function (s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); },
   toast: function () {}, vgbGo: function () {}, api: function () { return Promise.resolve({}); }
 };
+ctx.vgbODangGo = function () { return null; }; ctx.vgbVeGiuO = function (g, html) { g.innerHTML = html; return false; };
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(TEP, 'utf8'), ctx);
 

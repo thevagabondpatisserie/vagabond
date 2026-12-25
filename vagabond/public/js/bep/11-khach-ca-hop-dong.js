@@ -664,7 +664,7 @@ don con o ban nhap chua phai tien that.
 
 Hang do doctype "Vagabond Hang Khach" giu, khong nhet trong ma, nen anh
 Viet chot muc chi tieu luc nao thi sua o do la xong. */
-var khDang = '', khHang = '', khTim = '', khData = null, khDangGo = false;
+var khDang = '', khHang = '', khTim = '', khData = null;
 
 /* v617: chip hạng có ảnh thẻ, chữ và ảnh cùng một trục. THUẦN. */
 function khChipHang(hg) {
@@ -777,13 +777,11 @@ async function scrKhachHang() {
   var b = frame('Danh sách khách hàng', html);
   var o = document.getElementById('khO');
   if (o) {
-    /* v617: vẽ lại sau khi gõ tìm thì ô tìm giữ con trỏ, gõ tiếp được ngay,
-       không phải chạm lại vào ô sau mỗi lần dừng tay. */
-    if (khDangGo) { khDangGo = false; try { o.focus(); o.setSelectionRange(o.value.length, o.value.length); } catch (e) { } }
     var tre = null;
     o.oninput = function () {
+      khTim = o.value;
       if (tre) clearTimeout(tre);
-      tre = setTimeout(function () { khTim = o.value; khDangGo = true; go(scrKhachHang, true); }, 320);
+      tre = setTimeout(function () { go(scrKhachHang, true); }, 320);
     };
   }
   /* v617: chip đang chọn luôn nằm trong tầm nhìn, không bị cắt mép trái. */

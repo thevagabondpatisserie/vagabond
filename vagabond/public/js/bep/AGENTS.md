@@ -51,6 +51,15 @@ trình biên tập web) chuyển sang Vue 3, mã ở `vagabond/public/web_vue/`:
 - Bản Vue chạy song song ở `/web_moi/...` tới đêm tráo; trang cũ vẫn là trang
   khách dùng cho tới khi anh Việt duyệt tráo.
 
+## Ô đang gõ không được bị thay (v1044, anh Việt 25/12/2026)
+
+Màn vẽ lại lúc người dùng đang gõ mà thay ô bằng ô mới rồi `focus()` lại thì gõ telex trên
+điện thoại đứt chữ, bàn phím giật. `frame()` đã tự giữ ô đang gõ; ô phải có `id` hoặc một
+thuộc tính `data-` riêng. Khối con tự vẽ thì dùng `vgbVeGiuO(khối, html)` thay cho
+`khối.innerHTML = html`, hoặc chỉ vẽ lại phần danh sách. Không tự `focus()` và
+`setSelectionRange()` sau khi vẽ. Canh bằng `thu_o_go_giu_1044.py` và
+`cong_cu/ui_b/kich_ban_1044_go_telex.cjs`.
+
 ---
 
 ## 2b. Nguyên tắc thiết kế màn hình app, bắt buộc (anh Việt duyệt 03/09/2026)

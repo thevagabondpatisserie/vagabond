@@ -120,9 +120,8 @@ async function scrBntDs() {
   oTim.oninput = function () {
     var v = this.value;
     clearTimeout(hen);
-    /* Cho go xong hay hoi may chu: go tung chu ma ban di mot cau la man
-       nhay lien tuc va ban phim rot mat. */
-    hen = setTimeout(function () { bntTim = v; go(scrBntDs, true); }, 450);
+    bntTim = v;
+    hen = setTimeout(function () { go(scrBntDs, true); }, 450);
   };
   document.getElementById('bntTao').onclick = function () { go(scrBntTao); };
   document.getElementById('bntXls').onclick = async function () {

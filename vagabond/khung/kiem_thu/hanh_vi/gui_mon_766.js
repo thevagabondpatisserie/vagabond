@@ -53,6 +53,7 @@ var ctx = {
     return Promise.resolve({});
   }
 };
+ctx.vgbODangGo = function () { return null; }; ctx.vgbVeGiuO = function (g, html) { g.innerHTML = html; return false; };
 vm.createContext(ctx);
 vm.runInContext(src, ctx);
 

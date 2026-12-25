@@ -208,13 +208,7 @@ async function scrCongThuc() {
         if (cho) clearTimeout(cho);
         cho = setTimeout(async function () {
           try { await ctTai(); } catch (e) { }
-          var giu = document.activeElement === ti;
-          var vt = ti.selectionStart;
           draw();
-          if (giu) {
-            var ti2 = document.getElementById('ctTim');
-            if (ti2) { ti2.focus(); try { ti2.setSelectionRange(vt, vt); } catch (e) { } }
-          }
         }, 420);
       };
     }

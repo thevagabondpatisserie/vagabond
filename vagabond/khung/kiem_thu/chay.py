@@ -259,6 +259,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_loc_gon_952,
 	# v1032 vòng viền ô gõ nằm đúng khung, ô tìm màn Trợ lý trả lời khách (anh Việt 24/12/2026).
 	thu_o_tim_1032,
+	# v1044 ô đang gõ không bị thay khi màn vẽ lại, gõ telex không đứt chữ (anh Việt 25/12/2026).
+	thu_o_go_giu_1044,
 	thu_so_don_sua_828,
 	thu_so_don_con_lam_793,
 	# v747 đơn chat lên thẳng ERP, phiếu đặt mã CHT (anh Việt duyệt 08/12/2026).

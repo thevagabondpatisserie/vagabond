@@ -1807,7 +1807,7 @@ function kkDraw(keepScroll) {
     var tm = null;
     sv.oninput = function () {
       kk.q = sv.value; clearTimeout(tm);
-      tm = setTimeout(function () { var v = kk.q, p = sv.selectionStart; kkDraw(); var i2 = document.getElementById('kkq'); if (i2) { i2.focus(); i2.value = v; try { i2.setSelectionRange(p, p); } catch (e) { } } }, 220);
+      tm = setTimeout(kkDraw, 220);
     };
   }
   var sb = document.getElementById('kkqscan');

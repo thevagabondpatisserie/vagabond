@@ -306,6 +306,8 @@ function vgbManHong(e, lan) {
   try { console.error('[vgb] man loi', e); } catch (x) { }
   if (lan !== VGB_SO_VE) return;
   var ob = document.getElementById('vgbBody');
+  /* Đang gõ tìm mà máy chủ lỗi: màn cũ còn nguyên (khung chờ không vẽ), nên báo bằng một dòng nổi. */
+  if (ob && ob.getAttribute && ob.getAttribute('aria-busy')) { ob.removeAttribute('aria-busy'); toast(vgbCauManHong(e), 5000); return; }
   if (!ob || !vgbDangCho(ob.innerHTML)) return;
   ob.innerHTML = vgbTheManHong(vgbCauManHong(e));
   var nut = ob.querySelector('[data-vgbthulai]');
@@ -503,8 +505,118 @@ function vgbTraCuon(ob, dat) {
   } catch (e) { setTimeout(thoi, 80); }
 }
 
+/* Ô ĐANG GÕ KHÔNG ĐƯỢC BỊ THAY (v1044, anh Việt 25/12/2026: gõ telex ở ô tìm, chữ w thành ư rồi gõ
+   tiếp không được, bàn phím giật).
+
+   Trước đây gõ một nhịp là cả màn dựng lại, ô đang gõ bị bỏ đi, ô MỚI được đặt con trỏ vào. Bàn phím
+   điện thoại coi đó là ô khác nên quên chữ đang ghép (telex), đóng rồi mở lại, và chữ gõ trong lúc chờ
+   máy chủ bị chép đè. Nay frame() (và vgbVeGiuO cho khối con) thay mọi thứ QUANH ô đang gõ, chính ô đó
+   thì để yên trên trang. Màn KHÔNG tự focus lại ô tìm sau khi vẽ: ca thu_o_go_giu_1044 canh.
+
+   Chỉ giữ khi việc cuối cùng người dùng làm là GÕ. Vừa bấm chip, nút, dòng thì vẽ mới như thường. */
+var VGB_GO = null;   /* {o: ô đang gõ, enter: 1 khi vừa bấm Enter} */
+function vgbLaOChu(o) {
+  var t = String(o && o.tagName || '').toUpperCase();
+  return t === 'TEXTAREA' || (t === 'INPUT' && !/^(date|time|month|week|datetime-local|checkbox|radio|file|range|color|button|submit)$/.test(o.type || 'text'));
+}
+document.addEventListener('input', function (e) { VGB_GO = vgbLaOChu(e.target) ? { o: e.target } : null; }, true);
+document.addEventListener('click', function (e) { if (VGB_GO && e.target !== VGB_GO.o) VGB_GO = null; }, true);
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Enter' && !e.isComposing && VGB_GO && e.target === VGB_GO.o) VGB_GO.enter = 1;
+}, true);
+/* Ô đang gõ nằm trong `goc`, không có thì null. */
+function vgbODangGo(goc) {
+  var o = VGB_GO && VGB_GO.o;
+  return o && goc && document.activeElement === o && goc.contains(o) ? o : null;
+}
+/* Tìm đúng ô đó trong bản vẽ mới: theo id, không có id thì theo một thuộc tính data- chỉ ô đó mang. */
+function vgbTimLaiO(o, goc, moi) {
+  var dau = function (v) { return '"' + String(v).replace(/["\\]/g, '\\$&') + '"'; };
+  var thu = o.id ? ['[id=' + dau(o.id) + ']'] : Array.prototype.filter.call(o.attributes, function (a) { return a.name.indexOf('data-') === 0; })
+    .map(function (a) { return '[' + a.name + '=' + dau(a.value) + ']'; });
+  for (var i = 0; i < thu.length; i++) {
+    var m = moi.querySelectorAll(thu[i]);
+    if (m.length === 1 && goc.querySelectorAll(thu[i]).length === 1 && m[0].tagName === o.tagName && m[0].type === o.type) return m[0];
+  }
+  return null;
+}
+/* Nút được giữ lại thì các lượt nghe của bản vẽ trước phải gỡ, không thì mỗi nhịp gõ gắn chồng một lượt. */
+var VGB_NGHE = ['onclick', 'oninput', 'onchange', 'onkeydown', 'onkeyup', 'onfocus', 'onblur', 'onsearch', 'onpaste'];
+function vgbGhiNghe(goc) {
+  Array.prototype.forEach.call(goc.querySelectorAll('input,textarea'), function (o) {
+    if (!vgbLaOChu(o)) return;
+    for (var n = o; n && n !== goc && !n.__vgbNghe; n = n.parentNode) (function (n) {
+      var ds = n.__vgbNghe = [], that = n.addEventListener;
+      n.addEventListener = function (k, f, c) { ds.push([k, f, c]); return that.call(n, k, f, c); };
+    })(n);
+  });
+}
+function vgbGoNghe(n) {
+  (n.__vgbNghe || []).splice(0).forEach(function (x) { n.removeEventListener(x[0], x[1], x[2]); });
+  VGB_NGHE.forEach(function (k) { if (n[k]) n[k] = null; });
+}
+function vgbChepThuocTinh(cu, moi, laO) {
+  /* Lớp uib- do giao diện mới gắn sau khi vẽ, bản vẽ mới không có: giữ lại. */
+  var lop = Array.prototype.filter.call(cu.classList, function (c) { return /^ui(b-|k|dau)/.test(c); });
+  if (!laO) Array.prototype.slice.call(cu.attributes).forEach(function (a) { if (a.name !== 'class' && !moi.hasAttribute(a.name)) cu.removeAttribute(a.name); });
+  Array.prototype.forEach.call(moi.attributes, function (a) {
+    if (a.name === 'class' || (laO && /^(id|type|value)$/.test(a.name))) return;
+    if (cu.getAttribute(a.name) !== a.value) cu.setAttribute(a.name, a.value);
+  });
+  var c = Array.prototype.slice.call(moi.classList).concat(lop.filter(function (x) { return !moi.classList.contains(x); })).join(' ');
+  if ((cu.getAttribute('class') || '') !== c) cu.setAttribute('class', c);
+}
+/* Vẽ `html` vào `goc`. Trả true khi ô đang gõ được giữ nguyên trên trang. */
+function vgbVeGiuO(goc, html) {
+  var o = vgbODangGo(goc), enter = o && VGB_GO.enter, giu = false;
+  if (o) {
+    var khuon = document.createElement('template'); khuon.innerHTML = html;
+    var m = vgbTimLaiO(o, goc, khuon.content), cu = [], moi = [], n;
+    if (m) {
+      for (n = o; n !== goc; n = n.parentNode) cu.push(n);
+      for (n = m; n !== khuon.content; n = n.parentNode) moi.push(n);
+      giu = cu.length === moi.length && cu.every(function (x, i) { return x.tagName === moi[i].tagName; });
+    }
+    if (giu) {
+      cu.forEach(function (x, i) {
+        var cha = x.parentNode, y = moi[i], c;
+        vgbGoNghe(x);
+        vgbChepThuocTinh(x, y, x === o);
+        while (x.previousSibling) cha.removeChild(x.previousSibling);
+        while (x.nextSibling) cha.removeChild(x.nextSibling);
+        while ((c = y.parentNode.firstChild) !== y) cha.insertBefore(c, x);
+        while ((c = y.nextSibling)) cha.appendChild(c);
+      });
+      /* Chữ người dùng đang gõ là đúng nhất. Riêng vừa bấm Enter thì màn có thể đã nhận chữ và xoá ô. */
+      if (enter && m.value !== o.value && m.value !== o.value.trim()) o.value = m.value;
+      if (o.defaultValue !== m.defaultValue) o.defaultValue = m.defaultValue;
+      if (enter) VGB_GO.enter = 0;
+    } else if (m) {
+      /* Khung quanh ô đã đổi hẳn: đành thay ô, nhưng trả đủ chữ và con trỏ. */
+      var chu = enter && m.value !== o.value.trim() ? m.value : o.value, a = o.selectionStart, b = o.selectionEnd;
+      goc.innerHTML = ''; goc.appendChild(khuon.content);
+      m.value = chu;
+      try { m.focus({ preventScroll: true }); if (a != null) m.setSelectionRange(a, b); } catch (e) { }
+      VGB_GO = { o: m };
+    } else goc.innerHTML = html;
+  } else goc.innerHTML = html;
+  try { vgbGhiNghe(goc); } catch (e) { }
+  return giu;
+}
+/* Khung chờ ("Đang tải...") của chính màn đang gõ thì không vẽ: vẽ là mất ô, bàn phím tụt. */
+function vgbKhungCho(html) {
+  if (vgbDangCho(html)) return true;
+  var s = String(html == null ? '' : html);
+  return !/<(button|input|select|textarea|a)\b/i.test(s) && /^\s*Đang\b.{0,80}$/.test(s.replace(/<[^>]*>/g, ' '));
+}
+
 function frame(title, bodyHtml, opt) {
   opt = opt || {};
+  if (VGB_TD === title && vgbKhungCho(bodyHtml) && vgbODangGo(document.getElementById('vgbBody'))) {
+    var dangCho = document.getElementById('vgbBody');
+    dangCho.setAttribute('aria-busy', 'true');
+    return dangCho;
+  }
   /* Tieu de tab trinh duyet theo man hinh, liec tab biet ngay dang o dau */
   try { document.title = (title && title !== APPNAME) ? title + ' · Vagabond' : APPNAME; } catch (e) { }
   var doiMan = (VGB_TD !== title);
@@ -523,7 +635,7 @@ function frame(title, bodyHtml, opt) {
      net, nhan doc cho nut chi co hinh, nut Tro ly len dau trang). Nhanh cu ben
      duoi giu nguyen tung ky tu: tat cong tac la ve dung khung cu. */
   var uiDau = (typeof uiB === 'function' && uiB()) ? uiBKhungDau(title, showBack, opt) : '';
-  root.innerHTML = uiDau ? uiDau +
+  var giuO = vgbVeGiuO(root, uiDau ? uiDau +
     '<div class="vb" id="vgbBody">' + bodyHtml + '</div>' +
     (opt.footer ? '<div class="vf">' + opt.footer + '</div>' : '') +
     (opt.fab ? '<button class="fab" id="vgbFab" aria-label="Thêm mới">+</button>' : '') :
@@ -539,7 +651,7 @@ function frame(title, bodyHtml, opt) {
     '</div>' +
     '<div class="vb" id="vgbBody">' + bodyHtml + '</div>' +
     (opt.footer ? '<div class="vf">' + opt.footer + '</div>' : '') +
-    (opt.fab ? '<button class="fab" id="vgbFab">+</button>' : '');
+    (opt.fab ? '<button class="fab" id="vgbFab">+</button>' : ''));
   /* v617: màn có thanh nút dưới đáy thì nhấc nút Trợ lý lên trên thanh đó.
      Trước đây nút tròn nằm đè lên nút Lưu nháp của màn Chiến dịch và nút
      Gộp tuyến của Vận đơn (ảnh chụp 28/10/2026). Nút đã kéo đi chỗ khác thì
@@ -577,7 +689,7 @@ function frame(title, bodyHtml, opt) {
   if (uiDau) uiBDauTrang(root.querySelector('.vh'));
   var moiOb = document.getElementById('vgbBody');
   vgbTheoDoiCuon(moiOb);
-  if (giuCuon) vgbTraCuon(moiOb, VGB_CUON);
+  if (giuCuon && !giuO) vgbTraCuon(moiOb, VGB_CUON);
   return moiOb;
 }
 

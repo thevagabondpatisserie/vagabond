@@ -58,6 +58,7 @@ var ctx = {
   htkThongTin: function (kb, ht) { goi.push(['thong_tin', ht]); return Promise.resolve(); },
   htkTaoDon: function (kb, ht) { goi.push(['tao_don', ht]); return Promise.resolve(); }
 };
+ctx.vgbODangGo = function () { return null; }; ctx.vgbVeGiuO = function (g, html) { g.innerHTML = html; return false; };
 vm.createContext(ctx);
 vm.runInContext(khoiNhap() + ['htkHen', 'htkNapHt', 'htkNapLai', 'htkLuuNhap', 'htkVeKhach', 'htkTaiCu', 'htkGiuCu', 'htkOThieu'].map(cat).join('\n') +
   '\nthis.htkHen = htkHen; this.htkNapHt = htkNapHt; this.htkNapLai = htkNapLai; this.htkLuuNhap = htkLuuNhap; this.htkVeKhach = htkVeKhach; this.htkTaiCu = htkTaiCu;' +

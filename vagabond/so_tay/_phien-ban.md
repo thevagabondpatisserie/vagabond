@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1044
+- Không đổi thao tác: gõ tiếng Việt (telex) ở ô tìm không còn đứt chữ, bàn phím điện thoại không còn giật khi danh sách đang tải.
+
 ## v1038
 - In giấy cho bếp
 - In phiếu cân mẻ thành phẩm

@@ -193,8 +193,9 @@ def _doi_du_lieu_phai_tai_lai():
 def _o_tim_giu_con_tro():
 	than = _than(VD, "var oq = document.getElementById('vdQ');", "var btq =")
 	dung("co cho mot nhip roi moi ve", "}, 220);" in than)
-	dung("focus lai o tim", "i2.focus();" in than)
-	dung("dat lai vi tri con tro", "i2.setSelectionRange(vt, vt);" in than)
+	# v1044: frame() giu nguyen o dang go nen con tro khong mat, man khong tu focus lai nua
+	# (focus lai lam ban phim telex dut chu). Hanh vi: thu_o_go_giu_1044.
+	dung("khong tu focus lai o tim", ".focus(" not in than and "setSelectionRange" not in than)
 
 
 # ------------------------------------------------ Chip dấu hiệu, cắt ngang tab

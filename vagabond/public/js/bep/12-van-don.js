@@ -263,8 +263,6 @@ async function scrVanDon() {
   var bLui = document.getElementById('vdLui'); if (bLui) bLui.onclick = function () { vdDoiNgay(-1); };
   var bToi = document.getElementById('vdToi'); if (bToi) bToi.onclick = function () { vdDoiNgay(1); };
   vdGanChips();
-  /* Ve lai ca man sau moi nhip go thi mat con tro, nen theo dung cach man
-     Kiem kho dang lam: cho 220ms, ve lai, roi tra con tro ve dung cho cu. */
   var oq = document.getElementById('vdQ');
   if (oq) {
     var hen = null;
@@ -272,13 +270,8 @@ async function scrVanDon() {
       vdTim = oq.value;
       clearTimeout(hen);
       hen = setTimeout(function () {
-        var v = vdTim, vt = oq.selectionStart;
         vdVeSuong = 1;
         go(scrVanDon, true);
-        setTimeout(function () {
-          var i2 = document.getElementById('vdQ');
-          if (i2) { i2.focus(); i2.value = v; try { i2.setSelectionRange(vt, vt); } catch (e1) { } }
-        }, 0);
       }, 220);
     };
   }
@@ -1028,7 +1021,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1038';
+var APPVER = '1044';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }

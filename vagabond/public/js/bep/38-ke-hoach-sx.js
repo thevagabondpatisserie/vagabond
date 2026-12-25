@@ -290,14 +290,7 @@ async function scrKeHoachSX() {
       ti.oninput = function () {
         khsx.tim = ti.value;
         if (cho) clearTimeout(cho);
-        cho = setTimeout(function () {
-          var vt = ti.selectionStart, giu = document.activeElement === ti;
-          draw();
-          if (giu) {
-            var t2 = document.getElementById('khsxTim');
-            if (t2) { t2.focus(); try { t2.setSelectionRange(vt, vt); } catch (e) { } }
-          }
-        }, 320);
+        cho = setTimeout(draw, 320);
       };
     }
   }

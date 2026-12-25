@@ -63,7 +63,7 @@ async function scrStock() {
         var v = stk.q;
         try { await stkTai(); } catch (e) { return; }
         if (stk.q !== v) return;
-        draw(); var i = document.getElementById('sq'); i.focus(); i.value = v; i.setSelectionRange(v.length, v.length);
+        draw();
       }, 250);
     };
     document.getElementById('sqscan').onclick = async function () {
@@ -1172,8 +1172,6 @@ async function scrMfgNew() {
         }).catch(function (err) { toast(errMsg(err)); }).then(function () { busy(0); });
       }
     };
-    var oq = document.getElementById('mfgQ');
-    if (oq && mfgN.q) { try { oq.focus(); oq.setSelectionRange(oq.value.length, oq.value.length); } catch (e) { } }
 
     document.getElementById('mAdd').onclick = function () {
       mfgPickItem('Thêm món cần làm', leavesUnder(['Bán ra', 'Sản xuất']), function (code) {

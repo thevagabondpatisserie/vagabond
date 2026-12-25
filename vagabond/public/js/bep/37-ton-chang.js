@@ -110,13 +110,7 @@ async function scrTonChang() {
         if (cho) clearTimeout(cho);
         cho = setTimeout(async function () {
           try { await tchTai(); } catch (e) { }
-          var giu = document.activeElement === ti;
-          var vt = ti.selectionStart;
           draw();
-          if (giu) {
-            var ti2 = document.getElementById('tchTim');
-            if (ti2) { ti2.focus(); try { ti2.setSelectionRange(vt, vt); } catch (e) { } }
-          }
         }, 420);
       };
     }
