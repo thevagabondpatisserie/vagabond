@@ -1674,7 +1674,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Cài đặt tự động hoá: việc máy soạn sẵn
 - Các việc máy soạn sẵn và giờ quá hạn
 - Gom yêu cầu mua thành đơn mua
-- Sửa phiếu yêu cầu mua máy soạn rồi gửi duyệt
+- Tồn tối thiểu: hệ thống soạn sẵn hàng Kho tổng cần mua
 - Ra lệnh sản xuất từ kế hoạch
 - Hoàn tất lệnh sản xuất
 - Xem việc cần làm
