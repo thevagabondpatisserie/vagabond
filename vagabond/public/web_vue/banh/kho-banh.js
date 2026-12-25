@@ -85,7 +85,7 @@ export function taoKho(moiTruong) {
   const tmon = (ma, truong, d) => tMon(ma, truong, d);
   const bay = () => { void S.nhip; return bayGio(); };
   const nhan = khoa => { const n = (nd.nhan || {})[khoa]; return typeof n === 'string' && n.trim() ? n : (NHAN_MAC_DINH[khoa] || ''); };
-  const lyDo = k => (LY_DO[k] ? t(LY_DO[k][0], LY_DO[k][1]) : '');
+  const lyDo = k => (LY_DO[k] ? cauBanhMua(t(LY_DO[k][0], LY_DO[k][1])) : '');
   const dongHoNhich = () => { S.nhip++; };
 
   /* ---------------- toast ---------------- */
@@ -156,6 +156,11 @@ export function taoKho(moiTruong) {
     const l = T.lechNgay(homNayIso(), S.MUA.den_ngay);
     return Math.max(SO_NGAY_RAIL, Math.min(SO_NGAY_MUA_TOI_DA, (l === null ? 0 : l) + 1));
   }
+  /* v1042: tên khách đọc của một loại do máy chủ trả (mua_vu_web.ten_loai_mua): hộp Tết mượn
+     lịch nhận của loại Panettone nhưng phải được gọi đúng tên. */
+  const tenLoaiMua = l => (S.MUA.ten_loai || {})[l] || (l === 'panettone' ? 'Panettone' : 'Bûche');
+  /* Chữ đã xuất bản ở Biên tập web từ mùa Giáng sinh vẫn gọi tên mùa cũ. */
+  const cauBanhMua = s => (!S.MUA.ten_mua || /giáng sinh|noel/i.test(S.MUA.ten_mua) ? s : String(s || '').replace('bánh mùa Giáng sinh', 'bánh theo mùa'));
   function cauLuatMua(gio = S.CART) {
     const ld = luatCuaGio(gio);
     if (!ld) return '';
@@ -165,6 +170,7 @@ export function taoKho(moiTruong) {
     const luat = ve.join(t('mv_luat_va', ' và '));
     const caHai = ld.loai.length > 1;
     const cau = caHai ? t('mv_luat_ca_hai', 'Đơn có cả Panettone và Bûche nên cả đơn theo lịch chặt hơn: {luat}.', {luat})
+      : !['Panettone', 'Bûche'].includes(tenLoaiMua(ld.loai[0])) ? tenLoaiMua(ld.loai[0]) + ' ' + luat + '.'
       : ld.loai[0] === 'panettone' ? t('mv_luat_pan', 'Panettone {luat}.', {luat}) : t('mv_luat_buche', 'Bûche {luat}.', {luat});
     return cau + (S.MUA.den_ngay ? ' ' + t('mv_luat_het_mua', 'Mùa này nhận bánh tới hết {ngay}.', {ngay: ngayNgan(S.MUA.den_ngay)}) : '');
   }
@@ -276,7 +282,7 @@ export function taoKho(moiTruong) {
   /* v693: bánh có sẵn hôm nay nhận trong ngày, hàng mùa vụ mang luật phải đặt trước:
      hai loại không chung một đơn (cùng cách tách đơn của v649). */
   const tronMuaHomNay = (o, boDong = -1) => { const gio = S.CART.filter((_x, j) => j !== boDong).concat([o]); return !!luatCuaGio(gio) && luatCuaGio(gio).truoc > 0 && gio.some(T.laBanhHomNay); };
-  const cauTachMua = () => t('mv_tach_don', 'Bánh có sẵn hôm nay nhận trong ngày, còn bánh mùa Giáng sinh trong giỏ cần đặt trước. Quý khách gửi đơn đang có trước rồi đặt tiếp.');
+  const cauTachMua = () => cauBanhMua(t('mv_tach_don', 'Bánh có sẵn hôm nay nhận trong ngày, còn bánh mùa Giáng sinh trong giỏ cần đặt trước. Quý khách gửi đơn đang có trước rồi đặt tiếp.'));
   const cauKhongNgayChung = () => t('dat_truoc_khac_ngay', 'Bánh này và bánh trong giỏ không có chung ngày nhận (bánh đặt trước nhận trong 3 ngày tới theo số còn của từng ngày, bánh làm theo mẻ nhận trong khoảng của mẻ). Quý khách gửi đơn đang có trước rồi đặt tiếp.');
   const ngayRail = computed(() => {
     const goc = bay(); const ra = [];
@@ -1576,7 +1582,7 @@ export function taoKho(moiTruong) {
           /* v693: Panettone không có cờ nên không ghi gì về cờ; thiệp mùa vụ gọi đúng tên thiệp trong hộp. */
           if (!T.khongCamCo(o)) bits.push(c.co === false ? 'không cắm cờ' : `lời chúc: ${String(c.wish || '').trim()}`);
           if (c.thiep !== 'khong') {
-            const loai = c.thiep === 'ep_kim' ? 'thiệp ép kim' : (T.laDongMua(o) ? (o.loai === 'buche' ? 'thiệp bûche' : 'thiệp Giáng sinh') : 'thiệp nhỏ');
+            const loai = c.thiep === 'ep_kim' ? 'thiệp ép kim' : (T.laDongMua(o) ? (o.loai === 'buche' ? 'thiệp bûche' : t('mv_kem_thiep_noel', 'Thiệp Giáng sinh').replace(/^T/, 't')) : 'thiệp nhỏ');
             bits.push(`${loai}: ${String(c.loi_thiep || '').trim() || 'để trắng'}`);
           }
           if (kem) bits.push(kem);
@@ -1951,7 +1957,7 @@ export function taoKho(moiTruong) {
     return ve.join(', ');
   }
   const luatTabMua = computed(() => T.LOAI_MUA_CO_LUAT.filter(l => nhomMua.value.some(g => g.loai === l) && chuLuatLoai(l))
-    .map(l => (l === 'panettone' ? 'Panettone' : 'Bûche') + ': ' + chuLuatLoai(l)).join(' · '));
+    .map(l => tenLoaiMua(l) + ': ' + chuLuatLoai(l)).join(' · '));
   const hanMua = computed(() => {
     if (!S.MUA.den_ngay) return '';
     const d = new Date(S.MUA.den_ngay + 'T00:00:00');

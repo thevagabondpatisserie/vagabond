@@ -91,7 +91,9 @@ def _mua(ma=None, **them):
 			{"ma_hang": p1, "ten_banh": "Panettone Thử 693", "sx_dau_mua": 9, "nhom_web": "Panettone Thử 693", "nhan_size": "Bánh lớn 680gr", "loai_web": "Panettone"},
 			{"ma_hang": p2, "ten_banh": "Panettone Thử 693 Mini", "sx_dau_mua": 4, "nhom_web": "Panettone Thử 693", "nhan_size": "Bánh Mini 250gr"},
 			# Codex #625: size Mini chưa điền loại (theo loại của nhóm); tên trên dòng Bûche khác tên hồ sơ món.
-			{"ma_hang": b1, "ten_banh": "Bûche Tên Pancake 693", "sx_dau_mua": 3, "loai_web": "Bûche"}],
+			{"ma_hang": b1, "ten_banh": "Bûche Tên Pancake 693", "sx_dau_mua": 3, "loai_web": "Bûche"},
+			# v1042: dòng đồng bộ tự kéo, chưa ai khai số làm hay ô của web: không được lên web.
+			{"ma_hang": s1, "ten_banh": "Dòng Tự Kéo 1042"}],
 		"sot_web": [{"ma_hang": s1}]}, **them))
 	return doc, (p1, p2, b1, s1)
 
@@ -155,6 +157,7 @@ def _():
 		la("loại và nội dung của thẻ", (g["loai"], g["mo_ta"], g["tang"], g["di_ung"], g["bao_quan"]), ("panettone", "Mô tả thử 693.", ["Men tự nhiên", "Bơ"], "Gluten", ""))
 		dung("Bûche đứng một thẻ, mang loại", any(x["loai"] == "buche" and len(x["sizes"]) == 1 and x["sizes"][0]["ma"] == b1 for x in kq["nhom"]))
 		la("danh sách phẳng cũ còn nguyên ba mã cho trang đang mở", sorted(x["ma"] for x in kq["mon"]), sorted([p1, p2, b1]))
+		la("tên loại ở dòng lịch nhận", kq["ten_loai"], {"panettone": "Panettone", "buche": "Bûche"})
 		la("sốt theo giá hồ sơ món", [(x["ma"], x["gia"]) for x in kq["sot"]], [(s1, 45000)])
 		la("luật theo ô cài đặt", kq["luat"], {"panettone": {"truoc": 1, "thu": [2, 4, 6]}, "buche": {"truoc": 2, "thu": [7, 8]}})
 		mua = mw.doc_mua_web()

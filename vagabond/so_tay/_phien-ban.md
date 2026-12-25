@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1042
+- Bánh mùa Giáng sinh trên web: gộp size, loại bánh và nhãn size
+Sửa: Hộp Tết trên tab In season ghi đúng tên hộp ở dòng lịch nhận, không còn ghi Panettone. | Bánh mùa Giáng sinh trên web: gộp size, loại bánh và nhãn size
+Mới: Bánh mùa trước có đơn giao rơi vào mùa mới không còn tự hiện trên web. Món chỉ lên web khi đã nhập Bếp làm, Nhà in giao, hoặc chọn Nhóm hay Loại Panettone, Bûche. | Bánh mùa Giáng sinh trên web: gộp size, loại bánh và nhãn size
+
 ## v1038
 - In giấy cho bếp
 - In phiếu cân mẻ thành phẩm

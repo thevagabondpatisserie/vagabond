@@ -163,13 +163,46 @@ def chu_thu(thu):
 	return ", ".join("Chủ nhật" if t == 8 else "thứ %d" % t for t in thu or [])
 
 
-def cau_luat(ld, den_ngay=None):
-	"""Câu giải thích lịch nhận của đơn (máy chủ trả khi từ chối ngày sai)."""
+def ten_loai_mua(dong):
+	"""THUẦN (v1042): {mã loại: tên khách đọc ở dòng lịch nhận}. dong: [{"ten", "loai"}].
+
+	Hộp Tết mượn lịch nhận của loại Panettone, trang khách không được gọi nó là
+	Panettone. Mùa có bánh mang đúng tên loại thì giữ tên loại (Classic Panettone,
+	Saigonettone gọi chung là Panettone); không có thì gọi tên bánh, quá hai tên
+	thì "Bánh theo mùa". MỘT phép cho trang khách, bản in sẵn và câu từ chối đơn."""
+	ra = {}
+	for ten_loai, loai in LOAI_THEO_O.items():
+		ten = _khong_lap(d.get("ten") for d in dong or [] if chuan_loai(d.get("loai")) == loai)
+		if not ten:
+			continue
+		# So bỏ dấu: người nhập hay gõ "Buche" thay "Bûche" (tên món thật trên site cũng vậy).
+		if any(duong_dan_nhom(ten_loai) in duong_dan_nhom(x) for x in ten):
+			ra[loai] = ten_loai
+		else:
+			ra[loai] = " và ".join(ten) if len(ten) <= 2 else "Bánh theo mùa"
+	return ra
+
+
+def co_ban_tren_web(dong, la_hop=False, loai=""):
+	"""THUẦN (v1042): dòng Mùa vụ có phải món tiệm chủ động bán trong mùa này không.
+
+	Đồng bộ đơn tự kéo mọi mã hàng mùa có đơn trong khoảng ngày vào bảng (bánh Noel
+	giao đầu năm rơi vào mùa Tết). Dòng như vậy chưa ai khai số làm, nhóm hay loại
+	(loai: loại hiệu lực, loai_cua_mua) thì không lên web. Món đã khai mà bán hết vẫn hiện "Tạm hết" như trước."""
+	return bool(la_hop or loai or int(dong.get("san_xuat") or 0) > 0 or int(dong.get("nha_in_giao") or 0) > 0
+		or _gon(dong.get("nhom_web")))
+
+
+def cau_luat(ld, den_ngay=None, ten_loai=None):
+	"""Câu giải thích lịch nhận của đơn (máy chủ trả khi từ chối ngày sai).
+	ten_loai: kết quả ten_loai_mua của mùa; thiếu thì gọi theo tên loại."""
 	if not ld:
 		return ""
 	co_p, co_b = PANETTONE in ld["loai"], BUCHE in ld["loai"]
-	dau = ("Đơn có cả Panettone và Bûche nên cả đơn theo lịch chặt hơn"
-		if co_p and co_b else ("Panettone" if co_p else "Bûche"))
+	tl = ten_loai or {}
+	ten_p, ten_b = tl.get(PANETTONE) or "Panettone", tl.get(BUCHE) or "Bûche"
+	dau = ("Đơn có cả %s và %s nên cả đơn theo lịch chặt hơn" % (ten_p, ten_b)
+		if co_p and co_b else (ten_p if co_p else ten_b))
 	ve = []
 	if ld.get("thu") is not None:
 		ve.append("chỉ nhận " + chu_thu(ld["thu"]) if ld["thu"] else "hiện không có thứ nào nhận")
@@ -441,7 +474,7 @@ def xet_don(hang, ngay, hom_nay, mua, items_tho=None, tran_sl=None):
 	ld = luat_don([loai_theo_ma.get(h.get("variation_id")) for h in hang or []], mua.get("luat"))
 	ly = ngay_hop_le(ngay, hom_nay, ld, mua.get("den_ngay"))
 	if ly:
-		return {"ly_do": "ngay_mua_vu", "nhac": [cau_luat(ld, mua.get("den_ngay"))]}
+		return {"ly_do": "ngay_mua_vu", "nhac": [cau_luat(ld, mua.get("den_ngay"), mua.get("ten_loai"))]}
 	return None
 
 
@@ -511,6 +544,7 @@ def doc_mua_web():
 	return {
 		"doc": doc,
 		"loai_theo_ma": loai_cua_mua(doc),
+		"ten_loai": ten_loai_cua_mua(doc),
 		"luat": luat_mua({k: doc.get(k) for k in ("panettone_thu", "panettone_truoc", "buche_thu", "buche_truoc")}),
 		"ma_sot": [s.ma_hang for s in doc.get("sot_web") or [] if s.ma_hang],
 		# v697: mọi mã của mùa (kể cả dòng chưa điền Loại trên web), để cửa nhận đơn
@@ -523,6 +557,13 @@ def doc_mua_web():
 def loai_cua_mua(doc):
 	"""{mã: loại hiệu lực} của một bản ghi Mùa vụ (xem loai_hieu_luc)."""
 	return loai_hieu_luc([{"ma": d.ma_hang, "nhom": d.get("nhom_web"), "loai": d.get("loai_web")} for d in doc.dong])
+
+
+def ten_loai_cua_mua(doc):
+	"""ten_loai_mua của một bản ghi Mùa vụ: tên lấy từ Nhóm trên web, rồi tên trên dòng."""
+	loai = loai_cua_mua(doc)
+	return ten_loai_mua([{"ten": ten_the(d.get("nhom_web"), "", d.ten_banh, d.ma_hang), "loai": loai.get(d.ma_hang)}
+		for d in doc.dong if not int(d.khong_tran or 0)])
 
 
 def seo_mua_dang_chay():

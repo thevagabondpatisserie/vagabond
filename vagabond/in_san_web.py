@@ -374,7 +374,8 @@ def chu_luat_loai(d, loai, t):
 
 def luat_tab_mua(d, t):
 	nhom = nhom_mua(d)
-	return " · ".join(("Panettone" if loai == "panettone" else "Bûche") + ": " + chu_luat_loai(d, loai, t)
+	ten = (d or {}).get("ten_loai") or {}
+	return " · ".join((ten.get(loai) or ("Panettone" if loai == "panettone" else "Bûche")) + ": " + chu_luat_loai(d, loai, t)
 		for loai in LOAI_MUA_CO_LUAT if any(g.get("loai") == loai for g in nhom) and chu_luat_loai(d, loai, t))
 
 

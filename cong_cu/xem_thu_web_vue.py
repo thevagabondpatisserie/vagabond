@@ -258,6 +258,17 @@ def mua_noel():
 		'sot_moi_banh': mua_vu_web.SOT_MOI_BANH}
 
 
+def mua_tet():
+	"""v1042: mùa Tết GIẢ, hộp quà mượn lịch nhận của loại Panettone. Gọi hang_theo_mua?vgb_mua=tet."""
+	d = mua_noel()
+	from vagabond import mua_vu_web
+	mon = [{'ma': 'TETHOP01', 'ten': 'Hộp Tết Thử', 'gia': 820000, 'con': 40, 'het': 0, 'anh': d['mon'][0]['anh'], 'la_hop': 0, 'ruot': '',
+		'nhom': 'Hộp Tết Thử', 'nhan_size': 'Hộp 9 bánh', 'loai': 'panettone'}]
+	nhom = mua_vu_web.gom_nhom(mon)
+	nhom[0]['kem_theo'] = []  # Marketing chọn không ghi đồ kèm, như site
+	return dict(d, ten_mua='Tết (thử)', mon=mon, nhom=nhom, sot=[], ten_loai=mua_vu_web.ten_loai_mua(mon))
+
+
 QUAY = {'cap_nhat': '2026-10-11 09:41:00', 'quay': [
 	{'ma': 'TCV', 'ten': 'Trần Cao Vân', 'dia_chi': '9 Trần Cao Vân', 'mon': [
 		{'ma': 'TEST1', 'ten': 'Biscotti', 'nhom': 'Bánh nhẹ', 'con': 12, 'gia': 90000, 'anh': '/assets/vagabond/web_order/anh-bia.png'}]},
@@ -341,6 +352,8 @@ def tra_loi_get(phuong, q):
 				{'cm': 16, 'ma': 'BAWC00140', 'gia': 880000, 'con': 3, 'con_mai': 0, 'con_xa': 3}]}]})
 		return TON
 	if phuong == 'hang_theo_mua':
+		if 'vgb_mua=tet' in (q or ''):
+			return mua_tet()
 		return mua_noel() if (os.environ.get('VGB_MUA') == 'noel' or 'vgb_mua=noel' in (q or '')) else MUA
 	if phuong == 'con_tren_quay_web':
 		return QUAY

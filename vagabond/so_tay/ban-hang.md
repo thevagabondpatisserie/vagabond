@@ -2001,6 +2001,8 @@ Ba ô ở từng dòng sản phẩm quyết bánh hiện thế nào ở tab In s
 **Lưu ý**
 - Sáu mã Panettone (ba vị, hai size) điền đủ thì thành ba thẻ trên web.
 - Dòng chưa điền Nhóm trên web vẫn hiện, đứng một thẻ riêng.
+- Dòng hệ thống tự kéo từ đơn mùa trước không lên web cho tới khi nhập Bếp làm, Nhà in giao, Nhóm hoặc Loại Panettone, Bûche.
+- Hộp quà muốn nhận theo thứ như Panettone thì chọn loại Panettone. Web vẫn gọi đúng tên hộp.
 - Nhãn size có chữ Mini thì web ghi Hộp màu xanh turquoise, không thì Hộp màu nâu champagne.
 - Đơn có cả Panettone và Bûche theo lịch của Panettone. Ngày nhận không quá ngày kết thúc mùa.
 

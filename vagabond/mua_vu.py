@@ -2933,6 +2933,9 @@ def hang_theo_mua():
 		# Banh chi lam theo hop thi khong ban le, khong dua ra web.
 		if cint(d.khong_tran):
 			continue
+		# v1042: ma dong bo tu keo tu don cua mua truoc (banh Noel giao dau nam) thi khong len web.
+		if not mua_vu_web.co_ban_tren_web(d.as_dict(), d.ma_hang in la_hop, loai_theo_ma.get(d.ma_hang)):
+			continue
 		# Anh: tu #367 (25/09/2026) ho so mon ERP truoc de marketing tu tai
 		# anh, roi danh muc Pancake, roi anh luu trong dong, roi anh nen. Truoc
 		# 03/09/2026 tab nay chi doc anh trong dong, ma dong chi duoc ghi luc
@@ -2990,6 +2993,7 @@ def hang_theo_mua():
 		"mon": mon,
 		"nhom": nhom,
 		"luat": mua_vu_web.luat_mua({k: doc.get(k) for k in ("panettone_thu", "panettone_truoc", "buche_thu", "buche_truoc")}),
+		"ten_loai": mua_vu_web.ten_loai_cua_mua(doc),
 		"sot": sot,
 		"sot_moi_banh": mua_vu_web.SOT_MOI_BANH,
 		"han_ngay": han_ngay,

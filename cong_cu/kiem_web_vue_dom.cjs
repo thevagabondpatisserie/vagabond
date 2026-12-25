@@ -1726,6 +1726,22 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     assert.equal(await p.locator('#muaNgung').count(),0,'và không có câu ngưng nhận');
     assert.deepEqual(loi,[]); await dongCa(p,c);
   });
+  await test('T1042 hộp Tết mượn lịch Panettone: dòng lịch, bảng chi tiết và câu nhắc trong giỏ gọi đúng tên hộp, không có chữ Panettone hay Giáng sinh', async()=>{
+    const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh'});
+    await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+    await c.route('**/api/method/vagabond.mua_vu.hang_theo_mua*',r=>r.continue({url:r.request().url().split('?')[0]+'?vgb_mua=tet'}));
+    const p=await c.newPage(); const loi=[]; p.on('pageerror',e=>loi.push(e.message));
+    await p.goto(url+'/web_moi/banh#/in-season'); await p.locator('#muaLuoi .card').first().waitFor();
+    assert.equal((await p.locator('#muaLuat').innerText()).trim(),'Hộp Tết Thử: nhận thứ 2, thứ 4, thứ 6, đặt trước ít nhất 3 ngày');
+    if(process.env.VGB_ANH) await p.screenshot({path:process.env.VGB_ANH});
+    await p.locator('#muaLuoi .card').first().click(); await p.locator('#sm-cta').click();
+    await p.goto(url+'/web_moi/banh#/gio-hang'); await p.locator('#c-days').waitFor();
+    const chu=await p.locator('body').innerText();
+    assert.doesNotMatch(chu,/Panettone|bánh mùa Giáng sinh/i,'giỏ hàng không gọi nhầm tên');
+    assert.match(chu,/Hộp Tết Thử chỉ nhận thứ 2, thứ 4, thứ 6/);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth)<=390,'390 px không tràn');
+    assert.deepEqual(loi,[]); await dongCa(p,c);
+  });
   await test('L794 biên nhận trên iPhone: bảng Khác có logo ngân hàng (VPBank, HDBank) tải được, app không có logo hiện chữ viết tắt, dòng cao từ 44 px, 390 px không tràn', async()=>{
     const fs=require('node:fs');
     const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh',
