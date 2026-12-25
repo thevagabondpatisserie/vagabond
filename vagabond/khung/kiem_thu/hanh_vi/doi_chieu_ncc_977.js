@@ -85,11 +85,36 @@ async function app(api, tim) {
   t = trang((ten) => ten === 'du_lieu' ? { ok: 1, ten: 'A', bb: BB({ het_ky: 0 }), ds: [{ ma: 'BB1', ten: 'Năm 2026' }, { ma: 'BB0', ten: 'Năm 2025' }] } : { ok: 1, bb: BB({ tt: 'Có lệch', so_ncc: '0', ghi_chu: '<u>' }) });
   await nghi();
   assert(!t.html.includes('data-mo="xac"') && t.html.includes('data-mo="lech"') && t.html.includes('data-ky="BB0"'), 'chưa hết kỳ: báo lệch được, chưa xác nhận được');
+  assert(/<button[^>]* disabled>Xác nhận công nợ</.test(t.html) && t.html.includes('từ ngày 01/01/2027'), 'chưa hết kỳ: nút xác nhận vẫn hiện, khoá, ghi ngày mở');
   t.bam('data-mo', 'lech'); t.gui('lech'); await nghi();
   assert(t.html.includes('Số quý công ty báo: <b>0<span class="dv"> đ') && !t.html.includes('<u>'), 'số 0 vẫn hiện, ghi chú thoát ký tự');
   t.bam('data-mo', 'lech'); let oSo = { value: '12500000' };
   t.nghe.change({ target: { closest: (x) => x === '[data-o="so"]' ? oSo : null } });
   assert.strictEqual(oSo.value, '12.500.000', 'số vừa gõ có dấu chấm hàng nghìn');
+  /* v1059: biên bản PDF đi cùng lời báo lệch trong một lần gửi */
+  const chonTep = (f) => t.nghe.change({ target: { closest: (x) => x === '[data-teplech]' ? { files: [f] } : null } });
+  let hongTep = 1;
+  t = trang((ten) => ten === 'du_lieu' ? { ok: 1, ten: 'A', bb: BB({ het_ky: 0 }), ds: [{ ma: 'BB1', ten: 'Năm 2026' }, { ma: 'BB0', ten: 'Năm 2025' }] } : hongTep ? { ok: 0, ly_do: 'tep_sai', cau: 'Tệp PDF này không mở được.' } : { ok: 1, bb: BB({ tt: 'Có lệch' }) }); await nghi();
+  t.bam('data-mo', 'lech'); t.go('ten', 'Người Mẫu');
+  chonTep({ name: 'to.pdf', size: 8 * 1024 * 1024 + 1 });
+  assert(t.html.includes('Tệp quá lớn') && !t.html.includes('to.pdf'), 'tệp quá 8 MB báo ngay, không đính kèm');
+  chonTep({ name: '<b>bien-ban.pdf', size: 9 });
+  assert(t.html.includes('&lt;b&gt;bien-ban.pdf') && !t.html.includes('Tệp quá lớn') && t.html.includes('value="Người Mẫu"') && !t.goi.some((g) => g[0] !== 'du_lieu'), 'chọn tệp thì hiện tên, chưa gửi, giữ chữ đã gõ');
+  t.gui('lech'); t.gui('lech'); await nghi();
+  let bl = t.goi.filter((g) => g[0] === 'bao_lech');
+  assert.strictEqual(bl.length, 1, 'bấm hai lần chỉ gửi một');
+  assert(bl[0][1].body.d.tep.name === '<b>bien-ban.pdf' && bl[0][1].body.d.ten_nguoi === 'Người Mẫu' && bl[0][1].body.d.ma === MA && !t.goi.some((g) => g[0] === 'nop_tep'), 'tệp và lời báo đi chung một lần gửi');
+  assert(t.html.includes('không mở được') && t.html.includes('data-form="lech"') && t.html.includes('bien-ban.pdf'), 'tệp hỏng: báo lỗi, giữ nguyên ô đang điền');
+  t.bam('data-boteplech'); assert(!t.html.includes('bien-ban.pdf'), 'bỏ tệp');
+  chonTep({ name: 'dung.pdf', size: 9 }); hongTep = 0; t.gui('lech'); await nghi();
+  assert(t.html.includes('gửi tệp dung.pdf') && !t.html.includes('data-form="lech"'), 'gửi xong thì đóng ô và báo tên tệp');
+  t.bam('data-mo', 'lech'); assert(!t.html.includes('dung.pdf'), 'lần báo sau không mang tệp cũ');
+  chonTep({ name: 'ky-cu.pdf', size: 9 }); t.bam('data-ky', 'BB0'); await nghi(); t.bam('data-mo', 'lech');
+  assert(!t.html.includes('ky-cu.pdf'), 'sang kỳ khác thì không mang tệp của kỳ cũ');
+  /* trang mở qua nửa đêm ngày cuối kỳ: nút xác nhận tự mở */
+  let het = 0; t = trang(() => ({ ok: 1, ten: 'A', kenh: [], bb: BB({ het_ky: het }), ds: [{ ma: 'BB1', ten: 'Năm 2026' }] })); await nghi();
+  het = 1; t.hop.nhip(); await nghi();
+  assert(t.html.includes('data-mo="xac"'), 'hết kỳ thì nút mở, không cần tải lại trang');
   /* bảng chứng từ trên laptop: cộng từng cột, theo cả bộ lọc */
   const ct = (loai, them) => Object.assign({ ngay: '2026-11-03', ngay_goc: '', loai, ma: loai, so_hd: '', phat_sinh: 0, thanh_toan: 0, dieu_chinh: 0 }, them);
   const K = Object.assign(khoi()[0], { dong: [ct('Hoá đơn', { phat_sinh: 5000000 }), ct('Hàng trả lại', { phat_sinh: -500000 }), ct('Thanh toán', { thanh_toan: 1000000 })] });

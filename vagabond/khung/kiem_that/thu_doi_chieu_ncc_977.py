@@ -208,7 +208,15 @@ def _bao_lech():
 		la("tệp giả PDF bị từ chối", cn._nhan_tep(c, bb, b"<html>", "bang-ke.pdf")["ly_do"], "tep_sai")
 		la("PDF hỏng: có câu báo, không vỡ trang", cn._nhan_tep(c, bb, b"%PDF-1.4 hong", "a.pdf"), {"ok": 0, "ly_do": "tep_sai", "cau": cn.CAU_PDF})
 		la("PDF hỏng không để lại tệp", frappe.db.count("File", {"attached_to_name": bb}), 0)
-		for i in range(t.SO_TEP):
+		truoc = frappe.db.get_value(dc.DT, bb, "ghi_chu")
+		with patch.object(cn, "_tep_gui", lambda: (b"%PDF-1.4 hong", "bien-ban.pdf")):
+			la("báo lệch kèm PDF hỏng: không nhận", _goi(cn.bao_lech, ma=ma, bb=bb, ten_nguoi="Lê Mẫu", ghi_chu="Lời báo mới")["ly_do"], "tep_sai")
+		la("PDF hỏng thì lời báo cũng chưa ghi", (frappe.db.get_value(dc.DT, bb, "ghi_chu"), frappe.db.count("File", {"attached_to_name": bb})), (truoc, 0))
+		with patch.object(cn, "_tep_gui", lambda: (_pdf_hop_le("977-kem"), "biên bản.pdf")):
+			k = _goi(cn.bao_lech, ma=ma, bb=bb, ten_nguoi="Lê Mẫu")
+		la("chỉ kèm biên bản cũng báo được", (k["ok"], k["bb"]["tt"], [f["ten"] for f in k["bb"]["tep"]]), (1, t.LECH, ["biên bản.pdf"]))
+		dung("tin báo lệch có tên tệp, không gửi thêm tin tệp riêng", len(tin) == 2 and "biên bản.pdf" in str(tin[-1]))
+		for i in range(1, t.SO_TEP):
 			kq = cn._nhan_tep(c, bb, _pdf_hop_le("977-%d" % i), "bảng kê ../%d.exe" % i)
 			la("tệp %d nhận" % i, kq["ok"], 1)
 		la("tệp thứ 11", cn._nhan_tep(c, bb, _pdf_hop_le("977-x"), "a.pdf")["ly_do"], "du_tep")
@@ -217,7 +225,7 @@ def _bao_lech():
 			nen._DA_TAO.append(("File", f["ma"]))
 		la("tệp để riêng tư", frappe.db.get_value("File", tep[0]["ma"], "is_private"), 1)
 		dung("trang ngoài không lộ mã tệp", all(set(f) == {"ten", "luc"} for f in _goi(cn.du_lieu, ma=ma, bb=bb)["bb"]["tep"]))
-		la("một tin lệch và mười tin tệp", len(tin), 11)
+		la("hai tin lệch và chín tin tệp", len(tin), 11)
 		_bi_chan("đang lệch mà chưa trả lời thì không gửi", dc.gui, cong_ty=cty, ky=nam, ncc=ncc, email="a@example.test")
 		dc.gui(cong_ty=cty, ky=nam, ncc=ncc, email="a@example.test", phan_hoi="Đã bổ sung hoá đơn")
 		la("nhà cung cấp thấy câu trả lời", _goi(cn.du_lieu, ma=ma, bb=bb)["bb"]["phan_hoi"], "Đã bổ sung hoá đơn")

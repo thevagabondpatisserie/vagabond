@@ -160,7 +160,8 @@ def khong_phai_toi(ma=None, bb=None):
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 @rate_limit(limit=20, seconds=600)
 def bao_lech(ma=None, bb=None, ten_nguoi=None, so_ncc=None, ghi_chu=None):
-	"""Nhà cung cấp báo số của họ và chỗ lệch. Báo lại nhiều lần được, lần sau thay lần trước, có vết."""
+	"""Nhà cung cấp báo số của họ và chỗ lệch, kèm được một tệp (biên bản đối chiếu, bảng kê) trong cùng lần gửi. Báo lại
+	nhiều lần được, lần sau thay lần trước, có vết. Tệp hỏng thì cả lần báo chưa ghi gì, để người gửi chọn lại tệp."""
 	c = _cong(ma)
 	if not c:
 		return LINK_SAI
@@ -175,12 +176,19 @@ def bao_lech(ma=None, bb=None, ten_nguoi=None, so_ncc=None, ghi_chu=None):
 		return {"ok": 0, "ly_do": "so_sai"}
 	if len(ten) < 2:
 		return {"ok": 0, "ly_do": "thieu_ten"}
-	if so is None and len(ghi) < 5:
+	b, ten_goc = _tep_gui()
+	if so is None and len(ghi) < 5 and not ten_goc:
 		return {"ok": 0, "ly_do": "thieu_lech"}
+	tep = ""
+	if ten_goc:
+		tep, loi = _cat_tep(doc, b, ten_goc)
+		if loi:
+			return loi
 	doc.update({"trang_thai": t.LECH, "tra_loi_luc": now_datetime(), "ten_nguoi": ten, "so_ncc": "" if so is None else str(so), "ghi_chu": ghi})
 	dc.luu(doc)
 	dong = ["Số của họ: %s" % t.tien(so)] if so is not None else []
 	dong += [ghi[:200]] if ghi else []
+	dong += ["Tệp kèm: %s" % tep] if tep else []
 	doc.add_comment("Comment", frappe.utils.escape_html("Nhà cung cấp báo lệch. Người báo: %s. %s" % (ten, " ".join(dong))))
 	dc.bao_thu_mua(doc, "Nhà cung cấp báo lệch công nợ", dong + ["Người báo: %s" % ten], "ncc_dc_lech:%s:%s" % (doc.name, doc.tra_loi_luc))
 	return {"ok": 1, "bb": _tra(doc)}
@@ -193,22 +201,37 @@ def nop_tep(ma=None, bb=None):
 	c = _cong(ma)
 	if not c:
 		return LINK_SAI
+	return _nhan_tep(c, bb, *_tep_gui())
+
+
+def _tep_gui():
+	"""(nội dung, tên) của tệp đi kèm lần gọi này. Không kèm tệp thì (b"", "")."""
 	f = frappe.request.files.get("tep") if getattr(frappe, "request", None) else None
-	return _nhan_tep(c, bb, f.stream.read(t.MAX_TEP + 1) if f else b"", f.filename if f else "")
+	return (f.stream.read(t.MAX_TEP + 1), f.filename or "tep") if f else (b"", "")
 
 
 def _nhan_tep(c, bb, b, ten_goc):
 	doc = _bb(c, bb, khoa=True)
 	if not doc:
 		return KHONG_THAY
+	ten, loi = _cat_tep(doc, b, ten_goc)
+	if loi:
+		return loi
+	dc.luu(doc)
+	dc.bao_thu_mua(doc, "Nhà cung cấp gửi tệp đối chiếu", [ten], "ncc_dc_tep:%s:%d" % (doc.name, len(dc._doc_tep(doc))))
+	return {"ok": 1, "bb": _tra(doc)}
+
+
+def _cat_tep(doc, b, ten_goc):
+	"""Kiểm rồi cất một tệp vào biên bản ĐÃ KHOÁ, người gọi tự lưu doc. Trả (tên tệp, None), hỏng thì ("", câu trả lời)."""
 	duoi = t.duoi_tep(b) if len(b) <= t.MAX_TEP else ""
 	if duoi in ("jpg", "png") and not _anh_doc_duoc(b):
 		duoi = ""
 	if not duoi:
-		return {"ok": 0, "ly_do": "tep_sai", "cau": CAU_TEP}
+		return "", {"ok": 0, "ly_do": "tep_sai", "cau": CAU_TEP}
 	ds = dc._doc_tep(doc)
 	if len(ds) >= t.SO_TEP:
-		return {"ok": 0, "ly_do": "du_tep", "cau": "Đã đủ %d tệp cho kỳ này. Gửi thêm qua email cho bộ phận Thu mua." % t.SO_TEP}
+		return "", {"ok": 0, "ly_do": "du_tep", "cau": "Đã đủ %d tệp cho kỳ này. Gửi thêm qua email cho bộ phận Thu mua." % t.SO_TEP}
 	ten = (re.sub(r"[^\w .-]", "", str(ten_goc or "").rsplit(".", 1)[0]).strip(" .")[:60] or "tep-%d" % (len(ds) + 1)) + "." + duoi
 	f = frappe.get_doc({"doctype": "File", "file_name": "doi-chieu-%s-%d.%s" % (doc.name, len(ds) + 1, duoi), "content": b, "is_private": 1,
 		"attached_to_doctype": dc.DT, "attached_to_name": doc.name, "attached_to_field": "tep"})
@@ -223,11 +246,9 @@ def _nhan_tep(c, bb, b, ten_goc):
 			raise
 		frappe.db.rollback(save_point="vgb_ncc_tep")
 		frappe.clear_messages()
-		return {"ok": 0, "ly_do": "tep_sai", "cau": CAU_PDF}
+		return "", {"ok": 0, "ly_do": "tep_sai", "cau": CAU_PDF}
 	doc.tep = json.dumps(ds + [{"ma": f.name, "ten": ten, "luc": str(now_datetime())[:16]}], ensure_ascii=False)
-	dc.luu(doc)
-	dc.bao_thu_mua(doc, "Nhà cung cấp gửi tệp đối chiếu", [ten], "ncc_dc_tep:%s:%d" % (doc.name, len(ds) + 1))
-	return {"ok": 1, "bb": _tra(doc)}
+	return ten, None
 
 
 def _anh_doc_duoc(b):

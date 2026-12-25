@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1059
+- Nhà cung cấp báo lệch công nợ: xem và trả lời
+Mới: Nhà cung cấp đính kèm biên bản đối chiếu PDF ngay khi báo chênh lệch, và thấy sẵn nút xác nhận kèm ngày bấm được. | Nhà cung cấp báo lệch công nợ: xem và trả lời
+
 ## v1056
 - Giao dư nhiều: phần dư chờ Thu mua duyệt
 - Nhà cung cấp giao dư hoặc báo không giao nữa

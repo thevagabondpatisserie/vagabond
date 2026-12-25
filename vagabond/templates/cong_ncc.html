@@ -61,11 +61,11 @@ button:focus-visible{outline:2px solid var(--robin-chu);outline-offset:2px}
 <script>
 (function () {
 'use strict';
-var API = '/api/method/vagabond.cong_ncc.', GIAY = 60, MOI_LAN = 40;
+var API = '/api/method/vagabond.cong_ncc.', GIAY = 60, MOI_LAN = 40, KIEU_TEP = '.pdf,.jpg,.jpeg,.png,.xlsx', TEP_LON = 'Tệp quá lớn, tối đa 8 MB.';
 var goc = document.getElementById('goc');
-var S = { ma: '', bb: '', kq: null, loi: '', mo: '', nhap: {}, loiMau: '', bao: '', loai: '', tim: '', hien: MOI_LAN, ban: false, luot: 0, kenh: '', noiMa: '', vao: { b: '', em: '', ma: '', cau: '', loi: '', ds: [], ban: 0 } };
+var S = { ma: '', bb: '', kq: null, loi: '', mo: '', nhap: {}, loiMau: '', bao: '', loai: '', tim: '', hien: MOI_LAN, ban: false, tepLech: null, luot: 0, kenh: '', noiMa: '', vao: { b: '', em: '', ma: '', cau: '', loi: '', ds: [], ban: 0 } };
 var LY_DO = {
-  thieu_ten: 'Ghi họ tên người trả lời.', so_sai: 'Số tiền chưa đọc được. Ví dụ đúng: 12.500.000.', thieu_lech: 'Ghi số của quý công ty hoặc mô tả chỗ chênh lệch.',
+  thieu_ten: 'Ghi họ tên người trả lời.', so_sai: 'Số tiền chưa đọc được. Ví dụ đúng: 12.500.000.', thieu_lech: 'Ghi số của quý công ty, mô tả chỗ chênh lệch hoặc đính kèm biên bản đối chiếu.',
   chua_het_ky: 'Kỳ chưa kết thúc nên chưa xác nhận được. Quý công ty quay lại sau ngày cuối kỳ.',
   so_doi: 'Số vừa đổi vì có chứng từ mới ghi sổ. Xem lại số mới rồi bấm xác nhận lần nữa.', da_xac_nhan: 'Kỳ này đã được xác nhận trước đó.',
   chua_lien_he: 'The Vagabond chưa duyệt nơi nhận mã của quý công ty. Xin nhắn bộ phận Thu mua.', gui_nhieu: 'Đã gửi 5 mã trong 30 phút. Đợi một lúc rồi thử lại.', khong_gui_duoc: 'Chưa gửi được mã. Thử lại, hoặc chọn nơi nhận khác nếu có.',
@@ -75,6 +75,7 @@ var LY_DO = {
 };
 function h(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function ngay(x) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(x || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
+function homSau(x) { var d = new Date(x + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); }
 function luc(x) { var m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}:\d{2})/.exec(x || ''); return m ? m[4] + ' ' + m[3] + '/' + m[2] + '/' + m[1] : ''; }
 function tien(x, t) {
   x = +x || 0;
@@ -94,7 +95,7 @@ async function goi(ten, du) {
     r = await fetch(API + ten, { method: 'POST', credentials: 'omit', cache: 'no-store', headers: form ? {} : { 'Content-Type': 'application/json' }, body: form ? du : JSON.stringify(du || {}) });
   } catch (e) { throw new Error('Không nối được mạng. Kiểm mạng rồi thử lại.'); }
   if (r.status === 429) throw new Error('Thao tác quá nhanh. Đợi vài phút rồi thử lại.');
-  if (r.status === 413) throw new Error('Tệp quá lớn, tối đa 8 MB.');
+  if (r.status === 413) throw new Error(TEP_LON);
   if (!r.ok) throw new Error('Máy chủ đang bận. Thử lại sau ít phút.');
   var kq = (await r.json()).message || {};
   if (kq.ly_do === 'link_sai') { S.ma = ''; S.kq = null; cua('Link này không còn dùng được. Đăng nhập lại bằng email của quý công ty.'); var l = new Error(''); l.het = 1; throw l; }
@@ -148,7 +149,7 @@ async function tai(im) {
     var kq = await goi('du_lieu', { ma: S.ma, bb: S.bb });
     if (l !== S.luot) return;
     if (!+kq.ok) { S.loi = LY_DO[kq.ly_do] || 'Chưa tải được.'; ve(); return; }
-    var doi = !im || !S.kq || S.kq.bb.dau !== kq.bb.dau || S.kq.bb.tt !== kq.bb.tt || S.kq.bb.phan_hoi !== kq.bb.phan_hoi || S.kq.ds.length !== kq.ds.length || S.kq.bb.tep.length !== kq.bb.tep.length;
+    var doi = !im || !S.kq || S.kq.bb.dau !== kq.bb.dau || S.kq.bb.tt !== kq.bb.tt || S.kq.bb.het_ky !== kq.bb.het_ky || S.kq.bb.phan_hoi !== kq.bb.phan_hoi || S.kq.ds.length !== kq.ds.length || S.kq.bb.tep.length !== kq.bb.tep.length;
     S.kq = kq; S.bb = kq.bb.ma; S.loi = '';
     if (doi) ve(); else { var o = goc.querySelector('[data-luc]'); if (o) o.textContent = cauLuc(kq.bb); }
   } catch (e) {
@@ -206,11 +207,14 @@ function traLoi(b) {
     o('ten', 'Họ tên người xác nhận', 'autocomplete="name" maxlength="100"') + o('cv', 'Chức vụ', 'autocomplete="organization-title" maxlength="100" placeholder="Ví dụ: Kế toán công nợ"') + oMa(loi, tat) + '<button type="button" class="vien" data-huy="1">Quay lại</button></form>';
   if (S.mo === 'lech') return '<form data-form="lech" novalidate>' + o('so', 'Số còn lại theo sổ của quý công ty', 'inputmode="numeric" placeholder="Ví dụ: 12.500.000"') +
     o('ghi', 'Chênh lệch ở đâu', 'maxlength="2000" placeholder="Ví dụ: hoá đơn số 123 ngày 05/11 chưa thấy trong danh sách"', 1) + o('ten', 'Họ tên người báo', 'autocomplete="name" maxlength="100"') +
-    '<p class="nhe" style="margin-top:12px">Bảng kê chi tiết gửi ở mục Tệp đã gửi, sau khi bấm Gửi chênh lệch.</p>' + loi +
+    '<p style="font-size:15px;font-weight:600;margin-top:12px">Biên bản đối chiếu hoặc bảng kê</p>' + (S.tepLech ? '<div class="k" style="align-items:center;padding:4px 0"><span style="min-width:0;overflow-wrap:anywhere;color:var(--muc)">' + h(S.tepLech.name) + '</span><button type="button" class="lienk" style="flex:none" data-boteplech="1"' + tat + '>Bỏ tệp</button></div>' :
+      '<button type="button" class="vien" style="margin-top:6px" data-chonteplech="1"' + tat + '>Chọn tệp PDF để đính kèm</button>') + '<input type="file" data-teplech="1" accept="' + KIEU_TEP + '" aria-label="Biên bản đối chiếu hoặc bảng kê" hidden>' +
+    '<p class="nhe" style="margin-top:6px">Nhận PDF, ảnh, Excel, tối đa 8 MB. Tệp gửi cùng lúc với chênh lệch.</p>' + loi +
     '<button class="nutc" style="margin-top:14px" type="submit"' + tat + '>' + (S.ban ? 'Đang gửi...' : 'Gửi chênh lệch') + '</button><button type="button" class="vien" data-huy="1">Quay lại</button></form>';
   var lech = b.tt === 'Có lệch' ? '<p style="margin-top:8px;white-space:pre-line;overflow-wrap:anywhere">' + (b.so_ncc !== '' ? 'Số quý công ty báo: <b>' + tienH(b.so_ncc) + '</b>. ' : '') + h(b.ghi_chu) + '</p>' : '';
-  return lech + '<p class="nhe" style="margin:8px 0 14px">' + (+b.het_ky ? 'Xin trả lời trước ngày ' + ngay(b.han) + '.' : 'Nút xác nhận mở sau ngày ' + ngay(b.den) + '. Thấy chênh lệch thì báo được ngay từ bây giờ.') + '</p>' + loi +
-    (+b.het_ky ? '<button type="button" class="nutc" data-mo="xac">Xác nhận công nợ</button>' : '') + '<button type="button" class="' + (+b.het_ky ? 'vien' : 'nutc') + '" data-mo="lech">' + (b.tt === 'Có lệch' ? 'Sửa chênh lệch đã báo' : 'Báo chênh lệch') + '</button>' + pdf;
+  /* Kỳ chưa hết: nút xác nhận vẫn hiện nhưng khoá, để nhà cung cấp biết nút nằm đâu và ngày nào bấm được. */
+  return lech + '<p class="nhe" style="margin:8px 0 14px">' + (+b.het_ky ? 'Xin trả lời trước ngày ' + ngay(b.han) + '.' : 'Quý công ty xác nhận được từ ngày ' + ngay(homSau(b.den)) + ', khi kỳ đã kết thúc. Thấy chênh lệch thì báo được ngay từ bây giờ.') + '</p>' + loi +
+    '<button type="button" class="nutc"' + (+b.het_ky ? ' data-mo="xac"' : ' disabled') + '>Xác nhận công nợ</button><button type="button" class="vien" data-mo="lech">' + (b.tt === 'Có lệch' ? 'Sửa chênh lệch đã báo' : 'Báo chênh lệch') + '</button>' + pdf;
 }
 /* Số đang gõ cũng có dấu chấm hàng nghìn; chữ hay số lẻ thì để nguyên cho máy chủ hỏi lại. */
 function cham(v) { v = String(v == null ? '' : v).trim(); return /^-?\d+$/.test(v) ? v.replace(/\B(?=(\d{3})+$)/g, '.') : v; }
@@ -240,7 +244,7 @@ function veDs() {
 function tepHtml(b) {
   return '<section class="kinh tep"><h3>Tệp đã gửi</h3>' + (b.tep.length ? b.tep.map(function (f) { return '<div class="k"><span style="min-width:0;overflow-wrap:anywhere;color:var(--muc)">' + h(f.ten) + '</span><b style="font-weight:400">' + luc(f.luc) + '</b></div>'; }).join('') : '<p class="nhe">Chưa có tệp nào.</p>') +
     '<p class="nhe" style="margin-top:8px">Bảng kê chi tiết, hoặc biên bản đã ký và đóng dấu. Nhận PDF, ảnh, Excel, tối đa 8 MB mỗi tệp.</p>' + (S.loiTep ? '<p class="loi" role="alert">' + h(S.loiTep) + '</p>' : '') +
-    '<button type="button" class="vien" data-chontep="1"' + (S.ban ? ' disabled' : '') + '>' + (S.ban === 'tep' ? 'Đang gửi tệp...' : 'Chọn tệp để gửi') + '</button><input type="file" data-tep="1" accept=".pdf,.jpg,.jpeg,.png,.xlsx" hidden></section>';
+    '<button type="button" class="vien" data-chontep="1"' + (S.ban ? ' disabled' : '') + '>' + (S.ban === 'tep' ? 'Đang gửi tệp...' : 'Chọn tệp để gửi') + '</button><input type="file" data-tep="1" accept="' + KIEU_TEP + '" hidden></section>';
 }
 
 /* ---------- thao tác ---------- */
@@ -254,9 +258,9 @@ async function gui(viec, ten, du, cau) {
     var kq = await goi(ten, du);
     S.ban = false;
     if (S.bb !== kyGui) { ve(); return; }
-    if (+kq.ok && viec === 'ma') { S.noiMa = kq.noi; S.nhap.ma = ''; } else if (+kq.ok) { S.mo = ''; S.noiMa = ''; S.nhap.ma = ''; nhan(kq, cau); } else {
+    if (+kq.ok && viec === 'ma') { S.noiMa = kq.noi; S.nhap.ma = ''; } else if (+kq.ok) { if (viec !== 'tep') { S.mo = ''; S.tepLech = null; S.noiMa = ''; S.nhap.ma = ''; } nhan(kq, cau); } else {
       if (kq.bb) { nhan(kq); S.noiMa = ''; }
-      if (kq.ly_do === 'da_xac_nhan') S.mo = '';
+      if (kq.ly_do === 'da_xac_nhan') { S.mo = ''; S.tepLech = null; }
       S[viec === 'tep' ? 'loiTep' : 'loiMau'] = kq.cau || LY_DO[kq.ly_do] || 'Chưa gửi được. Thử lại.';
     }
   } catch (e) { S.ban = false; if (e.het) return; if (S.bb !== kyGui) { ve(); return; } S[viec === 'tep' ? 'loiTep' : 'loiMau'] = e.message; }
@@ -275,7 +279,11 @@ goc.addEventListener('submit', function (ev) {
   var b = S.kq.bb, n = S.nhap;
   if (f.getAttribute('data-form') === 'xac' && !S.noiMa) xinMa();
   else if (f.getAttribute('data-form') === 'xac') gui('mau', 'xac_nhan', { ma: S.ma, bb: b.ma, dau: b.dau, ten_nguoi: n.ten || '', chuc_vu: n.cv || '', kenh: S.kenh, ma_so: n.ma || '' }, 'Đã ghi nhận xác nhận của quý công ty. Cảm ơn quý công ty.');
-  else gui('mau', 'bao_lech', { ma: S.ma, bb: b.ma, ten_nguoi: n.ten || '', so_ncc: n.so || '', ghi_chu: n.ghi || '' }, 'Đã báo chênh lệch tới bộ phận Thu mua. Quý công ty gửi thêm bảng kê ở mục Tệp nếu có.');
+  else {
+    var du = { ma: S.ma, bb: b.ma, ten_nguoi: n.ten || '', so_ncc: n.so || '', ghi_chu: n.ghi || '' }, kem = S.tepLech;
+    if (kem) { var fd = new FormData(); Object.keys(du).forEach(function (k) { fd.append(k, du[k]); }); fd.append('tep', kem, kem.name); du = fd; }
+    gui('mau', 'bao_lech', du, kem ? 'Đã báo chênh lệch và gửi tệp ' + kem.name + ' tới bộ phận Thu mua.' : 'Đã báo chênh lệch tới bộ phận Thu mua. Quý công ty gửi thêm biên bản, bảng kê ở mục Tệp đã gửi nếu có.');
+  }
 });
 goc.addEventListener('input', function (ev) {
   var x = ev.target.closest('[data-o]');
@@ -285,10 +293,12 @@ goc.addEventListener('input', function (ev) {
 goc.addEventListener('change', function (ev) {
   var so = ev.target.closest('[data-o="so"]');
   if (so) { S.nhap.so = so.value = cham(so.value); return; }
+  var lon = function (f) { return f.size > 8 * 1024 * 1024; }, k = ev.target.closest('[data-teplech]');
+  if (k) { if (!k.files[0]) return; S.loiMau = lon(k.files[0]) ? TEP_LON : ''; if (!S.loiMau) S.tepLech = k.files[0]; ve(); return; }
   var x = ev.target.closest('[data-tep]');
   if (!x || !x.files[0]) return;
   var tep = x.files[0];
-  if (tep.size > 8 * 1024 * 1024) { S.loiTep = 'Tệp quá lớn, tối đa 8 MB.'; ve(); return; }
+  if (lon(tep)) { S.loiTep = TEP_LON; ve(); return; }
   var fd = new FormData();
   fd.append('ma', S.ma); fd.append('bb', S.kq.bb.ma); fd.append('tep', tep, tep.name);
   gui('tep', 'nop_tep', fd, 'Đã gửi tệp ' + tep.name + '.');
@@ -298,14 +308,16 @@ goc.addEventListener('click', async function (ev) {
   if (c('data-thu')) { tai(); return; }
   if ((x = c('data-vao'))) { if (x.getAttribute('data-vao') === 'lai') guiVao('em'); else cua(''); return; }
   if ((x = c('data-chon'))) { vaoCong(S.vao.ds[+x.getAttribute('data-chon')].ma); return; }
-  if ((x = c('data-mo'))) { S.mo = x.getAttribute('data-mo'); S.loiMau = ''; S.bao = ''; var b0 = S.kq.bb; if (S.mo === 'lech' && b0.tt === 'Có lệch') S.nhap = { so: cham(b0.so_ncc), ghi: b0.ghi_chu, ten: b0.ten_nguoi }; ve(); var i = goc.querySelector('[data-form] .nhap'); if (i) i.focus(); return; }
+  if ((x = c('data-mo'))) { S.mo = x.getAttribute('data-mo'); S.tepLech = null; S.loiMau = ''; S.bao = ''; var b0 = S.kq.bb; if (S.mo === 'lech' && b0.tt === 'Có lệch') S.nhap = { so: cham(b0.so_ncc), ghi: b0.ghi_chu, ten: b0.ten_nguoi }; ve(); var i = goc.querySelector('[data-form] .nhap'); if (i) i.focus(); return; }
   if ((x = c('data-kenh'))) { S.kenh = x.getAttribute('data-kenh'); S.loiMau = ''; ve(); return; }
   if (c('data-mamoi')) { S.noiMa = ''; S.nhap.ma = ''; S.loiMau = ''; ve(); return; }
   if (c('data-gia')) { gui('mau', 'khong_phai_toi', { ma: S.ma, bb: S.kq.bb.ma }, 'Đã huỷ lời xác nhận và báo The Vagabond kiểm lại. Xin lỗi quý công ty vì sự cố này.'); return; }
-  if (c('data-huy')) { S.mo = ''; S.noiMa = ''; S.loiMau = ''; ve(); return; }
-  if ((x = c('data-ky'))) { S.bb = x.getAttribute('data-ky'); S.mo = ''; S.noiMa = ''; S.nhap = {}; S.bao = ''; S.loiMau = ''; S.loiTep = ''; S.loai = ''; S.tim = ''; S.hien = MOI_LAN; tai(); return; }
+  if (c('data-huy')) { S.mo = ''; S.tepLech = null; S.noiMa = ''; S.loiMau = ''; ve(); return; }
+  if ((x = c('data-ky'))) { S.bb = x.getAttribute('data-ky'); S.mo = ''; S.tepLech = null; S.noiMa = ''; S.nhap = {}; S.bao = ''; S.loiMau = ''; S.loiTep = ''; S.loai = ''; S.tim = ''; S.hien = MOI_LAN; tai(); return; }
   if ((x = c('data-loai'))) { S.loai = x.getAttribute('data-loai'); S.hien = MOI_LAN; veDs(); return; }
   if (c('data-them')) { S.hien += 200; veDs(); return; }
+  if (c('data-chonteplech')) { goc.querySelector('[data-teplech]').click(); return; }
+  if (c('data-boteplech')) { S.tepLech = null; S.loiMau = ''; ve(); return; }
   if (c('data-chontep')) { goc.querySelector('[data-tep]').click(); return; }
   if (c('data-pdf')) {
     if (S.ban) return;

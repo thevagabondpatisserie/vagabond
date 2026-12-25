@@ -456,7 +456,7 @@ Nhà cung cấp báo lệch, xác nhận hoặc gửi tệp thì người đã g
 
 **Các bước**
 1. Bấm chip [[Có lệch]], mở nhà cung cấp.
-2. Đọc số nhà cung cấp báo, chỗ lệch và mở bảng kê đính kèm.
+2. Đọc số nhà cung cấp báo, chỗ lệch và mở biên bản đối chiếu, bảng kê đính kèm.
 3. So với mục Chứng từ trong kỳ. Thiếu hoá đơn hay phiếu chi thì bổ sung chứng từ như thường ngày, số tự đổi.
 4. Bấm [[Trả lời và gửi lại]], ghi câu trả lời, bấm [[Gửi email]] hoặc [[Gửi qua Zalo]] để lấy link dán Zalo.
 5. Nhà cung cấp mở lại link, thấy câu trả lời và số mới rồi xác nhận.
@@ -464,6 +464,8 @@ Nhà cung cấp báo lệch, xác nhận hoặc gửi tệp thì người đã g
 **Lưu ý**
 - Không sửa chứng từ đã ghi sổ chỉ để khớp số nhà cung cấp. Kế toán quyết cách điều chỉnh.
 - Dòng [[Số đã đổi]]: đã xác nhận mà sổ đổi. Kiểm lại rồi bấm [[Gửi lại số mới]].
+- Nhà cung cấp đính kèm biên bản đối chiếu PDF ngay trong ô Báo chênh lệch, không ghi số hay lời giải thích cũng gửi được.
+- Nút Xác nhận công nợ trên trang nhà cung cấp luôn hiện, nhưng chỉ bấm được từ ngày sau ngày cuối kỳ. Năm 2026 thì từ 01/01/2027.
 - Mỗi kỳ nhà cung cấp gửi được tối đa 10 tệp PDF, ảnh hoặc Excel, mỗi tệp 8 MB.
 
 ## Công nợ phải thu: gom hoá đơn và gửi QR đòi tiền khách
