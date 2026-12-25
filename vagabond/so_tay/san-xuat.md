@@ -260,7 +260,7 @@ Từ khoá: in giấy, phiếu máy soạn, yêu cầu sản xuất, tồn trong
 | Chọn tối đa 30 món một lần | In nhiều lượt |
 
 **Lưu ý**
-- Tồn trong tủ do bếp cân; ảnh phần 3 là phiếu kiểm kê, kế toán duyệt mới vào sổ kho.
+- Ảnh phần 3 là phiếu kiểm kê, kế toán duyệt mới vào sổ kho.
 - Mỗi mẻ BTP một tờ, tên nguyên liệu chép đúng Danh mục.
 - Ô ★ viền đậm chỉ ghi GRAM phần dùng được; số cái điền vào ô đúng size. Đơn vị, cách điền in sẵn trong ô, in đen trắng được.
 
