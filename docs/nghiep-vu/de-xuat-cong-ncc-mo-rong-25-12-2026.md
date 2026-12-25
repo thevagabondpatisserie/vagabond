@@ -46,15 +46,19 @@ Phần nội bộ chỉ mở rộng màn Đơn mua hàng và Bảng giá, không
 5. **Phản hồi hàng lỗi, hàng thiếu:** kho báo có ảnh, nhà cung cấp trả lời đổi hàng hay trừ tiền.
 6. **Thông tin công ty, người liên hệ:** tự đề nghị sửa. Riêng số tài khoản nhận tiền KHÔNG cho đổi qua cổng ở đợt đầu, vì đây là đường lừa chuyển tiền phổ biến.
 
-## 5. Thứ tự đề xuất
-- Đợt 1: Đơn mua hàng, Tình hình thanh toán (chỉ đọc), voucher lần đầu.
-- Đợt 2: cập nhật bảng giá, báo giá món mới, lịch nghỉ Tết.
-- Đợt 3: gửi hoá đơn, hồ sơ an toàn thực phẩm, phản hồi hàng lỗi.
+## 5. Nền phải làm trước (bản 2, theo góp ý của Codex, đã kiểm trên mã)
+- **Phiên đăng nhập thật.** `cong_ncc.vao()` hiện chỉ trả link lâu dài, ai được chuyển tiếp link cũng xem được. Mục Đơn mua hàng, Bảng giá, Thanh toán và Voucher bắt buộc có phiên đăng nhập có hạn, gắn đúng nhà cung cấp và công ty, máy chủ kiểm ở mọi đường đọc, PDF và tệp. Link đối chiếu đã gửi giữ quyền như hiện tại, không mở thêm được mục mới.
+- **Vào cổng không cần có kỳ đối chiếu.** `cac_cong_cua()` đang bỏ bên chưa có kỳ đã gửi. Đổi điều kiện: email trên hồ sơ (hoặc email nhận mã đã duyệt) và có đơn mua đã duyệt hoặc kỳ đã gửi.
 
-## Câu hỏi cho Codex
-1. Supplier Quotation có đủ để giữ đề nghị giá không? Bản nháp đang được Atelier coi là giá tham khảo, và Supplier Quotation không có ngày bắt đầu áp dụng từng dòng.
-2. Item Price mua có thể không gắn nhà cung cấp, và hoá đơn mua ghi sổ tự cập nhật bảng giá. Một hoá đơn giá cũ ghi sổ SAU ngày áp dụng giá mới có đè giá mới không? Hai nhà cùng bán một món thì giá của bên nào được điền?
-3. Xác nhận đơn và đề nghị ngày giao nên lưu ở ô trên Purchase Order hay bản ghi riêng? Đơn sửa đổi (amend) sau khi đã xác nhận thì lời xác nhận cũ xử lý sao?
-4. Voucher: khoá theo mã số thuế thế nào để hai người cùng công ty đăng nhập cùng lúc chỉ ra một mã? Hồ sơ trùng mã số thuế, hồ sơ không có mã số thuế thì sao?
-5. Đơn mua hàng lộ gì qua link xem không cần mã? Có nên bắt đăng nhập bằng mã cho mục Đơn mua hàng và Bảng giá không?
-6. Thứ tự ba đợt có hợp lý không? Còn thiếu việc nào mang lợi ích lớn hơn?
+## 6. Luật giữ số đúng
+- **Giá thoả thuận tách khỏi giá quan sát.** Đề nghị giá là bản ghi riêng: nhà cung cấp, công ty, món, đơn vị, giá trước thuế, ngày áp dụng, trạng thái (chờ duyệt, đã duyệt, từ chối, đã thay). Chưa duyệt thì không tạo Supplier Quotation, để Atelier không xếp hạng giá chưa duyệt. Duyệt rồi mới tạo báo giá đã gửi; báo giá cũ của cùng bên, cùng món bị đánh dấu đã thay và Atelier bỏ qua.
+- **Thứ tự điền giá vào đơn mua:** giá thoả thuận đã duyệt còn hiệu lực của đúng nhà cung cấp, rồi mới tới giá lần mua trước (`gia_don_mua`), rồi bảng giá chung. Hoá đơn ghi sổ sau vẫn cập nhật giá chung như cũ nhưng không chạm giá thoả thuận, nên không đè được.
+- **Giá hiện cho nhà cung cấp** chỉ lấy từ giá thoả thuận hoặc hoá đơn của CHÍNH họ. Không lấy từ `bang_gia` hay `gia_mua.gia_kho` vì đó là giá chung, có thể là giá của bên khác. Mức tăng phần trăm cũng tính trên giá của chính họ.
+- **Đơn nháp** lập trước ngày áp dụng thì nhắc người lập có giá mới; **đơn đã gửi** giữ nguyên giá.
+- **Trả lời đơn mua** là bản ghi riêng, có người gửi, thời điểm và dấu phiên bản đơn. Đơn sửa đổi thì phải xác nhận lại. Thu mua đồng ý ngày giao mới thì đi qua `don_mua_cho.hen_lai()`, không mở đường thứ hai.
+- **Voucher:** bản ghi quyền nhận quà, khoá duy nhất theo chương trình và mã số thuế đã chuẩn hoá, dùng chung cho mọi hồ sơ và mọi email. Tạo quyền, kiểm trần tổng và cấp mã trong cùng một giao dịch; gọi lại trả đúng mã cũ. Không có mã số thuế thì chờ Thu mua xác minh.
+
+## 7. Thứ tự đề xuất (bản 2)
+- Đợt 1: phiên đăng nhập, Đơn mua hàng, Tình hình thanh toán (chỉ đọc), voucher lần đầu, lịch nghỉ Tết.
+- Đợt 2: cập nhật bảng giá, báo giá món mới.
+- Đợt 3: gửi hoá đơn theo đơn, hồ sơ an toàn thực phẩm, phản hồi hàng lỗi.
