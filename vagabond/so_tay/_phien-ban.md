@@ -21,6 +21,34 @@ Sửa: Link trong tin Zalo và thông báo của Nhân sự mở đúng màn, kh
 Sửa: Không còn chỗ chọn lại giờ đến, giờ về. Giờ công chỉ lấy từ lúc bấm Vào ca, Ra ca. | Làm thêm, nghỉ giữa ca, quên bấm: màn Chấm công hỏi một câu
 Việc mọi bộ phận: Mở app trên điện thoại, bấm Cho phép ở hộp Bật quyền cho điện thoại này để được nhắc Ra ca. | Hết ca: hỏi về hay còn làm tiếp, điện thoại nhắc Ra ca
 
+## v1056
+- Giao dư nhiều: phần dư chờ Thu mua duyệt
+- Nhà cung cấp giao dư hoặc báo không giao nữa
+- Chụp phiếu giao hàng, máy điền sẵn số
+- Duyệt phần nhà cung cấp giao dư
+- Hoá đơn lệch hàng đã nhận: xem tin buổi sáng
+- Máy tự nối phiếu nhập với hoá đơn mua
+Mới: Nhà cung cấp giao dư thì Kho gõ đúng số đếm được, không bị chặn. Phần dư máy soạn sẵn đơn và phiếu nhập, Thu mua bấm một nút. | Duyệt phần nhà cung cấp giao dư
+Mới: Chụp phiếu giao hàng, máy đọc và điền sẵn số từng món. | Chụp phiếu giao hàng, máy điền sẵn số
+Mới: Hoá đơn mua khớp với phiếu nhập thì máy tự nối, Kế toán chỉ kiểm rồi ghi sổ. | Máy tự nối phiếu nhập với hoá đơn mua
+Sửa: Phiếu nhập kho cũ hơn 60 ngày vẫn hiện để nối với hoá đơn. | Máy tự nối phiếu nhập với hoá đơn mua
+Việc Bếp / Kho: Đếm được bao nhiêu gõ bấy nhiêu. Phần dư máy báo chờ duyệt thì để riêng, chưa dùng. | Giao dư nhiều: phần dư chờ Thu mua duyệt
+Việc Kế toán / Thu mua: Thu mua mở tin "Nhà cung cấp giao dư, chờ duyệt", bấm Nhập kho phần dư hoặc Trả nhà cung cấp. | Duyệt phần nhà cung cấp giao dư
+
+## v1055
+- Làm báo giá cho khách doanh nghiệp
+- Báo giá, hợp đồng: máy tự tính thuế 8% hay 10% theo ngày giao bánh
+- Đổi thuế 8% sang 10% và ký hiệu hoá đơn sang năm mới
+Mới: Báo giá có ô Ngày giao bánh, máy tự tính thuế 8% hay 10% theo ngày này. Lên hợp đồng, máy tính lại theo ngày sự kiện. | Báo giá, hợp đồng: máy tự tính thuế 8% hay 10% theo ngày giao bánh
+Sửa: Khối nhập món trên báo giá xếp thẳng cột, nhãn sát ô, thành tiền có dòng riêng, nút ở đáy gọn còn hai hàng. | Làm báo giá cho khách doanh nghiệp
+Việc Sales / Quầy: Lập báo giá thì chọn Ngày giao bánh. Không cần tự chọn 8% hay 10% nữa. | Báo giá, hợp đồng: máy tự tính thuế 8% hay 10% theo ngày giao bánh
+
+## v1054
+- Thuế trên đơn mua khi 8% đổi thành 10%
+- Gom yêu cầu mua thành đơn mua
+Mới: Đơn mua cần hàng từ 01/01/2027 hệ thống tự tính thuế 10%, cần hàng tới hết 31/12/2026 giữ 8%. Phiếu nhập kho, bản in Đơn đặt hàng và số tạm tính ở Gom yêu cầu mua đổi cùng cách. | Thuế trên đơn mua khi 8% đổi thành 10%
+Việc Kế toán / Thu mua: Không sửa mẫu thuế của món, không tự sửa số thuế trên đơn. Hoá đơn mua vẫn ghi đúng số thuế trên hoá đơn của nhà cung cấp. | Thuế trên đơn mua khi 8% đổi thành 10%
+
 ## v1053
 - Không đổi thao tác: mở trang chủ, số trên chuông và số ở ô Việc cần làm lấy chung một lượt nên máy chủ nhẹ hơn; tìm hoá đơn theo mã đơn và mã tham chiếu nhanh hơn
 

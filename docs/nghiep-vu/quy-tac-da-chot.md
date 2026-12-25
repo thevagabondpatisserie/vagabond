@@ -253,3 +253,10 @@
 
 ## Chat tư vấn khách xếp theo tin mới nhất (anh Việt 24/12/2026, v1003)
 - Danh sách luôn xếp tin mới nhất trên cùng, không đưa loại chat nào (kể cả Khiếu nại) lên đầu. Thứ tự lấy từ `hop_thu_thuan.THU_TU_DS`; ca chốt `thu_thu_tu_chat_783` (khung và bench).
+
+## Nhà cung cấp giao dư và hoá đơn mua (anh Việt chọn trên thẻ 25/12/2026, v1053)
+- Giao dư trong mức dung sai của Ngưỡng kho: nhận luôn, ghi vết. Quá mức: KHÔNG chặn Kho. Phiếu nhập lấy đúng phần đặt, phần dư
+  máy soạn đơn mua nháp cùng giá; chỉ Thu mua bấm thì phần dư mới vào kho. Đơn gốc giữ số đã đặt. Một nguồn: `nhan_du.py`.
+- Phiếu nhập còn hàng chưa lên hoá đơn thì luôn hiện để nối, không giới hạn ngày. Một nguồn: `chon_phieu_nhap.phieu_con_hang`.
+- Máy tự NỐI hoá đơn khi khớp đủ số lượng và tiền từng món mà không nhầm được chuyến. Máy KHÔNG tự ghi sổ; Kế toán ghi.
+- Số máy đọc từ ảnh phiếu giao chỉ điền sẵn, không thay việc đếm.

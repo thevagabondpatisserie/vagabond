@@ -2,7 +2,21 @@
 
    Uyen noi phieu xong bam Luu ma trang thai khong doi, vi con thieu nut
    Gui nam o cho khac tren man Desk. Man nay gop hai buoc thanh mot nut. */
-var dcmNgay = 60, dcmNhom = '', dcmTim = '', dcmPhieu = [], dcmSs = null;
+var dcmNgay = 60, dcmNhom = '', dcmTim = '', dcmPhieu = [], dcmSs = null, dcmMoHet = false;
+/* v1053: link tin Zalo báo lệch phiếu giao mở thẳng hoá đơn (/doi-chieu-mua?mo=<mã>). */
+var DCM_MO = null;
+try { DCM_MO = vgbMoTuDiaChi(location.search, location.pathname, '/doi-chieu-mua'); } catch (eDcmMo) { DCM_MO = null; }
+
+/* v1053: THUẦN. Câu trên đầu danh sách phiếu: máy đã ghép bộ phiếu nào và chắc tới đâu. */
+function dcmCauMayChon(kq) {
+  if (kq.may_noi && (kq.phieu_da_noi || []).length) return 'Máy đã tự nối vì khớp đủ số lượng và tiền từng món. Kế toán kiểm rồi ghi sổ.';
+  if ((kq.phieu_da_noi || []).length) return '';
+  var n = (kq.may_chon || []).length, dot = n > 1 ? 'ghép ' + n + ' đợt giao' : 'chọn 1 phiếu';
+  if (!n) return '';
+  if (kq.may_chon_kieu === 'khop') return 'Máy đã ' + dot + ' vừa đúng số lượng trên hoá đơn.';
+  if (kq.may_chon_kieu === 'du') return 'Máy đã ' + dot + ' đủ hàng cho hoá đơn, phiếu còn dư. Xem lại từng món bên dưới.';
+  return 'Máy đã ' + dot + ' nhưng vẫn chưa đủ số trên hoá đơn. Xem món thiếu bên dưới.';
+}
 
 // Tiền gốc khớp không có nghĩa lượng chưa được hóa đơn khác sử dụng.
 function dcmCanCuConLai(s) {
@@ -19,6 +33,10 @@ function dcmCanCuConLai(s) {
 }
 
 async function scrDoiChieuMua() {
+  if (DCM_MO) {
+    var moDcm = DCM_MO; DCM_MO = null; dcmPhieu = []; dcmSs = null;
+    return go(function () { return scrDcmXem(moDcm); });
+  }
   frame('Đối chiếu hoá đơn mua', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc hoá đơn...</div></div>');
   var kq;
   try { kq = await api('vagabond.doi_chieu_mua.danh_sach', { so_ngay: dcmNgay, nhom: dcmNhom, tu_khoa: dcmTim }); }
@@ -64,7 +82,7 @@ async function scrDoiChieuMua() {
     t = e.target.closest('[data-dcmnhom]');
     if (t) { dcmNhom = t.getAttribute('data-dcmnhom'); return go(scrDoiChieuMua, true); }
     t = e.target.closest('[data-dcm]');
-    if (t) { var nm = t.getAttribute('data-dcm'); dcmPhieu = []; dcmSs = null; return go(function () { return scrDcmXem(nm); }); }
+    if (t) { var nm = t.getAttribute('data-dcm'); dcmPhieu = []; dcmSs = null; dcmMoHet = false; return go(function () { return scrDcmXem(nm); }); }
   };
   var o = document.getElementById('dcmTim');
   if (o) o.onchange = function () { dcmTim = o.value; go(scrDoiChieuMua, true); };
@@ -104,6 +122,8 @@ async function scrDcmXem(name) {
      dùng vẫn bỏ tick hoặc chọn thêm phiếu khác được. */
   if (!dcmPhieu.length) {
     if ((kq.phieu_da_noi || []).length) dcmPhieu = kq.phieu_da_noi.slice();
+    else if ((kq.may_chon || []).length) dcmPhieu = kq.may_chon.slice();
+    /* Hoá đơn chưa gắn mã hàng thì máy không ghép được: vẫn so với phiếu gần nhất để hiện nút Gắn mã. */
     else if (gy.length) dcmPhieu = [gy[0].name];
   }
 
@@ -172,7 +192,9 @@ async function scrDcmXem(name) {
         '<div style="font-size:13.5px;font-weight:600">' + h(r.item_name || r.item_code) + '</div>' +
         '<div style="display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#6b7280;margin-top:3px">' +
         '<span>Hoá đơn ' + num(r.sl_hd) + ' ' + h(r.dvt_hd || '') + ' × ' + money(r.gia_hd) + '</span>' +
-        '<span style="text-align:right">' + ctPnk + '</span></div>';
+        '<span style="text-align:right">' + ctPnk + '</span></div>' +
+        /* v1053: ba số cạnh nhau, biết ngay bên nào đúng với phiếu giao. */
+        (r.sl_giao != null ? '<div style="font-size:13px;color:#0B7C93;margin-top:3px">Phiếu giao hàng ghi <b>' + num(r.sl_giao) + ' ' + h(r.dvt_pnk || '') + '</b></div>' : '');
 
       /* CHUA GAN MA HANG. Khoi nay tung nam TRONG nhanh "lech don vi", nen
          dong khong co ma ma khong lech don vi thi khong hien nut nao: Uyen
@@ -427,17 +449,28 @@ async function scrDcmXem(name) {
       'Không thấy phiếu nhập kho nào còn chưa được hoá đơn nào lấy, mà lại trùng món với hoá đơn này.<br>' +
       'Thường là do hàng chưa được nhập kho, hoặc phiếu nhập còn đang nháp chưa ghi sổ.</div>';
   } else {
-    html += '<div class="card">' + gy.map(function (p) {
+    var cauMay = dcmCauMayChon(kq);
+    if (cauMay) html += '<div style="font-size:13px;color:' + (kq.may_noi || kq.may_chon_kieu === 'khop' ? '#166534' : '#92400e') + ';line-height:1.55;margin:0 4px 8px">' + cauMay + '</div>';
+    /* Phiếu máy chọn và phiếu đang tích luôn hiện; phiếu khác quá nhiều thì gấp lại. */
+    var hienPn = function (p, i) { return dcmMoHet || i < 6 || dcmPhieu.indexOf(p.name) >= 0; };
+    var anPn = gy.filter(function (p, i) { return !hienPn(p, i); }).length;
+    html += '<div class="card">' + gy.filter(hienPn).map(function (p) {
       var on = dcmPhieu.indexOf(p.name) >= 0;
       return '<div data-dcmp="' + h(p.name) + '" style="display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid #f2f4f7;cursor:pointer;background:' + (on ? '#f0fdfa' : '#fff') + '">' +
         '<span style="font-size:18px">' + (on ? '✅' : '⬜') + '</span>' +
         '<div style="flex:1;min-width:0"><b style="font-size:13.5px">' + h(p.name) + '</b>' +
-        '<div style="font-size:11.5px;color:#98a2b3">' + ngayNgan(p.ngay) + ' · ' + p.so_mon + ' món, trùng ' + p.so_mon_trung +
+        '<div style="font-size:13px;color:#667085">' + ngayNgan(p.ngay) + ' · ' + p.so_mon + ' món, trùng ' + p.so_mon_trung +
         (p.da_hoa_don ? ' · đã hoá đơn ' + num(Math.round(p.da_hoa_don)) + '%' : '') + '</div></div>' +
         '<span style="text-align:right;white-space:nowrap;font-size:13px">Tiền gốc<br><b>' + money(p.tien) + ' đ</b></span></div>';
-    }).join('') + '</div>';
+    }).join('') + (anPn ? '<button type="button" class="btn gh" id="dcmHetPn" style="margin:8px 14px 12px;min-height:44px;font-size:13px">Xem thêm ' + anPn + ' phiếu cùng món</button>' : '') + '</div>';
   }
 
+  /* v1053: hàng giao dư chưa duyệt thì phiếu nhập còn thiếu đúng phần đó. */
+  html += (kq.may_chon_kieu === 'khop' ? [] : kq.giao_du_cho || []).map(function (p) {
+    return '<div class="card" style="padding:12px 14px;background:#fffbeb;border:1.5px solid #fcd34d;font-size:13px;line-height:1.55;color:#7c4a03">' +
+      '<b>Nhà cung cấp này còn phần giao dư chờ duyệt</b> (giao ngày ' + ngayNgan(p.transaction_date) + '). Nhập kho phần dư rồi hoá đơn mới đủ phiếu để nối.' +
+      '<button type="button" class="btn gh" data-dcmdu="' + h(p.name) + '" style="margin:8px 0 0;min-height:44px;font-size:13px">Xem phần giao dư</button></div>';
+  }).join('');
   html += '<div id="dcmSs"></div>';
 
   var foot = '';
@@ -487,6 +520,9 @@ async function scrDcmXem(name) {
   }
   var b = frame('Đối chiếu ' + name, html, foot ? { footer: foot } : {});
   b.onclick = function (e) {
+    if (e.target.closest('#dcmHetPn')) { dcmMoHet = true; return go(function () { return scrDcmXem(name); }, true); }
+    var gd = e.target.closest('[data-dcmdu]');
+    if (gd) { var maDu = gd.getAttribute('data-dcmdu'); return go(function () { poXem = maDu; return scrDonMuaXem(); }); }
     /* Nut doi don vi: sua o `uom` cua dong hoa don con nhap, GIU NGUYEN so
        luong va don gia nen thanh tien khong doi mot dong. Chi so luong quy
        ve don vi kho la duoc nan lai. Anh Viet 26/08/2026. */

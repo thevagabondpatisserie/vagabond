@@ -25,6 +25,8 @@ jinja = {
 		"vagabond.mau_in.phieu_nhap.pnk_so_in",
 		# v928: dị ứng, hạn dùng, bảo quản từ nguồn chung cho bản in Hướng dẫn chế biến.
 		"vagabond.an_toan_mon.chu_in",
+		# v1054: thuế từng món trên bản in Đơn đặt hàng đúng mức đơn đã tính.
+		"vagabond.in_don_mua.vgb_thue_in",
 	]
 }
 
@@ -973,6 +975,9 @@ override_doctype_class = {
 	"Sales Invoice": "vagabond.hoa_don_hang_tang.HoaDonHangTang",
 	# v1020: phiếu đặt giao sau hạn 8% hiện đúng phần thuế 10% trong giá.
 	"Sales Order": "vagabond.tinh_thue_ban_ra.PhieuDatBan",
+	# v1054: đơn mua cần hàng sau hạn 8% tính 10%. Phiếu nhập kho KHÔNG ghi đè lớp
+	# (bài học 21/08/2026 bên dưới), đổi trong hook thue_don_mua.bo_thue_ra_chung_tu_mua.
+	"Purchase Order": "vagabond.tinh_thue_ban_ra.DonMua",
 	"User": "vagabond.nhan_su.NguoiDung",
 	# 21/08/2026: DA GO hai lop PhieuNhapKho va HoaDonMua o day. Chung dinh
 	# doi tac vao dong so cai cua tai khoan cho hoa don, ma ERPNext chi cho
@@ -1248,6 +1253,7 @@ for _dt_tm in ("Purchase Order", "Purchase Receipt", "Purchase Invoice", "Suppli
 	doc_events[_dt_tm]["validate"] = ([_cu_tm] if isinstance(_cu_tm, str) else list(_cu_tm)) + [
 		"vagabond.thue_don_mua.bo_thue_ra_chung_tu_mua"]
 del _dt_tm, _cu_tm
+# v1054: hook trên cũng đổi thuế phiếu nhập kho theo ngày nhập, sau khi bỏ dòng thừa.
 # v817: tin kho đầu ngày gom một tin lúc 06:00 (anh Việt chốt 14/12/2026), nên nơi phát chạy 05:40.
 scheduler_events.setdefault("cron", {}).setdefault("40 5 * * *", []).append("vagabond.tin_kho.nhac_lo_sap_het_han")
 # v660: đợt refill vừa qua ngày nhận đơn thì chốt số đã nhận một lần, giữ 60 ngày.
@@ -1257,6 +1263,9 @@ scheduler_events.setdefault("cron", {}).setdefault("0 8 * * *", []).append("vaga
 # v930: bộ phận đã xin (Bếp, Bán hàng) biết món mình xin đã đặt mà trễ hẹn (don_mua_cho.py).
 scheduler_events.setdefault("cron", {}).setdefault("0 8 * * *", []).append("vagabond.don_mua_cho.nhac_bo_phan_tre_hen")
 scheduler_events.setdefault("cron", {}).setdefault("25 8 * * *", []).append("vagabond.tin_kho.nhac_hang_ve_chua_hoa_don")
+# v1053: máy tự nối hoá đơn mua khớp hẳn với phiếu nhập (không ghi sổ), rồi báo Thu mua đúng món lệch.
+scheduler_events.setdefault("cron", {}).setdefault("35 * * * *", []).append("vagabond.chon_phieu_nhap.tu_noi")
+scheduler_events.setdefault("cron", {}).setdefault("50 8 * * *", []).append("vagabond.lech_phieu_giao.bao")
 scheduler_events.setdefault("hourly", []).append("vagabond.tin_kho.nhac_chuyen_chua_nhan")
 
 # v611 (anh Việt 25/10/2026): tắt thư nội bộ, thay bằng tin Zalo cho yêu cầu sản
@@ -1470,6 +1479,8 @@ after_migrate.append("vagabond.tru_nvl_cong_thuc.an_kho_dich")
 after_migrate.append("vagabond.ten_hang_ncc.them_vao_mau_in")
 # v1013: phải sau dòng trên, lời dặn in ngay dưới tên hàng.
 after_migrate.append("vagabond.bao_bi.them_vao_mau_in")
+# v1054: bản in đơn mua ghi đúng thuế đã tính (10% khi cần hàng từ 01/01/2027).
+after_migrate.append("vagabond.in_don_mua.sua_mau_in_tren_site")
 # v992: chỉ mục cho phép đọc mã hàng vừa sửa khi chặn mã trùng.
 after_migrate.append("vagabond.ma_trung.dung_chi_muc")
 # v1009 (anh Việt 24/12/2026): thêm lựa chọn "Quầy D1" vào ô Bếp phụ trách của Món, Nhóm hàng

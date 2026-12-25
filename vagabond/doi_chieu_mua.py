@@ -158,6 +158,10 @@ def _ghi_chu_lech_gia(doc, dong, phieu):
 	Cho qua ma khong de lai dau vet thi thang sau khong ai truy duoc vi sao
 	gia von thang nay nhay.
 	"""
+	if frappe.flags.vgb_may_noi:
+		# Máy chỉ tự nối khi tiền từng món khớp, chênh ở đây là phần làm tròn. Không
+		# ai duyệt gì nên không ghi tên người.
+		return
 	cau = (
 		"Lệch giá dòng %d món %s: hoá đơn %s, phiếu nhập %s (%s duyệt %s)."
 		% (
@@ -176,23 +180,6 @@ def _ghi_chu_lech_gia(doc, dong, phieu):
 
 
 # ------------------------------------------------------------- tim phieu nhap
-
-
-def _pnk_con_lai(ncc, ngay, so_ngay=60):
-	"""Phieu nhap mua da ghi so cua NCC do ma CHUA duoc hoa don nao lay het."""
-	ngay = getdate(ngay or nowdate())
-	rows = frappe.get_all(
-		"Purchase Receipt",
-		filters={
-			"supplier": ncc,
-			"docstatus": 1,
-			"posting_date": ["between", [str(add_days(ngay, -so_ngay)), str(add_days(ngay, so_ngay))]],
-		},
-		fields=["name", "posting_date", "grand_total", "total", "per_billed", "supplier_name"],
-		order_by="posting_date desc",
-		limit_page_length=0,
-	)
-	return [r for r in rows if flt(r.get("per_billed")) < 99.99]
 
 
 def _dong_pnk(ten_pnk):
@@ -224,40 +211,37 @@ def _dong_hd(name):
 
 
 def _goi_y(hd, dong):
-	"""Chon cac phieu nhap co kha nang la cua hoa don nay.
+	"""Các phiếu nhập trùng món với hoá đơn này, kèm bộ phiếu máy chọn sẵn.
 
-	Cham diem bang so ma hang trung nhau chu khong bang tien: nha cung cap
-	hay gop hai lan giao vao mot hoa don, luc do khong phieu nao khop tien
-	ca ma van dung phieu.
+	Trả (danh sách phiếu, kết quả chon_phieu_nhap.chon_to_hop). Phiếu máy chọn đứng
+	đầu, rồi tới phiếu trùng nhiều món, rồi phiếu gần ngày hoá đơn. Không giới hạn
+	ngày: phiếu giao đợt đầu có khi trước hoá đơn hơn hai tháng (25/12/2026).
 	"""
-	from vagabond.hang_duoc_mua import ma_chung_cua
+	from vagabond import chon_phieu_nhap as cp
 
-	cac = [(p, _dong_pnk(p["name"])) for p in _pnk_con_lai(hd.get("supplier"), hd.get("posting_date"))]
+	theo = cp.phieu_con_hang(hd.get("supplier"))
+	dong = cp.dong_qua_kho(dong)
 	# v1021: mã theo hãng và mã chung của nó là một mặt hàng.
-	nhom = ma_chung_cua({r["item_code"] for r in dong} | {r["item_code"] for _, dp in cac for r in dp})
-	ma_hd = {nhom.get(r["item_code"], r["item_code"]) for r in dong}
+	hop, chon = cp.cham(dong, theo.get(hd.get("supplier")), hd.get("posting_date"), cp.bang_ma(dong, theo))
 	ra = []
-	for p, dp in cac:
-		trung = 0
-		for r in dp:
-			if nhom.get(r["item_code"], r["item_code"]) in ma_hd:
-				trung += 1
-		if not trung:
-			continue
+	for x in hop:
+		p = x["goc"]
 		ra.append(
 			{
 				"name": p["name"],
-				"ngay": str(p.get("posting_date") or ""),
+				"ngay": x["ngay"],
 				"tien": flt(p.get("total")),
 				"tong": flt(p.get("grand_total")),
 				"da_hoa_don": flt(p.get("per_billed")),
-				"so_mon": len(dp),
-				"so_mon_trung": trung,
-				"dong": dp,
+				"so_mon": len(p["dong"]),
+				"so_mon_trung": x["trung"],
+				"dong": p["dong"],
 			}
 		)
-	ra.sort(key=lambda x: (-x["so_mon_trung"], x["ngay"]))
-	return ra
+	thu = {t: i for i, t in enumerate(chon["phieu"])}
+	ra.sort(key=lambda x: (thu.get(x["name"], 9999), -x["so_mon_trung"],
+		cp.cach_ngay(x["ngay"], hd.get("posting_date")), x["name"]))
+	return ra, chon
 
 
 def _ho_so_chi_theo_hd(ten_hd):
@@ -386,7 +370,7 @@ def danh_sach(so_ngay=60, nhom=None, tu_khoa=""):
 			"Purchase Invoice Item",
 			filters={"parent": ["in", nhap]},
 			fields=["parent", "item_code", "purchase_receipt", "pr_detail", "qty", "uom",
-				"conversion_factor"],
+				"conversion_factor", "amount"],
 			limit_page_length=0,
 		):
 			dong_theo_hd.setdefault(r["parent"], []).append(r)
@@ -399,39 +383,16 @@ def danh_sach(so_ngay=60, nhom=None, tu_khoa=""):
 	# ro vi sao, khong de nam mai o "Khong thay phieu nhap".
 	ho_so_chi = _ho_so_chi_theo_hd(nhap)
 
-	# Phieu nhap con chua duoc hoa don nao lay het, cua dung may nha cung
-	# cap dang co hoa don nhap. Noi rong khoang ngay hai dau, vi hang ve
-	# truoc va hoa don ve sau la chuyen thuong.
-	pnk_theo_ncc = {}
-	dong_pnk = {}
-	if ncc:
-		pnks = frappe.get_all(
-			"Purchase Receipt",
-			filters={
-				"supplier": ["in", ncc],
-				"docstatus": 1,
-				"posting_date": ["between", [str(add_days(tu, -60)), str(add_days(den, 60))]],
-			},
-			fields=["name", "supplier", "posting_date", "total", "per_billed"],
-			limit_page_length=0,
-		)
-		pnks = [p for p in pnks if flt(p.get("per_billed")) < 99.99]
-		for p in pnks:
-			pnk_theo_ncc.setdefault(p["supplier"], []).append(p)
-		if pnks:
-			for r in frappe.get_all(
-				"Purchase Receipt Item",
-				filters={"parent": ["in", [p["name"] for p in pnks]]},
-				fields=["parent", "item_code"],
-				limit_page_length=0,
-			):
-				dong_pnk.setdefault(r["parent"], set()).add(r["item_code"])
-	# v1021: đếm phiếu gợi ý theo mã chung, cùng phép với _goi_y ở màn chi tiết.
-	from vagabond.hang_duoc_mua import ma_chung_cua
+	# Phiếu nhập còn hàng chưa lên hoá đơn của các nhà cung cấp đang có hoá đơn
+	# nháp. Cùng một nguồn với màn chi tiết và lượt máy tự nối, không giới hạn ngày.
+	from vagabond import chon_phieu_nhap as cp
 
-	nhom_ma = ma_chung_cua({m for ds_ in dong_pnk.values() for m in ds_}
-		| {d["item_code"] for ds_ in dong_theo_hd.values() for d in ds_}) if dong_pnk else {}
-	dong_pnk = {p: {nhom_ma.get(m, m) for m in ds_} for p, ds_ in dong_pnk.items()}
+	pnk_theo_ncc = cp.phieu_con_hang(ncc)
+	qua_kho = {}
+	if pnk_theo_ncc:
+		for d in cp.dong_qua_kho([d for ds_ in dong_theo_hd.values() for d in ds_]):
+			qua_kho.setdefault(d["parent"], []).append(d)
+	nhom_ma = cp.bang_ma([d for ds_ in dong_theo_hd.values() for d in ds_], pnk_theo_ncc) if pnk_theo_ncc else {}
 
 	ra = []
 	for r in ds:
@@ -462,12 +423,7 @@ def danh_sach(so_ngay=60, nhom=None, tu_khoa=""):
 			o["dieu_chinh"] = 1
 			ra.append(o)
 			continue
-		ma_hd = {nhom_ma.get(d["item_code"], d["item_code"]) for d in dong}
-		gy = []
-		for p in pnk_theo_ncc.get(r["supplier"]) or []:
-			if dong_pnk.get(p["name"], set()) & ma_hd:
-				gy.append(p)
-		gy.sort(key=lambda p: -len(dong_pnk.get(p["name"], set()) & ma_hd))
+		gy, chon = cp.cham(qua_kho.get(r["name"]) or [], pnk_theo_ncc.get(r["supplier"]), r.get("posting_date"), nhom_ma)
 		o["so_dong"] = len(dong)
 		o["da_noi"] = _da_noi(dong)
 		o["so_phieu_goi_y"] = len(gy)
@@ -477,11 +433,11 @@ def danh_sach(so_ngay=60, nhom=None, tu_khoa=""):
 			# Khong de o "Cho ghi so": ghi so la bi chan. Tra ve cho doi chieu
 			# de nguoi ta bam noi lai, may tu go dau cu.
 			o["nhom"] = "cho_doi_chieu"
-		if o["nhom"] in ("cho_doi_chieu", "cho_ghi_so") and gy:
-			# Lech tien tinh tren PHUONG AN MAY DE XUAT, tuc phieu diem cao
-			# nhat. Chi de bay chip canh bao tu xa, con so that thi man chi
-			# tiet tinh lai theo dung phieu nguoi dung chon.
-			tien_pnk = flt(gy[0]["total"])
+		if o["nhom"] == "cho_doi_chieu" and chon["phieu"]:
+			# Lệch tiền tính trên BỘ PHIẾU MÁY CHỌN (tiền phần còn lại của phiếu). Chỉ để
+			# bày chip cảnh báo từ xa, màn chi tiết tính lại theo phiếu người dùng tích.
+			# Tờ đã nối hết thì không chấm: phiếu còn lại trong danh sách là của chuyến khác.
+			tien_pnk = sum(sum(p["tien"].values()) for p in gy if p["name"] in chon["phieu"])
 			if abs(tien_pnk - flt(r.get("total"))) > NGUONG_LECH:
 				o["nhom"] = "lech"
 				o["lech"] = flt(r.get("total")) - tien_pnk
@@ -524,9 +480,11 @@ def xem(name):
 	if not hd:
 		frappe.throw("Không có hoá đơn %s." % name)
 	dong = _dong_hd(name)
+	from vagabond import nhan_du
+
 	dieu_chinh = _dieu_chinh(name)
 	# v666: tờ điều chỉnh không nối phiếu nhập, nên không gợi ý phiếu nào.
-	gy = _goi_y(hd, dong) if (hd.get("docstatus") == 0 and not dieu_chinh.get("la_dieu_chinh")) else []
+	gy, chon = _goi_y(hd, dong) if (hd.get("docstatus") == 0 and not dieu_chinh.get("la_dieu_chinh")) else ([], {})
 	# Phieu ma hoa don nay DA tro toi. Uyen noi phieu tu hom truoc roi bo
 	# do vi khong biet con nut Gui; mo lai man nay ma may tick san mot
 	# phieu khac thi bang doi chieu ben duoi noi sai chuyen.
@@ -595,6 +553,12 @@ def xem(name):
 		"da_noi": _da_noi(dong),
 		"phieu_da_noi": da_noi_ds,
 		"goi_y": gy,
+		# Bộ phiếu máy ghép sẵn: "khop" là đúng số từng món, "du"/"thieu" thì người xem lại.
+		"may_chon": chon.get("phieu") or [],
+		"giao_du_cho": nhan_du.cho_duyet(hd.get("supplier")) if (gy or not da_noi_ds) and hd.get("docstatus") == 0 else [],
+		"may_chon_kieu": chon.get("kieu") or "",
+		"may_noi": cint(frappe.db.get_value("Purchase Invoice", name, "vgb_may_noi"))
+			if nhan_du.co_o("Purchase Invoice", "vgb_may_noi") else 0,
 		"nhom": nhom,
 		"noi_cu": noi_cu,
 		"ho_so_chi": ho_so_chi,
@@ -652,6 +616,10 @@ def so_sanh(name, phieu=None):
 	# Tong tien lam tron ve dong, khop voi cach ERPNext ghi `total`.
 	tien_pnk = flt(tien_pnk, 0)
 
+	# v1053: số trên phiếu giao, món nào đọc đủ mọi đợt mới có.
+	from vagabond import lech_phieu_giao
+
+	giao = lech_phieu_giao.gom_giao(lech_phieu_giao.gan_sl_giao([x for ds in kho_pnk.values() for x in ds]))
 	ra = []
 	con = {k: list(v) for k, v in kho_pnk.items()}
 	theo_ten = {x["name"]: x for ds in kho_pnk.values() for x in ds}
@@ -706,6 +674,7 @@ def so_sanh(name, phieu=None):
 				# nhan de rieng, de man hinh noi "da nhan 5, con 2".
 				"sl_pnk": (ton_pnk / hs_pnk) if (ds and hs_pnk) else 0.0,
 				"sl_pnk_nhan": sum(flt(x["qty"]) for x in ds),
+				"sl_giao": (giao[ds[0]["item_code"]] / hs_pnk) if (ds and hs_pnk and ds[0]["item_code"] in giao) else None,
 				"da_dung_hd": da_dung_dong,
 				"noi_cu": noi_cu,
 				"gia_pnk": flt(ds[0]["rate"]) if ds else 0.0,

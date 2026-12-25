@@ -88,6 +88,26 @@ Hàng vẫn nhận nhưng có chỗ chưa ổn thì ghi ngay trên phiếu nhậ
 - Hàng phải trả lại thì làm ở màn Xuất trả nhà cung cấp.
 - Dòng Giao cho chỉ hiện khi đơn mua có ghi bộ phận nhận.
 
+## Chụp phiếu giao hàng, máy điền sẵn số
+Từ khoá: chụp phiếu giao, phiếu giao hàng, biên bản giao nhận, đọc ảnh, máy đọc số, điền sẵn, delivery note, scan phiếu giao
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thủ kho, Thu mua | Nhập kho (/nhap-kho) | Ô ảnh Phiếu giao hàng của nhà cung cấp, đầu màn |
+
+Chụp phiếu giao của nhà cung cấp, máy đọc số từng món và điền vào ô Số lượng thực nhận. Vẫn phải đếm hàng: máy điền theo giấy, không biết hàng thật có bao nhiêu.
+
+**Các bước**
+1. Mở phiếu nhập hoặc đơn mua ở màn Nhập kho.
+2. Ở khối Phiếu giao hàng của nhà cung cấp, chụp rõ cả tờ.
+3. Trong lúc máy đọc cứ đếm hàng. Món đã đếm rồi thì máy không sửa số.
+4. Đếm từng món, sửa lại nếu khác. Dòng "Phiếu giao ghi" cho biết số trên giấy.
+
+**Lưu ý**
+- Máy chỉ điền khi đơn vị trên phiếu giao đúng đơn vị đã đặt. Khác đơn vị (thùng với hộp) và hàng cân thì chỉ hiện số để xem.
+- Món có trên phiếu giao mà không có trong đơn thì máy kể ra, báo Thu mua.
+- Máy đọc không được thì gõ tay như thường, ảnh vẫn lưu theo phiếu nhập. Tệp PDF thì chỉ lưu, máy không đọc.
+
 ## Nhận hàng đợt sau khi nhà cung cấp giao thiếu
 Từ khoá: giao thiếu, nhận đợt 2, nhận tiếp, còn nợ hàng, còn phải nhận, giao làm nhiều đợt, giao từng phần, partial receipt, đơn mua còn thiếu, hàng về sau, nhận theo đơn
 
@@ -119,13 +139,13 @@ Thẻ [[Còn phải nhận]] liệt kê mọi đơn mua đã xác nhận còn m�
 - Dòng Hãng được mua, Tiêu chuẩn là loại đã duyệt dùng cho món đó. Hàng giao không đúng thì báo thu mua.
 
 ## Nhà cung cấp giao dư hoặc báo không giao nữa
-Từ khoá: giao dư, giao thừa, nhận dư, vượt số đặt, dung sai, ngưỡng kho, over delivery, tolerance, đóng đơn, không giao nữa, hết hàng, đóng phần còn lại, huỷ phần còn lại
+Từ khoá: giao dư, giao thừa, nhận dư, phần dư, chờ Thu mua duyệt, vượt số đặt, dung sai, ngưỡng kho, over delivery, tolerance, đóng đơn, không giao nữa, hết hàng, đóng phần còn lại, huỷ phần còn lại
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Thủ kho, Thu mua | Nhập kho (/nhap-kho) | [[Nhà cung cấp không giao nữa · đóng phần còn lại]] |
 
-Giao dư trong mức dung sai thì máy cho nhận và ghi vết. Nhà cung cấp báo không giao nữa thì đóng phần còn lại của đơn.
+Giao dư thì cứ gõ đúng số đếm được, máy không chặn. Dư trong mức dung sai: vào kho luôn, máy ghi vết. Dư nhiều hơn: xem mục "Giao dư nhiều: phần dư chờ Thu mua duyệt". Nhà cung cấp báo không giao nữa thì đóng phần còn lại của đơn.
 
 **Các bước đóng phần còn lại**
 1. Mở đơn ở thẻ [[Còn phải nhận]].
@@ -136,12 +156,27 @@ Giao dư trong mức dung sai thì máy cho nhận và ghi vết. Nhà cung cấ
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Nhận dư quá mức cho phép | Nhận đúng số trong mức, báo thu mua lên đơn bổ sung cho phần dư |
-| Nhà cung cấp giao dư ... món so với số còn phải nhận | Phiếu in sẵn chỉ nhận tới số còn lại, phần dư báo thu mua |
+| Đơn mua của phiếu này đã được nhận đủ ở phiếu khác | Mở lại màn để xem phiếu vừa ghi. Đúng là chuyến giao thêm thì báo Thu mua lập đơn mới |
+| Chỉ nhập được tối đa ... vì dòng này không có đơn mua | Phiếu không lập từ đơn mua nên không có số đặt để so, báo Thu mua lập đơn |
 
 **Lưu ý**
 - Mức dung sai (mặc định 5%) do quản lý kho hoặc kế toán đặt ở màn Ngưỡng kho, trong phân hệ Cài đặt (/phan-he-cai-dat).
 - Đóng xong đơn rời thẻ Còn phải nhận. Số đã đặt giữ nguyên, mở lại được.
+
+## Giao dư nhiều: phần dư chờ Thu mua duyệt
+Từ khoá: giao dư nhiều, phần dư, để riêng, chờ duyệt, quá mức cho phép, trả phần dư, hàng thừa
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thủ kho | Nhập kho (/nhap-kho) | [[Xác nhận nhập kho]] |
+
+Dư quá mức cho phép thì phần đặt vào kho ngay, phần dư máy soạn sẵn đơn chờ Thu mua duyệt.
+
+**Các bước**
+1. Gõ số đếm được vào ô Số lượng thực nhận. Dưới món hiện câu báo dư bao nhiêu và phần nào chờ duyệt.
+2. Bấm xác nhận như thường. Máy báo phần dư chờ Thu mua duyệt.
+3. Để riêng phần dư, chưa xuất dùng.
+4. Thu mua chọn [[Nhập kho phần dư]] thì máy tự lập phiếu nhập, Kho không làm thêm gì. Chọn [[Trả nhà cung cấp]] thì Kho nhận tin Zalo kèm lý do, giữ hàng riêng chờ nhà cung cấp lấy về.
 
 ## Vì sao không xác nhận nhập kho được
 Từ khoá: lỗi nhập kho, không nhập kho được, bị chặn nhập kho, phiếu nhập báo lỗi, không ghi được phiếu nhập, lỗi nhận hàng, quét phiếu không thấy
@@ -157,7 +192,7 @@ Các câu máy báo hay gặp khi nhập kho và cách gỡ.
 |---|---|
 | Chưa có món nào có số lượng, chưa nhập kho được | Gõ số thực nhận cho ít nhất một món |
 | Phiếu vừa được sửa. Mở lại phiếu để lấy số liệu mới rồi nhận hàng | Thoát ra, mở lại phiếu |
-| Số thực nhận phải lớn hơn 0 và không vượt phiếu nháp | Sửa lại số |
+| Số thực nhận phải lớn hơn 0 và không vượt phiếu nháp | Sửa lại số. Chỉ gặp ở dòng không có đơn mua hoặc đã chia lô |
 | Chỉ nhận hàng trên phiếu nháp nhập mua, không phải phiếu trả | Phiếu đang mở là phiếu trả nhà cung cấp |
 | Màn nhận hàng chỉ mở cho kho, thu mua và kế toán | Báo quản lý cấp quyền Kho |
 | Không thấy phiếu ... trong hệ thống (khi quét) | Mã vạch in sai hoặc phiếu chưa tạo |
