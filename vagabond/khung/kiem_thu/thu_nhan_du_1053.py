@@ -62,6 +62,9 @@ def _nham_chuyen():
 	# Codex #1029: bộ đúng gồm 7 đợt, vượt giới hạn số đợt thử, thì phiếu cũ cùng số không phải cách duy nhất.
 	bay = [_p("CU", "2026-12-01", X=7)] + [_p("D%d" % i, NGAY, X=1) for i in range(7)]
 	la("bảy đợt nhỏ và một phiếu cũ cùng số", cp.chon_to_hop({"X": 7}, bay, NGAY)["chac"], 0)
+	# Codex #1033: thêm một phiếu lớn cùng ngày, có hai cách ghép nhưng vẫn chưa xét bộ bảy đợt.
+	la("bảy đợt nhỏ cùng ngày với một phiếu lớn", cp.chon_to_hop({"X": 7}, bay + [_p("A", NGAY, X=7)], NGAY)["chac"], 0)
+	la("nhiều hơn số phiếu máy xét được", cp.chon_to_hop({"X": 10}, [_p("A", NGAY, X=10)] + nhieu, NGAY)["chac"], 0)
 	sau = [_p("D%d" % i, NGAY, X=1) for i in range(6)] + [_p("LON", NGAY, X=50)]
 	la("đúng sáu đợt vẫn chắc", cp.chon_to_hop({"X": 6}, sau, NGAY)["chac"], 1)
 	la("chưa xét hết", cp.chon_to_hop({"X": 10}, nhieu, NGAY)["chac"], 0)

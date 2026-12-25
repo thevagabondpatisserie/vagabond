@@ -111,7 +111,7 @@ def chon_to_hop(can, phieu, ngay):
 	  khop  ghép ra đúng số lượng từng món.
 	  du    các phiếu chọn đủ hàng cho hoá đơn, còn thừa hoặc có món khác.
 	  thieu gom hết phiếu liên quan vẫn chưa đủ số trên hoá đơn.
-	chac = 1 khi chỉ có một cách ghép, hoặc cách tốt nhất cùng chuyến giao (trong
+	chac = 1 khi đã xét hết và chỉ có một cách ghép, hoặc cách tốt nhất cùng chuyến giao (trong
 	GAN_NGAY) còn mọi cách khác xa hơn hẳn. Hai chuyến giống hệt nhau cách đều
 	ngày hoá đơn thì chac = 0: máy tích sẵn, người bấm."""
 	can = {m: flt(v) for m, v in (can or {}).items() if m and flt(v) > EPS}
@@ -121,10 +121,8 @@ def chon_to_hop(can, phieu, ngay):
 	if bo:
 		bo.sort(key=lambda b: (_xa_nhat(b, ngay), len(b), sorted(p["name"] for p in b)))
 		xa = _xa_nhat(bo[0], ngay)
-		if len(bo) == 1:
-			chac = 1 if het else 0
-		else:
-			chac = 1 if (xa <= GAN_NGAY and xa < _xa_nhat(bo[1], ngay)) else 0
+		# Chưa xét hết mọi cách ghép thì không bao giờ chắc, dù đang có một hay nhiều cách.
+		chac = 1 if het and (len(bo) == 1 or (xa <= GAN_NGAY and xa < _xa_nhat(bo[1], ngay))) else 0
 		return {"phieu": [p["name"] for p in bo[0]], "kieu": "khop", "chac": chac}
 	# Không ghép đúng được: gom dần từ phiếu gần ngày hoá đơn nhất, phiếu nào góp
 	# được món còn thiếu mới lấy.
