@@ -7742,23 +7742,30 @@ function vgbMoTheoDiaChi() {
   try { vgbGo(k); return true; } catch (e) { return false; }
 }
 
-/* v1057: bấm thông báo khi app đang mở. www/sw.js đưa app lên rồi gửi đường dẫn qua đây. Màn Chấm công mở ngay, chồng lên
-   màn đang làm nên không mất gì (đang mở hộp nào thì chờ đóng hộp đó). Đường khác phải nạp lại trang thì chỉ nạp khi không có
-   gì đang soạn dở. */
-function vgbMoTuThongBao(url, lan) {
+/* v1057: bấm thông báo khi app đang mở. www/sw.js đưa app lên rồi gửi đường dẫn qua đây. Đang mở hộp nào thì chờ đóng hộp đó.
+   Mở màn khác là vẽ lại, lùi về thì ô đang nhập trở về như cũ (Codex #1034), nên màn có ô nhập thì hỏi trước. */
+function vgbDangNhap() {
+  return !!(roiChuaLuu() || roiPhieuDo(null) || root.querySelector('input') || root.querySelector('textarea') || root.querySelector('[contenteditable="true"]'));
+}
+function vgbMoTuThongBao(url, lan, chac) {
   var d = vgbDichHopLe(url), q = d.indexOf('?'), k = VGB_DUONG[(q >= 0 ? d.slice(0, q) : d).slice(1)];
   if (!k || !S.user || S.user === 'Guest') return false;
   if (document.querySelector('.sh')) {
     if ((+lan || 0) < 120) setTimeout(function () { vgbMoTuThongBao(url, (+lan || 0) + 1); }, 500);
     return false;
   }
+  var taiCc = k === 'NSCC' && S.stack[S.stack.length - 1] === scrCc;
+  if (k === 'NSCC' && ccDang) return false;
+  if (!taiCc && !+chac && vgbDangNhap()) {
+    confirmSheet(k === 'NSCC' ? 'Mở Chấm công?' : 'Mở thông báo?', 'Màn này có ô nhập. Mở bây giờ thì phần chưa lưu mất. Đang làm dở thì làm xong rồi mở sau.', 'Mở bây giờ', false)
+      .then(function (ok) { if (ok) { vgbBoChuaLuu(); vgbMoTuThongBao(url, 0, 1); } });
+    return false;
+  }
   if (k === 'NSCC') {
-    if (ccDang) return false;
     ccNhacCa = ccCaTuDiaChi(d.slice(q), '/cham-cong');
-    if (S.stack[S.stack.length - 1] === scrCc) go(scrCc, true); else vgbGo(k);
+    if (taiCc) go(scrCc, true); else vgbGo(k);
     return true;
   }
-  if (roiChuaLuu() || roiPhieuDo(null)) return false;
   if (q >= 0) location.href = d; else vgbGo(k);
   return true;
 }
@@ -103230,9 +103237,10 @@ function ccCanHoi(x, troi) {
   if (!x) return '';
   if (x.k === 'vao') return +x.sau - troi <= 0 ? 'quen_vao' : '';
   var con = +x.con - troi;
-  if (con > CC_SOM_HOI) return 'som';
-  if (con >= 0 || !+x.tc) return '';
-  return con <= -CC_TRE_HOI ? 'tre' : 'het';
+  if (con > CC_SOM_HOI) return +x.noi ? '' : 'som';
+  if (con >= 0) return '';
+  /* Công tắc Tăng ca chỉ quyết định câu xin làm thêm, không bỏ câu Còn làm tiếp (Codex #1034). */
+  return con <= -CC_TRE_HOI && +x.tc ? 'tre' : 'het';
 }
 function ccDangThem(kq) {
   var x = kq.hoi;
@@ -103259,8 +103267,7 @@ function ccCauHoi(hoi, x, troi, gio) {
   if (hoi === 'tre') return Object.assign(het, { chon: [
     ['lam_them', 'Về bây giờ, có làm thêm ' + otcPhut(Math.floor(phut / 15) * 15), 'Ghi đủ công ca chính và gửi tăng ca luôn'],
     ['ve_tre', 'Về bây giờ, không làm thêm', 'Ghi đủ công ca chính, không tính làm thêm'],
-    tiep,
-    ['quen_ra', 'Tôi về từ trước, quên bấm', 'Chọn lại giờ về']] });
+    tiep].concat(+x.noi ? [] : [['quen_ra', 'Tôi về từ trước, quên bấm', 'Chọn lại giờ về']]) });
   if (hoi === 'som') return { tua: 'Chưa hết ca, bạn đi đâu?', cau: x.ten + ' còn tới ' + x.het + '.', chon: [
     ['nghi', 'Nghỉ giữa ca, lát vào lại', 'Vẫn là một ca, quay lại thì bấm Vào lại'],
     ['ve_som', 'Về sớm hôm nay', 'Ghi Ra ca lúc ' + gio],

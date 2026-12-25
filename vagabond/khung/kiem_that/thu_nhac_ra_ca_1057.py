@@ -90,3 +90,17 @@ def _dung_ca():
 			dung("câu báo", "không ghi gì" in str(e))
 		la("mọi thứ giữ nguyên", (dict(h.doc(a)), frappe.db.count(cc.DT_LICH, {"nhan_vien": h.nv[0]}), frappe.db.count(cc.DT_LUOT, {"nhan_vien": h.nv[0]})), truoc)
 		la("không mã ca thì vẫn Vào lại như cũ", bam("14:50", None)["loai"], cc.VAO_LAI)
+
+
+@ca("v1057 thật (Codex #1034): hai ca nối tiếp, màn hỏi theo ca sau và lượt bấm mang mã ca sau ghi Ra ca đủ hai ca")
+def _noi_tiep():
+	from vagabond import cham_hoi as ch
+	with _dung() as h:
+		a, b = h.xep(0), h.xep(0, 1)
+		h.bam(0, "06:00")
+		h.bg = cc.luc("%s 21:05:00" % h.ngay[0])
+		dong = cc.dong_lich({"name": ["in", [a, b]]})
+		x = ch.cau_hoi(cc.nut_cham(dong, h.bg, h.cd), dong, h.bg, h.cd)
+		la("hỏi theo ca sau", (x["ma"], x["con"], x["noi"]), (b, -5, 1))
+		r = cc._cham(h.ho[0], {"anh": 0, "vi_tri": 1, "thiet_bi": 1, "phien_ban": cc.PHIEN_BAN_DONG_Y}, h.cd, h.tb, None, None, None, "Máy thử", bay_gio=h.bg, ca=b)
+		la("ghi đủ hai ca", (r["loai"], r["lich_ca"], _gio(h.doc(a).ra_luc), _gio(h.doc(b).ra_luc)), ("Ra ca", b, "14:30", "21:05"))

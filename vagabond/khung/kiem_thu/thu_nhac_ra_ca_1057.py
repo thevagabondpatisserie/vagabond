@@ -8,8 +8,9 @@ import subprocess
 from pathlib import Path
 
 from vagabond import cham_cong as cc
+from vagabond import cham_hoi as ch
 from vagabond import thong_bao as tb
-from vagabond.khung.kiem_thu.nen import ca, dung, la
+from vagabond.khung.kiem_thu.nen import ca, la
 from vagabond.khung.kiem_thu.thu_cham_hoi_1022 import _cd, _r, _t
 
 GOC = Path(__file__).resolve().parents[3]
@@ -44,6 +45,9 @@ def _khong_nhac():
 def _noi_tiep():
 	ds = [_r("07:58"), _r(name="L2", gio_vao="17:00", gio_ra="21:00")]
 	la("hết ca đầu, hết ca sau", [_lan(ds, x) for x in ("17:05", "21:02")], [None, ("L2", 1)])
+	bg = _t("21:02")
+	h = ch.cau_hoi(cc.nut_cham(ds, bg, _cd()), ds, bg, _cd())
+	la("màn hỏi đúng ca mà thông báo nhắc (Codex #1034)", (h["ma"], h["het"], h["con"], h["noi"]), ("L2", "21:00", -2, 1))
 
 
 @ca("v1057 lượt bấm mang mã ca: chỉ ghi Ra ca của đúng ca đó; ca đã đóng, thành Vào lại, Vào ca, Ca phát sinh hay ca khác thì báo và không ghi; không có mã ca thì như cũ")
@@ -61,9 +65,9 @@ def _dung_ca():
 
 @ca("v1057 câu thông báo và gói gửi: có tên ca, giờ hết ca; lần cuối không hứa nhắc nữa; tin thường không có nút")
 def _goi():
-	td, than = cc.soan_nhac_rieng(_r(), 1)
+	td, than = cc.soan_nhac_rieng(_r(), 1, _cd())
 	la("lần 1", (td, than), ("Hết ca rồi, bạn về chưa?", "Ca Sáng hết lúc 17:00. Về thì bấm Ra ca. Còn làm thì cứ làm tiếp, 1 giờ nữa nhắc lại."))
-	dung("lần 3", "nhắc lại" not in cc.soan_nhac_rieng(_r(), 3)[1])
+	la("lần 3, tắt Tăng ca: không hứa nhắc lại", ["nhắc lại" in cc.soan_nhac_rieng(_r(), n, _cd(tang_ca=t))[1] for n, t in ((3, 1), (1, 0))], [False, False])
 	la("nút", json.loads(tb.goi_tin(td, than, "/cham-cong?ca=L1", "raca:L1", [("mo", "Ra ca")]))["nut"], [{"action": "mo", "title": "Ra ca"}])
 	la("không nút", json.loads(tb.goi_tin("a", "b", "/bep")), {"tieu_de": "a", "than": "b", "duong_dan": "/bep", "tag": "vagabond"})
 

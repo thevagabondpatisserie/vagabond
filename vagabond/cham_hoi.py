@@ -35,10 +35,15 @@ def cau_hoi(nut, dong, bay_gio, cd):
 	lượt Vào ca có thể là lúc về. Không có gì để hỏi thì None."""
 	bg, ca = cc.luc(bay_gio), nut.get("ca")
 	if nut["viec"] == "ra":
-		if int(ca.get("phat_sinh") or 0) or nut.get("ca2") or ca.get("nghi_tu") or ca.get("ra_luc"):
+		# v1057 (Codex #1034): hai ca nối tiếp thì hỏi theo ca sau, đúng ca mà lượt Ra ca này đóng và thông báo nhắc.
+		sau = nut.get("ca2")
+		if ca.get("nghi_tu") or ca.get("ra_luc"):
+			return None
+		ca = sau or ca
+		if int(ca.get("phat_sinh") or 0):
 			return None
 		_bd, kt = cc.khung_ca(ca.get("ngay"), ca.get("gio_vao"), ca.get("gio_ra"))
-		return {"k": "ra", "ma": ca.get("name"), "ten": ca.get("ten_ca") or "Ca", "het": ca.get("gio_ra"), "con": int((kt - bg).total_seconds() // 60), "tc": 1 if cd.get("tang_ca") else 0}
+		return {"noi": 1 if sau else 0, "k": "ra", "ma": ca.get("name"), "ten": ca.get("ten_ca") or "Ca", "het": ca.get("gio_ra"), "con": int((kt - bg).total_seconds() // 60), "tc": 1 if cd.get("tang_ca") else 0}
 	if nut["viec"] == "vao" and not [r for r in dong if int(r.get("phat_sinh") or 0) and r.get("vao_luc") and not r.get("ra_luc")]:
 		bd, kt = cc.khung_ca(ca.get("ngay"), ca.get("gio_vao"), ca.get("gio_ra"))
 		return {"k": "vao", "ten": ca.get("ten_ca") or "Ca", "bd": ca.get("gio_vao"), "sau": int((bd + (kt - bd) / 2 - bg).total_seconds() // 60)}

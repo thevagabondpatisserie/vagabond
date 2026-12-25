@@ -442,9 +442,10 @@ function ccCanHoi(x, troi) {
   if (!x) return '';
   if (x.k === 'vao') return +x.sau - troi <= 0 ? 'quen_vao' : '';
   var con = +x.con - troi;
-  if (con > CC_SOM_HOI) return 'som';
-  if (con >= 0 || !+x.tc) return '';
-  return con <= -CC_TRE_HOI ? 'tre' : 'het';
+  if (con > CC_SOM_HOI) return +x.noi ? '' : 'som';
+  if (con >= 0) return '';
+  /* Công tắc Tăng ca chỉ quyết định câu xin làm thêm, không bỏ câu Còn làm tiếp (Codex #1034). */
+  return con <= -CC_TRE_HOI && +x.tc ? 'tre' : 'het';
 }
 function ccDangThem(kq) {
   var x = kq.hoi;
@@ -471,8 +472,7 @@ function ccCauHoi(hoi, x, troi, gio) {
   if (hoi === 'tre') return Object.assign(het, { chon: [
     ['lam_them', 'Về bây giờ, có làm thêm ' + otcPhut(Math.floor(phut / 15) * 15), 'Ghi đủ công ca chính và gửi tăng ca luôn'],
     ['ve_tre', 'Về bây giờ, không làm thêm', 'Ghi đủ công ca chính, không tính làm thêm'],
-    tiep,
-    ['quen_ra', 'Tôi về từ trước, quên bấm', 'Chọn lại giờ về']] });
+    tiep].concat(+x.noi ? [] : [['quen_ra', 'Tôi về từ trước, quên bấm', 'Chọn lại giờ về']]) });
   if (hoi === 'som') return { tua: 'Chưa hết ca, bạn đi đâu?', cau: x.ten + ' còn tới ' + x.het + '.', chon: [
     ['nghi', 'Nghỉ giữa ca, lát vào lại', 'Vẫn là một ca, quay lại thì bấm Vào lại'],
     ['ve_som', 'Về sớm hôm nay', 'Ghi Ra ca lúc ' + gio],

@@ -666,9 +666,9 @@ def lan_nhac_rieng(dong, cd, bay_gio, nghi=None):
 	return r, lan
 
 
-def soan_nhac_rieng(r, lan):
-	"""THUẦN: tiêu đề và câu của thông báo Ra ca."""
-	sau = "1 giờ nữa nhắc lại." if lan < NHAC_RIENG_LAN else "lúc về bấm Ra ca một lần."
+def soan_nhac_rieng(r, lan, cd):
+	"""THUẦN: tiêu đề và câu của thông báo Ra ca. Tắt Tăng ca thì không có lần nhắc sau nên không hứa."""
+	sau = "1 giờ nữa nhắc lại." if lan < NHAC_RIENG_LAN and cd.get("tang_ca") else "lúc về bấm Ra ca một lần."
 	return "Hết ca rồi, bạn về chưa?", "%s hết lúc %s. Về thì bấm Ra ca. Còn làm thì cứ làm tiếp, %s" % (r.get("ten_ca") or "Ca", r.get("gio_ra"), sau)
 
 
@@ -3323,7 +3323,7 @@ def _nhac_rieng(theo, cd, bg, nghi):
 		frappe.db.commit()     # nhả khoá dòng trước khi gọi ra ngoài: gửi chậm không được làm người đang bấm Ra ca phải chờ
 	n = 0
 	for r, cu, lan in gui:
-		td, than = soan_nhac_rieng(r, lan)
+		td, than = soan_nhac_rieng(r, lan, cd)
 		kq = thong_bao.gui(may[r.nhan_vien], td, than, "/cham-cong?ca=%s" % r.name, "raca:%s" % r.name, nut=[("mo", "Ra ca"), ("thoi", "Còn làm tiếp")], giu_phut=NHAC_RIENG_TRONG)
 		if (kq or {}).get("gui"):
 			n += 1

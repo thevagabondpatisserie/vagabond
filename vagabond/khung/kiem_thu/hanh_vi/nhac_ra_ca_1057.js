@@ -130,12 +130,34 @@ function sw(cacTab) {
   });
   await ca('app đang mở nhận lời từ thông báo: chồng màn Chấm công lên màn đang làm và hỏi; đang mở hộp khác thì chờ đóng hộp', async function () {
     const m = await moApp('/bep', '', KQ());
-    m.chay('S.stack = [function manDangLam() {}]; S.duong = [""]; S.cuon = [0]; S.chuaLuu = "Chưa lưu"; hopKhung("Hộp khác", "", "")');
+    m.chay('S.stack = [function manDangLam() {}]; S.duong = [""]; S.cuon = [0]; hopKhung("Hộp khác", "", "")');
     m.chay('pwaGan()'); m.nghe.message({ data: { vgb_mo: U } }); await nghi();
     bang('đang mở hộp khác', m.chay('S.stack.length'), 1);
     m.tl.querySelector('.sh').remove(); await m.chayHen(500);
-    bang('mở và hỏi, màn cũ còn nguyên', [m.chay('S.stack.length'), m.chay('S.stack[0].name'), m.chay('S.chuaLuu'), m.hop()], [2, 'manDangLam', 'Chưa lưu', ['thuong', 'lam_tiep']]);
-    bang('đường lạ, chưa lưu thì không nạp lại', [m.chay('vgbMoTuThongBao("https://la.x/a")'), m.chay('vgbMoTuThongBao("/khong-co")'), m.di], [false, false, []]);
+    bang('mở và hỏi, màn cũ còn nguyên', [m.chay('S.stack.length'), m.chay('S.stack[0].name'), m.hop()], [2, 'manDangLam', ['thuong', 'lam_tiep']]);
+    bang('đường lạ thì không đi đâu', [m.chay('vgbMoTuThongBao("https://la.x/a")'), m.chay('vgbMoTuThongBao("/khong-co")'), m.di], [false, false, []]);
+  });
+  await ca('Codex #1034: màn đang có ô nhập hoặc thay đổi chưa lưu thì hỏi trước, chữ vừa gõ còn nguyên; chọn mở thì mới mở', async function () {
+    for (const [ten, dung] of [['ô nhập', 'frame("Máy in", "<input id=\\"miTen\\" value=\\"Tên cũ\\">"); document.getElementById("miTen").value = "Tên mới"'], ['chưa lưu', 'frame("Khác", ""); S.chuaLuu = "Chưa lưu"']]) {
+      const m = await moApp('/bep', '', KQ());
+      m.chay('S.stack = [function manNhap() {}]; S.duong = [""]; S.cuon = [0]; confirmSheet = function (t) { window.__hoi = t; return new Promise(function (r) { window.__tra = r; }); }; ' + dung);
+      m.chay('vgbMoTuThongBao(' + JSON.stringify(U) + ')'); await nghi();
+      bang(ten + ': hỏi, chưa rời màn', [m.g.__hoi, m.chay('S.stack.length')], ['Mở Chấm công?', 1]);
+      if (ten === 'ô nhập') bang('chữ vừa gõ', m.chay('document.getElementById("miTen").value'), 'Tên mới');
+      m.g.__tra(true); await nghi(); bang(ten + ': đồng ý thì mở', [m.chay('S.stack.length'), m.hop()], [2, ['thuong', 'lam_tiep']]);
+    }
+  });
+  await ca('Codex #1034: hai ca nối tiếp, thông báo của ca sau: hỏi ngay, không có dòng Về từ trước; Về bây giờ thì ghi', async function () {
+    const kq = c => KQ({ hoi: { k: 'ra', ma: 'LC-02', ten: 'Ca Tối', het: '21:00', con: c, tc: 1, noi: 1 } });
+    const m = await moApp('/cham-cong', '?ca=LC-02', kq(-40)); m.chay('go(scrCc)'); await nghi();
+    bang('lựa chọn', m.hop(), ['lam_them', 've_tre', 'lam_tiep']);
+    await m.bam('ve_tre'); bang('ghi', m.cham(), [['ve_tre', 'LC-01']]);
+    bang('giữa ca sau thì không hỏi về sớm', m.chay('ccCanHoi({ k: "ra", con: 90, tc: 1, noi: 1 }, 0)'), '');
+  });
+  await ca('Codex #1034: tắt Tăng ca vẫn hỏi, chọn Còn làm tiếp không ghi gì', async function () {
+    const m = await moApp('/cham-cong', '', KQ({ hoi: Object.assign({}, KQ().hoi, { tc: 0 }) })); m.chay('go(scrCc)'); await nghi();
+    m.chay('ccBam')({ target: m.tl.querySelector('[data-cccham]') }); await nghi(); bang('hỏi', m.hop(), ['thuong', 'lam_tiep']);
+    await m.bam('lam_tiep'); bang('không ghi', m.cham(), []);
   });
   await ca('sau lượt Vào ca: máy chưa nhận thông báo thì mời bật, 3 ngày một lần; đã bật thì thôi', async function () {
     const vao = KQ({ nut: { viec: 'vao', chu: 'Vào ca' }, hoi: null, ca: Object.assign({}, KQ().ca, { vao: '' }) });

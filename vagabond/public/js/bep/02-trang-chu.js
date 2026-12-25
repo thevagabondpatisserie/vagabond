@@ -2682,23 +2682,30 @@ function vgbMoTheoDiaChi() {
   try { vgbGo(k); return true; } catch (e) { return false; }
 }
 
-/* v1057: bấm thông báo khi app đang mở. www/sw.js đưa app lên rồi gửi đường dẫn qua đây. Màn Chấm công mở ngay, chồng lên
-   màn đang làm nên không mất gì (đang mở hộp nào thì chờ đóng hộp đó). Đường khác phải nạp lại trang thì chỉ nạp khi không có
-   gì đang soạn dở. */
-function vgbMoTuThongBao(url, lan) {
+/* v1057: bấm thông báo khi app đang mở. www/sw.js đưa app lên rồi gửi đường dẫn qua đây. Đang mở hộp nào thì chờ đóng hộp đó.
+   Mở màn khác là vẽ lại, lùi về thì ô đang nhập trở về như cũ (Codex #1034), nên màn có ô nhập thì hỏi trước. */
+function vgbDangNhap() {
+  return !!(roiChuaLuu() || roiPhieuDo(null) || root.querySelector('input') || root.querySelector('textarea') || root.querySelector('[contenteditable="true"]'));
+}
+function vgbMoTuThongBao(url, lan, chac) {
   var d = vgbDichHopLe(url), q = d.indexOf('?'), k = VGB_DUONG[(q >= 0 ? d.slice(0, q) : d).slice(1)];
   if (!k || !S.user || S.user === 'Guest') return false;
   if (document.querySelector('.sh')) {
     if ((+lan || 0) < 120) setTimeout(function () { vgbMoTuThongBao(url, (+lan || 0) + 1); }, 500);
     return false;
   }
+  var taiCc = k === 'NSCC' && S.stack[S.stack.length - 1] === scrCc;
+  if (k === 'NSCC' && ccDang) return false;
+  if (!taiCc && !+chac && vgbDangNhap()) {
+    confirmSheet(k === 'NSCC' ? 'Mở Chấm công?' : 'Mở thông báo?', 'Màn này có ô nhập. Mở bây giờ thì phần chưa lưu mất. Đang làm dở thì làm xong rồi mở sau.', 'Mở bây giờ', false)
+      .then(function (ok) { if (ok) { vgbBoChuaLuu(); vgbMoTuThongBao(url, 0, 1); } });
+    return false;
+  }
   if (k === 'NSCC') {
-    if (ccDang) return false;
     ccNhacCa = ccCaTuDiaChi(d.slice(q), '/cham-cong');
-    if (S.stack[S.stack.length - 1] === scrCc) go(scrCc, true); else vgbGo(k);
+    if (taiCc) go(scrCc, true); else vgbGo(k);
     return true;
   }
-  if (roiChuaLuu() || roiPhieuDo(null)) return false;
   if (q >= 0) location.href = d; else vgbGo(k);
   return true;
 }

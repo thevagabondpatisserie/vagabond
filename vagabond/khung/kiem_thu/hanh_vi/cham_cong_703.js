@@ -1460,10 +1460,10 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     dung('biên nhận', m.toast.join(' ').indexOf('Đã gửi tăng ca 3 giờ') >= 0);
   });
 
-  await ca('v1022, v1057 lúc nào hỏi: từ lúc hết ca và đang bật tăng ca (từ 30 phút thêm câu làm thêm); còn hơn 5 phút của ca; trong 5 phút cuối thì chấm luôn; màn mở sẵn lâu vẫn tính đúng', async function () {
+  await ca('v1022, v1057 lúc nào hỏi: từ lúc hết ca (bật tăng ca thì từ 30 phút thêm câu làm thêm); còn hơn 5 phút của ca; trong 5 phút cuối thì chấm luôn; màn mở sẵn lâu vẫn tính đúng', async function () {
     var g = dungMoi([]).g;
     function h(con, tc, troi) { return g.ccCanHoi({ k: 'ra', con: con, tc: tc }, troi || 0); }
-    bang('ra ca', [h(-29, 1), h(-30, 1), h(-90, 0), h(5, 1), h(6, 1), h(0, 1)], ['het', 'tre', '', '', 'som', '']);
+    bang('ra ca', [h(-29, 1), h(-30, 1), h(-90, 0), h(5, 1), h(6, 1), h(0, 1)], ['het', 'tre', 'het', '', 'som', '']);
     bang('màn mở từ 40 phút trước', [h(-10, 1, 40), h(30, 1, 40)], ['tre', 'het']);
     bang('vào ca', [g.ccCanHoi({ k: 'vao', sau: 60 }, 0), g.ccCanHoi({ k: 'vao', sau: 60 }, 60), g.ccCanHoi(null, 0)], ['', 'quen_vao', '']);
     bang('giờ theo máy chủ, qua nửa đêm', [g.ccGioNay('2026-12-01 20:05', 3.9), g.ccGioNay('2026-12-01 23:58:00', 5)], ['20:08', '00:03']);
