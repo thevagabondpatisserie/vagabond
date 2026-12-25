@@ -1302,6 +1302,14 @@ def _keo_that(doc, mua, c, k):
 	doc.flags.ignore_permissions = True
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
+	# v1043: chia suất quà cho các đơn đặt đầu tiên bằng chính danh sách đơn vừa kéo.
+	from vagabond import qua_don_dau
+
+	try:
+		qua_don_dau.chia_suat(mua, dons)
+	except Exception:
+		frappe.db.rollback()
+		frappe.log_error(title="Vagabond: chưa chia được suất quà mùa %s" % mua, message=frappe.get_traceback())
 	return bang(mua)
 
 
@@ -1385,9 +1393,12 @@ def bang(mua=None):
 			}
 		)
 
+	from vagabond import qua_don_dau
+
 	return {
 		"co_so": 1,
 		"mua": doc.name,
+		"qua": qua_don_dau.tinh_trang(doc),
 		"san_luong": [
 			{"ngay": ng, "dong": sl_theo_ngay[ng]}
 			for ng in sorted(sl_theo_ngay, reverse=True)
@@ -2933,6 +2944,9 @@ def hang_theo_mua():
 		# Banh chi lam theo hop thi khong ban le, khong dua ra web.
 		if cint(d.khong_tran):
 			continue
+		# v1043: ma dong bo tu keo tu don cua mua truoc (banh Noel giao dau nam) thi khong len web.
+		if not mua_vu_web.co_ban_tren_web(d.as_dict(), d.ma_hang in la_hop, loai_theo_ma.get(d.ma_hang)):
+			continue
 		# Anh: tu #367 (25/09/2026) ho so mon ERP truoc de marketing tu tai
 		# anh, roi danh muc Pancake, roi anh luu trong dong, roi anh nen. Truoc
 		# 03/09/2026 tab nay chi doc anh trong dong, ma dong chi duoc ghi luc
@@ -2990,6 +3004,7 @@ def hang_theo_mua():
 		"mon": mon,
 		"nhom": nhom,
 		"luat": mua_vu_web.luat_mua({k: doc.get(k) for k in ("panettone_thu", "panettone_truoc", "buche_thu", "buche_truoc")}),
+		"ten_loai": mua_vu_web.ten_loai_cua_mua(doc),
 		"sot": sot,
 		"sot_moi_banh": mua_vu_web.SOT_MOI_BANH,
 		"han_ngay": han_ngay,
