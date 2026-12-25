@@ -549,6 +549,28 @@ function anhMon(url) {
     : '<div class="imm immp">🍰</div>';
 }
 
+/* v1047: ảnh món trong bảng chọn chỉ hiện 36 điểm mà app tải ảnh gốc (25/12/2026: 282 ảnh,
+   86 MB). Máy chủ làm sẵn bản nhỏ (vagabond/anh_nho.py), bảng dưới đây là {ảnh gốc: ảnh nhỏ}.
+   Chưa có bản nhỏ thì trả ảnh gốc, không đoán đường dẫn. */
+var ANH_NHO = {}, ANH_NHO_LUC = 0, ANH_NHO_CHO = null;
+function anhNho(url) {
+  return Object.prototype.hasOwnProperty.call(ANH_NHO, url) ? ANH_NHO[url] : (url || '');
+}
+/* Thẻ ảnh 36 điểm cho dòng chọn. Bản nhỏ bị dọn khi món đổi ảnh trong lúc máy còn nhớ bảng cũ thì
+   ảnh tự quay về bản gốc (Codex #1022). */
+function anhNhoThe(url) {
+  var nho = anhNho(url);
+  return '<img src="' + h(nho) + '"' + (nho !== url ? ' data-goc="' + h(url) + '" onerror="this.onerror=null;this.src=this.getAttribute(\'data-goc\')"' : '') +
+    ' style="width:36px;height:36px;object-fit:cover;border-radius:8px;flex:none;border:1px solid #e5e7eb" loading="lazy">';
+}
+function anhNhoTai() {
+  if (ANH_NHO_CHO) return ANH_NHO_CHO;
+  if (ANH_NHO_LUC && Date.now() - ANH_NHO_LUC < 1800000) return Promise.resolve();
+  ANH_NHO_CHO = api('vagabond.anh_nho.ds', {}).then(function (m) { ANH_NHO = m || {}; }, function () { })
+    .then(function () { ANH_NHO_LUC = Date.now(); ANH_NHO_CHO = null; });
+  return ANH_NHO_CHO;
+}
+
 function kl(v, dvt) {
   var d = String(dvt || '').trim().toLowerCase();
   var doi = { 'gram': 'kg', 'g': 'kg', 'gam': 'kg', 'gr': 'kg', 'kilogram': null,
@@ -1174,7 +1196,7 @@ function sheet(title, items, cur, onPick, searchable) {
       /* v691 (Codex #614 P2): dong chon bam duoc bang ban phim. tabindex va data-phim de hopPhim bam ho
          Enter, Space; mui ten len xuong o lst.onkeydown. Click giu nguyen. */
       return '<div class="shi' + (it.value === cur ? ' on' : '') + '" role="option" tabindex="0" data-phim="1" aria-selected="' + (it.value === cur) + '" data-i="' + items.indexOf(it) + '">' +
-        (it.img ? '<img src="' + it.img + '" style="width:36px;height:36px;object-fit:cover;border-radius:8px;flex:none;border:1px solid #e5e7eb" loading="lazy">' : (it.icon ? '<span class="shic">' + it.icon + '</span>' : '')) + '<span style="flex:1;min-width:0">' + h(it.label) + (it.phu ? '<div style="color:#5a6070;font-size:13px;margin-top:2px">' + h(it.phu) + '</div>' : '') + '</span>' +
+        (it.img ? anhNhoThe(it.img) : (it.icon ? '<span class="shic">' + it.icon + '</span>' : '')) + '<span style="flex:1;min-width:0">' + h(it.label) + (it.phu ? '<div style="color:#5a6070;font-size:13px;margin-top:2px">' + h(it.phu) + '</div>' : '') + '</span>' +
         (it.value === cur ? '<span>&#10003;</span>' : '') + '</div>';
     }).join('') : '<div class="emp"><div class="e2">Không tìm thấy</div></div>';
   }

@@ -823,3 +823,5 @@ vagabond.patches.v1043_hop_tet_eau_de_mui
 vagabond.patches.dong_bo_cau_truc #v1045
 vagabond.patches.dong_bo_cau_truc #v1046
 vagabond.patches.dong_bo_cau_truc #v1047
+vagabond.patches.dong_bo_cau_truc #v1048
+vagabond.patches.v1047_chi_muc_ma_pancake
