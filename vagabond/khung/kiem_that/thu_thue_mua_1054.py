@@ -89,6 +89,25 @@ def _nhieu_muc():
 		la("đơn không thuế", _so(_po(w, _dung(w, None), "2027-01-02", dau_phieu=0))[:3], (100000, 0, 100000))
 
 
+@ca("v1054 thật: bản in Đơn đặt hàng ghi thuế từng món đúng mức đơn đã tính, tổng các dòng bằng tổng đơn")
+def _ban_in():
+	from vagabond import in_don_mua
+	from vagabond.khung.kiem_thu.thu_thue_mua_1054 import MAU_CU
+
+	w = _the_gioi()
+	_nam_tai_chinh()
+	mau = _luu(frappe.get_doc({"doctype": "Print Format", "name": "KT1054 " + chu_thu(), "doc_type": "Purchase Order", "standard": "No",
+		"custom_format": 1, "print_format_type": "Jinja", "html": MAU_CU}))
+	with _han():
+		po = _po(w, _dung(w, 8, 5, 0, None), "2027-01-05")
+		in_ra = lambda: frappe.render_template(frappe.db.get_value("Print Format", mau.name, "html"), {"doc": po})  # noqa: E731
+		la("sửa mẫu, lần hai không đổi", (in_don_mua.sua_mau_in_tren_site(mau.name), in_don_mua.sua_mau_in_tren_site(mau.name)), (1, 0))
+		la("in từng món", in_ra(), "[10%|10,000|110,000][5%|5,000|105,000][0%|0|100,000][10%|10,000|110,000]")
+		la("tổng các dòng bằng tổng đơn", round(sum(in_don_mua.vgb_thue_in(po, d)["tien"] for d in po.items)), _so(po)[2])
+		_doi_can(po, "2026-12-31")
+		dung("cần hàng trong tháng 12 in 8%", in_ra().startswith("[8%|8,000|108,000]"))
+
+
 @ca("v1054 thật: đơn mua tháng 12 nhập kho sau hạn thì phiếu nhập tính 10%, nhập trong hạn giữ 8%; sổ kho và sổ cái như cũ; trả hàng theo tờ gốc")
 def _phieu_nhap():
 	from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_receipt

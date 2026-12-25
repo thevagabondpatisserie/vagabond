@@ -25,6 +25,8 @@ jinja = {
 		"vagabond.mau_in.phieu_nhap.pnk_so_in",
 		# v928: dị ứng, hạn dùng, bảo quản từ nguồn chung cho bản in Hướng dẫn chế biến.
 		"vagabond.an_toan_mon.chu_in",
+		# v1054: thuế từng món trên bản in Đơn đặt hàng đúng mức đơn đã tính.
+		"vagabond.in_don_mua.vgb_thue_in",
 	]
 }
 
@@ -1474,6 +1476,8 @@ after_migrate.append("vagabond.tru_nvl_cong_thuc.an_kho_dich")
 after_migrate.append("vagabond.ten_hang_ncc.them_vao_mau_in")
 # v1013: phải sau dòng trên, lời dặn in ngay dưới tên hàng.
 after_migrate.append("vagabond.bao_bi.them_vao_mau_in")
+# v1054: bản in đơn mua ghi đúng thuế đã tính (10% khi cần hàng từ 01/01/2027).
+after_migrate.append("vagabond.in_don_mua.sua_mau_in_tren_site")
 # v992: chỉ mục cho phép đọc mã hàng vừa sửa khi chặn mã trùng.
 after_migrate.append("vagabond.ma_trung.dung_chi_muc")
 # v1009 (anh Việt 24/12/2026): thêm lựa chọn "Quầy D1" vào ô Bếp phụ trách của Món, Nhóm hàng

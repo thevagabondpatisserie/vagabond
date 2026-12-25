@@ -11,6 +11,11 @@ from vagabond.khung.kiem_thu.nen import ca, dung, la
 
 HAN = datetime.date(2026, 12, 31)
 
+MAU_CU = (
+	'{% set vat_rate = 8 %}{% for row in doc.items %}{% set row_rate = (row.item_tax_template.split("%")[0].split(" ")[-1] | float) '
+	'if row.item_tax_template and "%" in row.item_tax_template else vat_rate %}{% set vat = row.amount * row_rate / 100 %}'
+	'[{{ "{:g}".format(row_rate) }}%|{{ "{:,.0f}".format(vat) }}|{{ "{:,.0f}".format(row.amount + vat) }}]{% endfor %}')
+
 
 @ca("v1054 ngày tính thuế: đơn mua theo ngày cần hàng, đầu đơn trống thì ngày sớm nhất trên dòng, phiếu nhập theo ngày nhập")
 def _ngay():
@@ -65,3 +70,26 @@ def _dang_ky():
 		la("ô nhớ của " + dt, [o["fieldname"] for o in tb.TRUONG_MOI[dt]], [tb.TRUONG_CO])
 	dung("hoá đơn mua không có ô nhớ", "Purchase Invoice" not in tb.TRUONG_MOI)
 	la("dòng thuế mua nhớ mức gốc", tb.TRUONG_MOI["Purchase Taxes and Charges"][0]["fieldname"], tb.TRUONG_GOC)
+
+
+@ca("v1054 bản in Đơn đặt hàng: thuế từng món theo mức đơn đã tính, không theo tên mẫu 8%; giá đã gồm thuế không cộng thêm; không thuế không ghi 8%")
+def _ban_in():
+	from vagabond import in_don_mua as im
+
+	tk = "1331 - Thuế - TV"
+	mon = {"amount": 100000, "item_tax_template": "GTGT 8% - TV", "item_tax_rate": '{"%s": 10}' % tk}
+	doc = lambda **k: dict({"taxes": [{"account_head": tk, "rate": 10}]}, **k)  # noqa: E731
+	la("đã đổi 10%", im.vgb_thue_in(doc(), mon), {"nhan": "10%", "vat": 10000.0, "tien": 110000.0})
+	la("mức riêng 5%", im.vgb_thue_in(doc(), dict(mon, item_tax_rate='{"%s": 5}' % tk))["nhan"], "5%")
+	la("mức riêng 0%", im.vgb_thue_in(doc(), dict(mon, item_tax_rate='{"%s": 0}' % tk)), {"nhan": "0%", "vat": 0.0, "tien": 100000.0})
+	la("theo dòng thuế đầu đơn", im.vgb_thue_in(doc(), {"amount": 100000, "item_tax_rate": "{}"})["vat"], 10000.0)
+	la("giá đã gồm thuế", im.vgb_thue_in({"taxes": [{"account_head": tk, "rate": 10, "included_in_print_rate": 1}]}, dict(mon, amount=110000)),
+		{"nhan": "10%", "vat": 10000.0, "tien": 110000.0})
+	la("không có dòng thuế", im.vgb_thue_in({"taxes": []}, mon), {"nhan": "-", "vat": 0.0, "tien": 100000.0})
+	la("mẫu không chịu thuế", im.vgb_thue_in({"taxes": [], "taxes_and_charges": "Không chịu thuế - TV"}, mon)["nhan"], "KCT")
+	moi = im.sua_mau_in(MAU_CU)
+	dung("không còn đọc tên mẫu thuế", moi and "item_tax_template" not in moi and "row_rate" not in moi)
+	la("chạy lại không đổi", im.sua_mau_in(moi), moi)
+	la("mẫu đã bị sửa khác đi thì không đoán", im.sua_mau_in(MAU_CU.replace("row.amount + vat", "row.amount")), None)
+	hk = (Path(tb.__file__).parent / "hooks.py").read_text(encoding="utf-8")
+	dung("đăng ký hàm in và bước sửa mẫu", '"vagabond.in_don_mua.vgb_thue_in"' in hk and 'after_migrate.append("vagabond.in_don_mua.sua_mau_in_tren_site")' in hk)
