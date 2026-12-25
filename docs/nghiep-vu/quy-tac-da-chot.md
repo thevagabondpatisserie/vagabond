@@ -257,3 +257,11 @@
 - Phiếu nhập còn hàng chưa lên hoá đơn thì luôn hiện để nối, không giới hạn ngày. Một nguồn: `chon_phieu_nhap.phieu_con_hang`.
 - Máy tự NỐI hoá đơn khi khớp đủ số lượng và tiền từng món mà không nhầm được chuyến. Máy KHÔNG tự ghi sổ; Kế toán ghi.
 - Số máy đọc từ ảnh phiếu giao chỉ điền sẵn, không thay việc đếm.
+
+## Cổng nhà cung cấp (anh Việt chốt 23/12 và 25/12/2026, v1060)
+- Bắt buộc đăng nhập bằng email và mã 6 số mới xem được số. Có link thì vẫn phải đăng nhập.
+- Mỗi phiên chỉ xem đúng một nhà cung cấp và một công ty. Một email khai ở hai mã số thuế khác nhau thì khoá cả hai tới khi Kế toán duyệt.
+  Một nguồn kiểm quyền: `cong_ncc._cong`, `cong_ncc.cac_cong_cua`; ca chốt `thu_cong_ncc_1060` (khung và bench).
+- Tên miền supplier chỉ gọi được hàm của cổng; trang khách, app, ERP, hr không gọi được hàm của cổng và không dẫn sang nhau.
+- Nhà cung cấp trả lời đơn không tự đổi đơn mua. Thu mua đồng ý thì đơn mới hẹn lại ngày.
+- Nhà cung cấp xem chủ yếu trên laptop: màn của cổng chụp soát ở 1366 trước, rồi 390.
