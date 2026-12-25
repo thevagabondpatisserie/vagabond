@@ -101,6 +101,7 @@
   },
   {
    "fieldname": "so",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "label": "Số lúc gửi duyệt",
    "read_only": 1,
@@ -159,6 +160,7 @@
   },
   {
    "fieldname": "nhat_ky",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "label": "Nhật ký",
    "read_only": 1,
@@ -181,7 +183,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-22 18:00:00.000000",
+ "modified": "2026-12-25 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Giam Gia App",

@@ -118,7 +118,7 @@ function bgdVe() {
     '<button class="btn" data-bgdluu="1" style="margin:0"' + (soDoi ? '' : ' disabled') + '>' + (soDoi ? 'Lưu ' + soDoi + ' giá đã đổi' : 'Chưa đổi giá nào') + '</button></div>' : '';
   var b = frame('Bảng giá · ' + tenNgan, html, footer ? { footer: footer } : null);
   var tim = document.getElementById('bgdTim');
-  if (tim) tim.oninput = function () { BGD.tim = tim.value; clearTimeout(BGD.tre); BGD.tre = setTimeout(function () { bgdVe(); var o = document.getElementById('bgdTim'); if (o) { o.focus(); try { o.setSelectionRange(o.value.length, o.value.length); } catch (x) { } } }, 350); };
+  if (tim) tim.oninput = function () { BGD.tim = tim.value; clearTimeout(BGD.tre); BGD.tre = setTimeout(bgdVe, 350); };
   /* Gõ giá thì cập nhật tại chỗ (viền ô, số trên nút Lưu), KHÔNG vẽ lại màn:
      vẽ lại lúc chuyển sang ô kế tiếp là mất chỗ con trỏ vừa bấm. */
   b.addEventListener('input', function (e) {

@@ -26,6 +26,7 @@ var ctx = {
   anhMon: function () { return ''; }, uiBSvg: function () { return ''; },
   api: function () { return Promise.resolve(traLoi); }
 };
+ctx.vgbODangGo = function () { return null; }; ctx.vgbVeGiuO = function (g, html) { g.innerHTML = html; return false; };
 vm.createContext(ctx);
 vm.runInContext(src, ctx);
 

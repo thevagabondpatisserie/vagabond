@@ -1,4 +1,4 @@
-"""v1049 tốc độ đợt 2: trang chủ hỏi số một lần cho cả chuông và ô Việc cần làm; chỉ mục hai ô hoá đơn."""
+"""v1053 tốc độ đợt 2: trang chủ hỏi số một lần cho cả chuông và ô Việc cần làm; chỉ mục hai ô hoá đơn."""
 import json
 import os
 import subprocess
@@ -17,7 +17,7 @@ def _doc(*p):
 		return f.read()
 
 
-@ca("v1049 trang chủ: mở một lần chỉ hỏi máy chủ một lần cho cả chuông và Việc cần làm; mở lại trong một phút ô Việc vẫn lấy số mới; hỏi hỏng thì im lặng và lần sau hỏi lại")
+@ca("v1053 trang chủ: mở một lần chỉ hỏi máy chủ một lần cho cả chuông và Việc cần làm; mở lại trong một phút ô Việc vẫn lấy số mới; hỏi hỏng thì im lặng và lần sau hỏi lại")
 def _():
 	from vagabond.khung.kiem_thu.thu_so_don_745 import _ham_js
 
@@ -60,7 +60,7 @@ async function mo(){var n=goi.length;await scrHome();await TC_NEN;await nap;awai
 	la("lần sau hỏi lại được", k["sau"], [mot, "6", "4"])
 
 
-@ca("v1049 chuông: `viec` trả cho trang chủ đúng bằng số của Việc cần làm")
+@ca("v1053 chuông: `viec` trả cho trang chủ đúng bằng số của Việc cần làm")
 def _():
 	from vagabond import chuong, viec_can_lam
 
@@ -69,10 +69,10 @@ def _():
 		la("cùng số", chuong.dem()["viec"], 7)
 
 
-@ca("v1049 bản vá: khai chỉ mục trước rồi mới tạo, đủ hai ô; site thiếu ô thì bỏ qua, không hỏng cập nhật")
+@ca("v1053 bản vá: khai chỉ mục trước rồi mới tạo, đủ hai ô; site thiếu ô thì bỏ qua, không hỏng cập nhật")
 def _():
 	from vagabond.patches import v1047_chi_muc_ma_pancake as goc
-	from vagabond.patches import v1049_chi_muc_hoa_don as v
+	from vagabond.patches import v1053_chi_muc_hoa_don as v
 
 	viec, thieu = [], {"vgb_ma_tham_chieu"}
 	db = types.SimpleNamespace(get_value=lambda dt, f, c: None if f["fieldname"] in thieu else "CF-" + f["fieldname"],
@@ -84,4 +84,4 @@ def _():
 		del viec[:]
 		v.execute()
 	la("đủ hai ô", [x[1][0] for x in viec if x[0] == "Sales Invoice"], ["custom_pancake_display_id", "vgb_ma_tham_chieu"])
-	dung("đăng ký bản vá", "vagabond.patches.v1049_chi_muc_hoa_don" in _doc("patches.txt").split("\n"))
+	dung("đăng ký bản vá", "vagabond.patches.v1053_chi_muc_hoa_don" in _doc("patches.txt").split("\n"))

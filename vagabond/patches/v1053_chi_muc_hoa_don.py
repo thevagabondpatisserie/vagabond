@@ -1,4 +1,4 @@
-"""v1049: chỉ mục cho hai ô hoá đơn bán hay tra lúc tính tiền và khớp tiền: mã đơn hiển thị của Pancake và mã
+"""v1053: chỉ mục cho hai ô hoá đơn bán hay tra lúc tính tiền và khớp tiền: mã đơn hiển thị của Pancake và mã
 tham chiếu. Đo 25/12/2026 trên 71.366 tờ: mỗi lần tra quét cả bảng, thêm khoảng 53 ms.
 
 Dùng đúng phép của bản v1047 (khai search_index trước, tạo chỉ mục sau; chạy lại không thêm)."""

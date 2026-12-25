@@ -3,7 +3,7 @@
  "name": "Vagabond Ho So Nhan Su",
  "module": "Vagabond",
  "engine": "InnoDB",
- "modified": "2026-12-23 23:00:00.000000",
+ "modified": "2026-12-25 13:00:00.000000",
  "autoname": "HSNS-.YY.-.MM.-.####",
  "track_changes": 0,
  "title_field": "ho_ten",
@@ -358,6 +358,7 @@
   },
   {
    "fieldname": "tep",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "label": "Tệp đã tải",
    "read_only": 1
@@ -381,6 +382,7 @@
   },
   {
    "fieldname": "cc_dong_y",
+   "ignore_xss_filter": 1,
    "fieldtype": "Small Text",
    "label": "Đồng ý dữ liệu chấm công",
    "read_only": 1
@@ -430,6 +432,7 @@
   },
   {
    "fieldname": "phan_tra_lai",
+   "ignore_xss_filter": 1,
    "fieldtype": "Small Text",
    "label": "Phần trả lại",
    "read_only": 1
@@ -455,6 +458,7 @@
   },
   {
    "fieldname": "nhat_ky",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "label": "Nhật ký",
    "read_only": 1

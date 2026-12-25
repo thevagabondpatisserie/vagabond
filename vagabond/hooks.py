@@ -447,6 +447,9 @@ doc_events = {
 			# gan_lo (gan_lo chỉ xét dòng theo lô). Đọc lo_hang.thay_ma_khong_lo.
 			"vagabond.lo_hang.thay_ma_khong_lo",
 			"vagabond.lo_hang.gan_lo",
+			# SAU hai hook thay mã: ERPNext từ 20/10/2026 chặn dòng thay thế khi lệnh
+			# chưa bật cho phép dùng hàng thay thế.
+			"vagabond.lo_hang.mo_lenh_cho_thay",
 		],
 		# Dong bang so sach khi dang kiem ke: khong cho chung tu nao cham vao
 		# ma dang duoc dem tai kho do. Doc dau `kiem_ke.chan_khi_dang_kiem`.
@@ -1570,3 +1573,6 @@ scheduler_events.setdefault("cron", {}).setdefault("20 8 * * *", []).append("vag
 
 # v1035: 17:00 một tin gộp hồ sơ thanh toán chờ giám đốc, thay cho mỗi hồ sơ một tin (anh Việt 24/12/2026).
 scheduler_events.setdefault("cron", {}).setdefault("0 17 * * *", []).append("vagabond.tin_ho_so_tt.tin_gop_giam_doc")
+
+# v1046 Bốn số lãi (Hôm nay của giám đốc): 05:10 mỗi sáng tính lại, màn chỉ đọc kết quả.
+scheduler_events.setdefault("cron", {}).setdefault("10 5 * * *", []).append("vagabond.bon_so_lai.tinh_va_luu")

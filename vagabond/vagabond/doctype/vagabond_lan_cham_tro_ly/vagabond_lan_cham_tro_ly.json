@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Lan Cham Tro Ly",
- "modified": "2026-12-14 23:00:00.000000",
+ "modified": "2026-12-25 13:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Một lượt chạy bộ đề Trợ lý trả lời khách: mô hình, điểm theo chủ đề. Không gửi tin cho khách.",
@@ -79,6 +79,7 @@
   },
   {
    "fieldname": "ket_qua",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "label": "Kết quả (JSON)",
    "hidden": 1

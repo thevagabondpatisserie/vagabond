@@ -65,7 +65,7 @@ async function tcNapNen(can) {
      chồng nhau cùng đọc một bộ nhớ đếm nên ra cùng một số, không cần chặn. */
   vgbCapNhatSo(await tcDungHtml({}));
 }
-/* v1049: lời gọi đếm việc của ĐÚNG lần mở trang chủ này. Nạp danh mục chậm hơn lời đáp, hay vẽ lại lần hai sau
+/* v1053: lời gọi đếm việc của ĐÚNG lần mở trang chủ này. Nạp danh mục chậm hơn lời đáp, hay vẽ lại lần hai sau
    khi đếm nền, vẫn dùng số đó, không đếm thêm (Codex #1025). Lần mở sau mới hỏi số mới. */
 var TC_DEM_VIEC = null;
 async function scrHome() {
@@ -1901,7 +1901,7 @@ async function vgbDemVCL() {
   var o = document.getElementById('vgbSoVCL');
   if (!o) return;
   try {
-    /* v1049: `viec` của chuông chính là số của vagabond.viec_can_lam.dem, dùng chung một lời gọi. */
+    /* v1053: `viec` của chuông chính là số của vagabond.viec_can_lam.dem, dùng chung một lời gọi. */
     var kq = await (TC_DEM_VIEC || vgbChuongHoi(true));
     var n = (kq && kq.viec) || 0;
     if (!n) return;

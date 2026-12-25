@@ -26,7 +26,7 @@ function chVeSo(kq) {
   o.style.display = n ? '' : 'none';
 }
 
-/* v1049: MỘT lời gọi cho cả số chuông và số ô Việc cần làm. Trước đây mở trang chủ là máy chủ dựng cả danh
+/* v1053: MỘT lời gọi cho cả số chuông và số ô Việc cần làm. Trước đây mở trang chủ là máy chủ dựng cả danh
    sách việc hai lần (chuong.dem gọi lại đúng viec_can_lam.dem, đo 25/12/2026 mỗi lượt khoảng nửa giây).
    `moi` = hỏi số mới, bỏ bản nhớ một phút; đang có lời gọi chờ thì dùng chung. */
 var CH_CHO = null;
@@ -664,8 +664,7 @@ function zrDsVe() {
   var k = frame('Ai đã nhận tin Zalo', html, chua ? { footer: '<button type="button" class="btn" data-zrnhac="1" style="margin:0;min-height:48px">Nhắc ' + chua + ' người chưa nối</button>' } : null);
   var o = k.querySelector('#zr_tim');
   if (o) o.oninput = function () {
-    zrLocS.tim = o.value; var vt = o.selectionStart; zrDsVe();
-    var o2 = document.querySelector('#zr_tim'); if (o2) { o2.focus(); try { o2.setSelectionRange(vt, vt); } catch (e) { } }
+    zrLocS.tim = o.value; zrDsVe();
   };
   zrGan(k, zrDsBam);
 }

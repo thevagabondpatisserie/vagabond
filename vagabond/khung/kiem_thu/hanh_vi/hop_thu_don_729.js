@@ -82,6 +82,7 @@ var ctx = {
   toast: function () {}, busy: function () {}, sheet: function () {}, promptSheet: function () { return Promise.resolve(''); },
   h: function (x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); },
   money: function (n) { return String(+n || 0); }, anhMon: function () { return ''; },
+  vgbODangGo: function () { return null; }, vgbVeGiuO: function (g, html) { g.innerHTML = html; return false; },
   htkIc: function () { return ''; }, htkAv: function () { return '<span></span>'; }, htkTt: function (a, b) { return '<span>' + b + '</span>'; },
   htkGio: function () { return ''; }, htkLoi: function (e) { return String(e); },
   /* Thẻ Thông tin giả: như thật, trên điện thoại thay thanh nút đáy bằng nút Tạo đơn cho khách. */

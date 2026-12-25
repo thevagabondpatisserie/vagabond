@@ -46,7 +46,7 @@ def chay():
         webhook_cu = frappe.db.get_single_value("Vagabond Settings", "webhook_dat_ban")
         if webhook_cu:
             frappe.db.set_single_value("Vagabond Settings", "webhook_dat_ban", "")
-        u = frappe.get_doc({"doctype": "User", "email": "web586-marketing@example.invalid", "first_name": "Web 586",
+        u = frappe.get_doc({"doctype": "User", "email": "web586-marketing@example.test", "first_name": "Web 586",
                             "send_welcome_email": 0, "roles": [{"role": "Marketing"}]}).insert()
 
         # 1. Marketing tạo tiệc qua thẻ Tiệc, khách thấy ngay.

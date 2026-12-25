@@ -174,9 +174,8 @@ function nvVe() {
   var o = k.querySelector('#nv_tim');
   if (o) {
     o.oninput = function () {
-      nvLocS.tim = o.value; var vt = o.selectionStart;
+      nvLocS.tim = o.value;
       nvVe();
-      var o2 = document.querySelector('#nv_tim'); if (o2) { o2.focus(); try { o2.setSelectionRange(vt, vt); } catch (e) { } }
     };
   }
   k.onclick = function (e) {
