@@ -796,6 +796,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_may_lam_thay_1035,
 	# v1059 chat gửi nhanh, thông báo Chat khách cho vai Sales (anh Việt 25/12/2026).
 	thu_chat_nhanh_1058,
+	thu_gop_kenh_1060,
 )
 
 

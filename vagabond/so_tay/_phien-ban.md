@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1060
+- Chat tư vấn khách: khách nhắn nhiều kênh chung một khung chat
+
 ## v1059
 - Bật thông báo trên điện thoại
 - Chat tư vấn khách: báo Sales khi khách nhắn, gửi lại tin hỏng, tự xếp loại

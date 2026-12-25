@@ -3102,6 +3102,26 @@ Từ khoá: thông báo khách nhắn, chuông chat khách, tắt thông báo ch
 - Tin ghi chưa biết khách nhận chưa: xem lại trên kênh của khách trước khi gửi câu khác.
 - Bấm Xếp loại ở đầu màn để phân loại chat bằng tay, không cần bật trợ lý. Hàng này đứng yên khi cuộn.
 
+## Chat tư vấn khách: khách nhắn nhiều kênh chung một khung chat
+Từ khoá: gộp chat, gộp kênh, khách nhắn Facebook và Zalo, trùng số điện thoại, trả lời qua kênh nào, tách chat, gộp nhầm
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách, một hội thoại | [[Gộp]], [[Không phải]], Trả lời qua |
+
+Khách vừa nhắn Facebook, vừa nhắn Instagram, Zalo thì danh sách chỉ còn một dòng, mở ra thấy đủ tin mọi kênh theo giờ.
+
+**Các bước**
+1. Khách nhắn số điện thoại trùng hồ sơ có sẵn, hoặc trùng số ở chat kênh khác: đầu khung chat hiện thanh vàng. Đúng là khách đó thì bấm [[Gộp]]. Số đó là của người nhận bánh thì bấm [[Không phải]].
+2. Lên đơn đúng số của khách thì máy tự gộp, không phải bấm. Số trùng hai hồ sơ thì máy không tự chọn.
+3. Trả lời: máy chọn sẵn kênh khách vừa nhắn, xem ở hàng Trả lời qua, ngay trên ô nhập tin. Muốn đi kênh khác thì bấm tên kênh đó, chữ đang gõ giữ nguyên.
+4. Khách chuyển sang nhắn kênh khác thì máy đổi theo và báo một dòng. Kênh đã hết giờ nhắn thì máy chọn kênh còn nhắn được. Kênh chưa bật gửi thì màn dặn trả lời trên Pancake.
+
+**Lưu ý**
+- Biểu tượng cạnh giờ của mỗi tin là kênh của tin đó.
+- Gộp nhầm: chọn kênh cần tách ở Trả lời qua, mở thẻ Thông tin, bấm Đổi hoặc bỏ nối, chọn [[Bỏ nối hồ sơ]]. Tin của hai bên không mất.
+- Giai đoạn, xếp loại là của từng kênh. Mã QR, link thẻ gửi ra kênh đang chọn.
+
 ## Chat tư vấn khách: công ty hay xuất hoá đơn của khách
 Từ khoá: công ty của khách, xuất hoá đơn công ty, mã số thuế khách, thông tin xuất hoá đơn, email nhận hoá đơn, VAT
 

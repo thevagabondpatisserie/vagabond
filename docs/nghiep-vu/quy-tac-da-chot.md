@@ -263,3 +263,7 @@
 - Hộp xin quyền thông báo, vị trí nhắc liên tục tới khi bật xong (mở app là nhắc, đang mở thì mỗi 15 phút, ngoài trang chủ thì đợi ngừng tay nửa phút), cả trên máy tính. Chỉ nhắc, không khoá app.
 - Cuộn hội thoại thì hàng kênh, giai đoạn, loại chat và ô trả lời đứng yên, không tin nào lòi ra hai mép. Nút Xếp loại luôn hiện dù trợ lý tắt.
 - Hồ sơ khách lưu công ty hay xuất hoá đơn: đọc từ hoá đơn mọi kênh, Sales sửa thì theo Sales, bật Xuất hoá đơn VAT là tự điền. Một nguồn `cong_ty_khach.py`.
+
+## Chat tư vấn khách: gộp các kênh của cùng khách (anh Việt 25/12/2026, v1060)
+- Khách nhắn nhiều kênh, cùng một hồ sơ thì chung một dòng, một khung chat; tin nào cũng thấy kênh của nó; trả lời đi ra kênh khách vừa nhắn, Sales đổi được. Một nguồn `gop_kenh.py`.
+- Khách nhắn số trùng hồ sơ thì máy chỉ gợi ý, Sales bấm Gộp một lần (số đó có thể là của người nhận bánh). Lên đơn đúng số người đặt thì máy tự gộp. Gộp nhầm thì tách ra được, tách rồi máy không tự gộp lại.
