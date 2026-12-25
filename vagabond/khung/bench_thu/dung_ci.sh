@@ -33,9 +33,9 @@ npm install --global yarn@1.22.22
 nguon="$RUNNER_TEMP/vgb-core"
 mkdir -p "$nguon"
 git clone --branch version-16 --single-branch https://github.com/frappe/frappe.git "$nguon/frappe"
-git -C "$nguon/frappe" checkout -b vgb-pinned f33ac3f00ab818e21b25ddbec93efb653fd9aa1b
+git -C "$nguon/frappe" checkout -b vgb-pinned 97a5dd93ca5883bcc9c4ef9834120c5cba397b67
 git clone --branch version-16 --single-branch https://github.com/frappe/erpnext.git "$nguon/erpnext"
-git -C "$nguon/erpnext" checkout -b vgb-pinned de591661b9ba0bd3f62ac25b99b5c85c723515f6
+git -C "$nguon/erpnext" checkout -b vgb-pinned af63cde4941570ec7b9e12422c68302762cfcf91
 bench init "$VGB_BENCH" --python "$(command -v python)" --frappe-path "$nguon/frappe" --frappe-branch vgb-pinned --skip-assets --skip-redis-config-generation --no-backups
 cd "$VGB_BENCH"
 bench set-config -g redis_cache redis://127.0.0.1:6379/0
