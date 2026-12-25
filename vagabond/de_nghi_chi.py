@@ -77,7 +77,7 @@ NV_HOAN_UNG = "Hoàn ứng"
 # đính biên nhận lúc đề nghị. Kế toán duyệt xong máy soạn hồ sơ chi thẳng
 # (trả trước nhà cung cấp chờ hoá đơn), xem ho_so_tt.lap_tu_duyet_chi_truoc.
 NV_DUYET_TRUOC = "Duyệt chi trước"
-# v1040 (anh Việt chọn 25/12/2026): thưởng không chuyển lẻ mà cộng vào kỳ lương, xem ttnb_thuong.py.
+# v1041 (anh Việt chọn 25/12/2026): thưởng không chuyển lẻ mà cộng vào kỳ lương, xem ttnb_thuong.py.
 NV_THUONG = "Thưởng nhân viên"
 LOAI_NGHIEP_VU = (NV_CHI_PHI, NV_TAM_UNG, NV_HOAN_UNG, NV_DUYET_TRUOC, NV_THUONG)
 # Loại chứng từ đặt sẵn cho khoản Duyệt chi trước: lúc đề nghị chưa có giấy
@@ -272,7 +272,7 @@ def la_duyet_truoc(loai_nghiep_vu):
 
 
 def la_thuong(loai_nghiep_vu):
-	"""Phiếu Thưởng nhân viên (v1040). THUẦN."""
+	"""Phiếu Thưởng nhân viên (v1041). THUẦN."""
 	return (loai_nghiep_vu or "").strip() == NV_THUONG
 
 
@@ -1551,7 +1551,7 @@ def ds_man(chip="tat_ca", so_ngay=30, tim="", so_dong=100, nguoi_lap=""):
 		if d["so_khoan"] > 1:
 			d["tieu_de"] += " và %s khoản khác" % (d["so_khoan"] - 1)
 
-	# v1040: máy soát phiếu đang chờ và nhóm duyệt gộp theo vai người xem.
+	# v1041: máy soát phiếu đang chờ và nhóm duyệt gộp theo vai người xem.
 	from vagabond import ttnb_may_soat, ttnb_thuong
 
 	may, gop = ttnb_may_soat.cho_man()
@@ -2059,7 +2059,7 @@ def chi_tiet(ma_phieu=None):
 	for d in ra.get("cac_khoan") or []:
 		d["tep_hien"] = tep_dinh_kem.hien(d.get("tep"))
 	ra["trung_anh"] = _phieu_chung_anh(doc)
-	# v1040: kết quả máy soát cho người duyệt, và tháng lương của phiếu thưởng.
+	# v1041: kết quả máy soát cho người duyệt, và tháng lương của phiếu thưởng.
 	ra.pop("may_doc", None)
 	ra["soat"] = None
 	if doc.trang_thai in (TT_CHO_DUYET, TT_CHO_KE_TOAN) and _vai() & (VAI_DUYET | VAI_GIAM_DOC | VAI_KE_TOAN):

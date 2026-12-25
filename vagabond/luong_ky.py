@@ -429,7 +429,7 @@ def du_lieu_tep(thang, chi_ma=None, chi_nv=None):
 
 
 def _gom(thang, chi_ma=None, chi_nv=None, khoa=False):
-	"""Mọi số liệu của tệp tính lương: ba trang tóm tắt, các trang theo mẫu, thưởng cộng vào tháng (v1040).
+	"""Mọi số liệu của tệp tính lương: ba trang tóm tắt, các trang theo mẫu, thưởng cộng vào tháng (v1041).
 	khoa: lúc chốt kỳ, đọc và giữ dòng thưởng mới nhất."""
 	from vagabond import bang_ns, ttnb_thuong
 	thuong = ttnb_thuong.cua_thang(thang, chi_nv, khoa)
@@ -474,7 +474,7 @@ def lam_tep(thang, ban, chi_ma=None, chi_nv=None, kin=True, tam=False):
 	wb["Salary"]["D8"] = dau
 	for ten, dong_ds in (("Bang cong", du["bang"]), ("Nghi theo loai", du["nghi"]), ("Bien dong trong thang", du["bien"]),
 			("Thuong", du.get("thuong"))):
-		if not dong_ds:   # bản chốt trước v1040 chưa có trang Thưởng
+		if not dong_ds:   # bản chốt trước v1041 chưa có trang Thưởng
 			continue
 		w = wb.create_sheet(ten)
 		w.append([dau])

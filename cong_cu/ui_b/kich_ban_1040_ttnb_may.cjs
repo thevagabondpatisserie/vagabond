@@ -1,4 +1,4 @@
-/* v1040: Thanh toán nội bộ: duyệt gộp, máy đọc bill điền sẵn, phiếu thưởng. Dữ liệu bịa.
+/* v1041: Thanh toán nội bộ: duyệt gộp, máy đọc bill điền sẵn, phiếu thưởng. Dữ liệu bịa.
  *
  *   node cong_cu/ui_b/chup.cjs --ra /tmp/anh --khung 390x844 --che-do bat --kich-ban cong_cu/ui_b/kich_ban_1040_ttnb_may.cjs
  */

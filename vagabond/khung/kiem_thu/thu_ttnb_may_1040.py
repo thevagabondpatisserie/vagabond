@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1040: máy đọc bill, soát phiếu, duyệt gộp và loại Thưởng nhân viên của Thanh toán nội bộ. Dữ liệu giả."""
+"""v1041: máy đọc bill, soát phiếu, duyệt gộp và loại Thưởng nhân viên của Thanh toán nội bộ. Dữ liệu giả."""
 import json
 import pathlib
 import subprocess
@@ -23,7 +23,7 @@ def _p(**k):
 		"trung_bill": [], "giong": [], "can_unc": False, "hom_nay": "2027-01-05"}, **k)
 
 
-@ca("v1040 đọc bill: chép đúng ô, bỏ giá trị lạ, tiền viết kiểu nào cũng ra số")
+@ca("v1041 đọc bill: chép đúng ô, bỏ giá trị lạ, tiền viết kiểu nào cũng ra số")
 def _chuan():
 	k = ms.chuan('```json\n{"loai":"bill","tong_tien":"320.000","ngay":"2027-01-04","so":"12","mst":"0312","nguoi_ban":"<b>Chợ Mẫu",'
 		'"noi_dung":"Mua đá","phan_loai":"Vận chuyển","chac":true}\n```', PL)
@@ -35,7 +35,7 @@ def _chuan():
 	la("tiền vô lý", [ms.so_tien(x) for x in (True, 0, "abc", 12, 5e12, float("nan"))], [None] * 6)
 
 
-@ca("v1040 soát đạt chỉ khi bill rõ, đúng tiền, không trùng gì")
+@ca("v1041 soát đạt chỉ khi bill rõ, đúng tiền, không trùng gì")
 def _dat():
 	la("đạt", ms.ly_do_xem(_p()), [])
 	la("bill kèm ảnh hàng vẫn đạt", ms.ly_do_xem(_p(doc=[_kq(), _kq(loai="hang_hoa", tien=None, ngay="")])), [])
@@ -63,7 +63,7 @@ def _dat():
 	la("mốc 45 ngày", [len(ms.ly_do_xem(_p(doc=[_kq(ngay=n)]))) for n in ("2026-11-21", "2026-11-20")], [0, 1])
 
 
-@ca("v1040 nhận ra cùng một tờ bill chụp hai tấm; thiếu số hay người bán thì không đoán")
+@ca("v1041 nhận ra cùng một tờ bill chụp hai tấm; thiếu số hay người bán thì không đoán")
 def _bill():
 	la("cùng tờ", ms.khoa_bill(_kq(so="b-12", ban="chợ mẫu")), ms.khoa_bill(_kq()))
 	la("thiếu dữ kiện", [ms.khoa_bill(x) for x in (None, _kq(so=""), _kq(ban=""), _kq(ngay=""), _kq(tien=None), _kq(loai="tin_nhan"))], [None] * 6)
@@ -74,7 +74,7 @@ class D(dict):
 	__getattr__ = dict.get
 
 
-@ca("v1040 duyệt gộp: phiếu đã sang bước khác hay máy soát chưa đạt thì bỏ qua, không duyệt nhầm bước")
+@ca("v1041 duyệt gộp: phiếu đã sang bước khác hay máy soát chưa đạt thì bỏ qua, không duyệt nhầm bước")
 def _gop():
 	tt_db = {"P1": "Cho duyet", "P2": "Cho ke toan", "P3": "Cho duyet", "P4": "Cho duyet"}
 	da = []
@@ -98,7 +98,7 @@ def _gop():
 	la("bốn phiếu còn lại", [x["ma"] for x in r["bo"]], ["P2", "P3", "P4", "P9"])
 
 
-@ca("v1040 thưởng: đủ người, tiền, ngày mới gửi; một người hai dòng thì nhắc gộp")
+@ca("v1041 thưởng: đủ người, tiền, ngày mới gửi; một người hai dòng thì nhắc gộp")
 def _thuong():
 	la("người khác gửi thì thẳng tới giám đốc, không qua Mua hàng", dc.buoc_khi_gui(dc.NV_THUONG), dc.TT_CHO_GIAM_DOC)
 	p = {"loai_nghiep_vu": dc.NV_THUONG, "dien_giai": "Tiệc mẫu", "ngay_su_kien": "2027-01-04",
@@ -112,7 +112,7 @@ def _thuong():
 		and dc.trang_thai_theo_chip("vao_luong") == [dc.TT_VAO_LUONG] and dc.TT_VAO_LUONG not in dc.trang_thai_theo_chip("cho_chi"))
 
 
-@ca("v1040 tháng lương của thưởng: tháng sự kiện, sự kiện cũ thì từ tháng trước, qua năm đúng")
+@ca("v1041 tháng lương của thưởng: tháng sự kiện, sự kiện cũ thì từ tháng trước, qua năm đúng")
 def _thang():
 	la("tháng đầu", [tt.thang_dau(*x) for x in (("2026-12-24", "2026-12-25"), ("2026-12-31", "2027-01-01"),
 		("2026-09-01", "2027-01-15"), ("2027-02-28", "2027-03-31"), ("2027-02-01", "2027-01-31"))],
@@ -123,7 +123,7 @@ def _thang():
 	la("trang thưởng", (len(tt.trang(ds)), tt.trang(ds)[1][5]), (3, 100000))
 
 
-@ca("v1040 cột thưởng nằm đúng cột Tiền thưởng của mẫu Phòng Nhân sự")
+@ca("v1041 cột thưởng nằm đúng cột Tiền thưởng của mẫu Phòng Nhân sự")
 def _cot():
 	from vagabond import tep_luong_mau as t
 	o = [x for x in t.mau() if x["sheet"] == "Salary"][0]["o"]
@@ -142,7 +142,7 @@ function dncCoCT(t){return dncDm.loai_chung_tu.filter(function(x){return x.ten==
 function dncDoc(){dncForm.cac_khoan.forEach(function(k){['noi_dung','so_tien'].forEach(function(o){var n=DOM['dnk_'+o+'_'+k.id];if(n)k[o]=n.value;});});}
 function dncNhayTong(){} function dncVe(){ve++;dncForm.cac_khoan.forEach(function(k){['noi_dung','so_tien'].forEach(function(o){var n=DOM['dnk_'+o+'_'+k.id];if(n)n.value=k[o]||'';});});}
 async function api(m,a){goi.push(a.url);if(TRA.truoc)TRA.truoc();if(TRA.loi)throw new Error('x');return TRA[a.url];}
-eval(lay('function dncMayChu(','/* ---------- v1040: loại Thưởng'));
+eval(lay('function dncMayChu(','/* ---------- v1041: loại Thưởng'));
 function moi(k){dncForm={loai_nghiep_vu:'Chi phí',cac_khoan:[k]};DOM={};['dnk_noi_dung_','dnk_so_tien_'].forEach(function(o,i){DOM[o+k.id]={value:k[i?'so_tien':'noi_dung']};});DOM['dncMay_'+k.id]={innerHTML:''};goi=[];TRA={};return k;}
 var BILL={ok:1,loai:'bill',tien:320000,noi_dung:'Mua đá',phan_loai:'Vận chuyển'};
 (async function(){
@@ -174,7 +174,7 @@ var BILL={ok:1,loai:'bill',tien:320000,noi_dung:'Mua đá',phan_loai:'Vận chuy
 """
 
 
-@ca("v1040 màn lập phiếu: máy điền ô trống, giữ chữ đã gõ (cả lúc máy đang đọc), đọc hỏng thì vẫn gõ tay")
+@ca("v1041 màn lập phiếu: máy điền ô trống, giữ chữ đã gõ (cả lúc máy đang đọc), đọc hỏng thì vẫn gõ tay")
 def _man():
 	tep = pathlib.Path(dc.__file__).parent / "public/js/bep/16-mua-hang.js"
 	r = subprocess.run(["node", "-e", NODE, str(tep)], capture_output=True, text=True, timeout=30)

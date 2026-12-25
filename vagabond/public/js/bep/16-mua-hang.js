@@ -1981,7 +1981,7 @@ function dncTheKhoan(k, i, tong) {
   return html + '</div>';
 }
 
-/* ---------- v1040: máy đọc bill, điền sẵn ô còn trống ----------
+/* ---------- v1041: máy đọc bill, điền sẵn ô còn trống ----------
    Ô người lập đã gõ thì giữ nguyên. Đọc hỏng thì chỉ hiện một dòng, vẫn gõ tay như cũ. */
 function dncMayChu(k) {
   var m = k.may;
@@ -2095,11 +2095,11 @@ async function dncDocBill(k, lichSu) {
   dncDocBill(k, lichSu);
 }
 
-/* ---------- v1040: loại Thưởng nhân viên (anh Việt chọn 25/12/2026, trong màn Đề nghị chi đang có) ----------
+/* ---------- v1041: loại Thưởng nhân viên (anh Việt chọn 25/12/2026, trong màn Đề nghị chi đang có) ----------
    Không chuyển lẻ: duyệt xong thì vào cột Tiền thưởng của tệp tính lương. */
 function dncVeThuong(lichSu, chip) {
   var f = dncForm, dm = dncDm || {};
-  f.nguoi = f.nguoi || [];   /* bản nháp lưu trên máy từ trước v1040 chưa có ô này */
+  f.nguoi = f.nguoi || [];   /* bản nháp lưu trên máy từ trước v1041 chưa có ô này */
   var ds = f.nguoi;
   var html = chip('Loại nghiệp vụ', dm.loai_nghiep_vu, 'loai_nghiep_vu') +
     '<div class="card" style="padding:12px 14px;font-size:13px;line-height:1.65;color:#374151">' +
@@ -2661,7 +2661,7 @@ async function scrTTNB() {
   ttnbVe(kq);
 }
 
-/* v1040: máy soát phiếu đang chờ. Chỉ nói vì sao cần xem, không chặn nút duyệt từng phiếu. */
+/* v1041: máy soát phiếu đang chờ. Chỉ nói vì sao cần xem, không chặn nút duyệt từng phiếu. */
 function ttnbSoatDong(s) {
   if (!s) return '';
   return '<div style="font-size:13px;line-height:1.5;margin-top:6px;color:' + (s.dat ? '#065f46' : '#92400e') + '">' +
@@ -2725,7 +2725,7 @@ function ttnbVe(kq) {
   html += '<div class="card" style="padding:12px">Tổng theo bộ lọc: <b>' + money(kq.tong_loc || 0) + ' đ</b></div>' +
     '<button class="btn gh" id="ttnbExcel">Xuất Excel</button>' +
     (kq.duoc_duyet ? '<button class="btn gh" id="ttnbNguoi">Người lập</button>' : '');
-  /* v1040: phiếu máy soát đạt thì duyệt một lần cho cả nhóm, vẫn đúng vai từng bước. */
+  /* v1041: phiếu máy soát đạt thì duyệt một lần cho cả nhóm, vẫn đúng vai từng bước. */
   html += (kq.gop || []).map(function (g, i) {
     return '<button class="btn" data-ttnbgop="' + i + '" style="width:100%;margin:0 0 10px">' + h(g.nhan) + ' ' + g.ds.length +
       ' phiếu · ' + money(g.tien) + ' đ</button>';

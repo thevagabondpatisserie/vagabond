@@ -142,7 +142,7 @@ def _chu_ngay(v):
 
 def du_lieu(thang, chi_ma=None, chi_nv=None, them_nv=()):
 	"""Số liệu của tháng "yyyy-mm". chi_ma, chi_nv: dòng lịch và nhân viên của ca bench.
-	them_nv: người phải có mặt dù đã nghỉ trước tháng, vì còn khoản tiền trả trong tháng (v1040, thưởng)."""
+	them_nv: người phải có mặt dù đã nghỉ trước tháng, vì còn khoản tiền trả trong tháng (v1041, thưởng)."""
 	from vagabond import bien_dong_ns as bd, cham_cong as cc, ho_so_nhan_su as hs_m, lich_su_ns as ls, yeu_cau_ns as yc
 	from vagabond.onboard import _ten_bp
 	d0 = cc.ngay(thang + "-01")
