@@ -67,7 +67,7 @@ var ctx = {
   document: tl, window: { addEventListener: function () {} },
   HTK_M: 'm.', HTK_D: 'd.',
   api: function (ten, a) {
-    goi.push(ten);
+    goi.push(ten); goiHt.push([ten, (a || {}).ht]);
     if (ten === 'd.mo_tao_don') return Promise.resolve(duLieu());
     if (ten === 'd.luu_nhap') { may.p = JSON.parse(a.du_lieu); return Promise.resolve({ ma: 'DHT-1', thieu: [] }); }
     if (ten === 'd.xem_tong') return Promise.resolve(thieuMay);
@@ -99,9 +99,10 @@ var ctx = {
 ctx.vgbODangGo = function () { return null; }; ctx.vgbVeGiuO = function (g, html) { g.innerHTML = html; return false; };
 vm.createContext(ctx);
 vm.runInContext(dongVar('HTK_XONG') + dongVar('HTK_TAY') + dongVar('HTK_S2') + dongVar('HTK_SUA') + dongVar('HTK_O_DOI') + dongVar('HTK_LAP_LAI') + dongVar('HTK_DAU') + khoiNhap() + ['htkLuuNhap', 'htkLapLai', 'htkGopDau', 'htkDatDiaChi', 'htkVeKhach', 'htkChanNut', 'htkTaoDon', 'htkTaoDonLai', 'htkVeDon', 'htkVeTong',
-  'htkLayCongTy', 'htkTenCh', 'htkOThieu', 'htkOCua', 'htkOTim', 'htkDanhDau', 'htkGhepAi', 'htkBoAi', 'htkGoiYMon', 'htkGiaMon', 'htkLaDiaNia', 'htkDatDiaNia', 'htkDiaNia', 'htkThemMonGoiY', 'htkLocGoiY', 'htkSalesChon', 'htkKhoaNhap', 'htkSao', 'htkThayP', 'htkGop3', 'htkGiuTro', 'htkSuaTay', 'htkBoSua', 'htkDoiAi', 'htkApDoi', 'htkApTuDien', 'htkFormDiaChi', 'htkNhom', 'htkNhomKhoa', 'htkXong', 'htkMocKhach', 'htkTheoKhach', 'htkMoc', 'htkMocCu', 'htkVeCho', 'htkNapHt', 'htkLuotNgang'].map(cat).join('\n') +
-  '\nthis.htkVeKhach = htkVeKhach; this.htkFormDiaChi = htkFormDiaChi; this.htkOTim = htkOTim; this.htkNapHt = htkNapHt; this.htkLuotNgang = htkLuotNgang;', ctx);
+  'htkLayCongTy', 'htkTenCh', 'htkOThieu', 'htkOCua', 'htkOTim', 'htkDanhDau', 'htkGhepAi', 'htkBoAi', 'htkGoiYMon', 'htkGiaMon', 'htkLaDiaNia', 'htkDatDiaNia', 'htkDiaNia', 'htkThemMonGoiY', 'htkLocGoiY', 'htkSalesChon', 'htkKhoaNhap', 'htkSao', 'htkThayP', 'htkGop3', 'htkGiuTro', 'htkSuaTay', 'htkBoSua', 'htkDoiAi', 'htkApDoi', 'htkApTuDien', 'htkFormDiaChi', 'htkNhom', 'htkNhomKhoa', 'htkXong', 'htkMocKhach', 'htkTheoKhach', 'htkMoc', 'htkMocCu', 'htkVeCho', 'htkNapHt', 'htkLuotNgang', 'htkNhapSang', 'htkMay'].map(cat).join('\n') +
+  '\nthis.htkVeKhach = htkVeKhach; this.htkFormDiaChi = htkFormDiaChi; this.htkOTim = htkOTim; this.htkNapHt = htkNapHt; this.htkLuotNgang = htkLuotNgang; this.htkMay = htkMay;', ctx);
 
+var goiHt = [];
 async function xa() { for (var i = 0; i < 6; i++) await new Promise(function (r) { setImmediate(r); }); }
 async function chayHen() { for (var v = 0; v < 4; v++) { var ds = hen.splice(0); for (var i = 0; i < ds.length; i++) if (ds[i].f) { ds[i].f(); await xa(); } } }
 var MA = ['ten', 'sdt', 'mon', 'cua_hang', 'dia_chi', 'ten_nhan', 'sdt_nhan', 'ngay', 'khung_gio', 'thanh_toan', 'ly_do_giam', 'sales'];
@@ -260,8 +261,39 @@ async function congTyVat() {
   return ra;
 }
 
+/* v1060 (Codex #1041): màn ba cột, đang soạn đơn ở Facebook thì Sales đổi trả lời qua Instagram. Đơn theo sang Instagram,
+   chữ đang gõ giữ nguyên, lên đơn và đọc lại đều ở kênh mới. */
+async function doiKenh() {
+  var giu = { nap: ctx.htkNapHt, ds: ctx.htkNapDs }, oChat = null, c3, ra = {};
+  hen = []; vm.runInContext('HTK_NHAP = null', ctx);
+  may.p = { ten: '', sdt: '', dia_chi: '', mon: [], tai_quay: 1, nguoi_nhan_la_nguoi_dat: 1, cua_hang: 'D1', thanh_toan: 'chuyen_khoan' };
+  thieuMay = { tong: {}, loi: [], thieu: [], o_thieu: [] };
+  ctx.vgbManNay = function () { return function () { return true; }; }; ctx.scrHopThu = 1; ctx.scrCaiDatTroLy = 1; ctx.go = function () {};
+  ctx.frame = function (t, html) { var x = tl.createElement('div'); x.innerHTML = html; tl.body.appendChild(x); return x; };
+  ctx.htkNapDs = function (c1) { c1.hkDs = [{ name: 'FB' }]; return Promise.resolve(); };
+  ctx.htkNapHt = function (el, ht, o) { oChat = o; return Promise.resolve(); };
+  function luu() { return goiHt.filter(function (g) { return g[0] === 'd.luu_nhap'; }).map(function (g) { return g[1]; }); }
+  await ctx.htkMay(); await xa();
+  c3 = tl.body.children[tl.body.children.length - 1].querySelector('#hkC3');
+  var timC3 = c3.querySelector; c3.querySelector = function (c) { return c === '.hk-o textarea' ? null : timC3.call(c3, c); };   /* DOM giả không hiểu bộ chọn hai chặng */
+  oChat.khach(1); await xa(); await xa();
+  goiHt = [];
+  oChat.doiHt('IG'); await xa(); ra.chua_go = luu();
+  oChat.doiHt('FB');
+  var ten = c3.querySelector('[data-o="ten"]'); ten.value = 'Chị Thử'; ten.oninput(); await xa(); await chayHen();
+  ra.luu_dau = luu(); goiHt = [];
+  ten = c3.querySelector('[data-o="ten"]'); ten.value = 'Chị Thử Hai'; ten.oninput();
+  oChat.doiHt('IG'); await xa(); await xa();
+  ra.doi = luu(); ra.chu = [c3.querySelector('[data-o="ten"]').value, may.p.ten]; goiHt = [];
+  await c3.querySelector('[data-lendon]').onclick(); await xa(); await xa();
+  ra.len_don = goiHt.filter(function (g) { return /luu_nhap|mo_tao_don/.test(g[0]); }).map(function (g) { return g[1]; }).filter(function (x, i, ds) { return ds.indexOf(x) === i; });
+  ctx.htkNapHt = giu.nap; ctx.htkNapDs = giu.ds;
+  return ra;
+}
+
 (async function () {
   var kq = await theTaoDon();
+  kq.doi_kenh = await doiKenh();
   kq.cong_ty_vat = await congTyVat();
   var dc = await oDiaChi();
   kq.goi_y = dc.goi_y; kq.sua_bo_toa = dc.sua_bo_toa; kq.chu_vi_tri = dc.chu_vi_tri;

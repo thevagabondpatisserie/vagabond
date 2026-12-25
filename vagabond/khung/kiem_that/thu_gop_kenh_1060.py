@@ -6,6 +6,7 @@ hội thoại thật. Không gửi tin ra ngoài.
 """
 
 import random
+from contextlib import contextmanager
 from unittest.mock import patch
 
 import frappe
@@ -13,6 +14,8 @@ from frappe.utils import add_to_date, now_datetime
 
 from vagabond import gop_kenh, hop_thu_don, hop_thu_khach as H, khach_cho
 from vagabond.khung.kiem_that.nen import _DA_TAO, ca, dung, la
+
+_HT = []  # hội thoại do các ca ở tệp này tạo
 
 
 def _luu(d):
@@ -40,11 +43,17 @@ def _ht(kenh, so, phut, khach=None, cho=1):
 		"cho_tra_loi": cho, "so_chua_doc": 1}))
 	_luu(frappe.get_doc({"doctype": H.DT_TIN, "hoi_thoai": d.name, "chieu": "Vào", "loai": "Chữ", "noi_dung": "Tin " + kenh, "luc": luc,
 		"trang_thai": "Đã nhận", "nguon": "Khách", "ma_tin": "kt1060-" + frappe.generate_hash(length=12)}))
+	_HT.append(d.name)
 	return d.name
 
 
+@contextmanager
 def _quyen():
-	return patch.object(H, "_kiem", lambda *a, **k: None)
+	"""Bỏ kiểm vai, và khoanh số khách chờ mà H.mo đếm về đúng hội thoại do ca tạo (Codex #1041): không đọc hội thoại khác."""
+	that = khach_cho.dem_khac
+	with patch.object(H, "_kiem", lambda *a, **k: None), \
+			patch.object(khach_cho, "dem_khac", lambda c, bay_gio, cac_ht, chi=None: that(c, bay_gio, cac_ht, chi or list(_HT))):
+		yield
 
 
 @ca("1060 gộp kênh: trùng số thì gợi ý, bấm Gộp ra một dòng, một khung đủ tin; bỏ nối thì tách; trả lời xong hết nhãn ở kênh kia")
@@ -109,7 +118,8 @@ def _():
 		n2 = _luu(frappe.get_doc({"doctype": hop_thu_don.DT, "hoi_thoai": fb, "trang_thai": "Đang gửi", "du_lieu": "{}"})).name
 		hop_thu_don._dem_nhap_sang(ig, [ig, fb])
 		la("đơn đang gửi đứng yên", frappe.db.get_value(hop_thu_don.DT, n2, "hoi_thoai"), fb)
-		dung("máy còn mở kênh cũ lưu được", hop_thu_don.luu_nhap(ht=fb, ma=n, du_lieu='{"ten": "Khách Kiểm"}').get("ma") == n)
+		dung("đổi kênh lúc đang soạn: lưu được", hop_thu_don.luu_nhap(ht=fb, ma=n, du_lieu='{"ten": "Khách Kiểm"}').get("ma") == n)
+		la("nháp theo kênh vừa đổi", frappe.db.get_value(hop_thu_don.DT, n, "hoi_thoai"), fb)
 		loi = None
 		try:
 			hop_thu_don.luu_nhap(ht=la_ht, ma=n, du_lieu="{}")
@@ -149,4 +159,5 @@ def _():
 		ten = [x["name"] for x in r["ds"]]
 		la("Hôm nay: có khách chờ ba ngày, không có khách hết giờ", (lau in ten, het in ten), (True, False))
 		la("số đếm bằng số dòng", (r["dem_tt"][""], r["dem_kenh"][""]), (len(ten), len(ten)))
-		dung("mở chat có số khách chờ", isinstance(H.mo(xong)["cho_khac"], int))
+		with patch.object(H, "gui_bat", lambda _c, k: k in ("zalo", "instagram")):
+			la("mở chat: số khách chờ chỉ đếm hội thoại của ca", H.mo(xong)["cho_khac"], 2)

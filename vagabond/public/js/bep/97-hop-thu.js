@@ -2120,7 +2120,7 @@ async function htkTaoDon(kb, ht, o) {
     return;
   }
   if (!kb.isConnected || (o.con && !o.con())) return;
-  var S2 = { d: d, p: d.p, ma: d.ma, tong: d.tong, thieu: null, sua: d.sua || null, pb: d.phien_ban || '', goc: htkSao(d.p) };
+  var S2 = { ht: ht, d: d, p: d.p, ma: d.ma, tong: d.tong, thieu: null, sua: d.sua || null, pb: d.phien_ban || '', goc: htkSao(d.p) };
   if (HTK_S2) HTK_S2.dong = 1;
   HTK_S2 = S2;
   if (!S2.p.cua_hang && d.cua_hang.length === 1) S2.p.cua_hang = d.cua_hang[0].ma;
@@ -2136,7 +2136,7 @@ async function htkTaoDon(kb, ht, o) {
   /* Thẻ còn mở: hỏi lại mỗi 15 giây trợ lý đã đọc thêm tin khách chưa. */
   if (tdi.bat) htkHen(kb, 15000, async function () {
     if (S2.dong || htkKhoaNhap(S2)) return;
-    var r = await api('vagabond.hop_thu_goi_y.ai_cho', { ht: ht });
+    var r = await api('vagabond.hop_thu_goi_y.ai_cho', { ht: S2.ht });
     /* Lời trả muộn: thẻ đã đóng hay đã sang hội thoại khác thì bỏ. */
     if (S2.dong || !kb.isConnected || (o.con && !o.con()) || !r || !r.kq) return;
     if (!htkApTuDien(S2, r.kq)) return;
@@ -2281,6 +2281,8 @@ function htkApTuDien(S2, kq) {
 }
 
 function htkVeDon(kb, ht, S2, o) {
+  /* v1060: kênh của đơn đang soạn nằm ở S2.ht, đổi được khi Sales đổi kênh trả lời; dưới đây không dùng ht chụp lúc mở thẻ. */
+  if (S2.ht === undefined) S2.ht = ht;
   var d = S2.d, p = S2.p, x = d.ht;
   /* Lượt mở thẻ này còn hiệu lực: mọi lời trả muộn (sau await) và mọi lần sửa đều kiểm trước
      khi đụng nháp hay vẽ lại. */
@@ -2406,7 +2408,7 @@ function htkVeDon(kb, ht, S2, o) {
   function doi(ve) {
     if (!song()) return;
     clearTimeout(hen);
-    if (ve) htkVeDon(kb, ht, S2, o);
+    if (ve) htkVeDon(kb, S2.ht, S2, o);
     hen = setTimeout(async function () {
       try {
         var r = await api(HTK_D + 'xem_tong', { du_lieu: JSON.stringify(p), ma_sua: sua ? sua.ma : '' });
@@ -2419,10 +2421,10 @@ function htkVeDon(kb, ht, S2, o) {
        trước lúc đó thì htkXaNhap lưu ngay. Mở lại vẫn còn đúng đơn đang soạn. */
     clearTimeout(S2.henLuu);
     /* v780: chế độ Sửa đơn không lưu nháp; chỉ bấm Cập nhật đơn mới ghi. */
-    if (!khoa && !sua) { HTK_NHAP = { ht: ht, S2: S2 }; S2.henLuu = setTimeout(htkXaNhap, 1500); }
+    if (!khoa && !sua) { HTK_NHAP = { ht: S2.ht, S2: S2 }; S2.henLuu = setTimeout(htkXaNhap, 1500); }
   }
   S2.doi = doi;
-  S2.veLai = function () { if (song()) htkGiuTro(kb, function () { htkVeDon(kb, ht, S2, o); }); };
+  S2.veLai = function () { if (song()) htkGiuTro(kb, function () { htkVeDon(kb, S2.ht, S2, o); }); };
   kb.querySelectorAll('[data-apdoi],[data-bodoi]').forEach(function (b) {
     b.onclick = function () {
       var ap = b.dataset.apdoi !== undefined, i = +(ap ? b.dataset.apdoi : b.dataset.bodoi), x = (S2.doi_ai || [])[i];
@@ -2533,7 +2535,7 @@ function htkVeDon(kb, ht, S2, o) {
     var cu = 'Trợ lý đọc hội thoại, điền các ô còn trống. Ô trợ lý điền có viền xanh để kiểm lại.';
     chuNut('Trợ lý đang đọc hội thoại...');
     try {
-      var r = await api(HTK_D + 'dien_tu_chat', { ht: ht });
+      var r = await api(HTK_D + 'dien_tu_chat', { ht: S2.ht });
       S2.dang_ai = 0;
       /* Lời trả tới muộn: Sales đã rời thẻ hay mở hội thoại khác thì bỏ, không điền nhầm nháp. */
       if (!song()) return;
@@ -2576,13 +2578,13 @@ function htkVeDon(kb, ht, S2, o) {
     tmst.disabled = false;
   };
   kb.querySelectorAll('[data-xemdl]').forEach(function (r) {
-    r.onclick = function () { var dl = (d.da_len || [])[+r.dataset.xemdl]; if (dl && dl.xem) htkXemDon(dl.xem, function (z) { if (o.ngoai) return go(function () { return scrTaoDonNgoai(z.ma_don || dl.ma_don); }); htkMoSua(ht, z, function () { htkTaoDonLai(kb, ht, o); }); }); };
+    r.onclick = function () { var dl = (d.da_len || [])[+r.dataset.xemdl]; if (dl && dl.xem) htkXemDon(dl.xem, function (z) { if (o.ngoai) return go(function () { return scrTaoDonNgoai(z.ma_don || dl.ma_don); }); htkMoSua(S2.ht, z, function () { htkTaoDonLai(kb, S2.ht, o); }); }); };
   });
   kb.querySelectorAll('[data-qr]').forEach(function (b) {
     b.onclick = function () {
       var dl = (d.da_len || []).filter(function (z) { return z.name === b.dataset.qr; })[0];
       if (o.ngoai) return ddeMoQr(dl.ma_don);
-      htkGuiQr(dl, function () { htkTaoDonLai(kb, ht, o); });
+      htkGuiQr(dl, function () { htkTaoDonLai(kb, S2.ht, o); });
     };
   });
 
@@ -2593,16 +2595,16 @@ function htkVeDon(kb, ht, S2, o) {
   var cho = vf || kb;
   if (!vf) { kb.insertAdjacentHTML('beforeend', '<div class="hk-chanmay" style="margin:4px 0 16px">' + nut + '</div>'); cho = kb.querySelector('.hk-chanmay'); }
   if (sua) {
-    cho.querySelector('[data-huysua]').onclick = function () { if (o.ngoai) return back(); htkTaoDonLai(kb, ht, o); };
-    cho.querySelector('[data-capnhat]').onclick = function () { htkCapNhat(this, kb, ht, S2, o); };
+    cho.querySelector('[data-huysua]').onclick = function () { if (o.ngoai) return back(); htkTaoDonLai(kb, S2.ht, o); };
+    cho.querySelector('[data-capnhat]').onclick = function () { htkCapNhat(this, kb, S2.ht, S2, o); };
     return;
   }
   var bl = cho.querySelector('[data-luu]');
-  if (bl) bl.onclick = async function () { bl.disabled = true; var ok = await htkLuuNhap(ht, S2); bl.disabled = false; if (ok) toast('Đã lưu nháp.'); };
+  if (bl) bl.onclick = async function () { bl.disabled = true; var ok = await htkLuuNhap(S2.ht, S2); bl.disabled = false; if (ok) toast('Đã lưu nháp.'); };
   cho.querySelector('[data-lendon]').onclick = async function () {
     var b = this; b.disabled = true;
     try {
-      if (!khoa && !(await htkLuuNhap(ht, S2))) return;
+      if (!khoa && !(await htkLuuNhap(S2.ht, S2))) return;
       busy(true);
       var r = await api(HTK_D + 'len_don', { ma: S2.ma, soat: 1 });
       if ((r.nhac || []).length) {
@@ -2616,17 +2618,17 @@ function htkVeDon(kb, ht, S2, o) {
       busy(false);
       toast(r.loi_nhan || 'Đã gửi.', 5000);
       if (r.ok && !o.ngoai && p.thanh_toan === 'chuyen_khoan' && song()) {
-        var d2 = await api(HTK_D + 'mo_tao_don', { ht: ht });
+        var d2 = await api(HTK_D + 'mo_tao_don', { ht: S2.ht });
         var don = (d2.da_len || []).filter(function (z) { return z.ma_don === r.ma_don; })[0];
         /* Kiểm lại SAU khi chờ: Sales có thể đã chuyển thẻ hay hội thoại (Codex #671 vòng 6). */
         if (don && song()) await htkGuiQr(don);
       }
-      htkTaoDonLai(kb, ht, o);
+      htkTaoDonLai(kb, S2.ht, o);
       if (o.ngoai && r.ok && p.thanh_toan === 'chuyen_khoan') ddeMoQr(r.ma_don);
     } catch (e) {
       busy(false);
       toast(htkLoi(e), 6000);
-      htkTaoDonLai(kb, ht, o);
+      htkTaoDonLai(kb, S2.ht, o);
     } finally { b.disabled = false; }
   };
 }
@@ -2652,11 +2654,11 @@ async function htkCapNhat(b, kb, ht, S2, o) {
     toast(r.loi_nhan || 'Đã cập nhật đơn.', 7000);
     if (o.ngoai) { if (song()) { S2.dong = 1; back(); if (r.gui_qr) ddeMoQr(sua.ma_don); } return; }
     if (r.gui_qr && song()) {
-      var d2 = await api(HTK_D + 'mo_tao_don', { ht: ht });
+      var d2 = await api(HTK_D + 'mo_tao_don', { ht: S2.ht });
       var don = (d2.da_len || []).filter(function (z) { return z.name === sua.ma; })[0];
       if (don && song()) await htkGuiQr(don);
     }
-    htkTaoDonLai(kb, ht, o);
+    htkTaoDonLai(kb, S2.ht, o);
   } catch (e) {
     busy(false);
     toast(htkLoi(e), 7000);
@@ -2858,8 +2860,16 @@ if (typeof window !== 'undefined' && window.addEventListener && !window.htkNghe)
   document.addEventListener('visibilitychange', function () { if (document.hidden) htkXaNhap(); });
 }
 
+/* v1060: Sales đổi kênh trả lời trong lúc thẻ Tạo đơn còn mở thì đơn đang soạn theo sang kênh đó, chữ đang gõ giữ nguyên:
+   tin Xác nhận đơn, mã QR đi ra đúng kênh đang trả lời. Chưa lưu lần nào thì lần lưu đầu đã mang kênh mới. */
+function htkNhapSang(S2, ht) {
+  if (S2.ht === ht) return;
+  S2.ht = ht;
+  if (!htkKhoaNhap(S2) && (S2.ma || S2.luuP)) htkLuuNhap(ht, S2, 1);
+}
 /* Lưu nối tiếp: lần sau chờ lần trước xong để dùng đúng mã nháp, không lần nào bị bỏ. */
 function htkLuuNhap(ht, S2, im) {
+  if (S2.ht !== undefined) ht = S2.ht;
   clearTimeout(S2.henLuu);
   if (HTK_NHAP && HTK_NHAP.S2 === S2) HTK_NHAP = null;
   var lan = (S2.luuP || Promise.resolve()).then(async function () {
@@ -3070,7 +3080,8 @@ async function htkMay() {
         chon = cur = h2;
         /* Đang soạn đơn hay đang gõ ghi chú thì để yên cột khách. */
         var gc = c3.querySelector('.hk-o textarea');
-        if ((HTK_S2 && !HTK_S2.dong) || (gc && gc.value.trim())) return;
+        if (HTK_S2 && !HTK_S2.dong) { htkNhapSang(HTK_S2, h2); return; }
+        if (gc && gc.value.trim()) return;
         htkVeKhach(c3, cur, 0, oKh);
       } };
     o.con = function () { return chon === cur && c2.isConnected; };

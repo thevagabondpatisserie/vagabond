@@ -714,7 +714,8 @@ def luu_nhap(ht=None, ma=None, du_lieu=None, phien_ban=None):
 				p_may = {}
 			frappe.db.commit()
 			return {"ok": 0, "xung_dot": 1, "ma": d.name, "p": p_may, "phien_ban": _phien_ban(d.modified)}
-		d.update({"du_lieu": luu, "tong": tong, "sales": p["sales"] or None, "khach": h.khach or None})
+		# Nháp theo kênh của máy vừa lưu: Sales đổi kênh trả lời lúc đang soạn thì tin Xác nhận đơn ra đúng kênh đó.
+		d.update({"hoi_thoai": ht, "du_lieu": luu, "tong": tong, "sales": p["sales"] or None, "khach": h.khach or None})
 		d.save(ignore_permissions=True)
 	else:
 		d = frappe.get_doc({"doctype": DT, "hoi_thoai": ht, "khach": h.khach or None, "trang_thai": "Nháp",
