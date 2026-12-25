@@ -226,7 +226,8 @@ def xem_po(name):
 		"ngay": str(d.transaction_date or ""),
 		"hen": str(d.schedule_date or ""),
 		"tong": flt(d.grand_total),
-		"tong_hang": flt(d.total),
+		# v1056: tiền hàng TRƯỚC thuế. Đơn giá đã gồm VAT thì total còn lẫn thuế, cộng dòng thuế nữa là hai lần.
+		"tong_hang": flt(d.net_total),
 		"thue": flt(d.total_taxes_and_charges),
 		# v1056: dòng thuế luôn hiện, 0 đ cũng nói rõ là KCT, 0% hay chưa ai chọn.
 		"thue_dong": dict(thue_don_mua.thue_hien(d), gom=int(d.get(thue_don_mua.O_GOM) or 0)),

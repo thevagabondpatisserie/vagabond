@@ -73,6 +73,9 @@ def _nhieu_muc():
 		la("cần tháng 1: 8% thành 10%, KCT giữ", _chon(sau, tm.NHIEU, tm.KCT, "8%"), (200000, 10000, 210000, 1))
 		la("cả đơn 8% cần tháng 1", (_chon(sau, "8%"), tm.thue_hien(sau)["nhan"]), ((200000, 20000, 220000, 1), "10%"))
 		la("giá đã gồm VAT 10%", _chon(sau, "10%", gom=1), (181818, 18182, 200000, 1))
+		from vagabond.mua_hang import xem_po
+		x = xem_po(sau.name)
+		la("mở lại đơn: tiền hàng trước thuế, cộng thuế ra đúng tổng", (round(x["tong_hang"]), round(x["thue_dong"]["tien"]), round(x["tong"])), (181818, 18182, 200000))
 		sau.save(ignore_permissions=True)
 		la("lưu lại vẫn vậy", _so(sau), (181818, 18182, 200000, 1))
 

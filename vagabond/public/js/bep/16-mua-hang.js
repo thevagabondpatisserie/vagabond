@@ -274,6 +274,7 @@ async function scrDonMuaXem() {
   bx.onclick = async function (e) {
     if (e.target.closest('[data-bgmdoithue]')) return bgmDoiThue(d);
     if (e.target.closest('[data-bgmthem]')) return bgmThemHoSo(d);
+    if (e.target.closest('[data-bgmhsthem]')) { document.getElementById('bgmHsThem').innerHTML = d.ho_so.slice(BGM_HS).map(bgmDongTep).join(''); return; }
     var xong = await dcBam(e);
     if (xong !== null) { if (xong) go(scrDonMuaXem, true); return; }
     if (!e.target.closest('[data-thugiaithich]')) return;
@@ -446,7 +447,7 @@ async function scrDonBaoGia() {
   var coThue = { get chon() { return d.thue; }, set chon(v) { d.thue = v; d.thue_ly_do = ''; d.thue_chac = 1; }, get gom() { return d.gom; }, set gom(v) { d.gom = v; }, mon: d.mon };
   var html = '<div class="card" style="padding:14px"><div style="font-size:16px;font-weight:700">Kiểm lại rồi lưu nháp</div>' +
     '<div style="font-size:14px;color:#4b5563;line-height:1.5;margin-top:4px;overflow-wrap:anywhere">Đọc từ <b>' + tenTep + '</b>' + (d.so ? ' · số ' + h(d.so) : '') + '</div><div id="bgmSo">' + bgmSoHtml() + '</div>' +
-    ((d.khac || []).length ? '<div style="margin-top:10px;font-size:14px;line-height:1.5;color:#92400e">Báo giá còn ghi: ' + d.khac.map(h).join('; ') + '. Phần này chưa đưa vào đơn.</div>' : '') +
+    ((d.khac || []).length ? '<details style="margin-top:10px;font-size:14px;line-height:1.5;color:#92400e"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer">Báo giá còn ghi ' + d.khac.length + ' khoản chưa đưa vào đơn ▾</summary>' + d.khac.map(h).join('<br>') + '</details>' : '') +
     (d.qua_nhieu ? '<div style="margin-top:10px;font-size:14px;color:#92400e">Báo giá quá dài, mới lấy 60 dòng đầu.</div>' : '') + '</div>' +
     sec('Nhà cung cấp') + '<div class="card" style="padding:12px 14px;' + (d.ncc ? '' : 'border:1.5px solid #f5c451;background:#fffbeb') + '"><div style="display:flex;align-items:center;gap:10px"><div style="flex:1;min-width:0"><b style="font-size:15px">' + h(d.ncc ? d.ten_ncc : 'Chưa chọn nhà cung cấp') + '</b>' +
     '<div style="font-size:13.5px;color:#4b5563;line-height:1.45">Trên báo giá: ' + h(d.ncc_viet || 'không ghi tên') + (d.mst_viet ? ' · MST ' + h(d.mst_viet) : '') + '</div></div>' +
@@ -513,17 +514,23 @@ async function bgmLuuDon() {
   finally { busy(0); }
 }
 
-/* Khối Hồ sơ của đơn hàng trong chi tiết đơn (anh Việt đặt tên 25/12/2026). */
+/* Khối Hồ sơ của đơn hàng trong chi tiết đơn (anh Việt đặt tên 25/12/2026). Nút đứng trước danh sách,
+   danh sách hiện BGM_HS tệp đầu rồi mới tới nút mở phần còn lại (AGENTS.md bep mục 17). */
+var BGM_HS = 3;
+function bgmDongTep(f) {
+  return '<a href="' + h(f.url) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:10px;min-height:48px;padding:9px 0;border-top:1px solid #f0f2f6;color:inherit;text-decoration:none">' +
+    '<span style="font-size:20px">📄</span><span style="flex:1;min-width:0"><b style="font-size:14.5px">' + h(f.ten_loai) + '</b><span style="display:block;font-size:13px;line-height:1.45;color:#4b5563;overflow-wrap:anywhere">' + h(f.ten) +
+    (f.goc && f.goc !== f.ten ? '<br><span style="color:#6b7280">Tên gốc: ' + h(f.goc) + '</span>' : '') + '</span></span><span style="color:#0B7C93;font-weight:700;font-size:14px">Mở</span></a>';
+}
 function bgmHoSo(d) {
-  return '<div class="sec">Hồ sơ của đơn hàng</div><div class="card" style="padding:6px 14px 14px">' +
-    ((d.ho_so || []).length ? d.ho_so.map(function (f) {
-      return '<a href="' + h(f.url) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:10px;min-height:48px;padding:9px 0;border-bottom:1px solid #f0f2f6;color:inherit;text-decoration:none">' +
-        '<span style="font-size:20px">📄</span><span style="flex:1;min-width:0"><b style="font-size:14.5px">' + h(f.ten_loai) + '</b><span style="display:block;font-size:13px;line-height:1.45;color:#4b5563;overflow-wrap:anywhere">' + h(f.ten) +
-        (f.goc && f.goc !== f.ten ? '<br><span style="color:#6b7280">Tên gốc: ' + h(f.goc) + '</span>' : '') + '</span></span><span style="color:#0B7C93;font-weight:700;font-size:14px">Mở</span></a>';
-    }).join('') : '<div style="font-size:14px;line-height:1.5;color:#6b7280;padding:12px 0 2px">Chưa có tệp nào. Báo giá, hợp đồng, mẫu đã duyệt để ở đây cho dễ tìm.</div>') +
-    (d.docstatus !== 2 ? '<button type="button" class="btn gh" data-bgmthem style="margin:12px 0 0;min-height:48px">Thêm hồ sơ</button>' : '') +
-    ((d.ho_so || []).length ? '<a class="btn gh" href="/api/method/vagabond.bao_gia_mua.tai_bo?name=' + encodeURIComponent(d.name) + '" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none;margin:10px 0 0;min-height:48px">Tải cả bộ</a>' : '') +
-    '<div style="font-size:13.5px;line-height:1.5;color:#4b5563;margin-top:10px">Lúc lập Hồ sơ thanh toán cho đơn này, các tệp này tự đi theo, không phải đính lại.</div></div>';
+  var ds = d.ho_so || [], nut = 'flex:1;margin:0;min-height:48px;padding:0 10px;font-size:15px';
+  return '<div class="sec">Hồ sơ của đơn hàng' + (ds.length ? ' · ' + ds.length + ' tệp' : '') + '</div><div class="card" style="padding:14px">' +
+    '<div style="display:flex;gap:10px;margin-bottom:10px">' + (d.docstatus !== 2 ? '<button type="button" class="btn gh" data-bgmthem style="' + nut + '">Thêm hồ sơ</button>' : '') +
+    (ds.length ? '<a class="btn gh" href="/api/method/vagabond.bao_gia_mua.tai_bo?name=' + encodeURIComponent(d.name) + '" style="' + nut + ';display:flex;align-items:center;justify-content:center;box-sizing:border-box;text-decoration:none">Tải cả bộ</a>' : '') + '</div>' +
+    (ds.length ? ds.slice(0, BGM_HS).map(bgmDongTep).join('') +
+      (ds.length > BGM_HS ? '<div id="bgmHsThem"><button type="button" class="btn gh" data-bgmhsthem style="margin:8px 0 0;min-height:44px;font-size:14px">Xem thêm ' + (ds.length - BGM_HS) + ' tệp ▾</button></div>' : '')
+      : '<div style="font-size:14px;line-height:1.5;color:#6b7280">Chưa có tệp nào. Báo giá, hợp đồng, mẫu đã duyệt để ở đây cho dễ tìm.</div>') +
+    '<div style="font-size:13.5px;line-height:1.5;color:#4b5563;margin-top:10px">Các tệp này tự đi theo Hồ sơ thanh toán của đơn.</div></div>';
 }
 function bgmThemHoSo(d) {
   var loai = 'bao-gia';
@@ -549,6 +556,8 @@ function bgmThemHoSo(d) {
 function bgmDoiThue(d) {
   var t = { chon: d.thue_dong.chon, gom: d.thue_dong.gom, mon: d.mon.map(function (m) { return { ten: m.ten, dong: m.dong, thue: m.thue }; }) };
   var k = hopKhung('Thuế suất của đơn', '<div id="bgmDoi">' + bgmKhoiThue(t) + '</div>', '<button type="button" class="btn" data-bgmluuthue style="flex:1;margin:0">Lưu thuế suất</button>');
+  /* Đơn nhiều món thì danh sách mức dài: nút Lưu luôn nằm ở đáy hộp. */
+  k.box.querySelector('[data-bgmluuthue]').parentNode.style.cssText += ';position:sticky;bottom:0;background:#fff;padding:10px 0';
   k.box.addEventListener('click', async function (e) {
     if (e.target.closest('.x')) return k.dong();
     if (bgmBamThue(e, t)) { k.box.querySelector('#bgmDoi').innerHTML = bgmKhoiThue(t); return; }

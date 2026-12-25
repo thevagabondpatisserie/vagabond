@@ -113,7 +113,7 @@ def _mon():
 @ca("v1056 so tổng và kiểm bản soạn: lệch quá 1 đ là lệch; thiếu mã, thiếu ngày, thuế lạ đều không lưu được")
 def _kiem():
 	la("khớp trong 1 đ", bg.so_tong(1000001, 1000000), {"khop": 1, "lech": 1.0})
-	la("lệch", bg.so_tong(1100000, 1000000), {"khop": 0, "lech": 100000.0})
+	la("cao hơn, thấp hơn đều là lệch", (bg.so_tong(1100000, 1000000), bg.so_tong(900000, 1000000)), ({"khop": 0, "lech": 100000.0}, {"khop": 0, "lech": -100000.0}))
 	la("báo giá không ghi tổng", bg.so_tong(5, None)["khop"], None)
 	goc = {"ncc": "N", "ngay_can": "2027-01-05", "thue": "8%", "gom": 1, "mon": [{"viet": "A", "ma": "M", "dvt": "Cái", "sl": 2, "gia": 0}]}
 	k = lambda **s: bg.kiem_nhap(dict(goc, **s))[1]  # noqa: E731
@@ -157,3 +157,18 @@ def _toan_app():
 	la("chỗ tải tệp", co, TAI_TEP)
 	hk = (GOI / "hooks.py").read_text(encoding="utf-8")
 	dung("hook và nhịp quét", '"vagabond.ten_ho_so.sau_them_tep"' in hk and '"vagabond.ten_ho_so.quet"' in hk)
+
+
+@ca("v1056 khối Hồ sơ của đơn hàng: nhiều tệp thì nút đứng trước, chỉ hiện ba tệp đầu và nút Xem thêm; đơn huỷ không có nút Thêm hồ sơ")
+def _khoi_ho_so():
+	import subprocess
+
+	js = (GOI / "public/js/bep/16-mua-hang.js").read_text(encoding="utf-8")
+	doan = js[js.index("var BGM_HS"):js.index("function bgmThemHoSo(")]
+	chay = "var h=function(x){return String(x)};" + doan + """
+	var d=function(n,s){return {name:'D',docstatus:s,ho_so:Array.from({length:n},function(_,i){return {url:'/t'+i,ten_loai:'L',ten:'ten'+i,goc:'g'+i}})}};
+	var a=bgmHoSo(d(20,1)), b=bgmHoSo(d(3,1)), c=bgmHoSo(d(0,2));
+	var dem=function(x){return x.split('Tên gốc').length-1};
+	console.log(JSON.stringify([dem(a), a.indexOf('data-bgmthem')<a.indexOf('/t0'), a.indexOf('Xem thêm 17 tệp')>0, dem(b), b.indexOf('Xem thêm')<0, c.indexOf('data-bgmthem')<0]));"""
+	r = subprocess.run(["node", "-e", chay], capture_output=True, text=True, timeout=30)
+	la("20 tệp, 3 tệp, đơn huỷ", json.loads(r.stdout or "[]"), [3, True, True, 3, True, True])
