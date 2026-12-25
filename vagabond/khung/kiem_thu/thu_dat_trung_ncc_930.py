@@ -352,7 +352,7 @@ def _huy_phan_chua_giao():
 		quyen_phan_he.chan_neu_khong_thu_mua = lambda *a: None
 		la("Thu mua không vai kho vẫn huỷ được", dm.huy_phan_chua_giao("PO-1", "NCC hết hàng"), {"ok": 1})
 		la("khoá đơn trước rồi mới đóng", goi, [("khoa", "PO-1"), ("dong", "PO-1", "NCC hết hàng", "Không mua lại")])
-		# v1042: chọn mua lại thì lập phiếu xin SAU khoá, TRƯỚC lệnh đóng (lệnh đóng mới ghi hẳn).
+		# v1045: chọn mua lại thì lập phiếu xin SAU khoá, TRƯỚC lệnh đóng (lệnh đóng mới ghi hẳn).
 		del goi[:]
 		cu_xin, dm._xin_mua_lai = dm._xin_mua_lai, lambda don, ly: goi.append(("xin", don, ly)) or "YCMH-9"
 		try:
@@ -378,7 +378,7 @@ def _huy_phan_chua_giao():
 		re.search(r"def dong_con_lai\(don, ly_do=None\):[\s\S]{0,600}_kiem_quyen\(\)\s*\n\s*return dong_phan_con_lai\(don, ly_do\)", nh))
 
 
-@ca("v1042: đơn đóng mà đã chọn mua lại hay không mua lại thì tính đủ; chưa có ô thì như cũ")
+@ca("v1045: đơn đóng mà đã chọn mua lại hay không mua lại thì tính đủ; chưa có ô thì như cũ")
 def _sql_da_lo():
 	import frappe
 
@@ -393,7 +393,7 @@ def _sql_da_lo():
 	dung("Gom đọc đúng một nguồn này", "sql_sl_da_lo()" in _doc("gom_mua.py") and "'Closed', poi.received_qty" not in _doc("gom_mua.py"))
 
 
-@ca("v1042: mua lại đúng phần chưa giao, giữ lượng thật khi đơn vị trên đơn không khai trên món")
+@ca("v1045: mua lại đúng phần chưa giao, giữ lượng thật khi đơn vị trên đơn không khai trên món")
 def _dong_mua_lai():
 	d = lambda **k: dict({"ma": "A", "qty": 10, "nhan": 0, "uom": "Thùng", "cf": 12, "kho": "K", "dvt": "Cái"}, **k)
 	gon = lambda ds, hs: [(r["item_code"], r["qty"], r["uom"], r["conversion_factor"]) for r in dm.dong_mua_lai(ds, hs)]

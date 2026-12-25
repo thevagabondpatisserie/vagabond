@@ -42,7 +42,7 @@ SO_NGAY_HOI = 3
 # Hẹn lại xa nhất bao nhiêu ngày (NCC hứa giao quá xa thì nên huỷ, đặt nơi khác).
 HEN_LAI_TOI_DA = 60
 O_HEN_LAI = "vgb_hen_lai"
-# v1042: Thu mua đã chọn gì cho phần chưa giao lúc huỷ: số phiếu xin mua lại, hoặc KHONG_MUA_LAI.
+# v1045: Thu mua đã chọn gì cho phần chưa giao lúc huỷ: số phiếu xin mua lại, hoặc KHONG_MUA_LAI.
 O_MUA_LAI = "vgb_phieu_mua_lai"
 KHONG_MUA_LAI = "Không mua lại"
 # Kho đã nhận hàng mà phiếu nhập còn nháp (chưa ghi sổ) thì không coi là nhà cung cấp chưa
@@ -449,7 +449,7 @@ def huy_phan_chua_giao(don, ly_do=None, mua_lai=0):
 	đơn cũ. Mở cho người làm Thu mua (cùng quyền Gom mua, Hẹn lại ngày giao), không
 	đòi vai kho như màn nhận hàng (Codex #912).
 
-	mua_lai=1 (v1042): phần chưa giao vào thẳng Gom yêu cầu mua bằng một phiếu xin mới. Mặc định KHÔNG:
+	mua_lai=1 (v1045): phần chưa giao vào thẳng Gom yêu cầu mua bằng một phiếu xin mới. Mặc định KHÔNG:
 	phần lớn lần bấm là dọn đơn cũ, tự đưa lại hết thì mua trùng thứ bộ phận đã xin lại."""
 	from vagabond import nhan_hang
 	from vagabond.quyen_phan_he import chan_neu_khong_thu_mua

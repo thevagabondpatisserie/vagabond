@@ -31205,7 +31205,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1042';
+var APPVER = '1045';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -36358,7 +36358,7 @@ function dcKhoi(ds, moHet, khoa) {
 }
 
 /* Nhà cung cấp báo không giao nữa: đóng phần còn nợ (don_mua_cho.huy_phan_chua_giao, quyền Thu mua, mở lại được). */
-/* v1042: huỷ xong thì phần thiếu còn cần không. Trả null (quay lại), 0 (không mua lại), 1 (mua lại). */
+/* v1045: huỷ xong thì phần thiếu còn cần không. Trả null (quay lại), 0 (không mua lại), 1 (mua lại). */
 function dcHoiMuaLai(don) {
   return new Promise(function (res) {
     var ov = document.createElement('div'); ov.className = 'sh';

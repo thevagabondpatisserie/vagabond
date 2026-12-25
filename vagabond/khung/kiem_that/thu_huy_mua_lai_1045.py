@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1042 chạy THẬT: huỷ phần chưa giao của đơn mua rồi chọn mua lại phần thiếu.
+"""v1045 chạy THẬT: huỷ phần chưa giao của đơn mua rồi chọn mua lại phần thiếu.
 
 Trước đây huỷ xong thì phần thiếu biến mất: ERPNext vẫn đếm đơn đã đóng vào số đã đặt của phiếu xin,
 nên món không hiện lại ở Gom, và đơn thay thế nối về phiếu cũ bị chặn vì vượt số xin. Mọi dữ liệu dựng
@@ -23,7 +23,7 @@ def _xin(w, so):
 		"transaction_date": add_days(today(), -6), "schedule_date": add_days(today(), -5),
 		"items": [{"item_code": m, "qty": s, "warehouse": w.kho, "schedule_date": add_days(today(), -5)} for m, s in so]}))
 	if mr.meta.has_field("bo_phan_yeu_cau"):
-		mr.db_set("bo_phan_yeu_cau", "Bếp giả 1042", update_modified=False)
+		mr.db_set("bo_phan_yeu_cau", "Bếp giả 1045", update_modified=False)
 	mr.submit()
 	return mr
 
@@ -46,10 +46,10 @@ def _dung(noi=True):
 	from vagabond.khung.kiem_that.gram_bom_252 import _kho_rieng
 
 	w = frappe._dict(ct=cong_ty())
-	w.kho = _kho_rieng(w.ct, "1042")[0]
-	w.ncc = _luu(frappe.get_doc({"doctype": "Supplier", "supplier_name": "KT1042 NCC giả " + nen.chu_thu(),
+	w.kho = _kho_rieng(w.ct, "1045")[0]
+	w.ncc = _luu(frappe.get_doc({"doctype": "Supplier", "supplier_name": "KT1045 NCC giả " + nen.chu_thu(),
 		"supplier_group": frappe.db.get_value("Supplier Group", {"is_group": 0}, "name"), "supplier_type": "Company"})).name
-	w.a, w.b = _mon_thu("KT1042-A-" + nen.chu_thu()), _mon_thu("KT1042-B-" + nen.chu_thu())
+	w.a, w.b = _mon_thu("KT1045-A-" + nen.chu_thu()), _mon_thu("KT1045-B-" + nen.chu_thu())
 	w.mr = _xin(w, [(w.a, 10), (w.b, 5)])
 	w.po = _don(w, w.mr, noi=noi)
 	return w
@@ -75,7 +75,7 @@ def _cho(w):
 	return sorted((d["ma"], flt(d["xin"])) for d in gom_mua.dong_cho_gom([w.a, w.b]))
 
 
-@ca("v1042 thật: huỷ phần chưa giao rồi mua lại thì đúng phần thiếu vào Gom, đơn thay thế ghi sổ được, bấm lần hai không xin trùng, không ghi sổ")
+@ca("v1045 thật: huỷ phần chưa giao rồi mua lại thì đúng phần thiếu vào Gom, đơn thay thế ghi sổ được, bấm lần hai không xin trùng, không ghi sổ")
 def _mua_lai():
 	w = _dung()
 	la("đặt đủ thì Gom không còn", _cho(w), [])
@@ -98,7 +98,7 @@ def _mua_lai():
 	la("bấm lần hai không lập thêm", lai.get("phieu"), None)
 	moi = frappe.get_doc("Material Request", kq["phieu"])
 	if moi.meta.has_field("bo_phan_yeu_cau"):
-		la("giữ bộ phận đã xin", moi.bo_phan_yeu_cau, "Bếp giả 1042")
+		la("giữ bộ phận đã xin", moi.bo_phan_yeu_cau, "Bếp giả 1045")
 	la("Gom hiện đúng phần thiếu", _cho(w), sorted([(w.a, 6.0), (w.b, 5.0)]))
 	la("không ghi sổ cái, không ghi kho", (frappe.db.count("GL Entry"), frappe.db.count("Stock Ledger Entry")), truoc)
 	thay = _don(w, moi, cach=0)
@@ -106,7 +106,7 @@ def _mua_lai():
 	la("đặt xong thì Gom hết", _cho(w), [])
 
 
-@ca("v1042 thật: huỷ phần chưa giao mà không mua lại thì đơn đóng, không sinh phiếu xin nào")
+@ca("v1045 thật: huỷ phần chưa giao mà không mua lại thì đơn đóng, không sinh phiếu xin nào")
 def _khong_mua_lai():
 	w = _dung()
 	kq = don_mua_cho.huy_phan_chua_giao(w.po.name, "Dọn đơn cũ giả")
@@ -114,7 +114,7 @@ def _khong_mua_lai():
 	la("không phiếu xin, Gom không có gì", (kq.get("phieu"), _phieu_moi(w), _cho(w)), (None, [], []))
 
 
-@ca("v1042 thật: đơn mua lập tay không nối phiếu xin, mua lại phần thiếu thì phiếu cũ không hiện lại cùng phiếu mới")
+@ca("v1045 thật: đơn mua lập tay không nối phiếu xin, mua lại phần thiếu thì phiếu cũ không hiện lại cùng phiếu mới")
 def _don_tay():
 	w = _dung(noi=False)
 	la("đơn tay đã lo đủ thì Gom không còn", _cho(w), [])
@@ -124,7 +124,7 @@ def _don_tay():
 	la("Gom chỉ hiện phần thiếu, một lần", _cho(w), sorted([(w.a, 6.0), (w.b, 5.0)]))
 
 
-@ca("v1042 thật: đơn mua lập tay, chọn không mua lại thì phiếu xin cũ không tự hiện lại ở Gom; mở lại rồi kho đóng thì hiện")
+@ca("v1045 thật: đơn mua lập tay, chọn không mua lại thì phiếu xin cũ không tự hiện lại ở Gom; mở lại rồi kho đóng thì hiện")
 def _don_tay_khong():
 	from vagabond import nhan_hang
 
@@ -138,7 +138,7 @@ def _don_tay_khong():
 	la("kho đóng thì phiếu xin cũ hiện lại để Thu mua quyết", (doc(), _cho(w)), ("", sorted([(w.a, 10.0), (w.b, 5.0)])))
 
 
-@ca("v1042 thật: món đã ngừng mua thì báo rõ, đơn giữ nguyên, không sinh phiếu xin")
+@ca("v1045 thật: món đã ngừng mua thì báo rõ, đơn giữ nguyên, không sinh phiếu xin")
 def _mon_ngung():
 	w = _dung()
 	frappe.db.set_value("Item", w.b, "disabled", 1, update_modified=False)

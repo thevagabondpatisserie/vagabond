@@ -858,7 +858,7 @@ def dong_phan_con_lai(don, ly_do=None, mua_lai=None):
 	"""Thân của dong_con_lai, KHÔNG kiểm quyền: nơi gọi tự kiểm (màn nhận hàng
 	theo QUYEN_NHAN, Thu mua theo quyen_phan_he, don_mua_cho.huy_phan_chua_giao v930).
 
-	mua_lai (v1042): lựa chọn của Thu mua cho phần thiếu, xem don_mua_cho.O_MUA_LAI. Kho đóng thì để trống;
+	mua_lai (v1045): lựa chọn của Thu mua cho phần thiếu, xem don_mua_cho.O_MUA_LAI. Kho đóng thì để trống;
 	đơn từng Không mua lại rồi được mở lại (kể cả trên Desk) cũng không giữ lựa chọn cũ."""
 	from vagabond.don_mua_cho import KHONG_MUA_LAI, O_MUA_LAI
 
