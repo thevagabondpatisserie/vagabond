@@ -14,6 +14,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v1060
 - Chat tư vấn khách: khách nhắn nhiều kênh chung một khung chat
+- Chat tư vấn khách: khách chờ tiếp theo, gõ / ra câu mẫu
+- Chat tư vấn khách: lên đơn và gửi QR thanh toán
+- Chat tư vấn khách: tin tự động gửi khách và mời đánh giá Google
 
 ## v1059
 - Bật thông báo trên điện thoại

@@ -155,6 +155,14 @@ var MO_GOP = JSON.parse(JSON.stringify(MO_DAI));
 MO_GOP.message.goi_y_gop = { sdt: '0900000123', ho_so: [{ khach: 'KH-THU-1', ten: 'Chị Thu Hà Minh Hoạ' }], kenh: [] };
 var DU_BA = Object.assign({}, DU_LIEU, { 'vagabond.hop_thu_khach.mo': MO_BA, 'vagabond.hop_thu_khach.danh_sach': DS_BA });
 var DU_GOP = Object.assign({}, DU_LIEU, { 'vagabond.hop_thu_khach.mo': MO_GOP });
+var MO_CHO = JSON.parse(JSON.stringify(MO));
+MO_CHO.message.cho_khac = 3; MO_CHO.message.danh_gia = { duoc: 1, goi_y: 1, cua_hang: [] }; MO_CHO.message.xung = 'chị';
+MO_CHO.message.cau_mau = [{ ten: 'Chào khách mới', chu: 'Dạ The Vagabond chào mình ạ.' }, { ten: 'Phí giao hàng', chu: 'Dạ phí giao tính theo quãng đường, mình cho em xin địa chỉ để em báo phí ạ.' },
+  { ten: 'Giờ giao trong ngày', chu: 'Dạ tiệm giao từ 9h tới 19h, mình chọn khung giờ hai tiếng giúp em ạ.' }];
+var MO_TAT = JSON.parse(JSON.stringify(MO));
+MO_TAT.message.gui_bat = 0;
+var DU_CHO = Object.assign({}, DU_LIEU, { 'vagabond.hop_thu_khach.mo': MO_CHO });
+var DU_TAT = Object.assign({}, DU_LIEU, { 'vagabond.hop_thu_khach.mo': MO_TAT });
 /* Mép trên của hàng kênh và mép dưới cùng của khung cuộn: phải là hai thanh, không phải tin nhắn (anh Việt 25/12/2026). */
 function khongLoi() {
   var c = document.querySelector('#hkC2') || document.querySelector('.hk-goi').closest('.vb'), r = c.getBoundingClientRect();
@@ -184,6 +192,11 @@ module.exports = [
   { ten: 'thong-tin-cong-ty', cho: '.gwrap', chi: ['390x844', '360x780'], du_lieu: DU_LIEU, mo: async function (t) { await moKhach(t, 0); await t.evaluate(function () { document.querySelector('[data-cty]').scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(300); } },
   { ten: 'sua-cong-ty', cho: '.gwrap', chi: ['390x844', '360x780'], du_lieu: DU_LIEU, mo: async function (t) { await moKhach(t, 0); await t.click('[data-cty="0"]'); await t.waitForSelector('.sh [data-tra]'); await t.waitForTimeout(400); } },
   { ten: 'tao-don-vat', cho: '.gwrap', chi: ['390x844', '360x780'], du_lieu: DU_LIEU, mo: async function (t) { await moKhach(t, 1); await t.evaluate(function () { document.querySelector('[data-ct="vat"]').click(); }); await t.waitForSelector('[data-laycty]'); await t.evaluate(function () { document.querySelector('[data-laycty]').scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(400); } },
+  /* v1060: khách chờ tiếp theo và lời khen; kênh chưa bật gửi thì nút gửi mờ; máy tính gõ / ra câu mẫu; Việc khác. */
+  { ten: 'khach-cho', cho: '.gwrap', du_lieu: DU_CHO, mo: async function (t) { await moHoiThoai(t); await t.waitForSelector('[data-tiep]'); } },
+  { ten: 'kenh-chua-gui', cho: '.gwrap', du_lieu: DU_TAT, mo: moHoiThoai },
+  { ten: 'go-cau-mau', cho: '.gwrap', chi: ['1190x800', '1440x900'], du_lieu: DU_CHO, mo: async function (t) { await moHopThu(t); await t.waitForSelector('.hk-soan textarea'); await t.type('.hk-soan textarea', '/giao'); await t.waitForSelector('.hk-cn .on'); await t.waitForTimeout(200); } },
+  { ten: 'viec-khac', cho: '.gwrap', chi: ['390x844'], du_lieu: DU_CHO, mo: async function (t) { await moHoiThoai(t); await t.click('.hk-dai [data-them]'); await t.waitForSelector('.sh .shi'); await t.waitForTimeout(300); } },
   { ten: 'gop-ds', cho: '.gwrap', du_lieu: DU_BA, chi: ['390x844', '360x780'], mo: moHopThu },
   { ten: 'gop-ba-kenh', cho: '.gwrap', du_lieu: DU_BA, mo: async function (t) { await moHoiThoai(t); await t.waitForSelector('.hk-qua .chip.on'); } },
   { ten: 'gop-goi-y', cho: '.gwrap', du_lieu: DU_GOP, mo: async function (t) { await moHoiThoai(t); await t.waitForSelector('.hk-gop'); await t.evaluate(cuonGiua); await t.waitForTimeout(300); await t.evaluate(khongLoi); } },

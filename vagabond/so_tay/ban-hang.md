@@ -3064,7 +3064,7 @@ Từ khoá: lên đơn từ tin nhắn, tạo đơn, sổ địa chỉ khách, t
 Lên đơn trong hội thoại: đơn vào Pancake POS như đơn tạo tay, rồi gửi khách mã QR của đơn.
 
 **Các bước**
-1. Trong hội thoại bấm [[Lên đơn]] (hoặc mở khách, chọn thẻ [[Tạo đơn]]).
+1. Trên điện thoại, trong hội thoại bấm [[Lên đơn]]. Trên máy tính, thẻ [[Tạo đơn]] nằm ngay bên phải.
 2. Bấm [[Thêm món]], tìm món theo tên, chọn số lượng.
 3. Chọn [[Giao tận nơi]] hoặc [[Nhận tại quầy]]. Giao: chọn địa chỉ trong sổ địa chỉ hoặc [[Thêm địa chỉ mới]]; người nhận khác người đặt thì gõ tên, số người nhận.
 4. Bấm [[Tra phí]] để lấy phí giao từ GreenSM, hoặc nhập tay.
@@ -3121,6 +3121,23 @@ Khách vừa nhắn Facebook, vừa nhắn Instagram, Zalo thì danh sách chỉ
 - Biểu tượng cạnh giờ của mỗi tin là kênh của tin đó.
 - Gộp nhầm: chọn kênh cần tách ở Trả lời qua, mở thẻ Thông tin, bấm Đổi hoặc bỏ nối, chọn [[Bỏ nối hồ sơ]]. Tin của hai bên không mất.
 - Giai đoạn, xếp loại là của từng kênh. Mã QR, link thẻ gửi ra kênh đang chọn.
+
+## Chat tư vấn khách: khách chờ tiếp theo, gõ / ra câu mẫu
+Từ khoá: khách chờ tiếp theo, chờ lâu nhất, sót khách, chưa trả lời, câu mẫu, gõ dấu gạch chéo, phím tắt, nút mờ, trả lời nhanh
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách, một hội thoại | [[Khách chờ tiếp theo]], ô nhập tin |
+
+**Các bước**
+1. Trả lời xong bấm [[Khách chờ tiếp theo]] ở đầu khung chat: máy mở khách chờ lâu nhất. Số trong ngoặc là số khách còn chờ. Không thấy nút nghĩa là không còn ai chờ.
+2. Trên máy tính gõ dấu / ở đầu ô nhập tin là hiện câu mẫu. Gõ tiếp vài chữ để lọc, phím mũi tên để chọn, Enter để chèn, đọc lại rồi Enter để gửi. Bấm Esc để tắt bảng câu mẫu. Điện thoại dùng nút [[Câu mẫu]].
+
+**Lưu ý**
+- Khách chưa được trả lời mà còn giờ nhắn (Zalo 7 ngày, TikTok 48 giờ) luôn nằm trong danh sách, kể cả khi đang chọn Hôm nay.
+- Nút Khách chờ tiếp theo chỉ tính kênh đã bật gửi trong hệ thống. Kênh còn trả lời trên Pancake thì xem ở chip Chưa trả lời.
+- Nút gửi bị mờ: kênh chưa bật gửi hoặc đã hết giờ nhắn, dòng chữ phía trên nói rõ lý do. Vẫn lên đơn được.
+- Số đỏ cạnh giờ là số tin mới. Đổi giai đoạn, loại chat ở đầu khung chat.
 
 ## Chat tư vấn khách: công ty hay xuất hoá đơn của khách
 Từ khoá: công ty của khách, xuất hoá đơn công ty, mã số thuế khách, thông tin xuất hoá đơn, email nhận hoá đơn, VAT
@@ -3229,7 +3246,7 @@ Từ khoá: tin tự động, câu hẹn ngoài giờ, tin QR, xác nhận đơn
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Quản lý Sales | Chat tư vấn khách, bánh răng, mục Tin tự động gửi khách | [[Sửa chữ]], [[Xong]], [[Lưu cài đặt]] |
-| Sales | Chat tư vấn khách, ô soạn của hội thoại | [[Đánh giá]], chip Gọi |
+| Sales | Chat tư vấn khách, một hội thoại, nút ba chấm | [[Gọi khách là]], [[Mời đánh giá Google]] |
 
 **Bật tin, sửa chữ**
 1. Tin máy tự gửi có công tắc, tin mới mặc định tắt. Tin ghi "Sales bấm" chỉ gửi khi Sales bấm nút.
@@ -3238,8 +3255,8 @@ Từ khoá: tin tự động, câu hẹn ngoài giờ, tin QR, xác nhận đơn
 4. Tin Mời đánh giá Google: dán link đánh giá của từng cửa hàng (https://).
 
 **Sales**
-- Chip Gọi: chọn Anh, Chị hoặc Để máy đoán (theo hồ sơ khách, cách khách tự xưng).
-- Bấm [[Đánh giá]], chọn cửa hàng. Khách vừa khen thì chip sáng, đổi thành Mời đánh giá. Khoá khi khách khiếu nại, hoàn tiền trong 7 ngày hoặc đã mời trong 90 ngày. Không kèm quà.
+- Bấm nút ba chấm, [[Gọi khách là]]: chọn Anh, Chị hoặc Để máy đoán (theo hồ sơ khách, cách khách tự xưng).
+- Bấm nút ba chấm, [[Mời đánh giá Google]], chọn cửa hàng. Khách vừa khen thì nút mời tự hiện trên ô nhập tin. Khoá khi khách khiếu nại, hoàn tiền trong 7 ngày hoặc đã mời trong 90 ngày. Không kèm quà.
 
 **Lưu ý**
 - Tin gọi xe, giao xong, bánh sẵn sàng chỉ cho đơn lên từ chat. Tin Đã nhận tiền chỉ khi bật Lên đơn chat vào ERP.

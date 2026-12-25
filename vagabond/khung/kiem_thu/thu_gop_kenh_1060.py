@@ -134,3 +134,39 @@ def _man():
 	la("Gộp", kq["gop"], {"ten": True, "chip": 0, "goi": ["gop", "mo"], "gui": {"ht": "A1", "khach": "KH-1"}, "con": False})
 	la("Không phải", kq["khong_phai"], ["khong_gop", {"ht": "A2"}])
 	la("dòng có biểu tượng kênh khác", kq["dong"], True)
+	la("mỗi dòng: trạng thái và một nhãn", kq["nhan"], [["Chưa trả lời", "Trợ lý đã soạn"], ["Chưa trả lời", "Khiếu nại"], ["Chưa trả lời", "Hỏi mua"], ["Chưa trả lời"], ["Chưa trả lời", "Lên đơn"]])
+	la("chấm số tin mới", kq["cham"], ["3", False, "99+"])
+	la("hàng nút: máy tính, điện thoại, kênh chưa bật gửi", kq["nut"], ["mau mon form qr", "mau mon don form qr", "mau- mon- don form- qr-"])
+	la("gõ / ra câu mẫu", kq["cau"], {"tat_ca": 3, "loc": ["Phí giao*", "Giờ giao"], "xuong": ["Phí giao", "Giờ giao*"], "ve_lai": 2,
+		"chen": ["Dạ tiệm giao tới 19h ạ.", 0, 0], "khong_khop": ["/xyz", 0], "esc": False, "gui_sau_esc": 1, "giua_cau": False})
+	la("khách chờ tiếp theo", kq["cho"], {"chu": "Khách chờ tiếp theo (2)", "sang": ["B2"], "muon": ["B2"], "khong": False, "nhip": True, "het": [1, False]})
+
+
+@ca("v1060 khách chờ tiếp theo: người chờ lâu nhất, một khách nhiều kênh tính một, chưa trả lời mà bấm thì sang người kế, hết hàng thì vòng lại")
+def _khach_cho():
+	from vagabond.khach_cho import chon
+
+	def x(ht, tu, khach=""):
+		return {"ht": ht, "khach": khach, "tu": "2026-12-25 " + tu}
+	ds = [x("A", "10:00"), x("B", "09:00", "KH-1"), x("B2", "11:00", "KH-1"), x("C", "09:30"), x("D", "12:00")]
+	la("đã trả lời xong khách đang mở", chon(ds, ["Z"]), "B")
+	la("đang mở B, chưa trả lời", chon(ds, ["B2", "B"]), "C")
+	la("đang mở A", chon(ds, ["A"]), "D")
+	la("cuối hàng: vòng lại", chon(ds, ["D"]), "B")
+	la("chỉ còn chính khách này", chon([x("B", "09:00", "KH-1"), x("B2", "11:00", "KH-1")], ["B"]), None)
+	la("không còn ai", chon([], ["B"]), None)
+
+
+@ca("v1060 khách chưa được trả lời còn giờ nhắn thì luôn trong danh sách, dù tin cuối quá khoảng ngày; đã trả lời hay hết giờ thì theo ngày")
+def _khong_sot():
+	db = sqlite3.connect(":memory:")
+	db.execute("create table h (name text, luu_tru int, tin_cuoi_luc text, cho_tra_loi int, han_nhan text)")
+	db.executemany("insert into h values (?,?,?,?,?)", [
+		("moi", 0, "2026-12-25 09:00:00", 0, "2026-12-26 09:00:00"),
+		("zalo_cho", 0, "2026-12-22 09:00:00", 1, "2026-12-29 09:00:00"),
+		("zalo_xong", 0, "2026-12-22 09:00:00", 0, "2026-12-29 09:00:00"),
+		("het_gio", 0, "2026-12-22 09:00:00", 1, "2026-12-23 09:00:00"),
+		("da_cat", 1, "2026-12-22 09:00:00", 1, "2026-12-29 09:00:00")])
+	w, p = hk.t.dk_loc("", "", 1, "", "", "2026-12-25 10:00:00")
+	w = w.replace("date_sub(%s, interval %s day)", "datetime(%s, '-' || %s || ' day')").replace("ifnull(h.luu_tru, 0)", "h.luu_tru")
+	la("Hôm nay", sorted(r[0] for r in _chay(db, "select h.name from h where " + w, tuple(p))), ["moi", "zalo_cho"])

@@ -11,7 +11,7 @@ from unittest.mock import patch
 import frappe
 from frappe.utils import add_to_date, now_datetime
 
-from vagabond import gop_kenh, hop_thu_don, hop_thu_khach as H
+from vagabond import gop_kenh, hop_thu_don, hop_thu_khach as H, khach_cho
 from vagabond.khung.kiem_that.nen import _DA_TAO, ca, dung, la
 
 
@@ -122,3 +122,31 @@ def _():
 	la("số người đặt đúng một hồ sơ: nối", H.tu_noi_theo_sdt(x, so2), k2)
 	frappe.db.set_value(H.DT_HT, x, {"khach": None, "khong_tu_noi": 1})
 	la("Sales đã bấm Không phải: không nối", H.tu_noi_theo_sdt(x, so2), "")
+
+
+@ca("1060 khách chờ tiếp theo: xếp theo tin đầu tiên chưa được trả lời, bỏ kênh chưa bật gửi và khách hết giờ; khách chờ quá một ngày vẫn trong danh sách Hôm nay")
+def _():
+	so = _so()
+	k = _khach(so)
+	lau, moi, xong, het, tat = _ht("zalo", so, 3 * 1440), _ht("instagram", so, 5, khach=k), _ht("zalo", so, 9, cho=0), _ht("zalo", so, 8 * 1440), _ht("tiktok", so, 7)
+	cung = _ht("zalo", so, 50, khach=k)
+	bay_gio = now_datetime()
+	for x, ngay in ((lau, 4), (moi, 1), (xong, 7), (het, -1), (tat, 1), (cung, 7)):
+		frappe.db.set_value(H.DT_HT, x, "han_nhan", add_to_date(bay_gio, days=ngay), update_modified=False)
+	# Khách nhắn thêm sau tin đầu: giờ chờ vẫn tính từ tin đầu chưa được trả lời, không từ tin mới nhất.
+	_luu(frappe.get_doc({"doctype": H.DT_TIN, "hoi_thoai": moi, "chieu": "Vào", "loai": "Chữ", "noi_dung": "Alo", "luc": add_to_date(bay_gio, minutes=-1),
+		"trang_thai": "Đã nhận", "nguon": "Khách", "ma_tin": "kt1060-" + frappe.generate_hash(length=12)}))
+	chi = [lau, moi, xong, het, tat, cung]
+	c = frappe._dict(bat=1, zl_gui=1, ig_gui=1, tt_gui=0)
+	ds = khach_cho._ds(c, bay_gio, chi)
+	la("ai đang chờ", sorted(x["ht"] for x in ds), sorted([lau, moi, cung]))
+	la("giờ chờ từ tin đầu", [str(x["tu"])[:16] for x in ds if x["ht"] == moi], [str(add_to_date(bay_gio, minutes=-5))[:16]])
+	la("chờ lâu nhất trước", (khach_cho.chon(ds, [xong]), khach_cho.chon(ds, [lau])), (lau, cung))
+	la("số khách khác đang chờ, hai kênh một khách tính một", (khach_cho.dem_khac(c, bay_gio, [xong], chi), khach_cho.dem_khac(c, bay_gio, [lau], chi)), (2, 1))
+	la("mọi kênh tắt gửi", (khach_cho.dem_khac(frappe._dict(bat=1), bay_gio, [xong], chi), khach_cho._ds(frappe._dict(bat=1), bay_gio, chi)), (0, []))
+	with _quyen():
+		r = H.danh_sach(tim=so, so_ngay=1)
+		ten = [x["name"] for x in r["ds"]]
+		la("Hôm nay: có khách chờ ba ngày, không có khách hết giờ", (lau in ten, het in ten), (True, False))
+		la("số đếm bằng số dòng", (r["dem_tt"][""], r["dem_kenh"][""]), (len(ten), len(ten)))
+		dung("mở chat có số khách chờ", isinstance(H.mo(xong)["cho_khac"], int))

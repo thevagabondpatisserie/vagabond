@@ -963,6 +963,9 @@ def mo(ht=None, truoc=None, tu_chon=0):
 		nk = {}
 	tro_ly = t.chu_nhat_ky(nk, h.khach_nhan_cuoi, bay_gio, cint(c.get("tro_ly_bat")), cho_tra_loi=cint(h.cho_tra_loi))
 	goi_y_gop = gop_kenh.goi_y(h)
+	from vagabond import khach_cho
+
+	cho_khac = khach_cho.dem_khac(c, bay_gio, cac_ht) if not truoc else 0
 	h = _ds_dong({k: h.get(k) for k in COT_DS + ("ma_khach_kenh", "nguon_qc", "khach_nhan_cuoi")}, _giay(bay_gio))
 	h["khach_nhan_cuoi"] = str(h.get("khach_nhan_cuoi") or "")
 	h["ten_sales"] = ten.get(h.get("sales") or "", "")
@@ -972,7 +975,7 @@ def mo(ht=None, truoc=None, tu_chon=0):
 		"giai_doan": [{"ma": g, "giai_thich": t.GIAI_THICH_GIAI_DOAN[g]} for g in t.GIAI_DOAN],
 		"cau_mau": cau_mau(c),
 		"xung": them["xung"], "xung_chon": them["xung_chon"], "danh_gia": them["danh_gia"], "goi_y": goi_y,
-		"tro_ly": tro_ly, "kenh_ds": kenh_ds, "goi_y_gop": goi_y_gop,
+		"tro_ly": tro_ly, "kenh_ds": kenh_ds, "goi_y_gop": goi_y_gop, "cho_khac": cho_khac,
 	}
 
 

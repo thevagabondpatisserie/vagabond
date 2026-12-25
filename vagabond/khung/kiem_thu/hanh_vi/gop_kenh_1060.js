@@ -18,7 +18,7 @@ goc.querySelectorAll = function (c) {
   }, [this]);
 };
 goc.querySelector = function (c) { return this.querySelectorAll(c)[0] || null; };
-var goi = [], bao = [], hen = [], may = null, giu = null, cho = [], gop1 = null;
+var goi = [], bao = [], hen = [], may = null, giu = null, cho = [], gop1 = null, tiep = null;
 var ctx = {
   console: console, Promise: Promise, JSON: JSON, Math: Math, String: String, Date: Date, Object: Object, parseInt: parseInt, parseFloat: parseFloat, isNaN: isNaN,
   setTimeout: function (f, ms) { hen.push({ f: f, ms: ms }); return hen.length; }, clearTimeout: function (i) { if (hen[i - 1]) hen[i - 1].f = null; },
@@ -37,10 +37,14 @@ var ctx = {
     }
     if (ten === 'gui') return new Promise(function (ok) { cho.push(ok); });
     if (ten === 'gop') gop1 = d;
+    if (ten === 'tiep') return Promise.resolve({ ht: tiep });
     return Promise.resolve({ ok: 1 });
   }
 };
 vm.createContext(ctx);
+/* Phép so chữ thật của khung app (00-nen.js), cho ô gõ / tìm câu mẫu. */
+var NEN = fs.readFileSync(path.join(path.dirname(TEP), '00-nen.js'), 'utf8');
+vm.runInContext(['vgbChuan', 'vgbKhop'].map(function (t) { var a = NEN.indexOf('\nfunction ' + t + '('); return NEN.slice(a, NEN.indexOf('\n}', a) + 2); }).join('\n'), ctx);
 vm.runInContext(fs.readFileSync(TEP, 'utf8'), ctx);
 function xa() { return new Promise(function (r) { setImmediate(function () { setImmediate(r); }); }); }
 function tin(ten, ht, chieu, nd) { return { name: ten, hoi_thoai: ht, chieu: chieu, loai: 'Chữ', noi_dung: nd, luc: '2026-12-25 21:51:00', trang_thai: chieu === 'Ra' ? 'Đã gửi' : 'Đã nhận', nguon: 'Sales', ten_nguoi: 'Sales Giả', the_mon: [] }; }
@@ -134,5 +138,49 @@ var kq = {};
   /* Danh sách: đang trả lời qua kênh kia của khách thì dòng vẫn sáng, có biểu tượng kênh khác. */
   var d = ctx.htkDong({ name: 'FB', nhom: ['FB', 'IG'], kenh: 'facebook', kenh_khac: ['instagram'], ten_hien: 'K', tt_mau: 'xa', tt_chu: 'x' }, true);
   kq.dong = d.indexOf('hk-kk') > 0;
+
+  /* 9. Dòng danh sách: trạng thái và đúng một nhãn cần làm nhất; số tin mới là chấm số cạnh giờ. */
+  function dong(r) { var x = doc.createElement('div'); x.innerHTML = ctx.htkDong(Object.assign({ name: 'A', kenh: 'zalo', ten_hien: 'K', tt: 'chua_tra_loi', tt_mau: 'do', tt_chu: 'Chưa trả lời' }, r)); return x; }
+  function nhan(r) { return dong(r).querySelectorAll('.hk-tt').map(function (x) { return x.textContent; }); }
+  var du = { giai_doan: 'Tư vấn', co_du_thao: 1, loai_chat: 'Hỏi mua', loai_mau: 'xa', so_chua_doc: 3 };
+  kq.nhan = [nhan(du), nhan(Object.assign({}, du, { loai_chat: 'Khiếu nại', loai_mau: 'do' })), nhan(Object.assign({}, du, { co_du_thao: 0 })), nhan({ giai_doan: 'Mới hỏi' }), nhan({ giai_doan: 'Lên đơn' })];
+  kq.cham = [dong(du).querySelector('.n .so').textContent, !!dong({}).querySelector('.so'), dong({ so_chua_doc: 120 }).querySelector('.so').textContent];
+
+  /* 10. Hàng nút: máy tính bốn nút, điện thoại thêm Lên đơn; kênh chưa bật gửi thì chỉ Lên đơn bấm được. */
+  ctx.HTK_TAY = null;
+  var cho1 = 2, moKenh = 1, mau = [{ ten: 'Phí giao', chu: 'Dạ mình cho em xin địa chỉ ạ.' }, { ten: 'Giờ giao', chu: 'Dạ tiệm giao tới 19h ạ.' }, { ten: 'Chào', chu: 'Dạ em chào mình.' }];
+  may = function (d) { var m = mayMot(null)(d); m.cau_mau = mau; m.cho_khac = cho1; m.gui_bat = moKenh; return m; };
+  function nut(el) { return el.querySelectorAll('.viec [data-v]').map(function (b) { return b.dataset.v + (b.getAttribute('disabled') !== null && b.getAttribute('disabled') !== undefined ? '-' : ''); }).join(' '); }
+  var sang = [], oS = { sang: function (x) { sang.push(x); } };
+  var e5 = await mo('B1', oS);
+  kq.nut = [nut(e5)];
+  ctx.window.innerWidth = 390; ctx.htkVeSoan(e5, 'B1', oS); kq.nut.push(nut(e5));
+  e5.hkM.gui_bat = 0; ctx.htkVeSoan(e5, 'B1', oS); kq.nut.push(nut(e5));
+  e5.hkM.gui_bat = 1; ctx.window.innerWidth = 1366; ctx.htkVeSoan(e5, 'B1', oS);
+
+  /* 11. Gõ / ra câu mẫu: lọc, mũi tên, Enter chèn chứ KHÔNG gửi; không khớp thì Enter cũng không gửi; Esc rồi Enter mới gửi. */
+  function go(v) { o(e5).value = v; o(e5).oninput(); }
+  function phim(k) { o(e5).onkeydown({ key: k, preventDefault: function () {} }); }
+  function cn() { return e5.querySelectorAll('.hk-cn [data-cn]').map(function (b) { return b.querySelector('b').textContent + (b.classList.contains('on') ? '*' : ''); }); }
+  function gui() { return goi.filter(function (g) { return g[0] === 'gui'; }).length; }
+  goi.length = 0;
+  go('/'); kq.cau = { tat_ca: cn().length };
+  go('/giao'); kq.cau.loc = cn(); phim('ArrowDown'); kq.cau.xuong = cn();
+  ctx.htkVeSoan(e5, 'B1', oS); kq.cau.ve_lai = cn().length;
+  phim('ArrowDown'); phim('Enter'); await xa();
+  kq.cau.chen = [o(e5).value, cn().length, gui()];
+  go('/xyz'); phim('Enter'); await xa(); kq.cau.khong_khop = [o(e5).value, gui()];
+  phim('Escape'); go('/xyzt'); kq.cau.esc = !!e5.querySelector('.hk-cn');
+  phim('Enter'); await xa(); kq.cau.gui_sau_esc = gui();
+  go('Dạ 2/3 ạ'); kq.cau.giua_cau = !!e5.querySelector('.hk-cn');
+
+  /* 12. Khách chờ tiếp theo: bấm thì sang đúng khách máy chủ chọn; hết khách thì báo và ẩn; đã mở khách khác thì lời trả muộn bỏ. */
+  var nt = function () { return e5.querySelector('[data-tiep]'); };
+  kq.cho = { chu: nt().textContent.trim() };
+  tiep = 'B2'; nt().click(); await xa(); kq.cho.sang = sang.slice();
+  tiep = 'B3'; var cu = nt(); cu.click(); e5.hkLuot = {}; await xa(); kq.cho.muon = sang.slice();
+  cho1 = 0; tiep = null; var e6 = await mo('B4', oS); kq.cho.khong = !!e6.querySelector('[data-tiep]');
+  cho1 = 1; await nhip(); kq.cho.nhip = !!e6.querySelector('[data-tiep]');
+  bao.length = 0; e6.querySelector('[data-tiep]').click(); await xa(); kq.cho.het = [bao.length, !!e6.querySelector('[data-tiep]')];
   process.stdout.write(JSON.stringify(kq));
 })().catch(function (e) { process.stdout.write(JSON.stringify({ loi: String(e && e.stack || e), kq: kq })); process.exit(1); });

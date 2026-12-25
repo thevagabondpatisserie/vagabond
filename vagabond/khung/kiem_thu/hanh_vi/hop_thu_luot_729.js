@@ -60,7 +60,7 @@ var ctx = {
 };
 ctx.vgbODangGo = function () { return null; }; ctx.vgbVeGiuO = function (g, html) { g.innerHTML = html; return false; };
 vm.createContext(ctx);
-vm.runInContext(khoiNhap() + ['htkHen', 'htkNhom', 'htkNhomKhoa', 'htkXong', 'htkMocKhach', 'htkTheoKhach', 'htkMoc', 'htkMocCu', 'htkNapHt', 'htkNapLai', 'htkLuuNhap', 'htkVeKhach', 'htkTaiCu', 'htkGiuCu', 'htkOThieu'].map(cat).join('\n') +
+vm.runInContext(khoiNhap() + ['htkHen', 'htkNhom', 'htkNhomKhoa', 'htkXong', 'htkMocKhach', 'htkTheoKhach', 'htkMoc', 'htkMocCu', 'htkVeCho', 'htkNapHt', 'htkNapLai', 'htkLuuNhap', 'htkVeKhach', 'htkTaiCu', 'htkGiuCu', 'htkOThieu'].map(cat).join('\n') +
   '\nthis.htkHen = htkHen; this.htkNapHt = htkNapHt; this.htkNapLai = htkNapLai; this.htkLuuNhap = htkLuuNhap; this.htkVeKhach = htkVeKhach; this.htkTaiCu = htkTaiCu;' +
   '\nthis.datNhap = function (x) { HTK_NHAP = x; }; this.docNhap = function () { return HTK_NHAP; };', ctx);
 
