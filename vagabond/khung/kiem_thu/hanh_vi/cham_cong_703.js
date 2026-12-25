@@ -1454,22 +1454,22 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     dung('câu trên nút', c.indexOf('Cứ làm tiếp, khi nào về thì bấm Ra ca một lần.') >= 0 && c.indexOf('Đang làm thêm 3 giờ 5 phút') >= 0);
     await m.bamCham();
     bang('chưa ghi gì trước khi chọn', m.cham().length, 0);
-    dung('câu hỏi có số giờ', chu(sheet(m)).indexOf('Đúng, tôi làm thêm 3 giờ') >= 0 && chu(sheet(m)).indexOf('bây giờ là 20:05') >= 0);
+    dung('câu hỏi có số giờ', chu(sheet(m)).indexOf('Về bây giờ, có làm thêm 3 giờ') >= 0 && chu(sheet(m)).indexOf('bây giờ là 20:05') >= 0);
     await m.chon('lam_them');
     bang('một lượt, có câu trả lời', m.cham().map(function (x) { return x.ts.y; }), ['lam_them']);
     dung('biên nhận', m.toast.join(' ').indexOf('Đã gửi tăng ca 3 giờ') >= 0);
   });
 
-  await ca('v1022 lúc nào hỏi: trễ từ 30 phút và đang bật tăng ca; còn hơn 5 phút của ca; đúng giờ thì chấm luôn; màn mở sẵn lâu vẫn tính đúng', async function () {
+  await ca('v1022, v1057 lúc nào hỏi: từ lúc hết ca và đang bật tăng ca (từ 30 phút thêm câu làm thêm); còn hơn 5 phút của ca; trong 5 phút cuối thì chấm luôn; màn mở sẵn lâu vẫn tính đúng', async function () {
     var g = dungMoi([]).g;
     function h(con, tc, troi) { return g.ccCanHoi({ k: 'ra', con: con, tc: tc }, troi || 0); }
-    bang('ra ca', [h(-29, 1), h(-30, 1), h(-90, 0), h(5, 1), h(6, 1), h(0, 1)], ['', 'tre', '', '', 'som', '']);
-    bang('màn mở từ 40 phút trước', [h(-10, 1, 40), h(30, 1, 40)], ['tre', '']);
+    bang('ra ca', [h(-29, 1), h(-30, 1), h(-90, 0), h(5, 1), h(6, 1), h(0, 1)], ['het', 'tre', '', '', 'som', '']);
+    bang('màn mở từ 40 phút trước', [h(-10, 1, 40), h(30, 1, 40)], ['tre', 'het']);
     bang('vào ca', [g.ccCanHoi({ k: 'vao', sau: 60 }, 0), g.ccCanHoi({ k: 'vao', sau: 60 }, 60), g.ccCanHoi(null, 0)], ['', 'quen_vao', '']);
     bang('giờ theo máy chủ, qua nửa đêm', [g.ccGioNay('2026-12-01 20:05', 3.9), g.ccGioNay('2026-12-01 23:58:00', 5)], ['20:08', '00:03']);
-    var m = await mo18({ hoi: { k: 'ra', ma: 'L1', ten: 'Ca Sáng', het: '17:00', con: 0, tc: 1 } });
+    var m = await mo18({ hoi: { k: 'ra', ma: 'L1', ten: 'Ca Sáng', het: '17:00', con: 3, tc: 1 } });
     await m.bamCham(); await tick(); await tick();
-    bang('đúng giờ: không hỏi', m.cham().map(function (x) { return x.ts.y; }), ['']);
+    bang('còn 3 phút: không hỏi', m.cham().map(function (x) { return x.ts.y; }), ['']);
   });
 
   await ca('v1022 bấm Ra ca khi chưa hết ca: Bấm nhầm thì không ghi gì; Nghỉ giữa ca đi qua được dù còn việc của ca; Về sớm vẫn bị việc của ca chặn', async function () {

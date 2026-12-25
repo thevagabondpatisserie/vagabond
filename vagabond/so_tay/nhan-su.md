@@ -785,7 +785,7 @@ Từ khoá: làm thêm, ở lại trễ, ra ca rồi vào lại, vào lại, ngh
 Mỗi ngày bấm hai lần: Vào ca lúc đến, Ra ca lúc về thật. Lượt bấm nào khó đoán thì màn hỏi một câu, chọn một dòng là xong.
 
 **Các bước**
-1. Ở lại làm thêm: cứ làm tiếp, không ra ca rồi vào lại. Lúc về bấm [[Ra ca]] một lần, chọn "Đúng, tôi làm thêm": hệ thống ghi đủ công ca chính và gửi tăng ca luôn. Chỉ về trễ thì chọn "Không, tôi chỉ về trễ".
+1. Ở lại làm thêm: cứ làm tiếp, không ra ca rồi vào lại. Lúc về bấm [[Ra ca]] một lần, chọn "Về bây giờ, có làm thêm": hệ thống ghi đủ công ca chính và gửi tăng ca luôn. Chỉ về trễ thì chọn "Về bây giờ, không làm thêm". Chưa về thì "Còn làm tiếp".
 2. Bấm [[Ra ca]] khi chưa hết ca: chọn "Nghỉ giữa ca, lát vào lại", "Về sớm hôm nay" hoặc "Bấm nhầm". Nghỉ xong bấm [[Vào lại]].
 3. Hôm trước quên [[Ra ca]]: đầu màn hỏi "Bạn về lúc mấy giờ?". Chạm một giờ có sẵn, hoặc "Giờ khác".
 4. Lúc về mới nhớ là lúc đến quên bấm: bấm nút như thường, chọn "Đang về, lúc đến quên bấm", rồi chọn giờ đến.
@@ -795,7 +795,26 @@ Mỗi ngày bấm hai lần: Vào ca lúc đến, Ra ca lúc về thật. Lượ
 - Nghỉ giữa ca tới 30 phút không trừ giờ công. Ca có khai phút nghỉ thì theo số đó. Nghỉ lâu hơn thì chỉ trừ phần dư.
 - Nghỉ mà quên bấm [[Vào lại]] thì lượt Ra ca chờ người phụ trách duyệt.
 - Giờ khai lại có bằng chứng (giao xong đơn cuối, lần bấm trước) thì ghi ngay. Giờ khác gửi người phụ trách duyệt.
-- Làm thêm chỉ được hỏi khi Kế toán đã bật Tăng ca. Về trễ dưới 30 phút thì không hỏi.
+- Làm thêm chỉ được hỏi khi Kế toán đã bật Tăng ca. Về trễ dưới 30 phút không tính làm thêm.
+
+## Hết ca: hỏi về hay còn làm tiếp, điện thoại nhắc Ra ca
+Từ khoá: nhắc ra ca, quên ra ca, thông báo ra ca, còn làm tiếp, về bây giờ, bật thông báo, popup ra ca
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Thông báo trên điện thoại, Chấm công (/cham-cong) | [[Ra ca]], "Về bây giờ", "Còn làm tiếp" |
+
+**Các bước**
+1. Bật một lần: mở app trên điện thoại, bấm [[Cho phép]] ở hộp Bật quyền cho điện thoại này. iPhone phải thêm app ra màn hình chính trước, hộp đó chỉ cách làm.
+2. Hết ca mà chưa Ra ca, điện thoại hiện "Hết ca rồi, bạn về chưa?". Bấm vào là mở Chấm công và hỏi luôn.
+3. Về thì chọn "Về bây giờ", chụp ảnh là xong. Còn việc thì chọn "Còn làm tiếp", không ghi gì.
+
+**Lưu ý**
+- Còn làm tiếp thì mỗi giờ nhắc lại một lần, nhiều nhất 3 lần. Điện thoại Android có sẵn nút "Còn làm tiếp" ngay trên thông báo.
+- Ai chưa bật thông báo thì vẫn được nêu tên trong nhóm Zalo như trước. Ai đã được nhắc riêng thì nhóm không nêu tên nữa.
+- Chỉ nhắc ca có trong lịch đã gửi. Ca phát sinh không có giờ hết ca nên không nhắc.
+- Bấm thông báo cũ của ca đã Ra ca thì màn chỉ báo, không ghi thêm gì.
+- Dùng chung công tắc Nhắc quên chấm công qua Zalo.
 
 ## Chấm công bằng 4G cho nhân viên giao hàng
 Từ khoá: 4G, nhân viên giao hàng chấm công, chấm công ngoài tiệm, ra ca ở ngoài, định vị
@@ -1042,7 +1061,7 @@ Từ khoá: tăng ca, làm thêm giờ, OT, overtime, hệ số 1,5, ngày lễ,
 
 **Các bước**
 1. Kế toán bật Cho nhân viên gửi tăng ca ở Cài đặt nhân sự, xem ngày lễ điền sẵn theo từng năm rồi bấm [[Lưu]].
-2. Ở lại làm thêm thì bấm Ra ca một lần lúc về thật. Trễ từ 30 phút, màn hỏi ngay: chọn "Đúng, tôi làm thêm" là gửi luôn. Chưa chọn thì vẫn còn thẻ [[Gửi tăng ca]] ở màn Chấm công.
+2. Ở lại làm thêm thì bấm Ra ca một lần lúc về thật. Trễ từ 30 phút, màn hỏi ngay: chọn "Về bây giờ, có làm thêm" là gửi luôn. Chưa chọn thì vẫn còn thẻ [[Gửi tăng ca]] ở màn Chấm công.
 3. Tới 20 giờ một tháng người phụ trách duyệt. Trên 20 tới 40 giờ Kế toán duyệt. Quá 40 giờ thì không gửi được.
 4. Giờ đã duyệt vào Bảng chấm công và tệp tính lương, ba cột riêng theo hệ số 1,5, 2 và 3.
 
@@ -1383,6 +1402,7 @@ Từ khoá: nhắc quên chấm công, quên chấm vào, quên chấm ra, tin z
 - Mặc định đang tắt. Chưa có nhóm nào tích tin thì không ai nhận được.
 - Tới giờ ca cộng số phút chờ mà chưa chấm vào, hoặc hết ca cộng số phút chờ mà chưa chấm ra: một tin cho cả nhóm cùng ca, có tên từng người.
 - Mỗi ca nhắc một lần cho mỗi đầu. Người đã duyệt nghỉ ca đó không bị nhắc.
+- Lúc hết ca, ai đã bật thông báo trên điện thoại được nhắc riêng nên nhóm không nêu tên người đó.
 - Người làm hai ca nối tiếp không bị nhắc ở giữa hai ca; hết ca sau chưa chấm ra mới nhắc.
 - Tin theo giờ im của nhóm Zalo.
 

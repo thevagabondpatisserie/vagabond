@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1057
+- Hết ca: hỏi về hay còn làm tiếp, điện thoại nhắc Ra ca
+Mới: Từ lúc hết ca, bấm Ra ca thì màn hỏi "Bạn về bây giờ hay còn làm tiếp?". Chọn Còn làm tiếp thì không ghi gì, không phải ra ca rồi vào ca mới. | Hết ca: hỏi về hay còn làm tiếp, điện thoại nhắc Ra ca
+Mới: Điện thoại đã bật thông báo thì hết ca tự nhắc, bấm vào là mở đúng câu hỏi Ra ca. | Hết ca: hỏi về hay còn làm tiếp, điện thoại nhắc Ra ca
+Sửa: Link trong tin Zalo và thông báo của Nhân sự mở đúng màn, không còn báo Không tìm thấy trang. | Hết ca: hỏi về hay còn làm tiếp, điện thoại nhắc Ra ca
+Việc mọi bộ phận: Mở app trên điện thoại, bấm Cho phép ở hộp Bật quyền cho điện thoại này để được nhắc Ra ca. | Hết ca: hỏi về hay còn làm tiếp, điện thoại nhắc Ra ca
+
 ## v1053
 - Không đổi thao tác: mở trang chủ, số trên chuông và số ở ô Việc cần làm lấy chung một lượt nên máy chủ nhẹ hơn; tìm hoá đơn theo mã đơn và mã tham chiếu nhanh hơn
 

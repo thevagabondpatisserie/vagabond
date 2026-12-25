@@ -2515,7 +2515,9 @@ function vgbSlugTheoKhoa(k) {
    goi. Tu v292 `reset()` co doi dia chi, va __boot goi reset(scrHome) TRUOC
    khi goi vgbMoTheoDiaChi - nen neu doc location.pathname luc do thi no da
    bi ghi de mat roi, va F5 tai /hoa-don-mua se ra trang chu. */
-var VGB_DIA_NAP = String(location.pathname || '');
+/* v1057: link /bep/<màn> (tin Zalo, thông báo) là cùng màn với /<màn>. */
+function vgbBoBep(p) { return String(p || '').replace(/^\/bep\/(?=[^\/])/, '/'); }
+var VGB_DIA_NAP = vgbBoBep(location.pathname);
 
 /* Dia chi cua man chu. Thuong la /bep, tru khi app duoc nap tu mot duong
    dan la nao do thi giu nguyen duong dan do de khong nem nguoi dung di. */
@@ -2561,7 +2563,7 @@ function vgbDichHopLe(dia) {
   var s = String(dia || '');
   if (s.charAt(0) !== '/' || s.charAt(1) === '/' || s.charAt(1) === '\\') return '';
   var q = s.indexOf('?');
-  var p = q >= 0 ? s.slice(0, q) : s, tim = q >= 0 ? s.slice(q + 1) : '';
+  var p = vgbBoBep(q >= 0 ? s.slice(0, q) : s), tim = q >= 0 ? s.slice(q + 1) : '';
   var d = p.replace(/^\/+|\/+$/g, '');
   if (!d || !Object.prototype.hasOwnProperty.call(VGB_DUONG, d)) return '';
   var con = '';
@@ -2678,6 +2680,27 @@ function vgbMoTheoDiaChi() {
   var k = VGB_DUONG[d];
   if (!k) return false;
   try { vgbGo(k); return true; } catch (e) { return false; }
+}
+
+/* v1057: bấm thông báo khi app đang mở. www/sw.js đưa app lên rồi gửi đường dẫn qua đây. Màn Chấm công mở ngay, chồng lên
+   màn đang làm nên không mất gì (đang mở hộp nào thì chờ đóng hộp đó). Đường khác phải nạp lại trang thì chỉ nạp khi không có
+   gì đang soạn dở. */
+function vgbMoTuThongBao(url, lan) {
+  var d = vgbDichHopLe(url), q = d.indexOf('?'), k = VGB_DUONG[(q >= 0 ? d.slice(0, q) : d).slice(1)];
+  if (!k || !S.user || S.user === 'Guest') return false;
+  if (document.querySelector('.sh')) {
+    if ((+lan || 0) < 120) setTimeout(function () { vgbMoTuThongBao(url, (+lan || 0) + 1); }, 500);
+    return false;
+  }
+  if (k === 'NSCC') {
+    if (ccDang) return false;
+    ccNhacCa = ccCaTuDiaChi(d.slice(q), '/cham-cong');
+    if (S.stack[S.stack.length - 1] === scrCc) go(scrCc, true); else vgbGo(k);
+    return true;
+  }
+  if (roiChuaLuu() || roiPhieuDo(null)) return false;
+  if (q >= 0) location.href = d; else vgbGo(k);
+  return true;
 }
 
 /* Mot cho duy nhat dinh tuyen tu o nho sang man hinh.

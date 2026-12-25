@@ -3717,6 +3717,9 @@ function pwaGan() {
     }
     if (navigator.serviceWorker) {
       navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () { });
+      navigator.serviceWorker.addEventListener('message', function (e) {
+        if (e.data && e.data.vgb_mo) try { vgbMoTuThongBao(e.data.vgb_mo); } catch (er) { }
+      });
     }
   } catch (e) { }
 }
@@ -4031,7 +4034,7 @@ function qdChu(x, ios) {
   if (x.k === 'cai') return ['Thêm app ra màn hình chính', 'iPhone chỉ cho bật thông báo khi mở app từ màn hình chính. Mở trang này bằng Safari, bấm nút Chia sẻ, chọn Thêm vào MH chính, rồi mở app từ biểu tượng mới.'];
   if (x.k === 'doi_trinh_duyet') return ['Thông báo', ios ? 'iPhone này chưa nhận được thông báo của app. Vào Cài đặt, Cài đặt chung, Cập nhật phần mềm rồi mở lại app.' : 'Trình duyệt này không nhận được thông báo. Mở app bằng Chrome.'];
   var tb = x.k === 'tb';
-  if (x.tt === 'can') return tb ? ['Thông báo', 'Báo lịch làm việc mới, ca đồng nghiệp nhường, việc chờ bạn.'] : ['Vị trí', 'Chỉ dùng đúng lúc bấm chấm công, không theo dõi liên tục.'];
+  if (x.tt === 'can') return tb ? ['Thông báo', 'Hết ca nhắc bạn Ra ca để khỏi mất công. Báo lịch mới, ca nhường, việc chờ bạn.'] : ['Vị trí', 'Chỉ dùng đúng lúc bấm chấm công, không theo dõi liên tục.'];
   if (tb) return ['Thông báo đang bị chặn', ios ? 'Mở Cài đặt của iPhone, chọn Thông báo, chọn app The Vagabond, bật Cho phép thông báo.' : 'Trong Chrome, bấm biểu tượng bên trái địa chỉ trang, chọn Quyền, bật Thông báo. App đã cài: giữ biểu tượng app, chọn Thông tin ứng dụng, Thông báo.'];
   return ['Vị trí đang bị chặn', ios ? 'Mở Cài đặt của iPhone, chọn Quyền riêng tư & Bảo mật, Dịch vụ định vị, Trang web Safari, chọn Khi dùng ứng dụng.' : 'Trong Chrome, bấm biểu tượng bên trái địa chỉ trang, chọn Quyền, bật Vị trí.'];
 }
@@ -4093,6 +4096,14 @@ async function qdNhac() {
   var m = await qdDocMay(t && t.hoi_vi_tri), thieu = qdThieu(m);
   if (!thieu.length || !tcConO(TC_LUOT) || document.querySelector('.sh')) return;
   qdLuu('vgb_qd_ngay', hn);
+  qdVe(m, thieu);
+}
+/* v1057: ngay sau lượt Vào ca, máy chưa nhận được thông báo thì mời bật, 3 ngày một lần: hết ca app mới nhắc Ra ca được. */
+async function qdMoiSauVao() {
+  if (Date.now() - (+qdLuu('vgb_qd_vao') || 0) < 3 * 86400000) return;
+  var m = await qdDocMay(0), thieu = qdThieu(m);
+  if (!thieu.length || document.querySelector('.sh') || !document.querySelector('[data-cccham]')) return;
+  qdLuu('vgb_qd_vao', String(Date.now()));
   qdVe(m, thieu);
 }
 function qdHenNhac() {
@@ -7564,7 +7575,9 @@ function vgbSlugTheoKhoa(k) {
    goi. Tu v292 `reset()` co doi dia chi, va __boot goi reset(scrHome) TRUOC
    khi goi vgbMoTheoDiaChi - nen neu doc location.pathname luc do thi no da
    bi ghi de mat roi, va F5 tai /hoa-don-mua se ra trang chu. */
-var VGB_DIA_NAP = String(location.pathname || '');
+/* v1057: link /bep/<màn> (tin Zalo, thông báo) là cùng màn với /<màn>. */
+function vgbBoBep(p) { return String(p || '').replace(/^\/bep\/(?=[^\/])/, '/'); }
+var VGB_DIA_NAP = vgbBoBep(location.pathname);
 
 /* Dia chi cua man chu. Thuong la /bep, tru khi app duoc nap tu mot duong
    dan la nao do thi giu nguyen duong dan do de khong nem nguoi dung di. */
@@ -7610,7 +7623,7 @@ function vgbDichHopLe(dia) {
   var s = String(dia || '');
   if (s.charAt(0) !== '/' || s.charAt(1) === '/' || s.charAt(1) === '\\') return '';
   var q = s.indexOf('?');
-  var p = q >= 0 ? s.slice(0, q) : s, tim = q >= 0 ? s.slice(q + 1) : '';
+  var p = vgbBoBep(q >= 0 ? s.slice(0, q) : s), tim = q >= 0 ? s.slice(q + 1) : '';
   var d = p.replace(/^\/+|\/+$/g, '');
   if (!d || !Object.prototype.hasOwnProperty.call(VGB_DUONG, d)) return '';
   var con = '';
@@ -7727,6 +7740,27 @@ function vgbMoTheoDiaChi() {
   var k = VGB_DUONG[d];
   if (!k) return false;
   try { vgbGo(k); return true; } catch (e) { return false; }
+}
+
+/* v1057: bấm thông báo khi app đang mở. www/sw.js đưa app lên rồi gửi đường dẫn qua đây. Màn Chấm công mở ngay, chồng lên
+   màn đang làm nên không mất gì (đang mở hộp nào thì chờ đóng hộp đó). Đường khác phải nạp lại trang thì chỉ nạp khi không có
+   gì đang soạn dở. */
+function vgbMoTuThongBao(url, lan) {
+  var d = vgbDichHopLe(url), q = d.indexOf('?'), k = VGB_DUONG[(q >= 0 ? d.slice(0, q) : d).slice(1)];
+  if (!k || !S.user || S.user === 'Guest') return false;
+  if (document.querySelector('.sh')) {
+    if ((+lan || 0) < 120) setTimeout(function () { vgbMoTuThongBao(url, (+lan || 0) + 1); }, 500);
+    return false;
+  }
+  if (k === 'NSCC') {
+    if (ccDang) return false;
+    ccNhacCa = ccCaTuDiaChi(d.slice(q), '/cham-cong');
+    if (S.stack[S.stack.length - 1] === scrCc) go(scrCc, true); else vgbGo(k);
+    return true;
+  }
+  if (roiChuaLuu() || roiPhieuDo(null)) return false;
+  if (q >= 0) location.href = d; else vgbGo(k);
+  return true;
 }
 
 /* Mot cho duy nhat dinh tuyen tu o nho sang man hinh.
@@ -31418,7 +31452,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1053';
+var APPVER = '1057';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -103085,6 +103119,7 @@ function ccVe() {
   });
   ccMoLuc = Date.now();
   ccGanBam(k, function (e) { ccBam(e); });
+  if (ccNhacCa) { var mnc = ccNhacCa; ccNhacCa = ''; ccMoNhac(mnc, k); }
   if (ccMoSau) {
     var mmo = ccMoSau; ccMoSau = '';
     /* Việc không thuộc ca đang hiện (ca đã đổi): nói rõ, không im lặng. */
@@ -103174,6 +103209,21 @@ function ccBienNhan(r, viec) {
 }
 /* ---------- v1022 Bấm lệch thì hỏi một câu, không để mất công (cham_hoi.py). Anh Việt chọn cả 4 màn 24/12/2026 ---------- */
 var ccMoLuc = 0;
+/* v1057: mở từ thông báo Ra ca (/cham-cong?ca=<mã>): hỏi ngay câu Về bây giờ hay còn làm tiếp của đúng ca đó. */
+function ccCaTuDiaChi(tim, duong) {
+  if (vgbBoBep(duong).replace(/\/+$/, '') !== '/cham-cong') return '';
+  var ma = '';
+  try { ma = new URLSearchParams(String(tim || '')).get('ca') || ''; } catch (e) { }
+  return /^[A-Za-z0-9-]{3,40}$/.test(ma) ? ma : '';
+}
+var ccNhacCa = '';
+try { ccNhacCa = ccCaTuDiaChi(location.search, location.pathname); } catch (eCcCa) { }
+function ccMoNhac(ma, k) {
+  var kq = ccKq || {}, x = kq.hoi, ra = (kq.nut || {}).viec === 'ra';
+  if (!ra || !kq.ca || (kq.ca.ma !== ma && !(x && x.ma === ma))) { toast('Ca trong thông báo không còn chờ Ra ca, bạn không phải bấm gì thêm.', 5000); return; }
+  if (kq.chan || !x || x.k !== 'ra' || +x.con > 0) return;
+  ccHoiCa({ target: k.querySelector('[data-cccham]') }, ccCanHoi(x, 0) || 'het', x);
+}
 var CC_TRE_HOI = 30, CC_SOM_HOI = 5;
 /* THUẦN: lượt bấm lúc này phải hỏi câu nào. x: số liệu máy chủ lúc mở màn; troi: số phút màn đã mở. */
 function ccCanHoi(x, troi) {
@@ -103181,7 +103231,8 @@ function ccCanHoi(x, troi) {
   if (x.k === 'vao') return +x.sau - troi <= 0 ? 'quen_vao' : '';
   var con = +x.con - troi;
   if (con > CC_SOM_HOI) return 'som';
-  return con <= -CC_TRE_HOI && +x.tc ? 'tre' : '';
+  if (con >= 0 || !+x.tc) return '';
+  return con <= -CC_TRE_HOI ? 'tre' : 'het';
 }
 function ccDangThem(kq) {
   var x = kq.hoi;
@@ -103201,10 +103252,15 @@ function ccNutChon(attr, ten, phu, chinh) {
 /* THUẦN: tiêu đề, câu và các lựa chọn của từng câu hỏi. */
 function ccCauHoi(hoi, x, troi, gio) {
   var phut = Math.floor(troi - x.con);
-  if (hoi === 'tre') return { tua: 'Bạn vừa làm thêm phải không?', cau: x.ten + ' hết lúc ' + x.het + ', bây giờ là ' + gio + '.', chon: [
-    ['lam_them', 'Đúng, tôi làm thêm ' + otcPhut(Math.floor(phut / 15) * 15), 'Ghi đủ công ca chính và gửi tăng ca luôn'],
-    ['ve_tre', 'Không, tôi chỉ về trễ', 'Ghi đủ công ca chính, không tính làm thêm'],
-    ['quen_ra', 'Tôi về từ trước, quên bấm', 'Chọn lại giờ về']] };
+  /* v1057: từ lúc hết ca là hỏi, để không ai Ra ca rồi lại Vào ca mới để làm thêm. */
+  var het = { tua: 'Bạn về bây giờ hay còn làm tiếp?', cau: x.ten + ' hết lúc ' + x.het + ', bây giờ là ' + gio + '.' };
+  var tiep = ['lam_tiep', 'Còn làm tiếp', 'Không ghi gì, lúc về bấm Ra ca một lần'];
+  if (hoi === 'het') return Object.assign(het, { chon: [['thuong', 'Về bây giờ', 'Ghi Ra ca lúc ' + gio], tiep] });
+  if (hoi === 'tre') return Object.assign(het, { chon: [
+    ['lam_them', 'Về bây giờ, có làm thêm ' + otcPhut(Math.floor(phut / 15) * 15), 'Ghi đủ công ca chính và gửi tăng ca luôn'],
+    ['ve_tre', 'Về bây giờ, không làm thêm', 'Ghi đủ công ca chính, không tính làm thêm'],
+    tiep,
+    ['quen_ra', 'Tôi về từ trước, quên bấm', 'Chọn lại giờ về']] });
   if (hoi === 'som') return { tua: 'Chưa hết ca, bạn đi đâu?', cau: x.ten + ' còn tới ' + x.het + '.', chon: [
     ['nghi', 'Nghỉ giữa ca, lát vào lại', 'Vẫn là một ca, quay lại thì bấm Vào lại'],
     ['ve_som', 'Về sớm hôm nay', 'Ghi Ra ca lúc ' + gio],
@@ -103230,6 +103286,7 @@ function ccHoiCa(e, hoi, x) {
     if (!y) return;
     hk.dong();
     if (y === 'nham') { toast('Không ghi gì. Bạn vẫn đang trong ca.', 3000); return; }
+    if (y === 'lam_tiep') { toast('Không ghi gì, bạn vẫn đang trong ca. Lúc về bấm Ra ca một lần.', 4000); return; }
     if (y === 'quen_ra') { ccChonGio({ ma: x.ma, dau: 'ra' }); return; }
     ccBam(e, 0, y);
   };
@@ -103377,9 +103434,12 @@ async function ccBam(e, boHoiWifi, y) {
       var vt = await ccViTri();
       if (vt) { ts.vi_do = vt.vi_do; ts.kinh_do = vt.kinh_do; }
     }
+    /* v1057: nút lúc bấm là Ra ca của ca nào thì máy chủ chỉ ghi Ra ca của đúng ca đó. */
+    if ((kq.nut || {}).viec === 'ra' && kq.ca) ts.ca = kq.ca.ma;
     var r = await api('vagabond.cham_cong.cham', ts);
     toast(ccBienNhan(r, (kq.nut || {}).viec), +r.lap || r.them ? 6000 : 4000);
     go(scrCc, true);
+    if (r.loai === 'Vào ca' && !+r.lap && !+r.cho_tb && typeof qdMoiSauVao === 'function') setTimeout(function () { qdMoiSauVao().catch(function () { }); }, 2500);
   } catch (er) { toast(errMsg(er), 6000); go(scrCc, true); }
   finally { ccDang = 0; }
 }
@@ -105758,7 +105818,7 @@ function cdcVeNhom() {
       cdcO('vao_som_phut', 'Chấm vào sớm nhất trước giờ ca (phút)', st.vao_som_phut, 'Sớm hơn thì thành Ca phát sinh.', 'so') +
       cdcO('ra_muon_phut', 'Chấm ra muộn nhất sau giờ ca (phút)', st.ra_muon_phut, 'Quá giờ này chưa chấm ra là Quên chấm ra.', 'so') +
       '<div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#667085);margin:16px 0 2px">NHẮC QUÊN CHẤM CÔNG</div>' +
-      cdcBat('nhac_quen_cham', 'Nhắc quên chấm công qua Zalo', st.nhac_quen_cham, 'Bật: tới giờ ca chưa chấm vào, hoặc hết ca chưa chấm ra, thì nhắc vào nhóm Zalo đã tích tin Nhắc quên chấm công. Mỗi ca nhắc một lần cho mỗi đầu.') +
+      cdcBat('nhac_quen_cham', 'Nhắc quên chấm công qua Zalo', st.nhac_quen_cham, 'Bật: tới giờ ca chưa chấm vào, hoặc hết ca chưa chấm ra, thì nhắc vào nhóm Zalo đã tích tin Nhắc quên chấm công. Mỗi ca nhắc một lần cho mỗi đầu. Ai đã bật thông báo trên điện thoại thì lúc hết ca được nhắc riêng, nhóm không nêu tên nữa.') +
       cdcO('nhac_sau_phut', 'Chờ bao lâu rồi nhắc (phút)', st.nhac_sau_phut, 'Từ 5 tới 120. Tính từ giờ vào ca, và từ giờ hết ca.', 'so'));
   } else if (s.nhom === 'tinh') {
     var tc = st.theo_ca || {};
