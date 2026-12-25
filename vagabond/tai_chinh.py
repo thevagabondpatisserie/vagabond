@@ -75,7 +75,7 @@ NGAN_NHAT_MO_TA = 20
 
 # Tài khoản chi phí nhân viên, cộng vào giá vốn thành prime cost.
 TK_NHAN_VIEN = ("622", "6411", "6421")
-# v1039: đơn vị trả lương thuê ngoài. Hoá đơn của họ hạch toán vào dịch vụ mua ngoài (6277, 6417,
+# v1046: đơn vị trả lương thuê ngoài. Hoá đơn của họ hạch toán vào dịch vụ mua ngoài (6277, 6417,
 # 6427) nên TK_NHAN_VIEN không thấy, chi phí nhân viên ra 0. Tìm theo tên nhà cung cấp.
 NCC_LUONG = "adecco"
 

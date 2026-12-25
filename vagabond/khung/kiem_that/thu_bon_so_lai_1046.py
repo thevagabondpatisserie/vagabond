@@ -1,4 +1,4 @@
-"""v1039 bench: Bốn số lãi đọc hoá đơn bán, công thức, hoá đơn lương và sổ cái THẬT trong điểm lưu.
+"""v1046 bench: Bốn số lãi đọc hoá đơn bán, công thức, hoá đơn lương và sổ cái THẬT trong điểm lưu.
 
 Tầng khung đã kiểm phép tính. Tầng này hỏi điều bản giả không trả lời được: câu đọc dòng bán có đúng
 cột và đúng tiền trước thuế trên sổ cái 511 không, công thức thật có ra đúng giá vốn không, lương trả
@@ -34,12 +34,12 @@ def _bom(ma, nl, gia_nl, sl):
 	return b.name
 
 
-@ca("v1039 lãi theo món: dòng bán đọc tiền trước thuế khớp Có 511 trên sổ cái, giá vốn đọc công thức thật; tạm tính, huỷ, hàng tặng không tính")
+@ca("v1046 lãi theo món: dòng bán đọc tiền trước thuế khớp Có 511 trên sổ cái, giá vốn đọc công thức thật; tạm tính, huỷ, hàng tặng không tính")
 @_sach
 def _mon():
-	ct, *_ = _nen("KT1039-")
+	ct, *_ = _nen("KT1046-")
 	tag = nen.chu_thu(6).upper()
-	banh, nl = _mon_thu("KT1039B" + tag), _mon_thu("KT1039N" + tag)
+	banh, nl = _mon_thu("KT1046B" + tag), _mon_thu("KT1046N" + tag)
 	if not khong_nem("dựng công thức", lambda: _bom(banh, nl, 2000, 15)):
 		return
 	hd = _hoa_don(ct, banh, 2)
@@ -63,7 +63,7 @@ def _mon():
 	la("ngoài khoảng ngày thì không", len(B.dong_ban(add_days(tu, 1), add_days(tu, 5), chi_hd=[hd.name])), 0)
 	# Phí sàn trên doctype thật: đưa tờ của ca về một ngày xa để không dính số khác trên site.
 	frappe.db.set_value("Sales Invoice", hd.name, {"custom_nguon": "GrabFood", "posting_date": "2001-03-01"}, update_modified=False)
-	bc = frappe.get_doc({"doctype": grab_lai.DT, "ngay": "2001-03-01", "kenh": "GrabFood", "merchant": "5-KT1039" + tag, "khoa": "KT1039-" + tag,
+	bc = frappe.get_doc({"doctype": grab_lai.DT, "ngay": "2001-03-01", "kenh": "GrabFood", "merchant": "5-KT1046" + tag, "khoa": "KT1046-" + tag,
 		"trang_thai": grab_lai_thuan.TT_CHUA, "doanh_thu": 226000, "giam_gia": 10000, "phi_san": 43200, "qc_cp": 5000, "qc_cp_thue": 400})
 	bc.flags.vgb_grab_lai = True  # bảng chỉ nhận số do máy ghi, như grab_lai.quet
 	bc.insert(ignore_permissions=True)
@@ -76,7 +76,7 @@ def _mon():
 	la("ngày Thiếu báo cáo không tính", doc(), {})
 
 
-@ca("v1039 lương thuê ngoài: hoá đơn ghi sổ tháng này cho tháng trước vào đúng tháng trước, đúng tiền trước thuế trên Nợ chi phí; dòng đã vào 6421 không đếm hai lần")
+@ca("v1046 lương thuê ngoài: hoá đơn ghi sổ tháng này cho tháng trước vào đúng tháng trước, đúng tiền trước thuế trên Nợ chi phí; dòng đã vào 6421 không đếm hai lần")
 def _luong():
 	cty = cong_ty()
 	hom = getdate(today())
@@ -90,7 +90,7 @@ def _luong():
 	k0, n0 = tc.ky_lai_lo(truoc, hom), tc.ky_lai_lo(nay, hom)
 	hd = frappe.new_doc("Purchase Invoice")
 	hd.update({"company": cty, "supplier": ncc.name, "posting_date": today(), "set_posting_time": 1,
-		"bill_no": "KT1039-" + frappe.generate_hash(length=6), "bill_date": today()})
+		"bill_no": "KT1046-" + frappe.generate_hash(length=6), "bill_date": today()})
 	mo_ta = "Phí dịch vụ nhân sự T%s/%s" % (truoc[5:7], truoc[:4])
 	mon = _mon_dich_vu()
 	hd.append("items", {"item_code": mon, "qty": 1, "rate": 700000, "expense_account": mua_ngoai, "description": mo_ta})
@@ -118,7 +118,7 @@ def _luong():
 		la("huỷ thì hết", tc._luong_ncc(truoc, chi_hd=[hd.name]), 0)
 
 
-@ca("v1039 nợ thấu chi theo sổ cái: chi từ 11213 thành nợ, chuyển phần âm sang 3411 vẫn là nợ và không đếm thêm khoản chi, trả bằng tài khoản chính thì giảm; vay khác trên 3411 không dính")
+@ca("v1046 nợ thấu chi theo sổ cái: chi từ 11213 thành nợ, chuyển phần âm sang 3411 vẫn là nợ và không đếm thêm khoản chi, trả bằng tài khoản chính thì giảm; vay khác trên 3411 không dính")
 def _thau_chi():
 	cty = cong_ty()
 	hom = getdate(today())

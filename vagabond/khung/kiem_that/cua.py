@@ -138,6 +138,9 @@ from vagabond.khung.kiem_that import thu_phantom_303  # noqa: F401,E402
 
 from vagabond.khung.kiem_that import thu_tai_khoan_btp_307  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_ttnb_317  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_anh_chung_1037  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_ttnb_may_1040  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_tu_doi_1041  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_xuat_phuc_vu_ban_507  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_kho_dich_512  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_bang_sang_351  # noqa: F401,E402
@@ -310,5 +313,5 @@ from vagabond.khung.kiem_that import thu_bao_bi_sx_1015  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_thue_ky_hieu_1020  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_chuc_danh_997  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_may_lam_thay_1035  # noqa: F401,E402
-# v1039 Bốn số lãi: hoá đơn bán, công thức, hoá đơn lương, sổ cái thấu chi thật.
-from vagabond.khung.kiem_that import thu_bon_so_lai_1039  # noqa: F401,E402
+# v1046 Bốn số lãi: hoá đơn bán, công thức, hoá đơn lương, sổ cái thấu chi thật.
+from vagabond.khung.kiem_that import thu_bon_so_lai_1046  # noqa: F401,E402

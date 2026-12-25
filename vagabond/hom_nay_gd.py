@@ -134,7 +134,7 @@ def tong_hop():
 	# #793 Sức khoẻ hệ thống: đọc bảng sự cố máy kiểm nền đã ghi; đọc hỏng thì None (màn ghi
 	# "chưa đọc được", không tô xanh).
 	ok_sk, sk = _im_lang(suc_khoe.cho_man)
-	# v1039 Bốn số lãi: máy tính sẵn mỗi sáng, đây chỉ đọc kết quả theo quyền người xem.
+	# v1046 Bốn số lãi: máy tính sẵn mỗi sáng, đây chỉ đọc kết quả theo quyền người xem.
 	ok_bs, bs = _im_lang(bon_so_lai.cho_man)
 	return {"dau": T.dau_trang(cho, bp, vc), "cho_anh": cho, "bo_phan": bp,
 		"chi_phi_ai": ai if ok else None, "suc_khoe": sk if ok_sk else None, "bon_so": bs if ok_bs else None,

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1039 Bốn số lãi trên màn Hôm nay của giám đốc: phần chạm Frappe. Chỉ ĐỌC sổ.
+"""v1046 Bốn số lãi trên màn Hôm nay của giám đốc: phần chạm Frappe. Chỉ ĐỌC sổ.
 
 Máy tính lại mỗi sáng 05:10 rồi giữ trong bộ nhớ đệm, để màn mở ngay. Đệm trống (vừa cập nhật
 hệ thống) hoặc cũ quá một ngày thì lần mở màn xếp một lượt tính nền. Kết quả có số tiền nên không

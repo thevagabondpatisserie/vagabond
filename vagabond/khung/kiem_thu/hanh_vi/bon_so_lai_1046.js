@@ -1,9 +1,9 @@
-/* Ca kiểm HÀNH VI v1039: khối Bốn số lãi trên màn Hôm nay của giám đốc.
+/* Ca kiểm HÀNH VI v1046: khối Bốn số lãi trên màn Hôm nay của giám đốc.
  *
  * NẠP THẬT 01-khung-app.js, 87-cham-cong.js, 58-crm.js vào DOM giả, mở màn qua scrHomNayGd rồi BẤM.
  * Dữ liệu bịa.
  *
- * Chạy:  node vagabond/khung/kiem_thu/hanh_vi/bon_so_lai_1039.js
+ * Chạy:  node vagabond/khung/kiem_thu/hanh_vi/bon_so_lai_1046.js
  */
 'use strict';
 
@@ -83,7 +83,7 @@ async function mo(bon) {
 }
 
 (async function () {
-  console.log('v1039 hành vi: khối Bốn số lãi');
+  console.log('v1046 hành vi: khối Bốn số lãi');
   var a = await mo(BON), dong = a.tl.querySelectorAll('[data-hngdso]');
   la('đủ dòng máy chủ trả, đúng thứ tự', dong.map(function (d) { return d.getAttribute('data-hngdso'); }), ['mon', 'kenh', 'tien']);
   la('nằm sau Anh cần quyết, trước Sức khoẻ hệ thống', [a.html.indexOf('Anh cần quyết') < a.html.indexOf('Bốn số lãi'), a.html.indexOf('Bốn số lãi') < a.html.indexOf('Sức khoẻ hệ thống')], [true, true]);

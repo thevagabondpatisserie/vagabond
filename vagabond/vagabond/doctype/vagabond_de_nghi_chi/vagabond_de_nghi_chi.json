@@ -19,6 +19,8 @@
   "thuoc_tam_ung",
   "ngay_can_tt",
   "dien_giai",
+  "ngay_su_kien",
+  "thang_luong",
   "cb1",
   "trang_thai",
   "nguoi_tao",
@@ -62,7 +64,8 @@
   "huy_luc",
   "ly_do_huy",
   "yeu_cau_phat_sinh",
-  "quy_tac_317"
+  "quy_tac_317",
+  "may_doc"
  ],
  "fields": [
   {
@@ -83,7 +86,7 @@
    "fieldname": "loai_nghiep_vu",
    "fieldtype": "Select",
    "label": "Loại nghiệp vụ",
-   "options": "Chi phí\nTạm ứng\nHoàn ứng\nDuyệt chi trước",
+   "options": "Chi phí\nTạm ứng\nHoàn ứng\nDuyệt chi trước\nThưởng nhân viên",
    "default": "Chi phí",
    "reqd": 1,
    "in_standard_filter": 1,
@@ -120,6 +123,21 @@
    "label": "Diễn giải thêm"
   },
   {
+   "fieldname": "ngay_su_kien",
+   "fieldtype": "Date",
+   "label": "Ngày sự kiện",
+   "depends_on": "eval:doc.loai_nghiep_vu=='Thưởng nhân viên'"
+  },
+  {
+   "fieldname": "thang_luong",
+   "fieldtype": "Data",
+   "label": "Cộng vào lương tháng",
+   "read_only": 1,
+   "no_copy": 1,
+   "search_index": 1,
+   "depends_on": "eval:doc.loai_nghiep_vu=='Thưởng nhân viên'"
+  },
+  {
    "fieldname": "cb1",
    "fieldtype": "Column Break"
   },
@@ -127,7 +145,7 @@
    "fieldname": "trang_thai",
    "fieldtype": "Select",
    "label": "Trạng thái",
-   "options": "Nhap\nCho duyet\nCho giam doc\nCho ke toan\nHoan tat\nDa chi\nBi tra lai\nDa huy",
+   "options": "Nhap\nCho duyet\nCho giam doc\nCho ke toan\nHoan tat\nDa chi\nBi tra lai\nDa huy\nVao luong",
    "default": "Nhap",
    "read_only": 1,
    "in_list_view": 1,
@@ -432,11 +450,19 @@
    "read_only": 1,
    "hidden": 1,
    "default": "0"
+  },
+  {
+   "fieldname": "may_doc",
+   "fieldtype": "Long Text",
+   "label": "Máy đọc chứng từ (JSON)",
+   "read_only": 1,
+   "hidden": 1,
+   "no_copy": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-16 15:40:00.000000",
+ "modified": "2026-12-25 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond De Nghi Chi",

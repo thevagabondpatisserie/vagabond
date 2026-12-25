@@ -48,7 +48,7 @@ async function moTrangChu(t) {
   await t.waitForSelector('[data-nhom="HNGD"]');
   await t.waitForTimeout(1200);
 }
-/* v1039 khối Bốn số lãi: số bịa. */
+/* v1046 khối Bốn số lãi: số bịa. */
 function so(ma, ten, m, chip, mau, s, canh, thanh, ghi) { return { ma: ma, ten: ten, mo: m, chip: chip, mau: mau, so: s, canh: canh, thanh: thanh, ghi: ghi }; }
 var BON = { dang_tinh: 0, luc: '2026-12-15 05:10', ds: [
   so('mon', 'Lãi theo món', 'GVT', 'Tin được 93%', 'g', '70,2%', 'còn lại sau tiền nguyên liệu', [], 'Cần xem: Bánh kem Mẫu A hương vani hộp lớn lãi 48% vì 3 đơn lớn (120 trên 210 cái) bán dưới giá thường. 24 món chưa có giá vốn, chưa tính vào số này.'),
@@ -60,6 +60,6 @@ module.exports = [
   { ten: 'v822-trang-chu-o', cho: '.gwrap', mo: moTrangChu, du_lieu: {} },
   { ten: 'v822-hom-nay-gd', cho: '.gwrap', mo: mo(2600), du_lieu: { 'vagabond.hom_nay_gd.tong_hop': kq(AI, 1) } },
   { ten: 'v822-cham-tran-khong-viec', cho: '.gwrap', mo: mo(2200), du_lieu: { 'vagabond.hom_nay_gd.tong_hop': kq(AI_CHAM, 0) } },
-  { ten: 'v1039-bon-so-lai', cho: '.gwrap', mo: mo(2600), du_lieu: { 'vagabond.hom_nay_gd.tong_hop': them(kq(AI, 1), BON) } },
-  { ten: 'v1039-dang-tinh', cho: '.gwrap', mo: mo(2200), du_lieu: { 'vagabond.hom_nay_gd.tong_hop': them(kq(AI, 0), { dang_tinh: 1, luc: '', ds: [] }) } }
+  { ten: 'v1046-bon-so-lai', cho: '.gwrap', mo: mo(2600), du_lieu: { 'vagabond.hom_nay_gd.tong_hop': them(kq(AI, 1), BON) } },
+  { ten: 'v1046-dang-tinh', cho: '.gwrap', mo: mo(2200), du_lieu: { 'vagabond.hom_nay_gd.tong_hop': them(kq(AI, 0), { dang_tinh: 1, luc: '', ds: [] }) } }
 ];

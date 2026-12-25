@@ -1,4 +1,4 @@
-"""Ca kiểm v1039: Bốn số lãi trên màn Hôm nay của giám đốc (anh Việt chọn cả bốn số 25/12/2026).
+"""Ca kiểm v1046: Bốn số lãi trên màn Hôm nay của giám đốc (anh Việt chọn cả bốn số 25/12/2026).
 
 Dữ liệu trong ca là dữ liệu giả.
 """
@@ -22,7 +22,7 @@ def _d(ma, sl, tien, nguon="Tại chỗ", hd="HD-1", ten=None):
 	return {"ma": ma, "ten": ten or "Bánh " + ma, "sl": sl, "tien": tien, "nguon": nguon, "hd": hd}
 
 
-@ca("v1039 giá vốn: công thức thiếu giá một nguyên liệu, vòng hay số ra 0 thì bỏ (không tính non ra lãi đẹp giả); chỉ thiếu giá nước máy thì vẫn nhận")
+@ca("v1046 giá vốn: công thức thiếu giá một nguyên liệu, vòng hay số ra 0 thì bỏ (không tính non ra lãi đẹp giả); chỉ thiếu giá nước máy thì vẫn nhận")
 def _gia_von():
 	o = lambda gia, thieu=(), vong=False, loi=False: {"gia": gia, "thieu": set(thieu), "vong": vong, "so_ra_loi": loi}
 	ket = {"b1": o(30), "b2": o(5, ["BOT"]), "b3": o(8, ["NUOC"]), "b4": o(9, vong=True), "b5": o(9, loi=True), "b6": o(0)}
@@ -31,7 +31,7 @@ def _gia_von():
 	la("nước không được miễn thì C cũng bỏ", T.gia_von_ma(ket, bom), {"A": 30.0})
 
 
-@ca("v1039 lãi theo món: lãi chỉ tính trên phần đã có giá vốn, độ phủ nói thật phần còn thiếu, màu chip đúng mức")
+@ca("v1046 lãi theo món: lãi chỉ tính trên phần đã có giá vốn, độ phủ nói thật phần còn thiếu, màu chip đúng mức")
 def _mon():
 	gia = {"A": 30.0}
 	x = T.the_mon([_d("A", 10, 1000), _d("Z", 1, 40)], gia)
@@ -44,7 +44,7 @@ def _mon():
 	la("làm tròn xuống: 99,9% không ghi 100%", T.the_mon([_d("A", 10, 999), _d("Z", 1, 1)], gia)["chip"], "Tin được 99%")
 
 
-@ca("v1039 món cần xem: chọn món hụt nhiều tiền nhất, nêu đơn lớn bán dưới giá thường; món bán ít thì không nêu")
+@ca("v1046 món cần xem: chọn món hụt nhiều tiền nhất, nêu đơn lớn bán dưới giá thường; món bán ít thì không nêu")
 def _can_xem():
 	gia = {"A": 20000.0, "B": 50000.0, "C": 90000.0}
 	dong = [_d("A", 100, 10000000, hd="H%d" % i) for i in range(5)]
@@ -59,7 +59,7 @@ def _can_xem():
 	la("thấp hơn 15 điểm thì nêu", T.mon_can_xem([_d("A", 1, 100000)], gia, 95.0)["ma"], "A")
 
 
-@ca("v1039 lãi theo kênh: sàn trừ phí và quảng cáo trên tiền trước thuế, thuế đọc từ hoá đơn; sàn chưa có báo cáo phí thì nêu tên, không vẽ lãi giả")
+@ca("v1046 lãi theo kênh: sàn trừ phí và quảng cáo trên tiền trước thuế, thuế đọc từ hoá đơn; sàn chưa có báo cáo phí thì nêu tên, không vẽ lãi giả")
 def _kenh():
 	gia = {"A": 30.0}
 	dong = [_d("A", 10, 1000), _d("A", 10, 1000, "QR tại bàn"), _d("A", 10, 1000, "Pancake"), _d("A", 10, 1000, "GrabFood"), _d("A", 10, 1000, "BeFood"),
@@ -73,7 +73,7 @@ def _kenh():
 	la("tên kênh cũ có đuôi điểm bán", [T.ten_kenh(n) for n in ("Tại chỗ - Mẫu", "Mang về", "", None, "Khách sỉ")], ["Tại quầy", "Tại quầy", "Kênh khác", "Kênh khác", "Khách sỉ"])
 
 
-@ca("v1039 lãi theo kênh (Codex #1014): kênh mới có ít giá vốn thì nêu tên, không xếp chung với kênh đủ; kênh đủ một phần thì ghi rõ phủ bao nhiêu")
+@ca("v1046 lãi theo kênh (Codex #1014): kênh mới có ít giá vốn thì nêu tên, không xếp chung với kênh đủ; kênh đủ một phần thì ghi rõ phủ bao nhiêu")
 def _kenh_phu():
 	gia = {"A": 10.0}
 	dong = [_d("A", 1, 100), _d("X", 1, 9900), _d("A", 10, 1000, "Pancake"), _d("A", 85, 8500, "Khách sỉ"), _d("X", 1, 1500, "Khách sỉ"),
@@ -87,7 +87,7 @@ def _kenh_phu():
 	la("đủ 90% thì không nhắc", "một phần" in T.the_kenh([_d("A", 9, 900), _d("X", 1, 100)], gia, {})["ghi"], False)
 
 
-@ca("v1039 phí sàn (Codex #1014 vòng 2): báo cáo phí mới có một phần kỳ thì không đem tỉ lệ đó trừ cho cả 28 ngày")
+@ca("v1046 phí sàn (Codex #1014 vòng 2): báo cáo phí mới có một phần kỳ thì không đem tỉ lệ đó trừ cho cả 28 ngày")
 def _phi_phu():
 	gia = {"A": 10.0}
 	dong = [_d("A", 100, 10000, "GrabFood"), _d("A", 100, 10000)]
@@ -97,7 +97,7 @@ def _phi_phu():
 	la("có 96%: không nhắc", ("GrabFood" in k(96)["ghi"], len(k(96)["thanh"])), (False, 2))
 
 
-@ca("v1039 độ phủ báo cáo phí: đủ ngày mà thiếu tiền, hay đủ tiền mà thiếu ngày, đều lấy số thấp hơn")
+@ca("v1046 độ phủ báo cáo phí: đủ ngày mà thiếu tiền, hay đủ tiền mà thiếu ngày, đều lấy số thấp hơn")
 def _do_phu_phi():
 	hd = {"2099-02-01": 1000.0, "2099-02-02": 3000.0}
 	la("đủ cả", T.phu_phi(hd, {"2099-02-01": 1100.0, "2099-02-02": 3000.0}), 100.0)
@@ -107,7 +107,7 @@ def _do_phu_phi():
 	la("chưa có hoá đơn", T.phu_phi({}, {"2099-02-01": 10.0}), 0.0)
 
 
-@ca("v1039 kỳ lương trên hoá đơn: đọc T11/2099, tháng 11 năm 2099; không ghi thì là tháng liền trước, kể cả tháng 1 lùi về tháng 12")
+@ca("v1046 kỳ lương trên hoá đơn: đọc T11/2099, tháng 11 năm 2099; không ghi thì là tháng liền trước, kể cả tháng 1 lùi về tháng 12")
 def _ky():
 	for chu, ngay, mong in (("Phí nhân sự T11/2099", "2099-12-08", "2099-11"), ("lương tháng 9 năm 2099", "2099-12-08", "2099-09"),
 			("<div>Tháng 12-2099</div>", datetime.date(2099, 12, 31), "2099-12"), ("", "2099-12-08", "2099-11"), (None, "2100-01-05", "2099-12"),
@@ -115,7 +115,7 @@ def _ky():
 		la(str(chu), T.ky_luong(chu, ngay), mong)
 
 
-@ca("v1039 lương trên doanh thu: lấy tháng mới nhất đã có hoá đơn lương, tháng chưa về thì nói chưa về chứ không lấy khoản lẻ làm lương cả tháng")
+@ca("v1046 lương trên doanh thu: lấy tháng mới nhất đã có hoá đơn lương, tháng chưa về thì nói chưa về chứ không lấy khoản lẻ làm lương cả tháng")
 def _luong():
 	t = lambda th, luong, ncc, dt=2000e6: {"thang": th, "luong": luong, "ncc": ncc, "doanh_thu": dt}
 	x = T.the_luong([t("2099-11", 600e6, 600e6), t("2099-10", 500e6, 500e6), t("2099-09", 0, 0)])
@@ -127,7 +127,7 @@ def _luong():
 	la("chưa có gì", T.the_luong([t("2099-11", 0, 0)])["mau"], "x")
 
 
-@ca("v1039 tiền còn đủ chi: chia mức chi tuần, trừ nợ thấu chi, chưa chốt đủ số dư thì ghi Chưa chắc dù con số đẹp")
+@ca("v1046 tiền còn đủ chi: chia mức chi tuần, trừ nợ thấu chi, chưa chốt đủ số dư thì ghi Chưa chắc dù con số đẹp")
 def _tien():
 	o = lambda **k: dict({"tien": 1000e6, "chi": 400e6, "so_ngay": 28, "no": 0, "chua_chot": 0, "loi": 0}, **k)
 	la("10 tuần", (lambda x: (x["so"], x["mau"], x["chip"]))(T.the_tien(o())), ("10,0 tuần", "g", "Ổn"))
@@ -143,7 +143,7 @@ def _tien():
 	la("viết gọn", [T.gon(v) for v in (631.1e6, 1823.5e6, 999.7e6, 2e9)], ["631 triệu", "1,82 tỷ", "1 tỷ", "2 tỷ"])
 
 
-@ca("v1039 prime cost cộng lương thuê ngoài, lãi không đổi; tháng chưa có lương thì để trống thay vì lấy food cost")
+@ca("v1046 prime cost cộng lương thuê ngoài, lãi không đổi; tháng chưa có lương thì để trống thay vì lấy food cost")
 def _prime():
 	ky = {"doanh_thu_thuan": 1000.0, "gia_von": 250.0, "nhan_vien": 50.0, "prime_cost": 30.0, "lai_rong": 100.0}
 	x = tc.them_luong_ncc(ky, 300)
@@ -151,7 +151,7 @@ def _prime():
 	la("chưa có lương", tc.them_luong_ncc(dict(ky, nhan_vien=0.0), 0)["prime_cost"], None)
 
 
-@ca("v1039 28 ngày đã trọn tới hết hôm qua, qua tháng 2 và đầu năm")
+@ca("v1046 28 ngày đã trọn tới hết hôm qua, qua tháng 2 và đầu năm")
 def _khoang():
 	with um.patch.object(B, "getdate", lambda x: datetime.date.fromisoformat(str(x)[:10])):
 		la("01/03", [str(x) for x in B.khoang("2099-03-01")], ["2099-02-01", "2099-02-28"])
@@ -178,7 +178,7 @@ def _xem(gt, vai, tai_chinh, nay="2099-01-02 07:00:00"):
 		return B.cho_man(), xep
 
 
-@ca("v1039 quyền: người không được xem Tài chính không nhận số lương, số tiền từ máy chủ; không quyền nào thì không có khối")
+@ca("v1046 quyền: người không được xem Tài chính không nhận số lương, số tiền từ máy chủ; không quyền nào thì không có khối")
 def _quyen():
 	gt = {"luc": "2099-01-02 05:10", "ds": [T.chua_doc(m) for m in ("mon", "kenh", "luong", "tien")]}
 	ma = lambda k: [d["ma"] for d in k["ds"]]
@@ -188,7 +188,7 @@ def _quyen():
 	la("không quyền nào", _xem(gt, ["Sales User"], False), (None, []))
 
 
-@ca("v1039 đệm: có số mới thì không tính lại; đệm trống thì xếp một lượt và báo đang tính; số quá một ngày vẫn hiện kèm giờ tính và xếp lượt mới")
+@ca("v1046 đệm: có số mới thì không tính lại; đệm trống thì xếp một lượt và báo đang tính; số quá một ngày vẫn hiện kèm giờ tính và xếp lượt mới")
 def _dem():
 	gt = {"luc": "2099-01-02 05:10", "ds": []}
 	la("mới: không xếp việc", len(_xem(gt, ["Giám đốc"], True)[1]), 0)
@@ -198,7 +198,7 @@ def _dem():
 	la("cũ", (kq["dang_tinh"], kq["luc"], len(xep)), (0, "2099-01-02 05:10", 1))
 
 
-@ca("v1039 một số tính hỏng thì chỉ số đó ghi Chưa đọc được, ba số kia vẫn ra")
+@ca("v1046 một số tính hỏng thì chỉ số đó ghi Chưa đọc được, ba số kia vẫn ra")
 def _hong():
 	def no(*a, **k):
 		raise RuntimeError("hỏng")
@@ -210,7 +210,7 @@ def _hong():
 	la("thứ tự và trạng thái", [(d["ma"], d["chip"]) for d in ds], [("mon", "Tin được 100%"), ("kenh", "Chưa đọc được"), ("luong", "Chưa có số"), ("tien", "Chưa đọc được")])
 
 
-@ca("v1039 tài khoản thấu chi để riêng: số dư âm của nó không cộng vào tiền rồi trừ nợ thêm lần nữa")
+@ca("v1046 tài khoản thấu chi để riêng: số dư âm của nó không cộng vào tiền rồi trừ nợ thêm lần nữa")
 def _thau_chi():
 	chinh = {"bank_account": "TK CHINH", "loai": tc.LOAI_NH, "so_du": 900.0}
 	dong = [chinh, {"bank_account": "TK THAU CHI", "loai": tc.LOAI_NH, "so_du": -500.0}, {"loai": tc.LOAI_TM, "so_du": None}]
@@ -228,7 +228,7 @@ def _tien_khi(dong, no_rong):
 	return x["tien"], x["no"], x["chi"], x["chua_chot"]
 
 
-@ca("v1039 không chữ nào có dấu gạch dài, chip không quá 16 ký tự, mỗi số mở đúng một màn đã có")
+@ca("v1046 không chữ nào có dấu gạch dài, chip không quá 16 ký tự, mỗi số mở đúng một màn đã có")
 def _chu():
 	import re
 	s = (GOC / "vagabond/public/js/bep/02-trang-chu.js").read_text(encoding="utf-8")
@@ -238,7 +238,7 @@ def _chu():
 	dung("chip gọn", all(len(d["chip"]) <= 16 for d in ds))
 
 
-@ca("v1039 khối Bốn số lãi trên màn thật (hanh_vi/bon_so_lai_1039.js)")
+@ca("v1046 khối Bốn số lãi trên màn thật (hanh_vi/bon_so_lai_1046.js)")
 def _hanh_vi():
-	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/bon_so_lai_1039.js"], cwd=GOC, capture_output=True, text=True, timeout=120)
+	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/bon_so_lai_1046.js"], cwd=GOC, capture_output=True, text=True, timeout=120)
 	dung("ca hành vi đạt: " + (r.stdout + r.stderr)[-900:], r.returncode == 0)

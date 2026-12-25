@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1039 Bốn số lãi trên màn Hôm nay của giám đốc: phần THUẦN.
+"""v1046 Bốn số lãi trên màn Hôm nay của giám đốc: phần THUẦN.
 
 Anh Việt 25/12/2026 chọn "Làm cả bốn số": lãi theo món, lãi theo kênh, lương trên doanh thu,
 tiền còn đủ chi mấy tuần. Số nào chưa chắc thì chip và dòng ghi nói rõ còn thiếu gì, không giấu.

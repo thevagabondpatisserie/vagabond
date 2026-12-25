@@ -1778,7 +1778,7 @@ function hngdNgay() {
   var t = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'], d = new Date();
   return t[d.getDay()] + ' ' + ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2);
 }
-/* v1039 Bốn số lãi (anh Việt chọn cả bốn số 25/12/2026). Máy chủ: vagabond.bon_so_lai.cho_man, tính
+/* v1046 Bốn số lãi (anh Việt chọn cả bốn số 25/12/2026). Máy chủ: vagabond.bon_so_lai.cho_man, tính
    sẵn mỗi sáng, lọc theo quyền từng màn. Không phải màn mới: bấm một số là mở màn chi tiết đã có. */
 function hngdBonSo(b) {
   if (!b) return '';
