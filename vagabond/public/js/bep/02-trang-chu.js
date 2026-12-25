@@ -260,7 +260,7 @@ async function tcDungHtml(can) {
       /* v745 (anh Việt 08/12/2026): mọi đơn theo ngày nhận và điểm bán, ngay dưới Chat tư vấn khách. */
       (coQuyenSdd() ? card('📒', 'Quản lý đơn hàng đặt trước', 'Mọi đơn theo ngày nhận và điểm bán: chat, web, Pancake, thiết kế riêng, sỉ', 0, 'QLDT') : '') +
       /* v930 (anh Việt chọn A 21/12/2026): đơn event, tea break lên trên app có chi tiết gói, thôi Pancake. */
-      ((isSales() || hasRole('Giám đốc')) ? card('🎉', 'Đơn event', 'Tea break, event, bánh thiết kế riêng: món trong gói, khách đổi lưu bản mới', 0, 'EVT') : '') +
+      ((isSales() || hasRole('Giám đốc')) ? card('🎉', 'Đơn event, bánh công ty', 'Tea break, event, bánh công ty, bánh sỉ làm riêng (cắt nhỏ, đổi cỡ, in logo): món trong gói, khách đổi lưu bản mới', 0, 'EVT') : '') +
       (isSales() ? card('🎁', 'Tặng quà khách VIP', 'Danh sách tặng theo đợt, liên hệ khách, lên đơn tặng', 0, 'TQV') : '') +
         card('🔐', 'Mã OTP quản lý', 'Cấp mã cho nhân viên sửa hoặc xoá hoá đơn', 0, 'OTP') +
       /* v638: mã QR dán bàn để khách tự gọi món (66-goi-mon-tai-ban.js). */
@@ -2033,7 +2033,7 @@ function vclIcon(l) {
     kiem_ke: '🧮', sai_kho: '⚠️', ycmh: '🛒', de_nghi_chi: '🧾', hoan_tien: '💸',
     ho_so_tt: '🏦', don_mua: '⚠️', tang_qua: '🎁',
     nop_quy: '💵', hang_tang: '🎁', doi_soat_duyet: '📨', goi_y: '📌',
-    ke_hoach_sx: '📋', ghi_nhan_sx: '✅', ycsx_thieu: '🎂', gom_mua: '🧺', du_chi: '📅', hoa_don_thu: '📧', de_xuat_ct: '📝', de_xuat_mon: '🆕', gia_hd_si: '🤝', bai_dang: '📣', brief: '🎨', ke_hoach_mkt: '🗓️', tim_khach_si: '📞', giam_gia_app: '🏷️', onboard: '🧑‍💼', ho_so_nv: '🪪', thu_viec: '⭐', yeu_cau_ns: '🗓️',
+    ke_hoach_sx: '📋', ghi_nhan_sx: '✅', ycsx_thieu: '🎂', gom_mua: '🧺', du_chi: '📅', hoa_don_thu: '📧', de_xuat_ct: '📝', de_xuat_mon: '🆕', gia_hd_si: '🤝', don_event: '🎉', bai_dang: '📣', brief: '🎨', ke_hoach_mkt: '🗓️', tim_khach_si: '📞', giam_gia_app: '🏷️', onboard: '🧑‍💼', ho_so_nv: '🪪', thu_viec: '⭐', yeu_cau_ns: '🗓️',
     lich_tuan: '📅', bao_tri: '🧊', tai_san: '📷', meta_tru_the: '🧾'
   }[l] || '';
 }
@@ -2112,6 +2112,8 @@ function vclMo(x) {
   if (l === 'de_xuat_ct') return dxMo(x.ma);
   if (l === 'de_xuat_mon') return dxmMo(x.ma);
   if (l === 'gia_hd_si') return go(scrGiaHdCho);
+  /* v1019: phần việc Thu mua, Kế toán, Marketing trên đơn event: mở thẳng đơn, khối Việc các bộ phận. */
+  if (l === 'don_event') return go(function () { return scrEvXem(x.ma); });
   /* v838: máy đang hỏng, quá hạn, sắp tới hạn vệ sinh: mở thẳng chi tiết máy. */
   if (l === 'bao_tri') return tbiMo(x.ma);
   /* v889: tài sản bàn giao: người được giao mở màn Nhận tài sản; Kế toán, giám đốc mở máy trả thiếu. */

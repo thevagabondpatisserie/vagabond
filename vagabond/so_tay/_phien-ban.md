@@ -12,6 +12,20 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1037
+- Lên đơn bánh công ty làm từ món có sẵn (cắt nhỏ, đổi cỡ, in logo)
+- Việc các bộ phận trên đơn event
+- Thu tiền đơn event bằng mọi cách trả
+- Ghi sổ tiền khách trả cho đơn event
+- Lên đơn event, tea break có chi tiết gói
+- Xem event sắp tới và khách đổi gì
+Mới: Ô Đơn event đổi tên Đơn event, bánh công ty. Bánh sỉ cắt nhỏ, đổi cỡ lên bằng Làm từ món có sẵn: chọn bánh gốc, cỡ, hộp; máy tính giá vốn, nguyên liệu. | Lên đơn bánh công ty làm từ món có sẵn (cắt nhỏ, đổi cỡ, in logo)
+Mới: Đơn event có khối Việc các bộ phận: Thu mua, Kế toán, Marketing, Bếp bấm xong phần mình ngay trên đơn, khách đổi phần nào thì mở lại phần đó. | Việc các bộ phận trên đơn event
+Mới: Đơn event thu tiền được bằng QR, tiền mặt, quẹt thẻ; khối Thanh toán hiện đã ghi sổ, chờ kế toán, còn phải thu. | Thu tiền đơn event bằng mọi cách trả
+Việc Sales / Quầy: Khách trả tiền đơn event thì bấm Ghi khách đã trả trên đơn, không nhắn nhóm Zalo. | Thu tiền đơn event bằng mọi cách trả
+Việc Kế toán / Thu mua: Mở Việc cần làm, dòng Đơn event: Thu mua bấm Đủ hàng; Kế toán bấm Đã kiểm và Ghi sổ phiếu thu. | Việc các bộ phận trên đơn event
+Việc Marketing: Đơn có in logo, thiệp thì bấm Giao brief thiết kế trên đơn. | Việc các bộ phận trên đơn event
+
 ## v1036
 - Tồn tối thiểu: hệ thống soạn sẵn hàng Kho tổng cần mua
 - Từ chối yêu cầu mua, trả lại món từ chối nhầm

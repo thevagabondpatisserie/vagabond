@@ -1123,6 +1123,7 @@ Mỗi đơn event Sales lên trên app hiện ở đây kèm từng món, số l
 **Lưu ý**
 - Chưa bấm Đồng ý đổi thì bếp làm theo bản đang có trên đơn.
 - Không đồng ý thì báo Sales để Sales nói lại với khách.
+- Đơn có món làm từ món có sẵn: chọn kho ở màn Xuất cho event, máy điền sẵn nguyên liệu theo công thức bánh gốc nhân cỡ và mỗi cái một hộp. Sửa số, bỏ dòng rồi xuất như thường.
 
 ## Xuất nguyên liệu cho đơn tiệc
 Từ khoá: đơn tiệc, tiệc, B2B, catering, teabreak, bánh thiết kế, bán sỉ, xuất nguyên liệu cho tiệc, xuất kho theo hợp đồng, giá vốn tiệc

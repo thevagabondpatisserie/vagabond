@@ -383,7 +383,27 @@ def chi_tiet_tiec(hop_dong=None):
 		"ghi_chu_bep": hd.get("ghi_chu_bep") or "",
 		"mon": [{"ma": r.item_code or "", "ten": r.ten or r.item_code or "", "sl": flt(r.sl),
 			"dvt": r.dvt or "", "ghi_chu": r.ghi_chu or ""} for r in (hd.get("mon_event") or [])],
+		# v1019: đơn có món làm từ món có sẵn, có hộp: máy điền sẵn dòng xuất theo công thức bánh gốc nhân cỡ.
+		"goi_y": _goi_y_xuat(hd),
 	}
+
+
+def _goi_y_xuat(hd):
+	"""Dòng Xuất cho event điền sẵn: nguyên liệu, hộp đơn event cần (don_event._nhu_cau), kèm tồn từng kho."""
+	if not hd.get("ma_event"):
+		return []
+	from vagabond import don_event, don_event_thuan
+
+	mon = don_event._mon_cua(hd)
+	if not don_event_thuan.can_thu_mua(mon):
+		return []
+	ds = don_event._nhu_cau(mon)
+	ton = {}
+	for b in frappe.get_all("Bin", filters={"item_code": ["in", [x["ma"] for x in ds] or [""]]},
+			fields=["item_code", "warehouse", "actual_qty"], limit_page_length=0):
+		ton.setdefault(b.item_code, {})[b.warehouse] = flt(b.actual_qty)
+	return [{"ma": x["ma"], "ten": x["ten"], "dvt": x["dvt"], "sl": x["can"], "ton_kho": ton.get(x["ma"], {})}
+		for x in ds]
 
 
 def _co_vai_xuat():
