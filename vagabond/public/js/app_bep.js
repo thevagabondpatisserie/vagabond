@@ -59676,14 +59676,21 @@ function evViecHtml(d) {
   }).join('');
   var html = '<div class="sec">Việc các bộ phận</div><div class="card" style="padding:0;overflow:hidden">' + dong +
     '<div style="padding:9px 14px;border-top:1px solid #f1f5f9;font-size:13px;color:#6b7280;line-height:1.5">Mỗi bộ phận thấy việc này trong Việc cần làm. Khách đổi phần nào thì máy mở lại việc của bộ phận đó.</div></div>';
-  if ((d.nhu_cau || []).length) {
-    html += '<div class="sec">Hộp và nguyên liệu đơn cần · máy tính theo công thức bánh gốc</div><div class="card" style="padding:0;overflow:hidden">' +
-      d.nhu_cau.map(function (x) {
-        return '<div style="display:flex;gap:10px;align-items:center;padding:8px 13px;border-top:1px solid #f1f5f9;min-height:52px' + (x.thieu ? ';background:#fef2f2' : '') + '">' +
-          anhMon(x.anh) + '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700">' + h(x.ten) + '</div>' +
-          '<div style="font-size:13px;color:' + (x.thieu ? '#b3261e' : '#4b5563') + '">' + (x.loai === 'hop' ? 'Hộp · ' : '') + 'tồn ' + evSo(x.ton) + ' ' + h(x.dvt) + (x.thieu ? ' · thiếu ' + evSo(Math.round((x.can - x.ton) * 1000) / 1000) : '') + '</div></div>' +
-          '<div style="font-size:15px;font-weight:700;white-space:nowrap">' + evSo(x.can) + ' <span style="font-size:13px;color:#4b5563">' + h(x.dvt) + '</span></div></div>';
-      }).join('') + '</div>';
+  var nc = d.nhu_cau || [];
+  if (nc.length) {
+    /* 2b.17 (Codex #1012): khối chỉ để đọc. Món thiếu lên trước, ba dòng đầu, còn lại bấm mới mở. */
+    var thieu = nc.filter(function (x) { return x.thieu; }), xep = thieu.concat(nc.filter(function (x) { return !x.thieu; }));
+    var dongNc = function (x) {
+      return '<div style="display:flex;gap:10px;align-items:center;padding:8px 13px;border-top:1px solid #f1f5f9;min-height:52px' + (x.thieu ? ';background:#fef2f2' : '') + '">' +
+        anhMon(x.anh) + '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700">' + h(x.ten) + '</div>' +
+        '<div style="font-size:13px;color:' + (x.thieu ? '#b3261e' : '#4b5563') + '">' + (x.loai === 'hop' ? 'Hộp · ' : '') + 'tồn ' + evSo(x.ton) + ' ' + h(x.dvt) + (x.thieu ? ' · thiếu ' + evSo(Math.round((x.can - x.ton) * 1000) / 1000) : '') + '</div></div>' +
+        '<div style="font-size:15px;font-weight:700;white-space:nowrap">' + evSo(x.can) + ' <span style="font-size:13px;color:#4b5563">' + h(x.dvt) + '</span></div></div>';
+    };
+    var sau = xep.slice(3), thieuSau = sau.filter(function (x) { return x.thieu; }).length;
+    html += '<div class="sec">Hộp và nguyên liệu đơn cần · ' + nc.length + ' món' + (thieu.length ? ', thiếu ' + thieu.length : ', đủ hàng') + '</div><div class="card" style="padding:0;overflow:hidden">' +
+      xep.slice(0, 3).map(dongNc).join('') +
+      (sau.length ? '<details data-evnc><summary style="min-height:44px;display:flex;align-items:center;padding:0 13px;border-top:1px solid #f1f5f9;font-size:14px;font-weight:600;color:#0B7C93;cursor:pointer;list-style:none">Xem thêm ' + sau.length + ' món' + (thieuSau ? ', ' + thieuSau + ' món thiếu' : '') + ' ▾</summary>' + sau.map(dongNc).join('') + '</details>' : '') +
+      '<div style="padding:9px 13px;border-top:1px solid #f1f5f9;font-size:13px;color:#6b7280">Máy tính theo công thức bánh gốc.</div></div>';
   }
   return html;
 }

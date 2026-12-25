@@ -189,5 +189,7 @@ def _hanh_vi():
 	la("khối thanh toán", k.get("tien"), {"con": True, "de_nghi": True, "ghi_tra": True, "ghi_so": False})
 	la("Ghi khách đã trả: khách khoá, không có TK Giám đốc, gửi mã đơn", k.get("nap"),
 		{"tieu_de": True, "gd": False, "don_event": "HDBH-2026-0001", "so_tien": 17000000})
+	la("khối nguyên liệu dài thì thu gọn: món thiếu lên đầu, không mất dòng nào (Codex #1012)", k.get("gon"),
+		{"hien": ["NLGIA28.", "NLGIA29.", "NLGIA0."], "tat_ca": 30, "dem": True, "nut": True, "it": True})
 	la("giao brief mang bản đơn lúc mở form", k.get("brief"), "ev:HDBH-2026-0001@3")
 	la("xuất cho event điền sẵn theo kho", k.get("xuat"), [["BOT-GIA", 2000, 1500], ["HOP-GIA", 12, 0]])

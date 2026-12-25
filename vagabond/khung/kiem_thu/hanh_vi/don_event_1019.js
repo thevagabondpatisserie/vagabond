@@ -132,6 +132,11 @@ process.on('unhandledRejection', function (e) { NO_NEN.push(String(e && e.messag
   a.chay('tcMoXuat')(XUAT);
   kq.xuat = a.chay('tcX.dong').map(x => [x.ma, x.sl, x.ton]);
   kq.brief = b.chay('evBriefSan')(DON).tu_viec;
+  /* Codex #1012: 30 nguyên liệu, hai món thiếu nằm cuối. Chỉ ba dòng hiện sẵn, món thiếu đứng đầu, còn lại sau nút Xem thêm. */
+  const NC = Array.from({ length: 30 }, (x, i) => ({ ma: 'NL-' + i, ten: 'NLGIA' + i + '.', can: 10, ton: i > 27 ? 1 : 20, dvt: 'g', thieu: i > 27 ? 1 : 0, loai: 'nvl', anh: '' }));
+  const vnc = b.chay('evViecHtml')(Object.assign({}, DON, { nhu_cau: NC })), tach = vnc.split('<details');
+  kq.gon = { hien: (tach[0].match(/NLGIA\d+\./g) || []), tat_ca: (vnc.match(/NLGIA\d+\./g) || []).length, dem: vnc.indexOf('30 món, thiếu 2') >= 0, nut: vnc.indexOf('Xem thêm 27 món') >= 0,
+    it: b.chay('evViecHtml')(DON).indexOf('<details') < 0 };
   kq.no_nen = NO_NEN;
   process.stdout.write(JSON.stringify(kq));
 })().catch(function (e) { process.stderr.write(String(e && e.stack || e)); process.exit(1); });
