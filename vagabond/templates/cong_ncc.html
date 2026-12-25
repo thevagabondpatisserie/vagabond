@@ -55,14 +55,15 @@ button:focus-visible{outline:2px solid var(--robin-chu);outline-offset:2px}
 /* v1060: thanh mục, đơn mua, thanh toán, lịch nghỉ, quà. */
 .dau.vao{height:auto;flex-wrap:wrap;gap:8px 12px;padding-top:14px;padding-bottom:14px}.muc{order:3;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px}.muc .chip{justify-content:center;margin:0}.muc .chip b{min-width:22px;height:22px;border-radius:11px;padding:0 6px;background:var(--muc);color:#fff;font-size:13px;line-height:22px}
 .tk{margin-left:auto;display:flex;align-items:center;gap:16px;min-width:0}.tk span{display:none;font-size:14px;color:var(--c2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lienk{white-space:nowrap}
-.x{color:var(--c3)}.dh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;text-align:left;padding:14px 0;border-top:1px solid var(--ke)}.dh:first-child{border:0}.dh>*{min-width:0}.dh small{display:block;font-size:13px;color:var(--c3);overflow-wrap:anywhere}.dh b{font-weight:600}.dh .tt{font-size:14px}.dh .p{text-align:right;white-space:nowrap}.dh .rong{grid-column:1/3}.dhd{display:none}
+.x{color:var(--c3)}.dh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;text-align:left;padding:14px 0;border-top:1px solid var(--ke)}.dh:first-child,.dhd+.dh{border-top:0}.dh>*{min-width:0}.dh small{display:block;font-size:13px;color:var(--c3);overflow-wrap:anywhere}.dh b{font-weight:600}.dh .tt{font-size:14px}.dh .p{text-align:right;white-space:nowrap}.dh .rong{grid-column:1/3}.dhd{display:none}
 .qua{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap}.qua p{flex:1 1 260px}.qua .ma{font:800 28px/1.1 Doto,BVP;overflow-wrap:anywhere}.qua .vien{width:auto;margin:0;min-height:44px}
 .mon{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--ke)}.mon label{margin:0;overflow-wrap:anywhere}.mon .nhap{margin:0;min-height:48px}
 .ve{display:inline-flex;align-items:center;margin-top:10px}.doi3{display:grid;gap:0 16px}
 @media(min-width:760px){.doi3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:1000px){.dau.vao{flex-wrap:nowrap;height:72px;padding:0;gap:20px}.muc{order:0;width:auto;display:flex;margin-left:8px}
-.dhd,.dh{display:grid;grid-template-columns:96px minmax(0,1fr) 110px 140px 220px;gap:4px 16px;align-items:center}.dh{padding:12px 8px;margin:0 -8px;width:calc(100% + 16px);border-radius:12px}.dh .rong{grid-column:auto}.dhd{padding:14px 0 8px;font-size:14px;color:var(--c2);border-bottom:1px solid var(--ke)}.dhd+.dh{border-top:0}.dhd .p{text-align:right}.dh .gon{display:none}.hdt .dh,.hdt .dhd{grid-template-columns:96px minmax(0,1fr) 130px 130px 130px 150px}}
+.dhd,.dh{display:grid;grid-template-columns:96px minmax(0,1fr) 110px 140px 220px;gap:4px 16px;align-items:center}.dh{padding:12px 0}.dh .rong{grid-column:auto}.dhd{padding:14px 0 8px;font-size:14px;color:var(--c2);border-bottom:1px solid var(--ke)}.dhd .p{text-align:right}.dh .gon{display:none}.hdt .dh,.hdt .dhd{grid-template-columns:96px minmax(0,1fr) 130px 130px 130px 150px}}
 @media(max-width:999px){.dh .rongm{display:none}}
+@media(max-width:760px){.thanh .chips.loc{flex-wrap:nowrap;overflow-x:auto;margin:0 -18px;padding:0 18px;scrollbar-width:none}.thanh .loc .chip{flex:none}.thanh .nhap{margin-top:10px}.qua{gap:12px}.qua p{flex-basis:100%}.qua .ma{font-size:22px;flex:1}}
 @media(min-width:1240px){.tk span{display:block;max-width:220px}}
 @media(hover:hover){button.dh:hover{background:rgba(255,255,255,.8)}}
 @media(prefers-reduced-motion:no-preference){.song i{animation:tho 2.6s ease-in-out infinite}@keyframes tho{50%{box-shadow:0 0 0 8px rgba(79,219,242,.08)}}}
@@ -343,7 +344,7 @@ function veMuc() {
   else { var d = S.don && dl.ds.filter(function (x) { return x.name === S.don; })[0]; than = d ? donHtml(d) : dsDonHtml(dl); }
   if (S.muc === 'tien' && dl) ben = (dl.tong.length ? dl.tong : [{ tien_te: 'VND', con: 0 }]).map(function (o) { return '<div class="con"><span>' + (+o.con < 0 ? 'The Vagabond đã trả trước' : 'The Vagabond còn phải trả') + '</span><b>' + tienH(Math.abs(o.con), o.tien_te) + '</b></div>'; }).join('');
   goc.innerHTML = '<main class="khung">' + dauMuc() + (S.don && S.muc === 'don' && dl ? '' : '<section class="dem ngang"><div class="tinh"></div><div><p class="song"><i></i><span>' + (dl && dl.luc ? 'Cập nhật từ sổ lúc ' + h(dl.luc.slice(11)) : 'Bên mua: ' + h(S.t.cong_ty)) + '</span></p><h1 style="margin-top:12px">Cổng nhà cung cấp</h1><h2>' + h(S.t.ten) + '</h2></div><div>' + ben + '</div></section>') +
-    baoHtml() + (S.don ? '' : quaHtml()) + than + '<p class="nhe" style="margin:20px 6px 0">Có thắc mắc, xin nhắn bộ phận Thu mua của The Vagabond.</p></main>';
+    baoHtml() + (S.muc === 'don' && !S.don ? quaHtml() : '') + than + '<p class="nhe" style="margin:20px 6px 0">Có thắc mắc, xin nhắn bộ phận Thu mua của The Vagabond.</p></main>';
   veDsMuc();
 }
 function thanhLoc(ds, dang, nhan) {
