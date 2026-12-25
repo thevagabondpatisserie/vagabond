@@ -773,7 +773,7 @@ Nút [[Chấm công]] lớn ở đầu phân hệ Nhân sự.
 - Từ v720: bấm [[Vào ca]] là máy ảnh mở ngay; chụp xong hệ thống mới lấy vị trí, chờ tối đa 10 giây rồi gửi. Lỡ đóng máy ảnh thì có câu "Chưa chụp ảnh", bấm lại là mở lại.
 - Chip Đúng vị trí màu xám là chưa đo, hệ thống đo lúc bấm.
 - Bấm lại trong 1 phút sau lượt vừa ghi thì hệ thống không ghi thêm. Từ v720 màn nói rõ, ví dụ "Vừa chấm Vào ca lúc 15:10. Chưa chấm Ra ca: đợi 40 giây rồi bấm lại."
-- Quên chấm thì màn Chấm công hỏi giờ ở đầu màn, xem mục "Làm thêm, nghỉ giữa ca, quên bấm: màn Chấm công hỏi một câu".
+- Quên bấm thì không chọn lại giờ được. Ca thiếu giờ đến hoặc giờ về không có công, đầu màn Chấm công báo ca đó.
 
 ## Làm thêm, nghỉ giữa ca, quên bấm: màn Chấm công hỏi một câu
 Từ khoá: làm thêm, ở lại trễ, ra ca rồi vào lại, vào lại, nghỉ giữa ca, ăn trưa, bấm nhầm, về sớm, quên ra ca, quên vào ca, mất công
@@ -787,14 +787,13 @@ Mỗi ngày bấm hai lần: Vào ca lúc đến, Ra ca lúc về thật. Lượ
 **Các bước**
 1. Ở lại làm thêm: cứ làm tiếp, không ra ca rồi vào lại. Lúc về bấm [[Ra ca]] một lần, chọn "Về bây giờ, có làm thêm": hệ thống ghi đủ công ca chính và gửi tăng ca luôn. Chỉ về trễ thì chọn "Về bây giờ, không làm thêm". Chưa về thì "Còn làm tiếp".
 2. Bấm [[Ra ca]] khi chưa hết ca: chọn "Nghỉ giữa ca, lát vào lại", "Về sớm hôm nay" hoặc "Bấm nhầm". Nghỉ xong bấm [[Vào lại]].
-3. Hôm trước quên [[Ra ca]]: đầu màn hỏi "Bạn về lúc mấy giờ?". Chạm một giờ có sẵn, hoặc "Giờ khác".
-4. Lúc về mới nhớ là lúc đến quên bấm: bấm nút như thường, chọn "Đang về, lúc đến quên bấm", rồi chọn giờ đến.
+3. Lúc về mới nhớ là lúc đến quên bấm: bấm nút như thường, chọn "Đang về, lúc đến quên bấm". Hệ thống ghi giờ về, ca vẫn thiếu giờ đến.
 
 **Lưu ý**
 - Lỡ ra ca mà còn làm tiếp: trong 2 giờ sau giờ hết ca nút là [[Vào lại]], ca cũ được nối tiếp, không thành Ca phát sinh.
 - Nghỉ giữa ca tới 30 phút không trừ giờ công. Ca có khai phút nghỉ thì theo số đó. Nghỉ lâu hơn thì chỉ trừ phần dư.
 - Nghỉ mà quên bấm [[Vào lại]] thì lượt Ra ca chờ người phụ trách duyệt.
-- Giờ khai lại có bằng chứng (giao xong đơn cuối, lần bấm trước) thì ghi ngay. Giờ khác gửi người phụ trách duyệt.
+- Từ v1057 không chọn lại giờ đến, giờ về. Giờ công chỉ lấy từ lúc bấm [[Vào ca]], [[Ra ca]]. Ca thiếu một giờ thì không có công, đầu màn báo ca đó.
 - Làm thêm chỉ được hỏi khi Kế toán đã bật Tăng ca. Về trễ dưới 30 phút không tính làm thêm.
 
 ## Hết ca: hỏi về hay còn làm tiếp, điện thoại nhắc Ra ca

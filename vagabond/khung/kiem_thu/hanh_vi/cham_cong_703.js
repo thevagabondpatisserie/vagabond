@@ -1438,8 +1438,7 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
       hoi: { k: 'ra', ma: 'L1', ten: 'Ca Sáng', het: '17:00', con: -185, tc: 1 } }, them || {});
   }
   async function mo18(them) {
-    TRA_THEO = { 'vagabond.cham_cong.cua_toi': KQ18(them), 'vagabond.cham_cong.cham': { ok: 1, loai: 'Ra ca', luc: '20:05', them: 'Đã gửi tăng ca 3 giờ, chờ người phụ trách duyệt.' },
-      'vagabond.cham_hoi.bu_gio': { ok: 1, ghi: 1, chu: 'Đã ghi giờ về 17:25.' } };
+    TRA_THEO = { 'vagabond.cham_cong.cua_toi': KQ18(them), 'vagabond.cham_cong.cham': { ok: 1, loai: 'Ra ca', luc: '20:05', them: 'Đã gửi tăng ca 3 giờ, chờ người phụ trách duyệt.' } };
     var m = dungMoi([]);
     await m.g.scrCc(); await tick();
     m.cham = function () { return goiCua(m, 'vagabond.cham_cong.cham'); };
@@ -1494,19 +1493,11 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     bang('máy ảnh', gia.nhat, ['may_anh_trong_bam']);
   });
 
-  await ca('v1022 quên bấm: thẻ hỏi giờ đứng đầu màn, chạm một dòng là gửi đúng ca, đầu, giờ; Giờ khác mở ô chọn giờ; đang về mà lúc đến quên bấm thì gửi quen_vao', async function () {
-    var thieu = { ma: 'L0', dau: 'ra', ten_ngay: 'Hôm qua', ten_ca: 'Ca Sáng', co: '08:01', goi_y: [{ gio: '17:25', chu: 'giao xong đơn cuối', ngay: 1 }, { gio: '17:00', chu: 'đúng giờ hết ca', ngay: 0 }] };
-    var m = await mo18({ thieu: thieu, hoi: null });
-    var c = chu(q(m, '[data-ccthieu]'));
-    dung('câu và dòng giải thích', c.indexOf('Hôm qua bạn về lúc mấy giờ?') >= 0 && c.indexOf('Ghi ngay') >= 0 && c.indexOf('Gửi quản lý duyệt') >= 0);
-    bam(q(m, '[data-ccbu="17:25"]')); await tick(); await tick();
-    bang('gửi', goiCua(m, 'vagabond.cham_hoi.bu_gio').map(function (x) { return x.ts; }), [{ ma: 'L0', dau: 'ra', gio: '17:25' }]);
-    bam(q(m, '[data-ccbu="khac"]')); await tick();
-    var s = sheet(m), o = s.querySelectorAll('[data-ccgio]')[0];
-    bam(s.querySelectorAll('[data-ccgiook]')[0]); await tick();
-    bang('chưa chọn giờ thì không gửi', goiCua(m, 'vagabond.cham_hoi.bu_gio').length, 1);
-    o.value = '18:10'; bam(s.querySelectorAll('[data-ccgiook]')[0]); await tick(); await tick();
-    bang('giờ khác', goiCua(m, 'vagabond.cham_hoi.bu_gio')[1].ts.gio, '18:10');
+  await ca('v1022, v1057 quên bấm: thẻ đầu màn chỉ báo thiếu giờ, không có nút hay ô chọn giờ; đang về mà lúc đến quên bấm thì gửi quen_vao', async function () {
+    var m = await mo18({ thieu: { ma: 'L0', dau: 'ra', ten_ngay: 'Hôm qua', ten_ca: 'Ca Sáng', co: '08:01' }, hoi: null });
+    var the = q(m, '[data-ccthieu]');
+    dung('câu báo', chu(the).indexOf('Hôm qua chưa bấm Ra ca') >= 0 && chu(the).indexOf('Không chọn lại giờ được') >= 0);
+    bang('không có nút, ô chọn giờ', [the.querySelectorAll('button').length, the.querySelectorAll('input').length], [0, 0]);
     m = await mo18({ nut: { viec: 'vao', chu: 'Vào ca' }, hoi: { k: 'vao', ten: 'Ca Sáng', bd: '08:00', sau: -200 } });
     await m.bamCham(); await m.chon('quen_vao');
     bang('đang về', m.cham().map(function (x) { return x.ts.y; }), ['quen_vao']);

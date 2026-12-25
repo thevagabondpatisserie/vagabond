@@ -175,19 +175,6 @@ def _ve_hai_lan():
 	la("trả lời Đang về", [ve([_r()], "16:55"), ve([r], "16:57"), ve([], "16:57"), ve([_r()], "08:10")], [("ra", "L1"), ("ra", "L1"), True, True])
 
 
-@ca("v1022 giờ giao đơn chỉ là bằng chứng cho đúng ca: dừng ở lúc bắt đầu ca kế tiếp, không lấy đơn của ca tối cho ca sáng (Codex 996)")
-def _giao_dung_ca():
-	sang = _r("08:00", gio_ra="12:00")
-	toi = _r("18:05", name="L2", gio_vao="18:00", gio_ra="22:00")
-	som = _r("17:30", name="L2", gio_vao="18:00", gio_ra="22:00")
-	mai = _r(None, name="L3", ngay="2026-12-16")
-	k = lambda ds, r=sang: str(ch.het_bang_chung(r, ds))[5:16]
-	la("một ca: 16 giờ từ lúc vào", k([sang]), "12-16 00:00")
-	la("ca tối, vào ca tối sớm, ca tối chưa chấm", [k([sang, x]) for x in (toi, som, D(toi, vao_luc=None))], ["12-15 18:00", "12-15 17:30", "12-15 18:00"])
-	la("ca tối đã huỷ thì không tính", k([sang, D(toi, trang_thai=cc.HUY)]), "12-16 00:00")
-	la("ca trước không chặn ca sau, ca mai chặn ca tối", k([sang, toi, mai], toi), "12-16 08:00")
-
-
 @ca("v1022 câu hỏi trước khi ghi: số phút còn lại của ca, nửa ca đã qua mà chưa có giờ vào; ca phát sinh và người đang nghỉ thì không hỏi")
 def _cau_hoi():
 	def hoi(ds, x, **k):
@@ -202,25 +189,22 @@ def _cau_hoi():
 	la("nghỉ được: trong ca; hết ca hay phát sinh thì không", [ch.nghi_duoc(r, _t(x)) for r, x in ((_r("08:00"), "12:00"), (_r("08:00"), "17:00"), (_r("08:00", phat_sinh=1), "12:00"))], [True, False, False])
 
 
-@ca("v1022 quên bấm: thẻ hỏi đúng đầu thiếu sau khi hết cửa sổ; giờ có bằng chứng ghi ngay, giờ khác chờ duyệt; giờ chưa tới, trước giờ vào hay ca đã đủ giờ bị chặn")
+@ca("v1022 quên bấm: thẻ báo đúng đầu thiếu sau khi hết cửa sổ; v1057 không còn đường nào để nhân viên tự chọn giờ")
 def _quen():
 	r = _r("08:00")
 	la("đang trong cửa sổ, hết cửa sổ", [ch.thieu_dau(r, _cd(), _t(x)) for x in ("23:00", "16 03:01")], ["", "ra"])
 	la("thiếu giờ vào", ch.thieu_dau(_r(None, "17:00"), _cd(), _t("17:30")), "vao")
 	la("đã sửa đủ, ca nháp", [ch.thieu_dau(x, _cd(), _t("16 09:00")) for x in (_r("08:00", sua_ra=_t("17:00")), _r("08:00", trang_thai=cc.NHAP))], ["", ""])
-	la("gợi ý", [(x["gio"], x["ngay"]) for x in ch.goi_y(D(r, ra_truoc=_t("17:02")), "ra", cc.luc(_t("18:25")))], [("18:25", 1), ("17:02", 1), ("17:00", 0)])
-	la("ca phát sinh không gợi ý 23:59", ch.goi_y(D(r, phat_sinh=1, gio_ra="23:59"), "ra", None), [])
-	bg = cc.luc(_t("16 09:00"))
+	la("bu_gio chỉ báo", _bi_chan(ch.bu_gio, "L1", "ra", "17:00"), True)
+	la("không còn hàm gợi ý, tự duyệt giờ", [hasattr(ch, x) for x in ("goi_y", "loi_bu", "giao_cuoi", "het_bang_chung")], [False] * 4)
 
-	def loi(x, dau="ra", r=r, bg=bg):
-		return ch.loi_bu(r, dau, cc.luc(_t(x)) if x else None, bg, _cd())
-	la("được", loi("17:30"), "")
-	dung("chưa tới", "chưa tới" in loi("16 10:00"))
-	dung("trước giờ vào", "sau giờ vào ca 08:00" in loi("07:00"))
-	dung("không phải giờ", "06:00" in loi(None))
-	dung("đã đủ giờ", "đủ giờ" in loi("17:30", r=_r("08:00", "17:00")) and "đủ giờ" in loi("08:00", "vao", _r("08:00", "17:00")))
-	dung("ca đang làm chưa hết giờ", "Bấm Ra ca khi về" in loi("11:00", bg=cc.luc(_t("12:00"))))
-	la("giờ đến", (loi("08:00", "vao", _r(None, "17:00")), "trước giờ ra ca" in loi("17:30", "vao", _r(None, "17:00"))), ("", True))
+
+def _bi_chan(ham, *a):
+	try:
+		ham(*a)
+	except cc.frappe.ValidationError as e:
+		return "Không chọn lại giờ" in str(e)
+	return False
 
 
 @ca("v1022 bổ sung công chỉ ghi ngày: ngày đó có đúng một ca đang thiếu giờ này thì điền vào ca ấy; ca đã đủ giờ hay hai ca cùng thiếu thì không đoán")

@@ -111,10 +111,10 @@ function sw(cacTab) {
     m.chay('go(scrCc)'); await nghi(); await m.bam('lam_tiep');
     bang('không ghi', [m.cham(), m.hop()], [[], null]);
   });
-  await ca('trễ từ 30 phút: tách có làm thêm, không làm thêm, còn làm tiếp, về từ trước', async function () {
+  await ca('trễ từ 30 phút: tách có làm thêm, không làm thêm, còn làm tiếp; không có chỗ chọn lại giờ về', async function () {
     const m = await moApp('/cham-cong', '?ca=LC-01', KQ({ bay_gio: '2026-12-01 18:01', hoi: { k: 'ra', ma: 'LC-01', ten: 'Ca Sáng', het: '17:00', con: -61, tc: 1 } }));
     m.chay('go(scrCc)'); await nghi();
-    bang('lựa chọn', m.hop(), ['lam_them', 've_tre', 'lam_tiep', 'quen_ra']);
+    bang('lựa chọn', m.hop(), ['lam_them', 've_tre', 'lam_tiep']);
   });
   await ca('thông báo cũ: ca đã Ra ca, đang là nút Vào lại hoặc ca khác thì chỉ báo, không hỏi, không ghi', async function () {
     for (const kq of [KQ({ nut: { viec: 'vao_lai', chu: 'Vào lại' }, hoi: null }), KQ({ ca: Object.assign({}, KQ().ca, { ma: 'LC-02' }), hoi: Object.assign({}, KQ().hoi, { ma: 'LC-02' }) })]) {
@@ -147,7 +147,7 @@ function sw(cacTab) {
       m.g.__tra(true); await nghi(); bang(ten + ': đồng ý thì mở', [m.chay('S.stack.length'), m.hop()], [2, ['thuong', 'lam_tiep']]);
     }
   });
-  await ca('Codex #1034: hai ca nối tiếp, thông báo của ca sau: hỏi ngay, không có dòng Về từ trước; Về bây giờ thì ghi', async function () {
+  await ca('Codex #1034: hai ca nối tiếp, thông báo của ca sau: hỏi ngay; Về bây giờ thì ghi', async function () {
     const kq = c => KQ({ hoi: { k: 'ra', ma: 'LC-02', ten: 'Ca Tối', het: '21:00', con: c, tc: 1, noi: 1 } });
     const m = await moApp('/cham-cong', '?ca=LC-02', kq(-40)); m.chay('go(scrCc)'); await nghi();
     bang('lựa chọn', m.hop(), ['lam_them', 've_tre', 'lam_tiep']);
