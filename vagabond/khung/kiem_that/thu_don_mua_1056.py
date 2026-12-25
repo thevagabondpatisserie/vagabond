@@ -3,7 +3,9 @@
 Mọi nhà cung cấp, mã hàng, tệp do ca tự tạo; nhịp quét tên chỉ chạy trên đúng dòng File của ca.
 """
 import base64
+import io
 import json
+import secrets
 from unittest.mock import patch
 
 import frappe
@@ -28,8 +30,27 @@ def _chon(po, chon, *dong, gom=0):
 	return _so(po)
 
 
-def _tep(ruot=b"%PDF-1.4 mau", ten="BG final (2).pdf"):
-	return tep_dinh_kem.nap_tam(ten, base64.b64encode(ruot + chu_thu().encode()).decode(), "kt1056")["url"]
+def _pdf():
+	"""Một tờ PDF thật, trống, mỗi lần một ruột khác: Frappe mở PDF ra soát trước khi lưu."""
+	from pypdf import PdfWriter
+
+	w, b = PdfWriter(), io.BytesIO()
+	w.add_blank_page(72, 72)
+	w.add_metadata({"/Title": chu_thu()})
+	w.write(b)
+	return b.getvalue()
+
+
+def _anh():
+	from PIL import Image
+
+	b = io.BytesIO()
+	Image.frombytes("RGB", (8, 8), secrets.token_bytes(192)).save(b, "JPEG")
+	return b.getvalue()
+
+
+def _tep(ten="BG final (2).pdf"):
+	return tep_dinh_kem.nap_tam(ten, base64.b64encode(_pdf()).decode(), "kt1056")["url"]
 
 
 def _loi(viec):
@@ -144,7 +165,7 @@ def _bao_gia():
 	po = frappe.get_doc("Purchase Order", mot["don"])
 	la("đơn nháp, thuế theo lựa chọn", (po.docstatus, _so(po)), (0, (250000, 0, 250000, 0)))
 	la("giữ tên hàng trên báo giá", po.items[0].get(O_HANG), "Hộp ghi trên báo giá")
-	bg.them_ho_so(po.name, json.dumps([_tep(b"%PDF-1.4 hd", "scan0007.pdf")]), "hop-dong")
+	bg.them_ho_so(po.name, json.dumps([_tep("scan0007.pdf")]), "hop-dong")
 	hs = th.tep_cua("Purchase Order", po.name)
 	la("loại giấy", [t["loai"] for t in hs], ["bao-gia", "hop-dong"])
 	dt = th.gon(po.supplier_name, th.DAI_DOI_TAC)
@@ -152,7 +173,6 @@ def _bao_gia():
 	la("tên gốc còn nguyên", "scan0007" in hs[1]["goc"], True)
 	th.mo(hs[1]["tep"])
 	la("tải về đúng tên", (frappe.local.response.filename, frappe.local.response.filecontent[:4]), (hs[1]["ten"], b"%PDF"))
-	import io
 	import zipfile
 	bg.tai_bo(po.name)
 	la("cả bộ", zipfile.ZipFile(io.BytesIO(frappe.local.response.filecontent)).namelist(), [t["ten"] for t in hs])
@@ -175,18 +195,20 @@ def _quyen():
 def _ten():
 	w = _the_gioi()
 	po = _po(w, _dung(w, 8), today())
-	f = _luu(frappe.get_doc({"doctype": "File", "file_name": "IMG_1.jpg", "content": "anh mau " + chu_thu(), "is_private": 1,
+	f = _luu(frappe.get_doc({"doctype": "File", "file_name": "IMG_1.jpg", "content": _anh(), "is_private": 1,
 		"attached_to_doctype": "Purchase Order", "attached_to_name": po.name}))
 	ten = lambda n: frappe.db.get_value("File", n, th.O_TEN) or ""  # noqa: E731
 	dung("có tên ngay", ten(f.name).startswith(po.name + "_anh_") and ten(f.name).endswith(".jpg"))
-	treo = _luu(frappe.get_doc({"doctype": "File", "file_name": "cu.pdf", "content": "cu " + chu_thu(), "is_private": 1}))
+	treo = _luu(frappe.get_doc({"doctype": "File", "file_name": "cu.pdf", "content": _pdf(), "is_private": 1}))
 	la("tệp treo chưa có tên", ten(treo.name), "")
 	frappe.db.set_value("File", treo.name, {"attached_to_doctype": "Purchase Order", "attached_to_name": po.name})
 	la("quét đúng tệp của ca, lần hai không còn gì", (th.quet([treo.name]), th.quet([treo.name])), (1, 0))
 	dung("tệp cũ có tên", ten(treo.name).startswith(po.name + "_chung-tu_"))
 	hai = _po(w, _dung(w, 8), today())
-	g = _luu(frappe.get_doc({"doctype": "File", "file_name": "cu.pdf", "file_url": treo.file_url, "is_private": 1,
-		"attached_to_doctype": "Purchase Order", "attached_to_name": hai.name}))
+	g = frappe.get_doc({"doctype": "File", "file_name": "cu.pdf", "file_url": treo.file_url, "is_private": 1,
+		"attached_to_doctype": "Purchase Order", "attached_to_name": hai.name})
+	g.flags.copy_from_existing_file = True
+	_luu(g)
 	la("mỗi đơn thấy tên của mình", [th.tep_cua("Purchase Order", p.name)[-1]["ten"].split("_")[0] for p in (po, hai)], [po.name, hai.name])
 	dung("hai dòng hai tên", ten(g.name) != ten(treo.name))
 	la("hồ sơ nhân sự không thuộc diện", "Employee" in th.DOCTYPE_BO and "Vagabond Ho So Nhan Su" in th.DOCTYPE_BO, True)

@@ -205,3 +205,10 @@ def _mo_lai_ban_soan():
 	la("mở lại đúng số từng ô", json.loads(r.stdout or "[%s]" % json.dumps(r.stderr[:300])), [4, ["2", "5000", "3", "7000"]])
 	khai = re.search(r"sdKhai\('don_bao_gia'.*?\n\}\);", sd, re.S).group(0)
 	dung("bản soạn đơn từ báo giá không chụp thêm ô nhập", "khongO: 1" in khai)
+
+
+@ca("v1056 không mã nào đọc frappe.local.__dict__: ERPNext thật không có ô đó, mọi đơn mua sẽ không lưu được")
+def _khong_dict_local():
+	tep = [p for p in GOI.rglob("*.py") if "khung" not in p.parts]
+	dung("có quét tệp", len(tep) > 100)
+	la("tệp vi phạm", [p.name for p in tep if "frappe.local.__dict__" in p.read_text(encoding="utf-8")], [])

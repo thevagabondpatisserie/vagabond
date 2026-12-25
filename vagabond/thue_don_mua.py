@@ -88,16 +88,13 @@ def _bang(chuoi):
 
 def _nguon_thue(cong_ty):
 	"""{mức: tên mẫu}, tài khoản thuế đầu vào của công ty, đọc từ các mẫu thuế mua đang dùng."""
-	nho = frappe.local.__dict__.setdefault("vgb_nguon_thue_mua", {})
-	if cong_ty not in nho:
-		dong = frappe.db.sql("""select m.name, t.rate, t.account_head from `tabPurchase Taxes and Charges Template` m
-			join `tabPurchase Taxes and Charges` t on t.parent = m.name and t.parenttype = 'Purchase Taxes and Charges Template'
-			where m.company = %s and ifnull(m.disabled, 0) = 0 and t.account_head like %s
-			order by m.is_default desc, m.name""", (cong_ty, TK_THUE_VAO + "%"), as_dict=True)
-		tk = dong[0].account_head if dong else frappe.db.get_value("Account",
-			{"company": cong_ty, "is_group": 0, "disabled": 0, "name": ["like", TK_THUE_VAO + "%"]}, "name")
-		nho[cong_ty] = {float(d.rate): d.name for d in reversed(dong)}, tk
-	return nho[cong_ty]
+	dong = frappe.db.sql("""select m.name, t.rate, t.account_head from `tabPurchase Taxes and Charges Template` m
+		join `tabPurchase Taxes and Charges` t on t.parent = m.name and t.parenttype = 'Purchase Taxes and Charges Template'
+		where m.company = %s and ifnull(m.disabled, 0) = 0 and t.account_head like %s
+		order by m.is_default desc, m.name""", (cong_ty, TK_THUE_VAO + "%"), as_dict=True)
+	tk = dong[0].account_head if dong else frappe.db.get_value("Account",
+		{"company": cong_ty, "is_group": 0, "disabled": 0, "name": ["like", TK_THUE_VAO + "%"]}, "name")
+	return {float(d.rate): d.name for d in reversed(dong)}, tk
 
 
 def da_chot(doc):
