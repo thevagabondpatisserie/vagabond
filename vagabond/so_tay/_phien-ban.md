@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1053
+- Không đổi thao tác: mở trang chủ, số trên chuông và số ở ô Việc cần làm lấy chung một lượt nên máy chủ nhẹ hơn; tìm hoá đơn theo mã đơn và mã tham chiếu nhanh hơn
+
 ## v1052
 - Không đổi thao tác: chuẩn bị cho đợt cập nhật bản nền Frappe, ERPNext, nhận hàng, hoàn tất lệnh và mẫu tin Zalo chạy như cũ trên cả hai bản.
 
