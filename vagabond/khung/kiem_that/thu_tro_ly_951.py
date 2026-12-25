@@ -92,7 +92,7 @@ def _quyen():
 
 	dung("mã lạ", "Không thấy câu này" in loi(lambda: tro_ly.danh_dau_bo_sung('["khong-co-951"]', 1)))
 	dung("khoảng ngày lạ", "Khoảng ngày" in loi(lambda: tro_ly.cau_thieu(5000)))
-	u = frappe.get_doc({"doctype": "User", "email": "kt951-%s@example.invalid" % frappe.generate_hash(length=8), "first_name": "Kiểm trợ lý 951",
+	u = frappe.get_doc({"doctype": "User", "email": "kt951-%s@example.test" % frappe.generate_hash(length=8), "first_name": "Kiểm trợ lý 951",
 		"enabled": 1, "send_welcome_email": 0, "roles": [{"role": "Sales Manager"}]}).insert(ignore_permissions=True)
 	_DA_TAO.append(("User", u.name))
 	cu = frappe.session.user

@@ -110,8 +110,8 @@ def _ghi_tay():
 @ca("v822 quyền với vai thật: Sales không mở màn, không xem chi phí; chỉ System Manager thì không đặt trần")
 def _quyen():
 	cu = frappe.session.user
-	sales = _nguoi("kiem-822-sales@example.invalid", ["Sales User"])
-	sm = _nguoi("kiem-822-sm@example.invalid", ["System Manager"])
+	sales = _nguoi("kiem-822-sales@example.test", ["Sales User"])
+	sm = _nguoi("kiem-822-sm@example.test", ["System Manager"])
 	ghi = []
 	try:
 		frappe.set_user(sales)

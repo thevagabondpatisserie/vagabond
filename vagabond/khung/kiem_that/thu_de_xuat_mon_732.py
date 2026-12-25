@@ -84,9 +84,9 @@ def _the_gioi():
 	tag = "".join(random.choice(string.ascii_uppercase) for _ in range(4))
 	w = {"tag": tag, "tien_to": "KX" + tag,
 		"nhom": _nhom("KT732 Nhóm %s" % tag),
-		"nguoi": _nguoi("kt732-de-xuat-%s@example.invalid" % tag.lower(), ["Projects User"]),
-		"khac": _nguoi("kt732-khac-%s@example.invalid" % tag.lower(), ["Projects User"]),
-		"ke_toan": _nguoi("kt732-ke-toan-%s@example.invalid" % tag.lower(), ["Accounts Manager"])}
+		"nguoi": _nguoi("kt732-de-xuat-%s@example.test" % tag.lower(), ["Projects User"]),
+		"khac": _nguoi("kt732-khac-%s@example.test" % tag.lower(), ["Projects User"]),
+		"ke_toan": _nguoi("kt732-ke-toan-%s@example.test" % tag.lower(), ["Accounts Manager"])}
 	w["du_lieu"] = {"ten_mon": "Bánh Kiểm Thử %s" % tag, "nhom": w["nhom"], "quy_cach": "size 16",
 		"gia_ban": "95.000", "anh": "/files/kt732-%s.jpg" % tag.lower(), "thanh_phan": "Bột giả, bơ giả"}
 	return w

@@ -136,7 +136,7 @@ def _quyen():
 	except frappe.PermissionError:
 		dung("ghi tay bị chặn", True)
 	cu = frappe.session.user
-	email = "kiem-793-sales@example.invalid"
+	email = "kiem-793-sales@example.test"
 	if not frappe.db.exists("User", email):
 		u = frappe.get_doc({"doctype": "User", "email": email, "first_name": "Kiểm thử 793", "send_welcome_email": 0,
 			"user_type": "System User", "roles": [{"role": "Sales User"}] if frappe.db.exists("Role", "Sales User") else []})

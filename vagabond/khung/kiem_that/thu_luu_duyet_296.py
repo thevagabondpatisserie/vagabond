@@ -119,7 +119,7 @@ def huy_nhap_nha_tien():
 def quyen_ke_toan_doc_lap():
     from vagabond.khung.kiem_that.nen import _DA_TAO
     cu=frappe.session.user
-    u=frappe.get_doc({'doctype':'User','email':'kt298-'+frappe.generate_hash(length=10)+'@example.invalid','first_name':'Kiểm quyền ghi sổ','enabled':1,'send_welcome_email':0,'roles':[{'role':'Sales User'}]})
+    u=frappe.get_doc({'doctype':'User','email':'kt298-'+frappe.generate_hash(length=10)+'@example.test','first_name':'Kiểm quyền ghi sổ','enabled':1,'send_welcome_email':0,'roles':[{'role':'Sales User'}]})
     u.insert(ignore_permissions=True);_DA_TAO.append(('User',u.name))
     try:
         for vai in ('Sales User','Accounts User','Accounts Manager'):

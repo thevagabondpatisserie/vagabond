@@ -79,8 +79,8 @@ def _luong():
 	_mon(h)
 	ncc = _ncc("917" + h)
 	frappe.db.set_value("Supplier", ncc, "supplier_name", "Nhà cung cấp kiểm 917 " + h)
-	tm = _nguoi("kiem-917-tm@example.invalid", ["Purchase User"])
-	kho = _nguoi("kiem-917-kho@example.invalid", ["Stock User"])
+	tm = _nguoi("kiem-917-tm@example.test", ["Purchase User"])
+	kho = _nguoi("kiem-917-kho@example.test", ["Stock User"])
 	xep = []
 	p = _chung()
 	with _La(tm), p[0], p[1], p[2], _xep_gia(xep):
@@ -142,7 +142,7 @@ def _tien():
 	h = frappe.generate_hash(length=6)
 	thang_that = ai.thang_cua(now_datetime())
 	goc_that = (frappe.db.exists(aa.DT_THANG, thang_that), frappe.db.count(aa.DT_LAN, {"thang": thang_that}))
-	tm = _nguoi("kiem-917-tm@example.invalid", ["Purchase User"])
+	tm = _nguoi("kiem-917-tm@example.test", ["Purchase User"])
 	xep = []
 	p = _chung()
 	ch = {"ten": "App tiền %s" % h, "loi_dan": "Đọc danh mục nhà cung cấp", "cong_cu": ["ncc"], "lich": "tay"}
@@ -211,7 +211,7 @@ def _quyen_hoan_xem():
 	a, b = _ncc("917a" + h), _ncc("917b" + h)
 	_bao_gia(a, ma, 200000)
 	_bao_gia(b, ma, 180000)
-	tm = _nguoi("kiem-917-tm3@example.invalid", ["Purchase User"])
+	tm = _nguoi("kiem-917-tm3@example.test", ["Purchase User"])
 	up = frappe.get_doc({"doctype": "User Permission", "user": tm, "allow": "Supplier", "for_value": a, "apply_to_all_doctypes": 1})
 	up.insert(ignore_permissions=True)
 	nen._DA_TAO.append(("User Permission", up.name))
@@ -222,7 +222,7 @@ def _quyen_hoan_xem():
 	la("báo giá: chỉ nhà cung cấp người chạy được xem", sorted(d["ten_ncc"] for d in v["dong"]), [ten_a])
 	dung("báo giá ngoài phạm vi không lọt vào kết quả công cụ", ten_b not in json.dumps(v, ensure_ascii=False))
 
-	tm1 = _nguoi("kiem-917-tm@example.invalid", ["Purchase User"])
+	tm1 = _nguoi("kiem-917-tm@example.test", ["Purchase User"])
 	xep = []
 	p = _chung()
 	app_ch = {"ten": "App hoàn %s" % h, "loi_dan": "Đọc nhà cung cấp", "cong_cu": ["ncc"], "lich": "tay"}
@@ -269,8 +269,8 @@ def _chia_se_lich():
 	from vagabond import atelier_ai as aa
 
 	h = frappe.generate_hash(length=6)
-	tm1 = _nguoi("kiem-917-tm@example.invalid", ["Purchase User"])
-	tm2 = _nguoi("kiem-917-tm2@example.invalid", ["Purchase User"])
+	tm1 = _nguoi("kiem-917-tm@example.test", ["Purchase User"])
+	tm2 = _nguoi("kiem-917-tm2@example.test", ["Purchase User"])
 	bp = {tm1: "BP kiểm 917", tm2: "BP kiểm 917"}
 	xep = []
 	p = _chung()

@@ -82,7 +82,7 @@ def _ghi_hang_loat():
 @ca("v828 quyền với vai thật: Sales không xem trước, không ghi chính thức hàng loạt")
 def _quyen():
 	cu = frappe.session.user
-	sales = _nguoi("kiem-828-sales@example.invalid", ["Sales User"])
+	sales = _nguoi("kiem-828-sales@example.test", ["Sales User"])
 	goi = []
 	# Chặn đường đọc và ghi thật: nếu cổng quyền hỏng, ca không đọc hay ghi hồ sơ thật nào của site.
 	with patch.object(tv, "ds_tv_ipos", lambda chi_hs=None: goi.append("doc") or []), \
