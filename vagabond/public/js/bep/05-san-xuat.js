@@ -2762,7 +2762,7 @@ function mfgPrint(batch, n) {
    bếp, bếp trưởng, Kế toán tự in, luôn theo dữ liệu mới nhất trên hệ thống:
    danh mục bán thành phẩm và công thức đang dùng. HTML do máy chủ dựng
    (vagabond/giay_bep.py), app chỉ mở cửa sổ in. */
-var IG = { hd: [], hdDs: null, chon: [], ds: null, soTo: 1, ngay: null, yc: null };
+var IG = { hd: [], hdDs: null, chon: [], ds: null, tp: null, soTo: 1, ngay: null, yc: null };
 var IG_MAU = [
   ['so_lenh', '📋', 'Sổ lệnh sản xuất trong ngày', 'A4 ngang, mỗi bếp một tờ một ngày: bánh thành phẩm làm, số đếm được, hỏng bỏ'],
   ['so_kho', '📦', 'Sổ kho bếp trong ngày', 'Hàng huỷ, dùng nội bộ, đếm kho buổi sáng'],
@@ -2954,23 +2954,25 @@ function scrInGiay() {
   var body = '<div class="mut" style="font-size:13px;line-height:1.5;margin-bottom:10px">In ra cho bếp ghi tay. Ghi xong chụp ảnh từng tờ gửi quản lý, máy nhập lên hệ thống.</div>' +
     igYcKhung() +
     '<div class="sec">Giấy ghi hằng ngày</div>' + IG_MAU.map(igNutMau).join('') +
-    '<div class="sec">Phiếu cân mẻ bán thành phẩm</div>' +
+    '<div class="sec">Phiếu cân mẻ</div>' +
     '<div class="card" style="padding:12px 14px;margin-bottom:10px">' +
       '<b style="font-size:15px;display:block">⚖️ Phiếu cân mẻ in sẵn công thức</b>' +
-      '<div style="font-size:13px;line-height:1.4;color:#4b5563;margin:3px 0 10px">Mỗi mẻ BTP một tờ, có sẵn nguyên liệu và số công thức; bếp ghi số cân lấy ra thật và phần dùng được, máy ghi sản xuất theo tờ này.</div>' +
+      '<div style="font-size:13px;line-height:1.4;color:#4b5563;margin:3px 0 10px">Có sẵn nguyên liệu và số công thức, bếp ghi số cân lấy ra thật. Bán thành phẩm: mỗi mẻ một tờ, máy ghi sản xuất theo tờ này. Thành phẩm: chỉ ghi nguyên liệu, số bánh làm ra vẫn ghi Sổ lệnh sản xuất.</div>' +
       (IG.chon.length ? IG.chon.map(function (x, i) {
         return '<div style="display:flex;align-items:center;gap:10px;min-height:48px;border-top:1px solid #eef0f4">' + anhMon(x.anh) +
           '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600">' + h(x.ten) + '</div>' +
-          '<div style="font-size:13px;color:#5a6070">' + h(x.ma) + '</div></div>' +
+          '<div style="font-size:13px;color:#5a6070">' + h((x.tp ? 'Thành phẩm' : 'Bán thành phẩm') + ' · ' + x.ma) + '</div></div>' +
           '<button class="btn gh" data-igbo="' + i + '" aria-label="Bỏ ' + h(x.ten) + '" style="flex:none;width:48px;min-height:44px;padding:0;font-size:16px">✕</button></div>';
-      }).join('') : '<div class="emp" style="padding:8px 0"><div class="e2">Chưa chọn bán thành phẩm nào.</div></div>') +
-      '<button class="btn gh" id="igChon" style="min-height:44px;font-size:14px;width:100%;margin-top:8px">+ Chọn bán thành phẩm</button>' +
+      }).join('') : '<div class="emp" style="padding:8px 0"><div class="e2">Chưa chọn món nào để cân.</div></div>') +
+      '<div style="display:flex;gap:8px;margin-top:8px">' +
+        '<button class="btn gh" id="igChon" style="flex:1;min-width:0;min-height:44px;font-size:14px;padding:0 6px">+ Bán thành phẩm</button>' +
+        '<button class="btn gh" id="igChonTp" style="flex:1;min-width:0;min-height:44px;font-size:14px;padding:0 6px">+ Thành phẩm</button></div>' +
       '<div class="lb" style="font-size:13px;margin-top:12px">Số tờ mỗi món (mỗi mẻ một tờ, 7 tờ đủ một tuần)</div><div class="chips" style="margin-top:4px">' +
       [1, 3, 7].map(function (k) {
         return '<div class="chip' + (IG.soTo === k ? ' on' : '') + '" data-igto="' + k + '" style="min-height:44px;font-size:14px">' + k + ' tờ</div>';
       }).join('') + '</div>' +
       '<button class="btn gr" id="igInSan" style="min-height:48px;font-size:15px;width:100%;margin-top:12px"' + (n ? '' : ' disabled') + '>' +
-        (n ? 'In ' + n + ' tờ' : 'Chọn bán thành phẩm để in') + '</button>' +
+        (n ? 'In ' + n + ' tờ' : 'Chọn món để in') + '</button>' +
     '</div>' +
     igNutMau(['can_me', '📝', 'Phiếu cân mẻ trống (món mới)', 'Món chưa có trên hệ thống: dòng nguyên liệu để trống, bếp ghi tên theo Danh mục nguyên liệu và số cân']);
   body += igHdKhung();
@@ -3008,6 +3010,7 @@ function scrInGiay() {
       return hoiNgay(IG.ngay, 'Ngày nhận trên phiếu Yêu cầu sản xuất').then(function (v) { if (v) { IG.ngay = v; scrInGiay(); } });
     }
     if (e.target.closest('#igYcSoan')) return igYcSoan();
+    if (e.target.closest('#igChonTp')) return igChon(1);
     if (e.target.closest('#igChon')) return igChon();
     var hbo = e.target.closest('[data-ighdbo]');
     if (hbo) { IG.hd.splice(+hbo.getAttribute('data-ighdbo'), 1); return scrInGiay(); }
@@ -3063,21 +3066,23 @@ async function igHdChon() {
   }, 'tim');
 }
 
-async function igChon() {
-  if (!IG.ds) {
+/* Ô chọn của Phiếu cân mẻ in sẵn. tp: chọn thành phẩm (25/12/2026), không thì bán thành phẩm. */
+async function igChon(tp) {
+  var o = tp ? 'tp' : 'ds', loai = tp ? 'thành phẩm' : 'bán thành phẩm';
+  if (!IG[o]) {
     busy(1);
-    try { IG.ds = ((await api('vagabond.giay_bep.danh_sach_btp', {})) || {}).ds || []; }
+    try { IG[o] = ((await api('vagabond.giay_bep.' + (tp ? 'danh_sach_thanh_pham' : 'danh_sach_btp'), {})) || {}).ds || []; }
     catch (e) { busy(0); return toast(errMsg(e)); }
     busy(0);
   }
   var da = {}; IG.chon.forEach(function (x) { da[x.ma] = 1; });
-  var items = IG.ds.filter(function (x) { return !da[x.ma]; }).map(function (x) {
+  var items = IG[o].filter(function (x) { return !da[x.ma]; }).map(function (x) {
     return igMucBtp(x);
   });
-  if (!items.length) return toast(IG.ds.length ? 'Đã chọn hết bán thành phẩm.' : 'Chưa có bán thành phẩm nào có công thức đang dùng.');
-  sheet('Chọn bán thành phẩm', items, null, function (it) {
+  if (!items.length) return toast(IG[o].length ? 'Đã chọn hết ' + loai + '.' : 'Chưa có ' + loai + ' nào có công thức đang dùng.');
+  sheet('Chọn ' + loai, items, null, function (it) {
     if (IG.chon.length >= 30) return toast('Mỗi lần in tối đa 30 món. In đợt này trước rồi chọn tiếp.');
-    IG.chon.push({ ma: it.value, ten: it.label, anh: it.anh || '' });
+    IG.chon.push({ ma: it.value, ten: it.label, anh: it.anh || '', tp: tp ? 1 : 0 });
     scrInGiay();
   }, 'tim');
 }

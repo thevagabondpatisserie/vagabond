@@ -83,6 +83,53 @@ def _in_giay():
 			pass
 
 
+@ca("v1036 phiếu cân mẻ thành phẩm trên ERPNext thật: chọn được bánh, mở bánh khuôn hai tầng đúng lượng, món ngưng và nguyên liệu bị chặn")
+def _in_thanh_pham():
+	tag = uuid.uuid4().hex[:4].upper()
+
+	def _bom(ma, sl, dong):
+		b = frappe.get_doc({"doctype": "BOM", "item": ma, "company": cong_ty(), "quantity": sl, "is_active": 1, "is_default": 1,
+			"rm_cost_as_per": "Valuation Rate", "items": [{"item_code": m, "qty": q, "uom": frappe.db.get_value("Item", m, "stock_uom")} for m, q in dong]})
+		b.insert(); nen._DA_TAO.append(("BOM", b.name)); b.submit()
+		return b
+
+	nvl = _mon_thu("KT1036-NVL-" + tag)
+	frappe.db.set_value("Item", nvl, {"item_name": "Dâu thử " + tag, "valuation_rate": 100}, update_modified=False)
+	vao_nhom_nl(nvl)
+	kem = _btp(_ma_btp(), "Cream %s, kem thử" % tag)
+	khuon = _btp(_ma_btp(), "Cake %s, bánh khuôn thử" % tag)
+	frappe.db.set_value("Item", khuon, "stock_uom", frappe.db.get_value("Item", _mon_thu("KT1036-CAI-" + tag), "stock_uom"), update_modified=False)
+	frappe.clear_document_cache("Item", khuon)
+	banh = _mon_thu("KT1036-BANH-" + tag)
+	frappe.db.set_value("Item", banh, "item_name", "Bánh thử " + tag, update_modified=False)
+	dung("đơn vị thử của bánh khuôn là đơn vị đếm", giay_bep.la_dem_cai(frappe.db.get_value("Item", khuon, "stock_uom")))
+	_bom(kem, 400, [(nvl, 300)])
+	_bom(khuon, 2, [(kem, 500)])
+	b = _bom(banh, 1, [(khuon, 1), (nvl, 30)])
+
+	ds = [d["ma"] for d in giay_bep.danh_sach_thanh_pham()["ds"]]
+	dung("bánh thử trong ô chọn thành phẩm", banh in ds)
+	dung("bán thành phẩm không lẫn vào ô thành phẩm", kem not in ds and khuon not in ds)
+	r = giay_bep.tep_in("can_me_in_san", ma=json.dumps([banh, kem]), so_to=2)
+	la("hai món hai tờ, hai tờ thành phẩm", (r["so_to"], r["html"].count('<div class="trang">'), r["html"].count("CÂN MẺ THÀNH PHẨM:")), (4, 4, 2))
+	h = giay_bep.tep_in("can_me_in_san", ma=json.dumps([banh]))["html"]
+	dung("mở bánh khuôn: một cái cần 250 gram kem", '<td class="cu">250 gram</td>' in h and h.count('<tr class="cum">') == 1)
+	dung("kem tính bằng gram giữ một dòng, không mở tiếp ra 300", '<td class="cu">300' not in h)
+	dung("ghi đúng bản công thức", b.name in h)
+	for sai in (nvl, khuon):
+		try:
+			giay_bep.tep_in("can_me_in_san", ma=json.dumps([sai]))
+			dung("%s phải bị chặn" % sai, False)
+		except frappe.ValidationError:
+			pass
+	frappe.db.set_value("Item", banh, "disabled", 1, update_modified=False)
+	try:
+		giay_bep.tep_in("can_me_in_san", ma=json.dumps([banh]))
+		dung("bánh ngưng phải bị chặn", False)
+	except frappe.ValidationError:
+		pass
+
+
 @ca("v929 phiếu máy soạn từ Yêu cầu sản xuất trên ERPNext thật: cộng món hai phiếu đã gửi, bỏ phiếu nháp, bung BOM ra BTP, món không công thức")
 def _ycsx():
 	from vagabond.khung.kiem_that.thu_tra_thieu_639 import _kho, _luu

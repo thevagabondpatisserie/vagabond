@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1036
+- In giấy cho bếp
+- In phiếu cân mẻ thành phẩm
+Mới: Phiếu cân mẻ in sẵn công thức in được cả thành phẩm: bấm + Thành phẩm, chọn bánh. Tờ in mở sẵn ruột bánh, bánh khuôn ra tới nguyên liệu và bán thành phẩm cần cân. | In phiếu cân mẻ thành phẩm
+Việc Bếp / Kho: Tờ thành phẩm chỉ ghi nguyên liệu cân thật và số cái làm lần đó. Số bánh làm ra vẫn ghi Sổ lệnh sản xuất như cũ. | In phiếu cân mẻ thành phẩm
+
 ## v1034
 - Tìm nhanh trong cài đặt Trợ lý trả lời khách
 Mới: Màn Trợ lý trả lời khách (bánh răng ở Chat tư vấn khách) có ô tìm ở đầu màn. Gõ tên kênh hay việc cần chỉnh là chỉ còn đúng phần đó. | Tìm nhanh trong cài đặt Trợ lý trả lời khách

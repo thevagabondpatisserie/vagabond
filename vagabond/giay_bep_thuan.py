@@ -13,7 +13,8 @@ Sáu mẫu (LOAI_MAU):
   viết tắt (anh Việt 21/12/2026). Gồm nguyên liệu đang có trong công thức hoặc còn mua.
 - can_me: Phiếu cân mẻ trống (món mới, món chưa có công thức).
 - can_me_in_san: Phiếu cân mẻ in sẵn công thức đang dùng; mỗi mẻ BTP một tờ, máy ghi
-  sản xuất BTP theo tờ này (Linh đề xuất, anh Việt duyệt 21/12/2026).
+  sản xuất BTP theo tờ này (Linh đề xuất, anh Việt duyệt 21/12/2026). In được cả thành phẩm
+  (25/12/2026): tờ thành phẩm chỉ ghi nguyên liệu, số bánh vẫn theo Sổ lệnh sản xuất.
 - xuat_event: Phiếu xuất làm event (mỗi event một tờ): món làm không có định
   lượng, nguyên liệu lấy ra để làm, phần dư trả kho. Máy nhập thành phiếu xuất
   gắn đúng event (anh Việt 21/12/2026: xuất cho event chưa ai nắm).
@@ -484,6 +485,9 @@ def _css_can_me():
 .nl td.ten small { color: #6b7576; font-size: 8.5pt; }
 .nl td.dai, .nl td.dai small { font-size: 8.6pt; line-height: 1.05; }
 .them td { height: 27px; }
+.cum td { border-top: 2.4px solid #1d2324; font-weight: 700; }
+.nl.day td, .day .them td { height: 22px; } .day ~ .ky div { height: 42px; } .day ~ .ket td { height: 28px; }
+.nl tr, .ket tr, .ky { page-break-inside: avoid; }
 """ + _CSS_DEN_TRANG
 
 
@@ -497,31 +501,54 @@ def ten_dong_in(cac_dong):
 	quy cách sau dấu phẩy) thì in tên đủ để bếp và người nhập ảnh phân biệt. Bán thành phẩm
 	luôn in tên đủ: từ v994 sau dấu phẩy là tên tiếng Việt, không phải quy cách. THUẦN."""
 	gon = [ten_gon(d.get("ten")) if la_ma_btp(d.get("ma")) else ten_nguyen_lieu(d.get("ten")) for d in cac_dong]
+	# Một mã nằm hai lần (vd cùng loại kem ở hai lớp bánh) không phải trùng tên: đếm theo mã.
 	dem = {}
-	for t in gon:
-		dem[t.lower()] = dem.get(t.lower(), 0) + 1
-	return [t if dem[t.lower()] == 1 else ten_gon(d.get("ten")) for t, d in zip(gon, cac_dong)]
+	for i, (t, d) in enumerate(zip(gon, cac_dong)):
+		dem.setdefault(t.lower(), set()).add(d.get("ma") or i)
+	return [t if len(dem[t.lower()]) == 1 else ten_gon(d.get("ten")) for t, d in zip(gon, cac_dong)]
 
 
-def _trang_in_san(btp):
-	dong = ""
-	cac_dong = btp.get("dong") or []
-	for i, (d, ten) in enumerate(zip(cac_dong, ten_dong_in(cac_dong)), 1):
+def _so_cong_thuc(x):
+	"""Số công thức in trên tờ. Lượng mở từ công thức con có thể rất nhỏ: không in thành 0. THUẦN."""
+	so = so_vn(x)
+	return "dưới 0,01" if so == "0" and float(x or 0) > 0 else so
+
+
+def _dong_in_san(cac_dong):
+	"""Các dòng nguyên liệu của phiếu in sẵn. Dòng có "nhom" là bánh lắp sẵn (ruột bánh, bánh
+	khuôn) đã mở ra: không đánh số, có ô ghi số cái lấy sẵn trong tủ. THUẦN."""
+	ra, stt = "", 0
+	for d, ten in zip(cac_dong, ten_dong_in(cac_dong)):
 		ma = d.get("ma") or ""
-		phu = ' <small>(mã %s)</small>' % e(ma) if ma.startswith("BTP") else ""
+		phu = ' <small>(mã %s)</small>' % e(ma) if la_ma_btp(ma) else ""
+		if d.get("nhom"):
+			ra += ('<tr class="cum"><td class="stt"></td><td class="ten">%s%s%s</td><td class="cu">%s cái, gồm:</td>'
+				'<td class="moi"><span class="goi">lấy sẵn trong tủ</span><span class="dvr">cái</span></td>'
+				'<td><small class="note">có bánh làm sẵn thì ghi số cái, không cân lại các dòng &#8627;</small></td></tr>') % (
+				"&#8627; " * int(d.get("cap") or 0), e(ten), phu, _so_cong_thuc(d.get("sl")))
+			continue
+		stt += 1
 		dvt = d.get("dvt") or "Gram"
 		# v975: mọi ô có đơn vị. Dòng công thức tính theo gram thì cân gram; tính theo đơn vị khác
 		# (vd quả trứng) thì ô cân thật in sẵn đúng đơn vị đó.
 		dv = "gram" if dvt == "Gram" else e(dvt.lower())
-		cu = "%s %s" % (so_vn(d.get("sl")), dv)
+		cu = "%s %s" % (_so_cong_thuc(d.get("sl")), dv)
 		o_moi = '<td class="moi g"></td>' if dvt == "Gram" else '<td class="moi"><span class="dvr">%s</span></td>' % dv
 		# Ghi chú của dòng công thức (BOM Item custom_note, vd "chỉ lấy lòng trắng") in sẵn, chữ nhỏ.
 		note = (d.get("note") or "").strip()
 		o_note = '<small class="note">%s</small>' % e(note) if note else ""
-		dong += ('<tr><td class="stt">%d</td><td class="ten%s">%s%s</td><td class="cu">%s</td>'
-			'%s<td>%s</td></tr>') % (i, " dai" if ma.startswith("BTP") and len(ten) > 26 else "", e(ten), phu, cu, o_moi, o_note)
-	them = "".join('<tr class="them"><td class="stt">+</td><td></td><td class="cu g"></td><td class="moi g"></td><td></td></tr>'
-		for _ in range(3))
+		ra += ('<tr><td class="stt">%d</td><td class="ten%s">%s%s%s</td><td class="cu">%s</td>'
+			'%s<td>%s</td></tr>') % (stt, " dai" if ma.startswith("BTP") and len(ten) > 26 else "",
+			"&#8627; " * int(d.get("cap") or 0), e(ten), phu, cu, o_moi, o_note)
+	return ra
+
+
+def _dong_them(so):
+	return '<tr class="them"><td class="stt">+</td><td></td><td class="cu g"></td><td class="moi g"></td><td></td></tr>' * so
+
+
+def _trang_in_san(btp):
+	dong, them = _dong_in_san(btp.get("dong") or []), _dong_them(3)
 	return """<div class="trang">
 <div class="dau"><h1>CÂN MẺ: %(ten)s</h1><span class="mato">%(ma)s</span></div>
 <div class="luat"><b>Mỗi mẻ BTP làm là một tờ</b>, không ghi BTP ở Sổ lệnh sản xuất. Cột "Cân lấy ra thật" ghi số cân <b>lúc lấy ra</b>, kể cả phần sẽ bỏ; làm đúng công thức vẫn cân và ghi số thật. <b>Ô ★ viền đậm</b> chỉ sử dụng <b>đơn vị gram</b> cho phần dùng được, số cái ghi theo size ở dòng dưới.</div>
@@ -548,10 +575,83 @@ def _trang_in_san(btp):
 </div>""" % {"ten": e(ten_gon(btp.get("ten"))), "ma": e(btp.get("ma")), "dong": dong, "them": them, "ra_cai": O_RA_CAI}
 
 
+# ---------- Phiếu cân mẻ thành phẩm (Khải xin, anh Việt chuyển 25/12/2026) ----------
+# Công thức bánh thường chỉ có "1 cái bánh khuôn" cộng phần trang trí, nên in đúng dòng công thức
+# thì bếp không có gì để cân. Máy mở các mã đếm theo cái (ruột bánh, bánh khuôn) ra tới thứ cân
+# được. Bán thành phẩm tính bằng gram giữ một dòng vì đã có phiếu cân mẻ riêng.
+
+
+def la_thanh_pham(ma):
+	"""Mã bánh, món bán ra: không phải bán thành phẩm, không phải nguyên liệu, bao bì, công cụ. THUẦN."""
+	from vagabond.kho_san_xuat import TIEN_TO_NGUYEN_LIEU
+
+	ma = str(ma or "").strip().upper()
+	return bool(ma) and not la_ma_btp(ma) and not ma.startswith("BTP") and not ma.startswith(TIEN_TO_NGUYEN_LIEU)
+
+
+# Đơn vị kho cân, đong được. Bán thành phẩm mang đơn vị khác (Cái, PCS...) là bánh lắp sẵn đếm theo cái.
+_DVT_CAN = ("gram", "g", "gam", "kg", "kilogram", "ml", "millilitre", "milliliter", "lít", "litre", "liter")
+
+
+def la_dem_cai(dvt):
+	"""Đơn vị đếm theo cái, không phải cân hay đong. Trống thì coi là cân (không mở). THUẦN."""
+	dvt = str(dvt or "").strip().lower()
+	return bool(dvt) and dvt not in _DVT_CAN
+
+
+def mo_cong_thuc(dong, bom_cua, he_so=1.0, cap=0, duong=()):
+	"""Mở các dòng bán thành phẩm đếm theo cái thành nguyên liệu của nó. THUẦN.
+
+	dong: [{ma, ten, sl, dvt, note, sl_kho}] của một công thức, sl_kho là lượng theo đơn vị kho.
+	bom_cua: {mã đếm theo cái: {"me": lượng một mẻ, "dong": [...]}}. Mã không có trong bom_cua giữ
+	nguyên một dòng. Trả danh sách phẳng, dòng đã mở mang "nhom": 1, dòng con mang "cap" tăng dần.
+	Công thức tự gọi vòng thì dừng, giữ nguyên dòng.
+	"""
+	ra = []
+	for d in dong:
+		x = dict(d, sl=float(d.get("sl") or 0) * he_so, cap=cap)
+		b = bom_cua.get(d.get("ma"))
+		if not b or not b.get("dong") or d.get("ma") in duong or len(duong) >= SAU_TOI_DA:
+			ra.append(x)
+			continue
+		sl_kho = float(d.get("sl_kho") or 0) * he_so
+		ra.append(dict(x, sl=sl_kho, nhom=1))
+		ra.extend(mo_cong_thuc(b["dong"], bom_cua, sl_kho / (float(b.get("me") or 0) or 1.0), cap + 1, duong + (d.get("ma"),)))
+	return ra
+
+
+def _trang_thanh_pham(tp):
+	cac_dong = tp.get("dong") or []
+	dvt = tp.get("dvt") or ""
+	return """<div class="trang">
+<div class="dau"><h1>CÂN MẺ THÀNH PHẨM: %(ten)s</h1><span class="mato">%(ma)s</span></div>
+<div class="luat"><b>Tờ này chỉ ghi nguyên liệu lấy ra.</b> Số bánh làm ra vẫn ghi ở <b>Sổ lệnh sản xuất</b>, máy ghi sản xuất theo Sổ lệnh, không ghi lần nữa từ tờ này. Cột "Cân lấy ra thật" ghi tổng cho <b>cả số bánh làm lần này</b>, cân lúc lấy ra, kể cả phần sẽ bỏ. BTP có phiếu cân mẻ riêng thì ở đây chỉ ghi lượng lấy dùng.</div>
+<table class="thong">
+  <tr><td class="n">Ngày</td><td style="width:32%%">&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ 20</td><td class="n">Người làm</td><td><span class="goi">họ tên người cân</span></td></tr>
+  <tr><td class="n">Bếp</td><td>&#9744; Pastry &#9744; Baker &#9744; Lab &#9744; D1</td><td class="n">★ Làm bao nhiêu</td><td class="vang"><span class="dvr">%(dv)s</span></td></tr>
+</table>
+<h2>1. Nguyên liệu lấy ra <span>(theo công thức %(bom)s đang dùng)</span></h2>
+<table class="nl%(day)s">
+<tr><th>#</th><th>Nguyên liệu</th><th>Công thức cho %(me)s %(dv)s</th><th>Cân lấy ra thật<small>tổng cả số bánh làm</small></th><th>Ghi chú<small>hàng thay thì ghi "thay ..."</small></th></tr>
+%(dong)s
+<tr><td colspan="5" style="height:20px;font-size:9pt;color:#4a5455">Nguyên liệu dùng thêm ngoài công thức ghi vào các dòng dấu +, chép đúng tên theo Danh mục nguyên liệu, không viết tắt</td></tr>
+%(them)s
+</table>
+<h2>2. Sau khi làm xong</h2>
+<table class="ket">
+  <tr><td class="n">Phần bỏ đi<small>rìa cắt, vụn, kem dư đổ bỏ, phần hỏng. Không có thì ghi 0</small></td><td class="v"></td><td class="dv">gram</td></tr>
+  <tr><td class="n">Ghi chú<small>làm khác công thức, bánh hỏng...</small></td><td colspan="2"></td></tr>
+</table>
+<div class="ky"><div>Người làm ký, ghi rõ tên</div><div>Bếp trưởng kiểm</div></div>
+</div>""" % {"ten": e(ten_gon(tp.get("ten"))), "ma": e(tp.get("ma")), "bom": e(tp.get("bom")), "me": so_vn(tp.get("me") or 1),
+		"dv": "cái" if la_dem_cai(dvt) else e(dvt.lower()) or "gram", "day": " day" if len(cac_dong) > 12 else "",
+		"dong": _dong_in_san(cac_dong), "them": _dong_them(3)}
+
+
 def html_can_me_in_san(cac_btp, so_to):
-	"""Mỗi bán thành phẩm in so_to tờ giống nhau (mỗi mẻ một tờ). THUẦN."""
+	"""Mỗi món in so_to tờ giống nhau (mỗi mẻ một tờ). Món mang "tp" in tờ thành phẩm. THUẦN."""
 	so_to = max(1, min(TOI_DA_TO, int(so_to or 1)))
-	than = "".join(_trang_in_san(b) for b in cac_btp for _ in range(so_to))
+	than = "".join((_trang_thanh_pham if b.get("tp") else _trang_in_san)(b) for b in cac_btp for _ in range(so_to))
 	return ('<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Phiếu cân mẻ in sẵn công thức</title>'
 		'<style>%s</style></head><body>%s%s</body></html>') % (_css_can_me(), than, _GOI_IN)
 

@@ -373,3 +373,41 @@ def _den_trang_975():
 		la(ten + ": mọi dòng trống có ô đánh dấu đơn vị", h.count('<td class="dvc">&#9744; gram &#9744; cái</td>'), so)
 		la(ten + ": đầu cột đơn vị dặn đánh dấu một ô", h.count("Đơn vị<small>đánh dấu một ô</small>"), 3)
 		dung(ten + ": không còn cột đơn vị viết tay", 'Đơn vị</th>' not in h)
+
+
+@ca("v1036 phiếu cân mẻ thành phẩm: lọc đúng mã bánh, mở ruột bánh và bánh khuôn đúng lượng, giữ dòng BTP gram, vòng thì dừng")
+def _thanh_pham_1036():
+	la("mã thành phẩm", [m for m in ("BAWC90001", "BASS90001", "BTPB90001", "BTPN90001", "NBTP90001", "NVLT90001", "BPKG90001", "CCDC90001", "", None)
+		if g.la_thanh_pham(m)], ["BAWC90001", "BASS90001"])
+	la("đơn vị đếm cái", [d for d in ("Cái", "PCS", "Ổ", "Gram", "Kg", "ML", "", None) if g.la_dem_cai(d)], ["Cái", "PCS", "Ổ"])
+	d = lambda ma, ten, sl, dvt="Gram", kho=None, note="": {"ma": ma, "ten": ten, "sl": sl, "dvt": dvt, "note": note, "sl_kho": sl if kho is None else kho}
+	bom = {
+		# Bánh khuôn: một mẻ công thức ra 2 cái; ruột bánh: một mẻ ra 4 cái, dòng cha ghi theo gram nhưng quy kho là 1 cái.
+		"BTPB90207": {"me": 2, "dong": [d("NBTP90001", "BTP Cấp 1 Ruột thử", 800, kho=2), d("BTPB90002", "Cream, kem thử", 500)]},
+		"NBTP90001": {"me": 4, "dong": [d("BTPB90003", "Sponge, cốt thử", 1200), d("BTPB90002", "Cream, kem thử", 0.01, note="phết mỏng")]},
+	}
+	goc = [d("BTPB90207", "BTP CAP2 Bánh thử Size 16", 1, "Cái"), d("NVLT90001", "Dâu tươi, Hộp 1 kg", 30), d("BPKG90001", "Hộp bánh 16", 1, "Cái")]
+	ra = g.mo_cong_thuc(goc, bom)
+	la("thứ tự, tầng, lượng cho một bánh", [(x["ma"], x["cap"], x.get("nhom", 0), round(x["sl"], 6)) for x in ra], [
+		("BTPB90207", 0, 1, 1.0), ("NBTP90001", 1, 1, 1.0), ("BTPB90003", 2, 0, 300.0), ("BTPB90002", 2, 0, 0.0025),
+		("BTPB90002", 1, 0, 250.0), ("NVLT90001", 0, 0, 30.0), ("BPKG90001", 0, 0, 1.0)])
+	la("dữ liệu gốc không bị sửa", (goc[0]["sl"], bom["BTPB90207"]["dong"][1]["sl"]), (1, 500))
+	vong = {"NBTP1": {"me": 1, "dong": [d("NBTP2", "B", 1, "Cái")]}, "NBTP2": {"me": 1, "dong": [d("NBTP1", "A", 1, "Cái")]}}
+	la("công thức tự gọi vòng thì dừng", [x["ma"] for x in g.mo_cong_thuc([d("NBTP1", "A", 1, "Cái")], vong)], ["NBTP1", "NBTP2", "NBTP1"])
+	tp = {"ma": "BAWC90001", "ten": "Bánh <thử> size 16", "tp": 1, "bom": "BOM-BAWC90001-001", "me": 1, "dvt": "Cái", "dong": ra}
+	h = g.html_can_me_in_san([tp, BTP[0]], 2)
+	la("2 món x 2 tờ, thành phẩm và BTP chung một lần in", (h.count('<div class="trang">'), h.count("CÂN MẺ THÀNH PHẨM:")), (4, 2))
+	h = g.html_can_me_in_san([tp], 1)
+	dung("dặn số bánh ghi ở Sổ lệnh, không ghi hai lần", "Số bánh làm ra vẫn ghi ở <b>Sổ lệnh sản xuất</b>" in h and "không ghi lần nữa từ tờ này" in h)
+	dung("không có ô khiến ghi sản xuất lần hai", all(c not in h for c in ("MỘT MẺ RA ĐƯỢC", "Nhập kho nào", "Ra được bao nhiêu", "Size 16</td>")))
+	dung("ghi đúng bản công thức, cho mấy cái", "<th>Công thức cho 1 cái</th>" in h and "theo công thức BOM-BAWC90001-001 đang dùng" in h)
+	la("hai dòng cụm có ô ghi số cái lấy sẵn", h.count('<tr class="cum">'), 2)
+	dung("đánh số chỉ dòng cân", '<td class="stt">5</td>' in h and '<td class="stt">6</td>' not in h)
+	dung("lượng rất nhỏ không in thành 0", ">dưới 0,01 gram<" in h and ">0 gram<" not in h)
+	dung("ghi chú dòng con còn in", "phết mỏng" in h)
+	dung("một mã nằm hai lớp không bị coi là trùng tên", ">Dâu tươi<" in h)
+	la("dòng con thụt theo tầng", (h.count('">&#8627; &#8627; '), h.count('">&#8627; ')), (2, 4))
+	dung("thoát tên", "Bánh &lt;thử&gt; size 16" in h)
+	dung("không em dash", "\u2014" not in h and "\u2013" not in h)
+	hai = [d("NVLT90002", "Bột mì, Bao 25 kg", 10), d("NVLT90002", "Bột mì, Bao 25 kg", 20)]
+	la("cùng mã hai dòng vẫn tên gọn", g.ten_dong_in(hai), ["Bột mì", "Bột mì"])

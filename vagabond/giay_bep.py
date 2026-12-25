@@ -9,9 +9,11 @@ import frappe
 from vagabond.giay_bep_thuan import (
 	LOAI_MAU, MAU_CAN_ME, MAU_SO_KHO, MAU_SO_LENH, MAU_XUAT_EVENT, TOI_DA_MON, TOI_DA_TO,
 	PHAN_YCSX, TOI_DA_CHON, bung_ycsx, chia_ycsx, doc_danh_sach_ma, html_can_me_chon, html_can_me_in_san, html_can_me_trong, html_danh_muc,
-	html_danh_muc_nvl, html_tinh, html_so_kho_ycsx, la_btp_can, nhom_cua, sap_ycsx, so_luong_kho, so_to_trong,
+	html_danh_muc_nvl, html_tinh, html_so_kho_ycsx, la_btp_can, la_dem_cai, la_thanh_pham,
+	mo_cong_thuc, nhom_cua, sap_ycsx, so_luong_kho, so_to_trong,
 	ten_gon,
 )
+from vagabond.ten_btp import la_ma_btp
 
 
 def _btp_dang_dung():
@@ -40,6 +42,43 @@ def _mon_huong_dan():
 			and b.item not like 'BTP%%' and b.item not like 'NBTP%%'""", as_dict=True):
 		ra[r.ma] = {"ma": r.ma, "ten": r.ten, "bom": r.bom, "anh": r.anh or ""}
 	return ra
+
+
+def _tp_dang_dung():
+	"""{mã: {ma, ten, bom, anh}} thành phẩm có công thức mặc định đang dùng."""
+	return {m: d for m, d in _mon_huong_dan().items() if la_thanh_pham(m)}
+
+
+def _dong_cua(b):
+	"""Các dòng một BOM cho phiếu in sẵn."""
+	return [{"ma": i.item_code, "ten": i.item_name, "sl": i.qty, "dvt": i.uom, "note": i.get("custom_note") or "",
+		"sl_kho": so_luong_kho(i.stock_qty, i.qty, i.conversion_factor)} for i in b.items]
+
+
+def _bom_dem_cai(cac_dong):
+	"""{mã: {me, dong}} công thức mặc định của các bán thành phẩm đếm theo cái (ruột bánh, bánh khuôn) nằm trong cac_dong và trong chính các công thức đó, đi hết các tầng."""
+	ra, xet = {}, set()
+	can = {d["ma"] for d in cac_dong if la_ma_btp(d["ma"])}
+	while can - xet:
+		moi = can - xet
+		xet |= moi
+		can = set()
+		dem = [i.name for i in frappe.get_all("Item", filters={"name": ["in", sorted(moi)]},
+			fields=["name", "stock_uom"], limit_page_length=0) if la_dem_cai(i.stock_uom)]
+		for r in frappe.get_all("BOM", filters={"item": ["in", dem or [""]], "is_default": 1, "is_active": 1, "docstatus": 1},
+				fields=["name", "item"], limit_page_length=0):
+			b = frappe.get_doc("BOM", r.name)
+			ra[r.item] = {"me": b.quantity, "dong": _dong_cua(b)}
+			can |= {d["ma"] for d in ra[r.item]["dong"] if la_ma_btp(d["ma"])}
+	return ra
+
+
+def _phieu_tp(d):
+	"""Gói một thành phẩm cho html_can_me_in_san, đã mở ruột bánh, bánh khuôn."""
+	b = frappe.get_doc("BOM", d["bom"])
+	dong = _dong_cua(b)
+	return {"ma": d["ma"], "ten": d["ten"], "tp": 1, "bom": b.name, "me": b.quantity, "dvt": b.uom,
+		"dong": mo_cong_thuc(dong, _bom_dem_cai(dong), duong=(d["ma"],))}
 
 
 def _nvl_dang_dung():
@@ -76,6 +115,14 @@ def danh_sach_btp():
 	ds = sorted(_btp_dang_dung().values(), key=lambda d: ten_gon(d["ten"]).lower())
 	return {"ds": [{"ma": d["ma"], "ten": ten_gon(d["ten"]), "nhom": nhom_cua(d["ma"], d["ten"]), "anh": d.get("anh") or ""}
 		for d in ds]}
+
+
+@frappe.whitelist()
+def danh_sach_thanh_pham():
+	"""Thành phẩm cho ô chọn của Phiếu cân mẻ in sẵn công thức."""
+	_kiem_quyen()
+	ds = sorted(_tp_dang_dung().values(), key=lambda d: ten_gon(d["ten"]).lower())
+	return {"ds": [{"ma": d["ma"], "ten": ten_gon(d["ten"]), "anh": d["anh"]} for d in ds]}
 
 
 @frappe.whitelist()
@@ -136,10 +183,11 @@ def tep_in(loai, ma=None, so_to=1):
 			"so": len(co)}
 	cac_ma = doc_danh_sach_ma(ma)
 	if not cac_ma:
-		frappe.throw("Chọn ít nhất một bán thành phẩm để in phiếu cân mẻ.")
+		frappe.throw("Chọn ít nhất một món để in phiếu cân mẻ.")
 	if len(cac_ma) > TOI_DA_MON:
-		frappe.throw("Mỗi lần in tối đa %d bán thành phẩm. Bỏ bớt rồi in đợt sau." % TOI_DA_MON)
-	thieu = [m for m in cac_ma if m not in co]
+		frappe.throw("Mỗi lần in tối đa %d món. Bỏ bớt rồi in đợt sau." % TOI_DA_MON)
+	tp = _tp_dang_dung() if any(m not in co for m in cac_ma) else {}
+	thieu = [m for m in cac_ma if m not in co and m not in tp]
 	if thieu:
 		frappe.throw("Không có công thức đang dùng cho: %s. Chọn lại trong danh sách." % ", ".join(thieu[:5]))
 	try:
@@ -150,10 +198,11 @@ def tep_in(loai, ma=None, so_to=1):
 		frappe.throw("Số tờ mỗi món từ 1 tới %d." % TOI_DA_TO)
 	cac_btp = []
 	for m in cac_ma:
+		if m in tp:
+			cac_btp.append(_phieu_tp(tp[m]))
+			continue
 		b = frappe.get_doc("BOM", co[m]["bom"])
-		cac_btp.append({"ma": m, "ten": co[m]["ten"], "dong": [
-			{"ma": i.item_code, "ten": i.item_name, "sl": i.qty, "dvt": i.uom, "note": i.get("custom_note") or ""}
-			for i in b.items]})
+		cac_btp.append({"ma": m, "ten": co[m]["ten"], "dong": _dong_cua(b)})
 	return {"html": html_can_me_in_san(cac_btp, so_to), "so_to": len(cac_btp) * so_to}
 
 
@@ -244,9 +293,7 @@ def tep_ycsx(ngay, phan):
 	cac_btp = []
 	for b in cac:
 		bom = frappe.get_doc("BOM", b["bom"])
-		cac_btp.append({"ma": b["ma"], "ten": b["ten"], "dong": [
-			{"ma": i.item_code, "ten": i.item_name, "sl": i.qty, "dvt": i.uom, "note": i.get("custom_note") or ""}
-			for i in bom.items]})
+		cac_btp.append({"ma": b["ma"], "ten": b["ten"], "dong": _dong_cua(bom)})
 	return {"html": html_can_me_in_san(cac_btp, 1), "so_to": len(cac_btp)}
 
 
@@ -275,7 +322,5 @@ def tep_can_me_chon(ma=None, so_trong=0):
 	cac_btp = []
 	for m in cac_ma:
 		b = frappe.get_doc("BOM", co[m]["bom"])
-		cac_btp.append({"ma": m, "ten": co[m]["ten"], "dong": [
-			{"ma": i.item_code, "ten": i.item_name, "sl": i.qty, "dvt": i.uom, "note": i.get("custom_note") or ""}
-			for i in b.items]})
+		cac_btp.append({"ma": m, "ten": co[m]["ten"], "dong": _dong_cua(b)})
 	return {"html": html_can_me_chon(cac_btp, so_trong), "so_to": len(cac_btp) + so_trong}

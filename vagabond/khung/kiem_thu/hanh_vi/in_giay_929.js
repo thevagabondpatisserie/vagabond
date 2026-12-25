@@ -111,6 +111,7 @@ const DS = { ds: [{ ma: 'BTPB90001', ten: 'Cốt thử', nhom: 'C', anh: '/files
   let moDuoc = true, loi = null;
   const may = {
     danh_sach_btp: () => DS,
+    danh_sach_thanh_pham: () => ({ ds: [{ ma: 'BAWC90001', ten: 'Bánh thử', anh: '/files/banh-thu.jpg' }, { ma: 'BANU90002', ten: 'Tart thử', anh: '' }] }),
     tep_in: a => { if (loi) throw new Error(loi); return { html: '<html>GIAY ' + a.loai + '</html>' }; },
   };
   const a = appMoi(may, () => moDuoc);
@@ -118,8 +119,8 @@ const DS = { ds: [{ ma: 'BTPB90001', ten: 'Cốt thử', nhom: 'C', anh: '/files
   /* 1. Chưa chọn món. */
   const nut = a.tl.getElementById('igInSan');
   assert(nut && nut.getAttribute('disabled') !== null, 'chưa chọn món thì nút in sẵn bị khoá');
-  assert(a.html().indexOf('Chưa chọn bán thành phẩm nào') >= 0, 'trạng thái rỗng có câu chữ');
-  chuanCham(a, ['[data-ig]', '[data-igto]', '#igChon', '#igInSan'], 'màn In giấy cho bếp');
+  assert(a.html().indexOf('Chưa chọn món nào để cân') >= 0, 'trạng thái rỗng có câu chữ');
+  chuanCham(a, ['[data-ig]', '[data-igto]', '#igChon', '#igChonTp', '#igInSan'], 'màn In giấy cho bếp');
   for (const loai of ['so_lenh', 'so_kho', 'xuat_event', 'danh_muc', 'danh_muc_nvl', 'can_me']) {
     const truoc = a.goi.length;
     await a.bam('[data-ig="' + loai + '"]');
@@ -152,6 +153,22 @@ const DS = { ds: [{ ma: 'BTPB90001', ten: 'Cốt thử', nhom: 'C', anh: '/files
   assert.deepEqual(g.map(x => [x.m, x.a]), [['vagabond.giay_bep.tep_in', { loai: 'can_me_in_san', ma: '["BTPB90001","BTPB90003"]', so_to: 3 }]], 'gửi đúng mã và số tờ');
   await a.bam('[data-igbo="0"]');
   assert(a.html().indexOf('In 3 tờ') >= 0 && a.html().indexOf('BTPB90001') < 0, 'bỏ một món thì còn In 3 tờ');
+  /* v1036 Thành phẩm: ô chọn riêng, nạp một lần, in chung với bán thành phẩm. */
+  a.g.__sheet.length = 0;
+  a.g.__chon.push('BAWC90001'); await a.bam('#igChonTp');
+  assert.deepEqual(a.g.__sheet[0].ds.map(x => x.value), ['BAWC90001', 'BANU90002'], 'ô chọn thành phẩm chỉ có thành phẩm');
+  assert.equal(a.g.__sheet[0].t, 'Chọn thành phẩm'); assert.equal(a.g.__sheet[0].tim, 'tim', 'ô chọn thành phẩm có ô tìm');
+  assert.equal(a.g.__sheet[0].ds[0].img, '/files/banh-thu.jpg', 'ô chọn thành phẩm có ảnh món');
+  assert(a.html().indexOf('Thành phẩm · BAWC90001') >= 0 && a.html().indexOf('Bán thành phẩm · BTPB90003') >= 0, 'dòng đã chọn ghi rõ loại');
+  await a.bam('#igChonTp');
+  assert.deepEqual(a.g.__sheet[1].ds.map(x => x.value), ['BANU90002'], 'thành phẩm đã chọn không hiện lại');
+  assert.equal(a.goi.filter(x => /danh_sach_thanh_pham$/.test(x.m)).length, 1, 'danh sách thành phẩm nạp một lần');
+  await a.bam('#igChon');
+  assert.deepEqual(a.g.__sheet[2].ds.map(x => x.value), ['BTPB90001', 'BTPB90002'], 'ô chọn bán thành phẩm không lẫn thành phẩm');
+  assert(a.html().indexOf('In 6 tờ') >= 0, 'một BTP + một thành phẩm, ba tờ mỗi món');
+  truoc = a.goi.length; await a.bam('#igInSan');
+  assert.equal(a.goi[truoc].a.ma, '["BTPB90003","BAWC90001"]', 'in chung hai loại một lần');
+  await a.bam('[data-igbo="1"]');
   /* 4. Cửa sổ bị chặn. */
   moDuoc = false; a.g.__tin.length = 0; truoc = a.goi.length;
   await a.bam('#igInSan');
