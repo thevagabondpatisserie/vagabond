@@ -2003,10 +2003,12 @@ function dncLoaiCt(m) {
   return x ? x.ten : '';
 }
 
-function dncDienBill(k, m) {
-  var dien = function (o, v) { if (v && !String(k[o] || '').trim()) k[o] = v; };
+function dncDienBill(k, m, url) {
+  /* Nhớ ô nào do máy điền, từ ảnh nào, để gỡ ảnh thì bỏ đúng ô đó. */
+  k.may_dien = k.may_dien || {};
+  var dien = function (o, v) { if (v && !String(k[o] || '').trim()) { k[o] = v; k.may_dien[o] = { v: v, url: url }; } };
   if (m.loai !== 'bill' && m.loai !== 'hoa_don') return;
-  if (!(soTien(k.so_tien) > 0) && m.tien) k.so_tien = tienChuoi(m.tien);
+  if (!(soTien(k.so_tien) > 0) && m.tien) { k.so_tien = ''; dien('so_tien', tienChuoi(m.tien)); }
   dien('noi_dung', m.noi_dung);
   dien('phan_loai', m.phan_loai);
   dien('loai_chung_tu', dncLoaiCt(m));
@@ -2015,10 +2017,40 @@ function dncDienBill(k, m) {
   }
 }
 
+/* Gỡ ảnh bill thì bỏ điều máy đã điền từ ảnh đó rồi điền lại theo bill còn lại. Ô người lập đã sửa thì giữ.
+   Trả true nếu có bỏ. */
+function dncBoBill(k) {
+  var con = function (u) { return (k.tep || []).some(function (x) { return x.url === u; }); };
+  Object.keys(k.da_doc || {}).forEach(function (u) { if (!con(u)) delete k.da_doc[u]; });
+  var mat = Object.keys(k.bill || {}).filter(function (u) { return !con(u); });
+  if (!mat.length) {
+    if (k.may && !k.may.dang && !(k.tep || []).length) k.may = null;
+    return false;
+  }
+  mat.forEach(function (u) { delete k.bill[u]; });
+  Object.keys(k.may_dien || {}).forEach(function (o) {
+    var x = k.may_dien[o];
+    if (con(x.url)) return;
+    if (k[o] === x.v) k[o] = '';
+    delete k.may_dien[o];
+  });
+  var ds = Object.keys(k.bill);
+  ds.forEach(function (u) { dncDienBill(k, k.bill[u], u); });
+  if (!(k.may && k.may.dang)) k.may = dncBillCuoi(k);
+  return true;
+}
+
+function dncBillCuoi(k) {
+  var ds = Object.keys(k.bill || {});
+  return ds.length ? k.bill[ds[ds.length - 1]] : null;
+}
+
 async function dncDocBill(k, lichSu) {
   var f = dncForm, loai = f.loai_nghiep_vu;
   if (loai !== 'Chi phí' && loai !== 'Hoàn ứng') return;
+  if (dncBoBill(k)) dncVe(lichSu);
   k.da_doc = k.da_doc || {};
+  if (k.may && k.may.dang) return;   /* lượt đang đọc xong sẽ tự đọc tiếp tệp sau */
   var t = (k.tep || []).filter(function (x) { return !k.da_doc[x.url]; })[0];
   if (!t) return;
   k.da_doc[t.url] = 1;
@@ -2034,12 +2066,19 @@ async function dncDocBill(k, lichSu) {
   catch (e) { m = { ok: 0, loi: 'Máy đọc chưa ra.' }; }
   if (!con()) return;
   dncDoc();
+  if (!(k.tep || []).some(function (x) { return x.url === t.url; })) {
+    /* Ảnh đã bị gỡ trong lúc máy đọc: bỏ kết quả, đọc tiếp ảnh còn lại. */
+    k.may = dncBillCuoi(k);
+    ve();
+    return dncDocBill(k, lichSu);
+  }
   /* Ảnh thứ hai là ảnh món đồ thì không xoá điều máy đã đọc từ bill trước đó. */
-  var cu = k.bill;
-  k.may = m && m.ok ? m : (m || { ok: 0 });
-  if (m && m.ok && (m.loai === 'bill' || m.loai === 'hoa_don')) k.bill = m;
-  else if (cu) k.may = cu;
-  if (k.may.ok) dncDienBill(k, k.may);
+  k.may = m || { ok: 0 };
+  if (k.may.ok && (m.loai === 'bill' || m.loai === 'hoa_don')) {
+    k.bill = k.bill || {};
+    k.bill[t.url] = m;
+    dncDienBill(k, m, t.url);
+  } else k.may = dncBillCuoi(k) || k.may;
   /* Đang gõ dở thì ghi thẳng vào ô, chờ rời ô mới vẽ lại, để không mất con trỏ và bàn phím. */
   ['noi_dung', 'so_tien'].forEach(function (o) {
     var n = document.getElementById('dnk_' + o + '_' + k.id);
@@ -2532,7 +2571,7 @@ function dncVe(lichSu) {
          vẫn cộng lại từ bảng kê (QT-19), nhưng gửi chuỗi lên thì flt() bên
          Python đọc "2.000.000" ra 2.0 - sai một triệu lần mà không báo. */
       var goi = JSON.parse(JSON.stringify(f2));
-      (goi.cac_khoan || []).forEach(function (k) { k.so_tien = soTien(k.so_tien); delete k.may; delete k.bill; delete k.da_doc; });
+      (goi.cac_khoan || []).forEach(function (k) { k.so_tien = soTien(k.so_tien); ['may', 'bill', 'da_doc', 'may_dien'].forEach(function (o) { delete k[o]; }); });
       var r = await api('vagabond.de_nghi_chi.tao', { du_lieu: JSON.stringify(goi), gui_luon: gui ? 1 : 0 });
       /* v871: phiếu đã lập rồi mới lưu mẫu. Lưu mẫu hỏng thì phiếu vẫn còn,
          chỉ báo để bấm lại lần sau. */

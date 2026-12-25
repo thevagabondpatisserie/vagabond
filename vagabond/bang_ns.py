@@ -140,8 +140,9 @@ def _chu_ngay(v):
 	return str(v)[:10] if v else ""
 
 
-def du_lieu(thang, chi_ma=None, chi_nv=None):
-	"""Số liệu của tháng "yyyy-mm". chi_ma, chi_nv: dòng lịch và nhân viên của ca bench."""
+def du_lieu(thang, chi_ma=None, chi_nv=None, them_nv=()):
+	"""Số liệu của tháng "yyyy-mm". chi_ma, chi_nv: dòng lịch và nhân viên của ca bench.
+	them_nv: người phải có mặt dù đã nghỉ trước tháng, vì còn khoản tiền trả trong tháng (v1040, thưởng)."""
 	from vagabond import bien_dong_ns as bd, cham_cong as cc, ho_so_nhan_su as hs_m, lich_su_ns as ls, yeu_cau_ns as yc
 	from vagabond.onboard import _ten_bp
 	d0 = cc.ngay(thang + "-01")
@@ -149,7 +150,7 @@ def du_lieu(thang, chi_ma=None, chi_nv=None):
 	loc = {"name": ["in", list(chi_nv) or [""]]} if chi_nv is not None else {}
 	nv = [e for e in frappe.get_all("Employee", filters=loc, fields=["name", "employee_number", "employee_name", "status", "department",
 		"designation", "date_of_joining", "relieving_date", "final_confirmation_date"], limit_page_length=0)
-		if trong_thang(e.date_of_joining, e.relieving_date, e.status, d0, d1)]
+		if trong_thang(e.date_of_joining, e.relieving_date, e.status, d0, d1) or e.name in them_nv]
 	bo = an([e.name for e in nv])
 	nv = [e for e in nv if e.name not in bo]
 	ma_nv = [e.name for e in nv]

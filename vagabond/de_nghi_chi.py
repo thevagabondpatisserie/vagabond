@@ -280,7 +280,9 @@ def buoc_khi_gui(loai_nghiep_vu):
 	"""Gửi duyệt thì phiếu rơi vào bước nào. THUẦN.
 
 	Duyệt chi trước đi thẳng tới kế toán (anh Việt chốt 16/12/2026: chỉ kế
-	toán duyệt). Mọi loại khác qua mua hàng như cũ."""
+	toán duyệt). Thưởng nhân viên đi thẳng tới giám đốc (25/12/2026). Mọi loại khác qua mua hàng như cũ."""
+	if la_thuong(loai_nghiep_vu):
+		return TT_CHO_GIAM_DOC
 	return TT_CHO_KE_TOAN if la_duyet_truoc(loai_nghiep_vu) else TT_CHO_DUYET
 
 

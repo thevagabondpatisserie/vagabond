@@ -100,6 +100,7 @@ def _gop():
 
 @ca("v1040 thưởng: đủ người, tiền, ngày mới gửi; một người hai dòng thì nhắc gộp")
 def _thuong():
+	la("người khác gửi thì thẳng tới giám đốc, không qua Mua hàng", dc.buoc_khi_gui(dc.NV_THUONG), dc.TT_CHO_GIAM_DOC)
 	p = {"loai_nghiep_vu": dc.NV_THUONG, "dien_giai": "Tiệc mẫu", "ngay_su_kien": "2027-01-04",
 		"cac_khoan": [{"nhan_vien": "NV1", "noi_dung": "Người A", "so_tien": 100000}, {"nhan_vien": "NV2", "noi_dung": "Người B", "so_tien": 500000}]}
 	la("đủ", dc.thieu_gi(p), [])
@@ -139,7 +140,7 @@ var soTien=function(v){return Number(String(v==null?'':v).replace(/[^0-9]/g,''))
 var dncDm={loai_chung_tu:[{ten:'Hoá đơn VAT',la_hoa_don_vat:1},{ten:'Hoá đơn bán lẻ',la_hoa_don_vat:0}]},dncForm,ve=0,goi=[],TRA={};
 function dncCoCT(t){return dncDm.loai_chung_tu.filter(function(x){return x.ten===t;})[0]||{};}
 function dncDoc(){dncForm.cac_khoan.forEach(function(k){['noi_dung','so_tien'].forEach(function(o){var n=DOM['dnk_'+o+'_'+k.id];if(n)k[o]=n.value;});});}
-function dncNhayTong(){} function dncVe(){ve++;}
+function dncNhayTong(){} function dncVe(){ve++;dncForm.cac_khoan.forEach(function(k){['noi_dung','so_tien'].forEach(function(o){var n=DOM['dnk_'+o+'_'+k.id];if(n)n.value=k[o]||'';});});}
 async function api(m,a){goi.push(a.url);if(TRA.truoc)TRA.truoc();if(TRA.loi)throw new Error('x');return TRA[a.url];}
 eval(lay('function dncMayChu(','/* ---------- v1040: loại Thưởng'));
 function moi(k){dncForm={loai_nghiep_vu:'Chi phí',cac_khoan:[k]};DOM={};['dnk_noi_dung_','dnk_so_tien_'].forEach(function(o,i){DOM[o+k.id]={value:k[i?'so_tien':'noi_dung']};});DOM['dncMay_'+k.id]={innerHTML:''};goi=[];TRA={};return k;}
@@ -154,6 +155,14 @@ var BILL={ok:1,loai:'bill',tien:320000,noi_dung:'Mua đá',phan_loai:'Vận chuy
  await dncDocBill(k);ra.go_luc_cho=k.noi_dung;
  k=moi({id:'a',noi_dung:'',so_tien:'',phan_loai:'',loai_chung_tu:'',tep:[{url:'1'}]});TRA['1']=BILL;var v0=ve;TRA.truoc=function(){dncForm={cac_khoan:[]};};
  await dncDocBill(k);ra.bo_man=[k.so_tien,ve-v0];
+ var B2={ok:1,loai:'bill',tien:90000,noi_dung:'Mua khăn',phan_loai:''};
+ k=moi({id:'a',noi_dung:'',so_tien:'',phan_loai:'',loai_chung_tu:'',tep:[{url:'1'}]});TRA['1']=BILL;TRA['2']=B2;TRA.truoc=function(){k.tep=k.tep.filter(function(x){return x.url!=='1';});};
+ await dncDocBill(k);ra.go_luc_doc=[k.so_tien,k.noi_dung,k.may];
+ k=moi({id:'a',noi_dung:'',so_tien:'',phan_loai:'',loai_chung_tu:'',tep:[{url:'1'}]});TRA['1']=BILL;TRA['2']=B2;
+ await dncDocBill(k);DOM.dnk_noi_dung_a.value='Tôi sửa';dncDoc();k.tep=[{url:'2'}];await dncDocBill(k);await new Promise(function(r){setTimeout(r,20);});ra.thay_bill=[k.noi_dung,k.so_tien,k.phan_loai,k.may.tien];
+ k.tep=[];await dncDocBill(k);ra.go_het=[k.noi_dung,k.so_tien,k.may];
+ k=moi({id:'a',noi_dung:'',so_tien:'',phan_loai:'',loai_chung_tu:'',tep:[{url:'1'},{url:'2'}]});TRA['1']=BILL;TRA['2']=B2;
+ await dncDocBill(k);await new Promise(function(r){setTimeout(r,20);});k.tep=[{url:'2'}];await dncDocBill(k);ra.con_bill_hai=[k.noi_dung,k.so_tien,k.may.tien];
  k=moi({id:'a',noi_dung:'',so_tien:'',phan_loai:'',loai_chung_tu:'',tep:[{url:'1'},{url:'2'}]});TRA['1']=BILL;TRA['2']={ok:1,loai:'hang_hoa'};
  await dncDocBill(k);await new Promise(function(r){setTimeout(r,20);});ra.hai_anh=[k.may.loai,k.so_tien,goi.length];
  k=moi({id:'a',noi_dung:'',so_tien:'',phan_loai:'',loai_chung_tu:'',tep:[{url:'1'}]});TRA.loi=1;
@@ -174,4 +183,5 @@ def _man():
 	la("kết quả", json.loads(r.stdout), {
 		"dien": ["Mua đá", "320.000", "Vận chuyển", "Hoá đơn bán lẻ", "320.000"], "mot_lan": 1,
 		"giu": ["Tôi gõ", "350.000", "Khác", True], "go_luc_cho": "Gõ lúc chờ", "bo_man": ["", 0],
-		"hai_anh": ["bill", "320.000", 2], "loi": ["", True], "vat": ["Hoá đơn VAT", "99", "0300000000"]})
+		"go_luc_doc": ["", "", None], "thay_bill": ["Tôi sửa", "90.000", "", 90000], "go_het": ["Tôi sửa", "", None],
+		"con_bill_hai": ["Mua khăn", "90.000", 90000], "hai_anh": ["bill", "320.000", 2], "loi": ["", True], "vat": ["Hoá đơn VAT", "99", "0300000000"]})

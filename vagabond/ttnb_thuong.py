@@ -167,10 +167,10 @@ def cua_thang(thang, chi_nv=None, khoa=False):
 	return ds
 
 
-def them_vao_tep(du, thang, chi_nv=None, khoa=False):
-	"""Đưa thưởng vào số liệu tệp tính lương: cột Tiền thưởng của từng người và trang Thưởng."""
+def them_vao_tep(du, ds):
+	"""Đưa thưởng vào số liệu tệp tính lương: cột Tiền thưởng của từng người và trang Thưởng.
+	ds: kết quả cua_thang; bang_ns.du_lieu phải nhận những người này ở them_nv."""
 	from vagabond import bang_ns
-	ds = cua_thang(thang, chi_nv, khoa)
 	an = bang_ns.an({d["nhan_vien"] for d in ds})
 	ds = [d for d in ds if d["nhan_vien"] not in an]
 	tong = cong_nguoi(ds)

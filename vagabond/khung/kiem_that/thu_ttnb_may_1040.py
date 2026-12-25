@@ -186,6 +186,16 @@ def _luong():
 			dung("nhắc tháng đã chốt: %s" % r["nhac"], "03/2001 đã chốt" in r["nhac"])
 			la("tháng chưa chốt thì không nhắc", dc.huy(p3, "Thưởng nhầm, kiểm 1040")["nhac"], "")
 		la("bản đã chốt giữ nguyên", len(doc_tep("2001-03")[1]), 3)
+		# Người đã nghỉ trước tháng nhận thưởng vẫn phải có dòng ở trang Salary (Codex #1015).
+		frappe.db.set_value("Employee", nv[1], {"status": "Left", "relieving_date": "2001-03-25"})
+		with patch.object(dc, "_vai", return_value=GIAM_DOC):
+			p4 = _thuong(nv[1:], [80000], ngay="2001-03-11")
+		la("sang tháng 4", frappe.db.get_value(dc.DT, p4, "thang_luong"), "2001-04")
+		la("tháng 4 không có người này nếu không có thưởng", [n["nhan_vien"] for n in bang_ns.du_lieu("2001-04")["nguoi"]], [nv[0]])
+		lk.dat_khoa("2001-04", 1, frappe.session.user)
+		cot, trang = doc_tep("2001-04")
+		dung("cột Tiền thưởng của người đã nghỉ: %s" % cot, 80000 in cot)
+		la("trang Thưởng tháng 4", [(h[5], h[6]) for h in trang], [(80000, p4)])
 		la("mở rồi khoá lại thì bỏ khoản đã huỷ", sorted(d["phieu"] for d in tt.cua_thang("2001-03", nv)), [p1, p1])
 	la("không ghi sổ cái", frappe.db.count("GL Entry"), so_gl)
 

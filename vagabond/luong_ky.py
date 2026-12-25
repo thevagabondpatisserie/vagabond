@@ -432,8 +432,10 @@ def _gom(thang, chi_ma=None, chi_nv=None, khoa=False):
 	"""Mọi số liệu của tệp tính lương: ba trang tóm tắt, các trang theo mẫu, thưởng cộng vào tháng (v1040).
 	khoa: lúc chốt kỳ, đọc và giữ dòng thưởng mới nhất."""
 	from vagabond import bang_ns, ttnb_thuong
-	du = dict(du_lieu_tep(thang, chi_ma, chi_nv), ns=bang_ns.du_lieu(thang, chi_ma, chi_nv))
-	return ttnb_thuong.them_vao_tep(du, thang, chi_nv, khoa)
+	thuong = ttnb_thuong.cua_thang(thang, chi_nv, khoa)
+	du = dict(du_lieu_tep(thang, chi_ma, chi_nv),
+		ns=bang_ns.du_lieu(thang, chi_ma, chi_nv, them_nv={d["nhan_vien"] for d in thuong}))
+	return ttnb_thuong.them_vao_tep(du, thuong)
 
 
 def _nghi_thang(thang, chi_nv=None):
