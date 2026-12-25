@@ -2,20 +2,22 @@
 
 Tách khỏi thue_ban_ra.py vì tệp đó phải nạp được khi không có ERPNext.
 Lõi controllers/taxes_and_totals.py _calculate gọi update_item_tax_map rồi mới
-initialize_taxes, determine_exclusive_rate: đổi ngay sau update_item_tax_map thì
+initialize_taxes, determine_exclusive_rate: đổi dòng đầu phiếu ngay trước và mức
+từng món ngay sau update_item_tax_map thì
 mọi phép sau đó, bảng thuế và sổ cái đều đọc cùng một mức.
 """
 from erpnext.controllers.taxes_and_totals import calculate_taxes_and_totals
 from erpnext.buying.doctype.purchase_order.purchase_order import PurchaseOrder
 from erpnext.selling.doctype.sales_order.sales_order import SalesOrder
 
-from vagabond.thue_ban_ra import dat_muc
+from vagabond.thue_ban_ra import dat_dau, dat_dong
 
 
 class TinhThueBanRa(calculate_taxes_and_totals):
 	def update_item_tax_map(self):
+		doi = dat_dau(self.doc)
 		super().update_item_tax_map()
-		dat_muc(self.doc)
+		dat_dong(self.doc, doi)
 
 
 def tinh_loi(doc):

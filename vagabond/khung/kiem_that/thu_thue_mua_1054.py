@@ -86,6 +86,11 @@ def _nhieu_muc():
 	with _han():
 		po = _po(w, _dung(w, 8, 5, 0, 10, None), "2027-01-02")
 		la("8 thành 10, còn lại giữ", _so(po), (500000, 10000 + 5000 + 0 + 10000 + 10000, 535000, 1))
+		# v1056: món không khai mẫu lấy mức của dòng đầu đơn, dời ngày qua lại phải đổi theo ngay lần lưu đó.
+		tron = _po(w, _dung(w, None), "2027-01-02")
+		la("món không khai mẫu, cần 02/01", _so(tron), (100000, 10000, 110000, 1))
+		la("dời về 31/12", _doi_can(tron, "2026-12-31"), (100000, 8000, 108000, 0))
+		la("dời lại 02/01", _doi_can(tron, "2027-01-02"), (100000, 10000, 110000, 1))
 		la("đơn không thuế", _so(_po(w, _dung(w, None), "2027-01-02", dau_phieu=0))[:3], (100000, 0, 100000))
 
 

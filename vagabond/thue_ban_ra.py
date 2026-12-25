@@ -281,15 +281,16 @@ def phai_doi(doc):
 	return het_8(ngay_tinh_thue(doc), han_8())
 
 
-def dat_muc(doc):
-	"""Đổi mức trên từng dòng hàng và dòng thuế. Gọi ngay sau khi lõi nạp lại
-	mức từ mẫu của món (update_item_tax_map), trước mọi phép tính tiền."""
+def dat_dau(doc):
+	"""Đổi mức các dòng thuế đầu phiếu. Trả True là tính theo mức sau hạn, False là
+	còn 8%, None là chứng từ không có ô này.
+
+	Gọi TRƯỚC khi lõi nạp mức từng món: món không khai mẫu thuế lấy mức của chính
+	dòng đầu phiếu, nạp trước khi dòng này trở lại 8% là món đứng ở 10%."""
 	if not doc.meta.has_field(TRUONG_CO):
-		return
+		return None
 	doi = phai_doi(doc)
 	doc.set(TRUONG_CO, int(doi))
-	for d in doc.get("items") or []:
-		d.item_tax_rate = doi_bang_mon(d.get("item_tax_rate"), doi)
 	for t in doc.get("taxes") or []:
 		if t.get("charge_type") != "On Net Total" or not t.meta.has_field(TRUONG_GOC):
 			continue
@@ -299,6 +300,16 @@ def dat_muc(doc):
 			t.rate = moi
 			t.description = doi_chu(t.get("description"), cu, moi)
 		t.set(TRUONG_GOC, goc)
+	return doi
+
+
+def dat_dong(doc, doi):
+	"""Đổi mức trên từng món, ngay SAU khi lõi nạp lại mức từ mẫu của món
+	(update_item_tax_map), trước mọi phép tính tiền."""
+	if doi is None:
+		return
+	for d in doc.get("items") or []:
+		d.item_tax_rate = doi_bang_mon(d.get("item_tax_rate"), doi)
 
 
 TRUONG_MOI = {
