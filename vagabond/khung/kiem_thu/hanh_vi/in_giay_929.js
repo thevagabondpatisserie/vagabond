@@ -182,7 +182,7 @@ const DS = { ds: [{ ma: 'BTPB90001', ten: 'Cốt thử', nhom: 'C', anh: '/files
   /* 7. Phiếu máy soạn từ Yêu cầu sản xuất: một tờ tồn, chọn món bếp đánh dấu rồi mới in (anh Việt 22/12). */
   const DSYC = [{ ma: 'BTPB90001', ten: 'Kem thử', can: 1250, me: 2000, chac: 1, anh: '/files/kem-thu.jpg' }, { ma: 'BTPB90002', ten: 'Cốt thử', can: 80, me: 1000, chac: 0 },
     { ma: 'BTPB90003', ten: 'Mứt thử', can: 40, me: 500, chac: 0 }];
-  const YC = { '2026-12-22': { so_phieu: 7, so_mon: 42, chac: 1, nho: 2, khong: 3, trong: 3, ds: DSYC }, '2026-12-25': { so_phieu: 0, so_mon: 0, chac: 0, nho: 0, khong: 0, trong: 0, ds: [] } };
+  const YC = { '2026-12-22': { so_phieu: 7, so_mon: 42, chac: 1, nho: 2, khong: 3, trong: 3, lenh: 3, lenh_to: 2, ds: DSYC, tp: [{ ma: 'BAWC90001', ten: 'Bánh thử', can: 8, dvt: 'cái', anh: '/files/banh-thu.jpg' }, { ma: 'BANU90002', ten: 'Tart thử', can: 12, dvt: 'cái', anh: '' }] }, '2026-12-25': { so_phieu: 0, so_mon: 0, chac: 0, nho: 0, khong: 0, trong: 0, ds: [] } };
   let treo = null;
   may.tom_tat_ycsx = a2 => {
     if (a2.ngay === '2026-12-30') throw new Error('Máy chủ bận');
@@ -201,7 +201,10 @@ const DS = { ds: [{ ma: 'BTPB90001', ten: 'Cốt thử', nhom: 'C', anh: '/files
   let ht = a.html();
   ['42 món trên 7 phiếu', 'Sổ kho có sẵn tồn bán thành phẩm', 'Kem thử', 'Cần 1.250 g, một mẻ 2.000 g', 'Cần nhiều, từ 30% một mẻ (1)', 'Lượng nhỏ (2)', '3 món trên phiếu chưa có công thức']
     .forEach(c => assert(ht.indexOf(c) >= 0, 'màn ghi ' + c));
-  assert.equal(a.tl.querySelectorAll('[data-igyc]').length, 1, 'chỉ còn một tệp: Sổ kho có tồn');
+  assert.deepEqual(Array.prototype.map.call(a.tl.querySelectorAll('[data-igyc]'), x => x.getAttribute('data-igyc')), ['danh_sach', 'so_lenh'], 'hai tệp: Sổ kho có tồn, Sổ lệnh có sẵn thành phẩm');
+  assert(ht.indexOf('3 bánh, 2 tờ') >= 0, 'Sổ lệnh ghi số bánh, số tờ');
+  truoc = a.goi.length; await a.bam('[data-igyc="so_lenh"]');
+  assert.deepEqual(a.goi.slice(truoc).map(x => [x.m, x.a]), [['vagabond.giay_bep.tep_ycsx', { ngay: '2026-12-22', phan: 'so_lenh' }]], 'in Sổ lệnh đúng ngày');
   assert.equal(a.tl.querySelectorAll('[data-igycmon]').length, 3, 'mỗi BTP một dòng chọn');
   /* Ảnh món trên mọi dòng chọn (Codex #921, 2b.4): có ảnh thì ảnh, chưa có thì ô giữ chỗ. */
   assert(a.tl.querySelector('[data-igycmon="BTPB90001"]').innerHTML.indexOf('src="/files/kem-thu.jpg"') >= 0, 'dòng có ảnh món');
@@ -243,6 +246,29 @@ const DS = { ds: [{ ma: 'BTPB90001', ten: 'Cốt thử', nhom: 'C', anh: '/files
   await a.bamDay('#igYcIn');
   assert.deepEqual(a.goi.slice(truoc).map(x => [x.m, x.a]), [['vagabond.giay_bep.tep_can_me_chon', { ma: '["BTPB90003","BTPB90001"]', so_trong: 10 }]], 'in đúng món đã chọn và số tờ trống');
   assert.equal(a.cuaSo[a.cuaSo.length - 1].viet.join(''), '<html>CHON ["BTPB90003","BTPB90001"] 10</html>', 'ghi HTML phiếu cân mẻ vào cửa sổ');
+  /* v1036 Thành phẩm trên phiếu: chip riêng, chọn chung với bán thành phẩm, in một lần. */
+  a.tl.querySelector('#igYcTim').value = 'kem'; a.tl.querySelector('#igYcTim').oninput();
+  assert(a.tl.querySelector('[data-igycxem="btp"]').textContent === 'Bán thành phẩm 2/3', 'chip đếm số đã chọn: ' + a.tl.querySelector('[data-igycxem="btp"]').textContent);
+  await a.bam('[data-igycxem="tp"]');
+  chuanCham(a, ['[data-igycxem]', '[data-igycmon]'], 'thành phẩm trên phiếu');
+  assert.deepEqual(hien(), ['BAWC90001', 'BANU90002'], 'chỉ hiện thành phẩm, chữ tìm cũ không che danh sách mới');
+  assert.equal(a.tl.querySelectorAll('[aria-pressed="true"]').length, 0, 'thành phẩm không tự chọn sẵn');
+  assert(a.html().indexOf('Phiếu yêu cầu 8 cái') >= 0 && a.html().indexOf('Sổ lệnh sản xuất') >= 0, 'dòng ghi số trên phiếu, dặn Sổ lệnh');
+  assert(a.tl.querySelector('[data-igycmon="BAWC90001"]').innerHTML.indexOf('src="/files/banh-thu.jpg"') >= 0, 'thành phẩm có ảnh');
+  await a.bam('[data-igycmon="BAWC90001"]');
+  assert.equal(a.tl.querySelector('#igYcIn').textContent, 'In phiếu cân mẻ: 3 món, 10 tờ trống', 'nút đáy đếm cả hai loại');
+  truoc = a.goi.length; await a.bamDay('#igYcIn');
+  assert.equal(a.goi[truoc].a.ma, '["BTPB90003","BTPB90001","BAWC90001"]', 'in chung hai loại');
+  await a.bam('[data-igycmon="BAWC90001"]');
+  /* Thành phẩm ngoài phiếu cũng thêm được, nằm đúng chip Thành phẩm. */
+  a.g.IG.tp = [{ ma: 'BAWC90001', ten: 'Bánh thử' }, { ma: 'BAWC90009', ten: 'Bánh ngoài phiếu' }];
+  a.g.__sheet.length = 0; a.g.__chon.push('BAWC90009'); await a.bam('#igYcThem');
+  assert.deepEqual(a.g.__sheet[0].ds.map(x => x.value), ['BAWC90009'], 'ô chọn thành phẩm khác bỏ bánh đã có');
+  assert(a.tl.querySelector('[data-igycxem="tp"]').textContent === 'Thành phẩm 1/3', 'chip đếm cả bánh thêm');
+  await a.bam('[data-igycmon="BAWC90009"]');
+  await a.bam('[data-igycxem="btp"]');
+  assert.equal(a.tl.querySelectorAll('[data-igycmon="BAWC90009"]').length, 0, 'bánh thêm không lẫn sang chip Bán thành phẩm');
+  assert.equal(a.tl.querySelector('[data-igycmon="BTPB90003"]').getAttribute('aria-pressed'), 'true', 'đổi chip giữ món đã chọn');
   /* Món ngoài danh sách: ô chọn có tìm, không lặp món đã có, thêm vào là đã chọn. */
   a.g.IG.ds = [{ ma: 'BTPB90001', ten: 'Kem thử' }, { ma: 'BTPB90005', ten: 'Món ngoài', anh: '/files/mon-ngoai.jpg' }, { ma: 'BTPB90006', ten: 'Chưa ảnh' }];
   a.g.__sheet.length = 0; a.g.__chon.push('BTPB90005');
@@ -275,8 +301,9 @@ const DS = { ds: [{ ma: 'BTPB90001', ten: 'Cốt thử', nhom: 'C', anh: '/files
   assert(nutDs.getAttribute('disabled') !== null && a.html().indexOf('Không có món') >= 0, 'ngày không có món: tờ tồn bị khoá, ghi Không có món');
   assert(a.html().indexOf('không có bán thành phẩm nào cần cân') >= 0, 'danh sách chọn rỗng có câu chữ');
   assert(a.tl.querySelector('#igYcIn').getAttribute('disabled') !== null, 'soạn ngày khác thì món đã chọn của ngày cũ không mang sang');
+  assert(a.tl.querySelector('[data-igyc="so_lenh"]').getAttribute('disabled') !== null && a.html().indexOf('Không có bánh') >= 0, 'không có bánh: Sổ lệnh bị khoá');
   truoc = a.goi.length;
-  await a.bam('[data-igyc="danh_sach"]');
+  await a.bam('[data-igyc="danh_sach"]'); await a.bam('[data-igyc="so_lenh"]');
   assert.equal(a.goi.length, truoc, 'bấm nút bị khoá không gọi máy chủ');
   /* Trả muộn: soạn hôm nay, chưa xong đã đổi sang ngày mai. */
   await a.bam('[data-igngay="2026-12-21"]');

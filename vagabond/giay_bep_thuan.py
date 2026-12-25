@@ -29,7 +29,7 @@ import re
 from vagabond.ten_btp import la_ma_btp
 
 
-LOAI_MAU = ("so_lenh", "so_kho", "danh_muc", "danh_muc_nvl", "can_me", "can_me_in_san", "xuat_event",
+LOAI_MAU = ("so_lenh", "so_kho", "danh_muc", "danh_muc_tp", "danh_muc_nvl", "can_me", "can_me_in_san", "xuat_event",
 	"huong_dan", "huong_dan_trong")
 TOI_DA_MON = 30
 TOI_DA_TO = 7
@@ -486,8 +486,11 @@ def _css_can_me():
 .nl td.dai, .nl td.dai small { font-size: 8.6pt; line-height: 1.05; }
 .them td { height: 27px; }
 .cum td { border-top: 2.4px solid #1d2324; font-weight: 700; }
-.nl.day td, .day .them td { height: 22px; } .day ~ .ky div { height: 42px; } .day ~ .ket td { height: 28px; }
+.nl.day td, .day .them td { height: 20.5px; } .day ~ .ky div { height: 38px; } .day ~ .ket td { height: 26px; }
 .nl tr, .ket tr, .ky { page-break-inside: avoid; }
+.tp { border-left: 5mm solid #1d2324; padding-left: 4mm; }
+.tp .bang { display: block; width: calc(100% + 4mm); margin: 0 0 5px -4mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.tp .dau h1 { font-size: 16pt; }
 """ + _CSS_DEN_TRANG
 
 
@@ -521,11 +524,14 @@ def _dong_in_san(cac_dong):
 	for d, ten in zip(cac_dong, ten_dong_in(cac_dong)):
 		ma = d.get("ma") or ""
 		phu = ' <small>(mã %s)</small>' % e(ma) if la_ma_btp(ma) else ""
+		# Ghi chú của dòng công thức (BOM Item custom_note, vd "chỉ lấy lòng trắng") in sẵn, chữ nhỏ.
+		note = (d.get("note") or "").strip()
+		o_note = '<small class="note">%s</small>' % e(note) if note else ""
 		if d.get("nhom"):
 			ra += ('<tr class="cum"><td class="stt"></td><td class="ten">%s%s%s</td><td class="cu">%s cái, gồm:</td>'
 				'<td class="moi"><span class="goi">lấy sẵn trong tủ</span><span class="dvr">cái</span></td>'
-				'<td><small class="note">có bánh làm sẵn thì ghi số cái, không cân lại các dòng &#8627;</small></td></tr>') % (
-				"&#8627; " * int(d.get("cap") or 0), e(ten), phu, _so_cong_thuc(d.get("sl")))
+				'<td>%s<small class="note">có bánh làm sẵn thì ghi số cái, không cân lại các dòng &#8627;</small></td></tr>') % (
+				"&#8627; " * int(d.get("cap") or 0), e(ten), phu, _so_cong_thuc(d.get("sl")), o_note)
 			continue
 		stt += 1
 		dvt = d.get("dvt") or "Gram"
@@ -534,9 +540,6 @@ def _dong_in_san(cac_dong):
 		dv = "gram" if dvt == "Gram" else e(dvt.lower())
 		cu = "%s %s" % (_so_cong_thuc(d.get("sl")), dv)
 		o_moi = '<td class="moi g"></td>' if dvt == "Gram" else '<td class="moi"><span class="dvr">%s</span></td>' % dv
-		# Ghi chú của dòng công thức (BOM Item custom_note, vd "chỉ lấy lòng trắng") in sẵn, chữ nhỏ.
-		note = (d.get("note") or "").strip()
-		o_note = '<small class="note">%s</small>' % e(note) if note else ""
 		ra += ('<tr><td class="stt">%d</td><td class="ten%s">%s%s%s</td><td class="cu">%s</td>'
 			'%s<td>%s</td></tr>') % (stt, " dai" if ma.startswith("BTP") and len(ten) > 26 else "",
 			"&#8627; " * int(d.get("cap") or 0), e(ten), phu, cu, o_moi, o_note)
@@ -599,6 +602,11 @@ def la_dem_cai(dvt):
 	return bool(dvt) and dvt not in _DVT_CAN
 
 
+def don_vi_in(dvt):
+	"""Đơn vị ghi trên giấy và màn: đếm được thì "cái", cân đong thì đúng đơn vị đó. THUẦN."""
+	return "cái" if la_dem_cai(dvt) else str(dvt or "").strip().lower() or "gram"
+
+
 def mo_cong_thuc(dong, bom_cua, he_so=1.0, cap=0, duong=()):
 	"""Mở các dòng bán thành phẩm đếm theo cái thành nguyên liệu của nó. THUẦN.
 
@@ -620,15 +628,23 @@ def mo_cong_thuc(dong, bom_cua, he_so=1.0, cap=0, duong=()):
 	return ra
 
 
+# Anh Việt 25/12/2026: tờ thành phẩm nhìn từ xa phải khác tờ bán thành phẩm để dễ phân loại. Trình duyệt
+# bỏ màu nền khi in nên dải đen là hình SVG (nội dung, luôn in ra), gờ đen bên trái là viền.
+_BANG_TP = ('<svg class="bang" viewBox="0 0 1000 86" role="img" aria-label="Thành phẩm"><rect width="1000" height="86" fill="#000"/>'
+	'<text x="22" y="66" fill="#fff" font-family="Be Vietnam Pro,Noto Sans,Arial,sans-serif" font-size="62" font-weight="800">THÀNH PHẨM</text>'
+	'<text x="845" y="36" fill="#fff" text-anchor="end" font-family="Be Vietnam Pro,Noto Sans,Arial,sans-serif" font-size="24" font-weight="600">Phiếu cân mẻ</text>'
+	'<text x="845" y="66" fill="#fff" text-anchor="end" font-family="Be Vietnam Pro,Noto Sans,Arial,sans-serif" font-size="24">chỉ ghi nguyên liệu</text>'
+	'<g fill="#fff"><circle cx="925" cy="16" r="7"/><path d="M885 30h80a8 8 0 0 1 8 8v10h-96v-10a8 8 0 0 1 8-8z"/><path d="M877 53h96v18h-96z"/><path d="M867 74h116v5h-116z"/></g></svg>')
+
+
 def _trang_thanh_pham(tp):
 	cac_dong = tp.get("dong") or []
-	dvt = tp.get("dvt") or ""
-	return """<div class="trang">
-<div class="dau"><h1>CÂN MẺ THÀNH PHẨM: %(ten)s</h1><span class="mato">%(ma)s</span></div>
-<div class="luat"><b>Tờ này chỉ ghi nguyên liệu lấy ra.</b> Số bánh làm ra vẫn ghi ở <b>Sổ lệnh sản xuất</b>, máy ghi sản xuất theo Sổ lệnh, không ghi lần nữa từ tờ này. Cột "Cân lấy ra thật" ghi tổng cho <b>cả số bánh làm lần này</b>, cân lúc lấy ra, kể cả phần sẽ bỏ. BTP có phiếu cân mẻ riêng thì ở đây chỉ ghi lượng lấy dùng.</div>
+	return """<div class="trang tp">%(bang)s
+<div class="dau"><h1>%(ten)s</h1><span class="mato">%(ma)s</span></div>
+<div class="luat"><b>Tờ này chỉ ghi nguyên liệu lấy ra.</b> Số bánh làm ra vẫn ghi ở <b>Sổ lệnh sản xuất</b>, không ghi lần nữa từ tờ này. Cột "Cân lấy ra thật" ghi tổng cho <b>cả số bánh làm lần này</b>, kể cả phần sẽ bỏ.</div>
 <table class="thong">
   <tr><td class="n">Ngày</td><td style="width:32%%">&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ 20</td><td class="n">Người làm</td><td><span class="goi">họ tên người cân</span></td></tr>
-  <tr><td class="n">Bếp</td><td>&#9744; Pastry &#9744; Baker &#9744; Lab &#9744; D1</td><td class="n">★ Làm bao nhiêu</td><td class="vang"><span class="dvr">%(dv)s</span></td></tr>
+  <tr><td class="n">Bếp</td><td>&#9744; Pastry &#9744; Baker &#9744; Lab &#9744; D1</td><td class="n" style="white-space:nowrap">★ Làm bao nhiêu</td><td class="vang"><span class="dvr">%(dv)s</span></td></tr>
 </table>
 <h2>1. Nguyên liệu lấy ra <span>(theo công thức %(bom)s đang dùng)</span></h2>
 <table class="nl%(day)s">
@@ -643,8 +659,8 @@ def _trang_thanh_pham(tp):
   <tr><td class="n">Ghi chú<small>làm khác công thức, bánh hỏng...</small></td><td colspan="2"></td></tr>
 </table>
 <div class="ky"><div>Người làm ký, ghi rõ tên</div><div>Bếp trưởng kiểm</div></div>
-</div>""" % {"ten": e(ten_gon(tp.get("ten"))), "ma": e(tp.get("ma")), "bom": e(tp.get("bom")), "me": so_vn(tp.get("me") or 1),
-		"dv": "cái" if la_dem_cai(dvt) else e(dvt.lower()) or "gram", "day": " day" if len(cac_dong) > 12 else "",
+</div>""" % {"bang": _BANG_TP, "ten": e(ten_gon(tp.get("ten"))), "ma": e(tp.get("ma")), "bom": e(tp.get("bom")), "me": so_vn(tp.get("me") or 1),
+		"dv": e(don_vi_in(tp.get("dvt"))), "day": " day" if len(cac_dong) > 12 else "",
 		"dong": _dong_in_san(cac_dong), "them": _dong_them(3)}
 
 
@@ -679,6 +695,69 @@ def doc_danh_sach_ma(ma):
 	return ra
 
 
+def html_danh_muc_tp(ds, ngay):
+	"""Tờ Danh mục thành phẩm để chép Mã món vào Sổ lệnh sản xuất. ds: [{ma, ten, nhom}]. THUẦN."""
+	gom = {}
+	for d in ds:
+		gom.setdefault(d.get("nhom") or "Chưa có nhóm", []).append(d)
+	than = ""
+	for nhom in sorted(gom, key=str.lower):
+		than += '<div class="nh">%s <span>(%d)</span></div>\n' % (e(nhom), len(gom[nhom]))
+		for d in sorted(gom[nhom], key=lambda x: (ten_gon(x["ten"]).lower(), x["ma"])):
+			than += '<div class="r"><span class="ma">%s</span><span class="t">%s</span></div>\n' % (e(d["ma"]), e(ten_gon(d["ten"])))
+	return ('<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Danh mục thành phẩm</title>'
+		'<style>%s</style></head><body>'
+		'<div class="dau"><h1>DANH MỤC THÀNH PHẨM</h1><div class="nho">The Vagabond Pâtisserie · dán cạnh Sổ lệnh sản xuất'
+		'<br>%d món đang có công thức trên hệ thống, in ngày %s</div></div>'
+		'<div class="luat">Làm bánh nào thì chép <b>mã</b> (chữ đậm) vào ô Mã món trên <b>Sổ lệnh sản xuất</b>, chọn đúng size. '
+		'Không thấy món trong danh mục: ghi "MỚI" và tên món, quản lý sẽ tạo mã và công thức.</div>'
+		'<div class="cot">%s</div>%s</body></html>') % (_CSS_DANH_MUC, len(ds), e(ngay), than, _GOI_IN)
+
+
+# ---------- Sổ lệnh sản xuất máy soạn từ Yêu cầu sản xuất (25/12/2026) ----------
+CHUA_KHAI_BEP = "Chưa khai bếp"
+SO_DONG_LENH, SO_DONG_LENH_TRONG = 16, 2
+
+
+def chia_so_lenh(cac_mon):
+	"""[{ma, ten, can, dvt, bep}] -> [(bếp, [món])] mỗi phần tử một tờ: mỗi bếp tờ riêng, chừa ít nhất
+	SO_DONG_LENH_TRONG dòng ghi thêm, món chưa khai bếp ở tờ cuối. THUẦN."""
+	gom, moi_to = {}, SO_DONG_LENH - SO_DONG_LENH_TRONG
+	for m in cac_mon:
+		gom.setdefault(m.get("bep") or CHUA_KHAI_BEP, []).append(m)
+	ra = []
+	for bep in sorted(gom, key=lambda b: (b == CHUA_KHAI_BEP, b)):
+		ds = sorted(gom[bep], key=lambda x: (x["ten"].lower(), x["ma"]))
+		ra += [(bep, ds[i:i + moi_to]) for i in range(0, len(ds), moi_to)]
+	return ra
+
+
+def html_so_lenh_ycsx(ngay, so_phieu, cac_mon):
+	"""Sổ lệnh sản xuất có sẵn mã, tên, số trên phiếu của mọi thành phẩm. Ngày làm và số đếm thật để
+	bếp ghi: ngày nhận trên phiếu thường sau ngày làm. THUẦN."""
+	dau, than = html_tinh(MAU_SO_LENH).split("<body>", 1)
+	a, b = than.index('<tr class="vd">'), than.index("</table>")
+	dau_to, cuoi_to = than[:a], than[b:than.index(_GOI_IN)]
+	o_bep = dau_to[dau_to.index("<div>Bếp:"):dau_to.index("<div>Người ghi:")]
+	to = []
+	for bep, ds in chia_so_lenh(cac_mon):
+		dong = ""
+		for i in range(SO_DONG_LENH):
+			m = ds[i] if i < len(ds) else {}
+			dv = m.get("dvt") or "cái"
+			o = lambda lop, so="": '<td class="%s">%s<span class="dvr">%s</span></td>' % (lop, so, e(dv))
+			dong += '<tr><td class="stt">%d</td><td class="mm">%s</td><td class="tm">%s</td>%s%s%s<td></td><td></td></tr>' % (
+				i + 1, e(m.get("ma") or ""), e(m.get("ten") or ""), o("", so_vn(m["can"]) if m else ""), o("vang"), o(""))
+		t = dau_to if bep == CHUA_KHAI_BEP else dau_to.replace(o_bep, "<div>%s</div>" % e(bep if bep.lower().startswith("bếp") else "Bếp: " + bep), 1)
+		t = t.replace("mỗi bếp một tờ mỗi ngày<br>", "mỗi bếp một tờ mỗi ngày<br><b>Bánh cần cho ngày %s, từ %d phiếu Yêu cầu sản xuất</b><br>" % (e(ngay), so_phieu), 1)
+		t = t.replace("<div>Ngày:", "<div>Ngày làm:", 1)
+		if bep == CHUA_KHAI_BEP:
+			t = t.replace("<div>Người ghi:", "<div>Món chưa khai bếp phụ trách. Người ghi:", 1)
+		to.append('<div class="to">%s%s%s</div>' % (t, dong, cuoi_to.replace("</body></html>", "")))
+	dau = dau.replace("</style>", ".to { page-break-after:always; } .to:last-of-type { page-break-after:auto; } td.mm { font-family:\"DejaVu Sans Mono\",monospace; font-weight:700; font-size:9pt; } td.tm { font-size:9pt; line-height:1.1; }</style>", 1)
+	return dau + "<body>" + "".join(to) + _GOI_IN + "</body></html>"
+
+
 # ---------- Phiếu máy soạn từ Yêu cầu sản xuất (anh Việt 21/12/2026) ----------
 # Chọn một ngày nhận, máy cộng món trên các phiếu Yêu cầu sản xuất, bung công
 # thức mặc định ra bán thành phẩm cần cho ngày đó rồi soạn sẵn bốn tệp in.
@@ -686,7 +765,7 @@ def doc_danh_sach_ma(ma):
 # hai tệp theo lượng cần so với một mẻ để bếp trưởng bỏ tờ không cần.
 NGUONG_CHAC = 0.3
 SAU_TOI_DA = 12
-PHAN_YCSX = ("danh_sach", "chac", "nho", "trong")
+PHAN_YCSX = ("danh_sach", "chac", "nho", "trong", "so_lenh")
 
 
 def bung_ycsx(mon, bom_cua):

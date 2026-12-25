@@ -248,7 +248,7 @@ def _ycsx_in():
 	la("phiếu trống 3 tờ: 3 ô mẻ ra", tr.count("MỘT MẺ RA ĐƯỢC"), 3 * g.MAU_CAN_ME.count("MỘT MẺ RA ĐƯỢC"))
 	la("phiếu trống gọi in một lần", tr.count("window.print"), 1)
 	la("phiếu trống kẹp số tờ", g.html_can_me_trong(99).count("page-break-after:always"), g.TOI_DA_MON - 1)
-	la("bốn phần", g.PHAN_YCSX, ("danh_sach", "chac", "nho", "trong"))
+	la("năm phần", g.PHAN_YCSX, ("danh_sach", "chac", "nho", "trong", "so_lenh"))
 
 
 @ca("v942 tờ tồn trong tủ: mỗi dòng BTP có ô Tồn và ô Làm hôm nay để trống; in phiếu cân mẻ món đã chọn kèm tờ trống một lần")
@@ -386,7 +386,7 @@ def _thanh_pham_1036():
 		"BTPB90207": {"me": 2, "dong": [d("NBTP90001", "BTP Cấp 1 Ruột thử", 800, kho=2), d("BTPB90002", "Cream, kem thử", 500)]},
 		"NBTP90001": {"me": 4, "dong": [d("BTPB90003", "Sponge, cốt thử", 1200), d("BTPB90002", "Cream, kem thử", 0.01, note="phết mỏng")]},
 	}
-	goc = [d("BTPB90207", "BTP CAP2 Bánh thử Size 16", 1, "Cái"), d("NVLT90001", "Dâu tươi, Hộp 1 kg", 30), d("BPKG90001", "Hộp bánh 16", 1, "Cái")]
+	goc = [d("BTPB90207", "BTP CAP2 Bánh thử Size 16", 1, "Cái", note="rã đông <ngăn mát>"), d("NVLT90001", "Dâu tươi, Hộp 1 kg", 30), d("BPKG90001", "Hộp bánh 16", 1, "Cái")]
 	ra = g.mo_cong_thuc(goc, bom)
 	la("thứ tự, tầng, lượng cho một bánh", [(x["ma"], x["cap"], x.get("nhom", 0), round(x["sl"], 6)) for x in ra], [
 		("BTPB90207", 0, 1, 1.0), ("NBTP90001", 1, 1, 1.0), ("BTPB90003", 2, 0, 300.0), ("BTPB90002", 2, 0, 0.0025),
@@ -396,7 +396,8 @@ def _thanh_pham_1036():
 	la("công thức tự gọi vòng thì dừng", [x["ma"] for x in g.mo_cong_thuc([d("NBTP1", "A", 1, "Cái")], vong)], ["NBTP1", "NBTP2", "NBTP1"])
 	tp = {"ma": "BAWC90001", "ten": "Bánh <thử> size 16", "tp": 1, "bom": "BOM-BAWC90001-001", "me": 1, "dvt": "Cái", "dong": ra}
 	h = g.html_can_me_in_san([tp, BTP[0]], 2)
-	la("2 món x 2 tờ, thành phẩm và BTP chung một lần in", (h.count('<div class="trang">'), h.count("CÂN MẺ THÀNH PHẨM:")), (4, 2))
+	la("2 món x 2 tờ, thành phẩm và BTP chung một lần in", (h.count('<div class="trang'), h.count('<div class="trang tp">')), (4, 2))
+	la("chỉ tờ thành phẩm có dải đen THÀNH PHẨM bằng hình (bỏ màu nền khi in vẫn còn)", (h.count("<svg"), h.count(">THÀNH PHẨM</text>"), g.html_can_me_in_san([BTP[0]], 1).count("<svg")), (2, 2, 0))
 	h = g.html_can_me_in_san([tp], 1)
 	dung("dặn số bánh ghi ở Sổ lệnh, không ghi hai lần", "Số bánh làm ra vẫn ghi ở <b>Sổ lệnh sản xuất</b>" in h and "không ghi lần nữa từ tờ này" in h)
 	dung("không có ô khiến ghi sản xuất lần hai", all(c not in h for c in ("MỘT MẺ RA ĐƯỢC", "Nhập kho nào", "Ra được bao nhiêu", "Size 16</td>")))
@@ -405,9 +406,32 @@ def _thanh_pham_1036():
 	dung("đánh số chỉ dòng cân", '<td class="stt">5</td>' in h and '<td class="stt">6</td>' not in h)
 	dung("lượng rất nhỏ không in thành 0", ">dưới 0,01 gram<" in h and ">0 gram<" not in h)
 	dung("ghi chú dòng con còn in", "phết mỏng" in h)
+	dung("dòng cụm in cả ghi chú công thức lẫn lời dặn lấy sẵn (Codex #1011)", '<small class="note">rã đông &lt;ngăn mát&gt;</small><small class="note">có bánh làm sẵn' in h)
+	la("đơn vị in", [g.don_vi_in(x) for x in ("PCS", "Gram", "Kg", None)], ["cái", "gram", "kg", "gram"])
 	dung("một mã nằm hai lớp không bị coi là trùng tên", ">Dâu tươi<" in h)
 	la("dòng con thụt theo tầng", (h.count('">&#8627; &#8627; '), h.count('">&#8627; ')), (2, 4))
 	dung("thoát tên", "Bánh &lt;thử&gt; size 16" in h)
 	dung("không em dash", "\u2014" not in h and "\u2013" not in h)
 	hai = [d("NVLT90002", "Bột mì, Bao 25 kg", 10), d("NVLT90002", "Bột mì, Bao 25 kg", 20)]
 	la("cùng mã hai dòng vẫn tên gọn", g.ten_dong_in(hai), ["Bột mì", "Bột mì"])
+
+
+@ca("v1036 danh mục thành phẩm theo nhóm hàng; Sổ lệnh sản xuất có sẵn thành phẩm trên phiếu, mỗi bếp tờ riêng")
+def _so_lenh_1036():
+	mon = [{"ma": "BAWC9%04d" % i, "ten": "Bánh thử %02d" % i, "nhom": "Tart" if i % 2 else "", "can": i + 1, "dvt": "cái",
+		"bep": "Bếp Pastry" if i < 15 else "Bếp Baker" if i < 17 else ""} for i in range(18)]
+	h = g.html_danh_muc_tp(mon, "25/12/2026")
+	dung("đủ mã, nhóm có số đếm, món chưa có nhóm vẫn in", all(m["ma"] in h for m in mon) and "Tart <span>(9)" in h and "Chưa có nhóm <span>(9)" in h)
+	dung("18 món, có trong LOAI_MAU", "18 món đang có công thức" in h and "danh_muc_tp" in g.LOAI_MAU)
+	to = g.chia_so_lenh(mon)
+	la("mỗi bếp tờ riêng, quá 14 món sang tờ, chưa khai bếp ở cuối", [(b, len(d)) for b, d in to],
+		[("Bếp Baker", 2), ("Bếp Pastry", 14), ("Bếp Pastry", 1), (g.CHUA_KHAI_BEP, 1)])
+	la("không sót, không lặp món", sorted(m["ma"] for _b, d in to for m in d), sorted(m["ma"] for m in mon))
+	h = g.html_so_lenh_ycsx("26/12/2026", 7, mon + [{"ma": "BAWC99999", "ten": "Bánh <cân>", "can": 2.5, "dvt": "kg", "bep": "Bếp Baker"}])
+	la("bốn tờ, mỗi tờ 16 dòng", (h.count('<div class="to">'), h.count('<td class="stt">')), (4, 64))
+	dung("số trên phiếu vào Định làm, ô đếm thật để trống", '<td class="">18<span class="dvr">cái</span></td><td class="vang"><span class="dvr">cái</span></td>' in h)
+	dung("đơn vị khác cái in đúng, thoát tên", '2,5<span class="dvr">kg</span>' in h and "Bánh &lt;cân&gt;" in h)
+	dung("ghi ngày cần, ngày làm để bếp ghi", "Bánh cần cho ngày 26/12/2026, từ 7 phiếu" in h and "Ngày làm:" in h)
+	la("chỉ tờ chưa khai bếp còn ô đánh dấu bếp", (h.count("☐ Pastry"), h.count("Món chưa khai bếp phụ trách")), (1, 1))
+	la("gọi in một lần, một trang HTML, không dòng ví dụ", (h.count("window.print"), h.count("</html>"), h.count('class="vd"')), (1, 1, 0))
+	dung("không em dash", "\u2014" not in h and "\u2013" not in h)
