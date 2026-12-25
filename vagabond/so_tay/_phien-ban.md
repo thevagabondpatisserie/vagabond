@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1049
+- Không đổi thao tác: mở trang chủ, số trên chuông và số ở ô Việc cần làm lấy chung một lượt nên máy chủ nhẹ hơn; tìm hoá đơn theo mã đơn và mã tham chiếu nhanh hơn
+
 ## v1047
 - Không đổi thao tác: bấm Thêm món ở Tính tiền là bảng Chọn món mở ngay, không còn chờ máy chủ; số còn lại và combo tự hiện thêm sau giây lát. Ảnh món trong bảng dùng bản nhỏ máy tự làm mỗi 30 phút, món vừa đổi ảnh thì tạm hiện ảnh gốc. Tab Kiểm bánh đang ẩn thì ngừng hỏi máy chủ, mở lại là tải số mới. Gán người giao, Giao xong, Lưu chữ ký không còn phải chờ lượt kéo đơn 5 phút
 

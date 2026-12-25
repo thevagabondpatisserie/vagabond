@@ -49,3 +49,12 @@ def _nha_tung_don():
 		ra = vd._dong_bo_pancake_ruot(str(a.ngay_giao), nha_khoa=nha)
 	la("không lỗi", ra["loi"], [])
 	la("trước đơn một chưa đổi, trước đơn hai đơn một đã trọn", thay, [(False, 2), (True, 1)])
+
+
+@ca("v1049: bản vá tạo đúng một chỉ mục cho mã đơn hiển thị và mã tham chiếu, chạy lại không thêm")
+def _chi_muc_1049():
+	from vagabond.patches import v1049_chi_muc_hoa_don as v
+
+	khong_nem("chạy lại bản vá", v.execute)
+	la("mỗi ô một chỉ mục", [_co_chi_muc("Sales Invoice", o) for o in v.CAC_O], [1, 1])
+	la("đã khai trên ô", [frappe.db.get_value("Custom Field", {"dt": "Sales Invoice", "fieldname": o}, "search_index") for o in v.CAC_O], [1, 1])

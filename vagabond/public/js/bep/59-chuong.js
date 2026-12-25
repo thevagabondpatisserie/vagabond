@@ -26,17 +26,29 @@ function chVeSo(kq) {
   o.style.display = n ? '' : 'none';
 }
 
+/* v1049: MỘT lời gọi cho cả số chuông và số ô Việc cần làm. Trước đây mở trang chủ là máy chủ dựng cả danh
+   sách việc hai lần (chuong.dem gọi lại đúng viec_can_lam.dem, đo 25/12/2026 mỗi lượt khoảng nửa giây).
+   `moi` = hỏi số mới, bỏ bản nhớ một phút; đang có lời gọi chờ thì dùng chung. */
+var CH_CHO = null;
+function vgbChuongHoi(moi) {
+  if (CH_CHO) return CH_CHO;
+  if (!moi && CH_SO.kq && Date.now() - CH_SO.luc < 60000) return Promise.resolve(CH_SO.kq);
+  CH_CHO = api('vagabond.chuong.dem', {}).then(function (kq) {
+    CH_CHO = null;
+    CH_SO = { luc: Date.now(), kq: kq };
+    chVeSo(kq);
+    return kq;
+  }, function (e) { CH_CHO = null; throw e; });
+  return CH_CHO;
+}
+window.vgbChuongHoi = vgbChuongHoi;
+
 /* Gắn nút và đeo số. Hỏi máy chủ tối đa một lần mỗi phút; hỏng thì im lặng. */
 async function vgbGanChuong() {
   var nut = document.getElementById('vgbChuong');
   if (!nut) return;
   nut.onclick = function () { vgbGo('CHUONG'); };
-  if (CH_SO.kq && Date.now() - CH_SO.luc < 60000) { chVeSo(CH_SO.kq); return; }
-  try {
-    var kq = await api('vagabond.chuong.dem', {});
-    CH_SO = { luc: Date.now(), kq: kq };
-    chVeSo(kq);
-  } catch (e) { }
+  try { chVeSo(await vgbChuongHoi()); } catch (e) { }
 }
 window.vgbGanChuong = vgbGanChuong;
 

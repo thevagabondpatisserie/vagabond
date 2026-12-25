@@ -141,8 +141,8 @@ def _o_vcl_deo_so():
 	dung("ô có chỗ đeo con số", "gb" in o)
 	dung("con số có mã riêng để điền sau", "vgbSoVCL" in o)
 	dung("có gọi máy chủ đếm", "vgbDemVCL()" in js)
-	dung("đường đếm đúng tên hàm bên máy chủ",
-		"vagabond.viec_can_lam.dem" in js)
+	# v1049: số lấy chung lời gọi của chuông, hành vi thật ở thu_toc_do_1049.
+	dung("đếm qua lời gọi chung của chuông", "vgbChuongHoi(true)" in js)
 
 
 @ca("trang chu: dem hong thi IM LANG, khong pha man")

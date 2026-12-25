@@ -1896,8 +1896,9 @@ async function vgbDemVCL() {
   var o = document.getElementById('vgbSoVCL');
   if (!o) return;
   try {
-    var kq = await api('vagabond.viec_can_lam.dem', {});
-    var n = (kq && kq.tong) || 0;
+    /* v1049: `viec` của chuông chính là số của vagabond.viec_can_lam.dem, dùng chung một lời gọi. */
+    var kq = await vgbChuongHoi(true);
+    var n = (kq && kq.viec) || 0;
     if (!n) return;
     o.textContent = n > 99 ? '99+' : String(n);
     o.style.display = '';
