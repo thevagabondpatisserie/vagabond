@@ -1,8 +1,8 @@
-/* v1044 (anh Việt 25/12/2026): gõ telex ở ô tìm thì chữ w thành ư rồi gõ tiếp không được, bàn phím giật.
+/* v1048 (anh Việt 25/12/2026): gõ telex ở ô tìm thì chữ w thành ư rồi gõ tiếp không được, bàn phím giật.
  * Gõ từng chữ bằng bàn phím của trình duyệt trong lúc máy chủ giả trả lời CHẬM, đo trên đúng app_bep.js:
  * ô đang gõ phải là một ô duy nhất từ đầu tới cuối, không mất con trỏ lần nào, đủ chữ, sửa giữa chữ được.
  *
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1044_go_telex.cjs --che-do bat --khung 390x844 --ra /tmp/anh1044
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1048_go_telex.cjs --che-do bat --khung 390x844 --ra /tmp/anh1048
  *
  * Chromium không có bộ gõ telex của iPhone: phép đo canh nguyên nhân (ô bị thay), không thay việc thử trên máy thật.
  */
@@ -69,7 +69,7 @@ var DS = {
 };
 
 module.exports = [
-  { ten: 'v1044-chon-hang-hoa', cho: '.gwrap',
+  { ten: 'v1048-chon-hang-hoa', cho: '.gwrap',
     du_lieu: { 'frappe.client.get_list': function (t) { return { message: DS[t && t.doctype] || [] }; }, 'vagabond.tim_kiem.tim': function (t) { return { message: DS[t && t.doctype] || [] }; } },
     mo: async function (t) {
       await moMan(t, 'yêu cầu mua', 'Yêu cầu mua hàng');
@@ -84,9 +84,9 @@ module.exports = [
       await t.click('#t1next');
       await t.waitForSelector('#pq');
     }, kiem: kiemO('#pq') },
-  { ten: 'v1044-khach-hang', cho: '.gwrap', du_lieu: { 'vagabond.khach_hang.ds_khach': { message: { khach: [], dem: {}, tong: 0, ds: [] } }, 'vagabond.khach_hang.ds_hang': { message: [] } },
+  { ten: 'v1048-khach-hang', cho: '.gwrap', du_lieu: { 'vagabond.khach_hang.ds_khach': { message: { khach: [], dem: {}, tong: 0, ds: [] } }, 'vagabond.khach_hang.ds_hang': { message: [] } },
     mo: async function (t) { await moMan(t, 'tra cứu khách', 'Tra cứu khách hàng'); await t.waitForSelector('#khO'); }, kiem: kiemO('#khO') },
-  { ten: 'v1044-van-don', cho: '.gwrap',
+  { ten: 'v1048-van-don', cho: '.gwrap',
     du_lieu: { 'vagabond.van_don.danh_sach': { message: [] }, 'vagabond.van_don.bo_loc': { message: {} }, 'vagabond.van_don.ds_shipper': { message: [] }, 'vagabond.van_don.ds_diem_pickup': { message: [] } },
     mo: async function (t) { await moMan(t, 'vận đơn', 'Vận đơn'); await t.waitForSelector('#vdQ'); }, kiem: kiemO('#vdQ') }
 ];

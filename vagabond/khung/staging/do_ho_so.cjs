@@ -53,7 +53,7 @@ const {bamChip} = require('./chip_gon.cjs');
             throw new Error('Chip nhiều trạng thái sai số hồ sơ/tổng tiền');
         }
         for (const [tu, ids] of [[f.tu_khoa, f.ten], [f.tim_ma, [f.tim_ma]]]) {
-          /* v1044: ô đang gõ được giữ nguyên khi màn vẽ lại, nên dấu hiệu vẽ xong là dòng hồ sơ cũ rời trang. */
+          /* v1048: ô đang gõ được giữ nguyên khi màn vẽ lại, nên dấu hiệu vẽ xong là dòng hồ sơ cũ rời trang. */
           const oGo = await p.locator('#hsTimO').elementHandle();
           const cu = await p.locator('[data-hs]').first().elementHandle();
           const doi = p.waitForResponse(r => r.url().includes('/api/method/vagabond.ho_so_tt.danh_sach'))

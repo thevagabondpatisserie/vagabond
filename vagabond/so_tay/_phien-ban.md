@@ -12,8 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1044
+## v1048
 - Không đổi thao tác: gõ tiếng Việt (telex) ở ô tìm không còn đứt chữ, bàn phím điện thoại không còn giật khi danh sách đang tải.
+
+## v1045
+- Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
+Mới: Huỷ phần chưa giao của đơn mua thì chọn luôn được Mua lại phần thiếu, món vào ngay Gom yêu cầu mua, khỏi lập phiếu xin mới. | Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
+Việc Kế toán / Thu mua: Dọn đơn cũ, hoặc bộ phận đã xin lại rồi, thì chọn Huỷ, không mua lại để khỏi mua trùng. | Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
 
 ## v1043
 - Hộp quà Tết trên web: tên hộp và quà cho đơn đầu tiên

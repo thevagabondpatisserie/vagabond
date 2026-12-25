@@ -1,9 +1,9 @@
-"""v1044 (anh Việt 25/12/2026): gõ telex ở ô tìm, chữ w thành ư thì gõ tiếp không được, bàn phím giật.
+"""v1048 (anh Việt 25/12/2026): gõ telex ở ô tìm, chữ w thành ư thì gõ tiếp không được, bàn phím giật.
 
 Nguyên nhân: gõ một nhịp là cả màn vẽ lại, ô đang gõ bị thay bằng ô mới rồi đặt con trỏ vào. Bàn phím điện
 thoại quên chữ đang ghép. Nay frame() giữ nguyên ô đang gõ (vgbVeGiuO, 01-khung-app.js).
 
-Đo bằng trình duyệt có bàn phím: cong_cu/ui_b/kich_ban_1044_go_telex.cjs.
+Đo bằng trình duyệt có bàn phím: cong_cu/ui_b/kich_ban_1048_go_telex.cjs.
 """
 
 import glob
@@ -28,9 +28,9 @@ def dat_lai_tro(ma):
 	return len(re.findall(r"\.focus\([^)]*\)[^\n]{0,120}\n?[^\n]{0,40}\.setSelectionRange\(", ma))
 
 
-@ca("v1044 ô đang gõ: màn vẽ lại vẫn là ô đó, đủ chữ, không đặt lại con trỏ, không gắn chồng lượt nghe")
+@ca("v1048 ô đang gõ: màn vẽ lại vẫn là ô đó, đủ chữ, không đặt lại con trỏ, không gắn chồng lượt nghe")
 def _giu_o():
-	r = subprocess.run(["node", os.path.join(_DAY, "hanh_vi", "o_go_giu_1044.js")], capture_output=True, text=True, timeout=60)
+	r = subprocess.run(["node", os.path.join(_DAY, "hanh_vi", "o_go_giu_1048.js")], capture_output=True, text=True, timeout=60)
 	dung(r.stderr[-400:] or "chạy được", r.returncode == 0)
 	k = json.loads(r.stdout)
 	dung("giữ được ô", k["giu"])
@@ -51,7 +51,7 @@ def _giu_o():
 	la("nhận ra khung chờ, không nhầm khung có nút", k["cho"], [True, True, False, False])
 
 
-@ca("v1044 ô đang gõ: frame() vẽ qua vgbVeGiuO, không màn nào tự đặt lại con trỏ sau khi vẽ")
+@ca("v1048 ô đang gõ: frame() vẽ qua vgbVeGiuO, không màn nào tự đặt lại con trỏ sau khi vẽ")
 def _mot_noi():
 	with open(os.path.join(_BEP, "01-khung-app.js"), encoding="utf-8") as f:
 		khung = f.read()

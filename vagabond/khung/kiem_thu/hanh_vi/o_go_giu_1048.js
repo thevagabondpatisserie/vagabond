@@ -1,4 +1,4 @@
-/* v1044: ô đang gõ không bị thay khi màn vẽ lại. Chạy THẬT vgbVeGiuO, vgbKhungCho (01-khung-app.js) trên DOM giả. */
+/* v1048: ô đang gõ không bị thay khi màn vẽ lại. Chạy THẬT vgbVeGiuO, vgbKhungCho (01-khung-app.js) trên DOM giả. */
 'use strict';
 var fs = require('fs');
 var path = require('path');

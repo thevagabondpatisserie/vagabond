@@ -116,7 +116,7 @@ def _():
 	khung = js.split("function frame(title, bodyHtml, opt)")[1].split("\n}")[0]
 	dung("không đọc scrollTop trong frame", "scrollTop" not in khung)
 	dung("đổi màn thì xoá vị trí cũ", "if (doiMan) VGB_CUON = 0;" in khung)
-	# v1044: ô đang gõ được giữ nguyên trên trang thì cuộn không đổi, không cần trả lại.
+	# v1048: ô đang gõ được giữ nguyên trên trang thì cuộn không đổi, không cần trả lại.
 	dung("cùng màn thì trả lại", "if (giuCuon && !giuO) vgbTraCuon(" in khung)
 
 

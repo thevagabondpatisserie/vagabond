@@ -505,13 +505,13 @@ function vgbTraCuon(ob, dat) {
   } catch (e) { setTimeout(thoi, 80); }
 }
 
-/* Ô ĐANG GÕ KHÔNG ĐƯỢC BỊ THAY (v1044, anh Việt 25/12/2026: gõ telex ở ô tìm, chữ w thành ư rồi gõ
+/* Ô ĐANG GÕ KHÔNG ĐƯỢC BỊ THAY (v1048, anh Việt 25/12/2026: gõ telex ở ô tìm, chữ w thành ư rồi gõ
    tiếp không được, bàn phím giật).
 
    Trước đây gõ một nhịp là cả màn dựng lại, ô đang gõ bị bỏ đi, ô MỚI được đặt con trỏ vào. Bàn phím
    điện thoại coi đó là ô khác nên quên chữ đang ghép (telex), đóng rồi mở lại, và chữ gõ trong lúc chờ
    máy chủ bị chép đè. Nay frame() (và vgbVeGiuO cho khối con) thay mọi thứ QUANH ô đang gõ, chính ô đó
-   thì để yên trên trang. Màn KHÔNG tự focus lại ô tìm sau khi vẽ: ca thu_o_go_giu_1044 canh.
+   thì để yên trên trang. Màn KHÔNG tự focus lại ô tìm sau khi vẽ: ca thu_o_go_giu_1048 canh.
 
    Chỉ giữ khi việc cuối cùng người dùng làm là GÕ. Vừa bấm chip, nút, dòng thì vẽ mới như thường. */
 var VGB_GO = null;   /* {o: ô đang gõ, enter: 1 khi vừa bấm Enter} */
