@@ -68,7 +68,7 @@ def _tep(ten, dong, sha):
 
 
 def _ke_toan():
-	u = frappe.get_doc({"doctype": "User", "email": "kt579-ketoan-%s@example.invalid" % frappe.generate_hash(length=8),
+	u = frappe.get_doc({"doctype": "User", "email": "kt579-ketoan-%s@example.test" % frappe.generate_hash(length=8),
 		"first_name": "Kiểm Kế toán 579", "enabled": 1, "send_welcome_email": 0,
 		"roles": [{"role": "Accounts User"}]}).insert(ignore_permissions=True)
 	_DA_TAO.append((u.doctype, u.name))
@@ -76,7 +76,7 @@ def _ke_toan():
 
 
 def _thu_ngan():
-	u = frappe.get_doc({"doctype": "User", "email": "kt579-tn-%s@example.invalid" % frappe.generate_hash(length=8),
+	u = frappe.get_doc({"doctype": "User", "email": "kt579-tn-%s@example.test" % frappe.generate_hash(length=8),
 		"first_name": "Kiểm Thu ngân 579", "enabled": 1, "send_welcome_email": 0,
 		"roles": [{"role": "Sales User"}]}).insert(ignore_permissions=True)
 	_DA_TAO.append((u.doctype, u.name))

@@ -216,6 +216,42 @@ def so_cai_cua(doc):
 # ------------------------------------------------------------------- chạy
 
 
+def gia_http(get=None, post=None):
+	"""Thay hàm gọi HTTP mà Server Script và app dùng bằng hàm giả của ca, cho cả hai bản Frappe.
+
+	Bản cũ: script gọi frappe.integrations.utils.make_*_request. Bản mới: script gọi
+	safe_exec.make_safe_*_request, có phép chặn địa chỉ nội bộ và phiên HTTP riêng.
+	"""
+	from contextlib import ExitStack
+	from unittest.mock import patch
+
+	from frappe.integrations import utils as tich_hop
+	from frappe.utils import safe_exec
+
+	chong = ExitStack()
+	for ten, ham in (("get", get), ("post", post)):
+		if ham is None:
+			continue
+		chong.enter_context(patch.object(tich_hop, "make_%s_request" % ten, ham))
+		if hasattr(safe_exec, "make_safe_%s_request" % ten):
+			chong.enter_context(patch.object(safe_exec, "make_safe_%s_request" % ten, ham))
+	return chong
+
+
+def xoa_tep_thu(tep):
+	"""Xoá tệp do ca tạo, dọn cả trên đĩa. Trả về đường dẫn đã xoá.
+
+	Frappe bản mới chỉ xoá tệp trên đĩa sau commit, mà ca kiểm luôn lùi điểm lưu nên commit
+	không tới. Ca tự dọn đúng tệp của mình qua hàm của File, chạy được trên cả hai bản.
+	"""
+	from pathlib import Path
+	duong = Path(tep.get_full_path())
+	tep.delete(ignore_permissions=True)
+	if duong.exists():
+		tep._delete_file_on_disk()
+	return duong
+
+
 def _dem(cac_doctype):
 	return {dt: frappe.db.count(dt) for dt in cac_doctype}
 

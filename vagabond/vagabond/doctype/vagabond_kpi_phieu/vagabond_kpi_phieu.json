@@ -288,12 +288,14 @@
   },
   {
    "fieldname": "don_gan_tay",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "label": "Don gan tay (JSON)",
    "read_only": 1
   },
   {
    "fieldname": "so_lieu",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "label": "So lieu chup lai (JSON)",
    "read_only": 1
@@ -326,7 +328,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-09-01 23:50:00.000000",
+ "modified": "2026-12-25 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond KPI Phieu",

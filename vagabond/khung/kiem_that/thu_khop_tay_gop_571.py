@@ -27,7 +27,7 @@ from vagabond.khung.kiem_that.thu_phieu_thu_unc_534 import _Tep, _gl
 def _sales():
 	"""Tài khoản thử CHỈ có vai Sales, như Loan Anh: không quyền Payment Entry."""
 	u = frappe.get_doc({"doctype": "User",
-		"email": "kt571-sales-%s@example.invalid" % frappe.generate_hash(length=8),
+		"email": "kt571-sales-%s@example.test" % frappe.generate_hash(length=8),
 		"first_name": "Kiểm Sales 571", "enabled": 1, "send_welcome_email": 0,
 		"roles": [{"role": "Sales Manager"}, {"role": "Sales User"}]}).insert(ignore_permissions=True)
 	_DA_TAO.append((u.doctype, u.name))

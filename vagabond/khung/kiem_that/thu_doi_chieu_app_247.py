@@ -290,8 +290,8 @@ def _ghi_lai():
 	h, g = _nen()
 	_ghi(h, g)
 	h.reload()
-	h.email_da_gui, h.email_gui_toi = 1, "kiem@example.invalid"
-	h.email_ncc = "kiem@example.invalid"
+	h.email_da_gui, h.email_gui_toi = 1, "kiem@example.test"
+	h.email_ncc = "kiem@example.test"
 	h.fin_boi = h.gd_boi = "Administrator"
 	h.fin_luc = h.gd_luc = frappe.utils.now_datetime()
 	h.save(ignore_permissions=True)

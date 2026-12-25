@@ -13,7 +13,7 @@ from vagabond.khung.kiem_that.nen import ca, la, dung, _DA_TAO
 
 
 def _nguoi():
-	u = frappe.get_doc({"doctype": "User", "email": "kt583-bp-%s@example.invalid" % frappe.generate_hash(length=8),
+	u = frappe.get_doc({"doctype": "User", "email": "kt583-bp-%s@example.test" % frappe.generate_hash(length=8),
 		"first_name": "Kiểm Bộ phận 583", "enabled": 1, "send_welcome_email": 0,
 		"roles": [{"role": "Sales User"}]}).insert(ignore_permissions=True)
 	_DA_TAO.append((u.doctype, u.name))

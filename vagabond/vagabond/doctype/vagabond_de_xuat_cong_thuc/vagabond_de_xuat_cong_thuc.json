@@ -101,18 +101,21 @@
   },
   {
    "fieldname": "du_lieu",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "label": "Thành phần (JSON)",
    "read_only": 1
   },
   {
    "fieldname": "ma_thanh_pham",
+   "ignore_xss_filter": 1,
    "fieldtype": "Small Text",
    "label": "Mã thành phẩm từng size (JSON)",
    "read_only": 1
   },
   {
    "fieldname": "ma_cap",
+   "ignore_xss_filter": 1,
    "fieldtype": "Small Text",
    "label": "Mã cấp Kế toán chọn (JSON)",
    "read_only": 1,
@@ -120,6 +123,7 @@
   },
   {
    "fieldname": "ket_qua",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "label": "Mã và công thức đã tạo (JSON)",
    "read_only": 1
@@ -131,6 +135,7 @@
   },
   {
    "fieldname": "anh_so",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "label": "Ảnh trang sổ (JSON)",
    "read_only": 1
@@ -149,7 +154,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-21 12:00:00.000000",
+ "modified": "2026-12-25 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond De Xuat Cong Thuc",

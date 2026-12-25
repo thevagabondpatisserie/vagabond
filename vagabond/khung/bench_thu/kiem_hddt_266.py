@@ -18,12 +18,11 @@ Chỉ chạy trên bench dùng một lần (vagabond_bench_thu=1). Không gọi 
 không chạm dữ liệu sản xuất.
 """
 import json
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from types import SimpleNamespace
 
 import frappe
 import requests
-from frappe.integrations import utils as tich_hop
 from frappe.utils import add_days, nowdate
 from frappe.utils.password import set_encrypted_password
 
@@ -183,8 +182,7 @@ def chay():
 		co_truoc = [frappe.db.get_single_value(dt, cot, cache=False) for dt, cot in cong_tac]
 		with patch.object(requests.sessions.Session, 'request', chan), \
 				patch.object(ban_hang.requests, 'post', post_python), \
-				patch.object(tich_hop, 'make_post_request', post), \
-				patch.object(tich_hop, 'make_get_request', get), nen._cach_ly():
+				nen.gia_http(get=get, post=post), nen._cach_ly():
 			_bang('lớp cách ly vô hiệu hóa commit thật', bool(frappe.db._disable_transaction_control), True)
 			diem = 'hddt266_' + frappe.generate_hash(length=8)
 			frappe.db.savepoint(diem)
@@ -447,7 +445,7 @@ def chay():
 				# do khac han, ma ca kiem lai chot theo cau chu.
 				chung_gia = ({'duong': 'bench', 'so_hd': '1', 'khoa_am': 'K'}, 'bench dat san')
 				truoc = len(gui)
-				with patch.object(tich_hop, 'make_get_request', get_chen), \
+				with nen.gia_http(get=get_chen), \
 						patch.object(hddt_cho_xuat, 'kiem_chung_api', lambda *a, **k: chung_gia), \
 						patch.object(hddt_cho_xuat, 'MAU_KHONG_CO_TO', mau_thu):
 					ra = hddt_cho_xuat.chay_nen(str(hom_qua), 'giu_ngay', 'bench')
@@ -721,7 +719,7 @@ def chay():
 				_bang('không có POST mới', len(gui), truoc)
 				_bang('cờ hoãn không còn sau submit', bool(cho_ghi.flags.get('vgb_hoan_phat_hanh')), False)
 				with patch.object(ban_hang, '_goi_server_script', side_effect=AssertionError('Đếm không được chạy script')), \
-						patch.object(tich_hop, 'make_post_request', side_effect=AssertionError('Đếm không được HTTP')):
+						nen.gia_http(post=Mock(side_effect=AssertionError('Đếm không được HTTP'))):
 					so_no, tien_no = ban_hang._dem_hddt_sot(hom_nay)
 					if so_no < 1 or tien_no < 80000:
 						raise AssertionError('Phép đếm không thấy tờ vừa hoãn')

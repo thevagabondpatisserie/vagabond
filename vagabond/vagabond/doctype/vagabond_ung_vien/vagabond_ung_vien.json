@@ -3,7 +3,7 @@
  "name": "Vagabond Ung Vien",
  "module": "Vagabond",
  "engine": "InnoDB",
- "modified": "2026-10-31 20:00:00.000000",
+ "modified": "2026-12-25 13:00:00.000000",
  "autoname": "UV-.YY.-.MM.-.####",
  "track_changes": 0,
  "title_field": "ho_ten",
@@ -159,6 +159,7 @@
   },
   {
    "fieldname": "ai_ket_qua",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "label": "Kết quả AI (JSON)",
    "read_only": 1
@@ -254,6 +255,7 @@
   },
   {
    "fieldname": "nhat_ky",
+   "ignore_xss_filter": 1,
    "fieldtype": "Small Text",
    "label": "Nhật ký xử lý",
    "read_only": 1

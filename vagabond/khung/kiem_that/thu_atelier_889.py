@@ -139,9 +139,9 @@ def _luong_app():
 	_bao_gia(b, ma, 3900000, uom="Thùng", he_so=10000, phi=0)       # 5 thùng: 19.500.000
 	_bao_gia(c, ma, 300000, gui=False)                                # nháp, chưa có phí giao
 	_bang_gia(ma, 400)                                                # giá đang mua 400 đ/gram
-	tm1 = _nguoi("kiem-889-tm1@example.invalid", ["Purchase User"])
-	tm2 = _nguoi("kiem-889-tm2@example.invalid", ["Purchase User"])
-	kho = _nguoi("kiem-889-kho@example.invalid", ["Stock User"])
+	tm1 = _nguoi("kiem-889-tm1@example.test", ["Purchase User"])
+	tm2 = _nguoi("kiem-889-tm2@example.test", ["Purchase User"])
+	kho = _nguoi("kiem-889-kho@example.test", ["Stock User"])
 
 	with _La(tm1):
 		x = at.xem_truoc(cau="So giá %s cho 48 kg, tính cả phí giao. Báo tôi khi giá giảm hơn 5%%." % ten_mon)
@@ -190,7 +190,7 @@ def _luong_app():
 		la("danh sách của người khác không có app này", [r.name for r in at.cua_toi()["ds"]], [])
 		la("ô ghim của người khác không có app này", at.o_ghim(["AT:" + app1["name"]]), {})
 	# Codex #848 P1: quản trị (System Manager) đọc qua Desk hay /api/resource cũng không thấy app, nhật ký của người khác.
-	qt = _nguoi("kiem-889-qt@example.invalid", ["System Manager"])
+	qt = _nguoi("kiem-889-qt@example.test", ["System Manager"])
 	with _La(qt):
 		la("quản trị: danh sách app qua Desk không có app người khác", frappe.get_list(at.DT_APP, filters={"name": app1["name"]}, pluck="name"), [])
 		dung("quản trị: đọc từng app bị chặn", not frappe.has_permission(at.DT_APP, "read", doc=frappe.get_doc(at.DT_APP, app1["name"])))
@@ -231,7 +231,7 @@ def _canh_bao():
 	a = _ncc("A" + h)
 	_bao_gia(a, ma, 380000, phi=0)        # 48 kg: 18.240.000, đúng 5% dưới mốc 19.200.000
 	_bang_gia(ma, 400)
-	tm1 = _nguoi("kiem-889-cb@example.invalid", ["Purchase User"])
+	tm1 = _nguoi("kiem-889-cb@example.test", ["Purchase User"])
 	with _La(tm1):
 		x = at.xem_truoc(cau="So giá %s cho 48 kg. Báo tôi khi giá giảm hơn 5%%." % ten_mon)
 		app = at.luu(cau_hinh=frappe.as_json(x["cau_hinh"]))["name"]
@@ -273,7 +273,7 @@ def _hoi_it():
 	h = frappe.generate_hash(length=6)
 	ma = _mon(h)
 	ten_mon = frappe.db.get_value("Item", ma, "item_name")
-	tm = _nguoi("kiem-898-tm@example.invalid", ["Purchase User"])
+	tm = _nguoi("kiem-898-tm@example.test", ["Purchase User"])
 	with _La(tm):
 		x = at.xem_truoc(cau="Chỉ tìm %s thôi" % ten_mon)
 		la("câu không có chữ so giá: hiểu là so giá, đúng mặt hàng", (x["cau_hinh"].get("loai"), x["cau_hinh"].get("mat_hang")), ("so_gia", ma))
@@ -301,8 +301,8 @@ def _tim_tren_mang():
 	ma = _mon(h)
 	ten_mon = frappe.db.get_value("Item", ma, "item_name")
 	sq_that = frappe.db.count("Supplier Quotation")
-	tm = _nguoi("kiem-899-tm@example.invalid", ["Purchase User"])
-	tm2 = _nguoi("kiem-899-tm2@example.invalid", ["Purchase User"])
+	tm = _nguoi("kiem-899-tm@example.test", ["Purchase User"])
+	tm2 = _nguoi("kiem-899-tm2@example.test", ["Purchase User"])
 	xep = []
 	gia_lap = mock.patch.object(lib, "key", lambda doc, f: "khoa-gia-899")
 	gia_xep = mock.patch.object(frappe, "enqueue", lambda *a, **k: xep.append(k))
@@ -432,7 +432,7 @@ def _tim_tren_mang():
 	with _La(tm2):
 		dung("người khác xem danh sách: chặn", isinstance(_loi(at.nguon, app), frappe.PermissionError))
 		dung("người khác nhận: chặn", isinstance(_loi(at.nhan_nguon, app, dong_a["k"], ncc), frappe.PermissionError))
-		dung("người khác gửi email: chặn", isinstance(_loi(at.gui_email, app, dong_a["k"], "a@example.invalid", "t", "x" * 30), frappe.PermissionError))
+		dung("người khác gửi email: chặn", isinstance(_loi(at.gui_email, app, dong_a["k"], "a@example.test", "t", "x" * 30), frappe.PermissionError))
 	la("báo giá thật giữ nguyên", frappe.db.count("Supplier Quotation", {"supplier": ["!=", ncc]}), sq_that)
 
 
@@ -451,10 +451,10 @@ def _chia_se_bo_phan():
 	ma = _mon(h)
 	ten_mon = frappe.db.get_value("Item", ma, "item_name")
 	_bao_gia(_ncc("A" + h), ma, 370000, phi=480000)
-	tm1 = _nguoi("kiem-900-tm1@example.invalid", ["Purchase User"])
-	tm2 = _nguoi("kiem-900-tm2@example.invalid", ["Purchase User"])
-	tm3 = _nguoi("kiem-900-tm3@example.invalid", ["Purchase User"])
-	kho = _nguoi("kiem-900-kho@example.invalid", ["Stock User"])
+	tm1 = _nguoi("kiem-900-tm1@example.test", ["Purchase User"])
+	tm2 = _nguoi("kiem-900-tm2@example.test", ["Purchase User"])
+	tm3 = _nguoi("kiem-900-tm3@example.test", ["Purchase User"])
+	kho = _nguoi("kiem-900-kho@example.test", ["Stock User"])
 	# Bộ phận đọc từ ô Custom Field trên site (bench cài mới chưa có ô): ca đặt bộ phận giả qua một chỗ đọc duy nhất.
 	bp = {tm1: "BP kiểm A", tm2: "BP kiểm A", tm3: "BP kiểm B", kho: "BP kiểm A"}
 	with mock.patch.object(at, "bo_phan_cua", lambda n: bp.get(n, "")):

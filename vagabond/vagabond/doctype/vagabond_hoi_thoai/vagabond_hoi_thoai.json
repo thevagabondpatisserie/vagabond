@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Hoi Thoai",
- "modified": "2026-12-23 11:00:00.000000",
+ "modified": "2026-12-25 13:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Hội thoại của khách trên Facebook, Instagram, Zalo OA, WhatsApp (Chat tư vấn khách). Hệ thống ghi từ sự kiện của kênh.",
@@ -303,6 +303,7 @@
   },
   {
    "fieldname": "goi_y",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "label": "Gợi ý cho Sales (máy ghi)",
    "read_only": 1
@@ -315,6 +316,7 @@
   },
   {
    "fieldname": "tl_trang_thai",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "label": "Lượt trợ lý gần nhất (máy ghi)",
    "read_only": 1,
@@ -322,6 +324,7 @@
   },
   {
    "fieldname": "goi_y_loi",
+   "ignore_xss_filter": 1,
    "fieldtype": "Small Text",
    "label": "Gợi ý dừng vì (máy ghi)",
    "read_only": 1,

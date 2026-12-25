@@ -441,6 +441,9 @@ doc_events = {
 			# gan_lo (gan_lo chỉ xét dòng theo lô). Đọc lo_hang.thay_ma_khong_lo.
 			"vagabond.lo_hang.thay_ma_khong_lo",
 			"vagabond.lo_hang.gan_lo",
+			# SAU hai hook thay mã: ERPNext từ 20/10/2026 chặn dòng thay thế khi lệnh
+			# chưa bật cho phép dùng hàng thay thế.
+			"vagabond.lo_hang.mo_lenh_cho_thay",
 		],
 		# Dong bang so sach khi dang kiem ke: khong cho chung tu nao cham vao
 		# ma dang duoc dem tai kho do. Doc dau `kiem_ke.chan_khi_dang_kiem`.

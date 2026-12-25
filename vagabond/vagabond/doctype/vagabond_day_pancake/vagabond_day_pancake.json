@@ -45,6 +45,7 @@
   },
   {
    "fieldname": "du_lieu",
+   "ignore_xss_filter": 1,
    "label": "Nội dung gửi",
    "fieldtype": "Long Text",
    "read_only": 1
@@ -70,12 +71,14 @@
   },
   {
    "fieldname": "lich_su_doi_soat",
+   "ignore_xss_filter": 1,
    "label": "Lịch sử đối soát",
    "fieldtype": "Long Text",
    "read_only": 1
   },
   {
    "fieldname": "vet_gui",
+   "ignore_xss_filter": 1,
    "label": "Vết gửi để đối soát",
    "fieldtype": "Long Text",
    "read_only": 1
