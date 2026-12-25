@@ -241,7 +241,7 @@ def _dang_nhap():
 		la("tắt thì không phát mã", tr._phat_ma(em), None)
 
 
-@ca("v944 bản chốt trên ERPNext thật: khoá kỳ là chụp số; hồ sơ đổi sau khi khoá thì tệp của bản đã khoá giữ nguyên; tệp mở được, đủ tám trang mẫu và ba trang chi tiết")
+@ca("v944 bản chốt trên ERPNext thật: khoá kỳ là chụp số; hồ sơ đổi sau khi khoá thì tệp của bản đã khoá giữ nguyên; tệp mở được, đủ tám trang mẫu và bốn trang chi tiết")
 def _chot():
 	from openpyxl import load_workbook
 	thang = "2001-07"
@@ -257,7 +257,7 @@ def _chot():
 	frappe.db.set_value(hs_m.DT, hs[0], "ho_ten", "Tên Đổi Sau Khi Chốt")
 	tep, _so = lk.lam_tep(thang, 1)
 	wb = load_workbook(io.BytesIO(tep))
-	la("trang", wb.sheetnames, ["Salary", "07 2001", "Overtime", "AL", "MTF", "PC khác", "Resigned", "Changed data", "Bang cong", "Nghi theo loai", "Bien dong trong thang"])
+	la("trang", wb.sheetnames, ["Salary", "07 2001", "Overtime", "AL", "MTF", "PC khác", "Resigned", "Changed data", "Bang cong", "Nghi theo loai", "Bien dong trong thang", "Thuong"])
 	la("tháng 31 ngày: cột ngày 31 có ngày và không ẩn", (str(wb["07 2001"].cell(9, 41).value)[:10],
 		[d.min for d in wb["07 2001"].column_dimensions.values() if d.hidden and d.min <= 41 <= d.max]), ("2001-07-31", []))
 	chu = " ".join(str(c.value) for hang in wb["Salary"].iter_rows() for c in hang if c.value)

@@ -79,6 +79,7 @@
 				'Cho ke toan': 'blue',
 				'Hoan tat': 'green',
 				'Da chi': 'green',
+				'Vao luong': 'green',
 				'Bi tra lai': 'red',
 				'Da huy': 'gray',
 			},
