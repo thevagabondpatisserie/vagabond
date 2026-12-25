@@ -13,9 +13,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 
 ## v1042
-- Bánh mùa Giáng sinh trên web: gộp size, loại bánh và nhãn size
-Sửa: Hộp Tết trên tab In season ghi đúng tên hộp ở dòng lịch nhận, không còn ghi Panettone. | Bánh mùa Giáng sinh trên web: gộp size, loại bánh và nhãn size
-Mới: Bánh mùa trước có đơn giao rơi vào mùa mới không còn tự hiện trên web. Món chỉ lên web khi đã nhập Bếp làm, Nhà in giao, hoặc chọn Nhóm hay Loại Panettone, Bûche. | Bánh mùa Giáng sinh trên web: gộp size, loại bánh và nhãn size
+- Hộp quà Tết trên web: tên hộp và quà cho đơn đầu tiên
+Mới: Máy tự đếm những đơn đặt hộp Tết đầu tiên và ghi Tặng khăn bandana vào ghi chú đơn. Đủ 150 đơn hoặc hết hạn thì web tự bỏ câu nhắc quà. | Hộp quà Tết trên web: tên hộp và quà cho đơn đầu tiên
+Sửa: Hộp Tết trên web tên là Hộp bánh dứa Tết 2027 "Eau de Mùi", dòng lịch nhận ghi đúng tên hộp, không còn ghi Panettone. | Hộp quà Tết trên web: tên hộp và quà cho đơn đầu tiên
+Sửa: Bánh mùa trước có đơn giao rơi vào mùa mới không còn tự hiện trên web. | Hộp quà Tết trên web: tên hộp và quà cho đơn đầu tiên
+Việc Sales / Quầy: Đơn có dòng Tặng khăn bandana thì bỏ khăn vào túi. Không gõ thêm dòng này bằng tay. | Hộp quà Tết trên web: tên hộp và quà cho đơn đầu tiên
 
 ## v1038
 - In giấy cho bếp

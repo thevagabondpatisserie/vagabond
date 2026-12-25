@@ -28147,7 +28147,16 @@ function mvVe() {
    đứng yên hàng chục phút, và người nhìn sẽ tưởng hệ chết. */
 function mvChuMoc(d) {
   return h(d.ten_mua) + ' · ' + mvNgay(d.tu_ngay) + ' đến ' + mvNgay(d.den_ngay) +
-    (d.dong_bo_luc ? ' · đồng bộ ' + h(String(d.dong_bo_luc).slice(11, 16)) : '');
+    (d.dong_bo_luc ? ' · đồng bộ ' + h(String(d.dong_bo_luc).slice(11, 16)) : '') + mvChuQua(d.qua);
+}
+
+/* v1042: suất quà cho đơn đặt đầu tiên của mùa, máy đếm (vagabond/qua_don_dau.py). */
+function mvChuQua(q) {
+  if (!q) return '';
+  return '<div id="mvQua" style="margin-top:6px;font-size:13px;color:' + (q.con ? '#067a5f' : '#667085') + '">🎁 Tặng ' + h(q.ten) + ': ' +
+    money(q.da) + '/' + money(q.so) + ' đơn' + (q.truoc_ngay ? ', đặt trước ' + mvNgay(q.truoc_ngay) : '') +
+    (q.con ? '' : '. Đã ngừng tặng, web đã bỏ câu nhắc quà') + '</div>' +
+    (q.loi ? '<div style="font-size:13px;color:#b42318">' + money(q.loi) + ' đơn được tặng chưa ghi được dòng quà, Sales ghi tay giúp</div>' : '');
 }
 
 function mvGanNutSx(root) {

@@ -60,6 +60,17 @@ def duong_dan_nhom(ten):
 	return re.sub(r"[^a-z0-9]+", "-", s).strip("-")[:80]
 
 
+def khoa_con_dung(ds_khoa, doan):
+	"""THUẦN. Khoá thẻ ứng với đoạn đường dẫn. Đổi tên thẻ thì khoá đổi theo, mà link cũ đã nằm ở banner và
+	bài đăng: đoạn cũ còn nằm trọn trong đúng một khoá mới thì mở thẻ đó. Mơ hồ thì trả rỗng.
+	Cùng luật với timNhomMua của kho-banh.js."""
+	ds, doan = {str(k or "") for k in ds_khoa or []}, str(doan or "").strip()
+	if doan in ds:
+		return doan
+	co = [k for k in ds if "-" in doan and ("-" + doan + "-") in ("-" + k + "-")]
+	return co[0] if len(co) == 1 else ""
+
+
 def doc_thu(v):
 	"""Ô "nhận vào thứ" người điền tay -> (danh sách thứ đã sắp, hoặc None là mọi
 	ngày; câu lỗi). Để trống (None, chuỗi rỗng) trả ('mac_dinh', '') để nơi gọi

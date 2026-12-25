@@ -115,6 +115,14 @@ function appMoi() {
     dung('het chu Ngung', !/Ngưng/.test(a.oNgay(NGAY).textContent));
   });
 
+  await ca('v1042: dau man hien so don da tang qua; het suat thi noi web da bo cau nhac; mua khong khai qua thi khong co dong nay', async () => {
+    const a = appMoi(), ve = async q => { a.chay('MV.data = ' + JSON.stringify(Object.assign(duLieu([]), { qua: q })) + '; mvVe()'); await nghi(); const n = a.tim('#mvQua')[0]; return n ? n.textContent : null; };
+    bang('con suat', await ve({ ten: 'khăn <thử>', so: 150, da: 37, truoc_ngay: '2026-12-30', con: 1, loi: 0 }), '🎁 Tặng khăn &lt;thử&gt;: 37/150 đơn, đặt trước 30/12');
+    dung('het suat', /150\/150 đơn\. Đã ngừng tặng, web đã bỏ câu nhắc quà/.test(await ve({ ten: 'khăn', so: 150, da: 150, truoc_ngay: '', con: 0, loi: 2 })));
+    dung('don chua ghi duoc thi nhac Sales', /2 đơn được tặng chưa ghi được dòng quà/.test(a.tl.body.textContent));
+    bang('khong khai qua', await ve(null), null);
+  });
+
   await ca('Bam Huy o hop xac nhan: khong goi may chu', async () => {
     const a = appMoi();
     a.chay('mvVe()'); await nghi();

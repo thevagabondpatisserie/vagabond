@@ -919,6 +919,9 @@ def cong_khai():
     # v622 (anh Việt 30/10/2026): tuyển dụng cũng lấy từ ERP, bật tắt vị trí trên
     # app là web đổi theo; nút Ứng tuyển mở form /ung-tuyen ghi thẳng vào app.
     ra["khoi"] = thay_khoi_erp(ra.get("khoi") or [], _the_tuyen_dung_erp(), "tuyen_dung")
+    # v1042: đủ suất quà hoặc hết hạn thì trang khách tự bỏ câu nhắc quà.
+    from vagabond import qua_don_dau
+    ra["khoi"] = qua_don_dau.khoi_cho_web(ra["khoi"])
     # v625: phúc lợi chung và lời giới thiệu cho trang chi tiết vị trí; câu hỏi
     # thì trang /ung-tuyen tự đọc, không cần tải ở trang đặt bánh.
     from vagabond import tuyen_dung_form

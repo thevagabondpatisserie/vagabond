@@ -35,6 +35,12 @@
   "ngay_ngung_web",
   "seo_tieu_de",
   "seo_mo_ta",
+  "sec_qua",
+  "qua_ten",
+  "qua_ma_hang",
+  "cb_qua",
+  "qua_so_don",
+  "qua_truoc_ngay",
   "sec_khac",
   "ma_loai_tru",
   "ghi_chu"
@@ -223,6 +229,42 @@
    "description": "Đoạn mô tả Google và mạng xã hội hiện dưới tiêu đề của trang /in-season. Nên 120 tới 160 ký tự: bán gì, ở đâu, nhận đặt tới ngày nào. Để trống: máy tự ghép."
   },
   {
+   "fieldname": "sec_qua",
+   "fieldtype": "Section Break",
+   "label": "Quà cho đơn đầu tiên",
+   "description": "Máy đếm đơn theo giờ đặt, gồm đơn web và đơn Sales lên, bỏ đơn huỷ. Đơn được tặng có dòng Tặng và tên quà trong ghi chú. Đủ số đơn hoặc hết hạn thì web tự bỏ câu nhắc quà."
+  },
+  {
+   "fieldname": "qua_ten",
+   "fieldtype": "Data",
+   "label": "Tên quà",
+   "description": "Ví dụ: khăn bandana. Gõ đúng chữ đang dùng trên web để web bỏ được câu đó khi hết quà. Để trống là không tặng."
+  },
+  {
+   "fieldname": "qua_ma_hang",
+   "fieldtype": "Link",
+   "label": "Bánh được tặng quà",
+   "options": "Item",
+   "description": "Đơn có mã này thì được tính. Mã phải có trong bảng sản phẩm của mùa."
+  },
+  {
+   "fieldname": "cb_qua",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "qua_so_don",
+   "fieldtype": "Int",
+   "label": "Số đơn được tặng",
+   "non_negative": 1,
+   "description": "Mỗi đơn một phần quà, không tính theo số hộp."
+  },
+  {
+   "fieldname": "qua_truoc_ngay",
+   "fieldtype": "Date",
+   "label": "Đặt trước ngày",
+   "description": "Ghi 30/12 thì đơn đặt tới hết ngày 29/12 được tặng. Để trống là không hạn."
+  },
+  {
    "fieldname": "sec_khac",
    "fieldtype": "Section Break",
    "label": "Khác"
@@ -241,7 +283,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-02 12:00:00.000000",
+ "modified": "2026-12-25 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Mua Vu",

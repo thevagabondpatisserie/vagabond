@@ -1302,6 +1302,14 @@ def _keo_that(doc, mua, c, k):
 	doc.flags.ignore_permissions = True
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
+	# v1042: chia suất quà cho các đơn đặt đầu tiên bằng chính danh sách đơn vừa kéo.
+	from vagabond import qua_don_dau
+
+	try:
+		qua_don_dau.chia_suat(mua, dons)
+	except Exception:
+		frappe.db.rollback()
+		frappe.log_error(title="Vagabond: chưa chia được suất quà mùa %s" % mua, message=frappe.get_traceback())
 	return bang(mua)
 
 
@@ -1385,9 +1393,12 @@ def bang(mua=None):
 			}
 		)
 
+	from vagabond import qua_don_dau
+
 	return {
 		"co_so": 1,
 		"mua": doc.name,
+		"qua": qua_don_dau.tinh_trang(doc),
 		"san_luong": [
 			{"ngay": ng, "dong": sl_theo_ngay[ng]}
 			for ng in sorted(sl_theo_ngay, reverse=True)

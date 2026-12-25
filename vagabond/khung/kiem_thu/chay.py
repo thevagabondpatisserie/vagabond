@@ -199,7 +199,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_gia_von_tam,
 	thu_chuoi_tung_don_602,
 	thu_tin_zalo_604,
-	thu_gom_tin_zalo_817, thu_ban_va_dang_ky_820, thu_mua_ngung_822, thu_hop_tet_1042,
+	thu_gom_tin_zalo_817, thu_ban_va_dang_ky_820, thu_mua_ngung_822, thu_hop_tet_1042, thu_qua_don_dau_1042,
 	thu_ahamove_url_608,
 	thu_doi_soat_ck_610,
 	thu_ten_mien_605,

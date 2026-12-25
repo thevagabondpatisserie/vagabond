@@ -1,0 +1,116 @@
+{
+ "actions": [],
+ "autoname": "format:{mua}-{pancake_id}",
+ "creation": "2026-12-25 15:00:00.000000",
+ "description": "Đơn được tặng quà cho đơn đặt đầu tiên của mùa. Máy tự ghi, chỉ xem.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "mua",
+  "ma_don",
+  "pancake_id",
+  "gio_dat",
+  "nguon",
+  "trang_thai",
+  "ghi_chu",
+  "lan_loi"
+ ],
+ "fields": [
+  {
+   "fieldname": "mua",
+   "fieldtype": "Link",
+   "label": "Mùa vụ",
+   "read_only": 1,
+   "options": "Vagabond Mua Vu",
+   "reqd": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "ma_don",
+   "fieldtype": "Data",
+   "label": "Mã đơn",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "pancake_id",
+   "fieldtype": "Data",
+   "label": "Mã đơn trong hệ thống",
+   "read_only": 1,
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "gio_dat",
+   "fieldtype": "Datetime",
+   "label": "Giờ đặt",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "nguon",
+   "fieldtype": "Select",
+   "label": "Nguồn đơn",
+   "read_only": 1,
+   "options": "Web\nSales",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Suất quà",
+   "read_only": 1,
+   "options": "Đang giữ suất\nĐã trả suất",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "ghi_chu",
+   "fieldtype": "Select",
+   "label": "Dòng quà trên đơn",
+   "read_only": 1,
+   "options": "Chờ ghi\nĐã ghi\nChờ gỡ\nĐã gỡ\nKhông cần ghi",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "lan_loi",
+   "fieldtype": "Int",
+   "label": "Số lần ghi chưa được",
+   "read_only": 1,
+   "default": "0"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-25 15:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Suat Qua",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "export": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager"
+  },
+  {
+   "export": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales User"
+  },
+  {
+   "export": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Stock User"
+  }
+ ],
+ "sort_field": "gio_dat",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "ma_don"
+}

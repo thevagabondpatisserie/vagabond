@@ -471,6 +471,11 @@ def html_mua_chi_tiet(d, nd, khoa, bay=None, duong_mon=""):
 	nhom = nhom_mua(d)
 	g = next((x for x in nhom if str(x.get("khoa")) == str(khoa)), None) or next(
 		(x for x in nhom if any(str(z.get("ma")) == str(khoa) for z in x.get("sizes") or [])), None)
+	if not g:
+		from vagabond.mua_vu_web import khoa_con_dung
+
+		cu = khoa_con_dung([x.get("khoa") for x in nhom], khoa)
+		g = next((x for x in nhom if cu and str(x.get("khoa")) == cu), None)
 	if not d.get("co") or not g or not g.get("sizes"):
 		return ""
 	bay = bay or datetime.datetime.now()

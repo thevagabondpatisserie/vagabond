@@ -1839,7 +1839,14 @@ export function taoKho(moiTruong) {
   const coMua = computed(() => !!(S.MUA.co && nhomMua.value.length));
   const timMonMua = ma => (S.MUA.mon || []).find(x => x.ma === ma) || null;
   /* Tìm thẻ theo khoá đường dẫn; link cũ mang mã hàng thì mở thẻ chứa mã đó. */
-  const timNhomMua = k => nhomMua.value.find(g => g.khoa === k) || nhomMua.value.find(g => g.sizes.some(z => z.ma === k)) || null;
+  /* v1042: thẻ đổi tên thì khoá đổi theo, link cũ ở banner và bài đăng vẫn phải mở đúng thẻ. Cùng luật với
+     mua_vu_web.khoa_con_dung. */
+  const nhomKhoaCu = k => {
+    if (!String(k || '').includes('-')) return null;
+    const ds = nhomMua.value.filter(g => ('-' + g.khoa + '-').includes('-' + k + '-'));
+    return ds.length === 1 ? ds[0] : null;
+  };
+  const timNhomMua = k => nhomMua.value.find(g => g.khoa === k) || nhomMua.value.find(g => g.sizes.some(z => z.ma === k)) || nhomKhoaCu(k);
   const timSizeMua = ma => { for (const g of nhomMua.value) { const z = g.sizes.find(x => x.ma === ma); if (z) return {g, z}; } return null; };
   /* Sốt chấm bán kèm Panettone: mã khai ở Mùa vụ, giá theo hồ sơ món; chưa khai thì không hiện. */
   const sotMua = computed(() => (Array.isArray(S.MUA.sot) ? S.MUA.sot : []));
