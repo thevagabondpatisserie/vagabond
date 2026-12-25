@@ -21,7 +21,7 @@ async function app(buoc, items, hong) {
     localStorage: { get length() { return kho.size; }, key: i => Array.from(kho.keys())[i] || null, getItem: k => (kho.has(k) ? kho.get(k) : null), setItem: (k, v) => kho.set(k, String(v)), removeItem: k => kho.delete(k) } };
   g.window = g; g.addEventListener = () => 0;
   vm.createContext(g); require('./loc_gon_that.js')(g);
-  g.__api = async (m, a) => { goi.push({ m, a }); if (m === 'frappe.client.insert') return { name: 'YC-THU' }; if (m === 'frappe.client.get') return { name: a.name }; return {}; };
+  g.__api = async (m, a) => { goi.push({ m, a }); if (m === 'frappe.client.insert') { if (hong.mua && a.doc.material_request_type === 'Purchase') throw new Error('mất mạng'); return { name: 'YC-THU' }; } if (m === 'frappe.client.get') return { name: a.name }; return {}; };
   g.__ds = async (dt, a) => {
     if (hong.v) throw new Error('mất mạng');
     const f = a.filters, co = v => (f.name || f.parent || f.item_code)[1].indexOf(v) >= 0;
@@ -48,7 +48,7 @@ async function app(buoc, items, hong) {
   kho.set(k, JSON.stringify({ v: 1, loai: 'phieu_kho', man: buoc, ma: 'Purchase', luc: 1, js: JSON.stringify({ s: { type: 'Purchase', schedule_date: '2026-12-25', set_warehouse: 'K', note: '', items }, o: {} }) }));
   await g.reset(g.scrHome); await nghi();
   g.sdMoLai(k); await nghi(); await nghi();
-  return { g, goi, ds: () => vm.runInContext('S.draft.items', g).map(x => [x.item_code, x.qty, x.uom]), coNut: id => !!tl.getElementById(id),
+  return { g, goi, nhap: () => { const r = JSON.parse(kho.get(k) || 'null'); return r && JSON.parse(r.js).s.items.map(x => x.item_code); }, ds: () => vm.runInContext('S.draft.items', g).map(x => [x.item_code, x.qty, x.uom]), coNut: id => !!tl.getElementById(id),
     chu: () => tl.getElementById('vgbBody').innerHTML, bam: async id => { const el = tl.getElementById(id); assert(el, 'thiếu nút ' + id); await el.onclick({ target: el }); await nghi(); },
     luu: () => goi.filter(x => x.m === 'frappe.client.insert').map(x => Array.from(x.a.doc.items, i => [i.item_code, i.qty, i.uom])) };
 }
@@ -89,5 +89,22 @@ async function app(buoc, items, hong) {
   hong.v = 0;
   await a.bam('s3next');
   assert.deepEqual(a.ds(), [['CHUNG', 3, 'Hộp']], 'có mạng lại: soát ở nút Tiếp tục');
+  /* Codex #997 v1035: tách phiếu xin chuyển rồi phiếu mua hỏng thì bản soạn dở trên máy còn đúng phần mua. */
+  const tach = async (n, h) => {
+    const x = await app('scrStep4', [mon('CHUNG', 3, 'Hộp', 1000), mon('DUONG', 2, 'Kg', 1000)], h);
+    x.g.hoiChuyenKho = async d => (d.items.length < 2 ? {} : { kho: 'KB', du: d.items.slice(0, n), dong: d.items.slice(0, n) });
+    await x.bam('s4send');
+    return x;
+  };
+  const loi = { mua: 1 };
+  a = await tach(1, loi);
+  assert.equal(a.luu().length, 2, 'đã gửi phiếu chuyển rồi mới thử phiếu mua');
+  assert.deepEqual(a.nhap(), ['DUONG'], 'phiếu mua hỏng: tắt trang mở lại vẫn còn phần chưa mua, không còn món đã xin chuyển');
+  loi.mua = 0;
+  await a.bam('s4send');
+  assert.equal(a.nhap(), null, 'phiếu mua lưu xong thì hết nháp');
+  a = await tach(2, {});
+  assert.deepEqual([a.luu().length, a.nhap()], [1, null], 'chuyển hết thì hết nháp');
+
   console.log('mo_lai_nhap_xin_mua_1017: đạt');
 })().catch(e => { console.error(e); process.exit(1); });

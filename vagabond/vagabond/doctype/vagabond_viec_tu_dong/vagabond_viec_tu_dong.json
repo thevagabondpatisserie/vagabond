@@ -67,21 +67,28 @@
   {
    "fieldname": "so_ngay_con",
    "fieldtype": "Int",
-   "label": "Còn đủ dùng dưới (ngày)",
+   "label": "Dự phòng (ngày)",
    "in_list_view": 1,
    "columns": 1,
-   "description": "Chỉ dùng cho việc Yêu cầu mua khi hàng sắp hết. Món còn đủ dùng ít hơn số ngày này thì máy soạn yêu cầu mua. Trống thì 3."
+   "description": "Chỉ dùng cho việc Giữ tồn tối thiểu Kho tổng. Tồn tối thiểu = lượng dùng một ngày nhân (số ngày nhà cung cấp giao + số ngày này). Trống thì 3."
   },
   {
    "fieldname": "so_ngay_du",
    "fieldtype": "Int",
    "label": "Mua đủ dùng (ngày)",
    "columns": 1,
-   "description": "Chỉ dùng cho việc Yêu cầu mua khi hàng sắp hết. Máy xin đủ dùng số ngày này. Phải lớn hơn ô trên. Trống thì 7."
+   "description": "Chỉ dùng cho việc Giữ tồn tối thiểu Kho tổng. Dưới mức thì mua đủ dùng số ngày này. Phải lớn hơn ô trên. Trống thì 7."
+  },
+  {
+   "fieldname": "tran_tien",
+   "fieldtype": "Currency",
+   "label": "Trần tiền tồn kho",
+   "columns": 1,
+   "description": "Chỉ dùng cho việc Giữ tồn tối thiểu Kho tổng. Vượt trần thì hoãn món chưa gấp, món sắp hết vẫn mua. 0 là không đặt trần."
   }
  ],
  "permissions": [],
- "modified": "2026-11-09 14:00:00.000000",
+ "modified": "2026-12-24 19:00:00.000000",
  "creation": "2026-11-09 12:00:00.000000",
  "owner": "Administrator",
  "modified_by": "Administrator",
@@ -94,6 +101,7 @@
   "han",
   "han2",
   "so_ngay_con",
-  "so_ngay_du"
+  "so_ngay_du",
+  "tran_tien"
  ]
 }

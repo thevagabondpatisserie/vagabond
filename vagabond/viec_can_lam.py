@@ -28,7 +28,7 @@ cái nào nữa.
 """
 
 import frappe
-from frappe.utils import cint, getdate, nowdate
+from frappe.utils import getdate, nowdate
 
 # ------------------------------------------------------------------ vai
 #
@@ -78,7 +78,6 @@ LOAI_PHIEU = (
 	("kiem_ke", "Kiểm kê", "🧮"),
 	("sai_kho", "Hàng nằm sai kho", "⚠️"),
 	("tang_qua", "Tặng quà khách VIP", "🎁"),
-	("ycmh", "Yêu cầu mua hàng", "🛒"),
 	("de_nghi_chi", "Đề nghị chi", "🧾"),
 	("hoan_tien", "Hoàn tiền", "💸"),
 	("ho_so_tt", "Hồ sơ thanh toán", "🏦"),
@@ -92,7 +91,6 @@ LOAI_PHIEU = (
 	("ghi_nhan_sx", "Ghi nhận sản lượng", "✅"),
 	("ycsx_thieu", "Bánh thiếu ngày mai", "🎂"),
 	("gom_mua", "Gom yêu cầu mua", "🧺"),
-	("ycmh_nhap", "Yêu cầu mua máy soạn", "🛒"),
 	# v653 (#555): đợt dự chi công nợ 10 và 20 (du_chi.py).
 	("du_chi", "Dự chi công nợ", "💸"),
 	("hoa_don_thu", "Hoá đơn nhà cung cấp trong hộp thư", "📧"),
@@ -129,6 +127,8 @@ LOAI_PHIEU = (
 	("tai_san", "Tài sản bàn giao", "📷"),
 	# v890: từng lần Meta trừ tiền thẻ: Marketing lập hồ sơ, kế toán duyệt (meta_tru_the.viec).
 	("meta_tru_the", "Hồ sơ trừ tiền Meta", "🧾"),
+	# v1019 (anh Việt 24/12/2026): phần việc Thu mua, Kế toán, Marketing trên đơn event (don_event.viec).
+	("don_event", "Đơn event", "🎉"),
 )
 
 # ====================================================== CHẾ ĐỘ GIÁM ĐỐC
@@ -171,7 +171,7 @@ VIEC_THEO_NGUOI = ("lich_tuan", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_m
 # v701: hai loại nhân sự không cần cổng bán hàng. Tài khoản Phòng Nhân sự (người ngoài
 # công ty) và người mới chưa có gói chức vụ không mang vai bán hàng, trước đây bị cổng
 # chặn hoặc chỉ thấy việc giao đích danh nên không thấy việc onboard, hồ sơ của mình.
-VIEC_KHONG_CAN_BAN_HANG = ("lich_tuan", "onboard", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "bao_tri", "tai_san", "meta_tru_the", "brief", "ke_hoach_mkt", "tim_khach_si", "giam_gia_app")
+VIEC_KHONG_CAN_BAN_HANG = ("lich_tuan", "onboard", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "bao_tri", "tai_san", "meta_tru_the", "brief", "ke_hoach_mkt", "tim_khach_si", "giam_gia_app", "don_event")
 # v732: de_xuat_mon cũng tự lọc theo người (de_xuat_mon.viec): Kế toán thấy đề xuất chờ
 # tạo mã, người đề xuất thấy phiếu của mình bị trả lại. Mọi tài khoản gửi đề xuất được
 # (anh Việt 07/12/2026), nên người không mang vai bán hàng cũng phải thấy phiếu bị trả.
@@ -209,7 +209,6 @@ MA_TRAN = {
 	# KHÔNG thấy: danh sách này có số điện thoại riêng của khách VIP.
 	"tang_qua": VAI_SALES | VAI_MKT | VAI_QUAN_LY | VAI_GIAM_DOC,
 	# Thu mua.
-	"ycmh": VAI_THU_MUA | VAI_GIAM_DOC,
 	"don_mua": VAI_THU_MUA | VAI_GIAM_DOC,
 	# Tiền. Kho và bếp KHÔNG thấy.
 	"de_nghi_chi": VAI_THU_MUA | VAI_KE_TOAN | VAI_GIAM_DOC,
@@ -232,9 +231,7 @@ MA_TRAN = {
 	"ghi_nhan_sx": {"Manufacturing Manager", "Manufacturing User", "Bếp phó"} | VAI_GIAM_DOC,
 	"ycsx_thieu": VAI_SALES | VAI_GIAM_DOC,
 	# v646 Thu mua (anh Việt 09/11/2026): gom yêu cầu mua là việc của thu mua;
-	# phiếu yêu cầu máy soạn là việc của người giữ kho, thu mua thấy để đôn đốc.
 	"gom_mua": VAI_THU_MUA | VAI_GIAM_DOC,
-	"ycmh_nhap": VAI_KHO | VAI_THU_MUA | VAI_GIAM_DOC,
 	# v653 (#555): thu mua thương lượng, kế toán soát, giám đốc duyệt cả đợt.
 	"du_chi": VAI_THU_MUA | VAI_KE_TOAN | VAI_GIAM_DOC,
 	"hoa_don_thu": VAI_THU_MUA | VAI_KE_TOAN,
@@ -252,6 +249,8 @@ MA_TRAN = {
 	"bao_tri": VAI_KHO | VAI_QUAN_LY | {"Manufacturing Manager"} | VAI_GIAM_DOC,
 	# v890: Marketing lập, kế toán duyệt (anh Việt 16/12/2026: không cần giám đốc).
 	"meta_tru_the": VAI_MKT | {"AP Kiểm soát (FIN)", "Accounts Manager", "System Manager"},
+	# v1019: đơn event tự lọc theo bộ phận của người xem (don_event.viec).
+	"don_event": VAI_THU_MUA | VAI_KE_TOAN | VAI_MKT,
 }
 
 
@@ -598,67 +597,10 @@ def _viec_tang_qua(vai, nguoi):
 	return vtq.gom(phieu, dot, nowdate(), nguoi, rong_tam_mat)
 
 
-def _viec_ycmh(vai):
-	"""Phiếu yêu cầu mua hàng còn dòng chưa ai duyệt.
-
-	TRẢ NỢ. Loại `ycmh` đã khai trong LOAI_PHIEU và MA_TRAN từ 20/08/2026
-	nhưng KHÔNG có hàm nguồn nào trong danh sách `nguon`, nên chip này
-	vĩnh viễn đếm 0 và không bao giờ hiện ra. Uyên vẫn phải nhớ tự mở màn
-	Duyệt yêu cầu mua để xem còn gì.
-
-	Dấu hiệu "chưa ai duyệt" phải đọc `nguoi_duyet_dong` chứ KHÔNG đọc
-	`sl_duyet is None`. Lý do chép từ duyet_ycmh.py: `sl_duyet` kiểu Float,
-	mà Float trong Frappe không giữ được giá trị trống, luôn về 0, nên mọi
-	dòng chưa ai chạm tới đều đọc ra 0 tức là "từ chối". Sự cố 15 tới
-	17/08/2026: 1.321 dòng bị coi là đã từ chối, hai ngày không ra được một
-	đơn mua nào.
-	"""
-	from vagabond import duyet_ycmh as dy
-
-	phieu = frappe.get_all(
-		"Material Request",
-		filters={
-			"material_request_type": dy.LOAI, "docstatus": 1,
-			"status": ["in", ["Pending", "Partially Ordered"]],
-		},
-		fields=["name", "schedule_date", "bo_phan_yeu_cau", "nguoi_lap_ten"],
-		order_by="schedule_date asc", limit_page_length=60,
-	)
-	if not phieu:
-		return []
-	# Một câu hỏi cho CẢ TẬP, không phải một câu cho mỗi phiếu.
-	con_cho = {}
-	for r in frappe.db.sql(
-		"""select mri.parent as parent, count(*) as cho
-		from `tabMaterial Request Item` mri
-		where mri.parent in %(ds)s and mri.docstatus = 1
-			and """ + dy.SQL_CHUA_DUYET + """
-		group by mri.parent""",
-		{"ds": [p["name"] for p in phieu]},
-		as_dict=True,
-	):
-		con_cho[r["parent"]] = cint(r["cho"])
-
-	ra = []
-	for p in phieu:
-		n = con_cho.get(p["name"]) or 0
-		if not n:
-			continue
-		ra.append({
-			"loai": "ycmh", "ma": p["name"],
-			"nhom": "Yêu cầu mua còn dòng chưa duyệt",
-			"phu": "%s · còn %d món chờ duyệt"
-				% (p.get("bo_phan_yeu_cau") or p.get("nguoi_lap_ten") or "", n),
-			"ngay": str(p.get("schedule_date") or ""),
-			"tt": "tre_hen" if _tre(p.get("schedule_date")) else "cho_duyet",
-		})
-	return ra
-
-
 def _viec_ho_so_tt(vai):
 	"""Hồ sơ thanh toán, CHỈ những bước đúng vai người đang xem.
 
-	TRẢ NỢ, cùng lần với `ycmh`. Cách chia bước chép nguyên nếp
+	TRẢ NỢ (20/08/2026). Cách chia bước chép nguyên nếp
 	`_viec_de_nghi_chi`: thu mua thấy bản nháp mình còn treo, kế toán thấy
 	bước chờ kế toán và bước đã duyệt chờ chuyển tiền, giám đốc thấy bước
 	chờ giám đốc. Không ai phải lội qua bước của người khác.
@@ -929,6 +871,12 @@ def _viec_meta_tru_the(vai):
 	return meta_tru_the.viec(set(vai))
 
 
+def _viec_don_event(nguoi, vai):
+	"""v1019: đơn event còn phần việc của bộ phận người xem (don_event.viec)."""
+	from vagabond import don_event
+	return don_event.viec(nguoi, set(vai))
+
+
 def _viec_bao_tri(vai):
 	"""v838: máy đang hỏng, quá hạn, sắp tới hạn vệ sinh (bao_tri.viec)."""
 	from vagabond import bao_tri
@@ -1012,11 +960,6 @@ def _viec_du_chi(vai):
 	return du_chi.viec(set(vai))
 
 
-def _viec_ycmh_nhap(vai, kho):
-	"""v646: yêu cầu mua máy soạn còn nháp. Giữ kho thì thấy kho mình; thu mua thấy hết."""
-	return _vtd().viec_ycmh_nhap(kho, bool(set(vai or []) & VAI_THU_MUA))
-
-
 def _viec_goi_y(nguoi):
 	"""Việc từ màn Việc hôm nay đang giao cho đích danh người này."""
 	from vagabond import phan_tich
@@ -1078,7 +1021,6 @@ def danh_sach(loai="", trang_thai=""):
 		("hoan_tien", lambda: _viec_hoan_tien(vai)),
 		("don_mua", lambda: _viec_don_mua(vai)),
 		("tang_qua", lambda: _viec_tang_qua(vai, nguoi)),
-		("ycmh", lambda: _viec_ycmh(vai)),
 		("ho_so_tt", lambda: _viec_ho_so_tt(vai)),
 		("nop_quy", lambda: _viec_nop_quy(vai)),
 		("hang_tang", lambda: _viec_hang_tang(vai)),
@@ -1088,7 +1030,6 @@ def danh_sach(loai="", trang_thai=""):
 		("ghi_nhan_sx", lambda: _viec_ghi_nhan_sx(bp)),
 		("ycsx_thieu", lambda: _viec_ycsx_thieu()),
 		("gom_mua", lambda: _viec_gom_mua()),
-		("ycmh_nhap", lambda: _viec_ycmh_nhap(vai, kho)),
 		("du_chi", lambda: _viec_du_chi(vai)),
 		("hoa_don_thu", lambda: _viec_hoa_don_thu(vai)),
 		("de_xuat_ct", lambda: _viec_de_xuat_ct(vai)),
@@ -1106,6 +1047,7 @@ def danh_sach(loai="", trang_thai=""):
 		("bao_tri", lambda: _viec_bao_tri(vai)),
 		("tai_san", lambda: _viec_tai_san(nguoi, vai)),
 		("meta_tru_the", lambda: _viec_meta_tru_the(vai)),
+		("don_event", lambda: _viec_don_event(nguoi, vai)),
 	]
 
 	if chi_viec_giao:

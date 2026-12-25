@@ -106,7 +106,7 @@ VIEC_THEO_CHUNG_TU = {
 		"Đổi đơn vị các dòng trên sang Kg rồi lưu lại. Số kí đặt là số ước "
 		"lượng, ví dụ một thùng khoảng 18 kg thì đặt 18 Kg; đơn giá cũng ghi "
 		"theo một kí. Đơn lập từ phiếu xin ghi Thùng thì từ chối dòng đó ở màn "
-		"Duyệt yêu cầu mua và nhờ bộ phận xin lại theo Kg."
+		"Gom yêu cầu mua và nhờ bộ phận xin lại theo Kg."
 	),
 	"Purchase Receipt": (
 		"Cân hàng rồi nhập số kí thực nhận theo Kg. Nếu đơn mua của dòng này "

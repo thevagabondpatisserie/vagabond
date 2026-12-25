@@ -127,8 +127,9 @@ def _mot_vong():
 	mon = {m["ma"]: m for g in d["nhom"] for m in g["mon"] if g["ncc"] == w.ncc}
 	la("màn điền sẵn", [(mon[m]["dan"], mon[m]["giao"], mon[m]["lam_ngay"], mon[m]["it_nhat"]) for m in (lon, de)], [(RIENG, w.bp[1], 25, 5000.0), ("", w.bp[0], 0, 0.0)])
 	la("phần của bộ chưa ai xin cũng có trong bộ", {x["ma"] for x in d["bao_bi"]["bo"]["Bộ " + w.chu]}, {lon, de, tui})
-	dung("bộ phận lạ bị chặn", "Bộ phận" in _loi(lambda: gom_mua.chot(w.ncc, json.dumps([{"ma": de, "sl": 40, "dan": "", "giao": "KT1013 không có"}]))))
-	r = gom_mua.chot(w.ncc, json.dumps([{"ma": lon, "sl": 10, "dan": "", "giao": ""}, {"ma": de, "sl": 40, "dan": "Để đế thùng khác", "giao": w.bp[0]}]))
+	cho = {p["dong"]: p["xin"] for m in (lon, de) for p in mon[m]["phieu"]}
+	dung("bộ phận lạ bị chặn", "Bộ phận" in _loi(lambda: gom_mua.chot(w.ncc, json.dumps([{"ma": de, "sl": 40, "dan": "", "giao": "KT1013 không có"}]), cho=cho)))
+	r = gom_mua.chot(w.ncc, json.dumps([{"ma": lon, "sl": 10, "dan": "", "giao": ""}, {"ma": de, "sl": 40, "dan": "Để đế thùng khác", "giao": w.bp[0]}]), cho=cho)
 	po = _don(w, r["cac_don"])[0]
 	la("đúng ý Thu mua, cả câu đã xoá", _dan(po), {lon: ("", ""), de: ("Để đế thùng khác", w.bp[0])})
 	mau = _luu(frappe.get_doc({"doctype": "Print Format", "name": "KT1013 " + w.chu, "doc_type": "Purchase Order", "standard": "No", "custom_format": 1,

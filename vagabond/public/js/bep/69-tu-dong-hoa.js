@@ -163,8 +163,9 @@ function tdhSua(x) {
     (x.han_kieu === 'luc' ? o('tdhHan', 'Quá hạn lúc', x.han, 'Tới giờ này còn việc chưa làm thì nhắn nhóm Zalo của bộ phận.', '22:00') : '') +
     (x.han_kieu === 'sau_gio' ? o('tdhHan', 'Nhắn nhóm Kho sau (giờ)', x.han, 'Phiếu nằm chờ quá số giờ này thì nhắn nhóm Kho.', '24') : '') +
     (x.han2 ? o('tdhHan2', 'Nhắn Ban giám đốc sau (giờ)', x.han2, 'Phải lớn hơn ô trên.', '48') : '') +
-    (x.nguong ? o('tdhNg', 'Còn đủ dùng dưới (ngày)', x.nguong, 'Theo lượng dùng 14 ngày qua của kho. Món còn ít hơn số ngày này thì máy soạn yêu cầu mua.', '3') +
-      o('tdhDu', 'Mua đủ dùng (ngày)', x.du, 'Máy xin đủ dùng số ngày này. Phải lớn hơn ô trên.', '7') : '') +
+    (x.nguong ? o('tdhNg', 'Dự phòng (ngày)', x.nguong, 'Tồn tối thiểu = lượng dùng một ngày nhân số ngày nhà cung cấp giao cộng số ngày này.', '3') +
+      o('tdhDu', 'Mua đủ dùng (ngày)', x.du, 'Dưới mức tối thiểu thì mua đủ dùng số ngày này. Phải lớn hơn ô trên.', '7') : '') +
+    (x.tran ? '<div style="font-size:13px;font-weight:600;margin:12px 0 5px">Trần tiền tồn Kho tổng (đ)</div><input class="tin tien" id="tdhTran" inputmode="numeric" value="' + h(x.tran_tien ? money(x.tran_tien) : '') + '" placeholder="Không đặt trần" style="margin:0;text-align:left;padding:0 12px"><div style="font-size:13px;color:#5a6070;margin-top:4px">Vượt trần thì hoãn món chưa gấp, món sắp hết vẫn mua. Để trống là không đặt trần.</div>' : '') +
     '<button class="btn gr" data-y style="margin-top:16px">Lưu</button>' +
     '<button class="btn gh" data-n style="margin-top:9px">Huỷ</button></div>';
   document.body.appendChild(ov);
@@ -180,6 +181,8 @@ function tdhSua(x) {
       var ng = ov.querySelector('#tdhNg'), du = ov.querySelector('#tdhDu');
       if (ng) gui.so_ngay_con = ng.value;
       if (du) gui.so_ngay_du = du.value;
+      var tr = ov.querySelector('#tdhTran');
+      if (tr) gui.tran_tien = tr.value;
       ov.remove();
       tdhLuu(gui, 'Đã lưu: ' + x.ten);
     }

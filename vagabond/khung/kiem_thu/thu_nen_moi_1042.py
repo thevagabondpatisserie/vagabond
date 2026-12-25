@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1041: app chạy được trên cả bản nền đang dùng lẫn bản Frappe, ERPNext mới.
+"""v1042: app chạy được trên cả bản nền đang dùng lẫn bản Frappe, ERPNext mới.
 
 Chạy thử bản nền mới ngày 25/12/2026 thấy ba chỗ hỏng:
 - Frappe mới lọc thẻ HTML cả trong ô chứa JSON: mẫu tin Zalo mất "<ten_khach>".
@@ -70,7 +70,7 @@ def _cac_o():
 	return ra
 
 
-@ca("v1041 mọi ô app lưu JSON đều tắt bộ lọc HTML, để chữ trong dấu < > không bị nền mới xoá")
+@ca("v1042 mọi ô app lưu JSON đều tắt bộ lọc HTML, để chữ trong dấu < > không bị nền mới xoá")
 def _o_json():
 	cac_o, thieu, da_quet = _cac_o(), [], 0
 	can = set(O_THEM)
@@ -94,13 +94,13 @@ def _o_json():
 	la("ô JSON chưa đặt ignore_xss_filter", thieu, [])
 
 
-@ca("v1041 phép quét ô JSON bắt được gán ô, khoá dict và set_value")
+@ca("v1042 phép quét ô JSON bắt được gán ô, khoá dict và set_value")
 def _phep_quet():
 	la("ba cách ghi", _o_ghi_json("d.a = json.dumps(x)\nm = {'b': json.dumps(y), 'k': 1}\nf.set_value('T', n, 'c', frappe.as_json(z))\nd.e = 'chu'"),
 		{"a", "b", "c"})
 
 
-@ca("v1041 trường JSON gắn thêm vào phiếu ERPNext cũng tắt bộ lọc HTML")
+@ca("v1042 trường JSON gắn thêm vào phiếu ERPNext cũng tắt bộ lọc HTML")
 def _o_gan_them():
 	for tep, ten in O_GAN_THEM:
 		with open(os.path.join(GOI, tep), encoding="utf-8") as f:
@@ -144,7 +144,7 @@ def _lo(moi=True, han=None, nsx=None, nhan=False):
 	return b
 
 
-@ca("v1041 nhận hàng quá hạn trên nền mới: lô vẫn tạo, không ghi ngày sản xuất máy đoán")
+@ca("v1042 nhận hàng quá hạn trên nền mới: lô vẫn tạo, không ghi ngày sản xuất máy đoán")
 def _nhan_qua_han():
 	for ten, b in (("theo nhãn", _lo(han="2026-12-20", nhan=True)), ("cửa khác", _lo(han="2026-12-20")),
 			("lô đã lưu", _lo(moi=False, han="2026-12-20"))):
@@ -157,7 +157,7 @@ def _nhan_qua_han():
 		la(ten + ": cũng không bịa ngày sản xuất", b.manufacturing_date, None)
 
 
-@ca("v1041 lô mới còn hạn giữ ngày ERPNext điền; ngày sản xuất người nhập sai vẫn bị chặn")
+@ca("v1042 lô mới còn hạn giữ ngày ERPNext điền; ngày sản xuất người nhập sai vẫn bị chặn")
 def _giu_kiem_goc():
 	b = _lo(han="2027-01-10")
 	lhh.mo_han_lo(b)
@@ -173,7 +173,7 @@ def _giu_kiem_goc():
 		dung("ngày người nhập sai phải bị chặn", False)
 
 
-@ca("v1041 ERPNext chưa có phép tự điền ngày sản xuất thì không thêm phép đó vào")
+@ca("v1042 ERPNext chưa có phép tự điền ngày sản xuất thì không thêm phép đó vào")
 def _nen_cu():
 	class Lo:
 		def set_expiry_date(self):
@@ -203,7 +203,7 @@ def _chay(phieu, da_bat=0):
 	return ghi
 
 
-@ca("v1041 Hoàn tất bằng mã thay đã khai: máy bật cho phép thay trên đúng lệnh đó")
+@ca("v1042 Hoàn tất bằng mã thay đã khai: máy bật cho phép thay trên đúng lệnh đó")
 def _mo_lenh():
 	la("bật một lần", _chay(_phieu()),
 		[(("Work Order", "LSX-1", "allow_alternative_item", 1), {"update_modified": False})])
@@ -211,7 +211,7 @@ def _mo_lenh():
 	la("đã bật thì không ghi lại", _chay(_phieu(), da_bat=1), [])
 
 
-@ca("v1041 cặp chưa khai, phiếu không phải sản xuất, phiếu không thay mã, nền cũ: không đụng lệnh")
+@ca("v1042 cặp chưa khai, phiếu không phải sản xuất, phiếu không thay mã, nền cũ: không đụng lệnh")
 def _khong_mo():
 	la("cặp chưa khai", _chay(_phieu(dong=(("GOC", "LA"),))), [])
 	la("lẫn một cặp chưa khai", _chay(_phieu(dong=(("GOC", "THAY"), ("GOC", "LA")))), [])

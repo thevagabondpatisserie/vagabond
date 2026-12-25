@@ -1125,7 +1125,7 @@ def _bench_dang_ky():
 	for moc in ("execute_method", "nen.gia_http(get=get, post=post)",
 			"_khoa_hddt", "ngay_cu_dang_cho", "vagabond_bench_thu"):
 		dung("bench có " + moc, moc in b)
-	# v1041: hàm giả nằm ở khung chung, phải thay cả cửa cũ lẫn cửa có chặn địa chỉ của Frappe mới.
+	# v1042: hàm giả nằm ở khung chung, phải thay cả cửa cũ lẫn cửa có chặn địa chỉ của Frappe mới.
 	khung = _doc("vagabond", "khung", "kiem_that", "nen.py")
 	for moc in ('"make_%s_request" % ten, ham', '"make_safe_%s_request" % ten, ham'):
 		dung("khung thay HTTP qua " + moc, moc in khung)
