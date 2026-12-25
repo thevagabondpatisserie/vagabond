@@ -588,7 +588,7 @@ Từ khoá: hoàn cọc xong chưa, hoàn tiền cọc xong chưa, theo dõi ho�
 | Sổ khách không có cọc nên Sales không gửi được | Tiền cọc vào TK cá nhân Giám đốc chưa được nạp: bấm [[＋ Nạp thêm]], chọn Tài khoản cá nhân Giám đốc, đính ảnh cọc |
 
 **Lưu ý**
-- Máy tự ghi sổ khi đã chọn ô Tài khoản ngân hàng cá nhân Giám đốc trong Cài đặt, mục Khách nạp tiền trả trước.
+- Máy tự ghi sổ khi kế toán đã chọn tài khoản cá nhân Giám đốc trên Phiếu hoàn cọc (làm một lần, nút [[🏦 Nối sao kê]]).
 
 ## Nối sao kê cho khoản hoàn cọc khách
 Từ khoá: nối sao kê hoàn cọc, hoàn cọc vẫn hiện ở hoàn ứng, sao kê quỹ tạm ứng còn khoản hoàn cọc, hoàn cọc chuyển nhiều lệnh, bỏ nối sao kê
@@ -599,7 +599,7 @@ Từ khoá: nối sao kê hoàn cọc, hoàn cọc vẫn hiện ở hoàn ứng,
 
 **Các bước**
 1. Mở sổ của khách, bấm dòng hoàn cọc (mục Đang hoàn cọc hoặc Sổ chi tiết) để mở Phiếu hoàn cọc.
-2. Bấm [[🏦 Nối sao kê]].
+2. Bấm [[🏦 Nối sao kê]]. Lần đầu, chọn tài khoản cá nhân Giám đốc, bấm [[Dùng tài khoản này]].
 3. Chọn đủ các lệnh đã chuyển trả khách.
 4. Bấm [[Gán các dòng đã chọn]], xác nhận.
    - Phiếu Chờ chuyển: máy ghi sổ luôn, báo Sales, không cần ảnh.
@@ -609,15 +609,17 @@ Từ khoá: nối sao kê hoàn cọc, hoàn cọc vẫn hiện ở hoàn ứng,
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Chưa chọn Tài khoản ngân hàng cá nhân Giám đốc... | Chọn ô này ở Cài đặt, mục Khách nạp tiền trả trước (làm một lần) |
+| Chưa chọn Tài khoản ngân hàng cá nhân Giám đốc... | Tải lại app, mở lại phiếu, bấm [[🏦 Nối sao kê]] rồi chọn tài khoản |
+| Chưa có tài khoản cá nhân nào nối SePay | Nhờ quản trị nối |
 | Giao dịch đã được ... sử dụng | Gỡ lệnh khỏi hồ sơ hoàn ứng hay chứng từ đó trước |
 | Dòng này lớn hơn số tiền hoàn cọc | Chọn lệnh khác, mỗi lệnh dùng trọn cho một phiếu |
 | Giao dịch ... là tiền hoàn cọc cho khách | Bỏ khoản này khỏi hồ sơ hoàn ứng |
 
 **Lưu ý**
+- Chọn nhầm tài khoản: bấm [[Đổi tài khoản Giám đốc]].
 - Nối nhầm thì mở phiếu, bấm [[Bỏ nối sao kê]] rồi chọn lại. Bút toán đã ghi giữ nguyên.
-- Nội dung chuyển có mã phiếu, đủ tiền thì máy tự nối. Phiếu Chờ chuyển chỉ tự nối khi trả bằng một lệnh.
-- Sao kê quỹ tạm ứng nhắc phiếu chưa nối: bấm [[Mở phiếu hoàn cọc]] để nối trước.
+- Nội dung chuyển có mã phiếu, đủ tiền thì máy tự nối.
+- Sao kê quỹ tạm ứng nhắc phiếu chưa nối: bấm [[Mở phiếu hoàn cọc]].
 
 ## Kế toán ghi sổ hoàn cọc khi TK cá nhân chưa nối sao kê
 Từ khoá: ghi sổ hoàn cọc, đính ảnh hoàn cọc, đã chuyển ghi sổ, hoàn cọc chưa thấy sao kê, bút toán hoàn cọc, phải thu Giám đốc
@@ -641,7 +643,7 @@ Từ khoá: ghi sổ hoàn cọc, đính ảnh hoàn cọc, đã chuyển ghi s�
 
 **Lưu ý**
 - Sao kê về rồi thì mở lại phiếu, bấm [[🏦 Nối sao kê]].
-- Máy chỉ tự ghi sổ khi tiền ra từ TK đã chọn ở Cài đặt, mục Khách nạp tiền trả trước, ô Tài khoản ngân hàng cá nhân Giám đốc (đã nối SePay). Chưa chọn thì kế toán đính ảnh, ghi sổ như trên.
+- Máy chỉ tự ghi sổ khi tiền ra từ tài khoản cá nhân Giám đốc đã chọn trên Phiếu hoàn cọc (đã nối SePay). Chưa chọn thì kế toán đính ảnh, ghi sổ như trên.
 - Phiếu hiện cảnh báo đỏ "Sao kê có dòng tiền ra ... đi từ tài khoản ..." là tiền đi từ tài khoản khác: máy không ghi sổ, kế toán xem lại.
 - Hoàn cọc không xuất hay sửa hoá đơn điện tử nào.
 

@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Phieu Quy",
- "modified": "2026-11-02 21:00:00.000000",
+ "modified": "2026-12-25 13:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Phiếu quỹ tiền mặt công ty: kiểm quỹ (đếm, lệch, lý do, bút toán chênh lệch) và nộp tiền mặt vào ngân hàng (v628). Lập từ màn Quỹ tiền mặt công ty, không sửa tay.",
@@ -143,6 +143,7 @@
   },
   {
    "fieldname": "menh_gia",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "label": "Bảng đếm mệnh giá",
    "read_only": 1

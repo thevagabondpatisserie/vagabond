@@ -280,7 +280,7 @@ async function scrHopDongHub() {
 }
 
 /* ---------- Danh sach bao gia: chip loc theo viec can lam ---------- */
-var bgLoc = null, bgTT = null, bgTim = '', bgTimNet = 0, bgBanCu = 0;
+var bgLoc = null, bgTT = null, bgTim = '', bgBanCu = 0;
 async function scrBaoGia() {
   frame('Báo giá', '<div class="emp"><div class="e1">⏳</div><div>Đang tải báo giá...</div></div>');
   var kq, ci;
@@ -332,17 +332,9 @@ async function scrBaoGia() {
     var hen = null;
     ti.oninput = function () {
       clearTimeout(hen);
-      var v = ti.value;
-      hen = setTimeout(function () { bgTim = v; bgTimNet = 1; go(scrBaoGia, true); }, 450);
+      bgTim = ti.value;
+      hen = setTimeout(function () { go(scrBaoGia, true); }, 450);
     };
-    /* Ve lai man la o tim bi dung mat, phai tra con tro ve cuoi dong -
-       khong thi go duoc mot chu lai phai bam vao o mot lan. */
-    if (bgTimNet) {
-      bgTimNet = 0;
-      setTimeout(function () {
-        try { ti.focus(); ti.setSelectionRange(ti.value.length, ti.value.length); } catch (e) { }
-      }, 30);
-    }
   }
   b.addEventListener('click', function (e) {
     if (e.target.closest('[data-bgcu]')) { bgBanCu = bgBanCu ? 0 : 1; return go(scrBaoGia, true); }

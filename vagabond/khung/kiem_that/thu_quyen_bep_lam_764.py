@@ -46,7 +46,7 @@ def _chen_dong_btp(rieng):
 def _nguoi(nhan, vai):
 	for v in vai:
 		_vai(v)
-	u = frappe.get_doc({"doctype": "User", "email": "kiem764-%s-%s@example.invalid" % (nhan, frappe.generate_hash(length=8)),
+	u = frappe.get_doc({"doctype": "User", "email": "kiem764-%s-%s@example.test" % (nhan, frappe.generate_hash(length=8)),
 		"first_name": "Kiểm 764 " + nhan, "enabled": 1, "send_welcome_email": 0,
 		"roles": [{"role": v} for v in vai]}).insert(ignore_permissions=True)
 	_DA_TAO.append((u.doctype, u.name))

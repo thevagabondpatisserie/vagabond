@@ -112,8 +112,7 @@ function chsVe() {
   };
   var o = k.querySelector('#chs_tim');
   if (o) o.oninput = function () {
-    chsS.loc.tim = o.value; var vt = o.selectionStart; chsVe();
-    var o2 = document.querySelector('#chs_tim'); if (o2) { o2.focus(); try { o2.setSelectionRange(vt, vt); } catch (e) { } }
+    chsS.loc.tim = o.value; chsVe();
   };
   k.onclick = chsBam;
   var vf = k.parentNode && k.parentNode.querySelector('.vf');
@@ -336,8 +335,7 @@ function tviVe() {
   };
   var o = k.querySelector('#tvi_tim');
   if (o) o.oninput = function () {
-    tviS.loc.tim = o.value; var vt = o.selectionStart; tviVe();
-    var o2 = document.querySelector('#tvi_tim'); if (o2) { o2.focus(); try { o2.setSelectionRange(vt, vt); } catch (e) { } }
+    tviS.loc.tim = o.value; tviVe();
   };
   k.onclick = tviBam;
   var vf = k.parentNode && k.parentNode.querySelector('.vf');
@@ -534,8 +532,7 @@ function pdiVe() {
   };
   var o = k.querySelector('#pdi_tim');
   if (o) o.oninput = function () {
-    pdiS.loc.tim = o.value; var vt = o.selectionStart; pdiVe();
-    var o2 = document.querySelector('#pdi_tim'); if (o2) { o2.focus(); try { o2.setSelectionRange(vt, vt); } catch (e) { } }
+    pdiS.loc.tim = o.value; pdiVe();
   };
   k.onclick = pdiBam;
   var vf = k.parentNode && k.parentNode.querySelector('.vf');
@@ -623,8 +620,7 @@ function tctVe() {
   var k = frame('Ghi chính thức hàng loạt', dau + than + '<div style="height:20px"></div>', footer ? { footer: footer } : {});
   var o = k.querySelector('#tct_tim');
   if (o) o.oninput = function () {
-    tctS.loc.tim = o.value; var vt = o.selectionStart; tctVe();
-    var o2 = document.querySelector('#tct_tim'); if (o2) { o2.focus(); try { o2.setSelectionRange(vt, vt); } catch (e) { } }
+    tctS.loc.tim = o.value; tctVe();
   };
   k.onclick = tctBam;
   var vf = k.parentNode && k.parentNode.querySelector('.vf');

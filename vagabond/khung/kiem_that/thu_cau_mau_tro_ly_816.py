@@ -5,7 +5,7 @@ không trả lời được: Frappe có thật sự áp quyền DocType (Sales U
 đường ghi (Desk, API tài nguyên, đường app bỏ qua quyền) không; quản lý Sales vẫn duyệt được; chữ được
 che khi lưu thật.
 
-Dữ liệu giả, riêng của ca: hai tài khoản @example.invalid và câu mẫu do ca tạo (số điện thoại giả
+Dữ liệu giả, riêng của ca: hai tài khoản @example.test và câu mẫu do ca tạo (số điện thoại giả
 0900000816). Ca không đọc hay sửa câu mẫu thật nào; mọi bản ghi lùi theo điểm lưu.
 """
 
@@ -24,7 +24,7 @@ def _ghi(doc):
 
 
 def _nguoi(vai):
-	return _ghi(frappe.get_doc({"doctype": "User", "email": "kt816-%s@example.invalid" % frappe.generate_hash(length=8),
+	return _ghi(frappe.get_doc({"doctype": "User", "email": "kt816-%s@example.test" % frappe.generate_hash(length=8),
 		"first_name": "Kiểm câu mẫu 816", "enabled": 1, "send_welcome_email": 0, "roles": [{"role": vai}]})).name
 
 

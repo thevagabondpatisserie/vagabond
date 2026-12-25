@@ -57,11 +57,11 @@ TRUONG_MOI = {
 			allow_on_submit=1),
 		dict(_RO, fieldname="vgb_ycsx_ngay", label="Ngày nhận lúc lên YCSX", fieldtype="Date", insert_after="vgb_ycsx_sl",
 			allow_on_submit=1),
-		dict(_RO, fieldname="vgb_ycsx_phan", label="Phần của từng YCSX (máy)", fieldtype="Small Text", insert_after="vgb_ycsx_ngay",
+		dict(_RO, fieldname="vgb_ycsx_phan", label="Phần của từng YCSX (máy)", fieldtype="Small Text", ignore_xss_filter=1, insert_after="vgb_ycsx_ngay",
 			allow_on_submit=1, hidden=1),
 	],
 	MR: [
-		dict(_RO, fieldname="vgb_don_dat", label="Đơn đặt trước của phiếu", fieldtype="Long Text", insert_after="schedule_date",
+		dict(_RO, fieldname="vgb_don_dat", label="Đơn đặt trước của phiếu", fieldtype="Long Text", ignore_xss_filter=1, insert_after="schedule_date",
 			hidden=1, description="Máy ghi khi lập phiếu từ Gợi ý từ hệ thống: đơn nào, món nào."),
 	],
 }
