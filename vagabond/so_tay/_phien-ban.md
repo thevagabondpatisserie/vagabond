@@ -13,7 +13,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 
 ## v1047
-- Không đổi thao tác: bấm Thêm món ở Tính tiền là bảng Chọn món mở ngay, không còn chờ máy chủ; số còn lại và combo tự hiện thêm sau giây lát. Ảnh món trong bảng dùng bản nhỏ máy tự làm mỗi 30 phút, món vừa đổi ảnh thì tạm hiện ảnh gốc. Tab Kiểm bánh đang ẩn thì ngừng hỏi máy chủ, mở lại là tải số mới
+- Không đổi thao tác: bấm Thêm món ở Tính tiền là bảng Chọn món mở ngay, không còn chờ máy chủ; số còn lại và combo tự hiện thêm sau giây lát. Ảnh món trong bảng dùng bản nhỏ máy tự làm mỗi 30 phút, món vừa đổi ảnh thì tạm hiện ảnh gốc. Tab Kiểm bánh đang ẩn thì ngừng hỏi máy chủ, mở lại là tải số mới. Gán người giao, Giao xong, Lưu chữ ký không còn phải chờ lượt kéo đơn 5 phút
+
+## v1045
+- Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
+Mới: Huỷ phần chưa giao của đơn mua thì chọn luôn được Mua lại phần thiếu, món vào ngay Gom yêu cầu mua, khỏi lập phiếu xin mới. | Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
+Việc Kế toán / Thu mua: Dọn đơn cũ, hoặc bộ phận đã xin lại rồi, thì chọn Huỷ, không mua lại để khỏi mua trùng. | Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
 
 ## v1043
 - Hộp quà Tết trên web: tên hộp và quà cho đơn đầu tiên
