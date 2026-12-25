@@ -50,6 +50,7 @@ TEN_VIEC = {
 	"tro_ly_huong_dan": "Trợ lý hướng dẫn",
 	"bo_de": "Bộ đề thử trợ lý",
 	"doc_so_cong_thuc": "Đọc sổ công thức",
+	"doc_bao_gia_mua": "Đọc báo giá nhà cung cấp",
 	"doc_tem_may": "Đọc tem máy",
 	"doc_bill_ttnb": "Đọc bill thanh toán nội bộ",
 	"atelier_tim_web": "Atelier tìm nhà cung cấp trên mạng",

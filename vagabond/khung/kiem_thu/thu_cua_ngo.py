@@ -645,6 +645,8 @@ CUA_NGO = {
 	"viec_tu_dong.py": ["ds", "luu"],
 	# v646 Thu mua: gom yêu cầu mua theo nhà cung cấp, chốt một nhóm thành đơn mua.
 	"gom_mua.py": ["ds", "tim_ncc", "chot", "tu_choi"],
+	"bao_gia_mua.py": ["doc_bao_gia", "ket_qua", "tim_mon", "mon_da_chon", "xem_thu", "luu", "doi_thue", "xac_nhan", "them_ho_so", "tai_bo"],
+	"ten_ho_so.py": ["mo"],
 	# v930: chặn đặt trùng khi nhà cung cấp chưa giao (anh Việt họp Kho 21/12/2026).
 	"don_mua_cho.py": ["hen_lai", "huy_phan_chua_giao", "mon_da_dat", "nhac_thu_mua", "tinh_trang"],
 	# v859 Kế hoạch mua hàng bánh theo mùa: xem, lưu dự bán, tạo yêu cầu mua, xuất và nhập Excel.

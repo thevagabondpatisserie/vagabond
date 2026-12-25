@@ -228,7 +228,7 @@ def xem_po(name):
 		"tong": flt(d.grand_total),
 		"tong_hang": flt(d.total),
 		"thue": flt(d.total_taxes_and_charges),
-		# v1055: dòng thuế luôn hiện, 0 đ cũng nói rõ là KCT, 0% hay chưa ai chọn.
+		# v1056: dòng thuế luôn hiện, 0 đ cũng nói rõ là KCT, 0% hay chưa ai chọn.
 		"thue_dong": dict(thue_don_mua.thue_hien(d), gom=int(d.get(thue_don_mua.O_GOM) or 0)),
 		"ho_so": ten_ho_so.tep_cua("Purchase Order", d.name),
 		"trang_thai": d.status,

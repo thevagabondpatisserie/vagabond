@@ -262,10 +262,10 @@ def dung():
 	from vagabond import thue_ban_ra
 
 	_dung_nhom(thue_ban_ra.TRUONG_MOI, "thue_ban_ra")
-	# v1055: ô chọn thuế suất trên đơn mua, phiếu nhập kho.
+	# v1056: ô chọn thuế suất trên đơn mua, phiếu nhập kho.
 	from vagabond import thue_don_mua
 	_dung_nhom(thue_don_mua.TRUONG_MOI, "thue_don_mua")
-	# v1055: tên hồ sơ của tệp đính kèm, một quy ước cho cả app.
+	# v1056: tên hồ sơ của tệp đính kèm, một quy ước cho cả app.
 	from vagabond import ten_ho_so
 	_dung_nhom(ten_ho_so.TRUONG_MOI, "ten_ho_so")
 	from vagabond import hang_tang_so_cai

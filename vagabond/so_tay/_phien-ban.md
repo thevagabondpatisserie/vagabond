@@ -12,6 +12,15 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1056
+- Soạn đơn mua từ báo giá
+- Thuế suất và dòng thuế trên đơn mua
+- Hồ sơ của đơn hàng và tên tệp
+Mới: Thả báo giá vào Đơn mua hàng, hệ thống soạn sẵn đơn nháp. | Soạn đơn mua từ báo giá
+Mới: Đơn mua nào cũng có dòng thuế, chọn được Không chịu thuế (KCT) và mỗi món một mức. | Thuế suất và dòng thuế trên đơn mua
+Mới: Tệp gắn vào chứng từ ở mọi màn được tự đặt tên theo mã chứng từ, loại giấy, đối tác. Đơn mua có khối Hồ sơ của đơn hàng. | Hồ sơ của đơn hàng và tên tệp
+Việc Thu mua: Đơn nháp tô vàng ở dòng thuế thì bấm Đổi và chọn thuế suất trước khi xác nhận. | Thuế suất và dòng thuế trên đơn mua
+
 ## v1054
 - Thuế trên đơn mua khi 8% đổi thành 10%
 - Gom yêu cầu mua thành đơn mua

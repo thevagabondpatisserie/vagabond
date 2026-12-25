@@ -26,7 +26,7 @@ TAT_CA = "\n".join(CAC_PHAN.values())
 # Moi man lap phieu phai co ban nhap. Them man lap phieu moi thi them vao day
 # VA khai trong 48; bo mot man khoi day phai ghi ly do vao MIEN duoi.
 MAN_LAP_PHIEU = [
-	"scrBgSua", "scrTvSua", "scrStep1", "scrStep2", "scrStep3", "scrStep4",
+	"scrBgSua", "scrTvSua", "scrDonBaoGia", "scrStep1", "scrStep2", "scrStep3", "scrStep4",
 	"scrXkHuyNew", "scrXkCkNew", "scrRndNew", "scrDsNhapTay", "scrHdTao",
 	"scrHdSuaSoLieu", "scrHdGhiSo", "scrVdTao", "scrVdChiPhi", "scrKgTao",
 	"scrNccTao", "scrDeNghiChi", "scrHoSoTTTao", "scrHoanUngTao", "scrChiCongTyTao",

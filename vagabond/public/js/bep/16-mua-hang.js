@@ -283,7 +283,7 @@ async function scrDonMuaXem() {
 }
 
 
-/* ---------------- Soạn đơn mua từ báo giá, thuế suất, hồ sơ của đơn (v1055)
+/* ---------------- Soạn đơn mua từ báo giá, thuế suất, hồ sơ của đơn (v1056)
 
    Anh Việt 25/12/2026: đơn nào cũng phải có dòng thuế, không thuế thì ghi KCT; tờ báo giá thả vào
    là hệ thống soạn sẵn đơn. Máy chủ: vagabond/bao_gia_mua.py. Mọi con số tổng trên các màn này do

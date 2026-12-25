@@ -13,7 +13,7 @@ TK_THUE_VAO = "1331"
 TK_THUE_RA = "33311"
 
 
-# v1055 (anh Việt 25/12/2026): đơn nào cũng có dòng thuế, không thuế thì chọn KCT.
+# v1056 (anh Việt 25/12/2026): đơn nào cũng có dòng thuế, không thuế thì chọn KCT.
 # Lựa chọn nằm ở ô riêng trên đơn, KHÔNG suy ra từ tiền thuế: 0 đ có thể là KCT, là
 # thuế suất 0%, hoặc là chưa ai chọn. Ô có giá trị thì thắng mọi đường ERPNext tự điền.
 O_CHON, O_DONG, O_GOM = "vgb_thue_chon", "vgb_thue_dong", "vgb_thue_gom"
@@ -50,7 +50,7 @@ def nhan_muc(chon, da_doi):
 def thue_hien(doc):
 	"""THUẦN: dòng thuế của một đơn cho mọi nơi hiện (chi tiết, bước kiểm, bản in).
 
-	Trả {chon, nhan, tien, phi, thieu}. Đơn lập trước v1055 không có ô chọn thì đọc từ các
+	Trả {chon, nhan, tien, phi, thieu}. Đơn lập trước v1056 không có ô chọn thì đọc từ các
 	dòng thuế đang có; không có thuế và cũng không có mẫu nào thì là chưa ai chọn."""
 	thue = [t for t in doc.get("taxes") or [] if la_dong_thue(t)]
 	dau = lambda t: -1 if t.get("add_deduct_tax") == "Deduct" else 1  # noqa: E731

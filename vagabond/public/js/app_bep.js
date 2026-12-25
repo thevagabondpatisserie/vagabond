@@ -31412,7 +31412,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1054';
+var APPVER = '1056';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -36713,7 +36713,9 @@ async function scrDonMuaXem() {
     '<div style="font-size:12.5px;color:#6b7280">' + h(d.name) + ' · đặt ngày ' + ngayNgan(d.ngay) +
     (d.hen ? ' · hẹn giao ' + ngayNgan(d.hen) : '') + (d.hen_lai ? ' · hẹn lại ' + ngayNgan(d.hen_lai) : '') + '</div>' +
     '<div style="font-size:13px;margin-top:6px">Đã nhận <b>' + Math.round(d.da_nhan) + '%</b> · đã lên hoá đơn <b>' + Math.round(d.da_hoa_don) + '%</b></div>' +
-    (d.con_nhan > 0.0001
+    (d.docstatus === 0
+      ? '<div style="margin-top:9px;background:#f2f7f8;border:1.5px solid #cfe1e6;border-radius:9px;padding:10px 12px;font-size:14px;line-height:1.5;color:#33505a">Đơn đang là bản nháp, chưa có hiệu lực. Kiểm giá, thuế, hồ sơ rồi bấm Xác nhận đơn mua.</div>'
+      : d.con_nhan > 0.0001
       ? '<div style="margin-top:9px;background:#fff6e5;border:1.5px solid #fde3a7;border-radius:9px;padding:10px 12px;font-size:13px;color:#8a5b00">' +
         'Đơn này còn nợ <b>' + money(d.con_nhan) + '</b> đơn vị của <b>' + d.so_mon_con + ' món</b>. Kho vào màn Nhập kho, tab "Còn phải nhận" để nhận đợt tiếp theo.</div>'
       : '') +
@@ -36787,7 +36789,7 @@ async function scrDonMuaXem() {
 }
 
 
-/* ---------------- Soạn đơn mua từ báo giá, thuế suất, hồ sơ của đơn (v1055)
+/* ---------------- Soạn đơn mua từ báo giá, thuế suất, hồ sơ của đơn (v1056)
 
    Anh Việt 25/12/2026: đơn nào cũng phải có dòng thuế, không thuế thì ghi KCT; tờ báo giá thả vào
    là hệ thống soạn sẵn đơn. Máy chủ: vagabond/bao_gia_mua.py. Mọi con số tổng trên các màn này do
@@ -66024,8 +66026,8 @@ function tdkKhoi(id, tuychon) {
       k.ds.map(function (t, i) { return tdkO(t, id, i, o.xem !== 0); }).join('') + '</div>'
     : '';
 
-  var nhac = '<div id="tdkNhac_' + h(id) + '" style="font-size:11.5px;color:#98a2b3;margin-top:7px;line-height:1.55">' +
-    (o.goi_y || 'Chụp hoặc chọn nhiều tệp một lượt. Ảnh được thu nhỏ ngay trên máy anh chị trước khi gửi, nên gửi nhanh và không chiếm chỗ.') +
+  var nhac = '<div id="tdkNhac_' + h(id) + '" style="font-size:13px;color:#6b7280;margin-top:7px;line-height:1.55">' +
+    (o.goi_y || 'Chụp hoặc chọn nhiều tệp một lượt. Ảnh được thu nhỏ ngay trên điện thoại trước khi gửi, nên gửi nhanh và không chiếm chỗ.') +
     '</div>';
 
   return '<div id="tdkKhoi_' + h(id) + '" style="' + (o.style || 'margin-top:10px') + '">' +
@@ -66114,11 +66116,14 @@ function tdkMotTep(f, id) {
   });
 }
 
-/* v1055: tệp riêng tư nào mở từ app cũng mang TÊN HỒ SƠ khi mở và tải về (vagabond/ten_ho_so.py), không
+/* v1056: tệp riêng tư nào mở từ app cũng mang TÊN HỒ SƠ khi mở và tải về (vagabond/ten_ho_so.py), không
    phải tên gốc lung tung. Một chỗ cho cả app: đổi đường dẫn đúng lúc bấm, trang vẫn vẽ bằng đường cũ. */
 document.addEventListener('click', function (e) {
   var a = e.target && e.target.closest ? e.target.closest('a[href^="/private/files/"]') : null;
-  if (a) a.setAttribute('href', '/api/method/vagabond.ten_ho_so.mo?url=' + encodeURIComponent(decodeURI(a.getAttribute('href'))));
+  if (!a) return;
+  var url = a.getAttribute('href').split('?')[0];
+  try { url = decodeURI(url); } catch (x) { }
+  a.setAttribute('href', '/api/method/vagabond.ten_ho_so.mo?url=' + encodeURIComponent(url));
 }, true);
 /* =============== PHÂN HỆ HRM: KPI VÀ HOA HỒNG (anh Việt 01/09/2026) ======
 

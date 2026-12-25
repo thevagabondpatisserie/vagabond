@@ -158,7 +158,7 @@ function tdkKhoi(id, tuychon) {
       k.ds.map(function (t, i) { return tdkO(t, id, i, o.xem !== 0); }).join('') + '</div>'
     : '';
 
-  var nhac = '<div id="tdkNhac_' + h(id) + '" style="font-size:11.5px;color:#98a2b3;margin-top:7px;line-height:1.55">' +
+  var nhac = '<div id="tdkNhac_' + h(id) + '" style="font-size:13px;color:#6b7280;margin-top:7px;line-height:1.55">' +
     (o.goi_y || 'Chụp hoặc chọn nhiều tệp một lượt. Ảnh được thu nhỏ ngay trên điện thoại trước khi gửi, nên gửi nhanh và không chiếm chỗ.') +
     '</div>';
 
@@ -248,7 +248,7 @@ function tdkMotTep(f, id) {
   });
 }
 
-/* v1055: tệp riêng tư nào mở từ app cũng mang TÊN HỒ SƠ khi mở và tải về (vagabond/ten_ho_so.py), không
+/* v1056: tệp riêng tư nào mở từ app cũng mang TÊN HỒ SƠ khi mở và tải về (vagabond/ten_ho_so.py), không
    phải tên gốc lung tung. Một chỗ cho cả app: đổi đường dẫn đúng lúc bấm, trang vẫn vẽ bằng đường cũ. */
 document.addEventListener('click', function (e) {
   var a = e.target && e.target.closest ? e.target.closest('a[href^="/private/files/"]') : null;

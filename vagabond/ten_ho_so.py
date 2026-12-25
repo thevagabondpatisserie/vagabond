@@ -1,4 +1,4 @@
-"""Tên hồ sơ: mọi tệp gắn vào chứng từ đều có tên theo MỘT quy ước (v1055).
+"""Tên hồ sơ: mọi tệp gắn vào chứng từ đều có tên theo MỘT quy ước (v1056).
 
 Anh Việt 25/12/2026: "Anh muốn phần tải file lên sẽ tự động đổi tên file nữa cơ, để nhìn cho
 đẹp, bởi vì file gốc thường đặt tên lung tung lắm. Phải làm cho toàn bộ app", nhìn chuyên
@@ -212,28 +212,30 @@ def sau_them_tep(doc, method=None):
 			doc.set(O_TEN, ten)
 
 
-def quet():
+def quet(chi=None):
 	"""Nhịp nền: tệp đã gắn mà chưa có tên hồ sơ (tệp cũ, tệp gắn bằng set_value). Mới trước.
 
 	Tệp không đặt được tên (chứng từ đã xoá) quá một ngày thì đánh dấu bỏ qua, để không chiếm
-	chỗ của những tệp phía sau ở mọi lượt sau."""
+	chỗ của những tệp phía sau ở mọi lượt sau. chi: chỉ xét các dòng File này (ca kiểm trên site thật)."""
 	import frappe
 	from frappe.utils import add_days, get_datetime, now_datetime
 
 	if not cot():
 		return 0
 	ds = frappe.db.sql("""select name, creation from `tabFile` where is_folder = 0 and ifnull(attached_to_name, '') != ''
-		and ifnull({t}, '') = '' and ifnull({l}, '') != %(bo)s and ifnull(attached_to_doctype, '') not in %(dt)s
-		order by creation desc limit {n}""".format(t=O_TEN, l=O_LOAI, n=MOI_LUOT), {"bo": BO_QUA, "dt": tuple(DOCTYPE_BO)}, as_dict=True)
+		and ifnull({t}, '') = '' and ifnull({l}, '') != %(bo)s and ifnull(attached_to_doctype, '') not in %(dt)s {c}
+		order by creation desc limit {n}""".format(t=O_TEN, l=O_LOAI, n=MOI_LUOT, c="and name in %(chi)s" if chi else ""),
+		{"bo": BO_QUA, "dt": tuple(DOCTYPE_BO), "chi": tuple(chi or ())}, as_dict=True)
 	xong, cu = 0, add_days(now_datetime(), -1)
 	for i, f in enumerate(ds, 1):
 		if dat_ten_em(f.name):
 			xong += 1
 		elif get_datetime(f.creation) < get_datetime(cu):
 			frappe.db.set_value("File", f.name, O_LOAI, BO_QUA, update_modified=False)
-		if i % 50 == 0:
+		if i % 50 == 0 and not chi:
 			frappe.db.commit()
-	frappe.db.commit()
+	if not chi:
+		frappe.db.commit()
 	return xong
 
 

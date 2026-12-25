@@ -1,4 +1,4 @@
-"""Đơn mua soạn từ báo giá, thuế suất của đơn, hồ sơ của đơn (v1055).
+"""Đơn mua soạn từ báo giá, thuế suất của đơn, hồ sơ của đơn (v1056).
 
 Anh Việt 25/12/2026: bao bì hay sửa qua lại rồi chốt miệng, tới lúc lập đơn mua thì phải gõ lại
 từ tờ báo giá. Anh chọn "Lập nháp đơn này, làm tính năng": thả báo giá vào màn Đơn mua hàng, hệ
