@@ -175,7 +175,7 @@ def chu_thu(thu):
 
 
 def ten_loai_mua(dong):
-	"""THUẦN (v1042): {mã loại: tên khách đọc ở dòng lịch nhận}. dong: [{"ten", "loai"}].
+	"""THUẦN (v1043): {mã loại: tên khách đọc ở dòng lịch nhận}. dong: [{"ten", "loai"}].
 
 	Hộp Tết mượn lịch nhận của loại Panettone, trang khách không được gọi nó là
 	Panettone. Mùa có bánh mang đúng tên loại thì giữ tên loại (Classic Panettone,
@@ -195,7 +195,7 @@ def ten_loai_mua(dong):
 
 
 def co_ban_tren_web(dong, la_hop=False, loai=""):
-	"""THUẦN (v1042): dòng Mùa vụ có phải món tiệm chủ động bán trong mùa này không.
+	"""THUẦN (v1043): dòng Mùa vụ có phải món tiệm chủ động bán trong mùa này không.
 
 	Đồng bộ đơn tự kéo mọi mã hàng mùa có đơn trong khoảng ngày vào bảng (bánh Noel
 	giao đầu năm rơi vào mùa Tết). Dòng như vậy chưa ai khai số làm, nhóm hay loại
@@ -574,7 +574,7 @@ def ten_loai_cua_mua(doc):
 	"""ten_loai_mua của một bản ghi Mùa vụ: tên lấy từ Nhóm trên web, rồi tên trên dòng."""
 	loai = loai_cua_mua(doc)
 	return ten_loai_mua([{"ten": ten_the(d.get("nhom_web"), "", d.ten_banh, d.ma_hang), "loai": loai.get(d.ma_hang)}
-		for d in doc.dong if not int(d.khong_tran or 0)])
+		for d in doc.dong if not int(d.get("khong_tran") or 0)])
 
 
 def seo_mua_dang_chay():

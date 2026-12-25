@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""v1042 (anh Việt 25/12/2026): hộp Tết trên tab In season.
+"""v1043 (anh Việt 25/12/2026): hộp Tết trên tab In season.
 
 Ca chốt:
   - hộp Tết mượn lịch nhận của loại Panettone thì dòng lịch và câu từ chối đơn gọi đúng tên hộp,
     mùa Giáng sinh vẫn gọi Panettone, Bûche như cũ;
   - bánh mùa trước do đồng bộ đơn tự kéo vào bảng thì không lên web; món đã khai số làm hay
     ô của web mà bán hết thì vẫn hiện "Tạm hết".
-Trang Vue chạy thật kiểm ở ca DOM T1042 trong cong_cu/kiem_web_vue_dom.cjs. Dữ liệu GIẢ."""
+Trang Vue chạy thật kiểm ở ca DOM T1043 trong cong_cu/kiem_web_vue_dom.cjs. Dữ liệu GIẢ."""
 import datetime
 
 from vagabond.khung.kiem_thu.nen import ca, gia_lap, la
@@ -23,7 +23,7 @@ def _dong(*ds):
 	return [{"ten": ten, "loai": loai} for ten, loai in ds]
 
 
-@ca("v1042 tên khách đọc của loại: hộp mượn lịch thì gọi tên hộp, mùa có bánh đúng loại thì giữ tên loại")
+@ca("v1043 tên khách đọc của loại: hộp mượn lịch thì gọi tên hộp, mùa có bánh đúng loại thì giữ tên loại")
 def _():
 	la("hộp Tết", w.ten_loai_mua(_dong(("Hộp Thử", "Panettone"))), {"panettone": "Hộp Thử"})
 	la("hai size một hộp chỉ gọi một lần", w.ten_loai_mua(_dong(("Hộp Thử", "Panettone"), ("Hộp  Thử", "panettone"))), {"panettone": "Hộp Thử"})
@@ -34,7 +34,7 @@ def _():
 	la("không có loại", (w.ten_loai_mua(_dong(("X", ""))), w.ten_loai_mua(None)), ({}, {}))
 
 
-@ca("v1042 dòng lịch của bản in sẵn và câu từ chối ngày sai cùng gọi tên hộp Tết, không còn chữ Panettone")
+@ca("v1043 dòng lịch của bản in sẵn và câu từ chối ngày sai cùng gọi tên hộp Tết, không còn chữ Panettone")
 def _():
 	d = {"luat": LUAT, "ten_loai": {"panettone": "Hộp Thử"}, "nhom": [{"ten": "Hộp Thử", "loai": "panettone", "sizes": []}]}
 	la("bản in sẵn", s.luat_tab_mua(d, s._chu({"nhan": {}})), "Hộp Thử: nhận thứ 2, thứ 4, thứ 6, đặt trước ít nhất 3 ngày")
@@ -43,7 +43,7 @@ def _():
 	la("câu từ chối", (kq["ly_do"], kq["nhac"][0].startswith("Hộp Thử chỉ nhận thứ 2"), "Panettone" in kq["nhac"][0]), ("ngay_mua_vu", True, False))
 
 
-@ca("v1042 dòng máy tự kéo từ đơn mùa trước không lên web; món đã khai mà bán hết vẫn hiện")
+@ca("v1043 dòng máy tự kéo từ đơn mùa trước không lên web; món đã khai mà bán hết vẫn hiện")
 def _():
 	bang = [({}, False), ({"san_xuat": 0, "nha_in_giao": None, "nhom_web": " ", "loai_web": ""}, False), ({"da_dat": 4, "don_khac": 2}, False),
 		({"san_xuat": 5, "da_dat": 5}, True), ({"nha_in_giao": 9}, True), ({"nhom_web": "Hộp Thử"}, True)]

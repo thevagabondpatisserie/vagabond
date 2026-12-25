@@ -1,7 +1,7 @@
-"""v1042 bench: quà cho đơn đặt đầu tiên của mùa trên ERPNext thật (anh Việt 25/12/2026).
+"""v1043 bench: quà cho đơn đặt đầu tiên của mùa trên ERPNext thật (anh Việt 25/12/2026).
 
 Đi đúng đường thật: lượt đồng bộ đơn của mùa (mua_vu._keo_that) kéo đơn từ một kho đơn GIẢ trong bộ nhớ, chia suất,
-việc nền viết dòng quà, màn Kiểm bánh theo mùa và trang khách đọc lại. Bản vá v1042 chạy thật execute().
+việc nền viết dòng quà, màn Kiểm bánh theo mùa và trang khách đọc lại. Bản vá v1043 chạy thật execute().
 
 Dữ liệu GIẢ, cách ly (H8 loại 15): mùa, món, đơn của ca; mùa đặt mười năm sau; hàm đọc quà của trang khách nhận đúng
 danh sách mùa của ca; mùa thật được chứng minh giữ nguyên bằng số đếm và mốc sửa cuối."""
@@ -16,10 +16,10 @@ from vagabond import mua_vu as mv
 from vagabond import qua_don_dau as q
 from vagabond.khung.kiem_that.nen import ca, dung, la
 from vagabond.khung.kiem_that.thu_mua_vu_web_693 import _mon
-from vagabond.patches import v1042_hop_tet_eau_de_mui as V
+from vagabond.patches import v1043_hop_tet_eau_de_mui as V
 
-TEN = "Mua Kiem Thu Qua 1042"
-QUA = "khăn thử 1042"
+TEN = "Mua Kiem Thu Qua 1043"
+QUA = "khăn thử 1043"
 DONG = "Tặng " + QUA
 
 
@@ -32,7 +32,7 @@ class _KhoDon:
 	def them(self, ma, luc, hang, status=1, note=""):
 		self.don[ma] = {"id": ma, "display_id": "S-" + ma, "status": status, "inserted_at": luc, "note": note, "note_print": "",
 			"estimate_delivery_date": "2036-01-10T03:00:00", "bill_full_name": "Khách Thử",
-			"items": [{"quantity": 1, "variation_info": {"display_id": hang, "name": "Hộp Thử 1042"}}]}
+			"items": [{"quantity": 1, "variation_info": {"display_id": hang, "name": "Hộp Thử 1043"}}]}
 
 	def get(self, url, **k):
 		ma = url.rsplit("/", 1)[1]
@@ -67,17 +67,17 @@ def _canh(kho, xep):
 
 def _mua(ma, **them):
 	return frappe.get_doc(dict({"doctype": mv.DT, "ten_mua": TEN, "tinh_trang": "Dang ban", "tu_ngay": "2036-01-01", "den_ngay": "2036-01-31",
-		"dong": [{"ma_hang": ma, "ten_banh": "Hộp Thử 1042", "sx_dau_mua": 50, "nhom_web": V.TEN_CU}]}, **them))
+		"dong": [{"ma_hang": ma, "ten_banh": "Hộp Thử 1043", "sx_dau_mua": 50, "nhom_web": V.TEN_CU}]}, **them))
 
 
 def _suat(cot="trang_thai"):
 	return {r.pancake_id: r[cot] for r in frappe.get_all(q.DT, filters={"mua": TEN}, fields=["pancake_id", cot])}
 
 
-@ca("v1042 bench: đồng bộ đơn mùa chia suất theo giờ đặt chung web và Sales, viết dòng quà một lần, huỷ thì chuyển suất, đủ suất thì màn và trang khách biết")
+@ca("v1043 bench: đồng bộ đơn mùa chia suất theo giờ đặt chung web và Sales, viết dòng quà một lần, huỷ thì chuyển suất, đủ suất thì màn và trang khách biết")
 def _():
 	that = _that()
-	ma = _mon("BASS-KIEM-1042-A", "Hộp Thử 1042", 100000) or "BASS-KIEM-1042-A"
+	ma = _mon("BASS-KIEM-1043-A", "Hộp Thử 1043", 100000) or "BASS-KIEM-1043-A"
 	loi = ""
 	try:
 		_mua(ma, qua_ten=QUA, qua_ma_hang=ma, qua_so_don=0).insert(ignore_permissions=True)
@@ -93,7 +93,7 @@ def _():
 	kho.them("K4", "2035-12-29T17:00:00", ma)
 	kho.them("K5", "2035-11-01T03:00:00", ma, status=6)
 	# K3 là đơn web, khách bấm gửi trước mọi đơn khác.
-	w = frappe.get_doc({"doctype": "Vagabond Don Web", "name": "KIEM-1042-WEB", "pancake_id": "K3"})
+	w = frappe.get_doc({"doctype": "Vagabond Don Web", "name": "KIEM-1043-WEB", "pancake_id": "K3"})
 	w.db_insert(ignore_if_duplicate=True)
 	frappe.db.sql("update `tabVagabond Don Web` set creation='2035-11-20 08:00:00' where name=%s", (w.name,))
 	chay = lambda: (doc.reload(), mv._keo_that(doc, TEN, None, "THU"))[1]  # noqa: E731
@@ -123,7 +123,7 @@ def _():
 		q.ghi_chu(TEN)
 		la("lượt sau ghi được", (kho.don["K2"]["note"], _suat("lan_loi")["K2"]), (DONG, 0))
 		# K3 bỏ hộp khỏi đơn: gỡ dòng quà.
-		kho.don["K3"]["items"][0]["variation_info"]["display_id"] = "KHAC-1042"
+		kho.don["K3"]["items"][0]["variation_info"]["display_id"] = "KHAC-1043"
 		chay()
 		q.ghi_chu(TEN)
 		la("bỏ hộp thì gỡ dòng quà và trả suất", (kho.don["K3"]["note"], _suat()["K3"]), ("", q.TRA))
@@ -147,10 +147,10 @@ def _():
 	la("mùa thật giữ nguyên", _that(), that)
 
 
-@ca("v1042 bench: bản vá đổi tên thẻ và khai quà đúng một lần, ô người đã đổi thì giữ, mùa đã đóng không chạm")
+@ca("v1043 bench: bản vá đổi tên thẻ và khai quà đúng một lần, ô người đã đổi thì giữ, mùa đã đóng không chạm")
 def _():
 	that = _that()
-	ma = _mon("BASS-KIEM-1042-B", "Hộp Thử 1042 B", 100000) or "BASS-KIEM-1042-B"
+	ma = _mon("BASS-KIEM-1043-B", "Hộp Thử 1043 B", 100000) or "BASS-KIEM-1043-B"
 	_mua(ma).insert(ignore_permissions=True)
 	o = lambda: (frappe.db.get_value("Vagabond Mua Vu Dong", {"parent": TEN, "ma_hang": ma}, "nhom_web"),) + tuple(  # noqa: E731
 		str(x or "") for x in frappe.db.get_value(mv.DT, TEN, ["qua_ten", "qua_ma_hang", "qua_so_don", "qua_truoc_ngay"]))

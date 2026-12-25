@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1042
+## v1043
 - Hộp quà Tết trên web: tên hộp và quà cho đơn đầu tiên
 Mới: Máy tự đếm những đơn đặt hộp Tết đầu tiên và ghi Tặng khăn bandana vào ghi chú đơn. Đủ 150 đơn hoặc hết hạn thì web tự bỏ câu nhắc quà. | Hộp quà Tết trên web: tên hộp và quà cho đơn đầu tiên
 Sửa: Hộp Tết trên web tên là Hộp bánh dứa Tết 2027 "Eau de Mùi", dòng lịch nhận ghi đúng tên hộp, không còn ghi Panettone. | Hộp quà Tết trên web: tên hộp và quà cho đơn đầu tiên

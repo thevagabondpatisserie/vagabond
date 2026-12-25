@@ -259,7 +259,7 @@ def mua_noel():
 
 
 def mua_tet():
-	"""v1042: mùa Tết GIẢ, hộp quà mượn lịch nhận của loại Panettone. Gọi hang_theo_mua?vgb_mua=tet."""
+	"""v1043: mùa Tết GIẢ, hộp quà mượn lịch nhận của loại Panettone. Gọi hang_theo_mua?vgb_mua=tet."""
 	d = mua_noel()
 	from vagabond import mua_vu_web
 	mon = [{'ma': 'TETHOP01', 'ten': 'Hộp Tết Thử', 'gia': 820000, 'con': 40, 'het': 0, 'anh': d['mon'][0]['anh'], 'la_hop': 0, 'ruot': '',

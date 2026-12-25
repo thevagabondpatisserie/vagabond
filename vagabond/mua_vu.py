@@ -1302,7 +1302,7 @@ def _keo_that(doc, mua, c, k):
 	doc.flags.ignore_permissions = True
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
-	# v1042: chia suất quà cho các đơn đặt đầu tiên bằng chính danh sách đơn vừa kéo.
+	# v1043: chia suất quà cho các đơn đặt đầu tiên bằng chính danh sách đơn vừa kéo.
 	from vagabond import qua_don_dau
 
 	try:
@@ -2944,7 +2944,7 @@ def hang_theo_mua():
 		# Banh chi lam theo hop thi khong ban le, khong dua ra web.
 		if cint(d.khong_tran):
 			continue
-		# v1042: ma dong bo tu keo tu don cua mua truoc (banh Noel giao dau nam) thi khong len web.
+		# v1043: ma dong bo tu keo tu don cua mua truoc (banh Noel giao dau nam) thi khong len web.
 		if not mua_vu_web.co_ban_tren_web(d.as_dict(), d.ma_hang in la_hop, loai_theo_ma.get(d.ma_hang)):
 			continue
 		# Anh: tu #367 (25/09/2026) ho so mon ERP truoc de marketing tu tai

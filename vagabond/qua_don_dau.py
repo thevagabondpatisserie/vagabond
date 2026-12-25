@@ -1,4 +1,4 @@
-"""Quà cho những đơn đặt đầu tiên của một mùa (v1042, anh Việt 25/12/2026).
+"""Quà cho những đơn đặt đầu tiên của một mùa (v1043, anh Việt 25/12/2026).
 
 Marketing xin: "Đếm chung đơn web và Pancake theo giờ đặt, tính cả đơn đã có, bỏ đơn huỷ. Đơn nào trong
 150 thì tự ghi chú Tặng khăn bandana để Sales và đóng gói thấy. Đủ 150 hoặc hết hạn thì web tự ẩn phần quà."

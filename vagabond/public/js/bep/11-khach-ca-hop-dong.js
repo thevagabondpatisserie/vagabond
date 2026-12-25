@@ -3529,7 +3529,7 @@ function mvChuMoc(d) {
     (d.dong_bo_luc ? ' · đồng bộ ' + h(String(d.dong_bo_luc).slice(11, 16)) : '') + mvChuQua(d.qua);
 }
 
-/* v1042: suất quà cho đơn đặt đầu tiên của mùa, máy đếm (vagabond/qua_don_dau.py). */
+/* v1043: suất quà cho đơn đặt đầu tiên của mùa, máy đếm (vagabond/qua_don_dau.py). */
 function mvChuQua(q) {
   if (!q) return '';
   return '<div id="mvQua" style="margin-top:6px;font-size:13px;color:' + (q.con ? '#067a5f' : '#667085') + '">🎁 Tặng ' + h(q.ten) + ': ' +

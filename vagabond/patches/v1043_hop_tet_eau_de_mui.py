@@ -1,4 +1,4 @@
-"""v1042 (anh Việt 25/12/2026): tên hộp Tết trên web và quà cho 150 đơn đầu tiên.
+"""v1043 (anh Việt 25/12/2026): tên hộp Tết trên web và quà cho 150 đơn đầu tiên.
 
 Tên thẻ trên web đổi thành Hộp bánh dứa Tết 2027 "Eau de Mùi". Quà: khăn bandana cho 150 đơn đặt trước 30/12/2026,
 đúng câu Marketing đang đăng ở banner. Chỉ áp cho mùa đang bán có hộp này; ô nào người đã đổi thì giữ nguyên.
@@ -25,4 +25,4 @@ def ap(ma, qua):
 
 
 def execute():
-	print("v1042_hop_tet_eau_de_mui: %s" % ap(MA, QUA))
+	print("v1043_hop_tet_eau_de_mui: %s" % ap(MA, QUA))

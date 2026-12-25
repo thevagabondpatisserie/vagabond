@@ -33,7 +33,7 @@ class VagabondMuaVu(Document):
 
 		giu_du_ban(self)
 
-		# v1042: khai quà thiếu thì báo ngay lúc sửa; lượt đồng bộ tự lưu không bị chặn vì ô cũ.
+		# v1043: khai quà thiếu thì báo ngay lúc sửa; lượt đồng bộ tự lưu không bị chặn vì ô cũ.
 		if any(self.has_value_changed(o) for o in ("qua_ten", "qua_ma_hang", "qua_so_don")):
 			import frappe
 

@@ -156,7 +156,7 @@ export function taoKho(moiTruong) {
     const l = T.lechNgay(homNayIso(), S.MUA.den_ngay);
     return Math.max(SO_NGAY_RAIL, Math.min(SO_NGAY_MUA_TOI_DA, (l === null ? 0 : l) + 1));
   }
-  /* v1042: tên khách đọc của một loại do máy chủ trả (mua_vu_web.ten_loai_mua): hộp Tết mượn
+  /* v1043: tên khách đọc của một loại do máy chủ trả (mua_vu_web.ten_loai_mua): hộp Tết mượn
      lịch nhận của loại Panettone nhưng phải được gọi đúng tên. */
   const tenLoaiMua = l => (S.MUA.ten_loai || {})[l] || (l === 'panettone' ? 'Panettone' : 'Bûche');
   /* Chữ đã xuất bản ở Biên tập web từ mùa Giáng sinh vẫn gọi tên mùa cũ. */
@@ -1839,7 +1839,7 @@ export function taoKho(moiTruong) {
   const coMua = computed(() => !!(S.MUA.co && nhomMua.value.length));
   const timMonMua = ma => (S.MUA.mon || []).find(x => x.ma === ma) || null;
   /* Tìm thẻ theo khoá đường dẫn; link cũ mang mã hàng thì mở thẻ chứa mã đó. */
-  /* v1042: thẻ đổi tên thì khoá đổi theo, link cũ ở banner và bài đăng vẫn phải mở đúng thẻ. Cùng luật với
+  /* v1043: thẻ đổi tên thì khoá đổi theo, link cũ ở banner và bài đăng vẫn phải mở đúng thẻ. Cùng luật với
      mua_vu_web.khoa_con_dung. */
   const nhomKhoaCu = k => {
     if (!String(k || '').includes('-')) return null;

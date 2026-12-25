@@ -1726,7 +1726,7 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     assert.equal(await p.locator('#muaNgung').count(),0,'và không có câu ngưng nhận');
     assert.deepEqual(loi,[]); await dongCa(p,c);
   });
-  await test('T1042 hộp Tết mượn lịch Panettone: dòng lịch, bảng chi tiết và câu nhắc trong giỏ gọi đúng tên hộp, không có chữ Panettone hay Giáng sinh', async()=>{
+  await test('T1043 hộp Tết mượn lịch Panettone: dòng lịch, bảng chi tiết và câu nhắc trong giỏ gọi đúng tên hộp, không có chữ Panettone hay Giáng sinh', async()=>{
     const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh'});
     await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
     await c.route('**/api/method/vagabond.mua_vu.hang_theo_mua*',r=>r.continue({url:r.request().url().split('?')[0]+'?vgb_mua=tet'}));

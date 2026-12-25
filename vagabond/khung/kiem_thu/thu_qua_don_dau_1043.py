@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""v1042 (anh Việt 25/12/2026): quà cho những đơn đặt đầu tiên của mùa.
+"""v1043 (anh Việt 25/12/2026): quà cho những đơn đặt đầu tiên của mùa.
 
 Ca chốt: chia đúng số suất theo giờ đặt, chung đơn web và đơn Sales, có tính đơn cũ, bỏ đơn huỷ; đơn đã giữ suất
 không bị đơn sớm hơn vào sau đẩy ra; ghi chú thêm đúng một lần và không mất chữ Sales đã gõ; web chỉ bỏ câu
-nhắc quà. Phần chạm hệ thật ở kiem_that/thu_qua_don_dau_1042.py. Dữ liệu GIẢ."""
+nhắc quà. Phần chạm hệ thật ở kiem_that/thu_qua_don_dau_1043.py. Dữ liệu GIẢ."""
 import types
 from unittest.mock import patch
 
@@ -28,7 +28,7 @@ def _moi(kq):
 	return [p for p, _luc in kq["moi"]]
 
 
-@ca("v1042 chia suất: xếp theo giờ đặt, đơn thứ 151 không được, đơn huỷ, đơn xoá và đơn không có hộp không tính; hơn 100 đơn vẫn đủ")
+@ca("v1043 chia suất: xếp theo giờ đặt, đơn thứ 151 không được, đơn huỷ, đơn xoá và đơn không có hộp không tính; hơn 100 đơn vẫn đủ")
 def _():
 	dons = [_don("D%03d" % i, MOC - 100000 + i) for i in range(160)][::-1]
 	dons += [_don("HUY", MOC - 200000, 6), _don("XOA", MOC - 200000, 7), _don("KHAC", MOC - 200000, hang="BASS-THU-2"), _don("KHONG", MOC - 200000, sl=0)]
@@ -37,7 +37,7 @@ def _():
 	la("đơn mới chưa xác nhận vẫn tính", _moi(q.chon([_don("A", MOC - 5, 0)], set(), MA, 150, MOC)), ["A"])
 
 
-@ca("v1042 hạn đặt: 23:59:59 ngày 29/12 được, 00:00 ngày 30/12 thì không; giờ đặt không đọc được thì không hứa quà; để trống hạn là không hạn")
+@ca("v1043 hạn đặt: 23:59:59 ngày 29/12 được, 00:00 ngày 30/12 thì không; giờ đặt không đọc được thì không hứa quà; để trống hạn là không hạn")
 def _():
 	la("mốc hạn đúng nửa đêm giờ Việt Nam", q.unix_tu_iso("2026-12-29T17:00:00"), MOC)
 	dons = [_don("KIP", "2026-12-29T16:59:59"), _don("TRE", "2026-12-29T17:00:00"), _don("HONG", "")]
@@ -45,14 +45,14 @@ def _():
 	la("không hạn", _moi(q.chon(dons, set(), MA, 150, None)), ["KIP", "TRE"])
 
 
-@ca("v1042 đơn web tính giờ khách bấm gửi, một đơn không đếm hai lần")
+@ca("v1043 đơn web tính giờ khách bấm gửi, một đơn không đếm hai lần")
 def _():
 	dons = [_don("SALES", MOC - 50), _don("WEB", MOC - 10), _don("WEB", MOC - 10)]
 	la("web gửi trước", _moi(q.chon(dons, set(), MA, 1, MOC, {"WEB": MOC - 60})), ["WEB"])
 	la("đủ hai đơn", _moi(q.chon(dons, set(), MA, 5, MOC, {"WEB": MOC - 60})), ["WEB", "SALES"])
 
 
-@ca("v1042 giữ suất: đơn đã được tặng không bị đẩy ra; huỷ đơn hoặc bỏ hộp thì suất sang đơn đang chờ; đơn vắng mặt chưa bị trả suất; chạy lại không đổi gì")
+@ca("v1043 giữ suất: đơn đã được tặng không bị đẩy ra; huỷ đơn hoặc bỏ hộp thì suất sang đơn đang chờ; đơn vắng mặt chưa bị trả suất; chạy lại không đổi gì")
 def _():
 	dons = [_don("CU", MOC - 90), _don("GIU", MOC - 50), _don("CHO", MOC - 40)]
 	kq = q.chon(dons, {"GIU"}, MA, 1, MOC)
@@ -68,7 +68,7 @@ def _():
 	la("đã tặng nhiều hơn số khai, còn nhiều đơn chờ", _moi(q.chon(dons + [_don("C%d" % i, MOC - 9) for i in range(4)], {"CU", "GIU", "CHO"}, MA, 1, MOC)), [])
 
 
-@ca("v1042 dòng ghi chú: thêm một lần, giữ chữ Sales, câu Sales gõ tay thì không thêm; gỡ chỉ gỡ dòng máy viết")
+@ca("v1043 dòng ghi chú: thêm một lần, giữ chữ Sales, câu Sales gõ tay thì không thêm; gỡ chỉ gỡ dòng máy viết")
 def _():
 	d = q.dong_ghi(" khăn  bandana ")
 	la("câu", d, "Tặng khăn bandana")
@@ -96,7 +96,7 @@ def _chay(don, tt=q.GIU, gc=q.CHO_GHI):
 	return viet, tra, d.ghi_chu
 
 
-@ca("v1042 viết lên đơn: hai ô ghi chú, đọc bản mới nhất; đã có thì không gọi ghi; đơn đã giao để yên; đơn vừa huỷ thì trả suất chứ không ghi")
+@ca("v1043 viết lên đơn: hai ô ghi chú, đọc bản mới nhất; đã có thì không gọi ghi; đơn đã giao để yên; đơn vừa huỷ thì trả suất chứ không ghi")
 def _():
 	o = dict(_don("P", 1), note="Sales vừa gõ", note_print="")
 	la("ghi đủ hai ô", _chay(o), ([{"note": "Sales vừa gõ\nTặng khăn bandana", "note_print": "Tặng khăn bandana"}], [], q.DA_GHI))
@@ -108,7 +108,7 @@ def _():
 	la("gỡ", _chay(dict(co, note="A\nTặng khăn bandana"), q.TRA, q.CHO_GO), ([{"note": "A", "note_print": ""}], [], q.DA_GO))
 
 
-@ca("v1042 web: còn suất và còn hạn thì giữ câu quà; đủ suất hoặc hết hạn thì bỏ đúng câu đó, khối khác nguyên vẹn; khối chỉ nói về quà thì ẩn")
+@ca("v1043 web: còn suất và còn hạn thì giữ câu quà; đủ suất hoặc hết hạn thì bỏ đúng câu đó, khối khác nguyên vẹn; khối chỉ nói về quà thì ẩn")
 def _():
 	la("còn", (q.con_qua(150, 149, MOC, MOC - 1), q.con_qua(150, 150, MOC, MOC - 1), q.con_qua(150, 0, MOC, MOC), q.con_qua(150, 0, None, MOC)), (True, False, False, True))
 	bn = {"id": "a", "loai": "thong_bao", "nhan": "Tết", "tieu_de": "Hộp Thử", "noi_dung": "Tặng khăn bandana cho 150 đơn đặt hàng đầu tiên trước 30/12/2026", "lien_ket": "#/x"}
@@ -121,7 +121,7 @@ def _():
 	la("tiêu đề chỉ là quà", q.bo_qua_het([dict(bn, tieu_de="Tặng khăn bandana")], ["khăn bandana"]), [])
 
 
-@ca("v1042 khai quà: thiếu mã, mã ngoài mùa, số đơn 0 đều báo; bỏ tên quà là ngừng tặng")
+@ca("v1043 khai quà: thiếu mã, mã ngoài mùa, số đơn 0 đều báo; bỏ tên quà là ngừng tặng")
 def _():
 	la("đủ", q.loi_khai("khăn", MA, 150, [MA]), "")
 	la("không khai", q.loi_khai(" ", "", 0, []), "")
@@ -130,7 +130,7 @@ def _():
 	dung("số 0", "lớn hơn 0" in q.loi_khai("khăn", MA, 0, [MA]))
 
 
-@ca("v1042 đổi tên thẻ: link cũ /in-season/eau-de-mui vẫn mở đúng hộp ở trang in sẵn và trang Google; link mơ hồ thì không đoán")
+@ca("v1043 đổi tên thẻ: link cũ /in-season/eau-de-mui vẫn mở đúng hộp ở trang in sẵn và trang Google; link mơ hồ thì không đoán")
 def _():
 	moi = w.duong_dan_nhom('Hộp bánh dứa Tết 2027 "Eau de Mùi"')
 	la("khoá mới", moi, "hop-banh-dua-tet-2027-eau-de-mui")
