@@ -295,6 +295,10 @@ def _ke_toan_chon_tk():
 	kt, sales = nguoi("Accounts User"), nguoi("Sales User")
 	with singles_rieng("Vagabond Settings"), patch.object(dss, "nhan_tai_khoan", lambda: ({}, list(chip), [])):
 		try:
+			# Cài đặt riêng của ca khởi đầu trống; điền toạ độ bếp giả để validate thật của Cài đặt cho lưu.
+			for o, v in (("kitchen_lat", 10), ("kitchen_lng", 106)):
+				frappe.db.set_single_value("Vagabond Settings", o, v)
+			frappe.clear_document_cache("Vagabond Settings", "Vagabond Settings")
 			frappe.set_user(kt)
 			dung("kế toán không có quyền ghi Cài đặt", not frappe.has_permission("Vagabond Settings", "write"))
 			la("danh sách chỉ có TK cá nhân đã nối SePay", [t["ma"] for t in hc.cac_tk_gd()], [b.name])
@@ -304,5 +308,7 @@ def _ke_toan_chon_tk():
 			frappe.set_user(sales)
 			_chan("Sales", lambda: hc.luu_tk_gd(b.name), "Chỉ kế toán")
 			la("bị chặn thì ô giữ nguyên", hc._tk_gd(), {b.name})
+			la("chỉ đổi đúng một ô, toạ độ bếp giữ nguyên",
+				[flt(frappe.db.get_single_value("Vagabond Settings", o)) for o in ("kitchen_lat", "kitchen_lng")], [10.0, 106.0])
 		finally:
 			frappe.set_user(goc)
