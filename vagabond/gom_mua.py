@@ -120,6 +120,24 @@ def gom(dong_yc, ncc_cua, boi_canh=None, gia=None, anh=None, ten_ncc=None, thue=
 	return ra
 
 
+def doi_thue_theo_ngay(nhom, hom_nay, han):
+	"""v1054: mức thuế 8% của từng nhóm thành 10% khi đơn mua sẽ cần hàng sau hạn 8%. THUẦN.
+
+	Ngày tính giống ngày cần hàng mà `_lap_don` ghi lên đơn: ngày sớm nhất của
+	nhóm, không sớm hơn hôm nay. Nhờ vậy số thuế ước ở màn Gom khớp đơn lập ra."""
+	from vagabond.thue_ban_ra import doi_muc, het_8
+
+	for g in nhom:
+		ngay = [str(p["ngay"])[:10] for m in g["mon"] for p in m["phieu"] if p.get("ngay")]
+		doi = het_8(max(min(ngay), str(hom_nay)[:10]) if ngay else hom_nay, han)
+		if not doi:
+			continue
+		for m in g["mon"]:
+			m["thue"] = doi_muc(m.get("thue"), True)
+		g["tien_thue"] = round(sum(m["mua"] * m["gia"] * flt(m.get("thue")) / 100 for m in g["mon"]))
+	return nhom
+
+
 def doc_dong_chot(dong):
 	"""Danh sách {ma, sl} gửi lên -> {ma: số mua}. Số âm, chữ hỏng bị từ chối. THUẦN."""
 	if isinstance(dong, str):
@@ -397,6 +415,9 @@ def ds():
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "gom_mua: thuế của món")
 	nhom = gom(dong, ncc, bc, gia, anh, ten, thue)
+	from vagabond.thue_ban_ra import han_8
+
+	doi_thue_theo_ngay(nhom, nowdate(), han_8())
 	# v930: món còn đơn cũ quá hẹn chưa giao thì hiện ngay trên thẻ món, kèm hai nút
 	# Huỷ phần chưa giao, Hẹn lại ngày giao. Chỉ nhắc, vẫn chốt được (anh Việt 21/12 tối).
 	try:
