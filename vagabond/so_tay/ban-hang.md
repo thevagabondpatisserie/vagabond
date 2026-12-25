@@ -1020,7 +1020,7 @@ Từ khoá: báo giá, quotation, quote, chào giá, báo giá B2B, báo giá s�
 5. Bấm [[Xem trước]] kiểm, rồi [[Lưu và xuất PDF]].
 6. Gửi khách: ở [[Việc với báo giá]] chọn [[Gửi email cho khách kèm PDF]].
 7. Khách xin sửa sau khi đã gửi: bấm [[Tạo phiên bản kế tiếp]], ghi lý do. Bản khách đang cầm giữ nguyên.
-8. Khách duyệt: chọn [[Chốt thành hợp đồng]]. Ngày sự kiện điền sẵn từ ngày giao, dưới ô có mức thuế và giá trị hợp đồng.
+8. Khách duyệt: chọn [[Chốt thành hợp đồng]].
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -1032,10 +1032,24 @@ Từ khoá: báo giá, quotation, quote, chào giá, báo giá B2B, báo giá s�
 **Lưu ý**
 - Chỉ xoá được tờ còn Nháp.
 - Giá, chiết khấu, điều khoản cọc: việc này do giám đốc quyết.
-- Giao từ 01/01/2027 là 10%, tới hết 31/12/2026 là 8%. Dời ngày giao thì máy đổi lại. Dòng tự chọn 0% hay 10% giữ nguyên.
+
+## Báo giá, hợp đồng: máy tự tính thuế 8% hay 10% theo ngày giao bánh
+Từ khoá: thuế báo giá, VAT báo giá, thuế hợp đồng, ngày giao bánh, 8%, 10%, tiệc năm sau, giao năm 2027
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Hợp đồng (/hop-dong), mục [[Báo giá khách doanh nghiệp]] | [[Ngày giao bánh]] |
+
+**Các bước**
+1. Trong báo giá, chọn [[Ngày giao bánh]]. Giao tới hết 31/12/2026 là 8%, từ 01/01/2027 là 10%. Dời ngày thì máy đổi lại.
+2. Khách duyệt, bấm [[Chốt thành hợp đồng]]: ngày sự kiện điền sẵn từ ngày giao, dưới ô có mức thuế và giá trị hợp đồng.
+
+**Lưu ý**
 - Đơn giá đã gồm VAT: khách trả đúng số cũ. Đơn giá chưa gồm VAT: tổng tăng theo thuế mới, báo khách trước khi ký.
+- Dòng tự chọn 0% hay 10% giữ nguyên.
 - Chưa chọn ngày giao thì máy tạm tính theo hôm nay và nhắc ngay dưới ô.
 - Một báo giá chỉ có một ngày giao. Giao nhiều đợt, đợt trước và đợt sau 01/01/2027, thì lập hai báo giá.
+- Hợp đồng đang thương thảo dời ngày qua 01/01/2027: máy nói tổng mới, Sales tự sửa giá trị nếu khách đồng ý.
 
 ## Hợp đồng đã ký và đơn tiệc
 Từ khoá: hợp đồng, contract, event, catering, teabreak, tiệc, đơn tiệc, B2B sỉ, bánh thiết kế, gắn hoá đơn, theo dõi tiền về, người ký, bản scan, xuất nguyên liệu tiệc
