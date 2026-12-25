@@ -559,7 +559,7 @@ async function scrRecvDoc(name) {
          giữ nguyên cách cũ. */
       var tran = po ? Math.min(tren, po.con) : tren;
       return {
-        row: r.name, pr: docs[r.__pi].name, pi: r.__pi, code: r.item_code, nm: r.item_name || r.item_code,
+        row: r.name, pr: docs[r.__pi].name, pi: r.__pi, code: r.item_code, nm: r.item_name || r.item_code, hang: r.vgb_hang_mua || '',
         uom: r.uom || r.stock_uom || '', wh: r.warehouse, ord: tran,
         giao: shortDep(r.vgb_giao_cho || ''), dan: r.vgb_dan_ncc || '',
         tren: tren, po: po, coDon: r.purchase_order_item ? 1 : 0, hc: hcan[r.item_code] || 0,

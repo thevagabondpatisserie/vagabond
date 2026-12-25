@@ -43,6 +43,7 @@ var SS = { dong: [{ idx: 1, item_code: 'HOP1', item_name: 'Hộp bánh 20 cm', s
   ton_hd: 500, ton_pnk: 500, gia_kho_hd: 1000, gia_kho_pnk: 1000, lech_dvt: 0, khac_ten_dvt: 0, co_phieu: 1, hs_pnk: 1, lech_sl: 0, lech_gia: 0, da_noi: '' }], thua: [], tien_hd: 500000, tien_hd_sau: 500000, tien_pnk: 500000, tien_pnk_goc: 500000,
   lech_tien: 0, khop: 1, so_lech_dvt: 0, so_noi_cu: 0, hd_da_dung: [], vuot_lech_gia_duoc: 1, nguong_lech: 1000 };
 var XEM_THIEU = Object.assign({}, XEM, { goi_y: [XEM.goi_y[2]], may_chon: ['PNK-MAU-0010'], may_chon_kieu: 'thieu' });
+var SS_THIEU = Object.assign({}, SS, { khop: 0, tien_pnk: 200000, tien_pnk_goc: 200000, lech_tien: 300000, dong: [Object.assign({}, SS.dong[0], { sl_pnk: 200, sl_pnk_nhan: 200, ton_pnk: 200, lech_sl: 300 })] });
 var DCM = { 'vagabond.doi_chieu_mua.xem': { message: XEM }, 'vagabond.doi_chieu_mua.so_sanh': { message: SS } };
 /* Mở thẳng bằng địa chỉ như bấm từ tin Zalo. */
 async function moLink(t, duong, cho) { await t.goto(new URL(t.url()).origin + duong); await t.waitForSelector(cho, { timeout: 15000 }); await t.waitForTimeout(600); }
@@ -56,5 +57,5 @@ module.exports = [
   { ten: 'dmh-du', cho: '.gwrap', du_lieu: MUA, mo: function (t) { return moLink(t, '/don-mua-hang?mo=DMH-MAU-0008', '[data-gduok]'); } },
   { ten: 'dmh-tra', cho: '.gwrap', du_lieu: MUA, mo: async function (t) { await moLink(t, '/don-mua-hang?mo=DMH-MAU-0008', '[data-gdutra]'); await t.click('[data-gdutra]'); await t.waitForSelector('[data-ly]'); await t.waitForTimeout(400); } },
   { ten: 'dcm-ghep', cho: '.gwrap', du_lieu: DCM, mo: function (t) { return moLink(t, '/doi-chieu-mua?mo=HDM-MAU-0003', '[data-dcmp]'); } },
-  { ten: 'dcm-thieu', cho: '.gwrap', du_lieu: Object.assign({}, DCM, { 'vagabond.doi_chieu_mua.xem': { message: XEM_THIEU } }), mo: function (t) { return moLink(t, '/doi-chieu-mua?mo=HDM-MAU-0003', '[data-dcmp]'); } }
+  { ten: 'dcm-thieu', cho: '.gwrap', du_lieu: Object.assign({}, DCM, { 'vagabond.doi_chieu_mua.xem': { message: XEM_THIEU }, 'vagabond.doi_chieu_mua.so_sanh': { message: SS_THIEU } }), mo: function (t) { return moLink(t, '/doi-chieu-mua?mo=HDM-MAU-0003', '[data-dcmp]'); } }
 ];

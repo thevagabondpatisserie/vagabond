@@ -59,6 +59,11 @@ def _nham_chuyen():
 	la("hai phiếu cùng ngày", r["chac"], 0)
 	# Quá nhiều phiếu, chưa xét hết thì không được nói chắc.
 	nhieu = [_p("P%02d" % i, "2026-12-01", X=1 if i else 10) for i in range(30)]
+	# Codex #1029: bộ đúng gồm 7 đợt, vượt giới hạn số đợt thử, thì phiếu cũ cùng số không phải cách duy nhất.
+	bay = [_p("CU", "2026-12-01", X=7)] + [_p("D%d" % i, NGAY, X=1) for i in range(7)]
+	la("bảy đợt nhỏ và một phiếu cũ cùng số", cp.chon_to_hop({"X": 7}, bay, NGAY)["chac"], 0)
+	sau = [_p("D%d" % i, NGAY, X=1) for i in range(6)] + [_p("LON", NGAY, X=50)]
+	la("đúng sáu đợt vẫn chắc", cp.chon_to_hop({"X": 6}, sau, NGAY)["chac"], 1)
 	la("chưa xét hết", cp.chon_to_hop({"X": 10}, nhieu, NGAY)["chac"], 0)
 
 
@@ -93,6 +98,11 @@ def _doc():
 	la("không ghi đơn vị thì không điền", pg.ghep(MON, {"dong": [{"stt": 1, "sl": 2, "dvt": ""}]})["dong"]["r1"]["dien"], 0)
 	la("số không rõ thì bỏ cả món", pg.ghep(MON, {"dong": [{"stt": 1, "sl": None, "dvt": "kg"}, {"stt": 1, "sl": 5, "dvt": "kg"}]})["dong"], {})
 	la("số 0 là số đọc được", pg.ghep(MON, {"dong": [{"stt": 1, "sl": 0, "dvt": "kg"}]})["dong"]["r1"]["sl"], 0.0)
+	# Codex #1029: một mã hai hãng là hai dòng khác nhau, máy đọc đúng dòng nào thì giữ dòng đó.
+	hai = [{"khoa": k, "ma": "BO", "ten": "Bơ giả", "hang": h, "dvt": "Kg", "con": 10, "can": 0} for k, h in (("a", "Hãng A"), ("b", "Hãng B"))]
+	la("hai hãng không đổ lẫn", pg.ghep(hai, {"dong": [{"stt": 2, "sl": 10, "dvt": "kg"}]})["dong"], {"b": {"sl": 10.0, "dvt": "Kg", "dien": 1}})
+	la("một mã hai đơn vị không đổ lẫn", list(pg.ghep([dict(hai[0], hang=""), dict(hai[1], hang="", dvt="Thùng")],
+		{"dong": [{"stt": 1, "sl": 10, "dvt": "kg"}]})["dong"]), ["a"])
 	la("câu trả lời hỏng", pg.ghep(MON, None), {"dong": {}, "la": []})
 	la("hàng cân", pg.ghep(MON, {"dong": [{"stt": 4, "sl": 3.2, "dvt": "kg"}]})["dong"]["r4"]["dien"], 0)
 	la("số có dấu ngăn nghìn mơ hồ", [pg._so(x) for x in ("1.500 kg", "-3", True, float("nan"), "12,5")], [None, None, None, None, 12.5])
@@ -127,6 +137,7 @@ def _man():
 	dung("sau khi ghi có câu để riêng phần dư", "Để riêng phần dư" in k["nhap"]["bao"])
 	la("đọc phiếu giao: món đã đếm giữ nguyên, món chưa đếm được điền, không đánh dấu đã đếm",
 		k["nhap"]["doc"], [[15, 1], [6, 0]])
+	la("gửi kèm tên hàng theo hãng của phiếu nhập", k["nhap"]["hang_gui"], ["Hãng giả BOT", "Hãng giả DUONG"])
 	la("gửi AI chỉ dòng đang nhận", k["nhap"]["mon_gui"], ["PNK-GIA-A-R1", "PNK-GIA-A-R2"])
 	la("dòng không có đơn mua vẫn dừng ở số trên phiếu", k["khong_don"], 10)
 	la("bốn mức câu dư", k["cau"], ["", "trong mức", "quá mức", "Dư ít"])

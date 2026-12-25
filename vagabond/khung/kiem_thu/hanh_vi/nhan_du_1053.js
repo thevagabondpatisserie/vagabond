@@ -64,7 +64,7 @@ function appMoi(may, ls0) {
 const P = x => JSON.parse(JSON.stringify(x === undefined ? null : x));
 function phieu(ten, don) {
   return { doctype: 'Purchase Receipt', name: ten, docstatus: 0, supplier: 'NCC-GIA', supplier_name: 'Nhà cung cấp Giả', posting_date: '2026-12-25', modified: '2026-12-25 08:00:00',
-    items: [['BOT', 10], ['DUONG', 5]].map((d, i) => ({ name: ten + '-R' + (i + 1), item_code: d[0], item_name: 'Món ' + d[0], qty: d[1], uom: 'Kg', warehouse: 'Kho tổng - GIA', rate: 1000,
+    items: [['BOT', 10], ['DUONG', 5]].map((d, i) => ({ name: ten + '-R' + (i + 1), item_code: d[0], item_name: 'Món ' + d[0], qty: d[1], uom: 'Kg', warehouse: 'Kho tổng - GIA', rate: 1000, vgb_hang_mua: 'Hãng giả ' + d[0],
       purchase_order: don, purchase_order_item: don ? don + '-' + i : '' })) };
 }
 function don(duyet) {
@@ -99,7 +99,7 @@ async function caNhap() {
   a.chay('vxUpAnh = function () { return Promise.resolve("/files/pg-gia.jpg"); }');
   const f = a.tim('#rcvA3'); await f.onchange.call({ files: [{ name: 'pg.jpg' }] }); await nghi();
   ra.doc = P(a.chay('rcvD.lines.map(function (x) { return [x.got, x.ok ? 1 : 0]; })'));
-  const g0 = s.cuoi('vagabond.doc_phieu_giao.doc'); ra.mon_gui = JSON.parse(g0.mon).map(x => x.khoa);
+  const g0 = s.cuoi('vagabond.doc_phieu_giao.doc'); ra.mon_gui = JSON.parse(g0.mon).map(x => x.khoa); ra.hang_gui = JSON.parse(g0.mon).map(x => x.hang);
   /* Món đầu người đếm 15, phiếu giao ghi 12: giữ 15 của người. */
   a.chay('rcvD.lines[0].pg = 0');
   await a.bam('#rcvSub'); await nghi();

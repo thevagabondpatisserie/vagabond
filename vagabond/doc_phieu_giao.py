@@ -82,6 +82,10 @@ def chia_dong(mon, tong):
 	return ra
 
 
+def _khoa_mon(m):
+	return m["ma"], " ".join(str(m.get("hang") or "").lower().split()), _gon_dvt(m.get("dvt"))
+
+
 def ghep(mon, v):
 	"""Câu trả lời của AI thành số điền cho từng dòng chờ nhận. THUẦN.
 
@@ -101,12 +105,13 @@ def ghep(mon, v):
 			if ten:
 				la.append({"ten": ten, "sl": sl, "dvt": dvt})
 			continue
-		# Mọi dòng phiếu giao cùng trỏ về một món thì cộng lại (giao hai lô khác hạn).
-		k = mon[stt - 1]["ma"]
+		# Mọi dòng phiếu giao cùng trỏ về một món thì cộng lại (giao hai lô khác hạn). Một mã
+		# hai hãng, hay hai đơn vị, là hai mặt hàng riêng trên đơn: không đổ lẫn.
+		k = _khoa_mon(mon[stt - 1])
 		theo.setdefault(k, []).append((sl, dvt))
 	ra = {}
-	for ma, ds in theo.items():
-		cac = [m for m in mon if m["ma"] == ma]
+	for k, ds in theo.items():
+		cac = [m for m in mon if _khoa_mon(m) == k]
 		if any(sl is None for sl, _d in ds):
 			continue
 		cung = all(cung_dvt(d, m["dvt"]) for _s, d in ds for m in cac)

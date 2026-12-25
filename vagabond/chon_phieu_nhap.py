@@ -70,13 +70,16 @@ def ghep_dung(can, phieu, ngay):
 	hop.sort(key=lambda p: (cach_ngay(p["ngay"], ngay), p["name"]))
 	het = len(hop) <= PHIEU_THU_TOI_DA
 	hop = hop[:PHIEU_THU_TOI_DA]
-	ra, buoc = [], [0]
+	ra, buoc, cut = [], [0], [False]
 
 	def di(i, chon, co):
 		if chon and _khop_ma(can, co):
 			ra.append(list(chon))
 			return
 		if len(chon) >= DOT_TOI_DA:
+			# Còn phiếu ghép thêm được mà phải dừng: chưa loại trừ được cách ghép khác.
+			if any(all(flt(co.get(m)) + flt(v) <= flt(can.get(m)) + EPS for m, v in p["con"].items()) for p in hop[i:]):
+				cut[0] = True
 			return
 		for j in range(i, len(hop)):
 			buoc[0] += 1
@@ -94,7 +97,7 @@ def ghep_dung(can, phieu, ngay):
 
 	if can:
 		di(0, [], {})
-	return ra, het and buoc[0] <= BUOC_TOI_DA
+	return ra, het and not cut[0] and buoc[0] <= BUOC_TOI_DA
 
 
 def _xa_nhat(bo, ngay):

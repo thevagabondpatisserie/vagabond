@@ -14941,7 +14941,7 @@ async function scrRecvDoc(name) {
          giữ nguyên cách cũ. */
       var tran = po ? Math.min(tren, po.con) : tren;
       return {
-        row: r.name, pr: docs[r.__pi].name, pi: r.__pi, code: r.item_code, nm: r.item_name || r.item_code,
+        row: r.name, pr: docs[r.__pi].name, pi: r.__pi, code: r.item_code, nm: r.item_name || r.item_code, hang: r.vgb_hang_mua || '',
         uom: r.uom || r.stock_uom || '', wh: r.warehouse, ord: tran,
         giao: shortDep(r.vgb_giao_cho || ''), dan: r.vgb_dan_ncc || '',
         tren: tren, po: po, coDon: r.purchase_order_item ? 1 : 0, hc: hcan[r.item_code] || 0,
@@ -43213,7 +43213,7 @@ async function scrDcmXem(name) {
       'Thường là do hàng chưa được nhập kho, hoặc phiếu nhập còn đang nháp chưa ghi sổ.</div>';
   } else {
     var cauMay = dcmCauMayChon(kq);
-    if (cauMay) html += '<div style="font-size:13px;color:#166534;line-height:1.55;margin:0 4px 8px">' + cauMay + '</div>';
+    if (cauMay) html += '<div style="font-size:13px;color:' + (kq.may_noi || kq.may_chon_kieu === 'khop' ? '#166534' : '#92400e') + ';line-height:1.55;margin:0 4px 8px">' + cauMay + '</div>';
     /* Phiếu máy chọn và phiếu đang tích luôn hiện; phiếu khác quá nhiều thì gấp lại. */
     var hienPn = function (p, i) { return dcmMoHet || i < 6 || dcmPhieu.indexOf(p.name) >= 0; };
     var anPn = gy.filter(function (p, i) { return !hienPn(p, i); }).length;

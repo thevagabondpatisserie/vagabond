@@ -450,7 +450,7 @@ async function scrDcmXem(name) {
       'Thường là do hàng chưa được nhập kho, hoặc phiếu nhập còn đang nháp chưa ghi sổ.</div>';
   } else {
     var cauMay = dcmCauMayChon(kq);
-    if (cauMay) html += '<div style="font-size:13px;color:#166534;line-height:1.55;margin:0 4px 8px">' + cauMay + '</div>';
+    if (cauMay) html += '<div style="font-size:13px;color:' + (kq.may_noi || kq.may_chon_kieu === 'khop' ? '#166534' : '#92400e') + ';line-height:1.55;margin:0 4px 8px">' + cauMay + '</div>';
     /* Phiếu máy chọn và phiếu đang tích luôn hiện; phiếu khác quá nhiều thì gấp lại. */
     var hienPn = function (p, i) { return dcmMoHet || i < 6 || dcmPhieu.indexOf(p.name) >= 0; };
     var anPn = gy.filter(function (p, i) { return !hienPn(p, i); }).length;
