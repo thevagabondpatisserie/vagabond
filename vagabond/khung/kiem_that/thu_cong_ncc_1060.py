@@ -210,12 +210,24 @@ def _thanh_toan():
 	f = _luu(frappe.get_doc({"doctype": "File", "file_name": "UNC-1060.txt", "content": "UNC thu", "is_private": 1, "attached_to_doctype": "Payment Entry", "attached_to_name": pe.name}))
 	dung("có tệp uỷ nhiệm chi", f.name)
 	pe.submit()
+	# Hoá đơn 100 USD, công nợ theo dõi VND, đã trả một triệu: cả tổng, đã trả, còn lại đều phải là VND.
+	h3 = frappe.copy_doc(h1)
+	h3.update({"currency": "USD", "conversion_rate": 25000, "bill_no": "KT1060-USD-" + frappe.generate_hash(length=6), "payment_schedule": [], "disable_rounded_total": 1})
+	h3.items[0].update({"rate": 100, "price_list_rate": 100, "discount_percentage": 0, "discount_amount": 0})
+	_luu(h3).submit()
+	h3.reload()
+	la("nền ca: tờ USD, nợ ghi VND", (h3.currency, h3.party_account_currency, flt(h3.outstanding_amount)), ("USD", "VND", flt(h3.base_grand_total)))
+	pe3 = get_payment_entry("Purchase Invoice", h3.name, party_amount=1000000, bank_account=pe.paid_from)
+	pe3.reference_no, pe3.reference_date = "KT1060-USD", nowdate()
+	_luu(pe3).submit()
 	with _ngoai() as (thu, _tin):
 		k = _goi(cm.thanh_toan, ma=_dang_nhap(thu, e)[a])
 	_nho(a)
 	theo = {x["ma"]: x for x in k["ds"]}
 	la("hoá đơn trả một phần", (theo[h1.name]["tt"], theo[h1.name]["con"], [(x["tien"], x["loai"]) for x in theo[h1.name]["tra"]]), ("mot_phan", flt(h1.grand_total) - 3000000, [(3000000.0, "Thanh toán")]))
 	la("hoá đơn chưa trả", (theo[h2.name]["tt"], theo[h2.name]["tra"]), ("chua", []))
+	x = theo[h3.name]
+	la("hoá đơn ngoại tệ cùng một đơn vị", (x["tien_te"], x["tong"], x["con"], x["tt"], [(y["tien"], y["loai"]) for y in x["tra"]], x["goc"]), ("VND", flt(h3.base_grand_total), flt(h3.base_grand_total) - 1000000, "mot_phan", [(1000000.0, "Thanh toán")], [flt(h3.grand_total), "USD"]))
 	la("tổng còn phải trả đúng sổ cái", [(x["tien_te"], x["con"], x["khac"]) for x in k["tong"]], [("VND", _so_cai(a, h1.company), 0.0)])
 
 

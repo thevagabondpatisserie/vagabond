@@ -186,6 +186,24 @@ def _quyen_vao():
 		la("so đủ cả hai khoá", [cn._duoc_vao("duyet@example.com", c(*x)) for x in (("NCC-B", "CT1"), ("NCC-A", "CT1"), ("NCC-B", "CT2"))], [True, False, False])
 
 
+@ca("v1060 hoá đơn ngoại tệ, công nợ theo dõi bằng VND: tổng, còn nợ, trạng thái cùng một đơn vị, không sinh khoản điều chỉnh giả")
+def _ngoai_te():
+	_nap()
+	from vagabond import cong_ncc_muc as cm
+	goc = dict(supplier="A", company="CT1", docstatus=1, is_opening="No", posting_date="2026-12-01", is_return=0)
+	hd = [dict(goc, name="U1", bill_no="U1", currency="USD", grand_total=100, base_grand_total=2500000, outstanding_amount=2500000, credit_to="331"),
+		dict(goc, name="U2", bill_no="U2", currency="USD", grand_total=40, base_grand_total=1000000, outstanding_amount=400000, credit_to="331"),
+		dict(goc, name="U3", bill_no="U3", currency="USD", grand_total=10, base_grand_total=250000, outstanding_amount=10, credit_to="331U"),
+		dict(goc, name="V1", bill_no="V1", currency="VND", grand_total=1000.6, rounded_total=1001, outstanding_amount=1001, credit_to="331")]
+	fr = _kho_bang({"Purchase Invoice": hd, "Account": [dict(name="331", account_currency="VND"), dict(name="331U", account_currency="USD")]})
+	fr.db.sql = lambda *a, **k: []
+	so = {"A": [{"tien_te": "VND", "cuoi": 2901001}, {"tien_te": "USD", "cuoi": 10}]}
+	with mock.patch.object(cm, "frappe", fr), mock.patch.object(cm.dc, "doc_so", lambda *a: so), mock.patch.object(cm, "nowdate", lambda: "2026-12-25"), mock.patch.object(cm, "_cong", lambda ma: _Dong(ncc="A", cong_ty="CT1")):
+		k = cm.thanh_toan("p")
+	la("từng tờ", [(x["ma"], x["tong"], x["con"], x["tien_te"], x["tt"], x["goc"]) for x in k["ds"]], [("U1", 2500000, 2500000, "VND", "chua", [100, "USD"]), ("U2", 1000000, 400000, "VND", "mot_phan", [40, "USD"]), ("U3", 10, 10, "USD", "chua", None), ("V1", 1001, 1001, "VND", "chua", None)])
+	la("tổng khớp sổ, không có điều chỉnh giả", [(x["tien_te"], x["con"], x["hoa_don"], x["khac"]) for x in k["tong"]], [("VND", 2901001, 2901001, 0), ("USD", 10, 10, 0)])
+
+
 @ca("v1060 đơn mua, hoá đơn, tiền trả và kỳ đối chiếu chỉ lấy của đúng nhà cung cấp, đúng công ty; đơn nháp và phần giao dư không ra ngoài")
 def _loc():
 	_nap()

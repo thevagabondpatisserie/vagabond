@@ -17,6 +17,7 @@ from vagabond import doi_chieu_ncc as dc
 from vagabond import doi_chieu_ncc_thuan as t
 from vagabond import don_mua_cho, ncc_tra_loi
 from vagabond.cong_ncc import KHONG_THAY, LINK_SAI, _chu, _cong
+from vagabond.cong_no_ncc import tong_theo_so
 
 DT_QUA = "Vagabond Qua NCC"
 CTKM_NCC = "QUA-NCC-LAN-DAU"
@@ -150,19 +151,24 @@ def thanh_toan(ma=None):
 	if not c:
 		return LINK_SAI
 	hd = frappe.get_all("Purchase Invoice", filters={"supplier": c.ncc, "company": c.cong_ty, "docstatus": 1, "is_opening": ["!=", "Yes"]},
-		fields=["name", "bill_no", "bill_date", "posting_date", "grand_total", "outstanding_amount", "currency", "is_return"], order_by="posting_date desc, creation desc", limit_page_length=SO_HD)
+		fields=["name", "bill_no", "bill_date", "posting_date", "grand_total", "rounded_total", "base_grand_total", "base_rounded_total", "outstanding_amount", "currency", "credit_to", "is_return"], order_by="posting_date desc, creation desc", limit_page_length=SO_HD)
 	tra = m.gom_tra(frappe.db.sql("""select against_voucher_no hd, voucher_no ma, voucher_type loai_ct, min(posting_date) ngay, sum(amount_in_account_currency) tien from `tabPayment Ledger Entry`
 		where party_type='Supplier' and party=%s and company=%s and against_voucher_type='Purchase Invoice' and delinked=0 and voucher_no!=against_voucher_no
 		group by against_voucher_no, voucher_no, voucher_type""", (c.ncc, c.cong_ty), as_dict=True))
 	so = dc.doc_so(c.cong_ty, "%s-01-01" % nowdate()[:4], nowdate(), c.ncc).get(c.ncc) or []
+	# Còn nợ và từng lần trả ghi theo tiền tệ tài khoản công nợ, không phải tiền tệ hoá đơn: cả màn dùng một đơn vị đó.
+	tk = {a.name: a.account_currency for a in frappe.get_all("Account", filters={"name": ["in", list({h.credit_to for h in hd}) or [""]]}, fields=["name", "account_currency"], limit_page_length=0)}
 	con = {}
 	for h in hd:
-		con[h.currency] = round(con.get(h.currency, 0) + flt(h.outstanding_amount), 2)
+		h.account_currency = tk.get(h.credit_to) or "VND"
+		h.tong = flt(tong_theo_so(h))
+		con[h.account_currency] = round(con.get(h.account_currency, 0) + flt(h.outstanding_amount), 2)
 	tong = {k["tien_te"]: k["cuoi"] for k in so}
 	return {"ok": 1, "luc": str(now_datetime())[:16], "het": int(len(hd) < SO_HD),
 		"tong": [{"tien_te": k, "con": tong.get(k, 0), "hoa_don": con.get(k, 0), "khac": round(tong.get(k, 0) - con.get(k, 0), 2)} for k in sorted(set(tong) | set(con), key=lambda x: (x != "VND", x))],
-		"ds": [{"so_hd": h.bill_no or "", "ma": h.name, "ngay": str(h.bill_date or h.posting_date), "tong": flt(h.grand_total), "con": flt(h.outstanding_amount), "tien_te": h.currency, "tra_hang": cint(h.is_return),
-			"tt": m.tt_hd(h.grand_total, h.outstanding_amount), "tra": tra.get(h.name, [])} for h in hd]}
+		"ds": [{"so_hd": h.bill_no or "", "ma": h.name, "ngay": str(h.bill_date or h.posting_date), "tong": h.tong, "con": flt(h.outstanding_amount), "tien_te": h.account_currency,
+			"goc": [flt(h.grand_total), h.currency] if h.currency != h.account_currency else None, "tra_hang": cint(h.is_return),
+			"tt": m.tt_hd(h.tong, h.outstanding_amount), "tra": tra.get(h.name, [])} for h in hd]}
 
 
 # ------------------------------------------------------------- lịch nghỉ
