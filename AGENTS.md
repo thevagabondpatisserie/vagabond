@@ -53,6 +53,7 @@ grep APPVER vagabond/public/js/bep/12-van-don.js && tail -3 vagabond/patches.txt
 2. Đã có chỗ làm việc tương tự thì mở rộng chỗ đó, kể cả khi phải tách nó ra để mở được từ nơi khác. Khó tách không phải lý do để vẽ màn thứ hai.
 3. Thật sự cần cái mới thì hỏi anh Việt trước, bằng lời nghiệp vụ: chỗ gần nhất đang có, vì sao không mở rộng được, cách tối giản đề nghị. Chờ anh chọn rồi mới làm phần đó. Anh duyệt mục tiêu ("bỏ Pancake") không phải là duyệt màn mới.
 4. Bàn giao ghi dòng `Màn mới: không` hoặc `Màn mới: có <tên>, đã so với <màn gần nhất>, anh chọn ngày <ngày>`.
+5. Ghi ngay trên hàm màn: `Màn mới: đã so với scrGanNhat, anh Việt chọn dd/mm/yyyy`, hoặc `Màn con của scrCha: <việc>` khi màn chỉ mở ra từ một màn đang có. Thiếu thì chốt chặn C11 báo đỏ. Khai màn con để khỏi hỏi anh là lỗi loại 16.
 
 ## Nhớ lời anh Việt
 Anh chê hoặc chốt một luật dùng nhiều nơi thì ghi ngay trong lượt đó, không đợi anh nhắc lại:
@@ -93,7 +94,7 @@ PYTHONPATH=/tmp/chanreq sh kiem_truoc_deploy.sh
 - Chạy pyflakes trên tệp Python đã đụng.
 - Đột biến (cố tình làm hỏng chỗ vừa sửa để thử ca kiểm) chỉ bắt buộc với các việc rủi ro nêu trên; ghi đúng số bắt được. Việc khác: ca kiểm đỏ trên mã cũ, xanh trên mã mới là đủ.
 - Bench CI đỏ thì đọc đúng ca đỏ trước khi kết luận.
-- Chốt chặn tự động `cong_cu/chot_chan.py` chạy trong CI. Nó kiểm APPVER lùi, mất dòng patches.txt, em dash, dữ liệu thật và bí mật trên dòng thêm mới. Từ ngày `CHAN_TU` ghi trong tệp đó, lỗi làm đỏ CI; trước ngày đó chỉ cảnh báo.
+- Chốt chặn tự động `cong_cu/chot_chan.py` chạy trong CI. Nó kiểm APPVER lùi, mất dòng patches.txt, em dash, dữ liệu thật và bí mật trên dòng thêm mới. Từ 28/12/2026 chặn thêm ba điều anh đã nhắc nhiều lần: màn mới chưa khai (C11), chữ "anh chị" và "shipper" (C12), mời nhắn Zalo trong luồng đặt bánh (C13).
 
 ## Làm việc với bên rà
 - Gọi bằng comment trên đúng PR, không trong issue.

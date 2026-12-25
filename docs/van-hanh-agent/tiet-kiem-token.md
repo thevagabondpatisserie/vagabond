@@ -2,7 +2,8 @@
 
 Anh Việt yêu cầu tiếp thu cách phối hợp gọn giữa Codex và Claude. Áp dụng
 local, Cowork và cloud; ưu tiên hơn lời dặn cũ về đọc lại toàn bộ hoặc tag
-mọi comment. Codex vẫn code/tích hợp/phát hành, Claude review độc lập.
+mọi comment. Từ 15/10/2026 Claude viết code, Codex rà
+([luật gốc](/AGENTS.md)); đoạn dưới viết trước ngày đó, đọc hai vai đổi chỗ cho nhau.
 
 ## Đọc và kiểm đúng phần cần thiết
 
