@@ -1333,8 +1333,14 @@ var KB_LOC = (function () {
 		taiBTP();
 		/* Chi tai lai khi khong ai dang go. Truoc day vong nay chay vo dieu kien,
 		   ve lai luoi va xoa mat o input bep dang go do - mat so vua nhap. */
-		setInterval(function () { if (DANG_SUA === null) taiBTP(); }, 30000);
-		setInterval(function () { if (DANG_SUA === null) taiLai(); }, 10000);
+		/* v1047: tab đang ẩn (chuyển sang tab khác, thu nhỏ, tắt màn) thì ngừng hỏi máy chủ; mở lại thì
+		   tải ngay. Trước đây tab bỏ quên vẫn hỏi cả ngày, chiếm máy chủ của màn Tính tiền. */
+		function an() { return document.visibilityState === "hidden"; }
+		setInterval(function () { if (DANG_SUA === null && !an()) taiBTP(); }, 30000);
+		setInterval(function () { if (DANG_SUA === null && !an()) taiLai(); }, 10000);
+		document.addEventListener("visibilitychange", function () {
+			if (!an() && DANG_SUA === null) { taiBTP(); taiLai(); }
+		});
 		/* NANG TU 30 LEN 120 GIAY (26/08/2026).
 
 		   Moi lan dong bo la HAI luot keo don, moi luot den muoi trang. Ba
@@ -1346,7 +1352,7 @@ var KB_LOC = (function () {
 		   Them ky nghi: may chu vua bao bi tu choi thi khong goi nua cho het
 		   nghi, khong dap cua deu tay vao cai cua dang dong. */
 		setInterval(function () {
-			if (DANG_SUA !== null) return;
+			if (DANG_SUA !== null || an()) return;
 			if (NGHI_DEN && Date.now() < NGHI_DEN) return;
 			if (daQua(NGAY_CHON)) return;
 			API("dong_bo", { ngay: NGAY_CHON }).then(nhan).catch(function () {});

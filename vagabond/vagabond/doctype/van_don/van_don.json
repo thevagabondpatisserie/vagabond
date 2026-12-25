@@ -115,7 +115,8 @@
    "fieldtype": "Date",
    "in_standard_filter": 1,
    "label": "Ngay giao",
-   "reqd": 1
+   "reqd": 1,
+   "search_index": 1
   },
   {
    "fieldname": "gio_giao",
@@ -243,7 +244,8 @@
    "fieldname": "pancake_id",
    "fieldtype": "Data",
    "hidden": 1,
-   "label": "Pancake ID"
+   "label": "Pancake ID",
+   "search_index": 1
   },
   {
    "fieldname": "loi_don_erp",
@@ -483,7 +485,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-22 20:00:00.000000",
+ "modified": "2026-12-25 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Van Don",

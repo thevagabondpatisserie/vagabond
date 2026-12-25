@@ -20,7 +20,7 @@ S = "Vagabond Settings"
 
 def _nguoi(ten, vai):
 	m = frappe.generate_hash(length=8)
-	u = frappe.get_doc({"doctype": "User", "email": "kt967-%s@example.invalid" % m, "first_name": ten, "enabled": 1,
+	u = frappe.get_doc({"doctype": "User", "email": "kt967-%s@example.test" % m, "first_name": ten, "enabled": 1,
 		"send_welcome_email": 0, "roles": [{"role": vai}]}).insert(ignore_permissions=True)
 	_DA_TAO.append(("User", u.name))
 	z = frappe.get_doc({"doctype": zalo_tro_ly.NOI, "user": u.name, "chat_id": "kt967-" + m, "bot": "1", "bat": 1}).insert(ignore_permissions=True)

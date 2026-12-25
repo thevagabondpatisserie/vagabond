@@ -49,6 +49,7 @@ TRUONG_MOI = {
 		},
 		{
 			"fieldname": "vgb_ud_ban",
+			"ignore_xss_filter": 1,
 			"label": "Ưu đãi khách chọn tại bàn",
 			"fieldtype": "Small Text",
 			"insert_after": "vgb_giam_ud",

@@ -32,6 +32,7 @@ var ctx = {
     return tra instanceof Error ? Promise.reject(tra) : Promise.resolve(tra);
   }
 };
+ctx.vgbODangGo = function () { return null; }; ctx.vgbVeGiuO = function (g, html) { g.innerHTML = html; return false; };
 vm.createContext(ctx);
 vm.runInContext(src, ctx);
 

@@ -199,11 +199,12 @@ Từ khoá: food cost, prime cost, giá vốn trên doanh thu, hao hụt, hao h�
 | Ô | Cách tính |
 |---|---|
 | Food cost | Giá vốn chia doanh thu thuần |
-| Prime cost | Giá vốn cộng chi phí nhân viên, chia doanh thu thuần |
+| Prime cost | Giá vốn cộng chi phí nhân viên, chia doanh thu thuần. Gồm cả lương trả qua đơn vị thuê ngoài, tính vào đúng tháng lương ghi trên hoá đơn |
 | Xuất huỷ | Giá trị xuất huỷ chia doanh thu thuần |
 | Hao hụt kiểm kê | Hàng thiếu khi kiểm kê chia nguyên liệu đã dùng |
 
 **Lưu ý**
+- Prime cost ghi chưa có: tháng đó chưa có hoá đơn lương. Hoá đơn thường về đầu tháng sau.
 - Kho có chip Bất thường: tỉ lệ quá cao, thường là lần đếm đầu sau khi dựng kho. Kiểm lại phiếu kiểm kê.
 - Số còn tạm tính tới khi bếp ghi đủ lệnh, cân thật, kiểm kê đều. Bấm [[Mở Dữ liệu hao hụt]] xem còn thiếu gì.
 

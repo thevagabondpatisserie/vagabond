@@ -18,6 +18,37 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 Mới: Đơn mua cần hàng từ 01/01/2027 hệ thống tự tính thuế 10%, cần hàng tới hết 31/12/2026 giữ 8%. Phiếu nhập kho và số tạm tính ở Gom yêu cầu mua đổi cùng cách. | Thuế trên đơn mua khi 8% đổi thành 10%
 Việc Kế toán / Thu mua: Không sửa mẫu thuế của món, không tự sửa số thuế trên đơn. Hoá đơn mua vẫn ghi đúng số thuế trên hoá đơn của nhà cung cấp. | Thuế trên đơn mua khi 8% đổi thành 10%
 
+## v1052
+- Không đổi thao tác: chuẩn bị cho đợt cập nhật bản nền Frappe, ERPNext, nhận hàng, hoàn tất lệnh và mẫu tin Zalo chạy như cũ trên cả hai bản.
+
+## v1051
+- Không đổi thao tác: gõ tiếng Việt (telex) ở ô tìm không còn đứt chữ, bàn phím điện thoại không còn giật khi danh sách đang tải.
+
+## v1050
+- In giấy cho bếp
+Mới: Phiếu cân mẻ in sẵn có luôn số mẻ ra của công thức trong ô ★, nhìn là so được với số cân thật. | In giấy cho bếp
+Việc Bếp / Kho: Vẫn chỉ ghi số cân thật vào ô ★ như trước, không ghi thêm gì. | In giấy cho bếp
+
+## v1049
+- In giấy cho bếp
+Sửa: Giấy in cho bếp và màn Hướng dẫn chế biến ghi nguyên liệu đúng tên đang dùng trong danh mục, không còn in tên cũ của bán thành phẩm đã đổi tên. | In giấy cho bếp
+Việc Bếp / Kho: In lại tờ Hướng dẫn chế biến và phiếu cân mẻ, bỏ các tờ in trước bản này. | In giấy cho bếp
+
+## v1048
+- Không đổi thao tác: bấm Thêm món ở Tính tiền là bảng Chọn món mở ngay, không còn chờ máy chủ; số còn lại và combo tự hiện thêm sau giây lát. Ảnh món trong bảng dùng bản nhỏ máy tự làm mỗi 30 phút, món vừa đổi ảnh thì tạm hiện ảnh gốc. Tab Kiểm bánh đang ẩn thì ngừng hỏi máy chủ, mở lại là tải số mới. Gán người giao, Giao xong, Lưu chữ ký không còn phải chờ lượt kéo đơn 5 phút
+
+## v1047
+- Nối sao kê cho khoản hoàn cọc khách
+Mới: Kế toán chọn tài khoản cá nhân Giám đốc ngay trên Phiếu hoàn cọc, không cần vào Cài đặt. | Nối sao kê cho khoản hoàn cọc khách
+Việc Kế toán / Thu mua: Mở Phiếu hoàn cọc, bấm Nối sao kê, lần đầu chọn tài khoản cá nhân Giám đốc rồi chọn các lệnh đã chuyển. | Nối sao kê cho khoản hoàn cọc khách
+
+## v1046
+- Bốn số lãi trên Hôm nay của giám đốc
+- Chip trên Bốn số lãi nghĩa là gì
+- Xem food cost, prime cost và tỉ lệ hao hụt
+Mới: Hôm nay của giám đốc có Bốn số lãi: theo món, theo kênh, lương trên doanh thu, tiền đủ chi mấy tuần. Số chưa chắc ghi rõ thiếu gì. | Bốn số lãi trên Hôm nay của giám đốc
+Mới: Prime cost đã gồm lương trả qua đơn vị thuê ngoài, tính vào đúng tháng lương. Trước đây chi phí nhân viên ra 0. | Xem food cost, prime cost và tỉ lệ hao hụt
+
 ## v1045
 - Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
 Mới: Huỷ phần chưa giao của đơn mua thì chọn luôn được Mua lại phần thiếu, món vào ngay Gom yêu cầu mua, khỏi lập phiếu xin mới. | Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao

@@ -8,6 +8,7 @@ var LY = [
   { ma: 'tra_du', nhan: 'Đã trả đủ bằng đường khác', giai_thich: 'Khách hoặc công ty khách đã trả đủ đơn, hợp đồng vào tài khoản công ty, cọc thành tiền dư.' },
   { ma: 'khach_huy', nhan: 'Khách huỷ', giai_thich: 'Khách huỷ đặt, tiệm trả lại cọc.' },
   { ma: 'khac', nhan: 'Khác', giai_thich: 'Ghi rõ vì sao hoàn ở ô Diễn giải.' }];
+var TK = [{ ma: 'TK mẫu', nhan: 'MB · 0000', ten: 'Tài khoản cá nhân mẫu' }, { ma: 'TK mẫu 2', nhan: 'OCB · 1111', ten: 'Tài khoản tạm ứng mẫu' }];
 function phieu(tt) {
   return { name: 'HC-2026-00042', khach: 'KH-MAU', ten_khach: 'Công ty TNHH Mẫu', so_tien: 17760000, ly_do: 'tra_du',
     nhan_ly_do: 'Đã trả đủ bằng đường khác', dien_giai: '', trang_thai: tt,
@@ -15,7 +16,7 @@ function phieu(tt) {
     ten_tk: 'NGUYEN VAN MAU', noi_dung_ck: 'THE VAGABOND HOAN COC HC202600042', can_cu: 'Hợp đồng HĐ-2612-0014 đã thu đủ 30.551.000 đ',
     canh_bao: '', phieu_ghi_so: tt === 'Da ghi so' ? 'ACC-JV-2026-00999' : '', gd_ra: tt === 'Da ghi so' ? 'ACC-BTN-2026-00999' : '',
     ngay: '2026-12-16', ngay_ghi_so: tt === 'Da ghi so' ? '2026-12-16 15:47' : '', nguoi_gui: 'sales@mau.thu', ly_do_huy: '',
-    so_anh: 0, la_ke_toan: 1, sao_ke: [] };
+    so_anh: 0, la_ke_toan: 1, sao_ke: [], tk_gd: TK[0] };
 }
 function so(cho) {
   return { message: { khach: 'KH-MAU', ten: 'Công ty TNHH Mẫu', da_nap: 17760000, da_tru: 0, da_hoan: 0, con_chua_can: 17760000,
@@ -48,6 +49,7 @@ function du(cho, tt) {
     'vagabond.hoan_coc.chi_tiet': { message: phieu(tt || 'Cho chuyen') },
     'vagabond.hoan_coc.ung_vien_sao_ke': { message: { rows: LENH, so_tien: 17760000, chon_bo: 1, tong: 3, con_nua: 0,
       tai_khoan_sepay: [{ ma: 'TK mẫu', nhan: 'MB · cá nhân' }], chan_doan: { so_dong_quet: 3, so_ngay: 45 } } },
+    'vagabond.hoan_coc.cac_tk_gd': { message: TK },
     'vagabond.hoan_coc.cac_ngan_hang': { message: ['Ngân hàng Mẫu', 'Ngân hàng Thử'] },
   };
 }
@@ -81,5 +83,11 @@ module.exports = [
   m('hc-da-noi', Object.assign(du(true), { 'vagabond.hoan_coc.chi_tiet': { message: daNoi() } }), async function () {
     window.__hc('phieu', 'HC-2026-00042'); await new Promise(function (r) { setTimeout(r, 500); });
     document.getElementById('hcBoNoi').scrollIntoView({ block: 'end' });
+  }),
+  /* v1045: chưa chọn TK Giám đốc, kế toán chọn ngay trên phiếu. */
+  m('hc-chua-tk', Object.assign(du(true), { 'vagabond.hoan_coc.chi_tiet': { message: Object.assign(phieu('Da ghi so'), { tk_gd: null }) } }), function () { window.__hc('phieu', 'HC-2026-00042'); }),
+  m('hc-chon-tk', Object.assign(du(true), { 'vagabond.hoan_coc.chi_tiet': { message: Object.assign(phieu('Da ghi so'), { tk_gd: null }) } }), async function () {
+    window.__hc('phieu', 'HC-2026-00042'); await new Promise(function (r) { setTimeout(r, 500); });
+    document.getElementById('hcNoi').click();
   }),
 ];

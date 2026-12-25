@@ -126,8 +126,8 @@ def _nguoi(email, vai):
 
 @ca("818 Codex P1: Sales chỉ thấy cơ hội của mình; Sales khác không đọc được qua API chuẩn hay màn Hôm nay (hai tài khoản thật)")
 def _hai_sales():
-	a = _nguoi("kiem-818-sales-a@example.invalid", ["Sales User"])
-	b = _nguoi("kiem-818-sales-b@example.invalid", ["Sales User"])
+	a = _nguoi("kiem-818-sales-a@example.test", ["Sales User"])
+	b = _nguoi("kiem-818-sales-b@example.test", ["Sales User"])
 	ht = _ht(_khach())
 	gh = {"hoi_thoai": [ht], "form": [], "don_web": [], "co_hoi": None}
 	with patch.object(C, "_cai_dat", _cd):

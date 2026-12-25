@@ -4,7 +4,7 @@
  "module": "Vagabond",
  "engine": "InnoDB",
  "creation": "2026-11-04 12:00:00.000000",
- "modified": "2026-11-10 12:00:00.000000",
+ "modified": "2026-12-25 13:00:00.000000",
  "owner": "Administrator",
  "modified_by": "Administrator",
  "autoname": "format:TQ-{YY}{MM}{DD}-{####}",
@@ -81,6 +81,7 @@
   },
   {
    "fieldname": "mon",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "label": "Món (đã chuẩn hoá)",
    "read_only": 1
