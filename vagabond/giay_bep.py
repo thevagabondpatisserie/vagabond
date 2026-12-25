@@ -73,6 +73,12 @@ def _bom_dem_cai(cac_dong):
 	return ra
 
 
+def _phieu_btp(d):
+	"""Gói một bán thành phẩm {ma, ten, bom} cho html_can_me_in_san, kèm số một mẻ ra của công thức."""
+	b = frappe.get_doc("BOM", d["bom"])
+	return {"ma": d["ma"], "ten": d["ten"], "me": b.quantity, "dvt": b.uom, "dong": _dong_cua(b)}
+
+
 def _phieu_tp(d):
 	"""Gói một thành phẩm cho html_can_me_in_san, đã mở ruột bánh, bánh khuôn."""
 	b = frappe.get_doc("BOM", d["bom"])
@@ -89,8 +95,7 @@ def _cac_phieu(cac_ma, cau_chon_lai):
 	thieu = [m for m in cac_ma if m not in co and m not in tp]
 	if thieu:
 		frappe.throw("Không có công thức đang dùng cho: %s. %s" % (", ".join(thieu[:5]), cau_chon_lai))
-	return [_phieu_tp(tp[m]) if m not in co else
-		{"ma": m, "ten": co[m]["ten"], "dong": _dong_cua(frappe.get_doc("BOM", co[m]["bom"]))} for m in cac_ma]
+	return [_phieu_btp(co[m]) if m in co else _phieu_tp(tp[m]) for m in cac_ma]
 
 
 def _nvl_dang_dung():
@@ -329,10 +334,7 @@ def tep_ycsx(ngay, phan):
 	cac = k["chac"] if phan == "chac" else k["nho"]
 	if not cac:
 		frappe.throw("Ngày này không có bán thành phẩm nào trong tệp này.")
-	cac_btp = []
-	for b in cac:
-		bom = frappe.get_doc("BOM", b["bom"])
-		cac_btp.append({"ma": b["ma"], "ten": b["ten"], "dong": _dong_cua(bom)})
+	cac_btp = [_phieu_btp(b) for b in cac]
 	return {"html": html_can_me_in_san(cac_btp, 1), "so_to": len(cac_btp)}
 
 

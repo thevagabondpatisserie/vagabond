@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1048
+- In giấy cho bếp
+Mới: Phiếu cân mẻ in sẵn có luôn số mẻ ra của công thức trong ô ★, nhìn là so được với số cân thật. | In giấy cho bếp
+Việc Bếp / Kho: Vẫn chỉ ghi số cân thật vào ô ★ như trước, không ghi thêm gì. | In giấy cho bếp
+
 ## v1045
 - Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
 Mới: Huỷ phần chưa giao của đơn mua thì chọn luôn được Mua lại phần thiếu, món vào ngay Gom yêu cầu mua, khỏi lập phiếu xin mới. | Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
