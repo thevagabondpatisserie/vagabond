@@ -270,7 +270,7 @@ def loi_lap(nhom, x):
 	if la:
 		cau.append(("%d lỗi lẻ khác nhau, chưa rõ nguyên nhân" if x.get("roi") else "%d lỗi chưa rõ nguyên nhân") % la)
 		viec.append(VIEC_KY_THUAT)
-		muc = max(muc, muc_loi_lap(la, x.get("gian") and not biet))
+		muc = max(muc, muc_loi_lap(la, x.get("gian_la")))
 	chu = "; ".join(cau)
 	return muc, "%s%s. Lần gần nhất %s." % (chu[:1].upper(), chu[1:], _gio(x.get("cuoi")) or "chưa rõ"), " ".join(viec) or KHONG_VIEC
 
@@ -284,7 +284,8 @@ def gom_loi_lap(dong, nguong=5):
 
 	v1061: nhóm chung "khac" chứa lỗi KHÁC nhau của nhiều phần, cộng dồn thì thành "một lỗi lặp 11 lần"
 	không có thật. Nhóm này chỉ tính khi một KIỂU lỗi đủ `nguong` dòng, hoặc cả đống từ NGUONG_LE dòng
-	(roi=True). chuyen: {số thứ tự trong CHUYEN_LOI: số dòng}."""
+	(roi=True). chuyen: {số thứ tự trong CHUYEN_LOI: số dòng};
+	gian_la: có dòng giãn của lỗi CHƯA có trong CHUYEN_LOI."""
 	from vagabond.loi_gian import la_dong_gian
 
 	g = {}
@@ -293,12 +294,14 @@ def gom_loi_lap(dong, nguong=5):
 		if td in BO_QUA_LOI_LAP or td.startswith(BO_QUA_DAU):
 			continue
 		n = nhom_loi(tieu_de)
-		x = g.setdefault(n, {"so": 0, "dau": lan, "cuoi": lan, "gian": False, "roi": False, "chuyen": {}, "kieu": {}})
+		x = g.setdefault(n, {"so": 0, "dau": lan, "cuoi": lan, "gian": False, "gian_la": False, "roi": False, "chuyen": {}, "kieu": {}})
 		x["so"] += 1
 		x["gian"] = x["gian"] or la_dong_gian(tieu_de)
 		c, k = chuyen_loi(td), _kieu(td)
 		if c is not None:
 			x["chuyen"][c] = x["chuyen"].get(c, 0) + 1
+		elif la_dong_gian(tieu_de):
+			x["gian_la"] = True
 		x["kieu"][k] = x["kieu"].get(k, 0) + 1
 		if lan and (x["dau"] is None or lan < x["dau"]):
 			x["dau"] = lan

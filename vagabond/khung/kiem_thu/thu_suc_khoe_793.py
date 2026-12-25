@@ -114,6 +114,9 @@ def _noi_ro():
 	from vagabond.loi_gian import TIEN_TO_GIAN
 	la("mọi lỗi giãn đều có lời riêng (trừ hết số dư AI, tin Pancake: để kỹ thuật)", [t for t in TIEN_TO_GIAN if T.chuyen_loi(t) is None],
 		["mo_hinh_ai: het so du Anthropic", "pancake_tin: chưa lấy được tin", "pancake_tin: lỗi xử lý tin"])
+	# Codex #1040: lỗi giãn chưa biết giữ mức Ảnh hưởng bộ phận dù cùng nhóm có thêm lỗi phụ đã biết.
+	hai = [("pancake_tin: lỗi xử lý tin giả", LUC), ("pancake_tin: chưa lấy được tên khách giả", LUC)]
+	la("một mình, rồi thêm lỗi phụ", [T.loi_lap("pancake_tin", T.gom_loi_lap(d)["pancake_tin"])[0] for d in (hai[:1], hai)], [T.VUA, T.VUA])
 	ck = {c["ma"]: c["chu_tt"] for c in T.cho_man([], {"sao_luu": T.TAT}, LUC, LUC)["chua_kiem"]}
 	la("sao lưu do Frappe Cloud giữ thì không ghi Đang tắt", ck["sao_luu"], "Cất ở kho ngoài")
 	qs = S._nguon_loi_lap(LUC, [("Zalo: chưa có nhóm nhận tin Giả", LUC)])
