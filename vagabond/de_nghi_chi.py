@@ -37,6 +37,8 @@ Bốn điểm anh Việt chốt 19/08/2026
 4. Chặn phân loại tài sản cố định, chỉ sang luồng mua hàng.
 """
 
+import re
+
 import frappe
 from frappe.utils import cint, flt, getdate, now_datetime, nowdate
 
@@ -77,7 +79,9 @@ NV_HOAN_UNG = "Hoàn ứng"
 # đính biên nhận lúc đề nghị. Kế toán duyệt xong máy soạn hồ sơ chi thẳng
 # (trả trước nhà cung cấp chờ hoá đơn), xem ho_so_tt.lap_tu_duyet_chi_truoc.
 NV_DUYET_TRUOC = "Duyệt chi trước"
-LOAI_NGHIEP_VU = (NV_CHI_PHI, NV_TAM_UNG, NV_HOAN_UNG, NV_DUYET_TRUOC)
+# v1041 (anh Việt chọn 25/12/2026): thưởng không chuyển lẻ mà cộng vào kỳ lương, xem ttnb_thuong.py.
+NV_THUONG = "Thưởng nhân viên"
+LOAI_NGHIEP_VU = (NV_CHI_PHI, NV_TAM_UNG, NV_HOAN_UNG, NV_DUYET_TRUOC, NV_THUONG)
 # Loại chứng từ đặt sẵn cho khoản Duyệt chi trước: lúc đề nghị chưa có giấy
 # tờ gì, hoá đơn về sau thì nối vào hồ sơ chi.
 CT_DUYET_TRUOC = "Không có chứng từ"
@@ -175,6 +179,9 @@ TT_DA_CHI = "Da chi"
 # co so du lieu, chi khong con di tiep duoc trong chuoi duyet. Xem
 # `vagabond/giam_doc_sua_huy.py` de biet vi sao huy chu khong xoa.
 TT_HUY = "Da huy"
+# Phiếu thưởng đã duyệt, nằm trong tháng lương `thang_luong`. Không phải Hoàn tất: không có tiền ra riêng
+# nên không được vào danh sách chờ chi, đối soát sao kê hay nối hồ sơ thanh toán.
+TT_VAO_LUONG = "Vao luong"
 
 NHAN_TRANG_THAI = {
 	TT_NHAP: "Nháp",
@@ -185,6 +192,7 @@ NHAN_TRANG_THAI = {
 	TT_DA_CHI: "Đã chi",
 	TT_TRA_LAI: "Bị trả lại",
 	TT_HUY: "Đã huỷ",
+	TT_VAO_LUONG: "Cộng vào lương",
 }
 
 # Chip tren man Danh sach. Anh Viet 20/08/2026 goi ten nam chip: Nhap, Cho
@@ -200,6 +208,7 @@ CHIP_TRANG_THAI = (
 	("cho_duyet", "Chờ duyệt", (TT_CHO_DUYET, TT_CHO_GIAM_DOC)),
 	("cho_chi", "Chờ chi", (TT_CHO_KE_TOAN, TT_HOAN_TAT)),
 	("da_chi", "Đã chi", (TT_DA_CHI,)),
+	("vao_luong", "Cộng vào lương", (TT_VAO_LUONG,)),
 	# Nhãn phải đúng thứ nó chứa. Doctype này không có trạng thái huỷ nào
 	# cả, nhóm này chỉ chứa phiếu BỊ TRẢ LẠI - mà phiếu bị trả lại là phiếu
 	# người lập còn phải sửa rồi gửi lại (chỉ hai bước Nháp và Bị trả lại mới
@@ -264,11 +273,18 @@ def la_duyet_truoc(loai_nghiep_vu):
 	return (loai_nghiep_vu or "").strip() == NV_DUYET_TRUOC
 
 
+def la_thuong(loai_nghiep_vu):
+	"""Phiếu Thưởng nhân viên (v1041). THUẦN."""
+	return (loai_nghiep_vu or "").strip() == NV_THUONG
+
+
 def buoc_khi_gui(loai_nghiep_vu):
 	"""Gửi duyệt thì phiếu rơi vào bước nào. THUẦN.
 
 	Duyệt chi trước đi thẳng tới kế toán (anh Việt chốt 16/12/2026: chỉ kế
-	toán duyệt). Mọi loại khác qua mua hàng như cũ."""
+	toán duyệt). Thưởng nhân viên đi thẳng tới giám đốc (25/12/2026). Mọi loại khác qua mua hàng như cũ."""
+	if la_thuong(loai_nghiep_vu):
+		return TT_CHO_GIAM_DOC
 	return TT_CHO_KE_TOAN if la_duyet_truoc(loai_nghiep_vu) else TT_CHO_DUYET
 
 
@@ -487,6 +503,9 @@ def thieu_gi(phieu):
 	lập sửa một cái rồi bấm lại mới biết còn thiếu cái nữa.
 	"""
 	p = phieu or {}
+	if la_thuong(p.get("loai_nghiep_vu")):
+		from vagabond import ttnb_thuong
+		return ttnb_thuong.thieu(dict(p, cac_khoan=cac_dong(p)))
 	thieu = []
 	dm = p.get("_dm_chung_tu") or {}
 
@@ -925,8 +944,12 @@ def _ycps_hop_le_317(yc):
 	return bool(yc and yc.get("docstatus") != 2 and yc.get("trang_thai") not in ("Huỷ", "Hủy"))
 
 
-def _phieu_kiem_317(doc, gui=False):
-	"""Context từ DB, không nhận cờ miễn trần/phiếu cũ từ máy khách."""
+def _phieu_kiem_317(doc, gui=False, chi_xem=False):
+	"""Context từ DB, không nhận cờ miễn trần/phiếu cũ từ máy khách.
+
+	chi_xem: mở phiếu ra đọc thì không soát biên nhận. Biên nhận hỏng vẫn phải
+	xem được phiếu để biết mà trả lại hoặc huỷ.
+	"""
 	p = _kem_dm(doc)
 	cu = None if doc.is_new() else frappe.db.get_value(DT, doc.name,
 		["quy_tac_317", "trang_thai"], as_dict=True)
@@ -972,8 +995,13 @@ def _phieu_kiem_317(doc, gui=False):
 	if not doc.is_new():
 		tep.update(frappe.get_all("File", filters={"attached_to_doctype": DT,
 			"attached_to_name": doc.name}, pluck="file_url", limit_page_length=0))
+	# Trả lại và huỷ là đường ra của phiếu có biên nhận hỏng, không soát lại biên
+	# nhận đã nằm sẵn trong phiếu. Gửi duyệt lại (gui) thì soát đủ.
+	dung_lai = not gui and doc.get("trang_thai") in (TT_TRA_LAI, TT_HUY)
 	for url in tep:
-		f = frappe.db.get_value("File", {"file_url": url}, ["name", "owner", "attached_to_doctype", "attached_to_name"], as_dict=True)
+		if chi_xem or (dung_lai and url in tep_cu):
+			continue
+		f = tep_dinh_kem.dong_tep(url, DT, None if doc.is_new() else doc.name)
 		if not f or (f.attached_to_name and (f.attached_to_name != doc.name or f.attached_to_doctype != DT)):
 			frappe.throw("Biên nhận không tồn tại hoặc thuộc chứng từ khác. Chọn lại tệp.")
 		if url not in tep_cu and not f.attached_to_name and f.owner != frappe.session.user and "System Manager" not in _vai():
@@ -982,12 +1010,85 @@ def _phieu_kiem_317(doc, gui=False):
 	return p
 
 
+_LE_GIAY = re.compile(r"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)\.\d+$")
+# Ô chỉ các bước trong app (gửi, duyệt, trả lại, huỷ, đối soát) được ghi.
+O_MAY = (
+	"trang_thai", "nguoi_tao", "gui_luc", "duyet_boi", "duyet_luc", "gd_boi", "gd_luc", "kt_boi", "kt_luc",
+	"tra_lai_boi", "tra_lai_luc", "ly_do_tra_lai", "ma_gd", "ngay_da_chi", "ho_so_tt", "noi_dung_ck",
+	"huy_boi", "ten_nguoi_huy", "huy_luc", "ly_do_huy", "thang_luong",
+)
+# Ô người duyệt đã xem khi duyệt: tiền gì, bao nhiêu, trả cho ai.
+O_DA_DUYET = (
+	"loai_nghiep_vu", "company", "hinh_thuc", "phuong_thuc", "nha_cung_cap", "ten_tk", "so_tk", "ngan_hang",
+	"thuoc_tam_ung", "yeu_cau_phat_sinh", "ngay_su_kien", "dien_giai",
+)
+O_DONG_DA_DUYET = (
+	"nhan_vien", "noi_dung", "so_tien", "phan_loai", "loai_chung_tu", "so_hoa_don", "ngay_hoa_don", "mst", "tep",
+)
+
+
+def _dau_o(v):
+	"""Giá trị một ô để so cũ với mới. THUẦN. Màn Desk gửi lại ngày giờ dạng chữ, có khi rụng phần lẻ của giây."""
+	return _LE_GIAY.sub(r"\1", str("" if v is None else v).strip())
+
+
+def o_bi_doi(cu, moi, o):
+	"""Những ô khác nhau giữa bản đã lưu và bản sắp lưu. THUẦN."""
+	return [k for k in o if _dau_o(cu.get(k)) != _dau_o(moi.get(k))]
+
+
+def _dau_dong(phieu):
+	return [[_dau_o(flt(d.get(k)) if k == "so_tien" else d.get(k)) for k in O_DONG_DA_DUYET]
+		for d in phieu.get("cac_khoan") or []]
+
+
+def ly_do_chan_sua_thang(cu, moi, nguoi, vai):
+	"""Vì sao không cho lưu thẳng phiếu này, "" nếu được. THUẦN.
+
+	Quyền doctype cho người lập ghi phiếu của mình, để phiếu Nháp và phiếu bị trả lại sửa được. Cờ "chỉ đọc"
+	trên ô chỉ có tác dụng ở màn hình: gọi thẳng API thì người lập tự đặt được phiếu thành đã duyệt, hoặc nâng
+	số tiền sau khi đã duyệt. cu là None khi phiếu mới."""
+	if cu is None:
+		if (moi.get("trang_thai") or TT_NHAP) != TT_NHAP:
+			return "Phiếu mới phải là Nháp. Lập phiếu rồi bấm Gửi duyệt."
+		if (moi.get("nguoi_tao") or nguoi) != nguoi:
+			return "Người lập phiếu phải là người đang đăng nhập."
+		if o_bi_doi({}, moi, [k for k in O_MAY if k not in ("trang_thai", "nguoi_tao")]):
+			return "Phiếu mới chưa thể có dấu duyệt, trả lại, huỷ hoặc đã chi."
+		return ""
+	if o_bi_doi(cu, moi, O_MAY):
+		return "Trạng thái và dấu duyệt của phiếu chỉ đổi bằng nút trên màn Thanh toán nội bộ."
+	if (cu.get("trang_thai") or TT_NHAP) in (TT_NHAP, TT_TRA_LAI):
+		return ""
+	if cu.get("nguoi_tao") != nguoi and set(vai or []) & (VAI_DUYET | VAI_GIAM_DOC | VAI_KE_TOAN):
+		return ""
+	if o_bi_doi(cu, moi, O_DA_DUYET) or _dau_dong(cu) != _dau_dong(moi):
+		if cu.get("trang_thai") in (TT_CHO_DUYET, TT_CHO_GIAM_DOC, TT_CHO_KE_TOAN):
+			return "Phiếu đã gửi duyệt nên không sửa được. Nhờ người duyệt bấm Trả lại rồi sửa."
+		return "Phiếu đã xong nên không sửa được. Cần đổi thì nhờ giám đốc huỷ rồi lập phiếu mới."
+	return ""
+
+
 def truoc_khi_luu(doc, method=None):
 	"""Điền hộ những gì điền được, và chặn những gì phải chặn. Gọi từ before_validate."""
 	if not doc.get("nguoi_tao"):
 		doc.nguoi_tao = frappe.session.user
 	if not doc.get("trang_thai"):
 		doc.trang_thai = TT_NHAP
+	# Soát TRƯỚC khi máy điền hộ ô nào, để so đúng cái người gửi lên với cái đã lưu.
+	if not doc.flags.vgb_buoc_ttnb:
+		chan = ly_do_chan_sua_thang(None if doc.is_new() else frappe.get_doc(DT, doc.name), doc,
+			frappe.session.user, _vai())
+		if chan:
+			frappe.throw(chan, frappe.PermissionError)
+	cu = None if doc.is_new() else frappe.db.get_value(DT, doc.name, ["loai_nghiep_vu", "may_doc"], as_dict=True)
+	thuong = la_thuong(doc.get("loai_nghiep_vu"))
+	if thuong or la_thuong((cu or {}).get("loai_nghiep_vu")):
+		from vagabond import ttnb_thuong
+		ttnb_thuong.truoc_khi_luu(doc)
+	# Kết quả đọc chứng từ là căn cứ máy soát đạt: chỉ máy chủ ghi.
+	if not doc.flags.vgb_may_doc:
+		doc.may_doc = (cu or {}).get("may_doc")
 
 	chan = ly_do_chan(_phieu_kiem_317(doc))
 	if chan:
@@ -1053,7 +1154,7 @@ def truoc_khi_luu(doc, method=None):
 		doc.noi_dung_ck = noi_dung_ck(doc.name)
 
 	# Tài khoản nhận tiền: lấy của nhà cung cấp, hoặc của chính người lập.
-	if not (doc.get("so_tk") or "").strip():
+	if not thuong and not (doc.get("so_tk") or "").strip():
 		goi_y = (
 			_tk_nha_cung_cap(doc.get("nha_cung_cap"))
 			if (doc.get("hinh_thuc") or "") == HT_NCC
@@ -1075,6 +1176,7 @@ def goi_y_tai_khoan(hinh_thuc=None, nha_cung_cap=None):
 @frappe.whitelist()
 def gui_duyet(ma_phieu):
 	"""Nhân viên bấm Gửi duyệt."""
+	frappe.db.sql("select name from `tab%s` where name = %%s for update" % DT, (ma_phieu,))
 	doc = frappe.get_doc(DT, ma_phieu)
 	if doc.trang_thai not in (TT_NHAP, TT_TRA_LAI):
 		frappe.throw(
@@ -1113,7 +1215,8 @@ def gui_duyet(ma_phieu):
 	# Câu nhắc cũ chỉ đường tới nút đính kèm trên Desk, mà người lập phiếu là
 	# bạn bếp cầm điện thoại, cả đời không mở Desk. Từ 01/09/2026 màn app có
 	# ô đính kèm ngay trong từng khoản chi nên nhắc đúng chỗ đó.
-	if not la_duyet_truoc(doc.get("loai_nghiep_vu")) and not (co_tep_phieu or any(
+	thuong = la_thuong(doc.get("loai_nghiep_vu"))
+	if not thuong and not la_duyet_truoc(doc.get("loai_nghiep_vu")) and not (co_tep_phieu or any(
 		tep_dinh_kem.doc_ds(d.get("tep")) for d in (d_dict.get("cac_khoan") or [])
 	)):
 		frappe.throw(
@@ -1129,8 +1232,17 @@ def gui_duyet(ma_phieu):
 
 	doc.trang_thai = buoc_khi_gui(doc.get("loai_nghiep_vu"))
 	doc.gui_luc = now_datetime()
+	doc.flags.vgb_buoc_ttnb = True
+	if thuong and _vai() & VAI_GIAM_DOC:
+		# Giám đốc lập và gửi là đã duyệt (anh Việt 25/12/2026).
+		from vagabond import ttnb_thuong
+		ttnb_thuong.vao_luong(doc)
 	doc.save(ignore_permissions=True)
 	_bao_buoc_ke_tiep(doc)
+	if (doc.get("loai_nghiep_vu") or "") == NV_CHI_PHI:
+		from vagabond import ttnb_may_soat
+		if ttnb_may_soat.soat([doc.name])[doc.name]["can_doc"]:
+			ttnb_may_soat.xep_doc(doc.name)
 	return {"ok": 1, "trang_thai": doc.trang_thai}
 
 
@@ -1154,6 +1266,7 @@ def duyet(ma_phieu, ghi_chu=None, tk_chi=None):
 	if ngoai_le and not (ghi_chu or "").strip():
 		frappe.throw("Hoàn ứng thiếu YCPS: kế toán kiểm chứng từ và nhập lý do chấp nhận ngoại lệ.")
 	nguoi, luc = frappe.session.user, now_datetime()
+	doc.flags.vgb_buoc_ttnb = True
 
 	if doc.trang_thai == TT_CHO_DUYET:
 		# Uyên chi tiền thật ở bước này, nên uỷ nhiệm chi phải có trước khi
@@ -1167,6 +1280,9 @@ def duyet(ma_phieu, ghi_chu=None, tk_chi=None):
 			)
 		doc.duyet_boi, doc.duyet_luc = nguoi, luc
 		doc.trang_thai = buoc_ke_tiep(tien_phieu(doc), doc.get("loai_nghiep_vu"))
+	elif doc.trang_thai == TT_CHO_GIAM_DOC and la_thuong(doc.get("loai_nghiep_vu")):
+		from vagabond import ttnb_thuong
+		ttnb_thuong.vao_luong(doc)
 	elif doc.trang_thai == TT_CHO_GIAM_DOC:
 		doc.gd_boi, doc.gd_luc = nguoi, luc
 		doc.trang_thai = TT_CHO_KE_TOAN
@@ -1244,6 +1360,13 @@ def huy(ma_phieu, ly_do):
 			"còn hiệu lực." % (doc.name, noi[0][0]))
 
 	tt_cu = doc.trang_thai
+	nhac = ""
+	if tt_cu == TT_VAO_LUONG:
+		from vagabond import luong_ky, ttnb_thuong
+		if int(luong_ky._ky_khoa_dong(doc.thang_luong).khoa or 0):
+			nhac = ("Tháng lương %s đã chốt nên tệp tính lương đã gửi vẫn còn khoản này. "
+				"Kế toán mở lại kỳ công rồi khoá lại để gửi bản thay thế.") % ttnb_thuong.nhan_thang(doc.thang_luong)
+	doc.flags.vgb_buoc_ttnb = True
 	doc.trang_thai = TT_HUY
 	giam_doc_sua_huy.dong_dau_huy(doc, ly_do)
 	doc.save(ignore_permissions=True)
@@ -1253,7 +1376,7 @@ def huy(ma_phieu, ly_do):
 		frappe.session.user, ly_do))
 	frappe.db.commit()
 	return {
-		"ok": 1, "trang_thai": doc.trang_thai, "tt_cu": tt_cu,
+		"ok": 1, "trang_thai": doc.trang_thai, "tt_cu": tt_cu, "nhac": nhac,
 		"nhan_trang_thai": NHAN_TRANG_THAI.get(doc.trang_thai) or doc.trang_thai,
 	}
 
@@ -1399,6 +1522,7 @@ def tra_lai(ma_phieu, ly_do):
 	)
 	if not duoc:
 		frappe.throw(vi_sao)
+	doc.flags.vgb_buoc_ttnb = True
 	doc.trang_thai = TT_TRA_LAI
 	doc.ly_do_tra_lai = ly_do.strip()
 	doc.tra_lai_boi = frappe.session.user
@@ -1469,7 +1593,7 @@ def ds_man(chip="tat_ca", so_ngay=30, tim="", so_dong=100, nguoi_lap=""):
 		fields=[
 			"name", "ten_khoan_chi", "loai_nghiep_vu", "so_tien", "tong_tien",
 			"trang_thai", "nguoi_tao", "creation", "ngay_can_tt", "phuong_thuc",
-			"hinh_thuc", "nha_cung_cap", "ma_gd", "ngay_da_chi", "thuoc_tam_ung",
+			"hinh_thuc", "nha_cung_cap", "ma_gd", "ngay_da_chi", "thuoc_tam_ung", "thang_luong",
 		],
 		order_by="creation desc",
 		limit_page_length=max(1, min(500, cint(so_dong) or 100)),
@@ -1494,6 +1618,15 @@ def ds_man(chip="tat_ca", so_ngay=30, tim="", so_dong=100, nguoi_lap=""):
 		if d["so_khoan"] > 1:
 			d["tieu_de"] += " và %s khoản khác" % (d["so_khoan"] - 1)
 
+	# v1041: máy soát phiếu đang chờ và nhóm duyệt gộp theo vai người xem.
+	from vagabond import ttnb_may_soat, ttnb_thuong
+
+	may, gop = ttnb_may_soat.cho_man()
+	for d in ds:
+		d["soat"] = may.get(d["name"])
+		if d.get("thang_luong"):
+			d["nhan_trang_thai"] = "Cộng lương " + ttnb_thuong.nhan_thang(d["thang_luong"])
+
 	# Đếm chip: một truy vấn cho mỗi chip, trên cùng bộ lọc gốc.
 	dem = {}
 	for k, _ten, nhom in CHIP_TRANG_THAI:
@@ -1504,7 +1637,7 @@ def ds_man(chip="tat_ca", so_ngay=30, tim="", so_dong=100, nguoi_lap=""):
 			DT, filters=l2, or_filters=hoac, fields=["name"], limit_page_length=0
 		))
 	return {
-		"ds": ds, "dem": dem, "chip": chip, "so_ngay": sn, "tim": tim,
+		"ds": ds, "gop": gop, "dem": dem, "chip": chip, "so_ngay": sn, "tim": tim,
 		"tong_loc": tong_loc, "nguoi_lap": [{"value": k, "label": v or "Chưa có họ tên"} for k, v in ten_nguoi.items()],
 		"chip_trang_thai": [{"k": k, "ten": t} for k, t, _n in CHIP_TRANG_THAI],
 		"chip_thoi_gian": [{"k": k, "ten": t} for k, t in CHIP_THOI_GIAN],
@@ -1574,7 +1707,9 @@ def danh_sach(trang_thai="", so_dong=100):
 def danh_muc():
 	"""Danh mục cho màn hình đổ vào các ô chọn."""
 	return {
-		"loai_nghiep_vu": list(LOAI_NGHIEP_VU),
+		"loai_nghiep_vu": [x for x in LOAI_NGHIEP_VU if x != NV_THUONG
+			or _vai() & (VAI_DUYET | VAI_GIAM_DOC | VAI_KE_TOAN)],
+		"gui_la_duyet": 1 if _vai() & VAI_GIAM_DOC else 0,
 		"phan_loai": list(PHAN_LOAI),
 		"phan_loai_tam_ung": list(PL_TAM_UNG),
 		"hinh_thuc": [HT_NHAN_VIEN, HT_NCC],
@@ -1718,12 +1853,14 @@ def tao(du_lieu=None, gui_luon=0):
 		v = d.get(f)
 		doc.set(f, (str(v).strip() if isinstance(v, str) else v) or None)
 	doc.ngay_can_tt = d.get("ngay_can_tt") or None
+	doc.ngay_su_kien = d.get("ngay_su_kien") or None
 	doc.nguoi_tao = frappe.session.user
 
 	for k in dong:
 		if not isinstance(k, dict):
 			continue
 		doc.append("cac_khoan", {
+			"nhan_vien": str(k.get("nhan_vien") or "").strip() or None,
 			"noi_dung": str(k.get("noi_dung") or "").strip() or None,
 			"so_tien": flt(k.get("so_tien")),
 			"phan_loai": str(k.get("phan_loai") or "").strip() or None,
@@ -1745,6 +1882,11 @@ def tao(du_lieu=None, gui_luon=0):
 		str((dong[0] or {}).get("noi_dung") or "").strip() or "Đề nghị chi"
 	)[:130]
 	doc.trang_thai = TT_NHAP
+	if doc.get("loai_nghiep_vu") == NV_CHI_PHI:
+		from vagabond import ttnb_may_soat
+		doc.may_doc = frappe.as_json({"tep": ttnb_may_soat.lay_san(
+			[u for k in doc.cac_khoan for u in tep_dinh_kem.doc_ds(k.get("tep"))]), "lan": 0})
+		doc.flags.vgb_may_doc = True
 	doc.flags.ignore_permissions = True
 	doc.insert(ignore_permissions=True)
 	# Nội dung chuyển khoản chỉ dựng được SAU khi phiếu có mã: doctype này
@@ -1878,6 +2020,29 @@ def tam_ung_cua_toi(nguoi=None):
 	return {"ds": ra, "nguoi": nguoi}
 
 
+def _phieu_chung_anh(doc):
+	"""Phiếu khác còn hiệu lực đang dùng đúng ảnh của phiếu này. Chỉ để nhắc.
+
+	Dùng chung ảnh có thể đúng (một bảng phân công, mỗi người một phiếu thưởng)
+	hoặc là lập trùng. Máy không đoán, chỉ bày ra cho người duyệt so.
+	"""
+	urls = {u for d in cac_dong(doc) for u in tep_dinh_kem.doc_ds(d.get("tep"))}
+	if not urls:
+		return []
+	ma = set(frappe.get_all("File", filters={"file_url": ["in", list(urls)], "attached_to_doctype": DT,
+		"attached_to_name": ["!=", doc.name]}, pluck="attached_to_name", limit_page_length=0))
+	if not ma:
+		return []
+	loc = {"name": ["in", list(ma)], "trang_thai": ["!=", TT_HUY]}
+	if not _vai() & (VAI_DUYET | VAI_GIAM_DOC | VAI_KE_TOAN):
+		loc["nguoi_tao"] = frappe.session.user
+	return [{
+		"ma": r.name, "ten": r.ten_khoan_chi or "", "tien": tien_phieu(r),
+		"nhan_trang_thai": NHAN_TRANG_THAI.get(r.trang_thai) or r.trang_thai,
+	} for r in frappe.get_all(DT, filters=loc, fields=["name", "ten_khoan_chi", "tong_tien", "so_tien", "trang_thai"],
+		order_by="creation desc", limit_page_length=0)]
+
+
 @frappe.whitelist()
 def chi_tiet(ma_phieu=None):
 	"""Một phiếu đầy đủ, kèm bảng kê và tình trạng cấn trừ."""
@@ -1908,7 +2073,7 @@ def chi_tiet(ma_phieu=None):
 	# Tính lại ở máy chủ chứ không trả trường đã lưu: nếu vì lý do gì đó
 	# trường `tong_tien` lệch với bảng kê thì màn hình phải thấy số ĐÚNG.
 	ra["tien"] = tien_phieu(ra)
-	ra["hoan_ung_cu"] = 1 if _phieu_kiem_317(doc).get("_hoan_ung_cu") else 0
+	ra["hoan_ung_cu"] = 1 if _phieu_kiem_317(doc, chi_xem=True).get("_hoan_ung_cu") else 0
 	ra["can_giam_doc"] = 1 if can_giam_doc_duyet(ra["tien"]) else 0
 	ra["so_tep"] = _so_tep(ma_phieu)
 	# v871: phiếu Duyệt chi trước chi qua hồ sơ máy soạn, nên người lập xem
@@ -1927,6 +2092,7 @@ def chi_tiet(ma_phieu=None):
 		doc.trang_thai, _vai(), doc.nguoi_tao == frappe.session.user
 	)
 	ra["duoc_duyet_buoc_nay"] = 1 if duoc else 0
+	ra["gui_duoc"] = 1 if doc.trang_thai == TT_NHAP and doc.nguoi_tao == frappe.session.user else 0
 	ra["vi_sao_khong_duyet"] = "" if duoc else vi_sao
 	# Nut Huy chi ve ra khi may chu bao nguoi nay du vai giam doc, VA phieu
 	# con huy duoc. May chu con chan lai lan nua trong `huy`.
@@ -1959,6 +2125,18 @@ def chi_tiet(ma_phieu=None):
 	# cần đúng tờ chứng từ của khoản ấy.
 	for d in ra.get("cac_khoan") or []:
 		d["tep_hien"] = tep_dinh_kem.hien(d.get("tep"))
+	ra["trung_anh"] = _phieu_chung_anh(doc)
+	# v1041: kết quả máy soát cho người duyệt, và tháng lương của phiếu thưởng.
+	ra.pop("may_doc", None)
+	ra["soat"] = None
+	if doc.trang_thai in (TT_CHO_DUYET, TT_CHO_KE_TOAN) and _vai() & (VAI_DUYET | VAI_GIAM_DOC | VAI_KE_TOAN):
+		from vagabond import ttnb_may_soat
+		ra["soat"] = ttnb_may_soat.soat([doc.name])[doc.name]
+	ra["la_thuong"] = 1 if la_thuong(doc.get("loai_nghiep_vu")) else 0
+	if ra["la_thuong"]:
+		from vagabond import ttnb_thuong
+		ra["nhan_thang_luong"] = ttnb_thuong.nhan_thang(doc.get("thang_luong"))
+		ra["nhac_thuong"] = ttnb_thuong.nhac(doc)
 
 	# Cấn trừ. Phiếu tạm ứng thì nhìn xuống, phiếu hoàn ứng thì nhìn lên.
 	ra["can_tru"] = None

@@ -424,6 +424,9 @@ CUA_NGO = {
 	# chi DOC, dua ra danh sach don vi cua nha cung cap ma Mon chua khai.
 	# `cap_nhat_tu_hoa_don` va `_chay` la moc doc_events, KHONG mo ra ngoai.
 	"bang_gia_nhap.py": ["can_khai_don_vi"],
+	# v1041: máy đọc bill, duyệt gộp phiếu máy soát đạt, thưởng cộng vào kỳ lương.
+	"ttnb_may_soat.py": ["doc_bill", "duyet_gop"],
+	"ttnb_thuong.py": ["nguoi_lam"],
 	"de_nghi_chi.py": ["xuat_excel", "ycps_cua_toi",
 		"danh_muc", "danh_sach",
 		# v871: mẫu lặp hàng tháng của riêng người lập, ô chọn nhà cung cấp.
