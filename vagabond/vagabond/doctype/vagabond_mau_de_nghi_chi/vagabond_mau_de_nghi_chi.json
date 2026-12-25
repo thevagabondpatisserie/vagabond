@@ -12,10 +12,10 @@
   {"fieldname": "loai_nghiep_vu", "fieldtype": "Data", "label": "Loại nghiệp vụ", "read_only": 1, "in_list_view": 1},
   {"fieldname": "tong_tien", "fieldtype": "Currency", "label": "Tổng tiền mẫu", "read_only": 1},
   {"fieldname": "sb_dl", "fieldtype": "Section Break"},
-  {"fieldname": "du_lieu", "fieldtype": "Long Text", "label": "Nội dung mẫu", "read_only": 1, "description": "Bản rút từ phiếu Thanh toán nội bộ: nhà cung cấp, các khoản, phân loại. Không giữ ngày, tệp, số tài khoản."}
+  {"fieldname": "du_lieu", "ignore_xss_filter": 1, "fieldtype": "Long Text", "label": "Nội dung mẫu", "read_only": 1, "description": "Bản rút từ phiếu Thanh toán nội bộ: nhà cung cấp, các khoản, phân loại. Không giữ ngày, tệp, số tài khoản."}
  ],
  "links": [],
- "modified": "2026-12-16 15:40:00.000000",
+ "modified": "2026-12-25 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Mau De Nghi Chi",

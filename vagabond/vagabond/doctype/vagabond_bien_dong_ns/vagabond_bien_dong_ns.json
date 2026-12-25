@@ -101,11 +101,13 @@
   },
   {
    "fieldname": "cu",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "label": "Giá trị cũ (JSON)"
   },
   {
    "fieldname": "moi",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "label": "Giá trị mới (JSON)"
   },
@@ -153,12 +155,13 @@
   },
   {
    "fieldname": "nhat_ky",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "label": "Nhật ký"
   }
  ],
  "links": [],
- "modified": "2026-12-12 15:00:00.000000",
+ "modified": "2026-12-25 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Bien Dong NS",

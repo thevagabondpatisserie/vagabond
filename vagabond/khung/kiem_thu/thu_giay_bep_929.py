@@ -162,6 +162,23 @@ def _in_san_ro():
 	la("ghi chú trắng không in", h.count('class="note"'), 1)
 
 
+@ca("v1048 phiếu cân mẻ in sẵn: ô ★ có số mẻ ra của công thức để so với cân thật; thiếu số, khác gram, phiếu trống thì giữ ô cũ")
+def _me_cong_thuc_1048():
+	def _in(**them):
+		return g.html_can_me_in_san([dict(BTP[0], **them)], 1)
+	h = _in(me=1220.5, dvt="Gram")
+	hang = h[h.index("★ Cân phần dùng được"):]
+	hang = hang[:hang.index("</tr>")]
+	dung("số công thức nằm đúng ô ★", "Công thức: <b>1.220,5 gram</b>" in hang)
+	dung("bỏ số ví dụ để không lẫn", "vd 3.450" not in hang)
+	dung("nhắc ghi số cân thật", "ghi số cân thật bên dưới" in hang)
+	la("chỉ in một lần, không thêm dòng", (h.count("Công thức: <b>"), h.count("MỘT MẺ RA ĐƯỢC")), (1, 1))
+	for ten, them in (("không có số", {}), ("số 0", {"me": 0, "dvt": "Gram"}), ("số trống", {"me": None}), ("đếm cái", {"me": 6, "dvt": "PCS"})):
+		h = _in(**them)
+		dung(ten + ": giữ ô cũ", "Công thức: <b>" not in h and "vd 3.450" in h)
+	dung("phiếu trống không đổi", "Công thức: <b>" not in g.html_can_me_trong(1))
+
+
 @ca("v929 bốn mẫu tĩnh có ô vàng bắt buộc và gọi in đúng một lần")
 def _tinh():
 	for ten, mau, can in (("cân mẻ trống", g.MAU_CAN_ME, "MỘT MẺ RA ĐƯỢC"), ("sổ lệnh", g.MAU_SO_LENH, "SỐ THÀNH PHẨM"),

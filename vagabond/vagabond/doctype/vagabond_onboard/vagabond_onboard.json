@@ -3,7 +3,7 @@
  "name": "Vagabond Onboard",
  "module": "Vagabond",
  "engine": "InnoDB",
- "modified": "2026-12-17 17:00:00.000000",
+ "modified": "2026-12-25 13:00:00.000000",
  "autoname": "OB-.YY.-.MM.-.####",
  "track_changes": 1,
  "title_field": "ho_ten",
@@ -257,6 +257,7 @@
   },
   {
    "fieldname": "noi_dung_gui",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "label": "Nội dung lần gửi gần nhất",
    "read_only": 1,
@@ -264,6 +265,7 @@
   },
   {
    "fieldname": "doi_gan_nhat",
+   "ignore_xss_filter": 1,
    "fieldtype": "Small Text",
    "label": "Mục đổi so với lần gửi trước",
    "read_only": 1,

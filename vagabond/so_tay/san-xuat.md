@@ -262,7 +262,7 @@ Từ khoá: in giấy, phiếu máy soạn, yêu cầu sản xuất, tồn trong
 **Lưu ý**
 - Ảnh phần 3 là phiếu kiểm kê, kế toán duyệt mới vào sổ kho.
 - Mỗi mẻ BTP một tờ, tên nguyên liệu chép đúng Danh mục.
-- Ô ★ viền đậm chỉ ghi GRAM phần dùng được; số cái điền vào ô đúng size. Đơn vị, cách điền in sẵn trong ô, in đen trắng được.
+- Ô ★ viền đậm chỉ ghi GRAM phần dùng được; số cái điền vào ô đúng size. Số mẻ ra của công thức, đơn vị, cách điền đã in sẵn trong ô.
 
 ## In phiếu cân mẻ thành phẩm
 Từ khoá: phiếu cân mẻ thành phẩm, in cấp thành phẩm, cân bánh thành phẩm, ruột bánh, bánh khuôn, công thức bánh
@@ -283,6 +283,7 @@ Từ khoá: phiếu cân mẻ thành phẩm, in cấp thành phẩm, cân bánh 
 - Tờ có dải đen THÀNH PHẨM và gờ đen bên trái là phiếu thành phẩm; tờ nền trắng là bán thành phẩm.
 - Tờ này chỉ ghi nguyên liệu. Số bánh làm ra vẫn ghi ở Sổ lệnh sản xuất, không ghi hai nơi.
 - Máy mở sẵn ruột bánh, bánh khuôn thành từng thứ cần cân. Đã làm sẵn trong tủ thì chỉ ghi số cái, không cân lại các dòng bên dưới.
+- Tên nguyên liệu trên giấy lấy từ danh mục Hàng hoá. Đổi tên món thì in lại là có tên mới.
 - Chỉ in công thức mặc định đang dùng. Bánh không thấy trong ô chọn là chưa có công thức hoặc đã ngưng.
 
 ## Ghi số cân thật để tính được hao hụt

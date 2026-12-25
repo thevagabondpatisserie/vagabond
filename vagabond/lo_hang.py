@@ -739,6 +739,38 @@ def thay_ma_khong_lo(doc, method=None):
 		doc.append("items", x)
 
 
+def cap_da_thay(cac_dong):
+	"""Các cặp (mã gốc, mã thay) đang có trên phiếu. THUẦN."""
+	ra = []
+	for d in cac_dong or []:
+		goc, ma = (d.get("original_item") or "").strip(), (d.get("item_code") or "").strip()
+		if goc and ma and goc != ma and (goc, ma) not in ra:
+			ra.append((goc, ma))
+	return ra
+
+
+def mo_lenh_cho_thay(doc, method=None):
+	"""Hook before_validate của Stock Entry, chạy SAU `thay_ma_khong_lo` và `gan_lo`.
+
+	ERPNext bản mới (StockEntry.validate_alternative_items) chặn dòng thay thế khi Work Order
+	chưa bật allow_alternative_item, nên Hoàn tất bằng mã thay đã khai bị dừng. Cặp thay đã được
+	duyệt ở màn Mặt hàng thay thế thì bật ô đó trên lệnh. Có cặp nào chưa khai thì để nguyên cho
+	ERPNext chặn. Bản ERPNext chưa có phép chặn này thì không đụng lệnh.
+	"""
+	if not hasattr(type(doc), "validate_alternative_items"):
+		return
+	if not con_sua_lo(getattr(doc, "docstatus", 0), getattr(doc, "_action", None)):
+		return
+	lenh = getattr(doc, "work_order", None)
+	if not lenh or not duoc_thay_ma(getattr(doc, "purpose", None)):
+		return
+	cap = cap_da_thay(getattr(doc, "items", None))
+	if not cap or cint(frappe.db.get_value("Work Order", lenh, "allow_alternative_item")):
+		return
+	if all(ma in _cac_ma_thay_the(goc) for goc, ma in cap):
+		frappe.db.set_value("Work Order", lenh, "allow_alternative_item", 1, update_modified=False)
+
+
 def phan_da_chon_tay(cac_dong, lo_trong_goi=None):
 	"""Số các dòng NGƯỜI đã chọn lô tay, gom theo (mã, kho) -> {lô: số gốc}. THUẦN.
 

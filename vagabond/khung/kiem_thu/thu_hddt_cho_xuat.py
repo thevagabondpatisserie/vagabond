@@ -1122,9 +1122,13 @@ def _ngay_lap_hieu_luc():
 @ca("#266 vòng 2: bench qua Server Script với HTTP giả đã đăng ký vào runner CI")
 def _bench_dang_ky():
 	b = _doc("vagabond", "khung", "bench_thu", "kiem_hddt_266.py")
-	for moc in ("execute_method", "make_get_request", "make_post_request",
+	for moc in ("execute_method", "nen.gia_http(get=get, post=post)",
 			"_khoa_hddt", "ngay_cu_dang_cho", "vagabond_bench_thu"):
 		dung("bench có " + moc, moc in b)
+	# v1042: hàm giả nằm ở khung chung, phải thay cả cửa cũ lẫn cửa có chặn địa chỉ của Frappe mới.
+	khung = _doc("vagabond", "khung", "kiem_that", "nen.py")
+	for moc in ('"make_%s_request" % ten, ham', '"make_safe_%s_request" % ten, ham'):
+		dung("khung thay HTTP qua " + moc, moc in khung)
 	ci = _doc("vagabond", "khung", "bench_thu", "chay_ci.py")
 	dung("runner gọi bench #266", "kiem_hddt_266 import chay as chay_hddt266" in ci)
 	dung("và kết quả bench #266 quyết định job", 'bool(kq266.get("dat"))' in ci)

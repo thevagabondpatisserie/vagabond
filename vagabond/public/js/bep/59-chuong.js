@@ -652,8 +652,7 @@ function zrDsVe() {
   var k = frame('Ai đã nhận tin Zalo', html, chua ? { footer: '<button type="button" class="btn" data-zrnhac="1" style="margin:0;min-height:48px">Nhắc ' + chua + ' người chưa nối</button>' } : null);
   var o = k.querySelector('#zr_tim');
   if (o) o.oninput = function () {
-    zrLocS.tim = o.value; var vt = o.selectionStart; zrDsVe();
-    var o2 = document.querySelector('#zr_tim'); if (o2) { o2.focus(); try { o2.setSelectionRange(vt, vt); } catch (e) { } }
+    zrLocS.tim = o.value; zrDsVe();
   };
   zrGan(k, zrDsBam);
 }

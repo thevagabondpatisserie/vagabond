@@ -28,7 +28,7 @@ def xep_hoa_don_can(ds, don_mua=()):
 
 
 TRUONG_MOI = {"Payment Entry": [{"fieldname": "vgb_lan_can_coc",
-    "label": "Lịch sử yêu cầu cấn cọc APP", "fieldtype": "Long Text",
+    "label": "Lịch sử yêu cầu cấn cọc APP", "fieldtype": "Long Text", "ignore_xss_filter": 1,
     "read_only": 1, "hidden": 1, "no_copy": 1, "allow_on_submit": 1, "print_hide": 1}]}
 
 

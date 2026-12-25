@@ -1,6 +1,6 @@
 /* Issue 328: cùng một màn chọn sao kê cho TTNB, APP và hoàn tiền.
    Chỉ chọn dòng; xác nhận và ghi vẫn đi cửa nghiệp vụ đang có. */
-async function scrKhopSepay(o, loc, giuTim) {
+async function scrKhopSepay(o, loc) {
   var luot = scrKhopSepay.luot = (scrKhopSepay.luot || 0) + 1;
   loc = Object.assign({tai_khoan:'', so_ngay:45, tu_khoa:'', thu_tu:'goi_y', bat_dau:0}, loc || {});
   frame('Khớp SePay thủ công', '<div class="emp">Đang đọc sao kê...</div>');
@@ -110,17 +110,16 @@ async function scrKhopSepay(o, loc, giuTim) {
     capNhatTong();
   }
   var henTim = null, dangTim = false;
-  function doi(cot, giaTri, giuO) { if (henTim) clearTimeout(henTim); var moi = Object.assign({}, loc, {bat_dau:0}); moi[cot] = giaTri; return scrKhopSepay(o, moi, giuO); }
+  function doi(cot, giaTri) { if (henTim) clearTimeout(henTim); var moi = Object.assign({}, loc, {bat_dau:0}); moi[cot] = giaTri; return scrKhopSepay(o, moi); }
   [['data-sepaytk','tai_khoan'],['data-ksngay','so_ngay'],['data-ksxep','thu_tu']].forEach(function (c) {
     b.querySelectorAll('[' + c[0] + ']').forEach(function (n) { n.onclick = function () { return doi(c[1], n.getAttribute(c[0])); }; });
   });
   var q = document.getElementById('ksTim');
   if (q) {
-    if (giuTim) { q.focus(); if (q.setSelectionRange) q.setSelectionRange(q.value.length, q.value.length); }
     q.oninput = function () {
       dangTim = true;
       if (henTim) clearTimeout(henTim);
-      henTim = setTimeout(function () { doi('tu_khoa', q.value, true); }, 250);
+      henTim = setTimeout(function () { doi('tu_khoa', q.value); }, 250);
     };
   }
   [['ksTruoc',-60],['ksTiep',60]].forEach(function (c) {

@@ -3,7 +3,7 @@
  "name": "Vagabond Cai Dat Nhan Su",
  "module": "Vagabond",
  "engine": "InnoDB",
- "modified": "2026-12-22 09:30:00.000000",
+ "modified": "2026-12-25 13:00:00.000000",
  "issingle": 1,
  "track_changes": 1,
  "fields": [
@@ -57,6 +57,7 @@
   },
   {
    "fieldname": "muc_ho_so",
+   "ignore_xss_filter": 1,
    "fieldtype": "Small Text",
    "label": "Mục hồ sơ bắt buộc, bổ sung trong 30 ngày, không bắt buộc, ẩn (hệ thống ghi)",
    "read_only": 1
@@ -114,6 +115,7 @@
   },
   {
    "fieldname": "cham_cong",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "label": "Cài đặt chấm công (JSON)",
    "read_only": 1
@@ -126,6 +128,7 @@
   },
   {
    "fieldname": "da_cai",
+   "ignore_xss_filter": 1,
    "fieldtype": "Small Text",
    "label": "Các ô đã cài (hệ thống ghi)",
    "read_only": 1,
@@ -140,6 +143,7 @@
   },
   {
    "fieldname": "cong_viec",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "label": "Công việc (hệ thống tự ghi)",
    "read_only": 1,

@@ -9,7 +9,6 @@ from unittest.mock import patch
 
 import frappe
 import requests
-from frappe.integrations import utils as tich_hop
 from frappe.utils.password import set_encrypted_password
 from vagabond import ban_hang, minvoice_kich_ban as kich_ban
 from vagabond.khung.kiem_that import nen
@@ -135,8 +134,7 @@ def chay():
     try:
         with patch.object(requests.sessions.Session,'request',chan), \
              patch.object(ban_hang.requests,'post',post_python), \
-             patch.object(tich_hop,'make_post_request',post), \
-             patch.object(tich_hop,'make_get_request',get), nen._cach_ly():
+             nen.gia_http(get=get,post=post), nen._cach_ly():
             diem='minvoice243_'+frappe.generate_hash(length=8)
             frappe.db.savepoint(diem)
             try:

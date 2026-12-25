@@ -936,17 +936,19 @@ def _khoa_pancake(cho):
 
 
 def _dong_bo_pancake(ngay=None, den=None, cho=1):
-	# Cùng khoá giữa cron và nút tay; savepoint bảo vệ cả ngày lẫn bảng món.
+	# Cùng khoá giữa cron và nút tay; savepoint từng đơn bảo vệ cả ngày lẫn bảng món.
 	# v745: den là ngày cuối của một khúc nhiều ngày (so_don.dong_bo_xa kéo đơn xa).
 	# v872: cho là số giây chờ khoá (lịch 5 phút chờ lâu hơn nút tay).
+	# v1047: lưu xong đơn nào nhả khoá đơn đó. Trước đây một giao dịch ôm cả lượt, người bấm Gán người giao
+	# hay Giao xong phải chờ tới khi mọi đơn trong lượt kéo xong (đo 25/12/2026: 25 tới 50 giây).
 	with _khoa_pancake(cho):
-		frappe.db.savepoint("dong_bo_van_don")
 		try:
 			don = []
-			ra = _dong_bo_pancake_ruot(ngay, den, don=don)
+			ra = _dong_bo_pancake_ruot(ngay, den, don=don, nha_khoa=frappe.db.commit)
 			frappe.db.commit()
 		except Exception:
-			frappe.db.rollback(save_point="dong_bo_van_don")
+			# Lùi hẳn, không lùi về điểm lưu: điểm lưu đặt trước vòng đơn đã mất sau lần commit đầu.
+			frappe.db.rollback()
 			raise
 		# v964: mọi đơn thành đơn đặt trước ERP. Chạy sau khi Vận đơn đã lưu, hỏng ở đây không mất Vận đơn.
 		try:
@@ -1072,12 +1074,14 @@ def _thu_don_moi(o, si, thu, web):
 	return con
 
 
-def _dong_bo_pancake_ruot(ngay=None, den=None, don=None):
+def _dong_bo_pancake_ruot(ngay=None, den=None, don=None, nha_khoa=None):
 	"""Ruot cua dong_bo_pancake, khong kiem quyen - de scheduler goi duoc.
 
 	v745: den (tuỳ chọn) kéo cả khúc từ ngay tới hết ngày den trong MỘT lượt
 	hỏi Pancake. Đơn đã có trong Van Don vẫn đi đúng luật đổi ngày, huỷ.
-	v964: don (danh sách rỗng của bên gọi) nhận nguyên các đơn vừa đọc, cho don_ve_erp."""
+	v964: don (danh sách rỗng của bên gọi) nhận nguyên các đơn vừa đọc, cho don_ve_erp.
+	v1047: nha_khoa (hàm commit của bên gọi) chạy trước mỗi đơn, chốt đơn vừa xong. Bỏ trống thì cả lượt
+	nằm trong giao dịch của bên gọi (ca bench)."""
 	ngay = str(ngay or nowdate())
 	c = cfg()
 	k = key(c, "pancake_api_key")
@@ -1100,6 +1104,8 @@ def _dong_bo_pancake_ruot(ngay=None, den=None, don=None):
 	them, da_co, bo_qua, lam_moi, noi_hd = 0, 0, 0, 0, 0
 	da_quay, da_web = _quay_da_thu(ds), _web_da_tra(ds)
 	for o in ds:
+		if nha_khoa:
+			nha_khoa()
 		frappe.db.savepoint("van_don_mot_don")
 		dem_cu = (them, da_co, bo_qua, lam_moi, noi_hd)
 		try:

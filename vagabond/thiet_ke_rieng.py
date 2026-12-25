@@ -400,7 +400,7 @@ TRUONG_MOI = {
 			"read_only": 1, "no_copy": 1, "description": "50% tổng đơn, làm tròn lên tới nghìn đồng."},
 		{"fieldname": "vgb_tkr_bang_ke", "label": "Bảng kê thiết kế riêng", "fieldtype": "Small Text",
 			"insert_after": "vgb_tkr_coc", "read_only": 1, "no_copy": 1},
-		{"fieldname": "vgb_tkr_du_lieu", "label": "Dữ liệu đơn thiết kế riêng", "fieldtype": "Long Text",
+		{"fieldname": "vgb_tkr_du_lieu", "label": "Dữ liệu đơn thiết kế riêng", "fieldtype": "Long Text", "ignore_xss_filter": 1,
 			"insert_after": "vgb_tkr_bang_ke", "read_only": 1, "hidden": 1, "no_copy": 1},
 		{"fieldname": "vgb_tkr_khoa", "label": "Khoá xem trạng thái", "fieldtype": "Data",
 			"insert_after": "vgb_tkr_du_lieu", "read_only": 1, "hidden": 1, "no_copy": 1},

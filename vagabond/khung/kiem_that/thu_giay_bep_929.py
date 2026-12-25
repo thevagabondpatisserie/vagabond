@@ -70,6 +70,7 @@ def _in_giay():
 	dung("hai bột trùng tên gọn in tên đủ", ">%s<" % ten[0] in r["html"] and ">%s<" % ten[1] in r["html"])
 	# Mã thử theo đơn vị kho của bench (không phải Gram) thì số in kèm đơn vị: "300 cái".
 	dung("số công thức đúng", '<td class="cu">300' in r["html"] and '<td class="cu">100' in r["html"])
+	la("v1048 mỗi tờ có số mẻ ra của công thức trong ô ★", r["html"].count("Công thức: <b>400 gram</b>"), 2)
 	if co_note:
 		dung("ghi chú dòng công thức in sẵn", "chỉ lấy lòng trắng" in r["html"])
 	for loai in ("so_lenh", "so_kho", "xuat_event", "can_me"):
@@ -241,6 +242,13 @@ def _to_huong_dan():
 	la("món chưa có hướng dẫn", ds[ma]["trang_thai"], "")
 	r = giay_bep.tep_in("huong_dan", json.dumps([ma]))
 	dung("tờ in mang mã, số công thức", ma in r["html"] and b.name in r["html"] and r["so_to"] == 1)
+
+	ten_moi = "Nguyên liệu đổi tên " + tag
+	frappe.db.set_value("Item", a, "item_name", ten_moi, update_modified=False)
+	frappe.clear_document_cache("BOM", b.name)
+	dung("đổi tên món thì tờ hướng dẫn in tên mới", ten_moi in giay_bep.tep_in("huong_dan", json.dumps([ma]))["html"])
+	la("phiếu cân mẻ cũng lấy tên mới", giay_bep._dong_cua(frappe.get_doc("BOM", b.name))[0]["ten"], ten_moi)
+	dung("tên lưu trong công thức giữ nguyên", frappe.db.get_value("BOM Item", {"parent": b.name, "item_code": a}, "item_name") != ten_moi)
 
 	n = hd.nap_cong_thuc(ma, 1600, "Gram")
 	la("mẻ 1600 trên công thức 400 là 4 lần", [x["so_luong"] for x in n["dong"]], [1200.0, 400.0])
