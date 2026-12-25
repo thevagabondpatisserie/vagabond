@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1061
+- Sức khoẻ hệ thống trên Hôm nay của giám đốc
+Sửa: Sức khoẻ hệ thống nói rõ từng lỗi là chuyện gì, lần gần nhất lúc nào, ai cần làm gì; thôi đếm tin tiến độ là lỗi. | Sức khoẻ hệ thống trên Hôm nay của giám đốc
+Sửa: Lưu bộ phận nhân viên không còn báo lỗi khi có người chưa nối hồ sơ nhân viên. | Sức khoẻ hệ thống trên Hôm nay của giám đốc
+
 ## v1056
 - Giao dư nhiều: phần dư chờ Thu mua duyệt
 - Nhà cung cấp giao dư hoặc báo không giao nữa

@@ -150,7 +150,11 @@ def ghi_lich_su(truoc, nguon=None, hieu_luc=None):
 	nay = {e.name: e.designation or "" for e in frappe.get_all("Employee", filters={"name": ["in", list(truoc)]},
 		fields=["name", "designation"], limit_page_length=0)}
 	doi = [ma for ma in truoc if _chuan(truoc[ma]) != _chuan(nay.get(ma))]
-	for h in frappe.get_all(hs_m.DT, filters={"nhan_vien": ["in", doi or [""]]}, fields=["name", "nguoi_dung", "nhan_vien", "ho_ten"],
+	# v1061: không ai đổi thì thôi. Lọc in [""] của Frappe khớp cả ô TRỐNG: hồ sơ chưa nối nhân viên lọt vào,
+	# lưu bộ phận nào không đổi chức danh cũng hỏng (KeyError None).
+	if not doi:
+		return
+	for h in frappe.get_all(hs_m.DT, filters={"nhan_vien": ["in", doi]}, fields=["name", "nguoi_dung", "nhan_vien", "ho_ten"],
 			limit_page_length=0):
 		lich_su_ns.ghi_mot(h, "chuc_danh", truoc[h.nhan_vien], nay.get(h.nhan_vien), nguon, hieu_luc=hieu_luc)
 
