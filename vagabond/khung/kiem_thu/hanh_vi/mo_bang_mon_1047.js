@@ -19,7 +19,7 @@ function dung(coMon) {
   if (!P.getBoundingClientRect) P.getBoundingClientRect = function () { return { top: 0, bottom: 10 }; };
   var m = { document: tai, console: console, CFGBH: {}, setTimeout: function () { return 0; }, h: function (s) { return String(s == null ? '' : s); },
     money: function (s) { return String(s || 0); }, num: String, flt0: Number, toast: function (s) { bao.push(s); }, comboKhoa: function (x) { return x; },
-    anhNho: function (u) { return u; }, anhNhoTai: function () { }, busy: function (b) { ban.push(b); } };
+    anhNho: function (u) { return u; }, anhNhoThe: function (u) { return '<img src="' + u + '">'; }, anhNhoTai: function () { }, busy: function (b) { ban.push(b); } };
   vm.createContext(m); vm.runInContext(require('./tim_chung.js'), m); vm.runInContext(src, m);
   Object.assign(m, { cfgBanHang: async function () { return m.CFGBH; }, posDoc: function () { }, posQuay: { ma: 'TCV' }, posDon: { mon: [], combo: [] },
     posNguonThuc: function () { return 'Tại chỗ'; }, go: function () { }, scrPosQuay: function () { },

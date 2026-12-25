@@ -42,6 +42,25 @@ def _mo_ngay():
 		{"lan1": ["con_lai", "ds_combo", "getList Item"], "sau_bam": 3, "bao_dang_tai": [True], "dong": 1, "het_tai": False})
 
 
+@ca("v1047 ảnh nhỏ: bản nhỏ đã bị dọn mà máy còn nhớ bảng cũ thì ảnh quay về bản gốc đúng một lần; hai chỗ vẽ dòng dùng chung một hàm")
+def _ve_goc():
+	from vagabond.khung.kiem_thu.thu_so_don_745 import _ham_js
+	js = GOC / "vagabond" / "public" / "js" / "bep"
+	nen_js = (js / "00-nen.js").read_text(encoding="utf-8")
+	ma = "var ANH_NHO={'/files/a \\'b.jpg':'/files/vgb_nho/x.jpg'};\n" + "\n".join(_ham_js(nen_js, x) for x in ("h", "anhNho", "anhNhoThe")) + """
+function mo(t){return t.replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&amp;/g,'&');}
+function o(t,k){var m=new RegExp(' '+k+'="([^"]*)"').exec(t);return m?mo(m[1]):null;}
+var t=anhNhoThe("/files/a 'b.jpg"),anh={src:o(t,'src'),getAttribute:function(k){return o(t,k);}},ra=[anh.src];
+anh.onerror=new Function(o(t,'onerror')||'');anh.onerror();ra.push(anh.src,anh.onerror);
+process.stdout.write(JSON.stringify({ra:ra,thuong:o(anhNhoThe('/files/c.jpg'),'onerror'),src:o(anhNhoThe('/files/c.jpg'),'src')}));"""
+	r = subprocess.run(["node", "-e", ma], capture_output=True, text=True, timeout=60)
+	la("node chạy được " + r.stderr[-600:], r.returncode, 0)
+	la("nhỏ hỏng thì về gốc, không lặp vô hạn", json.loads(r.stdout),
+		{"ra": ["/files/vgb_nho/x.jpg", "/files/a 'b.jpg", None], "thuong": None, "src": "/files/c.jpg"})
+	quay = (js / "09-tinh-tien-quay.js").read_text(encoding="utf-8")
+	la("không còn chỗ tự ghép thẻ ảnh nhỏ", [(nen_js + quay).count("h(anhNho("), quay.count("anhNhoThe(it.img)")], [0, 1])
+
+
 @ca("v1047 ảnh nhỏ: chỉ nhận tệp nằm thẳng trong /files, đổi ảnh là đổi tên bản nhỏ")
 def _ten():
 	from vagabond import anh_nho as an
