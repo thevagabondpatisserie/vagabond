@@ -141,3 +141,87 @@ def _doctype():
 def _node():
 	k = subprocess.run(["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "cong_ncc_muc_1060.js")], capture_output=True, text=True, timeout=60)
 	la("node", (k.stdout.strip()[-4:], k.stderr[-600:]), ("XONG", ""))
+
+
+def _kho_bang(bang):
+	"""frappe giả đọc bảng trong bộ nhớ và LỌC THẬT theo filters, để bỏ một điều kiện lọc là lộ ngay dòng của công ty khác."""
+	so = {"=": lambda a, b: a == b, "!=": lambda a, b: a != b, ">": lambda a, b: a > b, "in": lambda a, b: a in b, "is": lambda a, b: bool(a) == (b == "set")}
+
+	def khop(r, loc):
+		return all(so[v[0]](r.get(k), v[1]) if isinstance(v, list) else r.get(k) == v for k, v in (loc or {}).items())
+
+	def get_all(dt, filters=None, fields=None, pluck=None, **k):
+		return [r[pluck] if pluck else _Dong(r) for r in bang.get(dt, []) if khop(r, filters)]
+
+	def exists(dt, loc):
+		return bool(get_all(dt, loc if isinstance(loc, dict) else {"name": loc}))
+
+	def get_value(dt, ten, cot, as_dict=False):
+		r = (get_all(dt, {"name": ten}) or [None])[0]
+		return r and (r if as_dict else r.get(cot))
+	return types.SimpleNamespace(get_all=get_all, _dict=_Dong, db=types.SimpleNamespace(exists=exists, get_value=get_value))
+
+
+@ca("v1060 email chỉ mở được đúng nhà cung cấp và đúng công ty của mình: email trùng hai mã số thuế, email chưa duyệt, email gõ tay lúc gửi thư đều không mở được")
+def _quyen_vao():
+	from vagabond import doi_chieu_ncc as dc
+	cn = _nap()
+	thu = {"NCC-A": "a@example.com", "NCC-B": "b@example.com", "NCC-C": "chung@example.com", "NCC-D": "chung@example.com", "NCC-A2": "nhom@example.com", "NCC-A3": "nhom@example.com"}
+	mst = {"NCC-A": "0100000001", "NCC-B": "0100000002", "NCC-C": "0100000003", "NCC-D": "0100000004", "NCC-A2": "0100000005", "NCC-A3": "0100000005-001"}
+	cong = [dict(name="c1", ncc="NCC-B", cong_ty="CT1", email="goi@example.com", xm_email="duyet@example.com", xm_duyet="ketoan"), dict(name="c2", ncc="NCC-D", cong_ty="CT1", email="", xm_email="chuaduyet@example.com", xm_duyet=None)]
+	po = [dict(supplier=n, company="CT1", docstatus=1) for n in thu] + [dict(supplier="NCC-B", company="CT2", docstatus=1), dict(supplier="NCC-A", company="CT3", docstatus=0)]
+	fr = _kho_bang({"Supplier": [dict(name=n, tax_id=x) for n, x in mst.items()], dc.DT_CONG: cong, "Purchase Order": po, "User": [dict(name="goi@example.com", enabled=1), dict(name="ql@example.com", enabled=1)]})
+	fr.get_roles = lambda e: ["System Manager"] if e == "ql@example.com" else []
+	thu_ncc = types.SimpleNamespace(ncc_co_email=lambda e: [n for n, x in thu.items() if x == e])
+	xm = types.SimpleNamespace(email_ho_so=lambda n: [(thu[n], True)])
+	with mock.patch.dict(sys.modules, {"vagabond.thu_ncc": thu_ncc}), mock.patch("vagabond.thu_ncc", thu_ncc, create=True), mock.patch.object(cn, "frappe", fr), mock.patch.object(cn, "xm", xm):
+		vao = lambda e: [(c.ncc, c.cong_ty) for c in cn.cac_cong_cua(e)]
+		la("đúng của mình, đơn nháp không tính", vao("a@example.com"), [("NCC-A", "CT1")])
+		la("hai công ty mua", vao("b@example.com"), [("NCC-B", "CT1"), ("NCC-B", "CT2")])
+		la("email nằm ở hai nhà cung cấp khác mã số thuế", (cn.ncc_theo_ho_so("chung@example.com")[1], vao("chung@example.com")), (True, []))
+		la("hai hồ sơ cùng pháp nhân", vao("nhom@example.com"), [("NCC-A2", "CT1"), ("NCC-A3", "CT1")])
+		la("Kế toán duyệt cho đúng một cặp", vao("duyet@example.com"), [("NCC-B", "CT1")])
+		la("đề nghị chưa duyệt, email gõ lúc gửi thư, khách lạ", [vao(x) for x in ("chuaduyet@example.com", "goi@example.com", "khach@example.com")], [[], [], []])
+		c = lambda n, ct: _Dong(ncc=n, cong_ty=ct)
+		la("so đủ cả hai khoá", [cn._duoc_vao("duyet@example.com", c(*x)) for x in (("NCC-B", "CT1"), ("NCC-A", "CT1"), ("NCC-B", "CT2"))], [True, False, False])
+
+
+@ca("v1060 đơn mua, hoá đơn, tiền trả và kỳ đối chiếu chỉ lấy của đúng nhà cung cấp, đúng công ty; đơn nháp và phần giao dư không ra ngoài")
+def _loc():
+	_nap()
+	from vagabond import cong_ncc as cn
+	from vagabond import cong_ncc_muc as cm
+	goc = dict(transaction_date="2026-12-20", schedule_date="2026-12-28", grand_total=1, currency="VND", status="To Receive and Bill", per_received=0, vgb_huy=0, vgb_du_tu_phieu="", owner="x")
+	po = [dict(goc, name=n, supplier=s, company=c, docstatus=d, **k) for n, s, c, d, k in (("DUNG", "A", "CT1", 1, {}), ("NCC-KHAC", "B", "CT1", 1, {}), ("CTY-KHAC", "A", "CT2", 1, {}), ("NHAP", "A", "CT1", 0, {}))]
+	po.append(dict(goc, name="GIAO-DU", supplier="A", company="CT1", docstatus=1, vgb_du_tu_phieu="PNK-1"))
+	hd = [dict(name=n, supplier=s, company=c, docstatus=d, is_opening="No", bill_no=n, posting_date="2026-12-01", grand_total=5, outstanding_amount=5, currency="VND", is_return=0) for n, s, c, d in (("H1", "A", "CT1", 1), ("H2", "B", "CT1", 1), ("H3", "A", "CT2", 1), ("H4", "A", "CT1", 0))]
+	fr, goi = _kho_bang({"Purchase Order": po, "Purchase Invoice": hd}), []
+	fr.db.sql = lambda cau, bien=None, **k: goi.append((" ".join(cau.split()), bien)) or []
+	so = []
+	with mock.patch.object(cm, "frappe", fr), mock.patch.object(cn, "frappe", fr), mock.patch.object(cm, "ncc_tra_loi", types.SimpleNamespace(moi_nhat=lambda t: {}, hien=lambda r: None)), \
+			mock.patch.object(cm, "nowdate", lambda: "2026-12-25"), mock.patch.object(cm.dc, "doc_so", lambda *a: so.append(a) or {}), mock.patch.object(cm, "_cong", lambda ma: _Dong(ncc="A", cong_ty="CT1") if ma == "p" else None):
+		c = _Dong(ncc="A", cong_ty="CT1")
+		la("danh sách", [d["name"] for d in cm._cac_don(c)], ["DUNG"])
+		la("gõ tay mã đơn", [bool(cm._mot_don(c, d["name"])[0]) for d in po], [True, False, False, False, False])
+		la("dấu cũ thì không nhận trả lời", cm.tra_loi.__name__ and _cu(cm), "don_doi")
+		la("hoá đơn", [x["so_hd"] for x in cm.thanh_toan("p")["ds"]], ["H1"])
+		dung("tiền trả lọc đúng hai khoá", "party_type='Supplier' and party=%s and company=%s" in goi[-1][0] and goi[-1][1] == ("A", "CT1"))
+		la("sổ cái đúng công ty và nhà cung cấp", (so[0][0], so[0][3]), ("CT1", "A"))
+		cn._bb(c, "KY-1")
+		dung("kỳ đối chiếu lọc đúng hai khoá", "name=%s and ncc=%s and cong_ty=%s" in goi[-1][0] and goi[-1][1][:3] == ("KY-1", "A", "CT1"))
+
+
+def _cu(cm):
+	with mock.patch.object(cm.don_mua_cho, "_khoa_don", lambda d: None):
+		return cm.tra_loi("p", don="DUNG", dau="dau-cu", loai="nhan", ten_nguoi="Trần Mẫu").get("ly_do")
+
+
+@ca("v1060 hook tên miền chạy thật: supplier chặn đăng nhập, danh sách, tệp và ô cmd ở mọi đường; hàm của cổng đi tiếp; hr giữ như cũ")
+def _hook():
+	from vagabond.khung.kiem_thu.thu_ten_mien_605 import _chay_hook, _Req
+	n, h = "supplier.thevagabondpatisserie.com", "hr.thevagabondpatisserie.com"
+	dich = lambda *a, **k: getattr(_chay_hook(_Req(*a[:2], method="POST"), **k)[0], "code", None)
+	la("chặn", [dich(n, d) for d in ("/api/method/login", "/api/resource/Supplier", "/api/method/vagabond.cong_ncc_khac.x", "/login", "/app", "/bep", "/banh", "/private/files/x.pdf")], [302] * 8)
+	la("cửa của cổng, trang, tệp giao diện", [dich(n, d) for d in ("/", "/api/method/vagabond.cong_ncc.vao", "/api/method/vagabond.cong_ncc_muc.don", "/assets/vagabond/x.css")], [None] * 4)
+	la("ô cmd", [dich(n, d, form={"cmd": "login"}) for d in ("/", "/api/method/vagabond.cong_ncc.vao")], [302] * 2)
+	la("hr như cũ", (dich(h, "/api/method/ping"), dich(h, "/app")), (None, 302))

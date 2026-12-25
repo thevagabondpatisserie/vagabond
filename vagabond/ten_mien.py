@@ -377,7 +377,7 @@ def truoc_request():
 			kq = theo_doi_giao_thuan.chuyen_mien_giao(req.host, req.path)
 			kq = (kq, 302) if kq else None
 		elif m in CAC_MIEN_MOT_TRANG:
-			kq = chuyen_mien_ns(req.host, req.path, (frappe.local.form_dict or {}).get("cmd") if m == MIEN_NCC else "")
+			kq = chuyen_mien_ns(req.host, req.path, (getattr(frappe.local, "form_dict", None) or {}).get("cmd") if m == MIEN_NCC else "")
 			kq = (kq, 302) if kq else None
 		elif m not in (MIEN_KHACH, MIEN_CHINH, MIEN_WWW):
 			return

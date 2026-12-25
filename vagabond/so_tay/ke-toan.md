@@ -416,15 +416,14 @@ Máy lập biên bản từ sổ cho từng nhà cung cấp. Nhà cung cấp và
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Trang supplier.thevagabondpatisserie.com chưa chạy nên chưa gửi được | Báo quản trị hệ thống nối tên miền |
 | Nhập email của nhà cung cấp, hoặc bấm Chép link để gửi qua Zalo | Nhập email, máy nhớ cho lần sau |
 
 **Lưu ý**
 - Email đã gửi không thu lại được.
 - Hàng đã nhận mà chưa có hoá đơn trên sổ thì chưa nằm trong công nợ.
 - Nhà cung cấp chỉ xác nhận được sau ngày cuối kỳ. Gửi sớm thì số là tạm tính.
-- Nhà cung cấp chỉ đăng nhập được bằng email có trên hồ sơ của họ, hoặc email Kế toán đã duyệt. Khối Người nhận mã xác nhận ghi sẵn email nào đăng nhập được.
-- Bên họ đổi kế toán: sửa email trên hồ sơ nhà cung cấp là người cũ hết vào ngay. Cần thoát hết mọi máy thì bấm [[Đăng xuất nhà cung cấp khỏi mọi máy]].
+- Khối Người nhận mã xác nhận ghi sẵn email nào đăng nhập được.
+- Bên họ đổi kế toán: sửa email trên hồ sơ là người cũ hết vào ngay.
 
 ## Duyệt người nhận mã xác nhận công nợ của nhà cung cấp
 Từ khoá: mã xác nhận, mã 6 số, người nhận mã, đăng nhập nhà cung cấp, duyệt email nhà cung cấp, giả mạo, xác nhận hộ, không phải chúng tôi xác nhận
