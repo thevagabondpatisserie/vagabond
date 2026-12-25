@@ -142,7 +142,7 @@ def ds_po(so_ngay=60, tu_khoa="", ncc=None, nhom=None):
 		o["ngay"] = str(d.transaction_date or "")
 		o["hen"] = _cho.hen_hieu_luc(d.schedule_date, d.get(_cho.O_HEN_LAI))
 		o["hen_lai"] = str(d.get(_cho.O_HEN_LAI) or "")
-		# v1053: nháp máy soạn cho phần nhà cung cấp giao dư, chờ Thu mua duyệt.
+		# v1054: nháp máy soạn cho phần nhà cung cấp giao dư, chờ Thu mua duyệt.
 		o["giao_du"] = 1 if (d.get("vgb_du_tu_phieu") or "").strip() else 0
 		o["tre_ngay"] = 0
 		if o["nhom"] == "tre_hen":

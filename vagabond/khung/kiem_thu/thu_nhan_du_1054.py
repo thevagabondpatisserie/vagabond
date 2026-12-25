@@ -1,11 +1,11 @@
-"""v1053 (anh Việt chọn trên thẻ 25/12/2026: "Trọn cụm, Thu mua duyệt phần dư").
+"""v1054 (anh Việt chọn trên thẻ 25/12/2026: "Trọn cụm, Thu mua duyệt phần dư").
 
 Bốn việc của cụm mua hàng: giao dư quá mức thì tách phần dư chờ duyệt (nhan_du.py), máy
 chọn và tự nối phiếu nhập cho hoá đơn (chon_phieu_nhap.py), đọc ảnh phiếu giao điền sẵn
 số (doc_phieu_giao.py), báo đúng món lệch (lech_phieu_giao.py).
 
 Ca ở đây chốt phép thuần và chạy màn THẬT trong node. Ghi sổ, tồn kho, hai lần bấm nằm ở
-khung/kiem_that/thu_nhan_du_1053.py trên ERPNext thật. Dữ liệu giả.
+khung/kiem_that/thu_nhan_du_1054.py trên ERPNext thật. Dữ liệu giả.
 """
 
 import json
@@ -22,7 +22,7 @@ def _p(ten, ngay, **con):
 	return {"name": ten, "ngay": ngay, "con": con}
 
 
-@ca("v1053 giao dư: trong mức thì vào phiếu hết, quá mức thì phiếu lấy đúng phần đặt, không lấy thêm phần cho phép")
+@ca("v1054 giao dư: trong mức thì vào phiếu hết, quá mức thì phiếu lấy đúng phần đặt, không lấy thêm phần cho phép")
 def _chia():
 	c = lambda *a: nd.chia(*a)[:2]  # noqa: E731
 	la("đủ", c(100, 0, 100, 10), (100.0, 0.0))
@@ -36,7 +36,7 @@ def _chia():
 	la("đã nhận dư 5, giao thêm 20: phần đặt không âm", c(100, 105, 20, 10), (0.0, 20.0))
 
 
-@ca("v1053 chọn phiếu: ghép nhiều đợt giao đúng số từng món, phiếu cũ hơn 60 ngày vẫn được ghép")
+@ca("v1054 chọn phiếu: ghép nhiều đợt giao đúng số từng món, phiếu cũ hơn 60 ngày vẫn được ghép")
 def _ghep_dot():
 	ds = [_p("A", "2026-10-09", X=300), _p("B", "2026-10-18", X=200, Y=50), _p("C", "2026-12-19", X=500, Z=9)]
 	r = cp.chon_to_hop({"X": 500, "Y": 50}, ds, NGAY)
@@ -49,7 +49,7 @@ def _ghep_dot():
 	la("không phiếu nào trùng món", cp.chon_to_hop({"K": 1}, ds, NGAY), {"phieu": [], "kieu": "", "chac": 0})
 
 
-@ca("v1053 chọn phiếu: hai chuyến giống hệt nhau thì không chắc; cùng chuyến giao hơn hẳn thì chắc")
+@ca("v1054 chọn phiếu: hai chuyến giống hệt nhau thì không chắc; cùng chuyến giao hơn hẳn thì chắc")
 def _nham_chuyen():
 	r = cp.chon_to_hop({"X": 10}, [_p("A", "2026-12-10", X=10), _p("B", "2026-12-08", X=10)], NGAY)
 	la("hai phiếu xa cùng số", (r["phieu"], r["chac"]), (["A"], 0))
@@ -67,7 +67,7 @@ def _nham_chuyen():
 	la("chưa xét hết", cp.chon_to_hop({"X": 10}, nhieu, NGAY)["chac"], 0)
 
 
-@ca("v1053 tự nối: phiếu cùng chuyến nối ngay, phiếu xa chờ hoá đơn đủ ba ngày; lệch tiền một món thì để người xem")
+@ca("v1054 tự nối: phiếu cùng chuyến nối ngay, phiếu xa chờ hoá đơn đủ ba ngày; lệch tiền một món thì để người xem")
 def _tu_noi():
 	k = {"phieu": ["A"], "kieu": "khop", "chac": 1}
 	gan, xa = [_p("A", "2026-12-17", X=1)], [_p("A", "2026-12-16", X=1)]
@@ -87,7 +87,7 @@ MON = [{"khoa": "r1", "ma": "BOT", "ten": "Bột giả", "hang": "", "dvt": "Kg"
 	{"khoa": "r4", "ma": "DAU", "ten": "Dâu giả", "hang": "", "dvt": "Kg", "con": 3, "can": 1}]
 
 
-@ca("v1053 đọc phiếu giao: cùng đơn vị mới điền, khác đơn vị chỉ để xem, hàng cân không điền, món lạ kể riêng")
+@ca("v1054 đọc phiếu giao: cùng đơn vị mới điền, khác đơn vị chỉ để xem, hàng cân không điền, món lạ kể riêng")
 def _doc():
 	r = pg.ghep(MON, {"dong": [{"stt": 1, "sl": 12, "dvt": "kg"}, {"stt": 2, "sl": "180", "dvt": "cái"},
 		{"stt": 4, "sl": 3.2, "dvt": "ký"}, {"stt": None, "ten": "Khay giả", "sl": 5, "dvt": "cái"}, {"stt": 99, "ten": "", "sl": 1}, "rác"]})
@@ -111,7 +111,7 @@ def _doc():
 	la("món màn gửi hỏng", (pg.doc_mon("{"), pg.doc_mon([1, {"ten": "x"}])), ([], []))
 
 
-@ca("v1053 báo lệch: chỉ món lệch, đủ ba số; chưa đọc đủ phiếu giao thì không nói số phiếu giao")
+@ca("v1054 báo lệch: chỉ món lệch, đủ ba số; chưa đọc đủ phiếu giao thì không nói số phiếu giao")
 def _lech():
 	d = lambda **k: dict({"item_code": "X", "hs": 1, "nhan": 100, "con_ngoai": 100, lg.O_SL_GIAO: 120}, **k)  # noqa: E731
 	la("cộng hai đợt", lg.gom_giao([d(), d()]), {"X": 240.0})
@@ -125,7 +125,7 @@ def _lech():
 	dung("quá nhiều món thì gọn", "+2 món khác" in cau and "chờ Thu mua duyệt" in cau)
 
 
-@ca("v1053 ảnh nhận hàng: site có ô ảnh thì phần dư mang theo ảnh phiếu gốc, site chưa có ô thì không hỏi ô lạ")
+@ca("v1054 ảnh nhận hàng: site có ô ảnh thì phần dư mang theo ảnh phiếu gốc, site chưa có ô thì không hỏi ô lạ")
 def _anh_goc():
 	import types
 	from unittest import mock
@@ -142,9 +142,9 @@ def _anh_goc():
 			la("đọc phiếu gốc", nd._o_phieu("PNK-GIA", ("docstatus",)), mong)
 
 
-@ca("v1053 chạy màn thật: Nhập kho gõ dư không bị chặn, đọc phiếu giao không đè món đã đếm, Thu mua duyệt hoặc trả, Đối chiếu tích sẵn bộ phiếu")
+@ca("v1054 chạy màn thật: Nhập kho gõ dư không bị chặn, đọc phiếu giao không đè món đã đếm, Thu mua duyệt hoặc trả, Đối chiếu tích sẵn bộ phiếu")
 def _man():
-	r = subprocess.run(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "nhan_du_1053.js")],
+	r = subprocess.run(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "nhan_du_1054.js")],
 		capture_output=True, text=True, timeout=110)
 	la("node chạy được", (r.returncode, r.stderr[:500]), (0, ""))
 	k = json.loads(r.stdout)

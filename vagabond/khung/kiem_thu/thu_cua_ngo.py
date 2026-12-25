@@ -881,7 +881,7 @@ CUA_NGO = {
 	# Nhan hang tu nha cung cap. `go_anh_nhan` them 24/08/2026 (v294): anh
 	# Viet chot chi chan khi phieu da huy, vi anh chup hang thuong phai
 	# chup lai sau khi phat hien chup thieu.
-	# v1053: Thu mua duyệt phần giao dư, máy đọc ảnh phiếu giao.
+	# v1054: Thu mua duyệt phần giao dư, máy đọc ảnh phiếu giao.
 	"nhan_du.py": ["duyet", "tra_ncc"],
 	"doc_phieu_giao.py": ["doc"],
 	"nhan_hang.py": [

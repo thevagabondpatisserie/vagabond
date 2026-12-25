@@ -65,8 +65,13 @@ async function tcNapNen(can) {
      chồng nhau cùng đọc một bộ nhớ đếm nên ra cùng một số, không cần chặn. */
   vgbCapNhatSo(await tcDungHtml({}));
 }
+/* v1053: lời gọi đếm việc của ĐÚNG lần mở trang chủ này. Nạp danh mục chậm hơn lời đáp, hay vẽ lại lần hai sau
+   khi đếm nền, vẫn dùng số đó, không đếm thêm (Codex #1025). Lần mở sau mới hỏi số mới. */
+var TC_DEM_VIEC = null;
 async function scrHome() {
   var luot = ++TC_LUOT;
+  TC_DEM_VIEC = window.vgbChuongHoi ? window.vgbChuongHoi(true) : null;
+  if (TC_DEM_VIEC) TC_DEM_VIEC.catch(function () { });
   frame(APPNAME, '<div class="emp"><div class="e1">⏳</div></div>');
   await loadMasters();
   /* PR B: dựng trang chủ bằng số đếm lần trước (tcGoi trả ngay), vẽ xong mới
@@ -1896,8 +1901,9 @@ async function vgbDemVCL() {
   var o = document.getElementById('vgbSoVCL');
   if (!o) return;
   try {
-    var kq = await api('vagabond.viec_can_lam.dem', {});
-    var n = (kq && kq.tong) || 0;
+    /* v1053: `viec` của chuông chính là số của vagabond.viec_can_lam.dem, dùng chung một lời gọi. */
+    var kq = await (TC_DEM_VIEC || vgbChuongHoi(true));
+    var n = (kq && kq.viec) || 0;
     if (!n) return;
     o.textContent = n > 99 ? '99+' : String(n);
     o.style.display = '';
@@ -2104,7 +2110,7 @@ function vclMo(x) {
   if (l === 'ke_hoach_sx') return go(function () { khsx.ngay = x.ngay || today(); khsx.d = null; khsx.tab = 'tp'; return scrKeHoachSX(); });
   if (l === 'ghi_nhan_sx') return go(function () { mfg.tab = 'open'; mfg.han = 'nay'; mfg.mon = ''; return scrMfgList(); });
   if (l === 'gom_mua') return go(function () { GM.d = null; return scrGomMua(); });
-  /* v1053: đơn mua quá hẹn, phần giao dư chờ duyệt: mở thẳng đơn trên app. */
+  /* v1054: đơn mua quá hẹn, phần giao dư chờ duyệt: mở thẳng đơn trên app. */
   if (l === 'don_mua') return go(function () { poXem = x.ma; return scrDonMuaXem(); });
   /* v653: hoá đơn trong hộp thư hoadon@ chưa tự đính được: mở bản ghi trên Desk (có PDF, XML, đường dẫn). */
   /* v839: màn thư trong app thay form Desk (vai Thu mua không đọc được doctype trên Desk). */

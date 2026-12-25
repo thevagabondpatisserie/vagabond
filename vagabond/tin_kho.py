@@ -302,7 +302,7 @@ def khi_co_yeu_cau_mua(doc, method=None):
 def khi_ghi_so_don_mua(doc, method=None):
 	"""Hook Purchase Order on_submit: Thu mua biết đơn vừa đặt, có tiền."""
 	try:
-		# v1053: đơn phần giao dư là hàng đã trong kho, Thu mua vừa tự bấm, không phải đơn vừa đặt.
+		# v1054: đơn phần giao dư là hàng đã trong kho, Thu mua vừa tự bấm, không phải đơn vừa đặt.
 		if cint(doc.get("vgb_huy")) or (doc.get("vgb_du_tu_phieu") or "").strip():
 			return
 		dong = ["Đơn %s, nhà cung cấp %s" % (doc.name, doc.get("supplier_name") or doc.get("supplier") or "")]
@@ -363,7 +363,7 @@ def nhac_hang_ve_chua_hoa_don():
 
 
 def bao_hang_giao_du(po):
-	"""v1053: Kho vừa nhận hàng dư quá mức cho phép (nhan_du.soan_don), Thu mua bấm duyệt."""
+	"""v1054: Kho vừa nhận hàng dư quá mức cho phép (nhan_du.soan_don), Thu mua bấm duyệt."""
 	try:
 		dong = ["%s giao dư, Kho đã nhận phần đặt ở phiếu %s" % (po.get("supplier_name") or po.get("supplier") or "", po.get("vgb_du_tu_phieu"))]
 		dong += dong_hang(hang_tu_items(po.get("items")))
@@ -378,7 +378,7 @@ def bao_hang_giao_du(po):
 
 
 def bao_lech_phieu_giao(ds):
-	"""v1053: các hoá đơn mua lệch hàng đã nhận (lech_phieu_giao.tim). Trả True khi tin đã vào sổ gửi."""
+	"""v1054: các hoá đơn mua lệch hàng đã nhận (lech_phieu_giao.tim). Trả True khi tin đã vào sổ gửi."""
 	from vagabond.lech_phieu_giao import cau_hoa_don
 
 	try:
@@ -395,7 +395,7 @@ def bao_lech_phieu_giao(ds):
 
 
 def bao_tra_hang_giao_du(po, ly_do):
-	"""v1053: Thu mua không giữ phần giao dư (nhan_du.tra_ncc), Kho để riêng chờ giao trả."""
+	"""v1054: Thu mua không giữ phần giao dư (nhan_du.tra_ncc), Kho để riêng chờ giao trả."""
 	try:
 		dong = ["%s, giao cùng phiếu %s" % (po.get("supplier_name") or po.get("supplier") or "", po.get("vgb_du_tu_phieu"))]
 		dong += dong_hang(hang_tu_items(po.get("items")))

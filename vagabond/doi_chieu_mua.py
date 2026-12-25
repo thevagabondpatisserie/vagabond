@@ -616,7 +616,7 @@ def so_sanh(name, phieu=None):
 	# Tong tien lam tron ve dong, khop voi cach ERPNext ghi `total`.
 	tien_pnk = flt(tien_pnk, 0)
 
-	# v1053: số trên phiếu giao, món nào đọc đủ mọi đợt mới có.
+	# v1054: số trên phiếu giao, món nào đọc đủ mọi đợt mới có.
 	from vagabond import lech_phieu_giao
 
 	giao = lech_phieu_giao.gom_giao(lech_phieu_giao.gan_sl_giao([x for ds in kho_pnk.values() for x in ds]))

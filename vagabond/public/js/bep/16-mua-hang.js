@@ -133,11 +133,11 @@ async function dcBam(e) {
   return t.hasAttribute('data-dchuy') ? dcHuy(t.getAttribute('data-dchuy')) : dcHen(t.getAttribute('data-dchen'));
 }
 
-/* v1053: link tin Zalo "Nhà cung cấp giao dư" mở thẳng đơn (/don-mua-hang?mo=<mã>), một lần lúc nạp trang. */
+/* v1054: link tin Zalo "Nhà cung cấp giao dư" mở thẳng đơn (/don-mua-hang?mo=<mã>), một lần lúc nạp trang. */
 var PO_MO = null;
 try { PO_MO = vgbMoTuDiaChi(location.search, location.pathname, '/don-mua-hang'); } catch (ePoMo) { PO_MO = null; }
 
-/* v1053 (anh Việt chọn 25/12/2026): phần nhà cung cấp giao dư, máy đã soạn đơn và phiếu nhập, Thu mua bấm một nút. */
+/* v1054 (anh Việt chọn 25/12/2026): phần nhà cung cấp giao dư, máy đã soạn đơn và phiếu nhập, Thu mua bấm một nút. */
 var GDU_LY_DO = ['Không đặt, không dùng tới', 'Nhà cung cấp giao nhầm', 'Gần hết hạn hoặc hư'];
 function gduKhoi(d) {
   var g = d.giao_du;

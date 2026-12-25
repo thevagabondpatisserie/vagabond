@@ -326,7 +326,7 @@ function nhkNhanSo(x, chuan) {
   if (x.hc) { var dv = hcLaGram(x.uom) ? 'gram' : 'kí'; return 'Số ' + dv + ' cân thực nhận <b class="lbw">' + (x.got > 0 ? 'đã cân' : 'cân rồi gõ số ' + dv) + '</b>'; }
   return 'Số lượng thực nhận' + (Math.abs(x.got - chuan) > 0.0001 ? ' <b class="lbw">(khác số còn lại)</b>' : '');
 }
-/* v1053 (anh Việt chọn 25/12/2026): giao dư quá mức thì Kho gõ đúng số đếm, không bị chặn. Phần đặt
+/* v1054 (anh Việt chọn 25/12/2026): giao dư quá mức thì Kho gõ đúng số đếm, không bị chặn. Phần đặt
    vào kho ngay, phần dư máy tách riêng chờ Thu mua duyệt. duCP: mức dư được nhận luôn (nếu biết). */
 function nhkCauDu(x, con) {
   var du = (x.got || 0) - (con || 0);
@@ -349,7 +349,7 @@ async function nhkBaoDu(r) {
     '\n\nPhần đặt đã vào kho. Để riêng phần dư, chưa xuất dùng. Thu mua đã nhận tin và sẽ chọn nhập kho hoặc trả nhà cung cấp.', 'Đã hiểu');
 }
 
-/* v1053: chụp phiếu giao hàng, máy đọc rồi điền sẵn số. D là rcvD hoặc nhpD, ảnh nằm ở D.scan.
+/* v1054: chụp phiếu giao hàng, máy đọc rồi điền sẵn số. D là rcvD hoặc nhpD, ảnh nằm ở D.scan.
    Máy chỉ điền dòng CHƯA đếm và cùng đơn vị; không bao giờ đánh dấu Đã đếm thay người. */
 function nhkPgHtml(id, D) {
   return '<div class="card" style="padding:12px"><div style="font-size:15px;font-weight:700;color:#101828">Phiếu giao hàng của nhà cung cấp</div>' +

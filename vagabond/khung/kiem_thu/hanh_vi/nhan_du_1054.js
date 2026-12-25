@@ -1,8 +1,8 @@
-/* v1053 (anh Việt chọn 25/12/2026): giao dư, đọc phiếu giao, duyệt phần dư, máy ghép phiếu.
+/* v1054 (anh Việt chọn 25/12/2026): giao dư, đọc phiếu giao, duyệt phần dư, máy ghép phiếu.
  * Nạp NGUYÊN app_bep.js như trang /bep (khuôn kho_nhan_chuyen_838.js), mở màn thật, bấm nút
- * thật, đọc tham số app gửi máy chủ giả. Dữ liệu giả. In JSON; thu_nhan_du_1053.py chốt.
+ * thật, đọc tham số app gửi máy chủ giả. Dữ liệu giả. In JSON; thu_nhan_du_1054.py chốt.
  *
- *   node nhan_du_1053.js
+ *   node nhan_du_1054.js
  */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');

@@ -401,7 +401,7 @@ def _doc_dong(dong):
 			"sl": flt((x or {}).get("sl")),
 			"hsd": str((x or {}).get("hsd") or "").strip(),
 			"giu": cint((x or {}).get("giu") or 0),
-			# v1053: số máy đọc từ ảnh phiếu giao (doc_phieu_giao.py), chỉ để so sau này.
+			# v1054: số máy đọc từ ảnh phiếu giao (doc_phieu_giao.py), chỉ để so sau này.
 			"pg": max(0.0, flt((x or {}).get("pg"))),
 		}
 	return ra
@@ -517,7 +517,7 @@ def ghi_phieu_nhap(doc, dong=None):
 		if truong in data: pr.set(truong, data[truong] or "")
 	if data.get(bao_bi.O_VUONG) or data.get(bao_bi.O_VUONG_GHI):
 		bao_bi.dat_vuong(pr, data.get(bao_bi.O_VUONG), data.get(bao_bi.O_VUONG_GHI))
-	# v1053: dòng của đơn mua thì so với ĐƠN (đọc dưới khoá), không so với số in sẵn trên
+	# v1054: dòng của đơn mua thì so với ĐƠN (đọc dưới khoá), không so với số in sẵn trên
 	# phiếu nháp. Dư quá dung sai thì phiếu lấy đúng phần đặt, phần dư chờ Thu mua duyệt.
 	dong_don = nhan_du.khoa_dong_don([r.get("purchase_order_item") for r in pr.items])
 	ty_le = kho_cai_dat.doc()["dung_sai_thua"]
@@ -701,7 +701,7 @@ def tao_phieu(don, dong=None, anh1=None, anh2=None, scan=None, ghi_chu=None, vuo
 	# DUNG SAI GIAO THUA (anh Viet duyet 03/09/2026, SAP goi la
 	# over-delivery tolerance). Truoc day nhap qua so con lai la chan thang,
 	# nen nha cung cap giao du nua ky la thu kho dung khong lam gi duoc.
-	# Nay du trong nguong thi nhan va GHI VET; quá ngưỡng thì tách phần dư (v1053).
+	# Nay du trong nguong thi nhan va GHI VET; quá ngưỡng thì tách phần dư (v1054).
 	#
 	# Nguong tinh tren so DAT cua dong, khong tinh tren phan con lai: don
 	# giao lam nhieu dot thi phan con lai cua dot cuoi rat nho, tinh theo no

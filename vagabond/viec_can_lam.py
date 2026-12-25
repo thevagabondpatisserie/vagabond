@@ -553,7 +553,7 @@ def _viec_don_mua(vai):
 			"phu": x.get("supplier_name") or "", "ngay": str(x.get("schedule_date") or ""),
 			"tt": "qua_han",
 		})
-	# v1053: phần nhà cung cấp giao dư, Thu mua bấm nhập kho hoặc trả lại.
+	# v1054: phần nhà cung cấp giao dư, Thu mua bấm nhập kho hoặc trả lại.
 	from vagabond import nhan_du
 
 	for x in nhan_du.cho_duyet():

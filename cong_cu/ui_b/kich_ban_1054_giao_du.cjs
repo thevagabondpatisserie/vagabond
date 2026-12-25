@@ -1,5 +1,5 @@
-/* v1053: giao dư, đọc phiếu giao, Thu mua duyệt phần dư, máy ghép phiếu nhập cho hoá đơn. Dữ liệu bịa.
- *   node cong_cu/ui_b/chup.cjs --ra /tmp/anh --khung 390x844 --che-do bat --kich-ban cong_cu/ui_b/kich_ban_1053_giao_du.cjs */
+/* v1054: giao dư, đọc phiếu giao, Thu mua duyệt phần dư, máy ghép phiếu nhập cho hoá đơn. Dữ liệu bịa.
+ *   node cong_cu/ui_b/chup.cjs --ra /tmp/anh --khung 390x844 --che-do bat --kich-ban cong_cu/ui_b/kich_ban_1054_giao_du.cjs */
 'use strict';
 var NCC = 'Công ty Bao bì Mẫu';
 var PR = { doctype: 'Purchase Receipt', name: 'PNK-MAU-0010', docstatus: 0, supplier: 'N1', supplier_name: NCC, posting_date: '2026-11-20', modified: '2026-11-20 08:00:00',

@@ -72,7 +72,7 @@ def dung():
 	# v1021: ô Đã gom vào mã trên Món (ẩn mã theo hãng khi xin mua).
 	from vagabond import hang_duoc_mua
 	_dung_nhom(hang_duoc_mua.TRUONG_MOI, "hang_duoc_mua")
-	# v1053: đơn mua phần giao dư, dấu máy tự nối hoá đơn, số đọc từ phiếu giao hàng.
+	# v1054: đơn mua phần giao dư, dấu máy tự nối hoá đơn, số đọc từ phiếu giao hàng.
 	from vagabond import chon_phieu_nhap, lech_phieu_giao, nhan_du
 	_dung_nhom(nhan_du.TRUONG_MOI, "nhan_du")
 	_dung_nhom(chon_phieu_nhap.TRUONG_MOI, "chon_phieu_nhap")

@@ -86,7 +86,7 @@ LOAI_CUA_MA = {
 	"bgd_kiem_ke_qua_han": "v13", "kho_kiem_ke_cho_duyet": "v13", "kho_kiem_ke_qua_han": "v13",
 	"tm_yeu_cau_mua": "v14", "tm_don_mua_tre_hen": "v14", "tm_hang_ve_chua_hoa_don": "v14", "tm_gom_mua": "v14",
 	"tm_du_chi": "v14",
-	# v1053: giao dư, hoá đơn lệch hàng đã nhận.
+	# v1054: giao dư, hoá đơn lệch hàng đã nhận.
 	"tm_hang_giao_du": "v14", "tm_lech_phieu_giao": "v14", "kho_tra_hang_du": "v12",
 	# v930: hàng đã đặt chưa về (don_mua_cho.py).
 	"tm_bo_phan_hoi_hang": "v14", "bep_hang_cho_ve": "v14", "bh_hang_cho_ve": "v14",

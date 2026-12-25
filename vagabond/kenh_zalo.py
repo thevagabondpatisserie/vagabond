@@ -637,7 +637,7 @@ TIN_MOC = {
 	"bep_event": "bep_tkr_da_coc",
 	"bgd_bao_tri_qua_han": "bgd_kiem_ke_qua_han",
 	# v930: hàng đã đặt chưa về (don_mua_cho.py) tới nhóm đang nhận tin cùng bộ phận.
-	# v1053: nhà cung cấp giao dư, hoá đơn lệch hàng đã nhận (nhan_du.py, lech_phieu_giao.py).
+	# v1054: nhà cung cấp giao dư, hoá đơn lệch hàng đã nhận (nhan_du.py, lech_phieu_giao.py).
 	"tm_hang_giao_du": "tm_yeu_cau_mua",
 	"tm_lech_phieu_giao": "tm_hang_ve_chua_hoa_don",
 	"kho_tra_hang_du": "kho_nhap_cho_kiem",

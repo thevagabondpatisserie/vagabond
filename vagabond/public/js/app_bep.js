@@ -5114,8 +5114,13 @@ async function tcNapNen(can) {
      chồng nhau cùng đọc một bộ nhớ đếm nên ra cùng một số, không cần chặn. */
   vgbCapNhatSo(await tcDungHtml({}));
 }
+/* v1053: lời gọi đếm việc của ĐÚNG lần mở trang chủ này. Nạp danh mục chậm hơn lời đáp, hay vẽ lại lần hai sau
+   khi đếm nền, vẫn dùng số đó, không đếm thêm (Codex #1025). Lần mở sau mới hỏi số mới. */
+var TC_DEM_VIEC = null;
 async function scrHome() {
   var luot = ++TC_LUOT;
+  TC_DEM_VIEC = window.vgbChuongHoi ? window.vgbChuongHoi(true) : null;
+  if (TC_DEM_VIEC) TC_DEM_VIEC.catch(function () { });
   frame(APPNAME, '<div class="emp"><div class="e1">⏳</div></div>');
   await loadMasters();
   /* PR B: dựng trang chủ bằng số đếm lần trước (tcGoi trả ngay), vẽ xong mới
@@ -6945,8 +6950,9 @@ async function vgbDemVCL() {
   var o = document.getElementById('vgbSoVCL');
   if (!o) return;
   try {
-    var kq = await api('vagabond.viec_can_lam.dem', {});
-    var n = (kq && kq.tong) || 0;
+    /* v1053: `viec` của chuông chính là số của vagabond.viec_can_lam.dem, dùng chung một lời gọi. */
+    var kq = await (TC_DEM_VIEC || vgbChuongHoi(true));
+    var n = (kq && kq.viec) || 0;
     if (!n) return;
     o.textContent = n > 99 ? '99+' : String(n);
     o.style.display = '';
@@ -7153,7 +7159,7 @@ function vclMo(x) {
   if (l === 'ke_hoach_sx') return go(function () { khsx.ngay = x.ngay || today(); khsx.d = null; khsx.tab = 'tp'; return scrKeHoachSX(); });
   if (l === 'ghi_nhan_sx') return go(function () { mfg.tab = 'open'; mfg.han = 'nay'; mfg.mon = ''; return scrMfgList(); });
   if (l === 'gom_mua') return go(function () { GM.d = null; return scrGomMua(); });
-  /* v1053: đơn mua quá hẹn, phần giao dư chờ duyệt: mở thẳng đơn trên app. */
+  /* v1054: đơn mua quá hẹn, phần giao dư chờ duyệt: mở thẳng đơn trên app. */
   if (l === 'don_mua') return go(function () { poXem = x.ma; return scrDonMuaXem(); });
   /* v653: hoá đơn trong hộp thư hoadon@ chưa tự đính được: mở bản ghi trên Desk (có PDF, XML, đường dẫn). */
   /* v839: màn thư trong app thay form Desk (vai Thu mua không đọc được doctype trên Desk). */
@@ -14708,7 +14714,7 @@ function nhkNhanSo(x, chuan) {
   if (x.hc) { var dv = hcLaGram(x.uom) ? 'gram' : 'kí'; return 'Số ' + dv + ' cân thực nhận <b class="lbw">' + (x.got > 0 ? 'đã cân' : 'cân rồi gõ số ' + dv) + '</b>'; }
   return 'Số lượng thực nhận' + (Math.abs(x.got - chuan) > 0.0001 ? ' <b class="lbw">(khác số còn lại)</b>' : '');
 }
-/* v1053 (anh Việt chọn 25/12/2026): giao dư quá mức thì Kho gõ đúng số đếm, không bị chặn. Phần đặt
+/* v1054 (anh Việt chọn 25/12/2026): giao dư quá mức thì Kho gõ đúng số đếm, không bị chặn. Phần đặt
    vào kho ngay, phần dư máy tách riêng chờ Thu mua duyệt. duCP: mức dư được nhận luôn (nếu biết). */
 function nhkCauDu(x, con) {
   var du = (x.got || 0) - (con || 0);
@@ -14731,7 +14737,7 @@ async function nhkBaoDu(r) {
     '\n\nPhần đặt đã vào kho. Để riêng phần dư, chưa xuất dùng. Thu mua đã nhận tin và sẽ chọn nhập kho hoặc trả nhà cung cấp.', 'Đã hiểu');
 }
 
-/* v1053: chụp phiếu giao hàng, máy đọc rồi điền sẵn số. D là rcvD hoặc nhpD, ảnh nằm ở D.scan.
+/* v1054: chụp phiếu giao hàng, máy đọc rồi điền sẵn số. D là rcvD hoặc nhpD, ảnh nằm ở D.scan.
    Máy chỉ điền dòng CHƯA đếm và cùng đơn vị; không bao giờ đánh dấu Đã đếm thay người. */
 function nhkPgHtml(id, D) {
   return '<div class="card" style="padding:12px"><div style="font-size:15px;font-weight:700;color:#101828">Phiếu giao hàng của nhà cung cấp</div>' +
@@ -31494,7 +31500,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1053';
+var APPVER = '1054';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -36721,11 +36727,11 @@ async function dcBam(e) {
   return t.hasAttribute('data-dchuy') ? dcHuy(t.getAttribute('data-dchuy')) : dcHen(t.getAttribute('data-dchen'));
 }
 
-/* v1053: link tin Zalo "Nhà cung cấp giao dư" mở thẳng đơn (/don-mua-hang?mo=<mã>), một lần lúc nạp trang. */
+/* v1054: link tin Zalo "Nhà cung cấp giao dư" mở thẳng đơn (/don-mua-hang?mo=<mã>), một lần lúc nạp trang. */
 var PO_MO = null;
 try { PO_MO = vgbMoTuDiaChi(location.search, location.pathname, '/don-mua-hang'); } catch (ePoMo) { PO_MO = null; }
 
-/* v1053 (anh Việt chọn 25/12/2026): phần nhà cung cấp giao dư, máy đã soạn đơn và phiếu nhập, Thu mua bấm một nút. */
+/* v1054 (anh Việt chọn 25/12/2026): phần nhà cung cấp giao dư, máy đã soạn đơn và phiếu nhập, Thu mua bấm một nút. */
 var GDU_LY_DO = ['Không đặt, không dùng tới', 'Nhà cung cấp giao nhầm', 'Gần hết hạn hoặc hư'];
 function gduKhoi(d) {
   var g = d.giao_du;
@@ -42766,11 +42772,11 @@ async function ckLuu() {
    Uyen noi phieu xong bam Luu ma trang thai khong doi, vi con thieu nut
    Gui nam o cho khac tren man Desk. Man nay gop hai buoc thanh mot nut. */
 var dcmNgay = 60, dcmNhom = '', dcmTim = '', dcmPhieu = [], dcmSs = null, dcmMoHet = false;
-/* v1053: link tin Zalo báo lệch phiếu giao mở thẳng hoá đơn (/doi-chieu-mua?mo=<mã>). */
+/* v1054: link tin Zalo báo lệch phiếu giao mở thẳng hoá đơn (/doi-chieu-mua?mo=<mã>). */
 var DCM_MO = null;
 try { DCM_MO = vgbMoTuDiaChi(location.search, location.pathname, '/doi-chieu-mua'); } catch (eDcmMo) { DCM_MO = null; }
 
-/* v1053: THUẦN. Câu trên đầu danh sách phiếu: máy đã ghép bộ phiếu nào và chắc tới đâu. */
+/* v1054: THUẦN. Câu trên đầu danh sách phiếu: máy đã ghép bộ phiếu nào và chắc tới đâu. */
 function dcmCauMayChon(kq) {
   if (kq.may_noi && (kq.phieu_da_noi || []).length) return 'Máy đã tự nối vì khớp đủ số lượng và tiền từng món. Kế toán kiểm rồi ghi sổ.';
   if ((kq.phieu_da_noi || []).length) return '';
@@ -42956,7 +42962,7 @@ async function scrDcmXem(name) {
         '<div style="display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#6b7280;margin-top:3px">' +
         '<span>Hoá đơn ' + num(r.sl_hd) + ' ' + h(r.dvt_hd || '') + ' × ' + money(r.gia_hd) + '</span>' +
         '<span style="text-align:right">' + ctPnk + '</span></div>' +
-        /* v1053: ba số cạnh nhau, biết ngay bên nào đúng với phiếu giao. */
+        /* v1054: ba số cạnh nhau, biết ngay bên nào đúng với phiếu giao. */
         (r.sl_giao != null ? '<div style="font-size:13px;color:#0B7C93;margin-top:3px">Phiếu giao hàng ghi <b>' + num(r.sl_giao) + ' ' + h(r.dvt_pnk || '') + '</b></div>' : '');
 
       /* CHUA GAN MA HANG. Khoi nay tung nam TRONG nhanh "lech don vi", nen
@@ -43228,7 +43234,7 @@ async function scrDcmXem(name) {
     }).join('') + (anPn ? '<button type="button" class="btn gh" id="dcmHetPn" style="margin:8px 14px 12px;min-height:44px;font-size:13px">Xem thêm ' + anPn + ' phiếu cùng món</button>' : '') + '</div>';
   }
 
-  /* v1053: hàng giao dư chưa duyệt thì phiếu nhập còn thiếu đúng phần đó. */
+  /* v1054: hàng giao dư chưa duyệt thì phiếu nhập còn thiếu đúng phần đó. */
   html += (kq.may_chon_kieu === 'khop' ? [] : kq.giao_du_cho || []).map(function (p) {
     return '<div class="card" style="padding:12px 14px;background:#fffbeb;border:1.5px solid #fcd34d;font-size:13px;line-height:1.55;color:#7c4a03">' +
       '<b>Nhà cung cấp này còn phần giao dư chờ duyệt</b> (giao ngày ' + ngayNgan(p.transaction_date) + '). Nhập kho phần dư rồi hoá đơn mới đủ phiếu để nối.' +
@@ -79198,17 +79204,29 @@ function chVeSo(kq) {
   o.style.display = n ? '' : 'none';
 }
 
+/* v1053: MỘT lời gọi cho cả số chuông và số ô Việc cần làm. Trước đây mở trang chủ là máy chủ dựng cả danh
+   sách việc hai lần (chuong.dem gọi lại đúng viec_can_lam.dem, đo 25/12/2026 mỗi lượt khoảng nửa giây).
+   `moi` = hỏi số mới, bỏ bản nhớ một phút; đang có lời gọi chờ thì dùng chung. */
+var CH_CHO = null;
+function vgbChuongHoi(moi) {
+  if (CH_CHO) return CH_CHO;
+  if (!moi && CH_SO.kq && Date.now() - CH_SO.luc < 60000) return Promise.resolve(CH_SO.kq);
+  CH_CHO = api('vagabond.chuong.dem', {}).then(function (kq) {
+    CH_CHO = null;
+    CH_SO = { luc: Date.now(), kq: kq };
+    chVeSo(kq);
+    return kq;
+  }, function (e) { CH_CHO = null; throw e; });
+  return CH_CHO;
+}
+window.vgbChuongHoi = vgbChuongHoi;
+
 /* Gắn nút và đeo số. Hỏi máy chủ tối đa một lần mỗi phút; hỏng thì im lặng. */
 async function vgbGanChuong() {
   var nut = document.getElementById('vgbChuong');
   if (!nut) return;
   nut.onclick = function () { vgbGo('CHUONG'); };
-  if (CH_SO.kq && Date.now() - CH_SO.luc < 60000) { chVeSo(CH_SO.kq); return; }
-  try {
-    var kq = await api('vagabond.chuong.dem', {});
-    CH_SO = { luc: Date.now(), kq: kq };
-    chVeSo(kq);
-  } catch (e) { }
+  try { chVeSo(await vgbChuongHoi()); } catch (e) { }
 }
 window.vgbGanChuong = vgbGanChuong;
 

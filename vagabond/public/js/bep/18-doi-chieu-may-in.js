@@ -3,11 +3,11 @@
    Uyen noi phieu xong bam Luu ma trang thai khong doi, vi con thieu nut
    Gui nam o cho khac tren man Desk. Man nay gop hai buoc thanh mot nut. */
 var dcmNgay = 60, dcmNhom = '', dcmTim = '', dcmPhieu = [], dcmSs = null, dcmMoHet = false;
-/* v1053: link tin Zalo báo lệch phiếu giao mở thẳng hoá đơn (/doi-chieu-mua?mo=<mã>). */
+/* v1054: link tin Zalo báo lệch phiếu giao mở thẳng hoá đơn (/doi-chieu-mua?mo=<mã>). */
 var DCM_MO = null;
 try { DCM_MO = vgbMoTuDiaChi(location.search, location.pathname, '/doi-chieu-mua'); } catch (eDcmMo) { DCM_MO = null; }
 
-/* v1053: THUẦN. Câu trên đầu danh sách phiếu: máy đã ghép bộ phiếu nào và chắc tới đâu. */
+/* v1054: THUẦN. Câu trên đầu danh sách phiếu: máy đã ghép bộ phiếu nào và chắc tới đâu. */
 function dcmCauMayChon(kq) {
   if (kq.may_noi && (kq.phieu_da_noi || []).length) return 'Máy đã tự nối vì khớp đủ số lượng và tiền từng món. Kế toán kiểm rồi ghi sổ.';
   if ((kq.phieu_da_noi || []).length) return '';
@@ -193,7 +193,7 @@ async function scrDcmXem(name) {
         '<div style="display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#6b7280;margin-top:3px">' +
         '<span>Hoá đơn ' + num(r.sl_hd) + ' ' + h(r.dvt_hd || '') + ' × ' + money(r.gia_hd) + '</span>' +
         '<span style="text-align:right">' + ctPnk + '</span></div>' +
-        /* v1053: ba số cạnh nhau, biết ngay bên nào đúng với phiếu giao. */
+        /* v1054: ba số cạnh nhau, biết ngay bên nào đúng với phiếu giao. */
         (r.sl_giao != null ? '<div style="font-size:13px;color:#0B7C93;margin-top:3px">Phiếu giao hàng ghi <b>' + num(r.sl_giao) + ' ' + h(r.dvt_pnk || '') + '</b></div>' : '');
 
       /* CHUA GAN MA HANG. Khoi nay tung nam TRONG nhanh "lech don vi", nen
@@ -465,7 +465,7 @@ async function scrDcmXem(name) {
     }).join('') + (anPn ? '<button type="button" class="btn gh" id="dcmHetPn" style="margin:8px 14px 12px;min-height:44px;font-size:13px">Xem thêm ' + anPn + ' phiếu cùng món</button>' : '') + '</div>';
   }
 
-  /* v1053: hàng giao dư chưa duyệt thì phiếu nhập còn thiếu đúng phần đó. */
+  /* v1054: hàng giao dư chưa duyệt thì phiếu nhập còn thiếu đúng phần đó. */
   html += (kq.may_chon_kieu === 'khop' ? [] : kq.giao_du_cho || []).map(function (p) {
     return '<div class="card" style="padding:12px 14px;background:#fffbeb;border:1.5px solid #fcd34d;font-size:13px;line-height:1.55;color:#7c4a03">' +
       '<b>Nhà cung cấp này còn phần giao dư chờ duyệt</b> (giao ngày ' + ngayNgan(p.transaction_date) + '). Nhập kho phần dư rồi hoá đơn mới đủ phiếu để nối.' +

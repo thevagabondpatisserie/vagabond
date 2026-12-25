@@ -1,4 +1,4 @@
-"""v1053 (anh Việt chọn trên thẻ 25/12/2026: "Trọn cụm, Thu mua duyệt phần dư") chạy THẬT
+"""v1054 (anh Việt chọn trên thẻ 25/12/2026: "Trọn cụm, Thu mua duyệt phần dư") chạy THẬT
 qua insert() và submit() của ERPNext.
 
 1. Giao dư quá mức: phiếu nhập chỉ lấy phần đặt, kho và sổ cái chỉ tăng phần đặt; phần dư
@@ -9,7 +9,7 @@ qua insert() và submit() của ERPNext.
 3. Hai chuyến giống hệt, hoá đơn nháp khác đang giữ phiếu, lệch tiền: máy không nối.
 4. Báo lệch đúng món, mỗi hoá đơn một lần. Bản vá tích tin chạy thật execute().
 
-Nhà cung cấp, kho, mã hàng, hoá đơn đều do ca tự dựng (tên KT1053), không đọc hay sửa bản
+Nhà cung cấp, kho, mã hàng, hoá đơn đều do ca tự dựng (tên KT1054), không đọc hay sửa bản
 ghi thật; hàm lịch nhận danh sách hoá đơn của ca. Khung nen.py lùi hết sau mỗi ca.
 """
 
@@ -31,12 +31,12 @@ from vagabond.khung.kiem_that.thu_tra_thieu_639 import _luu, _ton
 
 
 def _ncc():
-	return _luu(frappe.get_doc(dict(doctype="Supplier", supplier_name="KT1053 NCC giả " + frappe.generate_hash(length=8),
+	return _luu(frappe.get_doc(dict(doctype="Supplier", supplier_name="KT1054 NCC giả " + frappe.generate_hash(length=8),
 		supplier_group=frappe.db.get_value("Supplier Group", {"is_group": 0}, "name"), supplier_type="Company"))).name
 
 
 def _mon():
-	return _mon_thu("KT1053-" + uuid.uuid4().hex[:8])
+	return _mon_thu("KT1054-" + uuid.uuid4().hex[:8])
 
 
 def _dung_sai(ty_le=10):
@@ -64,7 +64,7 @@ def _so_sle(ma):
 
 def _nhan_du_qua_phieu(so_dat=10, so_nhan=15):
 	ct = cong_ty()
-	kho, tk = _kho_rieng(ct, "1053")
+	kho, tk = _kho_rieng(ct, "1054")
 	ncc, ma = _ncc(), _mon()
 	pr = _pr_nhap(ct, ncc, ma, kho, so_dat)
 	g = _goi(pr, so_nhan)
@@ -74,7 +74,7 @@ def _nhan_du_qua_phieu(so_dat=10, so_nhan=15):
 	return ct, kho, tk, ma, pr, ra
 
 
-@ca("v1053 thật: đặt 10 giao 15, kho và sổ cái chỉ tăng 10; Thu mua duyệt thì thêm đúng 5, bấm lại không nhập lần hai")
+@ca("v1054 thật: đặt 10 giao 15, kho và sổ cái chỉ tăng 10; Thu mua duyệt thì thêm đúng 5, bấm lại không nhập lần hai")
 def _duyet():
 	ct, kho, tk, ma, pr, ra = _nhan_du_qua_phieu()
 	cho = frappe.db.get_value("Company", ct, "stock_received_but_not_billed")
@@ -110,10 +110,10 @@ def _duyet():
 	_nem("đơn thường không duyệt được", lambda: nhan_du.duyet(goc), "đơn mua thường")
 
 
-@ca("v1053 thật: nhận từ đơn mua, giao dư thì tách; trả nhà cung cấp thì không gì vào sổ, trả rồi không duyệt lại được")
+@ca("v1054 thật: nhận từ đơn mua, giao dư thì tách; trả nhà cung cấp thì không gì vào sổ, trả rồi không duyệt lại được")
 def _tra():
 	ct = cong_ty()
-	kho, tk = _kho_rieng(ct, "1053T")
+	kho, tk = _kho_rieng(ct, "1054T")
 	ncc, ma = _ncc(), _mon()
 	po = _luu(frappe.get_doc(dict(doctype="Purchase Order", company=ct, supplier=ncc, currency="VND", conversion_rate=1,
 		transaction_date=today(), schedule_date=today(), items=[dict(item_code=ma, qty=10, rate=1000, warehouse=kho, schedule_date=today())])))
@@ -134,7 +134,7 @@ def _tra():
 	la("hết chờ duyệt", nhan_du.cho_duyet(ncc), [])
 
 
-@ca("v1053 thật: phiếu nhập gốc đã huỷ thì không duyệt được phần dư")
+@ca("v1054 thật: phiếu nhập gốc đã huỷ thì không duyệt được phần dư")
 def _goc_huy():
 	_ct, kho, _tk, ma, pr, ra = _nhan_du_qua_phieu()
 	nen._DA_TAO.append(("Purchase Order", ra["don_du"][0]))
@@ -172,10 +172,10 @@ def _noi_vao(hd):
 	return sorted({d.purchase_receipt or "" for d in frappe.get_doc("Purchase Invoice", hd.name).items})
 
 
-@ca("v1053 thật: hoá đơn gộp hai đợt giao đã hơn 60 ngày được máy nối đúng dòng, không ghi sổ; Kế toán ghi sổ thì sổ cái tất toán đúng")
+@ca("v1054 thật: hoá đơn gộp hai đợt giao đã hơn 60 ngày được máy nối đúng dòng, không ghi sổ; Kế toán ghi sổ thì sổ cái tất toán đúng")
 def _tu_noi():
 	ct = cong_ty()
-	kho, _tk = _kho_rieng(ct, "1053N")
+	kho, _tk = _kho_rieng(ct, "1054N")
 	ncc, a, b = _ncc(), _mon(), _mon()
 	ngay = add_days(today(), -5)
 	p1 = _pn(ct, ncc, kho, [(a, 300, 1000)], add_days(ngay, -71))
@@ -198,10 +198,10 @@ def _tu_noi():
 		round(sum(flt(x.credit) - flt(x.debit) for x in gl if x.account == hd.credit_to), 2)), (600000.0, 600000.0))
 
 
-@ca("v1053 thật: hai chuyến giống hệt, hoá đơn nháp khác đang giữ phiếu, lệch tiền, đã gỡ dấu nối: máy để người xem")
+@ca("v1054 thật: hai chuyến giống hệt, hoá đơn nháp khác đang giữ phiếu, lệch tiền, đã gỡ dấu nối: máy để người xem")
 def _khong_noi():
 	ct = cong_ty()
-	kho, _tk = _kho_rieng(ct, "1053K")
+	kho, _tk = _kho_rieng(ct, "1054K")
 	ngay = add_days(today(), -4)
 	ncc, a = _ncc(), _mon()
 	_pn(ct, ncc, kho, [(a, 10, 1000)], ngay)
@@ -223,10 +223,10 @@ def _khong_noi():
 	la("người đã gỡ thì máy không nối lại", (cp.tu_noi([h3.name]), _noi_vao(h3)), ([], [""]))
 
 
-@ca("v1053 thật: hoá đơn lệch chỉ kể món lệch kèm số phiếu giao, mỗi hoá đơn báo một lần; gửi hỏng thì mai báo lại")
+@ca("v1054 thật: hoá đơn lệch chỉ kể món lệch kèm số phiếu giao, mỗi hoá đơn báo một lần; gửi hỏng thì mai báo lại")
 def _bao_lech():
 	ct = cong_ty()
-	kho, _tk = _kho_rieng(ct, "1053L")
+	kho, _tk = _kho_rieng(ct, "1054L")
 	ncc, a, b = _ncc(), _mon(), _mon()
 	p = _pn(ct, ncc, kho, [(a, 100, 1000), (b, 5, 1000)], add_days(today(), -1))
 	for d, so in zip(p.items, (120, 5)):
@@ -243,17 +243,17 @@ def _bao_lech():
 	la("đã báo thì thôi", (lg.tim([hd.name]), len(gui)), ([], 2))
 
 
-@ca("v1053 thật: bản vá execute() tích ba tin mới cho nhóm đang nhận tin cùng bộ phận, chạy lại không đổi; nhóm thật không bị đụng")
+@ca("v1054 thật: bản vá execute() tích ba tin mới cho nhóm đang nhận tin cùng bộ phận, chạy lại không đổi; nhóm thật không bị đụng")
 def _ban_va():
-	from vagabond.patches import v1053_tin_giao_du as vt
+	from vagabond.patches import v1054_tin_giao_du as vt
 
 	loc = {"parenttype": "Vagabond Settings", "parentfield": "zalo_nhom"}
 	that = {r.name: r.tin_nhan for r in frappe.get_all("Vagabond Kenh Zalo", filters=loc, fields=["name", "tin_nhan"], limit_page_length=0)}
 	ten = []
 	for i, tn in enumerate(("tm_yeu_cau_mua, tm_hang_ve_chua_hoa_don", "kho_nhap_cho_kiem", "bh_dat_ban")):
 		d = frappe.get_doc(dict(doctype="Vagabond Kenh Zalo", parent="Vagabond Settings", parenttype="Vagabond Settings",
-			parentfield="zalo_nhom", idx=900 + i, ten_nhom="Nhóm kiểm 1053 số %d" % i, tin_nhan=tn, bat=0))
-		d.name = "KIEM1053-" + frappe.generate_hash(length=8)
+			parentfield="zalo_nhom", idx=900 + i, ten_nhom="Nhóm kiểm 1054 số %d" % i, tin_nhan=tn, bat=0))
+		d.name = "KIEM1054-" + frappe.generate_hash(length=8)
 		d.db_insert()
 		ten.append(d.name)
 	goc = frappe.get_all
