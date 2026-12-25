@@ -142,7 +142,7 @@ def _nen():
 @contextlib.contextmanager
 def _ky(nv, hom_nay="2001-03-20"):
 	goc, goc_tep = bang_ns.du_lieu, lk.du_lieu_tep
-	with patch.object(bang_ns, "du_lieu", lambda t, *a, **k: goc(t, chi_ma=[], chi_nv=nv)), \
+	with patch.object(bang_ns, "du_lieu", lambda t, *a, **k: goc(t, **dict(k, chi_ma=[], chi_nv=nv))), \
 			patch.object(lk, "du_lieu_tep", lambda t, *a, **k: goc_tep(t, chi_ma=[], chi_nv=nv)), \
 			patch.object(tt, "nowdate", lambda: hom_nay):
 		yield
