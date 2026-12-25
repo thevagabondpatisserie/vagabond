@@ -595,6 +595,12 @@ sdKhai('bao_gia', 'scrBgSua', {
   ma: function (a) { return a[0] || (bgTay && bgTay.name) || ''; },
   tieuDe: sdTieuDe('#bgf_ten', '#bgf_ten_khach', 'ten', 'ten_khach'), luu: ['vagabond.bao_gia.luu']
 });
+sdKhai('don_bao_gia', 'scrDonBaoGia', {
+  ten: 'Đơn mua từ báo giá', lay: function () { return BGM && BGM.d ? { ma: BGM.ma, tep: BGM.tep, tt: BGM.tt, d: BGM.d } : null; },
+  dat: function (v) { BGM = v; }, ma: function () { return (BGM && BGM.ma) || ''; },
+  tieuDe: function (v) { return v && v.d ? (v.d.ten_ncc || v.d.ncc_viet || '') + ' · ' + v.d.mon.length + ' món' : ''; },
+  luu: ['vagabond.bao_gia_mua.luu']
+});
 sdKhai('thu_vien_bg', 'scrTvSua', {
   ten: 'Mục thư viện báo giá', lay: function () { return tvTay; },
   dat: function (v) { tvTay = v; }, ma: function (a) { return a[0] || ''; },
@@ -1196,6 +1202,7 @@ scrTbiGhi = sdBoc('bao_tri_ghi', 'scrTbiGhi', scrTbiGhi);
 scrTsGiao = sdBoc('ban_giao_ts', 'scrTsGiao', scrTsGiao);
 scrTsThu = sdBoc('thu_ve_ts', 'scrTsThu', scrTsThu);
 qmtHoSo = sdBoc('meta_tru_the', 'qmtHoSo', qmtHoSo);
+scrDonBaoGia = sdBoc('don_bao_gia', 'scrDonBaoGia', scrDonBaoGia);
 hoanMoForm = sdBocHop('hoan_tien', 'hoanMoForm', hoanMoForm);
 hoanMoFormDu = sdBocHop('hoan_du', 'hoanMoFormDu', hoanMoFormDu);
 hoanMoFormHuy = sdBocHop('hoan_huy', 'hoanMoFormHuy', hoanMoFormHuy);

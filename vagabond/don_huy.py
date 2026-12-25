@@ -57,6 +57,8 @@ from datetime import datetime, timedelta
 import frappe
 from frappe.utils import add_days, flt, now_datetime
 
+from vagabond import ten_ho_so as ths
+
 # Trạng thái Pancake 6 là đã huỷ, 7 là đã xoá. Chỉ lấy 6: đơn bị XOÁ là đơn
 # nhập nhầm, không có khách nào chuyển tiền cho nó.
 TT_HUY = 6
@@ -788,10 +790,10 @@ def _tep_dinh_kem(doctype, ma_cac):
 		"File",
 		filters={"attached_to_doctype": doctype,
 			"attached_to_name": ["in", list(ma_cac)]},
-		fields=["name", "attached_to_name", "file_url", "file_name"],
+		fields=["name", "attached_to_name", "file_url", "file_name"] + ths.cot(),
 		order_by="creation asc", limit_page_length=0,
 	):
-		ten = f.get("file_name") or ""
+		ten = ths.ten_hien(f)
 		url = f.get("file_url") or ""
 		ra.setdefault(f["attached_to_name"], []).append({
 			# `tep` la ma ban ghi File. Man hinh PHAI tai qua ma nay chu

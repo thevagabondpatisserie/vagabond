@@ -21,6 +21,7 @@ from vagabond.khung import hop_dong as khai
 from vagabond.quyen_phan_he import QUYEN_THU_MUA, chan_neu_khong_thu_mua
 from vagabond.khung import tinh as _tinh
 from vagabond import don_mua_cho as _cho
+from vagabond import thue_don_mua
 from vagabond.bo_phan_nguoi import ten_ngan_bo_phan
 
 # Danh sach nay o vagabond/quyen_phan_he.py, dung chung voi duyet YCMH,
@@ -200,9 +201,10 @@ def xem_po(name):
 				"dvt": r.uom,
 				"gia": flt(r.rate),
 				"tien": flt(r.amount),
+				"thue": r.get(thue_don_mua.O_DONG) or "",
 			}
 		)
-	from vagabond import hang_duoc_mua
+	from vagabond import hang_duoc_mua, ten_ho_so
 
 	hang_duoc_mua.gan(mon)
 	pnk = frappe.get_all(
@@ -226,6 +228,9 @@ def xem_po(name):
 		"tong": flt(d.grand_total),
 		"tong_hang": flt(d.total),
 		"thue": flt(d.total_taxes_and_charges),
+		# v1055: dòng thuế luôn hiện, 0 đ cũng nói rõ là KCT, 0% hay chưa ai chọn.
+		"thue_dong": dict(thue_don_mua.thue_hien(d), gom=int(d.get(thue_don_mua.O_GOM) or 0)),
+		"ho_so": ten_ho_so.tep_cua("Purchase Order", d.name),
 		"trang_thai": d.status,
 		"docstatus": d.docstatus,
 		"nhom": _nhom_po(

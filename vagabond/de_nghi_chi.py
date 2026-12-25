@@ -42,6 +42,7 @@ import re
 import frappe
 from frappe.utils import cint, flt, getdate, now_datetime, nowdate
 
+from vagabond import ten_ho_so as ths
 from vagabond import giam_doc_sua_huy, tep_dinh_kem
 
 DT = "Vagabond De Nghi Chi"
@@ -2109,14 +2110,14 @@ def chi_tiet(ma_phieu=None):
 	ra["tep"] = [
 		{
 			"url": f["file_url"],
-			"ten": f["file_name"],
+			"ten": ths.ten_hien(f),
 			"anh": 1 if tep_dinh_kem.la_anh(f["file_name"]) else 0,
 			"duoi": tep_dinh_kem.nhan_duoi(f["file_name"]),
 		}
 		for f in frappe.get_all(
 			"File",
 			filters={"attached_to_doctype": DT, "attached_to_name": ma_phieu},
-			fields=["file_url", "file_name"],
+			fields=["file_url", "file_name"] + ths.cot(),
 			limit_page_length=0,
 		)
 	]
@@ -2124,7 +2125,7 @@ def chi_tiet(ma_phieu=None):
 	# khoản đó chứ không dồn hết xuống chân phiếu. Kế toán soi một khoản thì
 	# cần đúng tờ chứng từ của khoản ấy.
 	for d in ra.get("cac_khoan") or []:
-		d["tep_hien"] = tep_dinh_kem.hien(d.get("tep"))
+		d["tep_hien"] = tep_dinh_kem.hien(d.get("tep"), DT, ma_phieu)
 	ra["trung_anh"] = _phieu_chung_anh(doc)
 	# v1041: kết quả máy soát cho người duyệt, và tháng lương của phiếu thưởng.
 	ra.pop("may_doc", None)

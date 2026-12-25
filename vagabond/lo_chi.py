@@ -1002,6 +1002,8 @@ def dung_tep(ma, ban, dong):
 import frappe  # noqa: E402
 from frappe.utils import cint, flt, getdate, now_datetime, nowdate  # noqa: E402
 
+from vagabond import ten_ho_so as ths  # noqa: E402
+
 
 def _hs():
 	from vagabond import ho_so_tt
@@ -1554,10 +1556,10 @@ def _unc_lo_cho_man(lo, v, hs):
 	"""UNC cả lô chỉ cho kế toán, giám đốc xem (có tiền của mọi nhà khác)."""
 	if not ((hs.VAI_FIN | hs.VAI_GD) & v) or not lo.get("unc_lo_tep"):
 		return {}
-	f = frappe.db.get_value("File", lo.unc_lo_tep, ["file_name", "file_url"], as_dict=True) or {}
+	f = frappe.db.get_value("File", lo.unc_lo_tep, ["file_name", "file_url"] + ths.cot(), as_dict=True) or {}
 	if not f:
 		return {}
-	return {"ten": f.get("file_name") or lo.unc_lo_tep, "url": f.get("file_url") or "",
+	return {"ten": ths.ten_hien(f) or lo.unc_lo_tep, "url": f.get("file_url") or "",
 		"luc": str(lo.get("unc_lo_luc") or ""), "boi": lo.get("unc_lo_boi") or ""}
 
 
