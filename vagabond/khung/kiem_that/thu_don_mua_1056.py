@@ -180,6 +180,24 @@ def _bao_gia():
 		frappe.local.response.pop(k, None)
 
 
+@ca("v1056 thật: món tặng giá 0 đ trên báo giá, mã đã từng mua: xem thử và lưu ra cùng một tổng, giá vẫn 0; lưu lại vẫn 0")
+def _gia_khong():
+	from vagabond import gia_don_mua
+
+	w = _the_gioi()
+	mon = _dung(w, 8, 8)
+	d = {"ncc": w.ncc, "ngay_can": str(add_days(today(), 3)), "thue": tm.KCT, "gom": 0, "tep": [{"url": _tep(), "loai": "bao-gia"}],
+		"mon": [{"viet": "Hộp", "ma": mon[0], "dvt": w.dvt, "sl": 1, "gia": 100000}, {"viet": "Mẫu tặng", "ma": mon[1], "dvt": w.dvt, "sl": 1, "gia": 0}]}
+	lan = [{"ncc": w.ncc, "ngay": today(), "luc": "1", "hd": "HD-GIA", "gia": 30000}]
+	with patch.object(gia_don_mua, "_lan_mua", lambda ma, cty: {m: lan for m in ma}):
+		x = bg.xem_thu(json.dumps(d))
+		la("xem thử", x["tong"], 100000)
+		po = frappe.get_doc("Purchase Order", bg.luu(json.dumps(dict(d, tong_xem=x["tong"])))["don"])
+		la("đã lưu", (_so(po), po.items[1].rate), ((100000, 0, 100000, 0), 0))
+		_chon(po, "10%")
+		la("đổi thuế rồi vẫn 0", (_so(po), po.items[1].rate), ((100000, 10000, 110000, 1), 0))
+
+
 @ca("v1056 thật: người không thuộc Thu mua không soạn, không xem thử, không đổi thuế, không xác nhận, không tải hồ sơ được")
 def _quyen():
 	def cam(*_a, **_k):

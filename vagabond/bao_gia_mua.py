@@ -560,6 +560,7 @@ def luu(du_lieu):
 		frappe.throw("Tệp báo giá đã nằm trong chứng từ khác. Chọn lại tệp.")
 	po = _dung_don(b)
 	po.flags.ignore_permissions = True
+	po.flags.vgb_gia_da_xem = 1
 	po.insert()
 	loai = {t["url"]: t["loai"] if t["loai"] in ten_ho_so.LOAI_DON_MUA else "bao-gia" for t in b["tep"]}
 	if len(tep_dinh_kem.gan_vao(PO, po.name, "", list(loai), loai)) != len(loai):
