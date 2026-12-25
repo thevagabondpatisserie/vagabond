@@ -72,7 +72,12 @@
   "nguoi_sales",
   "mon_event",
   "lich_su_event",
-  "doi_cho_bep"
+  "doi_cho_bep",
+  "co_in",
+  "noi_dung_in",
+  "brief_in",
+  "viec_bo_phan",
+  "tra_sau_hd"
  ],
  "fields": [
   {
@@ -463,6 +468,39 @@
    "fieldtype": "Long Text",
    "label": "Khách xin đổi sát giờ, chờ bếp trưởng",
    "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "co_in",
+   "fieldtype": "Check",
+   "label": "Có in logo, thiệp"
+  },
+  {
+   "depends_on": "co_in",
+   "fieldname": "noi_dung_in",
+   "fieldtype": "Small Text",
+   "label": "Nội dung in logo, thiệp"
+  },
+  {
+   "fieldname": "brief_in",
+   "fieldtype": "Link",
+   "label": "Brief in logo, thiệp",
+   "options": "Vagabond Brief Thiet Ke",
+   "read_only": 1
+  },
+  {
+   "fieldname": "viec_bo_phan",
+   "ignore_xss_filter": 1,
+   "fieldtype": "Long Text",
+   "label": "Việc các bộ phận (máy ghi)",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "tra_sau_hd",
+   "fieldtype": "Check",
+   "label": "Khách trả sau khi nhận hoá đơn (công nợ)",
+   "read_only": 1
   }
  ],
  "links": [
@@ -477,7 +515,7 @@
    "link_fieldname": "custom_hop_dong"
   }
  ],
- "modified": "2026-12-25 13:00:00.000000",
+ "modified": "2026-12-25 13:10:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Hop Dong Ban Hang",

@@ -259,8 +259,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_loc_gon_952,
 	# v1032 vòng viền ô gõ nằm đúng khung, ô tìm màn Trợ lý trả lời khách (anh Việt 24/12/2026).
 	thu_o_tim_1032,
-	# v1041 chạy được trên cả nền đang dùng lẫn Frappe, ERPNext mới (25/12/2026).
-	thu_nen_moi_1041,
+	# v1042 chạy được trên cả nền đang dùng lẫn Frappe, ERPNext mới (25/12/2026).
+	thu_nen_moi_1042,
 	thu_so_don_sua_828,
 	thu_so_don_con_lam_793,
 	# v747 đơn chat lên thẳng ERP, phiếu đặt mã CHT (anh Việt duyệt 08/12/2026).
@@ -443,6 +443,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_hang_duoc_mua_1017,
 	# v1026 máy tự xin Kho tổng chuyển nguyên liệu kho bếp còn thiếu (anh Việt 24/12/2026).
 	thu_nguyen_lieu_ke_hoach_1026,
+	# v1035 tồn tối thiểu, trần tiền, từ chối trong Gom, xin mua thành chuyển kho (anh Việt 24/12/2026).
+	thu_ton_toi_thieu_1019,
 	# v994 thống nhất tên, bếp, kho mặc định mã bán thành phẩm (anh Việt 23/12/2026).
 	thu_ten_btp_994,
 	# v1009 Quầy D1, bếp và kho mặc định thành phẩm, chặn Kho tổng 307 (anh Việt 24/12/2026).
@@ -699,6 +701,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bao_tri_838,
 	# v930 Đơn event, tea break có chi tiết gói, Event sắp tới cho bếp (anh Việt chọn hướng A 21/12/2026).
 	thu_don_event_930,
+	# v1019 Đơn event đợt 2: bánh công ty làm từ món có sẵn, việc các bộ phận, tiền mọi cách trả (anh Việt 24/12/2026).
+	thu_don_event_1019,
 	thu_bao_tri_tem_889,
 	# v926 chi tiết máy hiện đủ Thông tin máy, dòng trống ghi chưa có (anh Việt 21/12/2026).
 	thu_thong_tin_may_926,
@@ -774,6 +778,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_ho_pancake_1004,
 	thu_tien_khach_lay_1024,
 	thu_con_phai_thu_1004,
+	# v1035 máy làm thay ba việc: đính UNC tự ghi nhận, một tin gộp cho giám đốc, đơn mua 0 đ (anh Việt 24/12/2026).
+	thu_may_lam_thay_1035,
 )
 
 

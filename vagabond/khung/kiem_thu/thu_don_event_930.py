@@ -158,9 +158,11 @@ def _noi():
 	from vagabond import duong_app, kenh_zalo
 
 	man = {k: ten for k, ten, _g in duong_app.MAN}
-	la("khoá EVT", man.get("EVT"), "Đơn event")
+	# v1019 đổi tên ô thành "Đơn event, bánh công ty", giữ slug cũ cho link đã gửi.
+	la("khoá EVT", man.get("EVT"), "Đơn event, bánh công ty")
 	la("khoá EVSAP", man.get("EVSAP"), "Event sắp tới")
-	la("slug", (duong_app.slugify("Đơn event"), duong_app.slugify("Event sắp tới")), ("don-event", "event-sap-toi"))
+	la("slug EVT giữ don-event", {k: g for k, _t, g in duong_app.MAN}.get("EVT"), "don-event")
+	la("slug", duong_app.slugify("Event sắp tới"), "event-sap-toi")
 	dung("tin bep_event đăng ký cho Bếp", kenh_zalo.TIN.get("bep_event", ("",))[0] == "Bếp")
 	p = io.open(os.path.join(GOC, "patches.txt"), encoding="utf-8").read().split()
 	dung("bản vá v930 đăng ký", "vagabond.patches.v930_tin_don_event" in p)

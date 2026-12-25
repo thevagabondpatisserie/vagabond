@@ -138,7 +138,9 @@ MAN = (
 	# v838: sổ tủ đông, tủ mát, máy lạnh của Kho; tem QR mở ?mo=<mã máy> (bao_tri.py, 45-xuat-kho-them.js).
 	("TBI", "Thiết bị và bảo trì", None),
 	# v930: đơn event, tea break có chi tiết gói (don_event.py, 33-don-tiec.js); Event sắp tới mở ?mo=<đơn>.
-	("EVT", "Đơn event", None),
+	# v1019 (anh Việt 24/12): đổi tên "Đơn event, bánh công ty" để Sales biết đơn sỉ làm riêng (Bûche cắt
+	# nhỏ theo ngân sách) lên ở đây; giữ slug cũ don-event cho link đã gửi.
+	("EVT", "Đơn event, bánh công ty", "don-event"),
 	("EVSAP", "Event sắp tới", None),
 	# v614 phân hệ Khách hàng (crm.py, 58-crm.js).
 	("CRMGOI", "Danh sách gọi của tôi", None),
@@ -260,7 +262,6 @@ MAN = (
 
 	# --- Mua hàng và kho
 	("PO", "Đơn mua hàng", None),
-	("DUYETYC", "Duyệt yêu cầu", None),
 	# v646: gom yêu cầu mua các bộ phận thành đơn mua theo nhà cung cấp (gom_mua.py, 70-gom-mua.js).
 	("GOMMUA", "Gom yêu cầu mua", None),
 	# v653: đợt trả nhà cung cấp ngày 10 và 20 (du_chi.py, 71-du-chi.js).
@@ -469,7 +470,8 @@ SLUG_DA_CHAY = {
 	"hoa-don-ban": "HDBAN",
 	"doi-chieu-mua": "DCM",
 	"don-mua-hang": "PO",
-	"duyet-yeu-cau": "DUYETYC",
+	# v1035: màn Duyệt yêu cầu gộp vào Gom yêu cầu mua, địa chỉ cũ mở màn đó.
+	"duyet-yeu-cau": "GOMMUA",
 	"nha-cung-cap": "NCC",
 	"bang-gia": "BGIA",
 	"nhap-kho": "RCV",
@@ -488,6 +490,9 @@ SLUG_DA_CHAY = {
 	"hop-dong": "HDG",
 	"thanh-toan": "PAY",
 }
+
+# Màn đã gộp vào màn khác: địa chỉ cũ vẫn mở được, trỏ về màn đang dùng.
+SLUG_DA_GOP = (("duyet-yeu-cau", "GOMMUA"),)
 
 # Web Page dang co tren site, KHONG duoc dat slug trung. Lay tu ban ghi that
 # ngay 23/08/2026, ke ca trang chua xuat ban, vi trang chua xuat ban van giu
@@ -517,6 +522,8 @@ def _cap_duong():
 	"""
 	for khoa, ten, ghi_de in MAN:
 		yield (ghi_de or slugify(ten)), khoa
+	for slug, khoa in SLUG_DA_GOP:
+		yield slug, khoa
 	for ma, ten in DANH_MUC:
 		yield "%s-%s" % (TIEN_TO_DANH_MUC, slugify(ten)), "DM:" + ma
 	for ma, ten in PHAN_HE:

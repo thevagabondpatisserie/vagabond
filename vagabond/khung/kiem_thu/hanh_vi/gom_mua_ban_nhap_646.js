@@ -46,7 +46,7 @@ async function nghi() { for (let i = 0; i < 12; i++) await Promise.resolve(); aw
 function duLieu(muaBo) {
   return { so_dong: 3, so_phieu: 3, nhom: [
     { ncc: 'NCC-A', ten_ncc: 'Bơ sữa An Phú', so_mon: 1, so_phieu: 1,
-      mon: [{ ma: 'BO', ten: 'Bơ lạt', mua: muaBo, xin: muaBo, dvt: 'Gram', ton: 0, cho_ve: 0, gia: 0.25, phieu: [{ phieu: 'YC-1', xin: muaBo }] }] },
+      mon: [{ ma: 'BO', ten: 'Bơ lạt', mua: muaBo, xin: muaBo, dvt: 'Gram', ton: 0, cho_ve: 0, gia: 0.25, phieu: [{ phieu: 'YC-1', dong: 'D-1', xin: muaBo }] }] },
     { ncc: 'NCC-B', ten_ncc: 'Sữa Long Thành', so_mon: 2, so_phieu: 2,
       mon: [{ ma: 'SUA', ten: 'Sữa tươi', mua: 12, xin: 12, dvt: 'Hộp', ton: 0, cho_ve: 0, gia: 30000, phieu: [{ phieu: 'YC-2', xin: 12 }] },
         { ma: 'KEM', ten: 'Kem', mua: 6, xin: 6, dvt: 'Hộp', ton: 0, cho_ve: 0, gia: 90000, phieu: [{ phieu: 'YC-3', xin: 6 }] }] }] };
@@ -254,6 +254,7 @@ function duLieuDai() {
   const gui = c.goi.filter(x => x.m === 'vagabond.gom_mua.chot');
   assert.equal(gui.length, 1, 'đã chốt một nhóm');
   assert.deepEqual(JSON.parse(gui[0].a.dong), [{ ma: 'BO', sl: 6000 }], 'chốt đúng số đã sửa');
+  assert.deepEqual(Object.keys(JSON.parse(gui[0].a.cho)), ['D-1'], 'gửi kèm số chờ mua đã thấy của đúng nhóm này, để máy chủ so lại');
   await c.tua(1000);
   assert.equal(nhap(kho).length, 1, 'nhóm khác còn số đã sửa thì bản nháp còn');
   const d = appMoi(kho, may);
