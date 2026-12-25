@@ -184,6 +184,13 @@ def muc_theo_ngay(muc, ngay=None):
 	return doi_muc(muc, het_8(ngay or nowdate(), han_8()))
 
 
+def muc_dong_theo_ngay(muc, goc, ngay=None):
+	"""(mức, mức gốc) của một dòng theo ngày bán, đổi được cả hai chiều: dòng
+	báo giá giao năm sau là 10% (gốc 8), hoá đơn lập trong tháng 12 vẫn là 8%."""
+	from frappe.utils import nowdate
+	return doi_dong_thue(muc, goc, het_8(ngay or nowdate(), han_8()))
+
+
 def _ky_hieu_cai_dat():
 	import frappe
 	return str(frappe.db.get_single_value("MInvoice Phat Hanh Settings", "ky_hieu") or "").strip()

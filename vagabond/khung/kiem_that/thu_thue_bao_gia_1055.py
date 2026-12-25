@@ -44,7 +44,7 @@ def _luu(khach, gom=0, **k):
 	return r
 
 
-def _so(r):
+def _so_to(r):
 	return [d["thue_pt"] for d in r["dong"]], r["tong_cong"]
 
 
@@ -53,11 +53,11 @@ def _luu_doi():
 	with _han(), _ngay("2026-12-25"):
 		kh = _khach()
 		r = _luu(kh, ngay_giao="2027-01-05")
-		la("giao 05/01", _so(r), ([10, 10], 1650000))
-		la("đọc lại", _so(bg.chi_tiet(r["name"])), ([10, 10], 1650000))
+		la("giao 05/01", _so_to(r), ([10, 10], 1650000))
+		la("đọc lại", _so_to(bg.chi_tiet(r["name"])), ([10, 10], 1650000))
 		r = bg.luu(frappe.as_json(dict(bg.chi_tiet(r["name"]), ngay_giao="2026-12-30")))
-		la("dời về 30/12", _so(bg.chi_tiet(r["name"])), ([8, 10], 1630000))
-		la("giá gồm VAT, giao 05/01", _so(_luu(kh, gom=1, ngay_giao="2027-01-05")), ([10, 10], 1500000))
+		la("dời về 30/12", _so_to(bg.chi_tiet(r["name"])), ([8, 10], 1630000))
+		la("giá gồm VAT, giao 05/01", _so_to(_luu(kh, gom=1, ngay_giao="2027-01-05")), ([10, 10], 1500000))
 		la("bản in khớp số lưu", bg.xem_truoc(r["name"])["html"].count("1.630.000") > 0, True)
 
 
@@ -72,7 +72,7 @@ def _qua_nam():
 			bg.doi_trang_thai(nhap, "Đã gửi khách")
 			la("nháp gửi năm mới", flt(frappe.db.get_value(bg.DT, nhap, "tong_cong")), 1650000.0)
 			la("dòng cũng lưu", frappe.get_all("Bao Gia Dong", filters={"parent": nhap}, pluck="thue_pt", order_by="idx asc"), [10.0, 10.0])
-			la("tờ gửi tháng 12", _so(bg.chi_tiet(gui)), ([8, 10], 1630000))
+			la("tờ gửi tháng 12", _so_to(bg.chi_tiet(gui)), ([8, 10], 1630000))
 
 
 @ca("v1055 nhân bản, mở vòng mới, lưu mẫu rồi lập từ mẫu: mức gốc không mất")
@@ -83,10 +83,10 @@ def _chep():
 			r = _luu(kh, ngay_giao="2027-01-05")
 			ban = bg.nhan_ban(r["name"])
 			nen._DA_TAO.append((bg.DT, ban))
-			la("nhân bản: bỏ ngày giao, tính theo hôm nay", (bg.chi_tiet(ban)["ngay_giao"], _so(bg.chi_tiet(ban))), ("", ([8, 10], 1630000)))
+			la("nhân bản: bỏ ngày giao, tính theo hôm nay", (bg.chi_tiet(ban)["ngay_giao"], _so_to(bg.chi_tiet(ban))), ("", ([8, 10], 1630000)))
 			vong = bg.tao_phien_ban(r["name"], "Khách đổi số lượng")["name"]
 			nen._DA_TAO.append((bg.DT, vong))
-			la("vòng mới giữ ngày giao", _so(bg.chi_tiet(vong)), ([10, 10], 1650000))
+			la("vòng mới giữ ngày giao", _so_to(bg.chi_tiet(vong)), ([10, 10], 1650000))
 			mau = bg.mau_luu(r["name"], "Mẫu thử 1055")["name"]
 			nen._DA_TAO.append((bg.DT, mau))
 			la("lập từ mẫu trong tháng 12", [d["thue_pt"] for d in bg.tu_mau(mau)["dong"]], [8, 10])
@@ -116,8 +116,9 @@ def _len_hop_dong():
 		la("bảng hàng hợp đồng", ([x["thue_pt"] for x in ct["dong_bao_gia"]], ct["tom_tat_thue"]["tong_cong"]), ([10, 10], 1650000))
 		pl = hp._khoi_phu_luc(hd, "SO-THU")
 		dung("Phụ lục 01 cùng tổng với hợp đồng, đúng số báo giá", "1.650.000" in pl and "1.630.000" not in pl and to in pl)
-		with patch.object(hh, "muc_theo_ngay", lambda m, ngay=None: tb.doi_muc(m, True)):
-			la("dòng hoá đơn lập ngày giao", [x["thue_pt"] for x in hh.dong_tu_hop_dong(hd)["dong"]], [10, 10])
+		for ngay, mong in (("2026-12-28", [8, 10]), ("2027-01-05", [10, 10])):
+			with patch.object(hh, "nowdate", lambda n=ngay: n):
+				la("dòng hoá đơn lập ngày " + ngay, [x["thue_pt"] for x in hh.dong_tu_hop_dong(hd)["dong"]], mong)
 		to, hd = _hop_dong(kh, giao="2027-01-05")
 		la("không chọn ngày sự kiện thì lấy ngày giao của báo giá",
 			(str(frappe.db.get_value(hh.DT_HD, hd, "ngay_su_kien")), flt(frappe.db.get_value(hh.DT_HD, hd, "gia_tri"))), ("2027-01-05", 1650000.0))
@@ -147,13 +148,36 @@ def _dieu_chinh():
 def _luu_desk():
 	with _han(), _ngay("2026-12-25"):
 		ten = _luu(_khach())["name"]
-		la("trước khi sửa", _so(bg.chi_tiet(ten)), ([8, 10], 1630000))
+		la("trước khi sửa", _so_to(bg.chi_tiet(ten)), ([8, 10], 1630000))
 		d = frappe.get_doc(bg.DT, ten)
 		d.update({"ngay_giao": "2027-01-05", "trang_thai": "Đã gửi khách"})
 		d.save()
-		la("đọc lại sau khi lưu Desk", _so(bg.chi_tiet(ten)), ([10, 10], 1650000))
+		la("đọc lại sau khi lưu Desk", _so_to(bg.chi_tiet(ten)), ([10, 10], 1650000))
 		dung("bản in ra tổng mới", "1.650.000" in bg._html(ten))
 		d = frappe.get_doc(bg.DT, ten)
 		d.ngay_giao = "2026-12-30"
 		d.save()
-		la("khách đã cầm: giữ nguyên", _so(bg.chi_tiet(ten)), ([10, 10], 1650000))
+		la("khách đã cầm: giữ nguyên", _so_to(bg.chi_tiet(ten)), ([10, 10], 1650000))
+
+
+@ca("v1055 sổ cái: hợp đồng giao 05/01/2027, hoá đơn lập 28/12 ghi thuế 8%, lập 05/01 ghi 10%, đúng 131, 5111, 33311")
+def _so_cai():
+	from vagabond.khung.kiem_that.thu_thue_ky_hieu_1020 import _ban, _ghi, _so
+
+	with _han(), _ngay("2026-12-25"):
+		r = _luu(_khach(), ngay_giao="2027-01-05", dong=[{"ten_mon": "Bánh thử", "so_luong": 1, "don_gia": 1000000, "thue_pt": 8}])
+		la("báo giá 10%", _so_to(r), ([10], 1100000))
+		bg.doi_trang_thai(r["name"], "Khách duyệt")
+		hd = bg.tao_hop_dong(r["name"], so_hop_dong="THU-1055-" + r["name"], ngay_ky="2026-12-25")
+		nen._DA_TAO.append((hh.DT_HD, hd))
+		for ngay, mong in (("2026-12-28", (1080000, 1000000, 80000)), ("2027-01-05", (1100000, 1000000, 100000))):
+			with patch.object(hh, "nowdate", lambda n=ngay: n):
+				dong = hh.dong_tu_hop_dong(hd)["dong"]
+			si, _tk = _ban(ngay, (1000000,), (None,), gom=0)
+			si.set("taxes", [])
+			hh._dat_thue(si, dong)
+			si.save(ignore_permissions=True)
+			si.reload()
+			tk = si.taxes[0].account_head
+			dung("tài khoản thuế đầu ra: " + tk, tk.startswith("33311") or "33311" in (frappe.db.get_value("Account", tk, "account_number") or ""))
+			la("131, 5111, 33311 lập ngày " + ngay, _so(_ghi(si), tk), mong)

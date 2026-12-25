@@ -161,3 +161,39 @@ def _luu_desk():
 		t = to(gom=0, trang_thai="Đã gửi khách")
 		bg.chuan_hoa_khi_luu(t)
 		la("nhập lại tờ đã gửi tháng 12: không đổi", muc(t), [8, 8])
+
+
+class _Hoa_don(To):
+	company = "Tiệm thử"
+
+	def append(self, bang, dong):
+		self.taxes = getattr(self, "taxes", []) + [dong]
+
+
+@ca("v1055 hoá đơn từ hợp đồng: thuế theo ngày lập hoá đơn, báo giá giao năm sau mà lập trong tháng 12 vẫn 8%")
+def _hoa_don_hop_dong():
+	from types import SimpleNamespace
+
+	from vagabond import hop_dong_hoa_don as hh
+
+	def lap(dong, ngay):
+		si = _Hoa_don(posting_date=ngay)
+		with patch.object(hh.frappe, "db", SimpleNamespace(get_value=lambda *a, **k: "33311 - THU"), create=True):
+			hh._dat_thue(si, dong)
+		return [(t["rate"], t[tb.TRUONG_GOC], t["description"]) for t in getattr(si, "taxes", [])]
+
+	with luc():
+		t = to((8, 8), ngay_giao="2027-01-05")
+		bg.ap_thue(t)
+		dong = [{"thue_pt": d.thue_pt, "thue_goc": d.thue_goc} for d in t.dong]
+		la("báo giá đã là 10%", [d["thue_pt"] for d in dong], [10, 10])
+		la("lập 28/12", lap(dong, "2026-12-28"), [(8, 0, "Thuế GTGT 8%")])
+		la("lập 05/01", lap(dong, "2027-01-05"), [(10, 8, "Thuế GTGT 10%")])
+		la("dòng Sales tự chọn 10%", lap([{"thue_pt": 10}], "2026-12-28"), [(10, 0, "Thuế GTGT 10%")])
+		la("hai mức gốc khác nhau không ghi gốc", lap([{"thue_pt": 8}, {"thue_pt": 10}], "2027-01-05"), [(10, 0, "Thuế GTGT 10%")])
+		tep = {"BG": t, "HD": To(bao_gia="BG", gia_tri=2160000, trang_thai="Đang thực hiện", name="HD")}
+		for ngay, mong in (("2026-12-28", [(8, 0), (8, 0)]), ("2027-01-05", [(10, 8), (10, 8)])):
+			with patch.object(hh, "_quyen", lambda: None), patch.object(hh, "_ghi_so_duoc", lambda: False), patch.object(hh, "nowdate", lambda n=ngay: n), \
+					patch.object(hh, "_hop_dong", lambda ten: tep["HD"]), patch.object(hh.frappe, "db", SimpleNamespace(exists=lambda *a: True), create=True), \
+					patch.object(hh.frappe, "get_doc", lambda dt, ten: tep["BG"], create=True):
+				la("dòng cho màn, mở ngày " + ngay, [(d["thue_pt"], d["thue_goc"]) for d in hh.dong_tu_hop_dong("HD")["dong"]], mong)
