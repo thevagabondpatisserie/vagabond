@@ -69,7 +69,7 @@ async function app(api, tim) {
   t.bam('data-mo', 'lech'); let oSo = { value: '12500000' };
   t.nghe.change({ target: { closest: (x) => x === '[data-o="so"]' ? oSo : null } });
   assert.strictEqual(oSo.value, '12.500.000', 'số vừa gõ có dấu chấm hàng nghìn');
-  /* v1059: biên bản PDF đi cùng lời báo lệch trong một lần gửi */
+  /* v1060: biên bản PDF đi cùng lời báo lệch trong một lần gửi */
   const chonTep = (f) => t.nghe.change({ target: { closest: (x) => x === '[data-teplech]' ? { files: [f] } : null } });
   let hongTep = 1;
   t = trang((ten) => ten === 'du_lieu' ? { ok: 1, ten: 'A', bb: BB({ het_ky: 0 }), ds: [{ ma: 'BB1', ten: 'Năm 2026' }, { ma: 'BB0', ten: 'Năm 2025' }] } : hongTep ? { ok: 0, ly_do: 'tep_sai', cau: 'Tệp PDF này không mở được.' } : { ok: 1, bb: BB({ tt: 'Có lệch' }) }); await nghi();
