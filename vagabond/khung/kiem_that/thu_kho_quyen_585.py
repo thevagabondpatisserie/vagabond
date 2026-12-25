@@ -40,7 +40,7 @@ def _():
 		df = frappe.get_meta(dt).get_field(truong)
 		dung("có ô %s.%s sau migrate" % (dt, truong), bool(df))
 		la("%s.%s bỏ qua User Permission" % (dt, truong), int(df.ignore_user_permissions or 0) if df else None, 1)
-	u = _ghi(frappe.get_doc({"doctype": "User", "email": "kt585-kho-%s@example.invalid" % frappe.generate_hash(length=8),
+	u = _ghi(frappe.get_doc({"doctype": "User", "email": "kt585-kho-%s@example.test" % frappe.generate_hash(length=8),
 		"first_name": "Kiểm quyền kho 585", "enabled": 1, "send_welcome_email": 0,
 		"roles": [{"role": "Stock User"}]}))
 	_ghi(frappe.get_doc({"doctype": "User Permission", "user": u.name, "allow": "Warehouse",

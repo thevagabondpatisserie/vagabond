@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1041
+- Không đổi thao tác: chuẩn bị cho đợt cập nhật bản nền Frappe, ERPNext, nhận hàng, hoàn tất lệnh và mẫu tin Zalo chạy như cũ trên cả hai bản.
+
 ## v1034
 - Tìm nhanh trong cài đặt Trợ lý trả lời khách
 Mới: Màn Trợ lý trả lời khách (bánh răng ở Chat tư vấn khách) có ô tìm ở đầu màn. Gõ tên kênh hay việc cần chỉnh là chỉ còn đúng phần đó. | Tìm nhanh trong cài đặt Trợ lý trả lời khách

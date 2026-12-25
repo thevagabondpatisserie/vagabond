@@ -59,7 +59,7 @@ def _ngoai_te():
 def _quyen():
     hd=_hoa_don_mua(120000)
     truoc=frappe.session.user
-    u=frappe.get_doc({"doctype":"User","email":"kiem402-%s@example.invalid" % frappe.generate_hash(length=8),
+    u=frappe.get_doc({"doctype":"User","email":"kiem402-%s@example.test" % frappe.generate_hash(length=8),
         "first_name":"Kiểm công nợ","enabled":1,"send_welcome_email":0,
         "roles":[{"role":"Accounts User"}]}).insert(ignore_permissions=True)
     _DA_TAO.append((u.doctype,u.name))
@@ -97,7 +97,7 @@ def _tra_truoc_erp():
     hd = _hoa_don_mua(1000000)
     tam = _tk_tam(hd.company)
     truoc = frappe.session.user
-    u = frappe.get_doc({"doctype": "User", "email": "kiem549-%s@example.invalid" % frappe.generate_hash(length=8),
+    u = frappe.get_doc({"doctype": "User", "email": "kiem549-%s@example.test" % frappe.generate_hash(length=8),
         "first_name": "Thu mua 549", "enabled": 1, "send_welcome_email": 0,
         "roles": [{"role": "Purchase User"}]}).insert(ignore_permissions=True)
     _DA_TAO.append((u.doctype, u.name))
@@ -164,7 +164,7 @@ def _duyet_du_song_va_tu_choi():
     hd = _hoa_don_mua(1000000)
     tam = _tk_tam(hd.company)
     truoc = frappe.session.user
-    u = frappe.get_doc({"doctype": "User", "email": "kiem549b-%s@example.invalid" % frappe.generate_hash(length=8),
+    u = frappe.get_doc({"doctype": "User", "email": "kiem549b-%s@example.test" % frappe.generate_hash(length=8),
         "first_name": "Thu mua 549b", "enabled": 1, "send_welcome_email": 0,
         "roles": [{"role": "Purchase User"}]}).insert(ignore_permissions=True)
     _DA_TAO.append((u.doctype, u.name))
@@ -224,7 +224,7 @@ def _doi_ve_co_552():
         _DA_TAO.append((a.doctype, a.name))
         nh = [a.name]
     truoc = frappe.session.user
-    u = frappe.get_doc({"doctype": "User", "email": "kiem552-%s@example.invalid" % frappe.generate_hash(length=8),
+    u = frappe.get_doc({"doctype": "User", "email": "kiem552-%s@example.test" % frappe.generate_hash(length=8),
         "first_name": "Thu mua 552", "enabled": 1, "send_welcome_email": 0,
         "roles": [{"role": "Purchase User"}]}).insert(ignore_permissions=True)
     _DA_TAO.append((u.doctype, u.name))

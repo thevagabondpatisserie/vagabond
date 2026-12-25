@@ -197,6 +197,7 @@
   },
   {
    "fieldname": "nguon_phi",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "label": "Nguồn phí đã dùng",
    "hidden": 1,
@@ -249,5 +250,5 @@
  "track_changes": 1,
  "autoname": "format:CTSAN-{#####}",
  "is_submittable": 1,
- "modified": "2026-11-18 19:00:00.000000"
+ "modified": "2026-12-25 13:00:00.000000"
 }

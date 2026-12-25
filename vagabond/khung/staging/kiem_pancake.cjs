@@ -23,7 +23,9 @@ const {chromium}=require('playwright');
       // Frappe16 page.add_inner_button đưa thao tác vào menu trên mobile.
       if(width<768){
         await page.locator('.menu-btn-group:visible button').click({timeout:60000});
-        await page.getByRole('link',{name:'Đối soát và mở lại',exact:true}).click();
+        // Bản cũ là thẻ a trong menu; bản mới dựng dòng menu riêng gắn vào body.
+        const muc={name:'Đối soát và mở lại',exact:true};
+        await page.getByRole('link',muc).or(page.getByRole('menuitem',muc)).filter({visible:true}).click();
       }else{
         await page.getByRole('button',{name:'Đối soát và mở lại',exact:true}).click({timeout:60000});
       }

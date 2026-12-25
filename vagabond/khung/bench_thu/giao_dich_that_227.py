@@ -288,8 +288,9 @@ def _duong_script():
 			return {"data": [don_khac, don_dung], "total_pages": 1, "total_entries": 2, "page_number": 1, "page_size": 50, "success": True}
 		return {}
 
-	goc_post, goc_get = iu.make_post_request, iu.make_get_request
-	iu.make_post_request, iu.make_get_request = post_gia, get_gia
+	from vagabond.khung.kiem_that import nen
+
+	http = nen.gia_http(get=get_gia, post=post_gia)
 	si = _si("227", "227", ten="", mst="")
 	si2 = _si("227", "", ten="", mst="")
 	si3 = _si("227", "", ten="", mst="")
@@ -357,7 +358,7 @@ def _duong_script():
 		_ghi("SS6 trang 5 vẫn đầy: không gọi Save", dem["save"], so)
 		_ghi("SS6 trang 5 vẫn đầy: không giữ cờ (chưa tới bước gửi)", int(r3[3] or 0), 0)
 	finally:
-		iu.make_post_request, iu.make_get_request = goc_post, goc_get
+		http.close()
 		_don_dep([si, si2, si3])
 
 

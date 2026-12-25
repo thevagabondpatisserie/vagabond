@@ -318,7 +318,7 @@ def _desk_map_sai():
 @ca('#273 quyền thật: Sales không đọc được tài khoản SePay, kế toán đọc được')
 def _quyen_doc_sepay():
 	cu = frappe.session.user
-	u = frappe.get_doc({'doctype': 'User', 'email': 'kt273-'+frappe.generate_hash(length=10)+'@example.invalid',
+	u = frappe.get_doc({'doctype': 'User', 'email': 'kt273-'+frappe.generate_hash(length=10)+'@example.test',
 		'first_name': 'Kiểm quyền SePay', 'enabled': 1, 'send_welcome_email': 0,
 		'roles': [{'role': 'Sales User'}]})
 	u.insert(ignore_permissions=True)

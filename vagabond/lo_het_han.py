@@ -283,3 +283,26 @@ def mo_han_lo(doc, method=None):
 				title='Kiểm tra hạn dùng', indicator='orange')
 	giu_han_da_nhap._vagabond = True
 	lop.set_expiry_date = giu_han_da_nhap
+	_giu_ngay_san_xuat(lop)
+
+
+def _giu_ngay_san_xuat(lop):
+	"""ERPNext bản mới tự điền ngày sản xuất bằng hôm nay rồi chặn hạn dùng đứng trước nó.
+
+	Nhận hàng quá hạn chỉ nhắc, không chặn (#489), và ngày sản xuất máy tự đoán không phải ngày
+	trên nhãn. Bỏ ngày máy đoán khi: lô đã lưu, lô ghi theo nhãn hàng nhận, hoặc hạn dùng đã qua
+	ngày đoán. Ngày người dùng tự nhập thì giữ và ERPNext vẫn kiểm như cũ.
+	"""
+	goc = getattr(lop, "set_manufacturing_date", None)
+	if goc is None:
+		return
+
+	def dat(self):
+		if self.manufacturing_date:
+			return
+		if not self.is_new() or self.flags.get("vgb_hsd_thuc_te"):
+			return
+		goc(self)
+		if self.expiry_date and self.manufacturing_date and str(self.expiry_date) < str(self.manufacturing_date):
+			self.manufacturing_date = None
+	lop.set_manufacturing_date = dat

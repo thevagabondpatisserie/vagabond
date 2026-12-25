@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Ho So CRM",
- "modified": "2026-10-30 12:00:00.000000",
+ "modified": "2026-12-25 13:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Hồ sơ CRM của một khách: nhóm máy tự chia mỗi đêm và trạng thái đồng ý nhận tin từng kênh.",
@@ -251,6 +251,7 @@
   },
   {
    "fieldname": "so_thich",
+   "ignore_xss_filter": 1,
    "fieldtype": "Small Text",
    "label": "Món hay chọn",
    "read_only": 1

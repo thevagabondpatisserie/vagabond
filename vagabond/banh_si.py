@@ -801,7 +801,7 @@ TRUONG_MOI = {
 			"description": "Mã khách ghi khi chuyển khoản. Máy điền khi khách sỉ đặt trên web."},
 		{"fieldname": "vgb_si_tt", "label": "Cách trả đơn sỉ", "fieldtype": "Data", "insert_after": "vgb_si_ma",
 			"read_only": 1, "no_copy": 1, "description": "Công nợ (trả cuối kỳ 15 ngày) hoặc Trả trước."},
-		{"fieldname": "vgb_si_du_lieu", "label": "Dữ liệu đơn sỉ web", "fieldtype": "Long Text", "insert_after": "vgb_si_tt",
+		{"fieldname": "vgb_si_du_lieu", "label": "Dữ liệu đơn sỉ web", "fieldtype": "Long Text", "ignore_xss_filter": 1, "insert_after": "vgb_si_tt",
 			"read_only": 1, "hidden": 1, "no_copy": 1},
 		# DUY NHẤT (Codex #531 f2): hàng rào cuối dưới khoá hàng khách và phép
 		# tra lại mã lần gửi có khoá trong `dat`. Chuỗi rỗng thành NULL nên các

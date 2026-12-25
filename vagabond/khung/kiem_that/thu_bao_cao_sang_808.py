@@ -55,7 +55,7 @@ def _xac_nhan(email):
 
 @ca("v808 #764 Codex P1: tài khoản chỉ có System Manager không ghép được chat nhận bản tin sáng (vai thật)")
 def _chi_quan_tri():
-	sm = _nguoi("kiem-808-sm@example.invalid", ["System Manager"])
+	sm = _nguoi("kiem-808-sm@example.test", ["System Manager"])
 	la("tài khoản kiểm thử chỉ có System Manager", sorted(set(frappe.get_roles(sm)) & (B.QUYEN_XAC_NHAN | {"System Manager"})),
 		["System Manager"])
 	doc, loi = _xac_nhan(sm)
@@ -63,6 +63,6 @@ def _chi_quan_tri():
 	dung("không có bản ghép", not doc.get("bao_cao_sang_ghep"))
 	vai_gd = [r for r in sorted(B.QUYEN_XAC_NHAN) if frappe.db.exists("Role", r)]
 	if vai_gd:
-		gd = _nguoi("kiem-808-gd@example.invalid", [vai_gd[0]])
+		gd = _nguoi("kiem-808-gd@example.test", [vai_gd[0]])
 		doc, loi = _xac_nhan(gd)
 		dung("vai %s ghép được" % vai_gd[0], loi is None and bool(doc.get("bao_cao_sang_ghep")))

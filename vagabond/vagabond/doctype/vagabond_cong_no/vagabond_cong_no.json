@@ -126,6 +126,7 @@
   {
    "description": "Các lần khách trả thẻ qua OnePay (máy tự ghi): mã giao dịch, số tiền, kết quả, phiếu thu.",
    "fieldname": "onepay_gd",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "hidden": 1,
    "label": "Giao dịch thẻ OnePay",
@@ -134,7 +135,7 @@
   }
  ],
  "links": [],
- "modified": "2026-11-03 12:00:00.000000",
+ "modified": "2026-12-25 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Cong No",

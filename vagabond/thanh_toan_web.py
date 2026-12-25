@@ -68,7 +68,7 @@ TRUONG_MOI = {
 		{"fieldname": "vgb_tt_luc", "label": "Lúc thu đủ", "fieldtype": "Datetime",
 			"insert_after": "vgb_tt_cach", "read_only": 1, "no_copy": 1},
 		{"fieldname": "vgb_cb_tt", "fieldtype": "Column Break", "insert_after": "vgb_tt_luc"},
-		{"fieldname": "vgb_tt_ma_gd", "label": "Giao dịch đã ghi nhận", "fieldtype": "Small Text",
+		{"fieldname": "vgb_tt_ma_gd", "label": "Giao dịch đã ghi nhận", "fieldtype": "Small Text", "ignore_xss_filter": 1,
 			"insert_after": "vgb_cb_tt", "read_only": 1, "no_copy": 1,
 			"description": "Dòng sao kê SePay hoặc mã giao dịch OnePay đã tính cho đơn này."},
 		{"fieldname": "vgb_tt_pancake", "label": "Ghi lên Pancake", "fieldtype": "Data",

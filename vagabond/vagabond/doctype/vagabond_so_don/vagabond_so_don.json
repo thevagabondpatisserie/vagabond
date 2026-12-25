@@ -8,7 +8,7 @@
  "module": "Vagabond",
  "name": "Vagabond So Don",
  "naming_rule": "Expression (old style)",
- "modified": "2026-12-22 19:00:00.000000",
+ "modified": "2026-12-25 13:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Sổ đơn ERP: đơn web, chat, tặng, lên tay khi đã bỏ Pancake. Không bút toán, không kho.",
@@ -145,6 +145,7 @@
   },
   {
    "fieldname": "du_lieu",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "label": "Nội dung đơn (máy ghi)",
    "read_only": 1
