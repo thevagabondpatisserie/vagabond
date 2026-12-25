@@ -13,16 +13,17 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 
 ## v1053
+- Giao dư nhiều: phần dư chờ Thu mua duyệt
 - Nhà cung cấp giao dư hoặc báo không giao nữa
 - Chụp phiếu giao hàng, máy điền sẵn số
 - Duyệt phần nhà cung cấp giao dư
 - Hoá đơn lệch hàng đã nhận: xem tin buổi sáng
-- Đối chiếu hoá đơn mua với phiếu nhập kho và ghi sổ
+- Máy tự nối phiếu nhập với hoá đơn mua
 Mới: Nhà cung cấp giao dư thì Kho gõ đúng số đếm được, không bị chặn. Phần dư máy soạn sẵn đơn và phiếu nhập, Thu mua bấm một nút. | Duyệt phần nhà cung cấp giao dư
 Mới: Chụp phiếu giao hàng, máy đọc và điền sẵn số từng món. | Chụp phiếu giao hàng, máy điền sẵn số
-Mới: Hoá đơn mua khớp với phiếu nhập thì máy tự nối, Kế toán chỉ kiểm rồi ghi sổ. | Đối chiếu hoá đơn mua với phiếu nhập kho và ghi sổ
-Sửa: Phiếu nhập kho cũ hơn 60 ngày vẫn hiện để nối với hoá đơn. | Đối chiếu hoá đơn mua với phiếu nhập kho và ghi sổ
-Việc Bếp / Kho: Đếm được bao nhiêu gõ bấy nhiêu. Phần dư máy báo chờ duyệt thì để riêng, chưa dùng. | Nhà cung cấp giao dư hoặc báo không giao nữa
+Mới: Hoá đơn mua khớp với phiếu nhập thì máy tự nối, Kế toán chỉ kiểm rồi ghi sổ. | Máy tự nối phiếu nhập với hoá đơn mua
+Sửa: Phiếu nhập kho cũ hơn 60 ngày vẫn hiện để nối với hoá đơn. | Máy tự nối phiếu nhập với hoá đơn mua
+Việc Bếp / Kho: Đếm được bao nhiêu gõ bấy nhiêu. Phần dư máy báo chờ duyệt thì để riêng, chưa dùng. | Giao dư nhiều: phần dư chờ Thu mua duyệt
 Việc Kế toán / Thu mua: Thu mua mở tin "Nhà cung cấp giao dư, chờ duyệt", bấm Nhập kho phần dư hoặc Trả nhà cung cấp. | Duyệt phần nhà cung cấp giao dư
 
 ## v1045

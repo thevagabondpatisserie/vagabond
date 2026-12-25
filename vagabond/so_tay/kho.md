@@ -145,13 +145,7 @@ Từ khoá: giao dư, giao thừa, nhận dư, phần dư, chờ Thu mua duyệt
 |---|---|---|
 | Thủ kho, Thu mua | Nhập kho (/nhap-kho) | [[Nhà cung cấp không giao nữa · đóng phần còn lại]] |
 
-Giao dư thì cứ gõ đúng số đếm được, máy không chặn. Dư trong mức dung sai: vào kho luôn, máy ghi vết. Dư nhiều hơn: phần đặt vào kho ngay, phần dư máy soạn sẵn đơn chờ Thu mua duyệt. Nhà cung cấp báo không giao nữa thì đóng phần còn lại của đơn.
-
-**Các bước khi giao dư**
-1. Gõ số đếm được vào ô Số lượng thực nhận. Dưới món hiện câu báo dư bao nhiêu và phần nào chờ duyệt.
-2. Bấm xác nhận như thường. Máy báo phần dư chờ Thu mua duyệt.
-3. Để riêng phần dư, chưa xuất dùng.
-4. Thu mua chọn [[Nhập kho phần dư]] thì máy tự lập phiếu nhập, Kho không làm thêm gì. Chọn [[Trả nhà cung cấp]] thì Kho nhận tin Zalo kèm lý do, giữ hàng riêng chờ nhà cung cấp lấy về.
+Giao dư thì cứ gõ đúng số đếm được, máy không chặn. Dư trong mức dung sai: vào kho luôn, máy ghi vết. Dư nhiều hơn: xem mục "Giao dư nhiều: phần dư chờ Thu mua duyệt". Nhà cung cấp báo không giao nữa thì đóng phần còn lại của đơn.
 
 **Các bước đóng phần còn lại**
 1. Mở đơn ở thẻ [[Còn phải nhận]].
@@ -168,6 +162,21 @@ Giao dư thì cứ gõ đúng số đếm được, máy không chặn. Dư tron
 **Lưu ý**
 - Mức dung sai (mặc định 5%) do quản lý kho hoặc kế toán đặt ở màn Ngưỡng kho, trong phân hệ Cài đặt (/phan-he-cai-dat).
 - Đóng xong đơn rời thẻ Còn phải nhận. Số đã đặt giữ nguyên, mở lại được.
+
+## Giao dư nhiều: phần dư chờ Thu mua duyệt
+Từ khoá: giao dư nhiều, phần dư, để riêng, chờ duyệt, quá mức cho phép, trả phần dư, hàng thừa
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thủ kho | Nhập kho (/nhap-kho) | [[Xác nhận nhập kho]] |
+
+Dư quá mức cho phép thì phần đặt vào kho ngay, phần dư máy soạn sẵn đơn chờ Thu mua duyệt.
+
+**Các bước**
+1. Gõ số đếm được vào ô Số lượng thực nhận. Dưới món hiện câu báo dư bao nhiêu và phần nào chờ duyệt.
+2. Bấm xác nhận như thường. Máy báo phần dư chờ Thu mua duyệt.
+3. Để riêng phần dư, chưa xuất dùng.
+4. Thu mua chọn [[Nhập kho phần dư]] thì máy tự lập phiếu nhập, Kho không làm thêm gì. Chọn [[Trả nhà cung cấp]] thì Kho nhận tin Zalo kèm lý do, giữ hàng riêng chờ nhà cung cấp lấy về.
 
 ## Vì sao không xác nhận nhập kho được
 Từ khoá: lỗi nhập kho, không nhập kho được, bị chặn nhập kho, phiếu nhập báo lỗi, không ghi được phiếu nhập, lỗi nhận hàng, quét phiếu không thấy

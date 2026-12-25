@@ -1007,7 +1007,7 @@ Hoá đơn từ m-invoice về ở dạng nháp. Màn này tìm phiếu nhập k
 
 **Các bước**
 1. Mở Đối chiếu mua, chọn khoảng ngày và nhóm ([[Chờ đối chiếu]], [[Không thấy phiếu nhập nào]]...).
-2. Bấm một hoá đơn. Máy ghép sẵn các đợt giao đúng số trên hoá đơn và tích phiếu, kể cả phiếu nhập đã mấy tháng, rồi so từng món, đơn vị, tiền. Muốn đổi thì bấm vào phiếu để bỏ tích hoặc chọn thêm.
+2. Bấm một hoá đơn. Máy tích sẵn phiếu nhập, so từng món, đơn vị, tiền.
 3. Lệch đơn vị thì khai quy đổi ngay trên dòng.
 4. Kế toán bấm [[Khớp và ghi sổ]] hoặc [[Chỉ nối phiếu]]. Thu mua chỉ có [[Nối phiếu]].
 5. Hoá đơn không có phiếu nhập (xăng, dịch vụ, phí ship): kế toán bấm [[Ghi sổ thẳng, không nối phiếu]].
@@ -1029,9 +1029,25 @@ Hoá đơn từ m-invoice về ở dạng nháp. Màn này tìm phiếu nhập k
 - Phiếu nhập kho đã ghi Nợ 152 / Có 3311. Phiếu nhập còn nháp thì ghi sổ nó trước rồi mới nối.
 - Ghi sổ thẳng: xem tài khoản từng dòng trước. Dòng dịch vụ hiện 632 thường là sai.
 - Tờ có chip Hồ sơ là hoá đơn đến sau của hồ sơ chi, không ghi sổ ở đây.
-- Mỗi giờ máy tự nối phiếu cho hoá đơn khớp đủ số lượng và tiền từng món. Tờ đó nằm sẵn ở nhóm [[Chờ ghi sổ]]. Máy không bao giờ tự ghi sổ: kế toán kiểm rồi ghi.
-- Hai chuyến giao giống hệt nhau, món chưa gắn mã, lệch tiền: máy không tự nối, chỉ tích sẵn. Đã bấm [[Bỏ nối]] tờ máy nối thì máy không nối lại tờ đó.
-- Màn báo "còn phần giao dư chờ duyệt" thì bấm [[Xem phần giao dư]], Thu mua duyệt xong mới đủ phiếu để nối.
+
+## Máy tự nối phiếu nhập với hoá đơn mua
+Từ khoá: tự nối, máy nối phiếu, phiếu nhập cũ, quá 60 ngày, không thấy phiếu nhập, giao nhiều đợt, ghép phiếu, chờ ghi sổ, bỏ nối
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, Thu mua | Đối chiếu mua (/doi-chieu-mua) | [[Khớp và ghi sổ]] |
+
+Phiếu nhập còn hàng chưa lên hoá đơn thì luôn hiện để nối, bao lâu cũng hiện. Nhà cung cấp giao nhiều đợt mới xuất một hoá đơn thì máy ghép các đợt cho đúng số và tích sẵn.
+
+**Các bước**
+1. Mỗi giờ máy tự nối hoá đơn khớp đủ số lượng và tiền từng món. Tờ đó nằm sẵn ở nhóm [[Chờ ghi sổ]].
+2. Kế toán mở, kiểm rồi ghi sổ. Máy không bao giờ tự ghi sổ.
+3. Tờ chưa khớp: xem câu máy ghi trên danh sách phiếu, bấm vào phiếu để bỏ tích hoặc chọn thêm.
+
+**Lưu ý**
+- Hai chuyến giao giống hệt nhau, món chưa gắn mã, lệch tiền: máy không tự nối, chỉ tích sẵn.
+- Đã bấm [[Bỏ nối]] thì máy không nối lại tờ đó.
+- Màn báo "còn phần giao dư chờ duyệt": bấm [[Xem phần giao dư]], Thu mua duyệt xong mới đủ phiếu để nối.
 
 ## Hoá đơn mua lệch một đồng vì làm tròn
 Từ khoá: chênh lệch làm tròn, lệch một đồng, làm tròn nửa đồng, thiếu mã hàng, Chênh lệch làm tròn theo hoá đơn điện tử, đối chiếu hoá đơn mua, rounding
