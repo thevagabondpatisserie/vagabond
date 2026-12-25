@@ -125,6 +125,23 @@ def _lech():
 	dung("quá nhiều món thì gọn", "+2 món khác" in cau and "chờ Thu mua duyệt" in cau)
 
 
+@ca("v1053 ảnh nhận hàng: site có ô ảnh thì phần dư mang theo ảnh phiếu gốc, site chưa có ô thì không hỏi ô lạ")
+def _anh_goc():
+	import types
+	from unittest import mock
+
+	nen_bang = {"custom_hinh_nhan_hang_1": "/files/gia.jpg", "docstatus": 1}
+	for co, mong in ((set(), {"docstatus": 1}), ({"custom_hinh_nhan_hang_1"}, dict(nen_bang))):
+		def doc(dt, ten, o, as_dict=False, co=co):
+			la_o = [x for x in o if x.startswith("custom_") and x not in co]
+			if la_o:
+				raise Exception("Unknown column %s" % la_o)
+			return {x: nen_bang.get(x) for x in o}
+		db = types.SimpleNamespace(has_column=lambda dt, o, co=co: o in co, get_value=doc)
+		with mock.patch.object(nd.frappe, "db", db):
+			la("đọc phiếu gốc", nd._o_phieu("PNK-GIA", ("docstatus",)), mong)
+
+
 @ca("v1053 chạy màn thật: Nhập kho gõ dư không bị chặn, đọc phiếu giao không đè món đã đếm, Thu mua duyệt hoặc trả, Đối chiếu tích sẵn bộ phiếu")
 def _man():
 	r = subprocess.run(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "nhan_du_1053.js")],

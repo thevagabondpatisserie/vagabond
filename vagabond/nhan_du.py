@@ -85,6 +85,13 @@ def co_o(dt, o):
 		return False
 
 
+def _o_phieu(phieu, them=()):
+	"""Các ô cần đọc của phiếu nhập gốc. Ba ô ảnh nhận hàng tạo trên Desk, không nằm trong
+	mã, nên site cài mới không có: chỉ đọc ô có thật."""
+	o = list(them) + [x for x in O_ANH if co_o("Purchase Receipt", x)]
+	return (frappe.db.get_value("Purchase Receipt", phieu, o, as_dict=True) or {}) if o else {}
+
+
 def khoa_dong_don(ten_dong):
 	"""{dòng đơn mua: {don, dat, da_nhan, cf, ten, dvt}}, đọc dưới khoá của đơn mua.
 
@@ -186,7 +193,7 @@ def thong_tin(doc):
 		return None
 	from vagabond.quyen_phan_he import duoc_thu_mua
 
-	p = frappe.db.get_value("Purchase Receipt", phieu, ["posting_date", "docstatus"] + list(O_ANH), as_dict=True) or {}
+	p = _o_phieu(phieu, ("posting_date", "docstatus"))
 	return {
 		"tu_don": doc.get(O_TU_DON) or "", "tu_phieu": phieu, "ngay": str(p.get("posting_date") or ""),
 		"duyet_duoc": 1 if duoc_thu_mua() else 0,
@@ -258,7 +265,7 @@ def _nhap_kho(po, phieu_goc):
 	pr = make_purchase_receipt(po.name)
 	pr.posting_date = nowdate()
 	pr.set_posting_time = 1
-	for o, v in (frappe.db.get_value("Purchase Receipt", phieu_goc, list(O_ANH), as_dict=True) or {}).items():
+	for o, v in _o_phieu(phieu_goc).items():
 		pr.set(o, v)
 	canh = []
 	for r in pr.items:
