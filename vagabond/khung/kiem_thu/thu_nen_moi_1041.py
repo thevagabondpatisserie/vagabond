@@ -151,10 +151,10 @@ def _nhan_qua_han():
 		lhh.mo_han_lo(b)
 		b.kiem()
 		la(ten + ": không bịa ngày sản xuất", b.manufacturing_date, None)
-	b = _lo(han="2027-06-01", nhan=True)
-	lhh.mo_han_lo(b)
-	b.kiem()
-	la("nhãn còn hạn: cũng không bịa ngày sản xuất", b.manufacturing_date, None)
+	for ten, b in (("nhãn còn hạn", _lo(han="2027-06-01", nhan=True)), ("lô đã lưu còn hạn", _lo(moi=False, han="2027-06-01"))):
+		lhh.mo_han_lo(b)
+		b.kiem()
+		la(ten + ": cũng không bịa ngày sản xuất", b.manufacturing_date, None)
 
 
 @ca("v1041 lô mới còn hạn giữ ngày ERPNext điền; ngày sản xuất người nhập sai vẫn bị chặn")
@@ -207,6 +207,7 @@ def _chay(phieu, da_bat=0):
 def _mo_lenh():
 	la("bật một lần", _chay(_phieu()),
 		[(("Work Order", "LSX-1", "allow_alternative_item", 1), {"update_modified": False})])
+	la("dòng ghi mã gốc trùng chính nó không cản", len(_chay(_phieu(dong=(("GOC", "THAY"), ("GOC", "GOC"))))), 1)
 	la("đã bật thì không ghi lại", _chay(_phieu(), da_bat=1), [])
 
 
