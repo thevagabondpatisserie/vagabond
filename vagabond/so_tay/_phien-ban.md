@@ -12,6 +12,15 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1038
+- In giấy cho bếp
+- In phiếu cân mẻ thành phẩm
+Mới: Phiếu cân mẻ in sẵn công thức in được cả thành phẩm: bấm + Thành phẩm, chọn bánh. Tờ in mở sẵn ruột bánh, bánh khuôn ra tới nguyên liệu và bán thành phẩm cần cân. | In phiếu cân mẻ thành phẩm
+Mới: Máy soạn từ Yêu cầu sản xuất có thêm chip Thành phẩm: bánh trên phiếu của ngày hiện sẵn, chạm bánh nào in tờ bánh đó. | In phiếu cân mẻ thành phẩm
+Mới: Phiếu thành phẩm có dải đen THÀNH PHẨM và gờ đen bên trái, nhìn xa là phân biệt được với phiếu bán thành phẩm. | In phiếu cân mẻ thành phẩm
+Mới: Máy soạn thêm Sổ lệnh sản xuất có sẵn mã, tên, số bánh trên phiếu Yêu cầu sản xuất, mỗi bếp một tờ. Có thêm Danh mục thành phẩm để chép mã. | In phiếu cân mẻ thành phẩm
+Việc Bếp / Kho: Tờ thành phẩm chỉ ghi nguyên liệu cân thật và số cái làm lần đó. Số bánh làm ra vẫn ghi Sổ lệnh sản xuất như cũ. | In phiếu cân mẻ thành phẩm
+
 ## v1037
 - Lên đơn bánh công ty làm từ món có sẵn (cắt nhỏ, đổi cỡ, in logo)
 - Việc các bộ phận trên đơn event
