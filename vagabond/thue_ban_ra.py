@@ -90,6 +90,25 @@ def doi_dong_thue(muc, goc, doi):
 	return muc, 0.0
 
 
+def doi_to_bao_gia(to, doi):
+	"""Đổi mức thuế trên cả tờ báo giá: mức chung, phí giao, từng dòng. THUẦN.
+
+	to là tài liệu Frappe hoặc dict gửi cho app. Trả True nếu có mức nào đổi.
+	Mức gốc nhớ ở ô thue_goc, thue_phi_goc, nên dời ngày giao qua lại vẫn đúng."""
+	khac = False
+	for o, muc, goc in [(to, "thue_pt", "thue_goc"), (to, "thue_phi_giao_pt", "thue_phi_goc")] + [
+			(d, "thue_pt", "thue_goc") for d in to.get("dong") or []]:
+		cu = float(o.get(muc) or 0)
+		moi, nho = doi_dong_thue(cu, o.get(goc), doi)
+		khac = khac or moi != cu
+		if isinstance(o, dict):
+			o[muc], o[goc] = moi, nho
+		else:
+			o.set(muc, moi)
+			o.set(goc, nho)
+	return khac
+
+
 def doi_chu(chu, tu, den):
 	"""Đổi con số phần trăm trong mô tả dòng thuế: "VAT 8%" thành "VAT 10%"."""
 	return re.sub(r"(?<![\d.,])%d(\s?%%)" % int(tu), r"%d\1" % int(den), str(chu or ""))
@@ -152,6 +171,11 @@ def han_8():
 		return han_hop_le(frappe.db.get_single_value("Vagabond Settings", TRUONG_HAN))
 	except Exception:
 		return HAN_8_LUAT
+
+
+def dau_10():
+	"""Ngày đầu tiên bán ra theo 10%, dạng ISO."""
+	return str(han_8() + datetime.timedelta(days=1))
 
 
 def muc_theo_ngay(muc, ngay=None):

@@ -383,9 +383,30 @@ def cap_nhat_so_lieu(name, gt=None):
 	# man hinh bao "da luu 6 o" trong khi nguoi ta chi sua 4. Bat duoc luc
 	# chay thu tren site that ngay 21/08/2026.
 	da_sua = sorted(dat.keys())
+	nhac = _nhac_thue(doc, dat)
 	frappe.db.set_value(DT, doc.name, dat)
 	frappe.db.commit()
-	return {"ok": 1, "da_sua": da_sua}
+	return {"ok": 1, "da_sua": da_sua, "nhac": nhac}
+
+
+def _nhac_thue(doc, dat):
+	"""Dời ngày giao qua mốc đổi thuế mà giá báo chưa gồm thuế thì tổng đổi.
+
+	Tiền trong hợp đồng chỉ người gõ (nguyên tắc số một), nên máy nói sẵn số
+	mới chứ không tự ghi. Không chặn. Trả "" khi không có gì phải nhắc."""
+	ngay = dat.get("ngay_su_kien")
+	if not ngay or not doc.get("bao_gia") or not frappe.db.exists("Bao Gia Ban Hang", doc.bao_gia):
+		return ""
+	from vagabond.bao_gia import ban_theo_ngay
+
+	bg = frappe.get_doc("Bao Gia Ban Hang", doc.bao_gia)
+	cu = flt(ban_theo_ngay(bg, doc.get("ngay_su_kien") or bg.get("ngay_giao") or doc.get("ngay_ky")).tong_cong)
+	moi = flt(ban_theo_ngay(bg, ngay).tong_cong)
+	if abs(moi - cu) <= 1 or abs(flt(dat.get("gia_tri", doc.gia_tri)) - cu) > 1:
+		return ""
+	return ("Ngày giao mới đổi mức thuế GTGT: tổng theo báo giá là %s đ, hợp đồng đang ghi %s đ. "
+		"Sửa ô Giá trị hợp đồng và Tiền đợt 1 nếu khách đồng ý tổng mới."
+		% ("{:,.0f}".format(moi).replace(",", "."), "{:,.0f}".format(cu).replace(",", ".")))
 
 
 @frappe.whitelist()

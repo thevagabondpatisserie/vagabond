@@ -299,6 +299,21 @@ def _ben_b():
 	}
 
 
+def _bao_gia_theo_hop_dong(bg, d):
+	"""Báo giá nguồn với thuế theo ngày giao của hợp đồng, không ghi gì.
+
+	Tổng theo ngày giao mà không khớp giá trị hợp đồng, còn báo giá gốc thì
+	khớp, nghĩa là hai bên đã chốt theo tổng cũ: giữ bảng cũ, để bảng hàng và
+	giá trị hợp đồng luôn cùng một số."""
+	from vagabond.bao_gia import ban_theo_ngay
+
+	moi = ban_theo_ngay(bg, d.get("ngay_su_kien") or bg.get("ngay_giao") or d.get("ngay_ky"))
+	gt = flt(d.get("gia_tri"))
+	if abs(flt(moi.tong_cong) - gt) > 1 and abs(flt(bg.tong_cong) - gt) <= 1:
+		return bg
+	return moi
+
+
 @frappe.whitelist()
 def chi_tiet(name):
 	"""Mot hop dong, du thu de man hinh ve va de dung to PDF."""
@@ -316,7 +331,7 @@ def chi_tiet(name):
 	d["tien_dot2"] = dot2
 	d["dong_bao_gia"] = []
 	if d.get("bao_gia") and frappe.db.exists(DT_BG, d["bao_gia"]):
-		bg = frappe.get_doc(DT_BG, d["bao_gia"])
+		bg = _bao_gia_theo_hop_dong(frappe.get_doc(DT_BG, d["bao_gia"]), d)
 		d["dong_bao_gia"] = [
 			{
 				"ten_mon": r.ten_mon,
@@ -376,7 +391,7 @@ def _bang_hang(d):
 			from vagabond.thue_ban_ra import muc_theo_ngay
 
 			vat = "<br>(đã gồm VAT %s%%)" % (
-				_tien_vn(d.get("bg_thue_pt")) if flt(d.get("bg_thue_pt")) else _tien_vn(muc_theo_ngay(8, d.get("ngay_ky")))
+				_tien_vn(d.get("bg_thue_pt")) if flt(d.get("bg_thue_pt")) else _tien_vn(muc_theo_ngay(8, d.get("ngay_su_kien") or d.get("ngay_ky")))
 			)
 	def _th(vi, en, rong="", canh="center"):
 		return (

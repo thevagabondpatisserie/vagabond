@@ -1205,7 +1205,7 @@ Thuế 8% áp dụng tới hết 31/12/2026. Đơn bán từ 01/01/2027 máy t�
 **Lưu ý**
 - Món đang để 0%, 5% hoặc 10% giữ nguyên.
 - Hoá đơn đã ghi sổ không đổi khi sửa ngày gia hạn.
-- Báo giá, hợp đồng tính giá chưa thuế: chọn thuế theo ngày giao bánh. Tiệc từ 01/01/2027 để 10% và báo khách tổng tiền mới.
+- Báo giá, hợp đồng: máy tự tính 8% hay 10% theo ngày giao bánh, không ai phải chọn. Giá chưa gồm VAT thì tổng tăng theo, máy hiện số mới để báo khách.
 
 ## Tin báo kẹt ghi sổ cuối ngày và việc cần làm
 Từ khoá: kẹt ghi sổ, kẹt hoá đơn, đơn chưa ghi sổ, tin Zalo cuối ngày, 23:20, 23:45, 23:55, 07:30, báo động, chủ đề Hoá đơn, thông tin xuất hoá đơn sai, thư báo đơn còn treo

@@ -27,7 +27,7 @@ from vagabond.cong_no import (
 	_tien_vn,
 )
 from vagabond.qr_chuyen_khoan import anh_qr as _qr_data_uri
-from vagabond.thue_ban_ra import muc_theo_ngay
+from vagabond import thue_ban_ra
 
 DT = "Bao Gia Ban Hang"
 DT_TV = "Bao Gia Thu Vien"
@@ -768,6 +768,54 @@ def _tinh(doc):
 	return doc
 
 
+def _ngay_thue(doc):
+	"""Ngày quyết định 8% hay 10% của một tờ báo giá.
+
+	Có ngày giao thì theo ngày giao. Chưa có thì theo ngày báo giá; tờ còn
+	Nháp mà ngày báo giá đã qua thì theo hôm nay, vì không thể giao lùi lại."""
+	if doc.get("ngay_giao"):
+		return str(doc.get("ngay_giao"))[:10]
+	ngay = str(doc.get("ngay_bao_gia") or "")[:10]
+	if (doc.get("trang_thai") or "Nháp") == "Nháp":
+		return max(ngay, nowdate())
+	return ngay or nowdate()
+
+
+def ap_thue(doc, ngay=None):
+	"""Máy tự đổi mức 8% và 10% theo ngày giao (anh Việt 25/12/2026: Sales
+	không phải nhớ). Nhận tài liệu hoặc dict; trả True nếu có mức nào đổi."""
+	return thue_ban_ra.doi_to_bao_gia(
+		doc, thue_ban_ra.het_8(ngay or _ngay_thue(doc), thue_ban_ra.han_8()))
+
+
+def _doc_cap_thue(name, ghi=False):
+	"""Đọc một tờ; tờ còn Nháp thì thuế theo đúng ngày ngay cả khi nằm qua năm.
+
+	ghi: lưu luôn mức mới, dùng ngay trước khi gửi khách. Tờ khách đã cầm và
+	tờ mẫu giữ nguyên từng số."""
+	doc = frappe.get_doc(DT, name)
+	if doc.get("la_mau") or doc.get("thay_the_boi") or (doc.trang_thai or "Nháp") != "Nháp":
+		return doc
+	if not ap_thue(doc):
+		return doc
+	_tinh(doc)
+	if ghi:
+		doc.db_update()
+		for d in doc.get("dong") or []:
+			d.db_update()
+	return doc
+
+
+def ban_theo_ngay(doc, ngay):
+	"""Bản trong bộ nhớ của tờ báo giá, thuế và tổng tính theo ngày giao này.
+
+	Dùng khi lên hợp đồng: tờ khách đã cầm không bị sửa một chữ."""
+	tam = frappe.copy_doc(doc)
+	if ap_thue(tam, ngay):
+		_tinh(tam)
+	return tam
+
+
 def _kiem_to_khop(d):
 	"""Chan mot to bao gia ma cac dong khong cong lai ra dong tong.
 
@@ -865,6 +913,9 @@ def _goi(doc):
 	ra.update({
 		"trang_thai": doc.trang_thai or "Nháp",
 		"ngay_bao_gia": str(doc.ngay_bao_gia or ""),
+		"ngay_giao": str(doc.get("ngay_giao") or ""),
+		"thue_goc": flt(doc.get("thue_goc")),
+		"thue_phi_goc": flt(doc.get("thue_phi_goc")),
 		"hieu_luc_den": str(doc.hieu_luc_den or ""),
 		"hieu_luc_ngay": int(doc.hieu_luc_ngay or 30),
 		"hop_dong": doc.hop_dong or "",
@@ -901,6 +952,7 @@ def _goi(doc):
 			"kieu_ck": d.get("kieu_ck") or "",
 			"ck_tien_dong": flt(d.get("ck_tien_dong")),
 			"thue_pt": flt(d.thue_pt),
+			"thue_goc": flt(d.get("thue_goc")),
 			"thanh_tien": flt(d.thanh_tien),
 		})
 		ra["dong"].append(x)
@@ -932,6 +984,7 @@ def cai_dat():
 		"trang_thai": TRANG_THAI,
 		"chip_hieu_luc": CHIP_HIEU_LUC,
 		"chip_vat": CHIP_VAT,
+		"thue_8_den": str(thue_ban_ra.han_8()),
 		"duoc_sua": bool(QUYEN_SUA & set(frappe.get_roles())),
 		"mau_in": MAU_IN,
 		"phan_loai": PHAN_LOAI,
@@ -1029,7 +1082,7 @@ def danh_sach(trang_thai=None, loc=None, tim=None, ban_cu=None):
 @frappe.whitelist()
 def chi_tiet(name):
 	_quyen()
-	return _goi(frappe.get_doc(DT, name))
+	return _goi(_doc_cap_thue(name))
 
 
 @frappe.whitelist()
@@ -1039,12 +1092,12 @@ def moi():
 	nd = frappe.session.user
 	c = _cd()
 	u = frappe.db.get_value("User", nd, ["full_name", "mobile_no"], as_dict=True) or {}
-	return {
+	d = {
 		"name": "", "trang_thai": "Nháp", "song_ngu": 1, "gia_da_gom_vat": 1,
 		"ten": "", "ten_en": "", "khach_hang": "", "ten_khach": "",
 		"ma_so_thue": "", "dia_chi": "", "nguoi_lien_he": "", "chuc_vu": "",
 		"dien_thoai": "", "email": "",
-		"ngay_bao_gia": nowdate(), "hieu_luc_ngay": 30,
+		"ngay_bao_gia": nowdate(), "ngay_giao": "", "hieu_luc_ngay": 30,
 		"hieu_luc_den": add_days(nowdate(), 30),
 		"hop_dong": "",
 		"loi_mo": c["loi_mo_vi"], "loi_mo_en": c["loi_mo_en"],
@@ -1054,7 +1107,7 @@ def moi():
 		"chinh_sach_huy_en": c["chinh_sach_huy_en"],
 		"luu_y_vi": c["luu_y_vi"], "luu_y_en": c["luu_y_en"],
 		"giao_hang": "", "dong_goi": "", "ghi_chu": "", "ghi_chu_noi_bo": "",
-		"chiet_khau_pt": 0, "chiet_khau_tien": 0, "kieu_ck": "", "thue_pt": flt(muc_theo_ngay(8)), "thue_tien": 0,
+		"chiet_khau_pt": 0, "chiet_khau_tien": 0, "kieu_ck": "", "thue_pt": 8, "thue_tien": 0,
 		# BAT BUOC co mat. Thieu dong nay la app khong gui kieu_thue len,
 		# may chu tinh mot dang roi co so du lieu ghi mot dang - dung su co
 		# to VGB-PQ-2026-0008 ngay 19/08/2026.
@@ -1068,6 +1121,8 @@ def moi():
 		"email_lap": c["email_ban"] or nd,
 		"dong": [], "dich_vu": [], "moc": list(c["moc_mau"]),
 	}
+	ap_thue(d)
+	return d
 
 
 @frappe.whitelist()
@@ -1141,7 +1196,9 @@ def _do_vao(doc, d):
 		doc.mo_ta_mau = d.get("mo_ta_mau") or None
 	for f in ("ngay_bao_gia", "hieu_luc_den"):
 		doc.set(f, d.get(f) or None)
-	for f in F_SO:
+	if "ngay_giao" in d:
+		doc.ngay_giao = d.get("ngay_giao") or None
+	for f in F_SO + ("thue_goc", "thue_phi_goc"):
 		doc.set(f, flt(d.get(f)))
 	for f in F_CO:
 		doc.set(f, 1 if d.get(f) else 0)
@@ -1170,6 +1227,7 @@ def _do_vao(doc, d):
 			flt(x.get("thue_pt")) if x.get("thue_pt") not in (None, "")
 			else flt(doc.thue_pt)
 		)
+		row["thue_goc"] = flt(x.get("thue_goc") if x.get("thue_pt") not in (None, "") else doc.thue_goc)
 		doc.append("dong", row)
 	if not doc.get("dong"):
 		frappe.throw("Báo giá phải có ít nhất một dòng sản phẩm.")
@@ -1190,6 +1248,7 @@ def _do_vao(doc, d):
 			"noi_dung_en": x.get("noi_dung_en") or None,
 			"trach_nhiem": x.get("trach_nhiem") or "Vagabond / Seller",
 		})
+	ap_thue(doc)
 	return doc
 
 
@@ -1222,6 +1281,8 @@ def doi_trang_thai(name, trang_thai):
 			"kế tiếp\", bản mới sinh ra sẽ ở trạng thái Nháp để sửa thoải "
 			"mái." % (name, cu.get("trang_thai"))
 		)
+	if trang_thai != "Nháp":
+		_doc_cap_thue(name, ghi=True)
 	frappe.db.set_value(DT, name, "trang_thai", trang_thai)
 	return trang_thai
 
@@ -1279,6 +1340,10 @@ def nhan_ban(name):
 	# thua ca "goc" lan "thay_the_boi" cua to cu, tuc no chao doi da o trang
 	# thai dong bang va khong ai sua duoc.
 	_xoa_dau_phien_ban(moi_)
+	# Khach khac thi ngay giao khac: Sales chon lai, may tinh lai thue.
+	moi_.ngay_giao = None
+	if ap_thue(moi_):
+		_tinh(moi_)
 	moi_.insert(ignore_permissions=True)
 	return moi_.name
 
@@ -1362,6 +1427,8 @@ def tao_phien_ban(name, ly_do=None):
 	moi_.ngay_bao_gia = nowdate()
 	moi_.hieu_luc_den = add_days(nowdate(), int(cu.hieu_luc_ngay or 30))
 	moi_.nguoi_lap = frappe.session.user
+	if ap_thue(moi_):
+		_tinh(moi_)
 	moi_.insert(ignore_permissions=True)
 
 	# Dong bang ban cu. Dung db.set_value chu khong doc.save vi:
@@ -2471,7 +2538,7 @@ def xem_nguoi_nhan(name, email=None):
 def gui_email(name, email=None, loi_nhan=None):
 	"""Gui to bao gia PDF sang email khach, dong thoi doi trang thai."""
 	_quyen(sua=True)
-	doc = frappe.get_doc(DT, name)
+	doc = _doc_cap_thue(name, ghi=True)
 	cd = _cd()
 
 	# Kiem o MAY CHU chu khong tin app (QT-19). Gui nham cho ca phong ban ben
@@ -2574,6 +2641,7 @@ def goi_y_hop_dong(name):
 
 	d = frappe.get_doc(DT, name)
 	ngay = nowdate()
+	tu_10 = thue_ban_ra.dau_10()
 	b = _ben_b()
 	# Nguoi ky ben B lay tu HOP DONG GAN NHAT da dien, khong lay o "dai
 	# dien" trong Cai dat bao gia.
@@ -2603,6 +2671,13 @@ def goi_y_hop_dong(name):
 		# ngay ky, khong phai goi lai may chu chi de doi tam chu so dau.
 		"viet_tat": viet_tat_khach(d.ten_khach or d.khach_hang or ""),
 		"loai": "HDMB",
+		# Thue theo ngay giao: man hinh noi ngay muc thue va tong moi khi
+		# chon ngay, so luu xuong van do tao_hop_dong tinh.
+		"ngay_giao": str(d.get("ngay_giao") or ""),
+		"tu_10": tu_10,
+		"tong_bao_gia": flt(d.tong_cong),
+		"tong_truoc": flt(ban_theo_ngay(d, str(thue_ban_ra.han_8())).tong_cong),
+		"tong_sau": flt(ban_theo_ngay(d, tu_10).tong_cong),
 		"so_goi_y": _sinh_so(ngay, d.ten_khach or d.khach_hang or ""),
 		"ten_khach": d.ten_khach or "",
 		"nguoi_ky_a": _bo_ho(d.nguoi_lien_he or ""),
@@ -2655,8 +2730,10 @@ def tao_hop_dong(name, so_hop_dong=None, ngay_ky=None, ngay_su_kien=None,
 
 	ngay = ngay_ky or nowdate()
 	so = (so_hop_dong or "").strip() or _sinh_so(ngay, doc.ten_khach or doc.khach_hang)
+	ngay_su_kien = ngay_su_kien or doc.get("ngay_giao")
+	tong = flt(ban_theo_ngay(doc, ngay_su_kien or ngay).tong_cong)
 	coc_pt = flt(doc.dat_coc_pt)
-	coc_tien = chia_hai_dot(doc.tong_cong, coc_pt)[0]
+	coc_tien = chia_hai_dot(tong, coc_pt)[0]
 	hd = frappe.get_doc({
 		"doctype": "Hop Dong Ban Hang",
 		"ten": doc.ten,
@@ -2665,7 +2742,7 @@ def tao_hop_dong(name, so_hop_dong=None, ngay_ky=None, ngay_su_kien=None,
 		"khach_hang": doc.khach_hang,
 		"ngay_ky": ngay,
 		"ngay_su_kien": ngay_su_kien or None,
-		"gia_tri": flt(doc.tong_cong),
+		"gia_tri": tong,
 		"mo_ta": noi_dung,
 		"ghi_chu": "Lập từ báo giá %s" % doc.name,
 		"bao_gia": doc.name,
@@ -2765,6 +2842,10 @@ def mau_luu(name, ten_mau):
 	# truong nay thi luu mau tu mot ban da dong bang se de ra mot mau cung
 	# mang co dong bang, va khong ai sua duoc mau do.
 	_xoa_dau_phien_ban(m)
+	# Mau giu muc goc 8% va khong giu ngay giao: lap to moi thi may tinh lai.
+	m.ngay_giao = None
+	if thue_ban_ra.doi_to_bao_gia(m, False):
+		_tinh(m)
 	m.insert(ignore_permissions=True)
 	# mau_in va phan_loai da theo copy_doc sang; khong xoa vi day chinh la
 	# thu Loan Anh muon giu lai khi luu mot to dep thanh mau.
@@ -2804,6 +2885,7 @@ def tu_mau(name_mau):
 		d["tu_mau"] = m["ten_mau"]
 		if d.get("hieu_luc_ngay"):
 			d["hieu_luc_den"] = add_days(nowdate(), int(d["hieu_luc_ngay"]))
+		ap_thue(d)
 		return d
 
 	if not frappe.db.get_value(DT, name_mau, "la_mau"):
@@ -2815,7 +2897,7 @@ def tu_mau(name_mau):
 		"phan_loai", "mau_in",
 		"thanh_toan", "thanh_toan_en", "yeu_cau_vi", "yeu_cau_en",
 		"chinh_sach_huy_vi", "chinh_sach_huy_en", "luu_y_vi", "luu_y_en",
-		"giao_hang", "dong_goi", "ghi_chu", "chiet_khau_pt", "kieu_ck", "thue_pt",
+		"giao_hang", "dong_goi", "ghi_chu", "chiet_khau_pt", "kieu_ck", "thue_pt", "thue_goc",
 		"phi_giao", "dat_coc_pt", "hieu_luc_ngay",
 	)
 	for f in giu:
@@ -2827,6 +2909,7 @@ def tu_mau(name_mau):
 	d["tu_mau"] = frappe.db.get_value(DT, name_mau, "ten_mau") or name_mau
 	if d.get("hieu_luc_ngay"):
 		d["hieu_luc_den"] = add_days(nowdate(), int(d["hieu_luc_ngay"]))
+	ap_thue(d)
 	return d
 
 
