@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1049
+- In giấy cho bếp
+Sửa: Giấy in cho bếp và màn Hướng dẫn chế biến ghi nguyên liệu đúng tên đang dùng trong danh mục, không còn in tên cũ của bán thành phẩm đã đổi tên. | In giấy cho bếp
+Việc Bếp / Kho: In lại tờ Hướng dẫn chế biến và phiếu cân mẻ, bỏ các tờ in trước bản này. | In giấy cho bếp
+
 ## v1048
 - Không đổi thao tác: bấm Thêm món ở Tính tiền là bảng Chọn món mở ngay, không còn chờ máy chủ; số còn lại và combo tự hiện thêm sau giây lát. Ảnh món trong bảng dùng bản nhỏ máy tự làm mỗi 30 phút, món vừa đổi ảnh thì tạm hiện ảnh gốc. Tab Kiểm bánh đang ẩn thì ngừng hỏi máy chủ, mở lại là tải số mới. Gán người giao, Giao xong, Lưu chữ ký không còn phải chờ lượt kéo đơn 5 phút
 

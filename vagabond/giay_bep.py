@@ -6,6 +6,7 @@ từ app, luôn theo dữ liệu mới nhất.
 """
 import frappe
 
+from vagabond.dong_bo_ten_bom import ten_cac_dong
 from vagabond.giay_bep_thuan import (
 	LOAI_MAU, MAU_CAN_ME, MAU_SO_KHO, MAU_SO_LENH, MAU_XUAT_EVENT, TOI_DA_MON, TOI_DA_TO,
 	PHAN_YCSX, TOI_DA_CHON, bung_ycsx, chia_ycsx, doc_danh_sach_ma, don_vi_in, html_can_me_chon, html_can_me_in_san, html_can_me_trong, html_danh_muc,
@@ -50,8 +51,9 @@ def _tp_dang_dung():
 
 
 def _dong_cua(b):
-	"""Các dòng một BOM cho phiếu in sẵn."""
-	return [{"ma": i.item_code, "ten": i.item_name, "sl": i.qty, "dvt": i.uom, "note": i.get("custom_note") or "",
+	"""Các dòng một BOM cho phiếu in sẵn. Tên lấy từ danh mục vì công thức giữ mãi tên lúc thêm dòng."""
+	ten = ten_cac_dong(b.items)
+	return [{"ma": i.item_code, "ten": ten[i.item_code], "sl": i.qty, "dvt": i.uom, "note": i.get("custom_note") or "",
 		"sl_kho": so_luong_kho(i.stock_qty, i.qty, i.conversion_factor)} for i in b.items]
 
 

@@ -283,6 +283,7 @@ Từ khoá: phiếu cân mẻ thành phẩm, in cấp thành phẩm, cân bánh 
 - Tờ có dải đen THÀNH PHẨM và gờ đen bên trái là phiếu thành phẩm; tờ nền trắng là bán thành phẩm.
 - Tờ này chỉ ghi nguyên liệu. Số bánh làm ra vẫn ghi ở Sổ lệnh sản xuất, không ghi hai nơi.
 - Máy mở sẵn ruột bánh, bánh khuôn thành từng thứ cần cân. Đã làm sẵn trong tủ thì chỉ ghi số cái, không cân lại các dòng bên dưới.
+- Tên nguyên liệu trên giấy lấy từ danh mục Hàng hoá. Đổi tên món thì in lại là có tên mới.
 - Chỉ in công thức mặc định đang dùng. Bánh không thấy trong ô chọn là chưa có công thức hoặc đã ngưng.
 
 ## Ghi số cân thật để tính được hao hụt
