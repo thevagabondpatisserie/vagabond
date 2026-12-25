@@ -4,10 +4,12 @@
 Ca chốt: chia đúng số suất theo giờ đặt, chung đơn web và đơn Sales, có tính đơn cũ, bỏ đơn huỷ; đơn đã giữ suất
 không bị đơn sớm hơn vào sau đẩy ra; ghi chú thêm đúng một lần và không mất chữ Sales đã gõ; web chỉ bỏ câu
 nhắc quà. Phần chạm hệ thật ở kiem_that/thu_qua_don_dau_1043.py. Dữ liệu GIẢ."""
+import json
+import sys
 import types
 from unittest.mock import patch
 
-from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
+from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la, nem
 
 gia_lap()
 
@@ -89,8 +91,14 @@ class _Suat(types.SimpleNamespace):
 
 def _chay(don, tt=q.GIU, gc=q.CHO_GHI):
 	viet, tra = [], []
+	kho = dict(don) if don else None
+
+	def ghi(p, than):
+		viet.append(than)
+		kho.update(than)
+
 	d = _Suat(mua="M", pancake_id="P", trang_thai=tt, ghi_chu=gc, lan_loi=2)
-	with patch.object(q, "_doc", lambda p: don), patch.object(q, "_viet", lambda p, than: viet.append(than)), \
+	with patch.object(q, "_doc", lambda p: kho and dict(kho)), patch.object(q, "_viet", ghi), \
 			patch.object(q, "_tra_suat", lambda m, p, o: tra.append(p)):
 		q._mot_don(d, "Tặng khăn bandana", MA)
 	return viet, tra, d.ghi_chu
@@ -106,6 +114,102 @@ def _():
 	la("vừa huỷ", _chay(dict(o, status=6))[:2], ([], ["P"]))
 	la("không còn đơn", _chay(None)[:2], ([], ["P"]))
 	la("gỡ", _chay(dict(co, note="A\nTặng khăn bandana"), q.TRA, q.CHO_GO), ([{"note": "A", "note_print": ""}], [], q.DA_GO))
+
+
+@ca("v1043 Codex 1: đơn Pancake vừa có người sửa thì chờ yên mới viết; viết xong bị ghi đè mất dòng quà thì coi là chưa xong; chữ Sales còn nguyên")
+def _():
+	gio = 1798000000
+	la("vừa sửa, vừa qua mốc, không có giờ, giờ máy lệch", [q.dang_sua({"updated_at": x}, gio) for x in (gio - 599, gio - 600, None, gio + 30)], [True, False, False, True])
+	kho, viet = dict(_don("P", 1), note="cổng trước", note_print="", updated_at=gio - 10), []
+	d = _Suat(mua="M", pancake_id="P", trang_thai=q.GIU, ghi_chu=q.CHO_GHI, lan_loi=0)
+
+	def ghi(p, than):
+		viet.append(than)
+		kho.update(than)
+
+	with patch.object(q, "_doc", lambda p: dict(kho)), patch.object(q, "_viet", ghi), patch.object(q.time, "time", lambda: gio):
+		q._mot_don(d, "Tặng khăn bandana", MA)
+		la("Sales đang sửa thì chưa viết, vẫn chờ, không tính là lỗi", (viet, d.ghi_chu, d.lan_loi), ([], q.CHO_GHI, 0))
+		kho.update(note="cổng sau", updated_at=gio - 700)
+		q._mot_don(d, "Tặng khăn bandana", MA)
+		la("đơn yên thì giữ chữ mới của Sales", (kho["note"], d.ghi_chu), ("cổng sau\nTặng khăn bandana", q.DA_GHI))
+		d.ghi_chu = q.CHO_GHI
+		kho.update(note="", note_print="")
+		with patch.object(q, "_viet", lambda p, than: kho.update(note="Sales lưu đè")):
+			nem("bị ghi đè ngay sau khi viết", lambda: q._mot_don(d, "Tặng khăn bandana", MA), ValueError)
+		la("vẫn chờ ghi", d.ghi_chu, q.CHO_GHI)
+		q._mot_don(d, "Tặng khăn bandana", MA)
+		la("lượt sau đủ cả hai", kho["note"], "Sales lưu đè\nTặng khăn bandana")
+
+
+@ca("v1043 Codex 1: đơn ERP đọc và nối dòng quà trong cùng một lần khoá, chữ Sales lưu sau lúc máy đọc đơn vẫn còn")
+def _():
+	from vagabond import cua_don as C
+
+	ma, ghi = "VGB2701E0001", []
+	o = dict(_don(ma, 1), note="cổng trước", note_print="")
+	so = {"cu": dict(o), "moi": dict(o, note="cổng sau")}
+	doc = lambda dt, ten, for_update=False: types.SimpleNamespace(name=ten, du_lieu=json.dumps(so["moi" if for_update else "cu"]), giao_luc=None)  # noqa: E731
+	d = _Suat(mua="M", pancake_id=ma, trang_thai=q.GIU, ghi_chu=q.CHO_GHI, lan_loi=0)
+	dung("mã đơn ERP", C.la_ma(ma))
+	with patch.object(q, "_doc", lambda p: dict(o)), patch.object(q, "_viet", lambda *a: ghi.append("PUT")), \
+			patch.object(C.frappe.db, "sql", lambda *a, **k: [(ma,)], create=True), patch.object(C.frappe, "get_doc", doc, create=True), \
+			patch.object(C, "_dung", lambda cu, than, giao: (dict(cu, **than), None)), patch.object(C, "_ghi", lambda d, moi, giao: ghi.append(moi["note"])), \
+			patch.object(C, "_doi", lambda d: None):
+		q._mot_don(d, "Tặng khăn bandana", MA)
+		la("một lần ghi, giữ chữ mới nhất", (ghi, d.ghi_chu), (["cổng sau\nTặng khăn bandana"], q.DA_GHI))
+		so["moi"].update(note="Tặng khăn bandana", note_print="Tặng khăn bandana")
+		ghi.clear()
+		q._mot_don(d, "Tặng khăn bandana", MA)
+		la("đã có thì không ghi", ghi, [])
+
+
+@ca("v1043 Codex 2: suất được cấp lại trong lúc việc nền chờ khoá thì việc nền làm theo bản mới, không gỡ nhầm")
+def _():
+	lam = []
+	cu = _Suat(name="S", mua="M", pancake_id="P", trang_thai=q.TRA, ghi_chu=q.CHO_GO, lan_loi=0)
+	moi = _Suat(name="S", mua="M", pancake_id="P", trang_thai=q.GIU, ghi_chu=q.CHO_GHI, lan_loi=0)
+	f = q.frappe
+	with patch.object(f, "get_doc", lambda dt, ten, for_update=False: moi if for_update else cu, create=True), \
+			patch.object(f, "get_all", lambda *a, **k: ["S"], create=True), patch.object(f.db, "sql", lambda *a, **k: [("S",)], create=True), \
+			patch.object(f.db, "commit", lambda: None, create=True), patch.object(f.db, "rollback", lambda: None, create=True), \
+			patch.object(f.db, "get_value", lambda dt, ten, cot, **k: "S" if cot == "name" else types.SimpleNamespace(qua_ten="khăn", qua_ma_hang=MA), create=True), \
+			patch.dict(sys.modules, {"vagabond.pancake_nhip": types.SimpleNamespace(con_nghi=lambda: False)}), \
+			patch.object(sys.modules["vagabond"], "pancake_nhip", types.SimpleNamespace(con_nghi=lambda: False), create=True), \
+			patch.object(q, "_mot_don", lambda d, dong, hang: lam.append((d.trang_thai, d.ghi_chu))):
+		q.ghi_chu("M")
+		la("việc nền thấy bản mới", lam, [(q.GIU, q.CHO_GHI)])
+		dung("mọi chỗ đọc dòng suất đều có khoá", q._lay("M", "P") is moi)
+
+
+@ca("v1043 Codex 3: đơn huỷ còn dòng quà được mở lại lúc đã hết suất thì gỡ dòng quà; được cấp lại suất thì giữ; còn huỷ thì để yên")
+def _():
+	A, B = _don("A", MOC - 90), _don("B", MOC - 50)
+	la("mở lại, suất đã sang B", (_moi(q.chon([A, B], {"B"}, MA, 1, MOC)), q.mo_lai([A, B], {"A"}, [])), ([], ["A"]))
+	la("mở lại, được cấp lại", q.mo_lai([A, B], {"A"}, ["A"]), [])
+	la("còn huỷ, đơn không nợ dòng quà", q.mo_lai([dict(A, status=6), B], {"A"}, []), [])
+	la("mở lại mà bỏ hộp cũng gỡ", q.mo_lai([_don("A", MOC, hang="KHAC")], {"A"}, []), ["A"])
+	co = dict(A, note="x\nTặng khăn bandana", note_print="Tặng khăn bandana")
+	la("gỡ khi đơn lại bị huỷ thì nhớ còn dòng quà", _chay(dict(co, status=6), q.TRA, q.CHO_GO), ([], [], q.CON_DONG))
+
+	def tra(o, gc):
+		d = _Suat(trang_thai=q.GIU, ghi_chu=gc, lan_loi=3, save=lambda **k: None)
+		with patch.object(q, "_lay", lambda m, p: d):
+			q._tra_suat("M", "A", o)
+		return d.ghi_chu
+
+	huy, bo = dict(A, status=6), _don("A", MOC, hang="KHAC")
+	la("trả suất vì huỷ", [tra(huy, x) for x in (q.DA_GHI, q.CHO_GHI, q.KHONG_CAN)], [q.CON_DONG, q.CON_DONG, q.KHONG_CAN])
+	la("trả suất vì bỏ hộp", [tra(bo, x) for x in (q.DA_GHI, q.CHO_GHI, q.KHONG_CAN)], [q.CHO_GO, q.CHO_GO, q.KHONG_CAN])
+	la("đơn không còn", tra(None, q.DA_GHI), q.KHONG_CAN)
+
+	def soat(o, gc=q.CON_DONG):
+		d = _Suat(trang_thai=q.TRA, ghi_chu=gc, lan_loi=3)
+		with patch.object(q, "_lay", lambda m, p: d), patch.object(q, "_doc", lambda p: o):
+			q._soat_vang("M", "A", MA)
+		return d.ghi_chu
+
+	la("rời danh sách mùa: mở lại thì gỡ, còn huỷ thì chờ, mất đơn thì thôi", [soat(A), soat(huy), soat(None), soat(A, q.DA_GO)], [q.CHO_GO, q.CON_DONG, q.KHONG_CAN, q.DA_GO])
 
 
 @ca("v1043 web: còn suất và còn hạn thì giữ câu quà; đủ suất hoặc hết hạn thì bỏ đúng câu đó, khối khác nguyên vẹn; khối chỉ nói về quà thì ẩn")

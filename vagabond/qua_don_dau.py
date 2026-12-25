@@ -30,12 +30,16 @@ DT = "Vagabond Suat Qua"
 MUA = "Vagabond Mua Vu"
 GIU, TRA = "Đang giữ suất", "Đã trả suất"
 CHO_GHI, DA_GHI, CHO_GO, DA_GO, KHONG_CAN = "Chờ ghi", "Đã ghi", "Chờ gỡ", "Đã gỡ", "Không cần ghi"
+# Đơn huỷ mà ghi chú còn dòng quà: mở lại đơn thì phải gỡ, vì suất đã sang đơn khác.
+CON_DONG = "Đơn huỷ, còn dòng quà"
 # Đơn khách đã nhận hoặc đang trả về: ghi chú không còn ai đọc để gói hàng.
 DA_GIAO = {3, 4, 5}
 # Một lượt nền ghi tối đa ngần này đơn hoặc ngần này giây rồi nhường lượt sau, để không dồn lượt gọi Pancake.
 MOI_LUOT, GIAY = 25, 60
 LAN_LOI_TOI_DA = 10
 SOAT_VANG = 10
+# Pancake không có lệnh nối thêm chữ, chỉ thay cả ô ghi chú. Đơn vừa có người sửa thì chờ yên ngần này giây rồi mới viết.
+YEN = 600
 
 
 # ---------------------------------------------------------------- phần thuần
@@ -97,6 +101,30 @@ def go_dong(chu, dong):
 	cu = str(chu or "")
 	con = [d for d in cu.split("\n") if _gon(d).lower() != _gon(dong).lower()]
 	return cu if len(con) == len(cu.split("\n")) else "\n".join(con).strip()
+
+
+def than_ghi(o, giu, dong):
+	"""THUẦN. Hai ô ghi chú cần sửa để đơn có (giu) hoặc không còn dòng quà. Rỗng là đã đúng."""
+	ham, ra = them_dong if giu else go_dong, {}
+	for cot in ("note", "note_print"):
+		cu = str(o.get(cot) or "")
+		moi = ham(cu, dong)
+		if moi != cu:
+			ra[cot] = moi
+	return ra
+
+
+def mo_lai(dons, con_dong, vua_cap):
+	"""THUẦN. Đơn đã trả suất vì huỷ, nay có hiệu lực trở lại mà không được cấp lại suất."""
+	from vagabond.mua_vu import BO_QUA_TT
+
+	return sorted({str(o.get("id") or "").strip() for o in dons or [] if cint(o.get("status")) not in BO_QUA_TT} & set(con_dong) - set(vua_cap))
+
+
+def dang_sua(o, bay_gio):
+	"""THUẦN. Đơn vừa có người sửa trong YEN giây. Không đọc được giờ thì coi là không."""
+	luc = unix_tu_iso(o.get("updated_at"))
+	return bool(luc) and abs(bay_gio - luc) < YEN
 
 
 def con_qua(so_don, da_giu, han, bay_gio):
@@ -191,6 +219,11 @@ def chia_suat(mua, dons):
 	web = _gio_web(pids)
 	kq = chon(dons, giu, c.qua_ma_hang, c.qua_so_don, _han(c.qua_truoc_ngay), web)
 	theo = {str(o.get("id")): o for o in dons or [] if o.get("id")}
+	con_dong = {x[0] for x in frappe.db.sql("select pancake_id from `tab%s` where mua=%%s and ghi_chu=%%s for update" % DT, (mua, CON_DONG))}
+	for p in mo_lai(dons, con_dong, [x[0] for x in kq["moi"]]):
+		_xep_go(mua, p)
+	# Đơn huỷ còn dòng quà mà rời danh sách mùa thì cũng soát riêng: mở lại kèm dời ngày vẫn phải gỡ.
+	kq["vang"] = sorted(set(kq["vang"]) | (con_dong - set(theo)))
 	for p in kq["tra"]:
 		_tra_suat(mua, p, theo[p])
 	for p, luc in kq["moi"]:
@@ -202,10 +235,21 @@ def chia_suat(mua, dons):
 	return kq
 
 
+def _lay(mua, p):
+	"""Dòng suất của một đơn, đọc bằng chính lượt khoá để không thấy bản cũ. None là chưa có."""
+	ten = frappe.db.get_value(DT, {"mua": mua, "pancake_id": p}, "name")
+	return frappe.get_doc(DT, ten, for_update=True) if ten else None
+
+
+def _xep_go(mua, p):
+	d = _lay(mua, p)
+	if d and d.ghi_chu == CON_DONG:
+		d.db_set({"ghi_chu": CHO_GO, "lan_loi": 0})
+
+
 def _giu_suat(mua, o, luc, la_web):
 	p = str(o["id"])
-	ten = frappe.db.get_value(DT, {"mua": mua, "pancake_id": p}, "name")
-	d = frappe.get_doc(DT, ten) if ten else frappe.new_doc(DT)
+	d = _lay(mua, p) or frappe.new_doc(DT)
 	d.update({"mua": mua, "pancake_id": p, "ma_don": str(o.get("display_id") or p), "gio_dat": so_don_erp_thuan.tu_unix_vn(luc),
 		"nguon": "Web" if la_web else "Sales", "trang_thai": GIU, "lan_loi": 0,
 		"ghi_chu": KHONG_CAN if cint(o.get("status")) in DA_GIAO else CHO_GHI})
@@ -213,14 +257,19 @@ def _giu_suat(mua, o, luc, la_web):
 
 
 def _tra_suat(mua, p, o):
-	"""Đơn huỷ thì để nguyên ghi chú; đơn còn mà bỏ bánh ra thì gỡ dòng quà."""
+	"""Đơn huỷ thì để nguyên ghi chú, nhớ là còn dòng quà; đơn còn mà bỏ bánh ra thì gỡ dòng quà."""
 	from vagabond.mua_vu import BO_QUA_TT
 
-	d = frappe.get_doc(DT, {"mua": mua, "pancake_id": p})
+	d = _lay(mua, p)
+	if not d or d.trang_thai != GIU:
+		return
 	d.trang_thai = TRA
 	d.lan_loi = 0
-	huy = o is None or cint(o.get("status")) in BO_QUA_TT
-	d.ghi_chu = KHONG_CAN if huy else (CHO_GO if d.ghi_chu == DA_GHI else DA_GO if d.ghi_chu == CHO_GHI else d.ghi_chu)
+	if o is None:
+		d.ghi_chu = KHONG_CAN
+	elif d.ghi_chu in (CHO_GHI, DA_GHI):
+		# Chờ ghi cũng có thể đã lên đơn rồi mới hỏng ở bước đọc lại, nên vẫn coi như có dòng quà.
+		d.ghi_chu = CON_DONG if cint(o.get("status")) in BO_QUA_TT else CHO_GO
 	d.save(ignore_permissions=True)
 
 
@@ -259,25 +308,59 @@ def _viet(p, than):
 		raise ValueError("Ghi đơn %s chưa được (HTTP %s)." % (p, r.status_code))
 
 
+def _sua_ghi_chu(p, o, giu, dong):
+	"""Đưa hai ô ghi chú về đúng. Trả False là đơn đang có người sửa, để lượt sau.
+
+	Đơn ERP: đọc và ghi trong một lần khoá, không mất chữ của ai. Đơn Pancake: API chỉ thay cả ô, không khoá
+	được, nên chờ đơn yên, đọc sát lúc ghi, ghi xong đọc lại; bị ghi đè mất dòng quà thì lượt sau làm lại."""
+	if cua_don.la_ma(p):
+		cua_don.sua(p, lambda moi: than_ghi(moi, giu, dong))
+		return True
+	than = than_ghi(o, giu, dong)
+	if not than:
+		return True
+	if dang_sua(o, time.time()):
+		return False
+	_viet(p, than)
+	sau = _doc(p)
+	if sau is not None and than_ghi(sau, giu, dong):
+		raise ValueError("Đơn %s đọc lại chưa đúng dòng quà." % p)
+	return True
+
+
 def _mot_don(d, dong, ma_hang):
 	"""Viết hoặc gỡ dòng quà của một suất. Đọc bản mới nhất rồi mới sửa để giữ chữ Sales vừa gõ."""
-	o = _doc(d.pancake_id)
-	if d.trang_thai == GIU and (o is None or not co_qua(o, ma_hang)):
+	from vagabond.mua_vu import BO_QUA_TT
+
+	o, giu = _doc(d.pancake_id), d.trang_thai == GIU
+	if giu and (o is None or not co_qua(o, ma_hang)):
 		_tra_suat(d.mua, d.pancake_id, o)
 		return
 	if o is None or cint(o.get("status")) in DA_GIAO:
 		d.db_set("ghi_chu", KHONG_CAN)
 		return
-	ham = them_dong if d.trang_thai == GIU else go_dong
-	than = {}
-	for cot in ("note", "note_print"):
-		cu = str(o.get(cot) or "")
-		moi = ham(cu, dong)
-		if moi != cu:
-			than[cot] = moi
-	if than:
-		_viet(d.pancake_id, than)
-	d.db_set({"ghi_chu": DA_GHI if d.trang_thai == GIU else DA_GO, "lan_loi": 0})
+	if not giu and cint(o.get("status")) in BO_QUA_TT:
+		d.db_set("ghi_chu", CON_DONG)
+		return
+	if _sua_ghi_chu(d.pancake_id, o, giu, dong):
+		d.db_set({"ghi_chu": DA_GHI if giu else DA_GO, "lan_loi": 0})
+
+
+def _soat_vang(mua, p, ma_hang):
+	"""Đơn không còn trong danh sách mùa: đọc riêng rồi trả suất hoặc gỡ dòng quà. Khoá dòng suất trước khi đọc đơn."""
+	from vagabond.mua_vu import BO_QUA_TT
+
+	d = _lay(mua, p)
+	if not d or (d.trang_thai != GIU and d.ghi_chu != CON_DONG):
+		return
+	o = _doc(p)
+	if d.trang_thai == GIU:
+		if o is None or not co_qua(o, ma_hang):
+			_tra_suat(mua, p, o)
+	elif o is None:
+		d.db_set("ghi_chu", KHONG_CAN)
+	elif cint(o.get("status")) not in BO_QUA_TT:
+		d.db_set({"ghi_chu": CHO_GO, "lan_loi": 0})
 
 
 def ghi_chu(mua, vang=None):
@@ -294,9 +377,7 @@ def ghi_chu(mua, vang=None):
 	# Bốc ngẫu nhiên để danh sách dài thì lượt nào cũng tới lượt đơn khác nhau.
 	for p in random.sample(list(vang or []), min(SOAT_VANG, len(vang or []))):
 		try:
-			o = _doc(p)
-			if (o is None or not co_qua(o, c.qua_ma_hang)) and frappe.db.exists(DT, {"mua": mua, "pancake_id": p, "trang_thai": GIU}):
-				_tra_suat(mua, p, o)
+			_soat_vang(mua, p, c.qua_ma_hang)
 			frappe.db.commit()
 		except Exception:
 			# Chưa đọc được đơn thì chưa trả suất, lượt sau soát lại.
@@ -306,8 +387,7 @@ def ghi_chu(mua, vang=None):
 		if time.monotonic() > het:
 			break
 		try:
-			frappe.db.sql("select name from `tab%s` where name=%%s for update" % DT, (ten,))
-			d = frappe.get_doc(DT, ten)
+			d = frappe.get_doc(DT, ten, for_update=True)
 			if d.ghi_chu in (CHO_GHI, CHO_GO):
 				_mot_don(d, dong_ghi(c.qua_ten), c.qua_ma_hang)
 			frappe.db.commit()

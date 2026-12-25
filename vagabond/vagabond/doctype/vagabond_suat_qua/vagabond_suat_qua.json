@@ -69,7 +69,7 @@
    "fieldtype": "Select",
    "label": "Dòng quà trên đơn",
    "read_only": 1,
-   "options": "Chờ ghi\nĐã ghi\nChờ gỡ\nĐã gỡ\nKhông cần ghi",
+   "options": "Chờ ghi\nĐã ghi\nChờ gỡ\nĐã gỡ\nKhông cần ghi\nĐơn huỷ, còn dòng quà",
    "in_list_view": 1,
    "in_standard_filter": 1
   },
@@ -83,7 +83,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-25 15:00:00.000000",
+ "modified": "2026-12-25 16:30:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Suat Qua",

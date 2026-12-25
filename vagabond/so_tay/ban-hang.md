@@ -2020,6 +2020,7 @@ Từ khoá: hộp tết, eau de mùi, hộp bánh dứa, khăn bandana, tặng k
 **Máy tự làm**
 - Đếm chung đơn web và đơn Sales lên theo giờ đặt, tính cả đơn đã có, bỏ đơn huỷ.
 - Đơn được tặng có dòng Tặng khăn bandana ở ghi chú và ghi chú in. Sales đừng gõ thêm.
+- Đơn Pancake vừa sửa thì máy chờ 10 phút yên rồi mới ghi. Đơn huỷ mở lại khi đã hết suất thì máy gỡ dòng này.
 - Đơn huỷ hoặc bỏ hộp thì suất sang đơn đặt sớm nhất còn chờ.
 - Đủ số đơn hoặc hết hạn thì web tự bỏ câu nhắc quà, trong vài phút.
 - Đầu màn Kiểm bánh theo mùa hiện số đơn đã tặng.

@@ -122,6 +122,15 @@ def _():
 		kho.hong.clear()
 		q.ghi_chu(TEN)
 		la("lượt sau ghi được", (kho.don["K2"]["note"], _suat("lan_loi")["K2"]), (DONG, 0))
+		# Codex 3: K1 huỷ lúc còn dòng quà, mở lại khi đã hết suất thì dòng quà phải mất.
+		kho.don["K1"]["note"] = "Giao cổng sau\n" + DONG
+		la("đơn huỷ được nhớ là còn dòng quà", _suat("ghi_chu")["K1"], q.CON_DONG)
+		kho.don["K1"]["status"] = 1
+		chay()
+		q.ghi_chu(TEN)
+		la("mở lại không có suất thì gỡ", (_suat()["K1"], _suat("ghi_chu")["K1"], kho.don["K1"]["note"], kho.don["K1"]["note_print"]), (q.TRA, q.DA_GO, "Giao cổng sau", ""))
+		kho.don["K1"]["status"] = 6
+		chay()
 		# K3 bỏ hộp khỏi đơn: gỡ dòng quà.
 		kho.don["K3"]["items"][0]["variation_info"]["display_id"] = "KHAC-1043"
 		chay()
@@ -145,6 +154,28 @@ def _():
 	with patch.object(q, "ten_qua_het", lambda: [QUA]):
 		la("câu quà biến mất", q.khoi_cho_web(khoi)[0], {"loai": "thong_bao", "tieu_de": "Hộp Thử", "noi_dung": ""})
 	la("mùa thật giữ nguyên", _that(), that)
+
+
+@ca("v1043 bench: dòng quà vào đơn ERP thật bằng một lần khoá, giữ chữ Sales vừa lưu, viết lại không thêm; gỡ trả về như cũ")
+def _():
+	from vagabond import cua_don as C
+	from vagabond.khung.kiem_that import thu_so_don_erp_965 as T
+
+	with T._canh():
+		ma = T._banh(100000)
+		pid = C.tao({"bill_full_name": "Khách Thử", "bill_phone_number": "0900000043", "note": "cổng trước", "estimate_delivery_date": T.NGAY + "T03:00:00",
+			"received_at_shop": True, "items": [{"variation_id": ma, "quantity": 1}]}, trang_thai=1)["id"]
+		cu = C.doc(pid)
+		C.sua(pid, {"note": "cổng sau"})
+		la("viết", q._sua_ghi_chu(pid, cu, True, DONG), True)
+		o = C.doc(pid)
+		la("giữ chữ Sales lưu sau lúc máy đọc", (o["note"], o["note_print"]), ("cổng sau\n" + DONG, DONG))
+		la("tiền và món không đổi", (o["total_price_after_sub_discount"], len(o["items"])), (cu["total_price_after_sub_discount"], len(cu["items"])))
+		moc = frappe.db.get_value(C.DT, pid, "modified")
+		q._sua_ghi_chu(pid, cu, True, DONG)
+		la("viết lại không ghi thêm", frappe.db.get_value(C.DT, pid, "modified"), moc)
+		q._sua_ghi_chu(pid, cu, False, DONG)
+		la("gỡ", (C.doc(pid)["note"], C.doc(pid)["note_print"]), ("cổng sau", ""))
 
 
 @ca("v1043 bench: bản vá đổi tên thẻ và khai quà đúng một lần, ô người đã đổi thì giữ, mùa đã đóng không chạm")
