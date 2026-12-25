@@ -3263,3 +3263,16 @@ Khách bấm quảng cáo Facebook vào web thì đường dẫn có `fbclid` d�
 - Một dòng hoá đơn gộp nhiều mã của phiếu nhập: ERPNext chỉ cho một dòng hoá đơn trỏ
   một dòng phiếu nhập và phải cùng mã, nên phải tách dòng hoá đơn. Máy chỉ gợi ý khi
   tổng lượng đúng và có một cách ghép duy nhất; người bấm mới tách.
+
+## 25/12/2026 (v1037): chín phiếu thanh toán nội bộ không mở được vì dùng chung một ảnh
+
+- Frappe thấy tệp trùng nội dung thì tạo dòng File mới nhưng dùng lại `file_url` cũ. Đọc
+  `frappe.db.get_value("File", {"file_url": ...})` ra dòng MỚI NHẤT, tức dòng của phiếu lập
+  sau, nên mọi phiếu lập trước bị coi là đính tệp của chứng từ khác.
+- Luật: đường dẫn không phải khoá của tệp. Hỏi "tệp này của ai" thì đi qua
+  `tep_dinh_kem.dong_tep(url, doctype, ten, o)`, không tự đọc một dòng File.
+- Phép soát lúc ghi không được đứng chặn lúc ĐỌC. Màn chi tiết gọi chung hàm soát nên phiếu
+  hỏng biên nhận không mở được, và cũng không trả lại, không huỷ được. Đường xem và đường
+  bỏ phiếu phải luôn mở.
+- Người dùng gặp phiếu kẹt thì lập phiếu mới: một khoản thưởng thành ba lượt phiếu. Kẹt ở
+  chứng từ tiền là nguy cơ chi hai lần, không chỉ là phiền.

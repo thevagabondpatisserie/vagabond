@@ -925,8 +925,12 @@ def _ycps_hop_le_317(yc):
 	return bool(yc and yc.get("docstatus") != 2 and yc.get("trang_thai") not in ("Huỷ", "Hủy"))
 
 
-def _phieu_kiem_317(doc, gui=False):
-	"""Context từ DB, không nhận cờ miễn trần/phiếu cũ từ máy khách."""
+def _phieu_kiem_317(doc, gui=False, chi_xem=False):
+	"""Context từ DB, không nhận cờ miễn trần/phiếu cũ từ máy khách.
+
+	chi_xem: mở phiếu ra đọc thì không soát biên nhận. Biên nhận hỏng vẫn phải
+	xem được phiếu để biết mà trả lại hoặc huỷ.
+	"""
 	p = _kem_dm(doc)
 	cu = None if doc.is_new() else frappe.db.get_value(DT, doc.name,
 		["quy_tac_317", "trang_thai"], as_dict=True)
@@ -972,8 +976,13 @@ def _phieu_kiem_317(doc, gui=False):
 	if not doc.is_new():
 		tep.update(frappe.get_all("File", filters={"attached_to_doctype": DT,
 			"attached_to_name": doc.name}, pluck="file_url", limit_page_length=0))
+	# Trả lại và huỷ là đường ra của phiếu có biên nhận hỏng, không soát lại biên
+	# nhận đã nằm sẵn trong phiếu. Gửi duyệt lại (gui) thì soát đủ.
+	dung_lai = not gui and doc.get("trang_thai") in (TT_TRA_LAI, TT_HUY)
 	for url in tep:
-		f = frappe.db.get_value("File", {"file_url": url}, ["name", "owner", "attached_to_doctype", "attached_to_name"], as_dict=True)
+		if chi_xem or (dung_lai and url in tep_cu):
+			continue
+		f = tep_dinh_kem.dong_tep(url, DT, None if doc.is_new() else doc.name)
 		if not f or (f.attached_to_name and (f.attached_to_name != doc.name or f.attached_to_doctype != DT)):
 			frappe.throw("Biên nhận không tồn tại hoặc thuộc chứng từ khác. Chọn lại tệp.")
 		if url not in tep_cu and not f.attached_to_name and f.owner != frappe.session.user and "System Manager" not in _vai():
@@ -1878,6 +1887,29 @@ def tam_ung_cua_toi(nguoi=None):
 	return {"ds": ra, "nguoi": nguoi}
 
 
+def _phieu_chung_anh(doc):
+	"""Phiếu khác còn hiệu lực đang dùng đúng ảnh của phiếu này. Chỉ để nhắc.
+
+	Dùng chung ảnh có thể đúng (một bảng phân công, mỗi người một phiếu thưởng)
+	hoặc là lập trùng. Máy không đoán, chỉ bày ra cho người duyệt so.
+	"""
+	urls = {u for d in cac_dong(doc) for u in tep_dinh_kem.doc_ds(d.get("tep"))}
+	if not urls:
+		return []
+	ma = set(frappe.get_all("File", filters={"file_url": ["in", list(urls)], "attached_to_doctype": DT,
+		"attached_to_name": ["!=", doc.name]}, pluck="attached_to_name", limit_page_length=0))
+	if not ma:
+		return []
+	loc = {"name": ["in", list(ma)], "trang_thai": ["!=", TT_HUY]}
+	if not _vai() & (VAI_DUYET | VAI_GIAM_DOC | VAI_KE_TOAN):
+		loc["nguoi_tao"] = frappe.session.user
+	return [{
+		"ma": r.name, "ten": r.ten_khoan_chi or "", "tien": tien_phieu(r),
+		"nhan_trang_thai": NHAN_TRANG_THAI.get(r.trang_thai) or r.trang_thai,
+	} for r in frappe.get_all(DT, filters=loc, fields=["name", "ten_khoan_chi", "tong_tien", "so_tien", "trang_thai"],
+		order_by="creation desc", limit_page_length=0)]
+
+
 @frappe.whitelist()
 def chi_tiet(ma_phieu=None):
 	"""Một phiếu đầy đủ, kèm bảng kê và tình trạng cấn trừ."""
@@ -1908,7 +1940,7 @@ def chi_tiet(ma_phieu=None):
 	# Tính lại ở máy chủ chứ không trả trường đã lưu: nếu vì lý do gì đó
 	# trường `tong_tien` lệch với bảng kê thì màn hình phải thấy số ĐÚNG.
 	ra["tien"] = tien_phieu(ra)
-	ra["hoan_ung_cu"] = 1 if _phieu_kiem_317(doc).get("_hoan_ung_cu") else 0
+	ra["hoan_ung_cu"] = 1 if _phieu_kiem_317(doc, chi_xem=True).get("_hoan_ung_cu") else 0
 	ra["can_giam_doc"] = 1 if can_giam_doc_duyet(ra["tien"]) else 0
 	ra["so_tep"] = _so_tep(ma_phieu)
 	# v871: phiếu Duyệt chi trước chi qua hồ sơ máy soạn, nên người lập xem
@@ -1959,6 +1991,7 @@ def chi_tiet(ma_phieu=None):
 	# cần đúng tờ chứng từ của khoản ấy.
 	for d in ra.get("cac_khoan") or []:
 		d["tep_hien"] = tep_dinh_kem.hien(d.get("tep"))
+	ra["trung_anh"] = _phieu_chung_anh(doc)
 
 	# Cấn trừ. Phiếu tạm ứng thì nhìn xuống, phiếu hoàn ứng thì nhìn lên.
 	ra["can_tru"] = None

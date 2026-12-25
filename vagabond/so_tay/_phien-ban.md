@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1037
+- Nhiều phiếu thanh toán nội bộ dùng chung một ảnh chứng từ
+Mới: Phiếu thanh toán nội bộ đính ảnh giống phiếu khác mở, duyệt, trả lại, huỷ được bình thường, không còn báo "Biên nhận không tồn tại hoặc thuộc chứng từ khác". | Nhiều phiếu thanh toán nội bộ dùng chung một ảnh chứng từ
+Mới: Trong phiếu có mục Phiếu khác dùng cùng ảnh, bấm vào từng phiếu để so trước khi duyệt, tránh chi hai lần. | Nhiều phiếu thanh toán nội bộ dùng chung một ảnh chứng từ
+Việc Kế toán / Thu mua: Phiếu có mục Phiếu khác dùng cùng ảnh thì so nội dung, số tiền rồi mới duyệt; phiếu lập trùng thì trả lại hoặc nhờ giám đốc huỷ. | Nhiều phiếu thanh toán nội bộ dùng chung một ảnh chứng từ
+
 ## v1034
 - Tìm nhanh trong cài đặt Trợ lý trả lời khách
 Mới: Màn Trợ lý trả lời khách (bánh răng ở Chat tư vấn khách) có ô tìm ở đầu màn. Gõ tên kênh hay việc cần chỉnh là chỉ còn đúng phần đó. | Tìm nhanh trong cài đặt Trợ lý trả lời khách

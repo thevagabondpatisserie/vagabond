@@ -31097,7 +31097,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1034';
+var APPVER = '1037';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -38878,6 +38878,22 @@ async function ttnbCt(ma) {
         luoi + '</div>';
     }).join('') + '</div>';
 
+  /* v1037: cùng một ảnh nằm ở nhiều phiếu thì nhắc, không chặn. */
+  if ((d.trung_anh || []).length) {
+    html += '<div class="sec">Phiếu khác dùng cùng ảnh · ' + d.trung_anh.length + '</div>' +
+      '<div class="card" style="padding:12px 14px">' +
+      '<div style="font-size:13px;color:#92400e;line-height:1.6">Ảnh chứng từ của phiếu này cũng nằm ở các phiếu dưới đây. ' +
+      'Bấm vào từng phiếu để so nội dung, số tiền trước khi duyệt, tránh chi hai lần.</div>' +
+      d.trung_anh.map(function (t) {
+        return '<div data-ttnbtrung="' + h(t.ma) + '" role="button" tabindex="0" data-phim="1" style="display:flex;gap:10px;align-items:center;' +
+          'min-height:48px;padding:8px 0;border-top:1px solid #f2f4f7;cursor:pointer">' +
+          '<div style="flex:1;min-width:0"><b style="font-size:13.5px">' + h(t.ten || t.ma) + '</b>' +
+          '<div style="font-size:13px;color:#667085">' + h(t.ma) + '</div></div>' +
+          '<div style="text-align:right"><b style="font-size:13.5px">' + money(t.tien) + ' đ</b>' +
+          '<div style="font-size:13px;color:#92400e">' + h(t.nhan_trang_thai || '') + '</div></div></div>';
+      }).join('') + '</div>';
+  }
+
   html += '<div class="sec">Người nhận tiền</div><div class="card" style="padding:2px 14px 8px">' +
     dong('Hình thức', d.hinh_thuc || '') +
     dong('Phương thức', d.phuong_thuc || '') +
@@ -38945,6 +38961,9 @@ async function ttnbCt(ma) {
 
   ttnbGanNutVe();
 
+  document.querySelectorAll('[data-ttnbtrung]').forEach(function (n) {
+    n.onclick = function () { ttnbCt(n.getAttribute('data-ttnbtrung')); };
+  });
   var nKa = document.getElementById('ttnbKsAuto');
   if (nKa) nKa.onclick = function () { ttnbKhopAuto(d); };
   var nBoBo = document.getElementById('ttnbBoBo');

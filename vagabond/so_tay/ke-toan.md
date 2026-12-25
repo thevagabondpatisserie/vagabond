@@ -630,6 +630,24 @@ Các tin kế toán khác đi theo người giữ mảng chọn ở Cài đặt 
 - Người giữ việc chưa nối Zalo riêng thì tin đi cả phòng như cũ; nhóm Zalo đã tích loại tin vẫn nhận.
 - Đề nghị chi đã giao việc kèm chuông app, nên người chưa nối Zalo không bị rung thêm lần hai.
 
+## Nhiều phiếu thanh toán nội bộ dùng chung một ảnh chứng từ
+Từ khoá: biên nhận không tồn tại, thuộc chứng từ khác, trùng ảnh, ảnh trùng, phiếu trùng, thưởng nhân viên, TTNB
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người lập, Mua hàng, Kế toán, Giám đốc | Thanh toán nội bộ (/danh-sach-thanh-toan-noi-bo) | [[Duyệt thanh toán nội bộ]], [[Trả lại]], [[Huỷ phiếu (giám đốc)]] |
+
+Một ảnh dùng được cho nhiều phiếu, ví dụ một tin duyệt thưởng cho nhiều nhóm nhân viên. Máy không chặn, chỉ nhắc.
+
+**Người duyệt**
+1. Mở phiếu. Có mục Phiếu khác dùng cùng ảnh thì bấm vào từng phiếu để so nội dung, người nhận, số tiền.
+2. Đúng là khoản riêng thì bấm [[Duyệt thanh toán nội bộ]].
+3. Lập trùng thì bấm [[Trả lại]], ghi lý do. Muốn bỏ hẳn thì giám đốc bấm [[Huỷ phiếu (giám đốc)]].
+
+**Người lập**
+- Ghi tên người nhận trong phiếu để người duyệt phân biệt được các phiếu chung ảnh.
+- Phiếu báo lỗi thì báo lại, đừng lập phiếu mới cho cùng khoản tiền.
+
 ## Chuyển tiền trước, giám đốc duyệt sau: máy tự ghi nhận đã thanh toán
 Từ khoá: chuyển tiền trước, duyệt sau, tự ghi nhận, đã duyệt chờ chuyển tiền, trễ hẹn, uỷ nhiệm chi, UNC, SePay
 

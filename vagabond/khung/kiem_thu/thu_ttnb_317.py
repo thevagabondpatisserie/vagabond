@@ -272,13 +272,14 @@ def _tep_cu_ke_toan():
 	cu = D(cac_khoan=[{'tep':['/files/cu.jpg']}])
 	def doc(dt, *args, **kw):
 		if dt == dc.DT: return D(quy_tac_317=1, trang_thai=dc.TT_CHO_KE_TOAN)
-		return D(name='FILE', owner='nv', attached_to_name='', attached_to_doctype='')
+	def get_all(dt, *args, pluck=None, **kw):
+		return [] if pluck else [D(name='FILE', owner='nv', attached_to_name='', attached_to_doctype='')]
 	with patch.object(dc, '_kem_dm', side_effect=lambda d: dict(d)), \
 		patch.object(dc, '_vai', return_value=[]), \
 		patch.object(dc.frappe, 'session', SimpleNamespace(user='ke-toan')), \
 		patch.object(dc.frappe.db, 'get_value', side_effect=doc), \
 		patch.object(dc.frappe, 'get_doc', return_value=cu), \
-		patch.object(dc.frappe, 'get_all', return_value=[]):
+		patch.object(dc.frappe, 'get_all', get_all):
 		la('biên nhận cũ vẫn tính', dc._phieu_kiem_317(p)['_so_tep_phieu'], 1)
 		p.cac_khoan = [{'tep':['/files/moi.jpg']}]
 		with TestCase().assertRaisesRegex(Exception, 'người tải'):
