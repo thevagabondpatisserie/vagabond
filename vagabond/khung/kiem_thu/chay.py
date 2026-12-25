@@ -38,6 +38,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bo_dem_giu_913,
 	thu_bo_dem_tep_950,
 	thu_khoa_van_don_1047,
+	thu_toc_do_1053,
 	thu_mo_bang_mon_1047,
 	thu_man_treo_913,
 	thu_tai_lai_1006,
@@ -752,6 +753,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bo_dem_giu_913,
 	thu_bo_dem_tep_950,
 	thu_khoa_van_don_1047,
+	thu_toc_do_1053,
 	thu_mo_bang_mon_1047,
 	# v913 màn đứng mãi ở đồng hồ cát khi máy chủ báo lỗi (Test chấm công 20/12/2026).
 	thu_man_treo_913,

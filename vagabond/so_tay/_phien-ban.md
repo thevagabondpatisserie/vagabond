@@ -27,6 +27,9 @@ Việc Thu mua: Đơn nháp tô vàng ở dòng thuế thì bấm Đổi và ch�
 Mới: Đơn mua cần hàng từ 01/01/2027 hệ thống tự tính thuế 10%, cần hàng tới hết 31/12/2026 giữ 8%. Phiếu nhập kho, bản in Đơn đặt hàng và số tạm tính ở Gom yêu cầu mua đổi cùng cách. | Thuế trên đơn mua khi 8% đổi thành 10%
 Việc Kế toán / Thu mua: Không sửa mẫu thuế của món, không tự sửa số thuế trên đơn. Hoá đơn mua vẫn ghi đúng số thuế trên hoá đơn của nhà cung cấp. | Thuế trên đơn mua khi 8% đổi thành 10%
 
+## v1053
+- Không đổi thao tác: mở trang chủ, số trên chuông và số ở ô Việc cần làm lấy chung một lượt nên máy chủ nhẹ hơn; tìm hoá đơn theo mã đơn và mã tham chiếu nhanh hơn
+
 ## v1052
 - Không đổi thao tác: chuẩn bị cho đợt cập nhật bản nền Frappe, ERPNext, nhận hàng, hoàn tất lệnh và mẫu tin Zalo chạy như cũ trên cả hai bản.
 
