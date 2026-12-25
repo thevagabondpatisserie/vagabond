@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1050
+- In giấy cho bếp
+Mới: Phiếu cân mẻ in sẵn có luôn số mẻ ra của công thức trong ô ★, nhìn là so được với số cân thật. | In giấy cho bếp
+Việc Bếp / Kho: Vẫn chỉ ghi số cân thật vào ô ★ như trước, không ghi thêm gì. | In giấy cho bếp
+
 ## v1049
 - In giấy cho bếp
 Sửa: Giấy in cho bếp và màn Hướng dẫn chế biến ghi nguyên liệu đúng tên đang dùng trong danh mục, không còn in tên cũ của bán thành phẩm đã đổi tên. | In giấy cho bếp

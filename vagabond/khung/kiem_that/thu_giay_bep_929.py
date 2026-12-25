@@ -70,6 +70,7 @@ def _in_giay():
 	dung("hai bột trùng tên gọn in tên đủ", ">%s<" % ten[0] in r["html"] and ">%s<" % ten[1] in r["html"])
 	# Mã thử theo đơn vị kho của bench (không phải Gram) thì số in kèm đơn vị: "300 cái".
 	dung("số công thức đúng", '<td class="cu">300' in r["html"] and '<td class="cu">100' in r["html"])
+	la("v1048 mỗi tờ có số mẻ ra của công thức trong ô ★", r["html"].count("Công thức: <b>400 gram</b>"), 2)
 	if co_note:
 		dung("ghi chú dòng công thức in sẵn", "chỉ lấy lòng trắng" in r["html"])
 	for loai in ("so_lenh", "so_kho", "xuat_event", "can_me"):
