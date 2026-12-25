@@ -590,13 +590,16 @@ Mỗi lần hồ sơ đổi bước, máy gửi Zalo riêng cho đúng người 
 | Hồ sơ sang bước | Ai nhận tin |
 |---|---|
 | Chờ kế toán | Người giữ mảng Công nợ nhà cung cấp (chưa chọn thì cả phòng Kế toán) |
-| Chờ giám đốc | Giám đốc |
+| Chờ giám đốc | Giám đốc, một tin gộp lúc 17:00 mỗi ngày |
+| Đã duyệt mà bị đổi tài khoản nhận | Giám đốc, báo ngay để duyệt lại |
 | Đã duyệt, chờ chuyển tiền | Đúng kế toán đã kiểm hồ sơ đó |
 | Từ chối | Người lập, kèm lý do |
 | Đã thanh toán | Người lập, gộp vào nhật ký 22:00 |
 | Thư báo nhà cung cấp chưa gửi được | Người lập, kèm lý do |
 
 **Lưu ý**
+- Tin gộp ghi mấy hồ sơ Nên duyệt, Cần xem, Chưa nên duyệt; bấm link mở thẳng màn Rà hồ sơ chờ duyệt. Hết hồ sơ chờ thì không có tin.
+- Khoản gấp cần duyệt trước 17:00: kế toán nhắn riêng giám đốc.
 - Mở link lúc hồ sơ đã sang bước khác thì đầu màn ghi rõ ai đã xử lý, không cần làm lại.
 - Trước khi gửi máy đọc lại hồ sơ: đã sang bước khác thì bỏ tin cũ.
 - Tin cho Thu mua không ghi số tiền.
@@ -658,13 +661,14 @@ Từ khoá: chuyển tiền trước, duyệt sau, tự ghi nhận, đã duyệt
 **Các bước**
 1. Kế toán chuyển khoản, ghi mã hồ sơ vào nội dung chuyển khoản.
 2. Kế toán đính uỷ nhiệm chi lên hồ sơ, rồi bấm [[Kế toán duyệt]].
-3. Giám đốc bấm [[Giám đốc duyệt]]. Hồ sơ đã có uỷ nhiệm chi và sao kê ngân hàng mang mã hồ sơ, đúng số tiền thì máy ghi nhận Đã thanh toán ngay, ghi sổ và gửi thư báo cho nhà cung cấp.
-4. Máy báo "hồ sơ chờ kế toán ghi nhận thanh toán" kèm lý do thì hồ sơ ở Đã duyệt; kế toán xử lý theo lý do rồi bấm [[Ghi nhận đã thanh toán]].
+3. Giám đốc bấm [[Giám đốc duyệt]]. Đã có uỷ nhiệm chi, sao kê mang mã hồ sơ và đúng số tiền thì máy ghi nhận Đã thanh toán, ghi sổ, gửi thư báo nhà cung cấp.
+4. Đã duyệt mà thiếu uỷ nhiệm chi: kế toán đính vào, hệ thống thử ghi nhận ngay.
+5. Báo "hồ sơ chờ kế toán ghi nhận thanh toán" kèm lý do thì hồ sơ ở Đã duyệt; kế toán xử lý theo lý do rồi bấm [[Ghi nhận đã thanh toán]].
 
 **Khi nào máy không tự ghi nhận**
 | Máy báo | Cách gỡ |
 |---|---|
-| Chưa đính uỷ nhiệm chi. ... | Kế toán đính UNC rồi bấm [[Ghi nhận đã thanh toán]] |
+| Chưa đính uỷ nhiệm chi. ... | Kế toán đính uỷ nhiệm chi, hệ thống tự thử lại |
 | Chưa thấy dòng sao kê mang mã hồ sơ. ... | Chờ sao kê về, hoặc bấm [[Đối chiếu tay]] |
 | Dòng sao kê khớp theo mẫu nhà cung cấp, ... | Tiền điện, nước: kế toán bấm tay |
 | Khoản chi tách nhiều dòng sao kê. ... | Kế toán kiểm rồi bấm tay |
@@ -673,8 +677,8 @@ Từ khoá: chuyển tiền trước, duyệt sau, tự ghi nhận, đã duyệt
 | Tài khoản duyệt không có quyền kế toán ... | Kế toán bấm [[Ghi nhận đã thanh toán]] |
 
 **Lưu ý**
-- Bút toán giống hệt khi kế toán bấm [[Ghi nhận đã thanh toán]].
-- Máy chỉ tự ghi nhận lúc giám đốc bấm duyệt. Sao kê về sau đó thì kế toán bấm tay.
+- Bút toán giống hệt khi kế toán bấm tay.
+- Chỉ thử lúc giám đốc duyệt và lúc đính uỷ nhiệm chi. Sao kê về sau thì kế toán bấm tay.
 
 ## Duyệt phiếu chi qua ba cấp
 Từ khoá: duyệt phiếu chi, phiếu chi, phiếu chi 3 cấp, ba cấp, payment entry, xác nhận hợp lệ, duyệt chi, xác nhận đã chuyển tiền, trả lại, AP Officer, FIN, UNC, workflow
@@ -1885,7 +1889,7 @@ Từ khoá: rà hồ sơ, giám đốc duyệt, duyệt APP, duyệt nhiều h�
 Hệ thống rà từng hồ sơ thanh toán Kế toán đã ký, xếp ba nhóm. Giám đốc vẫn là người bấm duyệt.
 
 **Các bước**
-1. Mở Việc cần làm, bấm [[Xem kết quả và duyệt]] ở đầu nhóm Chờ giám đốc duyệt.
+1. Bấm link tin Zalo 17:00, hoặc Việc cần làm > [[Xem kết quả và duyệt]].
 2. Nhóm Nên duyệt: bấm nút [[Duyệt ... hồ sơ nên duyệt]] ở đáy màn để duyệt cả nhóm.
 3. Nhóm Cần xem: đọc lý do trên thẻ, bấm [[Xem đủ ... điểm]] để mở hết, rồi bấm [[Duyệt]], [[Trả lại]] hoặc [[Xem]].
 4. Nhóm Chưa nên duyệt: bấm [[Trả lại]] kèm lý do, hoặc [[Xem]] để mở hồ sơ.
@@ -2202,3 +2206,26 @@ Mỗi lần Meta trừ tiền thẻ là một hồ sơ. Máy tự soát từng h
 
 Duyệt không tạo bút toán. Chi phí vào sổ ở màn Đối soát chi phí Meta như cũ. Tiền trả nợ thẻ khi ngân hàng tự trừ ngày 10 ghi ở Sao kê chưa có chứng từ (mục Sao kê chưa có chứng từ: ngân hàng tự trừ nợ thẻ tín dụng).
 
+## Ghi sổ tiền khách trả cho đơn event
+Từ khoá: đơn event, tea break, cọc event, phiếu nạp đơn event, ghi sổ tiền mặt event, quẹt thẻ event, sao kê mã EV
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán có quyền ghi sổ | Đơn event (/don-event) | [[Ghi sổ]] |
+
+Sales ghi khách đã trả trên đơn event; phiếu nằm chờ tới khi kế toán thấy tiền về rồi ghi sổ.
+
+**Các bước**
+1. Mở Việc cần làm, dòng Kế toán: đơn event có N phiếu thu chờ ghi sổ.
+2. Ở khối Thanh toán của đơn, đối chiếu két, bill thẻ hoặc sao kê, bấm [[Ghi sổ]] ở từng phiếu.
+3. Chuyển khoản theo QR: ghi ở Sao kê chưa có chứng từ, bấm [[Ghi là tiền khách trả trước]], máy gợi ý phiếu theo mã EV trong nội dung.
+4. Kiểm giá gói, tên công ty, mã số thuế xuất hoá đơn, bấm [[Đã kiểm]].
+
+**Hạch toán**
+| Nợ | Có | Khi nào |
+|---|---|---|
+| Tiền mặt hoặc ngân hàng | 131 (đúng khách) | Khi bấm Ghi sổ |
+
+**Lưu ý**
+- Ghi sổ xong, đề nghị thanh toán của đơn cộng tiền, đủ thì Đã thu. Huỷ phiếu nạp thì trừ lại.
+- Hoá đơn của đơn cấn đúng các khoản trả trước này.

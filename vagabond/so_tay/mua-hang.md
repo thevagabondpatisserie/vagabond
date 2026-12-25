@@ -7,13 +7,13 @@ Từ khoá: yêu cầu mua, phiếu yêu cầu mua hàng, YCMH, đặt hàng, đ
 |---|---|---|
 | Mọi bộ phận (bếp, kho, cửa hàng, văn phòng) | Đặt hàng > Yêu cầu mua hàng (/phan-he-dat-hang) | [[Lưu và gửi]] |
 
-Bộ phận xin thu mua đặt hàng từ nhà cung cấp về kho. Thu mua duyệt từng dòng rồi mới lên đơn mua.
+Chỉ xin món ít dùng hoặc cần nhiều hơn mọi khi; món hay dùng đã có tồn tối thiểu lo.
 
 **Các bước**
 1. Mở Yêu cầu mua hàng, bấm nút tròn dấu cộng ở góc dưới bên phải.
 2. Chọn Kho nhận hàng (mặc định Kho tổng 307), Ngày cần, Bộ phận yêu cầu.
 3. Bấm [[Tiếp tục]].
-4. Tìm theo tên hoặc mã, hoặc lọc theo nhóm, chạm từng món để chọn. Kho tổng còn đủ thì đừng xin thêm. Bấm [[Tiếp tục]].
+4. Tìm theo tên hoặc mã, hoặc lọc theo nhóm, chạm từng món để chọn. Bấm [[Tiếp tục]].
 5. Nhập số lượng, chọn đơn vị, ghi chú từng món nếu cần. Bấm [[Tiếp tục]].
 6. Ghi Ghi chú chung, bấm [[Thêm ảnh]] nếu cần.
 7. Bấm [[Lưu và gửi]]. Còn muốn sửa thì bấm [[Lưu nháp]], sau đó mở phiếu bấm [[Gửi duyệt]].
@@ -26,7 +26,8 @@ Bộ phận xin thu mua đặt hàng từ nhà cung cấp về kho. Thu mua duy�
 | Có món chưa nhập số lượng | Điền số cho mọi dòng ở bước 5 |
 
 **Lưu ý**
-- Phiếu đã gửi thì không sửa nội dung được nữa.
+- Kho tổng còn đủ thì lúc gửi hệ thống hỏi: chọn kho nhận để xin chuyển kho, hoặc [[Vẫn xin mua]].
+- Phiếu đã gửi thì không sửa được nữa.
 - Món chưa có mã hàng thì ghi vào Ghi chú chung.
 - Mỗi loại hàng chỉ hiện một mã chung. Cần đúng hãng nào thì ghi ở Ghi chú của món.
 - Mẫu cũ ghi mã theo hãng thì tự đổi về mã chung. Món báo gõ lại số lượng thì gõ theo đơn vị mới.
@@ -130,7 +131,7 @@ Từ khoá: gom yêu cầu mua, gom đơn, tổng hợp yêu cầu mua, lập đ
 |---|---|---|
 | Thu mua | Gom yêu cầu mua (/gom-yeu-cau-mua) | [[Chốt đơn]] |
 
-Máy gom yêu cầu mua đã gửi mà chưa duyệt, chia theo nhà cung cấp, cộng phiếu cùng món. Thu mua sửa số rồi chốt.
+Gom mọi yêu cầu mua chưa lên đơn theo nhà cung cấp, cộng phiếu cùng món.
 
 **Các bước**
 1. Trang chủ, ô [[Thu mua]], bấm [[Gom yêu cầu mua]].
@@ -148,7 +149,7 @@ Máy gom yêu cầu mua đã gửi mà chưa duyệt, chia theo nhà cung cấp,
 | Đã lập đơn mua ... ở dạng NHÁP | Thường do thiếu giá: mở đơn trên máy tính, điền giá rồi xác nhận |
 
 **Lưu ý**
-- Số xin của nhân viên giữ nguyên, phần thu mua quyết nằm ở số duyệt. Gõ 0 là từ chối, máy ghi lý do "chưa mua đợt này".
+- Số xin của nhân viên giữ nguyên, phần thu mua quyết nằm ở số duyệt. Gõ 0 là chưa mua đợt này; không mua hẳn thì bấm [[Từ chối]] kèm lý do.
 - Mua ít hơn tổng xin: phiếu cần sớm nhất được trước.
 - VAT theo mẫu thuế khai trên món; chip Món chưa khai VAT thì sửa món trước khi chốt.
 
@@ -390,54 +391,77 @@ Thay vì gõ từng ô trên màn, xuất tệp ra, sửa trong Excel rồi nh�
 - Tệp đổi cả Dự bán: hệ thống tính lại Số mua theo dự bán mới. Ô Số mua còn nguyên số lúc xuất thì theo số mới, ô đã sửa thì giữ số đã sửa.
 - Sales chỉ nhận sheet Dự bán, không có giá và nguyên liệu.
 
-## Sửa phiếu yêu cầu mua máy soạn rồi gửi duyệt
-Từ khoá: yêu cầu mua máy soạn, hàng sắp hết, phiếu nháp, sửa số lượng yêu cầu mua, gửi duyệt, lưu nháp
+## Tồn tối thiểu: hệ thống soạn sẵn hàng Kho tổng cần mua
+Từ khoá: tồn tối thiểu, trữ hàng, hàng sắp hết, yêu cầu mua tự soạn, trần tiền tồn kho, hoãn mua, chủ động mua, min stock, reorder
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Người giữ kho | Việc cần làm, dòng Yêu cầu mua máy soạn | [[Gửi duyệt]] |
+| Thu mua | Gom yêu cầu mua (/gom-yeu-cau-mua) | [[Chốt đơn]] |
 
-6 giờ sáng máy soạn nháp yêu cầu mua cho món còn đủ dùng dưới 3 ngày, mỗi kho một phiếu. Số máy điền theo lượng dùng 14 ngày qua, chỉ là gợi ý.
+Mỗi sáng hệ thống tính tồn tối thiểu của từng nguyên liệu ở Kho tổng 307. Món xuống dưới mức vào thẳng Gom yêu cầu mua, bếp không phải canh.
 
 **Các bước**
-1. Mở Việc cần làm, bấm dòng Yêu cầu mua máy soạn.
-2. Sửa ô số lượng từng dòng. Món chưa cần mua thì gõ 0, dòng đó bị bỏ khỏi phiếu.
-3. Chưa chắc thì bấm [[Lưu nháp]], làm tiếp sau.
-4. Bấm [[Gửi duyệt]]. Máy lưu số vừa sửa rồi mới gửi, thu mua thấy ngay ở Gom yêu cầu mua.
+1. Mở Gom yêu cầu mua. Món có chip Dưới tồn tối thiểu là hệ thống soạn.
+2. Xem số mua, sửa nếu cần, bấm [[Chốt đơn]].
+3. Đầu màn có giá trị nguyên liệu đang nằm ở Kho tổng so với trần. Bấm dòng Đang hoãn để xem món chưa mua vì vượt trần.
+
+**Tính thế nào**
+- Lượng dùng một ngày là lượng Kho tổng xuất ra, lấy mức cao hơn giữa 28 ngày và 7 ngày gần nhất.
+- Tồn tối thiểu = lượng dùng một ngày x (số ngày nhà cung cấp giao + số ngày dự phòng).
+- Đã trừ hàng đang chờ về, phiếu xin mua khác, và cộng phần bếp đang xin chuyển.
+- Trái cây, hàng mau hỏng không trữ quá nửa hạn sử dụng khai trên món.
+- Vượt trần tiền thì hoãn món chưa gấp. Món sẽ hết trước khi hàng về vẫn mua.
 
 **Lưu ý**
-- Phiếu máy soạn để nháp quá 2 ngày mà không ai sửa thì máy tự xoá. Đã bấm Lưu nháp là phiếu của mình, máy không xoá.
-- Máy chỉ xoá phiếu mang dấu Máy soạn. Phiếu tay của mọi người, kể cả phiếu sản xuất, chuyển kho, không bao giờ bị xoá.
+- Món xuất dưới 4 ngày trong 28 ngày không tính: bếp cần thì xin mua như thường.
+- Bánh khách đặt trước chưa cộng vào lượng dùng. Đợt đặt lớn thì gõ thêm số mua.
+- Chưa ai chốt thì sáng sau thay bằng số mới. Đã từ chối thì 3 ngày sau mới soạn lại.
 
-## Duyệt yêu cầu mua hàng (thu mua duyệt từng dòng)
-Từ khoá: duyệt yêu cầu mua, duyệt YCMH, thu mua duyệt, duyệt đủ, duyệt một nửa, từ chối dòng, cắt bớt, duyệt vượt, gỡ duyệt, duyệt hết, approve purchase request
+## Từ chối yêu cầu mua, trả lại món từ chối nhầm
+Từ khoá: duyệt yêu cầu mua, duyệt YCMH, thu mua duyệt, từ chối dòng, lý do từ chối, cắt bớt, gỡ duyệt, trả lại, approve purchase request
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Thu mua, Kế toán, Giám đốc | Duyệt yêu cầu mua (/duyet-yeu-cau) | [[Lưu quyết định duyệt]] |
+| Thu mua, Kế toán, Giám đốc | Gom yêu cầu mua (/gom-yeu-cau-mua) | [[Từ chối]] |
 
-Thu mua quyết số mua thật cho từng dòng, không cần duyệt cả phiếu một lần.
+Màn Duyệt yêu cầu mua đã gộp vào đây. Chốt đơn là duyệt, không còn bước duyệt riêng. Đường dẫn cũ mở thẳng màn này.
 
 **Các bước**
-1. Mở Duyệt yêu cầu mua, bấm một phiếu.
-2. Mỗi dòng hiện số Nhân viên xin và bốn ô: Kho tổng, Kho bếp, Chờ về, Phiếu khác.
-3. Gõ số vào ô duyệt, hoặc bấm [[Duyệt đủ]], [[Một nửa]], [[Từ chối]].
-4. Từ chối thì ghi lý do, ví dụ "kho tổng còn 12 kg". Người đặt đọc được câu này.
-5. Bấm [[Lưu quyết định duyệt]]. Dòng chưa đụng tới vẫn nằm chờ.
-6. Duyệt nhanh phần còn lại đúng số xin: bấm nút "Duyệt đủ (số) món chưa ai đụng tới" ở cuối màn.
-7. Duyệt nhầm thì bấm [[Gỡ duyệt]] ở dòng đó.
+1. Bấm vào món để mở các phiếu xin.
+2. Bấm [[Từ chối]] ở một phiếu, hoặc từ chối cả món.
+3. Chọn lý do có sẵn, hoặc chọn Lý do khác rồi gõ. Người xin đọc được trên phiếu.
+4. Bấm nhầm: cuối màn mở Đã từ chối gần đây, bấm [[Trả lại]].
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Phải ghi lý do thì mới từ chối được | Ghi lý do cho dòng từ chối |
-| Phiếu ... chưa gửi duyệt nên chưa duyệt dòng được | Người lập mở phiếu bấm Gửi duyệt |
+| Món này không còn chờ gom | Người khác vừa chốt hoặc từ chối, tải lại màn |
 | ... đã lên đơn mua rồi nên không gỡ duyệt được | Dòng đã đặt hàng, sửa trên đơn mua |
-| Duyệt yêu cầu mua hàng chỉ mở cho Thu mua, Kế toán và Giám đốc | Nhờ người có vai này duyệt |
 
 **Lưu ý**
-- Duyệt vượt số xin được (mua chẵn thùng). Máy hỏi lại và ghi tên người duyệt.
-- Ô Kho tổng tô xanh là kho tổng còn hàng, cân nhắc trước khi mua thêm.
+- Mua ít hơn số xin thì sửa ô số mua rồi chốt, không cần từ chối.
+- Chip Nên cấp từ kho: Kho tổng đang đủ, từ chối để bộ phận xin chuyển kho.
+- Dòng đã duyệt ở màn cũ mà chưa có đơn mua vẫn hiện lại ở đây trong 14 ngày.
+
+## Đơn mua để giá 0 đ: hệ thống điền giá lần mua trước
+Từ khoá: đơn mua không giá, giá 0, giá tạm, giá lần mua trước, điền giá, hàng mẫu, hàng tặng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Desk: Đơn mua hàng; Gom yêu cầu mua (/gom-yeu-cau-mua) | [[desk:Lưu]] |
+
+Lập đơn mua mà dòng nào để giá 0 đ thì lúc lưu hệ thống điền giá tạm theo hoá đơn mua gần nhất của món đó.
+
+**Các bước**
+1. Lập đơn mua như thường, bấm [[desk:Lưu]].
+2. Đọc hộp "Giá trên đơn mua": món nào vừa được điền, theo hoá đơn nào, món nào còn 0 đ.
+3. Nhà cung cấp báo giá khác thì sửa lại trên đơn. Món còn 0 đ thì điền tay.
+
+**Lưu ý**
+- Ưu tiên giá của đúng nhà cung cấp, chưa có thì lấy nhà khác, trong một năm gần đây.
+- Hàng mẫu, hàng không tính tiền: tích Hàng tặng, hoặc sửa lại 0 rồi lưu lần nữa thì giữ 0.
+- Giá lần trước lệch từ 10 lần so với Bảng giá mua thì để 0 và nhắc điền tay. Món chưa mua lần nào thì lấy Bảng giá mua, bảng cũng trống mới để 0.
+- Đơn ngoại tệ, đơn dùng thuế đã gồm trong giá: không điền tự động, điền tay.
 
 ## Lập đơn mua hàng trên Desk từ phiếu yêu cầu đã duyệt
 Từ khoá: đơn mua hàng, đơn đặt hàng, PO, DMH, lên đơn, tạo đơn mua, đặt nhà cung cấp, gửi đơn cho nhà cung cấp, purchase order, create purchase order
@@ -446,10 +470,10 @@ Từ khoá: đơn mua hàng, đơn đặt hàng, PO, DMH, lên đơn, tạo đơ
 |---|---|---|
 | Thu mua | Desk: Phiếu yêu cầu, Đơn mua hàng | [[desk:Tạo]] > [[desk:Đơn mua hàng]] |
 
-App chưa có nút tạo đơn mua. Đơn mua lập trên Desk từ phiếu yêu cầu đã duyệt.
+Chỉ dùng khi đơn cần điều khoản riêng. Thường ngày chốt ở Gom yêu cầu mua.
 
 **Các bước**
-1. Duyệt xong các dòng ở màn Duyệt yêu cầu mua.
+1. Phiếu yêu cầu phải có dòng đã được Thu mua duyệt.
 2. Trên Desk, mở Phiếu yêu cầu đó, bấm [[desk:Tạo]] > [[desk:Đơn mua hàng]].
 3. Chọn nhà cung cấp, kiểm đơn giá và thuế từng dòng.
 4. Đổi thuế cả đơn: chọn mẫu thuế đầu phiếu, bấm [[desk:Áp mẫu thuế đã chọn cho mọi dòng]].
@@ -459,8 +483,8 @@ App chưa có nút tạo đơn mua. Đơn mua lập trên Desk từ phiếu yêu
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Đơn mua không khớp với phần thu mua đã duyệt trên phiếu yêu cầu | Sửa số trên đơn cho khớp, hoặc quay lại màn Duyệt yêu cầu mua |
-| ... chưa được thu mua duyệt | Vào Duyệt yêu cầu mua bấm Duyệt đủ rồi quay lại |
+| Đơn mua không khớp với phần thu mua đã duyệt trên phiếu yêu cầu | Sửa số trên đơn cho khớp, hoặc chốt lại ở Gom yêu cầu mua |
+| ... chưa được thu mua duyệt | Chốt món đó ở Gom yêu cầu mua |
 | Không còn dòng nào để đặt | Mọi món đã bị từ chối, không lập đơn |
 | Sai hệ số quy đổi | Kiểm đơn vị và quy đổi của món, không sửa số lượng hay đơn giá để bù |
 
@@ -621,7 +645,7 @@ Từ khoá: Việc cần làm, Bộ phận đặt hàng, Thu mua, Purchase User,
 |---|---|---|
 | Thu mua, cửa hàng | Việc cần làm | Không có nút mới |
 
-Việc của Thu mua (duyệt yêu cầu mua, đơn mua chờ, đề nghị chi, hồ sơ thanh toán, Gom yêu cầu mua, hoá đơn nhà cung cấp, nhập kho) chỉ hiện cho tài khoản có vai Thu mua, Purchase User, Purchase Manager hoặc AP Officer. Người chỉ có vai Bộ phận đặt hàng (nhân viên cửa hàng gửi yêu cầu mua) không còn thấy các việc này.
+Việc của Thu mua (đơn mua chờ, đề nghị chi, hồ sơ thanh toán, Gom yêu cầu mua, hoá đơn nhà cung cấp, nhập kho) chỉ hiện cho tài khoản có vai Thu mua, Purchase User, Purchase Manager hoặc AP Officer. Người chỉ có vai Bộ phận đặt hàng (nhân viên cửa hàng gửi yêu cầu mua) không còn thấy các việc này.
 
 **Lưu ý**
 - Nhân viên cửa hàng vẫn tạo phiếu yêu cầu mua và xem phiếu của mình như cũ.

@@ -83,6 +83,55 @@ def _in_giay():
 			pass
 
 
+@ca("v1036 phiếu cân mẻ thành phẩm trên ERPNext thật: chọn được bánh, mở bánh khuôn hai tầng đúng lượng, món ngưng và nguyên liệu bị chặn")
+def _in_thanh_pham():
+	tag = uuid.uuid4().hex[:4].upper()
+
+	def _bom(ma, sl, dong):
+		b = frappe.get_doc({"doctype": "BOM", "item": ma, "company": cong_ty(), "quantity": sl, "is_active": 1, "is_default": 1,
+			"rm_cost_as_per": "Valuation Rate", "items": [{"item_code": m, "qty": q, "uom": frappe.db.get_value("Item", m, "stock_uom")} for m, q in dong]})
+		b.insert(); nen._DA_TAO.append(("BOM", b.name)); b.submit()
+		return b
+
+	nvl = _mon_thu("KT1036-NVL-" + tag)
+	frappe.db.set_value("Item", nvl, {"item_name": "Dâu thử " + tag, "valuation_rate": 100}, update_modified=False)
+	vao_nhom_nl(nvl)
+	kem = _btp(_ma_btp(), "Cream %s, kem thử" % tag)
+	khuon = _btp(_ma_btp(), "Cake %s, bánh khuôn thử" % tag)
+	frappe.db.set_value("Item", khuon, "stock_uom", frappe.db.get_value("Item", _mon_thu("KT1036-CAI-" + tag), "stock_uom"), update_modified=False)
+	frappe.clear_document_cache("Item", khuon)
+	banh = _mon_thu("KT1036-BANH-" + tag)
+	frappe.db.set_value("Item", banh, "item_name", "Bánh thử " + tag, update_modified=False)
+	dung("đơn vị thử của bánh khuôn là đơn vị đếm", giay_bep.la_dem_cai(frappe.db.get_value("Item", khuon, "stock_uom")))
+	_bom(kem, 400, [(nvl, 300)])
+	_bom(khuon, 2, [(kem, 500)])
+	b = _bom(banh, 1, [(khuon, 1), (nvl, 30)])
+
+	ds = [d["ma"] for d in giay_bep.danh_sach_thanh_pham()["ds"]]
+	dung("bánh thử trong ô chọn thành phẩm", banh in ds)
+	dung("bán thành phẩm không lẫn vào ô thành phẩm", kem not in ds and khuon not in ds)
+	dm = giay_bep.tep_in("danh_muc_tp")["html"]
+	dung("danh mục thành phẩm có bánh, không có BTP", ">%s<" % banh in dm and ">%s<" % kem not in dm)
+	r = giay_bep.tep_in("can_me_in_san", ma=json.dumps([banh, kem]), so_to=2)
+	la("hai món hai tờ, hai tờ thành phẩm", (r["so_to"], r["html"].count('<div class="trang'), r["html"].count('<div class="trang tp">')), (4, 4, 2))
+	h = giay_bep.tep_in("can_me_in_san", ma=json.dumps([banh]))["html"]
+	dung("mở bánh khuôn: một cái cần 250 gram kem", '<td class="cu">250 gram</td>' in h and h.count('<tr class="cum">') == 1)
+	dung("kem tính bằng gram giữ một dòng, không mở tiếp ra 300", '<td class="cu">300' not in h)
+	dung("ghi đúng bản công thức", b.name in h)
+	for sai in (nvl, khuon):
+		try:
+			giay_bep.tep_in("can_me_in_san", ma=json.dumps([sai]))
+			dung("%s phải bị chặn" % sai, False)
+		except frappe.ValidationError:
+			pass
+	frappe.db.set_value("Item", banh, "disabled", 1, update_modified=False)
+	try:
+		giay_bep.tep_in("can_me_in_san", ma=json.dumps([banh]))
+		dung("bánh ngưng phải bị chặn", False)
+	except frappe.ValidationError:
+		pass
+
+
 @ca("v929 phiếu máy soạn từ Yêu cầu sản xuất trên ERPNext thật: cộng món hai phiếu đã gửi, bỏ phiếu nháp, bung BOM ra BTP, món không công thức")
 def _ycsx():
 	from vagabond.khung.kiem_that.thu_tra_thieu_639 import _kho, _luu
@@ -140,6 +189,19 @@ def _ycsx():
 	dung("danh sách bán thành phẩm có ô ảnh", all("anh" in x for x in giay_bep.danh_sach_btp()["ds"]))
 	dung("tờ tồn có ô Tồn trong tủ", "Tồn trong tủ (gram)" in h)
 	r2 = giay_bep.tep_can_me_chon(json.dumps([btp]), 2)
+	# v1036: bánh trên phiếu hiện để chọn (không tính phiếu nháp), món chưa công thức thì không; in chung với BTP.
+	la("thành phẩm trên phiếu", [(x["ma"], x["can"], x["dvt"]) for x in t["tp"]], [(mon, 8.0, giay_bep.don_vi_in(frappe.db.get_value("Item", mon, "stock_uom")))])
+	# Sổ lệnh có sẵn: cả món chưa có công thức, không có BTP, không cộng phiếu nháp.
+	la("Sổ lệnh đếm mọi thành phẩm trên phiếu", t["lenh"], 2)
+	sl = giay_bep.tep_ycsx(ngay, "so_lenh")
+	la("số tờ in bằng số tờ màn báo", (sl["so_to"], sl["html"].count('<div class="to">')), (t["lenh_to"], t["lenh_to"]))
+	dung("có hai bánh, không có BTP", ">%s<" % mon in sl["html"] and ">%s<" % mon_trong in sl["html"] and btp not in sl["html"])
+	dung("Định làm là 8", '<td class="">8<span' in sl["html"])
+	if frappe.get_meta("Item").has_field("custom_bep_phu_trach"):
+		frappe.db.set_value("Item", mon, "custom_bep_phu_trach", "Bếp Pastry", update_modified=False)
+		dung("món khai Bếp Pastry vào tờ Bếp Pastry", "<div>Bếp Pastry</div>" in giay_bep.tep_ycsx(ngay, "so_lenh")["html"])
+	r3 = giay_bep.tep_can_me_chon(json.dumps([btp, mon]), 1)
+	la("in chung BTP, thành phẩm, tờ trống", (r3["so_to"], r3["html"].count('<div class="trang tp">')), (3, 1))
 	la("in món chọn + 2 tờ trống", (r2["so_to"], r2["html"].count('<div class="trang">'), r2["html"].count("page-break-before:always")), (3, 1, 2))
 	la("chỉ tờ trống", giay_bep.tep_can_me_chon("[]", 4)["so_to"], 4)
 	for sai in (("[]", 0), (json.dumps([btp]), 31), (json.dumps(["BTPB99999999"]), 0)):
@@ -148,7 +210,7 @@ def _ycsx():
 			dung("in chọn %s phải bị chặn" % (sai,), False)
 		except frappe.ValidationError:
 			pass
-	for sai in ((ngay, "nho"), (ngay, "la"), ("khong-phai-ngay", "danh_sach")):
+	for sai in ((ngay, "nho"), (ngay, "la"), ("2096-01-01", "so_lenh"), ("khong-phai-ngay", "danh_sach")):
 		try:
 			giay_bep.tep_ycsx(*sai)
 			dung("%s phải bị chặn" % (sai,), False)

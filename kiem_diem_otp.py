@@ -994,9 +994,11 @@ la("Thu mua nam NGAY TREN Ke toan", _i_tm < _i_kt, True)
 # Tu 19/08/2026 nhom nay co them DNC (de nghi chi), nhung cac nut mua hang
 # van phai o ngoai - do moi la dieu ca kiem nay giu.
 la("cac nut mua hang da roi khoi nhom Dat hang",
-   [k for k in ("DUYETYC", "PO", "CNPT", "NCC", "BGIA")
+   [k for k in ("DUYETYC", "GOMMUA", "PO", "CNPT", "NCC", "BGIA")
     if ("'%s'" % k) in _tc_src.split("k: 'DH'")[1].split("}")[0]], [])
-for _k in ("DUYETYC", "PO", "CNPT", "NCC", "BGIA"):
+# v1035: man Duyet yeu cau mua gop vao Gom yeu cau mua (anh Viet chon 24/12/2026).
+la("nut DUYETYC da bo", "DUYETYC" in _tc_src[_i_tm:_i_kt], False)
+for _k in ("GOMMUA", "PO", "CNPT", "NCC", "BGIA"):
 	la("nut %s da vao phan he Thu mua" % _k,
 	   _k in _tc_src[_i_tm:_i_kt], True)
 
@@ -4826,7 +4828,7 @@ la("kho thay phieu chuyen kho", H43_thay("chuyen_kho", {"Stock User"}), True)
 la("kho thay phieu nhap kho", H43_thay("nhap_kho", {"Stock Manager"}), True)
 
 # Thu mua.
-la("thu mua thay yeu cau mua hang", H43_thay("ycmh", {"AP Officer"}), True)
+la("thu mua thay yeu cau mua hang (v1035: mot dong Gom)", H43_thay("gom_mua", {"AP Officer"}), True)
 la("thu mua thay de nghi chi", H43_thay("de_nghi_chi", {"AP Officer"}), True)
 la("thu mua khong thay hoan tien khach", H43_thay("hoan_tien", {"Purchase User"}), False)
 
@@ -4837,7 +4839,7 @@ la("thu mua khong thay hoan tien khach", H43_thay("hoan_tien", {"Purchase User"}
 #
 # Truoc doi nay giam doc thay HET moi loai. Nay chi con ba viec he trong.
 for _l43 in ("chuyen_kho", "nhap_kho", "de_nghi_chi", "hoan_tien", "kiem_ke",
-		"ycmh", "don_mua", "san_xuat", "xuat_kho", "tang_qua"):
+		"gom_mua", "don_mua", "san_xuat", "xuat_kho", "tang_qua"):
 	la("giam doc KHONG con thay %s" % _l43, H43_thay(_l43, {"AP Giám đốc"}), False)
 for _l43 in ("ho_so_tt", "nop_quy", "hang_tang"):
 	la("giam doc van thay %s" % _l43, H43_thay(_l43, {"AP Giám đốc"}), True)
@@ -5966,31 +5968,15 @@ _hs47 = open("vagabond/ho_so_tt.py", encoding="utf-8").read()
 _js19_47 = open("vagabond/public/js/bep/19-ho-so-tt.js", encoding="utf-8").read()
 _dm47 = open("vagabond/danh_muc_nen.py", encoding="utf-8").read()
 _tc47 = open("vagabond/public/js/bep/02-trang-chu.js", encoding="utf-8").read()
-_duyet47 = _mh47.split("async function scrDuyetYcXem(")[1].split("\n/* ----------------")[0]
+_gom47 = open("vagabond/public/js/bep/70-gom-mua.js", encoding="utf-8").read()
 
 # ---------- 47.1 RANH GIOI: man khong duoc tu ghi de cai nguoi ta vua go ----------
-la("man duyet nhan co giu man", "async function scrDuyetYcXem(name, giuMan)" in _mh47, True)
-la("ve lai mac dinh la GIU, khong tai lai",
-   "function veLai(taiLai) { go(function () { return scrDuyetYcXem(name, !taiLai); }, true); }" in _duyet47, True)
-la("co duong dung lai du lieu dang co", "if (dungLai) {" in _duyet47, True)
-# Sau khi LUU hoac GO DUYET tren may chu thi PHAI tai lai - luc do ban may
-# chu moi la ban dung.
-for _sau47 in ("Đã lưu: ", "Đã gỡ duyệt"):
-	_doan47 = _duyet47.split(_sau47)[1][:260]
-	la("sau khi %s thi tai lai tu may chu" % _sau47.strip(), "veLai(1)" in _doan47, True)
-# O nhap khong duoc ve lai man: tren dien thoai, cham nut Luu lam o mat tieu
-# diem truoc, DOM bi thay moi va cu cham roi vao khoang khong.
-_onc47 = _duyet47.split("el.onchange = function ()")[1].split("};")[0]
-la("roi o nhap KHONG ve lai ca man", "veLai(" in _onc47, False)
-la("go den dau ghi den do", "el.oninput = function ()" in _duyet47, True)
-la("nut Luu noi ro dang giu bao nhieu dong", "function dyNhanLuu()" in _duyet47, True)
-la("moi duong sua so deu di qua mot cua", "function dyDat(" in _duyet47, True)
-# Khong con doi duyet het moi cho luu.
-la("khong bat duyet het moi duoc luu", "chưa đụng tới vẫn nằm chờ" in _duyet47, True)
-la("cau bao khi chua go gi noi ro phai lam gi",
-   "Gõ số vào ô \"Duyệt\"" in _duyet47, True)
-# Nut duyet het: truoc bao loi bat nguoi dung tu bam Luu, nay lam ho.
-la("duyet het thi luu ho phan dang go", "Lưu rồi duyệt hết" in _duyet47, True)
+# v1035: man Duyet da gop vao Gom yeu cau mua. Hanh vi giu so vua go chay that trong
+# hanh_vi/gom_mua_ban_nhap_646.js; o day chi chot hai dieu cua su co 21/08.
+_go47 = _gom47.split("o.oninput = function () {")[1][:700]
+la("go so khong ve lai ca man", "scrGomMua(" in _go47, False)
+la("go den dau ghi den do", "GM.sua[" in _go47, True)
+la("man duyet cu khong con", "scrDuyetYc" in _mh47, False)
 
 # ---------- 47.2 Ho so nha cung cap: mot goi, bon bang ----------
 _ns47 = {}
