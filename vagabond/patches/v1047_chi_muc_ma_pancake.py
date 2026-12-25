@@ -15,9 +15,13 @@ DT, O = "Sales Invoice", "custom_pancake_id"
 
 
 def execute():
-	ten = frappe.db.get_value("Custom Field", {"dt": DT, "fieldname": O}, "name")
+	lap(O)
+
+
+def lap(o):
+	ten = frappe.db.get_value("Custom Field", {"dt": DT, "fieldname": o}, "name")
 	if not ten:
 		return
 	frappe.db.set_value("Custom Field", ten, "search_index", 1)
 	frappe.clear_cache(doctype=DT)
-	frappe.db.add_index(DT, [O])
+	frappe.db.add_index(DT, [o])
