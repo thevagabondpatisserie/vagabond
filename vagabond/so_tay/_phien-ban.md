@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1041
+- Không đổi thao tác: phiếu Thanh toán nội bộ chỉ đổi trạng thái bằng các nút Gửi duyệt, Duyệt, Trả lại, Huỷ như trước giờ; máy chặn việc tự đổi trạng thái hoặc số tiền sau khi gửi mà không qua các nút đó
+
 ## v1040
 - Máy đọc bill và duyệt gộp phiếu thanh toán nội bộ
 - Thưởng nhân viên cộng vào kỳ lương

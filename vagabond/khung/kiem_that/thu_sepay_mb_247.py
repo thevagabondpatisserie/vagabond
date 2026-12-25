@@ -117,6 +117,7 @@ def _phieu_cho_chi(tien, nghiep_vu=None):
 			"phan_loai": "Chi phí quản lý doanh nghiệp",
 		}],
 	})
+	d.flags.vgb_buoc_ttnb = True  # ca dựng thẳng phiếu đã duyệt, không đi qua các bước
 	d.insert(ignore_permissions=True)
 	_DA_TAO.append((d.doctype, d.name))
 	f.db_set({"attached_to_doctype": d.doctype, "attached_to_name": d.name})

@@ -216,16 +216,18 @@ def _quyen():
 				d = frappe.get_doc(dc.DT, p)
 				d.update(o)
 				d.save(ignore_permissions=True)
-			_chan("đổi trạng thái", lambda: sua(trang_thai=dc.TT_VAO_LUONG), "không sửa thẳng")
-			_chan("đổi tháng lương", lambda: sua(thang_luong="2001-03"), "không sửa thẳng")
+			_chan("đổi trạng thái", lambda: sua(trang_thai=dc.TT_VAO_LUONG), "chỉ đổi bằng nút")
+			_chan("đổi tháng lương", lambda: sua(thang_luong="2001-03"), "chỉ đổi bằng nút")
 			def tien():
 				d = frappe.get_doc(dc.DT, p)
 				d.cac_khoan[0].so_tien = 9000000
 				d.save(ignore_permissions=True)
-			_chan("đổi số tiền", tien, "không sửa thẳng")
-			_chan("đổi loại để thoát khoá", lambda: sua(loai_nghiep_vu=dc.NV_CHI_PHI), "không sửa thẳng")
+			_chan("đổi số tiền", tien, "đã gửi duyệt")
+			_chan("đổi loại để thoát khoá", lambda: sua(loai_nghiep_vu=dc.NV_CHI_PHI), "đã gửi duyệt")
 			_chan("trùng người trong phiếu", lambda: _thuong([nv[0], nv[0]], [1000, 1000]), "hai dòng")
 		frappe.db.set_value(dc.DT, p, "nguoi_tao", "Guest")
+		with patch.object(dc, "_vai", return_value=KE_TOAN):
+			_chan("kế toán sửa số tiền phiếu người khác", tien, "không sửa thẳng")
 		with patch.object(dc, "_vai", return_value=MUA):
 			_chan("Mua hàng duyệt", lambda: dc.duyet(p))
 		with patch.object(dc, "_vai", return_value=GIAM_DOC):

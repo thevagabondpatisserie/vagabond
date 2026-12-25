@@ -103,16 +103,12 @@ def truoc_khi_luu(doc):
 	Doctype cho người lập tự ghi phiếu của mình (cả qua API), mà phiếu này đổ thẳng vào bảng lương: đổi trạng
 	thái, tháng lương, người hay số tiền chỉ được đi từ các hàm trong app."""
 	dc = _dc()
-	cu = None if doc.is_new() else frappe.get_doc(dc.DT, doc.name)
-	if not doc.flags.vgb_buoc_ttnb:
-		if doc.is_new():
-			if doc.get("trang_thai") != dc.TT_NHAP or doc.get("thang_luong"):
-				frappe.throw("Phiếu thưởng mới phải là Nháp.", frappe.PermissionError)
-		else:
-			mo = cu.trang_thai in (dc.TT_NHAP, dc.TT_TRA_LAI)
-			if doc.trang_thai != cu.trang_thai or (doc.get("thang_luong") or "") != (cu.get("thang_luong") or "") \
-					or (not mo and _dau_van(doc) != _dau_van(cu)):
-				frappe.throw("Phiếu thưởng đã gửi, không sửa thẳng được. Giám đốc huỷ phiếu rồi lập lại.", frappe.PermissionError)
+	# Trạng thái, dấu duyệt, tháng lương và phần người lập tự sửa: de_nghi_chi.ly_do_chan_sua_thang đã chặn cho
+	# mọi loại phiếu. Riêng thưởng thì người duyệt cũng không sửa nội dung, vì số này vào thẳng bảng lương.
+	if not doc.flags.vgb_buoc_ttnb and not doc.is_new():
+		cu = frappe.get_doc(dc.DT, doc.name)
+		if cu.trang_thai not in (dc.TT_NHAP, dc.TT_TRA_LAI) and _dau_van(doc) != _dau_van(cu):
+			frappe.throw("Phiếu thưởng đã gửi, không sửa thẳng được. Giám đốc huỷ phiếu rồi lập lại.", frappe.PermissionError)
 	if not dc._vai() & vai_lap():
 		frappe.throw("Thưởng nhân viên do giám đốc, kế toán hoặc mua hàng lập.", frappe.PermissionError)
 	doc.hinh_thuc = dc.HT_NHAN_VIEN

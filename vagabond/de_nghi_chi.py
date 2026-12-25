@@ -37,6 +37,8 @@ Bốn điểm anh Việt chốt 19/08/2026
 4. Chặn phân loại tài sản cố định, chỉ sang luồng mua hàng.
 """
 
+import re
+
 import frappe
 from frappe.utils import cint, flt, getdate, now_datetime, nowdate
 
@@ -1008,12 +1010,77 @@ def _phieu_kiem_317(doc, gui=False, chi_xem=False):
 	return p
 
 
+_LE_GIAY = re.compile(r"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)\.\d+$")
+# Ô chỉ các bước trong app (gửi, duyệt, trả lại, huỷ, đối soát) được ghi.
+O_MAY = (
+	"trang_thai", "nguoi_tao", "gui_luc", "duyet_boi", "duyet_luc", "gd_boi", "gd_luc", "kt_boi", "kt_luc",
+	"tra_lai_boi", "tra_lai_luc", "ly_do_tra_lai", "ma_gd", "ngay_da_chi", "ho_so_tt", "noi_dung_ck",
+	"huy_boi", "ten_nguoi_huy", "huy_luc", "ly_do_huy", "thang_luong",
+)
+# Ô người duyệt đã xem khi duyệt: tiền gì, bao nhiêu, trả cho ai.
+O_DA_DUYET = (
+	"loai_nghiep_vu", "company", "hinh_thuc", "phuong_thuc", "nha_cung_cap", "ten_tk", "so_tk", "ngan_hang",
+	"thuoc_tam_ung", "yeu_cau_phat_sinh", "ngay_su_kien", "dien_giai",
+)
+O_DONG_DA_DUYET = (
+	"nhan_vien", "noi_dung", "so_tien", "phan_loai", "loai_chung_tu", "so_hoa_don", "ngay_hoa_don", "mst", "tep",
+)
+
+
+def _dau_o(v):
+	"""Giá trị một ô để so cũ với mới. THUẦN. Màn Desk gửi lại ngày giờ dạng chữ, có khi rụng phần lẻ của giây."""
+	return _LE_GIAY.sub(r"\1", str("" if v is None else v).strip())
+
+
+def o_bi_doi(cu, moi, o):
+	"""Những ô khác nhau giữa bản đã lưu và bản sắp lưu. THUẦN."""
+	return [k for k in o if _dau_o(cu.get(k)) != _dau_o(moi.get(k))]
+
+
+def _dau_dong(phieu):
+	return [[_dau_o(flt(d.get(k)) if k == "so_tien" else d.get(k)) for k in O_DONG_DA_DUYET]
+		for d in phieu.get("cac_khoan") or []]
+
+
+def ly_do_chan_sua_thang(cu, moi, nguoi, vai):
+	"""Vì sao không cho lưu thẳng phiếu này, "" nếu được. THUẦN.
+
+	Quyền doctype cho người lập ghi phiếu của mình, để phiếu Nháp và phiếu bị trả lại sửa được. Cờ "chỉ đọc"
+	trên ô chỉ có tác dụng ở màn hình: gọi thẳng API thì người lập tự đặt được phiếu thành đã duyệt, hoặc nâng
+	số tiền sau khi đã duyệt. cu là None khi phiếu mới."""
+	if cu is None:
+		if (moi.get("trang_thai") or TT_NHAP) != TT_NHAP:
+			return "Phiếu mới phải là Nháp. Lập phiếu rồi bấm Gửi duyệt."
+		if (moi.get("nguoi_tao") or nguoi) != nguoi:
+			return "Người lập phiếu phải là người đang đăng nhập."
+		if o_bi_doi({}, moi, [k for k in O_MAY if k not in ("trang_thai", "nguoi_tao")]):
+			return "Phiếu mới chưa thể có dấu duyệt, trả lại, huỷ hoặc đã chi."
+		return ""
+	if o_bi_doi(cu, moi, O_MAY):
+		return "Trạng thái và dấu duyệt của phiếu chỉ đổi bằng nút trên màn Thanh toán nội bộ."
+	if (cu.get("trang_thai") or TT_NHAP) in (TT_NHAP, TT_TRA_LAI):
+		return ""
+	if cu.get("nguoi_tao") != nguoi and set(vai or []) & (VAI_DUYET | VAI_GIAM_DOC | VAI_KE_TOAN):
+		return ""
+	if o_bi_doi(cu, moi, O_DA_DUYET) or _dau_dong(cu) != _dau_dong(moi):
+		if cu.get("trang_thai") in (TT_CHO_DUYET, TT_CHO_GIAM_DOC, TT_CHO_KE_TOAN):
+			return "Phiếu đã gửi duyệt nên không sửa được. Nhờ người duyệt bấm Trả lại rồi sửa."
+		return "Phiếu đã xong nên không sửa được. Cần đổi thì nhờ giám đốc huỷ rồi lập phiếu mới."
+	return ""
+
+
 def truoc_khi_luu(doc, method=None):
 	"""Điền hộ những gì điền được, và chặn những gì phải chặn. Gọi từ before_validate."""
 	if not doc.get("nguoi_tao"):
 		doc.nguoi_tao = frappe.session.user
 	if not doc.get("trang_thai"):
 		doc.trang_thai = TT_NHAP
+	# Soát TRƯỚC khi máy điền hộ ô nào, để so đúng cái người gửi lên với cái đã lưu.
+	if not doc.flags.vgb_buoc_ttnb:
+		chan = ly_do_chan_sua_thang(None if doc.is_new() else frappe.get_doc(DT, doc.name), doc,
+			frappe.session.user, _vai())
+		if chan:
+			frappe.throw(chan, frappe.PermissionError)
 	cu = None if doc.is_new() else frappe.db.get_value(DT, doc.name, ["loai_nghiep_vu", "may_doc"], as_dict=True)
 	thuong = la_thuong(doc.get("loai_nghiep_vu"))
 	if thuong or la_thuong((cu or {}).get("loai_nghiep_vu")):
