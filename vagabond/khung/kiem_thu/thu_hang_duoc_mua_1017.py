@@ -9,6 +9,7 @@ import os
 import subprocess
 import unittest.mock as um
 
+from vagabond import chon_phieu_nhap as cp
 from vagabond import doi_chieu_mua as dc
 from vagabond import hang_duoc_mua as hm
 from vagabond import ten_hang_ncc as th
@@ -160,9 +161,11 @@ def _ve_chung():
 @ca("v1021 phiếu gợi ý ở màn Đối chiếu: mã theo hãng và mã chung là một mặt hàng")
 def _goi_y():
 	with um.patch.object(hm, "ma_chung_cua", lambda m: {k: v for k, v in NHOM.items() if k in m}), \
-			um.patch.object(dc, "_pnk_con_lai", lambda *a: [{"name": "P1"}, {"name": "P2"}]), \
-			um.patch.object(dc, "_dong_pnk", lambda p: [{"item_code": "KEM"}] if p == "P1" else [{"item_code": "BOT"}]):
-		ra = dc._goi_y({}, [{"item_code": "HX", "qty": 1}])
+			um.patch.object(cp, "dong_qua_kho", lambda d: d), \
+			um.patch.object(cp, "phieu_con_hang", lambda *a: {"NCC": [
+				{"name": n, "dong": [{"item_code": m, "con_ngoai": 1, "hs": 1, "rate": 10}]} for n, m in (("P1", "KEM"), ("P2", "BOT"))]}):
+		ra, chon = dc._goi_y({"supplier": "NCC"}, [{"item_code": "HX", "qty": 1}])
+	la("máy chọn đúng phiếu cùng mặt hàng", (chon["phieu"], chon["kieu"]), (["P1"], "khop"))
 	la("chỉ phiếu cùng mặt hàng", [(p["name"], p["so_mon_trung"]) for p in ra], [("P1", 1)])
 
 

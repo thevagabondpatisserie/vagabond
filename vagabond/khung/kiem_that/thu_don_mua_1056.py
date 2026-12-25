@@ -13,6 +13,7 @@ from frappe.utils import add_days, flt, getdate, today
 
 from vagabond import bao_gia_mua as bg, in_don_mua, tep_dinh_kem, ten_ho_so as th, thue_don_mua as tm
 from vagabond.ten_hang_ncc import O_HANG
+from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, chu_thu, dung, la
 from vagabond.khung.kiem_that.thu_bao_bi_1013 import _the_gioi
 from vagabond.khung.kiem_that.thu_mua_hddt_227 import _luu
@@ -196,6 +197,32 @@ def _gia_khong():
 		la("đã lưu", (_so(po), po.items[1].rate), ((100000, 0, 100000, 0), 0))
 		_chon(po, "10%")
 		la("đổi thuế rồi vẫn 0", (_so(po), po.items[1].rate), ((100000, 10000, 110000, 1), 0))
+
+
+@ca("v1058 thật: nhà cung cấp giao dư trên đơn KCT, đơn nhiều mức, đơn giá đã gồm VAT: phần dư theo đúng lựa chọn thuế và giá của đơn gốc, món tặng vẫn 0 đ")
+def _giao_du():
+	from vagabond import gia_don_mua, nhan_du
+	from vagabond.mua_hang import xem_po
+
+	w = _the_gioi()
+	mon = _dung(w, 8, 8)
+	lan = [{"ncc": w.ncc, "ngay": today(), "luc": "1", "hd": "HD-GIA", "gia": 30000}]
+	with _han(getdate(add_days(today(), -1))):
+		for chon, dong, gom, mong in ((tm.KCT, (), 0, (100000, 0, 100000, 0)), (tm.NHIEU, (tm.KCT, "8%"), 0, (100000, 0, 100000, 1)),
+				("8%", (), 1, (90909, 9091, 100000, 1))):
+			po = _po(w, mon, today())
+			po.items[1].rate = po.items[1].price_list_rate = 0
+			po.save(ignore_permissions=True)
+			_chon(po, chon, *dong, gom=gom)
+			bg.xac_nhan(po.name)
+			with patch.object(gia_don_mua, "_lan_mua", lambda ma, cty: {m: lan for m in ma}):
+				du = frappe.get_doc("Purchase Order", nhan_du.soan_don(po.name, {r.name: {"sl": r.qty, "hsd": ""} for r in po.items}, "PNK-GIA-1058"))
+			nen._DA_TAO.append(("Purchase Order", du.name))
+			la(chon + ": phần dư", (_so(du), flt(du.items[1].rate)), (mong, 0.0))
+			la(chon + ": lựa chọn chép sang", (du.get(tm.O_CHON), [d.get(tm.O_DONG) or "" for d in du.items]), (chon, list(dong) or ["", ""]))
+			dung("màn đơn nhận ra phần giao dư", bool(xem_po(du.name)["giao_du"]))
+			dung("không xác nhận riêng, bỏ qua bước nhập kho", "Nhập kho phần dư" in _loi(lambda: bg.xac_nhan(du.name)))
+			la("đơn vẫn nháp", frappe.db.get_value("Purchase Order", du.name, "docstatus"), 0)
 
 
 @ca("v1056 thật: người không thuộc Thu mua không soạn, không xem thử, không đổi thuế, không xác nhận, không tải hồ sơ được")

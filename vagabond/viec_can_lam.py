@@ -84,7 +84,7 @@ LOAI_PHIEU = (
 	("nop_quy", "Nộp quỹ tiền mặt", "💵"),
 	("hang_tang", "Đơn hàng tặng", "🎁"),
 	("doi_soat_duyet", "Tệp đối soát chờ duyệt", "📨"),
-	("don_mua", "Đơn mua quá hẹn", "⚠️"),
+	("don_mua", "Đơn mua quá hẹn, giao dư", "⚠️"),
 	("goi_y", "Việc được giao", "📌"),
 	# v646 Cài đặt tự động hoá: việc máy soạn sẵn (viec_tu_dong.py).
 	("ke_hoach_sx", "Chốt kế hoạch sản xuất", "📋"),
@@ -552,6 +552,15 @@ def _viec_don_mua(vai):
 			"loai": "don_mua", "ma": x["name"], "nhom": "Đơn mua quá hẹn chưa nhập đủ",
 			"phu": x.get("supplier_name") or "", "ngay": str(x.get("schedule_date") or ""),
 			"tt": "qua_han",
+		})
+	# v1053: phần nhà cung cấp giao dư, Thu mua bấm nhập kho hoặc trả lại.
+	from vagabond import nhan_du
+
+	for x in nhan_du.cho_duyet():
+		ra.append({
+			"loai": "don_mua", "ma": x["name"], "nhom": "Hàng giao dư chờ duyệt",
+			"phu": x.get("supplier_name") or "", "ngay": str(x.get("transaction_date") or ""),
+			"tt": "cho_duyet",
 		})
 	return ra
 

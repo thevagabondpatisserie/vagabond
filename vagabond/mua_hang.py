@@ -118,7 +118,7 @@ def ds_po(so_ngay=60, tu_khoa="", ncc=None, nhom=None):
 			"name", "supplier", "supplier_name", "transaction_date", "schedule_date",
 			"grand_total", "total_qty", "status", "per_received", "per_billed",
 			"docstatus", "owner", "vgb_huy", "vgb_huy_ly_do", "vgb_huy_boi",
-		] + _o_gui_thu("Purchase Order") + _o_hen_lai(),
+		] + _o_gui_thu("Purchase Order") + _o_hen_lai() + _o_giao_du(),
 		order_by="transaction_date desc, name desc",
 		limit_page_length=0,
 	)
@@ -143,6 +143,8 @@ def ds_po(so_ngay=60, tu_khoa="", ncc=None, nhom=None):
 		o["ngay"] = str(d.transaction_date or "")
 		o["hen"] = _cho.hen_hieu_luc(d.schedule_date, d.get(_cho.O_HEN_LAI))
 		o["hen_lai"] = str(d.get(_cho.O_HEN_LAI) or "")
+		# v1053: nháp máy soạn cho phần nhà cung cấp giao dư, chờ Thu mua duyệt.
+		o["giao_du"] = 1 if (d.get("vgb_du_tu_phieu") or "").strip() else 0
 		o["tre_ngay"] = 0
 		if o["nhom"] == "tre_hen":
 			o["tre_ngay"] = _cho.so_ngay_tre(d.schedule_date, d.get(_cho.O_HEN_LAI), nowdate())
@@ -204,7 +206,7 @@ def xem_po(name):
 				"thue": r.get(thue_don_mua.O_DONG) or "",
 			}
 		)
-	from vagabond import hang_duoc_mua, ten_ho_so
+	from vagabond import hang_duoc_mua, nhan_du, ten_ho_so
 
 	hang_duoc_mua.gan(mon)
 	pnk = frappe.get_all(
@@ -266,7 +268,14 @@ def xem_po(name):
 		# Duong thu di. Man hinh khong tu dich ma loi, may dich san roi day
 		# xuong ca cau - de mot ngay doi cau chu thi sua mot cho.
 		"gui_thu": _tinh_trang_gui_thu("Purchase Order", name),
+		"giao_du": nhan_du.thong_tin(d),
 	}
+
+
+def _o_giao_du():
+	from vagabond import nhan_du
+
+	return [nhan_du.O_TU_PHIEU] if nhan_du.co_o("Purchase Order", nhan_du.O_TU_PHIEU) else []
 
 
 def _o_hen_lai():

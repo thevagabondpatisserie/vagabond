@@ -5503,6 +5503,7 @@ function scrHdSuaSoLieu() {
       });
       busy(false);
       toast('Đã lưu ' + ((r && r.da_sua) || []).length + ' ô. Bấm Chốt điều chỉnh để ghi thành bản mới.', 5000);
+      if (r && r.nhac) baoTin(r.nhac, 'Thuế đổi theo ngày giao');
       var nm = f.name; hdSua = null;
       go(function () { return scrHdView(nm); }, true);
     } catch (e) { busy(false); baoTin((e && e.message) || 'Không lưu được', 'Lỗi'); }

@@ -610,6 +610,46 @@ Từ 01/01/2027 mức 8% thành 10%. Hệ thống tự đổi theo ngày, không
 - Thuế trên đơn mua là số dự kiến. Hoá đơn mua ghi theo hoá đơn nhà cung cấp gửi, lệch với đơn thì theo hoá đơn.
 - Có văn bản gia hạn 8%: Kế toán đổi ngày ở Cài đặt cuối ngày, đơn mua đổi theo.
 
+## Duyệt phần nhà cung cấp giao dư
+Từ khoá: giao dư, giao thừa, phần dư, đơn bổ sung, duyệt hàng dư, nhập kho phần dư, trả nhà cung cấp, vượt số đặt, over delivery
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Đơn mua hàng (/don-mua-hang), bấm vào đơn có nhãn Giao dư, chờ duyệt | [[Nhập kho phần dư]], [[Trả nhà cung cấp]] |
+
+Kho đếm được nhiều hơn số đặt quá mức cho phép thì phần đặt vào kho ngay. Phần dư máy soạn sẵn đơn mua và phiếu nhập, giá theo đơn gốc, chờ Thu mua quyết. Không phải lập đơn bổ sung bằng tay nữa.
+
+**Các bước**
+1. Bấm tin Zalo "Nhà cung cấp giao dư, chờ duyệt", hoặc mở từ Việc cần làm. Đơn mở ra có sẵn món, số dư và ảnh lúc nhận hàng.
+2. Giữ hàng: bấm [[Nhập kho phần dư]]. Máy xác nhận đơn và ghi phiếu nhập trong một lần.
+3. Không giữ: bấm [[Trả nhà cung cấp]], chọn lý do. Kho nhận tin và để riêng hàng.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Phiếu nhập ... của chuyến giao này đã huỷ | Bấm Trả nhà cung cấp để bỏ phần dư. Kho nhận lại chuyến hàng thì máy soạn phần dư mới |
+| Phần giao dư này đã nhập kho rồi | Muốn trả thì làm ở màn Trả hàng nhà cung cấp |
+
+**Lưu ý**
+- Duyệt sớm: phần dư chưa vào kho thì hoá đơn của chuyến đó còn thiếu phiếu nhập để nối.
+- Đơn gốc giữ nguyên số đã đặt.
+
+## Hoá đơn lệch hàng đã nhận: xem tin buổi sáng
+Từ khoá: hoá đơn lệch, lệch số lượng, phiếu giao khác hoá đơn, nhận thiếu, báo lệch, 08:50, hỏi nhà cung cấp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Tin Zalo, Đối chiếu mua (/doi-chieu-mua) | Bấm vào tin |
+
+08:50 mỗi sáng máy kể hoá đơn nào lệch với hàng đã nhận, đúng món lệch, kèm số trên phiếu giao, số kho nhận, số trên hoá đơn. Hoá đơn khớp thì không báo. Mỗi hoá đơn báo một lần.
+
+**Các bước**
+1. So ba số. Phiếu giao bằng hoá đơn mà kho nhận ít hơn: hỏi Kho đếm lại. Kho nhận bằng phiếu giao mà hoá đơn khác: hỏi nhà cung cấp.
+2. Đang có phần giao dư chờ duyệt thì duyệt trước, có thể hết lệch.
+
+**Lưu ý**
+- Có số phiếu giao khi Kho đã chụp phiếu giao lúc nhận hàng và máy đọc được mọi đợt của món đó.
+
 ## Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
 Từ khoá: đơn cũ quá hẹn, trễ hẹn, nhà cung cấp quên giao, không giao, đặt trùng, giao gộp, kho nhận dư, hẹn lại, huỷ phần chưa giao, đóng đơn
 

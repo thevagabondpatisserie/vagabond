@@ -193,6 +193,7 @@ function appMoi(kho, canh) {
     'function h(s) { return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }',
     'function toast(s) { __tin.push(String(s)); }',
     'function busy() {}',
+    'function today() { return new Date().toISOString().slice(0, 10); }',
     'function baoTin(s) { __tin.push("baoTin:" + s); }',
     'function dSkin() {}',
     'function vgbCss() {}',
