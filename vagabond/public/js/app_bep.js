@@ -109292,7 +109292,7 @@ function htkCss() {
     '.hk-the .nut+.nut{color:var(--ui-ink,#121619)}',
     '.hk-bb.t.hk-bbt{background:transparent;padding:0;max-width:100%;display:flex;gap:8px;overflow-x:auto;white-space:normal}',
     '.hk-bb.t.hk-bbt .hk-the{flex:0 0 210px}',
-    '@media (max-width:420px){.hk-soan .viec .chip svg{display:none}}',
+    '@media (max-width:420px){.hk-soan .viec .chip svg{display:none}}@media (max-width:380px){.hk-soan .viec{gap:4px}html.ui-b #vgb .hk-soan .viec .chip,.hk-soan .viec .chip{padding:0!important;letter-spacing:-.3px;white-space:nowrap!important}}',
     '@media (max-width:400px){.hk-th{grid-template-columns:100px 1fr auto}.hk-pheu .h span{flex-basis:96px}}'
   ].join('\n');
   document.head.appendChild(st);
