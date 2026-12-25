@@ -529,6 +529,9 @@ def brief_cua_viec(nguon):
 	if not ten or not frappe.db.exists(DT, ten):
 		frappe.throw("Không thấy đơn event %s." % ten)
 	doc = _lay_khoa(ten)
+	# Huỷ đơn không tăng bản: form mở từ trước vẫn khớp bản, phải chặn riêng (Codex #1012).
+	if doc.trang_thai == t.TT_HUY:
+		frappe.throw("Đơn event %s đã huỷ, không giao brief nữa." % doc.ma_event, title="Chưa giao brief")
 	if ban is not None and ban != cint(doc.ban_so):
 		frappe.throw("Đơn %s vừa được lưu bản %s, nội dung in có thể đã đổi. Mở lại đơn rồi bấm Giao brief thiết kế." % (
 			doc.ma_event, cint(doc.ban_so)), title="Chưa giao brief")
@@ -650,6 +653,8 @@ def tra_sau(ten=None, bat=None, ban_so=None):
 	"""Khách công ty trả sau khi nhận hoá đơn (công nợ): Sales đánh dấu, Kế toán thấy trên đơn."""
 	_kiem_sua()
 	doc = _lay_khoa(ten)
+	if doc.trang_thai == t.TT_HUY:
+		frappe.throw("Đơn event %s đã huỷ." % doc.ma_event)
 	if ban_so in (None, "") or cint(ban_so) != cint(doc.ban_so):
 		frappe.throw("Đơn %s vừa được lưu bản %s. Mở lại đơn rồi bấm." % (doc.ma_event, cint(doc.ban_so)))
 	moi = 1 if cint(bat) else 0

@@ -224,3 +224,9 @@ def _lam_tu():
 		v = {x["bp"]: x for x in de.chi_tiet(ten)["viec"]}
 		la("đổi cỡ: Thu mua mở lại", (v["thu_mua"]["xong"], v["thu_mua"]["mo_lai"]), (0, 1))
 		la("đổi cỡ: tên theo cỡ mới", frappe.db.get_value("Hop Dong Mon Event", {"parent": ten}, "ten"), "Món kiểm 1019 goc cỡ 1/4")
+		# Codex #1012: huỷ đơn không tăng bản, màn mở từ trước vẫn khớp bản nhưng không được làm tiếp.
+		de.huy(ten, "Khách giả thôi đặt")
+		ban = frappe.db.get_value("Hop Dong Ban Hang", ten, "ban_so")
+		for viec_cu, goi in (("giao brief", lambda: de.brief_cua_viec("ev:%s@%s" % (ten, ban))), ("trả sau hoá đơn", lambda: de.tra_sau(ten, 1, ban))):
+			loi = _nem(goi)
+			dung("đơn đã huỷ thì chặn %s: %s" % (viec_cu, loi), "đã huỷ" in loi)
