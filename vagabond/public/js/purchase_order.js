@@ -92,10 +92,13 @@ function vgbDonChoGiao(frm) {
 			}, 'Hẹn lại ngày giao', 'Lưu');
 		}, nhom);
 		frm.add_custom_button('Huỷ phần chưa giao', function () {
-			frappe.prompt([{fieldname: 'ly_do', fieldtype: 'Small Text', label: 'Vì sao (ví dụ: nhà cung cấp báo hết hàng)', reqd: 1}], function (v) {
+			frappe.prompt([{fieldname: 'ly_do', fieldtype: 'Small Text', label: 'Vì sao (ví dụ: nhà cung cấp báo hết hàng)', reqd: 1},
+				{fieldname: 'mua_lai', fieldtype: 'Check', label: 'Mua lại phần thiếu: đưa vào Gom yêu cầu mua', default: 0,
+					description: 'Bộ phận đã xin lại món này rồi thì đừng tích, kẻo mua trùng.'}], function (v) {
 				frappe.confirm('Kho sẽ không nhận phần còn lại của đơn ' + frappe.utils.escape_html(ten) + ' nữa. Số đã đặt, đã nhận giữ nguyên; mở lại được nếu huỷ nhầm. Huỷ phần chưa giao?', function () {
-					frappe.call({method: 'vagabond.don_mua_cho.huy_phan_chua_giao', args: {don: ten, ly_do: v.ly_do}, freeze: true}).then(function () {
-						frappe.show_alert({message: 'Đã huỷ phần chưa giao', indicator: 'green'});
+					frappe.call({method: 'vagabond.don_mua_cho.huy_phan_chua_giao', args: {don: ten, ly_do: v.ly_do, mua_lai: v.mua_lai ? 1 : 0}, freeze: true}).then(function (r) {
+						var p = r && r.message && r.message.phieu;
+						frappe.show_alert({message: p ? 'Đã huỷ. Phần thiếu đã vào Gom yêu cầu mua' : 'Đã huỷ phần chưa giao', indicator: 'green'});
 						frm.reload_doc();
 					});
 				});
