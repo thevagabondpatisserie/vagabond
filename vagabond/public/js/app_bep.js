@@ -31097,7 +31097,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1037';
+var APPVER = '1040';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -35834,6 +35834,8 @@ function hsTienTrinh(r) {
 function ttnbTienTrinh(r) {
   var tt = r.trang_thai;
   if (['Bi tra lai', 'Da huy'].indexOf(tt) >= 0) return '';
+  /* Thưởng nhân viên chỉ một lần duyệt rồi vào kỳ lương, không có chặng kế toán. */
+  if (r.loai_nghiep_vu === 'Thưởng nhân viên') return '';
   // Hai chặng duyệt có thể khác nhau theo loại/giá trị, không vẽ chữ ký GD giả.
   var muc = {Nhap:0, 'Cho duyet':1, 'Cho giam doc':1, 'Cho ke toan':2, 'Hoan tat':3, 'Da chi':3}[tt];
   if (muc === undefined) return '';
@@ -37967,6 +37969,7 @@ chứ không riêng thu mua. Lập xong thì Uyên và chuỗi duyệt xử ti�
 
 Màn cố ý ngắn: sáu ô bắt buộc, phần còn lại chỉ hiện khi cần. Bạn đứng
 trong bếp cầm điện thoại một tay thì mỗi ô thừa là một lần bỏ dở. */
+var DNC_THUONG = 'Thưởng nhân viên';
 var dncDm = null, dncForm = null, dncMoTu = {}, dncTamUng = null;
 
 /* Một khoản chi rỗng. Mỗi khoản mang một `id` riêng chứ không dựa vào vị trí
@@ -37988,9 +37991,10 @@ function dncOTep(k) { return 'dnc-' + k.id; }
 
 function dncMoi() {
   return {
-    loai_nghiep_vu: 'Chi phí', ngay_can_tt: '', dien_giai: '',
+    loai_nghiep_vu: 'Chi phí', ngay_can_tt: ngayCong(today(), 3), dien_giai: '',
     hinh_thuc: 'Hoàn tiền cho nhân viên', nha_cung_cap: '', phuong_thuc: 'Chuyển khoản',
     ten_tk: '', so_tk: '', ngan_hang: '', thuoc_tam_ung: '',
+    ngay_su_kien: '', nguoi: [],
     cac_khoan: [dncKhoanMoi()]
   };
 }
@@ -38005,6 +38009,7 @@ function dncCoCT(ten) {
 function dncTong(f) {
   /* Đọc qua soTien: giá trị trong ô nay có dấu chấm ("2.000.000"), đọc
      thẳng bằng Number là ra NaN và phiếu lưu xuống số 0 mà không báo gì. */
+  if (f && f.loai_nghiep_vu === DNC_THUONG) f = { cac_khoan: f.nguoi };
   return ((f && f.cac_khoan) || []).reduce(function (t, k) {
     return t + soTien(k.so_tien);
   }, 0);
@@ -38022,6 +38027,8 @@ async function scrDeNghiChi() {
     ((dncDm && dncDm.loai_chung_tu) || []).forEach(function (x) { dncMoTu[x.ten] = x; });
   }
   if (!dncForm) dncForm = dncMoi();
+  /* Bản nháp lưu giữa lúc máy đang đọc: đọc lại, không để dòng "đang đọc" đứng mãi. */
+  (dncForm.cac_khoan || []).forEach(function (k) { if (k.may && k.may.dang) { k.may = null; k.da_doc = {}; } });
   var ds = { ds: [] };
   try { ds = await api('vagabond.de_nghi_chi.danh_sach', { so_dong: 30 }); } catch (e2) { }
   dncVe(ds.ds || []);
@@ -38032,7 +38039,11 @@ async function scrDeNghiChi() {
 function dncDoc() {
   var f = dncForm;
   var g = function (id) { var o = document.getElementById(id); return o ? o.value : null; };
-  ['ngay_can_tt', 'dien_giai', 'ten_tk', 'so_tk'].forEach(function (k) {
+  (f.nguoi || []).forEach(function (n, i) {
+    var v = g('dnt_tien_' + i);
+    if (v !== null) n.so_tien = v;
+  });
+  ['ngay_can_tt', 'dien_giai', 'ngay_su_kien', 'ten_tk', 'so_tk'].forEach(function (k) {
     var v = g('dnc_' + k);
     if (v !== null) f[k] = v;
   });
@@ -38053,6 +38064,8 @@ function dncDoc() {
 function dncHuongDuyet(f, nguong) {
   var tong = dncTong(f), nv = f.loai_nghiep_vu || 'Chi phí';
   /* v871: Duyệt chi trước chỉ kế toán duyệt (anh Việt chốt 16/12/2026). */
+  if (nv === DNC_THUONG) return (dncDm && dncDm.gui_la_duyet ? 'Bạn gửi là đã duyệt.' : 'Giám đốc duyệt một lần.') +
+    ' Duyệt xong tiền vào cột Tiền thưởng của kỳ lương, không chuyển riêng.';
   if (nv === 'Duyệt chi trước') return 'Chỉ kế toán duyệt. Duyệt xong máy soạn hồ sơ chi, kế toán chuyển tiền rồi nối hoá đơn khi về.';
   if (nv === 'Chi phí' && tong > 500000) return 'Trên 500.000 đ: lập YCPS rồi thanh toán qua phiếu chi APP.';
   if (nv === 'Tạm ứng') return (tong > 500000 ? 'Cần YCPS hợp lệ. ' : '') +
@@ -38136,6 +38149,8 @@ function dncTheKhoan(k, i, tong) {
         'Đính được nhiều tệp một lượt, cả ảnh lẫn PDF. Ảnh tự thu nhỏ ngay trên máy anh chị trước khi gửi.'
     }) + '</div>';
 
+  html += '<div id="dncMay_' + h(k.id) + '" aria-live="polite">' + dncMayChu(k) + '</div>';
+
   /* Ba ô hoá đơn chỉ hiện khi loại chứng từ mang CỜ hoá đơn VAT. */
   if (ct.la_hoa_don_vat) {
     html += '<div style="margin-top:10px;padding-top:10px;border-top:1px dashed #e5e7eb">' +
@@ -38157,6 +38172,194 @@ function dncTheKhoan(k, i, tong) {
   return html + '</div>';
 }
 
+/* ---------- v1040: máy đọc bill, điền sẵn ô còn trống ----------
+   Ô người lập đã gõ thì giữ nguyên. Đọc hỏng thì chỉ hiện một dòng, vẫn gõ tay như cũ. */
+function dncMayChu(k) {
+  var m = k.may;
+  if (!m) return '';
+  var nen = 'font-size:13px;line-height:1.6;margin-top:8px;color:';
+  if (m.dang) return '<div style="' + nen + '#4a5061">Máy đang đọc chứng từ...</div>';
+  if (!m.ok) return '<div style="' + nen + '#4a5061">' + h(m.loi || 'Máy đọc chưa ra.') + ' Gõ tay các ô bên trên.</div>';
+  var khac = m.tien && soTien(k.so_tien) > 0 && soTien(k.so_tien) !== m.tien;
+  if (khac) return '<div style="' + nen + '#92400e">Bill ghi <b>' + money(m.tien) + ' đ</b>, khác số tiền đang nhập. Kiểm lại trước khi gửi.</div>';
+  if (m.loai !== 'bill' && m.loai !== 'hoa_don') return '<div style="' + nen + '#92400e">Ảnh này không giống bill hay hoá đơn. Có bill thì đính thêm để được duyệt nhanh.</div>';
+  return '<div style="' + nen + '#065f46">Máy đã đọc chứng từ và điền ô còn trống. Xem lại rồi gửi.</div>';
+}
+
+/* Ô chứng từ gợi ý theo loại giấy máy đọc được. Chỉ chọn loại có thật trong danh mục máy chủ gửi về. */
+function dncLoaiCt(m) {
+  var ds = (dncDm && dncDm.loai_chung_tu) || [];
+  var vat = m.loai === 'hoa_don' && m.so && m.mst;
+  var x = ds.filter(function (y) { return vat ? y.la_hoa_don_vat : y.ten === 'Hoá đơn bán lẻ'; })[0];
+  return x ? x.ten : '';
+}
+
+function dncDienBill(k, m) {
+  var dien = function (o, v) { if (v && !String(k[o] || '').trim()) k[o] = v; };
+  if (m.loai !== 'bill' && m.loai !== 'hoa_don') return;
+  if (!(soTien(k.so_tien) > 0) && m.tien) k.so_tien = tienChuoi(m.tien);
+  dien('noi_dung', m.noi_dung);
+  dien('phan_loai', m.phan_loai);
+  dien('loai_chung_tu', dncLoaiCt(m));
+  if (dncCoCT(k.loai_chung_tu).la_hoa_don_vat) {
+    dien('so_hoa_don', m.so); dien('ngay_hoa_don', m.ngay); dien('mst', m.mst); dien('ten_ban', m.ban);
+  }
+}
+
+async function dncDocBill(k, lichSu) {
+  var f = dncForm, loai = f.loai_nghiep_vu;
+  if (loai !== 'Chi phí' && loai !== 'Hoàn ứng') return;
+  k.da_doc = k.da_doc || {};
+  var t = (k.tep || []).filter(function (x) { return !k.da_doc[x.url]; })[0];
+  if (!t) return;
+  k.da_doc[t.url] = 1;
+  k.may = { dang: 1 };
+  /* Người lập có thể đã xoá khoản, gửi phiếu, sang màn khác trong lúc máy đọc: khi đó bỏ kết quả. */
+  var con = function () {
+    return dncForm === f && f.cac_khoan.indexOf(k) >= 0 && !!document.getElementById('dncMay_' + k.id);
+  };
+  var ve = function () { var o = document.getElementById('dncMay_' + k.id); if (o) o.innerHTML = dncMayChu(k); };
+  ve();
+  var m;
+  try { m = await api('vagabond.ttnb_may_soat.doc_bill', { url: t.url }); }
+  catch (e) { m = { ok: 0, loi: 'Máy đọc chưa ra.' }; }
+  if (!con()) return;
+  dncDoc();
+  /* Ảnh thứ hai là ảnh món đồ thì không xoá điều máy đã đọc từ bill trước đó. */
+  var cu = k.bill;
+  k.may = m && m.ok ? m : (m || { ok: 0 });
+  if (m && m.ok && (m.loai === 'bill' || m.loai === 'hoa_don')) k.bill = m;
+  else if (cu) k.may = cu;
+  if (k.may.ok) dncDienBill(k, k.may);
+  /* Đang gõ dở thì ghi thẳng vào ô, chờ rời ô mới vẽ lại, để không mất con trỏ và bàn phím. */
+  ['noi_dung', 'so_tien'].forEach(function (o) {
+    var n = document.getElementById('dnk_' + o + '_' + k.id);
+    if (n) n.value = k[o] || '';
+  });
+  ve();
+  dncNhayTong();
+  var a = document.activeElement;
+  if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.type !== 'file') {
+    a.addEventListener('blur', function () {
+      setTimeout(function () { if (con()) { dncDoc(); dncVe(lichSu); } }, 250);
+    }, { once: true });
+  } else dncVe(lichSu);
+  dncDocBill(k, lichSu);
+}
+
+/* ---------- v1040: loại Thưởng nhân viên (anh Việt chọn 25/12/2026, trong màn Đề nghị chi đang có) ----------
+   Không chuyển lẻ: duyệt xong thì vào cột Tiền thưởng của tệp tính lương. */
+function dncVeThuong(lichSu, chip) {
+  var f = dncForm, dm = dncDm || {};
+  f.nguoi = f.nguoi || [];   /* bản nháp lưu trên máy từ trước v1040 chưa có ô này */
+  var ds = f.nguoi;
+  var html = chip('Loại nghiệp vụ', dm.loai_nghiep_vu, 'loai_nghiep_vu') +
+    '<div class="card" style="padding:12px 14px;font-size:13px;line-height:1.65;color:#374151">' +
+    'Thưởng sự kiện, thưởng thêm cho nhiều người trong <b>một phiếu</b>. Không cần ảnh, không qua Mua hàng. ' +
+    'Tiền được cộng vào kỳ lương.</div>' +
+    '<div class="sec">Sự kiện</div><div class="card" style="padding:12px 14px">' +
+    '<label for="dnc_dien_giai" style="display:block;font-size:13px;color:#4a5061;margin-bottom:4px">Thưởng cho việc gì</label>' +
+    '<input class="tin" id="dnc_dien_giai" maxlength="120" placeholder="Ví dụ: phục vụ tiệc 24/12" value="' + h(f.dien_giai) + '" style="margin-bottom:10px">' +
+    '<label for="dnc_ngay_su_kien" style="display:block;font-size:13px;color:#4a5061;margin-bottom:4px">Ngày sự kiện</label>' +
+    '<input class="tin" id="dnc_ngay_su_kien" type="date" value="' + h(f.ngay_su_kien) + '"></div>' +
+    '<div class="sec">Người được thưởng · ' + ds.length + '</div>' +
+    '<button class="btn gh" id="dntChon" style="margin:0 0 10px;width:100%">' + (ds.length ? 'Thêm, bớt người' : 'Chọn người được thưởng') + '</button>';
+  if (ds.length) {
+    html += (ds.length > 1 ? '<button class="btn gh" id="dntDeu" style="margin:0 0 10px;width:100%">Cùng một số tiền cho mọi người</button>' : '') +
+      '<div class="card">' + ds.map(function (n, i) {
+        return '<div style="padding:10px 14px;border-bottom:1px solid #f2f4f7"><div style="display:flex;gap:10px;align-items:center">' +
+          '<label for="dnt_tien_' + i + '" style="flex:1;min-width:0"><b style="font-size:14px">' + h(n.ten) + '</b>' +
+          '<div style="font-size:13px;color:#4a5061">' + h(n.bo_phan || '') + '</div></label>' +
+          '<input class="tin tien" id="dnt_tien_' + i + '" inputmode="numeric" placeholder="Số tiền" value="' + h(tienChuoi(n.so_tien)) +
+          '" style="flex:none;width:140px;margin:0"></div>' +
+          ((n.da_thuong || []).length ? '<div style="font-size:13px;color:#92400e;line-height:1.5;margin-top:5px">Đã có thưởng cùng ngày ở ' +
+            h(n.da_thuong.join(', ')) + '</div>' : '') + '</div>';
+      }).join('') + '</div>';
+  }
+  html += '<div class="card" style="padding:13px 14px;background:#f0fdfa;border:1.5px solid #99f6e4;margin-bottom:10px">' +
+    '<div style="display:flex;align-items:baseline;gap:10px"><div style="flex:1;font-size:13.5px;font-weight:700;color:#0f766e">Tổng tiền thưởng</div>' +
+    '<div id="dncTongSo" style="font-size:20px;font-weight:800;color:#0f766e">' + money(dncTong(f)) + ' đ</div></div>' +
+    '<div id="dncTongCanh" style="font-size:13px;color:#0f766e;margin-top:5px;line-height:1.55">' + h(dncHuongDuyet(f)) + '</div></div>';
+  var b = frame('Đề nghị chi', html, {
+    footer: '<div style="display:flex;gap:8px"><button class="btn" id="dntGui" style="margin:0;flex:2">' +
+      (dm.gui_la_duyet ? 'Duyệt, cộng vào lương' : 'Gửi giám đốc duyệt') + '</button>' +
+      '<button class="btn gh" id="dntNhap" style="margin:0;flex:1">Lưu nháp</button></div>'
+  });
+  b.querySelectorAll('[data-dnc]').forEach(function (n) {
+    n.onclick = function () {
+      dncDoc();
+      dncForm.loai_nghiep_vu = n.getAttribute('data-dnc').split('|')[1];
+      dncVe(lichSu);
+    };
+  });
+  b.querySelectorAll('input[id^="dnt_tien_"]').forEach(function (n) { n.oninput = dncNhayTong; });
+  var oNgay = document.getElementById('dnc_ngay_su_kien');
+  oNgay.onchange = async function () {
+    /* Đổi ngày thì đọc lại ai đã có thưởng ngày đó cho những người đã chọn. */
+    dncDoc();
+    if (!f.ngay_su_kien || !f.nguoi.length) return;
+    var ngay = f.ngay_su_kien, r;
+    try { r = await api('vagabond.ttnb_thuong.nguoi_lam', { ngay: ngay }); } catch (e) { return; }
+    if (dncForm !== f || f.ngay_su_kien !== ngay || !document.getElementById('dntGui')) return;
+    dncDoc();
+    var da = {};
+    (r.ds || []).forEach(function (x) { da[x.nv] = x.da_thuong; });
+    f.nguoi.forEach(function (n) { n.da_thuong = da[n.nv] || []; });
+    dncVe(lichSu);
+  };
+  document.getElementById('dntChon').onclick = async function () {
+    dncDoc();
+    if (!f.ngay_su_kien) return baoTin('Chọn ngày sự kiện trước, máy sẽ tích sẵn người có chấm công ngày đó.');
+    busy(true);
+    var r;
+    try { r = await api('vagabond.ttnb_thuong.nguoi_lam', { ngay: f.ngay_su_kien }); }
+    catch (e) { busy(false); return baoTin((e && e.message) || 'Chưa đọc được danh sách nhân viên.'); }
+    busy(false);
+    var tat = (r.ds || []).slice().sort(function (x, y) { return y.co_cong - x.co_cong; });
+    var co = f.nguoi.map(function (n) { return n.nv; });
+    var chon = await hoiChonNhieu('Người được thưởng', 'Máy tích sẵn người có chấm công ngày sự kiện. Bỏ tích ai không nhận.', tat.map(function (x) {
+      return { k: x.nv, nhan: x.ten, mo_ta: [x.bo_phan, x.co_cong ? 'Có chấm công' : 'Không chấm công ngày này',
+        x.da_thuong.length ? 'Đã có thưởng ngày này' : ''].filter(Boolean).join(' · ') };
+    }), co.length ? co : tat.filter(function (x) { return x.co_cong; }).map(function (x) { return x.nv; }), 'Chọn');
+    if (!chon) return;
+    f.nguoi = chon.map(function (nv) {
+      var cu = f.nguoi.filter(function (n) { return n.nv === nv; })[0];
+      var x = tat.filter(function (y) { return y.nv === nv; })[0];
+      return { nv: nv, ten: x.ten, bo_phan: x.bo_phan, da_thuong: x.da_thuong, so_tien: cu ? cu.so_tien : '' };
+    });
+    dncVe(lichSu);
+  };
+  var nDeu = document.getElementById('dntDeu');
+  if (nDeu) nDeu.onclick = async function () {
+    dncDoc();
+    var v = await hoiChu('Số tiền mỗi người', 'Áp cho cả ' + f.nguoi.length + ' người, sửa riêng từng người sau vẫn được.', '', { kieu: 'number', goi_y: '100.000', don_vi: 'đ' });
+    if (!v || !(soTien(v) > 0)) return;
+    f.nguoi.forEach(function (n) { n.so_tien = tienChuoi(soTien(v)); });
+    dncVe(lichSu);
+  };
+  var gui = async function (that) {
+    dncDoc();
+    var thieu = [];
+    if (!(f.dien_giai || '').trim()) thieu.push('Thưởng cho việc gì');
+    if (!f.ngay_su_kien) thieu.push('Ngày sự kiện');
+    if (!f.nguoi.length) thieu.push('Người được thưởng');
+    f.nguoi.forEach(function (n) { if (!(soTien(n.so_tien) > 0)) thieu.push(n.ten + ': chưa có số tiền'); });
+    if (thieu.length) return baoTin(thieu.join('\n'), 'Còn thiếu');
+    if (that && dm.gui_la_duyet && !await hoiCo('Duyệt thưởng', 'Cộng ' + money(dncTong(f)) + ' đ cho ' + f.nguoi.length + ' người vào kỳ lương?', 'Duyệt')) return;
+    busy(true);
+    try {
+      var r = await api('vagabond.de_nghi_chi.tao', { du_lieu: JSON.stringify({ loai_nghiep_vu: DNC_THUONG, dien_giai: f.dien_giai.trim(),
+        ngay_su_kien: f.ngay_su_kien, cac_khoan: f.nguoi.map(function (n) { return { nhan_vien: n.nv, noi_dung: n.ten, so_tien: soTien(n.so_tien) }; }) }), gui_luon: that ? 1 : 0 });
+      busy(false);
+      dncForm = dncMoi();
+      toast('Đã lập phiếu ' + r.ma + ' · ' + r.nhan_trang_thai, 4000);
+      go(function () { return ttnbCt(r.ma); }, true);
+    } catch (e) { busy(false); baoTin((e && e.message) || 'Không lập được phiếu'); }
+  };
+  document.getElementById('dntGui').onclick = function () { gui(1); };
+  document.getElementById('dntNhap').onclick = function () { gui(0); };
+}
+
 function dncVe(lichSu) {
   var f = dncForm, dm = dncDm || {};
   var nguong = dm.nguong_giam_doc || 2000000;
@@ -38170,6 +38373,7 @@ function dncVe(lichSu) {
   var khoan = f.cac_khoan || [];
 
   /* v871: Duyệt chi trước có thẻ giải thích riêng, không nói trần 500.000 đ. */
+  if (f.loai_nghiep_vu === DNC_THUONG) return dncVeThuong(lichSu, chip);
   var html = f.loai_nghiep_vu === 'Duyệt chi trước' ? '' : '<div class="card" style="padding:12px 14px;font-size:13px;line-height:1.65;color:#374151">' +
     'Bạn ứng tiền túi mua đồ cho tiệm, hoặc cần công ty trả thẳng cho người bán thì lập phiếu ở đây. ' +
     'Mỗi hoá đơn hoặc biên nhận một phiếu, tối đa <b>500.000 đ</b>. Nhiều dòng cùng một chứng từ được ghi chung. ' +
@@ -38284,7 +38488,7 @@ function dncVe(lichSu) {
         ? 'Loại chứng từ này bắt buộc có tệp thì mới gửi duyệt được. '
         : '') +
         'Đính được nhiều tệp một lượt, cả ảnh lẫn PDF. Ảnh tự thu nhỏ ngay trên máy anh chị trước khi gửi.',
-      khi_doi: function () { dncDoc(); }
+      khi_doi: function () { dncDoc(); dncDocBill(k, lichSu); }
     });
   });
 
@@ -38519,7 +38723,7 @@ function dncVe(lichSu) {
          vẫn cộng lại từ bảng kê (QT-19), nhưng gửi chuỗi lên thì flt() bên
          Python đọc "2.000.000" ra 2.0 - sai một triệu lần mà không báo. */
       var goi = JSON.parse(JSON.stringify(f2));
-      (goi.cac_khoan || []).forEach(function (k) { k.so_tien = soTien(k.so_tien); });
+      (goi.cac_khoan || []).forEach(function (k) { k.so_tien = soTien(k.so_tien); delete k.may; delete k.bill; delete k.da_doc; });
       var r = await api('vagabond.de_nghi_chi.tao', { du_lieu: JSON.stringify(goi), gui_luon: gui ? 1 : 0 });
       /* v871: phiếu đã lập rồi mới lưu mẫu. Lưu mẫu hỏng thì phiếu vẫn còn,
          chỉ báo để bấm lại lần sau. */
@@ -38609,8 +38813,30 @@ async function scrTTNB() {
   ttnbVe(kq);
 }
 
+/* v1040: máy soát phiếu đang chờ. Chỉ nói vì sao cần xem, không chặn nút duyệt từng phiếu. */
+function ttnbSoatDong(s) {
+  if (!s) return '';
+  return '<div style="font-size:13px;line-height:1.5;margin-top:6px;color:' + (s.dat ? '#065f46' : '#92400e') + '">' +
+    (s.dat ? '✓ Máy soát đạt' : 'Cần xem: ' + h(s.ly_do.join('. '))) + '</div>';
+}
+
+async function ttnbDuyetGop(g, xong) {
+  var chon = await hoiChonNhieu(g.nhan, 'Bill khớp số tiền, không trùng phiếu khác. Bỏ tích phiếu muốn xem riêng.', g.ds.map(function (x) {
+    return { k: x.ma, nhan: (x.ten || x.ma) + ' · ' + money(x.tien) + ' đ', mo_ta: x.ma + (x.nguoi ? ' · ' + x.nguoi : '') };
+  }), g.ds.map(function (x) { return x.ma; }), 'Duyệt');
+  if (!chon) return;
+  busy(true);
+  var r;
+  try { r = await api('vagabond.ttnb_may_soat.duyet_gop', { buoc: g.buoc, ds_ma: JSON.stringify(chon) }); }
+  catch (e) { busy(false); return baoTin((e && e.message) || 'Chưa duyệt được'); }
+  busy(false);
+  toast('Đã duyệt ' + r.xong.length + ' phiếu.', 4000);
+  xong();
+  if (r.bo.length) baoTin(r.bo.map(function (x) { return x.ma + ': ' + x.vi_sao; }).join('\n'), 'Còn ' + r.bo.length + ' phiếu chưa duyệt');
+}
+
 function ttnbMau(t) {
-  return t === 'Da chi' ? '#065f46'
+  return t === 'Da chi' || t === 'Vao luong' ? '#065f46'
     : (t === 'Hoan tat' || t === 'Cho ke toan' ? '#0a8a4a'
       : (t === 'Bi tra lai' ? '#6b7280'
         : (t === 'Nhap' ? '#98a2b3' : '#b45309')));
@@ -38651,6 +38877,11 @@ function ttnbVe(kq) {
   html += '<div class="card" style="padding:12px">Tổng theo bộ lọc: <b>' + money(kq.tong_loc || 0) + ' đ</b></div>' +
     '<button class="btn gh" id="ttnbExcel">Xuất Excel</button>' +
     (kq.duoc_duyet ? '<button class="btn gh" id="ttnbNguoi">Người lập</button>' : '');
+  /* v1040: phiếu máy soát đạt thì duyệt một lần cho cả nhóm, vẫn đúng vai từng bước. */
+  html += (kq.gop || []).map(function (g, i) {
+    return '<button class="btn" data-ttnbgop="' + i + '" style="width:100%;margin:0 0 10px">' + h(g.nhan) + ' ' + g.ds.length +
+      ' phiếu · ' + money(g.tien) + ' đ</button>';
+  }).join('');
   if (!ds.length) {
     html += '<div class="emp"><div class="e1">🧾</div><div>' +
       (ttnbLoc.tim ? 'Không có phiếu nào khớp "' + h(ttnbLoc.tim) + '".' : 'Chưa có phiếu nào ở nhóm này.') +
@@ -38668,6 +38899,7 @@ function ttnbVe(kq) {
         '<div style="font-size:11px;font-weight:700;color:' + ttnbMau(x.trang_thai) + '">' +
         h(x.nhan_trang_thai || '') + (x.qua_han ? '<span style="color:#b45309"> · Quá hạn</span>' : '') + '</div></div>' +
         '<div style="flex:none;color:#c9cfda;font-size:17px">›</div></div>' +
+        ttnbSoatDong(x.soat) +
         ttnbTienTrinh(x) +
         (x.trang_thai === 'Da chi'
           ? '<div style="font-size:11.5px;color:#065f46;margin-top:5px">Tiền đã ra khỏi tài khoản' +
@@ -38694,6 +38926,9 @@ function ttnbVe(kq) {
   var nXoa = document.getElementById('ttnbTimXoa');
   if (nXoa) nXoa.onclick = function () { ttnbLoc.tim = ''; chay(); };
 
+  b.querySelectorAll('[data-ttnbgop]').forEach(function (n) {
+    n.onclick = function () { ttnbDuyetGop(kq.gop[Number(n.getAttribute('data-ttnbgop'))], chay); };
+  });
   b.querySelectorAll('.ttnbC').forEach(function (n) {
     n.onclick = function () { ttnbLoc.chip = n.getAttribute('data-c'); chay(); };
   });
@@ -38904,7 +39139,15 @@ async function ttnbCt(ma) {
     }).join('') + '</div>';
 
   html += ttnbKhoiTrung(d.trung_anh);
+  if (d.soat) html += '<div class="sec">Máy soát</div><div class="card" style="padding:6px 14px 12px">' + ttnbSoatDong(d.soat) + '</div>';
 
+  if (d.la_thuong) {
+    html += ((d.nhac_thuong || []).length ? '<div class="sec">Nên xem lại</div><div class="card" style="padding:12px 14px;font-size:13px;color:#92400e;line-height:1.6">' +
+      d.nhac_thuong.map(h).join('<br>') + '</div>' : '') +
+      '<div class="sec">Cộng vào lương</div><div class="card" style="padding:2px 14px 8px">' +
+      dong('Ngày sự kiện', dmy(String(d.ngay_su_kien || '').slice(0, 10))) +
+      dong('Kỳ lương', d.nhan_thang_luong ? 'Tháng ' + d.nhan_thang_luong : 'Máy xếp khi giám đốc duyệt') + '</div>';
+  } else
   html += '<div class="sec">Người nhận tiền</div><div class="card" style="padding:2px 14px 8px">' +
     dong('Hình thức', d.hinh_thuc || '') +
     dong('Phương thức', d.phuong_thuc || '') +
@@ -38914,7 +39157,8 @@ async function ttnbCt(ma) {
     dong('Ngân hàng', d.ngan_hang || '') + '</div>';
 
   /* v871: Duyệt chi trước chi qua hồ sơ máy soạn; đối soát ở hồ sơ đó. */
-  if (d.la_duyet_truoc) {
+  if (d.la_thuong) html += '';
+  else if (d.la_duyet_truoc) {
     html += '<div class="sec">Hồ sơ chi</div><div class="card" style="padding:12px 14px">' +
       (d.ho_so_tt
         ? dong('Hồ sơ chi', d.ho_so_tt, 1) + dong('Trạng thái', d.nhan_ho_so_tt || '')
@@ -38967,6 +39211,7 @@ async function ttnbCt(ma) {
       (d.trang_thai === 'Cho ke toan' ? 'Duyệt và chi' : 'Duyệt thanh toán nội bộ') + '</button>' +
       '<button class="btn" id="ttnbTra" style="margin:0;flex:1;background:#b3261e;border-color:#b3261e">Trả lại</button>';
   }
+  if (d.gui_duoc) chan += '<button class="btn" id="ttnbGui" style="margin:0;flex:2">Gửi duyệt</button>';
   chan += '<button class="btn gh" id="ttnbVeDanhSach" style="margin:0;flex:1">← Quay lại</button>';
   var b = frame('Phiếu thanh toán nội bộ', html, { footer: '<div style="display:flex;gap:8px">' + chan + '</div>' });
 
@@ -38987,6 +39232,16 @@ async function ttnbCt(ma) {
     var t = d.noi_dung_ck || '';
     try { navigator.clipboard.writeText(t); toast('Đã chép: ' + t, 4000); }
     catch (e) { baoTin(t, 'Vui lòng chép tay'); }
+  };
+  var nG = document.getElementById('ttnbGui');
+  if (nG) nG.onclick = async function () {
+    if (!await hoiCo('Gửi duyệt', 'Gửi phiếu ' + h(d.name) + ' số tiền ' + money(d.tien) + ' đ?', 'Gửi')) return;
+    busy(true);
+    try {
+      await api('vagabond.de_nghi_chi.gui_duyet', { ma_phieu: d.name });
+      busy(false);
+      ttnbCt(d.name);
+    } catch (e) { busy(false); baoTin((e && e.message) || 'Chưa gửi được'); }
   };
   var nD = document.getElementById('ttnbDuyet');
   if (nD) nD.onclick = async function () {
@@ -39031,10 +39286,11 @@ async function ttnbCt(ma) {
     if (!ly) return;
     busy(true);
     try {
-      await api('vagabond.de_nghi_chi.huy', { ma_phieu: d.name, ly_do: ly });
+      var rh = await api('vagabond.de_nghi_chi.huy', { ma_phieu: d.name, ly_do: ly });
       busy(false);
       toast('Đã huỷ phiếu ' + d.name, 4000);
       ttnbCt(d.name);
+      if (rh && rh.nhac) baoTin(rh.nhac, 'Kỳ lương đã chốt');
     } catch (e) { busy(false); baoTin((e && e.message) || 'Không huỷ được', 'Huỷ phiếu'); }
   };
   var nT = document.getElementById('ttnbTra');

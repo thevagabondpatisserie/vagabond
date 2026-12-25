@@ -156,7 +156,7 @@ def thu_than(thang, ban, so_nguoi, lien_ket):
 	t = "%s/%s" % (str(thang)[5:7], str(thang)[:4])
 	dong = ["Kính gửi Phòng Nhân sự,", "",
 		"The Vagabond gửi dữ liệu tính lương tháng %s (đã khoá kỳ công), %d nhân viên có công trong tháng." % (t, so_nguoi),
-		"Tệp đính kèm theo cấu trúc bảng lương Phòng Nhân sự đang dùng (Salary, chấm công tháng, AL, MTF, Resigned, Changed data), kèm ba trang tóm tắt ở cuối: Bảng công, Nghỉ theo loại, Biến động trong tháng.",
+		"Tệp đính kèm theo cấu trúc bảng lương Phòng Nhân sự đang dùng (Salary, chấm công tháng, AL, MTF, Resigned, Changed data), kèm các trang tóm tắt ở cuối: Bảng công, Nghỉ theo loại, Biến động trong tháng, Thưởng. Thưởng đã duyệt nằm ở cột Tiền thưởng của trang Salary.",
 		"Tệp gửi qua email không có số căn cước, mã số thuế, số tài khoản. Bản đủ tải ở trang nhân sự: %s" % LINK_TRANG_NS]
 	if ban > 1:
 		dong.append("Đây là bản thay thế lần %d: vui lòng dùng bản này thay mọi bản đã gửi trước của tháng %s." % (ban - 1, t))
@@ -236,11 +236,10 @@ def dat_khoa(thang, khoa, nguoi, tu_dong=False):
 def chup(thang, ban):
 	"""Chụp số liệu của bản vừa chốt. Chạy cùng giao dịch khoá kỳ: chụp hỏng thì kỳ cũng không khoá, để
 	không bao giờ có bản đã chốt mà thiếu số."""
-	from vagabond import bang_ns
 	khoa = "%s:%d" % (thang, ban)
 	if frappe.db.exists(DT_CHOT, {"khoa": khoa}):
 		return
-	du = dict(du_lieu_tep(thang), ns=bang_ns.du_lieu(thang))
+	du = _gom(thang, khoa=True)
 	du.pop("nguoi", None)
 	doc = frappe.get_doc({"doctype": DT_CHOT, "thang": thang, "ban": ban, "khoa": khoa, "so_nguoi": du["so_nguoi"],
 		"du_lieu": json.dumps(du, ensure_ascii=False, default=str)})
@@ -429,6 +428,14 @@ def du_lieu_tep(thang, chi_ma=None, chi_nv=None):
 		"so_nguoi": len(nguoi)}
 
 
+def _gom(thang, chi_ma=None, chi_nv=None, khoa=False):
+	"""Mọi số liệu của tệp tính lương: ba trang tóm tắt, các trang theo mẫu, thưởng cộng vào tháng (v1040).
+	khoa: lúc chốt kỳ, đọc và giữ dòng thưởng mới nhất."""
+	from vagabond import bang_ns, ttnb_thuong
+	du = dict(du_lieu_tep(thang, chi_ma, chi_nv), ns=bang_ns.du_lieu(thang, chi_ma, chi_nv))
+	return ttnb_thuong.them_vao_tep(du, thang, chi_nv, khoa)
+
+
 def _nghi_thang(thang, chi_nv=None):
 	"""{nhân viên: {mã loại: số ngày}} của yêu cầu nghỉ ĐÃ DUYỆT rơi trong tháng, và thông tin người."""
 	from vagabond import yeu_cau_ns as yc
@@ -454,16 +461,19 @@ def lam_tep(thang, ban, chi_ma=None, chi_nv=None, kin=True, tam=False):
 	thuế, số tài khoản (tệp gửi email)."""
 	import io
 	from openpyxl import Workbook
-	from vagabond import bang_ns, tep_luong_mau
+	from vagabond import tep_luong_mau
 	du = None if tam or chi_ma is not None else ban_chot(thang, ban)
 	if not du:
-		du = dict(du_lieu_tep(thang, chi_ma, chi_nv), ns=bang_ns.du_lieu(thang, chi_ma, chi_nv))
+		du = _gom(thang, chi_ma, chi_nv)
 	dau = "Số liệu tạm tính tháng %s/%s, kỳ công chưa chốt, còn có thể đổi." % (thang[5:7], thang[:4]) if tam else ghi_chu_ban(thang, ban)
 	wb = Workbook()
 	wb.remove(wb.active)
 	tep_luong_mau.dung(wb, du["ns"], kin)
 	wb["Salary"]["D8"] = dau
-	for ten, dong_ds in (("Bang cong", du["bang"]), ("Nghi theo loai", du["nghi"]), ("Bien dong trong thang", du["bien"])):
+	for ten, dong_ds in (("Bang cong", du["bang"]), ("Nghi theo loai", du["nghi"]), ("Bien dong trong thang", du["bien"]),
+			("Thuong", du.get("thuong"))):
+		if not dong_ds:   # bản chốt trước v1040 chưa có trang Thưởng
+			continue
 		w = wb.create_sheet(ten)
 		w.append([dau])
 		for dong in dong_ds:

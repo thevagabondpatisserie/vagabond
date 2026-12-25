@@ -72,7 +72,7 @@ def _duyet_cua_that():
 		def save(self, **kw):
 			self['da_luu'] = True
 	for hinh, chan in ((dc.HT_NCC, True), ('Hoàn tiền nhân viên', False)):
-		d = Phieu(name='TTNB-THU', trang_thai=dc.TT_CHO_DUYET, nguoi_tao='nguoi-lap',
+		d = Phieu(name='TTNB-THU', flags=SimpleNamespace(), trang_thai=dc.TT_CHO_DUYET, nguoi_tao='nguoi-lap',
 			loai_nghiep_vu=dc.NV_HOAN_UNG, hinh_thuc=hinh, phuong_thuc=dc.PT_CHUYEN_KHOAN,
 			cac_khoan=[{'so_tien': 2000000}])
 		def bao(cau):
@@ -217,7 +217,7 @@ def _dau_vet_mot_lan():
 		__getattr__ = dict.get
 		__setattr__ = dict.__setitem__
 		def save(self, **kw): pass
-	p = D(name='HOAN', nguoi_tao='nhan-vien', trang_thai=dc.TT_CHO_DUYET,
+	p = D(name='HOAN', flags=SimpleNamespace(), nguoi_tao='nhan-vien', trang_thai=dc.TT_CHO_DUYET,
 		loai_nghiep_vu=dc.NV_HOAN_UNG, thuoc_tam_ung='UNG', yeu_cau_phat_sinh='YCPS-MOI', cac_khoan=[{'so_tien': 100}])
 	p.add_comment = Mock()
 	with patch.object(dc.frappe, 'get_doc', return_value=p), \

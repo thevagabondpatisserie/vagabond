@@ -515,6 +515,8 @@ function hsTienTrinh(r) {
 function ttnbTienTrinh(r) {
   var tt = r.trang_thai;
   if (['Bi tra lai', 'Da huy'].indexOf(tt) >= 0) return '';
+  /* Thưởng nhân viên chỉ một lần duyệt rồi vào kỳ lương, không có chặng kế toán. */
+  if (r.loai_nghiep_vu === 'Thưởng nhân viên') return '';
   // Hai chặng duyệt có thể khác nhau theo loại/giá trị, không vẽ chữ ký GD giả.
   var muc = {Nhap:0, 'Cho duyet':1, 'Cho giam doc':1, 'Cho ke toan':2, 'Hoan tat':3, 'Da chi':3}[tt];
   if (muc === undefined) return '';

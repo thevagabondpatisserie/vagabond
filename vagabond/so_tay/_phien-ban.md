@@ -12,6 +12,15 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1040
+- Máy đọc bill và duyệt gộp phiếu thanh toán nội bộ
+- Thưởng nhân viên cộng vào kỳ lương
+- Khoá kỳ tự động và gửi tệp tính lương
+Mới: Đính ảnh bill vào Đề nghị chi, máy đọc và điền sẵn nội dung, số tiền, phân loại, loại chứng từ vào ô còn trống. | Máy đọc bill và duyệt gộp phiếu thanh toán nội bộ
+Mới: Phiếu máy soát đạt được duyệt một lần cho cả nhóm. Phiếu còn lại ghi rõ vì sao cần xem. | Máy đọc bill và duyệt gộp phiếu thanh toán nội bộ
+Mới: Loại Thưởng nhân viên: một phiếu cho nhiều người, giám đốc duyệt một lần, tiền cộng vào kỳ lương. | Thưởng nhân viên cộng vào kỳ lương
+Việc Kế toán / Thu mua: Bấm Duyệt gộp cho phiếu máy soát đạt, chỉ mở từng phiếu có chữ Cần xem. Thưởng sự kiện lập bằng loại Thưởng nhân viên, không lập nhiều phiếu 500.000 đ nữa. | Máy đọc bill và duyệt gộp phiếu thanh toán nội bộ
+
 ## v1037
 - Nhiều phiếu thanh toán nội bộ dùng chung một ảnh chứng từ
 Mới: Phiếu thanh toán nội bộ đính ảnh giống phiếu khác mở, duyệt, trả lại, huỷ được bình thường, không còn báo "Biên nhận không tồn tại hoặc thuộc chứng từ khác". | Nhiều phiếu thanh toán nội bộ dùng chung một ảnh chứng từ
