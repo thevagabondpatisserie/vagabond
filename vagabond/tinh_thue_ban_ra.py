@@ -38,12 +38,10 @@ class DonMua(PurchaseOrder):
 		TinhThueBanRa(self)
 
 
-def phieu_nhap_theo_ngay(doc, method=None):
-	"""Hook validate của Phiếu nhập kho: thuế theo ngày nhập, chỉ đổi số trên phiếu.
+def phieu_nhap_theo_ngay(doc):
+	"""Phiếu nhập kho: thuế theo ngày nhập, chỉ đổi số trên phiếu. Gọi từ hook validate.
 
 	Tính lại bằng đúng phép của lõi, không ghi đè lớp Phiếu nhập kho. Thuế đầu vào không
 	ghi sổ ở phiếu nhập nên bút toán kho giữ nguyên. Chạy lại bao nhiêu lần cũng ra một số."""
-	if doc.get("docstatus") == 2:
-		return
 	TinhThueBanRa(doc)
 	doc.set_total_in_words()

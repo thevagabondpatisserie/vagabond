@@ -46,8 +46,21 @@ def _dang_ky():
 	goc = Path(tb.__file__).parent
 	hk = (goc / "hooks.py").read_text(encoding="utf-8")
 	dung("đơn mua", '"Purchase Order": "vagabond.tinh_thue_ban_ra.DonMua"' in hk)
-	dung("phiếu nhập đi bằng hook, sau khi bỏ dòng thuế ra thừa",
-		hk.index('"vagabond.thue_don_mua.bo_thue_ra_chung_tu_mua"]') < hk.index('["validate"].append("vagabond.tinh_thue_ban_ra.phieu_nhap_theo_ngay")'))
+	import sys
+	from types import SimpleNamespace as NS
+	from unittest.mock import patch
+
+	from vagabond import thue_don_mua as tm
+
+	thu_tu = []
+	with patch.object(tm, "_bo_dong_thue_ra", lambda d: thu_tu.append("bỏ dòng thừa")), \
+			patch.dict(sys.modules, {"vagabond.tinh_thue_ban_ra": NS(phieu_nhap_theo_ngay=lambda d: thu_tu.append("theo ngày"))}):
+		tm.bo_thue_ra_chung_tu_mua({"doctype": "Purchase Receipt", "docstatus": 0})
+		la("phiếu nhập: bỏ dòng thừa trước, đổi theo ngày sau", thu_tu, ["bỏ dòng thừa", "theo ngày"])
+		for doc in ({"doctype": "Purchase Invoice", "docstatus": 0}, {"doctype": "Purchase Receipt", "docstatus": 2}):
+			thu_tu.clear()
+			tm.bo_thue_ra_chung_tu_mua(doc)
+			dung("hoá đơn mua, phiếu đã huỷ không đổi theo ngày", "theo ngày" not in thu_tu)
 	for dt in ("Purchase Order", "Purchase Receipt"):
 		la("ô nhớ của " + dt, [o["fieldname"] for o in tb.TRUONG_MOI[dt]], [tb.TRUONG_CO])
 	dung("hoá đơn mua không có ô nhớ", "Purchase Invoice" not in tb.TRUONG_MOI)

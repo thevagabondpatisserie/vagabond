@@ -969,7 +969,7 @@ override_doctype_class = {
 	# v1020: phiếu đặt giao sau hạn 8% hiện đúng phần thuế 10% trong giá.
 	"Sales Order": "vagabond.tinh_thue_ban_ra.PhieuDatBan",
 	# v1054: đơn mua cần hàng sau hạn 8% tính 10%. Phiếu nhập kho KHÔNG ghi đè lớp
-	# (bài học 21/08/2026 bên dưới), đổi bằng hook validate ở gần cuối tệp.
+	# (bài học 21/08/2026 bên dưới), đổi trong hook thue_don_mua.bo_thue_ra_chung_tu_mua.
 	"Purchase Order": "vagabond.tinh_thue_ban_ra.DonMua",
 	"User": "vagabond.nhan_su.NguoiDung",
 	# 21/08/2026: DA GO hai lop PhieuNhapKho va HoaDonMua o day. Chung dinh
@@ -1246,8 +1246,7 @@ for _dt_tm in ("Purchase Order", "Purchase Receipt", "Purchase Invoice", "Suppli
 	doc_events[_dt_tm]["validate"] = ([_cu_tm] if isinstance(_cu_tm, str) else list(_cu_tm)) + [
 		"vagabond.thue_don_mua.bo_thue_ra_chung_tu_mua"]
 del _dt_tm, _cu_tm
-# v1054: phiếu nhập kho sau hạn 8% hiện 10%. Đứng CUỐI, sau khi đã bỏ dòng 33311 thừa.
-doc_events["Purchase Receipt"]["validate"].append("vagabond.tinh_thue_ban_ra.phieu_nhap_theo_ngay")
+# v1054: hook trên cũng đổi thuế phiếu nhập kho theo ngày nhập, sau khi bỏ dòng thừa.
 # v817: tin kho đầu ngày gom một tin lúc 06:00 (anh Việt chốt 14/12/2026), nên nơi phát chạy 05:40.
 scheduler_events.setdefault("cron", {}).setdefault("40 5 * * *", []).append("vagabond.tin_kho.nhac_lo_sap_het_han")
 # v660: đợt refill vừa qua ngày nhận đơn thì chốt số đã nhận một lần, giữ 60 ngày.

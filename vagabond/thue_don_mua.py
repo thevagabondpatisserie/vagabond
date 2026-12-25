@@ -161,6 +161,16 @@ def bo_thue_ra_chung_tu_mua(doc, method=None):
 	"""Hook validate của Đơn mua, Phiếu nhập kho, Hoá đơn mua, Báo giá NCC."""
 	if doc.get("docstatus") == 2:
 		return
+	_bo_dong_thue_ra(doc)
+	if doc.get("doctype") == "Purchase Receipt":
+		# v1054: phiếu nhập theo ngày nhập. Phải đứng sau bước bỏ dòng thừa, vì bước đó
+		# tính lại bằng phép của lõi, tức là về lại 8% trên mẫu món.
+		from vagabond.tinh_thue_ban_ra import phieu_nhap_theo_ngay
+
+		phieu_nhap_theo_ngay(doc)
+
+
+def _bo_dong_thue_ra(doc):
 	bo = dong_thue_ra_tu_them(doc.get("taxes"))
 	if not bo:
 		return
