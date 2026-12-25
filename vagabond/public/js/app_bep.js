@@ -36958,7 +36958,7 @@ async function scrDonBaoGia() {
     '<div style="font-size:13.5px;color:#4b5563;line-height:1.45">Trên báo giá: ' + h(d.ncc_viet || 'không ghi tên') + (d.mst_viet ? ' · MST ' + h(d.mst_viet) : '') + '</div></div>' +
     '<button type="button" class="btn gh" data-bgmncc style="width:auto;margin:0;min-height:44px;padding:0 16px;flex:none">' + (d.ncc ? 'Đổi' : 'Chọn') + '</button></div>' +
     (!d.ncc && (d.ncc_chon || []).length ? '<div class="chips" style="flex-wrap:wrap;overflow:visible;padding:9px 0 0">' + d.ncc_chon.map(function (c) { return '<button type="button" class="chip" data-bgmnccgy="' + h(c.ncc) + '" style="min-height:44px;white-space:normal;text-align:left">' + h(c.ten) + '</button>'; }).join('') + '</div>' : '') + '</div>' +
-    sec('Ngày cần hàng') + '<div class="card" style="padding:12px 14px;display:flex;align-items:center;gap:10px;' + (d.ngay_can ? '' : 'border:1.5px solid #f5c451;background:#fffbeb') + '"><b style="flex:1;font-size:15px">' + (d.ngay_can ? dmy(d.ngay_can) : 'Chưa chọn ngày') + '</b>' +
+    sec('Ngày cần hàng') + '<div class="card" style="padding:12px 14px;display:flex;flex-direction:row;align-items:center;gap:10px;' + (d.ngay_can ? '' : 'border:1.5px solid #f5c451;background:#fffbeb') + '"><div style="flex:1;font-size:15px;font-weight:700">' + (d.ngay_can ? dmy(d.ngay_can) : 'Chưa chọn ngày') + '</div>' +
     '<button type="button" class="btn gh" data-bgmngay style="width:auto;margin:0;min-height:44px;padding:0 16px">' + (d.ngay_can ? 'Đổi' : 'Chọn') + '</button></div>' +
     sec('Mặt hàng') + d.mon.map(bgmMonHtml).join('') +
     sec('Thuế suất') + '<div class="card" style="padding:14px;' + (d.thue === BGM_CHUA ? 'border:1.5px solid #f5c451;background:#fffbeb' : '') + '">' + bgmKhoiThue(coThue) +
