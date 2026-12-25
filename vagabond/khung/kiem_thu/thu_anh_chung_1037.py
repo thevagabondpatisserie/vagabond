@@ -6,6 +6,9 @@ một dòng File nhưng chung đường dẫn; mã cũ đọc một dòng (dòng
 phiếu lập trước báo "Biên nhận ... thuộc chứng từ khác", không mở, không duyệt,
 không trả lại, không huỷ được. Dữ liệu trong ca là dữ liệu giả.
 """
+import json
+import pathlib
+import subprocess
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -164,3 +167,19 @@ def _nhac():
 		la("bỏ phiếu huỷ", hoi[-1]["trang_thai"], ["!=", dc.TT_HUY])
 		la("lọc người lập", hoi[-1].get("nguoi_tao"), rieng)
 	la("phiếu không ảnh thì không hỏi", dc._phieu_chung_anh(_phieu("P2", tep=())), [])
+
+
+@ca("v1037 màn phiếu (Codex #1013): mục nhắc chỉ in 3 phiếu, phần còn lại bấm mới mở, không mất phiếu nào")
+def _nhac_gon():
+	tep = pathlib.Path(dc.__file__).parent / "public/js/bep/16-mua-hang.js"
+	ma = """var s=require('fs').readFileSync(process.argv[1],'utf8');
+var i=s.indexOf('function ttnbKhoiTrung('),j=s.indexOf('\\nasync function ttnbCt(');
+var h=String,money=String;eval(s.slice(i,j));
+process.stdout.write(JSON.stringify([0,3,12].map(function(n){var ds=[];for(var k=1;k<=n;k++)ds.push({ma:'P'+k+'_',ten:'T',tien:1});
+var t=ttnbKhoiTrung(ds),mo=t.split('<details>')[0],dem=function(x){return (x.match(/data-ttnbtrung=/g)||[]).length;};
+return [dem(mo),dem(t),(t.match(/Xem thêm \\d+ phiếu/)||[''])[0]];})));"""
+	r = subprocess.run(["node", "-e", ma, str(tep)], capture_output=True, text=True, timeout=30)
+	if r.returncode:
+		raise AssertionError(r.stderr[-800:])
+	la("số dòng đang mở, tổng số dòng, chữ nút", json.loads(r.stdout),
+		[[0, 0, ""], [3, 3, ""], [3, 12, "Xem thêm 9 phiếu"]])

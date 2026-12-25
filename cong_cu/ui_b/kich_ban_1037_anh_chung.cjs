@@ -14,7 +14,7 @@ var ANH = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://ww
 var CT = Object.assign({}, P[2], { hinh_thuc: 'Hoàn tiền cho nhân viên', phuong_thuc: 'Chuyển khoản', ten_tk: 'NHAN VIEN MAU', so_tk: '000010370001', ngan_hang: 'Ngân hàng Mẫu',
   noi_dung_ck: 'TTNB270105000001', duoc_duyet_buoc_nay: 1, tep: [],
   cac_khoan: [{ noi_dung: P[2].ten_khoan_chi, phan_loai: 'Chi phí nhân viên', so_tien: 500000, tep_hien: [{ url: ANH, ten: 'tin-duyet-thuong.jpg', anh: 1, duoi: 'JPG' }] }],
-  trung_anh: [P[0], P[1]].map(function (x) { return { ma: x.name, ten: x.ten_khoan_chi, tien: x.tien, nhan_trang_thai: x.nhan_trang_thai }; }) });
+  trung_anh: [P[0], P[1], P[0], P[1], P[0], P[1], P[0]].map(function (x) { return { ma: x.name, ten: x.ten_khoan_chi, tien: x.tien, nhan_trang_thai: x.nhan_trang_thai }; }) });
 var DU = { 'vagabond.de_nghi_chi.ds_man': { message: { ds: P, dem: {}, tong: {}, chips: [] } }, 'vagabond.de_nghi_chi.chi_tiet': { message: CT } };
 module.exports = [{ ten: 'ttnb-anh-chung', cho: '.gwrap', du_lieu: DU, mo: async function (t) {
   await t.click('.gt[data-nhom="KT"]');

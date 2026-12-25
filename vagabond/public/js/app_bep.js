@@ -38813,6 +38813,31 @@ function ttnbGanNutVe() {
   });
 }
 
+/* v1037: cùng một ảnh nằm ở nhiều phiếu thì nhắc, không chặn. Khối này đứng trên phần
+   tiền nên chỉ in 3 phiếu đầu, còn lại bấm mới mở (mục 17, Codex #1013). */
+function ttnbKhoiTrung(ds) {
+  ds = ds || [];
+  if (!ds.length) return '';
+  var dong = ds.map(function (t) {
+    return '<div data-ttnbtrung="' + h(t.ma) + '" role="button" tabindex="0" data-phim="1" style="display:flex;gap:10px;align-items:center;' +
+      'min-height:48px;padding:8px 0;border-top:1px solid #f2f4f7;cursor:pointer">' +
+      '<div style="flex:1;min-width:0"><b style="font-size:13.5px">' + h(t.ten || t.ma) + '</b>' +
+      '<div style="font-size:13px;color:#667085">' + h(t.ma) + '</div></div>' +
+      '<div style="text-align:right"><b style="font-size:13.5px">' + money(t.tien) + ' đ</b>' +
+      '<div style="font-size:13px;color:#92400e">' + h(t.nhan_trang_thai || '') + '</div></div></div>';
+  });
+  return '<div class="sec">Phiếu khác dùng cùng ảnh · ' + ds.length + '</div>' +
+    '<div class="card" style="padding:12px 14px">' +
+    '<div style="font-size:13px;color:#92400e;line-height:1.6">Ảnh chứng từ của phiếu này cũng nằm ở các phiếu dưới đây. ' +
+    'Bấm vào từng phiếu để so nội dung, số tiền trước khi duyệt, tránh chi hai lần.</div>' +
+    dong.slice(0, 3).join('') +
+    (dong.length > 3
+      ? '<details><summary style="min-height:44px;display:flex;align-items:center;font-size:13.5px;font-weight:700;' +
+        'color:#0f766e;cursor:pointer;border-top:1px solid #f2f4f7">Xem thêm ' + (dong.length - 3) + ' phiếu</summary>' +
+        dong.slice(3).join('') + '</details>'
+      : '') + '</div>';
+}
+
 async function ttnbCt(ma) {
   frame('Phiếu thanh toán nội bộ', '<div class="emp"><div class="e1">⏳</div><div>Đang mở...</div></div>');
   ttnbGanNutVe();
@@ -38878,21 +38903,7 @@ async function ttnbCt(ma) {
         luoi + '</div>';
     }).join('') + '</div>';
 
-  /* v1037: cùng một ảnh nằm ở nhiều phiếu thì nhắc, không chặn. */
-  if ((d.trung_anh || []).length) {
-    html += '<div class="sec">Phiếu khác dùng cùng ảnh · ' + d.trung_anh.length + '</div>' +
-      '<div class="card" style="padding:12px 14px">' +
-      '<div style="font-size:13px;color:#92400e;line-height:1.6">Ảnh chứng từ của phiếu này cũng nằm ở các phiếu dưới đây. ' +
-      'Bấm vào từng phiếu để so nội dung, số tiền trước khi duyệt, tránh chi hai lần.</div>' +
-      d.trung_anh.map(function (t) {
-        return '<div data-ttnbtrung="' + h(t.ma) + '" role="button" tabindex="0" data-phim="1" style="display:flex;gap:10px;align-items:center;' +
-          'min-height:48px;padding:8px 0;border-top:1px solid #f2f4f7;cursor:pointer">' +
-          '<div style="flex:1;min-width:0"><b style="font-size:13.5px">' + h(t.ten || t.ma) + '</b>' +
-          '<div style="font-size:13px;color:#667085">' + h(t.ma) + '</div></div>' +
-          '<div style="text-align:right"><b style="font-size:13.5px">' + money(t.tien) + ' đ</b>' +
-          '<div style="font-size:13px;color:#92400e">' + h(t.nhan_trang_thai || '') + '</div></div></div>';
-      }).join('') + '</div>';
-  }
+  html += ttnbKhoiTrung(d.trung_anh);
 
   html += '<div class="sec">Người nhận tiền</div><div class="card" style="padding:2px 14px 8px">' +
     dong('Hình thức', d.hinh_thuc || '') +
