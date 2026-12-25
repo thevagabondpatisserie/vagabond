@@ -233,6 +233,7 @@ def _quyen():
 			la("giám đốc duyệt là xong", frappe.db.get_value(dc.DT, p, ["trang_thai", "thang_luong"]), (dc.TT_VAO_LUONG, "2001-03"))
 			_chan("duyệt lần hai", lambda: dc.duyet(p))
 			ds = {x["nv"]: x for x in tt.nguoi_lam("2001-03-10")["ds"]}
-			la("báo đã có thưởng", [ds[n]["da_thuong"] for n in nv], [[p], [p]])
+			# Phiếu gửi hỏng vì trùng người ở trên còn là Nháp nên cũng được nhắc: chỉ xét phiếu đã duyệt.
+			la("báo đã có thưởng", [p in ds[n]["da_thuong"] for n in nv], [True, True])
 			la("không lẫn vào danh sách chờ chi", [x["name"] for x in dc.ds_man(chip="cho_chi", tim=p)["ds"]], [])
 			la("có ở nhóm Cộng vào lương", [(x["name"], x["nhan_trang_thai"]) for x in dc.ds_man(chip="vao_luong", tim=p)["ds"]], [(p, "Cộng lương 03/2001")])
