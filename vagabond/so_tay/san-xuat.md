@@ -247,8 +247,8 @@ Từ khoá: in giấy, phiếu máy soạn, yêu cầu sản xuất, tồn trong
 1. Trang chủ, bấm [[In giấy cho bếp]].
 2. Tối: chọn [[Ngày mai]], bấm [[Máy soạn phiếu ngày ...]], in [[Sổ kho có sẵn tồn bán thành phẩm]] thay Sổ kho trống. Sáng bếp cân tủ ghi Tồn ở phần 3, đánh dấu món làm, chụp gửi.
 3. Kế toán chạm món bếp đánh dấu (hoặc [[+ Món khác ngoài danh sách]]), chọn số tờ trống, bấm [[In phiếu cân mẻ: ...]].
-4. Giấy ghi hằng ngày: [[Sổ lệnh sản xuất]] (bánh thành phẩm), [[Sổ kho bếp]], [[Phiếu xuất làm event]], [[Danh mục bán thành phẩm]], [[Danh mục nguyên liệu]].
-5. In thêm theo món: bấm [[Chọn bán thành phẩm]], chọn tối đa 30 món.
+4. Giấy ghi hằng ngày: [[Sổ lệnh sản xuất]] (bánh thành phẩm), [[Sổ kho bếp]], [[Phiếu xuất làm event]], [[Danh mục bán thành phẩm]], [[Danh mục thành phẩm]], [[Danh mục nguyên liệu]].
+5. In thêm: bấm [[+ Bán thành phẩm]] hoặc [[+ Thành phẩm]], tối đa 30 món.
 6. Chọn [[1 tờ]], [[3 tờ]] hoặc [[7 tờ]] mỗi món, bấm [[In N tờ]].
 7. Món chưa có trên hệ thống: bấm [[Phiếu cân mẻ trống (món mới)]] (dòng nguyên liệu để trống).
 8. Xem "Tờ giấy Hướng dẫn chế biến".
@@ -260,9 +260,30 @@ Từ khoá: in giấy, phiếu máy soạn, yêu cầu sản xuất, tồn trong
 | Chọn tối đa 30 món một lần | In nhiều lượt |
 
 **Lưu ý**
-- Tồn trong tủ do bếp cân; ảnh phần 3 là phiếu kiểm kê, kế toán duyệt mới vào sổ kho.
+- Ảnh phần 3 là phiếu kiểm kê, kế toán duyệt mới vào sổ kho.
 - Mỗi mẻ BTP một tờ, tên nguyên liệu chép đúng Danh mục.
 - Ô ★ viền đậm chỉ ghi GRAM phần dùng được; số cái điền vào ô đúng size. Đơn vị, cách điền in sẵn trong ô, in đen trắng được.
+
+## In phiếu cân mẻ thành phẩm
+Từ khoá: phiếu cân mẻ thành phẩm, in cấp thành phẩm, cân bánh thành phẩm, ruột bánh, bánh khuôn, công thức bánh
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp trưởng, kế toán | In giấy cho bếp (/in-giay-cho-bep) | [[+ Thành phẩm]] |
+
+**Các bước**
+1. Trang chủ, [[In giấy cho bếp]], phần Phiếu cân mẻ, bấm [[+ Thành phẩm]], tìm và chọn bánh.
+2. Chọn số tờ, bấm [[In N tờ]]. In chung với bán thành phẩm được.
+3. Theo phiếu Yêu cầu sản xuất: chọn ngày, bấm [[Máy soạn phiếu ngày ...]], chọn chip [[Thành phẩm]], chạm bánh cần in rồi bấm [[In phiếu cân mẻ: ...]] ở đáy màn.
+4. Bếp ghi số cái làm lần đó và số cân lấy ra thật, tổng cho cả số bánh.
+5. [[Sổ lệnh sản xuất có sẵn thành phẩm]] (sau khi máy soạn): có sẵn mã, tên, số trên phiếu, mỗi bếp một tờ. Bếp ghi ngày làm và số đếm thật.
+6. [[Danh mục thành phẩm]]: in dán cạnh Sổ lệnh để chép Mã món.
+
+**Lưu ý**
+- Tờ có dải đen THÀNH PHẨM và gờ đen bên trái là phiếu thành phẩm; tờ nền trắng là bán thành phẩm.
+- Tờ này chỉ ghi nguyên liệu. Số bánh làm ra vẫn ghi ở Sổ lệnh sản xuất, không ghi hai nơi.
+- Máy mở sẵn ruột bánh, bánh khuôn thành từng thứ cần cân. Đã làm sẵn trong tủ thì chỉ ghi số cái, không cân lại các dòng bên dưới.
+- Chỉ in công thức mặc định đang dùng. Bánh không thấy trong ô chọn là chưa có công thức hoặc đã ngưng.
 
 ## Ghi số cân thật để tính được hao hụt
 Từ khoá: số cân, cân thật, lệnh không cân, dữ liệu hao hụt, Thực tế cân được, tin Zalo thứ Hai, kiểm kê kho bếp, hao hụt nguyên liệu
@@ -1123,6 +1144,7 @@ Mỗi đơn event Sales lên trên app hiện ở đây kèm từng món, số l
 **Lưu ý**
 - Chưa bấm Đồng ý đổi thì bếp làm theo bản đang có trên đơn.
 - Không đồng ý thì báo Sales để Sales nói lại với khách.
+- Đơn có món làm từ món có sẵn: chọn kho ở màn Xuất cho event, máy điền sẵn nguyên liệu theo công thức bánh gốc nhân cỡ và mỗi cái một hộp. Sửa số, bỏ dòng rồi xuất như thường.
 
 ## Xuất nguyên liệu cho đơn tiệc
 Từ khoá: đơn tiệc, tiệc, B2B, catering, teabreak, bánh thiết kế, bán sỉ, xuất nguyên liệu cho tiệc, xuất kho theo hợp đồng, giá vốn tiệc

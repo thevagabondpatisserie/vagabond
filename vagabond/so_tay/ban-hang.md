@@ -1066,7 +1066,7 @@ Từ khoá: đơn event, event nhanh, tea break, teabreak, catering, bánh thi�
 Đơn event lên trên app, không lên Pancake nữa. Khách đổi thì lưu bản mới, máy ghi đổi gì và báo bếp qua Zalo.
 
 **Các bước**
-1. Bán hàng, ô Đơn event, bấm nút + ở góc dưới.
+1. Bán hàng, ô Đơn event, bánh công ty, bấm nút + ở góc dưới.
 2. Gõ Tên event, chọn loại, ngày, giờ, số khách, giá gói, địa điểm.
 3. Mục Khách: bấm ô Hồ sơ khách để tìm khách có sẵn. Công ty mới: gõ Mã số thuế, máy tra Tên công ty. Khách lẻ: ghi số điện thoại. Máy nối hoặc tạo hồ sơ khách.
 4. Bấm [[+ Thêm món có mã (tìm tên, có ảnh)]], bấm từng món; món chưa có mã bấm [[+ Thêm món làm riêng (gõ tên)]].
@@ -1084,7 +1084,76 @@ Từ khoá: đơn event, event nhanh, tea break, teabreak, catering, bánh thi�
 
 **Lưu ý**
 - Dưới 24 giờ tới giờ giao thì bản đổi chờ bếp trưởng bấm [[Đồng ý đổi]]; tới lúc đó đơn giữ bản cũ. Chỉ đổi giá gói thì lưu thẳng; tin Bếp không ghi giá.
-- QR, báo giá, hợp đồng từ đơn làm ở đợt sau.
+
+## Lên đơn bánh công ty làm từ món có sẵn (cắt nhỏ, đổi cỡ, in logo)
+Từ khoá: bánh công ty, bánh sỉ, Bûche cắt nhỏ, đổi cỡ, cỡ 1/2, 1/3, 1/4, hộp, in logo, thiệp, bánh quà tặng doanh nghiệp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, giám đốc | Đơn event (/don-event) | [[Làm từ món có sẵn (đổi cỡ, cắt nhỏ)]] |
+
+Khách công ty đặt bánh bán lẻ làm nhỏ lại cho vừa ngân sách: lên bằng đơn event, không tạo mã mới.
+
+**Các bước**
+1. Mở form đơn event, bấm [[+ Thêm món làm riêng (gõ tên)]].
+2. Bấm [[Làm từ món có sẵn (đổi cỡ, cắt nhỏ)]], tìm và bấm bánh gốc.
+3. Bấm cỡ [[1/2]], [[1/3]], [[1/4]] hoặc gõ phần trăm. Tên món máy đặt theo cỡ, Sales sửa được.
+4. Bấm ô Chưa chọn hộp, chọn hộp trong nhóm Bao bì, hoặc [[Không cần hộp]].
+5. Đọc dòng Máy tính: giá vốn một cái và giá bán lẻ cùng cỡ, để báo giá gói.
+6. Có in logo, thiệp: bấm [[Có in logo, thiệp]], ghi nội dung in.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Chưa có công thức đang dùng | Chọn bánh gốc khác, báo bếp lập công thức |
+| Không phải bao bì | Chọn hộp trong nhóm Bao bì |
+| Có in logo, thiệp: ghi nội dung in | Ghi chữ trên thiệp, logo của ai |
+
+**Lưu ý**
+- Thu mua thấy hộp, nguyên liệu cần và phần thiếu ngay trên đơn. Bếp bấm Xuất cho event thì máy điền sẵn các dòng này.
+
+## Việc các bộ phận trên đơn event
+Từ khoá: việc bộ phận, thu mua đơn event, kế toán kiểm đơn, marketing in logo, brief thiệp, đủ hàng, đã kiểm
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, kế toán, Marketing | Đơn event (/don-event) | [[Đủ hàng]], [[Đã kiểm]], [[Giao brief thiết kế]] |
+
+Mỗi đơn có khối Việc các bộ phận. Việc nằm trong Việc cần làm của đúng bộ phận, không gửi nhóm Zalo.
+
+**Các bước**
+1. Mở Việc cần làm, bấm dòng Đơn event, hoặc mở đơn từ ô Đơn event, bánh công ty.
+2. Thu mua: xem Hộp và nguyên liệu đơn cần, dòng đỏ là thiếu. Bấm [[Đủ hàng]] hoặc [[Đã đặt mua phần thiếu]].
+3. Kế toán: kiểm giá gói, tên công ty và mã số thuế xuất hoá đơn, bấm [[Đã kiểm]].
+4. Marketing (đơn có in): bấm [[Giao brief thiết kế]], máy điền sẵn nội dung in và hạn. Brief duyệt xong là việc xong.
+
+**Lưu ý**
+- Khách đổi đúng phần của bộ phận nào (cỡ, hộp, giá, nội dung in) thì việc đó chuyển Mở lại, bấm lại sau khi xem.
+- Chỉ người của bộ phận đó thấy nút bấm.
+
+## Thu tiền đơn event bằng mọi cách trả
+Từ khoá: cọc event, đề nghị thanh toán, QR đơn event, tiền mặt event, quẹt thẻ event, thu tiền tea break, trả sau hoá đơn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, thu ngân | Đơn event (/don-event) | [[Đề nghị thanh toán (QR)]], [[Ghi khách đã trả]] |
+
+Khối Thanh toán trên đơn cho thấy giá gói, đã ghi sổ, chờ kế toán, còn phải thu.
+
+**Các bước**
+1. Khách chuyển khoản: bấm [[Đề nghị thanh toán (QR)]], chọn cọc hoặc toàn bộ, gửi QR, tờ PDF cho khách.
+2. Khách trả tiền mặt, quẹt thẻ, hoặc gửi ảnh chuyển khoản: bấm [[Ghi khách đã trả]], chọn Tiền về đâu, bấm [[Lưu và gửi kế toán ghi sổ]].
+3. Khách công ty trả sau khi nhận hoá đơn: bấm [[Khách công ty trả sau khi nhận hoá đơn]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Nhiều hơn số còn phải thu | Xem lại số, phiếu chờ kế toán đã được trừ |
+| Không qua tài khoản cá nhân Giám đốc | Thu về tài khoản công ty, tiền mặt hoặc thẻ |
+| Đơn chưa có giá gói | Sửa đơn, ghi giá gói |
+
+**Lưu ý**
+- Tiền chỉ cộng vào đơn khi kế toán ghi sổ.
 
 ## Xác nhận, huỷ đặt bàn khách gửi từ web
 Từ khoá: đặt bàn, đặt chỗ, giữ bàn, booking, reservation, đặt bàn web, huỷ đặt bàn, khách đã đến, quá giờ hẹn, email xác nhận, table booking

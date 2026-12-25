@@ -122,7 +122,7 @@ def _chot(so, lua=None, ncc="A", ncc_chon=None, hop=False):
 			um.patch.object(gm.frappe.db, "rollback", lambda *a, **k: None, create=True), \
 			um.patch.object(gm.frappe.utils, "strip_html", lambda x: x, create=True), um.patch.object(dy, "_ghi_vet", lambda *a: None):
 		try:
-			return gm.chot(ncc, json.dumps(so), ncc_chon), don, phieu
+			return gm.chot(ncc, json.dumps(so), ncc_chon, cho={d["ten"]: d["xin"] for d in dong}), don, phieu
 		except Exception as e:
 			return {"loi": str(e)}, don, phieu
 

@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1040
+## v1041
 - Máy đọc bill và duyệt gộp phiếu thanh toán nội bộ
 - Thưởng nhân viên cộng vào kỳ lương
 - Khoá kỳ tự động và gửi tệp tính lương
@@ -21,11 +21,58 @@ Mới: Phiếu máy soát đạt được duyệt một lần cho cả nhóm. Ph
 Mới: Loại Thưởng nhân viên: một phiếu cho nhiều người, giám đốc duyệt một lần, tiền cộng vào kỳ lương. | Thưởng nhân viên cộng vào kỳ lương
 Việc Kế toán / Thu mua: Bấm Duyệt gộp cho phiếu máy soát đạt, chỉ mở từng phiếu có chữ Cần xem. Thưởng sự kiện lập bằng loại Thưởng nhân viên, không lập nhiều phiếu 500.000 đ nữa. | Máy đọc bill và duyệt gộp phiếu thanh toán nội bộ
 
-## v1037
+## v1040
 - Nhiều phiếu thanh toán nội bộ dùng chung một ảnh chứng từ
 Mới: Phiếu thanh toán nội bộ đính ảnh giống phiếu khác mở, duyệt, trả lại, huỷ được bình thường, không còn báo "Biên nhận không tồn tại hoặc thuộc chứng từ khác". | Nhiều phiếu thanh toán nội bộ dùng chung một ảnh chứng từ
 Mới: Trong phiếu có mục Phiếu khác dùng cùng ảnh, bấm vào từng phiếu để so trước khi duyệt, tránh chi hai lần. | Nhiều phiếu thanh toán nội bộ dùng chung một ảnh chứng từ
 Việc Kế toán / Thu mua: Phiếu có mục Phiếu khác dùng cùng ảnh thì so nội dung, số tiền rồi mới duyệt; phiếu lập trùng thì trả lại hoặc nhờ giám đốc huỷ. | Nhiều phiếu thanh toán nội bộ dùng chung một ảnh chứng từ
+
+## v1038
+- In giấy cho bếp
+- In phiếu cân mẻ thành phẩm
+Mới: Phiếu cân mẻ in sẵn công thức in được cả thành phẩm: bấm + Thành phẩm, chọn bánh. Tờ in mở sẵn ruột bánh, bánh khuôn ra tới nguyên liệu và bán thành phẩm cần cân. | In phiếu cân mẻ thành phẩm
+Mới: Máy soạn từ Yêu cầu sản xuất có thêm chip Thành phẩm: bánh trên phiếu của ngày hiện sẵn, chạm bánh nào in tờ bánh đó. | In phiếu cân mẻ thành phẩm
+Mới: Phiếu thành phẩm có dải đen THÀNH PHẨM và gờ đen bên trái, nhìn xa là phân biệt được với phiếu bán thành phẩm. | In phiếu cân mẻ thành phẩm
+Mới: Máy soạn thêm Sổ lệnh sản xuất có sẵn mã, tên, số bánh trên phiếu Yêu cầu sản xuất, mỗi bếp một tờ. Có thêm Danh mục thành phẩm để chép mã. | In phiếu cân mẻ thành phẩm
+Việc Bếp / Kho: Tờ thành phẩm chỉ ghi nguyên liệu cân thật và số cái làm lần đó. Số bánh làm ra vẫn ghi Sổ lệnh sản xuất như cũ. | In phiếu cân mẻ thành phẩm
+
+## v1037
+- Lên đơn bánh công ty làm từ món có sẵn (cắt nhỏ, đổi cỡ, in logo)
+- Việc các bộ phận trên đơn event
+- Thu tiền đơn event bằng mọi cách trả
+- Ghi sổ tiền khách trả cho đơn event
+- Lên đơn event, tea break có chi tiết gói
+- Xem event sắp tới và khách đổi gì
+Mới: Ô Đơn event đổi tên Đơn event, bánh công ty. Bánh sỉ cắt nhỏ, đổi cỡ lên bằng Làm từ món có sẵn: chọn bánh gốc, cỡ, hộp; máy tính giá vốn, nguyên liệu. | Lên đơn bánh công ty làm từ món có sẵn (cắt nhỏ, đổi cỡ, in logo)
+Mới: Đơn event có khối Việc các bộ phận: Thu mua, Kế toán, Marketing, Bếp bấm xong phần mình ngay trên đơn, khách đổi phần nào thì mở lại phần đó. | Việc các bộ phận trên đơn event
+Mới: Đơn event thu tiền được bằng QR, tiền mặt, quẹt thẻ; khối Thanh toán hiện đã ghi sổ, chờ kế toán, còn phải thu. | Thu tiền đơn event bằng mọi cách trả
+Việc Sales / Quầy: Khách trả tiền đơn event thì bấm Ghi khách đã trả trên đơn, không nhắn nhóm Zalo. | Thu tiền đơn event bằng mọi cách trả
+Việc Kế toán / Thu mua: Mở Việc cần làm, dòng Đơn event: Thu mua bấm Đủ hàng; Kế toán bấm Đã kiểm và Ghi sổ phiếu thu. | Việc các bộ phận trên đơn event
+Việc Marketing: Đơn có in logo, thiệp thì bấm Giao brief thiết kế trên đơn. | Việc các bộ phận trên đơn event
+
+## v1036
+- Tồn tối thiểu: hệ thống soạn sẵn hàng Kho tổng cần mua
+- Từ chối yêu cầu mua, trả lại món từ chối nhầm
+- Gom yêu cầu mua thành đơn mua
+- Tạo phiếu yêu cầu mua hàng
+- Cài đặt tự động hoá: việc máy soạn sẵn
+Mới: Nguyên liệu ở Kho tổng xuống dưới tồn tối thiểu thì mỗi sáng tự vào Gom yêu cầu mua, Thu mua chỉ xem số rồi Chốt đơn. | Tồn tối thiểu: hệ thống soạn sẵn hàng Kho tổng cần mua
+Mới: Đầu màn Gom yêu cầu mua có giá trị nguyên liệu ở Kho tổng so với trần tiền. Vượt trần thì hoãn món chưa gấp. | Tồn tối thiểu: hệ thống soạn sẵn hàng Kho tổng cần mua
+Mới: Màn Duyệt yêu cầu mua gộp vào Gom yêu cầu mua. Chốt đơn là duyệt, từ chối kèm lý do ngay tại món. | Từ chối yêu cầu mua, trả lại món từ chối nhầm
+Mới: Xin mua món Kho tổng còn đủ thì hệ thống đề nghị xin chuyển kho, không phải chờ mua. | Tạo phiếu yêu cầu mua hàng
+Việc Kế toán / Thu mua: Mỗi sáng mở Gom yêu cầu mua, chốt món có chip Dưới tồn tối thiểu. Không mua thì bấm Từ chối, chọn lý do. | Tồn tối thiểu: hệ thống soạn sẵn hàng Kho tổng cần mua
+Việc Bếp / Kho: Món hay dùng không cần xin mua nữa. Chỉ xin món ít dùng hoặc cần nhiều hơn mọi khi. | Tạo phiếu yêu cầu mua hàng
+
+## v1035
+- Chuyển tiền trước, giám đốc duyệt sau: máy tự ghi nhận đã thanh toán
+- Tin Zalo hồ sơ thanh toán tới đúng người
+- Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
+- Đơn mua để giá 0 đ: hệ thống điền giá lần mua trước
+Mới: Giám đốc đã duyệt mà còn thiếu uỷ nhiệm chi thì đính xong hệ thống tự ghi nhận Đã thanh toán khi sao kê khớp. | Chuyển tiền trước, giám đốc duyệt sau: máy tự ghi nhận đã thanh toán
+Mới: Giám đốc nhận một tin Zalo lúc 17:00 mỗi ngày gộp mọi hồ sơ chờ duyệt, thay cho mỗi hồ sơ một tin. | Tin Zalo hồ sơ thanh toán tới đúng người
+Mới: Dòng đơn mua để giá 0 đ được điền giá tạm theo lần mua trước. | Đơn mua để giá 0 đ: hệ thống điền giá lần mua trước
+Việc Kế toán / Thu mua: Hồ sơ đã duyệt còn thiếu uỷ nhiệm chi thì chỉ cần đính, không phải bấm Ghi nhận đã thanh toán nếu hệ thống báo đã ghi nhận. | Chuyển tiền trước, giám đốc duyệt sau: máy tự ghi nhận đã thanh toán
+Việc Kế toán / Thu mua: Lập đơn mua xong đọc hộp Giá trên đơn mua, nhà cung cấp báo giá khác thì sửa lại trên đơn. | Đơn mua để giá 0 đ: hệ thống điền giá lần mua trước
 
 ## v1034
 - Tìm nhanh trong cài đặt Trợ lý trả lời khách
@@ -1651,7 +1698,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Cài đặt tự động hoá: việc máy soạn sẵn
 - Các việc máy soạn sẵn và giờ quá hạn
 - Gom yêu cầu mua thành đơn mua
-- Sửa phiếu yêu cầu mua máy soạn rồi gửi duyệt
+- Tồn tối thiểu: hệ thống soạn sẵn hàng Kho tổng cần mua
 - Ra lệnh sản xuất từ kế hoạch
 - Hoàn tất lệnh sản xuất
 - Xem việc cần làm

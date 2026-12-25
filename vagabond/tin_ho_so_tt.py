@@ -8,7 +8,7 @@ gửi tin ở bước nào; kế toán và giám đốc chỉ biết khi tự m�
 | Bước mới | Mã tin | Người giữ (nguoi_giu.py) |
 |---|---|---|
 | Chờ kế toán | kt_hstt_cho_kiem (A1) | người giữ mảng Công nợ, rồi cả phòng Kế toán; trừ người lập |
-| Chờ giám đốc | bgd_hstt_cho_duyet (A2 = D1) | Ban giám đốc có vai duyệt; trừ người lập và người ký kế toán |
+| Chờ giám đốc | bgd_hstt_cho_duyet (A2 = D1) | Người có vai AP Giám đốc: MỘT tin gộp 17:00 mỗi ngày (xem dưới) |
 | Đã duyệt | kt_hstt_da_duyet (A3) | kế toán đã ký hồ sơ, rồi người giữ mảng Công nợ |
 | Từ chối | tm_hstt_tra_lai (A4 = M7) | người lập |
 | Đã thanh toán | tm_hstt_da_chi (A5 = M8) | người lập, vào bản tin 22:00 (thư báo NCC máy đã tự gửi) |
@@ -18,6 +18,12 @@ Một bước, một tin, một người: mỗi bước một khoá chống trù
 Mọi tin mở thẳng đúng hồ sơ: /ho-so-thanh-toan?mo=<mã> (19-ho-so-tt.js đọc ?mo=).
 Trước khi gửi máy hỏi lại hồ sơ còn ở đúng bước không (DIEU_KIEN hstt_*), đã đi tiếp thì bỏ tin.
 Tin cho Thu mua không mang số tiền (luật 7); tin kế toán, giám đốc có số tiền.
+
+TIN GỘP CHO GIÁM ĐỐC (anh Việt chọn 24/12/2026): trước đây mỗi hồ sơ một tin, 30 ngày
+134 tin. Nay 17:00 mỗi ngày một tin: bao nhiêu hồ sơ Nên duyệt, Cần xem, Chưa nên duyệt
+(cùng kết quả màn Rà hồ sơ chờ duyệt), link mở thẳng màn đó. Không còn hồ sơ chờ thì
+không gửi. MỘT ngoại lệ vẫn báo ngay: hồ sơ đã duyệt mà bị đổi tài khoản nhận, vì tiền
+có thể đi sai chỗ. Máy KHÔNG tự duyệt.
 """
 
 import frappe
@@ -35,6 +41,9 @@ DUONG = "/ho-so-thanh-toan"
 
 VAI_FIN = ("Accounts User", "Accounts Manager", "AP Kiểm soát (FIN)", "System Manager")
 VAI_GD = ("AP Giám đốc", "System Manager")
+
+# Tin gộp nêu tên tối đa mấy hồ sơ phải xem; còn lại chỉ đếm.
+SO_NEU = 5
 
 LOAI_TEN = {"Hoan ung": "hoàn ứng", "Hoan ung HD": "hoàn ứng có hoá đơn", "TK cong ty": "chi từ tài khoản công ty"}
 
@@ -98,12 +107,14 @@ def ke_hoach(cu, moi, hs):
 			dong=["Nhà cung cấp: %s" % ten] + dong_tien + ["Bấm link, kiểm hoá đơn rồi bấm Kế toán duyệt hoặc Từ chối."],
 			mang="kt_cong_no", vai_giu=VAI_FIN, tru_giu=[lap])
 	if moi == TT_CHO_GD:
-		ky_lai = ["Tài khoản nhận tiền vừa đổi sau khi giám đốc đã duyệt: kiểm tên, số tài khoản, ngân hàng mới."] \
-			if hs.get("ky_lai") else []
+		if not hs.get("ky_lai"):
+			# Gộp vào tin 17:00 (ke_hoach_gop), không nhắn từng hồ sơ.
+			return None
 		return dict(chung, loai="viec", chu_de="cong_no", ma_tin="bgd_hstt_cho_duyet", kiem="hstt_cho_giam_doc",
-			tieu_de="%s chờ giám đốc %s" % (dau, "duyệt lại (đã đổi tài khoản nhận)" if ky_lai else "duyệt"),
-			dong=["Nhà cung cấp: %s" % ten] + dong_tien + ky_lai +
-				["Kế toán đã kiểm: %s" % (hs.get("fin_ten") or "chưa ghi"), "Bấm link rồi bấm Giám đốc duyệt hoặc Từ chối."],
+			tieu_de="%s chờ giám đốc duyệt lại (đã đổi tài khoản nhận)" % dau,
+			dong=["Nhà cung cấp: %s" % ten] + dong_tien +
+				["Tài khoản nhận tiền vừa đổi sau khi giám đốc đã duyệt: kiểm tên, số tài khoản, ngân hàng mới.",
+				"Kế toán đã kiểm: %s" % (hs.get("fin_ten") or "chưa ghi"), "Bấm link rồi bấm Giám đốc duyệt hoặc Từ chối."],
 			nguoi_giu=[list(hs.get("gd_ds") or [])], vai_giu=VAI_GD, tru_giu=[lap, hs.get("fin_boi") or ""])
 	if moi == TT_DA_DUYET:
 		return dict(chung, loai="viec", chu_de="cong_no", ma_tin="kt_hstt_da_duyet", kiem="hstt_da_duyet",
@@ -123,6 +134,38 @@ def ke_hoach(cu, moi, hs):
 				("Hoan ung", "Hoan ung HD") else "Máy tự gửi thư báo cho nhà cung cấp; thư chưa đi được thì có tin việc riêng."],
 			nguoi_giu=[[lap]])
 	return None
+
+
+def _gon(chu, n=110):
+	"""THUẦN: cắt một lý do cho vừa một dòng tin."""
+	chu = " ".join(str(chu or "").split())
+	return chu if len(chu) <= n else chu[:n - 3].rstrip() + "..."
+
+
+def ke_hoach_gop(rows, gd_ds, ngay):
+	"""THUẦN: một tin gộp cho giám đốc từ kết quả rà `ra_app.ra_het()`. Không còn hồ sơ thì None.
+
+	Hồ sơ phải xem nêu tên, số tiền và lý do đầu, tối đa SO_NEU dòng; hồ sơ Nên duyệt chỉ nêu
+	số lượng và tổng tiền vì trên màn có một nút cho cả nhóm."""
+	rows = list(rows or [])
+	if not rows:
+		return None
+	nhom = {k: [r for r in rows if r.get("muc") == k] for k in ("Dat", "Can xem", "Bi chan")}
+	dong = ["Tổng: %s đ" % tien(sum(flt(r.get("tien")) for r in rows))]
+	for k, ten in (("Dat", "Nên duyệt"), ("Can xem", "Cần xem"), ("Bi chan", "Chưa nên duyệt")):
+		if nhom[k]:
+			dong.append("%s: %d hồ sơ, %s đ" % (ten, len(nhom[k]), tien(sum(flt(r.get("tien")) for r in nhom[k]))))
+	phai = nhom["Bi chan"] + nhom["Can xem"]
+	for r in phai[:SO_NEU]:
+		ly = (r.get("ly") or [{}])[0].get("cau") or "mở hồ sơ để xem"
+		dong.append("- %s, %s đ: %s" % (_gon(r.get("ten") or r.get("ma"), 40), tien(r.get("tien")), _gon(ly)))
+	if len(phai) > SO_NEU:
+		dong.append("- và %d hồ sơ nữa phải xem" % (len(phai) - SO_NEU))
+	dong.append("Bấm link để duyệt cả nhóm Nên duyệt bằng một nút." if nhom["Dat"] else "Bấm link để xem từng hồ sơ.")
+	return {"loai": "viec", "chu_de": "cong_no", "ma_tin": "bgd_hstt_cho_duyet", "kiem": "hstt_con_cho_gd",
+		"link": DUONG + "?ra=1", "nguon": "cho-giam-doc", "khoa": "hstt_gop:%s" % ngay,
+		"tieu_de": "%d hồ sơ thanh toán chờ giám đốc duyệt" % len(rows), "dong": dong,
+		"nguoi_giu": [list(gd_ds or [])], "vai_giu": VAI_GD}
 
 
 def ke_hoach_thu_loi(hs, vi_sao):
@@ -149,12 +192,35 @@ def _hs(doc):
 		ra["fin_ten"] = frappe.db.get_value("User", ra["fin_boi"], "full_name") or ra["fin_boi"]
 	if g("trang_thai") == TT_CHO_GD:
 		# Người giữ bước giám đốc: tài khoản mang vai AP Giám đốc (không lấy cả quản trị hệ thống).
-		ra["gd_ds"] = sorted(set(frappe.get_all("Has Role", filters={"role": "AP Giám đốc", "parenttype": "User"},
-			pluck="parent")))
+		ra["gd_ds"] = _gd_ds()
 	# Lần đổi bước: hồ sơ bị từ chối rồi gửi lại thì bước "Chờ kế toán" lần hai phải báo lại,
 	# nên khoá mang mốc sửa của chính lần lưu này.
 	ra["lan"] = str(g("modified") or "")[:19]
 	return ra
+
+
+def _gd_ds():
+	return sorted(set(frappe.get_all("Has Role", filters={"role": "AP Giám đốc", "parenttype": "User"}, pluck="parent")))
+
+
+def tin_gop_giam_doc():
+	"""Lịch 17:00 mỗi ngày (hooks.py): một tin gộp cho giám đốc. Chỉ đọc hồ sơ, không duyệt gì.
+
+	Khoá theo ngày: chạy lại trong ngày không gửi lần hai."""
+	from vagabond import ra_app
+
+	try:
+		rows = ra_app.ra_het()
+	except Exception:
+		# Rà hỏng thì vẫn phải báo còn hồ sơ chờ: coi mọi hồ sơ là Cần xem.
+		frappe.log_error(frappe.get_traceback(), "tin_ho_so_tt: ra ho so cho tin gop")
+		rows = [{"ma": h.name, "ten": h.ten_ncc or h.name, "tien": h.tong_tien, "muc": "Can xem",
+			"ly": [{"cau": "chưa rà được, mở hồ sơ để xem"}]}
+			for h in frappe.get_all("Vagabond Ho So TT", filters={"trang_thai": TT_CHO_GD},
+				fields=["name", "ten_ncc", "tong_tien"], order_by="creation asc", limit_page_length=0)]
+	kh = ke_hoach_gop(rows, _gd_ds(), frappe.utils.nowdate())
+	if kh:
+		_phat(kh)
 
 
 def bao_doi_buoc(doc):
@@ -235,6 +301,11 @@ def con_cho_ke_toan(ma):
 
 def con_cho_giam_doc(ma):
 	return _tt(ma) == TT_CHO_GD
+
+
+def con_ho_so_cho_gd(_nguon=None):
+	"""Tin gộp: giám đốc đã duyệt hết trước lúc gửi thì bỏ tin."""
+	return bool(frappe.db.exists("Vagabond Ho So TT", {"trang_thai": TT_CHO_GD}))
 
 
 def con_da_duyet(ma):
