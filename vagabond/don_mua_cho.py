@@ -42,6 +42,9 @@ SO_NGAY_HOI = 3
 # Hẹn lại xa nhất bao nhiêu ngày (NCC hứa giao quá xa thì nên huỷ, đặt nơi khác).
 HEN_LAI_TOI_DA = 60
 O_HEN_LAI = "vgb_hen_lai"
+# v1042: Thu mua đã chọn gì cho phần chưa giao lúc huỷ: số phiếu xin mua lại, hoặc KHONG_MUA_LAI.
+O_MUA_LAI = "vgb_phieu_mua_lai"
+KHONG_MUA_LAI = "Không mua lại"
 # Kho đã nhận hàng mà phiếu nhập còn nháp (chưa ghi sổ) thì không coi là nhà cung cấp chưa
 # giao (anh Việt hỏi 21/12/2026 "tiêu chí nào để không đánh giá nhầm"). Phiếu nháp cũ hơn
 # số ngày này không tính, để phiếu nháp bỏ quên không che đơn ma mãi.
@@ -242,6 +245,9 @@ TRUONG_MOI = {
 		{"fieldname": O_HEN_LAI, "label": "Hẹn giao lại", "fieldtype": "Date", "insert_after": "schedule_date",
 			"allow_on_submit": 1, "read_only": 1, "no_copy": 1,
 			"description": "Thu mua ghi khi nhà cung cấp trễ hẹn mà hứa giao ngày khác (app, màn Đơn mua hàng)."},
+		{"fieldname": O_MUA_LAI, "label": "Mua lại phần chưa giao", "fieldtype": "Data", "insert_after": O_HEN_LAI,
+			"allow_on_submit": 1, "read_only": 1, "no_copy": 1,
+			"description": "Máy ghi khi Thu mua huỷ phần chưa giao: số phiếu xin mua lại, hoặc Không mua lại."},
 	],
 }
 
@@ -251,6 +257,17 @@ def co_o_hen_lai():
 		return bool(frappe.db.has_column("Purchase Order", O_HEN_LAI))
 	except Exception:
 		return False
+
+
+def sql_sl_da_lo():
+	"""SQL: lượng một dòng đơn mua (po, poi) đã lo. Đơn đóng thì chỉ phần đã nhận là hàng có thật; riêng
+	đơn mà Thu mua đã chọn mua lại bằng phiếu mới, hoặc chọn không mua lại, thì tính đủ. Không thì phiếu xin cũ
+	hiện lại ở Gom, thành mua hai lần hoặc trái ý người vừa chọn."""
+	try:
+		co = bool(frappe.db.has_column("Purchase Order", O_MUA_LAI))
+	except Exception:
+		co = False
+	return "if(po.status = 'Closed'%s, poi.received_qty, poi.qty)" % ((" and coalesce(po.%s, '') = ''" % O_MUA_LAI) if co else "")
 
 
 def _loc_pn_song():
@@ -444,7 +461,8 @@ def huy_phan_chua_giao(don, ly_do=None, mua_lai=0):
 	if int(_so(mua_lai)) and (ly_do or "").strip() and d["docstatus"] == 1 and d["status"] != "Closed":
 		phieu = _xin_mua_lai(don, ly_do.strip())
 	# Phiếu xin và lệnh đóng đơn chung một giao dịch: đóng hỏng thì phiếu xin cũng không còn.
-	kq = nhan_hang.dong_phan_con_lai(don, ("%s. Đã xin mua lại ở phiếu %s" % (ly_do.strip(), phieu)) if phieu else ly_do)
+	kq = nhan_hang.dong_phan_con_lai(don, ("%s. Đã xin mua lại ở phiếu %s" % (ly_do.strip(), phieu)) if phieu else ly_do,
+		phieu or KHONG_MUA_LAI)
 	return dict(kq, phieu=phieu) if phieu else kq
 
 

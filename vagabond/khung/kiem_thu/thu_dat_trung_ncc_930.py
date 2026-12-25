@@ -346,19 +346,19 @@ def _huy_phan_chua_giao():
 	cu = (quyen_phan_he.chan_neu_khong_thu_mua, nhan_hang.dong_phan_con_lai, nhan_hang._kiem_quyen, dm._khoa_don)
 	try:
 		nhan_hang._kiem_quyen = lambda: (_ for _ in ()).throw(frappe.PermissionError("không vai kho"))
-		nhan_hang.dong_phan_con_lai = lambda don, ly_do=None: goi.append(("dong", don, ly_do)) or {"ok": 1}
+		nhan_hang.dong_phan_con_lai = lambda don, ly_do=None, mua_lai=None: goi.append(("dong", don, ly_do, mua_lai)) or {"ok": 1}
 		tt = {"docstatus": 1, "status": "To Receive and Bill"}
 		dm._khoa_don = lambda don: goi.append(("khoa", don)) or tt
 		quyen_phan_he.chan_neu_khong_thu_mua = lambda *a: None
 		la("Thu mua không vai kho vẫn huỷ được", dm.huy_phan_chua_giao("PO-1", "NCC hết hàng"), {"ok": 1})
-		la("khoá đơn trước rồi mới đóng", goi, [("khoa", "PO-1"), ("dong", "PO-1", "NCC hết hàng")])
+		la("khoá đơn trước rồi mới đóng", goi, [("khoa", "PO-1"), ("dong", "PO-1", "NCC hết hàng", "Không mua lại")])
 		# v1042: chọn mua lại thì lập phiếu xin SAU khoá, TRƯỚC lệnh đóng (lệnh đóng mới ghi hẳn).
 		del goi[:]
 		cu_xin, dm._xin_mua_lai = dm._xin_mua_lai, lambda don, ly: goi.append(("xin", don, ly)) or "YCMH-9"
 		try:
 			la("mua lại trả tên phiếu", dm.huy_phan_chua_giao("PO-1", " NCC hết hàng ", "1"), {"ok": 1, "phieu": "YCMH-9"})
 			la("khoá, xin, rồi đóng kèm số phiếu trong lý do", goi, [("khoa", "PO-1"), ("xin", "PO-1", "NCC hết hàng"),
-				("dong", "PO-1", "NCC hết hàng. Đã xin mua lại ở phiếu YCMH-9")])
+				("dong", "PO-1", "NCC hết hàng. Đã xin mua lại ở phiếu YCMH-9", "YCMH-9")])
 			for nhan, doi, ly, lai in (("người sau thấy đơn đã đóng", {"status": "Closed"}, "x", 1), ("chọn không mua lại", {}, "x", "0"),
 				("chưa ghi lý do", {}, " ", 1)):
 				del goi[:]
@@ -376,6 +376,21 @@ def _huy_phan_chua_giao():
 	nh = io.open(os.path.join(GOC, "nhan_hang.py"), encoding="utf-8").read()
 	dung("dong_con_lai của màn nhận hàng vẫn kiểm quyền kho rồi gọi chung thân",
 		re.search(r"def dong_con_lai\(don, ly_do=None\):[\s\S]{0,600}_kiem_quyen\(\)\s*\n\s*return dong_phan_con_lai\(don, ly_do\)", nh))
+
+
+@ca("v1042: đơn đóng mà đã chọn mua lại hay không mua lại thì tính đủ; chưa có ô thì như cũ")
+def _sql_da_lo():
+	import frappe
+
+	cu = frappe.db
+	try:
+		for co, muon in ((True, "if(po.status = 'Closed' and coalesce(po.vgb_phieu_mua_lai, '') = '', poi.received_qty, poi.qty)"),
+				(False, "if(po.status = 'Closed', poi.received_qty, poi.qty)")):
+			frappe.db = type("D", (), {"has_column": lambda s, dt, c, co=co: co})()
+			la("có ô: %s" % co, dm.sql_sl_da_lo(), muon)
+	finally:
+		frappe.db = cu
+	dung("Gom đọc đúng một nguồn này", "sql_sl_da_lo()" in _doc("gom_mua.py") and "'Closed', poi.received_qty" not in _doc("gom_mua.py"))
 
 
 @ca("v1042: mua lại đúng phần chưa giao, giữ lượng thật khi đơn vị trên đơn không khai trên món")

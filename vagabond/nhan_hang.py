@@ -854,9 +854,14 @@ def dong_con_lai(don, ly_do=None):
 	return dong_phan_con_lai(don, ly_do)
 
 
-def dong_phan_con_lai(don, ly_do=None):
+def dong_phan_con_lai(don, ly_do=None, mua_lai=None):
 	"""Thân của dong_con_lai, KHÔNG kiểm quyền: nơi gọi tự kiểm (màn nhận hàng
-	theo QUYEN_NHAN, Thu mua theo quyen_phan_he, don_mua_cho.huy_phan_chua_giao v930)."""
+	theo QUYEN_NHAN, Thu mua theo quyen_phan_he, don_mua_cho.huy_phan_chua_giao v930).
+
+	mua_lai (v1042): lựa chọn của Thu mua cho phần thiếu, xem don_mua_cho.O_MUA_LAI. Kho đóng thì để trống;
+	đơn từng Không mua lại rồi được mở lại (kể cả trên Desk) cũng không giữ lựa chọn cũ."""
+	from vagabond.don_mua_cho import KHONG_MUA_LAI, O_MUA_LAI
+
 	if not (ly_do or "").strip():
 		frappe.throw(
 			"Phải ghi lý do đóng thì sau này còn biết vì sao đơn này không nhận "
@@ -869,6 +874,8 @@ def dong_phan_con_lai(don, ly_do=None):
 		return {"ok": 1, "da_dong_tu_truoc": 1}
 	con = (con_lai_theo_don([don]).get(don) or {})
 	d.update_status("Closed")
+	if mua_lai or d.get(O_MUA_LAI) == KHONG_MUA_LAI:
+		frappe.db.set_value("Purchase Order", don, O_MUA_LAI, mua_lai or None, update_modified=False)
 	_ghi_vet(
 		"Purchase Order",
 		don,

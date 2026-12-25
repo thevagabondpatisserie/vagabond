@@ -7,7 +7,7 @@ riêng cho ca và tự lùi về điểm lưu.
 """
 
 import frappe
-from frappe.utils import add_days, flt, today
+from frappe.utils import add_days, flt, now_datetime, today
 
 from vagabond import don_mua_cho, gom_mua
 from vagabond.khung.kiem_that import nen
@@ -28,18 +28,21 @@ def _xin(w, so):
 	return mr
 
 
-def _don(w, mr, cach=5, ghi_so=True):
+def _don(w, mr, cach=5, noi=True):
+	# Thu mua chốt đủ số xin ở Gom trước, không thì cửa duyệt chặn đơn (duyet_ycmh.chan_don_mua_trai_duyet).
+	for d in mr.items:
+		frappe.db.set_value("Material Request Item", d.name, {"nguoi_duyet_dong": "Administrator", "sl_duyet": d.qty,
+			"duyet_luc": now_datetime()}, update_modified=False)
 	po = _luu(frappe.get_doc({"doctype": "Purchase Order", "company": w.ct, "supplier": w.ncc, "currency": "VND", "conversion_rate": 1,
 		"transaction_date": add_days(today(), -cach), "schedule_date": add_days(today(), 1),
 		"items": [{"item_code": d.item_code, "qty": d.qty, "uom": d.uom, "conversion_factor": d.conversion_factor, "rate": 1000,
-			"warehouse": w.kho, "schedule_date": add_days(today(), 1), "material_request": mr.name, "material_request_item": d.name}
+			"warehouse": w.kho, "schedule_date": add_days(today(), 1), **({"material_request": mr.name, "material_request_item": d.name} if noi else {})}
 			for d in mr.items]}))
-	if ghi_so:
-		po.submit()
+	po.submit()
 	return po
 
 
-def _dung():
+def _dung(noi=True):
 	from vagabond.khung.kiem_that.gram_bom_252 import _kho_rieng
 
 	w = frappe._dict(ct=cong_ty())
@@ -48,7 +51,7 @@ def _dung():
 		"supplier_group": frappe.db.get_value("Supplier Group", {"is_group": 0}, "name"), "supplier_type": "Company"})).name
 	w.a, w.b = _mon_thu("KT1042-A-" + nen.chu_thu()), _mon_thu("KT1042-B-" + nen.chu_thu())
 	w.mr = _xin(w, [(w.a, 10), (w.b, 5)])
-	w.po = _don(w, w.mr)
+	w.po = _don(w, w.mr, noi=noi)
 	return w
 
 
@@ -109,6 +112,30 @@ def _khong_mua_lai():
 	kq = don_mua_cho.huy_phan_chua_giao(w.po.name, "Dọn đơn cũ giả")
 	la("đơn đã đóng", frappe.db.get_value("Purchase Order", w.po.name, "status"), "Closed")
 	la("không phiếu xin, Gom không có gì", (kq.get("phieu"), _phieu_moi(w), _cho(w)), (None, [], []))
+
+
+@ca("v1042 thật: đơn mua lập tay không nối phiếu xin, mua lại phần thiếu thì phiếu cũ không hiện lại cùng phiếu mới")
+def _don_tay():
+	w = _dung(noi=False)
+	la("đơn tay đã lo đủ thì Gom không còn", _cho(w), [])
+	_nhan(w).submit()
+	kq = don_mua_cho.huy_phan_chua_giao(w.po.name, "NCC giả hết hàng", 1)
+	la("đơn nhớ phiếu mua lại", frappe.db.get_value("Purchase Order", w.po.name, don_mua_cho.O_MUA_LAI), kq["phieu"])
+	la("Gom chỉ hiện phần thiếu, một lần", _cho(w), sorted([(w.a, 6.0), (w.b, 5.0)]))
+
+
+@ca("v1042 thật: đơn mua lập tay, chọn không mua lại thì phiếu xin cũ không tự hiện lại ở Gom; mở lại rồi kho đóng thì hiện")
+def _don_tay_khong():
+	from vagabond import nhan_hang
+
+	w = _dung(noi=False)
+	don_mua_cho.huy_phan_chua_giao(w.po.name, "NCC giả hết hàng")
+	doc = lambda: frappe.db.get_value("Purchase Order", w.po.name, don_mua_cho.O_MUA_LAI) or ""
+	la("nhớ lựa chọn, Gom không hiện", (doc(), _phieu_moi(w), _cho(w)), (don_mua_cho.KHONG_MUA_LAI, [], []))
+	# Mở lại trên Desk: lệnh của ERPNext, không qua hàm của app.
+	frappe.get_doc("Purchase Order", w.po.name).update_status("Submitted")
+	nhan_hang.dong_phan_con_lai(w.po.name, "Kho giả đóng")
+	la("kho đóng thì phiếu xin cũ hiện lại để Thu mua quyết", (doc(), _cho(w)), ("", sorted([(w.a, 10.0), (w.b, 5.0)])))
 
 
 @ca("v1042 thật: món đã ngừng mua thì báo rõ, đơn giữ nguyên, không sinh phiếu xin")
