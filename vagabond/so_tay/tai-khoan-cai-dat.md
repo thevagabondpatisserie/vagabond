@@ -1387,7 +1387,7 @@ Từ khoá: sức khoẻ hệ thống, sự cố, máy kiểm, tác vụ nền, 
 |---|---|---|
 | Giám đốc, AP Giám đốc | Hôm nay của giám đốc, phần Sức khoẻ hệ thống | Đã xem các sự cố mới |
 
-Máy tự kiểm mỗi 15 phút cả khi không ai mở app: việc tự động theo lịch có chạy đúng giờ không, lỗi nào lặp nhiều lần, trần chi AI, bản sao lưu. Chỉ đọc, không tự sửa hay tự phục hồi gì, không gửi tin.
+Máy tự kiểm mỗi 15 phút: việc tự động có chạy đúng giờ không, lỗi nào lặp, trần chi AI, bản sao lưu. Chỉ đọc, không tự sửa, không gửi tin.
 
 **Các bước**
 1. Mở Hôm nay của giám đốc, phần Sức khoẻ hệ thống nằm dưới Anh cần quyết.
@@ -1406,7 +1406,7 @@ Máy tự kiểm mỗi 15 phút cả khi không ai mở app: việc tự động
 - Hết lỗi thì sự cố tự đóng; lỗi quay lại thì mở lại đúng sự cố cũ, ghi số lần tái phát.
 - Dòng "mục máy chưa tự kiểm (không phải lỗi)" là việc chưa có phép kiểm tự động, không có nghĩa là đang hỏng.
 - Mức nặng theo lượt kiểm gần nhất: nhẹ đi thì tự hạ. Lỗi ghi "chưa rõ nguyên nhân" là việc của kỹ thuật.
-- Từ v994 có thêm nguồn Tồn bánh tươi để lâu trong kho: bánh lạnh, bánh nướng, bánh ổ sinh nhật, bánh sỉ còn tồn mà 7 ngày không nhập xuất là tồn ảo. Kế toán kiểm kê kho đó, đưa dòng không còn thật về 0 bằng phiếu Kiểm kê.
+- Tồn bánh tươi để lâu trong kho: bánh còn tồn mà 7 ngày không nhập xuất là tồn ảo. Kế toán đưa dòng không còn thật về 0 bằng phiếu Kiểm kê.
 
 ## Trần chi AI mỗi ngày
 Từ khoá: chi phí AI, trần chi, USD, Anthropic, hết tiền AI, tạm dừng AI, đã dùng AI bao nhiêu
