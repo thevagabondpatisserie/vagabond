@@ -172,3 +172,36 @@ def _khoi_ho_so():
 	console.log(JSON.stringify([dem(a), a.indexOf('data-bgmthem')<a.indexOf('/t0'), a.indexOf('Xem thêm 17 tệp')>0, dem(b), b.indexOf('Xem thêm')<0, c.indexOf('data-bgmthem')<0]));"""
 	r = subprocess.run(["node", "-e", chay], capture_output=True, text=True, timeout=30)
 	la("20 tệp, 3 tệp, đơn huỷ", json.loads(r.stdout or "[]"), [3, True, True, 3, True, True])
+
+
+@ca("v1056 mở lại bản soạn dở có nhiều món: từng ô số lượng, đơn giá hiện đúng số của mình; bản nháp chỉ giữ một nguồn số")
+def _mo_lai_ban_soan():
+	import re
+	import subprocess
+
+	js = (GOI / "public/js/bep/16-mua-hang.js").read_text(encoding="utf-8")
+	sd = (GOI / "public/js/bep/48-ban-soan-do.js").read_text(encoding="utf-8")
+
+	def ham(ma, ten):
+		tu = ma[ma.index("function %s(" % ten):]
+		return tu[:tu.index("\n}\n") + 3]
+
+	khoa = sd[sd.index("function sdKieu("):sd.index("function sdPhat(")]
+	chay = "var h=function(x){return String(x)},slChuoi=h,BGM_O='',bgmChip=function(){return ''},SD_BO_KIEU={};" + ham(js, "bgmMonHtml") + khoa + ham(sd, "sdApO") + """
+	var man=function(ds){
+		var o=(ds.map(bgmMonHtml).join('').match(/<input[^>]*>/g)||[]).map(function(t){
+			var a=[],r=/([\\w-]+)="([^"]*)"/g,m,e={};
+			while((m=r.exec(t))) a.push({name:m[1],value:m[2]});
+			e.attributes=a; e.getAttribute=function(n){var x=a.filter(function(y){return y.name===n})[0];return x?x.value:null};
+			e.type='text'; e.value=e.getAttribute('value'); return e;
+		});
+		return {o:o,querySelectorAll:function(){return o}};
+	};
+	var ds=[{ma:'A',ten:'a',viet:'a',sl:2,gia:5000},{ma:'B',ten:'b',viet:'b',sl:3,gia:7000}];
+	var cu=man(ds), moi=man(ds);
+	sdApO(moi, sdDocO(cu), 0);
+	console.log(JSON.stringify([sdCacO(cu).length, moi.o.map(function(e){return e.value})]));"""
+	r = subprocess.run(["node", "-e", chay], capture_output=True, text=True, timeout=30)
+	la("mở lại đúng số từng ô", json.loads(r.stdout or "[%s]" % json.dumps(r.stderr[:300])), [4, ["2", "5000", "3", "7000"]])
+	khai = re.search(r"sdKhai\('don_bao_gia'.*?\n\}\);", sd, re.S).group(0)
+	dung("bản soạn đơn từ báo giá không chụp thêm ô nhập", "khongO: 1" in khai)

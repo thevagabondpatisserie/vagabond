@@ -128,7 +128,8 @@ function sdKhoaO(el) {
   if (nm) return 'n:' + nm + (ty === 'radio' ? '=' + el.value : '');
   var tt = el.attributes || [];
   for (var i = 0; i < tt.length; i++) {
-    if (tt[i] && String(tt[i].name).indexOf('data-') === 0) return '@' + tt[i].name + '=' + tt[i].value;
+    /* data-sl chỉ là kiểu gõ số, mọi ô giống nhau: lấy làm khoá thì các ô đè số lên nhau (v1056). */
+    if (tt[i] && String(tt[i].name).indexOf('data-') === 0 && tt[i].name !== 'data-sl') return '@' + tt[i].name + '=' + tt[i].value;
   }
   return '';
 }
@@ -596,7 +597,7 @@ sdKhai('bao_gia', 'scrBgSua', {
   tieuDe: sdTieuDe('#bgf_ten', '#bgf_ten_khach', 'ten', 'ten_khach'), luu: ['vagabond.bao_gia.luu']
 });
 sdKhai('don_bao_gia', 'scrDonBaoGia', {
-  ten: 'Đơn mua từ báo giá', lay: function () { return BGM && BGM.d ? { ma: BGM.ma, tep: BGM.tep, tt: BGM.tt, d: BGM.d } : null; },
+  ten: 'Đơn mua từ báo giá', khongO: 1, lay: function () { return BGM && BGM.d ? { ma: BGM.ma, tep: BGM.tep, tt: BGM.tt, d: BGM.d } : null; },
   dat: function (v) { BGM = v; }, ma: function () { return (BGM && BGM.ma) || ''; },
   tieuDe: function (v) { return v && v.d ? (v.d.ten_ncc || v.d.ncc_viet || '') + ' · ' + v.d.mon.length + ' món' : ''; },
   luu: ['vagabond.bao_gia_mua.luu']
