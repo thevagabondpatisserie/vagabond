@@ -32,7 +32,9 @@ var tl = {
 P.focus = function () { mo++; tl.activeElement = this; };
 var ctx = { document: tl, vgbDangCho: function (s) { return s.indexOf('⏳') >= 0; } };
 vm.createContext(ctx);
-vm.runInContext(S.slice(tu, den), ctx);
+var cuon = S.indexOf('function vgbTheoDoiCuon('), het = S.indexOf('\nfunction vgbTraCuon(', cuon);
+if (cuon < 0 || het < 0) throw new Error('Không thấy vgbTheoDoiCuon');
+vm.runInContext('var VGB_DANG_TRA = 0, VGB_CUON = 0;\n' + S.slice(cuon, het) + S.slice(tu, den), ctx);
 
 function man(chu, dong, them) {
   return '<div class="vh"><b>Kho</b></div><div class="vb" id="vgbBody"><p>Chip</p><div class="srch"><span>Kính</span><input id="q" value="' + chu + '"></div>' +
@@ -70,6 +72,14 @@ go(o, 'x'); kq.manKhac = [ctx.vgbVeGiuO(g, '<div id="vgbBody"><input id="khac"><
 /* Khung quanh ô đổi hẳn: thay ô nhưng giữ chữ và con trỏ. */
 g = dung(man('', '')); o = g.querySelector('#q'); go(o, 'whip'); mo = 0;
 kq.doiKhung = [ctx.vgbVeGiuO(g, '<div id="vgbBody"><input id="q" value="w"></div>'), g.querySelector('#q').value, mo];
+
+/* Codex #1020: gõ tìm, màn vẽ lại hai lần rồi cuộn: vị trí cuộn vẫn được ghi, và chỉ một lượt nghe. */
+g = dung(man('', '')); var tb = g.querySelector('#vgbBody'); ctx.vgbTheoDoiCuon(tb);
+function cuonToi(v) { tb.scrollTop = v; tb.dispatchEvent(DG.suKien('scroll', {}, tb)); return ctx.VGB_CUON; }
+kq.cuon = [cuonToi(100)];
+o = g.querySelector('#q');
+for (var lanVe = 0; lanVe < 2; lanVe++) { go(o, 'w' + lanVe); ctx.vgbVeGiuO(g, man('', '')); ctx.vgbTheoDoiCuon(g.querySelector('#vgbBody')); }
+kq.cuon.push(g.querySelector('#vgbBody') === tb, cuonToi(250), (tb._nghe.scroll || []).length);
 
 /* Hai ô trùng khoá thì không đoán. */
 g = dung('<div><input data-k="1"><input data-k="1"></div>'); o = g.querySelectorAll('input')[0]; go(o, 'a');

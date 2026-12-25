@@ -4658,6 +4658,7 @@ function vgbGhiNghe(goc) {
 function vgbGoNghe(n) {
   (n.__vgbNghe || []).splice(0).forEach(function (x) { n.removeEventListener(x[0], x[1], x[2]); });
   VGB_NGHE.forEach(function (k) { if (n[k]) n[k] = null; });
+  n.vgbDaNghe = 0; /* lượt nghe cuộn vừa gỡ, để vgbTheoDoiCuon gắn lại (Codex #1020) */
 }
 function vgbChepThuocTinh(cu, moi, laO) {
   /* Lớp uib- do giao diện mới gắn sau khi vẽ, bản vẽ mới không có: giữ lại. */

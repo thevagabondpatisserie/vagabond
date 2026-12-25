@@ -46,6 +46,7 @@ def _giu_o():
 	la("Enter, màn nhận chữ rồi xoá ô: ô trống", k["enterXoa"], "")
 	la("sang màn khác thì vẽ mới", k["manKhac"], [False, False])
 	la("khung quanh ô đổi hẳn: giữ chữ, đặt con trỏ một lần", k["doiKhung"], [False, "whip", 1])
+	la("cuộn sau khi gõ tìm vẫn được ghi, một lượt nghe (Codex #1020)", k["cuon"], [100, True, 250, 1])
 	la("hai ô trùng khoá thì không đoán", k["trung"], False)
 	la("nhận ra khung chờ, không nhầm khung có nút", k["cho"], [True, True, False, False])
 
