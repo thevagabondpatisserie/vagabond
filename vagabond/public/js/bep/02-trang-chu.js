@@ -65,8 +65,13 @@ async function tcNapNen(can) {
      chồng nhau cùng đọc một bộ nhớ đếm nên ra cùng một số, không cần chặn. */
   vgbCapNhatSo(await tcDungHtml({}));
 }
+/* v1049: lời gọi đếm việc của ĐÚNG lần mở trang chủ này. Nạp danh mục chậm hơn lời đáp, hay vẽ lại lần hai sau
+   khi đếm nền, vẫn dùng số đó, không đếm thêm (Codex #1025). Lần mở sau mới hỏi số mới. */
+var TC_DEM_VIEC = null;
 async function scrHome() {
   var luot = ++TC_LUOT;
+  TC_DEM_VIEC = window.vgbChuongHoi ? window.vgbChuongHoi(true) : null;
+  if (TC_DEM_VIEC) TC_DEM_VIEC.catch(function () { });
   frame(APPNAME, '<div class="emp"><div class="e1">⏳</div></div>');
   await loadMasters();
   /* PR B: dựng trang chủ bằng số đếm lần trước (tcGoi trả ngay), vẽ xong mới
@@ -1897,7 +1902,7 @@ async function vgbDemVCL() {
   if (!o) return;
   try {
     /* v1049: `viec` của chuông chính là số của vagabond.viec_can_lam.dem, dùng chung một lời gọi. */
-    var kq = await vgbChuongHoi(true);
+    var kq = await (TC_DEM_VIEC || vgbChuongHoi(true));
     var n = (kq && kq.viec) || 0;
     if (!n) return;
     o.textContent = n > 99 ? '99+' : String(n);

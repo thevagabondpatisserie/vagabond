@@ -142,7 +142,7 @@ def _o_vcl_deo_so():
 	dung("con số có mã riêng để điền sau", "vgbSoVCL" in o)
 	dung("có gọi máy chủ đếm", "vgbDemVCL()" in js)
 	# v1049: số lấy chung lời gọi của chuông, hành vi thật ở thu_toc_do_1049.
-	dung("đếm qua lời gọi chung của chuông", "vgbChuongHoi(true)" in js)
+	dung("đếm qua lời gọi chung của chuông", "window.vgbChuongHoi(true)" in js)
 
 
 @ca("trang chu: dem hong thi IM LANG, khong pha man")
