@@ -1568,3 +1568,6 @@ scheduler_events.setdefault("cron", {}).setdefault("20 8 * * *", []).append("vag
 
 # v1035: 17:00 một tin gộp hồ sơ thanh toán chờ giám đốc, thay cho mỗi hồ sơ một tin (anh Việt 24/12/2026).
 scheduler_events.setdefault("cron", {}).setdefault("0 17 * * *", []).append("vagabond.tin_ho_so_tt.tin_gop_giam_doc")
+
+# v1046 Bốn số lãi (Hôm nay của giám đốc): 05:10 mỗi sáng tính lại, màn chỉ đọc kết quả.
+scheduler_events.setdefault("cron", {}).setdefault("10 5 * * *", []).append("vagabond.bon_so_lai.tinh_va_luu")

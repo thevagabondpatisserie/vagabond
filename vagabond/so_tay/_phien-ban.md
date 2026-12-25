@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1046
+- Bốn số lãi trên Hôm nay của giám đốc
+- Chip trên Bốn số lãi nghĩa là gì
+- Xem food cost, prime cost và tỉ lệ hao hụt
+Mới: Hôm nay của giám đốc có Bốn số lãi: theo món, theo kênh, lương trên doanh thu, tiền đủ chi mấy tuần. Số chưa chắc ghi rõ thiếu gì. | Bốn số lãi trên Hôm nay của giám đốc
+Mới: Prime cost đã gồm lương trả qua đơn vị thuê ngoài, tính vào đúng tháng lương. Trước đây chi phí nhân viên ra 0. | Xem food cost, prime cost và tỉ lệ hao hụt
+
 ## v1045
 - Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
 Mới: Huỷ phần chưa giao của đơn mua thì chọn luôn được Mua lại phần thiếu, món vào ngay Gom yêu cầu mua, khỏi lập phiếu xin mới. | Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
