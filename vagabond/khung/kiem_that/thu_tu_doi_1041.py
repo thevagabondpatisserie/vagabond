@@ -22,13 +22,15 @@ def _chan(nhan, ham, chu):
 
 def _lap():
 	ma = dc.tao(json.dumps({"loai_nghiep_vu": dc.NV_CHI_PHI, "ngay_can_tt": today(), "hinh_thuc": dc.HT_NHAN_VIEN, "phuong_thuc": "Tiền mặt",
-		"cac_khoan": [{"noi_dung": "Mua giả 1041", "so_tien": 120000, "phan_loai": "Chi phí quản lý doanh nghiệp", "tep": [_tep("1041 " + frappe.generate_hash(length=6))]}]}))["ma"]
+		"cac_khoan": [{"noi_dung": "Mua giả 1041", "so_tien": 120000, "phan_loai": "Chi phí quản lý doanh nghiệp",
+			"loai_chung_tu": "Bảng kê không hoá đơn", "tep": [_tep("1041 " + frappe.generate_hash(length=6))]}]}))["ma"]
 	_DA_TAO.append((dc.DT, ma))
 	return ma
 
 
 def _doc(ma, *o):
-	return frappe.db.get_value(dc.DT, ma, list(o))
+	r = frappe.db.get_value(dc.DT, ma, list(o), as_dict=True)
+	return tuple(r[k] for k in o)
 
 
 @ca("v1042 người lập gọi thẳng API: không tự duyệt, không đổi số tiền sau khi gửi; gửi, trả lại, sửa, gửi lại vẫn chạy")
