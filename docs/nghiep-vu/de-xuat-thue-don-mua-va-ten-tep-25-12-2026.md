@@ -21,7 +21,8 @@ Ngày 25/12/2026. Tài liệu bàn, chưa có mã. Tên, mã, số trong tài li
 - A1. Một hàm máy chủ `thue_hien(doc)` trả về nhãn thuế suất, tiền thuế, trạng thái. Danh sách, chi tiết, bản in, bước soạn từ báo giá cùng đọc hàm này.
 - A2. Các lựa chọn: `10%`, `8%`, `5%`, `0%`, `Không chịu thuế (KCT)`. KCT và 0% là hai lựa chọn riêng, tiền thuế đều là 0 đ.
 - A3. Lựa chọn thuế lưu ở ô riêng `vgb_thue_chon` trên đơn mua: `chua-chon`, `10`, `8`, `5`, `0`, `kct`, `nhieu`. Không suy ra lựa chọn từ số tiền thuế hay từ mẫu đang gắn. `chua-chon` tô vàng, không chặn lưu nháp.
-- A3b. Đơn MỚI không có mẫu thì `AccountsController.set_taxes()` tự gắn mẫu mặc định 8%. Đơn soạn từ báo giá ở trạng thái `chua-chon` phải chặn bước này (lớp mở rộng của Purchase Order bỏ qua `set_taxes` khi ô là `chua-chon`), rồi ca bench lưu, đọc lại, lưu lần hai.
+- A3b. Nguyên tắc chung: ô lựa chọn thuế thắng MỌI đường tự điền của ERPNext. Có ba đường: `set_taxes()` gắn mẫu 8% mặc định, `append_taxes_from_item_tax_template()` thêm thuế từ mẫu món, `validate_item_tax_template()` thay mẫu của dòng bằng mẫu khai trên món. Lớp mở rộng của Purchase Order dựng mẫu, bảng thuế và thuế từng dòng chỉ từ `vgb_thue_chon` và từ ô `vgb_thue_dong` trên từng món, chặn cả ba đường trên trước khi tính tổng. `chua-chon` thì không có dòng thuế nào và không mẫu nào trên dòng.
+- A3c. Ca bench bắt buộc, với món khai sẵn mẫu 8%: chưa chọn; KCT cả đơn; một dòng KCT cạnh một dòng 8%; mỗi ca lưu, đọc lại, lưu lần hai, xác nhận, số không đổi. Đơn cũ không có ô lựa chọn thì chạy như hiện nay.
 - A4. Báo giá không ghi thuế thì để `chua-chon`. Nhà cung cấp là cá nhân hoặc có đánh dấu không chịu thuế thì gợi ý KCT, người dùng xác nhận.
 - A5. Một nơi quyết định chế độ, máy chủ ép lại mỗi lần lưu:
   - một thuế suất, kể cả 0% và KCT: gắn mẫu đầu phiếu, bật `vgb_thue_theo_mau`, thuế riêng của món bị bỏ;
