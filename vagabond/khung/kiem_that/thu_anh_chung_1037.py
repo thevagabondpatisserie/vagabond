@@ -11,11 +11,12 @@ from frappe.utils import today
 from vagabond import de_nghi_chi as dc
 from vagabond import tep_dinh_kem as td
 from vagabond.khung.kiem_that.nen import _DA_TAO, ca, dung, khong_nem, la
+from vagabond.khung.kiem_that.thu_doi_soat_vendor_579 import _pdf_hop_le
 
 
 def _anh():
 	"""Tải cùng một nội dung qua cửa của app, mỗi lần gọi là một dòng File mới."""
-	nd = b"%PDF-1.4 bien nhan gia 1037 " + frappe.local.site.encode()
+	nd = _pdf_hop_le("bien nhan gia 1037 " + frappe.local.site)   # Frappe mở thử mọi PDF trước khi cất
 	r = td.nap_tam(ten="bien-nhan-gia-1037.pdf", noi_dung=base64.b64encode(nd).decode(), phien="kt1037")
 	for ten in frappe.get_all("File", filters={"file_url": r["url"]}, pluck="name"):
 		if ("File", ten) not in _DA_TAO:
