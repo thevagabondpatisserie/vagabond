@@ -14,9 +14,8 @@ from vagabond import bon_so_lai_thuan as T
 from vagabond import hang_tang
 from vagabond import tai_chinh as tc
 from vagabond.khung.kiem_that import nen
-from vagabond.khung.kiem_that.nen import ca, cong_ty, dung, khong_nem, la
-from vagabond.khung.kiem_that.thu_hach_toan_kho_542 import _hoa_don, _nen
-from vagabond.khung.kiem_that.thu_grab_lai_829 import _giu
+from vagabond.khung.kiem_that.nen import ca, cong_ty, khong_nem, la
+from vagabond.khung.kiem_that.thu_hach_toan_kho_542 import _hoa_don, _nen, _sach
 from vagabond.khung.kiem_that.thu_ho_so_tt_v445 import _mon_dich_vu
 from vagabond.khung.kiem_that.thu_ma_cap_so import _mon_thu
 from vagabond.khung.kiem_that.thu_tai_chinh_626 import _but_toan, _tk
@@ -35,7 +34,7 @@ def _bom(ma, nl, gia_nl, sl):
 
 
 @ca("v1039 lãi theo món: dòng bán đọc tiền trước thuế khớp Có 511 trên sổ cái, giá vốn đọc công thức thật; tạm tính, huỷ, hàng tặng không tính")
-@_giu
+@_sach
 def _mon():
 	ct, *_ = _nen("KT1039-")
 	tag = nen.chu_thu(6).upper()
@@ -112,19 +111,22 @@ def _thau_chi():
 	hom = getdate(today())
 	tc_, vay = _tk(cty, "11213", "Asset", "Bank"), _tk(cty, "3411", "Liability")
 	chinh, cp = _tk(cty, "1121", "Asset", "Bank"), _tk(cty, "6427", "Expense")
-	# Sổ bench có thể đang dư Nợ 11213 (tiền còn): kéo về một nền đang nợ để phép max(0) không che.
-	if not _but_toan(cty, cp, tc_, 900000000, "nền thấu chi"):
-		return
-	doc = lambda: (B.no_thau_chi(), B.chi_thau_chi_ngoai_sao_ke(hom, hom, []))
-	dung("nền đang nợ", doc()[0] > 0)
+	doc = lambda: (B.no_rong_thau_chi(), B.chi_thau_chi_ngoai_sao_ke(hom, hom, []))
+	dau = doc()[0]
 	for nhan, no, co, tien, d_no, d_chi in (
 			("chi nhà cung cấp từ thấu chi", cp, tc_, 5000000, 5000000.0, 5000000.0),
 			("cuối kỳ chuyển phần âm sang 3411", tc_, vay, 3000000, 0.0, 0.0),
 			("đầu kỳ chuyển ngược về 11213", vay, tc_, 3000000, 0.0, 0.0),
 			("trả nợ từ tài khoản chính", tc_, chinh, 2000000, -2000000.0, 0.0),
+			("nộp dư vào tài khoản thấu chi", tc_, chinh, 9000000, -9000000.0, 0.0),
 			("vay khác giải ngân vào tài khoản chính", chinh, vay, 7000000, 0.0, 0.0)):
 		a = doc()
 		if not _but_toan(cty, no, co, tien, nhan):
 			return
 		b = doc()
 		la(nhan + ": nợ, chi đổi", (round(b[0] - a[0], 2), round(b[1] - a[1], 2)), (d_no, d_chi))
+	la("trả hết 5 triệu nợ và nộp dư 6 triệu: số ra là tiền còn, không bị chặn ở 0", round(doc()[0] - dau, 2), -6000000.0)
+
+
+# Cách ly Cài đặt (#793, Codex #1014): mọi ca của tệp đọc, ghi hai Cài đặt giả, bản thật không bị chạm.
+nen.cai_dat_rieng_cho_tep(__name__, "Vagabond Settings", "Stock Settings")

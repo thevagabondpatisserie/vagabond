@@ -86,15 +86,15 @@ def luong_ba_thang(hom=None):
 	return ra
 
 
-def no_thau_chi():
-	"""Đang nợ thấu chi bao nhiêu, theo sổ cái. Cuối kỳ Kế toán chuyển phần âm của 11213 sang 3411,
+def no_rong_thau_chi():
+	"""Đang nợ thấu chi bao nhiêu, theo sổ cái. Số âm là đã trả hết nợ và tài khoản còn tiền. Cuối kỳ Kế toán chuyển phần âm của 11213 sang 3411,
 	nên cộng cả dòng 3411 nằm chung chứng từ với 11213; vay khác trên 3411 không dính vào."""
 	r = frappe.db.sql("""select coalesce(sum(g.credit-g.debit),0) from `tabGL Entry` g join `tabAccount` a on a.name=g.account
 		where g.is_cancelled=0 and (a.account_number like %(tc)s or (a.account_number like %(vay)s and exists (
 			select 1 from `tabGL Entry` x join `tabAccount` b on b.name=x.account
 			where x.is_cancelled=0 and x.voucher_type=g.voucher_type and x.voucher_no=g.voucher_no and b.account_number like %(tc)s)))""",
 		{"tc": TK_THAU_CHI + "%", "vay": TK_VAY + "%"})
-	return max(0.0, flt(r[0][0]))
+	return flt(r[0][0])
 
 
 def _tk_thau_chi():
@@ -124,11 +124,15 @@ def chi_thau_chi_ngoai_sao_ke(tu, den, tk):
 def tien_du_chi(tu, den):
 	from vagabond import tai_chinh as tc
 	tk = _tk_thau_chi()
-	# Tài khoản thấu chi để riêng: số dư của nó là nợ, cộng vào tiền là trừ nợ hai lần.
+	# Tài khoản thấu chi để riêng, đọc theo sổ cái: đang nợ thì vào nợ, trả hết còn dư thì vào tiền.
+	# Cộng thẳng số dư sao kê của nó vào tiền là trừ nợ hai lần.
 	dong = [d for d in tc._tinh_tien()["dong"] if d.get("bank_account") not in tk]
 	t = tc.tong_tien(dong)
-	return {"tien": t["tong"] if any(d.get("so_du") is not None for d in dong) else None,
-		"chua_chot": t["chua_chot"], "loi": t["loi"], "no": no_thau_chi(), "so_ngay": T.SO_NGAY,
+	rong = no_rong_thau_chi()
+	tien = t["tong"] if any(d.get("so_du") is not None for d in dong) else None
+	if rong < 0:
+		tien = flt(tien) - rong
+	return {"tien": tien, "chua_chot": t["chua_chot"], "loi": t["loi"], "no": max(0.0, rong), "so_ngay": T.SO_NGAY,
 		"chi": flt(tc.dong_tien_khoang(tu, den)["ra"]) + chi_thau_chi_ngoai_sao_ke(tu, den, tk)}
 
 

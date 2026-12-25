@@ -73,6 +73,20 @@ def _kenh():
 	la("tên kênh cũ có đuôi điểm bán", [T.ten_kenh(n) for n in ("Tại chỗ - Mẫu", "Mang về", "", None, "Khách sỉ")], ["Tại quầy", "Tại quầy", "Kênh khác", "Kênh khác", "Khách sỉ"])
 
 
+@ca("v1039 lãi theo kênh (Codex #1014): kênh mới có ít giá vốn thì nêu tên, không xếp chung với kênh đủ; kênh đủ một phần thì ghi rõ phủ bao nhiêu")
+def _kenh_phu():
+	gia = {"A": 10.0}
+	dong = [_d("A", 1, 100), _d("X", 1, 9900), _d("A", 10, 1000, "Pancake"), _d("A", 85, 8500, "Khách sỉ"), _d("X", 1, 1500, "Khách sỉ"),
+		_d("X", 1, 5000, "GrabFood")]
+	x = T.the_kenh(dong, gia, {"GrabFood": {"phi": 200, "qc": 0, "khach_tra": 5000, "he_so_thue": 1}})
+	la("chỉ vẽ kênh đủ giá vốn", x["thanh"], [["Khách sỉ", 90.0, "90,0%"], ["Đơn online", 90.0, "90,0%"]])
+	dung("nêu kênh thiếu, kể cả kênh chưa có món nào có giá vốn", "Chưa đủ giá vốn nên chưa so: GrabFood, Tại quầy." in x["ghi"])
+	dung("kênh đủ một phần ghi độ phủ", "Mới có một phần giá vốn: Khách sỉ 85%." in x["ghi"])
+	y = T.the_kenh(dong[:2], gia, {})
+	la("không kênh nào đủ: không ra số", (y["chip"], y["thanh"], "Tại quầy" in y["ghi"]), ("Chưa có số", [], True))
+	la("đủ 90% thì không nhắc", "một phần" in T.the_kenh([_d("A", 9, 900), _d("X", 1, 100)], gia, {})["ghi"], False)
+
+
 @ca("v1039 kỳ lương trên hoá đơn: đọc T11/2099, tháng 11 năm 2099; không ghi thì là tháng liền trước, kể cả tháng 1 lùi về tháng 12")
 def _ky():
 	for chu, ngay, mong in (("Phí nhân sự T11/2099", "2099-12-08", "2099-11"), ("lương tháng 9 năm 2099", "2099-12-08", "2099-09"),
@@ -178,13 +192,20 @@ def _hong():
 
 @ca("v1039 tài khoản thấu chi để riêng: số dư âm của nó không cộng vào tiền rồi trừ nợ thêm lần nữa")
 def _thau_chi():
-	dong = [{"bank_account": "TK CHINH", "loai": tc.LOAI_NH, "so_du": 900.0}, {"bank_account": "TK THAU CHI", "loai": tc.LOAI_NH, "so_du": -500.0},
-		{"loai": tc.LOAI_TM, "so_du": None}]
+	chinh = {"bank_account": "TK CHINH", "loai": tc.LOAI_NH, "so_du": 900.0}
+	dong = [chinh, {"bank_account": "TK THAU CHI", "loai": tc.LOAI_NH, "so_du": -500.0}, {"loai": tc.LOAI_TM, "so_du": None}]
+	la("tiền, nợ, chi, chưa chốt", _tien_khi(dong, 500.0), (900.0, 500.0, 140.0, 1))
+	la("đã trả hết nợ và còn dư (Codex #1014): phần dư là tiền, không mất", _tien_khi(dong, -300.0), (1200.0, 0.0, 140.0, 1))
+	la("chỉ còn tiền ở tài khoản thấu chi", _tien_khi(dong[1:], -300.0)[0], 300.0)
+	la("chưa có số dư nào, đang nợ: vẫn là chưa có số", _tien_khi(dong[1:], 500.0)[0], None)
+
+
+def _tien_khi(dong, no_rong):
 	with um.patch.object(tc, "_tinh_tien", lambda: {"dong": dong}), um.patch.object(tc, "dong_tien_khoang", lambda a, b: {"ra": 100.0}), \
-			um.patch.object(B, "_tk_thau_chi", lambda: ["TK THAU CHI"]), um.patch.object(B, "no_thau_chi", lambda: 500.0), \
+			um.patch.object(B, "_tk_thau_chi", lambda: ["TK THAU CHI"]), um.patch.object(B, "no_rong_thau_chi", lambda: no_rong, create=True), \
 			um.patch.object(B, "chi_thau_chi_ngoai_sao_ke", lambda a, b, tk: 40.0):
 		x = B.tien_du_chi(1, 2)
-	la("tiền, nợ, chi, chưa chốt", (x["tien"], x["no"], x["chi"], x["chua_chot"]), (900.0, 500.0, 140.0, 1))
+	return x["tien"], x["no"], x["chi"], x["chua_chot"]
 
 
 @ca("v1039 không chữ nào có dấu gạch dài, chip không quá 16 ký tự, mỗi số mở đúng một màn đã có")

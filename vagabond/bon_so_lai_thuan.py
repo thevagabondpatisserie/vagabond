@@ -178,10 +178,14 @@ def the_kenh(dong, gia, phi):
 	for d in dong:
 		theo.setdefault(ten_kenh(d.get("nguon")), []).append(d)
 	tong = sum(_f(d.get("tien")) for d in dong)
-	thanh, chua_phi = [], []
+	thanh, chua_phi, thieu_gia, mot_phan = [], [], [], []
 	for k, ds in theo.items():
 		c = cong(ds, gia)
-		if k == KHAC or c["lai"] is None or tong <= 0 or c["doanh_thu"] / tong * 100 < KENH_NHO:
+		if k == KHAC or tong <= 0 or c["doanh_thu"] / tong * 100 < KENH_NHO:
+			continue
+		# Lãi chỉ tính trên phần đã có giá vốn: phủ ít thì con số không đại diện cho kênh, không so được.
+		if c["lai"] is None or c["do_phu"] < PHU_TAM:
+			thieu_gia.append(k)
 			continue
 		lai = c["lai"]
 		if k in SAN:
@@ -190,9 +194,15 @@ def the_kenh(dong, gia, phi):
 				chua_phi.append(k)
 				continue
 			lai -= p
+		if c["do_phu"] < PHU_TOT:
+			mot_phan.append("%s %d%%" % (k, int(c["do_phu"])))
 		thanh.append((lai, k))
 	thanh.sort(key=lambda x: (-x[0], x[1]))
 	ghi = "Đã trừ nguyên liệu, phí sàn, quảng cáo trên sàn. Chưa trừ phí giao, phí thẻ, quảng cáo Meta."
+	if thieu_gia:
+		ghi += " Chưa đủ giá vốn nên chưa so: %s." % ", ".join(sorted(thieu_gia))
+	if mot_phan:
+		ghi += " Mới có một phần giá vốn: %s." % ", ".join(sorted(mot_phan))
 	if chua_phi:
 		ghi += " Chưa có báo cáo phí nên chưa tính: %s." % ", ".join(sorted(chua_phi))
 	if not thanh:
