@@ -63,8 +63,9 @@ def _mon():
 	la("ngoài khoảng ngày thì không", len(B.dong_ban(add_days(tu, 1), add_days(tu, 5), chi_hd=[hd.name])), 0)
 	# Phí sàn trên doctype thật: đưa tờ của ca về một ngày xa để không dính số khác trên site.
 	frappe.db.set_value("Sales Invoice", hd.name, {"custom_nguon": "GrabFood", "posting_date": "2001-03-01"}, update_modified=False)
-	bc = frappe.get_doc({"doctype": grab_lai.DT, "ngay": "2001-03-01", "kenh": "GrabFood", "merchant": "5-KT1039" + tag,
+	bc = frappe.get_doc({"doctype": grab_lai.DT, "ngay": "2001-03-01", "kenh": "GrabFood", "merchant": "5-KT1039" + tag, "khoa": "KT1039-" + tag,
 		"trang_thai": grab_lai_thuan.TT_CHUA, "doanh_thu": 226000, "giam_gia": 10000, "phi_san": 43200, "qc_cp": 5000, "qc_cp_thue": 400})
+	bc.flags.vgb_grab_lai = True  # bảng chỉ nhận số do máy ghi, như grab_lai.quet
 	bc.insert(ignore_permissions=True)
 	nen._DA_TAO.append((bc.doctype, bc.name))
 	doc = lambda: {k: round(v, 4) for k, v in (B.phi_san("2001-03-01", "2001-03-28").get("GrabFood") or {}).items()}
