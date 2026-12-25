@@ -53,7 +53,9 @@ const {bamChip} = require('./chip_gon.cjs');
             throw new Error('Chip nhiều trạng thái sai số hồ sơ/tổng tiền');
         }
         for (const [tu, ids] of [[f.tu_khoa, f.ten], [f.tim_ma, [f.tim_ma]]]) {
-          const cu = await p.locator('#hsTimO').elementHandle();
+          /* v1044: ô đang gõ được giữ nguyên khi màn vẽ lại, nên dấu hiệu vẽ xong là dòng hồ sơ cũ rời trang. */
+          const oGo = await p.locator('#hsTimO').elementHandle();
+          const cu = await p.locator('[data-hs]').first().elementHandle();
           const doi = p.waitForResponse(r => r.url().includes('/api/method/vagabond.ho_so_tt.danh_sach'))
             .then(r => ({r}), e => ({e}));
           const dau = performance.now();
@@ -72,6 +74,8 @@ const {bamChip} = require('./chip_gon.cjs');
             throw new Error('API sai người tạo hoặc tên hiển thị');
           await p.waitForFunction(o => !o.isConnected, cu);
           await cu.dispose();
+          if (!await oGo.evaluate(o => o.isConnected && document.activeElement === o)) throw new Error('Ô tìm bị thay khi vẽ lại');
+          await oGo.dispose();
           await p.waitForFunction(n => document.querySelectorAll('[data-hs]').length === n, ids.length);
           const ds = await p.locator('[data-hs]').evaluateAll(rows => rows.map(r => r.getAttribute('data-hs')).sort());
           if (JSON.stringify(ds) !== JSON.stringify([...ids].sort()) || loi.length) throw new Error('DOM sai tập hoặc có lỗi');
