@@ -18,7 +18,7 @@ KIN = ("so_cccd", "ma_so_thue", "ngan_hang", "so_tai_khoan", "chu_tai_khoan")
 
 # Cột (số thứ tự từ 1) -> ô của người. Có ca kiểm đối chiếu với chữ tiêu đề trong mẫu.
 COT_LUONG = {2: "ma", 4: "ho_ten", 5: "so_cccd", 6: "ma_so_thue", 7: "luong", 8: "tinh_trang", 9: "loai", 10: "ngay_chinh_thuc",
-	12: "cach_luong", 20: "cong", 63: "phu_cap_so"}
+	12: "cach_luong", 20: "cong", 63: "phu_cap_so", 76: "thuong"}
 COT_CHAM = {3: "ma", 4: "ho_ten", 5: "chuc_vu", 6: "bo_phan", 8: "dia_diem", 9: "tinh_trang", 10: "loai", 42: "cong", 46: "phep_thang",
 	59: "ngay_vao", 60: "ngay_nghi", 62: "cach_luong", 63: "phep_con", 65: "gio"}
 COT_PHEP = {2: "ma", 3: "ho_ten", 4: "chuc_vu", 5: "ngay_sinh", 6: "email", 7: "ngay_vao", 8: "ngay_nghi", 11: "phep_nam", 17: "phep_con"}

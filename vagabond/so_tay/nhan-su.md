@@ -1483,6 +1483,7 @@ Từ khoá: khoá kỳ tự động, ngày 2, gửi Phòng Nhân sự, tệp tí
 
 **Lưu ý**
 - Tệp theo đúng các trang của bảng lương Phòng Nhân sự (lương, chấm công, phép, nghỉ việc, thay đổi), thuế và bảo hiểm để Phòng Nhân sự tính. Khoá kỳ là chụp lại số lúc đó, tải lại vẫn đúng bản đã khoá.
+- Thưởng đã được giám đốc duyệt ở Thanh toán nội bộ nằm sẵn ở cột Tiền thưởng và trang Thuong của tệp.
 - Thẻ chỉ ghi Đã gửi khi hệ thống email báo gửi xong. Lỗi thì Kế toán bấm [[Gửi lại]].
 - Tháng bắt đầu tự gửi mặc định 2027-01: tháng 12/2026 chạy thử, khoá được nhưng không tự gửi. Ngày tự khoá để 0 là tắt.
 

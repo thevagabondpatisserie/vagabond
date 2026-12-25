@@ -107,6 +107,9 @@ class He(object):
 				return [Doi(r) for r in he.nhap]
 			if dt == "Customer":
 				return [Doi(name=h.customer, customer_name="Ms.Dung") for h in he.hd]
+			if dt == "File":
+				t = he.tep.get(f.get("file_url"))
+				return [t] if t else []
 			return []
 
 		def get_value(dt, ten, fields=None, as_dict=False, **k):

@@ -908,7 +908,7 @@ def _bao_hong(m, g):
 
 
 TT_DNC = {"Nhap": "Nháp", "Cho duyet": "Chờ duyệt", "Cho giam doc": "Chờ giám đốc", "Cho ke toan": "Chờ kế toán",
-	"Hoan tat": "Hoàn tất", "Da chi": "Đã chi", "Bi tra lai": "Bị trả lại"}
+	"Hoan tat": "Hoàn tất", "Da chi": "Đã chi", "Bi tra lai": "Bị trả lại", "Vao luong": "Cộng vào lương"}
 
 
 @frappe.whitelist()

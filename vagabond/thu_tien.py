@@ -1943,8 +1943,7 @@ def soat_tep_unc_moi(unc):
 	vai = set(frappe.get_roles())
 	ra = []
 	for u in ds:
-		r = frappe.db.get_value("File", {"file_url": u},
-			["name", "owner", "file_name", "is_private", "attached_to_doctype", "attached_to_name"], as_dict=True)
+		r = tep_dinh_kem.dong_tep(u)
 		if not r:
 			frappe.throw("Không thấy tệp %s. Chọn lại ảnh chuyển khoản rồi bấm lại." % u)
 		if r.attached_to_doctype or r.attached_to_name:
