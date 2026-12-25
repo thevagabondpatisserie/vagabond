@@ -53831,8 +53831,36 @@ function bgCauThue() {
 /* Sau han 8% thi khong con moi chon 8%. */
 function bgChipVat(i, x) {
   return (bgHet8() ? [0, 10] : [0, 8, 10]).map(function (v) {
-    return posChipNut('data-vat="' + i + ':' + v + '"', 'VAT ' + v + '%', (Number(x.thue_pt) || 0) === v);
+    return bgNutDoan('data-vat="' + i + ':' + v + '"', v + '%', (Number(x.thue_pt) || 0) === v);
   }).join('');
+}
+/* Thanh chon doan: vai lua chon dung lien nhau trong mot khung, rong bang cot
+   o nhap phia tren nen ca khoi thang cot. */
+function bgNutDoan(attr, chu, bat) {
+  return '<button type="button" ' + attr + ' aria-pressed="' + (bat ? 'true' : 'false') + '" style="flex:1 1 0;min-width:0;height:auto!important;min-height:0!important;align-self:stretch;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;' +
+    'font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;background:' + (bat ? '#1c1a17' : 'transparent') + ';color:' + (bat ? '#fff' : '#374151') + '">' + chu + '</button>';
+}
+var BGDOAN = 'style="display:flex;flex-direction:row;height:44px;box-sizing:border-box;background:#fff;outline:1.5px solid #dfe3ec;outline-offset:-1.5px;border-radius:9px;overflow:hidden"';
+/* Khoi so lieu cua mot dong mon (anh Viet 25/12/2026: "lech, kho nhin, kho
+   nhap"). MOT luoi ba cot cho ca khoi: nhan luon dung ngay tren hoac ngay
+   truoc o cua no, khong o nao rot xuong hang cach xa nhan. */
+function bgLuoiDong(i, x) {
+  var tien = x.kieu_ck === 'So tien';
+  var nhan = function (id, chu) { return '<label for="dg_' + i + '_' + id + '" style="font-size:13px;line-height:1.3;color:#6b7280">' + chu + '</label>'; };
+  return '<div style="display:grid;grid-template-columns:76px minmax(0,1fr) 138px;gap:8px;align-items:center;max-width:460px;margin-top:10px">' +
+    nhan('so_luong', 'Số lượng') + nhan('dvt', 'Đơn vị') + nhan('don_gia', 'Đơn giá (đ)') +
+    bgOSo('dg_' + i + '_so_luong', x.so_luong, '100%') + bgOChu('dg_' + i + '_dvt', x.dvt, 'hộp', '100%') + bgOSo('dg_' + i + '_don_gia', x.don_gia, '100%', true) +
+    nhan('chiet_khau', 'Chiết khấu') + bgOSo('dg_' + i + '_chiet_khau', x.chiet_khau, '100%', tien) +
+    /* Kieu chiet khau cua RIENG dong nay (anh Viet 19/08/2026). */
+    '<div ' + BGDOAN + '>' + bgNutDoan('data-ckd="' + i + ':Phan tram" aria-label="Chiết khấu theo phần trăm"', '%', !tien) +
+    bgNutDoan('data-ckd="' + i + ':So tien" aria-label="Chiết khấu theo số tiền"', 'đ', tien) + '</div>' +
+    /* Muc thue cua RIENG dong (anh Viet 18/08/2026): tron duoc banh 8% voi phi
+       dich vu 10% va mon khong chiu thue. */
+    nhan('thue_pt', 'Thuế GTGT') + bgOSo('dg_' + i + '_thue_pt', x.thue_pt, '100%') +
+    '<div id="dg_' + i + '_vat" ' + BGDOAN + '>' + bgChipVat(i, x) + '</div>' +
+    '<div style="grid-column:1 / -1;display:flex;flex-direction:row;justify-content:space-between;align-items:baseline;border-top:1px solid #eef0f4;padding-top:9px">' +
+    '<span style="font-size:14px;color:#374151">Thành tiền</span>' +
+    '<b id="dg_' + i + '_tt" style="font-size:16px;white-space:nowrap">' + money(x.thanh_tien) + ' đ</b></div></div>';
 }
 /* Doi ngay thi sua TAI CHO chu khong ve lai man: tren may tinh dang go nam ma
    ve lai la mat con tro giua chung. */
@@ -54169,7 +54197,7 @@ function bgOSo(id, gt, rong, tien) {
   /* tien = true thi hien dau cham ngan nghin ngay trong o nhap. */
   var v = tien ? vgbTien(gt) : (gt == null ? '' : gt);
   return '<input id="' + id + '" inputmode="numeric"' + (tien ? ' data-tien="1"' : '') +
-    ' style="width:' + (rong || 74) + 'px;box-sizing:border-box;border:1.5px solid #dfe3ec;border-radius:9px;height:38px;padding:0 8px;font-size:14px;font-weight:600;text-align:right;font-family:inherit" value="' + h(v) + '">';
+    ' style="width:' + (typeof rong === 'string' ? rong : (rong || 74) + 'px') + ';box-sizing:border-box;border:1.5px solid #dfe3ec;border-radius:9px;height:44px;padding:0 8px;font-size:14px;font-weight:600;text-align:right;font-family:inherit" value="' + h(v) + '">';
 }
 /* Go tien toi dau cham dau cham toi do, con tro van o cuoi phan vua go. */
 function vgbTienGo(el) {
@@ -54183,7 +54211,7 @@ function vgbTienGo(el) {
   } catch (e) { }
 }
 function bgOChu(id, gt, ph, rong) {
-  return '<input id="' + id + '" placeholder="' + h(ph || '') + '" style="' + (rong ? 'width:' + rong + ';' : 'flex:1;min-width:0;') + 'box-sizing:border-box;border:1.5px solid #dfe3ec;border-radius:9px;height:38px;padding:0 10px;font-size:14px;font-family:inherit" value="' + h(gt == null ? '' : gt) + '">';
+  return '<input id="' + id + '" placeholder="' + h(ph || '') + '" style="' + (rong ? 'width:' + rong + ';' : 'flex:1;min-width:0;') + 'box-sizing:border-box;border:1.5px solid #dfe3ec;border-radius:9px;height:44px;padding:0 10px;font-size:14px;font-family:inherit" value="' + h(gt == null ? '' : gt) + '">';
 }
 
 async function scrBgSua(name) {
@@ -54250,10 +54278,10 @@ async function scrBgSua(name) {
   var chipHl = '';
   ci.chip_hieu_luc.forEach(function (n) { chipHl += posChipNut('data-hl="' + n + '"', n + ' ngày', Number(d.hieu_luc_ngay) === n); });
   html += '<div class="sec">Ngày và hiệu lực</div><div class="card" style="padding:12px 14px;display:grid;gap:9px">' +
-    '<div style="display:flex;flex-direction:row;align-items:center;gap:10px"><span style="width:110px">Ngày báo giá</span><input type="date" class="hin" id="bgf_ngay_bao_gia" value="' + h(d.ngay_bao_gia) + '" style="flex:1;margin:0"></div>' +
-    '<div style="display:flex;flex-direction:row;align-items:center;gap:10px"><span style="width:110px">Ngày giao bánh</span><input type="date" class="hin" id="bgf_ngay_giao" value="' + h(d.ngay_giao || '') + '" style="flex:1;margin:0"></div>' +
+    '<div style="display:flex;flex-direction:row;align-items:center;gap:10px"><span style="width:116px;flex:none;font-size:15px;white-space:nowrap">Ngày báo giá</span><input type="date" class="hin" id="bgf_ngay_bao_gia" value="' + h(d.ngay_bao_gia) + '" style="flex:1;margin:0"></div>' +
+    '<div style="display:flex;flex-direction:row;align-items:center;gap:10px"><span style="width:116px;flex:none;font-size:15px;white-space:nowrap">Ngày giao bánh</span><input type="date" class="hin" id="bgf_ngay_giao" value="' + h(d.ngay_giao || '') + '" style="flex:1;margin:0"></div>' +
     '<div id="bgCauThue" style="font-size:13px;line-height:1.5;color:' + (d.ngay_giao ? '#4b5563' : '#92400e') + '">' + h(bgCauThue()) + '</div>' +
-    '<div style="display:flex;flex-direction:row;align-items:center;gap:10px"><span style="width:110px">Hiệu lực</span>' + bgOSo('bgf_hieu_luc_ngay', d.hieu_luc_ngay || 30, 90) + '<span>ngày</span></div>' +
+    '<div style="display:flex;flex-direction:row;align-items:center;gap:10px"><span style="width:116px;flex:none;font-size:15px;white-space:nowrap">Hiệu lực</span>' + bgOSo('bgf_hieu_luc_ngay', d.hieu_luc_ngay || 30, 90) + '<span>ngày</span></div>' +
     kmHangChip(chipHl) + '</div>';
 
   /* ---- Cac dong: mot hang nhap thang, khong hoi tung o mot ---- */
@@ -54263,26 +54291,15 @@ async function scrBgSua(name) {
   d.dong.forEach(function (x, i) {
     var mo = !!bgMoRong[i];
     html += '<div style="border:1.5px solid #eef0f4;border-radius:13px;padding:9px;margin-bottom:8px;background:#fff">' +
-      '<div style="display:flex;align-items:flex-start;gap:9px">' +
-      '<div data-anh="' + i + '" style="cursor:pointer">' + bgAnhO(x.hinh, 46) + '</div>' +
-      '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">' +
-      '<div style="display:flex;flex-direction:row;gap:6px">' + bgOChu('dg_' + i + '_ten_mon', x.ten_mon, 'Tên sản phẩm') +
-      '<button aria-label="Xoá dòng" data-xoa="' + i + '" style="flex:none;width:38px;height:38px;border-radius:9px;border:1.5px solid #fecaca;background:#fff;color:#b3261e;font-size:16px;cursor:pointer">🗑</button></div>' +
-      (d.song_ngu ? '<div style="display:flex;flex-direction:row;gap:6px">' + bgOChu('dg_' + i + '_ten_en', x.ten_en, 'Name in English') + '</div>' : '') +
-      '<div style="display:flex;flex-direction:row;gap:6px;flex-wrap:wrap;align-items:center">' +
-      '<span style="font-size:12px;color:#8a8f9c">SL</span>' + bgOSo('dg_' + i + '_so_luong', x.so_luong, 62) +
-      bgOChu('dg_' + i + '_dvt', x.dvt, 'đvt', '62px') +
-      '<span style="font-size:12px;color:#8a8f9c">Giá</span>' + bgOSo('dg_' + i + '_don_gia', x.don_gia, 116, true) +
-      '<span style="font-size:12px;color:#8a8f9c">' + (x.kieu_ck === 'So tien' ? 'CK đ' : 'CK%') + '</span>' +
-      bgOSo('dg_' + i + '_chiet_khau', x.chiet_khau, x.kieu_ck === 'So tien' ? 88 : 52) +
-      /* Muc thue cua RIENG dong (anh Viet 18/08/2026). To tron duoc banh 8%
-         voi phi dich vu 10% va mon khong chiu thue, nen muc thue la thuoc
-         tinh cua dong chu khong phai cua to. */
-      '<span style="font-size:12px;color:#8a8f9c">VAT%</span>' + bgOSo('dg_' + i + '_thue_pt', x.thue_pt, 52) +
-      '<b id="dg_' + i + '_tt" style="margin-left:auto;font-size:14.5px;white-space:nowrap">' + money(x.thanh_tien) + ' đ</b></div>' +
-      '<div style="display:flex;flex-direction:row;gap:8px;flex-wrap:wrap;align-items:center">' +
+      '<div style="display:flex;flex-direction:row;align-items:center;gap:8px">' +
+      '<div data-anh="' + i + '" style="cursor:pointer;flex:none">' + bgAnhO(x.hinh, 44) + '</div>' +
+      bgOChu('dg_' + i + '_ten_mon', x.ten_mon, 'Tên sản phẩm') +
+      '<button aria-label="Xoá dòng" data-xoa="' + i + '" style="flex:none;width:44px;height:44px;margin:0;border-radius:9px;border:1.5px solid #fecaca;background:#fff;color:#b3261e;font-size:16px;cursor:pointer">🗑</button></div>' +
+      (d.song_ngu ? '<div style="display:flex;flex-direction:row;margin-top:8px">' + bgOChu('dg_' + i + '_ten_en', x.ten_en, 'Name in English') + '</div>' : '') +
+      bgLuoiDong(i, x) +
+      '<div style="display:flex;flex-direction:row;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px">' +
+      posChipNut('data-mo="' + i + '"', mo ? 'Thu gọn ▴' : 'Mô tả, dị ứng ▾', mo) +
       posChipNut('data-loai="' + i + '"', x.loai === 'Phí' ? 'Là khoản phí' : 'Là món bánh', x.loai === 'Phí') +
-      posChipNut('data-mo="' + i + '"', mo ? 'Thu gọn ▴' : 'Mô tả, dị ứng, kích thước ▾', mo) +
       /* Tuy bien ruot hop qua (21/08/2026). Chi hien voi dong la hop, va
          hien luon so mon dang co de Sales khoi phai mo ra xem. Xem
          28-hop-qua.js. */
@@ -54290,17 +54307,11 @@ async function scrBgSua(name) {
         ? posChipNut('data-hq="' + i + '"', '🎁 Tuỳ biến hộp' +
             (hqNhan(x) ? ' · ' + hqNhan(x) : ''), !!hqNhan(x))
         : '') +
-      /* Hai chip chon kieu chiet khau cua RIENG dong nay (anh Viet
-         19/08/2026: *"chiet khau theo tung dong hang hoa"*). */
-      posChipNut('data-ckd="' + i + ':Phan tram"', 'CK %',
-        (x.kieu_ck || 'Phan tram') === 'Phan tram') +
-      posChipNut('data-ckd="' + i + ':So tien"', 'CK số tiền', x.kieu_ck === 'So tien') +
-      '<span id="dg_' + i + '_vat" style="display:contents">' + bgChipVat(i, x) + '</span>' +
-      posChipNut('data-luutv="' + i + '"', '📚 Lưu vào thư viện', false) +
+      posChipNut('data-luutv="' + i + '"', '📚 Lưu thư viện', false) +
       (d.song_ngu ? posChipNut('data-dich="' + i + '"', '🌐 Dịch dòng này', false) : '') +
-      '</div></div></div>';
+      '</div>';
     if (mo) {
-      html += '<div style="margin-top:9px;display:grid;gap:6px;padding-left:4px">' +
+      html += '<div style="margin-top:10px;display:grid;gap:8px">' +
         '<div style="display:flex;flex-direction:row;gap:6px">' + bgOChu('dg_' + i + '_kich_thuoc', x.kich_thuoc, 'Kích thước, vd 50g (5x5cm)') + bgOChu('dg_' + i + '_danh_muc_vi', x.danh_muc_vi, 'Danh mục, vd Bánh trung thu') + '</div>' +
         '<textarea ' + BGTA + ' id="dg_' + i + '_mo_ta" rows="3" placeholder="Mô tả tiếng Việt: vỏ bánh, nhân bánh...">' + h(x.mo_ta) + '</textarea>' +
         (d.song_ngu ? '<textarea ' + BGTA + ' id="dg_' + i + '_mo_ta_en" rows="3" placeholder="Description in English">' + h(x.mo_ta_en) + '</textarea>' : '') +
@@ -54387,10 +54398,11 @@ async function scrBgSua(name) {
     '<div ' + BGNHAN + '>Ghi chú nội bộ, không in lên tờ</div>' + ota('ghi_chu_noi_bo', d.ghi_chu_noi_bo, 2) + '</div>';
 
   var b = frame(d.name ? 'Sửa ' + d.name : 'Báo giá mới', html, {
-    footer: '<div style="display:flex;gap:7px">' +
-      '<button class="btn gh" id="bgXtr" style="margin:0;flex:.9">👁 Xem trước</button>' +
-      '<button class="btn gh" id="bgXemPdf" style="margin:0;flex:1.1">📄 Lưu và xuất PDF</button>' +
-      '<button class="btn" id="bgLuu" style="margin:0;flex:1">Lưu</button></div>'
+    /* Hai hang chu khong ba: thanh day cao qua la che mat cho dang nhap. */
+    footer: '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px">' +
+      '<button class="btn gh" id="bgXtr" style="width:100%;max-width:none;min-width:0;margin:0;padding-left:6px;padding-right:6px;font-size:15px;white-space:nowrap">👁 Xem trước</button>' +
+      '<button class="btn gh" id="bgXemPdf" style="width:100%;max-width:none;min-width:0;margin:0;padding-left:6px;padding-right:6px;font-size:15px;white-space:nowrap">📄 Lưu và xuất PDF</button>' +
+      '<button class="btn" id="bgLuu" style="width:100%;margin:0;grid-column:1 / -1">Lưu</button></div>'
   });
 
   /* Go so lieu tren dong thi tinh lai NGAY, khong ve lai man */

@@ -53,10 +53,10 @@ g.document.getElementById = function (id) { return o[id] || null; };
 g.document.querySelector = function () { return null; };
 g.bgVeThue();
 bang('ô VAT%', o.dg_0_thue_pt.value, 10);
-bang('chip 8% ẩn, chip 10% đang chọn', [/VAT 8%/.test(o.dg_0_vat.innerHTML), /data-chon="1">VAT 10%/.test(o.dg_0_vat.innerHTML)], [false, true]);
+bang('chip 8% ẩn, chip 10% đang chọn', [/>8%</.test(o.dg_0_vat.innerHTML), /data-vat="0:10" aria-pressed="true"/.test(o.dg_0_vat.innerHTML)], [false, true]);
 bang('câu nhắc', o.bgCauThue.textContent, 'Giao ngày 05/01/2027: máy tính thuế GTGT 10%.');
 o.bgf_ngay_giao.value = '2026-12-30'; g.bgVeThue();
-bang('dời về tháng 12', [o.dg_0_thue_pt.value, /VAT 8%/.test(o.dg_0_vat.innerHTML)], [8, true]);
+bang('dời về tháng 12', [o.dg_0_thue_pt.value, />8%</.test(o.dg_0_vat.innerHTML)], [8, true]);
 o.dg_0_thue_pt.value = '10'; g.bgVeThue(); o.bgf_ngay_giao.value = '2027-01-05'; g.bgVeThue(); o.bgf_ngay_giao.value = '2026-12-30'; g.bgVeThue();
 bang('Sales gõ 10 thì giữ 10', o.dg_0_thue_pt.value, 10);
 o.bgf_ngay_giao.value = ''; g.bgVeThue();
@@ -67,6 +67,17 @@ bang('giao 2027', g.bgCauThueHd(gy, { ngay_ky: '2026-12-28', ngay_su_kien: '2027
   'Máy tính thuế GTGT 10% theo ngày này. Giá trị hợp đồng: 2.376.000 đ. Báo giá đang ghi 2.332.800 đ, báo khách tổng mới trước khi ký.');
 bang('giao 31/12', g.bgCauThueHd(gy, { ngay_ky: '2026-12-28', ngay_su_kien: '2026-12-31' }), 'Máy tính thuế GTGT 8% theo ngày này. Giá trị hợp đồng: 2.332.800 đ.');
 bang('chưa có ngày giao thì theo ngày ký', /10%/.test(g.bgCauThueHd(gy, { ngay_ky: '2027-01-01', ngay_su_kien: '' })), true);
+
+/* 6. Khối số liệu của dòng món (anh Việt 25/12/2026: "lệch, khó nhìn, khó nhập"): một lưới ba cột, ô nào cũng có nhãn riêng và không hàng nào tự xuống dòng. */
+['', 'So tien'].forEach(function (k) {
+  var html = g.bgLuoiDong(0, { so_luong: 50, dvt: 'hộp', don_gia: 250000, chiet_khau: 1500000, kieu_ck: k, thue_pt: 8, thanh_tien: 1 });
+  bang('một lưới, không xuống dòng', [html.split('grid-template-columns').length - 1, /flex-wrap/.test(html)], [1, false]);
+  ['so_luong', 'dvt', 'don_gia', 'chiet_khau', 'thue_pt'].forEach(function (f) {
+    bang('nhãn và ô ' + f, [html.split('for="dg_0_' + f + '"').length - 1, html.split(' id="dg_0_' + f + '"').length - 1], [1, 1]);
+  });
+  bang('kiểu chiết khấu đang chọn', /data-ckd="0:So tien"[^>]*aria-pressed="true"/.test(html), k === 'So tien');
+  bang('chiết khấu tiền có dấu chấm nghìn', /value="1\.500\.000"/.test(html), k === 'So tien');
+});
 
 var ra = [];
 [1, 0].forEach(function (gom) { ['2026-12-31', '2027-01-01'].forEach(function (ngay) { ['Theo từng dòng', 'Theo tờ (cũ)'].forEach(function (kieu) {

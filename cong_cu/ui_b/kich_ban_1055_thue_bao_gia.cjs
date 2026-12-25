@@ -33,7 +33,20 @@ async function sua(t, ngay) {
   await t.evaluate(function () { document.getElementById('bgf_ngay_giao').scrollIntoView({ block: 'start' }); window.scrollBy(0, -120); });
   await t.waitForTimeout(500);
 }
+/* Khối dòng món: chiết khấu tiền, dòng phí, tờ song ngữ. */
+var NHIEU = Object.assign({}, TO, { song_ngu: 1, dong: [
+  Object.assign(dong('Hộp bánh mẫu có cái tên khá dài', 1250000, 8), { kieu_ck: 'So tien', chiet_khau: 1500000, ck_tien_dong: 1500000, thanh_tien: 61000000 }),
+  Object.assign(dong('Phí dựng quầy', 500000, 10), { loai: 'Phí', dvt: 'lần', so_luong: 1, thanh_tien: 500000 })] });
+async function xemDong(t, to) {
+  await moTo(t, to);
+  await t.click('#bgSua');
+  await t.waitForSelector('#dg_0_ten_mon');
+  await t.evaluate(function () { document.getElementById('dg_0_ten_mon').scrollIntoView({ block: 'start' }); window.scrollBy(0, -130); });
+  await t.waitForTimeout(500);
+}
 module.exports = [
+  { ten: '1055-4-dong-mon', cho: '.gwrap', du_lieu: du(TO), mo: async function (t) { await xemDong(t, TO); } },
+  { ten: '1055-5-nhieu-dong', cho: '.gwrap', du_lieu: du(NHIEU), mo: async function (t) { await xemDong(t, NHIEU); } },
   { ten: '1055-1-chua-ngay', cho: '.gwrap', du_lieu: du(TO), mo: async function (t) { await sua(t, ''); } },
   { ten: '1055-2-giao-2027', cho: '.gwrap', du_lieu: du(TO), mo: async function (t) { await sua(t, '2027-01-05'); } },
   { ten: '1055-3-hop-dong', cho: '.gwrap', du_lieu: du(DUYET), mo: async function (t) {

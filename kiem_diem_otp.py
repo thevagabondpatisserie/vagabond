@@ -3402,7 +3402,7 @@ la("co chip chiet khau tong theo phan tram", "data-t=\"ck-pt\"" in _js32_src, Tr
 la("co chip chiet khau tong theo so tien", "data-t=\"ck-tien\"" in _js32_src, True)
 la("co chip chiet khau dong", "data-ckd=" in _js32_src, True)
 la("doi kieu thi xoa so cu ve 0", "dck.chiet_khau = 0;" in _js32_src, True)
-la("nhan o nhap doi theo kieu", "x.kieu_ck === 'So tien' ? 'CK đ' : 'CK%'" in _js32_src, True)
+la("nhan o nhap doi theo kieu", "'Chiết khấu')" in _js32_src and "':So tien\" aria-label=" in _js32_src and "'đ', tien)" in _js32_src, True)
 la("khoi tong khong ghi phan tram khi la so tien",
    "d.kieu_ck === 'So tien' ? '' : ' ' + (Number(d.chiet_khau_pt) || 0) + '%'" in _js32_src, True)
 
