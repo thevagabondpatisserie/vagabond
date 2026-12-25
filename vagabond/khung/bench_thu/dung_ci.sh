@@ -55,6 +55,13 @@ bench --site bench-ci.localhost install-app erpnext
 bench --site bench-ci.localhost install-app vagabond
 bench --site bench-ci.localhost execute vagabond.khung.bench_thu.nen_bench.dung
 bench --site bench-ci.localhost execute vagabond.khung.bench_thu.nang_cap_ci.chuan_bi
+# Dien tap nang nen: site dung bang nen cu, doi sang nen moi roi moi migrate,
+# giong duong Frappe Cloud se di.
+git -C apps/frappe fetch -q "$nguon/frappe" version-16
+git -C apps/frappe checkout -B vgb-pinned 1e59ebb8121933131de8bea83d58e8e6c80ac43b
+git -C apps/erpnext fetch -q "$nguon/erpnext" version-16
+git -C apps/erpnext checkout -B vgb-pinned 3eb2a9435466b6b12667f37d0ef8318ba4f0ca35
+bench setup requirements
 for luot in 1 2; do
   bench --site bench-ci.localhost migrate 2>&1 | tee "$VGB_ARTIFACTS/migrate-$luot.log"
 done
