@@ -1,4 +1,4 @@
-"""v1041: người lập không tự đổi được trạng thái, dấu duyệt, số tiền phiếu của mình qua API. ERPNext thật, dữ liệu giả."""
+"""v1042: người lập không tự đổi được trạng thái, dấu duyệt, số tiền phiếu của mình qua API. ERPNext thật, dữ liệu giả."""
 import json
 
 import frappe
@@ -31,7 +31,7 @@ def _doc(ma, *o):
 	return frappe.db.get_value(dc.DT, ma, list(o))
 
 
-@ca("v1041 người lập gọi thẳng API: không tự duyệt, không đổi số tiền sau khi gửi; gửi, trả lại, sửa, gửi lại vẫn chạy")
+@ca("v1042 người lập gọi thẳng API: không tự duyệt, không đổi số tiền sau khi gửi; gửi, trả lại, sửa, gửi lại vẫn chạy")
 def _api():
 	lap, duyet = _nguoi(), _nguoi("AP Officer")
 	goc = frappe.session.user

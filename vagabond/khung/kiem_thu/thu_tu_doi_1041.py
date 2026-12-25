@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1041: phiếu Thanh toán nội bộ chỉ đổi trạng thái qua các bước trong app. Dữ liệu giả."""
+"""v1042: phiếu Thanh toán nội bộ chỉ đổi trạng thái qua các bước trong app. Dữ liệu giả."""
 import datetime
 
 from vagabond import de_nghi_chi as dc
@@ -18,7 +18,7 @@ def _hoi(cu, moi, nguoi=LAP, vai=THUONG):
 	return dc.ly_do_chan_sua_thang(cu, moi, nguoi, vai)
 
 
-@ca("v1041 ô của máy: người lập, người duyệt hay quản trị đều không đổi thẳng được, ở mọi trạng thái")
+@ca("v1042 ô của máy: người lập, người duyệt hay quản trị đều không đổi thẳng được, ở mọi trạng thái")
 def _o_may():
 	for tt in (dc.TT_NHAP, dc.TT_TRA_LAI, dc.TT_CHO_DUYET, dc.TT_HOAN_TAT):
 		for vai in (THUONG, DUYET, {"System Manager"}):
@@ -27,14 +27,14 @@ def _o_may():
 	la("xoá dấu duyệt cũng là đổi", bool(_hoi(_p(duyet_boi=KHAC), _p(duyet_boi=None))), True)
 
 
-@ca("v1041 lưu lại không đổi gì thì không chặn nhầm: ngày giờ dạng chữ, ô trống, số tiền dạng chữ")
+@ca("v1042 lưu lại không đổi gì thì không chặn nhầm: ngày giờ dạng chữ, ô trống, số tiền dạng chữ")
 def _khong_nham():
 	la("màn Desk gửi lại", _hoi(_p(), _p(gui_luc="2027-01-05 09:30:01", ma_gd="", ly_do_huy=None,
 		cac_khoan=[{"noi_dung": "Mua đá", "so_tien": "320000", "tep": "[]", "ghi_chu": "xem"}])), "")
 	la("giây khác thì vẫn thấy", bool(_hoi(_p(), _p(gui_luc="2027-01-05 09:30:02"))), True)
 
 
-@ca("v1041 nội dung: Nháp, bị trả lại thì sửa được; đã gửi thì người lập không sửa, người duyệt khác vẫn chỉnh được")
+@ca("v1042 nội dung: Nháp, bị trả lại thì sửa được; đã gửi thì người lập không sửa, người duyệt khác vẫn chỉnh được")
 def _noi_dung():
 	moi = [{"noi_dung": "Mua đá", "so_tien": 9000000, "tep": "[]"}]
 	for tt in (dc.TT_NHAP, dc.TT_TRA_LAI):
@@ -48,7 +48,7 @@ def _noi_dung():
 	dung("phiếu xong", "đã xong" in _hoi(_p(trang_thai=dc.TT_DA_CHI), _p(trang_thai=dc.TT_DA_CHI, cac_khoan=moi)))
 
 
-@ca("v1041 phiếu mới: chỉ là Nháp, đứng tên người đang đăng nhập, chưa có dấu duyệt")
+@ca("v1042 phiếu mới: chỉ là Nháp, đứng tên người đang đăng nhập, chưa có dấu duyệt")
 def _moi():
 	la("hợp lệ", _hoi(None, {"trang_thai": dc.TT_NHAP, "nguoi_tao": LAP}), "")
 	dung("đã duyệt sẵn", "phải là Nháp" in _hoi(None, {"trang_thai": dc.TT_HOAN_TAT, "nguoi_tao": LAP}))
