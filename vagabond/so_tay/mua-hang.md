@@ -523,7 +523,7 @@ Từ khoá: cổng nhà cung cấp, supplier, nhà cung cấp xác nhận đơn,
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Thu mua | Đơn mua hàng (/don-mua-hang), bấm vào đơn có nhãn Nhà cung cấp chờ trả lời | [[Đồng ý]], [[Không đồng ý]] |
+| Thu mua | Đơn mua hàng (/don-mua-hang), bấm vào đơn có nhãn Cần trả lời nhà cung cấp | [[Đồng ý]], [[Không đồng ý]] |
 
 Nhà cung cấp đăng nhập supplier.thevagabondpatisserie.com bằng email trên hồ sơ và mã 6 số, xem đơn mua của chính họ, bấm nhận đơn, xin ngày giao khác hoặc báo món thiếu. Họ cũng xem được hoá đơn nào đã trả và báo lịch nghỉ.
 

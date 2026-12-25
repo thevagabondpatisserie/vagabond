@@ -218,8 +218,8 @@ function ntlKhoi(d) {
       (r.ghi_chu ? '<div style="font-size:14px;line-height:1.55;margin-top:4px;white-space:pre-line;overflow-wrap:anywhere">' + h(r.ghi_chu) + '</div>' : '') +
       (r.phan_hoi ? '<div style="font-size:13px;margin-top:4px;overflow-wrap:anywhere">Đã trả lời: ' + h(r.phan_hoi) + '</div>' : '') +
       '<div style="font-size:13px;color:#5a6070;margin-top:4px">' + h(r.ten_nguoi) + ' · ' + h(dcLuc(r.luc)) + '</div>' +
-      (cho ? '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn gh" data-ntlkhong="' + h(r.ma) + '" style="flex:1;margin:0;min-height:44px">Không đồng ý</button>' +
-        '<button type="button" class="btn" data-ntlok="' + h(r.ma) + '" style="flex:1;margin:0;min-height:44px">Đồng ý</button></div><div style="font-size:13px;color:#5a6070;margin-top:6px">' +
+      (cho ? '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn gh" data-ntlkhong="' + h(r.ma) + '" style="flex:1;margin:0;min-height:44px;padding:12px 8px;font-size:16px">Không đồng ý</button>' +
+        '<button type="button" class="btn" data-ntlok="' + h(r.ma) + '" style="flex:1;margin:0;min-height:44px;padding:12px 8px;font-size:16px">Đồng ý</button></div><div style="font-size:13px;color:#5a6070;margin-top:6px">' +
         (r.loai === 'Thiếu món' ? 'Đồng ý thì nhà cung cấp giao phần còn lại. Không chờ phần thiếu nữa thì bấm thêm Huỷ phần chưa giao.' : 'Đồng ý thì đơn hẹn lại đúng ngày này.') + ' Nhà cung cấp nhận email kết quả.</div>' : '') + '</div>';
   }
   if (n) html += '<div class="card" style="padding:12px 14px;font-size:14px;line-height:1.55"><b>Nhà cung cấp nghỉ ' + ngayNgan(n.tu) + ' đến hết ' + ngayNgan(n.den) + '</b>' + (n.chot ? '<div>Nhận đơn đến hết ' + ngayNgan(n.chot) + '</div>' : '') + (n.ghi ? '<div style="overflow-wrap:anywhere">' + h(n.ghi) + '</div>' : '') + '</div>';
@@ -280,7 +280,7 @@ async function scrDonMua() {
         (d.nhom === 'nhan_mot_phan' ? ' · đã nhận ' + Math.round(d.per_received) + '%' : '') +
         (d.con_nhan > 0.0001 ? ' · <span style="color:#b45309">còn ' + money(d.con_nhan) + ' của ' + d.so_mon_con + ' món</span>' : '') + '</div>' +
         (d.giao_du && d.nhom === 'nhap' ? '<div style="margin-top:5px"><span style="display:inline-block;background:#fef3c7;color:#92400e;border-radius:9px;padding:3px 9px;font-size:13px;font-weight:700">Giao dư, chờ duyệt</span></div>' : '') +
-        (d.ncc_cho ? '<div style="margin-top:5px"><span style="display:inline-block;background:#fef3c7;color:#92400e;border-radius:9px;padding:3px 9px;font-size:13px;font-weight:700">Nhà cung cấp chờ trả lời</span></div>' : '') +
+        (d.ncc_cho ? '<div style="margin-top:5px"><span style="display:inline-block;background:#fef3c7;color:#92400e;border-radius:9px;padding:3px 9px;font-size:13px;font-weight:700">Cần trả lời nhà cung cấp</span></div>' : '') +
         (d.trang_thai_gui_email ? '<div style="margin-top:5px">' + thuChip(d.trang_thai_gui_email) + '</div>' : '') +
         '</div>' +
         '<b style="white-space:nowrap">' + money(d.grand_total) + ' đ</b></div>';
@@ -324,7 +324,7 @@ async function scrDonMuaXem() {
         '<div style="flex:1;min-width:0">' + h(m.ten || m.ma) +
         (m.hang ? '<div style="font-size:13px;font-weight:700;color:#0B7C93;word-break:break-word">' + h(m.hang) + '</div>' : '') + hdmDong(m) +
         nhkGiao({ giao: m.giao, dan: m.dan }) +
-        '<div style="color:#a0a6b4;font-size:12px">đặt ' + money(m.sl) + ' ' + h(m.dvt || '') +
+        '<div style="color:#5a6070;font-size:13px">đặt ' + money(m.sl) + ' ' + h(m.dvt || '') +
         ' · đã nhận ' + money(m.da_nhan) +
         (m.con_lai > 0.0001 ? ' · <b style="color:#b45309">còn ' + money(m.con_lai) + '</b>' : '') +
         ' · ' + money(m.gia) + ' đ</div></div>' +
