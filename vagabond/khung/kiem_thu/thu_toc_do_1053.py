@@ -17,47 +17,27 @@ def _doc(*p):
 		return f.read()
 
 
-@ca("v1053 trang chủ: mở một lần chỉ hỏi máy chủ một lần cho cả chuông và Việc cần làm; mở lại trong một phút ô Việc vẫn lấy số mới; hỏi hỏng thì im lặng và lần sau hỏi lại")
+@ca("v1053 trang chủ: mở một lần chỉ đếm một lượt cho cả chuông và Việc cần làm, dù nạp danh mục, danh bạ hay lượt đếm về muộn; mở lại lấy số mới; hỏng thì im lặng")
 def _():
-	from vagabond.khung.kiem_thu.thu_so_don_745 import _ham_js
-
-	ch, tc = _doc("public", "js", "bep", "59-chuong.js"), _doc("public", "js", "bep", "02-trang-chu.js")
-	def lay(nguon, ten):
-		return ("async " if "async function %s(" % ten in nguon else "") + _ham_js(nguon, ten)
-	ma = """
-var CH_SO={luc:0,kq:null},CH_CHO=null,window={},S={},goi=[],hong=false,so=3,TC_LUOT=0,TC_NEN=null,APPNAME='',cho=1,nap=null;
-function O(){return {textContent:'',style:{display:'none'}};}
-var o={vgbChuong:{}};
-var document={getElementById:function(i){return o[i];}};
-function nenCoQuyen(){return true;}
-function vgbGo(){}
-function nghi(t){return new Promise(function(x){setTimeout(x,t);});}
-function api(m){goi.push(m);var s=so,g=hong;return nghi(8).then(function(){if(g)throw new Error('x');return {viec:s,tin:2,tong:s+2};});}
-function frame(){o.vgbChuongSo=O();vgbGanChuong();}
-function loadMasters(){return nghi(cho);}
-async function tcDungHtml(){return '';}
-function tcConO(l){return l===TC_LUOT;}
-/* Vẽ xong, đếm nền xong thì vẽ lại ô nhóm: đúng như vgbGomNhom chạy hai lần. */
-function scrHomeVe(){o.vgbSoVCL=O();nap=vgbDemVCL();}
-function tcNapNen(){return nghi(4).then(function(){o.vgbSoVCL=O();nap=vgbDemVCL();});}
-""" + lay(tc, "vgbDemVCL") + "\n" + "\n".join(lay(ch, x) for x in ("chVeSo", "vgbChuongHoi", "vgbGanChuong")) + """
-window.vgbChuongHoi=vgbChuongHoi;var TC_DEM_VIEC=null;
-""" + lay(tc, "scrHome") + """
-async function mo(){var n=goi.length;await scrHome();await TC_NEN;await nap;await nghi(12);
- return [goi.slice(n),o.vgbChuongSo.textContent,o.vgbSoVCL.textContent];}
-(async function(){var r={};r.dau=await mo();cho=40;CH_SO={luc:0,kq:null};r.cham=await mo();cho=1;
- so=1;r.lai=await mo();so=0;r.het=await mo();r.an=[o.vgbChuongSo.style.display,o.vgbSoVCL.style.display];
- CH_SO={luc:0,kq:null};hong=true;r.hong=await mo();hong=false;so=4;r.sau=await mo();process.stdout.write(JSON.stringify(r));})();"""
-	r = subprocess.run(["node", "-e", ma], capture_output=True, text=True, timeout=60)
+	# Nạp nguyên app_bep.js, đi qua reset(scrHome) thật: hanh_vi/trang_chu_dem_1053.js.
+	r = subprocess.run(["node", os.path.join(GOC, "khung", "kiem_thu", "hanh_vi", "trang_chu_dem_1053.js")],
+		capture_output=True, text=True, timeout=60)
 	la("node chạy được " + r.stderr[-600:], r.returncode, 0)
 	k = json.loads(r.stdout)
-	mot = ["vagabond.chuong.dem"]
-	la("mở đầu: một lời gọi, đủ hai số", k["dau"], [mot, "5", "3"])
-	la("nạp danh mục chậm hơn lời đáp đếm: vẫn một lời gọi", k["cham"], [mot, "5", "3"])
-	la("vừa xử xong hai việc rồi về trang chủ: số mới ngay ở cả hai chỗ", k["lai"], [mot, "3", "1"])
-	la("hết việc: ô Việc ẩn số", (k["het"], k["an"]), ([mot, "2", ""], ["", "none"]))
-	la("máy chủ hỏng: im lặng", k["hong"], [mot, "", ""])
-	la("lần sau hỏi lại được", k["sau"], [mot, "6", "4"])
+
+	def mot(chuong, viec):
+		return {"dem": ["vagabond.chuong.dem"], "chuong": chuong, "viec": viec}
+
+	la("mở đầu: một lời gọi, đủ hai số", k["thuong"], mot("5", "3"))
+	la("trang có hỏi danh bạ màn nên có lượt vẽ lại", k["co_ve_lai"], 1)
+	la("nạp danh mục về sau lời đáp đếm: vẽ lần đầu", k["cham_ve_dau"], mot("5", "3"))
+	la("danh bạ về cuối, vẽ lại: vẫn một lời gọi", k["cham"], mot("5", "3"))
+	la("lượt đếm chưa về: hai chỗ để trống", k["dem_cham_cho"], mot("", ""))
+	la("lượt đếm về sau khi trang đã vẽ lại: đủ hai số", k["dem_cham"], mot("5", "3"))
+	la("vừa xử xong hai việc rồi về trang chủ: số mới ở cả hai chỗ", k["lai"], mot("3", "1"))
+	la("hết việc: ô Việc ẩn số", k["het"], mot("2", ""))
+	la("máy chủ hỏng: im lặng, chuông giữ số cũ", k["hong"], mot("2", ""))
+	la("lần sau hỏi lại được", k["sau"], mot("6", "4"))
 
 
 @ca("v1053 chuông: `viec` trả cho trang chủ đúng bằng số của Việc cần làm")
