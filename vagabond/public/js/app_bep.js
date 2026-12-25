@@ -31205,7 +31205,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1038';
+var APPVER = '1042';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -36358,16 +36358,39 @@ function dcKhoi(ds, moHet, khoa) {
 }
 
 /* Nhà cung cấp báo không giao nữa: đóng phần còn nợ (don_mua_cho.huy_phan_chua_giao, quyền Thu mua, mở lại được). */
+/* v1042: huỷ xong thì phần thiếu còn cần không. Trả null (quay lại), 0 (không mua lại), 1 (mua lại). */
+function dcHoiMuaLai(don) {
+  return new Promise(function (res) {
+    var ov = document.createElement('div'); ov.className = 'sh';
+    ov.innerHTML = '<div class="shb" style="padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 16px)">' +
+      '<div style="font-size:var(--ui-fs-17,17.5px);font-weight:700;margin-bottom:8px">Phần chưa giao còn cần mua không?</div>' +
+      '<div style="font-size:15px;color:var(--ui-text-2,#5a6070);line-height:1.5;margin-bottom:var(--ui-kh-16,18px)">' +
+      'Kho sẽ không nhận hàng của đơn ' + h(don) + ' nữa, nhà cung cấp mang tới thì trả lại. Số đã nhận giữ nguyên.' +
+      '<br><b>Mua lại</b>: phần thiếu vào ngay Gom yêu cầu mua. Bộ phận đã xin lại món này rồi thì chọn <b>Không mua lại</b>, kẻo mua trùng.</div>' +
+      '<button class="btn dg" data-dckhong>Huỷ, không mua lại</button>' +
+      '<button class="btn" data-dcmua style="margin-top:var(--ui-kh-8,9px)">Huỷ và mua lại phần thiếu</button>' +
+      '<button class="btn gh" data-n style="margin-top:var(--ui-kh-8,9px)">Quay lại</button></div>';
+    document.body.appendChild(ov);
+    ov.onclick = function (e) {
+      var t = e.target, kq = t.hasAttribute('data-dcmua') ? 1 : t.hasAttribute('data-dckhong') ? 0 : (t === ov || t.hasAttribute('data-n')) ? null : -1;
+      if (kq === -1) return;
+      ov.remove(); res(kq);
+    };
+  });
+}
+
 async function dcHuy(don) {
   var ly = await promptSheet('Huỷ phần chưa giao của đơn ' + don,
     'Vì sao? Ví dụ: nhà cung cấp báo hết hàng, quên giao nên đã đặt nơi khác.');
   if (ly === null) return false;
   if (!String(ly).trim()) { toast('Phải ghi lý do thì sau này còn biết vì sao đơn không nhận đủ.', 5000); return false; }
-  if (!await confirmSheet('Huỷ phần chưa giao?',
-    'Kho sẽ không nhận hàng của đơn ' + don + ' nữa. Nhà cung cấp mang tới thì trả lại. Số đã đặt, đã nhận giữ nguyên; mở lại được ở Desk nếu huỷ nhầm.',
-    'Huỷ phần chưa giao', true)) return false;
+  var lai = await dcHoiMuaLai(don);
+  if (lai === null) return false;
   busy(1);
-  try { await api('vagabond.don_mua_cho.huy_phan_chua_giao', { don: don, ly_do: String(ly).trim() }); toast('Đã huỷ phần chưa giao của đơn ' + don, 5000); return true; }
+  try {
+    var kq = await api('vagabond.don_mua_cho.huy_phan_chua_giao', { don: don, ly_do: String(ly).trim(), mua_lai: lai });
+    toast(kq && kq.phieu ? 'Đã huỷ. Phần thiếu đã vào Gom yêu cầu mua' : 'Đã huỷ phần chưa giao của đơn ' + don, 5000); return true;
+  }
   catch (e) { toast(errMsg(e), 7000); return false; }
   finally { busy(0); }
 }

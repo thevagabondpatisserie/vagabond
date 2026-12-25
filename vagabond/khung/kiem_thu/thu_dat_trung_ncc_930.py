@@ -295,7 +295,10 @@ def _hanh_vi():
 	la("huỷ: lý do trống, không xác nhận thì thôi; đủ thì xong",
 		[k.get("huy_trong"), k.get("huy_khong_xn"), k.get("huy")], [False, False, True])
 	la("chỉ hai lần gọi máy chủ đúng đơn, đúng ngày, đúng lý do", k.get("goi_nut"),
-		["don_mua_cho.hen_lai:PO-7:2026-12-24", "don_mua_cho.huy_phan_chua_giao:PO-7:NCC báo hết hàng"])
+		["don_mua_cho.hen_lai:PO-7:2026-12-24", "don_mua_cho.huy_phan_chua_giao:PO-7:NCC báo hết hàng:0",
+			"don_mua_cho.huy_phan_chua_giao:PO-7:NCC báo hết hàng:1"])
+	la("sheet hỏi mua lại: không, mua lại, quay lại, chạm ngoài", k.get("hoi_lai"), [0, 1, None, None])
+	la("mua lại thì báo phần thiếu đã vào Gom", k.get("toast_lai"), "Đã huỷ. Phần thiếu đã vào Gom yêu cầu mua")
 	# Codex #912: lưu nháp rồi mở lại thì đọc lại món đã đặt; bộ nhớ không nằm trên phiếu.
 	la("bộ nhớ món đã đặt không nằm trên phiếu (không vào bản nháp)", (k.get("tai") or {}).get("tren_phieu"), [])
 	la("mở lại bản nháp: hỏi lại máy chủ, đơn đã xử lý không còn cảnh báo", k.get("mo_lai"),
@@ -344,10 +347,26 @@ def _huy_phan_chua_giao():
 	try:
 		nhan_hang._kiem_quyen = lambda: (_ for _ in ()).throw(frappe.PermissionError("không vai kho"))
 		nhan_hang.dong_phan_con_lai = lambda don, ly_do=None: goi.append(("dong", don, ly_do)) or {"ok": 1}
-		dm._khoa_don = lambda don: goi.append(("khoa", don))
+		tt = {"docstatus": 1, "status": "To Receive and Bill"}
+		dm._khoa_don = lambda don: goi.append(("khoa", don)) or tt
 		quyen_phan_he.chan_neu_khong_thu_mua = lambda *a: None
 		la("Thu mua không vai kho vẫn huỷ được", dm.huy_phan_chua_giao("PO-1", "NCC hết hàng"), {"ok": 1})
 		la("khoá đơn trước rồi mới đóng", goi, [("khoa", "PO-1"), ("dong", "PO-1", "NCC hết hàng")])
+		# v1042: chọn mua lại thì lập phiếu xin SAU khoá, TRƯỚC lệnh đóng (lệnh đóng mới ghi hẳn).
+		del goi[:]
+		cu_xin, dm._xin_mua_lai = dm._xin_mua_lai, lambda don, ly: goi.append(("xin", don, ly)) or "YCMH-9"
+		try:
+			la("mua lại trả tên phiếu", dm.huy_phan_chua_giao("PO-1", " NCC hết hàng ", "1"), {"ok": 1, "phieu": "YCMH-9"})
+			la("khoá, xin, rồi đóng kèm số phiếu trong lý do", goi, [("khoa", "PO-1"), ("xin", "PO-1", "NCC hết hàng"),
+				("dong", "PO-1", "NCC hết hàng. Đã xin mua lại ở phiếu YCMH-9")])
+			for nhan, doi, ly, lai in (("người sau thấy đơn đã đóng", {"status": "Closed"}, "x", 1), ("chọn không mua lại", {}, "x", "0"),
+				("chưa ghi lý do", {}, " ", 1)):
+				del goi[:]
+				tt.update({"status": "To Receive"}, **doi)
+				dm.huy_phan_chua_giao("PO-1", ly, lai)
+				la("%s: không lập phiếu xin" % nhan, [g[0] for g in goi], ["khoa", "dong"])
+		finally:
+			dm._xin_mua_lai = cu_xin
 		del goi[:]
 		quyen_phan_he.chan_neu_khong_thu_mua = lambda *a: (_ for _ in ()).throw(frappe.PermissionError("không Thu mua"))
 		nem("không phải Thu mua thì chặn", lambda: dm.huy_phan_chua_giao("PO-1", "x"))
@@ -357,6 +376,18 @@ def _huy_phan_chua_giao():
 	nh = io.open(os.path.join(GOC, "nhan_hang.py"), encoding="utf-8").read()
 	dung("dong_con_lai của màn nhận hàng vẫn kiểm quyền kho rồi gọi chung thân",
 		re.search(r"def dong_con_lai\(don, ly_do=None\):[\s\S]{0,600}_kiem_quyen\(\)\s*\n\s*return dong_phan_con_lai\(don, ly_do\)", nh))
+
+
+@ca("v1042: mua lại đúng phần chưa giao, giữ lượng thật khi đơn vị trên đơn không khai trên món")
+def _dong_mua_lai():
+	d = lambda **k: dict({"ma": "A", "qty": 10, "nhan": 0, "uom": "Thùng", "cf": 12, "kho": "K", "dvt": "Cái"}, **k)
+	gon = lambda ds, hs: [(r["item_code"], r["qty"], r["uom"], r["conversion_factor"]) for r in dm.dong_mua_lai(ds, hs)]
+	hs = {("A", "Thùng"): 12}
+	la("nhận một phần thì chỉ xin phần thiếu", gon([d(nhan=4)], hs), [("A", 6.0, "Thùng", 12.0)])
+	la("đã nhận đủ hay nhận dư thì bỏ", gon([d(nhan=10), d(nhan=11)], hs), [])
+	la("món khai hệ số khác thì quy ra đơn vị kho", gon([d(nhan=4)], {("A", "Thùng"): 10}), [("A", 72.0, "Cái", 1.0)])
+	la("món không khai đơn vị đó", gon([d(nhan=9.5)], {}), [("A", 6.0, "Cái", 1.0)])
+	la("đơn vị kho giữ nguyên", gon([d(uom="Cái", cf=1, qty=3)], {}), [("A", 3.0, "Cái", 1.0)])
 
 
 @ca("v930 anh Việt hỏi tiêu chí: đơn có phiếu nhập kho nháp gần đây là kho đang nhận, không chặn, không tính chưa giao")
@@ -458,8 +489,8 @@ def _desk():
 	la("đơn nháp không hỏi máy chủ", k.get("nhap"), [])
 	la("đơn hết chờ giao: không báo, không nút", k.get("het"), {"bao": None, "nut": []})
 	la("bấm hai nút gọi đúng hàm, đúng đơn", k.get("goi"),
-		["vagabond.don_mua_cho.hen_lai:PO-7:2026-12-24", "vagabond.don_mua_cho.huy_phan_chua_giao:PO-7:NCC hết hàng"])
-	la("làm xong thì tải lại đơn", k.get("nap"), 2)
+		["vagabond.don_mua_cho.hen_lai:PO-7:2026-12-24", "vagabond.don_mua_cho.huy_phan_chua_giao:PO-7:NCC hết hàng:0", "vagabond.don_mua_cho.huy_phan_chua_giao:PO-7:NCC hết hàng:1"])
+	la("làm xong thì tải lại đơn", k.get("nap"), 3)
 	la("huỷ không xác nhận thì không gọi", k.get("huy_khong_xn"), [])
 
 

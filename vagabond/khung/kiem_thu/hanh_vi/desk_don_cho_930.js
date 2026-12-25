@@ -11,7 +11,7 @@ const ctx = {
     utils: { escape_html: x => String(x).replace(/</g, '&lt;') },
     datetime: { get_today: () => '2026-12-21', add_days: (d, n) => '2026-12-2' + (1 + n) },
     call: o => {
-      goi.push(o.method + ':' + o.args.don + ':' + (o.args.ngay || o.args.ly_do || ''));
+      goi.push(o.method + ':' + o.args.don + ':' + (o.args.ngay || o.args.ly_do || '') + ('mua_lai' in o.args ? ':' + o.args.mua_lai : ''));
       return Promise.resolve({ message: o.method.endsWith('tinh_trang') ? tra : { ok: 1 } });
     },
     prompt: (_f, cb) => { ctx.traLoi(cb); },
@@ -57,6 +57,8 @@ const cho = ms => new Promise(r => setTimeout(r, ms || 5));
     ctx.traLoi = cb => cb({ ngay: '2026-12-24', ly_do: 'NCC hứa' });
     f.nut['Hẹn lại ngày giao'](); await cho();
     ctx.traLoi = cb => cb({ ly_do: 'NCC hết hàng' });
+    f.nut['Huỷ phần chưa giao'](); await cho();
+    ctx.traLoi = cb => cb({ ly_do: 'NCC hết hàng', mua_lai: 1 });
     f.nut['Huỷ phần chưa giao'](); await cho();
     kq.goi = goi.slice();
     kq.nap = f.nap;
