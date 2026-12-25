@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1054
+- Thuế trên đơn mua khi 8% đổi thành 10%
+- Gom yêu cầu mua thành đơn mua
+Mới: Đơn mua cần hàng từ 01/01/2027 hệ thống tự tính thuế 10%, cần hàng tới hết 31/12/2026 giữ 8%. Phiếu nhập kho và số tạm tính ở Gom yêu cầu mua đổi cùng cách. | Thuế trên đơn mua khi 8% đổi thành 10%
+Việc Kế toán / Thu mua: Không sửa mẫu thuế của món, không tự sửa số thuế trên đơn. Hoá đơn mua vẫn ghi đúng số thuế trên hoá đơn của nhà cung cấp. | Thuế trên đơn mua khi 8% đổi thành 10%
+
 ## v1045
 - Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
 Mới: Huỷ phần chưa giao của đơn mua thì chọn luôn được Mua lại phần thiếu, món vào ngay Gom yêu cầu mua, khỏi lập phiếu xin mới. | Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao

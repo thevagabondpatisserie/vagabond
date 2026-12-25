@@ -151,7 +151,7 @@ Gom mọi yêu cầu mua chưa lên đơn theo nhà cung cấp, cộng phiếu c
 **Lưu ý**
 - Số xin của nhân viên giữ nguyên, phần thu mua quyết nằm ở số duyệt. Gõ 0 là chưa mua đợt này; không mua hẳn thì bấm [[Từ chối]] kèm lý do.
 - Mua ít hơn tổng xin: phiếu cần sớm nhất được trước.
-- VAT theo mẫu thuế khai trên món; chip Món chưa khai VAT thì sửa món trước khi chốt.
+- VAT theo mẫu thuế của món, 8% tính 10% từ 01/01/2027; chip Món chưa khai VAT thì sửa món trước khi chốt.
 
 ## Tạo mã hàng mới: khi nào dùng mã cũ, khi nào cần mã riêng
 Từ khoá: tạo mã, mã trùng, trùng tên, đã có mã, mã cùng loại, mã riêng, mã mới, hãng mới, danh mục sản phẩm, master code
@@ -517,6 +517,33 @@ Xem đơn đã gửi nhà cung cấp, đã nhận bao nhiêu, đã lên hoá đ�
 **Lưu ý**
 - Tháng 8/2026 từng có 26 thư đơn mua không đi mà màn vẫn báo xong. Thấy Gửi lỗi thì báo quản trị hệ thống, đừng gửi lại liên tục.
 - Đơn còn món chưa về: kho nhận tiếp ở màn Nhập kho, thẻ [[Còn phải nhận]] (xem chương Kho).
+
+## Thuế trên đơn mua khi 8% đổi thành 10%
+Từ khoá: thuế đơn mua, thuế 8%, thuế 10%, VAT mua vào, thuế phiếu nhập kho, đổi thuế 2027, ngày cần hàng, purchase tax
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kho, Kế toán | Gom yêu cầu mua (/gom-yeu-cau-mua), Đơn mua hàng (/don-mua-hang) | [[Chốt đơn]] |
+
+Từ 01/01/2027 mức 8% thành 10%. Hệ thống tự đổi theo ngày, không ai phải sửa mẫu thuế hay gõ lại.
+
+**Các bước**
+1. Lập đơn mua như thường, điền đúng ngày cần hàng.
+2. Lưu đơn. Hệ thống tính thuế theo ngày đó.
+3. Dời ngày cần hàng của đơn nháp qua hoặc về trước 01/01/2027 thì thuế tự đổi lại khi lưu.
+
+**Hệ thống tính thế nào**
+| Trường hợp | Thuế |
+|---|---|
+| Đơn mua cần hàng tới hết 31/12/2026 | 8% |
+| Đơn mua cần hàng từ 01/01/2027, dù đặt từ tháng 12 | 10% |
+| Đơn đã xác nhận với 8%, hàng nhập kho từ 01/01/2027 | Đơn giữ 8%, phiếu nhập kho 10% |
+| Trả hàng cho nhà cung cấp | Như phiếu nhập kho gốc |
+
+**Lưu ý**
+- Món 0%, 5%, 10% và đơn không thuế giữ nguyên.
+- Thuế trên đơn mua là số dự kiến. Hoá đơn mua ghi theo hoá đơn nhà cung cấp gửi, lệch với đơn thì theo hoá đơn.
+- Có văn bản gia hạn 8%: Kế toán đổi ngày ở Cài đặt cuối ngày, đơn mua đổi theo.
 
 ## Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
 Từ khoá: đơn cũ quá hẹn, trễ hẹn, nhà cung cấp quên giao, không giao, đặt trùng, giao gộp, kho nhận dư, hẹn lại, huỷ phần chưa giao, đóng đơn

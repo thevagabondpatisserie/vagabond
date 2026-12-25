@@ -223,12 +223,22 @@ def _kiem_ky_hieu():
 		"co_nay": int(xet_ky_hieu(ds, tt["ky_nay"])), "co_sau": int(xet_ky_hieu(ds, tt["ky_sau"]))}
 
 
+def ngay_tinh_thue(doc):
+	"""Ngày quyết định thuế của một chứng từ chưa ghi sổ. THUẦN.
+
+	Đơn mua lấy ngày cần hàng ở đầu đơn; đầu đơn còn trống (ERPNext điền sau
+	khi tính tiền) thì lấy ngày sớm nhất trên dòng hàng, đúng cách ERPNext điền."""
+	dong = [str(d.get("schedule_date"))[:10] for d in doc.get("items") or [] if d.get("schedule_date")]
+	return (doc.get("posting_date") or doc.get("delivery_date") or doc.get("schedule_date")
+		or (min(dong) if dong else None) or doc.get("transaction_date"))
+
+
 def phai_doi(doc):
 	"""Chứng từ này tính theo mức sau hạn (True) hay còn 8% (False).
 
 	- đã ghi sổ: giữ đúng cách đã ghi, không theo Cài đặt mới;
 	- trả hàng, điều chỉnh của một tờ: theo tờ gốc, dù lập năm sau;
-	- phiếu đặt: theo ngày giao;
+	- phiếu đặt, đơn mua: theo ngày giao;
 	- còn lại: theo ngày bán.
 	"""
 	import frappe
@@ -237,7 +247,7 @@ def phai_doi(doc):
 	if doc.get("is_return") or doc.get("is_debit_note"):
 		if doc.get("return_against"):
 			return bool(frappe.db.get_value(doc.doctype, doc.get("return_against"), TRUONG_CO))
-	return het_8(doc.get("posting_date") or doc.get("delivery_date") or doc.get("transaction_date"), han_8())
+	return het_8(ngay_tinh_thue(doc), han_8())
 
 
 def dat_muc(doc):
@@ -281,6 +291,24 @@ TRUONG_MOI = {
 		},
 	],
 	"Sales Taxes and Charges": [
+		{
+			"fieldname": TRUONG_GOC, "label": "Mức thuế trước khi đổi theo ngày", "fieldtype": "Float",
+			"read_only": 1, "hidden": 1, "insert_after": "rate",
+		},
+	],
+	"Purchase Order": [
+		{
+			"fieldname": TRUONG_CO, "label": "Thuế 8% đã đổi thành 10% theo ngày", "fieldtype": "Check",
+			"read_only": 1, "hidden": 1, "no_copy": 1, "insert_after": "taxes_and_charges",
+		},
+	],
+	"Purchase Receipt": [
+		{
+			"fieldname": TRUONG_CO, "label": "Thuế 8% đã đổi thành 10% theo ngày", "fieldtype": "Check",
+			"read_only": 1, "hidden": 1, "no_copy": 1, "insert_after": "taxes_and_charges",
+		},
+	],
+	"Purchase Taxes and Charges": [
 		{
 			"fieldname": TRUONG_GOC, "label": "Mức thuế trước khi đổi theo ngày", "fieldtype": "Float",
 			"read_only": 1, "hidden": 1, "insert_after": "rate",
