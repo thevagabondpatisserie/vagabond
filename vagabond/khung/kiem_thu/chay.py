@@ -259,6 +259,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_loc_gon_952,
 	# v1032 vòng viền ô gõ nằm đúng khung, ô tìm màn Trợ lý trả lời khách (anh Việt 24/12/2026).
 	thu_o_tim_1032,
+	# v1041 chạy được trên cả nền đang dùng lẫn Frappe, ERPNext mới (25/12/2026).
+	thu_nen_moi_1041,
 	thu_so_don_sua_828,
 	thu_so_don_con_lam_793,
 	# v747 đơn chat lên thẳng ERP, phiếu đặt mã CHT (anh Việt duyệt 08/12/2026).

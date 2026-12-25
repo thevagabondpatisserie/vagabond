@@ -125,6 +125,7 @@
   },
   {
    "fieldname": "tong_gui",
+   "ignore_xss_filter": 1,
    "fieldtype": "Small Text",
    "label": "Số lúc gửi (máy ghi)"
   },
@@ -165,11 +166,13 @@
   },
   {
    "fieldname": "ban_chup",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "label": "Bản chụp lúc xác nhận (máy ghi)"
   },
   {
    "fieldname": "tep",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "label": "Tệp đã gửi (máy ghi)"
   },
@@ -201,7 +204,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-23 08:30:00.000000",
+ "modified": "2026-12-25 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Doi Chieu NCC",

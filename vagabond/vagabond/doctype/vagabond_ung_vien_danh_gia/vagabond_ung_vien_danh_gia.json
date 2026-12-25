@@ -3,7 +3,7 @@
  "name": "Vagabond Ung Vien Danh Gia",
  "module": "Vagabond",
  "engine": "InnoDB",
- "modified": "2026-10-30 20:00:00.000000",
+ "modified": "2026-12-25 13:00:00.000000",
  "istable": 1,
  "editable_grid": 0,
  "fields": [
@@ -43,6 +43,7 @@
   },
   {
    "fieldname": "diem",
+   "ignore_xss_filter": 1,
    "fieldtype": "Small Text",
    "label": "Điểm từng tiêu chí",
    "read_only": 1

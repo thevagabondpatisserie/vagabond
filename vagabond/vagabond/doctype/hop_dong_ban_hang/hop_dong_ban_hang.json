@@ -452,12 +452,14 @@
   },
   {
    "fieldname": "lich_su_event",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "label": "Lịch sử khách đổi (máy ghi)",
    "read_only": 1
   },
   {
    "fieldname": "doi_cho_bep",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "label": "Khách xin đổi sát giờ, chờ bếp trưởng",
    "read_only": 1
@@ -475,7 +477,7 @@
    "link_fieldname": "custom_hop_dong"
   }
  ],
- "modified": "2026-12-21 15:00:00.000000",
+ "modified": "2026-12-25 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Hop Dong Ban Hang",

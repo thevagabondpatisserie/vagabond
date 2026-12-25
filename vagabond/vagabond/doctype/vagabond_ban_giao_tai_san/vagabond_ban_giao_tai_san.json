@@ -80,6 +80,7 @@
   },
   {
    "fieldname": "mon_kem",
+   "ignore_xss_filter": 1,
    "fieldtype": "Small Text",
    "label": "Món kèm theo (JSON)"
   },
@@ -162,6 +163,7 @@
   },
   {
    "fieldname": "mon_thieu",
+   "ignore_xss_filter": 1,
    "fieldtype": "Small Text",
    "label": "Món thiếu (JSON)"
   },
@@ -192,12 +194,13 @@
   },
   {
    "fieldname": "nhat_ky",
+   "ignore_xss_filter": 1,
    "fieldtype": "Text",
    "label": "Nhật ký (JSON)"
   }
  ],
  "links": [],
- "modified": "2026-12-17 20:00:00.000000",
+ "modified": "2026-12-25 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Ban Giao Tai San",

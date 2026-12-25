@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Form Khach",
- "modified": "2026-12-09 16:00:00.000000",
+ "modified": "2026-12-25 13:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "autoname": "FKH-.#####",
@@ -138,6 +138,7 @@
   },
   {
    "fieldname": "du_lieu",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "label": "Dữ liệu điền sẵn",
    "read_only": 1

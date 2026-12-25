@@ -13,7 +13,7 @@ import frappe
 from frappe.utils import today
 
 from vagabond import thu_tien as tt
-from vagabond.khung.kiem_that.nen import ca, la, dung, _DA_TAO
+from vagabond.khung.kiem_that.nen import ca, la, dung, _DA_TAO, xoa_tep_thu
 from vagabond.khung.kiem_that.thu_cua_thue_243 import _nen, _mon, _app
 from vagabond.khung.kiem_that.thu_ho_so_tt_v445 import _tk_ngan_hang
 from vagabond.khung.kiem_that.thu_sepay_mb_247 import _tai_khoan_cong_ty_moi
@@ -95,8 +95,7 @@ class _Tep:
 	def __exit__(self, *a):
 		t = self.tep
 		if t and t.name and frappe.db.exists('File', t.name):
-			duong = Path(t.get_full_path())
-			t.delete(ignore_permissions=True)
+			duong = xoa_tep_thu(t)
 			dung('tệp UNC thử đã dọn trên đĩa', not duong.exists())
 		elif t is not None and t.flags.new_file:
 			t.on_rollback()

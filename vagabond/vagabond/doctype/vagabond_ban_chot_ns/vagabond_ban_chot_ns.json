@@ -42,13 +42,14 @@
   },
   {
    "fieldname": "du_lieu",
+   "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
    "label": "Số liệu (JSON)"
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-22 10:00:00.000000",
+ "modified": "2026-12-25 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Ban Chot NS",

@@ -125,7 +125,8 @@ def quyen_ke_toan_doc_lap():
         for vai in ('Sales User','Accounts User','Accounts Manager'):
             frappe.set_user('Administrator')
             hd=_hoa_don(False);hd.vgb_quay='TCV';hd.custom_nguon='Tại chỗ';hd.vgb_pt_thanh_toan='Tiền mặt';hd.save(ignore_permissions=True)
-            u.set('roles',[{'role':vai}]);u.save(ignore_permissions=True)
+            # Trưởng kế toán trên site luôn kèm Accounts User; riêng Accounts Manager không có quyền đọc Item của ERPNext.
+            u.set('roles',[{'role':v} for v in sorted({vai,'Accounts User'} if vai=='Accounts Manager' else {vai})]);u.save(ignore_permissions=True)
             frappe.clear_cache(user=u.name);frappe.set_user(u.name)
             if vai!='Sales User':
                 dung('không có vai bán hàng ẩn',not ban_hang.QUYEN_BAN_HANG.intersection(frappe.get_roles()))
