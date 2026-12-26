@@ -60,7 +60,7 @@ def _dang_nhap(thu, email):
 	thu.clear()
 	if not cn.phat_ma_vao(email):
 		return {}
-	la("thư mã tới đúng email", thu[-1]["recipients"], [email])
+	la("thư mã tới đúng email, đúng banner đăng nhập", (thu[-1]["recipients"], "banner-dang_nhap_cong_ncc.png" in thu[-1]["message"], "doi_chieu_cong_no" in thu[-1]["message"]), ([email], True, False))
 	so = re.search(r">(\d{6})<", thu[-1]["message"]).group(1)
 	ra = {}
 	for x in _goi(cn.vao, email=email, ma_so=so)["ds"]:

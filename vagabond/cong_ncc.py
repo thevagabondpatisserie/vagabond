@@ -368,7 +368,7 @@ def phat_ma_vao(email):
 	r.expire(giu, giay)
 	if cu and cu.decode() != moi:
 		r.delete(_khoa_ma(email, cu.decode()))
-	xm.thu_ma(email, frappe.db.get_value("Supplier", ds[0].ncc, "supplier_name"), ma, "Mã đăng nhập Cổng nhà cung cấp của The Vagabond Pâtisserie:", "Mã đăng nhập Cổng nhà cung cấp")
+	xm.thu_ma(email, frappe.db.get_value("Supplier", ds[0].ncc, "supplier_name"), ma, "Mã đăng nhập Cổng nhà cung cấp của The Vagabond Pâtisserie:", "Mã đăng nhập Cổng nhà cung cấp", True)
 	return 1
 
 
