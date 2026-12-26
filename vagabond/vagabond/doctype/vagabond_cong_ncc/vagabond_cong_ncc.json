@@ -2,7 +2,7 @@
  "actions": [],
  "autoname": "hash",
  "creation": "2026-12-22 23:50:00.000000",
- "description": "Link riêng của từng nhà cung cấp với từng công ty vào trang đối chiếu công nợ (v977). Không lưu link, chỉ lưu số lần đổi link.",
+ "description": "Mỗi nhà cung cấp với từng công ty một dòng trên Cổng nhà cung cấp: nơi nhận mã, lịch nghỉ, số lần đăng xuất mọi máy.",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -25,7 +25,14 @@
   "ma_han",
   "ma_sai",
   "ma_dem",
-  "ma_tu"
+  "ma_tu",
+  "cb_nghi",
+  "nghi_tu",
+  "nghi_den",
+  "nghi_chot",
+  "nghi_ghi",
+  "nghi_nguoi",
+  "nghi_luc"
  ],
  "fields": [
   {
@@ -146,11 +153,46 @@
    "fieldtype": "Datetime",
    "label": "Đếm từ lúc",
    "hidden": 1
+  },
+  {
+   "fieldname": "cb_nghi",
+   "fieldtype": "Section Break",
+   "label": "Lịch nghỉ nhà cung cấp báo"
+  },
+  {
+   "fieldname": "nghi_tu",
+   "fieldtype": "Date",
+   "label": "Nghỉ từ ngày"
+  },
+  {
+   "fieldname": "nghi_den",
+   "fieldtype": "Date",
+   "label": "Nghỉ đến hết ngày"
+  },
+  {
+   "fieldname": "nghi_chot",
+   "fieldtype": "Date",
+   "label": "Nhận đơn đến hết ngày"
+  },
+  {
+   "fieldname": "nghi_ghi",
+   "fieldtype": "Small Text",
+   "label": "Ghi chú"
+  },
+  {
+   "fieldname": "nghi_nguoi",
+   "fieldtype": "Data",
+   "label": "Người báo"
+  },
+  {
+   "fieldname": "nghi_luc",
+   "fieldtype": "Datetime",
+   "label": "Báo lúc"
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-23 08:30:00.000000",
+ "modified": "2026-12-25 23:40:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Cong NCC",

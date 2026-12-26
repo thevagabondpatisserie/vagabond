@@ -667,11 +667,15 @@ def gui(ht=None, noi_dung=None, khoa_gui=None, du_thao=None):
 	_kiem()
 	ht = str(ht or "")
 	du_thao = str(du_thao or "") or None
+	from vagabond import gop_kenh
+
+	luc = now_datetime()
 	mon = _mon_kem(du_thao)
 	kq = gui_trong_khoa(ht, noi_dung, "Trợ lý" if du_thao else "Sales", frappe.session.user,
 		str(khoa_gui or "")[:60], du_thao)
 	if not kq["ok"]:
 		frappe.throw(kq["loi"] or "Kênh chưa nhận tin.", title="Chưa gửi được")
+	gop_kenh.da_tra_loi(ht, luc)
 	if mon:
 		# v810: câu trợ lý soạn kèm thẻ món; Sales duyệt câu thì thẻ đi theo, khoá riêng theo câu nên
 		# bấm lại không gửi trùng thẻ đã tới khách.
@@ -704,12 +708,16 @@ def gui_mon(ht=None, mon=None, chu_kem=None, khoa_gui=None):
 	chuyền, hay mỗi món một tin ở Zalo, WhatsApp): mỗi tin một khoá gửi riêng theo vai tin (khoa_gui:chu, :the, :mon:i, :nut), nên
 	bấm lại sau lỗi chỉ gửi những tin chưa đi, không gửi trùng tin đã tới khách."""
 	_kiem()
+	from vagabond import gop_kenh
+
+	luc = now_datetime()
 	ma_ds = json.loads(mon) if isinstance(mon, str) and mon.strip().startswith("[") else mon
 	r = gui_the(str(ht or ""), ma_ds, chu_kem, "Sales", frappe.session.user, str(khoa_gui or "")[:50] or secrets.token_hex(8))
 	if r["loi"]:
 		truoc = ("Đã gửi %d trên %d tin. " % (r["da"], r["tong"])) if r["da"] else ""
 		frappe.throw(truoc + r["loi"] + (" Bấm gửi lại: tin đã tới khách không gửi lại."
 			if r["da"] and not r["chua_ro"] else ""), title="Chưa gửi xong")
+	gop_kenh.da_tra_loi(str(ht or ""), luc)
 	return {"ok": 1, "so_tin": r["tong"], "so_mon": r["so_mon"]}
 
 
@@ -778,6 +786,18 @@ COT_DS = ("name", "kenh", "ten_hien", "ten_kenh_khach", "anh_dai_dien", "khach",
 	"so_chua_doc", "co_du_thao", "loai_chat")
 
 
+def _dem_khach(where, ts, gop):
+	from vagabond import gop_kenh
+
+	return cint(frappe.db.sql("select %s from `tab%s` h where %s" % (gop_kenh.DEM, DT_HT, where), (gop,) + tuple(ts))[0][0])
+
+
+def _dem_theo(cot, where, ts, gop):
+	from vagabond import gop_kenh
+
+	return frappe.db.sql("select %s, %s from `tab%s` h where %s group by %s" % (cot, gop_kenh.DEM, DT_HT, where, cot), (gop,) + tuple(ts))
+
+
 @frappe.whitelist()
 def danh_sach(tt="", kenh="", so_ngay=1, tim="", bat_dau=0, giai_doan="", loai=""):
 	"""Màn Chat tư vấn khách: dòng hội thoại kèm số đếm từng chip trên ĐỦ bộ lọc."""
@@ -790,6 +810,11 @@ def danh_sach(tt="", kenh="", so_ngay=1, tim="", bat_dau=0, giai_doan="", loai="
 	so_ngay = cint(so_ngay)
 	if so_ngay not in t.LOC_NGAY:
 		so_ngay = 1
+	from vagabond import gop_kenh
+	from vagabond.khach_hang import ds_khach_gop
+
+	# v1060: một khách nhiều kênh là một dòng, mọi số đếm là số khách.
+	gop = tuple(ds_khach_gop())
 	tt = tt if tt in t.LOC_TT else ""
 	kenh = kenh if kenh in t.KENH else ""
 	gd = giai_doan if giai_doan in t.GIAI_DOAN else ""
@@ -804,26 +829,25 @@ def danh_sach(tt="", kenh="", so_ngay=1, tim="", bat_dau=0, giai_doan="", loai="
 	bat_dau = max(0, cint(bat_dau))
 	# Thứ tự lấy từ một nguồn t.THU_TU_DS, cùng thứ tự trên mọi trang.
 	dong = frappe.db.sql("select %s from `tab%s` h where %s order by %s limit %%s offset %%s"
-		% (", ".join("h." + x for x in COT_DS), DT_HT, where, t.THU_TU_DS), tuple(ts) + (TRANG_DS + 1, bat_dau), as_dict=True)
+		% (", ".join("h." + x for x in COT_DS), DT_HT, gop_kenh.dk_mot_dong(where, DT_HT), t.THU_TU_DS),
+		tuple(ts) + (gop,) + tuple(ts) + (TRANG_DS + 1, bat_dau), as_dict=True)
 	con = 1 if len(dong) > TRANG_DS else 0
 	dong = dong[:TRANG_DS]
 	g = _giay(bay_gio)
 	dem_tt = {}
 	for ma in t.LOC_TT:
 		w, p = t.dk_loc(ma, kenh, so_ngay, tim, nguoi, bg, gd, loai)
-		dem_tt[ma] = cint(frappe.db.sql("select count(*) from `tab%s` h where %s" % (DT_HT, w), tuple(p))[0][0])
+		dem_tt[ma] = _dem_khach(w, p, gop)
 	w, p = t.dk_loc(tt, "", so_ngay, tim, nguoi, bg, gd, loai)
-	dem_kenh = {"": 0}
-	for k, n in frappe.db.sql("select h.kenh, count(*) from `tab%s` h where %s group by h.kenh" % (DT_HT, w), tuple(p)):
+	dem_kenh = {"": _dem_khach(w, p, gop)}
+	for k, n in _dem_theo("h.kenh", w, p, gop):
 		dem_kenh[k] = cint(n)
-		dem_kenh[""] += cint(n)
 	# v777: chip loại chat có đếm trên ĐỦ bộ lọc đang xem (trừ chính chip loại).
 	w, p = t.dk_loc(tt, kenh, so_ngay, tim, nguoi, bg, gd)
-	dem_loai = {"": 0}
-	for k, n in frappe.db.sql("select ifnull(h.loai_chat, ''), count(*) from `tab%s` h where %s group by ifnull(h.loai_chat, '')" % (DT_HT, w), tuple(p)):
+	dem_loai = {"": _dem_khach(w, p, gop)}
+	for k, n in _dem_theo("ifnull(h.loai_chat, '')", w, p, gop):
 		if k:
 			dem_loai[k] = cint(n)
-		dem_loai[""] += cint(n)
 	ten_sales = _ten_nguoi([r.sales for r in dong])
 	ra = []
 	for r in dong:
@@ -831,6 +855,7 @@ def danh_sach(tt="", kenh="", so_ngay=1, tim="", bat_dau=0, giai_doan="", loai="
 		x["ten_sales"] = ten_sales.get(r.sales or "", "")
 		x["loai_mau"] = G.MAU_LOAI.get(r.get("loai_chat") or "", "xm")
 		ra.append(x)
+	gop_kenh.them_vao_dong(ra)
 	c = cd()
 	return {
 		"ds": ra, "con_nua": con, "bat_dau": bat_dau, "dem_tt": dem_tt, "dem_kenh": dem_kenh, "giai_doan": gd,
@@ -851,8 +876,10 @@ def dem():
 	bật hoặc người không có vai Sales thì 0, không báo lỗi trên trang chủ."""
 	if not _co(VAI_XEM) or not cint(cd().get("bat")):
 		return {"so": 0}
+	from vagabond.khach_hang import ds_khach_gop
+
 	w, p = t.dk_loc(t.TT_CHUA_TRA_LOI, "", 0, "", frappe.session.user, _sql_luc(now_datetime()))
-	return {"so": cint(frappe.db.sql("select count(*) from `tab%s` h where %s" % (DT_HT, w), tuple(p))[0][0])}
+	return {"so": _dem_khach(w, p, tuple(ds_khach_gop()))}
 
 
 def _ten_nguoi(ds):
@@ -865,17 +892,29 @@ def _ten_nguoi(ds):
 # ---------------------------------------------------------------- một hội thoại
 
 @frappe.whitelist()
-def mo(ht=None, truoc=None):
+def mo(ht=None, truoc=None, tu_chon=0):
 	"""Màn Hội thoại: đầu trang, tin nhắn (60 tin mới nhất, `truoc` để xem tin
-	cũ hơn), câu trợ lý đang chờ duyệt, ghi chú nội bộ. Mở là đọc hết tin."""
+	cũ hơn), câu trợ lý đang chờ duyệt, ghi chú nội bộ. Mở là đọc hết tin.
+	v1060: tin của mọi kênh cùng khách trộn theo giờ; ht là kênh đang trả lời. tu_chon: máy chọn kênh trả lời
+	(kênh khách vừa nhắn), app đọc lại ở ht.name."""
 	_kiem()
+	from vagabond import gop_kenh
+
 	h = frappe.db.get_value(DT_HT, ht, "*", as_dict=True)
 	if not h:
 		frappe.throw("Không tìm thấy hội thoại.")
-	loc = {"hoi_thoai": ht, "trang_thai": ["not in", ["Chờ duyệt", "Đã bỏ"]], "chieu": ["!=", "Nội bộ"]}
+	c = cd()
+	bay_gio = now_datetime()
+	cac_ht = gop_kenh.nhom(ht, h.khach)
+	kenh_ds = gop_kenh.kenh_ds(cac_ht, c, bay_gio) if len(cac_ht) > 1 else []
+	if kenh_ds and cint(tu_chon):
+		moi = gop_kenh.chon_tra_loi(kenh_ds, ht)
+		if moi != ht:
+			ht, h = moi, frappe.db.get_value(DT_HT, moi, "*", as_dict=True)
+	loc = {"hoi_thoai": ["in", cac_ht], "trang_thai": ["not in", ["Chờ duyệt", "Đã bỏ"]], "chieu": ["!=", "Nội bộ"]}
 	if truoc:
 		loc["luc"] = ["<", truoc]
-	tin = frappe.get_all(DT_TIN, filters=loc, fields=["name", "chieu", "loai", "noi_dung", "tep", "luc", "nguon",
+	tin = frappe.get_all(DT_TIN, filters=loc, fields=["name", "hoi_thoai", "chieu", "loai", "noi_dung", "tep", "luc", "nguon",
 		"nguoi", "trang_thai", "loi", "dua_tren", "the_mon", "chu_de", "danh_gia"], order_by="luc desc, creation desc",
 		limit_page_length=TRANG_TIN + 1)
 	con_cu = 1 if len(tin) > TRANG_TIN else 0
@@ -883,7 +922,7 @@ def mo(ht=None, truoc=None):
 	du_thao = frappe.get_all(DT_TIN, filters={"hoi_thoai": ht, "trang_thai": "Chờ duyệt"},
 		fields=["name", "noi_dung", "dua_tren", "nhom", "luc", "ly_do_cho", "mon_kem", "chu_de", "danh_gia"], order_by="luc desc",
 		limit_page_length=3)
-	ghi_chu = frappe.get_all(DT_TIN, filters={"hoi_thoai": ht, "chieu": "Nội bộ"},
+	ghi_chu = frappe.get_all(DT_TIN, filters={"hoi_thoai": ["in", cac_ht], "chieu": "Nội bộ"},
 		fields=["name", "noi_dung", "tep", "luc", "nguoi"], order_by="luc desc", limit_page_length=20)
 	ten = _ten_nguoi([x.nguoi for x in tin] + [x.nguoi for x in ghi_chu] + [h.sales])
 	for x in tin + ghi_chu:
@@ -903,12 +942,12 @@ def mo(ht=None, truoc=None):
 			x["mon_kem"] = [m.get("ten") or m.get("ma") for m in json.loads(x.mon_kem or "[]") if isinstance(m, dict)]
 		except ValueError:
 			x["mon_kem"] = []
-	if cint(h.so_chua_doc) and not truoc:
-		frappe.db.set_value(DT_HT, ht, "so_chua_doc", 0, update_modified=False)
+	chua_doc = cac_ht if len(cac_ht) > 1 else [ht] if cint(h.so_chua_doc) else []
+	if chua_doc and not truoc:
+		for x in frappe.get_all(DT_HT, filters={"name": ["in", chua_doc], "so_chua_doc": [">", 0]}, pluck="name") if len(cac_ht) > 1 else chua_doc:
+			frappe.db.set_value(DT_HT, x, "so_chua_doc", 0, update_modified=False)
 		frappe.db.commit()
-	bay_gio = now_datetime()
 	cs = t.cua_so(h.kenh, _giay(h.khach_nhan_cuoi), _giay(bay_gio))
-	c = cd()
 	from vagabond import tin_tu_dong
 
 	# v757: chip Gọi khách (anh/chị) và nút Mời đánh giá Google.
@@ -923,6 +962,10 @@ def mo(ht=None, truoc=None):
 	except ValueError:
 		nk = {}
 	tro_ly = t.chu_nhat_ky(nk, h.khach_nhan_cuoi, bay_gio, cint(c.get("tro_ly_bat")), cho_tra_loi=cint(h.cho_tra_loi))
+	goi_y_gop = gop_kenh.goi_y(h)
+	from vagabond import khach_cho
+
+	cho_khac = khach_cho.dem_khac(c, bay_gio, cac_ht) if not truoc else 0
 	h = _ds_dong({k: h.get(k) for k in COT_DS + ("ma_khach_kenh", "nguon_qc", "khach_nhan_cuoi")}, _giay(bay_gio))
 	h["khach_nhan_cuoi"] = str(h.get("khach_nhan_cuoi") or "")
 	h["ten_sales"] = ten.get(h.get("sales") or "", "")
@@ -932,7 +975,7 @@ def mo(ht=None, truoc=None):
 		"giai_doan": [{"ma": g, "giai_thich": t.GIAI_THICH_GIAI_DOAN[g]} for g in t.GIAI_DOAN],
 		"cau_mau": cau_mau(c),
 		"xung": them["xung"], "xung_chon": them["xung_chon"], "danh_gia": them["danh_gia"], "goi_y": goi_y,
-		"tro_ly": tro_ly,
+		"tro_ly": tro_ly, "kenh_ds": kenh_ds, "goi_y_gop": goi_y_gop, "cho_khac": cho_khac,
 	}
 
 
@@ -1169,6 +1212,10 @@ def thong_tin(ht=None):
 	ra["dong_thoi_gian"] = dong_thoi_gian(h.khach)
 	ra["vi"] = _vi_uu_dai(h.khach)
 	ra["so_dia_chi"] = frappe.db.count(DT_DC, {"khach": h.khach})
+	# v1059: công ty khách hay xuất hoá đơn.
+	from vagabond import cong_ty_khach
+
+	ra["cong_ty"] = cong_ty_khach.cua(h.khach)
 	return ra
 
 

@@ -1067,6 +1067,7 @@ function pwaSauDangNhap() {
   /* v1008: chỉ đăng ký lại ngầm khi máy ĐÃ cho phép. Hỏi quyền ngay ở đây không có lượt bấm nên iPhone
      bỏ qua, nhân viên không bao giờ thấy hộp hỏi; việc hỏi nay do hộp qdNhac trên trang chủ làm. */
   try { setTimeout(function () { if ('Notification' in window && Notification.permission === 'granted') pwaXinQuyenThongBao(0); }, 1500); } catch (e) { }
+  try { qdGan(); } catch (e) { }
 }
 
 async function __boot(){

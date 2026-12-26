@@ -331,6 +331,7 @@ function ccVe() {
   });
   ccMoLuc = Date.now();
   ccGanBam(k, function (e) { ccBam(e); });
+  if (ccNhacCa) { var mnc = ccNhacCa; ccNhacCa = ''; ccMoNhac(mnc, k); }
   if (ccMoSau) {
     var mmo = ccMoSau; ccMoSau = '';
     /* Việc không thuộc ca đang hiện (ca đã đổi): nói rõ, không im lặng. */
@@ -420,14 +421,31 @@ function ccBienNhan(r, viec) {
 }
 /* ---------- v1022 Bấm lệch thì hỏi một câu, không để mất công (cham_hoi.py). Anh Việt chọn cả 4 màn 24/12/2026 ---------- */
 var ccMoLuc = 0;
+/* v1057: mở từ thông báo Ra ca (/cham-cong?ca=<mã>): hỏi ngay câu Về bây giờ hay còn làm tiếp của đúng ca đó. */
+function ccCaTuDiaChi(tim, duong) {
+  if (vgbBoBep(duong).replace(/\/+$/, '') !== '/cham-cong') return '';
+  var ma = '';
+  try { ma = new URLSearchParams(String(tim || '')).get('ca') || ''; } catch (e) { }
+  return /^[A-Za-z0-9-]{3,40}$/.test(ma) ? ma : '';
+}
+var ccNhacCa = '';
+try { ccNhacCa = ccCaTuDiaChi(location.search, location.pathname); } catch (eCcCa) { }
+function ccMoNhac(ma, k) {
+  var kq = ccKq || {}, x = kq.hoi, ra = (kq.nut || {}).viec === 'ra';
+  if (!ra || !kq.ca || (kq.ca.ma !== ma && !(x && x.ma === ma))) { toast('Ca trong thông báo không còn chờ Ra ca, bạn không phải bấm gì thêm.', 5000); return; }
+  if (kq.chan || !x || x.k !== 'ra' || +x.con > 0) return;
+  ccHoiCa({ target: k.querySelector('[data-cccham]') }, ccCanHoi(x, 0) || 'het', x);
+}
 var CC_TRE_HOI = 30, CC_SOM_HOI = 5;
 /* THUẦN: lượt bấm lúc này phải hỏi câu nào. x: số liệu máy chủ lúc mở màn; troi: số phút màn đã mở. */
 function ccCanHoi(x, troi) {
   if (!x) return '';
   if (x.k === 'vao') return +x.sau - troi <= 0 ? 'quen_vao' : '';
   var con = +x.con - troi;
-  if (con > CC_SOM_HOI) return 'som';
-  return con <= -CC_TRE_HOI && +x.tc ? 'tre' : '';
+  if (con > CC_SOM_HOI) return +x.noi ? '' : 'som';
+  if (con >= 0) return '';
+  /* Công tắc Tăng ca chỉ quyết định câu xin làm thêm, không bỏ câu Còn làm tiếp (Codex #1034). */
+  return con <= -CC_TRE_HOI && +x.tc ? 'tre' : 'het';
 }
 function ccDangThem(kq) {
   var x = kq.hoi;
@@ -447,16 +465,20 @@ function ccNutChon(attr, ten, phu, chinh) {
 /* THUẦN: tiêu đề, câu và các lựa chọn của từng câu hỏi. */
 function ccCauHoi(hoi, x, troi, gio) {
   var phut = Math.floor(troi - x.con);
-  if (hoi === 'tre') return { tua: 'Bạn vừa làm thêm phải không?', cau: x.ten + ' hết lúc ' + x.het + ', bây giờ là ' + gio + '.', chon: [
-    ['lam_them', 'Đúng, tôi làm thêm ' + otcPhut(Math.floor(phut / 15) * 15), 'Ghi đủ công ca chính và gửi tăng ca luôn'],
-    ['ve_tre', 'Không, tôi chỉ về trễ', 'Ghi đủ công ca chính, không tính làm thêm'],
-    ['quen_ra', 'Tôi về từ trước, quên bấm', 'Chọn lại giờ về']] };
+  /* v1057: từ lúc hết ca là hỏi, để không ai Ra ca rồi lại Vào ca mới để làm thêm. */
+  var het = { tua: 'Bạn về bây giờ hay còn làm tiếp?', cau: x.ten + ' hết lúc ' + x.het + ', bây giờ là ' + gio + '.' };
+  var tiep = ['lam_tiep', 'Còn làm tiếp', 'Không ghi gì, lúc về bấm Ra ca một lần'];
+  if (hoi === 'het') return Object.assign(het, { chon: [['thuong', 'Về bây giờ', 'Ghi Ra ca lúc ' + gio], tiep] });
+  if (hoi === 'tre') return Object.assign(het, { chon: [
+    ['lam_them', 'Về bây giờ, có làm thêm ' + otcPhut(Math.floor(phut / 15) * 15), 'Ghi đủ công ca chính và gửi tăng ca luôn'],
+    ['ve_tre', 'Về bây giờ, không làm thêm', 'Ghi đủ công ca chính, không tính làm thêm'],
+    tiep] });
   if (hoi === 'som') return { tua: 'Chưa hết ca, bạn đi đâu?', cau: x.ten + ' còn tới ' + x.het + '.', chon: [
     ['nghi', 'Nghỉ giữa ca, lát vào lại', 'Vẫn là một ca, quay lại thì bấm Vào lại'],
     ['ve_som', 'Về sớm hôm nay', 'Ghi Ra ca lúc ' + gio],
     ['nham', 'Bấm nhầm', 'Không ghi gì, bạn vẫn đang trong ca']] };
   return { tua: 'Bạn đang đến hay đang về?', cau: x.ten + ' bắt đầu lúc ' + x.bd + ' mà chưa có giờ vào.', chon: [
-    ['quen_vao', 'Đang về, lúc đến quên bấm', 'Ghi Ra ca lúc ' + gio + ', rồi chọn giờ đến'],
+    ['quen_vao', 'Đang về, lúc đến quên bấm', 'Ghi Ra ca lúc ' + gio + '. Ca này thiếu giờ đến'],
     ['thuong', 'Mới đến làm', 'Ghi Vào ca lúc ' + gio]] };
 }
 /* THUẦN: giờ máy chủ lúc mở màn cộng số phút đã mở, vì đồng hồ điện thoại có thể sai. */
@@ -476,45 +498,17 @@ function ccHoiCa(e, hoi, x) {
     if (!y) return;
     hk.dong();
     if (y === 'nham') { toast('Không ghi gì. Bạn vẫn đang trong ca.', 3000); return; }
-    if (y === 'quen_ra') { ccChonGio({ ma: x.ma, dau: 'ra' }); return; }
+    if (y === 'lam_tiep') { toast('Không ghi gì, bạn vẫn đang trong ca. Lúc về bấm Ra ca một lần.', 4000); return; }
     ccBam(e, 0, y);
   };
   hk.ov.onclick = function (ev) { if (ev.target === hk.ov) hk.dong(); };
 }
-/* Thẻ hỏi giờ của ca thiếu một đầu, đứng đầu màn. Giờ có bằng chứng thì ghi ngay, còn lại chờ quản lý duyệt. */
+/* Thẻ báo ca thiếu một đầu, đứng đầu màn. v1057 (anh Việt 25/12/2026): không cho chọn lại giờ đến, giờ về. */
 function ccTheThieu(x) {
   if (!x) return '';
   var ve = x.dau === 'ra';
-  return '<div class="card" data-ccthieu="1" style="padding:14px 16px 8px;background:#fffaeb"><div style="font-size:16px;font-weight:700;color:var(--ui-ink,#102228)">' + h(x.ten_ngay + ' bạn ' + (ve ? 'về' : 'đến') + ' lúc mấy giờ?') + '</div>' +
-    '<div style="font-size:14px;color:var(--ui-text-2,#475467);margin:4px 0 10px;line-height:1.5">' + h(x.ten_ca + ': ' + (ve ? 'vào ca ' : 'ra ca ') + x.co + ', chưa có giờ ' + (ve ? 'về' : 'đến') + '. Chọn một dòng là xong.') + '</div>' +
-    (x.goi_y || []).map(function (g) { return ccNutChon('data-ccbu="' + h(g.gio) + '"', g.gio + ' ' + g.chu, +g.ngay ? 'Ghi ngay' : 'Gửi quản lý duyệt', 0); }).join('') +
-    ccNutChon('data-ccbu="khac"', 'Giờ khác', 'Tự chọn giờ', 0) + '</div>';
-}
-function ccBuBam(nut, x) {
-  var gio = nut.getAttribute('data-ccbu');
-  if (gio === 'khac') { ccChonGio(x); return; }
-  ccBuGui(nut, x, gio);
-}
-async function ccBuGui(nut, x, gio) {
-  if (nut.disabled) return false;
-  nut.disabled = true;
-  try {
-    var r = await api('vagabond.cham_hoi.bu_gio', { ma: x.ma, dau: x.dau, gio: gio });
-    toast(r.chu, 4500); go(scrCc, true); return true;
-  } catch (er) { nut.disabled = false; toast(errMsg(er), 6000); return false; }
-}
-function ccChonGio(x) {
-  var ve = x.dau === 'ra';
-  var hk = hopKhung(ve ? 'Bạn về lúc mấy giờ?' : 'Bạn đến lúc mấy giờ?', '<input type="time" class="nt" data-ccgio aria-label="' + (ve ? 'Giờ về' : 'Giờ đến') + '" style="height:52px;font-size:20px;width:100%">',
-    '<button type="button" class="btn" data-ccgiook style="flex:1;margin:0;min-height:48px">Gửi giờ này</button>');
-  hk.ov.onclick = function (ev) { if (ev.target === hk.ov) hk.dong(); };
-  hk.box.onclick = async function (ev) {
-    if (ev.target.closest('.x')) { hk.dong(); return; }
-    var t = ev.target.closest('[data-ccgiook]'), v = hk.box.querySelector('[data-ccgio]').value;
-    if (!t) return;
-    if (!v) { toast('Chọn giờ trước.', 3000); return; }
-    if (await ccBuGui(t, x, v)) hk.dong();
-  };
+  return '<div class="card" data-ccthieu="1" style="padding:14px 16px;background:#fffaeb"><div style="font-size:16px;font-weight:700;color:var(--ui-ink,#102228)">' + h(x.ten_ngay + ' chưa bấm ' + (ve ? 'Ra ca' : 'Vào ca')) + '</div>' +
+    '<div style="font-size:14px;color:var(--ui-text-2,#475467);margin-top:4px;line-height:1.5">' + h(x.ten_ca + ': ' + (ve ? 'vào ca ' : 'ra ca ') + x.co + ', không có giờ ' + (ve ? 'về' : 'đến') + ' nên ca này chưa có công. Không chọn lại giờ được, nhớ bấm ngay khi ' + (ve ? 'về' : 'đến') + '.') + '</div></div>';
 }
 
 /* ccDang: lúc bắt đầu lượt chấm đang chạy. Quá 2 phút coi như lượt cũ đã treo, cho bấm lại. */
@@ -544,8 +538,6 @@ async function ccBam(e, boHoiWifi, y) {
   if (e.target.closest('[data-bdhhu]')) { go(scrHuDau); return; }
   if (e.target.closest('[data-pumo]')) { go(scrPU); return; }
   if (otcBam(e, kq.tang_ca)) return;
-  var bu = e.target.closest('[data-ccbu]');
-  if (bu) { ccBuBam(bu, kq.thieu); return; }
   if (e.target.closest('[data-cclich]')) { go(scrLlv); return; }
   var nhacHs = e.target.closest('[data-ccnhachs]');
   if (nhacHs) { var maHs = nhacHs.getAttribute('data-ccnhachs'); go(function () { return scrHsns(maHs); }); return; }
@@ -623,9 +615,12 @@ async function ccBam(e, boHoiWifi, y) {
       var vt = await ccViTri();
       if (vt) { ts.vi_do = vt.vi_do; ts.kinh_do = vt.kinh_do; }
     }
+    /* v1057: nút lúc bấm là Ra ca của ca nào thì máy chủ chỉ ghi Ra ca của đúng ca đó. */
+    if ((kq.nut || {}).viec === 'ra' && kq.ca) ts.ca = kq.ca.ma;
     var r = await api('vagabond.cham_cong.cham', ts);
     toast(ccBienNhan(r, (kq.nut || {}).viec), +r.lap || r.them ? 6000 : 4000);
     go(scrCc, true);
+    if (r.loai === 'Vào ca' && !+r.lap && !+r.cho_tb && typeof qdMoiSauVao === 'function') setTimeout(function () { qdMoiSauVao().catch(function () { }); }, 2500);
   } catch (er) { toast(errMsg(er), 6000); go(scrCc, true); }
   finally { ccDang = 0; }
 }

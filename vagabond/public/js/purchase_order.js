@@ -1,9 +1,22 @@
+/* v1056 (anh Việt 25/12/2026): ô Thuế suất của đơn đã chọn thì máy chủ dựng lại dòng thuế theo ô đó lúc lưu,
+   nên các đường cũ (mẫu đầu phiếu, mẫu từng món, tự sửa bảng thuế) không còn tác dụng trên đơn này. */
+function vgbDaChonThue(frm) {
+	return !!frm.doc.vgb_thue_chon && frm.doc.vgb_thue_chon !== 'Chưa chọn';
+}
+function vgbKhoaBangThue(frm) {
+	frm.set_df_property('taxes', 'read_only', vgbDaChonThue(frm) || Number(frm.doc.vgb_thue_theo_mau) ? 1 : 0);
+}
+function vgbDoiThueChon(frm) {
+	vgbKhoaBangThue(frm);
+	if (frm.doc.docstatus === 0) frappe.show_alert({message: 'Thuế và tổng cộng tính lại theo Thuế suất của đơn khi bấm Lưu.', indicator: 'orange'}, 7);
+}
+
 /* #227: chọn mẫu đầu phiếu 5% nhưng dòng mang mẫu 8% vẫn tính 8%.
    Giữ thuế nhiều mức, đồng thời cho người dùng chọn rõ khi muốn áp cả đơn.
    Bỏ mẫu từng món bằng chuỗi rỗng để core dùng mẫu đầu phiếu. Không chọn
    template 5% ngoài danh mục món: core có thể đổi nó về 8% khi lưu. */
 function vgbTheoThueDauPhieu(frm) {
-	if (!Number(frm.doc.vgb_thue_theo_mau)) return;
+	if (!vgbDaChonThue(frm) && !Number(frm.doc.vgb_thue_theo_mau)) return;
 	(frm.doc.items || []).forEach(function (dong) {
 		dong.item_tax_template = '';
 		dong.item_tax_rate = '{}';
@@ -26,7 +39,7 @@ function vgbBoThueRaTuThem(frm) {
 }
 
 function vgbThueDonMua(frm) {
-	frm.set_df_property('taxes', 'read_only', Number(frm.doc.vgb_thue_theo_mau) ? 1 : 0);
+	vgbKhoaBangThue(frm);
 	/* Core gọi lại hàm tính này sau khi tải mẫu theo đơn giá. Chặn trên
 	   đúng instance PO để phản hồi chậm không nạp lại 8% trên màn hình. */
 	if (!frm.cscript.vgbDaGiuThue) {
@@ -45,7 +58,7 @@ function vgbThueDonMua(frm) {
 		cot.update_docfield_property('item_tax_template', 'in_list_view', 1);
 		cot.update_docfield_property('item_tax_template', 'label', 'Mẫu thuế từng món');
 	}
-	if (frm.doc.docstatus !== 0 || !frm.doc.taxes_and_charges) return;
+	if (frm.doc.docstatus !== 0 || !frm.doc.taxes_and_charges || vgbDaChonThue(frm)) return;
 	frm.add_custom_button('Áp mẫu thuế đã chọn cho mọi dòng', function () {
 		var tenMau = frm.doc.taxes_and_charges, congTy = frm.doc.company;
 		frappe.confirm('Áp ' + frappe.utils.escape_html(tenMau) + ' cho mọi dòng? Mẫu thuế riêng hiện có sẽ được thay trên đơn này.', async function () {
@@ -109,8 +122,10 @@ function vgbDonChoGiao(frm) {
 
 frappe.ui.form.on('Purchase Order', {
 	refresh: function (frm) { vgbThueDonMua(frm); vgbDonChoGiao(frm); },
+	vgb_thue_chon: function (frm) { vgbDoiThueChon(frm); },
+	vgb_thue_gom: function (frm) { vgbDoiThueChon(frm); },
 	vgb_thue_theo_mau: async function (frm) {
-		frm.set_df_property('taxes', 'read_only', Number(frm.doc.vgb_thue_theo_mau) ? 1 : 0);
+		vgbKhoaBangThue(frm);
 		if (Number(frm.doc.vgb_thue_theo_mau)) {
 			if (frm.doc.shipping_rule) {
 				await frm.set_value('vgb_thue_theo_mau', 0);

@@ -128,7 +128,8 @@ function sdKhoaO(el) {
   if (nm) return 'n:' + nm + (ty === 'radio' ? '=' + el.value : '');
   var tt = el.attributes || [];
   for (var i = 0; i < tt.length; i++) {
-    if (tt[i] && String(tt[i].name).indexOf('data-') === 0) return '@' + tt[i].name + '=' + tt[i].value;
+    /* data-sl chỉ là kiểu gõ số, mọi ô giống nhau: lấy làm khoá thì các ô đè số lên nhau (v1056). */
+    if (tt[i] && String(tt[i].name).indexOf('data-') === 0 && tt[i].name !== 'data-sl') return '@' + tt[i].name + '=' + tt[i].value;
   }
   return '';
 }
@@ -594,6 +595,12 @@ sdKhai('bao_gia', 'scrBgSua', {
   dat: function (v) { bgTay = v; bgMoRong = {}; },
   ma: function (a) { return a[0] || (bgTay && bgTay.name) || ''; },
   tieuDe: sdTieuDe('#bgf_ten', '#bgf_ten_khach', 'ten', 'ten_khach'), luu: ['vagabond.bao_gia.luu']
+});
+sdKhai('don_bao_gia', 'scrDonBaoGia', {
+  ten: 'Đơn mua từ báo giá', khongO: 1, lay: function () { return BGM && BGM.d ? { ma: BGM.ma, tep: BGM.tep, tt: BGM.tt, d: BGM.d } : null; },
+  dat: function (v) { BGM = v; }, ma: function () { return (BGM && BGM.ma) || ''; },
+  tieuDe: function (v) { return v && v.d ? (v.d.ten_ncc || v.d.ncc_viet || '') + ' · ' + v.d.mon.length + ' món' : ''; },
+  luu: ['vagabond.bao_gia_mua.luu']
 });
 sdKhai('thu_vien_bg', 'scrTvSua', {
   ten: 'Mục thư viện báo giá', lay: function () { return tvTay; },
@@ -1197,6 +1204,7 @@ scrTbiGhi = sdBoc('bao_tri_ghi', 'scrTbiGhi', scrTbiGhi);
 scrTsGiao = sdBoc('ban_giao_ts', 'scrTsGiao', scrTsGiao);
 scrTsThu = sdBoc('thu_ve_ts', 'scrTsThu', scrTsThu);
 qmtHoSo = sdBoc('meta_tru_the', 'qmtHoSo', qmtHoSo);
+scrDonBaoGia = sdBoc('don_bao_gia', 'scrDonBaoGia', scrDonBaoGia);
 hoanMoForm = sdBocHop('hoan_tien', 'hoanMoForm', hoanMoForm);
 hoanMoFormDu = sdBocHop('hoan_du', 'hoanMoFormDu', hoanMoFormDu);
 hoanMoFormHuy = sdBocHop('hoan_huy', 'hoanMoFormHuy', hoanMoFormHuy);

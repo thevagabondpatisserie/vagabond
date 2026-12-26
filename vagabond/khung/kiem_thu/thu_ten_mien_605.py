@@ -108,7 +108,7 @@ class _Req:
 		self.host, self.path, self.method, self.query_string = host, path, method, qs
 
 
-def _chay_hook(req, bat=1, doc_loi=False):
+def _chay_hook(req, bat=1, doc_loi=False, form=None):
 	"""Gọi truoc_request THẬT với frappe và werkzeug giả. Trả (ngoại lệ, số lần đọc Cài đặt)."""
 	doc = []
 
@@ -119,7 +119,7 @@ def _chay_hook(req, bat=1, doc_loi=False):
 		return bat
 
 	gia = {
-		"frappe": types.SimpleNamespace(local=types.SimpleNamespace(request=req),
+		"frappe": types.SimpleNamespace(local=types.SimpleNamespace(request=req, form_dict=form or {}),
 			db=types.SimpleNamespace(get_single_value=gsv)),
 		"werkzeug": types.ModuleType("werkzeug"),
 		"werkzeug.exceptions": types.ModuleType("werkzeug.exceptions"),

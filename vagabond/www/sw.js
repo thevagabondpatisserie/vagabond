@@ -41,17 +41,31 @@ self.addEventListener('push', function (e) {
     renotify: true,
     data: { url: d.duong_dan || '/bep' }
   };
+  /* Nút trên thông báo: Android hiện, iPhone bỏ qua. */
+  if (d.nut && d.nut.length) tuy.actions = d.nut;
   e.waitUntil(self.registration.showNotification(tieu, tuy));
 });
 
+/* Từ khi mỗi màn có địa chỉ riêng, tab của app thường đứng ở /cham-cong, /hoa-don chứ không ở /bep. Cả tên miền app. là của
+   app; tên miền khác thì chỉ nhận /bep. Mấy trang riêng dưới đây không nằm trong app nên không nghe lời nhắn. */
+function laApp(url) {
+  var x = new URL(url);
+  if (/^\/(kiem-banh|btp|kho-moi|kho-v2|in-tem|cuon-ma|app|desk|login)(\/|$)/.test(x.pathname)) return false;
+  return x.hostname.indexOf('app.') === 0 || x.pathname.indexOf('/bep') === 0;
+}
+
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
+  if (e.action === 'thoi') return;
   var u = (e.notification.data && e.notification.data.url) || '/bep';
   e.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (ds) {
       /* Da mo app roi thi dua tab do len, khong mo them tab thu hai. */
       for (var i = 0; i < ds.length; i++) {
-        if (ds[i].url.indexOf('/bep') >= 0 && 'focus' in ds[i]) return ds[i].focus();
+        if (!laApp(ds[i].url) || !('focus' in ds[i])) continue;
+        /* v1057: đưa app lên rồi báo app tự mở đúng màn. Không nạp lại trang: đang soạn dở thì mất. */
+        ds[i].postMessage({ vgb_mo: u });
+        return ds[i].focus();
       }
       if (self.clients.openWindow) return self.clients.openWindow(u);
     })

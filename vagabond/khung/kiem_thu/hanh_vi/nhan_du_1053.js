@@ -69,6 +69,7 @@ function phieu(ten, don) {
 }
 function don(duyet) {
   return { name: 'DMH-GIA-DU', docstatus: 0, supplier_name: 'Nhà cung cấp Giả', ngay: '2026-12-25', hen: '2026-12-25', nhom: 'nhap', mon: [{ ma: 'BOT', ten: 'Món BOT', sl: 5, dvt: 'Kg', gia: 1000, tien: 5000 }], phieu_nhap: [], hoa_don: [],
+    tong: 5000, tong_hang: 5000, ho_so: [], thue_dong: { chon: 'Không chịu thuế (KCT)', nhan: 'KCT', tien: 0, phi: 0, thieu: 0 },
     giao_du: { tu_don: 'DMH-GIA', tu_phieu: 'PNK-GIA-A', ngay: '2026-12-25', duyet_duoc: duyet, cho: 1, tra: 0, anh: ['/files/pg-gia.jpg'], anh_mon: {} } };
 }
 function mayChu(o) {
@@ -121,6 +122,7 @@ async function caDuyet() {
   const y = await mo(1); y.a.chay('gduHoiLyDo = function () { return Promise.resolve(GDU_LY_DO[1]); }'); await y.a.bam('[data-gdutra]'); await nghi();
   const z = await mo(0);
   return { goi: x.s.cuoi('vagabond.nhan_du.duyet'), tra: y.s.cuoi('vagabond.nhan_du.tra_ncc'),
+    xac_nhan_rieng: !!x.a.tim('#bgmXn') || /Đơn đang là bản nháp/.test(y.a.chu()),
     nguoi_khac: [!!z.a.tim('[data-gduok]') || !!z.a.tim('[data-gdutra]'), /Chờ Thu mua duyệt/.test(z.a.chu())] };
 }
 async function caDcm() {

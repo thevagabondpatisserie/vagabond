@@ -281,8 +281,10 @@ def dk_loc(tt, kenh, so_ngay, tim, nguoi, bay_gio_sql, giai_doan="", loai=""):
 		dk.append("h.kenh = %s")
 		ts.append(kenh)
 	if so_ngay:
-		dk.append("h.tin_cuoi_luc >= date_sub(%s, interval %s day)")
-		ts.extend([bay_gio_sql, int(so_ngay)])
+		# v1060 (anh Việt duyệt 25/12/2026): khách chưa được trả lời mà còn giờ nhắn thì luôn nằm trong danh sách, dù tin cuối
+		# đã quá khoảng ngày đang chọn (Zalo 7 ngày, TikTok 48 giờ). Đặt ở đây nên danh sách và mọi số đếm cùng một luật.
+		dk.append("(h.tin_cuoi_luc >= date_sub(%s, interval %s day) or (h.cho_tra_loi = 1 and h.han_nhan > %s))")
+		ts.extend([bay_gio_sql, int(so_ngay), bay_gio_sql])
 	if tt == TT_CHUA_TRA_LOI:
 		dk.append("h.cho_tra_loi = 1 and h.han_nhan > %s")
 		ts.append(bay_gio_sql)

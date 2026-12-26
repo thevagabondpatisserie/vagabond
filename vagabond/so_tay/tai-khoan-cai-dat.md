@@ -500,7 +500,7 @@ Từ khoá: thông báo, notification, push, web push, rung, báo phiếu chờ 
 
 Thông báo bắn cho người phải xử lý bước kế tiếp, theo chức vụ.
 
-Từ v1008, mở trang chủ trên điện thoại mà còn thiếu quyền thì hiện hộp Bật quyền cho điện thoại này: bấm [[Cho phép]], điện thoại hỏi thông báo rồi hỏi vị trí. Bấm [[Để sau]] thì hôm sau nhắc lại. Wifi không cần cho phép, chỉ cần nối Wifi tiệm.
+Còn thiếu quyền thì mở app là hiện hộp Bật quyền cho điện thoại này: bấm [[Cho phép]], điện thoại hỏi thông báo rồi hỏi vị trí. Bấm [[Để sau]] thì 15 phút sau hoặc lần mở app sau hộp hiện lại, không chen vào lúc đang gõ hay đang bấm việc, tới khi bật đủ. Máy tính chỉ hỏi thông báo. Wifi không cần cho phép.
 
 **Các bước**
 1. iPhone: thêm app ra màn hình chính trước (mục Mở app trên điện thoại), rồi mở app từ biểu tượng đó.
@@ -1387,12 +1387,12 @@ Từ khoá: sức khoẻ hệ thống, sự cố, máy kiểm, tác vụ nền, 
 |---|---|---|
 | Giám đốc, AP Giám đốc | Hôm nay của giám đốc, phần Sức khoẻ hệ thống | Đã xem các sự cố mới |
 
-Máy tự kiểm mỗi 15 phút cả khi không ai mở app: việc tự động theo lịch có chạy đúng giờ không, lỗi nào lặp nhiều lần, trần chi AI, bản sao lưu. Chỉ đọc, không tự sửa hay tự phục hồi gì, không gửi tin.
+Máy tự kiểm mỗi 15 phút: việc tự động có chạy đúng giờ không, lỗi nào lặp, trần chi AI, bản sao lưu. Chỉ đọc, không tự sửa, không gửi tin.
 
 **Các bước**
 1. Mở Hôm nay của giám đốc, phần Sức khoẻ hệ thống nằm dưới Anh cần quyết.
 2. Không có sự cố thì chỉ một dòng giờ máy kiểm gần nhất.
-3. Mỗi sự cố ghi ảnh hưởng, bộ phận, số trường hợp, đã tồn bao lâu, lần ổn gần nhất và việc cần làm. Dòng có chữ Mới là mới, nặng lên hoặc tái phát.
+3. Mỗi sự cố ghi chuyện gì đang xảy ra, lần gần nhất lúc nào, bộ phận, số trường hợp, đã tồn bao lâu và việc cần làm. Ghi "Không ai phải làm gì trên app" thì chỉ để biết. Dòng có chữ Mới là mới, nặng lên hoặc tái phát.
 4. Đọc xong bấm Đã xem các sự cố mới. Sự cố vẫn còn tới khi máy kiểm thấy đã hết.
 
 **Chip**
@@ -1404,8 +1404,9 @@ Máy tự kiểm mỗi 15 phút cả khi không ai mở app: việc tự động
 
 **Lưu ý**
 - Hết lỗi thì sự cố tự đóng; lỗi quay lại thì mở lại đúng sự cố cũ, ghi số lần tái phát.
-- Nguồn chưa kiểm được không bao giờ được tính là ổn.
-- Từ v994 có thêm nguồn Tồn bánh tươi để lâu trong kho: bánh lạnh, bánh nướng, bánh ổ sinh nhật, bánh sỉ còn tồn mà 7 ngày không nhập xuất là tồn ảo. Kế toán kiểm kê kho đó, đưa dòng không còn thật về 0 bằng phiếu Kiểm kê.
+- Dòng "mục máy chưa tự kiểm (không phải lỗi)": chưa có phép kiểm tự động, không phải đang hỏng.
+- Lỗi nhẹ đi thì mức tự hạ. Lỗi ghi "chưa rõ nguyên nhân" là việc của kỹ thuật.
+- Tồn bánh tươi để lâu trong kho: bánh còn tồn mà 7 ngày không nhập xuất là tồn ảo. Kế toán đưa dòng không còn thật về 0 bằng phiếu Kiểm kê.
 
 ## Trần chi AI mỗi ngày
 Từ khoá: chi phí AI, trần chi, USD, Anthropic, hết tiền AI, tạm dừng AI, đã dùng AI bao nhiêu

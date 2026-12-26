@@ -160,6 +160,8 @@ def kiem_tep(ten, so_byte):
 import frappe
 from frappe.utils import cint, now_datetime
 
+from vagabond import ten_ho_so as ths
+
 DT = "Vagabond Ho So TT"
 PE = "Payment Entry"
 
@@ -187,7 +189,7 @@ def ds_unc_tho(name):
 	ra = []
 	for ma in tach_ma(chuoi):
 		f = frappe.db.get_value(
-			"File", ma, ["name", "file_name", "file_url", "file_size", "is_private"], as_dict=True
+			"File", ma, ["name", "file_name", "file_url", "file_size", "is_private"] + ths.cot(), as_dict=True
 		)
 		if f:
 			ra.append(f)
@@ -215,7 +217,7 @@ def ds_unc(name=None):
 	if lo_chi_tra_truoc.la_phieu(name):
 		# Lô chi mở UNC của phiếu trả trước: chỉ đúng phiếu trả trước nhà cung cấp.
 		lo_chi_tra_truoc.chan_doc_unc(name)
-		return {"tep": [{"file": f.name, "ten": f.file_name or f.name, "url": f.file_url or "", "co": cint(f.file_size)}
+		return {"tep": [{"file": f.name, "ten": ths.ten_hien(f), "url": f.file_url or "", "co": cint(f.file_size)}
 			for f in lo_chi_tra_truoc.unc_tho(name)], "go_duoc": 0, "nguoi": "", "luc": ""}
 	_kiem_ho_so(name)
 	tt = frappe.db.get_value(DT, name, "trang_thai")
@@ -223,7 +225,7 @@ def ds_unc(name=None):
 		"tep": [
 			{
 				"file": f.name,
-				"ten": f.file_name or f.name,
+				"ten": ths.ten_hien(f),
 				"url": f.file_url or "",
 				"co": cint(f.file_size),
 			}

@@ -1,0 +1,115 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-25 22:10:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "module": "Vagabond",
+ "name": "Vagabond Cong Ty Khach",
+ "modified": "2026-12-25 22:10:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "description": "Sổ công ty hay xuất hoá đơn của khách: mã số thuế, tên, địa chỉ, email nhận hoá đơn. Dùng ở Chat tư vấn khách.",
+ "track_changes": 1,
+ "title_field": "ten_cty",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "links": [],
+ "permissions": [
+  {
+   "role": "Sales User",
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "create": 1
+  },
+  {
+   "role": "Sales Manager",
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "create": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "create": 1
+  },
+  {
+   "role": "VGB - Quản lý cửa hàng",
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "create": 1
+  }
+ ],
+ "field_order": [
+  "khach",
+  "mst",
+  "ten_cty",
+  "dia_chi",
+  "cb1",
+  "email",
+  "mac_dinh",
+  "an",
+  "nguon"
+ ],
+ "fields": [
+  {
+   "fieldname": "khach",
+   "fieldtype": "Link",
+   "label": "Khách hàng",
+   "options": "Customer",
+   "reqd": 1,
+   "search_index": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "mst",
+   "fieldtype": "Data",
+   "label": "Mã số thuế",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "Chỉ chữ số: 10, 12 hoặc 13 số"
+  },
+  {
+   "fieldname": "ten_cty",
+   "fieldtype": "Data",
+   "label": "Tên công ty",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "dia_chi",
+   "fieldtype": "Small Text",
+   "label": "Địa chỉ công ty"
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email nhận hoá đơn"
+  },
+  {
+   "fieldname": "mac_dinh",
+   "fieldtype": "Check",
+   "label": "Công ty mặc định"
+  },
+  {
+   "fieldname": "an",
+   "fieldtype": "Check",
+   "label": "Đã bỏ khỏi danh sách"
+  },
+  {
+   "fieldname": "nguon",
+   "fieldtype": "Data",
+   "label": "Nguồn",
+   "read_only": 1
+  }
+ ]
+}

@@ -195,7 +195,8 @@ def _():
 	from vagabond.duong_app import TRANG_APP, bang_duong, luat_dinh_tuyen
 
 	luat = luat_dinh_tuyen()
-	la("số luật bằng số màn", len(luat), len(bang_duong()))
+	la("mỗi màn hai đường, /<màn> và /bep/<màn> (v1057: link /bep/<màn> trong tin từng trả 404)", sorted(x["from_route"] for x in luat),
+		sorted(d + s for s in bang_duong() for d in ("/", "/bep/")))
 	dung("mọi luật đều trả về trang app",
 		all(x["to_route"] == TRANG_APP for x in luat))
 	dung("mọi luật đều bắt đầu bằng dấu gạch chéo",
@@ -413,7 +414,7 @@ def _():
 	và F5 tại /hoa-don-mua sẽ ra trang chủ - đúng lỗi đã sửa ở v288.
 	"""
 	src = _js()
-	dung("có chụp địa chỉ lúc nạp trang", "var VGB_DIA_NAP = String(location.pathname" in src)
+	dung("có chụp địa chỉ lúc nạp trang", "var VGB_DIA_NAP = vgbBoBep(location.pathname)" in src)
 	i = src.index("function vgbMoTheoDiaChi() {")
 	than = src[i:src.index("\n}", i)]
 	dung("vgbMoTheoDiaChi đọc bản chụp", "VGB_DIA_NAP" in than)

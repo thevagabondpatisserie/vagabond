@@ -21,6 +21,7 @@ from vagabond.khung import hop_dong as khai
 from vagabond.quyen_phan_he import QUYEN_THU_MUA, chan_neu_khong_thu_mua
 from vagabond.khung import tinh as _tinh
 from vagabond import don_mua_cho as _cho
+from vagabond import thue_don_mua
 from vagabond.bo_phan_nguoi import ten_ngan_bo_phan
 
 # Danh sach nay o vagabond/quyen_phan_he.py, dung chung voi duyet YCMH,
@@ -130,10 +131,14 @@ def ds_po(so_ngay=60, tu_khoa="", ncc=None, nhom=None):
 		frappe.log_error(frappe.get_traceback(), "mua_hang: doc so con phai nhan")
 		con_nhan = {}
 
+	from vagabond import ncc_tra_loi
+
+	cho_ncc = ncc_tra_loi.don_cho_xu([d.name for d in ds])
 	q = (tu_khoa or "").strip().lower()
 	ra = []
 	for d in ds:
 		o = dict(d)
+		o["ncc_cho"] = 1 if d.name in cho_ncc else 0
 		o["nhom"] = _nhom_po(d)
 		c = con_nhan.get(d.name) or {}
 		dong_roi = o["nhom"] in ("huy", "dong")
@@ -202,9 +207,10 @@ def xem_po(name):
 				"dvt": r.uom,
 				"gia": flt(r.rate),
 				"tien": flt(r.amount),
+				"thue": r.get(thue_don_mua.O_DONG) or "",
 			}
 		)
-	from vagabond import hang_duoc_mua, nhan_du
+	from vagabond import hang_duoc_mua, ncc_tra_loi, nhan_du, ten_ho_so
 
 	hang_duoc_mua.gan(mon)
 	pnk = frappe.get_all(
@@ -226,8 +232,12 @@ def xem_po(name):
 		"ngay": str(d.transaction_date or ""),
 		"hen": str(d.schedule_date or ""),
 		"tong": flt(d.grand_total),
-		"tong_hang": flt(d.total),
+		# v1056: tiền hàng TRƯỚC thuế. Đơn giá đã gồm VAT thì total còn lẫn thuế, cộng dòng thuế nữa là hai lần.
+		"tong_hang": flt(d.net_total),
 		"thue": flt(d.total_taxes_and_charges),
+		# v1056: dòng thuế luôn hiện, 0 đ cũng nói rõ là KCT, 0% hay chưa ai chọn.
+		"thue_dong": dict(thue_don_mua.thue_hien(d), gom=int(d.get(thue_don_mua.O_GOM) or 0)),
+		"ho_so": ten_ho_so.tep_cua("Purchase Order", d.name),
 		"trang_thai": d.status,
 		"docstatus": d.docstatus,
 		"nhom": _nhom_po(
@@ -263,6 +273,9 @@ def xem_po(name):
 		# xuong ca cau - de mot ngay doi cau chu thi sua mot cho.
 		"gui_thu": _tinh_trang_gui_thu("Purchase Order", name),
 		"giao_du": nhan_du.thong_tin(d),
+		# v1060: nhà cung cấp trả lời đơn, báo lịch nghỉ trên Cổng nhà cung cấp.
+		"ncc_tra_loi": ncc_tra_loi.hien(ncc_tra_loi.con_hieu_luc([d.name]).get(d.name)),
+		"ncc_nghi": ncc_tra_loi.lich_nghi(d.supplier, d.company),
 	}
 
 

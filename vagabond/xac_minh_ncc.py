@@ -148,6 +148,12 @@ def email_ho_so(ncc, nguoi=""):
 	return [(e, ok) for e, ok in ra.items() if not cua_tiem(e, "")]
 
 
+def _trung(email):
+	"""Email này nằm trên hồ sơ của hai nhà cung cấp khác mã số thuế: không tự dùng, phải qua Kế toán."""
+	from vagabond.cong_ncc import ncc_theo_ho_so
+	return bool(email) and ncc_theo_ho_so(email)[1]
+
+
 def _dung_ho_so(c, email):
 	"""Email nằm trên hồ sơ thì dùng ngay, không chờ duyệt. xm_duyet trống là dấu "lấy từ hồ sơ"."""
 	kw = {"cho_email": "", "cho_sdt": "", "cho_nguoi": None, "cho_luc": None} if c.cho_email == email and not c.cho_sdt else {}
@@ -160,8 +166,8 @@ def tu_dat(ten, nhan=()):
 	c = khoa_dong(ten)
 	if not c:
 		return
-	ds = email_ho_so(c.ncc, frappe.session.user)
-	if c.xm_email and (c.xm_duyet or c.xm_email in [e for e, _ok in ds]):
+	ds = [(e, ok and not _trung(e)) for e, ok in email_ho_so(c.ncc, frappe.session.user)]
+	if c.xm_email and (c.xm_duyet or c.xm_email in [e for e, _ok in ds] and not _trung(c.xm_email)):
 		return
 	e = chon_ho_so(ds, nhan)
 	if e:
@@ -198,9 +204,10 @@ def de_nghi(cong_ty=None, ncc=None, email="", sdt=""):
 		frappe.throw("Nhập email của nhà cung cấp. Biên bản sau khi xác nhận gửi về email này; số Zalo là nơi nhận mã thêm.")
 	if cua_tiem(e, so):
 		frappe.throw("Email hoặc số này là của tài khoản, nhân viên The Vagabond. Nhập của nhà cung cấp.")
-	if not c.cho_nguoi and (c.xm_email or "", c.xm_sdt or "") == (e, so):
+	trung = _trung(e)
+	if not c.cho_nguoi and (c.xm_email or "", c.xm_sdt or "") == (e, so) and (c.xm_duyet or not trung):
 		frappe.throw("Người nhận mã này đã được duyệt rồi.")
-	if not so and (e, True) in email_ho_so(c.ncc, frappe.session.user):
+	if not so and not trung and (e, True) in email_ho_so(c.ncc, frappe.session.user):
 		_dung_ho_so(c, e)
 		return {"ok": 1, "xong": 1}
 	_dat(c, e, so)
@@ -233,17 +240,31 @@ def duyet(cong_ty=None, ncc=None, email="", sdt="", dong_y=1):
 	return {"ok": 1}
 
 
+def noi_dang_nhap(c, ho_so=None):
+	"""(email đăng nhập được Cổng nhà cung cấp, tên các nhà cung cấp khác đang khai trùng email). Trùng khác mã số thuế thì không đăng nhập được."""
+	from vagabond.cong_ncc import ncc_theo_ho_so
+	vao, trung = [c.xm_email] if c.xm_email and c.xm_duyet else [], set()
+	for e in ho_so if ho_so is not None else [e for e, _ok in email_ho_so(c.ncc)]:
+		ds, co = ncc_theo_ho_so(e)
+		if co:
+			trung |= ds - {c.ncc}
+		elif e not in vao:
+			vao.append(e)
+	return vao, sorted(frappe.db.get_value("Supplier", n, "supplier_name") or n for n in trung)
+
+
 def _hien(c, them=None):
 	"""Một dòng cho màn trong app: đang dùng gì, đang chờ duyệt gì, email có nằm trên hồ sơ nhà cung cấp không."""
 	ho_so = [e for e, _ok in email_ho_so(c.ncc)]
+	vao, trung = noi_dang_nhap(c, ho_so)
 	ten = lambda u: frappe.utils.get_fullname(u) if u else ""
 	return dict({"ncc": c.ncc, "email": c.xm_email or "", "sdt": c.xm_sdt or "", "nguoi_duyet": ten(c.xm_duyet), "tu_ho_so": int(bool(c.xm_email) and not c.xm_duyet), "cho_email": c.cho_email or "", "cho_sdt": c.cho_sdt or "",
-		"cho": int(bool(c.cho_nguoi)), "nguoi_de_nghi": ten(c.cho_nguoi), "cua_toi": int(c.cho_nguoi == frappe.session.user), "khop_ho_so": int(bool(c.cho_email) and c.cho_email in ho_so)}, **(them or {}))
+		"cho": int(bool(c.cho_nguoi)), "nguoi_de_nghi": ten(c.cho_nguoi), "cua_toi": int(c.cho_nguoi == frappe.session.user), "khop_ho_so": int(bool(c.cho_email) and c.cho_email in ho_so), "vao": vao, "trung": trung}, **(them or {}))
 
 
 def cua_mot(ten):
 	r = frappe.db.sql("select %s from `tab%s` where name=%%s" % (COT, dc.DT_CONG), (ten or "",), as_dict=True)
-	return dict(_hien(r[0]) if r else {"cho": 0, "email": "", "sdt": ""}, duoc_duyet=int(duoc_duyet()))
+	return dict(_hien(r[0]) if r else {"cho": 0, "email": "", "sdt": "", "vao": [], "trung": []}, duoc_duyet=int(duoc_duyet()))
 
 
 def _dang_cho(co):

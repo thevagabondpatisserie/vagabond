@@ -56,13 +56,24 @@ def _so_cai(ncc, cty):
 	return float(frappe.db.sql("select ifnull(sum(credit-debit),0) from `tabGL Entry` where party_type='Supplier' and party=%s and company=%s and is_cancelled=0", (ncc, cty))[0][0])
 
 
+VAO = "vao-977@ncc.invalid"
+
+
+def _phien(link):
+	"""(mã phiên, kỳ) của link vừa cấp. Link không mở được số liệu (v1060) nên ca thử việc SAU đăng nhập mở phiên thẳng;
+	đăng nhập và quyền của từng email có ca riêng, chạy đúng đường thật."""
+	ten, bb = link.split("#")[1].split(".")
+	return cn.mo_phien(frappe.db.get_value(dc.DT_CONG, ten, ["name", "lan_link"], as_dict=True), VAO), bb
+
+
 @contextmanager
 def _ngoai(sau_ky=False):
 	"""Trang supplier coi như đã chạy; thư và Zalo chỉ ghi lại. sau_ky: hôm nay là 03/01 năm sau."""
 	thu, tin = [], []
 	hn = getdate(nowdate())
 	sau = str(datetime.date(hn.year + 1, 1, 3))
-	vo = [patch.object(dc, "trang_da_mo", lambda: True), patch.object(frappe, "sendmail", lambda **k: thu.append(k)), patch.object(kenh_zalo, "bao", lambda *a, **k: tin.append((a, k)))]
+	goc = cn._duoc_vao
+	vo = [patch.object(cn, "_duoc_vao", lambda e, c: e == VAO or goc(e, c)), patch.object(dc, "trang_da_mo", lambda: True), patch.object(frappe, "sendmail", lambda **k: thu.append(k)), patch.object(kenh_zalo, "bao", lambda *a, **k: tin.append((a, k)))]
 	if sau_ky:
 		vo += [patch.object(dc, "nowdate", lambda: sau), patch.object(cn, "nowdate", lambda: sau)]
 	for v in vo:
@@ -159,7 +170,7 @@ def _xac_nhan():
 		la("đúng một thư, đúng người nhận", [x["recipients"] for x in thu], [["ke-toan@example.test"]])
 		dung("thư có số và link riêng", t.tien(hd.grand_total) in thu[0]["message"] and r["link"] in thu[0]["message"])
 		la("bấm lại khi màn cũ: không gửi thư thứ hai", (dc.gui(cong_ty=cty, ky=nam, ncc=ncc, email="ke-toan@example.test", lan=0).get("da_gui_roi"), len(thu)), (1, 1))
-		ma, bb = r["link"].split("#")[1].split(".")
+		ma, bb = _phien(r["link"])
 		k = _goi(cn.du_lieu, ma=ma)
 		la("trang mở đúng kỳ, đúng số", (k["ok"], k["bb"]["ma"], k["bb"]["khoi"][0]["cuoi"]), (1, bb, _so_cai(ncc, cty)))
 		la("chưa hết kỳ thì không xác nhận được", _goi(cn.xac_nhan, ma=ma, bb=bb, dau=k["bb"]["dau"], ten_nguoi="Trần Mẫu")["ly_do"], "chua_het_ky")
@@ -197,7 +208,7 @@ def _bao_lech():
 		r = dc.chep_link(cong_ty=cty, ky=nam, ncc=ncc)
 		_nho(ncc)
 		la("chép link không gửi thư", len(_thu), 0)
-		ma, bb = r["link"].split("#")[1].split(".")
+		ma, bb = _phien(r["link"])
 		la("số gõ sai", _goi(cn.bao_lech, ma=ma, bb=bb, ten_nguoi="Lê Mẫu", so_ncc="ba triệu")["ly_do"], "so_sai")
 		la("không nói lệch gì", _goi(cn.bao_lech, ma=ma, bb=bb, ten_nguoi="Lê Mẫu")["ly_do"], "thieu_lech")
 		k = _goi(cn.bao_lech, ma=ma, bb=bb, ten_nguoi="Lê Mẫu", so_ncc="0", ghi_chu="<b>Đã thu đủ</b>")
@@ -208,7 +219,15 @@ def _bao_lech():
 		la("tệp giả PDF bị từ chối", cn._nhan_tep(c, bb, b"<html>", "bang-ke.pdf")["ly_do"], "tep_sai")
 		la("PDF hỏng: có câu báo, không vỡ trang", cn._nhan_tep(c, bb, b"%PDF-1.4 hong", "a.pdf"), {"ok": 0, "ly_do": "tep_sai", "cau": cn.CAU_PDF})
 		la("PDF hỏng không để lại tệp", frappe.db.count("File", {"attached_to_name": bb}), 0)
-		for i in range(t.SO_TEP):
+		truoc = frappe.db.get_value(dc.DT, bb, "ghi_chu")
+		with patch.object(cn, "_tep_gui", lambda: (b"%PDF-1.4 hong", "bien-ban.pdf")):
+			la("báo lệch kèm PDF hỏng: không nhận", _goi(cn.bao_lech, ma=ma, bb=bb, ten_nguoi="Lê Mẫu", ghi_chu="Lời báo mới")["ly_do"], "tep_sai")
+		la("PDF hỏng thì lời báo cũng chưa ghi", (frappe.db.get_value(dc.DT, bb, "ghi_chu"), frappe.db.count("File", {"attached_to_name": bb})), (truoc, 0))
+		with patch.object(cn, "_tep_gui", lambda: (_pdf_hop_le("977-kem"), "biên bản.pdf")):
+			k = _goi(cn.bao_lech, ma=ma, bb=bb, ten_nguoi="Lê Mẫu")
+		la("chỉ kèm biên bản cũng báo được", (k["ok"], k["bb"]["tt"], [f["ten"] for f in k["bb"]["tep"]]), (1, t.LECH, ["biên bản.pdf"]))
+		dung("tin báo lệch có tên tệp, không gửi thêm tin tệp riêng", len(tin) == 2 and "biên bản.pdf" in str(tin[-1]))
+		for i in range(1, t.SO_TEP):
 			kq = cn._nhan_tep(c, bb, _pdf_hop_le("977-%d" % i), "bảng kê ../%d.exe" % i)
 			la("tệp %d nhận" % i, kq["ok"], 1)
 		la("tệp thứ 11", cn._nhan_tep(c, bb, _pdf_hop_le("977-x"), "a.pdf")["ly_do"], "du_tep")
@@ -217,7 +236,7 @@ def _bao_lech():
 			nen._DA_TAO.append(("File", f["ma"]))
 		la("tệp để riêng tư", frappe.db.get_value("File", tep[0]["ma"], "is_private"), 1)
 		dung("trang ngoài không lộ mã tệp", all(set(f) == {"ten", "luc"} for f in _goi(cn.du_lieu, ma=ma, bb=bb)["bb"]["tep"]))
-		la("một tin lệch và mười tin tệp", len(tin), 11)
+		la("hai tin lệch và chín tin tệp", len(tin), 11)
 		_bi_chan("đang lệch mà chưa trả lời thì không gửi", dc.gui, cong_ty=cty, ky=nam, ncc=ncc, email="a@example.test")
 		dc.gui(cong_ty=cty, ky=nam, ncc=ncc, email="a@example.test", phan_hoi="Đã bổ sung hoá đơn")
 		la("nhà cung cấp thấy câu trả lời", _goi(cn.du_lieu, ma=ma, bb=bb)["bb"]["phan_hoi"], "Đã bổ sung hoá đơn")
@@ -234,8 +253,8 @@ def _cong_chan():
 	with patch.object(dc, "trang_da_mo", lambda: False):
 		_bi_chan("trang chưa chạy thì không gửi", dc.gui, cong_ty=cty, ky=nam, ncc=a, email="a@example.test")
 	with _ngoai() as (thu, _tin):
-		la_a = dc.gui(cong_ty=cty, ky=nam, ncc=a, email="a@example.test")["link"].split("#")[1].split(".")
-		la_b = dc.gui(cong_ty=cty, ky=nam, ncc=b, email="aa@example.test")["link"].split("#")[1].split(".")
+		la_a = _phien(dc.gui(cong_ty=cty, ky=nam, ncc=a, email="a@example.test")["link"])
+		la_b = _phien(dc.gui(cong_ty=cty, ky=nam, ncc=b, email="aa@example.test")["link"])
 		_nho(a)
 		_nho(b)
 		truoc = frappe.session.user
@@ -272,9 +291,9 @@ def _cong_chan():
 		finally:
 			frappe.set_user(truoc)
 		la("đổi link thì link cũ chết", _goi(cn.du_lieu, ma=la_a[0]), cn.LINK_SAI)
-		moi = dc.chep_link(cong_ty=cty, ky=nam, ncc=a)["link"].split("#")[1].split(".")[0]
+		moi = _phien(dc.chep_link(cong_ty=cty, ky=nam, ncc=a)["link"])[0]
 		la("link mới mở được", _goi(cn.du_lieu, ma=moi)["ok"], 1)
-		la("lấy lại link chỉ khớp đúng email", [c.ncc for c in cn.cac_cong_cua("a@example.test")], [a])
+		la("email gõ tay lúc gửi thư không mở được cổng, vì gõ nhầm là lộ", cn.cac_cong_cua("a@example.test"), [])
 		thu.clear()
 		la("email lạ không nhận mã", (cn.phat_ma_vao("la@example.test"), len(thu)), (0, 0))
 		doc = frappe.get_doc(dc.DT, la_a[1])
@@ -305,7 +324,7 @@ def _gui_lai_qua_zalo():
 	cty, nam = hd.company, str(getdate(nowdate()).year)
 	kw = {"cong_ty": cty, "ky": nam, "ncc": ncc}
 	with _ngoai(sau_ky=True) as (thu, _tin):
-		ma, bb = dc.chep_link(**kw)["link"].split("#")[1].split(".")
+		ma, bb = _phien(dc.chep_link(**kw)["link"])
 		_nho(ncc)
 		_nhan_ma(ncc, cty)
 		_goi(cn.bao_lech, ma=ma, bb=bb, ten_nguoi="Lê Mẫu", so_ncc="0")
@@ -346,13 +365,13 @@ def _hai_cong_ty():
 	with _ngoai(sau_ky=True) as (thu, _tin):
 		cb = dc.cong(ncc, ma_b)
 		bb_b = dc.luu(frappe.get_doc({"doctype": dc.DT, "khoa": "KT977-" + ma_b, "ncc": ncc, "cong_ty": ma_b, "ky": nam, "tu_ngay": tu, "den_ngay": den, "trang_thai": t.GUI, "so_lan_gui": 1}), True)
-		link_b = dc.ma_link(cb)
+		link_b = cn.mo_phien(cb, VAO)
 		truoc, mua = frappe.session.user, _nguoi("Purchase User")
 		up = frappe.get_doc({"doctype": "User Permission", "user": mua, "allow": "Company", "for_value": cty, "apply_to_all_doctypes": 1}).insert(ignore_permissions=True)
 		nen._DA_TAO.append((up.doctype, up.name))
 		try:
 			frappe.set_user(mua)
-			ma, bb_a = dc.gui(cong_ty=cty, ky=nam, ncc=ncc, email="hai@example.test")["link"].split("#")[1].split(".")
+			ma, bb_a = _phien(dc.gui(cong_ty=cty, ky=nam, ncc=ncc, email="hai@example.test")["link"])
 			_bi_chan("không được cấp link công ty B", dc.chep_link, cong_ty=ma_b, ky=nam, ncc=ncc)
 			_bi_chan("không đổi được link công ty B", dc.doi_link, cong_ty=ma_b, ncc=ncc)
 			frappe.set_user("Guest")
@@ -369,7 +388,7 @@ def _hai_cong_ty():
 		finally:
 			frappe.set_user(truoc)
 			_nho(ncc)
-		la("đăng nhập: chỉ công ty đã gửi tới email này", len(cn.cac_cong_cua("hai@example.test")), 1)
+		la("đăng nhập: email gõ tay lúc gửi không vào được công ty nào", cn.cac_cong_cua("hai@example.test"), [])
 
 
 @ca("v977 chỉ người giữ email, Zalo đã duyệt mới xác nhận được: có link mà không có mã, mã sai, mã của số cũ, mã đã dùng, mã gửi nơi đã đổi đều không qua")
@@ -379,7 +398,7 @@ def _dung_nguoi():
 	cty, nam = hd.company, str(getdate(nowdate()).year)
 	kw = {"cong_ty": cty, "ky": nam, "ncc": ncc}
 	with _ngoai(sau_ky=True) as (thu, tin):
-		ma, bb = dc.chep_link(**kw)["link"].split("#")[1].split(".")
+		ma, bb = _phien(dc.chep_link(**kw)["link"])
 		_nho(ncc)
 		dau = _goi(cn.du_lieu, ma=ma)["bb"]["dau"]
 		tra = lambda so, kenh="email", d=None: _goi(cn.xac_nhan, ma=ma, bb=bb, dau=d or dau, ten_nguoi="Trần Mẫu", kenh=kenh, ma_so=so).get("ly_do", "")
@@ -442,7 +461,7 @@ def _dung_nguoi():
 			thu.clear()
 			with patch.object(dc, "html_bien_ban", lambda d, khoi, *a: bat.append((khoi, d.ten_nguoi)) or "<p>Biên bản</p>"):
 				xm.gui_bien_nhan(**thu_sau)
-			la("thư lần đầu chạy muộn khi " + buoc, (thu[0]["recipients"], len(thu[0]["attachments"]), ma in thu[0]["message"], "Trần Mẫu" in thu[0]["message"], "Lê Thử" in thu[0]["message"], bat[-1]),
+			la("thư lần đầu chạy muộn khi " + buoc, (thu[0]["recipients"], len(thu[0]["attachments"]), ma.split("-")[0] in thu[0]["message"], "Trần Mẫu" in thu[0]["message"], "Lê Thử" in thu[0]["message"], bat[-1]),
 				(["khac-977@ncc.invalid"], 1, True, True, False, (lan_dau, "Trần Mẫu")))
 
 
@@ -517,7 +536,7 @@ def _email_ho_so():
 		try:
 			sua_boi(lh_b, mua)
 			frappe.set_user(mua)
-			ma = dc.chep_link(ky=nam, **kw(a))["link"].split("#")[1].split(".")[0]
+			ma = _phien(dc.chep_link(ky=nam, **kw(a))["link"])[0]
 			la("chép link Zalo cũng lấy email hồ sơ", doc(a), (e["mot"], "", ""))
 			x = dc.chi_tiet(ky=nam, **kw(a))["xm"]
 			la("màn ghi lấy từ hồ sơ, không có gì chờ duyệt", (x["email"], x["tu_ho_so"], x["cho"]), (e["mot"], 1, 0))
@@ -540,7 +559,7 @@ def _email_ho_so():
 			so = doc_ma()
 			khac = "%06d" % ((int(so) + 1) % 1000000)
 			la("mã sai; mã của người khác", (vao(khac), vao(so, e["ba"])), (sai, sai))
-			la("mã đúng: vào đúng một công ty", [x["ma"] for x in vao(so)["ds"]], [ma])
+			la("mã đúng: vào đúng một công ty", [x["cong"] for x in vao(so)["ds"]], [ma.split("-")[0]])
 			la("mã đã dùng thì hết", vao(so), sai)
 			cn.phat_ma_vao(e["mot"])
 			cu = doc_ma()

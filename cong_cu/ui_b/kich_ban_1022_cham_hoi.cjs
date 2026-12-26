@@ -23,7 +23,7 @@ module.exports = [
   m('3-ra-som', bam, { bay_gio: '2026-12-01 12:02', hoi: ra(298) }),
   m('4-vao-lai', CC.mo, { bay_gio: '2026-12-01 12:30', hoi: null, nut: { viec: 'vao_lai', chu: 'Vào lại' } }),
   m('5-quen-ra', CC.mo, { bay_gio: '2026-12-01 07:50', hoi: null, nut: { viec: 'vao', chu: 'Vào ca' }, ca: { ma: 'L1', ten_ngay: 'Hôm nay', diem: 'Điểm Mẫu', ten_ca: 'Ca Sáng', gio: '08:00 - 17:00', vao: '' },
-    thieu: { ma: 'L0', dau: 'ra', ten_ngay: 'Hôm qua', ten_ca: 'Ca Sáng', co: '08:01', goi_y: [{ gio: '17:25', chu: 'giao xong đơn cuối', ngay: 1 }, { gio: '17:00', chu: 'đúng giờ hết ca', ngay: 0 }] } }),
+    thieu: { ma: 'L0', dau: 'ra', ten_ngay: 'Hôm qua', ten_ca: 'Ca Sáng', co: '08:01' } }),
   m('6-quen-vao', bam, { bay_gio: '2026-12-01 16:55', nut: { viec: 'vao', chu: 'Vào ca' }, ca: { ma: 'L1', ten_ngay: 'Hôm nay', diem: 'Điểm Mẫu', ten_ca: 'Ca Sáng', gio: '08:00 - 17:00', vao: '' },
     hoi: { k: 'vao', ten: 'Ca Sáng', bd: '08:00', sau: -200 } }),
   m('7-giao-hang-4g', CC.mo, { bay_gio: '2026-12-01 17:02', hoi: ra(-2), dk: [{ k: 'wifi', ok: null, chu: '4G có định vị', cach: '' }, { k: 'thiet_bi', ok: 1, chu: 'Thiết bị đúng' }] }),

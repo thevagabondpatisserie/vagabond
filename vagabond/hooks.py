@@ -418,7 +418,9 @@ doc_events = {
 		# nhắc khi ghi sổ đơn mới, mọi đường lập đơn; KHÔNG chặn (don_mua_cho.py).
 		"before_submit": ["vagabond.he_so_chung_tu.kiem",
 			# v1021: hãng ngoài danh sách được mua thì nhắc, không chặn.
-			"vagabond.hang_duoc_mua.nhac_don_mua", "vagabond.don_mua_cho.chan_dat_trung"],
+			"vagabond.hang_duoc_mua.nhac_don_mua",
+			# v1060: ngày giao rơi vào kỳ nghỉ nhà cung cấp báo trên Cổng nhà cung cấp thì nhắc, không chặn.
+			"vagabond.ncc_tra_loi.nhac_nghi", "vagabond.don_mua_cho.chan_dat_trung"],
 	},
 	# Tu chon lo cho nguyen lieu bi tru. Xem dau tep lo_hang.py: bep khong
 	# the go so lo tren dien thoai, va ba luong khac nhau cua app cung sinh
@@ -1422,8 +1424,12 @@ scheduler_events.setdefault("cron", {}).setdefault("4,19,34,49 * * * *", []).app
 # v768 (Codex #705): XML đính vào hoá đơn mua bất kỳ đường nào thì ghi lại ô Chữ ký CQT.
 # Chỉ trên doctype File, hàm tự lọc đúng hoá đơn mua và tệp .xml, nuốt mọi lỗi.
 _cu_tep = doc_events.setdefault("File", {}).get("after_insert", [])
-doc_events["File"]["after_insert"] = ([_cu_tep] if isinstance(_cu_tep, str) else list(_cu_tep)) + ["vagabond.chu_ky_cqt.sau_dinh_tep"]
+doc_events["File"]["after_insert"] = ([_cu_tep] if isinstance(_cu_tep, str) else list(_cu_tep)) + ["vagabond.chu_ky_cqt.sau_dinh_tep",
+	# v1056: tệp đã nằm trong chứng từ thì có tên hồ sơ theo quy ước ngay. Chỉ ghi ô tên riêng, nuốt mọi lỗi.
+	"vagabond.ten_ho_so.sau_them_tep"]
 del _cu_tep
+# v1056: đặt tên hồ sơ cho tệp cũ và tệp gắn vào chứng từ bằng đường khác, mỗi lượt một ít.
+scheduler_events.setdefault("cron", {}).setdefault("9,24,39,54 * * * *", []).append("vagabond.ten_ho_so.quet")
 
 # v664: token Threads sống 60 ngày, hệ thống tự gia hạn (mxh.py).
 scheduler_events.setdefault("cron", {}).setdefault("17 3 * * *", []).append("vagabond.mxh.gia_han_threads")
@@ -1542,6 +1548,8 @@ scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("va
 scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vagabond.hop_thu_goi_y.quet")
 # v964 Facebook, Instagram chọn nguồn Pancake: mỗi phút hỏi Pancake tin mới. Không kênh nào chọn Pancake thì dừng ngay.
 scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vagabond.pancake_tin.quet")
+# v1059 chuông Chat khách: khách chờ quá 2 phút thì báo gộp cho vai Sales, cách nhau ít nhất 10 phút.
+scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vagabond.chuong_chat.quet")
 # v811 Trợ lý trả lời khách: mỗi ngày câu trợ lý Sales sửa rồi gửi thành câu mẫu chờ duyệt.
 scheduler_events.setdefault("daily", []).append("vagabond.tro_ly_hoc.gom_cau_sua")
 

@@ -467,6 +467,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_thue_ky_hieu_1020,
 	# v1054 thuế đơn mua, phiếu nhập, Gom yêu cầu mua theo ngày (anh Việt 25/12/2026).
 	thu_thue_mua_1054,
+	thu_don_mua_1056,
 	thu_thue_bao_gia_1055,
 	# v693 đệm 30 giây hai hàm trang khách gọi theo nhịp (sự cố hết trần máy chủ 25/11/2026).
 	thu_bo_dem_web_693,
@@ -672,6 +673,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tang_ca_957,
 	# v1022 chấm công hỏi một câu khi bấm lệch, vào lại nối tiếp ca, 4G cho nhân viên giao hàng (anh Việt chọn 24/12/2026).
 	thu_cham_hoi_1022,
+	# v1057 nhắc Ra ca riêng trên điện thoại (anh Việt 25/12/2026).
+	thu_nhac_ra_ca_1057,
 	# v964 màn Mẫu tin Zalo: xem duyệt, gửi thử, tạo mẫu (anh Việt 22/12/2026).
 	thu_mau_zalo_964,
 	# v811 Trợ lý trả lời khách: tư liệu mới, câu mẫu, học từ Sales, sổ tay chia mục, bộ đề (#774 mục 7, anh Việt 14/12/2026).
@@ -785,6 +788,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_ra_app_976,
 	# v977 đối chiếu công nợ với nhà cung cấp, trang supplier (anh Việt 22/12/2026).
 	thu_doi_chieu_ncc_977,
+	# v1060 Cổng nhà cung cấp: đăng nhập bắt buộc, đơn mua, thanh toán, lịch nghỉ, quà (anh Việt 25/12/2026).
+	thu_cong_ncc_1060,
 	# v967 bot Zalo hỗ trợ nhân viên: đọc ảnh, trả lời theo sổ tay, chuyển giám đốc (anh Việt 22/12/2026).
 	thu_zalo_tro_ly_967,
 	thu_in_bep_948,
@@ -796,6 +801,9 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_con_phai_thu_1004,
 	# v1035 máy làm thay ba việc: đính UNC tự ghi nhận, một tin gộp cho giám đốc, đơn mua 0 đ (anh Việt 24/12/2026).
 	thu_may_lam_thay_1035,
+	# v1059 chat gửi nhanh, thông báo Chat khách cho vai Sales (anh Việt 25/12/2026).
+	thu_chat_nhanh_1058,
+	thu_gop_kenh_1060,
 )
 
 
