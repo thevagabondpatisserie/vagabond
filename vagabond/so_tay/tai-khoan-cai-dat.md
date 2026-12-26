@@ -1045,6 +1045,23 @@ Từ khoá: nối kênh, webhook, đăng ký nhận tin Trang, Instagram, Messen
 **Lưu ý**
 - Khi ứng dụng Meta chưa qua xét duyệt, chỉ tin của tài khoản có vai trò trong ứng dụng về được.
 
+## Khách Instagram nhắn dở trên Pancake
+Từ khoá: Pancake còn giữ, chưa gửi được Instagram, sót tin Instagram, standby, định tuyến cuộc trò chuyện
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, Quản trị hệ thống | Chat tư vấn khách | [[Đăng ký nhận tin Trang]] |
+
+**Các bước**
+1. Quản trị hệ thống: trên Meta for Developers, mục Webhooks, đối tượng Instagram và Page, bật cả messages và standby.
+2. Mở Chat tư vấn khách, bấm bánh răng, mục Kết nối kênh, bấm [[Đăng ký nhận tin Trang]].
+3. Từ đó tin của khách đang nhắn dở trên Pancake vẫn vào Chat tư vấn khách.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Cuộc chat này Pancake còn giữ nên app chưa gửi được. | Trả lời khách này trên Pancake. Hai bên nghỉ nhắn 24 giờ thì tin sau về app |
+
 ## Bỏ Pancake, chuyển mọi đơn vào ERP
 Từ khoá: bỏ Pancake, công tắc chuyển đơn, ngày chuyển, sổ đơn ERP, quay lại Pancake, ngưng gói Pancake
 

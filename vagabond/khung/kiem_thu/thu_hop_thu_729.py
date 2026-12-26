@@ -90,6 +90,38 @@ def _doc_su_kien():
 	la("ảnh giữ link", ds[2]["tep"], "https://x/a.jpg")
 	la("Instagram", t.doc_meta(dict(goi, object="instagram"))[0]["kenh"], "instagram")
 	la("vật lạ", t.doc_meta({"object": "user"}), [])
+
+
+@ca("v1070 cuộc chat Pancake đang giữ: tin Instagram về ở standby vẫn đọc đủ, đúng chiều; về cả hai ngả thì cùng một mã tin")
+def _standby():
+	khach = {"sender": {"id": "K1"}, "recipient": {"id": "IG1"}, "timestamp": 1000, "message": {"mid": "m1", "text": "giao đúng giờ giúp mình"}}
+	tiem = {"sender": {"id": "IG1"}, "recipient": {"id": "K1"}, "timestamp": 2000, "message": {"mid": "m2", "text": "dạ", "is_echo": True, "app_id": 9}}
+	xem = {"sender": {"id": "K1"}, "recipient": {"id": "IG1"}, "timestamp": 3000, "read": {"mid": "m2"}}
+	ds = t.doc_meta({"object": "instagram", "entry": [{"id": "IG1", "standby": [khach, tiem, xem]}]})
+	la("hai tin", [(x["kenh"], x["ma_kenh"], x["ma_khach"], x["ma_tin"], x["chieu"], x["noi_dung"]) for x in ds],
+		[("instagram", "IG1", "K1", "m1", "Vào", "giao đúng giờ giúp mình"), ("instagram", "IG1", "K1", "m2", "Ra", "dạ")])
+	la("hai ngả một mã", {x["ma_tin"] for x in t.doc_meta({"object": "instagram", "entry": [{"id": "IG1", "messaging": [khach], "standby": [khach]}]})}, {"m1"})
+	dung("Trang xin cả standby", "standby" in t.TRUONG_TRANG.split(","))
+
+
+@ca("v1070 Meta từ chối vì ứng dụng khác giữ cuộc chat: câu lỗi chỉ sang Pancake; lỗi khác giữ câu cũ")
+def _giu_chat():
+	import sys
+	import types
+	import unittest.mock as um
+
+	from vagabond import hop_thu_khach as H
+
+	def loi(chu):
+		r = types.SimpleNamespace(status_code=400, content=b"x", json=lambda: {"error": {"code": 100, "message": chu}})
+		rq = types.SimpleNamespace(request=lambda *a, **k: r, exceptions=types.SimpleNamespace(ConnectTimeout=TimeoutError))
+		with um.patch.dict(sys.modules, {"requests": rq}):
+			try:
+				H._graph("POST", "me/messages", "tok", than={})
+			except H.LoiGui as e:
+				return str(e)
+	dung("chỉ chỗ trả lời", "Trả lời khách này trên Pancake" in loi("(#100) Invalid operation: not the thread owner"))
+	dung("lỗi khác", "Facebook từ chối" in loi("Lỗi lạ"))
 	wa = {"entry": [{"changes": [{"value": {"metadata": {"phone_number_id": "P1"}, "contacts": [{"wa_id": "84900000001", "profile": {"name": "Khách Thử"}}],
 		"messages": [{"from": "84900000001", "id": "w1", "timestamp": "5", "type": "text", "text": {"body": "Hello"}},
 			{"from": "84900000001", "id": "w2", "timestamp": "6", "type": "button", "button": {"text": "Đặt bánh"}}],

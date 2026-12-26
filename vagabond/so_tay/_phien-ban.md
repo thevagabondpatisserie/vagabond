@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1070
+- Khách Instagram nhắn dở trên Pancake
+Sửa: Khách đang nhắn dở trên Pancake mà nhắn tiếp Instagram thì tin vẫn vào Chat tư vấn khách. | Khách Instagram nhắn dở trên Pancake
+
 ## v1069
 - Xin chuyển nguyên liệu từ kho tổng về bếp
 - Tồn tối thiểu: hệ thống soạn sẵn hàng Kho tổng cần mua

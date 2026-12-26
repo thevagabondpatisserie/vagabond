@@ -477,7 +477,7 @@ def _graph(phuong_thuc, duong, tok, params=None, than=None):
 			raise LoiChuaRo(CHU_CHUA_RO)
 		j = {}
 	if r.status_code >= 400 or (isinstance(j, dict) and j.get("error")):
-		raise LoiGui(mxh.loi_de_hieu("Facebook", j))
+		raise LoiGui(t.loi_giu_chat(j) or mxh.loi_de_hieu("Facebook", j))
 	return j if isinstance(j, dict) else {}
 
 
