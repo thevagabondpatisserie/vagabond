@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1063
+- Không đổi thao tác: Bốn số lãi được lưu bền, giám đốc mở màn thấy số ngay, không còn lúc phải chờ máy tính lại
+
 ## v1062
 - Sức khoẻ hệ thống trên Hôm nay của giám đốc
 Sửa: Sức khoẻ hệ thống nói rõ từng lỗi là chuyện gì, lần gần nhất lúc nào, ai cần làm gì; thôi đếm tin tiến độ là lỗi. | Sức khoẻ hệ thống trên Hôm nay của giám đốc

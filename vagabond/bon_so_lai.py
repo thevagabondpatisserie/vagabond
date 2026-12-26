@@ -1,9 +1,11 @@
 # -*- coding: utf-8 -*-
 """v1046 Bốn số lãi trên màn Hôm nay của giám đốc: phần chạm Frappe. Chỉ ĐỌC sổ.
 
-Máy tính lại mỗi sáng 05:10 rồi giữ trong bộ nhớ đệm, để màn mở ngay. Đệm trống (vừa cập nhật
-hệ thống) hoặc cũ quá một ngày thì lần mở màn xếp một lượt tính nền. Kết quả có số tiền nên không
-ghi vào defaults (defaults đi theo mọi phiên đăng nhập); quyền kiểm ở cho_man, từng số một.
+Máy tính lại mỗi sáng 05:10 rồi ghi vào cơ sở dữ liệu, để màn mở ngay. Chưa có số hoặc cũ quá một
+ngày thì lần mở màn xếp một lượt tính nền. v1062: trước đó chỉ giữ trong bộ nhớ đệm, mà đệm bị xoá
+bất cứ lúc nào (26/12/2026 lượt 05:12 đã chạy, 05:35 mở màn không còn số). Kết quả có số tiền nên
+ghi dưới chủ riêng NOI_LUU, không dưới __default hay __global (hai chủ đó đi theo mọi phiên đăng
+nhập); quyền kiểm ở cho_man, từng số một.
 
 Nguồn số, không tự tính lại cái đã có:
   * giá vốn: công thức của màn Giá vốn tạm tính (gia_von_tam). Không lấy giá vốn sổ kho vì còn
@@ -12,6 +14,7 @@ Nguồn số, không tự tính lại cái đã có:
   * lương, doanh thu tháng, tiền, dòng tiền: tai_chinh.
 """
 
+import json
 from datetime import timedelta
 
 import frappe
@@ -20,7 +23,7 @@ from frappe.utils import flt, getdate, now_datetime, nowdate
 from vagabond import bon_so_lai_thuan as T
 
 KHOA = "vgb_bon_so_lai"
-GIU_GIAY = 3 * 86400
+NOI_LUU = "__vgb_bon_so_lai"
 CU_GIO = 26
 # Không phải món bán có công thức: dịch vụ, phụ kiện mua về, tiệc và khoá học tính lãi ở nơi khác.
 NHOM_BO = ("Phụ kiện cho bánh", "Dịch vụ Bán hàng", "Event - Catering", "Khoá học Sonneto")
@@ -171,8 +174,14 @@ def tinh(hom=None):
 def tinh_va_luu():
 	"""Lịch 05:10 mỗi sáng, và lượt nền khi mở màn mà chưa có số."""
 	kq = {"luc": str(now_datetime())[:16], "ds": tinh()}
-	frappe.cache().set_value(KHOA, kq, expires_in_sec=GIU_GIAY)
+	frappe.db.set_default(KHOA, json.dumps(kq, ensure_ascii=False), parent=NOI_LUU)
 	return kq
+
+
+def _doc():
+	"""Kết quả lượt tính gần nhất, None khi chưa có. Đọc thẳng bảng, không qua đệm của defaults."""
+	r = frappe.db.sql("select defvalue from `tabDefaultValue` where parent=%s and defkey=%s order by creation desc limit 1", (NOI_LUU, KHOA))
+	return json.loads(r[0][0]) if r and r[0][0] else None
 
 
 def _duoc_xem():
@@ -194,7 +203,7 @@ def cho_man():
 	duoc = _duoc_xem()
 	if not duoc:
 		return None
-	kq = frappe.cache().get_value(KHOA)
+	kq = _doc()
 	cu = not kq or (now_datetime() - frappe.utils.get_datetime(kq["luc"])).total_seconds() > CU_GIO * 3600
 	if cu:
 		frappe.enqueue("vagabond.bon_so_lai.tinh_va_luu", queue="long", job_id="vgb-bon-so-lai", deduplicate=True)
