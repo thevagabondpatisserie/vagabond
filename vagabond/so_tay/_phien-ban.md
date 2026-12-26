@@ -19,6 +19,9 @@ Mới: Phiếu Đếm hôm nay của bếp bấm [[Chốt phiếu]] là vào s�
 Việc Bếp / Kho: Đếm xong xem lại đơn vị (gram hay kg) rồi bấm Chốt phiếu, tồn trên máy đổi ngay lúc đó. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
 Việc Kế toán / Thu mua: Không phải duyệt phiếu Đếm hôm nay nữa. Chỉ xử phiếu máy báo chưa vào sổ được và phiếu kiểm kê lập tay. | Ghi sổ phiếu kiểm kê và chọn lý do chênh lệch
 
+## v1077
+- Không đổi thao tác: bấm Thêm món ở Tính tiền là bảng món mở ngay, không còn đứng máy vài giây; cuộn xuống thì món hiện tiếp. Các màn danh sách dài khác cũng nhẹ hơn.
+
 ## v1076
 - Không đổi thao tác: việc chạy nền thôi xoá bộ nhớ đệm của cả hệ thống 8 lần mỗi giờ, nên Kiểm bánh, trang khách và các màn khác ít phải tính lại từ đầu. Tên người vừa đổi hiện sau tối đa 10 phút.
 

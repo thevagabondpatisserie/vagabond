@@ -558,7 +558,11 @@ function uiBThayMot(el) {
   uiBGiuTen(el, chuCu);
 }
 
-function uiBQuet(goc) {
+function uiBQuet(goc) { uiBQuetPhan(goc); uiBCanhGiuaXong(); }
+/* v1077 (quầy 26/12 "bấm vào mất 5 tới 6 giây mới sổ menu"): bộ theo dõi từng gọi uiBQuet cho TỪNG phần tử thêm
+   vào, mỗi lần kết bằng một lượt đọc rồi ghi kiểu. Vẽ lại bảng 538 món là 538 lượt tính lại cả trang. Nay bộ
+   theo dõi gọi uiBQuetPhan cho mọi phần tử rồi canh giữa MỘT lần. Ca: kiem_thu/hanh_vi/quet_mot_luot_1077.js. */
+function uiBQuetPhan(goc) {
   if (!uiB() || !goc || !goc.querySelectorAll) return;
   try {
     if (goc.matches && goc.matches(UIB_O_ICON)) uiBThayMot(goc);
@@ -575,7 +579,6 @@ function uiBQuet(goc) {
     uiBQuetChu(goc);
     uiBChon(goc);
   } catch (e) { }
-  uiBCanhGiuaXong();
 }
 
 /* v691 (#614, anh Viet 24/11 "con nhieu emoji cu bi lan"): may quet chi phu o mot bieu tuong
@@ -1070,12 +1073,13 @@ function uiBTheoDoi() {
     for (var i = 0; i < ds.length; i++) {
       var them = ds[i].addedNodes;
       for (var j = 0; j < them.length; j++) {
-        if (them[j].nodeType === 1) uiBQuet(them[j]);
+        if (them[j].nodeType === 1) uiBQuetPhan(them[j]);
         /* Ma dat lai chu cua nut bang textContent: nut con mot nut chu moi. */
-        else if (them[j].nodeType === 3 && them[j].parentElement) uiBQuet(them[j].parentElement);
+        else if (them[j].nodeType === 3 && them[j].parentElement) uiBQuetPhan(them[j].parentElement);
       }
-      if (ds[i].type === 'characterData' && ds[i].target.parentElement) uiBQuet(ds[i].target.parentElement);
+      if (ds[i].type === 'characterData' && ds[i].target.parentElement) uiBQuetPhan(ds[i].target.parentElement);
     }
+    uiBCanhGiuaXong();
     uiBHenVuaSo();
   });
   /* Theo doi CA body (Codex UI04): bang truot, hop chon gan vao body, ngoai #vgb. */
