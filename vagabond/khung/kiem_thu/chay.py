@@ -808,6 +808,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_zalo_ca_nhan_1066,
 	# v1071 rút 6 loại tin máy khỏi nhóm Zalo nội bộ, giữ đơn web (anh Việt 26/12/2026).
 	thu_bot_tin_nhom_1071,
+	thu_chat_ban_phim_1072,
+	thu_da_xem_1072,
 )
 
 

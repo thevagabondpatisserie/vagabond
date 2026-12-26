@@ -3030,6 +3030,23 @@ Tin khách nhắn Facebook, Instagram, TikTok, Zalo OA, WhatsApp về chung mộ
 - Không gõ số tài khoản vào tin: hệ thống chặn để giữ an toàn cho trang Facebook.
 - Tin cũ trước lúc bật kênh xem ở Pancake.
 
+## Biết khách đã xem tin nhắn của tiệm
+Từ khoá: khách đã xem, đã đọc, seen, khách xem mà không trả lời, nhắc lại khách
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách (/chat-tu-van-khach) | [[Khách chờ tiếp theo]] |
+
+**Các bước**
+1. Mở một hội thoại, nhìn dòng chữ nhỏ dưới tin tiệm gửi.
+2. Có chữ "Khách đã xem" là khách đã đọc tới tin đó, các tin phía trên cũng đã đọc. Chữ hiện sau khoảng 15 giây.
+3. Khách nhắn nhiều kênh thì mỗi kênh có chữ riêng.
+
+**Lưu ý**
+- Có trên Instagram, WhatsApp và Zalo OA. Kênh nhận qua Pancake (Facebook, TikTok, Zalo cá nhân) không báo cho app.
+- Không thấy chữ chưa chắc là khách chưa đọc: khách có thể tắt báo đã xem.
+- Quản trị hệ thống bật một lần: Meta for Developers, Webhooks, Instagram, messaging_seen; Zalo Developers, Webhook, sự kiện người dùng đã xem tin nhắn.
+
 ## Chat tư vấn khách: tin nhắn Zalo cá nhân của tiệm
 Từ khoá: Zalo cá nhân, Zalo tiệm, Zalo riêng, nhóm Zalo, không phải khách, Pancake, người nhà, nhà cung cấp
 

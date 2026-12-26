@@ -433,6 +433,9 @@ def nhan_su_kien():
 	except Exception:
 		frappe.db.rollback()
 		frappe.log_error(title="Chat tư vấn khách: xử lý tin Zalo OA", message=frappe.get_traceback())
+	from vagabond import da_xem
+
+	da_xem.nhan(da_xem.doc_zalo, goi)
 	return {"ok": 1, "loai": loai}
 
 
