@@ -379,4 +379,8 @@ def _hanh_vi():
 		{"chu": "15 Đường Mới lầu 2", "phuong": "Phường Cũ", "lat": None})
 	la("Codex #689: kết quả mới không có phường, tỉnh: hai ô rỗng, không giữ của địa chỉ trước", kq.get("chi_tiet_cu", {}).get("khong_phuong"),
 		{"phuong": "", "tinh": "", "lat": 10.9})
+	dk = kq.get("doi_kenh") or {}
+	la("đổi kênh trả lời lúc đang soạn: nháp sang kênh đó (Codex #1041)", (dk.get("chua_go"), dk.get("doi")), (["IG"], ["IG"]))
+	la("đổi kênh: chữ đang gõ giữ nguyên và đã lưu", dk.get("chu"), ["Chị Thử Hai", "Chị Thử Hai"])
+	la("lên đơn ở kênh vừa đổi", dk.get("len_don"), ["IG"])
 	la("hàng chip một dòng: lăn chuột lướt ngang, tới mép thì trả cho trang", kq.get("luot_ngang"), [120, 300, 2, 2])

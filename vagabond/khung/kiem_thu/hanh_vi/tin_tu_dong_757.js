@@ -113,8 +113,8 @@ function sheetMo() { var s = doc.body.querySelectorAll('.sh'); return s.length ?
   var goi = g ? JSON.parse(g[1].du_lieu) : {};
   kq.luu = { tin: goi.tin_tu_dong, link: goi.link_danh_gia, co_cau_hen: 'cau_hen' in goi, so_tay: goi.so_tay };
 
-  /* 5. Ô soạn của hội thoại: sáu chip; Mời đánh giá bị khoá thì báo lý do, không gọi máy chủ; được thì chọn cửa hàng rồi gửi
-     với khoá gửi; chip Gọi khách đổi ngay sau khi chọn. */
+  /* 5. Ô soạn (v1060, máy cầm tay): năm nút một hàng; Mời đánh giá, Gọi khách nằm ở Việc khác, bị khoá thì báo lý do, không gọi máy
+     chủ; khách vừa khen thì nút mời tự hiện, chọn cửa hàng rồi gửi với khoá gửi; đổi cách gọi thấy ngay ở Việc khác. */
   var m = { ht: { name: 'HT-1', kenh: 'facebook', sdt: '' }, cua_so: { mo: 1, mien_phi: 1 }, gui_bat: 1, cau_mau: [],
     tin: [], du_thao: [], giai_doan: [], xung: 'chị', xung_chon: '', danh_gia: { duoc: 0, ly_do: 'Khách có tin khiếu nại.', goi_y: 0, cua_hang: [], mac_dinh: '' } };
   var e2 = moi();
@@ -125,8 +125,11 @@ function sheetMo() { var s = doc.body.querySelectorAll('.sh'); return s.length ?
   ctx.htkVeSoan(e2, 'HT-1', o);
   var chip = so.querySelectorAll('[data-v]');
   goiApi = []; toasts = []; sheets = [];
-  so.querySelector('[data-v="dg"]').onclick();
-  kq.soan = { so_chip: chip.length, goi: so.querySelector('[data-v="xung"]').textContent, khoa_bao: toasts[0], goi_api: goiApi.length, sheet: sheets.length };
+  function viecKhac() { ctx.htkViecKhac(e2, 'HT-1', o); return sheets.pop(); }
+  function viec(s, ma) { return s.ds.filter(function (x) { return x.value === ma; })[0]; }
+  var vk = viecKhac();
+  await vk.chon(viec(vk, 'dg'));
+  kq.soan = { so_chip: chip.length, goi: viec(vk, 'xung').label, phu: viec(vk, 'dg').phu, khoa_bao: toasts[0], goi_api: goiApi.length, sheet: sheets.length };
   m.danh_gia = { duoc: 1, ly_do: '', goi_y: 1, cua_hang: [{ ma: 'Q3', ten: 'Cửa hàng Ba' }], mac_dinh: 'Q3' };
   ctx.__mo = m;
   ctx.htkVeSoan(e2, 'HT-1', o);
@@ -137,9 +140,9 @@ function sheetMo() { var s = doc.body.querySelectorAll('.sh'); return s.length ?
   await sh.chon(sh.ds[0]); await nhanh();
   var gm = goiApi.filter(function (x) { return x[0] === 'vagabond.tin_tu_dong.moi_danh_gia'; })[0];
   kq.moi = { cua_hang: gm && gm[1].cua_hang, co_khoa: !!(gm && gm[1].khoa_gui), mac_dinh: sh.cur, toast: toasts[toasts.length - 1] };
-  so.querySelector('[data-v="xung"]').onclick();
+  vk = viecKhac(); await vk.chon(viec(vk, 'xung'));
   sh = sheets[sheets.length - 1];
   await sh.chon(sh.ds[0]); await nhanh();
-  kq.xung = { ds: sh.ds.map(function (x) { return x.label; }), chip: so.querySelector('[data-v="xung"]').textContent, toast: toasts[toasts.length - 1] };
+  kq.xung = { ds: sh.ds.map(function (x) { return x.label; }), chip: viec(viecKhac(), 'xung').label, toast: toasts[toasts.length - 1] };
   console.log(JSON.stringify(kq));
 })().catch(function (e) { console.log(JSON.stringify({ loi: String(e && e.stack || e) })); });

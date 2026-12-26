@@ -331,7 +331,7 @@ def _moi_danh_gia():
 	la("khoá dg:", [x["khoa_gui"] for x in _tin(k) if x.get("chieu") != "Vào"], ["dg:k1"])
 
 
-@ca("v757 màn Cài đặt trợ lý và ô soạn chạy thật trong node: mục Tin tự động, công tắc, sheet Sửa chữ (lời trả muộn không đè), link đánh giá, gói Lưu cài đặt, sáu chip soạn, nút Mời đánh giá khoá có lý do, chip Gọi khách")
+@ca("v757 màn Cài đặt trợ lý và ô soạn chạy thật trong node: mục Tin tự động, công tắc, sheet Sửa chữ (lời trả muộn không đè), link đánh giá, gói Lưu cài đặt, một hàng nút soạn, Mời đánh giá khoá có lý do, Gọi khách ở Việc khác")
 def _man_node():
 	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "tin_tu_dong_757.js")
 	r = subprocess.run(["node", tep], capture_output=True, timeout=60)
@@ -348,10 +348,10 @@ def _man_node():
 	la("gói lưu: công tắc", ((luu.get("tin") or {}).get("xac_nhan") or {}).get("bat"), 1)
 	la("gói lưu: link", [x["url"] for x in luu.get("link") or []], ["https://g.page/r/mot/review", "https://g.page/r/cu/review"])
 	la("gói lưu: không còn ô cau_hen, giữ sổ tay", (luu.get("co_cau_hen"), luu.get("so_tay")), (False, "Sổ tay đang gõ"))
-	la("ô soạn", k.get("soan"), {"so_chip": 7, "goi": "Gọi: Chị", "khoa_bao": "Khách có tin khiếu nại.", "goi_api": 0, "sheet": 0})
-	la("gợi ý mời (v761: nhãn ngắn, viền xanh báo khách khen)", k.get("goi_y"), {"lop": "chip goi", "chu": "Đánh giá"})
+	la("ô soạn", k.get("soan"), {"so_chip": 5, "goi": "Gọi khách là: Chị", "phu": "Khách có tin khiếu nại.", "khoa_bao": "Khách có tin khiếu nại.", "goi_api": 0, "sheet": 0})
+	la("khách vừa khen: nút mời tự hiện", k.get("goi_y"), {"lop": "chip goi hk-khen", "chu": "Khách vừa khen: mời đánh giá Google"})
 	la("mời", k.get("moi"), {"cua_hang": "Q3", "co_khoa": True, "mac_dinh": "Q3", "toast": "Đã gửi lời mời đánh giá."})
-	la("chip Gọi khách", k.get("xung"), {"ds": ["Anh", "Chị", "Để máy đoán"], "chip": "Gọi: Anh", "toast": "Từ giờ gọi khách là anh."})
+	la("Gọi khách", k.get("xung"), {"ds": ["Anh", "Chị", "Để máy đoán"], "chip": "Gọi khách là: Anh", "toast": "Từ giờ gọi khách là anh."})
 
 
 @ca("v757 mời đánh giá: Vận đơn của đơn chat giao không được trong 7 ngày cũng khoá nút, dù khách chưa nhắn phàn nàn")

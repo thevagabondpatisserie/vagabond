@@ -144,7 +144,7 @@ function bangMo() { var ds = tl.body.querySelectorAll('.shb'); return ds.length 
   dsDon = [];
   await ctx.htkVeKhach(el, 'HT-1', 0, { chan: 1 }); await xa(); await xa();
   kb = el.querySelector('.hk-kb');
-  kq.rong = chuCua(kb).indexOf('Chưa có đơn nào lên từ Chat tư vấn khách') >= 0 ? 1 : 0;
+  kq.rong = chuCua(kb).indexOf('Chưa có đơn nào lên từ chat') >= 0 ? 1 : 0;
   kq.nhan_don = ctx.htkNhanDon({ ngay: '', khung_gio: '', tai_quay: 1 });
   /* Miễn phí giao, giảm giá: bảng ghi Miễn phí và dòng Giảm giá, không hiện phí gốc. */
   ctx.htkXemDon(Object.assign({}, DON_TRA, { phi_giao: 0, mien_phi: 1, giam: 10000 })); await xa();

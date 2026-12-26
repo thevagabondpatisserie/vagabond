@@ -266,3 +266,13 @@
 - Hộp xin quyền thông báo, vị trí nhắc liên tục tới khi bật xong (mở app là nhắc, đang mở thì mỗi 15 phút, ngoài trang chủ thì đợi ngừng tay nửa phút), cả trên máy tính. Chỉ nhắc, không khoá app.
 - Cuộn hội thoại thì hàng kênh, giai đoạn, loại chat và ô trả lời đứng yên, không tin nào lòi ra hai mép. Nút Xếp loại luôn hiện dù trợ lý tắt.
 - Hồ sơ khách lưu công ty hay xuất hoá đơn: đọc từ hoá đơn mọi kênh, Sales sửa thì theo Sales, bật Xuất hoá đơn VAT là tự điền. Một nguồn `cong_ty_khach.py`.
+
+## Chat tư vấn khách: gộp các kênh của cùng khách (anh Việt 25/12/2026, v1060)
+- Khách nhắn nhiều kênh, cùng một hồ sơ thì chung một dòng, một khung chat; tin nào cũng thấy kênh của nó; trả lời đi ra kênh khách vừa nhắn, Sales đổi được. Một nguồn `gop_kenh.py`.
+- Khách nhắn số trùng hồ sơ thì máy chỉ gợi ý, Sales bấm Gộp một lần (số đó có thể là của người nhận bánh). Lên đơn đúng số người đặt thì máy tự gộp. Gộp nhầm thì tách ra được, tách rồi máy không tự gộp lại.
+
+## Chat tư vấn khách: thao tác nhanh, gọn (anh Việt duyệt cả chín việc 25/12/2026, v1060)
+- Đầu khung chat có nút Khách chờ tiếp theo, sang khách chờ lâu nhất trả lời được trong hệ thống. Một nguồn `khach_cho.py`.
+- Khách chưa được trả lời mà còn giờ nhắn luôn nằm trong danh sách, dù đang lọc Hôm nay. Thứ tự vẫn là tin mới nhất trên cùng.
+- Nút trên ô nhập tin chỉ một hàng; Gọi khách, Mời đánh giá ở nút ba chấm, khách vừa khen thì nút mời tự hiện. Kênh chưa gửi được thì nút gửi mờ. Máy tính gõ / ra câu mẫu, không có nút Lên đơn vì thẻ Tạo đơn nằm ngay bên phải.
+- Mỗi dòng khách chỉ có trạng thái và một nhãn cần làm nhất, khiếu nại đứng đầu; số tin mới là chấm số. Giai đoạn chỉ sửa ở đầu khung chat.
