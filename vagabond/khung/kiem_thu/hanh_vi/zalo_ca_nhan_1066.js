@@ -20,7 +20,7 @@ var ctx = {
   document: doc,
   h: function (s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); },
   toast: function () {}, vgbGo: function () {}, back: function () {},
-  sheet: function (ten, ds, cur, f) { sh = { ten: ten, ds: ds, chon: f }; },
+  sheet: function (ten, ds, cur, f, tim) { sh = { ten: ten, ds: ds, chon: f, tim: tim || '' }; },
   confirmSheet: function () { return Promise.resolve(true); },
   vgbODangGo: function () { return null; }, vgbVeGiuO: function (g, html) { g.innerHTML = html; return false; },
   api: function (m, a) {
@@ -60,6 +60,10 @@ function cd() {
   await el.querySelector('[data-kpkds]').onclick();
   await sh.chon(sh.ds[0]);
   kq.lai = goi[goi.length - 1];
+  kq.tim = [sh.tim];
+  tra['vagabond.hop_thu_khach.ds_khong_phai_khach'] = Array.from({ length: 9 }, function (_, i) { return { ht: 'HT' + i, ten: 'Người ' + i, luc: '2026-12-26 08:00:00' }; });
+  await el.querySelector('[data-kpkds]').onclick();
+  kq.tim.push(sh.tim);
 
   el.querySelector('[data-kntrang="pc_zcn_trang"]').value = TR;
   el.querySelector('[data-knkhoa="pc_zcn_ma"]').value = 'ma-gia';

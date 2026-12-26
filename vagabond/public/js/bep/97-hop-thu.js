@@ -3485,7 +3485,7 @@ async function htkKhongPhaiKhach() {
         await api(HTK_M + 'khong_phai_khach', { ht: it.value, bat: 0 });
         toast('Đã nhận lại. Người này nhắn tiếp thì tin vào app, kèm các tin vừa lỡ.');
       } catch (e) { toast(htkLoi(e), 5000); }
-    });
+    }, ds.length > 8 ? 'tim' : '');
   } catch (e) { toast(htkLoi(e), 5000); }
 }
 function htkKetNoiGan(el, c) {

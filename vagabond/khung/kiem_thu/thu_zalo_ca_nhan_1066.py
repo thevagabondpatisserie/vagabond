@@ -1,6 +1,7 @@
 """v1066 (anh Việt 26/12/2026): Zalo cá nhân của tiệm qua Pancake vào Chat tư vấn khách. Nhóm chat, nhân viên, người
 Sales bấm Không phải khách thì KHÔNG được vào. Mã, tên, số điện thoại đều bịa."""
 
+import datetime
 import json
 import os
 import subprocess
@@ -16,6 +17,7 @@ from vagabond import hop_thu_thuan as t  # noqa: E402
 from vagabond import pancake_tin_thuan as P  # noqa: E402
 
 TR = "pzl_800000000000000001"
+NAY = datetime.datetime(2026, 12, 26, 10, 0, 0)
 KH = "pzl_u_900000000000000001"
 
 
@@ -70,7 +72,7 @@ def _luu():
 	la("nguồn", P.qua_pancake({}, "zalo_cn"), True)
 
 
-def _quet(may, c, da_co=(), khong_nhan=(), nhan_vien=()):
+def _quet(may, c, da_co=(), khong_nhan=(), nhan_vien=(), cuoi=None):
 	from vagabond import hop_thu_khach as H
 	from vagabond import pancake_tin as pt
 
@@ -79,10 +81,10 @@ def _quet(may, c, da_co=(), khong_nhan=(), nhan_vien=()):
 	def gv(dt, loc, cot=None, **k):
 		if isinstance(cot, list):
 			ma = loc["khoa"].rsplit(":", 1)[1]
-			return Doi({"name": "HT", "khong_nhan": 1 if ma in khong_nhan else 0}) if ma in da_co or ma in khong_nhan else None
+			return Doi({"name": "HT", "khong_nhan": 1 if ma in khong_nhan else 0, "khach_nhan_cuoi": cuoi}) if ma in da_co or ma in khong_nhan else None
 		return "HT"
 	may.ghi, may.hs = [], []
-	with um.patch.object(pt, "_goi", may), um.patch.object(pt, "_khai", lambda c_, k: (TR, "tok")), \
+	with um.patch.object(pt, "_goi", may), um.patch.object(pt, "_khai", lambda c_, k: (TR, "tok")), um.patch.object(pt, "now_datetime", lambda: NAY), \
 			um.patch.object(pt, "_ghi_ho_so", lambda H_, ten, hs: may.hs.append(hs)), um.patch.object(pt, "_ghi_o", lambda o, v: c.__setitem__(o, v)), \
 			um.patch.object(H, "ghi_tin", lambda tin, nguon="Meta": may.ghi.append(tin) or "T"), \
 			um.patch.object(pt.frappe, "db", um.Mock(get_value=gv, sql=lambda *a: []), create=True), \
@@ -113,6 +115,18 @@ def _quet_ca():
 	la("không đọc lùi quá lúc bật", _quet(may, Doi({"pc_zcn_tu": bay - 1000, "pc_zcn_moc": bay - 300})), ["k1"])
 
 
+@ca("v1066 Codex #1046: bấm nhầm rồi nhận lại, lỡ hơn hai trang tin thì đọc bù đủ, không quá tin cuối đã ghi và không quá lúc bật")
+def _doc_bu():
+	bay = int(time.time())
+	h = dict(_ht(), updated_at=_iso(bay - 5))
+	tin = [_m("n%03d" % i, tu=KH, luc=_iso(bay - 5 - 60 * i)) for i in range(200)]
+	lan = lambda phut, bat: _quet(May([h], {h["id"]: tin}), Doi({"pc_zcn_tu": bay - bat, "pc_zcn_moc": bay - 60}), da_co=(KH,), cuoi=NAY - datetime.timedelta(minutes=phut))  # noqa: E731
+	ra = lan(71, 90000)
+	dung("đủ 71 tin đã lỡ, đọc dư thì ghi_tin bỏ trùng", {"n%03d" % i for i in range(71)} <= set(ra) and len(ra) <= 71 + P.TRANG_TIN)
+	la("không quá lúc bật", len(lan(180, 40 * 60)), 40)
+	la("đang nhận bình thường: chỉ một trang", len(lan(1, 90000)), P.TRANG_TIN)
+
+
 @ca("v1066 màn: chỉ hội thoại Zalo cá nhân có Không phải khách; bấm là gọi đúng cửa; mục Kết nối kênh lưu đủ ô")
 def _man():
 	r = subprocess.run(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "zalo_ca_nhan_1066.js")], capture_output=True, text=True, timeout=60)
@@ -121,4 +135,5 @@ def _man():
 	la("nút", kq["nut"], {"zalo": False, "zalo_cn": True, "facebook": False})
 	la("gọi", kq["goi"], ["vagabond.hop_thu_khach.khong_phai_khach", {"ht": "HT1", "bat": 1}])
 	la("nhận lại", kq["lai"], ["vagabond.hop_thu_khach.khong_phai_khach", {"ht": "HT9", "bat": 0}])
+	la("quá 8 người thì có ô tìm, không có nút quét mã", kq["tim"], ["", "tim"])
 	la("lưu", kq["luu"], {"zcn_nhan": 1, "zcn_gui": 0, "pc_zcn_trang": TR, "pc_zcn_ma": "ma-gia"})

@@ -146,12 +146,16 @@ def _ghi_hoi_thoai(H, kenh, trang, tok, h, doc_tu, tu):
 	"""Đọc và ghi tin của một hội thoại. Trả số tin mới."""
 	lan_dau = False
 	if kenh == "zalo_cn":
-		cu = frappe.db.get_value(H.DT_HT, {"khoa": H.t.khoa_hoi_thoai(kenh, P.ma_kenh(trang), P.ma_khach(h, trang))}, ["name", "khong_nhan"], as_dict=True)
+		cu = frappe.db.get_value(H.DT_HT, {"khoa": H.t.khoa_hoi_thoai(kenh, P.ma_kenh(trang), P.ma_khach(h, trang))}, ["name", "khong_nhan", "khach_nhan_cuoi"], as_dict=True)
 		if (cu and cint(cu.khong_nhan)) or _la_nhan_vien(P.so_zalo(h)):
 			return 0
 		lan_dau = not cu
 		if lan_dau:
 			doc_tu = max(tu, min(doc_tu, int(time.time()) - LUI_KHACH_MOI))
+		elif cu.khach_nhan_cuoi:
+			# Bấm nhầm Không phải khách rồi nhận lại: mốc quét chung đã trôi qua lúc bị bỏ, nên đọc lùi tới tin cuối đã ghi.
+			# Trừ theo giờ hệ thống, không đổi thẳng ra giây (máy chủ và hệ thống có thể khác múi giờ).
+			doc_tu = max(tu, min(doc_tu, int(time.time() - (now_datetime() - cu.khach_nhan_cuoi).total_seconds())))
 	tin_pc, dau = _tin_cua(trang, tok, h["id"], doc_tu)
 	ds = P.doc_tin(kenh, trang, h, tin_pc, tu)
 	if lan_dau and not any(x["chieu"] == "Vào" for x in ds):
