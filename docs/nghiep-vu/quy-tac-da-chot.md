@@ -276,3 +276,11 @@
 - Khách chưa được trả lời mà còn giờ nhắn luôn nằm trong danh sách, dù đang lọc Hôm nay. Thứ tự vẫn là tin mới nhất trên cùng.
 - Nút trên ô nhập tin chỉ một hàng; Gọi khách, Mời đánh giá ở nút ba chấm, khách vừa khen thì nút mời tự hiện. Kênh chưa gửi được thì nút gửi mờ. Máy tính gõ / ra câu mẫu, không có nút Lên đơn vì thẻ Tạo đơn nằm ngay bên phải.
 - Mỗi dòng khách chỉ có trạng thái và một nhãn cần làm nhất, khiếu nại đứng đầu; số tin mới là chấm số. Giai đoạn chỉ sửa ở đầu khung chat.
+
+## Cổng nhà cung cấp (anh Việt chốt 23/12 và 25/12/2026, v1061)
+- Bắt buộc đăng nhập bằng email và mã 6 số mới xem được số. Có link thì vẫn phải đăng nhập.
+- Mỗi phiên chỉ xem đúng một nhà cung cấp và một công ty. Một email khai ở hai mã số thuế khác nhau thì khoá cả hai tới khi Kế toán duyệt.
+  Một nguồn kiểm quyền: `cong_ncc._cong`, `cong_ncc.cac_cong_cua`; ca chốt `thu_cong_ncc_1060` (khung và bench).
+- Tên miền supplier chỉ gọi được hàm của cổng; trang khách, app, ERP, hr không gọi được hàm của cổng và không dẫn sang nhau.
+- Nhà cung cấp trả lời đơn không tự đổi đơn mua. Thu mua đồng ý thì đơn mới hẹn lại ngày.
+- Nhà cung cấp xem chủ yếu trên laptop: màn của cổng chụp soát ở 1366 trước, rồi 390.

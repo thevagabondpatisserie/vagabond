@@ -187,3 +187,9 @@ def ngay_vn(v):
 def la_trang(host, duong, mien):
 	"""Trang nhà cung cấp CHỈ có ở "/" của tên miền supplier, không đường nào khác mở được."""
 	return str(host or "").split(":")[0].strip().lower() == mien and str(duong or "").strip("/ ") == ""
+
+
+def khoa_mst(mst):
+	"""10 số đầu của mã số thuế (chi nhánh 13 số cùng một pháp nhân), 12 số thì là cá nhân, giữ đủ. Sai dạng thì ""."""
+	so = "".join(x for x in str(mst or "") if x.isdigit())
+	return so if len(so) == 12 else so[:10] if len(so) in (10, 13) else ""

@@ -583,6 +583,27 @@ Báo giá, hợp đồng, mẫu đã duyệt, biên bản giao hàng, hoá đơn
 **Lưu ý**
 - Lập Hồ sơ thanh toán cho đơn thì các tệp này tự đi theo, không phải đính lại.
 
+## Nhà cung cấp nhận đơn, xin đổi ngày, báo thiếu món trên Cổng nhà cung cấp
+Từ khoá: cổng nhà cung cấp, supplier, nhà cung cấp xác nhận đơn, xin đổi ngày giao, báo hết hàng, giao thiếu, trả lời nhà cung cấp, lịch nghỉ Tết nhà cung cấp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Đơn mua hàng (/don-mua-hang), bấm vào đơn có nhãn Cần trả lời nhà cung cấp | [[Đồng ý]], [[Không đồng ý]] |
+
+Nhà cung cấp đăng nhập supplier.thevagabondpatisserie.com bằng email trên hồ sơ và mã 6 số, xem đơn mua của chính họ, bấm nhận đơn, xin ngày giao khác hoặc báo món thiếu. Họ cũng xem được hoá đơn nào đã trả và báo lịch nghỉ.
+
+**Các bước**
+1. Nhà cung cấp trả lời thì người lập đơn nhận tin Zalo, bấm link mở thẳng đơn.
+2. Đọc khối Nhà cung cấp xin đổi ngày giao hoặc Nhà cung cấp báo thiếu món ở đầu màn.
+3. Bấm [[Đồng ý]]: đơn hẹn lại đúng ngày họ xin. Bấm [[Không đồng ý]] thì ghi lý do. Nhà cung cấp nhận email kết quả ngay.
+4. Báo thiếu món mà không chờ nữa thì bấm thêm [[Huỷ phần chưa giao]].
+
+**Lưu ý**
+- Đơn không tự đổi khi nhà cung cấp trả lời. Chỉ đổi khi Thu mua bấm [[Đồng ý]].
+- Thu mua sửa đơn sau khi họ đã nhận thì họ phải nhận lại.
+- Nhà cung cấp báo lịch nghỉ thì khối lịch nghỉ hiện trên đơn, và máy nhắc khi ghi sổ đơn có ngày giao rơi vào kỳ nghỉ. Máy chỉ nhắc, không chặn.
+- Nhà cung cấp chưa có email trên hồ sơ thì chưa đăng nhập được. Thêm email ở hồ sơ nhà cung cấp là dùng được ngay.
+
 ## Thuế trên đơn mua khi 8% đổi thành 10%
 Từ khoá: thuế đơn mua, thuế 8%, thuế 10%, VAT mua vào, thuế phiếu nhập kho, đổi thuế 2027, ngày cần hàng, purchase tax
 

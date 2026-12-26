@@ -1733,6 +1733,25 @@ Từ v678 (giám đốc yêu cầu 20/11/2026: vài khách muốn chuyển vào 
 **Lưu ý**
 - Mã QR Shinhan lấy số tài khoản từ Hình thức thanh toán Chuyển khoản - Shinhan (tài khoản 11212). Kế toán đổi tài khoản ở đó thì mã QR đổi theo.
 
+## Quà 100.000 cho nhà cung cấp đăng nhập lần đầu
+Từ khoá: quà nhà cung cấp, voucher nhà cung cấp, mã quà, cổng nhà cung cấp, supplier, voucher 100.000
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, Giám đốc | Khuyến mãi - combo, chương trình Quà nhà cung cấp đăng nhập lần đầu | Bật chương trình |
+| Thu ngân | Màn Tính tiền, ô mã voucher như mọi voucher khác | Áp mã |
+
+Nhà cung cấp đăng nhập supplier.thevagabondpatisserie.com lần đầu thì thấy một mã quà ăn uống tại tiệm.
+
+**Các bước**
+1. Kế toán chốt cách xuất hoá đơn cho phần giảm, rồi bật chương trình Quà nhà cung cấp đăng nhập lần đầu. Chưa bật thì máy chưa phát mã nào.
+2. Nhà cung cấp đọc mã cho thu ngân. Thu ngân nhập mã như voucher thường.
+
+**Lưu ý**
+- Mỗi mã số thuế một mã, dùng một lần, hạn 60 ngày, tối đa 250 mã. Đổi số tiền, số mã ngay trong chương trình.
+- Hồ sơ nhà cung cấp chưa có mã số thuế thì chưa có mã; Thu mua bổ sung mã số thuế là nhà cung cấp thấy mã ở lần vào sau.
+- Tắt chương trình thì mã đã phát cũng không dùng được.
+
 ## Khuyến mãi trên bill Tạm tính
 Từ khoá: khuyến mãi bill tạm tính, chương trình, nhập mã, voucher, bill gọi QR, sửa hoá đơn, áp khuyến mãi tại quầy, OTP quản lý
 
