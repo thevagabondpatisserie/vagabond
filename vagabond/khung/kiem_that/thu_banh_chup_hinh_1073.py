@@ -177,3 +177,7 @@ def _hong():
 			dung("mã lạ phải bị chặn", False)
 		except frappe.ValidationError as e:
 			dung("câu chặn dễ hiểu", "Mục đích làm bánh" in str(e))
+
+
+# Ca đổi Stock Settings nên chạy trên Cài đặt riêng (#793); khung tự so dòng thật ngay sau từng ca.
+nen.cai_dat_rieng_cho_tep(__name__, "Vagabond Settings", "Stock Settings")
