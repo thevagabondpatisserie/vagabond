@@ -31,7 +31,7 @@ def _():
 	def xem(khach, ma, moc=None):
 		goi = {"object": "instagram", "entry": [{"id": trang, "messaging": [{"sender": {"id": khach}, "recipient": {"id": trang},
 			"timestamp": moc if moc is not None else bay * 1000, "read": {"mid": ma}}]}]}
-		khong_nem("ghi đã xem", lambda: D.nhan(D.doc_meta(goi)))
+		khong_nem("ghi đã xem", lambda: D.nhan(D.doc_meta, goi))
 
 	def moc(h):
 		x = frappe.db.get_value(H.DT_HT, h, "khach_xem_luc")
@@ -45,6 +45,7 @@ def _():
 		m1, m2 = tin(a, "m1-%d" % bay, 30), tin(a, dai, 20)
 		tin(a, "k-%d" % bay, 10, "Vào")
 		sua = frappe.db.get_value(H.DT_HT, a, "modified")
+		la("gói lạ không làm cửa nhận nổ", khong_nem("gói lạ", lambda: D.nhan(D.doc_whatsapp, {"entry": ["x"]})), None)
 		xem("a%d" % bay, dai)
 		la("đúng giờ của tin đã xem, mã Instagram dài", moc(a), gio - timedelta(minutes=20))
 		la("không đổi giờ sửa hội thoại", frappe.db.get_value(H.DT_HT, a, "modified"), sua)

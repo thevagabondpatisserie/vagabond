@@ -380,5 +380,5 @@ def webhook(**_ts):
 		return Response("ok", mimetype="text/plain")
 	from vagabond import da_xem
 
-	da_xem.nhan(da_xem.doc_whatsapp(json.loads(than.decode("utf-8") or "{}")))
+	da_xem.nhan(da_xem.doc_whatsapp, json.loads(than.decode("utf-8") or "{}"))
 	return Response("ok", mimetype="text/plain")

@@ -370,7 +370,7 @@ def meta(**_ts):
 		frappe.db.rollback()
 		frappe.log_error(title="Chat tư vấn khách: xử lý sự kiện Meta", message=frappe.get_traceback())
 		return _tra("ok")
-	da_xem.nhan(da_xem.doc_meta(goi))
+	da_xem.nhan(da_xem.doc_meta, goi)
 	return _tra("ok")
 
 

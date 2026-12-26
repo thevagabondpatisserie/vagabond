@@ -92,16 +92,17 @@ def ghi(sk):
 	return ht
 
 
-def nhan(ds):
-	"""Ghi cả gói trong giao dịch riêng, SAU khi tin của gói đã lưu: hỏng ở đây không được làm mất tin khách."""
-	if not ds:
-		return
+def nhan(doc, goi):
+	"""doc: phép đọc của kênh. Giao dịch riêng, SAU khi tin của gói đã lưu: gói lạ hay ghi hỏng ở đây không được
+	làm mất tin khách, cũng không được làm cửa nhận trả lỗi (kênh sẽ bắn lại hoặc tắt webhook)."""
 	import frappe
 
 	try:
+		ds = doc(goi)
 		for sk in ds:
 			ghi(sk)
-		frappe.db.commit()
+		if ds:
+			frappe.db.commit()
 	except Exception:
 		frappe.db.rollback()
 		frappe.log_error(title="Chat tư vấn khách: ghi khách đã xem", message=frappe.get_traceback())
