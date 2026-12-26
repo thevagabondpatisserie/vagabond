@@ -1362,6 +1362,129 @@ var KB_LOC = (function () {
 	else window.addEventListener("load", boot);
 })();
 
+
+/* ---------------- Món trên Grab, ShopeeFood (v1074, anh Việt chọn 26/12/2026) ----------------
+   Khối con của màn Kiểm bánh, dùng chung cho mọi tab: món còn 1 hoặc hết mà đang bán trên sàn thì nhắc tắt, món đã
+   tắt mà có bánh lại thì nhắc mở. Mỗi sàn một danh sách vì người làm mở
+   từng ứng dụng một. Luôn tính cho hôm nay, dù bảng dưới đang xem ngày nào. Chỉ nhắc, không chặn gì. */
+window.MON_SAN = (function () {
+	var DIEM = null, DL = null, DANG = false, LOI = "", LUOT = 0, MO_HET = false, MO_DA_TAT = false, KENH = "";
+	var GON = 5;
+
+	function h(t) {
+		return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {
+			return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+		});
+	}
+	function goi(ham, b) {
+		var hd = { "Content-Type": "application/json", "Accept": "application/json" };
+		var tk = window.csrf_token || (window.frappe && frappe.csrf_token);
+		if (tk && tk !== "None") hd["X-Frappe-CSRF-Token"] = tk;
+		return fetch("/api/method/vagabond.nhac_mon_san." + ham, {
+			method: "POST", headers: hd, credentials: "same-origin", body: JSON.stringify(b)
+		}).then(function (r) {
+			if (!r.ok) throw new Error(String(r.status));
+			return r.json();
+		}).then(function (j) { return j.message; });
+	}
+
+	/* Câu trả lời về muộn (đã đổi tab, đã bấm nút sau đó) thì bỏ. */
+	function hoi(ham, b) {
+		var luot = ++LUOT;
+		return goi(ham, b).then(function (m) { if (luot === LUOT) { DL = m; LOI = ""; } return luot === LUOT; });
+	}
+	function tai() {
+		if (DIEM === null || DANG) return Promise.resolve();
+		/* Tự tải lại mà lỗi mạng thì giữ khối đang có, nhịp sau thử tiếp. */
+		return hoi("bang", { diem: DIEM }).then(function (moi) { if (moi) ve(); }).catch(function () {});
+	}
+	function doi(diem) {
+		if (DIEM !== diem) { DL = null; LOI = ""; MO_HET = MO_DA_TAT = false; DANG = false; KENH = ""; LUOT++; }
+		DIEM = diem;
+		ve();
+		return tai();
+	}
+	function danhDau(ds, tat) {
+		if (DANG || !ds.length) return;
+		var diem = DIEM, kenh = dangXem().k;
+		DANG = true; LOI = ""; ve();
+		hoi("danh_dau", { diem: diem, kenh: kenh, ds_ma: ds, tat: tat }).then(function (moi) {
+			if (moi) { DANG = false; ve(); }
+		}).catch(function () {
+			if (diem !== DIEM) return;
+			DANG = false; LOI = "Chưa lưu được. Kiểm tra mạng rồi bấm lại."; ve();
+		});
+	}
+
+	function con(x) { return x.con == null ? "" : x.con > 0 ? "Còn " + x.con : x.con < 0 ? "Hết, đang nhận lố " + (-x.con) : "Hết"; }
+	function dong(x, chu, tat, chinh) {
+		return '<div class="gb-dong">' + (x.hinh ? '<img src="' + h(x.hinh) + '" loading="lazy" alt="">' : '<span class="kb-noimg"></span>')
+			+ '<div class="t">' + h(x.ten) + "<small>" + h([con(x), x.luc && "Tắt lúc " + x.luc].filter(Boolean).join(" · ")) + "</small></div>"
+			+ '<button data-gb="' + h(x.ma) + '" data-tat="' + tat + '"' + (chinh ? ' class="chinh"' : "") + (DANG ? " disabled" : "") + ">" + chu + "</button></div>";
+	}
+	function nhom(ds, tieu, chu, tat, lop) {
+		if (!ds.length) return "";
+		var bay = MO_HET ? ds : ds.slice(0, GON);
+		return '<div class="gb-nhom ' + lop + '"><b>' + tieu + " (" + ds.length + ")</b>"
+			+ (ds.length > 1 ? '<button data-gb-het="' + tat + '"' + (DANG ? " disabled" : "") + ">" + chu + " cả " + ds.length + "</button>" : "") + "</div>"
+			+ bay.map(function (x) { return dong(x, chu, tat, true); }).join("")
+			+ (ds.length > bay.length ? '<button data-gb-them="1">Xem thêm ' + (ds.length - bay.length) + " món</button>" : "");
+	}
+	function viec(k) { return k.tat.length + k.mo.length; }
+	/* Sàn đang xem: sàn người dùng chọn, chưa chọn thì sàn đầu tiên còn việc. Vẽ xong thì giữ, để làm xong sàn này
+	   màn không tự nhảy sang sàn khác dưới tay người đang bấm. */
+	function dangXem() {
+		var ds = (DL && DL.kenh) || [];
+		return ds.filter(function (k) { return k.k === KENH; })[0] || ds.filter(viec)[0] || ds[0];
+	}
+	function ve() {
+		var g = document.getElementById("gb-nhac");
+		if (!g) return;
+		var co = DL && DL.hien && DL.kenh.some(function (k) { return viec(k) || k.da_tat.length; });
+		g.style.display = co ? "" : "none";
+		if (!co) { g.innerHTML = ""; return; }
+		var x = dangXem();
+		KENH = x.k;
+		g.className = DL.kenh.some(viec) ? "" : "xong";
+		g.innerHTML = '<div class="gb-dau">Món trên sàn · ' + h(DL.ten) + "</div>"
+			+ '<div class="gb-san">' + DL.kenh.map(function (k) {
+				return '<button data-gb-san="' + k.k + '"' + (k.k === KENH ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">"
+					+ h(k.ten) + (viec(k) ? ' <span class="kb-dem">' + viec(k) + "</span>" : " · xong") + "</button>";
+			}).join("") + "</div>"
+			+ '<div class="gb-dan">' + (x.tat.length ? "Mở " + h(x.app) + ', chọn ' + h(x.cach) + ' cho món dưới đây, rồi bấm Đã tắt.'
+				: x.mo.length ? "Mở " + h(x.app) + ", bật bán lại món dưới đây, rồi bấm Đã mở."
+				: x.da_tat.length ? "Các món hết đã tắt xong." : "Không có món nào cần tắt.") + "</div>"
+			+ nhom(x.tat, "Cần tắt", "Đã tắt", 1, "")
+			+ nhom(x.mo, "Có bánh lại, mở bán", "Đã mở", 0, "mo")
+			+ (x.da_tat.length ? "<details" + (MO_DA_TAT ? " open" : "") + "><summary>Đang tắt trên " + h(x.ten) + " (" + x.da_tat.length + ")</summary>"
+				+ x.da_tat.map(function (x) { return dong(x, "Bỏ dấu", 0, false); }).join("") + "</details>" : "")
+			+ (LOI ? '<div class="gb-loi">' + h(LOI) + "</div>" : "");
+	}
+	function bam(ev) {
+		var n = ev.target.closest("button"), dt = ev.target.closest("summary");
+		if (dt) { MO_DA_TAT = !MO_DA_TAT; return; }
+		if (!n || n.disabled || !DL) return;
+		if (n.hasAttribute("data-gb-san")) { KENH = n.getAttribute("data-gb-san"); MO_HET = MO_DA_TAT = false; LOI = ""; ve(); return; }
+		if (n.hasAttribute("data-gb-them")) { MO_HET = true; ve(); return; }
+		if (n.hasAttribute("data-gb-het")) {
+			var tat = Number(n.getAttribute("data-gb-het"));
+			danhDau((tat ? dangXem().tat : dangXem().mo).map(function (x) { return x.ma; }), tat);
+			return;
+		}
+		danhDau([n.getAttribute("data-gb")], Number(n.getAttribute("data-tat")));
+	}
+	function boot() {
+		var g = document.getElementById("gb-nhac");
+		if (!g) return;
+		g.addEventListener("click", bam);
+		setInterval(function () { if (document.visibilityState === "visible") tai(); }, 60000);
+		document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") tai(); });
+	}
+	if (document.readyState === "complete") boot();
+	else window.addEventListener("load", boot);
+	return { doi: doi, tai: tai };
+}());
+
 /* ------------------------------------------------------------------
    Kiem kho theo diem ban - hai tab moi "Kiem banh 9 TCV" va "Kiem banh
    NVHTN" (anh Viet 02/09/2026). Tab tu sinh tu danh sach diem ban co
@@ -1455,6 +1578,9 @@ var KB_LOC = (function () {
 		g.innerHTML = x;
 	}
 
+	/* v1074: khối Món trên sàn theo tab đang mở (khối riêng ở trên). */
+	function nhacMonSan() { if (window.MON_SAN) window.MON_SAN.doi(DIEM_CHON); }
+
 	function chonTab(ma) {
 		DIEM_CHON = ma || "";
 		veTabs();
@@ -1463,6 +1589,7 @@ var KB_LOC = (function () {
 		goc.style.display = DIEM_CHON ? "none" : "";
 		kk.style.display = DIEM_CHON ? "" : "none";
 		try { sessionStorage.setItem("kk_tab", DIEM_CHON); } catch (e) {}
+		nhacMonSan();
 		if (DIEM_CHON) {
 			var d = DIEM.filter(function (x) { return x.ma === DIEM_CHON; })[0];
 			document.getElementById("kk-diem-to").textContent = d ? d.ten : DIEM_CHON;
@@ -1611,7 +1738,7 @@ var KB_LOC = (function () {
 		var gt = inp ? inp.value : "";
 		var s = DANG_SUA; DANG_SUA = null;
 		API("luu_o", { diem: DIEM_CHON, ngay: NGAY, ma_hang: s.ma, truong: s.truong, gia_tri: gt })
-			.then(function () { return tai(); })
+			.then(function () { nhacMonSan(); return tai(); })
 			.catch(function (e) { bao(loiKK(e), true); tai(); });
 	}
 
@@ -1732,10 +1859,13 @@ var KB_LOC = (function () {
 		if (!document.getElementById("kb-tabs")) return;
 		API("diem_ds").then(function (ds) {
 			DIEM = ds || [];
-			if (!DIEM.length) { document.getElementById("kb-tabs").style.display = "none"; return; }
+			if (!DIEM.length) { document.getElementById("kb-tabs").style.display = "none"; nhacMonSan(); return; }
 			ganSuKien();
 			var cu = "";
 			try { cu = sessionStorage.getItem("kk_tab") || ""; } catch (e) {}
+			/* v1074: chuông Món trên sàn mở thẳng tab của cửa hàng; SALES là tab Kiểm bánh ngày. */
+			var link = /[?&]diem=(\w+)/.exec((window.location && window.location.search) || "");
+			if (link) cu = link[1];
 			if (cu && !DIEM.filter(function (d) { return d.ma === cu; }).length) cu = "";
 			chonTab(cu);
 			if (NHIP) clearInterval(NHIP);
@@ -1745,6 +1875,7 @@ var KB_LOC = (function () {
 		}).catch(function () {
 			var g = document.getElementById("kb-tabs");
 			if (g) g.style.display = "none";
+			nhacMonSan();
 		});
 	}
 

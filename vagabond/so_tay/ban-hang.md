@@ -1687,6 +1687,31 @@ Từ v723 (Sales báo web lấy số theo đợt Refill thay BTP sẵn, giám đ
 **Lưu ý**
 - Bánh đã có đợt Refill vẫn hiện trên web như bánh khác, không mở thêm ngày theo đợt.
 
+## Món trên Grab, ShopeeFood: tắt món hết, mở lại món có bánh
+Từ khoá: Grab, GrabFood, GrabMerchant, Shopee, ShopeeFood, Shopee Partner, sàn, tắt món, món hết, hết hàng, mở lại món, khách đặt bánh hết
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quản lý cửa hàng | Kiểm bánh (/kiem-banh), khối Món trên sàn ở đầu mỗi tab | [[Đã tắt]], [[Đã mở]] |
+
+Bánh còn 1 cái hoặc hết mà đang bán trên Grab, ShopeeFood thì hiện ở mục Cần tắt, riêng từng cửa hàng, từng sàn. Tab Kiểm bánh ngày là cửa hàng của Sales Online.
+
+**Bạn cần làm**
+1. Nghe chuông Món trên sàn thì bấm vào, màn mở đúng cửa hàng.
+2. Chọn [[Grab]]: mở GrabMerchant, chọn "Hết hàng đến ngày mai" cho các món ở mục Cần tắt.
+3. Về Kiểm bánh, bấm [[Đã tắt]] từng món, hoặc nút Đã tắt cả danh sách khi đã tắt hết.
+4. Chọn [[ShopeeFood]]: làm như trên trong Shopee Partner, tắt món theo kiểu hết hàng trong hôm nay.
+5. Có bánh lại từ 2 cái thì món sang mục Có bánh lại, mở bán: bật món trên sàn rồi bấm [[Đã mở]].
+
+**Lưu ý**
+- Bấm [[Đã tắt]] chỉ ghi lại là bạn đã tắt. Phải tắt trong ứng dụng của sàn trước.
+- Bấm nhầm thì mở dòng Đang tắt, bấm [[Bỏ dấu]].
+- Sang ngày mới sàn tự mở lại, món vẫn hết sẽ được nhắc lại. Tắt hẳn thì hôm sau phải tự nhớ bật.
+- Chuông chỉ báo Sales đang trong ca, từ 8 giờ tới 21 giờ. Điện thoại phải bật thông báo.
+- Không thấy khối này: không món nào cần tắt, hoặc quầy hôm nay chưa khai tồn.
+- Chỉ nhắc món đã bán qua sàn đó trong 60 ngày gần đây.
+- Số chỉ để nhắc, không chặn bán hàng, ghi sổ hay xuất hoá đơn.
+
 ## Ô Bếp làm trên Kiểm bánh chỉ bên Sales nhập
 Từ khoá: bếp làm, ô bếp làm, nhập lộn ô, khoá ô bếp làm, không sửa được bếp làm, không có bút chì, quyền kiểm bánh, chỉ sales nhập
 

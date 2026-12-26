@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1075
+- Món trên Grab, ShopeeFood: tắt món hết, mở lại món có bánh
+Mới: Màn Kiểm bánh có khối Món trên sàn: báo món còn 1 hoặc hết của từng cửa hàng để tắt trên Grab, ShopeeFood, có bánh lại thì nhắc mở. | Món trên Grab, ShopeeFood: tắt món hết, mở lại món có bánh
+Việc Sales / Quầy: Thấy chuông Món trên sàn thì tắt món trong GrabMerchant, Shopee Partner, rồi về Kiểm bánh bấm Đã tắt. | Món trên Grab, ShopeeFood: tắt món hết, mở lại món có bánh
+
 ## v1074
 - Công thức hộp bánh theo mùa
 Mới: Công thức hộp bánh theo mùa ghi được bánh bên trong, bấm [[+ Thêm bánh trong hộp]] là máy điền sẵn theo Định mức. Giá vốn hộp tính đủ cả bánh. | Công thức hộp bánh theo mùa
