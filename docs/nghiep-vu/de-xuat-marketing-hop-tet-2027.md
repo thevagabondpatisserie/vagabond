@@ -14,7 +14,7 @@ Bản bàn với Codex, 26/12/2026. Chỉ là tài liệu, không merge, chưa �
 1. Nhóm khách cũ (đã tương tác, đã mua) cho doanh thu trên một đồng quảng cáo cao khoảng 2,8 lần nhóm khách mới. Số đơn còn rất ít và có một đơn lớn, nên chỉ là dấu hiệu.
 2. Cũng nhóm khách cũ đó, chi phí mỗi kết quả đã tăng và tỉ lệ bấm đã giảm mạnh trong tuần. Tệp nhỏ, người xem đã thấy nhiều lần. Đổ thêm tiền vào đây là trả tiền cho người đằng nào cũng mua.
 3. Instagram của tiệm chỉ có MỘT bài về hộp Tết trong 25 bài gần nhất. Các kênh miễn phí gần như chưa được dùng.
-4. Ngân sách chiến dịch Tết đã được nâng hai lần trong ba ngày, trước khi đủ đơn để kết luận.
+4. Ngân sách chiến dịch Tết đã được nâng hai lần trong ba ngày, trước khi đủ đơn để kết luận. Từ 25/12 còn có thêm chiến dịch thứ hai cho cùng hộp Tết, mới chạy một ngày. Tiền trên mỗi hộp phải tính gộp cả hai.
 
 ## Đề xuất, xếp theo tiền phải bỏ ra trên mỗi hộp
 
@@ -32,9 +32,10 @@ Tin nhắn hàng loạt không nằm trong đề xuất: số người đồng �
 ## Cách đo
 
 - Link mỗi kênh có dấu riêng (`utm_source` là kênh, `utm_campaign=tet2027`, `utm_content` là mã bài). Báo cáo "Đơn web theo nguồn khách" đang có đếm được theo kênh.
-- Đơn qua chat: đếm số hộp chốt mỗi ngày trên màn Kiểm bánh theo mùa, so ba ngày trước và ba ngày sau mỗi bài.
-- Thước đo chính: tổng tiền quảng cáo chia tổng số hộp đã chốt của CẢ hệ thống, không dùng số Meta tự nhận.
-- Ngưỡng dừng: tiền quảng cáo mỗi hộp vượt 10% giá hộp trong 3 ngày liền thì đề nghị giảm ngân sách.
+- Đơn qua chat: đếm số hộp chốt mỗi ngày trên màn Kiểm bánh theo mùa để xem biến động chung. KHÔNG dùng để chấm điểm từng bài, vì các bài đăng sát nhau và hạn quà khăn cũng làm khách mua sớm. Đánh giá từng bài chỉ dựa trên đơn web có dấu mã bài.
+- Chỉ số chi phí chung: tổng tiền quảng cáo chia tổng số hộp đã chốt. Chỉ để biết gánh nặng chi phí, không chứng minh quảng cáo có hiệu quả: một đơn doanh nghiệp lớn cũng làm số này đẹp lên.
+- Đo quảng cáo: tách riêng đơn lẻ, bỏ đơn từ 20 hộp. Sau ngày 02/01, thử giảm nửa ngân sách trong 5 ngày rồi so số hộp lẻ mỗi ngày với 5 ngày liền trước. Hộp lẻ không giảm rõ thì giữ mức thấp. Số còn ít nên kết quả chỉ là dấu hiệu.
+- Ngưỡng dừng: tiền quảng cáo trên mỗi hộp LẺ vượt 10% giá hộp, tính cộng dồn 5 ngày, thì đề nghị giảm ngân sách.
 
 ## Lịch đăng
 
@@ -63,7 +64,7 @@ Dữ kiện lấy từ catalogue tiệm đã phát hành. Kênh khác rút gọn
 
 ### T2. Ngày cuối nhận khăn
 
-> Hôm nay, thứ Ba 29/12, là ngày cuối The Vagabond tặng khăn bandana cho đơn đặt hộp Tết "Eau de Mùi" trong 150 đơn đầu tiên. Đặt hôm nay, ngày nhận bánh chọn sau, từ 04/01 tới 01/02.
+> Hôm nay, thứ Ba 29/12, là ngày cuối The Vagabond tặng khăn bandana cho đơn đặt hộp Tết "Eau de Mùi" trong 150 đơn đầu tiên. Đơn cần đặt và hoàn tất thanh toán trong hôm nay. Ngày nhận bánh chọn sau, từ 04/01 tới 01/02.
 
 Chỉ đăng khi còn suất khăn; hết suất thì bỏ bài này.
 
@@ -97,7 +98,7 @@ Chỉ đăng khi còn suất khăn; hết suất thì bỏ bài này.
 
 > Chiều tất niên, nhiều nhà đun một nồi nước mùi già. Cây mùi lúc ấy đã trổ hoa, kết hạt, thơm hơn hẳn lúc còn là rau. Cả nhà tắm gội để gột bụi năm cũ trước giao thừa.
 >
-> "Eau de" trong tiếng Pháp là nước thơm. "Eau de Mùi" là nước thơm của cây mùi, cũng là của năm Mùi. Thuyết Văn Giải Tự lại giảng chữ Mùi gần âm với chữ Vị, rằng tháng Mùi là lúc vạn vật có đủ hương vị.
+> Nhiều loại nước thơm của Pháp mang tên bắt đầu bằng "Eau de", như Eau de Cologne, nước của thành Cologne. Chúng tôi mượn cách gọi ấy cho nồi nước mùi già: "Eau de Mùi", nước của cây mùi, cũng là của năm Mùi. Thuyết Văn Giải Tự lại giảng chữ Mùi gần âm với chữ Vị, rằng tháng Mùi là lúc vạn vật có đủ hương vị.
 >
 > Một cái tên mà có cả hương và vị, nên chúng tôi đặt cho một hộp bánh.
 
