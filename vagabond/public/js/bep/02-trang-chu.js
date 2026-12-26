@@ -2445,6 +2445,7 @@ var VGB_DUONG = {
   'phan-quyen': 'QLQ',
   'phi-book-app': 'PHIAPP',
   'phieu-hoan-tien': 'PHHUY',
+  'phieu-yeu-cau-san-xuat': 'Manufacture',
   'phuong-thuc-thanh-toan': 'CDPT',
   'quan-ly-bang-gia-si': 'BGSI',
   'quan-ly-don-hang-dat-truoc': 'QLDT',

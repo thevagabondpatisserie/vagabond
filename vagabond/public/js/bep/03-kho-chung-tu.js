@@ -985,6 +985,7 @@ function bepWhFg(v) {
 function canGiaoBep(d, dlv) {
   if (!d || d.docstatus !== 1) return false;
   if (d.material_request_type !== 'Manufacture') return false;
+  if (mrChup(d)) return false; /* v1073: Marketing tới bếp nhận, ra kho bằng phiếu xuất dùng. */
   if (d.status === 'Stopped' || d.status === 'Cancelled') return false;
   if (!d.set_warehouse) return false;
   if (!bepWhFg(d.custom_bep_nhan)) return false;
@@ -1003,11 +1004,19 @@ function bepBadge(v) {
 }
 var BEPS = ['Tất cả', 'Bếp Pastry', 'Bếp Baker', 'Bếp Lab', 'Cả hai bếp', 'Chưa rõ bếp'];
 
+/* v1073: link tin Zalo "Bánh chụp hình đã xong" mở thẳng phiếu (/phieu-yeu-cau-san-xuat?mo=<mã>), một lần. */
+var MR_MO = null;
+try { MR_MO = vgbMoTuDiaChi(location.search, location.pathname, '/phieu-yeu-cau-san-xuat'); } catch (eMrMo) { MR_MO = null; }
+
 async function scrMRList(T) {
+  if (MR_MO && T.key === 'Manufacture') {
+    var moMr = MR_MO; MR_MO = null;
+    return go(function () { return scrMRView(moMr, T); });
+  }
   var body = frame(T.title, '<div class="emp"><div class="e1">⏳</div></div>', { fab: true, onFab: function () { startDraft(T); } });
   var f = { material_request_type: T.key };
   var docs = await getList('Material Request', {
-    fields: ['name', 'transaction_date', 'schedule_date', 'status', 'docstatus', 'set_warehouse', 'set_from_warehouse', 'owner', 'title', 'custom_bep_nhan', 'trang_thai_bep'],
+    fields: ['name', 'transaction_date', 'schedule_date', 'status', 'docstatus', 'set_warehouse', 'set_from_warehouse', 'owner', 'title', 'custom_bep_nhan', 'trang_thai_bep'].concat(T.key === 'Manufacture' ? ['vgb_muc_dich'] : []),
     filters: f, limit_page_length: 60, order_by: 'creation desc'
   });
   /* v930 (anh Việt 21/12 trên canvas "hiển thị luôn bên màn YCSX để đỡ phải xem 2 màn"): đơn event
@@ -1042,7 +1051,7 @@ async function scrMRList(T) {
       var k = stKey(d);
       var cls = k === 'Cancelled' ? 'r' : (k === 'Draft' ? 'w' : ((k === 'Pending' || k === 'Chưa làm') ? 'b' : ((k === 'Đang làm') ? 'w' : 'g')));
       return '<div class="li" data-n="' + h(d.name) + '"><div class="lt">' +
-        '<div class="l1">' + h(d.name) + (T.key === 'Manufacture' ? bepBadge(d.custom_bep_nhan) : '') + '</div>' +
+        '<div class="l1">' + h(d.name) + (T.key === 'Manufacture' ? bepBadge(d.custom_bep_nhan) : '') + (mrChup(d) ? mrChupNhan() : '') + '</div>' +
         '<div class="l2">' + dmy(d.transaction_date) + ' &middot; cần ' + dmy(d.schedule_date) +
         (d.set_warehouse ? ' &middot; ' + h(shortWh(d.set_warehouse)) : '') + '</div></div>' +
         '<span class="st ' + cls + '">' + h(vnSt(k)) + '</span></div>';
@@ -1133,6 +1142,35 @@ function mrApSo(d, so) {
   return { doc: doc };
 }
 
+/* v1073: khối phiếu xuất dùng trong phiếu bánh chụp hình. Bình thường máy soạn khi bếp hoàn tất lệnh;
+   nút soạn tay chỉ hiện khi kho đã có bánh mà máy chưa soạn. */
+async function mrChupVe(ten) {
+  var o = document.getElementById('mrChup'), kq;
+  o.innerHTML = '<div class="sec">Phiếu xuất dùng</div><div class="card" style="padding:14px;font-size:14px;color:#6b7280">Đang xem...</div>';
+  try { kq = await api('vagabond.banh_chup_hinh.tinh_trang', { phieu: ten }); }
+  catch (e) { kq = { loi: errMsg(e) || 'Chưa đọc được phiếu xuất dùng. Lùi lại rồi mở lại phiếu.' }; }
+  if (document.getElementById('mrChup') !== o) return;
+  var MAU = { 'Đã ghi sổ': 'g', 'Chờ ghi sổ': 'w' };
+  var ds = (kq.phieu || []).map(function (p) {
+    return '<div class="li" role="button" tabindex="0" data-phim="1" data-xk="' + h(p.name) + '" style="min-height:44px"><div class="lt"><div class="l1">' + h(p.name) + '</div></div><span class="st ' + (MAU[p.tt] || 'n') + '">' + h(p.tt) + '</span></div>';
+  }).join('');
+  var chu = kq.loi || (kq.con ? (kq.soan_duoc ? 'Bánh đã có trong kho của bếp mà chưa có phiếu xuất dùng.' : 'Phiếu được soạn sẵn khi bếp làm xong và bánh vào kho.') : '');
+  o.innerHTML = '<div class="sec">Phiếu xuất dùng</div><div class="card">' + (ds ? '<div class="lst">' + ds + '</div>' : '') +
+    (chu ? '<div style="padding:14px;font-size:14px;color:#475467;line-height:1.5">' + h(chu) + '</div>' : '') +
+    (kq.soan_duoc ? '<div style="padding:0 14px 14px"><button class="btn gh" id="mrChupSoan" style="min-height:44px">Soạn phiếu xuất dùng</button></div>' : '') + '</div>';
+  o.onclick = function (e) {
+    var r = e.target.closest('[data-xk]');
+    if (r) { var n = r.getAttribute('data-xk'); go(function () { return scrXkNbView(n); }); }
+  };
+  var nut = document.getElementById('mrChupSoan');
+  if (nut) nut.onclick = async function () {
+    busy(1);
+    try { var r = await api('vagabond.banh_chup_hinh.soan', { phieu: ten }); toast('Đã soạn phiếu xuất dùng ' + r.name + ', chờ quản lý kho ghi sổ'); }
+    catch (e) { toast(errMsg(e), 5000); } finally { busy(0); }
+    if (document.getElementById('mrChup') === o) mrChupVe(ten);
+  };
+}
+
 async function scrMRView(name, T) {
   frame(name, '<div class="emp"><div class="e1">⏳</div></div>');
   var d = await api('frappe.client.get', { doctype: 'Material Request', name: name });
@@ -1175,6 +1213,7 @@ async function scrMRView(name, T) {
   }).join('');
   var b = frame(name, '<div class="card">' +
     '<div class="kv"><span>Loại phiếu</span><b>' + h(T.title) + '</b></div>' +
+    (mrChup(d) ? '<div class="kv"><span>Làm bánh để</span><b>Chụp hình, không bán</b></div>' : '') +
     '<div class="kv"><span>Ngày lập</span><b>' + dmy(d.transaction_date) + '</b></div>' +
     '<div class="kv"><span>Ngày cần</span><b>' + dmy(d.schedule_date) + '</b></div>' +
     (d.set_from_warehouse ? '<div class="kv"><span>Kho xuất</span><b>' + h(shortWh(d.set_from_warehouse)) + '</b></div>' : '') +
@@ -1188,11 +1227,13 @@ async function scrMRView(name, T) {
     (suaSo ? '<div style="padding:2px 16px 0;font-size:12.5px;color:#8a8f9c;line-height:1.5">' +
       (d.vgb_may_soan ? 'Hệ thống soạn, số chỉ là gợi ý. ' : '') +
       'Sửa số từng dòng, gõ 0 để bỏ dòng. Lưu nháp để làm tiếp sau; Gửi duyệt thì thu mua mới gom được, gửi rồi không sửa nữa.</div>' : '') +
+    (mrChup(d) && d.docstatus === 1 ? '<div id="mrChup"></div>' : '') +
     '<div class="sec">' + (d.items || []).length + ' hàng hoá</div>' + rows,
     (suaSo ? { footer: '<div style="display:flex;gap:10px"><button class="btn" id="vLuu" style="background:#fff;color:#101828;border:1px solid #d0d5dd">Lưu nháp</button><button class="btn" id="vSub">Gửi duyệt</button></div>' }
       : d.docstatus === 0 ? { footer: '<button class="btn" id="vSub">Gửi duyệt</button>' }
       : (canReceive(d) ? { footer: '<div style="display:flex;gap:10px"><button class="btn" id="vSoan" style="background:#fff;color:#101828;border:1px solid #d0d5dd">🧺 Soạn hàng (kho xuất)</button><button class="btn" id="vRecv">📦 Đã nhận hàng</button></div>' }
       : (canGiaoBep(d, dlv) ? { footer: '<button class="btn" id="vGiao">🚚 Giao hàng sang ' + h(shortWh(d.set_warehouse)) + '</button>' } : {}))));
+  if (document.getElementById('mrChup')) mrChupVe(d.name);
   var sn = document.getElementById('vSoan');
   if (sn) sn.onclick = function () {
     ckPhieuMoi(d.set_from_warehouse || '', d.set_warehouse || '', d.name);

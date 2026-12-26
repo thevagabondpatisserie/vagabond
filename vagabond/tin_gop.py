@@ -104,6 +104,7 @@ LOAI_CUA_MA = {
 	"ns_khoa_ky": "v20", "ns_gui_luong": "v20", "ns_bien_dong": "v20", "ns_ho_so_qua_han": "v20",
 	"mkt_banh_cho_anh": "v21", "mkt_bai_cho_duyet": "v21", "mkt_bai_dang_den_gio": "v21", "mkt_bai_gd_duyet": "v21",
 	# v949: brief thiết kế (brief_thiet_ke.py).
+	"mkt_banh_chup_xong": "v21",
 	"mkt_brief": "v21", "bgd_brief_cho_duyet": "v17",
 	# v954: kế hoạch marketing (ke_hoach_marketing.py).
 	"mkt_ke_hoach": "v21", "bgd_ke_hoach_cho_duyet": "v17",

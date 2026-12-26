@@ -12,6 +12,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1073
+- Xin bếp làm bánh để chụp hình, quay phim
+- Bill bếp: Yêu cầu sản xuất tự in ra giấy
+- Xuất dùng nội bộ: chụp ảnh, mẫu thử, mời khách, ăn ca
+Mới: Phiếu yêu cầu sản xuất có ô Làm bánh để Chụp hình. Bill bếp ghi KHÔNG BÁN, bếp làm xong Marketing nhận tin, phiếu xuất dùng được soạn sẵn. | Xin bếp làm bánh để chụp hình, quay phim
+Việc Marketing: Cần bánh chụp hình thì tự lập Phiếu yêu cầu sản xuất, chọn Chụp hình, không nhờ Sales lên đơn. | Xin bếp làm bánh để chụp hình, quay phim
+Việc Bếp / Kho: Bill có dải KHÔNG BÁN thì để bánh lại kho thành phẩm cho Marketing. Quản lý kho ghi sổ phiếu đã soạn sẵn ở Xuất dùng nội bộ. | Xin bếp làm bánh để chụp hình, quay phim
+
 ## v1071
 - Nhóm Zalo nội bộ bớt tin: tin nào còn báo nhóm
 - Tin Zalo Bánh có sẵn hôm nay
