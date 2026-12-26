@@ -32,6 +32,21 @@ def nguoi_quan_ly(cd, bo_phan, diem):
 	return {u for u in ra if u}
 
 
+def chia_ca(cd, ca, chinh, loai, giam_doc):
+	"""THUẦN: {tài khoản: các ca ghi trong tin của người đó}. Một lượt có thể chạm hai ca: Ra ca đóng cả hai ca nối tiếp, Vào
+	ca đóng Ca phát sinh đang mở vì đến sớm. Hai ca có thể ở hai điểm, nên xét quản lý của TỪNG ca và mỗi người chỉ thấy ca
+	trong phạm vi của mình. Vào ca thì ca vừa đóng chỉ báo cho người không quản lý ca vừa vào."""
+	chung = list(ca) if loai == "Ra ca" else [chinh]
+	ra = {u: chung for u in giam_doc}
+	cua = {}
+	for r in ca:
+		for u in nguoi_quan_ly(cd, r.get("bo_phan"), r.get("diem")):
+			cua.setdefault(u, []).append(r)
+	for u, ds in cua.items():
+		ra.setdefault(u, [r for r in ds if r in chung] or ds)
+	return ra
+
+
 def la_nguoi_quan_ly(cd, nguoi):
 	"""THUẦN: tài khoản này có quản lý bộ phận hay điểm làm nào không (cùng luật nguoi_quan_ly)."""
 	from vagabond.cham_cong import pham_vi_quyen
@@ -44,8 +59,8 @@ def la_nguoi_quan_ly(cd, nguoi):
 
 
 def soan(luot, ca, ten_bp, ten_diem, tinh):
-	"""THUẦN: (tiêu đề, thân) của thông báo. luot: loai, luc, ho_ten, cho_xac_nhan, ly_do_xac_nhan. ca: các ca mà lượt này
-	ghi vào, xếp theo giờ (hai ca nối tiếp thì hai dòng). tinh: kết quả tinh_ca của từng ca."""
+	"""THUẦN: (tiêu đề, thân) của thông báo. luot: loai, luc, ho_ten, cho_xac_nhan, ly_do_xac_nhan, bam (giờ bấm thật,
+	khi tin nói về ca được đóng kèm). ca: các ca ghi trong tin, xếp theo giờ (hai ca nối tiếp thì hai dòng). tinh: kết quả tinh_ca của từng ca."""
 	from vagabond.cham_cong import gio_dang_dung, gio_phut
 
 	gio = gio_phut(luot.get("luc"))
@@ -71,9 +86,18 @@ def soan(luot, ca, ten_bp, ten_diem, tinh):
 		ghi.append("Về sớm %d phút" % som)
 	if ghi:
 		dong.append(" · ".join(ghi))
+	if luot.get("bam"):
+		dong.append("Làm tiếp ca khác, bấm lúc %s" % luot["bam"])
 	if int(luot.get("cho_xac_nhan") or 0):
 		dong.append("Lượt chờ duyệt: %s" % (luot.get("ly_do_xac_nhan") or "cần người xem lại"))
 	return tieu_de[:120], "\n".join(dong)[:400]
+
+
+def _luot_dong_kem(luot, r):
+	"""THUẦN: lượt chấm nhìn từ ca được đóng kèm r. Giờ ra là giờ đã ghi cho ca đó; việc chờ duyệt thuộc ca kia."""
+	from vagabond.cham_cong import gio_phut
+
+	return dict(luot, loai="Ra ca", luc=r.get("ra_luc") or luot.get("luc"), cho_xac_nhan=0, bam=gio_phut(luot.get("luc")))
 
 
 # ------------------------------------------------------------- phần chạm Frappe
@@ -114,15 +138,18 @@ def gui_tin(luot, ca):
 		return 0
 	cd = cc._cd()
 	chinh = next((r for r in ds if r.name == l.lich_ca), ds[-1])
-	quan_ly = {u for u in nguoi_quan_ly(cd, chinh.bo_phan, chinh.diem) if frappe.db.get_value("User", u, "enabled")}
-	nhan = sorted(u for u in (_giam_doc() | quan_ly) - {l.nguoi_dung} if not _da_tat(u))
+	chia = chia_ca(cd, ds, chinh, l.loai, _giam_doc())
+	nhan = sorted(u for u in chia if u != l.nguoi_dung and frappe.db.get_value("User", u, "enabled") and not _da_tat(u))
 	if not nhan:
 		return 0
 	ten_diem = next((d.get("ten") for d in cd["diem"] if d.get("ma") == l.diem), "")
-	tieu_de, than = soan(l, ds, _ten_bp(chinh.bo_phan), ten_diem, [t for _r, t in cc.tinh_nhieu(ds, cd, cc.luc(l.luc))])
+	tinh = {r.name: t for r, t in cc.tinh_nhieu(ds, cd, cc.luc(l.luc))}
 	n = 0
 	for u in nhan:
-		if (thong_bao.gui(u, tieu_de, than, "/bang-cham-cong?ca=%s" % chinh.name, "chamcong:%s" % l.name, giu_phut=GIU_PHUT) or {}).get("gui"):
+		ca_u = chia[u]
+		moc, tin = (chinh, l) if chinh in ca_u else (ca_u[-1], _luot_dong_kem(l, ca_u[-1]))
+		tieu_de, than = soan(tin, ca_u, _ten_bp(moc.bo_phan), ten_diem, [tinh[r.name] for r in ca_u])
+		if (thong_bao.gui(u, tieu_de, than, "/bang-cham-cong?ca=%s" % moc.name, "chamcong:%s" % l.name, giu_phut=GIU_PHUT) or {}).get("gui"):
 			n += 1
 	return n
 

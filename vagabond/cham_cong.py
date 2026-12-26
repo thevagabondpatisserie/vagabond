@@ -2204,7 +2204,7 @@ def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None, y=None, ca=
 	# v1079: báo giám đốc, quản lý bộ phận. Nghỉ giữa ca và vào lại sau nghỉ không báo.
 	if loai in ("Vào ca", "Ra ca") or (loai == VAO_LAI and not r.get("nghi_tu")):
 		from vagabond import bao_cham_cong
-		bao_cham_cong.xep(luot.name, [r.name, r2.name] if viec == "ra" and r2 else [lich])
+		bao_cham_cong.xep(luot.name, [x.name for x in (r, r2) if x] if viec in ("ra", "vao") else [lich])
 	return {"ok": 1, "loai": luot.loai, "lich_ca": lich, "luc": str(bg)[11:16], "cho_xac_nhan": 1 if cho_xn else 0,
 		"ly_do": luot.ly_do_xac_nhan or "", "noi_tiep": 1 if r2 else 0,
 		"them": cham_hoi.sau_ra(hs, cd, lich, y) if loai == "Ra ca" else ""}

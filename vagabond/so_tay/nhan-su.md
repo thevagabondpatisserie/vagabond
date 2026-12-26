@@ -831,6 +831,7 @@ Nhân viên bấm [[Vào ca]] hay [[Ra ca]] là điện thoại báo ngay: tên,
 
 **Lưu ý**
 - Giám đốc nhận mọi nhân viên. Quản lý chỉ nhận người của bộ phận, điểm làm mình phụ trách.
+- Làm hai ca liền ở hai điểm: phụ trách mỗi điểm được báo riêng ca của điểm mình.
 - Quản lý không nhận được: xem đã được chọn làm người phụ trách ở Cài đặt chấm công chưa.
 - Nghỉ giữa ca rồi vào lại thì không báo. Đã báo Ra ca mà nhân viên vào lại thì có báo.
 
