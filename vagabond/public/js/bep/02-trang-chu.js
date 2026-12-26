@@ -2699,7 +2699,7 @@ function vgbMoTuThongBao(url, lan, chac) {
   }
   var taiCc = k === 'NSCC' && S.stack[S.stack.length - 1] === scrCc;
   if (k === 'NSCC' && ccDang) return false;
-  if (!taiCc && !+chac && vgbDangNhap()) {
+  if (!taiCc && !+chac && !(k === 'NSBC' && bcChiXem()) && vgbDangNhap()) {
     confirmSheet(k === 'NSCC' ? 'Mở Chấm công?' : 'Mở thông báo?', 'Màn này có ô nhập. Mở bây giờ thì phần chưa lưu mất. Đang làm dở thì làm xong rồi mở sau.', 'Mở bây giờ', false)
       .then(function (ok) { if (ok) { vgbBoChuaLuu(); vgbMoTuThongBao(url, 0, 1); } });
     return false;
@@ -2709,6 +2709,7 @@ function vgbMoTuThongBao(url, lan, chac) {
     if (taiCc) go(scrCc, true); else vgbGo(k);
     return true;
   }
+  if (k === 'NSBC') { bcMoTuThongBao(ccCaTuDiaChi(q >= 0 ? d.slice(q) : '', '/bang-cham-cong', '/bang-cham-cong')); return true; }
   if (q >= 0) location.href = d; else vgbGo(k);
   return true;
 }

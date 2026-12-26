@@ -1,0 +1,147 @@
+# -*- coding: utf-8 -*-
+"""v1079: thông báo trên điện thoại khi nhân viên Vào ca, Ra ca (anh Việt 26/12/2026: "Làm thông báo trên app khi có
+người check in, check out ... cho giám đốc biết và cho quản lý của bộ phận biết", "Nhớ cho tên nhân viên, bộ phận, ca,
+điểm chấm công").
+
+- Giám đốc nhận mọi người. Quản lý nhận người của mình: người phụ trách bộ phận, người phụ trách điểm làm của ca, người
+  được gán Bảng chấm công cho ĐÚNG bộ phận đó ở Quyền nhân sự. Ai nhận được thì mở được ca đó ở Bảng chấm công.
+- Không báo cho chính người vừa bấm. Mỗi người tắt riêng được loại này ở Cài đặt, Thông báo trên điện thoại.
+- Gửi ở hàng đợi nền SAU KHI lượt chấm đã lưu: gửi chậm hay hỏng không ảnh hưởng người đang bấm.
+- Nghỉ giữa ca và vào lại sau nghỉ thì không báo. Vào lại sau khi đã báo Ra ca thì có báo, vì tin Ra ca trước không còn đúng.
+"""
+
+import frappe
+from frappe.utils import cint
+
+KHOA_TAT = "vgb_bao_cham_cong_tat"
+GIU_PHUT = 12 * 60     # máy đang tắt mạng thì giữ tin tới chừng này phút
+
+
+# ------------------------------------------------------------------ THUẦN
+
+def nguoi_quan_ly(cd, bo_phan, diem):
+	"""THUẦN: tập tài khoản quản lý của một ca làm ở bộ phận và điểm này."""
+	from vagabond.cham_cong import pham_vi_quyen
+
+	ra = set(((cd.get("bo_phan") or {}).get(bo_phan) or {}).get("phu_trach") or [])
+	ra |= {d.get("phu_trach") for d in cd.get("diem") or [] if diem and d.get("ma") == diem}
+	for u in cd.get("quyen") or {}:
+		pv = pham_vi_quyen(cd["quyen"], u, "bang_cong")
+		if isinstance(pv, set) and bo_phan in pv:
+			ra.add(u)
+	return {u for u in ra if u}
+
+
+def la_nguoi_quan_ly(cd, nguoi):
+	"""THUẦN: tài khoản này có quản lý bộ phận hay điểm làm nào không (cùng luật nguoi_quan_ly)."""
+	from vagabond.cham_cong import pham_vi_quyen
+
+	if any(nguoi in (v.get("phu_trach") or []) for v in (cd.get("bo_phan") or {}).values()):
+		return True
+	if any(d.get("phu_trach") == nguoi for d in cd.get("diem") or []):
+		return True
+	return isinstance(pham_vi_quyen(cd.get("quyen"), nguoi, "bang_cong"), set)
+
+
+def soan(luot, ca, ten_bp, ten_diem, tinh):
+	"""THUẦN: (tiêu đề, thân) của thông báo. luot: loai, luc, ho_ten, cho_xac_nhan, ly_do_xac_nhan. ca: các ca mà lượt này
+	ghi vào, xếp theo giờ (hai ca nối tiếp thì hai dòng). tinh: kết quả tinh_ca của từng ca."""
+	from vagabond.cham_cong import gio_dang_dung, gio_phut
+
+	gio = gio_phut(luot.get("luc"))
+	tieu_de = "%s %s · %s" % (luot.get("loai"), gio, luot.get("ho_ten") or "Nhân viên")
+
+	def ten_ca(r):
+		if int(r.get("phat_sinh") or 0):
+			return "Ca phát sinh"
+		khung = "%s - %s" % (r.get("gio_vao"), r.get("gio_ra")) if r.get("gio_vao") and r.get("gio_ra") else ""
+		return " ".join(x for x in (r.get("ten_ca") or "Ca làm", "(%s)" % khung if khung else "") if x)
+
+	dong = [" · ".join(x for x in [ten_bp or "Chưa có bộ phận"] + [ten_ca(r) for r in ca] if x),
+		"Điểm chấm công: %s" % (ten_diem or "chưa rõ")]
+	ghi = []
+	if luot.get("loai") == "Ra ca" and ca:
+		vao = gio_dang_dung(ca[0])[0]
+		ghi.append("Vào %s, ra %s" % (vao, gio) if vao else "Không có giờ vào")
+	muon = int(tinh[0].get("muon") or 0) if tinh else 0
+	som = int(tinh[-1].get("som") or 0) if tinh else 0
+	if muon and luot.get("loai") in ("Vào ca", "Ra ca"):
+		ghi.append("Đi muộn %d phút" % muon)
+	if som and luot.get("loai") == "Ra ca":
+		ghi.append("Về sớm %d phút" % som)
+	if ghi:
+		dong.append(" · ".join(ghi))
+	if int(luot.get("cho_xac_nhan") or 0):
+		dong.append("Lượt chờ duyệt: %s" % (luot.get("ly_do_xac_nhan") or "cần người xem lại"))
+	return tieu_de[:120], "\n".join(dong)[:400]
+
+
+# ------------------------------------------------------------- phần chạm Frappe
+
+def _giam_doc():
+	from vagabond.bai_dang import VAI_GIAM_DOC
+	from vagabond.giao_viec import _nguoi_theo_vai
+
+	return set(_nguoi_theo_vai(VAI_GIAM_DOC))
+
+
+def _da_tat(u):
+	return cint(frappe.defaults.get_user_default(KHOA_TAT, u))
+
+
+def xep(luot, ca):
+	"""Gọi trong lượt chấm: chờ lượt lưu xong rồi mới xếp hàng gửi. KHÔNG BAO GIỜ ném lỗi vào lượt chấm."""
+	def chay():
+		try:
+			frappe.enqueue("vagabond.bao_cham_cong.gui_tin", queue="short", luot=luot, ca=list(ca))
+		except Exception:
+			frappe.log_error(frappe.get_traceback(), "bao_cham_cong: xep hang doi")
+	try:
+		frappe.db.after_commit.add(chay)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "bao_cham_cong: xep")
+
+
+def gui_tin(luot, ca):
+	"""Việc nền: soạn tin của một lượt chấm và bắn tới giám đốc, quản lý. Trả số người có máy nhận được."""
+	from vagabond import cham_cong as cc
+	from vagabond import thong_bao
+	from vagabond.onboard import _ten_bp
+
+	l = frappe.db.get_value(cc.DT_LUOT, luot, ["name", "loai", "luc", "ho_ten", "nguoi_dung", "lich_ca", "diem", "cho_xac_nhan", "ly_do_xac_nhan"], as_dict=True)
+	ds = cc.dong_lich({"name": ["in", list(ca) or [""]]})
+	if not l or not ds:
+		return 0
+	cd = cc._cd()
+	chinh = next((r for r in ds if r.name == l.lich_ca), ds[-1])
+	quan_ly = {u for u in nguoi_quan_ly(cd, chinh.bo_phan, chinh.diem) if frappe.db.get_value("User", u, "enabled")}
+	nhan = sorted(u for u in (_giam_doc() | quan_ly) - {l.nguoi_dung} if not _da_tat(u))
+	if not nhan:
+		return 0
+	ten_diem = next((d.get("ten") for d in cd["diem"] if d.get("ma") == l.diem), "")
+	tieu_de, than = soan(l, ds, _ten_bp(chinh.bo_phan), ten_diem, [t for _r, t in cc.tinh_nhieu(ds, cd, cc.luc(l.luc))])
+	n = 0
+	for u in nhan:
+		if (thong_bao.gui(u, tieu_de, than, "/bang-cham-cong?ca=%s" % chinh.name, "chamcong:%s" % l.name, giu_phut=GIU_PHUT) or {}).get("gui"):
+			n += 1
+	return n
+
+
+@frappe.whitelist()
+def cua_toi():
+	"""Công tắc Nhân viên vào ca, ra ca của chính người đang đăng nhập. nhan = 0 thì màn không vẽ công tắc."""
+	from vagabond import cham_cong as cc
+	from vagabond.bai_dang import VAI_GIAM_DOC
+
+	gd = bool(set(VAI_GIAM_DOC) & set(frappe.get_roles()))
+	return {"nhan": 1 if gd or la_nguoi_quan_ly(cc._cd(), frappe.session.user) else 0, "giam_doc": 1 if gd else 0,
+		"bat": 0 if _da_tat(frappe.session.user) else 1}
+
+
+@frappe.whitelist(methods=["POST"])
+def dat(bat=1):
+	"""Tắt, bật loại thông báo này cho chính mình."""
+	if not cua_toi()["nhan"]:
+		frappe.throw("Thông báo này chỉ dành cho giám đốc và người phụ trách bộ phận, điểm làm.", frappe.PermissionError)
+	frappe.defaults.set_user_default(KHOA_TAT, "0" if cint(bat) else "1", user=frappe.session.user)
+	return cua_toi()

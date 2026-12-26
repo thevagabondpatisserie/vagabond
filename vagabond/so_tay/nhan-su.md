@@ -815,6 +815,25 @@ Từ khoá: nhắc ra ca, quên ra ca, thông báo ra ca, còn làm tiếp, về
 - Bấm thông báo cũ của ca đã Ra ca thì màn chỉ báo, không ghi thêm gì.
 - Dùng chung công tắc Nhắc quên chấm công qua Zalo.
 
+## Thông báo khi nhân viên vào ca, ra ca
+Từ khoá: check in, check out, báo nhân viên vào ca, báo nhân viên ra ca, thông báo chấm công, giám đốc, quản lý bộ phận, tắt thông báo chấm công
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, người phụ trách bộ phận, người phụ trách điểm làm | Thông báo trên điện thoại (/thong-bao) | Công tắc "Nhân viên vào ca, ra ca" |
+
+Nhân viên bấm [[Vào ca]] hay [[Ra ca]] là điện thoại báo ngay: tên, giờ, bộ phận, ca, điểm chấm công. Đi muộn, về sớm hay lượt chờ duyệt thì ghi thêm.
+
+**Các bước**
+1. Bật thông báo cho điện thoại một lần (mục Hết ca: hỏi về hay còn làm tiếp, điện thoại nhắc Ra ca). Loại thông báo này có sẵn, không phải bật thêm.
+2. Bấm vào thông báo là mở đúng ca đó ở Bảng chấm công.
+3. Không muốn nhận: ô [[Cài đặt]], [[Thông báo trên điện thoại]], tắt công tắc "Nhân viên vào ca, ra ca". Các thông báo khác vẫn nhận.
+
+**Lưu ý**
+- Giám đốc nhận mọi nhân viên. Quản lý chỉ nhận người của bộ phận, điểm làm mình phụ trách.
+- Quản lý không nhận được: xem đã được chọn làm người phụ trách ở Cài đặt chấm công chưa.
+- Nghỉ giữa ca rồi vào lại thì không báo. Đã báo Ra ca mà nhân viên vào lại thì có báo.
+
 ## Chấm công bằng 4G cho nhân viên giao hàng
 Từ khoá: 4G, nhân viên giao hàng chấm công, chấm công ngoài tiệm, ra ca ở ngoài, định vị
 
