@@ -141,6 +141,13 @@ var MO_DAI = JSON.parse(JSON.stringify(MO));
 MO_DAI.message.tin = Array.from({ length: 40 }, function (_, i) {
   return Object.assign({}, MO.message.tin[0], { name: 'X' + i, chieu: i % 3 ? 'Vào' : 'Ra', trang_thai: i % 3 ? 'Đã nhận' : 'Đã gửi', noi_dung: 'Tin thử số ' + i + ', dài vừa đủ để xuống hai dòng trên điện thoại' });
 });
+/* v1072: khách đã xem tới tin 09:30, chưa xem tin 09:34. */
+var MO_XEM = JSON.parse(JSON.stringify(MO));
+MO_XEM.message.ht.kenh = 'instagram'; MO_XEM.message.du_thao = [];
+MO_XEM.message.tin.push({ name: 'T4', chieu: 'Ra', loai: 'Chữ', noi_dung: 'Dạ được ạ, em giữ 2 hộp giao ngày 24 cho mình nha.', luc: '2026-11-20 09:30:00', nguon: 'Sales', ten_nguoi: 'Sales ca sáng', trang_thai: 'Đã gửi' },
+  { name: 'T5', chieu: 'Ra', loai: 'Chữ', noi_dung: 'Mình cho em xin địa chỉ giao ạ.', luc: '2026-11-20 09:34:00', nguon: 'Sales', ten_nguoi: 'Sales ca sáng', trang_thai: 'Đã gửi' });
+MO_XEM.message.tin.forEach(function (x) { x.hoi_thoai = 'HT-1'; });
+MO_XEM.message.da_xem = { 'HT-1': '2026-11-20 09:30:00' };
 /* v1060: khách nhắn ba kênh chung một khung chat; và thanh gợi ý gộp khi khách nhắn số trùng hồ sơ. */
 var MO_BA = JSON.parse(JSON.stringify(MO));
 MO_BA.message.tin[0].hoi_thoai = 'HT-Z'; MO_BA.message.tin[1].hoi_thoai = 'HT-Z'; MO_BA.message.tin[2].hoi_thoai = 'HT-1';
@@ -196,6 +203,13 @@ function cuonGiua() {
 module.exports = [
   { ten: 'hop-thu', cho: '.gwrap', du_lieu: DU_LIEU, mo: moHopThu },
   { ten: 'hoi-thoai', cho: '.gwrap', du_lieu: DU_LIEU, mo: moHoiThoai },
+  { ten: 'da-xem', cho: '.gwrap', du_lieu: Object.assign({}, DU_LIEU, { 'vagabond.hop_thu_khach.mo': MO_XEM }), mo: async function (t) {
+    await moHopThu(t); await t.click('.hk-d'); await t.waitForSelector('.hk-xem'); await t.waitForTimeout(500);
+    await t.evaluate(function () {
+      var o = document.querySelector('#hkHt .hk-soan'); /* chỉ điện thoại: chat ít tin, ô trả lời sát đáy */
+      if (o && Math.abs(o.getBoundingClientRect().bottom - window.innerHeight) > 1) throw new Error('ô trả lời không sát đáy: ' + o.getBoundingClientRect().bottom);
+    });
+  } },
   { ten: 'thong-tin', cho: '.gwrap', du_lieu: DU_LIEU, mo: function (t) { return moKhach(t, 0); } },
   { ten: 'tao-don', cho: '.gwrap', du_lieu: DU_LIEU, mo: function (t) { return moKhach(t, 1); } },
   { ten: 'so-dia-chi', cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) { await moKhach(t, 1); await t.click('[data-sodc]'); await t.waitForSelector('.sh .hk-g'); await t.waitForTimeout(300); } },
