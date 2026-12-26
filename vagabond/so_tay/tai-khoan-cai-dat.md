@@ -957,10 +957,10 @@ Giờ trong bảng là mặc định, sửa ở [[Sửa giờ, hạn]].
 |---|---|---|---|
 | Bếp | Lệnh sản xuất từ kế hoạch | 0:00 lập kế hoạch, 5:00 việc Chốt kế hoạch cho bếp trưởng | 07:00 chưa ra lệnh nào: nhắn nhóm Bếp |
 | Bếp | Ghi nhận sản lượng cuối ca | 19:00 việc Ghi nhận sản lượng, mở thẳng lệnh hôm nay | 22:00 còn lệnh chưa ghi: nhắn nhóm Bếp |
-| Kho | Chuyển nguyên liệu cho kế hoạch | 00:15 gửi phiếu chuyển từ Kho tổng 307 phần kho bếp còn thiếu | 05:00 chưa chuyển: nhắn nhóm Kho |
+| Kho | Chuyển nguyên liệu cho kế hoạch | 00:15 gửi phiếu chuyển món bếp thiếu mà Kho tổng có | 05:00 chưa chuyển: nhắn nhóm Kho |
 | Kho | Đếm hôm nay | 07:30 chia 10 món mỗi kho bếp | Như cũ |
 | Kho | Duyệt, ghi sổ phiếu kiểm kê | Việc Phiếu kiểm kê chờ chốt sổ cho quản lý kho | 24 giờ nhắn nhóm Kho, 48 giờ nhắn Ban giám đốc |
-| Thu mua | Giữ tồn tối thiểu Kho tổng | 06:00 món dưới tồn tối thiểu vào thẳng Gom yêu cầu mua | Theo giờ của việc Gom yêu cầu mua |
+| Thu mua | Giữ tồn tối thiểu Kho tổng | 06:00 món dưới tồn tối thiểu, món kế hoạch thiếu vào Gom yêu cầu mua | Theo giờ của việc Gom yêu cầu mua |
 | Thu mua | Gom yêu cầu mua thành đơn mua | 09:00 việc Gom yêu cầu mua cho thu mua | 15:00 còn yêu cầu: nhắn nhóm Thu mua |
 | Bán hàng | Yêu cầu sản xuất cho bánh đang thiếu | 17:00 việc Bánh thiếu ngày mai cho Sales | 21:00 còn thiếu: nhắn nhóm Bán hàng |
 | Quầy | Chốt ca | Luôn chạy | Lệch từ 50.000 đ nhắn Ban giám đốc |

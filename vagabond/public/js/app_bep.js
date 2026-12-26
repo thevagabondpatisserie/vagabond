@@ -31564,7 +31564,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1067';
+var APPVER = '1069';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -87739,7 +87739,9 @@ function gmChipMon(m, homNay, daSua) {
   if ((m.don_qua_hen || []).length) ra.push({ t: 'Đơn cũ quá hẹn', c: 'r' });
   ra.push(m.thue == null ? { t: 'Món chưa khai VAT', c: 'w' } : { t: 'VAT ' + num(m.thue) + '%', c: 'b' });
   if (gmDuTon(m)) ra.push({ t: 'Nên cấp từ kho', c: 'g' });
-  if ((m.phieu || []).every(function (p) { return p.may; })) ra.push({ t: 'Dưới tồn tối thiểu', c: 'b' });
+  /* 26/12/2026: phiếu máy soạn vì kế hoạch hôm nay thiếu mà Kho tổng đã hết (ton_toi_thieu.BO_PHAN_KE_HOACH). */
+  if ((m.phieu || []).some(function (p) { return p.may && p.bo_phan === 'Hệ thống, kế hoạch sản xuất'; })) ra.push({ t: 'Kế hoạch thiếu', c: 'r' });
+  else if ((m.phieu || []).every(function (p) { return p.may; })) ra.push({ t: 'Dưới tồn tối thiểu', c: 'b' });
   if (daSua) ra.push({ t: 'Đã sửa số mua', c: 'b' });
   return ra;
 }

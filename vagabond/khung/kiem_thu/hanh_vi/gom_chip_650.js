@@ -63,6 +63,9 @@ ca('1. chip mon: ngay can (qua, hom nay, mai, sau), kho tong (het, con, du), cho
   assert.deepStrictEqual(c({ cho_ve: 6 })[1], 'w:Đang chờ về 6 Cái');
   assert.deepStrictEqual(c({ thue: null })[1], 'w:Món chưa khai VAT');
   assert.deepStrictEqual(c({}, true).slice(-1)[0], 'b:Đã sửa số mua');
+  var KH = { may: 1, bo_phan: 'Hệ thống, kế hoạch sản xuất' }, TT = { may: 1, bo_phan: 'Hệ thống, tồn tối thiểu' };
+  assert.deepStrictEqual([[KH], [KH, TT], [TT], [{ bo_phan: 'Bếp' }, KH], [{ bo_phan: 'Bếp' }, TT]].map(function (p) { return c({ phieu: p }).slice(2)[0]; }),
+    ['r:Kế hoạch thiếu', 'r:Kế hoạch thiếu', 'b:Dưới tồn tối thiểu', 'r:Kế hoạch thiếu', undefined]);
 });
 
 ca('2. tam tinh co VAT: 2000 x 310 = 620.000 d, VAT 8% = 49.600 d (khong hai lan)', function () {

@@ -107,7 +107,7 @@ VIEC = (
 		"ma": "ycmh_tu_dong", "bo_phan": "Thu mua", "icon": "🛒",
 		"ten": "Giữ tồn tối thiểu Kho tổng",
 		"mo": "Bếp không phải canh hàng: máy tính tồn tối thiểu từng nguyên liệu và soạn sẵn phần cần mua.",
-		"may": "Giờ chạy, máy đọc lượng Kho tổng 307 xuất ra 28 ngày qua và số ngày nhà cung cấp thường giao, tính tồn tối thiểu từng nguyên liệu. Món xuống dưới mức thì vào thẳng Gom yêu cầu mua. Vượt trần tiền tồn kho thì hoãn món chưa gấp, món sắp hết vẫn mua.",
+		"may": "Giờ chạy, máy đọc lượng Kho tổng 307 xuất ra 28 ngày qua và số ngày nhà cung cấp thường giao, tính tồn tối thiểu từng nguyên liệu. Món xuống dưới mức thì vào thẳng Gom yêu cầu mua. Món kế hoạch hôm nay thiếu mà Kho tổng đã hết cũng vào đó. Vượt trần tiền tồn kho thì hoãn món chưa gấp, món sắp hết vẫn mua.",
 		"nguoi": "Thu mua mở Gom yêu cầu mua, sửa số nếu cần, bấm Chốt đơn. Hôm sau món chưa ai chốt được thay bằng số mới.",
 		"o": "san", "gio": "06:00", "gio_sua": 1, "han": "", "han_kieu": "",
 		"nguong": 3, "du": 7, "tran": 1,
@@ -674,9 +674,11 @@ def lam_chuyen_nvl(c, bay):
 			khoa=khoa, nguon=ten, ma_tin="kho_chuyen_nvl_may_soan")
 		_da_bao(khoa)
 	khoa = "vtd-nvl-rieng:%s" % ngay
-	if kq.get("rieng") and _chua_bao(khoa):
+	rieng = kq.get("rieng") or []
+	if (rieng or kq.get("het")) and _chua_bao(khoa):
+		dong = rieng + (["Món khác đã xin bình thường. Sửa xong thì mở Kế hoạch sản xuất, bấm Xin chuyển nguyên liệu."] if rieng else [])
 		kenh_zalo.bao_hoac_ghi_loi("viec", "san_xuat", "Món trong kế hoạch %s máy chưa xin được nguyên liệu" % ten,
-			kq["rieng"] + ["Món khác đã xin bình thường. Sửa xong thì mở Kế hoạch sản xuất, bấm Xin chuyển nguyên liệu."],
+			dong + ([kq["het"]] if kq.get("het") else []),
 			link=_url("/app/production-plan/%s" % ten), khoa=khoa, nguon=ten, ma_tin="bep_thieu_nvl_ngay_mai")
 		_da_bao(khoa)
 
@@ -793,8 +795,26 @@ def lam_ycsx_thieu(c, bay):
 		_da_bao(khoa)
 
 
+def _ke_hoach_thieu_hang():
+	"""{mã: số} nguyên liệu kế hoạch hôm nay thiếu mà Kho tổng cũng không có. Tính hỏng thì ghi lỗi,
+	phần tồn tối thiểu vẫn chạy."""
+	from vagabond import ke_hoach_sx as khsx
+	from vagabond import kho_san_xuat as ksx
+	from vagabond import nguyen_lieu_ke_hoach
+
+	ten = khsx._phieu_cua_ngay(getdate(nowdate()))
+	if not ten:
+		return {}
+	try:
+		return ksx.thieu_ca_kho_tong(nguyen_lieu_ke_hoach.tinh(frappe.get_doc("Production Plan", ten))[0])
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "viec_tu_dong: nguyên liệu kế hoạch thiếu %s" % ten)
+		return {}
+
+
 def lam_ycmh_tu_dong(c, bay):
-	"""Giờ chạy: món dưới tồn tối thiểu của Kho tổng vào thẳng Gom yêu cầu mua.
+	"""Giờ chạy: món dưới tồn tối thiểu của Kho tổng và món kế hoạch hôm nay thiếu mà Kho tổng
+	đã hết vào thẳng Gom yêu cầu mua, mỗi loại một phiếu.
 
 	Phiếu máy soạn hôm trước chưa ai đụng tới thì huỷ, số hôm nay thay vào. Bỏ phiếu cũ và lập
 	phiếu mới trong một giao dịch: lập hỏng thì phiếu cũ còn nguyên (chay() lùi cả việc)."""
@@ -805,8 +825,17 @@ def lam_ycmh_tu_dong(c, bay):
 	khoa = "vgb_vtd_ycmh:%s" % getdate(nowdate())
 	if _lam_mot_lan(khoa) or frappe.db.exists("Material Request", loc_may_soan(docstatus=1, transaction_date=getdate(nowdate()))):
 		return
+	thieu = _ke_hoach_thieu_hang()
 	tt.don_phieu_cu()
-	tt.lap_phieu(tt.tinh(c.get("nguong"), c.get("du"), c.get("tran_tien"))["mua"])
+	mua = tt.tinh(c.get("nguong"), c.get("du"), c.get("tran_tien"), thieu=thieu)["mua"]
+	frappe.db.savepoint("ycmh_ke_hoach")
+	try:
+		tt.lap_phieu([m for m in mua if m.get("ke_hoach")], bo_phan=tt.BO_PHAN_KE_HOACH)
+	except Exception:
+		# Một món kế hoạch bị ERPNext chặn không được kéo theo phần tồn tối thiểu.
+		frappe.db.rollback(save_point="ycmh_ke_hoach")
+		frappe.log_error(frappe.get_traceback(), "viec_tu_dong: lập phiếu mua món kế hoạch thiếu")
+	tt.lap_phieu([m for m in mua if not m.get("ke_hoach")])
 	_danh_dau(khoa)
 
 

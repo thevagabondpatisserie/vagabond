@@ -63,7 +63,7 @@ Từ khoá: chuyển nguyên liệu, xin nguyên liệu, chuyển kho nguyên li
 |---|---|---|
 | Bếp, quản lý sản xuất; kho tổng ghi sổ | Lập kế hoạch sản xuất (/lap-ke-hoach-san-xuat), hộp báo thiếu khi Hoàn tất | [[Xin chuyển nguyên liệu]], [[📦 Gửi phiếu xin kho tổng]] |
 
-Hoàn tất trừ nguyên liệu ở kho Nguyên liệu của bếp, nên kho tổng phải giao và ghi sổ trước.
+Kho tổng giao và ghi sổ xong bếp mới Hoàn tất được.
 
 **Các bước**
 1. 00:15 mỗi đêm máy tự gửi phiếu cho kế hoạch hôm nay. Muốn xin thêm: mở phiếu kế hoạch, chọn [[Pastry]] hoặc [[Baker]] nếu chỉ xin một bếp, bấm [[Xin chuyển nguyên liệu]], [[Gửi phiếu xin]].
@@ -79,8 +79,9 @@ Hoàn tất trừ nguyên liệu ở kho Nguyên liệu của bếp, nên kho t�
 | Bán thành phẩm chưa có công thức | Lên công thức cho món đó |
 
 **Lưu ý**
-- Máy tính theo bánh CHƯA làm, trừ hàng kho bếp đang có và phần đã xin, làm tròn lên. Bấm hai lần không ra hai phiếu.
-- Phiếu máy gửi hôm trước mà Kho chưa giao gì thì tự đóng, phần thiếu tính vào phiếu mới.
+- Máy tính theo bánh CHƯA làm, trừ hàng kho bếp có và phần đã xin. Bấm hai lần không ra hai phiếu.
+- Phiếu chỉ có món Kho tổng còn hàng. Món hết thì 06:00 tự vào Gom yêu cầu mua, cần gấp thì báo Thu mua.
+- Phiếu máy hôm trước Kho chưa giao gì thì tự đóng, tính vào phiếu mới.
 - Hộp, túi và món làm ở quầy không nằm trong phiếu này.
 - Bếp này thiếu mà bếp kia còn: xem mục "Chuyển nguyên liệu giữa hai bếp".
 
