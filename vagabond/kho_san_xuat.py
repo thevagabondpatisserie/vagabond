@@ -1363,7 +1363,7 @@ def _ton_bep(dong):
 
 
 def _ma_theo_hang(cac_ma):
-	"""{mã chung: [mã theo hãng]} dùng thay được cho nhau: đã gom, chưa ngừng, cùng đơn vị kho, và đã
+	"""{mã chung: [mã theo hãng]} dùng thay được cho nhau: đã gom, chưa ngừng, chưa hết hạn dùng, cùng đơn vị kho, và đã
 	khai thay thế (cùng theo lô hay cùng không). Thiếu khai thay thế thì bếp nhận hàng về vẫn không Hoàn tất được."""
 	from vagabond import hang_duoc_mua, lo_hang
 
@@ -1378,17 +1378,19 @@ def _ma_theo_hang(cac_ma):
 		if m not in thay:
 			lo = bool(lo_hang._theo_lo(m))
 			thay[m] = {x for x in lo_hang._cac_ma_thay_the(m) if bool(lo_hang._theo_lo(x)) == lo}
-		if c in thay[m] and c in mon and m in mon and not cint(mon[c].disabled) and mon[c].stock_uom == mon[m].stock_uom:
+		if c in thay[m] and c in mon and m in mon and not cint(mon[c].disabled) and mon[c].stock_uom == mon[m].stock_uom \
+				and not _ma_het_han(c):
 			ra.setdefault(m, []).append(c)
 	return ra
 
 
 def _con_o_kho_tong(cac_ma):
-	"""({mã: tồn Kho tổng 307}, {mã chung: [mã theo hãng]})."""
+	"""({mã: tồn Kho tổng 307 chuyển đi được}, {mã chung: [mã theo hãng]}). Mã hết hạn dùng thì ERPNext
+	không cho chuyển, nên kho còn bao nhiêu cũng tính là không có."""
 	con_cua = _ma_theo_hang(cac_ma)
 	hoi = sorted(set(cac_ma) | {c for cac in con_cua.values() for c in cac})
 	ton = _ton_bep([{"ma": m, "kho": KHO_GOC} for m in hoi])
-	return {m: ton.get((m, KHO_GOC), 0.0) for m in hoi}, con_cua
+	return {m: 0.0 if _ma_het_han(m) else ton.get((m, KHO_GOC), 0.0) for m in hoi}, con_cua
 
 
 def _ma_het_han(ma):

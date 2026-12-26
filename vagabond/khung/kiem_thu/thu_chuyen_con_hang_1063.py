@@ -77,6 +77,16 @@ def _():
 	he = _Xin({("SUA", GOC): 0}, het_han=["CU"])
 	kq = _gui(he, [_can("SUA", 10), _can("CU", 5)])
 	la("mã hết hạn dùng: để riêng cho người sửa, không hứa mua", ([d["ma"] for d in kq["het"]], [d["ma"] for d in kq["hong"]]), (["SUA"], ["CU"]))
+	# Codex PR 1045: ERPNext không cho chuyển mã hết hạn dùng, nên tồn của nó không phải hàng chia được.
+	hai = dict(thay={"BO": ["BO-A", "BO-B"]}, hang={"BO-A": "BO", "BO-B": "BO"}, het_han=["BO-A"])
+	he = _Xin({("BO-A", GOC): 100, ("BO-B", GOC): 100}, cho=[("BO-A", BEP, 100, 0)], **hai)
+	kq = _gui(he, [_can("BO", 100)])
+	la("lấy mã hãng còn dùng được, phiếu treo ở mã hết hạn không tính", (_dong(he), kq["het"], kq["hong"]), ([(BEP, "BO-B", 100)], [], []))
+	he = _Xin({("BO-A", GOC): 100}, **hai)
+	la("chỉ còn mã hết hạn thì Thu mua phải biết", he.chay([], goi=lambda h: ksx.thieu_ca_kho_tong([_can("BO", 100)]))[0], {"BO": 100.0})
+	he = _Xin({("CU", GOC): 100}, het_han=["CU"])
+	kq = _gui(he, [_can("CU", 5)])
+	la("chính mã được xin hết hạn, kho còn hàng", (he.phieu, [d["ma"] for d in kq["hong"]]), ([], ["CU"]))
 	for ten, k in (("mã hãng chưa khai thay thế", {}), ("mã hãng theo lô, mã chung không", {"thay": {"BO": ["BO-A"]}, "lo": ["BO-A"]})):
 		he = _Xin(ton, hang={"BO-A": "BO"}, **k)
 		la(ten + ": bếp không trừ được nên không gửi", (len(_gui(he, [_can("BO", 100)])["het"]), he.phieu), (1, []))

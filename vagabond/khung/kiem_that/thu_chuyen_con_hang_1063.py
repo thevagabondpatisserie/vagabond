@@ -76,6 +76,11 @@ def _phieu():
 		dung("nêu món hết", bool(kq["het"]) and kq["het"] in kq["ghi_chu"])
 		lai = khsx.xin_chuyen_nvl(w.pp.name, may=1)
 		la("bấm lại", lai["phieu"], [])
+		can = [{"ma": w.bo, "kho": mr.items[0].warehouse, "can": 100}]
+		la("kho còn bơ theo hãng", ksx.thieu_ca_kho_tong([dict(d) for d in can]), {})
+		frappe.db.set_value("Item", w.boh, "end_of_life", today())
+		frappe.clear_document_cache("Item", w.boh)
+		la("mã hãng hết hạn dùng: hàng đó không chuyển được, phải mua", ksx.thieu_ca_kho_tong([dict(d) for d in can]), {w.bo: 100.0})
 	la("không thêm dòng sổ cái, sổ kho nào", (frappe.db.count("GL Entry"), frappe.db.count("Stock Ledger Entry")), truoc)
 
 
