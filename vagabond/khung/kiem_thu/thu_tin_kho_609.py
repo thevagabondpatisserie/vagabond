@@ -446,8 +446,9 @@ def _noi_day():
 	# Nạp hooks.py thật để chắc các dòng nối không làm hỏng cấu trúc.
 	g = {"__file__": os.path.join(GOI, "hooks.py")}
 	exec(compile(src, "hooks.py", "exec"), g)
-	la("Stock Entry on_submit: tin kho đứng cuối, sau trừ kho bù", g["doc_events"]["Stock Entry"]["on_submit"][-2:],
-		["vagabond.tru_kho_bu.khi_nhap_kho", "vagabond.tin_kho.khi_ghi_so_phieu_kho"])
+	# v1073: bánh chụp hình soạn phiếu xuất dùng theo tồn CÒN LẠI, nên đứng sau trừ kho bù và tin kho.
+	la("Stock Entry on_submit: tin kho sau trừ kho bù, bánh chụp hình đứng cuối", g["doc_events"]["Stock Entry"]["on_submit"][-3:],
+		["vagabond.tru_kho_bu.khi_nhap_kho", "vagabond.tin_kho.khi_ghi_so_phieu_kho", "vagabond.banh_chup_hinh.khi_san_xuat"])
 	la("Phieu Kiem Ke on_update giữ giao việc", g["doc_events"]["Phieu Kiem Ke"]["on_update"],
 		["vagabond.giao_viec.khi_sinh_phieu", "vagabond.tin_kho.khi_doi_phieu_kiem_ke"])
 	la("Purchase Order on_submit", g["doc_events"]["Purchase Order"]["on_submit"], ["vagabond.tin_kho.khi_ghi_so_don_mua"])

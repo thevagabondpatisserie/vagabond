@@ -90,6 +90,11 @@
   - Lọc ở MÁY CHỦ (câu tìm mã theo cây nhóm), không chỉ ở màn. Một nguồn:
     `de_xuat_cong_thuc.NHOM_NL_CONG_THUC`, `NHOM_BAO_BI`, màn dùng `dxNhomChon()`.
     Ca chốt: `thu_goi_y_nguyen_lieu_916` (khung và bench).
+  - Ngoại lệ duy nhất (anh Việt chọn trên thẻ 26/12/2026, v1073): công thức của hộp
+    bánh theo mùa ghi được đúng các bánh con đã khai ở Định mức của hộp đó. Bánh
+    khác vẫn bị chặn. Bánh con trừ bằng chính cái bánh ở kho nhập hộp, không phân
+    rã ra nguyên liệu. Một nguồn: `hop_qua.banh_con_theo_hop`. Ca chốt:
+    `thu_cong_thuc_hop_1073` (khung và bench).
   - Chữ viết tắt của Bếp (Whip là whipping cream, Gel là gel mass tức gelatin 1 : 5 nước, White C, Mas)
     đổi sang tên đầy đủ trước khi tìm, chỉ khi cả tên viết là chữ tắt. Một nguồn là
     màn Ký hiệu viết tắt của Bếp (bảng `Vagabond Ky Hieu Bep` cộng chữ có sẵn
@@ -299,3 +304,8 @@
 ## Nhóm Zalo nội bộ chỉ nhận tin phải làm ngay (anh Việt chọn trên thẻ 26/12/2026, v1071)
 - Rút hoặc gom 6 loại tin máy khỏi nhóm; tin rút khỏi nhóm phải còn ở chuông trong app. Danh sách ở [tin-zalo-noi-bo.md](tin-zalo-noi-bo.md).
 - Đơn web mới vẫn báo từng đơn. Ca chốt: `thu_bot_tin_nhom_1071` (khung và bench).
+
+## Món hết trên Grab, ShopeeFood (anh Việt chọn trên thẻ 26/12/2026, v1074)
+- Kiểm bánh nhắc Sales trong ca tắt món còn 1 hoặc hết, mở lại khi có bánh, theo từng sàn, từng cửa hàng; đồng thời xin hai sàn cấp
+  quyền để hệ thống tự tắt. Hai kênh này là hai kênh bán mạnh nhất nên làm phần sàn thì làm cho cả hai.
+- Số chỉ để nhắc, không chặn bán hàng, ghi sổ hay hoá đơn (QT-35). Một nguồn: `nhac_mon_san.py`; ca chốt `thu_nhac_mon_san_1074`.

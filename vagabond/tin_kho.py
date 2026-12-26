@@ -1069,12 +1069,17 @@ def soan_ycsx(d, items, hom_nay):
 	can = d.get("schedule_date")
 	gap = bool(can) and getdate(can) <= getdate(hom_nay)
 	tieu_de = ("GẤP: " if gap else "") + "Yêu cầu sản xuất mới cho %s" % bep
+	from vagabond.banh_chup_hinh import la_chup_hinh
+
+	chup = la_chup_hinh(d)
+	if chup:
+		tieu_de += " (chụp hình, KHÔNG BÁN)"
 	ai = ", ".join([x for x in ((d.get("bo_phan_yeu_cau") or "").strip(), (d.get("nguoi_yeu_cau") or "").strip()) if x])
 	dau = "Phiếu %s%s" % (d.get("name"), (", " + ai) if ai else "")
 	if can:
 		dau += ", cần ngày %s" % ngay_vn(can)
 	if d.get("set_warehouse"):
-		dau += ", giao %s" % ten_kho(d.get("set_warehouse"))
+		dau += (", để tại %s chờ Marketing nhận" if chup else ", giao %s") % ten_kho(d.get("set_warehouse"))
 	return tieu_de, [dau] + dong_hang(items)
 
 

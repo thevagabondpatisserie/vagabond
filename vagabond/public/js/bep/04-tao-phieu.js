@@ -14,6 +14,25 @@ function startDraft(T) {
   go(scrStep1);
 }
 
+/* v1073 (anh Việt chọn 26/12/2026 "Mở rộng Phiếu yêu cầu sản xuất"): bánh làm để chụp hình, quay phim.
+   Máy điền bộ phận Marketing, kho nhận là kho thành phẩm của bếp làm. Máy chủ kiểm lại ở banh_chup_hinh.chuan. */
+var MR_CHUP = 'marketing';
+function mrChup(d) { return !!d && d.vgb_muc_dich === MR_CHUP; }
+function mrChupNhan() { return '<span style="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;font-size:13px;font-weight:700;vertical-align:middle;background:#111827;color:#fff">Chụp hình, không bán</span>'; }
+function chupDat(d, bat) {
+  if (bat && !mrChup(d)) {
+    d.truocChup = { bo_phan: d.bo_phan, set_warehouse: d.set_warehouse };
+    d.vgb_muc_dich = MR_CHUP;
+    d.bo_phan = DEPTS.filter(function (x) { return shortDep(x) === 'Marketing'; })[0] || d.bo_phan;
+    if (BEP_LAM.indexOf(d.bep_nhan) < 0) d.bep_nhan = '';
+  } else if (!bat && mrChup(d)) {
+    d.vgb_muc_dich = '';
+    Object.assign(d, d.truocChup || {});
+  }
+  if (mrChup(d)) d.set_warehouse = bepWhFg(d.bep_nhan);
+}
+var BEP_LAM = ['Bếp Pastry', 'Bếp Baker', 'Bếp Lab'];
+
 var TIMES = ['05:00', '06:00', '07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '14:00', '16:00', '18:00'];
 
 function scrStep1() {
@@ -24,10 +43,19 @@ function scrStep1() {
       '<div class="fv' + (val ? '' : ' ph') + '">' + h(val || ph) + '</div></div>' +
       '<div class="fc">&#8250;</div></div>';
   }
-  var html = '<div class="card">' +
+  var chup = mrChup(d);
+  function chipMd(k, ten) {
+    var on = (chup ? MR_CHUP : '') === k;
+    return '<button type="button" data-md="' + k + '" aria-pressed="' + on + '" style="flex:1;min-width:0;min-height:44px;padding:0 8px;border-radius:12px;font-size:14px;font-weight:600;border:1.5px solid ' +
+      (on ? '#111827;background:#111827;color:#fff' : '#d0d5dd;background:#fff;color:#344054') + '">' + ten + '</button>';
+  }
+  var html = (T.key === 'Manufacture' ? '<div class="card" style="padding:14px"><div style="font-size:13px;color:#6b7280;margin-bottom:8px">Làm bánh để</div>' +
+    '<div style="display:flex;gap:8px">' + chipMd('', 'Bán') + chipMd(MR_CHUP, 'Chụp hình') + '</div>' +
+    (chup ? '<div style="margin-top:10px;font-size:13px;color:#344054;line-height:1.5">Bill bếp ghi KHÔNG BÁN. Bếp làm xong bạn nhận tin, tới bếp lấy bánh. Phiếu xuất dùng được soạn sẵn, quản lý kho ghi sổ.</div>' : '') + '</div>' : '') +
+    '<div class="card">' +
     (T.needFrom ? fld('📤', 'Kho xuất hàng', shortWh(d.set_from_warehouse), 'Chọn kho lấy hàng', 'from') : '') +
     (T.needFrom && laKhoCuaToi(d.set_from_warehouse) ? '<div style="margin:10px 0 0;padding:12px 14px;border-radius:14px;background:#fff6e5;color:#8a5b00;font-size:13px;line-height:1.5">Kho này do bạn phụ trách, không cần xin ai. <b onclick="vgbLapPhieuChuyen(\'' + h(d.set_from_warehouse) + '\', \'' + h(d.set_warehouse || '') + '\')" style="text-decoration:underline">Lập thẳng phiếu điều chuyển</b></div>' : '') +
-    fld('📥', T.key === 'Manufacture' ? 'Kho nhận bánh' : 'Kho nhận hàng', shortWh(d.set_warehouse), 'Chọn kho nhận', 'to') +
+    (chup ? '' : fld('📥', T.key === 'Manufacture' ? 'Kho nhận bánh' : 'Kho nhận hàng', shortWh(d.set_warehouse), 'Chọn kho nhận', 'to')) +
     (T.key === 'Manufacture' ? fld('🧑‍🍳', 'Gửi yêu cầu đến bếp', d.bep_nhan, 'Bắt buộc - chọn bếp', 'bep') : '') +
     fld('📅', 'Ngày cần', dmy(d.schedule_date), '', 'date') +
     '</div>' +
@@ -49,6 +77,7 @@ function scrStep1() {
   var ti = document.getElementById('t1time');
   if (ti) ti.onchange = function () { d.time = hm(ti.value); scrStep1(); };
   b.onclick = function (e) {
+    var md = e.target.closest('[data-md]'); if (md) { chupDat(d, md.dataset.md === MR_CHUP); return scrStep1(); }
     var t = e.target.closest('[data-t]'); if (t) { d.time = t.dataset.t; return scrStep1(); }
     var a = e.target.closest('[data-a]'); if (!a) return;
     var k = a.dataset.a;
@@ -56,12 +85,14 @@ function scrStep1() {
     if (k === 'to') sheet('Kho nhận hàng', whOpts(), d.set_warehouse, function (o) { d.set_warehouse = o.value; scrStep1(); }, true);
     if (k === 'bep') {
       var bo = [];
-      BEPS.forEach(function (x) { bo.push({ value: x, label: x, icon: '🧑‍🍳' }); });
-      sheet('Gửi yêu cầu đến bếp', bo, d.bep_nhan, function (o) { d.bep_nhan = o.value; scrStep1(); }, true);
+      (chup ? BEP_LAM : BEPS).forEach(function (x) { bo.push({ value: x, label: x, icon: '🧑‍🍳' }); });
+      sheet('Gửi yêu cầu đến bếp', bo, d.bep_nhan, function (o) { d.bep_nhan = o.value; if (mrChup(d)) d.set_warehouse = bepWhFg(o.value); scrStep1(); }, true);
     }
     if (k === 'dept') {
       sheet('Bộ phận yêu cầu', DEPTS.map(function (x) { return { value: x, label: shortDep(x) }; }), d.bo_phan, function (o) {
         d.bo_phan = o.value;
+        /* Phiếu chụp hình do máy điền Marketing: đổi ở đây không đổi bộ phận nhớ sẵn của tài khoản. */
+        if (mrChup(d)) return scrStep1();
         S.me.bo_phan = o.value;
         if (syncUser()) {
           try { localStorage.setItem('vgb_bp_' + S.user, o.value); } catch (x) { }
@@ -78,8 +109,8 @@ function scrStep1() {
   };
   document.getElementById('t1next').onclick = function () {
     if (T.needFrom && !d.set_from_warehouse) return toast('Chưa chọn kho xuất hàng');
-    if (!d.set_warehouse) return toast('Chưa chọn kho nhận hàng');
     if (T.key === 'Manufacture' && !d.bep_nhan) return toast('Chưa chọn bếp nhận yêu cầu');
+    if (!chup && !d.set_warehouse) return toast('Chưa chọn kho nhận hàng');
     if (!d.bo_phan) return toast('Chưa chọn bộ phận yêu cầu');
     go(scrStep2);
   };
@@ -738,8 +769,9 @@ function scrStep4() {
   var photos = d.photos.map(function (p, i) { return '<img src="' + p.url + '" data-rm="' + i + '">'; }).join('');
   var html = '<div class="card">' +
     '<div class="kv"><span>Loại phiếu</span><b>' + h(T.title) + '</b></div>' +
+    (mrChup(d) ? '<div class="kv"><span>Làm bánh để</span><b>Chụp hình, không bán</b></div>' : '') +
     (d.set_from_warehouse ? '<div class="kv"><span>Kho xuất</span><b>' + h(shortWh(d.set_from_warehouse)) + '</b></div>' : '') +
-    '<div class="kv"><span>Kho nhận</span><b>' + h(shortWh(d.set_warehouse)) + '</b></div>' +
+    (mrChup(d) ? '<div class="kv"><span>Bếp làm</span><b>' + h(d.bep_nhan) + '</b></div>' : '<div class="kv"><span>Kho nhận</span><b>' + h(shortWh(d.set_warehouse)) + '</b></div>') +
     '<div class="kv"><span>Ngày cần</span><b>' + dmy(d.schedule_date) + '</b></div>' +
     (T.hasTime ? '<div class="kv"><span>' + h(T.timeLabel) + '</span><b>' + h(tSum) + '</b></div>' : '') +
     '<div class="kv"><span>Bộ phận yêu cầu</span><b>' + h(shortDep(d.bo_phan)) + '</b></div>' +
@@ -896,6 +928,7 @@ async function saveDraft(submitIt) {
       bo_phan_yeu_cau: shortDep(d.bo_phan) || undefined,
       nguoi_yeu_cau: d.nguoi_yeu_cau || undefined,
       custom_bep_nhan: (T.key === 'Manufacture' ? d.bep_nhan : '') || undefined,
+      vgb_muc_dich: mrChup(d) ? MR_CHUP : undefined,
       vgb_don_dat: (T.key === 'Manufacture' ? donDatCuaPhieu(d.donDat, d.items, d.donBu) : '') || undefined,
       items: d.items.map(function (it) {
         return {

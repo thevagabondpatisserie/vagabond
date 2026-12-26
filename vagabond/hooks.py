@@ -474,7 +474,9 @@ doc_events = {
 		"before_submit": "vagabond.he_so_chung_tu.kiem"},
 	# v993: công thức món của điểm bán, máy đặt ô Không triển khai từng dòng
 	# (tru_nvl_cong_thuc.co_dong_diem_ban), người không phải tích tay.
-	"BOM": {"before_validate": ["vagabond.gram_bom_252.truoc_khi_luu", "vagabond.tru_nvl_cong_thuc.dat_co_dong"],
+	"BOM": {"before_validate": ["vagabond.gram_bom_252.truoc_khi_luu", "vagabond.tru_nvl_cong_thuc.dat_co_dong",
+		# v1073: bánh con trong hộp theo mùa trừ bằng chính cái bánh, không phân rã.
+		"vagabond.hop_qua.giu_dong_banh_con"],
 		"validate": "vagabond.he_so_chung_tu.kiem",
 		"before_submit": "vagabond.he_so_chung_tu.kiem"},
 	"Landed Cost Voucher": {"before_validate": "vagabond.tai_khoan_chi_phi.kiem",
@@ -516,7 +518,8 @@ doc_events = {
 	# khoi hop cua thu mua.
 	"Material Request": {
 		# v1021: xin mua mang mã theo hãng thì về mã chung, mọi cửa lập phiếu.
-		"before_validate": "vagabond.hang_duoc_mua.ve_ma_chung",
+		# v1073: mục đích làm bánh hợp lệ, bánh chụp hình nằm lại kho thành phẩm của bếp.
+		"before_validate": ["vagabond.hang_duoc_mua.ve_ma_chung", "vagabond.banh_chup_hinh.chuan"],
 		# v930: phiếu xin mua món hàng cân theo Kg/Gram (hang_can.py).
 		"validate": ["vagabond.he_so_chung_tu.kiem", "vagabond.hang_can.kiem"],
 		"before_submit": "vagabond.he_so_chung_tu.kiem",
@@ -1284,6 +1287,10 @@ for _dt_v611, _sk_v611, _ham_v611 in (
 	# v948: Yêu cầu sản xuất tự in ra bill ở bếp.
 	("Material Request", "on_submit", "vagabond.in_bep.khi_gui"),
 	("Material Request", "on_cancel", "vagabond.in_bep.khi_huy"),
+	# v1073: bánh chụp hình, bếp làm xong thì soạn phiếu xuất dùng nháp và báo người xin.
+	("Stock Entry", "on_submit", "vagabond.banh_chup_hinh.khi_san_xuat"),
+	("Material Request", "on_update_after_submit", "vagabond.banh_chup_hinh.khi_sua"),
+	("Material Request", "on_cancel", "vagabond.banh_chup_hinh.khi_huy"),
 ):
 	_cu_v611 = doc_events.setdefault(_dt_v611, {}).get(_sk_v611, [])
 	doc_events[_dt_v611][_sk_v611] = ([_cu_v611] if isinstance(_cu_v611, str) else list(_cu_v611)) + [_ham_v611]
@@ -1550,6 +1557,8 @@ scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vaga
 scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vagabond.pancake_tin.quet")
 # v1059 chuông Chat khách: khách chờ quá 2 phút thì báo gộp cho vai Sales, cách nhau ít nhất 10 phút.
 scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vagabond.chuong_chat.quet")
+# v1074 Món trên Grab, ShopeeFood: món vừa hết hoặc có lại ở Kiểm bánh thì báo Sales đang trong ca tắt, mở trên từng sàn.
+scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.nhac_mon_san.quet")
 # v811 Trợ lý trả lời khách: mỗi ngày câu trợ lý Sales sửa rồi gửi thành câu mẫu chờ duyệt.
 scheduler_events.setdefault("daily", []).append("vagabond.tro_ly_hoc.gom_cau_sua")
 

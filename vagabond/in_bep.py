@@ -238,13 +238,14 @@ def _ghi_ket_qua(k):
 def ve_lenh(b, nghi_trung=0, keu=1):
 	khoi = khoi_bill(b, nghi_trung)
 	diem, rong, cao = ve_anh(khoi)
-	gap = any(k[0] == "dai" for k in khoi)
+	gap = any(k[0] == "dai" and k[1] != t.KHONG_BAN for k in khoi)
 	return t.lenh_in(diem, rong, cao, 0 if not keu else (5 if gap else 2))
 
 
 def khoi_bill(b, nghi_trung=0):
 	if b.loai == t.THU:
 		return t.soan_bill({}, [], nowdate(), b.bep, t.THU)
+	from vagabond.banh_chup_hinh import la_chup_hinh
 	from vagabond.tin_kho import ten_kho
 
 	p = frappe.get_doc("Material Request", b.phieu)
@@ -256,7 +257,7 @@ def khoi_bill(b, nghi_trung=0):
 		"comment_type": "Comment", "owner": p.owner}, order_by="creation asc", limit_page_length=3, pluck="content")
 	nguoi = ", ".join([x for x in ((p.get("bo_phan_yeu_cau") or "").strip(), (p.get("nguoi_yeu_cau") or "").strip()) if x])
 	return t.soan_bill({"ten": p.name, "bep_nhan": p.get("custom_bep_nhan"), "can": str(p.schedule_date or ""),
-		"kho": ten_kho(p.set_warehouse) if p.set_warehouse else "", "nguoi": nguoi},
+		"kho": ten_kho(p.set_warehouse) if p.set_warehouse else "", "nguoi": nguoi, "chup_hinh": la_chup_hinh(p)},
 		mon, nowdate(), b.bep, b.loai, cint(b.lan) or 1, bool(nghi_trung), [strip_html(x or "") for x in gc])
 
 
