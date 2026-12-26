@@ -19,6 +19,7 @@ from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, cau_loi, chu_thu, cong_ty, dung, la
 from vagabond.khung.kiem_that.thu_bao_bi_sx_1015 import _luu, _mon, _nhom_bao_bi
 from vagabond.khung.kiem_that.thu_kho_dich_512 import _kho_bep, _nhap, _sle_kho
+from vagabond.khung.kiem_that.thu_ma_cap_so import _uom
 
 
 def _nhom(goc):
@@ -28,6 +29,12 @@ def _nhom(goc):
 		_luu(frappe.get_doc({"doctype": "Item Group", "item_group_name": goc, "parent_item_group": cha, "is_group": 1}))
 	return _luu(frappe.get_doc({"doctype": "Item Group", "item_group_name": "Nhóm thử " + chu_thu(),
 		"parent_item_group": goc, "is_group": 0})).name
+
+
+def _banh(ten, nhom):
+	"""Mã đầu BASS như bánh thật: ngoại lệ chỉ nhận mã thành phẩm."""
+	return _luu(frappe.get_doc({"doctype": "Item", "item_code": "BASSKT" + chu_thu(6).upper(), "item_name": ten,
+		"item_group": nhom, "stock_uom": _uom(), "is_stock_item": 1, "vgb_ly_do_ma_rieng": "Loại hàng khác hẳn"})).name
 
 
 def _the_gioi():
@@ -41,7 +48,7 @@ def _the_gioi():
 		"parent_item_group": goc, "is_group": 0})).name
 	w.bot = _mon("Bột thử " + chu_thu(), _nhom(NHOM_NL_CONG_THUC[0]))
 	w.tui = _mon("Hộp giấy thử " + chu_thu(), _nhom_bao_bi())
-	w.b1, w.b2, w.la, w.hop = [_mon("%s thử %s" % (t, chu_thu()), banh) for t in ("Bánh một", "Bánh hai", "Bánh lạ", "Hộp mùa")]
+	w.b1, w.b2, w.la, w.hop = [_banh("%s thử %s" % (t, chu_thu()), banh) for t in ("Bánh một", "Bánh hai", "Bánh lạ", "Hộp mùa")]
 	for ma, sl, kho in ((w.bot, 1000, w.bep), (w.tui, 20, w.sales), (w.b1, 50, w.sales), (w.b2, 50, w.sales)):
 		_nhap(ma, kho, sl, cty)
 	hn = nowdate()
@@ -53,13 +60,12 @@ def _the_gioi():
 
 
 def _bom_app(w, mon, dong, so=1):
-	"""Đúng cửa của màn Công thức. Công ty mặc định của site có thể khác công ty ca nên ghim theo ca."""
-	cu = frappe.db.get_single_value("Global Defaults", "default_company")
-	frappe.db.set_single_value("Global Defaults", "default_company", w.cty)
-	try:
+	"""Đúng cửa của màn Công thức. Công ty mặc định đặt trong Cài đặt giả của ca, bản thật giữ nguyên."""
+	that = nen._dong_that(("Global Defaults",))
+	with nen.singles_rieng("Global Defaults"):
+		frappe.db.set_single_value("Global Defaults", "default_company", w.cty)
 		ten = cong_thuc.tao_moi(mon, so, None, json.dumps([{"ma": m, "sl": s} for m, s in dong]))["bom_nhap"]
-	finally:
-		frappe.db.set_single_value("Global Defaults", "default_company", cu)
+	la("Cài đặt thật giữ nguyên", nen._dong_that(("Global Defaults",)), that)
 	nen._DA_TAO.append(("BOM", ten))
 	return ten
 
@@ -75,6 +81,12 @@ def _nem(ham):
 @ca("v1073 bench: công thức hộp nhận bánh đã khai Định mức, chặn bánh lạ và chặn ở món khác; màn đọc đúng số một hộp")
 def _cong():
 	w = _the_gioi()
+	m = frappe.get_doc("Vagabond Mua Vu", w.mua)
+	cu = _mon("Cây đánh trứng thử " + chu_thu(), frappe.db.get_value("Item", w.la, "item_group"))
+	m.append("dong", {"ma_hang": cu, "ten_banh": cu})
+	m.append("dinh_muc", {"ma_hop": w.hop, "ma_banh": cu, "so_luong": 1})
+	m.save(ignore_permissions=True)
+	dung("công cụ lỡ khai vào Định mức vẫn bị chặn", bool(_nem(lambda: _bom_app(w, w.hop, [(w.b1, 2), (cu, 1)]))))
 	la("bánh trong hộp cho màn", [(x["ma"], x["sl"]) for x in cong_thuc.banh_trong_hop(w.hop)], [(w.b1, 2.0), (w.b2, 1.0)])
 	la("món thường", cong_thuc.banh_trong_hop(w.b1), [])
 	dung("bánh chưa khai bị chặn, chỉ chỗ khai", "Định mức" in _nem(lambda: _bom_app(w, w.hop, [(w.b1, 2), (w.la, 1)])))

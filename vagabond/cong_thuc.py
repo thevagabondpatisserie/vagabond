@@ -670,7 +670,8 @@ def banh_trong_hop(ma_item):
 	[{ma, ten, sl, dvt}]. Món không phải hộp thì rỗng, màn không hiện nút."""
 	_kiem_soan()
 	from vagabond import hop_qua
-	return hop_qua.gom_banh(hop_qua.ruot_mua_moi_nhat(ma_item))
+	duoc = hop_qua.banh_con_cua_hop(ma_item)
+	return [x for x in hop_qua.gom_banh(hop_qua.ruot_mua_moi_nhat(ma_item)) if x["ma"] in duoc]
 
 
 @frappe.whitelist()

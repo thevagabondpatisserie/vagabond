@@ -27,7 +27,8 @@ SALES = "Kho Sales Thử - TV"
 NL = "Pastry - Nguyên liệu - TV"
 TP = "Pastry - Thành phẩm - TV"
 HOP, B1, B2, LA = "BASS90001", "BASS90011", "BASS90012", "BASS90099"
-DM = [{"ma_hop": HOP, "ma_banh": B1}, {"ma_hop": HOP, "ma_banh": B2}, {"ma_hop": HOP, "ma_banh": HOP}]
+DM = [{"ma_hop": HOP, "ma_banh": B1}, {"ma_hop": HOP, "ma_banh": B2}, {"ma_hop": HOP, "ma_banh": HOP},
+	{"ma_hop": HOP, "ma_banh": "CCDC90002"}, {"ma_hop": HOP, "ma_banh": "DVMV90001"}]
 
 
 def _khai():
@@ -63,6 +64,9 @@ def _chan():
 	la("bánh chưa khai bị chặn, bánh đã khai thì không", (r[0].startswith(LA), any(x.startswith(B1) for x in r)), (True, False))
 	dung("chỉ đúng chỗ khai", "Định mức" in r[-1] and "Kiểm bánh theo mùa" in r[-1])
 	dung("công cụ vẫn bị chặn", chay(HOP, ["CCDC90001"])[0].startswith("CCDC90001"))
+	# Codex PR 1053: Định mức nhận mã bất kỳ, công cụ và dịch vụ lỡ khai vào đó vẫn bị chặn.
+	r = chay(HOP, [B1, "CCDC90002", "DVMV90001"])
+	la("mã không phải bánh nằm trong Định mức vẫn bị chặn", (r[0][:9], r[1][:9], len(r)), ("CCDC90002", "DVMV90001", 3))
 	dung("món khác không nhờ được Định mức của hộp", chay(LA, [B1])[0].startswith(B1))
 
 

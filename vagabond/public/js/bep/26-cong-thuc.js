@@ -531,10 +531,11 @@ function scrCongThucSua() {
     document.getElementById('ctLuu').onclick = function () { luu(false); };
     document.getElementById('ctLuuGhi').onclick = function () { luu(true); };
   }
-  if (ctHop.ma !== st.ma) ctHop = { ma: st.ma, ds: [] };
+  /* Mỗi lần mở là một lượt đọc mới, chưa đọc xong thì chưa có nút: không điền theo số cũ (Codex PR 1053). */
+  var luot = ctHop = { ma: st.ma, ds: [] };
   draw();
   api('vagabond.cong_thuc.banh_trong_hop', { ma_item: st.ma }).then(function (r) {
-    if (ctHop.ma !== st.ma) return;
+    if (ctHop !== luot) return;
     ctHop.ds = r || [];
     veHop();
   }).catch(function () { /* đọc hỏng thì không hiện nút, phần còn lại của màn vẫn dùng được */ });

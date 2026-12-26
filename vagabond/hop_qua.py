@@ -254,15 +254,19 @@ def banh_con_theo_hop(cac_ma):
 	"""{mã hộp: {mã bánh con}} được vào công thức của hộp (v1073, ngoại lệ duy nhất của QT-32).
 
 	MỘT nguồn: Định mức trên màn Kiểm bánh theo mùa, mọi mùa đã khai hộp đó. Món không phải
-	hộp thì không có khoá, luật lõi giữ nguyên."""
+	hộp thì không có khoá, luật lõi giữ nguyên. Định mức nhận mã bất kỳ, nên ở đây chỉ lấy mã
+	thành phẩm: công cụ, dịch vụ lỡ khai vào Định mức vẫn bị QT-32 chặn (Codex PR 1053)."""
+	from vagabond.kho_san_xuat import TIEN_TO_THANH_PHAM
+
 	cac_ma = sorted({str(m).strip() for m in cac_ma or () if m and str(m).strip()})
 	ra = {}
 	if not cac_ma:
 		return ra
 	for d in frappe.get_all("Vagabond Mua Vu Dinh Muc", filters={"ma_hop": ["in", cac_ma],
 			"parenttype": "Vagabond Mua Vu"}, fields=["ma_hop", "ma_banh"], limit_page_length=0):
-		if d.get("ma_banh") and d.get("ma_banh") != d.get("ma_hop"):
-			ra.setdefault(d.get("ma_hop"), set()).add(d.get("ma_banh"))
+		ma = str(d.get("ma_banh") or "")
+		if ma.upper().startswith(TIEN_TO_THANH_PHAM) and ma != d.get("ma_hop"):
+			ra.setdefault(d.get("ma_hop"), set()).add(ma)
 	return ra
 
 

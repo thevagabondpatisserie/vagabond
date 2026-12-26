@@ -24,6 +24,12 @@ const mo=(ma,dong,sl)=>{box.ctE={bom:'',ma,ten:'Hộp Thử',so_luong:sl,dvt:'H�
  // Món thường mở ngay sau hộp: không được hiện nút của hộp trước, kể cả lúc đang đọc.
  let xong;cho=new Promise(r=>xong=r);tra=[];mo('MON',[],1);
  assert(!document.getElementById('ctHop'));xong();cho=null;await cho1();assert(!document.getElementById('ctHop'));
+ // Mở lại đúng hộp sau khi Định mức đổi 2 thành 4, mạng chậm: chưa có nút, rồi điền theo số mới; lượt cũ về muộn thì bỏ.
+ let cu1;cho=new Promise(r=>cu1=r);tra=[{ma:'B1',ten:'Bánh Một',sl:2,dvt:'Cái'}];
+ mo('HOP',[],10);assert(!document.getElementById('ctHop'),'chưa đọc xong thì không có nút');
+ const cham=cho;cho=null;tra=[{ma:'B1',ten:'Bánh Một',sl:4,dvt:'Cái'}];mo('HOP',[],10);await cho1();
+ tra=[{ma:'B1',ten:'Bánh Một',sl:2,dvt:'Cái'}];cu1();await cham;await cho1();
+ document.getElementById('ctHop').onclick();assert.strictEqual(box.ctE.dong[0].sl,40);
  hong=true;mo('HOP3',[],1);await cho1();
  assert(!document.getElementById('ctHop'));assert(document.getElementById('ctThem'),'đọc hỏng màn vẫn dùng được');
  console.log('PASS');
