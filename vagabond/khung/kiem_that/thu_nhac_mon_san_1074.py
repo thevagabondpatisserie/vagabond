@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Bench v1074: nhắc món hết trên Grab, ShopeeFood, chạy THẬT trên MariaDB. Mã hàng, hoá đơn đều giả và riêng của ca; hoá đơn
-ghi thẳng dòng nháp bằng db_insert nên không ghi sổ, không chạm kho. Không gọi quet(), không bắn chuông."""
+ghi thẳng dòng nháp bằng db_insert nên không ghi sổ, không chạm kho. Truy vấn chỉ hỏi hoá đơn của ca, phiếu Kiểm bánh của ca. Không gọi quet(), không bắn chuông."""
 from unittest.mock import patch
 
 import frappe
@@ -28,18 +28,15 @@ def _hoa_don(nguon, quay, ma, lui=1, **o):
 	r.name = frappe.generate_hash(length=10)
 	r.db_insert()
 	_DA_TAO.append((r.doctype, r.name))
+	return d.name
 
 
 @ca("1074 món trên sàn: suy từ hoá đơn thật theo từng sàn, từng điểm; tên nguồn cũ vẫn tính; bill huỷ, quá 60 ngày, kênh khác thì không")
 def _suy_mon():
 	a, b, c, huy, cu, khac = [_mon() for _ in range(6)]
-	_hoa_don("GrabFood", "TCV", a)
-	_hoa_don("Grab", "", b)
-	_hoa_don("ShopeeFood", "", c)
-	_hoa_don("GrabFood", "TCV", huy, vgb_huy=1)
-	_hoa_don("GrabFood", "TCV", cu, lui=g.SO_NGAY + 1)
-	_hoa_don("BeFood", "", khac)
-	co = {(k, d, m) for k, ds in g._doc_mon_san().items() for d, x in ds.items() for m in x if m in (a, b, c, huy, cu, khac)}
+	hd = [_hoa_don("GrabFood", "TCV", a), _hoa_don("Grab", "", b), _hoa_don("ShopeeFood", "", c), _hoa_don("GrabFood", "TCV", huy, vgb_huy=1),
+		_hoa_don("GrabFood", "TCV", cu, lui=g.SO_NGAY + 1), _hoa_don("BeFood", "", khac)]
+	co = {(k, d, m) for k, ds in g._doc_mon_san(hd).items() for d, x in ds.items() for m in x}
 	la("đúng sàn, đúng điểm", co, {("grab", "TCV", a), ("grab", "SALES", b), ("shopee", "SALES", c)})
 
 
@@ -75,8 +72,14 @@ def _danh_dau():
 		dung("mở món chưa từng tắt không tạo dòng", g.danh_dau("KTB", "grab", [ma], 0) and not frappe.db.exists(g.DT, {"diem": "KTB", "ma_hang": ma}))
 
 
-@ca("1074 số còn của Sales Online đọc được từ bảng Kiểm bánh thật")
+@ca("1074 số còn của Sales Online đúng cột Bán được của phiếu Kiểm bánh, chỉ đọc phiếu của ngày hỏi")
 def _doc_so():
-	d = {"ma": "SALES", "quay": "", "ten_ngan": "Sales Online"}
-	dung("trả về bảng mã và số nguyên", all(isinstance(v, int) for v in g._con(d, nowdate()).values()))
-	la("ngày không có phiếu", g._con(d, "2000-01-01"), {})
+	d, ngay = {"ma": "SALES", "quay": "", "ten_ngan": "Sales Online"}, "2099-11-04"
+	a, b = _mon(), _mon()
+	la("ngày xa của ca còn trống", g._con(d, ngay), {})
+	p = frappe.get_doc({"doctype": "Kiem Banh Ngay", "ngay": ngay, "dong": [
+		{"ma_hang": a, "ten_banh": "Bánh kiểm 1074 A", "ton_d1": 3, "huy": 1},
+		{"ma_hang": b, "ten_banh": "Bánh kiểm 1074 B", "ton_d1": 1, "huy": 1}]}).insert(ignore_permissions=True)
+	_DA_TAO.append((p.doctype, p.name))
+	la("đúng số từng mã", g._con(d, ngay), {a: 2, b: 0})
+	la("ngày khác không dính", g._con(d, "2099-11-05"), {})

@@ -107,8 +107,8 @@ def _con(d, ngay):
 		where p.ngay = %s""", getdate(ngay), as_dict=True)}
 
 
-def _doc_mon_san():
-	"""{mã sàn: {mã điểm: [mã hàng]}} đã bán qua từng sàn trong SO_NGAY ngày."""
+def _doc_mon_san(chi=None):
+	"""{mã sàn: {mã điểm: [mã hàng]}} đã bán qua từng sàn trong SO_NGAY ngày. chi: chỉ xét các hoá đơn này (ca kiểm trên bench)."""
 	from vagabond import diem_ban
 	from vagabond.ban_hang import NGUON_CU
 
@@ -117,9 +117,10 @@ def _doc_mon_san():
 	ra = {}
 	for nguon, quay, ma in frappe.db.sql("""select distinct si.custom_nguon, ifnull(si.vgb_quay, ''), sii.item_code
 		from `tabSales Invoice` si join `tabSales Invoice Item` sii on sii.parent = si.name
-		where si.docstatus < 2 and ifnull(si.vgb_huy, 0) = 0 and si.custom_nguon in %(nguon)s and si.posting_date >= %(tu)s""",
-			{"nguon": tuple(cua), "tu": add_days(nowdate(), -SO_NGAY)}):
-		if ma:
+		where si.docstatus < 2 and ifnull(si.vgb_huy, 0) = 0 and si.custom_nguon in %(nguon)s and si.posting_date >= %(tu)s
+			""" + ("" if chi is None else " and si.name in %(chi)s"),
+			{"nguon": tuple(cua), "chi": tuple(chi or ("",)), "tu": add_days(nowdate(), -SO_NGAY)}):
+		if ma and nguon in cua:  # MariaDB so chữ không phân biệt hoa thường
 			ra.setdefault(cua[nguon], {}).setdefault(diem_ban.ma_theo_quay(quay), []).append(ma)
 	return ra
 
