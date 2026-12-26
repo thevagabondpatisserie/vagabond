@@ -25,8 +25,8 @@ import unicodedata
 
 from vagabond import pancake_tin_thuan as P
 
-KENH = ("facebook", "instagram", "tiktok", "zalo", "whatsapp")
-TEN_KENH = {"facebook": "Facebook", "instagram": "Instagram", "tiktok": "TikTok", "zalo": "Zalo", "whatsapp": "WhatsApp"}
+KENH = ("facebook", "instagram", "tiktok", "zalo", "zalo_cn", "whatsapp")
+TEN_KENH = {"facebook": "Facebook", "instagram": "Instagram", "tiktok": "TikTok", "zalo": "Zalo", "zalo_cn": "Zalo cá nhân", "whatsapp": "WhatsApp"}
 
 # Cửa sổ được nhắn tính từ tin cuối của KHÁCH (giờ).
 # - Messenger, Instagram: 24 giờ (chuẩn của Meta). Ngoài 24 giờ phải có thẻ
@@ -35,8 +35,9 @@ TEN_KENH = {"facebook": "Facebook", "instagram": "Instagram", "tiktok": "TikTok"
 # - TikTok: 48 giờ, tối đa 10 tin liền nhau khi khách chưa trả lời (v979, qua Pancake).
 # - Zalo OA: tin tư vấn gửi được trong 7 ngày sau tương tác của khách, trong
 #   48 giờ đầu không tính phí (bảng giá gói Tăng trưởng).
-CUA_SO_GIO = {"facebook": 24, "instagram": 24, "tiktok": 48, "whatsapp": 24, "zalo": 168}
-MIEN_PHI_GIO = {"facebook": 24, "instagram": 24, "tiktok": 48, "whatsapp": 24, "zalo": 48}
+# - Zalo cá nhân: Zalo không đặt hạn; 30 ngày để khách cũ không nằm mãi ở Chưa trả lời (v1066).
+CUA_SO_GIO = {"facebook": 24, "instagram": 24, "tiktok": 48, "whatsapp": 24, "zalo": 168, "zalo_cn": 720}
+MIEN_PHI_GIO = {"facebook": 24, "instagram": 24, "tiktok": 48, "whatsapp": 24, "zalo": 48, "zalo_cn": 720}
 
 GIAI_DOAN = ("Mới hỏi", "Tư vấn", "Lên đơn", "Thanh toán", "Đã nhận")
 GIAI_THICH_GIAI_DOAN = {
@@ -1371,11 +1372,11 @@ def ket_qua_dang_ky_trang(j):
 # lời khách, mục Kết nối kênh, thay cho trang Desk (anh không mở được Desk).
 # v965: ô ngày của mục Kết nối kênh.
 O_KET_NOI_NGAY = ("bo_pancake_tu",)
-O_KET_NOI_BAT = ("bat", "bo_pancake", "pancake_doc_cu", "len_don_erp", "don_ve_erp", "sua_don_pancake", "fb_nhan", "fb_gui", "ig_nhan", "ig_gui", "tt_nhan", "tt_gui", "zl_nhan", "zl_gui", "wa_nhan", "wa_gui")
-O_KET_NOI_KHOA = ("meta_verify_token", "meta_app_secret", "pc_fb_ma", "pc_ig_ma", "pc_tt_ma")
+O_KET_NOI_BAT = ("bat", "bo_pancake", "pancake_doc_cu", "len_don_erp", "don_ve_erp", "sua_don_pancake", "fb_nhan", "fb_gui", "ig_nhan", "ig_gui", "tt_nhan", "tt_gui", "zl_nhan", "zl_gui", "zcn_nhan", "zcn_gui", "wa_nhan", "wa_gui")
+O_KET_NOI_KHOA = ("meta_verify_token", "meta_app_secret", "pc_fb_ma", "pc_ig_ma", "pc_tt_ma", "pc_zcn_ma")
 TEN_KHOA = {"meta_verify_token": "Verify token Messenger", "meta_app_secret": "App Secret của ứng dụng Meta",
 	"pc_fb_ma": "Mã truy cập trang Facebook trên Pancake", "pc_ig_ma": "Mã truy cập trang Instagram trên Pancake",
-	"pc_tt_ma": "Mã truy cập trang TikTok trên Pancake"}
+	"pc_tt_ma": "Mã truy cập trang TikTok trên Pancake", "pc_zcn_ma": "Mã truy cập trang Zalo cá nhân trên Pancake"}
 # Mã truy cập trang của Pancake là chuỗi JWT, dài hơn khoá Meta.
 TRAN_KHOA = {o: 2000 for o in P.O_MA}
 

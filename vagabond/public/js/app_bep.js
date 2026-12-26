@@ -31564,7 +31564,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1066';
+var APPVER = '1067';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -79126,7 +79126,7 @@ function hnGiaTri(r) { return r.gia_tri_uoc_tinh == null ? 'Chưa ước tính �
 /* THUẦN: giờ phút ngày tháng từ 'YYYY-MM-DD HH:MM:SS'. */
 function hnLuc(s) { var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/); return m ? m[4] + ':' + m[5] + ' ' + m[3] + '/' + m[2] : ''; }
 /* THUẦN: tên kênh viết hoa như trên app (mã kênh lưu chữ thường). */
-var HN_KENH = { zalo: 'Zalo', facebook: 'Facebook', instagram: 'Instagram', whatsapp: 'WhatsApp' };
+var HN_KENH = { zalo: 'Zalo', zalo_cn: 'Zalo cá nhân', facebook: 'Facebook', instagram: 'Instagram', whatsapp: 'WhatsApp' };
 function hnNguon(r) { return r.nguon + (r.kenh ? ' ' + (HN_KENH[r.kenh] || r.kenh) : ''); }
 /* THUẦN: đếm theo chữ từ máy chủ [{t, so}]. */
 function hnSo(ds, t) { var x = (ds || []).filter(function (y) { return y.t === t; })[0]; return x ? x.so : 0; }
@@ -109397,19 +109397,20 @@ async function dxmHuy() {
    Số đếm, tổng tiền, trạng thái đều do máy chủ tính; màn chỉ hiện. */
 
 var HTK_M = 'vagabond.hop_thu_khach.', HTK_D = 'vagabond.hop_thu_don.', HTK_T = 'vagabond.hop_thu_tro_ly.', HTK_D_SUA = 'vagabond.sua_don.';
-var HTK_TEN_KENH = { facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok', zalo: 'Zalo', whatsapp: 'WhatsApp' };
+var HTK_TEN_KENH = { facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok', zalo: 'Zalo', zalo_cn: 'Zalo cá nhân', whatsapp: 'WhatsApp' };
 var HTK_LOGO = {
   facebook: '/assets/vagabond/images/kenh-mxh/facebook.svg',
   instagram: '/assets/vagabond/images/kenh-mxh/instagram.svg',
   tiktok: '/assets/vagabond/images/kenh-mxh/tiktok.svg',
   zalo: '/assets/vagabond/web_order/logo-kenh/zalo.png',
+  zalo_cn: '/assets/vagabond/images/kenh-mxh/zalo-ca-nhan.png',
   whatsapp: '/assets/vagabond/images/kenh-mxh/whatsapp.svg'
 };
 /* Bộ lọc danh sách, giữ khi quay lại màn. */
 var HTK_LOC = { tt: '', kenh: '', so_ngay: 1, tim: '', giai_doan: '', loai: '' };
 var HTK_GD = { kenh: '', so_ngay: 7 };
 /* Giờ kênh cho nhắn tính từ tin cuối của khách (cùng số với CUA_SO_GIO của máy chủ). */
-var HTK_GIO_NHAN = { tiktok: '48 giờ', zalo: '7 ngày' };
+var HTK_GIO_NHAN = { tiktok: '48 giờ', zalo: '7 ngày', zalo_cn: '30 ngày' };
 var HTK_MAY = 1100;
 
 function htkIc(ten, co) { return typeof uiBSvg === 'function' ? uiBSvg(ten, co || 18) : ''; }
@@ -109870,7 +109871,7 @@ function htkVeDs(el, d, o) {
     if (d.con_nua) html += '<button class="btn gh" data-them style="margin:4px 0 12px">Xem thêm hội thoại cũ hơn</button>';
   } else {
     html += '<div class="card"><div class="hk-tb">' + (d.bat ? 'Không có hội thoại nào khớp bộ lọc. Thử chip Mọi lúc hoặc Mọi kênh.' :
-      'Chưa có hội thoại nào. Khi Chat tư vấn khách bật, tin khách nhắn Trang Facebook, Instagram, TikTok, Zalo OA, WhatsApp sẽ hiện ở đây.') + '</div></div>';
+      'Chưa có hội thoại nào. Khi Chat tư vấn khách bật, tin khách nhắn Trang Facebook, Instagram, TikTok, Zalo OA, Zalo của tiệm, WhatsApp sẽ hiện ở đây.') + '</div></div>';
   }
   vgbVeGiuO(el, html);
   function lai() { el.hkDs = []; htkNapDs(el, { con: o.con, chon: o.chon, dangChon: o.dangChon }); }
@@ -110909,6 +110910,7 @@ function htkXemTruocMon(el, ht, o, mo) {
   htkCauKemTheoSo(st, htkCauKemMon(el, n));
   var ghi = kenh === 'zalo' ? 'Zalo nhận mỗi món một tin ảnh kèm tên, giá, mô tả, rồi một tin có nút xem trên web và nút Đặt qua tin nhắn.' :
     kenh === 'whatsapp' ? 'WhatsApp nhận mỗi món một tin ảnh có nút Đặt qua tin nhắn; link xem và đặt trên web nằm trong tin.' :
+    kenh === 'zalo_cn' ? 'Zalo cá nhân nhận mỗi món một tin chữ: tên, giá, mô tả và link đặt trên web.' :
     'Khách thấy ' + n + ' thẻ nằm ngang, vuốt để xem từng món.';
   var s = htkSheet('Xem trước: khách thấy trên ' + (HTK_TEN_KENH[kenh] || 'kênh của khách'), '<div class="hk-gmn">Câu gửi kèm (sửa được)</div>' +
     '<div class="hk-gmk"><textarea aria-label="Câu gửi kèm">' + h(st.chu) + '</textarea></div>' +
@@ -111118,6 +111120,8 @@ function htkViecKhac(el, ht, o) {
     { label: 'Thông tin khách', phu: 'Hạng, điểm, lịch sử mua, nối hồ sơ khách', value: 'khach' },
     { label: 'Cất hội thoại', phu: 'Ẩn khỏi danh sách. Khách nhắn lại thì tự hiện lại', value: 'cat' }
   ];
+  /* v1066: Zalo tiệm còn có người nhà, nhà cung cấp nhắn. */
+  if (x.kenh === 'zalo_cn') ds.push({ label: 'Không phải khách', phu: 'Ẩn hẳn, từ giờ không đưa tin của người này vào app', value: 'kpk' });
   sheet('Việc khác', ds, null, async function (it) {
     try {
       if (it.value === 'hua') {
@@ -111135,6 +111139,13 @@ function htkViecKhac(el, ht, o) {
       if (it.value === 'xung') return htkChonXung(el, ht, o);
       if (it.value === 'dg') return htkMoiDanhGia(el, ht, o);
       if (it.value === 'khach') return o.khach(0);
+      if (it.value === 'kpk') {
+        if (!(await confirmSheet('Không phải khách', 'Hội thoại ẩn khỏi danh sách và tin mới của người này không vào app nữa. Vẫn nhắn bình thường trên Zalo. Bấm nhầm thì nhận lại ở Cài đặt trợ lý trả lời khách, mục Kết nối kênh.', 'Không phải khách'))) return;
+        await api(HTK_M + 'khong_phai_khach', { ht: ht, bat: 1 });
+        toast('Đã ẩn, không nhận tin của người này nữa.');
+        if (!htkRong()) back(); else scrHopThu();
+        return;
+      }
       if (it.value === 'cat') {
         if (!(await confirmSheet('Cất hội thoại', 'Hội thoại ẩn khỏi danh sách. Khách nhắn tin mới thì tự hiện lại.', 'Cất hội thoại'))) return;
         await api(HTK_M + 'luu_tru', { ht: ht, bat: 1 });
@@ -112742,10 +112753,12 @@ function htkPcHtml(kn, sua, dang) {
       }).join('') + '</div>';
     if (p.nguon !== 'Pancake') return html;
     var tr = nhap[p.o_trang] !== undefined ? nhap[p.o_trang] : p.trang;
-    html += '<div class="hk-o"><label>Mã trang trên Pancake</label><input inputmode="text" autocomplete="off" data-kntrang="' + p.o_trang + '" value="' + h(tr || '') + '"' + (khoaLai ? ' disabled' : '') + ' placeholder="' + ({ instagram: 'igo_ và dãy số', tiktok: 'ttm_ và dãy chữ số' }[p.kenh] || 'Dãy số của trang') + '"></div>';
+    html += '<div class="hk-o"><label>Mã trang trên Pancake</label><input inputmode="text" autocomplete="off" data-kntrang="' + p.o_trang + '" value="' + h(tr || '') + '"' + (khoaLai ? ' disabled' : '') + ' placeholder="' + ({ instagram: 'igo_ và dãy số', tiktok: 'ttm_ và dãy chữ số', zalo_cn: 'pzl_ và dãy số' }[p.kenh] || 'Dãy số của trang') + '"></div>';
     html += '<div class="hk-o"><label>Mã truy cập trang ' + htkTt(p.co_ma ? 'xa' : 'xm', p.co_ma ? 'Đã khai' : 'Chưa khai') + '</label>' +
       (sua ? '<input type="password" autocomplete="new-password" data-knkhoa="' + p.o_ma + '"' + (dang ? ' disabled' : '') + ' value="' + h(nhap[p.o_ma] || '') + '" placeholder="' + (p.co_ma ? 'Đã khai. Dán mã mới để đổi' : 'Dán mã rồi bấm Lưu kết nối') + '">' : '') +
       '<div class="hk-nh" style="padding:4px 0 0">Lấy ở Pancake: mở trang, Cài đặt trang, Công cụ, ô Public API access token, bấm Tạo Token rồi Sao chép. Mỗi trang một mã. Cần quyền quản trị trang.</div></div>' + htkPcTt(p);
+    if (p.kenh === 'zalo_cn') html += '<div class="hk-nh" style="padding:4px 16px 8px">Chỉ nhận tin nhắn riêng của từng người. Nhóm chat và nhân viên của tiệm không đưa vào app. Người không mua bánh thì bấm Việc khác, Không phải khách.</div>' +
+      '<div class="hk-o"><button class="btn gh" data-kpkds style="width:100%">Xem người không phải khách</button></div>';
     if (sua) html += '<div class="hk-o"><button class="btn gh" data-pcthu="' + p.kenh + '" style="width:100%"' + (dang ? ' disabled' : '') + '>Thử kết nối Pancake</button></div>';
     return html;
   }).join('');
@@ -112840,8 +112853,23 @@ function htkKnDoi(el, kn) {
   return !!kn.doi || HTK_KN_KHOA.some(function (x) { return !!(kn.nhap[x.o] || '').trim(); }) ||
     (kn.pancake || []).some(function (p) { var tr = kn.nhap[p.o_trang]; return !!(kn.nhap[p.o_ma] || '').trim() || (tr !== undefined && tr.trim() !== (p.trang || '')); });
 }
+/* v1066: người đã bấm Không phải khách (Zalo cá nhân), chọn một người để nhận tin lại. */
+async function htkKhongPhaiKhach() {
+  try {
+    var ds = await api(HTK_M + 'ds_khong_phai_khach', {});
+    if (!ds.length) return toast('Chưa có ai được đánh dấu Không phải khách.');
+    sheet('Người không phải khách', ds.map(function (x) { return { label: x.ten || 'Chưa rõ tên', phu: 'Bấm để nhận tin lại. Đánh dấu ' + htkGio(x.luc), value: x.ht }; }), null, async function (it) {
+      try {
+        await api(HTK_M + 'khong_phai_khach', { ht: it.value, bat: 0 });
+        toast('Đã nhận lại. Người này nhắn tiếp thì tin vào app, kèm các tin vừa lỡ.');
+      } catch (e) { toast(htkLoi(e), 5000); }
+    }, ds.length > 8 ? 'tim' : '');
+  } catch (e) { toast(htkLoi(e), 5000); }
+}
 function htkKetNoiGan(el, c) {
   var kn = c.ket_noi;
+  var kpk = el.querySelector('[data-kpkds]');
+  if (kpk) kpk.onclick = htkKhongPhaiKhach;
   if (!kn || !kn.sua) return;
   el.querySelectorAll('[data-kn]').forEach(function (b) {
     b.onclick = function () {
@@ -112930,7 +112958,7 @@ function htkTinTdHtml(c, sua) {
       '<div class="xem">' + h(x.chu) + '</div>' +
       (sua ? '<button class="hk-nb" data-tdsua="' + h(x.ma) + '">' + htkIc('pencil', 16) + 'Sửa chữ</button>' : '') + '</div>';
   }).join('') + '<div class="hk-nh" style="padding-top:8px">[anh/chị] máy tự điền theo khách: chip Gọi khách trên hội thoại, hồ sơ khách, cách khách tự xưng; không rõ thì ghi "quý khách". ' +
-    'Facebook, Instagram, WhatsApp chỉ gửi được trong 24 giờ từ tin cuối của khách, TikTok 48 giờ, Zalo 7 ngày; quá giờ hệ thống ghi một dòng nội bộ vào hội thoại để Sales gọi khách.</div></div>';
+    'Facebook, Instagram, WhatsApp chỉ gửi được trong 24 giờ từ tin cuối của khách, TikTok 48 giờ, Zalo OA 7 ngày, Zalo cá nhân 30 ngày; quá giờ hệ thống ghi một dòng nội bộ vào hội thoại để Sales gọi khách.</div></div>';
 }
 
 function htkTinTdGan(el, c) {

@@ -25,6 +25,8 @@ KHOA_TT = "vgb_pancake_tin_tt:"
 KHOA_XONG = "vgb_pancake_tin_ht:"
 KHOA_BU = "vgb_pancake_tin_bu:"
 CHO_MAN = 15
+# Zalo cá nhân: người mới nhắn lần đầu thì đọc lùi thêm câu tiệm đã nhắn họ trước đó.
+LUI_KHACH_MOI = 7 * 86400
 # Một lượt quét tối đa chừng này giây; mốc đứng yên, lượt sau làm tiếp các hội thoại chưa xong.
 TRAN_GIAY = 45
 # Lật danh sách, lật tin tới hết. Chỉ dừng vì hết giờ, và khi đó báo lỗi chứ không coi là đã đọc đủ.
@@ -142,8 +144,23 @@ def _tin_cua(trang, tok, ma, tu):
 
 def _ghi_hoi_thoai(H, kenh, trang, tok, h, doc_tu, tu):
 	"""Đọc và ghi tin của một hội thoại. Trả số tin mới."""
+	lan_dau = False
+	if kenh == "zalo_cn":
+		cu = frappe.db.get_value(H.DT_HT, {"khoa": H.t.khoa_hoi_thoai(kenh, P.ma_kenh(trang), P.ma_khach(h, trang))}, ["name", "khong_nhan", "khach_nhan_cuoi"], as_dict=True)
+		if (cu and cint(cu.khong_nhan)) or _la_nhan_vien(P.so_zalo(h)):
+			return 0
+		lan_dau = not cu
+		if lan_dau:
+			doc_tu = max(tu, min(doc_tu, int(time.time()) - LUI_KHACH_MOI))
+		elif cu.khach_nhan_cuoi:
+			# Bấm nhầm Không phải khách rồi nhận lại: mốc quét chung đã trôi qua lúc bị bỏ, nên đọc lùi tới tin cuối đã ghi.
+			# Trừ theo giờ hệ thống, không đổi thẳng ra giây (máy chủ và hệ thống có thể khác múi giờ).
+			doc_tu = max(tu, min(doc_tu, int(time.time() - (now_datetime() - cu.khach_nhan_cuoi).total_seconds())))
 	tin_pc, dau = _tin_cua(trang, tok, h["id"], doc_tu)
 	ds = P.doc_tin(kenh, trang, h, tin_pc, tu)
+	if lan_dau and not any(x["chieu"] == "Vào" for x in ds):
+		# Zalo tiệm nhắn đi mà chưa ai nhắn lại (gửi cho mình, Cloud của tôi): chưa phải khách hỏi.
+		return 0
 	n = sum(1 for tin in ds if H.ghi_tin(tin, "Pancake"))
 	if ds:
 		ten = frappe.db.get_value(H.DT_HT, {"khoa": H.t.khoa_hoi_thoai(kenh, ds[0]["ma_kenh"], ds[0]["ma_khach"])})
@@ -153,6 +170,14 @@ def _ghi_hoi_thoai(H, kenh, trang, tok, h, doc_tu, tu):
 	return n
 
 
+def _la_nhan_vien(so):
+	"""Zalo tiệm còn dùng nhắn việc nội bộ: người nhắn trùng số nhân viên đang làm thì không đưa vào chat khách."""
+	from vagabond.lib import sdt_so
+
+	s9 = sdt_so(so)
+	return bool(s9) and s9 in {sdt_so(x) for x in frappe.get_all("Employee", filters={"status": "Active", "cell_number": ["is", "set"]}, pluck="cell_number")}
+
+
 O_HO_SO = {"ten": "ten_kenh_khach", "anh": "anh_dai_dien", "gioi_tinh": "gioi_tinh_kenh", "ngay_sinh": "ngay_sinh_kenh"}
 
 
@@ -160,12 +185,14 @@ def _ghi_ho_so(H, ten, hs):
 	"""Ghi phần hồ sơ Pancake có vào hội thoại; phần Pancake không trả thì giữ cái đang có. Hội thoại đã
 	nối hồ sơ khách thì tên hiển thị theo hồ sơ, không đổi. Không ghi sang Khách hàng: giới tính, ngày
 	sinh trên mạng xã hội khách tự khai, Sales hỏi lại rồi mới nhập (ngày sinh kéo theo quà sinh nhật)."""
-	h = frappe.db.get_value(H.DT_HT, ten, ["khach", "ten_hien", "ho_so_luc"] + list(O_HO_SO.values()), as_dict=True, for_update=True)
+	h = frappe.db.get_value(H.DT_HT, ten, ["khach", "sdt", "ten_hien", "ho_so_luc"] + list(O_HO_SO.values()), as_dict=True, for_update=True)
 	if not h:
 		return
 	cap = {o: hs[k] for k, o in O_HO_SO.items() if hs.get(k) and hs[k] != h.get(o)}
 	if hs.get("ten") and not h.khach and h.ten_hien != hs["ten"]:
 		cap["ten_hien"] = hs["ten"]
+	if hs.get("sdt") and not h.khach and not h.get("sdt"):
+		cap["sdt"] = hs["sdt"]
 	if not cap and h.ho_so_luc:
 		return
 	frappe.db.set_value(H.DT_HT, ten, dict(cap, ho_so_luc=now_datetime()), update_modified=False)
@@ -212,7 +239,7 @@ def _bu_ho_so(c, kenh, han):
 
 
 def _ma_ghep(kenh, trang, khach):
-	"""Mã hội thoại Pancake suy từ mã trang và mã khách. TikTok không suy được."""
+	"""Mã hội thoại Pancake suy từ mã trang và mã khách. TikTok, Zalo cá nhân không suy."""
 	return "%s_%s" % (trang, khach) if kenh in ("facebook", "instagram") and khach else ""
 
 
@@ -245,6 +272,8 @@ def _quet_kenh(c, kenh, han):
 			break
 		doi = str(h.get("updated_at") or "")
 		khoa_ht = "%s%s:%s" % (KHOA_XONG, trang, h["id"])
+		if P.bo_hoi_thoai(kenh, h, trang):
+			continue
 		if doi and frappe.cache().get_value(khoa_ht) == doi:
 			continue
 		try:
