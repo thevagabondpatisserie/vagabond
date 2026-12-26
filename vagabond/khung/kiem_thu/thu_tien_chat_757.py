@@ -340,6 +340,7 @@ def _hanh_vi():
 	la("đơn Tạm xổ ra: thêm Sửa đơn", kq.get("tam_xo"), ["Xác nhận đơn", "Sửa đơn"])
 	la("Xác nhận đơn: gọi đúng đơn, nạp lại", kq.get("chot"), {"goi": [["d.xac_nhan_don", {"ma": "DHT-T"}]], "nap_lai": 1})
 	la("Gửi xác nhận bấm lại sau lỗi mạng: cùng một khoá", kq.get("xac_nhan"), {"lan": 2, "mot_khoa": 1})
+	la("tin trước chưa rõ: hỏi Sales rồi mới gửi, khoá mới", kq.get("chua_ro"), {"chac": [0, 1], "khoa_moi": 1})
 	la("chưa có đơn: không vẽ khối rỗng", kq.get("rong"), 1)
 	la("miễn phí giao, giảm giá", kq.get("mien_phi"), {"mien": 1, "giam": 1})
 	la("chip ngày nhận: hôm nay, mai qua năm mới, khác năm, sắp tới, đã qua, đã huỷ, chưa có", kq.get("chip"),

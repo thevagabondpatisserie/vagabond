@@ -3317,6 +3317,7 @@ Từ khoá: xem lại đơn, đơn đã đặt, đơn của khách, gửi xác n
 
 **Lưu ý**
 - Đơn vừa lên thì chờ hai phút mới có nút Gửi xác nhận, vì tin tự động đang trên đường gửi.
+- Máy hỏi "Tin xác nhận trước chưa rõ đã tới khách": xem lại khung chat, khách chưa thấy tin mới bấm [[Gửi lại]].
 - Khách chuyển khoản sai nội dung thì hệ thống không nhận ra. Kế toán xác nhận đã nhận tiền thì đơn cũng thành Đã trả tiền.
 
 ## Chat tư vấn khách: đơn Tạm giữ bánh cho khách

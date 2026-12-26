@@ -111836,7 +111836,17 @@ async function htkGuiXacNhan(x, xong) {
     'Khách nhận tin có món, giờ nhận, địa chỉ, tổng tiền ' + money(x.tong) + ' đ' + (qr ? ' và link thanh toán.' : '.'), 'Gửi xác nhận'))) return;
   busy(true);
   try {
-    var r = await api(HTK_D + 'gui_xac_nhan', { ma: x.name, khoa_gui: 'xn:' + x.name + ':' + (x.hkXn || (x.hkXn = htkKhoa())), ht: (HTK_MO || {}).ht || '', da_xn: x.xac_nhan_luc || '' });
+    var gui = function (chac) {
+      return api(HTK_D + 'gui_xac_nhan', { ma: x.name, khoa_gui: 'xn:' + x.name + ':' + (x.hkXn || (x.hkXn = htkKhoa())), ht: (HTK_MO || {}).ht || '', da_xn: x.xac_nhan_luc || '', chac: chac });
+    };
+    var r = await gui(0);
+    if (r.hoi) {
+      busy(false);
+      if (!(await confirmSheet('Tin xác nhận trước chưa rõ đã tới khách', 'Xem lại khung chat với khách. Khách chưa thấy tin thì bấm Gửi lại; đã thấy thì đóng bảng này.', 'Gửi lại'))) return;
+      busy(true);
+      x.hkXn = htkKhoa();
+      r = await gui(1);
+    }
     toast(r.lap ? 'Khách vừa nhận tin xác nhận rồi, không gửi thêm.' : r.link ? 'Đã gửi xác nhận kèm link thanh toán.' : 'Đã gửi xác nhận đơn cho khách.', 4000);
     if (xong) xong();
   } catch (e) { toast(htkLoi(e), 5000); }

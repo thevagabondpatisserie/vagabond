@@ -36,7 +36,7 @@ dg.ElementGia.prototype.scrollIntoView = function () { cuon.push(this); };
 
 var HOM = '2026-12-20';
 var hen = [];
-var goi = [], tham = [], traLoiApi = {}, hongApi = 0;
+var goi = [], tham = [], traLoiApi = {}, hongApi = 0, chuaRo = 0;
 var cho = [];          /* lời trả gợi ý Goong đang giữ */
 var thieuMay = null;   /* máy chủ trả gì cho xem_tong */
 var napDs = 0;
@@ -82,6 +82,7 @@ var ctx = {
   api: function (ten, a) {
     goi.push(ten); tham.push([ten, a]);
     if (ten === 'd.gui_xac_nhan' && hongApi) return Promise.reject('mất mạng');
+    if (ten === 'd.gui_xac_nhan' && chuaRo) return Promise.resolve(a.chac ? { ok: 1, link: 'x' } : { ok: 0, hoi: 1 });
     if (ten === 'd.xac_nhan_don') return Promise.resolve(traLoiApi);
     if (ten === 'd.mo_tao_don') return Promise.resolve(duLieu());
     if (ten === 'm.thong_tin') return Promise.resolve(thongTin());
@@ -160,6 +161,11 @@ function bangMo() { var ds = tl.body.querySelectorAll('.shb'); return ds.length 
   await kb.querySelector('[data-guixn]').onclick(); await xa(); hongApi = 0;
   await kb.querySelector('[data-guixn]').onclick(); await xa();
   var xn = tham.filter(function (x) { return x[0] === 'd.gui_xac_nhan'; }).map(function (x) { return x[1].khoa_gui; });
+  /* Tin trước chưa rõ tới khách: hỏi Sales, chắc rồi mới gửi bằng khoá mới. */
+  tham.length = 0; chuaRo = 1;
+  await kb.querySelector('[data-guixn]').onclick(); await xa(); chuaRo = 0;
+  var ro = tham.filter(function (x) { return x[0] === 'd.gui_xac_nhan'; }).map(function (x) { return x[1]; });
+  kq.chua_ro = { chac: ro.map(function (a) { return a.chac; }), khoa_moi: ro[0].khoa_gui !== ro[1].khoa_gui ? 1 : 0 };
   kq.xac_nhan = { lan: xn.length, mot_khoa: xn[0] && xn[0] === xn[1] ? 1 : 0 };
 
   /* Chưa có đơn: không vẽ khối rỗng. */
