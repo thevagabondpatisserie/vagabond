@@ -172,6 +172,13 @@ function sw(cacTab) {
       if (s) { s.remove(); await m.chay('qdMoiSauVao()'); bang('hôm nay thôi', !!m.tl.querySelector('.sh'), false); }
     }
   });
+  await ca('v1063 gộp #1034 và #1035: vừa nhắc quyền xong thì lượt Vào ca không mở lại, quá 15 phút mới mời', async function () {
+    const m = await moApp('/cham-cong', '', KQ(), { ua: 'Mozilla/5.0 (Linux; Android 15)', quyen: 'default' }); m.chay('go(scrCc)'); await nghi();
+    const co = () => { const s = m.tl.querySelector('.sh'); if (s) s.remove(); return !!s; };
+    co(); m.chay('QD_LAN = Date.now()'); await m.chay('qdMoiSauVao()'); bang('vừa nhắc', co(), false);
+    m.chay('QD_LAN = Date.now() - QD_GIAN - 1000'); await m.chay('qdMoiSauVao()'); bang('quá nhịp', co(), true);
+    bang('nhịp tính lại', m.chay('Date.now() - QD_LAN < 60000'), true);
+  });
   console.log('Tong: ' + dat + ' dat, ' + hong + ' hong');
   process.exit(hong ? 1 : 0);
 })();
