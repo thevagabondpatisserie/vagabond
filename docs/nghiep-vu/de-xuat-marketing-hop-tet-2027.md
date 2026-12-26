@@ -59,7 +59,7 @@ Dữ kiện lấy từ catalogue tiệm đã phát hành. Kênh khác rút gọn
 > TẶNG KHĂN BANDANA "EAU DE MÙI"\
 > Dành cho 150 đơn đầu tiên
 >
-> Chiếc khăn bandana năm nay được in cùng bộ hoạ tiết với vỏ hộp bánh Tết "Eau de Mùi": những chiếc đầu dê của năm Đinh Mùi nằm xen với quả dứa - loại quả mà người Hoa gọi là "phượng lê" và cũng là phần nhân của chiếc bánh dứa trong hộp. Quý khách có thể dùng khăn để buộc tóc, thắt quai túi hoặc quàng vai đi chơi Tết rồi giữ lại dùng tiếp quanh năm.
+> Chiếc khăn bandana năm nay được in cùng bộ hoạ tiết với vỏ hộp bánh Tết "Eau de Mùi": những chiếc đầu dê của năm Đinh Mùi nằm xen giữa các quả dứa. Quý khách có thể dùng khăn để buộc tóc, thắt quai túi hoặc quàng vai đi chơi Tết rồi giữ lại dùng tiếp quanh năm.
 >
 > 🧣 Khăn dành cho 150 đơn đầu tiên đặt và hoàn tất thanh toán đến hết thứ Ba 29/12/2026, mỗi đơn một khăn.\
 > 📦 Hộp 9 bánh kèm túi: 820.000đ (đã gồm VAT, chưa gồm phí giao).\
@@ -82,9 +82,9 @@ Chỉ đăng khi còn suất khăn; hết suất thì bỏ bài này.
 >
 > Người Hoa có một tên gọi rất đẹp cho quả dứa: "phượng lê", vì chùm lá trên đỉnh quả trông giống đuôi chim phượng. Khi đọc theo tiếng Mân Nam ở Đài Loan thì "phượng lê" nghe gần như "vượng lai" - tức thịnh vượng kéo đến. Nhờ sự trùng âm ấy mà "phượng lê tô", chiếc bánh vuông vỏ bơ nhân dứa của người Đài Loan, trở thành món quà quen thuộc mỗi dịp đầu năm.
 >
-> Dứa trong hộp bánh Tết "Eau de Mùi" là dứa mật trồng ở vùng đồi Lê Dương, Lâm Đồng, có vị ngọt thanh và không chua gắt. Ai từng ăn nhiều dứa tươi hẳn đã biết cảm giác rát lưỡi do bromelain gây ra, một loại enzyme có sẵn trong quả dứa. Khi được nấu chậm nhiều giờ thì enzyme này thôi hoạt động, đồng thời nước trong quả bay dần khiến đường cô lại thành màu vàng óng. Phần nhân sau khi nấu vẫn còn nguyên sợi dứa, nên khi cắn vào vẫn thấy rõ thớ của quả.
+> Dứa trong hộp bánh Tết "Eau de Mùi" là dứa mật trồng ở vùng đồi Lê Dương, Lâm Đồng, có vị ngọt thanh và không chua gắt. Ăn nhiều dứa tươi thường bị rát lưỡi vì trong quả có bromelain (một loại enzyme). Dứa được nấu chậm nhiều giờ thì enzyme này thôi hoạt động, còn nước trong quả bay dần khiến đường cô lại thành màu vàng óng. Phần nhân sau khi nấu vẫn còn nguyên sợi dứa, nên khi cắn vào vẫn thấy rõ thớ của quả.
 >
-> Vị dứa truyền thống này có hai chiếc trong mỗi hộp, bên cạnh hai vị trái cây khác là Xoài Me và Mãng Cầu Dâu Dẻo.
+> Mỗi hộp có hai chiếc bánh Dứa Truyền Thống, đi cùng hai vị trái cây khác là Xoài Me và Mãng Cầu Dâu Dẻo.
 >
 > 📦 Hộp 9 bánh "Eau de Mùi": 820.000đ (đã gồm VAT, chưa gồm phí giao).\
 > 📅 Nhận bánh vào thứ Hai, thứ Tư và thứ Sáu, từ 04/01 đến 01/02/2027. Kính mời quý khách đặt bánh trên website của tiệm.
@@ -108,7 +108,7 @@ Chỉ đăng khi còn suất khăn; hết suất thì bỏ bài này.
 > 🌼 HOA CÚC ĐỎ - KHI BÁNH DỨA GẶP TRỨNG MUỐI\
 > Dứa mật x Lòng đỏ trứng muối
 >
-> Bánh dứa nhân trứng muối được người Đài Loan gọi là "phượng hoàng tô". Đây là một cái tên ghép: chữ "phượng" lấy từ "phượng lê" (quả dứa), còn chữ "hoàng" lấy từ "đản hoàng" (lòng đỏ trứng). Người Việt mình thì quen gặp trứng muối trong bánh trung thu hơn, nên chiếc bánh này có thể xem là bánh dứa của ngày Tết mượn thêm phần nhân của đêm rằm tháng Tám.
+> Bánh dứa nhân trứng muối được người Đài Loan gọi là "phượng hoàng tô". Đây là một cái tên ghép: chữ "phượng" lấy từ "phượng lê" (quả dứa), còn chữ "hoàng" lấy từ "đản hoàng" (lòng đỏ trứng). Với người Việt thì nhân trứng muối gợi nhớ nhiều hơn đến bánh trung thu, lần này được gói cùng dứa trong hộp bánh Tết.
 >
 > Trứng muối dùng trong bánh là trứng vịt vì lòng đỏ to và béo hơn trứng gà. Trong nhiều tuần ngâm nước muối, muối rút dần nước ra khỏi lòng đỏ khiến chất béo tách ra. Nhờ vậy mà khi gặp nhiệt, lòng đỏ trở nên mịn như cát và rịn dầu.
 >
@@ -123,7 +123,7 @@ Chỉ đăng khi còn suất khăn; hết suất thì bỏ bài này.
 >
 > Chiều tất niên, nhiều gia đình Việt vẫn giữ tục đun một nồi nước mùi già để cả nhà tắm gội trước giao thừa với ý nghĩa gột đi bụi bặm của năm cũ. "Mùi già" là cây mùi (người miền Nam gọi là ngò) đã trổ hoa và kết hạt, tức đã qua lứa hái làm rau ăn hằng ngày.
 >
-> Người Pháp cũng có nhiều loại nước thơm được đặt tên bắt đầu bằng "Eau de", chẳng hạn "Eau de Cologne" là nước của thành Cologne. Khi tìm tên cho hộp bánh Tết năm nay, The Vagabond mượn cách gọi ấy để đặt cho nồi nước mùi già của người Việt: "Eau de Mùi".
+> Người Pháp cũng có nhiều loại nước thơm được đặt tên bắt đầu bằng "Eau de", chẳng hạn "Eau de Cologne" là nước của thành Cologne. The Vagabond mượn cách gọi ấy và mùi hương của nồi nước mùi già để đặt tên cho hộp bánh Tết năm nay: "Eau de Mùi".
 >
 > Chữ "Mùi" trong tên hộp còn là chữ Mùi của năm Đinh Mùi. Trong sách "Thuyết Văn Giải Tự", Hứa Thận giảng chữ Mùi bằng một chữ gần âm là "Vị" và cho rằng tháng Mùi là lúc vạn vật có đủ hương vị. Câu "Tuế tại Đinh Mùi - Vạn vật hữu vị" in trong catalogue của tiệm cũng từ đó mà ra, nghĩa là năm Đinh Mùi thì muôn vật đều có vị.
 >
@@ -139,9 +139,9 @@ Chỉ đăng khi còn suất khăn; hết suất thì bỏ bài này.
 >
 > Loại hoa khô vẫn được bán với tên "atiso đỏ" thật ra không có họ hàng gì với atiso. Đó là đài hoa của cây bụp giấm (hibiscus), một loài cây gốc Tây Phi ưa nắng nóng nên về Việt Nam cũng sống khoẻ. Chữ "giấm" trong tên cây đến từ vị chua của đài hoa, thứ mà nhiều nhà mình vẫn ngâm với đường làm siro hoặc phơi khô để hãm trà.
 >
-> Màu đỏ của đài hoa bụp giấm đến từ anthocyanin - loại sắc tố đỏ tươi hơn khi ở trong môi trường chua. Quả raspberry cũng đỏ nhờ anthocyanin và cũng có vị chua thanh, nên khi hai nguyên liệu đi cùng nhau thì chính vị chua của quả giúp màu của hoa giữ được sắc tươi.
+> Màu đỏ của đài hoa bụp giấm đến từ anthocyanin - loại sắc tố đỏ tươi hơn khi ở trong môi trường chua. Quả raspberry cũng đỏ nhờ anthocyanin và cũng có vị chua, nên khi hai nguyên liệu đi cùng nhau thì chính vị chua của quả giúp màu của hoa giữ được sắc tươi.
 >
-> Bánh HOA SAKURA HỒNG dùng phần nhân raspberry và hibiscus ấy, có vị chua thanh và hợp với những ai muốn đổi vị sau các món mứt Tết nhiều đường. Bánh nặng 40g và mang dáng hoa anh đào, mỗi hộp "Eau de Mùi" có một chiếc.
+> Mỗi hộp "Eau de Mùi" có một chiếc HOA SAKURA HỒNG 40g được tạo hình hoa anh đào. Nhân bánh giữ nguyên vị chua của hai nguyên liệu trên, dành cho lúc quý khách muốn đổi vị sau những món mứt Tết nhiều đường.
 >
 > 📦 Hộp 9 bánh "Eau de Mùi": 820.000đ (đã gồm VAT, chưa gồm phí giao).\
 > 📅 Nhận bánh vào thứ Hai, thứ Tư và thứ Sáu đến hết 01/02/2027. Kính mời quý khách đặt bánh trên website của tiệm.
