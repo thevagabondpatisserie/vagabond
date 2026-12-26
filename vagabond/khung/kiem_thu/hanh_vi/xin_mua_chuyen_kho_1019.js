@@ -36,7 +36,7 @@ function moi(o) {
   };
   g.SD = { dk: '' }; g.sdLuuNgay = () => 0; g.sdDaLuu = () => 0;
   vm.createContext(g);
-  vm.runInContext("var KHO_TONG = '" + KT + "';" + ['async function tonKhoTong', 'function monKhoDu', 'function dongChuyen', 'async function hoiChuyenKho', 'async function ghiKem', 'async function saveDraft'].map(lay).join('\n'), g);
+  vm.runInContext("var KHO_TONG = '" + KT + "';" + MA.match(/var MR_CHUP[^\n]*\nfunction mrChup\([^\n]*\n/)[0] + ['async function tonKhoTong', 'function monKhoDu', 'function dongChuyen', 'async function hoiChuyenKho', 'async function ghiKem', 'async function saveDraft'].map(lay).join('\n'), g);
   return g;
 }
 const nhap = (items, x) => Object.assign({ type: 'Purchase', T: { key: 'Purchase' }, set_warehouse: KT, schedule_date: '2026-12-25', bo_phan: 'Bếp giả', items, photos: [] }, x);

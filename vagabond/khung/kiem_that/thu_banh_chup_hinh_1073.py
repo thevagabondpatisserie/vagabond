@@ -15,7 +15,7 @@ import frappe
 from frappe.utils import add_days, flt, nowdate
 
 from vagabond import banh_chup_hinh as c
-from vagabond import bo_phan, xuat_kho, xuat_noi_bo
+from vagabond import bo_phan, in_bep, in_bep_thuan, xuat_kho, xuat_noi_bo
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, cong_ty, dung, la
 from vagabond.khung.kiem_that.thu_hach_toan_kho_542 import _gl, _so, _tk, _tt_bep
@@ -81,6 +81,9 @@ def _tron_luong():
 	with _canh() as o:
 		mr = o.yeu_cau(2, add_days(nowdate(), 1))
 		la("bánh để lại kho bếp", (mr.set_warehouse, mr.items[0].warehouse, mr.vgb_muc_dich), (o.kho, o.kho, c.CHUP_HINH))
+		for p, co in ((mr, True), (o.yeu_cau(1, add_days(nowdate(), 1), chup=False), False)):
+			khoi = in_bep.khoi_bill(frappe._dict(phieu=p.name, bep="Bếp Pastry", loai=in_bep_thuan.MOI))
+			la("bill bếp ghi KHÔNG BÁN đúng phiếu", ("dai", in_bep_thuan.KHONG_BAN) in khoi, co)
 		frappe.db.set_value(c.MR, mr.name, "owner", "Guest", update_modified=False)
 		la("chưa làm thì chưa có phiếu", (o.phieu(mr), c.tinh_trang(mr.name)["soan_duoc"]), ([], 0))
 		o.lam(2, mr)

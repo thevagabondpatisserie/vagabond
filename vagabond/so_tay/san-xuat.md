@@ -242,10 +242,10 @@ Từ khoá: bill bếp, máy in bill, tự in, Xprinter, yêu cầu sản xuất
 |---|---|---|
 | Bếp, quản lý sản xuất | Bill bếp (/bill-bep) | [[In lại]] |
 
-Có Yêu cầu sản xuất là máy in của bếp nhận tự ra bill, gửi từ đâu cũng in.
+Có Yêu cầu sản xuất là máy in của bếp nhận tự ra bill.
 
 **Các bước**
-1. Nghe kêu thì lấy bill. Đơn cần hôm nay có dải đen GẤP. Bánh chụp hình có dải đen KHÔNG BÁN, để lại bếp cho Marketing.
+1. Nghe kêu thì lấy bill. Cần hôm nay có dải đen GẤP. Dải KHÔNG BÁN là bánh chụp hình.
 2. Đếm món với dòng cuối bill, làm xong món nào tích ô món đó.
 3. Bill có dải đen HUỶ: bỏ bill cũ cùng mã phiếu, không làm.
 4. Bill mất hay mờ: Trang chủ, [[Bill bếp]], bấm [[In lại]] ở đúng dòng.

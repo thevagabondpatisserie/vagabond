@@ -177,8 +177,10 @@ def _cost_center_tung_dong():
 	# phieu thoi thi so cai van vao trung tam chi phi mac dinh, va ca man
 	# nay thanh vo nghia ma khong bao gi.
 	m = _py("xuat_noi_bo.py")
-	than = m.split("def luu(")[1].split("\n@frappe.whitelist()")[0]
-	dung("moi dong mang cost_center", '"cost_center": ma_tt,' in than)
+	# v1073: phieu nhap dung o dung_nhap, luu va banh_chup_hinh cung goi.
+	dung("man luu di qua dung_nhap", "doc = dung_nhap(" in m.split("def luu(")[1].split("\n@frappe.whitelist()")[0])
+	than = m.split("def dung_nhap(")[1].split("\n@frappe.whitelist()")[0]
+	dung("moi dong mang cost_center", "cost_center=ma_tt)" in than)
 	dung("chan bo phan khong co that", 'frappe.db.exists("Cost Center", ma_tt)' in than)
 
 

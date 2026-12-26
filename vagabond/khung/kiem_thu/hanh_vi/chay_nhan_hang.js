@@ -216,6 +216,7 @@ function dungMan(canh) {
     layHam(nen, 'vnSt'),
     layHam(nen, 'shortWh'),
     layHam(kho, 'bepWhFg'),
+    docTep('04-tao-phieu.js').match(/var MR_CHUP[^\n]*\nfunction mrChup\([^\n]*\n/)[0],
     layHam(kho, 'canGiaoBep'),
     layHam(kho, 'canReceive'),
     layHam(kho, 'scrMRView'),
