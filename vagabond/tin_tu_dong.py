@@ -110,9 +110,11 @@ def _tin_khach(hts, so=20, tu=None):
 
 
 def xung_cua(ht):
-	h = frappe.db.get_value(hop_thu.DT_HT, ht, ["xung_ho", "khach"], as_dict=True) or {}
+	h = frappe.db.get_value(hop_thu.DT_HT, ht, ["xung_ho", "khach", "gioi_tinh_kenh", "ma_khach_kenh"], as_dict=True) or {}
+	if hop_thu.P.la_nhom(h.get("ma_khach_kenh")):
+		return "anh/chị"  # v1082: nhóm nhiều người, không đoán một cách gọi
 	gt = frappe.db.get_value("Customer", h.get("khach"), "gender") if h.get("khach") else None
-	return T.xung_ho(h.get("xung_ho"), gt, _tin_khach([ht]))
+	return T.xung_ho(h.get("xung_ho"), gt, _tin_khach([ht]), h.get("gioi_tinh_kenh"))
 
 
 @frappe.whitelist(methods=["POST"])
@@ -126,13 +128,18 @@ def luu_xung_ho(ht=None, xung=None):
 		frappe.throw("Không tìm thấy hội thoại.")
 	frappe.db.set_value(hop_thu.DT_HT, ht, "xung_ho", x, update_modified=False)
 	frappe.db.commit()
-	return {"xung_chon": x, "xung": xung_cua(ht)}
+	from vagabond import hop_thu_don
+
+	return {"xung_chon": x, "xung": xung_cua(ht), "goi": hop_thu_don.goi_y_ten(ht)}
 
 
 def soan(ma, ht, gia_tri, k=None):
 	"""Chữ gửi khách của tin `ma` cho hội thoại `ht` (đã điền ô và xưng hô)."""
 	k = k or cai()
-	return T.dien(k["tin"][ma]["chu"], gia_tri, xung_cua(ht))
+	chu = k["tin"][ma]["chu"]
+	if ma == "xac_nhan" and (gia_tri or {}).get(T.O_LINK_TT):
+		chu = T.kem_link(chu)
+	return T.dien(chu, gia_tri, xung_cua(ht))
 
 
 # ---------------------------------------------------------------- gửi theo sự kiện
@@ -143,16 +150,59 @@ def _ghi_noi_bo(ht, chu, khoa):
 		"nguoi": "Administrator", "trang_thai": "Đã nhận", "khoa_gui": khoa}).insert(ignore_permissions=True)
 
 
-def gui_su_kien(ma, ht, gia_tri, khoa):
+def link_kem(ten_don):
+	"""v1082 (anh Việt 26/12/2026): link thanh toán đi kèm tin Xác nhận đơn, để Sales khỏi bấm Gửi QR.
+	Chưa xin được mã thì trả "": tin vẫn gửi, nút Gửi QR vẫn còn cho Sales."""
+	from vagabond import hop_thu_don
+
+	try:
+		d = frappe.get_doc(DT_DON, ten_don)
+		if d.trang_thai != "Đã lên đơn":
+			return ""
+		return hop_thu_don.link_tra(d, json.loads(d.du_lieu or "{}"))
+	except Exception as e:
+		frappe.db.rollback()
+		frappe.log_error(title="Tin Xác nhận đơn: chưa có link thanh toán", message="%s\n%s" % (e, frappe.get_traceback()))
+		return ""
+
+
+def chu_xac_nhan(d, p, ht, link):
+	"""Chữ tin Xác nhận đơn của một đơn đã lên (nút Gửi xác nhận)."""
+	gt = T.gia_tri_don(p, d.ma_don, d.tong, ten_cua_hang((p or {}).get("cua_hang")))
+	gt[T.O_LINK_TT] = link
+	return soan("xac_nhan", ht, gt)
+
+
+def gui_su_kien(ma, ht, gia_tri, khoa, don=None):
 	"""Việc nền: gửi tin `ma` cho hội thoại `ht`. Trả một chữ ngắn cho ca kiểm:
-	tat, khong_ht, da_co, chan, gui, loi."""
+	tat, khong_ht, nhom, huy, da_co, chan, gui, loi."""
 	c = hop_thu.cd()
 	k = cai(c)
 	if ma not in T.MA or not k["tin"][ma]["bat"]:
 		return "tat"
 	if not ht or not frappe.db.exists(hop_thu.DT_HT, ht):
 		return "khong_ht"
+	if hop_thu.P.la_nhom(frappe.db.get_value(hop_thu.DT_HT, ht, "ma_khach_kenh")):
+		return "nhom"  # v1082: nhóm chat không nhận tin tự động
 	khoa = str(khoa)[:60]
+	if don:
+		from vagabond import hop_thu_don
+
+		# Đơn có thể vừa bị huỷ trong lúc việc nền chờ tới lượt.
+		if hop_thu_don.da_huy(frappe.db.get_value(DT_DON, don, ["huy_luc", "phieu_dat"], as_dict=True) or {}):
+			return "huy"
+	link = ""
+	if don and not frappe.db.exists(hop_thu.DT_TIN, {"hoi_thoai": ht, "khoa_gui": khoa}):
+		# Dựng TRƯỚC khi khoá hội thoại: lượt hỏi mã có thể mất vài giây, không giữ khung chat chờ.
+		link = link_kem(don)
+		gia_tri = dict(gia_tri or {}, **{T.O_LINK_TT: link})
+	if don:
+		# Hàng đợi chậm thì Sales có thể đã bấm Gửi xác nhận: khoá dòng đơn, đọc lại, đã gửi hay đang gửi thì thôi.
+		x = hop_thu_don.giu_luot_xac_nhan(don)
+		if hop_thu_don.da_huy(x):
+			return "huy"
+		if hop_thu_don.da_gui_tay(don, x):
+			return "da_co"
 	# Khoá hội thoại rồi mới đọc khoá gửi: hai lượt việc nền cùng lúc thì lượt sau thấy dòng của lượt trước.
 	frappe.db.sql("select name from `tab%s` where name = %%s for update" % hop_thu.DT_HT, ht)
 	if frappe.db.exists(hop_thu.DT_TIN, {"hoi_thoai": ht, "khoa_gui": khoa}):
@@ -164,7 +214,7 @@ def gui_su_kien(ma, ht, gia_tri, khoa):
 	if chan:
 		_ghi_noi_bo(ht, "Chưa gửi tin %s cho khách: %s" % (ten, chan), khoa)
 		frappe.db.commit()
-		frappe.publish_realtime(hop_thu.SU_KIEN, {"ht": ht})
+		hop_thu.bao_man(ht)
 		return "chan"
 	try:
 		kq = hop_thu.gui_trong_khoa(ht, chu, "Hệ thống", None, khoa)
@@ -173,16 +223,19 @@ def gui_su_kien(ma, ht, gia_tri, khoa):
 		_ghi_noi_bo(ht, "Chưa gửi tin %s cho khách: %s" % (ten, str(e)[:300]), khoa)
 		frappe.db.commit()
 		return "chan"
+	if kq.get("ok") and don:
+		hop_thu_don.ghi_da_xac_nhan(don, ht, link)
+		frappe.db.commit()
 	return "gui" if kq.get("ok") else "loi"
 
 
-def xep(ma, ht, gia_tri, khoa):
+def xep(ma, ht, gia_tri, khoa, **them):
 	"""Xếp việc nền gửi tin, chỉ khi tin đang bật. Không ném lỗi ra thao tác chính."""
 	try:
 		if not ht or not cai()["tin"][ma]["bat"]:
 			return 0
 		frappe.enqueue("vagabond.tin_tu_dong.gui_su_kien", queue="short", enqueue_after_commit=True,
-			job_id="tin_td_" + str(khoa)[:60], deduplicate=True, ma=ma, ht=ht, gia_tri=gia_tri, khoa=str(khoa)[:60])
+			job_id="tin_td_" + str(khoa)[:60], deduplicate=True, ma=ma, ht=ht, gia_tri=gia_tri, khoa=str(khoa)[:60], **them)
 		return 1
 	except Exception:
 		frappe.log_error(title="Tin tự động gửi khách: chưa xếp được %s" % ma, message=frappe.get_traceback())
@@ -193,7 +246,7 @@ def sau_len_don(d, p):
 	"""Tin Xác nhận đơn: gọi trong hop_thu_don._gan_don, trước commit của lượt Lên đơn."""
 	try:
 		gt = T.gia_tri_don(p, d.ma_don, d.tong, ten_cua_hang((p or {}).get("cua_hang")))
-		return xep("xac_nhan", d.hoi_thoai, gt, "td:xn:%s" % d.name)
+		return xep("xac_nhan", d.hoi_thoai, gt, "td:xn:%s" % d.name, don=d.name)
 	except Exception:
 		frappe.log_error(title="Tin tự động gửi khách: Xác nhận đơn", message=frappe.get_traceback())
 		return 0
@@ -215,6 +268,28 @@ def sau_nhan_tien(so_name, ma):
 	except Exception:
 		frappe.log_error(title="Tin tự động gửi khách: Đã nhận tiền", message=frappe.get_traceback())
 		return 0
+
+
+def nhan_tien_don_chat(d, p):
+	"""v1082: tin Đã nhận tiền cho đơn chat nằm ở Pancake hay sổ đơn ERP (không có phiếu đặt), xếp đúng lượt
+	tiền vừa khớp. Khoá theo đơn và số tiền: chạy lại không gửi trùng, đơn sửa tăng tiền trả thêm vẫn báo.
+	Đơn đã qua ngày nhận thì thôi, câu "chuẩn bị bánh đúng hẹn" không còn đúng."""
+	try:
+		if not d.get("hoi_thoai") or str((p or {}).get("ngay") or "")[:10] < str(frappe.utils.nowdate()):
+			return 0
+		gt = T.gia_tri_don(p, d.get("ma_don"), d.get("tong"), ten_cua_hang((p or {}).get("cua_hang")))
+		gt["[Số tiền]"] = T.so_tien(d.get("tong"))
+		return xep("nhan_tien", d.get("hoi_thoai"), gt, "td:nt:%s:%s" % (d.get("name"), int(flt(d.get("tong")))))
+	except Exception:
+		frappe.log_error(title="Tin tự động gửi khách: Đã nhận tiền", message=frappe.get_traceback())
+		return 0
+
+
+def nhan_tien_ma(ma_don):
+	"""Như trên, gọi từ sổ đơn ERP (cua_don._ghi_tien) khi đơn vừa trả đủ."""
+	r = frappe.get_all(DT_DON, filters={"don_pancake": str(ma_don), "trang_thai": "Đã lên đơn"},
+		fields=["name", "hoi_thoai", "du_lieu", "ma_don", "tong"], limit_page_length=1)
+	return nhan_tien_don_chat(r[0], json.loads(r[0].du_lieu or "{}")) if r else 0
 
 
 def don_cua_van_don(vd):

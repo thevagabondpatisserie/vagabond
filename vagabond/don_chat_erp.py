@@ -39,6 +39,7 @@ vagabond/khung/kiem_thu/thu_don_chat_erp_747.py.
 
 import re
 
+from vagabond import link_ngan
 from vagabond import ma_don_chat as _mdc
 
 # v778 mã mới VGB2612D0123 (anh Việt chọn 10/12/2026); đơn cũ CHT... giữ mã và
@@ -441,8 +442,6 @@ def yeu_cau_qr(so_name, sdt, ten_khach):
 	"""Yêu cầu thanh toán (trang QR) cho phần còn phải thu của phiếu đặt, bằng TÀI
 	KHOẢN ẢO SePay theo đơn (Shinhan). Cùng số tiền và tài khoản ảo còn hạn thì
 	dùng lại yêu cầu cũ; số đổi hay hết hạn thì huỷ yêu cầu cũ, xin số mới."""
-	import secrets
-
 	from frappe.utils import add_to_date, get_datetime
 
 	from vagabond import qr_chuyen_khoan
@@ -488,7 +487,7 @@ def yeu_cau_qr(so_name, sdt, ten_khach):
 	han = get_datetime(d["expired_at"]) if d.get("expired_at") else add_to_date(bay_gio, seconds=HAN_VA_GIAY)
 	doc = frappe.new_doc(YC)
 	doc.ma_don = tt["ma"]
-	doc.ma_bam = secrets.token_urlsafe(16)
+	doc.ma_bam = link_ngan.ma_thanh_toan(tt["ma"])
 	doc.sdt = sdt84(sdt) or ""
 	doc.ten_khach = str(ten_khach or "")[:140]
 	doc.so_tien = int(d.get("amount") or con)
@@ -513,8 +512,6 @@ def _yeu_cau_tk_cong_ty(tt, con, cu, sdt, ten_khach, bay_gio):
 	vào tài khoản nhận tiền của nguồn Chat tư vấn khách, nội dung = mã đơn; bộ khớp
 	dò mã trong nội dung sao kê như bánh sỉ, thiết kế riêng. Khách sửa mất mã thì
 	kế toán gán tay ở màn Sao kê chưa có chứng từ."""
-	import secrets
-
 	from vagabond import qr_chuyen_khoan, tai_khoan
 	from vagabond.lib import sdt84
 
@@ -526,7 +523,7 @@ def _yeu_cau_tk_cong_ty(tt, con, cu, sdt, ten_khach, bay_gio):
 	for x in cu:
 		frappe.db.set_value(YC, x.name, "tinh_trang", "Da huy")
 	doc = frappe.new_doc(YC)
-	doc.update({"ma_don": tt["ma"], "ma_bam": secrets.token_urlsafe(16), "sdt": sdt84(sdt) or "",
+	doc.update({"ma_don": tt["ma"], "ma_bam": link_ngan.ma_thanh_toan(tt["ma"]), "sdt": sdt84(sdt) or "",
 		"ten_khach": str(ten_khach or "")[:140], "so_tien": con, "tien_hang": tt["tong"], "phi_giao": 0,
 		"da_tra": tt["da_chuyen"], "noi_dung_ck": tt["ma"], "stk_ao": tk.get("stk") or "", "qr_text": chuoi,
 		"tinh_trang": "Cho thanh toan", "vgb_ngan_hang": tk.get("bank") or "", "vgb_chu_tk": tk.get("ten") or "",

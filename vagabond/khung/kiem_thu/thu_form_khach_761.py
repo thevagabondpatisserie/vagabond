@@ -67,10 +67,10 @@ def _luu():
 			dung(nhan + ": " + str(e), chu in str(e))
 
 
-@ca("v761 mã link: 43 ký tự ngẫu nhiên, máy chủ chỉ giữ mã băm; mã sai dạng không tra")
+@ca("v761 mã link: 8 ký tự ngẫu nhiên (v1082 rút gọn), máy chủ chỉ giữ mã băm; mã sai dạng không tra")
 def _ma():
 	ma, bam = F.tao_ma()
-	la("độ dài", len(ma), 43)
+	la("độ dài", len(ma), 8)
 	dung("dạng hợp lệ", F.ma_hop_le(ma))
 	la("mã băm sha256", bam, F.bam(ma))
 	dung("mã băm không chứa mã", ma not in bam)

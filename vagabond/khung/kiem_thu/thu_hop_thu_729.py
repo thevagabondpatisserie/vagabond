@@ -220,7 +220,7 @@ class LoiTrung(Exception):
 
 class Kho:
 	"""Kho giả trong bộ nhớ cho ba doctype của Chat tư vấn khách. Đủ phép lọc bằng, in,
-	not in, !=, >= mà mã nghiệp vụ dùng."""
+	not in, !=, >=, like đầu chuỗi mà mã nghiệp vụ dùng."""
 
 	def __init__(self, cd=None):
 		self.bang = {"Vagabond Hoi Thoai": {}, "Vagabond Tin Nhan": {}, "Vagabond Don Hop Thu": {}}
@@ -244,6 +244,8 @@ class Kho:
 				if op == "!=" and x == gt:
 					return False
 				if op == ">=" and not (x is not None and x >= gt):
+					return False
+				if op == "like" and not str(x or "").startswith(gt.rstrip("%")):
 					return False
 				if op == "<" and not (x is not None and x < gt):
 					return False
@@ -275,8 +277,8 @@ class Kho:
 		r = self.bang[dtp][ten]
 		r.update(o if isinstance(o, dict) else {o: gt})
 
-	def sql(self, *a, **k):
-		return []
+	def sql(self, cau="", *a, **k):
+		return [(1,)] if "get_lock" in str(cau) else []
 
 	def lam_commit(self, *a, **k):
 		self.commit += 1
@@ -326,7 +328,7 @@ class Ban(Doi):
 
 def _dung_kho(kho, vai=("Sales User",)):
 	db = types.SimpleNamespace(exists=kho.exists, get_value=kho.get_value, set_value=kho.set_value, sql=kho.sql,
-		commit=kho.lam_commit, rollback=lambda *a, **k: None)
+		commit=kho.lam_commit, after_commit=types.SimpleNamespace(add=lambda f: f()), rollback=lambda *a, **k: None)
 	return [
 		um.patch.object(frappe, "db", db, create=True),
 		um.patch.object(frappe, "get_doc", kho.get_doc, create=True),
@@ -875,7 +877,7 @@ def _ket_noi_kenh_man():
 	la("quản trị: có công tắc bật được, ô khoá, nút Lưu kết nối", k.get("quan_tri"), {"cong_tac_mo": 13, "o_khoa": 2, "nut_luu": True})
 	la("không phải quản trị: công tắc khoá, không ô khoá, không nút lưu", k.get("chi_xem"), {"cong_tac_mo": 0, "o_khoa": 0, "nut_luu": False, "bao": True})
 	la("bấm Nhận Instagram: đổi đúng ô, chữ khoá đang gõ còn", k.get("bam_ig"), {"ig_nhan": 1, "ig_gui": 0, "go_con": "khoa-dang-go"})
-	la("Lưu kết nối: gói gửi đi", k.get("goi"), {"bat": 1, "len_don_erp": 0, "sua_don_pancake": 0, "don_ve_erp": 0, "fb_nguon": "Meta", "ig_nguon": "Meta", "bo_pancake": 0, "bo_pancake_tu": "", "pancake_doc_cu": 1, "fb_nhan": 1, "fb_gui": 1, "ig_nhan": 1, "ig_gui": 0, "zl_nhan": 0, "zl_gui": 0, "wa_nhan": 0, "wa_gui": 0, "meta_verify_token": "khoa-dang-go"})
+	la("Lưu kết nối: gói gửi đi chỉ có ô vừa đổi (v1082)", k.get("goi"), {"ig_nhan": 1, "meta_verify_token": "khoa-dang-go"})
 	la("v979 TikTok: không có lựa chọn nguồn, có ô mã trang và khoá; Lưu gửi đúng ô, không gửi ô nguồn trống", k.get("tiktok"),
 		{"nguon": ["fb_nguon", "ig_nguon"], "nguon_goi": [], "trang": "ttm_giaGIA01", "ma": "ma-gia", "nhan": 1, "la": False})
 	la("sau lưu: vẽ theo máy chủ, ô khoá trống, báo đã lưu", k.get("sau_luu"), {"chip": "Đã khai", "o_trong": True, "toast": "Đã lưu kết nối kênh.", "so_tay": "Câu hẹn đang gõ"})

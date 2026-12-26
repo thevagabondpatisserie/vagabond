@@ -147,7 +147,7 @@ def _ghi_tt(ht, nk):
 	chờ duyệt, không soạn hay gửi trễ (trước đây nhiều nhánh dừng im lặng, không ghi gì)."""
 	frappe.db.set_value(hop_thu.DT_HT, ht, "tl_trang_thai", json.dumps(nk, ensure_ascii=False), update_modified=False)
 	frappe.db.commit()
-	frappe.publish_realtime(hop_thu.SU_KIEN, {"ht": ht})
+	hop_thu.bao_man(ht)
 
 
 def _hoi_xung(ht, h, tin_khach):
@@ -172,6 +172,7 @@ def _mon_hop_le(ma_ds):
 def soan(ht, ep=0):
 	"""Việc nền: soạn một câu cho hội thoại đang chờ trả lời. ep=1: Sales bấm Soạn lại."""
 	from vagabond.lib import cfg
+	from vagabond.pancake_tin_thuan import la_nhom
 
 	if frappe.flags.get("vagabond_kiem_that"):
 		return ""
@@ -179,7 +180,7 @@ def soan(ht, ep=0):
 	if not cint(c.get("tro_ly_bat")):
 		return ""
 	h = frappe.db.get_value(hop_thu.DT_HT, ht, "*", as_dict=True)
-	if not h or not (cint(h.cho_tra_loi) or cint(ep)):
+	if not h or not (cint(h.cho_tra_loi) or cint(ep)) or la_nhom(h.get("ma_khach_kenh")):
 		return ""
 	tin = frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": ht, "chieu": ["!=", "Nội bộ"],
 		"trang_thai": ["not in", ["Chờ duyệt", "Đã bỏ", "Lỗi"]]}, fields=["name", "chieu", "noi_dung", "luc"],
@@ -268,7 +269,7 @@ def soan(ht, ep=0):
 	d.insert(ignore_permissions=True)
 	frappe.db.set_value(hop_thu.DT_HT, ht, "co_du_thao", 1, update_modified=False)
 	frappe.db.commit()
-	frappe.publish_realtime(hop_thu.SU_KIEN, {"ht": ht})
+	hop_thu.bao_man(ht)
 	if quyet == "tu_gui":
 		if _tu_gui(ht, tra_loi, "tl:" + d.name, d.name, vao[-1].name):
 			loi = _gui_the_kem(ht, mon, "tl:%s:mon" % d.name, tin_khach=vao[-1].name)

@@ -95,6 +95,11 @@ def _ve_don():
 
 # ------------------------------------------------------------------ chạm Frappe (bản giả)
 
+def _chieu(x, cot):
+	"""Chỉ trả các cột câu đọc xin, như MariaDB (Codex #1062: bản giả trả đủ cột nên không thấy cột bị quên)."""
+	return Doi({k: x.get(k) for k in cot})
+
+
 class _Kho:
 	"""Bảng giả: hội thoại, đơn chat, yêu cầu QR, sao kê. Ghi lại mọi lần ghi."""
 
@@ -121,7 +126,7 @@ class _Kho:
 			ds = [Doi(x) for x in self.don if x["hoi_thoai"] == f.get("hoi_thoai") and x["trang_thai"] == "Đã lên đơn"]
 			if "gui_luc" in f:
 				ds = [x for x in ds if x["gui_luc"] >= f["gui_luc"][1]]
-			return ds
+			return [_chieu(x, fields) for x in ds]
 		if dt == "Vagabond Yeu Cau TT":
 			return [Doi(y) for y in self.yc if y["ma_don"] in f["ma_don"][1] and y["tinh_trang"] != "Da huy"]
 		raise AssertionError("bảng lạ " + dt)
@@ -146,7 +151,8 @@ class _Kho:
 		if "Vagabond Don Hop Thu" in q and "for update" in q:
 			self.don.extend(self.don_khi_khoa)
 			self.don_khi_khoa = []
-			return [Doi(x) for x in self.don if x["hoi_thoai"] == a["ht"] and x["trang_thai"] == "Đã lên đơn"
+			cot = [c.strip() for c in q.split("select", 1)[1].split("from", 1)[0].split(",")]
+			return [_chieu(x, cot) for x in self.don if x["hoi_thoai"] == a["ht"] and x["trang_thai"] == "Đã lên đơn"
 				and x["gui_luc"] >= a["moc"]]
 		if "Vagabond Hoi Thoai" in q and "for update" in q:
 			if self.gd_khi_khoa is not None:
@@ -312,7 +318,7 @@ def _lich():
 	dung("lịch 5 phút", "vagabond.hop_thu_don.quet_tien_chat" in hooks.scheduler_events["cron"]["*/5 * * * *"])
 
 
-@ca("v757 thẻ Tạo đơn và tab Thông tin chạy thật trong node: chip Đã trả tiền, ẩn Gửi lại QR khi đã trả, bấm đơn xem lại đủ thông tin, mục Đơn đã đặt, câu khi chưa có đơn")
+@ca("v757 thẻ Tạo đơn và tab Thông tin chạy thật trong node: chip Đã trả tiền, ẩn Gửi lại QR khi đã trả, đơn của khách ở đầu tab, xổ chi tiết tại chỗ, đơn Tạm, Gửi xác nhận (v1082)")
 def _hanh_vi():
 	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "xem_don_757.js")
 	r = subprocess.run(["node", tep], capture_output=True, text=True, timeout=60)
@@ -321,12 +327,23 @@ def _hanh_vi():
 	except Exception:
 		kq = {"loi": (r.stdout + r.stderr)[-800:]}
 	la("không lỗi", kq.get("loi"), None)
-	la("thẻ Tạo đơn: chip, nút gửi lại QR, chữ đã gửi mã", kq.get("tao_don"),
-		[{"chip": "Đã trả tiền", "nut_qr": 0, "gui_qr_chu": 0}, {"chip": "Chờ khách trả", "nut_qr": 1, "gui_qr_chu": 1}])
-	la("bấm đơn ở thẻ Tạo đơn: bảng xem lại đủ thông tin", kq.get("xem_tao_don"), {"tieu_de": "Đơn 90001", "co": []})
-	la("tab Thông tin: mục Đơn đã đặt", kq.get("thong_tin"),
-		{"so_don": 2, "chip": ["Đã trả tiền", "Chờ khách trả"], "dong2": "Nhận 24/12/2026 · 14h - 16h · Nhận tại quầy"})
-	la("bấm đơn nhận tại quầy: không có dòng địa chỉ", kq.get("xem_thong_tin"), {"tieu_de": "Đơn 90002", "co_quay": 1, "khong_dia_chi": 1})
-	la("chưa có đơn: có câu giải thích", kq.get("rong"), 1)
-	la("dòng phụ khi thiếu ngày", kq.get("nhan_don"), "Chưa có ngày nhận · Nhận tại quầy")
-	la("bảng xem lại: miễn phí giao, giảm giá", kq.get("mien_phi"), {"mien": 1, "giam": 1, "khong_phi_goc": 1})
+	gx = "Gửi xác nhận"
+	la("thẻ Tạo đơn: chip ngày nhận, chip tiền; đã trả thì không có nút QR", kq.get("tao_don"), [
+		{"don": "DHT-A", "chip": ["Nhận 24/12", "Đã trả tiền"], "nut": [gx], "ct": 0},
+		{"don": "DHT-B", "chip": ["Nhận 24/12", "Chờ khách trả"], "nut": [gx], "ct": 0}])
+	la("bấm đơn: xổ chi tiết tại chỗ đủ thông tin", kq.get("xo"), {"thieu": [], "nut": [gx]})
+	la("tab Thông tin: đơn nằm trên phần kênh, ghi chú", kq.get("thong_tin"), {"so_don": 2, "dau": 1})
+	la("mỗi lúc xổ một đơn; nhận tại quầy không có Giao tới", kq.get("mot_don"), {"mo": [0, 1], "co_quay": 1, "khong_giao": 1})
+	la("bấm lần nữa thì thu lại", kq.get("dong_lai"), [0, 0])
+	la("đơn Tạm: chip Tạm, nút Xác nhận đơn, không QR, không Gửi xác nhận", kq.get("tam"),
+		[{"don": "DHT-T", "chip": ["Nhận 24/12", "Tạm"], "nut": ["Xác nhận đơn"], "ct": 0}])
+	la("đơn Tạm xổ ra: thêm Sửa đơn", kq.get("tam_xo"), ["Xác nhận đơn", "Sửa đơn"])
+	la("Xác nhận đơn: gọi đúng đơn, nạp lại", kq.get("chot"), {"goi": [["d.xac_nhan_don", {"ma": "DHT-T"}]], "nap_lai": 1})
+	la("Gửi xác nhận bấm lại sau lỗi mạng: cùng một khoá", kq.get("xac_nhan"), {"lan": 2, "mot_khoa": 1})
+	la("tin trước chưa rõ: hỏi Sales rồi mới gửi, khoá mới", kq.get("chua_ro"), {"chac": [0, 1], "khoa_moi": 1})
+	la("chưa có đơn: không vẽ khối rỗng", kq.get("rong"), 1)
+	la("miễn phí giao, giảm giá", kq.get("mien_phi"), {"mien": 1, "giam": 1})
+	la("chip ngày nhận: hôm nay, mai qua năm mới, khác năm, sắp tới, đã qua, đã huỷ, chưa có", kq.get("chip"),
+		["do|Nhận hôm nay", "va|Nhận mai 01/01", "ai|Nhận 05/01/2027", "ai|Nhận 28/12", "xm|Nhận 25/12", "xm|Nhận 28/12", "xm|Chưa có ngày"])
+	la("xếp: gần ngày nhận trước, đã qua và đã huỷ xuống dưới", kq.get("xep"), ["gan", "xa", "cu", "huy"])
+	la("hơn ba đơn thì gọn, Xem thêm; đơn đang xổ không bị giấu", kq.get("nhieu"), [3, 5, 5])

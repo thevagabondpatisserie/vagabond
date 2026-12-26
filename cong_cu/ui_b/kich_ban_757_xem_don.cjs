@@ -1,4 +1,5 @@
-/* v757 Chat tư vấn khách: chip tiền của đơn đã lên, mục Đơn đã đặt ở tab Thông tin, bảng xem lại đơn.
+/* v757 Chat tư vấn khách: đơn của khách ở đầu tab Thông tin: ảnh món, chip ngày nhận, chip tiền,
+ * bấm xổ chi tiết tại chỗ; v1082 đơn Tạm, Gửi xác nhận, thẻ Tạo đơn có Giữ tạm.
  * Chụp bằng ĐÚNG app_bep.js với máy chủ giả; dữ liệu bịa từ kich_ban_729_hop_thu.cjs, không lấy từ site thật.
  *
  *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_757_xem_don.cjs --che-do bat \
@@ -21,6 +22,13 @@ var XEM = [
     mon: [{ ten: 'Bánh Mẫu', sl: 1, gia: 450000, anh: '' }], phi_giao: 0, loi_chuc: '', ghi_chu: '', thanh_toan: 'Chuyển khoản QR',
     tien: { ma: 'cho_tra', chu: 'Chờ khách trả', mau: 'va' } }
 ];
+/* Ảnh món vẽ tại chỗ, không tải mạng. */
+function anh(mau) { return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" fill="#f3ece2"/><rect x="16" y="38" width="64" height="30" rx="14" fill="' + mau + '"/><circle cx="34" cy="34" r="7" fill="#b3261e"/></svg>'); }
+XEM.forEach(function (x, i) { x.mon.forEach(function (m, j) { m.anh = anh(['#6b4226', '#d9a441', '#8aa36b'][(i + j) % 3]); }); });
+Object.assign(XEM[0], { sua_duoc: 1, da_gui_ma: 1, xac_nhan_luc: '2026-12-09 12:04:00' });
+Object.assign(XEM[1], { sua_duoc: 1 });
+XEM.unshift(Object.assign(sao(XEM[0]), { name: 'DHT-T', ma_don: '90003', tam: 1, tong: 990000, ngay: '2026-12-27', xac_nhan_luc: '', da_gui_ma: 0, dia_chi: '',
+  tien: { ma: 'cho_tra', chu: 'Chờ khách trả', mau: 'va' }, mon: [{ ten: 'Bûche Minh Hoạ', sl: 1, gia: 990000, anh: anh('#6b4226') }] }));
 DU['vagabond.hop_thu_khach.thong_tin'].message.don = XEM;
 DU['vagabond.hop_thu_don.mo_tao_don'].message.da_len = XEM.map(function (x) {
   return { name: x.name, ma_don: x.ma_don, tong: x.tong, gui_luc: x.gui_luc, link_tt: '/tt?m=gia', phieu_dat: '', the: 0, xem: x, tien: x.tien };
@@ -28,23 +36,15 @@ DU['vagabond.hop_thu_don.mo_tao_don'].message.da_len = XEM.map(function (x) {
 
 async function moThongTin(t) { await GOC.mo(t); await t.waitForSelector('[data-xemdon]'); }
 
+async function lenDau(t, o) { await t.evaluate(function (c) { var w = document.querySelector(c); if (w) w.scrollIntoView({ block: 'start' }); }, o); await t.waitForTimeout(400); }
+
 module.exports = [
-  { ten: 'don-da-dat', cho: '.gwrap', du_lieu: DU, mo: async function (t) {
-    await moThongTin(t);
-    await t.evaluate(function () { var w = document.querySelector('[data-xemdon]'); if (w) w.scrollIntoView({ block: 'center' }); });
-    await t.waitForTimeout(400);
-  } },
+  { ten: 'don-da-dat', cho: '.gwrap', du_lieu: DU, mo: moThongTin },
   { ten: 'xem-don', cho: '.gwrap', du_lieu: DU, mo: async function (t) {
-    await moThongTin(t); await t.click('[data-xemdon="0"]'); await t.waitForSelector('.sh .hk-kv'); await t.waitForTimeout(400);
+    await moThongTin(t); await t.click('[data-xemdon="DHT-A"]'); await t.waitForSelector('.hk-dh .ct'); await lenDau(t, '.hk-dh.mo');
   } },
-  { ten: 'xem-don-duoi', cho: '.gwrap', du_lieu: DU, mo: async function (t) {
-    await moThongTin(t); await t.click('[data-xemdon="0"]'); await t.waitForSelector('.sh .hk-kv');
-    await t.evaluate(function () { var b = document.querySelector('.sh .hk-shb'); if (b) b.scrollTop = b.scrollHeight; });
-    await t.waitForTimeout(400);
+  { ten: 'don-tam', cho: '.gwrap', du_lieu: DU, mo: async function (t) {
+    await moThongTin(t); await t.click('[data-xemdon="DHT-T"]'); await t.waitForSelector('.hk-dh .ct'); await t.waitForTimeout(400);
   } },
-  { ten: 'tao-don-da-tra', cho: '.gwrap', du_lieu: DU, mo: async function (t) {
-    await GOC_TD.mo(t);
-    await t.evaluate(function () { var w = document.querySelector('[data-xemdl]'); if (w) w.scrollIntoView({ block: 'center' }); });
-    await t.waitForTimeout(400);
-  } }
+  { ten: 'tao-don-da-tra', cho: '.gwrap', du_lieu: DU, mo: async function (t) { await GOC_TD.mo(t); await lenDau(t, '[data-khoidon]'); } }
 ];

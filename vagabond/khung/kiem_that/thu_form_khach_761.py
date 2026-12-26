@@ -98,7 +98,7 @@ def _():
 		and (frappe.db.get_value("Item", mon.item_code, "item_name") or mon.item_code) in loi_chan)
 	la("món ngoài danh mục: không gửi tin", gui_chan, [])
 	la("gửi một tin", len(gui), 1)
-	ma = re.search(r"/banh\?f=([A-Za-z0-9_-]{43})", gui[0]).group(1)
+	ma = re.search(r"/dat-banh/([a-z0-9]{8})(?![a-z0-9])", gui[0]).group(1)
 	f = frappe.get_doc(form_khach.DT, r["form"])
 	dung("tên FKH-", f.name.startswith("FKH-"))
 	dung("CSDL giữ mã băm, không giữ mã", f.ma_bam == F.bam(ma) and ma not in (f.du_lieu or ""))

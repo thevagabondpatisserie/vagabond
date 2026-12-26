@@ -347,12 +347,13 @@ def _chu_tep(loai):
 
 
 def _tin(kenh, ma_kenh, ma_khach, ma_tin, chieu, luc_ms, noi_dung="", loai="Chữ", tep="", ten="", quang_cao="",
-		tu_app=""):
+		tu_app="", nguoi_gui=""):
 	return {
 		"kenh": kenh, "ma_kenh": str(ma_kenh or ""), "ma_khach": str(ma_khach or ""),
 		"ma_tin": str(ma_tin or ""), "chieu": chieu, "luc_ms": int(luc_ms or 0),
 		"noi_dung": str(noi_dung or "")[:4000], "loai": loai, "tep": str(tep or "")[:1000],
 		"ten": str(ten or "")[:140], "quang_cao": str(quang_cao or "")[:140], "tu_app": str(tu_app or ""),
+		"nguoi_gui": str(nguoi_gui or "")[:140],
 	}
 
 
@@ -1303,6 +1304,8 @@ def chuan_nhap(d, ma_mon_hop_le, sales_hop_le, cua_hang_hop_le=None):
 
 	sach = {
 		"ten": chu(d.get("ten"), 140), "sdt": re.sub(r"\D", "", str(d.get("sdt") or ""))[:15],
+		# v1082: tên máy tự điền và nguồn của nó (ho_so, kenh); ô tên còn y như vậy thì lần mở sau được cập nhật.
+		"ten_may": chu(d.get("ten_may"), 140), "ten_tu": d.get("ten_tu") if d.get("ten_tu") in ("ho_so", "kenh") else "",
 		"dia_chi": chu(d.get("dia_chi"), 500), "ma_dia_chi": chu(d.get("ma_dia_chi"), 40),
 		# v751: phường, tỉnh tách riêng để Vận đơn xếp tuyến theo phường; địa chỉ cũ để đối chiếu.
 		"phuong": chu(d.get("phuong"), 140), "tinh": chu(d.get("tinh"), 140), "dia_chi_cu": chu(d.get("dia_chi_cu"), 500),
@@ -1554,6 +1557,11 @@ def ve_don(d, p, tien, ten_cua_hang=None):
 		"mon": mon, "phi_giao": tg["phi_khach"], "mien_phi": 1 if phi_goc > 0 and not tg["phi_khach"] else 0,
 		"giam": tg["giam"], "loi_chuc": str(p.get("loi_chuc") or ""),
 		"ghi_chu": str(p.get("ghi_chu") or ""), "thanh_toan": tt, "tien": tien,
+		# v1082: tab Thông tin cũng có nút Gửi QR, Gửi link thẻ như thẻ Tạo đơn (một dòng đơn dùng chung).
+		"tam": 1 if d.get("tam") else 0,
+		"xac_nhan_luc": str(d.get("xac_nhan_luc") or ""), "xn_dang": d.get("xn_dang") or 0,
+		"da_gui_ma": 1 if d.get("link_tt") else 0, "phieu_dat": 1 if d.get("phieu_dat") else 0,
+		"the": 1 if (d.get("phieu_dat") or p.get("don_web")) and p.get("thanh_toan") == "the" else 0,
 		# v780: nút Sửa đơn trên bảng xem lại; máy chủ kiểm lại mọi điều kiện khi mở và khi cập nhật.
 		"sua_duoc": 0 if (tien or {}).get("ma") == "da_huy" or p.get("don_web") else 1,
 		"so_lan_sua": len([x for x in p.get("sua") or [] if isinstance(x, dict)]),
@@ -1635,6 +1643,31 @@ def the_hien(m):
 
 def _payload_dat(ten):
 	return TIEN_TO_DAT + _cat(ten, 200)
+
+
+def _vua(kenh, chu):
+	"""Tin chữ còn trong trần của kênh. Instagram đếm byte (chữ có dấu tốn 2, 3 byte), kênh khác đếm ký tự. THUẦN."""
+	return len(chu.encode("utf-8")) <= 1000 if kenh == "instagram" else len(chu) <= 2000
+
+
+def chu_menu_banh(nhom, link, kenh=""):
+	"""v1082 (anh Việt 26/12/2026: khách hỏi bánh thì gửi được luôn menu bánh đang có, không gửi từng món).
+	Một tin chữ: mỗi loại bánh một dòng, các cỡ và giá nằm chung dòng, cuối tin là link xem ảnh. Không ghi số
+	còn lại cho khách. Dài quá trần của kênh thì cắt theo dòng và nói còn mấy loại. Không có bánh thì "". THUẦN."""
+	dong = []
+	for g in nhom or []:
+		co = ["%s%s đ" % (("%dcm " % int(s["cm"])) if s.get("cm") else "", "{:,.0f}".format(int(s.get("gia") or 0)).replace(",", "."))
+			for s in g.get("sizes") or [] if int(s.get("gia") or 0) > 0 and int(s.get("con") or 0) > 0]
+		if co:
+			dong.append("- %s: %s" % (" ".join(str(g.get("ten") or "").split()), ", ".join(co)))
+	if not dong:
+		return ""
+	for n in range(len(dong), 0, -1):
+		giua = dong[:n] + (["- Và %d loại khác" % (len(dong) - n)] if n < len(dong) else [])
+		chu = "Dạ hôm nay tiệm đang có sẵn:\n%s\n\nXem ảnh và đặt bánh tại: %s" % ("\n".join(giua), link)
+		if _vua(kenh, chu):
+			return chu
+	return ""
 
 
 def goi_the_mon(kenh, mon, chu_kem=""):

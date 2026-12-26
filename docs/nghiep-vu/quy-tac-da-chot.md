@@ -292,7 +292,8 @@
 
 ## Chat tư vấn khách: Zalo cá nhân của tiệm (anh Việt chọn 26/12/2026, v1066)
 - Giữ Pancake làm cầu nối nhận Zalo cá nhân. Chỉ nối số Zalo của tiệm, không nối Zalo riêng của Sales; khách nhắn Zalo riêng của Sales thì mời nhắn qua số tiệm.
-- Tin riêng tư không vào app: chỉ nhận hội thoại chắc là với một người (`pancake_tin_thuan.bo_hoi_thoai`), bỏ nhóm chat, bỏ nhân viên đang làm, Sales bấm Không phải khách thì thôi nhận.
+- Nhóm chat của số Zalo tiệm cũng vào app (anh Việt chốt 26/12/2026 23:35, v1082, thay luật bỏ nhóm của v1066). Tin mang tên người nhắn; máy không tự gửi vào nhóm; nhóm không nối hồ sơ khách. Một nguồn: `pancake_tin_thuan.la_nhom`.
+- Bỏ nhân viên đang làm nhắn riêng; người hay nhóm Sales bấm Không phải khách thì thôi nhận. Khuôn lạ không rõ người hay nhóm thì bỏ (`bo_hoi_thoai`).
 
 ## Phiếu máy xin chuyển nguyên liệu chỉ có món Kho tổng đang có (anh Việt chọn trên thẻ 26/12/2026, v1069)
 - Phiếu theo kế hoạch sản xuất (lịch 00:15 và nút Xin chuyển nguyên liệu) chỉ xin phần Kho tổng 307 đang có. Kho còn hàng dưới mã
@@ -313,3 +314,26 @@
 ## Thông báo nhân viên vào ca, ra ca (anh Việt yêu cầu 26/12/2026, v1079)
 - Mỗi lượt Vào ca, Ra ca báo lên điện thoại giám đốc và quản lý của nhân viên đó, có tên nhân viên, bộ phận, ca, điểm chấm công.
 - Quản lý chỉ nhận người trong phạm vi mình xem được ở Bảng chấm công. Một nguồn: `bao_cham_cong.nguoi_quan_ly`; ca chốt `thu_bao_cham_cong_1079`.
+
+## Tên người đặt ở thẻ Tạo đơn tự điền (anh Việt 26/12/2026 23:30, v1082)
+- "Luôn luôn bắt đầu là Anh rồi đến tên khách". Cách làm: nam là Anh, nữ là Chị; chưa rõ thì điền tên và hiện hai nút Anh, Chị, không đoán.
+- Hồ sơ khách và link form vẫn dùng tên thật, không kèm Anh, Chị. Một nguồn: `ten_goi.py`; ca chốt `thu_ten_nguoi_dat_1082`.
+
+## Gửi menu bánh đang có trong Chat tư vấn khách (anh Việt yêu cầu 26/12/2026 23:42, v1082)
+- Khách hỏi bánh thì gửi được cả menu bánh đang có trong một lần, lấy từ Kiểm bánh, không bắt gửi từng món.
+- Một nguồn với trang Bánh có sẵn hôm nay: `kiem_banh.co_the_ban_hom_nay`. Không ghi số còn lại cho khách. Ca chốt `thu_gui_menu_1082`.
+
+## Tốc độ màn Chat tư vấn khách (anh Việt yêu cầu 27/12/2026 00:20, v1082)
+- "Tăng tốc tối đa cho màn này, khách hàng là trên hết". Gửi một tin chỉ được gọi kênh MỘT lượt; việc phụ (đọc mã Trang, đọc tên) phải giữ sẵn hoặc chạy nền.
+- Mã Trang giữ sẵn 6 giờ dạng mã hoá (`hop_thu_khach._token_trang`). Chỉ gửi lại khi Meta từ chối vì mã cũ; mất mạng giữa chừng thì không gửi lại, tránh khách nhận hai tin.
+- Tin mới hiện theo nhịp 3 giây (`hop_thu_khach.nhip`, chỉ đọc bộ nhớ đệm); mọi nơi đổi hội thoại gọi một hàm `bao_man`. Ca chốt `thu_toc_do_chat_1082`.
+
+## Đơn lên từ Chat tư vấn khách: Tạm, Xác nhận, link thanh toán (anh Việt yêu cầu 26 và 27/12/2026, v1082)
+- Trạng thái Tạm: giữ bánh trên Kiểm bánh (cột Chờ chốt), chưa báo khách, chưa gửi QR. Bấm Xác nhận đơn thì bánh sang Đã đặt và khách mới nhận tin xác nhận kèm link thanh toán.
+- Mọi đơn lên từ chat tự trừ trên Kiểm bánh, Sales không trừ tay.
+- Sales gửi (lại) được tin xác nhận bằng nút Gửi xác nhận; chữ lấy từ mẫu tin Xác nhận đơn ở Cài đặt trợ lý, một nguồn `tin_tu_dong.chu_xac_nhan`.
+- Đơn của khách ở đầu tab Thông tin, có ảnh món và ngày nhận, xổ ra tại chỗ.
+- Link gửi khách phải ngắn, địa chỉ là chữ có nghĩa: `/thanh-toan-don/<mã đơn>-<8 ký tự>`, `/dat-banh/<8 ký tự>`. Một nguồn `link_ngan.py`; link dạng cũ vẫn mở được.
+- Trang thanh toán dùng logo thật của tiệm, tên "Thông tin thanh toán đơn hàng", gọi "Quý khách" khi không có tên, không mời nhắn Zalo. Chỉ hứa điền sẵn với app ngân hàng thật sự nhận số tiền từ link.
+- Tiền về thì khách nhận tin Đã nhận tiền (khi quản lý bật tin đó), mỗi đơn một lần cho mỗi số tiền. Ca chốt `thu_hanh_trinh_chat_1082`.
+- Lưu kết nối kênh chỉ gửi ô vừa đổi: màn mở từ lâu không được ghi đè công tắc người khác vừa bật.

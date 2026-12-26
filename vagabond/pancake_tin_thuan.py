@@ -89,6 +89,8 @@ def _bo_trang(ma, trang):
 def ma_khach(ht, trang):
 	"""Mã khách trên kênh (PSID) của một hội thoại Pancake, "" nếu không chắc."""
 	ht = ht or {}
+	if ma_nhom(ht):
+		return ma_nhom(ht)
 	cua_trang = {str(trang or ""), ma_kenh(trang)}
 	ung = [ht.get("from_psid"), (ht.get("page_customer") or {}).get("psid")]
 	ung += [(k or {}).get("fb_id") for k in ht.get("customers") or []]
@@ -175,10 +177,22 @@ def so_zalo(ht):
 	return sdt((tu if isinstance(tu, dict) else {}).get("phone_number") or "")
 
 
+def la_nhom(ma):
+	"""v1082 THUẦN, MỘT nguồn: mã khách trên kênh (ma_khach_kenh) là của một nhóm chat Zalo, không phải một người."""
+	return str(ma or "").startswith("pzl_g_")
+
+
+def ma_nhom(ht):
+	"""Mã nhóm của hội thoại Pancake, "" nếu không CHẮC là nhóm: mã hội thoại, mã người gửi và cờ nhóm phải cùng nói vậy."""
+	tu = (ht or {}).get("from")
+	tu = tu if isinstance(tu, dict) else {}
+	return str(tu["id"]) if tu.get("is_group") and la_nhom(tu.get("id")) and la_nhom((ht or {}).get("id")) else ""
+
+
 def bo_hoi_thoai(kenh, ht, trang):
-	"""Zalo cá nhân: chỉ nhận hội thoại CHẮC là với một người. Nhóm chat (nội bộ, gia đình, nhóm với khách công ty)
-	và cuộc nhắn với chính mình thì bỏ, kể cả khi Pancake đổi khuôn: không nhận ra thì cũng bỏ."""
-	if kenh != "zalo_cn":
+	"""Zalo cá nhân: nhận hội thoại CHẮC là với một người, hoặc chắc là một nhóm chat (anh Việt 26/12/2026: "Nhóm chat cũng
+	phải vào"). Cuộc nhắn với chính mình và khuôn lạ (Pancake đổi cách ghi, không rõ người hay nhóm) thì bỏ."""
+	if kenh != "zalo_cn" or ma_nhom(ht):
 		return False
 	ht = ht or {}
 	tu = ht.get("from") if isinstance(ht.get("from"), dict) else {}
@@ -228,7 +242,7 @@ def chu_tin(m):
 def la_tin_trang(m, trang):
 	"""Tin do Trang gửi: người gửi là trang, hoặc có mã nhân viên, máy tự gửi."""
 	tu = m.get("from") or {}
-	if str(tu.get("id") or "") in (str(trang), ma_kenh(trang)):
+	if str(tu.get("id") or "") in (str(trang), ma_kenh(trang)) or (la_zalo_cn(trang) and str(tu.get("id") or "") == "pzl_u_" + str(trang)[4:]):
 		return True
 	return any(tu.get(k) for k in ("admin_id", "uid", "ai_generated", "is_automated"))
 
@@ -270,6 +284,7 @@ def doc_tin(kenh, trang, ht, ds_tin, tu_giay):
 	if not khach:
 		return []
 	ten = ten_khach(ht, trang)
+	nhom = la_nhom(khach)
 	qc = next((str(x) for x in (ht or {}).get("ad_ids") or [] if x), "")
 	ra = []
 	for m in ds_tin or []:
@@ -283,6 +298,9 @@ def doc_tin(kenh, trang, ht, ds_tin, tu_giay):
 		chung = {"quang_cao": qc, "ten": ten}
 		chieu = "Ra" if la_tin_trang(m, trang) else "Vào"
 		ms = int(luc * 1000)
+		# v1082: trong nhóm phải biết ai nhắn; tin của tiệm thì đã có tên Sales hay "Gửi từ Pancake".
+		tu = m.get("from") if isinstance(m.get("from"), dict) else {}
+		chung["nguoi_gui"] = str(tu.get("name") or tu.get("displayName") or "Thành viên nhóm") if nhom and chieu == "Vào" else ""
 		if chu:
 			ra.append(t._tin(kenh, ma_kenh(trang), khach, m["id"], chieu, ms, chu, "Chữ", "", **chung))
 		for i, a in enumerate(tep):

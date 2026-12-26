@@ -28,7 +28,6 @@ lan cho moi don, cat lai, so tien doi moi goi lai.
 
 import json
 import re
-import secrets
 
 import frappe
 from frappe.utils import now_datetime
@@ -38,7 +37,13 @@ try:
 except ImportError:  # máy CI không có requests (ca kiểm v787 nạp mô đun này)
 	requests = None
 
-from vagabond import cua_don, gia_pancake, whatsapp, zalo
+from vagabond import cua_don, gia_pancake, link_ngan, whatsapp, zalo
+try:
+	from frappe.rate_limiter import rate_limit
+except ImportError:  # Frappe giả của bộ kiểm tầng khung
+	def rate_limit(**_kw):
+		return lambda f: f
+
 from vagabond.lib import PANCAKE, TIMEOUT, cfg, key, sdt84 as lib_sdt84
 
 
@@ -166,10 +171,17 @@ def _qr_erp(ma_don, tien):
 		"so_tien": tien, "noi_dung": ma_don}, ""
 
 
+# Ô Trang thanh toán ở Cài đặt có thể đang ghi sẵn địa chỉ cũ của chính trang này: coi như để trống, dùng link ngắn.
+TRANG_TT_CU = tuple("https://%s/tt" % m for m in ("order.thevagabondpatisserie.com", "thevagabondpatisserie.com", "app.thevagabondpatisserie.com"))
+
+
 def _link(c, ma_bam):
 	goc = (c.get("trang_thanh_toan") or "").strip().rstrip("/")
-	if not goc:
-		goc = "https://order.thevagabondpatisserie.com/tt"
+	if not goc or goc in TRANG_TT_CU:
+		# v1082: link ngắn, đọc được mã đơn.
+		from vagabond.ten_mien import link_gui_khach
+
+		return "%s/%s" % (link_gui_khach(link_ngan.DUONG_TT), ma_bam)
 	return "%s?m=%s" % (goc, ma_bam)
 
 
@@ -236,7 +248,7 @@ def chuan_bi_yeu_cau(ma_don, sdt=None):
 			frappe.db.set_value("Vagabond Yeu Cau TT", x["name"], "tinh_trang", "Da huy")
 		doc = frappe.new_doc("Vagabond Yeu Cau TT")
 		doc.ma_don = str(ma_don)
-		doc.ma_bam = secrets.token_urlsafe(16)
+		doc.ma_bam = link_ngan.ma_thanh_toan(ma_don)
 		doc.sdt = s84
 		doc.ten_khach = ten_khach
 		doc.so_tien = j.get("so_tien") or q["so_tien"]
@@ -306,7 +318,24 @@ def _gui_yeu_cau(c, doc, ma_don, kenh, minh_tinh, s84, ten_khach):
 	}
 
 
+def _don_cua_chat(ma_don):
+	"""Món và giờ nhận của đơn lên từ Chat tư vấn khách, cho khách soát lại trên trang thanh toán.
+	Không trả địa chỉ, số điện thoại. Đơn không từ chat hoặc đọc hỏng thì rỗng, trang vẫn chạy."""
+	try:
+		from vagabond import hop_thu_don
+
+		x = frappe.get_all(hop_thu_don.DT, filters={"ma_don": str(ma_don or ""), "trang_thai": "Đã lên đơn"},
+			fields=["name", "du_lieu"], order_by="gui_luc desc", limit_page_length=1)
+		p = hop_thu_don._du_lieu(x[0]) if ma_don and x else {}
+		return {"mon": [{"ten": m.get("ten") or "", "sl": int(m.get("sl") or 0), "anh": m.get("anh") or ""} for m in p.get("mon") or []],
+			"ngay": str(p.get("ngay") or "")[:10], "khung_gio": p.get("khung_gio") or "", "tai_quay": 1 if p.get("tai_quay") else 0}
+	except Exception:
+		frappe.log_error(title="Trang thanh toán: chưa đọc được món của đơn", message=frappe.get_traceback())
+		return {}
+
+
 @frappe.whitelist(allow_guest=True)
+@rate_limit(limit=60, seconds=60)
 def xem(m=None):
 	"""Trang thanh toan cua khach doc o day."""
 	if not m:
@@ -326,6 +355,7 @@ def xem(m=None):
 			"stk_ao",
 			"qr_text",
 			"tinh_trang",
+			"creation",
 		],
 		limit_page_length=1,
 	)
@@ -348,7 +378,8 @@ def xem(m=None):
 		"phi_giao": int(d["phi_giao"] or 0),
 		"da_tra": int(d["da_tra"] or 0),
 		"noi_dung_ck": d["noi_dung_ck"],
-		"tinh_trang": d["tinh_trang"],
+		"tinh_trang": "Da thanh toan" if _tien_vua_ve(d) else d["tinh_trang"],
+		"don": _don_cua_chat(d["ma_don"]),
 		"ngan_hang": {
 			"ten": ((rieng or {}).get("vgb_ngan_hang") or c.get("ngan_hang_hien_thi") or "").strip(),
 			"stk": stk,
@@ -359,6 +390,30 @@ def xem(m=None):
 		# nội dung (cùng bảng app và đường dẫn với trang đặt bánh, pt_ck.link_app).
 		"app": cac_app(q.get("bin"), stk, int(d["so_tien"] or 0), d["noi_dung_ck"]),
 	}
+
+
+def _tien_vua_ve(yc):
+	"""v1082: khách đang mở trang mà sao kê đã có tiền thì báo ngay, không chờ nhịp 5 phút. Trang chỉ ĐỌC sao kê;
+	việc ghi Đã thanh toán, chuyển giai đoạn, báo khách vẫn do quet_tien_chat làm, xếp chạy ngay cho đúng hội thoại.
+	Hỏi sao kê nhiều nhất 15 giây một lần cho mỗi yêu cầu."""
+	if yc.get("tinh_trang") != "Cho thanh toan":
+		return False
+	khoa = "vgb_tt_vua_ve:%s" % yc["name"]
+	try:
+		cu = frappe.cache().get_value(khoa)
+		if cu is not None:
+			return str(cu) == "1"
+		from vagabond import hop_thu_don
+
+		co = bool(hop_thu_don._sao_ke_khop(yc))
+		frappe.cache().set_value(khoa, "1" if co else "0", expires_in_sec=15)
+		ht = frappe.db.get_value(hop_thu_don.DT, {"ma_don": yc["ma_don"], "trang_thai": "Đã lên đơn"}, "hoi_thoai") if co else None
+		if ht:
+			frappe.enqueue("vagabond.hop_thu_don.quet_tien_chat", queue="short", job_id="tien_chat_%s" % ht, deduplicate=True, chi_ht=[ht])
+		return co
+	except Exception:
+		frappe.log_error(title="Trang thanh toán: chưa soát được sao kê", message=frappe.get_traceback())
+		return False
 
 
 def cac_app(bin_, stk, tien, noi_dung):

@@ -509,11 +509,16 @@ def _khoa_cache(hieu):
 	return KHOA_CACHE if chuan_hieu(hieu) == HIEU_VGB else KHOA_CACHE + ":" + chuan_hieu(hieu)
 
 
+def nguon_cua(c, hieu):
+	"""(token, mã Trang, lỗi) đang khai cho thương hiệu ở Cài đặt."""
+	h = HIEU[chuan_hieu(hieu)]
+	return nguon_fb(hieu, _khoa(c, h["tok"]), _khoa(c, h["tok_chung"]) if h["tok_chung"] else "",
+		c.get(h["trang"]), c.get("mxh_page_id"))
+
+
 def _trang_hieu(c, hieu):
 	"""Trang Facebook (kèm Instagram) của thương hiệu. Lỗi thì ném LoiDang."""
-	h = HIEU[chuan_hieu(hieu)]
-	tok, ma, loi = nguon_fb(hieu, _khoa(c, h["tok"]), _khoa(c, h["tok_chung"]) if h["tok_chung"] else "",
-		c.get(h["trang"]), c.get("mxh_page_id"))
+	tok, ma, loi = nguon_cua(c, hieu)
 	if not tok:
 		raise LoiDang(loi)
 	return _trang_cua_token(tok, ma)

@@ -46,7 +46,7 @@ var ctx = {
   }
 };
 vm.createContext(ctx);
-vm.runInContext(['htkSoDiaChi', 'htkFormDiaChi', 'htkDcGon', 'htkDcDangChon', 'htkBoAi'].map(cat).join('\n') +
+vm.runInContext(['htkTenTran', 'htkSoDiaChi', 'htkFormDiaChi', 'htkDcGon', 'htkDcDangChon', 'htkBoAi'].map(cat).join('\n') +
   '\nthis.htkSoDiaChi = htkSoDiaChi; this.htkDcDangChon = htkDcDangChon;', ctx);
 
 async function xa() { for (var i = 0; i < 6; i++) await new Promise(function (r) { setImmediate(r); }); }
