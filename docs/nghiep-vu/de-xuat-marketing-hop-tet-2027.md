@@ -43,12 +43,12 @@ Tin nhắn hàng loạt không nằm trong đề xuất: số người đồng �
 |---|---|---|---|
 | T1 | 26/12 tối | Khăn bandana, hết 29/12 | Cả năm kênh, Story |
 | T2 | 29/12 sáng | Ngày cuối nhận khăn | Threads, Story |
-| T3 | 02/01 | Vì sao Tết ăn bánh dứa | Facebook, Instagram, Threads, Zalo OA |
+| T3 | 02/01 | Bánh dứa và năm "vượng lai" | Facebook, Instagram, Threads, Zalo OA |
 | T4 | 04/01 | Quà doanh nghiệp | Facebook, Zalo OA, Google Posts |
-| T5 | 08/01 | Hoa cúc đỏ, trứng muối gặp dứa | Facebook, Instagram, Threads |
+| T5 | 08/01 | Hoa cúc đỏ, lời chúc sống lâu | Facebook, Instagram, Threads |
 | T6 | 13/01 | Nồi nước mùi già, tên của hộp | Facebook, Instagram, Threads, Zalo OA |
-| T7 | 16/01 | Hibiscus và raspberry | Facebook, Instagram, Threads |
-| T8 | 20/01 | Chọn ngày nhận, hạn đặt cuối | Cả năm kênh, Story |
+| T7 | 16/01 | Hoa Sakura Hồng, vị chua đổi vị | Facebook, Instagram, Threads |
+| T8 | 20/01 | Tết không có ngày 30, chọn ngày nhận | Cả năm kênh, Story |
 
 ## Chữ từng bài (bản Facebook)
 
@@ -70,95 +70,99 @@ Dữ kiện lấy từ catalogue tiệm đã phát hành. Kênh khác rút gọn
 
 ### T2. Ngày cuối nhận khăn
 
-> NGÀY CUỐI TẶNG KHĂN BANDANA "EAU DE MÙI"
+> HÔM NAY LÀ NGÀY CUỐI TẶNG KHĂN BANDANA MÀU NƯỚC
 >
-> Chương trình tặng khăn bandana cho 150 đơn đầu tiên của hộp bánh Tết "Eau de Mùi" sẽ kết thúc khi hết ngày hôm nay - thứ Ba 29/12. Quý khách muốn nhận khăn vui lòng đặt bánh và hoàn tất thanh toán trong ngày, còn ngày nhận bánh thì có thể chọn sau trong các ngày thứ Hai, thứ Tư và thứ Sáu từ 04/01 đến 01/02/2027.
+> Năm Bính Ngọ sắp qua và năm Đinh Mùi sắp đến đều thuộc hành Hoả, vì vậy The Vagabond làm chiếc khăn Bandana màu nước để tặng kèm hộp bánh Tết "Eau de Mùi" như một lời chúc mát mẻ cho năm mới.
+>
+> Chương trình tặng khăn kết thúc khi hết ngày hôm nay - thứ Ba 29/12. Quý khách đặt bánh và hoàn tất thanh toán trong ngày sẽ được giữ một chiếc khăn theo đơn nếu vẫn còn trong 150 đơn đầu tiên.
+>
+> 📦 Hộp 9 bánh kèm túi: 820.000đ (đã gồm VAT, chưa gồm phí giao).\
+> 📅 Nhận bánh vào thứ Hai, thứ Tư và thứ Sáu, từ 04/01 đến 01/02/2027.
+>
+> Kính mời quý khách đặt bánh trên website của tiệm và chọn trước ngày nhận.
 
 Chỉ đăng khi còn suất khăn; hết suất thì bỏ bài này.
 
-### T3. Vì sao Tết ăn bánh dứa
+### T3. Vì sao Tết tặng bánh dứa
 
-> "PHƯỢNG LÊ" VÀ "VƯỢNG LAI"\
-> Vì sao người Đài Loan tặng nhau bánh dứa dịp năm mới?
+> HỘP BÁNH DỨA CHO MỘT NĂM "VƯỢNG LAI"
 >
-> Người Hoa có một tên gọi rất đẹp cho quả dứa: "phượng lê", vì chùm lá trên đỉnh quả trông giống đuôi chim phượng. Khi đọc theo tiếng Mân Nam ở Đài Loan thì "phượng lê" nghe gần như "vượng lai" - tức thịnh vượng kéo đến. Nhờ sự trùng âm ấy mà "phượng lê tô", chiếc bánh vuông vỏ bơ nhân dứa của người Đài Loan, trở thành món quà quen thuộc mỗi dịp đầu năm.
+> Người Đài Loan gọi quả dứa là "phượng lê", khi đọc theo tiếng Mân Nam thì nghe gần giống "vượng lai" - ý chỉ sự thịnh vượng đang kéo đến. Vì sự trùng âm ấy mà bánh dứa trở thành món quà người ta hay mang đến nhà nhau vào dịp đầu năm.
 >
-> Dứa trong hộp bánh Tết "Eau de Mùi" là dứa mật Lê Dương, có vị ngọt thanh và không chua gắt. Ăn nhiều dứa tươi thường bị rát lưỡi vì trong quả có bromelain (một loại enzyme). Dứa được nấu chậm nhiều giờ thì enzyme này thôi hoạt động, còn nước trong quả bay dần khiến đường cô lại thành màu vàng óng. Phần nhân sau khi nấu vẫn còn nguyên sợi dứa, nên khi cắn vào vẫn thấy rõ thớ của quả.
+> Hộp bánh Tết "Eau de Mùi" của The Vagabond vì vậy được bắt đầu từ chiếc bánh Dứa Truyền Thống với phần nhân dứa mật Lê Dương nấu chậm nhiều giờ, còn giữ nguyên sợi dứa khi cắn vào. Mỗi hộp có hai chiếc bánh này đi cùng bảy chiếc bánh vị khác, như lời chúc một năm "vượng lai" quý khách gửi đến gia đình và bạn bè.
 >
-> Mỗi hộp có hai chiếc bánh Dứa Truyền Thống, đi cùng hai vị trái cây khác là Xoài Me và Mãng Cầu Dâu Dẻo.
+> 📦 Hộp 9 bánh kèm túi: 820.000đ (đã gồm VAT, chưa gồm phí giao).\
+> 📅 Nhận bánh vào thứ Hai, thứ Tư và thứ Sáu, từ 04/01 đến 01/02/2027.
 >
-> 📦 Hộp 9 bánh "Eau de Mùi": 820.000đ (đã gồm VAT, chưa gồm phí giao).\
-> 📅 Nhận bánh vào thứ Hai, thứ Tư và thứ Sáu, từ 04/01 đến 01/02/2027. Kính mời quý khách đặt bánh trên website của tiệm.
+> Kính mời quý khách đặt bánh trên website của tiệm và chọn trước ngày nhận.
 
 ### T4. Quà doanh nghiệp
 
 > HỘP BÁNH TẾT "EAU DE MÙI" DÀNH CHO DOANH NGHIỆP
 >
-> Một hộp quà Tết gửi đến văn phòng thường được mở ra cho cả phòng cùng ăn. Vì vậy mỗi chiếc bánh trong hộp "Eau de Mùi" đều nằm trong một hộp nhỏ riêng để người nhận có thể chia cho đồng nghiệp hoặc mang về nhà mà không cần cắt bánh hay bày ra đĩa.
+> Năm Mùi là năm con dê, chữ Hán viết là "dương". Hứa Thận đời Đông Hán giảng chữ này trong sách "Thuyết Văn Giải Tự" là "tường", ý chỉ điềm lành, nên người xưa hay mượn hình con dê để chúc nhau một năm tốt đẹp.
 >
-> Mỗi hộp gồm 9 chiếc với sáu vị khác nhau: ba vị trái cây (Dứa Truyền Thống, Xoài Me, Mãng Cầu Dâu Dẻo) mỗi vị hai chiếc và ba chiếc bánh hoa (Cúc Đỏ, Sakura Hồng, Moonflower Tím). Hộp có túi đựng đi kèm nên có thể trao tay ngay khi nhận.
+> Hộp bánh Tết "Eau de Mùi" vì vậy hợp làm lời chúc đầu năm Đinh Mùi mà quý doanh nghiệp gửi đến đối tác và nhân viên. Trong hộp có 9 chiếc bánh với sáu vị, mỗi chiếc nằm trong một hộp nhỏ riêng nên người nhận có thể chia cho cả phòng hoặc mang về nhà.
 >
-> 🎁 Giá bán: 820.000đ/hộp (đã gồm VAT, chưa gồm phí giao).\
+> 🎁 Giá bán: 820.000đ/hộp kèm túi (đã gồm VAT, chưa gồm phí giao).\
 > 🏢 Đơn doanh nghiệp từ 20 hộp có mức chiết khấu riêng, được ghi rõ trong catalogue của tiệm.\
-> 📅 Giao bánh vào thứ Hai, thứ Tư và thứ Sáu đến hết 01/02/2027 (25 tháng Chạp).
+> 📅 Giao bánh vào thứ Hai, thứ Tư và thứ Sáu, từ 04/01 đến 01/02/2027 (25 tháng Chạp).
 >
-> Vì bánh được làm theo đơn và số lượng mỗi buổi giao có hạn nên kính mời quý doanh nghiệp đặt sớm để giữ được đúng ngày cần trao quà.
+> Số lượng mỗi buổi giao có hạn nên kính mời quý doanh nghiệp đặt sớm để giữ đúng ngày cần trao quà.
 
 ### T5. Hoa cúc đỏ
 
-> 🌼 HOA CÚC ĐỎ - KHI BÁNH DỨA GẶP TRỨNG MUỐI\
-> Dứa mật x Lòng đỏ trứng muối
+> HOA CÚC ĐỎ - LỜI CHÚC SỐNG LÂU TRONG HỘP BÁNH TẾT
 >
-> Bánh dứa nhân trứng muối được người Đài Loan gọi là "phượng hoàng tô". Đây là một cái tên ghép: chữ "phượng" lấy từ "phượng lê" (quả dứa), còn chữ "hoàng" lấy từ "đản hoàng" (lòng đỏ trứng). Với người Việt thì nhân trứng muối gợi nhớ nhiều hơn đến bánh trung thu, lần này được gói cùng dứa trong hộp bánh Tết.
+> Người xưa gọi hoa cúc là "diên thọ khách", nghĩa là vị khách mang đến tuổi thọ, vì tin rằng uống rượu hoa cúc vào ngày mùng 9 tháng 9 thì sống lâu. Sách "Tây Kinh Tạp Ký" cũng chép về tục uống rượu cúc này từ thời nhà Hán.
 >
-> Trứng muối dùng trong bánh là trứng vịt vì lòng đỏ to và béo hơn trứng gà. Trong nhiều tuần ngâm nước muối, muối rút dần nước ra khỏi lòng đỏ khiến chất béo tách ra. Nhờ vậy mà khi gặp nhiệt, lòng đỏ trở nên mịn như cát và rịn dầu.
+> Một trong ba chiếc bánh hoa của hộp "Eau de Mùi" vì vậy được The Vagabond tạo hình đoá cúc đỏ, bên trong là nhân dứa mật Lê Dương bọc lòng đỏ trứng muối, vị mặn của trứng làm vị ngọt của dứa rõ hơn. Tiệm gửi chiếc bánh này vào hộp như lời chúc sống lâu, hợp để quý khách mang về biếu ông bà và cha mẹ.
 >
-> Bánh HOA CÚC ĐỎ có phần nhân dứa mật Lê Dương nấu chậm bọc lấy lòng đỏ trứng muối. Vị mặn của trứng làm vị ngọt của dứa rõ hơn, chất béo làm dịu vị chua, còn dứa thì giúp phần trứng bớt ngậy. Bánh nặng 40g và mang dáng một đoá cúc đỏ, mỗi hộp "Eau de Mùi" có một chiếc.
+> 📦 Hộp 9 bánh kèm túi: 820.000đ (đã gồm VAT, chưa gồm phí giao).\
+> 📅 Nhận bánh vào thứ Hai, thứ Tư và thứ Sáu, từ 04/01 đến 01/02/2027.
 >
-> 📦 Hộp 9 bánh "Eau de Mùi": 820.000đ (đã gồm VAT, chưa gồm phí giao).\
-> 📅 Nhận bánh vào thứ Hai, thứ Tư và thứ Sáu đến hết 01/02/2027. Kính mời quý khách đặt bánh trên website của tiệm.
+> Kính mời quý khách đặt bánh trên website của tiệm và chọn trước ngày nhận.
 
 ### T6. Nồi nước mùi già
 
-> "EAU DE MÙI" - TÊN HỘP BÁNH ĐẾN TỪ NỒI NƯỚC MÙI GIÀ
+> "EAU DE MÙI" VÀ NỒI NƯỚC MÙI GIÀ CHIỀU TẤT NIÊN
 >
-> Chiều tất niên, nhiều gia đình Việt vẫn giữ tục đun một nồi nước mùi già để cả nhà tắm gội trước giao thừa với ý nghĩa gột đi bụi bặm của năm cũ. "Mùi già" là cây mùi (người miền Nam gọi là ngò) đã trổ hoa và kết hạt, tức đã qua lứa hái làm rau ăn hằng ngày.
+> Chiều tất niên nhiều gia đình Việt có tục đun một nồi nước mùi già để cả nhà tắm gội, ý chỉ việc gột đi bụi bặm của năm cũ trước khi bước sang năm mới. "Mùi già" là cây mùi (người miền Nam gọi là ngò) đã trổ hoa kết hạt, lúc này mùi thơm đậm hơn khi còn là rau.
 >
-> Người Pháp cũng có nhiều loại nước thơm được đặt tên bắt đầu bằng "Eau de", chẳng hạn "Eau de Cologne" là nước của thành Cologne. The Vagabond mượn cách gọi ấy và mùi hương của nồi nước mùi già để đặt tên cho hộp bánh Tết năm nay: "Eau de Mùi".
+> Hộp bánh Tết năm Đinh Mùi vì vậy được The Vagabond đặt tên là "Eau de Mùi" - Nước thơm năm Mùi, theo cách người Pháp gọi tên các loại nước thơm như "Eau de Cologne". Hộp gồm 9 chiếc bánh nhân trái cây và bánh hoa, như lời chúc một năm mới thơm tho và nhẹ nhõm gửi đến gia đình quý khách.
 >
-> Chữ "Mùi" trong tên hộp còn là chữ Mùi của năm Đinh Mùi. Trong sách "Thuyết Văn Giải Tự", Hứa Thận giảng chữ Mùi bằng một chữ gần âm là "Vị" và cho rằng tháng Mùi là lúc vạn vật có đủ hương vị. Câu "Tuế tại Đinh Mùi - Vạn vật hữu vị" in trong catalogue của tiệm cũng từ đó mà ra, nghĩa là năm Đinh Mùi thì muôn vật đều có vị.
+> 📦 Hộp 9 bánh kèm túi: 820.000đ (đã gồm VAT, chưa gồm phí giao).\
+> 📅 Nhận bánh vào thứ Hai, thứ Tư và thứ Sáu, từ 04/01 đến 01/02/2027.
 >
-> Bên trong hộp là 9 chiếc bánh với sáu vị: Dứa Truyền Thống, Xoài Me, Mãng Cầu Dâu Dẻo cùng ba chiếc bánh hoa Cúc Đỏ, Sakura Hồng và Moonflower Tím.
->
-> 📦 Hộp 9 bánh "Eau de Mùi": 820.000đ (đã gồm VAT, chưa gồm phí giao).\
-> 📅 Nhận bánh vào thứ Hai, thứ Tư và thứ Sáu đến hết 01/02/2027. Kính mời quý khách đặt bánh trên website của tiệm.
+> Kính mời quý khách đặt bánh trên website của tiệm và chọn trước ngày nhận.
 
 ### T7. Hoa Sakura Hồng
 
-> 🌸 HOA SAKURA HỒNG - SẮC ĐỎ TỪ HOA BỤP GIẤM\
-> Raspberry x Hibiscus
+> HOA SAKURA HỒNG - VỊ CHUA CHO NHỮNG NGÀY TẾT NHIỀU BÁNH MỨT
 >
-> Loại hoa khô vẫn được bán với tên "atiso đỏ" thật ra không có họ hàng gì với atiso. Đó là đài hoa của cây bụp giấm (hibiscus), một loài cây gốc Tây Phi ưa nắng nóng nên về Việt Nam cũng sống khoẻ. Chữ "giấm" trong tên cây đến từ vị chua của đài hoa, thứ mà nhiều nhà mình vẫn ngâm với đường làm siro hoặc phơi khô để hãm trà.
+> Khay mứt ngày Tết thường có mứt dừa, mứt bí và mứt hạt sen, đều là những món ngào đường để đãi khách được lâu. Vì ăn ngọt nhiều ngày liền nên ai cũng muốn có thêm một món chua để đổi vị.
 >
-> Màu đỏ của đài hoa bụp giấm đến từ anthocyanin - loại sắc tố đỏ tươi hơn khi ở trong môi trường chua. Quả raspberry cũng đỏ nhờ anthocyanin và cũng có vị chua, nên khi hai nguyên liệu đi cùng nhau thì chính vị chua của quả giúp màu của hoa giữ được sắc tươi.
+> Chiếc bánh Hoa Sakura Hồng trong hộp "Eau de Mùi" vì vậy được The Vagabond làm nhân từ quả raspberry và hoa bụp giấm (loại hoa hay được bán với tên "atiso đỏ"), là hai nguyên liệu vốn chua và có sẵn màu đỏ. Bánh được tạo hình hoa anh đào, hợp để quý khách mời khách dùng cùng một tách trà.
 >
-> Mỗi hộp "Eau de Mùi" có một chiếc HOA SAKURA HỒNG 40g được tạo hình hoa anh đào. Nhân bánh giữ nguyên vị chua của hai nguyên liệu trên, dành cho lúc quý khách muốn đổi vị sau những món mứt Tết nhiều đường.
+> 📦 Hộp 9 bánh kèm túi: 820.000đ (đã gồm VAT, chưa gồm phí giao).\
+> 📅 Nhận bánh vào thứ Hai, thứ Tư và thứ Sáu, từ 04/01 đến 01/02/2027.
 >
-> 📦 Hộp 9 bánh "Eau de Mùi": 820.000đ (đã gồm VAT, chưa gồm phí giao).\
-> 📅 Nhận bánh vào thứ Hai, thứ Tư và thứ Sáu đến hết 01/02/2027. Kính mời quý khách đặt bánh trên website của tiệm.
+> Kính mời quý khách đặt bánh trên website của tiệm và chọn trước ngày nhận.
 
 ### T8. Chọn ngày nhận
 
-> NÊN NHẬN HỘP BÁNH TẾT "EAU DE MÙI" NGÀY NÀO?
+> TẾT NĂM NAY KHÔNG CÓ NGÀY 30
 >
-> Tháng Chạp năm nay không có ngày 30 nên giao thừa rơi vào thứ Sáu 05/02/2027 (29 Chạp). Bánh trong hộp "Eau de Mùi" nên dùng trong vòng 7 ngày kể từ ngày nhận, vì vậy quý khách có thể chọn ngày nhận theo dịp dùng bánh:
+> Tháng Chạp năm nay chỉ có 29 ngày nên giao thừa rơi vào thứ Sáu 05/02/2027, ai quen tính theo ngày 30 thì sẽ thấy Tết đến sớm hơn một ngày. Theo lịch âm thì phải đến năm 2033 mới có lại ngày 30 Tết.
+>
+> Bánh trong hộp "Eau de Mùi" nên dùng trong vòng 7 ngày kể từ ngày nhận, vì vậy The Vagabond gợi ý ngày nhận theo dịp dùng bánh để quý khách kịp chuẩn bị:
 >
 > 🎁 Biếu người thân và đối tác trước Tết: nhận trong tuần từ 25/01 đến 29/01.\
-> 🏮 Để dành tiếp khách mùng Một: nhận thứ Hai 01/02 (25 Chạp). Đây cũng là buổi giao bánh cuối cùng của mùa Tết này.
+> 🏮 Để dành tiếp khách mùng Một: nhận thứ Hai 01/02 (25 tháng Chạp), cũng là buổi giao bánh cuối cùng của mùa Tết này.
 >
-> Đơn cần được đặt trước ngày nhận ít nhất 3 ngày, tức thứ Sáu 29/01 là hạn cuối cho đơn nhận ngày 01/02. Tiệm có thể ngưng nhận đơn sớm hơn khi đã đủ số lượng.
+> ⏰ Đơn cần được đặt trước ngày nhận ít nhất 3 ngày, tức thứ Sáu 29/01 là hạn cuối cho đơn nhận ngày 01/02. Tiệm có thể ngưng nhận đơn sớm hơn khi đã đủ số lượng.\
+> 📦 Hộp 9 bánh kèm túi: 820.000đ (đã gồm VAT, chưa gồm phí giao).
 >
-> 📦 Hộp 9 bánh kèm túi: 820.000đ (đã gồm VAT, chưa gồm phí giao).\
 > Kính mời quý khách đặt bánh và chọn ngày nhận trên website của tiệm.
 
 ## Điều cần Codex phản biện
