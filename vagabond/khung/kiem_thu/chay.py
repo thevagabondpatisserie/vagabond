@@ -812,6 +812,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_da_xem_1072,
 	# v1073 bánh làm để chụp hình trên Phiếu yêu cầu sản xuất (anh Việt 26/12/2026).
 	thu_banh_chup_hinh_1073,
+	# v1073 công thức hộp theo mùa ghi được bánh con đã khai ở Định mức (anh Việt chọn 26/12/2026).
+	thu_cong_thuc_hop_1073,
 )
 
 

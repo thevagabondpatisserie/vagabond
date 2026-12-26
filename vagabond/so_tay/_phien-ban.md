@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1074
+- Công thức hộp bánh theo mùa
+Mới: Công thức hộp bánh theo mùa ghi được bánh bên trong, bấm [[+ Thêm bánh trong hộp]] là máy điền sẵn theo Định mức. Giá vốn hộp tính đủ cả bánh. | Công thức hộp bánh theo mùa
+Việc Bếp / Kho: Lập công thức cho từng bánh con trước, rồi lập công thức hộp Tết ở màn Công thức. | Công thức hộp bánh theo mùa
+
 ## v1073
 - Xin bếp làm bánh để chụp hình, quay phim
 - Bill bếp: Yêu cầu sản xuất tự in ra giấy

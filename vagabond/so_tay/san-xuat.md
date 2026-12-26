@@ -534,6 +534,24 @@ Từ khoá: tạo công thức, lập công thức, thêm BOM, định mức m�
 **Lưu ý**
 - Ghi sổ xong, lệnh sản xuất và giá vốn tính theo bản này.
 
+## Công thức hộp bánh theo mùa
+Từ khoá: công thức hộp bánh, bánh trong hộp, bánh con, hộp Tết, hộp Trung thu, giá vốn hộp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp phó soạn; bếp trưởng, giám đốc ghi sổ | Công thức (/cong-thuc) | [[+ Thêm bánh trong hộp]] |
+
+**Các bước**
+1. Khai trước ở màn Kiểm bánh theo mùa, mục Định mức: trong hộp có bánh nào, mỗi loại mấy cái.
+2. Lập công thức hộp, bấm [[+ Thêm bánh trong hộp]]. Máy điền sẵn các bánh và số lượng cho cả mẻ.
+3. Bấm [[+ Thêm nguyên liệu]] để thêm hộp, túi.
+4. Làm bánh con và nhập kho trước, rồi mới hoàn tất lệnh đóng hộp. Máy trừ bánh con ở kho nhập hộp, không trừ lại bột, đường.
+
+**Lưu ý**
+- Không thấy nút: hộp chưa khai Định mức, hoặc công thức đã đủ bánh.
+- Máy báo "khai ở mục Định mức": bánh đó chưa thuộc hộp này, khai rồi thêm lại.
+- Giá vốn hộp gồm cả giá vốn bánh bên trong, nên bánh con cũng phải có công thức.
+
 ## Điều chỉnh công thức đang dùng
 Từ khoá: sửa công thức, điều chỉnh công thức, đổi định mức, đổi định lượng, phiên bản mới, cập nhật BOM, sửa BOM, bỏ bản nháp
 

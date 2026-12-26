@@ -94,6 +94,16 @@ def no_cong_thuc(viec, cong_thuc, mac_dinh, bep_cua, ton, tat=()):
 	return ra
 
 
+def bo_banh_con(cong_thuc, goc, banh_con):
+	"""Bánh con trong hộp theo mùa có lệnh sản xuất riêng nên nguyên liệu của nó tính ở lệnh đó.
+	Bỏ dòng bánh con khỏi công thức hộp, không thì xin nguyên liệu hai lần. THUẦN (v1073).
+
+	goc: [(mã món, bom)], banh_con: {mã hộp: {mã bánh con}}."""
+	for ma, bom in goc or []:
+		if banh_con.get(ma) and bom in cong_thuc:
+			cong_thuc[bom]["dong"] = [d for d in cong_thuc[bom]["dong"] if d["ma"] not in banh_con[ma]]
+
+
 def chia_dong(can, mon, kho_cua, bep_co_kho):
 	"""Chia phần cần thành dòng xin được và dòng để riêng kèm lý do. THUẦN.
 
@@ -208,6 +218,7 @@ def tinh(doc):
 	doc: Production Plan, lưu rồi hay chưa đều được. Trả (dòng xin, dòng để riêng, tên món)."""
 	from vagabond import ke_hoach_sx as khsx
 	from vagabond import kho_san_xuat as ksx
+	from vagabond.hop_qua import banh_con_theo_hop
 
 	gom = {}
 	for r in doc.get("po_items") or []:
@@ -215,6 +226,7 @@ def tinh(doc):
 		g[0] += flt(r.planned_qty)
 		g[1] += flt(r.get("produced_qty"))
 	cong_thuc, mac_dinh = _bom_dang_dung({b for _m, b in gom})
+	bo_banh_con(cong_thuc, gom, banh_con_theo_hop([m for m, _b in gom]))
 	cac_ma = {m for m, _b in gom} | {d["ma"] for o in cong_thuc.values() for d in o["dong"]}
 	mon, bep_cua = _ho_so(cac_ma)
 	# Đọc tồn mọi mã: bán thành phẩm có thể chỉ được chỉ định công thức, không có công thức mặc định.
