@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1080
+- Chat tư vấn khách: tên, ảnh, giới tính, ngày sinh của khách
+Sửa: Khách mới nhắn qua Facebook hiện lại tên và ảnh thật, không còn "Khách Facebook". Tên hiện sau khoảng một tới hai phút. | Chat tư vấn khách: tên, ảnh, giới tính, ngày sinh của khách
+
 ## v1079
 - Thông báo khi nhân viên vào ca, ra ca
 Mới: Nhân viên bấm Vào ca, Ra ca là điện thoại giám đốc và người phụ trách bộ phận báo ngay: tên, giờ, bộ phận, ca, điểm chấm công. | Thông báo khi nhân viên vào ca, ra ca
