@@ -20,6 +20,9 @@ Mới: Món kế hoạch cần mà Kho tổng hết thì 06:00 tự vào Gom yê
 Việc Bếp / Kho: Soạn và ghi sổ theo đúng phiếu máy gửi, món trên phiếu đều là món Kho tổng đang có. | Xin chuyển nguyên liệu từ kho tổng về bếp
 Việc Kế toán / Thu mua: Mở Gom yêu cầu mua, chốt món có chip đỏ Kế hoạch thiếu trước. | Tồn tối thiểu: hệ thống soạn sẵn hàng Kho tổng cần mua
 
+## v1064
+- Không đổi thao tác: email mã đăng nhập Cổng nhà cung cấp mang banner "Đăng nhập cổng nhà cung cấp", email trả lời đơn mua mang banner "Đơn mua hàng"; tổng hoá đơn chưa trả cộng đủ khi nhà cung cấp có trên 1.000 hoá đơn
+
 ## v1063
 - Không đổi thao tác: Bốn số lãi được lưu bền, giám đốc mở màn thấy số ngay, không còn lúc phải chờ máy tính lại
 
