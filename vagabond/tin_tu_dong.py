@@ -185,6 +185,12 @@ def gui_su_kien(ma, ht, gia_tri, khoa, don=None):
 	if hop_thu.P.la_nhom(frappe.db.get_value(hop_thu.DT_HT, ht, "ma_khach_kenh")):
 		return "nhom"  # v1082: nhóm chat không nhận tin tự động
 	khoa = str(khoa)[:60]
+	if don:
+		from vagabond import hop_thu_don
+
+		# Đơn có thể vừa bị huỷ trong lúc việc nền chờ tới lượt.
+		if hop_thu_don.da_huy(frappe.db.get_value(DT_DON, don, ["huy_luc", "phieu_dat"], as_dict=True) or {}):
+			return "huy"
 	link = ""
 	if don and not frappe.db.exists(hop_thu.DT_TIN, {"hoi_thoai": ht, "khoa_gui": khoa}):
 		# Dựng TRƯỚC khi khoá hội thoại: lượt hỏi mã có thể mất vài giây, không giữ khung chat chờ.
@@ -211,8 +217,6 @@ def gui_su_kien(ma, ht, gia_tri, khoa, don=None):
 		frappe.db.commit()
 		return "chan"
 	if kq.get("ok") and don:
-		from vagabond import hop_thu_don
-
 		hop_thu_don.ghi_da_xac_nhan(don, ht, link)
 		frappe.db.commit()
 	return "gui" if kq.get("ok") else "loi"

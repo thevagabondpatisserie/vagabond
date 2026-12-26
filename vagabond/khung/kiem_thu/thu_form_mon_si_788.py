@@ -86,6 +86,8 @@ def _tao_form(mon, kb=KB, mv=MV):
 			return [Doi(name=m, item_name=ten.get(m, m)) for m in filters["name"][1]]
 		if dt == fk.DT:
 			raise _QuaKiem()
+		if dt == hop_thu_khach.DT_TIN:
+			return []  # v1082: đọc cách gọi khách để bỏ Anh, Chị khỏi tên trên form
 		raise AssertionError("bảng lạ " + dt)
 
 	va = [um.patch.object(hop_thu_khach, "_kiem", lambda: None),

@@ -3035,7 +3035,7 @@ Từ khoá: chat tư vấn khách, tin nhắn khách, inbox, Messenger, Instagra
 |---|---|---|
 | Sales | Chat tư vấn khách (/chat-tu-van-khach) | [[Gửi]], [[Câu mẫu]], [[Gửi món]], [[Gửi menu]], [[Việc khác]] |
 
-Tin khách nhắn Facebook, Instagram, TikTok, Zalo OA, WhatsApp về chung một danh sách. Sales trả lời ngay trong app.
+Tin khách từ mọi kênh về chung một danh sách, Sales trả lời ngay trong app.
 
 **Các bước**
 1. Phân hệ Bán hàng, bấm [[Chat tư vấn khách]]. Tin mới nhất luôn trên cùng. Chip lọc theo trạng thái, kênh, khoảng ngày.
@@ -3053,7 +3053,7 @@ Tin khách nhắn Facebook, Instagram, TikTok, Zalo OA, WhatsApp về chung mộ
 
 **Lưu ý**
 - Không gõ số tài khoản vào tin: hệ thống chặn để giữ an toàn cho trang Facebook.
-- Tin cũ trước lúc bật kênh xem ở Pancake.
+- Tin cũ trước lúc bật kênh: xem ở Pancake.
 
 ## Biết khách đã xem tin nhắn của tiệm
 Từ khoá: khách đã xem, đã đọc, seen, khách xem mà không trả lời, nhắc lại khách
@@ -3098,7 +3098,7 @@ Từ khoá: Zalo cá nhân, Zalo tiệm, Zalo riêng, nhóm Zalo, không phải 
 |---|---|---|
 | Sales | Chat tư vấn khách, một hội thoại Zalo cá nhân | [[Gửi]], [[Việc khác]], [[Không phải khách]] |
 
-Khách nhắn số Zalo cá nhân của tiệm thì tin vào chung Chat tư vấn khách. Biểu tượng Zalo có hình người ở góc là Zalo cá nhân, không có là Zalo OA.
+Khách nhắn số Zalo cá nhân của tiệm thì tin vào chung Chat tư vấn khách. Biểu tượng có hình người ở góc là Zalo cá nhân.
 
 **Các bước**
 1. Mở hội thoại, trả lời như các kênh khác. Khách nhận tin từ số Zalo của tiệm.
@@ -3109,7 +3109,7 @@ Khách nhắn số Zalo cá nhân của tiệm thì tin vào chung Chat tư vấ
 **Lưu ý**
 - Nhóm chat cũng vào app, dòng có chữ Nhóm chat. Trên mỗi tin có tên người nhắn; bấm [[Gửi]] là cả nhóm thấy.
 - Nhóm nội bộ, nhóm không liên quan tới khách: bấm [[Việc khác]], [[Không phải khách]] một lần là thôi hiện.
-- Máy không tự gửi tin nào vào nhóm. Nhóm không nối vào hồ sơ của một khách: gõ tên, số điện thoại người đặt ở thẻ Tạo đơn.
+- Máy không tự gửi tin nào vào nhóm. Lên đơn cho nhóm thì gõ tên, số người đặt.
 - Nhân viên đang làm có số điện thoại trong hồ sơ, đã kết bạn Zalo với tiệm thì tin không vào app. Còn lọt thì bấm [[Không phải khách]].
 - Chỉ nhận tin từ lúc bật. Gửi món qua Zalo cá nhân là tin chữ kèm link đặt trên web.
 - Thả cảm xúc và dòng Zalo nhắc sinh nhật không tính là khách nhắn.
@@ -3181,13 +3181,13 @@ Từ khoá: lên đơn từ tin nhắn, tạo đơn, sổ địa chỉ khách, t
 Lên đơn trong hội thoại: đơn vào Pancake POS như đơn tạo tay, rồi gửi khách mã QR của đơn.
 
 **Các bước**
-1. Trên điện thoại, trong hội thoại bấm [[Đơn]]. Trên máy tính, thẻ [[Tạo đơn]] nằm ngay bên phải.
+1. Điện thoại: bấm [[Đơn]]. Máy tính: thẻ [[Tạo đơn]] ở bên phải.
 2. Bấm [[Thêm món]], tìm món theo tên, chọn số lượng.
-3. Chọn [[Giao tận nơi]] hoặc [[Nhận tại quầy]]. Giao: chọn địa chỉ trong sổ địa chỉ hoặc [[Thêm địa chỉ mới]]; người nhận khác người đặt thì gõ tên, số người nhận.
+3. Chọn [[Giao tận nơi]] hoặc [[Nhận tại quầy]]. Giao: chọn trong sổ địa chỉ hoặc [[Thêm địa chỉ mới]]; người nhận khác thì gõ tên, số.
 4. Bấm [[Tra phí]] để lấy phí giao từ GreenSM, hoặc nhập tay.
 5. Chọn cửa hàng, ngày nhận, khung giờ, cách trả tiền, Sales chốt đơn (nhận hoa hồng).
-6. Khách đã chốt thì bấm [[Tạo đơn]]. Khách còn suy nghĩ mà cần giữ bánh thì bấm [[Giữ tạm]]. Chưa xong thì cứ để đó, máy tự lưu nháp.
-7. Tin Xác nhận đơn kèm link thanh toán tự gửi khách sau khoảng một phút. Tin này đang tắt thì bấm [[Gửi xác nhận]] hoặc [[Gửi QR]] ở khối Đơn của khách.
+6. Khách đã chốt thì bấm [[Tạo đơn]]. Cần giữ bánh thì bấm [[Giữ tạm]]. Chưa xong thì để đó, máy tự lưu nháp.
+7. Tin Xác nhận đơn kèm link thanh toán tự gửi khách sau khoảng một phút. Tin đang tắt thì bấm [[Gửi xác nhận]] hoặc [[Gửi QR]] ở khối Đơn của khách.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -3343,13 +3343,13 @@ Từ khoá: link thanh toán, trang thanh toán, mã QR, app ngân hàng, TPBank
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Khách mua | Link trong tin nhắn, dạng thevagabondpatisserie.com/thanh-toan-don/... | [[Ngân hàng khác]], [[Chép]] |
+| Khách mua | Link trong tin nhắn, dạng thevagabondpatisserie.com/thanh-toan-don/... | "Ngân hàng khác", [[Chép]] |
 
 Sales đọc để trả lời khi khách hỏi.
 
 **Cách dùng**
 1. Khách dùng MB, BIDV, VietinBank, ACB, OCB: bấm biểu tượng là app mở, số tiền và nội dung điền sẵn.
-2. Ngân hàng khác (Vietcombank, Techcombank, TPBank...): bấm [[Ngân hàng khác]], chọn ngân hàng, lưu ảnh mã QR rồi quét ảnh đó trong app. Số tiền, nội dung vẫn tự điền.
+2. Ngân hàng khác (Vietcombank, Techcombank, TPBank...): bấm "Ngân hàng khác", chọn ngân hàng, lưu ảnh mã QR rồi quét ảnh đó trong app. Số tiền, nội dung vẫn tự điền.
 3. Chuyển xong khách cứ để trang mở: tiền về là trang báo Tiệm đã nhận thanh toán.
 
 **Lưu ý**

@@ -37,7 +37,7 @@ from vagabond import so_don_erp_thuan as SD
 DT = "Vagabond Don Hop Thu"
 # Cột của một đơn đã lên mà bảng xem lại, chip tiền, nhịp kiểm tiền đọc. huy_luc: dấu huỷ
 # Pancake ghi bởi huy_don_chat (BL-13, BL-14). Mọi nơi đọc đơn đã lên dùng chung danh sách này.
-COT_DON = ["name", "ma_don", "tong", "gui_luc", "link_tt", "phieu_dat", "du_lieu", "huy_luc", "xac_nhan_luc", "tam", "chot_luc"]
+COT_DON = ["name", "hoi_thoai", "ma_don", "tong", "gui_luc", "link_tt", "phieu_dat", "du_lieu", "huy_luc", "xac_nhan_luc", "tam", "chot_luc"]
 
 
 def _sales_hop_le():
@@ -584,7 +584,7 @@ def don_da_dat(ht, khach=None, gioi_han=10):
 		if ht not in cac_ht:
 			cac_ht.append(ht)
 	ds = frappe.get_all(DT, filters={"hoi_thoai": ["in", cac_ht], "trang_thai": "Đã lên đơn"},
-		fields=COT_DON + ["hoi_thoai"],
+		fields=COT_DON,
 		order_by="gui_luc desc", limit_page_length=gioi_han)
 	return _ve_cac_don(ds)
 
@@ -1240,7 +1240,7 @@ def xac_nhan_don(ma=None):
 	d = frappe.get_doc(DT, ma, for_update=True)
 	if d.trang_thai != "Đã lên đơn":
 		frappe.throw("Đơn chưa lên. Bấm Tạo đơn trước.")
-	if d.get("huy_luc"):
+	if da_huy(d, khoa=True):
 		frappe.throw("Đơn %s đã huỷ." % d.ma_don, title="Đơn đã huỷ")
 	if not d.tam:
 		return {"ok": 1, "lap": 1, "loi_nhan": "Đơn %s đã xác nhận rồi." % d.ma_don}
@@ -1258,6 +1258,19 @@ def xac_nhan_don(ma=None):
 	frappe.db.commit()
 	cau = "Tin xác nhận đang gửi khách." if _tin_tu_gui(d) else "Bấm Gửi xác nhận để báo khách." if d.hoi_thoai else ""
 	return {"ok": 1, "ma_don": d.ma_don, "loi_nhan": ("Đã xác nhận đơn %s. %s" % (d.ma_don, cau)).strip()}
+
+
+def da_huy(d, khoa=False):
+	"""Đơn đã lên còn hiệu lực không, MỘT nơi cho mọi chỗ báo khách. Dấu huy_luc chỉ theo đơn Pancake và sổ đơn;
+	đơn có phiếu đặt thì đọc chính phiếu đó, huỷ hay đóng ở Desk là thôi (Codex #1062)."""
+	if d.get("huy_luc"):
+		return True
+	if not d.get("phieu_dat"):
+		return False
+	from vagabond import don_chat_erp
+
+	tt = don_chat_erp.tom_tat(d.get("phieu_dat"), khoa=khoa)
+	return not tt or bool(tt["huy"])
 
 
 def _het_tam(d, p):
@@ -1507,7 +1520,7 @@ def gui_xac_nhan(ma=None, khoa_gui=None, ht=None):
 		frappe.throw("Đơn %s đang giữ tạm. Bấm Xác nhận đơn trước." % d.ma_don, title="Đơn đang tạm")
 	if not d.get("hoi_thoai"):
 		frappe.throw("Đơn này lên ngoài chat nên chưa có khung chat để gửi.")
-	if d.get("huy_luc"):
+	if da_huy(d):
 		frappe.throw("Đơn %s đã huỷ. Không gửi xác nhận cho đơn đã huỷ." % d.ma_don, title="Đơn đã huỷ")
 	if _xn_dang(d):
 		frappe.throw("Tin xác nhận đang tự gửi. Chờ một phút rồi xem lại khung chat.", title="Đang gửi")

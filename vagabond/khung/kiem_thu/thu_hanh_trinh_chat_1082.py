@@ -76,7 +76,7 @@ class _San:
 		self.va = [um.patch.object(vd, "_day_trang_thai_pancake", day_tt),
 			um.patch("vagabond.tang_qua_don._doc_don_pancake", lambda c, k, pid: None if self.tt is None else {"status": self.tt}),
 			um.patch("vagabond.lib.cfg", lambda: Doi(), create=True), um.patch("vagabond.lib.key", lambda *a: "gia", create=True),
-			um.patch.object(hk, "gui_trong_khoa", gui), um.patch.object(td, "cai", lambda: cai), um.patch.object(td, "xung_cua", lambda ht: "chị"),
+			um.patch.object(hk, "gui_trong_khoa", gui), um.patch.object(td, "cai", lambda c=None: cai), um.patch.object(td, "xung_cua", lambda ht: "chị"),
 			um.patch.object(td, "ten_cua_hang", lambda m: "D1"), um.patch.object(td, "link_kem", lambda ten: link),
 			um.patch.object(td, "xep", lambda ma, ht, gt, khoa, **k: self.xep.append((ma, khoa)) or 1),
 			um.patch.object(hd, "now_datetime", lambda: BAY_GIO)]
@@ -197,7 +197,9 @@ def _quet_bao():
 	bao = []
 	kho = _Kho([{"name": "HT-1", "giai_doan": "Thanh toán"}], [don("D1", "90001"), don("D2", "90002")],
 		[_yc("Y1", "90001"), _yc("Y2", "90002", nd="ZZZZ9999YYYY8888", tt="Da thanh toan")], [_sk("BT-1")])
-	with um.patch.object(td, "nhan_tien_don_chat", lambda x, p: bao.append(x["ma_don"])):
+	# Chạy thật nhan_tien_don_chat trên đúng các cột câu đọc xin (Codex #1062: thiếu cột hội thoại nên tin không đi).
+	with um.patch.object(td, "xep", lambda ma, ht, gt, khoa, **k: bao.append(gt["[Mã đơn]"]) if ht == "HT-1" else 0), \
+			um.patch.object(td, "ten_cua_hang", lambda m: ""), um.patch.object(frappe.utils, "nowdate", lambda: "", create=True):
 		_chay(kho, hd.quet_tien_chat, ["HT-1"])
 		la("chỉ đơn vừa khớp", bao, ["90001"])
 		kho.ht[0]["giai_doan"] = "Thanh toán"
@@ -310,3 +312,27 @@ def _sua_tam():
 			sd.xem_sua("DHT-1", {})
 			nem("cập nhật bị chặn", lambda: sd.cap_nhat_don("DHT-1", {}))
 		la("tam=%s: cả hai nơi" % tam, hoi, [tam, tam])
+
+
+@ca("v1082 Codex #1062: phiếu đặt ERP đã huỷ hay đóng ở nơi khác thì Xác nhận đơn, Gửi xác nhận và tin tự gửi đều dừng, khách không nhận gì")
+def _phieu_huy():
+	from vagabond import don_chat_erp
+
+	for huy in (1, None, 0):
+		doc = []
+
+		def tom(so, khoa=False):
+			doc.append(khoa)
+			return None if huy is None else {"huy": huy}
+		with _San(tam=1, phieu_dat="SO-1", don_pancake="") as s, um.patch.object(don_chat_erp, "tom_tat", tom), um.patch.object(s.hd, "_xn_dang", lambda x: 0):
+			if huy == 0:
+				s.hd.xac_nhan_don("DHT-1")
+				la("phiếu còn: xác nhận, đọc có khoá", (s.d["tam"], len(s.xep), doc), (0, 1, [True]))
+				continue
+			nem("xác nhận", lambda: s.hd.xac_nhan_don("DHT-1"))
+			la("còn Tạm, không báo khách", (s.d["tam"], s.xep), (1, []))
+			s.d["tam"] = 0
+			nem("gửi xác nhận", lambda: s.hd.gui_xac_nhan("DHT-1", "xn:1"))
+			with um.patch.object(td, "ten_cua_hang", lambda m: ""):
+				la("tin tự gửi tới lượt thì thôi", td.gui_su_kien("xac_nhan", "HT-1", {}, "td:xn:DHT-1", don="DHT-1"), "huy")
+			la("không gửi", s.gui, [])

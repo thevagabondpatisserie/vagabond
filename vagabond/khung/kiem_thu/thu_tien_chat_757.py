@@ -95,6 +95,11 @@ def _ve_don():
 
 # ------------------------------------------------------------------ chạm Frappe (bản giả)
 
+def _chieu(x, cot):
+	"""Chỉ trả các cột câu đọc xin, như MariaDB (Codex #1062: bản giả trả đủ cột nên không thấy cột bị quên)."""
+	return Doi({k: x.get(k) for k in cot})
+
+
 class _Kho:
 	"""Bảng giả: hội thoại, đơn chat, yêu cầu QR, sao kê. Ghi lại mọi lần ghi."""
 
@@ -121,7 +126,7 @@ class _Kho:
 			ds = [Doi(x) for x in self.don if x["hoi_thoai"] == f.get("hoi_thoai") and x["trang_thai"] == "Đã lên đơn"]
 			if "gui_luc" in f:
 				ds = [x for x in ds if x["gui_luc"] >= f["gui_luc"][1]]
-			return ds
+			return [_chieu(x, fields) for x in ds]
 		if dt == "Vagabond Yeu Cau TT":
 			return [Doi(y) for y in self.yc if y["ma_don"] in f["ma_don"][1] and y["tinh_trang"] != "Da huy"]
 		raise AssertionError("bảng lạ " + dt)
@@ -146,7 +151,8 @@ class _Kho:
 		if "Vagabond Don Hop Thu" in q and "for update" in q:
 			self.don.extend(self.don_khi_khoa)
 			self.don_khi_khoa = []
-			return [Doi(x) for x in self.don if x["hoi_thoai"] == a["ht"] and x["trang_thai"] == "Đã lên đơn"
+			cot = [c.strip() for c in q.split("select", 1)[1].split("from", 1)[0].split(",")]
+			return [_chieu(x, cot) for x in self.don if x["hoi_thoai"] == a["ht"] and x["trang_thai"] == "Đã lên đơn"
 				and x["gui_luc"] >= a["moc"]]
 		if "Vagabond Hoi Thoai" in q and "for update" in q:
 			if self.gd_khi_khoa is not None:

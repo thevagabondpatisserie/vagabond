@@ -41,7 +41,7 @@ def _():
 		"from": {"id": "pzl_g_" + gid, "name": "Nhóm Kiểm Thử", "is_group": True}}
 	tin = [{"id": "g%d-%d" % (bay, i), "type": "INBOX", "original_message": chu, "inserted_at": _giay(bay - 20 + i),
 		"from": {"id": "pzl_u_%d%d" % (bay, i), "name": ten, "is_group": True}} for i, (ten, chu) in enumerate(
-			(("Người Giả A", "Cho nhóm đặt bánh, số em 0398000111"), ("Người Giả B", "còn bánh kem không")))]
+			(("Người Giả A", "Cho nhóm đặt bánh, số 0398000111"), ("Người Giả B", "còn bánh kem không")))]
 
 	def goi(pt_, duong, tok, params=None, than=None, phien="v1"):
 		return {"conversations": [nhom]} if duong.endswith("/conversations") else {"messages": list(reversed(tin))}

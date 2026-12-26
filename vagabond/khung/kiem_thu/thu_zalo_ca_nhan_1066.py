@@ -137,4 +137,4 @@ def _man():
 	la("gọi", kq["goi"], ["vagabond.hop_thu_khach.khong_phai_khach", {"ht": "HT1", "bat": 1}])
 	la("nhận lại", kq["lai"], ["vagabond.hop_thu_khach.khong_phai_khach", {"ht": "HT9", "bat": 0}])
 	la("quá 8 người thì có ô tìm, không có nút quét mã", kq["tim"], ["", "tim"])
-	la("lưu", kq["luu"], {"zcn_nhan": 1, "zcn_gui": 0, "pc_zcn_trang": TR, "pc_zcn_ma": "ma-gia"})
+	la("lưu (v1082: chỉ công tắc vừa đổi)", kq["luu"], {"zcn_nhan": 1, "pc_zcn_trang": TR, "pc_zcn_ma": "ma-gia"})

@@ -24,11 +24,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 Mới: Khách chưa chốt thì bấm Giữ tạm để giữ bánh trên Kiểm bánh; khách chốt thì bấm Xác nhận đơn. | Chat tư vấn khách: đơn Tạm giữ bánh cho khách
 Mới: Đơn của khách nằm đầu tab Thông tin, có ảnh bánh, ngày nhận, nút Gửi xác nhận. | Chat tư vấn khách: xem lại đơn đã đặt và tiền của đơn
 Mới: Tin Xác nhận đơn kèm luôn link thanh toán ngắn, khách mở ra thấy món, mã QR, app ngân hàng. | Khách mở link thanh toán: thông tin thanh toán đơn hàng
+Sửa: Thẻ Tạo đơn tự điền tên người đặt kèm Anh, Chị. | Chat tư vấn khách: tên người đặt tự điền kèm Anh, Chị
 Sửa: Đơn chốt từ chat tự vào cột Đã đặt của Kiểm bánh, khỏi trừ tay. | Chat tư vấn khách: đơn Tạm giữ bánh cho khách
 Mới: Khách hỏi còn bánh gì thì bấm Gửi menu, máy soạn sẵn tên, cỡ, giá bánh đang có theo Kiểm bánh. | Chat tư vấn khách: gửi menu bánh đang có hôm nay
-Mới: Thẻ Tạo đơn tự điền tên người đặt kèm Anh, Chị. | Chat tư vấn khách: tên người đặt tự điền kèm Anh, Chị
 Sửa: Gửi tin Facebook, Instagram nhanh hơn, tin khách mới hiện sau khoảng 3 giây, mở thông tin khách nhanh hơn. | Chat tư vấn khách: xem lại đơn đã đặt và tiền của đơn
-Mới: Nhóm chat trên Zalo của tiệm vào Chat tư vấn khách, có tên từng người nhắn. | Chat tư vấn khách: tin nhắn Zalo cá nhân của tiệm
+Mới: Nhóm chat trên Zalo của tiệm vào app, có tên từng người nhắn. | Chat tư vấn khách: tin nhắn Zalo cá nhân của tiệm
 Việc Sales / Quầy: Nhóm nội bộ hiện lên thì bấm Việc khác, Không phải khách một lần. | Chat tư vấn khách: tin nhắn Zalo cá nhân của tiệm
 
 ## v1080
