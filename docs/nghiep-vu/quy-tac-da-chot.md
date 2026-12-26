@@ -309,3 +309,7 @@
 - Kiểm bánh nhắc Sales trong ca tắt món còn 1 hoặc hết, mở lại khi có bánh, theo từng sàn, từng cửa hàng; đồng thời xin hai sàn cấp
   quyền để hệ thống tự tắt. Hai kênh này là hai kênh bán mạnh nhất nên làm phần sàn thì làm cho cả hai.
 - Số chỉ để nhắc, không chặn bán hàng, ghi sổ hay hoá đơn (QT-35). Một nguồn: `nhac_mon_san.py`; ca chốt `thu_nhac_mon_san_1074`.
+
+## Thông báo nhân viên vào ca, ra ca (anh Việt yêu cầu 26/12/2026, v1079)
+- Mỗi lượt Vào ca, Ra ca báo lên điện thoại giám đốc và quản lý của nhân viên đó, có tên nhân viên, bộ phận, ca, điểm chấm công.
+- Quản lý chỉ nhận người trong phạm vi mình xem được ở Bảng chấm công. Một nguồn: `bao_cham_cong.nguoi_quan_ly`; ca chốt `thu_bao_cham_cong_1079`.

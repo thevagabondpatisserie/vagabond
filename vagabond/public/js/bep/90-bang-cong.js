@@ -79,7 +79,23 @@ function bcNhatKyChu(x) {
   return { dau: [dau, x.ten || x.nguoi || ''].filter(Boolean).join(' · '), doi: (doi.join(', ') || 'giữ giờ cũ') + (x.nguon === 'bo_sung' ? ' (duyệt Bổ sung công)' : ''), ly_do: x.ly_do || '' };
 }
 
+/* v1079: mở từ thông báo Vào ca, Ra ca (/bang-cham-cong?ca=...): vào thẳng Chi tiết ca, lùi về là Bảng chấm công. */
+var bcMoSan = '';
+try { bcMoSan = ccCaTuDiaChi(location.search, location.pathname, '/bang-cham-cong'); } catch (eBcMo) { }
+/* Đang xem Chi tiết ca mà chưa sửa gì: thông báo sau mở thẳng, không hỏi phần chưa lưu. */
+function bcChiXem() {
+  var x = bcCa.kq || {}, st = bcCa.sua || {}, g = document.querySelector('#bcca_ghi');
+  return S.stack[S.stack.length - 1] === scrBcCa && !st.ly && !(g ? g.value : st.ghi) && (st.vao || '') === (x.vao_dung || '') && (st.ra || '') === (x.ra_dung || '');
+}
+function bcMoTuThongBao(ma) {
+  if (!ma) return go(scrBangCong);
+  if (S.stack[S.stack.length - 1] !== scrBcCa) return bcMoCa(ma);
+  bcCa = { ma: ma, kq: null, sua: null };
+  go(scrBcCa, true);
+}
+
 async function scrBangCong() {
+  if (bcMoSan) { var mo = bcMoSan; bcMoSan = ''; bcMoCa(mo); return; }
   frame('Bảng chấm công', ccCho('Đang tổng hợp công...'));
   try { bcKq = await api('vagabond.cham_cong.bang_cong', { che_do: bcS.che_do, ngay_xem: bcS.ngay, thang: bcS.thang }); }
   catch (e) { var k0 = frame('Bảng chấm công', ccLoi(errMsg(e), 'data-bcthu="1"')); k0.onclick = function (ev) { if (ev.target.closest('[data-bcthu]')) go(scrBangCong, true); }; return; }
@@ -164,9 +180,11 @@ function bcMoCa(ma) { bcCa = { ma: ma, kq: null, sua: null }; go(scrBcCa); }
 
 async function scrBcCa() {
   frame('Chi tiết ca', ccCho('Đang tải ca...'));
-  try { bcCa.kq = await api('vagabond.cham_cong.chi_tiet_ca', { ma: bcCa.ma }); }
-  catch (e) { var k0 = frame('Chi tiết ca', ccLoi(errMsg(e), 'data-bccathu="1"')); k0.onclick = function (ev) { if (ev.target.closest('[data-bccathu]')) go(scrBcCa, true); }; return; }
-  var x = bcCa.kq;
+  var conMan = vgbManNay(scrBcCa), kq;
+  try { kq = await api('vagabond.cham_cong.chi_tiet_ca', { ma: bcCa.ma }); }
+  catch (e) { if (!conMan()) return; var k0 = frame('Chi tiết ca', ccLoi(errMsg(e), 'data-bccathu="1"')); k0.onclick = function (ev) { if (ev.target.closest('[data-bccathu]')) go(scrBcCa, true); }; return; }
+  if (!conMan()) return;     /* mở ca khác trong lúc chờ: lời đáp cũ không được đè */
+  var x = bcCa.kq = kq;
   bcCa.sua = { vao: x.vao_dung || '', ra: x.ra_dung || '', ly: '', ghi: '' };
   bcCaVe();
 }

@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1079
+- Thông báo khi nhân viên vào ca, ra ca
+Mới: Nhân viên bấm Vào ca, Ra ca là điện thoại giám đốc và người phụ trách bộ phận báo ngay: tên, giờ, bộ phận, ca, điểm chấm công. | Thông báo khi nhân viên vào ca, ra ca
+Việc Sales / Quầy: Người phụ trách bộ phận, điểm làm mở app trên điện thoại, bấm Cho phép ở hộp Bật quyền để nhận thông báo. | Thông báo khi nhân viên vào ca, ra ca
+Việc Bếp / Kho: Người phụ trách bộ phận, điểm làm mở app trên điện thoại, bấm Cho phép ở hộp Bật quyền để nhận thông báo. | Thông báo khi nhân viên vào ca, ra ca
+
 ## v1077
 - Không đổi thao tác: bấm Thêm món ở Tính tiền là bảng món mở ngay, không còn đứng máy vài giây; cuộn xuống thì món hiện tiếp. Các màn danh sách dài khác cũng nhẹ hơn.
 

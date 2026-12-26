@@ -143,7 +143,7 @@ def _cong_tac():
 	js = """const fs=require('fs'),vm=require('vm');
 function lay(tep,ten){const s=fs.readFileSync(tep,'utf8'),i=s.indexOf('function '+ten+'(');return s.slice(i,s.indexOf('\\n}\\n',i)+3)}
 const c={};vm.createContext(c);
-vm.runInContext(lay(process.argv[1]+'/58-crm.js','crmCongTac')+lay(process.argv[1]+'/17-cai-dat.js','tbChatKhach'),c);
+vm.runInContext(lay(process.argv[1]+'/58-crm.js','crmCongTac')+lay(process.argv[1]+'/17-cai-dat.js','tbTheLoai')+lay(process.argv[1]+'/17-cai-dat.js','tbChatKhach'),c);
 const m={la_sales:1,bat:1,cho_phut:2,gian_phut:10,gio_tu:7,gio_den:22};
 const b=c.tbChatKhach(m),t=c.tbChatKhach(Object.assign({},m,{bat:0}));
 console.log(JSON.stringify([c.tbChatKhach({la_sales:0,bat:1}),c.tbChatKhach({}),/aria-checked="true"/.test(b),/aria-checked="false"/.test(t),b.includes('quá 2 phút')&&b.includes('ít nhất 10 phút')&&b.includes('từ 7 giờ tới 22 giờ')]))"""
