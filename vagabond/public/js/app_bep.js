@@ -31564,7 +31564,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1070';
+var APPVER = '1071';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -109539,6 +109539,7 @@ function htkCss() {
     '@media (max-width:600px){#hkHt .hk-dai{flex-wrap:wrap}#hkHt .hk-dai [data-loai],#hkHt .hk-dai [data-gdoi]{flex:1 1 60px;max-width:max-content}#hkHt .hk-tiepw{flex:1 1 100%}#hkHt .hk-tiepw .hk-tt{width:100%;justify-content:center}}',
     '@media (max-width:600px){#hkHt .hk-dai .ten{display:none}#hkHt .hk-dai{gap:6px}#hkHt .hk-dai .hk-tt{padding-left:8px;padding-right:8px}#hkHt .hk-dai .hk-tt svg{display:none}#hkHt .hk-dai [data-them]{padding:0;width:44px;justify-content:center}#hkHt .hk-dai [data-them] svg{display:inline}}',
     '#hkHt .hk-soan{bottom:-24px;margin:8px calc(-1*var(--ui-le-may,12px)) -24px;padding:8px var(--ui-le-may,12px) max(16px,calc(env(safe-area-inset-bottom,0px) + 4px))}',
+    '#vgb.hk-phim #hkHt .hk-soan{padding-bottom:8px}',
     '.hk-m3 .hk-dai{position:sticky;top:0;z-index:3;padding:8px 2px;background:var(--ui-bar-solid,#f6f7f9)}',
     /* Ba cột: tên khách ghim ở đầu cột chat (điện thoại đã có ở tiêu đề màn). Cột hẹp thì tên một hàng, nút một hàng, không cắt chữ. */
     '.hk-dai .tkh{display:none;font-size:16px;font-weight:700;line-height:1.4;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hk-m3 .hk-dai .tkh{display:block;flex:1 1 0}',
@@ -109954,8 +109955,40 @@ function htkDong(r, chon) {
 
 /* ==================== 2. Hội thoại ==================== */
 
+/* v1071 (anh Việt 26/12/2026): iPhone bật bàn phím không thu nhỏ trang mà đẩy cả trang lên, đầu màn có tên khách trôi
+   khỏi mép trên. Khung app thu lại vừa phần còn nhìn thấy, nên đầu màn đứng yên và ô trả lời nằm sát bàn phím.
+   THUẦN: phần còn nhìn thấy khi bàn phím đang mở, null khi không cần thu. Hụt dưới 120 điểm là thanh địa chỉ (iOS 26 còn
+   để lại 24 điểm sau khi bàn phím đóng), phóng to bằng hai ngón thì để nguyên. */
+function htkCoPhim(vv, cao) {
+  if (!vv || Math.abs((vv.scale || 1) - 1) > 0.01 || cao - vv.height < 120) return null;
+  return { tren: Math.max(0, Math.round(vv.offsetTop || 0)), cao: Math.round(vv.height) };
+}
+function htkTheoPhim() {
+  var v = document.getElementById('vgb'), a = document.activeElement;
+  if (!v) return;
+  var soan = a && a.getAttribute && a.getAttribute('data-htksoan') && a.closest('#hkHt');
+  var k = soan ? htkCoPhim(window.visualViewport, window.innerHeight) : null;
+  if (!k && !v.classList.contains('hk-phim')) return;
+  var c = document.getElementById('vgbBody'), day = soan && htkODay(c);
+  v.classList.toggle('hk-phim', !!k);
+  v.style.top = k ? k.tren + 'px' : '';
+  v.style.bottom = k ? 'auto' : '';
+  v.style.height = k ? k.cao + 'px' : '';
+  if (day && c) c.scrollTop = c.scrollHeight; /* đang xem tin mới nhất thì vẫn thấy tin mới nhất */
+}
+var HTK_NGHE_PHIM = 0;
+function htkNghePhim() {
+  var vv = window.visualViewport;
+  if (HTK_NGHE_PHIM || !vv || !vv.addEventListener) return;
+  HTK_NGHE_PHIM = 1;
+  vv.addEventListener('resize', htkTheoPhim);
+  vv.addEventListener('scroll', htkTheoPhim);
+  document.addEventListener('focusin', htkTheoPhim); /* sang ô của hộp khác lúc bàn phím còn mở */
+}
+
 async function scrHoiThoai(ht) {
   htkCss();
+  htkNghePhim();
   htkXaNhap();
   var conNay = vgbManNay(scrHoiThoai), cur = ht; /* kênh đang trả lời, đổi được trong cùng khung */
   var than = frame('Hội thoại', '<div id="hkHt"><div class="hk-tb">Đang tải hội thoại...</div></div>', {
