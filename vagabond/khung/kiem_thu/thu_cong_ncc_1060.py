@@ -150,8 +150,8 @@ def _kho_bang(bang):
 	def khop(r, loc):
 		return all(so[v[0]](r.get(k), v[1]) if isinstance(v, list) else r.get(k) == v for k, v in (loc or {}).items())
 
-	def get_all(dt, filters=None, fields=None, pluck=None, **k):
-		return [r[pluck] if pluck else _Dong(r) for r in bang.get(dt, []) if khop(r, filters)]
+	def get_all(dt, filters=None, fields=None, pluck=None, limit_page_length=0, **k):
+		return [r[pluck] if pluck else _Dong(r) for r in bang.get(dt, []) if khop(r, filters)][:limit_page_length or None]
 
 	def exists(dt, loc):
 		return bool(get_all(dt, loc if isinstance(loc, dict) else {"name": loc}))
@@ -201,6 +201,9 @@ def _ngoai_te():
 	with mock.patch.object(cm, "frappe", fr), mock.patch.object(cm.dc, "doc_so", lambda *a: so), mock.patch.object(cm, "nowdate", lambda: "2026-12-25"), mock.patch.object(cm, "_cong", lambda ma: _Dong(ncc="A", cong_ty="CT1")):
 		k = cm.thanh_toan("p")
 	la("từng tờ", [(x["ma"], x["tong"], x["con"], x["tien_te"], x["tt"], x["goc"]) for x in k["ds"]], [("U1", 2500000, 2500000, "VND", "chua", [100, "USD"]), ("U2", 1000000, 400000, "VND", "mot_phan", [40, "USD"]), ("U3", 10, 10, "USD", "chua", None), ("V1", 1001, 1001, "VND", "chua", None)])
+	with mock.patch.object(cm, "frappe", fr), mock.patch.object(cm.dc, "doc_so", lambda *a: so), mock.patch.object(cm, "nowdate", lambda: "2026-12-25"), mock.patch.object(cm, "_cong", lambda ma: _Dong(ncc="A", cong_ty="CT1")), mock.patch.object(cm, "SO_HD", 1):
+		cat = cm.thanh_toan("p")
+	la("danh sách bị cắt: tổng vẫn cộng đủ mọi tờ còn nợ", (len(cat["ds"]), cat["het"], cat["tong"]), (1, 0, k["tong"]))
 	la("tổng khớp sổ, không có điều chỉnh giả", [(x["tien_te"], x["con"], x["hoa_don"], x["khac"]) for x in k["tong"]], [("VND", 2901001, 2901001, 0), ("USD", 10, 10, 0)])
 
 

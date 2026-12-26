@@ -13,7 +13,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 
 ## v1064
-- Không đổi thao tác: email mã đăng nhập Cổng nhà cung cấp mang banner "Đăng nhập cổng nhà cung cấp", email trả lời đơn mua mang banner "Đơn mua hàng"
+- Không đổi thao tác: email mã đăng nhập Cổng nhà cung cấp mang banner "Đăng nhập cổng nhà cung cấp", email trả lời đơn mua mang banner "Đơn mua hàng"; tổng hoá đơn chưa trả cộng đủ khi nhà cung cấp có trên 1.000 hoá đơn
 
 ## v1063
 - Không đổi thao tác: Bốn số lãi được lưu bền, giám đốc mở màn thấy số ngay, không còn lúc phải chờ máy tính lại

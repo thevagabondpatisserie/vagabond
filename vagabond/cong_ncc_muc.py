@@ -150,19 +150,24 @@ def thanh_toan(ma=None):
 	c = _cong(ma)
 	if not c:
 		return LINK_SAI
-	hd = frappe.get_all("Purchase Invoice", filters={"supplier": c.ncc, "company": c.cong_ty, "docstatus": 1, "is_opening": ["!=", "Yes"]},
+	loc = {"supplier": c.ncc, "company": c.cong_ty, "docstatus": 1, "is_opening": ["!=", "Yes"]}
+	hd = frappe.get_all("Purchase Invoice", filters=loc,
 		fields=["name", "bill_no", "bill_date", "posting_date", "grand_total", "rounded_total", "base_grand_total", "base_rounded_total", "outstanding_amount", "currency", "credit_to", "is_return"], order_by="posting_date desc, creation desc", limit_page_length=SO_HD)
 	tra = m.gom_tra(frappe.db.sql("""select against_voucher_no hd, voucher_no ma, voucher_type loai_ct, min(posting_date) ngay, sum(amount_in_account_currency) tien from `tabPayment Ledger Entry`
 		where party_type='Supplier' and party=%s and company=%s and against_voucher_type='Purchase Invoice' and delinked=0 and voucher_no!=against_voucher_no
 		group by against_voucher_no, voucher_no, voucher_type""", (c.ncc, c.cong_ty), as_dict=True))
 	so = dc.doc_so(c.cong_ty, "%s-01-01" % nowdate()[:4], nowdate(), c.ncc).get(c.ncc) or []
 	# Còn nợ và từng lần trả ghi theo tiền tệ tài khoản công nợ, không phải tiền tệ hoá đơn: cả màn dùng một đơn vị đó.
-	tk = {a.name: a.account_currency for a in frappe.get_all("Account", filters={"name": ["in", list({h.credit_to for h in hd}) or [""]]}, fields=["name", "account_currency"], limit_page_length=0)}
+	# Danh sách có trần SO_HD tờ, còn TỔNG chưa trả phải cộng đủ mọi tờ còn nợ, kể cả tờ cũ ngoài danh sách.
+	no = frappe.get_all("Purchase Invoice", filters=dict(loc, outstanding_amount=["!=", 0]), fields=["credit_to", "outstanding_amount"], limit_page_length=0)
+	tk = {a.name: a.account_currency for a in frappe.get_all("Account", filters={"name": ["in", list({h.credit_to for h in hd + no}) or [""]]}, fields=["name", "account_currency"], limit_page_length=0)}
 	con = {}
 	for h in hd:
 		h.account_currency = tk.get(h.credit_to) or "VND"
 		h.tong = flt(tong_theo_so(h))
-		con[h.account_currency] = round(con.get(h.account_currency, 0) + flt(h.outstanding_amount), 2)
+	for h in no:
+		tt = tk.get(h.credit_to) or "VND"
+		con[tt] = round(con.get(tt, 0) + flt(h.outstanding_amount), 2)
 	tong = {k["tien_te"]: k["cuoi"] for k in so}
 	return {"ok": 1, "luc": str(now_datetime())[:16], "het": int(len(hd) < SO_HD),
 		"tong": [{"tien_te": k, "con": tong.get(k, 0), "hoa_don": con.get(k, 0), "khac": round(tong.get(k, 0) - con.get(k, 0), 2)} for k in sorted(set(tong) | set(con), key=lambda x: (x != "VND", x))],
