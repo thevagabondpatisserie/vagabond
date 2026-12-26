@@ -866,7 +866,7 @@ def khi_doi_phieu_kiem_ke(doc, method=None):
 	try:
 		if (doc.get("trang_thai") or "") != "Chờ duyệt":
 			return
-		# v1080: phiếu Đếm hôm nay vào sổ luôn, không nhắc ai duyệt.
+		# v1081: phiếu Đếm hôm nay vào sổ luôn, không nhắc ai duyệt.
 		from vagabond import kiem_ke
 		if kiem_ke.tu_ghi_so_duoc(doc):
 			return

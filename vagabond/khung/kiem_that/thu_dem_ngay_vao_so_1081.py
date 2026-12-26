@@ -1,4 +1,4 @@
-"""v1080 chạy THẬT trên ERPNext: người bếp (chỉ có vai Manufacturing User, không có
+"""v1081 chạy THẬT trên ERPNext: người bếp (chỉ có vai Manufacturing User, không có
 quyền kho) bấm Chốt phiếu Đếm hôm nay thì tồn kho và sổ cái đổi ngay.
 
 Chính sách tự động anh Việt duyệt 26/12/2026 (cổng kế toán H10.5). Đối chiếu tới số
@@ -21,7 +21,7 @@ from vagabond.khung.kiem_that.thu_kho_dich_512 import _mon
 
 
 def _nguoi_bep():
-	email = "bep-dem-1080@vi-du.vn"
+	email = "bep-dem-1081@vi-du.vn"
 	if not frappe.db.exists("User", email):
 		u = frappe.get_doc({"doctype": "User", "email": email, "first_name": "Bếp Mẫu", "send_welcome_email": 0,
 			"roles": [{"role": "Manufacturing User"}]})
@@ -76,11 +76,11 @@ def _chot(ten, da_chon=True, **k):
 	return kq
 
 
-@ca("v1080 thật: bếp không có quyền kho chốt phiếu Đếm hôm nay thì tồn đổi ngay, sổ cái đúng tiền, đúng chiều, đúng tài khoản")
+@ca("v1081 thật: bếp không có quyền kho chốt phiếu Đếm hôm nay thì tồn đổi ngay, sổ cái đúng tiền, đúng chiều, đúng tài khoản")
 def _vao_so_ngay():
 	cty = cong_ty()
 	kho = _kho(cty)
-	thieu, thua, het, chua = [_mon("NVLT-KT1080" + x) for x in "ABCD"]
+	thieu, thua, het, chua = [_mon("NVLT-KT1081" + x) for x in "ABCD"]
 	for m, gia in ((thieu, 400), (thua, 200), (het, 100), (chua, 50)):
 		if not khong_nem("nhập " + m, lambda m=m, gia=gia: _phieu(cty, kho, m, 100, "Material Receipt", gia)):
 			return
@@ -112,13 +112,13 @@ def _vao_so_ngay():
 	la("bấm lại không sinh phiếu thứ hai", (lai.get("name"), frappe.db.count("Stock Reconciliation Item", {"item_code": thieu, "docstatus": 1})), (kq["name"], 1))
 
 
-@ca("v1080 thật: Kho tổng 307, người bếp không chốt được và lưu phiếu thì mất dấu; người được gắn giữ kho mở phiếu, chốt là vào sổ")
+@ca("v1081 thật: Kho tổng 307, người bếp không chốt được và lưu phiếu thì mất dấu; người được gắn giữ kho mở phiếu, chốt là vào sổ")
 def _kho_tong():
 	from vagabond import kho_san_xuat, viec_can_lam
 
 	cty = cong_ty()
-	kho = _kho_rieng(cty, "1080T")[0]
-	m = _mon("NVLT-KT1080G")
+	kho = _kho_rieng(cty, "1081T")[0]
+	m = _mon("NVLT-KT1081G")
 	khong_nem("nhập", lambda: _phieu(cty, kho, m, 100, "Material Receipt", 300))
 	time.sleep(1.2)
 	nguoi, truoc = _nguoi_bep(), frappe.session.user
@@ -179,9 +179,9 @@ def _kho_tong():
 	la("vào sổ, tồn theo số đếm", (isinstance(kq, dict) and kq.get("da_ghi") or str(kq), _ton(m, kho)), (1, 70))
 
 
-@ca("v1080 thật: bản vá tích tin kiểm kê Kho tổng cho nhóm đang nhận tồn âm, chạy lại không đổi, nhóm thật không bị đụng")
+@ca("v1081 thật: bản vá tích tin kiểm kê Kho tổng cho nhóm đang nhận tồn âm, chạy lại không đổi, nhóm thật không bị đụng")
 def _ban_va():
-	from vagabond.patches import v1080_tin_dem_kho as vt
+	from vagabond.patches import v1081_tin_dem_kho as vt
 
 	loc = {"parenttype": "Vagabond Settings", "parentfield": "zalo_nhom"}
 	goc = frappe.get_all
@@ -189,8 +189,8 @@ def _ban_va():
 	ten = []
 	for i, tn in enumerate(("kho_ton_am", "bh_dat_ban", "")):
 		d = frappe.get_doc(dict(doctype="Vagabond Kenh Zalo", parent="Vagabond Settings", parenttype="Vagabond Settings",
-			parentfield="zalo_nhom", idx=900 + i, ten_nhom="Nhóm kiểm 1080 số %d" % i, tin_nhan=tn, bat=0))
-		d.name = "KIEM1080-" + frappe.generate_hash(length=8)
+			parentfield="zalo_nhom", idx=900 + i, ten_nhom="Nhóm kiểm 1081 số %d" % i, tin_nhan=tn, bat=0))
+		d.name = "KIEM1081-" + frappe.generate_hash(length=8)
 		d.db_insert()
 		ten.append(d.name)
 
@@ -206,11 +206,11 @@ def _ban_va():
 		fields=["name", "tin_nhan"], limit_page_length=0)}, that)
 
 
-@ca("v1080 thật: món chưa có giá vốn thì không ghi nửa chừng, phiếu giữ số đếm; phiếu lập tay không vào sổ bằng cửa này")
+@ca("v1081 thật: món chưa có giá vốn thì không ghi nửa chừng, phiếu giữ số đếm; phiếu lập tay không vào sổ bằng cửa này")
 def _khong_ghi_duoc():
 	cty = cong_ty()
-	kho = _kho_rieng(cty, "1080G")[0]
-	co, moi = _mon("NVLT-KT1080E"), _mon("NVLT-KT1080F")
+	kho = _kho_rieng(cty, "1081G")[0]
+	co, moi = _mon("NVLT-KT1081E"), _mon("NVLT-KT1081F")
 	khong_nem("nhập", lambda: _phieu(cty, kho, co, 100, "Material Receipt", 400))
 	time.sleep(1.2)
 	p = _phieu_dem(kho, [(co, 80, 1), (moi, 5, 1)])

@@ -693,7 +693,7 @@ Mỗi sáng 07:30 bot gửi nhóm Zalo bếp, Kho tên 10 món cần đếm. Má
 **Các bước**
 1. Mở Kiểm kê. Ở mục Đếm hôm nay, bấm thẻ kho mình.
 2. Phiếu đã điền sẵn 10 món. Cân từng món, nhập số.
-3. Bấm [[Chốt phiếu]]. Hạn 11:00. Chốt xong là vào sổ kho luôn, không chờ ai duyệt (từ bản 1080).
+3. Bấm [[Chốt phiếu]]. Hạn 11:00. Chốt xong là vào sổ kho luôn, không chờ ai duyệt (từ bản 1081).
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |

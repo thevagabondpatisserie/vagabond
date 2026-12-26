@@ -347,8 +347,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_so_tay_phien_ban_645,
 	# v646 bếp Pastry: Đếm hôm nay chia lặp 10 món khi phiếu chờ duyệt.
 	thu_kiem_ke_xoay_646,
-	# v1080: phiếu Đếm hôm nay chốt là vào sổ, không chờ duyệt.
-	thu_dem_ngay_vao_so_1080,
+	# v1081: phiếu Đếm hôm nay chốt là vào sổ, không chờ duyệt.
+	thu_dem_ngay_vao_so_1081,
 	# v646 Cài đặt tự động hoá: việc máy soạn sẵn, nhịp 15 phút, quá hạn báo một lần.
 	thu_viec_tu_dong_646,
 	# v653 Dự chi công nợ: đợt trả nhà cung cấp 10 và 20, duyệt cả đợt, máy lập APP.
@@ -816,6 +816,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v1071 rút 6 loại tin máy khỏi nhóm Zalo nội bộ, giữ đơn web (anh Việt 26/12/2026).
 	thu_bot_tin_nhom_1071,
 	thu_chat_ban_phim_1072,
+	thu_ten_facebook_1080,
 	thu_da_xem_1072,
 	# v1073 bánh làm để chụp hình trên Phiếu yêu cầu sản xuất (anh Việt 26/12/2026).
 	thu_banh_chup_hinh_1073,
