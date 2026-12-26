@@ -14,10 +14,18 @@ hơn mã thật, vì như thế ca kiểm sẽ xanh cả khi mã quên một đi
 """
 
 import json
+from contextlib import contextmanager
 from unittest.mock import patch
 
 from vagabond import don_dep_db as dd
 from vagabond.khung.kiem_thu.nen import Doi, ca, dung, la, nem
+
+
+@contextmanager
+def _dung_db(db):
+	"""Bảng giả cho cả don_dep_db lẫn cửa ghi mốc (v1076: con trỏ ghi qua ghi_moc.ghi)."""
+	with patch.object(dd.frappe, "db", db), patch.object(dd.ghi_moc, "ghi", db.set_global):
+		yield db
 
 CU = "2026-07-01 10:00:00"     # 45 ngày trước ngày cố định 15/08
 MOI = "2026-08-10 10:00:00"    # 5 ngày trước
@@ -152,7 +160,7 @@ def _gon_dung_pham_vi():
 		_v("f-da-gon", data=dd.gon_du_lieu(_dl(), "2026-08-01")[0] + " " * 5000),
 	])
 	truoc = json.loads(json.dumps(db.dong))
-	with patch.object(dd.frappe, "db", db):
+	with _dung_db(db):
 		kq = dd.gon_lich_su_may("Sales Invoice")
 	la("gọn đúng một lịch sử", kq["so_dong"], 1)
 	dung("có báo số byte bớt", kq["byte"] > 0)
@@ -168,19 +176,19 @@ def _gon_dung_pham_vi():
 @ca("v619 gọn theo lô có trần, mỗi dòng đọc một lần, hết thì dừng")
 def _gon_theo_lo():
 	db = DbVersion([_v("v%05d" % i) for i in range(1200)])
-	with patch.object(dd.frappe, "db", db):
+	with _dung_db(db):
 		kq = dd.gon_lich_su_may("Sales Invoice", lo=500)
 	la("gọn đủ 1200", kq["so_dong"], 1200)
 	chon = [c for c in db.lenh if c.lower().startswith("select name, data")]
 	la("ba lô có dòng và một lần đọc rỗng", len(chon), 4)
 	la("commit sau mỗi lô", db.lenh.count("commit"), 3)
 	db2 = DbVersion([_v("v%05d" % i) for i in range(1200)])
-	with patch.object(dd.frappe, "db", db2):
+	with _dung_db(db2):
 		kq2 = dd.gon_lich_su_may("Sales Invoice", lo=500, tran=700)
 	la("không vượt trần", kq2["so_dong"], 700)
 	la("còn lại để đêm sau", sum(1 for r in db2.dong.values() if dd.DAU_GON not in r["data"]), 500)
 	db3 = DbVersion([_v("v%05d" % i, data=_dl(bot_dong=True) + " " * 5000) for i in range(30)])
-	with patch.object(dd.frappe, "db", db3):
+	with _dung_db(db3):
 		kq3 = dd.gon_lich_su_may("Sales Invoice", lo=10)
 	la("dòng dài mà không có gì để gọn không làm vòng lặp kẹt", kq3["so_dong"], 0)
 	la("đọc qua mỗi dòng một lần", len([c for c in db3.lenh if c.lower().startswith("select name, data")]), 4)
@@ -190,7 +198,7 @@ def _gon_theo_lo():
 def _gon_loi():
 	db = DbVersion([_v("v%03d" % i) for i in range(8)])
 	db.hong_update_thu = 6
-	with patch.object(dd.frappe, "db", db):
+	with _dung_db(db):
 		nem("lỗi được ném ra", lambda: dd.gon_lich_su_may("Sales Invoice", lo=4), RuntimeError)
 	la("lô đầu đã commit vẫn gọn", sum(1 for r in db.dong.values() if dd.DAU_GON in r["data"]), 4)
 	dung("đã rollback lô hỏng", "rollback" in db.lenh)
@@ -206,7 +214,7 @@ def _version_ngan():
 		_v("w-cu", dt="Web Page"), _v("w-moi", dt="Web Page", creation=MOI),
 		_v("si-cu", dt="Sales Invoice"), _v("mv-cu", dt="Vagabond Mua Vu", owner=NGUOI),
 	])
-	with patch.object(dd.frappe, "db", db):
+	with _dung_db(db):
 		la("xoá một trang web cũ", dd.don_version_ngan("Web Page"), 1)
 		la("xoá mùa vụ cũ kể cả người sửa", dd.don_version_ngan("Vagabond Mua Vu"), 1)
 		nem("không nhận doctype chưa khai", lambda: dd.don_version_ngan("Sales Invoice"), ValueError)
@@ -221,7 +229,7 @@ def _version_ngan():
 def _nhip_dem():
 	ds = [_v("si%04d" % i) for i in range(1500)] + [_v("w%03d" % i, dt="Web Page") for i in range(3)]
 	db = DbVersion(ds)
-	with patch.object(dd.frappe, "db", db), patch.object(dd, "NGUONG_GON_BYTE", 1000):
+	with _dung_db(db), patch.object(dd, "NGUONG_GON_BYTE", 1000):
 		ket = dd.don_dep_hang_ngay()
 	la("gọn đủ", ket["Gọn lịch sử máy ghi Sales Invoice"], 1500)
 	la("xoá trang web", ket["Lịch sử Web Page"], 3)
@@ -237,7 +245,7 @@ def _nhip_dem():
 		return goc(cau, *a, **k)
 
 	db2.sql = hong
-	with patch.object(dd.frappe, "db", db2), patch.object(dd.frappe, "log_error") as log:
+	with _dung_db(db2), patch.object(dd.frappe, "log_error") as log:
 		ket2 = dd.don_dep_hang_ngay()
 	la("việc hỏng báo chưa biết", ket2["Gọn lịch sử máy ghi Sales Invoice"], None)
 	la("việc khác vẫn xong", ket2["Lịch sử Web Page"], 3)
@@ -288,7 +296,7 @@ def _con_tro():
 	# 2 mỗi đêm: đêm một gọn 2, đêm hai gọn 0 và dòng thứ ba không bao giờ gọn.
 	lon = [["remarks", "a" * 3000, "b" * 3000]]
 	db = DbVersion([_v("v%d" % i, creation="2026-07-0%d 10:00:00" % (i + 1), data=_dl({"changed": lon})) for i in range(3)])
-	with patch.object(dd.frappe, "db", db):
+	with _dung_db(db):
 		la("đêm một gọn 2", dd.gon_lich_su_may("Sales Invoice", tran=2)["so_dong"], 2)
 		la("đêm hai gọn nốt 1", dd.gon_lich_su_may("Sales Invoice", tran=2)["so_dong"], 1)
 		la("đêm ba không còn gì", dd.gon_lich_su_may("Sales Invoice", tran=2)["so_dong"], 0)
@@ -298,7 +306,7 @@ def _con_tro():
 	# Lỗi giữa lô thì con trỏ không tiến, đêm sau đọc lại đúng lô đó.
 	db2 = DbVersion([_v("v%d" % i, creation="2026-07-0%d 10:00:00" % (i + 1)) for i in range(4)])
 	db2.hong_update_thu = 3
-	with patch.object(dd.frappe, "db", db2):
+	with _dung_db(db2):
 		nem("lỗi lô hai", lambda: dd.gon_lich_su_may("Sales Invoice", lo=2), RuntimeError)
 		la("con trỏ ở cuối lô một", db2.chung[dd.CON_TRO % "Sales Invoice"], "2026-07-02 10:00:00|v1")
 		db2.hong_update_thu = None

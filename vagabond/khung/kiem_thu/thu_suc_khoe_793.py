@@ -394,11 +394,11 @@ def _hen_gio_da_xem():
 	# Đường máy chủ: bấm Đã xem khi bộ hẹn giờ tắt thì lưu lúc xem, màn trả về hết Mới.
 	luu = {}
 	db = S.frappe.db
-	thay = {"set_global": lambda k, v, *a, **kw: luu.__setitem__(k, v),
-		"get_global": lambda k, *a, **kw: luu.get(k, {S.G_LAN_QUET: str(_p(-30))}.get(k)),
+	thay = {"get_global": lambda k, *a, **kw: luu.get(k, {S.G_LAN_QUET: str(_p(-30))}.get(k)),
 		"get_value": lambda *a, **kw: S.DT, "count": lambda *a, **kw: 0, "sql": lambda *a, **kw: []}
 	cu_db = {k: getattr(db, k) for k in thay if hasattr(db, k)}
-	cu = (S._nguon_hen_gio, S._bay_gio, S.frappe.get_roles, S.frappe.get_all)
+	cu = (S._nguon_hen_gio, S._bay_gio, S.frappe.get_roles, S.frappe.get_all, S.ghi_moc.ghi)
+	S.ghi_moc.ghi = luu.__setitem__
 	S.frappe.get_all = lambda *a, **kw: []
 	S._nguon_hen_gio = lambda bay_gio: [T.quan_sat("hen_gio", T.LOI)]
 	S._bay_gio = lambda: LUC
@@ -408,7 +408,7 @@ def _hen_gio_da_xem():
 	try:
 		man = S.da_xem()
 	finally:
-		S._nguon_hen_gio, S._bay_gio, S.frappe.get_roles, S.frappe.get_all = cu
+		S._nguon_hen_gio, S._bay_gio, S.frappe.get_roles, S.frappe.get_all, S.ghi_moc.ghi = cu
 		for k in thay:
 			if k in cu_db:
 				setattr(db, k, cu_db[k])

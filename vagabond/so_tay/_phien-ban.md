@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1076
+- Không đổi thao tác: việc chạy nền thôi xoá bộ nhớ đệm của cả hệ thống 8 lần mỗi giờ, nên Kiểm bánh, trang khách và các màn khác ít phải tính lại từ đầu. Tên người vừa đổi hiện sau tối đa 10 phút.
+
 ## v1075
 - Món trên Grab, ShopeeFood: tắt món hết, mở lại món có bánh
 Mới: Màn Kiểm bánh có khối Món trên sàn: báo món còn 1 hoặc hết của từng cửa hàng để tắt trên Grab, ShopeeFood, có bánh lại thì nhắc mở. | Món trên Grab, ShopeeFood: tắt món hết, mở lại món có bánh

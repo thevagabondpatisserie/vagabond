@@ -15,6 +15,7 @@ from datetime import datetime
 
 import frappe
 
+from vagabond import ghi_moc
 from vagabond import suc_khoe_thuan as T
 
 DT = "Vagabond Su Co He Thong"
@@ -314,8 +315,8 @@ def quet(gia=None, bay_gio=None):
 		qs = doc_nguon(bay_gio, gia)
 		kq = ap_luot(qs, bay_gio)
 		tt = T.tom_nguon(qs)
-		frappe.db.set_global(G_NGUON, json.dumps(tt))
-		frappe.db.set_global(G_LAN_QUET, str(bay_gio)[:19])
+		ghi_moc.ghi(G_NGUON, json.dumps(tt))
+		ghi_moc.ghi(G_LAN_QUET, str(bay_gio)[:19])
 		kq["nguon"] = tt
 		return kq
 	finally:
@@ -360,5 +361,5 @@ def da_xem():
 	# sau (sau một lượt quét mới) mới gắn Mới lại (Codex #798).
 	bay_gio = _bay_gio()
 	if _nguon_hen_gio(bay_gio)[0]["tt"] == T.LOI:
-		frappe.db.set_global(G_HEN_GIO_XEM, str(bay_gio)[:19])
+		ghi_moc.ghi(G_HEN_GIO_XEM, str(bay_gio)[:19])
 	return cho_man(bay_gio)
