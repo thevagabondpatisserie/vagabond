@@ -1733,6 +1733,25 @@ Từ v678 (giám đốc yêu cầu 20/11/2026: vài khách muốn chuyển vào 
 **Lưu ý**
 - Mã QR Shinhan lấy số tài khoản từ Hình thức thanh toán Chuyển khoản - Shinhan (tài khoản 11212). Kế toán đổi tài khoản ở đó thì mã QR đổi theo.
 
+## Quà 100.000 cho nhà cung cấp đăng nhập lần đầu
+Từ khoá: quà nhà cung cấp, voucher nhà cung cấp, mã quà, cổng nhà cung cấp, supplier, voucher 100.000
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, Giám đốc | Khuyến mãi - combo, chương trình Quà nhà cung cấp đăng nhập lần đầu | Bật chương trình |
+| Thu ngân | Màn Tính tiền, ô mã voucher như mọi voucher khác | Áp mã |
+
+Nhà cung cấp đăng nhập supplier.thevagabondpatisserie.com lần đầu thì thấy một mã quà ăn uống tại tiệm.
+
+**Các bước**
+1. Kế toán chốt cách xuất hoá đơn cho phần giảm, rồi bật chương trình Quà nhà cung cấp đăng nhập lần đầu. Chưa bật thì máy chưa phát mã nào.
+2. Nhà cung cấp đọc mã cho thu ngân. Thu ngân nhập mã như voucher thường.
+
+**Lưu ý**
+- Mỗi mã số thuế một mã, dùng một lần, hạn 60 ngày, tối đa 250 mã. Đổi số tiền, số mã ngay trong chương trình.
+- Hồ sơ nhà cung cấp chưa có mã số thuế thì chưa có mã; Thu mua bổ sung mã số thuế là nhà cung cấp thấy mã ở lần vào sau.
+- Tắt chương trình thì mã đã phát cũng không dùng được.
+
 ## Khuyến mãi trên bill Tạm tính
 Từ khoá: khuyến mãi bill tạm tính, chương trình, nhập mã, voucher, bill gọi QR, sửa hoá đơn, áp khuyến mãi tại quầy, OTP quản lý
 
@@ -3064,7 +3083,7 @@ Từ khoá: lên đơn từ tin nhắn, tạo đơn, sổ địa chỉ khách, t
 Lên đơn trong hội thoại: đơn vào Pancake POS như đơn tạo tay, rồi gửi khách mã QR của đơn.
 
 **Các bước**
-1. Trong hội thoại bấm [[Lên đơn]] (hoặc mở khách, chọn thẻ [[Tạo đơn]]).
+1. Trên điện thoại, trong hội thoại bấm [[Lên đơn]]. Trên máy tính, thẻ [[Tạo đơn]] nằm ngay bên phải.
 2. Bấm [[Thêm món]], tìm món theo tên, chọn số lượng.
 3. Chọn [[Giao tận nơi]] hoặc [[Nhận tại quầy]]. Giao: chọn địa chỉ trong sổ địa chỉ hoặc [[Thêm địa chỉ mới]]; người nhận khác người đặt thì gõ tên, số người nhận.
 4. Bấm [[Tra phí]] để lấy phí giao từ GreenSM, hoặc nhập tay.
@@ -3083,6 +3102,81 @@ Lên đơn trong hội thoại: đơn vào Pancake POS như đơn tạo tay, r�
 **Lưu ý**
 - Bấm Tạo đơn hai lần không ra hai đơn.
 - Đổi điểm Club chưa có ở màn này: đổi trên Pancake như cũ.
+
+## Chat tư vấn khách: báo Sales khi khách nhắn, gửi lại tin hỏng, tự xếp loại
+Từ khoá: thông báo khách nhắn, chuông chat khách, tắt thông báo chat, gửi lại tin, đang gửi, xếp loại chat, thẻ phân loại
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách, một hội thoại | Xếp loại, [[Gửi lại]] |
+| Sales | Thông báo (/thong-bao) | Công tắc Chat khách |
+
+**Thông báo khi khách nhắn**
+- Khách nhắn quá 2 phút chưa ai trả lời thì máy rung. Mọi khách đang chờ gộp vào một thông báo, cách nhau ít nhất 10 phút, từ 7 giờ tới 22 giờ.
+- Báo cho Sales đang trong ca; không ai trong ca thì báo mọi Sales. Nhớ bấm Vào ca, Ra ca đúng giờ.
+- Máy phải bật thông báo trước (mục Bật thông báo trên điện thoại). Không muốn nhận loại này thì tắt công tắc Chat khách, các thông báo khác vẫn như cũ.
+
+**Trong hội thoại**
+- Bấm Gửi là tin hiện ngay, gõ tiếp câu sau được. Tin gửi hỏng thì bấm [[Gửi lại]] ngay dưới tin.
+- Tin ghi chưa biết khách nhận chưa: xem lại trên kênh của khách trước khi gửi câu khác.
+- Bấm Xếp loại ở đầu màn để phân loại chat bằng tay, không cần bật trợ lý. Hàng này đứng yên khi cuộn.
+
+## Chat tư vấn khách: khách nhắn nhiều kênh chung một khung chat
+Từ khoá: gộp chat, gộp kênh, khách nhắn Facebook và Zalo, trùng số điện thoại, trả lời qua kênh nào, tách chat, gộp nhầm
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách, một hội thoại | [[Gộp]], [[Không phải]], Trả lời qua |
+
+Khách vừa nhắn Facebook, vừa nhắn Instagram, Zalo thì danh sách chỉ còn một dòng, mở ra thấy đủ tin mọi kênh theo giờ.
+
+**Các bước**
+1. Khách nhắn số điện thoại trùng hồ sơ có sẵn, hoặc trùng số ở chat kênh khác: đầu khung chat hiện thanh vàng. Đúng là khách đó thì bấm [[Gộp]]. Số đó là của người nhận bánh thì bấm [[Không phải]].
+2. Lên đơn đúng số của khách thì máy tự gộp, không phải bấm. Số trùng hai hồ sơ thì máy không tự chọn.
+3. Trả lời: máy chọn sẵn kênh khách vừa nhắn, xem ở hàng Trả lời qua, ngay trên ô nhập tin. Muốn đi kênh khác thì bấm tên kênh đó, chữ đang gõ giữ nguyên.
+4. Khách chuyển sang nhắn kênh khác thì máy đổi theo và báo một dòng. Kênh đã hết giờ nhắn thì máy chọn kênh còn nhắn được. Kênh chưa bật gửi thì màn dặn trả lời trên Pancake.
+
+**Lưu ý**
+- Biểu tượng cạnh giờ của mỗi tin là kênh của tin đó.
+- Gộp nhầm: chọn kênh cần tách ở Trả lời qua, mở thẻ Thông tin, bấm Đổi hoặc bỏ nối, chọn [[Bỏ nối hồ sơ]]. Tin của hai bên không mất.
+- Giai đoạn, xếp loại là của từng kênh. Mã QR, link thẻ gửi ra kênh đang chọn.
+
+## Chat tư vấn khách: khách chờ tiếp theo, gõ / ra câu mẫu
+Từ khoá: khách chờ tiếp theo, chờ lâu nhất, sót khách, chưa trả lời, câu mẫu, gõ dấu gạch chéo, phím tắt, nút mờ, trả lời nhanh
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách, một hội thoại | [[Khách chờ tiếp theo]], ô nhập tin |
+
+**Các bước**
+1. Trả lời xong bấm [[Khách chờ tiếp theo]] ở đầu khung chat: máy mở khách chờ lâu nhất. Số trong ngoặc là số khách còn chờ. Không thấy nút nghĩa là không còn ai chờ.
+2. Trên máy tính gõ dấu / ở đầu ô nhập tin là hiện câu mẫu. Gõ tiếp vài chữ để lọc, phím mũi tên để chọn, Enter để chèn, đọc lại rồi Enter để gửi. Bấm Esc để tắt bảng câu mẫu. Điện thoại dùng nút [[Câu mẫu]].
+
+**Lưu ý**
+- Khách chưa được trả lời mà còn giờ nhắn (Zalo 7 ngày, TikTok 48 giờ) luôn nằm trong danh sách, kể cả khi đang chọn Hôm nay.
+- Nút Khách chờ tiếp theo chỉ tính kênh đã bật gửi trong hệ thống. Kênh còn trả lời trên Pancake thì xem ở chip Chưa trả lời.
+- Nút gửi bị mờ: kênh chưa bật gửi hoặc đã hết giờ nhắn, dòng chữ phía trên nói rõ lý do. Vẫn lên đơn được.
+- Số đỏ cạnh giờ là số tin mới. Đổi giai đoạn, loại chat ở đầu khung chat.
+
+## Chat tư vấn khách: công ty hay xuất hoá đơn của khách
+Từ khoá: công ty của khách, xuất hoá đơn công ty, mã số thuế khách, thông tin xuất hoá đơn, email nhận hoá đơn, VAT
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách, thẻ Thông tin | [[Thêm công ty]], [[Tra]], [[Lưu]] |
+
+Công ty khách từng xuất hoá đơn hiện sẵn ở thẻ Thông tin, lấy từ hoá đơn cũ ở mọi kênh. Không phải nhập lại.
+
+**Các bước**
+1. Trong hội thoại bấm hình người ở góc phải, xem mục Công ty hay xuất hoá đơn: tên, mã số thuế, email, địa chỉ, đã xuất mấy lần.
+2. Thêm hoặc sửa: bấm [[Thêm công ty]] hoặc bấm vào công ty, gõ mã số thuế, bấm [[Tra]] để máy điền tên và địa chỉ, rồi [[Lưu]].
+3. Khách có nhiều công ty: bật Đặt làm mặc định cho công ty hay dùng nhất.
+4. Ở thẻ Tạo đơn, bật Xuất hoá đơn VAT là máy điền sẵn công ty đó. Khách muốn công ty khác thì bấm vào dòng công ty kia.
+
+**Lưu ý**
+- Lên đơn có xuất hoá đơn thì máy tự nhớ công ty cho lần sau.
+- Hội thoại chưa nối hồ sơ khách thì chưa có mục này: nối hồ sơ trước.
+- [[Bỏ khỏi danh sách]] chỉ ẩn công ty ở đây, hoá đơn cũ không đổi.
 
 ## Chat tư vấn khách: ô còn thiếu, địa chỉ gợi ý và sổ địa chỉ tự có
 Từ khoá: ô viền đỏ, còn thiếu trước khi tạo đơn, gợi ý địa chỉ, phường, địa chỉ cũ, sổ địa chỉ khách, nhập sổ địa chỉ từ Pancake, của tôi, làm và giao từ
@@ -3171,7 +3265,7 @@ Từ khoá: tin tự động, câu hẹn ngoài giờ, tin QR, xác nhận đơn
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Quản lý Sales | Chat tư vấn khách, bánh răng, mục Tin tự động gửi khách | [[Sửa chữ]], [[Xong]], [[Lưu cài đặt]] |
-| Sales | Chat tư vấn khách, ô soạn của hội thoại | [[Đánh giá]], chip Gọi |
+| Sales | Chat tư vấn khách, một hội thoại, nút ba chấm | [[Gọi khách là]], [[Mời đánh giá Google]] |
 
 **Bật tin, sửa chữ**
 1. Tin máy tự gửi có công tắc, tin mới mặc định tắt. Tin ghi "Sales bấm" chỉ gửi khi Sales bấm nút.
@@ -3180,8 +3274,8 @@ Từ khoá: tin tự động, câu hẹn ngoài giờ, tin QR, xác nhận đơn
 4. Tin Mời đánh giá Google: dán link đánh giá của từng cửa hàng (https://).
 
 **Sales**
-- Chip Gọi: chọn Anh, Chị hoặc Để máy đoán (theo hồ sơ khách, cách khách tự xưng).
-- Bấm [[Đánh giá]], chọn cửa hàng. Khách vừa khen thì chip sáng, đổi thành Mời đánh giá. Khoá khi khách khiếu nại, hoàn tiền trong 7 ngày hoặc đã mời trong 90 ngày. Không kèm quà.
+- Bấm nút ba chấm, [[Gọi khách là]]: chọn Anh, Chị hoặc Để máy đoán (theo hồ sơ khách, cách khách tự xưng).
+- Bấm nút ba chấm, [[Mời đánh giá Google]], chọn cửa hàng. Khách vừa khen thì nút mời tự hiện trên ô nhập tin. Khoá khi khách khiếu nại, hoàn tiền trong 7 ngày hoặc đã mời trong 90 ngày. Không kèm quà.
 
 **Lưu ý**
 - Tin gọi xe, giao xong, bánh sẵn sàng chỉ cho đơn lên từ chat. Tin Đã nhận tiền chỉ khi bật Lên đơn chat vào ERP.

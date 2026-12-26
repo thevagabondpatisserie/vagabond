@@ -12,6 +12,54 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1063
+- Không đổi thao tác: Bốn số lãi được lưu bền, giám đốc mở màn thấy số ngay, không còn lúc phải chờ máy tính lại
+
+## v1062
+- Sức khoẻ hệ thống trên Hôm nay của giám đốc
+Sửa: Sức khoẻ hệ thống nói rõ từng lỗi là chuyện gì, lần gần nhất lúc nào, ai cần làm gì; thôi đếm tin tiến độ là lỗi. | Sức khoẻ hệ thống trên Hôm nay của giám đốc
+Sửa: Lưu bộ phận nhân viên không còn báo lỗi khi có người chưa nối hồ sơ nhân viên. | Sức khoẻ hệ thống trên Hôm nay của giám đốc
+
+## v1061
+- Nhà cung cấp nhận đơn, xin đổi ngày, báo thiếu món trên Cổng nhà cung cấp
+- Đối chiếu công nợ với nhà cung cấp qua link
+- Duyệt người nhận mã xác nhận công nợ của nhà cung cấp
+- Quà 100.000 cho nhà cung cấp đăng nhập lần đầu
+- Nhà cung cấp báo lệch công nợ: xem và trả lời
+Mới: Nhà cung cấp xem đơn mua, nhận đơn, xin đổi ngày giao, báo thiếu món, xem tiền đã trả và báo lịch nghỉ trên Cổng nhà cung cấp. | Nhà cung cấp nhận đơn, xin đổi ngày, báo thiếu món trên Cổng nhà cung cấp
+Mới: Cổng nhà cung cấp bắt buộc đăng nhập bằng email và mã 6 số, có link cũng không xem được số. | Đối chiếu công nợ với nhà cung cấp qua link
+Mới: Nhà cung cấp đính kèm biên bản đối chiếu PDF ngay khi báo chênh lệch, và thấy sẵn nút xác nhận kèm ngày bấm được. | Nhà cung cấp báo lệch công nợ: xem và trả lời
+Việc Kế toán / Thu mua: Đơn có nhãn Cần trả lời nhà cung cấp thì mở ra bấm Đồng ý hoặc Không đồng ý. | Nhà cung cấp nhận đơn, xin đổi ngày, báo thiếu món trên Cổng nhà cung cấp
+
+## v1060
+- Chat tư vấn khách: khách nhắn nhiều kênh chung một khung chat
+- Chat tư vấn khách: khách chờ tiếp theo, gõ / ra câu mẫu
+- Chat tư vấn khách: lên đơn và gửi QR thanh toán
+- Chat tư vấn khách: tin tự động gửi khách và mời đánh giá Google
+
+## v1059
+- Bật thông báo trên điện thoại
+- Chat tư vấn khách: báo Sales khi khách nhắn, gửi lại tin hỏng, tự xếp loại
+- Chat tư vấn khách: công ty hay xuất hoá đơn của khách
+
+## v1058
+- Soạn đơn mua từ báo giá
+- Thuế suất và dòng thuế trên đơn mua
+- Hồ sơ của đơn hàng và tên tệp
+Mới: Thả báo giá vào Đơn mua hàng, hệ thống soạn sẵn đơn nháp. | Soạn đơn mua từ báo giá
+Mới: Đơn mua nào cũng có dòng thuế, chọn được Không chịu thuế (KCT) và mỗi món một mức. | Thuế suất và dòng thuế trên đơn mua
+Mới: Tệp gắn vào chứng từ ở mọi màn được tự đặt tên theo mã chứng từ, loại giấy, đối tác. Đơn mua có khối Hồ sơ của đơn hàng. | Hồ sơ của đơn hàng và tên tệp
+Việc Thu mua: Đơn nháp tô vàng ở dòng thuế thì bấm Đổi và chọn thuế suất trước khi xác nhận. | Thuế suất và dòng thuế trên đơn mua
+
+## v1057
+- Hết ca: hỏi về hay còn làm tiếp, điện thoại nhắc Ra ca
+- Làm thêm, nghỉ giữa ca, quên bấm: màn Chấm công hỏi một câu
+Mới: Từ lúc hết ca, bấm Ra ca thì màn hỏi "Bạn về bây giờ hay còn làm tiếp?". Chọn Còn làm tiếp thì không ghi gì, không phải ra ca rồi vào ca mới. | Hết ca: hỏi về hay còn làm tiếp, điện thoại nhắc Ra ca
+Mới: Điện thoại đã bật thông báo thì hết ca tự nhắc, bấm vào là mở đúng câu hỏi Ra ca. | Hết ca: hỏi về hay còn làm tiếp, điện thoại nhắc Ra ca
+Sửa: Link trong tin Zalo và thông báo của Nhân sự mở đúng màn, không còn báo Không tìm thấy trang. | Hết ca: hỏi về hay còn làm tiếp, điện thoại nhắc Ra ca
+Sửa: Không còn chỗ chọn lại giờ đến, giờ về. Giờ công chỉ lấy từ lúc bấm Vào ca, Ra ca. | Làm thêm, nghỉ giữa ca, quên bấm: màn Chấm công hỏi một câu
+Việc mọi bộ phận: Mở app trên điện thoại, bấm Cho phép ở hộp Bật quyền cho điện thoại này để được nhắc Ra ca. | Hết ca: hỏi về hay còn làm tiếp, điện thoại nhắc Ra ca
+
 ## v1056
 - Giao dư nhiều: phần dư chờ Thu mua duyệt
 - Nhà cung cấp giao dư hoặc báo không giao nữa

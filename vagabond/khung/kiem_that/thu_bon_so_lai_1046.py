@@ -144,3 +144,23 @@ def _thau_chi():
 
 # Cách ly Cài đặt (#793, Codex #1014): mọi ca của tệp đọc, ghi hai Cài đặt giả, bản thật không bị chạm.
 nen.cai_dat_rieng_cho_tep(__name__, "Vagabond Settings", "Stock Settings")
+
+
+@ca("v1062 lưu bền trên bảng thật: xoá sạch bộ nhớ đệm vẫn đọc được, ghi lại thì đè bản cũ, số tiền không lọt vào defaults của phiên đăng nhập")
+def _luu_ben():
+	# Khoá và chủ riêng của ca: không đụng kết quả thật đang lưu trên site.
+	khoa = "kt1062_" + frappe.generate_hash(length=8)
+	goc = (B.KHOA, B.NOI_LUU, B.tinh)
+	B.KHOA, B.NOI_LUU = khoa, "__" + khoa
+	try:
+		la("chưa có số", B._doc(), None)
+		for ghi in ("Lãi 12,3% đợt một", "Lãi 45,6% " + "chữ dài " * 700):
+			B.tinh = lambda g=ghi: [{"ma": "mon", "ghi": g}]
+			B.tinh_va_luu()
+			frappe.clear_cache()
+			la("đọc lại sau khi xoá đệm", B._doc()["ds"][0]["ghi"], ghi)
+		la("còn đúng một dòng", frappe.db.count("DefaultValue", {"parent": B.NOI_LUU}), 1)
+		la("không nằm trong defaults của phiên", khoa in frappe.defaults.get_defaults(), False)
+	finally:
+		frappe.db.delete("DefaultValue", {"parent": "__" + khoa})
+		B.KHOA, B.NOI_LUU, B.tinh = goc

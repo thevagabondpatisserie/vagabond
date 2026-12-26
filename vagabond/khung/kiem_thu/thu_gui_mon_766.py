@@ -26,6 +26,7 @@ gia_lap()
 
 import frappe  # noqa: E402
 
+from vagabond import gop_kenh  # noqa: E402
 from vagabond import hop_thu_thuan as t  # noqa: E402
 
 M1 = {"ma": "M1", "ten": "Bánh Thử Một", "gia": 30000, "anh": "https://vd.thu/files/a.jpg", "mo_ta": "Bánh mì sữa mềm, nướng mỗi sáng.",
@@ -170,6 +171,7 @@ def _gui_mon(mon, kenh="facebook", hong=None, chu_kem="Dạ tiệm gửi ạ.", 
 	va = [um.patch.object(hk, "_kiem", lambda: ghi.__setitem__("kiem", ghi["kiem"] + 1)),
 		um.patch.object(hk, "gui_trong_khoa", gtk), um.patch.object(frappe, "throw", _nem),
 		um.patch.object(hd, "the_mon_cua", lambda ds: [m for m in the if m["ma"] in ds]),
+		um.patch.object(gop_kenh, "da_tra_loi", lambda *a: None),
 		um.patch.object(frappe.db, "get_value", lambda *a, **k: kenh, create=True)]
 	for v in va:
 		v.start()

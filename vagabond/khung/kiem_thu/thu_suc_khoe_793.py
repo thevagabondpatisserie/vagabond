@@ -89,6 +89,40 @@ def _loi_lap():
 	la("mức theo số", (T.muc_loi_lap(5), T.muc_loi_lap(30), T.muc_loi_lap(200)), (T.NHE, T.VUA, T.NANG))
 
 
+@ca("v1061 lỗi lặp nói rõ chuyện gì: tin tiến độ và lời từ chối đúng luật không phải lỗi, lỗi khác nhau không cộng thành một lỗi, việc cần làm nói ai làm gì")
+def _noi_ro():
+	la("tin tiến độ, bấm nhầm không phải lỗi", T.gom_loi_lap([("Nhật ký: xuất rải 2099-03-01", LUC)] * 40 + [("Vagabond: xuất rải 2099-02-28", LUC)] * 40
+		+ [("Máy đang tự kéo đơn Pancake (mỗi 5 phút). Chờ rồi bấm lại.", LUC)] * 9
+		+ [("frappe.exceptions.PermissionError: Không được phép in tài liệu đã hủy", LUC)] * 9), {})
+	le = [("Lỗi lẻ kiểu %s" % c, LUC) for c in "abcdefghijk"]
+	la("11 lỗi khác nhau không thành một lỗi lặp 11 lần", T.gom_loi_lap(le), {})
+	g = T.gom_loi_lap(le * 3)
+	la("cả đống lỗi lẻ thì vẫn báo, nói là khác nhau", (g["khac"]["so"], g["khac"]["roi"], "33 lỗi lẻ khác nhau" in T.loi_lap("khac", g["khac"])[1]), (33, True, True))
+	g = T.gom_loi_lap([("Đơn %d không đọc được" % i, LUC) for i in range(5)])
+	la("cùng một kiểu trên năm chứng từ vẫn là lỗi lặp", (g["khac"]["so"], g["khac"]["roi"]), (5, False))
+	dung("lời không lộ tiêu đề lạ", "Đơn" not in T.loi_lap("khac", g["khac"])[1])
+	# Đúng thẻ người xem hỏi: XML hoá đơn mua một dòng giãn, trước ghi Ảnh hưởng bộ phận và "Báo kỹ thuật đọc Error Log".
+	g = T.gom_loi_lap([("chu_ky_cqt: M-Invoice từ chối tải XML", _p(-90))])
+	la("lỗi đã biết, không ai phải làm gì", T.loi_lap("chu_ky_cqt", g["chu_ky_cqt"]), (T.NHE,
+		"M-Invoice không cho tải tệp XML của hoá đơn mua, tệp gửi qua email vẫn vào (1 lần). Lần gần nhất 08:30 01/03.", T.KHONG_VIEC))
+	g = T.gom_loi_lap([("Vagabond: phát hành trong ngày 2099-03-01", LUC), ("ban_hang tu ghi so: HDB-GIA-1", LUC), ("ban_hang tu ghi so: HDB-GIA-2", LUC),
+		("ban_hang: hỏng lạ", LUC)])
+	muc, anh, viec = T.loi_lap("ban_hang", g["ban_hang"])
+	la("hoá đơn chưa ghi sổ: nặng, đếm riêng lỗi đã biết và chưa biết", (muc, "ghi sổ chưa được, nhịp sau máy thử lại (2 lần); 1 lỗi chưa rõ" in anh), (T.NANG, True))
+	dung("việc cần làm nói ai làm, có cả phần chưa rõ", viec.startswith("Quản lý điểm bán") and viec.endswith(T.VIEC_KY_THUAT))
+	la("một tờ bị từ chối chưa đủ ngưỡng lặp", sorted(g), ["ban_hang"])
+	from vagabond.loi_gian import TIEN_TO_GIAN
+	la("mọi lỗi giãn đều có lời riêng (trừ hết số dư AI, tin Pancake: để kỹ thuật)", [t for t in TIEN_TO_GIAN if T.chuyen_loi(t) is None],
+		["mo_hinh_ai: het so du Anthropic", "pancake_tin: chưa lấy được tin", "pancake_tin: lỗi xử lý tin"])
+	# Codex #1040: lỗi giãn chưa biết giữ mức Ảnh hưởng bộ phận dù cùng nhóm có thêm lỗi phụ đã biết.
+	hai = [("pancake_tin: lỗi xử lý tin giả", LUC), ("pancake_tin: chưa lấy được tên khách giả", LUC)]
+	la("một mình, rồi thêm lỗi phụ", [T.loi_lap("pancake_tin", T.gom_loi_lap(d)["pancake_tin"])[0] for d in (hai[:1], hai)], [T.VUA, T.VUA])
+	ck = {c["ma"]: c["chu_tt"] for c in T.cho_man([], {"sao_luu": T.TAT}, LUC, LUC)["chua_kiem"]}
+	la("sao lưu do Frappe Cloud giữ thì không ghi Đang tắt", ck["sao_luu"], "Cất ở kho ngoài")
+	qs = S._nguon_loi_lap(LUC, [("Zalo: chưa có nhóm nhận tin Giả", LUC)])
+	dung("máy kiểm dùng đúng phép này, không còn câu chung chung", "Chọn tin nhận" in qs[0]["hanh_dong"] and "Error Log" not in qs[0]["hanh_dong"] + qs[0]["anh_huong"])
+
+
 @ca("#793 sao lưu: không đọc được thư mục là chưa kiểm được, không có tệp là không kiểm tại chỗ (v904), quá 26 giờ là cũ")
 def _sao_luu():
 	la("đọc hỏng", T.danh_gia_sao_luu(None, LUC, doc_duoc=False), T.THIEU_NGUON)
@@ -119,7 +153,9 @@ def _vong_doi():
 	dung("đã báo đúng mức này rồi thì không báo lại", not T.nen_bao(v2, dict(c, muc=T.NHE), c2))
 	q_nhe = dict(q, muc=T.NHE)
 	d, v = T.hop_nhat(c, q_nhe, _p(45))
-	la("nhẹ đi không hạ mức, không báo", (v, d["muc"], T.nen_bao(v, c, d)), ("giu", T.VUA, False))
+	la("nhẹ đi thì hạ mức, không báo (v1061)", (v, d["muc"], T.nen_bao(v, c, d)), ("giu", T.NHE, False))
+	d2, v2 = T.hop_nhat(d, q2, _p(50))
+	la("nặng lại đúng mức đã báo: lên mức, không báo lần nữa", (v2, d2["muc"], T.nen_bao(v2, d, d2)), ("nang", T.VUA, False))
 	e, v = T.tu_dong(d, True, _p(60))
 	la("nguồn đọc được, khoá vắng: tự hết", (v, e["trang_thai"], e["het_luc"], e["can_xem"]), ("het", T.HET, _p(60), 0))
 	dung("hết thì không báo", not T.nen_bao(v, d, e))

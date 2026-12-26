@@ -56,7 +56,7 @@ function duLieu() {
     ht: { kenh: 'facebook', ten_kenh: 'Facebook', ten_kenh_khach: 'Chị Thử', khach: '', nguon: 'Facebook' },
     p: JSON.parse(JSON.stringify(may.p)), ma: 'DHT-1', trang_thai: 'Nháp', tong: {},
     cua_hang: [{ ma: 'D1', nhan: 'Pickup tại 9TCV', ngan: '9TCV', dia_chi: '9 Đường Thử' }], khung_gio: ['9:00 - 11:00', '14:00 - 16:00'], sales: [], da_len: [], diem_club: 0,
-    thanh_toan: [{ ma: 'chuyen_khoan', ten: 'Chuyển khoản', dung: 1, giai_thich: 'QR' }]
+    cong_ty: may.cong_ty || [], thanh_toan: [{ ma: 'chuyen_khoan', ten: 'Chuyển khoản', dung: 1, giai_thich: 'QR' }]
   };
 }
 
@@ -67,7 +67,7 @@ var ctx = {
   document: tl, window: { addEventListener: function () {} },
   HTK_M: 'm.', HTK_D: 'd.',
   api: function (ten, a) {
-    goi.push(ten);
+    goi.push(ten); goiHt.push([ten, (a || {}).ht]);
     if (ten === 'd.mo_tao_don') return Promise.resolve(duLieu());
     if (ten === 'd.luu_nhap') { may.p = JSON.parse(a.du_lieu); return Promise.resolve({ ma: 'DHT-1', thieu: [] }); }
     if (ten === 'd.xem_tong') return Promise.resolve(thieuMay);
@@ -98,10 +98,11 @@ var ctx = {
 };
 ctx.vgbODangGo = function () { return null; }; ctx.vgbVeGiuO = function (g, html) { g.innerHTML = html; return false; };
 vm.createContext(ctx);
-vm.runInContext(dongVar('HTK_S2') + dongVar('HTK_SUA') + dongVar('HTK_O_DOI') + dongVar('HTK_LAP_LAI') + dongVar('HTK_DAU') + khoiNhap() + ['htkLuuNhap', 'htkLapLai', 'htkGopDau', 'htkDatDiaChi', 'htkVeKhach', 'htkChanNut', 'htkTaoDon', 'htkTaoDonLai', 'htkVeDon', 'htkVeTong',
-  'htkTenCh', 'htkOThieu', 'htkOCua', 'htkOTim', 'htkDanhDau', 'htkGhepAi', 'htkBoAi', 'htkGoiYMon', 'htkGiaMon', 'htkLaDiaNia', 'htkDatDiaNia', 'htkDiaNia', 'htkThemMonGoiY', 'htkLocGoiY', 'htkSalesChon', 'htkKhoaNhap', 'htkSao', 'htkThayP', 'htkGop3', 'htkGiuTro', 'htkSuaTay', 'htkBoSua', 'htkDoiAi', 'htkApDoi', 'htkApTuDien', 'htkFormDiaChi', 'htkNapHt', 'htkLuotNgang'].map(cat).join('\n') +
-  '\nthis.htkVeKhach = htkVeKhach; this.htkFormDiaChi = htkFormDiaChi; this.htkOTim = htkOTim; this.htkNapHt = htkNapHt; this.htkLuotNgang = htkLuotNgang;', ctx);
+vm.runInContext(dongVar('HTK_XONG') + dongVar('HTK_TAY') + dongVar('HTK_S2') + dongVar('HTK_SUA') + dongVar('HTK_O_DOI') + dongVar('HTK_LAP_LAI') + dongVar('HTK_DAU') + khoiNhap() + ['htkLuuNhap', 'htkLapLai', 'htkGopDau', 'htkDatDiaChi', 'htkVeKhach', 'htkChanNut', 'htkTaoDon', 'htkTaoDonLai', 'htkVeDon', 'htkVeTong',
+  'htkLayCongTy', 'htkTenCh', 'htkOThieu', 'htkOCua', 'htkOTim', 'htkDanhDau', 'htkGhepAi', 'htkBoAi', 'htkGoiYMon', 'htkGiaMon', 'htkLaDiaNia', 'htkDatDiaNia', 'htkDiaNia', 'htkThemMonGoiY', 'htkLocGoiY', 'htkSalesChon', 'htkKhoaNhap', 'htkSao', 'htkThayP', 'htkGop3', 'htkGiuTro', 'htkSuaTay', 'htkBoSua', 'htkDoiAi', 'htkApDoi', 'htkApTuDien', 'htkFormDiaChi', 'htkNhom', 'htkNhomKhoa', 'htkXong', 'htkMocKhach', 'htkTheoKhach', 'htkMoc', 'htkMocCu', 'htkVeCho', 'htkNapHt', 'htkLuotNgang', 'htkNhapSang', 'htkMay'].map(cat).join('\n') +
+  '\nthis.htkVeKhach = htkVeKhach; this.htkFormDiaChi = htkFormDiaChi; this.htkOTim = htkOTim; this.htkNapHt = htkNapHt; this.htkLuotNgang = htkLuotNgang; this.htkMay = htkMay;', ctx);
 
+var goiHt = [];
 async function xa() { for (var i = 0; i < 6; i++) await new Promise(function (r) { setImmediate(r); }); }
 async function chayHen() { for (var v = 0; v < 4; v++) { var ds = hen.splice(0); for (var i = 0; i < ds.length; i++) if (ds[i].f) { ds[i].f(); await xa(); } } }
 var MA = ['ten', 'sdt', 'mon', 'cua_hang', 'dia_chi', 'ten_nhan', 'sdt_nhan', 'ngay', 'khung_gio', 'thanh_toan', 'ly_do_giam', 'sales'];
@@ -236,8 +237,64 @@ async function chiTietCu() {
   return { go_tiep: r1, khong_phuong: { phuong: p.phuong, tinh: p.tinh, lat: p.lat } };
 }
 
+/* v1059 (anh Việt 25/12/2026): bật Xuất hoá đơn VAT thì điền công ty khách hay dùng; đã có mã số thuế thì giữ;
+   khách có nhiều công ty thì Sales bấm đổi được. */
+async function congTyVat() {
+  var A = { mst: '0100000001', ten_cty: 'Công ty A', dia_chi: '1 Đường Thử', email: 'a@thu.example' }, B = { mst: '0100000002', ten_cty: 'Công ty B', dia_chi: '2 Đường Thử', email: '' };
+  async function mo(them, ds) {
+    hen = []; vm.runInContext('HTK_NHAP = null', ctx);   /* mỗi lượt một nháp mới, không mở lại nháp lượt trước */ may.cong_ty = ds;
+    may.p = Object.assign({ ten: 'Chị Thử', sdt: '0900000001', dia_chi: '', mon: [], tai_quay: 1, nguoi_nhan_la_nguoi_dat: 1, cua_hang: 'D1', vat: 0 }, them);
+    thieuMay = { tong: {}, loi: [], thieu: [], o_thieu: [] };
+    var el = tl.createElement('div'); tl.body.appendChild(el);
+    await ctx.htkVeKhach(el, 'A', 1, { chan: 1 }); await xa();
+    var kb = el.querySelector('.hk-kb');
+    kb.querySelector('[data-ct="vat"]').onclick(); await xa();
+    return kb;
+  }
+  function doc(kb) { return ['mst', 'ten_cty', 'dia_chi_cty', 'email_hd'].map(function (k) { return kb.querySelector('[data-o="' + k + '"]').value; }).concat(kb.querySelectorAll('[data-laycty]').length); }
+  var kb = await mo({}, [A, B]), ra = { bat: doc(kb) };
+  kb.querySelector('[data-laycty="1"]').onclick(); await xa(); ra.doi = doc(kb);
+  ra.mot = doc(await mo({}, [A]));
+  ra.giu = doc(await mo({ mst: '0100000009', ten_cty: 'Công ty khác' }, [A]));
+  ra.khong_co = doc(await mo({}, []));
+  may.cong_ty = []; vm.runInContext('HTK_NHAP = null', ctx);
+  return ra;
+}
+
+/* v1060 (Codex #1041): màn ba cột, đang soạn đơn ở Facebook thì Sales đổi trả lời qua Instagram. Đơn theo sang Instagram,
+   chữ đang gõ giữ nguyên, lên đơn và đọc lại đều ở kênh mới. */
+async function doiKenh() {
+  var giu = { nap: ctx.htkNapHt, ds: ctx.htkNapDs }, oChat = null, c3, ra = {};
+  hen = []; vm.runInContext('HTK_NHAP = null', ctx);
+  may.p = { ten: '', sdt: '', dia_chi: '', mon: [], tai_quay: 1, nguoi_nhan_la_nguoi_dat: 1, cua_hang: 'D1', thanh_toan: 'chuyen_khoan' };
+  thieuMay = { tong: {}, loi: [], thieu: [], o_thieu: [] };
+  ctx.vgbManNay = function () { return function () { return true; }; }; ctx.scrHopThu = 1; ctx.scrCaiDatTroLy = 1; ctx.go = function () {};
+  ctx.frame = function (t, html) { var x = tl.createElement('div'); x.innerHTML = html; tl.body.appendChild(x); return x; };
+  ctx.htkNapDs = function (c1) { c1.hkDs = [{ name: 'FB' }]; return Promise.resolve(); };
+  ctx.htkNapHt = function (el, ht, o) { oChat = o; return Promise.resolve(); };
+  function luu() { return goiHt.filter(function (g) { return g[0] === 'd.luu_nhap'; }).map(function (g) { return g[1]; }); }
+  await ctx.htkMay(); await xa();
+  c3 = tl.body.children[tl.body.children.length - 1].querySelector('#hkC3');
+  var timC3 = c3.querySelector; c3.querySelector = function (c) { return c === '.hk-o textarea' ? null : timC3.call(c3, c); };   /* DOM giả không hiểu bộ chọn hai chặng */
+  oChat.khach(1); await xa(); await xa();
+  goiHt = [];
+  oChat.doiHt('IG'); await xa(); ra.chua_go = luu();
+  oChat.doiHt('FB');
+  var ten = c3.querySelector('[data-o="ten"]'); ten.value = 'Chị Thử'; ten.oninput(); await xa(); await chayHen();
+  ra.luu_dau = luu(); goiHt = [];
+  ten = c3.querySelector('[data-o="ten"]'); ten.value = 'Chị Thử Hai'; ten.oninput();
+  oChat.doiHt('IG'); await xa(); await xa();
+  ra.doi = luu(); ra.chu = [c3.querySelector('[data-o="ten"]').value, may.p.ten]; goiHt = [];
+  await c3.querySelector('[data-lendon]').onclick(); await xa(); await xa();
+  ra.len_don = goiHt.filter(function (g) { return /luu_nhap|mo_tao_don/.test(g[0]); }).map(function (g) { return g[1]; }).filter(function (x, i, ds) { return ds.indexOf(x) === i; });
+  ctx.htkNapHt = giu.nap; ctx.htkNapDs = giu.ds;
+  return ra;
+}
+
 (async function () {
   var kq = await theTaoDon();
+  kq.doi_kenh = await doiKenh();
+  kq.cong_ty_vat = await congTyVat();
   var dc = await oDiaChi();
   kq.goi_y = dc.goi_y; kq.sua_bo_toa = dc.sua_bo_toa; kq.chu_vi_tri = dc.chu_vi_tri;
   kq.tin_moi = await tinMoi();

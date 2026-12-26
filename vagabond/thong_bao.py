@@ -193,8 +193,19 @@ def _ds_dang_ky(nguoi):
 	)
 
 
-def gui(nguoi, tieu_de, than, duong_dan="/bep", tag=None):
+def goi_tin(tieu_de, than, duong_dan, tag=None, nut=None):
+	"""THUẦN: gói JSON mà www/sw.js đọc."""
+	d = {"tieu_de": tieu_de, "than": than, "duong_dan": duong_dan, "tag": tag or "vagabond"}
+	if nut:
+		d["nut"] = [{"action": k, "title": chu} for k, chu in nut]
+	return json.dumps(d, ensure_ascii=False)
+
+
+def gui(nguoi, tieu_de, than, duong_dan="/bep", tag=None, nut=None, giu_phut=None):
 	"""Bắn thông báo tới mọi máy của một người. KHÔNG BAO GIỜ ném lỗi.
+
+	nut (v1057): [(mã, chữ)] nút trên thông báo, chỉ Android hiện; mã "thoi" là chỉ đóng thông báo (www/sw.js).
+	giu_phut: máy đang tắt mạng thì giữ tin chừng này phút rồi bỏ; mặc định là không giữ.
 
 	Hàm này được gọi từ giữa luồng duyệt phiếu. Một phiếu đã duyệt xong rồi
 	mà lời gọi thông báo ném lỗi thì cả thao tác duyệt bị cuốn theo - tức là
@@ -240,10 +251,8 @@ def gui(nguoi, tieu_de, than, duong_dan="/bep", tag=None):
 			frappe.log_error(frappe.get_traceback(), "thong_bao: khoa VAPID hong")
 			return {"gui": 0, "vi_sao": "khoa VAPID hong"}
 
-		than_goi = json.dumps({
-			"tieu_de": tieu_de, "than": than,
-			"duong_dan": duong_dan, "tag": tag or "vagabond",
-		}, ensure_ascii=False)
+		than_goi = goi_tin(tieu_de, than, duong_dan, tag, nut)
+		them = {"ttl": int(giu_phut) * 60, "headers": {"Urgency": "high"}, "timeout": 10} if giu_phut else {}
 		n = 0
 		for d in ds:
 			try:
@@ -255,6 +264,7 @@ def gui(nguoi, tieu_de, than, duong_dan="/bep", tag=None):
 					data=than_goi,
 					vapid_private_key=khoa,
 					vapid_claims={"sub": "mailto:thevagabondbakery@gmail.com"},
+					**them,
 				)
 				n += 1
 			except Exception as e:

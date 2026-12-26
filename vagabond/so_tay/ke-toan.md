@@ -404,7 +404,7 @@ Từ khoá: đối chiếu công nợ, xác nhận công nợ, biên bản đố
 |---|---|---|
 | Thu mua, Kế toán | Công nợ phải trả (/cong-no-phai-tra), thẻ [[Đối chiếu công nợ]] | [[Gửi email đối chiếu]] |
 
-Máy lập biên bản từ sổ cho từng nhà cung cấp. Nhà cung cấp mở link riêng ở supplier.thevagabondpatisserie.com để xác nhận bằng mã 6 số hoặc báo lệch.
+Máy lập biên bản từ sổ cho từng nhà cung cấp. Nhà cung cấp vào supplier.thevagabondpatisserie.com, đăng nhập bằng email và mã 6 số, rồi xác nhận hoặc báo lệch. Có link mà chưa đăng nhập thì không thấy số nào.
 
 **Các bước**
 1. Mở Công nợ phải trả, chọn thẻ [[Đối chiếu công nợ]], chọn kỳ [[Năm nay]], [[Năm trước]], [[Tháng này]] hoặc [[Tháng trước]].
@@ -416,14 +416,14 @@ Máy lập biên bản từ sổ cho từng nhà cung cấp. Nhà cung cấp m�
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Trang supplier.thevagabondpatisserie.com chưa chạy nên chưa gửi được | Báo quản trị hệ thống nối tên miền |
 | Nhập email của nhà cung cấp, hoặc bấm Chép link để gửi qua Zalo | Nhập email, máy nhớ cho lần sau |
 
 **Lưu ý**
 - Email đã gửi không thu lại được.
 - Hàng đã nhận mà chưa có hoá đơn trên sổ thì chưa nằm trong công nợ.
 - Nhà cung cấp chỉ xác nhận được sau ngày cuối kỳ. Gửi sớm thì số là tạm tính.
-- Link lọt ra ngoài thì bấm [[Đổi link (khi link lọt ra ngoài)]], rồi gửi link mới.
+- Khối Người nhận mã xác nhận ghi sẵn email nào đăng nhập được.
+- Bên họ đổi kế toán: sửa email trên hồ sơ là người cũ hết vào ngay.
 
 ## Duyệt người nhận mã xác nhận công nợ của nhà cung cấp
 Từ khoá: mã xác nhận, mã 6 số, người nhận mã, đăng nhập nhà cung cấp, duyệt email nhà cung cấp, giả mạo, xác nhận hộ, không phải chúng tôi xác nhận
@@ -433,7 +433,7 @@ Từ khoá: mã xác nhận, mã 6 số, người nhận mã, đăng nhập nhà
 | Thu mua | Công nợ phải trả, thẻ [[Đối chiếu công nợ]], mở nhà cung cấp | [[Đặt người nhận mã]] |
 | Kế toán | Công nợ phải trả, thẻ [[Đối chiếu công nợ]] | [[Duyệt]] |
 
-Có link thì chỉ xem và báo lệch. Muốn xác nhận, nhà cung cấp phải nhập mã 6 số. Email có trên hồ sơ nhà cung cấp dùng luôn để đăng nhập và nhận mã, không phải duyệt.
+Email có trên hồ sơ nhà cung cấp dùng luôn để đăng nhập Cổng nhà cung cấp và nhận mã xác nhận, không phải duyệt. Email khác thì Kế toán duyệt.
 
 **Các bước**
 1. Gửi đối chiếu là máy tự lấy email trên hồ sơ. Muốn email khác hoặc thêm số Zalo thì mở nhà cung cấp, bấm [[Đặt người nhận mã]] hoặc [[Đổi người nhận mã]].
@@ -441,7 +441,8 @@ Có link thì chỉ xem và báo lệch. Muốn xác nhận, nhà cung cấp ph�
 3. Nhà cung cấp xác nhận xong, máy gửi biên bản về email nhận mã.
 
 **Lưu ý**
-- Không có link, nhà cung cấp vào supplier.thevagabondpatisserie.com, nhập email, bấm Nhận mã đăng nhập qua email rồi gõ mã 6 số.
+- Nhà cung cấp vào supplier.thevagabondpatisserie.com, nhập email, bấm Nhận mã đăng nhập qua email rồi gõ mã 6 số. Đăng nhập một lần dùng 7 ngày trên máy đó.
+- Một email khai ở hai nhà cung cấp khác mã số thuế thì máy khoá cả hai, để công ty này không xem được công ty kia. Màn ghi tên bên khai trùng: sửa hồ sơ khai nhầm, hoặc [[Đặt người nhận mã]] để Kế toán duyệt.
 - Người đề nghị không tự duyệt được. Email, số của nhân viên tiệm bị từ chối.
 - Nhà cung cấp bấm Không phải chúng tôi xác nhận thì lời xác nhận bị huỷ. Gọi họ theo số trên hồ sơ để kiểm.
 
@@ -456,14 +457,16 @@ Nhà cung cấp báo lệch, xác nhận hoặc gửi tệp thì người đã g
 
 **Các bước**
 1. Bấm chip [[Có lệch]], mở nhà cung cấp.
-2. Đọc số nhà cung cấp báo, chỗ lệch và mở bảng kê đính kèm.
+2. Đọc số nhà cung cấp báo, chỗ lệch và mở biên bản đối chiếu, bảng kê đính kèm.
 3. So với mục Chứng từ trong kỳ. Thiếu hoá đơn hay phiếu chi thì bổ sung chứng từ như thường ngày, số tự đổi.
 4. Bấm [[Trả lời và gửi lại]], ghi câu trả lời, bấm [[Gửi email]] hoặc [[Gửi qua Zalo]] để lấy link dán Zalo.
-5. Nhà cung cấp mở lại link, thấy câu trả lời và số mới rồi xác nhận.
+5. Nhà cung cấp vào lại Cổng nhà cung cấp, thấy câu trả lời và số mới rồi xác nhận.
 
 **Lưu ý**
 - Không sửa chứng từ đã ghi sổ chỉ để khớp số nhà cung cấp. Kế toán quyết cách điều chỉnh.
 - Dòng [[Số đã đổi]]: đã xác nhận mà sổ đổi. Kiểm lại rồi bấm [[Gửi lại số mới]].
+- Nhà cung cấp đính kèm biên bản đối chiếu PDF ngay trong ô Báo chênh lệch, không ghi số hay lời giải thích cũng gửi được.
+- Nút Xác nhận công nợ trên trang nhà cung cấp luôn hiện, nhưng chỉ bấm được từ ngày sau ngày cuối kỳ. Năm 2026 thì từ 01/01/2027.
 - Mỗi kỳ nhà cung cấp gửi được tối đa 10 tệp PDF, ảnh hoặc Excel, mỗi tệp 8 MB.
 
 ## Công nợ phải thu: gom hoá đơn và gửi QR đòi tiền khách
