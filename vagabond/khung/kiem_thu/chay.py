@@ -810,6 +810,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bot_tin_nhom_1071,
 	thu_chat_ban_phim_1072,
 	thu_da_xem_1072,
+	# v1073 bánh làm để chụp hình trên Phiếu yêu cầu sản xuất (anh Việt 26/12/2026).
+	thu_banh_chup_hinh_1073,
 )
 
 

@@ -439,6 +439,10 @@ def dung():
 	from vagabond import xuat_noi_bo
 
 	_dung_nhom(xuat_noi_bo.TRUONG_MOI, "xuat_noi_bo")
+	# v1073: mục đích làm bánh trên Phiếu yêu cầu sản xuất (chụp hình thì không bán).
+	from vagabond import banh_chup_hinh
+
+	_dung_nhom(banh_chup_hinh.TRUONG_MOI, "banh_chup_hinh")
 	# v674: số tháng phân bổ trên phiếu xuất CCDC (chèn sau ô mục đích ở trên),
 	# ô khoản 242 trên dòng bút toán, khoá bút toán máy lập theo tháng, ô Cài
 	# đặt đọc chi phí quảng cáo Meta.

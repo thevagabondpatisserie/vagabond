@@ -657,6 +657,8 @@ CUA_NGO = {
 	# v859 phiếu Đề xuất công thức: tải tệp mẫu, đọc tệp Excel thành dữ liệu phiếu (không lưu).
 	"de_xuat_cong_thuc_excel.py": ["doc_excel", "mau_excel"],
 	"giay_bep.py": ["danh_sach_btp", "danh_sach_thanh_pham", "danh_sach_mon_huong_dan", "tep_in", "tom_tat_ycsx", "tep_ycsx", "tep_can_me_chon"],
+	# v1073 bánh chụp hình: tinh_trang chỉ đọc (kiểm quyền đọc phiếu), soan kiểm vai xuất kho, chỉ ra nháp.
+	"banh_chup_hinh.py": ["soan", "tinh_trang"],
 	"in_bep.py": ["lay", "bao", "danh_sach", "in_lai", "luu_may", "in_thu", "tao_khoa"],
 	# v880 chụp trang sổ công thức: lưu ảnh vào phiếu nháp rồi máy đọc nền; đọc lại khi lỗi.
 	"doc_so_cong_thuc.py": ["doc_anh", "doc_lai"],

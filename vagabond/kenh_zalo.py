@@ -468,6 +468,9 @@ TIN = {
 	# v949 (anh Việt 22/12/2026): brief thiết kế (brief_thiet_ke.py), gửi riêng đúng người tới lượt.
 	"mkt_brief": ("Marketing", "Brief thiết kế tới lượt bạn",
 		"Brief mới, đổi yêu cầu, bản chờ duyệt, cần sửa, đã duyệt, tới hạn (08:20): gửi riêng đúng người giữ.", "viec", "don_web"),
+	# v1073 (anh Việt chọn 26/12/2026): bánh làm để chụp hình (banh_chup_hinh.py), gửi riêng người xin.
+	"mkt_banh_chup_xong": ("Marketing", "Bánh chụp hình đã xong",
+		"Bếp vừa làm xong bánh xin để chụp hình, quay phim: gửi riêng người xin, kèm phiếu xuất dùng đã soạn sẵn.", "viec", "don_web"),
 	# v954: việc trong kế hoạch marketing, gửi riêng đúng người được giao.
 	"mkt_ke_hoach": ("Marketing", "Việc kế hoạch marketing của bạn",
 		"Việc mới giao, việc tới hạn (08:20, gom một tin), ngân sách duyệt hay trả lại: gửi riêng đúng người.", "viec", "don_web"),
