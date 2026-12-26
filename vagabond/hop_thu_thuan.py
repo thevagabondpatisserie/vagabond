@@ -372,6 +372,9 @@ def doc_meta(goi):
 	entry[].messaging[]. Tin vọng (is_echo) là tin Trang gửi đi, có thể từ
 	Pancake hay từ chính hệ thống: ghi chiều Ra để lịch sử đủ, trùng mã tin
 	thì cửa ghi bỏ qua. Sự kiện đã xem, đã nhận thì bỏ.
+
+	v1068: cuộc chat đang do ứng dụng khác giữ (Pancake, theo Định tuyến cuộc trò chuyện của Meta) thì tin khách
+	về ở entry[].standby[], cùng dạng. Không đọc là sót khách (26/12/2026). Tin về cả hai ngả thì cửa ghi bỏ trùng.
 	"""
 	goi = goi if isinstance(goi, dict) else {}
 	vat = goi.get("object")
@@ -381,7 +384,7 @@ def doc_meta(goi):
 	ra = []
 	for e in goi.get("entry") or []:
 		ma_kenh = str(e.get("id") or "")
-		for m in e.get("messaging") or []:
+		for m in (e.get("messaging") or []) + (e.get("standby") or []):
 			gui = str((m.get("sender") or {}).get("id") or "")
 			nhan = str((m.get("recipient") or {}).get("id") or "")
 			luc = m.get("timestamp") or 0
@@ -1339,7 +1342,17 @@ def chuan_nhap(d, ma_mon_hop_le, sales_hop_le, cua_hang_hop_le=None):
 # v739 (anh Việt 08/12/2026, nối tin Instagram): Trang phải đăng ký ứng dụng thì Meta
 # mới gửi tin Messenger, Instagram về. Instagram chỉ cần Trang đăng ký một trường bất kỳ;
 # trường tin Instagram khai ở mục Webhooks của ứng dụng trên Meta.
-TRUONG_TRANG = "messages,messaging_postbacks,message_echoes"
+# v1068: thêm standby, tin của cuộc chat đang do ứng dụng khác (Pancake) giữ.
+TRUONG_TRANG = "messages,messaging_postbacks,message_echoes,standby"
+
+
+def loi_giu_chat(tra):
+	"""THUẦN: Meta từ chối gửi vì cuộc chat đang do ứng dụng khác giữ thì trả câu chỉ chỗ trả lời, còn lại trả ""."""
+	loi = (tra or {}).get("error") if isinstance(tra, dict) else None
+	chu = str(loi.get("message") or "") if isinstance(loi, dict) else ""
+	return "Cuộc chat này Pancake còn giữ nên app chưa gửi được. Trả lời khách này trên Pancake." if "thread owner" in chu.lower() else ""
+
+
 QUYEN_NHAN_TIN = "pages_messaging, pages_manage_metadata, instagram_basic, instagram_manage_messages"
 
 

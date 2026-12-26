@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1068
+- Khách Instagram nhắn dở trên Pancake
+Sửa: Khách đang nhắn dở trên Pancake mà nhắn tiếp Instagram thì tin vẫn vào Chat tư vấn khách. | Khách Instagram nhắn dở trên Pancake
+
 ## v1066
 - Chat tư vấn khách: tin nhắn Zalo cá nhân của tiệm
 Mới: Khách nhắn Zalo cá nhân của tiệm cũng vào Chat tư vấn khách, trả lời ngay trong app. Nhóm chat và nhân viên không đưa vào. | Chat tư vấn khách: tin nhắn Zalo cá nhân của tiệm
