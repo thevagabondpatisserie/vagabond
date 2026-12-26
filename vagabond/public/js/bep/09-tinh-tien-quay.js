@@ -1553,15 +1553,26 @@ function posSheetMon(items, onPick, onDong, demSo) {
       return '<button data-nh="' + h(v) + '" style="flex:0 0 auto;padding:7px 13px;border-radius:18px;font-size:13px;white-space:nowrap;cursor:pointer;border:1.5px solid ' + (on ? '#0d9488;background:#0d9488;color:#fff;font-weight:700' : '#e5e7eb;background:#fff;color:#374151') + '">' + h(n) + '</button>';
     }).join('');
   }
-  function draw(q) {
+  /* v1077 (quầy 26/12 "mất 5 tới 6 giây mới sổ menu"): chỉ dựng LO dòng đầu, cuộn gần hết thì dựng
+     tiếp. Tìm và lọc vẫn chạy trên đủ danh mục. toiThieu: số dòng phải có mặt khi vẽ lại giữa chừng. */
+  var LO = 60, soVe = 0;
+  function draw(q, toiThieu) {
     q = (q || '').toLowerCase();
     var f = items.filter(function (it) {
       if (posNhomChon && it.nhom !== posNhomChon) return false;
       return vgbKhop([it.label, it.tim, it.value], q); /* v583: tim theo tung tu, bo dau, bo dau cau (vgbKhop). */
     });
     dangHien = f;
-    lst.innerHTML = f.length ? f.map(dongHtml).join('') : '<div class="emp"><div class="e2">Không tìm thấy trong nhóm này</div></div>';
+    soVe = Math.min(f.length, Math.max(LO, toiThieu || 0));
+    lst.innerHTML = f.length ? f.slice(0, soVe).map(dongHtml).join('') : '<div class="emp"><div class="e2">Không tìm thấy trong nhóm này</div></div>';
   }
+  function veTiep() {
+    if (soVe >= dangHien.length || lst.scrollHeight - lst.scrollTop - lst.clientHeight > 900) return;
+    var them = dangHien.slice(soVe, soVe + LO);
+    soVe += them.length;
+    lst.insertAdjacentHTML('beforeend', them.map(dongHtml).join(''));
+  }
+  lst.onscroll = veTiep;
   /* v912 (Codex #872): số đang hiện của mọi dòng trên bảng, để biết lần chọn vừa rồi đổi số ở dòng nào. */
   var dangHien = [];
   function soCacDong() { return dangHien.map(function (it) { return demSo ? (demSo(it.value) || 0) : 0; }); }
@@ -1577,17 +1588,17 @@ function posSheetMon(items, onPick, onDong, demSo) {
   veNhom(); draw(''); 
   ov.appendChild(box); document.body.appendChild(ov);
   var inp = box.querySelector('input');
-  inp.oninput = function () { draw(inp.value); };
+  inp.oninput = function () { draw(inp.value); lst.scrollTop = 0; };
   oNhom.onclick = function (e) {
     var t = e.target.closest('[data-nh]'); if (!t) return;
     posNhomChon = t.getAttribute('data-nh');
-    veNhom(); draw(inp.value);
+    veNhom(); draw(inp.value); lst.scrollTop = 0;
   };
   var shQ = box.querySelector('#shQuet');
   if (shQ) shQ.onclick = async function () {
     var code = null;
     try { code = await scanBarcode(); } catch (e) { code = null; }
-    if (code) { inp.value = code; draw(code); }
+    if (code) { inp.value = code; draw(code); lst.scrollTop = 0; }
   };
   function close() { daDong = true; ov.remove(); if (onDong) onDong(); }
   ov.onclick = function (e) { if (e.target === ov) close(); };
@@ -1610,7 +1621,7 @@ function posSheetMon(items, onPick, onDong, demSo) {
       setTimeout(function () {
         var soSau = soCacDong(), khacDong = soSau.length !== soTruoc.length ||
           soSau.some(function (n, k) { return k !== viTri && n !== soTruoc[k]; });
-        if (khacDong || viTri < 0 || !r.isConnected) { draw(inp.value); return; }
+        if (khacDong || viTri < 0 || !r.isConnected) { draw(inp.value, soVe); return; }
         var tam = document.createElement('div');
         tam.innerHTML = dongHtml(it);
         var moi = tam.firstElementChild || tam.firstChild;
@@ -1635,10 +1646,11 @@ function posSheetMon(items, onPick, onDong, demSo) {
     nhoms = [];
     items.forEach(function (it) { if (it.nhom && nhoms.indexOf(it.nhom) < 0) nhoms.push(it.nhom); });
     nhoms = posXepNhom(nhoms);
-    veNhom(); draw(inp.value);
+    veNhom(); draw(inp.value, soVe);
     if (!neo) return;
     var vt = -1;
     dangHien.forEach(function (it, k) { if (it.value === neo.ma) vt = k; });
+    if (vt >= soVe) draw(inp.value, vt + LO);
     var d = vt >= 0 && lst.querySelectorAll('.shi')[vt];
     if (d) lst.scrollTop += d.getBoundingClientRect().top - lst.getBoundingClientRect().top - neo.cach;
   }
