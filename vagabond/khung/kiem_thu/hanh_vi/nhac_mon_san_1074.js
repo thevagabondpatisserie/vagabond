@@ -95,6 +95,7 @@ async function ca(ten, ham) {
     await toi('tab mới', function () { return co(m, 'Bánh T'); });
     tha(tra('', [mon('CU', 0)]));
     await new Promise(function (r) { setTimeout(r, 10); });
+    bam(m, m.o, '[data-gb-san="grab"]');
     bang('giữ tab mới', [co(m, 'Bánh T'), co(m, 'Bánh CU')], [true, false]);
   });
   await ca('Lưu lỗi: báo câu dễ hiểu, danh sách còn nguyên, bấm lại được', async function () {
