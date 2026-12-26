@@ -278,7 +278,7 @@ TIN = {
 	"bh_mon_moi": ("Bán hàng, cửa hàng", "Đề xuất món mới: đã có mã hoặc bị trả lại",
 		"Kế toán tạo mã cho món mới, hoặc trả lại đề xuất kèm lý do: tên món, mã, người đề xuất. Giá bán xem trên app.", "thong_bao", "ban_hang"),
 	"bh_banh_co_san": ("Bán hàng, cửa hàng", "Bánh có sẵn hôm nay, kèm ảnh bánh",
-		"Bảng Kiểm bánh hôm nay đổi số bán được (cách 15 phút, 08:00 tới 21:30): ảnh từng bánh, số còn.", "ban_tin", "ban_hang"),
+		"Nhiều nhất 2 tin mỗi ngày, từ 09:00 và từ 15:00, khi số bán được đổi: ảnh từng bánh, số còn.", "ban_tin", "ban_hang"),
 	# v838: máy của cửa hàng báo hỏng, hoặc quá hạn vệ sinh quá bậc một (bao_tri.py).
 	"bh_bao_tri": ("Bán hàng, cửa hàng", "Máy ở cửa hàng hỏng hoặc quá hạn vệ sinh",
 		"Ngay khi có người báo hỏng tủ, máy lạnh của cửa hàng; hoặc máy quá hạn vệ sinh quá 24 giờ (sửa được).", "canh_bao", "kho"),
@@ -305,7 +305,7 @@ TIN = {
 	"bep_hang_tra_thieu": ("Bếp", "Hàng chuyển đi bị nhận thiếu, đã trả lại kho bếp",
 		"Cửa hàng khai nhận thiếu, máy đã lập phiếu trả phần thiếu về kho bếp; bếp kiểm lại, hỏng thì lập phiếu huỷ.", "canh_bao", "san_xuat"),
 	"bep_ycsx_moi": ("Bếp", "Yêu cầu sản xuất mới",
-		"Bộ phận vừa gửi yêu cầu sản xuất cho bếp: món, số lượng, ngày cần; cần trong hôm nay thì ghi GẤP.", "viec", "san_xuat"),
+		"Nhóm nhận ngay yêu cầu GẤP (cần hôm nay) hoặc gửi sau 20:30; yêu cầu khác xem ở chuông app và tin tổng 20:30.", "viec", "san_xuat"),
 	"bep_ycsx_huy": ("Bếp", "Yêu cầu sản xuất bị huỷ",
 		"Yêu cầu sản xuất đã gửi bếp vừa bị huỷ, bếp bỏ khỏi kế hoạch.", "thong_bao", "san_xuat"),
 	"bep_ycsx_ngay_mai": ("Bếp", "Tổng yêu cầu sản xuất cho ngày mai (20:30)",
@@ -365,7 +365,7 @@ TIN = {
 	"tm_lech_phieu_giao": ("Thu mua", "Hoá đơn mua lệch hàng đã nhận (08:50)",
 		"08:50 mỗi sáng, chỉ món lệch: phiếu giao, kho nhận, hoá đơn. Mỗi hoá đơn báo một lần.", "viec", "kho"),
 	"kho_nhap_cho_kiem": ("Kho", "Phiếu nhập chờ kho đếm và ghi sổ",
-		"Có phiếu nhập còn nháp chờ kho đếm hàng rồi ghi sổ.", "viec", "kho"),
+		"Phiếu nhập còn nháp chờ kho đếm hàng rồi ghi sổ, gom một tin lúc 10:00 và 16:00.", "viec", "kho"),
 	"kho_da_nhap": ("Kho", "Đã nhập hàng vào kho",
 		"Phiếu nhập vừa ghi sổ: tên hàng, số lượng, lệch so với đơn mua, hạn lô.", "thong_bao", "kho"),
 	"kho_da_chuyen": ("Kho", "Đã chuyển hàng giữa kho",
@@ -374,7 +374,7 @@ TIN = {
 		"Kho nhận vừa xác nhận số thực nhận; nhận thiếu thì báo kèm dòng lệch.", "thong_bao", "kho"),
 	# v802: gộp một tin mỗi kho nhận (tối đa 8 phiếu), mỗi phiếu nhắc một lần, link mở đúng tập phiếu.
 	"kho_chuyen_chua_nhan": ("Kho", "Hàng chuyển tới quá 2 giờ chưa xác nhận",
-		"Mỗi giờ, một tin mỗi kho nhận: phiếu ghi sổ quá 2 giờ chưa xác nhận, mỗi phiếu nhắc một lần.", "viec", "kho"),
+		"Phiếu ghi sổ quá 2 giờ kho nhận chưa xác nhận, gom một tin lúc 10:00 và 16:00, mỗi phiếu nhắc một lần.", "viec", "kho"),
 	"kho_ycdc_moi": ("Kho", "Yêu cầu điều chuyển mới",
 		"Bộ phận vừa gửi yêu cầu chuyển hàng giữa kho: kho đi, kho đến, tên hàng, ngày cần.", "viec", "kho"),
 	"kho_ycdc_treo": ("Kho", "Yêu cầu điều chuyển treo quá 2 ngày (08:00)",
@@ -506,6 +506,8 @@ TIN_GOP, GOP = tin_gop.dung_danh_muc(TIN, BO_PHAN)
 # gửi. Mã kiểm -> hàm(nguon) trả True nếu việc vẫn cần làm. Chỉ tra trong bảng
 # này, không gọi hàm theo tên tuỳ ý.
 DIEU_KIEN = {
+	# v1071: phiếu nhập đã ghi sổ hoặc đã xoá trước giờ gom thì bỏ tin chờ đếm.
+	"pnk_cho_dem": "vagabond.tin_kho.con_cho_dem",
 	# v949: brief thiết kế đã sang bước khác thì bỏ tin của bước cũ.
 	"brief_con_mo": "vagabond.brief_thiet_ke.con_mo",
 	# v954: kế hoạch marketing đã qua bước đó, hoặc hết việc tới hạn, thì bỏ tin.
@@ -562,6 +564,8 @@ DANG_GUI = "Đang gửi"
 CHUA_RO = "Chưa rõ"
 # v817: tin giữ lại tới giờ gom (tin_gop.GIO_GOM), rồi mỗi nhóm nhận một tin gộp.
 HOAN_GOM = "Hoãn gom"
+# v1071: dòng sổ không gửi Zalo, chỉ để chuông trong app đọc (tin_gop.VAN_VAO_CHUONG).
+TRONG_APP = "Trong app"
 # Dòng nằm "Đang gửi" quá chừng này phút là worker đã chết TRƯỚC khi gọi Zalo
 # (trước khi gọi máy luôn đổi sang "Chưa rõ"), nên trả về Chờ gửi là an toàn.
 KET_PHUT = 10
@@ -691,6 +695,23 @@ def tich_theo_moc(cac_ma):
 			doi += 1
 	frappe.clear_cache(doctype="Vagabond Settings")
 	return doi
+
+
+def rut_tin_khoi_nhom():
+	"""v1071 (anh Việt chọn 26/12/2026 "Rút 6 loại, giữ đơn web"): bỏ khỏi ô Tin nhận của các nhóm
+	Zalo những tin không còn báo nhóm (tin_gop.RUT_KHOI_NHOM), và để kẹt ghi sổ, đơn chưa ghi sổ
+	(tin_gop.CHI_KE_TOAN) cho riêng nhóm Kế toán. Mã gom có chứa tin bị rút được tách thành các mã
+	nguồn còn lại, nhóm không nhận thêm tin nào. Không commit. Trả số nhóm đã đổi."""
+	if not frappe.db.has_column("Vagabond Kenh Zalo", "tin_nhan"):
+		return 0
+	rows = frappe.get_all("Vagabond Kenh Zalo", filters={"parenttype": "Vagabond Settings", "parentfield": "zalo_nhom"},
+		fields=["name", "tin_nhan", "bat", "chat_id"], order_by="idx asc", limit_page_length=0)
+	doi = tin_gop.rut_khoi_cac_nhom(rows, TIN_GOP)
+	for ten, moi in doi.items():
+		frappe.db.set_value("Vagabond Kenh Zalo", ten, "tin_nhan", moi, update_modified=False)
+	if doi:
+		frappe.clear_cache(doctype="Vagabond Settings")
+	return len(doi)
 
 
 def doi_sang_tin_gop():
@@ -1509,7 +1530,7 @@ def cat_dong(ds, toi_da=12, don_vi="đơn"):
 
 def bao(loai, chu_de, tieu_de, dong=None, link=None, khoa=None, nguoi=None, han=None, kiem=None, nguon=None,
 		ma_tin=None, noi_dung=None, anh=None, dau=None, chi_chat=None, nguoi_giu=None, mang=None, vai_giu=None,
-		tru_giu=None, chuong_giu=1):
+		tru_giu=None, chuong_giu=1, vao_nhom=1):
 	"""Điểm gọi DUY NHẤT cho mọi nơi trong app. Không ném lỗi ra ngoài, TRỪ lỗi làm chết
 	cả giao dịch (deadlock, chờ khoá quá hạn): khi đó chứng từ phải dừng, không được báo
 	thành công trong khi cơ sở dữ liệu đã rollback (Codex #428 vòng 12).
@@ -1532,6 +1553,7 @@ def bao(loai, chu_de, tieu_de, dong=None, link=None, khoa=None, nguoi=None, han=
 	(nguoi_giu.MANG) làm bậc sau cùng; vai_giu: vai phải còn có; tru_giu: user không được nhận.
 	chuong_giu=0 (v940): nơi phát đã giao việc kèm chuông app thì người giữ chưa nối Zalo không bị rung lần hai.
 	Không bậc nào có người hợp lệ nhận Zalo thì gửi cả bộ phận như cũ.
+	vao_nhom=0 (v1071): không gửi vào nhóm Zalo nào, chỉ Zalo riêng và chuông app.
 
 	Codex #425: ghi tin vào sổ ("Chờ gửi") NGAY TRONG giao dịch của chứng từ,
 	rồi mới xếp hàng đợi sau commit. Chứng từ rollback thì tin cũng mất theo;
@@ -1541,7 +1563,7 @@ def bao(loai, chu_de, tieu_de, dong=None, link=None, khoa=None, nguoi=None, han=
 			return
 		tin = {"loai": loai, "chu_de": chu_de, "tieu_de": tieu_de, "dong": list(dong or []),
 			"link": link, "khoa": khoa, "nguoi": nguoi, "han": han, "kiem": kiem, "nguon": nguon,
-			"ma_tin": ma_tin, "noi_dung": noi_dung, "anh": anh, "dau": dau, "chi_chat": chi_chat}
+			"ma_tin": ma_tin, "noi_dung": noi_dung, "anh": anh, "dau": dau, "chi_chat": chi_chat, "vao_nhom": vao_nhom}
 		if not nguoi_giu and not mang and not chi_chat:
 			# v940: tin kế toán chưa có người giữ riêng thì đi theo người giữ mảng (một nguồn
 			# nguoi_giu.MANG_CUA_MA); mảng trống thì cả phòng như cũ.
@@ -1630,29 +1652,46 @@ def _ghi_hop_thu(tin):
 		if chuong and not tin.get("khong_chuong"):
 			lk, td, kh = link, tin.get("tieu_de"), tin.get("khoa")
 			frappe.db.after_commit.add(lambda: ng.bao_chuong(chuong, td, lk, kh))
+	if not tin.get("vao_nhom", 1):
+		nhan = [n for n in nhan if n.get("rieng")]
+	khoa = tin.get("khoa") or frappe.generate_hash(length=12)
+	trong_app = tin_gop.can_dong_trong_app(tin.get("ma_tin"), nhan)
+	if trong_app:
+		# v1071: tin đã rút khỏi nhóm vẫn hiện ở chuông. Dòng này không gửi đi đâu nên không
+		# nằm trong kết quả trả về (nơi gọi dùng kết quả để biết có ai nhận Zalo không).
+		_them_dong(tin, noi_dung, {"ten_nhom": "Chuông trong app"}, khoa_tin(khoa, "app"), TRONG_APP)
 	for n in nhan:
 		if chi and str(n.get("chat_id") or "").strip() != chi:
 			continue
-		ten = khoa_tin(tin.get("khoa") or frappe.generate_hash(length=12), n.get("chat_id"))
-		sp = "zl_" + frappe.generate_hash(length=8)
-		frappe.db.savepoint(sp)
-		try:
-			frappe.get_doc({"doctype": "Vagabond Tin Kenh", "name": ten, "khoa": ten,
-				"nhom": n.get("ten_nhom"), "chat_id": str(n.get("chat_id")).strip(), "loai": tin.get("loai"),
-				"chu_de": tin.get("chu_de"), "noi_dung": noi_dung,
-				"kiem": tin.get("kiem") or "", "nguon": tin.get("nguon") or "",
-				"ma_tin": tin.get("ma_tin") or "", "anh": tin.get("anh") or "", "dau": tin.get("dau") or "",
-				"nguoi_giu": n.get("nguoi_giu") or "",
-				"trang_thai": CHO_GUI}).insert(ignore_permissions=True)
+		ten = _them_dong(tin, noi_dung, n, khoa_tin(khoa, n.get("chat_id")), CHO_GUI, trong_app)
+		if ten:
 			ra.append(ten)
-		except frappe.DuplicateEntryError:
-			frappe.db.rollback(save_point=sp)
-		except Exception as e:
-			if chet_giao_dich(e):
-				raise
-			frappe.db.rollback(save_point=sp)
-			frappe.log_error("Chưa ghi được một dòng tin Zalo loại %s." % tin.get("loai"), "kenh_zalo: ghi tin loi")
 	return ra
+
+
+def _them_dong(tin, noi_dung, n, ten, trang_thai, an_chuong=False):
+	"""Ghi một dòng sổ tin trong điểm lưu riêng. Trả tên dòng, None nếu trùng khoá hay lỗi lẻ.
+	an_chuong: chuông đã có dòng "Trong app" của cùng tin, không hiện dòng này lần nữa."""
+	sp = "zl_" + frappe.generate_hash(length=8)
+	frappe.db.savepoint(sp)
+	try:
+		frappe.get_doc({"doctype": "Vagabond Tin Kenh", "name": ten, "khoa": ten,
+			"nhom": n.get("ten_nhom"), "chat_id": str(n.get("chat_id") or "").strip(), "loai": tin.get("loai"),
+			"chu_de": tin.get("chu_de"), "noi_dung": noi_dung,
+			"kiem": tin.get("kiem") or "", "nguon": tin.get("nguon") or "",
+			"ma_tin": tin.get("ma_tin") or "", "anh": tin.get("anh") or "", "dau": tin.get("dau") or "",
+			"nguoi_giu": n.get("nguoi_giu") or "", "an_chuong": 1 if an_chuong else 0,
+			"luc_gui": now_datetime() if trang_thai == TRONG_APP else None,
+			"trang_thai": trang_thai}).insert(ignore_permissions=True)
+		return ten
+	except frappe.DuplicateEntryError:
+		frappe.db.rollback(save_point=sp)
+	except Exception as e:
+		if chet_giao_dich(e):
+			raise
+		frappe.db.rollback(save_point=sp)
+		frappe.log_error("Chưa ghi được một dòng tin Zalo loại %s." % tin.get("loai"), "kenh_zalo: ghi tin loi")
+	return None
 
 
 def _xep(ten):

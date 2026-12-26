@@ -12,6 +12,17 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1071
+- Nhóm Zalo nội bộ bớt tin: tin nào còn báo nhóm
+- Tin Zalo Bánh có sẵn hôm nay
+- Tin Bánh có sẵn hôm nay gửi khi nào
+- Tin Zalo gộp theo giờ và nhật ký cuối ngày
+- Tin Zalo máy tự gửi buổi tối và theo nhịp
+- Xem lại tin Zalo trong Chuông thông báo
+Sửa: Nhóm Zalo nội bộ bớt tin máy: tin chỉ để biết chuyển sang chuông trong app, tin kho gom 10:00 và 16:00. Đơn web vẫn báo từng đơn. | Nhóm Zalo nội bộ bớt tin: tin nào còn báo nhóm
+Việc Sales / Quầy: Tin Bánh có sẵn chỉ còn 2 lần mỗi ngày, muốn biết số ngay thì mở màn Kiểm bánh. Bàn đã chuyển khoản, đặt bàn đã xác nhận xem ở chuông. | Nhóm Zalo nội bộ bớt tin: tin nào còn báo nhóm
+Việc Bếp / Kho: Nhóm chỉ báo ngay yêu cầu GẤP, yêu cầu khác xem ở chuông và tin tổng 20:30. Phiếu nhập chờ đếm báo gộp 10:00 và 16:00. | Nhóm Zalo nội bộ bớt tin: tin nào còn báo nhóm
+
 ## v1070
 - Khách Instagram nhắn dở trên Pancake
 Sửa: Khách đang nhắn dở trên Pancake mà nhắn tiếp Instagram thì tin vẫn vào Chat tư vấn khách. | Khách Instagram nhắn dở trên Pancake

@@ -295,3 +295,7 @@
 - Phần Kho tổng hết: 06:00 thành yêu cầu mua của bộ phận "Hệ thống, kế hoạch sản xuất" trong Gom yêu cầu mua, trừ hàng đang chờ về.
   Hệ thống không tự lập đơn mua. Món này coi là gấp nên không bị trần tiền tồn kho hoãn lại.
 - Phiếu bếp gửi từ hộp báo thiếu khi Hoàn tất lệnh giữ như cũ, xin đủ phần thiếu. Ca chốt: `thu_chuyen_con_hang_1063` (khung, bench).
+
+## Nhóm Zalo nội bộ chỉ nhận tin phải làm ngay (anh Việt chọn trên thẻ 26/12/2026, v1071)
+- Rút hoặc gom 6 loại tin máy khỏi nhóm; tin rút khỏi nhóm phải còn ở chuông trong app. Danh sách ở [tin-zalo-noi-bo.md](tin-zalo-noi-bo.md).
+- Đơn web mới vẫn báo từng đơn. Ca chốt: `thu_bot_tin_nhom_1071` (khung và bench).

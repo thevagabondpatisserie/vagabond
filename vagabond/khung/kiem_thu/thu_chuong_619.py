@@ -22,14 +22,14 @@ from vagabond import kenh_zalo as kz  # noqa: E402
 APP = "https://app.thevagabondpatisserie.com"
 
 
-def _tin(name, ma, noi_dung, luc, trang_thai="Đã gửi", luc_gui=None, loi=""):
+def _tin(name, ma, noi_dung, luc, trang_thai="Đã gửi", luc_gui=None, loi="", an_chuong=0):
 	"""luc là lúc tạo dòng sổ; luc_gui là lúc gửi thật (mặc định gửi ngay khi tạo)."""
 	return {"name": name, "ma_tin": ma, "noi_dung": noi_dung, "creation": luc, "trang_thai": trang_thai,
-		"luc_gui": luc_gui or luc, "loi": loi}
+		"luc_gui": luc_gui or luc, "loi": loi, "an_chuong": an_chuong}
 
 
 PHEP = {"in": lambda a, b: a in b, ">=": lambda a, b: a >= b, ">": lambda a, b: a > b,
-	"<": lambda a, b: a < b, "<=": lambda a, b: a <= b, "like": lambda a, b: a.startswith(b.rstrip("%"))}
+	"<": lambda a, b: a < b, "<=": lambda a, b: a <= b, "!=": lambda a, b: str(a) != b, "like": lambda a, b: a.startswith(b.rstrip("%"))}
 
 
 def _loc(r, filters):
@@ -135,6 +135,11 @@ def _chi_tin_da_gui():
 	het = _tin("het", "kt_du_lieu_hao_hut", "G\nbot hết hạn mức", "2026-10-28 03:00:00.000001", "Lỗi", loi="Zalo báo lỗi 429: Quota exceeded")
 	la("v1005: tin rớt vì bot hết hạn mức vẫn hiện", [x["ten"] for x in _chay("thong_bao", "Kế toán - TV", so=so + [het])[0]["ds"]], ["gui", "gop", "het"])
 	la("v1005: và vẫn đếm vào số đỏ", _chay("dem", "Kế toán - TV", so=so + [het], viec=0)[0]["tin"], 3)
+	app = [_tin("app", "kt_du_lieu_hao_hut", "H\ntrong app", "2026-10-28 02:00:00.000001", "Trong app"),
+		_tin("rieng", "kt_du_lieu_hao_hut", "H\ntrong app", "2026-10-28 02:00:00.000002", an_chuong=1)]
+	la("v1071: dòng Trong app hiện, dòng Zalo riêng của cùng tin thì không",
+		[x["ten"] for x in _chay("thong_bao", "Kế toán - TV", so=so + app)[0]["ds"]], ["gui", "gop", "app"])
+	la("v1071: số đỏ cũng đếm một lần", _chay("dem", "Kế toán - TV", so=so + app, viec=0)[0]["tin"], 3)
 	la("màn chỉ có tin đã gửi", [x["ten"] for x in _chay("thong_bao", "Kế toán - TV", so=so)[0]["ds"]], ["gui", "gop"])
 	la("số đỏ chỉ đếm tin đã gửi", _chay("dem", "Kế toán - TV", so=so, viec=0)[0], {"viec": 0, "tin": 2, "tong": 2})
 
