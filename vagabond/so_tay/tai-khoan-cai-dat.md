@@ -1053,7 +1053,7 @@ Từ khoá: Pancake còn giữ, chưa gửi được Instagram, sót tin Instagr
 | Sales, Quản trị hệ thống | Chat tư vấn khách | [[Đăng ký nhận tin Trang]] |
 
 **Các bước**
-1. Quản trị hệ thống: trên Meta for Developers, mục Webhooks, đối tượng Instagram và Page, bật cả messages và standby.
+1. Quản trị hệ thống: trên Meta for Developers, mục Webhooks, đối tượng Instagram và Page, bật cả messages, standby và messaging_seen (khách đã xem).
 2. Mở Chat tư vấn khách, bấm bánh răng, mục Kết nối kênh, bấm [[Đăng ký nhận tin Trang]].
 3. Từ đó tin của khách đang nhắn dở trên Pancake vẫn vào Chat tư vấn khách.
 

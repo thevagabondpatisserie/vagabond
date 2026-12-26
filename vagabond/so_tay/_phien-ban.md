@@ -13,8 +13,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 
 ## v1071
+- Biết khách đã xem tin nhắn của tiệm
+Mới: Dưới tin tiệm gửi có chữ "Khách đã xem" với khách nhắn Instagram, WhatsApp, Zalo OA. | Biết khách đã xem tin nhắn của tiệm
 - Chat tư vấn khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
-Sửa: Gõ trả lời khách trên iPhone thì tên khách và hàng nút đầu màn đứng yên, ô trả lời nằm sát bàn phím. | Chat tư vấn khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
+Sửa: Gõ trả lời khách trên iPhone thì tên khách và hàng nút đầu màn đứng yên, ô trả lời nằm sát bàn phím; chat ít tin thì ô trả lời vẫn sát đáy màn. | Chat tư vấn khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
 
 ## v1070
 - Khách Instagram nhắn dở trên Pancake

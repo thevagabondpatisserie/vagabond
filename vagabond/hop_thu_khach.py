@@ -346,7 +346,7 @@ def meta(**_ts):
 	"""
 	import hmac
 
-	from vagabond import whatsapp
+	from vagabond import da_xem, whatsapp
 	from vagabond.lib import cfg
 
 	c = cd()
@@ -369,6 +369,8 @@ def meta(**_ts):
 	except Exception:
 		frappe.db.rollback()
 		frappe.log_error(title="Chat tư vấn khách: xử lý sự kiện Meta", message=frappe.get_traceback())
+		return _tra("ok")
+	da_xem.nhan(da_xem.doc_meta(goi))
 	return _tra("ok")
 
 
@@ -900,7 +902,7 @@ def mo(ht=None, truoc=None, tu_chon=0):
 	v1060: tin của mọi kênh cùng khách trộn theo giờ; ht là kênh đang trả lời. tu_chon: máy chọn kênh trả lời
 	(kênh khách vừa nhắn), app đọc lại ở ht.name."""
 	_kiem()
-	from vagabond import gop_kenh
+	from vagabond import da_xem, gop_kenh
 
 	h = frappe.db.get_value(DT_HT, ht, "*", as_dict=True)
 	if not h:
@@ -978,6 +980,7 @@ def mo(ht=None, truoc=None, tu_chon=0):
 		"cau_mau": cau_mau(c),
 		"xung": them["xung"], "xung_chon": them["xung_chon"], "danh_gia": them["danh_gia"], "goi_y": goi_y,
 		"tro_ly": tro_ly, "kenh_ds": kenh_ds, "goi_y_gop": goi_y_gop, "cho_khac": cho_khac,
+		"da_xem": da_xem.cho_app(cac_ht),
 	}
 
 

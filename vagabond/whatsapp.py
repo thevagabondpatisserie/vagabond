@@ -377,4 +377,8 @@ def webhook(**_ts):
 	except Exception:
 		frappe.db.rollback()
 		frappe.log_error(title="Chat tư vấn khách: xử lý tin WhatsApp", message=frappe.get_traceback())
+		return Response("ok", mimetype="text/plain")
+	from vagabond import da_xem
+
+	da_xem.nhan(da_xem.doc_whatsapp(json.loads(than.decode("utf-8") or "{}")))
 	return Response("ok", mimetype="text/plain")

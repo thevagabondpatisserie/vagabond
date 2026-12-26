@@ -160,6 +160,8 @@ function htkCss() {
     '@media (max-width:600px){#hkHt .hk-dai .ten{display:none}#hkHt .hk-dai{gap:6px}#hkHt .hk-dai .hk-tt{padding-left:8px;padding-right:8px}#hkHt .hk-dai .hk-tt svg{display:none}#hkHt .hk-dai [data-them]{padding:0;width:44px;justify-content:center}#hkHt .hk-dai [data-them] svg{display:inline}}',
     '#hkHt .hk-soan{bottom:-24px;margin:8px calc(-1*var(--ui-le-may,12px)) -24px;padding:8px var(--ui-le-may,12px) max(16px,calc(env(safe-area-inset-bottom,0px) + 4px))}',
     '#vgb.hk-phim #hkHt .hk-soan{padding-bottom:8px}',
+    /* v1071: chat ít tin thì ô trả lời vẫn nằm sát đáy, không lơ lửng giữa màn với mảng nền lệch màu bên dưới. */
+    '#hkHt{display:flex;flex-direction:column;min-height:100%}#hkHt .hk-tinw{flex:1 0 auto;min-width:0}#hkHt .hk-dai,#hkHt .hk-gopw,#hkHt .hk-soan{flex:none}',
     '.hk-m3 .hk-dai{position:sticky;top:0;z-index:3;padding:8px 2px;background:var(--ui-bar-solid,#f6f7f9)}',
     /* Ba cột: tên khách ghim ở đầu cột chat (điện thoại đã có ở tiêu đề màn). Cột hẹp thì tên một hàng, nút một hàng, không cắt chữ. */
     '.hk-dai .tkh{display:none;font-size:16px;font-weight:700;line-height:1.4;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hk-m3 .hk-dai .tkh{display:block;flex:1 1 0}',
@@ -171,7 +173,9 @@ function htkCss() {
     '.hk-bb.loi{background:#FBEAE6;color:var(--ui-loi,#c0392b);border:1px solid #f2c4b9}',
     '.hk-bb img{display:block;max-width:220px;max-height:260px;border-radius:12px}',
     '.hk-bg{font-size:13px;color:var(--ui-text-3,#8a90a0);margin:0 4px 12px}',
+    '.hk-bb[data-tinra]{box-sizing:border-box;min-height:44px}',
     '.hk-bg.p{text-align:right}',
+    '.hk-bg .hk-xem{font-weight:600;color:var(--ui-text-2,#4b5563)}',
     '.hk-goi{border:1.5px solid var(--ui-midnight,#3b3b9a);border-radius:22px;background:#F4F4FC;padding:12px 14px 14px;margin:8px 0 12px}',
     '.hk-goi .h{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ui-midnight,#3b3b9a);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}',
     '.hk-goi .nd{font-size:15px;line-height:1.45;color:var(--ui-ink,#121619);white-space:pre-wrap;overflow-wrap:anywhere}',
@@ -760,7 +764,7 @@ async function htkNapHt(el, ht, o, doi) {
     var cu = el.hkM;
     el.hkM = htkGiuCu(cu, m2);
     var doi = !cu || htkNhomKhoa(cu) !== htkNhomKhoa(m2) || cu.tin.length !== m2.tin.length || JSON.stringify(cu.goi_y || {}) !== JSON.stringify(m2.goi_y || {}) || (cu.tin.length && m2.tin.length && cu.tin[cu.tin.length - 1].name !== m2.tin[m2.tin.length - 1].name) ||
-      cu.du_thao.length !== m2.du_thao.length || cu.cua_so.mo !== m2.cua_so.mo || (cu.tro_ly || '') !== (m2.tro_ly || '') ||
+      cu.du_thao.length !== m2.du_thao.length || JSON.stringify(cu.da_xem || {}) !== JSON.stringify(m2.da_xem || {}) || cu.cua_so.mo !== m2.cua_so.mo || (cu.tro_ly || '') !== (m2.tro_ly || '') ||
       (cu.tin.length && m2.tin.length && cu.tin[cu.tin.length - 1].trang_thai !== m2.tin[m2.tin.length - 1].trang_thai);
     if (htkTheoKhach(el, ht, o)) return;
     htkVeCho(el, ht, o);
@@ -790,6 +794,17 @@ async function htkTaiCu(el, ht, o, nut) {
     mm.con_cu = r.con_cu;
     htkVeDaiTin(el, ht, o);
   } catch (e) { toast(htkLoi(e)); nut.disabled = false; }
+}
+
+/* v1071 (anh Việt 26/12/2026): mỗi kênh một mốc khách đã xem; ghi chữ ở đúng tin cuối khách đã xem, các tin trên nó hiểu là đã xem. */
+function htkDaXem(m) {
+  var ra = {}, moc = (m || {}).da_xem || {};
+  Object.keys(moc).forEach(function (y) {
+    var c = '';
+    m.tin.forEach(function (t) { if (t.hoi_thoai === y && t.chieu === 'Ra' && t.trang_thai === 'Đã gửi' && t.luc <= moc[y]) c = t.name; });
+    if (c) ra[c] = 1;
+  });
+  return ra;
 }
 
 /* Dữ liệu mới của hội thoại (bộ hẹn, nạp lại sau khi gửi) chỉ có các tin mới nhất: giữ lại tin
@@ -846,7 +861,8 @@ function htkVeDaiTin(el, ht, o) {
   dai.querySelector('[data-them]').onclick = function () { htkViecKhac(el, ht, o); };
   var html = '';
   if (m.con_cu) html += '<button class="btn gh" data-cu style="margin:0 0 12px">Xem tin cũ hơn</button>';
-  var nhom = htkNhom(el, ht), choAn = {};
+  var nhom = htkNhom(el, ht), choAn = {}, xem = htkDaXem(m);
+  function daXem(t) { return xem[t.name] ? ' · <b class="hk-xem">Khách đã xem</b>' : ''; }
   nhom.forEach(function (y) {
     HTK_CHO[y] = htkChoDon(htkCho(y), htkTinCua(m.tin, y));
     var an = htkChoAn(htkCho(y), htkTinCua(m.tin, y));
@@ -860,7 +876,7 @@ function htkVeDaiTin(el, ht, o) {
     if (t.loai === 'Thẻ món' && t.the_mon && t.the_mon.length && t.trang_thai !== 'Lỗi') {
       html += '<div class="hk-bb t hk-bbt">' + t.the_mon.map(htkTheMon).join('') + '</div>';
       html += '<div class="hk-bg p">' + htkKenhTin(m, t) + h((t.nguon === 'Trang hoặc Pancake' ? 'Gửi từ Pancake hoặc Trang' : (t.ten_nguoi || 'Sales')) + ' · ' + htkGio(t.luc) +
-        ' · ' + t.the_mon.length + ' thẻ món' + (t.trang_thai === 'Đang gửi' ? ' · đang gửi' : t.trang_thai === 'Chưa rõ' ? ' · Chưa biết khách đã nhận chưa' : '')) + '</div>';
+        ' · ' + t.the_mon.length + ' thẻ món' + (t.trang_thai === 'Đang gửi' ? ' · đang gửi' : t.trang_thai === 'Chưa rõ' ? ' · Chưa biết khách đã nhận chưa' : '')) + daXem(t) + '</div>';
       return;
     }
     var nd = t.loai === 'Ảnh' && /^https?:\/\//.test(t.tep || '') ? '<img src="' + h(t.tep) + '" alt="Ảnh khách gửi" loading="lazy" referrerpolicy="no-referrer">' + (t.noi_dung ? h(t.noi_dung) : '') :
@@ -881,7 +897,7 @@ function htkVeDaiTin(el, ht, o) {
       if (t.trang_thai === 'Lỗi') phu += ' · Chưa gửi được: ' + (t.loi || 'kênh từ chối');
       else if (t.trang_thai === 'Chưa rõ') phu += ' · Chưa biết khách đã nhận chưa: xem trên Messenger, Zalo hoặc Pancake trước khi gửi lại';
     }
-    html += '<div class="hk-bg' + (ra ? ' p' : '') + '">' + htkKenhTin(m, t) + h(phu) + '</div>';
+    html += '<div class="hk-bg' + (ra ? ' p' : '') + '">' + htkKenhTin(m, t) + h(phu) + daXem(t) + '</div>';
   });
   html += nhom.map(function (y) { return htkChoHtml(y, htkTinCua(m.tin, y)); }).join('');
   /* v810 (#774): một dòng nói lượt trợ lý gần nhất làm gì và vì sao (chờ duyệt, trễ, lỗi, chưa soạn). */
