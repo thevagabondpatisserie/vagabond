@@ -1653,6 +1653,32 @@ Món chưa bán: nhập nguyên liệu tạm để có giá vốn và giá đề
 - Bỏ phiếu chỉ ẩn khỏi danh sách, vẫn tra được trên Desk.
 - Kế toán viên chỉ xem.
 
+## Tải bộ hồ sơ chứng từ của tháng để sao lưu
+Từ khoá: bộ hồ sơ, hồ sơ chứng từ, sao lưu, backup, lưu trữ, tải hoá đơn, tải uỷ nhiệm chi, tệp nén, zip, quyết toán, thanh tra, BC20
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán trưởng, Giám đốc | Báo cáo (/bao-cao), dòng Bộ hồ sơ chứng từ | Tải Mua hàng, Tải Thanh toán |
+
+Mọi tệp gắn vào chứng từ của một tháng, đặt tên và xếp thư mục sẵn.
+
+**Các bước**
+1. Vào Báo cáo, nhóm Kế toán, chạm Bộ hồ sơ chứng từ. Màn mở sẵn tháng này; bấm Kỳ trước để lấy tháng trước.
+2. Bấm nút Tải Mua hàng, rồi Tải Thanh toán. Tháng nhiều tệp thì chia phần; tải đủ các phần.
+3. Mở tệp nén: thư mục theo năm, tháng, loại chứng từ, mã chứng từ. Tệp danh-muc ghi tên mới, tên gốc, đối tác.
+4. Chép vào ổ sao lưu. Cần danh mục cả tháng: bấm [[Xuất Excel cho kế toán]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| ... chỉ mở cho Kế toán và giám đốc. | Nhờ quản trị hệ thống cấp quyền kế toán trưởng |
+| Hồ sơ của kỳ này vừa có thay đổi. ... | Mở lại báo cáo, tải lại từ phần đầu |
+
+**Lưu ý**
+- Tháng tính theo ngày chứng từ. Giấy đính muộn vẫn vào tháng của chứng từ, nên tháng sau tải lại tháng trước một lần.
+- Dòng ghi KHÔNG CÓ TRONG BỘ: mở chứng từ, đính lại tệp đó.
+- Tệp chỉ gửi trong Zalo hay thư thì không có trong bộ.
+
 ## Dữ liệu hao hụt: tin thứ Hai và báo cáo đủ danh sách
 Từ khoá: hao hụt, dữ liệu hao hụt, thực dùng, định mức, lệnh không cân, số cân, món không giữ tồn, đồ uống, kho bếp chưa kiểm kê, giá vốn lệch kho, bán thành phẩm chưa có công thức, waste, loss, BC18
 

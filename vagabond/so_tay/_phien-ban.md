@@ -20,6 +20,11 @@ Mới: Món kế hoạch cần mà Kho tổng hết thì 06:00 tự vào Gom yê
 Việc Bếp / Kho: Soạn và ghi sổ theo đúng phiếu máy gửi, món trên phiếu đều là món Kho tổng đang có. | Xin chuyển nguyên liệu từ kho tổng về bếp
 Việc Kế toán / Thu mua: Mở Gom yêu cầu mua, chốt món có chip đỏ Kế hoạch thiếu trước. | Tồn tối thiểu: hệ thống soạn sẵn hàng Kho tổng cần mua
 
+## v1067
+- Tải bộ hồ sơ chứng từ của tháng để sao lưu
+Mới: Báo cáo có Bộ hồ sơ chứng từ: chọn tháng rồi tải mọi hoá đơn, báo giá, uỷ nhiệm chi, đã đặt tên và xếp thư mục sẵn. | Tải bộ hồ sơ chứng từ của tháng để sao lưu
+Việc Kế toán / Thu mua: Đầu mỗi tháng, kế toán trưởng vào Báo cáo, Bộ hồ sơ chứng từ, tải bộ của tháng trước rồi chép vào nơi sao lưu. | Tải bộ hồ sơ chứng từ của tháng để sao lưu
+
 ## v1066
 - Chat tư vấn khách: tin nhắn Zalo cá nhân của tiệm
 Mới: Khách nhắn Zalo cá nhân của tiệm cũng vào Chat tư vấn khách, trả lời ngay trong app. Nhóm chat và nhân viên không đưa vào. | Chat tư vấn khách: tin nhắn Zalo cá nhân của tiệm

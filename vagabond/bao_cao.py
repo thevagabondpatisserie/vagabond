@@ -34,7 +34,7 @@ import re
 
 import frappe
 
-from vagabond import diem_ban, pt_ck
+from vagabond import bo_ho_so, diem_ban, pt_ck
 from frappe.utils import add_days, add_months, flt, getdate, nowdate
 
 # Ai duoc xem. Anh Viet chot 12/08/2026: ban giam doc, Loan Anh (quan ly
@@ -430,6 +430,17 @@ def _bc_du_lieu_hao_hut(hd, tu=None, den=None, **kw):
 	chua co cong thuc. Doc kho va lenh, khong doc hd. Xem tin_hao_hut.py."""
 	from vagabond import tin_hao_hut
 	return tin_hao_hut.bao_cao(tu, den, _cot)
+
+
+def _bc_bo_ho_so(hd, tu=None, den=None, **kw):
+	"""BC20 (v1066) - danh muc ho so va cac tep nen cua ky. Xem bo_ho_so.py."""
+	from vagabond import bo_ho_so
+	return bo_ho_so.bao_cao(tu, den, _cot)
+
+
+def _duoc_bao_cao(b):
+	"""Bao cao co "quyen" rieng thi hep hon quyen vao phan he."""
+	return not b.get("quyen") or bool(set(b["quyen"]) & set(frappe.get_roles()))
 
 
 def _bc_khuyen_mai(hd, tu=None, den=None, **kw):
@@ -954,6 +965,10 @@ DANH_SACH = [
 		# v835: đọc đơn web theo ngày khách gửi, không theo hoá đơn.
 		"pham_vi": "Đơn web theo ngày khách gửi đơn, kể cả đơn chưa ghi sổ. Đơn gửi trước v835 ghi Chưa rõ.",
 		"loc_mo": "Báo cáo này đếm mọi đơn web của công ty, không lọc theo điểm bán, nguồn đơn hay phương thức thanh toán."},
+	{"ma": "BC20", "ten": "Bộ hồ sơ chứng từ", "ic": "📁", "mo": "Hoá đơn, báo giá, uỷ nhiệm chi của một kỳ, xếp thư mục sẵn để sao lưu", "ham": _bc_bo_ho_so, "nhom": "Kế toán", "ss": None, "khong_loc": 1,
+		"quyen": bo_ho_so.QUYEN, "ky": "thang",
+		"pham_vi": "Theo ngày chứng từ, kể cả chứng từ nháp và đã huỷ.",
+		"loc_mo": "Gồm mọi tệp gắn vào chứng từ mua hàng và thanh toán của công ty. Tệp chỉ gửi trong Zalo hay thư thì không có ở đây."},
 ]
 THEO_MA = {b["ma"]: b for b in DANH_SACH}
 
@@ -1030,8 +1045,8 @@ def danh_sach(ky="ngay", moc=None, tu=None, den=None, diem=None, ss=0, nhap=None
 			for x in _diem_ban()
 		],
 		"bao_cao": [
-			{"ma": b["ma"], "ten": b["ten"], "ic": b["ic"], "mo": b["mo"], "nhom": b["nhom"]}
-			for b in DANH_SACH
+			{"ma": b["ma"], "ten": b["ten"], "ic": b["ic"], "mo": b["mo"], "nhom": b["nhom"], "ky": b.get("ky") or ""}
+			for b in DANH_SACH if _duoc_bao_cao(b)
 		],
 	}
 
@@ -1055,6 +1070,8 @@ def chay(ma, ky="ngay", moc=None, tu=None, den=None, diem=None, nguon=None, pt=N
 	b = THEO_MA.get((ma or "").strip().upper())
 	if not b:
 		frappe.throw("Không có báo cáo mã %s." % ma)
+	if not _duoc_bao_cao(b):
+		frappe.throw("Báo cáo %s chỉ mở cho Kế toán và giám đốc." % b["ten"], frappe.PermissionError)
 	t, d = khoang_ngay(ky, moc, tu, den)
 	# Bao cao "khong_loc" (BC17) tinh theo ky hieu hoa don cua CA cong ty,
 	# khong co khai niem diem ban, nguon, phuong thuc. Bo ba bo loc o day
@@ -1185,6 +1202,8 @@ def chay(ma, ky="ngay", moc=None, tu=None, den=None, diem=None, nguon=None, pt=N
 		"pham_vi": b.get("pham_vi") or "",
 		"loc_mo": b.get("loc_mo") or "",
 		"ghi_chu": kq.get("ghi_chu") or "",
+		# v1066: BC20 kèm các tệp nén để tải.
+		"bo_tep": kq.get("bo_tep") or [],
 		# Chip loc doc tu TAT CA don trong ky, ke ca don chua ghi so: tat
 		# cong tac di ma chip cung bien mat thi nguoi dung tuong app hong.
 		"nguon_loc": [] if khong_loc else sorted({(r.custom_nguon or "").strip() for r in tat_ca if (r.custom_nguon or "").strip()}),
