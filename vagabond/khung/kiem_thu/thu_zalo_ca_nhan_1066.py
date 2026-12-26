@@ -1,5 +1,5 @@
-"""v1066 (anh Việt 26/12/2026): Zalo cá nhân của tiệm qua Pancake vào Chat tư vấn khách. Nhóm chat, nhân viên, người
-Sales bấm Không phải khách thì KHÔNG được vào. Mã, tên, số điện thoại đều bịa."""
+"""v1066 (anh Việt 26/12/2026): Zalo cá nhân của tiệm qua Pancake vào Chat tư vấn khách. Nhân viên, người Sales bấm
+Không phải khách thì KHÔNG được vào. v1082: nhóm chat được vào (thu_nhom_zalo_1082). Mã, tên, số điện thoại đều bịa."""
 
 import datetime
 import json
@@ -28,12 +28,13 @@ def _ht(kh=KH, ma=None, **tu):
 		"customers": [{"fb_id": kh, "name": "Khách Giả"}], "from_psid": None}
 
 
-@ca("v1066 riêng tư: chỉ nhận hội thoại chắc là với một người; nhóm chat, nhắn với chính mình, khuôn lạ đều bỏ; kênh khác không đụng")
+@ca("v1066 riêng tư: chỉ nhận hội thoại chắc là với một người hoặc một nhóm; nhắn với chính mình, khuôn lạ đều bỏ; kênh khác không đụng")
 def _bo():
 	nhom = _ht(ma="pzl_g_%s_77777" % TR[4:], is_group=True)
 	nhom["from"]["id"] = "pzl_g_77777"
 	la("một người", P.bo_hoi_thoai("zalo_cn", _ht(), TR), False)
-	for ten, h in (("nhóm", nhom), ("chỉ còn cờ nhóm", _ht(is_group=True)), ("chỉ còn mã nhóm", dict(nhom, **{"from": {"id": "pzl_g_77777"}})),
+	la("nhóm (v1082)", P.bo_hoi_thoai("zalo_cn", nhom, TR), False)
+	for ten, h in (("chỉ còn cờ nhóm", _ht(is_group=True)), ("chỉ còn mã nhóm", dict(nhom, **{"from": {"id": "pzl_g_77777"}})),
 		("người gửi là nhóm, mất cờ", dict(_ht(), **{"from": {"id": "pzl_g_77777"}, "customers": []})),
 		("cờ ở customers", dict(_ht(), customers=[{"fb_id": KH, "is_group_customer": True}])), ("chính mình", _ht("pzl_u_" + TR[4:])),
 		("khuôn lạ", _ht(ma="abc_1")), ("rỗng", {}), ("None", None)):
@@ -94,7 +95,7 @@ def _quet(may, c, da_co=(), khong_nhan=(), nhan_vien=(), cuoi=None):
 	return [x["ma_tin"] for x in may.ghi]
 
 
-@ca("v1066 lượt quét: nhóm không bị hỏi tin; nhân viên, người Không phải khách, cuộc chỉ có tin tiệm gửi đi không vào; khách mới được đọc lùi câu tiệm nhắn trước")
+@ca("v1066 lượt quét: khuôn nhóm không chắc không bị hỏi tin; nhân viên, người Không phải khách, cuộc chỉ có tin tiệm gửi đi không vào; khách mới được đọc lùi câu tiệm nhắn trước")
 def _quet_ca():
 	bay = int(time.time())
 	ma = lambda i: "pzl_u_90000000000000000%d" % i  # noqa: E731
@@ -136,4 +137,4 @@ def _man():
 	la("gọi", kq["goi"], ["vagabond.hop_thu_khach.khong_phai_khach", {"ht": "HT1", "bat": 1}])
 	la("nhận lại", kq["lai"], ["vagabond.hop_thu_khach.khong_phai_khach", {"ht": "HT9", "bat": 0}])
 	la("quá 8 người thì có ô tìm, không có nút quét mã", kq["tim"], ["", "tim"])
-	la("lưu", kq["luu"], {"zcn_nhan": 1, "zcn_gui": 0, "pc_zcn_trang": TR, "pc_zcn_ma": "ma-gia"})
+	la("lưu (v1082: chỉ công tắc vừa đổi)", kq["luu"], {"zcn_nhan": 1, "pc_zcn_trang": TR, "pc_zcn_ma": "ma-gia"})

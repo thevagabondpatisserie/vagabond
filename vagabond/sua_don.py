@@ -162,7 +162,14 @@ def _ten_sales():
 	return {x["ma"]: x.get("ten") or x["ma"] for x in hop_thu.ds_sales()}
 
 
+def _tam(d):
+	"""v1082: đơn Tạm (khách chưa chốt) chưa đòi tiền, sửa đơn không mời gửi mã QR."""
+	return int(d.get("tam") or 0)
+
+
 def _cau_tien(d, c, p, n):
+	if _tam(d):
+		return "Đơn đang Tạm, khách chưa chốt nên chưa gửi mã QR."
 	return S.cau_tien(c, p.get("thanh_toan"), _noi_tien(d, n))
 
 
@@ -229,7 +236,7 @@ def xem_sua(ma=None, du_lieu=None):
 	c = S.chenh_lech(tong, da)
 	return {"thay_doi": S.thay_doi(p_cu, p_moi, D._ten_cua_hang(), _ten_sales()), "tong_cu": int(d.tong or 0), "tong_moi": tong,
 		"da_tra": da, "chenh": c, "cau": _cau_tien(d, c, p_moi, n),
-		"loi": loi + S.doi_khong_duoc(p_cu, p_moi, n) + t.thieu_de_len_don(p_moi)}
+		"loi": loi + S.doi_khong_duoc(p_cu, p_moi, n) + [c for _o, c in D._thieu_nhap(p_moi, ma, tam=_tam(d))]}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -249,7 +256,7 @@ def cap_nhat_don(ma=None, du_lieu=None, phien_ban=None):
 	n, don_pc = _kiem_mo(d, p, khoa=True)
 	p_cu = _p_cu(p)
 	p_moi, loi = _p_moi(du_lieu, p_cu)
-	loi = loi + S.doi_khong_duoc(p_cu, p_moi, n) + t.thieu_de_len_don(p_moi)
+	loi = loi + S.doi_khong_duoc(p_cu, p_moi, n) + [c for _o, c in D._thieu_nhap(p_moi, ma, tam=_tam(d))]
 	if loi:
 		frappe.throw("<br>".join("- " + x for x in loi), title="Chưa cập nhật được đơn")
 	thay = S.thay_doi(p_cu, p_moi, D._ten_cua_hang(), _ten_sales())
@@ -279,7 +286,7 @@ def cap_nhat_don(ma=None, du_lieu=None, phien_ban=None):
 			"khách trả dư %s. Kế toán hoàn tiền cho khách." % (S._vnd(da), S._vnd(tong), S._vnd(c["so"])))
 	frappe.db.commit()
 	return {"ok": 1, "ma_don": d.ma_don, "tong": tong, "tong_cu": tong_cu, "chenh": c,
-		"gui_qr": 1 if S.goi_qr_ngay(c, p_moi.get("thanh_toan"), _noi_tien(d, n)) else 0, "phien_ban": _phien_ban(d.modified),
+		"gui_qr": 1 if not _tam(d) and S.goi_qr_ngay(c, p_moi.get("thanh_toan"), _noi_tien(d, n)) else 0, "phien_ban": _phien_ban(d.modified),
 		"loi_nhan": "Đã cập nhật đơn %s, tổng mới %s. %s" % (d.ma_don, S._vnd(tong), cau)}
 
 

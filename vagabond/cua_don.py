@@ -361,6 +361,7 @@ def _ghi_tien(ma, ten_gd):
 	if not o or not than:
 		return 0
 	tay = t.so(o.get("transfer_money"))
+	o_truoc = o
 	o = sua(ma, than)
 	if "transfer_money" in than:
 		frappe.get_doc({"doctype": "Comment", "comment_type": "Info", "reference_doctype": DT, "reference_name": ma,
@@ -368,4 +369,8 @@ def _ghi_tien(ma, ten_gd):
 	if o["con_thu"] <= 0:
 		for x in frappe.get_all("Vagabond Yeu Cau TT", filters={"ma_don": ma, "tinh_trang": "Cho thanh toan"}, pluck="name"):
 			frappe.db.set_value("Vagabond Yeu Cau TT", x, {"tinh_trang": "Da thanh toan", "tra_luc": now_datetime()})
+		if t.so(o_truoc.get("con_thu")) > 0:
+			from vagabond import tin_tu_dong
+
+			tin_tu_dong.nhan_tien_ma(ma)
 	return 1

@@ -110,16 +110,20 @@ def _gioi_han(loc, ds):
 
 
 COT_HT = ["name", "kenh", "ten_hien", "khach", "sdt", "sales", "giai_doan", "loai_chat", "luu_tru",
-	"tin_cuoi_luc", "tin_cuoi_chieu", "khach_nhan_cuoi"]
+	"tin_cuoi_luc", "tin_cuoi_chieu", "khach_nhan_cuoi", "ma_khach_kenh"]
 
 
 def _ung_vien(quy_tac, moc, bay_gio, cd, gh):
 	"""Bản ghi nguồn đủ điều kiện của một quy tắc: [(bản ghi, lúc sự kiện)]."""
 	ra = []
 	if quy_tac == "m01_chat":
+		from vagabond.pancake_tin_thuan import la_nhom
+
 		gio_im = T.so_nguyen(cd.get("co_hoi_gio_im"), T.GIO_IM_MAC_DINH)
 		loc = _gioi_han([["tin_cuoi_luc", ">=", moc], ["tin_cuoi_chieu", "=", "Ra"]], gh.get("hoi_thoai"))
 		for x in _doc_het(DT_HT, loc, COT_HT):
+			if la_nhom(x.get("ma_khach_kenh")):
+				continue  # v1082: nhóm chat không phải một khách hỏi dở
 			dk, luc = T.chat_chua_chot(x, bay_gio, gio_im, moc)
 			if dk:
 				ra.append((x, luc))

@@ -1745,7 +1745,7 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth)<=390,'390 px không tràn');
     assert.deepEqual(loi,[]); await c.close();
   });
-  await test('L794 biên nhận trên iPhone: bảng Khác có logo ngân hàng (VPBank, HDBank) tải được, app không có logo hiện chữ viết tắt, dòng cao từ 44 px, 390 px không tràn', async()=>{
+  await test('L794 biên nhận trên iPhone: bảng Khác có logo ngân hàng (VPBank, HDBank) tải được, không app nào thiếu logo, dòng cao từ 44 px, 390 px không tràn', async()=>{
     const fs=require('node:fs');
     const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh',
       userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'});
@@ -1765,7 +1765,9 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     assert.deepEqual(tai,[],'ảnh logo vỡ');
     const theo=m=>dong.find(x=>x.ma===m)||{};
     for(const m of ['vpb','hdb','ocb','vba']) assert.match(theo(m).anh,new RegExp('logo-nh/'+m+'\\.webp$'),'thiếu logo '+m);
-    assert.equal(theo('cake').anh,''); assert.equal(theo('cake').chu,'CA');
+    /* v1082: mọi app trong bảng đều có logo thật, không còn ô chữ viết tắt (anh Việt 26/12/2026). */
+    for(const m of ['cake','timo','cimb']) assert.match(theo(m).anh,new RegExp('logo-nh/'+m+'\\.webp$'),'thiếu logo '+m);
+    assert.deepEqual(dong.filter(x=>!x.anh).map(x=>x.ma),[],'còn app chưa có logo');
     assert.ok(dong.every(x=>x.h>=44),'dòng thấp hơn 44 px');
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth)<=390,'390 px tràn');
     assert.deepEqual(loi,[]); await c.close();

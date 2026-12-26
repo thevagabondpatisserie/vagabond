@@ -25,7 +25,8 @@ for (const ma of NH.CO_LOGO) {
 }
 for (const f of fs.readdirSync(THU_MUC)) assert(NH.CO_LOGO.includes(f.replace(/\.webp$/, '')), 'Tệp logo thừa: ' + f);
 for (const ma of ['vpb', 'hdb', 'ocb', 'vba', 'shb', 'vib-2']) assert(NH.LOGO(ma), 'App ' + ma + ' phải có logo từ v794');
-for (const ma of ['cake', 'timo', 'shbvn']) assert.strictEqual(NH.LOGO(ma), '', 'App ' + ma + ' không có logo trong bộ');
+for (const a of NH.APP) assert(NH.LOGO(a.ma), 'v1082: app ' + a.ten + ' phải có logo');
+assert.strictEqual(NH.LOGO('khong-co'), '', 'Mã lạ không có logo');
 assert.strictEqual(NH.VIET_TAT('CAKE'), 'CA');
 assert.strictEqual(NH.VIET_TAT('Co-opBank'), 'CO');
 
@@ -36,7 +37,7 @@ const c = {document, console, URLSearchParams, location: {search: '?m=demo'}, na
 c.window = c; nap(c);
 const html = doc('vagabond/trang/tt.html');
 const LINK = a => 'https://dl.vietqr.io/pay?app=' + a + '&ba=000000794@mb&am=250000&tn=CHT2612D0794';
-const APP = [['mb', 'MB Bank', 1], ['vpb', 'VPBank', 0], ['hdb', 'HDBank', 0], ['cake', 'CAKE', 0]].map(x => ({ma: x[0], ten: x[1], tu_dien: x[2], link: LINK(x[0])}));
+const APP = [['mb', 'MB Bank', 1], ['vpb', 'VPBank', 0], ['hdb', 'HDBank', 0], ['cake', 'CAKE', 0], ['la-moi', 'Lạ Mới', 0]].map(x => ({ma: x[0], ten: x[1], tu_dien: x[2], link: LINK(x[0])}));
 c.fetch = async () => ({json: async () => ({message: {ok: 1, ma_don: 'CHT2612D0794', ten_khach: 'Chị Thử', so_tien: 250000, tien_hang: 250000,
   noi_dung_ck: 'CHT2612D0794', tinh_trang: 'Cho thanh toan', qr_text: c.VgbQr.chuoi({bin: '970422', stk: '000000794', tien: 250000, noi_dung: 'CHT2612D0794'}),
   ngan_hang: {ten: 'MB', stk: '000000794', chu_tk: 'CONG TY KIEM'}, app: APP}})});
@@ -45,8 +46,8 @@ await new Promise(r => setImmediate(r));
 c.document.getElementById('ttThem').onclick();
 const the = c.document.getElementById('ttApp').innerHTML;
 const khoi = ma => the.split('<a ').find(x => x.includes('app=' + ma + '&')) || '';
-for (const ma of ['mb', 'vpb', 'hdb']) assert(khoi(ma).includes('logo-nh/' + ma + '.webp'), '/tt phải vẽ logo ' + ma);
-assert(!khoi('cake').includes('logo-nh/') && />CA<\/i>/.test(khoi('cake')), '/tt: CAKE hiện chữ viết tắt');
+for (const ma of ['mb', 'vpb', 'hdb', 'cake']) assert(khoi(ma).includes('logo-nh/' + ma + '.webp'), '/tt phải vẽ logo ' + ma);
+assert(!khoi('la-moi').includes('logo-nh/') && />Lạ<\/i>/.test(khoi('la-moi')), '/tt: app chưa có logo hiện chữ viết tắt');
 const khop = html.match(/var LOGO = \{([^}]*)\}/);
 assert(khop, 'Không đọc được bảng LOGO của tt.html');
 const maTt = [...khop[1].matchAll(/'?([a-z0-9-]+)'?\s*:\s*1/g)].map(m => m[1]).sort();

@@ -136,7 +136,7 @@ def _man():
 	la("dòng có biểu tượng kênh khác", kq["dong"], True)
 	la("mỗi dòng: trạng thái và một nhãn", kq["nhan"], [["Chưa trả lời", "Trợ lý đã soạn"], ["Chưa trả lời", "Khiếu nại"], ["Chưa trả lời", "Hỏi mua"], ["Chưa trả lời"], ["Chưa trả lời", "Lên đơn"]])
 	la("chấm số tin mới", kq["cham"], ["3", False, "99+"])
-	la("hàng nút: máy tính, điện thoại, kênh chưa bật gửi", kq["nut"], ["mau mon form qr", "mau mon don form qr", "mau- mon- don form- qr-"])
+	la("hàng nút: máy tính, điện thoại, kênh chưa bật gửi", kq["nut"], ["mau mon menu form qr", "mau mon menu don form qr", "mau- mon- menu- don form- qr-"])
 	la("gõ / ra câu mẫu", kq["cau"], {"tat_ca": 3, "loc": ["Phí giao*", "Giờ giao"], "xuong": ["Phí giao", "Giờ giao*"], "ve_lai": 2,
 		"chen": ["Dạ tiệm giao tới 19h ạ.", 0, 0], "khong_khop": ["/xyz", 0], "esc": False, "gui_sau_esc": 1, "giua_cau": False})
 	la("khách chờ tiếp theo", kq["cho"], {"chu": "Khách chờ tiếp theo (2)", "sang": ["B2"], "muon": ["B2"], "khong": False, "nhip": True, "het": [1, False]})

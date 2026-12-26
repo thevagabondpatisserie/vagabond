@@ -7,13 +7,12 @@ Khách gửi là đơn đi đúng đường đơn web (don_hang.tao_don): phí g
 ưu đãi, biên nhận có mã QR. Anh Việt chốt 09/12/2026: link web (1A), khách gửi là
 máy lên đơn luôn (2B), link hạn 24 giờ không OTP (3A).
 
-Link chỉ mang mã ngẫu nhiên 43 ký tự; máy chủ lưu mã băm sha256, không lưu link.
+Link chỉ mang mã ngẫu nhiên (v1082: 8 ký tự, trước đó 43; link_ngan.py); máy chủ lưu mã băm sha256, không lưu link.
 """
 
 import hashlib
 import json
 import re
-import secrets
 
 HAN_GIO = (12, 24, 72)
 HAN_MAC_DINH = 24
@@ -51,7 +50,7 @@ LOI = {
 	"form_dia_chi": "Địa chỉ đã chọn không còn trong sổ. Quý khách chọn lại hoặc gõ địa chỉ mới.",
 }
 
-_MA = re.compile(r"^[A-Za-z0-9_-]{20,64}$")
+_MA = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
 
 
 def doc_cau_hinh(chuoi):
@@ -111,7 +110,9 @@ def chuan_cau_hinh_luu(d):
 
 def tao_ma():
 	"""(mã trong link, mã băm lưu trên máy chủ)."""
-	ma = secrets.token_urlsafe(32)
+	from vagabond.link_ngan import ma_ngau
+
+	ma = ma_ngau()
 	return ma, bam(ma)
 
 

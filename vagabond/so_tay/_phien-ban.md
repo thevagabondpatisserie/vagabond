@@ -12,13 +12,32 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1081
+## v1083
 - Bếp đếm 10 món mỗi sáng: Đếm hôm nay
 - Ghi sổ phiếu kiểm kê và chọn lý do chênh lệch
 Mới: Kho tổng 307 cũng có phiếu Đếm hôm nay 10 món mỗi sáng, bộ phận Kho mở ở màn Kiểm kê. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
 Mới: Phiếu Đếm hôm nay bấm [[Chốt phiếu]] là vào sổ kho luôn, không chờ kế toán duyệt. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
 Việc Bếp / Kho: Đếm xong xem lại đơn vị (gram hay kg) rồi bấm Chốt phiếu, tồn trên máy đổi ngay lúc đó. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
 Việc Kế toán / Thu mua: Không phải duyệt phiếu Đếm hôm nay nữa. Chỉ xử phiếu máy báo chưa vào sổ được và phiếu kiểm kê lập tay. | Ghi sổ phiếu kiểm kê và chọn lý do chênh lệch
+
+## v1082
+- Chat tư vấn khách: tên người đặt tự điền kèm Anh, Chị
+- Chat tư vấn khách: tin nhắn Zalo cá nhân của tiệm
+- Chat tư vấn khách: gửi menu bánh đang có hôm nay
+- Chat tư vấn khách: xem lại đơn đã đặt và tiền của đơn
+- Chat tư vấn khách: đơn Tạm giữ bánh cho khách
+- Khách mở link thanh toán: thông tin thanh toán đơn hàng
+- Chat tư vấn khách: lên đơn và gửi QR thanh toán
+- Chat tư vấn khách: tin tự động gửi khách và mời đánh giá Google
+Mới: Khách chưa chốt thì bấm Giữ tạm để giữ bánh trên Kiểm bánh; khách chốt thì bấm Xác nhận đơn. | Chat tư vấn khách: đơn Tạm giữ bánh cho khách
+Mới: Đơn của khách nằm đầu tab Thông tin, có ảnh bánh, ngày nhận, nút Gửi xác nhận. | Chat tư vấn khách: xem lại đơn đã đặt và tiền của đơn
+Mới: Tin Xác nhận đơn kèm luôn link thanh toán ngắn, khách mở ra thấy món, mã QR, app ngân hàng. | Khách mở link thanh toán: thông tin thanh toán đơn hàng
+Sửa: Thẻ Tạo đơn tự điền tên người đặt kèm Anh, Chị. | Chat tư vấn khách: tên người đặt tự điền kèm Anh, Chị
+Sửa: Đơn chốt từ chat tự vào cột Đã đặt của Kiểm bánh, khỏi trừ tay. | Chat tư vấn khách: đơn Tạm giữ bánh cho khách
+Mới: Khách hỏi còn bánh gì thì bấm Gửi menu, máy soạn sẵn tên, cỡ, giá bánh đang có theo Kiểm bánh. | Chat tư vấn khách: gửi menu bánh đang có hôm nay
+Sửa: Gửi tin Facebook, Instagram nhanh hơn, tin khách mới hiện sau khoảng 3 giây, mở thông tin khách nhanh hơn. | Chat tư vấn khách: xem lại đơn đã đặt và tiền của đơn
+Mới: Nhóm chat trên Zalo của tiệm vào app, có tên từng người nhắn. | Chat tư vấn khách: tin nhắn Zalo cá nhân của tiệm
+Việc Sales / Quầy: Nhóm nội bộ hiện lên thì bấm Việc khác, Không phải khách một lần. | Chat tư vấn khách: tin nhắn Zalo cá nhân của tiệm
 
 ## v1080
 - Chat tư vấn khách: tên, ảnh, giới tính, ngày sinh của khách

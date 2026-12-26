@@ -107,15 +107,21 @@ def _chi_tieu(ds_khach, so_thang=12):
 	# dong, keo het ve la ton bo nho vo ich va man hinh cho rat lau.
 	# Bo hoa don da danh dau huy: tien do khong vao tui tiem nen khong duoc
 	# tinh la chi tieu cua khach.
+	# v1082: hỏi ít khách (mở hồ sơ một khách trong chat) thì chỉ đọc hoá đơn của họ. Trước đây cộng
+	# hoá đơn của CẢ tiệm rồi lọc, mỗi lần mở cột Thông tin mất khoảng nửa giây.
+	ds_khach = list(ds_khach)
+	hep = len(ds_khach) <= 50
 	rows = frappe.db.sql(
 		"""
 		select customer, sum(grand_total) tien, count(*) so_don,
 		       max(posting_date) gan_nhat
 		from `tabSales Invoice`
-		where docstatus = 1 and posting_date >= %s and ifnull(vgb_huy, 0) = 0
+		where docstatus = 1 and posting_date >= %s and ifnull(vgb_huy, 0) = 0"""
+		+ (" and customer in %s" if hep else "")
+		+ """
 		group by customer
 		""",
-		(str(tu),),
+		(str(tu), tuple(ds_khach)) if hep else (str(tu),),
 		as_dict=True,
 	)
 	can = set(ds_khach)

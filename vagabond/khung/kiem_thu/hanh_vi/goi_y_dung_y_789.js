@@ -31,7 +31,7 @@ var ctx = {
   htkIc: function () { return ''; }
 };
 vm.createContext(ctx);
-var ten = ['htkDoiAi', 'htkApDoi', 'htkThemMonGoiY', 'htkDatDiaChi', 'htkApTuDien', 'htkGhepAi', 'htkBoSua', 'htkLocGoiY', 'htkGoiYHtml',
+var ten = ['htkTenTran', 'htkDoiAi', 'htkApDoi', 'htkThemMonGoiY', 'htkDatDiaChi', 'htkApTuDien', 'htkGhepAi', 'htkBoSua', 'htkLocGoiY', 'htkGoiYHtml',
   'htkCauKemTheoSo', 'htkSau2Gio'];
 vm.runInContext(dongVar('HTK_O_DOI') + dongVar('HTK_IC_VIEC') + ten.map(cat).join('\n') + '\n' +
   ten.map(function (t) { return 'this.' + t + ' = typeof ' + t + ' === "function" ? ' + t + ' : null;'; }).join('\n'), ctx);

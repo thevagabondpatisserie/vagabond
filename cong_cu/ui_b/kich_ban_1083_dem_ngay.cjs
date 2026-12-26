@@ -1,6 +1,6 @@
 'use strict';
-/* v1081: phiếu Đếm hôm nay của bếp, bấm Chốt phiếu là vào sổ luôn. ĐÚNG app_bep.js, máy chủ giả, tên và mã bịa.
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1081_dem_ngay.cjs --che-do bat --khung 390x844 --ra /tmp/anh1081
+/* v1083: phiếu Đếm hôm nay của bếp, bấm Chốt phiếu là vào sổ luôn. ĐÚNG app_bep.js, máy chủ giả, tên và mã bịa.
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1083_dem_ngay.cjs --che-do bat --khung 390x844 --ra /tmp/anh1083
  */
 var KHO = 'Pastry - Nguyên liệu - TV';
 function phieu(tt) {
@@ -30,8 +30,8 @@ function m(ten, them) {
 async function chot(t) { await t.click('#kkdone'); await t.waitForSelector('.sh [data-y]'); await t.waitForTimeout(300); }
 async function hoi(t) { await chot(t); await t.click('.sh [data-y]'); await t.waitForFunction(function () { return /Xem lại đơn vị/.test(document.body.textContent); }); }
 module.exports = [
-  m('1081-0-hai-the', async function (t) { await t.evaluate(function () { history.back(); }); await t.waitForSelector('[data-dh]'); }),
-  m('1081-1-chot', chot),
-  m('1081-2-hoi-lai', hoi),
-  m('1081-3-da-vao-so', async function (t) { await hoi(t); await t.click('.sh [data-y]'); await t.waitForFunction(function () { return /Phiếu này chỉ còn để tra cứu/.test(document.body.textContent); }); })
+  m('1083-0-hai-the', async function (t) { await t.evaluate(function () { history.back(); }); await t.waitForSelector('[data-dh]'); }),
+  m('1083-1-chot', chot),
+  m('1083-2-hoi-lai', hoi),
+  m('1083-3-da-vao-so', async function (t) { await hoi(t); await t.click('.sh [data-y]'); await t.waitForFunction(function () { return /Phiếu này chỉ còn để tra cứu/.test(document.body.textContent); }); })
 ];

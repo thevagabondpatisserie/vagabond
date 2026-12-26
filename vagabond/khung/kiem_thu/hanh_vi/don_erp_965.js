@@ -85,7 +85,7 @@ var CA = {
     await a.go('ten', 'Khách Gọi'); await a.go('sdt', '0900000001'); await a.tua();
     var l = may.da('luu_nhap'); bang('nháp', [l.length, l[0].ht, JSON.parse(l[0].du_lieu).ten], [1, '', 'Khách Gọi']);
     bang('khách cũ, còn chữ', [a.chu().indexOf('Khách cũ') >= 0, a.q('[data-o="ten"]').value], [true, 'Khách Gọi']);
-    await a.bam('[data-lendon]'); bang('lên đơn', may.da('len_don'), [{ ma: 'NHAP-1', soat: 1 }]); bang('không có gì để nhắc thì không hỏi', may.hoi.length, 0);
+    await a.bam('[data-lendon]'); bang('lên đơn', may.da('len_don'), [{ ma: 'NHAP-1', soat: 1, tam: 0 }]); bang('không có gì để nhắc thì không hỏi', may.hoi.length, 0);
     bang('mã QR', [may.da('lay_qr').map(function (x) { return x.ma; }), !!a.q('#ddeCp')], [['VGB2701E0009'], true]);
     bang('không gửi vào chat', may.da('gui_qr').length, 0);
   },
@@ -96,7 +96,7 @@ var CA = {
     await a.bam('[data-lendon]');
     bang('Thôi', [may.da('len_don').length, may.hoi.length, may.hoi[0][1].indexOf('VGB1') >= 0, a.q('[data-o="ten"]').value, a.q('[data-lendon]').disabled], [1, 1, true, 'Khách Gọi', false]);
     dap = true; await a.bam('[data-lendon]');
-    bang('Vẫn tạo đơn', [may.da('len_don').slice(1), may.da('lay_qr').length], [[{ ma: 'NHAP-1', soat: 1 }, { ma: 'NHAP-1' }], 1]); a.g.confirmSheet = goc;
+    bang('Vẫn tạo đơn', [may.da('len_don').slice(1), may.da('lay_qr').length], [[{ ma: 'NHAP-1', soat: 1, tam: 0 }, { ma: 'NHAP-1', tam: 0 }], 1]); a.g.confirmSheet = goc;
   },
   'rời thẻ trước lúc tự lưu thì lưu ngay, mở lại còn đủ': async function () {
     var may = mayChu(), a = appMoi(may);

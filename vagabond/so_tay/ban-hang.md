@@ -3033,9 +3033,9 @@ Từ khoá: chat tư vấn khách, tin nhắn khách, inbox, Messenger, Instagra
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Chat tư vấn khách (/chat-tu-van-khach) | [[Gửi]], [[Câu mẫu]], [[Gửi món]], [[Việc khác]] |
+| Sales | Chat tư vấn khách (/chat-tu-van-khach) | [[Gửi]], [[Câu mẫu]], [[Gửi món]], [[Gửi menu]], [[Việc khác]] |
 
-Tin khách nhắn Facebook, Instagram, TikTok, Zalo OA, WhatsApp về chung một danh sách. Sales trả lời ngay trong app.
+Tin khách từ mọi kênh về chung một danh sách, Sales trả lời ngay trong app.
 
 **Các bước**
 1. Phân hệ Bán hàng, bấm [[Chat tư vấn khách]]. Tin mới nhất luôn trên cùng. Chip lọc theo trạng thái, kênh, khoảng ngày.
@@ -3053,7 +3053,7 @@ Tin khách nhắn Facebook, Instagram, TikTok, Zalo OA, WhatsApp về chung mộ
 
 **Lưu ý**
 - Không gõ số tài khoản vào tin: hệ thống chặn để giữ an toàn cho trang Facebook.
-- Tin cũ trước lúc bật kênh xem ở Pancake.
+- Tin cũ trước lúc bật kênh: xem ở Pancake.
 
 ## Biết khách đã xem tin nhắn của tiệm
 Từ khoá: khách đã xem, đã đọc, seen, khách xem mà không trả lời, nhắc lại khách
@@ -3072,6 +3072,25 @@ Từ khoá: khách đã xem, đã đọc, seen, khách xem mà không trả lờ
 - Không thấy chữ chưa chắc là khách chưa đọc: khách có thể tắt báo đã xem.
 - Quản trị hệ thống bật một lần: Meta for Developers, Webhooks, Instagram, messaging_seen; Zalo Developers, Webhook, sự kiện người dùng đã xem tin nhắn.
 
+## Chat tư vấn khách: tên người đặt tự điền kèm Anh, Chị
+Từ khoá: tên người đặt, tự điền tên, Anh, Chị, gọi khách, xưng hô, thẻ Tạo đơn, dùng tên
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách, thẻ Tạo đơn | [[Anh]], [[Chị]], [[Dùng tên ...]] |
+
+Mở thẻ Tạo đơn, ô Tên người đặt đã có sẵn Anh hoặc Chị kèm tên khách.
+
+**Các bước**
+1. Đọc lại tên. Đúng thì điền tiếp các ô khác.
+2. Chưa rõ khách là anh hay chị thì ô chỉ có tên và bên dưới có dòng Gọi khách là: bấm [[Anh]] hoặc [[Chị]] một lần. Tin gửi khách cũng gọi theo.
+3. Khách đặt bằng tên khác thì gõ thẳng vào ô. Muốn lấy lại tên máy gợi ý thì bấm [[Dùng tên ...]].
+
+**Lưu ý**
+- Khách đã nối hồ sơ thì lấy tên trong hồ sơ. Chưa nối thì lấy tên trên Facebook, Zalo, Instagram; khách nhắn tên thật thì [[Điền từ chat]] thay tên đó.
+- Hồ sơ khách mới lập từ đơn chỉ lưu tên, không kèm chữ Anh, Chị.
+- Công ty không có Anh, Chị ở đầu. Nhóm chat thì ô để trống vì có nhiều người: hỏi tên người đặt rồi gõ.
+
 ## Chat tư vấn khách: tin nhắn Zalo cá nhân của tiệm
 Từ khoá: Zalo cá nhân, Zalo tiệm, Zalo riêng, nhóm Zalo, không phải khách, Pancake, người nhà, nhà cung cấp
 
@@ -3079,16 +3098,18 @@ Từ khoá: Zalo cá nhân, Zalo tiệm, Zalo riêng, nhóm Zalo, không phải 
 |---|---|---|
 | Sales | Chat tư vấn khách, một hội thoại Zalo cá nhân | [[Gửi]], [[Việc khác]], [[Không phải khách]] |
 
-Khách nhắn số Zalo cá nhân của tiệm thì tin vào chung Chat tư vấn khách. Biểu tượng Zalo có hình người ở góc là Zalo cá nhân, không có là Zalo OA.
+Khách nhắn số Zalo cá nhân của tiệm thì tin vào chung Chat tư vấn khách. Biểu tượng có hình người ở góc là Zalo cá nhân.
 
 **Các bước**
 1. Mở hội thoại, trả lời như các kênh khác. Khách nhận tin từ số Zalo của tiệm.
-2. Người nhắn không phải khách (người nhà, nhà cung cấp): bấm [[Việc khác]], [[Không phải khách]]. Hội thoại ẩn đi, tin sau của người đó không vào app nữa.
-3. Bấm nhầm: mở Cài đặt trợ lý trả lời khách, mục Kết nối kênh, bấm [[Xem người không phải khách]], chọn tên để nhận lại. Người đó nhắn tiếp thì tin vào app, kèm các tin vừa lỡ.
+2. Người nhắn không phải khách (người nhà, nhà cung cấp, nhóm nội bộ): bấm [[Việc khác]], [[Không phải khách]]. Hội thoại ẩn đi, tin sau của người đó không vào app nữa.
+3. Bấm nhầm: mở Cài đặt trợ lý trả lời khách, mục Kết nối kênh, bấm [[Xem người, nhóm không phải khách]], chọn tên để nhận lại. Người đó nhắn tiếp thì tin vào app, kèm các tin vừa lỡ.
 4. Khách nhắn Zalo riêng của Sales: mời khách nhắn qua số Zalo của tiệm để không sót tin.
 
 **Lưu ý**
-- Nhóm chat không vào app, kể cả nhóm với khách công ty: trả lời trên Zalo như cũ.
+- Nhóm chat cũng vào app, dòng có chữ Nhóm chat. Trên mỗi tin có tên người nhắn; bấm [[Gửi]] là cả nhóm thấy.
+- Nhóm nội bộ, nhóm không liên quan tới khách: bấm [[Việc khác]], [[Không phải khách]] một lần là thôi hiện.
+- Máy không tự gửi tin nào vào nhóm. Lên đơn cho nhóm thì gõ tên, số người đặt.
 - Nhân viên đang làm có số điện thoại trong hồ sơ, đã kết bạn Zalo với tiệm thì tin không vào app. Còn lọt thì bấm [[Không phải khách]].
 - Chỉ nhận tin từ lúc bật. Gửi món qua Zalo cá nhân là tin chữ kèm link đặt trên web.
 - Thả cảm xúc và dòng Zalo nhắc sinh nhật không tính là khách nhắn.
@@ -3155,18 +3176,18 @@ Từ khoá: lên đơn từ tin nhắn, tạo đơn, sổ địa chỉ khách, t
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Chat tư vấn khách (/chat-tu-van-khach), thẻ Tạo đơn | [[Lên đơn]], [[Tra phí]], [[Lưu nháp]], [[Gửi QR]] |
+| Sales | Chat tư vấn khách (/chat-tu-van-khach), thẻ Tạo đơn | [[Đơn]], [[Tra phí]], [[Giữ tạm]], [[Tạo đơn]] |
 
 Lên đơn trong hội thoại: đơn vào Pancake POS như đơn tạo tay, rồi gửi khách mã QR của đơn.
 
 **Các bước**
-1. Trên điện thoại, trong hội thoại bấm [[Lên đơn]]. Trên máy tính, thẻ [[Tạo đơn]] nằm ngay bên phải.
+1. Điện thoại: bấm [[Đơn]]. Máy tính: thẻ [[Tạo đơn]] ở bên phải.
 2. Bấm [[Thêm món]], tìm món theo tên, chọn số lượng.
-3. Chọn [[Giao tận nơi]] hoặc [[Nhận tại quầy]]. Giao: chọn địa chỉ trong sổ địa chỉ hoặc [[Thêm địa chỉ mới]]; người nhận khác người đặt thì gõ tên, số người nhận.
+3. Chọn [[Giao tận nơi]] hoặc [[Nhận tại quầy]]. Giao: chọn trong sổ địa chỉ hoặc [[Thêm địa chỉ mới]]; người nhận khác thì gõ tên, số.
 4. Bấm [[Tra phí]] để lấy phí giao từ GreenSM, hoặc nhập tay.
 5. Chọn cửa hàng, ngày nhận, khung giờ, cách trả tiền, Sales chốt đơn (nhận hoa hồng).
-6. Chưa đủ thì [[Lưu nháp]] (hệ thống cũng tự lưu). Đủ rồi bấm [[Tạo đơn]].
-7. Bấm [[Gửi QR]] để gửi khách mã QR của đơn.
+6. Khách đã chốt thì bấm [[Tạo đơn]]. Cần giữ bánh thì bấm [[Giữ tạm]]. Chưa xong thì để đó, máy tự lưu nháp.
+7. Tin Xác nhận đơn kèm link thanh toán tự gửi khách sau khoảng một phút. Tin đang tắt thì bấm [[Gửi xác nhận]] hoặc [[Gửi QR]] ở khối Đơn của khách.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -3282,21 +3303,59 @@ Từ khoá: ô viền đỏ, còn thiếu trước khi tạo đơn, gợi ý đ�
 - Mỗi bộ lọc một chip trên một hàng, bấm chip mới sổ lựa chọn. Nút Giai đoạn nằm cạnh ô tìm.
 
 ## Chat tư vấn khách: xem lại đơn đã đặt và tiền của đơn
-Từ khoá: xem lại đơn, đơn đã đặt, đã trả tiền, chờ khách trả, khách đã chuyển khoản, giai đoạn thanh toán, gửi lại QR
+Từ khoá: xem lại đơn, đơn đã đặt, đơn của khách, gửi xác nhận, gửi lại xác nhận, ngày nhận, đã trả tiền, chờ khách trả, khách đã chuyển khoản, giai đoạn thanh toán, gửi lại QR
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Chat tư vấn khách, tab Thông tin và thẻ Tạo đơn | Bấm vào đơn để xem lại |
+| Sales | Chat tư vấn khách, tab Thông tin và thẻ Tạo đơn, khối Đơn của khách | [[Gửi xác nhận]], [[Gửi QR]], [[Sửa đơn]] |
 
 **Cách dùng**
-1. Tab Thông tin có mục Đơn đã đặt: các đơn đã lên từ Chat tư vấn khách của khách, mới nhất trước. Bấm một đơn để xem lại món, ngày, khung giờ, cách nhận, địa chỉ, người nhận, lời chúc, cách trả.
-2. Mỗi đơn có chip tiền: Đã trả tiền (xanh), Chờ khách trả (vàng, đã gửi mã), Chưa gửi mã trả (vàng), Trả khi nhận, Đã huỷ.
-3. Thẻ Tạo đơn cũng hiện chip tiền trên từng đơn đã lên. Đơn đã trả thì không còn nút [[Gửi lại QR]].
-4. Khách chuyển khoản theo mã QR: tối đa 5 phút sau khi tiền về sao kê, đơn thành Đã trả tiền, hội thoại rời giai đoạn Thanh toán sang Đã nhận và có một dòng nội bộ báo Sales.
+1. Khối Đơn của khách nằm đầu tab Thông tin và đầu thẻ Tạo đơn. Mỗi đơn có ảnh bánh, mã đơn, ngày nhận, tổng tiền, tình trạng tiền. Đơn sắp nhận đứng trước.
+2. Bấm vào đơn thì chi tiết xổ ra tại chỗ: món, giờ nhận, địa chỉ, người nhận, lời chúc, ghi chú. Bấm lần nữa thì gọn lại.
+3. [[Gửi xác nhận]]: gửi khách tin tóm tắt đơn kèm link thanh toán. Dùng khi đơn chưa có tin xác nhận, hoặc vừa sửa đơn ([[Gửi lại xác nhận]]).
+4. Khách chuyển khoản đúng mã QR: trong khoảng 5 phút đơn thành Đã trả tiền, hội thoại sang Đã nhận và có một dòng nội bộ báo Sales.
 
 **Lưu ý**
-- Bảng xem lại chỉ để xem. Đơn Pancake cần sửa thì sửa trên Pancake POS.
-- Khách chuyển khoản sai nội dung (không theo mã QR) thì hệ thống không nhận ra. Kế toán xác nhận đã nhận tiền thì đơn cũng thành Đã trả tiền.
+- Đơn vừa lên thì chờ hai phút mới có nút Gửi xác nhận, vì tin tự động đang trên đường gửi.
+- Máy hỏi "Tin xác nhận trước chưa rõ đã tới khách": xem lại khung chat, khách chưa thấy tin mới bấm [[Gửi lại]].
+- Khách chuyển khoản sai nội dung thì hệ thống không nhận ra. Kế toán xác nhận đã nhận tiền thì đơn cũng thành Đã trả tiền.
+
+## Chat tư vấn khách: đơn Tạm giữ bánh cho khách
+Từ khoá: đơn tạm, giữ tạm, giữ bánh, hold bánh, chờ chốt, xác nhận đơn, khách chưa chốt, kiểm bánh, trừ bánh
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách, thẻ Tạo đơn, khối Đơn của khách | [[Giữ tạm]], [[Xác nhận đơn]] |
+
+Khách ưng bánh nhưng chưa chốt: giữ bánh trước, chưa báo khách, chưa gửi QR.
+
+**Các bước**
+1. Ở thẻ Tạo đơn, chọn món, cửa hàng, ngày giờ rồi bấm [[Giữ tạm]]. Địa chỉ, người nhận, cách trả để sau cũng được.
+2. Đơn có chữ Tạm. Bánh nằm ở cột Chờ chốt của Kiểm bánh, không phải trừ tay.
+3. Khách chốt: thiếu thông tin thì bấm [[Sửa đơn]] điền thêm, rồi bấm [[Xác nhận đơn]]. Bánh sang cột Đã đặt, khách nhận tin xác nhận kèm link thanh toán.
+4. Khách không lấy nữa: huỷ đơn như thường để nhả bánh.
+
+**Lưu ý**
+- Mọi đơn lên từ chat đều tự tính vào Kiểm bánh: đơn Tạm ở Chờ chốt, đơn đã chốt ở Đã đặt.
+- Đơn Tạm không tự hết hạn. Cuối ngày soát lại khối Đơn của khách, bỏ đơn khách không chốt.
+
+## Khách mở link thanh toán: thông tin thanh toán đơn hàng
+Từ khoá: link thanh toán, trang thanh toán, mã QR, app ngân hàng, TPBank, Vietcombank không tự điền, lưu ảnh QR, khách không thấy ngân hàng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Khách mua | Link trong tin nhắn, dạng thevagabondpatisserie.com/thanh-toan-don/... | "Ngân hàng khác", [[Chép]] |
+
+Sales đọc để trả lời khi khách hỏi.
+
+**Cách dùng**
+1. Khách dùng MB, BIDV, VietinBank, ACB, OCB: bấm biểu tượng là app mở, số tiền và nội dung điền sẵn.
+2. Ngân hàng khác (Vietcombank, Techcombank, TPBank...): bấm "Ngân hàng khác", chọn ngân hàng, lưu ảnh mã QR rồi quét ảnh đó trong app. Số tiền, nội dung vẫn tự điền.
+3. Chuyển xong khách cứ để trang mở: tiền về là trang báo Tiệm đã nhận thanh toán.
+
+**Lưu ý**
+- Các ngân hàng ở bước 2 chưa cho mở app kèm số tiền từ link ngoài. Khách phải quét ảnh QR, tiệm không chỉnh được chỗ này.
+- Link cũ đã gửi khách vẫn mở được.
 
 ## Chat tư vấn khách: Điền từ chat
 Từ khoá: điền từ chat, trợ lý điền đơn, AI điền, kiểm lại, viền xanh, đã kiểm, món chưa khớp, khách nhắc món, sổ địa chỉ, đang chọn cho đơn này
@@ -3355,8 +3414,25 @@ Từ khoá: tin tự động, câu hẹn ngoài giờ, tin QR, xác nhận đơn
 - Bấm nút ba chấm, [[Mời đánh giá Google]], chọn cửa hàng. Khách vừa khen thì nút mời tự hiện trên ô nhập tin. Khoá khi khách khiếu nại, hoàn tiền trong 7 ngày hoặc đã mời trong 90 ngày. Không kèm quà.
 
 **Lưu ý**
-- Tin gọi xe, giao xong, bánh sẵn sàng chỉ cho đơn lên từ chat. Tin Đã nhận tiền chỉ khi bật Lên đơn chat vào ERP.
+- Tin gọi xe, giao xong, bánh sẵn sàng, Đã nhận tiền chỉ cho đơn lên từ chat.
+- Tin Xác nhận đơn tự kèm link thanh toán khi đơn trả chuyển khoản. Có lời chúc thì tin ghi lại lời chúc để khách soát chính tả. Đơn Tạm thì chưa gửi.
 - Quá giờ nhắn (24 giờ, Zalo 7 ngày) máy không gửi, ghi dòng nội bộ "Chưa gửi tin ...": Sales gọi khách.
+
+## Chat tư vấn khách: gửi menu bánh đang có hôm nay
+Từ khoá: gửi menu, menu bánh, bánh đang có, còn bánh gì, bánh có sẵn, kiểm bánh, gửi cả danh sách bánh
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách, khung soạn tin | [[Gửi menu]], [[Chọn từng bánh]] |
+
+**Cách dùng**
+1. Khách hỏi còn bánh gì thì bấm [[Gửi menu]] (trên điện thoại nút ghi [[Menu]]). Máy soạn sẵn một tin: tên, cỡ, giá mọi bánh còn bán hôm nay và link xem ảnh.
+2. Đọc lại, sửa nếu cần, bấm [[Gửi menu]] ở cuối bảng.
+3. Muốn gửi thẻ có ảnh của vài loại thì bấm [[Chọn từng bánh]]: danh sách mở sẵn ở chip Đang có, mỗi bánh ghi số còn lại hôm nay.
+
+**Lưu ý**
+- Số lấy từ cột Bán được của Kiểm bánh. Khách không thấy số còn lại.
+- Bánh còn trên Kiểm bánh mà chưa bày hoặc đang tắt bán trên web thì không vào tin; bảng ghi rõ tên để Sales biết.
 
 ## Chat tư vấn khách: gửi món dạng thẻ có ảnh
 Từ khoá: gửi món, thẻ món, ảnh món, gửi ảnh bánh, gửi menu, băng chuyền, đặt qua tin nhắn, xem và đặt trên web
@@ -3471,11 +3547,11 @@ Từ khoá: sửa đơn, cập nhật đơn, đổi món, thêm món, đổi ng�
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Chat tư vấn khách, bảng xem lại đơn | [[Sửa đơn]], [[Cập nhật đơn]], [[Bỏ sửa]] |
+| Sales | Chat tư vấn khách, khối Đơn của khách | [[Sửa đơn]], [[Cập nhật đơn]], [[Bỏ sửa]] |
 | Quản trị hệ thống | Chat tư vấn khách, bánh răng, mục Kết nối kênh | Công tắc Cập nhật đơn Pancake |
 
 **Các bước**
-1. Bấm đơn đã lên (thẻ Tạo đơn hoặc tab Thông tin, mục Đơn đã đặt), bấm [[Sửa đơn]].
+1. Ở khối Đơn của khách (đầu tab Thông tin hoặc thẻ Tạo đơn), bấm đơn cho xổ ra, bấm [[Sửa đơn]].
 2. Thẻ Tạo đơn mở với dữ liệu đơn, dải "Đang sửa đơn". Sửa món, ngày giờ, địa chỉ, người nhận, lời chúc.
 3. Bấm [[Cập nhật đơn]], đọc các thay đổi và tổng mới, bấm xác nhận. Mã đơn giữ nguyên.
 4. Tổng tăng, chuyển khoản: máy mời [[Gửi QR]] phần còn thiếu. Tổng giảm mà khách đã trả: máy ghi trả dư cho kế toán hoàn.

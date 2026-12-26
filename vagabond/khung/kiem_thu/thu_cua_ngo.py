@@ -918,7 +918,7 @@ CUA_NGO = {
 		"tk_goi_y", "nho_tk",
 		# v628: nut "Dem hom nay" cua bep (10 mon may chia moi sang).
 		"ds_dem_hom_nay", "mo_phieu_hom_nay",
-		# v1081: chot phieu Dem hom nay la vao so luon, khong cho duyet.
+		# v1083: chot phieu Dem hom nay la vao so luon, khong cho duyet.
 		"chot_dem_hang_ngay",
 	],
 	# v547: goi y gia von cho man Ghi so kiem ke. `dien_gia` la HOOK, nam NGOAI.
@@ -1036,10 +1036,10 @@ CUA_NGO = {
 	"pancake_tin.py": ["thu_ket_noi"],
 	# v964: Đã báo bếp, cùng nhóm người với màn Quản lý đơn hàng đặt trước (so_don._kiem_quyen); chỉ chốt dấu YCSX.
 	"don_ve_erp.py": ["da_bao_bep"],
-	"hop_thu_khach.py": ["bo_du_thao", "bo_noi_khach", "cai_dat", "dang_ky_trang", "danh_sach", "dem", "doi_giai_doan", "doi_sales", "ds_khong_phai_khach", "ds_sales", "ghi_chu", "giai_doan", "gui", "gui_mon", "hua_nhan_lai", "khong_phai_khach", "luu_cai_dat", "luu_ket_noi", "luu_tru", "meta", "mo", "noi_khach", "thong_tin", "tim_khach"],
+	"hop_thu_khach.py": ["bo_du_thao", "bo_noi_khach", "cai_dat", "dang_ky_trang", "danh_sach", "dem", "doi_giai_doan", "doi_sales", "ds_khong_phai_khach", "ds_sales", "ghi_chu", "giai_doan", "gui", "gui_mon", "hua_nhan_lai", "khong_phai_khach", "luu_cai_dat", "luu_ket_noi", "luu_tru", "meta", "mo", "nhip", "noi_khach", "thong_tin", "tim_khach"],
 	# v780 Sửa đơn đã lên (anh Việt chọn 1A, 10/12/2026).
 	"sua_don.py": ["cap_nhat_don", "mo_sua_don", "xem_sua"],
-	"hop_thu_don.py": ["bo_dia_chi", "dien_tu_chat", "gui_qr", "len_don", "luu_dia_chi", "luu_nhap", "mo_tao_don", "mon_de_gui", "so_dia_chi", "tim_mon", "tra_phi", "xem_tong"],
+	"hop_thu_don.py": ["bo_dia_chi", "dien_tu_chat", "gui_qr", "gui_xac_nhan", "len_don", "luu_dia_chi", "luu_nhap", "menu_dang_co", "mo_tao_don", "mon_de_gui", "so_dia_chi", "tim_mon", "tra_phi", "xem_tong", "xac_nhan_don"],
 	# v751 sổ địa chỉ khách: nhập từ Pancake chỉ quản trị hệ thống, việc nền; tien_do chỉ đọc tiến độ.
 	"so_dia_chi.py": ["nhap_tu_pancake", "tien_do"],
 	"hop_thu_tro_ly.py": ["soan_lai"],

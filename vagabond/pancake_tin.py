@@ -24,7 +24,7 @@ KHOA = "vgb_pancake_tin"
 KHOA_TT = "vgb_pancake_tin_tt:"
 KHOA_XONG = "vgb_pancake_tin_ht:"
 KHOA_BU = "vgb_pancake_tin_bu:"
-CHO_MAN = 15
+CHO_MAN = 8
 # Zalo cá nhân: người mới nhắn lần đầu thì đọc lùi thêm câu tiệm đã nhắn họ trước đó.
 LUI_KHACH_MOI = 7 * 86400
 # Một lượt quét tối đa chừng này giây; mốc đứng yên, lượt sau làm tiếp các hội thoại chưa xong.
@@ -201,7 +201,7 @@ def _ghi_ho_so(H, ten, hs):
 		return
 	frappe.db.set_value(H.DT_HT, ten, dict(cap, ho_so_luc=now_datetime()), update_modified=False)
 	if cap:
-		frappe.publish_realtime(H.SU_KIEN, {"ht": ten}, after_commit=True)
+		H.bao_man(ten, sau_commit=True)
 
 
 def _bu_ho_so(c, kenh, han, qua_meta=False):
@@ -381,13 +381,16 @@ def quet():
 	return n
 
 
-def nhac_quet(c):
+def nhac_quet():
 	"""Màn chat đang mở thì hỏi Pancake sớm hơn nhịp một phút, giãn CHO_MAN giây."""
 	try:
-		if not _kenh_dang_nhan(c):
-			return
 		ca = frappe.cache()
 		if ca.get_value(KHOA + ":nhac"):
+			return
+		from vagabond import hop_thu_khach as H
+
+		if not _kenh_dang_nhan(H.cd()):
+			ca.set_value(KHOA + ":nhac", 1, expires_in_sec=CHO_MAN)
 			return
 		ca.set_value(KHOA + ":nhac", 1, expires_in_sec=CHO_MAN)
 		frappe.enqueue("vagabond.pancake_tin.quet", queue="short", job_id="pancake_tin_quet", deduplicate=True)
