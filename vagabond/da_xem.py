@@ -2,7 +2,8 @@
 """v1072 (anh Việt 26/12/2026): khách đã xem tin tiệm gửi, trên Chat tư vấn khách.
 
 Chỉ kênh có báo mới biết: Instagram, Messenger (nguồn Meta), WhatsApp, Zalo OA. Kênh qua Pancake không có.
-Sự kiện: {kenh, ma_kenh, ma_khach, ma_tin: [mã tin đã xem], moc_ms: giờ xem}.
+Sự kiện: {kenh, ma_kenh, ma_khach, ma_tin: [mã tin đã xem], moc_ms: giờ xem,
+toi_ms: giờ của tin cuối đã xem (chỉ Messenger, có thể lùi nhiều ngày so với giờ xem)}.
 Lưu MỘT mốc trên hội thoại (khach_xem_luc): mọi tin tiệm gửi từ mốc trở về trước là khách đã xem.
 """
 
@@ -18,13 +19,13 @@ def _so(x):
 		return 0
 
 
-def _sk(kenh, ma_kenh, ma_khach, ma_tin, moc_ms):
+def _sk(kenh, ma_kenh, ma_khach, ma_tin, moc_ms, toi_ms=0):
 	return {"kenh": kenh, "ma_kenh": str(ma_kenh or ""), "ma_khach": str(ma_khach or ""),
-		"ma_tin": [str(x) for x in ma_tin or [] if x], "moc_ms": _so(moc_ms)}
+		"ma_tin": [str(x) for x in ma_tin or [] if x], "moc_ms": _so(moc_ms), "toi_ms": _so(toi_ms)}
 
 
 def _du(ds):
-	return [x for x in ds if x["ma_kenh"] and x["ma_khach"] and (x["ma_tin"] or x["moc_ms"] > 0)]
+	return [x for x in ds if x["ma_kenh"] and x["ma_khach"] and (x["ma_tin"] or x["toi_ms"] > 0 or x["moc_ms"] > 0 and x["kenh"] != "facebook")]
 
 
 def doc_meta(goi):
@@ -38,7 +39,7 @@ def doc_meta(goi):
 			if not isinstance(r, dict):
 				continue
 			ma_kenh = e.get("id") or (m.get("recipient") or {}).get("id")
-			ra.append(_sk(kenh, ma_kenh, (m.get("sender") or {}).get("id"), [r.get("mid")], r.get("watermark") or m.get("timestamp")))
+			ra.append(_sk(kenh, ma_kenh, (m.get("sender") or {}).get("id"), [r.get("mid")], m.get("timestamp"), r.get("watermark")))
 	return _du(ra)
 
 
@@ -82,7 +83,12 @@ def ghi(sk):
 		cac = frappe.get_all(H.DT_TIN, filters={"hoi_thoai": ht, "chieu": "Ra", "ma_tin": ["in", [t.khoa_tin(sk["kenh"], x) for x in sk["ma_tin"]]]},
 			pluck="luc", order_by="luc desc", limit_page_length=1)
 		luc = cac[0] if cac else None
-	if not luc and abs(time.time() * 1000 - sk["moc_ms"]) < 86400000:
+	if not luc and sk["toi_ms"] > 0:
+		# Messenger: đây là giờ của TIN, khách mở lại chat sau vài ngày thì mốc lùi vài ngày là đúng. Quá 30 ngày thì
+		# H._luc đổi thành giờ hiện tại, nên bỏ.
+		if abs(time.time() * 1000 - sk["toi_ms"]) < 29 * 86400000:
+			luc = H._luc(sk["toi_ms"])
+	elif not luc and abs(time.time() * 1000 - sk["moc_ms"]) < 86400000:
 		# Chưa có mã tin đó (khách đang mở chat, xem ngay lúc mình còn chờ kênh trả mã): lấy giờ xem.
 		# Mốc lệch quá một ngày thì bỏ: H._luc đổi mốc lạ thành giờ hiện tại, sẽ báo đã xem oan.
 		luc = H._luc(sk["moc_ms"])

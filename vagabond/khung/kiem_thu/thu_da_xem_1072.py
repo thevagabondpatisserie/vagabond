@@ -10,8 +10,8 @@ from vagabond import hop_thu_thuan as t
 from vagabond.khung.kiem_thu.nen import ca, dung, la
 
 
-def _sk(kenh, ma, moc):
-	return {"kenh": kenh, "ma_kenh": "TRANG1", "ma_khach": "KHACH1", "ma_tin": ma, "moc_ms": moc}
+def _sk(kenh, ma, moc, toi=0):
+	return {"kenh": kenh, "ma_kenh": "TRANG1", "ma_khach": "KHACH1", "ma_tin": ma, "moc_ms": moc, "toi_ms": toi}
 
 
 def _meta(vat, doc, nga="messaging"):
@@ -22,7 +22,8 @@ def _meta(vat, doc, nga="messaging"):
 def _():
 	la("Instagram", d.doc_meta(_meta("instagram", {"mid": "m1"})), [_sk("instagram", ["m1"], 1800000000000)])
 	la("Instagram Pancake còn giữ", d.doc_meta(_meta("instagram", {"mid": "m1"}, "standby")), [_sk("instagram", ["m1"], 1800000000000)])
-	la("Messenger", d.doc_meta(_meta("page", {"watermark": 1799999999000})), [_sk("facebook", [], 1799999999000)])
+	la("Messenger", d.doc_meta(_meta("page", {"watermark": 1799999999000})), [_sk("facebook", [], 1800000000000, 1799999999000)])
+	la("Messenger thiếu mốc tin thì không đoán", d.doc_meta(_meta("page", {"watermark": 0})), [])
 	la("cửa tin không nhận nhầm", t.doc_meta(_meta("instagram", {"mid": "m1"})), [])
 	la("tin thường, gói lạ", [d.doc_meta(x) for x in (None, [], {}, _meta("khac", {"mid": "m1"}), _meta("page", None))], [[]] * 5)
 	dung("Trang xin sự kiện đã xem", "message_reads" in t.TRUONG_TRANG.split(","))

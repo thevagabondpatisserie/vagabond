@@ -72,3 +72,25 @@ def _():
 		frappe.db.set_single_value(H.DT_CD, "ig_nhan", 1, update_modified=False)
 		xem("la%d" % bay, "m3-%d" % bay)
 		la("khách chưa có hội thoại: không tạo", frappe.db.count(H.DT_HT, {"ma_kenh": trang}), 2)
+
+
+@ca("1072 khách đã xem: Messenger báo mốc của tin cuối đã đọc, khách đọc muộn hai ngày vẫn ghi đúng mốc tin; mốc quá 30 ngày thì bỏ")
+def _():
+	bay = int(time.time())
+	trang, khach = "KTF1072%d" % bay, "f%d" % bay
+
+	def xem(tuoi):
+		goi = {"object": "page", "entry": [{"id": trang, "messaging": [{"sender": {"id": khach}, "recipient": {"id": trang}, "timestamp": bay * 1000,
+			"read": {"watermark": (bay - tuoi) * 1000}}]}]}
+		khong_nem("ghi đã xem", lambda: D.nhan(D.doc_meta, goi))
+		return frappe.db.get_value(H.DT_HT, ten, "khach_xem_luc")
+	with nen.singles_rieng(H.DT_CD), patch.object(frappe.db, "commit", lambda *a, **k: None), patch.object(frappe.db, "rollback", lambda *a, **k: None):
+		for o, v in (("bat", 1), ("fb_nhan", 1), ("fb_nguon", "Meta")):
+			frappe.db.set_single_value(H.DT_CD, o, v, update_modified=False)
+		ten = frappe.get_doc({"doctype": H.DT_HT, "kenh": "facebook", "khoa": H.t.khoa_hoi_thoai("facebook", trang, khach), "ma_kenh": trang,
+			"ma_khach_kenh": khach, "ten_hien": "Khách Kiểm Messenger", "giai_doan": "Mới hỏi"}).insert(ignore_permissions=True).name
+		la("mốc 40 ngày trước: bỏ, không thành giờ hiện tại", xem(40 * 86400), None)
+		moc = xem(2 * 86400)
+		la("mốc hai ngày trước", str(moc), str(H._luc((bay - 2 * 86400) * 1000)))
+		dung("không phải giờ hiện tại", moc and (now_datetime() - get_datetime(moc)).total_seconds() > 86400)
+		la("mốc cũ hơn tới sau không kéo lùi", str(xem(3 * 86400)), str(moc))
