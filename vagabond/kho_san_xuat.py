@@ -1251,7 +1251,12 @@ def tinh_xin_kho_tong(dong, ton_bep, bu_thay=None):
 		g = gom[k]
 		co = max(0.0, flt((ton_bep or {}).get(k)))
 		thay = max(0.0, flt((bu_thay or {}).get(k)))
-		thieu = _lam_tron_len(g["can"] - co - thay)
+		con = g["can"] - co - thay
+		# 26/12/2026: hàng thay thế làm tròn 6 số lẻ nên phép trừ còn dư vài phần triệu gram. Làm
+		# tròn LÊN phần dư đó thì bếp còn 200 kg bơ thay thế vẫn ra dòng xin 1 gram.
+		if con <= 0.0005:
+			continue
+		thieu = _lam_tron_len(con)
 		xin = so_xin(thieu)
 		if xin <= 0:
 			continue
@@ -1288,6 +1293,34 @@ def tru_phieu_dang_cho(xin, dang_cho):
 	return con_xin, da_co
 
 
+def chia_theo_kho_tong(xin, ton_goc, con_cua=None):
+	"""Chia phần bếp còn thiếu theo hàng Kho tổng đang có. THUẦN. Trả (giao, hết).
+
+	Anh Việt 26/12/2026: phiếu chỉ còn món Kho tổng có hàng, món hết đưa sang Thu mua. Xin món kho
+	không có thì phiếu treo mãi, không ai đi mua. `con_cua`: {mã chung: [mã theo hãng đã gom]}: kho còn
+	hàng dưới mã nào thì phiếu ghi đúng mã đó, để kho ghi sổ được ngay. Mã được xin đích danh lấy
+	trước, phần dư mới chia cho mã chung. Hai bếp chung một túi, kho chỉ giao số nguyên."""
+	import math
+	tui = {m: max(0, int(math.floor(flt(s) + 1e-6))) for m, s in (ton_goc or {}).items()}
+	con = [flt(x["xin"]) for x in xin or []]
+	giao = []
+
+	def lay(i, x, ma):
+		so = min(con[i], tui.get(ma, 0))
+		if so <= 0:
+			return
+		tui[ma] -= so
+		con[i] -= so
+		giao.append((i, dict(x, ma=ma, xin=so)))
+	for i, x in enumerate(xin or []):
+		lay(i, x, x["ma"])
+	for i, x in enumerate(xin or []):
+		for m in (con_cua or {}).get(x["ma"]) or []:
+			lay(i, x, m)
+	return ([d for _i, d in sorted(giao, key=lambda g: g[0])],
+		[dict(x, xin=con[i]) for i, x in enumerate(xin or []) if con[i] > 0])
+
+
 def _dong_nguyen_lieu(phieu):
 	"""Dòng nguyên liệu (xuất khỏi kho) của phiếu hoàn tất, theo đơn vị tồn kho."""
 	ra = []
@@ -1312,6 +1345,70 @@ def _ton_bep(dong):
 	return ton
 
 
+def _ma_theo_hang(cac_ma):
+	"""{mã chung: [mã theo hãng]} dùng thay được cho nhau: đã gom, chưa ngừng, cùng đơn vị kho, và đã
+	khai thay thế (cùng theo lô hay cùng không). Thiếu khai thay thế thì bếp nhận hàng về vẫn không Hoàn tất được."""
+	from vagabond import hang_duoc_mua, lo_hang
+
+	ve = hang_duoc_mua.ma_con_cua(cac_ma)
+	if not ve:
+		return {}
+	mon = {i.name: i for i in frappe.get_all("Item", filters={"name": ["in", sorted(set(ve) | set(ve.values()))]},
+		fields=["name", "stock_uom", "disabled"], limit_page_length=0)}
+	thay, ra = {}, {}
+	for c in sorted(ve):
+		m = ve[c]
+		if m not in thay:
+			lo = bool(lo_hang._theo_lo(m))
+			thay[m] = {x for x in lo_hang._cac_ma_thay_the(m) if bool(lo_hang._theo_lo(x)) == lo}
+		if c in thay[m] and c in mon and m in mon and not cint(mon[c].disabled) and mon[c].stock_uom == mon[m].stock_uom:
+			ra.setdefault(m, []).append(c)
+	return ra
+
+
+def _con_o_kho_tong(cac_ma):
+	"""({mã: tồn Kho tổng 307}, {mã chung: [mã theo hãng]})."""
+	con_cua = _ma_theo_hang(cac_ma)
+	hoi = sorted(set(cac_ma) | {c for cac in con_cua.values() for c in cac})
+	ton = _ton_bep([{"ma": m, "kho": KHO_GOC} for m in hoi])
+	return {m: ton.get((m, KHO_GOC), 0.0) for m in hoi}, con_cua
+
+
+def _hua_hom_nay(cac_ma):
+	"""Hàng Kho tổng đã nằm trong phiếu xin gửi HÔM NAY mà chưa giao, của mọi kho nhận. Chỉ tính hôm
+	nay: kho hay giao không theo phiếu, trừ cả phiếu cũ treo thì món còn hàng cũng thành hết."""
+	if not cac_ma:
+		return {}
+	return {r.ma: flt(r.sl) for r in frappe.db.sql("""select i.item_code as ma, sum(i.stock_qty - i.ordered_qty) as sl
+		from `tabMaterial Request Item` i join `tabMaterial Request` m on m.name = i.parent
+		where m.docstatus = 1 and m.material_request_type = 'Material Transfer' and m.set_from_warehouse = %(goc)s
+			and m.status in ('Pending', 'Partially Ordered', 'Partially Received') and m.transaction_date = %(nay)s
+			and i.item_code in %(ma)s and i.stock_qty > i.ordered_qty
+		group by i.item_code""", {"goc": KHO_GOC, "nay": frappe.utils.nowdate(), "ma": tuple(sorted(cac_ma))}, as_dict=True)}
+
+
+def _phan_con_thieu(sach):
+	"""Phần các kho bếp còn thiếu cho [{ma, kho, can}], sau tồn kho bếp và hàng thay thế. Chỉ đọc."""
+	for d in sach:
+		x = frappe.get_cached_value("Item", d["ma"], ["item_name", "stock_uom"], as_dict=True) or {}
+		d["ten"], d["dvt"] = x.get("item_name") or d["ma"], x.get("stock_uom") or ""
+	ton = _ton_bep(sach)
+	bu = {(r["ma"], r["kho"]): flt(r["bu"]) for r in _bu_thay_the(dong_bu_thay(sach, ton))}
+	return tinh_xin_kho_tong(sach, ton, bu)
+
+
+def thieu_ca_kho_tong(sach):
+	"""{mã: số} phần các kho bếp thiếu mà Kho tổng 307 cũng không có, cho Thu mua. Chỉ đọc.
+
+	Không trừ phiếu xin đang chờ: phiếu đó cũng xin đúng phần thiếu này, kho hết thì vẫn phải mua."""
+	xin = _phan_con_thieu(sach)
+	ton, con_cua = _con_o_kho_tong({x["ma"] for x in xin})
+	ra = {}
+	for x in chia_theo_kho_tong(xin, ton, con_cua)[1]:
+		ra[x["ma"]] = ra.get(x["ma"], 0.0) + x["xin"]
+	return ra
+
+
 def _phieu_xin_dang_cho(dong):
 	"""{(mã, kho nhận): số còn chờ} của MỌI phiếu xin Kho tổng 307 đã gửi, còn
 	hiệu lực và chưa giao xong, không kể ngày lập. Đọc SAU khoá xin_kho_tong.
@@ -1322,16 +1419,18 @@ def _phieu_xin_dang_cho(dong):
 	kho = sorted({d["kho"] for d in dong})
 	if not ma or not kho:
 		return {}
+	# Phiếu máy gửi ghi mã theo hãng mà Kho tổng đang có: phần đó đang trả cho mã chung.
+	ve = {c: m for m, cac in _ma_theo_hang(ma).items() for c in cac if c not in ma}
 	rows = frappe.db.sql("""select i.item_code, i.warehouse, i.stock_qty, i.ordered_qty
 		from `tabMaterial Request Item` i join `tabMaterial Request` m on m.name = i.parent
 		where m.docstatus = 1 and m.material_request_type = 'Material Transfer'
 		and m.status in ('Pending', 'Partially Ordered', 'Partially Received')
 		and m.set_from_warehouse = %(goc)s
 		and i.item_code in %(ma)s and i.warehouse in %(kho)s for update""",
-		dict(goc=KHO_GOC, ma=tuple(ma), kho=tuple(kho)), as_dict=True)
+		dict(goc=KHO_GOC, ma=tuple(sorted(set(ma) | set(ve))), kho=tuple(kho)), as_dict=True)
 	cho = {}
 	for r in rows:
-		k = (r.item_code, r.warehouse)
+		k = (ve.get(r.item_code, r.item_code), r.warehouse)
 		cho[k] = cho.get(k, 0.0) + max(0.0, flt(r.stock_qty) - flt(r.ordered_qty))
 	return cho
 
@@ -1386,28 +1485,30 @@ def xin_kho_tong(dong=None, ten_lenh=None):
 	return r
 
 
-def gui_xin_kho_tong(sach, cho_viec="", may=0):
+def gui_xin_kho_tong(sach, cho_viec="", may=0, chi_con_hang=0):
 	"""Lập và gửi phiếu xin Kho tổng 307 cho các dòng [{ma, kho, can}]. MỘT đường cho lệnh và kế hoạch.
 
 	Máy chủ tự đọc tồn kho bếp và phiếu đang chờ sau khi có khoá. Mỗi kho bếp một phiếu. Trả
-	{ok, phieu, xin, da_co, hong, ghi_chu}; `hong` là dòng ERPNext không nhận, các dòng khác vẫn gửi."""
+	{ok, phieu, xin, da_co, hong, het, ghi_chu}; `hong` là dòng ERPNext không nhận, các dòng khác vẫn gửi.
+	`chi_con_hang` (phiếu theo kế hoạch): chỉ xin phần Kho tổng đang có, phần không có trả ở `het`."""
 	r = frappe.db.sql("select get_lock(%s, %s)", (KHOA_XIN, 30))
 	if not r or cint(r[0][0]) != 1:
 		frappe.throw("Đang có người gửi phiếu xin khác. Đợi vài giây rồi bấm lại.")
 	try:
 		# Khoá có tên giữ qua commit: commit để đọc ảnh dữ liệu MỚI sau khi có khoá.
 		frappe.db.commit()
-		for d in sach:
-			x = frappe.get_cached_value("Item", d["ma"], ["item_name", "stock_uom"], as_dict=True) or {}
-			d["ten"], d["dvt"] = x.get("item_name") or d["ma"], x.get("stock_uom") or ""
 		# Codex #562 (P1): tồn kho bếp và hàng thay thế đọc SAU khoá, lúc gửi.
-		ton = _ton_bep(sach)
-		bu = {(r["ma"], r["kho"]): flt(r["bu"]) for r in _bu_thay_the(dong_bu_thay(sach, ton))}
-		xin = tinh_xin_kho_tong(sach, ton, bu)
+		xin = _phan_con_thieu(sach)
 		if not xin:
-			return {"ok": 0, "phieu": [], "xin": [], "da_co": [], "hong": [], "ghi_chu": "Kho bếp đã đủ nguyên liệu, không cần xin."}
+			return {"ok": 0, "phieu": [], "xin": [], "da_co": [], "hong": [], "het": [], "ghi_chu": "Kho bếp đã đủ nguyên liệu, không cần xin."}
 		con_xin, da_co = tru_phieu_dang_cho(xin, _phieu_xin_dang_cho(xin))
-		phieu, hong = [], []
+		phieu, hong, het = [], [], []
+		if cint(chi_con_hang) and con_xin:
+			ton, con_cua = _con_o_kho_tong({x["ma"] for x in con_xin})
+			hua = _hua_hom_nay(set(ton))
+			con_xin, het = chia_theo_kho_tong(con_xin, {m: s - hua.get(m, 0) for m, s in ton.items()}, con_cua)
+			for x in con_xin:
+				x["ten"] = frappe.get_cached_value("Item", x["ma"], "item_name") or x["ten"]
 		for kho in sorted({x["kho"] for x in con_xin}):
 			ten, loi = _lap_phieu_chiu_loi([x for x in con_xin if x["kho"] == kho], kho, cho_viec, may)
 			hong += loi
@@ -1417,8 +1518,8 @@ def gui_xin_kho_tong(sach, cho_viec="", may=0):
 	finally:
 		frappe.db.sql("select release_lock(%s)", (KHOA_XIN,))
 	da_xin = [x for x in con_xin if x not in hong]
-	return {"ok": 1 if phieu else 0, "phieu": phieu, "xin": da_xin, "da_co": da_co, "hong": hong,
-		"ghi_chu": cau_da_xin(phieu, da_xin, da_co)}
+	return {"ok": 1 if phieu else 0, "phieu": phieu, "xin": da_xin, "da_co": da_co, "hong": hong, "het": het,
+		"ghi_chu": " ".join(c for c in (cau_da_xin(phieu, da_xin, da_co), cau_het(het)) if c)}
 
 
 DIEM_XIN = "vgb_xin_kho_tong"
@@ -1458,6 +1559,15 @@ def cau_da_xin(phieu, con_xin, da_co):
 	if da_co:
 		cau.append("%d nguyên liệu đã có phiếu xin đang chờ kho giao, không xin thêm." % len(da_co))
 	return " ".join(cau)
+
+
+def cau_het(het):
+	"""THUẦN: câu báo món Kho tổng không đủ. Hai bếp cùng thiếu một món thì nêu tên một lần."""
+	ten = list(dict.fromkeys(x["ten"] for x in het or []))
+	if not ten:
+		return ""
+	return ("Kho tổng 307 không đủ %s%s. 06:00 sáng máy đưa món còn thiếu vào Gom yêu cầu mua. Cần gấp hơn thì báo Thu mua."
+		% (", ".join(ten[:6]), " và %d món nữa" % (len(ten) - 6) if len(ten) > 6 else ""))
 
 
 def _lap_phieu_xin(ds, kho, cho_viec="", may=0):

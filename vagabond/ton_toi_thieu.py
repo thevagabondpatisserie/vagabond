@@ -36,6 +36,7 @@ SO_NGAY_NGHI = 3
 NHIP_NGAY = 1
 NHOM_NVL = ("Nguyên vật liệu Thô", "Nguyên vật liệu Sonneto")
 EPS = 0.0001
+BO_PHAN_KE_HOACH = "Hệ thống, kế hoạch sản xuất"
 
 
 # ================================================================== THUẦN
@@ -194,9 +195,12 @@ def _vua_tu_choi(cac_ma):
 		{"ma": tuple(cac_ma), "tu": add_days(nowdate(), -SO_NGAY_NGHI)})}
 
 
-def tinh(du_phong=3, du_dung=7, tran=0, kho=None):
+def tinh(du_phong=3, du_dung=7, tran=0, kho=None, thieu=None):
 	"""Tồn tối thiểu và hàng cần mua của Kho tổng.
 
+	thieu: {mã: số theo đơn vị kho} nguyên liệu kế hoạch sản xuất thiếu mà Kho tổng cũng không có
+	(kho_san_xuat.thieu_ca_kho_tong). Trừ phần đang chờ về; còn lại phải mua ngay, dù món ít dùng
+	không có tồn tối thiểu. Dòng như vậy mang `ke_hoach` = 1.
 	Trả {mua, hoan, gia_tri, du_kien, tran}: mua, hoan là danh sách món kèm số gói mua."""
 	from vagabond import duyet_ycmh, gia_mua, gom_mua
 	from vagabond.hang_duoc_mua import ma_chung_cua
@@ -226,7 +230,7 @@ def tinh(du_phong=3, du_dung=7, tran=0, kho=None):
 	ve = {c: d for c, d in ma_chung_cua(ma).items() if d in mon and mon[c].stock_uom == mon[d].stock_uom}
 	gop = {}
 	for m in ma:
-		g = gop.setdefault(ve.get(m, m), {"ton": 0.0, "tien": 0.0, "cho_ve": 0.0, "xin": 0.0, "xuat": {}, "giao": [], "cac_ma": []})
+		g = gop.setdefault(ve.get(m, m), {"ton": 0.0, "tien": 0.0, "cho_ve": 0.0, "xin": 0.0, "thieu": 0.0, "xuat": {}, "giao": [], "cac_ma": []})
 		g["cac_ma"].append(m)
 		b, c = bin_.get(m) or {}, bc.get(m) or {}
 		g["ton"] += max(flt(b.get("actual_qty")), 0)
@@ -234,6 +238,7 @@ def tinh(du_phong=3, du_dung=7, tran=0, kho=None):
 		# Đang chờ về KHO NÀY gồm đơn mua chưa giao, đơn mua nháp và yêu cầu mua chưa lên đơn: không xin trùng.
 		g["cho_ve"] += flt(c.get("cho_ve")) + cho_gom.get(m, 0)
 		g["xin"] += xin.get(m, 0)
+		g["thieu"] += flt((thieu or {}).get(m))
 		g["giao"] += giao.get(m, [])
 		for n, s in xuat.get(m, {}).items():
 			g["xuat"][n] = g["xuat"].get(n, 0) + s
@@ -251,6 +256,8 @@ def tinh(du_phong=3, du_dung=7, tran=0, kho=None):
 		if i.disabled or not i.is_purchase_item or m in nghi:
 			continue
 		toi_thieu, sl = can_mua(co, dung, cho, *theo_han(du_phong, du_dung, i.shelf_life_in_days))
+		phai_co = max(g["thieu"] - g["cho_ve"], 0)
+		sl = max(sl, phai_co)
 		if sl <= EPS:
 			continue
 		dvt, hs = i.stock_uom, 1.0
@@ -258,7 +265,8 @@ def tinh(du_phong=3, du_dung=7, tran=0, kho=None):
 			dvt, hs = i.purchase_uom, he_so[(m, i.purchase_uom)]
 		goi = chan_goi(sl, hs)
 		can.append({"ma": m, "ten": i.item_name or m, "dvt_kho": i.stock_uom, "ton": round(g["ton"], 3), "cho_ve": round(g["cho_ve"], 3),
-			"dung": round(dung, 3), "cho": cho, "toi_thieu": toi_thieu, "con_ngay": round(max(co, 0) / dung, 1),
+			"dung": round(dung, 3), "cho": cho, "toi_thieu": toi_thieu, "ke_hoach": 1 if phai_co > EPS else 0,
+			"con_ngay": 0 if phai_co > EPS else round(max(co, 0) / dung, 1),
 			"sl": goi, "dvt": dvt, "he_so": hs, "tien": round(goi * hs * don_gia)})
 	mua, hoan, du_kien = chia_tran(can, nen, tran)
 	return {"mua": mua, "hoan": hoan, "gia_tri": round(sum(g["tien"] for g in gop.values())), "du_kien": du_kien, "tran": flt(tran)}
@@ -286,7 +294,7 @@ def don_phieu_cu(chi=None):
 	return bo
 
 
-def lap_phieu(mua, kho=None):
+def lap_phieu(mua, kho=None, bo_phan="Hệ thống, tồn tối thiểu"):
 	"""Một phiếu yêu cầu mua ĐÃ GỬI cho Kho tổng: vào thẳng Gom yêu cầu mua, Thu mua chốt.
 
 	Không ghi sổ kho, không ghi tiền. Đơn mua chỉ sinh ra khi Thu mua bấm Chốt đơn."""
@@ -302,7 +310,7 @@ def lap_phieu(mua, kho=None):
 	mr.transaction_date = ngay
 	mr.set_warehouse = kho
 	if frappe.get_meta("Material Request").has_field("bo_phan_yeu_cau"):
-		mr.bo_phan_yeu_cau = "Hệ thống, tồn tối thiểu"
+		mr.bo_phan_yeu_cau = bo_phan
 	for m in mua:
 		can = add_days(ngay, max(int(flt(m["con_ngay"])), 1))
 		mr.append("items", {"item_code": m["ma"], "qty": m["sl"], "uom": m["dvt"], "stock_uom": m["dvt_kho"],
