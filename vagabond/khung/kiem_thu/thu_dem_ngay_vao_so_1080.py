@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""v1078: anh Việt 26/12/2026, phiếu Đếm hôm nay của bếp chốt là vào sổ kho luôn,
+"""v1080: anh Việt 26/12/2026, phiếu Đếm hôm nay của bếp chốt là vào sổ kho luôn,
 không chờ kế toán duyệt. Phiếu kiểm kê lập tay vẫn phải qua người ghi sổ.
 
-Dữ liệu trong ca là giả. Đường ghi sổ thật chạy ở kiem_that/thu_dem_ngay_vao_so_1078.
+Dữ liệu trong ca là giả. Đường ghi sổ thật chạy ở kiem_that/thu_dem_ngay_vao_so_1080.
 """
 import subprocess
 import unittest.mock as um
@@ -72,7 +72,7 @@ def _ghi_duoc(ten, tu_dong, nk):
 	return {"name": "PKK-1", "khong_doi": False}
 
 
-@ca("v1078: chỉ phiếu máy chia của kho nguyên liệu bếp được vào sổ thẳng; phiếu lập tay, kho khác, kho thành phẩm vẫn chờ người ghi sổ")
+@ca("v1080: chỉ phiếu máy chia của kho nguyên liệu bếp được vào sổ thẳng; phiếu lập tay, kho khác, kho thành phẩm vẫn chờ người ghi sổ")
 def _pham_vi():
 	la("đếm hôm nay của bếp", [kk.tu_ghi_so_duoc(_phieu(kho=k)) for k in (KHO, "Baker - Nguyên liệu - TV", "Kho Lab - TV", TONG)], [True] * 4)
 	for ten, p in (("lập tay gõ ghi chú giống phiếu máy chia", _phieu(vgb_may_chia=0)), ("lập tay", _phieu(ghi_chu="Kiểm kê cuối tháng")), ("không ghi chú", _phieu(ghi_chu=None)),
@@ -83,7 +83,7 @@ def _pham_vi():
 		la(ten + " không ghi, không đổi trạng thái", (nk, p.trang_thai), ([], "Đang kiểm"))
 
 
-@ca("v1078: dấu máy chia chỉ máy chủ đặt; gửi kèm dấu, đổi kho, đổi ngày đều không giữ được dấu")
+@ca("v1080: dấu máy chia chỉ máy chủ đặt; gửi kèm dấu, đổi kho, đổi ngày đều không giữ được dấu")
 def _dau_may_chia():
 	def luu(cu, **moi):
 		d = _phieu(**moi)
@@ -104,7 +104,7 @@ def _la_ai(phong="", giu=(), duyet=False):
 	return um.patch.multiple(vcl, _bo_phan=lambda *a: phong, _kho_cua=lambda *a: list(giu)), um.patch.object(kk, "duoc_duyet", lambda: duyet)
 
 
-@ca("v1078: Kho tổng 307 có phiếu 10 món mỗi sáng; chỉ bộ phận Kho, người giữ kho, quản lý kho thấy thẻ và chốt được; bếp không")
+@ca("v1080: Kho tổng 307 có phiếu 10 món mỗi sáng; chỉ bộ phận Kho, người giữ kho, quản lý kho thấy thẻ và chốt được; bếp không")
 def _kho_tong():
 	def thu(**ai):
 		a, b = _la_ai(**ai)
@@ -136,7 +136,7 @@ def _kho_tong():
 		la(ten + ": không thẻ, không chốt, tự lưu phiếu thì mất dấu", (the, mo, chot, dau), ([("Bếp Pastry", 10)], "chặn", False, 0))
 
 
-@ca("v1078: tin kiểm kê sáng của Kho tổng vào nhóm Kho, tin bếp vẫn vào nhóm Bếp")
+@ca("v1080: tin kiểm kê sáng của Kho tổng vào nhóm Kho, tin bếp vẫn vào nhóm Bếp")
 def _tin_sang():
 	from vagabond import kenh_zalo as kz, tin_gop, tin_tai_chinh as ttc, viec_tu_dong as vtd
 	gui = []
@@ -151,7 +151,7 @@ def _tin_sang():
 	la("gom cùng giờ với tin bếp, bộ phận Kho", (tin_gop.GIO_GOM["kho_kiem_ke_sang"], kz.TIN["kho_kiem_ke_sang"][0]), (tin_gop.GIO_GOM["bep_kiem_ke_sang"], "Kho"))
 
 
-@ca("v1078: chỉ bước lập phiếu điều chỉnh chạy quyền hệ thống, xong hay hỏng đều trả lại người đếm; quản lý ghi sổ vẫn bằng quyền mình")
+@ca("v1080: chỉ bước lập phiếu điều chỉnh chạy quyền hệ thống, xong hay hỏng đều trả lại người đếm; quản lý ghi sổ vẫn bằng quyền mình")
 def _nang_quyen():
 	from vagabond import thu_tien as tt
 
@@ -178,7 +178,7 @@ def _nang_quyen():
 	la("quản lý bấm Ghi sổ", thu(False)[0], [("lập", "bep@vi-du.vn"), ("nộp", "bep@vi-du.vn")])
 
 
-@ca("v1078: phiếu máy chia nộp bằng quyền hệ thống, nút Ghi sổ của quản lý thì không")
+@ca("v1080: phiếu máy chia nộp bằng quyền hệ thống, nút Ghi sổ của quản lý thì không")
 def _duong_nop():
 	import sys
 	import types
@@ -198,7 +198,7 @@ def _duong_nop():
 		la("nộp đúng quyền, nối phiếu", (nhan, kq["name"], doc.trang_thai), ([tu_dong], "PKK-1", "Đã ghi sổ"))
 
 
-@ca("v1078: máy chỉ dùng tài khoản kế toán đã chọn; chỉ có mặc định công ty hay tài khoản tạm thì để phiếu chờ")
+@ca("v1080: máy chỉ dùng tài khoản kế toán đã chọn; chỉ có mặc định công ty hay tài khoản tạm thì để phiếu chờ")
 def _tai_khoan():
 	def thu(nguon, tk="632 - TV", loai="Cost of Goods Sold"):
 		db = NS(get_value=lambda dt, n, f: loai if dt == "Account" else "TV")
@@ -211,7 +211,7 @@ def _tai_khoan():
 		["632 - TV", "632 - TV", "chờ", "chờ", "chờ"])
 
 
-@ca("v1078: chốt phiếu thì lưu số đếm trước, ghi sổ ngay sau, không qua Chờ duyệt của ai")
+@ca("v1080: chốt phiếu thì lưu số đếm trước, ghi sổ ngay sau, không qua Chờ duyệt của ai")
 def _chot_la_vao_so():
 	p = _phieu()
 	kq, nk = _chot(p, _ghi_duoc)
@@ -220,7 +220,7 @@ def _chot_la_vao_so():
 	la("lưu một lần", p.da_luu, ["Chờ duyệt"])
 
 
-@ca("v1078: bấm lại sau khi đã vào sổ thì trả phiếu cũ, không ghi lần hai; phiếu đã huỷ thì báo mở lại")
+@ca("v1080: bấm lại sau khi đã vào sổ thì trả phiếu cũ, không ghi lần hai; phiếu đã huỷ thì báo mở lại")
 def _bam_lai():
 	kq, nk = _chot(_phieu(trang_thai="Đã ghi sổ", stock_reconciliation="PKK-0"), _ghi_duoc)
 	la("trả phiếu cũ", (kq["name"], kq["da_ghi"], nk), ("PKK-0", 1, []))
@@ -230,7 +230,7 @@ def _bam_lai():
 	la("chưa đếm món nào không ghi", (str(kq)[:4], nk), ("chặn", []))
 
 
-@ca("v1078: máy không ghi được (chưa có giá vốn) thì số đếm vẫn giữ, báo đúng lý do; lỗi hệ thống thì lùi giao dịch")
+@ca("v1080: máy không ghi được (chưa có giá vốn) thì số đếm vẫn giữ, báo đúng lý do; lỗi hệ thống thì lùi giao dịch")
 def _khong_ghi_duoc():
 	def thieu_gia(ten, tu_dong, nk):
 		_fr.message_log.append("lỗi")
@@ -246,7 +246,7 @@ def _khong_ghi_duoc():
 	la("lỗi hệ thống", (kq["da_ghi"], nk[:3]), (0, ["commit", "rollback", "log"]))
 
 
-@ca("v1078: số gõ gấp 10 lần hoặc dưới 1/10 tồn sổ thì hỏi lại một lần rồi vẫn cho chốt; đếm bằng 0 không hỏi")
+@ca("v1080: số gõ gấp 10 lần hoặc dưới 1/10 tồn sổ thì hỏi lại một lần rồi vẫn cho chốt; đếm bằng 0 không hỏi")
 def _hoi_lai():
 	def d(sl, ton, da_dem=1):
 		return Phieu(item_name="Món", dvt="Gram", da_dem=da_dem, so_luong=sl, ton_he_thong=ton)
@@ -260,7 +260,7 @@ def _hoi_lai():
 	la("xác nhận thì vào sổ", kq["da_ghi"], 1)
 
 
-@ca("v1078: phiếu Đếm hôm nay không nhắn, không giao ai duyệt; phiếu lập tay vẫn nhắn và giao như cũ")
+@ca("v1080: phiếu Đếm hôm nay không nhắn, không giao ai duyệt; phiếu lập tay vẫn nhắn và giao như cũ")
 def _khong_nhac_duyet():
 	def dem(p):
 		tin = []
@@ -279,7 +279,7 @@ def _khong_nhac_duyet():
 		la("lập tay vẫn giao", giao(_phieu(trang_thai="Chờ duyệt", ghi_chu="Cuối tháng")), ["ke-toan@vi-du.vn"])
 
 
-@ca("v1078: nhịp nền ghi nốt phiếu Đếm hôm nay của hôm nay và hôm qua, không đụng phiếu lập tay hay phiếu cũ hơn")
+@ca("v1080: nhịp nền ghi nốt phiếu Đếm hôm nay của hôm nay và hôm qua, không đụng phiếu lập tay hay phiếu cũ hơn")
 def _nhip_nen():
 	hoi, ghi, cot = [], [], []
 
@@ -298,9 +298,9 @@ def _nhip_nen():
 	la("có trong nhịp 15 phút", [f.__name__ for m, f in vtd.HANH_DONG if m == "dem_hom_nay"], ["lam_ghi_so_dem"])
 
 
-@ca("v1078 màn đếm chạy thật trong node: bấm Chốt phiếu")
+@ca("v1080 màn đếm chạy thật trong node: bấm Chốt phiếu")
 def _hanh_vi():
-	js = GOI / "khung" / "kiem_thu" / "hanh_vi" / "dem_ngay_vao_so_1078.js"
+	js = GOI / "khung" / "kiem_thu" / "hanh_vi" / "dem_ngay_vao_so_1080.js"
 	r = subprocess.run(["node", str(js)], capture_output=True, text=True, timeout=60, cwd=str(GOI.parent))
 	la(r.stdout + r.stderr, r.returncode, 0)
 	dung("đủ 6 ca", "PASS 6 ca" in r.stdout)

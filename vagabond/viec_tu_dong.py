@@ -775,7 +775,7 @@ def lam_duyet_kiem_ke(c, bay):
 
 
 def lam_ghi_so_dem(c, bay):
-	"""Mỗi lượt: phiếu Đếm hôm nay đã chốt mà chưa vào sổ thì ghi nốt (v1078)."""
+	"""Mỗi lượt: phiếu Đếm hôm nay đã chốt mà chưa vào sổ thì ghi nốt (v1080)."""
 	from vagabond import kiem_ke
 	kiem_ke.ghi_so_dem_con_lai()
 

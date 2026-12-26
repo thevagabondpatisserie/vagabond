@@ -6,7 +6,7 @@ thang. Hai rang buoc anh chot:
 1. Phieu kiem ke lap tay: nhan vien chi DEM va chot; dieu chinh ton kho qua
    quan ly duyet (trang thai "Cho duyet" -> quan ly ghi so). Phieu Dem hom nay
    cua bep thi KHONG qua duyet nua: chot la vao so luon (anh Viet 26/12/2026,
-   v1078, xem `chot_dem_hang_ngay`).
+   v1080, xem `chot_dem_hang_ngay`).
 2. May tu chia lich xoay vong, nhan vien mo app la thay hom nay dem gi, khong
    phai tu nghi - trong thang di het mot vong kho, hang dat tien dem day hon.
 
@@ -708,7 +708,7 @@ def soat_truoc_khi_chot(doc, method=None):
 	# do roi moi ghi so duoc.
 	if doc.trang_thai not in ("Đã chốt", "Đã ghi sổ"):
 		return
-	# v1078: phieu Dem hom nay vao so thang tu tay nguoi dem, ho dem mu nen
+	# v1080: phieu Dem hom nay vao so thang tu tay nguoi dem, ho dem mu nen
 	# khong co gi de khai. May KHONG bia ly do: o ly do de trong.
 	if getattr(getattr(doc, "flags", None), "tu_ghi_so", None):
 		return
@@ -893,7 +893,7 @@ def _nop_dieu_chinh(sr, tu_dong):
 		sr.submit()
 
 
-# ------------------------------------ dem hom nay: chot la vao so (v1078)
+# ------------------------------------ dem hom nay: chot la vao so (v1080)
 #
 # Anh Viet 26/12/2026: phieu kiem ke hang ngay khong cho ke toan duyet nua.
 # Duong ghi so DUNG CHUNG `_ghi_so` voi man Ghi so: cung moc bep chot, cung

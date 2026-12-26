@@ -1,6 +1,6 @@
-/* v1078: phiếu Đếm hôm nay, bấm Chốt phiếu là vào sổ luôn (anh Việt 26/12/2026).
+/* v1080: phiếu Đếm hôm nay, bấm Chốt phiếu là vào sổ luôn (anh Việt 26/12/2026).
  * Nạp THẬT 06-nhap-kho-kiem-ke.js; máy chủ giả chỉ trả dữ liệu và ghi lời gọi.
- * Chạy: node vagabond/khung/kiem_thu/hanh_vi/dem_ngay_vao_so_1078.js */
+ * Chạy: node vagabond/khung/kiem_thu/hanh_vi/dem_ngay_vao_so_1080.js */
 'use strict';
 var fs = require('fs'), path = require('path'), vm = require('vm');
 var dg = require('./dom_gia.js');

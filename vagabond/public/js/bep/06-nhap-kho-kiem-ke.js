@@ -1374,7 +1374,7 @@ function kkWhOwner(wh) { return KKWLOCK[wh] || null; }
 function kkCanEditWh(wh) {
   var l = kkWhOwner(wh);
   if (!l) return true;
-  /* v1078: cùng luật máy chủ kiem_ke.duoc_dem_kho, cộng danh sách cũ ở trên. */
+  /* v1080: cùng luật máy chủ kiem_ke.duoc_dem_kho, cộng danh sách cũ ở trên. */
   return l.indexOf(S.user) >= 0 || kkCanPost() || shortDep(S.me.bo_phan) === 'Kho' || (S.me.khoGiu || []).indexOf(wh) >= 0;
 }
 function kkLockNote(wh) {
@@ -1742,7 +1742,7 @@ async function scrKkDoc(name) {
   catch (e) { toast(errMsg(e)); return back(); }
   kk.doc = doc; kk.q = ''; kk.tab = 'da'; kk.dirty = 0; kk.savedAt = '';
   kk.mu = doc.dem_mu ? 1 : 0;
-  kk.tuGhi = doc.tu_ghi_so ? 1 : 0; /* v1078: Dem hom nay chot la vao so luon */
+  kk.tuGhi = doc.tu_ghi_so ? 1 : 0; /* v1080: Dem hom nay chot la vao so luon */
   kk.lyDo = doc.ly_do_lech || [];
   kk.rows = (doc.items || []).map(function (r) {
     return {
@@ -2185,7 +2185,7 @@ async function kkSave(loud) {
   }
 }
 
-/* v1078: anh Viet 26/12/2026, phieu Dem hom nay chot la vao so kho luon,
+/* v1080: anh Viet 26/12/2026, phieu Dem hom nay chot la vao so kho luon,
    khong cho ke toan duyet. So go lech gap 10 lan ton so thi may hoi lai mot
    cau (thuong la go kg thanh gram), khong chan. */
 async function kkFinishNgay() {

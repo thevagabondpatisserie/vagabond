@@ -422,8 +422,8 @@ function ccBienNhan(r, viec) {
 /* ---------- v1022 Bấm lệch thì hỏi một câu, không để mất công (cham_hoi.py). Anh Việt chọn cả 4 màn 24/12/2026 ---------- */
 var ccMoLuc = 0;
 /* v1057: mở từ thông báo Ra ca (/cham-cong?ca=<mã>): hỏi ngay câu Về bây giờ hay còn làm tiếp của đúng ca đó. */
-function ccCaTuDiaChi(tim, duong) {
-  if (vgbBoBep(duong).replace(/\/+$/, '') !== '/cham-cong') return '';
+function ccCaTuDiaChi(tim, duong, man) {
+  if (vgbBoBep(duong).replace(/\/+$/, '') !== (man || '/cham-cong')) return '';
   var ma = '';
   try { ma = new URLSearchParams(String(tim || '')).get('ca') || ''; } catch (e) { }
   return /^[A-Za-z0-9-]{3,40}$/.test(ma) ? ma : '';

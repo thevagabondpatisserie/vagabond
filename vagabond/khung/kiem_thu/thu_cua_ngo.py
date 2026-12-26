@@ -680,6 +680,7 @@ CUA_NGO = {
 	# v619: chuông thông báo trong app.
 	"chuong.py": ["da_xem", "dem", "thong_bao"],
 	"chuong_chat.py": ["cua_toi", "dat"],
+	"bao_cham_cong.py": ["cua_toi", "dat"],
 	"nhac_mon_san.py": ["bang", "danh_dau"],
 	"cong_ty_khach.py": ["bo", "luu"],
 	# Gan Assignee that, them 21/08/2026. Chi mot duong DOC, va no chi doc
@@ -917,7 +918,7 @@ CUA_NGO = {
 		"tk_goi_y", "nho_tk",
 		# v628: nut "Dem hom nay" cua bep (10 mon may chia moi sang).
 		"ds_dem_hom_nay", "mo_phieu_hom_nay",
-		# v1078: chot phieu Dem hom nay la vao so luon, khong cho duyet.
+		# v1080: chot phieu Dem hom nay la vao so luon, khong cho duyet.
 		"chot_dem_hang_ngay",
 	],
 	# v547: goi y gia von cho man Ghi so kiem ke. `dien_gia` la HOOK, nam NGOAI.

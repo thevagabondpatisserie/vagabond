@@ -310,7 +310,11 @@
   quyền để hệ thống tự tắt. Hai kênh này là hai kênh bán mạnh nhất nên làm phần sàn thì làm cho cả hai.
 - Số chỉ để nhắc, không chặn bán hàng, ghi sổ hay hoá đơn (QT-35). Một nguồn: `nhac_mon_san.py`; ca chốt `thu_nhac_mon_san_1074`.
 
-## Phiếu kiểm kê hàng ngày vào sổ ngay, không chờ kế toán duyệt (anh Việt chốt 26/12/2026, v1078)
+## Thông báo nhân viên vào ca, ra ca (anh Việt yêu cầu 26/12/2026, v1079)
+- Mỗi lượt Vào ca, Ra ca báo lên điện thoại giám đốc và quản lý của nhân viên đó, có tên nhân viên, bộ phận, ca, điểm chấm công.
+- Quản lý chỉ nhận người trong phạm vi mình xem được ở Bảng chấm công. Một nguồn: `bao_cham_cong.nguoi_quan_ly`; ca chốt `thu_bao_cham_cong_1079`.
+
+## Phiếu kiểm kê hàng ngày vào sổ ngay, không chờ kế toán duyệt (anh Việt chốt 26/12/2026, v1080)
 - Phiếu Đếm hôm nay (máy chia sẵn 10 món mỗi sáng cho kho nguyên liệu Pastry, Baker, Lab và Kho tổng 307): bấm Chốt phiếu là vào sổ kho và sổ cái luôn.
   Đây là chính sách tự động anh đã duyệt theo cổng kế toán H10.5. Một nguồn: `kiem_ke.tu_ghi_so_duoc`, đường ghi sổ `kiem_ke._ghi_so`.
 - Kho tổng 307 chỉ bộ phận Kho, người được gắn giữ kho đó, hoặc quản lý kho đếm được (`kiem_ke.duoc_dem_kho`).
@@ -318,4 +322,4 @@
 - Giá vốn theo sổ kho tại lúc chốt, tài khoản chênh lệch theo lần trước kế toán chọn. Kế toán chưa chọn lần nào thì phiếu chờ. Máy không bịa lý do lệch, để trống.
 - Số gõ gấp 10 lần hoặc dưới 1/10 tồn sổ thì hỏi lại người đếm một lần, không chặn, không cho thấy tồn sổ.
 - Không ghi được (chưa có giá vốn, sổ kho khoá) thì giữ số đếm, để Chờ duyệt kèm lý do cho kế toán.
-- Phiếu kiểm kê lập tay (cả kho, cuối tháng, tồn đầu kỳ) vẫn do người có quyền ghi sổ. Ca chốt: `thu_dem_ngay_vao_so_1078` (khung và bench).
+- Phiếu kiểm kê lập tay (cả kho, cuối tháng, tồn đầu kỳ) vẫn do người có quyền ghi sổ. Ca chốt: `thu_dem_ngay_vao_so_1080` (khung và bench).
