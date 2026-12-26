@@ -220,7 +220,7 @@ class LoiTrung(Exception):
 
 class Kho:
 	"""Kho giả trong bộ nhớ cho ba doctype của Chat tư vấn khách. Đủ phép lọc bằng, in,
-	not in, !=, >= mà mã nghiệp vụ dùng."""
+	not in, !=, >=, like đầu chuỗi mà mã nghiệp vụ dùng."""
 
 	def __init__(self, cd=None):
 		self.bang = {"Vagabond Hoi Thoai": {}, "Vagabond Tin Nhan": {}, "Vagabond Don Hop Thu": {}}
@@ -244,6 +244,8 @@ class Kho:
 				if op == "!=" and x == gt:
 					return False
 				if op == ">=" and not (x is not None and x >= gt):
+					return False
+				if op == "like" and not str(x or "").startswith(gt.rstrip("%")):
 					return False
 				if op == "<" and not (x is not None and x < gt):
 					return False

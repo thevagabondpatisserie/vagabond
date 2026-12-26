@@ -24,6 +24,7 @@ Chưa làm ở chặng này (ghi trong PR): trừ điểm Club và link thanh to
 đơn chat tư vấn. Hai việc đó đụng sổ điểm và cách khớp tiền thẻ, cần Kế toán duyệt.
 """
 
+import datetime
 import json
 
 import frappe
@@ -1509,9 +1510,10 @@ def link_tra(d, p):
 
 
 @frappe.whitelist(methods=["POST"])
-def gui_xac_nhan(ma=None, khoa_gui=None, ht=None):
+def gui_xac_nhan(ma=None, khoa_gui=None, ht=None, da_xn=None):
 	"""v1082 (anh Việt 26/12/2026): Sales gửi (lại) tin Xác nhận đơn, dùng đúng chữ của tin tự động ở Cài đặt
-	trợ lý. Dùng cho đơn lên trước khi bật tin tự động, tin chưa tới khách, hoặc đơn vừa sửa."""
+	trợ lý. Dùng cho đơn lên trước khi bật tin tự động, tin chưa tới khách, hoặc đơn vừa sửa.
+	da_xn: giờ đã gửi mà màn của Sales đang thấy. Khách vừa nhận tin sau lúc đó thì không gửi thêm."""
 	hop_thu._kiem()
 	d = frappe.get_doc(DT, ma)
 	if d.trang_thai != "Đã lên đơn" or not d.ma_don:
@@ -1529,13 +1531,48 @@ def gui_xac_nhan(ma=None, khoa_gui=None, ht=None):
 	ht = gop_kenh.ht_gui(d, ht)
 	p = json.loads(d.du_lieu or "{}")
 	link = tin_tu_dong.link_kem(d.name)
-	kq = hop_thu.gui_trong_khoa(ht, tin_tu_dong.chu_xac_nhan(d, p, ht, link), "Sales", frappe.session.user,
-		str(khoa_gui or ("xn:%s:%s" % (d.name, frappe.generate_hash(length=8))))[:60])
+	dau, khoa = dau_tin_tay(d.name), str(khoa_gui or frappe.generate_hash(length=8))
+	khoa = (khoa if khoa.startswith(dau) else dau + khoa)[:60]
+	x = giu_luot_xac_nhan(d.name)
+	if x.get("tam") or da_huy(x):
+		frappe.throw("Đơn %s vừa đổi. Mở lại khung chat rồi xem lại đơn." % d.ma_don, title="Đơn vừa đổi")
+	if da_xn is not None and x.get("xac_nhan_luc") and str(x.xac_nhan_luc) != str(da_xn):
+		frappe.db.commit()
+		return {"ok": 1, "lap": 1, "link": ""}
+	if _tin_khac_dang_gui(d.name, khoa, x.get("xac_nhan_luc")):
+		frappe.throw("Tin xác nhận đang gửi. Chờ một phút rồi xem lại khung chat.", title="Đang gửi")
+	kq = hop_thu.gui_trong_khoa(ht, tin_tu_dong.chu_xac_nhan(d, p, ht, link), "Sales", frappe.session.user, khoa)
 	if not kq["ok"]:
 		frappe.throw(kq["loi"] or "Kênh chưa nhận tin.", title="Chưa gửi được xác nhận")
 	ghi_da_xac_nhan(d.name, ht, link)
 	frappe.db.commit()
 	return {"ok": 1, "link": link}
+
+
+def dau_tin_tay(ten_don):
+	"""Đầu khoá gửi của mọi tin Xác nhận đơn do Sales bấm, để tin tự gửi nhận ra."""
+	return "xn:%s:" % ten_don
+
+
+def giu_luot_xac_nhan(ten_don):
+	"""Khoá DÒNG ĐƠN rồi đọc trạng thái mới nhất. Tin tự gửi và nút Gửi xác nhận đều qua đây trước khi gửi, nên
+	khách không nhận hai tin dù hàng đợi chậm hay tin đi ở hai kênh đã gộp (Codex #1062). Khoá nhả khi
+	gui_trong_khoa ghi dòng Đang gửi. Commit trước để lượt đọc sau khoá không dùng ảnh chụp cũ của giao dịch."""
+	frappe.db.commit()
+	return frappe.db.get_value(DT, ten_don, ["huy_luc", "phieu_dat", "tam", "xac_nhan_luc"], as_dict=True, for_update=True) or frappe._dict()
+
+
+def _tin_khac_dang_gui(ten_don, khoa, da_bao):
+	"""Tin Xác nhận đơn khác của đơn này vừa đi trong hai phút: đang gửi, hoặc đã tới mà chưa kịp ghi giờ."""
+	loc = {"trang_thai": ["in", ["Đang gửi"] + ([] if da_bao else ["Đã gửi"])], "luc": [">=", now_datetime() - datetime.timedelta(minutes=2)]}
+	khac = frappe.get_all(hop_thu.DT_TIN, filters=dict(loc, khoa_gui=["like", dau_tin_tay(ten_don) + "%"]), pluck="khoa_gui")
+	return any(k != khoa for k in khac) or bool(frappe.db.exists(hop_thu.DT_TIN, dict(loc, khoa_gui="td:xn:%s" % ten_don)))
+
+
+def da_gui_tay(ten_don, x):
+	"""Khách đã nhận, hoặc đang nhận, tin Xác nhận đơn: việc nền tới lượt thì thôi. Chưa rõ cũng tính là đã gửi."""
+	return bool(x.get("xac_nhan_luc")) or bool(frappe.db.exists(hop_thu.DT_TIN,
+		{"khoa_gui": ["like", dau_tin_tay(ten_don) + "%"], "trang_thai": ["in", ["Đang gửi", "Đã gửi", "Chưa rõ"]]}))
 
 
 def ghi_da_xac_nhan(ten_don, ht, link):

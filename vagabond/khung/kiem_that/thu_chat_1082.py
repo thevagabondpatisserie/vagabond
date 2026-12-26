@@ -112,6 +112,10 @@ def _():
 		k = {x: xep[0][1][x] for x in ("ma", "ht", "gia_tri", "khoa", "don")}
 		la("tin xác nhận gửi", khong_nem("gửi tin", lambda: TD.gui_su_kien(**k)), "gui")
 		yc = frappe.db.get_value("Vagabond Yeu Cau TT", {"ma_don": ma_don}, ["name", "ma_bam", "creation"], as_dict=True)
+		luc = str(frappe.db.get_value(D.DT, d, "xac_nhan_luc"))
+		la("đã báo rồi: việc nền khoá khác và màn cũ của Sales đều không gửi thêm", (TD.gui_su_kien(**dict(k, khoa="td:xn2:" + d)),
+			D.gui_xac_nhan(d, "a", da_xn="").get("lap"), len(gui)), ("da_co", 1, 1))
+		la("dấu tin tay đọc đúng trên bảng thật", (D.da_gui_tay(d, {}), D._tin_khac_dang_gui(d, "", luc)), (False, False))
 		dung("tin mang link ngắn của đúng đơn", len(gui) == 1 and "/thanh-toan-don/%s" % yc.ma_bam in gui[0] and yc.ma_bam.startswith(ma_don + "-"))
 		x = frappe.db.get_value(D.DT, d, ["xac_nhan_luc", "link_tt"], as_dict=True)
 		la("ghi giờ gửi, giữ link, khách quen quay lại giai đoạn Thanh toán",

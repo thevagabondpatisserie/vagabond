@@ -175,7 +175,7 @@ def chu_xac_nhan(d, p, ht, link):
 
 def gui_su_kien(ma, ht, gia_tri, khoa, don=None):
 	"""Việc nền: gửi tin `ma` cho hội thoại `ht`. Trả một chữ ngắn cho ca kiểm:
-	tat, khong_ht, da_co, chan, gui, loi."""
+	tat, khong_ht, nhom, huy, da_co, chan, gui, loi."""
 	c = hop_thu.cd()
 	k = cai(c)
 	if ma not in T.MA or not k["tin"][ma]["bat"]:
@@ -196,6 +196,13 @@ def gui_su_kien(ma, ht, gia_tri, khoa, don=None):
 		# Dựng TRƯỚC khi khoá hội thoại: lượt hỏi mã có thể mất vài giây, không giữ khung chat chờ.
 		link = link_kem(don)
 		gia_tri = dict(gia_tri or {}, **{T.O_LINK_TT: link})
+	if don:
+		# Hàng đợi chậm thì Sales có thể đã bấm Gửi xác nhận: khoá dòng đơn, đọc lại, đã gửi hay đang gửi thì thôi.
+		x = hop_thu_don.giu_luot_xac_nhan(don)
+		if hop_thu_don.da_huy(x):
+			return "huy"
+		if hop_thu_don.da_gui_tay(don, x):
+			return "da_co"
 	# Khoá hội thoại rồi mới đọc khoá gửi: hai lượt việc nền cùng lúc thì lượt sau thấy dòng của lượt trước.
 	frappe.db.sql("select name from `tab%s` where name = %%s for update" % hop_thu.DT_HT, ht)
 	if frappe.db.exists(hop_thu.DT_TIN, {"hoi_thoai": ht, "khoa_gui": khoa}):

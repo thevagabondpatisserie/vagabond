@@ -142,7 +142,7 @@ def _gui_xn():
 	with _San() as s, um.patch.object(s.hd, "_xn_dang", lambda x: 0):
 		s.kho.bang["Vagabond Hoi Thoai"]["HT-1"]["giai_doan"] = "Đã nhận"
 		r = s.hd.gui_xac_nhan("DHT-1", "xn:1")
-		dung("tin có link", "thanh-toan-don/90001-k7m2xq9p" in s.gui[0][1] and s.gui[0][2] == "xn:1")
+		dung("tin có link", "thanh-toan-don/90001-k7m2xq9p" in s.gui[0][1] and s.gui[0][2] == "xn:DHT-1:xn:1")
 		la("ghi", (r["ok"], s.d["xac_nhan_luc"], s.d["link_tt"][-8:], s.kho.bang["Vagabond Hoi Thoai"]["HT-1"]["giai_doan"]), (1, BAY_GIO, "k7m2xq9p", "Thanh toán"))
 	with _San(gui_ok=False) as s, um.patch.object(s.hd, "_xn_dang", lambda x: 0):
 		nem("gửi hỏng", lambda: s.hd.gui_xac_nhan("DHT-1", "xn:1"))
@@ -312,6 +312,56 @@ def _sua_tam():
 			sd.xem_sua("DHT-1", {})
 			nem("cập nhật bị chặn", lambda: sd.cap_nhat_don("DHT-1", {}))
 		la("tam=%s: cả hai nơi" % tam, hoi, [tam, tam])
+
+
+def _tin(s, khoa, tt, phut=0):
+	import datetime
+
+	s.kho.bang["Vagabond Tin Nhan"][khoa] = {"name": khoa, "hoi_thoai": "HT-KHAC", "khoa_gui": khoa, "trang_thai": tt, "luc": BAY_GIO - datetime.timedelta(minutes=phut)}
+
+
+@ca("v1082 Codex #1062: hàng đợi chậm, Sales đã bấm Gửi xác nhận thì tin tự gửi tới lượt phải thôi; khách nhận đúng một tin")
+def _mot_tin():
+	import datetime
+
+	cu = dict(chot_luc=BAY_GIO - datetime.timedelta(minutes=3), gui_luc=BAY_GIO - datetime.timedelta(minutes=3))
+	nen_gui = lambda: td.gui_su_kien("xac_nhan", "HT-1", {}, "td:xn:DHT-1", don="DHT-1")  # noqa: E731
+	with _San(**cu) as s, um.patch.object(s.hd, "_xn_dang", lambda x: 0):
+		la("Sales gửi tay ở phút thứ ba", s.hd.gui_xac_nhan("DHT-1", "a", da_xn="")["ok"], 1)
+		la("việc nền tới sau", (nen_gui(), len(s.gui)), ("da_co", 1))
+	for tt, mong in (("Đang gửi", "da_co"), ("Đã gửi", "da_co"), ("Chưa rõ", "da_co"), ("Lỗi", "gui")):
+		with _San(**cu) as s, um.patch.object(s.hd, "_xn_dang", lambda x: 0):
+			_tin(s, "xn:DHT-1:a", tt)
+			la("tin tay đang ở " + tt, (nen_gui(), len(s.gui)), (mong, int(mong == "gui")))
+	with _San(**cu) as s, um.patch.object(s.hd, "_xn_dang", lambda x: 0):
+		_tin(s, "xn:DHT-19:a", "Đã gửi")
+		la("tin của đơn khác không tính", nen_gui(), "gui")
+	for ten, gui in (("việc nền", nen_gui), ("Sales", lambda: s.hd.gui_xac_nhan("DHT-1", "a", da_xn=""))):
+		with _San(**cu) as s, um.patch.object(s.hd, "_xn_dang", lambda x: 0), um.patch.object(td, "link_kem", lambda ma: s.d.update(huy_luc=BAY_GIO) or "x"):
+			if ten == "Sales":
+				nem("đơn huỷ trong lúc xin link: Sales", gui)
+			else:
+				la("đơn huỷ trong lúc xin link: việc nền", gui(), "huy")
+			la("không gửi: " + ten, s.gui, [])
+
+
+@ca("v1082 Codex #1062: chiều ngược lại, tin tự gửi hay Sales khác vừa gửi mà màn còn cũ thì bấm Gửi xác nhận không ra tin thứ hai; màn đã thấy giờ gửi thì gửi lại được")
+def _mot_tin_nguoc():
+	import datetime
+
+	cu = dict(chot_luc=BAY_GIO - datetime.timedelta(minutes=3), gui_luc=BAY_GIO - datetime.timedelta(minutes=3))
+	with _San(xac_nhan_luc=BAY_GIO, **cu) as s, um.patch.object(s.hd, "_xn_dang", lambda x: 0):
+		la("màn cũ", (s.hd.gui_xac_nhan("DHT-1", "a", da_xn="").get("lap"), s.gui), (1, []))
+		la("màn đã thấy: gửi lại", (s.hd.gui_xac_nhan("DHT-1", "a", da_xn=str(BAY_GIO)).get("lap"), len(s.gui)), (None, 1))
+	for khoa, tt, phut, chan in (("td:xn:DHT-1", "Đang gửi", 0, 1), ("td:xn:DHT-1", "Đã gửi", 0, 1), ("xn:DHT-1:b", "Đang gửi", 1, 1),
+			("xn:DHT-1:a", "Đang gửi", 0, 0), ("td:xn:DHT-1", "Lỗi", 0, 0), ("td:xn:DHT-1", "Đang gửi", 5, 0), ("xn:DHT-12:b", "Đang gửi", 0, 0)):
+		with _San(**cu) as s, um.patch.object(s.hd, "_xn_dang", lambda x: 0):
+			_tin(s, khoa, tt, phut)
+			if chan:
+				nem("%s %s" % (khoa, tt), lambda: s.hd.gui_xac_nhan("DHT-1", "a", da_xn=""))
+			else:
+				s.hd.gui_xac_nhan("DHT-1", "a", da_xn="")
+			la("%s %s: số tin" % (khoa, tt), len(s.gui), 0 if chan else 1)
 
 
 @ca("v1082 Codex #1062: phiếu đặt ERP đã huỷ hay đóng ở nơi khác thì Xác nhận đơn, Gửi xác nhận và tin tự gửi đều dừng, khách không nhận gì")

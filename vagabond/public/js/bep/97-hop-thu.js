@@ -2296,8 +2296,8 @@ async function htkGuiXacNhan(x, xong) {
     'Khách nhận tin có món, giờ nhận, địa chỉ, tổng tiền ' + money(x.tong) + ' đ' + (qr ? ' và link thanh toán.' : '.'), 'Gửi xác nhận'))) return;
   busy(true);
   try {
-    var r = await api(HTK_D + 'gui_xac_nhan', { ma: x.name, khoa_gui: 'xn:' + x.name + ':' + (x.hkXn || (x.hkXn = htkKhoa())), ht: (HTK_MO || {}).ht || '' });
-    toast(r.link ? 'Đã gửi xác nhận kèm link thanh toán.' : 'Đã gửi xác nhận đơn cho khách.', 4000);
+    var r = await api(HTK_D + 'gui_xac_nhan', { ma: x.name, khoa_gui: 'xn:' + x.name + ':' + (x.hkXn || (x.hkXn = htkKhoa())), ht: (HTK_MO || {}).ht || '', da_xn: x.xac_nhan_luc || '' });
+    toast(r.lap ? 'Khách vừa nhận tin xác nhận rồi, không gửi thêm.' : r.link ? 'Đã gửi xác nhận kèm link thanh toán.' : 'Đã gửi xác nhận đơn cho khách.', 4000);
     if (xong) xong();
   } catch (e) { toast(htkLoi(e), 5000); }
   busy(false);
