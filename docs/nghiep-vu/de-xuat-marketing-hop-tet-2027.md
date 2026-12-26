@@ -82,7 +82,7 @@ Chỉ đăng khi còn suất khăn; hết suất thì bỏ bài này.
 >
 > Người Hoa có một tên gọi rất đẹp cho quả dứa: "phượng lê", vì chùm lá trên đỉnh quả trông giống đuôi chim phượng. Khi đọc theo tiếng Mân Nam ở Đài Loan thì "phượng lê" nghe gần như "vượng lai" - tức thịnh vượng kéo đến. Nhờ sự trùng âm ấy mà "phượng lê tô", chiếc bánh vuông vỏ bơ nhân dứa của người Đài Loan, trở thành món quà quen thuộc mỗi dịp đầu năm.
 >
-> Dứa trong hộp bánh Tết "Eau de Mùi" là dứa mật trồng ở vùng đồi Lê Dương, Lâm Đồng, có vị ngọt thanh và không chua gắt. Ăn nhiều dứa tươi thường bị rát lưỡi vì trong quả có bromelain (một loại enzyme). Dứa được nấu chậm nhiều giờ thì enzyme này thôi hoạt động, còn nước trong quả bay dần khiến đường cô lại thành màu vàng óng. Phần nhân sau khi nấu vẫn còn nguyên sợi dứa, nên khi cắn vào vẫn thấy rõ thớ của quả.
+> Dứa trong hộp bánh Tết "Eau de Mùi" là dứa mật Lê Dương, có vị ngọt thanh và không chua gắt. Ăn nhiều dứa tươi thường bị rát lưỡi vì trong quả có bromelain (một loại enzyme). Dứa được nấu chậm nhiều giờ thì enzyme này thôi hoạt động, còn nước trong quả bay dần khiến đường cô lại thành màu vàng óng. Phần nhân sau khi nấu vẫn còn nguyên sợi dứa, nên khi cắn vào vẫn thấy rõ thớ của quả.
 >
 > Mỗi hộp có hai chiếc bánh Dứa Truyền Thống, đi cùng hai vị trái cây khác là Xoài Me và Mãng Cầu Dâu Dẻo.
 >
@@ -112,7 +112,7 @@ Chỉ đăng khi còn suất khăn; hết suất thì bỏ bài này.
 >
 > Trứng muối dùng trong bánh là trứng vịt vì lòng đỏ to và béo hơn trứng gà. Trong nhiều tuần ngâm nước muối, muối rút dần nước ra khỏi lòng đỏ khiến chất béo tách ra. Nhờ vậy mà khi gặp nhiệt, lòng đỏ trở nên mịn như cát và rịn dầu.
 >
-> Bánh HOA CÚC ĐỎ có phần nhân dứa mật Lâm Đồng nấu chậm bọc lấy lòng đỏ trứng muối. Vị mặn của trứng làm vị ngọt của dứa rõ hơn, chất béo làm dịu vị chua, còn dứa thì giúp phần trứng bớt ngậy. Bánh nặng 40g và mang dáng một đoá cúc đỏ, mỗi hộp "Eau de Mùi" có một chiếc.
+> Bánh HOA CÚC ĐỎ có phần nhân dứa mật Lê Dương nấu chậm bọc lấy lòng đỏ trứng muối. Vị mặn của trứng làm vị ngọt của dứa rõ hơn, chất béo làm dịu vị chua, còn dứa thì giúp phần trứng bớt ngậy. Bánh nặng 40g và mang dáng một đoá cúc đỏ, mỗi hộp "Eau de Mùi" có một chiếc.
 >
 > 📦 Hộp 9 bánh "Eau de Mùi": 820.000đ (đã gồm VAT, chưa gồm phí giao).\
 > 📅 Nhận bánh vào thứ Hai, thứ Tư và thứ Sáu đến hết 01/02/2027. Kính mời quý khách đặt bánh trên website của tiệm.
