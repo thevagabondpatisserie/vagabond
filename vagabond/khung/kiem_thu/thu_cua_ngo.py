@@ -1029,7 +1029,7 @@ CUA_NGO = {
 	"pancake_tin.py": ["thu_ket_noi"],
 	# v964: Đã báo bếp, cùng nhóm người với màn Quản lý đơn hàng đặt trước (so_don._kiem_quyen); chỉ chốt dấu YCSX.
 	"don_ve_erp.py": ["da_bao_bep"],
-	"hop_thu_khach.py": ["bo_du_thao", "bo_noi_khach", "cai_dat", "dang_ky_trang", "danh_sach", "dem", "doi_giai_doan", "doi_sales", "ds_sales", "ghi_chu", "giai_doan", "gui", "gui_mon", "hua_nhan_lai", "luu_cai_dat", "luu_ket_noi", "luu_tru", "meta", "mo", "noi_khach", "thong_tin", "tim_khach"],
+	"hop_thu_khach.py": ["bo_du_thao", "bo_noi_khach", "cai_dat", "dang_ky_trang", "danh_sach", "dem", "doi_giai_doan", "doi_sales", "ds_khong_phai_khach", "ds_sales", "ghi_chu", "giai_doan", "gui", "gui_mon", "hua_nhan_lai", "khong_phai_khach", "luu_cai_dat", "luu_ket_noi", "luu_tru", "meta", "mo", "noi_khach", "thong_tin", "tim_khach"],
 	# v780 Sửa đơn đã lên (anh Việt chọn 1A, 10/12/2026).
 	"sua_don.py": ["cap_nhat_don", "mo_sua_don", "xem_sua"],
 	"hop_thu_don.py": ["bo_dia_chi", "dien_tu_chat", "gui_qr", "len_don", "luu_dia_chi", "luu_nhap", "mo_tao_don", "mon_de_gui", "so_dia_chi", "tim_mon", "tra_phi", "xem_tong"],

@@ -3022,13 +3022,48 @@ Tin khách nhắn Facebook, Instagram, TikTok, Zalo OA, WhatsApp về chung mộ
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Không nhắn được lúc này | Khách nhắn quá 24 giờ (TikTok 48 giờ, Zalo 7 ngày). Chờ khách nhắn lại hoặc gọi điện |
+| Không nhắn được lúc này | Khách nhắn quá 24 giờ (TikTok 48 giờ, Zalo OA 7, Zalo cá nhân 30 ngày). Chờ khách nhắn hoặc gọi |
 | Câu có số tài khoản ngân hàng | Bấm [[Gửi QR]] để gửi mã thanh toán của đơn |
-| Chưa bật nhận tin trên kênh này | Quản lý Sales bật kênh ở Cài đặt Chat tư vấn khách |
+| Chưa bật nhận tin trên kênh này | Quản lý Sales bật ở Cài đặt trợ lý |
 
 **Lưu ý**
 - Không gõ số tài khoản vào tin: hệ thống chặn để giữ an toàn cho trang Facebook.
 - Tin cũ trước lúc bật kênh xem ở Pancake.
+
+## Chat tư vấn khách: tin nhắn Zalo cá nhân của tiệm
+Từ khoá: Zalo cá nhân, Zalo tiệm, Zalo riêng, nhóm Zalo, không phải khách, Pancake, người nhà, nhà cung cấp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách, một hội thoại Zalo cá nhân | [[Gửi]], [[Việc khác]], [[Không phải khách]] |
+
+Khách nhắn số Zalo cá nhân của tiệm thì tin vào chung Chat tư vấn khách. Biểu tượng Zalo có hình người ở góc là Zalo cá nhân, không có là Zalo OA.
+
+**Các bước**
+1. Mở hội thoại, trả lời như các kênh khác. Khách nhận tin từ số Zalo của tiệm.
+2. Người nhắn không phải khách (người nhà, nhà cung cấp): bấm [[Việc khác]], [[Không phải khách]]. Hội thoại ẩn đi, tin sau của người đó không vào app nữa.
+3. Bấm nhầm: mở Cài đặt trợ lý trả lời khách, mục Kết nối kênh, bấm [[Xem người không phải khách]], chọn tên để nhận lại. Người đó nhắn tiếp thì tin vào app, kèm các tin vừa lỡ.
+4. Khách nhắn Zalo riêng của Sales: mời khách nhắn qua số Zalo của tiệm để không sót tin.
+
+**Lưu ý**
+- Nhóm chat không vào app, kể cả nhóm với khách công ty: trả lời trên Zalo như cũ.
+- Nhân viên đang làm có số điện thoại trong hồ sơ, đã kết bạn Zalo với tiệm thì tin không vào app. Còn lọt thì bấm [[Không phải khách]].
+- Chỉ nhận tin từ lúc bật. Gửi món qua Zalo cá nhân là tin chữ kèm link đặt trên web.
+- Thả cảm xúc và dòng Zalo nhắc sinh nhật không tính là khách nhắn.
+
+## Chat tư vấn khách: bật kênh Zalo cá nhân của tiệm
+Từ khoá: Zalo cá nhân, kết nối kênh, Pancake, mã trang, Tạo Token, pzl
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản trị hệ thống | Cài đặt trợ lý trả lời khách, mục Kết nối kênh | [[Lưu kết nối]], [[Thử kết nối Pancake]] |
+
+Tin Zalo cá nhân đi qua Pancake. Chỉ nối số Zalo của tiệm.
+
+**Các bước**
+1. Trên Pancake, mở trang Zalo của tiệm, Cài đặt, Công cụ, ô Public API access token, bấm Tạo Token rồi Sao chép.
+2. Ở mục Kết nối kênh, phần Zalo cá nhân: dán Mã trang (chữ pzl_ và dãy số trên địa chỉ trang Pancake) và Mã truy cập trang.
+3. Bật Nhận và Trả lời ở dòng Zalo cá nhân, bấm [[Lưu kết nối]], rồi [[Thử kết nối Pancake]].
 
 ## Chat tư vấn khách: tên, ảnh, giới tính, ngày sinh của khách
 Từ khoá: tên khách, Khách Facebook, ảnh đại diện, giới tính, ngày sinh, thông tin khách, Pancake, TikTok, Instagram
@@ -3153,7 +3188,7 @@ Từ khoá: khách chờ tiếp theo, chờ lâu nhất, sót khách, chưa tr�
 2. Trên máy tính gõ dấu / ở đầu ô nhập tin là hiện câu mẫu. Gõ tiếp vài chữ để lọc, phím mũi tên để chọn, Enter để chèn, đọc lại rồi Enter để gửi. Bấm Esc để tắt bảng câu mẫu. Điện thoại dùng nút [[Câu mẫu]].
 
 **Lưu ý**
-- Khách chưa được trả lời mà còn giờ nhắn (Zalo 7 ngày, TikTok 48 giờ) luôn nằm trong danh sách, kể cả khi đang chọn Hôm nay.
+- Khách chưa được trả lời mà còn giờ nhắn (Zalo OA 7 ngày, TikTok 48 giờ, Zalo cá nhân 30 ngày) luôn nằm trong danh sách, kể cả khi đang chọn Hôm nay.
 - Nút Khách chờ tiếp theo chỉ tính kênh đã bật gửi trong hệ thống. Kênh còn trả lời trên Pancake thì xem ở chip Chưa trả lời.
 - Nút gửi bị mờ: kênh chưa bật gửi hoặc đã hết giờ nhắn, dòng chữ phía trên nói rõ lý do. Vẫn lên đơn được.
 - Số đỏ cạnh giờ là số tin mới. Đổi giai đoạn, loại chat ở đầu khung chat.

@@ -284,3 +284,7 @@
 - Tên miền supplier chỉ gọi được hàm của cổng; trang khách, app, ERP, hr không gọi được hàm của cổng và không dẫn sang nhau.
 - Nhà cung cấp trả lời đơn không tự đổi đơn mua. Thu mua đồng ý thì đơn mới hẹn lại ngày.
 - Nhà cung cấp xem chủ yếu trên laptop: màn của cổng chụp soát ở 1366 trước, rồi 390.
+
+## Chat tư vấn khách: Zalo cá nhân của tiệm (anh Việt chọn 26/12/2026, v1066)
+- Giữ Pancake làm cầu nối nhận Zalo cá nhân. Chỉ nối số Zalo của tiệm, không nối Zalo riêng của Sales; khách nhắn Zalo riêng của Sales thì mời nhắn qua số tiệm.
+- Tin riêng tư không vào app: chỉ nhận hội thoại chắc là với một người (`pancake_tin_thuan.bo_hoi_thoai`), bỏ nhóm chat, bỏ nhân viên đang làm, Sales bấm Không phải khách thì thôi nhận.

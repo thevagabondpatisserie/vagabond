@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1066
+- Chat tư vấn khách: tin nhắn Zalo cá nhân của tiệm
+Mới: Khách nhắn Zalo cá nhân của tiệm cũng vào Chat tư vấn khách, trả lời ngay trong app. Nhóm chat và nhân viên không đưa vào. | Chat tư vấn khách: tin nhắn Zalo cá nhân của tiệm
+Việc Sales / Quầy: Khách nhắn Zalo riêng của mình thì mời khách nhắn qua số Zalo của tiệm. Người không mua bánh thì bấm Việc khác, Không phải khách. | Chat tư vấn khách: tin nhắn Zalo cá nhân của tiệm
+
 ## v1064
 - Không đổi thao tác: email mã đăng nhập Cổng nhà cung cấp mang banner "Đăng nhập cổng nhà cung cấp", email trả lời đơn mua mang banner "Đơn mua hàng"; tổng hoá đơn chưa trả cộng đủ khi nhà cung cấp có trên 1.000 hoá đơn
 
