@@ -293,3 +293,18 @@ def _hook():
 	la("cửa của cổng, trang, tệp giao diện", [dich(n, d) for d in ("/", "/api/method/vagabond.cong_ncc.vao", "/api/method/vagabond.cong_ncc_muc.don", "/assets/vagabond/x.css")], [None] * 4)
 	la("ô cmd", [dich(n, d, form={"cmd": "login"}) for d in ("/", "/api/method/vagabond.cong_ncc.vao")], [302] * 2)
 	la("hr như cũ", (dich(h, "/api/method/ping"), dich(h, "/app")), (None, 302))
+
+
+@ca("v1064 thư mã đăng nhập mang banner Đăng nhập cổng nhà cung cấp, thư mã xác nhận công nợ giữ banner Đối chiếu công nợ")
+def _banner_ma():
+	_nap()
+	from vagabond import cong_ncc as cn
+	from vagabond import thu_khung as k
+	xm, thu = cn.xm, []
+	fr = types.SimpleNamespace(sendmail=lambda **x: thu.append(x), db=types.SimpleNamespace(get_value=lambda *a: "Công ty Mẫu"),
+		cache=lambda: types.SimpleNamespace(make_key=lambda x: x, delete=lambda *a: 1, set=lambda *a, **b: 1, getset=lambda *a: None, expire=lambda *a: 1))
+	with mock.patch.object(xm, "frappe", fr), mock.patch.object(cn, "frappe", fr), mock.patch.object(k, "khung", lambda tieu, than, **x: k.khung_thuan(tieu, than, banner=x["banner"])), \
+			mock.patch.object(cn, "cac_cong_cua", lambda e: [_Dong(ncc="A", cong_ty="CT1")]), mock.patch.object(cn, "_dem_vao", lambda *a: 1), mock.patch.object(cn, "_bam_vao", lambda *a: "bam"):
+		cn.phat_ma_vao("a@example.com")
+		xm.gui_thu_ma("a@example.com", "A", "123456")
+	la("mỗi thư một banner", [["banner-%s.png" % b in x["message"] for b in ("dang_nhap_cong_ncc", "doi_chieu_cong_no")] for x in thu], [[True, False], [False, True]])
