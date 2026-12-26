@@ -3282,3 +3282,10 @@ Khách bấm quảng cáo Facebook vào web thì đường dẫn có `fbclid` d�
 - Phần hàng thay thế làm tròn 6 số lẻ, số cần thì không, nên hiệu còn dư vài phần triệu gram. Hàm làm tròn LÊN ba số lẻ biến
   nó thành 0,001, hàm số xin tối thiểu 1 biến tiếp thành 1 gram. Luật: so ngưỡng TRƯỚC khi làm tròn lên.
 - Phiếu tự động phải chạy thử trên số thật của một ngày trước khi bật tin nhắn: hơn nửa số dòng là món Kho tổng đã hết.
+
+## Ghi mốc bằng set_global xoá bộ nhớ đệm của cả site (26/12/2026, v1076)
+
+- `frappe.db.set_global`, `frappe.db.set_default`, `frappe.defaults.set_global_default` ghi xong gọi `frappe.clear_cache()`: mọi khoá Redis của site mất. Hai việc nền 15 phút ghi giờ chạy bằng cách này nên cả hệ thống tính lại từ đầu 8 lần mỗi giờ. Bản đếm "giữ 3 giờ" mà cứ khoảng 8 phút lại mất (v950) là do đây.
+- Ghi mốc chạy theo lịch hay thao tác hằng ngày: dùng `vagabond.ghi_moc.ghi`. Ca `thu_ghi_moc_1076` chặn chỗ mới.
+- Dấu hiệu nhận ra: xếp các lượt chậm theo phút trong giờ, thấy lặp đúng phút của một lịch cron.
+- Bộ nhớ đệm mới phải có hạn hoặc có chỗ xoá khi dữ liệu đổi. Tên người (`ten_nguoi`) từng chỉ đúng nhờ bị xoá nhầm.

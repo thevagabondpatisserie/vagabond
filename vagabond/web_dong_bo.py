@@ -36,6 +36,7 @@ import json
 import frappe
 from frappe.utils import cint, getdate, now_datetime
 
+from vagabond import ghi_moc
 from vagabond.lib import cfg, key
 
 KHOA_LAN_CUOI = "vgb_web_dong_bo_lan_cuoi"
@@ -316,7 +317,7 @@ def dong_bo():
 		"thieu_anh_tren_pancake": thieu[:100],
 	}
 	try:
-		frappe.db.set_default(KHOA_LAN_CUOI, json.dumps(kq, ensure_ascii=False))
+		ghi_moc.ghi(KHOA_LAN_CUOI, json.dumps(kq, ensure_ascii=False), ghi_moc.MAC_DINH)
 	except Exception:
 		pass
 	frappe.db.commit()

@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1076
+- Không đổi thao tác: việc chạy nền thôi xoá bộ nhớ đệm của cả hệ thống 8 lần mỗi giờ, nên Kiểm bánh, trang khách và các màn khác ít phải tính lại từ đầu. Tên người vừa đổi hiện sau tối đa 10 phút.
+
 ## v1072
 - Biết khách đã xem tin nhắn của tiệm
 Mới: Dưới tin tiệm gửi có chữ "Khách đã xem" với khách nhắn Instagram, WhatsApp, Zalo OA. | Biết khách đã xem tin nhắn của tiệm

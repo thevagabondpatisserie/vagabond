@@ -30,6 +30,7 @@ import frappe
 from vagabond import doi_soat_doc as tep_doc
 from vagabond import doi_soat_khop as khop
 from vagabond import doi_soat_mau as mau_bc
+from vagabond import ghi_moc
 
 DT_NGUON = "Vagabond Doi Soat Nguon"
 DT_DONG = "Vagabond Doi Soat Dong"
@@ -2240,7 +2241,7 @@ def doi_chieu_lai_dong(hom_nay=None, tu_ngay=None, toi_da=None):
 		try:
 			with khoa_doi_chieu():
 				moi = ghi_lan_thu(_doc_lan_thu(), da_thu, str(frappe.utils.now_datetime()), [r.name for r in ds])
-				frappe.db.set_default(MOC_NOI_LAI, json.dumps(moi, sort_keys=True))
+				ghi_moc.ghi(MOC_NOI_LAI, json.dumps(moi, sort_keys=True), ghi_moc.MAC_DINH)
 		except Exception:
 			frappe.log_error(frappe.get_traceback(), "Đối soát: ghi sổ xoay vòng đối chiếu lại")
 	return dict(so_nguon=len(chon), doi=doi)

@@ -324,6 +324,7 @@ from vagabond.khung.kiem_that import thu_huy_mua_lai_1045  # noqa: F401,E402
 # v1046 Bốn số lãi: hoá đơn bán, công thức, hoá đơn lương, sổ cái thấu chi thật.
 from vagabond.khung.kiem_that import thu_bon_so_lai_1046  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_khoa_van_don_1047  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_ghi_moc_1076  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_thue_bao_gia_1055  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_chuyen_con_hang_1063  # noqa: F401,E402
 # v1059 chuông Chat khách, công ty hay xuất hoá đơn của khách.

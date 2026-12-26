@@ -876,7 +876,9 @@ def _ghi_trang_thai(**k):
 	frappe = _frappe()
 	d = trang_thai()
 	d.update(k)
-	frappe.db.set_global(KHOA_TRANG_THAI, json.dumps(d, default=str))
+	from vagabond import ghi_moc
+
+	ghi_moc.ghi(KHOA_TRANG_THAI, json.dumps(d, default=str))
 	return d
 
 

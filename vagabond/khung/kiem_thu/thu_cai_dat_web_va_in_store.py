@@ -141,7 +141,7 @@ def _():
 	dung("dung keo_san_pham_pancake", "doi_soat.keo_san_pham_pancake()" in than)
 	dung("khong goi _sp_pancake tung ma", "_sp_pancake(" not in than and "_anh_pancake(" not in than)
 	dung("xoa dem cho khach mo lan sau thay moi", "_xoa_dem(" in than)
-	dung("luu lan cuoi", "set_default(KHOA_LAN_CUOI" in than)
+	dung("luu lan cuoi", "ghi_moc.ghi(KHOA_LAN_CUOI" in than)
 	dung("Pancake hong thi noi ro bang loi", "Pancake không trả danh mục" in than)
 
 

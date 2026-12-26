@@ -410,7 +410,9 @@ def nho_tk(kho=None, tk=None, dau_ky=0):
 	if not tk or not frappe.db.exists("Account", {"name": tk, "is_group": 0}):
 		frappe.throw("Tài khoản %s không có trong hệ thống tài khoản." % (tk or ""))
 	moi = ghi_nho_tk(_doc_nho(), kho, cint(dau_ky), tk)
-	frappe.db.set_default(KHOA_NHO_TK, json.dumps(moi, ensure_ascii=False))
+	from vagabond import ghi_moc
+
+	ghi_moc.ghi(KHOA_NHO_TK, json.dumps(moi, ensure_ascii=False), ghi_moc.MAC_DINH)
 	return {"ok": 1}
 
 
