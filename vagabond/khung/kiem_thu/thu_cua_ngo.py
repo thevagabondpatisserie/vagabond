@@ -674,6 +674,8 @@ CUA_NGO = {
 	"lich_du_chi.py": ["chi_tiet_muc", "chon_app", "chon_hoa_don", "chon_ncc", "goi_y_lich", "lich", "luu_lich", "luu_muc", "noi_app", "xoa_muc"],
 	# v619: chuông thông báo trong app.
 	"chuong.py": ["da_xem", "dem", "thong_bao"],
+	"chuong_chat.py": ["cua_toi", "dat"],
+	"cong_ty_khach.py": ["bo", "luu"],
 	# Gan Assignee that, them 21/08/2026. Chi mot duong DOC, va no chi doc
 	# viec cua CHINH nguoi dang dang nhap - khong co tham so nguoi nhan.
 	"giao_viec.py": ["cua_toi"],

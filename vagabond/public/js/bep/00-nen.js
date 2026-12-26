@@ -1668,12 +1668,19 @@ async function pwaXinQuyenThongBao(batBuocHoi) {
 /* ===== v1008: hộp hỏi quyền trên điện thoại (anh Việt 24/12/2026) =====
    Trước đây app tự gọi hộp hỏi thông báo sau 1,5 giây, không qua lượt bấm nào nên iPhone bỏ qua, và máy chưa
    thêm app ra màn hình chính thì im lặng luôn. Nay trang chủ mở một hộp nói rõ còn thiếu quyền nào; bấm
-   Cho phép thì điện thoại hỏi lần lượt. Mỗi ngày nhắc một lần tới khi đủ. Wifi không cần quyền của điện thoại. */
+   Cho phép thì điện thoại hỏi lần lượt. Wifi không cần quyền của điện thoại.
+   v1059 (anh Việt 25/12/2026 "nhắc liên tục cho đến khi phải bật thông báo"): lần nào mở app cũng nhắc, đang mở thì
+   cách nhau 15 phút, ở mọi màn; máy tính cũng được nhắc nhưng chỉ về thông báo. Không khoá app: máy không bật được
+   vẫn chấm công, bán hàng bình thường. */
+var QD_GIAN = 15 * 60000, QD_LAN = 0;
+/* Ngoài trang chủ thì đợi người dùng ngừng tay nửa phút mới nhắc: hộp bật lên giữa lúc đang bấm Ghi nhận thanh toán,
+   In bill là bấm trượt (ca kiểm Hồ sơ thanh toán trên ERPNext thật bắt được). */
+var QD_NGHI = 30000, QD_CHAM = Date.now();
 
 /* THUẦN: máy này còn thiếu gì. m: { dien_thoai, ios, da_cai, co_day, tb, vt, hoi_vt }.
    Trả [{ k, tt }], tt: can (bấm Cho phép được), chan (đã chặn, phải vào Cài đặt), lam (phải tự làm một bước). */
 function qdThieu(m) {
-  if (!m.dien_thoai) return [];
+  if (!m.dien_thoai) return !m.co_day || !m.tb || m.tb === 'granted' ? [] : [{ k: 'tb', tt: m.tb === 'denied' ? 'chan' : 'can' }];
   if (m.ios && !m.da_cai) return [{ k: 'cai', tt: 'lam' }];
   var ra = [];
   if (!m.co_day) ra.push({ k: 'doi_trinh_duyet', tt: 'lam' });
@@ -1712,7 +1719,7 @@ function qdXinViTri() {
   });
 }
 function qdVe(m, thieu, k) {
-  var than = '<div style="font-size:14px;color:var(--ui-text-2,#475467);line-height:1.5;margin-bottom:4px">App cần các quyền này để báo việc và chấm công đúng.</div>' +
+  var than = '<div style="font-size:14px;color:var(--ui-text-2,#475467);line-height:1.5;margin-bottom:4px">' + (m.dien_thoai ? 'App cần các quyền này để báo việc và chấm công đúng.' : 'Bật để không lỡ việc cần xử lý.') + ' Hộp này còn hiện lại tới khi bật xong.</div>' +
     thieu.map(function (x) {
       var c = qdChu(x, m.ios), ic = x.k === 'vt' ? '📍' : x.k === 'cai' ? '📱' : '🔔';
       return '<div data-qd="' + x.k + '" style="display:flex;flex-direction:row;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid #f2f4f7"><span aria-hidden="true" style="font-size:22px;width:28px;text-align:center;flex:none">' + ic + '</span>' +
@@ -1721,7 +1728,7 @@ function qdVe(m, thieu, k) {
     }).join('');
   var can = thieu.some(function (x) { return x.tt === 'can'; });
   if (k) k.dong();
-  k = hopKhung('Bật quyền cho điện thoại này', than, '<button type="button" class="btn gh" data-qdsau="1" style="flex:1;margin:0;min-height:48px">' + (can ? 'Để sau' : 'Đã hiểu') + '</button>' +
+  k = hopKhung(m.dien_thoai ? 'Bật quyền cho điện thoại này' : 'Bật thông báo cho máy tính này', than, '<button type="button" class="btn gh" data-qdsau="1" style="flex:1;margin:0;min-height:48px">' + (can ? 'Để sau' : 'Đã hiểu') + '</button>' +
     (can ? '<button type="button" class="btn" data-qdcho="1" style="flex:2;margin:0;min-height:48px">Cho phép</button>' : ''));
   var dang = 0;
   k.ov.onclick = function (e) { if (e.target === k.ov) k.dong(); };
@@ -1737,28 +1744,43 @@ function qdVe(m, thieu, k) {
     if (con.length) { qdVe(m2, con, k); return; }
     k.dong();
     if (kq === 'loi' || kq === 'chua_khai_khoa') toast('Đã cho phép nhưng máy này chưa đăng ký được thông báo. Mở lại app để thử lại.', 5000);
-    else toast('Đã bật đủ quyền cho điện thoại này.', 3000);
+    else toast(m.dien_thoai ? 'Đã bật đủ quyền cho điện thoại này.' : 'Đã bật thông báo cho máy tính này.', 3000);
   };
   return k;
 }
 async function qdNhac() {
-  var hn = new Date().toDateString();
-  if (qdLuu('vgb_qd_ngay') === hn) return;
-  /* Chưa thiếu gì thì khỏi hỏi máy chủ; máy tính, máy quầy không phải điện thoại thì thôi. */
+  /* Đang gõ, đang bấm việc hay đang mở hộp khác thì không chen, nhịp sau nhắc. */
+  function ban() { return document.querySelector('.sh') || qdDangGo() || (!tcConO(TC_LUOT) && Date.now() - QD_CHAM < QD_NGHI); }
+  if ((QD_LAN && Date.now() - QD_LAN < QD_GIAN) || ban()) return;
+  /* Chưa thiếu gì thì khỏi hỏi máy chủ. */
   if (!qdThieu(await qdDocMay(1)).length) return;
   var t = await api('vagabond.thong_bao.tinh_hinh', {});
   var m = await qdDocMay(t && t.hoi_vi_tri), thieu = qdThieu(m);
-  if (!thieu.length || !tcConO(TC_LUOT) || document.querySelector('.sh')) return;
-  qdLuu('vgb_qd_ngay', hn);
+  if (thieu.length && ban()) return;
+  QD_LAN = Date.now();
+  if (!thieu.length) return;
   qdVe(m, thieu);
 }
 /* v1057: ngay sau lượt Vào ca, máy chưa nhận được thông báo thì mời bật, 3 ngày một lần: hết ca app mới nhắc Ra ca được. */
 async function qdMoiSauVao() {
+  /* Chung một nhịp với qdNhac (v1059): vừa nhắc rồi thì thôi, mời xong thì nhịp nhắc tính lại từ đây. */
+  if (QD_LAN && Date.now() - QD_LAN < QD_GIAN) return;
   if (Date.now() - (+qdLuu('vgb_qd_vao') || 0) < 3 * 86400000) return;
   var m = await qdDocMay(0), thieu = qdThieu(m);
   if (!thieu.length || document.querySelector('.sh') || !document.querySelector('[data-cccham]')) return;
   qdLuu('vgb_qd_vao', String(Date.now()));
+  QD_LAN = Date.now();
   qdVe(m, thieu);
+}
+function qdDangGo() { var a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/i.test(a.tagName || '')); }
+/* Gắn một lần sau đăng nhập: nhắc lúc mở app, lúc quay lại app, và mỗi 20 giây dò xem đã tới nhịp nhắc chưa. */
+function qdGan() {
+  if (qdGan.roi) return;
+  qdGan.roi = 1;
+  qdHenNhac();
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) qdHenNhac(); });
+  ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(function (s) { document.addEventListener(s, function () { QD_CHAM = Date.now(); }, { capture: true, passive: true }); });
+  setInterval(function () { if (!document.hidden) qdHenNhac(); }, 20000);
 }
 function qdHenNhac() {
   clearTimeout(qdHenNhac.hen);

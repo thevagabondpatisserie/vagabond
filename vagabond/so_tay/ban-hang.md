@@ -3084,6 +3084,44 @@ Lên đơn trong hội thoại: đơn vào Pancake POS như đơn tạo tay, r�
 - Bấm Tạo đơn hai lần không ra hai đơn.
 - Đổi điểm Club chưa có ở màn này: đổi trên Pancake như cũ.
 
+## Chat tư vấn khách: báo Sales khi khách nhắn, gửi lại tin hỏng, tự xếp loại
+Từ khoá: thông báo khách nhắn, chuông chat khách, tắt thông báo chat, gửi lại tin, đang gửi, xếp loại chat, thẻ phân loại
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách, một hội thoại | Xếp loại, [[Gửi lại]] |
+| Sales | Thông báo (/thong-bao) | Công tắc Chat khách |
+
+**Thông báo khi khách nhắn**
+- Khách nhắn quá 2 phút chưa ai trả lời thì máy rung. Mọi khách đang chờ gộp vào một thông báo, cách nhau ít nhất 10 phút, từ 7 giờ tới 22 giờ.
+- Báo cho Sales đang trong ca; không ai trong ca thì báo mọi Sales. Nhớ bấm Vào ca, Ra ca đúng giờ.
+- Máy phải bật thông báo trước (mục Bật thông báo trên điện thoại). Không muốn nhận loại này thì tắt công tắc Chat khách, các thông báo khác vẫn như cũ.
+
+**Trong hội thoại**
+- Bấm Gửi là tin hiện ngay, gõ tiếp câu sau được. Tin gửi hỏng thì bấm [[Gửi lại]] ngay dưới tin.
+- Tin ghi chưa biết khách nhận chưa: xem lại trên kênh của khách trước khi gửi câu khác.
+- Bấm Xếp loại ở đầu màn để phân loại chat bằng tay, không cần bật trợ lý. Hàng này đứng yên khi cuộn.
+
+## Chat tư vấn khách: công ty hay xuất hoá đơn của khách
+Từ khoá: công ty của khách, xuất hoá đơn công ty, mã số thuế khách, thông tin xuất hoá đơn, email nhận hoá đơn, VAT
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách, thẻ Thông tin | [[Thêm công ty]], [[Tra]], [[Lưu]] |
+
+Công ty khách từng xuất hoá đơn hiện sẵn ở thẻ Thông tin, lấy từ hoá đơn cũ ở mọi kênh. Không phải nhập lại.
+
+**Các bước**
+1. Trong hội thoại bấm hình người ở góc phải, xem mục Công ty hay xuất hoá đơn: tên, mã số thuế, email, địa chỉ, đã xuất mấy lần.
+2. Thêm hoặc sửa: bấm [[Thêm công ty]] hoặc bấm vào công ty, gõ mã số thuế, bấm [[Tra]] để máy điền tên và địa chỉ, rồi [[Lưu]].
+3. Khách có nhiều công ty: bật Đặt làm mặc định cho công ty hay dùng nhất.
+4. Ở thẻ Tạo đơn, bật Xuất hoá đơn VAT là máy điền sẵn công ty đó. Khách muốn công ty khác thì bấm vào dòng công ty kia.
+
+**Lưu ý**
+- Lên đơn có xuất hoá đơn thì máy tự nhớ công ty cho lần sau.
+- Hội thoại chưa nối hồ sơ khách thì chưa có mục này: nối hồ sơ trước.
+- [[Bỏ khỏi danh sách]] chỉ ẩn công ty ở đây, hoá đơn cũ không đổi.
+
 ## Chat tư vấn khách: ô còn thiếu, địa chỉ gợi ý và sổ địa chỉ tự có
 Từ khoá: ô viền đỏ, còn thiếu trước khi tạo đơn, gợi ý địa chỉ, phường, địa chỉ cũ, sổ địa chỉ khách, nhập sổ địa chỉ từ Pancake, của tôi, làm và giao từ
 

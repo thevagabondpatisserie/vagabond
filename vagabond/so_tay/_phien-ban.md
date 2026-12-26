@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1059
+- Bật thông báo trên điện thoại
+- Chat tư vấn khách: báo Sales khi khách nhắn, gửi lại tin hỏng, tự xếp loại
+- Chat tư vấn khách: công ty hay xuất hoá đơn của khách
+
 ## v1058
 - Soạn đơn mua từ báo giá
 - Thuế suất và dòng thuế trên đơn mua

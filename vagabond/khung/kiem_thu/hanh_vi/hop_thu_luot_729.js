@@ -45,7 +45,7 @@ var ctx = {
   clearTimeout: function (i) { if (hen[i - 1]) hen[i - 1].f = null; },
   document: { hidden: false, querySelector: function () { return null; }, addEventListener: function () {} },
   window: { addEventListener: function () {} },
-  HTK_M: 'm.', HTK_D: 'd.',
+  HTK_M: 'm.', HTK_D: 'd.', HTK_XONG: {},
   api: function (ten, a) {
     goi.push([ten, JSON.parse(JSON.stringify(a || {}))]);
     var kq = ten === 'm.mo' ? traLoi[a.ht] : ten === 'd.luu_nhap' ? { ma: a.ma || 'DHT-1', thieu: [] } : {};
@@ -60,7 +60,7 @@ var ctx = {
 };
 ctx.vgbODangGo = function () { return null; }; ctx.vgbVeGiuO = function (g, html) { g.innerHTML = html; return false; };
 vm.createContext(ctx);
-vm.runInContext(khoiNhap() + ['htkHen', 'htkNapHt', 'htkNapLai', 'htkLuuNhap', 'htkVeKhach', 'htkTaiCu', 'htkGiuCu', 'htkOThieu'].map(cat).join('\n') +
+vm.runInContext(khoiNhap() + ['htkHen', 'htkMoc', 'htkMocCu', 'htkNapHt', 'htkNapLai', 'htkLuuNhap', 'htkVeKhach', 'htkTaiCu', 'htkGiuCu', 'htkOThieu'].map(cat).join('\n') +
   '\nthis.htkHen = htkHen; this.htkNapHt = htkNapHt; this.htkNapLai = htkNapLai; this.htkLuuNhap = htkLuuNhap; this.htkVeKhach = htkVeKhach; this.htkTaiCu = htkTaiCu;' +
   '\nthis.datNhap = function (x) { HTK_NHAP = x; }; this.docNhap = function () { return HTK_NHAP; };', ctx);
 
