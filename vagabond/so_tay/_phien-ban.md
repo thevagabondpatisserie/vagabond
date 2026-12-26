@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1074
+- Món trên Grab, ShopeeFood: tắt món hết, mở lại món có bánh
+Mới: Màn Kiểm bánh có khối Món trên sàn: báo món còn 1 hoặc hết của từng cửa hàng để tắt trên Grab, ShopeeFood, có bánh lại thì nhắc mở. | Món trên Grab, ShopeeFood: tắt món hết, mở lại món có bánh
+Việc Sales / Quầy: Thấy chuông Món trên sàn thì tắt món trong GrabMerchant, Shopee Partner, rồi về Kiểm bánh bấm Đã tắt. | Món trên Grab, ShopeeFood: tắt món hết, mở lại món có bánh
+
 ## v1072
 - Biết khách đã xem tin nhắn của tiệm
 Mới: Dưới tin tiệm gửi có chữ "Khách đã xem" với khách nhắn Instagram, WhatsApp, Zalo OA. | Biết khách đã xem tin nhắn của tiệm

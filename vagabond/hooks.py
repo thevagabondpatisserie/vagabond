@@ -1550,6 +1550,8 @@ scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vaga
 scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vagabond.pancake_tin.quet")
 # v1059 chuông Chat khách: khách chờ quá 2 phút thì báo gộp cho vai Sales, cách nhau ít nhất 10 phút.
 scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vagabond.chuong_chat.quet")
+# v1074 Món trên Grab, ShopeeFood: món vừa hết hoặc có lại ở Kiểm bánh thì báo Sales đang trong ca tắt, mở trên từng sàn.
+scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.nhac_mon_san.quet")
 # v811 Trợ lý trả lời khách: mỗi ngày câu trợ lý Sales sửa rồi gửi thành câu mẫu chờ duyệt.
 scheduler_events.setdefault("daily", []).append("vagabond.tro_ly_hoc.gom_cau_sua")
 
