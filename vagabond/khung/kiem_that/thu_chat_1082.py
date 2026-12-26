@@ -75,9 +75,9 @@ def _():
 @ca("1082 đơn Tạm tới lúc nhận tiền: thiếu địa chỉ thì chưa xác nhận; xác nhận xong gửi một tin kèm link ngắn; trang thanh toán đúng món, đúng tiền; tiền về thì trang và chat đổi, báo khách một lần, không bút toán")
 def _():
 	khoa = frappe.generate_hash(length=10).upper()
-	ma_don = "KT" + khoa[:8]
+	ma_don = "KT" + "".join(c + "X" for c in khoa[:6])  # chữ xen số: không bao giờ trông như số tài khoản
 	ht = _luu(frappe.get_doc({"doctype": H.DT_HT, "kenh": "zalo", "khoa": "kiem1082-" + khoa, "ma_khach_kenh": "k" + khoa,
-		"ten_hien": "Khách Giả 1082", "giai_doan": "Đã nhận", "xung_ho": "Chị"})).name
+		"ten_hien": "Khách Giả 1082", "giai_doan": "Đã nhận", "xung_ho": "Chị", "khach_nhan_cuoi": frappe.utils.now_datetime()})).name
 	p = {"ten": "Chị Khách Giả", "sdt": "0900001082", "nguoi_nhan_la_nguoi_dat": 1, "tai_quay": 0, "dia_chi": "", "cua_hang": "KT1082",
 		"ngay": str(add_days(today(), 2)), "khung_gio": "13h - 15h", "thanh_toan": "chuyen_khoan", "sales": "Administrator",
 		"mon": [{"ma": "KT1082", "ten": "Bánh Giả", "sl": 2, "gia": 300000, "anh": "/files/gia.jpg"}], "phi_giao": 0, "giam": 0, "the": []}
@@ -94,11 +94,18 @@ def _():
 	def gui_gia(ht_, chu, nguon, nguoi, khoa_gui, *a, **k):
 		gui.append(chu)
 		return {"ok": 1, "tin": "", "loi": ""}
+
+	def xep_gia(ham="", **k):
+		# Chỉ giữ việc của chat: ghi sao kê có thể xếp thêm việc khác không thuộc ca này.
+		ten = str(ham or k.get("method") or "").split(".")[-1]
+		if ten in ("gui_su_kien", "quet_tien_chat"):
+			xep.append((ten, k))
 	gl = frappe.db.count("GL Entry"), frappe.db.count("Payment Entry")
-	with nen.singles_rieng(H.DT_CD), patch.object(frappe, "enqueue", lambda ham, **k: xep.append((ham.split(".")[-1], k))), \
+	with nen.singles_rieng(H.DT_CD), patch.object(frappe, "enqueue", xep_gia), \
 			patch.object(H, "_kiem", lambda *a, **k: None), patch.object(H, "gui_trong_khoa", gui_gia), \
 			patch.object(thanh_toan, "chuan_bi_yeu_cau", chuan_bi):
 		frappe.db.set_single_value(H.DT_CD, "bat", 1, update_modified=False)
+		frappe.db.set_single_value(H.DT_CD, "zl_gui", 1, update_modified=False)
 		frappe.db.set_single_value(H.DT_CD, "tin_tu_dong", json.dumps({"tin": {"xac_nhan": {"bat": 1}, "nhan_tien": {"bat": 1}}}), update_modified=False)
 		dung("hai tin đang bật trong bản riêng", TD.cai()["tin"]["xac_nhan"]["bat"] and TD.cai()["tin"]["nhan_tien"]["bat"])
 		_bi_chan("đơn Tạm thiếu địa chỉ", lambda: D.xac_nhan_don(d), "Sửa đơn")
