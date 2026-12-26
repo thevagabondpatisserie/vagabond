@@ -682,25 +682,33 @@ Mỗi phiếu kiểm kê là một kho, một nhóm hàng. Phiếu tự lưu nê
 - Chốt rồi vẫn bấm [[Mở lại để sửa]] được. Lập nhầm thì bấm [[Huỷ phiếu kiểm kê này]].
 
 ## Bếp đếm 10 món mỗi sáng: Đếm hôm nay
-Từ khoá: đếm hôm nay, kiểm kê sáng, kiểm kê bếp, 10 món, lịch xoay vòng, tin kiểm kê 7:30, bếp Pastry, bếp Baker, bếp Lab
+Từ khoá: đếm hôm nay, kiểm kê hàng ngày, không cần duyệt, kiểm kê sáng, kiểm kê bếp, 10 món, lịch xoay vòng, tin kiểm kê 7:30, bếp Pastry, bếp Baker, bếp Lab, Kho tổng 307
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Bếp Pastry, Baker, Lab | Kiểm kê (/kiem-ke) | Thẻ Đếm hôm nay của bếp mình |
+| Bếp Pastry, Baker, Lab, bộ phận Kho | Kiểm kê (/kiem-ke) | Thẻ Đếm hôm nay của kho mình |
 
-Mỗi sáng 07:30 bot gửi vào nhóm Zalo bếp tên 10 món cần đếm. Máy tự chọn món: món đắt đếm mỗi tuần, món rẻ mỗi tháng, món chưa đếm bao giờ lên trước.
+Mỗi sáng 07:30 bot gửi nhóm Zalo bếp, Kho tên 10 món cần đếm. Máy tự chọn món: món đắt đếm mỗi tuần, món rẻ mỗi tháng, món chưa đếm bao giờ lên trước.
 
 **Các bước**
-1. Mở Kiểm kê. Ở mục Đếm hôm nay, bấm thẻ bếp mình.
+1. Mở Kiểm kê. Ở mục Đếm hôm nay, bấm thẻ kho mình.
 2. Phiếu đã điền sẵn 10 món. Cân từng món, nhập số.
-3. Bấm [[Chốt phiếu]]. Hạn 11:00.
+3. Bấm [[Chốt phiếu]]. Hạn 11:00. Chốt xong là vào sổ kho luôn, không chờ ai duyệt (từ bản 1081).
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Xem lại đơn vị của ... món | Số gõ khác xa mọi khi, thường là nhầm kg với gram. Sai thì bấm [[Sửa lại số]]. Đúng thì bấm [[Số đúng, chốt phiếu]] |
+| Đã chốt, số đếm đã lưu. Chưa vào sổ được | Bếp không phải làm gì. Kế toán xem lý do rồi ghi sổ phiếu đó |
 
 **Lưu ý**
+- Vào sổ rồi thì không sửa lại trên app được. Lỡ gõ sai thì báo kế toán.
+- Máy lấy giá vốn trên sổ kho và tài khoản chênh lệch kế toán chọn lần trước.
 - Bấm lại thẻ trong ngày là mở đúng phiếu đang đếm, không tạo phiếu mới.
-- Chốt phiếu xong (Chờ duyệt) là đã đếm: sáng hôm sau máy chia 10 món khác, không phải chờ quản lý ghi sổ (từ bản 646).
+- Chốt phiếu xong là đã đếm: sáng hôm sau máy chia 10 món khác.
 - Phiếu bị huỷ hay đếm dở chưa chốt thì món đó chưa tính là đã đếm, máy chia lại.
 - Thẻ ghi Đã đếm x/10 để biết còn bao nhiêu.
-- Chỉ kho nguyên liệu của ba bếp có thẻ này. Kho khác vẫn lập phiếu bằng dấu +.
+- Có thẻ: kho nguyên liệu ba bếp, Kho tổng 307 (chỉ bộ phận Kho thấy). Kho khác lập phiếu bằng dấu +.
 
 ## Ghi sổ phiếu kiểm kê và chọn lý do chênh lệch
 Từ khoá: ghi sổ kiểm kê, chốt kiểm kê, điều chỉnh tồn, lý do chênh lệch, lệch tồn, hao hụt, stock reconciliation, PKK, giá vốn kiểm kê, tồn đầu kỳ, opening stock
@@ -709,7 +717,9 @@ Từ khoá: ghi sổ kiểm kê, chốt kiểm kê, điều chỉnh tồn, lý d
 |---|---|---|
 | Quản lý kho, Giám đốc | Kiểm kê (/kiem-ke) | [[Ghi sổ vào phần mềm]] |
 
-Ghi sổ là lúc tồn trên máy đổi theo số đếm. Máy lập phiếu điều chỉnh tồn (mã PKK) và nộp luôn.
+Ghi sổ là lúc tồn trên máy đổi theo số đếm. Máy lập phiếu điều chỉnh (PKK) và nộp luôn.
+
+Dành cho phiếu lập tay. Phiếu Đếm hôm nay tự vào sổ khi bếp chốt, trừ khi máy báo chưa ghi được.
 
 **Các bước**
 1. Mở phiếu đã chốt, bấm [[Ghi sổ vào phần mềm]].
@@ -731,10 +741,10 @@ Ghi sổ là lúc tồn trên máy đổi theo số đếm. Máy lập phiếu �
 |---|---|---|
 | Tài khoản kho (thừa) hoặc tài khoản đối ứng (thiếu) | Bên còn lại | Khi Ghi sổ ngay |
 
-Tài khoản đối ứng do kế toán chọn, máy chỉ gợi ý: lấy tài khoản kế toán chọn lần trước cho kho đó, chưa có thì mặc định của công ty. Tồn đầu kỳ nhớ riêng. Xác nhận hàng loạt nhiều phiếu: chưa có.
+Tài khoản đối ứng do kế toán chọn. Máy gợi ý theo lần trước của kho đó, chưa có thì mặc định của công ty. Tồn đầu kỳ nhớ riêng.
 
 **Lưu ý**
-- Ghi sổ xong không sửa bằng app được. Sai thì liên hệ kế toán trưởng.
+- Ghi sổ xong không sửa bằng app được. Sai thì báo kế toán trưởng.
 - Lý do lệch: thiếu hàng chọn lý do bên thiếu, thừa chọn bên thừa.
 
 ## Vì sao bị chặn "Đang có phiếu kiểm kê mở trên những mặt hàng này"

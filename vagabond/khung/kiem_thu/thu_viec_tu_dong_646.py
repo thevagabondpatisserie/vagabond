@@ -233,7 +233,7 @@ def _cong_nhip_cu():
 	def _dem_sang(bat):
 		nhan = []
 		lich = {"dong": [{"ma_hang": "NVLT00089", "ten": "Bơ lạt", "hang": "A"}], "tong_den_han": 1}
-		with um.patch.object(vtd, "bat", lambda ma: bat), um.patch.object(kk, "kho_bep", lambda: ["Pastry - Nguyên liệu - TV"]), \
+		with um.patch.object(vtd, "bat", lambda ma: bat), um.patch.object(kk, "kho_dem_ngay", lambda: ["Pastry - Nguyên liệu - TV"]), \
 				um.patch.object(kk, "lich_kho", lambda *a, **k: lich), \
 				um.patch.object(ttc, "soan_kiem_ke_sang", lambda *a, **k: ("Kiểm kê sáng", ["Bơ lạt"])), \
 				um.patch.object(kz, "bao_hoac_ghi_loi", lambda *a, **k: nhan.append(k.get("ma_tin"))):

@@ -918,6 +918,8 @@ CUA_NGO = {
 		"tk_goi_y", "nho_tk",
 		# v628: nut "Dem hom nay" cua bep (10 mon may chia moi sang).
 		"ds_dem_hom_nay", "mo_phieu_hom_nay",
+		# v1081: chot phieu Dem hom nay la vao so luon, khong cho duyet.
+		"chot_dem_hang_ngay",
 	],
 	# v547: goi y gia von cho man Ghi so kiem ke. `dien_gia` la HOOK, nam NGOAI.
 	"gia_von_kiem_ke.py": ["goi_y_gia"],

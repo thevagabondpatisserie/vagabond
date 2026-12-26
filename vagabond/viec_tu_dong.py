@@ -86,9 +86,9 @@ VIEC = (
 	{
 		"ma": "dem_hom_nay", "bo_phan": "Kho", "icon": "🧮",
 		"ten": "Đếm hôm nay",
-		"mo": "Mỗi sáng đếm 10 món mỗi kho bếp, món đắt đếm dày hơn.",
-		"may": "7:30 chia 10 món cho mỗi kho theo hạng A, B, C và nhắn nhóm Bếp tên các món cần đếm.",
-		"nguoi": "Tổ trưởng kho, bếp bấm Đếm hôm nay, nhập số đếm, bấm Chốt phiếu. Máy không hiện số tồn trên máy trước khi nhập.",
+		"mo": "Mỗi sáng đếm 10 món mỗi kho bếp và Kho tổng 307, món đắt đếm dày hơn.",
+		"may": "7:30 chia 10 món cho mỗi kho theo hạng A, B, C và nhắn nhóm Bếp, nhóm Kho tên các món cần đếm.",
+		"nguoi": "Bếp, bộ phận Kho bấm Đếm hôm nay, nhập số đếm, bấm Chốt phiếu là vào sổ kho luôn, không chờ duyệt. Máy không hiện số tồn trên máy trước khi nhập.",
 		"o": "trong", "gio": "07:30", "gio_sua": 0, "han": "", "han_kieu": "",
 		"bao": "",
 		"mac_dinh": 1, "co_san": 1, "man": "KK",
@@ -97,7 +97,7 @@ VIEC = (
 		"ma": "duyet_kiem_ke", "bo_phan": "Kho", "icon": "🔎",
 		"ten": "Duyệt, ghi sổ phiếu kiểm kê",
 		"mo": "Phiếu chờ duyệt lâu thì tồn trên máy vẫn sai.",
-		"may": "Ngay khi bếp chốt phiếu, việc Phiếu kiểm kê chờ chốt sổ hiện trong Việc cần làm của quản lý kho, kèm các dòng lệch.",
+		"may": "Phiếu kiểm kê lập tay chốt xong, hoặc phiếu Đếm hôm nay máy không tự ghi sổ được, thì việc Phiếu kiểm kê chờ chốt sổ hiện trong Việc cần làm của quản lý kho, kèm các dòng lệch.",
 		"nguoi": "Quản lý kho xem dòng lệch và lý do, chọn tài khoản máy gợi ý, bấm Ghi sổ.",
 		"o": "", "gio": "", "gio_sua": 0, "han": "24", "han_kieu": "sau_gio", "han2": "72",
 		"bao": "Quá hạn bậc 1: nhắn nhóm Kho. Quá bậc 2: nhắn Ban giám đốc.",
@@ -774,6 +774,12 @@ def lam_duyet_kiem_ke(c, bay):
 				_da_bao(khoa)
 
 
+def lam_ghi_so_dem(c, bay):
+	"""Mỗi lượt: phiếu Đếm hôm nay đã chốt mà chưa vào sổ thì ghi nốt (v1081)."""
+	from vagabond import kiem_ke
+	kiem_ke.ghi_so_dem_con_lai()
+
+
 def lam_ycsx_thieu(c, bay):
 	"""Giờ chạy và giờ hạn: món khách đặt ngày mai còn thiếu."""
 	lan = "gio" if den_gio(c.get("gio"), bay) else ("han" if den_gio(c.get("han"), bay) else "")
@@ -892,6 +898,7 @@ HANH_DONG = (
 	("ghi_nhan_cuoi_ca", lam_ghi_nhan_han),
 	("chuyen_nvl", lam_chuyen_nvl),
 	("chuyen_nvl", lam_chuyen_nvl_han),
+	("dem_hom_nay", lam_ghi_so_dem),
 	("duyet_kiem_ke", lam_duyet_kiem_ke),
 	("ycmh_tu_dong", lam_ycmh_tu_dong),
 	("gom_yeu_cau_mua", lam_gom_mua),

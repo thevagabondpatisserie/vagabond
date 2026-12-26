@@ -98,6 +98,7 @@ NOI_PHAT = {
 	("tin_kho.py", "nhac_chuyen_chua_nhan"): "kho_chuyen_chua_nhan",
 	("tin_kho.py", "khi_ghi_so_giao_si"): "kho_giao_si",
 	("tin_kho.py", "khi_doi_phieu_kiem_ke"): "kho_kiem_ke_cho_duyet",
+	("tin_kho.py", "bao_dem_chua_vao_so"): "kho_kiem_ke_cho_duyet",
 	("tin_kho.py", "bao_kiem_ke_da_ghi_so"): "kho_kiem_ke_da_ghi_so",
 	("tin_kho.py", "bao_ke_toan_kiem_ke_lech"): "kt_kiem_ke_lech",
 	("tin_kho.py", "nhac_lo_sap_het_han"): "kho_lo_sap_het_han",
@@ -143,7 +144,7 @@ NOI_PHAT = {
 	("quy_tien_mat.py", "nhac_nop_chua_khop"): "kt_nop_nh_chua_khop",
 	("tin_tai_chinh.py", "gui_tuan"): "bgd_tien_tuan",
 	("tin_tai_chinh.py", "gui_thang"): "bgd_lai_lo_thang",
-	("tin_tai_chinh.py", "nhac_kiem_ke_sang"): "bep_kiem_ke_sang",
+	("tin_tai_chinh.py", "nhac_kiem_ke_sang"): ("bep_kiem_ke_sang", "kho_kiem_ke_sang"),
 	# v630: bánh thiết kế riêng trên web (anh Việt chốt 02/11/2026). Tin Sales, bếp không mang tiền.
 	("thiet_ke_rieng.py", "_bao_moi"): "bh_tkr_moi",
 	("thiet_ke_rieng.py", "_bao_sales_coc"): "bh_tkr_da_coc",
@@ -242,8 +243,8 @@ def _danh_muc():
 	# v646: thêm 9 tin Cài đặt tự động hoá và Thu mua (viec_tu_dong.py), anh Việt duyệt bản vẽ 09/11/2026.
 	# v662: thêm 2 tin Marketing cho bài đăng mạng xã hội (anh Việt 15/11/2026).
 	# v666: thêm 1 tin Marketing: giám đốc duyệt hoặc trả lại bài đăng (anh Việt 17/11/2026).
-	la("đủ 174 tin (v1035 bỏ tin phiếu mua máy soạn chờ kho gửi duyệt; 23 tới v606, 21 tin kho và thu mua v609, 11 tin v611, 12 tin v613, 2 tin v619, 2 tin v622, "
-		"6 tin v628, 2 tin quỹ tiền mặt v628, 8 tin v630, 1 tin v633, 2 tin v638, 2 tin v639, 9 tin v641, 1 tin v644, 1 tin v645, 10 tin v646, 1 tin v647, 2 tin v653 dự chi và bánh có sẵn, 2 tin v656 đề xuất công thức, 2 tin v662 bài đăng mạng xã hội, 1 tin v663 đơn giao của quầy, 1 tin v666 giám đốc duyệt bài đăng, 1 tin v674 đọc chi phí Meta dừng, 1 tin v678 bàn đã chuyển khoản; v678 tin tệp đối soát đọc lỗi chuyển từ Kế toán sang Hệ thống, không đổi số; 1 tin v712 nhắc quên chấm công; 1 tin v727 tài xế GreenSM huỷ đơn giao; 4 tin v732 đề xuất món mới; 3 tin v752 công việc của ca; 1 tin v762 gợi ý quảng cáo Meta; 1 tin v784 lô chi gửi BGĐ; 3 tin v794 khoá kỳ, gửi tệp tính lương, biến động nhân sự; 1 tin v816 quầy cà thẻ cho hoá đơn trong phiếu đòi nợ; 1 tin v817 ứng viên quá 3 ngày lên giám đốc; 1 tin v838 hàng tặng chờ quản lý duyệt tại quầy; 5 tin v851 bảo trì máy; 1 tin v876 điểm làm cần sửa mạng hoặc vị trí; 3 tin v890 giá hợp đồng sỉ; 1 tin v903 hoàn cọc đã ghi sổ báo kế toán; 6 tin v930 hồ sơ thanh toán gửi đúng người giữ; 3 tin v930 hàng đã đặt chưa về; 1 tin v930 đơn event cho bếp; 1 tin v943 nhân viên quá hạn bổ sung hồ sơ; 2 tin v949 brief thiết kế; 2 tin v954 kế hoạch marketing; 1 tin v956 quán sỉ tới hẹn; 2 tin v958 giảm giá Food App; 1 tin v977 nhà cung cấp trả lời đối chiếu công nợ; 3 tin v1053 giao dư, hoá đơn lệch hàng đã nhận; 1 tin v1060 nhà cung cấp trả lời đơn mua; 1 tin v1073 bánh chụp hình đã xong)", len(kz.TIN), 174)
+	la("đủ 175 tin (v1035 bỏ tin phiếu mua máy soạn chờ kho gửi duyệt; 23 tới v606, 21 tin kho và thu mua v609, 11 tin v611, 12 tin v613, 2 tin v619, 2 tin v622, "
+		"6 tin v628, 2 tin quỹ tiền mặt v628, 8 tin v630, 1 tin v633, 2 tin v638, 2 tin v639, 9 tin v641, 1 tin v644, 1 tin v645, 10 tin v646, 1 tin v647, 2 tin v653 dự chi và bánh có sẵn, 2 tin v656 đề xuất công thức, 2 tin v662 bài đăng mạng xã hội, 1 tin v663 đơn giao của quầy, 1 tin v666 giám đốc duyệt bài đăng, 1 tin v674 đọc chi phí Meta dừng, 1 tin v678 bàn đã chuyển khoản; v678 tin tệp đối soát đọc lỗi chuyển từ Kế toán sang Hệ thống, không đổi số; 1 tin v712 nhắc quên chấm công; 1 tin v727 tài xế GreenSM huỷ đơn giao; 4 tin v732 đề xuất món mới; 3 tin v752 công việc của ca; 1 tin v762 gợi ý quảng cáo Meta; 1 tin v784 lô chi gửi BGĐ; 3 tin v794 khoá kỳ, gửi tệp tính lương, biến động nhân sự; 1 tin v816 quầy cà thẻ cho hoá đơn trong phiếu đòi nợ; 1 tin v817 ứng viên quá 3 ngày lên giám đốc; 1 tin v838 hàng tặng chờ quản lý duyệt tại quầy; 5 tin v851 bảo trì máy; 1 tin v876 điểm làm cần sửa mạng hoặc vị trí; 3 tin v890 giá hợp đồng sỉ; 1 tin v903 hoàn cọc đã ghi sổ báo kế toán; 6 tin v930 hồ sơ thanh toán gửi đúng người giữ; 3 tin v930 hàng đã đặt chưa về; 1 tin v930 đơn event cho bếp; 1 tin v943 nhân viên quá hạn bổ sung hồ sơ; 2 tin v949 brief thiết kế; 2 tin v954 kế hoạch marketing; 1 tin v956 quán sỉ tới hẹn; 2 tin v958 giảm giá Food App; 1 tin v977 nhà cung cấp trả lời đối chiếu công nợ; 3 tin v1053 giao dư, hoá đơn lệch hàng đã nhận; 1 tin v1060 nhà cung cấp trả lời đơn mua; 1 tin v1073 bánh chụp hình đã xong; 1 tin v1081 kiểm kê sáng Kho tổng)", len(kz.TIN), 175)
 	la("chín bộ phận đúng thứ tự (v622 thêm Nhân sự, v644 thêm Marketing)", kz.BO_PHAN, ("Ban giám đốc", "Hoá đơn, kế toán", "Bán hàng, cửa hàng", "Bếp", "Thu mua", "Kho", "Nhân sự", "Marketing", "Hệ thống"))
 	# Luật tiền (anh Việt 22/10/2026): tin Kho, Bếp không nói tiền; chỉ Thu mua, Kế toán.
 	for ma, v in kz.TIN.items():
@@ -284,7 +285,7 @@ def _noi_phat():
 		h = _ham(cay, ham)
 		dung("%s %s có thật" % (tep, ham), len(h) == 1)
 		ds = [_ma_tin(g) for g in _goi_zalo(tep, h[0])] if h else []
-		la("%s %s báo đúng tin" % (tep, ham), ds, [ma])
+		la("%s %s báo đúng tin" % (tep, ham), ds, list(ma) if isinstance(ma, tuple) else [ma])
 
 
 @ca("v604 bỏ email: các hàm từng gửi thư cảnh báo nội bộ không còn frappe.sendmail, thư dự phòng còi thư đã gỡ")

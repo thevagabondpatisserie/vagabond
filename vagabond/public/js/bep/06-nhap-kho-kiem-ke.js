@@ -1374,7 +1374,8 @@ function kkWhOwner(wh) { return KKWLOCK[wh] || null; }
 function kkCanEditWh(wh) {
   var l = kkWhOwner(wh);
   if (!l) return true;
-  return l.indexOf(S.user) >= 0 || kkCanPost();
+  /* v1081: cùng luật máy chủ kiem_ke.duoc_dem_kho, cộng danh sách cũ ở trên. */
+  return l.indexOf(S.user) >= 0 || kkCanPost() || shortDep(S.me.bo_phan) === 'Kho' || (S.me.khoGiu || []).indexOf(wh) >= 0;
 }
 function kkLockNote(wh) {
   return 'Kho ' + h(shortWh(wh)) + ' do bộ phận Kho tổng 307 chốt số. Bạn mở được để xem và tham chiếu tồn, nhưng không sửa số trong phiếu kho này.';
@@ -1544,7 +1545,7 @@ async function scrKkList() {
       filters: {}, limit_page_length: 80, order_by: 'modified desc'
     });
   } catch (e) { toast(errMsg(e)); }
-  /* v628: moi sang moi kho bep 10 mon may chia san (lich xoay vong). Doc hong
+  /* v628: moi sang moi kho bep, Kho tong 10 mon may chia san (lich xoay vong). Doc hong
      thi bo the, man danh sach van len nhu cu. */
   var homNay = [];
   try { homNay = ((await api('vagabond.kiem_ke.ds_dem_hom_nay', {})) || {}).kho || []; }
@@ -1603,7 +1604,7 @@ function kkTheHomNay(ds) {
       st = '<span class="st g">Không cần đếm</span>';
       nut = '';
     }
-    return '<div class="li"' + nut + '><div class="lt"><div class="l1">Bếp ' + h(x.bep) + '</div>' +
+    return '<div class="li"' + nut + '><div class="lt"><div class="l1">' + h(x.ten) + '</div>' +
       '<div class="l2">' + phu + '</div></div>' + st + '</div>';
   }).join('') + '</div>';
 }
@@ -1741,6 +1742,7 @@ async function scrKkDoc(name) {
   catch (e) { toast(errMsg(e)); return back(); }
   kk.doc = doc; kk.q = ''; kk.tab = 'da'; kk.dirty = 0; kk.savedAt = '';
   kk.mu = doc.dem_mu ? 1 : 0;
+  kk.tuGhi = doc.tu_ghi_so ? 1 : 0; /* v1081: Dem hom nay chot la vao so luon */
   kk.lyDo = doc.ly_do_lech || [];
   kk.rows = (doc.items || []).map(function (r) {
     return {
@@ -2183,7 +2185,42 @@ async function kkSave(loud) {
   }
 }
 
+/* v1081: anh Viet 26/12/2026, phieu Dem hom nay chot la vao so kho luon,
+   khong cho ke toan duyet. So go lech gap 10 lan ton so thi may hoi lai mot
+   cau (thuong la go kg thanh gram), khong chan. */
+async function kkFinishNgay() {
+  var dem = kk.rows.filter(function (r) { return r.da_dem; }).length;
+  if (!dem) return toast('Phiếu chưa có món nào được đếm');
+  var con = kk.rows.length - dem;
+  var ok = await confirmSheet('Chốt và ghi vào sổ kho?', 'Đã đếm ' + dem + ' món. Tồn trên máy đổi theo số vừa đếm ngay, không phải chờ duyệt.' +
+    (con > 0 ? '\n\nCòn ' + con + ' món chưa nhập số, tồn của những món này giữ nguyên.' : '') +
+    '\n\nVào sổ rồi thì không sửa lại trên app được.', 'Chốt phiếu');
+  if (!ok) return;
+  if (!await kkSave(0)) return toast('Chưa lưu được phiếu, kiểm tra mạng rồi chốt lại');
+  var ten = kk.doc.name;
+  busy(1);
+  try {
+    var r = (await api('vagabond.kiem_ke.chot_dem_hang_ngay', { name: ten })) || {};
+    if (r.hoi && r.hoi.length) {
+      busy(0);
+      /* chonSheet: danh sách cuộn riêng, hai nút luôn thấy dù nhiều món. */
+      var ro = await chonSheet({
+        tieuDe: 'Xem lại đơn vị của ' + r.hoi.length + ' món', loi: 'Số này khác xa mọi khi. Coi có nhầm kg với gram không.',
+        ds: r.hoi.map(function (x) { return { ten: x.ten, phu: num(x.sl) + ' ' + x.dvt }; }),
+        nutQuayLai: 'Sửa lại số', nutTiepTuc: 'Số đúng, chốt phiếu'
+      });
+      if (!ro) return;
+      busy(1);
+      r = (await api('vagabond.kiem_ke.chot_dem_hang_ngay', { name: ten, da_xac_nhan: 1 })) || {};
+    }
+    busy(0);
+    toast(r.da_ghi ? 'Đã chốt, tồn kho đã cập nhật' : 'Đã chốt, số đếm đã lưu. Chưa vào sổ được: ' + (r.ly_do || ''), r.da_ghi ? 3000 : 7000);
+  } catch (e) { busy(0); toast(errMsg(e), 5000); }
+  return scrKkDoc(ten);
+}
+
 async function kkFinish() {
+  if (kk.tuGhi) return kkFinishNgay();
   var chua = (kk.cat || []).length - kk.rows.filter(function (r) { return r.da_dem; }).length;
   var msg = 'Phiếu ' + kk.doc.name + ' · ' + shortWh(kk.doc.kho) + ' · ' + kk.doc.pham_vi +
     '\nĐã đếm ' + kk.rows.filter(function (r) { return r.da_dem; }).length + ' món.';
