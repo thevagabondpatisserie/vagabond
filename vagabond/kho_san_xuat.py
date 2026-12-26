@@ -1321,6 +1321,23 @@ def chia_theo_kho_tong(xin, ton_goc, con_cua=None):
 		[dict(x, xin=con[i]) for i, x in enumerate(xin or []) if con[i] > 0])
 
 
+def don_cho_ve_ma_chung(xin, cho, con_cua):
+	"""Phiếu chờ ghi mã theo hãng: phần dư sau khi trả đủ dòng xin đích danh mã đó Ở CÙNG KHO NHẬN thì
+	tính cho mã chung. THUẦN. Phải xét từng kho: bếp kia cần đích danh mã hãng không được làm mất
+	phiếu chờ của bếp này (Codex PR 1045)."""
+	can = {}
+	for x in xin or []:
+		can[(x["ma"], x["kho"])] = can.get((x["ma"], x["kho"]), 0.0) + flt(x["xin"])
+	ra = dict(cho)
+	for m, kho in can:
+		for c in (con_cua or {}).get(m) or []:
+			du = flt(ra.get((c, kho))) - can.get((c, kho), 0.0)
+			if du > 0:
+				ra[(c, kho)] -= du
+				ra[(m, kho)] = flt(ra.get((m, kho))) + du
+	return ra
+
+
 def _dong_nguyen_lieu(phieu):
 	"""Dòng nguyên liệu (xuất khỏi kho) của phiếu hoàn tất, theo đơn vị tồn kho."""
 	ra = []
@@ -1419,20 +1436,19 @@ def _phieu_xin_dang_cho(dong):
 	kho = sorted({d["kho"] for d in dong})
 	if not ma or not kho:
 		return {}
-	# Phiếu máy gửi ghi mã theo hãng mà Kho tổng đang có: phần đó đang trả cho mã chung.
-	ve = {c: m for m, cac in _ma_theo_hang(ma).items() for c in cac if c not in ma}
+	con_cua = _ma_theo_hang(ma)
 	rows = frappe.db.sql("""select i.item_code, i.warehouse, i.stock_qty, i.ordered_qty
 		from `tabMaterial Request Item` i join `tabMaterial Request` m on m.name = i.parent
 		where m.docstatus = 1 and m.material_request_type = 'Material Transfer'
 		and m.status in ('Pending', 'Partially Ordered', 'Partially Received')
 		and m.set_from_warehouse = %(goc)s
 		and i.item_code in %(ma)s and i.warehouse in %(kho)s for update""",
-		dict(goc=KHO_GOC, ma=tuple(sorted(set(ma) | set(ve))), kho=tuple(kho)), as_dict=True)
+		dict(goc=KHO_GOC, ma=tuple(sorted(set(ma) | {c for cac in con_cua.values() for c in cac})), kho=tuple(kho)), as_dict=True)
 	cho = {}
 	for r in rows:
-		k = (ve.get(r.item_code, r.item_code), r.warehouse)
+		k = (r.item_code, r.warehouse)
 		cho[k] = cho.get(k, 0.0) + max(0.0, flt(r.stock_qty) - flt(r.ordered_qty))
-	return cho
+	return don_cho_ve_ma_chung(dong, cho, con_cua)
 
 
 KHOA_XIN = "vagabond:xin_kho_tong"

@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1063
+## v1065
 - Xin chuyển nguyên liệu từ kho tổng về bếp
 - Tồn tối thiểu: hệ thống soạn sẵn hàng Kho tổng cần mua
 Sửa: Phiếu xin chuyển nguyên liệu máy gửi 00:15 chỉ còn món Kho tổng 307 đang có hàng, ghi đúng mã kho đang giữ. Hết dòng xin 1 gram vô lý. | Xin chuyển nguyên liệu từ kho tổng về bếp

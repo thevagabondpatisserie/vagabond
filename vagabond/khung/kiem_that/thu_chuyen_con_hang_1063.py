@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1063 chạy THẬT: phiếu máy xin chuyển chỉ còn món Kho tổng có, món hết thành yêu cầu mua ở Gom.
+"""v1065 chạy THẬT: phiếu máy xin chuyển chỉ còn món Kho tổng có, món hết thành yêu cầu mua ở Gom.
 
 Kế hoạch, công thức, tồn kho, mã chung, mã theo hãng đều là chứng từ thật của ca, ở kho riêng của ca.
 Khẳng định: đúng mã kho đang giữ, đúng số, không ghi dòng sổ kho hay sổ cái nào.
@@ -62,7 +62,7 @@ def _dung():
 	return w
 
 
-@ca("v1063 thật CỔNG CHẶN: phiếu chuyển chỉ có hàng Kho tổng đang giữ, đúng mã theo hãng; bấm lại không xin thêm; không ghi sổ nào")
+@ca("v1065 thật CỔNG CHẶN: phiếu chuyển chỉ có hàng Kho tổng đang giữ, đúng mã theo hãng; bấm lại không xin thêm; không ghi sổ nào")
 def _phieu():
 	w = _dung()
 	truoc = (frappe.db.count("GL Entry"), frappe.db.count("Stock Ledger Entry"))
@@ -79,7 +79,7 @@ def _phieu():
 	la("không thêm dòng sổ cái, sổ kho nào", (frappe.db.count("GL Entry"), frappe.db.count("Stock Ledger Entry")), truoc)
 
 
-@ca("v1063 thật: kho giao đúng phiếu thì phiếu xong, bếp hết thiếu món đó; phần Kho tổng hết vào Gom yêu cầu mua một lần, không ghi sổ cái")
+@ca("v1065 thật: kho giao đúng phiếu thì phiếu xong, bếp hết thiếu món đó; phần Kho tổng hết vào Gom yêu cầu mua một lần, không ghi sổ cái")
 def _sang_thu_mua():
 	from erpnext.stock.doctype.material_request.material_request import make_stock_entry as tu_phieu
 

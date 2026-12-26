@@ -258,7 +258,7 @@
 - Máy tự NỐI hoá đơn khi khớp đủ số lượng và tiền từng món mà không nhầm được chuyến. Máy KHÔNG tự ghi sổ; Kế toán ghi.
 - Số máy đọc từ ảnh phiếu giao chỉ điền sẵn, không thay việc đếm.
 
-## Phiếu máy xin chuyển nguyên liệu chỉ có món Kho tổng đang có (anh Việt chọn trên thẻ 26/12/2026, v1063)
+## Phiếu máy xin chuyển nguyên liệu chỉ có món Kho tổng đang có (anh Việt chọn trên thẻ 26/12/2026, v1065)
 - Phiếu theo kế hoạch sản xuất (lịch 00:15 và nút Xin chuyển nguyên liệu) chỉ xin phần Kho tổng 307 đang có. Kho còn hàng dưới mã
   theo hãng thì phiếu ghi mã đó, với điều kiện mã đã khai thay thế cho mã chung. Một nguồn: `kho_san_xuat.chia_theo_kho_tong`.
 - Phần Kho tổng hết: 06:00 thành yêu cầu mua của bộ phận "Hệ thống, kế hoạch sản xuất" trong Gom yêu cầu mua, trừ hàng đang chờ về.
