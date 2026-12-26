@@ -3289,3 +3289,9 @@ Khách bấm quảng cáo Facebook vào web thì đường dẫn có `fbclid` d�
 - Ghi mốc chạy theo lịch hay thao tác hằng ngày: dùng `vagabond.ghi_moc.ghi`. Ca `thu_ghi_moc_1076` chặn chỗ mới.
 - Dấu hiệu nhận ra: xếp các lượt chậm theo phút trong giờ, thấy lặp đúng phút của một lịch cron.
 - Bộ nhớ đệm mới phải có hạn hoặc có chỗ xoá khi dữ liệu đổi. Tên người (`ten_nguoi`) từng chỉ đúng nhờ bị xoá nhầm.
+
+## Bảng Chọn món đứng 5 tới 6 giây vì canh giữa từng dòng (26/12/2026, v1077)
+
+- Bộ theo dõi DOM của 81-ui-b.js gọi hàm quét cho từng phần tử thêm vào, mỗi lần kết bằng một lượt đọc rồi ghi kiểu. Gán `innerHTML` 538 dòng là 538 lần tính lại cả trang. Bản sửa v904 chỉ gom trong MỘT phần tử nên không che được. Luật: gom trên cả đợt báo của MutationObserver, đọc hết rồi ghi hết.
+- Máy phát triển đo 0,15 giây nên tưởng là nhanh. Đo giao diện phải ghìm CPU 6 lần và thử cả lượt VẼ LẠI, không chỉ lượt mở đầu, với dữ liệu có món chưa có ảnh.
+- Danh sách trên 100 dòng: dựng phần nhìn thấy trước, cuộn thì dựng tiếp; tìm và lọc vẫn chạy trên đủ dữ liệu.

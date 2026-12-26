@@ -21568,15 +21568,26 @@ function posSheetMon(items, onPick, onDong, demSo) {
       return '<button data-nh="' + h(v) + '" style="flex:0 0 auto;padding:7px 13px;border-radius:18px;font-size:13px;white-space:nowrap;cursor:pointer;border:1.5px solid ' + (on ? '#0d9488;background:#0d9488;color:#fff;font-weight:700' : '#e5e7eb;background:#fff;color:#374151') + '">' + h(n) + '</button>';
     }).join('');
   }
-  function draw(q) {
+  /* v1077 (quầy 26/12 "mất 5 tới 6 giây mới sổ menu"): chỉ dựng LO dòng đầu, cuộn gần hết thì dựng
+     tiếp. Tìm và lọc vẫn chạy trên đủ danh mục. toiThieu: số dòng phải có mặt khi vẽ lại giữa chừng. */
+  var LO = 60, soVe = 0;
+  function draw(q, toiThieu) {
     q = (q || '').toLowerCase();
     var f = items.filter(function (it) {
       if (posNhomChon && it.nhom !== posNhomChon) return false;
       return vgbKhop([it.label, it.tim, it.value], q); /* v583: tim theo tung tu, bo dau, bo dau cau (vgbKhop). */
     });
     dangHien = f;
-    lst.innerHTML = f.length ? f.map(dongHtml).join('') : '<div class="emp"><div class="e2">Không tìm thấy trong nhóm này</div></div>';
+    soVe = Math.min(f.length, Math.max(LO, toiThieu || 0));
+    lst.innerHTML = f.length ? f.slice(0, soVe).map(dongHtml).join('') : '<div class="emp"><div class="e2">Không tìm thấy trong nhóm này</div></div>';
   }
+  function veTiep() {
+    if (soVe >= dangHien.length || lst.scrollHeight - lst.scrollTop - lst.clientHeight > 900) return;
+    var them = dangHien.slice(soVe, soVe + LO);
+    soVe += them.length;
+    lst.insertAdjacentHTML('beforeend', them.map(dongHtml).join(''));
+  }
+  lst.onscroll = veTiep;
   /* v912 (Codex #872): số đang hiện của mọi dòng trên bảng, để biết lần chọn vừa rồi đổi số ở dòng nào. */
   var dangHien = [];
   function soCacDong() { return dangHien.map(function (it) { return demSo ? (demSo(it.value) || 0) : 0; }); }
@@ -21592,17 +21603,17 @@ function posSheetMon(items, onPick, onDong, demSo) {
   veNhom(); draw(''); 
   ov.appendChild(box); document.body.appendChild(ov);
   var inp = box.querySelector('input');
-  inp.oninput = function () { draw(inp.value); };
+  inp.oninput = function () { draw(inp.value); lst.scrollTop = 0; };
   oNhom.onclick = function (e) {
     var t = e.target.closest('[data-nh]'); if (!t) return;
     posNhomChon = t.getAttribute('data-nh');
-    veNhom(); draw(inp.value);
+    veNhom(); draw(inp.value); lst.scrollTop = 0;
   };
   var shQ = box.querySelector('#shQuet');
   if (shQ) shQ.onclick = async function () {
     var code = null;
     try { code = await scanBarcode(); } catch (e) { code = null; }
-    if (code) { inp.value = code; draw(code); }
+    if (code) { inp.value = code; draw(code); lst.scrollTop = 0; }
   };
   function close() { daDong = true; ov.remove(); if (onDong) onDong(); }
   ov.onclick = function (e) { if (e.target === ov) close(); };
@@ -21625,7 +21636,7 @@ function posSheetMon(items, onPick, onDong, demSo) {
       setTimeout(function () {
         var soSau = soCacDong(), khacDong = soSau.length !== soTruoc.length ||
           soSau.some(function (n, k) { return k !== viTri && n !== soTruoc[k]; });
-        if (khacDong || viTri < 0 || !r.isConnected) { draw(inp.value); return; }
+        if (khacDong || viTri < 0 || !r.isConnected) { draw(inp.value, soVe); return; }
         var tam = document.createElement('div');
         tam.innerHTML = dongHtml(it);
         var moi = tam.firstElementChild || tam.firstChild;
@@ -21650,10 +21661,11 @@ function posSheetMon(items, onPick, onDong, demSo) {
     nhoms = [];
     items.forEach(function (it) { if (it.nhom && nhoms.indexOf(it.nhom) < 0) nhoms.push(it.nhom); });
     nhoms = posXepNhom(nhoms);
-    veNhom(); draw(inp.value);
+    veNhom(); draw(inp.value, soVe);
     if (!neo) return;
     var vt = -1;
     dangHien.forEach(function (it, k) { if (it.value === neo.ma) vt = k; });
+    if (vt >= soVe) draw(inp.value, vt + LO);
     var d = vt >= 0 && lst.querySelectorAll('.shi')[vt];
     if (d) lst.scrollTop += d.getBoundingClientRect().top - lst.getBoundingClientRect().top - neo.cach;
   }
@@ -31640,7 +31652,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1076';
+var APPVER = '1077';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -99790,7 +99802,11 @@ function uiBThayMot(el) {
   uiBGiuTen(el, chuCu);
 }
 
-function uiBQuet(goc) {
+function uiBQuet(goc) { uiBQuetPhan(goc); uiBCanhGiuaXong(); }
+/* v1077 (quầy 26/12 "bấm vào mất 5 tới 6 giây mới sổ menu"): bộ theo dõi từng gọi uiBQuet cho TỪNG phần tử thêm
+   vào, mỗi lần kết bằng một lượt đọc rồi ghi kiểu. Vẽ lại bảng 538 món là 538 lượt tính lại cả trang. Nay bộ
+   theo dõi gọi uiBQuetPhan cho mọi phần tử rồi canh giữa MỘT lần. Ca: kiem_thu/hanh_vi/quet_mot_luot_1077.js. */
+function uiBQuetPhan(goc) {
   if (!uiB() || !goc || !goc.querySelectorAll) return;
   try {
     if (goc.matches && goc.matches(UIB_O_ICON)) uiBThayMot(goc);
@@ -99807,7 +99823,6 @@ function uiBQuet(goc) {
     uiBQuetChu(goc);
     uiBChon(goc);
   } catch (e) { }
-  uiBCanhGiuaXong();
 }
 
 /* v691 (#614, anh Viet 24/11 "con nhieu emoji cu bi lan"): may quet chi phu o mot bieu tuong
@@ -100302,12 +100317,13 @@ function uiBTheoDoi() {
     for (var i = 0; i < ds.length; i++) {
       var them = ds[i].addedNodes;
       for (var j = 0; j < them.length; j++) {
-        if (them[j].nodeType === 1) uiBQuet(them[j]);
+        if (them[j].nodeType === 1) uiBQuetPhan(them[j]);
         /* Ma dat lai chu cua nut bang textContent: nut con mot nut chu moi. */
-        else if (them[j].nodeType === 3 && them[j].parentElement) uiBQuet(them[j].parentElement);
+        else if (them[j].nodeType === 3 && them[j].parentElement) uiBQuetPhan(them[j].parentElement);
       }
-      if (ds[i].type === 'characterData' && ds[i].target.parentElement) uiBQuet(ds[i].target.parentElement);
+      if (ds[i].type === 'characterData' && ds[i].target.parentElement) uiBQuetPhan(ds[i].target.parentElement);
     }
+    uiBCanhGiuaXong();
     uiBHenVuaSo();
   });
   /* Theo doi CA body (Codex UI04): bang truot, hop chon gan vao body, ngoai #vgb. */

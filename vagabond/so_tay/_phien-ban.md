@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1077
+- Không đổi thao tác: bấm Thêm món ở Tính tiền là bảng món mở ngay, không còn đứng máy vài giây; cuộn xuống thì món hiện tiếp. Các màn danh sách dài khác cũng nhẹ hơn.
+
 ## v1076
 - Không đổi thao tác: việc chạy nền thôi xoá bộ nhớ đệm của cả hệ thống 8 lần mỗi giờ, nên Kiểm bánh, trang khách và các màn khác ít phải tính lại từ đầu. Tên người vừa đổi hiện sau tối đa 10 phút.
 
