@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1071 (anh Việt 26/12/2026): khách đã xem tin tiệm gửi, trên Chat tư vấn khách.
+"""v1072 (anh Việt 26/12/2026): khách đã xem tin tiệm gửi, trên Chat tư vấn khách.
 
 Chỉ kênh có báo mới biết: Instagram, Messenger (nguồn Meta), WhatsApp, Zalo OA. Kênh qua Pancake không có.
 Sự kiện: {kenh, ma_kenh, ma_khach, ma_tin: [mã tin đã xem], moc_ms: giờ xem}.

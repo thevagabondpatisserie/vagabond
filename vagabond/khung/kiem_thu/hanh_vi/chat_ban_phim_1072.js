@@ -1,7 +1,7 @@
-/* v1071 (anh Việt 26/12/2026): bàn phím iPhone mở thì đầu màn chat đứng yên. Chạy THẬT htkNghePhim, htkTheoPhim của
+/* v1072 (anh Việt 26/12/2026): bàn phím iPhone mở thì đầu màn chat đứng yên. Chạy THẬT htkNghePhim, htkTheoPhim của
  * 97-hop-thu.js trên DOM giả, visualViewport giả, không mạng.
  *
- *   node chat_ban_phim_1071.js [đường 97-hop-thu.js]     in JSON kết quả
+ *   node chat_ban_phim_1072.js [đường 97-hop-thu.js]     in JSON kết quả
  */
 'use strict';
 var fs = require('fs');

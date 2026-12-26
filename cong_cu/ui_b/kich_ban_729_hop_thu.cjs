@@ -141,7 +141,7 @@ var MO_DAI = JSON.parse(JSON.stringify(MO));
 MO_DAI.message.tin = Array.from({ length: 40 }, function (_, i) {
   return Object.assign({}, MO.message.tin[0], { name: 'X' + i, chieu: i % 3 ? 'Vào' : 'Ra', trang_thai: i % 3 ? 'Đã nhận' : 'Đã gửi', noi_dung: 'Tin thử số ' + i + ', dài vừa đủ để xuống hai dòng trên điện thoại' });
 });
-/* v1071: khách đã xem tới tin 09:30, chưa xem tin 09:34. */
+/* v1072: khách đã xem tới tin 09:30, chưa xem tin 09:34. */
 var MO_XEM = JSON.parse(JSON.stringify(MO));
 MO_XEM.message.ht.kenh = 'instagram'; MO_XEM.message.du_thao = [];
 MO_XEM.message.tin.push({ name: 'T4', chieu: 'Ra', loai: 'Chữ', noi_dung: 'Dạ được ạ, em giữ 2 hộp giao ngày 24 cho mình nha.', luc: '2026-11-20 09:30:00', nguon: 'Sales', ten_nguoi: 'Sales ca sáng', trang_thai: 'Đã gửi' },

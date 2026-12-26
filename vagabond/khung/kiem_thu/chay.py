@@ -806,8 +806,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_chat_nhanh_1058,
 	thu_gop_kenh_1060,
 	thu_zalo_ca_nhan_1066,
-	thu_chat_ban_phim_1071,
-	thu_da_xem_1071,
+	thu_chat_ban_phim_1072,
+	thu_da_xem_1072,
 )
 
 

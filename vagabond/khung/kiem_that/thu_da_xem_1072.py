@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Bench v1071: khách đã xem, chạy THẬT trên MariaDB. Trang, khách, tin đều giả, mã theo giờ chạy; Cài đặt ở bản riêng;
+"""Bench v1072: khách đã xem, chạy THẬT trên MariaDB. Trang, khách, tin đều giả, mã theo giờ chạy; Cài đặt ở bản riêng;
 chỉ chạm hội thoại do ca tạo. Không gọi ra ngoài."""
 
 import time
@@ -14,10 +14,10 @@ from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, khong_nem, la
 
 
-@ca("1071 khách đã xem: ghi đúng mốc, chỉ tiến không lùi, không lẫn hội thoại; kênh tắt hoặc qua Pancake thì bỏ; khung chat đọc được")
+@ca("1072 khách đã xem: ghi đúng mốc, chỉ tiến không lùi, không lẫn hội thoại; kênh tắt hoặc qua Pancake thì bỏ; khung chat đọc được")
 def _():
 	bay = int(time.time())
-	trang = "KT1071%d" % bay
+	trang = "KT1072%d" % bay
 	gio = now_datetime().replace(microsecond=0)
 
 	def ht(ma):

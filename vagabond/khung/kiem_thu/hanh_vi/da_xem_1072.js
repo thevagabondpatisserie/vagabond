@@ -1,5 +1,5 @@
-/* v1071 (anh Việt 26/12/2026): chữ "Khách đã xem" đứng ở đúng tin cuối khách đã xem của từng kênh.
- * Chạy THẬT htkDaXem của 97-hop-thu.js, dữ liệu giả.  node da_xem_1071.js */
+/* v1072 (anh Việt 26/12/2026): chữ "Khách đã xem" đứng ở đúng tin cuối khách đã xem của từng kênh.
+ * Chạy THẬT htkDaXem của 97-hop-thu.js, dữ liệu giả.  node da_xem_1072.js */
 'use strict';
 var fs = require('fs');
 var path = require('path');

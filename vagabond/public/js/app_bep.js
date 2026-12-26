@@ -31564,7 +31564,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1071';
+var APPVER = '1072';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -109540,7 +109540,7 @@ function htkCss() {
     '@media (max-width:600px){#hkHt .hk-dai .ten{display:none}#hkHt .hk-dai{gap:6px}#hkHt .hk-dai .hk-tt{padding-left:8px;padding-right:8px}#hkHt .hk-dai .hk-tt svg{display:none}#hkHt .hk-dai [data-them]{padding:0;width:44px;justify-content:center}#hkHt .hk-dai [data-them] svg{display:inline}}',
     '#hkHt .hk-soan{bottom:-24px;margin:8px calc(-1*var(--ui-le-may,12px)) -24px;padding:8px var(--ui-le-may,12px) max(16px,calc(env(safe-area-inset-bottom,0px) + 4px))}',
     '#vgb.hk-phim #hkHt .hk-soan{padding-bottom:8px}',
-    /* v1071: chat ít tin thì ô trả lời vẫn nằm sát đáy, không lơ lửng giữa màn với mảng nền lệch màu bên dưới. */
+    /* v1072: chat ít tin thì ô trả lời vẫn nằm sát đáy, không lơ lửng giữa màn với mảng nền lệch màu bên dưới. */
     '#hkHt{display:flex;flex-direction:column;min-height:100%}#hkHt .hk-tinw{flex:1 0 auto;min-width:0}#hkHt .hk-dai,#hkHt .hk-gopw,#hkHt .hk-soan{flex:none}',
     '.hk-m3 .hk-dai{position:sticky;top:0;z-index:3;padding:8px 2px;background:var(--ui-bar-solid,#f6f7f9)}',
     /* Ba cột: tên khách ghim ở đầu cột chat (điện thoại đã có ở tiêu đề màn). Cột hẹp thì tên một hàng, nút một hàng, không cắt chữ. */
@@ -109959,7 +109959,7 @@ function htkDong(r, chon) {
 
 /* ==================== 2. Hội thoại ==================== */
 
-/* v1071 (anh Việt 26/12/2026): iPhone bật bàn phím không thu nhỏ trang mà đẩy cả trang lên, đầu màn có tên khách trôi
+/* v1072 (anh Việt 26/12/2026): iPhone bật bàn phím không thu nhỏ trang mà đẩy cả trang lên, đầu màn có tên khách trôi
    khỏi mép trên. Khung app thu lại vừa phần còn nhìn thấy, nên đầu màn đứng yên và ô trả lời nằm sát bàn phím.
    THUẦN: phần còn nhìn thấy khi bàn phím đang mở, null khi không cần thu. Hụt dưới 120 điểm là thanh địa chỉ (iOS 26 còn
    để lại 24 điểm sau khi bàn phím đóng), phóng to bằng hai ngón thì để nguyên. */
@@ -110176,7 +110176,7 @@ async function htkTaiCu(el, ht, o, nut) {
   } catch (e) { toast(htkLoi(e)); nut.disabled = false; }
 }
 
-/* v1071 (anh Việt 26/12/2026): mỗi kênh một mốc khách đã xem; ghi chữ ở đúng tin cuối khách đã xem, các tin trên nó hiểu là đã xem. */
+/* v1072 (anh Việt 26/12/2026): mỗi kênh một mốc khách đã xem; ghi chữ ở đúng tin cuối khách đã xem, các tin trên nó hiểu là đã xem. */
 function htkDaXem(m) {
   var ra = {}, moc = (m || {}).da_xem || {};
   Object.keys(moc).forEach(function (y) {
