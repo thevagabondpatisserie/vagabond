@@ -1459,7 +1459,8 @@ def xin_chuyen_nvl(ten, bep=None, gui=None, may=0):
 	Tính lại lúc bấm, theo phần bánh CHƯA làm và tồn thật ở kho bếp, nên không phụ thuộc bảng
 	nguyên liệu chép lúc lập phiếu. Trừ phần đã có phiếu xin đang chờ: bấm hai lần không ra hai
 	phiếu. Một món máy không tính được (đã ngừng dùng, chưa khai bếp...) thì để riêng và nêu tên,
-	các món còn lại vẫn đi (v1026).
+	các món còn lại vẫn đi (v1026). Phiếu chỉ xin phần Kho tổng đang có (anh Việt 26/12/2026); phần
+	Kho tổng cũng hết thì 06:00 vào Gom yêu cầu mua (viec_tu_dong.lam_ycmh_tu_dong).
 
 	`gui` giữ trong chữ ký cho app cũ còn trong bộ đệm: phiếu luôn được gửi để kho thấy ngay.
 	`may`: phiếu do lịch tự động gửi, mang dấu Máy soạn."""
@@ -1473,10 +1474,11 @@ def xin_chuyen_nvl(ten, bep=None, gui=None, may=0):
 	bep = (bep or "").strip().lower()
 	if bep:
 		can = [d for d in can if d["bep"] == bep]
-	r = ksx.gui_xin_kho_tong(can, "kế hoạch %s" % ten, may=may)
+	r = ksx.gui_xin_kho_tong(can, "kế hoạch %s" % ten, may=may, chi_con_hang=1)
 	rieng += nlk.bi_chan(r["hong"])
 	cau = [r["ghi_chu"]] + ["Để riêng %s" % c for c in nlk.cau_rieng(rieng, ten_mon)]
-	return {"ok": 1 if r["phieu"] else 0, "phieu": r["phieu"], "rieng": nlk.cau_rieng(rieng, ten_mon), "ghi_chu": " ".join(cau)}
+	return {"ok": 1 if r["phieu"] else 0, "phieu": r["phieu"], "rieng": nlk.cau_rieng(rieng, ten_mon),
+		"het": ksx.cau_het(r.get("het")), "ghi_chu": " ".join(c for c in cau if c)}
 
 
 @frappe.whitelist()

@@ -157,7 +157,7 @@ def _():
 class _Xin:
 	"""Hệ giả cho xin_kho_tong: khoá có tên, tồn Bin, phiếu đang chờ, lập phiếu."""
 
-	def __init__(self, ton, cho=(), khoa=1, kho_ok=True, thay=None, lo=(), chan=()):
+	def __init__(self, ton, cho=(), khoa=1, kho_ok=True, thay=None, lo=(), chan=(), hang=None, het_han=()):
 		# cho: (mã, kho, số xin, số đã giao[, ngày lập]); thay: {mã: [mã thay]}; lo: mã theo lô.
 		self.ton, self.cho, self.khoa, self.kho_ok = ton, list(cho), khoa, kho_ok
 		self.thay, self.lo = thay or {}, set(lo)
@@ -165,6 +165,9 @@ class _Xin:
 		self.truoc_doc = None
 		# chan: mã mà ERPNext không nhận, cả phiếu chứa nó bị chặn lúc lưu.
 		self.chan = set(chan)
+		# hang: {mã theo hãng: mã chung} đã gom.
+		self.hang = hang or {}
+		self.het_han = set(het_han)
 
 	def sql(self, q, args=None, as_dict=False):
 		self.cau.append(q.split()[0] + " " + q.split()[1])
@@ -174,12 +177,20 @@ class _Xin:
 			return [[self.khoa]]
 		if "release_lock" in q:
 			return [[1]]
+		if "sum(i.stock_qty" in q:
+			hua = {}
+			for r in self.cho:
+				if r[0] in args["ma"] and (len(r) < 5 or r[4] == str(args["nay"]) or "m.transaction_date = %(nay)s" not in q):
+					hua[r[0]] = hua.get(r[0], 0) + r[2] - r[3]
+			return [NS(ma=m, sl=s) for m, s in hua.items()]
 		if "Material Request Item" in q:
 			assert "for update" in q, "đọc phiếu chờ phải khoá"
 			hom_nay = "2026-11-13"
 			ra = []
 			for r in self.cho:
 				m, w, s, o = r[:4]
+				if m not in args["ma"] or w not in args["kho"]:
+					continue
 				ngay = r[4] if len(r) > 4 else hom_nay
 				if "transaction_date >=" in q and ngay < str((args or {}).get("tu")):
 					continue
@@ -216,15 +227,17 @@ class _Xin:
 			savepoint=lambda ten: nhat.append(("moc", len(he.phieu))), rollback=lui,
 			exists=lambda dt, ten: self.kho_ok,
 			get_value=lambda dt, f, cot: self.ton.get((f["item_code"], f["warehouse"]), 0))
-		bins = lambda dt, filters=None, **k: [NS(item_code=m, warehouse=w, actual_qty=q) for (m, w), q in self.ton.items()]
+		bins = lambda dt, filters=None, **k: [NS(name=m, stock_uom="ML", disabled=0) for m in filters["name"][1]] if dt == "Item" else [NS(item_code=m, warehouse=w, actual_qty=q) for (m, w), q in self.ton.items()]
 		with patch.object(ksx.frappe, "get_roles", lambda *a: ["Manufacturing User"], create=True), \
 				patch.object(ksx.frappe, "db", db, create=True), \
 				patch.object(ksx.frappe, "get_all", bins, create=True), \
-				patch.object(ksx.frappe, "get_cached_value", lambda dt, ma, f, as_dict=False: {"item_name": "Tên " + ma, "stock_uom": "ML"}, create=True), \
+				patch.object(ksx.frappe, "get_cached_value", lambda dt, ma, f, as_dict=False: {"item_name": "Tên " + ma, "stock_uom": "ML", "end_of_life": "2026-11-12" if ma in he.het_han else "2099-12-31"}, create=True), \
 				patch.object(ksx.frappe, "new_doc", new_doc, create=True), \
 				patch.object(ksx.frappe, "get_meta", lambda dt: NS(has_field=lambda f: False), create=True), \
 				patch.object(ksx.frappe, "log_error", lambda *a, **k: None, create=True), \
 				patch.object(ksx.frappe, "get_traceback", lambda: "", create=True), \
+				patch("vagabond.hang_duoc_mua.ma_con_cua", lambda cac: {c: m for c, m in he.hang.items() if m in cac}), \
+				patch.object(ksx.frappe.utils, "nowdate", lambda: "2026-11-13", create=True), \
 				patch.object(lo_hang, "_theo_lo", lambda ma: 1 if ma in he.lo else 0), \
 				patch.object(lo_hang, "_cac_ma_thay_the", lambda ma: list(he.thay.get(ma) or [])), \
 				patch("frappe.utils.nowdate", lambda: "2026-11-13", create=True):

@@ -92,7 +92,7 @@ def _doc_su_kien():
 	la("vật lạ", t.doc_meta({"object": "user"}), [])
 
 
-@ca("v1068 cuộc chat Pancake đang giữ: tin Instagram về ở standby vẫn đọc đủ, đúng chiều; về cả hai ngả thì cùng một mã tin")
+@ca("v1070 cuộc chat Pancake đang giữ: tin Instagram về ở standby vẫn đọc đủ, đúng chiều; về cả hai ngả thì cùng một mã tin")
 def _standby():
 	khach = {"sender": {"id": "K1"}, "recipient": {"id": "IG1"}, "timestamp": 1000, "message": {"mid": "m1", "text": "giao đúng giờ giúp mình"}}
 	tiem = {"sender": {"id": "IG1"}, "recipient": {"id": "K1"}, "timestamp": 2000, "message": {"mid": "m2", "text": "dạ", "is_echo": True, "app_id": 9}}
@@ -104,7 +104,7 @@ def _standby():
 	dung("Trang xin cả standby", "standby" in t.TRUONG_TRANG.split(","))
 
 
-@ca("v1068 Meta từ chối vì ứng dụng khác giữ cuộc chat: câu lỗi chỉ sang Pancake; lỗi khác giữ câu cũ")
+@ca("v1070 Meta từ chối vì ứng dụng khác giữ cuộc chat: câu lỗi chỉ sang Pancake; lỗi khác giữ câu cũ")
 def _giu_chat():
 	import sys
 	import types

@@ -373,7 +373,7 @@ def doc_meta(goi):
 	Pancake hay từ chính hệ thống: ghi chiều Ra để lịch sử đủ, trùng mã tin
 	thì cửa ghi bỏ qua. Sự kiện đã xem, đã nhận thì bỏ.
 
-	v1068: cuộc chat đang do ứng dụng khác giữ (Pancake, theo Định tuyến cuộc trò chuyện của Meta) thì tin khách
+	v1070: cuộc chat đang do ứng dụng khác giữ (Pancake, theo Định tuyến cuộc trò chuyện của Meta) thì tin khách
 	về ở entry[].standby[], cùng dạng. Không đọc là sót khách (26/12/2026). Tin về cả hai ngả thì cửa ghi bỏ trùng.
 	"""
 	goi = goi if isinstance(goi, dict) else {}
@@ -1342,7 +1342,7 @@ def chuan_nhap(d, ma_mon_hop_le, sales_hop_le, cua_hang_hop_le=None):
 # v739 (anh Việt 08/12/2026, nối tin Instagram): Trang phải đăng ký ứng dụng thì Meta
 # mới gửi tin Messenger, Instagram về. Instagram chỉ cần Trang đăng ký một trường bất kỳ;
 # trường tin Instagram khai ở mục Webhooks của ứng dụng trên Meta.
-# v1068: thêm standby, tin của cuộc chat đang do ứng dụng khác (Pancake) giữ.
+# v1070: thêm standby, tin của cuộc chat đang do ứng dụng khác (Pancake) giữ.
 TRUONG_TRANG = "messages,messaging_postbacks,message_echoes,standby"
 
 

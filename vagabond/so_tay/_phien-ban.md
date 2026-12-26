@@ -12,9 +12,17 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1068
+## v1070
 - Khách Instagram nhắn dở trên Pancake
 Sửa: Khách đang nhắn dở trên Pancake mà nhắn tiếp Instagram thì tin vẫn vào Chat tư vấn khách. | Khách Instagram nhắn dở trên Pancake
+
+## v1069
+- Xin chuyển nguyên liệu từ kho tổng về bếp
+- Tồn tối thiểu: hệ thống soạn sẵn hàng Kho tổng cần mua
+Sửa: Phiếu xin chuyển nguyên liệu máy gửi 00:15 chỉ còn món Kho tổng 307 đang có hàng, ghi đúng mã kho đang giữ. Hết dòng xin 1 gram vô lý. | Xin chuyển nguyên liệu từ kho tổng về bếp
+Mới: Món kế hoạch cần mà Kho tổng hết thì 06:00 tự vào Gom yêu cầu mua, chip đỏ Kế hoạch thiếu. | Tồn tối thiểu: hệ thống soạn sẵn hàng Kho tổng cần mua
+Việc Bếp / Kho: Soạn và ghi sổ theo đúng phiếu máy gửi, món trên phiếu đều là món Kho tổng đang có. | Xin chuyển nguyên liệu từ kho tổng về bếp
+Việc Kế toán / Thu mua: Mở Gom yêu cầu mua, chốt món có chip đỏ Kế hoạch thiếu trước. | Tồn tối thiểu: hệ thống soạn sẵn hàng Kho tổng cần mua
 
 ## v1067
 - Tải bộ hồ sơ chứng từ của tháng để sao lưu

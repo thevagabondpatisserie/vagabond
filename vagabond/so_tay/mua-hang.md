@@ -401,7 +401,7 @@ Từ khoá: tồn tối thiểu, trữ hàng, hàng sắp hết, yêu cầu mua 
 Mỗi sáng hệ thống tính tồn tối thiểu của từng nguyên liệu ở Kho tổng 307. Món xuống dưới mức vào thẳng Gom yêu cầu mua, bếp không phải canh.
 
 **Các bước**
-1. Mở Gom yêu cầu mua. Món có chip Dưới tồn tối thiểu là hệ thống soạn.
+1. Mở Gom yêu cầu mua. Món có chip Dưới tồn tối thiểu là hệ thống soạn. Chip đỏ Kế hoạch thiếu là món kế hoạch hôm nay cần mà Kho tổng đã hết: chốt trước.
 2. Xem số mua, sửa nếu cần, bấm [[Chốt đơn]].
 3. Đầu màn có giá trị nguyên liệu đang nằm ở Kho tổng so với trần. Bấm dòng Đang hoãn để xem món chưa mua vì vượt trần.
 
@@ -413,7 +413,7 @@ Mỗi sáng hệ thống tính tồn tối thiểu của từng nguyên liệu �
 - Vượt trần tiền thì hoãn món chưa gấp. Món sẽ hết trước khi hàng về vẫn mua.
 
 **Lưu ý**
-- Món xuất dưới 4 ngày trong 28 ngày không tính: bếp cần thì xin mua như thường.
+- Món xuất dưới 4 ngày trong 28 ngày không có tồn tối thiểu: hệ thống chỉ soạn khi kế hoạch hôm nay thiếu, còn lại bếp xin mua như thường.
 - Bánh khách đặt trước chưa cộng vào lượng dùng. Đợt đặt lớn thì gõ thêm số mua.
 - Chưa ai chốt thì sáng sau thay bằng số mới. Đã từ chối thì 3 ngày sau mới soạn lại.
 
