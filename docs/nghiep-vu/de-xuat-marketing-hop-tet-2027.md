@@ -58,9 +58,9 @@ Dữ kiện lấy từ catalogue tiệm đã phát hành. Kênh khác rút gọn
 
 > KHĂN BANDANA MÀU NƯỚC CHO HAI NĂM LỬA
 >
-> Người xưa có câu "Bính Ngọ Đinh Mùi chi ách", ý chỉ những biến động giữa hai năm này vì theo quan niệm "Bính" và "Đinh" đều là hai hành hoả đi kế tiếp nhau thì Hoả khí rất mạnh. Hồng Mại đời Nam Tống cũng chép trong "Dung Trai Tuỳ Bút" về nhiều sự kiện xảy ra trong hai năm này.
+> Người xưa có câu "Bính Ngọ Đinh Mùi chi ách", ý chỉ những biến động giữa hai năm này vì theo quan niệm "Bính" và "Đinh" đều thuộc hành Hoả, đi kế tiếp nhau thì Hoả khí rất mạnh. Hồng Mại đời Nam Tống cũng chép trong "Dung Trai Tuỳ Bút" về nhiều sự kiện xảy ra trong hai năm này.
 >
-> Khăn Bandana Tết năm nay vì vậy được The Vagabond thiết kế theo màu nước theo chủ đề hộp "Eau de Mùi" - Nước thơm năm Mùi. Khăn Bandana được tặng kèm cho 150 đơn hàng đầu tiên như lời chúc mát mẻ trong năm mới gửi đến quý khách đặt hàng sớm.
+> Khăn Bandana Tết năm nay vì vậy được The Vagabond thiết kế màu nước theo chủ đề hộp "Eau de Mùi" - Nước thơm năm Mùi. Khăn Bandana được tặng kèm cho 150 đơn hàng đầu tiên như lời chúc mát mẻ trong năm mới gửi đến quý khách đặt hàng sớm.
 >
 > 🧣 Khăn dành cho 150 đơn đầu tiên đặt và hoàn tất thanh toán đến hết thứ Ba 29/12/2026, mỗi đơn một khăn.\
 > 📦 Hộp 9 bánh kèm túi: 820.000đ (đã gồm VAT, chưa gồm phí giao).\
