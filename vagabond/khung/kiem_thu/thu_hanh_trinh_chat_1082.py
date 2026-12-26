@@ -369,6 +369,15 @@ def _mot_tin_nguoc():
 			_tin(s, "td:xn:DHT-1", "Đã gửi", phut)
 			la("chưa rõ rồi kênh báo đã tới: ghi bù, không gửi thêm", (s.hd.gui_xac_nhan("DHT-1", "a", da_xn="").get("lap"), s.gui, s.d["xac_nhan_luc"],
 				s.kho.bang["Vagabond Hoi Thoai"]["HT-KHAC"]["giai_doan"]), (1, [], BAY_GIO, "Thanh toán"))
+	truoc = BAY_GIO - datetime.timedelta(hours=1)
+	with _San(xac_nhan_luc=truoc, **cu) as s, um.patch.object(s.hd, "_xn_dang", lambda x: 0):
+		s.kho.bang["Vagabond Hoi Thoai"]["HT-KHAC"] = dict(s.kho.bang["Vagabond Hoi Thoai"]["HT-1"], name="HT-KHAC")
+		bam = lambda: s.hd.gui_xac_nhan("DHT-1", "a", da_xn=str(truoc))  # noqa: E731
+		_tin(s, "xn:DHT-1:b", "Chưa rõ", 10)
+		la("đơn đã báo, lần gửi lại chưa rõ: hỏi", (bam().get("hoi"), s.gui), (1, []))
+		_tin(s, "xn:DHT-1:b", "Đã gửi", 10)
+		la("rồi kênh báo lần gửi lại đã tới: ghi bù, không gửi", (bam().get("lap"), s.gui, s.d["xac_nhan_luc"]), (1, [], BAY_GIO))
+		la("màn thấy giờ mới, Sales muốn gửi nữa thì gửi", (s.hd.gui_xac_nhan("DHT-1", "c", da_xn=str(BAY_GIO)).get("lap"), len(s.gui)), (None, 1))
 	for khoa, tt, phut, chan in (("td:xn:DHT-1", "Đang gửi", 0, 1), ("xn:DHT-1:b", "Đang gửi", 1, 1),
 			("xn:DHT-1:a", "Đang gửi", 0, 0), ("td:xn:DHT-1", "Lỗi", 0, 0), ("xn:DHT-12:b", "Đang gửi", 0, 0)):
 		with _San(**cu) as s, um.patch.object(s.hd, "_xn_dang", lambda x: 0):

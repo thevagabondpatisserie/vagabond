@@ -1543,8 +1543,9 @@ def gui_xac_nhan(ma=None, khoa_gui=None, ht=None, da_xn=None, chac=0):
 	moc, vua = x.get("xac_nhan_luc"), now_datetime() - datetime.timedelta(minutes=2)
 	truoc = [r for r in _tin_xac_nhan(d.name) if not moc or r.luc > moc]
 	toi = [r for r in truoc if r.trang_thai == "Đã gửi"]
-	if toi and not moc:
-		# Tin trước báo chưa rõ rồi kênh xác nhận đã tới: ghi bù giờ báo khách, không gửi thêm.
+	if toi:
+		# Tin trước báo chưa rõ rồi kênh xác nhận đã tới (cả lần gửi lại của đơn đã báo): ghi bù giờ báo
+		# khách, không gửi thêm. Tin gửi trọn vẹn luôn có giờ báo SAU giờ gửi nên không rơi vào đây.
 		ghi_da_xac_nhan(d.name, toi[0].hoi_thoai, link)
 		frappe.db.commit()
 		return {"ok": 1, "lap": 1, "link": ""}
