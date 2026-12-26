@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1067
+- Tải bộ hồ sơ chứng từ của tháng để sao lưu
+Mới: Báo cáo có Bộ hồ sơ chứng từ: chọn tháng rồi tải mọi hoá đơn, báo giá, uỷ nhiệm chi, đã đặt tên và xếp thư mục sẵn. | Tải bộ hồ sơ chứng từ của tháng để sao lưu
+Việc Kế toán / Thu mua: Đầu mỗi tháng, kế toán trưởng vào Báo cáo, Bộ hồ sơ chứng từ, tải bộ của tháng trước rồi chép vào nơi sao lưu. | Tải bộ hồ sơ chứng từ của tháng để sao lưu
+
 ## v1066
 - Chat tư vấn khách: tin nhắn Zalo cá nhân của tiệm
 Mới: Khách nhắn Zalo cá nhân của tiệm cũng vào Chat tư vấn khách, trả lời ngay trong app. Nhóm chat và nhân viên không đưa vào. | Chat tư vấn khách: tin nhắn Zalo cá nhân của tiệm

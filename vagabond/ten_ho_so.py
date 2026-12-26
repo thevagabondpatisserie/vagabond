@@ -41,6 +41,7 @@ LOAI_THEO_O = {
 	("Purchase Receipt", "custom_hinh_nhan_hang_2"): "anh-nhan-hang",
 	("Purchase Receipt", "custom_scan_bien_ban"): "giao-hang",
 	("Purchase Invoice", ""): "hoa-don",
+	("MInvoice Invoice", ""): "hoa-don",
 	("Sales Invoice", ""): "chung-tu",
 	("Payment Entry", ""): "uy-nhiem-chi",
 	("Vagabond Ho So TT", ""): "chung-tu",
@@ -63,7 +64,7 @@ DOCTYPE_BO = frozenset({
 })
 
 # Ô nào trên chứng từ là đối tác. Ô đầu tiên có chữ thì lấy.
-O_DOI_TAC = ("supplier_name", "ten_ncc", "customer_name", "ten_khach", "party_name", "item_name", "ten_banh")
+O_DOI_TAC = ("supplier_name", "ten_ncc", "customer_name", "ten_khach", "party_name", "item_name", "ten_banh", "nguoi_mua_ban")
 
 
 # ------------------------------------------------------------------ phần thuần
