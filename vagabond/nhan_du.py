@@ -25,7 +25,7 @@ import json
 import frappe
 from frappe.utils import cint, flt, nowdate
 
-from vagabond import kho_sap
+from vagabond import kho_sap, thue_don_mua
 from vagabond.thue_ban_ra import TRUONG_GOC
 
 EPS = 0.0001
@@ -51,9 +51,12 @@ TRUONG_MOI = {
 # còn mang trạng thái nhận hàng, trạng thái gửi thư, lịch trả tiền của riêng nó.
 O_DAU = ("supplier", "company", "currency", "conversion_rate", "buying_price_list", "price_list_currency",
 	"plc_conversion_rate", "set_warehouse", "tax_category", "taxes_and_charges", "cost_center", "project",
-	"supplier_address", "contact_person", "billing_address", "shipping_address")
+	"supplier_address", "contact_person", "billing_address", "shipping_address",
+	# v1058: đơn gốc đã chọn thuế suất (kể cả KCT) thì phần dư theo đúng lựa chọn đó.
+	thue_don_mua.O_CHON, thue_don_mua.O_GOM)
 O_DONG = ("item_code", "item_name", "description", "uom", "stock_uom", "conversion_factor", "rate",
-	"warehouse", "cost_center", "project", "expense_account", "item_tax_template", "vgb_hang_mua", "vgb_giao_cho")
+	"warehouse", "cost_center", "project", "expense_account", "item_tax_template", "vgb_hang_mua", "vgb_giao_cho",
+	thue_don_mua.O_DONG)
 O_ANH = ("custom_hinh_nhan_hang_1", "custom_hinh_nhan_hang_2", "custom_scan_bien_ban")
 
 
@@ -147,6 +150,8 @@ def soan_don(don_goc, phan, phieu):
 			po.append("taxes", {o: t.get(o) for o in ("category", "add_deduct_tax", "charge_type", "account_head",
 				"description", "rate", TRUONG_GOC, "cost_center", "included_in_print_rate") if t.get(o) is not None})
 	po.flags.vgb_dan_xong = tuple(r.item_code for r in po.items)
+	# Giá đã theo đơn gốc, kể cả món tặng 0 đ: không điền lại theo lần mua trước.
+	po.flags.vgb_gia_da_xem = 1
 	po.flags.ignore_permissions = True
 	po.insert()
 	frappe.db.set_value("Purchase Order", po.name, O_HSD,

@@ -12,6 +12,7 @@ vẫn theo hoá đơn thật, đơn mua không ghi sổ.
 
 KHÔNG điền, để nguyên 0 đ:
   - dòng Hàng tặng;
+  - đơn soạn từ báo giá: người soạn đã xem giá từng dòng;
   - dòng đã có trong đơn từ lần lưu trước: người lập xem rồi vẫn để 0 (hàng mẫu)
     thì hệ thống không điền lại;
   - giá lần trước lệch từ 10 lần so với giá mua đang khai: một trong hai đang
@@ -29,6 +30,8 @@ không điền chính con số vừa từ chối (bench #1008). Món chưa mua l
 
 import frappe
 from frappe.utils import add_days, cint, flt, getdate, nowdate
+
+from vagabond.thue_don_mua import O_CHON, O_GOM
 
 SO_NGAY = 365
 LECH_LAN = 10.0
@@ -124,6 +127,9 @@ def _he_so(r):
 
 def dien_gia_trong(doc, method=None):
 	"""Hook before_validate của Đơn mua hàng."""
+	if doc.flags.get("vgb_gia_da_xem"):
+		# Đơn soạn từ báo giá: người soạn đã xem từng đơn giá và tổng, 0 đ là món tặng thật.
+		return
 	if cint(doc.get("docstatus")) or cint(doc.get("is_subcontracted")):
 		return
 	cty_tien = frappe.get_cached_value("Company", doc.company, "default_currency") if doc.get("company") else None
@@ -137,7 +143,8 @@ def dien_gia_trong(doc, method=None):
 	from vagabond import gia_mua
 
 	ma = sorted({r.item_code for r in dong})
-	gom_thue = gia_gom_thue(_dong_thue(doc))
+	# v1056: đơn có ô chọn thuế thì bảng thuế dựng SAU hook này theo ô Giá đã gồm VAT, đọc thẳng ô đó.
+	gom_thue = bool(cint(doc.get(O_GOM))) if doc.get(O_CHON) else gia_gom_thue(_dong_thue(doc))
 	lan, khai = ({}, {}) if gom_thue else (_lan_mua(ma, doc.company), gia_mua.gia_kho(ma))
 	da, chua = [], []
 	for r in dong:

@@ -503,6 +503,8 @@ def cho_bao_lau(tt, lap_luc, hom_nay=None, nguong=CHO_NGAY):
 import frappe  # noqa: E402
 from frappe.utils import cint, flt, now_datetime, nowdate  # noqa: E402
 
+from vagabond import ten_ho_so as ths  # noqa: E402
+
 SI = "Sales Invoice"
 
 # Ai được duyệt. Giám đốc và quản trị hệ thống, hết. Cố ý KHÔNG mở cho
@@ -683,11 +685,11 @@ def _anh_cua_to(name):
 		for f in frappe.get_all(
 			"File",
 			filters={"attached_to_doctype": SI, "attached_to_name": name},
-			fields=["file_url", "file_name"],
+			fields=["file_url", "file_name"] + ths.cot(),
 			order_by="creation asc", limit_page_length=0,
 		):
 			if la_anh(f.get("file_name")) or la_anh(f.get("file_url")):
-				ra.append({"url": f.get("file_url") or "", "ten": f.get("file_name") or ""})
+				ra.append({"url": f.get("file_url") or "", "ten": ths.ten_hien(f)})
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "hang_tang: doc anh dinh kem")
 	return ra

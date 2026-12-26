@@ -1422,8 +1422,12 @@ scheduler_events.setdefault("cron", {}).setdefault("4,19,34,49 * * * *", []).app
 # v768 (Codex #705): XML đính vào hoá đơn mua bất kỳ đường nào thì ghi lại ô Chữ ký CQT.
 # Chỉ trên doctype File, hàm tự lọc đúng hoá đơn mua và tệp .xml, nuốt mọi lỗi.
 _cu_tep = doc_events.setdefault("File", {}).get("after_insert", [])
-doc_events["File"]["after_insert"] = ([_cu_tep] if isinstance(_cu_tep, str) else list(_cu_tep)) + ["vagabond.chu_ky_cqt.sau_dinh_tep"]
+doc_events["File"]["after_insert"] = ([_cu_tep] if isinstance(_cu_tep, str) else list(_cu_tep)) + ["vagabond.chu_ky_cqt.sau_dinh_tep",
+	# v1056: tệp đã nằm trong chứng từ thì có tên hồ sơ theo quy ước ngay. Chỉ ghi ô tên riêng, nuốt mọi lỗi.
+	"vagabond.ten_ho_so.sau_them_tep"]
 del _cu_tep
+# v1056: đặt tên hồ sơ cho tệp cũ và tệp gắn vào chứng từ bằng đường khác, mỗi lượt một ít.
+scheduler_events.setdefault("cron", {}).setdefault("9,24,39,54 * * * *", []).append("vagabond.ten_ho_so.quet")
 
 # v664: token Threads sống 60 ngày, hệ thống tự gia hạn (mxh.py).
 scheduler_events.setdefault("cron", {}).setdefault("17 3 * * *", []).append("vagabond.mxh.gia_han_threads")

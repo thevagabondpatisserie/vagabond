@@ -225,19 +225,30 @@ def _vai():
 	return set(frappe.get_roles())
 
 
-def _tep_theo_url(ds_url):
-	"""Bảng tra tên gốc theo đường dẫn, đọc một lần cho cả danh sách."""
+def _tep_theo_url(ds_url, doctype=None, ten=None):
+	"""Bảng tra tên hồ sơ theo đường dẫn, đọc một lần cho cả danh sách."""
+	from vagabond import ten_ho_so
+
 	ds_url = [u for u in (ds_url or []) if u]
 	if not ds_url:
 		return {}
-	ra = {}
+	ra, nhom = {}, {}
 	for r in frappe.get_all(
 		"File",
 		filters={"file_url": ["in", ds_url]},
-		fields=["file_url", "file_name"],
+		fields=["file_url", "file_name", "attached_to_doctype", "attached_to_name"] + ten_ho_so.cot(),
+		order_by="creation desc",
 		limit_page_length=0,
 	):
-		ra.setdefault(r.file_url, r.file_name)
+		nhom.setdefault(r.file_url, []).append(r)
+	for u, cac in nhom.items():
+		dung = [r for r in cac if ten and r.attached_to_doctype == doctype and r.attached_to_name == ten]
+		# Ảnh nằm ở nhiều chứng từ mà không biết đang xem tờ nào thì giữ tên gốc, không
+		# mượn tên hồ sơ của tờ khác.
+		if dung or len({ten_ho_so.ten_hien(r) for r in cac}) == 1:
+			ra[u] = ten_ho_so.ten_hien((dung or cac)[0])
+		else:
+			ra[u] = cac[0].file_name
 	return ra
 
 
@@ -251,10 +262,10 @@ def dong_tep(url, doctype=None, ten=None, o=None):
 	), doctype, ten, frappe.session.user, o)
 
 
-def hien(ds_url):
-	"""Danh sách ô thumbnail cho màn hình, đã tra tên thật của từng tệp."""
+def hien(ds_url, doctype=None, ten=None):
+	"""Danh sách ô thumbnail cho màn hình, đã tra tên hồ sơ của từng tệp."""
 	ds = doc_ds(ds_url)
-	return gom_hien(ds, _tep_theo_url(ds))
+	return gom_hien(ds, _tep_theo_url(ds, doctype, ten))
 
 
 @frappe.whitelist()
@@ -331,16 +342,19 @@ def go_ra(url=None):
 	return {"ok": 1}
 
 
-def gan_vao(doctype, ten_chung_tu, o="tep_dinh_kem", ds_url=None):
+def gan_vao(doctype, ten_chung_tu, o="tep_dinh_kem", ds_url=None, loai=None):
 	"""Buộc các tệp còn treo vào một chứng từ đã có mã.
 
 	KHÔNG phải hàm mở ra ngoài: chỉ mô đun nghiệp vụ gọi, ngay sau khi lập
 	xong chứng từ. Mở ra ngoài thì bất cứ ai cũng buộc được tệp bất kỳ vào
 	chứng từ bất kỳ.
 
-	Trả về danh sách đường dẫn đã buộc thành công, theo đúng thứ tự người
-	lập đã chọn.
+	loai: loại giấy người dùng đã chọn (ten_ho_so.LOAI), một chữ cho mọi tệp hoặc
+	{đường dẫn: loại}. Trả về danh sách đường dẫn đã buộc thành công, theo đúng thứ
+	tự người lập đã chọn.
 	"""
+	from vagabond import ten_ho_so
+
 	ds = doc_ds(ds_url)
 	if not ds:
 		return []
@@ -370,6 +384,7 @@ def gan_vao(doctype, ten_chung_tu, o="tep_dinh_kem", ds_url=None):
 			"attached_to_field": o,
 			"is_private": 1,
 		}, update_modified=False)
+		ten_ho_so.dat_ten_em(r.name, (loai.get(u) if isinstance(loai, dict) else loai) or "")
 		xong.append(u)
 	return xong
 

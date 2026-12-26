@@ -38,6 +38,7 @@ import re
 import frappe
 from frappe.utils import add_days, cint, flt, now_datetime, nowdate
 
+from vagabond import ten_ho_so as ths
 from vagabond import so_don_erp_thuan
 from vagabond.lib import cfg, sdt
 
@@ -3301,11 +3302,11 @@ def ds(trang_thai="", so_dong=100, tim=""):
 		for f in frappe.get_all(
 			"File",
 			filters={"attached_to_doctype": DT, "attached_to_name": ["in", [d["name"] for d in ds_]]},
-			fields=["name", "attached_to_name", "file_url", "file_name"],
+			fields=["name", "attached_to_name", "file_url", "file_name"] + ths.cot(),
 			limit_page_length=0,
 		):
 			anh.setdefault(f["attached_to_name"], []).append(
-				{"url": f["file_url"], "ten": f["file_name"], "tep": f["name"]}
+				{"url": f["file_url"], "ten": ths.ten_hien(f), "tep": f["name"]}
 			)
 	# So hoa don dien tu cua don goc: doc mot luot cho ca trang roi va lai o
 	# nao con trong. Mot cau truy van cho ca danh sach, khong phai moi dong
@@ -3495,11 +3496,11 @@ def chi_tiet(ho_so):
 	# dan khong dung lam khoa duoc: hai tam cung ten tai len hai lan co the
 	# tro ve cung mot duong.
 	ra["anh"] = [
-		{"url": f["file_url"], "ten": f["file_name"], "tep": f["name"]}
+		{"url": f["file_url"], "ten": ths.ten_hien(f), "tep": f["name"]}
 		for f in frappe.get_all(
 			"File",
 			filters={"attached_to_doctype": DT, "attached_to_name": ho_so},
-			fields=["name", "file_url", "file_name"],
+			fields=["name", "file_url", "file_name"] + ths.cot(),
 			limit_page_length=0,
 		)
 	]
@@ -3985,7 +3986,7 @@ def _ds_unc(ma_pe):
 	try:
 		return [
 			{
-				"url": f["file_url"], "ten": f["file_name"],
+				"url": f["file_url"], "ten": ths.ten_hien(f),
 				"luc": str(f["creation"]), "tep": f["name"],
 				"la_anh": 1 if _la_anh(f["file_name"] or f["file_url"]) else 0,
 				"co": cint(f["file_size"]),
@@ -3993,7 +3994,7 @@ def _ds_unc(ma_pe):
 			for f in frappe.get_all(
 				"File",
 				filters={"attached_to_doctype": PE, "attached_to_name": ma_pe},
-				fields=["name", "file_url", "file_name", "creation", "file_size"],
+				fields=["name", "file_url", "file_name", "creation", "file_size"] + ths.cot(),
 				order_by="creation asc",
 				limit_page_length=0,
 			)

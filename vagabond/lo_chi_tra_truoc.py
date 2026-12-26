@@ -85,6 +85,8 @@ def trang_thai(docstatus, buoc, huy=0):
 import frappe  # noqa: E402
 from frappe.utils import add_days, cint, flt, nowdate  # noqa: E402
 
+from vagabond import ten_ho_so as ths  # noqa: E402
+
 
 def la_phieu(ten):
 	"""Mã này là phiếu chi (Payment Entry) chứ không phải hồ sơ thanh toán.
@@ -225,7 +227,7 @@ def unc_tho(ten):
 	ra = []
 	for url in tep_dinh_kem.doc_ds(frappe.db.get_value(PE, ten, "vgb_chi_unc")):
 		f = frappe.get_all("File", filters={"file_url": url, "attached_to_doctype": PE, "attached_to_name": ten},
-			fields=["name", "file_name", "file_url", "file_size", "is_private"], limit_page_length=1)
+			fields=["name", "file_name", "file_url", "file_size", "is_private"] + ths.cot(), limit_page_length=1)
 		if f:
 			ra.append(f[0])
 	return ra

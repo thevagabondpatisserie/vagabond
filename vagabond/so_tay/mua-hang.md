@@ -518,6 +518,71 @@ Xem đơn đã gửi nhà cung cấp, đã nhận bao nhiêu, đã lên hoá đ�
 - Tháng 8/2026 từng có 26 thư đơn mua không đi mà màn vẫn báo xong. Thấy Gửi lỗi thì báo quản trị hệ thống, đừng gửi lại liên tục.
 - Đơn còn món chưa về: kho nhận tiếp ở màn Nhập kho, thẻ [[Còn phải nhận]] (xem chương Kho).
 
+## Soạn đơn mua từ báo giá
+Từ khoá: báo giá nhà cung cấp, đọc báo giá, soạn đơn mua, tải báo giá, chụp báo giá, quotation, đơn mua nháp, xác nhận đơn mua
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Đơn mua hàng (/don-mua-hang) | [[Soạn đơn từ báo giá]], [[Lưu nháp đơn mua]], [[Xác nhận đơn mua]] |
+
+Thả báo giá vào, hệ thống đọc và soạn sẵn đơn. Thu mua chỉ kiểm rồi lưu.
+
+**Các bước**
+1. Vào Đơn mua hàng, bấm [[Soạn đơn từ báo giá]], chọn tệp PDF hoặc chụp ảnh (tối đa 5 tệp của một báo giá, mỗi tệp dưới 4 MB).
+2. Chờ đọc xong, thường dưới một phút. Rời màn thì bản đang kiểm vẫn giữ ở Phiếu đang soạn dở.
+3. Kiểm nhà cung cấp, ngày cần hàng, mã hàng, số lượng, đơn giá. Chỗ tô vàng là chỗ hệ thống chưa chắc.
+4. Chọn Thuế suất. Nhìn dòng đầu màn: tổng khớp số ghi trên báo giá là đạt.
+5. Bấm [[Lưu nháp đơn mua]]. Tệp báo giá nằm luôn trong đơn.
+6. Kiểm lần cuối trong đơn rồi bấm [[Xác nhận đơn mua]]. Kho thấy đơn để nhận hàng.
+
+**Lưu ý**
+- Phí giao, giảm giá, đặt cọc ghi trên báo giá chỉ được nhắc ở đầu màn, chưa đưa vào đơn.
+- Hệ thống không tự gửi thư cho nhà cung cấp khi xác nhận.
+- Món chưa có mã thì tạo mã ở Danh mục sản phẩm trước, rồi quay lại chọn.
+
+## Thuế suất và dòng thuế trên đơn mua
+Từ khoá: KCT, không chịu thuế, dòng thuế, thuế suất đơn mua, chưa chọn thuế, giá đã gồm VAT, mỗi món một mức
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kế toán | Đơn mua hàng (/don-mua-hang), mở một đơn nháp | [[Đổi]] ở dòng Thuế GTGT |
+
+Đơn nào cũng có dòng Thuế GTGT, kể cả 0 đ. Tô vàng là chưa ai chọn thuế suất.
+
+**Các bước**
+1. Mở đơn nháp, bấm [[Đổi]] ở dòng Thuế GTGT.
+2. Chọn 10%, 8%, 5%, 0%, Không chịu thuế (KCT) hoặc Mỗi món một mức.
+3. Báo giá ghi giá đã có VAT thì chọn Đã gồm VAT: tổng đơn giữ nguyên, thuế được tách ra.
+4. Bấm [[Lưu thuế suất]].
+
+**Lưu ý**
+- Báo giá không ghi thuế thì hệ thống để Chưa chọn, không tự đoán. Hỏi nhà cung cấp rồi chọn.
+- 0% và KCT là hai loại khác nhau khi kê khai, chọn đúng chữ trên báo giá.
+- Đơn cần hàng từ 01/01/2027 chọn 8% thì hệ thống tính 10%.
+- Đơn đã xác nhận không đổi thuế được trên app. Hoá đơn mua vẫn theo hoá đơn của nhà cung cấp.
+
+## Hồ sơ của đơn hàng và tên tệp
+Từ khoá: hồ sơ đơn mua, hợp đồng nhà cung cấp, lưu hợp đồng, đính kèm báo giá, mẫu đã duyệt, tên tệp, đổi tên tệp, tải cả bộ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kế toán | Đơn mua hàng (/don-mua-hang), mở một đơn | [[Thêm hồ sơ]], [[Tải cả bộ]] |
+
+Báo giá, hợp đồng, mẫu đã duyệt, biên bản giao hàng, hoá đơn của đơn nằm chung một chỗ.
+
+**Các bước**
+1. Mở đơn, tới khối Hồ sơ của đơn hàng, bấm [[Thêm hồ sơ]].
+2. Chọn loại giấy, chọn tệp, bấm [[Lưu vào đơn]].
+3. Cần gửi hay lưu ra ngoài thì bấm [[Tải cả bộ]].
+
+**Tên tệp**
+- Mọi tệp gắn vào chứng từ, ở mọi màn, được hệ thống tự đặt tên: mã chứng từ, loại giấy, đối tác, số thứ tự. Ví dụ DMH-000001_bao-gia_nha-in-mau_1.pdf.
+- Tên gốc vẫn xem được ở dòng Tên gốc. Tệp cũ được đổi tên dần sau khi cập nhật.
+- Giấy tờ nhân sự giữ cách đặt tên riêng.
+
+**Lưu ý**
+- Lập Hồ sơ thanh toán cho đơn thì các tệp này tự đi theo, không phải đính lại.
+
 ## Thuế trên đơn mua khi 8% đổi thành 10%
 Từ khoá: thuế đơn mua, thuế 8%, thuế 10%, VAT mua vào, thuế phiếu nhập kho, đổi thuế 2027, ngày cần hàng, purchase tax
 
