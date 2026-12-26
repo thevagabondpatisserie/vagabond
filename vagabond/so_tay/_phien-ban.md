@@ -12,6 +12,15 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1057
+- Hết ca: hỏi về hay còn làm tiếp, điện thoại nhắc Ra ca
+- Làm thêm, nghỉ giữa ca, quên bấm: màn Chấm công hỏi một câu
+Mới: Từ lúc hết ca, bấm Ra ca thì màn hỏi "Bạn về bây giờ hay còn làm tiếp?". Chọn Còn làm tiếp thì không ghi gì, không phải ra ca rồi vào ca mới. | Hết ca: hỏi về hay còn làm tiếp, điện thoại nhắc Ra ca
+Mới: Điện thoại đã bật thông báo thì hết ca tự nhắc, bấm vào là mở đúng câu hỏi Ra ca. | Hết ca: hỏi về hay còn làm tiếp, điện thoại nhắc Ra ca
+Sửa: Link trong tin Zalo và thông báo của Nhân sự mở đúng màn, không còn báo Không tìm thấy trang. | Hết ca: hỏi về hay còn làm tiếp, điện thoại nhắc Ra ca
+Sửa: Không còn chỗ chọn lại giờ đến, giờ về. Giờ công chỉ lấy từ lúc bấm Vào ca, Ra ca. | Làm thêm, nghỉ giữa ca, quên bấm: màn Chấm công hỏi một câu
+Việc mọi bộ phận: Mở app trên điện thoại, bấm Cho phép ở hộp Bật quyền cho điện thoại này để được nhắc Ra ca. | Hết ca: hỏi về hay còn làm tiếp, điện thoại nhắc Ra ca
+
 ## v1056
 - Giao dư nhiều: phần dư chờ Thu mua duyệt
 - Nhà cung cấp giao dư hoặc báo không giao nữa

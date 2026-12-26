@@ -540,8 +540,10 @@ DUONG = bang_duong()
 
 
 def luat_dinh_tuyen():
-	"""Danh sách cho hook `website_route_rules`. THUẦN, không chạm Frappe."""
-	return [{"from_route": "/" + s, "to_route": TRANG_APP} for s in sorted(DUONG)]
+	"""Danh sách cho hook `website_route_rules`. THUẦN, không chạm Frappe.
+
+	v1057: mỗi màn thêm đường /bep/<màn>. Tin Zalo và thông báo của Nhân sự gửi link dạng đó mà site trả 404."""
+	return [{"from_route": dau + s, "to_route": TRANG_APP} for dau in ("/", "/bep/") for s in sorted(DUONG)]
 
 
 # ------------------------------------------------------------ sinh bảng JS

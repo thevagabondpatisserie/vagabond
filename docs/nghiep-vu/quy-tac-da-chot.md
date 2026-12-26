@@ -112,8 +112,11 @@
   thêm; chấm công phải "nhân văn, có tình người, dễ thao tác". Anh chọn cả 4 màn, v1022:
   - Mỗi ca một lượt vào, một lượt ra. Lượt bấm khó đoán thì hỏi MỘT câu, không tự đoán, không để 0 công im lặng.
   - Ra ca rồi vào lại thì nối tiếp ca cũ (`cham_cong.ca_vua_ra`), không đẻ Ca phát sinh.
-  - Giờ tự khai chỉ ghi ngay khi hệ thống có bằng chứng, còn lại quản lý duyệt. Tăng ca vẫn phải duyệt mới có hệ số.
+  - Nhân viên KHÔNG tự chọn lại giờ đến, giờ về (anh Việt 25/12/2026: "Chọn lại giờ về là không cho nhé", "Check out là phải check
+    out đúng giờ"). Giờ công chỉ lấy từ lượt bấm. Ca thiếu một đầu là 0 công, màn báo rõ. Tăng ca vẫn phải duyệt mới có hệ số.
   - Luật chọn ca một nguồn `cham_cong.chon_ca_cham`; câu hỏi một nguồn `cham_hoi.py`.
+  - Từ lúc hết ca (v1057): bấm Ra ca thì hỏi về bây giờ hay còn làm tiếp; điện thoại đã bật thông báo được nhắc riêng, mỗi giờ
+    một lần, nhiều nhất 3 lần. Thông báo chỉ mở app, không tự ghi. Ra ca VẪN chụp ảnh (anh Việt chọn 25/12/2026).
 
 - **QT-34. Hoá đơn của MỌI nguồn đơn đều phải xuất hoá đơn điện tử.** Anh Việt chốt
   23/12/2026, sau khi 61 tờ gọi món QR tại bàn và đơn web đã ghi sổ mà không có hoá
