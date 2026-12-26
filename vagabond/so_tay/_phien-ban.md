@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1066
+- Tải bộ hồ sơ chứng từ của tháng để sao lưu
+
 ## v1063
 - Không đổi thao tác: Bốn số lãi được lưu bền, giám đốc mở màn thấy số ngay, không còn lúc phải chờ máy tính lại
 

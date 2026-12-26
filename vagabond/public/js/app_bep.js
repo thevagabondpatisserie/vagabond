@@ -31564,7 +31564,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1063';
+var APPVER = '1066';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -35439,7 +35439,12 @@ function bcNoiThanh(b, veLai) {
       return veLai();
     }
     t = e.target.closest('[data-bcmo]');
-    if (t) { bcMa = t.getAttribute('data-bcmo'); return go(scrBaoCaoXem, true); }
+    if (t) {
+      bcMa = t.getAttribute('data-bcmo');
+      /* v1066: báo cáo khai kỳ riêng (BC20 theo tháng) thì mở vào đúng kỳ đó. */
+      if (t.getAttribute('data-bckyvao')) bcDoiKy(t.getAttribute('data-bckyvao'));
+      return go(scrBaoCaoXem, true);
+    }
     t = e.target.closest('[data-bcxem]');
     if (t) { bcXem = t.getAttribute('data-bcxem'); return veLai(); }
     t = e.target.closest('[data-bcnguon]');
@@ -35506,7 +35511,7 @@ async function scrBaoCao() {
   nhom.forEach(function (g) {
     html += '<div class="sec">' + h(g.ten) + '</div><div class="card">' +
       g.ds.map(function (b) {
-        return '<div class="row" data-bcmo="' + h(b.ma) + '" style="display:flex;align-items:center;gap:11px;padding:12px 14px;border-bottom:1px solid #f2f4f7;cursor:pointer">' +
+        return '<div class="row" data-bcmo="' + h(b.ma) + '"' + (b.ky ? ' data-bckyvao="' + h(b.ky) + '"' : '') + ' style="display:flex;align-items:center;gap:11px;padding:12px 14px;border-bottom:1px solid #f2f4f7;cursor:pointer">' +
           '<div style="width:34px;height:34px;border-radius:9px;background:#f0fdfa;display:flex;align-items:center;justify-content:center;font-size:17px">' + b.ic + '</div>' +
           '<div style="flex:1;min-width:0"><b style="font-size:14.5px">' + h(b.ten) + '</b>' +
           '<div style="font-size:12px;color:#98a2b3">' + h(b.ma) + ' · ' + h(b.mo) + '</div></div>' +
@@ -35609,6 +35614,17 @@ function bcVeThe(kq) {
   }).join('') + '</div>';
 }
 
+/* Các tệp nén của BC20 (v1066). Mỗi nút một phần, bên trong đã xếp thư mục và có bảng danh mục. */
+function bcTheBoTep(kq) {
+  return '<div class="sec">Tải bộ hồ sơ · ' + h(kq.nhan_ky) + '</div><div class="card" style="padding:14px">' +
+    kq.bo_tep.map(function (p) {
+      var duong = '/api/method/vagabond.bo_ho_so.tai?' + new URLSearchParams({ tu: kq.tu, den: kq.den, nhom: p.nhom, so: p.so, dau: p.dau });
+      return '<a class="btn gh" data-bctai href="' + h(duong) + '" style="display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;margin:0 0 10px;padding:0 14px;box-sizing:border-box;text-decoration:none;font-size:15px">' +
+        '<span>Tải ' + h(p.ten) + '</span><span style="font-size:13px;font-weight:500;white-space:nowrap">' + money(p.so_tep) + ' tệp · ' + bcO({ kieu: 'so' }, p.mb) + ' MB</span></a>';
+    }).join('') +
+    '<div style="font-size:13px;line-height:1.55;color:#4b5563">Mỗi bộ là một tệp nén, mở ra đã xếp theo năm, tháng, loại chứng từ, mã chứng từ, kèm bảng danh mục Excel. Nên tải bằng máy tính rồi chép vào ổ sao lưu.</div></div>';
+}
+
 /* The Nhan dinh tren bao cao Mon ban chay (#351). May chu so ky dang xem
    voi ky lien truoc, CUNG bo loc cua bao cao, tren toan bo dong truoc khi
    cat. Mon giam chi ghi "can kiem tra", khong ket luan nguyen nhan. */
@@ -35691,6 +35707,7 @@ async function scrBaoCaoXem() {
     '</div>';
 
   if (kq.nhan_dinh) html += bcTheNhanDinh(kq.nhan_dinh);
+  if ((kq.bo_tep || []).length) html += bcTheBoTep(kq);
 
   /* Chip loc nguon don va phuong thuc thanh toan: chi hien khi ky nay
      that su co nhieu hon mot gia tri, khoi bay chip vo ich. */
