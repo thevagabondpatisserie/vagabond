@@ -95,6 +95,8 @@ DAU_KHACH = ("/dat-ban", "/thanh-vien", "/banh", "/tt", "/xhd", "/ong-trang", "/
 	"/chinh-sach-bao-mat", "/dieu-khoan", "/giao-hang-doi-tra", "/ung-tuyen",
 	# v633: trang khách trả phiếu đề nghị thanh toán bằng thẻ OnePay.
 	"/tra-the",
+	# v1082: link ngắn gửi khách trong chat (link_ngan.py).
+	"/thanh-toan-don", "/dat-banh",
 	# v630: trang Bánh sỉ cho quán (bản Vue web_moi/banh-si.html).
 	"/banh-si", "/web_moi/banh-si",
 	# v890: trang bảng giá sỉ của quán mở từ tin Zalo (www/bang-gia-si.html).
@@ -193,6 +195,12 @@ def link_khach(duong):
 	"""
 	d = _sach(duong)
 	return "https://%s%s" % (MIEN_KHACH, d if d != "/" else "")
+
+
+def link_gui_khach(duong):
+	"""v1082: địa chỉ gửi khách trong chat, dùng tên miền chính (ngắn hơn, khỏi chuyển hướng) khi công tắc
+	tên miền chính đã bật; chưa bật thì là link_khach như cũ."""
+	return "https://%s%s" % (mien_cong_khai(cong_tac_mien_chinh()), _sach(duong))
 
 
 def ap_luat():
@@ -297,6 +305,11 @@ def chuyen_ten_mien(host, duong, phuong_thuc="GET", chuoi_hoi="", bat=False, vue
 	noi_bo = cua_noi_bo(goc, chuoi_hoi)
 	if noi_bo:
 		return (noi_bo, 302)
+	from vagabond.link_ngan import duong_form
+
+	form = duong_form(goc, chuoi_hoi)
+	if form:
+		return (form, 302)
 	if m == MIEN_KHACH and not bat:
 		return None
 	if any(goc.startswith(x) or goc == x.rstrip("/") for x in KHONG_CHUYEN):

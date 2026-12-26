@@ -32,10 +32,10 @@ export const LUOI = ['mb', 'vcb', 'tcb', 'bidv', 'icb', 'acb', 'tpb'];
 export const TEN_NGAN = {mb: 'MB', vcb: 'VCB', tcb: 'Techcom', bidv: 'BIDV', icb: 'Vietin', acb: 'ACB', tpb: 'TPBank'};
 /* v794 (anh Việt 12/12/2026): thêm logo cho các app ở bảng "Khác", lấy từ bộ logo ngân hàng
    OnePay gửi tiệm để hiển thị lựa chọn thanh toán (giữ nguyên hình, chỉ đặt lên nền trắng
-   vuông 96 px). App không có trong bộ (CAKE, Timo, Shinhan SOL, Co-opBank, MBV, CIMB) vẫn
-   hiện chữ viết tắt. Một danh sách dùng chung cho trang đặt bánh và trang /tt. */
+   vuông 96 px). v1082 (anh Việt 26/12/2026): Shinhan SOL, Timo, CAKE, Co-opBank, MBV, CIMB lấy
+   biểu tượng app chính thức trên Google Play. App chưa có logo thì hiện chữ viết tắt. Một danh sách dùng chung cho trang đặt bánh và trang /tt. */
 export const CO_LOGO = LUOI.concat(['ocb', 'vpb', 'vib-2', 'shb', 'lpb', 'seab', 'scb', 'hdb', 'vba', 'nab', 'abb',
-  'eib', 'pvcb', 'wvn', 'klb', 'bvb', 'vab', 'ncb', 'acb-biz', 'pbvn', 'sgicb']);
+  'eib', 'pvcb', 'wvn', 'klb', 'bvb', 'vab', 'ncb', 'acb-biz', 'pbvn', 'sgicb', 'shbvn', 'timo', 'cake', 'coopbank', 'mbv', 'cimb']);
 export const LOGO = ma => (CO_LOGO.includes(ma) ? '/assets/vagabond/web_vue/banh/logo-nh/' + ma + '.webp' : '');
 export const VIET_TAT = ten => String(ten || '').replace(/[^A-Za-zÀ-ỹ0-9]/g, '').slice(0, 2).toUpperCase();
 

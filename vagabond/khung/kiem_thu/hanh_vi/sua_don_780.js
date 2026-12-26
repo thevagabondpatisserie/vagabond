@@ -1,7 +1,7 @@
 /* v780 (Loan Anh hỏi, anh Việt chọn 1A, 10/12/2026): Sửa đơn ngay trên bảng xem lại đơn. Bấm Sửa đơn thì thẻ
  * Tạo đơn mở ở chế độ sửa (dải Đang sửa, không Điền từ chat, khoá cách trả, giữ giảm ERP, nút Cập nhật đơn);
  * Cập nhật đơn xem trước, xác nhận, gửi kèm phiên bản, mời gửi QR khi máy chủ báo.
- * Chạy THẬT htkVeKhach, htkTaoDon, htkVeDon, htkXemDon, htkMoSua, htkCapNhat, htkTomSua trên DOM giả.
+ * Chạy THẬT htkVeKhach, htkTaoDon, htkVeDon, htkDonCuaKhach, htkMoSua, htkCapNhat, htkTomSua trên DOM giả.
  *
  *   node sua_don_780.js [đường 97-hop-thu.js]     in JSON kết quả
  */
@@ -90,7 +90,7 @@ var ctx = {
   toast: function (c) { thongBao.push(c); }, busy: function () {}, sheet: function () {}, promptSheet: function () { return Promise.resolve(''); },
   confirmSheet: function () { xacNhan++; return Promise.resolve(true); },
   h: function (x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); },
-  money: function (n) { return String(+n || 0); }, anhMon: function () { return ''; },
+  today: function () { return '2026-12-10'; }, money: function (n) { return String(+n || 0); }, anhMon: function () { return ''; },
   htkIc: function () { return ''; }, htkAv: function () { return '<span></span>'; }, htkTt: function (a, b) { return '<span class="hk-tt ' + a + '">' + b + '</span>'; },
   htkGio: function () { return ''; }, htkLoi: function (e) { return String(e); },
   htkSoDiaChi: function () {}, htkGuiQr: function () { qrGui++; return Promise.resolve(); },
@@ -103,8 +103,8 @@ var ctx = {
 ctx.vgbODangGo = function () { return null; }; ctx.vgbVeGiuO = function (g, html) { g.innerHTML = html; return false; };
 vm.createContext(ctx);
 vm.runInContext(dongVar('HTK_S2') + dongVar('HTK_SUA') + dongVar('HTK_O_DOI') + dongVar('HTK_LAP_LAI') + dongVar('HTK_DAU') + khoiNhap() + ['htkLuuNhap', 'htkLapLai', 'htkGopDau', 'htkDatDiaChi', 'htkVeKhach', 'htkChanNut', 'htkTaoDon', 'htkTaoDonLai', 'htkVeDon', 'htkVeTong',
-  'htkHoSoKenh', 'htkTenCh', 'htkOThieu', 'htkOCua', 'htkOTim', 'htkDanhDau', 'htkGhepAi', 'htkBoAi', 'htkGoiYMon', 'htkGiaMon', 'htkLaDiaNia', 'htkDatDiaNia', 'htkDiaNia', 'htkThemMonGoiY', 'htkLocGoiY', 'htkSalesChon', 'htkKhoaNhap', 'htkSao', 'htkThayP', 'htkGop3', 'htkGiuTro', 'htkSuaTay', 'htkBoSua', 'htkDoiAi', 'htkApDoi', 'htkApTuDien', 'htkThongTin', 'htkDonDaDat', 'htkNhanDon', 'htkXemDon',
-  'htkMoSua', 'htkCapNhat', 'htkTomSua', 'htkNgay', 'htkNgayVn'].map(cat).join('\n') + '\nthis.htkVeKhach = htkVeKhach; this.htkXemDon = htkXemDon;', ctx);
+  'htkHoSoKenh', 'htkTenCh', 'htkOThieu', 'htkOCua', 'htkOTim', 'htkDanhDau', 'htkTenTran', 'htkNhanGoi', 'htkHangGoi', 'htkGhepAi', 'htkBoAi', 'htkGoiYMon', 'htkGiaMon', 'htkLaDiaNia', 'htkDatDiaNia', 'htkDiaNia', 'htkThemMonGoiY', 'htkLocGoiY', 'htkSalesChon', 'htkKhoaNhap', 'htkSao', 'htkThayP', 'htkGop3', 'htkGiuTro', 'htkSuaTay', 'htkBoSua', 'htkDoiAi', 'htkApDoi', 'htkApTuDien', 'htkThongTin', 'htkDonCuaKhach', 'htkDongDon', 'htkChiTietDon', 'htkChipNgay', 'htkCongNgay', 'htkXepDon', 'htkConTra', 'htkGanDon', 'htkChotDon', 'htkGuiXacNhan',
+  'htkMoSua', 'htkCapNhat', 'htkTomSua', 'htkNgay', 'htkNgayVn'].map(cat).join('\n') + '\nthis.htkVeKhach = htkVeKhach; this.htkDonCuaKhach = htkDonCuaKhach; this.htkGanDon = htkGanDon;', ctx);
 
 async function xa() { for (var i = 0; i < 8; i++) await new Promise(function (r) { setImmediate(r); }); }
 function chuCua(e) { return e ? String(e.textContent || '') : ''; }
@@ -114,12 +114,12 @@ function nutDay() { var c = vf.querySelectorAll('button'); return c.length ? c :
 (async function () {
   var kq = {};
   /* Bảng xem lại: có nút khi sửa được, không có khi đơn huỷ / web. */
-  var bam = null;
-  ctx.htkXemDon(DON, function (z) { bam = z.name; }); await xa();
-  var b = bangMo(); var n = b.querySelector('[data-suadon]');
+  var bam = null, hop = tl.createElement('div'); tl.body.appendChild(hop);
+  function xem(don) { hop.innerHTML = ctx.htkDonCuaKhach([don], { mo: don.name }); ctx.htkGanDon(hop, [don], { mo: don.name }, { ve: function () {}, lai: function () {}, sua: function (z) { bam = z.name; } }); }
+  xem(DON); var n = hop.querySelector('[data-suadon]');
   var co = n ? 1 : 0; if (n) n.onclick(); await xa();
-  ctx.htkXemDon(Object.assign({}, DON, { sua_duoc: 0 }), function () {}); await xa();
-  b = bangMo(); var khong = b.querySelector('[data-suadon]') ? 1 : 0; b.remove();
+  xem(Object.assign({}, DON, { sua_duoc: 0 }));
+  var khong = hop.querySelector('[data-suadon]') ? 1 : 0; hop.remove();
   kq.nut_sua = { co: co, khong: khong, bam_goi: bam };
 
   /* Thẻ Tạo đơn: bấm đơn đã lên, bấm Sửa đơn: thẻ mở lại ở chế độ sửa. */
@@ -127,8 +127,8 @@ function nutDay() { var c = vf.querySelectorAll('button'); return c.length ? c :
   await ctx.htkVeKhach(el, 'HT-1', 1, { chan: 1 }); await xa(); await xa();
   var kb = el.querySelector('.hk-kb');
   goi.length = 0;
-  kb.querySelector('[data-xemdl]').onclick(); await xa();
-  bangMo().querySelector('[data-suadon]').onclick(); await xa(); await xa();
+  kb.querySelector('[data-xemdon]').onclick(); await xa();
+  kb.querySelector('[data-suadon]').onclick(); await xa(); await xa();
   kb = el.querySelector('.hk-kb');
   var chip = kb.querySelectorAll('[data-tt]');
   var giam = kb.querySelector('[data-o="giam"]');
@@ -136,7 +136,7 @@ function nutDay() { var c = vf.querySelectorAll('button'); return c.length ? c :
   await new Promise(function (r) { setImmediate(r); });
   kq.tong_sua = maSua.filter(function (m) { return m === 'DHT-A'; }).length > 0 && maSua.indexOf('') >= 0 ? 1 : 0;
   kq.the_sua = { dai: chuCua(kb).indexOf('Đang sửa đơn VGB2612D0001') >= 0 ? 1 : 0, dien_ai: kb.querySelector('[data-dienai]') ? 1 : 0,
-    da_len: kb.querySelector('[data-xemdl]') ? 1 : 0, chip_tra_khoa: chip.length && chip.every(function (c) { return c.hasAttribute('disabled'); }) ? 1 : 0,
+    da_len: kb.querySelector('[data-xemdon]') ? 1 : 0, chip_tra_khoa: chip.length && chip.every(function (c) { return c.hasAttribute('disabled'); }) ? 1 : 0,
     giam_khoa: giam && giam.hasAttribute('disabled') ? 1 : 0, nut: nut, goi_mo: goi.indexOf('s.mo_sua_don') >= 0 ? 'mo_sua_don' : '' };
 
   /* Cập nhật đơn: máy chủ báo thay đổi, xác nhận, gửi phiên bản, máy chủ bảo gửi QR. */
@@ -151,8 +151,8 @@ function nutDay() { var c = vf.querySelectorAll('button'); return c.length ? c :
   /* Đơn Pancake khách đã trả một phần: máy chủ báo thu thêm nhưng gui_qr 0 thì không mời gửi QR. */
   await ctx.htkVeKhach(el, 'HT-1', 1, { chan: 1 }); await xa(); await xa();
   kb = el.querySelector('.hk-kb');
-  kb.querySelector('[data-xemdl]').onclick(); await xa();
-  bangMo().querySelector('[data-suadon]').onclick(); await xa(); await xa();
+  kb.querySelector('[data-xemdon]').onclick(); await xa();
+  kb.querySelector('[data-suadon]').onclick(); await xa(); await xa();
   may.cap = { ok: 1, ma_don: DON.ma_don, chenh: { loai: 'thu_them', so: 400000 }, gui_qr: 0, loi_nhan: 'Đã cập nhật đơn' };
   qrGui = 0;
   cn = vf.querySelector('[data-capnhat]') || tl.body.querySelector('[data-capnhat]');
@@ -163,8 +163,8 @@ function nutDay() { var c = vf.querySelectorAll('button'); return c.length ? c :
   goi.length = 0; tra.length = 0; thongBao.length = 0;
   await ctx.htkVeKhach(el, 'HT-1', 1, { chan: 1 }); await xa(); await xa();
   kb = el.querySelector('.hk-kb');
-  kb.querySelector('[data-xemdl]').onclick(); await xa();
-  bangMo().querySelector('[data-suadon]').onclick(); await xa(); await xa();
+  kb.querySelector('[data-xemdon]').onclick(); await xa();
+  kb.querySelector('[data-suadon]').onclick(); await xa(); await xa();
   may.xem = { thay_doi: ['x'], loi: ['Không đổi cách thanh toán khi sửa đơn.'] };
   goi.length = 0; thongBao.length = 0;
   cn = vf.querySelector('[data-capnhat]') || tl.body.querySelector('[data-capnhat]');
@@ -176,9 +176,9 @@ function nutDay() { var c = vf.querySelectorAll('button'); return c.length ? c :
   may.khoa_mo = 1; thongBao.length = 0;
   await ctx.htkVeKhach(el, 'HT-1', 1, { chan: 1 }); await xa(); await xa();
   kb = el.querySelector('.hk-kb');
-  kb.querySelector('[data-xemdl]').onclick(); await xa();
+  kb.querySelector('[data-xemdon]').onclick(); await xa();
   goi.length = 0;
-  bangMo().querySelector('[data-suadon]').onclick(); await xa(); await xa();
+  kb.querySelector('[data-suadon]').onclick(); await xa(); await xa();
   kb = el.querySelector('.hk-kb');
   kq.mo_khoa = { goi: goi.filter(function (g) { return g === 's.mo_sua_don' || g === 'd.mo_tao_don'; }).map(function (g) { return g.slice(2); }),
     toast: thongBao.some(function (t) { return t.indexOf('vận đơn') >= 0; }) ? 1 : 0, dai: chuCua(kb).indexOf('Đang sửa đơn') >= 0 ? 1 : 0 };

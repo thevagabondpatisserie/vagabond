@@ -337,3 +337,5 @@ from vagabond.khung.kiem_that import thu_banh_chup_hinh_1073  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_cong_thuc_hop_1073  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_nhac_mon_san_1074  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_bao_cham_cong_1079  # noqa: F401,E402
+# v1082 nhóm chat Zalo, tên người đặt, menu bánh đang có.
+from vagabond.khung.kiem_that import thu_chat_1082  # noqa: F401,E402

@@ -40,9 +40,10 @@ def luu_tu_man(c, d):
 
 
 def _link(ma):
-	from vagabond.ten_mien import link_khach
+	from vagabond.link_ngan import DUONG_FORM
+	from vagabond.ten_mien import link_gui_khach
 
-	return link_khach("/banh") + "?f=" + ma
+	return link_gui_khach(DUONG_FORM) + "/" + ma
 
 
 @frappe.whitelist(methods=["POST"])
@@ -67,7 +68,7 @@ def tao_form(ht=None, khoa_gui=None):
 	frappe.db.sql("select name from `tab%s` where name = %%s for update" % hop_thu.DT_HT, ht)
 	ch = cau_hinh()
 	ma, ma_bam = F.tao_ma()
-	while t.so_tai_khoan_trong(_link(ma)):
+	while t.so_tai_khoan_trong(_link(ma)) or frappe.db.exists(DT, {"ma_bam": ma_bam}):
 		ma, ma_bam = F.tao_ma()
 	# Bánh, tên, số điền sẵn lấy từ bản nháp thẻ Tạo đơn đang dở (nếu có).
 	from vagabond import hop_thu_don
@@ -87,7 +88,10 @@ def tao_form(ht=None, khoa_gui=None):
 	thieu = F.mon_ngoai_danh_muc(mon, _ma_dat_qua_form())
 	if thieu:
 		frappe.throw(F.chu_mon_ngoai([ten.get(x) or x for x in thieu]), title="Chưa gửi được form")
-	dien = {"ten": p.get("ten") or (h.ten_hien if h.khach else ""), "sdt": p.get("sdt") or h.sdt or "",
+	# v1082: form là chữ khách thấy và thành tên hồ sơ, nên bỏ Anh, Chị của phiếu đặt.
+	from vagabond import ten_goi
+
+	dien = {"ten": ten_goi.bo(p.get("ten"), tin_tu_dong.xung_cua(ht)) or (h.ten_hien if h.khach else ""), "sdt": p.get("sdt") or h.sdt or "",
 		"mon": [{"ma": m.get("ma"), "sl": m.get("sl"), "ten": ten.get(m["ma"]) or m["ma"]} for m in mon]}
 	for cu in frappe.get_all(DT, filters={"hoi_thoai": ht, "trang_thai": F.TRANG_THAI_CHO}, pluck="name"):
 		frappe.db.set_value(DT, cu, "trang_thai", F.TRANG_THAI_HUY, update_modified=True)
@@ -295,4 +299,4 @@ def _ghi_vao_hoi_thoai(ten, ban_ghi, duong_dan, them):
 	if frappe.db.get_value(hop_thu.DT_HT, f.hoi_thoai, "giai_doan") in ("Mới hỏi", "Tư vấn", "Lên đơn"):
 		frappe.db.set_value(hop_thu.DT_HT, f.hoi_thoai, "giai_doan", "Thanh toán")
 	frappe.db.commit()
-	frappe.publish_realtime(hop_thu.SU_KIEN, {"ht": f.hoi_thoai})
+	hop_thu.bao_man(f.hoi_thoai)

@@ -236,8 +236,14 @@ def doi_trang_thai(ma=None, tt=None, ly_do=None):
 	loi = t.loi_doi_tt(o["status"], sang, ly_do, _ly_do_khoa(o))
 	if loi:
 		frappe.throw(loi, title="Chưa đổi được")
+	if sang == S.TT_XAC_NHAN:
+		from vagabond import hop_thu_don
+
+		hop_thu_don.kiem_don_tam(r.name)
 	_ghi(lambda: cua_don.sua(r.name, {"status": sang}, ly_do=ly_do if sang == S.TT_HUY else None))
 	_vet(r.name, "Huỷ đơn: %s" % ly_do if sang == S.TT_HUY else "Xác nhận đơn")
+	if sang == S.TT_XAC_NHAN:
+		hop_thu_don.khi_don_xac_nhan(r.name)
 	chu = "Đã huỷ đơn %s." % r.name if sang == S.TT_HUY else "Đã xác nhận đơn %s." % r.name
 	if sang == S.TT_HUY and o["prepaid"] > 0:
 		chu += " Khách đã trả %s, làm hoàn tiền ở màn Đơn huỷ." % S.vnd(o["prepaid"])

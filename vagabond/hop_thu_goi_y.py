@@ -187,7 +187,7 @@ def ghi(ht, luu):
 		cap.update({"loai_chat": luu["loai"], "loai_chat_luc": luu["luc"]})
 	frappe.db.set_value(hop_thu.DT_HT, ht, cap, update_modified=False)
 	frappe.db.commit()
-	frappe.publish_realtime(hop_thu.SU_KIEN, {"ht": ht})
+	hop_thu.bao_man(ht)
 	return True
 
 
@@ -293,7 +293,9 @@ def cho_tao_don(ht):
 	moc_don = _moc_don(ht)
 	if moc_don is not None and get_datetime(gy.get("luc")) <= moc_don:
 		return ra
-	ra["kq"] = {"tin": gy["tin"], "luc": gy.get("luc") or "", "dien": gy.get("dien") or {}, "goi_y_mon": gy.get("goi_y_mon") or [],
+	from vagabond import hop_thu_don as D
+
+	ra["kq"] = {"tin": gy["tin"], "luc": gy.get("luc") or "", "dien": D.ten_kem_goi(ht, gy.get("dien") or {}), "goi_y_mon": gy.get("goi_y_mon") or [],
 		"chua_khop": gy.get("chua_khop") or []}
 	return ra
 
@@ -325,4 +327,4 @@ def don_truoc(ht=None):
 	if p.get("mon"):
 		D._them_gia(p)
 		p["mon"] = [x for x in p["mon"] if x.get("gia")]
-	return {"ma_don": r[0].ma_don or "", "dien": p}
+	return {"ma_don": r[0].ma_don or "", "dien": D.ten_kem_goi(ht, p)}

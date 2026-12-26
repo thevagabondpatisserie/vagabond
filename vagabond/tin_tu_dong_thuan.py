@@ -26,6 +26,9 @@ O_XUNG = "[anh/chị]"
 # v930: cách gọi khi chưa rõ khách là anh hay chị.
 GOI_KHI_CHUA_RO = "quý khách"
 
+O_LINK_TT = "[Link thanh toán]"
+DONG_LINK_TT = "[anh/chị] thanh toán tại đây: " + O_LINK_TT
+
 # Mã tin, tên, khi nào gửi, kiểu ("tu_dong": máy gửi theo sự kiện, có công tắc;
 # "sales": gửi khi Sales bấm nút, chỉ sửa chữ), bật mặc định, ô bắt buộc, ô dùng được, chữ mặc định.
 MAU = (
@@ -50,13 +53,13 @@ MAU = (
 		"Dạ tiệm gửi [anh/chị] form đặt bánh, tiệm đã điền sẵn bánh và thông tin của [anh/chị]. [anh/chị] bấm link, "
 		"chọn địa chỉ và giờ nhận rồi bấm Gửi đơn là xong ạ: [Link form] (link dùng được trong [Hạn link])."),
 	("xac_nhan", "Xác nhận đơn",
-		"Tự gửi khi Sales bấm Lên đơn thành công.",
+		"Tự gửi khi Sales lên đơn thành công. Đơn chuyển khoản có kèm link thanh toán, Sales không cần bấm Gửi QR.",
 		"tu_dong", 0, (), ("[Mã đơn]", "[Danh sách món]", "[Cách nhận]", "[Giờ nhận]", "[Ngày nhận]", "[Địa chỉ]",
-			"[Tổng tiền]", "[Thanh toán]", "[Cửa hàng]"),
+			"[Tổng tiền]", "[Thanh toán]", "[Cửa hàng]", O_LINK_TT),
 		"Dạ tiệm xác nhận đơn [Mã đơn] của [anh/chị] ạ:\n[Danh sách món]\n[Cách nhận] lúc [Giờ nhận] ngày [Ngày nhận]\n"
-		"Địa chỉ: [Địa chỉ]\nTổng: [Tổng tiền] đ ([Thanh toán]).\n[anh/chị] kiểm giúp tiệm, cần đổi gì cứ nhắn tiệm nha."),
+		"Địa chỉ: [Địa chỉ]\nTổng: [Tổng tiền] đ ([Thanh toán]).\n[anh/chị] kiểm giúp tiệm, cần đổi gì cứ nhắn tiệm nha.\n" + DONG_LINK_TT),
 	("nhan_tien", "Đã nhận tiền chuyển khoản",
-		"Tự gửi khi tiền chuyển khoản về khớp đơn. Chỉ đơn lên thẳng ERP.",
+		"Tự gửi khi tiền chuyển khoản về khớp đơn lên từ chat.",
 		"tu_dong", 0, (), ("[Mã đơn]", "[Số tiền]", "[Giờ nhận]", "[Ngày nhận]"),
 		"Dạ tiệm đã nhận [Số tiền] đ cho đơn [Mã đơn]. Cảm ơn [anh/chị] nhiều ạ, tiệm chuẩn bị bánh đúng hẹn "
 		"[Giờ nhận] ngày [Ngày nhận] nha."),
@@ -106,12 +109,13 @@ _THEO_MA = dict((x[0], x) for x in MAU)
 # Chữ điền thử ở khung "Khách sẽ thấy" trên màn Cài đặt (dữ liệu giả).
 MAU_THU = {
 	"[Mã đơn]": "VGB2612D0042", "[Số tiền]": "780.000", "[Tổng tiền]": "1.590.000",
-	"[Link QR]": "https://order.thevagabondpatisserie.com/tt?m=thu", "[Link thẻ]": "https://order.thevagabondpatisserie.com/tt?m=thu",
+	"[Link QR]": "https://thevagabondpatisserie.com/thanh-toan-don/VGB2612D0042-k7m2xq9p", "[Link thẻ]": "https://thevagabondpatisserie.com/tra-the/VGB2612D0042",
+	O_LINK_TT: "https://thevagabondpatisserie.com/thanh-toan-don/VGB2612D0042-k7m2xq9p",
 	"[Danh sách món]": "- 2 x Panettone Classic\n- 1 x Bûche Noël", "[Cách nhận]": "Giao tận nơi", "[Giờ nhận]": "14:00-16:00",
 	"[Ngày nhận]": "24/12", "[Địa chỉ]": "12 đường Số 3, phường Bến Thành", "[Thanh toán]": "Chuyển khoản QR",
 	"[Cửa hàng]": "The Vagabond Quận 1", "[Hãng xe]": "Ahamove", "[Link theo dõi]": "https://delivery.thevagabondpatisserie.com/thu2k7m9pq",
 	"[Link đánh giá]": "https://g.page/r/thu/review",
-	"[Link form]": "https://order.thevagabondpatisserie.com/banh?f=thu", "[Hạn link]": "24 giờ",
+	"[Link form]": "https://thevagabondpatisserie.com/dat-banh/k7m2xq9p", "[Hạn link]": "24 giờ",
 }
 
 _O = re.compile(r"\[([^\[\]\n]{1,30})\]")
@@ -228,11 +232,12 @@ def kiem_luu(cu, d):
 	return json.dumps({"tin": ra, "link_danh_gia": lk}, ensure_ascii=False, sort_keys=True), loi
 
 
-def xung_ho(chon, gioi_tinh, tin_khach):
+def xung_ho(chon, gioi_tinh, tin_khach, gioi_tinh_kenh=""):
 	"""Gọi khách là "anh", "chị" hay "anh/chị". THUẦN.
 
 	Thứ tự: Sales chọn trên hội thoại, giới tính trên hồ sơ khách, cách khách tự xưng
-	trong tin (chỉ khi khách chỉ dùng MỘT trong hai chữ), không rõ thì "anh/chị"."""
+	trong tin (chỉ khi khách chỉ dùng MỘT trong hai chữ), giới tính Facebook báo về (v1082),
+	không rõ thì "anh/chị"."""
 	c = str(chon or "").strip().lower()
 	if c in ("anh", "chị"):
 		return c
@@ -253,7 +258,7 @@ def xung_ho(chon, gioi_tinh, tin_khach):
 		return "chị"
 	if co_anh and not co_chi:
 		return "anh"
-	return "anh/chị"
+	return {"Nam": "anh", "Nữ": "chị"}.get(str(gioi_tinh_kenh or "").strip(), "anh/chị")
 
 
 def _hoa_dau(s):
@@ -307,6 +312,12 @@ def dien(chu, gia_tri, xung="anh/chị"):
 	return out.strip()
 
 
+def kem_link(chu):
+	"""Chữ tin Xác nhận đơn tiệm đã sửa từ trước không có ô [Link thanh toán]: nối dòng link vào cuối. THUẦN."""
+	chu = str(chu or "")
+	return chu if O_LINK_TT.lower() in chu.lower() else chu.rstrip() + "\n" + DONG_LINK_TT
+
+
 def so_tien(v):
 	try:
 		return "{:,}".format(int(round(float(v or 0)))).replace(",", ".")
@@ -330,6 +341,9 @@ def gia_tri_don(p, ma_don, tong, ten_cua_hang=""):
 			sl = 0
 		if sl > 0:
 			mon.append("- %d x %s" % (sl, str(x.get("ten") or x.get("ma") or "").strip()))
+	chuc = " ".join(str(p.get("loi_chuc") or "").split())
+	if chuc:
+		mon.append("- Lời chúc: " + chuc)  # v1082: khách soát chính tả trước khi tiệm in
 	tai_quay = bool(p.get("tai_quay"))
 	return {
 		"[Mã đơn]": ma_don or "",

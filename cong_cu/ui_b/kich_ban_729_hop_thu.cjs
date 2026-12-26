@@ -127,7 +127,7 @@ async function moHopThu(t) {
   await t.waitForSelector('.hk-d, .hk-tb', { timeout: 10000 });
   await t.waitForTimeout(500);
 }
-async function moHoiThoai(t) { await moHopThu(t); await t.click('.hk-d'); await t.waitForSelector('.hk-goi'); await t.waitForTimeout(500); }
+async function moHoiThoai(t) { await moHopThu(t); await t.click('.hk-d'); await t.waitForSelector('.hk-goi, .hk-ngn'); await t.waitForTimeout(500); }
 async function moKhach(t, tab) {
   await moHoiThoai(t);
   await t.click('#vgbAct');
@@ -181,6 +181,17 @@ CD_ZCN.message.ket_noi = { sua: 1, bat: 1, don_ve_erp: 0, len_don_erp: 0, khoa: 
   kenh: [{ ma: 'zalo', ten: 'Zalo', o_nhan: 'zl_nhan', o_gui: 'zl_gui', nhan: 1, gui: 1 }, { ma: 'zalo_cn', ten: 'Zalo cá nhân', o_nhan: 'zcn_nhan', o_gui: 'zcn_gui', nhan: 1, gui: 0 }] };
 var DU_ZCN = Object.assign({}, DU_LIEU, { 'vagabond.hop_thu_khach.mo': MO_ZCN, 'vagabond.hop_thu_khach.danh_sach': DS_ZCN, 'vagabond.hop_thu_khach.cai_dat': CD_ZCN,
   'vagabond.hop_thu_khach.ds_khong_phai_khach': { message: [{ ht: 'HT-8', ten: 'Người nhà minh hoạ', luc: '2026-11-20 08:00:00' }] } });
+/* v1082: nhóm chat, tên người đặt chưa rõ Anh hay Chị, menu bánh đang có. */
+var MO_NHOM = JSON.parse(JSON.stringify(MO_ZCN));
+Object.assign(MO_NHOM.message, { nhom: 1, du_thao: [] }); Object.assign(MO_NHOM.message.ht, { ten_hien: 'Nhóm đặt bánh Công ty Minh Hoạ', ma_khach_kenh: 'pzl_g_1', la_nhom: 1, khach: '', sdt: '' });
+MO_NHOM.message.tin.forEach(function (x, i) { if (x.chieu === 'Vào') x.nguoi_gui = i ? 'Lan Kế Toán' : 'Minh Hành Chính'; });
+var DS_NHOM = JSON.parse(JSON.stringify(DS_ZCN));
+Object.assign(DS_NHOM.message.ds[0], { ten_hien: 'Nhóm đặt bánh Công ty Minh Hoạ', la_nhom: 1, tin_cuoi: 'Lan Kế Toán: giao ngày 24 được không em?' });
+var TD_TEN = JSON.parse(JSON.stringify(MO_TAO_DON)); TD_TEN.message.p.ten = TD_TEN.message.p.ten_may = 'Thu Hà Nguyễn';
+TD_TEN.message.goi = { ten: 'Thu Hà Nguyễn', tu: 'kenh', xung: '' };
+var DU_1082 = Object.assign({}, DU_LIEU, { 'vagabond.hop_thu_khach.mo': MO_NHOM, 'vagabond.hop_thu_khach.danh_sach': DS_NHOM, 'vagabond.hop_thu_don.mo_tao_don': TD_TEN,
+  'vagabond.hop_thu_don.menu_dang_co': { message: { so: 4, ngoai: ['Bánh Ổ Minh Hoạ, size 16cm'],
+    chu: 'Dạ hôm nay tiệm đang có sẵn:\n- Kankin: 12cm 580.000 đ, 16cm 880.000 đ\n- Epi: 12cm 600.000 đ\n- Hannari: 16cm 920.000 đ\n- Roman De La Rose: 12cm 620.000 đ\n\nXem ảnh và đặt bánh tại: https://thevagabondpatisserie.com/banh-co-san-hom-nay' } } });
 async function moCdZcn(t) {
   await moHopThu(t); await t.click('#vgbAct'); await t.waitForSelector('[data-kpkds]');
   await t.evaluate(function () { document.querySelector('[data-kpkds]').scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(400);
@@ -233,5 +244,9 @@ module.exports = [
   { ten: 'zcn-viec-khac', cho: '.gwrap', chi: ['390x844'], du_lieu: DU_ZCN, mo: async function (t) { await moHoiThoai(t); await t.click('.hk-dai [data-them]'); await t.waitForSelector('.sh .shi'); await t.waitForTimeout(300); } },
   { ten: 'zcn-cai-dat', cho: '.gwrap', chi: ['390x844'], du_lieu: DU_ZCN, mo: moCdZcn },
   { ten: 'zcn-nhan-lai', cho: '.gwrap', chi: ['390x844'], du_lieu: DU_ZCN, mo: async function (t) { await moCdZcn(t); await t.click('[data-kpkds]'); await t.waitForSelector('.sh .shi'); await t.waitForTimeout(300); } },
+  { ten: 'nhom-ds', cho: '.gwrap', chi: ['390x844'], du_lieu: DU_1082, mo: moHopThu },
+  { ten: 'nhom-chat', cho: '.gwrap', chi: ['390x844'], du_lieu: DU_1082, mo: moHoiThoai },
+  { ten: 'ten-nguoi-dat', cho: '.gwrap', chi: ['390x844'], du_lieu: DU_1082, mo: function (t) { return moKhach(t, 1); } },
+  { ten: 'gui-menu', cho: '.gwrap', chi: ['390x844', '1366x768'], du_lieu: DU_1082, mo: async function (t) { await moHoiThoai(t); await t.click('[data-v="menu"]'); await t.waitForSelector('.sh [data-gui]'); await t.waitForTimeout(300); } },
   { ten: 'may-ba-cot', cho: '.gwrap', du_lieu: DU_LIEU, chi: ['1190x743', '1366x768', '1440x900'], mo: async function (t) { await moHopThu(t); await t.waitForSelector('#hkC3 .hk-o3'); await t.waitForTimeout(500); } }
 ];
