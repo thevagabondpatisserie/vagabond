@@ -34,6 +34,8 @@ NGAY_CHO_HOA_DON = 3
 # Tin nhắc hàng về chưa có hoá đơn chỉ xét phiếu nhập từ ngày này (anh Việt chốt
 # 23/11/2026, #610): phiếu cũ hơn không nhắc nữa, dữ liệu phiếu giữ nguyên.
 NHAC_HOA_DON_TU = "2026-11-01"
+# Giờ tin tổng yêu cầu ngày mai, khớp lịch nhac_ycsx_ngay_mai trong hooks.py.
+GIO_TONG_YCSX = "20:30"
 GIO_CHUA_NHAN_TU = 2
 GIO_CHUA_NHAN_DEN = 48
 MUC_DICH_PHUC_VU_BAN = "phuc_vu_ban"
@@ -421,11 +423,19 @@ def khi_lap_phieu_nhap(doc, method=None):
 			ten_kho(doc.get("set_warehouse")))]
 		dong += dong_hang(hang_tu_items(doc.get("items")))
 		kenh_zalo.bao("viec", "kho", "Phiếu nhập chờ kho đếm và ghi sổ", dong,
-			link=_url("/app/purchase-receipt/%s" % doc.name), khoa="pnk-cho:%s" % doc.name, ma_tin="kho_nhap_cho_kiem")
+			link=_url("/app/purchase-receipt/%s" % doc.name), khoa="pnk-cho:%s" % doc.name, ma_tin="kho_nhap_cho_kiem",
+			kiem="pnk_cho_dem", nguon=doc.name)
 	except Exception as e:
 		if kenh_zalo.chet_giao_dich(e):
 			raise
 		_ghi_loi("phiếu nhập chờ kiểm")
+
+
+def con_cho_dem(nguon):
+	"""Cho kênh Zalo (DIEU_KIEN "pnk_cho_dem", v1071): tin gom tới 10:00 hay 16:00 mới đi, phiếu đã
+	ghi sổ, đã huỷ hoặc đã xoá thì bỏ."""
+	tt = frappe.db.get_value("Purchase Receipt", nguon, "docstatus")
+	return tt is not None and cint(tt) == 0
 
 
 def khi_ghi_so_phieu_nhap(doc, method=None):
@@ -1068,6 +1078,17 @@ def soan_ycsx(d, items, hom_nay):
 	return tieu_de, [dau] + dong_hang(items)
 
 
+def ycsx_bao_nhom(can, bay_gio):
+	"""THUẦN (v1071): yêu cầu sản xuất này có báo nhóm Zalo ngay không.
+
+	Chỉ báo ngay khi tin tổng 20:30 (nhac_ycsx_ngay_mai) không kịp nêu: cần hôm nay hoặc đã
+	qua ngày (GẤP), chưa ghi ngày cần, hoặc cần ngày mai mà gửi sau GIO_TONG_YCSX."""
+	if not can:
+		return True
+	con = (getdate(can) - bay_gio.date()).days
+	return con <= 0 or (con == 1 and bay_gio.strftime("%H:%M") >= GIO_TONG_YCSX)
+
+
 def gom_ycsx_theo_bep(dong):
 	"""THUẦN: {bếp: [{"ten","sl","dvt","ghi"}]} cộng số lượng cùng món, kèm số phiếu.
 
@@ -1167,7 +1188,8 @@ def khi_co_yeu_cau_sx(doc, method=None):
 			return
 		tieu_de, dong = soan_ycsx(doc.as_dict() if hasattr(doc, "as_dict") else doc, hang_tu_items(doc.get("items")), nowdate())
 		kenh_zalo.bao("viec", "san_xuat", tieu_de, dong,
-			link=_url("/app/material-request/%s" % doc.name), khoa="ycsx:%s" % doc.name, ma_tin="bep_ycsx_moi")
+			link=_url("/app/material-request/%s" % doc.name), khoa="ycsx:%s" % doc.name, ma_tin="bep_ycsx_moi",
+			vao_nhom=1 if ycsx_bao_nhom(doc.get("schedule_date"), now_datetime()) else 0)
 	except Exception as e:
 		if kenh_zalo.chet_giao_dich(e):
 			raise

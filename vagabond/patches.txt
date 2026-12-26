@@ -849,4 +849,6 @@ vagabond.patches.dong_bo_cau_truc #v1067
 vagabond.patches.v1066_ten_hoa_don_dien_tu
 vagabond.patches.dong_bo_cau_truc #v1069
 vagabond.patches.dong_bo_cau_truc #v1070
+vagabond.patches.dong_bo_cau_truc #v1071
+vagabond.patches.v1071_rut_tin_nhom
 vagabond.patches.dong_bo_cau_truc #v1072

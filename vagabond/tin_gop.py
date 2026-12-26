@@ -258,6 +258,9 @@ for _ma in ("kho_lo_sap_het_han", "kho_ton_duoi_muc", "kho_ton_am", "kho_ycdc_tr
 for _ma in ("kt_tien_chua_gan", "kt_tien_ra_chua_gan", "kt_nop_nh_chua_khop", "kt_ds_chua_thay_tien",
 		"kt_ds_don_thieu_erp", "kt_ds_bill_lech", "hd_dau_vao", "kt_diem_het_han"):
 	GIO_GOM[_ma] = ("09:00",)
+# v1071 (anh Việt 26/12/2026): phiếu nhập chờ đếm và hàng chuyển tới chưa nhận chung một tin, 2 lần mỗi ngày.
+for _ma in ("kho_nhap_cho_kiem", "kho_chuyen_chua_nhan"):
+	GIO_GOM[_ma] = ("10:00", "16:00")
 # V14: yêu cầu mua lẻ không báo từng phiếu, gom 09:00 và 15:00.
 GIO_GOM["tm_yeu_cau_mua"] = ("09:00", "15:00")
 # B2: nhật ký kho cuối ngày thay các tin "đã xong" từng phiếu.
@@ -281,6 +284,48 @@ TIEU_DE_GOM = {
 	"kt_de_nghi_chi_da_chi": "Phiếu chi, đề nghị chi đã chi trong ngày (22:00)",
 	"tm_hstt_da_chi": "Hồ sơ thanh toán của bạn đã chuyển tiền trong ngày (22:00)",
 }
+
+# v1071 (anh Việt chọn 26/12/2026 "Rút 6 loại, giữ đơn web"). Tin không còn báo nhóm Zalo nào:
+RUT_KHOI_NHOM = ("bh_ban_da_chuyen_khoan", "bh_dat_ban_xac_nhan", "bh_dat_ban_huy")
+# Tin chỉ nhóm Kế toán nhận (nhóm đang nhận cả loại c1_kt):
+CHI_KE_TOAN = ("hd_ket_ghi_so", "hd_don_chua_ghi_so")
+# Không nhóm nào nhận thì tin vẫn vào chuông trong app cho đúng bộ phận:
+VAN_VAO_CHUONG = frozenset(RUT_KHOI_NHOM + ("bep_ycsx_moi",))
+
+
+def can_dong_trong_app(ma_tin, nhan):
+	"""THUẦN: tin này cần một dòng sổ chỉ cho chuông không (không nhóm Zalo nào nhận)."""
+	return ma_tin in VAN_VAO_CHUONG and not any(not n.get("rieng") for n in nhan or [])
+
+
+def bo_tin(tin_nhan, bo, tin_gop):
+	"""THUẦN: chuỗi Tin nhận mới sau khi bỏ các mã nguồn `bo`; None nếu không đổi.
+
+	Mã gom có chứa mã bị bỏ được tách thành các mã nguồn còn lại. Bỏ xong mà trống thì KHÔNG
+	đổi: chon_nhom coi ô trống là nhận tất cả."""
+	cu = [m.strip() for m in str(tin_nhan or "").replace(";", ",").split(",") if m.strip()]
+	ra = []
+	for m in cu:
+		con = tin_gop[m][4] if m in tin_gop and set(tin_gop[m][4]) & set(bo) else [m]
+		ra += [x for x in con if x not in bo and x not in ra]
+	return ", ".join(ra) if ra and ra != cu else None
+
+
+def rut_khoi_cac_nhom(rows, tin_gop):
+	"""THUẦN: {tên dòng: Tin nhận mới} cho các nhóm phải đổi.
+
+	Kẹt ghi sổ chỉ rút khi còn ít nhất một nhóm Kế toán ĐANG BẬT, có mã chat, nhận cả loại
+	c1_kt; không thì để nguyên, không để cảnh báo tiền rơi mất."""
+	co_kt = lambda r: "c1_kt" in [m.strip() for m in str(r.get("tin_nhan") or "").replace(";", ",").split(",")]
+	con_kt = any(co_kt(r) and int(r.get("bat") or 0) and str(r.get("chat_id") or "").strip() for r in rows or [])
+	ra = {}
+	for r in rows or []:
+		bo = RUT_KHOI_NHOM + (CHI_KE_TOAN if con_kt and not co_kt(r) else ())
+		moi = bo_tin(r.get("tin_nhan"), bo, tin_gop)
+		if moi:
+			ra[r["name"]] = moi
+	return ra
+
 
 # Loại gom gửi NGUYÊN VĂN từng tin nối nhau (bản tin dài có sẵn mẫu riêng); loại khác
 # gửi mỗi tin một dòng (dòng đầu và đường mở).

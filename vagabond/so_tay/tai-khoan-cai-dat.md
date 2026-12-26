@@ -663,8 +663,8 @@ Chuông gộp hai thứ: tin Zalo đã gửi cho bộ phận của bạn, và Vi
 **Lưu ý**
 - Mở thẻ Thông báo là đã đọc tới tin mới nhất đang hiện. Tin tới sau vẫn là tin mới.
 - Tin theo phòng ban: bếp thấy tin Bếp; Kế toán thấy tin Hoá đơn, kế toán; Thu mua và Kho thấy tin của nhau; Sales, thu ngân, pha chế, Marketing thấy tin Bán hàng, cửa hàng; Vận hành thấy Bán hàng và Kho. Ban giám đốc thấy mọi tin.
-- Chỉ hiện tin đã gửi thật, và tin Zalo không nhận vì bot hết hạn mức tháng. Tin chờ, lỗi khác, việc đã xong trước giờ gửi không hiện.
-- Bot hết hạn mức thì tin nhóm bắn thông báo đẩy cho người của bộ phận đã bật thông báo trong app. Giám đốc được báo trước khi bot dùng tới 80% và 95%.
+- Có tin đã gửi, tin đã rút khỏi nhóm Zalo và tin rớt vì bot hết hạn mức tháng. Tin chờ, lỗi khác, việc đã xong thì không hiện.
+- Bot hết hạn mức thì người của bộ phận nhận thông báo đẩy trong app. Giám đốc được báo khi bot dùng tới 80% và 95%.
 
 ## Tin Zalo máy tự gửi buổi sáng
 Từ khoá: tin Zalo buổi sáng, tin 7 giờ, tin 8 giờ, lịch tin Zalo, giờ gửi tin, lô sắp hết hạn, tồn âm, đơn mua trễ hẹn
@@ -719,7 +719,7 @@ Tin theo giờ buổi tối và tin nhắc lặp theo nhịp. Tên đúng như t
 | 23:55 | Đã ghi sổ mà chưa xuất hoá đơn điện tử | Kế toán |
 | 02:00 | Đơn có hoá đơn trùng (doanh thu tính đôi) | Kế toán |
 | Mỗi 15 phút | Đặt bàn còn 3 giờ mà chưa xác nhận | Bán hàng, cửa hàng |
-| Mỗi giờ | Hàng chuyển tới quá 2 giờ chưa xác nhận | Kho |
+| 10:00, 16:00 | Hàng chuyển tới quá 2 giờ chưa xác nhận (tin gộp) | Kho |
 | Mỗi giờ | Hồ sơ quá 24 giờ chưa ai gọi | Nhân sự |
 | Mỗi giờ | Hồ sơ quá 3 ngày chưa ai gọi | Ban giám đốc |
 
@@ -729,22 +729,23 @@ Tin theo giờ buổi tối và tin nhắc lặp theo nhịp. Tên đúng như t
 - Ngưỡng của mục Cần để ý: việc này do giám đốc quyết.
 
 ## Tin Zalo gộp theo giờ và nhật ký cuối ngày
-Từ khoá: tin gộp, gom tin Zalo, 34 loại tin, nhật ký kho, nhật ký cuối ngày, tin 22 giờ, bậc nhắc, lên giám đốc, phiếu kho đã xong
+Từ khoá: tin gộp, gom tin Zalo, nhật ký kho, nhật ký cuối ngày, tin 22 giờ, bậc nhắc, lên giám đốc
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Quản trị hệ thống chọn nhóm nhận | Cài đặt lõi và API (/cai-dat-loi-va-api) | [[Chọn tin nhận]] |
 
-Từ v817 tin nhỏ được giữ tới giờ gộp rồi gửi một tin, mỗi việc một dòng.
+Tin nhỏ được giữ tới giờ gộp rồi gửi một tin, mỗi việc một dòng.
 
 **Giờ gộp**
 | Giờ | Tin trong hộp Chọn tin nhận | Gồm |
 |---|---|---|
-| 06:00 | Việc kho đầu ngày (06:00) | Lô sắp hết hạn, tồn dưới mức, tồn âm, yêu cầu điều chuyển treo |
+| 06:00 | Việc kho đầu ngày (06:00) | Lô sắp hết hạn, tồn dưới mức, tồn âm, điều chuyển treo |
 | 06:00 | Kiểm kê sáng của bếp | Kiểm kê sáng |
 | 09:00 | Việc kế toán buổi sáng (09:00) | Tiền chưa gắn chứng từ, đối soát lệch, hoá đơn đầu vào, điểm khách hết hạn |
 | 09:00, 15:00 | Việc thu mua | Yêu cầu mua mới |
-| 22:00 | Nhật ký kho cuối ngày (22:00) | Phiếu nhập, chuyển, nhận, huỷ, xuất nội bộ, giao sỉ, kiểm kê đã ghi sổ |
+| 10:00, 16:00 | Phiếu kho chờ đếm, ghi sổ, xác nhận | Phiếu nhập chờ đếm, hàng chuyển tới chưa nhận |
+| 22:00 | Nhật ký kho cuối ngày (22:00) | Mọi phiếu kho đã ghi sổ trong ngày |
 | 22:00 | Nhật ký kho, kèm giá vốn (Kế toán) | Huỷ hàng, kiểm kê lệch |
 | 22:00 | Phiếu chi, đề nghị chi tới lượt bạn | Phiếu đã chi trong ngày |
 | 22:00 | Nhật ký bếp, nhật ký thu mua (22:00) | Lệnh đã xuất nguyên liệu, đơn mua vừa đặt |
@@ -752,8 +753,30 @@ Từ v817 tin nhỏ được giữ tới giờ gộp rồi gửi một tin, mỗ
 
 **Lưu ý**
 - Phiếu kho đã xong không còn báo từng phiếu. Đơn web vẫn báo từng đơn.
-- Bậc nhắc: tới hạn nhắc người làm, quá 1 ngày lên quản lý, quá 3 ngày lên giám đốc. Kiểm kê chờ duyệt lên giám đốc sau 72 giờ, ứng viên quá 3 ngày chỉ báo nhóm đã tích tin đó, không kèm tên, số điện thoại.
+- Bậc nhắc: tới hạn nhắc người làm, quá 1 ngày lên quản lý, quá 3 ngày lên giám đốc. Kiểm kê chờ duyệt lên giám đốc sau 72 giờ, ứng viên quá 3 ngày báo nhóm đã tích, không kèm tên.
 - Giờ im trùng giờ gộp thì tin gửi khi hết giờ im.
+
+## Nhóm Zalo nội bộ bớt tin: tin nào còn báo nhóm
+Từ khoá: nhóm Zalo nhiều tin, bớt tin Zalo, rút tin khỏi nhóm, bàn đã chuyển khoản, đặt bàn đã xác nhận, yêu cầu sản xuất gấp, kẹt ghi sổ, chuông app
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Chuông thông báo (/chuong-thong-bao) | chuông góc trái trang chủ |
+
+Trước đây: các nhóm Zalo nội bộ nhận khoảng 140 tin máy mỗi ngày. Từ bản 1071: sáu loại tin dưới đây rút khỏi nhóm hoặc gom lại.
+
+| Tin | Nhóm Zalo | Xem đủ ở đâu |
+|---|---|---|
+| Bánh có sẵn hôm nay | Nhiều nhất 2 tin mỗi ngày | Màn Kiểm bánh |
+| Phiếu nhập chờ kho đếm, hàng chuyển tới chưa xác nhận | Một tin gộp lúc 10:00 và 16:00 | Màn Nhập kho, Hàng chuyển về kho tôi |
+| Yêu cầu sản xuất mới | Báo ngay khi cần hôm nay (GẤP) hoặc cần ngày mai mà gửi sau 20:30 | Chuông thông báo, tin tổng 20:30 |
+| Bàn đã chuyển khoản | Không báo nhóm | Chuông thông báo, bảng Gọi món tại bàn |
+| Đặt bàn đã xác nhận, đã huỷ | Không báo nhóm | Chuông thông báo, màn Thông tin đặt bàn |
+| Kẹt ghi sổ, đơn chưa ghi sổ | Chỉ nhóm Kế toán | Màn Đơn còn treo |
+
+**Lưu ý**
+- Vẫn báo như cũ: đơn web mới từng đơn, khách gọi món, khách cần trợ giúp, hàng tặng chờ duyệt, đặt bàn mới, đặt bàn còn 3 giờ chưa xác nhận.
+- Muốn nhóm nhận lại tin đã rút: Cài đặt lõi và API, mở nhóm, [[Chọn tin nhận]]. Loại tin hiện Đang nhận một phần, bấm vào thì nhận lại cả loại.
 
 ## Cài đặt SePay nhận giao dịch ngân hàng
 Từ khoá: SePay, webhook, sao kê, giao dịch ngân hàng, khoá HMAC, secret key, whsec, bản đồ tài khoản, nạp bù sao kê, tiền về không thấy, bank, ACB, MB

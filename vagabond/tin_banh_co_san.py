@@ -11,8 +11,9 @@ Cách chạy:
     hôm nay. Một nguồn: đúng số co_the_ban mà màn Kiểm bánh và web dùng.
   - Danh sách bánh còn bán và số lượng đổi so với lần gửi trước thì gửi tin mới;
     không đổi thì im.
-  - Chống tin dồn: hai tin cách nhau ít nhất PHUT_GIUA phút, chỉ trong giờ mở
-    cửa GIO_TU tới GIO_DEN; thay đổi trong lúc chờ gom vào tin sau, không mất.
+  - Chống tin dồn: v1071 (anh Việt 26/12/2026, 135 tin một tuần là quá nhiều) mỗi
+    ngày nhiều nhất một tin cho mỗi mốc MOC_GUI, trước GIO_DEN. Số mới nhất luôn
+    ở màn Kiểm bánh; thay đổi trong lúc chờ gom vào tin của mốc sau.
   - Ảnh: lưới ảnh bánh (ảnh Pancake trên bảng Kiểm bánh), số to ở góc. Vẽ hỏng
     thì tin vẫn đi bằng chữ, chú thích tự đủ ý.
 
@@ -39,9 +40,8 @@ báo có bánh mà nay hết sạch thì báo một tin "đã hết".
 
 import hashlib
 
-GIO_TU = "08:00"
+MOC_GUI = ("09:00", "15:00")
 GIO_DEN = "21:30"
-PHUT_GIUA = 15
 TOI_DA_DONG_CHU = 25
 
 
@@ -81,7 +81,7 @@ def can_gui(vt, so_loai, cu, bay_gio, lan_cuoi=None):
 	if cu is not None and cu == vt:
 		return False, "số bán được không đổi"
 	if not nen_gui(bay_gio, lan_cuoi):
-		return False, "chưa đủ %d phút hoặc ngoài giờ" % PHUT_GIUA
+		return False, "đã gửi tin của mốc này hoặc ngoài giờ"
 	return True, "số bán được đổi" if cu else "tin đầu ngày"
 
 
@@ -91,14 +91,13 @@ def phut(gio):
 
 
 def nen_gui(bay_gio, lan_cuoi=None):
-	"""Đủ điều kiện gửi lúc `bay_gio` (datetime): trong giờ mở cửa, cách lần trước
-	ít nhất PHUT_GIUA phút. THUẦN."""
+	"""Lúc `bay_gio` (datetime) có được gửi không: đã tới một mốc MOC_GUI, chưa quá GIO_DEN,
+	và từ mốc đó tới giờ chưa có tin nào (lan_cuoi là tin gần nhất hôm nay). THUẦN."""
 	p = bay_gio.hour * 60 + bay_gio.minute
-	if not (phut(GIO_TU) <= p <= phut(GIO_DEN)):
+	moc = [phut(g) for g in MOC_GUI if phut(g) <= p]
+	if not moc or p > phut(GIO_DEN):
 		return False
-	if lan_cuoi is None:
-		return True
-	return (bay_gio - lan_cuoi).total_seconds() >= PHUT_GIUA * 60
+	return lan_cuoi is None or lan_cuoi.hour * 60 + lan_cuoi.minute < max(moc)
 
 
 def chu_tin(ds, so_het, gio):
