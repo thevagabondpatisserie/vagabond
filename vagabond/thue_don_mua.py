@@ -9,8 +9,150 @@ thuế tay và không thay cấu hình thuế của Item dùng chung với đơn
 import frappe
 from frappe.utils import cint
 
+TK_THUE_VAO = "1331"
+TK_THUE_RA = "33311"
+
+
+# v1056 (anh Việt 25/12/2026): đơn nào cũng có dòng thuế, không thuế thì chọn KCT.
+# Lựa chọn nằm ở ô riêng trên đơn, KHÔNG suy ra từ tiền thuế: 0 đ có thể là KCT, là
+# thuế suất 0%, hoặc là chưa ai chọn. Ô có giá trị thì thắng mọi đường ERPNext tự điền.
+O_CHON, O_DONG, O_GOM = "vgb_thue_chon", "vgb_thue_dong", "vgb_thue_gom"
+CHUA_CHON, KCT, NHIEU = "Chưa chọn", "Không chịu thuế (KCT)", "Mỗi món một mức"
+MUC = {"10%": 10.0, "8%": 8.0, "5%": 5.0, "0%": 0.0}
+CHON_DON = list(MUC) + [KCT, NHIEU, CHUA_CHON]
+CHON_DONG = list(MUC) + [KCT]
+
+
+def la_dong_thue(r):
+	"""THUẦN: dòng này là thuế GTGT (tài khoản 1331, 33311), không phải phí vận chuyển."""
+	return str(r.get("account_head") or "").startswith((TK_THUE_VAO, TK_THUE_RA))
+
+
+def dong_thue_can(chon):
+	"""THUẦN: mức của dòng thuế đầu đơn theo lựa chọn; None là đơn không có dòng thuế nào."""
+	return MUC[chon] if chon in MUC else (0.0 if chon == NHIEU else None)
+
+
+def muc_dong(chon, chon_dong):
+	"""THUẦN: mức riêng của một món; None là theo dòng thuế đầu đơn."""
+	return MUC.get(chon_dong, 0.0) if chon == NHIEU else None
+
+
+def nhan_muc(chon, da_doi):
+	"""THUẦN: chữ in trên dòng thuế, sau khi 8% đã thành 10% theo ngày cần hàng."""
+	if chon == KCT:
+		return "KCT"
+	if chon == CHUA_CHON:
+		return chon.lower()
+	return "10%" if chon == "8%" and da_doi else chon
+
+
+def thue_hien(doc):
+	"""THUẦN: dòng thuế của một đơn cho mọi nơi hiện (chi tiết, bước kiểm, bản in).
+
+	Trả {chon, nhan, tien, phi, thieu}. Đơn lập trước v1056 không có ô chọn thì đọc từ các
+	dòng thuế đang có; không có thuế và cũng không có mẫu nào thì là chưa ai chọn."""
+	thue = [t for t in doc.get("taxes") or [] if la_dong_thue(t)]
+	dau = lambda t: -1 if t.get("add_deduct_tax") == "Deduct" else 1  # noqa: E731
+	tien = sum(dau(t) * float(t.get("tax_amount") or 0) for t in thue)
+	phi = sum(dau(t) * float(t.get("tax_amount") or 0) for t in doc.get("taxes") or [] if not la_dong_thue(t))
+	chon, da_doi = doc.get(O_CHON) or "", bool(int(doc.get("vgb_thue_10") or 0))
+	mon = doc.get("items") or []
+	if chon == NHIEU:
+		thieu = sum(1 for d in mon if d.get(O_DONG) not in CHON_DONG)
+		return {"chon": chon, "nhan": "nhiều mức", "tien": tien, "phi": phi, "thieu": thieu}
+	if chon:
+		return {"chon": chon, "nhan": nhan_muc(chon, da_doi), "tien": tien, "phi": phi, "thieu": int(chon == CHUA_CHON)}
+	muc = set()
+	for d in mon:
+		bang = _bang(d.get("item_tax_rate"))
+		m = [v for k, v in bang.items() if str(k).startswith(TK_THUE_VAO)]
+		muc.add(float(m[0]) if m else max([float(t.get("rate") or 0) for t in thue] or [0.0]))
+	if tien:
+		nhan = "%g%%" % muc.pop() if len(muc) == 1 else "nhiều mức"
+		return {"chon": "", "nhan": nhan, "tien": tien, "phi": phi, "thieu": 0}
+	if "KHÔNG CHỊU THUẾ" in str(doc.get("taxes_and_charges") or "").upper():
+		return {"chon": "", "nhan": "KCT", "tien": 0.0, "phi": phi, "thieu": 0}
+	return {"chon": "", "nhan": CHUA_CHON.lower(), "tien": 0.0, "phi": phi, "thieu": 1}
+
+
+def _bang(chuoi):
+	import json
+
+	try:
+		v = json.loads(chuoi) if isinstance(chuoi, str) and chuoi else chuoi
+	except ValueError:
+		v = None
+	return v if isinstance(v, dict) else {}
+
+
+def _nguon_thue(cong_ty):
+	"""{mức: tên mẫu}, tài khoản thuế đầu vào của công ty, đọc từ các mẫu thuế mua đang dùng."""
+	dong = frappe.db.sql("""select m.name, t.rate, t.account_head from `tabPurchase Taxes and Charges Template` m
+		join `tabPurchase Taxes and Charges` t on t.parent = m.name and t.parenttype = 'Purchase Taxes and Charges Template'
+		where m.company = %s and ifnull(m.disabled, 0) = 0 and t.account_head like %s
+		order by m.is_default desc, m.name""", (cong_ty, TK_THUE_VAO + "%"), as_dict=True)
+	tk = dong[0].account_head if dong else frappe.db.get_value("Account",
+		{"company": cong_ty, "is_group": 0, "disabled": 0, "name": ["like", TK_THUE_VAO + "%"]}, "name")
+	return {float(d.rate): d.name for d in reversed(dong)}, tk
+
+
+def da_chot(doc):
+	"""Chứng từ đã ghi sổ từ trước, không phải đang bấm ghi sổ: không dựng lại dòng thuế."""
+	return doc.get("docstatus") == 1 and getattr(doc, "_action", None) != "submit"
+
+
+def ep_lua_chon(doc):
+	"""Dựng dòng thuế và thuế từng món CHỈ từ lựa chọn trên đơn, trước khi tính tiền.
+
+	ERPNext có ba đường tự điền 8% (mẫu mặc định, mẫu của món, soát mẫu theo món): cả ba đã
+	chạy xong ở đây nên bị ghi lại. Dòng phí vận chuyển người dùng thêm thì giữ nguyên."""
+	chon = doc.get(O_CHON)
+	if not chon:
+		return
+	for d in doc.get("items") or []:
+		d.item_tax_template = ""
+	if da_chot(doc):
+		return
+	muc = dong_thue_can(chon)
+	cu = [t for t in doc.get("taxes") or [] if la_dong_thue(t)]
+	mau, tk = _nguon_thue(doc.get("company"))
+	# Mức 0% không gắn mẫu: mẫu có dòng 0 đ duy nhất trên site là mẫu Không chịu thuế, gắn vào
+	# thì đơn 0% mang tên KCT, hai thứ khác nhau khi kê khai.
+	doc.taxes_and_charges = mau.get(muc) if chon in MUC and muc else None
+	if muc is None or not tk:
+		if muc is not None:
+			frappe.throw("Công ty chưa có tài khoản thuế GTGT đầu vào 1331. Nhờ Kế toán khai rồi lưu lại đơn.")
+		giu = [t for t in doc.get("taxes") or [] if not la_dong_thue(t)]
+	else:
+		dong = cu[0] if cu else doc.append("taxes", {})
+		dong.update({"category": "Total", "add_deduct_tax": "Add", "charge_type": "On Net Total", "account_head": tk,
+			"rate": muc, "vgb_thue_goc": 0, "included_in_print_rate": cint(doc.get(O_GOM)),
+			"description": "Thuế GTGT" if chon == NHIEU else "VAT %g%%" % muc})
+		giu = [t for t in doc.get("taxes") or [] if t is dong or not la_dong_thue(t)]
+	if len(giu) != len(doc.get("taxes") or []):
+		doc.set("taxes", giu)
+		for i, t in enumerate(doc.get("taxes") or [], 1):
+			t.idx = i
+
+
+def dat_bang_mon(doc):
+	"""Mức của từng món khi đơn có nhiều mức. Gọi sau khi lõi nạp bảng mức từ mẫu món."""
+	import json
+
+	chon = doc.get(O_CHON)
+	if not chon:
+		return
+	tk = next((t.get("account_head") for t in doc.get("taxes") or [] if la_dong_thue(t)), None)
+	for d in doc.get("items") or []:
+		m = muc_dong(chon, d.get(O_DONG))
+		d.item_tax_rate = json.dumps({tk: m}) if tk and m is not None else "{}"
+
 
 def theo_mau_dau_phieu(doc, method=None):
+	if doc.get(O_CHON):
+		doc.vgb_thue_theo_mau = 0
+		return
 	if not cint(doc.get("vgb_thue_theo_mau")):
 		return
 	if not doc.get("taxes_and_charges"):
@@ -33,8 +175,6 @@ def theo_mau_dau_phieu(doc, method=None):
 # vào đơn mua, tiền thuế bị tính hai lần (620.000 đ ra 99.200 đ thay vì 49.600 đ).
 # Trên chứng từ MUA, dòng 33311 do máy tự thêm là sai: bỏ đi rồi tính lại tổng.
 # Dòng 33311 người dùng tự gõ thuế suất thì giữ nguyên.
-TK_THUE_VAO = "1331"
-TK_THUE_RA = "33311"
 
 
 def dong_thue_ra_tu_them(taxes):
@@ -185,6 +325,21 @@ def xoa_thue_rieng(doc):
 	for dong in doc.get("items") or []:
 		dong.item_tax_template = ""
 		dong.item_tax_rate = "{}"
+
+
+_CHUNG = [
+	{"fieldname": O_CHON, "fieldtype": "Select", "label": "Thuế suất GTGT của đơn", "options": "\n".join([""] + CHON_DON),
+		"insert_after": "tax_category", "allow_on_submit": 0,
+		"description": "Chọn một mức thì hệ thống tự tính thuế cho cả đơn. Để trống: theo mẫu thuế như trước."},
+	{"fieldname": O_GOM, "fieldtype": "Check", "label": "Đơn giá đã gồm thuế GTGT", "default": "0",
+		"insert_after": O_CHON, "depends_on": "eval:doc." + O_CHON,
+		"description": "Bật khi báo giá ghi giá đã gồm VAT. Tổng đơn giữ đúng giá báo, thuế được tách ra."},
+]
+_DONG = [{"fieldname": O_DONG, "fieldtype": "Select", "label": "Thuế suất của món", "options": "\n".join([""] + CHON_DONG),
+	"insert_after": "item_tax_template", "depends_on": "eval:parent." + O_CHON + "=='" + NHIEU + "'"}]
+# Phiếu nhập kho có ô cùng tên để ERPNext chép lựa chọn từ đơn mua sang.
+TRUONG_MOI = {"Purchase Order": _CHUNG, "Purchase Order Item": _DONG,
+	"Purchase Receipt": [dict(o, read_only=1) for o in _CHUNG], "Purchase Receipt Item": [dict(o, read_only=1) for o in _DONG]}
 
 
 def dong_bo():

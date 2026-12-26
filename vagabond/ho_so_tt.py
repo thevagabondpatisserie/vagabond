@@ -30,6 +30,7 @@ import re
 import frappe
 from frappe.utils import add_days, cint, flt, getdate, now_datetime, nowdate
 
+from vagabond import ten_ho_so as ths
 from vagabond import chon_ncc, thu_ncc
 from vagabond.lib import cfg
 
@@ -2036,7 +2037,7 @@ def _unc_cho_man(name):
 	try:
 		for f in ds_unc_tho(name):
 			ra.append({
-				"file": f.name, "ten": f.file_name or f.name,
+				"file": f.name, "ten": ths.ten_hien(f),
 				"url": f.file_url or "", "co": cint(f.file_size),
 			})
 	except Exception:
@@ -2052,11 +2053,11 @@ def _dinh_kem(cap):
 			for f in frappe.get_all(
 				"File",
 				filters={"attached_to_doctype": dt, "attached_to_name": dn},
-				fields=["name", "file_name", "file_url", "is_private", "file_size"],
+				fields=["name", "file_name", "file_url", "is_private", "file_size"] + ths.cot(),
 				limit_page_length=0,
 			):
 				ra.append({
-					"file": f.name, "ten": f.file_name or f.name,
+					"file": f.name, "ten": ths.ten_hien(f),
 					"url": f.file_url or "", "rieng": cint(f.is_private),
 					"co": cint(f.file_size), "tu": "%s %s" % (dt, dn),
 				})
@@ -2164,11 +2165,11 @@ def chi_tiet(name):
 			"tk_chi": doc.tk_chi or "",
 			"loai_chung_tu": doc.loai_chung_tu or "",
 			"tep_dinh_kem": [
-				{"ten": f.file_name or "", "url": f.file_url or ""}
+				{"ten": ths.ten_hien(f), "url": f.file_url or ""}
 				for f in frappe.get_all(
 					"File",
 					filters={"attached_to_doctype": "Vagabond Ho So TT", "attached_to_name": doc.name},
-					fields=["file_name", "file_url"], limit_page_length=0,
+					fields=["file_name", "file_url"] + ths.cot(), limit_page_length=0,
 				)
 			],
 			"ncc": doc.nha_cung_cap, "ten_ncc": doc.ten_ncc,
@@ -4575,7 +4576,7 @@ def _ho_tep(ma_tep):
 			for r in frappe.get_all(
 				"File",
 				filters={"name": ["in", ma_tep]},
-				fields=["name", "file_name", "file_url", "is_private", "file_size"],
+				fields=["name", "file_name", "file_url", "is_private", "file_size"] + ths.cot(),
 				limit_page_length=0,
 			)
 		}
@@ -4587,7 +4588,7 @@ def _ho_tep(ma_tep):
 		r = co.get(m)
 		if not r:
 			continue
-		ten = r.get("file_name") or m
+		ten = ths.ten_hien(r) or m
 		duoi = ten.rsplit(".", 1)[-1].lower() if "." in ten else ""
 		ra.append({
 			"file": m,

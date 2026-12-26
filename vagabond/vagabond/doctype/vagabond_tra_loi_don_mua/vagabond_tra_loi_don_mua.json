@@ -1,0 +1,150 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-25 23:40:00.000000",
+ "description": "Nhà cung cấp trả lời một đơn mua trên Cổng nhà cung cấp (v1060). Đơn mua không đổi tới khi Thu mua đồng ý.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "don",
+  "ncc",
+  "cong_ty",
+  "cong",
+  "loai",
+  "trang_thai",
+  "ngay",
+  "mon",
+  "ghi_chu",
+  "dau",
+  "ten_nguoi",
+  "email",
+  "luc",
+  "cb_xu",
+  "nguoi_xu",
+  "xu_luc",
+  "phan_hoi"
+ ],
+ "fields": [
+  {
+   "fieldname": "don",
+   "fieldtype": "Data",
+   "label": "Đơn mua",
+   "reqd": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "ncc",
+   "fieldtype": "Link",
+   "label": "Nhà cung cấp",
+   "options": "Supplier",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cong_ty",
+   "fieldtype": "Link",
+   "label": "Công ty",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cong",
+   "fieldtype": "Data",
+   "label": "Dòng cổng",
+   "hidden": 1
+  },
+  {
+   "fieldname": "loai",
+   "fieldtype": "Select",
+   "label": "Trả lời",
+   "options": "Nhận đơn\nNgày giao khác\nThiếu món",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "options": "Đã nhận\nChờ Thu mua\nĐã đồng ý\nKhông đồng ý\nĐã thay",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ngay",
+   "fieldtype": "Date",
+   "label": "Ngày giao đề nghị"
+  },
+  {
+   "fieldname": "mon",
+   "fieldtype": "Long Text",
+   "label": "Món không giao đủ",
+   "hidden": 1
+  },
+  {
+   "fieldname": "ghi_chu",
+   "fieldtype": "Small Text",
+   "label": "Ghi chú của nhà cung cấp"
+  },
+  {
+   "fieldname": "dau",
+   "fieldtype": "Data",
+   "label": "Dấu nội dung đơn lúc trả lời",
+   "hidden": 1
+  },
+  {
+   "fieldname": "ten_nguoi",
+   "fieldtype": "Data",
+   "label": "Người trả lời"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email đăng nhập"
+  },
+  {
+   "fieldname": "luc",
+   "fieldtype": "Datetime",
+   "label": "Trả lời lúc"
+  },
+  {
+   "fieldname": "cb_xu",
+   "fieldtype": "Section Break",
+   "label": "Thu mua xử lý"
+  },
+  {
+   "fieldname": "nguoi_xu",
+   "fieldtype": "Link",
+   "label": "Người xử lý",
+   "options": "User"
+  },
+  {
+   "fieldname": "xu_luc",
+   "fieldtype": "Datetime",
+   "label": "Xử lý lúc"
+  },
+  {
+   "fieldname": "phan_hoi",
+   "fieldtype": "Small Text",
+   "label": "Trả lời nhà cung cấp"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-25 23:40:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Tra Loi Don Mua",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "report": 1,
+   "role": "System Manager"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0
+}

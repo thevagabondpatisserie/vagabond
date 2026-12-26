@@ -4,6 +4,7 @@ Dữ liệu trong ca là dữ liệu giả.
 """
 
 import datetime
+import json
 import subprocess
 import unittest.mock as um
 from pathlib import Path
@@ -158,20 +159,26 @@ def _khoang():
 		la("05/01", [str(x) for x in B.khoang("2099-01-05")], ["2098-12-08", "2099-01-04"])
 
 
-class _Dem:
+class _Bang:
+	"""Bảng DefaultValue giả: {(chủ, khoá): chữ}."""
 	def __init__(self, gt=None):
-		self.gt = gt
+		self.o = {} if gt is None else {(B.NOI_LUU, B.KHOA): json.dumps(gt)}
 
-	def get_value(self, k):
-		return self.gt
+	def set_default(self, k, v, parent="__default"):
+		self.o[(parent, k)] = v
 
-	def set_value(self, k, v, expires_in_sec=None):
-		self.gt = v
+	def sql(self, cau, so):
+		v = self.o.get(tuple(so))
+		return ((v,),) if v is not None else ()
 
 
-def _xem(gt, vai, tai_chinh, nay="2099-01-02 07:00:00"):
+def _dem_bi_xoa():
+	raise AssertionError("không được dựa vào bộ nhớ đệm")
+
+
+def _xem(gt, vai, tai_chinh, nay="2099-01-02 07:00:00", bang=None):
 	xep, luc = [], lambda x=None: datetime.datetime.strptime(str(x)[:16], "%Y-%m-%d %H:%M")
-	with um.patch.object(frappe, "cache", lambda: _Dem(gt), create=True), um.patch.object(frappe, "get_roles", lambda *a: vai), \
+	with um.patch.object(frappe, "cache", _dem_bi_xoa, create=True), um.patch.object(frappe, "db", bang or _Bang(gt), create=True), um.patch.object(frappe, "get_roles", lambda *a: vai), \
 			um.patch.object(tc, "co_quyen", lambda: tai_chinh), um.patch.object(B, "now_datetime", lambda: luc(nay)), \
 			um.patch.object(frappe.utils, "get_datetime", luc, create=True), \
 			um.patch.object(frappe, "enqueue", lambda ham, **k: xep.append((ham, k)), create=True):
@@ -188,7 +195,7 @@ def _quyen():
 	la("không quyền nào", _xem(gt, ["Sales User"], False), (None, []))
 
 
-@ca("v1046 đệm: có số mới thì không tính lại; đệm trống thì xếp một lượt và báo đang tính; số quá một ngày vẫn hiện kèm giờ tính và xếp lượt mới")
+@ca("v1046 số đã lưu: có số mới thì không tính lại; chưa có số thì xếp một lượt và báo đang tính; số quá một ngày vẫn hiện kèm giờ tính và xếp lượt mới")
 def _dem():
 	gt = {"luc": "2099-01-02 05:10", "ds": []}
 	la("mới: không xếp việc", len(_xem(gt, ["Giám đốc"], True)[1]), 0)
@@ -196,6 +203,17 @@ def _dem():
 	la("trống", (kq["dang_tinh"], xep[0][0], xep[0][1]["deduplicate"]), (1, "vagabond.bon_so_lai.tinh_va_luu", True))
 	kq, xep = _xem(gt, ["Giám đốc"], True, nay="2099-01-03 09:00:00")
 	la("cũ", (kq["dang_tinh"], kq["luc"], len(xep)), (0, "2099-01-02 05:10", 1))
+
+
+@ca("v1062 lượt 05:10 ghi vào cơ sở dữ liệu: bộ nhớ đệm bị xoá thì mở màn vẫn có số, và không nằm ở chỗ đi theo mọi phiên đăng nhập")
+def _luu_ben():
+	bang = _Bang()
+	with um.patch.object(frappe, "db", bang, create=True), um.patch.object(frappe, "cache", _dem_bi_xoa, create=True), \
+			um.patch.object(B, "tinh", lambda: [T.chua_doc("mon")]), um.patch.object(B, "now_datetime", lambda: "2099-01-02 05:10:03"):
+		B.tinh_va_luu()
+	kq, xep = _xem(None, ["Giám đốc"], True, bang=bang)
+	la("mở lại vẫn đủ, không tính lại", (kq["dang_tinh"], kq["luc"], [d["ma"] for d in kq["ds"]], xep), (0, "2099-01-02 05:10", ["mon"], []))
+	la("chủ riêng", [p for p, _k in bang.o if p in ("__default", "__global")], [])
 
 
 @ca("v1046 một số tính hỏng thì chỉ số đó ghi Chưa đọc được, ba số kia vẫn ra")

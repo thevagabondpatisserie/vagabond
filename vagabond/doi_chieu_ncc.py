@@ -84,16 +84,10 @@ def cong(ncc, cong_ty):
 	return r[0]
 
 
-def ma_link(c):
-	"""Mã trong link, suy ra từ khoá bí mật của site nên không phải lưu. Đổi lan_link là link cũ chết."""
-	from vagabond.dang_nhap import _bam
-	return "%s-%s" % (c.name, _bam("cong-ncc:%s:%s" % (c.name, cint(c.lan_link)))[:40])
-
-
 def link(c, bb=""):
-	"""Mã nằm sau dấu #, trình duyệt không gửi phần này lên máy chủ nên không lọt vào nhật ký."""
+	"""Link KHÔNG mang quyền: người mở phải đăng nhập bằng email và mã. Phần sau dấu # chỉ nhắc trang mở đúng công ty, đúng kỳ."""
 	from vagabond.ten_mien import MIEN_NCC
-	return "https://%s/#%s%s" % (MIEN_NCC, ma_link(c), "." + bb if bb else "")
+	return "https://%s/#%s%s" % (MIEN_NCC, c.name, "." + bb if bb else "")
 
 
 def _ky(ky):
@@ -269,10 +263,10 @@ def _thu(bb, ten, khoi, duong):
 		than += k.cap([("Còn lại đến %s" % den, k.h(t.tien(0)))])
 	if not het:
 		than += k.doan("Kỳ chưa kết thúc nên đây là số tạm tính đến hôm nay. Nút xác nhận mở sau ngày %s, số trên trang tự cập nhật." % den)
-	than += k.doan("Quý công ty mở trang dưới đây để xem từng hoá đơn, từng lần thanh toán rồi bấm xác nhận. Trang không cần tài khoản hay mật khẩu, chỉ cần mã gửi về email hoặc Zalo khi xác nhận.")
+	than += k.doan("Quý công ty mở trang dưới đây để xem từng hoá đơn, từng lần thanh toán rồi bấm xác nhận. Trang không cần mật khẩu: nhập email này, nhận mã 6 số rồi nhập mã để vào.")
 	nut = k.nut(duong, "Xem và xác nhận công nợ")
 	than += nut + k.doan("Số liệu có chênh lệch, quý công ty bấm Báo chênh lệch trên trang và gửi kèm bảng kê chi tiết.")
-	than += k.doan("Xin phản hồi trước ngày <b>%s</b>. Link này dành riêng cho quý công ty, xin không chuyển cho bên khác." % t.ngay_vn(bb.han))
+	than += k.doan("Xin phản hồi trước ngày <b>%s</b>. Mã đăng nhập dành riêng cho quý công ty, xin không đọc cho ai." % t.ngay_vn(bb.han))
 	than += k.doan("Trân trọng,<br><b>BỘ PHẬN THU MUA</b><br>THE VAGABOND PÂTISSERIE")
 	return tieu, k.khung(tieu, than, chan="ncc", nhan="Đối chiếu công nợ", banner="doi_chieu_cong_no")
 
@@ -394,18 +388,18 @@ def gui_loat(cong_ty=None, ky=None, nhom="", tu_khoa="", sau=""):
 
 @frappe.whitelist(methods=["POST"])
 def doi_link(cong_ty=None, ncc=None):
-	"""Link lọt ra ngoài: đổi link, link cũ hết hiệu lực ngay. Phải gửi link mới cho nhà cung cấp."""
+	"""Đăng xuất nhà cung cấp khỏi mọi máy: mọi phiên đang mở hết hiệu lực ngay, muốn vào phải nhận mã mới."""
 	_cty, co = _cong_ty(cong_ty)
 	if not co:
 		frappe.throw("Chọn công ty.")
 	_ncc_duoc_xem(ncc)
 	if not frappe.db.exists(DT_CONG, {"ncc": ncc, "cong_ty": co.name}):
-		frappe.throw("Nhà cung cấp này chưa có link.")
+		frappe.throw("Nhà cung cấp này chưa từng vào Cổng nhà cung cấp.")
 	c = cong(ncc, co.name)
 	cd = frappe.get_doc(DT_CONG, c.name, for_update=True)
 	cd.lan_link = cint(cd.lan_link) + 1
 	luu(cd)
-	cd.add_comment("Comment", "Đổi link, link cũ hết hiệu lực.")
+	cd.add_comment("Comment", "Đăng xuất nhà cung cấp khỏi mọi máy.")
 	return {"ok": 1}
 
 

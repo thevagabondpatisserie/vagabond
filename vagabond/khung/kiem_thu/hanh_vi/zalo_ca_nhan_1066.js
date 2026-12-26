@@ -1,7 +1,7 @@
-/* v1064 (anh Việt 26/12/2026): Zalo cá nhân ở Chat tư vấn khách. Chạy THẬT htkViecKhac, htkKhongPhaiKhach và mục
+/* v1066 (anh Việt 26/12/2026): Zalo cá nhân ở Chat tư vấn khách. Chạy THẬT htkViecKhac, htkKhongPhaiKhach và mục
  * Kết nối kênh của 97-hop-thu.js trên DOM giả, API giả, không mạng.
  *
- *   node zalo_ca_nhan_1064.js [đường 97-hop-thu.js]     in JSON kết quả
+ *   node zalo_ca_nhan_1066.js [đường 97-hop-thu.js]     in JSON kết quả
  */
 'use strict';
 var fs = require('fs');

@@ -198,6 +198,19 @@ def _hook():
 	la("dòng cũ người lập để 0: giữ 0; dòng đổi món, dòng thêm: điền", [r.rate for r in dong], [0, 25500, 25500])
 
 
+@ca("v1056 (Codex #1032) đơn soạn từ báo giá: giá 0 đ người soạn đã xem thì giữ 0; ô Giá đã gồm VAT của đơn quyết việc điền giá")
+def _gia_da_xem():
+	don = _Don([_d()])
+	don.flags["vgb_gia_da_xem"] = 1
+	la("giữ 0, không nhắc", (_chay(don), don["items"][0].rate), (([], 0), 0))
+	gom = [_d(included_in_print_rate=1)]
+	for ten, k, mau, mong in (("chọn đã gồm VAT, bảng thuế còn trống", {"vgb_thue_chon": "10%", "vgb_thue_gom": 1}, None, 0),
+			("chọn chưa gồm VAT, mẫu mặc định lại gồm", {"vgb_thue_chon": "10%", "vgb_thue_gom": 0}, gom, 25500)):
+		don = _Don([_d()], **k)
+		_chay(don, mau)
+		la(ten, don["items"][0].rate, mong)
+
+
 @ca("v1035 (Codex #1008) đơn mua dùng thuế đã gồm trong giá: không điền giá trước thuế vào, nhắc người lập; thuế cộng ngoài thì điền")
 def _gom_thue():
 	co, khong = [_d(included_in_print_rate=0), _d(included_in_print_rate=1)], [_d(included_in_print_rate=0)]

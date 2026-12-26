@@ -647,6 +647,31 @@ def nhac_theo_nut(dong, cd, bay_gio, nghi=None):
 	return [(r, dau)] if moc <= bg < moc + trong else []
 
 
+NHAC_RIENG_LAN, NHAC_RIENG_CACH, NHAC_RIENG_TRONG = 3, 60, 30
+
+
+def lan_nhac_rieng(dong, cd, bay_gio, nghi=None):
+	"""THUẦN v1057: người này cần thông báo Ra ca trên điện thoại lúc này không. Trả (dòng, lần thứ mấy) hoặc (None, 0).
+	Lần đầu đúng lúc hết ca, còn chưa Ra ca thì mỗi giờ một lần, nhiều nhất 3 lần. Lỡ quá 30 phút thì bỏ lần đó."""
+	if not cd.get("nhac_quen_cham"):
+		return None, 0
+	bg = luc(bay_gio)
+	dau, r = viec_cua_nut(dong, cd, bg, nghi)
+	if dau != "ra" or r.get("trang_thai") != DA_GUI or r.get("phat_sinh") or _da(r, dau) or not int(r.get("can_ra") or 0):
+		return None, 0
+	phut = (bg - khung_ca(r.get("ngay"), r.get("gio_vao"), r.get("gio_ra"))[1]).total_seconds() / 60
+	lan = int(phut // NHAC_RIENG_CACH) + 1
+	if phut < 0 or lan > NHAC_RIENG_LAN or phut % NHAC_RIENG_CACH >= NHAC_RIENG_TRONG or int(r.get("nhac_rieng") or 0) >= lan:
+		return None, 0
+	return r, lan
+
+
+def soan_nhac_rieng(r, lan, cd):
+	"""THUẦN: tiêu đề và câu của thông báo Ra ca. Tắt Tăng ca thì không có lần nhắc sau nên không hứa."""
+	sau = "1 giờ nữa nhắc lại." if lan < NHAC_RIENG_LAN and cd.get("tang_ca") else "lúc về bấm Ra ca một lần."
+	return "Hết ca rồi, bạn về chưa?", "%s hết lúc %s. Về thì bấm Ra ca. Còn làm thì cứ làm tiếp, %s" % (r.get("ten_ca") or "Ca", r.get("gio_ra"), sau)
+
+
 def can_nhac(r, cd, bay_gio, nghi=None, dong=None):
 	"""THUẦN: dòng r cần nhắc đầu nào lúc này ("vao", "ra"). dong: mọi dòng lịch của người đó (mặc
 	định chỉ có r); nghi: tên loại nghỉ nếu ca r đã được duyệt nghỉ."""
@@ -1318,6 +1343,13 @@ def theo_y(y, viec, r, r2, dong, bay_gio, cd):
 	return "ra", q, None
 
 
+def kiem_dung_ca(ca, viec, r, r2):
+	"""THUẦN v1057: người bấm thấy nút Ra ca của ca này (màn mở từ thông báo cũ, mở sẵn từ lâu, đã Ra ca ở máy khác) thì chỉ
+	được ghi Ra ca của đúng ca đó, không tự đổi thành Vào lại hay Ca phát sinh."""
+	if ca and not (viec == "ra" and ca in [x.get("name") for x in (r, r2) if x]):
+		frappe.throw("Ca này không còn chờ Ra ca nên lượt bấm không ghi gì. Xem lại giờ ở mục Gần đây.")
+
+
 def ca_noi_tiep_da_vao(r2):
 	"""THUẦN: dòng ca nối tiếp như lúc lượt Ra ca ghi xong: chưa có giờ vào thì vào ở giờ bắt đầu ca
 	(đúng giá trị _cham ghi). Dùng cho giao việc và chặn Ra ca TRƯỚC khi ghi, để cấu hình "Chỉ giao
@@ -1903,7 +1935,7 @@ def _ghi_nk_cd(cu, moi):
 F_LICH = ["name", "ngay", "nhan_vien", "ho_ten", "bo_phan", "diem", "ca", "ten_ca", "gio_vao", "gio_ra", "nghi_giua", "cho_muon",
 	"cho_som", "can_ra", "he_so", "loai_nv", "trang_thai", "phat_sinh", "vao_luc", "ra_luc", "sua_vao", "sua_ra", "ly_do_sua",
 	"nguoi_sua", "cho_xac_nhan", "ban_luu", "nhac_vao", "nhac_ra", "nhuong_luc", "nhuong_tu", "nhuong_tu_ten", "chu_ca", "khong_tc",
-	"nghi_tu", "ra_truoc", "vang"]
+	"nghi_tu", "ra_truoc", "vang", "nhac_rieng"]
 
 
 def dong_lich(loc, chi_ma=None):
@@ -2047,9 +2079,9 @@ def dong_y(anh=0, vi_tri=0, thiet_bi=0):
 
 
 @frappe.whitelist(methods=["POST"])
-def cham(tb=None, vi_do=None, kinh_do=None, anh=None, ten_tb=None, y=None):
+def cham(tb=None, vi_do=None, kinh_do=None, anh=None, ten_tb=None, y=None, ca=None):
 	"""Bấm nút chấm công. Khoá theo người (hai lần bấm liên tiếp chỉ ghi một lượt), tính lại điều
-	kiện ở máy chủ, chọn ca theo luật iPOS, ghi lượt chấm có ảnh."""
+	kiện ở máy chủ, chọn ca theo luật iPOS, ghi lượt chấm có ảnh. ca (v1057): nút lúc bấm là Ra ca của ca này."""
 	hs = toi()
 	if not hs:
 		frappe.throw("Tài khoản chưa nối với hồ sơ nhân viên nên chưa chấm công được. Báo Phòng Nhân sự.")
@@ -2061,12 +2093,12 @@ def cham(tb=None, vi_do=None, kinh_do=None, anh=None, ten_tb=None, y=None):
 	if not frappe.db.sql("select get_lock(%s, 10)", (khoa,))[0][0]:
 		frappe.throw("Đang ghi lượt chấm trước. Đợi vài giây rồi xem lại.")
 	try:
-		return _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, y=y)
+		return _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, y=y, ca=ca)
 	finally:
 		frappe.db.sql("select release_lock(%s)", (khoa,))
 
 
-def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None, y=None):
+def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None, y=None, ca=None):
 	"""y (v1022): câu người bấm đã chọn trên màn (cham_hoi.Y). Máy chủ chỉ làm theo khi khớp tình trạng ca lúc này."""
 	bg = luc(bay_gio) or _bay_gio()
 	hn = bg.date()
@@ -2081,6 +2113,7 @@ def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None, y=None):
 	from vagabond import cham_hoi
 	cham_hoi.danh_tc(dong)
 	viec, r, r2 = theo_y(y, *chon_ca_cham(dong, bg, cd), dong, bg, cd)
+	kiem_dung_ca(ca, viec, r, r2)
 	nghi = y == "nghi" and viec == "ra" and not r2 and cham_hoi.nghi_duoc(r, bg)
 	ma_tb = ma_thiet_bi(tb)
 	ds_tb = frappe.get_all(DT_TB, filters={"nhan_vien": hs.nhan_vien}, fields=["name", "ma", "trang_thai"], limit_page_length=0)
@@ -3260,10 +3293,53 @@ def _lich_de_cham(loc, chi_ma=None):
 	return theo
 
 
+def may_nhan(ds_nv):
+	"""Nhân viên nào có điện thoại đang nhận thông báo: {nhân viên: tài khoản}."""
+	from vagabond import ho_so_nhan_su, thong_bao
+	hs = frappe.get_all(ho_so_nhan_su.DT, filters={"nhan_vien": ["in", list(ds_nv) or [""]], "nguoi_dung": ["is", "set"]},
+		fields=["nhan_vien", "nguoi_dung"], limit_page_length=0)
+	co = set(frappe.get_all(thong_bao.DT_DK, filters={"con_dung": 1, "nguoi": ["in", [x.nguoi_dung for x in hs] or [""]]}, pluck="nguoi", limit_page_length=0))
+	return {x.nhan_vien: x.nguoi_dung for x in hs if x.nguoi_dung in co}
+
+
+def _nhac_rieng(theo, cd, bg, nghi):
+	"""v1057: thông báo Ra ca cho từng người lúc hết ca. Đánh dấu SAU khoá dòng rồi mới gửi; máy nào cũng gửi hỏng thì trả
+	dấu cũ để lượt sau thử lại và nhóm Zalo vẫn nhắc. Trả (số người đã nhắc, mã ca nhóm Zalo khỏi nhắc nữa)."""
+	from vagabond import thong_bao
+	can = [(rs, r, lan) for rs in theo.values() for r, lan in [lan_nhac_rieng(rs, cd, bg, nghi)] if r]
+	may = may_nhan([r.nhan_vien for _rs, r, _lan in can]) if can else {}
+	gui = []
+	for rs, r, _lan in can:
+		if r.nhan_vien not in may:
+			continue
+		moi = frappe.db.sql("select name, vao_luc, ra_luc, sua_vao, sua_ra, nhac_rieng, trang_thai from `tab%s` where name=%%s for update" % DT_LICH, (r.name,), as_dict=True)
+		lai, lan = lan_nhac_rieng([frappe._dict(x, **moi[0]) if moi and x.name == r.name else x for x in rs], cd, bg, nghi)
+		if not moi or not lai or lai.name != r.name:
+			continue
+		frappe.db.sql("update `tab%s` set nhac_rieng=%%s where name=%%s" % DT_LICH, (lan, r.name))
+		gui.append((r, int(moi[0].nhac_rieng or 0), lan))
+		r.nhac_rieng = lan
+	if gui and not frappe.flags.get("vagabond_kiem_that"):
+		frappe.db.commit()     # nhả khoá dòng trước khi gọi ra ngoài: gửi chậm không được làm người đang bấm Ra ca phải chờ
+	n = 0
+	for r, cu, lan in gui:
+		td, than = soan_nhac_rieng(r, lan, cd)
+		kq = thong_bao.gui(may[r.nhan_vien], td, than, "/cham-cong?ca=%s" % r.name, "raca:%s" % r.name, nut=[("mo", "Ra ca"), ("thoi", "Còn làm tiếp")], giu_phut=NHAC_RIENG_TRONG)
+		if (kq or {}).get("gui"):
+			n += 1
+			continue
+		frappe.db.sql("update `tab%s` set nhac_rieng=%%s where name=%%s" % DT_LICH, (cu, r.name))
+		r.nhac_rieng = cu
+	da = [r for rs in theo.values() for r in rs if int(r.nhac_rieng or 0)]
+	con = may_nhan({r.nhan_vien for r in da}) if da else {}
+	return n, {r.name for r in da if r.nhan_vien in con}
+
+
 def nhac_quen_cham(chi_ma=None, bay_gio=None):
 	"""Việc nền 5 phút một lần (v712): nhắc vào nhóm Zalo những người tới giờ ca chưa chấm vào,
 	hoặc hết ca chưa chấm ra. Mỗi ca mỗi đầu nhắc một lần: đánh dấu trên dòng lịch SAU khi khoá
-	dòng. Tin không ghi được vào sổ tin (lỗi lẻ, kênh Zalo nuốt lỗi) thì gỡ dấu để lượt sau nhắc
+	dòng. Hết ca thì ai đã bật thông báo được nhắc riêng trên điện thoại (_nhac_rieng), nhóm chỉ nêu tên người còn lại.
+	Tin không ghi được vào sổ tin (lỗi lẻ, kênh Zalo nuốt lỗi) thì gỡ dấu để lượt sau nhắc
 	lại trong khoảng nhắc (Codex #649); không có nhóm nào nhận tin thì giữ dấu, không thử lại vô ích.
 	chi_ma: ca bench truyền đúng các dòng lịch của ca để không đọc bản ghi thật."""
 	cd = _cd()
@@ -3273,10 +3349,21 @@ def nhac_quen_cham(chi_ma=None, bay_gio=None):
 	hn = bg.date()
 	theo = _lich_de_cham({"ngay": ["between", [hn - datetime.timedelta(days=1), hn]]}, chi_ma)
 	nx = _nghi_va_xin([r.name for rs in theo.values() for r in rs]) if theo else {}
+	rieng, da_rieng = 0, set()
+	if theo:
+		try:
+			from vagabond import cham_hoi
+			cham_hoi.danh_tc([r for rs in theo.values() for r in rs])
+			rieng, da_rieng = _nhac_rieng(theo, cd, bg, {m: x.get("nghi") for m, x in nx.items()})
+		except Exception:
+			frappe.log_error(frappe.get_traceback(), "cham_cong: nhac Ra ca rieng")
+	them = {"rieng": rieng} if rieng else {}
 	nhom = {}
 	for rs in theo.values():
 		nghi = {r.name: (nx.get(r.name) or {}).get("nghi") for r in rs}
 		for r, dau in nhac_theo_nut(rs, cd, bg, nghi):
+			if dau == "ra" and r.name in da_rieng:
+				continue
 			moi = frappe.db.sql("select name, vao_luc, ra_luc, sua_vao, sua_ra, nhac_vao, nhac_ra, trang_thai from `tab%s` where name=%%s for update"
 				% DT_LICH, (r.name,), as_dict=True)
 			# Đọc lại SAU khoá: vừa chấm xong, hoặc lượt chạy khác vừa nhắc, thì thôi.
@@ -3288,7 +3375,7 @@ def nhac_quen_cham(chi_ma=None, bay_gio=None):
 			frappe.db.sql("update `tab%s` set %s=1 where name=%%s" % (DT_LICH, "nhac_vao" if dau == "vao" else "nhac_ra"), (r.name,))
 			nhom.setdefault((dau, r.ca or "", r.gio_vao, r.gio_ra, str(r.ngay)), []).append(r)
 	if not nhom:
-		return {"nhac": 0}
+		return dict({"nhac": 0}, **them)
 	from vagabond import kenh_zalo
 	from vagabond.onboard import _ten_bp
 	from frappe.utils import get_url
@@ -3308,7 +3395,7 @@ def nhac_quen_cham(chi_ma=None, bay_gio=None):
 				frappe.db.sql("update `tab%s` set %s=0 where name=%%s" % (DT_LICH, "nhac_vao" if dau == "vao" else "nhac_ra"), (r.name,))
 			continue
 		n += len(rs)
-	return {"nhac": n}
+	return dict({"nhac": n}, **them)
 
 
 def con_quen_cham(nguon):

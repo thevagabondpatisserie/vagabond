@@ -1742,7 +1742,7 @@ function htkViecKhac(el, ht, o) {
     { label: 'Thông tin khách', phu: 'Hạng, điểm, lịch sử mua, nối hồ sơ khách', value: 'khach' },
     { label: 'Cất hội thoại', phu: 'Ẩn khỏi danh sách. Khách nhắn lại thì tự hiện lại', value: 'cat' }
   ];
-  /* v1064: Zalo tiệm còn có người nhà, nhà cung cấp nhắn. */
+  /* v1066: Zalo tiệm còn có người nhà, nhà cung cấp nhắn. */
   if (x.kenh === 'zalo_cn') ds.push({ label: 'Không phải khách', phu: 'Ẩn hẳn, từ giờ không đưa tin của người này vào app', value: 'kpk' });
   sheet('Việc khác', ds, null, async function (it) {
     try {
@@ -3475,7 +3475,7 @@ function htkKnDoi(el, kn) {
   return !!kn.doi || HTK_KN_KHOA.some(function (x) { return !!(kn.nhap[x.o] || '').trim(); }) ||
     (kn.pancake || []).some(function (p) { var tr = kn.nhap[p.o_trang]; return !!(kn.nhap[p.o_ma] || '').trim() || (tr !== undefined && tr.trim() !== (p.trang || '')); });
 }
-/* v1064: người đã bấm Không phải khách (Zalo cá nhân), chọn một người để nhận tin lại. */
+/* v1066: người đã bấm Không phải khách (Zalo cá nhân), chọn một người để nhận tin lại. */
 async function htkKhongPhaiKhach() {
   try {
     var ds = await api(HTK_M + 'ds_khong_phai_khach', {});

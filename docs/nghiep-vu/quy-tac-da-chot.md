@@ -112,8 +112,11 @@
   thêm; chấm công phải "nhân văn, có tình người, dễ thao tác". Anh chọn cả 4 màn, v1022:
   - Mỗi ca một lượt vào, một lượt ra. Lượt bấm khó đoán thì hỏi MỘT câu, không tự đoán, không để 0 công im lặng.
   - Ra ca rồi vào lại thì nối tiếp ca cũ (`cham_cong.ca_vua_ra`), không đẻ Ca phát sinh.
-  - Giờ tự khai chỉ ghi ngay khi hệ thống có bằng chứng, còn lại quản lý duyệt. Tăng ca vẫn phải duyệt mới có hệ số.
+  - Nhân viên KHÔNG tự chọn lại giờ đến, giờ về (anh Việt 25/12/2026: "Chọn lại giờ về là không cho nhé", "Check out là phải check
+    out đúng giờ"). Giờ công chỉ lấy từ lượt bấm. Ca thiếu một đầu là 0 công, màn báo rõ. Tăng ca vẫn phải duyệt mới có hệ số.
   - Luật chọn ca một nguồn `cham_cong.chon_ca_cham`; câu hỏi một nguồn `cham_hoi.py`.
+  - Từ lúc hết ca (v1057): bấm Ra ca thì hỏi về bây giờ hay còn làm tiếp; điện thoại đã bật thông báo được nhắc riêng, mỗi giờ
+    một lần, nhiều nhất 3 lần. Thông báo chỉ mở app, không tự ghi. Ra ca VẪN chụp ảnh (anh Việt chọn 25/12/2026).
 
 - **QT-34. Hoá đơn của MỌI nguồn đơn đều phải xuất hoá đơn điện tử.** Anh Việt chốt
   23/12/2026, sau khi 61 tờ gọi món QR tại bàn và đơn web đã ghi sổ mà không có hoá
@@ -274,6 +277,14 @@
 - Nút trên ô nhập tin chỉ một hàng; Gọi khách, Mời đánh giá ở nút ba chấm, khách vừa khen thì nút mời tự hiện. Kênh chưa gửi được thì nút gửi mờ. Máy tính gõ / ra câu mẫu, không có nút Lên đơn vì thẻ Tạo đơn nằm ngay bên phải.
 - Mỗi dòng khách chỉ có trạng thái và một nhãn cần làm nhất, khiếu nại đứng đầu; số tin mới là chấm số. Giai đoạn chỉ sửa ở đầu khung chat.
 
-## Chat tư vấn khách: Zalo cá nhân của tiệm (anh Việt chọn 26/12/2026, v1064)
+## Cổng nhà cung cấp (anh Việt chốt 23/12 và 25/12/2026, v1061)
+- Bắt buộc đăng nhập bằng email và mã 6 số mới xem được số. Có link thì vẫn phải đăng nhập.
+- Mỗi phiên chỉ xem đúng một nhà cung cấp và một công ty. Một email khai ở hai mã số thuế khác nhau thì khoá cả hai tới khi Kế toán duyệt.
+  Một nguồn kiểm quyền: `cong_ncc._cong`, `cong_ncc.cac_cong_cua`; ca chốt `thu_cong_ncc_1060` (khung và bench).
+- Tên miền supplier chỉ gọi được hàm của cổng; trang khách, app, ERP, hr không gọi được hàm của cổng và không dẫn sang nhau.
+- Nhà cung cấp trả lời đơn không tự đổi đơn mua. Thu mua đồng ý thì đơn mới hẹn lại ngày.
+- Nhà cung cấp xem chủ yếu trên laptop: màn của cổng chụp soát ở 1366 trước, rồi 390.
+
+## Chat tư vấn khách: Zalo cá nhân của tiệm (anh Việt chọn 26/12/2026, v1066)
 - Giữ Pancake làm cầu nối nhận Zalo cá nhân. Chỉ nối số Zalo của tiệm, không nối Zalo riêng của Sales; khách nhắn Zalo riêng của Sales thì mời nhắn qua số tiệm.
 - Tin riêng tư không vào app: chỉ nhận hội thoại chắc là với một người (`pancake_tin_thuan.bo_hoi_thoai`), bỏ nhóm chat, bỏ nhân viên đang làm, Sales bấm Không phải khách thì thôi nhận.

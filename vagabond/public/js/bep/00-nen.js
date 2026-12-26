@@ -1371,6 +1371,9 @@ function pwaGan() {
     }
     if (navigator.serviceWorker) {
       navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () { });
+      navigator.serviceWorker.addEventListener('message', function (e) {
+        if (e.data && e.data.vgb_mo) try { vgbMoTuThongBao(e.data.vgb_mo); } catch (er) { }
+      });
     }
   } catch (e) { }
 }
@@ -1692,7 +1695,7 @@ function qdChu(x, ios) {
   if (x.k === 'cai') return ['Thêm app ra màn hình chính', 'iPhone chỉ cho bật thông báo khi mở app từ màn hình chính. Mở trang này bằng Safari, bấm nút Chia sẻ, chọn Thêm vào MH chính, rồi mở app từ biểu tượng mới.'];
   if (x.k === 'doi_trinh_duyet') return ['Thông báo', ios ? 'iPhone này chưa nhận được thông báo của app. Vào Cài đặt, Cài đặt chung, Cập nhật phần mềm rồi mở lại app.' : 'Trình duyệt này không nhận được thông báo. Mở app bằng Chrome.'];
   var tb = x.k === 'tb';
-  if (x.tt === 'can') return tb ? ['Thông báo', 'Báo lịch làm việc mới, ca đồng nghiệp nhường, việc chờ bạn.'] : ['Vị trí', 'Chỉ dùng đúng lúc bấm chấm công, không theo dõi liên tục.'];
+  if (x.tt === 'can') return tb ? ['Thông báo', 'Hết ca nhắc bạn Ra ca để khỏi mất công. Báo lịch mới, ca nhường, việc chờ bạn.'] : ['Vị trí', 'Chỉ dùng đúng lúc bấm chấm công, không theo dõi liên tục.'];
   if (tb) return ['Thông báo đang bị chặn', ios ? 'Mở Cài đặt của iPhone, chọn Thông báo, chọn app The Vagabond, bật Cho phép thông báo.' : 'Trong Chrome, bấm biểu tượng bên trái địa chỉ trang, chọn Quyền, bật Thông báo. App đã cài: giữ biểu tượng app, chọn Thông tin ứng dụng, Thông báo.'];
   return ['Vị trí đang bị chặn', ios ? 'Mở Cài đặt của iPhone, chọn Quyền riêng tư & Bảo mật, Dịch vụ định vị, Trang web Safari, chọn Khi dùng ứng dụng.' : 'Trong Chrome, bấm biểu tượng bên trái địa chỉ trang, chọn Quyền, bật Vị trí.'];
 }
@@ -1756,6 +1759,17 @@ async function qdNhac() {
   if (thieu.length && ban()) return;
   QD_LAN = Date.now();
   if (!thieu.length) return;
+  qdVe(m, thieu);
+}
+/* v1057: ngay sau lượt Vào ca, máy chưa nhận được thông báo thì mời bật, 3 ngày một lần: hết ca app mới nhắc Ra ca được. */
+async function qdMoiSauVao() {
+  /* Chung một nhịp với qdNhac (v1059): vừa nhắc rồi thì thôi, mời xong thì nhịp nhắc tính lại từ đây. */
+  if (QD_LAN && Date.now() - QD_LAN < QD_GIAN) return;
+  if (Date.now() - (+qdLuu('vgb_qd_vao') || 0) < 3 * 86400000) return;
+  var m = await qdDocMay(0), thieu = qdThieu(m);
+  if (!thieu.length || document.querySelector('.sh') || !document.querySelector('[data-cccham]')) return;
+  qdLuu('vgb_qd_vao', String(Date.now()));
+  QD_LAN = Date.now();
   qdVe(m, thieu);
 }
 function qdDangGo() { var a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/i.test(a.tagName || '')); }

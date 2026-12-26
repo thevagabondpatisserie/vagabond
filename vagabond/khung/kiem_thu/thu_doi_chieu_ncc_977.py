@@ -133,8 +133,10 @@ def _so():
 def _mien():
 	S, H = mien.MIEN_NCC, mien.MIEN_NS
 	la("tên miền anh Việt đặt", S, "supplier.thevagabondpatisserie.com")
-	la("cho qua", [mien.chuyen_mien_ns(S, d) for d in ("/", "", "/api/method/x", "/assets/a.png", "/favicon.ico", "/robots.txt", "/.well-known/x")], [""] * 7)
+	la("cho qua", [mien.chuyen_mien_ns(S, d) for d in ("/", "", "/api/method/vagabond.cong_ncc.du_lieu", "/assets/a.png", "/favicon.ico", "/robots.txt", "/.well-known/x")], [""] * 7)
 	la("về trang chính", [mien.chuyen_mien_ns(S + ":443", d) for d in ("/app", "/desk", "/login", "/bep", "/banh", "/cong-no-phai-tra", "/private/files/x")], ["/"] * 7)
+	la("API khác của hệ không gọi được qua supplier", [mien.chuyen_mien_ns(S, d) for d in ("/api/method/x", "/api/method/login", "/api/method/vagabond.cong_ncc", "/api/resource/Supplier", "/api/v2/document/Supplier", "/api/method/vagabond.xac_minh_ncc.duyet")], ["/"] * 6)
+	la("lệnh gửi kèm ở trang chủ cũng không", (mien.chuyen_mien_ns(S, "/", "login"), mien.chuyen_mien_ns(H, "/", "login")), ("/", ""))
 	la("chỉ đúng tên miền", [t.la_trang(h, d, S) for h, d in ((S, "/"), (S.upper() + ":443", ""), (S, "/app"), (H, "/"), (mien.MIEN_CHINH, "/"), (mien.MIEN_APP, "/"))],
 		[True, True, False, False, False, False])
 	la("miền khác không bị đụng", [mien.chuyen_mien_ns(m, "/app") for m in (mien.MIEN_APP, mien.MIEN_DESK, mien.MIEN_CHINH)], [""] * 3)
@@ -145,7 +147,7 @@ def _mien():
 def _cua():
 	cay = ast.parse(_doc("cong_ncc.py"))
 	mo = [f for f in cay.body if isinstance(f, ast.FunctionDef) and any("whitelist" in ast.dump(d) for d in f.decorator_list)]
-	la("chín cửa", sorted(f.name for f in mo), ["bao_lech", "du_lieu", "gui_ma", "gui_ma_vao", "khong_phai_toi", "nop_tep", "tai_bien_ban", "vao", "xac_nhan"])
+	la("mười cửa", sorted(f.name for f in mo), ["bao_lech", "dang_xuat", "du_lieu", "gui_ma", "gui_ma_vao", "khong_phai_toi", "nop_tep", "tai_bien_ban", "vao", "xac_nhan"])
 	for f in mo:
 		tt = " ".join(ast.unparse(d) for d in f.decorator_list)
 		dung("%s: POST, có giới hạn lượt" % f.name, "methods=['POST']" in tt and "rate_limit(" in tt)
@@ -155,8 +157,6 @@ def _cua():
 	for p in ("cong_ncc.py", "doi_chieu_ncc.py", "xac_minh_ncc.py"):
 		ma = _doc(p)
 		la("%s không tạo hay duyệt chứng từ kế toán" % p, re.findall(r"\.submit\(|\.cancel\(|new_doc\(|make_gl|\"doctype\": \"(?:Journal Entry|Payment Entry|Purchase Invoice)\"", ma), [])
-	dung("mã link sau dấu #, không lên máy chủ khi mở trang", '"https://%s/#%s%s"' in _doc("doi_chieu_ncc.py"))
-	dung("so mã bằng compare_digest", "hmac.compare_digest" in _doc("cong_ncc.py"))
 
 
 @ca("v977 không tự gửi ra ngoài: không có lịch chạy nào gọi tới đối chiếu công nợ")
@@ -260,7 +260,7 @@ def _vao_bang_ma():
 	fr = types.SimpleNamespace(cache=lambda: kho, flags={}, enqueue=lambda *a, **k: xep.append(k["email"]),
 		db=types.SimpleNamespace(get_value=lambda dt_, ten, cot: ten))
 	with mock.patch.object(cn, "frappe", fr), mock.patch.object(cn, "cac_cong_cua", lambda e: cong.get(e, [])), \
-			mock.patch.object(cn.dc, "ma_link", lambda c: "link-" + c.ncc), mock.patch.object(dn, "_bam", lambda x: hashlib.sha256(x.encode()).hexdigest()), \
+			mock.patch.object(cn.dc, "cong", lambda n, ct: types.SimpleNamespace(name="c" + n.lower().replace("-", ""), ncc=n, cong_ty=ct, lan_link=0)), mock.patch.object(cn, "mo_phien", lambda c, e: "phien-" + c.ncc), mock.patch.object(dn, "_bam", lambda x: hashlib.sha256(x.encode()).hexdigest()), \
 			mock.patch.object(cn.xm, "thu_ma", lambda e, ten, ma, *k: thu.append((e, ma))):
 		def vao(e, ma):
 			r = cn.vao(e, ma)
@@ -277,11 +277,11 @@ def _vao_bang_ma():
 		dung("mã 6 số", re.match(r"^[0-9]{6}$", m1))
 		dung("không cất mã trần", all(m1 not in str(k) + str(v) for k, v in kho.d.items()))
 		la("mã của email này không mở được email khác", vao(B, m1), "vao_sai")
-		la("đúng mã thì vào đúng công ty", vao(A, m1), ["link-NCC-A"])
+		la("đúng mã thì vào đúng công ty", vao(A, m1), ["phien-NCC-A"])
 		la("mã dùng một lần", vao(A, m1), "vao_sai")
 		cn.phat_ma_vao(A)
 		m2 = thu[-1][1]
-		la("sai 4 lần, lần 5 đúng vẫn vào", [vao(A, khac(m2)) for _ in range(4)] + [vao(A, m2)], ["vao_sai"] * 4 + [["link-NCC-A"]])
+		la("sai 4 lần, lần 5 đúng vẫn vào", [vao(A, khac(m2)) for _ in range(4)] + [vao(A, m2)], ["vao_sai"] * 4 + [["phien-NCC-A"]])
 		cn.phat_ma_vao(A)
 		m3 = thu[-1][1]
 		la("sai 5 lần thì mã hỏng, kể cả gõ đúng", [vao(A, khac(m3)) for _ in range(5)] + [vao(A, m3)], ["vao_sai"] * 6)
@@ -292,7 +292,7 @@ def _vao_bang_ma():
 		cn.phat_ma_vao(A)
 		m5 = thu[-1][1]
 		la("mã thứ 6 trong 30 phút không gửi", (cn.phat_ma_vao(A), len(thu)), (0, 5))
-		la("mã cuối vẫn dùng được khi hết lượt xin", vao(A, m5), ["link-NCC-A"])
+		la("mã cuối vẫn dùng được khi hết lượt xin", vao(A, m5), ["phien-NCC-A"])
 		kho.gio += 1800
 		la("qua 30 phút thì xin lại được", cn.phat_ma_vao(A), 1)
 		m6 = thu[-1][1]
@@ -303,13 +303,13 @@ def _vao_bang_ma():
 		m7, kq = thu[-1][1], []
 		kho.chen = lambda: kq.append(vao(A, m7))
 		kq.append(vao(A, m7))
-		la("hai người gõ cùng một mã cùng lúc: chỉ một người vào", sorted(map(str, kq)), ["['link-NCC-A']", "vao_sai"])
+		la("hai người gõ cùng một mã cùng lúc: chỉ một người vào", sorted(map(str, kq)), ["['phien-NCC-A']", "vao_sai"])
 		cn.phat_ma_vao(A)
 		m8 = thu[-1][1]
 		kho.chen = lambda: cn.phat_ma_vao(A)
 		cu = vao(A, m8)
 		dung("mã vừa bị thay thì không vào được nữa", thu[-1][1] == m8 or cu == "vao_sai")
-		la("mã cũ không xoá nhầm mã mới vừa gửi", vao(A, thu[-1][1]), ["link-NCC-A"])
+		la("mã cũ không xoá nhầm mã mới vừa gửi", vao(A, thu[-1][1]), ["phien-NCC-A"])
 		kho.gio += 1801
 		cn.phat_ma_vao(A)
 		m9, xoa = thu[-1][1], kho.delete

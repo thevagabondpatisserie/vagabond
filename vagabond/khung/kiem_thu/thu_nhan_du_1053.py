@@ -163,6 +163,7 @@ def _man():
 	la("bốn mức câu dư", k["cau"], ["", "trong mức", "quá mức", "Dư ít"])
 	la("duyệt", k["duyet"]["goi"], {"don": "DMH-GIA-DU"})
 	la("trả kèm lý do", k["duyet"]["tra"], {"don": "DMH-GIA-DU", "ly_do": "Nhà cung cấp giao nhầm"})
+	la("v1058: phần giao dư không có nút Xác nhận đơn mua, vì nút đó bỏ qua bước nhập kho", k["duyet"]["xac_nhan_rieng"], False)
 	la("không phải Thu mua thì không thấy nút", k["duyet"]["nguoi_khac"], [False, True])
 	la("đối chiếu tích sẵn bộ máy ghép", k["dcm"]["chon"], ["PNK-1", "PNK-9"])
 	dung("nói rõ ghép mấy đợt", "ghép 2 đợt giao" in k["dcm"]["chu"])

@@ -7,6 +7,8 @@ bản in đọc đúng mức đơn đã tính.
 
 import json
 
+from vagabond import thue_don_mua as thue
+
 TK_THUE_VAO = "1331"
 MAU_IN = "Vagabond - Đơn đặt hàng"
 DAU = "vgb_thue_in(doc, row)"
@@ -40,6 +42,11 @@ def vgb_thue_in(doc, row):
 	muc = muc_cua_dong(doc, row)
 	tien = float(row.get("amount") or 0)
 	if not muc:
+		chon = doc.get(thue.O_CHON) or ""
+		if chon == thue.NHIEU:
+			chon = row.get(thue.O_DONG) or thue.CHUA_CHON
+		if chon:
+			return {"nhan": {thue.KCT: "KCT", "0%": "0%"}.get(chon, "-"), "vat": 0.0, "tien": tien}
 		kct = "KHÔNG CHỊU THUẾ" in str(doc.get("taxes_and_charges") or "").upper()
 		return {"nhan": "KCT" if kct else ("-" if muc is None else "0%"), "vat": 0.0, "tien": tien}
 	gom = any(int(t.get("included_in_print_rate") or 0) for t in doc.get("taxes") or []

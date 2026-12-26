@@ -17,7 +17,7 @@ v979 (anh Việt 23/12/2026): giữ Pancake làm cầu nối tin nhắn lâu dà
 diện, giới tính, ngày sinh của khách (ho_so), và nhận thêm tin TikTok. TikTok chỉ có đường
 Pancake, không có ô chọn nguồn; mã trang dạng ttm_ kèm chữ và số.
 
-v1064 (anh Việt 26/12/2026): Zalo cá nhân của tiệm, cũng chỉ có đường Pancake. Mã trang pzl_ kèm số;
+v1066 (anh Việt 26/12/2026): Zalo cá nhân của tiệm, cũng chỉ có đường Pancake. Mã trang pzl_ kèm số;
 hội thoại một người là pzl_u_, nhóm là pzl_g_. Chỉ nhận hội thoại một người: xem bo_hoi_thoai.
 """
 

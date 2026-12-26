@@ -35,7 +35,7 @@ TEN_KENH = {"facebook": "Facebook", "instagram": "Instagram", "tiktok": "TikTok"
 # - TikTok: 48 giờ, tối đa 10 tin liền nhau khi khách chưa trả lời (v979, qua Pancake).
 # - Zalo OA: tin tư vấn gửi được trong 7 ngày sau tương tác của khách, trong
 #   48 giờ đầu không tính phí (bảng giá gói Tăng trưởng).
-# - Zalo cá nhân: Zalo không đặt hạn; 30 ngày để khách cũ không nằm mãi ở Chưa trả lời (v1064).
+# - Zalo cá nhân: Zalo không đặt hạn; 30 ngày để khách cũ không nằm mãi ở Chưa trả lời (v1066).
 CUA_SO_GIO = {"facebook": 24, "instagram": 24, "tiktok": 48, "whatsapp": 24, "zalo": 168, "zalo_cn": 720}
 MIEN_PHI_GIO = {"facebook": 24, "instagram": 24, "tiktok": 48, "whatsapp": 24, "zalo": 48, "zalo_cn": 720}
 

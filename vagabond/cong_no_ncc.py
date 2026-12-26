@@ -12,6 +12,13 @@ def _so(v):
     return Decimal(str(v or 0))
 
 
+def tong_theo_so(r):
+    """THUẦN: tổng hoá đơn theo tiền tệ TÀI KHOẢN công nợ, cùng đơn vị với outstanding_amount và sổ cái.
+    ERPNext de591661 accounts/utils.py:update_voucher_outstanding ghi
+    outstanding_in_account_currency vào PI, không phải currency HĐ."""
+    return _so((r.get("rounded_total") or r.get("grand_total")) if r.get("account_currency") == r.get("currency") else (r.get("base_rounded_total") or r.get("base_grand_total")))
+
+
 def tong_hop(ds, hom_nay, trang_thai="con_no", tu_khoa="", ky="", nhom=""):
     """THUẦN: chỉ nhận hóa đơn cùng công ty, không cộng lẫn các đồng tiền."""
     from vagabond.khung.cong_cu_ds import khoang_ky
@@ -27,10 +34,8 @@ def tong_hop(ds, hom_nay, trang_thai="con_no", tu_khoa="", ky="", nhom=""):
         if tim and tim not in " ".join(str(r.get(k) or "") for k in
                 ("name", "supplier", "supplier_name", "ma_ncc", "bill_no")).casefold():
             continue
-        # ERPNext de591661 accounts/utils.py:update_voucher_outstanding
-        # ghi outstanding_in_account_currency vào PI, không phải currency HĐ.
         no = _so(r.get("outstanding_amount"))
-        tong = _so((r.get("rounded_total") or r.get("grand_total")) if r.get("account_currency") == r.get("currency") else (r.get("base_rounded_total") or r.get("base_grand_total")))
+        tong = tong_theo_so(r)
         # v653 (#555): hạn dự tính theo "Số ngày được nợ" của nhà cung cấp
         # (du_chi.han_du_tinh, một nguồn). Gần như mọi hoá đơn mua có hạn
         # ghi sổ bằng đúng ngày hoá đơn nên chip Quá hạn đếm cả 350 tờ.

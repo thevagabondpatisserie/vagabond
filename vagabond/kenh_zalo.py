@@ -349,6 +349,9 @@ TIN = {
 	# v977 (anh Việt 22/12/2026, doi_chieu_ncc.py): nhà cung cấp trả lời trên trang supplier.
 	"tm_ncc_doi_chieu": ("Thu mua", "Nhà cung cấp trả lời đối chiếu công nợ",
 		"Nhà cung cấp xác nhận, báo lệch hoặc gửi tệp trên trang đối chiếu, gửi đúng người đã gửi thư.", "viec", "cong_no"),
+	# v1060 (ncc_tra_loi.py): trả lời đơn mua trên Cổng nhà cung cấp.
+	"tm_ncc_don_mua": ("Thu mua", "Nhà cung cấp trả lời đơn mua, báo lịch nghỉ",
+		"Nhà cung cấp xin đổi ngày giao, báo thiếu món, báo lịch nghỉ.", "viec", "cong_no"),
 	"tm_hstt_da_chi": ("Thu mua", "Hồ sơ thanh toán của bạn đã chuyển tiền",
 		"Hồ sơ người lập đã chuyển tiền xong, vào nhật ký cuối ngày 22:00.", "thong_bao", "cong_no"),
 	# v930 (anh Việt họp Kho 21/12/2026, don_mua_cho.py): bộ phận bấm Nhắc Thu mua

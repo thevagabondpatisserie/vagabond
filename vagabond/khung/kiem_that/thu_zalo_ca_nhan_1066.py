@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Bench v1064: Zalo cá nhân của tiệm qua Pancake, chạy THẬT trên MariaDB. Khách, trang, tin, nhân viên đều giả, mã theo giờ
+"""Bench v1066: Zalo cá nhân của tiệm qua Pancake, chạy THẬT trên MariaDB. Khách, trang, tin, nhân viên đều giả, mã theo giờ
 chạy; Cài đặt đọc ghi ở bản riêng; chỉ đọc hội thoại của trang giả do ca tạo. Không gọi ra ngoài."""
 
 import random
@@ -17,7 +17,7 @@ def _so():
 	return "0398" + "".join(random.choice("0123456789") for _ in range(6))
 
 
-@ca("1064 Zalo cá nhân: khách thật vào đủ kèm số Zalo; nhóm, nhân viên không vào; Không phải khách thì thôi nhận, bấm nhận lại thì vào tiếp")
+@ca("1066 Zalo cá nhân: khách thật vào đủ kèm số Zalo; nhóm, nhân viên không vào; Không phải khách thì thôi nhận, bấm nhận lại thì vào tiếp")
 def _():
 	bay = int(time.time())
 	trang = "pzl_7%d" % bay
@@ -59,7 +59,7 @@ def _():
 		dung("có trong danh sách để nhận lại", ten in [x["ht"] for x in H.ds_khong_phai_khach()])
 		la("tin sau không vào", (nhan("tin riêng", 1), frappe.db.count(H.DT_TIN, {"hoi_thoai": ten})), (0, 1))
 		la("cửa ghi tin cũng chặn (bấm đúng lúc đang quét)", H.ghi_tin(H.t._tin("zalo_cn", trang, kh["from"]["id"], "z%d-9" % bay, "Vào", bay * 1000, "tin riêng", "Chữ", "", ten="Khách Zalo 1"), "Pancake"), "")
-		fb = frappe.get_doc({"doctype": H.DT_HT, "kenh": "facebook", "khoa": "kt1064-%d" % bay, "ten_hien": "Khách Kiểm", "giai_doan": "Tư vấn"}).insert(ignore_permissions=True).name
+		fb = frappe.get_doc({"doctype": H.DT_HT, "kenh": "facebook", "khoa": "kt1066-%d" % bay, "ten_hien": "Khách Kiểm", "giai_doan": "Tư vấn"}).insert(ignore_permissions=True).name
 		try:
 			H.khong_phai_khach(fb)
 			chan = False

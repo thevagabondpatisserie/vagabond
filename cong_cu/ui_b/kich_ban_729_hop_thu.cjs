@@ -163,7 +163,7 @@ var MO_TAT = JSON.parse(JSON.stringify(MO));
 MO_TAT.message.gui_bat = 0;
 var DU_CHO = Object.assign({}, DU_LIEU, { 'vagabond.hop_thu_khach.mo': MO_CHO });
 var DU_TAT = Object.assign({}, DU_LIEU, { 'vagabond.hop_thu_khach.mo': MO_TAT });
-/* v1064: Zalo cá nhân của tiệm, ở danh sách, khung chat, Việc khác và mục Kết nối kênh. */
+/* v1066: Zalo cá nhân của tiệm, ở danh sách, khung chat, Việc khác và mục Kết nối kênh. */
 var MO_ZCN = JSON.parse(JSON.stringify(MO_CHO));
 Object.assign(MO_ZCN.message.ht, { kenh: 'zalo_cn', ten_kenh: 'Zalo cá nhân' }); MO_ZCN.message.cua_so.chu = 'Còn 30 ngày';
 var DS_ZCN = JSON.parse(JSON.stringify(DANH_SACH));

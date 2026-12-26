@@ -2517,7 +2517,9 @@ function vgbSlugTheoKhoa(k) {
    goi. Tu v292 `reset()` co doi dia chi, va __boot goi reset(scrHome) TRUOC
    khi goi vgbMoTheoDiaChi - nen neu doc location.pathname luc do thi no da
    bi ghi de mat roi, va F5 tai /hoa-don-mua se ra trang chu. */
-var VGB_DIA_NAP = String(location.pathname || '');
+/* v1057: link /bep/<màn> (tin Zalo, thông báo) là cùng màn với /<màn>. */
+function vgbBoBep(p) { return String(p || '').replace(/^\/bep\/(?=[^\/])/, '/'); }
+var VGB_DIA_NAP = vgbBoBep(location.pathname);
 
 /* Dia chi cua man chu. Thuong la /bep, tru khi app duoc nap tu mot duong
    dan la nao do thi giu nguyen duong dan do de khong nem nguoi dung di. */
@@ -2563,7 +2565,7 @@ function vgbDichHopLe(dia) {
   var s = String(dia || '');
   if (s.charAt(0) !== '/' || s.charAt(1) === '/' || s.charAt(1) === '\\') return '';
   var q = s.indexOf('?');
-  var p = q >= 0 ? s.slice(0, q) : s, tim = q >= 0 ? s.slice(q + 1) : '';
+  var p = vgbBoBep(q >= 0 ? s.slice(0, q) : s), tim = q >= 0 ? s.slice(q + 1) : '';
   var d = p.replace(/^\/+|\/+$/g, '');
   if (!d || !Object.prototype.hasOwnProperty.call(VGB_DUONG, d)) return '';
   var con = '';
@@ -2680,6 +2682,34 @@ function vgbMoTheoDiaChi() {
   var k = VGB_DUONG[d];
   if (!k) return false;
   try { vgbGo(k); return true; } catch (e) { return false; }
+}
+
+/* v1057: bấm thông báo khi app đang mở. www/sw.js đưa app lên rồi gửi đường dẫn qua đây. Đang mở hộp nào thì chờ đóng hộp đó.
+   Mở màn khác là vẽ lại, lùi về thì ô đang nhập trở về như cũ (Codex #1034), nên màn có ô nhập thì hỏi trước. */
+function vgbDangNhap() {
+  return !!(roiChuaLuu() || roiPhieuDo(null) || root.querySelector('input') || root.querySelector('textarea') || root.querySelector('[contenteditable="true"]'));
+}
+function vgbMoTuThongBao(url, lan, chac) {
+  var d = vgbDichHopLe(url), q = d.indexOf('?'), k = VGB_DUONG[(q >= 0 ? d.slice(0, q) : d).slice(1)];
+  if (!k || !S.user || S.user === 'Guest') return false;
+  if (document.querySelector('.sh')) {
+    if ((+lan || 0) < 120) setTimeout(function () { vgbMoTuThongBao(url, (+lan || 0) + 1); }, 500);
+    return false;
+  }
+  var taiCc = k === 'NSCC' && S.stack[S.stack.length - 1] === scrCc;
+  if (k === 'NSCC' && ccDang) return false;
+  if (!taiCc && !+chac && vgbDangNhap()) {
+    confirmSheet(k === 'NSCC' ? 'Mở Chấm công?' : 'Mở thông báo?', 'Màn này có ô nhập. Mở bây giờ thì phần chưa lưu mất. Đang làm dở thì làm xong rồi mở sau.', 'Mở bây giờ', false)
+      .then(function (ok) { if (ok) { vgbBoChuaLuu(); vgbMoTuThongBao(url, 0, 1); } });
+    return false;
+  }
+  if (k === 'NSCC') {
+    ccNhacCa = ccCaTuDiaChi(d.slice(q), '/cham-cong');
+    if (taiCc) go(scrCc, true); else vgbGo(k);
+    return true;
+  }
+  if (q >= 0) location.href = d; else vgbGo(k);
+  return true;
 }
 
 /* Mot cho duy nhat dinh tuyen tu o nho sang man hinh.

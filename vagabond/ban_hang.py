@@ -3666,7 +3666,7 @@ def phat_hanh_sau_rai(ngay, xong, con=None):
 	loi = []
 	if not xong:
 		if con:
-			frappe.log_error("Còn nháp sau lượt chờ: %s" % ", ".join(con)[:4000], "Vagabond: xuất rải %s" % ngay)
+			frappe.log_error("Còn nháp sau lượt chờ: %s" % ", ".join(con)[:4000], "Nhật ký: xuất rải %s" % ngay)
 		return
 	bat_ph, bat_ky = _cong_tac_minvoice()
 	tao = 0
@@ -3699,7 +3699,9 @@ def phat_hanh_sau_rai(ngay, xong, con=None):
 		frappe.log_error(
 			"Ghi sổ %d, phát hành %d, còn nháp %d.\n%s" % (len(xong), tao, len(con or []),
 				"\n".join(str(x) for x in loi + ["còn nháp: " + ", ".join(con or [])])[:4000]),
-			"Vagabond: xuất rải %s" % ngay,
+			# v1061: còn nháp là tin tiến độ (nhịp sau làm tiếp, 23:20 và 07:30 có chuông riêng), không phải
+			# lỗi. Màn Hôm nay của giám đốc bỏ qua tiêu đề "Nhật ký:" (suc_khoe_thuan.BO_QUA_DAU).
+			("Vagabond: phát hành trong ngày %s" if loi else "Nhật ký: xuất rải %s") % ngay,
 		)
 
 
@@ -5676,7 +5678,7 @@ def xuat_hddt_con_thieu_tu_dong(cho_khoa=5):
 				loi = (ph.get("loi") or []) + (ky.get("loi") or [])
 				if ph.get("tao_ok") or ky.get("da_ky") or loi:
 					frappe.log_error(
-						title="Vagabond: bù HĐĐT %s" % d,
+						title=("Vagabond: bù HĐĐT %s" if loi else "Nhật ký: bù HĐĐT %s") % d,
 						message="Tìm %d, phát hành %d, ký %d/%d.\n%s" % (
 							ph.get("tim_thay") or 0, ph.get("tao_ok") or 0,
 							ky.get("da_ky") or 0, ky.get("can_ky") or 0,

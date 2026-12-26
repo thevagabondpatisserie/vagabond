@@ -1,4 +1,4 @@
-"""v1064 (anh Việt 26/12/2026): Zalo cá nhân của tiệm qua Pancake vào Chat tư vấn khách. Nhóm chat, nhân viên, người
+"""v1066 (anh Việt 26/12/2026): Zalo cá nhân của tiệm qua Pancake vào Chat tư vấn khách. Nhóm chat, nhân viên, người
 Sales bấm Không phải khách thì KHÔNG được vào. Mã, tên, số điện thoại đều bịa."""
 
 import json
@@ -26,7 +26,7 @@ def _ht(kh=KH, ma=None, **tu):
 		"customers": [{"fb_id": kh, "name": "Khách Giả"}], "from_psid": None}
 
 
-@ca("v1064 riêng tư: chỉ nhận hội thoại chắc là với một người; nhóm chat, nhắn với chính mình, khuôn lạ đều bỏ; kênh khác không đụng")
+@ca("v1066 riêng tư: chỉ nhận hội thoại chắc là với một người; nhóm chat, nhắn với chính mình, khuôn lạ đều bỏ; kênh khác không đụng")
 def _bo():
 	nhom = _ht(ma="pzl_g_%s_77777" % TR[4:], is_group=True)
 	nhom["from"]["id"] = "pzl_g_77777"
@@ -39,7 +39,7 @@ def _bo():
 	la("kênh khác", [P.bo_hoi_thoai(k, nhom, TR) for k in ("facebook", "instagram", "tiktok")], [False] * 3)
 
 
-@ca("v1064 đọc tin Zalo cá nhân: đúng khách, đúng chiều; thả cảm xúc và dòng nhắc sinh nhật không phải tin khách; khoá vừa ô")
+@ca("v1066 đọc tin Zalo cá nhân: đúng khách, đúng chiều; thả cảm xúc và dòng nhắc sinh nhật không phải tin khách; khoá vừa ô")
 def _doc():
 	ds = [_m("a", "còn bánh không", tu=KH), _m("b", "dạ còn", tu=TR, luc="2026-12-26T03:01:00"),
 		_m("c", "[Tim] dạ còn", tu=KH, luc="2026-12-26T03:02:00", attachments=[{"type": "reaction"}]),
@@ -52,7 +52,7 @@ def _doc():
 	la("30 ngày", (t.cua_so("zalo_cn", 1000, 1000 + 719 * 3600)["mo"], t.cua_so("zalo_cn", 1000, 1000 + 720 * 3600)["mo"]), (1, 0))
 
 
-@ca("v1064 hồ sơ: ảnh Zalo của khách, số Zalo khi đã kết bạn; không có số thì không bịa; kênh khác giữ nguyên khuôn cũ")
+@ca("v1066 hồ sơ: ảnh Zalo của khách, số Zalo khi đã kết bạn; không có số thì không bịa; kênh khác giữ nguyên khuôn cũ")
 def _ho_so():
 	hs = P.ho_so(_ht(phone_number="84900000001"), {}, TR)
 	la("đủ", (hs["ten"], hs["anh"], hs["sdt"]), ("Khách Giả", "https://anh.vi-du/a.jpg", "0900000001"))
@@ -60,7 +60,7 @@ def _ho_so():
 	la("kênh khác", sorted(P.ho_so({"id": "1_2", "from": {"id": "2", "phone_number": "0900000001"}}, {}, "1")), ["anh", "gioi_tinh", "ngay_sinh", "ten"])
 
 
-@ca("v1064 lưu Kết nối kênh: mã trang pzl_ đúng dạng, bật mà thiếu mã thì báo, tắt thì không đòi, không lẫn sang TikTok")
+@ca("v1066 lưu Kết nối kênh: mã trang pzl_ đúng dạng, bật mà thiếu mã thì báo, tắt thì không đòi, không lẫn sang TikTok")
 def _luu():
 	goi = {"zcn_nhan": 1, "zcn_gui": 1, "pc_zcn_trang": TR, "pc_zcn_ma": "m" * 900}
 	la("hợp lệ", t.kiem_ket_noi(goi), (goi, []))
@@ -92,7 +92,7 @@ def _quet(may, c, da_co=(), khong_nhan=(), nhan_vien=()):
 	return [x["ma_tin"] for x in may.ghi]
 
 
-@ca("v1064 lượt quét: nhóm không bị hỏi tin; nhân viên, người Không phải khách, cuộc chỉ có tin tiệm gửi đi không vào; khách mới được đọc lùi câu tiệm nhắn trước")
+@ca("v1066 lượt quét: nhóm không bị hỏi tin; nhân viên, người Không phải khách, cuộc chỉ có tin tiệm gửi đi không vào; khách mới được đọc lùi câu tiệm nhắn trước")
 def _quet_ca():
 	bay = int(time.time())
 	ma = lambda i: "pzl_u_90000000000000000%d" % i  # noqa: E731
@@ -113,9 +113,9 @@ def _quet_ca():
 	la("không đọc lùi quá lúc bật", _quet(may, Doi({"pc_zcn_tu": bay - 1000, "pc_zcn_moc": bay - 300})), ["k1"])
 
 
-@ca("v1064 màn: chỉ hội thoại Zalo cá nhân có Không phải khách; bấm là gọi đúng cửa; mục Kết nối kênh lưu đủ ô")
+@ca("v1066 màn: chỉ hội thoại Zalo cá nhân có Không phải khách; bấm là gọi đúng cửa; mục Kết nối kênh lưu đủ ô")
 def _man():
-	r = subprocess.run(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "zalo_ca_nhan_1064.js")], capture_output=True, text=True, timeout=60)
+	r = subprocess.run(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "zalo_ca_nhan_1066.js")], capture_output=True, text=True, timeout=60)
 	kq = json.loads(r.stdout or "{}")
 	la("không lỗi", (kq.get("loi"), r.returncode), (None, 0))
 	la("nút", kq["nut"], {"zalo": False, "zalo_cn": True, "facebook": False})

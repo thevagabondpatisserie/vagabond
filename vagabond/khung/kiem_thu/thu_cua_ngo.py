@@ -128,7 +128,9 @@ CUA_NGO = {
 	# v977 đối chiếu công nợ: màn Thu mua và trang supplier (khách không đăng nhập, theo mã link).
 	"doi_chieu_ncc.py": ["danh_sach", "chi_tiet", "gui", "chep_link", "gui_loat", "doi_link", "tai_tep", "tai_bien_ban"],
 	"xac_minh_ncc.py": ["de_nghi", "duyet", "ds_cho"],
-	"cong_ncc.py": ["du_lieu", "gui_ma", "xac_nhan", "khong_phai_toi", "bao_lech", "nop_tep", "tai_bien_ban", "gui_ma_vao", "vao"],
+	"cong_ncc.py": ["du_lieu", "gui_ma", "xac_nhan", "khong_phai_toi", "bao_lech", "nop_tep", "tai_bien_ban", "gui_ma_vao", "vao", "dang_xuat"],
+	"cong_ncc_muc.py": ["tong", "don", "tra_loi", "tai_don", "thanh_toan", "luu_lich"],
+	"ncc_tra_loi.py": ["xu"],
 	"trang_doi_tac_ns.py": ["gui_ma", "xac_thuc", "thoat", "du_lieu", "chi_tiet", "tai_excel", "quan_ly", "cap", "bat_tat", "hien_nguoi"],
 	"luong_ky.py": ["tinh_trang", "gui_lai", "tai_tep"],
 	"bien_dong_ns.py": ["ds", "nguoi_chon", "cu_cua", "tao", "xu_ly"],
@@ -645,6 +647,8 @@ CUA_NGO = {
 	"viec_tu_dong.py": ["ds", "luu"],
 	# v646 Thu mua: gom yêu cầu mua theo nhà cung cấp, chốt một nhóm thành đơn mua.
 	"gom_mua.py": ["ds", "tim_ncc", "chot", "tu_choi"],
+	"bao_gia_mua.py": ["doc_bao_gia", "ket_qua", "tim_mon", "mon_da_chon", "xem_thu", "luu", "doi_thue", "xac_nhan", "them_ho_so", "tai_bo"],
+	"ten_ho_so.py": ["mo"],
 	# v930: chặn đặt trùng khi nhà cung cấp chưa giao (anh Việt họp Kho 21/12/2026).
 	"don_mua_cho.py": ["hen_lai", "huy_phan_chua_giao", "mon_da_dat", "nhac_thu_mua", "tinh_trang"],
 	# v859 Kế hoạch mua hàng bánh theo mùa: xem, lưu dự bán, tạo yêu cầu mua, xuất và nhập Excel.

@@ -1116,7 +1116,7 @@ def luu_tru(ht=None, bat=1):
 
 @frappe.whitelist(methods=["POST"])
 def khong_phai_khach(ht=None, bat=1):
-	"""Zalo cá nhân (v1064): người nhà, nhà cung cấp nhắn Zalo tiệm. bat=1: ẩn hội thoại, từ giờ không ghi tin của
+	"""Zalo cá nhân (v1066): người nhà, nhà cung cấp nhắn Zalo tiệm. bat=1: ẩn hội thoại, từ giờ không ghi tin của
 	người này nữa. bat=0 (bấm nhầm): nhận lại khi người đó nhắn tiếp, kéo theo tin đã lỡ."""
 	_kiem()
 	h = frappe.db.get_value(DT_HT, ht, ["name", "kenh"], as_dict=True, for_update=True) if ht else None
