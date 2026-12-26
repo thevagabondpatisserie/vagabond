@@ -1387,6 +1387,8 @@ def kiem_nhom_phieu(loai, du_lieu, bom_goc=None):
 		if bom_goc:
 			giu = set(frappe.get_all("BOM Item", filters={"parent": bom_goc, "parenttype": "BOM"}, pluck="item_code"))
 			mon = frappe.db.get_value("BOM", bom_goc, "item")
+			from vagabond.hop_qua import banh_con_cua_hop
+			giu |= banh_con_cua_hop(mon)
 		bb = la_mon_thanh_pham(mon)
 		return cau_ngoai_nhom(ngoai_nhom(m["dc"] - giu, bao_bi=bb), bb)
 	return (cau_ngoai_nhom(ngoai_nhom(m["con"]), False)

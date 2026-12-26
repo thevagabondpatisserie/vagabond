@@ -806,12 +806,17 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_may_lam_thay_1035,
 	# v1059 chat gửi nhanh, thông báo Chat khách cho vai Sales (anh Việt 25/12/2026).
 	thu_chat_nhanh_1058,
+	thu_nhac_mon_san_1074,
 	thu_gop_kenh_1060,
 	thu_zalo_ca_nhan_1066,
 	# v1071 rút 6 loại tin máy khỏi nhóm Zalo nội bộ, giữ đơn web (anh Việt 26/12/2026).
 	thu_bot_tin_nhom_1071,
 	thu_chat_ban_phim_1072,
 	thu_da_xem_1072,
+	# v1073 bánh làm để chụp hình trên Phiếu yêu cầu sản xuất (anh Việt 26/12/2026).
+	thu_banh_chup_hinh_1073,
+	# v1073 công thức hộp theo mùa ghi được bánh con đã khai ở Định mức (anh Việt chọn 26/12/2026).
+	thu_cong_thuc_hop_1073,
 )
 
 

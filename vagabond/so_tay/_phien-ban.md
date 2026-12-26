@@ -15,6 +15,24 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v1076
 - Không đổi thao tác: việc chạy nền thôi xoá bộ nhớ đệm của cả hệ thống 8 lần mỗi giờ, nên Kiểm bánh, trang khách và các màn khác ít phải tính lại từ đầu. Tên người vừa đổi hiện sau tối đa 10 phút.
 
+## v1075
+- Món trên Grab, ShopeeFood: tắt món hết, mở lại món có bánh
+Mới: Màn Kiểm bánh có khối Món trên sàn: báo món còn 1 hoặc hết của từng cửa hàng để tắt trên Grab, ShopeeFood, có bánh lại thì nhắc mở. | Món trên Grab, ShopeeFood: tắt món hết, mở lại món có bánh
+Việc Sales / Quầy: Thấy chuông Món trên sàn thì tắt món trong GrabMerchant, Shopee Partner, rồi về Kiểm bánh bấm Đã tắt. | Món trên Grab, ShopeeFood: tắt món hết, mở lại món có bánh
+
+## v1074
+- Công thức hộp bánh theo mùa
+Mới: Công thức hộp bánh theo mùa ghi được bánh bên trong, bấm [[+ Thêm bánh trong hộp]] là máy điền sẵn theo Định mức. Giá vốn hộp tính đủ cả bánh. | Công thức hộp bánh theo mùa
+Việc Bếp / Kho: Lập công thức cho từng bánh con trước, rồi lập công thức hộp Tết ở màn Công thức. | Công thức hộp bánh theo mùa
+
+## v1073
+- Xin bếp làm bánh để chụp hình, quay phim
+- Bill bếp: Yêu cầu sản xuất tự in ra giấy
+- Xuất dùng nội bộ: chụp ảnh, mẫu thử, mời khách, ăn ca
+Mới: Phiếu yêu cầu sản xuất có ô Làm bánh để Chụp hình. Bill bếp ghi KHÔNG BÁN, bếp làm xong Marketing nhận tin, phiếu xuất dùng được soạn sẵn. | Xin bếp làm bánh để chụp hình, quay phim
+Việc Marketing: Cần bánh chụp hình thì tự lập Phiếu yêu cầu sản xuất, chọn Chụp hình, không nhờ Sales lên đơn. | Xin bếp làm bánh để chụp hình, quay phim
+Việc Bếp / Kho: Bill có dải KHÔNG BÁN thì để bánh lại kho thành phẩm cho Marketing. Quản lý kho ghi sổ phiếu đã soạn sẵn ở Xuất dùng nội bộ. | Xin bếp làm bánh để chụp hình, quay phim
+
 ## v1072
 - Biết khách đã xem tin nhắn của tiệm
 Mới: Dưới tin tiệm gửi có chữ "Khách đã xem" với khách nhắn Instagram, WhatsApp, Zalo OA. | Biết khách đã xem tin nhắn của tiệm

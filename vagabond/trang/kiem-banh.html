@@ -319,12 +319,35 @@ body{background:linear-gradient(180deg,#EAF4F3 0,#F3EFE7 320px) fixed,#F3EFE7}
   #kb .kb-so.kb-l4{grid-template-columns:repeat(4,minmax(0,1fr))}
   #kb .kb-so .kb-o b{font-size:20px}
 }
+/* v1074 Món trên Grab, ShopeeFood */
+#kb #gb-nhac{background:rgba(255,255,255,.9);border:1px solid #F3CFA6;border-radius:22px;box-shadow:0 10px 30px rgba(18,22,25,.06);padding:12px;margin:0 0 14px}
+#kb #gb-nhac.xong{border-color:rgba(255,255,255,.95)}
+#kb .gb-dau{font-size:15px;font-weight:700;color:#121619}
+#kb .gb-san{display:flex;gap:6px;margin:8px 0 6px}
+#kb #gb-nhac .gb-san button{flex:1;border:1px solid rgba(18,22,25,.12);padding:0 8px}
+#kb #gb-nhac .gb-san button.on{background:#E4F9FD;border-color:#0A7186;color:#075E70}
+#kb .gb-san .kb-dem{font-size:13px}
+#kb .gb-dan{font-size:13px;color:#4B5359;line-height:1.45;margin:2px 0 8px}
+#kb .gb-nhom{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:4px}
+#kb .gb-nhom b{flex:1;min-width:0;font-size:14px;color:#9C4A08}
+#kb .gb-nhom.mo b{color:#116B4A}
+#kb .gb-dong{display:flex;align-items:center;gap:10px;min-height:52px;padding:5px 0;border-top:1px solid #EEEDEA}
+#kb .gb-dong img,#kb .gb-dong .kb-noimg{width:40px;height:40px;flex:none;border-radius:10px;object-fit:cover;box-sizing:border-box}
+#kb .gb-dong .t{flex:1;min-width:0;font-size:14px;color:#121619;line-height:1.3}
+#kb .gb-dong .t small{display:block;font-size:13px;color:#656D73;margin-top:1px}
+#kb #gb-nhac button{flex:none;min-height:44px;min-width:92px;padding:0 14px;border-radius:999px;border:1.5px solid #121619;background:#fff;color:#121619;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+#kb #gb-nhac button.chinh{background:#0f8a7e;border-color:#0f8a7e;color:#fff}
+#kb #gb-nhac button[disabled]{opacity:.5;cursor:default}
+#kb #gb-nhac summary{display:flex;align-items:center;min-height:44px;font-size:13.5px;font-weight:600;color:#0A7186;cursor:pointer}
+#kb .gb-loi{font-size:13px;color:#C2361F;margin-top:6px}
 </style>
 <div id="kb">
   <a class="kb-back" href="/phan-he-ban-hang">‹ Phân hệ Bán hàng</a>
   <!-- v914: Kiểm bánh theo mùa gộp thành thẻ thứ hai của Kiểm bánh (VGB_CAP trong app /bep). -->
   <div class="kb-cap"><span class="kb-cap-on" aria-current="page">Hôm nay</span><a href="/kiem-banh-theo-mua">Bánh mùa</a></div>
   <div class="kb-tabs" id="kb-tabs"></div>
+  <!-- v1074: món cần tắt, mở lại trên Grab, ShopeeFood của cửa hàng đang mở tab. Trống thì ẩn. -->
+  <div id="gb-nhac" style="display:none"></div>
   <div id="kb-goc">
   <h1>Kiểm bánh ngày <span id="kb-ngay-to"></span></h1>
   <div class="kb-chips" id="kb-chips"></div>

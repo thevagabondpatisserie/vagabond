@@ -154,7 +154,7 @@ async function scrKitchen() {
 
   var meBep = myKitchen();
   var docs = await getList('Material Request', {
-    fields: ['name', 'schedule_date', 'set_warehouse', 'bo_phan_yeu_cau', 'nguoi_yeu_cau', 'trang_thai_bep', 'status', 'custom_bep_nhan'],
+    fields: ['name', 'schedule_date', 'set_warehouse', 'bo_phan_yeu_cau', 'nguoi_yeu_cau', 'trang_thai_bep', 'status', 'custom_bep_nhan', 'vgb_muc_dich'],
     filters: { material_request_type: 'Manufacture', docstatus: 1, schedule_date: kit.date },
     limit_page_length: 0, order_by: 'creation asc'
   });
@@ -227,7 +227,7 @@ async function scrKitchen() {
           var g = groups[k];
           var det = g.rows.map(function (r) {
             var d = byDoc[r.parent] || {};
-            return h(shortWh(r.warehouse || d.set_warehouse)) + ' ' + num(r.qty) + (hm(r.gio_can_lay) ? ' lúc ' + hm(r.gio_can_lay) : '');
+            return (mrChup(d) ? '<b style="color:#111827;font-size:13px">Marketing chụp hình, không bán</b>' : h(shortWh(r.warehouse || d.set_warehouse))) + ' ' + num(r.qty) + (hm(r.gio_can_lay) ? ' lúc ' + hm(r.gio_can_lay) : '');
           }).join(' &middot; ');
           return '<div class="kc' + (gDone(k) ? ' on' : '') + '" data-g="' + h(k) + '">' +
             '<div class="ktk">&#10003;</div>' +
@@ -248,7 +248,7 @@ async function scrKitchen() {
           if (d.bo_phan_yeu_cau) p2.push(d.bo_phan_yeu_cau);
           if (d.nguoi_yeu_cau) p2.push(d.nguoi_yeu_cau);
           return '<div class="li" data-n="' + h(d.name) + '"><div class="lt">' +
-            '<div class="l1">' + h(whs.join(', ') || shortWh(d.set_warehouse) || d.name) + '</div>' +
+            '<div class="l1">' + (mrChup(d) ? 'Marketing' + mrChupNhan() : h(whs.join(', ') || shortWh(d.set_warehouse) || d.name)) + '</div>' +
             '<div class="l2">' + h(p2.join(' \u00b7 ')) + '</div></div>' +
             '<span class="st ' + cls + '">' + h(lbl) + '</span></div>';
         }).join('') + '</div></div>';

@@ -26,11 +26,16 @@ Hai chỗ, cùng một phép thuần `kho_bao_bi`:
   bản này vẫn ghi kho bếp ở dòng bao bì; hàm trả lệnh với dòng bao bì đã theo cùng luật,
   CHỈ trong bản đọc, không lưu gì, để bước kiểm tồn và phiếu xin kho tổng của app khớp
   với kho phiếu sẽ trừ (Codex PR 990 vòng 2).
+
+v1073 BÁNH CON CỦA HỘP THEO MÙA: lệnh đóng hộp lấy bánh con ở kho nhập hộp (cùng là thành phẩm),
+kể cả khi đó là kho Thành phẩm của bếp. Chỉ đổi dòng đang trỏ kho Nguyên liệu bếp (kho máy điền
+sẵn theo lệnh, nơi không bao giờ có bánh thành phẩm); kho khác là người chọn thì giữ. Mã nào là
+bánh con: một nguồn `hop_qua.banh_con_cua_hop`.
 """
 
 import frappe
 
-from vagabond.kho_san_xuat import bep_cua_kho
+from vagabond.kho_san_xuat import NGUYEN_LIEU, TEN_KHO, bep_cua_kho
 
 NHOM_BAO_BI_GOC = "Bao bì"
 
@@ -80,7 +85,26 @@ def doi_dong(dong, la_bao_bi, kho, o_kho, chi_kho_bep=False):
 	return doi
 
 
+def la_kho_nl_bep(kho):
+	"""THUẦN: kho Nguyên liệu của một bếp, hoặc ô kho để trống."""
+	k = (kho or "").strip()
+	return not k or (bep_cua_kho(k) is not None and (TEN_KHO[NGUYEN_LIEU] % "") in k)
+
+
+def doi_banh_con(dong, banh_con, kho, o_kho):
+	"""THUẦN (v1073): dòng bánh con đang ở kho Nguyên liệu bếp về `kho` nhập hộp. Trả [(mã, kho cũ)]."""
+	if not banh_con:
+		return []
+	return doi_dong([d for d in dong or [] if la_kho_nl_bep(d.get(o_kho))], lambda m: m in banh_con,
+		(kho or "").strip(), o_kho)
+
+
 # ------------------------------------------------------------ phần chạm hệ
+
+
+def _banh_con(ma_hop):
+	from vagabond.hop_qua import banh_con_cua_hop
+	return banh_con_cua_hop(ma_hop)
 
 
 def _bo_loc_bao_bi(cac_ma):
@@ -103,9 +127,12 @@ def _dat_kho_lenh(doc, chi_kho_bep):
 		return []
 	kho = kho_bao_bi(doc.get("fg_warehouse"))
 	dong = doc.get("required_items") or []
-	if not kho or not dong:
+	if not dong:
 		return []
-	return doi_dong(dong, _bo_loc_bao_bi([d.get("item_code") for d in dong]), kho, "source_warehouse",
+	con = doi_banh_con(dong, _banh_con(doc.get("production_item")), doc.get("fg_warehouse"), "source_warehouse")
+	if not kho:
+		return con
+	return con + doi_dong(dong, _bo_loc_bao_bi([d.get("item_code") for d in dong]), kho, "source_warehouse",
 		chi_kho_bep=chi_kho_bep)
 
 
@@ -128,13 +155,16 @@ def doc_lenh(ten):
 
 
 def _dat_kho_phieu(doc):
-	"""Đặt kho dòng bao bì của một phiếu Manufacture (Document hay dict). Trả (kho, [(mã, kho cũ)])."""
+	"""Đặt kho dòng bao bì, bánh con của một phiếu Manufacture (Document hay dict). Trả (kho, [(mã, kho cũ)])."""
 	if (doc.get("docstatus") or 0) != 0 or (doc.get("purpose") or "") != "Manufacture":
 		return None, []
 	dong = doc.get("items") or []
-	tp = next((d.get("t_warehouse") for d in dong if d.get("is_finished_item") and d.get("t_warehouse")), None)
-	kho = kho_bao_bi(tp)
-	if not kho:
+	ra = next((d for d in dong if d.get("is_finished_item") and d.get("t_warehouse")), None)
+	if not ra:
+		return None, []
+	tp = ra.get("t_warehouse")
+	kho, con = kho_bao_bi(tp), _banh_con(ra.get("item_code"))
+	if not kho and not con:
 		return None, []
 	lenh = doc.get("work_order")
 	if lenh:
@@ -142,15 +172,18 @@ def _dat_kho_phieu(doc):
 		if qua_kho_do_dang(w.get("skip_transfer"), w.get("from_wip_warehouse")):
 			return None, []
 	nl = [d for d in dong if d.get("s_warehouse") and not d.get("is_finished_item") and not d.get("is_scrap_item")]
-	return kho, doi_dong(nl, _bo_loc_bao_bi([d.get("item_code") for d in nl]), kho, "s_warehouse", chi_kho_bep=True)
+	doi = doi_banh_con(nl, con, tp, "s_warehouse")
+	if kho:
+		doi += doi_dong(nl, _bo_loc_bao_bi([d.get("item_code") for d in nl]), kho, "s_warehouse", chi_kho_bep=True)
+	return tp, doi
 
 
 def phieu_dat_kho(doc, method=None):
 	"""Hook before_validate Stock Entry Manufacture: dòng bao bì ở kho bếp về kho nhận bánh."""
 	kho, doi = _dat_kho_phieu(doc)
 	if doi:
-		frappe.msgprint("Bao bì trừ ở kho nhận bánh %s: %s." % (kho, ", ".join(m for m, _ in doi)),
-			title="Máy đặt kho bao bì", indicator="blue")
+		frappe.msgprint("Bao bì, bánh trong hộp trừ ở kho nhận bánh %s: %s." % (kho, ", ".join(m for m, _ in doi)),
+			title="Máy đặt kho bao bì, bánh trong hộp", indicator="blue")
 
 
 @frappe.whitelist()

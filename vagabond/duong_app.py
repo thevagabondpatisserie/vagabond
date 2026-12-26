@@ -297,6 +297,8 @@ MAN = (
 	# ma "bep" chinh la route cua Web Page chua ca app. Trung la app tu nuot
 	# chinh minh. Day la lan dau ca kiem trung route can duoc viec.
 	("KIT", "Bảng bếp hôm nay", None),
+	# v1073: tin Zalo Bánh chụp hình đã xong mở thẳng phiếu (?mo=).
+	("Manufacture", "Phiếu yêu cầu sản xuất", None),
 	("MFG", "Sản xuất", None),
 	("CTBOM", "Công thức", None),
 	("CTNHATKY", "Nhật ký sửa công thức", None),

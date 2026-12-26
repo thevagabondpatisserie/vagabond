@@ -409,9 +409,34 @@ function ctNapSua(d) {
   go(scrCongThucSua, true);
 }
 
+/* v1073 bánh trong hộp theo mùa, số cho MỘT hộp, đọc từ Định mức mỗi lần mở màn sửa.
+   Giữ ngoài ctE để Bản soạn dở không cất lại số Định mức cũ. */
+var ctHop = { ma: '', ds: [] };
+/* Bánh trong hộp chưa có dòng trong công thức đang sửa. THUẦN. */
+function ctHopThieu(st) {
+  if (ctHop.ma !== st.ma) return [];
+  return ctHop.ds.filter(function (x) { return !st.dong.some(function (d) { return d.ma === x.ma; }); });
+}
+
 function scrCongThucSua() {
   var st = ctE;
   if (!st) return go(scrCongThuc, true);
+
+  /* Vẽ riêng khối nút, không vẽ lại cả màn: ô đang gõ giữ nguyên, bàn phím không giật. */
+  function veHop() {
+    var cho = document.getElementById('ctHopCho');
+    if (!cho || ctE !== st) return;
+    var thieu = ctHopThieu(st);
+    cho.innerHTML = thieu.length ? '<button class="btn gh" id="ctHop" style="margin-top:9px">+ Thêm bánh trong hộp</button>' +
+      '<div style="font-size:13px;color:#5f6673;margin:7px 4px 0">Điền sẵn ' + thieu.length +
+      ' loại bánh, số theo Định mức ở màn Kiểm bánh theo mùa. Bánh trừ ở kho nhập hộp.</div>' : '';
+    var nut = document.getElementById('ctHop');
+    if (nut) nut.onclick = function () {
+      if (!(st.so_luong > 0)) return toast('Chưa nhập mẻ ra được bao nhiêu.');
+      ctHopThieu(st).forEach(function (x) { st.dong.push({ ma: x.ma, ten: x.ten, sl: r3(x.sl * st.so_luong), dvt: x.dvt }); });
+      draw();
+    };
+  }
 
   function draw() {
     var body = '<div class="card" style="padding:13px 14px">' +
@@ -432,7 +457,8 @@ function scrCongThucSua() {
           '<input type="number" inputmode="decimal" data-q="' + i + '" value="' + m.sl + '">' +
           '<button data-p="' + i + '">+</button></div><div class="uml">' + h(m.dvt || '') + '</div></div></div></div></div>';
       }).join('') : '<div class="emp" style="padding:24px"><div class="e2">Chưa có dòng nguyên liệu nào</div></div>') +
-      '<button class="btn gh" id="ctThem">+ Thêm nguyên liệu</button>';
+      '<button class="btn gh" id="ctThem">+ Thêm nguyên liệu</button>' +
+      '<div id="ctHopCho"></div>';
 
     var b = frame(st.bom ? 'Sửa công thức' : 'Công thức mới', body, {
       footer: '<div class="row2"><button class="btn gh" id="ctLuu">💾 Lưu nháp</button>' +
@@ -451,6 +477,7 @@ function scrCongThucSua() {
       if (t.dataset && t.dataset.m != null) { var i = +t.dataset.m; st.dong[i].sl = Math.max(0, r3(st.dong[i].sl - 1)); return draw(); }
       if (t.dataset && t.dataset.p != null) { var j = +t.dataset.p; st.dong[j].sl = r3(st.dong[j].sl + 1); return draw(); }
     };
+    veHop();
     document.getElementById('ctThem').onclick = async function () {
       /* Luật lõi QT-32 (Codex #877): bao bì chỉ vào công thức bánh thành phẩm. Món đầu ra
          nằm trong nhóm nguyên liệu, bán thành phẩm (nhân, kem, cốt) thì không mở Bao bì. */
@@ -504,5 +531,12 @@ function scrCongThucSua() {
     document.getElementById('ctLuu').onclick = function () { luu(false); };
     document.getElementById('ctLuuGhi').onclick = function () { luu(true); };
   }
+  /* Mỗi lần mở là một lượt đọc mới, chưa đọc xong thì chưa có nút: không điền theo số cũ (Codex PR 1053). */
+  var luot = ctHop = { ma: st.ma, ds: [] };
   draw();
+  api('vagabond.cong_thuc.banh_trong_hop', { ma_item: st.ma }).then(function (r) {
+    if (ctHop !== luot) return;
+    ctHop.ds = r || [];
+    veHop();
+  }).catch(function () { /* đọc hỏng thì không hiện nút, phần còn lại của màn vẫn dùng được */ });
 }

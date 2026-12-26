@@ -203,6 +203,38 @@ Hoàn tất là lúc máy trừ nguyên liệu, nhập thành phẩm. Bút toán
 - Số cân phải là số cân thật: xem mục "Ghi số cân thật để tính được hao hụt".
 - Bị chặn: xem mục "Vì sao không hoàn tất được lệnh sản xuất".
 
+## Xin bếp làm bánh để chụp hình, quay phim
+Từ khoá: chụp hình bánh, chụp ảnh, quay phim, bánh marketing, bánh không bán, KHÔNG BÁN, xin bánh, hình quảng cáo, food styling, YCSX chụp hình
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing lập; Bếp làm; Quản lý kho ghi sổ | Phiếu yêu cầu sản xuất (/phieu-yeu-cau-san-xuat) | [[Chụp hình]] |
+
+Không nhờ Sales lên đơn, không nhắn Zalo. Marketing lập một phiếu, phần còn lại hệ thống lo.
+
+**Các bước**
+1. Marketing: mở Phiếu yêu cầu sản xuất, bấm nút +, chọn [[Chụp hình]] ở ô Làm bánh để.
+2. Chọn bếp, ngày và giờ cần, bấm [[Tiếp tục]], chọn món đúng size, số lượng. Góc chụp, kiểu trang trí ghi ở Ghi chú.
+3. Bấm [[Lưu và gửi]]. Bill bếp ra dải đen KHÔNG BÁN.
+4. Bếp: làm như phiếu thường, hoàn tất lệnh sản xuất, để bánh lại kho thành phẩm của bếp, không giao ra cửa hàng.
+5. Marketing nhận tin "Bánh chụp hình đã xong", tới bếp lấy bánh.
+6. Quản lý kho: mở Xuất dùng nội bộ, phiếu đã soạn sẵn, bấm [[Ghi sổ phiếu này]].
+
+**Vì sao chưa có phiếu xuất dùng**
+| Trong phiếu hiện | Cách gỡ |
+|---|---|
+| Phiếu được soạn sẵn khi bếp làm xong và bánh vào kho | Chờ bếp hoàn tất lệnh sản xuất |
+| Bánh đã có trong kho của bếp mà chưa có phiếu xuất dùng | Bấm [[Soạn phiếu xuất dùng]] |
+
+**Hạch toán**
+| Nợ | Có | Khi nào |
+|---|---|---|
+| Marketing 641x | Tài khoản kho xuất | Khi quản lý kho ghi sổ |
+
+**Lưu ý**
+- Phiếu nhiều món thì chờ đủ món mới soạn phiếu xuất dùng. Cần lấy trước món đã xong thì bấm [[Soạn phiếu xuất dùng]].
+- Huỷ yêu cầu thì phiếu xuất dùng chưa ghi sổ cũng bỏ theo.
+
 ## Bill bếp: Yêu cầu sản xuất tự in ra giấy
 Từ khoá: bill bếp, máy in bill, tự in, Xprinter, yêu cầu sản xuất, in lại, hết giấy, đơn gấp, phiếu huỷ, chương trình in
 
@@ -210,10 +242,10 @@ Từ khoá: bill bếp, máy in bill, tự in, Xprinter, yêu cầu sản xuất
 |---|---|---|
 | Bếp, quản lý sản xuất | Bill bếp (/bill-bep) | [[In lại]] |
 
-Có Yêu cầu sản xuất là máy in của bếp nhận tự ra bill, gửi từ đâu cũng in.
+Có Yêu cầu sản xuất là máy in của bếp nhận tự ra bill.
 
 **Các bước**
-1. Nghe kêu thì lấy bill. Đơn cần hôm nay có dải đen GẤP.
+1. Nghe kêu thì lấy bill. Dải đen GẤP: cần hôm nay. KHÔNG BÁN: bánh chụp hình.
 2. Đếm món với dòng cuối bill, làm xong món nào tích ô món đó.
 3. Bill có dải đen HUỶ: bỏ bill cũ cùng mã phiếu, không làm.
 4. Bill mất hay mờ: Trang chủ, [[Bill bếp]], bấm [[In lại]] ở đúng dòng.
@@ -501,6 +533,24 @@ Từ khoá: tạo công thức, lập công thức, thêm BOM, định mức m�
 
 **Lưu ý**
 - Ghi sổ xong, lệnh sản xuất và giá vốn tính theo bản này.
+
+## Công thức hộp bánh theo mùa
+Từ khoá: công thức hộp bánh, bánh trong hộp, bánh con, hộp Tết, hộp Trung thu, giá vốn hộp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp phó soạn; bếp trưởng, giám đốc ghi sổ | Công thức (/cong-thuc) | [[+ Thêm bánh trong hộp]] |
+
+**Các bước**
+1. Khai trước ở màn Kiểm bánh theo mùa, mục Định mức: trong hộp có bánh nào, mỗi loại mấy cái.
+2. Lập công thức hộp, bấm [[+ Thêm bánh trong hộp]]. Máy điền sẵn các bánh và số lượng cho cả mẻ.
+3. Bấm [[+ Thêm nguyên liệu]] để thêm hộp, túi.
+4. Làm bánh con và nhập kho trước, rồi mới hoàn tất lệnh đóng hộp. Máy trừ bánh con ở kho nhập hộp, không trừ lại bột, đường.
+
+**Lưu ý**
+- Không thấy nút: hộp chưa khai Định mức, hoặc công thức đã đủ bánh.
+- Máy báo "khai ở mục Định mức": bánh đó chưa thuộc hộp này, khai rồi thêm lại.
+- Giá vốn hộp gồm cả giá vốn bánh bên trong, nên bánh con cũng phải có công thức.
 
 ## Điều chỉnh công thức đang dùng
 Từ khoá: sửa công thức, điều chỉnh công thức, đổi định mức, đổi định lượng, phiên bản mới, cập nhật BOM, sửa BOM, bỏ bản nháp

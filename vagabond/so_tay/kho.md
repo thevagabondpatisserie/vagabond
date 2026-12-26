@@ -471,6 +471,8 @@ Từ khoá: xuất dùng nội bộ, xuất dùng, xuất cho marketing, bánh c
 
 Hàng ra khỏi kho mà tiệm vẫn dùng. Tồn chỉ trừ khi quản lý kho ghi sổ.
 
+Bánh nhờ bếp làm để chụp hình thì không lập tay ở đây: xem mục "Xin bếp làm bánh để chụp hình, quay phim", phiếu được soạn sẵn.
+
 **Các bước**
 1. Mở Xuất dùng nội bộ, bấm nút +.
 2. Chọn kho xuất.
