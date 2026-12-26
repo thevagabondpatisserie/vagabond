@@ -138,7 +138,7 @@ def _thu_ket_qua(d, cau):
 	if d.phan_hoi:
 		than += k.o_kem("<b>Bộ phận Thu mua trả lời:</b><br>" + k.h(d.phan_hoi).replace("\n", "<br>"))
 	than += k.nut("https://%s/" % MIEN_NCC, "Mở Cổng nhà cung cấp")
-	frappe.sendmail(recipients=[d.email], subject="[THE VAGABOND] " + tieu, message=k.khung(tieu, than, chan="ncc", nhan="Đơn mua hàng", banner="doi_chieu_cong_no"),
+	frappe.sendmail(recipients=[d.email], subject="[THE VAGABOND] " + tieu, message=k.khung(tieu, than, chan="ncc", nhan="Đơn mua hàng", banner="don_mua_hang"),
 		reference_doctype="Purchase Order", reference_name=d.don)
 
 
