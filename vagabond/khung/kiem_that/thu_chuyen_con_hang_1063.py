@@ -102,6 +102,9 @@ def _sang_thu_mua():
 	k = tinh()
 	la("hai món phải mua, vượt trần vẫn mua vì kho đã hết", (sorted((m["ma"], m["sl"] * m["he_so"], m["ke_hoach"]) for m in k["mua"]), k["hoan"]),
 		(sorted([(w.sua, 30.0, 1), (w.nhuy, 7.0, 1)]), []))
+	frappe.db.set_value("Item", w.nhuy, "end_of_life", today())
+	la("mã hết hạn dùng không vào phiếu mua", [m["ma"] for m in tinh()["mua"]], [w.sua])
+	frappe.db.set_value("Item", w.nhuy, "end_of_life", "2099-12-31")
 	ten = tt.lap_phieu(k["mua"], kho=w.tong, bo_phan=tt.BO_PHAN_KE_HOACH)
 	nen._DA_TAO.append(("Material Request", ten))
 	la("vào Gom yêu cầu mua", sorted((d["ma"], flt(d["xin"]), d["may"]) for d in gom_mua.dong_cho_gom([w.sua, w.nhuy])),

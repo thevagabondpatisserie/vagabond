@@ -828,7 +828,13 @@ def lam_ycmh_tu_dong(c, bay):
 	thieu = _ke_hoach_thieu_hang()
 	tt.don_phieu_cu()
 	mua = tt.tinh(c.get("nguong"), c.get("du"), c.get("tran_tien"), thieu=thieu)["mua"]
-	tt.lap_phieu([m for m in mua if m.get("ke_hoach")], bo_phan=tt.BO_PHAN_KE_HOACH)
+	frappe.db.savepoint("ycmh_ke_hoach")
+	try:
+		tt.lap_phieu([m for m in mua if m.get("ke_hoach")], bo_phan=tt.BO_PHAN_KE_HOACH)
+	except Exception:
+		# Một món kế hoạch bị ERPNext chặn không được kéo theo phần tồn tối thiểu.
+		frappe.db.rollback(save_point="ycmh_ke_hoach")
+		frappe.log_error(frappe.get_traceback(), "viec_tu_dong: lập phiếu mua món kế hoạch thiếu")
 	tt.lap_phieu([m for m in mua if not m.get("ke_hoach")])
 	_danh_dau(khoa)
 

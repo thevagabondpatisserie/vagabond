@@ -157,7 +157,7 @@ def _():
 class _Xin:
 	"""Hệ giả cho xin_kho_tong: khoá có tên, tồn Bin, phiếu đang chờ, lập phiếu."""
 
-	def __init__(self, ton, cho=(), khoa=1, kho_ok=True, thay=None, lo=(), chan=(), hang=None):
+	def __init__(self, ton, cho=(), khoa=1, kho_ok=True, thay=None, lo=(), chan=(), hang=None, het_han=()):
 		# cho: (mã, kho, số xin, số đã giao[, ngày lập]); thay: {mã: [mã thay]}; lo: mã theo lô.
 		self.ton, self.cho, self.khoa, self.kho_ok = ton, list(cho), khoa, kho_ok
 		self.thay, self.lo = thay or {}, set(lo)
@@ -167,6 +167,7 @@ class _Xin:
 		self.chan = set(chan)
 		# hang: {mã theo hãng: mã chung} đã gom.
 		self.hang = hang or {}
+		self.het_han = set(het_han)
 
 	def sql(self, q, args=None, as_dict=False):
 		self.cau.append(q.split()[0] + " " + q.split()[1])
@@ -230,7 +231,7 @@ class _Xin:
 		with patch.object(ksx.frappe, "get_roles", lambda *a: ["Manufacturing User"], create=True), \
 				patch.object(ksx.frappe, "db", db, create=True), \
 				patch.object(ksx.frappe, "get_all", bins, create=True), \
-				patch.object(ksx.frappe, "get_cached_value", lambda dt, ma, f, as_dict=False: {"item_name": "Tên " + ma, "stock_uom": "ML"}, create=True), \
+				patch.object(ksx.frappe, "get_cached_value", lambda dt, ma, f, as_dict=False: {"item_name": "Tên " + ma, "stock_uom": "ML", "end_of_life": "2026-11-12" if ma in he.het_han else "2099-12-31"}, create=True), \
 				patch.object(ksx.frappe, "new_doc", new_doc, create=True), \
 				patch.object(ksx.frappe, "get_meta", lambda dt: NS(has_field=lambda f: False), create=True), \
 				patch.object(ksx.frappe, "log_error", lambda *a, **k: None, create=True), \

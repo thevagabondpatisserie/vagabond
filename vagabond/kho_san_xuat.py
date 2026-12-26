@@ -1391,6 +1391,12 @@ def _con_o_kho_tong(cac_ma):
 	return {m: ton.get((m, KHO_GOC), 0.0) for m in hoi}, con_cua
 
 
+def _ma_het_han(ma):
+	from frappe.utils import getdate, nowdate
+	ngay = (frappe.get_cached_value("Item", ma, ["end_of_life"], as_dict=True) or {}).get("end_of_life")
+	return bool(ngay) and str(ngay)[:4] != "0000" and getdate(ngay) <= getdate(nowdate())
+
+
 def _hua_hom_nay(cac_ma):
 	"""Hàng Kho tổng đã nằm trong phiếu xin gửi HÔM NAY mà chưa giao, của mọi kho nhận. Chỉ tính hôm
 	nay: kho hay giao không theo phiếu, trừ cả phiếu cũ treo thì món còn hàng cũng thành hết."""
@@ -1523,6 +1529,9 @@ def gui_xin_kho_tong(sach, cho_viec="", may=0, chi_con_hang=0):
 			ton, con_cua = _con_o_kho_tong({x["ma"] for x in con_xin})
 			hua = _hua_hom_nay(set(ton))
 			con_xin, het = chia_theo_kho_tong(con_xin, {m: s - hua.get(m, 0) for m, s in ton.items()}, con_cua)
+			# Mã hết hạn dùng thì phiếu mua cũng bị ERPNext chặn: báo người sửa mã, không hứa sẽ mua.
+			hong = [x for x in het if _ma_het_han(x["ma"])]
+			het = [x for x in het if x not in hong]
 			for x in con_xin:
 				x["ten"] = frappe.get_cached_value("Item", x["ma"], "item_name") or x["ten"]
 		for kho in sorted({x["kho"] for x in con_xin}):

@@ -74,6 +74,9 @@ def _():
 	he = _Xin({("SUA", GOC): 0})
 	kq = _gui(he, [_can("SUA", 10)])
 	la("kho hết sạch: không lập phiếu rỗng", (kq["ok"], he.phieu, len(kq["het"])), (0, [], 1))
+	he = _Xin({("SUA", GOC): 0}, het_han=["CU"])
+	kq = _gui(he, [_can("SUA", 10), _can("CU", 5)])
+	la("mã hết hạn dùng: để riêng cho người sửa, không hứa mua", ([d["ma"] for d in kq["het"]], [d["ma"] for d in kq["hong"]]), (["SUA"], ["CU"]))
 	for ten, k in (("mã hãng chưa khai thay thế", {}), ("mã hãng theo lô, mã chung không", {"thay": {"BO": ["BO-A"]}, "lo": ["BO-A"]})):
 		he = _Xin(ton, hang={"BO-A": "BO"}, **k)
 		la(ten + ": bếp không trừ được nên không gửi", (len(_gui(he, [_can("BO", 100)])["het"]), he.phieu), (1, []))
@@ -141,7 +144,7 @@ def _():
 
 @ca("v1065 CỔNG CHẶN 06:00: món kế hoạch thiếu ra phiếu riêng, món tồn tối thiểu ra phiếu như cũ; tính kế hoạch hỏng thì phần tồn tối thiểu vẫn chạy")
 def _():
-	def chay(thieu, ten="PP-1"):
+	def chay(thieu, ten="PP-1", chan=0):
 		nhat = []
 
 		def tinh(*a, thieu=None):
@@ -149,10 +152,12 @@ def _():
 			return {"mua": [{"ma": m, "ke_hoach": 1} for m in thieu or {}] + [{"ma": "TTT", "ke_hoach": 0}]}
 
 		def lap(mua, kho=None, bo_phan="mac dinh"):
+			if chan and bo_phan == tt.BO_PHAN_KE_HOACH:
+				raise ValueError("ERPNext chặn")
 			nhat.append(("lap", [m["ma"] for m in mua], bo_phan))
 		with patch.object(vtd, "_lam_mot_lan", lambda k: False), patch.object(vtd, "_danh_dau", lambda k: None), \
 				patch.object(vtd, "nowdate", lambda: "2026-12-27"), \
-				patch.object(vtd.frappe, "db", NS(exists=lambda *a: None), create=True), \
+				patch.object(vtd.frappe, "db", NS(exists=lambda *a: None, savepoint=lambda t: None, rollback=lambda save_point: nhat.append(("lui", save_point))), create=True), \
 				patch.object(vtd.frappe, "get_doc", lambda *a: NS(), create=True), \
 				patch.object(vtd.frappe, "log_error", lambda *a, **k: nhat.append(("loi",)), create=True), \
 				patch.object(vtd.frappe, "get_traceback", lambda: "", create=True), \
@@ -167,5 +172,6 @@ def _():
 	thuong = ("lap", ["TTT"], "mac dinh")
 	la("hai phiếu", chay(lambda s: {"SUA": 5}), [("don",), ("tinh", {"SUA": 5}), ("lap", ["SUA"], tt.BO_PHAN_KE_HOACH), thuong])
 	la("hỏng", chay(hong), [("loi",), ("don",), ("tinh", {}), ("lap", [], tt.BO_PHAN_KE_HOACH), thuong])
+	la("phiếu kế hoạch bị chặn: chỉ lùi phần đó", chay(lambda s: {"SUA": 5}, chan=1)[2:], [("lui", "ycmh_ke_hoach"), ("loi",), thuong])
 	la("hôm nay không có kế hoạch", chay(hong, ten=None)[1], ("tinh", {}))
 	la("không món nào thì không lập phiếu", tt.lap_phieu([]), None)

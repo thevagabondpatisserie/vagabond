@@ -209,7 +209,7 @@ def tinh(du_phong=3, du_dung=7, tran=0, kho=None, thieu=None):
 	kho, hom_nay = kho or KHO_GOC, getdate(nowdate())
 	rong = {"mua": [], "hoan": [], "gia_tri": 0, "du_kien": 0, "tran": flt(tran)}
 	mon = {i.name: i for i in frappe.get_all("Item", filters={"item_group": ["in", _nhom()], "is_stock_item": 1},
-		fields=["name", "item_name", "stock_uom", "purchase_uom", "disabled", "is_purchase_item", "vgb_hang_can", "shelf_life_in_days"],
+		fields=["name", "item_name", "stock_uom", "purchase_uom", "disabled", "is_purchase_item", "vgb_hang_can", "shelf_life_in_days", "end_of_life"],
 		limit_page_length=0)}
 	if not mon:
 		return rong
@@ -253,7 +253,8 @@ def tinh(du_phong=3, du_dung=7, tran=0, kho=None, thieu=None):
 		co = g["ton"] + g["cho_ve"] - g["xin"]
 		gia_ton = g["tien"] / g["ton"] if g["ton"] > EPS else don_gia
 		nen += max(co - dung * cho, 0) * gia_ton
-		if i.disabled or not i.is_purchase_item or m in nghi:
+		# Mã hết hạn dùng: ERPNext chặn cả phiếu vì một dòng, các món khác mất theo.
+		if i.disabled or not i.is_purchase_item or m in nghi or (i.end_of_life and getdate(i.end_of_life) <= hom_nay):
 			continue
 		toi_thieu, sl = can_mua(co, dung, cho, *theo_han(du_phong, du_dung, i.shelf_life_in_days))
 		phai_co = max(g["thieu"] - g["cho_ve"], 0)
